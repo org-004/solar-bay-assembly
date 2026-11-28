@@ -805,6 +805,54 @@ layout is declared in `Layout` in `src/layout.h` and read in `ReadLayout` in
 a field's type and the error that carries the field's path are shared through
 `src/layout_read.h`; the racks and stages are read in `src/layout_racks.cc`.
 
+### `swage_after_pins`: two arms may swage one module (run 070)
+
+An optional boolean on a flat rack base. Without it, or `false`, each hole step of module
+m (locate, pin, swage, in the order locate/pin 0, 2, 3, 1, then swage 1, 3, 2, 0) waits
+for the module's set and for the module's hole step before it, whichever arm does it.
+With `true`, a **swage** waits for the module's set and the module's **last pin** step,
+whichever arm sets it, and no longer for the swage before it: swaging needs only that all
+four pins are in (`docs/bay-hardware.md`, "Which holes are located"; the swage order is a
+motion choice). Locates and pins keep the old rule, and each arm still does its own steps
+in its own order. The planner (`src/layout_plan.cc`, `needs_of`), the critical-chain
+report (`src/layout_critical.cc`) and the verifier (`src/layout_replay.cc`) apply the same
+rule. It only matters when one module's swages are split between two arms in `work`;
+`tests/swage_after_pins_test.cc` shows A's swage 3/0 waiting for B's swage 3/2 under the
+old rule and not under the new one.
+
+### `borrowed_last`: borrowed work after the arm's own modules (run 072)
+
+An optional boolean on a flat rack base, meant for use with `swage_after_pins`. A module's
+hole steps belong to the arm that locates it; a hole step that `work` gives to another arm
+is **borrowed** work of that arm. Without the field, or `false`, every arm does its steps
+in the modules' set order (`order.modules`), a borrowed step at its module's place, so an
+arm that swages another arm's module 3 before its own module 1 stands waiting for that
+module's last pin. With `true`, the checker (`src/layout_check.cc`, `SolveAll`) puts each
+borrowed step after the module loop, so each arm does its own modules of the bay first and
+then its borrowed steps, in the order of their modules' sets (and, within a module, in the
+hole order). The planner, the verifier (`src/layout_replay.cc`) and the critical-chain walk
+(`src/layout_critical.cc`) all follow the checker's step list, so they agree without code
+of their own; the precedence rules (`swage_after_pins`) are unchanged.
+`tests/borrowed_last_test.cc` shows A's lent swages 3/1 and 3/0 after its own swage 2/0, in
+the step list and in a plan.
+
+### `borrowed_after`: borrowed work at a chosen place in the arm's order (run 073)
+
+An optional object of arm names and counts on a flat rack base, for example
+`"borrowed_after": {"pin_arm_b": 2}`. An arm it names does its borrowed work (as defined for
+`borrowed_last`) right after its n-th own module of the bay in set order, an own module being
+one the arm locates; a borrowed step whose module is set later than that stays at its
+module's place. Borrowed steps keep the order of their modules' sets and, within a module,
+the hole order. In the chosen order (0, 3, 6, 1, 4, 7, 2, 5, 8) B's own modules are 3, 4 and
+5, so `{"pin_arm_b": 2}` puts B's borrowed swages of module 6 after its module 4 and before
+its module 5; `1` is the set order, and a count of at least the arm's own module count is
+`borrowed_last`. For an arm it names the field takes the place of `borrowed_last`; the arms
+it does not name follow `borrowed_last`. A count is an integer from 1 to 9, and a name must
+be an arm of the layout. The checker's step list (`SolveAll`) carries the order, so the
+planner, the verifier and the critical-chain walk agree without code of their own. Without
+the field every plan is as before. `tests/borrowed_last_test.cc` shows B's lent swages 6/1
+and 6/0 between its swage 4/0 and its locate 5/0, in the step list and in a plan.
+
 ## The form for two racks and for stages
 
 Since run 020 a layout may stand on two 20 ft flat racks and may work the tube in stages.

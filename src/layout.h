@@ -234,6 +234,30 @@ struct Layout {
   std::optional<int> path_tries, plan_seed;  // Optional on a flat rack base.
   std::optional<double> torque_limit_scale; // Optional on a flat rack base.
   bool bay_out_when_clear = false;  // Optional on a flat rack base (src/layout_clear_out.h).
+  // "swage_after_pins" (optional, flat rack bases only; run 070): a swage of
+  // module m waits for the module's set and its last pin step, whichever arm
+  // sets it, not for the swage before it, so two arms may swage one module at
+  // once (docs/bay-hardware.md: swaging needs only that all four pins are in).
+  // Locates and pins keep their order. Without it, or false, each hole step
+  // waits for the module's hole step before it.
+  bool swage_after_pins = false;
+  // "borrowed_last" (optional, flat rack bases only; run 072): a hole step of
+  // a module that another arm locates (borrowed work, meant for swages lent
+  // under swage_after_pins) is done after the arm's own modules of the bay,
+  // in the order of the modules' sets, not at its module's place. The
+  // checker's step list carries the order (src/layout_check.cc, SolveAll),
+  // so the planner, the verifier and the critical chain follow it. Without
+  // it, or false, each arm works its steps in the modules' set order.
+  bool borrowed_last = false;
+  // "borrowed_after" (optional, flat rack bases only; run 073): an object of
+  // arm names and counts, {"pin_arm_b": 2}. The named arm's borrowed work
+  // (as for borrowed_last) is done right after the arm's n-th own module of
+  // the bay in set order (a module it locates), or at its module's place if
+  // that module is set later, in the order of the modules' sets. For an arm
+  // it names it takes the place of borrowed_last; n at least the arm's own
+  // module count is the same as borrowed_last. Without it each arm follows
+  // borrowed_last.
+  std::map<std::string, int> borrowed_after;
   std::optional<std::string> first_bay_early;  // Its basis; optional (src/layout_bays.h).
   std::string next_bay_fill;  // The arm it names; empty without it (src/layout_bays.h).
 };
