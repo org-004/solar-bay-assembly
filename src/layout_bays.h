@@ -193,10 +193,12 @@ bool TouchesTheBay(const std::string& kind);
 // the arm then waits where its take's retreat left it for bay b+1's clamp.
 // Its moves there are planned with the whole of bay b built (every rail and
 // module), and JoinBays ends its trailing waits of bay b where its first
-// block of bay b+1 begins. Bay b+1's scheduler does not see bay b's arms;
-// the verifier samples the joined plan, so every arm is held apart from it,
-// and ClearOut and TubeComingIn hold it apart from the bay going out and
-// the tube coming in. Without the field no arm starts a step of bay b+1
+// block of bay b+1 begins. Bay b+1's scheduler sees bay b's other arms
+// where bay b's plan has them until each has ended its last block of bay b
+// (BayClock::before, run 075; before that it saw them at their wait poses,
+// and let the arm's early steps pass through an arm still parking), and
+// ClearOut and TubeComingIn hold it apart from the bay going out and the
+// tube coming in. Without the field no arm starts a step of bay b+1
 // but a wait before bay b's bay_out ends (BetweenBays), as before.
 
 // Where a bay lies on the joint clock, for its planner (PlanBays). Times
@@ -208,7 +210,23 @@ struct BayClock {
   double early_from = 0.0;  // from here.
   int early_arm = -1;           // next_bay_fill: this arm's early steps may start
   double early_arm_from = 0.0;  // from here (on the bay's clock, perhaps before 0).
+  // next_bay_fill (run 075): the other arms' rows of the bay before, on
+  // this bay's clock (RowsOfTheBayBefore), so that the early arm's steps are
+  // checked against where those arms are, not their wait poses.
+  std::vector<ArmPlan> before;
 };
+
+// The rows of the bay before (`last`, whose 0 lies at `last_shift` on the
+// joint clock) on the clock of a bay whose 0 lies at `shift`, but the row of
+// the arm named `skip`; each row ends with its last segment that is not a
+// wait (after it the arm stands at the pose that segment ended at, its wait
+// pose). A row of waits only is left out.
+std::vector<ArmPlan> RowsOfTheBayBefore(const Plan& last, double last_shift, double shift,
+                                        const std::string& skip);
+
+// The segment of `row` (RowsOfTheBayBefore) at time t, while t is before
+// the row's end; null from its end on and before its start.
+const Segment* SegmentOfTheBayBefore(const std::vector<Segment>& row, double t);
 
 // The least distance from `moving` (posed in d) to the tube at `u` (0 .. 1)
 // of its tube_in way, out to `far`; the tube's geoms are put back.

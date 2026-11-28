@@ -271,7 +271,8 @@ class Planner {
     int other_segment = -1;
     std::string my_kind;
   };
-  // Where arm `a` is at time t of its placed row.
+  // Where arm `a` is at time t of its placed row; before that row starts,
+  // where the bay before's row has it (before_).
   void StateAt(int a, double t, Config* c, std::string* tool,
                std::string* held, int* segment) const;
   Conflict Check(int a, const Block& b, double s, mjData* d);
@@ -298,6 +299,9 @@ class Planner {
   const CheckReport* given_;
   const BayClock clock_;
   const double shift_;
+  // next_bay_fill (run 075): each arm's row of the bay before on this bay's
+  // clock (BayClock::before), empty for the early arm and in bay 0.
+  std::vector<std::vector<Segment>> before_;
   PlanResult result_;
   CheckReport report_;
   std::vector<std::unique_ptr<LayoutScene>> scenes_;  // One for each stage.
@@ -1048,6 +1052,19 @@ const std::vector<Obstacle>& Planner::ArmObstacles(int a,
 
 void Planner::StateAt(int a, double t, Config* c, std::string* tool,
                       std::string* held, int* segment) const {
+  // Run 075: an arm of the bay before that has not yet ended its last block
+  // there is where that bay's plan has it, not at its wait pose. Its row of
+  // this bay is a wait until then: only the early arm may start before the
+  // bay before is out, and it has no row of the bay before here.
+  if (static_cast<size_t>(a) < before_.size()) {
+    if (const Segment* g = SegmentOfTheBayBefore(before_[a], t)) {
+      *c = ConfigAt(*g, motions_[a], f_, t);
+      *tool = g->tool;
+      *held = g->held;
+      *segment = -1;
+      return;
+    }
+  }
   const std::vector<Segment>& segs = rows_[a].segments;
   if (segs.empty() || t >= state_[a].free) {
     *c = state_[a].end.config;
@@ -1074,6 +1091,9 @@ Planner::Conflict Planner::Check(int a, const Block& b, double s, mjData* d) {
   double horizon = end;
   for (int o = 0; o < n; ++o) {
     if (o != a) horizon = std::max(horizon, state_[o].free);
+    if (o != a && static_cast<size_t>(o) < before_.size() && !before_[o].empty()) {
+      horizon = std::max(horizon, before_[o].back().t1);
+    }
   }
   const ArmMotion& m = motions_[a];
   std::vector<double> times;
@@ -1213,6 +1233,12 @@ bool Planner::Schedule() {
   const int n = scene_->ArmCount();
   rows_.assign(n, {});
   state_.assign(n, {});
+  before_.assign(n, {});
+  for (const ArmPlan& row : clock_.before) {
+    for (int a = 0; a < n; ++a) {
+      if (a != clock_.early_arm && scene_->arm(a).use->name == row.name) before_[a] = row.segments;
+    }
+  }
   // The bay's first events.
   double t = 0.0;
   BayEvent tube{"tube_in", 0, 0.0, layout_.tube_in.time_s};
