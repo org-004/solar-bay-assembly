@@ -1670,7 +1670,9 @@ void Schedule(const LayoutScene& scene, const CheckReport& report, const Plan& p
   const PlanPlayer player(scene, report, plan);
   Measurer measurer(scene, player);
   DataPtr data = scene.MakeData();
-  const double sample = plan.figures.sample_s > 0.0 ? plan.figures.sample_s : 0.05;
+  const double sample = o.sample_s > 0.0                ? o.sample_s
+                        : plan.figures.sample_s > 0.0 ? plan.figures.sample_s
+                                                      : 0.05;
   const double clearance = plan.figures.clearance_m;
   std::map<std::string, Closest> least, arm_pairs;
   std::map<std::string, std::pair<int, int>> faults;  // Key to (shown, more).
@@ -1693,7 +1695,9 @@ void Schedule(const LayoutScene& scene, const CheckReport& report, const Plan& p
         }
       }
     }
-    for (const Closest& c : measurer.Measure(w, data.get(), &r->queries)) {
+    const std::vector<Closest> measured = measurer.Measure(w, data.get(), &r->queries);
+    if (o.on_sample) o.on_sample(t, measured);
+    for (const Closest& c : measured) {
       const bool bad = c.by_design ? c.distance < -o.tolerance_m
                                    : c.distance < clearance - o.tolerance_m;
       if (bad) {

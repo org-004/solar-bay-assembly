@@ -2234,6 +2234,19 @@ cc_binary(
     ],
 )
 
+# Run 076's probe: the verifier's clearance at another sample interval
+# (tools/r1_076/README.md). It changes no committed file.
+cc_binary(
+    name = "clearance_dips",
+    srcs = ["tools/r1_076/clearance_dips.cc"],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES,
+    env = LAYOUT_ENV | {"PLAN_DIR": "plans"},
+    deps = [
+        ":layout",
+        ":layout_plan",
+    ],
+)
+
 # What a committed plan asks of the module arm's motors, move by move:
 # inverse dynamics along the timed path (src/layout_torque.h, run 045).
 #   bazel run --config=opt //:torque_demand -- [<name>] [--bay B] [--all]

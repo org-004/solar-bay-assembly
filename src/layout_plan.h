@@ -411,6 +411,9 @@ struct PlanOptions {
   // R10: in bays after the first, steps that touch neither the tube nor the
   // bay may start before the clamp has ended (src/layout_bays.h).
   bool early_steps = true;
+  // Run 076's probe (tools/r1_076): the schedule is checked every sample_s
+  // instead of PlanFigures' own (0: its own). Not for committed plans.
+  double sample_s = 0.0;
 };
 
 // PlanResult and PlanLayout are declared at the end, after VerifyReport.
@@ -525,6 +528,12 @@ struct VerifyOptions {
   // The schedule's samples are taken from from_s to to_s only (to_s < 0:
   // to the end), for a test that looks at one stretch of time.
   double from_s = 0.0, to_s = -1.0;
+  // Run 076's probe of clearance between samples (tools/r1_076): the
+  // schedule is sampled every sample_s instead of the plan's figure (0: the
+  // plan's), and on_sample, when set, is given every sample's instant and
+  // every distance measured there, those near by design included.
+  double sample_s = 0.0;
+  std::function<void(double, const std::vector<Closest>&)> on_sample;
 };
 
 struct VerifyReport {

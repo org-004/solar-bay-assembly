@@ -99,7 +99,7 @@ std::string Num(double v, int digits = 2) {
 int Usage() {
   std::fprintf(stderr,
                "usage: plan_layout <name> [--bays N] [--no-early-steps] [--summary] [--out PATH] "
-               "[--threads N] [--first-step A --last-step B] [--pretty] "
+               "[--threads N] [--sample-s S] [--first-step A --last-step B] [--pretty] "
                "[--budgets A,B,C] [--why STEP|all-failed]... "
                "| plan_layout <name> --margins [--pretty]\n");
   return 2;
@@ -422,6 +422,11 @@ int main(int argc, char** argv) {
       if (!value(&v)) return Usage();
       options.threads = std::atoi(v.c_str());
       if (options.threads < 1) return Usage();
+    } else if (a == "--sample-s") {
+      // Run 076's probe: the schedule checked at another interval.
+      if (!value(&v)) return Usage();
+      options.sample_s = std::atof(v.c_str());
+      if (!(options.sample_s > 0.0)) return Usage();
     } else if (a == "--no-early-steps") {
       options.early_steps = false;
     } else if (a == "--bays") {
