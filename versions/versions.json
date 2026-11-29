@@ -816,7 +816,7 @@
       "commit": "this",
       "title": "One 40 ft flat rack, three KR 20 pin arms on one shared beam, three modules to each pin arm in turns, each move the quickest of 8 paths, the module arm within 0.90 of its motors, the bay out once it is clear, the next tube in over it from an infeed unit, ten rails at once in a magazine on the gripper, filled while the tube comes in and while the bay before is finished, the pallet 0.23 m along its port zone: three bays planned",
       "direction": "one-40ft-flat-rack",
-      "status": "chosen",
+      "status": "superseded",
       "changed": "v23's cell and layout with the pallet moved +0.23 m in Y inside the modules port zone (which allows 0.239 m), its take stop unchanged, and no part added (run 066). Three bays are planned whole from the default seed 1, 351 of 351 moves, 27 of the module arm's moves slowed (14.98 s), none over 0.90, verified and committed; 945 of 945 checker rows pass: 408.03 s for one bay and a cycle time of 387.23 s over three (bay ends 408.03 / 786.59 / 1161.68 s, interval 375.08 s).",
       "why": "Weighed against v23: 10.63 s a bay quicker (387.23 s against 397.86 s), 9.03 s quicker for one bay (408.03 s against 417.06 s) and 2.99 s on the interval (375.08 s against 378.07 s), at no extra part (39 against 39). Most of the 10.63 s is the planner's draw, not the pallet move. The cell runs one committed plan, and this plan, from the default seed 1, is the quickest of seeds 1-3 of this layout, all of which verify: planned from seeds 2 and 3 the same layout gives 395.89 s and 396.11 s, so the layout's mean over seeds 1-3 is 393.08 s, against v23's 396.33 s over the same seeds (run 066's table below). The layout is worth about 3 s a bay on the mean; the rest is a plan choice, and the plan is a real, verified one. Registered as a candidate weighed against v23 and made the chosen version in the same run (run 068): in physics v24's record take (module 8, module_take 8, plan steps 141 and 142, the take before the plan's hardest carry; v23's was module 1) keeps every module arm joint below its limit with the magazine's 12 kg on the gripper (joints 1-6 on the take 0.970 0.852 0.260 0.065 0.369 0.274, on the set 0.810 0.660 0.519 0.195 0.326 0.146; v23 0.968 on the take, 0.865 at most on the set); v23 is superseded with its numbers kept.\n\nRun 066's seed table, three bays planned whole, cycle_s in s per bay, every plan verified (945 of 945 checker rows):\n\n| Layout | seed 1 | seed 2 | seed 3 | seed 4 | mean of seeds 1-3 |\n|---|---:|---:|---:|---:|---:|\n| v23 `..._rail_mag_early_next_fill` | 397.86 (committed) | 398.50 | 392.64 | 399.37 | 396.33 |\n| v24 `..._rail_mag_early_next_fill_pallet_near` | 387.23 (committed) | 395.89 | 396.11 | not planned | 393.08 |",
       "recording": "docs/evolution/v24.gif",
@@ -830,6 +830,27 @@
         "sha256": "25adeef100a2966d4099d7b969fff60888751d98150de1818505c906f27e83f5"
       },
       "scores": "scores/flat_rack_3_kr20_pin_arms_shared_ordered_fast_retreat_ma_split_paths_torque_clear_out_infeed_rail_mag_early_next_fill_pallet_near.json"
+    },
+    {
+      "id": "v25",
+      "date": "2026-11-29",
+      "commit": "this",
+      "title": "One 40 ft flat rack, three KR 20 pin arms on one shared beam, three modules to each pin arm in turns, each move the quickest of 8 paths, the module arm within 0.90 of its motors, the bay out once it is clear, the next tube in over it from an infeed unit, ten rails at once in a magazine on the gripper, filled while the tube comes in and while the bay before is finished, the pallet 0.23 m along its port zone, swages lent between pin arms early in their order, the schedule checked every 0.01 s: three bays planned",
+      "direction": "one-40ft-flat-rack",
+      "status": "chosen",
+      "changed": "v24's cell and layout with swages lent between pin arms early in their order (swage_after_pins, borrowed_after {\"pin_arm_a\": 2, \"pin_arm_b\": 2}: A swages B's module 3 holes after its own module 1, B swages C's module 6 holes after its own module 4; runs 070-075) and the schedule checked every 0.01 s instead of 0.05 s (sample_s 0.01, run 077), no part added. Three bays are planned whole from the default seed 1, 357 of 357 moves, 22 of the module arm's moves slowed (13.12 s), none over 0.90, verified at 0.01 s and committed: 401.85 s for one bay and a cycle time of 375.27 s over three (bay ends 401.85 / 766.07 / 1125.82 s, interval 359.75 s). Replayed at a 0.001 s reference (run 076's probe) its least clearance is 0.015953 m, with no sample below 0.015 m; the same layout's plan at 0.05 s dipped to 0.011391 m there (step 13).",
+      "why": "Weighed against v24: 11.96 s a bay quicker (375.27 s against 387.23 s), 6.18 s quicker for one bay (401.85 s against 408.03 s) and 15.33 s on the interval (359.75 s against 375.08 s), at no extra part (39 against 39). The committed figure is the quickest of the seeds that verify: planned at 0.01 s from seeds 2 and 3 the same layout gives 378.68 s and 376.29 s, so its mean over seeds 1-3 is 376.75 s (at 0.05 s, run 075: 375.27 / 378.60 / 376.29 s, mean 376.72 s), against v24's 393.08 s over the same seeds. The schedule is checked every 0.01 s, so the clearance figure holds between samples where v24's did not: v24's plan, checked at 0.05 s, dips to 0.011391 m at a 0.001 s reference (run 076), and its rail 9 failed the rail gate in physics on that dip. Registered as a candidate weighed against v24 and made the chosen version in the same run (run 077): in physics all nine module takes and sets of bay 0 and all ten rail sets pass (rail 9 now at 0.049985 m), physics_share 0.635536 (255.39 of 401.85 s; v24 0.615583), the module arm's worst joint 0.978 of its limit (joint 1), least clearance in physics 0.017921 m. v24 is superseded with its numbers kept.\n\nRun 077's seed table, three bays planned whole at sample_s 0.01, cycle_s in s per bay, every plan verified:\n\n| Layout | seed 1 | seed 2 | seed 3 | mean of seeds 1-3 |\n|---|---:|---:|---:|---:|\n| v24 `..._pallet_near` (0.05 s, run 066) | 387.23 (committed) | 395.89 | 396.11 | 393.08 |\n| `..._pallet_near_borrowed_early` at 0.05 s (run 075) | 375.27 | 378.60 | 376.29 | 376.72 |\n| v25 `..._pallet_near_borrowed_early` at 0.01 s (run 077) | 375.27 (committed) | 378.68 | 376.29 | 376.75 |",
+      "recording": "docs/evolution/v25.gif",
+      "competed_with": "v24",
+      "layout": {
+        "path": "layouts/flat_rack_3_kr20_pin_arms_shared_ordered_fast_retreat_ma_split_paths_torque_clear_out_infeed_rail_mag_early_next_fill_pallet_near_borrowed_early.json",
+        "sha256": "a8f6643b3a9ecf7bb2461cd25e65c36cd8cfe74923636f628bb023deac88ca21"
+      },
+      "plan": {
+        "path": "plans/flat_rack_3_kr20_pin_arms_shared_ordered_fast_retreat_ma_split_paths_torque_clear_out_infeed_rail_mag_early_next_fill_pallet_near_borrowed_early.json",
+        "sha256": "8de9dc82f3a7827b2d72dd19e68e3c11195383deefbb2ca66d075b7828fa3f94"
+      },
+      "scores": "scores/flat_rack_3_kr20_pin_arms_shared_ordered_fast_retreat_ma_split_paths_torque_clear_out_infeed_rail_mag_early_next_fill_pallet_near_borrowed_early.json"
     }
   ]
 }

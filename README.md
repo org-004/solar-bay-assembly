@@ -23,11 +23,11 @@ layout, and [`docs/scorecard.md`](docs/scorecard.md) defines each one.
 
 ### One 40 ft base: the cell on the real parts
 
-![v24  2026-11-28  One 40 ft flat rack, three KR 20 pin arms on one shared beam, three modules to each pin arm in turns, each move the quickest of 8 paths, the module arm within 0.90 of its motors, the bay out once it is clear, the next tube in over it from an infeed unit, ten rails at once in a magazine on the gripper, filled while the tube comes in and while the bay before is finished, the pallet 0.23 m along its port zone: three bays planned; cycle 387.23 s per bay (planned), 4 arms](docs/evolution/v24.gif)
+![v25  2026-11-29  One 40 ft flat rack, three KR 20 pin arms on one shared beam, three modules to each pin arm in turns, each move the quickest of 8 paths, the module arm within 0.90 of its motors, the bay out once it is clear, the next tube in over it from an infeed unit, ten rails at once in a magazine on the gripper, filled while the tube comes in and while the bay before is finished, the pallet 0.23 m along its port zone, swages lent between pin arms early in their order, the schedule checked every 0.01 s: three bays planned; cycle 375.27 s per bay (planned), 4 arms](docs/evolution/v25.gif)
 
 | Version | Cycle time | One bay | Failures per bay | Arms | Part count | Placement error | Mass in transit | Gates |
 |---|---|---|---|---|---|---|---|---|
-| v24 | 387.23 s per bay (planned) | 408.03 s | 0.373 | 4 | 39 | none | 4144.2 kg | all 3 pass |
+| v25 | 375.27 s per bay (planned) | 401.85 s | 0.373 | 4 | 39 | none | 4144.2 kg | all 3 pass |
 
 [One 40 ft base: the cell on the real parts: progress and versions](docs/directions/one-40ft-flat-rack.md)
 
@@ -125,15 +125,23 @@ modelled: [`docs/rail-magazine.md`](docs/rail-magazine.md) says what it is taken
 module arm fills bay 0's magazine while the first tube comes in (`first_bay_early`, run 059), and
 fills bay b+1's as soon as it has set bay b's last module, while bay b's pin arms still pin and
 swage and bay b goes out (`next_bay_fill`, run 061). One bay takes 417.06 s and three average
-397.86 s, 20.45 s a bay less than v22, at no extra part (39). The chosen layout,
-`flat_rack_3_kr20_pin_arms_shared_ordered_fast_retreat_ma_split_paths_torque_clear_out_infeed_rail_mag_early_next_fill_pallet_near`
-(v24, runs 066 and 068), is v23 with the pallet moved 0.23 m along its port zone and no part added:
+397.86 s, 20.45 s a bay less than v22, at no extra part (39). `flat_rack_3_kr20_pin_arms_shared_ordered_fast_retreat_ma_split_paths_torque_clear_out_infeed_rail_mag_early_next_fill_pallet_near`
+(v24, runs 066 and 068) is v23 with the pallet moved 0.23 m along its port zone and no part added:
 one bay takes 408.03 s and three average 387.23 s, 10.63 s a bay less than v23 (bay ends 408.03 /
 786.59 / 1161.68 s). Most of that is the planner's draw, not the pallet: the cell runs one committed
 plan, and this one, from seed 1, is the quickest of three seeds of the layout that all verify (seeds
 2 and 3 give 395.89 s and 396.11 s, a mean over seeds 1-3 of 393.08 s, against v23's 396.33 s over
 the same seeds; the table is on the
-[direction page](docs/directions/one-40ft-flat-rack.md)). The recording, of one bay, is v24's, above.
+[direction page](docs/directions/one-40ft-flat-rack.md)). The chosen layout,
+`flat_rack_3_kr20_pin_arms_shared_ordered_fast_retreat_ma_split_paths_torque_clear_out_infeed_rail_mag_early_next_fill_pallet_near_borrowed_early`
+(v25, runs 073, 075 and 077), is v24 with swages lent between pin arms early in their order
+(`swage_after_pins`, `borrowed_after`) and its schedule checked every 0.01 s instead of 0.05 s
+(`sample_s` 0.01), no part added: one bay takes 401.85 s and three average **375.27 s**, 11.96 s a
+bay less than v24 (bay ends 401.85 / 766.07 / 1125.82 s, interval 359.75 s). The committed figure is
+the quickest of the seeds that verify: seeds 1, 2 and 3 give 375.27, 378.68 and 376.29 s, a **mean of
+376.75 s** (v24 393.08 s over the same seeds). Checked at 0.01 s the plan holds 0.015 m between
+samples too: replayed at a 0.001 s reference its least clearance is 0.015953 m, where v24's plan,
+checked at 0.05 s, dips to 0.011391 m (run 076). The recording, of one bay, is v25's, above.
 
 ![The whole bay as planned with run 011's order, 16 times real time](docs/bay_planned.gif)
 
@@ -145,13 +153,14 @@ takes each of bay 0's nine modules from the pallet, turns it flat and sets it on
 physics, each take run on its own from the plan's state at its start, on its servos and with
 its real payload and the rail magazine's 12 kg, along the committed plan's own timing, each
 within 0.32 mm of its place and never nearer anything than 17.92 mm, every motor below its limit
-(joint 1 at worst 0.991) ([`docs/flat-rack-physics.md`](docs/flat-rack-physics.md),
+(joint 1 at worst 0.978) ([`docs/flat-rack-physics.md`](docs/flat-rack-physics.md),
 `//:run_physics -- --bay 0`). Since run 074 the same command also carries bay 0's ten rails at
-the gripper and sets each on the tube in physics, with contacts against the tube; nine of the ten
-pass the rail gate (each within 0.07 mm and 0.05 degrees of its place, every motor below its
-limit), and rail 9 misses it by its clearance, 14.645 mm against 15 mm, where the plan itself has
-14.636 mm. Those 251.18 s are why `physics_share` is 0.616 (v24's record, nine takes and sets and
-nine rail sets, over one bay of 408.03 s); the pin arms, the magazine's fill and the tube are not
+the gripper and sets each on the tube in physics, with contacts against the tube; in v25's plan,
+checked every 0.01 s, all ten pass the rail gate (each within 0.07 mm and 0.05 degrees of its
+place, every motor below its limit). On v24's plan rail 9 missed it by its clearance, 14.645 mm
+against 15 mm, a dip between the 0.05 s samples; in v25's it clears by 49.985 mm. Those 255.39 s
+are why `physics_share` is 0.636 (v25's record, nine takes and sets and ten rail sets, over one
+bay of 401.85 s; v24 0.616); the pin arms, the magazine's fill and the tube are not
 run in physics; the failures are still modelled. One part of it has a physics test, the locating nose that pulls a
 module's holes into line before pinning (`tests/locate_physics_test.cc`,
 [`docs/bay-hardware.md`](docs/bay-hardware.md)).
