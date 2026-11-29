@@ -871,6 +871,20 @@ Layout `..._pallet_near_borrowed_early` (run 075) is `..._pallet_near_borrowed` 
 `"borrowed_after": {"pin_arm_a": 2, "pin_arm_b": 2}`: B's borrowed swages of module 6 after its
 module 4, A's of module 3 after its module 1. `tests/borrowed_last_test.cc` replays its plan.
 
+### `sample_s`: the schedule's check at a finer interval (run 077)
+
+An optional number of seconds on a flat rack base, greater than 0 and at most 0.05, for
+example `"sample_s": 0.01`. It is the plan's `figures.sample_s`: the scheduler checks every
+block's clearance at instants that far apart (and at the plan clock's k·`sample_s`), and the
+verifier replays the plan at the same figure, which it then takes from the layout instead of
+its own 0.05 s. Run 076 found that at 0.05 s a plan can dip below 0.015 m between samples
+(v24's plan to 0.011391 m at a 0.001 s reference, step 13); at 0.01 s the dips it found were
+gone. Without the field every plan is as before, at 0.05 s. A plan made at one interval is
+refused against a layout that names another. `..._pallet_near_borrowed_early` names 0.01 since
+run 077; `plan_layout --margins` prints the plan's figure (`# figures: sample_s`), and
+`tests/plan_seed_test.cc` (`SampleS.*`) shows the field read, refused out of range and carried
+into a plan's figures.
+
 ## The form for two racks and for stages
 
 Since run 020 a layout may stand on two 20 ft flat racks and may work the tube in stages.
