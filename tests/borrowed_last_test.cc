@@ -325,5 +325,45 @@ TEST(BorrowedAfter, TheLandedPlanVerifiesWithItsFigures) {
   EXPECT_LT(c.cycle_s, kV24CycleS);
 }
 
+// The landed layout of run 075: a2_b2, the landed layout's borrowed swages
+// earlier in the arms' order (borrowed_after: A's after its module 1, B's
+// after its module 4), planned with the scheduler's check across bays (run
+// 075). Seeds 1 to 3 give 375.27, 378.60 and 376.29 s, mean 376.72 s against
+// _pallet_near_borrowed's 386.87 s; the committed plan is
+// seed 1's. It verifies whole, its schedule included, with its figures.
+constexpr const char* kEarly =
+    "flat_rack_3_kr20_pin_arms_shared_ordered_fast_retreat_ma_split_paths_torque_clear_out_infeed_"
+    "rail_mag_early_next_fill_pallet_near_borrowed_early";
+constexpr double kBorrowedMeanS = 386.87;
+
+TEST(BorrowedAfter, TheEarlyPlanVerifiesWithItsFigures) {
+  std::string error;
+  const std::optional<Layout> l = LoadLayout(LayoutFile(kEarly), &error);
+  ASSERT_TRUE(l.has_value()) << error;
+  ASSERT_EQ(l->borrowed_after.size(), 2u);
+  const char* dir = std::getenv("PLAN_DIR");
+  std::ifstream in(std::string(dir != nullptr ? dir : "plans") + "/" + kEarly + ".json",
+                   std::ios::binary);
+  std::stringstream text;
+  text << in.rdbuf();
+  const std::optional<Plan> p = PlanFromJson(text.str(), &error);
+  ASSERT_TRUE(p.has_value()) << error;
+  EXPECT_EQ(p->figures.seed, static_cast<std::uint32_t>(l->plan_seed.value_or(1)));
+  EXPECT_TRUE(p->complete);
+  EXPECT_EQ(p->bays, 3);
+  const VerifyReport r = VerifyPlan(*l, ModelPaths::FromEnvironment(), *p,
+                                    Sha256OfFile(LayoutFile(kEarly)), VerifyOptions{});
+  std::string faults;
+  for (const std::string& f : r.faults) faults += "  " + f + "\n";
+  EXPECT_TRUE(r.ok) << faults;
+  const CycleFigures c = CycleFiguresOf(*p);
+  std::printf("seed %u, bays %d: one bay %.2f s, cycle %.2f s, interval %.2f s (borrowed mean %.2f s)\n",
+              p->figures.seed, c.bays, c.one_bay_s, c.cycle_s, c.interval_s, kBorrowedMeanS);
+  EXPECT_NEAR(c.cycle_s, 375.27, 0.01);
+  EXPECT_NEAR(c.interval_s, 359.75, 0.01);
+  EXPECT_NEAR(c.one_bay_s, 401.85, 0.01);
+  EXPECT_LT(c.cycle_s, kBorrowedMeanS - 5.0);
+}
+
 }  // namespace
 }  // namespace cell::layout
