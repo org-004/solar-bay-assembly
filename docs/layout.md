@@ -853,6 +853,24 @@ planner, the verifier and the critical-chain walk agree without code of their ow
 the field every plan is as before. `tests/borrowed_last_test.cc` shows B's lent swages 6/1
 and 6/0 between its swage 4/0 and its locate 5/0, in the step list and in a plan.
 
+### The scheduler across bays with `next_bay_fill` (run 075)
+
+Each bay is scheduled alone and the bays are then joined (`src/layout_bays.h`). With
+`next_bay_fill` the module arm's magazine take of bay b+1 starts as soon as its last block of
+bay b ends, while bay b's pin arms may still work and park. Until run 075 bay b+1's scheduler
+held every other arm at its wait pose before its first block of bay b+1, so that take could be
+placed where a pin arm of bay b was still moving: on `..._a2_b2` B's move back to its wait pose
+after its last swage of bay 0 (352.45 to 359.58 s) passed through the module arm's link 1,
+standing with bay 1's rails at the rail rack, and only the verifier caught it (runs 070, 072
+and 073 lost a candidate to it). Now `PlanBays` hands bay b+1's planner the other arms' rows
+of bay b on its clock (`BayClock::before`, `RowsOfTheBayBefore`), up to each arm's last block,
+and the scheduler's check samples those arms there; the take then waits for the arm to pass.
+Plans in which no arm of bay b was in the take's way are unchanged.
+
+Layout `..._pallet_near_borrowed_early` (run 075) is `..._pallet_near_borrowed` with
+`"borrowed_after": {"pin_arm_a": 2, "pin_arm_b": 2}`: B's borrowed swages of module 6 after its
+module 4, A's of module 3 after its module 1. `tests/borrowed_last_test.cc` replays its plan.
+
 ## The form for two racks and for stages
 
 Since run 020 a layout may stand on two 20 ft flat racks and may work the tube in stages.

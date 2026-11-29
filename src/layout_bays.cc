@@ -232,6 +232,35 @@ double ArmShift(double tube_start, double clamp_end, const BayEvent& last_out) {
   return tube_start + std::max(0.0, last_out.t1 - (tube_start + clamp_end));
 }
 
+std::vector<ArmPlan> RowsOfTheBayBefore(const Plan& last, double last_shift, double shift,
+                                        const std::string& skip) {
+  std::vector<ArmPlan> out;
+  for (const ArmPlan& a : last.arms) {
+    if (a.name == skip) continue;
+    size_t end = 0;
+    for (size_t k = 0; k < a.segments.size(); ++k) {
+      if (a.segments[k].kind != "wait") end = k + 1;
+    }
+    if (end == 0) continue;
+    ArmPlan row;
+    row.name = a.name;
+    row.segments.assign(a.segments.begin(), a.segments.begin() + static_cast<long>(end));
+    for (Segment& g : row.segments) {
+      g.t0 += last_shift - shift;
+      g.t1 += last_shift - shift;
+    }
+    out.push_back(std::move(row));
+  }
+  return out;
+}
+
+const Segment* SegmentOfTheBayBefore(const std::vector<Segment>& row, double t) {
+  if (row.empty() || t < row.front().t0 || t >= row.back().t1) return nullptr;
+  auto it = std::upper_bound(row.begin(), row.end(), t,
+                             [](double v, const Segment& g) { return v < g.t1; });
+  return it == row.end() ? nullptr : &*it;
+}
+
 Plan JoinBays(const std::vector<Plan>& bays, int steps_per_bay,
               const NextTubeStartFn& next_start) {
   if (bays.size() <= 1) return bays.empty() ? Plan{} : bays.front();
@@ -494,6 +523,8 @@ PlanResult PlanBays(const Layout& layout, const ModelPaths& paths,
         }
         clock.early_arm = fill;
         clock.early_arm_from = std::min(clock.early_from, end + shifts.back() - clock.shift);
+        // Run 075: the other arms of bay b-1 as they are while it starts.
+        clock.before = RowsOfTheBayBefore(plans.back(), shifts.back(), clock.shift, a.name);
       }
     }
     const double shift = clock.shift;

@@ -268,6 +268,40 @@ TEST(JoinBays, OnePlanIsAsItWasAndAFileOfBaysReadsBack) {
   EXPECT_EQ(single->events.back().bay, 0);
 }
 
+// Run 075 (the scheduler gap): with next_bay_fill the module arm's early
+// steps of bay b+1 run while bay b's pin arms still park. Bay b+1's
+// scheduler is given those arms' rows on its own clock, up to the end of
+// each one's last block, and finds a parking arm where bay b's plan has it.
+TEST(NextBayFill, TheBayBeforesRowsOnTheNextBaysClock) {
+  Plan last = OneBay();
+  // Arm b parks late, from 120 to 130 s of bay b, after the early arm "a"
+  // has ended its last block (90 s).
+  last.arms[1].segments = {Seg("wait", 2, 0.0, 45.0), Seg("work", 4, 45.0, 120.0),
+                           Seg("move", 6, 120.0, 130.0), Seg("wait", 6, 130.0, 140.0)};
+  // Bay b's 0 at 1000 s of the joint clock, bay b+1's at 1100 s.
+  const std::vector<ArmPlan> rows = RowsOfTheBayBefore(last, 1000.0, 1100.0, "a");
+  ASSERT_EQ(rows.size(), 1u);  // The early arm's own row is left out.
+  EXPECT_EQ(rows[0].name, "b");
+  ASSERT_EQ(rows[0].segments.size(), 3u);  // Its trailing wait is left out.
+  EXPECT_DOUBLE_EQ(rows[0].segments.front().t0, -100.0);
+  EXPECT_DOUBLE_EQ(rows[0].segments.back().t1, 30.0);
+  // At 25 s of bay b+1 (1125 s joint) arm b is in its parking move.
+  const Segment* g = SegmentOfTheBayBefore(rows[0].segments, 25.0);
+  ASSERT_NE(g, nullptr);
+  EXPECT_EQ(g->kind, "move");
+  EXPECT_DOUBLE_EQ(g->t0, 20.0);
+  g = SegmentOfTheBayBefore(rows[0].segments, -50.0);
+  ASSERT_NE(g, nullptr);
+  EXPECT_EQ(g->kind, "work");
+  // From the end of its last block it stands at its wait pose, as the
+  // scheduler has it without the rows.
+  EXPECT_EQ(SegmentOfTheBayBefore(rows[0].segments, 30.0), nullptr);
+  EXPECT_EQ(SegmentOfTheBayBefore(rows[0].segments, -101.0), nullptr);
+  // An arm that only waits in the bay before has no row.
+  last.arms[1].segments = {Seg("wait", 2, 0.0, 140.0)};
+  EXPECT_TRUE(RowsOfTheBayBefore(last, 0.0, 140.0, "a").empty());
+}
+
 TEST(CycleFigures, OfOneBayAndOfThree) {
   const Plan one = OneBay();
   const CycleFigures c1 = CycleFiguresOf(one);
