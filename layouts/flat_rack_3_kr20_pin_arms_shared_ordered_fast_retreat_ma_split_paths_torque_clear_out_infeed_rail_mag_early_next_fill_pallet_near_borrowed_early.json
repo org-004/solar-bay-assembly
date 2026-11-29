@@ -2177,5 +2177,6 @@
   "borrowed_after": {
     "pin_arm_a": 2,
     "pin_arm_b": 2
-  }
+  },
+  "sample_s": 0.01
 }

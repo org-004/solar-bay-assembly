@@ -201,6 +201,7 @@ inline constexpr int kMaxPathTries = 16, kMaxPlanSeed = 1000000;
 // it holds (Segment::time_scale); only that move. Why: the datasheet timing
 // knows no payload or torque (docs/flat-rack-physics.md). Without it, none.
 inline constexpr double kMinTorqueLimitScale = 0.5;
+inline constexpr double kMaxSampleS = 0.05;  // "sample_s" below.
 
 struct Layout {
   std::string name;            // The file's stem.
@@ -258,6 +259,11 @@ struct Layout {
   // module count is the same as borrowed_last. Without it each arm follows
   // borrowed_last.
   std::map<std::string, int> borrowed_after;
+  // "sample_s" (optional, flat rack bases only; run 077): PlanFigures::sample_s,
+  // in (0, kMaxSampleS] s. The scheduler checks the schedule's clearance every
+  // sample_s and the verifier replays it at the plan's figure, so a smaller
+  // one sees dips between the default's samples (run 076). Without it, 0.05.
+  std::optional<double> sample_s;
   std::optional<std::string> first_bay_early;  // Its basis; optional (src/layout_bays.h).
   std::string next_bay_fill;  // The arm it names; empty without it (src/layout_bays.h).
 };

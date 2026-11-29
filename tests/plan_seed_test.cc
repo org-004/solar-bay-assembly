@@ -91,9 +91,9 @@ std::map<MoveKey, std::uint32_t> MoveSeeds(const Plan& p) {
   return seeds;
 }
 
-// The layout's text with plan_seed set (after path_tries), loaded from a file.
-std::optional<Layout> WithSeed(const std::string& name, const std::string& seed,
-                               std::string* error) {
+// The layout's text with a field set (after path_tries), loaded from a file.
+std::optional<Layout> WithField(const std::string& name, const std::string& key,
+                                const std::string& value, std::string* error) {
   std::string text = ReadFile(LayoutFile(name));
   const std::string at = "\"path_tries\": 8,";
   const std::size_t i = text.find(at);
@@ -101,10 +101,15 @@ std::optional<Layout> WithSeed(const std::string& name, const std::string& seed,
     *error = "no path_tries in " + name;
     return std::nullopt;
   }
-  text.insert(i + at.size(), "\n  \"plan_seed\": " + seed + ",");
+  text.insert(i + at.size(), "\n  \"" + key + "\": " + value + ",");
   const std::string path = Dir("TEST_TMPDIR", "/tmp") + "/" + name + ".json";
   std::ofstream(path, std::ios::binary) << text;
   return LoadLayout(path, error);
+}
+
+std::optional<Layout> WithSeed(const std::string& name, const std::string& seed,
+                               std::string* error) {
+  return WithField(name, "plan_seed", seed, error);
 }
 
 // Plans only the bay's first moves, steps 3 to 6 (a part of the bay is quick).
@@ -190,6 +195,41 @@ TEST(PlanSeed, ASeedOutOfRangeIsRefused) {
     std::string error;
     EXPECT_FALSE(WithSeed(kV23, bad, &error).has_value()) << bad;
     EXPECT_NE(error.find("plan_seed"), std::string::npos) << bad << ": " << error;
+  }
+}
+
+// sample_s (src/layout.h, run 077): the layout's interval is the plan's
+// figure, at which the scheduler checks and the verifier replays; without it
+// the plan keeps 0.05 s, and a plan made at one interval is refused against a
+// layout that names another.
+TEST(SampleS, TheLayoutsIntervalIsThePlansFigure) {
+  std::string error;
+  const std::optional<Layout> fine = WithField(kV23, "sample_s", "0.01", &error);
+  ASSERT_TRUE(fine.has_value()) << error;
+  ASSERT_EQ(fine->sample_s, 0.01);
+  const PlanResult part = PlanFirstSteps(*fine);
+  EXPECT_EQ(part.plan.figures.sample_s, 0.01);
+  const Named o = Load(kV23);
+  ASSERT_TRUE(o.error.empty()) << o.error;
+  ASSERT_FALSE(o.layout.sample_s.has_value());
+  EXPECT_EQ(o.plan.figures.sample_s, 0.05);
+  EXPECT_EQ(PlanFirstSteps(o.layout).plan.figures.sample_s, 0.05);
+  VerifyOptions quick;
+  quick.schedule = false;
+  const VerifyReport r = VerifyPlan(o.layout, ModelPaths::FromEnvironment(), part.plan,
+                                    Sha256OfFile(LayoutFile(kV23)), quick);
+  bool found = false;
+  for (const std::string& f : r.faults) {
+    if (f.find("the plan's figure sample_s is") != std::string::npos) found = true;
+  }
+  EXPECT_TRUE(found) << Faults(r);
+}
+
+TEST(SampleS, AnIntervalOutOfRangeIsRefused) {
+  for (const char* bad : {"0", "-0.01", "0.051", "true"}) {
+    std::string error;
+    EXPECT_FALSE(WithField(kV23, "sample_s", bad, &error).has_value()) << bad;
+    EXPECT_NE(error.find("sample_s"), std::string::npos) << bad << ": " << error;
   }
 }
 
