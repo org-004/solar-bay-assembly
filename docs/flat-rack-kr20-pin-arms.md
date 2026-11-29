@@ -206,7 +206,10 @@ with a magazine of ten rails on the module arm's gripper, run 056; bay ends 442.
 with the magazine filled while the first tube comes in and while the bay before is finished, runs 059 and 061;
 bay ends 417.06 / 815.51 / 1193.58 s, cycle 397.86 s, part count 39), and v23 until run 068 made v24 chosen (v23
 with the pallet 0.23 m along its port zone, run 066; bay ends 408.03 / 786.59 / 1161.68 s, cycle 387.23 s, part
-count 39, the quickest of seeds 1-3, whose mean is 393.08 s).
+count 39, the quickest of seeds 1-3, whose mean is 393.08 s), and v24 until run 077 made v25 chosen (v24 with
+swages lent between pin arms early in their order and the schedule checked every 0.01 s, runs 073, 075 and 077;
+bay ends 401.85 / 766.07 / 1125.82 s, cycle 375.27 s, part count 39, the quickest of seeds 1-3, whose mean is
+376.75 s).
 
 | | v15 `flat_rack_3_kr20_pin_arms_shared_ordered` | v16 `..._fast_retreat` |
 |---|---:|---:|
