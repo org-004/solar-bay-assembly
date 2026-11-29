@@ -1,0 +1,42 @@
+layout: flat_rack_3_kr20_pin_arms_shared_ordered_fast_retreat_ma_split_paths_torque_clear_out_infeed_rail_mag_early_next_fill_pallet_near
+base: flat_rack
+module_arms: 1
+pin_arms: 3
+arms: 4
+clearance_m: 0.0150
+plan_pad_m: 0.0030
+joint_margin_deg: 5.0
+moves: 117
+moves_found: 117
+bay_planned_s: 408.03
+bay_model_s: 363.78
+bays: 1
+torque_limit_scale: 0.900
+moves_slowed: 12
+moves_slowed_added_s: 6.88
+bay_0_tube_in: 0.00 to 40.00 s
+bay_0_clamp: 40.00 to 45.00 s
+bay_0_release: 363.03 to 368.03 s
+bay_0_bay_out: 368.03 to 408.03 s
+one_bay_s: 408.03
+cycle_s: 408.03
+interval_s: 0.00
+phase_tube_in_planned_s: 40.00
+phase_tube_in_model_s: 40.00
+phase_clamp_planned_s: 5.00
+phase_clamp_model_s: 5.00
+phase_rails_planned_s: 112.89
+phase_rails_model_s: 93.87
+phase_modules_planned_s: 205.14
+phase_modules_model_s: 179.91
+phase_end_planned_s: 45.00
+phase_end_model_s: 45.00
+least_clearance_m: 0.0160
+least_arm_to_arm_m: 0.0188
+least_joint_margin_deg: 5.00
+waits: 14
+wait_s: 631.74
+planning_s: 175.1
+planning_queries: 35539753
+complete: true
+# elapsed_s 181.70 user_s 279.04 maxrss_kb 1201304

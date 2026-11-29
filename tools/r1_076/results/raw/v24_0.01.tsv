@@ -1,0 +1,790 @@
+# layout flat_rack_3_kr20_pin_arms_shared_ordered_fast_retreat_ma_split_paths_torque_clear_out_infeed_rail_mag_early_next_fill_pallet_near
+# interval_s 0.01
+# clearance_m 0.015
+# verify_ok 0
+# faults 2
+# fault at 110.63 s (step 13) arm module_arm and arm pin_arm_c: module_arm_arm_link_2_collision to pin_arm_c_tool_nutrunner_socket at 0.0118 m, below 0.0150 m
+# fault at 858.36 s (step 337) arm module_arm and arm pin_arm_c: module_arm_arm_link_2_collision to pin_arm_c_tool_nutrunner_socket at 0.0146 m, below 0.0150 m
+# samples 116169
+# samples_below 2
+# pair_samples_below 2
+# pair_samples_below_verifier 2
+# wall_s 28.0
+# least 0.011757 step 13 t 110.630 arm module_arm other pin_arm_c module_arm_arm_link_2_collision to pin_arm_c_tool_nutrunner_socket
+3	module_arm	1.800	0.021783	module_arm_tool_combined_gripper_cups	pallet_module_0_frame_long_b	
+4	module_arm	46.440	0.019403	module_arm_tool_combined_gripper_plate	pallet_module_0_frame_long_b	
+5	module_arm	55.700	0.040812	module_arm_tool_combined_gripper_plate	pin_arm_a_tool_nutrunner_body	pin_arm_a
+6	module_arm	61.580	0.050000	module_arm_held_rail_strap_open_neg	bay_rail_1_top	
+7	module_arm	71.820	0.045607	module_arm_held_rail_foot_a_neg	holder_stand_4_cheek_pos	
+8	module_arm	75.370	0.050000	module_arm_held_rail_strap_open_neg	bay_rail_3_top	
+9	module_arm	85.620	0.045607	module_arm_held_rail_foot_a_neg	holder_stand_6_cheek_pos	
+10	module_arm	89.170	0.050000	module_arm_held_rail_strap_open_neg	bay_rail_5_top	
+11	module_arm	99.410	0.045607	module_arm_held_rail_foot_a_neg	holder_stand_8_cheek_pos	
+12	module_arm	102.960	0.050000	module_arm_held_rail_strap_open_neg	bay_rail_7_top	
+13	module_arm	110.630	0.011757	module_arm_arm_link_2_collision	pin_arm_c_tool_nutrunner_socket	pin_arm_c
+14	pin_arm_a	55.820	0.025515	pin_arm_a_tool_nutrunner_socket	bay_rail_0_top	
+15	pin_arm_a	63.890	0.030000	pin_arm_a_carriage	item_pin_lane_lane	
+16	pin_arm_a	73.690	0.018146	pin_arm_a_tool_nutrunner_socket	holder_stand_2_saddle	
+17	pin_arm_a	82.310	0.030000	pin_arm_a_carriage	item_pin_lane_lane	
+18	pin_arm_a	91.530	0.022378	pin_arm_a_tool_nutrunner_socket	bay_rail_3_foot_b_pos	
+19	pin_arm_c	111.990	0.019884	pin_arm_c_tool_nutrunner_socket	holder_stand_6_saddle	
+20	pin_arm_c	121.880	0.024349	pin_arm_c_arm_link_3_collision	bay_rail_6_top	
+21	pin_arm_c	131.010	0.020526	pin_arm_c_tool_nutrunner_socket	bay_tube	
+22	pin_arm_c	141.070	0.018592	pin_arm_c_tool_nutrunner_socket	bay_rail_8_web_b_pos	
+23	pin_arm_c	148.750	0.030000	pin_arm_c_carriage	item_pin_lane_lane	
+24	module_arm	121.500	0.023809	module_arm_tool_combined_gripper_plate	stock_rails_rack	
+25	module_arm	130.800	0.018246	module_arm_held_module_frame_long_a	bay_rail_2_top	
+26	pin_arm_a	104.770	0.022094	pin_arm_a_arm_link_3_collision	item_pin_lane_lane	
+27	pin_arm_a	146.230	0.030000	pin_arm_a_carriage	item_pin_lane_lane	
+28	pin_arm_a	159.460	0.021000	pin_arm_a_tool_pin_tool_body	bay_rail_0_web_b_neg	
+29	pin_arm_a	162.460	0.021000	pin_arm_a_tool_pin_tool_body	bay_rail_0_web_b_neg	
+30	pin_arm_a	167.690	0.020999	pin_arm_a_tool_pin_tool_body	bay_rail_1_web_a_neg	
+31	pin_arm_a	170.690	0.020999	pin_arm_a_tool_pin_tool_body	bay_rail_1_web_a_neg	
+32	pin_arm_a	173.960	0.018874	pin_arm_a_tool_pin_tool_nose	bay_rail_1_strap_ears	
+33	pin_arm_a	178.970	0.020999	pin_arm_a_tool_pin_tool_body	bay_rail_1_foot_a_pos	
+34	pin_arm_a	184.200	0.020999	pin_arm_a_tool_pin_tool_body	bay_rail_0_web_b_pos	
+35	pin_arm_a	187.200	0.020999	pin_arm_a_tool_pin_tool_body	bay_rail_0_web_b_pos	
+36	pin_arm_a	189.200	0.020999	pin_arm_a_tool_pin_tool_body	bay_rail_0_web_b_pos	
+37	pin_arm_a	195.420	0.020884	pin_arm_a_tool_pin_tool_nose	bay_module_1_flange_long_a	
+38	pin_arm_a	199.680	0.017965	pin_arm_a_tool_pin_tool_nose	bay_rail_1_strap_ears	
+39	pin_arm_a	207.810	0.021000	pin_arm_a_tool_pin_tool_body	bay_rail_0_web_b_neg	
+40	module_arm	140.450	0.027573	module_arm_tool_combined_gripper_plate	pallet_module_1_laminate	
+41	module_arm	146.890	0.019207	module_arm_held_module_frame_short_a	stock_rails_rack	
+42	pin_arm_b	156.160	0.028843	pin_arm_b_tool_pin_tool_body	holder_stand_4_column	
+43	pin_arm_b	170.890	0.021000	pin_arm_b_tool_pin_tool_body	bay_rail_3_web_b_neg	
+44	pin_arm_b	173.890	0.021000	pin_arm_b_tool_pin_tool_body	bay_rail_3_web_b_neg	
+45	pin_arm_b	177.590	0.018892	pin_arm_b_tool_pin_tool_nose	holder_stand_4_column	
+46	pin_arm_b	185.040	0.020997	pin_arm_b_tool_pin_tool_body	bay_rail_4_foot_a_neg	
+47	pin_arm_b	188.640	0.019404	pin_arm_b_tool_pin_tool_nose	bay_rail_4_strap_pos	
+48	pin_arm_b	193.220	0.021000	pin_arm_b_tool_pin_tool_body	bay_rail_4_foot_a_pos	
+49	pin_arm_b	198.440	0.020999	pin_arm_b_tool_pin_tool_body	bay_rail_3_web_b_pos	
+50	pin_arm_b	201.440	0.020999	pin_arm_b_tool_pin_tool_body	bay_rail_3_web_b_pos	
+51	pin_arm_b	203.440	0.020999	pin_arm_b_tool_pin_tool_body	bay_rail_3_web_b_pos	
+52	pin_arm_b	209.670	0.021000	pin_arm_b_tool_pin_tool_body	bay_rail_4_foot_a_pos	
+53	pin_arm_b	213.850	0.018028	pin_arm_b_tool_pin_tool_nose	bay_tube	
+54	pin_arm_b	219.920	0.019747	pin_arm_b_arm_link_3_collision	holder_stand_4_column	
+55	module_arm	156.200	0.023109	module_arm_tool_combined_gripper_plate	bay_rail_5_top	
+56	module_arm	162.700	0.022192	module_arm_held_module_frame_short_a	stock_rails_rack	
+57	pin_arm_c	157.890	0.030000	pin_arm_c_carriage	item_pin_lane_lane	
+58	pin_arm_c	180.910	0.026906	pin_arm_c_tool_pin_tool_nose	item_pin_feeder_feeder	
+59	pin_arm_c	190.040	0.019367	pin_arm_c_tool_pin_tool_nose	bay_tube	
+60	pin_arm_c	194.790	0.020995	pin_arm_c_tool_pin_tool_body	bay_rail_6_web_b_neg	
+61	pin_arm_c	200.010	0.020999	pin_arm_c_tool_pin_tool_body	bay_rail_7_web_a_neg	
+62	pin_arm_c	203.010	0.020999	pin_arm_c_tool_pin_tool_body	bay_rail_7_web_a_neg	
+63	pin_arm_c	206.510	0.018616	pin_arm_c_tool_pin_tool_nose	bay_rail_7_strap_ears	
+64	pin_arm_c	211.340	0.020999	pin_arm_c_tool_pin_tool_body	bay_rail_7_foot_a_pos	
+65	pin_arm_c	216.570	0.020999	pin_arm_c_tool_pin_tool_body	bay_rail_6_web_b_pos	
+66	pin_arm_c	219.570	0.020999	pin_arm_c_tool_pin_tool_body	bay_rail_6_web_b_pos	
+67	pin_arm_c	221.570	0.020999	pin_arm_c_tool_pin_tool_body	bay_rail_6_web_b_pos	
+68	pin_arm_c	227.790	0.020999	pin_arm_c_tool_pin_tool_body	bay_rail_7_foot_a_pos	
+69	pin_arm_c	231.670	0.018351	pin_arm_c_tool_pin_tool_nose	holder_stand_8_saddle	
+70	pin_arm_c	240.530	0.020995	pin_arm_c_tool_pin_tool_body	bay_rail_6_web_b_neg	
+71	module_arm	174.330	0.026510	module_arm_tool_combined_gripper_plate	bay_module_6_laminate	
+72	module_arm	186.500	0.021788	module_arm_held_module_frame_long_a	module_arm_beam	
+73	pin_arm_a	214.100	0.019318	pin_arm_a_tool_pin_tool_nose	bay_module_0_frame_long_b	
+74	pin_arm_a	217.100	0.019318	pin_arm_a_tool_pin_tool_nose	bay_module_0_frame_long_b	
+75	pin_arm_a	221.010	0.019350	pin_arm_a_tool_pin_tool_body	holder_stand_2_column	
+76	pin_arm_a	228.800	0.020997	pin_arm_a_tool_pin_tool_body	bay_rail_2_web_a_neg	
+77	pin_arm_a	232.610	0.018393	pin_arm_a_tool_pin_tool_nose	bay_tube	
+78	pin_arm_a	239.510	0.019429	pin_arm_a_arm_link_3_collision	pin_arm_b_arm_link_1_collision	pin_arm_b
+79	pin_arm_a	242.500	0.020882	pin_arm_a_tool_pin_tool_nose	bay_module_0_frame_long_b	
+80	pin_arm_a	245.500	0.020882	pin_arm_a_tool_pin_tool_nose	bay_module_0_frame_long_b	
+81	pin_arm_a	247.500	0.020882	pin_arm_a_tool_pin_tool_nose	bay_module_0_frame_long_b	
+82	pin_arm_a	253.720	0.021000	pin_arm_a_tool_pin_tool_body	bay_rail_2_foot_a_pos	
+83	pin_arm_a	257.960	0.017982	pin_arm_a_tool_pin_tool_nose	bay_tube	
+84	pin_arm_a	268.980	0.019318	pin_arm_a_tool_pin_tool_nose	bay_module_0_frame_long_b	
+85	module_arm	199.450	0.022012	module_arm_tool_combined_gripper_plate	pallet_module_4_laminate	
+86	module_arm	205.790	0.018405	module_arm_held_module_flange_long_a	stock_rails_rack	
+87	pin_arm_b	240.970	0.018598	pin_arm_b_arm_link_4_collision	holder_stand_4_column	
+88	pin_arm_b	248.230	0.018678	pin_arm_b_tool_pin_tool_nose	bay_module_3_flange_long_b	
+89	pin_arm_b	253.450	0.020999	pin_arm_b_tool_pin_tool_body	bay_rail_5_web_a_neg	
+90	pin_arm_b	256.450	0.020999	pin_arm_b_tool_pin_tool_body	bay_rail_5_web_a_neg	
+91	pin_arm_b	259.390	0.017823	pin_arm_b_tool_pin_tool_nose	bay_rail_5_strap_neg	
+92	pin_arm_b	264.510	0.020999	pin_arm_b_tool_pin_tool_body	bay_rail_5_foot_a_pos	
+93	pin_arm_b	269.740	0.019001	pin_arm_b_tool_pin_tool_nose	bay_module_3_flange_long_b	
+94	pin_arm_b	272.740	0.019001	pin_arm_b_tool_pin_tool_nose	bay_module_3_flange_long_b	
+95	pin_arm_b	274.740	0.019001	pin_arm_b_tool_pin_tool_nose	bay_module_3_flange_long_b	
+96	pin_arm_b	280.960	0.019041	pin_arm_b_tool_pin_tool_nose	bay_module_5_flange_long_a	
+97	pin_arm_b	285.440	0.018469	pin_arm_b_tool_pin_tool_nose	bay_rail_5_strap_ears	
+98	pin_arm_b	293.610	0.018678	pin_arm_b_tool_pin_tool_nose	bay_module_3_flange_long_b	
+99	module_arm	214.390	0.024856	module_arm_tool_combined_gripper_plate	bay_module_4_frame_long_b	
+100	module_arm	224.350	0.018906	module_arm_held_module_flange_short_b	stock_rails_rack	
+101	pin_arm_c	246.820	0.020998	pin_arm_c_tool_pin_tool_body	bay_rail_7_web_b_neg	
+102	pin_arm_c	249.820	0.020998	pin_arm_c_tool_pin_tool_body	bay_rail_7_web_b_neg	
+103	pin_arm_c	255.910	0.018964	pin_arm_c_arm_link_3_collision	holder_stand_8_column	
+104	pin_arm_c	261.360	0.020999	pin_arm_c_tool_pin_tool_body	bay_rail_8_web_a_neg	
+105	pin_arm_c	264.390	0.020003	pin_arm_c_tool_pin_tool_nose	bay_tube	
+106	pin_arm_c	269.610	0.021000	pin_arm_c_tool_pin_tool_body	bay_rail_8_foot_a_pos	
+107	pin_arm_c	274.830	0.020478	pin_arm_c_tool_pin_tool_nose	bay_module_6_frame_long_b	
+108	pin_arm_c	277.830	0.020478	pin_arm_c_tool_pin_tool_nose	bay_module_6_frame_long_b	
+109	pin_arm_c	279.830	0.020478	pin_arm_c_tool_pin_tool_nose	bay_module_6_frame_long_b	
+110	pin_arm_c	286.060	0.021000	pin_arm_c_tool_pin_tool_body	bay_rail_8_foot_a_pos	
+111	pin_arm_c	290.290	0.018179	pin_arm_c_tool_pin_tool_nose	bay_tube	
+112	pin_arm_c	299.160	0.018089	pin_arm_c_tool_pin_tool_nose	holder_stand_8_column	
+113	module_arm	235.880	0.019161	module_arm_tool_combined_gripper_plate	bay_module_7_frame_long_b	
+114	module_arm	249.620	0.019945	module_arm_held_module_frame_long_a	bay_module_4_frame_short_b	
+115	pin_arm_a	277.520	0.019419	pin_arm_a_tool_pin_tool_nose	bay_module_1_flange_long_b	
+116	pin_arm_a	280.520	0.019419	pin_arm_a_tool_pin_tool_nose	bay_module_1_flange_long_b	
+117	pin_arm_a	285.740	0.019421	pin_arm_a_tool_pin_tool_nose	bay_module_3_flange_long_a	
+118	pin_arm_a	288.740	0.019421	pin_arm_a_tool_pin_tool_nose	bay_module_3_flange_long_a	
+119	pin_arm_a	296.830	0.017880	pin_arm_a_tool_pin_tool_nose	bay_rail_3_strap_ears	
+120	pin_arm_a	301.690	0.020866	pin_arm_a_tool_pin_tool_nose	bay_module_3_flange_long_a	
+121	pin_arm_a	306.910	0.020824	pin_arm_a_tool_pin_tool_nose	bay_module_1_flange_long_b	
+122	pin_arm_a	309.910	0.020824	pin_arm_a_tool_pin_tool_nose	bay_module_1_flange_long_b	
+123	pin_arm_a	311.910	0.020824	pin_arm_a_tool_pin_tool_nose	bay_module_1_flange_long_b	
+124	pin_arm_a	318.140	0.020866	pin_arm_a_tool_pin_tool_nose	bay_module_3_flange_long_a	
+125	pin_arm_a	322.390	0.018182	pin_arm_a_tool_pin_tool_nose	bay_rail_3_strap_ears	
+126	pin_arm_a	330.670	0.019419	pin_arm_a_tool_pin_tool_nose	bay_module_1_flange_long_b	
+127	module_arm	261.140	0.024453	module_arm_tool_combined_gripper_plate	stock_rails_rack	
+128	module_arm	268.420	0.021657	module_arm_held_module_flange_long_a	stock_rails_rack	
+129	pin_arm_b	299.900	0.018661	pin_arm_b_tool_pin_tool_nose	bay_module_4_flange_long_b	
+130	pin_arm_b	302.900	0.018661	pin_arm_b_tool_pin_tool_nose	bay_module_4_flange_long_b	
+131	pin_arm_b	307.290	0.018172	pin_arm_b_tool_pin_tool_nose	holder_stand_6_saddle	
+132	pin_arm_b	315.050	0.018762	pin_arm_b_tool_pin_tool_nose	bay_module_6_frame_long_a	
+133	pin_arm_b	318.280	0.017943	pin_arm_b_tool_pin_tool_nose	bay_tube	
+134	pin_arm_b	323.270	0.019044	pin_arm_b_tool_pin_tool_nose	bay_module_6_frame_long_a	
+135	pin_arm_b	328.500	0.019017	pin_arm_b_tool_pin_tool_nose	bay_module_4_flange_long_b	
+136	pin_arm_b	331.500	0.019017	pin_arm_b_tool_pin_tool_nose	bay_module_4_flange_long_b	
+137	pin_arm_b	333.500	0.019017	pin_arm_b_tool_pin_tool_nose	bay_module_4_flange_long_b	
+138	pin_arm_b	339.720	0.019044	pin_arm_b_tool_pin_tool_nose	bay_module_6_frame_long_a	
+139	pin_arm_b	345.960	0.018762	pin_arm_b_tool_pin_tool_nose	bay_module_6_frame_long_a	
+140	pin_arm_b	353.290	0.018061	pin_arm_b_tool_pin_tool_nose	holder_stand_6_column	
+141	module_arm	281.840	0.019820	module_arm_tool_combined_gripper_plate	bay_module_5_laminate	
+142	module_arm	291.250	0.024760	module_arm_held_module_frame_short_b	stock_rails_rack	
+143	pin_arm_c	311.640	0.015953	pin_arm_c_arm_link_3_collision	holder_stand_8_saddle	
+144	pin_arm_c	314.640	0.015953	pin_arm_c_arm_link_3_collision	holder_stand_8_saddle	
+145	pin_arm_c	319.870	0.020997	pin_arm_c_tool_pin_tool_body	bay_rail_9_web_a_neg	
+146	pin_arm_c	322.870	0.020997	pin_arm_c_tool_pin_tool_body	bay_rail_9_web_a_neg	
+147	pin_arm_c	325.930	0.018031	pin_arm_c_tool_pin_tool_nose	bay_tube	
+148	pin_arm_c	330.920	0.021000	pin_arm_c_tool_pin_tool_body	bay_rail_9_foot_a_pos	
+149	pin_arm_c	336.140	0.020342	pin_arm_c_tool_pin_tool_nose	bay_module_7_flange_long_b	
+150	pin_arm_c	339.140	0.020342	pin_arm_c_tool_pin_tool_nose	bay_module_7_flange_long_b	
+151	pin_arm_c	341.140	0.020342	pin_arm_c_tool_pin_tool_nose	bay_module_7_flange_long_b	
+152	pin_arm_c	347.370	0.021000	pin_arm_c_tool_pin_tool_body	bay_rail_9_foot_a_pos	
+153	pin_arm_c	351.470	0.018506	pin_arm_c_tool_pin_tool_nose	bay_tube	
+154	pin_arm_c	359.540	0.015953	pin_arm_c_arm_link_3_collision	holder_stand_8_saddle	
+156	pin_arm_b	368.630	0.030000	pin_arm_b_carriage	item_pin_lane_lane	
+157	module_arm	302.480	0.075825	module_arm_arm_link_2_collision	bay_module_8_frame_short_b	
+158	pin_arm_a	335.160	0.018699	pin_arm_a_tool_pin_tool_nose	bay_tube	
+159	pin_arm_a	338.560	0.030000	pin_arm_a_carriage	item_pin_lane_lane	
+160	pin_arm_c	363.550	0.020963	pin_arm_c_tool_pin_tool_nose	bay_tube	
+161	pin_arm_c	365.110	0.030000	pin_arm_c_carriage	item_pin_lane_lane	
+162	pin_arm_b	367.470	0.020536	pin_arm_b_arm_link_5_collision	holder_stand_4_column	
+165	module_arm	310.050	0.019257	module_arm_tool_combined_gripper_plate	pallet_module_21_frame_long_b	
+166	module_arm	332.420	0.029000	module_arm_tool_combined_gripper_plate	pallet_module_9_frame_short_a	
+167	module_arm	424.870	0.040900	module_arm_tool_combined_gripper_plate	pin_arm_a_tool_nutrunner_body	pin_arm_a
+168	module_arm	430.750	0.050000	module_arm_held_rail_strap_open_neg	bay_rail_1_top	
+169	module_arm	441.000	0.045607	module_arm_held_rail_foot_a_neg	holder_stand_4_cheek_pos	
+170	module_arm	444.540	0.050000	module_arm_held_rail_strap_open_neg	bay_rail_3_top	
+171	module_arm	454.790	0.045607	module_arm_held_rail_foot_a_neg	holder_stand_6_cheek_pos	
+172	module_arm	458.340	0.050000	module_arm_held_rail_strap_open_neg	bay_rail_5_top	
+173	module_arm	468.590	0.045607	module_arm_held_rail_foot_a_neg	holder_stand_8_cheek_pos	
+174	module_arm	472.130	0.050000	module_arm_held_rail_strap_open_neg	bay_rail_7_top	
+175	module_arm	479.030	0.050000	module_arm_held_rail_strap_open_neg	bay_rail_8_top	
+176	pin_arm_a	424.990	0.025330	pin_arm_a_tool_nutrunner_socket	bay_rail_0_top	
+177	pin_arm_a	433.060	0.030000	pin_arm_a_carriage	item_pin_lane_lane	
+178	pin_arm_a	442.860	0.018159	pin_arm_a_tool_nutrunner_socket	holder_stand_2_saddle	
+179	pin_arm_a	451.440	0.030000	pin_arm_a_carriage	item_pin_lane_lane	
+180	pin_arm_a	460.700	0.022580	pin_arm_a_tool_nutrunner_socket	bay_rail_3_foot_b_pos	
+181	pin_arm_c	481.410	0.019882	pin_arm_c_tool_nutrunner_socket	holder_stand_6_saddle	
+182	pin_arm_c	491.300	0.023667	pin_arm_c_arm_link_3_collision	bay_rail_6_top	
+183	pin_arm_c	500.430	0.020512	pin_arm_c_tool_nutrunner_socket	bay_tube	
+184	pin_arm_c	510.490	0.018588	pin_arm_c_tool_nutrunner_socket	bay_rail_8_web_b_pos	
+185	pin_arm_c	518.170	0.030000	pin_arm_c_carriage	item_pin_lane_lane	
+186	module_arm	490.050	0.021951	module_arm_tool_combined_gripper_plate	stock_rails_rack	
+187	module_arm	501.700	0.020512	module_arm_held_module_frame_long_a	bay_rail_2_top	
+188	pin_arm_a	473.940	0.022206	pin_arm_a_arm_link_3_collision	item_pin_lane_lane	
+189	pin_arm_a	517.510	0.030000	pin_arm_a_carriage	item_pin_lane_lane	
+190	pin_arm_a	527.380	0.020525	pin_arm_a_arm_link_3_collision	bay_module_0_flange_short_b	
+191	pin_arm_a	533.760	0.021000	pin_arm_a_tool_pin_tool_body	bay_rail_0_web_b_neg	
+192	pin_arm_a	538.980	0.020999	pin_arm_a_tool_pin_tool_body	bay_rail_1_web_a_neg	
+193	pin_arm_a	541.980	0.020999	pin_arm_a_tool_pin_tool_body	bay_rail_1_web_a_neg	
+194	pin_arm_a	545.260	0.018861	pin_arm_a_tool_pin_tool_nose	bay_rail_1_strap_ears	
+195	pin_arm_a	550.260	0.020999	pin_arm_a_tool_pin_tool_body	bay_rail_1_foot_a_pos	
+196	pin_arm_a	555.490	0.020999	pin_arm_a_tool_pin_tool_body	bay_rail_0_web_b_pos	
+197	pin_arm_a	558.490	0.020999	pin_arm_a_tool_pin_tool_body	bay_rail_0_web_b_pos	
+198	pin_arm_a	560.490	0.020999	pin_arm_a_tool_pin_tool_body	bay_rail_0_web_b_pos	
+199	pin_arm_a	566.710	0.020999	pin_arm_a_tool_pin_tool_body	bay_rail_1_foot_a_pos	
+200	pin_arm_a	570.970	0.017978	pin_arm_a_tool_pin_tool_nose	bay_rail_1_strap_ears	
+201	pin_arm_a	579.100	0.021000	pin_arm_a_tool_pin_tool_body	bay_rail_0_web_b_neg	
+202	module_arm	513.110	0.018184	module_arm_tool_combined_gripper_plate	pallet_module_10_frame_long_b	
+203	module_arm	521.770	0.023491	module_arm_held_module_flange_short_a	bay_tube	
+204	pin_arm_b	530.010	0.028011	pin_arm_b_tool_pin_tool_body	holder_stand_4_column	
+205	pin_arm_b	544.740	0.021000	pin_arm_b_tool_pin_tool_body	bay_rail_3_web_b_neg	
+206	pin_arm_b	547.740	0.021000	pin_arm_b_tool_pin_tool_body	bay_rail_3_web_b_neg	
+207	pin_arm_b	551.440	0.018454	pin_arm_b_tool_pin_tool_nose	holder_stand_4_column	
+208	pin_arm_b	558.890	0.020997	pin_arm_b_tool_pin_tool_body	bay_rail_4_foot_a_neg	
+209	pin_arm_b	562.500	0.019381	pin_arm_b_tool_pin_tool_nose	bay_rail_4_strap_pos	
+210	pin_arm_b	567.070	0.021000	pin_arm_b_tool_pin_tool_body	bay_rail_4_foot_a_pos	
+211	pin_arm_b	572.290	0.020999	pin_arm_b_tool_pin_tool_body	bay_rail_3_web_b_pos	
+212	pin_arm_b	575.290	0.020999	pin_arm_b_tool_pin_tool_body	bay_rail_3_web_b_pos	
+213	pin_arm_b	577.290	0.020999	pin_arm_b_tool_pin_tool_body	bay_rail_3_web_b_pos	
+214	pin_arm_b	583.520	0.021000	pin_arm_b_tool_pin_tool_body	bay_rail_4_foot_a_pos	
+215	pin_arm_b	587.710	0.018027	pin_arm_b_tool_pin_tool_nose	bay_tube	
+216	pin_arm_b	609.770	0.019753	pin_arm_b_arm_link_3_collision	holder_stand_4_column	
+217	module_arm	532.270	0.022188	module_arm_tool_combined_gripper_plate	pallet_module_11_frame_long_b	
+218	module_arm	540.240	0.023339	module_arm_held_module_frame_short_a	module_arm_beam	
+219	pin_arm_c	527.320	0.030000	pin_arm_c_carriage	item_pin_lane_lane	
+220	pin_arm_c	556.970	0.026848	pin_arm_c_tool_pin_tool_nose	item_pin_feeder_feeder	
+221	pin_arm_c	566.100	0.019388	pin_arm_c_tool_pin_tool_nose	bay_tube	
+222	pin_arm_c	570.850	0.020995	pin_arm_c_tool_pin_tool_body	bay_rail_6_web_b_neg	
+223	pin_arm_c	576.080	0.020999	pin_arm_c_tool_pin_tool_body	bay_rail_7_web_a_neg	
+224	pin_arm_c	579.080	0.020999	pin_arm_c_tool_pin_tool_body	bay_rail_7_web_a_neg	
+225	pin_arm_c	582.570	0.018616	pin_arm_c_tool_pin_tool_nose	bay_rail_7_strap_ears	
+226	pin_arm_c	587.410	0.020999	pin_arm_c_tool_pin_tool_body	bay_rail_7_foot_a_pos	
+227	pin_arm_c	592.630	0.020999	pin_arm_c_tool_pin_tool_body	bay_rail_6_web_b_pos	
+228	pin_arm_c	595.630	0.020999	pin_arm_c_tool_pin_tool_body	bay_rail_6_web_b_pos	
+229	pin_arm_c	597.630	0.020999	pin_arm_c_tool_pin_tool_body	bay_rail_6_web_b_pos	
+230	pin_arm_c	603.860	0.020999	pin_arm_c_tool_pin_tool_body	bay_rail_7_foot_a_pos	
+231	pin_arm_c	607.730	0.018379	pin_arm_c_tool_pin_tool_nose	holder_stand_8_saddle	
+232	pin_arm_c	616.590	0.020995	pin_arm_c_tool_pin_tool_body	bay_rail_6_web_b_neg	
+233	module_arm	550.170	0.023081	module_arm_tool_combined_gripper_plate	bay_module_6_laminate	
+234	module_arm	561.940	0.019643	module_arm_held_module_frame_short_b	stock_rails_rack	
+235	pin_arm_a	585.390	0.019318	pin_arm_a_tool_pin_tool_nose	bay_module_0_frame_long_b	
+236	pin_arm_a	588.390	0.019318	pin_arm_a_tool_pin_tool_nose	bay_module_0_frame_long_b	
+237	pin_arm_a	592.050	0.019378	pin_arm_a_tool_pin_tool_body	holder_stand_2_column	
+238	pin_arm_a	599.840	0.020997	pin_arm_a_tool_pin_tool_body	bay_rail_2_web_a_neg	
+239	pin_arm_a	603.650	0.018409	pin_arm_a_tool_pin_tool_nose	bay_tube	
+240	pin_arm_a	608.310	0.021000	pin_arm_a_tool_pin_tool_body	bay_rail_2_foot_a_pos	
+241	pin_arm_a	613.540	0.020882	pin_arm_a_tool_pin_tool_nose	bay_module_0_frame_long_b	
+242	pin_arm_a	616.540	0.020882	pin_arm_a_tool_pin_tool_nose	bay_module_0_frame_long_b	
+243	pin_arm_a	618.540	0.020882	pin_arm_a_tool_pin_tool_nose	bay_module_0_frame_long_b	
+244	pin_arm_a	624.760	0.021000	pin_arm_a_tool_pin_tool_body	bay_rail_2_foot_a_pos	
+245	pin_arm_a	629.000	0.017980	pin_arm_a_tool_pin_tool_nose	bay_tube	
+246	pin_arm_a	640.020	0.019318	pin_arm_a_tool_pin_tool_nose	bay_module_0_frame_long_b	
+247	module_arm	578.090	0.030008	module_arm_held_module_frame_short_a	pallet_module_15_frame_long_b	
+248	module_arm	585.270	0.019063	module_arm_held_module_frame_long_b	pin_arm_b_tool_pin_tool_nose	pin_arm_b
+249	pin_arm_b	619.580	0.018653	pin_arm_b_arm_link_4_collision	holder_stand_4_column	
+250	pin_arm_b	626.830	0.018678	pin_arm_b_tool_pin_tool_nose	bay_module_3_flange_long_b	
+251	pin_arm_b	632.060	0.020999	pin_arm_b_tool_pin_tool_body	bay_rail_5_web_a_neg	
+252	pin_arm_b	635.060	0.020999	pin_arm_b_tool_pin_tool_body	bay_rail_5_web_a_neg	
+253	pin_arm_b	638.000	0.017803	pin_arm_b_tool_pin_tool_nose	bay_rail_5_strap_neg	
+254	pin_arm_b	643.110	0.020999	pin_arm_b_tool_pin_tool_body	bay_rail_5_foot_a_pos	
+255	pin_arm_b	648.340	0.019001	pin_arm_b_tool_pin_tool_nose	bay_module_3_flange_long_b	
+256	pin_arm_b	651.340	0.019001	pin_arm_b_tool_pin_tool_nose	bay_module_3_flange_long_b	
+257	pin_arm_b	653.340	0.019001	pin_arm_b_tool_pin_tool_nose	bay_module_3_flange_long_b	
+258	pin_arm_b	659.560	0.019041	pin_arm_b_tool_pin_tool_nose	bay_module_5_flange_long_a	
+259	pin_arm_b	664.040	0.018477	pin_arm_b_tool_pin_tool_nose	bay_rail_5_strap_ears	
+260	pin_arm_b	673.970	0.018678	pin_arm_b_tool_pin_tool_nose	bay_module_3_flange_long_b	
+261	module_arm	592.070	0.018349	module_arm_tool_combined_gripper_plate	stock_rails_rack	
+262	module_arm	605.960	0.020584	module_arm_held_module_flange_long_b	pin_arm_c_tool_pin_tool_nose	pin_arm_c
+263	pin_arm_c	622.880	0.020998	pin_arm_c_tool_pin_tool_body	bay_rail_7_web_b_neg	
+264	pin_arm_c	625.880	0.020998	pin_arm_c_tool_pin_tool_body	bay_rail_7_web_b_neg	
+265	pin_arm_c	631.970	0.018964	pin_arm_c_arm_link_3_collision	holder_stand_8_column	
+266	pin_arm_c	637.420	0.020999	pin_arm_c_tool_pin_tool_body	bay_rail_8_web_a_neg	
+267	pin_arm_c	640.460	0.019992	pin_arm_c_tool_pin_tool_nose	bay_tube	
+268	pin_arm_c	645.670	0.021000	pin_arm_c_tool_pin_tool_body	bay_rail_8_foot_a_pos	
+269	pin_arm_c	650.900	0.020478	pin_arm_c_tool_pin_tool_nose	bay_module_6_frame_long_b	
+270	pin_arm_c	653.900	0.020478	pin_arm_c_tool_pin_tool_nose	bay_module_6_frame_long_b	
+271	pin_arm_c	655.900	0.020478	pin_arm_c_tool_pin_tool_nose	bay_module_6_frame_long_b	
+272	pin_arm_c	664.620	0.021000	pin_arm_c_tool_pin_tool_body	bay_rail_8_foot_a_pos	
+273	pin_arm_c	668.850	0.018162	pin_arm_c_tool_pin_tool_nose	bay_tube	
+274	pin_arm_c	677.720	0.018091	pin_arm_c_tool_pin_tool_nose	holder_stand_8_column	
+275	module_arm	612.780	0.023930	module_arm_tool_combined_gripper_plate	bay_module_7_frame_short_b	
+276	module_arm	626.470	0.020919	module_arm_held_module_flange_long_a	pin_arm_a_tool_pin_tool_nose	pin_arm_a
+277	pin_arm_a	648.560	0.019419	pin_arm_a_tool_pin_tool_nose	bay_module_1_flange_long_b	
+278	pin_arm_a	651.560	0.019419	pin_arm_a_tool_pin_tool_nose	bay_module_1_flange_long_b	
+279	pin_arm_a	658.790	0.019421	pin_arm_a_tool_pin_tool_nose	bay_module_3_flange_long_a	
+280	pin_arm_a	661.790	0.019421	pin_arm_a_tool_pin_tool_nose	bay_module_3_flange_long_a	
+281	pin_arm_a	665.120	0.017919	pin_arm_a_tool_pin_tool_nose	bay_rail_3_strap_ears	
+282	pin_arm_a	669.980	0.020866	pin_arm_a_tool_pin_tool_nose	bay_module_3_flange_long_a	
+283	pin_arm_a	675.200	0.020824	pin_arm_a_tool_pin_tool_nose	bay_module_1_flange_long_b	
+284	pin_arm_a	678.200	0.020824	pin_arm_a_tool_pin_tool_nose	bay_module_1_flange_long_b	
+285	pin_arm_a	680.200	0.020824	pin_arm_a_tool_pin_tool_nose	bay_module_1_flange_long_b	
+286	pin_arm_a	686.430	0.020866	pin_arm_a_tool_pin_tool_nose	bay_module_3_flange_long_a	
+287	pin_arm_a	690.680	0.018169	pin_arm_a_tool_pin_tool_nose	bay_rail_3_strap_ears	
+288	pin_arm_a	698.960	0.019419	pin_arm_a_tool_pin_tool_nose	bay_module_1_flange_long_b	
+289	module_arm	631.490	0.029481	module_arm_tool_combined_gripper_plate	bay_module_4_frame_long_b	
+290	module_arm	639.780	0.019039	module_arm_held_module_flange_long_b	pallet_module_17_frame_short_a	
+291	pin_arm_b	680.260	0.018661	pin_arm_b_tool_pin_tool_nose	bay_module_4_flange_long_b	
+292	pin_arm_b	683.260	0.018661	pin_arm_b_tool_pin_tool_nose	bay_module_4_flange_long_b	
+293	pin_arm_b	687.640	0.018195	pin_arm_b_tool_pin_tool_nose	holder_stand_6_saddle	
+294	pin_arm_b	695.410	0.018762	pin_arm_b_tool_pin_tool_nose	bay_module_6_frame_long_a	
+295	pin_arm_b	698.630	0.017946	pin_arm_b_tool_pin_tool_nose	bay_tube	
+296	pin_arm_b	703.620	0.019044	pin_arm_b_tool_pin_tool_nose	bay_module_6_frame_long_a	
+297	pin_arm_b	708.850	0.019017	pin_arm_b_tool_pin_tool_nose	bay_module_4_flange_long_b	
+298	pin_arm_b	711.850	0.019017	pin_arm_b_tool_pin_tool_nose	bay_module_4_flange_long_b	
+299	pin_arm_b	713.850	0.019017	pin_arm_b_tool_pin_tool_nose	bay_module_4_flange_long_b	
+300	pin_arm_b	720.070	0.019044	pin_arm_b_tool_pin_tool_nose	bay_module_6_frame_long_a	
+301	pin_arm_b	726.310	0.018762	pin_arm_b_tool_pin_tool_nose	bay_module_6_frame_long_a	
+302	pin_arm_b	733.640	0.018279	pin_arm_b_tool_pin_tool_nose	holder_stand_6_column	
+303	module_arm	649.880	0.023492	module_arm_tool_combined_gripper_plate	bay_module_6_frame_short_b	
+304	module_arm	660.740	0.019533	module_arm_held_module_frame_long_b	module_arm_beam	
+305	pin_arm_c	690.210	0.015953	pin_arm_c_arm_link_3_collision	holder_stand_8_saddle	
+306	pin_arm_c	693.210	0.015953	pin_arm_c_arm_link_3_collision	holder_stand_8_saddle	
+307	pin_arm_c	698.430	0.020997	pin_arm_c_tool_pin_tool_body	bay_rail_9_web_a_neg	
+308	pin_arm_c	701.430	0.020997	pin_arm_c_tool_pin_tool_body	bay_rail_9_web_a_neg	
+309	pin_arm_c	704.490	0.018040	pin_arm_c_tool_pin_tool_nose	bay_tube	
+310	pin_arm_c	709.480	0.021000	pin_arm_c_tool_pin_tool_body	bay_rail_9_foot_a_pos	
+311	pin_arm_c	714.700	0.020342	pin_arm_c_tool_pin_tool_nose	bay_module_7_flange_long_b	
+312	pin_arm_c	717.700	0.020342	pin_arm_c_tool_pin_tool_nose	bay_module_7_flange_long_b	
+313	pin_arm_c	719.700	0.020342	pin_arm_c_tool_pin_tool_nose	bay_module_7_flange_long_b	
+314	pin_arm_c	725.930	0.021000	pin_arm_c_tool_pin_tool_body	bay_rail_9_foot_a_pos	
+315	pin_arm_c	730.040	0.018510	pin_arm_c_tool_pin_tool_nose	bay_tube	
+316	pin_arm_c	738.110	0.015953	pin_arm_c_arm_link_3_collision	holder_stand_8_saddle	
+318	pin_arm_b	748.990	0.030000	pin_arm_b_carriage	item_pin_lane_lane	
+319	module_arm	670.320	0.075825	module_arm_arm_link_2_collision	bay_module_8_frame_short_b	
+320	pin_arm_a	703.450	0.018697	pin_arm_a_tool_pin_tool_nose	bay_tube	
+321	pin_arm_a	706.850	0.030000	pin_arm_a_carriage	item_pin_lane_lane	
+322	pin_arm_c	742.120	0.021025	pin_arm_c_tool_pin_tool_nose	bay_tube	
+323	pin_arm_c	743.680	0.030000	pin_arm_c_carriage	item_pin_lane_lane	
+324	pin_arm_b	747.830	0.020033	pin_arm_b_arm_link_5_collision	holder_stand_4_column	
+327	module_arm	679.360	0.029000	module_arm_tool_combined_gripper_plate	pallet_module_18_frame_short_a	
+328	module_arm	700.150	0.029000	module_arm_tool_combined_gripper_plate	pallet_module_18_frame_short_a	
+329	module_arm	803.440	0.040812	module_arm_tool_combined_gripper_plate	pin_arm_a_tool_nutrunner_body	pin_arm_a
+330	module_arm	809.310	0.050000	module_arm_held_rail_strap_open_neg	bay_rail_1_top	
+331	module_arm	819.560	0.045607	module_arm_held_rail_foot_a_neg	holder_stand_4_cheek_pos	
+332	module_arm	823.110	0.050000	module_arm_held_rail_strap_open_neg	bay_rail_3_top	
+333	module_arm	833.360	0.045607	module_arm_held_rail_foot_a_neg	holder_stand_6_cheek_pos	
+334	module_arm	836.900	0.050000	module_arm_held_rail_strap_open_neg	bay_rail_5_top	
+335	module_arm	847.150	0.045607	module_arm_held_rail_foot_a_neg	holder_stand_8_cheek_pos	
+336	module_arm	850.700	0.050000	module_arm_held_rail_strap_open_neg	bay_rail_7_top	
+337	module_arm	858.360	0.014580	module_arm_arm_link_2_collision	pin_arm_c_tool_nutrunner_socket	pin_arm_c
+338	pin_arm_a	803.550	0.025188	pin_arm_a_tool_nutrunner_socket	bay_rail_0_top	
+339	pin_arm_a	811.630	0.030000	pin_arm_a_carriage	item_pin_lane_lane	
+340	pin_arm_a	821.430	0.018130	pin_arm_a_tool_nutrunner_socket	holder_stand_2_saddle	
+341	pin_arm_a	830.060	0.030000	pin_arm_a_carriage	item_pin_lane_lane	
+342	pin_arm_a	839.270	0.023330	pin_arm_a_tool_nutrunner_socket	bay_rail_3_foot_b_pos	
+343	pin_arm_c	859.730	0.019905	pin_arm_c_tool_nutrunner_socket	holder_stand_6_saddle	
+344	pin_arm_c	869.610	0.023680	pin_arm_c_arm_link_3_collision	bay_rail_6_top	
+345	pin_arm_c	878.740	0.020512	pin_arm_c_tool_nutrunner_socket	bay_tube	
+346	pin_arm_c	888.810	0.021987	pin_arm_c_tool_nutrunner_socket	bay_rail_8_web_b_pos	
+347	pin_arm_c	896.490	0.030000	pin_arm_c_carriage	item_pin_lane_lane	
+348	module_arm	869.020	0.029150	module_arm_tool_combined_gripper_cups	pallet_module_18_laminate	
+349	module_arm	876.240	0.022089	module_arm_held_module_flange_long_a	module_arm_beam	
+350	pin_arm_a	852.510	0.022166	pin_arm_a_arm_link_3_collision	item_pin_lane_lane	
+351	pin_arm_a	894.590	0.030000	pin_arm_a_carriage	item_pin_lane_lane	
+352	pin_arm_a	904.460	0.020654	pin_arm_a_arm_link_3_collision	bay_module_0_flange_short_b	
+353	pin_arm_a	910.840	0.021000	pin_arm_a_tool_pin_tool_body	bay_rail_0_web_b_neg	
+354	pin_arm_a	916.060	0.020999	pin_arm_a_tool_pin_tool_body	bay_rail_1_web_a_neg	
+355	pin_arm_a	919.060	0.020999	pin_arm_a_tool_pin_tool_body	bay_rail_1_web_a_neg	
+356	pin_arm_a	922.340	0.018854	pin_arm_a_tool_pin_tool_nose	bay_rail_1_strap_ears	
+357	pin_arm_a	927.340	0.020999	pin_arm_a_tool_pin_tool_body	bay_rail_1_foot_a_pos	
+358	pin_arm_a	932.570	0.020999	pin_arm_a_tool_pin_tool_body	bay_rail_0_web_b_pos	
+359	pin_arm_a	935.570	0.020999	pin_arm_a_tool_pin_tool_body	bay_rail_0_web_b_pos	
+360	pin_arm_a	937.570	0.020999	pin_arm_a_tool_pin_tool_body	bay_rail_0_web_b_pos	
+361	pin_arm_a	943.790	0.020884	pin_arm_a_tool_pin_tool_nose	bay_module_1_flange_long_a	
+362	pin_arm_a	948.050	0.017992	pin_arm_a_tool_pin_tool_nose	bay_rail_1_strap_ears	
+363	pin_arm_a	956.180	0.021000	pin_arm_a_tool_pin_tool_body	bay_rail_0_web_b_neg	
+364	module_arm	886.870	0.021388	module_arm_tool_combined_gripper_plate	bay_rail_2_top	
+365	module_arm	897.090	0.025016	module_arm_held_module_frame_long_b	stock_rails_rack	
+366	pin_arm_b	904.980	0.028474	pin_arm_b_tool_pin_tool_body	holder_stand_4_column	
+367	pin_arm_b	919.720	0.021000	pin_arm_b_tool_pin_tool_body	bay_rail_3_web_b_neg	
+368	pin_arm_b	922.720	0.021000	pin_arm_b_tool_pin_tool_body	bay_rail_3_web_b_neg	
+369	pin_arm_b	926.410	0.018695	pin_arm_b_tool_pin_tool_nose	holder_stand_4_column	
+370	pin_arm_b	933.870	0.020997	pin_arm_b_tool_pin_tool_body	bay_rail_4_foot_a_neg	
+371	pin_arm_b	937.470	0.019361	pin_arm_b_tool_pin_tool_nose	bay_rail_4_strap_pos	
+372	pin_arm_b	942.040	0.021000	pin_arm_b_tool_pin_tool_body	bay_rail_4_foot_a_pos	
+373	pin_arm_b	947.270	0.020999	pin_arm_b_tool_pin_tool_body	bay_rail_3_web_b_pos	
+374	pin_arm_b	950.270	0.020999	pin_arm_b_tool_pin_tool_body	bay_rail_3_web_b_pos	
+375	pin_arm_b	952.270	0.020999	pin_arm_b_tool_pin_tool_body	bay_rail_3_web_b_pos	
+376	pin_arm_b	960.860	0.019051	pin_arm_b_tool_pin_tool_nose	bay_module_4_flange_long_a	
+377	pin_arm_b	962.680	0.018025	pin_arm_b_tool_pin_tool_nose	bay_tube	
+378	pin_arm_b	986.750	0.019753	pin_arm_b_arm_link_3_collision	holder_stand_4_column	
+379	module_arm	907.780	0.021316	module_arm_tool_combined_gripper_cups	pallet_module_20_laminate	
+380	module_arm	914.620	0.032746	module_arm_held_module_laminate	pallet_module_21_frame_long_b	
+381	pin_arm_c	905.630	0.030000	pin_arm_c_carriage	item_pin_lane_lane	
+382	pin_arm_c	932.140	0.026985	pin_arm_c_tool_pin_tool_nose	item_pin_feeder_feeder	
+383	pin_arm_c	941.280	0.019369	pin_arm_c_tool_pin_tool_nose	bay_tube	
+384	pin_arm_c	946.030	0.020995	pin_arm_c_tool_pin_tool_body	bay_rail_6_web_b_neg	
+385	pin_arm_c	951.250	0.020999	pin_arm_c_tool_pin_tool_body	bay_rail_7_web_a_neg	
+386	pin_arm_c	954.250	0.020999	pin_arm_c_tool_pin_tool_body	bay_rail_7_web_a_neg	
+387	pin_arm_c	957.740	0.018643	pin_arm_c_tool_pin_tool_nose	bay_rail_7_strap_ears	
+388	pin_arm_c	962.580	0.020999	pin_arm_c_tool_pin_tool_body	bay_rail_7_foot_a_pos	
+389	pin_arm_c	967.800	0.020999	pin_arm_c_tool_pin_tool_body	bay_rail_6_web_b_pos	
+390	pin_arm_c	970.800	0.020999	pin_arm_c_tool_pin_tool_body	bay_rail_6_web_b_pos	
+391	pin_arm_c	972.800	0.020999	pin_arm_c_tool_pin_tool_body	bay_rail_6_web_b_pos	
+392	pin_arm_c	980.550	0.020580	pin_arm_c_tool_pin_tool_nose	bay_module_7_frame_long_a	
+393	pin_arm_c	982.910	0.018372	pin_arm_c_tool_pin_tool_nose	holder_stand_8_saddle	
+394	pin_arm_c	991.770	0.020995	pin_arm_c_tool_pin_tool_body	bay_rail_6_web_b_neg	
+395	module_arm	928.150	0.025175	module_arm_tool_combined_gripper_plate	stock_rails_rack	
+396	module_arm	936.670	0.025600	module_arm_held_module_frame_short_a	bay_module_3_frame_long_b	
+397	pin_arm_a	962.470	0.019318	pin_arm_a_tool_pin_tool_nose	bay_module_0_frame_long_b	
+398	pin_arm_a	965.470	0.019318	pin_arm_a_tool_pin_tool_nose	bay_module_0_frame_long_b	
+399	pin_arm_a	969.140	0.019398	pin_arm_a_tool_pin_tool_body	holder_stand_2_column	
+400	pin_arm_a	976.920	0.020997	pin_arm_a_tool_pin_tool_body	bay_rail_2_web_a_neg	
+401	pin_arm_a	980.740	0.018413	pin_arm_a_tool_pin_tool_nose	bay_tube	
+402	pin_arm_a	985.390	0.021000	pin_arm_a_tool_pin_tool_body	bay_rail_2_foot_a_pos	
+403	pin_arm_a	990.620	0.020882	pin_arm_a_tool_pin_tool_nose	bay_module_0_frame_long_b	
+404	pin_arm_a	993.620	0.020882	pin_arm_a_tool_pin_tool_nose	bay_module_0_frame_long_b	
+405	pin_arm_a	995.620	0.020882	pin_arm_a_tool_pin_tool_nose	bay_module_0_frame_long_b	
+406	pin_arm_a	1001.840	0.020914	pin_arm_a_tool_pin_tool_nose	bay_module_2_flange_long_a	
+407	pin_arm_a	1006.080	0.017980	pin_arm_a_tool_pin_tool_nose	bay_tube	
+408	pin_arm_a	1017.100	0.019318	pin_arm_a_tool_pin_tool_nose	bay_module_0_frame_long_b	
+409	module_arm	950.380	0.030041	module_arm_held_module_flange_long_a	pallet_module_24_frame_long_b	
+410	module_arm	958.490	0.019063	module_arm_held_module_frame_long_b	pin_arm_b_tool_pin_tool_nose	pin_arm_b
+411	pin_arm_b	996.550	0.018623	pin_arm_b_arm_link_4_collision	holder_stand_4_column	
+412	pin_arm_b	1003.800	0.018678	pin_arm_b_tool_pin_tool_nose	bay_module_3_flange_long_b	
+413	pin_arm_b	1009.030	0.020999	pin_arm_b_tool_pin_tool_body	bay_rail_5_web_a_neg	
+414	pin_arm_b	1012.030	0.020999	pin_arm_b_tool_pin_tool_body	bay_rail_5_web_a_neg	
+415	pin_arm_b	1014.970	0.017775	pin_arm_b_tool_pin_tool_nose	bay_rail_5_strap_neg	
+416	pin_arm_b	1020.090	0.019041	pin_arm_b_tool_pin_tool_nose	bay_module_5_flange_long_a	
+417	pin_arm_b	1025.310	0.019001	pin_arm_b_tool_pin_tool_nose	bay_module_3_flange_long_b	
+418	pin_arm_b	1028.310	0.019001	pin_arm_b_tool_pin_tool_nose	bay_module_3_flange_long_b	
+419	pin_arm_b	1030.310	0.019001	pin_arm_b_tool_pin_tool_nose	bay_module_3_flange_long_b	
+420	pin_arm_b	1036.540	0.019041	pin_arm_b_tool_pin_tool_nose	bay_module_5_flange_long_a	
+421	pin_arm_b	1041.020	0.018479	pin_arm_b_tool_pin_tool_nose	bay_rail_5_strap_ears	
+422	pin_arm_b	1050.690	0.018678	pin_arm_b_tool_pin_tool_nose	bay_module_3_flange_long_b	
+423	module_arm	965.060	0.021142	module_arm_tool_combined_gripper_plate	pallet_module_23_laminate	
+424	module_arm	971.840	0.020517	module_arm_held_module_flange_short_a	stock_rails_rack	
+425	pin_arm_c	998.060	0.020998	pin_arm_c_tool_pin_tool_body	bay_rail_7_web_b_neg	
+426	pin_arm_c	1001.060	0.020998	pin_arm_c_tool_pin_tool_body	bay_rail_7_web_b_neg	
+427	pin_arm_c	1007.150	0.018966	pin_arm_c_arm_link_3_collision	holder_stand_8_column	
+428	pin_arm_c	1012.600	0.020999	pin_arm_c_tool_pin_tool_body	bay_rail_8_web_a_neg	
+429	pin_arm_c	1015.630	0.019994	pin_arm_c_tool_pin_tool_nose	bay_tube	
+430	pin_arm_c	1020.850	0.021000	pin_arm_c_tool_pin_tool_body	bay_rail_8_foot_a_pos	
+431	pin_arm_c	1026.070	0.020478	pin_arm_c_tool_pin_tool_nose	bay_module_6_frame_long_b	
+432	pin_arm_c	1029.070	0.020478	pin_arm_c_tool_pin_tool_nose	bay_module_6_frame_long_b	
+433	pin_arm_c	1031.070	0.020478	pin_arm_c_tool_pin_tool_nose	bay_module_6_frame_long_b	
+434	pin_arm_c	1038.470	0.020508	pin_arm_c_tool_pin_tool_nose	bay_module_8_flange_long_a	
+435	pin_arm_c	1041.520	0.018174	pin_arm_c_tool_pin_tool_nose	bay_tube	
+436	pin_arm_c	1050.390	0.018095	pin_arm_c_tool_pin_tool_nose	holder_stand_8_column	
+437	module_arm	986.090	0.025980	module_arm_tool_combined_gripper_plate	stock_rails_rack	
+438	module_arm	994.920	0.019767	module_arm_held_module_frame_long_a	bay_module_3_frame_short_b	
+439	pin_arm_a	1025.640	0.019419	pin_arm_a_tool_pin_tool_nose	bay_module_1_flange_long_b	
+440	pin_arm_a	1028.640	0.019419	pin_arm_a_tool_pin_tool_nose	bay_module_1_flange_long_b	
+441	pin_arm_a	1035.620	0.019421	pin_arm_a_tool_pin_tool_nose	bay_module_3_flange_long_a	
+442	pin_arm_a	1038.620	0.019421	pin_arm_a_tool_pin_tool_nose	bay_module_3_flange_long_a	
+443	pin_arm_a	1041.960	0.017926	pin_arm_a_tool_pin_tool_nose	bay_rail_3_strap_ears	
+444	pin_arm_a	1046.810	0.020866	pin_arm_a_tool_pin_tool_nose	bay_module_3_flange_long_a	
+445	pin_arm_a	1049.420	0.017843	pin_arm_a_arm_link_3_collision	pin_arm_b_arm_link_1_collision	pin_arm_b
+446	pin_arm_a	1055.040	0.020824	pin_arm_a_tool_pin_tool_nose	bay_module_1_flange_long_b	
+447	pin_arm_a	1057.040	0.020824	pin_arm_a_tool_pin_tool_nose	bay_module_1_flange_long_b	
+448	pin_arm_a	1063.260	0.020866	pin_arm_a_tool_pin_tool_nose	bay_module_3_flange_long_a	
+449	pin_arm_a	1067.510	0.018169	pin_arm_a_tool_pin_tool_nose	bay_rail_3_strap_ears	
+450	pin_arm_a	1075.790	0.019419	pin_arm_a_tool_pin_tool_nose	bay_module_1_flange_long_b	
+451	module_arm	1004.150	0.026616	module_arm_tool_combined_gripper_plate	stock_rails_rack	
+452	module_arm	1017.090	0.019047	module_arm_held_module_flange_long_a	pin_arm_b_tool_pin_tool_nose	pin_arm_b
+453	pin_arm_b	1056.980	0.018661	pin_arm_b_tool_pin_tool_nose	bay_module_4_flange_long_b	
+454	pin_arm_b	1059.980	0.018661	pin_arm_b_tool_pin_tool_nose	bay_module_4_flange_long_b	
+455	pin_arm_b	1064.360	0.018390	pin_arm_b_tool_pin_tool_nose	holder_stand_6_saddle	
+456	pin_arm_b	1072.130	0.018762	pin_arm_b_tool_pin_tool_nose	bay_module_6_frame_long_a	
+457	pin_arm_b	1075.360	0.017944	pin_arm_b_tool_pin_tool_nose	bay_tube	
+458	pin_arm_b	1080.350	0.019044	pin_arm_b_tool_pin_tool_nose	bay_module_6_frame_long_a	
+459	pin_arm_b	1085.570	0.019017	pin_arm_b_tool_pin_tool_nose	bay_module_4_flange_long_b	
+460	pin_arm_b	1088.570	0.019017	pin_arm_b_tool_pin_tool_nose	bay_module_4_flange_long_b	
+461	pin_arm_b	1090.570	0.019017	pin_arm_b_tool_pin_tool_nose	bay_module_4_flange_long_b	
+462	pin_arm_b	1096.800	0.019044	pin_arm_b_tool_pin_tool_nose	bay_module_6_frame_long_a	
+463	pin_arm_b	1103.030	0.018762	pin_arm_b_tool_pin_tool_nose	bay_module_6_frame_long_a	
+464	pin_arm_b	1110.370	0.018205	pin_arm_b_tool_pin_tool_nose	holder_stand_6_column	
+465	module_arm	1021.370	0.018877	module_arm_tool_combined_gripper_plate	bay_module_6_frame_short_b	
+466	module_arm	1037.300	0.020509	module_arm_held_module_flange_long_b	pin_arm_c_tool_pin_tool_nose	pin_arm_c
+467	pin_arm_c	1062.880	0.015953	pin_arm_c_arm_link_3_collision	holder_stand_8_saddle	
+468	pin_arm_c	1065.880	0.015953	pin_arm_c_arm_link_3_collision	holder_stand_8_saddle	
+469	pin_arm_c	1071.100	0.020997	pin_arm_c_tool_pin_tool_body	bay_rail_9_web_a_neg	
+470	pin_arm_c	1074.100	0.020997	pin_arm_c_tool_pin_tool_body	bay_rail_9_web_a_neg	
+471	pin_arm_c	1077.170	0.018035	pin_arm_c_tool_pin_tool_nose	bay_tube	
+472	pin_arm_c	1082.150	0.021000	pin_arm_c_tool_pin_tool_body	bay_rail_9_foot_a_pos	
+473	pin_arm_c	1087.380	0.020342	pin_arm_c_tool_pin_tool_nose	bay_module_7_flange_long_b	
+474	pin_arm_c	1090.380	0.020342	pin_arm_c_tool_pin_tool_nose	bay_module_7_flange_long_b	
+475	pin_arm_c	1092.380	0.020342	pin_arm_c_tool_pin_tool_nose	bay_module_7_flange_long_b	
+476	pin_arm_c	1098.600	0.021000	pin_arm_c_tool_pin_tool_body	bay_rail_9_foot_a_pos	
+477	pin_arm_c	1102.710	0.018505	pin_arm_c_tool_pin_tool_nose	bay_tube	
+478	pin_arm_c	1110.780	0.015953	pin_arm_c_arm_link_3_collision	holder_stand_8_saddle	
+480	module_arm	1119.990	0.018476	module_arm_arm_link_2_collision	pin_arm_b_arm_link_5_collision	pin_arm_b
+481	module_arm	1039.010	0.075825	module_arm_arm_link_2_collision	bay_module_8_frame_short_b	
+482	pin_arm_a	1080.280	0.018700	pin_arm_a_tool_pin_tool_nose	bay_tube	
+483	pin_arm_a	1083.680	0.030000	pin_arm_a_carriage	item_pin_lane_lane	
+484	pin_arm_c	1114.790	0.020966	pin_arm_c_tool_pin_tool_nose	bay_tube	
+485	pin_arm_c	1116.350	0.030000	pin_arm_c_carriage	item_pin_lane_lane	
+486	pin_arm_b	1124.550	0.019848	pin_arm_b_arm_link_5_collision	holder_stand_4_column	
+pair	4	module_arm	46.440	0.019403	module_arm_tool_combined_gripper_plate	pallet_module_0_frame_long_b	
+pair	13	module_arm	110.630	0.011757	module_arm_arm_link_2_collision	pin_arm_c_tool_nutrunner_socket	pin_arm_c
+pair	16	pin_arm_a	73.690	0.018146	pin_arm_a_tool_nutrunner_socket	holder_stand_2_saddle	
+pair	19	pin_arm_c	111.990	0.019884	pin_arm_c_tool_nutrunner_socket	holder_stand_6_saddle	
+pair	22	pin_arm_c	141.070	0.018592	pin_arm_c_tool_nutrunner_socket	bay_rail_8_web_b_pos	
+pair	25	module_arm	130.790	0.018711	module_arm_held_module_flange_long_a	bay_rail_2_top	
+pair	25	module_arm	130.800	0.018246	module_arm_held_module_frame_long_a	bay_rail_2_top	
+pair	32	pin_arm_a	173.960	0.018874	pin_arm_a_tool_pin_tool_nose	bay_rail_1_strap_ears	
+pair	32	pin_arm_a	173.740	0.019435	pin_arm_a_tool_pin_tool_nose	bay_rail_1_strap_neg	
+pair	38	pin_arm_a	201.580	0.019438	pin_arm_a_tool_pin_tool_nose	bay_module_1_flange_long_a	
+pair	38	pin_arm_a	199.680	0.017965	pin_arm_a_tool_pin_tool_nose	bay_rail_1_strap_ears	
+pair	38	pin_arm_a	199.300	0.019154	pin_arm_a_tool_pin_tool_nose	bay_rail_1_strap_pos	
+pair	41	module_arm	146.880	0.019331	module_arm_held_module_flange_short_a	stock_rails_rack	
+pair	41	module_arm	146.890	0.019207	module_arm_held_module_frame_short_a	stock_rails_rack	
+pair	45	pin_arm_b	177.590	0.018892	pin_arm_b_tool_pin_tool_nose	holder_stand_4_column	
+pair	47	pin_arm_b	188.640	0.019404	pin_arm_b_tool_pin_tool_nose	bay_rail_4_strap_pos	
+pair	53	pin_arm_b	215.850	0.018764	pin_arm_b_tool_pin_tool_nose	bay_module_4_flange_long_a	
+pair	53	pin_arm_b	213.850	0.018028	pin_arm_b_tool_pin_tool_nose	bay_tube	
+pair	54	pin_arm_b	219.920	0.019747	pin_arm_b_arm_link_3_collision	holder_stand_4_column	
+pair	59	pin_arm_c	190.040	0.019367	pin_arm_c_tool_pin_tool_nose	bay_tube	
+pair	63	pin_arm_c	206.510	0.018616	pin_arm_c_tool_pin_tool_nose	bay_rail_7_strap_ears	
+pair	63	pin_arm_c	206.730	0.018646	pin_arm_c_tool_pin_tool_nose	holder_stand_8_saddle	
+pair	69	pin_arm_c	231.670	0.018351	pin_arm_c_tool_pin_tool_nose	holder_stand_8_saddle	
+pair	73	pin_arm_a	214.100	0.019318	pin_arm_a_tool_pin_tool_nose	bay_module_0_frame_long_b	
+pair	74	pin_arm_a	217.100	0.019318	pin_arm_a_tool_pin_tool_nose	bay_module_0_frame_long_b	
+pair	75	pin_arm_a	221.010	0.019350	pin_arm_a_tool_pin_tool_body	holder_stand_2_column	
+pair	77	pin_arm_a	233.850	0.019430	pin_arm_a_arm_link_3_collision	pin_arm_b_arm_link_1_collision	pin_arm_b
+pair	77	pin_arm_a	232.610	0.018393	pin_arm_a_tool_pin_tool_nose	bay_tube	
+pair	78	pin_arm_a	239.510	0.019429	pin_arm_a_arm_link_3_collision	pin_arm_b_arm_link_1_collision	pin_arm_b
+pair	83	pin_arm_a	259.990	0.019284	pin_arm_a_tool_pin_tool_nose	bay_module_2_flange_long_a	
+pair	83	pin_arm_a	257.960	0.017982	pin_arm_a_tool_pin_tool_nose	bay_tube	
+pair	84	pin_arm_a	268.980	0.019318	pin_arm_a_tool_pin_tool_nose	bay_module_0_frame_long_b	
+pair	86	module_arm	205.790	0.018405	module_arm_held_module_flange_long_a	stock_rails_rack	
+pair	86	module_arm	210.420	0.019068	module_arm_held_module_flange_long_b	pin_arm_b_tool_pin_tool_nose	pin_arm_b
+pair	86	module_arm	206.590	0.019935	module_arm_held_module_frame_long_a	pallet_base	
+pair	86	module_arm	205.810	0.018553	module_arm_held_module_frame_long_a	stock_rails_rack	
+pair	86	module_arm	210.430	0.019063	module_arm_held_module_frame_long_b	pin_arm_b_tool_pin_tool_nose	pin_arm_b
+pair	87	pin_arm_b	240.970	0.018598	pin_arm_b_arm_link_4_collision	holder_stand_4_column	
+pair	87	pin_arm_b	241.030	0.019367	pin_arm_b_arm_link_5_collision	holder_stand_4_column	
+pair	87	pin_arm_b	245.230	0.018678	pin_arm_b_tool_pin_tool_nose	bay_module_3_flange_long_b	
+pair	87	pin_arm_b	241.560	0.019300	pin_arm_b_tool_pin_tool_nose	holder_stand_4_column	
+pair	88	pin_arm_b	248.230	0.018678	pin_arm_b_tool_pin_tool_nose	bay_module_3_flange_long_b	
+pair	91	pin_arm_b	259.390	0.017823	pin_arm_b_tool_pin_tool_nose	bay_rail_5_strap_neg	
+pair	91	pin_arm_b	259.930	0.018601	pin_arm_b_tool_pin_tool_nose	bay_rail_5_strap_pos	
+pair	93	pin_arm_b	269.740	0.019001	pin_arm_b_tool_pin_tool_nose	bay_module_3_flange_long_b	
+pair	94	pin_arm_b	272.740	0.019001	pin_arm_b_tool_pin_tool_nose	bay_module_3_flange_long_b	
+pair	95	pin_arm_b	274.740	0.019001	pin_arm_b_tool_pin_tool_nose	bay_module_3_flange_long_b	
+pair	96	pin_arm_b	280.960	0.019041	pin_arm_b_tool_pin_tool_nose	bay_module_5_flange_long_a	
+pair	97	pin_arm_b	287.390	0.018686	pin_arm_b_tool_pin_tool_nose	bay_module_5_flange_long_a	
+pair	97	pin_arm_b	285.440	0.018469	pin_arm_b_tool_pin_tool_nose	bay_rail_5_strap_ears	
+pair	97	pin_arm_b	285.670	0.019016	pin_arm_b_tool_pin_tool_nose	bay_rail_5_strap_neg	
+pair	97	pin_arm_b	284.680	0.019938	pin_arm_b_tool_pin_tool_nose	bay_rail_5_strap_pos	
+pair	98	pin_arm_b	293.610	0.018678	pin_arm_b_tool_pin_tool_nose	bay_module_3_flange_long_b	
+pair	100	module_arm	224.350	0.018906	module_arm_held_module_flange_short_b	stock_rails_rack	
+pair	100	module_arm	224.320	0.018922	module_arm_held_module_frame_short_b	stock_rails_rack	
+pair	103	pin_arm_c	255.910	0.018964	pin_arm_c_arm_link_3_collision	holder_stand_8_column	
+pair	111	pin_arm_c	290.290	0.018179	pin_arm_c_tool_pin_tool_nose	bay_tube	
+pair	112	pin_arm_c	298.200	0.018099	pin_arm_c_tool_pin_tool_body	holder_stand_8_column	
+pair	112	pin_arm_c	299.160	0.018089	pin_arm_c_tool_pin_tool_nose	holder_stand_8_column	
+pair	113	module_arm	235.880	0.019161	module_arm_tool_combined_gripper_plate	bay_module_7_frame_long_b	
+pair	114	module_arm	249.620	0.019945	module_arm_held_module_frame_long_a	bay_module_4_frame_short_b	
+pair	115	pin_arm_a	277.520	0.019419	pin_arm_a_tool_pin_tool_nose	bay_module_1_flange_long_b	
+pair	116	pin_arm_a	280.520	0.019419	pin_arm_a_tool_pin_tool_nose	bay_module_1_flange_long_b	
+pair	117	pin_arm_a	285.740	0.019421	pin_arm_a_tool_pin_tool_nose	bay_module_3_flange_long_a	
+pair	118	pin_arm_a	288.740	0.019421	pin_arm_a_tool_pin_tool_nose	bay_module_3_flange_long_a	
+pair	119	pin_arm_a	296.830	0.017880	pin_arm_a_tool_pin_tool_nose	bay_rail_3_strap_ears	
+pair	119	pin_arm_a	296.460	0.019165	pin_arm_a_tool_pin_tool_nose	bay_rail_3_strap_neg	
+pair	119	pin_arm_a	297.120	0.018094	pin_arm_a_tool_pin_tool_nose	bay_rail_3_strap_pos	
+pair	125	pin_arm_a	324.440	0.019421	pin_arm_a_tool_pin_tool_nose	bay_module_3_flange_long_a	
+pair	125	pin_arm_a	322.390	0.018182	pin_arm_a_tool_pin_tool_nose	bay_rail_3_strap_ears	
+pair	125	pin_arm_a	321.960	0.018601	pin_arm_a_tool_pin_tool_nose	bay_rail_3_strap_pos	
+pair	126	pin_arm_a	330.670	0.019419	pin_arm_a_tool_pin_tool_nose	bay_module_1_flange_long_b	
+pair	129	pin_arm_b	299.900	0.018661	pin_arm_b_tool_pin_tool_nose	bay_module_4_flange_long_b	
+pair	130	pin_arm_b	302.900	0.018661	pin_arm_b_tool_pin_tool_nose	bay_module_4_flange_long_b	
+pair	131	pin_arm_b	310.900	0.019371	pin_arm_b_arm_link_3_collision	flat_rack_deck	
+pair	131	pin_arm_b	312.050	0.018762	pin_arm_b_tool_pin_tool_nose	bay_module_6_frame_long_a	
+pair	131	pin_arm_b	306.330	0.019280	pin_arm_b_tool_pin_tool_nose	bay_rail_5_strap_neg	
+pair	131	pin_arm_b	307.290	0.018172	pin_arm_b_tool_pin_tool_nose	holder_stand_6_saddle	
+pair	132	pin_arm_b	317.530	0.019393	pin_arm_b_arm_link_3_collision	flat_rack_deck	
+pair	132	pin_arm_b	315.050	0.018762	pin_arm_b_tool_pin_tool_nose	bay_module_6_frame_long_a	
+pair	133	pin_arm_b	317.540	0.019371	pin_arm_b_arm_link_3_collision	flat_rack_deck	
+pair	133	pin_arm_b	320.270	0.019044	pin_arm_b_tool_pin_tool_nose	bay_module_6_frame_long_a	
+pair	133	pin_arm_b	318.280	0.017943	pin_arm_b_tool_pin_tool_nose	bay_tube	
+pair	134	pin_arm_b	323.270	0.019044	pin_arm_b_tool_pin_tool_nose	bay_module_6_frame_long_a	
+pair	135	pin_arm_b	328.500	0.019017	pin_arm_b_tool_pin_tool_nose	bay_module_4_flange_long_b	
+pair	136	pin_arm_b	331.500	0.019017	pin_arm_b_tool_pin_tool_nose	bay_module_4_flange_long_b	
+pair	137	pin_arm_b	333.500	0.019017	pin_arm_b_tool_pin_tool_nose	bay_module_4_flange_long_b	
+pair	138	pin_arm_b	339.720	0.019044	pin_arm_b_tool_pin_tool_nose	bay_module_6_frame_long_a	
+pair	139	pin_arm_b	344.810	0.019371	pin_arm_b_arm_link_3_collision	flat_rack_deck	
+pair	139	pin_arm_b	345.960	0.018762	pin_arm_b_tool_pin_tool_nose	bay_module_6_frame_long_a	
+pair	139	pin_arm_b	344.330	0.019336	pin_arm_b_tool_pin_tool_nose	bay_tube	
+pair	140	pin_arm_b	349.450	0.019372	pin_arm_b_arm_link_3_collision	flat_rack_deck	
+pair	140	pin_arm_b	351.670	0.018594	pin_arm_b_arm_link_3_collision	holder_stand_6_column	
+pair	140	pin_arm_b	356.120	0.018661	pin_arm_b_tool_pin_tool_nose	bay_module_4_flange_long_b	
+pair	140	pin_arm_b	353.290	0.018061	pin_arm_b_tool_pin_tool_nose	holder_stand_6_column	
+pair	141	module_arm	281.840	0.019820	module_arm_tool_combined_gripper_plate	bay_module_5_laminate	
+pair	143	pin_arm_c	311.640	0.015953	pin_arm_c_arm_link_3_collision	holder_stand_8_saddle	
+pair	144	pin_arm_c	314.640	0.015953	pin_arm_c_arm_link_3_collision	holder_stand_8_saddle	
+pair	147	pin_arm_c	326.320	0.018382	pin_arm_c_tool_pin_tool_nose	bay_rail_9_strap_pos	
+pair	147	pin_arm_c	325.930	0.018031	pin_arm_c_tool_pin_tool_nose	bay_tube	
+pair	153	pin_arm_c	351.470	0.018506	pin_arm_c_tool_pin_tool_nose	bay_tube	
+pair	154	pin_arm_c	359.540	0.015953	pin_arm_c_arm_link_3_collision	holder_stand_8_saddle	
+pair	158	pin_arm_a	335.160	0.018699	pin_arm_a_tool_pin_tool_nose	bay_tube	
+pair	165	module_arm	310.050	0.019257	module_arm_tool_combined_gripper_plate	pallet_module_21_frame_long_b	
+pair	165	module_arm	310.070	0.019846	module_arm_tool_combined_gripper_plate	pallet_module_21_frame_short_a	
+pair	178	pin_arm_a	442.860	0.018159	pin_arm_a_tool_nutrunner_socket	holder_stand_2_saddle	
+pair	181	pin_arm_c	481.410	0.019882	pin_arm_c_tool_nutrunner_socket	holder_stand_6_saddle	
+pair	184	pin_arm_c	510.490	0.018588	pin_arm_c_tool_nutrunner_socket	bay_rail_8_web_b_pos	
+pair	194	pin_arm_a	545.260	0.018861	pin_arm_a_tool_pin_tool_nose	bay_rail_1_strap_ears	
+pair	194	pin_arm_a	545.030	0.019432	pin_arm_a_tool_pin_tool_nose	bay_rail_1_strap_neg	
+pair	200	pin_arm_a	572.880	0.019438	pin_arm_a_tool_pin_tool_nose	bay_module_1_flange_long_a	
+pair	200	pin_arm_a	570.970	0.017978	pin_arm_a_tool_pin_tool_nose	bay_rail_1_strap_ears	
+pair	200	pin_arm_a	570.590	0.019604	pin_arm_a_tool_pin_tool_nose	bay_rail_1_strap_pos	
+pair	202	module_arm	513.110	0.018184	module_arm_tool_combined_gripper_plate	pallet_module_10_frame_long_b	
+pair	207	pin_arm_b	551.440	0.018454	pin_arm_b_tool_pin_tool_nose	holder_stand_4_column	
+pair	209	pin_arm_b	562.500	0.019381	pin_arm_b_tool_pin_tool_nose	bay_rail_4_strap_pos	
+pair	215	pin_arm_b	589.700	0.018764	pin_arm_b_tool_pin_tool_nose	bay_module_4_flange_long_a	
+pair	215	pin_arm_b	587.710	0.018027	pin_arm_b_tool_pin_tool_nose	bay_tube	
+pair	216	pin_arm_b	609.770	0.019753	pin_arm_b_arm_link_3_collision	holder_stand_4_column	
+pair	221	pin_arm_c	566.100	0.019388	pin_arm_c_tool_pin_tool_nose	bay_tube	
+pair	225	pin_arm_c	582.570	0.018616	pin_arm_c_tool_pin_tool_nose	bay_rail_7_strap_ears	
+pair	225	pin_arm_c	582.790	0.018647	pin_arm_c_tool_pin_tool_nose	holder_stand_8_saddle	
+pair	231	pin_arm_c	607.730	0.018379	pin_arm_c_tool_pin_tool_nose	holder_stand_8_saddle	
+pair	234	module_arm	561.940	0.019643	module_arm_held_module_frame_short_b	stock_rails_rack	
+pair	235	pin_arm_a	585.390	0.019318	pin_arm_a_tool_pin_tool_nose	bay_module_0_frame_long_b	
+pair	236	pin_arm_a	588.390	0.019318	pin_arm_a_tool_pin_tool_nose	bay_module_0_frame_long_b	
+pair	237	pin_arm_a	592.050	0.019378	pin_arm_a_tool_pin_tool_body	holder_stand_2_column	
+pair	239	pin_arm_a	603.650	0.018409	pin_arm_a_tool_pin_tool_nose	bay_tube	
+pair	245	pin_arm_a	631.030	0.019284	pin_arm_a_tool_pin_tool_nose	bay_module_2_flange_long_a	
+pair	245	pin_arm_a	629.000	0.017980	pin_arm_a_tool_pin_tool_nose	bay_tube	
+pair	246	pin_arm_a	640.020	0.019318	pin_arm_a_tool_pin_tool_nose	bay_module_0_frame_long_b	
+pair	248	module_arm	585.200	0.019927	module_arm_held_module_flange_long_b	pin_arm_b_tool_pin_tool_nose	pin_arm_b
+pair	248	module_arm	585.270	0.019063	module_arm_held_module_frame_long_b	pin_arm_b_tool_pin_tool_nose	pin_arm_b
+pair	249	pin_arm_b	619.580	0.018653	pin_arm_b_arm_link_4_collision	holder_stand_4_column	
+pair	249	pin_arm_b	619.630	0.019287	pin_arm_b_arm_link_5_collision	holder_stand_4_column	
+pair	249	pin_arm_b	623.830	0.018678	pin_arm_b_tool_pin_tool_nose	bay_module_3_flange_long_b	
+pair	249	pin_arm_b	620.160	0.019919	pin_arm_b_tool_pin_tool_nose	holder_stand_4_column	
+pair	250	pin_arm_b	626.830	0.018678	pin_arm_b_tool_pin_tool_nose	bay_module_3_flange_long_b	
+pair	253	pin_arm_b	638.020	0.019675	pin_arm_b_tool_pin_tool_nose	bay_rail_5_strap_bottom	
+pair	253	pin_arm_b	638.470	0.019784	pin_arm_b_tool_pin_tool_nose	bay_rail_5_strap_ears	
+pair	253	pin_arm_b	638.000	0.017803	pin_arm_b_tool_pin_tool_nose	bay_rail_5_strap_neg	
+pair	253	pin_arm_b	638.530	0.019072	pin_arm_b_tool_pin_tool_nose	bay_rail_5_strap_pos	
+pair	255	pin_arm_b	648.340	0.019001	pin_arm_b_tool_pin_tool_nose	bay_module_3_flange_long_b	
+pair	256	pin_arm_b	651.340	0.019001	pin_arm_b_tool_pin_tool_nose	bay_module_3_flange_long_b	
+pair	257	pin_arm_b	653.340	0.019001	pin_arm_b_tool_pin_tool_nose	bay_module_3_flange_long_b	
+pair	258	pin_arm_b	659.560	0.019041	pin_arm_b_tool_pin_tool_nose	bay_module_5_flange_long_a	
+pair	259	pin_arm_b	665.990	0.018686	pin_arm_b_tool_pin_tool_nose	bay_module_5_flange_long_a	
+pair	259	pin_arm_b	664.040	0.018477	pin_arm_b_tool_pin_tool_nose	bay_rail_5_strap_ears	
+pair	259	pin_arm_b	664.280	0.019001	pin_arm_b_tool_pin_tool_nose	bay_rail_5_strap_neg	
+pair	259	pin_arm_b	663.280	0.019862	pin_arm_b_tool_pin_tool_nose	bay_rail_5_strap_pos	
+pair	260	pin_arm_b	673.970	0.018678	pin_arm_b_tool_pin_tool_nose	bay_module_3_flange_long_b	
+pair	261	module_arm	592.070	0.018349	module_arm_tool_combined_gripper_plate	stock_rails_rack	
+pair	265	pin_arm_c	631.970	0.018964	pin_arm_c_arm_link_3_collision	holder_stand_8_column	
+pair	267	pin_arm_c	640.460	0.019992	pin_arm_c_tool_pin_tool_nose	bay_tube	
+pair	273	pin_arm_c	668.850	0.018162	pin_arm_c_tool_pin_tool_nose	bay_tube	
+pair	274	pin_arm_c	676.770	0.018097	pin_arm_c_tool_pin_tool_body	holder_stand_8_column	
+pair	274	pin_arm_c	677.720	0.018091	pin_arm_c_tool_pin_tool_nose	holder_stand_8_column	
+pair	277	pin_arm_a	648.560	0.019419	pin_arm_a_tool_pin_tool_nose	bay_module_1_flange_long_b	
+pair	277	pin_arm_a	644.780	0.019958	pin_arm_a_tool_pin_tool_nose	holder_stand_2_column	
+pair	278	pin_arm_a	651.560	0.019419	pin_arm_a_tool_pin_tool_nose	bay_module_1_flange_long_b	
+pair	279	pin_arm_a	658.790	0.019421	pin_arm_a_tool_pin_tool_nose	bay_module_3_flange_long_a	
+pair	280	pin_arm_a	661.790	0.019421	pin_arm_a_tool_pin_tool_nose	bay_module_3_flange_long_a	
+pair	281	pin_arm_a	665.120	0.017919	pin_arm_a_tool_pin_tool_nose	bay_rail_3_strap_ears	
+pair	281	pin_arm_a	664.750	0.019109	pin_arm_a_tool_pin_tool_nose	bay_rail_3_strap_neg	
+pair	281	pin_arm_a	665.410	0.018075	pin_arm_a_tool_pin_tool_nose	bay_rail_3_strap_pos	
+pair	287	pin_arm_a	692.740	0.019421	pin_arm_a_tool_pin_tool_nose	bay_module_3_flange_long_a	
+pair	287	pin_arm_a	690.680	0.018169	pin_arm_a_tool_pin_tool_nose	bay_rail_3_strap_ears	
+pair	287	pin_arm_a	690.250	0.018555	pin_arm_a_tool_pin_tool_nose	bay_rail_3_strap_pos	
+pair	288	pin_arm_a	698.960	0.019419	pin_arm_a_tool_pin_tool_nose	bay_module_1_flange_long_b	
+pair	290	module_arm	644.620	0.019047	module_arm_held_module_flange_long_a	pin_arm_b_tool_pin_tool_nose	pin_arm_b
+pair	290	module_arm	639.780	0.019039	module_arm_held_module_flange_long_b	pallet_module_17_frame_short_a	
+pair	290	module_arm	644.610	0.019062	module_arm_held_module_frame_long_a	pin_arm_b_tool_pin_tool_nose	pin_arm_b
+pair	291	pin_arm_b	680.260	0.018661	pin_arm_b_tool_pin_tool_nose	bay_module_4_flange_long_b	
+pair	292	pin_arm_b	683.260	0.018661	pin_arm_b_tool_pin_tool_nose	bay_module_4_flange_long_b	
+pair	293	pin_arm_b	691.260	0.019371	pin_arm_b_arm_link_3_collision	flat_rack_deck	
+pair	293	pin_arm_b	692.410	0.018762	pin_arm_b_tool_pin_tool_nose	bay_module_6_frame_long_a	
+pair	293	pin_arm_b	686.680	0.019251	pin_arm_b_tool_pin_tool_nose	bay_rail_5_strap_neg	
+pair	293	pin_arm_b	687.640	0.018195	pin_arm_b_tool_pin_tool_nose	holder_stand_6_saddle	
+pair	294	pin_arm_b	697.890	0.019371	pin_arm_b_arm_link_3_collision	flat_rack_deck	
+pair	294	pin_arm_b	695.410	0.018762	pin_arm_b_tool_pin_tool_nose	bay_module_6_frame_long_a	
+pair	295	pin_arm_b	697.900	0.019372	pin_arm_b_arm_link_3_collision	flat_rack_deck	
+pair	295	pin_arm_b	700.620	0.019044	pin_arm_b_tool_pin_tool_nose	bay_module_6_frame_long_a	
+pair	295	pin_arm_b	698.630	0.017946	pin_arm_b_tool_pin_tool_nose	bay_tube	
+pair	296	pin_arm_b	703.620	0.019044	pin_arm_b_tool_pin_tool_nose	bay_module_6_frame_long_a	
+pair	297	pin_arm_b	708.850	0.019017	pin_arm_b_tool_pin_tool_nose	bay_module_4_flange_long_b	
+pair	298	pin_arm_b	711.850	0.019017	pin_arm_b_tool_pin_tool_nose	bay_module_4_flange_long_b	
+pair	299	pin_arm_b	713.850	0.019017	pin_arm_b_tool_pin_tool_nose	bay_module_4_flange_long_b	
+pair	300	pin_arm_b	720.070	0.019044	pin_arm_b_tool_pin_tool_nose	bay_module_6_frame_long_a	
+pair	301	pin_arm_b	725.160	0.019371	pin_arm_b_arm_link_3_collision	flat_rack_deck	
+pair	301	pin_arm_b	726.310	0.018762	pin_arm_b_tool_pin_tool_nose	bay_module_6_frame_long_a	
+pair	301	pin_arm_b	724.680	0.019333	pin_arm_b_tool_pin_tool_nose	bay_tube	
+pair	302	pin_arm_b	729.800	0.019371	pin_arm_b_arm_link_3_collision	flat_rack_deck	
+pair	302	pin_arm_b	732.030	0.018513	pin_arm_b_arm_link_3_collision	holder_stand_6_column	
+pair	302	pin_arm_b	736.470	0.018661	pin_arm_b_tool_pin_tool_nose	bay_module_4_flange_long_b	
+pair	302	pin_arm_b	733.640	0.018279	pin_arm_b_tool_pin_tool_nose	holder_stand_6_column	
+pair	304	module_arm	660.740	0.019533	module_arm_held_module_frame_long_b	module_arm_beam	
+pair	305	pin_arm_c	690.210	0.015953	pin_arm_c_arm_link_3_collision	holder_stand_8_saddle	
+pair	306	pin_arm_c	693.210	0.015953	pin_arm_c_arm_link_3_collision	holder_stand_8_saddle	
+pair	309	pin_arm_c	704.890	0.018392	pin_arm_c_tool_pin_tool_nose	bay_rail_9_strap_pos	
+pair	309	pin_arm_c	704.490	0.018040	pin_arm_c_tool_pin_tool_nose	bay_tube	
+pair	315	pin_arm_c	730.040	0.018510	pin_arm_c_tool_pin_tool_nose	bay_tube	
+pair	316	pin_arm_c	738.110	0.015953	pin_arm_c_arm_link_3_collision	holder_stand_8_saddle	
+pair	320	pin_arm_a	703.450	0.018697	pin_arm_a_tool_pin_tool_nose	bay_tube	
+pair	337	module_arm	858.360	0.014580	module_arm_arm_link_2_collision	pin_arm_c_tool_nutrunner_socket	pin_arm_c
+pair	340	pin_arm_a	821.430	0.018130	pin_arm_a_tool_nutrunner_socket	holder_stand_2_saddle	
+pair	343	pin_arm_c	859.730	0.019905	pin_arm_c_tool_nutrunner_socket	holder_stand_6_saddle	
+pair	356	pin_arm_a	922.340	0.018854	pin_arm_a_tool_pin_tool_nose	bay_rail_1_strap_ears	
+pair	356	pin_arm_a	922.110	0.019454	pin_arm_a_tool_pin_tool_nose	bay_rail_1_strap_neg	
+pair	362	pin_arm_a	949.960	0.019438	pin_arm_a_tool_pin_tool_nose	bay_module_1_flange_long_a	
+pair	362	pin_arm_a	948.050	0.017992	pin_arm_a_tool_pin_tool_nose	bay_rail_1_strap_ears	
+pair	362	pin_arm_a	947.680	0.019442	pin_arm_a_tool_pin_tool_nose	bay_rail_1_strap_pos	
+pair	369	pin_arm_b	926.410	0.018695	pin_arm_b_tool_pin_tool_nose	holder_stand_4_column	
+pair	371	pin_arm_b	937.470	0.019361	pin_arm_b_tool_pin_tool_nose	bay_rail_4_strap_pos	
+pair	376	pin_arm_b	960.860	0.019051	pin_arm_b_tool_pin_tool_nose	bay_module_4_flange_long_a	
+pair	377	pin_arm_b	964.680	0.018764	pin_arm_b_tool_pin_tool_nose	bay_module_4_flange_long_a	
+pair	377	pin_arm_b	962.680	0.018025	pin_arm_b_tool_pin_tool_nose	bay_tube	
+pair	378	pin_arm_b	986.750	0.019753	pin_arm_b_arm_link_3_collision	holder_stand_4_column	
+pair	383	pin_arm_c	941.280	0.019369	pin_arm_c_tool_pin_tool_nose	bay_tube	
+pair	387	pin_arm_c	957.740	0.018643	pin_arm_c_tool_pin_tool_nose	bay_rail_7_strap_ears	
+pair	387	pin_arm_c	957.970	0.018646	pin_arm_c_tool_pin_tool_nose	holder_stand_8_saddle	
+pair	393	pin_arm_c	982.910	0.018372	pin_arm_c_tool_pin_tool_nose	holder_stand_8_saddle	
+pair	397	pin_arm_a	962.470	0.019318	pin_arm_a_tool_pin_tool_nose	bay_module_0_frame_long_b	
+pair	398	pin_arm_a	965.470	0.019318	pin_arm_a_tool_pin_tool_nose	bay_module_0_frame_long_b	
+pair	399	pin_arm_a	969.140	0.019398	pin_arm_a_tool_pin_tool_body	holder_stand_2_column	
+pair	401	pin_arm_a	980.740	0.018413	pin_arm_a_tool_pin_tool_nose	bay_tube	
+pair	407	pin_arm_a	1008.110	0.019284	pin_arm_a_tool_pin_tool_nose	bay_module_2_flange_long_a	
+pair	407	pin_arm_a	1006.080	0.017980	pin_arm_a_tool_pin_tool_nose	bay_tube	
+pair	408	pin_arm_a	1017.100	0.019318	pin_arm_a_tool_pin_tool_nose	bay_module_0_frame_long_b	
+pair	410	module_arm	958.490	0.019063	module_arm_held_module_frame_long_b	pin_arm_b_tool_pin_tool_nose	pin_arm_b
+pair	411	pin_arm_b	996.550	0.018623	pin_arm_b_arm_link_4_collision	holder_stand_4_column	
+pair	411	pin_arm_b	996.600	0.019292	pin_arm_b_arm_link_5_collision	holder_stand_4_column	
+pair	411	pin_arm_b	1000.800	0.018678	pin_arm_b_tool_pin_tool_nose	bay_module_3_flange_long_b	
+pair	411	pin_arm_b	997.140	0.019619	pin_arm_b_tool_pin_tool_nose	holder_stand_4_column	
+pair	412	pin_arm_b	1003.800	0.018678	pin_arm_b_tool_pin_tool_nose	bay_module_3_flange_long_b	
+pair	415	pin_arm_b	1018.460	0.019041	pin_arm_b_tool_pin_tool_nose	bay_module_5_flange_long_a	
+pair	415	pin_arm_b	1015.440	0.019746	pin_arm_b_tool_pin_tool_nose	bay_rail_5_strap_ears	
+pair	415	pin_arm_b	1014.970	0.017775	pin_arm_b_tool_pin_tool_nose	bay_rail_5_strap_neg	
+pair	415	pin_arm_b	1015.510	0.018901	pin_arm_b_tool_pin_tool_nose	bay_rail_5_strap_pos	
+pair	416	pin_arm_b	1020.090	0.019041	pin_arm_b_tool_pin_tool_nose	bay_module_5_flange_long_a	
+pair	417	pin_arm_b	1025.310	0.019001	pin_arm_b_tool_pin_tool_nose	bay_module_3_flange_long_b	
+pair	418	pin_arm_b	1028.310	0.019001	pin_arm_b_tool_pin_tool_nose	bay_module_3_flange_long_b	
+pair	419	pin_arm_b	1030.310	0.019001	pin_arm_b_tool_pin_tool_nose	bay_module_3_flange_long_b	
+pair	420	pin_arm_b	1036.540	0.019041	pin_arm_b_tool_pin_tool_nose	bay_module_5_flange_long_a	
+pair	421	pin_arm_b	1042.960	0.018686	pin_arm_b_tool_pin_tool_nose	bay_module_5_flange_long_a	
+pair	421	pin_arm_b	1041.020	0.018479	pin_arm_b_tool_pin_tool_nose	bay_rail_5_strap_ears	
+pair	421	pin_arm_b	1041.250	0.018957	pin_arm_b_tool_pin_tool_nose	bay_rail_5_strap_neg	
+pair	422	pin_arm_b	1050.690	0.018678	pin_arm_b_tool_pin_tool_nose	bay_module_3_flange_long_b	
+pair	427	pin_arm_c	1007.150	0.018966	pin_arm_c_arm_link_3_collision	holder_stand_8_column	
+pair	429	pin_arm_c	1015.630	0.019994	pin_arm_c_tool_pin_tool_nose	bay_tube	
+pair	435	pin_arm_c	1041.520	0.018174	pin_arm_c_tool_pin_tool_nose	bay_tube	
+pair	436	pin_arm_c	1049.440	0.018098	pin_arm_c_tool_pin_tool_body	holder_stand_8_column	
+pair	436	pin_arm_c	1050.390	0.018095	pin_arm_c_tool_pin_tool_nose	holder_stand_8_column	
+pair	438	module_arm	994.920	0.019767	module_arm_held_module_frame_long_a	bay_module_3_frame_short_b	
+pair	438	module_arm	994.930	0.019869	module_arm_held_module_frame_short_b	bay_module_3_laminate	
+pair	439	pin_arm_a	1025.640	0.019419	pin_arm_a_tool_pin_tool_nose	bay_module_1_flange_long_b	
+pair	440	pin_arm_a	1028.640	0.019419	pin_arm_a_tool_pin_tool_nose	bay_module_1_flange_long_b	
+pair	441	pin_arm_a	1035.620	0.019421	pin_arm_a_tool_pin_tool_nose	bay_module_3_flange_long_a	
+pair	442	pin_arm_a	1038.620	0.019421	pin_arm_a_tool_pin_tool_nose	bay_module_3_flange_long_a	
+pair	443	pin_arm_a	1041.960	0.017926	pin_arm_a_tool_pin_tool_nose	bay_rail_3_strap_ears	
+pair	443	pin_arm_a	1041.580	0.019116	pin_arm_a_tool_pin_tool_nose	bay_rail_3_strap_neg	
+pair	443	pin_arm_a	1042.240	0.018070	pin_arm_a_tool_pin_tool_nose	bay_rail_3_strap_pos	
+pair	445	pin_arm_a	1049.420	0.017843	pin_arm_a_arm_link_3_collision	pin_arm_b_arm_link_1_collision	pin_arm_b
+pair	449	pin_arm_a	1069.570	0.019421	pin_arm_a_tool_pin_tool_nose	bay_module_3_flange_long_a	
+pair	449	pin_arm_a	1067.510	0.018169	pin_arm_a_tool_pin_tool_nose	bay_rail_3_strap_ears	
+pair	449	pin_arm_a	1067.080	0.018553	pin_arm_a_tool_pin_tool_nose	bay_rail_3_strap_pos	
+pair	450	pin_arm_a	1075.790	0.019419	pin_arm_a_tool_pin_tool_nose	bay_module_1_flange_long_b	
+pair	452	module_arm	1017.090	0.019047	module_arm_held_module_flange_long_a	pin_arm_b_tool_pin_tool_nose	pin_arm_b
+pair	453	pin_arm_b	1056.980	0.018661	pin_arm_b_tool_pin_tool_nose	bay_module_4_flange_long_b	
+pair	454	pin_arm_b	1059.980	0.018661	pin_arm_b_tool_pin_tool_nose	bay_module_4_flange_long_b	
+pair	455	pin_arm_b	1067.980	0.019371	pin_arm_b_arm_link_3_collision	flat_rack_deck	
+pair	455	pin_arm_b	1069.130	0.018762	pin_arm_b_tool_pin_tool_nose	bay_module_6_frame_long_a	
+pair	455	pin_arm_b	1063.400	0.019269	pin_arm_b_tool_pin_tool_nose	bay_rail_5_strap_neg	
+pair	455	pin_arm_b	1064.360	0.018390	pin_arm_b_tool_pin_tool_nose	holder_stand_6_saddle	
+pair	456	pin_arm_b	1074.610	0.019375	pin_arm_b_arm_link_3_collision	flat_rack_deck	
+pair	456	pin_arm_b	1072.130	0.018762	pin_arm_b_tool_pin_tool_nose	bay_module_6_frame_long_a	
+pair	457	pin_arm_b	1074.620	0.019372	pin_arm_b_arm_link_3_collision	flat_rack_deck	
+pair	457	pin_arm_b	1077.350	0.019044	pin_arm_b_tool_pin_tool_nose	bay_module_6_frame_long_a	
+pair	457	pin_arm_b	1075.360	0.017944	pin_arm_b_tool_pin_tool_nose	bay_tube	
+pair	458	pin_arm_b	1080.350	0.019044	pin_arm_b_tool_pin_tool_nose	bay_module_6_frame_long_a	
+pair	459	pin_arm_b	1085.570	0.019017	pin_arm_b_tool_pin_tool_nose	bay_module_4_flange_long_b	
+pair	460	pin_arm_b	1088.570	0.019017	pin_arm_b_tool_pin_tool_nose	bay_module_4_flange_long_b	
+pair	461	pin_arm_b	1090.570	0.019017	pin_arm_b_tool_pin_tool_nose	bay_module_4_flange_long_b	
+pair	462	pin_arm_b	1096.800	0.019044	pin_arm_b_tool_pin_tool_nose	bay_module_6_frame_long_a	
+pair	463	pin_arm_b	1101.880	0.019371	pin_arm_b_arm_link_3_collision	flat_rack_deck	
+pair	463	pin_arm_b	1103.030	0.018762	pin_arm_b_tool_pin_tool_nose	bay_module_6_frame_long_a	
+pair	463	pin_arm_b	1101.400	0.019357	pin_arm_b_tool_pin_tool_nose	bay_tube	
+pair	464	pin_arm_b	1106.520	0.019371	pin_arm_b_arm_link_3_collision	flat_rack_deck	
+pair	464	pin_arm_b	1108.750	0.018540	pin_arm_b_arm_link_3_collision	holder_stand_6_column	
+pair	464	pin_arm_b	1113.190	0.018661	pin_arm_b_tool_pin_tool_nose	bay_module_4_flange_long_b	
+pair	464	pin_arm_b	1110.370	0.018205	pin_arm_b_tool_pin_tool_nose	holder_stand_6_column	
+pair	465	module_arm	1021.370	0.018877	module_arm_tool_combined_gripper_plate	bay_module_6_frame_short_b	
+pair	467	pin_arm_c	1062.880	0.015953	pin_arm_c_arm_link_3_collision	holder_stand_8_saddle	
+pair	468	pin_arm_c	1065.880	0.015953	pin_arm_c_arm_link_3_collision	holder_stand_8_saddle	
+pair	471	pin_arm_c	1077.560	0.018341	pin_arm_c_tool_pin_tool_nose	bay_rail_9_strap_pos	
+pair	471	pin_arm_c	1077.170	0.018035	pin_arm_c_tool_pin_tool_nose	bay_tube	
+pair	477	pin_arm_c	1102.710	0.018505	pin_arm_c_tool_pin_tool_nose	bay_tube	
+pair	478	pin_arm_c	1110.780	0.015953	pin_arm_c_arm_link_3_collision	holder_stand_8_saddle	
+pair	480	module_arm	1119.990	0.018476	module_arm_arm_link_2_collision	pin_arm_b_arm_link_5_collision	pin_arm_b
+pair	482	pin_arm_a	1080.280	0.018700	pin_arm_a_tool_pin_tool_nose	bay_tube	
+pair	486	pin_arm_b	1124.550	0.019848	pin_arm_b_arm_link_5_collision	holder_stand_4_column	
