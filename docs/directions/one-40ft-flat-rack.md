@@ -6,15 +6,15 @@ The cell is rebuilt on the real parts of a tracker bay, a round torque tube, rai
 
 ## Where it stands
 
-The chosen version is v24, "One 40 ft flat rack, three KR 20 pin arms on one shared beam, three modules to each pin arm in turns, each move the quickest of 8 paths, the module arm within 0.90 of its motors, the bay out once it is clear, the next tube in over it from an infeed unit, ten rails at once in a magazine on the gripper, filled while the tube comes in and while the bay before is finished, the pallet 0.23 m along its port zone: three bays planned".
+The chosen version is v25, "One 40 ft flat rack, three KR 20 pin arms on one shared beam, three modules to each pin arm in turns, each move the quickest of 8 paths, the module arm within 0.90 of its motors, the bay out once it is clear, the next tube in over it from an infeed unit, ten rails at once in a magazine on the gripper, filled while the tube comes in and while the bay before is finished, the pallet 0.23 m along its port zone, swages lent between pin arms early in their order, the schedule checked every 0.01 s: three bays planned".
 
 | Rank | Measure | Value | Unit | Better | How known | Basis |
 |---|---|---|---|---|---|---|
-| P0 | cycle_s | 387.23 | s per bay | lower | planned | the committed plan's 3 bays back to back: (end of bay 2's bay_out - start of bay 0's tube_in) / 3; kinematic, on assumed speeds and process times |
-| not ranked | one_bay_s | 408.03 | s | - | planned | bay 0 of the committed plan alone, from the start of its tube_in to the end of its bay_out |
-| not ranked | interval_s | 375.08 | s | - | planned | from the end of bay 1's bay_out to the end of bay 2's |
+| P0 | cycle_s | 375.27 | s per bay | lower | planned | the committed plan's 3 bays back to back: (end of bay 2's bay_out - start of bay 0's tube_in) / 3; kinematic, on assumed speeds and process times |
+| not ranked | one_bay_s | 401.85 | s | - | planned | bay 0 of the committed plan alone, from the start of its tube_in to the end of its bay_out |
+| not ranked | interval_s | 359.75 | s | - | planned | from the end of bay 1's bay_out to the end of bay 2's |
 | P0 | failures_per_bay | 0.373 | - | lower | modelled | count of operations by kind x rates of scores/rates.json; 100% of it on rates of basis ours |
-| P0 | physics_share | 0.616 | - | higher | measured | physics/flat_rack_3_kr20_pin_arms_shared_ordered_fast_retreat_ma_split_paths_torque_clear_out_infeed_rail_mag_early_next_fill_pallet_near.json: steps 4, 5, 6, 7, 8, 9, 10, 11, 12, 24, 25, 40, 41, 55, 56, 71, 72, 85, 86, 99, 100, 113, 114, 127, 128, 141, 142 of modules 0, 3, 6, 1, 4, 7, 2, 5, 8 (9 of the record's 9 takes of one bay) and rails 0, 1, 2, 3, 4, 5, 6, 7, 8 (9 of the record's 10 rail sets) carried out in physics, 251.175400 s of one bay's 408.028661 s counted |
+| P0 | physics_share | 0.636 | - | higher | measured | physics/flat_rack_3_kr20_pin_arms_shared_ordered_fast_retreat_ma_split_paths_torque_clear_out_infeed_rail_mag_early_next_fill_pallet_near_borrowed_early.json: steps 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 24, 25, 40, 41, 53, 54, 67, 68, 83, 84, 99, 100, 113, 114, 127, 128, 141, 142 of modules 0, 3, 6, 1, 4, 7, 2, 5, 8 (9 of the record's 9 takes of one bay) and rails 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 (10 of the record's 10 rail sets) carried out in physics, 255.393114 s of one bay's 401.854495 s counted |
 | P1 | part_count | 39 | - | lower | counted | pieces of equipment by the rule of docs/scorecard.md |
 | P1 | arms | 4 | arms | lower | counted | arms of the layout |
 | P1 | driven_axes | 39 | - | lower | counted | arm joints, tracks, driven tools and grips by the rule of docs/scorecard.md |
@@ -51,6 +51,7 @@ The measures and gates are defined in [the scorecard](../scorecard.md).
 | v22 | 2026-11-28 | One 40 ft flat rack, three KR 20 pin arms on one shared beam, three modules to each pin arm in turns, each move the quickest of 8 paths, the module arm within 0.90 of its motors, the bay out once it is clear, the next tube in over it from an infeed unit, ten rails at once in a magazine on the gripper: three bays planned | 418.31 s per bay | 442.03 s | 4 | 39 | 4144.2 kg | planned |
 | v23 | 2026-11-28 | One 40 ft flat rack, three KR 20 pin arms on one shared beam, three modules to each pin arm in turns, each move the quickest of 8 paths, the module arm within 0.90 of its motors, the bay out once it is clear, the next tube in over it from an infeed unit, ten rails at once in a magazine on the gripper, filled while the tube comes in and while the bay before is finished: three bays planned | 397.86 s per bay | 417.06 s | 4 | 39 | 4144.2 kg | planned |
 | v24 | 2026-11-28 | One 40 ft flat rack, three KR 20 pin arms on one shared beam, three modules to each pin arm in turns, each move the quickest of 8 paths, the module arm within 0.90 of its motors, the bay out once it is clear, the next tube in over it from an infeed unit, ten rails at once in a magazine on the gripper, filled while the tube comes in and while the bay before is finished, the pallet 0.23 m along its port zone: three bays planned | 387.23 s per bay | 408.03 s | 4 | 39 | 4144.2 kg | planned |
+| v25 | 2026-11-29 | One 40 ft flat rack, three KR 20 pin arms on one shared beam, three modules to each pin arm in turns, each move the quickest of 8 paths, the module arm within 0.90 of its motors, the bay out once it is clear, the next tube in over it from an infeed unit, ten rails at once in a magazine on the gripper, filled while the tube comes in and while the bay before is finished, the pallet 0.23 m along its port zone, swages lent between pin arms early in their order, the schedule checked every 0.01 s: three bays planned | 375.27 s per bay | 401.85 s | 4 | 39 | 4144.2 kg | planned |
 
 The cycle time of a version with a plan is the average bay of three bays planned back to back, (end of bay 2's bay out − start of bay 0's tube in) / 3; "One bay" is its bay 0 alone, from tube in to bay out. A version without a plan has the time of one bay, marked so ([the scorecard](../scorecard.md)).
 
@@ -58,11 +59,73 @@ The cycle time of a version with a plan is the average bay of three bays planned
 
 A filled circle is a cycle time that is planned, a square one that is measured, a hollow circle one that is modelled; a lighter marker is a candidate that was not chosen. A value marked "1 bay" is one bay's; the others are the average of three bays back to back.
 
+## v25 One 40 ft flat rack, three KR 20 pin arms on one shared beam, three modules to each pin arm in turns, each move the quickest of 8 paths, the module arm within 0.90 of its motors, the bay out once it is clear, the next tube in over it from an infeed unit, ten rails at once in a magazine on the gripper, filled while the tube comes in and while the bay before is finished, the pallet 0.23 m along its port zone, swages lent between pin arms early in their order, the schedule checked every 0.01 s: three bays planned
+
+![v25  2026-11-29  One 40 ft flat rack, three KR 20 pin arms on one shared beam, three modules to each pin arm in turns, each move the quickest of 8 paths, the module arm within 0.90 of its motors, the bay out once it is clear, the next tube in over it from an infeed unit, ten rails at once in a magazine on the gripper, filled while the tube comes in and while the bay before is finished, the pallet 0.23 m along its port zone, swages lent between pin arms early in their order, the schedule checked every 0.01 s: three bays planned; cycle 375.27 s per bay (planned), 4 arms](../evolution/v25.gif)
+
+2026-11-29, chosen, commit the commit that added v25: `git log --format=%h -S '"id": "v25"' -- versions/versions.json | tail -1`
+
+**What changed.** v24's cell and layout with swages lent between pin arms early in their order (swage_after_pins, borrowed_after {"pin_arm_a": 2, "pin_arm_b": 2}: A swages B's module 3 holes after its own module 1, B swages C's module 6 holes after its own module 4; runs 070-075) and the schedule checked every 0.01 s instead of 0.05 s (sample_s 0.01, run 077), no part added. Three bays are planned whole from the default seed 1, 357 of 357 moves, 22 of the module arm's moves slowed (13.12 s), none over 0.90, verified at 0.01 s and committed: 401.85 s for one bay and a cycle time of 375.27 s over three (bay ends 401.85 / 766.07 / 1125.82 s, interval 359.75 s). Replayed at a 0.001 s reference (run 076's probe) its least clearance is 0.015953 m, with no sample below 0.015 m; the same layout's plan at 0.05 s dipped to 0.011391 m there (step 13).
+
+**Why.** Weighed against v24: 11.96 s a bay quicker (375.27 s against 387.23 s), 6.18 s quicker for one bay (401.85 s against 408.03 s) and 15.33 s on the interval (359.75 s against 375.08 s), at no extra part (39 against 39). The committed figure is the quickest of the seeds that verify: planned at 0.01 s from seeds 2 and 3 the same layout gives 378.68 s and 376.29 s, so its mean over seeds 1-3 is 376.75 s (at 0.05 s, run 075: 375.27 / 378.60 / 376.29 s, mean 376.72 s), against v24's 393.08 s over the same seeds. The schedule is checked every 0.01 s, so the clearance figure holds between samples where v24's did not: v24's plan, checked at 0.05 s, dips to 0.011391 m at a 0.001 s reference (run 076), and its rail 9 failed the rail gate in physics on that dip. Registered as a candidate weighed against v24 and made the chosen version in the same run (run 077): in physics all nine module takes and sets of bay 0 and all ten rail sets pass (rail 9 now at 0.049985 m), physics_share 0.635536 (255.39 of 401.85 s; v24 0.615583), the module arm's worst joint 0.978 of its limit (joint 1), least clearance in physics 0.017921 m. v24 is superseded with its numbers kept.
+
+Run 077's seed table, three bays planned whole at sample_s 0.01, cycle_s in s per bay, every plan verified:
+
+| Layout | seed 1 | seed 2 | seed 3 | mean of seeds 1-3 |
+|---|---:|---:|---:|---:|
+| v24 `..._pallet_near` (0.05 s, run 066) | 387.23 (committed) | 395.89 | 396.11 | 393.08 |
+| `..._pallet_near_borrowed_early` at 0.05 s (run 075) | 375.27 | 378.60 | 376.29 | 376.72 |
+| v25 `..._pallet_near_borrowed_early` at 0.01 s (run 077) | 375.27 (committed) | 378.68 | 376.29 | 376.75 |
+
+| Rank | Measure | Value | Unit | Better | How known | Basis |
+|---|---|---|---|---|---|---|
+| P0 | cycle_s | 375.27 | s per bay | lower | planned | the committed plan's 3 bays back to back: (end of bay 2's bay_out - start of bay 0's tube_in) / 3; kinematic, on assumed speeds and process times |
+| not ranked | one_bay_s | 401.85 | s | - | planned | bay 0 of the committed plan alone, from the start of its tube_in to the end of its bay_out |
+| not ranked | interval_s | 359.75 | s | - | planned | from the end of bay 1's bay_out to the end of bay 2's |
+| P0 | failures_per_bay | 0.373 | - | lower | modelled | count of operations by kind x rates of scores/rates.json; 100% of it on rates of basis ours |
+| P0 | physics_share | 0.636 | - | higher | measured | physics/flat_rack_3_kr20_pin_arms_shared_ordered_fast_retreat_ma_split_paths_torque_clear_out_infeed_rail_mag_early_next_fill_pallet_near_borrowed_early.json: steps 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 24, 25, 40, 41, 53, 54, 67, 68, 83, 84, 99, 100, 113, 114, 127, 128, 141, 142 of modules 0, 3, 6, 1, 4, 7, 2, 5, 8 (9 of the record's 9 takes of one bay) and rails 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 (10 of the record's 10 rail sets) carried out in physics, 255.393114 s of one bay's 401.854495 s counted |
+| P1 | part_count | 39 | - | lower | counted | pieces of equipment by the rule of docs/scorecard.md |
+| P1 | arms | 4 | arms | lower | counted | arms of the layout |
+| P1 | driven_axes | 39 | - | lower | counted | arm joints, tracks, driven tools and grips by the rule of docs/scorecard.md |
+| P1 | placement_mm | none | mm | lower | none | nothing is held or sensed in this cell; the stand-in cell's figure is another cell's |
+| P2 | mass_in_transit_kg | 4144.2 | kg | lower | counted | the transport row's parts less infed parts (owner's definition) |
+| P2 | input_tolerance | none | mm | higher | none | nothing is sensed in this cell, so no error of the infed parts is measured or corrected |
+| P2 | plan_s | none | s | lower | none | the committed plan does not hold the time plan_layout took |
+
+| Gate | Figure | Limit | Result |
+|---|---|---|---|
+| check_rows_failed | 0 rows | <= 0 rows | pass |
+| least_clearance_m | 0.016 m | >= 0.015 m | pass |
+| mass_in_transit_kg | 4144.2 kg | <= 13608.0 kg | pass |
+
+The measures and gates are defined in [the scorecard](../scorecard.md).
+
+**Against v24.**
+
+Each figure as the two versions' own sources report it; the conditions of a run may differ between them (see each figure's source).
+
+| Measure | Before (v24) | Now (v25) | Difference |
+|---|---|---|---|
+| arms | 4 arms | 4 arms | 0 arms |
+| cycle_s | 387.23 s per bay | 375.27 s per bay | -11.95 s per bay |
+| driven_axes | 39 | 39 | 0 |
+| failures_per_bay | 0.373 | 0.373 | 0 |
+| input_tolerance | none | none | not comparable: not known |
+| interval_s | 375.08 s | 359.75 s | -15.33 s |
+| mass_in_transit_kg | 4144.2 kg | 4144.2 kg | 0.0 kg |
+| one_bay_s | 408.03 s | 401.85 s | -6.17 s |
+| part_count | 39 | 39 | 0 |
+| physics_share | 0.616 | 0.636 | +0.02 |
+| placement_mm | none | none | not comparable: not known |
+| plan_s | none | none | not comparable: not known |
+
+**Files.** [layout](../../layouts/flat_rack_3_kr20_pin_arms_shared_ordered_fast_retreat_ma_split_paths_torque_clear_out_infeed_rail_mag_early_next_fill_pallet_near_borrowed_early.json), [plan](../../plans/flat_rack_3_kr20_pin_arms_shared_ordered_fast_retreat_ma_split_paths_torque_clear_out_infeed_rail_mag_early_next_fill_pallet_near_borrowed_early.json), [scorecard](../../scores/flat_rack_3_kr20_pin_arms_shared_ordered_fast_retreat_ma_split_paths_torque_clear_out_infeed_rail_mag_early_next_fill_pallet_near_borrowed_early.json)
+
 ## v24 One 40 ft flat rack, three KR 20 pin arms on one shared beam, three modules to each pin arm in turns, each move the quickest of 8 paths, the module arm within 0.90 of its motors, the bay out once it is clear, the next tube in over it from an infeed unit, ten rails at once in a magazine on the gripper, filled while the tube comes in and while the bay before is finished, the pallet 0.23 m along its port zone: three bays planned
 
 ![v24  2026-11-28  One 40 ft flat rack, three KR 20 pin arms on one shared beam, three modules to each pin arm in turns, each move the quickest of 8 paths, the module arm within 0.90 of its motors, the bay out once it is clear, the next tube in over it from an infeed unit, ten rails at once in a magazine on the gripper, filled while the tube comes in and while the bay before is finished, the pallet 0.23 m along its port zone: three bays planned; cycle 387.23 s per bay (planned), 4 arms](../evolution/v24.gif)
 
-2026-11-28, chosen, commit the commit that added v24: `git log --format=%h -S '"id": "v24"' -- versions/versions.json | tail -1`
+2026-11-28, superseded, commit the commit that added v24: `git log --format=%h -S '"id": "v24"' -- versions/versions.json | tail -1`
 
 **What changed.** v23's cell and layout with the pallet moved +0.23 m in Y inside the modules port zone (which allows 0.239 m), its take stop unchanged, and no part added (run 066). Three bays are planned whole from the default seed 1, 351 of 351 moves, 27 of the module arm's moves slowed (14.98 s), none over 0.90, verified and committed; 945 of 945 checker rows pass: 408.03 s for one bay and a cycle time of 387.23 s over three (bay ends 408.03 / 786.59 / 1161.68 s, interval 375.08 s).
 
@@ -116,6 +179,13 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | physics_share | 0.0552 | 0.616 | +0.56 |
 | placement_mm | none | none | not comparable: not known |
 | plan_s | none | none | not comparable: not known |
+
+**Candidates it was chosen over.**
+
+| Version | Cycle time | One bay | Arms | Part count | Mass in transit | Failures per bay | Cycle time is | Recording | Layout | Commit | Status |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| v24 (this version) | 387.23 s per bay | 408.03 s | 4 | 39 | 4144.2 kg | 0.373 | planned | [v24.gif](../evolution/v24.gif) | [flat_rack_3_kr20_pin_arms_shared_ordered_fast_retreat_ma_split_paths_torque_clear_out_infeed_rail_mag_early_next_fill_pallet_near.json](../../layouts/flat_rack_3_kr20_pin_arms_shared_ordered_fast_retreat_ma_split_paths_torque_clear_out_infeed_rail_mag_early_next_fill_pallet_near.json) | the commit that added v24: `git log --format=%h -S '"id": "v24"' -- versions/versions.json \| tail -1` | superseded |
+| v25 | 375.27 s per bay | 401.85 s | 4 | 39 | 4144.2 kg | 0.373 | planned | [v25.gif](../evolution/v25.gif) | [flat_rack_3_kr20_pin_arms_shared_ordered_fast_retreat_ma_split_paths_torque_clear_out_infeed_rail_mag_early_next_fill_pallet_near_borrowed_early.json](../../layouts/flat_rack_3_kr20_pin_arms_shared_ordered_fast_retreat_ma_split_paths_torque_clear_out_infeed_rail_mag_early_next_fill_pallet_near_borrowed_early.json) | the commit that added v25: `git log --format=%h -S '"id": "v25"' -- versions/versions.json \| tail -1` | chosen |
 
 **Files.** [layout](../../layouts/flat_rack_3_kr20_pin_arms_shared_ordered_fast_retreat_ma_split_paths_torque_clear_out_infeed_rail_mag_early_next_fill_pallet_near.json), [plan](../../plans/flat_rack_3_kr20_pin_arms_shared_ordered_fast_retreat_ma_split_paths_torque_clear_out_infeed_rail_mag_early_next_fill_pallet_near.json), [scorecard](../../scores/flat_rack_3_kr20_pin_arms_shared_ordered_fast_retreat_ma_split_paths_torque_clear_out_infeed_rail_mag_early_next_fill_pallet_near.json)
 
@@ -176,7 +246,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | Version | Cycle time | One bay | Arms | Part count | Mass in transit | Failures per bay | Cycle time is | Recording | Layout | Commit | Status |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | v23 (this version) | 397.86 s per bay | 417.06 s | 4 | 39 | 4144.2 kg | 0.373 | planned | [v23.gif](../evolution/v23.gif) | [flat_rack_3_kr20_pin_arms_shared_ordered_fast_retreat_ma_split_paths_torque_clear_out_infeed_rail_mag_early_next_fill.json](../../layouts/flat_rack_3_kr20_pin_arms_shared_ordered_fast_retreat_ma_split_paths_torque_clear_out_infeed_rail_mag_early_next_fill.json) | the commit that added v23: `git log --format=%h -S '"id": "v23"' -- versions/versions.json \| tail -1` | superseded |
-| v24 | 387.23 s per bay | 408.03 s | 4 | 39 | 4144.2 kg | 0.373 | planned | [v24.gif](../evolution/v24.gif) | [flat_rack_3_kr20_pin_arms_shared_ordered_fast_retreat_ma_split_paths_torque_clear_out_infeed_rail_mag_early_next_fill_pallet_near.json](../../layouts/flat_rack_3_kr20_pin_arms_shared_ordered_fast_retreat_ma_split_paths_torque_clear_out_infeed_rail_mag_early_next_fill_pallet_near.json) | the commit that added v24: `git log --format=%h -S '"id": "v24"' -- versions/versions.json \| tail -1` | chosen |
+| v24 | 387.23 s per bay | 408.03 s | 4 | 39 | 4144.2 kg | 0.373 | planned | [v24.gif](../evolution/v24.gif) | [flat_rack_3_kr20_pin_arms_shared_ordered_fast_retreat_ma_split_paths_torque_clear_out_infeed_rail_mag_early_next_fill_pallet_near.json](../../layouts/flat_rack_3_kr20_pin_arms_shared_ordered_fast_retreat_ma_split_paths_torque_clear_out_infeed_rail_mag_early_next_fill_pallet_near.json) | the commit that added v24: `git log --format=%h -S '"id": "v24"' -- versions/versions.json \| tail -1` | superseded |
 
 **Files.** [layout](../../layouts/flat_rack_3_kr20_pin_arms_shared_ordered_fast_retreat_ma_split_paths_torque_clear_out_infeed_rail_mag_early_next_fill.json), [plan](../../plans/flat_rack_3_kr20_pin_arms_shared_ordered_fast_retreat_ma_split_paths_torque_clear_out_infeed_rail_mag_early_next_fill.json), [scorecard](../../scores/flat_rack_3_kr20_pin_arms_shared_ordered_fast_retreat_ma_split_paths_torque_clear_out_infeed_rail_mag_early_next_fill.json)
 

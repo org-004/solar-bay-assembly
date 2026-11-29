@@ -383,6 +383,8 @@ int PrintMargins(const Layout& layout, const ModelPaths& paths,
       Num(v.least.front().distance, 4) != Num(v.least_clearance_m, 4)) {
     std::printf("# note: the first distance row is not least_clearance_m\n");
   }
+  // The plan's sample interval and seed (src/layout.h's sample_s and plan_seed).
+  std::printf("# figures: sample_s %s, seed %u\n", Num(fig.sample_s, 3).c_str(), fig.seed);
   std::printf("# schedule collision queries: %lld\n",
               static_cast<long long>(v.queries));
   std::printf("# track_end and carriage_gap: %d instants, every %s s and at "

@@ -1811,7 +1811,7 @@ VerifyReport VerifyPlanWithReport(const Layout& layout, const ModelPaths& paths,
          layout.retreat_legs ? layout.retreat_legs->accel : d.leg_accel},
         {"max_deviation", f.max_deviation, d.max_deviation},
         {"edge_resolution", f.edge_resolution, d.edge_resolution},
-        {"sample_s", f.sample_s, d.sample_s}};
+        {"sample_s", f.sample_s, layout.sample_s ? *layout.sample_s : d.sample_s}};
     for (const auto& [name, value, want] : figures) {
       if (!(std::abs(value - want) <= 1e-12)) {
         r.faults.push_back(Fmt("the plan's figure %s is %.9g, not ours, %.9g", name, value, want));

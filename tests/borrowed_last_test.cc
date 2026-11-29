@@ -329,8 +329,10 @@ TEST(BorrowedAfter, TheLandedPlanVerifiesWithItsFigures) {
 // earlier in the arms' order (borrowed_after: A's after its module 1, B's
 // after its module 4), planned with the scheduler's check across bays (run
 // 075). Seeds 1 to 3 give 375.27, 378.60 and 376.29 s, mean 376.72 s against
-// _pallet_near_borrowed's 386.87 s; the committed plan is
-// seed 1's. It verifies whole, its schedule included, with its figures.
+// _pallet_near_borrowed's 386.87 s. Since run 077 the layout names sample_s
+// 0.01 (src/layout.h): the plan is made and replayed with its schedule
+// checked every 0.01 s, not 0.05 s; the committed plan is seed 1's. It
+// verifies whole, its schedule included, with its figures.
 constexpr const char* kEarly =
     "flat_rack_3_kr20_pin_arms_shared_ordered_fast_retreat_ma_split_paths_torque_clear_out_infeed_"
     "rail_mag_early_next_fill_pallet_near_borrowed_early";
@@ -341,6 +343,7 @@ TEST(BorrowedAfter, TheEarlyPlanVerifiesWithItsFigures) {
   const std::optional<Layout> l = LoadLayout(LayoutFile(kEarly), &error);
   ASSERT_TRUE(l.has_value()) << error;
   ASSERT_EQ(l->borrowed_after.size(), 2u);
+  ASSERT_EQ(l->sample_s, 0.01);
   const char* dir = std::getenv("PLAN_DIR");
   std::ifstream in(std::string(dir != nullptr ? dir : "plans") + "/" + kEarly + ".json",
                    std::ios::binary);
@@ -349,6 +352,7 @@ TEST(BorrowedAfter, TheEarlyPlanVerifiesWithItsFigures) {
   const std::optional<Plan> p = PlanFromJson(text.str(), &error);
   ASSERT_TRUE(p.has_value()) << error;
   EXPECT_EQ(p->figures.seed, static_cast<std::uint32_t>(l->plan_seed.value_or(1)));
+  EXPECT_EQ(p->figures.sample_s, 0.01);
   EXPECT_TRUE(p->complete);
   EXPECT_EQ(p->bays, 3);
   const VerifyReport r = VerifyPlan(*l, ModelPaths::FromEnvironment(), *p,

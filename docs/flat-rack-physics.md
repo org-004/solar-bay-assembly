@@ -14,8 +14,11 @@ The run is measured as the checker measures. Its committed record,
 `physics/flat_rack_3_pin_arms_ordered.json`, is what the scorecard's `physics_share`
 counts ([`scorecard.md`](scorecard.md)).
 
-Since run 068 the chosen layout is v24, `flat_rack_3_kr20_pin_arms_shared_ordered_fast_retreat_ma_split_paths_torque_clear_out_infeed_rail_mag_early_next_fill_pallet_near`
-(all KUKA, v23 with the pallet 0.23 m along its port zone), so `run_physics` with no name runs v24's plan; its record holds all nine takes of bay 0
+Since run 077 the chosen layout is v25, `flat_rack_3_kr20_pin_arms_shared_ordered_fast_retreat_ma_split_paths_torque_clear_out_infeed_rail_mag_early_next_fill_pallet_near_borrowed_early`
+(v24 with swages lent between pin arms early in their order and the schedule checked every
+0.01 s), so `run_physics` with no name runs v25's plan; its record of bay 0 (nine takes and ten
+rail sets) is in "[v25's record (run 077)](#v25s-record-run-077)" at the end. v24's, chosen from
+run 068 to run 077, held all nine takes of bay 0
 since run 071, in "[v24's record of bay 0 (run 071)](#v24s-record-of-bay-0-run-071)", and held
 module 8's alone before, in "[v24's record (run 068)](#v24s-record-run-068)" below, after v23's, chosen from run 063 to run 068, in
 "[v23's record (run 063)](#v23s-record-run-063)", v22's, chosen from run 057 to run 063, in
@@ -836,3 +839,39 @@ C that waits clear of it), which a new plan of a new version would carry. The ra
 little of the motors (joint 3 at 0.628 on rail 0's long first move, the track at 0.606 at worst);
 the pose errors are microns, because the arm follows the plan to 0.08 mrad and the rail is let
 go where it rests.
+
+## v25's record (run 077)
+
+v25 is v24's layout with swages lent between pin arms early in their order (`swage_after_pins`,
+`borrowed_after` a2_b2, runs 073 and 075) and `sample_s` 0.01 (run 077): the scheduler checks the
+schedule every 0.01 s and the verifier replays it at that figure
+(`flat_rack_3_kr20_pin_arms_shared_ordered_fast_retreat_ma_split_paths_torque_clear_out_infeed_rail_mag_early_next_fill_pallet_near_borrowed_early`).
+Three bays from seed 1: `cycle_s` **375.27 s** (v24 387.23 s), `one_bay_s` 401.85 s, `interval_s`
+359.75 s; the quickest of seeds 1-3 at 0.01 s (375.27 / 378.68 / 376.29 s, mean 376.75 s).
+
+`bazel run --config=opt //:run_physics -- flat_rack_3_kr20_pin_arms_shared_ordered_fast_retreat_ma_split_paths_torque_clear_out_infeed_rail_mag_early_next_fill_pallet_near_borrowed_early --bay 0 --write`
+wrote the record: nine module takes and sets and ten rail sets of bay 0.
+
+| take | module | steps | planned s | least clearance in physics | set-down offset / yaw | worst joint (step) | track | counts |
+|---|---|---|---|---|---|---|---|---|
+| 0 | 0 | 24, 25 | 20.899843 | 0.017921 m | 0.1809 mm / -0.0011° | j1 0.966 (24) | 0.669 | both |
+| 1 | 3 | 40, 41 | 18.451643 | 0.019424 m | 0.1927 mm / -0.0012° | j1 0.978 (41) | 0.876 | both |
+| 2 | 6 | 53, 54 | 16.999768 | 0.024981 m | 0.1721 mm / -0.0020° | j1 0.975 (53) | 0.604 | both |
+| 3 | 1 | 67, 68 | 22.396338 | 0.019611 m | 0.1923 mm / -0.0011° | j1 0.967 (67) | 0.711 | both |
+| 4 | 4 | 83, 84 | 18.499323 | 0.018325 m | 0.2318 mm / -0.0010° | j2 0.702 (83) | 0.754 | both |
+| 5 | 7 | 99, 100 | 20.295009 | 0.020969 m | 0.2124 mm / -0.0000° | j1 0.975 (99) | 0.615 | both |
+| 6 | 2 | 113, 114 | 22.805686 | 0.019789 m | 0.2045 mm / -0.0000° | j1 0.978 (114) | 0.699 | both |
+| 7 | 5 | 127, 128 | 20.177064 | 0.019184 m | 0.2112 mm / 0.0002° | j1 0.870 (127) | 0.911 | both |
+| 8 | 8 | 141, 142 | 23.713556 | 0.019873 m | 0.3156 mm / -0.0059° | j1 0.978 (142) | 0.529 | both |
+
+All ten rail sets count (rail 9, step 13: 0.049985 m in physics, joint 2 0.510, track 0.606; on
+v24's plan it missed the gate at 0.014645 m). Counted: 255.393114 s of `one_bay_s` 401.854495 s,
+`physics_share` **0.635536** (v24 0.615583). The least clearance of the bay is take 0's set,
+0.017921 m against 0.015 m; the worst joint is joint 1 at 0.978 of its limit (takes 1, 6 and 8);
+the track's worst is 0.911 (take 7's set).
+
+The plan's clearance between samples, replayed with run 076's probe at a 0.001 s reference
+(`tools/r1_077/`): least 0.015953 m (pin arm C's link 3 to holder stand 8's saddle, step 143),
+no sample below 0.015 m in 1,125,819. `_borrowed_early`'s plan of run 075, checked at 0.05 s,
+dipped to 0.011391 m there (step 13, module arm link 2 to pin arm C's nutrunner socket, 33 samples
+below 0.015 m), the dip run 074 saw in physics.
