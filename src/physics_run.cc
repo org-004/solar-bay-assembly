@@ -96,6 +96,10 @@ void Widen(PhysicsFigures* into, const PhysicsFigures& f) {
   for (int j = 0; j < 7; ++j) {
     into->torque_ratio[j] = std::max(into->torque_ratio[j], f.torque_ratio[j]);
   }
+  into->joint_ratio = std::max(into->joint_ratio, f.joint_ratio);
+  into->hole_across_mm = std::max(into->hole_across_mm, f.hole_across_mm);
+  into->hole_along_mm = std::max(into->hole_along_mm, f.hole_along_mm);
+  into->hole_tilt_deg = std::max(into->hole_tilt_deg, f.hole_tilt_deg);
 }
 
 }  // namespace
@@ -133,6 +137,17 @@ struct PhysicsRun::Impl {
   int carried_body = -1;
   int pallet_weld = -1;
   int work_site = -1;      // The tool's working point, in the physics model.
+  // Hole steps (options.holes >= 0): for each step, the planned working
+  // point and axis of its hole (point a's line), point b in the module's
+  // designed frame, and that frame; and the arm's joint ranges.
+  bool hole_mode = false;
+  struct HoleAim {
+    int module = -1, hole = -1;
+    Eigen::Vector3d pos, z, b_in_module;
+  };
+  std::map<int, HoleAim> aims;
+  Frame designed_module;
+  std::array<double, 6> lo{}, hi{};
 
   // In the checker's model.
   int scene_held_body = -1;     // The held module's body.
@@ -247,7 +262,7 @@ struct PhysicsRun::Impl {
     f->plan_clearance_m = least(planned, nullptr);
     // After a rail set's release the plan's held rail is the magazine's
     // next one, and the carried rail is on the tube.
-    const bool held = w.arms[arm].held == part && (!rail_mode || t < release_t);
+    const bool held = !part.empty() && w.arms[arm].held == part && (!rail_mode || t < release_t);
     Frame planned_frame, physics_frame;
     if (held) {
       planned_frame = BodyFrame(*measure, scene_held_body);
@@ -303,8 +318,26 @@ struct PhysicsRun::Impl {
     return it->second;
   }
 
+  // The tool against its hole at plan time t, in a hole step's work.
+  void AtHole(double t, PhysicsFigures* f) {
+    const int index = player->At(t).arms[arm].segment;
+    const Segment& seg = plan->arms[arm].segments[index];
+    auto it = aims.find(seg.step);
+    if (seg.kind != "work" || it == aims.end()) return;
+    const HoleAim& aim = it->second;
+    const Frame tool = SiteFrame(*data, work_site);
+    const Frame module = BodyFrame(*data, carried_body);
+    const Eigen::Vector3d d = tool.p - aim.pos;
+    const Eigen::Vector3d b = module.p + module.r * aim.b_in_module;
+    const Eigen::Vector3d zb = module.r * designed_module.r.transpose() * aim.z;
+    const Eigen::Vector3d db = tool.p - b;
+    const double across = std::max((d - d.dot(aim.z) * aim.z).norm(), (db - db.dot(zb) * zb).norm());
+    f->hole_across_mm = across * 1e3;
+    f->hole_along_mm = std::abs(d.dot(aim.z)) * 1e3;
+    f->hole_tilt_deg = std::acos(Clamp(tool.r.col(2).dot(aim.z), -1.0, 1.0)) * kRadToDeg;
+  }
+
   bool StepOnce();
-  PhysicsStep RecordStep(const PhysicsFigures& f) const;
   PhysicsResult FinishRail();
 };
 
@@ -388,11 +421,16 @@ bool PhysicsRun::Impl::StepOnce() {
     f.torque_ratio[j] = std::abs(data->actuator_force[follower_arm->motor[j]]) / torque_limit[j];
   }
   f.torque_ratio[6] = std::abs(data->actuator_force[track_motor]) / torque_limit[6];
+  for (int j = 0; j < 6; ++j) {
+    const double mid = (lo[j] + hi[j]) / 2.0;
+    f.joint_ratio = std::max(f.joint_ratio, std::abs(data->qpos[h.qpos[j]] - mid) / ((hi[j] - lo[j]) / 2.0));
+  }
   if ((tick - hold_ticks) % sample_every == 0) {
     // mj_step leaves the frames of the state before its integration; the
     // figures are of the state after it.
     mj_kinematics(model.get(), data.get());
     Measure(now, &f);
+    if (hole_mode) AtHole(now, &f);
   }
   if (tick > hold_ticks + run_ticks) {
     Widen(&result.settle, f);
@@ -452,7 +490,30 @@ std::unique_ptr<PhysicsRun> PhysicsRun::Create(const Layout& layout, const Plan&
   const BayStep* take = nullptr;
   const BayStep* set = nullptr;
   r.rail_mode = options.rail >= 0;
-  if (r.rail_mode) {
+  r.hole_mode = options.holes >= 0 && !r.rail_mode;
+  if (r.hole_mode) {
+    // The module's hole steps by the arm of its first, which must follow
+    // one another in that arm's steps.
+    for (const BayStep& s : r.report.steps) {
+      if (s.kind != "locate" && s.kind != "pin" && s.kind != "swage") continue;
+      const std::vector<WorkPoint> points = WorkPoints(layout, s.kind);
+      if (s.index < 0 || s.index >= static_cast<int>(points.size())) continue;
+      const WorkPoint& p = points[s.index];
+      if (p.module != options.holes || (take != nullptr && s.arm != take->arm)) continue;
+      if (take == nullptr) take = &s;
+      set = &s;
+      r.aims[s.number] = {p.module, p.hole, p.pos, p.z, Eigen::Vector3d::Zero()};
+    }
+    if (take == nullptr) return fail(Fmt("no hole step of module %d in the plan", options.holes));
+    for (const BayStep& s : r.report.steps) {
+      if (s.arm == take->arm && s.number > take->number && s.number < set->number &&
+          !r.aims.count(s.number)) {
+        return fail(Fmt("step %d of arm %s comes between module %d's hole steps", s.number,
+                        take->arm.c_str(), options.holes));
+      }
+    }
+    r.part = "";
+  } else if (r.rail_mode) {
     // A rail set: the module arm's set of that rail, on its own.
     for (const BayStep& s : r.report.steps) {
       if (s.kind == "rail_set" && s.index == options.rail) set = &s;
@@ -494,8 +555,9 @@ std::unique_ptr<PhysicsRun> PhysicsRun::Create(const Layout& layout, const Plan&
     return fail("the plan has no times for the take and the set");
   }
   r.result.arm = take->arm;
-  r.result.take = r.rail_mode ? -1 : take->index;
-  r.result.module = r.rail_mode ? -1 : set->index;
+  r.result.take = r.rail_mode || r.hole_mode ? -1 : take->index;
+  r.result.module = r.rail_mode ? -1 : r.hole_mode ? options.holes : set->index;
+  r.result.holes = r.hole_mode ? options.holes : -1;
   r.result.rail = r.rail_mode ? set->index : -1;
   r.result.take_step = r.rail_mode ? 0 : take->number;
   r.result.set_step = set->number;
@@ -507,7 +569,7 @@ std::unique_ptr<PhysicsRun> PhysicsRun::Create(const Layout& layout, const Plan&
     if (g.step == set->number) r.release_t = g.t1;
   }
   if (r.rail_mode) r.grip_t = r.start;  // Held from the step's start.
-  if (!(r.grip_t >= r.start && r.release_t > r.grip_t && r.release_t < r.end) ||
+  if (!r.hole_mode && !(r.grip_t >= r.start && r.release_t > r.grip_t && r.release_t < r.end) ||
       (!r.rail_mode && !(r.grip_t > r.start))) {
     return fail("the take's and the set's work segments are not where they should be");
   }
@@ -523,9 +585,11 @@ std::unique_ptr<PhysicsRun> PhysicsRun::Create(const Layout& layout, const Plan&
     int n = 0;
     while (on.count(n)) ++n;
     state.modules = n;  // The contiguous ones; the others are not drawn.
+    // Hole steps: the module is the free one, set where its take left it.
+    if (r.hole_mode) state.modules = std::min(n, options.holes);
   }
   if (!layout.pallets.empty()) {
-    state.pallet_modules = r.rail_mode ? std::min(layout.pallets[0].modules, built.on_pallets)
+    state.pallet_modules = r.rail_mode || r.hole_mode ? std::min(layout.pallets[0].modules, built.on_pallets)
                                        : layout.pallets[0].modules - take->index;
   }
   if (r.rail_mode) {
@@ -538,7 +602,8 @@ std::unique_ptr<PhysicsRun> PhysicsRun::Create(const Layout& layout, const Plan&
   for (int i = 0; i < r.scene->ArmCount(); ++i) {
     const std::string& name = layout.arms[i].name;
     const ArmAt& a = w0.arms[i];
-    const bool expected = r.rail_mode && i == r.arm && a.held == "rail";
+    const bool expected = (r.rail_mode && i == r.arm && a.held == "rail") ||
+                          (r.hole_mode && i != r.arm && a.held == "module");
     if (!expected && (a.held == "module" || a.held == "rail")) {
       return fail("arm " + name + " holds a " + a.held + " at the take's start");
     }
@@ -552,7 +617,7 @@ std::unique_ptr<PhysicsRun> PhysicsRun::Create(const Layout& layout, const Plan&
     state.track[name] = a.config[6];
   }
   state.physics_arm = take->arm;
-  state.carried_take = r.rail_mode ? layout.pallets.at(0).modules - state.pallet_modules
+  state.carried_take = r.rail_mode || r.hole_mode ? layout.pallets.at(0).modules - state.pallet_modules
                                    : take->index;
   r.model = LoadLayoutModel(layout, state, paths, &why);
   if (!r.model) return fail(why);
@@ -581,7 +646,7 @@ std::unique_ptr<PhysicsRun> PhysicsRun::Create(const Layout& layout, const Plan&
       rails.insert(list->begin(), list->end());
     }
     for (const std::vector<int>& on : r.handles.rail_geoms) rails.insert(on.begin(), on.end());
-  } else {
+  } else if (!r.hole_mode) {
     if (r.result.module + 1 >= static_cast<int>(r.handles.rail_geoms.size())) {
       return fail("the rails of the module are not in the model");
     }
@@ -632,14 +697,14 @@ std::unique_ptr<PhysicsRun> PhysicsRun::Create(const Layout& layout, const Plan&
   // In the checker's model.
   const LayoutHandles& H = r.scene->handles();
   auto held = H.arms[r.arm].held_geoms.find(r.part);
-  if (held == H.arms[r.arm].held_geoms.end() || held->second.empty()) {
+  if (!r.hole_mode && (held == H.arms[r.arm].held_geoms.end() || held->second.empty())) {
     return fail("the checker's model has no held " + r.part);
   }
-  r.scene_held_body = r.scene->model().geom_bodyid[held->second.front()];
+  if (!r.hole_mode) r.scene_held_body = r.scene->model().geom_bodyid[held->second.front()];
   const std::vector<std::vector<int>>& placed = r.rail_mode ? H.rail_geoms : H.module_geoms;
   const int index = r.rail_mode ? r.result.rail : r.result.module;
   if (index >= static_cast<int>(placed.size()) || placed[index].empty()) {
-    return fail("the checker's model has no " + r.part + " " + std::to_string(index));
+    return fail("the checker's model has no part " + std::to_string(index));
   }
   r.scene_set_geoms = placed[index];
   r.scene_set_body = r.scene->model().geom_bodyid[placed[index].front()];
@@ -666,13 +731,48 @@ std::unique_ptr<PhysicsRun> PhysicsRun::Create(const Layout& layout, const Plan&
     PlaceAndWeld(m, r.data.get(), r.rail_body, at, mj_name2id(m, mjOBJ_BODY, so.tool_body.c_str()),
                  r.work_site, r.rail_weld);
   }
+  if (r.hole_mode) {
+    // The module where its take left it (the set-down against its designed
+    // place, src/physics_record.h), welded to the world there; and each
+    // hole's point b in the module's designed frame.
+    mj_kinematics(&r.scene->model(), r.measure.get());
+    r.designed_module = BodyFrame(*r.measure, r.scene_set_body);
+    const SetDown& at = options.module_at;
+    Frame put;
+    put.p = r.designed_module.p +
+            r.designed_module.r * Eigen::Vector3d(at.across_mm, at.along_mm, at.height_mm) * 1e-3;
+    put.r = r.designed_module.r *
+            Eigen::AngleAxisd(at.yaw_deg / kRadToDeg, Eigen::Vector3d::UnitZ()).toRotationMatrix();
+    const int q = m->jnt_qposadr[m->body_jntadr[r.module_body]];
+    const Eigen::Quaterniond quat(put.r);
+    for (int i = 0; i < 3; ++i) r.data->qpos[q + i] = put.p[i];
+    r.data->qpos[q + 3] = quat.w();
+    r.data->qpos[q + 4] = quat.x();
+    r.data->qpos[q + 5] = quat.y();
+    r.data->qpos[q + 6] = quat.z();
+    WeldToWorld(m, r.data.get(), r.pallet_weld, put);
+    mj_forward(m, r.data.get());
+    for (auto& [number, aim] : r.aims) {
+      const std::string name = Fmt("bay_fasten_module_%d_%d", aim.module, aim.hole);
+      for (const bay::Fastening& f : bay::Fastenings()) {
+        if (f.name != name) continue;
+        const Eigen::Vector3d b = BayPoint(layout, f.pose_b.translation());
+        aim.b_in_module = r.designed_module.r.transpose() * (b - r.designed_module.p);
+      }
+    }
+    r.gripped = r.released = true;
+  }
+  for (int j = 0; j < 6; ++j) {
+    r.lo[j] = r.follower_arm->lower[j];
+    r.hi[j] = r.follower_arm->upper[j];
+  }
   r.follower = std::make_unique<ArmFollower>(*r.follower_arm);
   r.follower->Hold(*r.data);
   r.hold_ticks = std::lround(options.hold_s / options.timestep);
   r.run_ticks = std::lround((r.end - r.start) / options.timestep);
   r.settle_ticks = std::lround(options.settle_s / options.timestep);
   r.sample_every = std::max(1L, std::lround(options.sample_s / options.timestep));
-  r.gripped = r.rail_mode;
+  if (!r.hole_mode) r.gripped = r.rail_mode;
   return run;
 }
 
@@ -691,6 +791,13 @@ PhysicsResult PhysicsRun::Finish() {
   if (!r.gripped || !r.released) {
     out.error = "the run ended before the module was gripped and let go";
     return out;
+  }
+  if (r.hole_mode) {
+    std::map<int, std::pair<int, int>> holes;
+    for (const auto& [number, aim] : r.aims) holes[number] = {aim.module, aim.hole};
+    std::vector<PhysicsFigures> segments;
+    for (const auto& [index, f] : r.by_segment) segments.push_back(f);
+    return HoleResult(out, segments, holes, *r.plan, r.report.clearance_m);
   }
   // The segments in time order, and the two steps.
   PhysicsFigures take, set;
@@ -749,34 +856,11 @@ PhysicsResult PhysicsRun::Finish() {
   one.set_down.along_mm = round(out.set_down.along_mm, 1e-4);
   one.set_down.yaw_deg = round(out.set_down.yaw_deg, 1e-4);
   one.set_down.height_mm = round(out.set_down.height_mm, 1e-4);
-  for (const PhysicsFigures& f : out.steps) one.steps.push_back(r.RecordStep(f));
+  for (const PhysicsFigures& f : out.steps) one.steps.push_back(RecordedStep(*r.plan, f));
   for (PhysicsStep& s : one.steps) s.counted = StepCounts(rec, one, s);
   rec.counted_s = CountedSeconds(rec);
   out.ok = true;
   return out;
-}
-
-PhysicsStep PhysicsRun::Impl::RecordStep(const PhysicsFigures& f) const {
-  auto round = [](double v, double unit) { return std::round(v / unit) * unit; };
-  PhysicsStep s;
-  s.number = f.step;
-  for (const StepTime& t : plan->steps) {
-    if (t.number == f.step) {
-      s.what = t.what;
-      s.arm = t.arm;
-      s.start_s = t.start;
-      s.end_s = t.end;
-    }
-  }
-  s.planned_s = s.end_s - s.start_s;
-  s.max_joint_error_mrad = round(f.joint_error_mrad, 1e-4);
-  s.max_frame_error_mm = round(f.frame_error_mm, 1e-4);
-  s.max_frame_error_deg = round(f.frame_error_deg, 1e-4);
-  s.least_clearance_m = round(f.clearance_m, 1e-6);
-  s.least_clearance_pair = f.clearance_pair;
-  s.least_clearance_t = round(f.clearance_t, 1e-6);
-  s.plan_least_clearance_m = round(f.plan_clearance_m, 1e-6);
-  return s;
 }
 
 // The rail on the tube against its designed place (src/physics_record.h,
@@ -828,7 +912,7 @@ PhysicsResult PhysicsRun::Impl::FinishRail() {
   rec.rail_gate = RailPlay();
   PhysicsRailSet set;
   set.rail = out.rail;
-  set.step = RecordStep(out.steps.front());
+  set.step = RecordedStep(*plan, out.steps.front());
   auto round = [](double v, double unit) { return std::round(v / unit) * unit; };
   for (int j = 0; j < 7; ++j) {
     // The run's peak, the settling included.
@@ -861,6 +945,7 @@ PhysicsResult RunPhysics(const Layout& layout, const Plan& plan,
   r.record.plan_sha256 = plan_sha256;
   r.record.command = "bazel run --config=opt //:run_physics -- " + layout.name +
                      (options.rail >= 0 ? " --rail " + std::to_string(options.rail) : "") +
+                     (options.holes >= 0 ? " --holes " + std::to_string(options.holes) : "") +
                      " --write";
   return r;
 }

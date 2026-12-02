@@ -71,4 +71,21 @@ void ZeroHeldRail(mjModel* m, mjData* d, const std::string& body) {
   mj_setConst(m, d);
 }
 
+// Welds free body `body` to the world where it is, its anchor at its origin
+// (eq_data as src/suction.cc writes a weld's: body2 the world).
+void WeldToWorld(mjModel* m, mjData* d, int weld, const Frame& at) {
+  mjtNum* e = m->eq_data + mjNEQDATA * weld;
+  const Eigen::Quaterniond rel(Eigen::Matrix3d(at.r.transpose()));
+  for (int i = 0; i < 3; ++i) {
+    e[i] = at.p[i];
+    e[3 + i] = 0.0;
+  }
+  e[6] = rel.w();
+  e[7] = rel.x();
+  e[8] = rel.y();
+  e[9] = rel.z();
+  e[11] = 0;
+  d->eq_active[weld] = 1;
+}
+
 }  // namespace cell::layout

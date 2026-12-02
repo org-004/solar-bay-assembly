@@ -60,8 +60,9 @@
 //   - that arm keeps its model file's motors: for the KUKA the six position
 //     servos of models/arm.xml with their gains, damping ratio and torque
 //     limits, and the joints keep that file's armature and damping (the
-//     notes in models/arm.xml give the reasons). Only the KUKA can be the
-//     physics arm. Its links keep the vendor's masses and inertias
+//     notes in models/arm.xml give the reasons). Only a KUKA whose file has
+//     motors can be the physics arm: the KR 210 and, since run 081, the
+//     KR 20 of the pin arms (models/kr20_r1810_2.xml). Its links keep the vendor's masses and inertias
 //     (models/arm.xml copies them from KUKA's URDF); its tools' boxes carry
 //     the tool's mass_kg of the layout file, shared by volume, as always.
 //   - its track, if it has one, gets a position servo "<arm>_track_motor"

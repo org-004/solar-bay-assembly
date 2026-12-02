@@ -14,6 +14,7 @@
 #include <vector>
 
 #include <Eigen/Core>
+#include <Eigen/Geometry>
 
 #include "src/mj_handles.h"
 
@@ -47,6 +48,11 @@ void MoveGeoms(mjData* d, const std::vector<int>& geoms, const Frame& from,
 // to the tool for the checker's figures, and as the free carried_rail. The
 // held one is given no mass, so that the arm carries one rail's.
 void ZeroHeldRail(mjModel* m, mjData* d, const std::string& body);
+
+// Welds free body `weld`'s body1 to the world at `at`, its anchor at the
+// body's origin, by writing the weld's eq_data as src/suction.cc writes a
+// weld's (body2 the world), and switches it on. The body is not moved.
+void WeldToWorld(mjModel* m, mjData* d, int weld, const Frame& at);
 
 }  // namespace cell::layout
 

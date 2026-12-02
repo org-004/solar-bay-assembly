@@ -116,7 +116,7 @@
       "what": "A layout's committed plan run in physics: the module arm on its servos (the arm's follower) carrying a module with the stand-in cell's suction weld, measured as the checker measures, and its program (ADR 0024).",
       "frozen": false,
       "namespaces": ["cell", "cell::layout"],
-      "files": ["src/physics_run.*", "src/physics_frames.*", "src/physics_text.cc", "src/physics_bay.cc", "src/run_physics.cc", "tests/physics_run_test.cc"],
+      "files": ["src/physics_run.*", "src/physics_frames.*", "src/physics_text.cc", "src/physics_bay.cc", "src/physics_holes.cc", "src/run_physics.cc", "tests/physics_run_test.cc"],
       "may_include": ["base", "planning", "hardware", "layout", "arm", "standin"],
       "outside": ["eigen", "mujoco"]
     },

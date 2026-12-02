@@ -2501,6 +2501,7 @@ cc_library(
     srcs = [
         "src/physics_bay.cc",
         "src/physics_frames.cc",
+        "src/physics_holes.cc",
         "src/physics_run.cc",
         "src/physics_text.cc",
     ],

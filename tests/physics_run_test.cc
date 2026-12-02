@@ -147,5 +147,49 @@ TEST(PhysicsRun, TheChosenLayoutsFirstRailIsCarriedAndSetAsRecorded) {
   EXPECT_NEAR(kept->pose.yaw_deg, run.pose.yaw_deg, 0.005);
 }
 
+// The chosen layout's last module's hole steps (run 081): the pin arm's
+// locate, pin and swage of its four holes, with the module where the
+// committed record's take of it left it; every hole step is the record's,
+// its gate's figures and whether it counts.
+TEST(PhysicsRun, TheChosenLayoutsLastModulesHoleStepsAreAsRecorded) {
+  std::string error;
+  const std::optional<std::string> name = ChosenLayout(VersionsPath(), &error);
+  ASSERT_TRUE(name.has_value()) << error;
+  const std::string layout_path = Env("LAYOUT_DIR", "layouts") + "/" + *name + ".json";
+  const std::string plan_path = Env("PLAN_DIR", "plans") + "/" + *name + ".json";
+  const std::optional<Layout> layout = LoadLayout(layout_path, &error);
+  ASSERT_TRUE(layout.has_value()) << error;
+  const std::optional<Plan> plan = PlanFromJson(ReadText(plan_path), &error);
+  ASSERT_TRUE(plan.has_value()) << error;
+  const std::string text = ReadText(Env("PHYSICS_DIR", "physics") + "/" + *name + ".json");
+  const std::optional<PhysicsRecord> committed = PhysicsRecordFromJson(text, &error);
+  ASSERT_TRUE(committed.has_value()) << error;
+  if (committed->holes.empty()) GTEST_SKIP() << "the chosen layout's record holds no hole step";
+  PhysicsOptions options;
+  options.holes = BayHoleModule(*layout, ModelPaths::FromEnvironment(), &error);
+  ASSERT_EQ(options.holes, committed->holes.front().module) << error;
+  for (const PhysicsTake& t : committed->takes) {
+    if (t.module == options.holes) options.module_at = t.set_down;
+  }
+  const PhysicsResult r = RunPhysics(*layout, *plan, ModelPaths::FromEnvironment(), options,
+                                     Sha256OfFile(layout_path), Sha256OfFile(plan_path));
+  ASSERT_TRUE(r.ok) << r.error;
+  std::printf("%s", PhysicsText(r).c_str());
+  EXPECT_TRUE(CheckPhysicsRecord(r.record, *plan, Sha256OfFile(plan_path)).empty());
+  ASSERT_EQ(r.record.holes.size(), committed->holes.size());
+  for (size_t i = 0; i < r.record.holes.size(); ++i) {
+    const PhysicsHoleStep& run = r.record.holes[i];
+    const PhysicsHoleStep& kept = committed->holes[i];
+    EXPECT_EQ(kept.step.number, run.step.number);
+    EXPECT_EQ(kept.step.counted, run.step.counted) << run.step.what;
+    EXPECT_NEAR(kept.step.least_clearance_m, run.step.least_clearance_m, 1e-4);
+    for (int j = 0; j < 7; ++j) EXPECT_NEAR(kept.torque_ratio[j], run.torque_ratio[j], 0.01);
+    EXPECT_NEAR(kept.joint_ratio, run.joint_ratio, 0.01);
+    EXPECT_NEAR(kept.pose.across_mm, run.pose.across_mm, 0.05);
+    EXPECT_NEAR(kept.pose.along_mm, run.pose.along_mm, 0.05);
+    EXPECT_NEAR(kept.pose.tilt_deg, run.pose.tilt_deg, 0.005);
+  }
+}
+
 }  // namespace
 }  // namespace cell::layout

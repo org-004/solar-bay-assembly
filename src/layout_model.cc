@@ -430,10 +430,11 @@ bool ArmPartXml(const Layout& layout, const ArmUse& arm, const ArmModel& model,
   } else {
     return fail("no way to build the model \"" + model.source + "\"");
   }
-  // A physics arm keeps its motors (src/layout_model.h, Physics); only the
-  // KUKA's are a controller's to drive (models/arm.xml).
-  if (motors && model.source != "kuka") {
-    return fail("only the KUKA can be the physics arm");
+  // A physics arm keeps its motors (src/layout_model.h, Physics); only a
+  // KUKA whose file has them (models/arm.xml, and since run 081
+  // models/kr20_r1810_2.xml) is a controller's to drive.
+  if (motors && (kuka == nullptr || text->find("<actuator>") == std::string::npos)) {
+    return fail("only a KUKA with motors in its model file can be the physics arm");
   }
   if (!motors) RemoveElement(text, "actuator");
   RemoveElement(text, "keyframe");

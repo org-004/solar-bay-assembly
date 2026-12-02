@@ -9,6 +9,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <limits>
 #include <numbers>
 #include <optional>
 #include <set>
@@ -68,17 +69,57 @@ bool RailSetCounts(const PhysicsRecord& record, const PhysicsRailSet& set) {
          std::abs(p.round_deg) <= g.round_deg && std::abs(p.yaw_deg) <= g.yaw_deg;
 }
 
+HoleGate HolePlay() {
+  constexpr double kDeg = 180.0 / std::numbers::pi;
+  HoleGate g;
+  g.across_mm = Fine(bay::kModulePlayAcrossTube * 1e3);
+  g.along_mm = Fine(bay::kNoseOverTravel * 1e3);
+  g.tilt_deg = Fine(std::atan((bay::kModuleSlotAlongTube - bay::kNoseDiameter) /
+                              bay::kNoseLandLength) * kDeg);
+  return g;
+}
+
+bool HoleStepCounts(const PhysicsRecord& record, const PhysicsHoleStep& hole) {
+  bool motors = true;
+  for (const double r : hole.torque_ratio) motors = motors && r < 1.0;
+  const HoleGate& g = record.hole_gate;
+  const HolePose& p = hole.pose;
+  return hole.step.least_clearance_m >= record.clearance_m && motors && hole.joint_ratio < 1.0 &&
+         std::abs(p.across_mm) <= g.across_mm && std::abs(p.along_mm) <= g.along_mm &&
+         std::abs(p.tilt_deg) <= g.tilt_deg;
+}
+
+double CoveredSeconds(std::vector<PhysicsStep> steps) {
+  std::stable_sort(steps.begin(), steps.end(), [](const PhysicsStep& a, const PhysicsStep& b) {
+    return a.start_s < b.start_s;
+  });
+  double covered = 0.0;
+  double until = -std::numeric_limits<double>::infinity();
+  for (const PhysicsStep& s : steps) {
+    if (s.start_s >= until) {
+      covered += s.planned_s;
+    } else if (s.end_s > until) {
+      covered += s.end_s - until;
+    }
+    until = std::max(until, s.end_s);
+  }
+  return covered;
+}
+
 double CountedSeconds(const PhysicsRecord& record) {
-  double sum = 0.0;
+  std::vector<PhysicsStep> counted;
   for (const PhysicsTake& take : record.takes) {
     for (const PhysicsStep& step : take.steps) {
-      if (StepCounts(record, take, step)) sum += step.planned_s;
+      if (StepCounts(record, take, step)) counted.push_back(step);
     }
   }
   for (const PhysicsRailSet& set : record.rails) {
-    if (RailSetCounts(record, set)) sum += set.step.planned_s;
+    if (RailSetCounts(record, set)) counted.push_back(set.step);
   }
-  return sum;
+  for (const PhysicsHoleStep& hole : record.holes) {
+    if (HoleStepCounts(record, hole)) counted.push_back(hole.step);
+  }
+  return CoveredSeconds(counted);
 }
 
 std::vector<int> CountedRails(const PhysicsRecord& record) {
@@ -106,9 +147,12 @@ std::vector<int> CountedSteps(const PhysicsRecord& record) {
       if (StepCounts(record, take, s)) steps.push_back(s.number);
     }
   }
-  if (record.rails.empty()) return steps;
+  if (record.rails.empty() && record.holes.empty()) return steps;
   for (const PhysicsRailSet& set : record.rails) {
     if (RailSetCounts(record, set)) steps.push_back(set.step.number);
+  }
+  for (const PhysicsHoleStep& hole : record.holes) {
+    if (HoleStepCounts(record, hole)) steps.push_back(hole.step.number);
   }
   std::sort(steps.begin(), steps.end());
   return steps;
@@ -137,6 +181,7 @@ std::optional<PhysicsRecord> JoinPhysicsRecords(
   joined.command = command;
   joined.takes.clear();
   joined.rails.clear();
+  joined.holes.clear();
   for (const PhysicsRecord& r : records) {
     if (r.rails.empty()) continue;
     const RailGate& a = r.rail_gate;
@@ -158,6 +203,8 @@ std::optional<PhysicsRecord> JoinPhysicsRecords(
       return std::nullopt;
     }
     joined.takes.insert(joined.takes.end(), r.takes.begin(), r.takes.end());
+    if (!r.holes.empty()) joined.hole_gate = r.hole_gate;
+    joined.holes.insert(joined.holes.end(), r.holes.begin(), r.holes.end());
   }
   auto first_step = [](const PhysicsTake& t) {
     return t.steps.empty() ? 0 : t.steps.front().number;
@@ -173,7 +220,12 @@ std::optional<PhysicsRecord> JoinPhysicsRecords(
   for (PhysicsTake& take : joined.takes) {
     for (PhysicsStep& s : take.steps) s.counted = StepCounts(joined, take, s);
   }
+  std::stable_sort(joined.holes.begin(), joined.holes.end(),
+                   [](const PhysicsHoleStep& x, const PhysicsHoleStep& y) {
+                     return x.step.number < y.step.number;
+                   });
   for (PhysicsRailSet& set : joined.rails) set.step.counted = RailSetCounts(joined, set);
+  for (PhysicsHoleStep& h : joined.holes) h.step.counted = HoleStepCounts(joined, h);
   joined.counted_s = CountedSeconds(joined);
   return joined;
 }
@@ -226,6 +278,27 @@ OJson RailsToJson(const std::vector<PhysicsRailSet>& rails) {
   return out;
 }
 
+OJson HolesToJson(const std::vector<PhysicsHoleStep>& holes) {
+  OJson out = OJson::array();
+  for (const PhysicsHoleStep& h : holes) {
+    OJson e = OJson::object();
+    e["module"] = h.module;
+    e["hole"] = h.hole;
+    e["step"] = StepToJson(h.step);
+    OJson torque = OJson::array();
+    for (const double t : h.torque_ratio) torque.push_back(Fine(t));
+    e["torque_ratio"] = torque;
+    e["joint_ratio"] = Fine(h.joint_ratio);
+    OJson pose = OJson::object();
+    pose["across_mm"] = Fine(h.pose.across_mm);
+    pose["along_mm"] = Fine(h.pose.along_mm);
+    pose["tilt_deg"] = Fine(h.pose.tilt_deg);
+    e["pose"] = pose;
+    out.push_back(e);
+  }
+  return out;
+}
+
 OJson SetDownToJson(const SetDown& d) {
   OJson out = OJson::object();
   out["offset_mm"] = Fine(d.offset_mm);
@@ -271,6 +344,24 @@ PhysicsRailSet RailFromJson(const nlohmann::json& e) {
   r.pose.yaw_deg = p.at("yaw_deg").get<double>();
   r.pose.height_mm = p.at("height_mm").get<double>();
   return r;
+}
+
+PhysicsHoleStep HoleFromJson(const nlohmann::json& e) {
+  PhysicsHoleStep h;
+  h.module = e.at("module").get<int>();
+  h.hole = e.at("hole").get<int>();
+  h.step = StepFromJson(e.at("step"));
+  const nlohmann::json& torque = e.at("torque_ratio");
+  if (torque.size() != h.torque_ratio.size()) {
+    throw std::runtime_error("a hole step's torque_ratio needs 7 values");
+  }
+  for (size_t i = 0; i < h.torque_ratio.size(); ++i) h.torque_ratio[i] = torque.at(i).get<double>();
+  h.joint_ratio = e.at("joint_ratio").get<double>();
+  const nlohmann::json& p = e.at("pose");
+  h.pose.across_mm = p.at("across_mm").get<double>();
+  h.pose.along_mm = p.at("along_mm").get<double>();
+  h.pose.tilt_deg = p.at("tilt_deg").get<double>();
+  return h;
 }
 
 // The fields of one take, from the take's object or, for a record of one
@@ -330,6 +421,14 @@ std::string PhysicsRecordToJson(const PhysicsRecord& record) {
     j["rail_gate"] = g;
     j["rails"] = RailsToJson(record.rails);
   }
+  if (!record.holes.empty()) {
+    OJson g = OJson::object();
+    g["across_mm"] = Fine(record.hole_gate.across_mm);
+    g["along_mm"] = Fine(record.hole_gate.along_mm);
+    g["tilt_deg"] = Fine(record.hole_gate.tilt_deg);
+    j["hole_gate"] = g;
+    j["holes"] = HolesToJson(record.holes);
+  }
   j["counted_s"] = Seconds(record.counted_s);
   return j.dump(2) + "\n";
 }
@@ -359,6 +458,13 @@ std::optional<PhysicsRecord> PhysicsRecordFromJson(const std::string& text,
       r.rail_gate.yaw_deg = g.at("yaw_deg").get<double>();
       for (const nlohmann::json& e : j.at("rails")) r.rails.push_back(RailFromJson(e));
     }
+    if (j.contains("holes")) {
+      const nlohmann::json& g = j.at("hole_gate");
+      r.hole_gate.across_mm = g.at("across_mm").get<double>();
+      r.hole_gate.along_mm = g.at("along_mm").get<double>();
+      r.hole_gate.tilt_deg = g.at("tilt_deg").get<double>();
+      for (const nlohmann::json& e : j.at("holes")) r.holes.push_back(HoleFromJson(e));
+    }
     r.counted_s = j.at("counted_s").get<double>();
     return r;
   } catch (const nlohmann::json::exception& e) {
@@ -386,7 +492,9 @@ std::vector<std::string> CheckPhysicsRecord(const PhysicsRecord& record,
     return std::abs(a - b) > kSecondsTolerance;
   };
   // One bay, counted once.
-  if (record.takes.empty() && record.rails.empty()) faults.push_back("the record holds no take");
+  if (record.takes.empty() && record.rails.empty() && record.holes.empty()) {
+    faults.push_back("the record holds no take");
+  }
   std::set<int> modules;
   std::set<int> bays;
   for (const PhysicsTake& take : record.takes) {
@@ -416,6 +524,20 @@ std::vector<std::string> CheckPhysicsRecord(const PhysicsRecord& record,
     }
     for (const StepTime& t : plan.steps) {
       if (t.number == set.step.number) bays.insert(t.bay);
+    }
+  }
+  std::set<int> steps_of_holes;
+  for (const PhysicsHoleStep& h : record.holes) {
+    if (!steps_of_holes.insert(h.step.number).second) {
+      faults.push_back("hole step " + std::to_string(h.step.number) + " is held twice");
+    }
+    const std::string at = " " + std::to_string(h.module) + "/" + std::to_string(h.hole);
+    const std::string& w = h.step.what;
+    if (w != "locate" + at && w != "pin" + at && w != "swage" + at) {
+      faults.push_back("the hole step of" + at + " is of step \"" + w + "\"");
+    }
+    for (const StepTime& t : plan.steps) {
+      if (t.number == h.step.number) bays.insert(t.bay);
     }
   }
   if (bays.size() > 1) {
@@ -469,6 +591,7 @@ std::vector<std::string> CheckPhysicsRecord(const PhysicsRecord& record,
     for (const PhysicsStep& s : take.steps) check_step(s, StepCounts(record, take, s));
   }
   for (const PhysicsRailSet& set : record.rails) check_step(set.step, RailSetCounts(record, set));
+  for (const PhysicsHoleStep& h : record.holes) check_step(h.step, HoleStepCounts(record, h));
   if (differs(record.counted_s, CountedSeconds(record))) {
     faults.push_back("counted_s is " + std::to_string(record.counted_s) +
                      " s, the steps that count add up to " +

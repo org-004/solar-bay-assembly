@@ -338,6 +338,103 @@ TEST(PhysicsRecord, RailSetsBesideTheTakes) {
   EXPECT_FALSE(JoinPhysicsRecords({b, a, c}, good.command, &error).has_value());
 }
 
+TEST(PhysicsRecord, CountedSecondsIsTheUnionOfTheCountedSteps) {
+  // Two arms at once (run 081): a step of 10 s from 0 and one of 10 s from
+  // 6 cover 16 s, not 20; a step inside another adds nothing; one that
+  // starts where another ends adds all of its seconds.
+  auto step = [](double start, double end) {
+    PhysicsStep s;
+    s.start_s = start;
+    s.end_s = end;
+    s.planned_s = end - start;
+    return s;
+  };
+  EXPECT_DOUBLE_EQ(CoveredSeconds({step(0.0, 10.0), step(6.0, 16.0)}), 16.0);
+  EXPECT_DOUBLE_EQ(CoveredSeconds({step(6.0, 16.0), step(0.0, 10.0)}), 16.0);
+  EXPECT_DOUBLE_EQ(CoveredSeconds({step(0.0, 10.0), step(2.0, 3.0)}), 10.0);
+  EXPECT_DOUBLE_EQ(CoveredSeconds({step(0.0, 10.0), step(10.0, 12.5), step(20.0, 21.0)}), 13.5);
+  EXPECT_DOUBLE_EQ(CoveredSeconds({}), 0.0);
+}
+
+// A hole step of the plan of kName, by what it is ("locate 4/0").
+PhysicsHoleStep HoleOf(const Plan& plan, const std::string& what, int module, int hole) {
+  PhysicsHoleStep h;
+  h.module = module;
+  h.hole = hole;
+  for (const StepTime& t : plan.steps) {
+    if (t.what == what && t.bay == 0) h.step = StepOf(plan, t.number, 0.0187);
+  }
+  EXPECT_EQ(h.step.what, what);
+  h.torque_ratio = {0.1, 0.8, 0.5, 0.2, 0.3, 0.1, 0.2};
+  h.joint_ratio = 0.75;
+  h.pose = {0.32, 0.004, 0.0021};
+  return h;
+}
+
+TEST(PhysicsRecord, HoleStepsBesideTheTakes) {
+  const Plan plan = LoadPlan(kName);
+  const std::string sha = Sha256OfFile(PlanPath(kName));
+  PhysicsRecord good = Fixture(plan, sha);
+  good.hole_gate = HolePlay();
+  good.holes = {HoleOf(plan, "locate 4/0", 4, 0), HoleOf(plan, "pin 4/0", 4, 0)};
+  good.counted_s = Round6(CountedSeconds(good));
+  // The play of docs/bay-hardware.md (across), the nose's over-travel and
+  // its land through the frame's slot (ours).
+  EXPECT_EQ(good.hole_gate.across_mm, 2.2);
+  EXPECT_EQ(good.hole_gate.along_mm, 1.0);
+  EXPECT_EQ(good.hole_gate.tilt_deg, 3.8141);
+  EXPECT_TRUE(CheckPhysicsRecord(good, plan, sha).empty());
+  EXPECT_EQ(CountedSteps(good).size(), 4u);
+
+  // The text reads back as it was; a record without hole steps has none.
+  const std::string text = PhysicsRecordToJson(good);
+  EXPECT_NE(text.find("\n  \"hole_gate\": {"), std::string::npos);
+  EXPECT_EQ(PhysicsRecordToJson(Fixture(plan, sha)).find("\"holes\""), std::string::npos);
+  std::string error;
+  const std::optional<PhysicsRecord> back = PhysicsRecordFromJson(text, &error);
+  ASSERT_TRUE(back.has_value()) << error;
+  EXPECT_EQ(PhysicsRecordToJson(*back), text);
+
+  // The hole gate, part by part, at its edges.
+  auto counts = [&](const std::function<void(PhysicsHoleStep*)>& change) {
+    PhysicsRecord r = good;
+    change(&r.holes[0]);
+    return HoleStepCounts(r, r.holes[0]);
+  };
+  EXPECT_TRUE(counts([](PhysicsHoleStep* h) { h->step.least_clearance_m = 0.015; }));
+  EXPECT_FALSE(counts([](PhysicsHoleStep* h) { h->step.least_clearance_m = 0.014999; }));
+  EXPECT_TRUE(counts([](PhysicsHoleStep* h) { h->torque_ratio[1] = 0.9999; }));
+  EXPECT_FALSE(counts([](PhysicsHoleStep* h) { h->torque_ratio[1] = 1.0; }));
+  EXPECT_FALSE(counts([](PhysicsHoleStep* h) { h->joint_ratio = 1.0; }));
+  EXPECT_TRUE(counts([](PhysicsHoleStep* h) { h->pose.across_mm = 2.2; }));
+  EXPECT_FALSE(counts([](PhysicsHoleStep* h) { h->pose.across_mm = 2.2001; }));
+  EXPECT_FALSE(counts([](PhysicsHoleStep* h) { h->pose.along_mm = 1.0001; }));
+  EXPECT_FALSE(counts([](PhysicsHoleStep* h) { h->pose.tilt_deg = 3.8142; }));
+
+  // A hole step that fails takes out only the time no other counted step
+  // covers, and the check finds a stored flag the rule does not give.
+  PhysicsRecord r = good;
+  r.holes[1].torque_ratio[1] = 1.0;
+  std::vector<PhysicsStep> rest = r.takes[0].steps;
+  rest.push_back(r.holes[0].step);
+  EXPECT_NEAR(CountedSeconds(r), CoveredSeconds(rest), 1e-9);
+  EXPECT_TRUE(Mentions(CheckPhysicsRecord(r, plan, sha), "the rule gives the other"));
+  r = good;
+  r.holes[1].hole = 1;
+  EXPECT_TRUE(Mentions(CheckPhysicsRecord(r, plan, sha), "is of step \"pin 4/0\""));
+  r = good;
+  r.holes[1] = r.holes[0];
+  EXPECT_TRUE(Mentions(CheckPhysicsRecord(r, plan, sha), "is held twice"));
+
+  // Joined from a record of the take and one of the hole steps.
+  PhysicsRecord a = good, b = good;
+  a.holes.clear();
+  b.takes.clear();
+  const std::optional<PhysicsRecord> joined = JoinPhysicsRecords({b, a}, good.command, &error);
+  ASSERT_TRUE(joined.has_value()) << error;
+  EXPECT_EQ(PhysicsRecordToJson(*joined), text);
+}
+
 TEST(PhysicsRecord, ARecordOfTwoTakesOfOneBay) {
   const Plan plan = LoadPlan(kName);
   const std::string sha = Sha256OfFile(PlanPath(kName));

@@ -25,6 +25,7 @@ std::string Fmt(const char* format, ...) {
 std::string PhysicsText(const PhysicsResult& r) {
   if (!r.ok) return "run_physics: " + r.error + "\n";
   if (r.rail >= 0) return PhysicsRailText(r);
+  if (r.holes >= 0) return PhysicsHoleText(r);
   std::string t;
   const PhysicsRecord& rec = r.record;
   const PhysicsTake& one = rec.takes.front();

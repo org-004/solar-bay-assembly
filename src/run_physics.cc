@@ -1,7 +1,7 @@
 // run_physics: one module's cycle of a layout's committed plan, in physics
 // (src/physics_run.h), and its record (src/physics_record.h).
 //
-//   run_physics [<name>] [--take K]... [--rail K] [--bay 0] [--write] [--json]
+//   run_physics [<name>] [--take K]... [--rail K] [--holes M] [--bay 0] [--write] [--json]
 //
 // <name> is a layout with a committed plan, plans/<name>.json; without it,
 // the chosen layout (versions/versions.json). --take K runs module_take K
@@ -12,7 +12,11 @@
 // its start, and joins them as one record of several takes; since run 074
 // --bay 0 also runs every rail set of the module arm in bay 0 (rail_set k,
 // the rail carried at the gripper and set on the tube) and the record holds
-// them beside the takes. --rail K runs the set of rail K alone. It prints the figures of every segment and step, the
+// them beside the takes; since run 081 --bay 0 also runs the hole steps of
+// the bay's last module (the pin arm's locate, pin and swage of its four
+// holes, src/physics_run.h, options.holes) with the module where this run's
+// take left it. --holes M runs module M's hole steps alone, with the module
+// where the source tree's record (physics/<name>.json) has its take leave it. --rail K runs the set of rail K alone. It prints the figures of every segment and step, the
 // set-down and which steps count by the rule of docs/scorecard.md. --json
 // prints the record instead; --write also writes it as physics/<name>.json
 // into the source tree (BUILD_WORKSPACE_DIRECTORY), where //:score_layout
@@ -48,7 +52,8 @@ std::string Env(const char* name, const char* fallback) {
 
 int Usage() {
   std::fprintf(stderr,
-               "usage: run_physics [<name>] [--take K]... [--rail K] [--bay 0] [--write] [--json]\n");
+               "usage: run_physics [<name>] [--take K]... [--rail K] [--holes M] [--bay 0] [--write] "
+               "[--json]\n");
   return 2;
 }
 
@@ -98,6 +103,12 @@ int main(int argc, char** argv) {
       const long rail = std::strtol(k.c_str(), &end, 10);
       if (k.empty() || *end != '\0' || rail < 0) return Usage();
       options.rail = static_cast<int>(rail);
+    } else if (a == "--holes" && i + 1 < args.size() && options.holes < 0) {
+      const std::string& k = args[++i];
+      char* end = nullptr;
+      const long module = std::strtol(k.c_str(), &end, 10);
+      if (k.empty() || *end != '\0' || module < 0) return Usage();
+      options.holes = static_cast<int>(module);
     } else if (a == "--bay" && i + 1 < args.size()) {
       if (args[++i] != "0") {
         std::fprintf(stderr, "run_physics: only bay 0 is run; the later bays repeat its modules\n");
@@ -146,11 +157,36 @@ int main(int argc, char** argv) {
   }
   if (bay && !takes.empty()) return Usage();
   if (options.rail >= 0 && (bay || !takes.empty())) return Usage();
+  if (options.holes >= 0 && (bay || !takes.empty() || options.rail >= 0)) return Usage();
+  if (options.holes >= 0) {
+    // The module where the committed record's take of it left it.
+    const std::string path = Env("BUILD_WORKSPACE_DIRECTORY", ".") + "/physics/" + name + ".json";
+    std::ifstream file(path);
+    std::stringstream body;
+    body << file.rdbuf();
+    const std::optional<PhysicsRecord> committed = PhysicsRecordFromJson(body.str(), &error);
+    bool found = false;
+    for (const PhysicsTake& t : committed ? committed->takes : std::vector<PhysicsTake>{}) {
+      if (t.module == options.holes) {
+        options.module_at = t.set_down;
+        found = true;
+      }
+    }
+    if (!found) {
+      std::fprintf(stderr, "run_physics: %s holds no take of module %d\n", path.c_str(),
+                   options.holes);
+      return 1;
+    }
+  }
   if (takes.size() == 1) options.take = takes.front();
   std::vector<int> rails;
+  int holes = -1;
   if (bay) {
     takes = BayTakes(*layout, ModelPaths::FromEnvironment(), &error);
     if (!takes.empty()) rails = BayRails(*layout, ModelPaths::FromEnvironment(), &error);
+    if (!takes.empty() && error.empty()) {
+      holes = BayHoleModule(*layout, ModelPaths::FromEnvironment(), &error);
+    }
     if (takes.empty() || !error.empty()) {
       std::fprintf(stderr, "run_physics: %s\n", error.c_str());
       return 1;
@@ -167,7 +203,7 @@ int main(int argc, char** argv) {
     command += " --write";
     const PhysicsBayResult result =
         RunPhysicsTakes(*layout, *plan, ModelPaths::FromEnvironment(), options, takes, rails,
-                        command,
+                        holes, command,
                         layout_sha, Sha256OfFile(plan_path));
     if (!result.ok) {
       std::fputs(PhysicsBayText(result).c_str(), stderr);

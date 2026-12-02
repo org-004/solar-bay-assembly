@@ -23,8 +23,10 @@
 //   2. the module the run carried ends within the gate: its offset in the
 //      rails' plane at most gate_offset_mm and its yaw at most
 //      gate_yaw_deg.
-// physics_share is the sum of the planned seconds of the steps that count
-// over one_bay_s, the time of bay 0 of the plan from tube in to bay out
+// physics_share is the time the steps that count cover over one_bay_s
+// (since run 081 the union of their plan-time intervals, [start_s, end_s]:
+// time in which two counted arms work at once is counted once; for steps
+// that do not overlap it is the sum of their planned seconds, as before), the time of bay 0 of the plan from tube in to bay out
 // (its bay_planned_s): the share of one bay carried out in physics, also
 // for a plan of three bays, whose cycle_s is their average. The record's
 // steps are bay 0's. StepCounts applies the rule;
@@ -36,7 +38,7 @@
 // it) and the module's set-down. One bay is counted once: no module twice,
 // and every step of the record of the same bay of the plan (bay 0, whose
 // one_bay_s is the denominator; the later bays repeat the same modules).
-// CountedSeconds sums over every take, each step judged against its own
+// CountedSeconds covers every take, each step judged against its own
 // take's set-down.
 //
 // Rail sets (run 074). A record may also hold rail sets of the same bay
@@ -56,7 +58,7 @@
 //      and along it at most along_mm; round the tube at most round_deg and
 //      in yaw at most yaw_deg (src/bay_hardware.h, kTabPlayAcrossTube,
 //      kRailPlayAlongTube, kRailPlayRound, kRailPlayYaw).
-// CountedSeconds sums the rail sets' counted steps with the takes'. One bay
+// CountedSeconds counts the rail sets' counted steps with the takes'. One bay
 // is counted once: no rail twice. A record without rail sets is written as
 // it always was: "rail_gate" and "rails" appear only when there are rail
 // sets, after the takes (or the one take's fields):
@@ -64,6 +66,29 @@
 //   "rails": [{"rail", "step": {as a step above}, "torque_ratio": [7],
 //              "pose": {"across_mm", "along_mm", "round_deg", "yaw_deg",
 //                       "height_mm"}}]
+//
+// Hole steps (run 081). A record may also hold a pin arm's hole steps on one
+// module of the same bay (PhysicsHoleStep): locate, pin and swage of each
+// hole, run end to end in the plan's time with the module set and welded
+// where its take left it (the take's set-down). Holes are sites, not
+// geometry: a hole step is a pose and load check of the tool at the hole, not
+// a contact simulation (docs/flat-rack-physics.md, "The hole gate"). A hole
+// step counts by the hole gate when
+//   1. its least clearance in physics is at least clearance_m,
+//   2. no motor reached its limit (every torque_ratio below 1),
+//   3. no joint reached its limit (joint_ratio below 1: the largest
+//      distance of a joint from the middle of its range over half the
+//      range), and
+//   4. over the step's work segments the tool's working point is within
+//      hole_gate.across_mm of the hole's axis, both the rail's hole (point
+//      a of the fastening) and the module's (point b, where the module
+//      lies), within along_mm of point a along the axis, and the tool's
+//      axis within tilt_deg of the hole's.
+// Its record: "hole_gate": {"across_mm", "along_mm", "tilt_deg"},
+//   "holes": [{"module", "hole", "step": {as a step above},
+//              "torque_ratio": [7], "joint_ratio",
+//              "pose": {"across_mm", "along_mm", "tilt_deg"}}]
+// after the rails, and only when there are hole steps.
 //
 // The file, physics/<layout>.json (PhysicsRecordToJson writes it with fixed
 // precision, so that the same record is the same text):
@@ -166,6 +191,30 @@ struct PhysicsRailSet {
   RailSetPose pose;
 };
 
+// The hole gate's pose limits (src/physics_record.cc, HolePlay).
+struct HoleGate {
+  double across_mm = 0.0;
+  double along_mm = 0.0;
+  double tilt_deg = 0.0;
+};
+
+// The worst pose of the tool against its hole over a hole step's work.
+struct HolePose {
+  double across_mm = 0.0;
+  double along_mm = 0.0;
+  double tilt_deg = 0.0;
+};
+
+// One hole step of the record.
+struct PhysicsHoleStep {
+  int module = -1;
+  int hole = -1;
+  PhysicsStep step;                      // The plan's `locate|pin|swage m/h`.
+  std::array<double, 7> torque_ratio{};  // Joints 1-6, then the track.
+  double joint_ratio = 0.0;              // The worst joint, of half its range.
+  HolePose pose;
+};
+
 struct PhysicsRecord {
   std::string layout;
   std::string layout_sha256;    // Of layouts/<layout>.json.
@@ -177,6 +226,8 @@ struct PhysicsRecord {
   std::vector<PhysicsTake> takes;  // In the plan's order; one or more.
   RailGate rail_gate;           // The rail's play; with rail sets only.
   std::vector<PhysicsRailSet> rails;  // In the plan's order; may be empty.
+  HoleGate hole_gate;           // With hole steps only.
+  std::vector<PhysicsHoleStep> holes;  // In the plan's order; may be empty.
   double counted_s = 0.0;       // CountedSeconds when it was written.
 };
 
@@ -186,6 +237,18 @@ RailGate RailPlay();
 // The rail gate above, for one rail set of the record.
 bool RailSetCounts(const PhysicsRecord& record, const PhysicsRailSet& set);
 
+// The hole gate's limits, from src/bay_hardware.h, to the record's
+// precision: across, the fastening's play (Fastening::clearance,
+// kModulePlayAcrossTube, 2.20 mm, docs/bay-hardware.md, Tolerances); along,
+// the nose's over-travel (kNoseOverTravel, 1.0 mm, ours); tilt, the nose's
+// land of kNoseDiameter through the frame's narrowest slot
+// (kModuleSlotAlongTube) over the land's length, atan(0.4 / 6.0) = 3.81
+// degrees (ours).
+HoleGate HolePlay();
+
+// The hole gate above, for one hole step of the record.
+bool HoleStepCounts(const PhysicsRecord& record, const PhysicsHoleStep& hole);
+
 // The rails of the rail sets that count, in the record's order.
 std::vector<int> CountedRails(const PhysicsRecord& record);
 
@@ -194,17 +257,24 @@ std::vector<int> CountedRails(const PhysicsRecord& record);
 std::string RailsText(const PhysicsRecord& record);
 
 // The numbers of the steps that count: the takes' in the record's order,
-// then, with rail sets, theirs, all in increasing order.
+// then, with rail sets or hole steps, theirs, all in increasing order.
 std::vector<int> CountedSteps(const PhysicsRecord& record);
 
 // The rule above, for one step of a take of the record.
 bool StepCounts(const PhysicsRecord& record, const PhysicsTake& take,
                 const PhysicsStep& step);
 
-// The sum of planned_s over the steps of every take for which StepCounts
-// holds, and of every rail set for which RailSetCounts holds (not the
-// stored flags).
+// The time covered by the steps that count (StepCounts, RailSetCounts,
+// HoleStepCounts; not the stored flags): the union of their [start_s,
+// end_s]. Swept in order of start: a step that starts after all before it
+// have ended adds its planned_s, one that starts inside them adds only what
+// reaches past their end. So steps that do not overlap give the sum of
+// their planned seconds, as the rule gave before run 081.
 double CountedSeconds(const PhysicsRecord& record);
+
+// The same union for any steps, swept as above by start_s (planned_s is
+// what a step adds when it starts after everything before it has ended).
+double CoveredSeconds(std::vector<PhysicsStep> steps);
 
 // The modules of the takes of which a step counts, in the record's order.
 std::vector<int> CountedModules(const PhysicsRecord& record);

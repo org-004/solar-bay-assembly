@@ -79,9 +79,11 @@
 #define SRC_PHYSICS_RUN_H_
 
 #include <array>
+#include <map>
 #include <memory>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include <mujoco/mujoco.h>
@@ -104,6 +106,14 @@ struct PhysicsOptions {
   // tube, with contacts against the tube, the holder, the base and the
   // rails already on it.
   int rail = -1;
+  // With holes >= 0, the hole steps of that module of bay 0 instead (run
+  // 081): every locate, pin and swage of its holes by the arm that locates
+  // its first hole, end to end in the plan's time (they must follow one
+  // another in that arm's steps), with the module set where module_at puts
+  // it against its designed place (the record's take's set-down) and welded
+  // there. Holes are sites: nothing touches anything.
+  int holes = -1;
+  SetDown module_at;
   double timestep = 0.0005;  // s
   double hold_s = 1.0;       // Before the plan's clock starts.
   double settle_s = 2.0;     // After the set's retreat.
@@ -128,6 +138,12 @@ struct PhysicsFigures {
   double clearance_t = 0.0;
   double plan_clearance_m = kSceneFar;
   std::array<double, 7> torque_ratio{};  // Six joints, then the track.
+  // The worst joint: its distance from the middle of its range over half
+  // the range (1 at a limit).
+  double joint_ratio = 0.0;
+  // A hole step's work segments: the tool against its hole (src/
+  // physics_record.h, the hole gate), the worst of the samples.
+  double hole_across_mm = 0.0, hole_along_mm = 0.0, hole_tilt_deg = 0.0;
 };
 
 struct PhysicsResult {
@@ -136,6 +152,7 @@ struct PhysicsResult {
   std::string layout, arm;
   int take = -1, module = -1;
   int rail = -1;                         // A rail set's rail, else -1.
+  int holes = -1;                        // Hole steps' module, else -1.
   int take_step = 0, set_step = 0;       // A rail set has set_step only.
   std::vector<PhysicsFigures> segments;  // In time order.
   std::vector<PhysicsFigures> steps;     // The take, then the set.
@@ -188,10 +205,30 @@ PhysicsResult RunPhysics(const Layout& layout, const Plan& plan,
                          const std::string& layout_sha256,
                          const std::string& plan_sha256);
 
+// A step of the record from its figures, rounded as the record holds them,
+// its times the plan's (src/physics_holes.cc).
+PhysicsStep RecordedStep(const Plan& plan, const PhysicsFigures& f);
+
+// The result of a run of hole steps: `segments` in time order widened into
+// their steps, and its record of the hole steps by the hole gate; `holes`
+// gives each hole step's module and hole by step number
+// (src/physics_holes.cc).
+PhysicsResult HoleResult(PhysicsResult out, const std::vector<PhysicsFigures>& segments,
+                         const std::map<int, std::pair<int, int>>& holes, const Plan& plan,
+                         double clearance_m);
+
 // The figures as text, the same for the same result.
 std::string PhysicsText(const PhysicsResult& result);
-// The same for a rail set (src/physics_bay.cc).
+// The same for a rail set (src/physics_bay.cc) and for hole steps
+// (src/physics_holes.cc).
 std::string PhysicsRailText(const PhysicsResult& result);
+std::string PhysicsHoleText(const PhysicsResult& result);
+// The hole steps' table of a record, as PhysicsBayText ends with it.
+std::string HoleTable(const PhysicsRecord& record);
+
+// The module of the bay's last module_set (the module arm's), whose hole
+// steps --bay 0 runs; -1, with *error set, on a fault.
+int BayHoleModule(const Layout& layout, const ModelPaths& paths, std::string* error);
 
 // The module_take indices of the bay (the checker's steps: bay 0 of the
 // plan), in the bay's order. Empty, with *error set, on a fault.
@@ -203,7 +240,8 @@ std::vector<int> BayRails(const Layout& layout, const ModelPaths& paths, std::st
 
 // Several takes of one bay, each run as RunPhysics runs it (from the plan's
 // state at the take's start, on its own), then the rail sets of `rails`
-// the same way, and their records joined as one (src/physics_record.h,
+// the same way, then, with holes >= 0, the hole steps of module `holes`
+// with the module where its take of this run left it, and their records joined as one (src/physics_record.h,
 // JoinPhysicsRecords) whose command is `command`. src/physics_bay.cc.
 struct PhysicsBayResult {
   bool ok = false;
@@ -215,7 +253,7 @@ struct PhysicsBayResult {
 PhysicsBayResult RunPhysicsTakes(const Layout& layout, const Plan& plan,
                                  const ModelPaths& paths, const PhysicsOptions& options,
                                  const std::vector<int>& takes, const std::vector<int>& rails,
-                                 const std::string& command,
+                                 int holes, const std::string& command,
                                  const std::string& layout_sha256,
                                  const std::string& plan_sha256);
 

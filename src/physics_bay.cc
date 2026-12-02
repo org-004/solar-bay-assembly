@@ -125,7 +125,7 @@ std::vector<int> BayTakes(const Layout& layout, const ModelPaths& paths, std::st
 PhysicsBayResult RunPhysicsTakes(const Layout& layout, const Plan& plan,
                                  const ModelPaths& paths, const PhysicsOptions& options,
                                  const std::vector<int>& takes, const std::vector<int>& rails,
-                                 const std::string& command,
+                                 int holes, const std::string& command,
                                  const std::string& layout_sha256,
                                  const std::string& plan_sha256) {
   PhysicsBayResult out;
@@ -147,6 +147,32 @@ PhysicsBayResult RunPhysicsTakes(const Layout& layout, const Plan& plan,
     out.runs.push_back(RunPhysics(layout, plan, paths, one, layout_sha256, plan_sha256));
     if (!out.runs.back().ok) {
       out.error = Fmt("rail_set %d: %s", k, out.runs.back().error.c_str());
+      return out;
+    }
+    records.push_back(out.runs.back().record);
+  }
+  if (holes >= 0) {
+    // The module where this run's take of it left it.
+    PhysicsOptions one = options;
+    one.take = -1;
+    one.rail = -1;
+    one.holes = holes;
+    bool found = false;
+    for (const PhysicsRecord& r : records) {
+      for (const PhysicsTake& t : r.takes) {
+        if (t.module == holes) {
+          one.module_at = t.set_down;
+          found = true;
+        }
+      }
+    }
+    if (!found) {
+      out.error = Fmt("hole steps of module %d: no take of it in this run", holes);
+      return out;
+    }
+    out.runs.push_back(RunPhysics(layout, plan, paths, one, layout_sha256, plan_sha256));
+    if (!out.runs.back().ok) {
+      out.error = Fmt("hole steps of module %d: %s", holes, out.runs.back().error.c_str());
       return out;
     }
     records.push_back(out.runs.back().record);
@@ -179,6 +205,7 @@ std::string PhysicsBayText(const PhysicsBayResult& r) {
              a.counted && b.counted ? "both" : a.counted || b.counted ? "one" : "none");
   }
   if (!rec.rails.empty()) t += RailTable(rec);
+  if (!rec.holes.empty()) t += HoleTable(rec);
   t += Fmt("counted %.6f s of one_bay_s %.6f s: physics_share %.6f\n", rec.counted_s,
            r.one_bay_s, r.one_bay_s > 0.0 ? rec.counted_s / r.one_bay_s : 0.0);
   return t;
