@@ -896,8 +896,12 @@ for example `-- ..._pallet_near_borrowed_early 0.001`; the opening comment of
 `VerifyOptions::sample_s` (0: the plan's own figure) and `VerifyOptions::on_sample`
 (`src/layout_plan.h`), whose defaults leave every replay as before.
 `plan_replay_committed_test` (`Committed.HoldsItsClearanceBetweenItsSamples`) replays the
-chosen version's committed plan this way at REFS and fails if any sample is below 0.015 m.
-FIGS
+chosen version's committed plan this way at 0.002 s and fails if any sample is below 0.015 m.
+Run 079 on v25's committed plan (seed 1, `sample_s` 0.01), each replay on one core: at 0.005 s
+48 s, at 0.002 s 119 s (the test's interval; 0.001 s took over 150 s, so the test does not use
+it), at 0.001 s 449 s on a core shared with the host; at all three the least is 0.015953 m (pin
+arm C link 3 to holder stand 8's saddle, step 143, t 305.63 s) and no sample is below 0.015 m
+(0 of 1,125,819 samples at 0.001 s).
 
 ## The form for two racks and for stages
 
