@@ -84,7 +84,10 @@ its least clearance in physics, between the moving arm with its tool and part an
 else, is at least the layout's `clearance_m` (0.015 m for the flat rack layouts), and the
 module the run carried ends within the gate on its rails: at most 3 mm from its place in the
 rails' plane and at most 0.15 degrees of yaw, measured from the rails as they lie. The
-figure is the sum of the planned seconds of the steps that count divided by `one_bay_s`. It is
+figure is the time the steps that count cover divided by `one_bay_s`: since run 081 the union
+of their plan-time intervals, so that time in which two counted arms work at once is counted
+once and the figure stays at most 1 (for steps that do not overlap it is the sum of their
+planned seconds, as before). It is
 `measured` when a record is used. A layout without a record has 0, `counted`, as before. A
 record that does not agree with the committed plan (another plan sha256, a step the plan
 does not have or with other times, a stored flag the rule does not give) counts nothing: the
@@ -97,6 +100,12 @@ rail, carried at the gripper and set on the tube in physics. A rail set's step c
 rail gate of `docs/flat-rack-physics.md` ("The rail gate": the same clearance, every motor below
 its limit, and the rail within its play on the tube), and its planned seconds are summed with
 the takes'; the basis names the rails that count after the modules.
+
+A record may also hold a pin arm's hole steps of one module (since run 081): its locate, pin
+and swage of each hole, run with the module where its take left it. A hole step counts by the
+hole gate of `docs/flat-rack-physics.md` ("The hole gate": the same clearance, every motor and
+joint below its limit, and the tool at its hole within the fastening's play); the basis names
+how many of them count after the rails.
 
 A record holds one take or several (since run 071). Each take is one module's take and the
 set after it, with its own module, `module_take` index, steps and set-down, and each step is

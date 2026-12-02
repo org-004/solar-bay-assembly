@@ -370,6 +370,7 @@ Measure PhysicsShare(const std::string& name, const Plan& plan, double one_bay_s
                std::to_string(physics->takes.size()) + " takes of one bay)";
   }
   if (!physics->rails.empty()) modules += " and " + RailsText(*physics);
+  if (!physics->holes.empty()) modules += " and " + HolesText(*physics);
   char seconds[64];
   std::snprintf(seconds, sizeof(seconds), "%.6f s of one bay's %.6f s counted",
                 CountedSeconds(*physics), one_bay_s);

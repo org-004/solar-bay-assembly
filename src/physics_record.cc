@@ -140,6 +140,20 @@ std::string RailsText(const PhysicsRecord& record) {
          std::to_string(record.rails.size()) + " rail sets)";
 }
 
+std::string HolesText(const PhysicsRecord& record) {
+  size_t counted = 0;
+  std::set<int> modules;
+  for (const PhysicsHoleStep& h : record.holes) {
+    if (HoleStepCounts(record, h)) ++counted;
+    modules.insert(h.module);
+  }
+  std::string of;
+  for (const int m : modules) of += (of.empty() ? "" : ", ") + std::to_string(m);
+  return std::to_string(counted) + " of " +
+         (record.holes.empty() ? std::string("no") : record.holes.front().step.arm + "'s") + " " +
+         std::to_string(record.holes.size()) + " hole steps of module " + of;
+}
+
 std::vector<int> CountedSteps(const PhysicsRecord& record) {
   std::vector<int> steps;
   for (const PhysicsTake& take : record.takes) {

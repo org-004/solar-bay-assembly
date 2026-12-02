@@ -875,3 +875,63 @@ The plan's clearance between samples, replayed with run 076's probe at a 0.001 s
 no sample below 0.015 m in 1,125,819. `_borrowed_early`'s plan of run 075, checked at 0.05 s,
 dipped to 0.011391 m there (step 13, module arm link 2 to pin arm C's nutrunner socket, 33 samples
 below 0.015 m), the dip run 074 saw in physics.
+
+## Pin arm C's hole steps of module 8 in physics (run 081)
+
+v25's release waits, in every bay, for pin arm C's whole module 8 after the module arm's last
+set (run 080). `run_physics <v25> --bay 0` now also runs that tail: the twelve hole steps of
+module 8 (locate and pin 8/0, 8/2, 8/3, 8/1, steps 143-150; swage 8/1, 8/3, 8/2, 8/0, steps
+151-154), end to end in the plan's time from 299.845392 s to 356.854495 s, with pin arm C (a KR 20
+R1810-2) on its servos and module 8 set and welded where the record's take of it left it (0.1294
+mm across, 0.2878 mm along, -0.0059 degrees). `--holes M` runs one module's hole steps alone.
+Holes are sites, not geometry: a step is a pose and load check of the tool at its hole, not a
+contact simulation of a pin in a hole. The KR 20's file had no motors; it now has the vendor's
+torque limits (the URDF's efforts) and gains, armature and damping of ours
+(`models/kr20_r1810_2.xml`).
+
+The rule became a union (`src/physics_record.h`, `CountedSeconds`): C's locate of 8/0 starts at
+299.845392 s, while the module arm's set of module 8 (step 142, counted) runs to 300.393114 s, so
+a sum would count 0.547722 s twice. On every record without overlapping steps the union is the
+old sum, and every other score is unchanged.
+
+### The hole gate
+
+A hole step counts when, over the step, its least clearance in physics is at least 0.015 m, no
+motor reaches its limit (every torque ratio below 1, the track's included) and no joint reaches
+its limit (the largest distance from the middle of a joint's range over half the range, below
+1), and when, over the step's work segments, the tool's working point and axis are at the hole:
+
+| Figure | Limit | Source | Basis |
+|---|---|---|---|
+| Across the hole's axis, from the rail's hole (point a) and from the module's (point b, where the module lies) | 2.20 mm | The fastening's play, `Fastening::clearance` (`kModulePlayAcrossTube`): `docs/bay-hardware.md`, Tolerances, "Module, across the tube" | derived |
+| Along the axis, from the planned working point | 1.0 mm | The nose's over-travel, `kNoseOverTravel` | ours |
+| Tilt of the tool's axis from the hole's | 3.81 degrees | The nose's land (6.6 across, 6.0 long) through the frame's narrowest slot (7.0): atan(0.4 / 6.0) | ours |
+
+### What the hole steps carried out
+
+| step | what | planned s | least clearance | across / along mm | tilt deg | worst torque | worst joint | counts |
+|---|---|---|---|---|---|---|---|---|
+| 143 | locate 8/0 | 8.783680 | 0.015952 m | 0.3202 / 0.0027 | 0.0000 | j2 0.8968 | 0.7758 | yes |
+| 144 | pin 8/0 | 2.489898 | 0.015953 m | 0.3200 / 0.0001 | 0.0000 | j2 0.8923 | 0.7382 | yes |
+| 145 | locate 8/2 | 5.735135 | 0.020994 m | 0.4077 / 0.0058 | 0.0027 | j2 0.7178 | 0.7382 | yes |
+| 146 | pin 8/2 | 2.489898 | 0.020997 m | 0.4076 / 0.0028 | 0.0026 | j2 0.8584 | 0.7329 | yes |
+| 147 | locate 8/3 | 5.414544 | 0.018744 m | 0.3262 / 0.0030 | 0.0000 | j2 0.9530 | 0.7706 | yes |
+| 148 | pin 8/3 | 2.489898 | 0.021000 m | 0.3260 / 0.0000 | 0.0000 | j2 1.0000 | 0.7706 | no |
+| 149 | locate 8/1 | 5.735135 | 0.020341 m | 0.2887 / 0.0045 | 0.0004 | j2 1.0000 | 0.7877 | no |
+| 150 | pin 8/1 | 2.000000 | 0.020342 m | 0.2884 / 0.0001 | 0.0004 | j2 0.5417 | 0.7356 | yes |
+| 151 | swage 8/1 | 3.489898 | 0.020342 m | 0.2884 / 0.0001 | 0.0004 | j2 1.0000 | 0.7877 | no |
+| 152 | swage 8/3 | 6.225033 | 0.020997 m | 0.3262 / 0.0030 | 0.0000 | j2 1.0000 | 0.7877 | no |
+| 153 | swage 8/2 | 5.930951 | 0.018094 m | 0.4077 / 0.0054 | 0.0026 | j2 0.8700 | 0.7706 | yes |
+| 154 | swage 8/0 | 6.225033 | 0.015951 m | 0.3202 / 0.0031 | 0.0000 | j2 0.8989 | 0.7382 | yes |
+
+Eight of the twelve count: `physics_share` **0.635536 → 0.731395** (293.914531 of 401.854495 s;
+38.521417 s added). The pose is never the limit: the across figure is the module's set-down at
+the hole (0.29-0.41 of 2.20 mm), the tool itself follows to microns. The four that fail all fail
+on joint 2's motor, in the approach or retreat legs round holes 3 and 1 (plan times 326.9-327.0,
+329.35-329.69, 338.1-338.35 and 340.66, 344.33-344.6 s): there the plan asks joint 2 for 7 to
+16 rad/s^2 while it holds about 845 N m against gravity, and the motor needs more than the
+vendor's 1,569 N m for 5 to 30 ms at a time. KUKA's own acceleration limit for that joint is 2.18
+rad/s^2 (`config/kr20_r1810_2_joint_limits.yaml`). So the cause is the plan, whose pin-arm legs
+are timed without the arm's torque (src/layout_torque.h bounds the module arm's moves only), not
+the gate, which was not changed. The least clearance, 0.015951 m (step 154, C's link 3 to holder
+stand 8's saddle), is the plan's own 0.015953 m at the same place.

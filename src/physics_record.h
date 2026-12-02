@@ -256,6 +256,10 @@ std::vector<int> CountedRails(const PhysicsRecord& record);
 // (2 of the record's 3 rail sets)".
 std::string RailsText(const PhysicsRecord& record);
 
+// The hole steps that count as the scorecard's basis names them: "8 of
+// pin_arm_c's 12 hole steps of module 8".
+std::string HolesText(const PhysicsRecord& record);
+
 // The numbers of the steps that count: the takes' in the record's order,
 // then, with rail sets or hole steps, theirs, all in increasing order.
 std::vector<int> CountedSteps(const PhysicsRecord& record);

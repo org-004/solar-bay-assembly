@@ -3,7 +3,7 @@
   "layout_sha256": "a8f6643b3a9ecf7bb2461cd25e65c36cd8cfe74923636f628bb023deac88ca21",
   "plan_sha256": "8de9dc82f3a7827b2d72dd19e68e3c11195383deefbb2ca66d075b7828fa3f94",
   "rates_sha256": "92ab60e5a186cfa526dc292ba67cf3583391499d692475f143aaa1287ab63614",
-  "physics_sha256": "7b5291619338171b49d3afc2635a579de72b629f04b5f92928609b2833a8f204",
+  "physics_sha256": "234d3f28ef6811e671b8e2d1d0cd1f162485e7e34d68595f703f2a09bebb7e14",
   "measures": [
     {
       "name": "cycle_s",
@@ -26,11 +26,11 @@
     {
       "name": "physics_share",
       "rank": "P0",
-      "value": 0.635536,
+      "value": 0.731395,
       "unit": "1",
       "better": "higher",
       "known": "measured",
-      "basis": "physics/flat_rack_3_kr20_pin_arms_shared_ordered_fast_retreat_ma_split_paths_torque_clear_out_infeed_rail_mag_early_next_fill_pallet_near_borrowed_early.json: steps 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 24, 25, 40, 41, 53, 54, 67, 68, 83, 84, 99, 100, 113, 114, 127, 128, 141, 142 of modules 0, 3, 6, 1, 4, 7, 2, 5, 8 (9 of the record's 9 takes of one bay) and rails 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 (10 of the record's 10 rail sets) carried out in physics, 255.393114 s of one bay's 401.854495 s counted"
+      "basis": "physics/flat_rack_3_kr20_pin_arms_shared_ordered_fast_retreat_ma_split_paths_torque_clear_out_infeed_rail_mag_early_next_fill_pallet_near_borrowed_early.json: steps 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 24, 25, 40, 41, 53, 54, 67, 68, 83, 84, 99, 100, 113, 114, 127, 128, 141, 142, 143, 144, 145, 146, 147, 150, 153, 154 of modules 0, 3, 6, 1, 4, 7, 2, 5, 8 (9 of the record's 9 takes of one bay) and rails 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 (10 of the record's 10 rail sets) and 8 of pin_arm_c's 12 hole steps of module 8 carried out in physics, 293.914531 s of one bay's 401.854495 s counted"
     },
     {
       "name": "part_count",
