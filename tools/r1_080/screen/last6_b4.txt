@@ -1,0 +1,72 @@
+layout: flat_rack_3_kr20_pin_arms_shared_ordered_fast_retreat_ma_split_paths_torque_clear_out_infeed_rail_mag_early_next_fill_pallet_near_borrowed_early_last6_b4
+base: flat_rack
+module_arms: 1
+pin_arms: 3
+arms: 4
+clearance_m: 0.0150
+plan_pad_m: 0.0030
+joint_margin_deg: 5.0
+moves: 357
+moves_found: 357
+bay_planned_s: 415.85
+bay_model_s: 356.07
+bays: 3
+torque_limit_scale: 0.900
+moves_slowed: 27
+moves_slowed_added_s: 14.86
+bay_0_tube_in: 0.00 to 40.00 s
+bay_0_clamp: 40.00 to 45.00 s
+bay_0_release: 370.85 to 375.85 s
+bay_0_bay_out: 375.85 to 415.85 s
+bay_1_tube_in: 377.44 to 417.44 s
+bay_1_clamp: 417.44 to 422.44 s
+bay_1_release: 753.51 to 758.51 s
+bay_1_bay_out: 758.51 to 798.51 s
+bay_2_tube_in: 760.10 to 800.10 s
+bay_2_clamp: 800.10 to 805.10 s
+bay_2_release: 1128.99 to 1133.99 s
+bay_2_bay_out: 1133.99 to 1173.99 s
+bay_0_out_bay_1_in_overlap_s: 38.41
+bay_1_out_bay_2_in_overlap_s: 38.41
+one_bay_s: 415.85
+cycle_s: 391.33
+interval_s: 375.48
+phase_bay_0_tube_in_planned_s: 40.00
+phase_bay_0_tube_in_model_s: 40.00
+phase_bay_0_clamp_planned_s: 5.00
+phase_bay_0_clamp_model_s: 5.00
+phase_bay_0_rails_planned_s: 112.89
+phase_bay_0_rails_model_s: 93.87
+phase_bay_0_modules_planned_s: 212.96
+phase_bay_0_modules_model_s: 172.20
+phase_bay_0_end_planned_s: 45.00
+phase_bay_0_end_model_s: 45.00
+phase_bay_1_tube_in_planned_s: 40.00
+phase_bay_1_tube_in_model_s: 40.00
+phase_bay_1_clamp_planned_s: 5.00
+phase_bay_1_clamp_model_s: 5.00
+phase_bay_1_rails_planned_s: 114.09
+phase_bay_1_rails_model_s: 93.87
+phase_bay_1_modules_planned_s: 216.98
+phase_bay_1_modules_model_s: 172.20
+phase_bay_1_end_planned_s: 45.00
+phase_bay_1_end_model_s: 45.00
+phase_bay_2_tube_in_planned_s: 40.00
+phase_bay_2_tube_in_model_s: 40.00
+phase_bay_2_clamp_planned_s: 5.00
+phase_bay_2_clamp_model_s: 5.00
+phase_bay_2_rails_planned_s: 112.44
+phase_bay_2_rails_model_s: 93.87
+phase_bay_2_modules_planned_s: 211.45
+phase_bay_2_modules_model_s: 172.20
+phase_bay_2_end_planned_s: 45.00
+phase_bay_2_end_model_s: 45.00
+least_clearance_m: 0.0160
+least_arm_to_arm_m: 0.0186
+least_joint_margin_deg: 5.00
+waits: 75
+wait_s: 1693.23
+planning_s: 713.5
+planning_queries: 83739218
+complete: true
+exit 0 seconds 725
