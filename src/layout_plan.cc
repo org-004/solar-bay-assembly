@@ -16,6 +16,7 @@
 #include <cstdarg>
 #include <cstdio>
 #include <cstdlib>
+#include <functional>
 #include <random>
 #include <set>
 #include <thread>
@@ -39,6 +40,13 @@ constexpr double kDeg = kPi / 180.0;
 // How far a block is put off when another arm is in its way, and how often.
 constexpr double kShiftS = 0.25;
 constexpr int kShiftTries = 2000;
+// follow_owner (src/layout.h): the starts a held block is tried at, from its
+// earliest in steps of kFollowStepS, at most kFollowTries; the owner's poses
+// every kFollowPoseS over a move's window, and the budgets of its search.
+constexpr double kFollowStepS = 0.5;
+constexpr int kFollowTries = 40;
+constexpr double kFollowPoseS = 0.05;
+const std::vector<int> kFollowBudgets = {5000, 40000};
 
 std::string Fmt(const char* format, ...) {
   char buffer[2048];
@@ -253,6 +261,9 @@ class Planner {
   bool ScheduleSlowed();
   void ResetSchedule();
   void FillPlan();
+  // follow_owner (src/layout.h, run 082).
+  double Follow(int a, int bi, double ready, double held, mjData* d);
+  void Unfollow(int bi);
 
   // The schedule's pieces.
   struct ArmState {
@@ -347,6 +358,11 @@ class Planner {
   bool slowed_ = false;
   std::vector<int> rank_;
   std::vector<double> release_;  // Each block's earliest start, when not empty.
+  // follow_owner: while not empty, a move is free only where this also says
+  // so (the owner's timed poses); each block whose segments Follow replaced,
+  // with its own; and the blocks that followed an owner, with seconds saved.
+  std::function<bool(const Config&)> follow_free_;
+  std::map<int, std::vector<Segment>> own_segs_;
 };
 
 const SolvedPoint* FindPoint(const CheckReport& r, const std::string& kind,
@@ -762,6 +778,9 @@ void Planner::PlanOne(MoveJob& job, mjData* d, const std::vector<int>& budgets) 
                       job.note.empty() ? "" : "; ",
                       end == 0 ? "start" : "goal", clear,
                       sc.PairText(nearest).c_str(), nearest.distance);
+    } else if (follow_free_ && !follow_free_(c)) {
+      job.note += Fmt("%s%s not free against the owner", job.note.empty() ? "" : "; ",
+                      end == 0 ? "start" : "goal");
     }
   }
   if (!job.note.empty()) {
@@ -781,7 +800,9 @@ void Planner::PlanOne(MoveJob& job, mjData* d, const std::vector<int>& budgets) 
   };
   const IsFree is_free = [&](const Eigen::VectorXd& v) {
     ++queries;
-    return world.Free(d, to_config(v));
+    if (!follow_free_) return world.Free(d, to_config(v));
+    const Config c = to_config(v);
+    return world.Free(d, c) && follow_free_(c);
   };
   Eigen::VectorXd start(dims), goal(dims);
   for (int j = 0; j < dims; ++j) {
@@ -1229,6 +1250,182 @@ void Planner::Place(int a, Block& b, double s, double ready,
   if (step.kind == "tool_change" && !b.parking) st.end.tool = step.tool_after;
 }
 
+// follow_owner (src/layout.h, run 082): takes back what Follow did to block
+// bi, its own segments again.
+void Planner::Unfollow(int bi) {
+  auto it = own_segs_.find(bi);
+  if (it == own_segs_.end()) return;
+  blocks_[bi].segs = it->second;
+  own_segs_.erase(it);
+}
+
+// follow_owner: block bi of arm a may start at `ready` but the other arms let
+// it only at `held`. When the arm in its way at `ready` (the owner) is at a
+// hole step of the block's module, the block's moves are planned again with
+// the owner at each of its timed poses over the move's window (every
+// kFollowPoseS, each different pose an obstacle at once) besides the world
+// they were planned in, for starts from `ready` in steps of kFollowStepS
+// before `held`. The first start at which Check passes is returned and the
+// block's segments are replaced (Unfollow takes them back); -1 if none.
+double Planner::Follow(int a, int bi, double ready, double held, mjData* d) {
+  Block& b = blocks_[bi];
+  const BayStep& st = report_.steps[b.step_index];
+  if (!IsHoleKind(st.kind) || b.parking || b.moves.empty()) return -1.0;
+  const bool debug = std::getenv("PLAN_DEBUG") != nullptr;
+  const Conflict first = Check(a, b, ready, d);
+  if (!first.any || first.tube || first.other_segment < 0) return -1.0;
+  const int o = first.other;
+  auto oi = index_of_step_.find(rows_[o].segments[first.other_segment].step);
+  if (oi == index_of_step_.end()) return -1.0;
+  const BayStep& ost = report_.steps[oi->second];
+  if (!IsHoleKind(ost.kind) || ost.index / 4 != st.index / 4) return -1.0;
+  const std::string me = scene_->arm(a).use->name, owner = scene_->arm(o).use->name;
+  if (debug) {
+    std::fprintf(stderr, "follow: %s step %d (%s) ready %.2f s, held to %.2f s by %s (%s at %.2f s, %.4f m)\n",
+                 me.c_str(), st.number, st.what.c_str(), ready, held, owner.c_str(),
+                 scene_->PairText(first.nearest).c_str(), first.t, first.nearest.distance);
+  }
+  // The block after its last move (approach, work, retreat), which no
+  // path changes: the earliest start at which the other arms let it run.
+  const int last_move = moves_[b.moves.back()].segment;
+  const double tail_from = b.segs[last_move].t1;
+  Block tail = b;
+  tail.segs.assign(b.segs.begin() + last_move + 1, b.segs.end());
+  for (Segment& g : tail.segs) {
+    g.t0 -= tail_from;
+    g.t1 -= tail_from;
+  }
+  double tail_at = -1.0;
+  for (double t = ready + tail_from; t <= held + tail_from + 1e-9; t += kShiftS) {
+    const Conflict c = Check(a, tail, t, d);
+    if (!c.any) {
+      tail_at = t;
+      break;
+    }
+    if (debug) {
+      std::fprintf(stderr, "follow:   after its move from %.2f s: %s at %.4f m at %.2f s (%s, with %s)\n", t,
+                   scene_->PairText(c.nearest).c_str(), c.nearest.distance, c.t, c.my_kind.c_str(),
+                   c.tube ? "the tube" : scene_->arm(c.other).use->name.c_str());
+    }
+  }
+  if (debug) {
+    std::fprintf(stderr, "follow:   after its move the block may run from %.2f s (%.2f s earlier than held)\n",
+                 tail_at, tail_at < 0.0 ? 0.0 : held + tail_from - tail_at);
+  }
+  if (tail_at < 0.0) return -1.0;
+  const double apart = f_.clearance_m + f_.plan_pad_m;
+  struct Pose {
+    DataPtr data;
+    std::unique_ptr<PairQuery> query;
+  };
+  int tries = 0;
+  for (double s = ready; s < held - 1e-9 && tries < kFollowTries; s += kFollowStepS, ++tries) {
+    Block nb = b;
+    std::string why;
+    for (size_t k = 0; k < b.moves.size() && why.empty(); ++k) {
+      MoveJob job = moves_[b.moves[k]];
+      Segment& sg = nb.segs[job.segment];
+      std::vector<Pose> poses;
+      std::vector<std::tuple<Config, std::string, std::string>> seen;
+      const double w0 = s + sg.t0, w1 = s + sg.t1 + kFollowStepS;
+      for (double t = w0;; t += kFollowPoseS) {
+        const double tt = std::min(t, w1);
+        Config c{};
+        std::string tool, in_hand;
+        int segment = -1;
+        StateAt(o, tt, &c, &tool, &in_hand, &segment);
+        bool same = false;
+        for (const auto& [sc, stool, sheld] : seen) {
+          same = same || (SameConfig(sc, c) && stool == tool && sheld == in_hand);
+        }
+        if (!same) {
+          seen.emplace_back(c, tool, in_hand);
+          Pose p;
+          p.data = scene_->MakeData();
+          scene_->AllAtWait(p.data.get());
+          scene_->SetPose(p.data.get(), o, ToPose(c));
+          p.query = std::make_unique<PairQuery>(*scene_, a, ArmSet(a, job.tool, job.held),
+                                                ArmObstacles(o, tool, in_hand));
+          poses.push_back(std::move(p));
+        }
+        if (tt >= w1) break;
+      }
+      follow_free_ = [&](const Config& c) {
+        for (Pose& p : poses) {
+          scene_->SetPose(p.data.get(), a, ToPose(c));
+          p.query->Place(p.data.get());
+          if (p.query->Closer(p.data.get(), apart)) return false;
+        }
+        return true;
+      };
+      DataPtr jd = scenes_[job.stage]->MakeData();
+      job.note.clear();
+      job.path.clear();
+      job.found = false;
+      job.queries = 0;
+      PlanOne(job, jd.get(), kFollowBudgets);
+      follow_free_ = nullptr;
+      result_.queries += job.queries;
+      if (!job.found) {
+        why = Fmt("move to %s not found against %d poses of %s: %s", job.to_label.c_str(),
+                  static_cast<int>(poses.size()), owner.c_str(), job.note.c_str());
+        break;
+      }
+      const double shift = sg.t0 + job.planned_s + f_.settle_s - sg.t1;
+      sg.path = job.path;
+      sg.planned_s = job.planned_s;
+      sg.queries = job.queries;
+      sg.budget = job.budget;
+      sg.t1 += shift;
+      for (size_t g = job.segment + 1; g < nb.segs.size(); ++g) {
+        nb.segs[g].t0 += shift;
+        nb.segs[g].t1 += shift;
+      }
+    }
+    if (why.empty()) {
+      const Conflict c = Check(a, nb, s, d);
+      if (c.any) {
+        why = Fmt("found; the check fails: %s at %.4f m at %.2f s (%s, with %s)",
+                  scene_->PairText(c.nearest).c_str(), c.nearest.distance, c.t,
+                  c.my_kind.c_str(), scene_->arm(c.other).use->name.c_str());
+      }
+    }
+    if (debug) {
+      std::fprintf(stderr, "follow:   start %.2f s (%.2f s earlier): %s\n", s, held - s,
+                   why.empty() ? "placed" : why.c_str());
+    }
+    if (!why.empty()) continue;
+    if (debug) {
+      // The least distance to the owner over the block, every sample_s.
+      double least = 1e9, at = 0.0;
+      const double end = s + nb.segs.back().t1;
+      size_t g = 0;
+      for (double t = s; t < end; t += f_.sample_s) {
+        while (g + 1 < nb.segs.size() && t - s >= nb.segs[g].t1) ++g;
+        const Segment& sg = nb.segs[g];
+        Config oc{};
+        std::string tool, in_hand;
+        int segment = -1;
+        StateAt(o, t, &oc, &tool, &in_hand, &segment);
+        scene_->SetPose(d, a, ToPose(ConfigAt(sg, motions_[a], f_, t - s)));
+        scene_->SetPose(d, o, ToPose(oc));
+        mj_kinematics(&scene_->model(), d);
+        const Nearest nn = scene_->LeastDistance(d, ArmSet(a, sg.tool, sg.held),
+                                                 ArmObstacles(o, tool, in_hand), 1.0);
+        if (nn.distance < least) {
+          least = nn.distance;
+          at = t;
+        }
+      }
+      std::fprintf(stderr, "follow:   least to %s %.4f m at %.2f s\n", owner.c_str(), least, at);
+    }
+    if (!own_segs_.count(bi)) own_segs_[bi] = b.segs;
+    b.segs = nb.segs;
+    return s;
+  }
+  return -1.0;
+}
+
 bool Planner::Schedule() {
   const int n = scene_->ArmCount();
   rows_.assign(n, {});
@@ -1509,6 +1706,12 @@ bool Planner::Schedule() {
         }
         s += kShiftS;
       }
+      // follow_owner: a block held for an owner tries its moves planned
+      // against the owner's timed poses, from its earliest start on.
+      if (layout_.follow_owner && !conflict.any && s > c.ready) {
+        const double earlier = Follow(c.arm, c.block, c.ready, s, d.get());
+        if (earlier >= 0.0) s = earlier;
+      }
       const std::string me = scene_->arm(c.arm).use->name;
       const BayStep& st = report_.steps[b.step_index];
       if (!conflict.any) {
@@ -1564,6 +1767,7 @@ bool Planner::Schedule() {
           rows_[blocks_[k].arm].segments.resize(undo_[k].first);
           state_[blocks_[k].arm] = undo_[k].second;
           blocks_[k].placed = false;
+          Unfollow(k);
         }
         blocks_[last].after = yield_to;
         continue;
@@ -1660,6 +1864,7 @@ bool Planner::Schedule() {
 
 // Takes back every placed block, for another schedule.
 void Planner::ResetSchedule() {
+  while (!own_segs_.empty()) Unfollow(own_segs_.begin()->first);
   for (Block& b : blocks_) {
     b.placed = false;
     b.after = -1;
@@ -1707,7 +1912,9 @@ bool Planner::ScheduleSlowed() {
     std::vector<std::string> faults;
   };
   const Kept kept{rows_, state_, events_, blocks_, placed_order_, undo_, yielded_, result_.faults};
-  // Unslowed, for the order.
+  // Unslowed, for the order (blocks with their own moves).
+  const std::map<int, std::vector<Segment>> kept_own = own_segs_;
+  while (!own_segs_.empty()) Unfollow(own_segs_.begin()->first);
   swap_segs();
   ResetSchedule();
   const bool plain = Schedule();
@@ -1731,6 +1938,7 @@ bool Planner::ScheduleSlowed() {
       if (t < blocks_[k].start) release[k] += more;
     }
   }
+  while (!own_segs_.empty()) Unfollow(own_segs_.begin()->first);
   swap_segs();
   bool third = false;
   if (plain && order.size() == kept.order.size()) {
@@ -1755,6 +1963,7 @@ bool Planner::ScheduleSlowed() {
   undo_ = kept.undo;
   yielded_ = kept.yielded;
   result_.faults = kept.faults;
+  own_segs_ = kept_own;
   return first;
 }
 

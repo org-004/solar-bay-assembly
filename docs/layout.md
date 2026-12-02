@@ -903,6 +903,27 @@ it), at 0.001 s 449 s on a core shared with the host; at all three the least is 
 arm C link 3 to holder stand 8's saddle, step 143, t 305.63 s) and no sample is below 0.015 m
 (0 of 1,125,819 samples at 0.001 s).
 
+### `follow_owner`: a borrower planned against the owner's timed motion (run 082, branch only)
+
+An optional boolean on a flat rack base, `"follow_owner": true`. Moves are planned with the
+other arms at their wait poses (`AllAtWait`), and the scheduler then holds a block until its
+timed check passes; a pin arm that borrows a hole of a module another arm still works on (the
+owner) therefore waits for the owner to leave. With the field, when the scheduler would hold a
+hole step's block, and the arm in its way at its earliest start is at a hole step of the same
+module, `Planner::Follow` (`src/layout_plan.cc`) first finds the earliest start of the block's
+fixed part (approach, work, retreat) that the timed check allows, then plans the block's move
+again, for starts from the earliest in steps of 0.5 s before the hold, with the owner at each of
+its different timed poses over the move's window (every 0.05 s) as obstacles at once, besides the
+world it was planned in (budgets 5,000 and 40,000). The first start whose block passes the
+scheduler's timed check is placed, its segments replaced (taken back with the schedule). The
+verifier is unchanged. Without the field, or false, nothing of this runs and every plan is as
+before. `PLAN_DEBUG=1` prints each try (`follow:` lines).
+
+Run 082 on `..._borrowed_early_last6_b4` (B's borrowed swage 6/1, held 12.5 s for C in bays 0
+and 1): the fixed part at 6/1 can start at most 0.75 s before the hold, and no move against C's
+poses was found for any start (its goal, the approach to 6/1, is within 0.018 m of C's poses in
+the window). The field is therefore not on `main`; see `tools/r1_082/README.md`.
+
 ## The form for two racks and for stages
 
 Since run 020 a layout may stand on two 20 ft flat racks and may work the tube in stages.

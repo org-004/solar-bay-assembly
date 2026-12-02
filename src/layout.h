@@ -264,6 +264,14 @@ struct Layout {
   // sample_s and the verifier replays it at the plan's figure, so a smaller
   // one sees dips between the default's samples (run 076). Without it, 0.05.
   std::optional<double> sample_s;
+  // "follow_owner" (optional, flat rack bases only; run 082): a pin arm's
+  // hole step that the scheduler would hold for another arm working on the
+  // same module (the owner) has its move into the module planned again
+  // against the owner's timed poses over the move's window, and is placed
+  // at the first start, earlier than the hold, at which the scheduler's timed
+  // check passes. Without it, or false, moves are planned only with the
+  // other arms at their wait poses and plans are unchanged.
+  bool follow_owner = false;
   std::optional<std::string> first_bay_early;  // Its basis; optional (src/layout_bays.h).
   std::string next_bay_fill;  // The arm it names; empty without it (src/layout_bays.h).
 };

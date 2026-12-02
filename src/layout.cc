@@ -62,7 +62,7 @@ Layout ReadLayout(const Json& j) {
             "arms", "pallets", "stocks", "strap_bolts_from", "tube_in", "bay_out", "work", "rail_order", "items"},
            {"order", "staging", "retreat_legs", "path_tries", "plan_seed", "torque_limit_scale",
             "bay_out_when_clear", "first_bay_early", "next_bay_fill", "swage_after_pins", "borrowed_last",
-            "borrowed_after", "sample_s"});
+            "borrowed_after", "sample_s", "follow_owner"});
   } else {
     throw LayoutError("base", "is \"container\", \"flat_rack\" or "
                               "\"two_flat_racks\", not \"" +
@@ -229,6 +229,9 @@ Layout ReadLayout(const Json& j) {
   }
   if (j.contains("swage_after_pins")) {  // src/layout.h
     l.swage_after_pins = Bool(j.at("swage_after_pins"), "swage_after_pins");
+  }
+  if (j.contains("follow_owner")) {  // src/layout.h
+    l.follow_owner = Bool(j.at("follow_owner"), "follow_owner");
   }
   if (j.contains("borrowed_last")) {  // src/layout.h
     l.borrowed_last = Bool(j.at("borrowed_last"), "borrowed_last");

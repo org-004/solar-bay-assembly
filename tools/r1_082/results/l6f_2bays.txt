@@ -1,0 +1,55 @@
+follow: pin_arm_b step 153 (swage 6/1) ready 344.38 s, held to 356.88 s by pin_arm_c (pin_arm_b_arm_link_3_collision to pin_arm_c_arm_link_1_collision at 347.20 s, 0.0128 m)
+follow:   after its move the block may run from 359.81 s (0.75 s earlier than held)
+follow:   start 344.38 s (12.50 s earlier): move to swage 6/1 approach not found against 51 poses of pin_arm_c: goal not free against the owner
+follow:   start 344.88 s (12.00 s earlier): move to swage 6/1 approach not found against 41 poses of pin_arm_c: goal not free against the owner
+follow:   start 345.38 s (11.50 s earlier): move to swage 6/1 approach not found against 31 poses of pin_arm_c: goal not free against the owner
+follow:   start 345.88 s (11.00 s earlier): move to swage 6/1 approach not found against 21 poses of pin_arm_c: goal not free against the owner
+follow:   start 346.38 s (10.50 s earlier): move to swage 6/1 approach not found against 26 poses of pin_arm_c: goal not free against the owner
+follow:   start 346.88 s (10.00 s earlier): move to swage 6/1 approach not found against 26 poses of pin_arm_c: goal not free against the owner
+follow:   start 347.38 s (9.50 s earlier): move to swage 6/1 approach not found against 31 poses of pin_arm_c: goal not free against the owner
+follow:   start 347.88 s (9.00 s earlier): move to swage 6/1 approach not found against 41 poses of pin_arm_c: goal not free against the owner
+follow:   start 348.38 s (8.50 s earlier): move to swage 6/1 approach not found against 51 poses of pin_arm_c: goal not free against the owner
+follow:   start 348.88 s (8.00 s earlier): move to swage 6/1 approach not found against 56 poses of pin_arm_c: goal not free against the owner
+follow:   start 349.38 s (7.50 s earlier): move to swage 6/1 approach not found against 66 poses of pin_arm_c: goal not free against the owner
+follow:   start 349.88 s (7.00 s earlier): move to swage 6/1 approach not found against 69 poses of pin_arm_c: goal not free against the owner
+follow:   start 350.38 s (6.50 s earlier): move to swage 6/1 approach not found against 63 poses of pin_arm_c: goal not free against the owner
+follow:   start 350.88 s (6.00 s earlier): move to swage 6/1 approach not found against 53 poses of pin_arm_c: goal not free against the owner
+follow:   start 351.38 s (5.50 s earlier): move to swage 6/1 approach not found against 43 poses of pin_arm_c: goal not free against the owner
+follow:   start 351.88 s (5.00 s earlier): move to swage 6/1 approach not found against 33 poses of pin_arm_c: goal not free against the owner
+follow:   start 352.38 s (4.50 s earlier): move to swage 6/1 approach not found against 23 poses of pin_arm_c: goal not free against the owner
+follow:   start 352.88 s (4.00 s earlier): move to swage 6/1 approach not found against 26 poses of pin_arm_c: goal not free against the owner
+follow:   start 353.38 s (3.50 s earlier): move to swage 6/1 approach not found against 26 poses of pin_arm_c: goal not free against the owner
+follow:   start 353.88 s (3.00 s earlier): move to swage 6/1 approach not found against 29 poses of pin_arm_c: goal not free against the owner
+follow:   start 354.38 s (2.50 s earlier): move to swage 6/1 approach not found against 39 poses of pin_arm_c: goal not free against the owner
+follow:   start 354.88 s (2.00 s earlier): move to swage 6/1 approach not found against 49 poses of pin_arm_c: goal not free against the owner
+follow:   start 355.38 s (1.50 s earlier): move to swage 6/1 approach not found against 59 poses of pin_arm_c: goal not free against the owner
+follow:   start 355.88 s (1.00 s earlier): move to swage 6/1 approach not found against 69 poses of pin_arm_c: goal not free against the owner
+follow:   start 356.38 s (0.50 s earlier): move to swage 6/1 approach not found against 79 poses of pin_arm_c: goal not free against the owner
+follow: pin_arm_b step 153 (swage 6/1) ready 343.16 s, held to 355.66 s by pin_arm_c (pin_arm_b_arm_link_3_collision to pin_arm_c_arm_link_1_collision at 346.00 s, 0.0057 m)
+follow:   after its move the block may run from 358.59 s (0.75 s earlier than held)
+follow:   start 343.16 s (12.50 s earlier): move to swage 6/1 approach not found against 51 poses of pin_arm_c: goal not free against the owner
+follow:   start 343.66 s (12.00 s earlier): move to swage 6/1 approach not found against 41 poses of pin_arm_c: goal not free against the owner
+follow:   start 344.16 s (11.50 s earlier): move to swage 6/1 approach not found against 31 poses of pin_arm_c: goal not free against the owner
+follow:   start 344.66 s (11.00 s earlier): move to swage 6/1 approach not found against 21 poses of pin_arm_c: goal not free against the owner
+follow:   start 345.16 s (10.50 s earlier): move to swage 6/1 approach not found against 26 poses of pin_arm_c: goal not free against the owner
+follow:   start 345.66 s (10.00 s earlier): move to swage 6/1 approach not found against 26 poses of pin_arm_c: goal not free against the owner
+follow:   start 346.16 s (9.50 s earlier): move to swage 6/1 approach not found against 31 poses of pin_arm_c: goal not free against the owner
+follow:   start 346.66 s (9.00 s earlier): move to swage 6/1 approach not found against 41 poses of pin_arm_c: goal not free against the owner
+follow:   start 347.16 s (8.50 s earlier): move to swage 6/1 approach not found against 51 poses of pin_arm_c: goal not free against the owner
+follow:   start 347.66 s (8.00 s earlier): move to swage 6/1 approach not found against 56 poses of pin_arm_c: goal not free against the owner
+follow:   start 348.16 s (7.50 s earlier): move to swage 6/1 approach not found against 66 poses of pin_arm_c: goal not free against the owner
+follow:   start 348.66 s (7.00 s earlier): move to swage 6/1 approach not found against 69 poses of pin_arm_c: goal not free against the owner
+follow:   start 349.16 s (6.50 s earlier): move to swage 6/1 approach not found against 63 poses of pin_arm_c: goal not free against the owner
+follow:   start 349.66 s (6.00 s earlier): move to swage 6/1 approach not found against 53 poses of pin_arm_c: goal not free against the owner
+follow:   start 350.16 s (5.50 s earlier): move to swage 6/1 approach not found against 43 poses of pin_arm_c: goal not free against the owner
+follow:   start 350.66 s (5.00 s earlier): move to swage 6/1 approach not found against 33 poses of pin_arm_c: goal not free against the owner
+follow:   start 351.16 s (4.50 s earlier): move to swage 6/1 approach not found against 23 poses of pin_arm_c: goal not free against the owner
+follow:   start 351.66 s (4.00 s earlier): move to swage 6/1 approach not found against 26 poses of pin_arm_c: goal not free against the owner
+follow:   start 352.16 s (3.50 s earlier): move to swage 6/1 approach not found against 26 poses of pin_arm_c: goal not free against the owner
+follow:   start 352.66 s (3.00 s earlier): move to swage 6/1 approach not found against 29 poses of pin_arm_c: goal not free against the owner
+follow:   start 353.16 s (2.50 s earlier): move to swage 6/1 approach not found against 39 poses of pin_arm_c: goal not free against the owner
+follow:   start 353.66 s (2.00 s earlier): move to swage 6/1 approach not found against 49 poses of pin_arm_c: goal not free against the owner
+follow:   start 354.16 s (1.50 s earlier): move to swage 6/1 approach not found against 59 poses of pin_arm_c: goal not free against the owner
+follow:   start 354.66 s (1.00 s earlier): move to swage 6/1 approach not found against 69 poses of pin_arm_c: goal not free against the owner
+follow:   start 355.16 s (0.50 s earlier): move to swage 6/1 approach not found against 79 poses of pin_arm_c: goal not free against the owner
+exit 143 seconds 260
