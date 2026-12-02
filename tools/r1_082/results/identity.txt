@@ -1,0 +1,1 @@
+l6_new_off (no field, run 082's binary) vs l6_bay1base (run 080's code), one bay seed 1: plan JSON byte-identical, sha256 prefix dea8981f606d6d48
