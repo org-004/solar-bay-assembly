@@ -125,7 +125,7 @@
       "what": "Programs with a main for the hardware and the new cell: gen_bay, print_bay, check_layout, plan_layout, score_layout and the layout's viewer.",
       "frozen": false,
       "namespaces": ["cell"],
-      "files": ["src/gen_bay.cc", "src/print_bay.cc", "src/check_layout.cc", "src/plan_layout.cc", "src/view_layout.cc", "src/torque_demand.cc",
+      "files": ["src/gen_bay.cc", "src/print_bay.cc", "src/check_layout.cc", "src/plan_layout.cc", "src/view_layout.cc", "src/torque_demand.cc", "tools/clearance/clearance_dips.cc",
                 "src/score_layout.cc"],
       "may_include": ["base", "planning", "hardware", "layout", "viewer", "physics"],
       "outside": ["eigen", "mujoco"]

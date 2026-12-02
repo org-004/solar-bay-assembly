@@ -43,6 +43,42 @@ std::string Fmt(const char* format, ...) {
   return buffer;
 }
 
+Frame BodyFrame(const mjData& d, int body) {
+  Frame f;
+  f.p = Eigen::Map<const Eigen::Vector3d>(d.xpos + 3 * body);
+  f.r = Eigen::Map<const Eigen::Matrix<double, 3, 3, Eigen::RowMajor>>(d.xmat + 9 * body);
+  return f;
+}
+
+// Puts free body `body` at body `at`'s pose and welds it to `tool` there,
+// with the anchor at site `tip`, as src/suction.cc binds its weld.
+void PlaceAndWeld(mjModel* m, mjData* d, int body, int at, int tool, int tip, int weld) {
+  const int q = m->jnt_qposadr[m->body_jntadr[body]];
+  const int v = m->jnt_dofadr[m->body_jntadr[body]];
+  for (int i = 0; i < 3; ++i) d->qpos[q + i] = d->xpos[3 * at + i];
+  for (int i = 0; i < 4; ++i) d->qpos[q + 3 + i] = d->xquat[4 * at + i];
+  for (int i = 0; i < 6; ++i) d->qvel[v + i] = 0.0;
+  mj_forward(m, d);
+  const Frame t = BodyFrame(*d, tool);
+  const Frame f = BodyFrame(*d, body);
+  const Eigen::Vector3d p = Eigen::Map<const Eigen::Vector3d>(d->site_xpos + 3 * tip);
+  const Eigen::Vector3d in_free = f.r.transpose() * (p - f.p);
+  const Eigen::Vector3d in_tool = t.r.transpose() * (p - t.p);
+  const Eigen::Quaterniond rel(Eigen::Matrix3d(t.r.transpose() * f.r));
+  mjtNum* e = m->eq_data + mjNEQDATA * weld;
+  for (int i = 0; i < 3; ++i) {
+    e[i] = in_free[i];
+    e[3 + i] = in_tool[i];
+  }
+  e[6] = rel.w();
+  e[7] = rel.x();
+  e[8] = rel.y();
+  e[9] = rel.z();
+  e[11] = 0;
+  d->eq_active[weld] = 1;
+  mj_forward(m, d);
+}
+
 double Clamp(double v, double lo, double hi) { return std::max(lo, std::min(hi, v)); }
 
 void Widen(PhysicsFigures* into, const PhysicsFigures& f) {
