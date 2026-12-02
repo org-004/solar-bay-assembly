@@ -134,6 +134,45 @@ TEST(Committed, PassesTheVerifier) {
               r.wait_s, static_cast<long long>(r.queries));
 }
 
+// Clearance between the plan's own samples: the committed plan replayed at a
+// reference interval much finer than its sample_s, the probe of
+// //:clearance_dips (docs/layout.md, sample_s), with every distance the
+// verifier measures at every sample looked at. No sample of a pair not near
+// by design may be below the plan's clearance (0.015 m): the test above holds
+// the plan at its own samples, this one between them.
+TEST(Committed, HoldsItsClearanceBetweenItsSamples) {
+  NEED_COMMITTED(c);
+  constexpr double kReferenceS = 0.002;
+  ASSERT_LT(kReferenceS, c.plan.figures.sample_s);
+  const double clearance = c.plan.figures.clearance_m;
+  Closest least;
+  long samples = 0, below = 0;
+  VerifyOptions o;
+  o.edges = false;
+  o.sample_s = kReferenceS;
+  o.on_sample = [&](double t, const std::vector<Closest>& measured) {
+    ++samples;
+    bool any = false;
+    for (const Closest& m : measured) {
+      if (m.by_design) continue;
+      any = any || m.distance < clearance;
+      if (m.distance < least.distance) {
+        least = m;
+        least.t = t;
+      }
+    }
+    if (any) ++below;
+  };
+  const VerifyReport r =
+      VerifyPlan(c.layout, ModelPaths::FromEnvironment(), c.plan, c.sha256, o);
+  std::printf("at %g s: %ld samples, %ld below %.3f m; least %.6f m at step %d, t %.3f: %s to %s\n",
+              kReferenceS, samples, below, clearance, least.distance, least.step, least.t,
+              least.a.c_str(), least.b.c_str());
+  EXPECT_GT(samples, static_cast<long>(c.plan.bay_planned_s / kReferenceS));
+  EXPECT_EQ(below, 0);
+  EXPECT_GE(least.distance, clearance);
+}
+
 TEST(Committed, AnotherLayoutFileIsRefused) {
   NEED_COMMITTED(c);
   const VerifyReport r = VerifyPlan(c.layout, ModelPaths::FromEnvironment(), c.plan,

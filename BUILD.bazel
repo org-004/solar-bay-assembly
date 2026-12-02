@@ -2170,6 +2170,7 @@ cc_library(
         "src/layout_bays.h",
         "src/layout_clear_out.h",
         "src/layout_plan.h",
+        "src/layout_plan_data.h",
         "src/layout_plan_stages.h",
         "src/layout_report_file.h",
         "src/layout_torque.h",
@@ -2230,6 +2231,20 @@ cc_binary(
         ":layout_check",
         ":layout_margins",
         ":layout_model",
+        ":layout_plan",
+    ],
+)
+
+# The clearance probe: the verifier's clearance at another sample interval
+# (docs/layout.md, sample_s). It changes no committed file.
+#   bazel run --config=opt //:clearance_dips -- <name> <interval s> [<from s> <to s>]
+cc_binary(
+    name = "clearance_dips",
+    srcs = ["tools/clearance/clearance_dips.cc"],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES,
+    env = LAYOUT_ENV | {"PLAN_DIR": "plans"},
+    deps = [
+        ":layout",
         ":layout_plan",
     ],
 )
@@ -2485,9 +2500,14 @@ cc_library(
     name = "physics_run",
     srcs = [
         "src/physics_bay.cc",
+        "src/physics_frames.cc",
         "src/physics_run.cc",
+        "src/physics_text.cc",
     ],
-    hdrs = ["src/physics_run.h"],
+    hdrs = [
+        "src/physics_frames.h",
+        "src/physics_run.h",
+    ],
     deps = [
         ":arm",
         ":arm_follower",
@@ -2589,7 +2609,10 @@ cc_test(
 # (src/scorecard.h, docs/scorecard.md).
 cc_library(
     name = "scorecard",
-    srcs = ["src/scorecard.cc"],
+    srcs = [
+        "src/scorecard.cc",
+        "src/scorecard_file.cc",
+    ],
     hdrs = ["src/scorecard.h"],
     deps = [
         ":flat_rack",

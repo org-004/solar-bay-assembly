@@ -885,6 +885,24 @@ run 077; `plan_layout --margins` prints the plan's figure (`# figures: sample_s`
 `tests/plan_seed_test.cc` (`SampleS.*`) shows the field read, refused out of range and carried
 into a plan's figures.
 
+**The clearance probe** (run 079, from run 076): `//:clearance_dips` replays a committed plan
+with the verifier at another sample interval, without planning or changing anything, and
+prints the least clearance over the whole plan (pair, step and instant), the number of samples
+with a pair below the plan's clearance, and each step's least. Build and run it with
+`bazel build --config=opt //:clearance_dips` and
+`bazel run --config=opt //:clearance_dips -- <layout name> <interval s> [<from s> <to s>]`,
+for example `-- ..._pallet_near_borrowed_early 0.001`; the opening comment of
+`tools/clearance/clearance_dips.cc` lists its output and environment variables. It drives
+`VerifyOptions::sample_s` (0: the plan's own figure) and `VerifyOptions::on_sample`
+(`src/layout_plan.h`), whose defaults leave every replay as before.
+`plan_replay_committed_test` (`Committed.HoldsItsClearanceBetweenItsSamples`) replays the
+chosen version's committed plan this way at 0.002 s and fails if any sample is below 0.015 m.
+Run 079 on v25's committed plan (seed 1, `sample_s` 0.01), each replay on one core: at 0.005 s
+48 s, at 0.002 s 119 s (the test's interval; 0.001 s took over 150 s, so the test does not use
+it), at 0.001 s 449 s on a core shared with the host; at all three the least is 0.015953 m (pin
+arm C link 3 to holder stand 8's saddle, step 143, t 305.63 s) and no sample is below 0.015 m
+(0 of 1,125,819 samples at 0.001 s).
+
 ## The form for two racks and for stages
 
 Since run 020 a layout may stand on two 20 ft flat racks and may work the tube in stages.

@@ -26,6 +26,7 @@
 #include "src/layout_check.h"
 #include "src/layout_scene.h"
 #include "src/mj_handles.h"
+#include "src/physics_frames.h"
 #include "src/suction.h"
 
 namespace cell::layout {
@@ -42,89 +43,11 @@ std::string Fmt(const char* format, ...) {
   return buffer;
 }
 
-// A rigid pose in the world.
-struct Frame {
-  Eigen::Vector3d p = Eigen::Vector3d::Zero();
-  Eigen::Matrix3d r = Eigen::Matrix3d::Identity();
-};
-
 Frame BodyFrame(const mjData& d, int body) {
   Frame f;
   f.p = Eigen::Map<const Eigen::Vector3d>(d.xpos + 3 * body);
   f.r = Eigen::Map<const Eigen::Matrix<double, 3, 3, Eigen::RowMajor>>(d.xmat + 9 * body);
   return f;
-}
-
-Frame SiteFrame(const mjData& d, int site) {
-  Frame f;
-  f.p = Eigen::Map<const Eigen::Vector3d>(d.site_xpos + 3 * site);
-  f.r = Eigen::Map<const Eigen::Matrix<double, 3, 3, Eigen::RowMajor>>(d.site_xmat + 9 * site);
-  return f;
-}
-
-// The distance and the angle between two frames, in mm and degrees.
-std::pair<double, double> FrameError(const Frame& a, const Frame& b) {
-  const Eigen::AngleAxisd turn(Eigen::Matrix3d(a.r.transpose() * b.r));
-  return {(a.p - b.p).norm() * 1e3, std::abs(turn.angle()) * kRadToDeg};
-}
-
-// The same for a module, whose shape and holes are the same turned half
-// round about its normal (src/bay_model.cc: every geom of side a has its
-// twin on side b, and the four holes lie symmetric about the centre): a
-// module held or set that way round is where the plan has it. The smaller
-// of the two errors.
-std::pair<double, double> ModuleError(const Frame& a, const Frame& b) {
-  Frame turned = a;
-  turned.r = a.r * Eigen::Matrix3d(Eigen::AngleAxisd(std::numbers::pi, Eigen::Vector3d::UnitZ()));
-  const std::pair<double, double> one = FrameError(a, b);
-  const std::pair<double, double> two = FrameError(turned, b);
-  return two.second < one.second ? two : one;
-}
-
-// Moves every geom of `geoms` by the motion that takes body frame `from`
-// to `to`, in the data's world poses (after kinematics).
-void MoveGeoms(mjData* d, const std::vector<int>& geoms, const Frame& from,
-               const Frame& to) {
-  const Eigen::Matrix3d r = to.r * from.r.transpose();
-  const Eigen::Vector3d t = to.p - r * from.p;
-  for (int g : geoms) {
-    Eigen::Map<Eigen::Vector3d> p(d->geom_xpos + 3 * g);
-    Eigen::Map<Eigen::Matrix<double, 3, 3, Eigen::RowMajor>> m(d->geom_xmat + 9 * g);
-    const Eigen::Vector3d np = r * Eigen::Vector3d(p) + t;
-    const Eigen::Matrix3d nm = r * Eigen::Matrix3d(m);
-    p = np;
-    m = nm;
-  }
-}
-
-double Clamp(double v, double lo, double hi) { return std::max(lo, std::min(hi, v)); }
-
-void Widen(PhysicsFigures* into, const PhysicsFigures& f) {
-  into->joint_error_mrad = std::max(into->joint_error_mrad, f.joint_error_mrad);
-  into->track_error_mm = std::max(into->track_error_mm, f.track_error_mm);
-  if (f.frame_error_mm > into->frame_error_mm) into->frame_error_mm = f.frame_error_mm;
-  into->frame_error_deg = std::max(into->frame_error_deg, f.frame_error_deg);
-  into->frame_is_module = into->frame_is_module || f.frame_is_module;
-  if (f.clearance_m < into->clearance_m) {
-    into->clearance_m = f.clearance_m;
-    into->clearance_pair = f.clearance_pair;
-    into->clearance_t = f.clearance_t;
-  }
-  into->plan_clearance_m = std::min(into->plan_clearance_m, f.plan_clearance_m);
-  for (int j = 0; j < 7; ++j) {
-    into->torque_ratio[j] = std::max(into->torque_ratio[j], f.torque_ratio[j]);
-  }
-}
-
-// A rail set's model holds the rail twice: as the arm's held rail, fixed
-// to the tool for the checker's figures, and as the free carried_rail. The
-// held one is given no mass, so that the arm carries one rail's.
-void ZeroHeldRail(mjModel* m, mjData* d, const std::string& body) {
-  const int b = mj_name2id(m, mjOBJ_BODY, body.c_str());
-  if (b < 0) return;
-  m->body_mass[b] = 0.0;
-  for (int i = 0; i < 3; ++i) m->body_inertia[3 * b + i] = 0.0;
-  mj_setConst(m, d);
 }
 
 // Puts free body `body` at body `at`'s pose and welds it to `tool` there,
@@ -154,6 +77,25 @@ void PlaceAndWeld(mjModel* m, mjData* d, int body, int at, int tool, int tip, in
   e[11] = 0;
   d->eq_active[weld] = 1;
   mj_forward(m, d);
+}
+
+double Clamp(double v, double lo, double hi) { return std::max(lo, std::min(hi, v)); }
+
+void Widen(PhysicsFigures* into, const PhysicsFigures& f) {
+  into->joint_error_mrad = std::max(into->joint_error_mrad, f.joint_error_mrad);
+  into->track_error_mm = std::max(into->track_error_mm, f.track_error_mm);
+  if (f.frame_error_mm > into->frame_error_mm) into->frame_error_mm = f.frame_error_mm;
+  into->frame_error_deg = std::max(into->frame_error_deg, f.frame_error_deg);
+  into->frame_is_module = into->frame_is_module || f.frame_is_module;
+  if (f.clearance_m < into->clearance_m) {
+    into->clearance_m = f.clearance_m;
+    into->clearance_pair = f.clearance_pair;
+    into->clearance_t = f.clearance_t;
+  }
+  into->plan_clearance_m = std::min(into->plan_clearance_m, f.plan_clearance_m);
+  for (int j = 0; j < 7; ++j) {
+    into->torque_ratio[j] = std::max(into->torque_ratio[j], f.torque_ratio[j]);
+  }
 }
 
 }  // namespace
@@ -921,63 +863,6 @@ PhysicsResult RunPhysics(const Layout& layout, const Plan& plan,
                      (options.rail >= 0 ? " --rail " + std::to_string(options.rail) : "") +
                      " --write";
   return r;
-}
-
-std::string PhysicsText(const PhysicsResult& r) {
-  if (!r.ok) return "run_physics: " + r.error + "\n";
-  if (r.rail >= 0) return PhysicsRailText(r);
-  std::string t;
-  const PhysicsRecord& rec = r.record;
-  const PhysicsTake& one = rec.takes.front();
-  t += Fmt("layout %s, arm %s: module %d (module_take %d), steps %d and %d\n",
-           r.layout.c_str(), r.arm.c_str(), r.module, r.take, r.take_step, r.set_step);
-  t += Fmt("plan %s, layout %s\n", rec.plan_sha256.substr(0, 12).c_str(),
-           rec.layout_sha256.substr(0, 12).c_str());
-  t += Fmt("grip: tool tip %.4f mm from the glass\n", r.grip_offset_mm);
-  t += "\nsegments (plan time; errors against the plan; clearance in physics and in the plan)\n";
-  t += Fmt("%5s %-9s %10s %10s %9s %9s %9s %9s %10s %10s  %s\n", "step", "kind", "t0_s",
-           "t1_s", "joint_mrad", "track_mm", "frame_mm", "frame_deg", "phys_m", "plan_m",
-           "least pair in physics");
-  auto row = [&](const PhysicsFigures& f, const char* kind) {
-    return Fmt("%5d %-9s %10.3f %10.3f %9.4f %9.4f %9.4f %9.4f %10.6f %10.6f  %s%s\n", f.step,
-               kind, f.t0, f.t1, f.joint_error_mrad, f.track_error_mm, f.frame_error_mm,
-               f.frame_error_deg, f.clearance_m, f.plan_clearance_m, f.clearance_pair.c_str(),
-               f.frame_is_module ? " [module frame]" : "");
-  };
-  for (const PhysicsFigures& f : r.segments) t += row(f, f.kind.c_str());
-  t += row(r.settle, "settle");
-  t += "\npeak torque over its limit (joints 1-6, track)\n";
-  for (const PhysicsFigures& f : r.steps) {
-    t += Fmt("  step %d:", f.step);
-    for (int j = 0; j < 7; ++j) t += Fmt(" %.3f", f.torque_ratio[j]);
-    t += "\n";
-  }
-  t += "\nsteps\n";
-  for (size_t i = 0; i < one.steps.size(); ++i) {
-    const PhysicsStep& s = one.steps[i];
-    t += Fmt("  step %d (%s, %s): %.6f to %.6f s, planned %.6f s\n", s.number, s.what.c_str(),
-             s.arm.c_str(), s.start_s, s.end_s, s.planned_s);
-    t += Fmt("    largest joint tracking error %.4f mrad, track %.4f mm\n",
-             s.max_joint_error_mrad, r.steps[i].track_error_mm);
-    t += Fmt("    largest Cartesian error %.4f mm, %.4f deg\n", s.max_frame_error_mm,
-             s.max_frame_error_deg);
-    t += Fmt("    least clearance in physics %.6f m at %.3f s (%s); the plan's %.6f m; "
-             "against %.3f m\n",
-             s.least_clearance_m, s.least_clearance_t, s.least_clearance_pair.c_str(),
-             s.plan_least_clearance_m, rec.clearance_m);
-  }
-  t += Fmt("\nset-down after release and settling: offset %.4f mm (across %.4f, along %.4f), "
-           "yaw %.4f deg, height %.4f mm; the gate %.1f mm and %.2f deg\n",
-           one.set_down.offset_mm, one.set_down.across_mm, one.set_down.along_mm,
-           one.set_down.yaw_deg, one.set_down.height_mm, rec.gate_offset_mm, rec.gate_yaw_deg);
-  t += "\nthe rule: a step counts when its least clearance in physics is at least clearance_m "
-       "and the module ends within the gate\n";
-  for (const PhysicsStep& s : one.steps) {
-    t += Fmt("  step %d: %s\n", s.number, s.counted ? "counts" : "does not count");
-  }
-  t += Fmt("counted %.6f s of one_bay_s %.6f s: physics_share %.6f\n", rec.counted_s,
-           r.one_bay_s, r.one_bay_s > 0.0 ? rec.counted_s / r.one_bay_s : 0.0);
-  return t;
 }
 
 }  // namespace cell::layout

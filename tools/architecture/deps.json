@@ -39,8 +39,8 @@
       "what": "The new cell: a layout as data, its model, its checks, its scene and distances, its planned and replayed motion, and its scorecard.",
       "frozen": false,
       "namespaces": ["cell", "cell::layout"],
-      "files": ["src/arm_catalog.h", "src/layout.*", "src/layout_rail_magazine.*", "src/layout_lookup.*", "src/layout_racks.*", "src/layout_read.*", "src/layout_parts.h", "src/layout_handles.cc", "src/layout_check.*", "src/layout_stages.*", "src/layout_stage_rows.*", "src/layout_sweep.*", "src/layout_model.*", "src/layout_plan.*",
-                "src/layout_replay.cc", "src/layout_plan_file.cc", "src/layout_report_file.*", "src/layout_bays.*", "src/layout_rows.*", "src/layout_scene.*", "src/scorecard.*",
+      "files": ["src/arm_catalog.h", "src/layout.*", "src/layout_rail_magazine.*", "src/layout_lookup.*", "src/layout_racks.*", "src/layout_read.*", "src/layout_parts.h", "src/layout_handles.cc", "src/layout_check.*", "src/layout_stages.*", "src/layout_stage_rows.*", "src/layout_sweep.*", "src/layout_model.*", "src/layout_plan.*", "src/layout_plan_data.h",
+                "src/layout_replay.cc", "src/layout_plan_file.cc", "src/layout_report_file.*", "src/layout_bays.*", "src/layout_rows.*", "src/layout_scene.*", "src/scorecard.*", "src/scorecard_file.cc",
                 "src/physics_record.*",
                 "src/layout_plan_stages.*", "src/layout_torque.*", "src/layout_margins.*", "src/layout_critical.*", "src/layout_clear_out.*", "tests/plan_replay_staged_test.cc",
                 "tests/layout_*_test.cc", "tests/plan_replay_test.cc", "tests/rail_magazine_test.cc", "tests/plan_replay_committed_test.cc",
@@ -116,7 +116,7 @@
       "what": "A layout's committed plan run in physics: the module arm on its servos (the arm's follower) carrying a module with the stand-in cell's suction weld, measured as the checker measures, and its program (ADR 0024).",
       "frozen": false,
       "namespaces": ["cell", "cell::layout"],
-      "files": ["src/physics_run.*", "src/physics_bay.cc", "src/run_physics.cc", "tests/physics_run_test.cc"],
+      "files": ["src/physics_run.*", "src/physics_frames.*", "src/physics_text.cc", "src/physics_bay.cc", "src/run_physics.cc", "tests/physics_run_test.cc"],
       "may_include": ["base", "planning", "hardware", "layout", "arm", "standin"],
       "outside": ["eigen", "mujoco"]
     },
@@ -125,7 +125,7 @@
       "what": "Programs with a main for the hardware and the new cell: gen_bay, print_bay, check_layout, plan_layout, score_layout and the layout's viewer.",
       "frozen": false,
       "namespaces": ["cell"],
-      "files": ["src/gen_bay.cc", "src/print_bay.cc", "src/check_layout.cc", "src/plan_layout.cc", "src/view_layout.cc", "src/torque_demand.cc",
+      "files": ["src/gen_bay.cc", "src/print_bay.cc", "src/check_layout.cc", "src/plan_layout.cc", "src/view_layout.cc", "src/torque_demand.cc", "tools/clearance/clearance_dips.cc",
                 "src/score_layout.cc"],
       "may_include": ["base", "planning", "hardware", "layout", "viewer", "physics"],
       "outside": ["eigen", "mujoco"]

@@ -518,10 +518,16 @@ class Result:
         self.rule_names = set()   # //:name of every rule
 
 
+def is_tool_source(path):
+    """A program's C++ source under tools/ (tools/clearance/clearance_dips.cc):
+    read for its includes and deps like a file under src/."""
+    return path.startswith("tools/") and path.endswith(".cc")
+
+
 def group_files(rules, files, r):
     groups = rules["groups"]
     for path in files:
-        if not path.startswith(("src/", "tests/")):
+        if not path.startswith(("src/", "tests/")) and not is_tool_source(path):
             continue
         if not path.endswith((".h", ".cc")):
             r.problems.append("%s: a file under src/ or tests/ that is neither .h nor .cc, "
@@ -619,7 +625,8 @@ def analyse(root=ROOT, rules=None, strict_items=False):
     # Files: includes, direction, outside libraries.
     header_graph = {}
     for path in r.files:
-        if not path.startswith(("src/", "tests/")) or not path.endswith((".h", ".cc")):
+        if not (path.startswith(("src/", "tests/")) or is_tool_source(path)) \
+                or not path.endswith((".h", ".cc")):
             continue
         incs = includes(read(root, path))
         r.file_includes[path] = incs
