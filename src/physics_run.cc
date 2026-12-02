@@ -143,7 +143,9 @@ struct PhysicsRun::Impl {
   bool hole_mode = false;
   struct HoleAim {
     int module = -1, hole = -1;
-    Eigen::Vector3d pos, z, b_in_module;
+    Eigen::Vector3d pos = Eigen::Vector3d::Zero();
+    Eigen::Vector3d z = Eigen::Vector3d::UnitZ();
+    Eigen::Vector3d b_in_module = Eigen::Vector3d::Zero();
   };
   std::map<int, HoleAim> aims;
   Frame designed_module;
