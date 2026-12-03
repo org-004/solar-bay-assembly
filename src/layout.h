@@ -286,10 +286,10 @@ std::vector<std::string> ListLayouts(const std::string& directory);
 std::string VersionsPath();
 
 // The direction whose chosen layout a program or a test uses when it names
-// none: the two-rack cell's, the one with a physics record (physics.md).
-// Each direction has its own chosen version (run 115); the rover cell names
-// its own, kRoverCellDirection.
-inline constexpr char kDefaultDirection[] = "two-20ft-flat-racks";
+// none: the retired 40 ft cell's (v25), the one with a physics record
+// (physics.md). Each direction has its own chosen version (run 115); the
+// rover cell names its own, kRoverCellDirection.
+inline constexpr char kDefaultDirection[] = "one-40ft-flat-rack";
 inline constexpr char kRoverCellDirection[] = "rover-cell";
 
 // The name of a direction's chosen layout: the stem of the layout path of
