@@ -62,10 +62,10 @@ int R1() {
 int Modes() {
   std::printf("R2: modes from ring-downs (Hz)\n");
   std::printf("bay first bending, clamped at hold_3/hold_7: %.3f (target 6.40 +-10%%)\n", fp::BayBendingHz());
-  std::printf("portal roll on tyres with the bay: %.3f (target 1.78 +-15%%)\n", fp::PortalRollHz());
-  std::printf("portal pitch on tyres with the bay: %.3f\n", fp::PortalPitchHz());
+  std::printf("portal roll on tyres with the bay: %.3f (shaped at 1.54; run 100 1.78)\n", fp::PortalRollHz());
+  std::printf("portal pitch on tyres with the bay: %.3f (shaped at 2.66)\n", fp::PortalPitchHz());
   std::printf("portal bounce on tyres with the bay: %.3f\n", fp::PortalModeHz("tyre_z"));
-  std::printf("overhangs opposite, relative to the span: %.3f\n", fp::BayModeHz(true, false));
+  std::printf("overhangs opposite, relative to the span: %.3f (shaped at 3.13)\n", fp::BayModeHz(true, false));
   return 0;
 }
 
@@ -78,8 +78,9 @@ void PrintPlacement(const char* label, const fp::Placement& p) {
   std::printf("  far point to seat %.1f mm, saddle carries %.2f of the bay, neck tilt at arrival %.2f deg\n",
               p.far_error_mm, p.saddle_share, p.neck_tilt_deg);
   std::printf("  residual after P2: bay %.3f mm, portal roll %.3f mm, portal pitch %.3f mm at the joint;"
-              " penetration %.3f mm; peak axial joint force in P6 %.0f N\n",
-              p.bay_residual_mm, p.portal_residual_mm, p.pitch_residual_mm, p.penetration_mm, p.peak_axial_n);
+              " penetration %.3f mm (limit c/4) in P%d.%d\n",
+              p.bay_residual_mm, p.portal_residual_mm, p.pitch_residual_mm, p.penetration_mm,
+              p.penetration_stage / 10, p.penetration_stage % 10);
   std::printf("  net axial joint force max %.0f N (limit %.0f) in P%d.%d\n", p.peak_axial_n, fp::kInsertForce,
               p.peak_axial_stage / 10, p.peak_axial_stage % 10);
   std::printf("  peak force X3 %.0f X7 %.0f Z3 %.0f Z7 %.0f Y %.0f N, roll %.0f N m; in P%d.%d P%d.%d P%d.%d P%d.%d "
