@@ -56,7 +56,7 @@ clone then failed step 2 on every push from b100420 on; the manager changed it t
 same day. The `architecture` job checks out with `fetch-depth: 0`, installs
 `clang-tidy-18` when the runner lacks it, and runs `tools/architecture/ci.sh --base`
 with the pull request's `origin/${{ github.base_ref }}` or, on a push,
-`${{ github.event.before }}`; by hand, or when that commit is missing, `--all`.
+`${{ github.event.before }}`; by hand, weekly, or when that commit is missing, `--all`.
 The test jobs need no change: each part's disk cache already
 reruns only the tests whose inputs changed, by the same graph.
 

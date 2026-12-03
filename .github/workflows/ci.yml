@@ -4,6 +4,10 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Once a week on main, clang-tidy over every unit: the pass of a push sees
+  # only the units it reaches (ADR 0027).
+  schedule:
+    - cron: "0 3 * * 0"
   # By hand, from the Actions page or `gh workflow run CI -f rerun_tests=true`.
   workflow_dispatch:
     inputs:
