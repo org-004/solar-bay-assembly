@@ -265,6 +265,16 @@ struct Layout {
   // so the planner, the verifier and the critical chain follow it. Without
   // it, or false, each arm works its steps in the modules' set order.
   bool borrowed_last = false;
+  // "modules_while_bolting" (optional, flat rack bases only; run 130): the
+  // arms that set and bolt the rails are not the arm that sets the modules
+  // (two leaders, rover_cell_v4), so modules are set while rails are still
+  // set and bolted. The take of module m also waits for the step after each
+  // set and bolt of rails m and m + 1, of the arm that did it, in the same
+  // stage, so that no arm is still where the module will lie; each move of
+  // an arm that sets or bolts rails, and sets no module, is planned with
+  // every module that may be set while it runs. Without it, or false, those
+  // moves see only the rails (one leader).
+  bool modules_while_bolting = false;
   // "borrowed_after" (optional, flat rack bases only; run 073): an object of
   // arm names and counts, {"pin_arm_b": 2}. The named arm's borrowed work
   // (as for borrowed_last) is done right after the arm's n-th own module of

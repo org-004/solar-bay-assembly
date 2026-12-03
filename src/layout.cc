@@ -65,7 +65,7 @@ Layout ReadLayout(const Json& j) {
             "arms", "pallets", "stocks", "strap_bolts_from", "tube_in", "bay_out", "work", "rail_order", "items"},
            {"order", "staging", "retreat_legs", "approach_legs", "path_tries", "plan_seed", "torque_limit_scale",
             "bay_out_when_clear", "first_bay_early", "next_bay_fill", "swage_after_pins", "borrowed_last",
-            "borrowed_after", "sample_s"});
+            "borrowed_after", "sample_s", "modules_while_bolting"});
   } else {
     throw LayoutError("base", "is \"container\", \"flat_rack\", "
                               "\"two_flat_racks\" or \"rover_lane\", not \"" +
@@ -235,6 +235,9 @@ Layout ReadLayout(const Json& j) {
   }
   if (j.contains("borrowed_last")) {  // src/layout.h
     l.borrowed_last = Bool(j.at("borrowed_last"), "borrowed_last");
+  }
+  if (j.contains("modules_while_bolting")) {  // src/layout.h
+    l.modules_while_bolting = Bool(j.at("modules_while_bolting"), "modules_while_bolting");
   }
   if (j.contains("borrowed_after")) {  // src/layout.h
     const Json& b = j.at("borrowed_after");
