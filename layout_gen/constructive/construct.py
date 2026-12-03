@@ -153,15 +153,32 @@ def model_choices(lay, models):
 
 def candidates(cs):
     """Every candidate for the set, in the order generate.py tries them:
-    templates fastest first, then their model substitutions. Each is
+    templates fastest first, each with its racks' contents moved for the
+    set's nominal gap (moves.shift_gap) and turned over for a tube on rack b
+    (moves.tube_to_rack_b), then their model substitutions, then the port
+    moves the set asks (moves.moved). Each is
     (label, layout, differences): differences are conform.py's lines, empty
     when the candidate keeps every figure the set fixes."""
     out = []
     for t in catalogue(cs):
-        base = write_figures(template(t["name"]), cs)
+        raw = template(t["name"])
+        gap_from = raw["two_flat_racks"]["gap_m"]
+        base = write_figures(raw, cs)
         notes = strip_options(base, cs["options"])
+        cell = []
+        d = moves.shift_gap(base, gap_from)
+        if d:
+            cell.append("gap%+.1fmm" % (d * 1000.0))
+        dz = moves.set_tube_z(base, cs["tube"]["axis_z_m"])
+        if dz:
+            cell.append("tube%+.0fmm" % (dz * 1000.0))
+        if cs["tube"]["rack"] != base["holder"].get("rack"):
+            turned = moves.tube_to_rack_b(base) if cs["tube"]["rack"] == "b" else []
+            if turned:
+                cell.append(turned[0][0])
+                base = turned[0][1]
         choices = model_choices(base, cs["arms"]["models"])
-        variants = [([], base)]
+        variants = [(cell, base)]
         for arm, models in choices:
             nxt = []
             for subs, lay in variants:
