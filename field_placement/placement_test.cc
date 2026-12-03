@@ -7,7 +7,8 @@
 // axial chain, P3, P6 and P7 each under run 108's (1.079, 1.725, 1.406 s), the
 // whole under its 4.912 s, and the seat's peak under 1 kN. Run 119: the
 // latch's cam on the lead-in as run 112 derived it, and the baseline with the
-// latch: engaged in P6, seen without delaying release, held after it.
+// latch: engaged in P6, seen without delaying release, held after it. Run
+// 128: the tyres' stiffness and damping as settings move the portal's modes.
 #include <gtest/gtest.h>
 
 #include <cmath>
@@ -62,6 +63,22 @@ TEST(PlacementModel, ModesWithinTheirBands) {
   // The envelope's portal (run 108): roll 1.54 Hz and pitch 2.66 Hz, as shaped.
   EXPECT_NEAR(PortalRollHz(), 1.54, 0.05);
   EXPECT_NEAR(PortalPitchHz(), 2.66, 0.08);
+}
+
+// Run 128: the tyres are settings; at 300 kN/m and zeta 0.10 per wheel (the
+// published central figures) the portal pitches at about 4.54 Hz and rolls at
+// 2.72 Hz, and pitch scales as the root of the stiffness. The default shaper
+// table is run 117's.
+TEST(PlacementModel, TyreSettingsMoveThePortalModes) {
+  ModelSettings stiff;
+  stiff.tyre_stiffness = 3.0e5;
+  stiff.tyre_zeta = 0.10;
+  EXPECT_NEAR(PortalModeHz("tyre_pitch", stiff), 4.54, 0.1);
+  EXPECT_NEAR(PortalModeHz("tyre_roll", stiff), 2.72, 0.1);
+  EXPECT_EQ(ShaperImpulses(15), ShaperImpulses(15, ShaperModes{}));
+  ShaperModes tuned;
+  tuned.pitch_hz = 4.54;
+  EXPECT_LT(ShaperImpulses(kModePitch, tuned).back()[0], ShaperImpulses(kModePitch).back()[0]);
 }
 
 TEST(Placement, BaselineAtZeroErrorsCounts) {

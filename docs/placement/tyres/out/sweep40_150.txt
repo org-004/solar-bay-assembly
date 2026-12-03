@@ -1,0 +1,62 @@
+$ placement_sweep --sweep 40 --seed 1 --each --tyre-k 150 --tyre-zeta 0.14 --shaper-hz 6.37,2.85,1.97,3.01 --shaper-zeta 0.14
+draw 0: counts 4.201 s gate '' bay 0.110 portal 0.134 mm, axial 1136 N P72 at 0.7 mm, Z 2741 2743 N; P1-P7 0.060 0.631 0.749 0.060 0.001 1.497 1.203
+draw 1: counts 4.232 s gate '' bay 0.214 portal 0.264 mm, axial 1397 N P72 at 0.7 mm, Z 2450 2645 N; P1-P7 0.060 0.529 0.751 0.060 0.001 1.514 1.317
+draw 2: counts 4.210 s gate '' bay 0.070 portal 0.070 mm, axial 1160 N P72 at 0.7 mm, Z 2663 2727 N; P1-P7 0.060 0.663 0.747 0.060 0.001 1.485 1.087
+draw 3: counts 4.202 s gate '' bay 0.076 portal 0.137 mm, axial 1266 N P72 at 0.7 mm, Z 2553 2713 N; P1-P7 0.060 0.556 0.744 0.060 0.001 1.512 1.269
+draw 4: counts 4.021 s gate '' bay 0.147 portal 0.177 mm, axial 1026 N P72 at 0.7 mm, Z 2882 2739 N; P1-P7 0.060 0.639 0.751 0.060 0.001 1.491 1.020
+draw 5: counts 4.043 s gate '' bay 0.188 portal 0.054 mm, axial 1063 N P72 at 0.7 mm, Z 2602 2822 N; P1-P7 0.060 0.492 0.748 0.060 0.001 1.540 1.142
+draw 6: counts 4.198 s gate '' bay 0.097 portal 0.116 mm, axial 1308 N P72 at 0.7 mm, Z 2659 2748 N; P1-P7 0.060 0.628 0.742 0.060 0.001 1.505 1.203
+draw 7: counts 4.206 s gate '' bay 0.104 portal 0.166 mm, axial 1160 N P72 at 0.7 mm, Z 2437 2699 N; P1-P7 0.060 0.554 0.746 0.060 0.001 1.504 1.281
+draw 8: counts 3.918 s gate '' bay 0.110 portal 0.054 mm, axial 1042 N P72 at 0.7 mm, Z 2717 2752 N; P1-P7 0.060 0.565 0.745 0.060 0.001 1.311 1.176
+draw 9: counts 4.007 s gate '' bay 0.243 portal 0.210 mm, axial 1140 N P72 at 0.7 mm, Z 2489 2770 N; P1-P7 0.060 0.467 0.743 0.060 0.001 1.495 1.181
+draw 10: counts 4.716 s gate '' bay 0.382 portal 0.168 mm, axial 1134 N P72 at 0.7 mm, Z 2675 2785 N; P1-P7 0.060 0.539 0.751 0.060 0.910 1.500 0.895
+draw 11: counts 4.076 s gate '' bay 0.069 portal 0.039 mm, axial 1203 N P72 at 0.7 mm, Z 2517 2696 N; P1-P7 0.060 0.614 0.746 0.060 0.001 1.322 1.273
+draw 12: counts 4.412 s gate '' bay 0.255 portal 0.228 mm, axial 1364 N P72 at 0.7 mm, Z 2425 2661 N; P1-P7 0.060 0.882 0.748 0.060 0.001 1.340 1.321
+draw 13: counts 4.182 s gate '' bay 0.192 portal 0.055 mm, axial 1344 N P72 at 0.7 mm, Z 2474 2698 N; P1-P7 0.060 0.512 0.748 0.060 0.001 1.531 1.270
+draw 14: counts 4.182 s gate '' bay 0.125 portal 0.275 mm, axial 1298 N P72 at 0.7 mm, Z 2514 2677 N; P1-P7 0.060 0.501 0.749 0.060 0.001 1.509 1.302
+draw 15: counts 4.123 s gate '' bay 0.098 portal 0.202 mm, axial 1059 N P72 at 0.7 mm, Z 2887 2769 N; P1-P7 0.060 0.637 0.743 0.060 0.001 1.486 1.136
+draw 16: counts 3.872 s gate '' bay 0.176 portal 0.220 mm, axial 1272 N P72 at 0.7 mm, Z 2518 2761 N; P1-P7 0.060 0.531 0.749 0.060 0.001 1.498 0.973
+draw 17: counts 4.360 s gate '' bay 0.113 portal 0.011 mm, axial 1325 N P72 at 0.7 mm, Z 2523 2603 N; P1-P7 0.060 0.621 0.749 0.060 0.001 1.506 1.363
+draw 18: counts 4.297 s gate '' bay 0.160 portal 0.160 mm, axial 1371 N P72 at 0.7 mm, Z 2473 2642 N; P1-P7 0.060 0.616 0.744 0.060 0.001 1.512 1.304
+draw 19: counts 4.071 s gate '' bay 0.095 portal 0.179 mm, axial 1120 N P72 at 0.7 mm, Z 2716 2782 N; P1-P7 0.060 0.550 0.750 0.060 0.001 1.495 1.155
+draw 20: counts 4.365 s gate '' bay 0.101 portal 0.066 mm, axial 1304 N P72 at 0.7 mm, Z 2569 2634 N; P1-P7 0.060 0.670 0.750 0.060 0.001 1.506 1.318
+draw 21: counts 4.940 s gate '' bay 0.194 portal 0.204 mm, axial 1032 N P72 at 0.7 mm, Z 2440 2800 N; P1-P7 0.060 0.492 0.748 0.060 0.850 1.508 1.222
+draw 22: counts 4.231 s gate '' bay 0.100 portal 0.018 mm, axial 1346 N P72 at 0.7 mm, Z 2512 2689 N; P1-P7 0.060 0.622 0.748 0.060 0.001 1.488 1.252
+draw 23: counts 3.982 s gate '' bay 0.091 portal 0.066 mm, axial 1017 N P72 at 0.7 mm, Z 2782 2749 N; P1-P7 0.060 0.623 0.747 0.060 0.001 1.316 1.175
+draw 24: counts 4.031 s gate '' bay 0.097 portal 0.277 mm, axial 1021 N P72 at 0.7 mm, Z 2749 2806 N; P1-P7 0.060 0.562 0.748 0.060 0.001 1.492 1.108
+draw 25: counts 4.085 s gate '' bay 0.127 portal 0.056 mm, axial 1164 N P72 at 0.7 mm, Z 2506 2766 N; P1-P7 0.060 0.562 0.748 0.060 0.001 1.493 1.161
+draw 26: counts 4.195 s gate '' bay 0.071 portal 0.178 mm, axial 1140 N P72 at 0.7 mm, Z 2466 2720 N; P1-P7 0.060 0.556 0.744 0.060 0.001 1.501 1.273
+draw 27: counts 3.829 s gate '' bay 0.157 portal 0.152 mm, axial 1183 N P72 at 0.7 mm, Z 2467 2769 N; P1-P7 0.060 0.445 0.745 0.060 0.001 1.494 1.024
+draw 28: counts 3.979 s gate '' bay 0.112 portal 0.173 mm, axial 1113 N P72 at 0.7 mm, Z 2823 2790 N; P1-P7 0.060 0.573 0.747 0.060 0.001 1.491 1.048
+draw 29: counts 4.147 s gate '' bay 0.144 portal 0.247 mm, axial 1221 N P72 at 0.7 mm, Z 2428 2774 N; P1-P7 0.060 0.559 0.751 0.060 0.001 1.529 1.187
+draw 30: counts 4.056 s gate '' bay 0.105 portal 0.057 mm, axial 1208 N P72 at 0.7 mm, Z 2569 2745 N; P1-P7 0.060 0.681 0.749 0.060 0.001 1.319 1.186
+draw 31: counts 3.909 s gate '' bay 0.212 portal 0.053 mm, axial 1211 N P72 at 0.7 mm, Z 2497 2785 N; P1-P7 0.060 0.540 0.750 0.060 0.001 1.532 0.966
+draw 32: counts 4.224 s gate '' bay 0.136 portal 0.207 mm, axial 1240 N P72 at 0.7 mm, Z 2705 2752 N; P1-P7 0.060 0.651 0.749 0.060 0.001 1.497 1.206
+draw 33: counts 4.097 s gate '' bay 0.287 portal 0.214 mm, axial 1321 N P72 at 0.7 mm, Z 2503 2731 N; P1-P7 0.060 0.452 0.748 0.060 0.001 1.529 1.247
+draw 34: counts 4.316 s gate '' bay 0.211 portal 0.094 mm, axial 1308 N P72 at 0.7 mm, Z 2789 2668 N; P1-P7 0.060 0.706 0.744 0.060 0.001 1.486 1.259
+draw 35: counts 4.289 s gate '' bay 0.109 portal 0.055 mm, axial 1364 N P72 at 0.7 mm, Z 2450 2658 N; P1-P7 0.060 0.619 0.751 0.060 0.001 1.502 1.296
+draw 36: counts 4.151 s gate '' bay 0.127 portal 0.239 mm, axial 1315 N P72 at 0.7 mm, Z 2465 2708 N; P1-P7 0.060 0.520 0.750 0.060 0.001 1.507 1.253
+draw 37: counts 4.267 s gate '' bay 0.170 portal 0.165 mm, axial 1271 N P72 at 0.7 mm, Z 2721 2714 N; P1-P7 0.060 0.668 0.742 0.060 0.001 1.496 1.241
+draw 38: counts 4.129 s gate '' bay 0.266 portal 0.213 mm, axial 1338 N P72 at 0.7 mm, Z 2556 2695 N; P1-P7 0.060 0.477 0.743 0.060 0.001 1.517 1.272
+draw 39: counts 4.175 s gate '' bay 0.121 portal 0.126 mm, axial 1257 N P72 at 0.7 mm, Z 2622 2770 N; P1-P7 0.060 0.580 0.750 0.060 0.001 1.519 1.205
+sweep: seed 1, draws 40, c 1.0 mm, lead-in 3.0 mm, shaped moves, stabilised in P6 only (run 104)
+counted 40 of 40: success 100.0 %
+seconds per bay placed (arrival to release; the latch fastens, simulated): median 4.182 p95 4.716 max 4.940
+settle P3 of counted: median 0.748 p95 0.751 s
+residual vibration at the joint, 0.5 s after P2's command (all draws): bay median 0.127 p95 0.287 mm; portal roll median 0.165 p95 0.275 mm; portal pitch median 0.297 p95 0.333 mm
+joint (counted): tilt median 0.621 max 0.626 deg; hole spread 90 deg from contact median 0.675 max 0.698 mm; penetration max (all) 0.022 mm (limit c/4 0.250) in P7.2 (draw 17)
+net axial joint force, arrival to release (all draws): median 1221 p99 1397 max 1397 N (limit 1500) in P7 step 2 (draw 1); run 104's single-contact figure in P6 max 566 N
+net axial joint force in P6 (the seat, all draws): median 968 p99 1162 max 1162 N in P6.1 (draw 37)
+axis  stroke_p99    stroke_max    force_p99     force_max  at (phase.step, draw)
+X3    0.1766        0.1766        856           856        P2.0 draw 36
+X7    0.1880        0.1880        854           854        P2.0 draw 14
+Z3    0.3771        0.3771        2887          2887       P3.0 draw 15
+Z7    0.2941        0.2941        2822          2822       P7.1 draw 5
+Y     0.3706        0.3706        1959          1959       P6.1 draw 10
+roll  0.0867        0.0867        198           198        P3.0 draw 24
+(stroke in m, roll in rad; force in N, roll in N m; X3/Z3 the cradle at hold_3)
+latch: engaged at release (truth) 40 of 40 (100.0 %); released 40, held 2.0 s after release 40; stubbed on the neck's end 0
+latch: check P8 of counted median 0.000 max 0.107 s; largest axial force in P6 median 90 max 95 N (draw 30, face 49.1 mm from the shoulder)
+latch: window less offset at release median 0.822 least 0.207 mm (draw 35: offset 0.805 of 1.013); tip past the neck's surface least 2.46 mm (draw 2; chamfer 2.00 mm)
+latch: snap to release least 1.090 s (draw 10; the camera needs 0.040 s)
+latch: pin load P7-P8 max 0 N (draw 0); release to 2.0 s after max 0 N (draw 0), on the chamfer in 0 draws; allowable 11500 N in bearing, cam-out on the chamfer 189 N

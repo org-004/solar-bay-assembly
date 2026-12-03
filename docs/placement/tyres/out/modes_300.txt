@@ -1,0 +1,8 @@
+$ placement_sweep --modes --tyre-k 300 --tyre-zeta 0.10
+R2: modes from ring-downs (Hz); tyres 300 kN/m per wheel, zeta 0.100
+bay first bending, clamped at hold_3/hold_7: 6.401 (target 6.40 +-10%)
+portal roll on tyres with the bay: 2.717 (shaped at 1.54; run 100 1.78)
+portal pitch on tyres with the bay: 4.536 (shaped at 2.66)
+portal bounce on tyres with the bay: 3.118
+overhangs opposite, relative to the span: 3.041 (shaped at 3.13)
+shapers retuned to these modes (run 128): --shaper-hz 6.40,3.04,2.72,4.54 --shaper-zeta 0.100
