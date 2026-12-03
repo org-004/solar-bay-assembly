@@ -3,7 +3,10 @@ r"""witness_gen.py: the witness generator, which answers each anchor set with it
     python3 layout_gen/bench/witness_gen.py --set SET.json --out DIR [--root ROOT]
 
 Copies layouts/<witness>.json of ROOT (default: this repository) to
-DIR/layout.json unchanged, name and all, and writes the sidecar
+DIR/layout.json, name and all, with one repair: a tool's last box that ends
+short of its working point (the gripper's cups, 1 mm short in every committed
+two-rack layout) is extended to end there, as the harness requires (R8, run
+103; run 101 made the same repair). It writes the sidecar
 DIR/generator.json with 0 dollars and 0 checker calls. A set with no witness in
 witnesses.json gets no layout and exit 1: it proves the harness, not a method.
 """
@@ -11,8 +14,9 @@ witnesses.json gets no layout and exit 1: it proves the harness, not a method.
 import argparse
 import json
 import os
-import shutil
 import sys
+
+import conform
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -34,8 +38,11 @@ def main(argv):
     if witness is None:
         print("witness_gen.py: %s has no witness" % set_id, file=sys.stderr)
         return 1
-    shutil.copyfile(os.path.join(a.root, "layouts", witness["layout"] + ".json"),
-                    os.path.join(a.out, "layout.json"))
+    with open(os.path.join(a.root, "layouts", witness["layout"] + ".json"), encoding="utf-8") as f:
+        lay = json.load(f)
+    conform.reach_working_points(lay)
+    with open(os.path.join(a.out, "layout.json"), "w", encoding="utf-8") as f:
+        f.write(json.dumps(lay, indent=2) + "\n")
     return 0
 
 

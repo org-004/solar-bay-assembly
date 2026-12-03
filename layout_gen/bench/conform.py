@@ -29,6 +29,8 @@ What is compared (set field -> layout field):
   options                   every opt-in field the layout uses is listed
   racks.mass_limit_kg       (report) every "rack <r> mass" transport row's figure
   checker.bay_time_cap_s    (report) bay_time_s <= cap
+  (no set field)            each tool's last box holds its working point
+                            (tool_differences, R8 of run 103)
 
 Not compared, because the checker's code fixes them for every layout: the rack
 size, bay.pins, racks.stow_height_m. keepouts is empty in v0.
@@ -189,6 +191,59 @@ def differences(cs, layout):
         if o not in cs["options"]:
             out.append("options: set %r, layout uses %s" % (cs["options"], o))
     return out
+
+
+def tool_differences(layout):
+    """R8 (run 103): each tool's last box, the one that touches the work, must
+    hold the tool's working point (0, 0, length) in the tool's frame. The
+    checker's ReadTool does not require it, so a tool whose last box stops
+    short of its working point would pass clearance rows it should fail
+    (run 097). Every layout in layouts/ at 65436a8 has its gripper's cups box
+    1 mm short (top 0.299 of 0.300) and is refused here."""
+    out = []
+    for a in layout.get("arms") or []:
+        if not isinstance(a, dict):
+            continue
+        for t in a.get("tools") or []:
+            if not isinstance(t, dict):
+                continue
+            boxes = t.get("boxes") or []
+            length = t.get("length")
+            where = "tool %s of arm %s" % (t.get("name"), a.get("name"))
+            if not boxes or not isinstance(length, (int, float)):
+                out.append("tool reach: %s has no last box or no length" % where)
+                continue
+            b = boxes[-1]
+            try:
+                lo = [b["pos"][i] - b["size"][i] / 2.0 for i in range(3)]
+                hi = [b["pos"][i] + b["size"][i] / 2.0 for i in range(3)]
+            except (KeyError, IndexError, TypeError):
+                out.append("tool reach: %s: its last box has no pos or size" % where)
+                continue
+            point = [0.0, 0.0, float(length)]
+            short = max(max(lo[i] - point[i], point[i] - hi[i]) for i in range(3))
+            if short > 1e-6:
+                out.append("tool reach: %s: its last box %s misses the working point "
+                           "(0, 0, %.4f) by %.4f m" % (where, b.get("name"), length, short))
+    return out
+
+
+def reach_working_points(layout, within=0.01):
+    """Extends, in place, each tool's last box that ends short of its working
+    point by less than `within` m so that it ends there, keeping its bottom:
+    the repair run 101 made to the gripper's cups (20 to 21 mm). Returns the
+    tools repaired."""
+    fixed = []
+    for a in layout.get("arms", []):
+        for t in a.get("tools", []):
+            b = t["boxes"][-1]
+            lo = b["pos"][2] - b["size"][2] / 2.0
+            top = b["pos"][2] + b["size"][2] / 2.0
+            if lo < t["length"] and 1e-9 < t["length"] - top < within:
+                b["size"][2] = t["length"] - lo
+                b["pos"][2] = lo + b["size"][2] / 2.0
+                fixed.append(t["name"])
+    return fixed
 
 
 def report_differences(cs, report):

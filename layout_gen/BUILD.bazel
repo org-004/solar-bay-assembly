@@ -104,3 +104,30 @@ py3_test(
     data = BENCH_DATA,
     main = "bench/score_test.py",
 )
+
+# R8 (run 103): a tool whose last box does not hold its working point is refused.
+py3_test(
+    name = "bench_tool_reach_test",
+    size = "small",
+    srcs = BENCH_SRCS,
+    data = BENCH_DATA,
+    main = "bench/tool_reach_test.py",
+)
+
+# The constructive generator (run 103, constructive/README.md): a checked
+# witness cell copied, the set's figures written in, pruned and checked once.
+CONSTRUCTIVE_SRCS = [
+    "constructive/construct.py",
+    "constructive/generate.py",
+    "constructive/templates.json",
+]
+
+# R6 (run 103): without the checker, its layout for each anchor and loose set
+# keeps every figure the set fixes; R2: verdicts for the sets it cannot answer.
+py3_test(
+    name = "constructive_generate_test",
+    size = "small",
+    srcs = CONSTRUCTIVE_SRCS + BENCH_SRCS,
+    data = BENCH_DATA + glob(["constructive/templates/*.json"]),
+    main = "constructive/generate_test.py",
+)
