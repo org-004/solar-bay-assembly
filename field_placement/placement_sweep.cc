@@ -20,6 +20,8 @@
 //       [--all-axes-shaped] [--axis-modes YYXXZZWWPPRR] [--lower-modes M]
 //       [--approach-modes M] [--lower-overshoot MM] [--admittance F]
 //       [--lumped] [--split N] [--dt MS]
+//       run 119: [--no-latch] [--chamfer DEG] [--tip MM] [--preload N] [--projection MM]
+//       [--hold-pull N] [--hold-moment NM] (the hold test after release, see placement_run.h)
 //
 // Defaults: c = 1 mm, 3 mm lead-in, shaped moves, the inclinometer in P6 only
 // (--stabilised: in every phase, run 108's R5), P6's speeds and zones, P2's
@@ -197,6 +199,7 @@ void LatchSummary(const std::vector<fp::Placement>& out, const fp::LatchDesign& 
   int engaged = 0, held = 0, chamfer = 0, released = 0, stubbed = 0;
   int cam_draw = 0, margin_draw = -1, depth_draw = -1, p7_draw = 0, rel_draw = 0;
   std::vector<double> check, cam, margin;
+  int lead_draw = -1;  // the least time from the pin's snap to release
   for (int i = 0; i < n; ++i) {
     const fp::Placement& p = out[i];
     if (p.latch_stubbed) ++stubbed;
@@ -220,6 +223,9 @@ void LatchSummary(const std::vector<fp::Placement>& out, const fp::LatchDesign& 
         margin_draw = i;
       if (depth_draw < 0 || p.latch_depth_mm < out[depth_draw].latch_depth_mm) depth_draw = i;
       if (p.latch_pin_release_n > out[rel_draw].latch_pin_release_n) rel_draw = i;
+      if (p.latch_snap_s >= 0 && (lead_draw < 0 || p.seconds - p.latch_snap_s <
+                                                        out[lead_draw].seconds - out[lead_draw].latch_snap_s))
+        lead_draw = i;
     }
   }
   std::printf("latch: engaged at release (truth) %d of %d (%.1f %%); released %d, held %.1f s after release %d;"
@@ -237,6 +243,9 @@ void LatchSummary(const std::vector<fp::Placement>& out, const fp::LatchDesign& 
                 Quantile(margin, 0.5), m.latch_window_mm - m.latch_offset_mm, margin_draw, m.latch_offset_mm,
                 m.latch_window_mm, dp.latch_depth_mm, depth_draw, design.ChamferLength() * 1e3);
   }
+  if (lead_draw >= 0)
+    std::printf("latch: snap to release least %.3f s (draw %d; the camera needs %.3f s)\n",
+                out[lead_draw].seconds - out[lead_draw].latch_snap_s, lead_draw, 0.020 + 0.010 * fp::kLatchFrames);
   std::printf("latch: pin load P7-P8 max %.0f N (draw %d); release to %.1f s after max %.0f N (draw %d), on the"
               " chamfer in %d draws; allowable %.0f N in bearing, cam-out on the chamfer %.0f N\n",
               out[p7_draw].latch_pin_p7_n, p7_draw, 2.0, out[rel_draw].latch_pin_release_n, rel_draw, chamfer,
@@ -410,6 +419,8 @@ int main(int argc, char** argv) {
     else if (a == "--stabilised") rs.stabilised = true;
     else if (a == "--each") each = true;
     else if (a == "--no-latch") rs.latch = false;
+    else if (a == "--hold-pull" && more) rs.hold_pull = RealArg(args[++i]);
+    else if (a == "--hold-moment" && more) rs.hold_moment = RealArg(args[++i]);
     else if (a == "--chamfer" && more) rs.latch_design.chamfer = RealArg(args[++i]) * 0.017453292519943295;
     else if (a == "--tip" && more) rs.latch_design.tip_d = RealArg(args[++i]) / 1e3;
     else if (a == "--preload" && more) rs.latch_design.preload = RealArg(args[++i]);

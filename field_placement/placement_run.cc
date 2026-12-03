@@ -378,6 +378,17 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
       double pt[3] = {at.x, at.y, at.z};
       mj_applyFT(m, d, fv, zero, pt, b_tip, d->qfrc_applied);
       mj_applyFT(m, d, nf, zero, pt, b_placed, d->qfrc_applied);
+      if (t_release >= 0 && (settings.hold_pull != 0 || settings.hold_moment != 0)) {
+        const double ramp = std::clamp((d->time - t_release - 0.1) / 0.2, 0.0, 1.0);
+        const Mat3 rn = SiteRot(d, s_shoulder);
+        const Vec3 axis{rn[0][1], rn[1][1], rn[2][1]};
+        double pull[3] = {ramp * settings.hold_pull * axis.x, ramp * settings.hold_pull * axis.y,
+                          ramp * settings.hold_pull * axis.z};
+        double moment[3] = {ramp * settings.hold_moment * axis.x, ramp * settings.hold_moment * axis.y,
+                            ramp * settings.hold_moment * axis.z};
+        double com[3] = {d->xipos[3 * b_bay], d->xipos[3 * b_bay + 1], d->xipos[3 * b_bay + 2]};
+        mj_applyFT(m, d, pull, moment, com, b_bay, d->qfrc_applied);
+      }
       latch_axial = latch.axial();
       const int phase = controller.phase();
       if (phase == 6 && std::abs(latch_axial) > out.latch_cam_n) {

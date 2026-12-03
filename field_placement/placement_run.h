@@ -82,6 +82,11 @@ struct RunSettings {
   // it); false: run 117's ideal roll lock at release.
   bool latch = true;
   LatchDesign latch_design;
+  // Run 119's hold test: from 0.1 s after release, ramped over 0.2 s, a pull
+  // on the new bay away from the shoulder along the neck's axis (N; 109's
+  // 597 N, a bay on a 15 % grade) and a moment about it (N m; 109's 112 N m,
+  // wind at 5 m/s). Zero by default: the placement's own figures have none.
+  double hold_pull = 0, hold_moment = 0;
   bool trace = false;  // print a line of state every 50 ms to stderr
   std::string frames;  // when set, a CSV of points in the side view every 40 ms to this file
 };
