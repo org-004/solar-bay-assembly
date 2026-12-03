@@ -928,12 +928,15 @@ module is set as soon as its rails are bolted, while the rail arm and the bolt a
 stage's later rails. Without the field their moves are planned in a bay with the rails only, and
 the verifier finds them planned "in a bay without what is there while it runs" (run 130: twelve
 faults on v4, the rail arm's back-to-wait and the bolt arm's bolt of rails 3 and 6 against modules
-0 and 3). With it (`src/layout_plan.cc`): the take of module m also waits for the step after each
-set and each bolt of rails m and m + 1, of the arm that did it, when that step is in the same stage
-(`BesideModuleNeeds`), so no arm is still where the module will lie; and each move of an arm that
-sets or bolts rails and sets no module is planned with every module, in the modules' order, before
-the first whose take waits for a step of that arm at or after the move's (`BesideModuleLatest`).
-The verifier is unchanged. Without the field nothing changes. Used by `rover_cell_v4`.
+0 and 3). With it (`src/layout_plan.cc`), each move of an arm that sets or bolts rails and sets no
+module is planned with every module, in the modules' order, before the first whose take waits,
+directly or through a bolt's rail set, for a step of that arm at or after the move's
+(`BesideModuleLatest`): a bolt of rail k sees the modules on rails bolted before it, a rail arm's
+move to rail k those whose rails' bolts follow only rails before it. No wait is added: the
+retreats (0.15 m up from a rail set, 0.1 m back from a bolt) leave the arm clear of a module on
+the rail it left. A first version also had each module take wait for the step after its rails'
+sets and bolts (as `MagazineModuleNeeds` does for a rail magazine): it planned v4 at 577.85 s,
+about 14 s a stage later. The verifier is unchanged. Without the field nothing changes. Used by `rover_cell_v4`.
 
 ## The form for two racks and for stages
 

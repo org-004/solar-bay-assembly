@@ -9,8 +9,8 @@ rail with swage_after_pins and borrowed_last, retreat_legs and approach_legs
 at 0.5 m/s and 3.0 m/s^2, and path_tries 8. Same geometry, parts, poses and
 process times as v2_ma2. With two leaders (one arm sets the rails, another
 the modules) modules are set while rails are still set and bolted:
-modules_while_bolting (src/layout.h, new in run 130) has the module takes wait
-for the rail arms to move on and plans those arms' moves with the modules.
+modules_while_bolting (src/layout.h, new in run 130) plans the rail arm's and
+the bolt arm's moves with the modules that may be set while they run.
   python3 -I tools/r1_130/mk_v4.py   (the committed file)
 """
 import json
