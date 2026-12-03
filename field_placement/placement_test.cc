@@ -7,7 +7,10 @@
 // axial chain, P3, P6 and P7 each under run 108's (1.079, 1.725, 1.406 s), the
 // whole under its 4.912 s, and the seat's peak under 1 kN. Run 119: the
 // latch's cam on the lead-in as run 112 derived it, and the baseline with the
-// latch: engaged in P6, seen without delaying release, held after it.
+// latch: engaged in P6, seen without delaying release, held after it. Run
+// 127: P2 ends at the neck's tip and the lead-in is crossed at entry speed: no
+// contact along the axis away from the seat (the lead-in's ridge), the rim
+// short of the tip until P6, P6 under 1.2 s and the whole under 4.0 s.
 #include <gtest/gtest.h>
 
 #include <cmath>
@@ -92,6 +95,11 @@ TEST(Placement, BaselineAtZeroErrorsCounts) {
   EXPECT_GT(p.latch_cam_n, 50.0);
   EXPECT_LT(p.latch_cam_n, 150.0);
   EXPECT_LT(p.latch_offset_mm, p.latch_window_mm);
+  // Run 127.
+  EXPECT_EQ(p.peak_catch_n, 0.0);
+  EXPECT_GT(p.tip_clear_mm, 0.0);
+  EXPECT_LT(p.phase_s[5], 1.2);
+  EXPECT_LT(p.seconds, 4.0);
 }
 
 }  // namespace

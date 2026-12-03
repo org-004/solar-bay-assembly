@@ -234,8 +234,8 @@ bool PlacementController::Average(double since, int count, CameraFrame* out) con
 }
 
 bool PlacementController::Settled(double since) const {
-  if (frames_.empty() || frames_.back().stamp - since < kSettleWindow) return false;
-  const double from = frames_.back().stamp - kSettleWindow;
+  if (frames_.empty() || frames_.back().stamp - since < settings_.settle_window) return false;
+  const double from = frames_.back().stamp - settings_.settle_window;
   double lo[2] = {1e9, 1e9}, hi[2] = {-1e9, -1e9};
   for (const CameraFrame& f : frames_) {
     if (f.stamp < from) continue;
@@ -288,10 +288,38 @@ void PlacementController::Stabilise(const AxisReading& axes) {
   if (phase_ >= 6 && !frames_.empty() && frames_.back().neck.y > 0.010) comp_frozen_ = true;
 }
 
+double PlacementController::CruiseSpeed() const {
+  if (settings_.slide_period <= 0) return settings_.cruise_speed;
+  // Run 127: the speed along the neck at which braking starts slide_period
+  // after the acceleration from the lead-in did, at slide_accel both ways:
+  // the two then leave the portal's pitch (2.66 Hz, period 0.376 s) no ring
+  // (the accelerating and braking pulses' residuals cancel), and the seat
+  // meets the shoulder with the pitch at rest. Accelerating at T_a = (v -
+  // v0)/a, cruising (D - d_a - d_b)/v: their sum falls with v; bisection.
+  const double a = settings_.slide_accel;
+  const double v0 = ins_clear_ ? settings_.entry_speed : settings_.junction_speed;
+  const double v1 = settings_.pre_seat_speed;
+  const double from = ins_tip_ + LeadInLength(settings_.lead_in) + 0.0007;
+  const double length = (ins_end_ - settings_.pre_seat_zone) - from;
+  auto lead = [&](double v) {  // T_a + T_c
+    const double cruise = length - (v * v - v0 * v0) / (2 * a) - (v * v - v1 * v1) / (2 * a);
+    return (v - v0) / a + cruise / v;
+  };
+  double lo = std::max(v0, v1) + 1e-6;
+  double hi = std::sqrt(a * length + (v0 * v0 + v1 * v1) / 2);  // no cruise
+  if (lead(hi) >= settings_.slide_period) return hi;
+  if (lead(lo) <= settings_.slide_period) return lo;
+  for (int k = 0; k < 60; ++k) {
+    const double mid = (lo + hi) / 2;
+    (lead(mid) > settings_.slide_period ? lo : hi) = mid;
+  }
+  return (lo + hi) / 2;
+}
+
 double PlacementController::InsertSpeedCap() const {
   // Each zone (start, speed) from the standoff; the cap is the least over the
   // zones ahead of sqrt(v^2 + 2 a d), d the distance to the zone's start.
-  const double a = 2.0;
+  const double a = settings_.slide_decel;
   const double junction = ins_tip_ + LeadInLength(settings_.lead_in);
   // Slowly over the lead-in's end only when the bore may touch it: the end
   // off the neck's axis by more than kClearOffset when it reached the tip.
@@ -300,7 +328,7 @@ double PlacementController::InsertSpeedCap() const {
       {{0.0, 1.0},
        {ins_tip_ - 0.001, settings_.entry_speed},
        {junction - 0.0005, junction_speed},
-       {junction + 0.0007, settings_.cruise_speed},
+       {junction + 0.0007, cruise_},
        {ins_end_ - settings_.pre_seat_zone, settings_.pre_seat_speed},
        {ins_end_ - settings_.seat_zone, settings_.seat_speed}}};
   double cap = 1.0;
@@ -340,10 +368,10 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
       case 1:
         if (Average(0.0, 5, &sense)) {
           Enter(2, t);
-          coarse_to_ = AlignTarget(sense, hold_, kStandoff);
+          coarse_to_ = AlignTarget(sense, hold_, settings_.standoff);
           // Two moves when the end arrives close to the neck's tip (the axis
           // first) or the far point low over its saddle (up first).
-          const bool close = -sense.neck.y < kStandoff + 0.020;
+          const bool close = -sense.neck.y < settings_.standoff + 0.020;
           const double raise = std::max(0.0, kFarClear + sense.saddle.z);
           coarse_two_ = close || raise > 0;
           auto to = coarse_to_;
@@ -371,10 +399,10 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
       case 4:
         if (Average(phase_start_, 5, &sense)) {
           Enter(5, t);
-          sub_ = NeedsFine(sense) || sense.neck.y < -kStandoff - 0.003 ? 1 : 3;
+          sub_ = NeedsFine(sense) || sense.neck.y < -settings_.standoff - 0.003 ? 1 : 3;
           if (sub_ == 1) {
             ++fine_moves_;
-            StartMotion(t, hold_, AlignTarget(sense, hold_, kStandoff), settings_.shaped);
+            StartMotion(t, hold_, AlignTarget(sense, hold_, settings_.standoff), settings_.shaped);
           }
         }
         break;
@@ -386,7 +414,7 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
           if (NeedsFine(sense) && fine_moves_ < 3) {
             ++fine_moves_;
             sub_ = 1;
-            StartMotion(t, hold_, AlignTarget(sense, hold_, kStandoff), settings_.shaped);
+            StartMotion(t, hold_, AlignTarget(sense, hold_, settings_.standoff), settings_.shaped);
           } else {
             sub_ = 3;
           }
@@ -401,6 +429,7 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
           ins_v_ = 0;
           ins_checked_ = ins_clear_ = false;
           ins_s_ = std::max(0.0, ins_tip_ - kEntryGap);
+          cruise_ = CruiseSpeed();
           creep_from_ = hold_;
           f_ref_ = f_y_lp_;  // at rest
           Enter(6, t);
@@ -417,7 +446,12 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
           to[0] += d.y;
           to[1] += d.x;
           to[2] += d.z;
-          StartMotion(t, hold_, to, true, 1.0, true, 0, settings_.approach_modes);
+          if (ins_tip_ > kEntryGap + 0.002) {
+            StartMotion(t, hold_, to, true, 1.0, true, 0, settings_.approach_modes);
+          } else {  // run 127: P2 left the end at the tip; no approach
+            ins_s_ = 0;
+            sub_ = 1;
+          }
         }
         break;
       case 6: {
@@ -444,7 +478,7 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
         if (force > kTouchForce && ins_s_ > ins_end_ - kTouchZone) touched_ = true;
         const double cap = touched_ ? std::min(kTouchSpeed, InsertSpeedCap()) : InsertSpeedCap();
         const double scale = std::clamp((kInsertSet - force) / (0.7 * kInsertSet), -1.0, 1.0);
-        ins_v_ = std::min(ins_v_ + 2.0 * kStep, cap * scale);
+        ins_v_ = std::min(ins_v_ + settings_.slide_accel * kStep, cap * scale);
         ins_s_ += ins_v_ * kStep;
         const Mat3 base = Rz(creep_from_[3]) * Rx(creep_from_[4]) * Ry(creep_from_[5]);
         const Vec3 dir = base * ((-1.0) * insert_dir_);
