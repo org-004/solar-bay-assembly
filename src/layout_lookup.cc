@@ -39,7 +39,8 @@ std::string VersionsPath() {
 }
 
 std::optional<std::string> ChosenLayout(const std::string& versions_path,
-                                        std::string* error) {
+                                        std::string* error,
+                                        const std::string& direction) {
   auto fail = [&](const std::string& message) -> std::optional<std::string> {
     if (error != nullptr) *error = versions_path + ": " + message;
     return std::nullopt;
@@ -53,11 +54,15 @@ std::optional<std::string> ChosenLayout(const std::string& versions_path,
     std::optional<std::string> chosen;
     for (const Json& v : j.at("versions")) {
       if (!v.contains("status") || v.at("status") != "chosen") continue;
+      if (!v.contains("direction") || v.at("direction") != direction) continue;
       if (!v.contains("layout")) continue;
       const std::string path = v.at("layout").at("path").get<std::string>();
       chosen = std::filesystem::path(path).stem().string();
     }
-    if (!chosen) return fail("no version with status \"chosen\" records a layout");
+    if (!chosen) {
+      return fail("no version of direction \"" + direction +
+                  "\" with status \"chosen\" records a layout");
+    }
     return chosen;
   } catch (const Json::exception& e) {
     return fail(e.what());
