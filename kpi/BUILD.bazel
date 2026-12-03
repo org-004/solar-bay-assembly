@@ -18,7 +18,6 @@ py3_test(
     ],
     data = glob(["testdata/**"]) + [
         "//:kpi_rover_cell_files",
-        "//rover_cell/bound:cycle_bound",
         "//rover_cell/bound:kpi_chosen_bound",
     ],
     main = "rover_cell_test.py",

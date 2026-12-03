@@ -14,16 +14,18 @@ cc_library(
 cc_binary(
     name = "cycle_bound",
     srcs = ["cycle_bound.cc"],
-    # kpi/rover_cell_test runs it on the current tree (kpi/README.md).
-    visibility = ["//kpi:__pkg__"],
     deps = [":bound"],
 )
 
-# The bound file of the chosen rover-cell layout, for kpi/rover_cell_test
-# (kpi/README.md): list the new layout's file here when a version is chosen.
+# cycle_bound and the bound file of the chosen rover-cell layout, for
+# kpi/rover_cell_test (kpi/README.md): list the new layout's file here when a
+# version is chosen.
 filegroup(
     name = "kpi_chosen_bound",
-    srcs = ["rover_cell_v3.json"],
+    srcs = [
+        "rover_cell_v3.json",
+        ":cycle_bound",
+    ],
     visibility = ["//kpi:__pkg__"],
 )
 
