@@ -28,6 +28,7 @@ python3 -I rover_cell/bound/layout_terms.py rover_cell/bound/rover_cell_v1.json 
 | `rover_provisional.json` | The rover cell, every value `assumed: <reason>`. |
 | `rover_cell_v1.json` | The rover cell's first planned layout (run 107), every value from its layout, plan and scorecard; its stages and moves from `layout_terms.py` (run 116). |
 | `rover_cell_v2.json` | The rover cell on the shared envelope's portal (run 115), made as `rover_cell_v1.json`; its stages and moves from `layout_terms.py`. |
+| `rover_cell_v2_ma2_follow.json`, `rover_cell_v2_ma2_pin3.json` | The two pin-arm levers on v2_ma2 (run 131, below), made as `rover_cell_v2_ma2.json`. |
 | `rover_cell_v2_ma2.json` | v2 with a second module arm (run 125, `layouts/rover_cell_v2_ma2.json`, not planned): v2's KR 210 sets the rails (group `rail_arm`), a second KR 210 on platform a sets the modules (group `module_arm`); v2's values otherwise, its stages and moves from `layout_terms.py` with v2's plan for `transfer_s`. |
 | `rover_cell_v3.json` | v2's file with v3's legs (run 118: approach and retreat legs at 0.5 m/s and 3.0 m/s^2) and plan; stages and moves from `layout_terms.py`. |
 | `v25_gap.py` | Splits v25's committed plan (or the plan named) into the bound's categories (standard library only). |
@@ -224,6 +225,8 @@ checker's time model gives 140, `tools/time/account.py`), which no floor from di
 | `rover_cell_v2.json` with stages and moves (run 115: the portal; planned 647.58 s) | **291.243 s** | `stages`: 82.300 + 82.315 + 82.315 (each `group:module_arm`: work 62.9-63.1 + moves 2.1-2.3 + tail 17.096 by the pin arms) + transfers 15.240 | 29.073 s | 262.170 s |
 | `rover_cell_v2_ma2.json` (run 125: a second module arm, rails by one KR 210 and modules by the other; not planned) | **252.029 s** (−39.214) | `stages`: 72.271 + 67.722 + 67.722 (each `group:pin_arms`: head 12.049 by the rail arm (stage 1) or 7.500 by the module arm + work 59.982 + moves 0.240) + transfers 15.240 | 29.073 s | 222.956 s |
 | `rover_cell_v3.json` with stages and moves (run 118: v2's schedule changed; planned 556.67 s) | **255.439 s** | `stages`: 70.786 + 70.170 + 70.170 (each `group:pin_arms`: head 14.3-14.9 by the module arm + work 55.679 + moves 0.240) + transfers 15.240 | 29.073 s | 226.366 s |
+| `rover_cell_v2_ma2_follow.json` (run 131: pin arms that follow the tube, modules 2 and 5's holes a stage later; not planned) | **237.029 s** (−15.000 from v2_ma2) | `stages`: 52.181 + 60.222 + 80.312 (each `group:pin_arms`; stages 2 and 3 without a head) + transfers 15.240 | 29.073 s | 207.955 s |
+| `rover_cell_v2_ma2_pin3.json` (run 131: a third pin arm; not planned) | **211.849 s** (−40.180 from v2_ma2) | `stages`: 52.181 + 47.632 + 67.722 (each `group:pin_arms`; stage 3 by two, the layout's division) + transfers 15.240 | 29.073 s | 182.776 s |
 
 v25 and `rover_provisional.json` have no stages and no motion; the heads and tails by load
 leave their figures as they were (207.052 s and 229.326 s): v25's binding term has head 1.925
@@ -272,3 +275,28 @@ After either, the pin arms bind: a third pin arm or pin arms that follow the tub
 
 The rover's bound for 1 to 4 fastening stations and its sensitivity to each parameter are what
 the second command above prints; the run that added this page recorded them in its report.
+
+### The pin arms on the two-module-arm cell (run 131)
+
+A stage of the parameter file may give `holes`, the modules whose holes (locate, pin,
+swage) are worked in its window (the layout's `staging.stages[].holes`, read by
+`layout_terms.py`); absent, its own modules. A module's holes lie in exactly one window, its
+own stage's or a later one's, and wait there for nothing of that stage. This is the layout's
+form of pin arms that follow the tube; the lever `follows` of `--levers` (never read from a
+file) leaves a following group's steps out of every stage but the last, which also lets
+them fall in the transfers, where the time model (R1) does no work.
+
+| Layout (`layouts/`) | Bound | Change from v2_ma2 | Binding |
+|---|---|---|---|
+| `rover_cell_v2_ma2_follow`: pin_arm_a works module 2's holes at stage 2 and module 5's at stage 3 | 237.029 s | −15.000 | `stages`: the pin arms in every stage; stages 2 and 3 lose their head (7.500 s each) |
+| `rover_cell_v2_ma2_pin3`: pin_arm_c, a third KR 20 between the two; stage 3 by pin_arm_c and pin_arm_b | 211.849 s | −40.180 | `stages`: the pin arms in every stage |
+| the same with pin_arm_a sharing stage 3 (`layout_terms.py`'s reach, 3) | 191.759 s | −60.270 | `stages` |
+
+The pin arms' work is fixed (359.894 s a bay over the group); following the tube moves it,
+it does not shorten it, so it can only take the heads of stages 2 and 3 (the pin arms idle
+while the next stage's first rails and module are set): −15.0 s. On the best layout
+(`rover_cell_v2_ma2_pin3`) `--levers` gives one more pin arm −29.728, pin arms following the
+tube −19.638 and one stage fewer −15.072, all still binding `stages` by the pin arms; with
+four or more pin arms the rail arm binds each stage (head 0 + 30.6-36.0 + moves 1.7 + tail
+10.051), at 176.852 s.
+

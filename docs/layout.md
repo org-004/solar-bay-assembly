@@ -941,6 +941,13 @@ that uses it, its results and its comparison are in
   The rules: every rail and every module is in exactly one stage; a strap bolt goes with
   its rail, a hole with its module, a take with the part it takes; a module's two rails
   are set at its stage or an earlier one. Without `staging` there is one stage as before.
+  Opt-in `holes` (run 131): the modules whose holes (locate, pin, swage) are worked at
+  that stage, with the tube at that stage's place, "2,3,4"; absent, the stage's own
+  modules. Each module's holes are at exactly one stage, its own or a later one: pin arms
+  that follow the tube work the holes of an earlier stage's module after the tube has
+  moved on. The checker solves such a hole at the later stage with that stage's rails
+  and modules both off and on (two Builts, the worse counts), and its time rows put
+  them first in that stage. The planner does not read the field.
 - **New rows.** Every row of the kinds that depend on the tube's place is made once for each
   stage and its item starts with "stage <name>: " (for example `reach,stage 2:
   module_set 3`). The `hold` rows are the grips, that they are not only the ends, the
@@ -1001,9 +1008,14 @@ comment of `src/layout_rover.h`; the reader is `src/layout_rover_read.h`, the ro
   `lane_floor: {transit_shift_m, basis}`: it stands on the lane's floor while the cell works
   and travels on the platform its `rack` names, moved by the shift. The transport rows
   (envelope, on the deck, nothing spans the gap, mass) see it there (`InTransit`); it does
-  not move with platform "b" in the gap rows. No row checks two things stowed on one platform
-  against each other: place their transit shifts apart by hand (run 125 moved the pin arms'
-  beams to x = -3.80 and the pin lane to -3.40 to make room for a second module arm's beam).
+  not move with platform "b" in the gap rows. Run 125 placed the pin arms' beams (x = -3.80)
+  and the pin lane (-3.40) by hand to make room for a second module arm's beam; since run 131
+  the rows `rack a stowed apart` and `rack b stowed apart` (`src/layout_stowed.h`; opt-in by
+  `"stowed_apart": true` on a two-platform layout, because scorecards count the checker's
+  rows) measure every pair of two things stowed on one platform (arms with their beams,
+  carriages and tools at the stow pose, stocks, items, the holder) with the one distance
+  function and fail when two go into each other. Every committed two-platform layout passes
+  them; `rover_cell_v2_ma2` and run 131's two layouts ask for them.
 - **Two module-setting stations (run 125).** `layouts/rover_cell_v2_ma2.json`: v2's KR 210 sets
   the rails, `module_arm_a` (a second KR 210, platform a) takes and sets the modules, split by
   the `work` rows' `arm`. Module takes are the pallets' places in order (`module_take` index =
@@ -1011,6 +1023,13 @@ comment of `src/layout_rover.h`; the reader is `src/layout_rover_read.h`, the ro
   stock `rails`, so only one arm can take rails. Arm order matters: the checker's solutions
   depend on the order of `arms`, so a new arm goes last (put at index 1, it moved `pin_arm_b`'s
   magazine take onto another branch, which failed its approach and 16 gap and rover rows).
+- **The pin arms on the two-module-arm cell (run 131).** From `rover_cell_v2_ma2` by
+  `tools/r1_131/mk_pins.py`, neither planned: `layouts/rover_cell_v2_ma2_follow.json`, pin arms
+  that follow the tube (`staging.stages[].holes`: module 2's holes at stage 2, module 5's at
+  stage 3, by pin_arm_a; pin_arm_b's track down to y = -0.6), and
+  `layouts/rover_cell_v2_ma2_pin3.json`, a third KR 20 (`pin_arm_c`, appended last, track
+  -0.70 .. -0.45 m between the other two, a third nest `pins_2` on the pin lane). Both pass
+  every row; their bounds are in `rover_cell/bound/bound.md`.
 
 ## Decisions
 

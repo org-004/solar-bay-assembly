@@ -119,6 +119,13 @@ struct Stage {
   double tube_offset_m = 0.0;  // The tube's place: "tube" moved by this along +Y.
   std::string rails;           // The rails set at this stage: "0-3".
   std::string modules;         // The modules set at this stage: "0-2", or "".
+  // Opt-in (run 131): the modules whose holes (locate, pin, swage) are
+  // worked at this stage, with the tube at this stage's place: "2-4". Absent
+  // (""): the stage's own modules. A module's holes are worked at its own
+  // stage or a later one, at exactly one; a hole of an earlier stage's
+  // module is one the pin arms reach after the tube has moved on (pin arms
+  // that follow the tube). Read by the checker, not by the planner.
+  std::string holes;
   std::vector<Grip> grips;     // The holder's grips at this stage.
   int angle_pin_hold = 0;      // The stretch whose rivet holes fix the angle.
   // What puts its pin in those holes at this stage: "holder", or

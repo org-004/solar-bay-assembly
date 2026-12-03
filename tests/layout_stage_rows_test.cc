@@ -8,6 +8,8 @@
 
 #include <algorithm>
 #include <cstdlib>
+#include <fstream>
+#include <sstream>
 #include <optional>
 #include <string>
 #include <vector>
@@ -17,6 +19,7 @@
 #include "src/layout.h"
 #include "src/layout_check.h"
 #include "src/layout_model.h"
+#include "src/layout_stages.h"
 
 namespace cell::layout {
 namespace {
@@ -182,6 +185,58 @@ TEST(LayoutStageRows, TheGapVariantsRerunThePorts) {
   EXPECT_TRUE(Contains(gap0->detail,
                        "port stowed clear of zone bays_out 0.1200 -> 0.0950 m"))
       << gap0->detail;
+}
+
+// staging.stages[].holes (run 131): pin arms that follow the tube work
+// the holes of an earlier stage's module at a later stage.
+std::string LayoutPath(const std::string& name) {
+  const char* dir = std::getenv("LAYOUT_DIR");
+  return std::string(dir != nullptr ? dir : "layouts") + "/" + name + ".json";
+}
+
+bool Has(const std::vector<int>& v, int x) { return std::find(v.begin(), v.end(), x) != v.end(); }
+
+TEST(StageHoles, AHoleIsWorkedAtTheStageThatNamesIt) {
+  std::string error;
+  const std::optional<Layout> follow = LoadLayout(LayoutPath("rover_cell_v2_ma2_follow"), &error);
+  ASSERT_TRUE(follow.has_value()) << error;
+  // Module 2 is set at stage 1 (index 0) and its holes worked at stage 2.
+  EXPECT_EQ(StageOfPoint(*follow, "module_set", 2), 0);
+  for (const char* kind : {"locate", "pin", "swage"}) {
+    EXPECT_EQ(StageOfPoint(*follow, kind, 8), 1) << kind;
+    EXPECT_EQ(StageOfPoint(*follow, kind, 20), 2) << kind;  // Module 5's.
+    EXPECT_EQ(StageOfPoint(*follow, kind, 0), 0) << kind;
+  }
+  const StageScope one = ScopeOfStage(*follow, 0);
+  const StageScope two = ScopeOfStage(*follow, 1);
+  EXPECT_FALSE(Has(one.points.at("locate"), 8));
+  EXPECT_TRUE(Has(two.points.at("locate"), 8));
+  EXPECT_TRUE(Has(two.points.at("swage"), 11));
+  EXPECT_EQ(two.points.at("locate").size(), 12u);
+  EXPECT_EQ(ScopeOfStage(*follow, 2).points.at("pin").size(), 16u);
+  // Without the field a hole goes with its module, as before.
+  const std::optional<Layout> ma2 = LoadLayout(LayoutPath("rover_cell_v2_ma2"), &error);
+  ASSERT_TRUE(ma2.has_value()) << error;
+  EXPECT_EQ(StageOfPoint(*ma2, "locate", 8), 0);
+  EXPECT_EQ(ScopeOfStage(*ma2, 0).points.at("locate").size(), 12u);
+}
+
+TEST(StageHoles, HolesBeforeTheirModuleAreRefused) {
+  std::ifstream in(LayoutPath("rover_cell_v2_ma2"));
+  std::stringstream text;
+  text << in.rdbuf();
+  std::string json = text.str();
+  const std::string at = "\"modules\": \"0-2\",";
+  const size_t k = json.find(at);
+  ASSERT_NE(k, std::string::npos);
+  // Module 3's holes at stage 1, before module 3 is set at stage 2.
+  json.replace(k, at.size(), at + " \"holes\": \"0-3\",");
+  const char* tmp = std::getenv("TEST_TMPDIR");
+  const std::string path = std::string(tmp != nullptr ? tmp : "/tmp") + "/holes_early.json";
+  std::ofstream(path) << json;
+  std::string error;
+  EXPECT_FALSE(LoadLayout(path, &error).has_value());
+  EXPECT_NE(error.find("holes"), std::string::npos) << error;
 }
 
 }  // namespace

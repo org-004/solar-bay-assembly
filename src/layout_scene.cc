@@ -615,7 +615,12 @@ Nearest LayoutScene::LeastDistance(mjData* d,
                                    const std::vector<MovingGeom>& moving,
                                    const std::vector<Obstacle>& obstacles,
                                    double far) const {
-  const mjModel& m = *model_;
+  return LeastDistanceIn(*model_, d, moving, obstacles, far);
+}
+
+Nearest LeastDistanceIn(const mjModel& m, mjData* d,
+                        const std::vector<MovingGeom>& moving,
+                        const std::vector<Obstacle>& obstacles, double far) {
   std::vector<Aabb> mb(moving.size()), ob(obstacles.size());
   for (size_t i = 0; i < moving.size(); ++i) {
     mb[i] = WorldAabb(m, *d, moving[i].geom);

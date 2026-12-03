@@ -201,12 +201,15 @@ def main(argv):
     for st in staging["stages"]:
         off = st["tube_offset_m"]
         rails, modules = rng(st["rails"]), rng(st["modules"])
+        # The modules whose holes are worked here (staging.stages[].holes, run 131).
+        holes = rng(st["holes"]) if "holes" in st else modules
         reach = {}
         for g, arms in groups.items():
             pts = []
             for k in ("rail_set", "strap_bolt", "module_set", "locate"):
                 if kinds.get(k) == g:
-                    pts += [(k, world(p, off)) for p in bay_points(k, rails, modules)]
+                    pts += [(k, world(p, off))
+                            for p in bay_points(k, rails, holes if k == "locate" else modules)]
             n, why = 0, []
             for arm in arms:
                 b, tr = arm["base_pos"], arm.get("track")
@@ -236,10 +239,13 @@ def main(argv):
                     continue
                 for k, p in pts:
                     least_sb[g] = min(least_sb[g], gap(kt, sp, k, p), gap(k, p, kt, sp))
-        stages.append({"name": st["name"],
-                       "rails": {"value": rails, "basis": "layout: staging.stages[%s].rails" % st["name"]},
-                       "modules": {"value": modules, "basis": "layout: staging.stages[%s].modules" % st["name"]},
-                       "reach": reach})
+        stage = {"name": st["name"],
+                 "rails": {"value": rails, "basis": "layout: staging.stages[%s].rails" % st["name"]},
+                 "modules": {"value": modules, "basis": "layout: staging.stages[%s].modules" % st["name"]}}
+        if "holes" in st:
+            stage["holes"] = {"value": holes, "basis": "layout: staging.stages[%s].holes" % st["name"]}
+        stage["reach"] = reach
+        stages.append(stage)
 
     for g, arms in groups.items():
         best = None

@@ -48,6 +48,15 @@ std::vector<int> ModuleStages(const std::vector<Stage>& stages) {
   return out;
 }
 
+// The stage at which each module's holes are worked (Stage::holes).
+std::vector<int> HoleStages(const std::vector<Stage>& stages) {
+  std::vector<int> out(bay::kModuleCount, 0);
+  for (size_t s = 0; s < stages.size(); ++s) {
+    for (int m : StageHoles(stages[s])) out[m] = static_cast<int>(s);
+  }
+  return out;
+}
+
 std::vector<int> RailStages(const std::vector<Stage>& stages) {
   std::vector<int> out(bay::kRailCount, 0);
   for (size_t s = 0; s < stages.size(); ++s) {
@@ -57,25 +66,31 @@ std::vector<int> RailStages(const std::vector<Stage>& stages) {
 }
 
 // The stage of an arm's pin magazine (pins_take point i): its first hole's,
-// in the staged order of modules; an arm with no hole takes it after the
-// first module is set.
+// the earliest stage at which it works a hole (Stage::holes; without it, the
+// stage of its first module in the staged order); an arm with no hole takes
+// it after the first module is set.
 int MagazineStage(const Layout& layout, int i) {
   const std::vector<Stage> stages = StagesOf(layout);
   const std::vector<int> module_stage = ModuleStages(stages);
+  const std::vector<int> hole_stage = HoleStages(stages);
   const std::vector<int> order = StagedModuleOrder(layout);
   if (order.empty()) return 0;
   const Work* w = FindWork(layout, "pins_take", i);
+  int first = -1;
   if (w != nullptr) {
     for (int m : order) {
       for (const char* kind : {"locate", "pin", "swage"}) {
         for (int h = 0; h < bay::kPinsPerModule; ++h) {
           const Work* hw = FindWork(layout, kind, bay::kPinsPerModule * m + h);
-          if (hw != nullptr && hw->arm == w->arm) return module_stage[m];
+          if (hw != nullptr && hw->arm == w->arm &&
+              (first < 0 || hole_stage[m] < first)) {
+            first = hole_stage[m];
+          }
         }
       }
     }
   }
-  return module_stage[order[0]];
+  return first >= 0 ? first : module_stage[order[0]];
 }
 
 std::string Prefix(const std::string& stage) { return "stage " + stage + ": "; }
@@ -357,7 +372,9 @@ StageScope ScopeOfStage(const Layout& layout, int s) {
   std::sort(takes.begin(), takes.end());
   sc.points["module_take"] = takes;
   std::vector<int> holes;
-  for (int m : mods) {
+  std::vector<int> hole_modules = StageHoles(stages.at(s));
+  std::sort(hole_modules.begin(), hole_modules.end());
+  for (int m : hole_modules) {
     for (int h = 0; h < bay::kPinsPerModule; ++h) {
       holes.push_back(bay::kPinsPerModule * m + h);
     }
@@ -396,7 +413,7 @@ int StageOfPoint(const Layout& layout, const std::string& kind, int index) {
   }
   if (kind == "locate" || kind == "pin" || kind == "swage") {
     const int m = index / bay::kPinsPerModule;
-    return m >= 0 && m < bay::kModuleCount ? module_stage[m] : 0;
+    return m >= 0 && m < bay::kModuleCount ? HoleStages(stages)[m] : 0;
   }
   if (kind == "pins_take") return MagazineStage(layout, index);
   return 0;
