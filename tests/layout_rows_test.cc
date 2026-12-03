@@ -629,6 +629,9 @@ TEST(TwoRackRows, TwoThingsStowedIntoEachOtherFail) {
     if (arm.name == "pin_arm_b") b = &arm;
   }
   ASSERT_TRUE(a != nullptr && b != nullptr && a->track && b->track);
+  // Opt-in: without the field the rows are not made.
+  EXPECT_EQ(Find(FlatRackTransportRows(l, Paths()), "rack a stowed apart"), nullptr);
+  l.stowed_apart = true;
   EXPECT_TRUE(Find(FlatRackTransportRows(l, Paths()), "rack a stowed apart")->pass);
   for (int k = 0; k < 2; ++k) {
     const double d = a->track->beam.pos[k] - b->track->beam.pos[k];

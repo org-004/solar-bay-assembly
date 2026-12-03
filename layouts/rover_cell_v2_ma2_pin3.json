@@ -1760,5 +1760,6 @@
     ],
     "basis": "ours"
   },
-  "sample_s": 0.01
+  "sample_s": 0.01,
+  "stowed_apart": true
 }

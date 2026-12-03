@@ -1010,10 +1010,12 @@ comment of `src/layout_rover.h`; the reader is `src/layout_rover_read.h`, the ro
   (envelope, on the deck, nothing spans the gap, mass) see it there (`InTransit`); it does
   not move with platform "b" in the gap rows. Run 125 placed the pin arms' beams (x = -3.80)
   and the pin lane (-3.40) by hand to make room for a second module arm's beam; since run 131
-  the rows `rack a stowed apart` and `rack b stowed apart` (`src/layout_stowed.h`, every layout
-  on two platforms) measure every pair of two things stowed on one platform (arms with their
-  beams, carriages and tools at the stow pose, stocks, items, the holder) with the one
-  distance function and fail when two go into each other.
+  the rows `rack a stowed apart` and `rack b stowed apart` (`src/layout_stowed.h`; opt-in by
+  `"stowed_apart": true` on a two-platform layout, because scorecards count the checker's
+  rows) measure every pair of two things stowed on one platform (arms with their beams,
+  carriages and tools at the stow pose, stocks, items, the holder) with the one distance
+  function and fail when two go into each other. Every committed two-platform layout passes
+  them; `rover_cell_v2_ma2` and run 131's two layouts ask for them.
 - **Two module-setting stations (run 125).** `layouts/rover_cell_v2_ma2.json`: v2's KR 210 sets
   the rails, `module_arm_a` (a second KR 210, platform a) takes and sets the modules, split by
   the `work` rows' `arm`. Module takes are the pallets' places in order (`module_take` index =

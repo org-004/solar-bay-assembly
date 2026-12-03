@@ -756,9 +756,12 @@ std::vector<CheckRow> FlatRackTransportRows(const Layout& working,
     }
   } else if (two) {
     TwoRackEnvelopeRows(layout, s, &rows);
-    // Two things stowed on one platform (src/layout_stowed.h, run 131).
+    // Two things stowed on one platform (src/layout_stowed.h, run 131),
+    // where the layout asks for it.
     for (const char* rack : {"a", "b"}) {
-      rows.push_back(StowedApartRow(layout, *s.model, s.data.get(), s.handles, rack));
+      if (layout.stowed_apart) {
+        rows.push_back(StowedApartRow(layout, *s.model, s.data.get(), s.handles, rack));
+      }
     }
   } else {
     Worst wx, wy, wtop, wbot;

@@ -128,5 +128,6 @@ elif mode == 'third':
 else:
     raise SystemExit('unknown mode ' + mode)
 
+d['stowed_apart'] = True  # The rows rack a/b stowed apart (src/layout_stowed.h).
 json.dump(d, open(out, 'w'), indent=2)
 open(out, 'a').write('\n')
