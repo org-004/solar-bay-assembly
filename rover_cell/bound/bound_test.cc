@@ -218,6 +218,16 @@ void TestV2() {
   Check(r.stages.size() == 3, "v2: three stages");
 }
 
+void TestV2Ma2() {
+  // Run 125: v2 with a second module arm (rails by one KR 210, modules by
+  // the other): below v2's 291.243 s, the pin arms binding every stage.
+  const bound::Result r =
+      bound::Compute(bound::ReadParams("rover_cell/bound/rover_cell_v2_ma2.json"));
+  Near(r.bound_s, 252.029, "v2_ma2: the bound");
+  Check(r.binding == "stages", "v2_ma2: binding is stages, got " + r.binding);
+  Check(r.stages.size() == 3, "v2_ma2: three stages");
+}
+
 void TestV25() {
   const bound::Params p = bound::ReadParams("rover_cell/bound/v25.json");
   const bound::Result r = bound::Compute(p);
@@ -268,6 +278,7 @@ int main() {
   TestRover();
   TestV1();
   TestV2();
+  TestV2Ma2();
   TestRefusals();
   if (failures == 0) std::printf("bound_test: ok\n");
   return failures == 0 ? 0 : 1;
