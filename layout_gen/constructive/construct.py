@@ -39,6 +39,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "bench"))
 
 import conform  # noqa: E402
+import moves  # noqa: E402
 
 TEMPLATES_DIR = os.path.join(HERE, "templates")
 CATALOGUE = os.path.join(HERE, "templates.json")
@@ -172,8 +173,10 @@ def candidates(cs):
                     nxt.append((subs + ["%s->%s" % (arm, m)], v))
             variants = nxt or variants
         for subs, lay in variants:
-            label = "+".join([t["name"]] + subs + (["-" + n for n in notes] if notes else []))
-            out.append((label, lay, conform.differences(cs, lay) + conform.tool_differences(lay)))
+            for moved, v in moves.moved(cs, lay):
+                label = "+".join([t["name"]] + subs + moved +
+                                 (["-" + n for n in notes] if notes else []))
+                out.append((label, v, conform.differences(cs, v) + conform.tool_differences(v)))
     return out
 
 
