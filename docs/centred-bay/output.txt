@@ -1,0 +1,103 @@
+bay CG above axis 0.103 m; bay CG carried 1.50-2.20 m; 15 % = 8.53 deg
+
+== 088 check: 450 kg, rover 1000 kg, track 1.2, bay CG at 1.10 m, static, rigid ==
+  rover CG 0.3 m, load 0.9 m from centre       : tips at  30.3 deg
+  rover CG 0.3 m, load 0.9 m beyond wheel line : tips at  13.8 deg
+  rover CG 0.4 m, load 0.9 m from centre       : tips at  27.5 deg
+  rover CG 0.4 m, load 0.9 m beyond wheel line : tips at  12.3 deg
+  rover CG 0.5 m, load 0.9 m from centre       : tips at  25.0 deg
+  rover CG 0.5 m, load 0.9 m beyond wheel line : tips at  11.1 deg
+  14.3 deg needs rover CG at 1.33 m (from centre)
+  14.3 deg needs rover CG at 0.27 m (beyond wheel)
+  as the centred bay is now placed (track 1.2, rover 1000 kg, CG 0.5, pile top 1.1/1.8, 1.225 m reach):
+   pile top 1.1: static rigid  15.2, static on tyres  11.6, dynamic on tyres   2.0 deg
+   pile top 1.8: static rigid  12.1, static on tyres   8.4, dynamic on tyres  -1.7 deg
+
+== (a) side transfer: tip toward the line, worst pile top 1.8 m and 1.1 m ==
+pile 1.8 m_r 600 T 1.0 reach 1.12 CG 2.20      tip s  -2.5  d -14.4  margin@15% d -22.9  ratio lvl 0.55 x15 0.37 x15(line uphill) 0.87
+pile 1.8 m_r 600 T 1.2 reach 1.23 CG 2.20      tip s   0.8  d -11.0  margin@15% d -19.5  ratio lvl 0.67 x15 0.45 x15(line uphill) 1.03
+pile 1.8 m_r 600 T 1.6 reach 1.43 CG 2.20      tip s   6.8  d  -4.8  margin@15% d -13.3  ratio lvl 0.89 x15 0.63 x15(line uphill) 1.33
+pile 1.8 m_r 600 T 2.0 reach 1.62 CG 2.20      tip s  12.4  d   1.0  margin@15% d  -7.6  ratio lvl 1.11 x15 0.80 x15(line uphill) 1.63
+pile 1.8 m_r 1000 T 1.0 reach 1.12 CG 2.20     tip s   3.6  d  -6.6  margin@15% d -15.2  ratio lvl 0.92 x15 0.61 x15(line uphill) 1.46
+pile 1.8 m_r 1000 T 1.2 reach 1.23 CG 2.20     tip s   8.4  d  -1.7  margin@15% d -10.3  ratio lvl 1.11 x15 0.76 x15(line uphill) 1.71
+pile 1.8 m_r 1000 T 1.6 reach 1.43 CG 2.20     tip s  16.6  d   6.9  margin@15% d  -1.6  ratio lvl 1.48 x15 1.05 x15(line uphill) 2.22
+pile 1.8 m_r 1000 T 2.0 reach 1.62 CG 2.20     tip s  23.8  d  14.6  margin@15% d  +6.0  ratio lvl 1.85 x15 1.34 x15(line uphill) 2.72
+pile 1.8 m_r 1500 T 1.0 reach 1.12 CG 2.20     tip s   8.7  d  -0.1  margin@15% d  -8.6  ratio lvl 1.39 x15 0.92 x15(line uphill) 2.18
+pile 1.8 m_r 1500 T 1.2 reach 1.23 CG 2.20     tip s  14.7  d   6.2  margin@15% d  -2.4  ratio lvl 1.66 x15 1.14 x15(line uphill) 2.56
+pile 1.8 m_r 1500 T 1.6 reach 1.43 CG 2.20     tip s  24.6  d  16.6  margin@15% d  +8.1  ratio lvl 2.22 x15 1.57 x15(line uphill) 3.32
+pile 1.8 m_r 1500 T 2.0 reach 1.62 CG 2.20     tip s  32.6  d  25.3  margin@15% d +16.8  ratio lvl 2.77 x15 2.00 x15(line uphill) 4.08
+pile 1.1 m_r 600 T 1.0 reach 1.12 CG 1.50      tip s  -2.2  d -13.9  margin@15% d -22.5  ratio lvl 0.63 x15 0.44 x15(line uphill) 0.91
+pile 1.1 m_r 600 T 1.2 reach 1.23 CG 1.50      tip s   2.0  d  -9.7  margin@15% d -18.3  ratio lvl 0.76 x15 0.54 x15(line uphill) 1.07
+pile 1.1 m_r 600 T 1.6 reach 1.43 CG 1.50      tip s   9.6  d  -1.9  margin@15% d -10.4  ratio lvl 1.01 x15 0.75 x15(line uphill) 1.39
+pile 1.1 m_r 600 T 2.0 reach 1.62 CG 1.50      tip s  16.6  d   5.5  margin@15% d  -3.0  ratio lvl 1.26 x15 0.96 x15(line uphill) 1.71
+pile 1.1 m_r 1000 T 1.0 reach 1.12 CG 1.50     tip s   6.0  d  -3.8  margin@15% d -12.3  ratio lvl 1.05 x15 0.73 x15(line uphill) 1.52
+pile 1.1 m_r 1000 T 1.2 reach 1.23 CG 1.50     tip s  11.6  d   2.0  margin@15% d  -6.5  ratio lvl 1.26 x15 0.90 x15(line uphill) 1.79
+pile 1.1 m_r 1000 T 1.6 reach 1.43 CG 1.50     tip s  21.4  d  12.3  margin@15% d  +3.8  ratio lvl 1.68 x15 1.25 x15(line uphill) 2.32
+pile 1.1 m_r 1000 T 2.0 reach 1.62 CG 1.50     tip s  29.6  d  21.2  margin@15% d +12.7  ratio lvl 2.10 x15 1.59 x15(line uphill) 2.85
+pile 1.1 m_r 1500 T 1.0 reach 1.12 CG 1.50     tip s  12.1  d   4.2  margin@15% d  -4.4  ratio lvl 1.57 x15 1.10 x15(line uphill) 2.29
+pile 1.1 m_r 1500 T 1.2 reach 1.23 CG 1.50     tip s  18.8  d  11.1  margin@15% d  +2.6  ratio lvl 1.89 x15 1.36 x15(line uphill) 2.68
+pile 1.1 m_r 1500 T 1.6 reach 1.43 CG 1.50     tip s  29.7  d  22.8  margin@15% d +14.2  ratio lvl 2.52 x15 1.87 x15(line uphill) 3.48
+pile 1.1 m_r 1500 T 2.0 reach 1.62 CG 1.50     tip s  38.4  d  32.1  margin@15% d +23.5  ratio lvl 3.15 x15 2.39 x15(line uphill) 4.27
+
+  counterweight (kg, 0.15 m inside far wheel, h 0.4) for ratio >= 1.33 dynamic on 15 % line downhill:
+   m_r 600 T 1.0: counterweight 1130 kg (roll 5.7 deg)
+   m_r 600 T 1.2: counterweight 760 kg (roll 3.8 deg)
+   m_r 600 T 1.6: counterweight 410 kg (roll 2.3 deg)
+   m_r 1000 T 1.0: counterweight 980 kg (roll 6.6 deg)
+   m_r 1000 T 1.2: counterweight 580 kg (roll 4.3 deg)
+   m_r 1000 T 1.6: counterweight 210 kg (roll 2.6 deg)
+  ratio on tyres incl. roll, m_r 1000 T 1.2, no counterweight:
+   pile 1.1 level             : roll  3.7 deg, ratio 1.09
+   pile 1.1 15% line downhill : roll  4.5 deg, ratio 0.76
+   pile 1.1 15% line uphill   : roll  2.9 deg, ratio 1.58
+   pile 1.8 level             : roll  4.2 deg, ratio 0.92
+   pile 1.8 15% line downhill : roll  5.2 deg, ratio 0.60
+   pile 1.8 15% line uphill   : roll  3.1 deg, ratio 1.44
+  slope (line downhill) at which (a) m_r 1000 T 1.2 tips, dynamic on tyres: -1.7 deg (pile 1.8), 2.0 deg (pile 1.1)
+  (a) along-row tip (wb 3.8, dyn insertion 2 m/s^2): 61.1 deg vs 8.53
+
+== (b) straddle portal: bay centred, +-0.245 correction, track 3.15, portal CG 1.2 ==
+pile 1.8 m_r 1200 T 2.9 CG 2.25                tip s  41.7  d  39.9  margin@15% d +31.4  ratio lvl  inf x15  inf x15(line uphill)  inf
+pile 1.8 m_r 1200 T 3.15 CG 2.25               tip s  44.3  d  42.8  margin@15% d +34.3  ratio lvl  inf x15  inf x15(line uphill)  inf
+pile 1.8 m_r 1200 T 3.4 CG 2.25                tip s  46.7  d  45.5  margin@15% d +37.0  ratio lvl  inf x15  inf x15(line uphill)  inf
+pile 1.8 m_r 1800 T 2.9 CG 2.25                tip s  43.2  d  41.8  margin@15% d +33.3  ratio lvl  inf x15  inf x15(line uphill)  inf
+pile 1.8 m_r 1800 T 3.15 CG 2.25               tip s  45.8  d  44.7  margin@15% d +36.2  ratio lvl  inf x15  inf x15(line uphill)  inf
+pile 1.8 m_r 1800 T 3.4 CG 2.25                tip s  48.2  d  47.3  margin@15% d +38.8  ratio lvl  inf x15  inf x15(line uphill)  inf
+pile 1.8 m_r 2500 T 2.9 CG 2.25                tip s  44.0  d  42.9  margin@15% d +34.4  ratio lvl  inf x15  inf x15(line uphill)  inf
+pile 1.8 m_r 2500 T 3.15 CG 2.25               tip s  46.7  d  45.8  margin@15% d +37.2  ratio lvl  inf x15  inf x15(line uphill)  inf
+pile 1.8 m_r 2500 T 3.4 CG 2.25                tip s  49.1  d  48.3  margin@15% d +39.8  ratio lvl  inf x15  inf x15(line uphill)  inf
+  (b) along-row tip (wb 5.0): 60.8 deg
+
+== (c) side transfer + line-side outrigger, foot 0.5 m past the line ==
+pile 1.8 m_r 600 T 1.2 foot at 1.73            tip s  44.3  d  39.3  margin@15% d +30.8  ratio lvl  inf x15 12.11 x15(line uphill)  inf
+      away from line (bay centred, far wheel): tips at 17.4 deg
+pile 1.1 m_r 600 T 1.2 foot at 1.73            tip s  52.2  d  48.9  margin@15% d +40.4  ratio lvl  inf x15  inf x15(line uphill)  inf
+      away from line (bay centred, far wheel): tips at 26.2 deg
+pile 1.8 m_r 1000 T 1.2 foot at 1.73           tip s  52.6  d  48.9  margin@15% d +40.4  ratio lvl  inf x15 20.18 x15(line uphill)  inf
+      away from line (bay centred, far wheel): tips at 21.7 deg
+pile 1.1 m_r 1000 T 1.2 foot at 1.73           tip s  58.9  d  56.6  margin@15% d +48.0  ratio lvl  inf x15  inf x15(line uphill)  inf
+      away from line (bay centred, far wheel): tips at 29.9 deg
+
+== settle: the bay's overhang (R4) ==
+  q 379 N/m; tip sag 9.43 mm, tip slope 0.24 deg; clamped cantilever 6.38 Hz (099 FE 6.40; pinned 3.02)
+  092 bare tube hold_4  : residual 1.61 mm; wait to 0.19 4.89 s, 0.5 2.68 s, 1.36 0.39 s; ZV 0.072 s, ZVD 0.144 s
+  bay hold_3/7 clamped  : residual 1.92 mm; wait to 0.19 5.76 s, 0.5 3.35 s, 1.36 0.86 s; ZV 0.078 s, ZVD 0.156 s
+  pinned grips 3.02 Hz: ZV 0.166 s
+  placed BAY neck tilts up 1.12-2.24 deg (x4.31 of the bare tube); mismatch with new plain end 1.36-2.48 deg vs 0.57 rigid / 1.64 compliant
+  pitch by differential cradle height over 4.576 m: 3 deg -> +-0.120 m
+  bay in open saddle: friction torque 75 N m; CG 0.103 m above axis -> unstable in roll; slips at 10.4 deg; wind 5 m/s on 25 m^2 at 0.3 m arm ~ 112 N m
+
+== rover roll mode on tyres, excited by the lateral move ==
+  (a) 1000 kg T1.2: roll mode 0.97 Hz, residual at bay 33.8 mm, unshaped wait to 0.19 mm at zeta 0.05 17.1 s, ZV 0.52 s
+  (b) 1800 kg T3.15: roll mode 1.78 Hz, residual at bay 4.8 mm, unshaped wait to 0.19 mm at zeta 0.05 5.8 s, ZV 0.28 s
+
+== floor, worst errors, 092 method (acceleration-limited 2 m/s^2) ==
+  092: P2 0.700, P3 0.072, P6 0.447, P7 0.200, rest of P1,P4,P5,P8,P9 0.481
+  (a) side transfer, T 1.2    : X 1.225 m (peak 1.57 m/s), P2 1.97, P3 0.595, extra 0.0 -> floor 3.70 s; + roll lock by one rivet (2.0 s) 5.70 s
+  (b) straddle                : X 0.245 m (peak 0.70 m/s), P2 1.11, P3 0.359, extra 0.0 -> floor 2.60 s; + roll lock by one rivet (2.0 s) 4.60 s
+  (c) outrigger, deploy 2 s   : X 1.225 m (peak 1.57 m/s), P2 1.97, P3 0.078, extra 1.9 -> floor 5.08 s; + roll lock by one rivet (2.0 s) 7.08 s
+  (c) outrigger, deploy 5 s   : X 1.225 m (peak 1.57 m/s), P2 1.97, P3 0.078, extra 4.9 -> floor 8.08 s; + roll lock by one rivet (2.0 s) 10.08 s
+
+== (a) at wider tracks (floor and roll) ==
+  T 1.6: X 1.425 m, roll mode 1.26 Hz (residual 18.1 mm), static+dyn roll on level 2.3 deg, P2 2.10, P3 0.474 -> floor 3.70 s
+  T 2.0: X 1.625 m, roll mode 1.52 Hz (residual 11.3 mm), static+dyn roll on level 1.6 deg, P2 2.21, P3 0.407 -> floor 3.75 s
