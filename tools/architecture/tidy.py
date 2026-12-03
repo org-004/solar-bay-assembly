@@ -73,6 +73,7 @@ import json
 import os
 import re
 import shlex
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -200,6 +201,12 @@ def main(argv):
         sys.stdout.flush()
     elif o["files"]:
         changed_files = set(o["files"])
+    tidy = shlex.split(os.environ.get("CLANG_TIDY", "clang-tidy-18"))
+    if not tidy or shutil.which(tidy[0]) is None:
+        sys.stderr.write("tidy.sh: %s is not installed (Debian and Ubuntu: apt-get install -y "
+                         "clang-tidy-18; or set CLANG_TIDY); TIDY=0 skips the step\n"
+                         % (tidy[0] if tidy else "CLANG_TIDY"))
+        sys.exit(1)
     if o["prepare"]:
         rc = subprocess.run(affected.bazel_cmd() + [
             "build", "--config=opt", "--output_groups=compilation_prerequisites_INTERNAL_",
@@ -207,7 +214,6 @@ def main(argv):
         if rc != 0:
             sys.stderr.write("tidy.sh: the headers of the outside libraries could not be made "
                              "(exit %d)\n" % rc)
-    tidy = shlex.split(os.environ.get("CLANG_TIDY", "clang-tidy-18"))
     config = os.path.join(ROOT, ".clang-tidy")
     if o["checks"] is None and not os.path.exists(config):
         usage_error("there is no .clang-tidy at the top of the repository; give --checks")
