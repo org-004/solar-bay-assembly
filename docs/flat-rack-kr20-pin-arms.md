@@ -1,6 +1,6 @@
 # KUKA KR 20 pin arms for the 40 ft cell (runs 031, 034, 035, 037, 041 and 044)
 
-Every arm KUKA (the owner, 2026-11-26). Run 031 replaced v10's three UR10e pin arms
+Every arm KUKA (the owner, 2026-11-26; the owner withdrew the rule on 2026-12-02). Run 031 replaced v10's three UR10e pin arms
 (`flat_rack_3_pin_arms_ordered`) with KUKA KR 20 R1810-2 and found that one bay does not plan.
 Run 034 found which change to the cell lets a KR 20 reach every hole of its modules from one
 side, and planned one bay of the layout `flat_rack_1_kr20_pin_arm_ordered` whole. Run 035 let

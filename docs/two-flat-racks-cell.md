@@ -24,7 +24,7 @@ metres, angles degrees, masses kilograms, times seconds.
 - Each rack carries at most 13,608 kg (30,000 lb) in transit (the owner's limit).
 - The racks are the base only: no post, side, roof or end frame; the end frames are
   dropped or taken off while the cell works.
-- Every arm is a KUKA (the owner, 2026-11-26): a KR 210 R2700-2 for the rails and modules,
+- Every arm is a KUKA (the owner, 2026-11-26; the owner withdrew the rule on 2026-12-02, so the checker no longer limits the maker): a KR 210 R2700-2 for the rails and modules,
   KR 20 R1810-2 arms for the pins and a KR 10 R1100-2 for the bolts
   (`src/arm_catalog.h`).
 - A tube of 30 ft or more does not fit on one rack, so it is worked in sections, in stages.

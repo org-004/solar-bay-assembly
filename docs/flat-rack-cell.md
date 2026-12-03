@@ -41,11 +41,11 @@ Lengths are metres, angles degrees, masses kilograms, times seconds.
 The owner set these limits on 2026-11-24 for the first cell. The base is a flat rack
 with no sides, posts or roof; its end frames are dropped or taken off while it works,
 and it travels on a semi-trailer. The arms that take and set modules are a KUKA KR 210
-R2700-2 or a smaller KUKA arm. There is no limit on the number of arms, as long as the
-cell works and the stowed cell keeps to the weight limit and the stow envelope. On
-2026-11-26 the owner added that every arm is to be KUKA; the checker holds that to a
-limit only on a layout whose base is `two_flat_racks`, and this layout is on a single
-flat rack. The pallet is the maker's: 36 modules standing on their long edge. Feeders and
+R2700-2 or a smaller arm (at most 210 kg payload and 2.701 m reach, the KR 210's). There
+is no limit on the number of arms, as long as the cell works and the stowed cell keeps to
+the weight limit and the stow envelope. On 2026-11-26 the owner added that every arm is
+to be KUKA, and on 2026-12-02 the owner withdrew that rule: the checker no longer
+limits an arm's maker. The pallet is the maker's: 36 modules standing on their long edge. Feeders and
 take-away are separate units that stand against the cell at ports. The engineer sets
 the margins and reports the tightest. The work is kinematic only.
 
@@ -54,8 +54,8 @@ The checker prints these limits as `allowed` rows; the chosen layout passes them
 | Row | Figure | Limit | Detail | Basis |
 |---|---|---|---|---|
 | module arm module_arm | 210 kg | 210 | KUKA KR 210 R2700-2 (KR QUANTEC), reach 2.701 m | derived |
-| maker module_arm | 1 | none on this base | KUKA KR 210 R2700-2 (KR QUANTEC); no limit on this base | derived |
-| maker pin_arm_a, pin_arm_b, pin_arm_c | 0 | none on this base | Universal Robots UR10e; a later spec replaces the UR10e pin arms | derived |
+| maker module_arm | 1 | none | KUKA KR 210 R2700-2 (KR QUANTEC); any maker is allowed (the owner withdrew the KUKA rule, 2026-12-02) | derived |
+| maker pin_arm_a, pin_arm_b, pin_arm_c | 0 | none | Universal Robots UR10e; any maker is allowed (the owner withdrew the KUKA rule, 2026-12-02) | derived |
 | pallet 0 | 36 modules | 36 | stands on its long edge | derived |
 
 ## The base

@@ -88,10 +88,41 @@ TEST(AllowedRows, FlatPalletFails) {
   ExpectFails(AllowedRows(l), "pallet 0");
 }
 
-TEST(AllowedRows, UnknownMakerFails) {
+// The owner withdrew the KUKA rule on 2026-12-02: a module arm of another
+// maker passes when it is within the payload and reach limits.
+TEST(AllowedRows, ModuleArmOfAnotherMakerPasses) {
   Layout l = Load("below_rails_by_module_arm");
   for (ArmUse& a : l.arms) {
     if (a.name == "module_arm") a.model = "ur10e";
+  }
+  const std::vector<CheckRow> rows = AllowedRows(l);
+  const CheckRow* r = Find(rows, "module arm module_arm");
+  ASSERT_NE(r, nullptr);
+  EXPECT_TRUE(r->pass) << r->detail;
+  EXPECT_EQ(r->figure, 12.5);
+  EXPECT_EQ(r->limit, 210.0);
+  EXPECT_NE(r->detail.find("Universal Robots"), std::string::npos) << r->detail;
+}
+
+TEST(AllowedRows, ModuleArmOfEveryCatalogueArmIsWithinTheLimits) {
+  Layout l = Load("below_rails_by_module_arm");
+  for (const char* model :
+       {"kr210_r2700_2", "kr20_r1810_2", "kr10_r1100_2", "ur10e"}) {
+    for (ArmUse& a : l.arms) {
+      if (a.name == "module_arm") a.model = model;
+    }
+    const std::vector<CheckRow> rows = AllowedRows(l);
+    const CheckRow* r = Find(rows, "module arm module_arm");
+    ASSERT_NE(r, nullptr) << model;
+    EXPECT_TRUE(r->pass) << model << ": " << r->detail;
+    EXPECT_LE(r->figure, 210.0) << model;
+  }
+}
+
+TEST(AllowedRows, ModuleArmNotInTheCatalogueFails) {
+  Layout l = Load("below_rails_by_module_arm");
+  for (ArmUse& a : l.arms) {
+    if (a.name == "module_arm") a.model = "no_such_arm";
   }
   ExpectFails(AllowedRows(l), "module arm module_arm");
 }
@@ -107,57 +138,65 @@ TEST(AllowedRows, FlatRackLayoutPasses) {
   }
 }
 
-TEST(AllowedRows, KukaArmPassesOnTwoFlatRacks) {
-  Layout l = FlatLayout();
-  l.name = "two_flat_racks_new";  // Not one of the layouts listed unlimited.
-  l.base = "two_flat_racks";
-  l.arms[0].model = "kr210_r2700_2";
-  const std::vector<CheckRow> rows = AllowedRows(l);
-  const CheckRow* r = Find(rows, "maker " + l.arms[0].name);
-  ASSERT_NE(r, nullptr);
-  EXPECT_TRUE(r->pass) << r->detail;
-  EXPECT_EQ(r->figure, 1.0);
-  EXPECT_EQ(r->limit, 1.0);
+// Whatever the base or the name of the layout, no arm fails for its maker:
+// the row shows the maker and always passes.
+TEST(AllowedRows, MakerRowsShowTheMakerAndAlwaysPass) {
+  for (const char* base : {"flat_rack", "two_flat_racks"}) {
+    for (const char* name : {"two_flat_racks_new", "flat_rack_new"}) {
+      Layout l = FlatLayout();
+      l.name = name;
+      l.base = base;
+      l.arms[0].model = "kr210_r2700_2";
+      l.arms[1].model = "ur10e";
+      const std::vector<CheckRow> rows = AllowedRows(l);
+      EXPECT_TRUE(Failures(rows).empty()) << base << " " << name << ": " << Failures(rows);
+      const CheckRow* k = Find(rows, "maker " + l.arms[0].name);
+      ASSERT_NE(k, nullptr);
+      EXPECT_TRUE(k->pass) << k->detail;
+      EXPECT_EQ(k->figure, 1.0);
+      EXPECT_EQ(k->limit, 0.0);
+      EXPECT_NE(k->detail.find("KUKA"), std::string::npos) << k->detail;
+      const CheckRow* u = Find(rows, "maker " + l.arms[1].name);
+      ASSERT_NE(u, nullptr);
+      EXPECT_TRUE(u->pass) << u->detail;
+      EXPECT_EQ(u->figure, 0.0);
+      EXPECT_EQ(u->limit, 0.0);
+      EXPECT_NE(u->detail.find("Universal Robots"), std::string::npos) << u->detail;
+      EXPECT_NE(u->detail.find("2026-12-02"), std::string::npos) << u->detail;
+    }
+  }
 }
 
-TEST(AllowedRows, Ur10eFailsOnTwoFlatRacks) {
-  Layout l = FlatLayout();
-  l.name = "two_flat_racks_new";  // Not one of the layouts listed unlimited.
-  l.base = "two_flat_racks";
-  l.arms[1].model = "ur10e";
-  const std::vector<CheckRow> rows = AllowedRows(l);
-  ExpectFails(rows, "maker " + l.arms[1].name);
-  EXPECT_EQ(Find(rows, "maker " + l.arms[1].name)->figure, 0.0);
-}
-
-TEST(AllowedRows, Ur10ePassesOnTheFlatRack) {
-  Layout l = FlatLayout();
-  ASSERT_EQ(l.base, "flat_rack");
-  l.arms[1].model = "ur10e";
-  const std::vector<CheckRow> rows = AllowedRows(l);
-  const CheckRow* r = Find(rows, "maker " + l.arms[1].name);
-  ASSERT_NE(r, nullptr);
-  EXPECT_TRUE(r->pass) << r->detail;
-  EXPECT_EQ(r->figure, 0.0);
-  EXPECT_EQ(r->limit, 0.0);
-  EXPECT_NE(r->detail.find("no limit"), std::string::npos) << r->detail;
-}
-
-// A layout that is not on the list of the layouts that had a UR10e at
-// 9d6efb2 gets the limit on the 40 ft base too.
-TEST(AllowedRows, Ur10eFailsOnTheFlatRackInANewLayout) {
+// A model outside the catalogue still fails, with a row that says so.
+TEST(AllowedRows, ArmNotInTheCatalogueFails) {
   Layout l = FlatLayout();
   l.name = "flat_rack_new";
-  l.arms[1].model = "ur10e";
+  l.arms[1].model = "no_such_arm";
   const std::vector<CheckRow> rows = AllowedRows(l);
   ExpectFails(rows, "maker " + l.arms[1].name);
   const CheckRow* r = Find(rows, "maker " + l.arms[1].name);
   EXPECT_EQ(r->figure, 0.0);
   EXPECT_EQ(r->limit, 1.0);
+  EXPECT_NE(r->detail.find("not in the catalogue"), std::string::npos) << r->detail;
   const CheckRow* k = Find(rows, "maker " + l.arms[0].name);
   ASSERT_NE(k, nullptr);
   EXPECT_TRUE(k->pass) << k->detail;
-  EXPECT_EQ(k->limit, 1.0);
+}
+
+// The nine layouts that had a UR10e at 9d6efb2 and every other committed
+// layout pass the maker rows.
+TEST(AllowedRows, EveryCommittedLayoutPassesTheMakerRows) {
+  for (const char* name :
+       {"above", "below", "below_each_rail", "below_rails_by_module_arm",
+        "beside", "flat_rack_1_pin_arm", "flat_rack_2_pin_arms",
+        "flat_rack_3_pin_arms", "flat_rack_3_pin_arms_ordered"}) {
+    const Layout l = Load(name);
+    const std::vector<CheckRow> rows = AllowedRows(l);
+    EXPECT_TRUE(Failures(rows).empty()) << name << ": " << Failures(rows);
+    for (const ArmUse& a : l.arms) {
+      EXPECT_NE(Find(rows, "maker " + a.name), nullptr) << name << " " << a.name;
+    }
+  }
 }
 
 TEST(PortRows, ReferencePasses) {
