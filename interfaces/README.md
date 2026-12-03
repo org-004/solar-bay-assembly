@@ -89,14 +89,14 @@ the nearest pin 0.398 m from a cradle's end, a cradle up to 0.91 m long blocks n
 top 1.19 m under the rails at axis 1.85 m), and the axis range 0.912-2.262 m still holds the
 cell's 1.85 m; the masts' positions, the cradles' side-shift and the grip force as fields.
 Loses: the portal cells `rover_cell_v2`, `rover_cell_v2_ma2`, `rover_cell_v2_ma2_follow`,
-`rover_cell_v2_ma2_pin3` and `rover_cell_v3` are on the superseded form: they read the portal's
+`rover_cell_v2_ma2_pin3`, `rover_cell_v3` and `rover_cell_v4` (run 130) are on the superseded form: they read the portal's
 figures from `interfaces/rover_envelope_105_portal.json` (`src/layout_rover.cc`,
 `RoverEnvelopePath`; `BUILD.bazel`, `LAYOUT_FILES` and the check reports) and check exactly as
 before (run 145 printed every layout's check and `cycle_s` before and after: identical).
 `rover_cell_first` and `rover_cell_v1` carry run 088's provisional body in the layout and read no
 envelope: unchanged (with run 140's rover `rover_cell_first` would pass 999 of 1,000 rows, the
-lane failing). In-flight work on the portal cell (130, 141, 142) still checks against the
-portal's record. `rover_cell/tube_reach_test.cc` checks the new range (1.85 m held; 0.91 and
+lane failing). Run 130's `rover_cell_v4` landed on the portal and work queued on it (141, 142) still checks
+against the portal's record. `rover_cell/tube_reach_test.cc` checks the new range (1.85 m held; 0.91 and
 2.27 m not). The repair, queued for rover-cell: re-lay the cell around the rover beneath the
 modules (lane 1.5 to ≥ 1.68 m, the pin arms working from below either side of the body, the
 layout form's rover read from this envelope), then drop the portal record.
