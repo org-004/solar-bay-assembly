@@ -41,11 +41,12 @@ Lengths are metres, angles degrees, masses kilograms, times seconds.
 The owner set these limits on 2026-11-24 for the first cell. The base is a flat rack
 with no sides, posts or roof; its end frames are dropped or taken off while it works,
 and it travels on a semi-trailer. The arms that take and set modules are a KUKA KR 210
-R2700-2 or a smaller KUKA arm. There is no limit on the number of arms, as long as the
-cell works and the stowed cell keeps to the weight limit and the stow envelope. On
-2026-11-26 the owner added that every arm is to be KUKA; the checker holds that to a
-limit only on a layout whose base is `two_flat_racks`, and this layout is on a single
-flat rack. The pallet is the maker's: 36 modules standing on their long edge. Feeders and
+R2700-2 or a smaller KUKA arm; since the owner withdrew the KUKA rule on 2026-12-02, any
+arm of the catalogue of at most the KR 210's payload (210 kg) and reach (2.701 m), of any
+make. There is no limit on the number of arms, as long as the cell works and the stowed
+cell keeps to the weight limit and the stow envelope. On 2026-11-26 the owner added that
+every arm is to be KUKA, and withdrew that rule on 2026-12-02: the `maker` rows now show
+each arm's maker and pass whoever makes it. The pallet is the maker's: 36 modules standing on their long edge. Feeders and
 take-away are separate units that stand against the cell at ports. The engineer sets
 the margins and reports the tightest. The work is kinematic only.
 
@@ -54,8 +55,8 @@ The checker prints these limits as `allowed` rows; the chosen layout passes them
 | Row | Figure | Limit | Detail | Basis |
 |---|---|---|---|---|
 | module arm module_arm | 210 kg | 210 | KUKA KR 210 R2700-2 (KR QUANTEC), reach 2.701 m | derived |
-| maker module_arm | 1 | none on this base | KUKA KR 210 R2700-2 (KR QUANTEC); no limit on this base | derived |
-| maker pin_arm_a, pin_arm_b, pin_arm_c | 0 | none on this base | Universal Robots UR10e; a later spec replaces the UR10e pin arms | derived |
+| maker module_arm | 0 | none | KUKA KR 210 R2700-2 (KR QUANTEC); any maker | derived |
+| maker pin_arm_a, pin_arm_b, pin_arm_c | 0 | none | Universal Robots UR10e; any maker | derived |
 | pallet 0 | 36 modules | 36 | stands on its long edge | derived |
 
 ## The base

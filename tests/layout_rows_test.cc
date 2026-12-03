@@ -13,6 +13,7 @@
 
 #include <gtest/gtest.h>
 
+#include "src/arm_catalog.h"
 #include "src/flat_rack.h"
 #include "src/layout.h"
 #include "src/layout_check.h"
@@ -88,12 +89,66 @@ TEST(AllowedRows, FlatPalletFails) {
   ExpectFails(AllowedRows(l), "pallet 0");
 }
 
-TEST(AllowedRows, UnknownMakerFails) {
+// An arm whose model the catalogue does not know fails its "module arm" row
+// and its "maker" row, each saying so.
+TEST(AllowedRows, ArmNotInTheCatalogueFails) {
+  Layout l = Load("below_rails_by_module_arm");
+  for (ArmUse& a : l.arms) {
+    if (a.name == "module_arm") a.model = "irb_6700_200";
+  }
+  const std::vector<CheckRow> rows = AllowedRows(l);
+  ExpectFails(rows, "module arm module_arm");
+  ExpectFails(rows, "maker module_arm");
+  const CheckRow* r = Find(rows, "maker module_arm");
+  EXPECT_NE(r->detail.find("not in the catalogue"), std::string::npos)
+      << r->detail;
+  for (const ArmUse& a : l.arms) {
+    if (a.name == "module_arm") continue;
+    const CheckRow* o = Find(rows, "maker " + a.name);
+    ASSERT_NE(o, nullptr) << a.name;
+    EXPECT_TRUE(o->pass) << o->detail;
+  }
+}
+
+// The module arm may be of any maker: a UR10e passes its row by payload and
+// reach.
+TEST(AllowedRows, ModuleArmOfAnyMakerPasses) {
   Layout l = Load("below_rails_by_module_arm");
   for (ArmUse& a : l.arms) {
     if (a.name == "module_arm") a.model = "ur10e";
   }
-  ExpectFails(AllowedRows(l), "module arm module_arm");
+  const std::vector<CheckRow> rows = AllowedRows(l);
+  const CheckRow* r = Find(rows, "module arm module_arm");
+  ASSERT_NE(r, nullptr);
+  EXPECT_TRUE(r->pass) << r->detail;
+  EXPECT_EQ(r->figure, 12.5);
+  EXPECT_EQ(r->limit, 210.0);
+  EXPECT_NE(r->detail.find("Universal Robots"), std::string::npos)
+      << r->detail;
+}
+
+// The payload and reach limits of the module arm stay those of the KR 210
+// R2700-2, whatever the maker.
+TEST(AllowedRows, ModuleArmLimitsArePayloadAndReach) {
+  const ArmModel* kr210 = FindArmModel("kr210_r2700_2");
+  ASSERT_NE(kr210, nullptr);
+  EXPECT_TRUE(ModuleArmAllowed(*kr210));
+  ArmModel other = *kr210;
+  other.key = "other";
+  other.maker = "Another Maker 1";
+  EXPECT_TRUE(ModuleArmAllowed(other));
+  other.payload_kg = 210.5;
+  EXPECT_FALSE(ModuleArmAllowed(other));
+  other.payload_kg = 210.0;
+  other.reach_m = 2.702;
+  EXPECT_FALSE(ModuleArmAllowed(other));
+  other.reach_m = 2.701;
+  EXPECT_TRUE(ModuleArmAllowed(other));
+  for (const char* key : {"kr10_r1100_2", "kr20_r1810_2", "ur10e"}) {
+    const ArmModel* m = FindArmModel(key);
+    ASSERT_NE(m, nullptr) << key;
+    EXPECT_TRUE(ModuleArmAllowed(*m)) << key;
+  }
 }
 
 TEST(AllowedRows, FlatRackLayoutPasses) {
@@ -107,57 +162,42 @@ TEST(AllowedRows, FlatRackLayoutPasses) {
   }
 }
 
-TEST(AllowedRows, KukaArmPassesOnTwoFlatRacks) {
-  Layout l = FlatLayout();
-  l.name = "two_flat_racks_new";  // Not one of the layouts listed unlimited.
-  l.base = "two_flat_racks";
-  l.arms[0].model = "kr210_r2700_2";
-  const std::vector<CheckRow> rows = AllowedRows(l);
-  const CheckRow* r = Find(rows, "maker " + l.arms[0].name);
-  ASSERT_NE(r, nullptr);
-  EXPECT_TRUE(r->pass) << r->detail;
-  EXPECT_EQ(r->figure, 1.0);
-  EXPECT_EQ(r->limit, 1.0);
+// Any maker on any base (the owner withdrew the KUKA rule on 2026-12-02):
+// the "maker" row of every arm the catalogue knows passes without a limit
+// and shows the maker, on a layout of any name.
+TEST(AllowedRows, ArmOfAnyMakerPassesOnEveryBase) {
+  for (const char* base : {"flat_rack", "two_flat_racks"}) {
+    for (const char* name : {"flat_rack_3_pin_arms", "a_new_layout"}) {
+      for (const char* model : {"ur10e", "kr20_r1810_2"}) {
+        Layout l = FlatLayout();
+        l.name = name;
+        l.base = base;
+        l.arms[1].model = model;
+        const std::vector<CheckRow> rows = AllowedRows(l);
+        const CheckRow* r = Find(rows, "maker " + l.arms[1].name);
+        ASSERT_NE(r, nullptr);
+        EXPECT_TRUE(r->pass) << base << " " << name << ": " << r->detail;
+        EXPECT_EQ(r->figure, 0.0);
+        EXPECT_EQ(r->limit, 0.0);
+        EXPECT_EQ(r->detail.find(FindArmModel(model)->maker), 0U) << r->detail;
+        EXPECT_EQ(r->detail.find("KUKA (the owner"), std::string::npos)
+            << r->detail;
+      }
+    }
+  }
 }
 
-TEST(AllowedRows, Ur10eFailsOnTwoFlatRacks) {
-  Layout l = FlatLayout();
-  l.name = "two_flat_racks_new";  // Not one of the layouts listed unlimited.
-  l.base = "two_flat_racks";
-  l.arms[1].model = "ur10e";
-  const std::vector<CheckRow> rows = AllowedRows(l);
-  ExpectFails(rows, "maker " + l.arms[1].name);
-  EXPECT_EQ(Find(rows, "maker " + l.arms[1].name)->figure, 0.0);
-}
-
-TEST(AllowedRows, Ur10ePassesOnTheFlatRack) {
-  Layout l = FlatLayout();
-  ASSERT_EQ(l.base, "flat_rack");
-  l.arms[1].model = "ur10e";
-  const std::vector<CheckRow> rows = AllowedRows(l);
-  const CheckRow* r = Find(rows, "maker " + l.arms[1].name);
-  ASSERT_NE(r, nullptr);
-  EXPECT_TRUE(r->pass) << r->detail;
-  EXPECT_EQ(r->figure, 0.0);
-  EXPECT_EQ(r->limit, 0.0);
-  EXPECT_NE(r->detail.find("no limit"), std::string::npos) << r->detail;
-}
-
-// A layout that is not on the list of the layouts that had a UR10e at
-// 9d6efb2 gets the limit on the 40 ft base too.
-TEST(AllowedRows, Ur10eFailsOnTheFlatRackInANewLayout) {
-  Layout l = FlatLayout();
-  l.name = "flat_rack_new";
-  l.arms[1].model = "ur10e";
-  const std::vector<CheckRow> rows = AllowedRows(l);
-  ExpectFails(rows, "maker " + l.arms[1].name);
-  const CheckRow* r = Find(rows, "maker " + l.arms[1].name);
-  EXPECT_EQ(r->figure, 0.0);
-  EXPECT_EQ(r->limit, 1.0);
-  const CheckRow* k = Find(rows, "maker " + l.arms[0].name);
-  ASSERT_NE(k, nullptr);
-  EXPECT_TRUE(k->pass) << k->detail;
-  EXPECT_EQ(k->limit, 1.0);
+// No committed layout fails a "maker" row.
+TEST(AllowedRows, NoCommittedLayoutFailsForItsArmsMaker) {
+  const std::vector<std::string> names = ListLayouts(Dir());
+  ASSERT_GE(names.size(), 30U);
+  for (const std::string& name : names) {
+    const Layout l = Load(name);
+    for (const CheckRow& r : AllowedRows(l)) {
+      if (r.item.rfind("maker ", 0) != 0) continue;
+      EXPECT_TRUE(r.pass) << name << ": " << r.item << ": " << r.detail;
+    }
+  }
 }
 
 TEST(PortRows, ReferencePasses) {
