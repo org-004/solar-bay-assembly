@@ -1,0 +1,21 @@
+# The constraint-set/1 generator (run 137, layout_gen/rover/README.md): a
+# checked rover template copied, the set's figures and shown moves written in,
+# no checker call. Python run with python3, as layout_gen/bench.
+load("//layout_gen:bench/py3_test.bzl", "py3_test")
+
+ROVER_SRCS = [
+    "generate.py",
+    "moves.py",
+    "probe.py",
+]
+
+# R1: every anchor and loose set gets a layout that keeps every figure the set
+# fixes, without the set's id; each shown move conforms where it applies; the
+# sets it cannot answer get no layout and the moves they lack.
+py3_test(
+    name = "rover_generate_test",
+    size = "small",
+    srcs = ROVER_SRCS + ["//layout_gen:bench_srcs"],
+    data = glob(["templates/*.json"]) + ["//layout_gen:bench_sets_1"],
+    main = "generate_test.py",
+)
