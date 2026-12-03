@@ -150,6 +150,7 @@ py3_test(
 
 CONSTRUCTIVE_SRCS = [
     "constructive/construct.py",
+    "constructive/ends.py",
     "constructive/generate.py",
     "constructive/moves.py",
     "constructive/templates.json",

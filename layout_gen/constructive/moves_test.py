@@ -6,6 +6,7 @@ moves answer (cs_016, cs_029) get a conforming layout from generate.py."""
 
 import copy
 import json
+import math
 import os
 import subprocess
 import sys
@@ -18,6 +19,7 @@ sys.path.insert(0, os.path.join(ROOT, "layout_gen", "constructive"))
 
 import conform  # noqa: E402
 import construct  # noqa: E402
+import ends  # noqa: E402
 import moves  # noqa: E402
 
 GEN = os.path.join(ROOT, "layout_gen", "constructive", "generate.py")
@@ -175,6 +177,50 @@ def test_moves_compose():
     for labels, lay in got:
         assert len(labels) == 3, labels
         assert sides(lay) == dict(SIDES, rails="-Y", pin_magazines="-X", modules="+Y")
+
+
+def _plan_gap(za, zb):
+    """Separation of two zones in plan, m (< 0 when they overlap)."""
+    return max(max(za["pos"][i] - za["size"][i] / 2.0 - zb["pos"][i] - zb["size"][i] / 2.0,
+                   zb["pos"][i] - zb["size"][i] / 2.0 - za["pos"][i] - za["size"][i] / 2.0)
+               for i in (0, 1))
+
+
+def test_run_151_cs_021_ends_apart_without_the_checker():
+    """cs_021 (tube on rack b, tubes -Y, bays, modules and rails +Y): the
+    generator's layout has the bays', pallet's and rail rack's zones apart
+    (ends.apart), the pallet in its zone, frames facing their zones, and the
+    pin arm across the gap stowed turned, raised and drawn back."""
+    path = os.path.join(SETS, "cs_021.json")
+    out = os.path.join(tempfile.mkdtemp(dir=os.environ.get("TEST_TMPDIR")), "out")
+    p = subprocess.run([sys.executable or "python3", "-B", GEN, "--set", path, "--out", out,
+                        "--no-check"], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    assert p.returncode == 0, p.stderr
+    lay = load(os.path.join(out, "layout.json"))
+    cs = load(path)
+    assert conform.differences(cs, lay) == [] and conform.tool_differences(lay) == []
+    assert "ends_apart" in load(os.path.join(out, "generator.json"))["candidate"]
+    z = {p["crosses"]: p for p in lay["ports"]}
+    names = sorted(z)
+    for i, a in enumerate(names):
+        for b in names[i + 1:]:
+            assert _plan_gap(z[a]["zone"], z[b]["zone"]) >= 0.0, (a, b)
+    for p in lay["ports"]:
+        yaw = math.radians(p["frame_yaw_deg"])
+        along = ((p["zone"]["pos"][0] - p["frame_pos"][0]) * math.cos(yaw)
+                 + (p["zone"]["pos"][1] - p["frame_pos"][1]) * math.sin(yaw))
+        assert along > 0.0, p["name"]
+    pallet = lay["pallets"][0]["pos"][0]
+    mz = z["modules"]["zone"]
+    assert abs(pallet - mz["pos"][0]) < 1e-6
+    assert mz["size"][0] / 2.0 >= ends.PALLET_HALF_X
+    rails = next(s for s in lay["stocks"] if s["name"] == "rails")
+    rz = z["rails"]["zone"]
+    assert abs(rails["pick_pos"][0] - rz["pos"][0]) < 1e-6
+    pin = next(a for a in lay["arms"] if a["name"] == "pin_arm")
+    assert pin["stow_joints_deg"][0] == 180.0 and pin["track"]["hi"] > 2.3
+    # A layout whose zones are already apart is left alone.
+    assert ends.apart(lay) is None
 
 
 def main():

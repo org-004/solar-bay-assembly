@@ -21,13 +21,16 @@ Adaptations (each a candidate of its own when it changes the cell):
   ways      tubes_in -Y with bays_out +Y: the stages run the other way
             (ways.py, run 122); +Y/+Y and -Y/-Y have no held construction
             (ways.SHARED_END)
+  ends      bays, pallet and rail rack asked out over one end (cs_021): their
+            zones drawn apart and the pin arm across the gap adapted
+            (ends.apart, run 151)
   beams     arms sharing a beam (run 106's KR 210s) folded into one arm with
             both tools where the set does not list shares_beam_with (run 132)
   pallet    60 mm further out on run 106's KR 210 cells above 5 degrees
             of joint margin (run 132, as run 101's 10-degree cell)
 Not adapted (the set stays open with the field named): port sides other than
-those of moves.py and ways.py, the tube's rack, staging off (run 132: not
-found, the end rails 0.19 to 0.37 m beyond the module arm's reach), more arms
+those of moves.py and ways.py, the tube's rack, staging off (run 151:
+refuted for a held layout under 9748c3b, README.md), more arms
 than max_arms, a pin arm the set does not list other than by the KR 210 cells
 (README.md gives the trials that failed).
 

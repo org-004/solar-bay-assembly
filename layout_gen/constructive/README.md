@@ -23,6 +23,8 @@ python3 layout_gen/bench/harness.py run \
 | `ways.py` | Run 122: tubes in at -Y with bays out at +Y, the stages run the other way (below); why one end for both has no held construction (`SHARED_END`). |
 | `ways_test.py` | Run 122: the restaged cell on rack a and rack b (places, stands, jaws in their own zones), no candidate for one end, the generator's layout conforms. |
 | `moves_test.py` (run 132) | The rail lane (a bridge over the pin lane, inside rack a), the KR 210s of one beam folded into one arm, pins across the gap; cs_014 and cs_023 conform. |
+| `ends.py` | Run 151: bays, pallet and rail rack asked out over one end: their zones drawn apart, the pin arm across the gap adapted (cs_021). |
+| `moves_test.py` (run 151) | cs_021 conforms with every zone apart in plan, frames facing their zones, the pin arm adapted; a layout already apart is left alone. |
 
 ## Order of templates
 
@@ -144,6 +146,51 @@ count and rack mass refute none of them: three arms with two KR 210s weigh
 cs_026 needs staging off, so it stays open; cs_017, cs_019, cs_022, cs_024
 and cs_028 also need one end for tubes and bays (refuted for held layouts at
 9748c3b, run 122). The score after landing is in run 132's report.
+
+## cs_021 answered, cs_026 refuted (run 151, full checks at 9748c3b)
+
+**cs_021** (tube on rack b, tubes -Y, bays, modules and rails +Y, pins -X).
+Run 122's conforming candidate failed four rows: the bays' and the pallet's
+zones overlapping 0.61 m, the pallet's and the rail rack's 0.74 m, and rack a's
+envelope and the gap band at -41.6 mm (the KR 20 pin arm's link 2, stowed).
+`ends.apart` draws the bays' zone in to the bay's width plus 30 mm on the
+pallet's side (10 mm failed the way's row at gap 0 by 15 mm), moves the pallet
+and its zone 0.33 m toward -X so that they clear it by 10 mm, and moves the
+rail rack beyond the pallet's zone to rack a's outer +Y corner (frame at the
+corner, zone beyond the end); the pin arm (KR 20 on rack a across the gap from
+the tube) is stowed with joint 1 at 180 degrees, its track 0.09 m longer at
+the bays' end (module 3's far holes: link 3 into rack b's side rail, -36.4 mm,
+without it) and it stands 0.20 m higher and 0.05 m further from the gap (at
+gap 0 link 3 came 37 mm into rack b's side rail; 0.10 m higher -6.9 mm; 0.20 m
+passes at 0 and 50 mm). The generator's layout passes all 963 rows, bay
+730.2 s, 3 checker calls, 31 s. Only cs_021's candidates change among the 30
+public sets.
+
+**cs_026** (staging not allowed; tube on rack a, KR 210 and KR 10 only, three
+arms, 25 mm, 8 degrees). Refuted for a held layout under 9748c3b. Without
+staging the tube lies at one place, its end stretches (bay_hold_0 and
+bay_hold_10, where the angle pin goes) 2.18 m beyond the racks when centred,
+and with 10.616 m of bay on 6.058 m of rack at least one of them lies beyond
+an end however the tube is placed. The holder must travel inside and stand
+on the deck (`holder.travels_inside` false does not load), so no box of it
+reaches an end stretch; the unstaged `hold` row "angle pin" passes on the
+index alone (0 or 10). Any box that does pin an end stretch belongs to a unit
+in the tubes' or the bays' zone, and unstaged the units are not exempt in the
+other way: jaws on the neck (infeed) fail "bay out" at 5.0 mm, jaws on the
+plain end (outfeed) fail "tube in" at 5.5 mm, against 25 mm. A layout passes
+only with its angle pin in words: a checker gap, refused. The reach of
+staging off, as measured on the way (reach rows, tube centred, axis 1.6 m):
+
+| Construction | Binding rows |
+|---|---|
+| 1-3: run 132, module arm on rack b (folded KR 210 cell) | rail_set 0/9 0.338/0.365, 0.194/0.204, 0.264/0.308 m short |
+| 4: carriage 0.86 m (track +-2.598), module arm at x 0.461, run 106's side arms (joint 1 along X) | rail_set 0/9 0.136/0.071 m short; strap_bolt 0/9 0.178/0.107; locate 0/1 0.073; the module arm's link 1 into the built modules -0.167 m (module_set 2-6), so x 0.461 is refuted |
+| 5: two KR 210 end arms lying with joint 1 along -Y / +Y, each on its half of rack a (x -1.7, tracks -2.6..-0.3 and 0.3..2.6), doing rails (stock outside rack a's -X side at y 0), bolts and holes; module arm (x 1.0) modules only | with the checker's own stops (+-0.6 m of each point): rail_set 1/8 0.094/0.077, strap_bolt 1/8 0.248/0.224 m short. With stops 2.3 m outward beyond \|y\| 2.5 and at the point inside it, every rail_take, rail_set, strap_bolt, locate, pin and swage is reached; module_set 0/8 0.061/0.006 m short at track +-2.598. Not cleared: 120 clearance rows (link 2 into the tube -0.222 m at strap_bolt 5, into the stands -0.09 m) |
+
+So the side-lying end arms reach the ends (an end arm needs its flange 2.1 to
+2.6 m from a rail along Y, or at it; at 1.4 to 1.9 m rail_set is about 0.1 m
+short and strap_bolt 0.14 to 0.25 m), but no unstaged layout holds the tube's
+angle honestly; `/0` stops at 19 of 30 under the pinned judge.
 
 ## Score on the 30 public sets (run 122, generator 9b3d6d8, checker 9748c3b, 4 cores)
 
