@@ -1543,6 +1543,7 @@
     "basis": "ours"
   },
   "sample_s": 0.01,
+  "stowed_apart": true,
   "modules_while_bolting": true,
   "swage_after_pins": true,
   "borrowed_last": true,
