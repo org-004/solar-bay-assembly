@@ -119,39 +119,19 @@ std::vector<size_t> MagazineModuleNeeds(const std::vector<BayStep>& steps, int m
   return out;
 }
 
-// modules_while_bolting (src/layout.h, run 130): what the take of module m
-// waits for besides its rails' bolts: the step after each set and each bolt
-// of rails m and m + 1, of the arm that did it, when that step is in the same
-// stage. These are the bolts' and those steps' places in `steps`.
-std::vector<size_t> BesideModuleNeeds(const Layout& layout, const std::vector<BayStep>& steps,
-                                      int m) {
-  std::vector<size_t> out;
-  for (size_t i = 0; i < steps.size(); ++i) {
-    const BayStep& b = steps[i];
-    if ((b.kind != "strap_bolt" && b.kind != "rail_set") || (b.index != m && b.index != m + 1)) {
-      continue;
-    }
-    if (b.kind == "strap_bolt") out.push_back(i);
-    for (size_t q = i + 1; q < steps.size(); ++q) {
-      if (steps[q].arm != b.arm) continue;
-      if (StageIndexOf(layout, steps[q]) == StageIndexOf(layout, b)) out.push_back(q);
-      break;
-    }
-  }
-  return out;
-}
-
-// The latest step of each arm that the take of module m waits for, by
-// BesideModuleNeeds or through a needed bolt: an arm bolts in its order, and
-// each bolt waits for its rail's set.
-std::map<std::string, size_t> BesideModuleLatest(const Layout& layout,
-                                                 const std::vector<BayStep>& steps, int m) {
+// modules_while_bolting (src/layout.h, run 130): the latest step of each
+// arm that the take of module m waits for: the bolts of rails m and m + 1
+// (modules_start "after_their_rails"), and, as an arm bolts in its order and
+// each bolt waits for its rail's set, the set of every rail that arm bolts
+// up to them. Places in `steps`.
+std::map<std::string, size_t> BesideModuleLatest(const std::vector<BayStep>& steps, int m) {
   std::map<std::string, size_t> latest;
   auto note = [&](size_t k) {
     auto [it, fresh] = latest.emplace(steps[k].arm, k);
     if (!fresh) it->second = std::max(it->second, k);
   };
-  for (size_t k : BesideModuleNeeds(layout, steps, m)) {
+  for (size_t k = 0; k < steps.size(); ++k) {
+    if (steps[k].kind != "strap_bolt" || (steps[k].index != m && steps[k].index != m + 1)) continue;
     note(k);
     for (size_t q = 0; q <= k; ++q) {
       if (steps[q].arm != steps[k].arm || steps[q].kind != "strap_bolt") continue;
@@ -454,7 +434,7 @@ bool Planner::Assemble() {
       return;
     }
     for (int m : ModuleOrder(layout_)) {
-      const std::map<std::string, size_t> latest = BesideModuleLatest(layout_, report_.steps, m);
+      const std::map<std::string, size_t> latest = BesideModuleLatest(report_.steps, m);
       auto it = latest.find(arm);
       if (it != latest.end() && it->second >= si) break;
       if (std::find(b->modules.begin(), b->modules.end(), m) == b->modules.end()) {
@@ -1419,13 +1399,6 @@ bool Planner::Schedule() {
         for (int rail : {m, m + 1}) {
           auto it = bolt_step.find(rail);
           if (it != bolt_step.end()) needs.push_back({it->second, false});
-        }
-      }
-      // modules_while_bolting: the steps BesideModuleNeeds names as well.
-      if (layout_.modules_while_bolting && st.index >= 0 &&
-          st.index < static_cast<int>(module_order.size())) {
-        for (size_t k : BesideModuleNeeds(layout_, report_.steps, module_order[st.index])) {
-          needs.push_back({report_.steps[k].number, false});
         }
       }
       // A rail magazine: the bolts MagazineModuleNeeds names as well.

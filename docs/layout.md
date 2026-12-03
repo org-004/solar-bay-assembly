@@ -920,6 +920,21 @@ and `leg_accel` (and the retreat's figures whenever they then differ), and the v
 approach not timed at them (`tests/retreat_legs_test.cc`, `ApproachLegs`). Without the
 field nothing changes. Used by `rover_cell_v3`.
 
+### `modules_while_bolting`: two leaders, rails by one arm and modules by another (run 130)
+
+An optional boolean on a flat rack base. With one arm setting the rails and another setting the
+modules (`rover_cell_v4`: run 125's `module_arm` sets the rails, `module_arm_a` the modules), a
+module is set as soon as its rails are bolted, while the rail arm and the bolt arm still work the
+stage's later rails. Without the field their moves are planned in a bay with the rails only, and
+the verifier finds them planned "in a bay without what is there while it runs" (run 130: twelve
+faults on v4, the rail arm's back-to-wait and the bolt arm's bolt of rails 3 and 6 against modules
+0 and 3). With it (`src/layout_plan.cc`): the take of module m also waits for the step after each
+set and each bolt of rails m and m + 1, of the arm that did it, when that step is in the same stage
+(`BesideModuleNeeds`), so no arm is still where the module will lie; and each move of an arm that
+sets or bolts rails and sets no module is planned with every module, in the modules' order, before
+the first whose take waits for a step of that arm at or after the move's (`BesideModuleLatest`).
+The verifier is unchanged. Without the field nothing changes. Used by `rover_cell_v4`.
+
 ## The form for two racks and for stages
 
 Since run 020 a layout may stand on two 20 ft flat racks and may work the tube in stages.
