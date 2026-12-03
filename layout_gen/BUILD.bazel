@@ -29,14 +29,19 @@ cc_test(
 BENCH_SRCS = [
     "bench/bench_testing.py",
     "bench/conform.py",
+    "bench/conform_rover.py",
     "bench/draw.py",
+    "bench/draw_1.py",
     "bench/harness.py",
     "bench/schema.json",
     "bench/schema.py",
+    "bench/schema_1.json",
     "bench/score.py",
     "bench/stub_checker.py",
+    "bench/survey_1.py",
     "bench/witness_gen.py",
     "bench/witnesses.json",
+    "bench/witnesses_1.json",
 ]
 
 # The anchors' witnesses, read by draw.py and the tests.
@@ -47,6 +52,12 @@ BENCH_WITNESSES = [
     "//:layouts/two_flat_racks_2_pin_arms_balanced_ordered.json",
     "//:layouts/two_flat_racks_2_pin_arms_balanced_ordered_fast_b_paths.json",
     "//:layouts/two_flat_racks_2_pin_arms_balanced_ordered_fast_retreat.json",
+]
+
+# constraint-set/1 (run 133): the lane-and-rover form's anchors' witnesses.
+BENCH_WITNESSES_1 = [
+    "//:layouts/rover_cell_v2.json",
+    "//:layouts/rover_cell_v2_ma2.json",
 ]
 
 BENCH_DATA = glob(["bench/sets/*.json"]) + BENCH_WITNESSES
@@ -116,6 +127,14 @@ py3_test(
 
 # The constructive generator (run 103, constructive/README.md): a checked
 # witness cell copied, the set's figures written in, pruned and checked once.
+py3_test(
+    name = "bench_rover_sets_test",
+    size = "small",
+    srcs = BENCH_SRCS,
+    data = BENCH_DATA + glob(["bench/sets_1/*.json"]) + BENCH_WITNESSES_1,
+    main = "bench/rover_sets_test.py",
+)
+
 CONSTRUCTIVE_SRCS = [
     "constructive/construct.py",
     "constructive/generate.py",
