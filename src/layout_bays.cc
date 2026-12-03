@@ -12,6 +12,7 @@
 #include <utility>
 
 #include "src/layout_plan_stages.h"
+#include "src/layout_rover.h"
 
 namespace cell::layout {
 
@@ -123,6 +124,7 @@ double WayFraction(double t0, double span, double t) {
 }
 
 bool WaysShareZone(const Layout& layout) {
+  if (OnRoverLane(layout)) return true;  // One rover takes both ways.
   const Port* tubes = PortHanding(layout, "way:tube_in");
   const Port* bays = PortHanding(layout, "way:bay_out");
   if (tubes == nullptr || bays == nullptr || tubes == bays) return true;
@@ -138,6 +140,53 @@ bool WaysShareZone(const Layout& layout) {
     }
   }
   return false;
+}
+
+namespace {
+
+// The rover's moves on "rover_lane", with the stages' offsets.
+RoverMoves MovesOfTheRover(const Layout& layout) {
+  std::vector<double> offsets = {0.0};
+  if (layout.staging) {
+    offsets.clear();
+    for (const Stage& s : StagesOf(layout)) offsets.push_back(s.tube_offset_m);
+  }
+  return RoverMovesOf(*layout.rover, offsets);
+}
+
+// Of `u` of a way of `total` seconds whose path takes [from, to] of them.
+double PartOf(double u, double total, double from, double to) {
+  if (!(total > 0.0) || !(to > from)) return std::clamp(u, 0.0, 1.0);
+  return std::clamp((u * total - from) / (to - from), 0.0, 1.0);
+}
+
+}  // namespace
+
+double TubeInPathFraction(const Layout& layout, double u) {
+  if (!OnRoverLane(layout) || !layout.rover) return u;
+  const RoverMoves m = MovesOfTheRover(layout);
+  const double grip = RoverValue(*layout.rover, "grip_close_s");
+  return PartOf(u, m.tube_in_s, m.back_s + grip, m.tube_in_s);
+}
+
+double BayOutPathFraction(const Layout& layout, double u) {
+  if (!OnRoverLane(layout) || !layout.rover) return u;
+  const RoverMoves m = MovesOfTheRover(layout);
+  const double release = RoverValue(*layout.rover, "grip_release_s");
+  return PartOf(u, m.bay_out_s, 0.0, m.bay_out_s - release);
+}
+
+Eigen::Vector3d RoverOffsetInTubeIn(const Layout& layout, double u) {
+  if (!OnRoverLane(layout) || !layout.rover) return Eigen::Vector3d::Zero();
+  const RoverMoves m = MovesOfTheRover(layout);
+  const Eigen::Vector3d feeder = WayOffsetAt(layout.tube_in.path, 0.0);
+  if (u * m.tube_in_s < m.back_s) {
+    const Eigen::Vector3d drop_off = WayOffsetAt(layout.bay_out.path, 1.0) +
+                                     StageOffset(layout, StageCount(layout) - 1);
+    const double v = m.back_s > 0.0 ? u * m.tube_in_s / m.back_s : 1.0;
+    return drop_off + (feeder - drop_off) * std::clamp(v, 0.0, 1.0);
+  }
+  return WayOffsetAt(layout.tube_in.path, TubeInPathFraction(layout, u));
 }
 
 double HolderEmptyAt(const Layout& layout, const BayEvent& bay_out) {

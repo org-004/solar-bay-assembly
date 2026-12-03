@@ -557,5 +557,103 @@ TEST(Player, EachBayStartsBareAndThePalletCountsOn) {
   EXPECT_EQ(out.event, "bay_out");
 }
 
+// ------------------------------------------------------------ the rover (run 107)
+
+Layout LoadRover() {
+  const char* dir = std::getenv("LAYOUT_DIR");
+  const std::string path =
+      std::string(dir != nullptr ? dir : "layouts") + "/rover_cell_first.json";
+  std::string error;
+  std::optional<Layout> layout = LoadLayout(path, &error);
+  EXPECT_TRUE(layout.has_value()) << error;
+  return layout ? *layout : Layout{};
+}
+
+TEST(Rover, OneRoverTakesBothWaysSoTheNextTubeWaitsForTheBayToBeOut) {
+  const Layout layout = LoadRover();
+  EXPECT_TRUE(WaysShareZone(layout));
+  const Ways w = WaysOf(layout);
+  ASSERT_NE(w.scene, nullptr);
+  const BayEvent out{"bay_out", 150, 300.0, 300.0 + layout.bay_out.time_s};
+  EXPECT_EQ(NextTubeStart(*w.scene, out, 0.05, layout.margins.clearance_m), out.t1);
+  const std::vector<std::string> early = BetweenBays(
+      *w.scene, TwoBays(layout, 100.0 + layout.bay_out.time_s - 1.0, 1000.0),
+      SixSteps("rail_set"), 1e-3, 1e-4);
+  bool waits = false;
+  for (const std::string& e : early) waits = waits || e.find("before bay 0's bay_out ends") != std::string::npos;
+  EXPECT_TRUE(waits) << early.size();
+}
+
+TEST(Rover, TheWaysFractionsFollowTheRoversMoves) {
+  const Layout layout = LoadRover();
+  ASSERT_TRUE(layout.rover.has_value());
+  // rover_cell_first: back 17.22 m empty (14.48 s), grip 5 s, 5.75 m with
+  // the tube (7.75 s); 5.75 m with the bay (12.5 s), release 5 s.
+  const double in = layout.tube_in.time_s, out = layout.bay_out.time_s;
+  EXPECT_NEAR(in, 27.23, 1e-9);
+  EXPECT_NEAR(out, 17.5, 1e-9);
+  EXPECT_EQ(TubeInPathFraction(layout, 0.0), 0.0);
+  EXPECT_EQ(TubeInPathFraction(layout, 19.0 / in), 0.0);  // Back and gripping.
+  EXPECT_NEAR(TubeInPathFraction(layout, (19.48 + 7.75 / 2.0) / in), 0.5, 1e-9);
+  EXPECT_NEAR(TubeInPathFraction(layout, 1.0), 1.0, 1e-12);
+  EXPECT_NEAR(BayOutPathFraction(layout, 6.25 / out), 0.5, 1e-9);
+  EXPECT_EQ(BayOutPathFraction(layout, 14.0 / out), 1.0);  // Letting go.
+  // From the drop-off at the last stage to the feeder, then with the tube.
+  const Eigen::Vector3d drop(0.0, -5.75 - 5.72, 0.0), feeder(0.0, 5.75, 0.0);
+  EXPECT_NEAR((RoverOffsetInTubeIn(layout, 0.0) - drop).norm(), 0.0, 1e-9);
+  EXPECT_NEAR((RoverOffsetInTubeIn(layout, 7.24 / in) - (drop + feeder) / 2.0).norm(), 0.0, 1e-9);
+  EXPECT_NEAR((RoverOffsetInTubeIn(layout, 17.0 / in) - feeder).norm(), 0.0, 1e-9);
+  EXPECT_NEAR(RoverOffsetInTubeIn(layout, 1.0).norm(), 0.0, 1e-9);
+  // Elsewhere nothing changes.
+  const Layout cart = Load();
+  EXPECT_EQ(TubeInPathFraction(cart, 0.3), 0.3);
+  EXPECT_EQ(BayOutPathFraction(cart, 0.3), 0.3);
+  EXPECT_EQ(RoverOffsetInTubeIn(cart, 0.3), Eigen::Vector3d::Zero());
+}
+
+TEST(Rover, ThePlayerPutsTheRoverWithTheTubeAtEveryStageAndBetweenBays) {
+  const Layout layout = LoadRover();
+  const Ways w = WaysOf(layout);
+  ASSERT_NE(w.scene, nullptr);
+  CheckReport report;
+  report.steps = {Step(1, "tube_in", -1), Step(2, "bay_out", -1)};
+  Plan p;
+  p.bays = 2;
+  const double in = layout.tube_in.time_s, out = layout.bay_out.time_s;
+  BayEvent t12{"transfer", 1, 100.0, 112.86, 0}, t23{"transfer", 1, 200.0, 212.86, 0};
+  t12.from_stage = 1;
+  t12.to_stage = 2;
+  t23.from_stage = 2;
+  t23.to_stage = 3;
+  p.events = {{"tube_in", 1, 0.0, in, 0}, t12, t23, {"bay_out", 2, 300.0, 300.0 + out, 0},
+              {"tube_in", 3, 300.0 + out, 300.0 + out + in, 1},
+              {"bay_out", 4, 400.0, 400.0 + out, 1}};
+  BayEvent u12 = t12, u23 = t23;
+  u12.bay = u23.bay = 1;
+  u12.t0 = 360.0;
+  u12.t1 = 372.86;
+  u23.t0 = 380.0;
+  u23.t1 = 392.86;
+  p.events.insert(p.events.end() - 1, {u12, u23});
+  const PlanPlayer player(*w.scene, report, p);
+  auto y = [&](double t) { return player.At(t).rover_offset; };
+  auto near = [](const Eigen::Vector3d& a, double want) {
+    return std::abs(a[0]) < 1e-9 && std::abs(a[2]) < 1e-9 && std::abs(a[1] - want) < 1e-9;
+  };
+  EXPECT_TRUE(near(y(0.0), -11.47)) << y(0.0).transpose();   // At the drop-off.
+  EXPECT_TRUE(near(y(17.0), 5.75)) << y(17.0).transpose();   // Gripping at the feeder.
+  EXPECT_TRUE(near(player.At(17.0).way_offset, 5.75));        // The tube there too.
+  EXPECT_TRUE(near(y(50.0), 0.0));                             // Stage 1.
+  EXPECT_TRUE(near(y(106.43), -3.432 / 2.0)) << y(106.43).transpose();
+  EXPECT_TRUE(near(y(150.0), -3.432));                          // Stage 2.
+  EXPECT_TRUE(near(y(250.0), -5.72));                           // Stage 3.
+  EXPECT_TRUE(near(y(306.25), -5.72 - 2.875)) << y(306.25).transpose();
+  const WorldAt back = player.At(300.0 + out + 7.24);
+  EXPECT_EQ(back.bay, 1);
+  EXPECT_TRUE(near(back.rover_offset, (-11.47 + 5.75) / 2.0)) << back.rover_offset.transpose();
+  EXPECT_TRUE(near(y(350.0), 0.0));  // Bay 1 at stage 1.
+  EXPECT_TRUE(near(y(500.0), -11.47));  // The last bay stays at the drop-off.
+}
+
 }  // namespace
 }  // namespace cell::layout

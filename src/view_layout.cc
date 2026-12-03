@@ -191,6 +191,7 @@ int Play(const cell::layout::Layout& layout, const std::string& name,
     return out;
   };
   const std::vector<int> tube = whole(h.tube_geoms);
+  const std::vector<int> rover = whole(h.holder_geoms);
   std::vector<std::vector<int>> rails, modules, pallet_modules;
   for (const auto& g : h.rail_geoms) rails.push_back(whole(g));
   for (const auto& g : h.module_geoms) modules.push_back(whole(g));
@@ -284,6 +285,13 @@ int Play(const cell::layout::Layout& layout, const std::string& name,
       for (const auto& g : modules) staged.insert(g.begin(), g.end());
       for (int g : staged) {
         for (int i = 0; i < 3; ++i) data->geom_xpos[3 * g + i] += w.stage_offset[i];
+      }
+    }
+    // On "rover_lane" the rover goes with the tube and the bay, and drives
+    // back empty between bays (src/layout_bays.h, run 107).
+    if (w.rover_offset != Eigen::Vector3d::Zero()) {
+      for (int g : rover) {
+        for (int i = 0; i < 3; ++i) data->geom_xpos[3 * g + i] += w.rover_offset[i];
       }
     }
     lines.clear();

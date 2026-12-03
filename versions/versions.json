@@ -18,6 +18,12 @@
       "title": "Two 20 ft flat racks side by side",
       "description": "Two 20 ft flat racks stand side by side on their long sides, about 25 mm apart. Each has its own transport limit of 13,608 kg (30,000 lb) and is structurally separate, but the two work as one cell and arms may reach across the gap. The torque tube is worked in sections, because a tube of 30 ft or more does not fit whole. Units at the infeed and the outfeed stage the tube. The cell of this direction is described and checked in [docs/two-flat-racks-cell.md](../two-flat-racks-cell.md): two layouts, `two_flat_racks_2_pin_arms` and `two_flat_racks_1_pin_arm`, each worked in three stages and passing every row of the checker.\n\n![two_flat_racks_2_pin_arms, finished bay at the last stage](../img/two_flat_racks_2_pin_arms.png)\n\n![two_flat_racks_1_pin_arm, finished bay at the last stage](../img/two_flat_racks_1_pin_arm.png)",
       "limits": "Each rack carries at most 13,608 kg (30,000 lb) in transit, so the mass of the cell has to be split between them. The tube is worked in three stages; its two transfers in a bay take 30 s each, a figure of the layout, not the model of a move. Times come from a time model, not from a run in physics."
+    },
+    {
+      "id": "rover-cell",
+      "title": "The rover cell: two 20 ft platforms and a rover in the lane",
+      "description": "Program 1 since 2026-12-02 (layouts on base rover_lane, run 093): two 20 ft platforms stand 1.5 m apart with a lane between them, and a four-wheeled rover in the lane brings each bare tube in from a feeder, holds it centred above itself on two cradles while the arms on the platforms build the bay on it in three stages, drives it from stage to stage, carries the finished bay out and drives back empty for the next tube. One rover, so the next tube comes in only after the bay has left. The measure is cycle_s over three bays; its lower bound with a layout's own figures is in rover_cell/bound/.",
+      "limits": "Each platform carries at most 13,608 kg in transit; the rover is a vehicle of its own and travels on neither. The rover's figures are run 088's proposals (provisional) except its speeds (run 099, derived, the cell floor); the shared envelope in interfaces/ is not set. Times come from a time model and the planner, not from a run in physics."
     }
   ],
   "versions": [
@@ -851,6 +857,26 @@
         "sha256": "8de9dc82f3a7827b2d72dd19e68e3c11195383deefbb2ca66d075b7828fa3f94"
       },
       "scores": "scores/flat_rack_3_kr20_pin_arms_shared_ordered_fast_retreat_ma_split_paths_torque_clear_out_infeed_rail_mag_early_next_fill_pallet_near_borrowed_early.json"
+    },
+    {
+      "id": "v26",
+      "date": "2026-12-03",
+      "commit": "this",
+      "title": "The rover cell's first planned layout: rover_cell_first at the cell-floor speed, each pin arm in one posture a module, pin arm B 10 mm higher: three bays planned",
+      "direction": "rover-cell",
+      "status": "candidate",
+      "changed": "rover_cell_first (run 093) with the rover at 3.0 m/s and 2.0 m/s^2 empty, with a tube and with the bay (run 099, derived, the cell floor; was 088's 1.5 / 1.0 / 0.5 m/s at 0.5 m/s^2), both pin arms in one posture for all four holes of a module (one_posture_per_module) and pin arm B with its beam 10 mm higher. The planner and the verifier learned the rover (run 107): one rover takes both ways, so the next tube comes in when the bay_out ends, and the verifier replays the rover with the tube at every stage, on the ways and driving back between bays. Three bays planned from seed 1, 381 of 381 moves, verified at 0.05 s: one bay 666.31 s, cycle_s 651.09 s (bay ends 666.31 / 1312.88 / 1953.27 s, interval 640.40 s), least clearance 0.0180 m.",
+      "why": "The rover cell's P0 measure had no baseline: rover_cell_first passed the checker but the planner could not schedule it (run 093: 15 pin-arm moves from a -X hole to a +X hole not found). One posture a module turns those moves into small turns under the tube. This is the first committed three-bay plan of the cell and its first cycle_s; its lower bound with the same figures is 225.3 s (rover_cell/bound/rover_cell_v1.json).",
+      "recording": "docs/evolution/v26.gif",
+      "layout": {
+        "path": "layouts/rover_cell_v1.json",
+        "sha256": "97a852af859d902d160e3d19fd20b62b6047c02d517548ddffb633e80ccfabf0"
+      },
+      "plan": {
+        "path": "plans/rover_cell_v1.json",
+        "sha256": "76ed0f6d7b0ac627d395cca42f9b997ae2fddf3ca7e6caa7271d50354e551ab5"
+      },
+      "scores": "scores/rover_cell_v1.json"
     }
   ]
 }

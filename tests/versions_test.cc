@@ -104,7 +104,7 @@ TEST(Versions, IdsStatusesAndDirections) {
   ASSERT_FALSE(versions.empty());
   const std::set<std::string> statuses = {"chosen", "superseded", "candidate"};
   const std::set<std::string> directions = {
-      "stand-in-cell", "one-40ft-flat-rack", "two-20ft-flat-racks"};
+      "stand-in-cell", "one-40ft-flat-rack", "two-20ft-flat-racks", "rover-cell"};
   for (size_t i = 0; i < versions.size(); ++i) {
     char id[32];
     std::snprintf(id, sizeof(id), "v%02zu", i + 1);

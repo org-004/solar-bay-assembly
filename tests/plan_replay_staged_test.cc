@@ -42,12 +42,13 @@ namespace {
 // The staged layouts with a committed plan: v11's, which the made-up plans
 // use too, the balanced one (v12) and the balanced one with an order of work
 // and one posture per module for pin arm B (v13), and that one with its
-// retreats at the layout's retreat_legs (v14, run 036).
+// retreats at the layout's retreat_legs (v14, run 036); and the rover
+// cell's first plan, the rover replayed where it is (run 107).
 const std::vector<std::string>& StagedNames() {
   static const std::vector<std::string> names = {
       "two_flat_racks_2_pin_arms", "two_flat_racks_2_pin_arms_balanced",
       "two_flat_racks_2_pin_arms_balanced_ordered",
-      "two_flat_racks_2_pin_arms_balanced_ordered_fast_retreat"};
+      "two_flat_racks_2_pin_arms_balanced_ordered_fast_retreat", "rover_cell_v1"};
   return names;
 }
 
@@ -137,7 +138,7 @@ const Committed& TheCommitted(const std::string& name) {
 // A layout's index as a test's name.
 std::string Short(int index) {
   static const char* const names[] = {"TwoPinArms", "Balanced", "BalancedOrdered",
-                                        "BalancedOrderedFastRetreat"};
+                                        "BalancedOrderedFastRetreat", "RoverCellV1"};
   return names[index];
 }
 
@@ -640,11 +641,13 @@ TEST_P(TamperedPlan, AShortTransferIsFound) {
   Plan p = c.plan;
   BayEvent* e = Transfer(p, 2, 2);
   ASSERT_NE(e, nullptr);
+  const double was = e->t1 - e->t0;
   e->t1 -= 10.0;
   const VerifyReport r = Verify(c, p, Quick());
-  EXPECT_TRUE(AnyFault(r, {"bay 2: the transfer to stage 2 takes 20.000 s",
-                           "transfer_s is 30.000 s"}))
-      << Faults(r);
+  // 30 s on the two-rack layouts; the rover's own on rover_cell_v1 (run 107).
+  char takes[96];
+  std::snprintf(takes, sizeof(takes), "bay 2: the transfer to stage 2 takes %.3f s", was - 10.0);
+  EXPECT_TRUE(AnyFault(r, {takes, "transfer_s is"})) << Faults(r);
 }
 
 TEST_P(TamperedPlan, AMissingTransferIsFound) {

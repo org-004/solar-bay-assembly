@@ -640,7 +640,8 @@ def do_add(args, root):
     direction = args.direction
     if not direction:
         layout = load_json(os.path.join(root, lpath))
-        by_base = {"flat_rack": "one-40ft-flat-rack", "two_flat_racks": "two-20ft-flat-racks"}
+        by_base = {"flat_rack": "one-40ft-flat-rack", "two_flat_racks": "two-20ft-flat-racks",
+                   "rover_lane": "rover-cell"}
         if layout.get("base") not in by_base:
             raise Error("cannot tell the direction of %s (base %r): pass --direction" % (lpath, layout.get("base")))
         direction = by_base[layout["base"]]
