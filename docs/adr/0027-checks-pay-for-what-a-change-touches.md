@@ -10,7 +10,7 @@ and for `clang-tidy` over every unit (about 18 minutes) until ADR 0025 switched 
 its cache is warm, but a cold container builds what the suite needs first, and nothing
 said which tests a change could reach or ran `clang-tidy` on the change alone. `src/`
 and `tests/` are one Bazel package, yet its 129 targets are fine-grained: a change to
-one `.cc` reaches 1 to 20 of the 59 tests, a header that 107 units include 47.
+one `.cc` reaches 1 to 20 of the 65 tests, a header that 106 units include 47.
 
 **Decision.**
 - `tools/check.sh` is what an engineer runs before landing. Against `origin/main` (or
@@ -45,7 +45,7 @@ package.
 
 **Consequences.** Measured on one 4-core container (spec 091's report): a change to a
 document runs no test and no `clang-tidy`, about 15 s warm; one leaf `.cc` runs one test
-and one unit; `src/mj_handles.h` runs 47 tests and 107 units, close to `--all`. A
+and one unit; `src/mj_handles.h` runs 47 tests and 106 units, close to `--all`. A
 finding of an analyzer check in an unchanged header that only a changed caller exposes
 is not seen until a full pass; `--all` and CI on `main` catch it. Where a refactoring
 moves places from one file to another, `tidy_places.txt` is updated in the same
@@ -61,7 +61,7 @@ when that is all zeros). The test jobs need no change: each part's disk cache al
 reruns only the tests whose inputs changed, by the same graph.
 
 **Check.** `tools/check.sh` with one document changed prints
-`tests: 0 of 59 can be affected` and `clang-tidy: no unit to read`, and
+`tests: 0 of 65 can be affected` and `clang-tidy: no unit to read`, and
 `check.sh: ok`; `tools/architecture/ci.sh` prints `ci.sh: ok`; `grep "^T"
 docs/architecture/baseline.txt` is the `T` lines of the last full `tidy.sh`.
 

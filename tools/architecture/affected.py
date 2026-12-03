@@ -247,7 +247,7 @@ def units(c):
 
 
 def targets(c):
-    """(labels, reasons): the rules the change affects. labels is None for
+    """(labels, reasons): the rules the change affects (source files left out). labels is None for
     everything; reasons is [(file, why)] for every changed file."""
     reasons, seeds = [], []
     for f in sorted(c.files):
@@ -303,7 +303,7 @@ def targets(c):
     seeds += sorted(found)
     if not seeds:
         return [], reasons
-    return bazel_query("rdeps(//..., set(%s))" % " ".join(sorted(set(seeds)))), reasons
+    return bazel_query("kind(rule, rdeps(//..., set(%s)))" % " ".join(sorted(set(seeds)))), reasons
 
 
 def tests_of(labels):
