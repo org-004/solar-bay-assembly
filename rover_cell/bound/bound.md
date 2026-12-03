@@ -22,12 +22,13 @@ python3 -I rover_cell/bound/layout_terms.py rover_cell/bound/rover_cell_v1.json 
 |---|---|
 | `bound.h`, `bound.cc` | The bound: parameter file, precedence graph, terms. |
 | `cycle_bound.cc` | The program: each term, the bound, the binding term, each stage and the split of the stage term; a sweep of stations; halving each parameter; the levers. |
-| `bound_test.cc` | v25's figure (and that it is at most 375.27 s), a small bay and a staged bay by hand, the leg and move laws, v1 at most its plan, refusals. |
+| `bound_test.cc` | v25's figure (and that it is at most 375.27 s), a small bay, a staged bay and a bay whose module's chain binds (run 138) by hand, every file's figure, the leg and move laws, v1 at most its plan, refusals. |
 | `layout_terms.py` | Reads a layout, its plan, the arm models and the catalogue and writes a parameter file's `staging` and `stations.<group>.motion` (run 116). |
 | `v25.json` | The retired cell's v25, every value from its layout, plan figures and scorecard, with its basis. |
 | `rover_provisional.json` | The rover cell, every value `assumed: <reason>`. |
 | `rover_cell_v1.json` | The rover cell's first planned layout (run 107), every value from its layout, plan and scorecard; its stages and moves from `layout_terms.py` (run 116). |
 | `rover_cell_v2.json` | The rover cell on the shared envelope's portal (run 115), made as `rover_cell_v1.json`; its stages and moves from `layout_terms.py`. |
+| `rover_cell_v2_ma2_follow.json`, `rover_cell_v2_ma2_pin3.json` | The two pin-arm levers on v2_ma2 (run 131, below), made as `rover_cell_v2_ma2.json`. |
 | `rover_cell_v2_ma2.json` | v2 with a second module arm (run 125, `layouts/rover_cell_v2_ma2.json`, not planned): v2's KR 210 sets the rails (group `rail_arm`), a second KR 210 on platform a sets the modules (group `module_arm`); v2's values otherwise, its stages and moves from `layout_terms.py` with v2's plan for `transfer_s`. |
 | `rover_cell_v3.json` | v2's file with v3's legs (run 118: approach and retreat legs at 0.5 m/s and 3.0 m/s^2) and plan; stages and moves from `layout_terms.py`. |
 | `rover_cell_v4.json` | v2_ma2's file with v3's legs (run 130: rails by one KR 210, modules by the other, approach and retreat legs at 0.5 m/s and 3.0 m/s^2) and v4's plan; stages and moves from `layout_terms.py`. |
@@ -48,9 +49,9 @@ of one bay and what it waits for:
 | `module_take` m | M | — (from the pallet) | no |
 | `module_set` m | M | `clamp`, `module_take` m, `rail_set` m, `rail_set` m+1 | yes |
 | `pins_take` | ⌈B H / pins a magazine⌉ / B a bay | — | no |
-| `locate` h | H | `module_set` m(h) | yes |
+| `locate` h | H | `module_set` m(h); for every hole but the module's first, the `pin` of the hole located before it (run 138, below) | yes |
 | `pin` h | H | `locate` h, a pin in the tool | yes |
-| `swage` h | H | `pin` h | yes |
+| `swage` h | H | the `pin` of the module's last hole located, so every pin of the module (run 138) | yes |
 | `release` | 1 | every `strap_bolt` and `swage` | — |
 | `bay_out` | 1 | `release` | — |
 
@@ -98,16 +99,61 @@ exchange, a parameter. If every window is at least w,
 
 **cycle_s ≥ (first_in + last_out + (B − 1) between) / B + w.**   (1)
 
+### The module's chain (run 138)
+
+Up to run 131 each `locate` waited only for its module's set and each `swage` only for its own
+pin. The bay's design and the planner are stricter, and the graph now holds what both hold:
+
+- **The bay** (`src/bay_hardware.h`, the comment above `kLocateOrder`, lines 52-64, and
+  `docs/bay-hardware.md`, "Locating a module before pinning"): the nose locates one hole and
+  slides the module into its slots; it leaves, a pin goes in and is left loose, and only then
+  is the next hole located, in `kLocateOrder` = {0, 2, 3, 1} (line 552). The collars are
+  swaged once all four pins are in, in `kSwageOrder` (line 553).
+- **The planner** (`src/layout_plan.cc`, `needs_of`, lines 1331-1345): a hole step (locate,
+  pin, swage) waits for its module's set and for the module's hole step before it in the
+  checker's step list, whichever arm does it; that list is locate, pin of each hole in
+  `kLocateOrder`, then the swages in `kSwageOrder` (`src/layout_check.cc`, lines 1396-1400).
+  With `swage_after_pins` (`src/layout.h`, line 256; v25 and v3 use it) a swage waits for
+  the module's last pin, not the swage before it. The verifier holds the same
+  (`src/layout_replay.cc`, lines 1619-1633), and so does the critical chain
+  (`src/layout_critical.cc`, lines 195-206).
+
+So in every schedule the planner makes and the bay allows, a module's holes run
+locate → pin → locate → pin → locate → pin → locate → pin, and every swage starts after the
+fourth pin. The order of the swages among themselves is held by the planner only without
+`swage_after_pins`, and the bay does not ask for it: it is left out, the four swages each wait
+for the last pin. Which hole comes first does not matter to the bound, since every locate
+(pin) of a file has one process time. With v3's times the chain after a module's set is
+4 × (3 + 2) + 3 = 23 s of process, where the graph gave 3 + 2 + 3 = 8 s before.
+
+**Why it is a floor when a module's holes are shared between stations.** A precedence of
+the graph is a fact about every schedule, not about one station: locate k+1 cannot start its
+process before pin k's process has ended, whichever station does each (the planner and the
+verifier check the end of the step before, of any arm). So the longest process path through
+the chain is a floor however the holes are split (v3 shares a module's swages between the two
+pin arms). The chain is timed by process only: a second station may approach hole k+1 while
+pin k is in, and a station's retreat may overlap the next step, so no leg or move is put on
+the chain (heads and tails by load still count them per group, as before). With the chain in
+the graph, the critical path, every head and tail by path, and through them the group, kind
+and stage terms see it: a module set late in its window leaves at least 23 s of fastening
+after it, however many pin arms stand by.
+
+Not added (out of scope, reported in run 138): the planner's rule that a stage's first
+`module_take` waits for every strap bolt of the stage (`src/layout_plan.cc`, `first_take`,
+lines 1295 and 1362-1363), and under `modules_start: after_their_rails` a module's take
+after its rails' bolts. The first is the planner's, not the bay's (a module rests on its
+rails before their straps are bolted); the second is a layout's choice.
+
 ## The terms and why each is a floor
 
 Each window term is a floor w on every window; (1) turns it into a floor on `cycle_s`.
 
-1. **Critical path** (window, and each stage's). Inside the window the chain rail_set → module_set → locate →
-   pin → swage must run one after another: no step's process can start before the process of
+1. **Critical path** (window, and each stage's). Inside the window the chain rail_set → module_set →
+   (locate → pin) × 4 → swage must run one after another: no step's process can start before the process of
    a step it waits for has ended. The first starts at or after the window opens and the
    release starts after the last has ended. With process times only (a step's approach may
    overlap its predecessor, its retreat its successor), the longest path of the window's graph
-   is a floor. Small: 14 s with v25's times.
+   is a floor. Small: 29 s with v25's times (14 s before the module's chain, run 138).
 2. **Work over stations, per group** (window). A group of n stations does the touching kinds
    assigned to it. Station i's touching steps lie in [s_i, e_i] inside the window, so
    window ≥ (s_i − open) + L_i + (close − e_i), L_i its load. The station with the largest load
@@ -218,19 +264,29 @@ checker's time model gives 140, `tools/time/account.py`), which no floor from di
 
 | Parameters | Bound | Binding term | Exchange share | Window floor |
 |---|---|---|---|---|
-| `v25.json` | 207.052 s (v25 planned 375.27 s) | `group:pin_arms`: head 1.925 + 422.201 / 3 + tail 0 | 64.393 s | 142.659 s |
-| `rover_provisional.json`, 3 fastening stations | 229.326 s | `group:fastening` | 86.667 s | 142.659 s |
+| `v25.json` (planned 375.27 s) | 207.052 s, run 138: **216.080 s** | `group:module_arm`: head 0 + 129.234 / 1 + tail 22.452 by the chain (was `group:pin_arms`: head 1.925 + 422.201 / 3 + tail 0) | 64.393 s | 151.687 s |
+| `rover_provisional.json`, 3 fastening stations | 229.326 s, run 138: **238.353 s** | `group:placing`: head 0 + 129.234 + tail 22.452 by the chain (was `group:fastening`) | 86.667 s | 151.687 s |
 | `rover_cell_v1.json` (run 107: the layout's figures, one rover; planned 651.09 s) | 225.315 s | `group:module_arm`: head 0 + 189.191 / 1 + tail 7.051 | 29.073 s | 196.242 s |
-| `rover_cell_v1.json` with stages and moves (run 116) | **291.410 s** | `stages`: 3 × 82.36 (each `group:module_arm`: work 63.0 + moves 2.2 + tail 17.096 by the pin arms) + transfers 2 × 7.620 | 29.073 s | 262.337 s |
-| `rover_cell_v2.json` with stages and moves (run 115: the portal; planned 647.58 s) | **291.243 s** | `stages`: 82.300 + 82.315 + 82.315 (each `group:module_arm`: work 62.9-63.1 + moves 2.1-2.3 + tail 17.096 by the pin arms) + transfers 15.240 | 29.073 s | 262.170 s |
-| `rover_cell_v2_ma2.json` (run 125: a second module arm, rails by one KR 210 and modules by the other; not planned) | **252.029 s** (−39.214) | `stages`: 72.271 + 67.722 + 67.722 (each `group:pin_arms`: head 12.049 by the rail arm (stage 1) or 7.500 by the module arm + work 59.982 + moves 0.240) + transfers 15.240 | 29.073 s | 222.956 s |
-| `rover_cell_v3.json` with stages and moves (run 118: v2's schedule changed; planned 556.67 s) | **255.439 s** | `stages`: 70.786 + 70.170 + 70.170 (each `group:pin_arms`: head 14.3-14.9 by the module arm + work 55.679 + moves 0.240) + transfers 15.240 | 29.073 s | 226.366 s |
+| `rover_cell_v1.json` with stages and moves (run 116; planned 651.09 s) | 291.410 s, run 138: **306.275 s** | `stages`: 87.310 + 87.326 + 87.326 (each `group:module_arm`: work 62.9-63.1 + moves 2.1-2.3 + tail 22.051 by the chain; was 17.096 by the pin arms) + transfers 15.240 | 29.073 s | 277.201 s |
+| `rover_cell_v2.json` with stages and moves (run 115: the portal; planned 647.58 s) | 291.243 s, run 138: **306.108 s** | `stages`: 87.255 + 87.270 + 87.270 (each `group:module_arm`: work 62.9-63.1 + moves 2.1-2.3 + tail 22.051 by the chain; was 17.096 by the pin arms) + transfers 15.240 | 29.073 s | 277.035 s |
+| `rover_cell_v2_ma2.json` (run 125: a second module arm, rails by one KR 210 and modules by the other; not planned) | 252.029 s, run 138: **252.029 s** (unchanged) | `stages`: 72.271 + 67.722 + 67.722 (each `group:pin_arms`: head 12.049 by the rail arm (stage 1) or 7.500 by the module arm + work 59.982 + moves 0.240) + transfers 15.240; the chain raises the arms' tails, not above the pin arms' terms | 29.073 s | 222.956 s |
+| `rover_cell_v3.json` with stages and moves (run 118: v2's schedule changed; planned 556.67 s) | 255.439 s, run 138: **267.242 s** | `stages`: 74.721 + 74.104 + 74.104 (each `group:module_arm`: head 0 + work 49.6-50.0 + moves 2.1-2.3 + tail 22.452 by the chain) + transfers 15.240 (was 70.786 + 70.170 + 70.170, each `group:pin_arms`) | 29.073 s | 238.169 s |
+| `rover_cell_v2_ma2_follow.json` (run 131: pin arms that follow the tube, modules 2 and 5's holes a stage later; not planned) | 237.029 s, run 138: **237.029 s** (unchanged) | `stages`: 52.181 + 60.222 + 80.312 (each `group:pin_arms`; stages 2 and 3 without a head) + transfers 15.240; a stage's last module's chain lies in the next stage | 29.073 s | 207.955 s |
+| `rover_cell_v2_ma2_pin3.json` (run 131: a third pin arm; not planned) | 211.849 s, run 138: **232.211 s** (−19.818 from v2_ma2; was −40.180) | `stages`: 62.812 + 57.363 (each `group:rail_arm`: head 0 + work 30.6-36.0 + moves 1.720 + tail 25.051 by the chain after its last rail) + 67.722 (`group:pin_arms`, stage 3 by two) + transfers 15.240 (was 52.181 + 47.632 + 67.722, each `group:pin_arms`) | 29.073 s | 203.138 s |
 | `rover_cell_v4.json` with stages and moves (run 130: v2_ma2 with v3's schedule; planned 536.72 s) | **234.873 s** (−20.566 from v3) | `stages`: 66.207 + 62.177 + 62.177 (each `group:pin_arms`: head 10.288 by the rail arm (stage 1) or 6.258 by the module arm + work 55.679 + moves 0.240) + transfers 15.240 | 29.073 s | 205.800 s |
 
-v25 and `rover_provisional.json` have no stages and no motion; the heads and tails by load
-leave their figures as they were (207.052 s and 229.326 s): v25's binding term has head 1.925
-from its process path and no tail. Without stages, v1's whole-window terms rise from 225.315 to
-235.312 s (the module arm's tail by load) and 244.122 s with its moves.
+Run 138 put the module's chain into the graph (above); each file was re-derived with
+`cycle_bound` and `bound_test` pins every figure. No bound exceeds its plan: v25 216.080 of
+375.27 s, v1 306.275 of 651.09, v2 306.108 of 647.58, v3 267.242 of 556.67. Where the chain
+binds, it binds as the tail of the arm that sets the last module (or rail) of a window: that
+arm's work, then at least 22.0-22.5 s of the chain (23 s less the set's retreat). Where the
+pin arms' own work binds (v2_ma2, its follow variant) the figure is unchanged: their group
+term's tail is the last swage's, 0, as before.
+
+Run 116: v25 and `rover_provisional.json` have no stages and no motion; the heads and tails
+by load left their figures as they were (207.052 s and 229.326 s). Without stages, v1's
+whole-window terms rose from 225.315 to 235.312 s (the module arm's tail by load) and
+244.122 s with its moves.
 
 ### v1's gap, split as run 107 split the plan
 
@@ -248,7 +304,7 @@ stations, figures and three stages could close at most. Of the 356 s of fastenin
 path, the stages force 51 s; the rest is the schedule (pins after the module arm's whole
 stage).
 
-### Levers (`--levers`, v1, from 291.410 s)
+### Levers (`--levers`, v1, from 291.410 s; run 116, before the module's chain)
 
 | Lever | Bound | Change | How it is modelled |
 |---|---|---|---|
@@ -274,3 +330,56 @@ After either, the pin arms bind: a third pin arm or pin arms that follow the tub
 
 The rover's bound for 1 to 4 fastening stations and its sensitivity to each parameter are what
 the second command above prints; the run that added this page recorded them in its report.
+
+### The pin arms on the two-module-arm cell (run 131, before the module's chain)
+
+A stage of the parameter file may give `holes`, the modules whose holes (locate, pin,
+swage) are worked in its window (the layout's `staging.stages[].holes`, read by
+`layout_terms.py`); absent, its own modules. A module's holes lie in exactly one window, its
+own stage's or a later one's, and wait there for nothing of that stage. This is the layout's
+form of pin arms that follow the tube; the lever `follows` of `--levers` (never read from a
+file) leaves a following group's steps out of every stage but the last, which also lets
+them fall in the transfers, where the time model (R1) does no work.
+
+| Layout (`layouts/`) | Bound | Change from v2_ma2 | Binding |
+|---|---|---|---|
+| `rover_cell_v2_ma2_follow`: pin_arm_a works module 2's holes at stage 2 and module 5's at stage 3 | 237.029 s | −15.000 | `stages`: the pin arms in every stage; stages 2 and 3 lose their head (7.500 s each) |
+| `rover_cell_v2_ma2_pin3`: pin_arm_c, a third KR 20 between the two; stage 3 by pin_arm_c and pin_arm_b | 211.849 s | −40.180 | `stages`: the pin arms in every stage |
+| the same with pin_arm_a sharing stage 3 (`layout_terms.py`'s reach, 3) | 191.759 s | −60.270 | `stages` |
+
+The pin arms' work is fixed (359.894 s a bay over the group); following the tube moves it,
+it does not shorten it, so it can only take the heads of stages 2 and 3 (the pin arms idle
+while the next stage's first rails and module are set): −15.0 s. On the best layout
+(`rover_cell_v2_ma2_pin3`) `--levers` gives one more pin arm −29.728, pin arms following the
+tube −19.638 and one stage fewer −15.072, all still binding `stages` by the pin arms; with
+four or more pin arms the rail arm binds each stage (head 0 + 30.6-36.0 + moves 1.7 + tail
+10.051), at 176.852 s.
+
+### v3 and the levers with the module's chain (run 138)
+
+v3's gap, split as run 118 split its plan (`tools/time/account.py plans/rover_cell_v3.json
+--bay b`, the critical path, mean of bays 0-2) and as `cycle_bound` splits its stage term:
+
+| Where | Plan (556.67) | Bound before (255.439) | Bound with the chain (267.242) | Plan less the new bound |
+|---|---|---|---|---|
+| rover: exchanges and transfers | 44.31 | 44.31 | 44.31 | 0 |
+| placing (module arm on the path: takes, sets, legs, moves) | 225.07 | 43.37 (its work before the pin arms' first hole) | 155.57 (work 149.12 + moves 6.45) | 69.50 |
+| fastening on the path (pin arms: process, legs, moves) | 277.80 | 167.76 (pin arms' work 167.04 + moves 0.72) | 67.36 (3 × 22.452, each stage's last module's chain) | 210.44 |
+| waiting on the path | 9.50 | 0 | 0 | 9.50 |
+| total | 556.67 | 255.44 | 267.24 | 289.43 |
+
+`--levers` and `--sensitivity` (mechanism levers only):
+
+| Lever | v3 before | v3 with the chain | pin3 before | pin3 with the chain |
+|---|---|---|---|---|
+| pin arms that follow the tube | −37.036 | **−44.905** | −19.638 | **−40.000** |
+| a second module arm (`stations module_arm doubled`) | −27.483 | −39.287 | — (has two) | — |
+| one more pin arm | −23.869 | **0.000** | −29.728 | −10.359 |
+| one stage fewer | −21.823 | −29.028 | −15.072 | −31.811 |
+| a module gripper that holds two | 0 | −8.030 | 0 | 0 |
+
+With the chain, each stage of v3 is bound by the module arm and the chain after its last
+module, so a third pin arm takes nothing off v3's floor, and levers that start a stage's last
+module earlier (a second module arm) or let its chain leave the stage (pin arms that follow the
+tube; the bound's lever, which lets the steps fall in the transfers too) rank first.
+

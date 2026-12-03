@@ -489,6 +489,12 @@ StepScene Checker::At(const WorkPoint& p, Leg leg) const {
   StepScene sc = scene_->AtWorkPoint(p, leg);
   if (opt_.stage) {
     BuiltInStage(*opt_.stage, PointCount(L_, "module_take"), &sc);
+    // A hole of an earlier stage's module (Stage::holes): this stage's
+    // rails and modules may be on or not yet; both count.
+    const bool hole = p.kind == "locate" || p.kind == "pin" || p.kind == "swage";
+    if (hole && !Has(opt_.stage->modules, p.index / bay::kPinsPerModule)) {
+      sc.built = {StageStart(), StageEnd()};
+    }
   }
   return sc;
 }
@@ -2277,6 +2283,26 @@ std::vector<CheckRow> Checker::TimeRows(std::vector<BayStep>* steps,
     if (st == nullptr || Has(st->modules, order[k])) takes_here.push_back(k);
   }
   const int module_units = static_cast<int>(takes_here.size());
+  // The holes of earlier stages' modules worked here (Stage::holes): they
+  // wait for nothing of this stage and go with its first unit.
+  if (st != nullptr) {
+    for (int m : order) {
+      if (!Has(st->modules_before, m)) continue;
+      for (int i : bay::kLocateOrder) {
+        if (InScope("locate", 4 * m + i)) {
+          hole("locate", m, 0, i, Fmt("locate %d/%d", m, i), Fmt("module %d hole %d", m, i));
+        }
+        if (InScope("pin", 4 * m + i)) {
+          hole("pin", m, 0, i, Fmt("pin %d/%d", m, i), Fmt("pin %d/%d", m, i));
+        }
+      }
+      for (int i : bay::kSwageOrder) {
+        if (InScope("swage", 4 * m + i)) {
+          hole("swage", m, 0, i, Fmt("swage %d/%d", m, i), Fmt("collar %d/%d", m, i));
+        }
+      }
+    }
+  }
   for (int u = 0; u < module_units; ++u) {
     const int k = takes_here[u];
     const int m = order[k];
@@ -2313,6 +2339,7 @@ std::vector<CheckRow> Checker::TimeRows(std::vector<BayStep>* steps,
     const Work* loc = FindWork(L_, "locate", 4 * m + bay::kLocateOrder[0]);
     auto own_hole = [&](const std::string& kind, int i, const std::string& what,
                         const std::string& part) {
+      if (!InScope(kind, 4 * m + i)) return;  // Worked at a later stage.
       const Work* w = FindWork(L_, kind, 4 * m + i);
       const bool lent = loc != nullptr && w != nullptr && w->arm != loc->arm;
       if (lent && L_.borrowed_after.count(w->arm) != 0) {

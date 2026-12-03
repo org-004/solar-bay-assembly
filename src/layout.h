@@ -250,6 +250,9 @@ struct Layout {
   std::optional<int> path_tries, plan_seed;  // Optional on a flat rack base.
   std::optional<double> torque_limit_scale; // Optional on a flat rack base.
   bool bay_out_when_clear = false;  // Optional on a flat rack base (src/layout_clear_out.h).
+  // "stowed_apart" (optional, two-platform bases; run 131): the transport
+  // rows "rack a stowed apart" and "rack b stowed apart" (src/layout_stowed.h).
+  bool stowed_apart = false;
   // "swage_after_pins" (optional, flat rack bases only; run 070): a swage of
   // module m waits for the module's set and its last pin step, whichever arm
   // sets it, not for the swage before it, so two arms may swage one module at
@@ -331,6 +334,9 @@ std::vector<Stage> StagesOf(const Layout& layout);
 // The rails and the modules of a stage, sorted ("all" gives every one).
 std::vector<int> StageRails(const Stage& stage);
 std::vector<int> StageModules(const Stage& stage);
+// The modules whose holes are worked at a stage: its holes, else its
+// modules (src/layout_parts.h, Stage::holes).
+std::vector<int> StageHoles(const Stage& stage);
 
 // The layout as it stands at a stage: the tube moved by the stage's
 // tube_offset_m along +Y, the holder's grips and angle pin the stage's.
