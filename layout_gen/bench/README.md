@@ -104,6 +104,10 @@ machine; sets may run on separate machines of the same size.
 ## Feasibility of the drawn sets
 
 A drawn set is known feasible only when some layout answers it. `harness.py survey` gives the
-lower bound; run 096's figures are in its report. Facts known before drawing (library
+lower bound. At run 096 (checker 9748c3b) none of the seven two-rack layouts conforms
+to any of the 24 drawn sets, so the known lower bound is 0 of 24 and all 24 are of unknown
+feasibility. The nearest misses are the loose sets: `two_flat_racks_1_pin_arm` differs from
+each in one or two fields (`base.misalign_m` 0 where it states 0.025, or `margins.clearance_m`
+0.010 where it states 0.015). Facts known before drawing (library
 `layout-gen`): a set without `kr210_r2700_2` is infeasible today (every set has it); a
 clearance above 29.6 mm is infeasible (the grids stop at 25 mm).
