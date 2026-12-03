@@ -207,8 +207,39 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
   bool released_unloaded = true;
   JointState at_fastening;
 
+  // The side view's points (Y, Z) for a recording: the bays' bodies, the
+  // joint's sites, the saddles and the portal.
+  std::FILE* frames = settings.frames.empty() ? nullptr : std::fopen(settings.frames.c_str(), "w");
+  std::vector<int> frame_bodies;
+  for (int b = 1; b < m->nbody; ++b) {
+    const std::string name = mj_id2name(m, mjOBJ_BODY, b);
+    if (name.rfind("placed", 0) == 0 || name.rfind("near", 0) == 0 || name.rfind("far", 0) == 0 ||
+        name == "bay" || name == "portal")
+      frame_bodies.push_back(b);
+  }
+  const int frame_sites[] = {s_end, s_shoulder, s_neck, s_far, s_seat, Id(m, mjOBJ_SITE, "saddle_a")};
+  if (frames != nullptr) {
+    std::fprintf(frames, "t,phase,portal_pitch");
+    for (int b : frame_bodies) {
+      const char* name = mj_id2name(m, mjOBJ_BODY, b);
+      std::fprintf(frames, ",%s_y,%s_z", name, name);
+    }
+    for (int k : frame_sites) {
+      const char* name = mj_id2name(m, mjOBJ_SITE, k);
+      std::fprintf(frames, ",%s_y,%s_z", name, name);
+    }
+    std::fprintf(frames, "\n");
+  }
+
   for (long step = 0;; ++step) {
     const double t = d->time;
+    if (frames != nullptr && step % 80 == 0) {
+      std::fprintf(frames, "%.3f,%d,%.6f", t, controller.phase(), d->qpos[m->jnt_qposadr[j_pitch]]);
+      for (int b : frame_bodies) std::fprintf(frames, ",%.5f,%.5f", d->xpos[3 * b + 1], d->xpos[3 * b + 2]);
+      for (int k : frame_sites)
+        std::fprintf(frames, ",%.5f,%.5f", d->site_xpos[3 * k + 1], d->site_xpos[3 * k + 2]);
+      std::fprintf(frames, "\n");
+    }
     if (t > kGiveUp || (t_release >= 0 && t > t_release + kAfterRelease)) break;
     if (step % frame_steps == 0) {
       CameraFrame f;
@@ -344,6 +375,7 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
       hi_pitch = std::max(hi_pitch, pitch);
     }
   }
+  if (frames != nullptr) std::fclose(frames);
   out.phase_s = controller.phase_seconds();
   out.seconds = t_release >= 0 ? t_release : d->time;
   if (hi_bay[0] > lo_bay[0])

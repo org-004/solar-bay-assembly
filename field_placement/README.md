@@ -40,3 +40,5 @@ refuses a dep on this package from any other.
 `bazel test --config=opt --config=agent //field_placement/...`
 
 `bazel run --config=opt //field_placement:placement_sweep -- --sweep 200` (about 2 s of one core per draw; four threads by default)
+
+`docs/img/bay_placement.gif`: run 108's baseline in a side view (`tools/plots/README.md` has the commands).

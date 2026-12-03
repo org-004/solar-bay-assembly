@@ -8,6 +8,8 @@
 //   bazel run --config=opt //field_placement:placement_sweep -- --modes
 //   bazel run --config=opt //field_placement:placement_sweep -- --baseline [--trace]
 //   bazel run --config=opt //field_placement:placement_sweep -- --draw K [--trace] (draw K alone)
+//   ... --baseline --frames FILE: also a CSV of the side view every 40 ms
+//       (tools/plots/placement_gif.py makes docs/img/bay_placement.gif of it)
 //   bazel run --config=opt //field_placement:placement_sweep -- --sweep N [--seed S]
 //       [--unshaped] [--stabilised] [--lead-in MM] [--clearance MM] [--threads K] [--each]
 //       [--entry MM/S] [--cruise MM/S] [--seat MM/S] [--seat-zone MM] [--lower-accel F]
@@ -259,6 +261,7 @@ int main(int argc, char** argv) {
     else if (a == "--stabilised") rs.stabilised = true;
     else if (a == "--each") each = true;
     else if (a == "--trace") rs.trace = true;
+    else if (a == "--frames" && more) rs.frames = args[++i];
     else {
       std::fprintf(stderr, "placement_sweep: unknown argument %s\n", a.c_str());
       return 2;
