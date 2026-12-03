@@ -79,6 +79,16 @@
 //      kTouchSpeed. That let the zones before the shoulder shrink from 3 mm
 //      at 20 mm/s and 0.7 mm at 3 mm/s to 1 mm and 0.4 mm. The approach to
 //      kEntryGap is shaped for the overhangs' mode only (run 108: and the bay's).
+//      Run 127: P2 and P5 leave the end kStandoff (3 mm, was 30) short of the
+//      tip, so that no approach is needed; the joint model's lead-in no
+//      longer catches the bore's mouth (joint_model.h), so the tip and the
+//      lead-in are crossed at entry_speed = junction_speed = 60 mm/s, the
+//      speed its 30 deg cam keeps under the axial limit with a margin (worst
+//      of 40 draws: 850 N at 50 mm/s, 1,177 N at 70, 1,503 N at 100). The
+//      slide along the neck stays 2 m/s^2 and 0.25 m/s: braking then starts
+//      one period of the portal's pitch (0.376 s) after accelerating, which
+//      leaves no ring at the touch; faster profiles rang it and overshot the
+//      shoulder (slide_accel, slide_decel, slide_period, cruise_speed).
 //   P7 lower: rotate the bay about its end (yaw and pitch) to put its far
 //      point on the sensed saddle seat (from the frames of the last 50 ms),
 //      accelerating at the limits and slowing at lower_accel of them (run
@@ -139,7 +149,7 @@ inline constexpr int kAxisModes[6] = {kModeOverhang | kModePitch,
                                       kModeBay | kModeOverhang | kModePitch,
                                       kModeBay | kModeOverhang | kModePitch,
                                       kModeBay | kModeRoll};
-inline constexpr double kStandoff = 0.030;     // m, after P2 and P5 (ours)
+inline constexpr double kStandoff = 0.003;     // m, after P2 and P5 (ours; 30 mm to run 119)
 inline constexpr double kInsertForce = 1500;   // N, the insertion's force limit (ours, run 104)
 inline constexpr double kInsertSet = 600;      // N, P6's force set point (ours)
 inline constexpr double kClearOffset = 0.00025;  // m, P6 crosses the lead-in's end fast within it (ours)
@@ -147,7 +157,7 @@ inline constexpr double kFarClear = 0.15;      // m, the far point over its seat
 inline constexpr double kEntryGap = 0.002;     // m, P6's approach stops this short of the tip (ours)
 inline constexpr double kSeatHold = 100;       // N, Y against the shoulder from P7 (ours)
 inline constexpr double kUnloaded = 150;       // N per cradle axis (ours)
-inline constexpr double kSettleWindow = 0.30;  // s (ours)
+inline constexpr double kSettleWindow = 0.20;  // s (ours; run 127, 0.30 to run 119)
 inline constexpr int kLatchFrames = 2;         // run 119 (ours)
 inline constexpr double kReleaseSensed = 135;  // N, run 119 (ours)
 inline constexpr double kLatchWait = 0.5;      // s, run 119 (ours)
@@ -169,12 +179,12 @@ struct ControlSettings {
   bool shaped = true;
   bool stabilised = false;  // the inclinometer in every phase (run 108's R5; not the default)
   // P6's speeds, m/s (ours): through the lead-in, along the neck, onto the shoulder.
-  double entry_speed = 0.03, cruise_speed = 0.25, seat_speed = 0.003;
+  double entry_speed = 0.06, cruise_speed = 0.25, seat_speed = 0.003;  // run 127: entry 60 (was 30)
   // m before the shoulder at seat_speed (ours; run 108 0.7 mm, run 117 0.4).
   double seat_zone = 0.0004;
   // m before the shoulder at pre_seat_speed, m/s (ours; run 108 3 mm, run 117 1 mm).
   double pre_seat_zone = 0.001, pre_seat_speed = 0.02;
-  double junction_speed = 0.006;  // m/s over the lead-in's end (ours, run 108's junction_speed)
+  double junction_speed = 0.06;  // m/s over the lead-in's end (ours; run 108 to 119 6 mm/s)
   bool pitch_to_y = true;  // run 117: P6 cancels the portal's pitch on Y too
   // Run 117: P2's and P5's moves shaped per axis for the modes it excites
   // (kAxisModes) instead of every axis for all four.
@@ -202,6 +212,17 @@ struct ControlSettings {
   bool latch = false;
   double latch_seen = 0.0002;  // m (ours)
   double carriage_height = 1.79;  // m, the carriage's axes over the ground (machine)
+  // Run 127: where P2 and P5 leave the end, short of the neck's tip (m; run
+  // 104 to 119 kStandoff 30 mm, with P6's approach to kEntryGap after); P6's
+  // approach is left out when the end is within kEntryGap + 2 mm of the tip.
+  double standoff = kStandoff;
+  double settle_window = kSettleWindow;  // s, P3's and P5's window (run 127)
+  // Run 127: P6's slide accelerates at slide_accel and brakes into each zone
+  // at slide_decel (m/s^2; 2 and 2 to run 119). With slide_period > 0 (s)
+  // the speed along the neck is not cruise_speed but the one at which
+  // braking starts slide_period after accelerating (CruiseSpeed).
+  double slide_accel = 2.0, slide_decel = 2.0;
+  double slide_period = 0;
 };
 
 class PlacementController {
@@ -244,6 +265,7 @@ class PlacementController {
 
   void Stabilise(const AxisReading& axes);
   double InsertSpeedCap() const;
+  double CruiseSpeed() const;  // run 127
   void StartMotion(double t, const std::array<double, kAxes>& from,
                    const std::array<double, kAxes>& to, bool shaped, double accel_scale = 1.0,
                    bool bay_only = false, double decel_scale = 0, int bay_modes = -1);
@@ -277,6 +299,7 @@ class PlacementController {
   std::array<double, kAxes> coarse_to_{};
   std::array<double, kAxes> comp_{};      // the inclinometer's correction
   // P6: distance along the axis, its speed, the profile's marks, Y's force.
+  double cruise_ = 0.25;  // run 127: P6's speed along the neck, m/s
   double ins_s_ = 0, ins_v_ = 0, ins_tip_ = 0, ins_end_ = 0, f_ref_ = 0, f_y_lp_ = 0;
   bool ins_checked_ = false, ins_clear_ = false;  // the end on the neck's axis at the tip
   double accel_lp_ = 0, v_y_last_ = 0;  // the Y axis's acceleration (encoder), low-passed

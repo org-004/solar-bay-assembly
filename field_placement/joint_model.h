@@ -10,6 +10,12 @@
 //   - its lead-in, of radial width w: inclined boxes over the last
 //     w / tan(30 deg) of the neck, from that radius down to radius - w, so the
 //     bore's mouth meets a 30 deg taper, not an edge; w = 0 is a square tip;
+//     run 127: the taper's wide end stands kLeadInRidge proud of the neck's
+//     radius, so that the bore's mouth, riding the taper a few micrometres
+//     deep, leaves it above the straight boxes' end faces (level with them,
+//     the box-box collider took those faces for the contact and stopped the
+//     mouth along the axis: 3.1 kN in one draw at 100 mm/s; a swaged neck's
+//     taper blends into its cylinder, and gives no axial normal there);
 //   - the shoulder (the placed tube's end): boxes 10 mm thick from radius 45
 //     to 80 mm, wider than the tube, so the plain end meets a flat face;
 //   - the plain end's bore (ID 118, wall 3.0): boxes the wall's thickness
@@ -37,6 +43,7 @@ inline constexpr double kBoreLength = 0.160;      // the staves' length (ours)
 inline constexpr double kLeadInHalfAngle = 0.5235987755982988;  // 30 deg (ours)
 inline constexpr double kJointFriction = 0.3;     // mu (spec, ours)
 inline constexpr int kStaves = 24;                // bore polygon (ours)
+inline constexpr double kLeadInRidge = 0.00005;   // m, run 127 (ours)
 inline constexpr char kJointSolref[] = "0.001 1";
 inline constexpr char kJointSolimp[] = "0.95 0.99 0.0005";
 

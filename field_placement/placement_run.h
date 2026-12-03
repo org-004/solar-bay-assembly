@@ -66,10 +66,10 @@ struct RunSettings {
   ModelSettings model;
   bool shaped = true;
   bool stabilised = false;  // the inclinometer in every phase (run 108's R5)
-  double entry_speed = 0.03, cruise_speed = 0.25, seat_speed = 0.003;  // P6 (ours)
+  double entry_speed = 0.06, cruise_speed = 0.25, seat_speed = 0.003;  // P6 (ours; run 127 entry)
   double seat_zone = 0.0004;                                           // P6 (ours, run 117)
   double pre_seat_zone = 0.001, pre_seat_speed = 0.02;                 // P6 (ours, run 117)
-  double junction_speed = 0.006;                                       // P6 (ours)
+  double junction_speed = 0.06;                                        // P6 (ours, run 127)
   bool pitch_to_y = true;                                              // P6 (run 117)
   bool per_axis_shaping = true;                                        // P2, P5 (run 117)
   std::array<int, kAxes> axis_modes = {kAxisModes[0], kAxisModes[1], kAxisModes[2],
@@ -87,6 +87,11 @@ struct RunSettings {
   // 597 N, a bay on a 15 % grade) and a moment about it (N m; 109's 112 N m,
   // wind at 5 m/s). Zero by default: the placement's own figures have none.
   double hold_pull = 0, hold_moment = 0;
+  // Run 127 (placement_control.h): P2's standoff, P3's settle window, P6's
+  // slide acceleration, braking and its period.
+  double standoff = kStandoff, settle_window = kSettleWindow;
+  double slide_accel = 2.0, slide_decel = 2.0;
+  double slide_period = 0;  // s (run 127)
   bool trace = false;  // print a line of state every 50 ms to stderr
   std::string frames;  // when set, a CSV of points in the side view every 40 ms to this file
 };
@@ -112,6 +117,20 @@ struct Placement {
   double peak_contact_n = 0;      // run 104's figure: the largest single contact's axial force, P6
   double peak_seat_n = 0;         // run 117: the net axial joint force's peak in P6 (the seat)
   int peak_seat_stage = 0;
+  // Run 127: the net axial joint force's peak in P6 with the face more than
+  // 3 mm from the shoulder (the tip, the lead-in and the neck, not the seat),
+  // and the face's distance from the shoulder then.
+  double peak_lead_n = 0, peak_lead_gap_mm = 0;
+  // Run 127: the box rings' catch: in P6, the largest axial share of a single
+  // joint contact whose normal is within 45 deg of the neck's axis (more
+  // axial than the lead-in's 30 deg face gives, 60 deg from it), away from
+  // the seat (face > 3 mm from the shoulder), and the face's distance then.
+  double peak_catch_n = 0, peak_catch_gap_mm = 0;
+  // Run 127: from arrival until P6 starts, the least distance along the
+  // neck's axis from its tip to the plain end's face (its outer rim's
+  // nearest point; negative: past the tip) and the end's offset from the
+  // neck's axis then (mm).
+  double tip_clear_mm = 1e9, tip_clear_offset_mm = 0;
   std::array<double, 6> peak_force{};  // N: X3 X7 Z3 Z7 Y, roll N m
   std::array<int, 6> peak_stage{};     // 10 * phase + step of each peak
   std::array<double, 6> stroke{};      // m: X3 X7 Z3 Z7 Y, roll rad (largest |.|)

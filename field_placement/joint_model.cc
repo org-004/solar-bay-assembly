@@ -51,15 +51,17 @@ std::string NeckGeomsXml(const std::string& prefix, double y_shoulder, double cl
                   y_shoulder + straight / 2.0, (r - 0.002) * s, c, s) +
            Contact(bits) + "/>\n";
     if (w > 0.0) {
-      // Lead-in: the face from (r, straight) to (r - w, kNeckLength) in
+      // Lead-in: the face from (r + ridge, straight) to (r - w, kNeckLength) in
       // (radius, axial) coordinates; its outward normal (taper, w)/len. As
       // wide as the straight box at the junction (run 108: narrower, it left
       // the corners of the straight boxes' end faces exposed, and the bore's
       // mouth caught on them with an axial normal).
-      const double len = std::hypot(taper, w);
-      const double nr = taper / len, ny = w / len;  // normal
-      const double dr = -w / len, dy = taper / len;  // along the face
-      const double mid_r = r - w / 2.0 - 0.002 * nr;
+      // Run 127: the wide end kLeadInRidge proud of r (see the header).
+      const double rise = w + kLeadInRidge;
+      const double len = std::hypot(taper, rise);
+      const double nr = taper / len, ny = rise / len;  // normal
+      const double dr = -rise / len, dy = taper / len;  // along the face
+      const double mid_r = r + kLeadInRidge - rise / 2.0 - 0.002 * nr;
       const double mid_y = y_shoulder + straight + taper / 2.0 - 0.002 * ny;
       xml += Format("<geom name=\"%s_leadin%d\" type=\"box\" size=\"0.002 %.7f %.7f\" "
                     "pos=\"%.7f %.7f %.7f\" xyaxes=\"%.7f %.7f %.7f %.7f %.7f %.7f\" mass=\"0\"",

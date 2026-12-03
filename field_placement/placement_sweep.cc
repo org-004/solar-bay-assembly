@@ -22,6 +22,9 @@
 //       [--lumped] [--split N] [--dt MS]
 //       run 119: [--no-latch] [--chamfer DEG] [--tip MM] [--preload N] [--projection MM]
 //       [--hold-pull N] [--hold-moment NM] (the hold test after release, see placement_run.h)
+//       run 127: [--standoff MM] [--settle-window S] [--slide-accel A] [--slide-decel A]
+//       [--slide-period S] (placement_control.h); run 119's controller: --standoff 30
+//       --entry 30 --junction 6 --settle-window 0.3 (with the joint model's lead-in ridge)
 //
 // Defaults: c = 1 mm, 3 mm lead-in, shaped moves, the inclinometer in P6 only
 // (--stabilised: in every phase, run 108's R5), P6's speeds and zones, P2's
@@ -116,6 +119,11 @@ void PrintPlacement(const char* label, const fp::Placement& p) {
   std::printf("  net axial joint force max %.0f N (limit %.0f) in P%d.%d; in P6 (the seat) %.0f N in P%d.%d\n",
               p.peak_axial_n, fp::kInsertForce, p.peak_axial_stage / 10, p.peak_axial_stage % 10, p.peak_seat_n,
               p.peak_seat_stage / 10, p.peak_seat_stage % 10);
+  std::printf("  P6 away from the seat (> 3 mm): %.0f N at %.1f mm; tip clearance before P6 %.2f mm, the end %.2f mm "
+              "off the axis\n",
+              p.peak_lead_n, p.peak_lead_gap_mm, p.tip_clear_mm, p.tip_clear_offset_mm);
+  std::printf("  the box rings' catch in P6 (normal within 45 deg of the axis): %.0f N at %.1f mm\n", p.peak_catch_n,
+              p.peak_catch_gap_mm);
   std::printf("  peak force X3 %.0f X7 %.0f Z3 %.0f Z7 %.0f Y %.0f N, roll %.0f N m; in P%d.%d P%d.%d P%d.%d P%d.%d "
               "P%d.%d P%d.%d\n",
               p.peak_force[0], p.peak_force[1], p.peak_force[2], p.peak_force[3], p.peak_force[4], p.peak_force[5],
@@ -308,7 +316,8 @@ int Sweep(int n, unsigned seed, const fp::RunSettings& rs, int threads, bool eac
                   p.portal_residual_mm, p.peak_axial_n, p.peak_axial_stage, p.peak_axial_gap_mm,
                   p.peak_force[2], p.peak_force[3]);
       for (int k = 0; k < 7; ++k) std::printf(" %.3f", p.phase_s[k]);
-      std::printf("\n");
+      std::printf("; lead %.0f N at %.1f mm, catch %.0f N at %.1f mm, tip clear %.2f mm\n", p.peak_lead_n,
+                  p.peak_lead_gap_mm, p.peak_catch_n, p.peak_catch_gap_mm, p.tip_clear_mm);
     }
   }
   std::printf("sweep: seed %u, draws %d, c %.1f mm, lead-in %.1f mm, %s moves, %s\n", seed, n,
@@ -337,6 +346,23 @@ int Sweep(int n, unsigned seed, const fp::RunSettings& rs, int threads, bool eac
   std::printf("net axial joint force in P6 (the seat, all draws): median %.0f p99 %.0f max %.0f N in P%d.%d (draw %d)\n",
               Quantile(seat_all, 0.5), Quantile(seat_all, 0.99), out[seat_draw].peak_seat_n,
               out[seat_draw].peak_seat_stage / 10, out[seat_draw].peak_seat_stage % 10, seat_draw);
+  {  // Run 127: the lead-in (P6 away from the seat) and the tip's clearance before P6.
+    int lead = 0, clear = 0, katch = 0;
+    for (int i = 0; i < n; ++i) {
+      if (out[i].peak_catch_n > out[katch].peak_catch_n) katch = i;
+      if (out[i].peak_lead_n > out[lead].peak_lead_n) lead = i;
+      if (out[i].tip_clear_mm < out[clear].tip_clear_mm) clear = i;
+    }
+    std::printf("net axial joint force in P6 with the face > 3 mm from the shoulder (tip, lead-in, neck): "
+                "max %.0f N at %.1f mm (draw %d)\n",
+                out[lead].peak_lead_n, out[lead].peak_lead_gap_mm, lead);
+    std::printf("the box rings' catch in P6 (a contact's normal within 45 deg of the axis, face > 3 mm out): "
+                "max %.0f N along the axis at %.1f mm (draw %d)\n",
+                out[katch].peak_catch_n, out[katch].peak_catch_gap_mm, katch);
+    std::printf("tip clearance before P6 (the face's rim to the neck's tip along its axis): least %.2f mm "
+                "with the end %.2f mm off the axis (draw %d)\n",
+                out[clear].tip_clear_mm, out[clear].tip_clear_offset_mm, clear);
+  }
   const char* axis[6] = {"X3", "X7", "Z3", "Z7", "Y", "roll"};
   std::printf("%-5s %-13s %-13s %-13s %-10s %s\n", "axis", "stroke_p99", "stroke_max", "force_p99", "force_max",
               "at (phase.step, draw)");
@@ -429,6 +455,11 @@ int main(int argc, char** argv) {
     else if (a == "--preload" && more) rs.latch_design.preload = RealArg(args[++i]);
     else if (a == "--projection" && more) rs.latch_design.projection = RealArg(args[++i]) / 1e3;
     else if (a == "--trace") rs.trace = true;
+    else if (a == "--standoff" && more) rs.standoff = RealArg(args[++i]) / 1e3;
+    else if (a == "--settle-window" && more) rs.settle_window = RealArg(args[++i]);
+    else if (a == "--slide-accel" && more) rs.slide_accel = RealArg(args[++i]);
+    else if (a == "--slide-decel" && more) rs.slide_decel = RealArg(args[++i]);
+    else if (a == "--slide-period" && more) rs.slide_period = RealArg(args[++i]);
     else if (a == "--frames" && more) rs.frames = args[++i];
     else {
       std::fprintf(stderr, "placement_sweep: unknown argument %s\n", a.c_str());

@@ -226,6 +226,11 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
   cs.clearance = settings.model.clearance;
   cs.lead_in = settings.model.lead_in;
   cs.latch = settings.latch;
+  cs.standoff = settings.standoff;
+  cs.settle_window = settings.settle_window;
+  cs.slide_accel = settings.slide_accel;
+  cs.slide_decel = settings.slide_decel;
+  cs.slide_period = settings.slide_period;
   PlacementController controller(cs);
   Latch latch(settings.latch_design, draw, settings.model.clearance, settings.model.lead_in);
   std::deque<std::pair<double, CameraFrame>> pending;
@@ -451,6 +456,17 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
         net_axial += axial;
         if (controller.phase() == 6)
           out.peak_contact_n = std::max(out.peak_contact_n, std::abs(axial));
+        // Run 127: a contact whose normal lies within 45 deg of the axis.
+        const double n_axial = con.frame[0] * r[0][1] + con.frame[1] * r[1][1] + con.frame[2] * r[2][1];
+        if (controller.phase() == 6 && std::abs(n_axial) > std::sqrt(0.5) &&
+            std::abs(local[0] * n_axial) > out.peak_catch_n) {
+          const double gap = -1e3 * (Transpose(SiteRot(d, s_end)) *
+                                     (SitePos(d, s_shoulder) - SitePos(d, s_end))).y;
+          if (gap > 3.0) {
+            out.peak_catch_n = std::abs(local[0] * n_axial);
+            out.peak_catch_gap_mm = gap;
+          }
+        }
       }
     }
     if (settings.trace && std::abs(net_axial) > 1000) {
@@ -458,6 +474,44 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
       const Vec3 sh = Transpose(re) * (SitePos(d, s_shoulder) - SitePos(d, s_end));
       std::fprintf(stderr, "t %.4f P%d axial %.0f n %d face to shoulder %.4f %.4f %.4f est %.0f\n", d->time,
                    controller.stage(), net_axial, d->ncon, sh.x, sh.y, sh.z, controller.insert_force());
+      // Run 127: each joint contact then, in the neck's frame (x across, y
+      // along its axis toward the tip, z up), its normal and force.
+      const Mat3 rn = SiteRot(d, s_neck);
+      for (int c = 0; c < d->ncon; ++c) {
+        const mjContact& con = d->contact[c];
+        const int b1 = m->geom_bodyid[con.geom[0]], b2 = m->geom_bodyid[con.geom[1]];
+        if (!((b1 == b_placed && b2 == b_tip) || (b1 == b_tip && b2 == b_placed))) continue;
+        double local[6];
+        mj_contactForce(m, d, c, local);
+        const Vec3 p = Transpose(rn) * (Vec3{con.pos[0], con.pos[1], con.pos[2]} - SitePos(d, s_neck));
+        const Vec3 nrm = Transpose(rn) * Vec3{con.frame[0], con.frame[1], con.frame[2]};
+        std::fprintf(stderr, "    %s/%s at %.4f %.4f %.4f n %.3f %.3f %.3f dist %.5f fn %.0f\n",
+                     mj_id2name(m, mjOBJ_GEOM, con.geom[0]), mj_id2name(m, mjOBJ_GEOM, con.geom[1]),
+                     p.x, p.y, p.z, nrm.x, nrm.y, nrm.z, con.dist, local[0]);
+      }
+    }
+    if (controller.phase() == 6) {  // run 127: the tip, the lead-in and the neck
+      const double gap = -1e3 * (Transpose(SiteRot(d, s_end)) *
+                                 (SitePos(d, s_shoulder) - SitePos(d, s_end))).y;
+      if (gap > 3.0 && std::abs(net_axial) > out.peak_lead_n) {
+        out.peak_lead_n = std::abs(net_axial);
+        out.peak_lead_gap_mm = gap;
+      }
+    } else if (controller.phase() < 6 && step % 10 == 0) {  // run 127: the tip's clearance
+      const Mat3 rn = SiteRot(d, s_neck), re = SiteRot(d, s_end);
+      const Vec3 tip = SitePos(d, s_neck), face = SitePos(d, s_end);
+      const Vec3 axis{rn[0][1], rn[1][1], rn[2][1]};  // the neck's axis, toward its tip
+      const Vec3 rel = Transpose(rn) * (face - tip);
+      for (int k = 0; k < 24; ++k) {
+        const double a = 2.0 * 3.14159265358979 * k / 24;
+        const Vec3 rim = face + re * Vec3{kTubeRadius * std::cos(a), 0, kTubeRadius * std::sin(a)};
+        const double along = 1e3 * ((rim.x - tip.x) * axis.x + (rim.y - tip.y) * axis.y +
+                                    (rim.z - tip.z) * axis.z);
+        if (along < out.tip_clear_mm) {
+          out.tip_clear_mm = along;
+          out.tip_clear_offset_mm = 1e3 * std::hypot(rel.x, rel.z);
+        }
+      }
     }
     if (controller.phase() == 6 && std::abs(net_axial) > out.peak_seat_n) {
       out.peak_seat_n = std::abs(net_axial);

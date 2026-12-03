@@ -1,4 +1,4 @@
-"""docs/img/bay_placement.gif: the baseline bay placement in a side view (run 119: with the latch).
+"""docs/img/bay_placement.gif: the baseline bay placement in a side view (run 119: with the latch; run 127: P2 to the neck's tip).
 
 Input: the CSV that `placement_sweep --baseline --frames FILE` writes (the
 bays' bodies, the joint's sites, the saddles and the portal in Y and Z every
