@@ -315,8 +315,11 @@ version has:
   `scores/<name>.json`), or `figures`, each with `name`, `value`, `unit`, `known` and
   `source`, for a version that has no layout file or plan of its own.
 
-The chosen layout is the layout of the newest version whose status is `chosen`: that is
-the one place it is kept, read by `ChosenLayout` (`src/layout.h`) for `check_layout --list`,
+Each direction has its own chosen layout (run 115): the layout of its newest version whose
+status is `chosen`. `ChosenLayout` (`src/layout.h`) takes the direction; a program or test
+that names none gets `kDefaultDirection`'s, `one-40ft-flat-rack` (v25, the cell with a
+physics record), so choosing a `rover-cell` version moves no physics test. The chosen layout is
+the one place it is kept, read by `ChosenLayout` for `check_layout --list`,
 `plan_replay_test`, `layout_check_test`, `layout_model_test` and `versions_test`, and by
 `pages.py` for the pages. A layout file has no `chosen` field (the loader refuses one), so
 choosing a later layout changes no registered file: `add.sh` with `--status chosen`

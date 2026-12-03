@@ -971,6 +971,21 @@ comment of `src/layout_rover.h`; the reader is `src/layout_rover_read.h`, the ro
   `lane`, `payload`, `tube axis height`, `deck below the tube`, and reach, clearance,
   ways, port and approach again with the rover at the ends of its position error, as the
   `gap` rows do for the platforms.
+- **The portal (run 115).** `rover.form: "portal"` is the shared rover of
+  `interfaces/rover_envelope.json`, form (b'). Its size, mass, payload, speeds, tube height
+  and roll are read from that file (`$ROVER_ENVELOPE`, else `interfaces/rover_envelope.json`
+  from the working directory) and refused in the layout; the layout writes only the times,
+  position errors, roll lock and the shape of its members (`crossbeam_depth_m`,
+  `side_member_bottom_m`, `side_member_top_m`, `c_arm_depth_m`, ours). Its boxes: two
+  crossbeams beyond the bay's ends, four legs and two low side members outside its inner
+  width, and at each grip a C-arm from the +X side only with the saddle and cheeks. The
+  `rover` rows add `frame beyond the bay` and `modules between the legs` and leave out the
+  deck below the tube. First layout: `layouts/rover_cell_v2.json`.
+- **The lane floor (run 115).** On this base an arm, a stock or an item may carry
+  `lane_floor: {transit_shift_m, basis}`: it stands on the lane's floor while the cell works
+  and travels on the platform its `rack` names, moved by the shift. The transport rows
+  (envelope, on the deck, nothing spans the gap, mass) see it there (`InTransit`); it does
+  not move with platform "b" in the gap rows.
 
 ## Decisions
 

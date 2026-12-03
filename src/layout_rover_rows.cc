@@ -96,6 +96,29 @@ std::vector<CheckRow> RoverRows(const Layout& layout, double clearance_m) {
                       Num("%.3f", v("tube_axis_min_m")) + " to " +
                       Num("%.3f m", v("tube_axis_max_m")) + " (" +
                       Figure(r, "tube_axis_min_m").basis + ")"});
+  if (IsPortal(r)) {
+    const double depth = v("crossbeam_depth_m");
+    const double beyond = (v("length_m") - 2.0 * depth - bay::kBayLength) / 2.0;
+    rows.push_back({"rover", "frame beyond the bay", "", "", beyond, "m", 0.0,
+                    beyond >= -1e-12,
+                    "each crossbeam's inner face beyond the bay's end: (length " +
+                        Num("%.3f", v("length_m")) + " (" +
+                        Figure(r, "length_m").basis + ") - 2 x crossbeam_depth " +
+                        Num("%.3f", depth) + " (" + Figure(r, "crossbeam_depth_m").basis +
+                        ") - the bay " + Num("%.3f m", bay::kBayLength) + ") / 2"});
+    const double between = (v("inner_width_m") - bay::kBayWidth) / 2.0 -
+                           v("position_error_across_m");
+    rows.push_back({"rover", "modules between the legs", "", "", between, "m",
+                    clearance_m, between >= clearance_m - 1e-12,
+                    "half the portal's inner width " +
+                        Num("%.3f m", v("inner_width_m")) + " (" +
+                        Figure(r, "inner_width_m").basis +
+                        ") less half the bay's width " +
+                        Num("%.3f m", bay::kBayWidth) + " and " +
+                        Basis(r, "position_error_across_m") +
+                        ": the bay passes between the legs and side members"});
+    return rows;
+  }
   const double deck = z - v("height_m");
   rows.push_back({"rover", "deck below the tube", "", "", deck, "m",
                   v("deck_below_axis_m"),

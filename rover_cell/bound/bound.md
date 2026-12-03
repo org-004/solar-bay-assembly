@@ -27,6 +27,7 @@ python3 -I rover_cell/bound/layout_terms.py rover_cell/bound/rover_cell_v1.json 
 | `v25.json` | The retired cell's v25, every value from its layout, plan figures and scorecard, with its basis. |
 | `rover_provisional.json` | The rover cell, every value `assumed: <reason>`. |
 | `rover_cell_v1.json` | The rover cell's first planned layout (run 107), every value from its layout, plan and scorecard; its stages and moves from `layout_terms.py` (run 116). |
+| `rover_cell_v2.json` | The rover cell on the shared envelope's portal (run 115), made as `rover_cell_v1.json`; its stages and moves from `layout_terms.py`. |
 | `v25_gap.py` | Splits v25's committed plan (or the plan named) into the bound's categories (standard library only). |
 
 ## The bay and its precedence graph
@@ -218,6 +219,7 @@ checker's time model gives 140, `tools/time/account.py`), which no floor from di
 | `rover_provisional.json`, 3 fastening stations | 229.326 s | `group:fastening` | 86.667 s | 142.659 s |
 | `rover_cell_v1.json` (run 107: the layout's figures, one rover; planned 651.09 s) | 225.315 s | `group:module_arm`: head 0 + 189.191 / 1 + tail 7.051 | 29.073 s | 196.242 s |
 | `rover_cell_v1.json` with stages and moves (run 116) | **291.410 s** | `stages`: 3 × 82.36 (each `group:module_arm`: work 63.0 + moves 2.2 + tail 17.096 by the pin arms) + transfers 2 × 7.620 | 29.073 s | 262.337 s |
+| `rover_cell_v2.json` with stages and moves (run 115: the portal; planned 647.58 s) | **291.243 s** | `stages`: 82.300 + 82.315 + 82.315 (each `group:module_arm`: work 62.9-63.1 + moves 2.1-2.3 + tail 17.096 by the pin arms) + transfers 15.240 | 29.073 s | 262.170 s |
 
 v25 and `rover_provisional.json` have no stages and no motion; the heads and tails by load
 leave their figures as they were (207.052 s and 229.326 s): v25's binding term has head 1.925

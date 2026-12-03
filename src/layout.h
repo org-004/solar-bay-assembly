@@ -285,12 +285,21 @@ std::vector<std::string> ListLayouts(const std::string& directory);
 // else "versions/versions.json".
 std::string VersionsPath();
 
-// The name of the chosen layout: the stem of the layout path of the last
-// version (the newest; the file lists them oldest first) whose status is
-// "chosen" and that records a layout. Returns nothing and sets *error when
-// the file cannot be read or parsed or no such version exists.
-std::optional<std::string> ChosenLayout(const std::string& versions_path,
-                                        std::string* error);
+// The direction whose chosen layout a program or a test uses when it names
+// none: the retired 40 ft cell's (v25), the one with a physics record
+// (physics.md). Each direction has its own chosen version (run 115); the
+// rover cell names its own, kRoverCellDirection.
+inline constexpr char kDefaultDirection[] = "one-40ft-flat-rack";
+inline constexpr char kRoverCellDirection[] = "rover-cell";
+
+// The name of a direction's chosen layout: the stem of the layout path of
+// the last version (the newest; the file lists them oldest first) of that
+// direction whose status is "chosen" and that records a layout. Returns
+// nothing and sets *error when the file cannot be read or parsed or the
+// direction has no such version.
+std::optional<std::string> ChosenLayout(
+    const std::string& versions_path, std::string* error,
+    const std::string& direction = kDefaultDirection);
 
 // Whether the layout stands on flat racks: base "flat_rack",
 // "two_flat_racks" or "rover_lane" (two platforms with a lane). The rules of the flat rack (margins, ports, approaches,
@@ -317,8 +326,9 @@ Layout AtStage(const Layout& layout, const Stage& stage);
 // tube if the holder is on "b", the stocks and items that travel on "b").
 // Rack "a", what stands on it, and the units outside the bases (pallets,
 // stocks and items that do not travel, the ports) stay: they are set down
-// relative to the cell by their own means. Adds (dx, dy) to
-// two_flat_racks.b_shift. Only for base "two_flat_racks".
+// relative to the cell by their own means; so does a thing on the lane floor
+// of base "rover_lane" (src/layout_rover.h). Adds (dx, dy) to
+// two_flat_racks.b_shift. Only for bases on two platforms.
 Layout MovedRackB(const Layout& layout, double dx, double dy);
 
 // Points as a work entry writes them ("all", "0-3,7"), checked against

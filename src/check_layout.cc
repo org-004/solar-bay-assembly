@@ -12,7 +12,8 @@
 // --list: one line per layout under LAYOUT_DIR, tab-separated: its name,
 // "chosen" for the chosen one or "-", its title and its base ("container",
 // "flat_rack" or "two_flat_racks"). The chosen layout is the one versions/versions.json names
-// (VERSIONS_JSON; src/layout.h, ChosenLayout); exits 1 when that file names
+// for the default direction (VERSIONS_JSON; src/layout.h, ChosenLayout and
+// kDefaultDirection); exits 1 when that file names
 // none or a layout that is not under LAYOUT_DIR.
 // With no name (and no --list), the chosen layout: the one
 // versions/versions.json names (src/layout.h, ChosenLayout); exits 2 when that

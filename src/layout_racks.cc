@@ -247,8 +247,9 @@ Layout MovedRackB(const Layout& layout, double dx, double dy) {
   };
   l.two_flat_racks.b_shift[0] += dx;
   l.two_flat_racks.b_shift[1] += dy;
+  // A thing on the lane floor stands on the ground, not on the platform.
   for (ArmUse& a : l.arms) {
-    if (a.rack != "b") continue;
+    if (a.rack != "b" || a.lane_floor) continue;
     move(&a.base_pos);
     if (a.track) move(&a.track->beam.pos);
   }
@@ -258,12 +259,12 @@ Layout MovedRackB(const Layout& layout, double dx, double dy) {
     l.tube.plain_end_y += dy;
   }
   for (Stock& s : l.stocks) {
-    if (s.rack != "b") continue;
+    if (s.rack != "b" || s.lane_floor) continue;
     move(&s.pick_pos);
     for (Box& b : s.boxes) move(&b.pos);
   }
   for (Item& it : l.items) {
-    if (it.rack != "b") continue;
+    if (it.rack != "b" || it.lane_floor) continue;
     for (Box& b : it.boxes) move(&b.pos);
   }
   return l;

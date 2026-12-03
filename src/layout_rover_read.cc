@@ -5,10 +5,13 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <numbers>
+#include <optional>
 #include <set>
 #include <string>
 #include <vector>
 
+#include "interfaces/rover_envelope.h"
 #include "src/bay_hardware.h"
 #include "src/layout_read.h"
 #include "src/layout_rover.h"
@@ -70,20 +73,76 @@ bool AtPlace(const Point& p) {
          std::abs(p[2]) < 1e-12;
 }
 
+// A portal's figures of the envelope (src/layout_rover.h, "The portal"),
+// read from the file, never from the layout.
+void ReadEnvelopeFigures(const std::string& fp, Rover* r) {
+  const std::string file = RoverEnvelopePath();
+  try {
+    const interfaces::RoverEnvelope env = interfaces::RoverEnvelope::Load(file);
+    for (const auto& [figure, field] : PortalEnvelopeFigures()) {
+      RoverFigure f;
+      f.value = env.value(field);
+      if (figure == "rotation_max_deg") f.value *= 180.0 / std::numbers::pi;
+      f.basis = "interfaces (status " + env.status() + ")";
+      f.source = file + ", " + field;
+      if (!(f.value > 0.0)) {
+        throw LayoutError(fp + "." + figure,
+                          "the envelope's " + field + " is not above zero");
+      }
+      r->figures[figure] = f;
+    }
+  } catch (const LayoutError&) {
+    throw;
+  } catch (const std::exception& e) {
+    throw LayoutError(fp, "the portal's figures: " + std::string(e.what()));
+  }
+  auto v = [&](const char* n) { return r->figures.at(n).value; };
+  if (!(v("inner_width_m") < v("width_m") &&
+        v("track_m") >= v("inner_width_m") && v("track_m") <= v("width_m") &&
+        v("free_height_m") < v("height_m"))) {
+    throw LayoutError(fp, "the envelope's portal does not close: inner width "
+                          "< track <= width and free height < height");
+  }
+  if (!(v("side_member_bottom_m") >= 0.0 &&
+        v("side_member_top_m") > v("side_member_bottom_m") &&
+        v("crossbeam_depth_m") > 0.0 && v("c_arm_depth_m") > 0.0)) {
+    throw LayoutError(fp, "the portal's members: 0 <= side_member_bottom_m < "
+                          "side_member_top_m, crossbeam_depth_m and "
+                          "c_arm_depth_m above zero");
+  }
+}
+
 Rover ReadRover(const Json& j, const std::string& path) {
   Fields(j, path,
          {"does", "figures", "grips", "grip_length_m", "angle_pin_hold",
           "tube_in_path", "bay_out_path", "feeder", "drop_off", "basis",
-          "source"});
+          "source"},
+         {"form"});
   Rover r;
+  if (j.contains("form")) {
+    r.form = String(j.at("form"), Sub(path, "form"));
+    if (r.form != "portal") {
+      throw LayoutError(Sub(path, "form"),
+                        "is \"portal\" or absent, not \"" + r.form + "\"");
+    }
+  }
   r.does = String(j.at("does"), Sub(path, "does"));
   const std::string fp = Sub(path, "figures");
   const Json& figures = j.at("figures");
   if (!figures.is_object()) throw LayoutError(fp, "expected an object");
-  const std::vector<std::string>& names = RoverFigureNames();
+  const std::vector<std::string>& names =
+      IsPortal(r) ? PortalOwnFigureNames() : RoverFigureNames();
   for (const auto& [key, value] : figures.items()) {
     if (std::find(names.begin(), names.end(), key) == names.end()) {
-      throw LayoutError(fp + "." + key, "unknown field");
+      const auto& env = PortalEnvelopeFigures();
+      const bool from_env =
+          IsPortal(r) && std::any_of(env.begin(), env.end(), [&](const auto& f) {
+            return f.first == key;
+          });
+      throw LayoutError(fp + "." + key,
+                        from_env ? "read from interfaces/rover_envelope.json, "
+                                   "not written in the layout"
+                                 : "unknown field");
     }
   }
   for (const std::string& name : names) {
@@ -110,6 +169,7 @@ Rover ReadRover(const Json& j, const std::string& path) {
     }
     r.figures[name] = fig;
   }
+  if (IsPortal(r)) ReadEnvelopeFigures(fp, &r);
   const std::string gp = Sub(path, "grips");
   const Json& grips = j.at("grips");
   Array(grips, gp);
@@ -134,14 +194,23 @@ Rover ReadRover(const Json& j, const std::string& path) {
     throw LayoutError(Sub(path, "angle_pin_hold"),
                       "the roll lock is at one of the rover's grips");
   }
-  // The body covers its masts.
+  // The body covers its masts; the portal's frame, the bay.
   const std::vector<bay::Hold> holds = bay::Holds();
+  if (IsPortal(r)) {
+    const double beyond = r.figures.at("length_m").value -
+                          2.0 * r.figures.at("crossbeam_depth_m").value;
+    if (beyond < bay::kBayLength) {
+      throw LayoutError(fp + ".crossbeam_depth_m.value",
+                        "the portal's crossbeams stand over the bay");
+    }
+  }
   double lo = 1e9, hi = -1e9;
   for (int k : r.grips) {
     lo = std::min(lo, holds[k].pose.translation().y());
     hi = std::max(hi, holds[k].pose.translation().y());
   }
-  if (hi - lo + kRoverMast > r.figures.at("length_m").value + 1e-9) {
+  if (!IsPortal(r) &&
+      hi - lo + kRoverMast > r.figures.at("length_m").value + 1e-9) {
     throw LayoutError(fp + ".length_m.value",
                       "the rover is shorter than the spread of its masts (" +
                           std::to_string(hi - lo + kRoverMast) + " m)");
@@ -159,6 +228,35 @@ Rover ReadRover(const Json& j, const std::string& path) {
   r.basis = String(j.at("basis"), Sub(path, "basis"));
   r.source = String(j.at("source"), Sub(path, "source"));
   return r;
+}
+
+// The field "lane_floor" of each thing of a list (src/layout_rover.h, "The
+// lane floor"), taken out of the list so that the reader of two racks does
+// not see it; index i of the result is the list's i-th thing.
+std::vector<std::optional<LaneFloor>> TakeLaneFloor(Json* top, const char* list) {
+  std::vector<std::optional<LaneFloor>> out;
+  if (!top->contains(list) || !(*top)[list].is_array()) return out;
+  Json& things = (*top)[list];
+  for (size_t i = 0; i < things.size(); ++i) {
+    out.emplace_back();
+    Json& t = things[i];
+    if (!t.is_object() || !t.contains("lane_floor")) continue;
+    const std::string p = Sub(At(list, i), "lane_floor");
+    const Json& f = t.at("lane_floor");
+    Fields(f, p, {"transit_shift_m", "basis"});
+    const Json& sj = f.at("transit_shift_m");
+    Array(sj, Sub(p, "transit_shift_m"));
+    if (sj.size() != 3) throw LayoutError(Sub(p, "transit_shift_m"), "expected 3 numbers");
+    LaneFloor lf;
+    for (int k = 0; k < 3; ++k) {
+      lf.transit_shift_m[k] = Number(sj[k], At(Sub(p, "transit_shift_m"), k));
+    }
+    lf.basis = String(f.at("basis"), Sub(p, "basis"));
+    if (lf.basis.empty()) throw LayoutError(Sub(p, "basis"), "is empty");
+    out.back() = lf;
+    t.erase("lane_floor");
+  }
+  return out;
 }
 
 Json PathJson(const std::vector<Point>& path) {
@@ -193,6 +291,9 @@ Layout ReadRoverLaneLayout(const Json& top, Layout (*read)(const Json&)) {
   const TubePlace tube = ReadTube(top.at("tube"), "tube");
 
   Json t = top;
+  const auto arm_floor = TakeLaneFloor(&t, "arms");
+  const auto stock_floor = TakeLaneFloor(&t, "stocks");
+  const auto item_floor = TakeLaneFloor(&t, "items");
   t.erase("rover_lane");
   t.erase("rover");
   t["base"] = "two_flat_racks";
@@ -284,6 +385,23 @@ Layout ReadRoverLaneLayout(const Json& top, Layout (*read)(const Json&)) {
                 "grip_release_s (src/layout_rover.h)"}};
 
   Layout l = read(t);
+  for (size_t i = 0; i < arm_floor.size() && i < l.arms.size(); ++i) {
+    l.arms[i].lane_floor = arm_floor[i];
+  }
+  for (size_t i = 0; i < stock_floor.size() && i < l.stocks.size(); ++i) {
+    if (stock_floor[i] && l.stocks[i].outside) {
+      throw LayoutError(At("stocks", i) + ".lane_floor",
+                        "a stock outside stands at a port, not on the lane floor");
+    }
+    l.stocks[i].lane_floor = stock_floor[i];
+  }
+  for (size_t i = 0; i < item_floor.size() && i < l.items.size(); ++i) {
+    if (item_floor[i] && !l.items[i].travels_inside) {
+      throw LayoutError(At("items", i) + ".lane_floor",
+                        "an item that does not travel stands on no platform");
+    }
+    l.items[i].lane_floor = item_floor[i];
+  }
   l.base = kRoverLaneBase;
   l.rover = rover;
   l.lane = lane;

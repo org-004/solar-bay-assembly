@@ -210,6 +210,14 @@ void TestV1() {
   Check(r.stages.size() == 3, "v1: three stages");
 }
 
+void TestV2() {
+  // Run 115: the portal's v2 with its stages and moves, at most its planned 647.58 s.
+  const bound::Result r = bound::Compute(bound::ReadParams("rover_cell/bound/rover_cell_v2.json"));
+  Check(r.bound_s <= 647.58, "v2: the bound exceeds 647.58 s");
+  Check(r.binding == "stages", "v2: binding is stages, got " + r.binding);
+  Check(r.stages.size() == 3, "v2: three stages");
+}
+
 void TestV25() {
   const bound::Params p = bound::ReadParams("rover_cell/bound/v25.json");
   const bound::Result r = bound::Compute(p);
@@ -259,6 +267,7 @@ int main() {
   TestV25();
   TestRover();
   TestV1();
+  TestV2();
   TestRefusals();
   if (failures == 0) std::printf("bound_test: ok\n");
   return failures == 0 ? 0 : 1;

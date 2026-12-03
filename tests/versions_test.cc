@@ -1,6 +1,6 @@
 // versions/versions.json: a registered version does not change (its layout
-// and plan files keep the recorded sha256), the chosen layout is the layout of
-// the newest chosen version (it is read there, src/layout.h ChosenLayout, and
+// and plan files keep the recorded sha256), a direction's chosen layout is the
+// layout of its newest chosen version (it is read there, src/layout.h ChosenLayout, and
 // no layout file says it), a direction has at most one chosen version, ids
 // run v01, v02, ..., and every recording
 // exists within its size (R10, R11).
@@ -9,6 +9,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
+#include <iterator>
 #include <map>
 #include <optional>
 #include <set>
@@ -66,27 +67,40 @@ TEST(Versions, ARegisteredVersionDoesNotChange) {
 TEST(Versions, TheChosenLayoutIsTheNewestChosenVersions) {
   const std::string dir = Env("LAYOUT_DIR", "layouts");
   const std::vector<Version> versions = Versions();
-  const Version* newest = nullptr;
+  // Each direction's newest chosen version that records a layout (run 115:
+  // ChosenLayout is per direction).
+  std::map<std::string, const Version*> newest;
   std::map<std::string, int> chosen_in;
   for (const Version& v : versions) {
     if (v.status != "chosen") continue;
     ++chosen_in[v.direction];
-    if (v.layout.has_value()) newest = &v;
+    if (v.layout.has_value()) newest[v.direction] = &v;
   }
   for (const auto& [direction, count] : chosen_in) {
     EXPECT_EQ(count, 1) << direction << " has " << count
                         << " versions with status chosen; a chosen version "
                            "supersedes the direction's previous one";
   }
-  ASSERT_NE(newest, nullptr) << "no version with status chosen records a layout";
-  const std::string path = newest->layout->path;
-  const std::string stem =
-      path.substr(path.rfind('/') + 1, path.rfind('.') - path.rfind('/') - 1);
+  ASSERT_TRUE(newest.count(kDefaultDirection))
+      << "no version of " << kDefaultDirection << " with status chosen records a layout";
   std::string error;
+  std::vector<std::string> chosen_names;
+  for (const auto& [direction, v] : newest) {
+    const std::string path = v->layout->path;
+    const std::string stem =
+        path.substr(path.rfind('/') + 1, path.rfind('.') - path.rfind('/') - 1);
+    const std::optional<std::string> chosen =
+        ChosenLayout(Env("VERSIONS_JSON", "versions/versions.json"), &error, direction);
+    ASSERT_TRUE(chosen.has_value()) << error;
+    EXPECT_EQ(*chosen, stem) << v->id << " records " << path;
+    chosen_names.push_back(*chosen);
+  }
+  // With no direction named, the default direction's.
   const std::optional<std::string> chosen =
       ChosenLayout(Env("VERSIONS_JSON", "versions/versions.json"), &error);
   ASSERT_TRUE(chosen.has_value()) << error;
-  EXPECT_EQ(*chosen, stem) << newest->id << " records " << path;
+  EXPECT_EQ(*chosen, chosen_names[std::distance(
+                         newest.begin(), newest.find(kDefaultDirection))]);
   // The chosen layout is a layout that loads; LoadLayout refuses a file that
   // still has a "chosen" field, so every layout loading means none says it.
   for (const std::string& name : ListLayouts(dir)) {
@@ -95,8 +109,10 @@ TEST(Versions, TheChosenLayoutIsTheNewestChosenVersions) {
     EXPECT_TRUE(layout.has_value()) << error;
   }
   const std::vector<std::string> names = ListLayouts(dir);
-  EXPECT_NE(std::find(names.begin(), names.end(), *chosen), names.end())
-      << "the chosen layout " << *chosen << " is not in " << dir;
+  for (const std::string& c : chosen_names) {
+    EXPECT_NE(std::find(names.begin(), names.end(), c), names.end())
+        << "the chosen layout " << c << " is not in " << dir;
+  }
 }
 
 TEST(Versions, IdsStatusesAndDirections) {

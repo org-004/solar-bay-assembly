@@ -23,6 +23,7 @@ cc_test(
     srcs = ["bound_test.cc"],
     data = [
         "rover_cell_v1.json",
+        "rover_cell_v2.json",
         "rover_provisional.json",
         "v25.json",
     ],
