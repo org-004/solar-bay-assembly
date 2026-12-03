@@ -1,0 +1,17 @@
+diff --git a/field_placement/placement_run.cc b/field_placement/placement_run.cc
+index 75951d2..cb5c59d 100644
+--- a/field_placement/placement_run.cc
++++ b/field_placement/placement_run.cc
+@@ -102,6 +102,12 @@ JointState MeasureJoint(const mjData* d, int s_end, int s_shoulder, int s_neck)
+   const double side = phi_min + kPi / 2;
+   const Vec3 rim = e + re * Vec3{kTubeRadius * std::cos(side), 0, kTubeRadius * std::sin(side)};
+   j.gap_side = (Transpose(rs) * (rim - sh)).y;
++  {
++    const Vec3 c0 = e + re * Vec3{kTubeRadius * std::cos(phi_min), 0, kTubeRadius * std::sin(phi_min)};
++    const Vec3 c2 = e + re * Vec3{kTubeRadius * std::cos(phi_min + kPi), 0, kTubeRadius * std::sin(phi_min + kPi)};
++    std::fprintf(stderr, "DIAG contact_dz_world %.4f m (rel. end centre, + up), gap180 %.4f mm, gap90 %.4f mm, gapmin %.4f mm\n",
++                 (c0 - e).z, 1e3 * (Transpose(rs) * (c2 - sh)).y, 1e3 * j.gap_side, 1e3 * j.gap_min);
++  }
+   const Mat3 rel = Transpose(re) * SiteRot(d, s_neck);
+   j.tilt = std::acos(std::fmin(1.0, rel[1][1]));
+   j.roll = std::atan2(-rel[2][0], rel[0][0]);

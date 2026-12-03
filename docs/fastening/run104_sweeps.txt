@@ -1,0 +1,18 @@
+sweep: seed 1, draws 20, c 0.5 mm, lead-in 3.0 mm, shaped moves
+counted 20 of 20: success 100.0 %
+seconds per bay placed (arrival to release; +2.0 s rivet not simulated): median 6.299 p95 11.213 max 11.213
+settle P3 of counted: median 1.234 p95 5.497 s
+joint (counted): tilt median 0.312 max 0.314 deg; hole spread 90 deg from contact median 0.343 max 0.353 mm; peak axial in P6 max 22387 N; penetration max (all) 0.063 mm
+sweep: seed 1, draws 20, c 1.0 mm, lead-in 3.0 mm, shaped moves
+counted 20 of 20: success 100.0 %
+seconds per bay placed (arrival to release; +2.0 s rivet not simulated): median 5.857 p95 11.217 max 11.217
+settle P3 of counted: median 1.048 p95 5.487 s
+joint (counted): tilt median 0.617 max 0.620 deg; hole spread 90 deg from contact median 0.671 max 0.694 mm; peak axial in P6 max 19822 N; penetration max (all) 0.063 mm
+sweep: seed 1, draws 20, c 2.0 mm, lead-in 3.0 mm, shaped moves
+counted 20 of 20: success 100.0 %
+seconds per bay placed (arrival to release; +2.0 s rivet not simulated): median 5.878 p95 10.089 max 10.089
+settle P3 of counted: median 0.978 p95 5.197 s
+joint (counted): tilt median 1.229 max 1.240 deg; hole spread 90 deg from contact median 1.317 max 1.379 mm; peak axial in P6 max 20948 N; penetration max (all) 0.082 mm
+DIAG c 0.5 mm: 40 joint measurements (P8 and 0.5 s after); face contact height rel. end centre -62.0 to -61.4 mm (-62 = bottom); rim gap 90 deg med 0.344 max 0.359 mm; 180 deg med 0.679 max 0.689 mm
+DIAG c 1 mm: 40 joint measurements (P8 and 0.5 s after); face contact height rel. end centre -62.0 to -60.4 mm (-62 = bottom); rim gap 90 deg med 0.673 max 0.706 mm; 180 deg med 1.341 max 1.353 mm
+DIAG c 2 mm: 40 joint measurements (P8 and 0.5 s after); face contact height rel. end centre -62.0 to -60.4 mm (-62 = bottom); rim gap 90 deg med 1.341 max 1.410 mm; 180 deg med 2.669 max 2.703 mm

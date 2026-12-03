@@ -1,0 +1,78 @@
+== Loads to hold before release (R1)
+axial pull on a 15% grade: bare tube 138 N (spec's 140 N), finished bay 597 N
+roll: wind 112 N m at 5 m/s; gravity, CG 0.103 m above axis: 415 N m/rad (7.2 N m per degree of play); saddle friction 75 N m
+  wind torque at 5 m/s (scales with v^2): 112 N m
+  wind torque at 10 m/s (scales with v^2): 448 N m
+  wind torque at 15 m/s (scales with v^2): 1008 N m
+  wind torque at 20 m/s (scales with v^2): 1792 N m
+axial friction with nothing fastened, mu 0.3 (ours): 1427 N, x2.39 of the bay's pull; at mu 0.15: x1.19
+
+== What each lock holds
+one 1/2 in BOM, ultimate shear 89.6 kN: roll 5.56 kN m (x50 the 5 m/s wind), axial 89.6 kN (x150)
+spring latch pin, 10 mm steel, single shear 23.6 kN (ours, 0.6 x 500 MPa): roll 1.46 kN m, holds to 18 m/s of wind; axial 23.6 kN
+friction clamp at a bearing, two jaws, mu 0.3: 6.0 kN clamp force for 224 N m (2 x the 5 m/s wind); axial then 3.6 kN
+
+== Seconds to set one 1/2 in BOM by machine (der from pub tool data + ours handling)
+2624 piston area 4.67 in^2; 940 at 5,000 psi: 0.250 in/s = 6.3 mm/s; full stroke 1.687 in at pressure 6.8 s (upper bound)
+loaded stroke 0.5 in (ours): pull 2.00 s + return 0.5 s = set 2.50 s
+one rivet before release: approach 0.5 + present 1.0 + set 2.50 + retract 0.3 = 4.3 s  (plan's +2.0 s is the tool cycle alone)
+  range: set 2.0 s (Howmet 'as fast as 2 s', 5/8 in lockbolt) to 3.9 s (half the stroke at pressure): 3.8 to 5.7 s
+six rivets, one tool (all placed, then all set, as NX requires): 24.3 s; two tools: 12.3 s
+two rivets, one tool: 8.3 s
+
+== Hole allowance: the offset two holes may have and still pass one body (R2)
+Magna-Lok reading (library field): worst 0.43 mm, largest holes 1.24 mm
+Huck BOM 1/2 in (what the NX manual names): worst 0.05 mm, nominal 0.69 mm, best 1.32 mm
+roll equivalent of the Magna-Lok worst at r 62 mm: 0.40 deg
+
+== Hole offset in a seated joint: face on the shoulder at the bottom (run 104, 120 of 120 measurements)
+offset at a hole phi from the bottom: r*tilt*(1 - cos phi); 90 deg (sides) r*tilt, 180 deg (top) 2 r*tilt
+c 0.5 mm: tilt 0.312 deg (= 1.089 c/L); offset mm at 0/40/45/90/120/180 deg: 0.00 / 0.08 / 0.10 / 0.34 / 0.51 / 0.68; 104's 90 deg median/max 0.343/0.353
+c 1.0 mm: tilt 0.617 deg (= 1.077 c/L); offset mm at 0/40/45/90/120/180 deg: 0.00 / 0.16 / 0.20 / 0.67 / 1.00 / 1.34; 104's 90 deg median/max 0.671/0.694
+c 2.0 mm: tilt 1.229 deg (= 1.073 c/L); offset mm at 0/40/45/90/120/180 deg: 0.00 / 0.31 / 0.39 / 1.33 / 1.99 / 2.66; 104's 90 deg median/max 1.317/1.379
+
+-- verdict per c (six rivets, holes where the NX pattern may put them):
+c 0.5: sides only (run 104's reading, 90 deg): worst offset 0.35 mm -> Magna-Lok worst 0.43: yes (margin +0.08); BOM nominal 0.69: yes; BOM worst 0.05: no
+c 0.5: two rings of three, one at bottom (ours, worst 120 deg): worst offset 0.51 mm -> Magna-Lok worst 0.43: no (margin -0.07); BOM nominal 0.69: yes; BOM worst 0.05: no
+c 0.5: anywhere round (worst 180 deg): worst offset 0.68 mm -> Magna-Lok worst 0.43: no (margin -0.24); BOM nominal 0.69: yes; BOM worst 0.05: no
+c 0.5: bottom only, +-40 deg (proposed): worst offset 0.08 mm -> Magna-Lok worst 0.43: yes (margin +0.35); BOM nominal 0.69: yes; BOM worst 0.05: no
+c 1.0: sides only (run 104's reading, 90 deg): worst offset 0.69 mm -> Magna-Lok worst 0.43: no (margin -0.26); BOM nominal 0.69: no; BOM worst 0.05: no
+c 1.0: two rings of three, one at bottom (ours, worst 120 deg): worst offset 1.00 mm -> Magna-Lok worst 0.43: no (margin -0.57); BOM nominal 0.69: no; BOM worst 0.05: no
+c 1.0: anywhere round (worst 180 deg): worst offset 1.34 mm -> Magna-Lok worst 0.43: no (margin -0.90); BOM nominal 0.69: no; BOM worst 0.05: no
+c 1.0: bottom only, +-40 deg (proposed): worst offset 0.16 mm -> Magna-Lok worst 0.43: yes (margin +0.28); BOM nominal 0.69: yes; BOM worst 0.05: no
+c 2.0: sides only (run 104's reading, 90 deg): worst offset 1.38 mm -> Magna-Lok worst 0.43: no (margin -0.95); BOM nominal 0.69: no; BOM worst 0.05: no
+c 2.0: two rings of three, one at bottom (ours, worst 120 deg): worst offset 1.99 mm -> Magna-Lok worst 0.43: no (margin -1.56); BOM nominal 0.69: no; BOM worst 0.05: no
+c 2.0: anywhere round (worst 180 deg): worst offset 2.66 mm -> Magna-Lok worst 0.43: no (margin -2.23); BOM nominal 0.69: no; BOM worst 0.05: no
+c 2.0: bottom only, +-40 deg (proposed): worst offset 0.31 mm -> Magna-Lok worst 0.43: yes (margin +0.12); BOM nominal 0.69: yes; BOM worst 0.05: no
+
+-- largest c for which a pattern aligns when seated (tilt = 1.08 c/L, model)
+  sides only (run 104's reading, 90 deg), Magna-Lok worst: c <= 0.65 mm
+  sides only (run 104's reading, 90 deg), BOM nominal: c <= 1.02 mm
+  sides only (run 104's reading, 90 deg), BOM worst: c <= 0.08 mm
+  two rings of three, one at bottom (ours, worst 120 deg), Magna-Lok worst: c <= 0.43 mm
+  two rings of three, one at bottom (ours, worst 120 deg), BOM nominal: c <= 0.68 mm
+  two rings of three, one at bottom (ours, worst 120 deg), BOM worst: c <= 0.05 mm
+  anywhere round (worst 180 deg), Magna-Lok worst: c <= 0.32 mm
+  anywhere round (worst 180 deg), BOM nominal: c <= 0.51 mm
+  anywhere round (worst 180 deg), BOM worst: c <= 0.04 mm
+  bottom only, +-40 deg (proposed), Magna-Lok worst: c <= 2.76 mm
+  bottom only, +-40 deg (proposed), BOM nominal: c <= 4.38 mm
+  bottom only, +-40 deg (proposed), BOM worst: c <= 0.32 mm
+
+== What makes it possible, and its cost
+joint rotational stiffness, two bays pinned at their far piles (der): k = EI/(Ln/3 + a + Lp/3) = 5.79e+04 N m/rad
+c 0.5: moment to straighten fully 315 N m; side drift pins to reach Magna-Lok worst: 0 N m -> 0.00 kN total, 0.00 kN per pin; to align fully 2.54 kN per side pin, or 2.54 kN on one top pin
+       drift push for full alignment, 1:10 taper, mu 0.15: 0.65 kN per side pin
+       machine holds the joint coaxial before release: 105 N at hold_3 (Z axis 6 kN, run 104); moment locked in by rivets set there 315 N m, bending 9 MPa, per rivet (3 effective) 1.7 kN of 90 kN
+c 1.0: moment to straighten fully 624 N m; side drift pins to reach Magna-Lok worst: 220 N m -> 3.55 kN total, 1.78 kN per pin; to align fully 5.03 kN per side pin, or 5.03 kN on one top pin
+       drift push for full alignment, 1:10 taper, mu 0.15: 1.28 kN per side pin
+       machine holds the joint coaxial before release: 208 N at hold_3 (Z axis 6 kN, run 104); moment locked in by rivets set there 624 N m, bending 18 MPa, per rivet (3 effective) 3.4 kN of 90 kN
+c 2.0: moment to straighten fully 1242 N m; side drift pins to reach Magna-Lok worst: 839 N m -> 13.53 kN total, 6.77 kN per pin; to align fully 10.02 kN per side pin, or 10.02 kN on one top pin
+       drift push for full alignment, 1:10 taper, mu 0.15: 2.54 kN per side pin
+       machine holds the joint coaxial before release: 414 N at hold_3 (Z axis 6 kN, run 104); moment locked in by rivets set there 1242 N m, bending 36 MPa, per rivet (3 effective) 6.7 kN of 90 kN
+match-drill after seating, 14 mm through 2 x 3 mm (feed 0.15 mm/rev, 600 rpm, ours): 6.7 s a hole, six 40 s, plus cold galvanizing (NX sprays every rivet already)
+slotted plain-end holes for c 2 mm, top hole: slot 16.5 mm long against a BOM head of 18.8 mm: a washer each (6 parts)
+insertion at c 0.5 mm (run 104, 200 draws): 99.5 % success, median 6.05 s
+insertion at c 1.0 mm (run 104, 200 draws): 100.0 % success, median 5.91 s
+insertion at c 2.0 mm (run 104, 200 draws): 100.0 % success, median 5.86 s
+A500 plain-end bore 116.47-119.53 mm (library field): spread 3.06 mm of c unless the end is sized
