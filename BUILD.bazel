@@ -1887,7 +1887,11 @@ cc_test(
 # (src/layout_model.h). docs/layout.md explains the layouts.
 # The registry of versions travels with the layouts: which layout is chosen
 # is read there (src/layout.h, ChosenLayout), not in a layout file.
-LAYOUT_FILES = glob(["layouts/*.json"]) + ["versions/versions.json"]
+# A portal rover reads its figures from the shared envelope (src/layout_rover.h).
+LAYOUT_FILES = glob(["layouts/*.json"]) + [
+    "versions/versions.json",
+    "//interfaces:rover_envelope.json",
+]
 PLAN_FILES = glob(["plans/*.json"], allow_empty = True)
 SCORE_FILES = glob(["scores/*.json"], allow_empty = True)
 PHYSICS_FILES = glob(["physics/*.json"], allow_empty = True)
@@ -1936,6 +1940,7 @@ cc_library(
     ],
     deps = [
         ":bay_hardware",
+        "//interfaces:rover_envelope",
         "@nlohmann_json//:json",
     ],
 )
@@ -2097,22 +2102,25 @@ cc_test(
 # The ways rows with the infeed and outfeed units measured, the tube at rest,
 # and the port rows of the gap variants (src/layout_stage_rows.h); base
 # "rover_lane": its reading, its refusals and its rows (src/layout_rover.h,
-# src/layout_rover_rows.h).
+# src/layout_rover_rows.h), the portal and the lane floor (run 115).
 #   bazel test --config=opt //:layout_stage_rows_test
 cc_test(
     name = "layout_stage_rows_test",
     size = "medium",
     shard_count = 2,
     srcs = [
+        "tests/layout_portal_test.cc",
         "tests/layout_rover_test.cc",
         "tests/layout_stage_rows_test.cc",
     ],
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES,
     env = LAYOUT_ENV,
     deps = [
+        ":bay_hardware",
         ":layout",
         ":layout_check",
         ":layout_model",
+        "//interfaces:rover_envelope",
         "@googletest//:gtest_main",
     ],
 )
@@ -2456,7 +2464,7 @@ ONE_POSTURE_LAYOUTS = [
     name = "check_report_" + n,
     layout = "layouts/%s.json" % n,
     layout_name = n,
-    models = LAYOUT_MODEL_FILES,
+    models = LAYOUT_MODEL_FILES + ["//interfaces:rover_envelope.json"],
     tool = ":check_layout",
     ur10e = UR10E,
 ) for n in ONE_POSTURE_LAYOUTS]

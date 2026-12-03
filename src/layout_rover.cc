@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
 #include <stdexcept>
 
 #include "src/bay_hardware.h"
@@ -29,6 +30,57 @@ const std::vector<std::string>& RoverFigureNames() {
       "grip_release_s",   "align_s"};
   return names;
 }
+
+const std::vector<std::string>& PortalOwnFigureNames() {
+  static const std::vector<std::string> names = {
+      "lift_speed_m_s",          "holds_within_deg",
+      "resists_nm",              "position_error_across_m",
+      "position_error_along_m",  "heading_error_deg",
+      "grip_close_s",            "grip_release_s",
+      "align_s",                 "crossbeam_depth_m",
+      "side_member_bottom_m",    "side_member_top_m",
+      "c_arm_depth_m"};
+  return names;
+}
+
+const std::vector<std::pair<std::string, std::string>>& PortalEnvelopeFigures() {
+  static const std::vector<std::pair<std::string, std::string>> figures = {
+      {"width_m", "width"},
+      {"length_m", "length"},
+      {"height_m", "height"},
+      {"free_height_m", "ground_clearance"},
+      {"inner_width_m", "inner_clear_width"},
+      {"track_m", "track"},
+      {"mass_kg", "mass"},
+      {"payload_kg", "payload"},
+      {"speed_unladen_m_s", "speed_cell"},
+      {"speed_tube_m_s", "speed_cell"},
+      {"speed_bay_m_s", "speed_cell"},
+      {"accel_m_s2", "accel_cell"},
+      {"tube_axis_min_m", "tube_axis_height_min"},
+      {"tube_axis_max_m", "tube_axis_height_max"},
+      {"rotation_max_deg", "rotation_max"}};
+  return figures;
+}
+
+const std::vector<std::string>& PortalFigureNames() {
+  static const std::vector<std::string> names = [] {
+    std::vector<std::string> out = PortalOwnFigureNames();
+    for (const auto& [figure, field] : PortalEnvelopeFigures()) {
+      out.push_back(figure);
+    }
+    return out;
+  }();
+  return names;
+}
+
+std::string RoverEnvelopePath() {
+  const char* path = std::getenv("ROVER_ENVELOPE");
+  return path != nullptr && path[0] != '\0' ? path
+                                            : "interfaces/rover_envelope.json";
+}
+
+bool IsPortal(const Rover& rover) { return rover.form == "portal"; }
 
 double RoverValue(const Rover& rover, const std::string& name) {
   const auto it = rover.figures.find(name);
@@ -94,7 +146,102 @@ RoverMoves RoverMovesOf(const Rover& rover, const std::vector<double>& offsets) 
   return m;
 }
 
+namespace {
+
+// The portal's boxes (src/layout_rover.h, "The portal").
+std::vector<Box> PortalBoxes(const Rover& rover, const TubePlace& tube) {
+  auto v = [&](const char* name) { return RoverValue(rover, name); };
+  const std::vector<bay::Hold> holds = bay::Holds();
+  const double x = tube.axis_x;
+  const double outer = v("width_m") / 2.0, inner = v("inner_width_m") / 2.0;
+  const double band = outer - inner, mid = (outer + inner) / 2.0;
+  const double depth = v("crossbeam_depth_m");
+  const double free = v("free_height_m"), top = v("height_m");
+  const double beyond =
+      (v("length_m") - 2.0 * depth - bay::kBayLength) / 2.0;
+  const double y_lo = tube.plain_end_y - beyond - depth / 2.0;
+  const double y_hi = tube.plain_end_y + bay::kBayLength + beyond + depth / 2.0;
+  const double sm_lo = v("side_member_bottom_m"), sm_hi = v("side_member_top_m");
+  std::vector<Box> out;
+  for (int end = 0; end < 2; ++end) {
+    const double y = end == 0 ? y_lo : y_hi;
+    const std::string e = end == 0 ? "neg_y" : "pos_y";
+    out.push_back({"portal_crossbeam_" + e,
+                   {2.0 * outer, depth, top - free},
+                   {x, y, (free + top) / 2.0}});
+    for (double side : {-1.0, 1.0}) {
+      out.push_back({"portal_leg_" + e + (side < 0 ? "_neg_x" : "_pos_x"),
+                     {band, depth, free},
+                     {x + side * mid, y, free / 2.0}});
+    }
+  }
+  const double inner_lo = y_lo + depth / 2.0, inner_hi = y_hi - depth / 2.0;
+  for (double side : {-1.0, 1.0}) {
+    out.push_back({std::string("portal_side_member_") + (side < 0 ? "neg_x" : "pos_x"),
+                   {band, inner_hi - inner_lo, sm_hi - sm_lo},
+                   {x + side * mid, (inner_lo + inner_hi) / 2.0, (sm_lo + sm_hi) / 2.0}});
+  }
+  for (int k : rover.grips) {
+    if (k < 0 || k >= static_cast<int>(holds.size())) continue;
+    const std::string n = std::to_string(k);
+    const double y = tube.plain_end_y + holds[k].pose.translation().y();
+    const double r = holds[k].radius;
+    const double saddle_top = tube.axis_z - r - kRoverSaddleGap;
+    const double saddle_bottom = saddle_top - kRoverSaddleThickness;
+    const double arm_lo = saddle_bottom - v("c_arm_depth_m");
+    const double from = x - kRoverSaddleWidth / 2.0, to = x + inner + kRoverMast;
+    out.push_back({"portal_c_arm_" + n,
+                   {to - from, rover.grip_length_m, saddle_bottom - arm_lo},
+                   {(from + to) / 2.0, y, (arm_lo + saddle_bottom) / 2.0}});
+    if (arm_lo > sm_hi) {
+      out.push_back({"portal_c_post_" + n,
+                     {kRoverMast, rover.grip_length_m, arm_lo - sm_hi},
+                     {x + inner + kRoverMast / 2.0, y, (sm_hi + arm_lo) / 2.0}});
+    }
+    out.push_back({"rover_saddle_" + n,
+                   {kRoverSaddleWidth, rover.grip_length_m, kRoverSaddleThickness},
+                   {x, y, saddle_top - kRoverSaddleThickness / 2.0}});
+    const double cx = r + kRoverCheekGap + kRoverCheekWidth / 2.0;
+    for (double side : {-1.0, 1.0}) {
+      out.push_back({"rover_cheek_" + n + (side < 0 ? "_neg" : "_pos"),
+                     {kRoverCheekWidth, rover.grip_length_m, kRoverCheekHeight},
+                     {x + side * cx, y, saddle_top + kRoverCheekHeight / 2.0}});
+    }
+  }
+  return out;
+}
+
+void Shift(Vec3* p, const Vec3& d) {
+  for (int i = 0; i < 3; ++i) (*p)[i] += d[i];
+}
+
+void Shift(std::vector<Box>* boxes, const Vec3& d) {
+  for (Box& b : *boxes) Shift(&b.pos, d);
+}
+
+}  // namespace
+
+Layout InTransit(const Layout& layout) {
+  Layout l = layout;
+  if (!OnRoverLane(l)) return l;
+  for (ArmUse& a : l.arms) {
+    if (!a.lane_floor) continue;
+    Shift(&a.base_pos, a.lane_floor->transit_shift_m);
+    if (a.track) Shift(&a.track->beam.pos, a.lane_floor->transit_shift_m);
+  }
+  for (Stock& s : l.stocks) {
+    if (!s.lane_floor) continue;
+    Shift(&s.pick_pos, s.lane_floor->transit_shift_m);
+    Shift(&s.boxes, s.lane_floor->transit_shift_m);
+  }
+  for (Item& it : l.items) {
+    if (it.lane_floor) Shift(&it.boxes, it.lane_floor->transit_shift_m);
+  }
+  return l;
+}
+
 std::vector<Box> RoverBoxes(const Rover& rover, const TubePlace& tube) {
+  if (IsPortal(rover)) return PortalBoxes(rover, tube);
   const std::vector<bay::Hold> holds = bay::Holds();
   const double w = RoverValue(rover, "width_m");
   const double length = RoverValue(rover, "length_m");

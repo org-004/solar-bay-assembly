@@ -317,8 +317,9 @@ Layout AtStage(const Layout& layout, const Stage& stage);
 // tube if the holder is on "b", the stocks and items that travel on "b").
 // Rack "a", what stands on it, and the units outside the bases (pallets,
 // stocks and items that do not travel, the ports) stay: they are set down
-// relative to the cell by their own means. Adds (dx, dy) to
-// two_flat_racks.b_shift. Only for base "two_flat_racks".
+// relative to the cell by their own means; so does a thing on the lane floor
+// of base "rover_lane" (src/layout_rover.h). Adds (dx, dy) to
+// two_flat_racks.b_shift. Only for bases on two platforms.
 Layout MovedRackB(const Layout& layout, double dx, double dy);
 
 // Points as a work entry writes them ("all", "0-3,7"), checked against

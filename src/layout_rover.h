@@ -19,8 +19,8 @@
 //     {"value", "basis", "source"}; the unit ends the name. A basis is
 //     "published", "derived", "ours" or starts with "provisional" (a figure
 //     of a proposal the owner has not approved, which the basis names).
-//     Nothing here is read from interfaces/: only the owner sets the shared
-//     envelope (interfaces/README.md), and its values are not set.
+//     The body form (run 093) reads nothing from interfaces/; the portal
+//     (below) reads its figures of the shared envelope there.
 //   - In "staging" the stages have no grips, angle_pin_hold or angle_pin_by
 //     and the block no transfer_s: the rover's grips hold the tube at every
 //     stage and the rover drives it from stage to stage.
@@ -60,11 +60,47 @@
 // the tube moved to the ends of it (MovedRover; src/layout_rover_rows.h).
 // heading_error_deg is a figure of the form, not checked: the tube's frame
 // has no yaw (src/layout.h, "The bay in a layout").
+//
+// The portal (rover "form": "portal", run 115). The shared rover of
+// interfaces/rover_envelope.json, form (b'): a straddle portal whose
+// crossbeams stand beyond the bay's ends, nothing of it over the bay or
+// under the tube. Its figures of size, mass, payload, speed, tube height and
+// roll are read from that file (PortalEnvelopeFigures; the file at
+// RoverEnvelopePath()), never written in the layout: the layout's "figures"
+// holds only PortalOwnFigureNames() (times, position errors, the roll lock,
+// the shape of its members, ours) and is refused a figure the envelope
+// gives. Its shape (RoverBoxes), centred on x = tube.axis_x and along Y on
+// the bay (plain_end_y to plain_end_y + bay::kBayLength): a crossbeam at
+// each end, width_m across, crossbeam_depth_m along Y, from free_height_m to
+// height_m, its inner face beyond the bay's end by (length_m -
+// 2 crossbeam_depth_m - bay::kBayLength) / 2; under each end of each
+// crossbeam a leg, from the ground to free_height_m, across from
+// inner_width_m / 2 to width_m / 2 (the wheels at track_m / 2 run under
+// them); between the legs on each side a side member from
+// side_member_bottom_m to side_member_top_m. At each grip a C-arm from the
+// +X side member only: a post kRoverMast square on the side member's inner
+// edge, from its top to the arm, and an arm c_arm_depth_m deep under the
+// saddle from the saddle's -X edge to the post's outer face, then the saddle
+// and the cheeks of the body form. The
+// rows of check "rover" for a portal (src/layout_rover_rows.h) add the frame
+// beyond the bay and the modules between the legs, and leave out the deck
+// below the tube (there is none).
+//
+// The lane floor (field "lane_floor" of an arm, a stock or an item; run
+// 115). On this base an arm with its track, a stock or an item may stand on
+// the lane's floor (z from 0) rather than on a platform: inside the portal,
+// between its legs. It still names the platform it travels on ("rack") and
+// gives {"transit_shift_m": [dx, dy, dz], "basis"}: in transit it stands on
+// that platform, moved by the shift (InTransit), and the transport rows
+// (envelope, on the deck, the gap, mass) check it there. While the cell
+// works it stands where the file puts it: it does not move with platform
+// "b" in the gap rows (MovedRackB), as the rover does not.
 
 #ifndef SRC_LAYOUT_ROVER_H_
 #define SRC_LAYOUT_ROVER_H_
 
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "src/layout.h"
@@ -92,8 +128,24 @@ bool OnRoverLane(const Layout& layout);
 // "two_flat_racks" or "rover_lane" (the lane is the gap).
 bool OnTwoPlatforms(const Layout& layout);
 
-// The names of the rover's figures, every one required.
+// The names of the rover's figures, every one required: of the body form
+// (written in the layout), and of a portal (PortalOwnFigureNames() written
+// in the layout, the rest read from the envelope).
 const std::vector<std::string>& RoverFigureNames();
+const std::vector<std::string>& PortalFigureNames();
+
+// Of a portal: the figures the layout writes, and those read from the
+// envelope, each {figure, envelope field}; rotation_max_deg is the field
+// rotation_max in degrees.
+const std::vector<std::string>& PortalOwnFigureNames();
+const std::vector<std::pair<std::string, std::string>>& PortalEnvelopeFigures();
+
+// The envelope's file: $ROVER_ENVELOPE, else interfaces/rover_envelope.json
+// from the working directory (a program's runfiles, a test's).
+std::string RoverEnvelopePath();
+
+// Whether the rover is the portal.
+bool IsPortal(const Rover& rover);
 
 // A figure's value; throws std::out_of_range for a name the rover lacks.
 double RoverValue(const Rover& rover, const std::string& name);
@@ -118,6 +170,10 @@ RoverMoves RoverMovesOf(const Rover& rover, const std::vector<double>& offsets);
 
 // The rover's boxes in the layout's frame with the tube at `tube`.
 std::vector<Box> RoverBoxes(const Rover& rover, const TubePlace& tube);
+
+// The layout as it travels: each thing on the lane floor moved by its
+// transit_shift_m. Other bases, and layouts without one, unchanged.
+Layout InTransit(const Layout& layout);
 
 // The layout with the rover and the tube it holds moved (dx, dy) from their
 // place: the tube's place and the holder's boxes. Only for "rover_lane".

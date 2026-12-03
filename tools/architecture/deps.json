@@ -50,7 +50,7 @@
                 "tests/first_bay_early_test.cc",
                 "tests/next_bay_fill_test.cc", "tests/plan_seed_test.cc",
                 "tests/swage_after_pins_test.cc", "tests/borrowed_last_test.cc"],
-      "may_include": ["base", "planning", "hardware"],
+      "may_include": ["base", "planning", "hardware", "interfaces"],
       "outside": ["eigen", "mujoco", "nlohmann_json"]
     },
     {

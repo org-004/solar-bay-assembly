@@ -27,6 +27,17 @@ namespace cell::layout {
 
 using Vec3 = std::array<double, 3>;
 
+// On base "rover_lane" only (src/layout_rover.h, "The lane floor"): a thing
+// that stands on the lane's floor while the cell works, not on a platform.
+// It travels on the platform its "rack" names, moved there by
+// transit_shift_m (a translation of every box, base, beam and pick point);
+// the transport rows check it there. basis says why it stands there in
+// transit.
+struct LaneFloor {
+  Vec3 transit_shift_m{};
+  std::string basis;
+};
+
 // One box of a simple shape: full sizes and the centre, in its owner's frame.
 struct Box {
   std::string name;
@@ -185,6 +196,7 @@ struct ArmUse {
   // one pose family, chosen together (src/layout_check.h, "One posture per
   // module"). Only layouts with approach rules use it.
   bool one_posture_per_module = false;
+  std::optional<LaneFloor> lane_floor;  // On base "rover_lane" only.
 };
 
 // The pallet's own frame: its origin at pos, x along the modules' long side,
@@ -226,6 +238,7 @@ struct Stock {
   std::string rack;            // On two_flat_racks, for a stock not outside.
   std::string basis;
   std::string source;
+  std::optional<LaneFloor> lane_floor;  // On base "rover_lane" only.
 };
 
 // Where the strap bolts come from, if not from a stock: with their rails.
@@ -261,6 +274,7 @@ struct Item {
   std::string rack;            // On two_flat_racks, for an item that travels.
   std::string basis;
   std::string source;
+  std::optional<LaneFloor> lane_floor;  // On base "rover_lane" only.
 };
 
 // A port: where a separate unit stands against the cell.

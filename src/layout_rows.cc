@@ -731,8 +731,11 @@ void TwoRackMassRows(const Layout& layout, std::vector<CheckRow>* rows) {
 
 }  // namespace
 
-std::vector<CheckRow> FlatRackTransportRows(const Layout& layout,
+std::vector<CheckRow> FlatRackTransportRows(const Layout& working,
                                             const ModelPaths& paths) {
+  // On "rover_lane" a thing on the lane floor travels on its platform
+  // (src/layout_rover.h, "The lane floor"): every row sees it there.
+  const Layout layout = InTransit(working);
   std::vector<CheckRow> rows;
   const std::string kind = "transport";
   const bool two = OnTwoPlatforms(layout);
