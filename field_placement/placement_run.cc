@@ -1,0 +1,408 @@
+// The placement run in MuJoCo, its sensors and its gates; see placement_run.h.
+#include "field_placement/placement_run.h"
+
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
+#include <deque>
+#include <random>
+#include <string>
+#include <vector>
+
+#include <mujoco/mujoco.h>
+
+#include "field_placement/joint_model.h"
+#include "field_placement/placement_math.h"
+#include "src/mj_handles.h"
+#include "src/portable_random.h"
+
+namespace cell::field_placement {
+namespace {
+
+constexpr double kPi = 3.14159265358979323846;
+constexpr double kDeg = kPi / 180.0;
+constexpr double kFramePeriod = 0.010;
+constexpr double kLatency = 0.020;
+constexpr double kNeckSigma = 0.00005;
+constexpr double kAngleSigma = 0.01 * kDeg;
+constexpr double kSaddleSigma = 0.0005;
+constexpr double kForceSigma = 5.0;
+constexpr double kPreRoll = 1.0;
+constexpr double kAfterRelease = 0.5;
+constexpr double kGiveUp = 25.0;
+constexpr double kResidualWindow = 0.5;
+
+ModelPtr Compile(const std::string& xml) {
+  char error[1000] = "";
+  mjSpec* spec = mj_parseXMLString(xml.c_str(), nullptr, error, sizeof(error));
+  if (spec == nullptr) {
+    std::fprintf(stderr, "placement: %s\n", error);
+    return ModelPtr(nullptr);
+  }
+  ModelPtr model(mj_compile(spec, nullptr));
+  if (!model) std::fprintf(stderr, "placement: %s\n", mjs_getError(spec));
+  mj_deleteSpec(spec);
+  return model;
+}
+
+int Id(const mjModel* m, mjtObj type, const char* name) {
+  const int id = mj_name2id(m, type, name);
+  if (id < 0) std::fprintf(stderr, "placement: no %s\n", name);
+  return id;
+}
+
+Mat3 SiteRot(const mjData* d, int site) {
+  const double* r = d->site_xmat + 9 * site;
+  return {{{r[0], r[1], r[2]}, {r[3], r[4], r[5]}, {r[6], r[7], r[8]}}};
+}
+Vec3 SitePos(const mjData* d, int site) {
+  const double* p = d->site_xpos + 3 * site;
+  return {p[0], p[1], p[2]};
+}
+Mat3 BodyRot(const mjData* d, int body) {
+  const double* r = d->xmat + 9 * body;
+  return {{{r[0], r[1], r[2]}, {r[3], r[4], r[5]}, {r[6], r[7], r[8]}}};
+}
+
+// Settles the scene before the arrival with the servos at their arrival
+// command and the damping raised.
+void PreRoll(const mjModel* cm, mjData* d) {
+  mjModel* m = const_cast<mjModel*>(cm);
+  std::vector<double> damping(m->dof_damping, m->dof_damping + m->nv);
+  for (int i = 0; i < m->nv; ++i) m->dof_damping[i] = 20 * damping[i] + 50;
+  for (int i = 0; i < m->nu; ++i) d->ctrl[i] = 0;
+  const int steps = static_cast<int>(kPreRoll / m->opt.timestep);
+  for (int i = 0; i < steps; ++i) mj_step(m, d);
+  std::copy(damping.begin(), damping.end(), m->dof_damping);
+  for (int i = 0; i < m->nv; ++i) d->qvel[i] = 0;
+  d->time = 0;
+  mj_forward(m, d);
+}
+
+struct JointState {
+  double gap_min = 0, gap_side = 0, tilt = 0, roll = 0;  // m, m, rad, rad
+};
+
+// The face's rim against the shoulder plane, in the neck's frame.
+JointState MeasureJoint(const mjData* d, int s_end, int s_shoulder, int s_neck) {
+  JointState j;
+  const Mat3 re = SiteRot(d, s_end), rs = SiteRot(d, s_shoulder);
+  const Vec3 e = SitePos(d, s_end), sh = SitePos(d, s_shoulder);
+  j.gap_min = 1e9;
+  double phi_min = 0;
+  for (int k = 0; k < 72; ++k) {
+    const double phi = 2 * kPi * k / 72;
+    const Vec3 rim = e + re * Vec3{kTubeRadius * std::cos(phi), 0, kTubeRadius * std::sin(phi)};
+    const double gap = (Transpose(rs) * (rim - sh)).y;
+    if (gap < j.gap_min) {
+      j.gap_min = gap;
+      phi_min = phi;
+    }
+  }
+  const double side = phi_min + kPi / 2;
+  const Vec3 rim = e + re * Vec3{kTubeRadius * std::cos(side), 0, kTubeRadius * std::sin(side)};
+  j.gap_side = (Transpose(rs) * (rim - sh)).y;
+  const Mat3 rel = Transpose(re) * SiteRot(d, s_neck);
+  j.tilt = std::acos(std::fmin(1.0, rel[1][1]));
+  j.roll = std::atan2(-rel[2][0], rel[0][0]);
+  return j;
+}
+
+// Frequency from the zero crossings of a sampled signal about its mean.
+double CrossingHz(const std::vector<double>& x, double dt) {
+  double mean = 0;
+  for (double v : x) mean += v / x.size();
+  std::vector<double> times;
+  for (size_t i = 1; i < x.size(); ++i) {
+    const double a = x[i - 1] - mean, b = x[i] - mean;
+    if ((a < 0) != (b < 0)) times.push_back(dt * (i - 1 + a / (a - b)));
+  }
+  if (times.size() < 3) return 0;
+  return (times.size() - 1) / (2.0 * (times.back() - times.front()));
+}
+
+}  // namespace
+
+Draw SampleDraw(std::uint32_t seed, int index) {
+  std::mt19937 rng(seed * 1000003u + static_cast<std::uint32_t>(index) * 7919u + 17u);
+  auto u = [&](double half) { return UniformReal(rng, -half, half); };
+  Draw d;
+  d.portal_x = u(0.15);
+  d.portal_y = u(0.10);
+  d.heading = u(1.0 * kDeg);
+  d.pitch = u(1.1 * kDeg);
+  d.pile_a_y = u(0.05);
+  d.pile_a_x = u(0.015);
+  d.pile_a_z = u(0.02);
+  d.prev_x = u(0.015);
+  d.prev_z = u(0.02);
+  d.pile_b_y = u(0.05);
+  d.pile_b_x = u(0.015);
+  d.pile_b_z = u(0.02);
+  d.neck_roll = u(5.0 * kDeg);
+  d.end_fixity = UniformReal(rng, 0.0, 0.95);
+  return d;
+}
+
+Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
+  Placement out;
+  ModelPtr model = Compile(PlacementXml(draw, settings.model));
+  if (!model) {
+    out.gate = "model";
+    return out;
+  }
+  const mjModel* m = model.get();
+  DataPtr data = MakeData(*m);
+  mjData* d = data.get();
+  PreRoll(m, d);
+
+  const int s_neck = Id(m, mjOBJ_SITE, "neck_tip"), s_end = Id(m, mjOBJ_SITE, "end_face");
+  const int s_far = Id(m, mjOBJ_SITE, "far_point"), s_seat = Id(m, mjOBJ_SITE, "saddle_b");
+  const int s_shoulder = Id(m, mjOBJ_SITE, "shoulder");
+  const int b_bay = Id(m, mjOBJ_BODY, "bay"), b_placed = Id(m, mjOBJ_BODY, "placed_end");
+  const int b_tip = Id(m, mjOBJ_BODY, ("near" + std::to_string(kOverhangLinks - 1)).c_str());
+  const int g_far = Id(m, mjOBJ_GEOM, "far_tube");
+  const int g_sl = Id(m, mjOBJ_GEOM, "saddle_b_l"), g_sr = Id(m, mjOBJ_GEOM, "saddle_b_r");
+  const int e_clamp = Id(m, mjOBJ_EQUALITY, "clamp"), e_lock = Id(m, mjOBJ_EQUALITY, "roll_lock");
+  const int j_roll = Id(m, mjOBJ_JOINT, "bay_roll"), j_tyre = Id(m, mjOBJ_JOINT, "tyre_roll");
+  const int a_neck = m->sensor_adr[Id(m, mjOBJ_SENSOR, "neck_pos")];
+  const int a_quat = m->sensor_adr[Id(m, mjOBJ_SENSOR, "neck_quat")];
+  const int a_seat = m->sensor_adr[Id(m, mjOBJ_SENSOR, "saddle_pos")];
+  const int a_pitch = m->sensor_adr[Id(m, mjOBJ_SENSOR, "portal_pitch")];
+  const int a_roll = m->sensor_adr[Id(m, mjOBJ_SENSOR, "portal_roll")];
+  int a_q[kAxes], a_v[kAxes], a_f[kAxes];
+  for (int a = 0; a < kAxes; ++a) {
+    a_q[a] = m->sensor_adr[Id(m, mjOBJ_SENSOR, ("q" + std::to_string(a)).c_str())];
+    a_v[a] = m->sensor_adr[Id(m, mjOBJ_SENSOR, ("v" + std::to_string(a)).c_str())];
+    a_f[a] = m->sensor_adr[Id(m, mjOBJ_SENSOR, ("f" + std::to_string(a)).c_str())];
+  }
+  {
+    const Mat3 r = SiteRot(d, s_neck);
+    out.neck_tilt_deg = std::atan2(r[2][1], std::hypot(r[0][1], r[1][1])) / kDeg;
+  }
+
+  std::mt19937 noise(0x5eed + static_cast<std::uint32_t>(std::abs(draw.portal_x) * 1e7));
+  NormalDraw normal(0.0, 1.0);
+  const double pitch_arrival = d->sensordata[a_pitch], roll_arrival = d->sensordata[a_roll];
+  ControlSettings cs;
+  cs.carriage_height = settings.model.pile_top + kSeatAboveTop + kArrivalRise;
+  cs.shaped = settings.shaped;
+  cs.clearance = settings.model.clearance;
+  cs.lead_in = settings.model.lead_in;
+  PlacementController controller(cs);
+  std::deque<std::pair<double, CameraFrame>> pending;
+  const double dt = m->opt.timestep;
+  const int frame_steps = static_cast<int>(std::lround(kFramePeriod / dt));
+  double t_release = -1;
+  double lo_bay[2] = {1e9, 1e9}, hi_bay[2] = {-1e9, -1e9}, lo_roll = 1e9, hi_roll = -1e9;
+  double lo_pitch = 1e9, hi_pitch = -1e9;
+  const int j_pitch = Id(m, mjOBJ_JOINT, "tyre_pitch");
+  const double joint_height = SitePos(d, s_end).z;
+  bool released_unloaded = true;
+  JointState at_fastening;
+
+  for (long step = 0;; ++step) {
+    const double t = d->time;
+    if (t > kGiveUp || (t_release >= 0 && t > t_release + kAfterRelease)) break;
+    if (step % frame_steps == 0) {
+      CameraFrame f;
+      f.stamp = t;
+      const double* p = d->sensordata + a_neck;
+      f.neck = {p[0] + kNeckSigma * normal(noise), p[1] + kNeckSigma * normal(noise),
+                p[2] + kNeckSigma * normal(noise)};
+      const double* q = d->sensordata + a_quat;
+      f.neck_rot = Rz(kAngleSigma * normal(noise)) * Rx(kAngleSigma * normal(noise)) *
+                   Ry(kAngleSigma * normal(noise)) * FromQuat({q[0], q[1], q[2], q[3]});
+      const double* s = d->sensordata + a_seat;
+      f.saddle = {s[0] + kSaddleSigma * normal(noise), s[1] + kSaddleSigma * normal(noise),
+                  s[2] + kSaddleSigma * normal(noise)};
+      pending.push_back({t + kLatency, f});
+    }
+    std::vector<CameraFrame> delivered;
+    while (!pending.empty() && pending.front().first <= t + 1e-9) {
+      delivered.push_back(pending.front().second);
+      pending.pop_front();
+    }
+    AxisReading reading;
+    for (int a = 0; a < kAxes; ++a) {
+      reading.q[a] = d->sensordata[a_q[a]];
+      reading.v[a] = d->sensordata[a_v[a]];
+      reading.f[a] = d->sensordata[a_f[a]] + kForceSigma * normal(noise);
+    }
+    // The inclinometer: the portal's attitude since the arrival, sigma 0.01 mrad.
+    reading.portal_pitch = d->sensordata[a_pitch] - pitch_arrival + 1e-5 * normal(noise);
+    reading.portal_roll = d->sensordata[a_roll] - roll_arrival + 1e-5 * normal(noise);
+    const auto ctrl = controller.Step(t, delivered, reading);
+    if (controller.failed()) break;
+    for (int a = 0; a < kAxes; ++a) d->ctrl[a] = ctrl[a];
+    if (controller.release_requested() && t_release < 0) {
+      t_release = t;
+      m->eq_data[e_lock * mjNEQDATA] = d->qpos[m->jnt_qposadr[j_roll]];
+      d->eq_active[e_lock] = 1;
+      d->eq_active[e_clamp] = 0;
+      at_fastening = MeasureJoint(d, s_end, s_shoulder, s_neck);
+      const double* f = d->actuator_force;
+      const double l = kHoldHalfSpan;
+      const double cradle[4] = {(f[1] + f[3] / l) / 2, (f[1] - f[3] / l) / 2,
+                                (f[2] - f[4] / l) / 2, (f[2] + f[4] / l) / 2};
+      for (double c : cradle)
+        if (std::abs(c) > kUnloaded) released_unloaded = false;
+    }
+    if (settings.trace && step % 100 == 0) {
+      const Mat3 re = SiteRot(d, s_end);
+      const Vec3 sh = Transpose(re) * (SitePos(d, s_shoulder) - SitePos(d, s_end));
+      std::fprintf(stderr, "t %.2f P%d q", t, controller.phase());
+      for (int a = 0; a < kAxes; ++a) std::fprintf(stderr, " %.4f", d->sensordata[a_q[a]]);
+      std::fprintf(stderr, " f");
+      for (int a = 0; a < kAxes; ++a) std::fprintf(stderr, " %.0f", d->sensordata[a_f[a]]);
+      std::fprintf(stderr, " ctrl %.4f %.4f %.4f | sh %.4f %.4f %.4f pp %.5f far %.4f\n", ctrl[0], ctrl[2], ctrl[4], sh.x, sh.y, sh.z, d->qpos[m->jnt_qposadr[Id(m, mjOBJ_JOINT, "tyre_pitch")]],
+                   SitePos(d, s_far).z - SitePos(d, s_seat).z);
+    }
+    mj_step(m, d);
+
+    // Truth: forces and strokes per cradle axis.
+    if (t_release < 0) {
+      const double* f = d->actuator_force;
+      const double* q = d->qpos;
+      const int y = m->jnt_qposadr[Id(m, mjOBJ_JOINT, "car_y")];
+      const double l = kHoldHalfSpan;
+      const double force[6] = {(f[1] + f[3] / l) / 2, (f[1] - f[3] / l) / 2,
+                               (f[2] - f[4] / l) / 2, (f[2] + f[4] / l) / 2, f[0], f[5]};
+      const double qx = q[y + 1], qz = q[y + 2], qa = q[y + 3], qb = q[y + 4];
+      const double stroke[6] = {qx + l * std::cos(qb) * std::sin(qa),
+                                qx - l * std::cos(qb) * std::sin(qa), qz - l * std::sin(qb),
+                                qz + l * std::sin(qb), q[y], q[y + 5]};
+      for (int k = 0; k < 6; ++k) {
+        out.peak_force[k] = std::max(out.peak_force[k], std::abs(force[k]));
+        out.stroke[k] = std::max(out.stroke[k], std::abs(stroke[k]));
+      }
+    }
+    // Truth: the joint's contacts.
+    for (int c = 0; c < d->ncon; ++c) {
+      const mjContact& con = d->contact[c];
+      const int b1 = m->geom_bodyid[con.geom[0]], b2 = m->geom_bodyid[con.geom[1]];
+      const bool joint = (b1 == b_placed && b2 == b_tip) || (b1 == b_tip && b2 == b_placed);
+      if (!joint) continue;
+      out.penetration_mm = std::max(out.penetration_mm, -con.dist * 1e3);
+      if (t_release < 0 && controller.phase() == 6) {
+        double local[6];
+        mj_contactForce(m, d, c, local);
+        const Vec3 world{con.frame[0] * local[0] + con.frame[3] * local[1] + con.frame[6] * local[2],
+                         con.frame[1] * local[0] + con.frame[4] * local[1] + con.frame[7] * local[2],
+                         con.frame[2] * local[0] + con.frame[5] * local[1] + con.frame[8] * local[2]};
+        const Mat3 r = SiteRot(d, s_neck);
+        const double axial = std::abs(world.x * r[0][1] + world.y * r[1][1] + world.z * r[2][1]);
+        out.peak_axial_n = std::max(out.peak_axial_n, axial);
+      }
+    }
+    // Truth: residual vibration after P2's command ends.
+    const double from = controller.coarse_command_end();
+    if (from >= 0 && t >= from && t < from + kResidualWindow) {
+      const Mat3 rb = BodyRot(d, b_bay);
+      const Vec3 rel = Transpose(rb) * (SitePos(d, s_end) - Vec3{d->xpos[3 * b_bay],
+                                                                   d->xpos[3 * b_bay + 1],
+                                                                   d->xpos[3 * b_bay + 2]});
+      lo_bay[0] = std::min(lo_bay[0], rel.x);
+      hi_bay[0] = std::max(hi_bay[0], rel.x);
+      lo_bay[1] = std::min(lo_bay[1], rel.z);
+      hi_bay[1] = std::max(hi_bay[1], rel.z);
+      const double roll = d->qpos[m->jnt_qposadr[j_tyre]];
+      lo_roll = std::min(lo_roll, roll);
+      hi_roll = std::max(hi_roll, roll);
+      const double pitch = d->qpos[m->jnt_qposadr[j_pitch]];
+      lo_pitch = std::min(lo_pitch, pitch);
+      hi_pitch = std::max(hi_pitch, pitch);
+    }
+  }
+  out.phase_s = controller.phase_seconds();
+  out.seconds = t_release >= 0 ? t_release : d->time;
+  if (hi_bay[0] > lo_bay[0])
+    out.bay_residual_mm = 500 * std::max(hi_bay[0] - lo_bay[0], hi_bay[1] - lo_bay[1]);
+  if (hi_roll > lo_roll) out.portal_residual_mm = 500 * (hi_roll - lo_roll) * joint_height;
+  if (hi_pitch > lo_pitch) out.pitch_residual_mm = 500 * (hi_pitch - lo_pitch) * kBayLength / 2.0;
+
+  // Gates.
+  const JointState after = MeasureJoint(d, s_end, s_shoulder, s_neck);
+  out.face_gap_mm = 1e3 * std::max(at_fastening.gap_min, after.gap_min);
+  out.hole_spread_mm = 1e3 * (at_fastening.gap_side - at_fastening.gap_min);
+  out.joint_tilt_deg = at_fastening.tilt / kDeg;
+  out.roll_error_deg =
+      std::max(std::abs(at_fastening.roll), std::abs(after.roll)) / kDeg;
+  out.far_error_mm = std::abs(SitePos(d, s_far).z - SitePos(d, s_seat).z) * 1e3;
+  double saddle_up = 0;
+  for (int c = 0; c < d->ncon; ++c) {
+    const mjContact& con = d->contact[c];
+    const bool hit = (con.geom[0] == g_far || con.geom[1] == g_far) &&
+                     (con.geom[0] == g_sl || con.geom[1] == g_sl || con.geom[0] == g_sr ||
+                      con.geom[1] == g_sr);
+    if (!hit) continue;
+    double local[6];
+    mj_contactForce(m, d, c, local);
+    saddle_up += std::abs(con.frame[2] * local[0] + con.frame[5] * local[1] + con.frame[8] * local[2]);
+  }
+  out.saddle_share = saddle_up / (kBayMass * 9.81);
+  if (controller.failed()) out.gate = controller.failure();
+  else if (t_release < 0) out.gate = "no release";
+  else if (out.face_gap_mm > 0.43) out.gate = "inserted";
+  else if (std::abs(out.roll_error_deg) > 0.40) out.gate = "roll";
+  else if (!released_unloaded) out.gate = "seated: cradles loaded";
+  else if (out.far_error_mm > 5.0 || out.saddle_share < 0.25) out.gate = "seated: saddle";
+  out.counts = out.gate.empty();
+  return out;
+}
+
+double BayBendingHz() { return BayModeHz(false, false); }
+
+double BayModeHz(bool antisymmetric, bool world) {
+  ModelPtr model = Compile(PlacementXml(Draw{}, ModelSettings{}));
+  if (!model) return 0;
+  const mjModel* m = model.get();
+  DataPtr data = MakeData(*m);
+  mjData* d = data.get();
+  PreRoll(m, d);
+  const int tip = Id(m, mjOBJ_BODY, ("near" + std::to_string(kOverhangLinks - 1)).c_str());
+  const int far = Id(m, mjOBJ_BODY, ("far" + std::to_string(kOverhangLinks - 1)).c_str());
+  const int bay = Id(m, mjOBJ_BODY, "bay");
+  // Two equal pushes down on the tips for 0.05 s, then a free ring-down.
+  std::vector<double> z;
+  const int steps = static_cast<int>(2.0 / m->opt.timestep);
+  for (int i = 0; i < steps + 100; ++i) {
+    for (int k = 0; k < 6; ++k) d->xfrc_applied[6 * tip + k] = d->xfrc_applied[6 * far + k] = 0;
+    if (i < 100) {
+      d->xfrc_applied[6 * tip + 2] = -2000;
+      d->xfrc_applied[6 * far + 2] = antisymmetric ? 2000 : -2000;
+    }
+    mj_step(m, d);
+    if (i >= 100) {
+      const Mat3 rb = BodyRot(d, bay);
+      const Vec3 p{d->xpos[3 * tip] - d->xpos[3 * bay], d->xpos[3 * tip + 1] - d->xpos[3 * bay + 1],
+                   d->xpos[3 * tip + 2] - d->xpos[3 * bay + 2]};
+      z.push_back(world ? d->xpos[3 * tip + 2] : (Transpose(rb) * p).z);
+    }
+  }
+  return CrossingHz(z, m->opt.timestep);
+}
+
+double PortalRollHz() { return PortalModeHz("tyre_roll"); }
+double PortalPitchHz() { return PortalModeHz("tyre_pitch"); }
+
+double PortalModeHz(const char* joint) {
+  ModelPtr model = Compile(PlacementXml(Draw{}, ModelSettings{}));
+  if (!model) return 0;
+  const mjModel* m = model.get();
+  DataPtr data = MakeData(*m);
+  mjData* d = data.get();
+  PreRoll(m, d);
+  const int j = m->jnt_dofadr[Id(m, mjOBJ_JOINT, joint)];
+  const int q = m->jnt_qposadr[Id(m, mjOBJ_JOINT, joint)];
+  d->qvel[j] = 0.02;
+  std::vector<double> roll;
+  const int steps = static_cast<int>(3.0 / m->opt.timestep);
+  for (int i = 0; i < steps; ++i) {
+    mj_step(m, d);
+    roll.push_back(d->qpos[q]);
+  }
+  return CrossingHz(roll, m->opt.timestep);
+}
+
+}  // namespace cell::field_placement

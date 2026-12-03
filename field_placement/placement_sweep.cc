@@ -1,0 +1,212 @@
+// Run 104's placement figures: R1 (the joint alone), R2 (the model's modes),
+// R4 (the baseline placement, its seconds per phase beside run 100's floor)
+// and R5 to R7 (sweeps over sampled error draws).
+//
+//   bazel run --config=opt //field_placement:placement_sweep -- --r1
+//   bazel run --config=opt //field_placement:placement_sweep -- --modes
+//   bazel run --config=opt //field_placement:placement_sweep -- --baseline [--trace]
+//   bazel run --config=opt //field_placement:placement_sweep -- --sweep N [--seed S]
+//       [--unshaped] [--lead-in MM] [--clearance MM] [--threads K] [--each]
+//
+// Defaults: c = 1 mm, 3 mm lead-in, shaped moves, seed 1, 4 threads. The
+// draws are SampleDraw(seed, 0..N-1); the output does not depend on the
+// thread count (each draw is its own simulation). Exit 0, or 2 on a wrong
+// argument.
+#include <algorithm>
+#include <array>
+#include <atomic>
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <map>
+#include <string>
+#include <thread>
+#include <vector>
+
+#include "field_placement/joint_capture.h"
+#include "field_placement/placement_run.h"
+
+namespace fp = cell::field_placement;
+
+namespace {
+
+double Quantile(std::vector<double> v, double q) {
+  if (v.empty()) return 0;
+  std::sort(v.begin(), v.end());
+  const size_t i = static_cast<size_t>(std::min<double>(v.size() - 1, q * v.size()));
+  return v[i];
+}
+
+int R1() {
+  std::printf("R1: the joint alone (rigid neck and plain end, mu 0.3, offset along a face normal)\n");
+  std::printf("%-8s %-8s %-10s %-10s %-10s %-9s %-14s %-14s %s\n", "c_mm", "w_mm", "expect_mm",
+              "plus_mm", "minus_mm", "error_%", "pen_ok_mm", "pen_all_mm", "limit_c/4_mm");
+  for (double c : {0.0005, 0.001, 0.002}) {
+    for (double w : {0.0, 0.003}) {
+      const fp::Capture cap = fp::MeasureCapture(c, w);
+      const double expect = c / 2 + w;
+      const double worst = std::max(std::abs(cap.capture_plus - expect), std::abs(cap.capture_minus - expect));
+      std::printf("%-8.1f %-8.1f %-10.3f %-10.3f %-10.3f %-9.1f %-14.4f %-14.4f %.3f\n", c * 1e3, w * 1e3,
+                  expect * 1e3, cap.capture_plus * 1e3, cap.capture_minus * 1e3, 100 * worst / expect,
+                  cap.penetration * 1e3, cap.penetration_all * 1e3, c / 4 * 1e3);
+    }
+  }
+  return 0;
+}
+
+int Modes() {
+  std::printf("R2: modes from ring-downs (Hz)\n");
+  std::printf("bay first bending, clamped at hold_3/hold_7: %.3f (target 6.40 +-10%%)\n", fp::BayBendingHz());
+  std::printf("portal roll on tyres with the bay: %.3f (target 1.78 +-15%%)\n", fp::PortalRollHz());
+  std::printf("portal pitch on tyres with the bay: %.3f\n", fp::PortalPitchHz());
+  std::printf("portal bounce on tyres with the bay: %.3f\n", fp::PortalModeHz("tyre_z"));
+  std::printf("overhangs opposite, relative to the span: %.3f\n", fp::BayModeHz(true, false));
+  return 0;
+}
+
+void PrintPlacement(const char* label, const fp::Placement& p) {
+  std::printf("%s: counts %s%s%s, %.3f s arrival to release (+2.0 s one rivet as roll lock, not simulated)\n",
+              label, p.counts ? "yes" : "no", p.counts ? "" : ", gate ", p.gate.c_str(), p.seconds);
+  std::printf("  face gap %.3f mm (gate 0.43), hole spread 90 deg from contact %.3f mm, joint tilt %.3f deg,"
+              " roll %.3f deg (gate 0.40)\n",
+              p.face_gap_mm, p.hole_spread_mm, p.joint_tilt_deg, p.roll_error_deg);
+  std::printf("  far point to seat %.1f mm, saddle carries %.2f of the bay, neck tilt at arrival %.2f deg\n",
+              p.far_error_mm, p.saddle_share, p.neck_tilt_deg);
+  std::printf("  residual after P2: bay %.3f mm, portal roll %.3f mm, portal pitch %.3f mm at the joint;"
+              " penetration %.3f mm; peak axial joint force in P6 %.0f N\n",
+              p.bay_residual_mm, p.portal_residual_mm, p.pitch_residual_mm, p.penetration_mm, p.peak_axial_n);
+  std::printf("  peak force X3 %.0f X7 %.0f Z3 %.0f Z7 %.0f Y %.0f N, roll %.0f N m\n", p.peak_force[0],
+              p.peak_force[1], p.peak_force[2], p.peak_force[3], p.peak_force[4], p.peak_force[5]);
+  std::printf("  stroke X3 %.3f X7 %.3f Z3 %.3f Z7 %.3f Y %.3f m, roll %.2f deg\n", p.stroke[0],
+              p.stroke[1], p.stroke[2], p.stroke[3], p.stroke[4], p.stroke[5] * 57.29577951308232);
+}
+
+int Baseline(bool trace) {
+  fp::RunSettings rs;
+  rs.trace = trace;
+  const fp::Placement p = fp::RunPlacement(fp::Draw{}, rs);
+  PrintPlacement("R4 baseline (zero errors, c 1 mm, 3 mm lead-in, shaped)", p);
+  const double rest = p.phase_s[0] + p.phase_s[3] + p.phase_s[4] + p.phase_s[7] + p.phase_s[8];
+  std::printf("%-6s %-10s %-10s %s\n", "phase", "run104_s", "run100_s", "what");
+  const char* what[9] = {"sense", "coarse", "settle", "verify", "fine", "insert", "lower and unload",
+                         "fasten (roll lock)", "release"};
+  for (int i = 0; i < 9; ++i) std::printf("P%-5d %-10.3f %-10s %s\n", i + 1, p.phase_s[i], "", what[i]);
+  std::printf("%-6s %-10.3f %-10.3f\n", "P2", p.phase_s[1], 1.11);
+  std::printf("%-6s %-10.3f %-10.3f\n", "P3", p.phase_s[2], 0.359);
+  std::printf("%-6s %-10.3f %-10.3f\n", "P6", p.phase_s[5], 0.447);
+  std::printf("%-6s %-10.3f %-10.3f\n", "P7", p.phase_s[6], 0.200);
+  std::printf("%-6s %-10.3f %-10.3f %s\n", "rest", rest, 0.481, "P1+P4+P5+P8+P9");
+  std::printf("%-6s %-10.3f %-10.3f\n", "total", p.seconds, 2.60);
+  return p.counts ? 0 : 1;
+}
+
+int Sweep(int n, unsigned seed, bool shaped, double lead_in, double clearance, int threads, bool each) {
+  fp::RunSettings rs;
+  rs.shaped = shaped;
+  rs.model.lead_in = lead_in;
+  rs.model.clearance = clearance;
+  std::vector<fp::Placement> out(n);
+  std::atomic<int> next{0};
+  std::vector<std::thread> pool;
+  for (int k = 0; k < threads; ++k)
+    pool.emplace_back([&] {
+      for (int i = next++; i < n; i = next++) out[i] = fp::RunPlacement(fp::SampleDraw(seed, i), rs);
+    });
+  for (auto& t : pool) t.join();
+
+  std::vector<double> sec, sec_all, p3, bay_res, portal_res, pitch_res, spread, tilt;
+  std::array<std::vector<double>, 6> force, stroke;
+  std::map<std::string, int> gates;
+  double pen = 0, axial = 0;
+  for (int i = 0; i < n; ++i) {
+    const fp::Placement& p = out[i];
+    sec_all.push_back(p.seconds);
+    bay_res.push_back(p.bay_residual_mm);
+    portal_res.push_back(p.portal_residual_mm);
+    pitch_res.push_back(p.pitch_residual_mm);
+    pen = std::max(pen, p.penetration_mm);
+    for (int k = 0; k < 6; ++k) {
+      force[k].push_back(p.peak_force[k]);
+      stroke[k].push_back(p.stroke[k]);
+    }
+    if (p.counts) {
+      sec.push_back(p.seconds);
+      p3.push_back(p.phase_s[2]);
+      spread.push_back(p.hole_spread_mm);
+      tilt.push_back(p.joint_tilt_deg);
+      axial = std::max(axial, p.peak_axial_n);
+    } else {
+      ++gates[p.gate];
+    }
+    if (each) {
+      std::printf("draw %d: %s %.3f s gate '%s' bay %.3f portal %.3f mm, axial %.0f N; P1-P7", i,
+                  p.counts ? "counts" : "fails", p.seconds, p.gate.c_str(), p.bay_residual_mm,
+                  p.portal_residual_mm, p.peak_axial_n);
+      for (int k = 0; k < 7; ++k) std::printf(" %.3f", p.phase_s[k]);
+      std::printf("\n");
+    }
+  }
+  std::printf("sweep: seed %u, draws %d, c %.1f mm, lead-in %.1f mm, %s moves\n", seed, n, clearance * 1e3,
+              lead_in * 1e3, shaped ? "shaped" : "unshaped");
+  std::printf("counted %zu of %d: success %.1f %%\n", sec.size(), n, 100.0 * sec.size() / n);
+  std::printf("seconds per bay placed (arrival to release; +2.0 s rivet not simulated): median %.3f p95 %.3f max %.3f\n",
+              Quantile(sec, 0.5), Quantile(sec, 0.95), sec.empty() ? 0 : *std::max_element(sec.begin(), sec.end()));
+  std::printf("settle P3 of counted: median %.3f p95 %.3f s\n", Quantile(p3, 0.5), Quantile(p3, 0.95));
+  std::printf("residual vibration at the joint, 0.5 s after P2's command (all draws): bay median %.3f p95 %.3f mm; "
+              "portal roll median %.3f p95 %.3f mm; portal pitch median %.3f p95 %.3f mm\n",
+              Quantile(bay_res, 0.5), Quantile(bay_res, 0.95), Quantile(portal_res, 0.5), Quantile(portal_res, 0.95),
+              Quantile(pitch_res, 0.5), Quantile(pitch_res, 0.95));
+  std::printf("joint (counted): tilt median %.3f max %.3f deg; hole spread 90 deg from contact median %.3f max %.3f mm; "
+              "peak axial in P6 max %.0f N; penetration max (all) %.3f mm\n",
+              Quantile(tilt, 0.5), tilt.empty() ? 0 : *std::max_element(tilt.begin(), tilt.end()),
+              Quantile(spread, 0.5), spread.empty() ? 0 : *std::max_element(spread.begin(), spread.end()), axial, pen);
+  const char* axis[6] = {"X3", "X7", "Z3", "Z7", "Y", "roll"};
+  std::printf("%-5s %-13s %-13s %-13s %s\n", "axis", "stroke_p99", "stroke_max", "force_p99", "force_max");
+  for (int k = 0; k < 6; ++k)
+    std::printf("%-5s %-13.4f %-13.4f %-13.0f %.0f\n", axis[k], Quantile(stroke[k], 0.99),
+                *std::max_element(stroke[k].begin(), stroke[k].end()), Quantile(force[k], 0.99),
+                *std::max_element(force[k].begin(), force[k].end()));
+  std::printf("(stroke in m, roll in rad; force in N, roll in N m; X3/Z3 the cradle at hold_3)\n");
+  for (const auto& [gate, count] : gates) std::printf("failed at '%s': %d\n", gate.c_str(), count);
+  if (!gates.empty()) {
+    std::printf("failures:");
+    for (int i = 0; i < n; ++i)
+      if (!out[i].counts) std::printf(" %d(%s)", i, out[i].gate.c_str());
+    std::printf("\n");
+  }
+  return 0;
+}
+
+}  // namespace
+
+int main(int argc, char** argv) {
+  std::vector<std::string> args(argv + 1, argv + argc);
+  int n = -1, threads = 4;
+  unsigned seed = 1;
+  bool shaped = true, each = false, trace = false;
+  double lead_in = 0.003, clearance = 0.001;
+  std::string mode;
+  for (size_t i = 0; i < args.size(); ++i) {
+    const std::string& a = args[i];
+    const bool more = i + 1 < args.size();
+    if (a == "--r1" || a == "--modes" || a == "--baseline") mode = a;
+    else if (a == "--sweep" && more) { mode = a; n = std::atoi(args[++i].c_str()); }
+    else if (a == "--seed" && more) seed = static_cast<unsigned>(std::atoi(args[++i].c_str()));
+    else if (a == "--threads" && more) threads = std::max(1, std::atoi(args[++i].c_str()));
+    else if (a == "--lead-in" && more) lead_in = std::atof(args[++i].c_str()) / 1e3;
+    else if (a == "--clearance" && more) clearance = std::atof(args[++i].c_str()) / 1e3;
+    else if (a == "--unshaped") shaped = false;
+    else if (a == "--each") each = true;
+    else if (a == "--trace") trace = true;
+    else {
+      std::fprintf(stderr, "placement_sweep: unknown argument %s\n", a.c_str());
+      return 2;
+    }
+  }
+  if (mode == "--r1") return R1();
+  if (mode == "--modes") return Modes();
+  if (mode == "--baseline") return Baseline(trace);
+  if (mode == "--sweep" && n > 0) return Sweep(n, seed, shaped, lead_in, clearance, threads, each);
+  std::fprintf(stderr, "placement_sweep: --r1 | --modes | --baseline | --sweep N [options]\n");
+  return 2;
+}

@@ -1,0 +1,88 @@
+// The placement of run 104 run in MuJoCo: the scene of placement_model.h, a
+// sensor model in front of the controller of placement_control.h, the gates a
+// placement must pass, and the measures (seconds per phase, residual
+// vibration, forces and strokes per cradle axis). This file is the harness and
+// the scorer: it reads the simulation's truth to make sensor data and to judge
+// the gates; the controller never sees it (principle P3).
+//
+// Sensors (ours): the camera gives a frame every 10 ms, delivered 20 ms after
+// it is taken, with noise sigma 0.05 mm on the neck tip's position, 0.01 deg
+// on each of its angles and 0.5 mm on the saddle's seat; encoders exact; axis
+// forces with sigma 5 N.
+//
+// Before t = 0 (the arrival) the scene settles 1.0 s with the servos holding
+// the arrival's command and twenty times the damping, so that both bays sag
+// and the portal sinks on its tyres before the clock starts.
+//
+// Gates (a placement counts only when all hold):
+//   inserted (axial): at fastening (P8, the release instant) and 0.5 s after
+//     release, the end face's rim within 0.43 mm of the shoulder at its
+//     nearest point (the rivet holes' axial play, field.md, read as the
+//     plain end's depth). The insertion's force is capped by the controller.
+//     A seated joint carries the bays' bending moment and tilts to its
+//     clearance (c / 100 mm, 0.57 deg at c = 1 mm): the face then touches the
+//     shoulder on one side and opens r * tilt at 90 deg from it. That spread
+//     is measured and reported (hole_spread_mm), not gated (run 104's
+//     reading; see its report).
+//   roll: the bays' rivet holes within 0.40 deg in roll, at P8 and after;
+//   seated: at release every cradle axis under 150 N (unloaded); 0.5 s after,
+//     the new bay's far point within 5 mm of its seat and saddle B carrying
+//     at least a quarter of its weight;
+//   and the controller did not stop on a failure of its own.
+//
+// Draws: each error uniform within its bounds (ours: the bounds as given,
+// spread evenly), seeded by (seed, index) through src/portable_random.h.
+#ifndef FIELD_PLACEMENT_PLACEMENT_RUN_H_
+#define FIELD_PLACEMENT_PLACEMENT_RUN_H_
+
+#include <array>
+#include <cstdint>
+#include <string>
+
+#include "field_placement/placement_control.h"
+#include "field_placement/placement_model.h"
+
+namespace cell::field_placement {
+
+struct RunSettings {
+  ModelSettings model;
+  bool shaped = true;
+  bool trace = false;  // print a line of state every 50 ms to stderr
+};
+
+struct Placement {
+  bool counts = false;
+  std::string gate;  // the first gate that failed, or ""
+  std::array<double, kPhases> phase_s{};
+  double seconds = 0;           // arrival to release
+  double face_gap_mm = 0;      // nearest rim point to the shoulder, worse of P8 and after
+  double hole_spread_mm = 0;   // the rim's gap 90 deg from the contact, at P8
+  double joint_tilt_deg = 0;   // the bays' axes at the joint, at P8
+  double roll_error_deg = 0, far_error_mm = 0, saddle_share = 0;
+  double neck_tilt_deg = 0;     // the placed neck's pitch at arrival
+  double bay_residual_mm = 0;   // the near end's vibration about the bay's span after P2
+  double portal_residual_mm = 0;  // the portal's roll at the joint's height after P2
+  double pitch_residual_mm = 0;   // the portal's pitch at the joint (5.3 m out) after P2
+  double penetration_mm = 0;      // deepest joint contact
+  double peak_axial_n = 0;        // largest joint contact force along the axis
+  std::array<double, 6> peak_force{};  // N: X3 X7 Z3 Z7 Y, roll N m
+  std::array<double, 6> stroke{};      // m: X3 X7 Z3 Z7 Y, roll rad (largest |.|)
+};
+
+Draw SampleDraw(std::uint32_t seed, int index);
+
+Placement RunPlacement(const Draw& draw, const RunSettings& settings);
+
+// R2: the new bay's first bending frequency clamped at hold_3/hold_7 (Hz) and
+// the portal's roll frequency with the bay (Hz), each from a ring-down.
+double BayBendingHz();
+// The same ring-down with the tips pushed opposite ways and/or the near tip's
+// height read in the world (so that the portal's share shows).
+double BayModeHz(bool antisymmetric, bool world);
+double PortalRollHz();
+double PortalPitchHz();  // the portal's pitch on its tyres (the controller's 2nd shaper)
+double PortalModeHz(const char* tyre_joint);
+
+}  // namespace cell::field_placement
+
+#endif  // FIELD_PLACEMENT_PLACEMENT_RUN_H_

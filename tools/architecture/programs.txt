@@ -107,3 +107,4 @@ run_physics.chosen | //:run_physics | - | -
 torque_demand.chosen | //:torque_demand | - | -
 # clearance_dips: v25's committed plan at 0.005 s over its first 20 s.
 clearance_dips.v25_20s | //:clearance_dips | flat_rack_3_kr20_pin_arms_shared_ordered_fast_retreat_ma_split_paths_torque_clear_out_infeed_rail_mag_early_next_fill_pallet_near_borrowed_early 0.005 0 20 | re:^# wall_s (\S+)$
+placement_sweep.modes | //field_placement:placement_sweep | --modes | -

@@ -1,0 +1,250 @@
+// The placement scene as MuJoCo XML; see placement_model.h.
+#include "field_placement/placement_model.h"
+
+#include <cmath>
+#include <cstdarg>
+#include <cstdio>
+#include <string>
+#include <vector>
+
+#include "field_placement/joint_model.h"
+#include "field_placement/placement_math.h"
+
+namespace cell::field_placement {
+namespace {
+
+constexpr double kGravity = 9.81;
+constexpr double kMassPerMetre = kBayMass / kBayLength;  // 38.65 kg/m
+constexpr double kRollInertiaPerMetre = 13.0;  // nine modules 2.382 wide (ours)
+constexpr double kStructuralZeta = 0.02;       // bay bending (ours)
+constexpr double kTyreZeta = 0.05;             // (ours)
+constexpr double kCarriageMass[kAxes] = {100, 50, 50, 10, 10, 10};  // (ours)
+
+std::string Fmt(const char* format, ...) {
+  va_list args;
+  va_start(args, format);
+  va_list copy;
+  va_copy(copy, args);
+  const int n = std::vsnprintf(nullptr, 0, format, copy);
+  va_end(copy);
+  std::vector<char> buffer(static_cast<size_t>(n) + 1);
+  std::vsnprintf(buffer.data(), buffer.size(), format, args);
+  va_end(args);
+  return std::string(buffer.data(), static_cast<size_t>(n));
+}
+
+std::string QuatText(const Mat3& m) {
+  const auto q = ToQuat(m);
+  return Fmt("%.12f %.12f %.12f %.12f", q[0], q[1], q[2], q[3]);
+}
+
+// A link of a bay: mass and inertia of `length` metres whose centre is at
+// local y = centre, the CG 0.103 m above the axis.
+std::string LinkInertial(double centre, double length) {
+  const double m = kMassPerMetre * length;
+  const double bend = m * length * length / 12.0;
+  const double roll = kRollInertiaPerMetre * length;
+  return Fmt("<inertial pos=\"0 %.6f %.4f\" mass=\"%.4f\" diaginertia=\"%.4f %.4f %.4f\"/>\n",
+             centre, kBayCgHeight, m, bend, roll, bend + roll);
+}
+
+// Pitch and yaw hinges with the bending spring of `span` metres of tube.
+std::string BendHinges(const std::string& name, double span, double extra_pitch = 0.0) {
+  const double k = kBayEI / span;
+  const double omega = 2.0 * 3.14159265358979 * 6.4;
+  const double c = 2.0 * kStructuralZeta * k / omega;
+  return Fmt("<joint name=\"%s_p\" type=\"hinge\" axis=\"1 0 0\" stiffness=\"%.1f\" damping=\"%.2f\"/>\n"
+             "<joint name=\"%s_w\" type=\"hinge\" axis=\"0 0 1\" stiffness=\"%.1f\" damping=\"%.2f\"/>\n",
+             name.c_str(), k + extra_pitch, c, name.c_str(), k, c);
+}
+
+std::string Tube(const std::string& name, double y0, double y1) {
+  return Fmt("<geom name=\"%s\" type=\"cylinder\" size=\"%.4f %.5f\" pos=\"0 %.5f 0\" "
+             "zaxis=\"0 1 0\" mass=\"0\" contype=\"8\" conaffinity=\"4\" friction=\"0.3 0.005 0.0001\" "
+             "solref=\"0.002 1\"/>\n",
+             name.c_str(), kTubeRadius, (y1 - y0) / 2.0, (y0 + y1) / 2.0);
+}
+
+// A 90 deg V-block whose seat holds a tube's axis at `seat` (world).
+std::string Saddle(const std::string& name, Vec3 seat) {
+  std::string xml = Fmt("<site name=\"%s\" pos=\"%.6f %.6f %.6f\" size=\"0.01\"/>\n", name.c_str(),
+                        seat.x, seat.y, seat.z);
+  const double s = std::sqrt(0.5);
+  for (int side = -1; side <= 1; side += 2) {
+    // Contact point and the face's inward normal and upward direction.
+    const Vec3 contact = seat + Vec3{side * kTubeRadius * s, 0, -kTubeRadius * s};
+    const Vec3 normal{-side * s, 0, s};
+    const Vec3 up{side * s, 0, s};
+    const Vec3 centre = contact + 0.05 * up - 0.005 * normal;
+    // Box axes: x along `up`, y along the row, z = x cross y = -normal.
+    xml += Fmt("<geom name=\"%s_%s\" type=\"box\" size=\"0.1 0.15 0.005\" pos=\"%.6f %.6f %.6f\" "
+               "xyaxes=\"%.6f 0 %.6f 0 1 0\" contype=\"4\" conaffinity=\"8\" "
+               "friction=\"0.3 0.005 0.0001\" solref=\"0.002 1\" rgba=\"0.5 0.5 0.5 1\"/>\n",
+               name.c_str(), side < 0 ? "l" : "r", centre.x, centre.y, centre.z, up.x, up.z);
+  }
+  return xml;
+}
+
+}  // namespace
+
+AxisServo ServoOf(int axis) {
+  const double lever = 2.0 * kHoldHalfSpan * kHoldHalfSpan;  // two cradles at +-2.288
+  const double bay_turn = kBayMass * kBayLength * kBayLength / 12.0;
+  switch (axis) {
+    case 0: return {4e6, 6e4, 2500, kBayMass + 230};
+    case 1: return {4e6, 6e4, 6000, kBayMass + 130};
+    case 2: return {4e6, 6e4, 6000, kBayMass + 80};
+    case 3: return {4e6 * lever, 6e4 * lever, 3000 * 2 * kHoldHalfSpan, bay_turn};
+    case 4: return {4e6 * lever, 6e4 * lever, 3000 * 2 * kHoldHalfSpan, bay_turn};
+    default: return {2e5, 4e3, 1500, kRollInertiaPerMetre * kBayLength + kBayMass * 0.0106};
+  }
+}
+
+std::string PlacementXml(const Draw& draw, const ModelSettings& settings) {
+  const double seat_z = settings.pile_top + kSeatAboveTop;
+  const double c = settings.clearance;
+  const double w = settings.lead_in;
+  std::string xml =
+      "<mujoco model=\"placement\">\n"
+      "<option timestep=\"0.0005\" integrator=\"implicitfast\" cone=\"elliptic\"/>\n"
+      "<compiler angle=\"radian\" autolimits=\"true\"/>\n"
+      "<size memory=\"20M\"/>\n<asset>" +
+      NeckAssetXml("leadin", c, w) + "</asset>\n<worldbody>\n";
+
+  // Saddles.
+  const Vec3 seat_a{draw.pile_a_x, -kSaddleBeforeEnd + draw.pile_a_y, seat_z + draw.pile_a_z};
+  const Vec3 seat_b{draw.pile_b_x, kBayLength - kSaddleBeforeEnd + draw.pile_b_y,
+                    seat_z + draw.pile_b_z};
+  xml += Saddle("saddle_a", seat_a) + Saddle("saddle_b", seat_b);
+
+  // The placed bay: straight from its plain end through saddle A's seat.
+  const Vec3 plain{draw.prev_x, -kBayLength, seat_z + draw.prev_z};
+  const Vec3 line = seat_a - plain;
+  const double yaw = -std::atan2(line.x, line.y);
+  const double pitch = std::atan2(line.z, std::hypot(line.x, line.y));
+  const Mat3 placed_rot = Rz(yaw) * Rx(pitch) * Ry(draw.neck_roll);
+  // Pinned (k = 0) to clamped: k = u/(1-u) * 3EI/L (u = end_fixity < 1).
+  const double span = kBayLength - kSaddleBeforeEnd;
+  const double u = std::fmin(draw.end_fixity, 0.98);
+  const double k_end = u / (1.0 - u) * 3.0 * kBayEI / span;
+  xml += Fmt("<body name=\"placed0\" pos=\"%.6f %.6f %.6f\" quat=\"%s\">\n", plain.x, plain.y,
+             plain.z, QuatText(placed_rot).c_str());
+  xml += Fmt("<joint name=\"placed_end_p\" type=\"hinge\" axis=\"1 0 0\" stiffness=\"%.1f\" "
+             "damping=\"2000\"/>\n<joint name=\"placed_end_w\" type=\"hinge\" axis=\"0 0 1\" "
+             "damping=\"2000\"/>\n",
+             k_end);
+  const double first = (kBayLength - 1.0) / kPlacedLinks;
+  for (int i = 0; i < kPlacedLinks; ++i) {
+    if (i > 0) {
+      xml += Fmt("<body name=\"placed%d\" pos=\"0 %.6f 0\">\n", i, first);
+      xml += BendHinges(Fmt("placed%d", i), first);
+    }
+    xml += LinkInertial(first / 2.0, first);
+  }
+  // Last link, 1.0 m: saddle A 0.5 m from its end, then the neck.
+  xml += Fmt("<body name=\"placed_end\" pos=\"0 %.6f 0\">\n", first);
+  xml += BendHinges("placed_last", (first + 1.0) / 2.0);
+  xml += LinkInertial(0.5, 1.0);
+  xml += Tube("placed_tube", 0.2, 0.8);
+  xml += NeckGeomsXml("placed", 1.0, c, w, "leadin", "contype=\"1\" conaffinity=\"2\"");
+  xml += "<site name=\"shoulder\" pos=\"0 1.0 0\" size=\"0.005\"/>\n";
+  xml += Fmt("<site name=\"neck_tip\" pos=\"0 %.4f 0\" size=\"0.005\"/>\n", 1.0 + kNeckLength);
+  xml += "</body>\n";
+  for (int i = 0; i < kPlacedLinks; ++i) xml += "</body>\n";
+
+  // The portal and its carriage: the bay's centre over the portal's origin.
+  const Mat3 portal_rot = Rz(draw.heading) * Rx(draw.pitch);
+  const double centre_y = kNeckLength + kArrivalGap + kBayLength / 2.0;
+  const Vec3 portal_pos{draw.portal_x, centre_y + draw.portal_y, 0.0};
+  const double grip_h = seat_z + kArrivalRise;
+  const double held_mass = kPortalMass + kBayMass;
+  const double k_z = 4 * kTyreStiffness;
+  const double k_roll = k_z * kTrackHalf * kTrackHalf;
+  const double k_pitch = k_z * kWheelbaseHalf * kWheelbaseHalf;
+  const double i_roll = 2910 + kPortalMass * kPortalCg * kPortalCg + 1500;
+  const double i_pitch = 4926 + kPortalMass * kPortalCg * kPortalCg + 5000;
+  xml += Fmt("<body name=\"portal\" pos=\"%.6f %.6f 0\" quat=\"%s\">\n", portal_pos.x,
+             portal_pos.y, QuatText(portal_rot).c_str());
+  xml += Fmt("<joint name=\"tyre_z\" type=\"slide\" axis=\"0 0 1\" stiffness=\"%.1f\" "
+             "springref=\"%.6f\" damping=\"%.1f\"/>\n",
+             k_z, held_mass * kGravity / k_z, 2 * kTyreZeta * std::sqrt(k_z * held_mass));
+  xml += Fmt("<joint name=\"tyre_roll\" type=\"hinge\" axis=\"0 1 0\" stiffness=\"%.1f\" "
+             "damping=\"%.1f\"/>\n",
+             k_roll, 2 * kTyreZeta * std::sqrt(k_roll * i_roll));
+  xml += Fmt("<joint name=\"tyre_pitch\" type=\"hinge\" axis=\"1 0 0\" stiffness=\"%.1f\" "
+             "damping=\"%.1f\"/>\n",
+             k_pitch, 2 * kTyreZeta * std::sqrt(k_pitch * i_pitch));
+  xml += Fmt("<inertial pos=\"0 0 %.3f\" mass=\"%.1f\" diaginertia=\"4926 2910 5484\"/>\n",
+             kPortalCg, kPortalMass);
+  const char* names[kAxes] = {"car_y", "car_x", "car_z", "car_yaw", "car_pitch", "car_roll"};
+  const char* types[kAxes] = {"slide", "slide", "slide", "hinge", "hinge", "hinge"};
+  const char* axes[kAxes] = {"0 1 0", "1 0 0", "0 0 1", "0 0 1", "1 0 0", "0 1 0"};
+  for (int a = 0; a < kAxes; ++a) {
+    xml += Fmt("<body name=\"%s\" pos=\"0 0 %.6f\" gravcomp=\"1\">\n<joint name=\"%s\" "
+               "type=\"%s\" axis=\"%s\" range=\"-1 1\" limited=\"false\"/>\n"
+               "<inertial pos=\"0 0 0\" mass=\"%.1f\" diaginertia=\"1 1 1\"/>\n",
+               names[a], a == 0 ? grip_h : 0.0, names[a], types[a], axes[a], kCarriageMass[a]);
+  }
+  for (int a = 0; a < kAxes; ++a) xml += "</body>\n";
+  xml += "</body>\n";
+
+  // The new bay: its span's frame at the grip's place, then free.
+  const Vec3 grip = portal_pos + portal_rot * Vec3{0, 0, grip_h};
+  xml += Fmt("<body name=\"bay\" pos=\"%.6f %.6f %.6f\" quat=\"%s\">\n", grip.x, grip.y, grip.z,
+             QuatText(portal_rot).c_str());
+  xml += "<joint name=\"bay_x\" type=\"slide\" axis=\"1 0 0\"/>\n"
+         "<joint name=\"bay_y\" type=\"slide\" axis=\"0 1 0\"/>\n"
+         "<joint name=\"bay_z\" type=\"slide\" axis=\"0 0 1\"/>\n"
+         "<joint name=\"bay_yaw\" type=\"hinge\" axis=\"0 0 1\"/>\n"
+         "<joint name=\"bay_pitch\" type=\"hinge\" axis=\"1 0 0\"/>\n"
+         "<joint name=\"bay_roll\" type=\"hinge\" axis=\"0 1 0\"/>\n";
+  xml += LinkInertial(0.0, 2.0 * kHoldHalfSpan);
+  const double link = (kBayLength / 2.0 - kHoldHalfSpan) / kOverhangLinks;
+  for (int side = -1; side <= 1; side += 2) {
+    const std::string tag = side < 0 ? "near" : "far";
+    for (int i = 0; i < kOverhangLinks; ++i) {
+      xml += Fmt("<body name=\"%s%d\" pos=\"0 %.6f 0\">\n", tag.c_str(), i,
+                 i == 0 ? side * kHoldHalfSpan : side * link);
+      // Hencky chain: a link's spring spans one link, the clamp's half of one.
+      xml += BendHinges(Fmt("%s%d", tag.c_str(), i), i == 0 ? link / 2.0 : link);
+      xml += LinkInertial(side * link / 2.0, link);
+    }
+    if (side < 0) {
+      xml += BoreGeomsXml("bore", -link, "contype=\"2\" conaffinity=\"1\"");
+      xml += Fmt("<site name=\"end_face\" pos=\"0 %.6f 0\" size=\"0.005\"/>\n", -link);
+    } else {
+      const double local = kBayLength / 2.0 - kSaddleBeforeEnd - (kHoldHalfSpan + 3 * link);
+      xml += Tube("far_tube", 0.0, link);
+      xml += Fmt("<site name=\"far_point\" pos=\"0 %.6f 0\" size=\"0.005\"/>\n", local);
+    }
+    for (int i = 0; i < kOverhangLinks; ++i) xml += "</body>\n";
+  }
+  xml += "</body>\n</worldbody>\n";
+
+  xml += "<equality>\n<weld name=\"clamp\" body1=\"car_roll\" body2=\"bay\" "
+         "solref=\"0.002 1\"/>\n"
+         "<joint name=\"roll_lock\" joint1=\"bay_roll\" active=\"false\"/>\n</equality>\n";
+  xml += "<actuator>\n";
+  for (int a = 0; a < kAxes; ++a) {
+    const AxisServo s = ServoOf(a);
+    xml += Fmt("<general name=\"a%d\" joint=\"%s\" gainprm=\"%.1f\" biastype=\"affine\" "
+               "biasprm=\"0 %.1f %.1f\" forcerange=\"%.1f %.1f\"/>\n",
+               a, names[a], s.kp, -s.kp, -s.kv, -s.force_limit, s.force_limit);
+  }
+  xml += "</actuator>\n<sensor>\n"
+         "<framepos name=\"neck_pos\" objtype=\"site\" objname=\"neck_tip\" reftype=\"site\" "
+         "refname=\"end_face\"/>\n"
+         "<framequat name=\"neck_quat\" objtype=\"site\" objname=\"neck_tip\" reftype=\"site\" "
+         "refname=\"end_face\"/>\n"
+         "<framepos name=\"saddle_pos\" objtype=\"site\" objname=\"saddle_b\" reftype=\"site\" "
+         "refname=\"far_point\"/>\n";
+  for (int a = 0; a < kAxes; ++a) xml += Fmt("<jointpos name=\"q%d\" joint=\"%s\"/>\n", a, names[a]);
+  for (int a = 0; a < kAxes; ++a) xml += Fmt("<jointvel name=\"v%d\" joint=\"%s\"/>\n", a, names[a]);
+  xml += "<jointpos name=\"portal_pitch\" joint=\"tyre_pitch\"/>\n"
+         "<jointpos name=\"portal_roll\" joint=\"tyre_roll\"/>\n";
+  for (int a = 0; a < kAxes; ++a) xml += Fmt("<actuatorfrc name=\"f%d\" actuator=\"a%d\"/>\n", a, a);
+  xml += "</sensor>\n</mujoco>\n";
+  return xml;
+}
+
+}  // namespace cell::field_placement

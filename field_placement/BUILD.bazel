@@ -2,6 +2,7 @@
 # //interfaces and the groups of src/ that tools/architecture/deps.json allows
 # group field_placement, never another program's directory. Its targets are
 # private to it.
+load("@rules_cc//cc:cc_binary.bzl", "cc_binary")
 load("@rules_cc//cc:cc_library.bzl", "cc_library")
 load("@rules_cc//cc:cc_test.bzl", "cc_test")
 
@@ -14,12 +15,71 @@ cc_library(
     deps = ["//:profile"],
 )
 
+# The program's tests in one target (P4.googletest may not grow): row travel,
+# and run 104's R1 capture, R2 modes and R4 baseline placement in physics.
 cc_test(
-    name = "row_travel_test",
+    name = "field_placement_test",
     size = "small",
-    srcs = ["row_travel_test.cc"],
+    srcs = [
+        "placement_test.cc",
+        "row_travel_test.cc",
+    ],
     deps = [
+        ":placement_sim",
         ":row_travel",
         "@googletest//:gtest_main",
     ],
+)
+
+cc_library(
+    name = "joint_model",
+    srcs = ["joint_model.cc"],
+    hdrs = ["joint_model.h"],
+)
+
+cc_library(
+    name = "placement_model",
+    srcs = ["placement_model.cc"],
+    hdrs = [
+        "placement_math.h",
+        "placement_model.h",
+    ],
+    deps = [":joint_model"],
+)
+
+cc_library(
+    name = "placement_control",
+    srcs = ["placement_control.cc"],
+    hdrs = ["placement_control.h"],
+    deps = [
+        ":joint_model",
+        ":placement_model",
+    ],
+)
+
+cc_library(
+    name = "placement_sim",
+    srcs = [
+        "joint_capture.cc",
+        "placement_run.cc",
+    ],
+    hdrs = [
+        "joint_capture.h",
+        "placement_run.h",
+    ],
+    deps = [
+        ":joint_model",
+        ":placement_control",
+        ":placement_model",
+        "//:mj_handles",
+        "//:portable_random",
+        "@mujoco",
+    ],
+)
+
+# R1, R2, R4 and the sweeps of R5 to R7 (field_placement/placement_sweep.cc).
+cc_binary(
+    name = "placement_sweep",
+    srcs = ["placement_sweep.cc"],
+    deps = [":placement_sim"],
 )
