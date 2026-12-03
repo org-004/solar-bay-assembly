@@ -904,7 +904,7 @@
       "commit": "this",
       "title": "The rover cell, version 3: v2's pin work shared and its legs quicker",
       "direction": "rover-cell",
-      "status": "chosen",
+      "status": "superseded",
       "changed": "rover_cell_v2 with the same stations, parts and process times and another schedule (run 118): the swages of each stage's middle module shared by rail between the pin arms (swage_after_pins, borrowed_last), approaches and retreats at 0.5 m/s and 3.0 m/s^2 (approach_legs, new; retreat_legs) and path_tries 8; cycle_s 647.58 -> 556.67 s",
       "why": "On v2 each stage waited for the pin arm with two of its three modules (about 62 s a module) while the other pin arm stood idle, and approach and retreat legs ran at 0.25 m/s: run 118's account of v2's critical chain put pin work at 259 + 119 s of the bay's 647 s. Sharing the swages and quicker legs take it off the path without any new station.",
       "recording": "docs/evolution/v28.gif",
@@ -917,6 +917,26 @@
         "sha256": "72eb1d49bcbe662fd3fdf610a0f10adf8d30e58dcf249dea3c63fbe1bd8279f9"
       },
       "scores": "scores/rover_cell_v3.json"
+    },
+    {
+      "id": "v29",
+      "date": "2026-12-03",
+      "commit": "this",
+      "title": "The rover cell, version 4: a second module arm with v3's schedule",
+      "direction": "rover-cell",
+      "status": "chosen",
+      "changed": "rover_cell_v2_ma2 (run 125: a second KR 210, module_arm_a on platform a, sets every module; v2's module arm sets every rail) with rover_cell_v3's schedule opt-ins (swages shared, approach and retreat legs at 0.5 m/s, path_tries 8) and modules_while_bolting (new, run 130: the rail and bolt arms' moves planned with the modules set beside them); cycle_s 556.67 -> 536.72 s",
+      "why": "On v3 the module arm set all of a stage's rails before its first module (+180.8 s of placing on the path). With rails and modules split between two KR 210s the first module goes on once rails 0 and 1 are bolted; the pin arms, which bind every stage of the bound, start earlier: -19.95 s a bay, as the bound falls 255.44 -> 234.87 s.",
+      "recording": "docs/evolution/v29.gif",
+      "layout": {
+        "path": "layouts/rover_cell_v4.json",
+        "sha256": "d6c2d23bffc37c27c9e318d86dce9dd5c60986a3c5471a33165af442bd7687d4"
+      },
+      "plan": {
+        "path": "plans/rover_cell_v4.json",
+        "sha256": "7c46299f7fb44c1364488d4f43612688441c96bd089536722dfcfc8f6ed11a34"
+      },
+      "scores": "scores/rover_cell_v4.json"
     }
   ]
 }

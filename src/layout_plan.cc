@@ -16,6 +16,7 @@
 #include <cstdarg>
 #include <cstdio>
 #include <cstdlib>
+#include <map>
 #include <random>
 #include <set>
 #include <thread>
@@ -116,6 +117,30 @@ std::vector<size_t> MagazineModuleNeeds(const std::vector<BayStep>& steps, int m
     }
   }
   return out;
+}
+
+// modules_while_bolting (src/layout.h, run 130): the latest step of each
+// arm that the take of module m waits for: the bolts of rails m and m + 1
+// (modules_start "after_their_rails"), and, as an arm bolts in its order and
+// each bolt waits for its rail's set, the set of every rail that arm bolts
+// up to them. Places in `steps`.
+std::map<std::string, size_t> BesideModuleLatest(const std::vector<BayStep>& steps, int m) {
+  std::map<std::string, size_t> latest;
+  auto note = [&](size_t k) {
+    auto [it, fresh] = latest.emplace(steps[k].arm, k);
+    if (!fresh) it->second = std::max(it->second, k);
+  };
+  for (size_t k = 0; k < steps.size(); ++k) {
+    if (steps[k].kind != "strap_bolt" || (steps[k].index != m && steps[k].index != m + 1)) continue;
+    note(k);
+    for (size_t q = 0; q <= k; ++q) {
+      if (steps[q].arm != steps[k].arm || steps[q].kind != "strap_bolt") continue;
+      for (size_t r = 0; r < steps.size(); ++r) {
+        if (steps[r].kind == "rail_set" && steps[r].index == steps[q].index) note(r);
+      }
+    }
+  }
+  return latest;
 }
 
 bool IsHoleKind(const std::string& kind) {
@@ -395,7 +420,30 @@ bool Planner::Assemble() {
   const int per_bay = ModulesPerBay(report_);
   bool ok = true;
   // The bay after the arm's previous step, for a tool change or a return.
-  auto bay_after = [&](int a, const std::string& phase, int stage) {
+  // modules_while_bolting: an arm that sets or bolts rails and sets no
+  // module plans its moves of step si with every module that may be set
+  // while they run: those in the order of the modules before the first whose
+  // take waits for a step of this arm at si or later (BesideModuleLatest).
+  const std::vector<std::string> module_setters = ArmsDoing(layout_, {"module_take", "module_set"});
+  const std::vector<std::string> rail_workers = ArmsDoing(layout_, {"rail_set", "strap_bolt"});
+  auto beside = [&](int a, size_t si, Built* b) {
+    const std::string& arm = scene_->arm(a).use->name;
+    if (!layout_.modules_while_bolting ||
+        std::find(rail_workers.begin(), rail_workers.end(), arm) == rail_workers.end() ||
+        std::find(module_setters.begin(), module_setters.end(), arm) != module_setters.end()) {
+      return;
+    }
+    for (int m : ModuleOrder(layout_)) {
+      const std::map<std::string, size_t> latest = BesideModuleLatest(report_.steps, m);
+      auto it = latest.find(arm);
+      if (it != latest.end() && it->second >= si) break;
+      if (std::find(b->modules.begin(), b->modules.end(), m) == b->modules.end()) {
+        b->modules.push_back(m);
+      }
+    }
+    std::sort(b->modules.begin(), b->modules.end());
+  };
+  auto bay_after = [&](int a, const std::string& phase, int stage, size_t si) {
     Built b;
     b.on_pallets = pallet_total;
     if (now[a].last_wp != nullptr) {
@@ -409,6 +457,7 @@ bool Planner::Assemble() {
     const bool leader = std::find(leaders.begin(), leaders.end(),
                                   scene_->arm(a).use->name) != leaders.end();
     if (!leader) Lead(stage, phase, &b);
+    beside(a, si, &b);
     return BuiltInBay(b, bay_, per_bay);
   };
   auto add_move = [&](int a, Block& block, int block_index, const Config& to,
@@ -484,7 +533,7 @@ bool Planner::Assemble() {
       }
       double tp = 0.0;
       const int pi = static_cast<int>(blocks_.size());
-      add_move(a, park, pi, w, "wait", bay_after(a, magazine ? "rails" : st.phase, stage), tp);
+      add_move(a, park, pi, w, "wait", bay_after(a, magazine ? "rails" : st.phase, stage, si), tp);
       if (!park.segs.empty()) {
         blocks_.push_back(park);
         arm_blocks_[a].push_back(pi);
@@ -541,7 +590,7 @@ bool Planner::Assemble() {
                   st.what.c_str(), st.arm.c_str(), now[a].held.c_str()));
         ok = false;
       }
-      add_move(a, block, bi, target, label, bay_after(a, st.phase, stage), t);
+      add_move(a, block, bi, target, label, bay_after(a, st.phase, stage, si), t);
       if (st.kind == "tool_change") {
         push("work", now[a].tool, now[a].held, {target},
              scene_->arm(a).use->tool_change_s);
@@ -554,7 +603,7 @@ bool Planner::Assemble() {
         }
         if (!later) {
           add_move(a, block, bi, WaitPose(scene_->arm(a)), "wait",
-                   bay_after(a, st.phase, stage), t);
+                   bay_after(a, st.phase, stage, si), t);
         }
       }
       if (block.segs.empty()) continue;  // Already there.
@@ -666,6 +715,7 @@ bool Planner::Assemble() {
         }
         std::sort(built.modules.begin(), built.modules.end());
       }
+      beside(a, si, &built);
       Built narrow = built;  // Without the modules set after the hole's.
       narrow.modules.clear();
       for (int m : built.modules) {

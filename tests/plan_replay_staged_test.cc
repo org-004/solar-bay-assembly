@@ -45,13 +45,14 @@ namespace {
 // retreats at the layout's retreat_legs (v14, run 036); and the rover
 // cell's first plan, the rover replayed where it is (run 107), its plan
 // on the shared envelope's portal (run 115) and that cell with its pin work
-// shared and its legs quicker (run 118).
+// shared and its legs quicker (run 118), and that schedule on the cell with
+// a second module arm (run 130).
 const std::vector<std::string>& StagedNames() {
   static const std::vector<std::string> names = {
       "two_flat_racks_2_pin_arms", "two_flat_racks_2_pin_arms_balanced",
       "two_flat_racks_2_pin_arms_balanced_ordered",
       "two_flat_racks_2_pin_arms_balanced_ordered_fast_retreat", "rover_cell_v1",
-      "rover_cell_v2", "rover_cell_v3"};
+      "rover_cell_v2", "rover_cell_v3", "rover_cell_v4"};
   return names;
 }
 
@@ -142,7 +143,7 @@ const Committed& TheCommitted(const std::string& name) {
 std::string Short(int index) {
   static const char* const names[] = {"TwoPinArms", "Balanced", "BalancedOrdered",
                                         "BalancedOrderedFastRetreat", "RoverCellV1",
-                                        "RoverCellV2", "RoverCellV3"};
+                                        "RoverCellV2", "RoverCellV3", "RoverCellV4"};
   return names[index];
 }
 
@@ -303,6 +304,22 @@ void Put(Plan& p, int a, const std::string& kind, int step, double t0, double t1
   s.path = path;
   s.reason.clear();
   row = {wait, s, after};
+}
+
+// modules_while_bolting (src/layout.h, run 130) is opt-in: of the staged
+// layouts with a committed plan only the one whose rails and modules are set
+// by two arms (rover_cell_v4) carries it, so every other plan is as before.
+TEST(ModulesWhileBolting, OnlyTheCellWithTwoLeadersOptsIn) {
+  for (const std::string& name : StagedNames()) {
+    std::string why;
+    const std::optional<Layout> l =
+        LoadLayout(Dir("LAYOUT_DIR", "layouts") + "/" + name + ".json", &why);
+    ASSERT_TRUE(l.has_value()) << name << ": " << why;
+    const bool two_leaders =
+        ArmsDoing(*l, {"rail_set"}) != ArmsDoing(*l, {"module_set"});
+    EXPECT_EQ(l->modules_while_bolting, two_leaders) << name;
+    EXPECT_EQ(l->modules_while_bolting, name == "rover_cell_v4") << name;
+  }
 }
 
 TEST(MadeUp, AFineStagedBayHasNoFault) {

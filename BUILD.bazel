@@ -2465,6 +2465,7 @@ ONE_POSTURE_LAYOUTS = [
     "rover_cell_v3",
     "rover_cell_v2_ma2_follow",
     "rover_cell_v2_ma2_pin3",
+    "rover_cell_v4",
 ]
 
 [check_report(

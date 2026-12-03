@@ -31,6 +31,7 @@ python3 -I rover_cell/bound/layout_terms.py rover_cell/bound/rover_cell_v1.json 
 | `rover_cell_v2_ma2_follow.json`, `rover_cell_v2_ma2_pin3.json` | The two pin-arm levers on v2_ma2 (run 131, below), made as `rover_cell_v2_ma2.json`. |
 | `rover_cell_v2_ma2.json` | v2 with a second module arm (run 125, `layouts/rover_cell_v2_ma2.json`, not planned): v2's KR 210 sets the rails (group `rail_arm`), a second KR 210 on platform a sets the modules (group `module_arm`); v2's values otherwise, its stages and moves from `layout_terms.py` with v2's plan for `transfer_s`. |
 | `rover_cell_v3.json` | v2's file with v3's legs (run 118: approach and retreat legs at 0.5 m/s and 3.0 m/s^2) and plan; stages and moves from `layout_terms.py`. |
+| `rover_cell_v4.json` | v2_ma2's file with v3's legs (run 130: rails by one KR 210, modules by the other, approach and retreat legs at 0.5 m/s and 3.0 m/s^2) and v4's plan; stages and moves from `layout_terms.py`. |
 | `v25_gap.py` | Splits v25's committed plan (or the plan named) into the bound's categories (standard library only). |
 
 ## The bay and its precedence graph
@@ -272,6 +273,7 @@ checker's time model gives 140, `tools/time/account.py`), which no floor from di
 | `rover_cell_v3.json` with stages and moves (run 118: v2's schedule changed; planned 556.67 s) | 255.439 s, run 138: **267.242 s** | `stages`: 74.721 + 74.104 + 74.104 (each `group:module_arm`: head 0 + work 49.6-50.0 + moves 2.1-2.3 + tail 22.452 by the chain) + transfers 15.240 (was 70.786 + 70.170 + 70.170, each `group:pin_arms`) | 29.073 s | 238.169 s |
 | `rover_cell_v2_ma2_follow.json` (run 131: pin arms that follow the tube, modules 2 and 5's holes a stage later; not planned) | 237.029 s, run 138: **237.029 s** (unchanged) | `stages`: 52.181 + 60.222 + 80.312 (each `group:pin_arms`; stages 2 and 3 without a head) + transfers 15.240; a stage's last module's chain lies in the next stage | 29.073 s | 207.955 s |
 | `rover_cell_v2_ma2_pin3.json` (run 131: a third pin arm; not planned) | 211.849 s, run 138: **232.211 s** (−19.818 from v2_ma2; was −40.180) | `stages`: 62.812 + 57.363 (each `group:rail_arm`: head 0 + work 30.6-36.0 + moves 1.720 + tail 25.051 by the chain after its last rail) + 67.722 (`group:pin_arms`, stage 3 by two) + transfers 15.240 (was 52.181 + 47.632 + 67.722, each `group:pin_arms`) | 29.073 s | 203.138 s |
+| `rover_cell_v4.json` with stages and moves (run 130: v2_ma2 with v3's schedule; planned 536.72 s) | **234.873 s** with run 138's chain (−32.369 from v3's 267.242; the chain binds no stage: the pin arms' own work does, as on v2_ma2) | `stages`: 66.207 + 62.177 + 62.177 (each `group:pin_arms`: head 10.288 by the rail arm (stage 1) or 6.258 by the module arm + work 55.679 + moves 0.240) + transfers 15.240 | 29.073 s | 205.800 s |
 
 Run 138 put the module's chain into the graph (above); each file was re-derived with
 `cycle_bound` and `bound_test` pins every figure. No bound exceeds its plan: v25 216.080 of
