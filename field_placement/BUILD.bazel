@@ -48,6 +48,16 @@ cc_library(
 )
 
 cc_library(
+    name = "latch_model",
+    srcs = ["latch_model.cc"],
+    hdrs = ["latch_model.h"],
+    deps = [
+        ":joint_model",
+        ":placement_model",
+    ],
+)
+
+cc_library(
     name = "placement_control",
     srcs = ["placement_control.cc"],
     hdrs = ["placement_control.h"],
@@ -69,6 +79,7 @@ cc_library(
     ],
     deps = [
         ":joint_model",
+        ":latch_model",
         ":placement_control",
         ":placement_model",
         "//:mj_handles",

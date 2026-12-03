@@ -83,6 +83,20 @@ int Modes() {
   return 0;
 }
 
+// Run 119: the latch's figures of one placement.
+void PrintLatch(const fp::Placement& p) {
+  if (p.latch_snap_s == -1 && !p.latch_engaged && p.latch_cam_n == 0) return;  // no latch
+  std::printf("  latch: at its stop in the hole at %.3f s (truth), engaged at release %s, held %.1f s after %s%s;"
+              " check P8 %.3f s\n",
+              p.latch_snap_s, p.latch_engaged ? "yes" : "no", 2.0, p.latch_held ? "yes" : "no",
+              p.latch_stubbed ? ", STUBBED on the neck's end" : "", p.phase_s[7]);
+  std::printf("  latch: largest axial force in P6 %.0f N with the face %.1f mm from the shoulder; at release offset"
+              " %.3f mm of window %.3f mm, tip %.2f mm past the neck's surface (least after); pin load P7-P8 %.0f N,"
+              " release and after %.0f N%s\n",
+              p.latch_cam_n, p.latch_cam_gap_mm, p.latch_offset_mm, p.latch_window_mm, p.latch_depth_mm,
+              p.latch_pin_p7_n, p.latch_pin_release_n, p.latch_chamfer_loaded ? " (on the chamfer)" : "");
+}
+
 void PrintPlacement(const char* label, const fp::Placement& p) {
   std::printf("%s: counts %s%s%s, %.3f s arrival to release (+2.0 s one rivet as roll lock, not simulated)\n",
               label, p.counts ? "yes" : "no", p.counts ? "" : ", gate ", p.gate.c_str(), p.seconds);
@@ -106,6 +120,7 @@ void PrintPlacement(const char* label, const fp::Placement& p) {
               p.peak_stage[4] / 10, p.peak_stage[4] % 10, p.peak_stage[5] / 10, p.peak_stage[5] % 10);
   std::printf("  stroke X3 %.3f X7 %.3f Z3 %.3f Z7 %.3f Y %.3f m, roll %.2f deg\n", p.stroke[0],
               p.stroke[1], p.stroke[2], p.stroke[3], p.stroke[4], p.stroke[5] * 57.29577951308232);
+  PrintLatch(p);
 }
 
 // R1 (run 117): P6's peak net axial joint force against the seat speed, for
@@ -146,15 +161,25 @@ int SeatScan(fp::RunSettings rs, const fp::Draw& draw) {
 
 int Baseline(const fp::RunSettings& rs, const fp::Draw& draw) {
   const fp::Placement p = fp::RunPlacement(draw, rs);
-  PrintPlacement("R4 baseline (zero errors, c 1 mm, 3 mm lead-in, shaped)", p);
+  PrintPlacement(rs.latch ? "R4 baseline (zero errors, c 1 mm, 3 mm lead-in, shaped, latch)"
+                          : "R4 baseline (zero errors, c 1 mm, 3 mm lead-in, shaped, roll lock)", p);
+  // Run 119: the same without the latch (run 117's roll lock), beside it.
+  fp::RunSettings plain = rs;
+  plain.latch = false;
+  plain.trace = false;
+  plain.frames.clear();
+  const fp::Placement q = rs.latch ? fp::RunPlacement(draw, plain) : p;
   const double rest = p.phase_s[0] + p.phase_s[3] + p.phase_s[4] + p.phase_s[7] + p.phase_s[8];
   // Run 108's baseline (41986be) and run 100's floor terms, per phase.
   const double run108[9] = {0.060, 0.580, 1.079, 0.060, 0.000, 1.725, 1.406, 0.000, 0.000};
   const char* what[9] = {"sense", "coarse", "settle", "verify", "fine", "insert", "lower and unload",
-                         "fasten (roll lock)", "release"};
-  std::printf("%-6s %-10s %-10s %-10s %s\n", "phase", "this_s", "run108_s", "run100_s", "what");
+                         "fasten (latch: the check; else the roll lock)", "release"};
+  std::printf("%-6s %-10s %-10s %-10s %-10s %s\n", "phase", "this_s", "no_latch_s", "run108_s", "run100_s", "what");
   for (int i = 0; i < 9; ++i)
-    std::printf("P%-5d %-10.3f %-10.3f %-10s %s\n", i + 1, p.phase_s[i], run108[i], "", what[i]);
+    std::printf("P%-5d %-10.3f %-10.3f %-10.3f %-10s %s\n", i + 1, p.phase_s[i], q.phase_s[i], run108[i], "",
+                what[i]);
+  std::printf("%-6s %-10.3f %-10.3f %-10.3f %-10s %s\n", "total", p.seconds, q.seconds, 4.912, "",
+              q.counts ? "" : q.gate.c_str());
   std::printf("%-6s %-10.3f %-10.3f %-10.3f\n", "P2", p.phase_s[1], run108[1], 1.11);
   std::printf("%-6s %-10.3f %-10.3f %-10.3f\n", "P3", p.phase_s[2], run108[2], 0.359);
   std::printf("%-6s %-10.3f %-10.3f %-10.3f\n", "P6", p.phase_s[5], run108[5], 0.447);
@@ -164,6 +189,58 @@ int Baseline(const fp::RunSettings& rs, const fp::Draw& draw) {
   std::printf("%-6s %-10.3f %-10.3f %-10.3f %s\n", "rest", rest, 0.120, 0.481, "P1+P4+P5+P8+P9");
   std::printf("%-6s %-10.3f %-10.3f %-10.3f\n", "total", p.seconds, 4.912, 2.60);
   return p.counts ? 0 : 1;
+}
+
+// Run 119: the latch over the draws.
+void LatchSummary(const std::vector<fp::Placement>& out, const fp::LatchDesign& design) {
+  const int n = static_cast<int>(out.size());
+  int engaged = 0, held = 0, chamfer = 0, released = 0, stubbed = 0;
+  int cam_draw = 0, margin_draw = -1, depth_draw = -1, p7_draw = 0, rel_draw = 0;
+  std::vector<double> check, cam, margin;
+  for (int i = 0; i < n; ++i) {
+    const fp::Placement& p = out[i];
+    if (p.latch_stubbed) ++stubbed;
+    if (p.latch_cam_n > out[cam_draw].latch_cam_n) cam_draw = i;
+    cam.push_back(p.latch_cam_n);
+    if (p.latch_pin_p7_n > out[p7_draw].latch_pin_p7_n) p7_draw = i;
+    if (p.gate == "latch: not engaged" || p.counts || p.latch_engaged || p.latch_held) {
+      // released, or waited for the latch: the figures at release exist
+    }
+    if (p.latch_engaged) ++engaged;
+    if (p.counts) check.push_back(p.phase_s[7]);
+    if (p.seconds > 0 && p.phase_s[8] >= 0 && (p.counts || p.gate.rfind("latch: lost", 0) == 0 ||
+                                                p.gate.rfind("inserted", 0) == 0 || p.gate.rfind("roll", 0) == 0 ||
+                                                p.gate.rfind("seated", 0) == 0)) {
+      ++released;
+      if (p.latch_held) ++held;
+      if (p.latch_chamfer_loaded) ++chamfer;
+      margin.push_back(p.latch_window_mm - p.latch_offset_mm);
+      if (margin_draw < 0 || p.latch_window_mm - p.latch_offset_mm <
+                                 out[margin_draw].latch_window_mm - out[margin_draw].latch_offset_mm)
+        margin_draw = i;
+      if (depth_draw < 0 || p.latch_depth_mm < out[depth_draw].latch_depth_mm) depth_draw = i;
+      if (p.latch_pin_release_n > out[rel_draw].latch_pin_release_n) rel_draw = i;
+    }
+  }
+  std::printf("latch: engaged at release (truth) %d of %d (%.1f %%); released %d, held %.1f s after release %d;"
+              " stubbed on the neck's end %d\n",
+              engaged, n, 100.0 * engaged / n, released, 2.0, held, stubbed);
+  std::printf("latch: check P8 of counted median %.3f max %.3f s; largest axial force in P6 median %.0f max %.0f N"
+              " (draw %d, face %.1f mm from the shoulder)\n",
+              Quantile(check, 0.5), check.empty() ? 0 : *std::max_element(check.begin(), check.end()),
+              Quantile(cam, 0.5), out[cam_draw].latch_cam_n, cam_draw, out[cam_draw].latch_cam_gap_mm);
+  if (margin_draw >= 0) {
+    const fp::Placement& m = out[margin_draw];
+    const fp::Placement& dp = out[depth_draw];
+    std::printf("latch: window less offset at release median %.3f least %.3f mm (draw %d: offset %.3f of %.3f);"
+                " tip past the neck's surface least %.2f mm (draw %d; chamfer %.2f mm)\n",
+                Quantile(margin, 0.5), m.latch_window_mm - m.latch_offset_mm, margin_draw, m.latch_offset_mm,
+                m.latch_window_mm, dp.latch_depth_mm, depth_draw, design.ChamferLength() * 1e3);
+  }
+  std::printf("latch: pin load P7-P8 max %.0f N (draw %d); release to %.1f s after max %.0f N (draw %d), on the"
+              " chamfer in %d draws; allowable %.0f N in bearing, cam-out on the chamfer %.0f N\n",
+              out[p7_draw].latch_pin_p7_n, p7_draw, 2.0, out[rel_draw].latch_pin_release_n, rel_draw, chamfer,
+              design.allowable, design.CamOutLoad());
 }
 
 int Sweep(int n, unsigned seed, const fp::RunSettings& rs, int threads, bool each) {
@@ -257,6 +334,7 @@ int Sweep(int n, unsigned seed, const fp::RunSettings& rs, int threads, bool eac
                 *std::max_element(force[k].begin(), force[k].end()), out[force_draw[k]].peak_stage[k] / 10,
                 out[force_draw[k]].peak_stage[k] % 10, force_draw[k]);
   std::printf("(stroke in m, roll in rad; force in N, roll in N m; X3/Z3 the cradle at hold_3)\n");
+  if (rs.latch) LatchSummary(out, rs.latch_design);
   for (const auto& [gate, count] : gates) std::printf("failed at '%s': %d\n", gate.c_str(), count);
   if (!gates.empty()) {
     std::printf("failures:");
@@ -331,6 +409,11 @@ int main(int argc, char** argv) {
     else if (a == "--dt" && more) rs.model.timestep = RealArg(args[++i]) / 1e3;
     else if (a == "--stabilised") rs.stabilised = true;
     else if (a == "--each") each = true;
+    else if (a == "--no-latch") rs.latch = false;
+    else if (a == "--chamfer" && more) rs.latch_design.chamfer = RealArg(args[++i]) * 0.017453292519943295;
+    else if (a == "--tip" && more) rs.latch_design.tip_d = RealArg(args[++i]) / 1e3;
+    else if (a == "--preload" && more) rs.latch_design.preload = RealArg(args[++i]);
+    else if (a == "--projection" && more) rs.latch_design.projection = RealArg(args[++i]) / 1e3;
     else if (a == "--trace") rs.trace = true;
     else if (a == "--frames" && more) rs.frames = args[++i];
     else {

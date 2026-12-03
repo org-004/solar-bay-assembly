@@ -91,7 +91,12 @@
 //      0.8 kUnloaded (kUnloaded 150 N, ours) for 25 ms. From P7 on, the Y axis
 //      holds kSeatHold against the shoulder.
 //   P8 fasten: the roll lock, an ideal clamp engaged by the harness (one
-//      rivet, reported beside the measure, not simulated).
+//      rivet, reported beside the measure, not simulated). Run 119, with
+//      `latch`: the spring latch of latch_model.h fastens the bays as P6
+//      seats them; P8 is the check that it did: release waits until the
+//      camera sees the pin at its stop (kLatchFrames frames in a row within
+//      latch_seen), and a pin not seen there within kLatchWait is a failure,
+//      "latch: not engaged". The harness then engages no roll lock.
 //   P9 release: the clamp opens (instant in the model).
 //
 // Ours (run 108): kInsertSet 600 N, the three speeds of P6, junction_speed, kEntryGap,
@@ -137,12 +142,15 @@ inline constexpr double kEntryGap = 0.002;     // m, P6's approach stops this sh
 inline constexpr double kSeatHold = 100;       // N, Y against the shoulder from P7 (ours)
 inline constexpr double kUnloaded = 150;       // N per cradle axis (ours)
 inline constexpr double kSettleWindow = 0.30;  // s (ours)
+inline constexpr int kLatchFrames = 2;         // run 119 (ours)
+inline constexpr double kLatchWait = 0.5;      // s, run 119 (ours)
 
 struct CameraFrame {
   double stamp = 0;  // s, when it was taken
   Vec3 neck;         // neck tip in the end-face frame
   Mat3 neck_rot = Identity();
   Vec3 saddle;       // seat in the far point's frame
+  double pin = 0;    // run 119: the latch pin's distance from its stop (its knob), m
 };
 
 struct AxisReading {
@@ -181,6 +189,11 @@ struct ControlSettings {
   double lower_accel = 0.4;
   double clearance = 0.001;
   double lead_in = 0.003;
+  // Run 119: the latch is fastened before release; P8 waits until the camera
+  // sees its pin within latch_seen of its stop in kLatchFrames frames in a
+  // row, or fails after kLatchWait.
+  bool latch = false;
+  double latch_seen = 0.0002;  // m (ours)
   double carriage_height = 1.79;  // m, the carriage's axes over the ground (machine)
 };
 
@@ -237,6 +250,8 @@ class PlacementController {
   bool Average(double since, int count, CameraFrame* out) const;
   bool NeedsFine(const CameraFrame& sense) const;
   void Enter(int phase, double t);
+  // P7's unloading admittance, one step; whether every cradle is unloaded.
+  bool Admit();
 
   ControlSettings settings_;
   double tol_settle_ = 0, tol_fine_ = 0;

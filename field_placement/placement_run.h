@@ -43,6 +43,7 @@
 #include <cstdint>
 #include <string>
 
+#include "field_placement/latch_model.h"
 #include "field_placement/placement_control.h"
 #include "field_placement/placement_model.h"
 
@@ -64,6 +65,10 @@ struct RunSettings {
   int approach_modes = kModeOverhang;                       // P6 (run 117)
   double lower_overshoot = 0.0, admittance_scale = 0.75;              // P7 (run 117)
   double lower_accel = 0.4;                                            // P7 (ours)
+  // Run 119: the spring latch of latch_model.h fastens the bays (P8 checks
+  // it); false: run 117's ideal roll lock at release.
+  bool latch = true;
+  LatchDesign latch_design;
   bool trace = false;  // print a line of state every 50 ms to stderr
   std::string frames;  // when set, a CSV of points in the side view every 40 ms to this file
 };
@@ -92,6 +97,19 @@ struct Placement {
   std::array<double, 6> peak_force{};  // N: X3 X7 Z3 Z7 Y, roll N m
   std::array<int, 6> peak_stage{};     // 10 * phase + step of each peak
   std::array<double, 6> stroke{};      // m: X3 X7 Z3 Z7 Y, roll rad (largest |.|)
+  // Run 119, the latch (zero without it).
+  double latch_snap_s = -1;      // when its pin first reached its stop in the neck's hole (truth)
+  bool latch_engaged = false;    // at its stop in the hole at release (truth)
+  bool latch_held = false;       // still there kLatchHold after release
+  bool latch_stubbed = false;    // its tip met the neck's end below the lead-in
+  double latch_cam_n = 0;        // its largest force along the axis in P6 (the lead-in, the neck, the hole)
+  double latch_cam_gap_mm = 0;   // the face's distance from the shoulder then
+  double latch_offset_mm = 0;    // the pin's axis from the neck hole's centre at release
+  double latch_window_mm = 0;    // the offset its diameter at the neck's surface allows there
+  double latch_depth_mm = 0;     // the pin's tip past the neck's surface, least from release on
+  double latch_pin_p7_n = 0;     // the pin's largest load on a hole's wall or edge, P7 and P8
+  double latch_pin_release_n = 0;  // the same from release to kLatchHold after
+  bool latch_chamfer_loaded = false;  // a load after release on the chamfer, not the diameter
 };
 
 Draw SampleDraw(std::uint32_t seed, int index);

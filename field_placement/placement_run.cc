@@ -32,6 +32,17 @@ constexpr double kPreRoll = 1.0;
 constexpr double kAfterRelease = 0.5;
 constexpr double kGiveUp = 25.0;
 constexpr double kResidualWindow = 0.5;
+// Run 119, the latch's holes per draw: the BOM 1/2 in hole's range (pub, 109),
+// each hole's centre within +-0.5 mm along the tube and +-0.25 deg around it
+// of nominal (ours: punched or drilled on a CNC line), the pin's axis within
+// +-0.1 mm of its hole's centre as the cell places the plunger (ours).
+constexpr double kLatchHoleMin = 0.546 * 0.0254, kLatchHoleMax = 0.581 * 0.0254;
+constexpr double kLatchHoleAlong = 0.0005;
+constexpr double kLatchHoleAngle = 0.25 * kDeg;
+constexpr double kLatchPinPlace = 0.0001;
+// Run 119: the sensor and the hold after release (ours).
+constexpr double kPinSigma = 0.00005;  // the camera's reading of the knob, m
+constexpr double kLatchHold = 2.0;     // s after release the latch is watched
 
 ModelPtr Compile(const std::string& xml) {
   char error[1000] = "";
@@ -142,6 +153,12 @@ Draw SampleDraw(std::uint32_t seed, int index) {
   d.pile_b_z = u(0.02);
   d.neck_roll = u(5.0 * kDeg);
   d.end_fixity = UniformReal(rng, 0.0, 0.95);
+  // Run 119 (drawn after the rest, so that run 117's draws are unchanged).
+  d.neck_hole_d = UniformReal(rng, kLatchHoleMin, kLatchHoleMax);
+  d.neck_hole_x = u(kTubeRadius * kLatchHoleAngle);
+  d.neck_hole_y = u(kLatchHoleAlong);
+  d.pin_x = u(kTubeRadius * kLatchHoleAngle) + u(kLatchPinPlace);
+  d.pin_y = u(kLatchHoleAlong) + u(kLatchPinPlace);
   return d;
 }
 
@@ -184,6 +201,8 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
 
   std::mt19937 noise(0x5eed + static_cast<std::uint32_t>(std::abs(draw.portal_x) * 1e7));
   NormalDraw normal(0.0, 1.0);
+  std::mt19937 pin_noise(0x1a7c + static_cast<std::uint32_t>(std::abs(draw.portal_x) * 1e7));
+  NormalDraw pin_normal(0.0, 1.0);  // run 119: its own, so that the other sensors read as without it
   const double pitch_arrival = d->sensordata[a_pitch], roll_arrival = d->sensordata[a_roll];
   ControlSettings cs;
   cs.carriage_height = ArrivalGripHeight(draw, settings.model);
@@ -206,7 +225,9 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
   cs.admittance_scale = settings.admittance_scale;
   cs.clearance = settings.model.clearance;
   cs.lead_in = settings.model.lead_in;
+  cs.latch = settings.latch;
   PlacementController controller(cs);
+  Latch latch(settings.latch_design, draw, settings.model.clearance, settings.model.lead_in);
   std::deque<std::pair<double, CameraFrame>> pending;
   // The controller steps every kControlStep; the physics in `substeps` steps
   // of the model's time step between (run 117: 0.05 ms for the axial chain).
@@ -219,6 +240,27 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
   const double joint_height = SitePos(d, s_end).z;
   bool released_unloaded = true;
   JointState at_fastening;
+  // The gates' state kAfterRelease after release (run 119: the latch's runs
+  // go on to kLatchHold after it).
+  JointState after;
+  double far_after = 0, saddle_up = 0;
+  bool after_taken = false;
+  auto take_after = [&] {
+    after_taken = true;
+    after = MeasureJoint(d, s_end, s_shoulder, s_neck);
+    far_after = std::abs(SitePos(d, s_far).z - SitePos(d, s_seat).z) * 1e3;
+    for (int c = 0; c < d->ncon; ++c) {
+      const mjContact& con = d->contact[c];
+      const bool hit = (con.geom[0] == g_far || con.geom[1] == g_far) &&
+                       (con.geom[0] == g_sl || con.geom[1] == g_sl || con.geom[0] == g_sr ||
+                        con.geom[1] == g_sr);
+      if (!hit) continue;
+      double local[6];
+      mj_contactForce(m, d, c, local);
+      saddle_up +=
+          std::abs(con.frame[2] * local[0] + con.frame[5] * local[1] + con.frame[8] * local[2]);
+    }
+  };
 
   // The side view's points (Y, Z) for a recording: the bays' bodies, the
   // joint's sites, the saddles and the portal.
@@ -253,7 +295,10 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
         std::fprintf(frames, ",%.5f,%.5f", d->site_xpos[3 * k + 1], d->site_xpos[3 * k + 2]);
       std::fprintf(frames, "\n");
     }
-    if (t > kGiveUp || (t_release >= 0 && t > t_release + kAfterRelease)) break;
+    if (t_release >= 0 && t > t_release + kAfterRelease && !after_taken) take_after();
+    if (t > kGiveUp ||
+        (t_release >= 0 && t > t_release + (settings.latch ? kLatchHold : kAfterRelease)))
+      break;
     if (step % frame_steps == 0) {
       CameraFrame f;
       f.stamp = t;
@@ -266,6 +311,7 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
       const double* s = d->sensordata + a_seat;
       f.saddle = {s[0] + kSaddleSigma * normal(noise), s[1] + kSaddleSigma * normal(noise),
                   s[2] + kSaddleSigma * normal(noise)};
+      if (settings.latch) f.pin = latch.depression() + kPinSigma * pin_normal(pin_noise);
       pending.push_back({t + kLatency, f});
     }
     std::vector<CameraFrame> delivered;
@@ -288,7 +334,11 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
     if (controller.release_requested() && t_release < 0) {
       t_release = t;
       m->eq_data[e_lock * mjNEQDATA] = d->qpos[m->jnt_qposadr[j_roll]];
-      d->eq_active[e_lock] = 1;
+      if (!settings.latch) d->eq_active[e_lock] = 1;  // run 119: the latch holds instead
+      out.latch_engaged = latch.engaged(1e-4);
+      out.latch_offset_mm = 1e3 * latch.offset();
+      out.latch_window_mm = 1e3 * latch.window();
+      out.latch_depth_mm = 1e3 * latch.depth();
       d->eq_active[e_clamp] = 0;
       at_fastening = MeasureJoint(d, s_end, s_shoulder, s_neck);
       const double* f = d->actuator_force;
@@ -308,8 +358,39 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
       std::fprintf(stderr, " est %.0f", controller.insert_force());
       std::fprintf(stderr, " ctrl %.4f %.4f %.4f | sh %.4f %.4f %.4f pp %.5f far %.4f\n", ctrl[0], ctrl[2], ctrl[4], sh.x, sh.y, sh.z, d->qpos[m->jnt_qposadr[Id(m, mjOBJ_JOINT, "tyre_pitch")]],
                    SitePos(d, s_far).z - SitePos(d, s_seat).z);
+      if (settings.latch)
+        std::fprintf(stderr, "  latch z %.3f mm in_hole %d axial %.0f N lateral %.0f N offset %.3f mm depth %.3f mm\n",
+                     1e3 * latch.depression(), latch.in_hole() ? 1 : 0, latch.axial(), latch.lateral(),
+                     1e3 * latch.offset(), 1e3 * latch.depth());
     }
     for (int sub = 0; sub < substeps; ++sub) {
+    // Run 119: the latch's force between the plain end and the neck.
+    double latch_axial = 0;
+    if (settings.latch) {
+      std::fill(d->qfrc_applied, d->qfrc_applied + m->nv, 0.0);
+      Vec3 at;
+      const Vec3 f = latch.Step(SiteRot(d, s_end), SitePos(d, s_end), SiteRot(d, s_shoulder),
+                                SitePos(d, s_shoulder), m->opt.timestep, &at);
+      double fv[3] = {f.x, f.y, f.z}, nf[3] = {-f.x, -f.y, -f.z}, zero[3] = {0, 0, 0};
+      double pt[3] = {at.x, at.y, at.z};
+      mj_applyFT(m, d, fv, zero, pt, b_tip, d->qfrc_applied);
+      mj_applyFT(m, d, nf, zero, pt, b_placed, d->qfrc_applied);
+      latch_axial = latch.axial();
+      const int phase = controller.phase();
+      if (phase == 6 && std::abs(latch_axial) > out.latch_cam_n) {
+        out.latch_cam_n = std::abs(latch_axial);
+        out.latch_cam_gap_mm =
+            -1e3 * (Transpose(SiteRot(d, s_end)) * (SitePos(d, s_shoulder) - SitePos(d, s_end))).y;
+      }
+      if (out.latch_snap_s < 0 && latch.engaged(1e-4)) out.latch_snap_s = d->time;
+      if (latch.stubbed()) out.latch_stubbed = true;
+      if (t_release < 0 && phase >= 7) out.latch_pin_p7_n = std::max(out.latch_pin_p7_n, latch.lateral());
+      if (t_release >= 0) {
+        out.latch_pin_release_n = std::max(out.latch_pin_release_n, latch.lateral());
+        if (latch.lateral() > 0 && !latch.bearing()) out.latch_chamfer_loaded = true;
+        out.latch_depth_mm = std::min(out.latch_depth_mm, 1e3 * latch.depth());
+      }
+    }
     mj_step(m, d);
 
     // Truth: forces and strokes per cradle axis.
@@ -332,8 +413,8 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
         out.stroke[k] = std::max(out.stroke[k], std::abs(stroke[k]));
       }
     }
-    // Truth: the joint's contacts.
-    double net_axial = 0;
+    // Truth: the joint's contacts (and the latch's force, run 119).
+    double net_axial = t_release < 0 ? latch_axial : 0.0;
     for (int c = 0; c < d->ncon; ++c) {
       const mjContact& con = d->contact[c];
       const int b1 = m->geom_bodyid[con.geom[0]], b2 = m->geom_bodyid[con.geom[1]];
@@ -403,24 +484,14 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
   if (hi_pitch > lo_pitch) out.pitch_residual_mm = 500 * (hi_pitch - lo_pitch) * kBayLength / 2.0;
 
   // Gates.
-  const JointState after = MeasureJoint(d, s_end, s_shoulder, s_neck);
+  if (!after_taken) take_after();
   out.face_gap_mm = 1e3 * std::max(at_fastening.gap_min, after.gap_min);
   out.hole_spread_mm = 1e3 * (at_fastening.gap_side - at_fastening.gap_min);
   out.joint_tilt_deg = at_fastening.tilt / kDeg;
   out.roll_error_deg =
       std::max(std::abs(at_fastening.roll), std::abs(after.roll)) / kDeg;
-  out.far_error_mm = std::abs(SitePos(d, s_far).z - SitePos(d, s_seat).z) * 1e3;
-  double saddle_up = 0;
-  for (int c = 0; c < d->ncon; ++c) {
-    const mjContact& con = d->contact[c];
-    const bool hit = (con.geom[0] == g_far || con.geom[1] == g_far) &&
-                     (con.geom[0] == g_sl || con.geom[1] == g_sl || con.geom[0] == g_sr ||
-                      con.geom[1] == g_sr);
-    if (!hit) continue;
-    double local[6];
-    mj_contactForce(m, d, c, local);
-    saddle_up += std::abs(con.frame[2] * local[0] + con.frame[5] * local[1] + con.frame[8] * local[2]);
-  }
+  out.far_error_mm = far_after;
+  out.latch_held = settings.latch && latch.engaged(1e-4);
   out.saddle_share = saddle_up / (kBayMass * 9.81);
   if (controller.failed()) out.gate = controller.failure();
   else if (t_release < 0) out.gate = "no release";
@@ -428,6 +499,8 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
   else if (std::abs(out.roll_error_deg) > 0.40) out.gate = "roll";
   else if (!released_unloaded) out.gate = "seated: cradles loaded";
   else if (out.far_error_mm > 5.0 || out.saddle_share < 0.25) out.gate = "seated: saddle";
+  else if (settings.latch && out.latch_stubbed) out.gate = "latch: stubbed on the neck's end";
+  else if (settings.latch && !out.latch_held) out.gate = "latch: lost after release";
   out.counts = out.gate.empty();
   return out;
 }

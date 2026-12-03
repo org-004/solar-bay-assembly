@@ -96,6 +96,21 @@ PlacementController::PlacementController(const ControlSettings& settings) : sett
   tol_fine_ = 0.4 * capture;
 }
 
+bool PlacementController::Admit() {
+  for (int a = 1; a <= 4; ++a) {
+    const double want = std::clamp(-force_lp_[a] / (kAdmittance[a] * settings_.admittance_scale),
+                                   -kAdmitSpeed[a], kAdmitSpeed[a]);
+    const double dv = std::clamp(want - admit_v_[a], -kAccel[a] * kStep, kAccel[a] * kStep);
+    admit_v_[a] += dv;
+    hold_[a] += admit_v_[a] * kStep;
+  }
+  const double l = kHoldHalfSpan;
+  const auto& f = force_lp_;
+  const double z3 = (f[2] - f[4] / l) / 2, z7 = (f[2] + f[4] / l) / 2;
+  const double x3 = (f[1] + f[3] / l) / 2, x7 = (f[1] - f[3] / l) / 2;
+  return std::max({std::abs(z3), std::abs(z7), std::abs(x3), std::abs(x7)}) < 0.8 * kUnloaded;
+}
+
 void PlacementController::Enter(int phase, double t) {
   seconds_[phase_ - 1] += t - phase_start_;
   phase_ = phase;
@@ -452,29 +467,35 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
           unloaded_steps_ = 0;
           std::fill(std::begin(admit_v_), std::end(admit_v_), 0.0);
         } else if (sub_ == 2) {
-          for (int a = 1; a <= 4; ++a) {
-            const double want =
-                std::clamp(-force_lp_[a] / (kAdmittance[a] * settings_.admittance_scale),
-                           -kAdmitSpeed[a], kAdmitSpeed[a]);
-            const double dv = std::clamp(want - admit_v_[a], -kAccel[a] * kStep, kAccel[a] * kStep);
-            admit_v_[a] += dv;
-            hold_[a] += admit_v_[a] * kStep;
-          }
-          const double l = kHoldHalfSpan;
-          const auto& f = force_lp_;
-          const double z3 = (f[2] - f[4] / l) / 2, z7 = (f[2] + f[4] / l) / 2;
-          const double x3 = (f[1] + f[3] / l) / 2, x7 = (f[1] - f[3] / l) / 2;
-          const bool low =
-              std::max({std::abs(z3), std::abs(z7), std::abs(x3), std::abs(x7)}) < 0.8 * kUnloaded;
-          unloaded_steps_ = low ? unloaded_steps_ + 1 : 0;
+          unloaded_steps_ = Admit() ? unloaded_steps_ + 1 : 0;
           if (unloaded_steps_ >= 50) {
             Enter(8, t);
-            Enter(9, t);
-            Enter(9, t);
-            release_ = true;
+            if (!settings_.latch) {
+              Enter(9, t);
+              Enter(9, t);
+              release_ = true;
+            }
           }
         }
         break;
+      case 8: {
+        // Run 119: release once the latch's pin is seen at its stop; the
+        // admittance goes on meanwhile.
+        Admit();
+        int seen = 0;
+        for (auto f = frames_.rbegin(); f != frames_.rend() && seen < kLatchFrames; ++f) {
+          if (f->pin > settings_.latch_seen) break;
+          ++seen;
+        }
+        if (seen >= kLatchFrames) {
+          Enter(9, t);
+          Enter(9, t);
+          release_ = true;
+        } else if (t - phase_start_ > kLatchWait) {
+          failure_ = "latch: not engaged";
+        }
+        break;
+      }
       default:
         break;
     }
@@ -493,7 +514,7 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
   if (phase_ == 6) {
     for (int i = 0; i < 3; ++i) ctrl[i] += ServoOf(i).kv * feed[i] / ServoOf(i).kp;
   }
-  if (phase_ == 7 && sub_ == 2) {
+  if ((phase_ == 7 && sub_ == 2) || phase_ == 8) {
     for (int i = 1; i <= 4; ++i) ctrl[i] = hold_[i] + ServoOf(i).kv * admit_v_[i] / ServoOf(i).kp;
   }
   if (!release_) {
