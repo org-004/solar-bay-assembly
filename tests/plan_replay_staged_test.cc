@@ -142,7 +142,7 @@ const Committed& TheCommitted(const std::string& name) {
 std::string Short(int index) {
   static const char* const names[] = {"TwoPinArms", "Balanced", "BalancedOrdered",
                                         "BalancedOrderedFastRetreat", "RoverCellV1",
-                                        "RoverCellV2"};
+                                        "RoverCellV2", "RoverCellV3"};
   return names[index];
 }
 
