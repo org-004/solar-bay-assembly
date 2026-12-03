@@ -18,8 +18,11 @@ Adaptations (each a candidate of its own when it changes the cell):
             of the same base and poses (SUBSTITUTES), one candidate per choice
   end_frames, misalign_m, margins: written as they are; templates built for
             wider margins (run 101) are tried when the set's margins need them
-Not adapted (the set stays open with the field named): port sides, the tube's
-rack, staging off, more arms than max_arms, a pin arm the set does not list
+  ways      tubes_in -Y with bays_out +Y: the stages run the other way
+            (ways.py, run 122); +Y/+Y and -Y/-Y have no held construction
+            (ways.SHARED_END)
+Not adapted (the set stays open with the field named): port sides other than
+those of moves.py and ways.py, the tube's rack, staging off, more arms than max_arms, a pin arm the set does not list
 (README.md gives the trials that failed).
 
 Proven infeasible (verdict "infeasible", rule named), library layout-gen:
@@ -40,6 +43,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "bench"))
 
 import conform  # noqa: E402
 import moves  # noqa: E402
+import ways  # noqa: E402
 
 TEMPLATES_DIR = os.path.join(HERE, "templates")
 CATALOGUE = os.path.join(HERE, "templates.json")
@@ -235,11 +239,26 @@ def candidates(cs):
                     nxt.append((subs + ["%s->%s" % (arm, m)], v))
             variants = nxt or variants
         for subs, lay in variants:
+            ways_label, lay = ways_moved(cs, lay)
             for moved, v in moves.moved(cs, lay):
-                label = "+".join([t["name"]] + subs + moved +
+                label = "+".join([t["name"]] + subs + ways_label + moved +
                                  (["-" + n for n in notes] if notes else []))
                 out.append((label, v, conform.differences(cs, v) + conform.tool_differences(v)))
     return out
+
+
+def ways_moved(cs, lay):
+    """([label], layout): the tube's and the bay's ports moved to the sides
+    the set asks with the staging run the way they need (ways.restage, run
+    122), or ([], layout) as it is when they already face them or no
+    construction is known (conform.py then names the field)."""
+    asked = (cs["ports"]["tubes_in"], cs["ports"]["bays_out"])
+    have = (moves.side_of(moves.port_of(lay, "tubes")),
+            moves.side_of(moves.port_of(lay, "bays")))
+    if asked == have:
+        return [], lay
+    got = ways.restage(lay, *asked)
+    return ([got[0][0]], got[0][1]) if got else ([], lay)
 
 
 def best_conforming(cs):
