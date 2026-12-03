@@ -196,6 +196,16 @@ def drop_options(cs, lay):
 MODULE_SET_SHIFT = -0.02
 MODULE_SET_APPROACH_M = 0.10
 RAIL_9_STOP = 2.18
+# At 4.2 m (run 150) the module arm, 0.2 m farther out, did not reach the
+# rail sets with the rover 100 mm away from it (137; 76 rows). With the tube
+# at WIDE_LANE_TUBE_Z (1.85 in v2) and the module arm kept at its height,
+# the reach comes back; then the rail_set legs are 0.10 m (approach 0.2,
+# retreat 0.15 in v2: each not reached at its far end) and the module_set
+# legs 0.08 m (0.10 m: 0.14 mm short at 95 mm), the module_set stops as in v2.
+# The other arms and the pin lane go down with the tube.
+WIDE_LANE_M = 4.2
+WIDE_LANE_TUBE_Z = 1.6
+WIDE_LANE_LEGS_M = {"rail_set": 0.10, "module_set": 0.08}
 
 def lane_wider(cs, lay):
     """Platforms set down at the set's lane, each moved out by d, half the
@@ -210,6 +220,12 @@ def lane_wider(cs, lay):
     and the module_set approach is MODULE_SET_APPROACH_M long (run 150).
     Shown at 4.0 m only: needed() names it "lane_wider 4.0" or "lane_wider 4.2"."""
     d = (cs["base"]["lane_m"] - lay["rover_lane"]["width_m"]) / 2.0
+    wide = cs["base"]["lane_m"] > WIDE_LANE_M - EPS
+    if wide:
+        z = cs["tube"]["axis_z_m"]
+        if z is not None and not z[0] - EPS <= WIDE_LANE_TUBE_Z <= z[1] + EPS:
+            raise ValueError("lane_wider: at %.1f m the tube's axis must be at %.2f m, the set "
+                             "asks %s to %s m" % (cs["base"]["lane_m"], WIDE_LANE_TUBE_Z, z[0], z[1]))
     restate_lane_figures(cs, lay)
     if abs(d) < EPS:
         return
@@ -233,7 +249,7 @@ def lane_wider(cs, lay):
         if rail_set and abs(rail_set[-1] - 2.0) < EPS:
             rail_set[-1] = RAIL_9_STOP
         module_set = a.get("stops", {}).get("module_set")
-        if module_set:
+        if module_set and not wide:
             a["stops"]["module_set"] = [round(y + MODULE_SET_SHIFT, 6) for y in module_set]
         for p in lay["pallets"]:
             if p["pos"][0] * dx > 0:
@@ -254,6 +270,12 @@ def lane_wider(cs, lay):
     for r in lay["approaches"]:
         if r["kind"] == "module_set":
             r["approach_m"] = min(r["approach_m"], MODULE_SET_APPROACH_M)
+    if wide:
+        lower_tube(lay, WIDE_LANE_TUBE_Z - lay["tube"]["axis_z"], keep=("module_arm",))
+        for r in lay["approaches"]:
+            if r["kind"] in WIDE_LANE_LEGS_M:
+                r["approach_m"] = min(r["approach_m"], WIDE_LANE_LEGS_M[r["kind"]])
+                r["retreat_m"] = min(r["retreat_m"], WIDE_LANE_LEGS_M[r["kind"]])
 
 
 # ---------------------------------------------------------------- the tube's height
@@ -264,20 +286,44 @@ def tube_height(cs, lay):
     stands dz lower on a beam dz shorter, so that every arm keeps its place
     to the tube (run 150). Stocks, pallets and ports stay where they are; the
     rover's cradles hold the tube lower within their stroke (0.85 to 2.20 m,
-    run 140). Only lowering is built."""
+    run 140); a lane-floor pin lane goes down with the pin arms. Only
+    lowering is built."""
     lo, hi = cs["tube"]["axis_z_m"]
     z = lay["tube"]["axis_z"]
     if lo - EPS <= z <= hi + EPS:
         return
     if z < lo:
         raise ValueError("tube_height: only lowering is built, the set asks %s to %s m" % (lo, hi))
-    dz = hi - z
-    lay["tube"]["axis_z"] = round(hi, 6)
+    lower_tube(lay, hi - z)
+
+
+def lower_tube(lay, dz, keep=()):
+    """The tube's axis dz higher (dz < 0) and every arm not named in `keep`
+    with it, each base on a beam dz shorter; a lane-floor pin lane, its nests
+    and the magazines on them go down with the pin arms."""
+    if dz > EPS:
+        raise ValueError("lower_tube: only lowering is built")
+    lay["tube"]["axis_z"] = round(lay["tube"]["axis_z"] + dz, 6)
     for a in lay["arms"]:
+        if a["name"] in keep:
+            continue
         a["base_pos"][2] = round(a["base_pos"][2] + dz, 6)
         beam = a["track"]["beam"]
         beam["size"][2] = round(beam["size"][2] + dz, 6)
         beam["pos"][2] = round(beam["pos"][2] + dz / 2.0, 6)
+    for it in lay["items"]:
+        if it["name"] == "pin_lane" and "lane_floor" in it:
+            for b in it["boxes"]:
+                if b["name"].startswith("nest"):
+                    b["pos"][2] = round(b["pos"][2] + dz, 6)
+                else:
+                    if b["size"][2] + dz < 0.05:
+                        raise ValueError("lower_tube: the pin lane would be under 50 mm tall")
+                    b["size"][2] = round(b["size"][2] + dz, 6)
+                    b["pos"][2] = round(b["pos"][2] + dz / 2.0, 6)
+    for t in lay["stocks"]:
+        if t["part"] == "pin magazine" and "lane_floor" in t:
+            t["pick_pos"][2] = round(t["pick_pos"][2] + dz, 6)
 
 
 # ---------------------------------------------------------------- ports
@@ -292,8 +338,11 @@ def rails_port(cs, lay):
     platform b's 25 mm of lane tolerance keeps it clear (gap rows), and the
     arm's rail_take stop at y 0. Only +X is built (README.md, "Moves")."""
     side = cs["ports"]["rails"]
+    if side == "-Y":
+        rails_minus_y(cs, lay)
+        return
     if side != "+X":
-        raise ValueError("rails_port: only +X is built, the set asks %s" % side)
+        raise ValueError("rails_port: only +X and -Y are built, the set asks %s" % side)
     edge = PLATFORM_B_PLUS_X + (cs["base"]["lane_m"] - 3.8) / 2.0
     x, y = edge + 0.352, 0.0
     stock = [t for t in lay["stocks"] if t["name"] == "rails"][0]
@@ -309,6 +358,26 @@ def rails_port(cs, lay):
     for a in lay["arms"]:
         if "rail_take" in a.get("stops", {}):
             a["stops"]["rail_take"] = [y]
+
+
+def rails_minus_y(cs, lay):
+    """The rail rack beyond platform b's -Y end, v2's +Y place mirrored in
+    y = 0 (run 150), with the module pallet not at -Y (it stands there in
+    v2): the rack, its port and zone, and the module arm's rail_take stop."""
+    if cs["ports"]["modules"] == "-Y":
+        raise ValueError("rails_port: -Y only with the module pallet elsewhere")
+    stock = [t for t in lay["stocks"] if t["name"] == "rails"][0]
+    stock["pick_pos"][1] = -abs(stock["pick_pos"][1])
+    for b in stock.get("boxes", []):
+        b["pos"][1] = -abs(b["pos"][1])
+    stock["how"] = stock["how"].replace("+Y end", "-Y end")
+    port = [p for p in lay["ports"] if p["crosses"] == "rails"][0]
+    port["frame_pos"][1] = -abs(port["frame_pos"][1])
+    port["frame_yaw_deg"] = YAW["-Y"]
+    port["zone"]["pos"][1] = -abs(port["zone"]["pos"][1])
+    for a in lay["arms"]:
+        if "rail_take" in a.get("stops", {}):
+            a["stops"]["rail_take"] = [-abs(y) for y in a["stops"]["rail_take"]]
 
 
 PLATFORM_A_MINUS_X = -(1.9 + 2.438)  # platform a's -X side (it stays when the lane changes)
@@ -327,8 +396,11 @@ def pins_port(cs, lay):
     lacks; checked by hand) and the folded arms stay over the deck. Only -X is
     built (README.md, "Moves")."""
     side = cs["ports"]["pin_magazines"]
+    if side == "-Y":
+        pins_minus_y(cs, lay)
+        return
     if side != "-X":
-        raise ValueError("pins_port: only -X is built, the set asks %s" % side)
+        raise ValueError("pins_port: only -X and -Y are built, the set asks %s" % side)
     # Everything on platform a moves out with it when the lane widens (run 150:
     # at 4.0 m with v2's places the stowed pin arms' links overhung its inner
     # side by 59 mm).
@@ -374,6 +446,67 @@ def pins_port(cs, lay):
     port["presents"] = "A magazine on each conveyor's outer end at platform a's -X side."
 
 
+def pins_minus_y(cs, lay):
+    """The pin feeder at the lane's -Y end, v2's +Y place mirrored in y = 0
+    (run 150): the feeder, the lane-floor pin lane's long box (the nests and
+    the pin arms' takes stay at y -2.3 / +2.3) and the port. The bays must not
+    leave at -Y: their 2.6 m zone would cover the feeder (zones are judged in
+    plan, as bays +Y with pins +Y, refuted by run 137); a tube's 0.9 m zone
+    passes beside it."""
+    if cs["ports"]["bays_out"] == "-Y":
+        raise ValueError("pins_port: -Y only with the bays leaving elsewhere")
+    for it in lay["items"]:
+        if it["name"] == "pin_feeder":
+            for b in it["boxes"]:
+                b["pos"][1] = -b["pos"][1]
+            it["does"] = it.get("does", "").replace("+Y", "-Y")
+        if it["name"] == "pin_lane" and "lane_floor" in it:
+            for b in it["boxes"]:
+                if not b["name"].startswith("nest"):
+                    b["pos"][1] = -b["pos"][1]
+    port = [p for p in lay["ports"] if p["crosses"] == "pin_magazines"][0]
+    port["frame_pos"][1] = -port["frame_pos"][1]
+    port["frame_yaw_deg"] = YAW["-Y"]
+    port["zone"]["pos"][1] = -port["zone"]["pos"][1]
+    port["unit"] = port["unit"].replace("+Y", "-Y")
+    port["presents"] = port["presents"].replace("+Y", "-Y")
+
+
+TUBE_LENGTH_M = 10.616  # docs/bay-hardware.md; v2's stage 3 and bay_out give 10.615
+
+
+def tubes_port(cs, lay):
+    """Tubes in at -Y (run 150): the rover takes the bare tube at a feeder
+    beyond the -Y end, where the tube's neck end lies 0.25 m beyond the
+    platforms' -Y end, and drives it +Y along the lane to the first stage's
+    place (v2's feeder at +Y mirrored, the path 11.4 m instead of 5.75). The
+    tubes' port zone is v2's mirrored; with the bays leaving at -Y too the
+    two ports share the bays' zone, as bays_port does at +Y."""
+    side = cs["ports"]["tubes_in"]
+    if side != "-Y":
+        raise ValueError("tubes_port: only -Y is built, the set asks %s" % side)
+    half = 6.058 / 2.0 + cs["base"]["misalign_m"]
+    offsets = [st["tube_offset_m"] for st in lay["staging"]["stages"]]
+    neck = lay["tube"]["plain_end_y"] + offsets[0] + TUBE_LENGTH_M
+    d = -(half + 0.25) - neck
+    lay["rover"]["tube_in_path"] = [[0.0, round(d, 3), 0.0], [0.0, 0.0, 0.0]]
+    lay["rover"]["feeder"] = ("a tube stand beyond the -Y end of the lane, where the tube's neck "
+                              "end lies 0.25 m beyond the platforms' -Y end (run 150)")
+    bays = [q for q in lay["ports"] if q["crosses"] == "bays"][0]
+    for q in lay["ports"]:
+        if q["crosses"] != "tubes":
+            continue
+        q["frame_pos"] = [0.0, -3.029, 0.37]
+        q["frame_yaw_deg"] = YAW[side]
+        q["unit"] = q["unit"].replace("+Y", "-Y")
+        q["presents"] = q["presents"].replace("+Y end", "-Y end")
+        q["zone"]["pos"][1] = -abs(q["zone"]["pos"][1])
+        if cs["ports"]["bays_out"] == "-Y":
+            q["zone"] = dict(bays["zone"])
+            q["shares_zone_with"] = "bays_out"
+            bays["shares_zone_with"] = "tubes_in"
+
+
 def bays_port(cs, lay):
     """Bays out at +Y, the end the tubes come in at: after the last stage the
     rover drives back along the lane and leaves the bay 0.25 m beyond the
@@ -384,8 +517,10 @@ def bays_port(cs, lay):
     must not be at +Y (refuted there: the bay's zone covers it and the
     portal's legs sweep the lane floor to the ground at x +/-1.75 m)."""
     side = cs["ports"]["bays_out"]
-    if side != "+Y" or cs["ports"]["tubes_in"] != "+Y" or cs["ports"]["pin_magazines"] == "+Y":
-        raise ValueError("bays_port: only bays +Y with tubes +Y and pins not at +Y is built")
+    if side != "+Y" or cs["ports"]["tubes_in"] not in ("+Y", "-Y") \
+            or cs["ports"]["pin_magazines"] == "+Y":
+        raise ValueError("bays_port: only bays +Y with tubes +Y or -Y and pins not at +Y is built")
+    shared = cs["ports"]["tubes_in"] == "+Y"
     half = 6.058 / 2.0 + cs["base"]["misalign_m"]
     offsets = [st["tube_offset_m"] for st in lay["staging"]["stages"]]
     d = half + 0.25 - (lay["tube"]["plain_end_y"] + offsets[-1])
@@ -398,8 +533,8 @@ def bays_port(cs, lay):
             q["frame_pos"] = [0.0, 3.029, 0.37]
             q["frame_yaw_deg"] = YAW[side]
             q["zone"] = dict(zone)
-            q["shares_zone_with"] = "tubes_in"
-        if q["crosses"] == "tubes":
+            q["shares_zone_with"] = "tubes_in" if shared else ""
+        if q["crosses"] == "tubes" and shared:
             q["zone"] = dict(zone)
             q["shares_zone_with"] = "bays_out"
 
@@ -512,6 +647,9 @@ MOVES = {
     "fewer_arms": _not_built("fewer_arms"),
     "tube_height": tube_height,
     "rails_port +X": rails_port,
+    "rails_port -Y": rails_port,
+    "pins_port -Y": pins_port,
+    "tubes_port -Y": tubes_port,
     "pins_port -X": pins_port,
     "bays_port +Y": bays_port,
     "modules_port +Y": modules_port,

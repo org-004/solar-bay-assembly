@@ -59,6 +59,10 @@ SHOWN = [
     "misalign_more",
     # run 150: a full check passing every row
     "lane_wider 4.0",
+    "lane_wider 4.2",
+    "rails_port -Y",
+    "tubes_port -Y",
+    "pins_port -Y",
     "tube_height",
     "no_kr10",
     "rails_port +X",

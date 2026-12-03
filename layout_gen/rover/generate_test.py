@@ -30,7 +30,7 @@ SETS = sorted(glob.glob(os.path.join(HERE, "..", "bench", "sets_1", "rv_*.json")
 ANSWERED = ["rv_%03d" % i for i in range(11)]  # 2 anchors and 9 loose (run 133's survey)
 # Sets whose moves are all shown but which need more than restatements: the
 # generator builds them and full-checks the combination before writing (run 150).
-COMBINED = ["rv_011"]
+COMBINED = ["rv_011", "rv_019"]
 FAILURES = []
 
 
@@ -141,9 +141,17 @@ def test_lane_and_tube():
     check(arm and arm[0]["stops"]["rail_set"][-1] == moves.RAIL_9_STOP, "lane 4.0: rail 9's stop")
     check([r["approach_m"] for r in lay.get("approaches", []) if r["kind"] == "module_set"]
           == [moves.MODULE_SET_APPROACH_M], "lane 4.0: module_set approach")
+    lay = shown(changed(base__lane_m=4.2, base__lane_lo_m=4.15, base__lane_hi_m=4.25),
+                "lane_wider 4.2")
+    arm = [a for a in lay.get("arms", []) if a["name"] == "module_arm"]
+    check(lay.get("tube", {}).get("axis_z") == moves.WIDE_LANE_TUBE_Z, "lane 4.2: the tube at 1.6 m")
+    check(arm and abs(arm[0]["base_pos"][2] - v2_arm["base_pos"][2] - 0.02) < 1e-9,
+          "lane 4.2: the module arm kept at its height (+0.02 m)")
     _, _, _, missing = generate.build(
-        changed(base__lane_m=4.2, base__lane_lo_m=4.15, base__lane_hi_m=4.25))
-    check("lane_wider 4.2" in missing, "lane 4.2 is not shown: %s" % missing)
+        changed(base__lane_m=4.2, base__lane_lo_m=4.15, base__lane_hi_m=4.25,
+                tube__axis_z_m=[1.75, 2.05]))
+    check(any(m.startswith("lane_wider 4.2 (") for m in missing),
+          "lane 4.2 with the tube above 1.6 m is not built: %s" % missing)
     lay = shown(changed(tube__axis_z_m=[1.45, 1.75]), "tube_height")
     check(lay.get("tube", {}).get("axis_z") == 1.75, "tube 1.75 m")
     for a, b in zip(lay.get("arms", []), v2["arms"]):
