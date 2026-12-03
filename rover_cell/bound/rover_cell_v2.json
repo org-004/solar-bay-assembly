@@ -222,8 +222,8 @@
         "basis": "layout: approaches[kind=strap_bolt].retreat_m"
       },
       "able": {
-        "value": 2,
-        "basis": "layout: work rows of strap_bolt name pin_arm_a (0-4) and pin_arm_c (5-9) only"
+        "value": 1,
+        "basis": "layout: the work row of strap_bolt names bolt_arm for every point (run 118, checked by hand: 115 kept v1's basis, which named v25's pin arms)"
       }
     },
     "module_take": {

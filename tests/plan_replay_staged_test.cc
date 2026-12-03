@@ -43,14 +43,15 @@ namespace {
 // use too, the balanced one (v12) and the balanced one with an order of work
 // and one posture per module for pin arm B (v13), and that one with its
 // retreats at the layout's retreat_legs (v14, run 036); and the rover
-// cell's first plan, the rover replayed where it is (run 107), and its plan
-// on the shared envelope's portal (run 115).
+// cell's first plan, the rover replayed where it is (run 107), its plan
+// on the shared envelope's portal (run 115) and that cell with its pin work
+// shared and its legs quicker (run 118).
 const std::vector<std::string>& StagedNames() {
   static const std::vector<std::string> names = {
       "two_flat_racks_2_pin_arms", "two_flat_racks_2_pin_arms_balanced",
       "two_flat_racks_2_pin_arms_balanced_ordered",
       "two_flat_racks_2_pin_arms_balanced_ordered_fast_retreat", "rover_cell_v1",
-      "rover_cell_v2"};
+      "rover_cell_v2", "rover_cell_v3"};
   return names;
 }
 

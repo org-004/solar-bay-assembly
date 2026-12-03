@@ -904,6 +904,22 @@ it), at 0.001 s 449 s on a core shared with the host; at all three the least is 
 arm C link 3 to holder stand 8's saddle, step 143, t 305.63 s) and no sample is below 0.015 m
 (0 of 1,125,819 samples at 0.001 s).
 
+### `approach_legs`: approaches at a leg's quicker figures (run 118)
+
+An optional object `{speed, accel, basis}` on a flat rack base, the counterpart of
+`retreat_legs` (run 036) for the leg that comes from free air to a work point: an approach
+is timed at its `speed` (m/s of the working point, at most 0.5) and `accel` (m/s^2, at most
+3.0) in place of the plan's `leg_speed` 0.25 and `leg_accel` 1.0. The leg's law is
+unchanged (s(u) = 3u^2 - 2u^3 over T = max(1.5 L / speed, sqrt(6 L / accel)), and no joint
+above its speed), so the tool still comes to rest at the work point: over a 0.12 m locate
+approach the leg takes 0.49 s instead of 0.85 s, and its last 10 mm take 0.09 s. A retreat
+keeps its own figures (`retreat_legs`, or 0.25 and 1.0 without it). The planner
+(`src/layout_plan.cc`) times approaches at them, the plan file carries them as `leg_speed`
+and `leg_accel` (and the retreat's figures whenever they then differ), and the verifier
+(`src/layout_replay.cc`) refuses a plan whose figures are not the layout's and every
+approach not timed at them (`tests/retreat_legs_test.cc`, `ApproachLegs`). Without the
+field nothing changes. Used by `rover_cell_v3`.
+
 ## The form for two racks and for stages
 
 Since run 020 a layout may stand on two 20 ft flat racks and may work the tube in stages.

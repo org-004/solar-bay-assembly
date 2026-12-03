@@ -1889,6 +1889,10 @@ PlanResult Planner::Run(bool plan, bool verify) {
     f_.retreat_speed = layout_.retreat_legs->speed;
     f_.retreat_accel = layout_.retreat_legs->accel;
   }
+  if (layout_.approach_legs) {  // src/layout.h: a retreat keeps its own figures.
+    f_.leg_speed = layout_.approach_legs->speed;
+    f_.leg_accel = layout_.approach_legs->accel;
+  }
   if (layout_.path_tries) f_.path_tries = *layout_.path_tries;
   if (layout_.plan_seed) f_.seed = static_cast<std::uint32_t>(*layout_.plan_seed);
   if (layout_.sample_s) f_.sample_s = *layout_.sample_s;  // src/layout.h
