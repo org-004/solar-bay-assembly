@@ -14,6 +14,7 @@ Records 0002 to 0013 write down decisions that were made before records were kep
 each with the reason the repository's history gives and the commit that made it.
 Records 0014 to 0021 are decisions of the run that introduced the records. Record 0022
 is the owner's decision of the same day. Record 0023 is spec 017's, 0024 spec 019's.
+Record 0025 is the owner's decision of 2026-12-02.
 
 | No | Decision | Status | Date |
 |---|---|---|---|
@@ -41,6 +42,7 @@ is the owner's decision of the same day. Record 0023 is spec 017's, 0024 spec 01
 | 0022 | [CI runs on 64-bit ARM, the platform the code is developed and proved on](0022-ci-runs-on-arm64.md) | accepted | 2026-11-25 |
 | 0023 | [Scorecards live in scores/, versions in one registry, and pages are written from both](0023-scores-and-versions-live-beside-the-layouts.md) | accepted | 2026-11-26 |
 | 0024 | [A layout's plan is run in physics by a group of its own, which uses the arm's follower and the stand-in cell's suction](0024-a-plan-run-in-physics.md) | accepted | 2026-11-26 |
+| 0025 | [clang-tidy is run on request, not before every landing or in CI, until it is incremental](0025-clang-tidy-on-request-until-incremental.md) | accepted | 2026-12-02 |
 
 ## The form
 

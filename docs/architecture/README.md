@@ -18,7 +18,7 @@ breaking behavior". Read `AGENTS.md` first; its rules apply to everything below.
 
 The scripts are in `tools/architecture/`: `measure.sh` (the figures, in two seconds,
 no Bazel), `behavior.sh` (capture and compare), `warnings.sh` and `tidy.sh` (the
-guardrails' counts), `ci.sh` (what CI runs: the first and the last, then `tools/evolution/pages.py check`), and `deps.json`, the rules as data.
+guardrails' counts), `ci.sh` (what CI runs: the first, then `tools/evolution/pages.py check`; with `--tidy` also the last, which is off by default, ADR 0025), and `deps.json`, the rules as data.
 
 ## The procedure for one item
 
@@ -73,8 +73,9 @@ you were started in, on a branch as the task says; if it says nothing,
    `{ tools/architecture/measure.sh && sed -n '/^# not compared/,$p' docs/architecture/baseline.txt; } > "$HOME/baseline.txt" && cp "$HOME/baseline.txt" docs/architecture/baseline.txt`,
    and change a `W` or `T` line by hand to the count just printed. Change any
    sentence of `AGENTS.md`, `README.md` or `docs/` that the item or a decision record
-   says changes with it. Then `tools/architecture/measure.sh --check` exits 0, and
-   `tools/architecture/tidy.sh` exits 0 if code changed. Commit as `AGENTS.md`,
+   says changes with it. Then `tools/architecture/measure.sh --check` exits 0
+   (`tools/architecture/tidy.sh` is not run before landing while ADR 0025 holds, except by
+   an item about a `clang-tidy` check). Commit as `AGENTS.md`,
    "Commits", says, with the figures in the message.
 
 **Stop and report, changing nothing further,** when:
@@ -125,8 +126,8 @@ commit (`AGENTS.md`, "Rules").
 | Dependency rules, figures, documents' paths | `tools/architecture/measure.sh --check` | 2 s, no Bazel | an include against the groups, a `deps` entry not used or missing, a figure that differs from `baseline.txt`, a path or a record that a document cites and that does not exist |
 | Compiler flags that are errors | every build | nothing extra | one of the `-Werror=` flags of `.bazelrc` fires (ADR 0014) |
 | Compiler flags that are counted | `tools/architecture/warnings.sh --check` | about 2 minutes | a flag of `--config=strict` finds more places than its `W` line |
-| Static analysis | `tools/architecture/tidy.sh` | about 9 minutes at three jobs; needs `clang-tidy-18` | a check under `WarningsAsErrors` fires, or a check finds more places than its `T` line (ADR 0015) |
-| The first, the last and the pages, as CI runs them | `tools/architecture/ci.sh` | about 10 minutes | any of the three fails; the third is `python3 tools/evolution/pages.py check`: a direction page or the README's results differs from what the program writes (ADR 0023) |
+| Static analysis (off by default, on request: ADR 0025) | `tools/architecture/tidy.sh`, or `tools/architecture/ci.sh --tidy` | about 9 minutes at three jobs; needs `clang-tidy-18` | a check under `WarningsAsErrors` fires, or a check finds more places than its `T` line (ADR 0015) |
+| The first and the pages, as CI runs them | `tools/architecture/ci.sh` | seconds | either fails; the second is `python3 tools/evolution/pages.py check`: a direction page or the README's results differs from what the program writes (ADR 0023) |
 | Behavior | `tools/architecture/behavior.sh capture`, `compare` | `behavior.md` | a program prints other bytes, or a test's result changes |
 
 A finding is cured in the code, never silenced (P9). A count that reaches 0 moves

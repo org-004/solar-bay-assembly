@@ -24,10 +24,10 @@ suites at once ran a machine out of memory.
   the slow ones.
 - Before code lands, the architecture checks (`docs/architecture/README.md`):
   `tools/architecture/measure.sh --check` (2 s, no Bazel: the dependency rules, the
-  figures of `docs/architecture/baseline.txt`, the paths the documents name), and
-  `tools/architecture/tidy.sh` (`clang-tidy` 18 over `src/` and `tests/`, about 9
-  minutes at three jobs; `apt-get install clang-tidy-18`). `tools/architecture/ci.sh`
-  runs both, as CI does.
+  figures of `docs/architecture/baseline.txt`, the paths the documents name).
+  `tools/architecture/ci.sh` runs it and the pages check, as CI does. `clang-tidy`
+  (`tools/architecture/tidy.sh`, about 9 to 18 minutes) is off until it is incremental
+  (ADR 0025): do not run it before landing; `ci.sh --tidy` runs it when a task asks.
 - A refactoring also shows that it changed nothing: `tools/architecture/behavior.sh
   capture <dir>` before and after (about 3 minutes with `--no-tests`), then
   `tools/architecture/behavior.sh compare <before> <after>` prints `same`.
