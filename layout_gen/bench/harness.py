@@ -221,7 +221,7 @@ def score_set(cs, set_path, generator, run_dir, checker, gen_commit, cwd, cap_s=
         except (OSError, ValueError) as e:
             why.append("layout: none (generator exit %s, %s)" % (code, type(e).__name__))
     if layout is not None:
-        why += conform.differences(cs, layout)
+        why += conform.differences(cs, layout) + conform.tool_differences(layout)
     if layout is not None and not why:
         name = "bench_" + sid
         layout["name"] = name

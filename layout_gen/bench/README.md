@@ -18,7 +18,7 @@ lane-and-rover form gets its own set version later. Built in run 096 from run
 | `conform.py` | The comparison of a layout with its set, field by field (its opening comment lists every field). |
 | `harness.py` | `run`: scores a generator on sets; `survey`: which existing layouts answer the drawn sets (R7). |
 | `score.py` | The score vector from the harness's CSV. |
-| `witness_gen.py` | The witness generator: answers each anchor with its witness, nothing else. |
+| `witness_gen.py` | The witness generator: answers each anchor with its witness, nothing else (with the gripper's cups made to reach the working point, R8 of run 103). |
 | `stub_checker.py`, `bench_testing.py`, `*_test.py`, `py3_test.bzl` | Tests, run by `bazel test --config=opt //layout_gen/...` (rule `py3_test`: `python3` in the runfiles tree). |
 
 ## Running the harness and the score
@@ -52,7 +52,9 @@ python3 layout_gen/bench/score.py /tmp/bench-run/results.csv
 What the harness does per set: validate the set (a malformed one stops the run); run the
 generator once under the cap; compare every field the set fixes with the layout
 (`conform.py`; any difference is invalid, with the field named, and the layout is not
-checked); rename the layout `bench_<set id>` and write it alone into a fresh `layouts`
+checked); refuse a layout in which a tool's last box does not hold the tool's working point
+`(0, 0, length)` (`conform.tool_differences`, run 103: the checker does not require it, and
+every committed two-rack layout has its gripper's cups 1 mm short); rename the layout `bench_<set id>` and write it alone into a fresh `layouts`
 directory; check it with `check_layout <name> --report-out` built from a clean checkout of the
 set's `checker.commit` (`git archive` into `~/.cache/layout_gen_bench/checker-<sha>`, built
 once with `bazel build --config=opt --config=agent //:check_layout`, about 50 to 70 s cold);

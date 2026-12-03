@@ -1,0 +1,82 @@
+{
+  "about": "The constructive generator's templates: checked witness cells, copied unchanged from layouts/ at 65436a8 (anchors, run 096) and from the branch layout-gen/tight-tier at 851c8bc (run 101). bay_time_s is check_layout's '# bay time' of the template as it stands, at checker 9748c3b. construct.py tries them fastest first.",
+  "templates": [
+    {
+      "name": "two_flat_racks_2_pin_arms_balanced_ordered_fast_retreat",
+      "bay_time_s": 599.2,
+      "from": "layouts/ (anchor cs_000)",
+      "clearance_m": 0.015,
+      "joint_margin_deg": 5.0
+    },
+    {
+      "name": "two_flat_racks_2_pin_arms_balanced_ordered",
+      "bay_time_s": 599.2,
+      "from": "layouts/ (anchor cs_004)",
+      "clearance_m": 0.015,
+      "joint_margin_deg": 5.0
+    },
+    {
+      "name": "two_flat_racks_2_pin_arms_balanced_ordered_fast_b_paths",
+      "bay_time_s": 599.2,
+      "from": "layouts/ (anchor cs_005)",
+      "clearance_m": 0.015,
+      "joint_margin_deg": 5.0
+    },
+    {
+      "name": "two_flat_racks_2_pin_arms_balanced",
+      "bay_time_s": 611.1,
+      "from": "layouts/ (anchor cs_003)",
+      "clearance_m": 0.015,
+      "joint_margin_deg": 5.0
+    },
+    {
+      "name": "two_flat_racks_2_pin_arms",
+      "bay_time_s": 669.8,
+      "from": "layouts/ (anchor cs_002)",
+      "clearance_m": 0.015,
+      "joint_margin_deg": 5.0
+    },
+    {
+      "name": "lg_witness_clearance_26mm",
+      "bay_time_s": 743.2,
+      "from": "layout-gen/tight-tier (run 101)",
+      "clearance_m": 0.026,
+      "joint_margin_deg": 5.0
+    },
+    {
+      "name": "lg_witness_joint_margin_10deg",
+      "bay_time_s": 747.4,
+      "from": "layout-gen/tight-tier (run 101)",
+      "clearance_m": 0.015,
+      "joint_margin_deg": 10.0
+    },
+    {
+      "name": "lg_witness_joint_margin_8deg",
+      "bay_time_s": 747.4,
+      "from": "layout-gen/tight-tier (run 101)",
+      "clearance_m": 0.015,
+      "joint_margin_deg": 8.0
+    },
+    {
+      "name": "lg_witness_clearance_25mm",
+      "bay_time_s": 748.1,
+      "from": "layout-gen/tight-tier (run 101)",
+      "clearance_m": 0.025,
+      "joint_margin_deg": 5.0
+    },
+    {
+      "name": "lg_witness_clearance_25mm_joint_margin_10deg",
+      "bay_time_s": 748.5,
+      "from": "layout-gen/tight-tier (run 101)",
+      "clearance_m": 0.025,
+      "joint_margin_deg": 10.0
+    },
+    {
+      "name": "two_flat_racks_1_pin_arm",
+      "bay_time_s": 749.5,
+      "from": "layouts/ (anchor cs_001)",
+      "clearance_m": 0.015,
+      "joint_margin_deg": 5.0
+    }
+  ]
+}

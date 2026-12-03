@@ -27,6 +27,7 @@ refuses a dep on this package from any other.
 |---|---|
 | `layout_gen/row_offsets.h` | The offsets of a layout's rows, a pitch with a seeded jitter, drawn through `src/portable_random.h`. |
 | `layout_gen/row_offsets_test.cc` | Its test. |
+| `layout_gen/constructive/` | The constructive generator (run 103): a checked witness cell copied, the set's figures written in, pruned and checked once; its `README.md` gives the commands and what it adapts. |
 | `layout_gen/bench/` | The benchmark of constraint sets (`constraint-set/0`, 30 public sets, held-out sets drawn at scoring) and the harness that scores a generator on them; its `README.md` says how to run it. |
 
 `bazel test --config=opt --config=agent //layout_gen/...`

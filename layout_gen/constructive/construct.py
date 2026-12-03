@@ -1,0 +1,185 @@
+r"""construct.py: the constructive generator's candidates, without the checker.
+
+A candidate is a copy of a checked witness cell (a template in templates/,
+listed in templates.json) with the constraint set's own figures written in and
+adapted to what the set changes. Everything here is deterministic and reads no
+checker: generate.py prunes and checks what candidates() returns.
+
+What is written from the set (conform.py compares each of them):
+  base.gap_m, gap_lo_m, gap_hi_m, misalign_m, end_frames -> two_flat_racks.*
+  bay.holder.resists_nm, holds_within_deg                -> holder.*
+  margins.clearance_m, joint_margin_deg                  -> margins.*
+  times.process_s (by work kind), tube_in_s, bay_out_s,
+  transfer_s, clamp_s, release_s                         -> work[], ways, staging, holder
+Adaptations (each a candidate of its own when it changes the cell):
+  options   an opt-in field the set does not list is taken out where it can be
+            (order, retreat_legs, path_tries, one_posture_per_module)
+  models    an arm whose model the set does not list is given an allowed model
+            of the same base and poses (SUBSTITUTES), one candidate per choice
+  end_frames, misalign_m, margins: written as they are; templates built for
+            wider margins (run 101) are tried when the set's margins need them
+Not adapted (the set stays open with the field named): port sides, the tube's
+rack, staging off, more arms than max_arms, a pin arm the set does not list
+(README.md gives the trials that failed).
+
+Proven infeasible (verdict "infeasible", rule named), library layout-gen:
+  no_kr210        the module arm must carry 68.4 kg (36 kg tool + 32.4 kg
+                  module); only kr210_r2700_2 carries more than 20 kg (run 087)
+  clearance_29_6  clearance above 29.6 mm: the neighbouring module's frame is
+                  29 mm across and 6 mm above the working point at 32 of 36
+                  holes, never exempt (run 097, K2)
+"""
+
+import copy
+import json
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "bench"))
+
+import conform  # noqa: E402
+
+TEMPLATES_DIR = os.path.join(HERE, "templates")
+CATALOGUE = os.path.join(HERE, "templates.json")
+
+# Models an arm may be given in place of one the set does not list, by the
+# template's arm name, as run 103's trials found them (1-pin-arm cell, full
+# checks at 9748c3b): the bolt arm's KR 10 -> ur10e passes (963 rows); -> KR 20
+# fails 13 rows (rack a envelope -97 mm, link 3 into the gripper at rail_set 9).
+# The pin arm has none: a KR 10 cannot carry the pin tool (8.5 kg on 5 kg), a
+# ur10e left one hole row 27 to 280 mm short in 3 placements, and a KR 210
+# alone is open (run 101, 14 placements).
+SUBSTITUTES = {
+    "bolt_arm": ["ur10e"],
+}
+
+RULES = {
+    "no_kr210": "the set has no kr210_r2700_2: the module arm carries 68.4 kg (36 kg "
+                "gripper + 32.4 kg module) and no other catalogue arm carries over 20 kg",
+    "clearance_29_6": "clearance_m above 0.0296: the neighbouring module's frame is 29 mm "
+                      "across and 6 mm above the pin's working point at 32 of 36 holes",
+}
+
+
+def load_json(path):
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def catalogue(cs=None):
+    """The templates in the order they are tried for the set: those whose own
+    margins cover the set's first; among them the least excess margin (mm of
+    clearance plus degrees of joint margin over the set's), then the fastest
+    bay time, then the name. A template built for a looser figure than it
+    needs (a narrower nose, a moved pallet) is tried after the plain one."""
+    cat = load_json(CATALOGUE)["templates"]
+    if cs is None:
+        return sorted(cat, key=lambda t: (t["bay_time_s"], t["name"]))
+
+    def key(t):
+        cl = (t["clearance_m"] - cs["margins"]["clearance_m"]) * 1000.0
+        jm = t["joint_margin_deg"] - cs["margins"]["joint_margin_deg"]
+        covers = cl > -1e-6 and jm > -1e-6
+        return (not covers, round(abs(cl) + abs(jm), 3), t["bay_time_s"], t["name"])
+    return sorted(cat, key=key)
+
+
+def template(name):
+    return load_json(os.path.join(TEMPLATES_DIR, name + ".json"))
+
+
+def infeasible_rule(cs):
+    """The proven rule that rules the set out, or None."""
+    if "kr210_r2700_2" not in cs["arms"]["models"]:
+        return "no_kr210"
+    if cs["margins"]["clearance_m"] > 0.0296 + 1e-9:
+        return "clearance_29_6"
+    return None
+
+
+def write_figures(lay, cs, set_id=None):
+    """Writes every figure the set fixes into the layout, in place."""
+    racks = lay["two_flat_racks"]
+    for k in ("gap_m", "gap_lo_m", "gap_hi_m", "misalign_m", "end_frames"):
+        racks[k] = cs["base"][k]
+    for k in ("resists_nm", "holds_within_deg"):
+        lay["holder"][k] = cs["bay"]["holder"][k]
+    for k in ("clearance_m", "joint_margin_deg"):
+        lay["margins"][k] = cs["margins"][k]
+    for p in lay.get("pallets", []):
+        p["modules"] = cs["bay"]["pallet"]["modules"]
+        p["stands"] = cs["bay"]["pallet"]["stands"]
+    t = cs["times"]
+    for w in lay.get("work", []):
+        if w.get("kind") in t["process_s"]:
+            w["process_s"] = t["process_s"][w["kind"]]
+    lay["tube_in"]["time_s"] = t["tube_in_s"]
+    lay["bay_out"]["time_s"] = t["bay_out_s"]
+    if "staging" in lay:
+        lay["staging"]["transfer_s"] = t["transfer_s"]
+    lay["holder"]["clamp_s"] = t["clamp_s"]
+    lay["holder"]["release_s"] = t["release_s"]
+    lay["name"] = "lg_constructive_" + (set_id or cs["id"])
+    return lay
+
+
+def strip_options(lay, allowed):
+    """Takes out the opt-in fields the set does not list, where the field can
+    go without changing the cell; returns the names taken out."""
+    gone = []
+    for k in ("order", "retreat_legs", "path_tries"):
+        if k in lay and k not in allowed:
+            del lay[k]
+            gone.append(k)
+    if "one_posture_per_module" not in allowed:
+        for a in lay.get("arms", []):
+            if a.pop("one_posture_per_module", None) is not None:
+                gone.append("one_posture_per_module " + a["name"])
+    return gone
+
+
+def model_choices(lay, models):
+    """For each arm whose model the set does not list: the allowed models it
+    may take (empty when none); arms in their order in the layout."""
+    out = []
+    for a in lay["arms"]:
+        if a["model"] in models:
+            continue
+        out.append((a["name"], [m for m in SUBSTITUTES.get(a["name"], []) if m in models]))
+    return out
+
+
+def candidates(cs):
+    """Every candidate for the set, in the order generate.py tries them:
+    templates fastest first, then their model substitutions. Each is
+    (label, layout, differences): differences are conform.py's lines, empty
+    when the candidate keeps every figure the set fixes."""
+    out = []
+    for t in catalogue(cs):
+        base = write_figures(template(t["name"]), cs)
+        notes = strip_options(base, cs["options"])
+        choices = model_choices(base, cs["arms"]["models"])
+        variants = [([], base)]
+        for arm, models in choices:
+            nxt = []
+            for subs, lay in variants:
+                for m in models:
+                    v = copy.deepcopy(lay)
+                    for a in v["arms"]:
+                        if a["name"] == arm:
+                            a["model"] = m
+                    nxt.append((subs + ["%s->%s" % (arm, m)], v))
+            variants = nxt or variants
+        for subs, lay in variants:
+            label = "+".join([t["name"]] + subs + (["-" + n for n in notes] if notes else []))
+            out.append((label, lay, conform.differences(cs, lay) + conform.tool_differences(lay)))
+    return out
+
+
+def best_conforming(cs):
+    """The first candidate that conforms, or None."""
+    for label, lay, diffs in candidates(cs):
+        if not diffs:
+            return label, lay
+    return None
