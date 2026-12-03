@@ -52,7 +52,10 @@ std::string NeckGeomsXml(const std::string& prefix, double y_shoulder, double cl
            Contact(bits) + "/>\n";
     if (w > 0.0) {
       // Lead-in: the face from (r, straight) to (r - w, kNeckLength) in
-      // (radius, axial) coordinates; its outward normal (taper, w)/len.
+      // (radius, axial) coordinates; its outward normal (taper, w)/len. As
+      // wide as the straight box at the junction (run 108: narrower, it left
+      // the corners of the straight boxes' end faces exposed, and the bore's
+      // mouth caught on them with an axial normal).
       const double len = std::hypot(taper, w);
       const double nr = taper / len, ny = w / len;  // normal
       const double dr = -w / len, dy = taper / len;  // along the face
@@ -60,7 +63,7 @@ std::string NeckGeomsXml(const std::string& prefix, double y_shoulder, double cl
       const double mid_y = y_shoulder + straight + taper / 2.0 - 0.002 * ny;
       xml += Format("<geom name=\"%s_leadin%d\" type=\"box\" size=\"0.002 %.7f %.7f\" "
                     "pos=\"%.7f %.7f %.7f\" xyaxes=\"%.7f %.7f %.7f %.7f %.7f %.7f\" mass=\"0\"",
-                    prefix.c_str(), k, len / 2.0, (r - w / 2.0) * t, mid_r * c, mid_y, mid_r * s,
+                    prefix.c_str(), k, len / 2.0, r * t, mid_r * c, mid_y, mid_r * s,
                     nr * c, ny, nr * s, dr * c, dy, dr * s) +
              Contact(bits) + "/>\n";
     }
@@ -69,7 +72,12 @@ std::string NeckGeomsXml(const std::string& prefix, double y_shoulder, double cl
 }
 
 std::string BoreGeomsXml(const std::string& prefix, double y_face, const std::string& bits) {
-  const double half_width = kBoreRadius * std::tan(kPi / kStaves);
+  // Each stave is 2 mm wider than the polygon's side on either edge (run
+  // 108): the extra lies behind the neighbouring stave's inner face, so the
+  // staves' side faces are buried and the neck's corner cannot enter the
+  // wedge between two staves (it did, with a normal along the ring and kN
+  // of friction along the axis for one time step).
+  const double half_width = kBoreRadius * std::tan(kPi / kStaves) + 0.002;
   const double half_wall = (kTubeRadius - kBoreRadius) / 2.0;
   const double centre = kBoreRadius + half_wall;
   std::string xml;

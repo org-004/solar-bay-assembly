@@ -52,11 +52,24 @@ inline constexpr double kArrivalGap = 0.15;      // end face to neck tip, nomina
 inline constexpr double kArrivalRise = 0.2;      // axis over the seat at arrival
 inline constexpr int kOverhangLinks = 4;
 inline constexpr int kPlacedLinks = 8;
+// The portal of interfaces/rover_envelope.json (run 105's form (b')): track
+// 3.15 m, 2,500 kg; its frame of 11.2 m between the crossbeams' inner faces
+// puts the wheels at +-5.6 m along (run 108, ours: run 104 had 4.5 m and
+// 1,800 kg). Its inertia as a solid box 11.6 x 3.5 x 2.9 m (ours).
 inline constexpr double kTrackHalf = 1.575;
-inline constexpr double kWheelbaseHalf = 2.25;
+inline constexpr double kWheelbaseHalf = 5.6;
 inline constexpr double kTyreStiffness = 1.0e5;
-inline constexpr double kPortalMass = 1800;
+inline constexpr double kPortalMass = 2500;
 inline constexpr double kPortalCg = 1.2;
+inline constexpr double kPortalLength = 11.6, kPortalWidth = 3.5, kPortalHeight = 2.9;
+// The bays' axial compliance (run 108): the tube's EA (124 x 3.0, E 200 GPa)
+// over the new bay's near overhang, lumped as two slides in series, one
+// between its span and the overhang and one under the overhang's last link,
+// and over the placed bay from its plain end to its saddle,
+// lumped as a slide under its last link (the neck's); damping zeta 0.05
+// (ours). Run 104's bays were rigid along their axes.
+inline constexpr double kTubeEA = 2.0e11 * 1.1404e-3;
+inline constexpr double kAxialZeta = 0.05;
 
 // Carriage axis order: 0 Y, 1 X, 2 Z, 3 yaw, 4 pitch, 5 roll.
 inline constexpr int kAxes = 6;
@@ -78,6 +91,12 @@ struct ModelSettings {
 };
 
 std::string PlacementXml(const Draw& draw, const ModelSettings& settings);
+
+// The carriage's height over the ground at arrival: kArrivalRise over the
+// seat, raised when the portal's pitch tips the far end down, so that both
+// ends arrive at least kArrivalRise over their seats (run 108, ours: in run
+// 104's draw 195 the far end arrived on saddle B's arm).
+double ArrivalGripHeight(const Draw& draw, const ModelSettings& settings);
 
 // The servo gains of each axis (kp, kv) and its force limit, and the carriage's
 // moving masses seen by each axis (for the controller's feedforward).

@@ -185,8 +185,14 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
   NormalDraw normal(0.0, 1.0);
   const double pitch_arrival = d->sensordata[a_pitch], roll_arrival = d->sensordata[a_roll];
   ControlSettings cs;
-  cs.carriage_height = settings.model.pile_top + kSeatAboveTop + kArrivalRise;
+  cs.carriage_height = ArrivalGripHeight(draw, settings.model);
   cs.shaped = settings.shaped;
+  cs.stabilised = settings.stabilised;
+  cs.entry_speed = settings.entry_speed;
+  cs.cruise_speed = settings.cruise_speed;
+  cs.seat_speed = settings.seat_speed;
+  cs.lower_accel = settings.lower_accel;
+  cs.seat_zone = settings.seat_zone;
   cs.clearance = settings.model.clearance;
   cs.lead_in = settings.model.lead_in;
   PlacementController controller(cs);
@@ -201,8 +207,39 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
   bool released_unloaded = true;
   JointState at_fastening;
 
+  // The side view's points (Y, Z) for a recording: the bays' bodies, the
+  // joint's sites, the saddles and the portal.
+  std::FILE* frames = settings.frames.empty() ? nullptr : std::fopen(settings.frames.c_str(), "w");
+  std::vector<int> frame_bodies;
+  for (int b = 1; b < m->nbody; ++b) {
+    const std::string name = mj_id2name(m, mjOBJ_BODY, b);
+    if (name.rfind("placed", 0) == 0 || name.rfind("near", 0) == 0 || name.rfind("far", 0) == 0 ||
+        name == "bay" || name == "portal")
+      frame_bodies.push_back(b);
+  }
+  const int frame_sites[] = {s_end, s_shoulder, s_neck, s_far, s_seat, Id(m, mjOBJ_SITE, "saddle_a")};
+  if (frames != nullptr) {
+    std::fprintf(frames, "t,phase,portal_pitch");
+    for (int b : frame_bodies) {
+      const char* name = mj_id2name(m, mjOBJ_BODY, b);
+      std::fprintf(frames, ",%s_y,%s_z", name, name);
+    }
+    for (int k : frame_sites) {
+      const char* name = mj_id2name(m, mjOBJ_SITE, k);
+      std::fprintf(frames, ",%s_y,%s_z", name, name);
+    }
+    std::fprintf(frames, "\n");
+  }
+
   for (long step = 0;; ++step) {
     const double t = d->time;
+    if (frames != nullptr && step % 80 == 0) {
+      std::fprintf(frames, "%.3f,%d,%.6f", t, controller.phase(), d->qpos[m->jnt_qposadr[j_pitch]]);
+      for (int b : frame_bodies) std::fprintf(frames, ",%.5f,%.5f", d->xpos[3 * b + 1], d->xpos[3 * b + 2]);
+      for (int k : frame_sites)
+        std::fprintf(frames, ",%.5f,%.5f", d->site_xpos[3 * k + 1], d->site_xpos[3 * k + 2]);
+      std::fprintf(frames, "\n");
+    }
     if (t > kGiveUp || (t_release >= 0 && t > t_release + kAfterRelease)) break;
     if (step % frame_steps == 0) {
       CameraFrame f;
@@ -255,6 +292,7 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
       for (int a = 0; a < kAxes; ++a) std::fprintf(stderr, " %.4f", d->sensordata[a_q[a]]);
       std::fprintf(stderr, " f");
       for (int a = 0; a < kAxes; ++a) std::fprintf(stderr, " %.0f", d->sensordata[a_f[a]]);
+      std::fprintf(stderr, " est %.0f", controller.insert_force());
       std::fprintf(stderr, " ctrl %.4f %.4f %.4f | sh %.4f %.4f %.4f pp %.5f far %.4f\n", ctrl[0], ctrl[2], ctrl[4], sh.x, sh.y, sh.z, d->qpos[m->jnt_qposadr[Id(m, mjOBJ_JOINT, "tyre_pitch")]],
                    SitePos(d, s_far).z - SitePos(d, s_seat).z);
     }
@@ -273,27 +311,50 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
                                 qx - l * std::cos(qb) * std::sin(qa), qz - l * std::sin(qb),
                                 qz + l * std::sin(qb), q[y], q[y + 5]};
       for (int k = 0; k < 6; ++k) {
-        out.peak_force[k] = std::max(out.peak_force[k], std::abs(force[k]));
+        if (std::abs(force[k]) > out.peak_force[k]) {
+          out.peak_force[k] = std::abs(force[k]);
+          out.peak_stage[k] = controller.stage();
+        }
         out.stroke[k] = std::max(out.stroke[k], std::abs(stroke[k]));
       }
     }
     // Truth: the joint's contacts.
+    double net_axial = 0;
     for (int c = 0; c < d->ncon; ++c) {
       const mjContact& con = d->contact[c];
       const int b1 = m->geom_bodyid[con.geom[0]], b2 = m->geom_bodyid[con.geom[1]];
       const bool joint = (b1 == b_placed && b2 == b_tip) || (b1 == b_tip && b2 == b_placed);
       if (!joint) continue;
-      out.penetration_mm = std::max(out.penetration_mm, -con.dist * 1e3);
-      if (t_release < 0 && controller.phase() == 6) {
+      if (-con.dist * 1e3 > out.penetration_mm) {
+        out.penetration_mm = -con.dist * 1e3;
+        out.penetration_stage = controller.stage();
+      }
+      if (t_release < 0) {
         double local[6];
         mj_contactForce(m, d, c, local);
         const Vec3 world{con.frame[0] * local[0] + con.frame[3] * local[1] + con.frame[6] * local[2],
                          con.frame[1] * local[0] + con.frame[4] * local[1] + con.frame[7] * local[2],
                          con.frame[2] * local[0] + con.frame[5] * local[1] + con.frame[8] * local[2]};
         const Mat3 r = SiteRot(d, s_neck);
-        const double axial = std::abs(world.x * r[0][1] + world.y * r[1][1] + world.z * r[2][1]);
-        out.peak_axial_n = std::max(out.peak_axial_n, axial);
+        // Signed: the force on the body that is geom[0]'s, along the neck's axis.
+        const double axial = (world.x * r[0][1] + world.y * r[1][1] + world.z * r[2][1]) *
+                             (b1 == b_placed ? 1.0 : -1.0);
+        net_axial += axial;
+        if (controller.phase() == 6)
+          out.peak_contact_n = std::max(out.peak_contact_n, std::abs(axial));
       }
+    }
+    if (settings.trace && std::abs(net_axial) > 1000) {
+      const Mat3 re = SiteRot(d, s_end);
+      const Vec3 sh = Transpose(re) * (SitePos(d, s_shoulder) - SitePos(d, s_end));
+      std::fprintf(stderr, "t %.4f P%d axial %.0f n %d face to shoulder %.4f %.4f %.4f est %.0f\n", d->time,
+                   controller.stage(), net_axial, d->ncon, sh.x, sh.y, sh.z, controller.insert_force());
+    }
+    if (std::abs(net_axial) > out.peak_axial_n) {
+      out.peak_axial_n = std::abs(net_axial);
+      out.peak_axial_stage = controller.stage();
+      out.peak_axial_gap_mm =
+          -1e3 * (Transpose(SiteRot(d, s_end)) * (SitePos(d, s_shoulder) - SitePos(d, s_end))).y;
     }
     // Truth: residual vibration after P2's command ends.
     const double from = controller.coarse_command_end();
@@ -314,6 +375,7 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
       hi_pitch = std::max(hi_pitch, pitch);
     }
   }
+  if (frames != nullptr) std::fclose(frames);
   out.phase_s = controller.phase_seconds();
   out.seconds = t_release >= 0 ? t_release : d->time;
   if (hi_bay[0] > lo_bay[0])

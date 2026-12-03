@@ -28,13 +28,16 @@ struct Sample {
   double q, v, a;
 };
 
-Sample BangBang(double q0, double q1, double duration, double tau) {
+// Rest to rest in `duration`, accelerating for the share `rise` of it and
+// slowing for the rest (rise 0.5: the symmetric bang-bang).
+Sample BangBang(double q0, double q1, double duration, double tau, double rise = 0.5) {
   if (tau <= 0 || duration <= 0) return {tau <= 0 ? q0 : q1, 0, 0};
   if (tau >= duration) return {q1, 0, 0};
-  const double a = 4.0 * (q1 - q0) / (duration * duration);
-  if (tau < duration / 2) return {q0 + 0.5 * a * tau * tau, a * tau, a};
+  const double v = 2.0 * (q1 - q0) / duration;  // peak speed
+  const double t1 = rise * duration, t2 = duration - t1;
+  if (tau < t1) return {q0 + 0.5 * v / t1 * tau * tau, v / t1 * tau, v / t1};
   const double r = duration - tau;
-  return {q1 - 0.5 * a * r * r, a * r, -a};
+  return {q1 - 0.5 * v / t2 * r * r, v / t2 * r, -v / t2};
 }
 
 std::array<double, 3> AnglesOf(const Mat3& rot) {
@@ -45,19 +48,26 @@ std::array<double, 3> AnglesOf(const Mat3& rot) {
 
 }  // namespace
 
-std::vector<std::array<double, 2>> ShaperImpulses() {
+std::vector<std::array<double, 2>> ShaperImpulses(bool portal) {
   auto zv = [](double f, double zeta) {
     const double k = std::exp(-zeta * kPi / std::sqrt(1 - zeta * zeta));
     const double half = 0.5 / (f * std::sqrt(1 - zeta * zeta));
-    return std::array<std::array<double, 2>, 2>{{{0.0, 1 / (1 + k)}, {half, k / (1 + k)}}};
+    return std::vector<std::array<double, 2>>{{0.0, 1 / (1 + k)}, {half, k / (1 + k)}};
   };
-  const auto bay = zv(6.40, 0.02);
-  const auto coupled = zv(4.07, 0.02);  // the overhangs opposite, on the portal's pitch
-  const auto roll = zv(1.71, 0.05);     // the portal: pitch 1.68, roll 1.74 Hz
-  std::vector<std::array<double, 2>> out;
-  for (const auto& i : bay)
-    for (const auto& j : coupled)
-      for (const auto& k : roll) out.push_back({i[0] + j[0] + k[0], i[1] * j[1] * k[1]});
+  std::vector<std::vector<std::array<double, 2>>> parts = {
+      zv(6.43, 0.02),   // the bay, clamped at hold_3/hold_7
+      zv(3.13, 0.02)};  // the overhangs opposite, on the portal's pitch
+  if (portal) {
+    parts.push_back(zv(1.54, 0.05));  // the portal's roll on its tyres
+    parts.push_back(zv(2.66, 0.05));  // and its pitch
+  }
+  std::vector<std::array<double, 2>> out = {{0.0, 1.0}};
+  for (const auto& part : parts) {
+    std::vector<std::array<double, 2>> next;
+    for (const auto& i : out)
+      for (const auto& j : part) next.push_back({i[0] + j[0], i[1] * j[1]});
+    out = next;
+  }
   std::sort(out.begin(), out.end());
   return out;
 }
@@ -76,18 +86,22 @@ void PlacementController::Enter(int phase, double t) {
 
 void PlacementController::StartMotion(double t, const std::array<double, kAxes>& from,
                                       const std::array<double, kAxes>& to, bool shaped,
-                                      double accel_scale) {
+                                      double accel_scale, bool bay_only, double decel_scale) {
   motion_ = Motion{};
   motion_.start = t;
   motion_.shaped = shaped;
+  motion_.portal = !settings_.stabilised && !bay_only;
+  if (decel_scale <= 0) decel_scale = accel_scale;
+  motion_.rise = decel_scale / (accel_scale + decel_scale);
   double duration = 0;
   for (int a = 0; a < kAxes; ++a)
-    duration =
-        std::max(duration, 2.0 * std::sqrt(std::abs(to[a] - from[a]) / (accel_scale * kAccel[a])));
+    duration = std::max(duration, std::sqrt(2.0 * std::abs(to[a] - from[a]) / kAccel[a] *
+                                            (1.0 / accel_scale + 1.0 / decel_scale)));
   duration = std::ceil(duration / kStep) * kStep;
   for (int a = 0; a < kAxes; ++a) motion_.axes[a] = {from[a], to[a], kAccel[a], duration};
   motion_.unshaped_end = t + duration;
-  motion_.end = motion_.unshaped_end + (shaped ? ShaperImpulses().back()[0] : 0.0);
+  motion_.end =
+      motion_.unshaped_end + (shaped ? ShaperImpulses(motion_.portal).back()[0] : 0.0);
   moving_ = true;
   hold_ = to;
 }
@@ -96,13 +110,15 @@ void PlacementController::Reference(double t, std::array<double, kAxes>* q,
                                     std::array<double, kAxes>* v,
                                     std::array<double, kAxes>* a) const {
   static const std::vector<std::array<double, 2>> kNone = {{0.0, 1.0}};
-  static const std::vector<std::array<double, 2>> kShaper = ShaperImpulses();
-  const auto& impulses = motion_.shaped ? kShaper : kNone;
+  static const std::vector<std::array<double, 2>> kBayOnly = ShaperImpulses(false);
+  static const std::vector<std::array<double, 2>> kWithPortal = ShaperImpulses(true);
+  const auto& impulses =
+      motion_.shaped ? (motion_.portal ? kWithPortal : kBayOnly) : kNone;
   for (int i = 0; i < kAxes; ++i) {
     const AxisMove& m = motion_.axes[i];
     (*q)[i] = (*v)[i] = (*a)[i] = 0;
     for (const auto& imp : impulses) {
-      const Sample s = BangBang(m.q0, m.q1, m.duration, t - motion_.start - imp[0]);
+      const Sample s = BangBang(m.q0, m.q1, m.duration, t - motion_.start - imp[0], motion_.rise);
       (*q)[i] += imp[1] * s.q;
       (*v)[i] += imp[1] * s.v;
       (*a)[i] += imp[1] * s.a;
@@ -173,6 +189,58 @@ bool PlacementController::Settled(double since) const {
   return hi[0] - lo[0] <= 2 * tol_settle_ && hi[1] - lo[1] <= 2 * tol_settle_;
 }
 
+void PlacementController::Stabilise(const AxisReading& axes) {
+  // The portal's rotation about its ground pivot moves a point P of its frame
+  // by (p, r, 0) x P (pitch p about X, roll r about Y): the carriage moves the
+  // bay's centre and turns its pitch and roll the other way.
+  if (comp_frozen_) return;
+  comp_.fill(0.0);
+  if (settings_.stabilised) {
+    const double p = axes.portal_pitch, r = axes.portal_roll;
+    const Vec3 c{hold_[1], hold_[0], settings_.carriage_height + hold_[2]};
+    comp_[0] = p * c.z;
+    comp_[1] = -r * c.z;
+    comp_[2] = -p * c.y + r * c.x;
+    comp_[4] = -p;
+    comp_[5] = -r;
+  } else if (phase_ == 6) {
+    // Run 104: from P6's start, at the bay's end, across and in height.
+    const double p = axes.portal_pitch - pitch0_, r = axes.portal_roll - roll0_;
+    const Vec3 end = Vec3{hold_[1], hold_[0], settings_.carriage_height + hold_[2]} +
+                     Rz(hold_[3]) * Rx(hold_[4]) * Vec3{0, kEndY, 0};
+    comp_[1] = -r * end.z;
+    comp_[2] = -p * end.y + r * end.x;
+  }
+  // Held once the camera sees the neck 10 mm inside the bore: from there the
+  // joint guides the end, and pushing it would pitch the portal through it.
+  if (phase_ >= 6 && !frames_.empty() && frames_.back().neck.y > 0.010) comp_frozen_ = true;
+}
+
+double PlacementController::InsertSpeedCap() const {
+  // Each zone (start, speed) from the standoff; the cap is the least over the
+  // zones ahead of sqrt(v^2 + 2 a d), d the distance to the zone's start.
+  const double a = 2.0;
+  const double junction = ins_tip_ + LeadInLength(settings_.lead_in);
+  // Slowly over the lead-in's end only when the bore may touch it: the end
+  // off the neck's axis by more than kClearOffset when it reached the tip.
+  const double junction_speed = ins_clear_ ? settings_.entry_speed : kJunctionSpeed;
+  const std::array<std::array<double, 2>, 6> zones = {
+      {{0.0, 1.0},
+       {ins_tip_ - 0.001, settings_.entry_speed},
+       {junction - 0.0005, junction_speed},
+       {junction + 0.0007, settings_.cruise_speed},
+       {ins_end_ - kPreSeatZone, kPreSeatSpeed},
+       {ins_end_ - settings_.seat_zone, settings_.seat_speed}}};
+  double cap = 1.0;
+  for (size_t i = 0; i < zones.size(); ++i) {
+    const double end = i + 1 < zones.size() ? zones[i + 1][0] : 1e9;
+    if (end <= ins_s_) continue;  // behind
+    const double d = std::max(0.0, zones[i][0] - ins_s_);
+    cap = std::min(cap, std::sqrt(zones[i][1] * zones[i][1] + 2 * a * d));
+  }
+  return cap;
+}
+
 std::array<double, kAxes> PlacementController::Step(double t, const std::vector<CameraFrame>& frames,
                                                     const AxisReading& axes) {
   for (const CameraFrame& f : frames) frames_.push_back(f);
@@ -183,18 +251,38 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
   }
   if (!failed() && !release_ && t - phase_start_ > kPhaseTimeout)
     failure_ = "timeout in P" + std::to_string(phase_);
-  for (int a = 0; a < kAxes; ++a) force_lp_[a] += (axes.f[a] - force_lp_[a]) * kStep / 0.02;
+  for (int a = 0; a < kAxes; ++a) force_lp_[a] += (axes.f[a] - force_lp_[a]) * kStep / 0.005;
+  f_y_lp_ += (axes.f[0] - f_y_lp_) * kStep / 0.005;
+  accel_lp_ += ((axes.v[0] - v_y_last_) / kStep - accel_lp_) * kStep / 0.005;
+  v_y_last_ = axes.v[0];
+  std::array<double, kAxes> feed{};  // velocity feedforward of P6's slide
   CameraFrame sense;
   if (!failed() && !release_) {
     switch (phase_) {
       case 1:
         if (Average(0.0, 5, &sense)) {
           Enter(2, t);
-          StartMotion(t, hold_, AlignTarget(sense, hold_, kStandoff), settings_.shaped);
+          coarse_to_ = AlignTarget(sense, hold_, kStandoff);
+          // Two moves when the end arrives close to the neck's tip (the axis
+          // first) or the far point low over its saddle (up first).
+          const bool close = -sense.neck.y < kStandoff + 0.020;
+          const double raise = std::max(0.0, kFarClear + sense.saddle.z);
+          coarse_two_ = close || raise > 0;
+          auto to = coarse_to_;
+          if (coarse_two_) {
+            to = hold_;
+            if (close) to[0] = coarse_to_[0];
+            to[2] += raise;
+          }
+          // Up off a saddle's arm at a quarter of the acceleration limit.
+          StartMotion(t, hold_, to, settings_.shaped, raise > 0 ? 0.25 : 1.0);
         }
         break;
       case 2:
-        if (t >= motion_.unshaped_end) {
+        if (coarse_two_ && t >= motion_.end) {
+          coarse_two_ = false;
+          StartMotion(t, hold_, coarse_to_, settings_.shaped);
+        } else if (!coarse_two_ && t >= motion_.unshaped_end) {
           coarse_end_ = motion_.end;
           Enter(3, t);
         }
@@ -226,80 +314,92 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
           }
         }
         if (sub_ == 3) {
-          // P6: the main slide along the end's axis.
+          // P6: one force-controlled slide along the end's axis.
           CameraFrame last;
           Average(0.0, 5, &last);
-          const double travel = -last.neck.y + kNeckLength - kCreepLength;
           insert_dir_ = Vec3{0, std::cos(kEndSlope), std::sin(kEndSlope)};
+          ins_tip_ = -last.neck.y;
+          ins_end_ = -last.neck.y + kNeckLength;
+          ins_v_ = 0;
+          ins_checked_ = ins_clear_ = false;
+          ins_s_ = std::max(0.0, ins_tip_ - kEntryGap);
+          creep_from_ = hold_;
+          f_ref_ = f_y_lp_;  // at rest
+          Enter(6, t);
+          sub_ = 0;
+          unloaded_steps_ = 0;
+          pitch0_ = axes.portal_pitch;
+          roll0_ = axes.portal_roll;
           const Mat3 base = Rz(hold_[3]) * Rx(hold_[4]) * Ry(hold_[5]);
-          const Vec3 d = base * ((-travel) * insert_dir_);
+          push_sign_ = (base * insert_dir_).y > 0 ? -1 : 1;
+          // The approach to kEntryGap short of the neck's tip: one move,
+          // shaped for the bay's modes.
+          const Vec3 d = base * ((-ins_s_) * insert_dir_);
           auto to = hold_;
           to[0] += d.y;
           to[1] += d.x;
           to[2] += d.z;
-          Enter(6, t);
-          sub_ = 0;
-          comp_x_ = comp_z_ = 0;
-          comp_frozen_ = false;
-          pitch0_ = axes.portal_pitch;
-          roll0_ = axes.portal_roll;
-          const double capture = settings_.clearance / 2 + settings_.lead_in;
-          StartMotion(t, hold_, to, true, capture < 0.002 ? 0.25 : 1.0);
+          StartMotion(t, hold_, to, true, 1.0, true);
         }
         break;
-      case 6:
-        if (sub_ == 0 && t >= motion_.end) {
-          sub_ = 1;
-          moving_ = false;
-          creep_start_ = t;
-          creep_from_ = hold_;
-          creep_s_ = 0;
-          creep_slow_ = false;
-          unloaded_steps_ = 0;
-        } else if (sub_ == 1) {
-          const Mat3 base = Rz(creep_from_[3]) * Rx(creep_from_[4]) * Ry(creep_from_[5]);
-          // 20 mm/s, 4 mm/s once the camera sees the face within 1.5 mm of
-          // the shoulder (the neck's tip that far inside).
-          if (!frames_.empty() && frames_.back().neck.y > kNeckLength - 0.0015) creep_slow_ = true;
-          creep_s_ += (creep_slow_ ? 0.2 : 1.0) * kCreepSpeed * kStep;
-          const double s = std::min(kCreepMax + 0.001, creep_s_);
-          const Vec3 d = base * ((-s) * insert_dir_);
-          hold_ = creep_from_;
-          hold_[0] += d.y;
-          hold_[1] += d.x;
-          hold_[2] += d.z;
-          const AxisServo y = ServoOf(0);
-          hold_[0] = std::clamp(hold_[0], axes.q[0] - kInsertForce / y.kp,
-                                axes.q[0] + kInsertForce / y.kp);
-          const bool stalled = std::abs(axes.f[0]) >= 0.8 * kInsertForce && std::abs(axes.v[0]) < 0.005;
-          unloaded_steps_ = stalled ? unloaded_steps_ + 1 : 0;
-          if (unloaded_steps_ >= 20 && !frames_.empty() &&
-              frames_.back().neck.y < kNeckLength - 0.003) {
-            failure_ = "insert: jammed on the neck's tip";
-          } else if (unloaded_steps_ >= 20) {
-            // Hold at the shoulder with half the limit as preload.
-            hold_ = creep_from_;
-            hold_[0] = axes.q[0];
-            push_sign_ = d.y < 0 ? -1 : 1;
-            hold_[1] = axes.q[1];
-            hold_[2] = axes.q[2];
-            Enter(7, t);
-            sub_ = 0;
-          } else if (s > kCreepMax) {
-            failure_ = "insert: no shoulder within the creep";
+      case 6: {
+        if (sub_ == 0) {
+          if (t >= motion_.end) {
+            moving_ = false;
+            sub_ = 1;
           }
+          break;
+        }
+        // The axis's force against the slide since P6's start, less what
+        // accelerates the bay and the carriage (the encoder's acceleration;
+        // both low-passed alike).
+        const double force = insert_force();
+        // The profile's speed, scaled down to nothing as the force rises
+        // from 0.3 to 1.0 of the set point, and backwards above it.
+        if (!ins_checked_ && ins_s_ >= ins_tip_ - 0.001 && !frames_.empty()) {
+          ins_checked_ = true;
+          ins_clear_ = std::max(std::abs(frames_.back().neck.x), std::abs(frames_.back().neck.z)) <
+                       kClearOffset;
+        }
+        const double cap = InsertSpeedCap();
+        const double scale = std::clamp((kInsertSet - force) / (0.7 * kInsertSet), -1.0, 1.0);
+        ins_v_ = std::min(ins_v_ + 2.0 * kStep, cap * scale);
+        ins_s_ += ins_v_ * kStep;
+        const Mat3 base = Rz(creep_from_[3]) * Rx(creep_from_[4]) * Ry(creep_from_[5]);
+        const Vec3 dir = base * ((-1.0) * insert_dir_);
+        hold_ = creep_from_;
+        hold_[0] += ins_s_ * dir.y;
+        hold_[1] += ins_s_ * dir.x;
+        hold_[2] += ins_s_ * dir.z;
+        feed[0] = ins_v_ * dir.y;
+        feed[1] = ins_v_ * dir.x;
+        feed[2] = ins_v_ * dir.z;
+        const bool stalled = force >= 0.5 * kInsertSet && std::abs(axes.v[0]) < 0.003;
+        unloaded_steps_ = stalled ? unloaded_steps_ + 1 : 0;
+        if (unloaded_steps_ >= 20 && !frames_.empty() &&
+            frames_.back().neck.y < kNeckLength - 0.003) {
+          failure_ = "insert: jammed on the neck";
+        } else if (unloaded_steps_ >= 20) {
+          // Hold where the axes are, less the held correction added to them.
+          for (int i = 0; i < 3; ++i) hold_[i] = axes.q[i] - comp_[i];
+          Enter(7, t);
+          sub_ = 0;
+        } else if (ins_s_ > ins_end_ + 0.004) {
+          failure_ = "insert: no shoulder";
         }
         break;
+      }
       case 7:
-        if (sub_ == 0 && Average(phase_start_, 3, &sense)) {
+        if (sub_ == 0 && Average(phase_start_ - 0.05, 3, &sense)) {
+          // Turn about the end so that the far point meets its seat.
           const double reach = kFarY - kEndY;
           const double pitch = std::atan2(sense.saddle.z, reach);
           const double yaw = -std::atan2(sense.saddle.x, reach);
           const Mat3 turn = Rz(yaw) * Rx(pitch);
           const Vec3 end{0, kEndY, 0};
           auto to = PoseToAxes(turn, end - turn * end, hold_);
-          to[0] = hold_[0];  // keep the preload along Y
-          StartMotion(t, hold_, to, true);
+          to[0] = hold_[0];  // Y is force-controlled from here
+          StartMotion(t, hold_, to, true, 1.0, true, settings_.lower_accel);
           sub_ = 1;
         } else if (sub_ == 1 && t >= motion_.end) {
           moving_ = false;
@@ -333,6 +433,7 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
         break;
     }
   }
+  Stabilise(axes);
   std::array<double, kAxes> ctrl = hold_;
   if (moving_) {
     std::array<double, kAxes> q{}, v{}, a{};
@@ -343,28 +444,19 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
     }
     if (t >= motion_.end) moving_ = false;
   }
+  if (phase_ == 6) {
+    for (int i = 0; i < 3; ++i) ctrl[i] += ServoOf(i).kv * feed[i] / ServoOf(i).kp;
+  }
   if (phase_ == 7 && sub_ == 2) {
     for (int i = 1; i <= 4; ++i) ctrl[i] = hold_[i] + ServoOf(i).kv * admit_v_[i] / ServoOf(i).kp;
   }
-  if (phase_ >= 7 && !release_) ctrl[0] = axes.q[0] + push_sign_ * 0.5 * kInsertForce / ServoOf(0).kp;
-  if (phase_ == 6 && !comp_frozen_) {
-    // Cancel the portal's rotation about its ground pivot at the bay's end,
-    // across and in height only (along the axis the stall finds the shoulder;
-    // moving Y would pitch the portal further): pitch about X moves z by p y,
-    // roll about Y moves (x, z) by (r z, -r x). Frozen once the camera sees
-    // the neck 10 mm inside the bore: from there the joint guides the end,
-    // and pushing it would pitch the portal through the joint.
-    const double p = axes.portal_pitch - pitch0_, r = axes.portal_roll - roll0_;
-    const Vec3 end = Vec3{hold_[1], hold_[0], settings_.carriage_height + hold_[2]} +
-                     Rz(hold_[3]) * Rx(hold_[4]) * Vec3{0, kEndY, 0};
-    comp_x_ = -r * end.z;
-    comp_z_ = -p * end.y + r * end.x;
-    if (!frames_.empty() && frames_.back().neck.y > 0.010) comp_frozen_ = true;
+  if (!release_) {
+    for (int i = 0; i < kAxes; ++i) ctrl[i] += comp_[i];
   }
-  if (phase_ == 6) {
-    ctrl[1] += comp_x_;
-    ctrl[2] += comp_z_;
-  }
+  // From P7 on, Y pushes kSeatHold against the shoulder.
+  // (the servo's damping cancelled, so that the axis is force-controlled).
+  if (phase_ >= 7 && !release_)
+    ctrl[0] = axes.q[0] + (push_sign_ * kSeatHold + ServoOf(0).kv * axes.v[0]) / ServoOf(0).kp;
   return ctrl;
 }
 

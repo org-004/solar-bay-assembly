@@ -13,7 +13,9 @@
 //   - the shoulder (the placed tube's end): boxes 10 mm thick from radius 45
 //     to 80 mm, wider than the tube, so the plain end meets a flat face;
 //   - the plain end's bore (ID 118, wall 3.0): boxes the wall's thickness
-//     whose inner faces are tangent to the bore's circle.
+//     whose inner faces are tangent to the bore's circle, each 2 mm wider
+//     than the polygon's side on either edge so that its side faces are
+//     buried behind its neighbours (run 108).
 // The polygons are aligned, so the clearance is c/2 along every face normal
 // (+X, -X, +Z, -Z among them) and a little more between them. The capture is
 // measured along +X and -X.

@@ -47,7 +47,12 @@ namespace cell::field_placement {
 struct RunSettings {
   ModelSettings model;
   bool shaped = true;
+  bool stabilised = false;  // the inclinometer in every phase (run 108's R5)
+  double entry_speed = 0.03, cruise_speed = 0.25, seat_speed = 0.003;  // P6 (ours)
+  double seat_zone = 0.0007;                                           // P6 (ours)
+  double lower_accel = 0.5;                                            // P7 (ours)
   bool trace = false;  // print a line of state every 50 ms to stderr
+  std::string frames;  // when set, a CSV of points in the side view every 40 ms to this file
 };
 
 struct Placement {
@@ -64,8 +69,13 @@ struct Placement {
   double portal_residual_mm = 0;  // the portal's roll at the joint's height after P2
   double pitch_residual_mm = 0;   // the portal's pitch at the joint (5.3 m out) after P2
   double penetration_mm = 0;      // deepest joint contact
-  double peak_axial_n = 0;        // largest joint contact force along the axis
+  int penetration_stage = 0;      // 10 * phase + step where it was deepest
+  double peak_axial_n = 0;        // net joint contact force along the axis, arrival to release
+  int peak_axial_stage = 0;       // 10 * phase + step where it peaked
+  double peak_axial_gap_mm = 0;   // the end face's distance from the shoulder then
+  double peak_contact_n = 0;      // run 104's figure: the largest single contact's axial force, P6
   std::array<double, 6> peak_force{};  // N: X3 X7 Z3 Z7 Y, roll N m
+  std::array<int, 6> peak_stage{};     // 10 * phase + step of each peak
   std::array<double, 6> stroke{};      // m: X3 X7 Z3 Z7 Y, roll rad (largest |.|)
 };
 

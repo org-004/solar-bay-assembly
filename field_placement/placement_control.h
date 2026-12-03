@@ -1,53 +1,84 @@
-// The placement controller of run 104: phases P1 to P9 (run 092 as revised by
-// run 100) for a straddle portal setting a finished bay onto the placed bay's
-// neck and its saddle. It reads only sensor data (principle P3): frames of a
-// camera (the neck tip's pose in the bay's end-face frame and the far saddle's
-// seat in the frame of the bay's point above it), delivered late and noisy, and
-// its own axes' encoders and force sensors. It writes each carriage axis's
-// servo control. It knows the bay's design (lengths, the overhang's static
-// slope) and its own servos, nothing of the scene's truth.
+// The placement controller of runs 104 and 108: phases P1 to P9 (run 092 as
+// revised by run 100) for a straddle portal setting a finished bay onto the
+// placed bay's neck and its saddle. It reads only sensor data (principle P3):
+// frames of a camera (the neck tip's pose in the bay's end-face frame and the
+// far saddle's seat in the frame of the bay's point above it), delivered late
+// and noisy, its own axes' encoders and force sensors, and an inclinometer on
+// the portal. It writes each carriage axis's servo control. It knows the
+// bay's design (lengths, the overhang's static slope) and its own servos,
+// nothing of the scene's truth.
+//
+// Stabilised (run 108's R5, not the default): in every phase from the arrival the
+// carriage cancels the portal's pitch and roll since the arrival, read from
+// the inclinometer, by moving the bay's centre and turning its pitch and roll
+// the other way, so that the bay holds its pose in the world while the portal
+// rocks on its tyres; the correction is held once the neck is 10 mm inside the
+// bore (from there the joint guides the end). Its moves are then shaped for
+// the bay's modes only. Over run 108's 200 draws it settled faster at the
+// median and slower at p95 than the default, and took a cradle over 3 kN in
+// P2. Not stabilised (run 104, the default): the correction acts in P6 only,
+// at the bay's end, and P2's and P5's moves are also shaped for the portal.
 //
 // Phases (seconds per phase are what it reports):
 //   P1 sense: five camera frames, averaged.
 //   P2 coarse: one move of all six axes at once, each rest-to-rest with its
 //      acceleration limit (2 m/s^2 at the bay's ends, ours), that aligns the
 //      bay's end with the neck's axis and roll, kStandoff short of its tip.
+//      When the end arrives closer to the neck's tip than kStandoff + 20 mm,
+//      a move along the axis comes first, and when the far point arrives
+//      lower than kFarClear over its seat, a move up by the difference
+//      (run 108: in run 104's draw 195 the far end arrived on the saddle's
+//      arm and held the Y axis at its force limit until the single move
+//      dragged it free and drove the bore onto the neck from above).
 //   P3 settle: from the move's command end until the sensed lateral position
-//      of the neck stays within +-tol over kSettleWindow (tol 0.19 mm bare,
-//      1.36 mm with a 3 mm lead-in: field.md's 99 % sigma, i.e. 0.38 of the
-//      capture c/2 + w). With `shaped`, every move's command is convolved
-//      with three ZV shapers (the bay's 6.40 Hz, zeta 0.02; the overhangs
-//      flapping opposite ways on the portal's pitch, 4.07 Hz, zeta 0.02; the
-//      portal on its tyres at 1.71 Hz, zeta 0.05, between the model's pitch
-//      1.68 and roll 1.74 Hz; the model's modes as identified by run 104, ours)
-//      and the shaper's extra time counts in P3.
-//      `shaped` acts on P2 and P5, whose residual is the settle; P6's and
-//      P7's moves are always shaped (unshaped, the portal's pitch rings and
-//      the slide jams on the neck's tip).
+//      of the neck stays within +-tol over kSettleWindow (0.38 of the capture
+//      c/2 + w, field.md's 99 % sigma). With `shaped`, every move's command is
+//      convolved with ZV shapers: the bay's 6.43 Hz (zeta 0.02) and the
+//      overhangs flapping opposite ways on the portal's pitch, 3.13 Hz (zeta
+//      0.02), and when not stabilised the portal on its tyres, roll 1.54 Hz
+//      and pitch 2.66 Hz (zeta 0.05) (the model's modes, run 108's --modes);
+//      the shaper's extra time counts in P3. `shaped` acts on P2 and P5; P7's
+//      move is always shaped, for the bay's modes only (the joint then holds
+//      the bay's end).
 //   P4 verify: five fresh frames, averaged.
 //   P5 fine: while the residual is over the fine tolerance (0.4 of the capture
 //      laterally, 0.2 deg in pitch and yaw, 0.15 deg in roll; ours), a
 //      correction move, its settle and a new P4, at most three moves.
-//   P6 insert: along the bay's end axis, standoff + neck length - 5 mm at the
-//      acceleration limit (0.5 m/s^2 when the capture c/2 + w is under 2 mm,
-//      ours), then a creep at 20 mm/s (4 mm/s once the camera sees
-//      the face within 1.5 mm of the shoulder) whose force is capped at
-//      kInsertForce (1.5 kN, ours) until the axis stalls against the shoulder;
-//      a stall before the camera sees the face within 3 mm of the shoulder is
-//      a jam on the neck's tip, and the controller stops.
-//      The portal pitches on its tyres under the slide's acceleration (about
-//      1.2 mrad, 5 mm at the joint, at 2 m/s^2), more than the capture: from
-//      P6's start the carriage cancels the portal's pitch and roll since then,
-//      read from an inclinometer on the portal, at the bay's end, across and
-//      in height, until the neck is 10 mm inside the bore.
+//   P6 insert (run 108): along the bay's end axis, first a move to kEntryGap
+//      short of the neck's tip, shaped for the bay's modes (unshaped, its
+//      2 m/s^2 rang the overhangs by +-1 mm at the joint), then one
+//      force-controlled slide to the shoulder. Its speed is the least of a profile
+//      over the distance s (2 m/s^2; entry_speed from 1 mm before the neck's
+//      tip, kJunctionSpeed from 0.5 mm before the lead-in's end to 0.7 mm past it
+//      (entry_speed when the camera saw the end within kClearOffset of the
+//      neck's axis as it reached the tip, so that the bore does not touch),
+//      cruise_speed along the neck, kPreSeatSpeed over the last
+//      kPreSeatZone and seat_speed over the last seat_zone before the
+//      shoulder, the distances from P4's frames; crossing the
+//      lead-in's end slowly, because the model's boxes there stop the bore's
+//      mouth along the axis for a time step when it slides over them),
+//      scaled by the Y axis's force F since P6's start less the force that
+//      accelerates the bay and the carriage (the encoder's acceleration,
+//      both low-passed at 5 ms): full below 0.3 kInsertSet, nothing at
+//      kInsertSet and backwards above it, so that the axis pushes about
+//      kInsertSet at most. The axis stalls against the shoulder: F over 0.5
+//      kInsertSet with the axis still for 10 ms. A stall before the camera
+//      sees the face within 3 mm of the shoulder is a jam on the neck, and
+//      the controller stops.
 //   P7 lower: rotate the bay about its end (yaw and pitch) to put its far
-//      point on the sensed saddle seat, then admittance on X, Z, yaw and pitch
-//      (forces low-passed at 20 ms) until each cradle's Z and X force is under
+//      point on the sensed saddle seat (from the frames of the last 50 ms),
+//      accelerating at the limits and slowing at lower_accel of them (run
+//      108: slowing at the full limit, the far cradle's Z force reached 3 kN
+//      as the bay's far end stopped against the bent neck),
+//      then admittance on X, Z, yaw and pitch
+//      (forces low-passed at 5 ms; 20 ms in run 104) until each cradle's Z and X force is under
 //      0.8 kUnloaded (kUnloaded 150 N, ours) for 25 ms. From P7 on, the Y axis
-//      holds half the insertion limit against the shoulder.
+//      holds kSeatHold against the shoulder.
 //   P8 fasten: the roll lock, an ideal clamp engaged by the harness (one
-//      rivet, 2.0 s, reported beside the measure, not simulated).
+//      rivet, reported beside the measure, not simulated).
 //   P9 release: the clamp opens (instant in the model).
+//
+// Ours (run 108): kInsertSet 600 N, the three speeds of P6, seat_zone, kJunctionSpeed, kPreSeatZone, kPreSeatSpeed, kEntryGap, kClearOffset, kFarClear, lower_accel, kSeatHold 100 N, kSettleWindow.
 #ifndef FIELD_PLACEMENT_PLACEMENT_CONTROL_H_
 #define FIELD_PLACEMENT_PLACEMENT_CONTROL_H_
 
@@ -63,9 +94,17 @@ namespace cell::field_placement {
 
 inline constexpr int kPhases = 9;
 inline constexpr double kStandoff = 0.030;     // m, after P2 and P5 (ours)
-inline constexpr double kInsertForce = 1500;   // N, the insertion's force limit (ours)
+inline constexpr double kInsertForce = 1500;   // N, the insertion's force limit (ours, run 104)
+inline constexpr double kInsertSet = 600;      // N, P6's force set point (ours)
+inline constexpr double kJunctionSpeed = 0.006;  // m/s over the lead-in's end (ours)
+inline constexpr double kPreSeatZone = 0.003;  // m before the shoulder at kPreSeatSpeed (ours)
+inline constexpr double kPreSeatSpeed = 0.02;  // m/s (ours)
+inline constexpr double kClearOffset = 0.00025;  // m, P6 crosses the lead-in's end fast within it (ours)
+inline constexpr double kFarClear = 0.15;      // m, the far point over its seat before P2 (ours)
+inline constexpr double kEntryGap = 0.002;     // m, P6's approach stops this short of the tip (ours)
+inline constexpr double kSeatHold = 100;       // N, Y against the shoulder from P7 (ours)
 inline constexpr double kUnloaded = 150;       // N per cradle axis (ours)
-inline constexpr double kSettleWindow = 0.30;  // s, half the portal's period (ours)
+inline constexpr double kSettleWindow = 0.30;  // s (ours)
 
 struct CameraFrame {
   double stamp = 0;  // s, when it was taken
@@ -81,6 +120,12 @@ struct AxisReading {
 
 struct ControlSettings {
   bool shaped = true;
+  bool stabilised = false;  // the inclinometer in every phase (run 108's R5; not the default)
+  // P6's speeds, m/s (ours): through the lead-in, along the neck, onto the shoulder.
+  double entry_speed = 0.03, cruise_speed = 0.25, seat_speed = 0.003;
+  double seat_zone = 0.0007;  // m before the shoulder at seat_speed (ours)
+  // P7's turn slows at lower_accel of the acceleration limits (ours).
+  double lower_accel = 0.5;
   double clearance = 0.001;
   double lead_in = 0.003;
   double carriage_height = 1.79;  // m, the carriage's axes over the ground (machine)
@@ -99,6 +144,12 @@ class PlacementController {
   bool failed() const { return !failure_.empty(); }
   const std::string& failure() const { return failure_; }
   int phase() const { return phase_; }
+  // The phase and its step, 10 * phase + step (for the harness's attribution).
+  int stage() const { return 10 * phase_ + sub_; }
+  // P6's force estimate along the axis (also for the trace).
+  double insert_force() const {
+    return push_sign_ * (f_y_lp_ - f_ref_ - ServoOf(0).inertia * accel_lp_);
+  }
   // Seconds per phase P1..P9 (P8 and P9 are 0: see the header).
   const std::array<double, kPhases>& phase_seconds() const { return seconds_; }
   // When P2's command ended and when the first fine move did (or -1).
@@ -111,12 +162,17 @@ class PlacementController {
   struct Motion {
     double start = 0;
     bool shaped = false;
+    bool portal = false;  // the shaper includes the portal's modes
+    double rise = 0.5;    // the share of the move spent accelerating
     std::array<AxisMove, kAxes> axes{};
     double unshaped_end = 0, end = 0;
   };
 
+  void Stabilise(const AxisReading& axes);
+  double InsertSpeedCap() const;
   void StartMotion(double t, const std::array<double, kAxes>& from,
-                   const std::array<double, kAxes>& to, bool shaped, double accel_scale = 1.0);
+                   const std::array<double, kAxes>& to, bool shaped, double accel_scale = 1.0,
+                   bool bay_only = false, double decel_scale = 0);
   void Reference(double t, std::array<double, kAxes>* q, std::array<double, kAxes>* v,
                  std::array<double, kAxes>* a) const;
   std::array<double, kAxes> AlignTarget(const CameraFrame& sense,
@@ -138,6 +194,13 @@ class PlacementController {
   bool moving_ = false;
   std::array<double, kAxes> hold_{};
   bool hold_set_ = false;
+  bool coarse_two_ = false;                // P2: the axis first, then the rest
+  std::array<double, kAxes> coarse_to_{};
+  std::array<double, kAxes> comp_{};      // the inclinometer's correction
+  // P6: distance along the axis, its speed, the profile's marks, Y's force.
+  double ins_s_ = 0, ins_v_ = 0, ins_tip_ = 0, ins_end_ = 0, f_ref_ = 0, f_y_lp_ = 0;
+  bool ins_checked_ = false, ins_clear_ = false;  // the end on the neck's axis at the tip
+  double accel_lp_ = 0, v_y_last_ = 0;  // the Y axis's acceleration (encoder), low-passed
   int fine_moves_ = 0;
   double settle_from_ = 0;
   double coarse_end_ = -1;
@@ -147,8 +210,7 @@ class PlacementController {
   bool creep_slow_ = false;
   std::array<double, kAxes> creep_from_{};
   Vec3 insert_dir_;
-  double pitch0_ = 0, roll0_ = 0;  // the portal's attitude at P6's start
-  double comp_x_ = 0, comp_z_ = 0;  // P6's correction for it
+  double pitch0_ = 0, roll0_ = 0;  // the portal's attitude at P6's start (not stabilised)
   bool comp_frozen_ = false;
   double admit_v_[kAxes] = {};
   std::array<double, kAxes> force_lp_{};  // axis forces, low-passed (20 ms)
@@ -158,8 +220,9 @@ class PlacementController {
   std::string failure_;
 };
 
-// The ZV-ZV shaper's impulses (time, amplitude) the controller uses.
-std::vector<std::array<double, 2>> ShaperImpulses();
+// The shaper's impulses (time, amplitude) the controller uses: ZV shapers for
+// the bay's modes, and with `portal` also for the portal's roll and pitch.
+std::vector<std::array<double, 2>> ShaperImpulses(bool portal);
 
 }  // namespace cell::field_placement
 

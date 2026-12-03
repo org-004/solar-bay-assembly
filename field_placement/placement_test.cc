@@ -1,7 +1,12 @@
 // Run 104 in physics: R1 the joint's capture against c/2 and c/2 + w with its
 // penetration under c/4; R2 the model's modes against run 099's and run 100's
-// figures; R4 one placement at zero errors that passes every gate.
+// figures; R4 one placement at zero errors that passes every gate. Run 108:
+// the portal's modes are the ones the controller's shapers use, and the
+// baseline holds its limits (net axial joint force, cradle forces,
+// penetration) with P6 + P7 under run 104's 3.36 s.
 #include <gtest/gtest.h>
+
+#include <cmath>
 
 #include "field_placement/joint_capture.h"
 #include "field_placement/placement_run.h"
@@ -21,7 +26,9 @@ TEST(JointCapture, BareAndLeadInAgreeWithTheGeometry) {
 
 TEST(PlacementModel, ModesWithinTheirBands) {
   EXPECT_NEAR(BayBendingHz(), 6.40, 0.64);
-  EXPECT_NEAR(PortalRollHz(), 1.78, 0.15 * 1.78);
+  // The envelope's portal (run 108): roll 1.54 Hz and pitch 2.66 Hz, as shaped.
+  EXPECT_NEAR(PortalRollHz(), 1.54, 0.05);
+  EXPECT_NEAR(PortalPitchHz(), 2.66, 0.08);
 }
 
 TEST(Placement, BaselineAtZeroErrorsCounts) {
@@ -34,6 +41,10 @@ TEST(Placement, BaselineAtZeroErrorsCounts) {
   for (int i = 0; i < 7; ++i) EXPECT_GT(p.phase_s[i] + (i == 4 ? 1.0 : 0.0), 0.0) << "P" << i + 1;
   EXPECT_GT(p.seconds, 2.0);
   EXPECT_LT(p.seconds, 20.0);
+  // Run 108: within the limits, and P6 + P7 under run 104's 3.36 s.
+  EXPECT_LE(p.peak_axial_n, kInsertForce);
+  for (int k = 0; k < 5; ++k) EXPECT_LE(p.peak_force[k], 3000.0) << "cradle axis " << k;
+  EXPECT_LT(p.phase_s[5] + p.phase_s[6], 3.36);
 }
 
 }  // namespace
