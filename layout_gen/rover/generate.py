@@ -37,12 +37,23 @@ SHOWN_ON = {"rover_cell_v2_ma2": ["restate_misalign", "restate_clearance"]}
 
 # Moves shown on the pinned checker (a full check passing every row): README.md, "Moves".
 SHOWN = [
+    # restatements: run 133's probes of v2 (misalign 0, clearance 10 mm, end
+    # frames dropped with no order and no one_posture_per_module)
     "restate_misalign",
     "restate_end_frames",
     "restate_clearance",
     "drop_order",
     "drop_one_posture",
     "drop_options",
+    # run 137, each alone on v2, a full check passing every row
+    "joint_margin_more",
+    "clearance_more",
+    "misalign_more",
+    "no_kr10",
+    "rails_port +X",
+    "pins_port -X",
+    "bays_port +Y",
+    "modules_port +Y",
 ]
 
 
@@ -68,6 +79,12 @@ def build(cs, allowed=None, only=None):
         lay = load_template(name)
         need = needed(cs, lay)
         missing = [m for m in need if m not in ok]
+        for m in need:  # a shown move built only for some sides or models
+            if m in ok and missing:
+                try:
+                    moves.MOVES[m](cs, load_template(name))
+                except ValueError as e:
+                    missing.append("%s (%s)" % (m, e))
         if missing:
             if best is None or len(missing) < len(best[3]):
                 best = (None, name, need, missing)
