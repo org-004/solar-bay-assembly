@@ -34,11 +34,10 @@
 #include <string>
 #include <vector>
 
-#include <mujoco/mujoco.h>
-
 #include "src/layout.h"
 #include "src/layout_check.h"
 #include "src/layout_model.h"
+#include "src/layout_scene.h"  // mjModel, mjData and LeastDistanceIn.
 
 namespace cell::layout {
 

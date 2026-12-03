@@ -6,8 +6,6 @@
 #include <string>
 #include <vector>
 
-#include <mujoco/mujoco.h>
-
 #include "src/layout_scene.h"
 
 namespace cell::layout {
