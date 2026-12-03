@@ -2102,6 +2102,7 @@ cc_test(
 cc_test(
     name = "layout_stage_rows_test",
     size = "medium",
+    shard_count = 2,
     srcs = [
         "tests/layout_rover_test.cc",
         "tests/layout_stage_rows_test.cc",
