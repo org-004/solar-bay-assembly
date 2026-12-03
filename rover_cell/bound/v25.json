@@ -1,0 +1,215 @@
+{
+  "name": "v25",
+  "about": "The retired 40 ft cell's chosen version v25 (versions/versions.json): every value from its layout layouts/flat_rack_3_kr20_pin_arms_shared_ordered_fast_retreat_ma_split_paths_torque_clear_out_infeed_rail_mag_early_next_fill_pallet_near_borrowed_early.json (named below as layout), its committed plan's figures (plans/flat_rack_3_kr20_pin_arms_shared_ordered_fast_retreat_ma_split_paths_torque_clear_out_infeed_rail_mag_early_next_fill_pallet_near_borrowed_early.json, plan.figures) and its scorecard. 'reference_cycle_s' is not read by the program: it is the figure the bound is compared with.",
+  "reference_cycle_s": {
+    "value": 375.27,
+    "basis": "scores/<v25 layout>.json cycle_s, versions.json v25: 375.27 s a bay over three bays"
+  },
+  "bay": {
+    "bays": {
+      "value": 3,
+      "basis": "scorecard: cycle_s is measured over three bays"
+    },
+    "rails": {
+      "value": 10,
+      "basis": "library parts: 10 rails a bay"
+    },
+    "modules": {
+      "value": 9,
+      "basis": "library parts: 9 modules a bay"
+    },
+    "pins_per_module": {
+      "value": 4,
+      "basis": "library parts: 36 pins, four a module"
+    },
+    "rails_held": {
+      "value": 10,
+      "basis": "layout: arms[module_arm].tools[combined_gripper].rail_magazine.holds = 10"
+    },
+    "modules_held": {
+      "value": 1,
+      "basis": "layout: the combined gripper holds one module by its glass (arms[module_arm].tools[combined_gripper].does); plan: one take before each set"
+    },
+    "pins_per_magazine": {
+      "value": 36,
+      "basis": "layout: stocks[pins].how, magazines of 36 pins and collars"
+    }
+  },
+  "time_model": {
+    "settle_s": {
+      "value": 0.3,
+      "basis": "plan.figures.settle_s (src/layout_plan_data.h): every planned move ends with 0.3 s at rest"
+    },
+    "leg_speed": {
+      "value": 0.25,
+      "basis": "plan.figures.leg_speed: approach legs, m/s of the working point"
+    },
+    "leg_accel": {
+      "value": 1.0,
+      "basis": "plan.figures.leg_accel"
+    },
+    "retreat_speed": {
+      "value": 0.5,
+      "basis": "layout: retreat_legs.speed = plan.figures.retreat_speed"
+    },
+    "retreat_accel": {
+      "value": 3.0,
+      "basis": "layout: retreat_legs.accel = plan.figures.retreat_accel"
+    }
+  },
+  "exchange": {
+    "first_in_s": {
+      "value": 45.0,
+      "basis": "layout: tube_in.time_s 40 + holder.clamp_s 5"
+    },
+    "between_s": {
+      "value": 51.589404,
+      "basis": "layout: holder.release_s 5 + the bay_out's lift out of the saddles (first leg 0.12 m of its 3.02 m path in 40 s: 1.589404 s, HolderEmptyAt, src/layout_bays.h) + tube_in.time_s 40 + holder.clamp_s 5; the plan's bays show the same 51.589 s"
+    },
+    "last_out_s": {
+      "value": 45.0,
+      "basis": "layout: holder.release_s 5 + bay_out.time_s 40"
+    }
+  },
+  "stations": {
+    "module_arm": {
+      "count": {
+        "value": 1,
+        "basis": "layout: arms[module_arm], a KR 210 that takes and sets rails and modules"
+      },
+      "does": "rail_take, rail_set, module_take, module_set"
+    },
+    "pin_arms": {
+      "count": {
+        "value": 3,
+        "basis": "layout: arms pin_arm_a, pin_arm_b, pin_arm_c, KR 20s"
+      },
+      "does": "strap_bolt (a and c), locate, pin, swage, pins_take"
+    }
+  },
+  "kinds": {
+    "rail_take": {
+      "station": "module_arm",
+      "process_s": {
+        "value": 2.0,
+        "basis": "layout: work[kind=rail_take].process_s (per part)"
+      },
+      "approach_m": {
+        "value": 0.15,
+        "basis": "layout: approaches[kind=rail_take].approach_m"
+      },
+      "retreat_m": {
+        "value": 0.25,
+        "basis": "layout: approaches[kind=rail_take].retreat_m"
+      }
+    },
+    "rail_set": {
+      "station": "module_arm",
+      "process_s": {
+        "value": 3.0,
+        "basis": "layout: work[kind=rail_set].process_s (per part)"
+      },
+      "approach_m": {
+        "value": 0.2,
+        "basis": "layout: approaches[kind=rail_set].approach_m"
+      },
+      "retreat_m": {
+        "value": 0.15,
+        "basis": "layout: approaches[kind=rail_set].retreat_m"
+      }
+    },
+    "strap_bolt": {
+      "station": "pin_arms",
+      "able": {
+        "value": 2,
+        "basis": "layout: work rows of strap_bolt name pin_arm_a (0-4) and pin_arm_c (5-9) only"
+      },
+      "process_s": {
+        "value": 6.0,
+        "basis": "layout: work[kind=strap_bolt].process_s (per part)"
+      },
+      "approach_m": {
+        "value": 0.1,
+        "basis": "layout: approaches[kind=strap_bolt].approach_m"
+      },
+      "retreat_m": {
+        "value": 0.1,
+        "basis": "layout: approaches[kind=strap_bolt].retreat_m"
+      }
+    },
+    "module_take": {
+      "station": "module_arm",
+      "process_s": {
+        "value": 2.0,
+        "basis": "layout: work[kind=module_take].process_s (per part)"
+      },
+      "approach_m": {
+        "value": 0.15,
+        "basis": "layout: approaches[kind=module_take].approach_m"
+      },
+      "retreat_m": {
+        "value": 0.4,
+        "basis": "layout: approaches[kind=module_take].retreat_m"
+      }
+    },
+    "module_set": {
+      "station": "module_arm",
+      "process_s": {
+        "value": 3.0,
+        "basis": "layout: work[kind=module_set].process_s (per part)"
+      },
+      "approach_m": {
+        "value": 0.15,
+        "basis": "layout: approaches[kind=module_set].approach_m"
+      },
+      "retreat_m": {
+        "value": 0.15,
+        "basis": "layout: approaches[kind=module_set].retreat_m"
+      }
+    },
+    "locate": {
+      "station": "pin_arms",
+      "process_s": {
+        "value": 3.0,
+        "basis": "layout: work[kind=locate].process_s (per part)"
+      },
+      "approach_m": {
+        "value": 0.12,
+        "basis": "layout: approaches[kind=locate].approach_m"
+      },
+      "retreat_m": {
+        "value": 0.12,
+        "basis": "layout: approaches[kind=locate].retreat_m"
+      }
+    },
+    "pin": {
+      "station": "pin_arms",
+      "process_s": {
+        "value": 2.0,
+        "basis": "layout: work[kind=pin].process_s (per part)"
+      }
+    },
+    "swage": {
+      "station": "pin_arms",
+      "process_s": {
+        "value": 3.0,
+        "basis": "layout: work[kind=swage].process_s (per part)"
+      }
+    },
+    "pins_take": {
+      "station": "pin_arms",
+      "process_s": {
+        "value": 4.0,
+        "basis": "layout: work[kind=pins_take].process_s (per magazine)"
+      },
+      "approach_m": {
+        "value": 0.15,
+        "basis": "layout: approaches[kind=pins_take].approach_m"
+      },
+      "retreat_m": {
+        "value": 0.15,
+        "basis": "layout: approaches[kind=pins_take].retreat_m"
+      }
+    }
+  }
+}

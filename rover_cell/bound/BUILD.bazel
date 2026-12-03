@@ -1,0 +1,29 @@
+# The lower bound on the cycle time (rover_cell/bound/bound.md): the
+# library, its program and its test. Standard library and nlohmann_json only.
+load("@rules_cc//cc:cc_binary.bzl", "cc_binary")
+load("@rules_cc//cc:cc_library.bzl", "cc_library")
+load("@rules_cc//cc:cc_test.bzl", "cc_test")
+
+cc_library(
+    name = "bound",
+    srcs = ["bound.cc"],
+    hdrs = ["bound.h"],
+    deps = ["@nlohmann_json//:json"],
+)
+
+cc_binary(
+    name = "cycle_bound",
+    srcs = ["cycle_bound.cc"],
+    deps = [":bound"],
+)
+
+cc_test(
+    name = "bound_test",
+    size = "small",
+    srcs = ["bound_test.cc"],
+    data = [
+        "rover_provisional.json",
+        "v25.json",
+    ],
+    deps = [":bound"],
+)
