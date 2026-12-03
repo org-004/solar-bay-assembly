@@ -1,6 +1,7 @@
 // The placement scene as MuJoCo XML; see placement_model.h.
 #include "field_placement/placement_model.h"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdarg>
 #include <cstdio>
@@ -100,6 +101,11 @@ AxisServo ServoOf(int axis) {
   }
 }
 
+double ArrivalGripHeight(const Draw& draw, const ModelSettings& settings) {
+  return settings.pile_top + kSeatAboveTop + kArrivalRise +
+         std::max(0.0, -std::sin(draw.pitch) * kBayLength / 2.0);
+}
+
 std::string PlacementXml(const Draw& draw, const ModelSettings& settings) {
   const double seat_z = settings.pile_top + kSeatAboveTop;
   const double c = settings.clearance;
@@ -144,6 +150,13 @@ std::string PlacementXml(const Draw& draw, const ModelSettings& settings) {
   // Last link, 1.0 m: saddle A 0.5 m from its end, then the neck.
   xml += Fmt("<body name=\"placed_end\" pos=\"0 %.6f 0\">\n", first);
   xml += BendHinges("placed_last", (first + 1.0) / 2.0);
+  {
+    // The placed bay's axial compliance: EA from its plain end to the joint.
+    const double k = kTubeEA / (kBayLength - 0.5);
+    xml += Fmt("<joint name=\"placed_axial\" type=\"slide\" axis=\"0 1 0\" stiffness=\"%.1f\" "
+               "damping=\"%.1f\"/>\n",
+               k, 2.0 * kAxialZeta * std::sqrt(k * kMassPerMetre));
+  }
   xml += LinkInertial(0.5, 1.0);
   xml += Tube("placed_tube", 0.2, 0.8);
   xml += NeckGeomsXml("placed", 1.0, c, w, "leadin", "contype=\"1\" conaffinity=\"2\"");
@@ -156,13 +169,19 @@ std::string PlacementXml(const Draw& draw, const ModelSettings& settings) {
   const Mat3 portal_rot = Rz(draw.heading) * Rx(draw.pitch);
   const double centre_y = kNeckLength + kArrivalGap + kBayLength / 2.0;
   const Vec3 portal_pos{draw.portal_x, centre_y + draw.portal_y, 0.0};
-  const double grip_h = seat_z + kArrivalRise;
+  const double grip_h = ArrivalGripHeight(draw, settings);
   const double held_mass = kPortalMass + kBayMass;
   const double k_z = 4 * kTyreStiffness;
   const double k_roll = k_z * kTrackHalf * kTrackHalf;
   const double k_pitch = k_z * kWheelbaseHalf * kWheelbaseHalf;
-  const double i_roll = 2910 + kPortalMass * kPortalCg * kPortalCg + 1500;
-  const double i_pitch = 4926 + kPortalMass * kPortalCg * kPortalCg + 5000;
+  const double box_pitch =
+      kPortalMass * (kPortalLength * kPortalLength + kPortalHeight * kPortalHeight) / 12.0;
+  const double box_roll =
+      kPortalMass * (kPortalWidth * kPortalWidth + kPortalHeight * kPortalHeight) / 12.0;
+  const double box_yaw =
+      kPortalMass * (kPortalLength * kPortalLength + kPortalWidth * kPortalWidth) / 12.0;
+  const double i_roll = box_roll + kPortalMass * kPortalCg * kPortalCg + 1500;
+  const double i_pitch = box_pitch + kPortalMass * kPortalCg * kPortalCg + 5000;
   xml += Fmt("<body name=\"portal\" pos=\"%.6f %.6f 0\" quat=\"%s\">\n", portal_pos.x,
              portal_pos.y, QuatText(portal_rot).c_str());
   xml += Fmt("<joint name=\"tyre_z\" type=\"slide\" axis=\"0 0 1\" stiffness=\"%.1f\" "
@@ -174,8 +193,8 @@ std::string PlacementXml(const Draw& draw, const ModelSettings& settings) {
   xml += Fmt("<joint name=\"tyre_pitch\" type=\"hinge\" axis=\"1 0 0\" stiffness=\"%.1f\" "
              "damping=\"%.1f\"/>\n",
              k_pitch, 2 * kTyreZeta * std::sqrt(k_pitch * i_pitch));
-  xml += Fmt("<inertial pos=\"0 0 %.3f\" mass=\"%.1f\" diaginertia=\"4926 2910 5484\"/>\n",
-             kPortalCg, kPortalMass);
+  xml += Fmt("<inertial pos=\"0 0 %.3f\" mass=\"%.1f\" diaginertia=\"%.0f %.0f %.0f\"/>\n",
+             kPortalCg, kPortalMass, box_pitch, box_roll, box_yaw);
   const char* names[kAxes] = {"car_y", "car_x", "car_z", "car_yaw", "car_pitch", "car_roll"};
   const char* types[kAxes] = {"slide", "slide", "slide", "hinge", "hinge", "hinge"};
   const char* axes[kAxes] = {"0 1 0", "1 0 0", "0 0 1", "0 0 1", "1 0 0", "0 1 0"};
@@ -207,6 +226,16 @@ std::string PlacementXml(const Draw& draw, const ModelSettings& settings) {
                  i == 0 ? side * kHoldHalfSpan : side * link);
       // Hencky chain: a link's spring spans one link, the clamp's half of one.
       xml += BendHinges(Fmt("%s%d", tag.c_str(), i), i == 0 ? link / 2.0 : link);
+      if (side < 0 && (i == 0 || i == kOverhangLinks - 1)) {
+        // The near overhang's axial compliance, EA over its length, as two
+        // springs in series: at its root and under its last link (the end's
+        // mass that meets the shoulder first).
+        const double k = 2.0 * kTubeEA / (kBayLength / 2.0 - kHoldHalfSpan);
+        const double mass = kMassPerMetre * (i == 0 ? kBayLength / 2.0 - kHoldHalfSpan : link);
+        xml += Fmt("<joint name=\"near_axial%s\" type=\"slide\" axis=\"0 1 0\" stiffness=\"%.1f\" "
+                   "damping=\"%.1f\"/>\n",
+                   i == 0 ? "" : "_end", k, 2.0 * kAxialZeta * std::sqrt(k * mass));
+      }
       xml += LinkInertial(side * link / 2.0, link);
     }
     if (side < 0) {
