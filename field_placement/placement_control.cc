@@ -335,7 +335,7 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
   }
   std::array<double, kAxes> ctrl = hold_;
   if (moving_) {
-    std::array<double, kAxes> q, v, a;
+    std::array<double, kAxes> q{}, v{}, a{};
     Reference(t, &q, &v, &a);
     for (int i = 0; i < kAxes; ++i) {
       const AxisServo s = ServoOf(i);

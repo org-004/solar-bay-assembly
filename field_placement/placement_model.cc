@@ -94,7 +94,7 @@ AxisServo ServoOf(int axis) {
     case 0: return {4e6, 6e4, 2500, kBayMass + 230};
     case 1: return {4e6, 6e4, 6000, kBayMass + 130};
     case 2: return {4e6, 6e4, 6000, kBayMass + 80};
-    case 3: return {4e6 * lever, 6e4 * lever, 3000 * 2 * kHoldHalfSpan, bay_turn};
+    case 3:
     case 4: return {4e6 * lever, 6e4 * lever, 3000 * 2 * kHoldHalfSpan, bay_turn};
     default: return {2e5, 4e3, 1500, kRollInertiaPerMetre * kBayLength + kBayMass * 0.0106};
   }
