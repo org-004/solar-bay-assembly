@@ -97,6 +97,12 @@
 //      camera sees the pin at its stop (kLatchFrames frames in a row within
 //      latch_seen), and a pin not seen there within kLatchWait is a failure,
 //      "latch: not engaged". The harness then engages no roll lock.
+//      With or without the latch, P8 releases only at a step where the
+//      cradles' forces as sensed (unfiltered, sigma 5 N) are also under
+//      kReleaseSensed, kUnloaded less three sigma (run 119: the 5 ms low-pass let a 30 Hz ring at the end of
+//      the unloading release at 160 N in one draw of 200, against the
+//      harness's 150 N gate at that instant); else "release: cradles not
+//      unloaded" after kLatchWait.
 //   P9 release: the clamp opens (instant in the model).
 //
 // Ours (run 108): kInsertSet 600 N, the three speeds of P6, junction_speed, kEntryGap,
@@ -143,6 +149,7 @@ inline constexpr double kSeatHold = 100;       // N, Y against the shoulder from
 inline constexpr double kUnloaded = 150;       // N per cradle axis (ours)
 inline constexpr double kSettleWindow = 0.30;  // s (ours)
 inline constexpr int kLatchFrames = 2;         // run 119 (ours)
+inline constexpr double kReleaseSensed = 135;  // N, run 119 (ours)
 inline constexpr double kLatchWait = 0.5;      // s, run 119 (ours)
 
 struct CameraFrame {
@@ -252,6 +259,9 @@ class PlacementController {
   void Enter(int phase, double t);
   // P7's unloading admittance, one step; whether every cradle is unloaded.
   bool Admit();
+  // P8 (run 119): release when the latch is seen (with `latch`) and the
+  // cradles are unloaded both low-passed (`low`) and as sensed this step.
+  void Fasten(double t, bool low);
 
   ControlSettings settings_;
   double tol_settle_ = 0, tol_fine_ = 0;
@@ -286,6 +296,7 @@ class PlacementController {
   std::array<double, kAxes> force_lp_{};  // axis forces, low-passed (20 ms)
   double push_sign_ = -1;
   int unloaded_steps_ = 0;
+  double raw_cradle_ = 0;  // N, this step's largest cradle force as sensed
   bool release_ = false;
   std::string failure_;
 };

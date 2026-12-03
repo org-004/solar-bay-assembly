@@ -96,6 +96,22 @@ PlacementController::PlacementController(const ControlSettings& settings) : sett
   tol_fine_ = 0.4 * capture;
 }
 
+void PlacementController::Fasten(double t, bool low) {
+  int seen = 0;
+  for (auto f = frames_.rbegin(); f != frames_.rend() && seen < kLatchFrames; ++f) {
+    if (f->pin > settings_.latch_seen) break;
+    ++seen;
+  }
+  const bool latched = !settings_.latch || seen >= kLatchFrames;
+  if (latched && low && raw_cradle_ < kReleaseSensed) {
+    Enter(9, t);
+    Enter(9, t);
+    release_ = true;
+  } else if (t - phase_start_ > kLatchWait) {
+    failure_ = latched ? "release: cradles not unloaded" : "latch: not engaged";
+  }
+}
+
 bool PlacementController::Admit() {
   for (int a = 1; a <= 4; ++a) {
     const double want = std::clamp(-force_lp_[a] / (kAdmittance[a] * settings_.admittance_scale),
@@ -308,6 +324,12 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
   if (!failed() && !release_ && t - phase_start_ > kPhaseTimeout)
     failure_ = "timeout in P" + std::to_string(phase_);
   for (int a = 0; a < kAxes; ++a) force_lp_[a] += (axes.f[a] - force_lp_[a]) * kStep / 0.005;
+  {  // Run 119: the cradles' largest force as sensed this step (for P8).
+    const double l = kHoldHalfSpan;
+    const auto& f = axes.f;
+    raw_cradle_ = std::max({std::abs((f[2] - f[4] / l) / 2), std::abs((f[2] + f[4] / l) / 2),
+                            std::abs((f[1] + f[3] / l) / 2), std::abs((f[1] - f[3] / l) / 2)});
+  }
   f_y_lp_ += (axes.f[0] - f_y_lp_) * kStep / 0.005;
   accel_lp_ += ((axes.v[0] - v_y_last_) / kStep - accel_lp_) * kStep / 0.005;
   v_y_last_ = axes.v[0];
@@ -470,32 +492,13 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
           unloaded_steps_ = Admit() ? unloaded_steps_ + 1 : 0;
           if (unloaded_steps_ >= 50) {
             Enter(8, t);
-            if (!settings_.latch) {
-              Enter(9, t);
-              Enter(9, t);
-              release_ = true;
-            }
+            Fasten(t, true);
           }
         }
         break;
-      case 8: {
-        // Run 119: release once the latch's pin is seen at its stop; the
-        // admittance goes on meanwhile.
-        Admit();
-        int seen = 0;
-        for (auto f = frames_.rbegin(); f != frames_.rend() && seen < kLatchFrames; ++f) {
-          if (f->pin > settings_.latch_seen) break;
-          ++seen;
-        }
-        if (seen >= kLatchFrames) {
-          Enter(9, t);
-          Enter(9, t);
-          release_ = true;
-        } else if (t - phase_start_ > kLatchWait) {
-          failure_ = "latch: not engaged";
-        }
+      case 8:
+        Fasten(t, Admit());
         break;
-      }
       default:
         break;
     }

@@ -347,6 +347,9 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
                                 (f[2] - f[4] / l) / 2, (f[2] + f[4] / l) / 2};
       for (double c : cradle)
         if (std::abs(c) > kUnloaded) released_unloaded = false;
+      if (settings.trace)
+        std::fprintf(stderr, "release at %.4f: cradles X3 %.0f X7 %.0f Z3 %.0f Z7 %.0f N\n", t, cradle[0],
+                     cradle[1], cradle[2], cradle[3]);
     }
     if (settings.trace && step % 100 == 0) {
       const Mat3 re = SiteRot(d, s_end);

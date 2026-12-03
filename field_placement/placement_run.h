@@ -33,6 +33,19 @@
 //     the new bay's far point within 5 mm of its seat and saddle B carrying
 //     at least a quarter of its weight;
 //   and the controller did not stop on a failure of its own.
+// Run 119, with the latch (RunSettings::latch, the default): its force acts
+// between the plain end's last body and the neck's every physics step and
+// counts in the net axial joint force before release; the camera also reads
+// the latch's knob (the pin's distance from its stop, sigma 0.05 mm, with the
+// frames' 10 ms and 20 ms latency, ours), and P8 releases only once it sees
+// the pin at its stop ("latch: not engaged" when it does not within 0.5 s).
+// No roll lock engages at release: the pin holds the bays. The run goes on
+// to 2.0 s after release (the portal's drive-off, ours; the grips have let go,
+// so nothing of the portal touches the bay) and two more gates hold: the
+// pin's tip met the lead-in, not the neck's end ("latch: stubbed on the
+// neck's end"), and the pin is still at its stop 2.0 s after release ("latch:
+// lost after release"). The neck hole's diameter and both holes' positions
+// are drawn per draw (SampleDraw, after the other errors).
 //
 // Draws: each error uniform within its bounds (ours: the bounds as given,
 // spread evenly), seeded by (seed, index) through src/portable_random.h.
