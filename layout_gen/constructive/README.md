@@ -55,3 +55,17 @@ two-pin-arm cells; a set at 20 mm and 8 degrees with the 25 mm / 10 degree cell.
 
 Not adapted, so these sets stay open with the field named: port sides, the tube
 on rack b, staging off, a pin arm of another model.
+
+## Score on the 30 public sets (run 103, generator 80a7745, checker 9748c3b, 4 cores)
+
+```
+sets               n  success_rate            par2_wall_s             total_dollars              median_bay_time_s
+public            30  0.467 [0.300, 0.633]    1338.1 [951.9, 1722.2]  0.0000 [0.0000, 0.0000]    599.2 [599.2, 599.7]
+public anchors     6  1.000 [1.000, 1.000]    102.8 [57.0, 144.1]     0.0000 [0.0000, 0.0000]    604.2 [599.2, 682.3]
+public drawn      24  0.333 [0.167, 0.542]    1646.9 [1179.3, 2024.9] 0.0000 [0.0000, 0.0000]    599.2 [599.2, 599.7]
+```
+
+All 6 anchors and all 8 loose sets are valid (bay time 599.2 to 749.5 s, 3 checker
+calls each, 22 to 151 s of generator wall). All 16 nominal and tight sets are open:
+none keeps the witnesses' port sides, and 9 also need the tube on rack b or a pin
+arm of a model the templates' cell cannot use.
