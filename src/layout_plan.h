@@ -269,6 +269,10 @@ struct WorldAt {
   // from the first stage's place, through a transfer on its way.
   int stage = 0;
   Eigen::Vector3d stage_offset = Eigen::Vector3d::Zero();
+  // On "rover_lane": the rover's offset from its place at the first stage,
+  // stages and ways in (it holds the tube and the bay, drives back empty
+  // between bays: src/layout_bays.h, RoverOffsetInTubeIn).
+  Eigen::Vector3d rover_offset = Eigen::Vector3d::Zero();
   // The bay in the holder or going out: the first whose bay_out has not
   // ended (the last once all are out). What follows is that bay's; the
   // pallet counts on over the bays.

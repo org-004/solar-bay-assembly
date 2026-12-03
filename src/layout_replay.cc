@@ -20,6 +20,7 @@
 #include "src/layout_clear_out.h"
 #include "src/layout_plan_stages.h"
 #include "src/layout_rail_magazine.h"
+#include "src/layout_rover.h"
 #include "src/path_timing.h"
 #include "src/rrt.h"
 
@@ -367,16 +368,26 @@ WorldAt PlanPlayer::At(double t) const {
     if (e.bay == w.bay && t >= e.t0 && t < e.t1) w.event = e.kind;
   }
   const Layout& L = scene_.layout();
-  if (in != nullptr && t >= in->t0 && t < in->t1) {
-    w.way_offset = WayOffsetAt(L.tube_in.path, WayFraction(in->t0, in->t1 - in->t0, t));
-  } else if (out != nullptr && t >= out->t0) {
-    // The last bay stays where its way ends once it is out.
-    w.event = "bay_out";
-    w.way_offset = WayOffsetAt(L.bay_out.path, WayFraction(out->t0, out->t1 - out->t0, t));
-  }
   const StagePlace place = StagePlaceAt(L, plan_.events, w.bay, t);
   w.stage = place.stage;
   w.stage_offset = place.offset;
+  // On "rover_lane" the rover moves with the tube and the bay; before the
+  // first tube_in it is where it drives back from (run 107).
+  const bool rover = OnRoverLane(L);
+  if (rover) w.rover_offset = RoverOffsetInTubeIn(L, 0.0);
+  if (in != nullptr && t >= in->t0 && t < in->t1) {
+    const double u = WayFraction(in->t0, in->t1 - in->t0, t);
+    w.way_offset = WayOffsetAt(L.tube_in.path, TubeInPathFraction(L, u));
+    if (rover) w.rover_offset = RoverOffsetInTubeIn(L, u);
+  } else if (out != nullptr && t >= out->t0) {
+    // The last bay stays where its way ends once it is out.
+    w.event = "bay_out";
+    w.way_offset = WayOffsetAt(L.bay_out.path,
+                               BayOutPathFraction(L, WayFraction(out->t0, out->t1 - out->t0, t)));
+    if (rover) w.rover_offset = w.stage_offset + w.way_offset;
+  } else if (rover && w.tube) {
+    w.rover_offset = w.stage_offset;
+  }
   return w;
 }
 
@@ -503,6 +514,13 @@ class Measurer {
     if (shift != Eigen::Vector3d::Zero()) {
       for (int g : way_geoms_) {
         for (int k = 0; k < 3; ++k) d->geom_xpos[3 * g + k] += shift[k];
+      }
+    }
+    // The rover where it is (run 107): with the tube at every stage, on
+    // the ways and driving back between bays.
+    if (w.rover_offset != Eigen::Vector3d::Zero()) {
+      for (int g : scene_.handles().holder_geoms) {
+        for (int k = 0; k < 3; ++k) d->geom_xpos[3 * g + k] += w.rover_offset[k];
       }
     }
     for (int i = 0; i < n; ++i) {

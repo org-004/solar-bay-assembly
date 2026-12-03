@@ -86,8 +86,24 @@ double WayFraction(double t0, double span, double t);
 
 // Whether the ports that hand over way:tube_in and way:bay_out share their
 // zone or unit: one port, one names the other in shares_zone_with, or both
-// hand over the same item. A layout without both ports counts as sharing.
+// hand over the same item. A layout without both ports counts as sharing,
+// and so does one on "rover_lane": one rover carries the bay out and then
+// drives back for the next tube (src/layout_rover.h), so the next tube
+// cannot start before the bay_out ends (run 107).
 bool WaysShareZone(const Layout& layout);
+
+// On "rover_lane" (src/layout_rover.h) the rover's moves inside a way:
+// a tube_in is the drive back empty from the drop-off to the feeder, the
+// grip and then the tube along tube_in.path; a bay_out is the bay along
+// bay_out.path and then the release. These give the fraction of the way's
+// path done at fraction `u` (0 .. 1) of its event, so that the tube, the
+// bay and the rover are where the rover's moves put them. Elsewhere `u`.
+double TubeInPathFraction(const Layout& layout, double u);
+double BayOutPathFraction(const Layout& layout, double u);
+// On "rover_lane": the rover's offset from its place at the first stage at
+// fraction `u` of a tube_in (from the drop-off, the end of bay_out.path at
+// the last stage, to the feeder, then with the tube). Zero elsewhere.
+Eigen::Vector3d RoverOffsetInTubeIn(const Layout& layout, double u);
 
 // When the holder is empty: the end of the first leg of bay_out.path (the
 // lift out of the saddles), at the way's constant speed.
