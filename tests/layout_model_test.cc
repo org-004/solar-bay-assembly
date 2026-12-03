@@ -1153,7 +1153,7 @@ TEST(LayoutForm, RefusalsOfTheWiderForm) {
     nlohmann::json j = good;
     j["base"] = "raft";
     const std::string e = LoadBroken(j, kFlatName, "unknown_base");
-    EXPECT_TRUE(has(e, "\"flat_rack\" or \"two_flat_racks\"")) << e;
+    EXPECT_TRUE(has(e, "\"flat_rack\", \"two_flat_racks\" or \"rover_lane\"")) << e;
   }
   {
     nlohmann::json j = flat;
