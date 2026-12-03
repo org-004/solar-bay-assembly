@@ -1,24 +1,36 @@
-// Run 104's placement figures, as changed by run 108: R1 (the joint alone),
-// R2 (the model's modes), R4 (the baseline placement, its seconds per phase
-// beside run 100's floor and run 104's figures) and the sweeps over sampled
-// error draws, with the peaks of the net axial joint force and of each cradle
-// axis's force and the phase each came from.
+// Run 104's placement figures, as changed by runs 108 and 117: R1 (the joint
+// alone), R2 (the model's modes), R4 (the baseline placement, its seconds per
+// phase beside run 108's baseline and run 100's floor) and the sweeps over
+// sampled error draws, with the peaks of the net axial joint force (overall
+// and in P6, the seat) and of each cradle axis's force and the phase each
+// came from; run 117's --seat-scan: P6's peak against the seat speed for run
+// 108's lumped axial springs and for the axial chain at three refinements.
 //
 //   bazel run --config=opt //field_placement:placement_sweep -- --r1
 //   bazel run --config=opt //field_placement:placement_sweep -- --modes
 //   bazel run --config=opt //field_placement:placement_sweep -- --baseline [--trace]
 //   bazel run --config=opt //field_placement:placement_sweep -- --draw K [--trace] (draw K alone)
+//   bazel run --config=opt //field_placement:placement_sweep -- --seat-scan [controller options]
 //   ... --baseline --frames FILE: also a CSV of the side view every 40 ms
 //       (tools/plots/placement_gif.py makes docs/img/bay_placement.gif of it)
 //   bazel run --config=opt //field_placement:placement_sweep -- --sweep N [--seed S]
 //       [--unshaped] [--stabilised] [--lead-in MM] [--clearance MM] [--threads K] [--each]
 //       [--entry MM/S] [--cruise MM/S] [--seat MM/S] [--seat-zone MM] [--lower-accel F]
+//       [--pre-seat MM/S] [--pre-seat-zone MM] [--junction MM/S] [--no-pitch-y]
+//       [--all-axes-shaped] [--axis-modes YYXXZZWWPPRR] [--lower-modes M]
+//       [--approach-modes M] [--lower-overshoot MM] [--admittance F]
+//       [--lumped] [--split N] [--dt MS]
 //
 // Defaults: c = 1 mm, 3 mm lead-in, shaped moves, the inclinometer in P6 only
-// (--stabilised: in every phase, run 108's R5), P6's speeds and P7's turn as
-// in placement_control.h, seed 1, 4 threads. The draws are SampleDraw(seed,
-// 0..N-1); the output does not depend on the thread count (each draw is its
-// own simulation). Exit 0, or 2 on a wrong argument.
+// (--stabilised: in every phase, run 108's R5), P6's speeds and zones, P2's
+// per-axis shapers and P7's turn as in placement_control.h, the bays' axial
+// chain at 0.05 ms (--lumped: run 108's two springs at 0.5 ms, about 13 times
+// faster and within 8 % of it at the seat), seed 1, 4 threads. Run 108's
+// controller: --no-pitch-y --pre-seat-zone 3 --seat-zone 0.7 --all-axes-shaped
+// --lower-modes 3 --approach-modes 3. Mode masks: 1 the bay, 2 the overhangs,
+// 4 the portal's roll, 8 its pitch. The draws are SampleDraw(seed, 0..N-1);
+// the output does not depend on the thread count (each draw is its own
+// simulation). Exit 0, or 2 on a wrong argument.
 #include <algorithm>
 #include <array>
 #include <atomic>
@@ -136,21 +148,21 @@ int Baseline(const fp::RunSettings& rs, const fp::Draw& draw) {
   const fp::Placement p = fp::RunPlacement(draw, rs);
   PrintPlacement("R4 baseline (zero errors, c 1 mm, 3 mm lead-in, shaped)", p);
   const double rest = p.phase_s[0] + p.phase_s[3] + p.phase_s[4] + p.phase_s[7] + p.phase_s[8];
-  // Run 104's baseline (ec97a4f) and run 100's floor terms, per phase.
-  const double run104[9] = {0.060, 0.580, 0.819, 0.060, 0.000, 1.796, 1.564, 0.000, 0.000};
+  // Run 108's baseline (41986be) and run 100's floor terms, per phase.
+  const double run108[9] = {0.060, 0.580, 1.079, 0.060, 0.000, 1.725, 1.406, 0.000, 0.000};
   const char* what[9] = {"sense", "coarse", "settle", "verify", "fine", "insert", "lower and unload",
                          "fasten (roll lock)", "release"};
-  std::printf("%-6s %-10s %-10s %-10s %s\n", "phase", "this_s", "run104_s", "run100_s", "what");
+  std::printf("%-6s %-10s %-10s %-10s %s\n", "phase", "this_s", "run108_s", "run100_s", "what");
   for (int i = 0; i < 9; ++i)
-    std::printf("P%-5d %-10.3f %-10.3f %-10s %s\n", i + 1, p.phase_s[i], run104[i], "", what[i]);
-  std::printf("%-6s %-10.3f %-10.3f %-10.3f\n", "P2", p.phase_s[1], run104[1], 1.11);
-  std::printf("%-6s %-10.3f %-10.3f %-10.3f\n", "P3", p.phase_s[2], run104[2], 0.359);
-  std::printf("%-6s %-10.3f %-10.3f %-10.3f\n", "P6", p.phase_s[5], run104[5], 0.447);
-  std::printf("%-6s %-10.3f %-10.3f %-10.3f\n", "P7", p.phase_s[6], run104[6], 0.200);
-  std::printf("%-6s %-10.3f %-10.3f %-10.3f\n", "P6+P7", p.phase_s[5] + p.phase_s[6], run104[5] + run104[6],
+    std::printf("P%-5d %-10.3f %-10.3f %-10s %s\n", i + 1, p.phase_s[i], run108[i], "", what[i]);
+  std::printf("%-6s %-10.3f %-10.3f %-10.3f\n", "P2", p.phase_s[1], run108[1], 1.11);
+  std::printf("%-6s %-10.3f %-10.3f %-10.3f\n", "P3", p.phase_s[2], run108[2], 0.359);
+  std::printf("%-6s %-10.3f %-10.3f %-10.3f\n", "P6", p.phase_s[5], run108[5], 0.447);
+  std::printf("%-6s %-10.3f %-10.3f %-10.3f\n", "P7", p.phase_s[6], run108[6], 0.200);
+  std::printf("%-6s %-10.3f %-10.3f %-10.3f\n", "P6+P7", p.phase_s[5] + p.phase_s[6], run108[5] + run108[6],
               0.647);
   std::printf("%-6s %-10.3f %-10.3f %-10.3f %s\n", "rest", rest, 0.120, 0.481, "P1+P4+P5+P8+P9");
-  std::printf("%-6s %-10.3f %-10.3f %-10.3f\n", "total", p.seconds, 4.880, 2.60);
+  std::printf("%-6s %-10.3f %-10.3f %-10.3f\n", "total", p.seconds, 4.912, 2.60);
   return p.counts ? 0 : 1;
 }
 
@@ -306,6 +318,15 @@ int main(int argc, char** argv) {
     else if (a == "--unshaped") rs.shaped = false;
     else if (a == "--lumped") rs.model.axial_chain = false;
     else if (a == "--no-pitch-y") rs.pitch_to_y = false;
+    else if (a == "--all-axes-shaped") rs.per_axis_shaping = false;
+    else if (a == "--axis-modes" && more) {  // six digits 0..15, Y X Z yaw pitch roll
+      const std::string m = args[++i];
+      for (int k = 0; k < 6; ++k) rs.axis_modes[k] = static_cast<int>(std::strtol(m.substr(2 * k, 2).c_str(), nullptr, 10));
+    }
+    else if (a == "--lower-modes" && more) rs.lower_modes = static_cast<int>(IntegerArg(args[++i]));
+    else if (a == "--approach-modes" && more) rs.approach_modes = static_cast<int>(IntegerArg(args[++i]));
+    else if (a == "--lower-overshoot" && more) rs.lower_overshoot = RealArg(args[++i]) / 1e3;
+    else if (a == "--admittance" && more) rs.admittance_scale = RealArg(args[++i]);
     else if (a == "--split" && more) rs.model.axial_split = static_cast<int>(IntegerArg(args[++i]));
     else if (a == "--dt" && more) rs.model.timestep = RealArg(args[++i]) / 1e3;
     else if (a == "--seat-scan") mode = a;

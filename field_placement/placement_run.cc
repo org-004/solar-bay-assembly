@@ -4,7 +4,6 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
-#include <cstdlib>
 #include <deque>
 #include <random>
 #include <string>
@@ -199,6 +198,12 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
   cs.pre_seat_speed = settings.pre_seat_speed;
   cs.junction_speed = settings.junction_speed;
   cs.pitch_to_y = settings.pitch_to_y;
+  cs.per_axis_shaping = settings.per_axis_shaping;
+  cs.axis_modes = settings.axis_modes;
+  cs.lower_modes = settings.lower_modes;
+  cs.approach_modes = settings.approach_modes;
+  cs.lower_overshoot = settings.lower_overshoot;
+  cs.admittance_scale = settings.admittance_scale;
   cs.clearance = settings.model.clearance;
   cs.lead_in = settings.model.lead_in;
   PlacementController controller(cs);
@@ -214,7 +219,6 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
   const double joint_height = SitePos(d, s_end).z;
   bool released_unloaded = true;
   JointState at_fastening;
-  double last_axial = 0;
 
   // The side view's points (Y, Z) for a recording: the bays' bodies, the
   // joint's sites, the saddles and the portal.
@@ -294,14 +298,6 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
       for (double c : cradle)
         if (std::abs(c) > kUnloaded) released_unloaded = false;
     }
-    if (std::getenv("SEATDBG") && controller.phase() == 6 && step % 4 == 0) {
-      const Mat3 re = SiteRot(d, s_end);
-      const Vec3 sh = Transpose(re) * (SitePos(d, s_shoulder) - SitePos(d, s_end));
-      if (sh.y > -0.003)
-        std::fprintf(stderr, "S %.4f gap %.3f est %.0f f0 %.0f v0 %.1f ctrl-q %.3f pp %.5f vend %.1f ax %.0f\n", t, -sh.y * 1e3,
-                     controller.insert_force(), d->sensordata[a_f[0]], d->sensordata[a_v[0]] * 1e3,
-                     (ctrl[0] - d->sensordata[a_q[0]]) * 1e3, d->sensordata[a_pitch], [&] { double r[6]; mj_objectVelocity(m, d, mjOBJ_SITE, s_end, r, 0); return r[4] * 1e3; }(), last_axial);
-    }
     if (settings.trace && step % 100 == 0) {
       const Mat3 re = SiteRot(d, s_end);
       const Vec3 sh = Transpose(re) * (SitePos(d, s_shoulder) - SitePos(d, s_end));
@@ -372,7 +368,6 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
       out.peak_seat_n = std::abs(net_axial);
       out.peak_seat_stage = controller.stage();
     }
-    last_axial = net_axial;
     if (std::abs(net_axial) > out.peak_axial_n) {
       out.peak_axial_n = std::abs(net_axial);
       out.peak_axial_stage = controller.stage();

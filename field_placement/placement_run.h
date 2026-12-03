@@ -10,6 +10,10 @@
 // on each of its angles and 0.5 mm on the saddle's seat; encoders exact; axis
 // forces with sigma 5 N.
 //
+// The controller steps every 0.5 ms; the physics in steps of the model's time
+// step between (run 117: 0.05 ms for the bays' axial chain, ten per control
+// step; run 108's lumped springs at 0.5 ms).
+//
 // Before t = 0 (the arrival) the scene settles 1.0 s with the servos holding
 // the arrival's command and twenty times the damping, so that both bays sag
 // and the portal sinks on its tyres before the clock starts.
@@ -53,6 +57,12 @@ struct RunSettings {
   double pre_seat_zone = 0.001, pre_seat_speed = 0.02;                 // P6 (ours, run 117)
   double junction_speed = 0.006;                                       // P6 (ours)
   bool pitch_to_y = true;                                              // P6 (run 117)
+  bool per_axis_shaping = true;                                        // P2, P5 (run 117)
+  std::array<int, kAxes> axis_modes = {kAxisModes[0], kAxisModes[1], kAxisModes[2],
+                                       kAxisModes[3], kAxisModes[4], kAxisModes[5]};
+  int lower_modes = kModeOverhang;                          // P7 (run 117)
+  int approach_modes = kModeOverhang;                       // P6 (run 117)
+  double lower_overshoot = 0.0, admittance_scale = 1.0;                // P7 (run 117)
   double lower_accel = 0.5;                                            // P7 (ours)
   bool trace = false;  // print a line of state every 50 ms to stderr
   std::string frames;  // when set, a CSV of points in the side view every 40 ms to this file

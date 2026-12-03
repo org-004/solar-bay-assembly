@@ -3,7 +3,9 @@
 // figures; R4 one placement at zero errors that passes every gate. Run 108:
 // the portal's modes are the ones the controller's shapers use, and the
 // baseline holds its limits (net axial joint force, cradle forces,
-// penetration) with P6 + P7 under run 104's 3.36 s.
+// penetration) with P6 + P7 under run 104's 3.36 s. Run 117: on the bays'
+// axial chain, P3, P6 and P7 each under run 108's (1.079, 1.725, 1.406 s), the
+// whole under its 4.912 s, and the seat's peak under 1 kN.
 #include <gtest/gtest.h>
 
 #include <cmath>
@@ -45,6 +47,12 @@ TEST(Placement, BaselineAtZeroErrorsCounts) {
   EXPECT_LE(p.peak_axial_n, kInsertForce);
   for (int k = 0; k < 5; ++k) EXPECT_LE(p.peak_force[k], 3000.0) << "cradle axis " << k;
   EXPECT_LT(p.phase_s[5] + p.phase_s[6], 3.36);
+  // Run 117: faster than run 108's baseline in each of P3, P6 and P7.
+  EXPECT_LT(p.phase_s[2], 1.079);
+  EXPECT_LT(p.phase_s[5], 1.725);
+  EXPECT_LT(p.phase_s[6], 1.406);
+  EXPECT_LT(p.seconds, 4.912);
+  EXPECT_LT(p.peak_seat_n, 1000.0);
 }
 
 }  // namespace
