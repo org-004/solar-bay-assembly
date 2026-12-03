@@ -51,13 +51,13 @@ is not seen until a full pass; `--all` and CI on `main` catch it. Where a refact
 moves places from one file to another, `tidy_places.txt` is updated in the same
 commit, from `tidy.sh --prepare --places`; the `T` totals may still not grow.
 
-**CI.** CI's file (`.github/workflows/ci.yml`) could not be changed by the run that wrote
-this record (its token may not edit workflows); until it is, the `architecture` job,
-whose runner has no `clang-tidy`, reports step 2 as skipped. The change: in that job,
-check out with `fetch-depth: 0`, `sudo apt-get install -y clang-tidy-18`, and run
-`tools/architecture/ci.sh --base "$BASE"`, with `BASE` the pull request's
-`origin/${{ github.base_ref }}` or, on a push, `${{ github.event.before }}` (`--all`
-when that is all zeros). The test jobs need no change: each part's disk cache already
+**CI.** The run that wrote this record could not change CI's file, whose shallow
+clone then failed step 2 on every push from b100420 on; the manager changed it the
+same day. The `architecture` job checks out with `fetch-depth: 0`, installs
+`clang-tidy-18` when the runner lacks it, and runs `tools/architecture/ci.sh --base`
+with the pull request's `origin/${{ github.base_ref }}` or, on a push,
+`${{ github.event.before }}`; by hand, or when that commit is missing, `--all`.
+The test jobs need no change: each part's disk cache already
 reruns only the tests whose inputs changed, by the same graph.
 
 **Check.** `tools/check.sh` with one document changed prints

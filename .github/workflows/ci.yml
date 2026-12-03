@@ -96,9 +96,15 @@ jobs:
   # `apt-get install -y clang-tidy-18` again. Nothing here is compiled or run.
   architecture:
     runs-on: ubuntu-24.04-arm
-    timeout-minutes: 45
+    # A full clang-tidy pass (by hand, or a change to .clang-tidy or a
+    # widely included header) is 18 to 28 minutes on top of the rest.
+    timeout-minutes: 60
     steps:
+      # The whole history: clang-tidy reads the units the change reaches,
+      # which needs the base revision (ADR 0027).
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       # The same caches as the test job, under a name of their own.
       - uses: bazel-contrib/setup-bazel@0.19.2
@@ -107,5 +113,23 @@ jobs:
           disk-cache: ${{ github.workflow }}-arm64-architecture
           repository-cache: true
 
+      - name: clang-tidy 18
+        run: command -v clang-tidy-18 || { sudo apt-get update -q && sudo apt-get install -y -q clang-tidy-18; }
+
+      # A pull request is checked against its base, a push against the
+      # commit it replaced, a run by hand (or a push with no such commit)
+      # over every unit (ADR 0027).
       - name: Architecture checks
-        run: tools/architecture/ci.sh
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          case "$EVENT" in
+            pull_request) exec tools/architecture/ci.sh --base "origin/$BASE_REF" ;;
+            push)
+              if [ -n "$BEFORE" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+                exec tools/architecture/ci.sh --base "$BEFORE"
+              fi ;;
+          esac
+          exec tools/architecture/ci.sh --all

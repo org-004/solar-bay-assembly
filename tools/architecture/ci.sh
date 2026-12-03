@@ -35,8 +35,8 @@
 # reads in Bazel's output base first (tidy.sh --prepare). When the change
 # cannot be computed (a shallow clone, no origin/main) the step fails and
 # says to use --all. On a GitHub Actions runner without clang-tidy, the step
-# is reported as skipped: CI's file must install clang-tidy-18 and fetch the
-# history (ADR 0027 says how), and this run could not change that file.
+# is reported as skipped. CI's file fetches the history and installs
+# clang-tidy-18 (ADR 0027).
 #
 # Every step runs even when an earlier one fails, so that one run shows everything.
 # Each step's name is printed on standard output as "== step N: ..." before
