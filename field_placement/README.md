@@ -30,12 +30,12 @@ refuses a dep on this package from any other.
 | `field_placement/row_travel_test.cc` | Its test. |
 | `field_placement/joint_model.h` | The tube joint (neck, lead-in, shoulder, plain end's bore) as rings of MuJoCo boxes (run 104). |
 | `field_placement/joint_capture.h` | R1 of run 104: the joint alone, the lateral offset at which an insertion succeeds, and its penetration. |
-| `field_placement/placement_model.h` | The placement scene: a straddle portal on tyre springs with its carriage axes, a flexible finished bay, the placed bay on its saddle, two piles' saddles at sampled errors, the sensors. |
+| `field_placement/placement_model.h` | The placement scene: the envelope's straddle portal (2,500 kg, wheels 11.2 m apart, run 108) on tyre springs with its carriage axes, a flexible finished bay with axial compliance (run 108), the placed bay on its saddle, two piles' saddles at sampled errors, the sensors. |
 | `field_placement/placement_math.h` | Rotation helpers the model and the controller share. |
-| `field_placement/placement_control.h` | The controller, phases P1 to P9, from sensor data only (P3). |
-| `field_placement/placement_run.h` | The harness and scorer: the sensor model (noise, latency), the gates, seconds per phase, residual vibration, forces and strokes per cradle axis, the draws, the modes. |
-| `field_placement/placement_sweep.cc` | The figures: `--r1`, `--modes`, `--baseline`, `--sweep N` (see its opening comment). |
-| `field_placement/placement_test.cc` | R1's capture, R2's modes and R4's baseline placement as tests. |
+| `field_placement/placement_control.h` | The controller, phases P1 to P9, from sensor data only (P3); run 108's force-controlled insertion (P6) and its gentler lowering (P7). |
+| `field_placement/placement_run.h` | The harness and scorer: the sensor model (noise, latency), the gates, seconds per phase, residual vibration, forces and strokes per cradle axis and the net axial joint force with the phase of each peak, the draws, the modes. |
+| `field_placement/placement_sweep.cc` | The figures: `--r1`, `--modes`, `--baseline`, `--draw K`, `--sweep N` (see its opening comment). |
+| `field_placement/placement_test.cc` | R1's capture, R2's modes and R4's baseline placement within its limits as tests. |
 
 `bazel test --config=opt --config=agent //field_placement/...`
 
