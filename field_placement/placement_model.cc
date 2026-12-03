@@ -59,6 +59,15 @@ std::string BendHinges(const std::string& name, double span, double extra_pitch 
              name.c_str(), k + extra_pitch, c, name.c_str(), k, c);
 }
 
+// Run 117: an axial element of the chain, a slide along the tube with EA
+// over `length` and zeta kAxialZeta on the element's `mass`.
+std::string AxialSlide(const std::string& name, double length, double mass) {
+  const double k = kTubeEA / length;
+  return Fmt("<joint name=\"%s\" type=\"slide\" axis=\"0 1 0\" stiffness=\"%.1f\" "
+             "damping=\"%.2f\"/>\n",
+             name.c_str(), k, 2.0 * kAxialZeta * std::sqrt(k * mass));
+}
+
 std::string Tube(const std::string& name, double y0, double y1) {
   return Fmt("<geom name=\"%s\" type=\"cylinder\" size=\"%.4f %.5f\" pos=\"0 %.5f 0\" "
              "zaxis=\"0 1 0\" mass=\"0\" contype=\"8\" conaffinity=\"4\" friction=\"0.3 0.005 0.0001\" "
@@ -111,11 +120,13 @@ std::string PlacementXml(const Draw& draw, const ModelSettings& settings) {
   const double c = settings.clearance;
   const double w = settings.lead_in;
   std::string xml =
-      "<mujoco model=\"placement\">\n"
-      "<option timestep=\"0.0005\" integrator=\"implicitfast\" cone=\"elliptic\"/>\n"
+      "<mujoco model=\"placement\">\n" +
+      Fmt("<option timestep=\"%.6f\" integrator=\"implicitfast\" cone=\"elliptic\"/>\n",
+          settings.axial_chain ? settings.timestep : 0.0005) +
       "<compiler angle=\"radian\" autolimits=\"true\"/>\n"
       "<size memory=\"20M\"/>\n<asset>" +
       NeckAssetXml("leadin", c, w) + "</asset>\n<worldbody>\n";
+
 
   // Saddles.
   const Vec3 seat_a{draw.pile_a_x, -kSaddleBeforeEnd + draw.pile_a_y, seat_z + draw.pile_a_z};
@@ -140,17 +151,21 @@ std::string PlacementXml(const Draw& draw, const ModelSettings& settings) {
              "damping=\"2000\"/>\n",
              k_end);
   const double first = (kBayLength - 1.0) / kPlacedLinks;
+  const bool chain = settings.axial_chain;
   for (int i = 0; i < kPlacedLinks; ++i) {
     if (i > 0) {
       xml += Fmt("<body name=\"placed%d\" pos=\"0 %.6f 0\">\n", i, first);
       xml += BendHinges(Fmt("placed%d", i), first);
     }
+    if (chain) xml += AxialSlide(Fmt("placed%d_axial", i), first, kMassPerMetre * first);
     xml += LinkInertial(first / 2.0, first);
   }
   // Last link, 1.0 m: saddle A 0.5 m from its end, then the neck.
   xml += Fmt("<body name=\"placed_end\" pos=\"0 %.6f 0\">\n", first);
   xml += BendHinges("placed_last", (first + 1.0) / 2.0);
-  {
+  if (chain) {
+    xml += AxialSlide("placed_axial", 1.0, kMassPerMetre * 1.0);
+  } else {
     // The placed bay's axial compliance: EA from its plain end to the joint.
     const double k = kTubeEA / (kBayLength - 0.5);
     xml += Fmt("<joint name=\"placed_axial\" type=\"slide\" axis=\"0 1 0\" stiffness=\"%.1f\" "
@@ -221,11 +236,33 @@ std::string PlacementXml(const Draw& draw, const ModelSettings& settings) {
   const double link = (kBayLength / 2.0 - kHoldHalfSpan) / kOverhangLinks;
   for (int side = -1; side <= 1; side += 2) {
     const std::string tag = side < 0 ? "near" : "far";
+    const int split = chain && side < 0 ? std::max(1, settings.axial_split) : 1;
+    int open = 0;  // bodies to close
     for (int i = 0; i < kOverhangLinks; ++i) {
       xml += Fmt("<body name=\"%s%d\" pos=\"0 %.6f 0\">\n", tag.c_str(), i,
-                 i == 0 ? side * kHoldHalfSpan : side * link);
+                 i == 0 ? side * kHoldHalfSpan : side * link / split);
+      ++open;
       // Hencky chain: a link's spring spans one link, the clamp's half of one.
       xml += BendHinges(Fmt("%s%d", tag.c_str(), i), i == 0 ? link / 2.0 : link);
+      if (chain) {
+        // Run 117: the near link in `split` axial elements (the first here,
+        // the rest as bodies on slides alone); the far overhang as one.
+        if (side < 0) {
+          const double e = link / split;
+          for (int j = 0; j < split; ++j) {
+            if (j > 0) {
+              xml += Fmt("<body name=\"%s%d_%d\" pos=\"0 %.6f 0\">\n", tag.c_str(), i, j, -e);
+              ++open;
+            }
+            xml += AxialSlide(Fmt("near%d_axial%d", i, j), e, kMassPerMetre * e);
+            xml += LinkInertial(-e / 2.0, e);
+          }
+        } else if (i == 0) {
+          const double length = kBayLength / 2.0 - kHoldHalfSpan;
+          xml += AxialSlide("far_axial", length, kMassPerMetre * length);
+        }
+        if (side < 0) continue;
+      }
       if (side < 0 && (i == 0 || i == kOverhangLinks - 1)) {
         // The near overhang's axial compliance, EA over its length, as two
         // springs in series: at its root and under its last link (the end's
@@ -239,14 +276,15 @@ std::string PlacementXml(const Draw& draw, const ModelSettings& settings) {
       xml += LinkInertial(side * link / 2.0, link);
     }
     if (side < 0) {
-      xml += BoreGeomsXml("bore", -link, "contype=\"2\" conaffinity=\"1\"");
-      xml += Fmt("<site name=\"end_face\" pos=\"0 %.6f 0\" size=\"0.005\"/>\n", -link);
+      const double face = -link / split;  // the end face, in the last body
+      xml += BoreGeomsXml("bore", face, "contype=\"2\" conaffinity=\"1\"");
+      xml += Fmt("<site name=\"end_face\" pos=\"0 %.6f 0\" size=\"0.005\"/>\n", face);
     } else {
       const double local = kBayLength / 2.0 - kSaddleBeforeEnd - (kHoldHalfSpan + 3 * link);
       xml += Tube("far_tube", 0.0, link);
       xml += Fmt("<site name=\"far_point\" pos=\"0 %.6f 0\" size=\"0.005\"/>\n", local);
     }
-    for (int i = 0; i < kOverhangLinks; ++i) xml += "</body>\n";
+    for (int i = 0; i < open; ++i) xml += "</body>\n";
   }
   xml += "</body>\n</worldbody>\n";
 

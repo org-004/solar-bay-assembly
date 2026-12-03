@@ -49,11 +49,11 @@
 //      2 m/s^2 rang the overhangs by +-1 mm at the joint), then one
 //      force-controlled slide to the shoulder. Its speed is the least of a profile
 //      over the distance s (2 m/s^2; entry_speed from 1 mm before the neck's
-//      tip, kJunctionSpeed from 0.5 mm before the lead-in's end to 0.7 mm past it
+//      tip, junction_speed from 0.5 mm before the lead-in's end to 0.7 mm past it
 //      (entry_speed when the camera saw the end within kClearOffset of the
 //      neck's axis as it reached the tip, so that the bore does not touch),
-//      cruise_speed along the neck, kPreSeatSpeed over the last
-//      kPreSeatZone and seat_speed over the last seat_zone before the
+//      cruise_speed along the neck, pre_seat_speed over the last
+//      pre_seat_zone and seat_speed over the last seat_zone before the
 //      shoulder, the distances from P4's frames; crossing the
 //      lead-in's end slowly, because the model's boxes there stop the bore's
 //      mouth along the axis for a time step when it slides over them),
@@ -78,7 +78,7 @@
 //      rivet, reported beside the measure, not simulated).
 //   P9 release: the clamp opens (instant in the model).
 //
-// Ours (run 108): kInsertSet 600 N, the three speeds of P6, seat_zone, kJunctionSpeed, kPreSeatZone, kPreSeatSpeed, kEntryGap, kClearOffset, kFarClear, lower_accel, kSeatHold 100 N, kSettleWindow.
+// Ours (run 108): kInsertSet 600 N, the three speeds of P6, seat_zone, junction_speed, pre_seat_zone, pre_seat_speed, kEntryGap, kClearOffset, kFarClear, lower_accel, kSeatHold 100 N, kSettleWindow.
 #ifndef FIELD_PLACEMENT_PLACEMENT_CONTROL_H_
 #define FIELD_PLACEMENT_PLACEMENT_CONTROL_H_
 
@@ -96,9 +96,6 @@ inline constexpr int kPhases = 9;
 inline constexpr double kStandoff = 0.030;     // m, after P2 and P5 (ours)
 inline constexpr double kInsertForce = 1500;   // N, the insertion's force limit (ours, run 104)
 inline constexpr double kInsertSet = 600;      // N, P6's force set point (ours)
-inline constexpr double kJunctionSpeed = 0.006;  // m/s over the lead-in's end (ours)
-inline constexpr double kPreSeatZone = 0.003;  // m before the shoulder at kPreSeatSpeed (ours)
-inline constexpr double kPreSeatSpeed = 0.02;  // m/s (ours)
 inline constexpr double kClearOffset = 0.00025;  // m, P6 crosses the lead-in's end fast within it (ours)
 inline constexpr double kFarClear = 0.15;      // m, the far point over its seat before P2 (ours)
 inline constexpr double kEntryGap = 0.002;     // m, P6's approach stops this short of the tip (ours)
@@ -123,7 +120,12 @@ struct ControlSettings {
   bool stabilised = false;  // the inclinometer in every phase (run 108's R5; not the default)
   // P6's speeds, m/s (ours): through the lead-in, along the neck, onto the shoulder.
   double entry_speed = 0.03, cruise_speed = 0.25, seat_speed = 0.003;
-  double seat_zone = 0.0007;  // m before the shoulder at seat_speed (ours)
+  // m before the shoulder at seat_speed (ours; run 108 0.7 mm, run 117 0.4).
+  double seat_zone = 0.0004;
+  // m before the shoulder at pre_seat_speed, m/s (ours; run 108 3 mm, run 117 1 mm).
+  double pre_seat_zone = 0.001, pre_seat_speed = 0.02;
+  double junction_speed = 0.006;  // m/s over the lead-in's end (ours, run 108's junction_speed)
+  bool pitch_to_y = true;  // run 117: P6 cancels the portal's pitch on Y too
   // P7's turn slows at lower_accel of the acceleration limits (ours).
   double lower_accel = 0.5;
   double clearance = 0.001;
@@ -212,6 +214,7 @@ class PlacementController {
   Vec3 insert_dir_;
   double pitch0_ = 0, roll0_ = 0;  // the portal's attitude at P6's start (not stabilised)
   bool comp_frozen_ = false;
+  bool touched_ = false;  // run 117: P6 from the shoulder's first touch
   double admit_v_[kAxes] = {};
   std::array<double, kAxes> force_lp_{};  // axis forces, low-passed (20 ms)
   double push_sign_ = -1;

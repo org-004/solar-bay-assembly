@@ -49,7 +49,10 @@ struct RunSettings {
   bool shaped = true;
   bool stabilised = false;  // the inclinometer in every phase (run 108's R5)
   double entry_speed = 0.03, cruise_speed = 0.25, seat_speed = 0.003;  // P6 (ours)
-  double seat_zone = 0.0007;                                           // P6 (ours)
+  double seat_zone = 0.0004;                                           // P6 (ours, run 117)
+  double pre_seat_zone = 0.001, pre_seat_speed = 0.02;                 // P6 (ours, run 117)
+  double junction_speed = 0.006;                                       // P6 (ours)
+  bool pitch_to_y = true;                                              // P6 (run 117)
   double lower_accel = 0.5;                                            // P7 (ours)
   bool trace = false;  // print a line of state every 50 ms to stderr
   std::string frames;  // when set, a CSV of points in the side view every 40 ms to this file
@@ -74,6 +77,8 @@ struct Placement {
   int peak_axial_stage = 0;       // 10 * phase + step where it peaked
   double peak_axial_gap_mm = 0;   // the end face's distance from the shoulder then
   double peak_contact_n = 0;      // run 104's figure: the largest single contact's axial force, P6
+  double peak_seat_n = 0;         // run 117: the net axial joint force's peak in P6 (the seat)
+  int peak_seat_stage = 0;
   std::array<double, 6> peak_force{};  // N: X3 X7 Z3 Z7 Y, roll N m
   std::array<int, 6> peak_stage{};     // 10 * phase + step of each peak
   std::array<double, 6> stroke{};      // m: X3 X7 Z3 Z7 Y, roll rad (largest |.|)

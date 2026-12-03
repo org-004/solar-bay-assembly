@@ -68,6 +68,16 @@ inline constexpr double kPortalLength = 11.6, kPortalWidth = 3.5, kPortalHeight 
 // and over the placed bay from its plain end to its saddle,
 // lumped as a slide under its last link (the neck's); damping zeta 0.05
 // (ours). Run 104's bays were rigid along their axes.
+// Run 117 (ModelSettings::axial_chain, the default): a chain along each tube
+// instead. The near overhang's four links are each split into axial_split
+// bodies on slides of EA over their length (eight elements of 0.378 m by
+// default); the far overhang slides on EA over its length against the span
+// (so its 117 kg is not rigidly behind the impact); every link of the placed
+// bay slides on EA over its length (nine elements, its plain end held along
+// the axis by the bay before it). The span between the grips stays rigid with
+// the carriage. Its highest axial mode, about 12.8 kHz rad/s, needs a time
+// step of 0.05 ms (omega h 0.64; 0.5 ms is unstable for the explicit springs
+// of implicitfast).
 inline constexpr double kTubeEA = 2.0e11 * 1.1404e-3;
 inline constexpr double kAxialZeta = 0.05;
 
@@ -88,6 +98,12 @@ struct ModelSettings {
   double clearance = 0.001;
   double lead_in = 0.003;
   double pile_top = 1.5;  // m, R5's height (ours, of 1.1 to 1.8)
+  // Run 117: the bays' axial compliance as a chain along each tube (see
+  // kTubeEA) at the time step it needs; false gives run 108's lumping at
+  // 0.5 ms. axial_split: axial elements per link of the near overhang.
+  bool axial_chain = true;
+  int axial_split = 2;
+  double timestep = 0.00005;  // s; the controller steps every 0.5 ms
 };
 
 std::string PlacementXml(const Draw& draw, const ModelSettings& settings);

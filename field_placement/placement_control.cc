@@ -23,6 +23,9 @@ constexpr double kCreepSpeed = 0.02;
 constexpr double kCreepLength = 0.005;  // the slide stops this short (ours)
 constexpr double kCreepMax = 0.012;
 constexpr double kPhaseTimeout = 10.0;
+constexpr double kTouchForce = 150;      // N, the shoulder's touch (ours, run 117)
+constexpr double kTouchZone = 0.0015;    // m, the touch counts within this of the shoulder (ours)
+constexpr double kTouchSpeed = 0.003;    // m/s, the force loop's speed from the touch (run 108's seat)
 
 struct Sample {
   double q, v, a;
@@ -193,8 +196,22 @@ void PlacementController::Stabilise(const AxisReading& axes) {
   // The portal's rotation about its ground pivot moves a point P of its frame
   // by (p, r, 0) x P (pitch p about X, roll r about Y): the carriage moves the
   // bay's centre and turns its pitch and roll the other way.
+  if (!settings_.stabilised && phase_ == 6 && settings_.pitch_to_y && !touched_) {
+    // Run 117: the portal's pitch since P6's start moves the carriage along
+    // the row by pitch x height (2.66 Hz, +-0.3 mm and +-4.5 mm/s after the
+    // slide brakes: in run 108 the end met the shoulder at 6.9 mm/s with
+    // seat_speed 3). Cancelled on Y until the shoulder's touch (the force
+    // estimate over kTouchForce within kTouchZone of it), then held: the
+    // axis is force-controlled from there, and a correction kept on
+    // (low-passed at 10 ms) raised the seat's median peak from 903 to 1,091 N
+    // over 40 draws. Not frozen with X and Z at 10 mm inside the bore: the
+    // joint does not guide the end along its axis.
+    comp_[0] = (axes.portal_pitch - pitch0_) * (settings_.carriage_height + hold_[2]);
+  }
   if (comp_frozen_) return;
+  const double y_comp = comp_[0];
   comp_.fill(0.0);
+  if (!settings_.stabilised && phase_ == 6 && settings_.pitch_to_y) comp_[0] = y_comp;
   if (settings_.stabilised) {
     const double p = axes.portal_pitch, r = axes.portal_roll;
     const Vec3 c{hold_[1], hold_[0], settings_.carriage_height + hold_[2]};
@@ -223,13 +240,13 @@ double PlacementController::InsertSpeedCap() const {
   const double junction = ins_tip_ + LeadInLength(settings_.lead_in);
   // Slowly over the lead-in's end only when the bore may touch it: the end
   // off the neck's axis by more than kClearOffset when it reached the tip.
-  const double junction_speed = ins_clear_ ? settings_.entry_speed : kJunctionSpeed;
+  const double junction_speed = ins_clear_ ? settings_.entry_speed : settings_.junction_speed;
   const std::array<std::array<double, 2>, 6> zones = {
       {{0.0, 1.0},
        {ins_tip_ - 0.001, settings_.entry_speed},
        {junction - 0.0005, junction_speed},
        {junction + 0.0007, settings_.cruise_speed},
-       {ins_end_ - kPreSeatZone, kPreSeatSpeed},
+       {ins_end_ - settings_.pre_seat_zone, settings_.pre_seat_speed},
        {ins_end_ - settings_.seat_zone, settings_.seat_speed}}};
   double cap = 1.0;
   for (size_t i = 0; i < zones.size(); ++i) {
@@ -361,7 +378,10 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
           ins_clear_ = std::max(std::abs(frames_.back().neck.x), std::abs(frames_.back().neck.z)) <
                        kClearOffset;
         }
-        const double cap = InsertSpeedCap();
+        // Run 117: from the shoulder's first touch the force loop runs at
+        // kTouchSpeed whatever the seat speed (its gain is the speed).
+        if (force > kTouchForce && ins_s_ > ins_end_ - kTouchZone) touched_ = true;
+        const double cap = touched_ ? std::min(kTouchSpeed, InsertSpeedCap()) : InsertSpeedCap();
         const double scale = std::clamp((kInsertSet - force) / (0.7 * kInsertSet), -1.0, 1.0);
         ins_v_ = std::min(ins_v_ + 2.0 * kStep, cap * scale);
         ins_s_ += ins_v_ * kStep;
