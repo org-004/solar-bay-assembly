@@ -108,7 +108,10 @@ def catalogue(cs=None):
     margins cover the set's first; among them the least excess margin (mm of
     clearance plus degrees of joint margin over the set's), then the fastest
     bay time, then the name. A template built for a looser figure than it
-    needs (a narrower nose, a moved pallet) is tried after the plain one."""
+    needs (a narrower nose, a moved pallet) is tried after the plain one. One
+    marked "last" (run 106's KR 210 cells, 733.4 s, kept for sets whose
+    models leave nothing else) comes after all the others that cover (run 113:
+    at 10 mm it would otherwise take cs_008 and cs_010 from the 599.7 s cell)."""
     cat = load_json(CATALOGUE)["templates"]
     if cs is None:
         return sorted(cat, key=lambda t: (t["bay_time_s"], t["name"]))
@@ -117,7 +120,8 @@ def catalogue(cs=None):
         cl = (t["clearance_m"] - cs["margins"]["clearance_m"]) * 1000.0
         jm = t["joint_margin_deg"] - cs["margins"]["joint_margin_deg"]
         covers = cl > -1e-6 and jm > -1e-6
-        return (not covers, round(abs(cl) + abs(jm), 3), t["bay_time_s"], t["name"])
+        return (not covers, bool(t.get("last")), round(abs(cl) + abs(jm), 3), t["bay_time_s"],
+                t["name"])
     return sorted(cat, key=key)
 
 

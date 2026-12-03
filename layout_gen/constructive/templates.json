@@ -1,5 +1,5 @@
 {
-  "about": "The constructive generator's templates: checked witness cells, copied unchanged from layouts/ at 65436a8 (anchors, run 096), from the branch layout-gen/tight-tier at 851c8bc (run 101) and from the branch layout-gen/kr210-only at 1c01ecb (run 106). bay_time_s is check_layout's '# bay time' of the template as it stands, at checker 9748c3b. construct.py tries them fastest first.",
+  "about": "The constructive generator's templates: checked witness cells, copied unchanged from layouts/ at 65436a8 (anchors, run 096), from the branch layout-gen/tight-tier at 851c8bc (run 101) and from the branch layout-gen/kr210-only at 1c01ecb (run 106). bay_time_s is check_layout's '# bay time' of the template as it stands, at checker 9748c3b. construct.py tries them fastest first. Templates marked last (run 106's KR 210 cells, for sets whose models leave no other) are tried after every other template whatever their margins.",
   "templates": [
     {
       "name": "two_flat_racks_2_pin_arms_balanced_ordered_fast_retreat",
@@ -83,14 +83,16 @@
       "bay_time_s": 733.4,
       "from": "layout-gen/kr210-only (run 106)",
       "clearance_m": 0.015,
-      "joint_margin_deg": 5.0
+      "joint_margin_deg": 5.0,
+      "last": true
     },
     {
       "name": "lg_witness_kr210_only_cs017_figures",
       "bay_time_s": 733.4,
       "from": "layout-gen/kr210-only (run 106)",
       "clearance_m": 0.01,
-      "joint_margin_deg": 5.0
+      "joint_margin_deg": 5.0,
+      "last": true
     }
   ]
 }
