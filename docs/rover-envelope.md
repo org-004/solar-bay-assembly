@@ -4,9 +4,9 @@ Run 145 (2026-12-03) made the owner's rover beneath the modules, as run 140 size
 envelope in `interfaces/rover_envelope.json`; run 105's straddle portal, which it replaces, is
 kept as `interfaces/rover_envelope_105_portal.json` (status `superseded`) for the work landed
 on it. The figures have one home, those JSON files; the figures here are the sketch's and the
-comparison's. Run 140's script: branch `org/140-a-rover-beneath-the-modules` (9700146),
-`docs/rover-beneath/rover140.py`; run 144's: `org/144-can-the-rover-enter-a-row` (578dc47),
-`docs/rover-entry/rover144.py`.
+comparison's. Run 140's script is rover140.py under docs/rover-beneath on branch
+`org/140-a-rover-beneath-the-modules` (9700146); run 144's is rover144.py under
+docs/rover-entry on branch `org/144-can-the-rover-enter-a-row` (578dc47).
 
 ## The rover beneath the modules (the envelope, run 145)
 
