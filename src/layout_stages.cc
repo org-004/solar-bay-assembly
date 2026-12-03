@@ -16,6 +16,8 @@
 #include <Eigen/Core>
 
 #include "src/bay_hardware.h"
+#include "src/layout_rover.h"
+#include "src/layout_rover_rows.h"
 
 namespace cell::layout {
 namespace {
@@ -274,14 +276,15 @@ CheckRow GapRow(const GapVariant& v, const std::vector<CheckRow>& rows,
           : "no distance rows";
   detail += "; " + std::to_string(fails) + " of " +
             std::to_string(rows.size()) +
-            " rows fail; against the nominal gap " +
+            (v.check == "gap" ? " rows fail; against the nominal gap "
+                              : " rows fail; against the rover's place ") +
             std::to_string(newly_failing) + " newly fail";
   if (worst_new != nullptr) detail += " (worst " + change(*worst_new) + ")";
   detail += ", " + std::to_string(newly_passing) + " newly pass";
   detail += drop_m != nullptr ? "; largest drop " + change(*drop_m)
                               : "; no distance drops";
   if (drop_deg != nullptr) detail += "; of joint margins " + change(*drop_deg);
-  return {"gap",  v.item,
+  return {v.check, v.item,
           "",     "",
           least != nullptr ? least->figure : 0.0,
           "m",    clearance_m,
@@ -570,8 +573,13 @@ std::vector<GapVariant> GapVariants(const Layout& layout) {
 CheckReport CheckLayout(const Layout& layout, const ModelPaths& paths,
                         const CheckOptions& options) {
   const bool staged = layout.staging.has_value();
-  const bool two = layout.base == "two_flat_racks";
+  const bool two = OnTwoPlatforms(layout);
   if (!staged && !two) return CheckAtOnePlace(layout, paths, options);
+  const bool rover =
+      OnRoverLane(layout) &&
+      (options.checks.empty() ||
+       std::find(options.checks.begin(), options.checks.end(), "rover") !=
+           options.checks.end());
   auto want = [&](const std::string& kind) {
     return options.checks.empty() ||
            std::find(options.checks.begin(), options.checks.end(), kind) !=
@@ -579,13 +587,16 @@ CheckReport CheckLayout(const Layout& layout, const ModelPaths& paths,
   };
   const std::vector<Stage> stages = StagesOf(layout);
   const int n = staged ? static_cast<int>(stages.size()) : 1;
-  const std::vector<GapVariant> variants =
+  std::vector<GapVariant> variants =
       two && want("gap") ? GapVariants(layout) : std::vector<GapVariant>();
+  if (rover) {
+    for (const GapVariant& v : RoverVariants(layout)) variants.push_back(v);
+  }
   // The kinds of the nominal runs: without staging the one run makes them
   // all; with it the first stage's run makes the rows that are made once.
   std::vector<std::string> nominal, once;
   for (const std::string& k : CheckKinds()) {
-    if (k == "gap" || !want(k)) continue;
+    if (k == "gap" || k == "rover" || !want(k)) continue;
     nominal.push_back(k);
     if (k == "transport" || k == "load" || k == "allowed" || k == "port") {
       once.push_back(k);
@@ -593,7 +604,7 @@ CheckReport CheckLayout(const Layout& layout, const ModelPaths& paths,
   }
   std::vector<std::string> rerun;
   for (const std::string& k : GapKinds()) {
-    if (want("gap")) rerun.push_back(k);
+    if (want("gap") || rover) rerun.push_back(k);
   }
   std::vector<Run> runs;
   auto add = [&](int variant, const Layout& l, std::vector<std::string> kinds) {
@@ -621,7 +632,10 @@ CheckReport CheckLayout(const Layout& layout, const ModelPaths& paths,
   if (!nominal.empty()) add(0, layout, nominal);
   for (size_t v = 0; v < variants.size(); ++v) {
     add(static_cast<int>(v) + 1,
-        MovedRackB(layout, variants[v].dx, variants[v].dy), rerun);
+        variants[v].check == "rover"
+            ? MovedRover(layout, variants[v].dx, variants[v].dy)
+            : MovedRackB(layout, variants[v].dx, variants[v].dy),
+        rerun);
   }
   // The gap rows compare with the rerun kinds at the nominal gap: the
   // nominal runs' when they make them all, else runs of their own.
@@ -664,7 +678,7 @@ CheckReport CheckLayout(const Layout& layout, const ModelPaths& paths,
   };
   const std::vector<const CheckReport*> main = reports_of(0);
   for (const std::string& kind : CheckKinds()) {
-    if (kind == "gap" || !want(kind)) continue;
+    if (kind == "gap" || kind == "rover" || !want(kind)) continue;
     if (!staged) {
       for (const CheckRow& r : main[0]->rows) {
         if (r.check == kind) report.rows.push_back(r);
@@ -696,6 +710,11 @@ CheckReport CheckLayout(const Layout& layout, const ModelPaths& paths,
       report.rows.push_back(GapRow(variants[v],
                                    rerun_rows(static_cast<int>(v) + 1),
                                    at_nominal, report.clearance_m));
+    }
+  }
+  if (rover) {
+    for (const CheckRow& r : RoverRows(layout, report.clearance_m)) {
+      report.rows.push_back(r);
     }
   }
   // The steps, points, poses and phases of the nominal runs.

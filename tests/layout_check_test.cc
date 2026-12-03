@@ -527,11 +527,12 @@ int CountKind(const CheckReport& report, const std::string& check) {
 // Only the kinds asked for are made, and the report passes by them alone.
 TEST(LayoutCheck, ChecksChooseTheKinds) {
   const std::vector<std::string>& kinds = CheckKinds();
-  ASSERT_EQ(kinds.size(), 11u);
+  ASSERT_EQ(kinds.size(), 12u);
   EXPECT_EQ(kinds[0], "transport");
   EXPECT_EQ(kinds[6], "time");
   EXPECT_EQ(kinds[9], "approach");
   EXPECT_EQ(kinds[10], "gap");
+  EXPECT_EQ(kinds[11], "rover");
   const Layout layout = Reference();
   CheckOptions options;
   options.checks = {"load", "hold"};

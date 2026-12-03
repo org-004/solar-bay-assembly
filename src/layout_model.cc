@@ -72,6 +72,7 @@
 #include "src/bay_model.h"
 #include "src/flat_rack.h"
 #include "src/layout_rail_magazine.h"
+#include "src/layout_rover.h"
 
 namespace cell::layout {
 namespace {
@@ -447,7 +448,7 @@ bool OnFlatRack(const Layout& layout) { return layout.base == "flat_rack"; }
 
 // The base's part file (its body's name is in src/layout_handles.cc).
 // Two racks have no part file: TwoRacksXml draws both.
-bool OnTwoRacks(const Layout& layout) { return layout.base == "two_flat_racks"; }
+bool OnTwoRacks(const Layout& layout) { return OnTwoPlatforms(layout); }
 std::string BaseFile(const Layout& layout) {
   return OnFlatRack(layout) ? "flat_rack.xml" : "container.xml";
 }

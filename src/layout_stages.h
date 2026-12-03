@@ -87,6 +87,10 @@ struct GapVariant {
   std::string item;  // "gap 0 mm", "misaligned +25 mm".
   double dx = 0.0;   // MovedRackB's arguments.
   double dy = 0.0;
+  // The check of its row: "gap", or "rover" for the variants of the
+  // rover's position error (src/layout_rover_rows.h), whose arguments are
+  // MovedRover's.
+  std::string check = "gap";
 };
 
 // The four variants of a layout on two racks, in the order of the rows:

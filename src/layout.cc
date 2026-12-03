@@ -31,6 +31,8 @@
 #include "src/arm_catalog.h"
 #include "src/layout_racks.h"
 #include "src/layout_read.h"
+#include "src/layout_rover.h"
+#include "src/layout_rover_read.h"
 
 namespace cell::layout {
 namespace {
@@ -48,6 +50,7 @@ Layout ReadLayout(const Json& j) {
   if (!j.contains("base")) throw LayoutError("base", "missing field");
   Layout l;
   l.base = String(FIELD(j, path, "base"));
+  if (l.base == kRoverLaneBase) return ReadRoverLaneLayout(j, &ReadLayout);
   const bool two_racks = l.base == "two_flat_racks";
   const bool flat_rack = l.base == "flat_rack" || two_racks;
   if (l.base == "container") {
@@ -64,8 +67,8 @@ Layout ReadLayout(const Json& j) {
             "bay_out_when_clear", "first_bay_early", "next_bay_fill", "swage_after_pins", "borrowed_last",
             "borrowed_after", "sample_s"});
   } else {
-    throw LayoutError("base", "is \"container\", \"flat_rack\" or "
-                              "\"two_flat_racks\", not \"" +
+    throw LayoutError("base", "is \"container\", \"flat_rack\", "
+                              "\"two_flat_racks\" or \"rover_lane\", not \"" +
                                   l.base + "\"");
   }
   l.name = String(FIELD(j, path, "name"));
