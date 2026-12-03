@@ -1,0 +1,1 @@
+rover,lane,,,-0.0750,m,0.0150,fail,"the lane at its narrowest, 1.475 m (rover_lane.width_lo_m), the rover 1.400 m wide (provisional: run 088's proposal, row 1, upper bound) at x = 0.000 +/- 0.100 m (position_error_across_m (provisional: run 088's proposal, row 17)): -0.0500 m to platform a, -0.0750 m to platform b"

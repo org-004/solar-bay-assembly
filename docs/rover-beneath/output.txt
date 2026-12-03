@@ -1,0 +1,163 @@
+
+== R2: heights (m above ground), level ground ==
+pile top 1.1: seated axis 1.188; tube bottom 1.126; strap ears 1.093; modules underside 1.312, top 1.342; saddle top 1.226
+   cradle (tube-bottom) heights needed: entry 1.445 (axis 1.507, raise 0.319 over seated); engage 0.906..1.346; release <= 0.976; exit <= 0.943
+   clearances: entry, carried strap ears over placed module top 0.070 (over saddle top 0.186); exit, lowered cradle 0.85 under placed straps 0.243 nominal, 0.143 with the pile 0.10 low; body top 0.7 under placed/next-row modules 0.612
+pile top 1.8: seated axis 1.888; tube bottom 1.826; strap ears 1.793; modules underside 2.012, top 2.042; saddle top 1.926
+   cradle (tube-bottom) heights needed: entry 2.145 (axis 2.207, raise 0.319 over seated); engage 1.606..2.046; release <= 1.676; exit <= 1.643
+   clearances: entry, carried strap ears over placed module top 0.070 (over saddle top 0.186); exit, lowered cradle 0.85 under placed straps 0.943 nominal, 0.843 with the pile 0.10 low; body top 0.7 under placed/next-row modules 1.312
+mast range needed: cradle 0.906 .. 2.145; chosen 0.85 .. 2.20 (stroke 1.35); margin low +0.056, high +0.055
+mast collapsed length 0.63 m in the body; 4 stages, 0.18 m overlap: stroke 1.35 m (need 1.35)
+tyre at 35.0 deg lock spans 0.486 m across: outer edge 0.793 m from centre -> swept width 1.59 (used 1.6)
+turning radius (centre, counter-phase 4WS) 3.285 m; outer body corner 4.842 m; kerb-to-kerb diameter 9.68 m
+wheel load static 488 kg; x1.5 for slope and dynamics 731 kg
+
+== R3: entry S-curve, counter-phase 4WS, R_min 3.28 m; start offset D 1.027 m (body beside the pile line) ==
+R m   s m   th deg  band extent E m  pile gap face-face needed m  centre spacing m  bay max X m
+ 3.28  0.0    32.5        6.349            6.649            6.799        4.368
+ 3.28  0.5    28.4        6.353            6.653            6.803        4.203
+ 3.28  1.0    24.8        6.352            6.652            6.802        4.033
+ 3.28  2.0    19.3        6.555            6.855            7.005        3.718
+ 4.00  0.0    29.4        6.538            6.838            6.988        4.153
+ 5.00  0.0    26.2        6.885            7.185            7.335        3.925
+ 6.00  0.0    23.9        7.313            7.613            7.763        3.751
+ 8.00  0.0    20.6        8.070            8.370            8.520        3.499
+10.00  0.0    18.4        8.735            9.035            9.185        3.322
+15.00  0.0    15.0       10.144           10.444           10.594        3.041
+least gap: R 3.28 s 0.0 th 32.5 deg: body in the pile band from Y -3.749 to 2.600 (final body -2.60..2.60); gap face-face 6.649, centre spacing 6.799
+
+== R3: in the field model's row (one pile per bay: A at bay Y -0.5, B at +10.116; S 10.616 m) ==
+  stand-off 0.00, S-curve ending heading away from the placed bay: body band 1.559..7.908; clearance to pile A face 1.984, pile B face 2.133 (need >= 0.15)
+  stand-off 0.00, S-curve ending heading toward the placed bay: body band 2.708..9.057; clearance to pile A face 3.133, pile B face 0.984 (need >= 0.15)
+  stand-off 0.40, S-curve ending heading away from the placed bay: body band 1.959..8.308; clearance to pile A face 2.384, pile B face 1.733 (need >= 0.15)
+  stand-off 0.40, S-curve ending heading toward the placed bay: body band 3.108..9.457; clearance to pile A face 3.533, pile B face 0.584 (need >= 0.15)
+
+== R3: where the bay (10.616 x 2.382, raised) goes on the least-gap path ==
+  bay's furthest point forward +0.000 m past its final plain end: at stand-off 0.40 the plain-end corners stay 0.400 m short of the placed bay's end in plan (they pass over it by height anyway)
+  bay's furthest +X (toward the next row) 4.368 m from our row line
+  GCR 0.25: pitch 9.53, aisle beside a flat row 7.15; next row's module edge at X 8.34: plan clearance +3.969; aisle needed for a bay in the aisle 2.68
+  GCR 0.35: pitch 6.81, aisle beside a flat row 4.42; next row's module edge at X 5.61: plan clearance +1.247; aisle needed for a bay in the aisle 2.68
+  GCR 0.40: pitch 5.96, aisle beside a flat row 3.57; next row's module edge at X 4.76: plan clearance +0.396; aisle needed for a bay in the aisle 2.68
+  GCR 0.45: pitch 5.29, aisle beside a flat row 2.91; next row's module edge at X 4.10: plan clearance -0.266; aisle needed for a bay in the aisle 2.68
+
+== R3: least gap when the bay must stay clear of the next row in plan (clearance C_PLAN) ==
+  GCR 0.35 (pitch 6.81): R 3.28, s 0.0, th 32.5 deg; bay X max 4.37 <= 5.46; gap face-face 6.649, centre spacing 6.799
+  GCR 0.40 (pitch 5.96): R 3.28, s 0.0, th 32.5 deg; bay X max 4.37 <= 4.61; gap face-face 6.649, centre spacing 6.799
+  GCR 0.45 (pitch 5.29): R 3.78, s 1.0, th 23.5 deg; bay X max 3.92 <= 3.95; gap face-face 6.785, centre spacing 6.935
+
+== sketches ==
+
+ENTRY: least-gap S-curve, arriving from the unbuilt end, ending heading toward the placed bay, stand-off 0.40 m
+   bay Y ->  |       |       |       |       |       |       |       |   
+  X +2.75                                                              
+  X +2.50                                               2              
+  X +2.25                                             222              
+  X +2.00                          ::::::::::::::::::22222:::::::::::::
+  X +1.75                          :::::::::::111112222222211111111::::
+  X +1.50                          :::::::::::111122222222211111111::::
+  X +1.25                          :::::::::::112222222222221111111::::
+  X +1.00  ########  ..............:::::::::::222222222222111111111::::
+  X +0.75  ########  ...........33333333333333333333322221111111111::::
+  X +0.50  ########  ...........33333333333333333333322111111111111::::
+  X +0.25  ########  ...........33333333333333333333321111111111111::::
+  X +0.00  ######P#--...........333333333333333333333::::::P:::::::::::
+  X -0.25  ########  ...........333333333333333333333...........       
+  X -0.50  ########  ...........333333333333333333333...........       
+  X -0.75  ########  ...........333333333333333333333...........       
+  X -1.00  ########  ....................22222..................       
+  X -1.25                                 22                           
+   bay Y:     -2 (marks every 2 m) ... 12.75;  #: placed bay (modules, at or below its own top); P: piles A (-0.5) and B (10.116); 1/2/3: body (swept width 1.60) at the start, the inflection (yaw 32.5 deg), the end; ':' carried bay at 1, '.' at 3; exit runs 3 -> 2 -> 1
+
+EXIT: the same path driven back from the seated position (stand-off 0)
+   bay Y ->  |       |       |       |       |       |       |       |   
+  X +2.75                                                              
+  X +2.50                                             2                
+  X +2.25                                            222               
+  X +2.00                         :::::::::::::::::22222:::::::::::::::
+  X +1.75                         ::::::::::111111222222211111111::::::
+  X +1.50                         ::::::::::111122222222221111111::::::
+  X +1.25                         ::::::::::112222222222221111111::::::
+  X +1.00  ########...............::::::::::122222222222211111111::::::
+  X +0.75  ########...........33333333333333333333322221111111111::::::
+  X +0.50  ########...........33333333333333333333322211111111111::::::
+  X +0.25  ########...........33333333333333333333321111111111111::::::
+  X +0.00  ######P#...........333333333333333333333::::::::P:::::::::::
+  X -0.25  ########...........333333333333333333333...........         
+  X -0.50  ########...........333333333333333333333...........         
+  X -0.75  ########...........333333333333333333333...........         
+  X -1.00  ########....................22222..................         
+  X -1.25                               222                            
+   bay Y:     -2 (marks every 2 m) ... 12.75;  #: placed bay (modules, at or below its own top); P: piles A (-0.5) and B (10.116); 1/2/3: body (swept width 1.60) at the start, the inflection (yaw 32.5 deg), the end; ':' carried bay at 1, '.' at 3; exit runs 3 -> 2 -> 1
+
+== R4: tip by run 100's criterion (ratio >= 1.33; 2 m/s^2 outward + vertical on the bay; 15 % cross slope) ==
+entry/exit turn: 0.5 m/s on R 3.28 m -> 0.076 m/s^2 at the centre (ours: speed)
+m_rover  track  pile  bay CG  offset | ratio lvl dyn | 15% dyn rigid | 15% dyn tyres 100/300 kN/m | 15% + turn static | tip slope dyn (tyres 100) | margin
+  1000   0.90   1.1   1.61  0.000 |          inf |         27.18 |         6.05        14.70 |               inf |                   18.4 | +9.9 deg
+  1000   0.90   1.1   1.61  0.245 |        12.28 |          2.55 |         1.61         2.24 |              5.69 |                   13.0 | +4.4 deg
+  1000   0.90   1.8   2.31  0.000 |          inf |          2.98 |         1.50         2.46 |             31.16 |                   11.4 | +2.9 deg
+  1000   0.90   1.8   2.31  0.245 |         4.46 |          1.45 |         0.83         1.26 |              2.34 |                    6.8 | -1.7 deg
+  1000   1.10   1.1   1.61  0.000 |          inf |           inf |          inf          inf |               inf |                   25.4 | +16.9 deg
+  1000   1.10   1.1   1.61  0.245 |          inf |          5.14 |         3.52         4.56 |               inf |                   20.4 | +11.9 deg
+  1000   1.10   1.8   2.31  0.000 |          inf |          6.62 |         3.64         5.45 |               inf |                   17.8 | +9.3 deg
+  1000   1.10   1.8   2.31  0.245 |        11.78 |          2.32 |         1.62         2.09 |              6.73 |                   13.5 | +5.0 deg
+  1000   1.30   1.1   1.61  0.000 |          inf |           inf |          inf          inf |               inf |                   31.3 | +22.8 deg
+  1000   1.30   1.1   1.61  0.245 |          inf |         15.04 |         9.02        12.58 |               inf |                   26.8 | +18.3 deg
+  1000   1.30   1.8   2.31  0.000 |          inf |         32.98 |        10.87        20.90 |               inf |                   23.3 | +14.8 deg
+  1000   1.30   1.8   2.31  0.245 |          inf |          3.82 |         2.85         3.49 |             68.55 |                   19.3 | +10.7 deg
+  1500   0.90   1.1   1.61  0.000 |          inf |         40.76 |         7.63        20.70 |               inf |                   20.3 | +11.7 deg
+  1500   0.90   1.1   1.61  0.245 |        18.41 |          3.83 |         2.24         3.32 |              7.29 |                   15.9 | +7.3 deg
+  1500   0.90   1.8   2.31  0.000 |          inf |          4.46 |         2.02         3.62 |             20.10 |                   13.6 | +5.1 deg
+  1500   0.90   1.8   2.31  0.245 |         6.69 |          2.17 |         1.14         1.86 |              3.07 |                    9.7 | +1.2 deg
+  1500   1.10   1.1   1.61  0.000 |          inf |           inf |          inf          inf |               inf |                   28.0 | +19.4 deg
+  1500   1.10   1.1   1.61  0.245 |          inf |          7.70 |         5.05         6.77 |            171.01 |                   24.0 | +15.5 deg
+  1500   1.10   1.8   2.31  0.000 |          inf |          9.94 |         5.09         8.04 |               inf |                   21.0 | +12.5 deg
+  1500   1.10   1.8   2.31  0.245 |        17.67 |          3.48 |         2.34         3.11 |              9.07 |                   17.4 | +8.9 deg
+  1500   1.30   1.1   1.61  0.000 |          inf |           inf |          inf          inf |               inf |                   34.2 | +25.7 deg
+  1500   1.30   1.1   1.61  0.245 |          inf |         22.56 |        12.90        18.59 |               inf |                   30.7 | +22.2 deg
+  1500   1.30   1.8   2.31  0.000 |          inf |         49.47 |        15.01        30.28 |               inf |                   27.1 | +18.6 deg
+  1500   1.30   1.8   2.31  0.245 |          inf |          5.73 |         4.15         5.19 |             68.62 |                   23.8 | +15.3 deg
+chosen (m 1500, track 1.1): worst ratio on 15 %, dynamic, tyres 100 kN/m: 2.34 (pile 1.8, offset 0.245)
+along the row (wheelbase 4.6): 15 % slope, dynamic: ratio inf
+cell floor, axis 1.85, 2.0 m/s^2 lateral on all masses: ratio inf; level dynamic: inf
+
+== R5: joint ranges (089) against driving, masts, and the additions ==
+yaw +-2 deg by counter-phase steering: 0.115 m of travel along the row (lateral side effect 0.0020 m); bay end moves 0.185 m
+pitch +-3 deg by mast difference over 4.576 m: +-0.240 m
+across per cradle: +-0.10 (089) + yaw 2 deg x 2.288 + heading error 1 deg x 2.288 = +-0.220 (chosen +-0.245)
+across +-0.10 by steering alone (S-curve at R_min): 1.15 m of travel, sub-mm not reachable on tyres
+roll +-5 deg: actuator torque 190 N m (gravity at 5 deg + parts.md's 150 N m hold)
+
+== R6: fastenings near the cradles (print_bay at 9978bf4), cradle 0.30 m long (rover_cell_first grip_length), +-0.12 m across ==
+hold_3 at Y 3.020, hold_7 at 7.596; nearest pins to a cradle end: 0.398 m along Y
+pins blocked by a cradle: none of 36; strap bolts: nearest rail to a cradle end 0.422 m along Y -> none of 10
+longest cradle that blocks no pin: 0.91 m
+cell, axis 1.85: body top 0.7 to rail undersides 1.894: 1.194 m; to strap ears 1.055 m; to tube bottom 1.088 m
+lane: rover width 1.4 + 2 x 0.15 (093) = 1.70 m (landed 1.5; portal 3.8)
+
+== path check ==
+start pose x 1.027 y -3.527 yaw 0.00; end x 0.000 y -0.000 yaw 0.00; max yaw 32.5
+
+== R3: uniform pile spacing S along a row against the bay's 10.616 m: share of bays whose piles leave the rover room ==
+  S  5.308 m:   0.0 % of pile phases leave room (least-gap path, either direction)
+  S  7.000 m:   0.0 % of pile phases leave room (least-gap path, either direction)
+  S  7.500 m:   8.1 % of pile phases leave room (least-gap path, either direction)
+  S  8.000 m:  20.0 % of pile phases leave room (least-gap path, either direction)
+  S  8.500 m:  28.8 % of pile phases leave room (least-gap path, either direction)
+  S  8.900 m:  32.0 % of pile phases leave room (least-gap path, either direction)
+  S  9.100 m:  33.5 % of pile phases leave room (least-gap path, either direction)
+  S 10.616 m:  43.0 % of pile phases leave room (least-gap path, either direction)
+
+== R4 again, moments split per force (weight inside the edge restores; lateral forces and weight beyond the edge overturn) ==
+  pile 1.1 offset 0.000: level dyn rigid/100/300 7.60/6.57/7.29; 15 % dyn rigid/100/300 3.03/2.61/2.90 (roll on 100 kN/m 2.2 deg); 15 % + turn 0.076 static, tyres 100: 3.97
+  pile 1.1 offset 0.245: level dyn rigid/100/300 6.70/5.16/6.19; 15 % dyn rigid/100/300 2.67/2.19/2.52 (roll on 100 kN/m 3.0 deg); 15 % + turn 0.076 static, tyres 100: 3.35
+  pile 1.8 offset 0.000: level dyn rigid/100/300 5.30/4.40/5.03; 15 % dyn rigid/100/300 2.33/1.92/2.21 (roll on 100 kN/m 3.1 deg); 15 % + turn 0.076 static, tyres 100: 3.14
+  pile 1.8 offset 0.245: level dyn rigid/100/300 4.67/3.50/4.30; 15 % dyn rigid/100/300 2.05/1.62/1.92 (roll on 100 kN/m 4.0 deg); 15 % + turn 0.076 static, tyres 100: 2.64
+  along the row (wheelbase 4.6), pile 1.8, 15 % slope, dynamic, split form: ratio 9.73
+  cell floor, axis 1.85, level, 2.0 m/s^2 on all masses (099's cell accel), split form: 3.39
+
+== R7: the placement floor's terms that change (123's method) ==
+  P6 slide 0.100 m bang-bang at 2.5 kN on 640 kg (portal Y carriage (123)): 0.320 s
+  P6 slide 0.100 m bang-bang at 2.5 kN on 1950 kg (whole rover driven): 0.559 s
+  P6 slide 0.100 m bang-bang at 5.0 kN on 640 kg (portal Y carriage (123)): 0.226 s
+  P6 slide 0.100 m bang-bang at 5.0 kN on 1950 kg (whole rover driven): 0.395 s
+  arrival rise: the portal's model arrives 0.20 m over the seat (kArrivalRise); this rover arrives 0.319 m over it
