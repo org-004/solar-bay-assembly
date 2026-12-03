@@ -92,6 +92,11 @@ struct Draw {
   double pile_b_y = 0, pile_b_x = 0, pile_b_z = 0;   // the new bay's saddle
   double neck_roll = 0;                              // rivet holes' roll
   double end_fixity = 0;                             // 0 pinned .. 1 clamped
+  // Run 119, the latch (latch_model.h): the neck's bottom hole (diameter, its
+  // centre's offset around the neck and along it from nominal) and the pin's
+  // axis offset in the plain end (its hole's position plus the pin's place in it).
+  double neck_hole_d = 0.014315, neck_hole_x = 0, neck_hole_y = 0;
+  double pin_x = 0, pin_y = 0;
 };
 
 struct ModelSettings {

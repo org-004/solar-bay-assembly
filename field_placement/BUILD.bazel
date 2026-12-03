@@ -19,12 +19,15 @@ cc_library(
 # and run 104's R1 capture, R2 modes and R4 baseline placement in physics.
 cc_test(
     name = "field_placement_test",
-    size = "small",
+    # Run 119: medium (300 s); about 35 s alone, small's 60 s timed out beside a sweep.
+    size = "medium",
     srcs = [
         "placement_test.cc",
         "row_travel_test.cc",
     ],
     deps = [
+        ":joint_model",
+        ":latch_model",
         ":placement_sim",
         ":row_travel",
         "@googletest//:gtest_main",
@@ -45,6 +48,16 @@ cc_library(
         "placement_model.h",
     ],
     deps = [":joint_model"],
+)
+
+cc_library(
+    name = "latch_model",
+    srcs = ["latch_model.cc"],
+    hdrs = ["latch_model.h"],
+    deps = [
+        ":joint_model",
+        ":placement_model",
+    ],
 )
 
 cc_library(
@@ -69,6 +82,7 @@ cc_library(
     ],
     deps = [
         ":joint_model",
+        ":latch_model",
         ":placement_control",
         ":placement_model",
         "//:mj_handles",

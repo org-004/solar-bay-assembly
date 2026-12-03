@@ -1,4 +1,4 @@
-"""docs/img/bay_placement.gif: run 108's baseline bay placement in a side view.
+"""docs/img/bay_placement.gif: the baseline bay placement in a side view (run 119: with the latch).
 
 Input: the CSV that `placement_sweep --baseline --frames FILE` writes (the
 bays' bodies, the joint's sites, the saddles and the portal in Y and Z every
@@ -79,7 +79,7 @@ def main(src, out):
         az.set_ylim(sz - 0.2, sz + 0.2)
         az.set_aspect("equal")
         az.set_xlabel("the joint, m")
-        fig.suptitle("Run 108 baseline: %s   t = %.2f s" % (PHASES[int(r["phase"])], r["t"]),
+        fig.suptitle("Run 119 baseline, latch: %s   t = %.2f s" % (PHASES[int(r["phase"])], r["t"]),
                      fontsize=13)
 
     anim = FuncAnimation(fig, draw, frames=len(rows))

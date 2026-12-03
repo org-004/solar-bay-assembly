@@ -15,7 +15,7 @@ Scripts run from `tools/plots/`.
 | `profile.png` | `bazel run --config=opt //:print_profile 2>/dev/null > $S/profile.csv` | `$PY profile.py $S/profile.csv ../../docs/img/profile.png` |
 | `three_bays_flat_rack_3_pin_arms_ordered.png` | the committed plan, `plans/flat_rack_3_pin_arms_ordered.json` (no program to run); `python3 -I three_bays.py --table ../../plans/flat_rack_3_pin_arms_ordered.json` prints the table of time between bays that `docs/three-bays.md` quotes | `$PY three_bays.py ../../plans/flat_rack_3_pin_arms_ordered.json ../../docs/img/three_bays_flat_rack_3_pin_arms_ordered.png` |
 | `gate.png` | for N in 1..8: `bazel run --config=opt //:run_cell -- --seed N --modules 30 --calibration 1,0.05 --carry planned --check --check-calibration 1,0.05 2>/dev/null > $S/gate_seedN.csv` (the gate's settings; `run_gate` prints no per-module errors) | `$PY gate.py ../../docs/img/gate.png $S/gate_seed{1,2,3,4,5,6,7,8}.csv` |
-| `bay_placement.gif` (run 117) | `bazel run --config=opt //field_placement:placement_sweep -- --baseline --frames $S/frames.csv` (the side view every 40 ms of simulated time; `$S` absolute) | `$PY placement_gif.py $S/frames.csv ../../docs/img/bay_placement.gif` |
+| `bay_placement.gif` (run 119: with the latch, to 2 s after release) | `bazel run --config=opt //field_placement:placement_sweep -- --baseline --frames $S/frames.csv` (the side view every 40 ms of simulated time; `$S` absolute) | `$PY placement_gif.py $S/frames.csv ../../docs/img/bay_placement.gif` |
 
 Notes.
 

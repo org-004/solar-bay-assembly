@@ -33,6 +33,19 @@
 //     the new bay's far point within 5 mm of its seat and saddle B carrying
 //     at least a quarter of its weight;
 //   and the controller did not stop on a failure of its own.
+// Run 119, with the latch (RunSettings::latch, the default): its force acts
+// between the plain end's last body and the neck's every physics step and
+// counts in the net axial joint force before release; the camera also reads
+// the latch's knob (the pin's distance from its stop, sigma 0.05 mm, with the
+// frames' 10 ms and 20 ms latency, ours), and P8 releases only once it sees
+// the pin at its stop ("latch: not engaged" when it does not within 0.5 s).
+// No roll lock engages at release: the pin holds the bays. The run goes on
+// to 2.0 s after release (the portal's drive-off, ours; the grips have let go,
+// so nothing of the portal touches the bay) and two more gates hold: the
+// pin's tip met the lead-in, not the neck's end ("latch: stubbed on the
+// neck's end"), and the pin is still at its stop 2.0 s after release ("latch:
+// lost after release"). The neck hole's diameter and both holes' positions
+// are drawn per draw (SampleDraw, after the other errors).
 //
 // Draws: each error uniform within its bounds (ours: the bounds as given,
 // spread evenly), seeded by (seed, index) through src/portable_random.h.
@@ -43,6 +56,7 @@
 #include <cstdint>
 #include <string>
 
+#include "field_placement/latch_model.h"
 #include "field_placement/placement_control.h"
 #include "field_placement/placement_model.h"
 
@@ -64,6 +78,15 @@ struct RunSettings {
   int approach_modes = kModeOverhang;                       // P6 (run 117)
   double lower_overshoot = 0.0, admittance_scale = 0.75;              // P7 (run 117)
   double lower_accel = 0.4;                                            // P7 (ours)
+  // Run 119: the spring latch of latch_model.h fastens the bays (P8 checks
+  // it); false: run 117's ideal roll lock at release.
+  bool latch = true;
+  LatchDesign latch_design;
+  // Run 119's hold test: from 0.1 s after release, ramped over 0.2 s, a pull
+  // on the new bay away from the shoulder along the neck's axis (N; 109's
+  // 597 N, a bay on a 15 % grade) and a moment about it (N m; 109's 112 N m,
+  // wind at 5 m/s). Zero by default: the placement's own figures have none.
+  double hold_pull = 0, hold_moment = 0;
   bool trace = false;  // print a line of state every 50 ms to stderr
   std::string frames;  // when set, a CSV of points in the side view every 40 ms to this file
 };
@@ -92,6 +115,19 @@ struct Placement {
   std::array<double, 6> peak_force{};  // N: X3 X7 Z3 Z7 Y, roll N m
   std::array<int, 6> peak_stage{};     // 10 * phase + step of each peak
   std::array<double, 6> stroke{};      // m: X3 X7 Z3 Z7 Y, roll rad (largest |.|)
+  // Run 119, the latch (zero without it).
+  double latch_snap_s = -1;      // when its pin first reached its stop in the neck's hole (truth)
+  bool latch_engaged = false;    // at its stop in the hole at release (truth)
+  bool latch_held = false;       // still there kLatchHold after release
+  bool latch_stubbed = false;    // its tip met the neck's end below the lead-in
+  double latch_cam_n = 0;        // its largest force along the axis in P6 (the lead-in, the neck, the hole)
+  double latch_cam_gap_mm = 0;   // the face's distance from the shoulder then
+  double latch_offset_mm = 0;    // the pin's axis from the neck hole's centre at release
+  double latch_window_mm = 0;    // the offset its diameter at the neck's surface allows there
+  double latch_depth_mm = 0;     // the pin's tip past the neck's surface, least from release on
+  double latch_pin_p7_n = 0;     // the pin's largest load on a hole's wall or edge, P7 and P8
+  double latch_pin_release_n = 0;  // the same from release to kLatchHold after
+  bool latch_chamfer_loaded = false;  // a load after release on the chamfer, not the diameter
 };
 
 Draw SampleDraw(std::uint32_t seed, int index);
