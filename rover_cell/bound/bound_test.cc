@@ -351,7 +351,7 @@ void TestV3() {
 
 void TestV4() {
   // Run 130: v2_ma2's file with v3's legs and v4's plan: at most its planned 536.72 s, below
-  // v3's and v2_ma2's, the pin arms binding every stage.
+  // v3's, the pin arms' own work binding every stage (run 138's chain binds none).
   const bound::Result r = bound::Compute(bound::ReadParams("rover_cell/bound/rover_cell_v4.json"));
   Near(r.bound_s, 234.873, "v4: the bound");
   Check(r.bound_s <= 536.72, "v4: the bound exceeds 536.72 s");

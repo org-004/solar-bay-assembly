@@ -1,7 +1,7 @@
 {
   "layout": "rover_cell_v4",
-  "layout_sha256": "65acbf22fbbdb50d875c76c3c960684d24429617b01fb7f6631010cfc497c7a7",
-  "plan_sha256": "6376440b8cbf70312e0d75c0afc5c7152c490da6cda7a9792cbfa42d39f8100c",
+  "layout_sha256": "d6c2d23bffc37c27c9e318d86dce9dd5c60986a3c5471a33165af442bd7687d4",
+  "plan_sha256": "7c46299f7fb44c1364488d4f43612688441c96bd089536722dfcfc8f6ed11a34",
   "rates_sha256": "92ab60e5a186cfa526dc292ba67cf3583391499d692475f143aaa1287ab63614",
   "measures": [
     {
@@ -119,7 +119,7 @@
       "unit": "rows",
       "holds": "<=",
       "pass": true,
-      "basis": "rows of check_layout that do not pass, of 1015"
+      "basis": "rows of check_layout that do not pass, of 1017"
     },
     {
       "name": "least_clearance_m",
