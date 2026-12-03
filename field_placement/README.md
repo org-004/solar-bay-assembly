@@ -11,7 +11,8 @@ of the other programs.
   stations along a row, its times, its margins, and their `BUILD.bazel` targets.
 - Not: the parts and the arm's stack, which stay in `src/` and are used from here.
   Not: a figure the other programs also use, the rover's envelope first of all; that is
-  in `interfaces/` and changes through the owner.
+  in `interfaces/` and changes by a task that states its effect on each program (C15,
+  `interfaces/README.md`).
 
 ## What it may use
 

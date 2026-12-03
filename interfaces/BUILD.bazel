@@ -1,7 +1,7 @@
 # What the programs agree on (ADR 0026). Every target here is visible to every
 # package; nothing here may use a program's directory or src/
-# (tools/architecture/deps.json, group interfaces). A change goes through the
-# owner: interfaces/README.md.
+# (tools/architecture/deps.json, group interfaces). A change is made by a
+# task that states its effect on each program (C15): interfaces/README.md.
 load("@rules_cc//cc:cc_library.bzl", "cc_library")
 load("@rules_cc//cc:cc_test.bzl", "cc_test")
 
