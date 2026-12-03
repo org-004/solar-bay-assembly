@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """tidy.sh [OPTIONS] [FILE.cc ...]
 
-Runs clang-tidy over every translation unit of src/ and tests/ (or over the
-files given, paths relative to the top of the repository) and counts what it
-finds, in PLACES: distinct (file, line, column, check) with the file under
-src/ or tests/. A header that many units include is counted once. Where
+Runs clang-tidy over every translation unit of src/, tests/ and the package
+directories of deps.json (interfaces/ and one per program, ADR 0026), or over
+the files given (paths relative to the top of the repository), or over the
+units a change reaches (--changed), and counts what it finds, in PLACES:
+distinct (file, line, column, check) with the file in that scope. A header
+that many units include is counted once. Where
 clang-tidy names two checks for one finding (an alias, "[a,b]"), the place is
 counted under each name, and the pairs seen are listed on stderr as
 "alias A B", so that only one of each pair need be switched on.
@@ -27,6 +29,25 @@ Options:
   --list CHECK           also print the places of CHECK with their messages
   --by-file              print "check file count" lines instead of the counts
   --raw DIR              keep each unit's clang-tidy output in DIR
+  --changed REV          only the units a change against REV reaches: each
+                         changed .cc and each .cc that includes a changed
+                         header (tools/architecture/affected.py, ADR 0027).
+                         Prints what it chose and why. When nothing is to be
+                         read it prints "clang-tidy: no unit to read" and
+                         exits 0 without Bazel; when the set cannot be
+                         computed (a shallow clone, no REV) it exits 1 and
+                         says to run every unit.
+  --prepare              before reading, build what the units need but do not
+                         compile: the outside libraries' headers and the
+                         headers a rule generates (OMPL's config.h), with
+                         bazel build --config=opt
+                         --output_groups=compilation_prerequisites_INTERNAL_ //...
+                         Its failure is reported and the units are read anyway;
+                         a header it did not provide shows as a unit that does
+                         not parse.
+  --places FILE          also write "<check> <file> <places>" for every check
+                         and file with a place to FILE (the full pass writes
+                         docs/architecture/tidy_places.txt this way)
 Environment: CLANG_TIDY (default clang-tidy-18), BAZEL (as for compdb.py).
 
 The checks come from .clang-tidy at the top of the repository (passed as
@@ -42,6 +63,10 @@ check under WarningsAsErrors fired, or a unit did not parse; the lines are
 printed) or when a check's count is above its baseline: the baseline's lines
 "T <check> <n>" after the line starting "# not compared" (a check absent from
 it has baseline 0), each check above it is named on stderr; 2 for bad usage.
+With --changed or files given, the totals of a part cannot be held against
+the T lines; instead every changed file's places per check are held against
+docs/architecture/tidy_places.txt (a file or check absent there has 0), and
+a check above it is named on stderr with the file.
 """
 import concurrent.futures
 import json
@@ -55,6 +80,9 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0, HERE)
+import affected  # noqa: E402
+import deps  # noqa: E402
 DIAG = re.compile(r"^(.+?):(\d+):(\d+): (warning|error): (.*?)(?: \[([A-Za-z0-9_.,-]+)\])?$")
 
 
@@ -65,19 +93,23 @@ def usage_error(msg):
 
 def parse_args(argv):
     o = {"jobs": 3, "checks": None, "wae": None, "baseline": None, "list": None,
-         "by_file": False, "raw": None, "files": []}
+         "by_file": False, "raw": None, "files": [], "changed": None, "places": None, "prepare": False}
     i = 0
     while i < len(argv):
         a = argv[i]
         name, eq, val = a.partition("=")
-        if name in ("--jobs", "--checks", "--warnings-as-errors", "--baseline", "--list", "--raw"):
+        if name in ("--jobs", "--checks", "--warnings-as-errors", "--baseline", "--list", "--raw",
+                    "--changed", "--places"):
             if not eq:
                 i += 1
                 if i >= len(argv):
                     usage_error("%s needs a value" % name)
                 val = argv[i]
             o[{"--jobs": "jobs", "--checks": "checks", "--warnings-as-errors": "wae",
-               "--baseline": "baseline", "--list": "list", "--raw": "raw"}[name]] = val
+               "--baseline": "baseline", "--list": "list", "--raw": "raw",
+               "--changed": "changed", "--places": "places"}[name]] = val
+        elif a == "--prepare":
+            o["prepare"] = True
         elif a == "--by-file":
             o["by_file"] = True
         elif a in ("-h", "--help"):
@@ -95,8 +127,12 @@ def parse_args(argv):
     return o
 
 
+SCOPE = re.compile(affected.tidy_scope(deps.package_dirs(deps.load_rules(ROOT))) + "$")
+
+
 def repo_path(path, execroot):
-    """The path relative to the repository if it is under src/ or tests/, else None."""
+    """The path relative to the repository if it is in the scope (src/,
+    tests/, a package directory), else None."""
     cands = [path]
     if not os.path.isabs(path):
         cands.append(os.path.join(execroot, path))
@@ -106,7 +142,7 @@ def repo_path(path, execroot):
                 p = p[len(ROOT) + 1:]
             elif os.path.isabs(p):
                 continue
-            if re.match(r"(src|tests)/[^/]+$", p):
+            if SCOPE.match(p):
                 return p
     return None
 
@@ -124,9 +160,53 @@ def read_baseline(path):
     return base
 
 
+def read_places(path):
+    """{(check, file): places} from tidy_places.txt; comments start with #."""
+    rec = {}
+    if os.path.exists(path):
+        with open(path) as f:
+            for line in f:
+                parts = line.split()
+                if len(parts) == 3 and not line.startswith("#"):
+                    rec[(parts[0], parts[1])] = int(parts[2])
+    return rec
+
+
 def main(argv):
     start = time.monotonic()
     o = parse_args(argv)
+    changed_files = None
+    if o["changed"] is not None:
+        try:
+            c = affected.changed(o["changed"])
+            chosen = affected.units(c)
+        except affected.Unknown as e:
+            sys.stderr.write("tidy.sh: the units a change reaches cannot be computed: %s.\n"
+                             "tidy.sh: run every unit instead (tools/check.sh --all, or "
+                             "tools/architecture/ci.sh --all).\n" % e)
+            sys.exit(1)
+        changed_files = set(f for f, st in c.files.items() if st != "D")
+        if chosen is None:
+            print("clang-tidy: .clang-tidy changed against %s: every unit" % o["changed"])
+        elif not chosen:
+            print("clang-tidy: no unit to read (%d files changed against %s, none a unit or "
+                  "a header a unit includes)" % (len(c.files), o["changed"]))
+            sys.exit(0)
+        else:
+            print("clang-tidy: %d units against %s:" % (len(chosen), o["changed"]))
+            for u, why in sorted(chosen.items()):
+                print("  %s (%s)" % (u, why))
+            o["files"] = sorted(chosen)
+        sys.stdout.flush()
+    elif o["files"]:
+        changed_files = set(o["files"])
+    if o["prepare"]:
+        rc = subprocess.run(affected.bazel_cmd() + [
+            "build", "--config=opt", "--output_groups=compilation_prerequisites_INTERNAL_",
+            "//..."], cwd=ROOT).returncode
+        if rc != 0:
+            sys.stderr.write("tidy.sh: the headers of the outside libraries could not be made "
+                             "(exit %d)\n" % rc)
     tidy = shlex.split(os.environ.get("CLANG_TIDY", "clang-tidy-18"))
     config = os.path.join(ROOT, ".clang-tidy")
     if o["checks"] is None and not os.path.exists(config):
@@ -161,7 +241,7 @@ def main(argv):
         if o["files"]:
             for f in o["files"]:
                 if f not in units:
-                    usage_error("%s is not a translation unit of src/ or tests/" % f)
+                    usage_error("%s is not a translation unit of the repository" % f)
             units = o["files"]
         # The biggest files first, so that the last units to run are small.
         units.sort(key=lambda u: -os.path.getsize(os.path.join(ROOT, u)))
@@ -169,7 +249,7 @@ def main(argv):
             os.makedirs(o["raw"], exist_ok=True)
 
         base_cmd = tidy + ["-p", tmp.name, "--quiet",
-                           "--header-filter=(^|/)(src|tests)/[^/]+$"]
+                           "--header-filter=(^|/)" + SCOPE.pattern]
         if o["checks"] is not None:
             base_cmd.append("--checks=" + o["checks"])
         if os.path.exists(config):
@@ -251,8 +331,24 @@ def main(argv):
     for a in sorted(aliases):
         sys.stderr.write("alias %s\n" % " ".join(a))
 
+    if o["places"]:
+        with open(o["places"], "w") as f:
+            for (c, fl), n in sorted(byfile.items()):
+                f.write("%s %s %d\n" % (c, fl, n))
+
     bpath = o["baseline"] or os.path.join(ROOT, "docs", "architecture", "baseline.txt")
-    if os.path.exists(bpath):
+    if changed_files is not None:
+        # A part of the units: hold each changed file's places per check
+        # against the full pass's record of that file.
+        rec = read_places(os.path.join(ROOT, "docs", "architecture", "tidy_places.txt"))
+        above = [(c, fl, n, rec.get((c, fl), 0)) for (c, fl), n in sorted(byfile.items())
+                 if fl in changed_files and n > rec.get((c, fl), 0)]
+        for c, fl, n, b in above:
+            sys.stderr.write("tidy.sh: %s has %d places of %s, above its %d in "
+                             "docs/architecture/tidy_places.txt\n" % (fl, n, c, b))
+        if above:
+            status = 1
+    elif os.path.exists(bpath):
         base = read_baseline(bpath)
         above = [(c, n, base.get(c, 0)) for c, n in sorted(counts.items()) if n > base.get(c, 0)]
         for c, n, b in above:

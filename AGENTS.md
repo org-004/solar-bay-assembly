@@ -22,13 +22,18 @@ suites at once ran a machine out of memory.
   `plan_replay_test` (four shards, the slowest about 100 s, run 060) and
   `layout_check_test` (four shards, the slowest about 20 s, run 062) are among
   the slow ones.
-- Before code lands, the architecture checks (`docs/architecture/README.md`):
-  `tools/architecture/measure.sh --check` (2 s, no Bazel: the dependency rules, the
-  figures of `docs/architecture/baseline.txt`, the paths the documents name).
-  `tools/architecture/ci.sh` runs it, the pages check and `tools/architecture/deps_test.py`
-  (the rules refuse a wrong dependency between directories), as CI does. `clang-tidy`
-  (`tools/architecture/tidy.sh`, about 9 to 18 minutes) is off until it is incremental
-  (ADR 0025): do not run it before landing; `ci.sh --tidy` runs it when a task asks.
+- **Before landing, `tools/check.sh`** (ADR 0027), after `git fetch origin`. It checks
+  the change against `origin/main` (committed, staged, unstaged and untracked files):
+  it runs the tests the change can affect by Bazel's own graph (`bazel query rdeps`),
+  then `tools/architecture/ci.sh`: `tools/architecture/measure.sh --check` (the
+  dependency rules, the figures of `docs/architecture/baseline.txt`, the paths the
+  documents name), `clang-tidy` over the changed `.cc` files and those that include a
+  changed header, the pages check and `tools/architecture/deps_test.py`. It prints what
+  it chose and why, and its last line is `check.sh: ok`. A change to documents alone
+  runs no test and no `clang-tidy` (about 15 s). `tools/check.sh --all` runs everything
+  (the gate and `clang-tidy` over every unit, about 18 minutes for the latter); options
+  after `--` go to `bazel test` (`tools/check.sh -- --config=agent` beside other
+  agents). In a shallow clone or without `origin/main` it fails and says to use `--all`.
 - A refactoring also shows that it changed nothing: `tools/architecture/behavior.sh
   capture <dir>` before and after (about 3 minutes with `--no-tests`), then
   `tools/architecture/behavior.sh compare <before> <after>` prints `same`.

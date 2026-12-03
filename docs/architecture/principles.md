@@ -315,8 +315,10 @@ fall.
 `BUILD.bazel` and `.bazelrc` that silence a finding. `tools/architecture/warnings.sh
 --check`: the places each flag of `--config=strict` finds, against the `W` lines of
 `baseline.txt`. `tools/architecture/tidy.sh`: the places each check finds, against the
-`T` lines, and no check under `WarningsAsErrors` fires. This third guardrail is run on
-request, not before every landing or in CI, until it is incremental (ADR 0025).
+`T` lines, and no check under `WarningsAsErrors` fires. This third guardrail runs before
+every landing over the units a change reaches, file by file against
+`docs/architecture/tidy_places.txt` (`tools/check.sh`, ADR 0027), and over every unit
+with `tools/check.sh --all`.
 
 **Now.** `P9 0`. Under `--config=strict`: `-Wconversion` 61,
 `-Wmissing-field-initializers` 11, `-Wshadow` 8, `-Wparentheses` 4, `-Wcomment` 3,

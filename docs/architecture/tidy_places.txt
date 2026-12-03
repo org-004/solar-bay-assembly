@@ -1,0 +1,65 @@
+# The places each counted check of .clang-tidy finds, per file: "<check> <file> <places>".
+# Written by the last full pass, tools/architecture/tidy.sh --prepare --places <this file>;
+# the T lines of docs/architecture/baseline.txt are its sums per check. The pass over
+# the units a change reaches (ci.sh step 2, ADR 0027) holds each changed file against
+# its lines here; a file or check not listed has 0. A line may only fall.
+bugprone-branch-clone src/layout_plan.cc 1
+bugprone-branch-clone src/path_timing.cc 1
+bugprone-branch-clone src/plan_layout.cc 1
+bugprone-integer-division src/cell.cc 1
+bugprone-integer-division tests/rectangle_fit_test.cc 2
+bugprone-macro-parentheses tests/plan_replay_committed_test.cc 2
+bugprone-misplaced-widening-cast src/print_plan.cc 1
+bugprone-misplaced-widening-cast tests/motion_planner_test.cc 1
+bugprone-suspicious-memory-comparison tests/depth_camera_test.cc 1
+cert-err34-c src/plan_layout.cc 5
+cert-err34-c src/print_cell.cc 1
+cert-err34-c src/print_check.cc 5
+cert-err34-c src/print_pallet.cc 4
+cert-err34-c src/print_perception.cc 3
+cert-err34-c src/print_plan.cc 8
+cert-err34-c src/print_plane_fit.cc 1
+cert-err34-c src/print_points.cc 1
+cert-err34-c src/print_profile.cc 4
+cert-err34-c src/print_rrt.cc 2
+cert-err34-c src/run_cell.cc 8
+cert-err34-c src/run_gate.cc 4
+cert-err34-c src/view_cell.cc 7
+cert-err34-c src/viewer_lib.cc 3
+cert-err34-c tests/gate_test.cc 1
+cert-err34-c tests/layout_check_test.cc 2
+cert-err34-c tests/plan_replay_committed_test.cc 1
+cert-flp30-c src/check_placement.cc 4
+cert-flp30-c src/layout_plan.cc 1
+cert-flp30-c tests/conveyor_test.cc 1
+cert-flp30-c tests/ik_test.cc 1
+cert-flp30-c tests/layout_plan_test.cc 2
+cert-flp30-c tests/suction_test.cc 2
+clang-analyzer-core.CallAndMessage src/container.h 1
+clang-analyzer-core.CallAndMessage src/flat_rack.h 1
+clang-analyzer-cplusplus.StringChecker tests/arm_follower_test.cc 1
+clang-analyzer-cplusplus.StringChecker tests/layout_model_test.cc 1
+clang-analyzer-cplusplus.StringChecker tests/motion_planner_test.cc 1
+clang-analyzer-deadcode.DeadStores src/run_cell.cc 1
+cppcoreguidelines-init-variables src/layout_check.cc 8
+cppcoreguidelines-init-variables src/portable_random.h 4
+cppcoreguidelines-pro-type-member-init src/held_module_finder.cc 2
+cppcoreguidelines-pro-type-member-init src/ik.cc 1
+cppcoreguidelines-pro-type-member-init src/layout_check.cc 2
+cppcoreguidelines-pro-type-member-init src/layout_plan.cc 1
+cppcoreguidelines-pro-type-member-init src/pallet.h 1
+cppcoreguidelines-pro-type-member-init src/pick_place.h 1
+cppcoreguidelines-pro-type-member-init src/rectangle_fit.cc 3
+cppcoreguidelines-pro-type-member-init src/rectangle_fit.h 1
+cppcoreguidelines-pro-type-member-init src/view_cell.cc 2
+cppcoreguidelines-pro-type-member-init src/viewer_lib.cc 2
+cppcoreguidelines-pro-type-member-init tests/arm_test.cc 1
+cppcoreguidelines-pro-type-member-init tests/ik_test.cc 1
+cppcoreguidelines-pro-type-member-init tests/locate_physics_test.cc 3
+cppcoreguidelines-pro-type-member-init tests/module_finder_test.cc 1
+cppcoreguidelines-pro-type-member-init tests/suction_test.cc 1
+cppcoreguidelines-special-member-functions src/layout_model.cc 1
+cppcoreguidelines-special-member-functions src/layout_plan.cc 1
+cppcoreguidelines-special-member-functions src/layout_scene.h 1
+cppcoreguidelines-special-member-functions src/motion_planner.cc 1
+cppcoreguidelines-special-member-functions src/ompl_search.h 1

@@ -88,8 +88,11 @@ int main(int argc, char** argv) {
     size_t from = eq + 1;
     while (from <= sweep.size()) {
       const size_t comma = std::min(sweep.find(',', from), sweep.size());
-      const int n = std::atoi(sweep.substr(from, comma - from).c_str());
-      if (n < 1) return Usage();
+      const std::string item = sweep.substr(from, comma - from);
+      char* end = nullptr;
+      const long parsed = std::strtol(item.c_str(), &end, 10);
+      if (item.empty() || *end != '\0' || parsed < 1 || parsed > 1000) return Usage();
+      const int n = static_cast<int>(parsed);
       bound::Params q = p;
       q.stations[group] = n;
       const bound::Result r = bound::Compute(q);

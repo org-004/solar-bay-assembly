@@ -177,6 +177,27 @@ int Sweep(int n, unsigned seed, bool shaped, double lead_in, double clearance, i
   return 0;
 }
 
+// The number an option names, or exit 2 when its argument is not one.
+long IntegerArg(const std::string& s) {
+  char* end = nullptr;
+  const long v = std::strtol(s.c_str(), &end, 10);
+  if (s.empty() || *end != '\0') {
+    std::fprintf(stderr, "placement_sweep: not an integer: %s\n", s.c_str());
+    std::exit(2);
+  }
+  return v;
+}
+
+double RealArg(const std::string& s) {
+  char* end = nullptr;
+  const double v = std::strtod(s.c_str(), &end);
+  if (s.empty() || *end != '\0') {
+    std::fprintf(stderr, "placement_sweep: not a number: %s\n", s.c_str());
+    std::exit(2);
+  }
+  return v;
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -190,11 +211,11 @@ int main(int argc, char** argv) {
     const std::string& a = args[i];
     const bool more = i + 1 < args.size();
     if (a == "--r1" || a == "--modes" || a == "--baseline") mode = a;
-    else if (a == "--sweep" && more) { mode = a; n = std::atoi(args[++i].c_str()); }
-    else if (a == "--seed" && more) seed = static_cast<unsigned>(std::atoi(args[++i].c_str()));
-    else if (a == "--threads" && more) threads = std::max(1, std::atoi(args[++i].c_str()));
-    else if (a == "--lead-in" && more) lead_in = std::atof(args[++i].c_str()) / 1e3;
-    else if (a == "--clearance" && more) clearance = std::atof(args[++i].c_str()) / 1e3;
+    else if (a == "--sweep" && more) { mode = a; n = static_cast<int>(IntegerArg(args[++i])); }
+    else if (a == "--seed" && more) seed = static_cast<unsigned>(IntegerArg(args[++i]));
+    else if (a == "--threads" && more) threads = static_cast<int>(std::max(1L, IntegerArg(args[++i])));
+    else if (a == "--lead-in" && more) lead_in = RealArg(args[++i]) / 1e3;
+    else if (a == "--clearance" && more) clearance = RealArg(args[++i]) / 1e3;
     else if (a == "--unshaped") shaped = false;
     else if (a == "--each") each = true;
     else if (a == "--trace") trace = true;

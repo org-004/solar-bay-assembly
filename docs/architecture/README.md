@@ -18,9 +18,11 @@ breaking behavior". Read `AGENTS.md` first; its rules apply to everything below.
 
 The scripts are in `tools/architecture/`: `measure.sh` (the figures, in two seconds,
 no Bazel), `behavior.sh` (capture and compare), `warnings.sh` and `tidy.sh` (the
-guardrails' counts), `ci.sh` (what CI runs: the first, then `tools/evolution/pages.py check` and
-`deps_test.py`; with `--tidy` also the last, which is off by default, ADR 0025), and
-`deps.json`, the rules as data.
+guardrails' counts), `ci.sh` (what CI runs: the first, `tidy.sh` over the units a change against
+`origin/main` reaches, then `tools/evolution/pages.py check` and `deps_test.py`; with
+`--all` `tidy.sh` over every unit, ADR 0027), `affected.py` (what a change can affect)
+and `deps.json`, the rules as data. Before landing, an engineer runs `tools/check.sh`
+(ADR 0027): the tests the change can affect by Bazel's graph, then `ci.sh`.
 
 ## Where code goes
 
@@ -90,9 +92,10 @@ you were started in, on a branch as the task says; if it says nothing,
    `{ tools/architecture/measure.sh && sed -n '/^# not compared/,$p' docs/architecture/baseline.txt; } > "$HOME/baseline.txt" && cp "$HOME/baseline.txt" docs/architecture/baseline.txt`,
    and change a `W` or `T` line by hand to the count just printed. Change any
    sentence of `AGENTS.md`, `README.md` or `docs/` that the item or a decision record
-   says changes with it. Then `tools/architecture/measure.sh --check` exits 0
-   (`tools/architecture/tidy.sh` is not run before landing while ADR 0025 holds, except by
-   an item about a `clang-tidy` check). Commit as `AGENTS.md`,
+   says changes with it. Then `tools/check.sh` prints `check.sh: ok` (it runs
+   `tools/architecture/measure.sh --check`, and `tidy.sh` over the units the change
+   reaches, ADR 0027); an item about a `clang-tidy` check also updates
+   `docs/architecture/tidy_places.txt` from `tidy.sh --places`. Commit as `AGENTS.md`,
    "Commits", says, with the figures in the message.
 
 **Stop and report, changing nothing further,** when:
@@ -143,7 +146,9 @@ commit (`AGENTS.md`, "Rules").
 | Dependency rules, figures, documents' paths | `tools/architecture/measure.sh --check` | 2 s, no Bazel | an include against the groups, a `deps` entry not used or missing, a figure that differs from `baseline.txt`, a path or a record that a document cites and that does not exist |
 | Compiler flags that are errors | every build | nothing extra | one of the `-Werror=` flags of `.bazelrc` fires (ADR 0014) |
 | Compiler flags that are counted | `tools/architecture/warnings.sh --check` | about 2 minutes | a flag of `--config=strict` finds more places than its `W` line |
-| Static analysis (off by default, on request: ADR 0025) | `tools/architecture/tidy.sh`, or `tools/architecture/ci.sh --tidy` | about 9 minutes at three jobs; needs `clang-tidy-18` | a check under `WarningsAsErrors` fires, or a check finds more places than its `T` line (ADR 0015) |
+| Static analysis of what a change reaches (ADR 0027) | step 2 of `tools/architecture/ci.sh`: `tidy.sh --changed origin/main` | nothing for a change no unit includes; about 15 to 40 s a unit at three jobs; needs `clang-tidy-18` | a check under `WarningsAsErrors` fires, or a changed file has more places of a check than `docs/architecture/tidy_places.txt` records for it |
+| Static analysis of every unit | `tools/architecture/ci.sh --all`, or `tools/architecture/tidy.sh --prepare` | about 18 minutes at three jobs | a check under `WarningsAsErrors` fires, or a check finds more places than its `T` line (ADR 0015) |
+| What an engineer runs before landing | `tools/check.sh` (`--all`: everything) | the affected tests, then `ci.sh` | a test the change can affect fails, or `ci.sh` fails; it also fails when the affected set cannot be computed |
 | The first, the pages and the directions' refusals, as CI runs them | `tools/architecture/ci.sh` | seconds | any fails; the second is `python3 tools/evolution/pages.py check`: a direction page or the README's results differs from what the program writes (ADR 0023); the third is `tools/architecture/deps_test.py`: a wrong include or Bazel dep between a program's directory, `interfaces/` and `src/`, made in a temporary copy, is not refused (ADR 0026) |
 | Behavior | `tools/architecture/behavior.sh capture`, `compare` | `behavior.md` | a program prints other bytes, or a test's result changes |
 
