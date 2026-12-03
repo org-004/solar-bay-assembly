@@ -14,9 +14,17 @@ It writes a layout only when every move the set needs is one shown on the
 pinned checker (SHOWN, with the evidence in README.md, "Moves"); otherwise it
 writes none, exits 1 and prints the moves it lacks, so the harness spends no
 check on a layout known not to pass.
+
+A move is shown alone; moves together are not shown because each is (run
+150). So when a set needs any move beyond restating its figures (RESTATE),
+the generator applies them all and checks the layout once with every row
+(probe.check: check_layout built from the set's checker commit, as the
+harness builds it), and writes it only when every row passes; the sidecar
+counts the call. --no-check writes no such layout instead.
 """
 
 import argparse
+import collections
 import json
 import os
 import sys
@@ -49,12 +57,42 @@ SHOWN = [
     "joint_margin_more",
     "clearance_more",
     "misalign_more",
+    # run 150: a full check passing every row
+    "lane_wider 4.0",
+    "tube_height",
     "no_kr10",
     "rails_port +X",
     "pins_port -X",
     "bays_port +Y",
     "modules_port +Y",
 ]
+
+
+# Moves that only restate the set's figures or drop options it does not
+# allow (run 133's probes, run 137): a layout with no other move is written
+# without a check, as run 137 did for the anchors and loose sets.
+RESTATE = ("restate_misalign", "restate_end_frames", "restate_clearance",
+           "drop_order", "drop_one_posture", "drop_options")
+
+
+def combination(used):
+    """The moves of `used` beyond restatements: what a full check must hold."""
+    return [m for m in used if m not in RESTATE]
+
+
+def full_check(cs, layout):
+    """(passes, summary lines) of one check of every row of the layout."""
+    import probe  # noqa: PLC0415 - probe imports this module
+    report, wall, err = probe.check(layout, cs["checker"]["commit"], name="generated")
+    rows = report.get("rows", [])
+    failing = [r for r in rows if not r.get("pass")]
+    lines = ["full check: %d rows, %d failing, bay time %s s, %.1f s"
+             % (len(rows), len(failing), report.get("bay_time_s"), wall)]
+    groups = collections.Counter((r["check"], r.get("arm", "")) for r in failing)
+    lines += ["  failing %s %s: %d rows" % (c, a, n) for (c, a), n in groups.items()]
+    if not rows:
+        lines.append("  no report: %s" % (report.get("error") or err[-500:]))
+    return bool(rows) and not failing, lines
 
 
 def load_template(name):
@@ -104,13 +142,19 @@ def main(argv):
     ap = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
     ap.add_argument("--set", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--no-check", action="store_true",
+                    help="write no layout whose moves would need a full check")
     a = ap.parse_args(argv)
     with open(a.set, encoding="utf-8") as f:
         cs = json.load(f)
     os.makedirs(a.out, exist_ok=True)
-    with open(os.path.join(a.out, "generator.json"), "w", encoding="utf-8") as f:
-        json.dump({"generator": "layout_gen/rover", "dollars": 0.0, "checker_calls": 0}, f)
-        f.write("\n")
+
+    def sidecar(calls):
+        with open(os.path.join(a.out, "generator.json"), "w", encoding="utf-8") as f:
+            json.dump({"generator": "layout_gen/rover", "dollars": 0.0, "checker_calls": calls}, f)
+            f.write("\n")
+
+    sidecar(0)
     layout, template, used, missing = build(cs)
     if layout is None:
         print("generate.py: no layout: from %s the set needs moves not shown: %s"
@@ -120,6 +164,22 @@ def main(argv):
     print("generate.py: from %s, moves %s" % (template, ", ".join(used) or "none"))
     for d in diffs:
         print("generate.py: still differs: " + d, file=sys.stderr)
+    if diffs:
+        return 1
+    combo = combination(used)
+    if combo:
+        if a.no_check:
+            print("generate.py: no layout: moves %s together are not checked (--no-check)"
+                  % ", ".join(combo), file=sys.stderr)
+            return 1
+        ok, lines = full_check(cs, layout)
+        sidecar(1)
+        for line in lines:
+            print("generate.py: " + line)
+        if not ok:
+            print("generate.py: no layout: moves %s together fail the check"
+                  % ", ".join(combo), file=sys.stderr)
+            return 1
     with open(os.path.join(a.out, "layout.json"), "w", encoding="utf-8") as f:
         f.write(json.dumps(layout, indent=2) + "\n")
     return 1 if diffs else 0

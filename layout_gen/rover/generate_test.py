@@ -28,6 +28,9 @@ import moves  # noqa: E402
 
 SETS = sorted(glob.glob(os.path.join(HERE, "..", "bench", "sets_1", "rv_*.json")))
 ANSWERED = ["rv_%03d" % i for i in range(11)]  # 2 anchors and 9 loose (run 133's survey)
+# Sets whose moves are all shown but which need more than restatements: the
+# generator builds them and full-checks the combination before writing (run 150).
+COMBINED = ["rv_011"]
 FAILURES = []
 
 
@@ -52,9 +55,14 @@ def test_answered():
         with open(path, encoding="utf-8") as f:
             cs = json.load(f)
         lay, template, used, missing = generate.build(cs)
-        if cs["id"] not in ANSWERED:
+        if cs["id"] not in ANSWERED + COMBINED:
             check(lay is None and missing, "%s: an open set gets no layout" % cs["id"])
             continue
+        if cs["id"] in COMBINED:
+            check(lay is not None and generate.combination(used),
+                  "%s: built, with moves to check together (%s)" % (cs["id"], missing))
+        else:
+            check(not generate.combination(used), "%s: restatements only" % cs["id"])
         check(lay is not None, "%s: no layout (%s)" % (cs["id"], missing))
         if lay is None:
             continue
@@ -118,14 +126,71 @@ def test_moves():
         check(lay.get(k) == v2[k], "pins -X: %s unchanged" % k)
 
 
+def test_lane_and_tube():
+    """Run 150's moves: the lane at 4.0 m and the tube lowered, each alone."""
+    v2 = generate.load_template("rover_cell_v2")
+    lay = shown(changed(base__lane_m=4.0, base__lane_lo_m=3.95, base__lane_hi_m=4.05),
+                "lane_wider 4.0")
+    arm = [a for a in lay.get("arms", []) if a["name"] == "module_arm"]
+    v2_arm = [a for a in v2["arms"] if a["name"] == "module_arm"][0]
+    check(arm and abs(arm[0]["base_pos"][0] - v2_arm["base_pos"][0] - 0.1) < 1e-9,
+          "lane 4.0: the module arm 0.1 m out with platform b")
+    check(arm and arm[0]["stops"]["module_set"]
+          == [round(y + moves.MODULE_SET_SHIFT, 6) for y in v2_arm["stops"]["module_set"]],
+          "lane 4.0: every module_set stop shifted")
+    check(arm and arm[0]["stops"]["rail_set"][-1] == moves.RAIL_9_STOP, "lane 4.0: rail 9's stop")
+    check([r["approach_m"] for r in lay.get("approaches", []) if r["kind"] == "module_set"]
+          == [moves.MODULE_SET_APPROACH_M], "lane 4.0: module_set approach")
+    _, _, _, missing = generate.build(
+        changed(base__lane_m=4.2, base__lane_lo_m=4.15, base__lane_hi_m=4.25))
+    check("lane_wider 4.2" in missing, "lane 4.2 is not shown: %s" % missing)
+    lay = shown(changed(tube__axis_z_m=[1.45, 1.75]), "tube_height")
+    check(lay.get("tube", {}).get("axis_z") == 1.75, "tube 1.75 m")
+    for a, b in zip(lay.get("arms", []), v2["arms"]):
+        check(abs(a["base_pos"][2] - b["base_pos"][2] + 0.1) < 1e-9, "tube: %s 0.1 m lower" % a["name"])
+        beam, b0 = a["track"]["beam"], b["track"]["beam"]
+        check(abs((beam["pos"][2] - beam["size"][2] / 2) - (b0["pos"][2] - b0["size"][2] / 2)) < 1e-9,
+              "tube: %s's beam stands where it stood" % a["name"])
+    # rv_011 (lane 4.0, pins -X, tube 1.75 and more, together): the stowed
+    # pin arms' beams still clear the nests on platform a (no checker row).
+    lay = generate.build(load("rv_011"))[0] or {}
+    nest = [b for i in lay.get("items", []) if i["name"] == "pin_lane" for b in i["boxes"]
+            if b["name"].startswith("nest")]
+    for a in lay.get("arms", []):
+        if a["name"].startswith("pin_arm"):
+            beam = a["track"]["beam"]
+            x = beam["pos"][0] + a["lane_floor"]["transit_shift_m"][0]
+            nest_hi = max(b["pos"][0] + b["size"][0] / 2 for b in nest)
+            check(x - beam["size"][0] / 2.0 > nest_hi + 0.05,
+                  "rv_011: %s's beam stows 50 mm or more clear of the nests" % a["name"])
+
+
+def test_combination_is_checked():
+    """A set needing more than restatements gets a layout only when the full
+    check of the whole combination passes; the sidecar counts the call."""
+    path = os.path.join(HERE, "..", "bench", "sets_1", "rv_011.json")
+    saved = generate.full_check
+    try:
+        for ok, code in ((False, 1), (True, 0)):
+            generate.full_check = lambda cs, lay, ok=ok: (ok, ["stub"])
+            with tempfile.TemporaryDirectory() as d:
+                check(generate.main(["--set", path, "--out", d]) == code, "rv_011: exit %d" % code)
+                with open(os.path.join(d, "generator.json"), encoding="utf-8") as f:
+                    check(json.load(f)["checker_calls"] == 1, "rv_011: one checker call")
+                check(os.path.exists(os.path.join(d, "layout.json")) == ok,
+                      "rv_011: layout written iff the check passes")
+    finally:
+        generate.full_check = saved
+
+
 def test_cli():
     with tempfile.TemporaryDirectory() as d:
-        for sid, code in (("rv_007", 0), ("rv_011", 1)):
+        for sid, code in (("rv_007", 0), ("rv_011", 1), ("rv_012", 1)):
             out = os.path.join(d, sid)
             p = subprocess.run([sys.executable, "-B", os.path.join(HERE, "generate.py"), "--set",
                                 os.path.join(HERE, "..", "bench", "sets_1", sid + ".json"),
-                                "--out", out], stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                               text=True)
+                                "--out", out, "--no-check"], stdout=subprocess.PIPE,
+                               stderr=subprocess.PIPE, text=True)
             check(p.returncode == code, "%s: exit %d, want %d: %s" % (sid, p.returncode, code, p.stderr))
             with open(os.path.join(out, "generator.json"), encoding="utf-8") as f:
                 side = json.load(f)
@@ -137,6 +202,8 @@ def test_cli():
 def main():
     test_answered()
     test_moves()
+    test_lane_and_tube()
+    test_combination_is_checked()
     test_cli()
     for f in FAILURES:
         print("FAIL: " + f)

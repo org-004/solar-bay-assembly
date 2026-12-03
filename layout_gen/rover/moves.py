@@ -182,16 +182,33 @@ def drop_options(cs, lay):
 
 # ---------------------------------------------------------------- the lane
 
+# Every module_set stop 20 mm toward -Y when the lane widens (run 150). At
+# 4.0 m the module arm stands 0.1 m farther out and, with the rover 100 mm
+# across and 100 mm along toward -Y, the held module's frame (short side b)
+# came 13.8 mm from the arm's own link 2 at every module's approach pose (run
+# 137 read it as module 8's alone); with the rover 100 mm toward +Y it was
+# 20.7 mm. The stops 20 mm toward -Y even the two: 17.3 / 17.8 mm. At a
+# 20 or 25 mm clearance that is not enough: the module is lowered the last
+# 0.10 m (MODULE_SET_APPROACH_M, v2 0.15) straight onto its rails, and rail
+# 9's stop is 2.18 m (at 2.15 m rail 9's approach was not reached with the
+# rover 100 mm toward +Y; at 2.2 m link 2 came 24.3 mm from a portal leg with
+# it 100 mm toward -Y; at 2.25 m -10.2 mm).
+MODULE_SET_SHIFT = -0.02
+MODULE_SET_APPROACH_M = 0.10
+RAIL_9_STOP = 2.18
+
 def lane_wider(cs, lay):
     """Platforms set down at the set's lane, each moved out by d, half the
     change. Each arm on a platform moves out with it, its beam, the pallet and
     the rail rack it serves and their ports with it (in transit its base must
     stay on the deck); the arm's base and beam stand 0.02 m higher and its
-    last rail_set stop is at 2.2 m instead of 2.0 (at 4.2 m the arm 0.2 m
-    farther out set a module on link 2 and fell 0.9 mm short of rail 9's
-    approach; 0.02 m keeps the stowed arm under 2.896 m). Lane-floor things
-    stay; their transit shift grows so that they stow where they did on their
-    platform."""
+    last rail_set stop is at RAIL_9_STOP instead of 2.0 (137: at 4.2 m the arm
+    0.2 m farther out set a module on link 2 and fell 0.9 mm short of rail
+    9's approach; 0.02 m keeps the stowed arm under 2.896 m). Lane-floor
+    things stay; their transit shift grows so that they stow where they did
+    on their platform. Every module_set stop moves MODULE_SET_SHIFT along Y
+    and the module_set approach is MODULE_SET_APPROACH_M long (run 150).
+    Shown at 4.0 m only: needed() names it "lane_wider 4.0" or "lane_wider 4.2"."""
     d = (cs["base"]["lane_m"] - lay["rover_lane"]["width_m"]) / 2.0
     restate_lane_figures(cs, lay)
     if abs(d) < EPS:
@@ -214,7 +231,10 @@ def lane_wider(cs, lay):
         beam["pos"][2] += 0.01
         rail_set = a.get("stops", {}).get("rail_set")
         if rail_set and abs(rail_set[-1] - 2.0) < EPS:
-            rail_set[-1] = 2.2
+            rail_set[-1] = RAIL_9_STOP
+        module_set = a.get("stops", {}).get("module_set")
+        if module_set:
+            a["stops"]["module_set"] = [round(y + MODULE_SET_SHIFT, 6) for y in module_set]
         for p in lay["pallets"]:
             if p["pos"][0] * dx > 0:
                 p["pos"][0] += dx
@@ -231,6 +251,33 @@ def lane_wider(cs, lay):
         if "lane_floor" in t:
             sh = t["lane_floor"]["transit_shift_m"]
             sh[0] += side(sh[0])
+    for r in lay["approaches"]:
+        if r["kind"] == "module_set":
+            r["approach_m"] = min(r["approach_m"], MODULE_SET_APPROACH_M)
+
+
+# ---------------------------------------------------------------- the tube's height
+
+def tube_height(cs, lay):
+    """The tube's axis brought down to the top of the set's range (v2: 1.85
+    m; a set of 1.45 to 1.75 m gets 1.75), and every arm with it: each base
+    stands dz lower on a beam dz shorter, so that every arm keeps its place
+    to the tube (run 150). Stocks, pallets and ports stay where they are; the
+    rover's cradles hold the tube lower within their stroke (0.85 to 2.20 m,
+    run 140). Only lowering is built."""
+    lo, hi = cs["tube"]["axis_z_m"]
+    z = lay["tube"]["axis_z"]
+    if lo - EPS <= z <= hi + EPS:
+        return
+    if z < lo:
+        raise ValueError("tube_height: only lowering is built, the set asks %s to %s m" % (lo, hi))
+    dz = hi - z
+    lay["tube"]["axis_z"] = round(hi, 6)
+    for a in lay["arms"]:
+        a["base_pos"][2] = round(a["base_pos"][2] + dz, 6)
+        beam = a["track"]["beam"]
+        beam["size"][2] = round(beam["size"][2] + dz, 6)
+        beam["pos"][2] = round(beam["pos"][2] + dz / 2.0, 6)
 
 
 # ---------------------------------------------------------------- ports
@@ -282,7 +329,11 @@ def pins_port(cs, lay):
     side = cs["ports"]["pin_magazines"]
     if side != "-X":
         raise ValueError("pins_port: only -X is built, the set asks %s" % side)
-    edge, deck, nx, ny = PLATFORM_A_MINUS_X, 0.37, PIN_NEST_X, PIN_NEST_Y
+    # Everything on platform a moves out with it when the lane widens (run 150:
+    # at 4.0 m with v2's places the stowed pin arms' links overhung its inner
+    # side by 59 mm).
+    d = (lay["rover_lane"]["width_m"] - 3.8) / 2.0
+    edge, deck, nx, ny = PLATFORM_A_MINUS_X - d, 0.37, PIN_NEST_X - d, PIN_NEST_Y
     conv_lo, conv_hi = edge + 0.03, nx - 0.07
     boxes = []
     for k, y in ((0, -ny), (1, ny)):
@@ -314,7 +365,7 @@ def pins_port(cs, lay):
     for a in lay["arms"]:
         if "pins_take" in a.get("stops", {}):
             a["stops"]["pins_take"] = [-ny if a["stops"]["pins_take"][0] < 0 else ny]
-            a["lane_floor"]["transit_shift_m"][0] = PIN_ARMS_TRANSIT_X
+            a["lane_floor"]["transit_shift_m"][0] = PIN_ARMS_TRANSIT_X - d
     port = [p for p in lay["ports"] if p["crosses"] == "pin_magazines"][0]
     port["frame_pos"] = [edge, 0.0, 0.37]
     port["frame_yaw_deg"] = YAW[side]
@@ -397,7 +448,7 @@ def needed(cs, lay):
     m, wm = cs["margins"], c["margins"]
     need = []
     if any(not _eq(b[k], wb[k]) for k in ("lane_m", "lane_lo_m", "lane_hi_m")):
-        need.append("lane_wider")
+        need.append("lane_wider %.1f" % b["lane_m"])
     if b["misalign_m"] > wb["misalign_m"] + EPS:
         need.append("misalign_more")
     elif b["misalign_m"] < wb["misalign_m"] - EPS:
@@ -447,6 +498,8 @@ def _not_built(name):
 
 MOVES = {
     "lane_wider": lane_wider,
+    "lane_wider 4.0": lane_wider,
+    "lane_wider 4.2": lane_wider,
     "misalign_more": misalign_more,
     "restate_misalign": misalign,
     "restate_end_frames": end_frames,
@@ -457,7 +510,7 @@ MOVES = {
     "no_kr10": no_kr10,
     "no_ur10e": _not_built("no_ur10e"),
     "fewer_arms": _not_built("fewer_arms"),
-    "tube_height": _not_built("tube_height"),
+    "tube_height": tube_height,
     "rails_port +X": rails_port,
     "pins_port -X": pins_port,
     "bays_port +Y": bays_port,
