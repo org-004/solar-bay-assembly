@@ -38,13 +38,13 @@
       "unit": "of 30",
       "better": "higher",
       "tier": "P0",
-      "description": "Of the 30 public constraint sets of benchmark /0 (layout_gen/bench/sets/), how many the program's generator (layout_gen/constructive/generate.py) answers with a layout that keeps the set's figures and passes every row of the checker the set pins, within 20 minutes a set. Measured by running the commit's own harness.py and score.py; one run of a few hours serves the three layout-gen KPIs.",
+      "description": "Of the 30 public constraint sets of benchmark /0 (layout_gen/bench/sets/), how many the program's generator (layout_gen/constructive/generate.py) answers with a layout that keeps the set's figures and passes every row of the checker the set pins, within 20 minutes a set. Measured by running the commit's own harness.py and score.py; one run (3,782 s at f6aac53 on 4 cores) serves the three layout-gen KPIs.",
       "series": [
         {"id": "set0", "name": "constraint-set/0"}
       ],
       "command": ["python3", "kpi/layout_gen.py", "--kpi", "public_valid"],
       "paths": ["layout_gen/bench", "layout_gen/constructive", "kpi/layout_gen.py"],
-      "timeout_s": 36000
+      "timeout_s": 14400
     },
     {
       "program": "layout-gen",
@@ -59,7 +59,7 @@
       ],
       "command": ["python3", "kpi/layout_gen.py", "--kpi", "public_par2_s"],
       "paths": ["layout_gen/bench", "layout_gen/constructive", "kpi/layout_gen.py"],
-      "timeout_s": 36000
+      "timeout_s": 14400
     },
     {
       "program": "layout-gen",
@@ -74,7 +74,7 @@
       ],
       "command": ["python3", "kpi/layout_gen.py", "--kpi", "held_out_valid"],
       "paths": ["layout_gen/bench", "layout_gen/constructive", "kpi/layout_gen.py"],
-      "timeout_s": 36000
+      "timeout_s": 14400
     }
   ]
 }

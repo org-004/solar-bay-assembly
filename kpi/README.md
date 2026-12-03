@@ -19,7 +19,7 @@ numbers.
 |---|---|---|---|---|
 | rover-cell | `cycle_s` | s | lower | The chosen rover-cell layout's `cycle_s` from its scores file (`chosen`), and the lower bound for that layout (`bound`, dashed) computed by `rover_cell/bound`'s `cycle_bound` from `rover_cell/bound/<layout>.json`. |
 | rover-cell | `failures_per_bay` | 1 | lower | The chosen layout's `failures_per_bay` from its scores file (modelled; ranks layouts, predicts nothing). |
-| layout-gen | `public_valid` | of 30 | higher | Public sets of `/0` the constructive generator answers validly. |
+| layout-gen | `public_valid` | of 30 | higher | Public sets of `/0` the constructive generator answers validly (18 at `f6aac53`). |
 | layout-gen | `public_par2_s` | s | lower | PAR-2 wall seconds over the public sets (an invalid set counts 2,400 s). |
 | layout-gen | `held_out_valid` | of 10 | higher | Held-out sets valid; the seed is the first 8 hex digits of the commit's hash as an integer. |
 
@@ -35,7 +35,8 @@ numbers.
 - **layout-gen** runs TREE's own `layout_gen/bench/harness.py` with TREE's
   `layout_gen/constructive/generate.py` on the 30 public sets and 10 held-out sets, then TREE's
   `score.py`; the checker is the one each set pins, built from a clean checkout (needs TREE to
-  be a git checkout holding that commit). One run takes hours; it is kept under
+  be a git checkout holding that commit). One run took 3,782 s at `f6aac53` on 4 cores
+  (`timeout_s` 14,400); it is kept under
   `$KPI_CACHE` (default `~/.cache/kpi/layout_gen/<commit>-public/`), so the three layout-gen
   KPIs, which `org` runs one after another in one job, share it. The valid counts repeat for a
   commit; PAR-2 is wall time and moves between runs and machines.
