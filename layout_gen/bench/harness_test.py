@@ -97,9 +97,18 @@ def test_run_writes_the_csv_and_refuses_a_malformed_set():
         raise AssertionError("a malformed set was run")
 
 
+
+def test_held_out_sets_alone():
+    run = bt.tmpdir()
+    sets = harness.load_sets(["none"], 20261205, run)
+    assert [cs["id"] for cs, _ in sets] == ["ho_%03d" % i for i in range(10)], sets
+    assert harness.load_sets(["none"], None, run) == []
+
+
 if __name__ == "__main__":
     sys.exit(bt.run([test_witness_generator_answers_an_anchor,
                      test_a_drawn_set_without_witness_is_invalid, test_the_cap_stops_the_generator,
                      test_no_sidecar_is_invalid, test_the_sets_own_limits_are_judged_on_the_report,
                      test_more_arms_or_another_model_or_an_option_not_allowed,
-                     test_run_writes_the_csv_and_refuses_a_malformed_set]))
+                     test_run_writes_the_csv_and_refuses_a_malformed_set,
+                     test_held_out_sets_alone]))

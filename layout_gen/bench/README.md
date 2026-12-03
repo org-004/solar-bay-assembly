@@ -38,7 +38,8 @@ python3 layout_gen/bench/score.py /tmp/bench-run/results.csv
   cloud cost>, "checker_calls": <its own calls of the checker>}`. One-off precomputation is
   reported once, beside the total, not here. No sidecar makes the set invalid.
 - `--sets`: `public` (default, all 30), `anchors` (`cs_000`-`cs_005`), `drawn`
-  (`cs_006`-`cs_029`), or set files.
+  (`cs_006`-`cs_029`), `none` (with `--held-out-seed`: the held-out sets alone, run 113),
+  or set files.
 - `--held-out-seed N`: also draws the 10 held-out sets of seed N into `RUN_DIR/held_out_sets`
   and runs them. The seed is picked and published at scoring time; held-out sets are never
   committed.

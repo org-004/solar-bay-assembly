@@ -1,7 +1,7 @@
 r"""harness.py: scores a layout generator on constraint sets (layout_gen/bench/README.md).
 
     python3 layout_gen/bench/harness.py run --generator 'CMD {set} {out}' \
-        --sets public|anchors|drawn|SET.json ... [--held-out-seed N] --out RUN_DIR
+        --sets public|anchors|drawn|none|SET.json ... [--held-out-seed N] --out RUN_DIR
     python3 layout_gen/bench/harness.py survey --out RUN_DIR      # R7: drawn sets
                                                                   # against the 7 layouts
 
@@ -275,10 +275,13 @@ def judge_report(cs, report_path, exit_code, err, name, sha, row, witnesses):
 # ------------------------------------------------------------------ commands
 
 def load_sets(names, held_out_seed, run_dir):
-    """(set, path) pairs: keywords public, anchors, drawn, or set files; then
-    the held-out sets of the seed, drawn into RUN_DIR/held_out_sets."""
+    """(set, path) pairs: keywords public, anchors, drawn, none (no public
+    set: the held-out sets alone, run 113), or set files; then the held-out
+    sets of the seed, drawn into RUN_DIR/held_out_sets."""
     paths = []
     for n in names:
+        if n == "none":
+            continue
         if n in ("public", "anchors", "drawn"):
             every = sorted(glob.glob(os.path.join(draw.SETS_DIR, "cs_*.json")))
             k = len(draw.ANCHORS)
