@@ -27,6 +27,8 @@ Templates whose own margins cover the set's first, then the least excess margin
 (mm of clearance plus degrees of joint margin above the set's), then the
 template's bay time, then the name. A loose set is tried first with the 599.2 s
 two-pin-arm cells; a set at 20 mm and 8 degrees with the 25 mm / 10 degree cell.
+Templates marked `last` in `templates.json` (run 106's KR 210 cells, 733.4 s) come
+after every other template that covers the set, whatever their margins (run 113).
 
 ## Outputs
 
@@ -97,7 +99,26 @@ refused. In `construct.candidates`, after the set's figures are written:
 Sets answered by the moves: cs_016 (tube b, modules +Y, rails -X, 26 mm cell)
 and cs_029 (modules +Y, pins +X, KR 210 side bolt arm).
 
-## Score on the 30 public sets (run 103, generator 80a7745, checker 9748c3b, 4 cores)
+## Score on the 30 public sets (run 113, generator a8dcd5c, checker 9748c3b, 4 cores)
+
+```
+sets               n  success_rate                    par2_wall_s                     total_dollars                   median_bay_time_s
+public            30  0.533 [0.367, 0.700]            1179.0 [790.2, 1565.9]          0.0000 [0.0000, 0.0000]         599.5 [599.2, 609.3]
+public anchors     6  1.000 [1.000, 1.000]            102.4 [58.9, 143.2]             0.0000 [0.0000, 0.0000]         604.2 [599.2, 682.3]
+public drawn      24  0.417 [0.208, 0.625]            1448.1 [977.6, 1837.6]          0.0000 [0.0000, 0.0000]         599.5 [599.2, 666.5]
+```
+
+16 of 30 valid: run 103's 14 (same bay times) and cs_016 (733.2 s, 25 s of
+generator wall) and cs_029 (737.2 s, 21 s). The 14 open sets and what no
+candidate keeps: cs_014 pin arm model; cs_015 tube b with bays +Y; cs_017 tubes
+-Y, and with run 106's KR 210 cells pins +X and shares_beam_with; cs_018 bays
++Y, modules -X; cs_019 pin arm model, bays +Y, modules +X; cs_020 tubes -Y,
+modules -X; cs_021 tubes -Y, bays +Y; cs_022 pin arm model, tubes -Y, modules
+-X, staging; cs_023 rails -X (tube on rack a); cs_024 pin arm model, bays +Y;
+cs_025 bays +Y, rails +X (tube on rack b); cs_026 pin arm model, rails -X,
+staging; cs_027 bays +Y, rails -X; cs_028 pin arm model, tubes -Y, staging.
+
+## Score on the 30 public sets (run 103, generator 80a7745, checker 9748c3b, 4 cores; history)
 
 ```
 sets               n  success_rate            par2_wall_s             total_dollars              median_bay_time_s
