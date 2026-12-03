@@ -124,6 +124,23 @@ out on rack b; a pin feeder at the bays' end goes to its corner (`move_pins`).
 With a transfer that lifts the tube 0.12 m as the bay out does (a probe
 checker, not 9748c3b), the +Y/+Y cell passes all 975 rows.
 
+## Score on the 30 public sets (run 122, generator 9b3d6d8, checker 9748c3b, 4 cores)
+
+```
+sets               n  success_rate                    par2_wall_s                     total_dollars                   median_bay_time_s
+public            30  0.533 [0.367, 0.700]            1181.6 [791.9, 1567.6]          0.0000 [0.0000, 0.0000]         599.5 [599.2, 609.3]
+public anchors     6  1.000 [1.000, 1.000]            120.0 [64.0, 174.5]             0.0000 [0.0000, 0.0000]         604.2 [599.2, 682.3]
+public drawn      24  0.417 [0.208, 0.625]            1447.0 [975.0, 1836.7]          0.0000 [0.0000, 0.0000]         599.5 [599.2, 666.5]
+```
+
+The same 16 of 30 as run 113 (cs_000 230.8 s of wall, 85 s more, with a
+probe check beside it). The one -Y/+Y set, cs_021, now gets a conforming
+candidate and is open on its full-check rows: the bays' zone and the pallet's
+at rack b's +Y end overlap 0.61 m, the modules' and rails' 0.74 m, rack a's
+envelope -41.6 mm (pins -X far). The other 13 open sets keep run 113's fields;
+those asking one end for tubes and bays (cs_015, cs_017, cs_018, cs_019,
+cs_020, cs_022, cs_024, cs_025, cs_027, cs_028) are refused (SHARED_END).
+
 ## Score on the 30 public sets (run 113, generator a8dcd5c, checker 9748c3b, 4 cores)
 
 ```
