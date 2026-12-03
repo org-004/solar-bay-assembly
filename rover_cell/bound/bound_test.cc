@@ -6,6 +6,8 @@
 
 #include <cmath>
 #include <cstdio>
+#include <fstream>
+#include <sstream>
 #include <stdexcept>
 #include <string>
 
@@ -218,6 +220,43 @@ void TestV2() {
   Check(r.stages.size() == 3, "v2: three stages");
 }
 
+std::string ReadFile(const std::string& path) {
+  std::ifstream in(path);
+  std::stringstream text;
+  text << in.rdbuf();
+  return text.str();
+}
+
+void TestPinLevers() {
+  // Run 131: the two pin-arm levers on v2_ma2. Pin arms that follow the
+  // tube work module 2's holes in stage 2 and module 5's in stage 3
+  // (stages' "holes"): only the pin arms' heads of stages 2 and 3 go.
+  const bound::Result f =
+      bound::Compute(bound::ReadParams("rover_cell/bound/rover_cell_v2_ma2_follow.json"));
+  Near(f.bound_s, 237.029, "v2_ma2_follow: the bound");
+  Check(f.binding == "stages", "v2_ma2_follow: binding is stages, got " + f.binding);
+  Check(f.stages.size() == 3 && f.stages[1].binding.head_s == 0.0,
+        "v2_ma2_follow: stage 2 has no head");
+  // A third pin arm: each stage's holes over three.
+  const bound::Result t =
+      bound::Compute(bound::ReadParams("rover_cell/bound/rover_cell_v2_ma2_pin3.json"));
+  Near(t.bound_s, 211.849, "v2_ma2_pin3: the bound (stage 3 by two)");
+  Check(t.binding == "stages", "v2_ma2_pin3: binding is stages, got " + t.binding);
+  // A hole before its module's stage is refused.
+  bool refused = false;
+  try {
+    std::string text = ReadFile("rover_cell/bound/rover_cell_v2_ma2_follow.json");
+    const std::string at = "\"holes\": {\n          \"value\": [\n            0,";
+    const size_t k = text.find(at);
+    Check(k != std::string::npos, "v2_ma2_follow: stage 1's holes in the file");
+    text.replace(k, at.size(), at + "\n            3,");
+    bound::ParseParams(text);
+  } catch (const std::runtime_error&) {
+    refused = true;
+  }
+  Check(refused, "a hole before its module's stage is refused");
+}
+
 void TestV2Ma2() {
   // Run 125: v2 with a second module arm (rails by one KR 210, modules by
   // the other): below v2's 291.243 s, the pin arms binding every stage.
@@ -291,6 +330,7 @@ int main() {
   TestV2();
   TestV2Ma2();
   TestV3();
+  TestPinLevers();
   TestRefusals();
   if (failures == 0) std::printf("bound_test: ok\n");
   return failures == 0 ? 0 : 1;
