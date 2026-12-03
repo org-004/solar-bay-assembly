@@ -30,6 +30,7 @@ python3 -I rover_cell/bound/layout_terms.py rover_cell/bound/rover_cell_v1.json 
 | `rover_cell_v2.json` | The rover cell on the shared envelope's portal (run 115), made as `rover_cell_v1.json`; its stages and moves from `layout_terms.py`. |
 | `rover_cell_v2_ma2.json` | v2 with a second module arm (run 125, `layouts/rover_cell_v2_ma2.json`, not planned): v2's KR 210 sets the rails (group `rail_arm`), a second KR 210 on platform a sets the modules (group `module_arm`); v2's values otherwise, its stages and moves from `layout_terms.py` with v2's plan for `transfer_s`. |
 | `rover_cell_v3.json` | v2's file with v3's legs (run 118: approach and retreat legs at 0.5 m/s and 3.0 m/s^2) and plan; stages and moves from `layout_terms.py`. |
+| `rover_cell_v4.json` | v2_ma2's file with v3's legs (run 130: rails by one KR 210, modules by the other, approach and retreat legs at 0.5 m/s and 3.0 m/s^2) and v4's plan; stages and moves from `layout_terms.py`. |
 | `v25_gap.py` | Splits v25's committed plan (or the plan named) into the bound's categories (standard library only). |
 
 ## The bay and its precedence graph
@@ -224,6 +225,7 @@ checker's time model gives 140, `tools/time/account.py`), which no floor from di
 | `rover_cell_v2.json` with stages and moves (run 115: the portal; planned 647.58 s) | **291.243 s** | `stages`: 82.300 + 82.315 + 82.315 (each `group:module_arm`: work 62.9-63.1 + moves 2.1-2.3 + tail 17.096 by the pin arms) + transfers 15.240 | 29.073 s | 262.170 s |
 | `rover_cell_v2_ma2.json` (run 125: a second module arm, rails by one KR 210 and modules by the other; not planned) | **252.029 s** (−39.214) | `stages`: 72.271 + 67.722 + 67.722 (each `group:pin_arms`: head 12.049 by the rail arm (stage 1) or 7.500 by the module arm + work 59.982 + moves 0.240) + transfers 15.240 | 29.073 s | 222.956 s |
 | `rover_cell_v3.json` with stages and moves (run 118: v2's schedule changed; planned 556.67 s) | **255.439 s** | `stages`: 70.786 + 70.170 + 70.170 (each `group:pin_arms`: head 14.3-14.9 by the module arm + work 55.679 + moves 0.240) + transfers 15.240 | 29.073 s | 226.366 s |
+| `rover_cell_v4.json` with stages and moves (run 130: v2_ma2 with v3's schedule; planned 536.72 s) | **234.873 s** (−20.566 from v3) | `stages`: 66.207 + 62.177 + 62.177 (each `group:pin_arms`: head 10.288 by the rail arm (stage 1) or 6.258 by the module arm + work 55.679 + moves 0.240) + transfers 15.240 | 29.073 s | 205.800 s |
 
 v25 and `rover_provisional.json` have no stages and no motion; the heads and tails by load
 leave their figures as they were (207.052 s and 229.326 s): v25's binding term has head 1.925
