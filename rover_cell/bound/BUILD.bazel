@@ -17,6 +17,14 @@ cc_binary(
     deps = [":bound"],
 )
 
+# cycle_bound and the rover-cell layouts' bound files (whichever is chosen),
+# for kpi/rover_cell_test (kpi/README.md).
+filegroup(
+    name = "kpi_chosen_bound",
+    srcs = glob(["rover_cell_*.json"]) + [":cycle_bound"],
+    visibility = ["//kpi:__pkg__"],
+)
+
 cc_test(
     name = "bound_test",
     size = "small",

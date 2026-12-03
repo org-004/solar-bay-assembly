@@ -2755,3 +2755,13 @@ cc_test(
     ],
 )
 # END scorecard
+
+# BEGIN kpi
+# What kpi/rover_cell_test reads of the current tree (kpi/README.md): the
+# registry and the rover-cell layouts' scores files (whichever is chosen).
+filegroup(
+    name = "kpi_rover_cell_files",
+    srcs = glob(["scores/rover_cell_*.json"]) + ["versions/versions.json"],
+    visibility = ["//kpi:__pkg__"],
+)
+# END kpi

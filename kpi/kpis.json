@@ -1,0 +1,80 @@
+{
+  "kpis": [
+    {
+      "program": "rover-cell",
+      "id": "cycle_s",
+      "name": "Cycle time of the chosen layout, and its floor",
+      "unit": "s",
+      "better": "lower",
+      "tier": "P0",
+      "description": "Seconds a bay over three bays back to back in the committed plan of the chosen rover-cell layout (the newest version of direction rover-cell with status chosen in versions/versions.json), as the scorecard writes it into the layout's scores file: (end of bay 2's bay_out - start of bay 0's tube_in) / 3, kinematic, on assumed speeds and process times. The dashed series is the lower bound no layout beats with that layout's stations and times, computed by rover_cell/bound's cycle_bound from rover_cell/bound/<layout>.json at the same commit; the gap between the two is the time left to win.",
+      "series": [
+        {"id": "chosen", "name": "chosen layout"},
+        {"id": "bound", "name": "lower bound", "dashed": true}
+      ],
+      "command": ["python3", "kpi/rover_cell.py", "--kpi", "cycle_s"],
+      "paths": ["versions/versions.json", "scores", "rover_cell/bound", "kpi/rover_cell.py"],
+      "timeout_s": 300
+    },
+    {
+      "program": "rover-cell",
+      "id": "failures_per_bay",
+      "name": "Modelled failures a bay of the chosen layout",
+      "unit": "1",
+      "better": "lower",
+      "tier": "P0",
+      "description": "Expected failures a bay of the chosen rover-cell layout, as the scorecard writes it: bay 0's count of each kind of operation in the committed plan times that kind's rate in scores/rates.json, summed. Every rate is an order-of-magnitude judgement (basis ours), so the figure ranks layouts under the same rates and predicts nothing on its own.",
+      "series": [
+        {"id": "chosen", "name": "chosen layout"}
+      ],
+      "command": ["python3", "kpi/rover_cell.py", "--kpi", "failures_per_bay"],
+      "paths": ["versions/versions.json", "scores", "kpi/rover_cell.py"],
+      "timeout_s": 60
+    },
+    {
+      "program": "layout-gen",
+      "id": "public_valid",
+      "name": "Public sets valid on benchmark /0",
+      "unit": "of 30",
+      "better": "higher",
+      "tier": "P0",
+      "description": "Of the 30 public constraint sets of benchmark /0 (layout_gen/bench/sets/), how many the program's generator (layout_gen/constructive/generate.py) answers with a layout that keeps the set's figures and passes every row of the checker the set pins, within 20 minutes a set. Measured by running the commit's own harness.py and score.py; one run (3,782 s at f6aac53 on 4 cores) serves the three layout-gen KPIs.",
+      "series": [
+        {"id": "set0", "name": "constraint-set/0"}
+      ],
+      "command": ["python3", "kpi/layout_gen.py", "--kpi", "public_valid"],
+      "paths": ["layout_gen/bench", "layout_gen/constructive", "kpi/layout_gen.py"],
+      "timeout_s": 14400
+    },
+    {
+      "program": "layout-gen",
+      "id": "public_par2_s",
+      "name": "PAR-2 wall seconds on the public sets of /0",
+      "unit": "s",
+      "better": "lower",
+      "tier": "P0",
+      "description": "Mean wall seconds from constraint set to layout over the 30 public sets of benchmark /0, a set without a valid layout counting twice the 20-minute cap (2,400 s), as score.py computes it from the same run as public_valid. Wall time, so it moves by a few seconds between runs of one commit; the generator spends no dollars (it calls no model), so time is the whole cost.",
+      "series": [
+        {"id": "set0", "name": "constraint-set/0"}
+      ],
+      "command": ["python3", "kpi/layout_gen.py", "--kpi", "public_par2_s"],
+      "paths": ["layout_gen/bench", "layout_gen/constructive", "kpi/layout_gen.py"],
+      "timeout_s": 14400
+    },
+    {
+      "program": "layout-gen",
+      "id": "held_out_valid",
+      "name": "Held-out sets valid on benchmark /0",
+      "unit": "of 10",
+      "better": "higher",
+      "tier": "P0",
+      "description": "Of 10 held-out constraint sets of benchmark /0, drawn by the harness with a seed taken from the commit measured (the first 8 hex digits of its hash as an integer, so fixed for a commit and unknown before it), how many the generator answers with a valid layout. The note gives the seed. The headline of the benchmark: sets the generator could not have been tuned on.",
+      "series": [
+        {"id": "set0", "name": "constraint-set/0"}
+      ],
+      "command": ["python3", "kpi/layout_gen.py", "--kpi", "held_out_valid"],
+      "paths": ["layout_gen/bench", "layout_gen/constructive", "kpi/layout_gen.py"],
+      "timeout_s": 14400
+    }
+  ]
+}

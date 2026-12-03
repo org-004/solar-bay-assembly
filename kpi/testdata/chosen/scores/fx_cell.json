@@ -1,0 +1,8 @@
+{
+  "layout": "fx_cell",
+  "measures": [
+    {"name": "cycle_s", "rank": "P0", "value": 500.5, "unit": "s", "better": "lower", "known": "planned", "basis": "fixture"},
+    {"name": "failures_per_bay", "rank": "P0", "value": null, "unit": "1", "better": "lower", "known": "none", "basis": "fixture: no value, so no line"},
+    {"name": "part_count", "rank": "P1", "value": 23.0, "unit": "1", "better": "lower", "known": "counted", "basis": "fixture"}
+  ]
+}
