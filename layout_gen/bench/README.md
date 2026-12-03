@@ -203,7 +203,8 @@ check of a portal cell here took 307-320 s wall, about 610 CPU-s, 1.2 GB (4 core
 
 Answered as they stand: **2 of 28** (`rv_003`, `rv_005`, loose: both witnesses conform and
 pass). The other 7 loose sets need only restated figures (misalign 0 and/or clearance 10 mm);
-PROBE_LINE. Every nominal and tight set (19) is open, 7 to 13 moves from `rover_cell_v2`.
+run 133 checked `rover_cell_v2` restated at misalign 0, at clearance 10 mm, and at both (full check at b9927f6, cups repaired): 1,001 of 1,001 rows pass each time, bay time 478.1 s, so all **9 loose sets are answerable** (2 as they stand, 7 by a generator that only writes the set's figures). Every nominal and tight set (19) is open, 7 to 13 moves from `rover_cell_v2` (restatements
+included), each needing 6 to 11 that change the cell.
 
 Moves, ranked by the open sets each blocks (from the nearest witness):
 
@@ -216,14 +217,14 @@ Moves, ranked by the open sets each blocks (from the nearest witness):
 | pin magazines on another side | 16 | v2's pin lane, nests and feeder stand inside the portal on the lane floor, fed from +Y (115); none other tried |
 | bays out at +Y | 14 | the lane is open at both ends; reverse the bay-out path and the stage order. Two racks: tubes -Y with bays +Y shown (122); tubes and bays at one end refuted for held layouts (122, transfer rows the rover form does not have) |
 | module pallet on another side | 12 | v2: beyond platform b's -Y end; v2_ma2: beyond platform a's -Y end (125); a pallet 0.40 m out stands on the platform (115); moving it means turning it (world-frame retreat) |
-| no `order` | 11 | PROBE_ORDER |
-| no `one_posture_per_module` | 11 | rover_cell_first passed without it (093); v1 added it for planning (107); PROBE_ORDER |
-| end frames dropped | 10 | PROBE_ORDER |
+| no `order` | 11 | v2 with end frames dropped, no `order` and no `one_posture_per_module` together: 1,001 of 1,001 rows pass, bay time 491.8 s (+13.7 s), and the check takes 34 s instead of 247-320 s (run 133 probe): a restatement |
+| no `one_posture_per_module` | 11 | the same probe: a restatement |
+| end frames dropped | 10 | the same probe: a restatement |
 | no KR 10 (bolt arm) | 10 | two racks: KR 20 bolt arm refuted (envelope -97 mm); KR 210-only cell shown on a riser (106) |
 | misalign 50 mm | 9 | rover: platform b moves in the gap rows, lane-floor things do not; not checked |
 | three arms | 9 | two racks: one pin arm shown (749.5 s); rover: not tried (131's pin-arm levers are on a branch) |
-| misalign 0 (restate) | 6 | PROBE_LOOSE |
-| clearance 10 mm (restate) | 6 | PROBE_LOOSE |
+| misalign 0 (restate) | 6 | v2 restated: 1,001 of 1,001 rows pass, singly and together (run 133 probe) |
+| clearance 10 mm (restate) | 6 | v2 restated: 1,001 of 1,001 rows pass, singly and together (run 133 probe) |
 | tubes in at -Y | 6 | as bays out at +Y |
 | no KR 20 (pin arms) | 5 | KR 10 refuted (8.5 kg on 5), ur10e refuted (hole row 27-280 mm short) on two racks; a KR 210 pin arm is shown there (106, 132) but a KR 20's axis must stand within 1.12 m of the tube's to clear the legs (115) |
 | tube axis 1.45-1.75 m | 4 | v2 at 1.85 m; the envelope allows 1.40; not tried |
