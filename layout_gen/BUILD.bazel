@@ -1,0 +1,24 @@
+# The layout generator's own package (ADR 0026). It may use //interfaces and
+# the groups of src/ that tools/architecture/deps.json allows group
+# layout_gen, never another program's directory. Its targets are private to it.
+load("@rules_cc//cc:cc_library.bzl", "cc_library")
+load("@rules_cc//cc:cc_test.bzl", "cc_test")
+
+# The rows of a generated layout, seeded and portable.
+# Include as "layout_gen/row_offsets.h".
+cc_library(
+    name = "row_offsets",
+    srcs = ["row_offsets.cc"],
+    hdrs = ["row_offsets.h"],
+    deps = ["//:portable_random"],
+)
+
+cc_test(
+    name = "row_offsets_test",
+    size = "small",
+    srcs = ["row_offsets_test.cc"],
+    deps = [
+        ":row_offsets",
+        "@googletest//:gtest_main",
+    ],
+)

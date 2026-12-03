@@ -200,11 +200,13 @@ The stand-in cell's options and the other programs are in
 | Path | What it holds |
 |---|---|
 | `MODULE.bazel` | External dependencies |
-| `BUILD.bazel` | Build targets |
+| `BUILD.bazel` | Build targets of `src/` and `tests/` |
 | `bazel/` | Build rules written for this repository |
 | `models/` | The cells as MuJoCo model files: arm, tool, pallet, conveyor, camera, the bay's parts, the container and the flat rack |
 | `src/` | Programs and libraries |
 | `tests/` | Tests |
+| `rover_cell/`, `layout_gen/`, `field_placement/` | One directory per research program, each a Bazel package of its own with its `README.md`: the rover cell, the layout generator, tube placement in the field |
+| `interfaces/` | What the programs agree on, changed only through the owner: the rover's envelope (`interfaces/README.md`) |
 | `layouts/` | The layouts of the new cell, as data, one file each |
 | `plans/` | The committed motion plan of a layout's bay, one file each |
 | `scores/` | The committed scorecard of each layout with a plan, and `rates.json`, the rates of failure by kind of operation |

@@ -3,6 +3,15 @@ load("@rules_cc//cc:cc_library.bzl", "cc_library")
 load("@rules_cc//cc:cc_test.bzl", "cc_test")
 load("//bazel:check_report.bzl", "check_report")
 
+# The packages of the programs' directories may use the targets of this one
+# (src/ and tests/); //interfaces may not, and nothing here may use a program's
+# directory (ADR 0026; tools/architecture/deps.py checks the same by groups).
+package(default_visibility = [
+    "//field_placement:__subpackages__",
+    "//layout_gen:__subpackages__",
+    "//rover_cell:__subpackages__",
+])
+
 # The arm used until the KUKA model exists: MuJoCo Menagerie's UR10e, fetched
 # as the external repository @menagerie_ur10e (declared in MODULE.bazel).
 # ur10e.xml refers to the mesh files in assets/ by relative path, so the

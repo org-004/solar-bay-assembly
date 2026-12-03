@@ -1,0 +1,25 @@
+# Tube placement in the field, its own package (ADR 0026). It may use
+# //interfaces and the groups of src/ that tools/architecture/deps.json allows
+# group field_placement, never another program's directory. Its targets are
+# private to it.
+load("@rules_cc//cc:cc_library.bzl", "cc_library")
+load("@rules_cc//cc:cc_test.bzl", "cc_test")
+
+# The time to drive a row's stations, leg by leg.
+# Include as "field_placement/row_travel.h".
+cc_library(
+    name = "row_travel",
+    srcs = ["row_travel.cc"],
+    hdrs = ["row_travel.h"],
+    deps = ["//:profile"],
+)
+
+cc_test(
+    name = "row_travel_test",
+    size = "small",
+    srcs = ["row_travel_test.cc"],
+    deps = [
+        ":row_travel",
+        "@googletest//:gtest_main",
+    ],
+)

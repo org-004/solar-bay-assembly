@@ -18,7 +18,24 @@ breaking behavior". Read `AGENTS.md` first; its rules apply to everything below.
 
 The scripts are in `tools/architecture/`: `measure.sh` (the figures, in two seconds,
 no Bazel), `behavior.sh` (capture and compare), `warnings.sh` and `tidy.sh` (the
-guardrails' counts), `ci.sh` (what CI runs: the first, then `tools/evolution/pages.py check`; with `--tidy` also the last, which is off by default, ADR 0025), and `deps.json`, the rules as data.
+guardrails' counts), `ci.sh` (what CI runs: the first, then `tools/evolution/pages.py check` and
+`deps_test.py`; with `--tidy` also the last, which is off by default, ADR 0025), and
+`deps.json`, the rules as data.
+
+## Where code goes
+
+Each program has a top-level directory that is a Bazel package of its own (ADR 0026):
+`rover_cell/`, `layout_gen/`, `field_placement/`, each with its `README.md` and
+`BUILD.bazel`. A program's new code and its tests (`*_test.cc` beside the code) go
+there. What the programs agree on is in `interfaces/`, which changes only through the
+owner (`interfaces/README.md`). `src/` and `tests/` stay flat in the one top package
+(ADR 0018 for what exists): a refactoring there follows the procedure below, and moves
+nothing into a program's directory. Who may use what is `deps.json`: a group per
+directory and the list `packages`; a program's directory may use `interfaces/` and the
+groups of `src/` its group allows, never another program's; `interfaces/` uses nothing
+of a program or of `src/`; `src/` uses nothing of a program. A new program is a
+directory with its `README.md` and `BUILD.bazel`, a group and an entry in `packages`,
+and a line in the visibility of the top `BUILD.bazel`.
 
 ## The procedure for one item
 
@@ -127,7 +144,7 @@ commit (`AGENTS.md`, "Rules").
 | Compiler flags that are errors | every build | nothing extra | one of the `-Werror=` flags of `.bazelrc` fires (ADR 0014) |
 | Compiler flags that are counted | `tools/architecture/warnings.sh --check` | about 2 minutes | a flag of `--config=strict` finds more places than its `W` line |
 | Static analysis (off by default, on request: ADR 0025) | `tools/architecture/tidy.sh`, or `tools/architecture/ci.sh --tidy` | about 9 minutes at three jobs; needs `clang-tidy-18` | a check under `WarningsAsErrors` fires, or a check finds more places than its `T` line (ADR 0015) |
-| The first and the pages, as CI runs them | `tools/architecture/ci.sh` | seconds | either fails; the second is `python3 tools/evolution/pages.py check`: a direction page or the README's results differs from what the program writes (ADR 0023) |
+| The first, the pages and the directions' refusals, as CI runs them | `tools/architecture/ci.sh` | seconds | any fails; the second is `python3 tools/evolution/pages.py check`: a direction page or the README's results differs from what the program writes (ADR 0023); the third is `tools/architecture/deps_test.py`: a wrong include or Bazel dep between a program's directory, `interfaces/` and `src/`, made in a temporary copy, is not refused (ADR 0026) |
 | Behavior | `tools/architecture/behavior.sh capture`, `compare` | `behavior.md` | a program prints other bytes, or a test's result changes |
 
 A finding is cured in the code, never silenced (P9). A count that reaches 0 moves

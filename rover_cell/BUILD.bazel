@@ -1,0 +1,27 @@
+# The rover cell's own package (ADR 0026). It may use //interfaces and the
+# groups of src/ that tools/architecture/deps.json allows group rover_cell,
+# never another program's directory. Its targets are private to it.
+load("@rules_cc//cc:cc_library.bzl", "cc_library")
+load("@rules_cc//cc:cc_test.bzl", "cc_test")
+
+# Whether the rover holds a tube at a height, from the shared envelope.
+# Include as "rover_cell/tube_reach.h".
+cc_library(
+    name = "tube_reach",
+    srcs = ["tube_reach.cc"],
+    hdrs = ["tube_reach.h"],
+    deps = ["//interfaces:rover_envelope"],
+)
+
+cc_test(
+    name = "tube_reach_test",
+    size = "small",
+    srcs = ["tube_reach_test.cc"],
+    data = ["//interfaces:rover_envelope.json"],
+    env = {"ENVELOPE_PATH": "$(rootpath //interfaces:rover_envelope.json)"},
+    deps = [
+        ":tube_reach",
+        "//interfaces:rover_envelope",
+        "@googletest//:gtest_main",
+    ],
+)

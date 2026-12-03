@@ -14,7 +14,8 @@ Records 0002 to 0013 write down decisions that were made before records were kep
 each with the reason the repository's history gives and the commit that made it.
 Records 0014 to 0021 are decisions of the run that introduced the records. Record 0022
 is the owner's decision of the same day. Record 0023 is spec 017's, 0024 spec 019's.
-Record 0025 is the owner's decision of 2026-12-02.
+Record 0025 is the owner's decision of 2026-12-02, and 0026 carries out another of the
+same day (spec 090).
 
 | No | Decision | Status | Date |
 |---|---|---|---|
@@ -35,7 +36,7 @@ Record 0025 is the owner's decision of 2026-12-02.
 | 0015 | [clang-tidy 18 over a compile database finds defects; sanitizers run by hand](0015-static-analysis.md) | accepted | 2026-11-25 |
 | 0016 | [An outside library is added pinned, from source, licensed, behind one target](0016-what-an-outside-library-must-be.md) | accepted | 2026-11-25 |
 | 0017 | [The code is ten groups with one direction of dependency, held by a check on the include lines](0017-ten-groups-one-direction.md) | accepted | 2026-11-25 |
-| 0018 | [The build stays one BUILD.bazel and src/ stays flat until the stand-in cell is removed](0018-one-build-file-until-the-stand-in-goes.md) | accepted | 2026-11-25 |
+| 0018 | [The build stays one BUILD.bazel and src/ stays flat until the stand-in cell is removed](0018-one-build-file-until-the-stand-in-goes.md) | accepted, amended by 0026 | 2026-11-25 |
 | 0019 | [Namespaces stay as they are: cell, and one nested namespace for each family of the new cell](0019-namespaces-follow-the-families.md) | accepted | 2026-11-25 |
 | 0020 | [A refactoring does not edit the stand-in cell's files, and moves or renames them last](0020-refactoring-and-the-stand-in-cell.md) | accepted | 2026-11-25 |
 | 0021 | [A refactoring proves itself by a capture before and after that compare the same](0021-behavior-is-what-the-net-holds.md) | accepted | 2026-11-25 |
@@ -43,6 +44,7 @@ Record 0025 is the owner's decision of 2026-12-02.
 | 0023 | [Scorecards live in scores/, versions in one registry, and pages are written from both](0023-scores-and-versions-live-beside-the-layouts.md) | accepted | 2026-11-26 |
 | 0024 | [A layout's plan is run in physics by a group of its own, which uses the arm's follower and the stand-in cell's suction](0024-a-plan-run-in-physics.md) | accepted | 2026-11-26 |
 | 0025 | [clang-tidy is run on request, not before every landing or in CI, until it is incremental](0025-clang-tidy-on-request-until-incremental.md) | accepted | 2026-12-02 |
+| 0026 | [Each program has a top-level directory that is a package of its own, beside a shared interfaces/; src/ stays one package](0026-a-directory-for-each-program-and-shared-interfaces.md) | accepted | 2026-12-03 |
 
 ## The form
 
@@ -65,7 +67,8 @@ Decided by: the owner, a spec's number, or a run
 ```
 
 The status is on a line of its own. A new record also gets a row in the table above.
-When a record is superseded, only its status line changes, and its row with it.
+When a record is superseded, only its status line changes, and its row with it. A record
+that a later one replaces in part stays `accepted, amended by NNNN` (0018 by 0026).
 
 ## Where the cell's design decisions are written
 

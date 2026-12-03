@@ -1,0 +1,22 @@
+{
+  "about": "The rover's envelope: what the rover cell, the layout generator and tube placement in the field agree the rover is and can do. Every value is null until the owner sets it; interfaces/README.md says how a change is made. Units are SI: metres, kilograms, seconds, radians, newtons. A range is two fields, _min and _max. interfaces/rover_envelope.h reads this file and refuses a value while it is not set.",
+  "status": "not set",
+  "fields": [
+    {"name": "width", "unit": "m", "value": null, "what": "Overall width across the direction of travel."},
+    {"name": "length", "unit": "m", "value": null, "what": "Overall length along the direction of travel."},
+    {"name": "height", "unit": "m", "value": null, "what": "Overall height above the ground, at rest."},
+    {"name": "ground_clearance", "unit": "m", "value": null, "what": "Free height under the chassis."},
+    {"name": "mass", "unit": "kg", "value": null, "what": "Mass without payload."},
+    {"name": "payload", "unit": "kg", "value": null, "what": "Largest mass it carries."},
+    {"name": "speed_travel", "unit": "m/s", "value": null, "what": "Top speed when driving between places."},
+    {"name": "speed_working", "unit": "m/s", "value": null, "what": "Speed along a row while it places a tube."},
+    {"name": "tube_axis_height_min", "unit": "m", "value": null, "what": "Lowest height above the ground of the axis of a tube it holds."},
+    {"name": "tube_axis_height_max", "unit": "m", "value": null, "what": "Highest height above the ground of the axis of a tube it holds."},
+    {"name": "rotation_min", "unit": "rad", "value": null, "what": "Lower end of the turn it gives a held tube about the tube's axis."},
+    {"name": "rotation_max", "unit": "rad", "value": null, "what": "Upper end of the turn it gives a held tube about the tube's axis."},
+    {"name": "end_height_difference", "unit": "m", "value": null, "what": "Largest difference in height between the two ends of a tube it holds."},
+    {"name": "axial_travel", "unit": "m", "value": null, "what": "How far it moves a held tube along the tube's axis."},
+    {"name": "grip_force", "unit": "N", "value": null, "what": "Force with which it grips a tube."},
+    {"name": "alignment_error", "unit": "m", "value": null, "what": "Largest error of a placed tube's axis from where it was meant to be."}
+  ]
+}

@@ -154,8 +154,12 @@ class Context:
         return self._code[path]
 
     def sources(self):
+        """The .h and .cc files under src/, tests/ and the package
+        directories of deps.json (ADR 0026)."""
+        dirs = deps.package_dirs(self.rules)
         return [f for f in self.files
-                if f.startswith(("src/", "tests/")) and f.endswith((".h", ".cc"))]
+                if (f.startswith(("src/", "tests/")) or deps.in_package_dir(f, dirs))
+                and f.endswith((".h", ".cc"))]
 
     def source_files_of(self, expression):
         """The files, as repository paths, of the source files that a bazel
@@ -842,7 +846,7 @@ METRICS = [
     ("P5.unused_project", "targets' deps on project libraries none of whose headers the target includes", m_unused_project, False),
     ("P5.unused_outside", "targets' deps on outside libraries none of whose headers the target includes", m_unused_outside, False),
     ("P5.missing", "targets that include a header of a library they do not list", m_missing, False),
-    ("P5.files", "files under src/ and tests/ in the srcs and hdrs of no target or of more than one", m_target_files, False),
+    ("P5.files", "files under src/, tests/ and the package directories in the srcs and hdrs of no target or of more than one", m_target_files, False),
     ("P6", "files that use what differs between platforms or runs outside src/portable_random.h, or that read steady_clock for more than a print", m_portable, False),
     ("P6.clock", "files that read steady_clock and are not in clock_printed_only of deps.json", m_clock, False),
     ("P6.allowed", "files excused from a pattern or from the clock reading" + GUARD, m_portable_allowed, False),

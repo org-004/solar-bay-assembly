@@ -25,7 +25,8 @@ suites at once ran a machine out of memory.
 - Before code lands, the architecture checks (`docs/architecture/README.md`):
   `tools/architecture/measure.sh --check` (2 s, no Bazel: the dependency rules, the
   figures of `docs/architecture/baseline.txt`, the paths the documents name).
-  `tools/architecture/ci.sh` runs it and the pages check, as CI does. `clang-tidy`
+  `tools/architecture/ci.sh` runs it, the pages check and `tools/architecture/deps_test.py`
+  (the rules refuse a wrong dependency between directories), as CI does. `clang-tidy`
   (`tools/architecture/tidy.sh`, about 9 to 18 minutes) is off until it is incremental
   (ADR 0025): do not run it before landing; `ci.sh --tidy` runs it when a task asks.
 - A refactoring also shows that it changed nothing: `tools/architecture/behavior.sh
@@ -64,8 +65,19 @@ gate adds about 4 on four cores.
 
 ## Dividing the work
 
-- Two agents never own the same file. `BUILD.bazel` is the one shared file: it has a
-  `# BEGIN x` / `# END x` section per piece, and each agent edits only its own.
+- Each program has a directory of its own, a Bazel package with its own `BUILD.bazel`
+  and `README.md` (ADR 0026): `rover_cell/` (the rover cell), `layout_gen/` (the layout
+  generator), `field_placement/` (tube placement in the field). A program's new code and
+  its tests (`*_test.cc` beside the code) go there, never into another program's
+  directory. A program uses `interfaces/` and the groups of `src/` its group of
+  `tools/architecture/deps.json` allows; nothing in `src/` or `tests/` uses a program's
+  directory.
+- `interfaces/` holds what the programs agree on, first of all the rover's envelope
+  (`interfaces/rover_envelope.json`). It changes only through the owner, with its effect
+  on each program (`interfaces/README.md`); it uses nothing of a program or of `src/`.
+- Two agents never own the same file. The top `BUILD.bazel` is shared by everything in
+  `src/` and `tests/`, which stay one package (ADR 0026): it has a `# BEGIN x` /
+  `# END x` section per piece, and each agent edits only its own.
 - `src/pick_place.*` is the bottleneck. Everything that changes the cycle is one piece
   for one agent; pieces that feed it (a model change, a `Cell` accessor, a library, a
   table) run beside it.
@@ -147,4 +159,9 @@ Each header opens with a long comment that explains the piece (240 of the 1,173 
 | One module's cycle of the chosen plan in physics: the module arm on its servos, the record that `physics_share` counts | `docs/flat-rack-physics.md`, `src/physics_run.h`, `bazel run --config=opt //:run_physics`, `physics/*.json`, `src/physics_record.h`, `viewer_layout -- <name> --physics`, `tools/video/physics_gif.sh` |
 | A layout as a model, and its viewer (needs a display) | `src/layout_model.h`, `bazel run --config=opt //:viewer_layout -- <name> --state finished`, `tests/layout_model_test.cc` |
 | A picture of any model from the plain viewer | `src/viewer.cc`, `src/viewer_lib.h` (`ParseViewerArgs`), `tools/video/shot_viewer.sh` |
+| The rover cell's new code (the code of `src/` carries over to it and stays there) | `rover_cell/README.md`, `rover_cell/BUILD.bazel`, `bazel test --config=opt //rover_cell/...` |
+| The layout generator's new code | `layout_gen/README.md`, `layout_gen/BUILD.bazel`, `bazel test --config=opt //layout_gen/...` |
+| Tube placement in the field, new code | `field_placement/README.md`, `field_placement/BUILD.bazel`, `bazel test --config=opt //field_placement/...` |
+| What the programs agree on, changed only through the owner: the rover's envelope and its reader | `interfaces/README.md`, `interfaces/rover_envelope.json`, `interfaces/rover_envelope.h` |
+| Who may use what: the groups and the package directories, as data | `tools/architecture/deps.json`, `python3 tools/architecture/deps.py`, `docs/adr/0026-a-directory-for-each-program-and-shared-interfaces.md` |
 | Design principles, decision records, the backlog of refactorings, and the checks that hold them | `docs/architecture/README.md` (start here), `docs/architecture/principles.md`, `docs/adr/`, `docs/architecture/backlog.md`, `tools/architecture/` |

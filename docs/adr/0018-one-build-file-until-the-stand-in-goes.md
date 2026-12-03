@@ -1,6 +1,6 @@
 # 0018 The build stays one BUILD.bazel and src/ stays flat until the stand-in cell is removed
 
-Status: accepted
+Status: accepted, amended by 0026
 Date: 2026-11-25
 Decided by: run 013-design-principles-and-r2 (spec 013, R12)
 

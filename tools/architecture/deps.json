@@ -129,8 +129,49 @@
                 "src/score_layout.cc"],
       "may_include": ["base", "planning", "hardware", "layout", "viewer", "physics"],
       "outside": ["eigen", "mujoco"]
+    },
+    {
+      "name": "interfaces",
+      "what": "What the programs agree on, changed only through the owner (interfaces/README.md, ADR 0026): the rover's envelope and its reader. It uses nothing of a program's directory and nothing of src/.",
+      "frozen": false,
+      "namespaces": ["cell", "cell::interfaces"],
+      "files": ["interfaces/*"],
+      "may_include": [],
+      "outside": ["nlohmann_json"]
+    },
+    {
+      "name": "rover_cell",
+      "what": "The rover cell's own directory, a package of its own (rover_cell/README.md, ADR 0026). The existing code of src/ carries over to it and stays where it is; it may use interfaces and every group of src/ that is not frozen and not a program, never another program's directory.",
+      "frozen": false,
+      "namespaces": ["cell", "cell::rover_cell"],
+      "files": ["rover_cell/*"],
+      "may_include": ["interfaces", "base", "planning", "hardware", "layout", "arm", "physics"],
+      "outside": ["eigen", "mujoco", "nlohmann_json", "ompl"]
+    },
+    {
+      "name": "layout_gen",
+      "what": "The layout generator's own directory, a package of its own (layout_gen/README.md, ADR 0026). It may use interfaces and the groups of src/ that make and check a layout, never another program's directory.",
+      "frozen": false,
+      "namespaces": ["cell", "cell::layout_gen"],
+      "files": ["layout_gen/*"],
+      "may_include": ["interfaces", "base", "planning", "hardware", "layout"],
+      "outside": ["eigen", "mujoco", "nlohmann_json", "ompl"]
+    },
+    {
+      "name": "field_placement",
+      "what": "Tube placement in the field, a package of its own (field_placement/README.md, ADR 0026). It may use interfaces and the groups of src/ for parts, layouts, planning and the arm, never another program's directory.",
+      "frozen": false,
+      "namespaces": ["cell", "cell::field_placement"],
+      "files": ["field_placement/*"],
+      "may_include": ["interfaces", "base", "planning", "hardware", "layout", "arm"],
+      "outside": ["eigen", "mujoco", "nlohmann_json", "ompl"]
     }
   ],
+
+  "packages": {
+    "about": "The top-level directories that are Bazel packages of their own, each with its BUILD.bazel (ADR 0026): the shared interfaces/ and one directory per program. deps.py reads every tracked BUILD.bazel under them as well as the top one (labels //dir:name), the .h and .cc files in them for their includes, and a file named *_test.cc in them as a test (it may include tests_outside). The groups of the same names say who may use what; a target's deps follow the same direction as its includes (rule j). src/ and tests/ stay in the one package of the top BUILD.bazel. Bazel's visibility holds the same direction by itself: the top package is visible to the programs' packages only, a program's package to itself only, //interfaces to all.",
+    "list": ["interfaces", "rover_cell", "layout_gen", "field_placement"]
+  },
 
   "build_attributes": {
     "about": "The attributes that a cc_library, cc_binary, cc_test or alias of BUILD.bazel may use: exactly those it uses at the base commit. deps.py fails on any other (copts, includes, textual_hdrs, implementation_deps, defines, local_defines, features, include_prefix, strip_include_prefix ...), because it reads only srcs, hdrs, deps and actual and a flag or a define could bring in a header it does not see. timeout was added for cc_test in run 033 (plan_replay_staged_test outgrew large's 900 s on CI's runner); like size it brings in no header. A rule of another kind may not list a file under src/ or tests/ in srcs or hdrs.",
@@ -154,7 +195,7 @@
   },
 
   "departures": {
-    "about": "What exists today against the rules, one per line, each with the backlog item that removes it (B? until the backlog is numbered). Item is B<n> or B? (until the backlog is numbered; deps.py --strict-items refuses B?). Kinds: include (from a file to a header its group may not include), outside_include (a file including an outside library its group may not), unused_dep (a target listing a project library none of whose headers its files include), unused_outside_dep (the same for an outside library), missing_dep (a target whose files include a header of a library it does not list). deps.py fails when an entry no longer occurs, so the list only shrinks.",
+    "about": "What exists today against the rules, one per line, each with the backlog item that removes it (B? until the backlog is numbered). Item is B<n> or B? (until the backlog is numbered; deps.py --strict-items refuses B?). Kinds: include (from a file to a header its group may not include), outside_include (a file including an outside library its group may not), unused_dep (a target listing a project library none of whose headers its files include), unused_outside_dep (the same for an outside library), missing_dep (a target whose files include a header of a library it does not list), target_dep (a target listing a project target of a group its own may not use, rule j). deps.py fails when an entry no longer occurs, so the list only shrinks.",
     "list": [
       {"kind": "include", "from": "src/collision.cc", "to": "src/pallet.h", "item": "B5"},
       {"kind": "include", "from": "src/held_module_finder.h", "to": "src/pallet.h", "item": "left"},
