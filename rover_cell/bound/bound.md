@@ -11,18 +11,22 @@ small bay computed by hand.
 bazel run --config=opt //rover_cell/bound:cycle_bound -- rover_cell/bound/v25.json
 bazel run --config=opt //rover_cell/bound:cycle_bound -- rover_cell/bound/rover_provisional.json \
     --stations fastening=1,2,3,4 --sensitivity
+bazel run --config=opt //rover_cell/bound:cycle_bound -- rover_cell/bound/rover_cell_v1.json --levers
 bazel test --config=opt //rover_cell/bound:bound_test
 python3 -I rover_cell/bound/v25_gap.py      # where v25's plan spends what the bound does not
+python3 -I rover_cell/bound/layout_terms.py rover_cell/bound/rover_cell_v1.json \
+    layouts/rover_cell_v1.json plans/rover_cell_v1.json [--write]   # stages and moves from a layout
 ```
 
 | File | What it is |
 |---|---|
 | `bound.h`, `bound.cc` | The bound: parameter file, precedence graph, terms. |
-| `cycle_bound.cc` | The program: each term, the bound, the binding term; a sweep of stations; halving each parameter. |
-| `bound_test.cc` | v25's figure (and that it is at most 375.27 s), a small bay by hand, the leg law, refusals. |
+| `cycle_bound.cc` | The program: each term, the bound, the binding term, each stage and the split of the stage term; a sweep of stations; halving each parameter; the levers. |
+| `bound_test.cc` | v25's figure (and that it is at most 375.27 s), a small bay and a staged bay by hand, the leg and move laws, v1 at most its plan, refusals. |
+| `layout_terms.py` | Reads a layout, its plan, the arm models and the catalogue and writes a parameter file's `staging` and `stations.<group>.motion` (run 116). |
 | `v25.json` | The retired cell's v25, every value from its layout, plan figures and scorecard, with its basis. |
 | `rover_provisional.json` | The rover cell, every value `assumed: <reason>`. |
-| `rover_cell_v1.json` | The rover cell's first planned layout (run 107), every value from its layout, plan and scorecard. |
+| `rover_cell_v1.json` | The rover cell's first planned layout (run 107), every value from its layout, plan and scorecard; its stages and moves from `layout_terms.py` (run 116). |
 | `v25_gap.py` | Splits v25's committed plan (or the plan named) into the bound's categories (standard library only). |
 
 ## The bay and its precedence graph
@@ -94,7 +98,7 @@ exchange, a parameter. If every window is at least w,
 
 Each window term is a floor w on every window; (1) turns it into a floor on `cycle_s`.
 
-1. **Critical path** (window). Inside the window the chain rail_set → module_set → locate →
+1. **Critical path** (window, and each stage's). Inside the window the chain rail_set → module_set → locate →
    pin → swage must run one after another: no step's process can start before the process of
    a step it waits for has ended. The first starts at or after the window opens and the
    release starts after the last has ended. With process times only (a step's approach may
@@ -112,12 +116,83 @@ Each window term is a floor w on every window; (1) turns it into a floor on `cyc
    inside the window and are added to W. So **w ≥ head + W / n + tail.**
 3. **Work over stations, per kind** (window). The same with one touching kind and the stations
    able to do it (v25: only pin arms A and C bolt straps).
+   **Heads and tails by load** (run 116). Before a step's process starts, every step it
+   waits for (transitively) must have ended its process, and the stations of each other
+   group h share that work: the station with most of it is busy at least (its work over h's
+   stations, with the takes it needs inside the window and its moves, less each station's
+   first move-in and approach and its last retreat, which may lie outside). So a head is
+   the largest of the longest process path and, over the other groups, that load; a tail
+   the same with the steps that wait for it (no takes). The group's own steps are left out:
+   they are the term's own work. With v1's figures, after the module arm's last module of
+   a stage its four holes are left to two pin arms: tail 17.096 s where the path gave 7.051.
+   A group that takes inside the window may start with a take: its head is then 0.
 4. **Span, per group** (cycle). Every step of a group, touching or not, takes station time:
    B · W_all ≤ n · span, so **cycle_s ≥ W_all / n**. Takes can hide in the exchanges; this term
    is the floor on that.
 
+5. **Stages** (window; run 116). A staged layout (`staging`) builds the bay in stages
+   s = 1..S at different places along the lane, with a transfer of the tube between two. The
+   time model (R1 of `src/layout_plan_stages.h`) sets stage s's rails and modules only at
+   stage s, starts a transfer when every arm has ended every step of the stages so far,
+   retreat included, at its wait pose with nothing held, and starts no step of a later stage
+   before it ends. So the window is cut into S stage windows and S - 1 transfers, and the
+   steps on stage s's parts (its rail sets and strap bolts, module sets and their holes, and
+   the takes of its parts) lie in stage s's window. Terms 1 to 3 hold inside each stage
+   window, on the stage's graph, with the stations of each group that reach the stage
+   (`reach`: those within reach of one of its points; counting one that cannot reach only
+   lowers the term); a stage opened by a transfer starts with nothing held, so every take
+   of its parts is inside it. The stage windows do not overlap, so
+   **w ≥ Σ_s w_s + (S − 1) transfer_s**, w_s the largest term of stage s.
+6. **Moves** (inside terms 2, 3 and the heads and tails). Every visit is entered by a move,
+   and `settle_s` is already counted; what a group's `motion` adds is the time of the move
+   itself. A station's visits between two takes are visits to the bay; with T take visits
+   of k kinds a station makes at least ⌈T / k⌉ runs of takes (a take fills what it holds of
+   that part), so n stations make at least 2 runs − 2 n moves between a take and the bay
+   and (visits to the bay) − runs − n between two visits to the bay. Each move takes at
+   least `MoveS` of the least distance of its sort (below).
+
 The bound is the largest of these; the program prints each and names the binding one. It also
 prints the steady interval, between + w (B → ∞), the floor on `interval_s`.
+
+## Moves: what is derived and what is assumed
+
+A move runs from the end of one visit's retreat to the start of the next visit's approach,
+from rest to rest (`Trajectory`, `src/path_timing.h`), each joint within its datasheet speed
+ω_j and acceleration ω_j / `to_full_speed_s` (`MotionOf`, `src/layout_replay.cc`), the
+track within its speed and acceleration. Derived:
+
+- From rest to rest in T, joint j's speed is at most min(ω_j, α_j t, α_j (T − t)), so it
+  turns at most ω_j g(T, τ) with g = T − τ for T ≥ 2τ, else T² / 4τ (τ = ω / α). The
+  working point moves at most |q̇_j| times its distance from axis j, so in T it travels at
+  most Σ_j ω_j r_j g(T, τ) + v_track g(T, v_track / a_track). `MoveS(D)` is the least T
+  for which that reaches D. A move cut into several rest-to-rest pieces covers less (g is
+  convex with g(0) = 0), and a slower trajectory (`speed`, torque `time_scale`) only more
+  time. This is a smaller figure than the leg law at those speeds would give: the law's
+  profile is one of many, and only this one is a floor for all of them.
+- r_j, the farthest the working point can be from axis j: the next link's offset off the
+  axis plus the full length of every later link, the flange and the tool (triangle
+  inequality over `models/*.xml`); 0 for joint 6, whose axis carries the working point
+  (`src/layout.h`). The tool speed `tool_speed_m_s` = Σ ω_j r_j: KR 210 19.77 m/s, KR 20
+  24.42, KR 10 23.60.
+- Distances: the least over pairs of distinct visits of the group in one stage, from the end
+  of one retreat to the start of the next approach (exactly, where the legs' directions are
+  in the world's frame or the tool's z is known: vertical legs at rails, modules and holes,
+  along X at strap bolts; else |P − Q| less both legs), and between a stock point (the rail
+  rack's pick point, every place on the pallet, at the glass) and a visit to the bay.
+  v1: module arm 0.572 m between two visits to the bay (a rail and the module beside it),
+  3.320 m between a take and the bay; pin arms 0.048 m (two holes either side of a shared
+  rail); bolt arm 1.144 m (one rail pitch). So a move takes at least 0.184 s (module arm,
+  bay), 0.444 s (module arm, stock), 0.048 s (pin arms), 0.238 s (bolt arm).
+
+Assumed: the datasheet speeds of `src/arm_catalog.h` and the plan's `to_full_speed_s` are the
+limits (the planner's; a real controller's Cartesian limits would be lower and give more), the
+module arm's moves can take the straight line (no detour around the rover or the platforms;
+a detour only adds), and the bay's points of `src/bay_hardware.h`.
+
+The floor is small because at datasheet speeds the arms' tools can move at 20 to 24 m/s:
+moves of 0.05 to 3.3 m take 0.04 to 0.5 s. v1's planned moves are slow for other reasons
+(paths in joint space around obstacles: 204 s of moves on bay 0's critical path where the
+checker's time model gives 140, `tools/time/account.py`), which no floor from distances sees.
 
 ## Assumptions (each term is a floor only under these)
 
@@ -128,9 +203,12 @@ prints the steady interval, between + w (B → ∞), the floor on `interval_s`.
   station.
 - Process times and leg lengths are per kind, the same at every point. Each station does one
   step at a time; a station holds at most the parameter's rails or modules.
-- Not floored (would need the layout): the move from the pallet or rack to the bay and between
-  holes beyond `settle_s` (needs the distances and the stations' speeds), tool changes (need
-  which tools a station carries), waits forced by sharing a beam or a zone.
+- Stages: R1 of `src/layout_plan_stages.h` (above); the transfer time is the layout's (the
+  plan's least transfer event), like the exchanges.
+- Not floored: tool changes (need which tools a station carries), waits forced by sharing a
+  beam or a zone, the move from the wait pose to a stage's first visit and back before a
+  transfer (needs the wait poses), and moves without a `motion` in the parameter file
+  (v25, `rover_provisional.json`: `settle_s` only, as before).
 
 ## Results
 
@@ -139,6 +217,39 @@ prints the steady interval, between + w (B → ∞), the floor on `interval_s`.
 | `v25.json` | 207.052 s (v25 planned 375.27 s) | `group:pin_arms`: head 1.925 + 422.201 / 3 + tail 0 | 64.393 s | 142.659 s |
 | `rover_provisional.json`, 3 fastening stations | 229.326 s | `group:fastening` | 86.667 s | 142.659 s |
 | `rover_cell_v1.json` (run 107: the layout's figures, one rover; planned 651.09 s) | 225.315 s | `group:module_arm`: head 0 + 189.191 / 1 + tail 7.051 | 29.073 s | 196.242 s |
+| `rover_cell_v1.json` with stages and moves (run 116) | **291.410 s** | `stages`: 3 × 82.36 (each `group:module_arm`: work 63.0 + moves 2.2 + tail 17.096 by the pin arms) + transfers 2 × 7.620 | 29.073 s | 262.337 s |
+
+v25 and `rover_provisional.json` have no stages and no motion; the heads and tails by load
+leave their figures as they were (207.052 s and 229.326 s): v25's binding term has head 1.925
+from its process path and no tail. Without stages, v1's whole-window terms rise from 225.315 to
+235.312 s (the module arm's tail by load) and 244.122 s with its moves.
+
+### v1's gap, split as run 107 split the plan
+
+| Where | Plan (107, mean of the three bays' critical paths) | Bound before (225.3) | Bound with stages and moves (291.4) |
+|---|---|---|---|
+| rover: exchanges and transfers | 44.32 | 29.07 | 44.31 (29.07 + 2 × 7.62) |
+| placing (the module arm: sets, takes, legs) | 224.13 | 196.24 | 189.19 |
+| fastening on the critical path | 356.33 | 0 | 51.29 (stages: each stage's last module's four holes, two pin arms) |
+| moves between visits | (in the two above) | 0 (settle only) | 6.62 (module arm, all three stages) |
+| waiting | 26.27 | 0 | 0 |
+| total | 651.09 | 225.32 | 291.41 |
+
+The plan less the new bound is 359.68 s of the 425.78 s gap: what any schedule with v1's
+stations, figures and three stages could close at most. Of the 356 s of fastening on v1's
+path, the stages force 51 s; the rest is the schedule (pins after the module arm's whole
+stage).
+
+### Levers (`--levers`, v1, from 291.410 s)
+
+| Lever | Bound | Change | How it is modelled |
+|---|---|---|---|
+| pin arms follow the tube (a track along the tube) | 257.217 | −34.193 | the pin arms' steps on a stage's holes may fall in a later stage's window: their tail leaves stages 1 and 2 |
+| one stage fewer (stages 1 and 2 as one) | 267.766 | −23.644 | one transfer and one tail fewer; the stations reach the merged stage |
+| a third pin arm | 271.320 | −20.090 | each stage's last four holes over three pin arms |
+| a module gripper that holds two | 279.410 | −12.000 | one module take visit fewer in each stage; stage 1 then binds the pin arms (77.653) |
+
+Not asked but larger: a second module arm (`--sensitivity`, stations doubled) gives 240.778 (−50.632).
 
 The rover's bound for 1 to 4 fastening stations and its sensitivity to each parameter are what
 the second command above prints; the run that added this page recorded them in its report.

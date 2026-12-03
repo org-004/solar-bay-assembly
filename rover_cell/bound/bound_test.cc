@@ -1,7 +1,8 @@
 // bound_test: the lower bound of rover_cell/bound/bound.md on v25's
 // parameters (rover_cell/bound/v25.json), on the provisional rover cell's,
-// and on a small bay computed by hand. A plain test without googletest
-// (P4.googletest may not grow): it prints each failed check and exits 1.
+// on rover_cell_v1's, and on a small bay and a staged bay computed by hand.
+// A plain test without googletest (P4.googletest may not grow): it prints
+// each failed check and exits 1.
 
 #include <cmath>
 #include <cstdio>
@@ -98,6 +99,117 @@ void TestSmallByHand() {
   Check(two.binding == "group:all", "small 2: binding is group:all, got " + two.binding);
 }
 
+// A staged bay by hand: four rails, three modules with one hole each, built
+// in two stages (rails 0-2 and modules 0-1, then rail 3 and module 2), a
+// transfer of 4 s between them. Three groups of one station: "placer" takes
+// and sets rails and modules, "pinner" locates, pins and swages, "bolter"
+// bolts straps. Legs and settle zero; the placer's moves are timed at 1 m/s
+// with no acceleration limit, so a move of D metres takes D seconds: 0.5 m
+// between two visits to the bay, 2 m between a take and the bay.
+std::string Staged(bool module_before_rail) {
+  auto v = [](double x) { return "{\"value\": " + std::to_string(x) + ", \"basis\": \"test\"}"; };
+  auto list = [](const char* xs) {
+    return std::string("{\"value\": [") + xs + "], \"basis\": \"test\"}";
+  };
+  auto kind = [&](const char* name, const char* group, double process_s, bool legs) {
+    std::string k = std::string("\"") + name + "\": {\"station\": \"" + group +
+                    "\", \"process_s\": " + v(process_s);
+    if (legs) k += ", \"approach_m\": " + v(0) + ", \"retreat_m\": " + v(0);
+    return k + "}";
+  };
+  const std::string reach = "\"reach\": {\"placer\": " + v(1) + ", \"pinner\": " + v(1) +
+                            ", \"bolter\": " + v(1) + "}";
+  return "{\"name\": \"staged\", \"bay\": {\"bays\": " + v(2) + ", \"rails\": " + v(4) +
+         ", \"modules\": " + v(3) + ", \"pins_per_module\": " + v(1) +
+         ", \"rails_held\": " + v(1) + ", \"modules_held\": " + v(1) +
+         ", \"pins_per_magazine\": " + v(36) + "}, \"time_model\": {\"settle_s\": " + v(0) +
+         ", \"leg_speed\": " + v(0.25) + ", \"leg_accel\": " + v(1) +
+         ", \"retreat_speed\": " + v(0.25) + ", \"retreat_accel\": " + v(1) +
+         "}, \"exchange\": {\"first_in_s\": " + v(10) + ", \"between_s\": " + v(5) +
+         ", \"last_out_s\": " + v(10) + "}, \"stations\": {\"placer\": {\"count\": " + v(1) +
+         ", \"motion\": {\"tool_speed_m_s\": " + v(1) + ", \"to_full_speed_s\": " + v(0) +
+         ", \"track_speed_m_s\": " + v(0) + ", \"bay_bay_m\": " + v(0.5) +
+         ", \"stock_bay_m\": " + v(2) + "}}, \"pinner\": {\"count\": " + v(1) +
+         "}, \"bolter\": {\"count\": " + v(1) + "}}, \"staging\": {\"transfer_s\": " + v(4) +
+         ", \"stages\": [{\"name\": \"A\", \"rails\": " + list("0, 1, 2") +
+         ", \"modules\": " + list(module_before_rail ? "0, 1, 2" : "0, 1") + ", " + reach +
+         "}, {\"name\": \"B\", \"rails\": " + list("3") + ", \"modules\": " +
+         list(module_before_rail ? "" : "2") + ", " + reach + "}]}, \"kinds\": {" +
+         kind("rail_take", "placer", 2, true) + ", " + kind("rail_set", "placer", 3, true) +
+         ", " + kind("strap_bolt", "bolter", 6, true) + ", " +
+         kind("module_take", "placer", 2, true) + ", " + kind("module_set", "placer", 3, true) +
+         ", " + kind("locate", "pinner", 3, true) + ", " + kind("pin", "pinner", 2, false) +
+         ", " + kind("swage", "pinner", 3, false) + ", " + kind("pins_take", "pinner", 4, true) +
+         "}}";
+}
+
+void TestStagedByHand() {
+  const bound::Result r = bound::Compute(bound::ParseParams(Staged(false)));
+  // Exchange share (10 + 10 + 1 x 5) / 2 = 12.5.
+  Near(r.exchange_s, 12.5, "staged: exchange share");
+  Check(r.stages.size() == 2, "staged: two stages");
+  if (r.stages.size() != 2) return;
+  // Stage A (the clamp opens it: the placer may hold a rail and a module).
+  // Placer: sets 3 x 3 + 2 x 3 = 15; takes inside 2 rails + 1 module = 6;
+  // three take visits of two kinds are at least two runs, so at least
+  // 2 x 2 - 2 = 2 moves between a take and the bay (2 s each) and
+  // 5 - 2 - 1 = 2 between two visits to the bay (0.5 s each): 26. Head 0
+  // (it takes inside the window); tail: after its last module set, that
+  // module's hole, locate 3 + pin 2 + swage 3 = 8. Window 0 + 26 + 8 = 34.
+  // Pinner: head 11.5 (rails 0, 1 and module 0, the take of rail 1, one
+  // move between visits to the bay), work 2 x 8 = 16: 27.5. Bolter 3 + 18.
+  Near(r.stages[0].window_s, 34.0, "staged: stage A");
+  Check(r.stages[0].binding.name == "group:placer",
+        "staged: stage A binds group:placer, got " + r.stages[0].binding.name);
+  Near(r.stages[0].binding.moves_s, 5.0, "staged: stage A's moves");
+  Near(r.stages[0].binding.tail_s, 8.0, "staged: stage A's tail");
+  // Stage B (a transfer opens it: nothing held). Placer: rail 3 and
+  // module 2, each taken inside: 3 + 3 + 2 + 2 = 10, one run, no move
+  // counted; tail 8: 18. Pinner: head 10 + 8: 18. Bolter 3 + 6.
+  Near(r.stages[1].window_s, 18.0, "staged: stage B");
+  // Stages: 34 + 18 + 4 = 56; cycle >= 12.5 + 56 = 68.5. The whole bay's
+  // placer term: sets 21, takes 3 rails + 2 modules 10, five take visits
+  // are three runs: 4 moves of 2 s and 7 - 3 - 1 = 3 of 0.5 s, tail 8:
+  // 48.5, cycle 61.
+  Near(TermCycle(r, "stages"), 68.5, "staged: stage term");
+  Near(TermCycle(r, "group:placer"), 12.5 + 48.5, "staged: whole-bay placer");
+  Near(r.bound_s, 68.5, "staged: bound");
+  Check(r.binding == "stages", "staged: binding is stages, got " + r.binding);
+
+  // A stage that sets a module before one of its rails is refused.
+  bool threw = false;
+  try {
+    bound::ParseParams(Staged(true));
+  } catch (const std::runtime_error&) {
+    threw = true;
+  }
+  Check(threw, "staged: a module before its rail is refused");
+}
+
+void TestMoveLaw() {
+  // Tool 2 m/s reached in 0.5 s: 0.25 m in 0.5 s (T^2), 2 m in 1.5 s
+  // (2 (T - 0.5)); with a track of 1 m/s at 1 m/s^2, 3 m in the root of
+  // 2 T - 1 + T^2 / 4 = 3, T = -4 + sqrt(32).
+  bound::Motion m;
+  m.set = true;
+  m.tool_speed = 2.0;
+  m.to_full_speed_s = 0.5;
+  Near(bound::MoveS(0.25, m), 0.5, "move law: short");
+  Near(bound::MoveS(2.0, m), 1.5, "move law: long");
+  m.track_speed = 1.0;
+  m.track_accel = 1.0;
+  Near(bound::MoveS(3.0, m), -4.0 + std::sqrt(32.0), "move law: with a track");
+  Near(bound::MoveS(0.0, m), 0.0, "move law: no distance");
+}
+
+void TestV1() {
+  // Run 116: v1 with its stages and moves, at most its planned 651.09 s.
+  const bound::Result r = bound::Compute(bound::ReadParams("rover_cell/bound/rover_cell_v1.json"));
+  Check(r.bound_s <= 651.09, "v1: the bound exceeds 651.09 s");
+  Check(r.binding == "stages", "v1: binding is stages, got " + r.binding);
+  Check(r.stages.size() == 3, "v1: three stages");
+}
+
 void TestV25() {
   const bound::Params p = bound::ReadParams("rover_cell/bound/v25.json");
   const bound::Result r = bound::Compute(p);
@@ -142,8 +254,11 @@ void TestRefusals() {
 int main() {
   TestLegLaw();
   TestSmallByHand();
+  TestStagedByHand();
+  TestMoveLaw();
   TestV25();
   TestRover();
+  TestV1();
   TestRefusals();
   if (failures == 0) std::printf("bound_test: ok\n");
   return failures == 0 ? 0 : 1;
