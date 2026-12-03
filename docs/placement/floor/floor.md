@@ -17,13 +17,19 @@ marks a figure that a run chose, as in `library/placement.md`. "117" marks a fig
 
 ## Result
 
-| phase | 117 (s) | floor, zero errors (s) | floor, worst draw (s) | gap 117 − floor (s) | run 100 (s) | binding limit |
-|---|---|---|---|---|---|---|
-| P3 settle | 0.750 | **0.000** | 0.000 | 0.750 | 0.359 | none (P2+P3 bound by the Y servo, 2.5 kN) |
-| P6 insert | 1.552 | **0.301** | 0.301 | 1.251 | 0.447 | Y servo 2.5 kN (slide); axial 1.5 kN (seat, 0.012 s) |
-| P7 lower and unload | 1.350 | **0.362** | 0.396 | 0.988 | 0.200 | cradle Z 3 kN (braking the turn) |
-| P3+P6+P7 | 3.652 | **0.663** | 0.697 | 2.989 | 1.006 | |
-| total | 4.352 | **1.364** with 117's P2 and rest; 1.176 with P2+P3 floored together | | 2.988 | 2.600 | |
+| phase | 117, zero errors (s) | 117, worst of 200 draws (s) | floor, zero errors (s) | floor, worst draw (s) | gap at zero errors (s) | gap at worst (s) | run 100 (s) | binding limit |
+|---|---|---|---|---|---|---|---|---|
+| P3 settle | 0.750 | 1.039 | **0.000** | 0.000 | 0.750 | 1.039 | 0.359 | none (P2+P3 bound by the Y servo, 2.5 kN) |
+| P6 insert | 1.552 | 1.878 | **0.301** | 0.301 | 1.251 | 1.577 | 0.447 | Y servo 2.5 kN (slide); axial 1.5 kN (seat, 0.012 s) |
+| P7 lower and unload | 1.350 | 1.381 | **0.362** | 0.396 | 0.988 | 0.985 | 0.200 | cradle Z 3 kN (braking the turn) |
+| P3+P6+P7 | 3.652 | 3.902 | **0.663** | 0.697 | 2.989 | 3.205 | 1.006 | |
+| total | 4.352 | 5.329 | **1.364** with 117's P2 and rest; 1.176 with P2+P3 floored together | | 2.988 | | 2.600 | |
+
+117's worst-of-200 figures are the largest value of each phase over the 200 draws, not one draw.
+They come from `placement_sweep --sweep 200 --each` at `0dd54e2`, which reproduced 117's figures
+exactly: 100 %, median 4.229 s, max 5.329 s, axial 1,398 N, seat 1,212 N. 117's P2 is above the
+P2+P3 floor in every draw, because each of its axes runs below the force-limited rate, so P3's
+floor is zero in every draw.
 
 **The force limits as they stand do not bind P3, P6 or P7 anywhere near 117's times.** P3 + P6 + P7
 cannot go below 0.66 s (der), against 3.65 s measured. That leaves about 3.0 s to the controller and
@@ -227,6 +233,7 @@ This is one draw, and P6 is sensitive.
   It would raise mainly P7's turn and the P2+P3 pitch term.
 - The seat band and the landing cap use the model's sensors and servo gains (ours, 104). A real
   machine's force-loop bandwidth may set a lower contact speed than the 15.7 mm/s used here.
-- Task 119 (a latch in P6, cam about +100 N in the lead-in) had not landed on `main` when this was
-  written. A 100 N cam in the lead-in moves no floor: the slide bound has 1,500 N of axial braking
+- Task 119 (a latch in P6, cam about +100 N in the lead-in) had not landed on `main` (`94ad7c3`)
+  when this was written. Its work-in-progress branch also makes P8 release at a sensed unloaded
+  instant, which moves time between P7 and P8, not the floor. A 100 N cam in the lead-in moves no floor: the slide bound has 1,500 N of axial braking
   in it, and the seat term moves by under 1 ms.
