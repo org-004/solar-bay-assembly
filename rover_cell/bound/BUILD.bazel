@@ -14,7 +14,15 @@ cc_library(
 cc_binary(
     name = "cycle_bound",
     srcs = ["cycle_bound.cc"],
+    # kpi/rover_cell_test runs it on the current tree (kpi/README.md).
+    visibility = ["//kpi:__pkg__"],
     deps = [":bound"],
+)
+
+# The bound files kpi/rover_cell_test reads with cycle_bound.
+exports_files(
+    ["rover_cell_v3.json"],
+    visibility = ["//kpi:__pkg__"],
 )
 
 cc_test(

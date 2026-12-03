@@ -1,0 +1,25 @@
+# The KPI commands of the repository (kpi/README.md): what org runs at each
+# commit of main to draw each program's KPIs. Python with python3, as under
+# tools/; the test is a py3_test (layout_gen/bench/py3_test.bzl) the suite runs.
+load("//layout_gen:bench/py3_test.bzl", "py3_test")
+
+# rover_cell.py on the current tree (the chosen rover-cell version's scores
+# file and bound file, cycle_bound built from this tree) and on the fixtures
+# of testdata/: the lines keep the interface and the manifest's ids. When a
+# new rover-cell version is chosen, list its scores file and bound file here.
+py3_test(
+    name = "rover_cell_test",
+    size = "small",
+    srcs = [
+        "kpis.json",
+        "layout_gen.py",
+        "rover_cell.py",
+    ],
+    data = glob(["testdata/**"]) + [
+        "//:scores/rover_cell_v3.json",
+        "//:versions/versions.json",
+        "//rover_cell/bound:cycle_bound",
+        "//rover_cell/bound:rover_cell_v3.json",
+    ],
+    main = "rover_cell_test.py",
+)

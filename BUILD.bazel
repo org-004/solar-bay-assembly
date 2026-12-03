@@ -8,6 +8,7 @@ load("//bazel:check_report.bzl", "check_report")
 # directory (ADR 0026; tools/architecture/deps.py checks the same by groups).
 package(default_visibility = [
     "//field_placement:__subpackages__",
+    "//kpi:__pkg__",
     "//layout_gen:__subpackages__",
     "//rover_cell:__subpackages__",
 ])
