@@ -5,10 +5,11 @@ r"""witness_gen.py: the witness generator, which answers each anchor set with it
 Copies layouts/<witness>.json of ROOT (default: this repository) to
 DIR/layout.json, name and all, with one repair: a tool's last box that ends
 short of its working point (the gripper's cups, 1 mm short in every committed
-two-rack layout) is extended to end there, as the harness requires (R8, run
+two-rack and rover layout) is extended to end there, as the harness requires (R8, run
 103; run 101 made the same repair). It writes the sidecar
 DIR/generator.json with 0 dollars and 0 checker calls. A set with no witness in
-witnesses.json gets no layout and exit 1: it proves the harness, not a method.
+witnesses.json (constraint-set/0) or witnesses_1.json (/1) gets no layout and
+exit 1: it proves the harness, not a method.
 """
 
 import argparse
@@ -29,8 +30,10 @@ def main(argv):
     a = ap.parse_args(argv)
     with open(a.set, encoding="utf-8") as f:
         set_id = json.load(f)["id"]
-    with open(os.path.join(HERE, "witnesses.json"), encoding="utf-8") as f:
-        witness = json.load(f)["sets"].get(set_id)
+    witness = None
+    for name in ("witnesses.json", "witnesses_1.json"):  # constraint-set/0 and /1
+        with open(os.path.join(HERE, name), encoding="utf-8") as f:
+            witness = witness or json.load(f)["sets"].get(set_id)
     os.makedirs(a.out, exist_ok=True)
     with open(os.path.join(a.out, "generator.json"), "w", encoding="utf-8") as f:
         json.dump({"generator": "witness_gen", "dollars": 0.0, "checker_calls": 0}, f)

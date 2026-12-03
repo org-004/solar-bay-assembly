@@ -1,14 +1,18 @@
-r"""schema.py: the validator of constraint-set/0 (schema.json beside it).
+r"""schema.py: the validator of constraint-set/0 (schema.json beside it) and
+constraint-set/1 (schema_1.json, the lane-and-rover form, run 133).
 
     python3 layout_gen/bench/schema.py SET.json ...
 
 prints one line per problem and exits 1 when any set does not match, 0 when
-all do. The repository takes no outside library, so this reads the part of
+all do. Each set is read against the schema its "schema" field names (a set
+without one, or with an unknown one, against constraint-set/0, which then
+refuses it). The repository takes no outside library, so this reads the part of
 JSON Schema that schema.json uses: type, const, enum, minimum, maximum,
 pattern, required, properties, additionalProperties (false), items, minItems,
-maxItems and uniqueItems. Then it adds what the schema cannot say:
-gap_lo_m <= gap_m <= gap_hi_m and lo <= hi of tube.axis_z_m, as the
-checker's reader asks of a layout's own gap band.
+maxItems, uniqueItems and contains. Then it adds what the schema cannot say:
+gap_lo_m <= gap_m <= gap_hi_m (/1: lane_lo_m <= lane_m <= lane_hi_m) and
+lo <= hi of tube.axis_z_m, as the checker's reader asks of a layout's own gap
+band.
 """
 
 import json
@@ -18,11 +22,19 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SCHEMA_PATH = os.path.join(HERE, "schema.json")
+SCHEMA_PATHS = {"constraint-set/0": SCHEMA_PATH,
+                "constraint-set/1": os.path.join(HERE, "schema_1.json")}
 
 
-def load_schema():
-    with open(SCHEMA_PATH, encoding="utf-8") as f:
+def load_schema(version="constraint-set/0"):
+    with open(SCHEMA_PATHS.get(version, SCHEMA_PATH), encoding="utf-8") as f:
         return json.load(f)
+
+
+def version_of(cs):
+    """The schema a set names, if this file knows it; else constraint-set/0."""
+    v = cs.get("schema") if isinstance(cs, dict) else None
+    return v if v in SCHEMA_PATHS else "constraint-set/0"
 
 
 def _is_number(v):
@@ -92,18 +104,27 @@ def _check(value, schema, path, out):
         if "items" in schema:
             for i, v in enumerate(value):
                 _check(v, schema["items"], "%s[%d]" % (path, i), out)
+        if "contains" in schema and not any(not _problems(v, schema["contains"]) for v in value):
+            out.append("%s: no item matches %s" % (path, json.dumps(schema["contains"])))
+
+
+def _problems(value, schema):
+    out = []
+    _check(value, schema, "", out)
+    return out
 
 
 def validate(cs, schema=None):
     """The problems of constraint set cs, as lines; empty when it matches."""
     out = []
-    _check(cs, schema or load_schema(), "set", out)
+    _check(cs, schema or load_schema(version_of(cs)), "set", out)
     if out:
         return out
     b = cs["base"]
-    if not b["gap_lo_m"] <= b["gap_m"] <= b["gap_hi_m"]:
-        out.append("set.base: gap_lo_m <= gap_m <= gap_hi_m does not hold (%s, %s, %s)"
-                   % (b["gap_lo_m"], b["gap_m"], b["gap_hi_m"]))
+    band = "lane" if cs["schema"] == "constraint-set/1" else "gap"
+    if not b[band + "_lo_m"] <= b[band + "_m"] <= b[band + "_hi_m"]:
+        out.append("set.base: {0}_lo_m <= {0}_m <= {0}_hi_m does not hold ({1}, {2}, {3})".format(
+            band, b[band + "_lo_m"], b[band + "_m"], b[band + "_hi_m"]))
     z = cs["tube"]["axis_z_m"]
     if z is not None and z[0] > z[1]:
         out.append("set.tube.axis_z_m: lo %s is above hi %s" % (z[0], z[1]))
@@ -114,7 +135,6 @@ def main(argv):
     if not argv:
         print(__doc__.strip().splitlines()[2].strip(), file=sys.stderr)
         return 2
-    schema = load_schema()
     bad = 0
     for p in argv:
         try:
@@ -124,7 +144,7 @@ def main(argv):
             print("%s: %s" % (p, e))
             bad += 1
             continue
-        problems = validate(cs, schema)
+        problems = validate(cs)
         for line in problems:
             print("%s: %s" % (p, line))
         bad += bool(problems)

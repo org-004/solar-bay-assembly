@@ -2,9 +2,10 @@
 
 The benchmark of constraint sets and its harness (Program 2's measure): wall
 time and dollars from a set of constraints to a layout that `check_layout`
-accepts, with each layout's bay time beside it. Two-rack form only; the
-lane-and-rover form gets its own set version later. Built in run 096 from run
-086's proposal (schema R3, benchmark R4, gaming table).
+accepts, with each layout's bay time beside it. Two benchmarks: `constraint-set/0` on the
+two-rack staging form (built in run 096 from run 086's proposal: schema R3,
+benchmark R4, gaming table), fixed and scored as it is; `constraint-set/1` on the
+lane-and-rover form Program 1 builds in (run 133; section "constraint-set/1" below).
 
 ## What is here
 
@@ -19,6 +20,8 @@ lane-and-rover form gets its own set version later. Built in run 096 from run
 | `harness.py` | `run`: scores a generator on sets; `survey`: which existing layouts answer the drawn sets (R7). |
 | `score.py` | The score vector from the harness's CSV. |
 | `witness_gen.py` | The witness generator: answers each anchor with its witness, nothing else (with the gripper's cups made to reach the working point, R8 of run 103). |
+| `schema_1.json`, `sets_1/`, `draw_1.py`, `witnesses_1.json`, `conform_rover.py` | `constraint-set/1` (run 133): its schema (validated by `schema.py`, which reads each set against the schema it names), the 30 public sets `rv_000` to `rv_029` written by `draw_1.py`, the anchors' witnesses, and the rover form's comparison of a layout with its set. |
+| `survey_1.py` | R4 of run 133: which rover layouts answer each drawn `/1` set, and the moves the rest need, ranked by the sets each blocks. |
 | `stub_checker.py`, `bench_testing.py`, `*_test.py`, `py3_test.bzl` | Tests, run by `bazel test --config=opt //layout_gen/...` (rule `py3_test`: `python3` in the runfiles tree). |
 
 ## Running the harness and the score
