@@ -20,6 +20,8 @@ python3 layout_gen/bench/harness.py run \
 | `templates/`, `templates.json` | The templates: the six anchors' witnesses from `layouts/` at 65436a8, run 101's five `lg_witness_*` (branch `layout-gen/tight-tier`, 851c8bc) and run 106's two `lg_witness_kr210_only*` (branch `layout-gen/kr210-only`, 1c01ecb), each with its gripper's cups box 21 mm thick so that it ends at the working point (R8). |
 | `generate_test.py` | R6: without the checker, the layout for each anchor and loose set conforms; R2: the verdicts. |
 | `moves_test.py` | Run 113: each template conforms to what it claims; each move faces its flow where asked and leaves the rest; cs_016 and cs_029 conform. |
+| `ways.py` | Run 122: tubes in at -Y with bays out at +Y, the stages run the other way (below); why one end for both has no held construction (`SHARED_END`). |
+| `ways_test.py` | Run 122: the restaged cell on rack a and rack b (places, stands, jaws in their own zones), no candidate for one end, the generator's layout conforms. |
 
 ## Order of templates
 
@@ -84,10 +86,10 @@ refused. In `construct.candidates`, after the set's figures are written:
 | Move | Sets | Result (1-pin-arm cell unless named) |
 |---|---|---|
 | pins +X (far side) | 8 | shown: the one pin arm on rack b between the gap and the module beam, module arm and pallet 0.25 m out, tracks shortened at +Y for a lane; 963 rows, 738.5 s. 9 placements before it: link 1 over the gap -27 mm, arm into arm -25/-67 mm, carriage into the module beam -20 mm. None for two pin arms. |
-| bays +Y | 7 | not found: the outfeed unit that carries the built part beyond -Y at stages 2 and 3 has no zone (-16.15 m); a port of another flow at -Y could host it only by misstating what crosses. |
+| bays +Y | 7 | with tubes -Y: shown by run 122 (`ways.py`). With tubes +Y: refuted for a held layout (run 122, below). |
 | modules +Y | 5 | shown: pallet beyond rack b's +Y end, one stop a module 1.8 m back, retreat toward -Y; 749.0 s. Stop at the track's end: 6 takes 58-85 mm short (too close); 0.15 m further out cleared the beam (-54 mm). |
 | rails -X | 5 | shown with the tube on rack b (cs_016's cell: the module arm stands on rack a); not found with it on rack a: 0.735 m short (module arm reach 2.701 m, rack a's -X side 3.45 m away). |
-| tubes -Y | 5 | not found: as bays +Y, the infeed that carries the neck beyond +Y at stages 1 and 2 has no zone (-16.15 m); tube in -42 mm into the outfeed's head. |
+| tubes -Y | 5 | with bays +Y: shown by run 122. With bays -Y: refuted for a held layout when staged (run 122); without staging not found. |
 | modules -X | 3 | not found with the tube on rack a: takes 0.53-0.59 m short. |
 | pins -X | 3 | shown: lane and nest at rack a's -X edge, feeder outside it; 749.5 s. |
 | modules -Y | 3 | shown: 754.1 s; on run 106's KR 210 cell with cs_017's figures 738.0 s. |
@@ -98,6 +100,29 @@ refused. In `construct.candidates`, after the set's figures are written:
 
 Sets answered by the moves: cs_016 (tube b, modules +Y, rails -X, 26 mm cell)
 and cs_029 (modules +Y, pins +X, KR 210 side bolt arm).
+
+## Tubes in and bays out (run 122, full checks at 9748c3b, 1-pin-arm cell)
+
+The stages move the tube toward the bays' end, so that what is built never
+lies beyond the other end. `ways.restage` runs the template's offsets in
+reverse order when bays leave at +Y (the tube's place is the first stage's,
+offsets 0, 2.288, 5.72 m), mirrors the stands to the -Y end so that no set
+rail passes one (rails 6-9 and modules 6-8, then 4-5 and 4-5, then 0-3 and
+0-3, every one at a place the template's arms work at), and pins each stage's
+end stretch by its own unit: the infeed at -Y holds the plain end at stages 1
+and 2, the outfeed at +Y the neck at stage 3 and draws the bay out. Jaws stand
+beside the end stretch, tops at the axis, 40 mm toward the tube's end (on rack
+b a pad below and one drawn open above); the zones begin misalign_m further
+out on rack b; a pin feeder at the bays' end goes to its corner (`move_pins`).
+
+| Combination | Result |
+|---|---|
+| -Y/+Y | shown: generator's layout for cs_001 with only those two ports changed, 963 rows, bay 750.2 s; on rack b (cs_001, tube b, modules and rails -X) 963 rows. |
+| +Y/+Y, -Y/-Y staged | refuted for a held layout (`ways.SHARED_END`): toward the shared end, the first stage's angle-pin jaws are passed by that stage's rails at the next transfer, 3.5 mm against 15 (every other of 975 rows passes); a pin box reaches within radius + clearance of the axis and a closed strap is 64.5 mm out, so no placement helps. Toward the far end the checker passes the cell (974 rows) with up to 5.7 m of built tube unheld beyond the far end ("held_by" is words); refused. |
+| -Y/-Y without staging | not found: the tube at one place, every rail at once: 199 rows fail, strap bolt 0 1.873 m short, module arm 0.742 m short. |
+
+With a transfer that lifts the tube 0.12 m as the bay out does (a probe
+checker, not 9748c3b), the +Y/+Y cell passes all 975 rows.
 
 ## Score on the 30 public sets (run 113, generator a8dcd5c, checker 9748c3b, 4 cores)
 
