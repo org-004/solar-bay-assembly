@@ -118,6 +118,8 @@ def move_pins(lay, side):
         return []
     sx = -1.0 if arms[0]["base_pos"][0] < 0 else 1.0
     outer = "-X" if sx < 0 else "+X"
+    if side == ("+X" if sx < 0 else "-X"):
+        return _pins_far(lay, side, sx)
     if side not in (outer, "-Y", "+Y"):
         return []
     out = []
@@ -177,6 +179,114 @@ def move_pins(lay, side):
                 arm.setdefault("stops", {})["pins_take"] = [round(stop, 4)]
         out.append(("pins%s_%s" % (side, label), v))
     return out
+
+
+def _upright(arm):
+    """An arm standing upright, its base turned only about z by +-90 degrees
+    (its track along Y): the arms whose poses these moves know how to mirror."""
+    r = arm["base_rpy_deg"]
+    return abs(r[0]) < 1e-9 and abs(r[1]) < 1e-9 and abs(abs(r[2]) - 90.0) < 1e-9
+
+
+def _shorten_track(arm, hi_end):
+    """Moves the +Y end of an arm's track and beam back so that the beam ends
+    at hi_end; its stops and waits are kept within the track."""
+    tr = arm["track"]
+    beam = tr["beam"]
+    over = beam["pos"][1] + beam["size"][1] / 2.0 - tr["hi"]
+    lo_end = beam["pos"][1] - beam["size"][1] / 2.0
+    tr["hi"] = round(hi_end - over, 4)
+    beam["size"][1] = round(hi_end - lo_end, 4)
+    beam["pos"][1] = round((hi_end + lo_end) / 2.0, 4)
+    for k, v in arm.get("stops", {}).items():
+        arm["stops"][k] = [min(x, tr["hi"]) for x in v]
+    for k in ("wait_track", "stow_track"):
+        arm[k] = min(arm[k], tr["hi"])
+
+
+# The far-side pin move (run 113, 1-pin-arm cell): the pin arm's x from the
+# far rack's edge at the gap, how far the module arm and the pallet move
+# away from the gap to make room, the lane's y beyond both beams' +Y ends.
+PIN_FAR = {"x": 0.3175, "module_out": 0.25, "lane_y": 2.90, "module_beam_end": 2.80,
+           "pin_beam_end": 2.55, "back": 0.60}
+
+
+def _pins_far(lay, side, sx):
+    """Pins across the gap from the pin arm's rack: the one pin arm moves to
+    the far rack, between the gap and the module arm's beam, facing the tube
+    (its pose mirrored; it waits and stows turned along the track, joint 1 at
+    0); the module arm, the pallet and the modules' zone move 0.25 m away from
+    the gap to make room; both tracks end short of the far rack's +Y end so
+    that a lane runs past them from the feeder on the far side to a nest
+    beside the pin arm; the bolt arm waits at the -Y end of its track. A cell
+    with more than one pin arm has no room for them: none."""
+    pins = arm_doing(lay, "pins_take")
+    mods = arm_doing(lay, "module_take")
+    if (len(pins) != 1 or len(mods) != 1 or not pins[0].get("track") or not mods[0].get("track")
+            or not _upright(pins[0]) or pins[0]["model"] == "kr210_r2700_2"):
+        return []
+    hx, hy = half(lay)
+    f = PIN_FAR
+    v = copy.deepcopy(lay)
+    port, stocks, feeders, lanes = _pin_parts(v)
+    if len(stocks) != 1 or len(feeders) != 1 or len(lanes) != 1:
+        return []
+    far = -sx
+    rack = "b" if far > 0 else "a"
+    pa = next(a for a in v["arms"] if a["name"] == pins[0]["name"])
+    ma = next(a for a in v["arms"] if a["name"] == mods[0]["name"])
+    px = far * (lay["two_flat_racks"]["gap_m"] / 2.0 + f["x"])
+    pa["rack"] = rack
+    pa["track"]["beam"]["pos"][0] += px - pa["base_pos"][0]
+    pa["base_pos"][0] = px
+    for k in ("wait_joints_deg", "stow_joints_deg"):
+        j = pa[k]
+        pa[k] = [0.0, j[1], j[2], -j[3], j[4], -j[5]]
+    _shorten_track(pa, f["pin_beam_end"])
+    _shorten_track(ma, f["module_beam_end"])
+    pa.setdefault("stops", {})["pins_take"] = [round(f["lane_y"] - f["back"], 4)]
+    d = far * f["module_out"]
+    ma["base_pos"][0] = round(ma["base_pos"][0] + d, 4)
+    ma["track"]["beam"]["pos"][0] = round(ma["track"]["beam"]["pos"][0] + d, 4)
+    for p in v["pallets"]:
+        p["pos"][0] = round(p["pos"][0] + d, 4)
+    mp = port_of(v, "modules")
+    mp["zone"]["pos"][0] = round(mp["zone"]["pos"][0] + d, 4)
+    if side_of(mp)[1] == "Y":
+        mp["frame_pos"][0] = round(mp["frame_pos"][0] + d, 4)
+    for a in v["arms"]:
+        if a["name"] == "bolt_arm" and a.get("track"):
+            a["wait_track"] = a["track"]["lo"]
+    y = f["lane_y"]
+    s = stocks[0]
+    s["pick_pos"] = [px, y, s["pick_pos"][2]]
+    s["rack"] = rack
+    s["how"] = ("Magazines of 36 pins and collars come from the feeder on the %s side along a "
+                "lane past the +Y ends of the tracks to a nest beside the pin arm, which stands "
+                "on rack %s (run 113's port move)." % (side, rack))
+    lane = lanes[0]
+    lane["rack"] = rack
+    edge = far * (hx - 0.006)
+    for b in lane["boxes"]:
+        if b["name"] == "lane":
+            a0, a1 = sorted((px - far * 0.07, edge))
+            b["size"] = [round(a1 - a0, 4), 0.08, b["size"][2]]
+            b["pos"] = [round((a0 + a1) / 2.0, 4), y, b["pos"][2]]
+        else:
+            b["size"] = [0.14, 0.08, b["size"][2]]
+            b["pos"] = [px, y, b["pos"][2]]
+    fb = feeders[0]["boxes"][0]
+    fb["size"] = [0.4, 0.3, 0.62]
+    fb["pos"] = [round(far * (hx + 0.27), 4), y, 0.31]
+    feeders[0]["does"] = ("Puts pin magazines on the lane at rack %s's %s edge; a separate "
+                          "unit at the port there (run 113's port move)." % (rack, side))
+    # The zone begins 60 mm off the side: rack b may stand off by the gap band.
+    # Around the feeder, 0.05 m beyond the +Y end at most: short of the zone
+    # of a pallet there (60 mm off the end).
+    set_port(port, [far * hx, y, DECK], side, [0.94, 0.34, 2.4],
+             [far * (hx + 0.53), y + 0.01, 1.2])
+    port["unit"] = "A feeder on the %s side that puts magazines of pins on a lane on rack %s." % (side, rack)
+    return [("pins%s_far" % side, v)]
 
 
 # ------------------------------------------------------------------ modules
@@ -343,7 +453,7 @@ def tube_to_rack_b(lay):
     wants it within the clearance of the plain end's stretch, so a set with
     misalign_m above about 10 mm stays open on it). Returns [(label, layout)]."""
     if lay["holder"].get("rack") != "a" or not all(
-            a.get("track") for a in lay["arms"]):
+            a.get("track") and _upright(a) for a in lay["arms"]):
         return []
     v = copy.deepcopy(lay)
     sw = {"a": "b", "b": "a"}

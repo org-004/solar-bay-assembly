@@ -47,13 +47,48 @@ CATALOGUE = os.path.join(HERE, "templates.json")
 # Models an arm may be given in place of one the set does not list, by the
 # template's arm name, as run 103's trials found them (1-pin-arm cell, full
 # checks at 9748c3b): the bolt arm's KR 10 -> ur10e passes (963 rows); -> KR 20
-# fails 13 rows (rack a envelope -97 mm, link 3 into the gripper at rail_set 9).
+# fails 13 rows (rack a envelope -97 mm, link 3 into the gripper at rail_set 9);
+# -> KR 210 on its side (run 106's arm, SIDE_ARM) passes with pins moved to the
+# far side (run 113).
 # The pin arm has none: a KR 10 cannot carry the pin tool (8.5 kg on 5 kg), a
 # ur10e left one hole row 27 to 280 mm short in 3 placements, and a KR 210
 # alone is open (run 101, 14 placements).
 SUBSTITUTES = {
-    "bolt_arm": ["ur10e"],
+    "bolt_arm": ["ur10e", "kr210_r2700_2"],
 }
+
+# The KR 210 bolt arm is not the same arm in the same place: it is run 106's,
+# on its side on a riser at rack a's -X edge (lg_witness_kr210_only), which
+# needs that strip clear, so it is only tried where a pin move (pins on the
+# far side, moves.py) has taken the pin arm away (run 113, cs_029).
+SIDE_ARM = {"kr210_r2700_2": ("lg_witness_kr210_only", "bolt_arm", "pin_arm")}
+
+
+def side_mounted(lay, arm_name, model):
+    """The layout with arm_name replaced by the side-mounted arm of SIDE_ARM:
+    its base, riser (its own, not shared), poses and stops copied, moved with
+    the tube's axis; it waits at the +Y end of its riser with joint 3 at 160
+    degrees (at the -Y end its link 3 comes within 16 mm of the outfeed's bed;
+    run 113)."""
+    src, name, beam_of = SIDE_ARM[model]
+    w = template(src)
+    arm = copy.deepcopy(next(a for a in w["arms"] if a["name"] == name))
+    arm["track"] = copy.deepcopy(next(a for a in w["arms"] if a["name"] == beam_of)["track"])
+    arm["track"].pop("shares_beam_with", None)
+    dx = lay["tube"]["axis_x"] - w["tube"]["axis_x"]
+    dz = lay["tube"]["axis_z"] - w["tube"]["axis_z"]
+    arm["base_pos"][0] += dx
+    arm["base_pos"][2] += dz
+    beam = arm["track"]["beam"]
+    beam["pos"][0] += dx
+    beam["size"][2] += dz
+    beam["pos"][2] += dz / 2.0
+    arm["wait_track"] = round(arm["track"]["hi"] - 0.2, 4)
+    arm["wait_joints_deg"] = [90, -20, 160, 0, 60, 0]
+    arm["name"] = arm_name
+    v = copy.deepcopy(lay)
+    v["arms"] = [arm if a["name"] == arm_name else a for a in v["arms"]]
+    return v
 
 RULES = {
     "no_kr210": "the set has no kr210_r2700_2: the module arm carries 68.4 kg (36 kg "
@@ -183,6 +218,12 @@ def candidates(cs):
             nxt = []
             for subs, lay in variants:
                 for m in models:
+                    if m in SIDE_ARM:
+                        v = side_mounted(lay, arm, m)
+                        if not any(x in moves.asked(cs, v) for x in ("pin_magazines",)):
+                            continue
+                        nxt.append((subs + ["%s->%s_side" % (arm, m)], v))
+                        continue
                     v = copy.deepcopy(lay)
                     for a in v["arms"]:
                         if a["name"] == arm:
