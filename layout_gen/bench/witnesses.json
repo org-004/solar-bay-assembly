@@ -1,0 +1,12 @@
+{
+  "about": "The witness of each anchor set: an existing layout that answers it, and its bay time (# bay time of check_layout) at the set's checker commit. witness_gen.py answers each anchor with its witness; harness.py divides a valid layout's bay time by its set's witness's. also: other layouts that conform to the set and pass the checker there.",
+  "checker_commit": "9748c3b738330a88e054a0a6ca190b701893aa08",
+  "sets": {
+    "cs_000": {"layout": "two_flat_racks_2_pin_arms_balanced_ordered_fast_retreat", "bay_time_s": null, "also": ["two_flat_racks_2_pin_arms_balanced_ordered_fast_b"]},
+    "cs_001": {"layout": "two_flat_racks_1_pin_arm", "bay_time_s": null, "also": []},
+    "cs_002": {"layout": "two_flat_racks_2_pin_arms", "bay_time_s": null, "also": []},
+    "cs_003": {"layout": "two_flat_racks_2_pin_arms_balanced", "bay_time_s": null, "also": []},
+    "cs_004": {"layout": "two_flat_racks_2_pin_arms_balanced_ordered", "bay_time_s": null, "also": []},
+    "cs_005": {"layout": "two_flat_racks_2_pin_arms_balanced_ordered_fast_b_paths", "bay_time_s": null, "also": []}
+  }
+}

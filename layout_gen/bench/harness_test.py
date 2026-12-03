@@ -1,0 +1,105 @@
+"""R4: the harness's run of one set: the witness generator on an anchor, the
+CSV's columns, the cap, the sidecar, the set's limits judged on the report
+(rack mass, bay-time cap), a set the generator cannot answer, and the refusal
+of a malformed set. The checker is stub_checker.py; the real one is run by
+hand (README.md)."""
+
+import copy
+import csv
+import json
+import os
+import sys
+
+import bench_testing as bt
+import harness
+
+
+def witness_generator():
+    return "%s %s --set {set} --out {out} --root %s" % (
+        bt.PY, os.path.join(bt.BENCH, "witness_gen.py"), bt.ROOT)
+
+
+def test_witness_generator_answers_an_anchor():
+    w = {"cs_001": {"bay_time_s": 749.5}}
+    row = bt.score_set(bt.public_set("cs_001"), witness_generator(), witnesses=w)
+    assert row["valid"] == "1", row
+    assert (row["dollars"], row["checker_calls"], row["witness_ratio"]) == ("0.0000", "0", "1.0000")
+    assert row["tier"] == "anchor" and row["group"] == "public"
+    assert float(row["wall_s"]) >= 0 and float(row["check_wall_s"]) >= 0
+
+
+def test_a_drawn_set_without_witness_is_invalid():
+    row = bt.score_set(bt.public_set("cs_020"), witness_generator())
+    assert row["valid"] == "0" and row["invalid_because"].startswith("layout: none"), row
+    assert row["tier"] == "nominal"
+
+
+def test_the_cap_stops_the_generator():
+    gen = "%s -c \"import time; time.sleep(30)\"" % bt.PY
+    row = bt.score_set(bt.public_set("cs_001"), gen, cap_s=1.0)
+    assert row["valid"] == "0" and "timeout" in row["invalid_because"], row
+    assert float(row["wall_s"]) >= 1.0, row
+
+
+def test_no_sidecar_is_invalid():
+    d = bt.tmpdir()
+    src = os.path.join(bt.ROOT, "layouts", "two_flat_racks_1_pin_arm.json")
+    script = os.path.join(d, "gen.py")
+    with open(script, "w", encoding="utf-8") as f:
+        f.write("import shutil, sys\nshutil.copy(%r, sys.argv[1] + '/layout.json')\n" % src)
+    row = bt.score_set(bt.public_set("cs_001"), "%s %s {out}" % (bt.PY, script))
+    assert row["valid"] == "0" and "sidecar" in row["invalid_because"], row
+    assert row["dollars"] == ""
+
+
+def test_the_sets_own_limits_are_judged_on_the_report():
+    cs = copy.deepcopy(bt.public_set("cs_001"))
+    cs["racks"]["mass_limit_kg"] = 2500
+    row = bt.score_set(cs, bt.copy_generator(bt.layout("two_flat_racks_1_pin_arm")))
+    assert row["valid"] == "0", row
+    assert "racks.mass_limit_kg: set 2500, rack b mass 2713" in row["invalid_because"], row
+    cs = copy.deepcopy(bt.public_set("cs_001"))
+    cs["checker"]["bay_time_cap_s"] = 700.0
+    row = bt.score_set(cs, bt.copy_generator(bt.layout("two_flat_racks_1_pin_arm")))
+    assert row["valid"] == "0" and "checker.bay_time_cap_s: set 700.0" in row["invalid_because"]
+
+
+def test_more_arms_or_another_model_or_an_option_not_allowed():
+    lay = bt.layout("two_flat_racks_2_pin_arms_balanced")
+    row = bt.score_set(bt.public_set("cs_001"), bt.copy_generator(lay))
+    why = row["invalid_because"]
+    assert row["valid"] == "0", row
+    assert "arms.max_arms: set 3, layout has 4 arms" in why, why
+    assert "options: set ['staging'], layout uses one_posture_per_module" in why, why
+
+
+def test_run_writes_the_csv_and_refuses_a_malformed_set():
+    run = bt.tmpdir()
+    args = ["run", "--generator", witness_generator(), "--out", run, "--repo", bt.ROOT,
+            "--generator-commit", "test", "--checker-command",
+            "%s %s" % (bt.PY, os.path.join(bt.BENCH, "stub_checker.py")),
+            "--sets", os.path.join(bt.SETS, "cs_001.json"), os.path.join(bt.SETS, "cs_002.json")]
+    assert harness.main(args) == 0
+    with open(os.path.join(run, "results.csv"), encoding="utf-8", newline="") as f:
+        rows = list(csv.DictReader(f))
+        assert list(rows[0].keys()) == harness.COLUMNS
+    assert [(r["set"], r["valid"]) for r in rows] == [("cs_001", "1"), ("cs_002", "1")], rows
+    bad = os.path.join(run, "bad.json")
+    cs = bt.public_set("cs_001")
+    cs["times"]["tube_in_s"] = 20.0
+    with open(bad, "w", encoding="utf-8") as f:
+        json.dump(cs, f)
+    try:
+        harness.main(args[:-2] + [bad])
+    except SystemExit as e:
+        assert "do not match constraint-set/0" in str(e), e
+    else:
+        raise AssertionError("a malformed set was run")
+
+
+if __name__ == "__main__":
+    sys.exit(bt.run([test_witness_generator_answers_an_anchor,
+                     test_a_drawn_set_without_witness_is_invalid, test_the_cap_stops_the_generator,
+                     test_no_sidecar_is_invalid, test_the_sets_own_limits_are_judged_on_the_report,
+                     test_more_arms_or_another_model_or_an_option_not_allowed,
+                     test_run_writes_the_csv_and_refuses_a_malformed_set]))
