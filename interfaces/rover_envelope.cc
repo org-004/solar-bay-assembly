@@ -29,9 +29,10 @@ RoverEnvelope RoverEnvelope::Parse(const std::string& text) {
   if (!doc.is_object()) throw std::runtime_error("rover envelope: not a JSON object");
   RoverEnvelope envelope;
   envelope.status_ = Text(doc, "status", "the document");
-  if (envelope.status_ != "set" && envelope.status_ != "not set") {
+  if (envelope.status_ != "set" && envelope.status_ != "not set" &&
+      envelope.status_ != "superseded") {
     throw std::runtime_error("rover envelope: status is \"" + envelope.status_ +
-                             "\", neither \"set\" nor \"not set\"");
+                             "\", not \"set\", \"not set\" or \"superseded\"");
   }
   if (!doc.contains("fields") || !doc["fields"].is_array()) {
     throw std::runtime_error("rover envelope: no list of fields");
@@ -75,13 +76,15 @@ const EnvelopeField& RoverEnvelope::field(const std::string& name) const {
   throw std::out_of_range("rover envelope: no field " + name);
 }
 
+bool RoverEnvelope::hands_out() const { return status_ == "set" || status_ == "superseded"; }
+
 bool RoverEnvelope::is_set(const std::string& name) const {
-  return status_ == "set" && field(name).value.has_value();
+  return hands_out() && field(name).value.has_value();
 }
 
 double RoverEnvelope::value(const std::string& name) const {
   const EnvelopeField& f = field(name);
-  if (status_ != "set") {
+  if (!hands_out()) {
     throw NotSet("rover envelope: " + name + " is not handed out while the envelope's status is \"" +
                  status_ + "\" (interfaces/README.md says how it is set)");
   }

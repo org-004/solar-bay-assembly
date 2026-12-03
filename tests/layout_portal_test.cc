@@ -1,7 +1,8 @@
 // The portal and the lane floor of base "rover_lane" (src/layout_rover.h,
 // "The portal" and "The lane floor"; run 115) on the committed
 // rover_cell_v2: the portal's figures are the envelope's, read from
-// interfaces/rover_envelope.json and refused in the layout; its boxes are a
+// interfaces/rover_envelope_105_portal.json (run 105's portal, superseded by
+// run 145) and refused in the layout; its boxes are a
 // portal (crossbeams beyond the bay's ends, legs and side members outside
 // its inner width, C-arms from +X only, nothing over the bay or under the
 // tube but the cradles); a thing on the lane floor travels on its platform
@@ -91,7 +92,7 @@ TEST(Portal, RefusesAFigureTheEnvelopeGives) {
   const std::string from = "\"figures\": {";
   EXPECT_NE(LoadEdited(from, from + "\"width_m\": {\"value\": 3.5, \"basis\": "
                                     "\"ours\", \"source\": \"a copy\"},")
-                .find("read from interfaces/rover_envelope.json"),
+                .find("read from the portal's envelope (interfaces/rover_envelope_105_portal.json)"),
             std::string::npos);
   EXPECT_NE(LoadEdited("\"form\": \"portal\"", "\"form\": \"gantry\"").find("rover.form"),
             std::string::npos);

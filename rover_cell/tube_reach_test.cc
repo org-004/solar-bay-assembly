@@ -1,6 +1,7 @@
 // The rover cell's first use of the shared envelope: an answer with set
 // figures, a refusal while the figures are not set, and the answer of the
-// committed envelope (set by run 105: 1.40 to 2.10 m).
+// committed envelope (run 145, the rover beneath the modules: 0.912 to
+// 2.262 m; run 105's portal held 1.40 to 2.10 m).
 #include "rover_cell/tube_reach.h"
 
 #include <cstdlib>
@@ -39,8 +40,8 @@ TEST(TubeReach, TheCommittedEnvelopeHoldsTheCellsAxis) {
   const interfaces::RoverEnvelope envelope =
       interfaces::RoverEnvelope::Load(path ? path : "interfaces/rover_envelope.json");
   EXPECT_TRUE(TubeAxisReachable(envelope, 1.85));
-  EXPECT_FALSE(TubeAxisReachable(envelope, 1.39));
-  EXPECT_FALSE(TubeAxisReachable(envelope, 2.11));
+  EXPECT_FALSE(TubeAxisReachable(envelope, 0.91));
+  EXPECT_FALSE(TubeAxisReachable(envelope, 2.27));
 }
 
 }  // namespace

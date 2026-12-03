@@ -4,7 +4,7 @@
 // Each leg between successive stations is a rest-to-rest trapezoid within a
 // speed and an acceleration limit (src/profile.h, the same profile the arm
 // uses). The limits are arguments: the rover's speeds come from
-// interfaces/rover_envelope.json once the owner sets them. It is small on
+// interfaces/rover_envelope.json (speed_travel, accel_travel). It is small on
 // purpose: it proves that a program's directory builds as a package of its
 // own and uses an allowed group of src/ (ADR 0026).
 #ifndef FIELD_PLACEMENT_ROW_TRAVEL_H_

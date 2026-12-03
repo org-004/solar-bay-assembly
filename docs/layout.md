@@ -1012,10 +1012,11 @@ comment of `src/layout_rover.h`; the reader is `src/layout_rover_read.h`, the ro
   `lane`, `payload`, `tube axis height`, `deck below the tube`, and reach, clearance,
   ways, port and approach again with the rover at the ends of its position error, as the
   `gap` rows do for the platforms.
-- **The portal (run 115).** `rover.form: "portal"` is the shared rover of
-  `interfaces/rover_envelope.json`, form (b'). Its size, mass, payload, speeds, tube height
-  and roll are read from that file (`$ROVER_ENVELOPE`, else `interfaces/rover_envelope.json`
-  from the working directory) and refused in the layout; the layout writes only the times,
+- **The portal (run 115).** `rover.form: "portal"` is run 105's shared rover, form (b'),
+  superseded by the rover beneath the modules (run 145) and kept as
+  `interfaces/rover_envelope_105_portal.json`. Its size, mass, payload, speeds, tube height
+  and roll are read from that file (`$ROVER_ENVELOPE`, else
+  `interfaces/rover_envelope_105_portal.json` from the working directory) and refused in the layout; the layout writes only the times,
   position errors, roll lock and the shape of its members (`crossbeam_depth_m`,
   `side_member_bottom_m`, `side_member_top_m`, `c_arm_depth_m`, ours). Its boxes: two
   crossbeams beyond the bay's ends, four legs and two low side members outside its inner

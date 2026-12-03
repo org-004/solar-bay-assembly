@@ -140,8 +140,9 @@ Rover ReadRover(const Json& j, const std::string& path) {
             return f.first == key;
           });
       throw LayoutError(fp + "." + key,
-                        from_env ? "read from interfaces/rover_envelope.json, "
-                                   "not written in the layout"
+                        from_env ? "read from the portal's envelope (" +
+                                       RoverEnvelopePath() +
+                                       "), not written in the layout"
                                  : "unknown field");
     }
   }

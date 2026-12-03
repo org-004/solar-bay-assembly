@@ -77,7 +77,7 @@ const std::vector<std::string>& PortalFigureNames() {
 std::string RoverEnvelopePath() {
   const char* path = std::getenv("ROVER_ENVELOPE");
   return path != nullptr && path[0] != '\0' ? path
-                                            : "interfaces/rover_envelope.json";
+                                            : "interfaces/rover_envelope_105_portal.json";
 }
 
 bool IsPortal(const Rover& rover) { return rover.form == "portal"; }

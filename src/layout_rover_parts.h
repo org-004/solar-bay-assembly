@@ -45,9 +45,9 @@ struct LaneState {
 // bay out. Its figures by name (RoverFigureNames(), src/layout_rover.h).
 struct Rover {
   // "" (absent in the file): a body under the tube with a mast to each
-  // cradle (run 093). "portal": the shared envelope's straddle portal, form
-  // (b') of interfaces/rover_envelope.json, whose figures are read from
-  // there (src/layout_rover.h, "The portal").
+  // cradle (run 093). "portal": run 105's straddle portal, form (b'), whose
+  // figures are read from interfaces/rover_envelope_105_portal.json
+  // (superseded by run 145; src/layout_rover.h, "The portal").
   std::string form;
   std::string does;
   std::map<std::string, RoverFigure> figures;

@@ -4,11 +4,16 @@
 // generator and tube placement in the field) agree the rover is and can do:
 // its size, mass, payload, speeds, the heights and turns it gives a tube, its
 // grip and its alignment error. A task sets the figures under the owner's
-// constraint C15 (interfaces/README.md); run 105 set them, status "set", and
-// left three null with the reason in each field's "basis".
+// constraint C15 (interfaces/README.md); run 105 set them for the straddle
+// portal, and run 145 replaced that form with the rover beneath the modules
+// (run 140's machine), leaving three null with the reason in each field's
+// "basis". The portal's record stays readable as
+// interfaces/rover_envelope_105_portal.json, status "superseded", for the
+// work landed on it (the portal cells, src/layout_rover.h).
 //
 // This reader hands out a figure only when it is set: the document's status
-// is "set" and the field's value is a number. Otherwise value() throws
+// is "set" (or "superseded": a replaced record keeps the figures it was set
+// with) and the field's value is a number. Otherwise value() throws
 // NotSet, so that no program computes with a guessed or missing figure. A
 // document that is malformed (no status, a field without a name or unit, a
 // name twice, a value that is neither null nor a number) is refused by Parse.
@@ -47,8 +52,12 @@ class RoverEnvelope {
   // read or is malformed.
   static RoverEnvelope Load(const std::string& path);
 
-  // "not set" until a task sets the figures, then "set" (run 105).
+  // "not set" until a task sets the figures, then "set" (run 105);
+  // "superseded" for a record a later envelope replaced (run 145).
   const std::string& status() const { return status_; }
+
+  // Whether the status lets a figure out: "set" or "superseded".
+  bool hands_out() const;
 
   // Every field, in the order of the document.
   const std::vector<EnvelopeField>& fields() const { return fields_; }
@@ -57,7 +66,7 @@ class RoverEnvelope {
   bool is_set(const std::string& name) const;
 
   // The figure, in the unit the document gives. Throws NotSet when the
-  // document's status is not "set" or the field's value is null, and
+  // document's status is "not set" or the field's value is null, and
   // std::out_of_range when there is no field of that name.
   double value(const std::string& name) const;
 

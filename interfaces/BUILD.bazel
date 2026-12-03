@@ -7,7 +7,13 @@ load("@rules_cc//cc:cc_test.bzl", "cc_test")
 
 package(default_visibility = ["//visibility:public"])
 
-exports_files(["rover_envelope.json"])
+# rover_envelope.json is the envelope; rover_envelope_105_portal.json the
+# straddle portal it replaced (run 145), status "superseded", kept for the
+# work landed on it (the portal cells, src/layout_rover.h).
+exports_files([
+    "rover_envelope.json",
+    "rover_envelope_105_portal.json",
+])
 
 # The reader of rover_envelope.json, which refuses a figure that is not set.
 # Include as "interfaces/rover_envelope.h".
@@ -22,8 +28,14 @@ cc_test(
     name = "rover_envelope_test",
     size = "small",
     srcs = ["rover_envelope_test.cc"],
-    data = ["rover_envelope.json"],
-    env = {"ENVELOPE_PATH": "$(rootpath rover_envelope.json)"},
+    data = [
+        "rover_envelope.json",
+        "rover_envelope_105_portal.json",
+    ],
+    env = {
+        "ENVELOPE_PATH": "$(rootpath rover_envelope.json)",
+        "PORTAL_ENVELOPE_PATH": "$(rootpath rover_envelope_105_portal.json)",
+    },
     deps = [
         ":rover_envelope",
         "@googletest//:gtest_main",
