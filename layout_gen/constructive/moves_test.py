@@ -26,7 +26,7 @@ SIDES = {"tubes_in": "+Y", "bays_out": "-Y", "modules": "+X", "rails": "+X",
          "pin_magazines": "+Y"}
 # The single-flow moves run 113 showed (full checks at 9748c3b, README.md).
 SHOWN = [("rails", "+Y"), ("rails", "-Y"), ("pin_magazines", "-Y"), ("pin_magazines", "-X"),
-         ("pin_magazines", "+X"), ("modules", "+Y"), ("modules", "-Y")]
+         ("pin_magazines", "+X"), ("modules", "+Y"), ("modules", "-Y"), ("rails", "-X")]
 
 
 def load(path):
@@ -69,8 +69,10 @@ def test_each_shown_move_faces_its_side_and_keeps_the_rest():
 
 def test_moves_not_known_return_none():
     base = construct.template("two_flat_racks_1_pin_arm")
-    for flow, side in (("rails", "-X"), ("modules", "-X")):
+    for flow, side in (("modules", "-X"),):
         assert moves.MOVES[flow](base, side) == [], (flow, side)
+    # Run 132: no rail lane where run 106's risers run the rack's whole length.
+    assert moves.MOVES["rails"](construct.template("lg_witness_kr210_only"), "-X") == []
     two = construct.template("two_flat_racks_2_pin_arms_balanced_ordered")
     assert moves.MOVES["pin_magazines"](two, "+X") == []  # no room for two pin arms
 
@@ -102,6 +104,55 @@ def test_the_cell_adaptations():
 def test_cs_016_and_cs_029_get_a_conforming_layout_without_the_checker():
     for sid, parts in (("cs_016", ["tube_b_mirror", "modules+Y", "tube-30mm", "gap+12.5mm"]),
                        ("cs_029", ["bolt_arm->kr210_r2700_2_side", "pins+X_far", "modules+Y"])):
+        path = os.path.join(SETS, sid + ".json")
+        out = os.path.join(tempfile.mkdtemp(dir=os.environ.get("TEST_TMPDIR")), "out")
+        p = subprocess.run([sys.executable or "python3", "-B", GEN, "--set", path, "--out", out,
+                            "--no-check"], stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                           text=True)
+        assert p.returncode == 0, p.stderr
+        lay = load(os.path.join(out, "layout.json"))
+        cs = load(path)
+        assert conform.differences(cs, lay) == [] and conform.tool_differences(lay) == [], sid
+        label = load(os.path.join(out, "generator.json"))["candidate"]
+        assert all(x in label for x in parts), (sid, label)
+
+
+def test_run_132_rail_lane_pins_across_and_one_kr210_for_two():
+    base = construct.template("two_flat_racks_1_pin_arm")
+    (label, lay), = moves.MOVES["rails"](base, "-X")
+    assert label == "rails-X_lane" and sides(lay)["rails"] == "-X"
+    lane = next(i for i in lay["items"] if i["name"] == "rail_lane")
+    deck = next(b for b in lane["boxes"] if b["name"] == "lane")
+    pin_lane = next(i for i in lay["items"] if i["name"] == "pin_lane")
+    pin_top = max(b["pos"][2] + b["size"][2] / 2.0 for b in pin_lane["boxes"])
+    assert deck["pos"][2] - deck["size"][2] / 2.0 > pin_top  # a bridge over the pin lane
+    hx, hy = moves.half(lay)
+    for b in lane["boxes"]:  # inside rack a, short of the gap
+        assert -hx < b["pos"][0] - b["size"][0] / 2.0 and b["pos"][0] + b["size"][0] / 2.0 < -0.0125
+        assert b["pos"][1] + b["size"][1] / 2.0 < hy
+    stock = next(s for s in lay["stocks"] if s["name"] == "rails")
+    assert stock["pick_pos"][0] < 0 and stock["rack"] == "a"
+    kr = construct.template("lg_witness_kr210_only")
+    one = moves.unshare_beams(kr)
+    assert len(one["arms"]) == 2 and moves.unshare_beams(one) is None
+    pin = next(a for a in one["arms"] if a["name"] == "pin_arm")
+    assert sorted(t["name"] for t in pin["tools"]) == ["nutrunner", "pin_tool"]
+    assert {w["arm"] for w in one["work"]} == {"module_arm", "pin_arm"}
+    assert "strap_bolt" in pin["stops"] and "locate" in pin["stops"]
+    assert not any((a.get("track") or {}).get("shares_beam_with") for a in one["arms"])
+    assert moves.unshare_beams(base) is None
+    (label, lay), = moves.MOVES["pin_magazines"](one, "+X")
+    assert label == "pins+X_across" and sides(lay)["pin_magazines"] == "+X"
+    pin = next(a for a in lay["arms"] if a["name"] == "pin_arm")
+    assert pin["base_pos"] == kr["arms"][1]["base_pos"]  # not moved
+    nest = next(s for s in lay["stocks"] if s["name"] == "pins")
+    assert nest["rack"] == "b" and nest["pick_pos"][0] > 0
+
+
+def test_run_132_sets_get_a_conforming_layout_without_the_checker():
+    for sid, parts in (("cs_014", ["lg_witness_kr210_only", "unshared", "pallet+60mm",
+                                   "rails-Y", "pins+X_across"]),
+                       ("cs_023", ["rails-X_lane"])):
         path = os.path.join(SETS, sid + ".json")
         out = os.path.join(tempfile.mkdtemp(dir=os.environ.get("TEST_TMPDIR")), "out")
         p = subprocess.run([sys.executable or "python3", "-B", GEN, "--set", path, "--out", out,

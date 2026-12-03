@@ -22,6 +22,7 @@ python3 layout_gen/bench/harness.py run \
 | `moves_test.py` | Run 113: each template conforms to what it claims; each move faces its flow where asked and leaves the rest; cs_016 and cs_029 conform. |
 | `ways.py` | Run 122: tubes in at -Y with bays out at +Y, the stages run the other way (below); why one end for both has no held construction (`SHARED_END`). |
 | `ways_test.py` | Run 122: the restaged cell on rack a and rack b (places, stands, jaws in their own zones), no candidate for one end, the generator's layout conforms. |
+| `moves_test.py` (run 132) | The rail lane (a bridge over the pin lane, inside rack a), the KR 210s of one beam folded into one arm, pins across the gap; cs_014 and cs_023 conform. |
 
 ## Order of templates
 
@@ -60,7 +61,8 @@ after every other template that covers the set, whatever their margins (run 113)
 | modules from +Y (pallet beyond rack b's +Y end, 3 tries) | 17 to 21 of 36 module takes 92 to 160 mm short |
 
 Not adapted, so these sets stay open with the field named: staging off, a pin
-arm of another model, and the port moves below that are not found.
+arm of another model (other than by run 106's KR 210 cells, run 132), and the
+port moves below that are not found.
 
 ## Port moves and cell adaptations (run 113, full checks at 9748c3b)
 
@@ -88,7 +90,7 @@ refused. In `construct.candidates`, after the set's figures are written:
 | pins +X (far side) | 8 | shown: the one pin arm on rack b between the gap and the module beam, module arm and pallet 0.25 m out, tracks shortened at +Y for a lane; 963 rows, 738.5 s. 9 placements before it: link 1 over the gap -27 mm, arm into arm -25/-67 mm, carriage into the module beam -20 mm. None for two pin arms. |
 | bays +Y | 7 | with tubes -Y: shown by run 122 (`ways.py`). With tubes +Y: refuted for a held layout (run 122, below). |
 | modules +Y | 5 | shown: pallet beyond rack b's +Y end, one stop a module 1.8 m back, retreat toward -Y; 749.0 s. Stop at the track's end: 6 takes 58-85 mm short (too close); 0.15 m further out cleared the beam (-54 mm). |
-| rails -X | 5 | shown with the tube on rack b (cs_016's cell: the module arm stands on rack a); not found with it on rack a: 0.735 m short (module arm reach 2.701 m, rack a's -X side 3.45 m away). |
+| rails -X | 5 | shown with the tube on rack b (cs_016's cell: the module arm stands on rack a); with it on rack a not reached from the -X side (0.735 m short), shown by run 132 along a lane (below). |
 | tubes -Y | 5 | with bays +Y: shown by run 122. With bays -Y: refuted for a held layout when staged (run 122); without staging not found. |
 | modules -X | 3 | not found with the tube on rack a: takes 0.53-0.59 m short. |
 | pins -X | 3 | shown: lane and nest at rack a's -X edge, feeder outside it; 749.5 s. |
@@ -123,6 +125,25 @@ out on rack b; a pin feeder at the bays' end goes to its corner (`move_pins`).
 
 With a transfer that lifts the tube 0.12 m as the bay out does (a probe
 checker, not 9748c3b), the +Y/+Y cell passes all 975 rows.
+
+## A KR 210 pin arm, staging off, -X on rack a (run 132, full checks at 9748c3b)
+
+| Move | Verdict | Evidence |
+|---|---|---|
+| KR 210 pin arm at the set's joint margin | shown | Run 106's KR 210 cell at 10 degrees: 9 rows fail as it stands (module_take 0 retreat, 8 gap rows), all 963 pass with the pallet 60 mm out (3.21 m, run 101's 10-degree figure, `construct.PALLET_OUT_M`); at 8 degrees 3 gap rows fail at 3.15 m, all pass at 3.21 m; bay 733.4 s. Mass: rack a 2,525 kg with two KR 210s, rack b 2,713 kg, under 4,000. |
+| one KR 210 for pins and bolts | shown | Where the set does not list `shares_beam_with`, run 106's two KR 210s on one riser become one arm with both tools (`moves.unshare_beams`: tool change 8 s, tools waiting on its carriage at [0, -0.8, 0.8] in its base's frame): 956 rows, 766.1 s at 10 degrees. Tools at [0.25, -0.62, 0.15] 0.173 m short of reach; at [0.25, -0.62, 1.0] link 2 into the infeed's bed -144 mm. |
+| pins +X with that arm | shown | `moves._pins_across`: the arm stays at rack a's -X edge and reaches a nest on rack b 0.30 m from the gap at y 2.90 (lane past the module beam's end, 2.80 m); base 1.3 m back: 956 rows. Nest 0.15 m from the gap: link 4 to stand 2's column 3.4 to 6.8 mm (back 1.0 to 1.8 m). |
+| cs_014 (all three, rails -Y) | shown | `lg_witness_kr210_only+unshared+pallet+60mm+rails-Y_x1.5+pins+X_across`: 956 rows, bay 777.2 s, 3 checker calls, 19 s. |
+| rails -X, tube on rack a | shown | `moves._rails_lane`: a feeder outside rack a's -X side, a lane inside its +Y end (y = end - 0.05 m, a bridge 0.70 m up on two legs over the pin lane) to a pick 0.275 m in from the gap, 0.9 m up; the module arm takes there with its stop 1.2 m back; the bolt arm waits at -Y. cs_023: 965 rows, bay 744.7 s (cap 750). At the -Y end the gripper met the outfeed's bed (-68 mm) and link 2 the built modules (-60 mm); stop 0.4 m back: 751.4 s, over the cap. None on run 106's cells (their riser runs the rack's length). |
+| modules -X, tube on rack a | not found | Module arm on rack b: refuted by reach. The pallet's 36 modules stand 30 mm apart, so the last is at least 0.06 + 35 x 0.03 = 1.11 m beyond rack a's -X side, 3.56 m from the middle, and the module arm's base axis is at least 0.455 m the other side (its 0.86 m beam on rack b): 4.0 m. A KR 210 with this gripper takes at about 2.97 m (probe: base at 0.46 m, pallet 0.62 m out, module_take 0 0.044 m short, module_take 7 0.319 m short, 25 mm more a module). Run 113's three placements: 0.53 to 0.59 m short. A module arm on rack a with the tube was not tried: that is a new cell. No set opens on it alone: cs_018, cs_020 and cs_022 also ask one end for tubes and bays. |
+| staging off | not found | The bay's rails span 10.296 m and a rack is 6.058 m long, so with the tube at one place (best centred) rails 0 and 9 are 2.12 m beyond the rack's ends, 2.78 m along Y from the module arm's base at its track's end (2.37 m). On the folded KR 210 cell (cs_026's margins, clearance 15 mm): module arm at x 1.0 m, rail_set 0 / 9 0.338 / 0.365 m short, module_set 0.110 / 0.142, strap bolts 0.139 / 0.182, holes 0.022 / 0.071; at x 0.461 m (its beam at the gap) rail_set 0.194 / 0.204 m short; the tube also 0.3 m toward -X: rail_set 0.264 / 0.308 m short. Three constructions each a row more than 50 mm short. |
+
+Not marked infeasible (R6): no move is refuted for a whole set. A set's arm
+count and rack mass refute none of them: three arms with two KR 210s weigh
+2,525 kg on rack a and 2,713 kg on rack b (the transport row), under 4,000.
+cs_026 needs staging off, so it stays open; cs_017, cs_019, cs_022, cs_024
+and cs_028 also need one end for tubes and bays (refuted for held layouts at
+9748c3b, run 122). The score after landing is in run 132's report.
 
 ## Score on the 30 public sets (run 122, generator 9b3d6d8, checker 9748c3b, 4 cores)
 

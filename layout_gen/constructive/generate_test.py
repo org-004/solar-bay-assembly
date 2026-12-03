@@ -90,12 +90,13 @@ def test_infeasible_rules_write_a_verdict_and_no_layout():
 
 
 def test_a_set_no_template_conforms_to_is_open_with_its_rows():
-    out = run(os.path.join(SETS, "cs_023.json"))
+    # cs_023 (rails -X) conforms since run 132; cs_026 asks staging off.
+    out = run(os.path.join(SETS, "cs_026.json"))
     assert not os.path.exists(os.path.join(out, "layout.json"))
     v = load(os.path.join(out, "verdict.json"))
     assert v["verdict"] == "open" and v["rows"], v
     assert all(set(r) >= {"kind", "name", "least_margin"} for r in v["rows"]), v
-    assert any(r["kind"] == "conform" and r["name"].startswith("ports.rails") for r in v["rows"]), v
+    assert any(r["kind"] == "conform" and "staging" in r["name"] for r in v["rows"]), v
 
 
 def main():

@@ -59,8 +59,13 @@ def move_rails(lay, side):
     """The rail rack beyond an end of rack b (+Y or -Y), in the module arm's
     reach past its track's end: the rail still lies along X, picked from above,
     so only the rack's place, the port and the arm's rail_take stop change.
-    Not for -X: the module arm stands on rack b (x = 1.0 m) and reaches
-    2.701 m; rack a's -X side is 3.45 m from its base axis."""
+    For the X side across the tube's rack from the arm that takes rails (-X
+    with the module arm on rack b), whose base is 3.45 m from that side (it
+    reaches 2.701 m), the rails come along a lane instead (_rails_lane, run
+    132)."""
+    arms = arm_doing(lay, "rail_take")
+    if side in ("+X", "-X") and arms and (arms[0]["base_pos"][0] > 0) == (side == "-X"):
+        return _rails_lane(lay, side)
     if side not in ("+Y", "-Y"):
         return []
     out = []
@@ -119,6 +124,8 @@ def move_pins(lay, side):
     sx = -1.0 if arms[0]["base_pos"][0] < 0 else 1.0
     outer = "-X" if sx < 0 else "+X"
     if side == ("+X" if sx < 0 else "-X"):
+        if len(arms) == 1 and not _upright(arms[0]):
+            return _pins_across(lay, side, sx)
         return _pins_far(lay, side, sx)
     if side not in (outer, "-Y", "+Y"):
         return []
@@ -287,6 +294,215 @@ def _pins_far(lay, side, sx):
              [far * (hx + 0.53), y + 0.01, 1.2])
     port["unit"] = "A feeder on the %s side that puts magazines of pins on a lane on rack %s." % (side, rack)
     return [("pins%s_far" % side, v)]
+
+
+# Run 132: the pins across the gap for a pin arm on its side (run 106's KR
+# 210 at rack a's -X edge): the nest's x from the far rack's edge at the gap,
+# the lane's y beyond the module arm's beam end, how far the pin arm's base
+# stands back from the nest along Y. With the nest 0.15 m from the gap the
+# arm's link 4 came within 3.4 to 6.8 mm of stand 2's column (back 1.0 to 1.8
+# m); at 0.30 m it passes (956 rows, cs_014's figures).
+PIN_ACROSS = {"nest_x": 0.30, "lane_y": 2.90, "module_beam_end": 2.80, "back": 1.3}
+
+
+def _pins_across(lay, side, sx):
+    """Pins across the gap from a pin arm that stands on its side at the
+    outer edge of the tube's rack (run 106's KR 210): it is not moved (it
+    cannot stand on the far rack between the gap and the module beam, as the
+    upright KR 20 of _pins_far does). The module arm's beam ends short of the
+    far rack's +Y end; a lane runs past it from the feeder on the far side to
+    a nest on the far rack by the gap, which the arm reaches across the gap,
+    its base 1.3 m back along Y."""
+    pins = arm_doing(lay, "pins_take")
+    mods = arm_doing(lay, "module_take")
+    if len(pins) != 1 or len(mods) != 1 or not pins[0].get("track") or not mods[0].get("track"):
+        return []
+    hx, hy = half(lay)
+    f = PIN_ACROSS
+    v = copy.deepcopy(lay)
+    port, stocks, feeders, lanes = _pin_parts(v)
+    if len(stocks) != 1 or len(feeders) != 1 or len(lanes) != 1:
+        return []
+    far = -sx
+    rack = "b" if far > 0 else "a"
+    ma = next(a for a in v["arms"] if a["name"] == mods[0]["name"])
+    pa = next(a for a in v["arms"] if a["name"] == pins[0]["name"])
+    _shorten_track(ma, f["module_beam_end"])
+    px = far * (lay["two_flat_racks"]["gap_m"] / 2.0 + f["nest_x"])
+    y = f["lane_y"]
+    s = stocks[0]
+    s["pick_pos"] = [round(px, 4), y, s["pick_pos"][2]]
+    s["rack"] = rack
+    s["how"] = ("Magazines of 36 pins and collars come from the feeder on the %s side along a "
+                "lane past the +Y end of the module arm's beam to a nest on rack %s by the gap, "
+                "which the pin arm reaches across the gap (run 132's port move)." % (side, rack))
+    lane = lanes[0]
+    lane["rack"] = rack
+    edge = far * (hx - 0.006)
+    for b in lane["boxes"]:
+        if b["name"] == "lane":
+            a0, a1 = sorted((px - far * 0.07, edge))
+            b["size"] = [round(a1 - a0, 4), 0.08, b["size"][2]]
+            b["pos"] = [round((a0 + a1) / 2.0, 4), y, b["pos"][2]]
+        else:
+            b["size"] = [0.14, 0.08, b["size"][2]]
+            b["pos"] = [round(px, 4), y, b["pos"][2]]
+    fb = feeders[0]["boxes"][0]
+    fb["size"] = [0.4, 0.3, 0.62]
+    fb["pos"] = [round(far * (hx + 0.27), 4), y, 0.31]
+    feeders[0]["does"] = ("Puts pin magazines on the lane at rack %s's %s edge; a separate "
+                          "unit at the port there (run 132's port move)." % (rack, side))
+    set_port(port, [far * hx, y, DECK], side, [0.94, 0.34, 2.4],
+             [far * (hx + 0.53), y + 0.01, 1.2])
+    port["unit"] = "A feeder on the %s side that puts magazines of pins on a lane on rack %s." % (side, rack)
+    tr = pa["track"]
+    pa.setdefault("stops", {})["pins_take"] = [round(clamp(y - f["back"], tr["lo"], tr["hi"]), 4)]
+    return [("pins%s_across" % side, v)]
+
+
+# Run 132: rails along a lane across the tube's rack. The lane's y inside the
+# rack's +Y end (beyond stand 2's column and every track there), the pick's
+# distance from the tube rack's edge at the gap and its height, the rail
+# arm's stop back from the lane along Y. At the -Y end the module arm's
+# gripper met the outfeed's bed (-68 mm) and link 2 the built modules (-60
+# mm); a pick 0.45 m in from the gap -74 mm; 0.2 m in, the lane crossed the
+# gap. Back 0.4 m (the track's end) cost 6.7 s of bay against 1.2 m.
+RAIL_LANE = {"in_from_end": 0.05, "pick_in": 0.275, "pick_z": 0.9, "back": 1.2,
+             "deck_t": 0.076, "leg": 0.06, "clear_of_beams": 0.06}
+
+
+def _rails_lane(lay, side):
+    """Rails from a feeder outside the tube rack's outer side (the side the
+    rail-taking arm cannot reach), along a lane that runs inside the rack's +Y
+    end to a pick by the gap, top up, long side along X, from which the arm
+    takes them as from the rail rack. The lane is a bridge on two legs, its
+    deck 0.70 m above the ground, so that the pin lane (top 0.62 m) passes
+    under it at the +Y end. The bolt arm waits at the -Y end of its track.
+    None when a beam on the tube's rack reaches the lane (run 106's risers)."""
+    arms = arm_doing(lay, "rail_take")
+    if len(arms) != 1:
+        return []
+    f = RAIL_LANE
+    hx, hy = half(lay)
+    sx = -1.0 if side == "-X" else 1.0
+    rack = "a" if sx < 0 else "b"
+    y = hy - f["in_from_end"]
+    for a in lay["arms"]:
+        beam = (a.get("track") or {}).get("beam")
+        if beam and a.get("rack") == rack and \
+                beam["pos"][1] + beam["size"][1] / 2.0 > y - 0.04 - f["clear_of_beams"]:
+            return []
+    v = copy.deepcopy(lay)
+    stock = next(s for s in v["stocks"] if s["name"] == "rails")
+    p = port_of(v, "rails")
+    gap = v["two_flat_racks"]["gap_m"] / 2.0
+    px = sx * (gap + f["pick_in"])
+    top = f["pick_z"] - 0.124  # a rail's top is 0.124 m above what it lies on
+    stock["pick_pos"] = [round(px, 4), round(y, 4), f["pick_z"]]
+    stock["boxes"] = []
+    stock["outside"] = False
+    stock["rack"] = rack
+    stock["how"] = ("Rails with their straps and bolts on come one at a time from the feeder at "
+                    "the %s side along a lane inside rack %s's +Y end to its end by the gap, "
+                    "top up, long side along X (run 132's port move)." % (side, rack))
+    inner = px - sx * 0.25
+    edge = sx * (hx - 0.006)
+    a0, a1 = sorted((inner, edge))
+    z0 = top - f["deck_t"]
+    legs = [(a0 + f["leg"] / 2.0), (a1 - f["leg"] / 2.0)]
+    boxes = [{"name": "lane", "size": [round(a1 - a0, 4), 0.08, f["deck_t"]],
+              "pos": [round((a0 + a1) / 2.0, 4), round(y, 4), round(z0 + f["deck_t"] / 2.0, 4)]}]
+    for k, xl in enumerate(legs):
+        boxes.append({"name": "leg_%d" % k, "size": [f["leg"], 0.08, round(z0 - DECK, 4)],
+                      "pos": [round(xl, 4), round(y, 4), round((z0 + DECK) / 2.0, 4)]})
+    lane = {"name": "rail_lane",
+            "does": "Carries rails from the feeder at the %s side to the pick by the gap, on a "
+                    "bridge over the pin lane (run 132)." % side,
+            "rack": rack, "mass_kg": 30.0, "travels_inside": True, "boxes": boxes,
+            "basis": "ours", "source": "Designed here (run 132): envelope and mass."}
+    feeder = {"name": "rail_feeder",
+              "does": "Puts rails on the lane at rack %s's %s side; a separate unit at the port "
+                      "there (run 132)." % (rack, side),
+              "mass_kg": 60.0, "travels_inside": False,
+              "boxes": [{"name": "feeder", "size": [0.4, 0.3, round(top, 4)],
+                         "pos": [round(sx * (hx + 0.27), 4), round(y, 4), round(top / 2.0, 4)]}],
+              "basis": "ours", "source": "Designed here (run 132): envelope and mass."}
+    v["items"] += [lane, feeder]
+    set_port(p, [sx * hx, y, DECK], side, [0.94, 0.34, 2.4], [sx * (hx + 0.53), y, 1.2])
+    p["hands_over"] = ["stock:rails", "item:rail_feeder"]
+    p["unit"] = "A feeder on the %s side that puts rails on a lane on rack %s." % (side, rack)
+    for arm in arm_doing(v, "rail_take"):
+        tr = arm.get("track") or {}
+        if "rail_take" in arm.get("stops", {}):
+            arm["stops"]["rail_take"] = [round(clamp(y - f["back"], tr.get("lo", y),
+                                                     tr.get("hi", y)), 4)]
+    for arm in arm_doing(v, "strap_bolt"):
+        if arm.get("rack") == rack and arm.get("track") and _upright(arm):
+            arm["wait_track"] = arm["track"]["lo"]
+    return [("rails%s_lane" % side, v)]
+
+
+# Run 132: two arms that share one beam (run 106's KR 210s on one riser),
+# folded into one when the set does not list shares_beam_with: the host keeps
+# its base, track and poses, takes the other's work, stops and tools, and
+# changes tools in tool_change_s (8 s, as the small arm of layouts/below.json).
+# The waiting tools ride on its carriage, in the frame of its base; at
+# [0.25, -0.62, 0.15] (in front of the riser) it could not reach them (0.173
+# m short), at [0.25, -0.62, 1.0] its link 2 met the infeed's bed (-144 mm).
+UNSHARE = {"tool_change_s": 8.0, "waits_at": [0.0, -0.8, 0.8], "step": -0.16,
+           "wait_size": [0.12, 0.12, 0.26]}
+
+
+def unshare_beams(lay):
+    """The layout with every arm that shares another's beam folded into that
+    arm (same model, base and mount), or None when there is none or the two
+    differ. Only arms on their sides are folded (run 106's cell)."""
+    v = copy.deepcopy(lay)
+    pairs = []
+    for a in v["arms"]:
+        host = (a.get("track") or {}).get("shares_beam_with")
+        if not host:
+            continue
+        h = next((x for x in v["arms"] if x["name"] == host), None)
+        if (h is None or h["model"] != a["model"] or h["base_pos"] != a["base_pos"]
+                or h["base_rpy_deg"] != a["base_rpy_deg"] or _upright(h)):
+            return None
+        pairs.append((a, h))
+    if not pairs:
+        return None
+    u = UNSHARE
+    for a, h in pairs:
+        tools = copy.deepcopy(a["tools"]) + h["tools"]
+        for i, t in enumerate(tools):
+            w = list(u["waits_at"])
+            w[1] = round(w[1] + u["step"] * i, 4)
+            t["waits_at"] = w
+            t["wait_size"] = list(u["wait_size"])
+        h["tools"] = tools
+        h["first_tool"] = a["first_tool"]
+        h["tool_change_s"] = u["tool_change_s"]
+        for kind, st in a.get("stops", {}).items():
+            h.setdefault("stops", {})[kind] = st
+        h["does"] = h["does"] + (" Run 132: it also does the work of %s, which shared its "
+                                 "beam, changing tools between them." % a["name"])
+        for w in v["work"]:
+            if w["arm"] == a["name"]:
+                w["arm"] = h["name"]
+        v["arms"] = [x for x in v["arms"] if x is not a]
+    return v
+
+
+def pallet_out(lay, d):
+    """Every pallet moved d m further from the module arm's base along X (run
+    101's 10-degree cell: 3.15 -> 3.21 m, so that module_take 0's retreat is
+    reached with the joints held 10 degrees off their stops)."""
+    mods = arm_doing(lay, "module_take")
+    if len(mods) != 1:
+        return 0.0
+    sx = 1.0 if lay["pallets"] and lay["pallets"][0]["pos"][0] > mods[0]["base_pos"][0] else -1.0
+    for p in lay["pallets"]:
+        p["pos"][0] = round(p["pos"][0] + sx * d, 4)
+    return d
 
 
 # ------------------------------------------------------------------ modules
