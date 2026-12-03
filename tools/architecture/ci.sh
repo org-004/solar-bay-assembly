@@ -17,7 +17,12 @@
 #                                              their charts and the README's
 #                                              results are what pages.py writes
 #                                              from versions/versions.json and
-#                                              scores/ (ADR 0023).
+#                                              scores/ (ADR 0023);
+#   4. tools/architecture/deps_test.py         the dependency rules refuse a
+#                                              wrong include or Bazel dep
+#                                              between a program's directory,
+#                                              interfaces/ and src/, each made
+#                                              in a temporary copy (ADR 0026).
 #
 # Before the second step, when it runs, it makes sure that the headers clang-tidy reads are
 # in Bazel's output base: the outside libraries' headers (Eigen, MuJoCo,
@@ -92,6 +97,16 @@ if [ $rc -eq 0 ]; then
 else
     echo "== 3: FAILED (exit $rc)"
     failed="$failed pages.py"
+fi
+
+echo "== step 4: deps_test.py (the rules refuse a wrong dependency between directories)"
+python3 -B "$here/deps_test.py"
+rc=$?
+if [ $rc -eq 0 ]; then
+    echo "== 4: ok"
+else
+    echo "== 4: FAILED (exit $rc)"
+    failed="$failed deps_test.py"
 fi
 
 if [ -z "$failed" ]; then

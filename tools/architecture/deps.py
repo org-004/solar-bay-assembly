@@ -3,8 +3,11 @@
 
 Checks the dependency rules of tools/architecture/deps.json against the
 repository as it is: the #include lines of every tracked file under src/ and
-tests/, and the targets of BUILD.bazel. It needs no Bazel, only git and
-Python 3's standard library, and takes about a second.
+tests/ and of the .h and .cc files of the package directories (deps.json
+packages: interfaces/ and a directory per program, ADR 0026), and the targets
+of BUILD.bazel and of every BUILD.bazel under a package directory (labels
+//dir:name). It needs no Bazel, only git and Python 3's standard library, and
+takes about a second.
 
 The rules, and the places where the repository departs from them today, are
 data in deps.json; that file's "about" strings explain each part. This
@@ -39,7 +42,12 @@ target) and the rule broken, when:
       namespaces, a may_include that names no group, or a departure whose
       item is not B<n> (the backlog item that removes it), "left" (the
       backlog's "Left as it is" names it: it is in a frozen file) or "B?"
-      (no item yet). With --strict-items, "B?" is a problem too.
+      (no item yet). With --strict-items, "B?" is a problem too;
+  (j) a target lists in deps a project target whose files are in a group
+      that the group of the target's files may not use (may_include): the
+      direction of the includes, held for Bazel deps too, so that a program's
+      package cannot list another program's target, nor src/ a program's.
+      A dep that carries a listed include departure is not counted again.
 
 BUILD.bazel is read with Python's ast module (Starlark is Python syntax):
 cc_library, cc_binary, cc_test and alias are understood, also when a list
@@ -58,7 +66,7 @@ Arguments:
   --list KIND   Print the places of one kind as they are found now, one per
                 line, whether listed as departures or not. KIND is one of
                 include, outside_include, unused_dep, unused_outside_dep,
-                missing_dep, cycle. Exits 0.
+                missing_dep, cycle, target_dep. Exits 0.
   --kinds       Print the kinds that --list knows. Exits 0.
   --graph       Print the group-to-group include counts as a table: one row
                 per including group, one column per included group, the
@@ -90,7 +98,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 RULES = os.path.join(ROOT, "tools", "architecture", "deps.json")
 
 KINDS = ["include", "outside_include", "unused_dep", "unused_outside_dep",
-         "missing_dep", "cycle"]
+         "missing_dep", "cycle", "target_dep"]
 
 # The C and C++ standard library, by its names (C++20 and the C headers, in
 # both spellings). Anything else in <...> must be an outside library of
@@ -371,62 +379,104 @@ def _bindings(star, comp, local):
     return passes
 
 
-def build_targets(root, files, info=None, allowed_attrs=None):
-    """name -> {kind, srcs, hdrs, deps, actual, copts, line, family} for
-    BUILD.bazel. The targets that one comprehension makes share a family (the
-    line of the statement). When info is a dict, it receives "rules" (kind ->
-    names of every rule, those it does not read as targets included) and
-    "problems" (what in BUILD.bazel this reader refuses: an attribute of a
-    cc_* rule that allowed_attrs, a dict of kind -> attribute names, does
-    not list; a rule of another kind whose srcs or hdrs name a file under
-    src/ or tests/; an expression it cannot evaluate)."""
-    tree = ast.parse(read(root, "BUILD.bazel"), "BUILD.bazel")
-    star = Starlark(files)
+def build_files(files, package_dirs=()):
+    """The build files this check reads: BUILD.bazel at the top, and every
+    tracked BUILD.bazel under a directory of deps.json packages (each one a
+    package of its own, ADR 0026)."""
+    out = ["BUILD.bazel"]
+    for f in files:
+        if f.endswith("/BUILD.bazel") and any(f.startswith(d + "/") for d in package_dirs):
+            out.append(f)
+    return out
+
+
+def package_label(pkg, dep):
+    """A dep or an actual as written in package pkg ("" for the top), as a
+    full label: :x and x become //pkg:x, //a/b becomes //a/b:b; an outside
+    label (@...) is left as it is."""
+    if not isinstance(dep, str) or dep.startswith("@"):
+        return dep
+    if dep.startswith("//"):
+        return dep if ":" in dep else dep + ":" + dep.rsplit("/", 1)[-1]
+    return "//%s:%s" % (pkg, dep[1:] if dep.startswith(":") else dep)
+
+
+def build_targets(root, files, info=None, allowed_attrs=None, package_dirs=()):
+    """label -> {kind, srcs, hdrs, deps, actual, copts, line, build, family}
+    for BUILD.bazel and the build files of the package directories
+    (build_files). Labels are //:name at the top and //pkg:name in a
+    package; srcs and hdrs are repository paths, deps and actual full
+    labels. The targets that one comprehension makes share a family (the
+    file and line of the statement). When info is a dict, it receives
+    "rules" (kind -> names of every rule, those it does not read as targets
+    included; a rule of a package is named by its full label) and
+    "problems" (what a build file has that this reader refuses: an
+    attribute of a cc_* rule that allowed_attrs, a dict of kind ->
+    attribute names, does not list; a rule of another kind whose srcs or
+    hdrs name a source file; an expression it cannot evaluate)."""
     targets = {}
     rules = {}
     problems = []
+    for build in build_files(files, package_dirs):
+        pkg = os.path.dirname(build)
+        _read_build(root, files, build, pkg, targets, rules, problems, allowed_attrs)
+    if info is not None:
+        info["rules"] = rules
+        info["problems"] = problems
+    return targets
+
+
+def _read_build(root, files, build, pkg, targets, rules, problems, allowed_attrs):
+    """Reads one build file of package pkg ("" for the top) into targets,
+    rules and problems (see build_targets)."""
+    tree = ast.parse(read(root, build), build)
+    prefix = pkg + "/" if pkg else ""
+    star = Starlark([f[len(prefix):] for f in files if f.startswith(prefix)])
 
     def one(call, local, line):
         kind = call.func.id
         attrs = {}
         for k in call.keywords:
             if k.arg is None:
-                problems.append("BUILD.bazel:%d: a %s with ** arguments, which this check does "
-                                "not read (rule e)" % (line, kind))
+                problems.append("%s:%d: a %s with ** arguments, which this check does "
+                                "not read (rule e)" % (build, line, kind))
                 continue
             if kind in TARGET_KINDS or kind == "alias":
                 if allowed_attrs is not None and k.arg not in allowed_attrs.get(kind, []):
-                    problems.append("BUILD.bazel:%d: a %s with the attribute %s, which deps.json "
-                                    "build_attributes does not list (rule e)" % (line, kind, k.arg))
+                    problems.append("%s:%d: a %s with the attribute %s, which deps.json "
+                                    "build_attributes does not list (rule e)"
+                                    % (build, line, kind, k.arg))
             if k.arg in ("name", "srcs", "hdrs", "deps", "actual", "copts", "data"):
                 try:
                     attrs[k.arg] = star.eval(k.value, local)
                 except Unknown as e:
-                    problems.append("BUILD.bazel:%d: cannot read %s of a %s: %s (rule e)"
-                                    % (line, k.arg, kind, e))
+                    problems.append("%s:%d: cannot read %s of a %s: %s (rule e)"
+                                    % (build, line, k.arg, kind, e))
         name = attrs.get("name")
         if kind not in TARGET_KINDS and kind != "alias":
             for attr in ("srcs", "hdrs"):
                 for f in attrs.get(attr, []) if isinstance(attrs.get(attr), list) else []:
-                    if isinstance(f, str) and f.startswith(("src/", "tests/")):
-                        problems.append("BUILD.bazel:%d: a %s lists %s in %s, but this check reads "
+                    if isinstance(f, str) and (f.startswith(("src/", "tests/")) or
+                                               (pkg and f.endswith((".h", ".cc")))):
+                        problems.append("%s:%d: a %s lists %s in %s, but this check reads "
                                         "only cc_library, cc_binary and cc_test (rule e)"
-                                        % (line, kind, f, attr))
+                                        % (build, line, kind, prefix + f, attr))
         if name is None:
             return
-        rules.setdefault(kind, []).append(name)
+        rules.setdefault(kind, []).append("//%s:%s" % (pkg, name) if pkg else name)
         if kind not in TARGET_KINDS and kind != "alias":
             return
-        targets["//:" + name] = {
+        targets["//%s:%s" % (pkg, name)] = {
             "kind": kind,
-            "srcs": [s for s in attrs.get("srcs", []) if not s.startswith((":", "@", "//"))],
-            "hdrs": [s for s in attrs.get("hdrs", []) if not s.startswith((":", "@", "//"))],
-            "deps": attrs.get("deps", []),
-            "actual": attrs.get("actual"),
+            "srcs": [prefix + s for s in attrs.get("srcs", []) if not s.startswith((":", "@", "//"))],
+            "hdrs": [prefix + s for s in attrs.get("hdrs", []) if not s.startswith((":", "@", "//"))],
+            "deps": [package_label(pkg, d) for d in attrs.get("deps", [])],
+            "actual": package_label(pkg, attrs.get("actual")),
             "copts": attrs.get("copts", []),
             "data": attrs.get("data", []),
             "line": line,
-            "family": line,
+            "build": build,
+            "family": (build, line) if pkg else line,
         }
 
     for node in tree.body:
@@ -445,25 +495,20 @@ def build_targets(root, files, info=None, allowed_attrs=None):
             try:
                 passes = _bindings(star, v, {})
             except Unknown as e:
-                problems.append("BUILD.bazel:%d: cannot evaluate this list comprehension: %s "
-                                "(rule e)" % (node.lineno, e))
+                problems.append("%s:%d: cannot evaluate this list comprehension: %s "
+                                "(rule e)" % (build, node.lineno, e))
                 continue
             for env in passes:
                 one(v.elt, env, node.lineno)
         elif isinstance(v, ast.Call) and isinstance(v.func, ast.Name):
             one(v, {}, node.lineno)
-    if info is not None:
-        info["rules"] = rules
-        info["problems"] = problems
-    return targets
 
 
 def label(dep):
-    """A dep as written, in the form //:name for this package's targets."""
+    """A dep as written at the top, in the form //:name for the top
+    package's targets (the deps of build_targets are full labels already)."""
     if dep.startswith(":"):
         return "//" + dep
-    if dep.startswith("//:"):
-        return dep
     return dep
 
 
@@ -524,10 +569,35 @@ def is_tool_source(path):
     return path.startswith("tools/") and path.endswith(".cc")
 
 
+def package_dirs(rules):
+    """The top-level directories that are packages of their own, each with
+    its BUILD.bazel (deps.json packages, ADR 0026)."""
+    return [d for d in rules.get("packages", {}).get("list", [])]
+
+
+def in_package_dir(path, dirs):
+    return any(path.startswith(d + "/") for d in dirs)
+
+
+def is_source(path, dirs):
+    """A file this check reads for its includes: every file under src/ and
+    tests/ (which must be .h or .cc), a .cc under tools/, and a .h or .cc in
+    a package directory."""
+    return (path.startswith(("src/", "tests/")) or is_tool_source(path)
+            or (in_package_dir(path, dirs) and path.endswith((".h", ".cc"))))
+
+
+def is_test_source(path, dirs):
+    """A test's file, which may include tests_outside (GoogleTest): every
+    file under tests/, and a file named *_test.cc in a package directory."""
+    return path.startswith("tests/") or (in_package_dir(path, dirs) and path.endswith("_test.cc"))
+
+
 def group_files(rules, files, r):
     groups = rules["groups"]
+    dirs = package_dirs(rules)
     for path in files:
-        if not path.startswith(("src/", "tests/")) and not is_tool_source(path):
+        if not is_source(path, dirs):
             continue
         if not path.endswith((".h", ".cc")):
             r.problems.append("%s: a file under src/ or tests/ that is neither .h nor .cc, "
@@ -621,12 +691,16 @@ def analyse(root=ROOT, rules=None, strict_items=False):
     group_files(rules, r.files, r)
     groups = {g["name"]: g for g in rules["groups"]}
     tests_outside = set(rules.get("tests_outside", []))
+    dirs = package_dirs(rules)
+    for d in dirs:
+        if d + "/BUILD.bazel" not in tracked:
+            r.problems.append("%s/BUILD.bazel: deps.json packages lists %s, which has no tracked "
+                              "BUILD.bazel" % (d, d))
 
     # Files: includes, direction, outside libraries.
     header_graph = {}
     for path in r.files:
-        if not (path.startswith(("src/", "tests/")) or is_tool_source(path)) \
-                or not path.endswith((".h", ".cc")):
+        if not is_source(path, dirs) or not path.endswith((".h", ".cc")):
             continue
         incs = includes(read(root, path))
         r.file_includes[path] = incs
@@ -656,7 +730,7 @@ def analyse(root=ROOT, rules=None, strict_items=False):
                                       "(deps.py STD_HEADERS)" % (path, line, name))
                 continue
             allowed = set(groups[g]["outside"]) if g else set()
-            if path.startswith("tests/"):
+            if is_test_source(path, dirs):
                 allowed |= tests_outside
             if g and lib not in allowed:
                 r.found["outside_include"].add((path, lib))
@@ -685,7 +759,7 @@ def analyse(root=ROOT, rules=None, strict_items=False):
         g = r.group_of.get(path)
         if not g:
             continue
-        allowed = set(groups[g]["outside"]) | (tests_outside if path.startswith("tests/") else set())
+        allowed = set(groups[g]["outside"]) | (tests_outside if is_test_source(path, dirs) else set())
         for lib in reach(path) - allowed:
             r.found["outside_include"].add((path, lib))
 
@@ -694,11 +768,14 @@ def analyse(root=ROOT, rules=None, strict_items=False):
 
     # Targets.
     info = {}
-    targets = build_targets(root, r.files, info, rules.get("build_attributes", {}))
+    targets = build_targets(root, r.files, info, rules.get("build_attributes", {}), dirs)
     r.problems += info["problems"]
     r.targets = targets
     r.rules = info["rules"]
-    r.rule_names = {"//:" + n for names in r.rules.values() for n in names}
+    r.rule_names = {n if n.startswith("//") else "//:" + n
+                    for names in r.rules.values() for n in names}
+    listed_includes = {(d["from"], d["to"]) for d in rules["departures"].get("list", [])
+                       if d["kind"] == "include"}
     offered = {}   # header -> project libraries that list it in hdrs
     for name, t in targets.items():
         if t["kind"] == "cc_library":
@@ -710,8 +787,8 @@ def analyse(root=ROOT, rules=None, strict_items=False):
         own = set(t["srcs"]) | set(t["hdrs"])
         for f in own:
             if f not in tracked:
-                r.problems.append("%s: lists %s, which is not a tracked file (BUILD.bazel:%d)"
-                                  % (name, f, t["line"]))
+                r.problems.append("%s: lists %s, which is not a tracked file (%s:%d)"
+                                  % (name, f, t["build"], t["line"]))
         deps = {}
         for d in t["deps"]:
             deps[label(d)] = library_of_label(rules, targets, d)
@@ -721,8 +798,22 @@ def analyse(root=ROOT, rules=None, strict_items=False):
             if v[0] == "outside":
                 outside_deps.setdefault(v[1], d)
             elif v[0] == "unknown":
-                r.problems.append("%s: deps lists %s, which is neither a target of BUILD.bazel "
+                r.problems.append("%s: deps lists %s, which is neither a target of a build file "
                                   "nor an outside library of deps.json" % (name, d))
+        # The direction of a dep (rule j): the groups of the target's own
+        # files may use the groups of the dep's files. A dep that carries a
+        # listed include departure (a file of the target includes a header
+        # of the dep) is that departure, listed once.
+        mine = {r.group_of[f] for f in own if f in r.group_of}
+        for dep in project_deps:
+            dep_files = set(targets[dep]["srcs"]) | set(targets[dep]["hdrs"])
+            if any(a in own and b in dep_files for a, b in listed_includes):
+                continue
+            theirs = {r.group_of[f] for f in dep_files if f in r.group_of}
+            for g in mine:
+                for h in theirs:
+                    if h != g and h not in groups[g]["may_include"]:
+                        r.found["target_dep"].add((name, dep))
         used_project, used_outside = set(), set()
         for f in sorted(own):
             for line, kind, inc in r.file_includes.get(f, []):
@@ -781,6 +872,11 @@ def analyse(root=ROOT, rules=None, strict_items=False):
                                  "deps (rule e)" % k,
         "cycle": lambda k: "%s: the project's headers include each other in a cycle: %s (rule d)"
                            % (k[0], " -> ".join(k)),
+        "target_dep": lambda k: "%s: deps lists %s, whose files are in a group that the "
+                                "target's group (%s) may not use (deps.json may_include, rule j)"
+                                % (k[0], k[1], ", ".join(sorted(
+                                    {r.group_of[f] for f in r.targets[k[0]]["srcs"]
+                                     + r.targets[k[0]]["hdrs"] if f in r.group_of}))),
     }
     for kind in KINDS:
         for k in sorted(r.found[kind] - listed.get(kind, set())):
@@ -798,7 +894,7 @@ def departure_key(d):
         return (d["from"], d["to"])
     if kind == "outside_include":
         return (d["file"], d["library"])
-    if kind in ("unused_dep", "unused_outside_dep", "missing_dep"):
+    if kind in ("unused_dep", "unused_outside_dep", "missing_dep", "target_dep"):
         return (d["target"], d["dep"])
     if kind == "cycle":
         return tuple(d["cycle"])

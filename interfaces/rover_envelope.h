@@ -1,0 +1,75 @@
+// The rover's envelope, as interfaces/rover_envelope.json writes it.
+//
+// The envelope is what the three programs (the rover cell, the layout
+// generator and tube placement in the field) agree the rover is and can do:
+// its size, mass, payload, speeds, the heights and turns it gives a tube, its
+// grip and its alignment error. The owner sets the figures; until then every
+// value is null and the document's status is "not set" (interfaces/README.md).
+//
+// This reader hands out a figure only when it is set: the document's status
+// is "set" and the field's value is a number. Otherwise value() throws
+// NotSet, so that no program computes with a guessed or missing figure. A
+// document that is malformed (no status, a field without a name or unit, a
+// name twice, a value that is neither null nor a number) is refused by Parse.
+// Units are SI and written beside each field; the reader does not convert.
+#ifndef INTERFACES_ROVER_ENVELOPE_H_
+#define INTERFACES_ROVER_ENVELOPE_H_
+
+#include <optional>
+#include <stdexcept>
+#include <string>
+#include <vector>
+
+namespace cell::interfaces {
+
+// Thrown by RoverEnvelope::value() for a figure that is not set.
+class NotSet : public std::runtime_error {
+ public:
+  using std::runtime_error::runtime_error;
+};
+
+// One figure of the envelope.
+struct EnvelopeField {
+  std::string name;
+  std::string unit;
+  std::string what;
+  std::optional<double> value;  // Empty while the owner has not set it.
+};
+
+class RoverEnvelope {
+ public:
+  // Reads the text of rover_envelope.json. Throws std::runtime_error when it
+  // is malformed.
+  static RoverEnvelope Parse(const std::string& text);
+
+  // Reads the file at `path`. Throws std::runtime_error when it cannot be
+  // read or is malformed.
+  static RoverEnvelope Load(const std::string& path);
+
+  // "not set" until the owner sets the figures, then "set".
+  const std::string& status() const { return status_; }
+
+  // Every field, in the order of the document.
+  const std::vector<EnvelopeField>& fields() const { return fields_; }
+
+  // Whether value(name) would hand out a figure.
+  bool is_set(const std::string& name) const;
+
+  // The figure, in the unit the document gives. Throws NotSet when the
+  // document's status is not "set" or the field's value is null, and
+  // std::out_of_range when there is no field of that name.
+  double value(const std::string& name) const;
+
+  // The unit of a field. Throws std::out_of_range for an unknown name.
+  const std::string& unit(const std::string& name) const;
+
+ private:
+  const EnvelopeField& field(const std::string& name) const;
+
+  std::string status_;
+  std::vector<EnvelopeField> fields_;
+};
+
+}  // namespace cell::interfaces
+
+#endif  // INTERFACES_ROVER_ENVELOPE_H_
