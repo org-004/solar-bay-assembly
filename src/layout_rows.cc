@@ -264,34 +264,14 @@ double FootprintGap(const Foot& f, const BoxLoHi& z) {
   return std::max(sx, sy);
 }
 
-// ------------------------------------------------------------ allowed
-bool StartsWith(const std::string& s, const std::string& prefix) {
-  return s.rfind(prefix, 0) == 0;
-}
-
-// The one list of layouts whose "maker" rows have no limit: the committed
-// layouts that had an arm not made by KUKA (a UR10e) at 9d6efb2, the commit
-// before the owner's rule was applied to every base. Every arm is to be KUKA
-// (the owner, 2026-11-26), but these layouts were designed and scored before
-// that, and a later spec replaces them with all-KUKA layouts; until then
-// they keep the row that always passes. Every other layout, on every base,
-// gets a limit of 1.
-bool MakerUnlimited(const std::string& layout_name) {
-  static const std::set<std::string> kNames = {
-      "above",
-      "below",
-      "below_each_rail",
-      "below_rails_by_module_arm",
-      "beside",
-      "flat_rack_1_pin_arm",
-      "flat_rack_2_pin_arms",
-      "flat_rack_3_pin_arms",
-      "flat_rack_3_pin_arms_ordered",
-  };
-  return kNames.contains(layout_name);
-}
-
 }  // namespace
+
+// ------------------------------------------------------------ allowed
+// The KR 210 R2700-2's rated payload and reach (docs/layout.md, [L1]), the
+// arm the owner's limits of 2026-11-24 named for the module arm.
+bool ModuleArmAllowed(const ArmModel& arm) {
+  return arm.payload_kg <= 210.0 && arm.reach_m <= 2.701 + 1e-9;
+}
 
 std::vector<CheckRow> AllowedRows(const Layout& layout) {
   std::vector<CheckRow> rows;
@@ -305,39 +285,21 @@ std::vector<CheckRow> AllowedRows(const Layout& layout) {
                          false, "the arm's model is not in the catalogue"));
       continue;
     }
-    const bool ok = c->key == "kr210_r2700_2" ||
-                    (StartsWith(c->maker, "KUKA") && c->payload_kg <= 210.0 &&
-                     c->reach_m <= 2.701 + 1e-9);
+    const bool ok = ModuleArmAllowed(*c);
     rows.push_back(Row("allowed", "module arm " + name, name, c->payload_kg,
                        "kg", 210, ok,
                        Fmt("%s, reach %.3f m", c->maker.c_str(), c->reach_m)));
   }
-  const bool limited = !MakerUnlimited(layout.name);
+  // Any maker (the owner withdrew the rule that every arm is KUKA on
+  // 2026-12-02): the row shows the maker and passes for every arm the
+  // catalogue knows; an arm whose model it does not know fails.
   for (const ArmUse& a : layout.arms) {
     const ArmModel* c = FindArmModel(a.model);
-    if (c == nullptr) {
-      rows.push_back(Row("allowed", "maker " + a.name, a.name, 0.0, "",
-                         limited ? 1.0 : 0.0, !limited,
-                         limited ? "the arm's model is not in the catalogue"
-                                 : "not in the catalogue"));
-      continue;
-    }
-    const bool kuka = StartsWith(c->maker, "KUKA");
-    const double figure = kuka ? 1.0 : 0.0;
-    if (limited) {
-      rows.push_back(Row("allowed", "maker " + a.name, a.name, figure, "", 1.0,
-                         kuka,
-                         Fmt("%s: every arm is KUKA (the owner, 2026-11-26)",
-                             c->maker.c_str())));
-    } else {
-      rows.push_back(Row("allowed", "maker " + a.name, a.name, figure, "", 0.0,
-                         true,
-                         Fmt("%s; no limit on this base: every arm is to be "
-                             "KUKA (the owner, 2026-11-26), and a later spec "
-                             "replaces the UR10e pin arms of the 40 ft "
-                             "layouts",
-                             c->maker.c_str())));
-    }
+    rows.push_back(Row("allowed", "maker " + a.name, a.name, 0.0, "", 0.0,
+                       c != nullptr,
+                       c != nullptr ? c->maker + "; any maker"
+                                    : "the arm's model " + a.model +
+                                          " is not in the catalogue"));
   }
   for (size_t p = 0; p < layout.pallets.size(); ++p) {
     const Pallet& pl = layout.pallets[p];

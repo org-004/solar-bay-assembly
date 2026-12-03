@@ -328,8 +328,9 @@ was read, not every mesh file.
 
 ### Smaller KUKA arms
 
-The owner wants every arm in the cell to be a KUKA. The pin and bolt arms are UR10e
-today, so `src/arm_catalog.h` now also holds two smaller KUKA arms, to replace them in a
+The owner wanted every arm in the cell to be a KUKA (2026-11-26); the owner withdrew that
+rule on 2026-12-02, and an arm may now be of any make. The pin and bolt arms were UR10e
+then, so `src/arm_catalog.h` now also holds two smaller KUKA arms, to replace them in a
 later layout. Nothing in a layout uses them yet. Three KUKA arms and the UR10e were
 compared:
 
@@ -939,13 +940,14 @@ that uses it, its results and its comparison are in
   variant against the clearance margin, with what changed against the nominal gap in its
   detail.
 - **`allowed`.** There is no limit on the number of arms, as long as the cell works and
-  the stowed cell keeps to the weight limit and the stow envelope. A row `maker <arm>`
-  is made for each arm (1 if KUKA, 0 if not). It has a limit of 1 on every layout of
-  every base (every arm is KUKA, the owner, 2026-11-26), except the nine layouts that had
-  a UR10e at `9d6efb2` (the five closed-container layouts and the four `flat_rack_*` UR10e
-  layouts, v10 among them), listed by name in `src/layout_rows.cc` (`MakerUnlimited`):
-  on those it has no limit and always passes, until a later spec replaces them. A new
-  layout is never added to the list.
+  the stowed cell keeps to the weight limit and the stow envelope. The arm that takes and
+  sets modules may be any arm of `src/arm_catalog.h` of at most the KR 210 R2700-2's
+  rated payload (210 kg) and reach (2.701 m), whoever makes it. A row `maker <arm>` is
+  made for each arm: it shows the maker, has no limit and passes on every layout of
+  every base, and fails only for an arm whose model is not in the catalogue. From
+  2026-11-26 every arm had to be KUKA and the row failed any other maker, except on nine
+  older layouts listed by name; the owner withdrew that rule on 2026-12-02, and the list
+  went with it.
 
 ## Decisions
 

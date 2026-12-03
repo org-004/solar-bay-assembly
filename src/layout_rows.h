@@ -7,18 +7,18 @@
 // read only the layout and its model at rest.
 //
 //   allowed    the limits the owner set on 2026-11-24 for the first cell, one
-//              row each: that each arm that takes or sets modules is a KUKA
-//              KR 210 R2700-2 or a smaller KUKA arm of src/arm_catalog.h, and
-//              that every pallet is the maker's, 36 modules standing on their
+//              row each: that each arm that takes or sets modules is an arm
+//              of src/arm_catalog.h of at most the KR 210 R2700-2's rated
+//              payload (210 kg) and reach (2.701 m), of any maker, and that
+//              every pallet is the maker's, 36 modules standing on their
 //              long edge. There is no limit on the number of arms, as long as
 //              the cell works and the stowed cell keeps to the weight limit
-//              and the stow envelope. Since 2026-11-26, one row per arm, in
-//              the layout's order, "maker <arm>": the arm's maker, 1 if KUKA
-//              and 0 if not. It is a limit of 1 on every layout, whatever
-//              its base (every arm is KUKA, the owner, 2026-11-26), except
-//              the layouts that had a UR10e at 9d6efb2, named in one list in
-//              layout_rows.cc (MakerUnlimited): there it is a row without a
-//              limit that always passes, until a later spec replaces them.
+//              and the stow envelope. One row per arm, in the layout's order,
+//              "maker <arm>": the arm's maker, a row without a limit that
+//              passes for every arm of the catalogue, of any make, and fails
+//              for an arm whose model the catalogue does not know. (From
+//              2026-11-26 every arm had to be KUKA; the owner withdrew that
+//              rule on 2026-12-02.)
 //   port       a separate unit stands against the cell only at a port. Rows:
 //              that tubes and bays are two ports; for each port, that its
 //              frame is on the outline of the base's footprint (at the deck's
@@ -83,6 +83,7 @@
 #include <string>
 #include <vector>
 
+#include "src/arm_catalog.h"
 #include "src/layout.h"
 #include "src/layout_check.h"
 #include "src/layout_model.h"
@@ -91,6 +92,11 @@ namespace cell::layout {
 
 // The `allowed` rows. Needs no model.
 std::vector<CheckRow> AllowedRows(const Layout& layout);
+
+// Whether an arm may take and set modules (the "module arm" row): at most the
+// KR 210 R2700-2's rated payload (210 kg) and reach (2.701 m), whoever makes
+// it.
+bool ModuleArmAllowed(const ArmModel& arm);
 
 // The `port` rows. Builds the layout's model itself, working and stowed; on
 // a fault returns one failing row that says what could not be built.
