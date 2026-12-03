@@ -228,6 +228,17 @@ void TestV2Ma2() {
   Check(r.stages.size() == 3, "v2_ma2: three stages");
 }
 
+void TestV3() {
+  // Run 118: v2 with its legs at 0.5 m/s and 3.0 m/s^2, at most its planned 556.67 s; the
+  // quicker legs lower the floor below v2's, and the pin arms now bind each stage.
+  const bound::Result r = bound::Compute(bound::ReadParams("rover_cell/bound/rover_cell_v3.json"));
+  Check(r.bound_s <= 556.67, "v3: the bound exceeds 556.67 s");
+  const bound::Result v2 = bound::Compute(bound::ReadParams("rover_cell/bound/rover_cell_v2.json"));
+  Check(r.bound_s < v2.bound_s, "v3: the bound is not below v2's");
+  Check(r.binding == "stages", "v3: binding is stages, got " + r.binding);
+  Check(r.stages.size() == 3, "v3: three stages");
+}
+
 void TestV25() {
   const bound::Params p = bound::ReadParams("rover_cell/bound/v25.json");
   const bound::Result r = bound::Compute(p);
@@ -279,6 +290,7 @@ int main() {
   TestV1();
   TestV2();
   TestV2Ma2();
+  TestV3();
   TestRefusals();
   if (failures == 0) std::printf("bound_test: ok\n");
   return failures == 0 ? 0 : 1;

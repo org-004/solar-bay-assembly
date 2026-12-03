@@ -16,12 +16,16 @@
 <text x="66" y="48.00" text-anchor="end" fill="#444444">1000</text>
 <line x1="72" y1="244" x2="616" y2="244" stroke="#444444"/>
 <text transform="translate(16 144.00) rotate(-90)" text-anchor="middle" fill="#444444">cycle time (s per bay)</text>
-<text x="208.00" y="260" text-anchor="middle" fill="#444444">v26</text>
-<text x="480.00" y="260" text-anchor="middle" fill="#444444">v27</text>
-<circle cx="208.00" cy="113.78" r="5" fill="#9aa5b1" stroke="#9aa5b1" stroke-width="2"/>
-<text x="208.00" y="103.78" text-anchor="middle" fill="#222222">651.09</text>
-<circle cx="480.00" cy="114.48" r="5" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="2"/>
-<text x="480.00" y="104.48" text-anchor="middle" fill="#222222">647.58</text>
+<text x="162.67" y="260" text-anchor="middle" fill="#444444">v26</text>
+<text x="344.00" y="260" text-anchor="middle" fill="#444444">v27</text>
+<text x="525.33" y="260" text-anchor="middle" fill="#444444">v28</text>
+<polyline fill="none" stroke="#1f5fa8" stroke-width="1.5" points="344.00,114.48 525.33,132.67"/>
+<circle cx="162.67" cy="113.78" r="5" fill="#9aa5b1" stroke="#9aa5b1" stroke-width="2"/>
+<text x="162.67" y="103.78" text-anchor="middle" fill="#222222">651.09</text>
+<circle cx="344.00" cy="114.48" r="5" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="2"/>
+<text x="344.00" y="104.48" text-anchor="middle" fill="#222222">647.58</text>
+<circle cx="525.33" cy="132.67" r="5" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="2"/>
+<text x="525.33" y="122.67" text-anchor="middle" fill="#222222">556.67</text>
 <circle cx="72" cy="284" r="4" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="2"/>
 <text x="82" y="288" fill="#444444">planned</text>
 <rect x="158" y="280" width="8" height="8" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="2"/>
