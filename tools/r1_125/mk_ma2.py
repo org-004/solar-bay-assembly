@@ -103,7 +103,7 @@ LANE_TX = P.get('lane_tx', -3.40)
 def set_shift(obj, x_work, x_transit, why):
     lf = obj['lane_floor']
     lf['transit_shift_m'] = [round(x_transit - x_work, 3), 0.0, 0.37]
-    lf['basis'] = lf['basis'].split(', moved')[0].rstrip(',') + why
+    lf['basis'] = lf['basis'].split(', moved')[0].replace(', the beam centred across the platform', '') + why
 
 
 for a in d['arms']:

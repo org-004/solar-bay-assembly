@@ -420,7 +420,7 @@
           0.0,
           0.37
         ],
-        "basis": "ours: on the lane's floor while the cell works (docs/rover-envelope.md, 'What the cell must change', 2); in transit the arm on its beam stands on platform a's deck, the beam centred across the platform, moved -2.690 m across and 0.37 m up, its beam at x = -3.80, beside platform a's outer side (run 125: module_arm_a's beam stands at x -2.78 .. -1.92)"
+        "basis": "ours: on the lane's floor while the cell works (docs/rover-envelope.md, 'What the cell must change', 2); in transit the arm on its beam stands on platform a's deck, moved -2.690 m across and 0.37 m up, its beam at x = -3.80, beside platform a's outer side (run 125: module_arm_a's beam stands at x -2.78 .. -1.92)"
       }
     },
     {
@@ -559,7 +559,7 @@
           0.0,
           0.37
         ],
-        "basis": "ours: on the lane's floor while the cell works (docs/rover-envelope.md, 'What the cell must change', 2); in transit the arm on its beam stands on platform a's deck, the beam centred across the platform, moved -2.690 m across and 0.37 m up, its beam at x = -3.80, beside platform a's outer side (run 125: module_arm_a's beam stands at x -2.78 .. -1.92)"
+        "basis": "ours: on the lane's floor while the cell works (docs/rover-envelope.md, 'What the cell must change', 2); in transit the arm on its beam stands on platform a's deck, moved -2.690 m across and 0.37 m up, its beam at x = -3.80, beside platform a's outer side (run 125: module_arm_a's beam stands at x -2.78 .. -1.92)"
       }
     },
     {
