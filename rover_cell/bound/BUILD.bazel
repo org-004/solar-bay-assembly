@@ -19,9 +19,11 @@ cc_binary(
     deps = [":bound"],
 )
 
-# The bound files kpi/rover_cell_test reads with cycle_bound.
-exports_files(
-    ["rover_cell_v3.json"],
+# The bound file of the chosen rover-cell layout, for kpi/rover_cell_test
+# (kpi/README.md): list the new layout's file here when a version is chosen.
+filegroup(
+    name = "kpi_chosen_bound",
+    srcs = ["rover_cell_v3.json"],
     visibility = ["//kpi:__pkg__"],
 )
 

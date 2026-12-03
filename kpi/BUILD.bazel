@@ -6,7 +6,8 @@ load("//layout_gen:bench/py3_test.bzl", "py3_test")
 # rover_cell.py on the current tree (the chosen rover-cell version's scores
 # file and bound file, cycle_bound built from this tree) and on the fixtures
 # of testdata/: the lines keep the interface and the manifest's ids. When a
-# new rover-cell version is chosen, list its scores file and bound file here.
+# new rover-cell version is chosen, list its scores file and bound file in
+# //:kpi_rover_cell_files and //rover_cell/bound:kpi_chosen_bound.
 py3_test(
     name = "rover_cell_test",
     size = "small",
@@ -16,10 +17,9 @@ py3_test(
         "rover_cell.py",
     ],
     data = glob(["testdata/**"]) + [
-        "//:scores/rover_cell_v3.json",
-        "//:versions/versions.json",
+        "//:kpi_rover_cell_files",
         "//rover_cell/bound:cycle_bound",
-        "//rover_cell/bound:rover_cell_v3.json",
+        "//rover_cell/bound:kpi_chosen_bound",
     ],
     main = "rover_cell_test.py",
 )
