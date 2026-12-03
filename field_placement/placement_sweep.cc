@@ -1,24 +1,36 @@
-// Run 104's placement figures, as changed by run 108: R1 (the joint alone),
-// R2 (the model's modes), R4 (the baseline placement, its seconds per phase
-// beside run 100's floor and run 104's figures) and the sweeps over sampled
-// error draws, with the peaks of the net axial joint force and of each cradle
-// axis's force and the phase each came from.
+// Run 104's placement figures, as changed by runs 108 and 117: R1 (the joint
+// alone), R2 (the model's modes), R4 (the baseline placement, its seconds per
+// phase beside run 108's baseline and run 100's floor) and the sweeps over
+// sampled error draws, with the peaks of the net axial joint force (overall
+// and in P6, the seat) and of each cradle axis's force and the phase each
+// came from; run 117's --seat-scan: P6's peak against the seat speed for run
+// 108's lumped axial springs and for the axial chain at three refinements.
 //
 //   bazel run --config=opt //field_placement:placement_sweep -- --r1
 //   bazel run --config=opt //field_placement:placement_sweep -- --modes
 //   bazel run --config=opt //field_placement:placement_sweep -- --baseline [--trace]
 //   bazel run --config=opt //field_placement:placement_sweep -- --draw K [--trace] (draw K alone)
+//   bazel run --config=opt //field_placement:placement_sweep -- --seat-scan [controller options]
 //   ... --baseline --frames FILE: also a CSV of the side view every 40 ms
 //       (tools/plots/placement_gif.py makes docs/img/bay_placement.gif of it)
 //   bazel run --config=opt //field_placement:placement_sweep -- --sweep N [--seed S]
 //       [--unshaped] [--stabilised] [--lead-in MM] [--clearance MM] [--threads K] [--each]
 //       [--entry MM/S] [--cruise MM/S] [--seat MM/S] [--seat-zone MM] [--lower-accel F]
+//       [--pre-seat MM/S] [--pre-seat-zone MM] [--junction MM/S] [--no-pitch-y]
+//       [--all-axes-shaped] [--axis-modes YYXXZZWWPPRR] [--lower-modes M]
+//       [--approach-modes M] [--lower-overshoot MM] [--admittance F]
+//       [--lumped] [--split N] [--dt MS]
 //
 // Defaults: c = 1 mm, 3 mm lead-in, shaped moves, the inclinometer in P6 only
-// (--stabilised: in every phase, run 108's R5), P6's speeds and P7's turn as
-// in placement_control.h, seed 1, 4 threads. The draws are SampleDraw(seed,
-// 0..N-1); the output does not depend on the thread count (each draw is its
-// own simulation). Exit 0, or 2 on a wrong argument.
+// (--stabilised: in every phase, run 108's R5), P6's speeds and zones, P2's
+// per-axis shapers and P7's turn as in placement_control.h, the bays' axial
+// chain at 0.05 ms (--lumped: run 108's two springs at 0.5 ms, about 13 times
+// faster and within 8 % of it at the seat), seed 1, 4 threads. Run 108's
+// controller: --no-pitch-y --pre-seat-zone 3 --seat-zone 0.7 --all-axes-shaped
+// --lower-modes 3 --approach-modes 3. Mode masks: 1 the bay, 2 the overhangs,
+// 4 the portal's roll, 8 its pitch. The draws are SampleDraw(seed, 0..N-1);
+// the output does not depend on the thread count (each draw is its own
+// simulation). Exit 0, or 2 on a wrong argument.
 #include <algorithm>
 #include <array>
 #include <atomic>
@@ -83,8 +95,9 @@ void PrintPlacement(const char* label, const fp::Placement& p) {
               " penetration %.3f mm (limit c/4) in P%d.%d\n",
               p.bay_residual_mm, p.portal_residual_mm, p.pitch_residual_mm, p.penetration_mm,
               p.penetration_stage / 10, p.penetration_stage % 10);
-  std::printf("  net axial joint force max %.0f N (limit %.0f) in P%d.%d\n", p.peak_axial_n, fp::kInsertForce,
-              p.peak_axial_stage / 10, p.peak_axial_stage % 10);
+  std::printf("  net axial joint force max %.0f N (limit %.0f) in P%d.%d; in P6 (the seat) %.0f N in P%d.%d\n",
+              p.peak_axial_n, fp::kInsertForce, p.peak_axial_stage / 10, p.peak_axial_stage % 10, p.peak_seat_n,
+              p.peak_seat_stage / 10, p.peak_seat_stage % 10);
   std::printf("  peak force X3 %.0f X7 %.0f Z3 %.0f Z7 %.0f Y %.0f N, roll %.0f N m; in P%d.%d P%d.%d P%d.%d P%d.%d "
               "P%d.%d P%d.%d\n",
               p.peak_force[0], p.peak_force[1], p.peak_force[2], p.peak_force[3], p.peak_force[4], p.peak_force[5],
@@ -95,25 +108,61 @@ void PrintPlacement(const char* label, const fp::Placement& p) {
               p.stroke[1], p.stroke[2], p.stroke[3], p.stroke[4], p.stroke[5] * 57.29577951308232);
 }
 
+// R1 (run 117): P6's peak net axial joint force against the seat speed, for
+// run 108's lumped axial springs and for the chain at its splits and time steps.
+int SeatScan(fp::RunSettings rs, const fp::Draw& draw) {
+  struct Variant {
+    const char* name;
+    bool chain;
+    int split;
+    double dt;
+  };
+  const Variant variants[] = {{"108 lumped, 0.5 ms", false, 1, 0.0005},
+                              {"chain 4+9, 0.1 ms", true, 1, 0.0001},
+                              {"chain 8+9, 0.05 ms", true, 2, 0.00005},
+                              {"chain 16+9, 0.025 ms", true, 4, 0.000025}};
+  const double speeds[] = {3, 5, 10, 15, 20, 30};
+  std::printf("R1: P6's peak net axial joint force (N) against the seat speed (mm/s), seat zone %.1f mm, "
+              "pre-seat %.1f mm at %.0f mm/s\n", rs.seat_zone * 1e3, rs.pre_seat_zone * 1e3, rs.pre_seat_speed * 1e3);
+  std::printf("%-22s", "model");
+  for (double v : speeds) std::printf(" %7.0f", v);
+  std::printf("   (limit %.0f N)\n", fp::kInsertForce);
+  for (const Variant& var : variants) {
+    rs.model.axial_chain = var.chain;
+    rs.model.axial_split = var.split;
+    rs.model.timestep = var.dt;
+    std::printf("%-22s", var.name);
+    for (double v : speeds) {
+      rs.seat_speed = v / 1e3;
+      const fp::Placement p = fp::RunPlacement(draw, rs);
+      std::printf(" %6.0f%s", p.peak_seat_n, p.counts ? " " : "x");
+      std::fflush(stdout);
+    }
+    std::printf("\n");
+  }
+  std::printf("(x: the placement failed a gate)\n");
+  return 0;
+}
+
 int Baseline(const fp::RunSettings& rs, const fp::Draw& draw) {
   const fp::Placement p = fp::RunPlacement(draw, rs);
   PrintPlacement("R4 baseline (zero errors, c 1 mm, 3 mm lead-in, shaped)", p);
   const double rest = p.phase_s[0] + p.phase_s[3] + p.phase_s[4] + p.phase_s[7] + p.phase_s[8];
-  // Run 104's baseline (ec97a4f) and run 100's floor terms, per phase.
-  const double run104[9] = {0.060, 0.580, 0.819, 0.060, 0.000, 1.796, 1.564, 0.000, 0.000};
+  // Run 108's baseline (41986be) and run 100's floor terms, per phase.
+  const double run108[9] = {0.060, 0.580, 1.079, 0.060, 0.000, 1.725, 1.406, 0.000, 0.000};
   const char* what[9] = {"sense", "coarse", "settle", "verify", "fine", "insert", "lower and unload",
                          "fasten (roll lock)", "release"};
-  std::printf("%-6s %-10s %-10s %-10s %s\n", "phase", "this_s", "run104_s", "run100_s", "what");
+  std::printf("%-6s %-10s %-10s %-10s %s\n", "phase", "this_s", "run108_s", "run100_s", "what");
   for (int i = 0; i < 9; ++i)
-    std::printf("P%-5d %-10.3f %-10.3f %-10s %s\n", i + 1, p.phase_s[i], run104[i], "", what[i]);
-  std::printf("%-6s %-10.3f %-10.3f %-10.3f\n", "P2", p.phase_s[1], run104[1], 1.11);
-  std::printf("%-6s %-10.3f %-10.3f %-10.3f\n", "P3", p.phase_s[2], run104[2], 0.359);
-  std::printf("%-6s %-10.3f %-10.3f %-10.3f\n", "P6", p.phase_s[5], run104[5], 0.447);
-  std::printf("%-6s %-10.3f %-10.3f %-10.3f\n", "P7", p.phase_s[6], run104[6], 0.200);
-  std::printf("%-6s %-10.3f %-10.3f %-10.3f\n", "P6+P7", p.phase_s[5] + p.phase_s[6], run104[5] + run104[6],
+    std::printf("P%-5d %-10.3f %-10.3f %-10s %s\n", i + 1, p.phase_s[i], run108[i], "", what[i]);
+  std::printf("%-6s %-10.3f %-10.3f %-10.3f\n", "P2", p.phase_s[1], run108[1], 1.11);
+  std::printf("%-6s %-10.3f %-10.3f %-10.3f\n", "P3", p.phase_s[2], run108[2], 0.359);
+  std::printf("%-6s %-10.3f %-10.3f %-10.3f\n", "P6", p.phase_s[5], run108[5], 0.447);
+  std::printf("%-6s %-10.3f %-10.3f %-10.3f\n", "P7", p.phase_s[6], run108[6], 0.200);
+  std::printf("%-6s %-10.3f %-10.3f %-10.3f\n", "P6+P7", p.phase_s[5] + p.phase_s[6], run108[5] + run108[6],
               0.647);
   std::printf("%-6s %-10.3f %-10.3f %-10.3f %s\n", "rest", rest, 0.120, 0.481, "P1+P4+P5+P8+P9");
-  std::printf("%-6s %-10.3f %-10.3f %-10.3f\n", "total", p.seconds, 4.880, 2.60);
+  std::printf("%-6s %-10.3f %-10.3f %-10.3f\n", "total", p.seconds, 4.912, 2.60);
   return p.counts ? 0 : 1;
 }
 
@@ -134,7 +183,8 @@ int Sweep(int n, unsigned seed, const fp::RunSettings& rs, int threads, bool eac
   std::array<int, 6> force_draw{};
   std::map<std::string, int> gates;
   double pen = 0, axial = 0, contact = 0;
-  int axial_draw = 0, pen_draw = 0;
+  int axial_draw = 0, pen_draw = 0, seat_draw = 0;
+  std::vector<double> seat_all;
   for (int i = 0; i < n; ++i) {
     const fp::Placement& p = out[i];
     sec_all.push_back(p.seconds);
@@ -146,6 +196,8 @@ int Sweep(int n, unsigned seed, const fp::RunSettings& rs, int threads, bool eac
       pen_draw = i;
     }
     axial_all.push_back(p.peak_axial_n);
+    seat_all.push_back(p.peak_seat_n);
+    if (p.peak_seat_n > out[seat_draw].peak_seat_n) seat_draw = i;
     if (p.peak_axial_n > out[axial_draw].peak_axial_n) axial_draw = i;
     contact = std::max(contact, p.peak_contact_n);
     for (int k = 0; k < 6; ++k) {
@@ -193,6 +245,9 @@ int Sweep(int n, unsigned seed, const fp::RunSettings& rs, int threads, bool eac
               "(limit %.0f) in P%d step %d (draw %d); run 104's single-contact figure in P6 max %.0f N\n",
               Quantile(axial_all, 0.5), Quantile(axial_all, 0.99), axial, fp::kInsertForce,
               out[axial_draw].peak_axial_stage / 10, out[axial_draw].peak_axial_stage % 10, axial_draw, contact);
+  std::printf("net axial joint force in P6 (the seat, all draws): median %.0f p99 %.0f max %.0f N in P%d.%d (draw %d)\n",
+              Quantile(seat_all, 0.5), Quantile(seat_all, 0.99), out[seat_draw].peak_seat_n,
+              out[seat_draw].peak_seat_stage / 10, out[seat_draw].peak_seat_stage % 10, seat_draw);
   const char* axis[6] = {"X3", "X7", "Z3", "Z7", "Y", "roll"};
   std::printf("%-5s %-13s %-13s %-13s %-10s %s\n", "axis", "stroke_p99", "stroke_max", "force_p99", "force_max",
               "at (phase.step, draw)");
@@ -245,7 +300,7 @@ int main(int argc, char** argv) {
   for (size_t i = 0; i < args.size(); ++i) {
     const std::string& a = args[i];
     const bool more = i + 1 < args.size();
-    if (a == "--r1" || a == "--modes" || a == "--baseline") mode = a;
+    if (a == "--r1" || a == "--modes" || a == "--baseline" || a == "--seat-scan") mode = a;
     else if (a == "--sweep" && more) { mode = a; n = static_cast<int>(IntegerArg(args[++i])); }
     else if (a == "--draw" && more) { mode = "--baseline"; draw = static_cast<int>(IntegerArg(args[++i])); }
     else if (a == "--seed" && more) seed = static_cast<unsigned>(IntegerArg(args[++i]));
@@ -256,8 +311,24 @@ int main(int argc, char** argv) {
     else if (a == "--cruise" && more) rs.cruise_speed = RealArg(args[++i]) / 1e3;
     else if (a == "--seat" && more) rs.seat_speed = RealArg(args[++i]) / 1e3;
     else if (a == "--seat-zone" && more) rs.seat_zone = RealArg(args[++i]) / 1e3;
+    else if (a == "--pre-seat-zone" && more) rs.pre_seat_zone = RealArg(args[++i]) / 1e3;
+    else if (a == "--pre-seat" && more) rs.pre_seat_speed = RealArg(args[++i]) / 1e3;
+    else if (a == "--junction" && more) rs.junction_speed = RealArg(args[++i]) / 1e3;
     else if (a == "--lower-accel" && more) rs.lower_accel = RealArg(args[++i]);
     else if (a == "--unshaped") rs.shaped = false;
+    else if (a == "--lumped") rs.model.axial_chain = false;
+    else if (a == "--no-pitch-y") rs.pitch_to_y = false;
+    else if (a == "--all-axes-shaped") rs.per_axis_shaping = false;
+    else if (a == "--axis-modes" && more) {  // six digits 0..15, Y X Z yaw pitch roll
+      const std::string m = args[++i];
+      for (int k = 0; k < 6; ++k) rs.axis_modes[k] = static_cast<int>(std::strtol(m.substr(2 * k, 2).c_str(), nullptr, 10));
+    }
+    else if (a == "--lower-modes" && more) rs.lower_modes = static_cast<int>(IntegerArg(args[++i]));
+    else if (a == "--approach-modes" && more) rs.approach_modes = static_cast<int>(IntegerArg(args[++i]));
+    else if (a == "--lower-overshoot" && more) rs.lower_overshoot = RealArg(args[++i]) / 1e3;
+    else if (a == "--admittance" && more) rs.admittance_scale = RealArg(args[++i]);
+    else if (a == "--split" && more) rs.model.axial_split = static_cast<int>(IntegerArg(args[++i]));
+    else if (a == "--dt" && more) rs.model.timestep = RealArg(args[++i]) / 1e3;
     else if (a == "--stabilised") rs.stabilised = true;
     else if (a == "--each") each = true;
     else if (a == "--trace") rs.trace = true;
@@ -267,6 +338,7 @@ int main(int argc, char** argv) {
       return 2;
     }
   }
+  if (mode == "--seat-scan") return SeatScan(rs, draw < 0 ? fp::Draw{} : fp::SampleDraw(seed, draw));
   if (mode == "--r1") return R1();
   if (mode == "--modes") return Modes();
   if (mode == "--baseline") return Baseline(rs, draw < 0 ? fp::Draw{} : fp::SampleDraw(seed, draw));

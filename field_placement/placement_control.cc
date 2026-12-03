@@ -23,6 +23,9 @@ constexpr double kCreepSpeed = 0.02;
 constexpr double kCreepLength = 0.005;  // the slide stops this short (ours)
 constexpr double kCreepMax = 0.012;
 constexpr double kPhaseTimeout = 10.0;
+constexpr double kTouchForce = 150;      // N, the shoulder's touch (ours, run 117)
+constexpr double kTouchZone = 0.0015;    // m, the touch counts within this of the shoulder (ours)
+constexpr double kTouchSpeed = 0.003;    // m/s, the force loop's speed from the touch (run 108's seat)
 
 struct Sample {
   double q, v, a;
@@ -48,19 +51,17 @@ std::array<double, 3> AnglesOf(const Mat3& rot) {
 
 }  // namespace
 
-std::vector<std::array<double, 2>> ShaperImpulses(bool portal) {
+std::vector<std::array<double, 2>> ShaperImpulses(int modes) {
   auto zv = [](double f, double zeta) {
     const double k = std::exp(-zeta * kPi / std::sqrt(1 - zeta * zeta));
     const double half = 0.5 / (f * std::sqrt(1 - zeta * zeta));
     return std::vector<std::array<double, 2>>{{0.0, 1 / (1 + k)}, {half, k / (1 + k)}};
   };
-  std::vector<std::vector<std::array<double, 2>>> parts = {
-      zv(6.43, 0.02),   // the bay, clamped at hold_3/hold_7
-      zv(3.13, 0.02)};  // the overhangs opposite, on the portal's pitch
-  if (portal) {
-    parts.push_back(zv(1.54, 0.05));  // the portal's roll on its tyres
-    parts.push_back(zv(2.66, 0.05));  // and its pitch
-  }
+  std::vector<std::vector<std::array<double, 2>>> parts;
+  if (modes & kModeBay) parts.push_back(zv(6.43, 0.02));       // the bay, clamped at hold_3/hold_7
+  if (modes & kModeOverhang) parts.push_back(zv(3.13, 0.02));  // the overhangs opposite, on the portal's pitch
+  if (modes & kModeRoll) parts.push_back(zv(1.54, 0.05));      // the portal's roll on its tyres
+  if (modes & kModePitch) parts.push_back(zv(2.66, 0.05));     // and its pitch
   std::vector<std::array<double, 2>> out = {{0.0, 1.0}};
   for (const auto& part : parts) {
     std::vector<std::array<double, 2>> next;
@@ -71,6 +72,23 @@ std::vector<std::array<double, 2>> ShaperImpulses(bool portal) {
   std::sort(out.begin(), out.end());
   return out;
 }
+
+std::vector<std::array<double, 2>> ShaperImpulses(bool portal) {
+  return ShaperImpulses(kModeBay | kModeOverhang | (portal ? kModeRoll | kModePitch : 0));
+}
+
+namespace {
+
+const std::vector<std::array<double, 2>>& CachedShaper(int modes) {
+  static const auto* cache = [] {
+    auto* c = new std::array<std::vector<std::array<double, 2>>, 16>();
+    for (int m = 0; m < 16; ++m) (*c)[m] = ShaperImpulses(m);
+    return c;
+  }();
+  return (*cache)[modes & 15];
+}
+
+}  // namespace
 
 PlacementController::PlacementController(const ControlSettings& settings) : settings_(settings) {
   const double capture = settings.clearance / 2.0 + settings.lead_in;
@@ -86,7 +104,8 @@ void PlacementController::Enter(int phase, double t) {
 
 void PlacementController::StartMotion(double t, const std::array<double, kAxes>& from,
                                       const std::array<double, kAxes>& to, bool shaped,
-                                      double accel_scale, bool bay_only, double decel_scale) {
+                                      double accel_scale, bool bay_only, double decel_scale,
+                                      int bay_modes) {
   motion_ = Motion{};
   motion_.start = t;
   motion_.shaped = shaped;
@@ -100,8 +119,20 @@ void PlacementController::StartMotion(double t, const std::array<double, kAxes>&
   duration = std::ceil(duration / kStep) * kStep;
   for (int a = 0; a < kAxes; ++a) motion_.axes[a] = {from[a], to[a], kAccel[a], duration};
   motion_.unshaped_end = t + duration;
-  motion_.end =
-      motion_.unshaped_end + (shaped ? ShaperImpulses(motion_.portal).back()[0] : 0.0);
+  // Each axis's shaper (run 117): the modes it excites (kAxisModes) when
+  // per_axis_shaping, else all of the motion's (run 108). An axis that does
+  // not move adds no time.
+  const int all = bay_modes >= 0 ? bay_modes
+                                 : kModeBay | kModeOverhang | (motion_.portal ? kModeRoll | kModePitch : 0);
+  double tail = 0;
+  for (int a = 0; a < kAxes; ++a) {
+    int modes = shaped ? all : 0;
+    if (shaped && motion_.portal && settings_.per_axis_shaping) modes = settings_.axis_modes[a];
+    motion_.modes[a] = modes;
+    const double reach = a >= 3 ? 5.3 : 1.0;  // m per rad at the bay's ends
+    if (std::abs(to[a] - from[a]) * reach > 1e-5) tail = std::max(tail, CachedShaper(modes).back()[0]);
+  }
+  motion_.end = motion_.unshaped_end + tail;
   moving_ = true;
   hold_ = to;
 }
@@ -109,13 +140,9 @@ void PlacementController::StartMotion(double t, const std::array<double, kAxes>&
 void PlacementController::Reference(double t, std::array<double, kAxes>* q,
                                     std::array<double, kAxes>* v,
                                     std::array<double, kAxes>* a) const {
-  static const std::vector<std::array<double, 2>> kNone = {{0.0, 1.0}};
-  static const std::vector<std::array<double, 2>> kBayOnly = ShaperImpulses(false);
-  static const std::vector<std::array<double, 2>> kWithPortal = ShaperImpulses(true);
-  const auto& impulses =
-      motion_.shaped ? (motion_.portal ? kWithPortal : kBayOnly) : kNone;
   for (int i = 0; i < kAxes; ++i) {
     const AxisMove& m = motion_.axes[i];
+    const auto& impulses = CachedShaper(motion_.modes[i]);
     (*q)[i] = (*v)[i] = (*a)[i] = 0;
     for (const auto& imp : impulses) {
       const Sample s = BangBang(m.q0, m.q1, m.duration, t - motion_.start - imp[0], motion_.rise);
@@ -193,8 +220,22 @@ void PlacementController::Stabilise(const AxisReading& axes) {
   // The portal's rotation about its ground pivot moves a point P of its frame
   // by (p, r, 0) x P (pitch p about X, roll r about Y): the carriage moves the
   // bay's centre and turns its pitch and roll the other way.
+  if (!settings_.stabilised && phase_ == 6 && settings_.pitch_to_y && !touched_) {
+    // Run 117: the portal's pitch since P6's start moves the carriage along
+    // the row by pitch x height (2.66 Hz, +-0.3 mm and +-4.5 mm/s after the
+    // slide brakes: in run 108 the end met the shoulder at 6.9 mm/s with
+    // seat_speed 3). Cancelled on Y until the shoulder's touch (the force
+    // estimate over kTouchForce within kTouchZone of it), then held: the
+    // axis is force-controlled from there, and a correction kept on
+    // (low-passed at 10 ms) raised the seat's median peak from 903 to 1,091 N
+    // over 40 draws. Not frozen with X and Z at 10 mm inside the bore: the
+    // joint does not guide the end along its axis.
+    comp_[0] = (axes.portal_pitch - pitch0_) * (settings_.carriage_height + hold_[2]);
+  }
   if (comp_frozen_) return;
+  const double y_comp = comp_[0];
   comp_.fill(0.0);
+  if (!settings_.stabilised && phase_ == 6 && settings_.pitch_to_y) comp_[0] = y_comp;
   if (settings_.stabilised) {
     const double p = axes.portal_pitch, r = axes.portal_roll;
     const Vec3 c{hold_[1], hold_[0], settings_.carriage_height + hold_[2]};
@@ -223,13 +264,13 @@ double PlacementController::InsertSpeedCap() const {
   const double junction = ins_tip_ + LeadInLength(settings_.lead_in);
   // Slowly over the lead-in's end only when the bore may touch it: the end
   // off the neck's axis by more than kClearOffset when it reached the tip.
-  const double junction_speed = ins_clear_ ? settings_.entry_speed : kJunctionSpeed;
+  const double junction_speed = ins_clear_ ? settings_.entry_speed : settings_.junction_speed;
   const std::array<std::array<double, 2>, 6> zones = {
       {{0.0, 1.0},
        {ins_tip_ - 0.001, settings_.entry_speed},
        {junction - 0.0005, junction_speed},
        {junction + 0.0007, settings_.cruise_speed},
-       {ins_end_ - kPreSeatZone, kPreSeatSpeed},
+       {ins_end_ - settings_.pre_seat_zone, settings_.pre_seat_speed},
        {ins_end_ - settings_.seat_zone, settings_.seat_speed}}};
   double cap = 1.0;
   for (size_t i = 0; i < zones.size(); ++i) {
@@ -339,7 +380,7 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
           to[0] += d.y;
           to[1] += d.x;
           to[2] += d.z;
-          StartMotion(t, hold_, to, true, 1.0, true);
+          StartMotion(t, hold_, to, true, 1.0, true, 0, settings_.approach_modes);
         }
         break;
       case 6: {
@@ -361,7 +402,10 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
           ins_clear_ = std::max(std::abs(frames_.back().neck.x), std::abs(frames_.back().neck.z)) <
                        kClearOffset;
         }
-        const double cap = InsertSpeedCap();
+        // Run 117: from the shoulder's first touch the force loop runs at
+        // kTouchSpeed whatever the seat speed (its gain is the speed).
+        if (force > kTouchForce && ins_s_ > ins_end_ - kTouchZone) touched_ = true;
+        const double cap = touched_ ? std::min(kTouchSpeed, InsertSpeedCap()) : InsertSpeedCap();
         const double scale = std::clamp((kInsertSet - force) / (0.7 * kInsertSet), -1.0, 1.0);
         ins_v_ = std::min(ins_v_ + 2.0 * kStep, cap * scale);
         ins_s_ += ins_v_ * kStep;
@@ -393,13 +437,14 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
         if (sub_ == 0 && Average(phase_start_ - 0.05, 3, &sense)) {
           // Turn about the end so that the far point meets its seat.
           const double reach = kFarY - kEndY;
-          const double pitch = std::atan2(sense.saddle.z, reach);
+          const double pitch = std::atan2(sense.saddle.z - settings_.lower_overshoot, reach);
           const double yaw = -std::atan2(sense.saddle.x, reach);
           const Mat3 turn = Rz(yaw) * Rx(pitch);
           const Vec3 end{0, kEndY, 0};
           auto to = PoseToAxes(turn, end - turn * end, hold_);
           to[0] = hold_[0];  // Y is force-controlled from here
-          StartMotion(t, hold_, to, true, 1.0, true, settings_.lower_accel);
+          StartMotion(t, hold_, to, settings_.lower_modes != 0, 1.0, true, settings_.lower_accel,
+                      settings_.lower_modes);
           sub_ = 1;
         } else if (sub_ == 1 && t >= motion_.end) {
           moving_ = false;
@@ -409,7 +454,8 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
         } else if (sub_ == 2) {
           for (int a = 1; a <= 4; ++a) {
             const double want =
-                std::clamp(-force_lp_[a] / kAdmittance[a], -kAdmitSpeed[a], kAdmitSpeed[a]);
+                std::clamp(-force_lp_[a] / (kAdmittance[a] * settings_.admittance_scale),
+                           -kAdmitSpeed[a], kAdmitSpeed[a]);
             const double dv = std::clamp(want - admit_v_[a], -kAccel[a] * kStep, kAccel[a] * kStep);
             admit_v_[a] += dv;
             hold_[a] += admit_v_[a] * kStep;

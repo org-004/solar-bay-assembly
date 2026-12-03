@@ -22,6 +22,7 @@ namespace {
 constexpr double kPi = 3.14159265358979323846;
 constexpr double kDeg = kPi / 180.0;
 constexpr double kFramePeriod = 0.010;
+constexpr double kControlStep = 0.0005;  // s, the controller's step
 constexpr double kLatency = 0.020;
 constexpr double kNeckSigma = 0.00005;
 constexpr double kAngleSigma = 0.01 * kDeg;
@@ -160,7 +161,7 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
   const int s_far = Id(m, mjOBJ_SITE, "far_point"), s_seat = Id(m, mjOBJ_SITE, "saddle_b");
   const int s_shoulder = Id(m, mjOBJ_SITE, "shoulder");
   const int b_bay = Id(m, mjOBJ_BODY, "bay"), b_placed = Id(m, mjOBJ_BODY, "placed_end");
-  const int b_tip = Id(m, mjOBJ_BODY, ("near" + std::to_string(kOverhangLinks - 1)).c_str());
+  const int b_tip = m->geom_bodyid[Id(m, mjOBJ_GEOM, "bore_stave0")];  // the end's body
   const int g_far = Id(m, mjOBJ_GEOM, "far_tube");
   const int g_sl = Id(m, mjOBJ_GEOM, "saddle_b_l"), g_sr = Id(m, mjOBJ_GEOM, "saddle_b_r");
   const int e_clamp = Id(m, mjOBJ_EQUALITY, "clamp"), e_lock = Id(m, mjOBJ_EQUALITY, "roll_lock");
@@ -193,12 +194,24 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
   cs.seat_speed = settings.seat_speed;
   cs.lower_accel = settings.lower_accel;
   cs.seat_zone = settings.seat_zone;
+  cs.pre_seat_zone = settings.pre_seat_zone;
+  cs.pre_seat_speed = settings.pre_seat_speed;
+  cs.junction_speed = settings.junction_speed;
+  cs.pitch_to_y = settings.pitch_to_y;
+  cs.per_axis_shaping = settings.per_axis_shaping;
+  cs.axis_modes = settings.axis_modes;
+  cs.lower_modes = settings.lower_modes;
+  cs.approach_modes = settings.approach_modes;
+  cs.lower_overshoot = settings.lower_overshoot;
+  cs.admittance_scale = settings.admittance_scale;
   cs.clearance = settings.model.clearance;
   cs.lead_in = settings.model.lead_in;
   PlacementController controller(cs);
   std::deque<std::pair<double, CameraFrame>> pending;
-  const double dt = m->opt.timestep;
-  const int frame_steps = static_cast<int>(std::lround(kFramePeriod / dt));
+  // The controller steps every kControlStep; the physics in `substeps` steps
+  // of the model's time step between (run 117: 0.05 ms for the axial chain).
+  const int substeps = std::max(1, static_cast<int>(std::lround(kControlStep / m->opt.timestep)));
+  const int frame_steps = static_cast<int>(std::lround(kFramePeriod / kControlStep));
   double t_release = -1;
   double lo_bay[2] = {1e9, 1e9}, hi_bay[2] = {-1e9, -1e9}, lo_roll = 1e9, hi_roll = -1e9;
   double lo_pitch = 1e9, hi_pitch = -1e9;
@@ -296,6 +309,7 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
       std::fprintf(stderr, " ctrl %.4f %.4f %.4f | sh %.4f %.4f %.4f pp %.5f far %.4f\n", ctrl[0], ctrl[2], ctrl[4], sh.x, sh.y, sh.z, d->qpos[m->jnt_qposadr[Id(m, mjOBJ_JOINT, "tyre_pitch")]],
                    SitePos(d, s_far).z - SitePos(d, s_seat).z);
     }
+    for (int sub = 0; sub < substeps; ++sub) {
     mj_step(m, d);
 
     // Truth: forces and strokes per cradle axis.
@@ -350,6 +364,10 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
       std::fprintf(stderr, "t %.4f P%d axial %.0f n %d face to shoulder %.4f %.4f %.4f est %.0f\n", d->time,
                    controller.stage(), net_axial, d->ncon, sh.x, sh.y, sh.z, controller.insert_force());
     }
+    if (controller.phase() == 6 && std::abs(net_axial) > out.peak_seat_n) {
+      out.peak_seat_n = std::abs(net_axial);
+      out.peak_seat_stage = controller.stage();
+    }
     if (std::abs(net_axial) > out.peak_axial_n) {
       out.peak_axial_n = std::abs(net_axial);
       out.peak_axial_stage = controller.stage();
@@ -373,6 +391,7 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
       const double pitch = d->qpos[m->jnt_qposadr[j_pitch]];
       lo_pitch = std::min(lo_pitch, pitch);
       hi_pitch = std::max(hi_pitch, pitch);
+    }
     }
   }
   if (frames != nullptr) std::fclose(frames);
@@ -428,14 +447,15 @@ double BayModeHz(bool antisymmetric, bool world) {
   // Two equal pushes down on the tips for 0.05 s, then a free ring-down.
   std::vector<double> z;
   const int steps = static_cast<int>(2.0 / m->opt.timestep);
-  for (int i = 0; i < steps + 100; ++i) {
+  const int push = static_cast<int>(std::lround(0.05 / m->opt.timestep));
+  for (int i = 0; i < steps + push; ++i) {
     for (int k = 0; k < 6; ++k) d->xfrc_applied[6 * tip + k] = d->xfrc_applied[6 * far + k] = 0;
-    if (i < 100) {
+    if (i < push) {
       d->xfrc_applied[6 * tip + 2] = -2000;
       d->xfrc_applied[6 * far + 2] = antisymmetric ? 2000 : -2000;
     }
     mj_step(m, d);
-    if (i >= 100) {
+    if (i >= push) {
       const Mat3 rb = BodyRot(d, bay);
       const Vec3 p{d->xpos[3 * tip] - d->xpos[3 * bay], d->xpos[3 * tip + 1] - d->xpos[3 * bay + 1],
                    d->xpos[3 * tip + 2] - d->xpos[3 * bay + 2]};

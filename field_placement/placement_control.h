@@ -39,7 +39,11 @@
 //      and pitch 2.66 Hz (zeta 0.05) (the model's modes, run 108's --modes);
 //      the shaper's extra time counts in P3. `shaped` acts on P2 and P5; P7's
 //      move is always shaped, for the bay's modes only (the joint then holds
-//      the bay's end).
+//      the bay's end). Run 117 (per_axis_shaping, the default): each axis's
+//      command is convolved only with the shapers of the modes it excites
+//      (kAxisModes), so a move ends when its slowest moving axis's shaper does
+//      (X's and roll's: the bay and the portal's roll, 0.40 s; run 108 shaped
+//      every axis for all four, 0.75 s).
 //   P4 verify: five fresh frames, averaged.
 //   P5 fine: while the residual is over the fine tolerance (0.4 of the capture
 //      laterally, 0.2 deg in pitch and yaw, 0.15 deg in roll; ours), a
@@ -49,11 +53,11 @@
 //      2 m/s^2 rang the overhangs by +-1 mm at the joint), then one
 //      force-controlled slide to the shoulder. Its speed is the least of a profile
 //      over the distance s (2 m/s^2; entry_speed from 1 mm before the neck's
-//      tip, kJunctionSpeed from 0.5 mm before the lead-in's end to 0.7 mm past it
+//      tip, junction_speed from 0.5 mm before the lead-in's end to 0.7 mm past it
 //      (entry_speed when the camera saw the end within kClearOffset of the
 //      neck's axis as it reached the tip, so that the bore does not touch),
-//      cruise_speed along the neck, kPreSeatSpeed over the last
-//      kPreSeatZone and seat_speed over the last seat_zone before the
+//      cruise_speed along the neck, pre_seat_speed over the last
+//      pre_seat_zone and seat_speed over the last seat_zone before the
 //      shoulder, the distances from P4's frames; crossing the
 //      lead-in's end slowly, because the model's boxes there stop the bore's
 //      mouth along the axis for a time step when it slides over them),
@@ -65,11 +69,23 @@
 //      kInsertSet with the axis still for 10 ms. A stall before the camera
 //      sees the face within 3 mm of the shoulder is a jam on the neck, and
 //      the controller stops.
+//      Run 117: until the shoulder's first touch (the force estimate over
+//      kTouchForce within kTouchZone of it) the Y axis also cancels the
+//      portal's pitch since P6's start, read from the inclinometer (pitch x
+//      the carriage's height): the slide's braking rings the portal's pitch
+//      (2.66 Hz), which moved the end along the row by +-0.3 mm, so that in
+//      run 108 it met the shoulder at 6.9 mm/s with seat_speed 3 mm/s. From
+//      the touch the correction is held and the force loop runs at
+//      kTouchSpeed. That let the zones before the shoulder shrink from 3 mm
+//      at 20 mm/s and 0.7 mm at 3 mm/s to 1 mm and 0.4 mm. The approach to
+//      kEntryGap is shaped for the overhangs' mode only (run 108: and the bay's).
 //   P7 lower: rotate the bay about its end (yaw and pitch) to put its far
 //      point on the sensed saddle seat (from the frames of the last 50 ms),
 //      accelerating at the limits and slowing at lower_accel of them (run
 //      108: slowing at the full limit, the far cradle's Z force reached 3 kN
-//      as the bay's far end stopped against the bent neck),
+//      as the bay's far end stopped against the bent neck), shaped for the
+//      modes of lower_modes (run 117: the overhangs' alone, 0.16 s; run 108
+//      the bay's and the overhangs', 0.24 s),
 //      then admittance on X, Z, yaw and pitch
 //      (forces low-passed at 5 ms; 20 ms in run 104) until each cradle's Z and X force is under
 //      0.8 kUnloaded (kUnloaded 150 N, ours) for 25 ms. From P7 on, the Y axis
@@ -78,7 +94,12 @@
 //      rivet, reported beside the measure, not simulated).
 //   P9 release: the clamp opens (instant in the model).
 //
-// Ours (run 108): kInsertSet 600 N, the three speeds of P6, seat_zone, kJunctionSpeed, kPreSeatZone, kPreSeatSpeed, kEntryGap, kClearOffset, kFarClear, lower_accel, kSeatHold 100 N, kSettleWindow.
+// Ours (run 108): kInsertSet 600 N, the three speeds of P6, junction_speed, kEntryGap,
+// kClearOffset, kFarClear, lower_accel, kSeatHold 100 N, kSettleWindow.
+// Ours (run 117): seat_zone 0.4 mm, pre_seat_zone 1 mm (pre_seat_speed 20 mm/s
+// as run 108's), kTouchForce 150 N, kTouchZone 1.5 mm, kTouchSpeed 3 mm/s
+// (run 108's seat speed), kAxisModes, lower_modes, approach_modes, lower_accel 0.4
+// and admittance_scale 0.75.
 #ifndef FIELD_PLACEMENT_PLACEMENT_CONTROL_H_
 #define FIELD_PLACEMENT_PLACEMENT_CONTROL_H_
 
@@ -93,12 +114,23 @@
 namespace cell::field_placement {
 
 inline constexpr int kPhases = 9;
+// The modes a shaper cancels (bits), and the ones each axis's moves are
+// shaped for (run 117, chosen over 40 draws against all four on every axis):
+// Y the overhangs and the portal's pitch; X the bay and the portal's roll; Z,
+// yaw and pitch the bay, the overhangs and the portal's pitch; roll the bay
+// and the portal's roll. Leaving the overhangs or the pitch out of Z or yaw
+// tripled the bay's residual; leaving the roll out of every axis but X and
+// roll cost nothing.
+inline constexpr int kModeBay = 1, kModeOverhang = 2, kModeRoll = 4, kModePitch = 8;
+inline constexpr int kAxisModes[6] = {kModeOverhang | kModePitch,
+                                      kModeBay | kModeRoll,
+                                      kModeBay | kModeOverhang | kModePitch,
+                                      kModeBay | kModeOverhang | kModePitch,
+                                      kModeBay | kModeOverhang | kModePitch,
+                                      kModeBay | kModeRoll};
 inline constexpr double kStandoff = 0.030;     // m, after P2 and P5 (ours)
 inline constexpr double kInsertForce = 1500;   // N, the insertion's force limit (ours, run 104)
 inline constexpr double kInsertSet = 600;      // N, P6's force set point (ours)
-inline constexpr double kJunctionSpeed = 0.006;  // m/s over the lead-in's end (ours)
-inline constexpr double kPreSeatZone = 0.003;  // m before the shoulder at kPreSeatSpeed (ours)
-inline constexpr double kPreSeatSpeed = 0.02;  // m/s (ours)
 inline constexpr double kClearOffset = 0.00025;  // m, P6 crosses the lead-in's end fast within it (ours)
 inline constexpr double kFarClear = 0.15;      // m, the far point over its seat before P2 (ours)
 inline constexpr double kEntryGap = 0.002;     // m, P6's approach stops this short of the tip (ours)
@@ -123,9 +155,30 @@ struct ControlSettings {
   bool stabilised = false;  // the inclinometer in every phase (run 108's R5; not the default)
   // P6's speeds, m/s (ours): through the lead-in, along the neck, onto the shoulder.
   double entry_speed = 0.03, cruise_speed = 0.25, seat_speed = 0.003;
-  double seat_zone = 0.0007;  // m before the shoulder at seat_speed (ours)
-  // P7's turn slows at lower_accel of the acceleration limits (ours).
-  double lower_accel = 0.5;
+  // m before the shoulder at seat_speed (ours; run 108 0.7 mm, run 117 0.4).
+  double seat_zone = 0.0004;
+  // m before the shoulder at pre_seat_speed, m/s (ours; run 108 3 mm, run 117 1 mm).
+  double pre_seat_zone = 0.001, pre_seat_speed = 0.02;
+  double junction_speed = 0.006;  // m/s over the lead-in's end (ours, run 108's junction_speed)
+  bool pitch_to_y = true;  // run 117: P6 cancels the portal's pitch on Y too
+  // Run 117: P2's and P5's moves shaped per axis for the modes it excites
+  // (kAxisModes) instead of every axis for all four.
+  bool per_axis_shaping = true;
+  std::array<int, kAxes> axis_modes = {kAxisModes[0], kAxisModes[1], kAxisModes[2],
+                                       kAxisModes[3], kAxisModes[4], kAxisModes[5]};
+  // P7's turn (run 117): its shaper's modes (run 108: bay and overhang; the
+  // bay's alone took Z7 to 2,982 N over 80 draws, the overhangs' 2,949), the
+  // far point aimed this far below the sensed seat (m; 15 and 30 mm raised
+  // Z7 and saved nothing), and the unloading admittance's scale (1: run
+  // 108's; run 117 0.75, 0.5 took the axial joint force to 1,511 N).
+  int lower_modes = kModeOverhang;
+  int approach_modes = kModeOverhang;  // P6's approach (run 108: bay and overhang)
+  double lower_overshoot = 0.0;
+  double admittance_scale = 0.75;
+  // P7's turn slows at lower_accel of the acceleration limits (ours; run 108
+  // 0.5, run 117 0.4: with the shorter shaper, 0.5 took Z7 to 3,080 N in one
+  // of 200 draws, 0.4 to 2,732 N).
+  double lower_accel = 0.4;
   double clearance = 0.001;
   double lead_in = 0.003;
   double carriage_height = 1.79;  // m, the carriage's axes over the ground (machine)
@@ -165,6 +218,7 @@ class PlacementController {
     bool portal = false;  // the shaper includes the portal's modes
     double rise = 0.5;    // the share of the move spent accelerating
     std::array<AxisMove, kAxes> axes{};
+    std::array<int, kAxes> modes{};  // each axis's shaper
     double unshaped_end = 0, end = 0;
   };
 
@@ -172,7 +226,7 @@ class PlacementController {
   double InsertSpeedCap() const;
   void StartMotion(double t, const std::array<double, kAxes>& from,
                    const std::array<double, kAxes>& to, bool shaped, double accel_scale = 1.0,
-                   bool bay_only = false, double decel_scale = 0);
+                   bool bay_only = false, double decel_scale = 0, int bay_modes = -1);
   void Reference(double t, std::array<double, kAxes>* q, std::array<double, kAxes>* v,
                  std::array<double, kAxes>* a) const;
   std::array<double, kAxes> AlignTarget(const CameraFrame& sense,
@@ -212,6 +266,7 @@ class PlacementController {
   Vec3 insert_dir_;
   double pitch0_ = 0, roll0_ = 0;  // the portal's attitude at P6's start (not stabilised)
   bool comp_frozen_ = false;
+  bool touched_ = false;  // run 117: P6 from the shoulder's first touch
   double admit_v_[kAxes] = {};
   std::array<double, kAxes> force_lp_{};  // axis forces, low-passed (20 ms)
   double push_sign_ = -1;
@@ -223,6 +278,8 @@ class PlacementController {
 // The shaper's impulses (time, amplitude) the controller uses: ZV shapers for
 // the bay's modes, and with `portal` also for the portal's roll and pitch.
 std::vector<std::array<double, 2>> ShaperImpulses(bool portal);
+// The same for the modes of a kMode* mask (run 117).
+std::vector<std::array<double, 2>> ShaperImpulses(int modes);
 
 }  // namespace cell::field_placement
 
