@@ -1,6 +1,7 @@
 // bound_test: the lower bound of rover_cell/bound/bound.md on v25's
 // parameters (rover_cell/bound/v25.json), on the provisional rover cell's,
-// on rover_cell_v1's, and on a small bay and a staged bay computed by hand.
+// on rover_cell_v1's, and on a small bay, a staged bay and a bay whose
+// module's chain of holes binds, computed by hand.
 // A plain test without googletest (P4.googletest may not grow): it prints
 // each failed check and exits 1.
 
@@ -188,6 +189,69 @@ void TestStagedByHand() {
   Check(threw, "staged: a module before its rail is refused");
 }
 
+// A bay of two rails and one module with four holes (run 138): "placer"
+// (one station) takes and sets the rails and the module, "bolter" (one)
+// bolts the straps and takes the pins, "pinner" (`pinners` stations)
+// locates, pins and swages. Legs and settle zero; the placer holds both
+// rails and the module when the window opens, so no take is inside it.
+std::string Chain(int pinners) {
+  auto v = [](double x) { return "{\"value\": " + std::to_string(x) + ", \"basis\": \"test\"}"; };
+  auto kind = [&](const char* name, const char* group, double process_s, bool legs) {
+    std::string k = std::string("\"") + name + "\": {\"station\": \"" + group +
+                    "\", \"process_s\": " + v(process_s);
+    if (legs) k += ", \"approach_m\": " + v(0) + ", \"retreat_m\": " + v(0);
+    return k + "}";
+  };
+  return "{\"name\": \"chain\", \"bay\": {\"bays\": " + v(2) + ", \"rails\": " + v(2) +
+         ", \"modules\": " + v(1) + ", \"pins_per_module\": " + v(4) +
+         ", \"rails_held\": " + v(2) + ", \"modules_held\": " + v(1) +
+         ", \"pins_per_magazine\": " + v(36) + "}, \"time_model\": {\"settle_s\": " + v(0) +
+         ", \"leg_speed\": " + v(0.25) + ", \"leg_accel\": " + v(1) +
+         ", \"retreat_speed\": " + v(0.5) + ", \"retreat_accel\": " + v(3) +
+         "}, \"exchange\": {\"first_in_s\": " + v(10) + ", \"between_s\": " + v(5) +
+         ", \"last_out_s\": " + v(10) + "}, \"stations\": {\"placer\": {\"count\": " + v(1) +
+         "}, \"bolter\": {\"count\": " + v(1) + "}, \"pinner\": {\"count\": " + v(pinners) +
+         "}}, \"kinds\": {" + kind("rail_take", "placer", 2, true) + ", " +
+         kind("rail_set", "placer", 3, true) + ", " + kind("strap_bolt", "bolter", 1, true) +
+         ", " + kind("module_take", "placer", 2, true) + ", " +
+         kind("module_set", "placer", 3, true) + ", " + kind("locate", "pinner", 3, true) +
+         ", " + kind("pin", "pinner", 2, false) + ", " + kind("swage", "pinner", 3, false) +
+         ", " + kind("pins_take", "bolter", 4, true) + "}}";
+}
+
+void TestChainByHand() {
+  // The module's holes are one chain: (locate 3 > pin 2) x 4, then the four
+  // swages of 3, each after the fourth pin: 23 s after the module's set,
+  // whoever works it. Four pinners share the chain's 32 s of work, 8 s
+  // each, so the work over the stations binds nothing: the chain does.
+  //   critical path: rail_set 3 + module_set 3 + 20 + swage 3 = 29.
+  //   group:placer: head 0 + work (2 rail_sets 6 + module_set 3) 9 + tail
+  //     23 (the chain after its module_set, longer than the pinners'
+  //     32 / 4 = 8) = 32. The plan the bound allows: rails 0-6, module
+  //     6-9, the chain 9-32.
+  //   kind:swage: head 26 (the path to it) + 12 / 4 + 0 = 29.
+  //   group:pinner: head 9 (the placer's 9 before any locate) + 8 + 0 = 17.
+  // Exchanges (10 + 10 + 5) / 2 = 12.5; bound 12.5 + 32 = 44.5. Without the
+  // chain (each swage after its own pin, each locate after the set only)
+  // the placer's tail is 8 and the bound 12.5 + 17 = 29.5.
+  for (int pinners : {4, 8}) {
+    const std::string at = "chain " + std::to_string(pinners) + ": ";
+    const bound::Result r = bound::Compute(bound::ParseParams(Chain(pinners)));
+    Near(TermCycle(r, "critical_path"), 12.5 + 29.0, at + "critical path");
+    Near(TermCycle(r, "group:placer"), 12.5 + 32.0, at + "group:placer");
+    Near(TermCycle(r, "kind:swage"), 12.5 + 26.0 + 12.0 / pinners, at + "kind:swage");
+    Near(TermCycle(r, "group:pinner"), 12.5 + 9.0 + 32.0 / pinners, at + "group:pinner");
+    Near(r.bound_s, 44.5, at + "bound");
+    Check(r.binding == "group:placer", at + "binding is group:placer, got " + r.binding);
+    for (const bound::Term& t : r.terms) {
+      if (t.name == "group:placer") {
+        Near(t.tail_s, 23.0, at + "the placer's tail is the chain");
+        Check(t.tail_by == "path", at + "the placer's tail by path, got " + t.tail_by);
+      }
+    }
+  }
+}
+
 void TestMoveLaw() {
   // Tool 2 m/s reached in 0.5 s: 0.25 m in 0.5 s (T^2), 2 m in 1.5 s
   // (2 (T - 0.5)); with a track of 1 m/s at 1 m/s^2, 3 m in the root of
@@ -208,6 +272,7 @@ void TestV1() {
   // Run 116: v1 with its stages and moves, at most its planned 651.09 s.
   const bound::Result r = bound::Compute(bound::ReadParams("rover_cell/bound/rover_cell_v1.json"));
   Check(r.bound_s <= 651.09, "v1: the bound exceeds 651.09 s");
+  Near(r.bound_s, 306.275, "v1: the bound with the module's chain (run 138)");
   Check(r.binding == "stages", "v1: binding is stages, got " + r.binding);
   Check(r.stages.size() == 3, "v1: three stages");
 }
@@ -216,6 +281,7 @@ void TestV2() {
   // Run 115: the portal's v2 with its stages and moves, at most its planned 647.58 s.
   const bound::Result r = bound::Compute(bound::ReadParams("rover_cell/bound/rover_cell_v2.json"));
   Check(r.bound_s <= 647.58, "v2: the bound exceeds 647.58 s");
+  Near(r.bound_s, 306.108, "v2: the bound with the module's chain (run 138)");
   Check(r.binding == "stages", "v2: binding is stages, got " + r.binding);
   Check(r.stages.size() == 3, "v2: three stages");
 }
@@ -240,7 +306,9 @@ void TestPinLevers() {
   // A third pin arm: each stage's holes over three.
   const bound::Result t =
       bound::Compute(bound::ReadParams("rover_cell/bound/rover_cell_v2_ma2_pin3.json"));
-  Near(t.bound_s, 211.849, "v2_ma2_pin3: the bound (stage 3 by two)");
+  // Run 138: with the module's chain the rail arm binds stages 1 and 2
+  // (its tail is the chain after its last rail's module), 211.849 before.
+  Near(t.bound_s, 232.211, "v2_ma2_pin3: the bound (stage 3 by two)");
   Check(t.binding == "stages", "v2_ma2_pin3: binding is stages, got " + t.binding);
   // A hole before its module's stage is refused.
   bool refused = false;
@@ -272,6 +340,9 @@ void TestV3() {
   // quicker legs lower the floor below v2's, and the pin arms now bind each stage.
   const bound::Result r = bound::Compute(bound::ReadParams("rover_cell/bound/rover_cell_v3.json"));
   Check(r.bound_s <= 556.67, "v3: the bound exceeds 556.67 s");
+  // Run 138: the module's chain makes the module arm's tail 22.452 s (the
+  // chain after its last module set): it binds each stage, 255.439 before.
+  Near(r.bound_s, 267.242, "v3: the bound with the module's chain");
   const bound::Result v2 = bound::Compute(bound::ReadParams("rover_cell/bound/rover_cell_v2.json"));
   Check(r.bound_s < v2.bound_s, "v3: the bound is not below v2's");
   Check(r.binding == "stages", "v3: binding is stages, got " + r.binding);
@@ -283,8 +354,10 @@ void TestV25() {
   const bound::Result r = bound::Compute(p);
   // R3: the bound may not exceed v25's committed cycle_s, 375.27 s.
   Check(r.bound_s <= 375.27, "v25: the bound exceeds 375.27 s");
-  Near(r.bound_s, 207.052, "v25: bound_s");
-  Check(r.binding == "group:pin_arms", "v25: binding is group:pin_arms, got " + r.binding);
+  // Run 138: with the module's chain the module arm's tail binds (207.052
+  // and group:pin_arms before).
+  Near(r.bound_s, 216.080, "v25: bound_s");
+  Check(r.binding == "group:module_arm", "v25: binding is group:module_arm, got " + r.binding);
   Near(r.exchange_s, (45.0 + 45.0 + 2.0 * (50.0 + 40.0 * 0.12 / 3.02)) / 3.0,
        "v25: exchange share");
   // One bay of the module arm: 10 rail sets of 3 + 1.2 + 0.548 + 0.3.
@@ -301,7 +374,8 @@ void TestRover() {
     Check(b <= last, "rover: more fastening stations never raise the bound");
     last = b;
   }
-  Near(bound::Compute(p).bound_s, 229.326, "rover: bound_s at three fastening stations");
+  // Run 138: 229.326 before the module's chain.
+  Near(bound::Compute(p).bound_s, 238.353, "rover: bound_s at three fastening stations");
 }
 
 void TestRefusals() {
@@ -323,6 +397,7 @@ int main() {
   TestLegLaw();
   TestSmallByHand();
   TestStagedByHand();
+  TestChainByHand();
   TestMoveLaw();
   TestV25();
   TestRover();
