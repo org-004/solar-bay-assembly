@@ -67,5 +67,5 @@ public drawn      24  0.333 [0.167, 0.542]    1646.9 [1179.3, 2024.9] 0.0000 [0.
 
 All 6 anchors and all 8 loose sets are valid (bay time 599.2 to 749.5 s, 3 checker
 calls each, 22 to 151 s of generator wall). All 16 nominal and tight sets are open:
-none keeps the witnesses' port sides, and 9 also need the tube on rack b or a pin
-arm of a model the templates' cell cannot use.
+none keeps the witnesses' port sides, and 14 of them also need the tube on rack b or
+an arm of a model the templates' cell cannot use.
