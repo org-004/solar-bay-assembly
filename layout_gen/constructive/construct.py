@@ -48,6 +48,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "bench"))
 
 import conform  # noqa: E402
+import ends  # noqa: E402
 import moves  # noqa: E402
 import ways  # noqa: E402
 
@@ -266,6 +267,9 @@ def candidates(cs):
         for subs, lay in variants:
             ways_label, lay = ways_moved(cs, lay)
             for moved, v in moves.moved(cs, lay):
+                spaced = ends.apart(v)
+                if spaced is not None:
+                    v, moved = spaced, moved + ["ends_apart"]
                 label = "+".join([t["name"]] + subs + ways_label + moved +
                                  (["-" + n for n in notes] if notes else []))
                 out.append((label, v, conform.differences(cs, v) + conform.tool_differences(v)))
