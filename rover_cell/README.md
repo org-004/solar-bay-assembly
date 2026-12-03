@@ -29,5 +29,6 @@ refuses a dep on this package from any other.
 |---|---|
 | `rover_cell/tube_reach.h` | Whether the rover holds a tube at a height, from the shared envelope; refuses while the envelope is not set. |
 | `rover_cell/tube_reach_test.cc` | Its test. |
+| `rover_cell/bound/` | A lower bound on the cycle time that no layout beats, its program and test (`rover_cell/bound/bound.md`); a subpackage, `//rover_cell/bound`. |
 
 `bazel test --config=opt --config=agent //rover_cell/...`
