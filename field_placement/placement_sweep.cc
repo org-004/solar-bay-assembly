@@ -300,7 +300,7 @@ int main(int argc, char** argv) {
   for (size_t i = 0; i < args.size(); ++i) {
     const std::string& a = args[i];
     const bool more = i + 1 < args.size();
-    if (a == "--r1" || a == "--modes" || a == "--baseline") mode = a;
+    if (a == "--r1" || a == "--modes" || a == "--baseline" || a == "--seat-scan") mode = a;
     else if (a == "--sweep" && more) { mode = a; n = static_cast<int>(IntegerArg(args[++i])); }
     else if (a == "--draw" && more) { mode = "--baseline"; draw = static_cast<int>(IntegerArg(args[++i])); }
     else if (a == "--seed" && more) seed = static_cast<unsigned>(IntegerArg(args[++i]));
@@ -329,7 +329,6 @@ int main(int argc, char** argv) {
     else if (a == "--admittance" && more) rs.admittance_scale = RealArg(args[++i]);
     else if (a == "--split" && more) rs.model.axial_split = static_cast<int>(IntegerArg(args[++i]));
     else if (a == "--dt" && more) rs.model.timestep = RealArg(args[++i]) / 1e3;
-    else if (a == "--seat-scan") mode = a;
     else if (a == "--stabilised") rs.stabilised = true;
     else if (a == "--each") each = true;
     else if (a == "--trace") rs.trace = true;
