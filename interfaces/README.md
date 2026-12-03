@@ -103,8 +103,10 @@ layout form's rover read from this envelope), then drop the portal record.
 
 **Layout generator.** No bench row or generated layout moves: no file of `layout_gen/` reads
 the envelope; constraint-set/1's rover is the portal of the checker's commit, whose figures
-`check_layout` now reads from the portal's record, unchanged. Its texts (`bench/schema_1.json`,
-`bench/harness.py`, `bench/draw_1.py`, `bench/README.md`) still name
+`check_layout` now reads from the portal's record, unchanged; so does run 137's generator
+(`layout_gen/rover/`, its templates the portal cells `rover_cell_v2`/`v2_ma2`), whose results
+rest on the same checker. Its texts (`bench/schema_1.json`, `bench/harness.py`,
+`bench/draw_1.py`, `bench/README.md`, `rover/templates/`) still name
 `interfaces/rover_envelope.json` for that portal; the repair, queued for layout-gen after 137:
 name the portal's record there, and a constraint set on the new rover once the cell is re-laid.
 
