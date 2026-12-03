@@ -179,6 +179,13 @@ struct WorkOrder {
 // the approach's figures.
 inline constexpr double kMaxRetreatSpeed = 0.5;  // m/s of the working point.
 inline constexpr double kMaxRetreatAccel = 3.0;  // m/s^2 of the working point.
+// "approach_legs" (optional, flat rack bases only; run 118): the same
+// figures for a leg that comes from free air to its work point (an
+// approach), in place of the plan's leg_speed and leg_accel, within the same
+// bounds. The leg's profile (src/layout_plan_data.h, LegDuration) ends at
+// rest, so the tool still arrives slowly: over a 0.12 m approach at 0.5 m/s
+// and 3.0 m/s^2 its last 10 mm take 0.09 s. Without it an approach runs at
+// leg_speed and leg_accel, and a retreat without retreat_legs keeps them too.
 struct RetreatLegs {
   double speed = 0.0;
   double accel = 0.0;
@@ -239,6 +246,7 @@ struct Layout {
   std::vector<Approach> approaches;   // Only with base "flat_rack"; one a kind.
   std::optional<Staging> staging;  // Optional (flat rack); without it one stage, the bay at "tube".
   std::optional<RetreatLegs> retreat_legs;  // Optional on a flat rack base.
+  std::optional<RetreatLegs> approach_legs;  // Optional on a flat rack base (run 118).
   std::optional<int> path_tries, plan_seed;  // Optional on a flat rack base.
   std::optional<double> torque_limit_scale; // Optional on a flat rack base.
   bool bay_out_when_clear = false;  // Optional on a flat rack base (src/layout_clear_out.h).

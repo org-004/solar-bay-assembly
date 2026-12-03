@@ -63,7 +63,7 @@ Layout ReadLayout(const Json& j) {
            {"name", "title", "summary", "small_arms_stand", "base",
             two_racks ? "two_flat_racks" : "flat_rack", "margins", "ports", "approaches", "tube", "holder",
             "arms", "pallets", "stocks", "strap_bolts_from", "tube_in", "bay_out", "work", "rail_order", "items"},
-           {"order", "staging", "retreat_legs", "path_tries", "plan_seed", "torque_limit_scale",
+           {"order", "staging", "retreat_legs", "approach_legs", "path_tries", "plan_seed", "torque_limit_scale",
             "bay_out_when_clear", "first_bay_early", "next_bay_fill", "swage_after_pins", "borrowed_last",
             "borrowed_after", "sample_s"});
   } else {
@@ -195,9 +195,9 @@ Layout ReadLayout(const Json& j) {
   Unique(l.items, "items", "item");
   if (!flat_rack) return l;
 
-  if (j.contains("retreat_legs")) {
-    const Json& r = j.at("retreat_legs");
-    const std::string rp = "retreat_legs";
+  for (const std::string rp : {"retreat_legs", "approach_legs"}) {  // src/layout.h
+    if (!j.contains(rp)) continue;
+    const Json& r = j.at(rp);
     Fields(r, rp, {"speed", "accel", "basis"});
     RetreatLegs legs;
     legs.speed = Number(FIELD(r, rp, "speed"));
@@ -209,7 +209,7 @@ Layout ReadLayout(const Json& j) {
     if (!(legs.accel > 0.0 && legs.accel <= kMaxRetreatAccel)) {
       throw LayoutError(Sub(rp, "accel"), "is not in (0, 3.0] m/s^2");
     }
-    l.retreat_legs = legs;
+    (rp == "retreat_legs" ? l.retreat_legs : l.approach_legs) = legs;
   }
   for (const std::string k : {"path_tries", "plan_seed"}) {  // src/layout.h
     if (!j.contains(k)) continue;

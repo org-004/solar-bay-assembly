@@ -3,7 +3,9 @@
 // figures and an approach keeps leg_speed and leg_accel; the plan file names
 // them and the verifier holds a plan to the layout's. Without it everything
 // is as before: a retreat is timed as an approach, the plan file names no
-// retreat figure, and a plan that brings one is refused.
+// retreat figure, and a plan that brings one is refused. A layout's
+// approach_legs (run 118) does the same for approaches, within the same
+// bounds, and leaves a retreat's figures alone.
 
 #include <cmath>
 #include <cstdlib>
@@ -213,6 +215,70 @@ TEST(RetreatLegs, TheVerifierHoldsThePlanToTheLayout) {
   for (const std::string& f : r3.faults) {
     EXPECT_EQ(f.find("approach"), std::string::npos) << f;
   }
+}
+
+// approach_legs (src/layout.h, run 118): read within retreat_legs' bounds,
+// and the verifier holds the plan's leg figures to it.
+TEST(ApproachLegs, TheFieldIsReadBoundedAndHeldByTheVerifier) {
+  std::string error;
+  auto with = [&](const nlohmann::json& legs) {
+    nlohmann::json j = nlohmann::json::parse(ReadFile(LayoutPath(kKr20)));
+    j["approach_legs"] = legs;
+    const std::string path = Env("TEST_TMPDIR", ".") + "/" + kKr20 + ".json";
+    std::ofstream(path) << j.dump(2);
+    return LoadLayout(path, &error);
+  };
+  const auto legs = [](double speed, double accel) {
+    return nlohmann::json{{"speed", speed}, {"accel", accel}, {"basis", "test"}};
+  };
+  const std::optional<Layout> plain = LoadLayout(LayoutPath(kKr20), &error);
+  ASSERT_TRUE(plain.has_value()) << error;
+  EXPECT_FALSE(plain->approach_legs.has_value());
+  const std::optional<Layout> fast = with(legs(0.5, 3.0));
+  ASSERT_TRUE(fast.has_value()) << error;
+  ASSERT_TRUE(fast->approach_legs.has_value());
+  EXPECT_EQ(fast->approach_legs->speed, 0.5);
+  EXPECT_FALSE(fast->retreat_legs.has_value());
+  EXPECT_FALSE(with(legs(0.51, 3.0)).has_value());
+  EXPECT_NE(error.find("approach_legs.speed"), std::string::npos) << error;
+  EXPECT_FALSE(with(legs(0.5, 3.01)).has_value());
+  EXPECT_NE(error.find("approach_legs.accel"), std::string::npos) << error;
+  EXPECT_FALSE(with(nlohmann::json{{"speed", 0.5}, {"accel", 3.0}}).has_value());
+
+  const std::optional<Plan> plan =
+      PlanFromJson(ReadFile(Env("PLAN_DIR", "plans") + "/" + kKr20 + ".json"), &error);
+  ASSERT_TRUE(plan.has_value()) << error;
+  const std::string sha = Sha256OfFile(LayoutPath(kKr20));
+  VerifyOptions quick;
+  quick.schedule = false;
+  quick.edges = false;
+  const ModelPaths paths = ModelPaths::FromEnvironment();
+  const CheckReport report = CheckLayout(*plain, paths);
+  // A layout with the field and a plan timed without it.
+  Layout l = *plain;
+  l.approach_legs = RetreatLegs{0.5, 3.0, "test"};
+  const VerifyReport r1 = VerifyPlanWithReport(l, paths, *plan, sha, report, quick);
+  EXPECT_FALSE(r1.ok);
+  EXPECT_TRUE(AnyFault(r1, "the plan's figure leg_speed is 0.25, not ours, 0.5")) << Faults(r1);
+  EXPECT_TRUE(AnyFault(r1, "the plan's figure leg_accel is 1, not ours, 3")) << Faults(r1);
+  // The plan's figures agree, but its approaches were timed at the old ones;
+  // its retreats keep theirs (0.25 and 1, the default) and are not at fault.
+  Plan faster = *plan;
+  faster.figures.leg_speed = 0.5;
+  faster.figures.leg_accel = 3.0;
+  faster.figures.retreat_speed = 0.25;
+  faster.figures.retreat_accel = 1.0;
+  const VerifyReport r2 = VerifyPlanWithReport(l, paths, faster, sha, report, quick);
+  EXPECT_FALSE(AnyFault(r2, "leg_speed")) << Faults(r2);
+  EXPECT_FALSE(AnyFault(r2, "retreat")) << Faults(r2);
+  EXPECT_TRUE(AnyFault(r2, "approach")) << Faults(r2);
+  // The plan file names the retreat's figures, which now differ from the legs'.
+  const std::string text = PlanToJson(faster);
+  EXPECT_NE(text.find("\"retreat_speed\":0.25,\"retreat_accel\":1,"), std::string::npos);
+  const std::optional<Plan> back = PlanFromJson(text, &error);
+  ASSERT_TRUE(back.has_value()) << error;
+  EXPECT_EQ(back->figures.leg_speed, 0.5);
+  EXPECT_EQ(back->figures.retreat_speed, 0.25);
 }
 
 }  // namespace
