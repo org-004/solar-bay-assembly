@@ -21,8 +21,14 @@ Adaptations (each a candidate of its own when it changes the cell):
   ways      tubes_in -Y with bays_out +Y: the stages run the other way
             (ways.py, run 122); +Y/+Y and -Y/-Y have no held construction
             (ways.SHARED_END)
+  beams     arms sharing a beam (run 106's KR 210s) folded into one arm with
+            both tools where the set does not list shares_beam_with (run 132)
+  pallet    60 mm further out on run 106's KR 210 cells above 5 degrees
+            of joint margin (run 132, as run 101's 10-degree cell)
 Not adapted (the set stays open with the field named): port sides other than
-those of moves.py and ways.py, the tube's rack, staging off, more arms than max_arms, a pin arm the set does not list
+those of moves.py and ways.py, the tube's rack, staging off (run 132: not
+found, the end rails 0.19 to 0.37 m beyond the module arm's reach), more arms
+than max_arms, a pin arm the set does not list other than by the KR 210 cells
 (README.md gives the trials that failed).
 
 Proven infeasible (verdict "infeasible", rule named), library layout-gen:
@@ -55,11 +61,22 @@ CATALOGUE = os.path.join(HERE, "templates.json")
 # -> KR 210 on its side (run 106's arm, SIDE_ARM) passes with pins moved to the
 # far side (run 113).
 # The pin arm has none: a KR 10 cannot carry the pin tool (8.5 kg on 5 kg), a
-# ur10e left one hole row 27 to 280 mm short in 3 placements, and a KR 210
-# alone is open (run 101, 14 placements).
+# ur10e left one hole row 27 to 280 mm short in 3 placements, and a KR 210 in
+# the KR 20's place is open (run 101, 14 placements). A KR 210 pin arm comes
+# with run 106's KR 210 cells (templates marked last): run 132 showed them at
+# 8 and 10 degrees (963 rows each, pallet 60 mm out, PALLET_OUT_M), folded
+# into one arm doing pins and bolts where the set does not list
+# shares_beam_with (moves.unshare_beams, 956 rows), with pins across the gap
+# (moves._pins_across) and rails -Y (cs_014: 956 rows, 777.2 s).
 SUBSTITUTES = {
     "bolt_arm": ["ur10e", "kr210_r2700_2"],
 }
+
+# Run 101's 10-degree cell moved the pallet from 3.15 to 3.21 m (module_take
+# 0's retreat unreached at 375 of 400 mm with the joints 10 degrees off their
+# stops); run 106's KR 210 cells need the same above 5 degrees (run 132: at 10
+# degrees that row and 8 gap rows fail without it, at 8 degrees 3 gap rows).
+PALLET_OUT_M = 0.06
 
 # The KR 210 bolt arm is not the same arm in the same place: it is run 106's,
 # on its side on a riser at rack a's -X edge (lg_witness_kr210_only), which
@@ -209,6 +226,14 @@ def candidates(cs):
         base = write_figures(raw, cs)
         notes = strip_options(base, cs["options"])
         cell = []
+        if "shares_beam_with" not in cs["options"]:
+            folded = moves.unshare_beams(base)
+            if folded is not None:
+                base = folded
+                cell.append("unshared")
+        if t.get("last") and cs["margins"]["joint_margin_deg"] > t["joint_margin_deg"] + 1e-9:
+            if moves.pallet_out(base, PALLET_OUT_M):
+                cell.append("pallet+%.0fmm" % (PALLET_OUT_M * 1000.0))
         d = moves.shift_gap(base, gap_from)
         if d:
             cell.append("gap%+.1fmm" % (d * 1000.0))
