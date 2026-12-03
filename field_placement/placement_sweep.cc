@@ -440,13 +440,20 @@ int main(int argc, char** argv) {
     else if (a == "--tyre-k" && more) rs.model.tyre_stiffness = RealArg(args[++i]) * 1e3;
     else if (a == "--tyre-zeta" && more) rs.model.tyre_zeta = RealArg(args[++i]);
     else if (a == "--shaper-hz" && more) {  // bay,overhang,roll,pitch (Hz)
-      fp::ShaperModes& sm = rs.shaper_modes;
-      if (std::sscanf(args[++i].c_str(), "%lf,%lf,%lf,%lf", &sm.bay_hz, &sm.overhang_hz, &sm.roll_hz,
-                      &sm.pitch_hz) != 4 || sm.bay_hz <= 0 || sm.overhang_hz <= 0 || sm.roll_hz <= 0 ||
-          sm.pitch_hz <= 0) {
+      std::vector<double> hz;
+      std::string list = args[++i] + ",";
+      for (size_t at = list.find(','); at != std::string::npos; at = list.find(',')) {
+        hz.push_back(RealArg(list.substr(0, at)));
+        list.erase(0, at + 1);
+      }
+      if (hz.size() != 4 || *std::min_element(hz.begin(), hz.end()) <= 0) {
         std::fprintf(stderr, "placement_sweep: --shaper-hz wants four frequencies BAY,OVERHANG,ROLL,PITCH\n");
         return 2;
       }
+      rs.shaper_modes.bay_hz = hz[0];
+      rs.shaper_modes.overhang_hz = hz[1];
+      rs.shaper_modes.roll_hz = hz[2];
+      rs.shaper_modes.pitch_hz = hz[3];
     }
     else if (a == "--shaper-zeta" && more) rs.shaper_modes.tyre_zeta = RealArg(args[++i]);
     else if (a == "--trace") rs.trace = true;

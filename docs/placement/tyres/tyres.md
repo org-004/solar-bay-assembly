@@ -84,7 +84,7 @@ still and are not in the range (the field is soil).
 
 ## R2: the portal's modes at those tyres (`--modes`, ring-downs, Hz)
 
-`placement_sweep --modes --tyre-k K --tyre-zeta Z`; outputs in `out/modes_*.txt`.
+`placement_sweep --modes --tyre-k K --tyre-zeta Z`; outputs in docs/placement/tyres/out/modes_K.txt.
 
 | tyres (per wheel) | roll | pitch | bounce | overhangs opposite | bay bending |
 |---|---|---|---|---|---|
@@ -103,7 +103,7 @@ bending (6.42 Hz).
    tyres (`--shaper-hz BAY,OVERHANG,ROLL,PITCH`, printed by `--modes`), and the portal's two
    shapers take the tyres' ζ (`--shaper-zeta`). Not retuning is unfair and breaks a limit: at
    300 kN/m with run 117's frequencies the zero-error seat peaks at 1,508 N
-   (`out/baseline_300_unretuned.txt`).
+   (`docs/placement/tyres/out/baseline_300_unretuned.txt`).
 2. **Which axis is shaped for which mode (`kAxisModes`).** Run 117 chose its table on 40 draws at
    100 kN/m. With it and the new frequencies, 300 and 500 kN/m leave a lightly damped ring of
    about 2.3 Hz (ζ about 0.02, the bay's) in the end's X and Z through P3 in some draws (`--draw
@@ -135,7 +135,7 @@ Nothing else in the controller changed.
 
 High is the worse of low and high: with 117's table low (150 kN/m) holds every limit and is
 faster than the guess in every figure (40 draws: 4.182 / 4.716 / 4.940 s; axial 1,397 N, Z3
-2,887 N; `out/sweep40_150.txt`), while high breaks the axial limit in 7 of 40 draws and Z3 in one.
+2,887 N; `docs/placement/tyres/out/sweep40_150.txt`), while high breaks the axial limit in 7 of 40 draws and Z3 in one.
 
 ### Zero errors (`--baseline`, c 1 mm, 3 mm lead-in, latch), s
 
@@ -196,7 +196,7 @@ change. Land it after task 127, and re-judge 127's P6 on it.
 
 ## R5: run 123's breakdown at the published tyres
 
-The binding mode moves a lot (2.66 to 4.54 Hz). Of `docs/placement/floor/floor.md` (branch
+The binding mode moves a lot (2.66 to 4.54 Hz). Of docs/placement/floor/floor.md (branch
 `org/123-where-the-last-1-75-s-of`):
 
 - **P3's per-axis shaper tails (0.43 s in 123)** change: 0.426 s (Z, yaw, pitch) at the guess;
