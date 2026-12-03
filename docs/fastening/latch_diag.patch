@@ -1,0 +1,62 @@
+diff --git a/field_placement/placement_run.cc b/field_placement/placement_run.cc
+index f8120c0..c1033ab 100644
+--- a/field_placement/placement_run.cc
++++ b/field_placement/placement_run.cc
+@@ -1,4 +1,5 @@
+ // The placement run in MuJoCo, its sensors and its gates; see placement_run.h.
++#include <cstdlib>
+ #include "field_placement/placement_run.h"
+ 
+ #include <algorithm>
+@@ -200,6 +201,7 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
+   const double dt = m->opt.timestep;
+   const int frame_steps = static_cast<int>(std::lround(kFramePeriod / dt));
+   double t_release = -1;
++  double diag_cam_axial = 0, diag_p6_far_axial = 0, diag_p6_gap = 0, diag_p6_roll = 0, diag_p7_lo = 0, diag_p7_hi = 0, diag_p7_rlo = 0, diag_p7_rhi = 0, diag_end_gap = 0, diag_end_roll = 0;
+   double lo_bay[2] = {1e9, 1e9}, hi_bay[2] = {-1e9, -1e9}, lo_roll = 1e9, hi_roll = -1e9;
+   double lo_pitch = 1e9, hi_pitch = -1e9;
+   const int j_pitch = Id(m, mjOBJ_JOINT, "tyre_pitch");
+@@ -269,6 +271,20 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
+     // The inclinometer: the portal's attitude since the arrival, sigma 0.01 mrad.
+     reading.portal_pitch = d->sensordata[a_pitch] - pitch_arrival + 1e-5 * normal(noise);
+     reading.portal_roll = d->sensordata[a_roll] - roll_arrival + 1e-5 * normal(noise);
++    {  // run 112 diagnostic (LATCH_DIAG): the bottom hole pair's axial and roll offsets in P6/P7
++      static const bool on = std::getenv("LATCH_DIAG") != nullptr;
++      if (on && t_release < 0 && (controller.phase() == 6 || controller.phase() == 7 || controller.phase() >= 8)) {
++        const Mat3 re = SiteRot(d, s_end), rs = SiteRot(d, s_shoulder);
++        const Vec3 e = SitePos(d, s_end), sh = SitePos(d, s_shoulder);
++        const Vec3 bot = e + re * Vec3{0, 0, -kTubeRadius};
++        const double gb = (Transpose(rs) * (bot - sh)).y;
++        const Mat3 rel = Transpose(re) * SiteRot(d, s_neck);
++        const double rl = std::atan2(-rel[2][0], rel[0][0]);
++        if (controller.phase() == 6) { diag_p6_gap = gb; diag_p6_roll = rl; diag_p7_lo = 1e9; diag_p7_hi = -1e9; diag_p7_rlo = 1e9; diag_p7_rhi = -1e9; }
++        else { diag_p7_lo = std::min(diag_p7_lo, gb); diag_p7_hi = std::max(diag_p7_hi, gb);
++               diag_p7_rlo = std::min(diag_p7_rlo, rl); diag_p7_rhi = std::max(diag_p7_rhi, rl); diag_end_gap = gb; diag_end_roll = rl; }
++      }
++    }
+     const auto ctrl = controller.Step(t, delivered, reading);
+     if (controller.failed()) break;
+     for (int a = 0; a < kAxes; ++a) d->ctrl[a] = ctrl[a];
+@@ -356,6 +372,11 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
+       out.peak_axial_gap_mm =
+           -1e3 * (Transpose(SiteRot(d, s_end)) * (SitePos(d, s_shoulder) - SitePos(d, s_end))).y;
+     }
++    if (controller.phase() == 6 && t_release < 0) {  // run 112: net axial where the latch is cammed (face 40-60 mm out) and over P6
++      const double fg = -1e3 * (Transpose(SiteRot(d, s_end)) * (SitePos(d, s_shoulder) - SitePos(d, s_end))).y;
++      if (std::abs(fg) >= 40 && std::abs(fg) <= 60) diag_cam_axial = std::max(diag_cam_axial, std::abs(net_axial));
++      if (std::abs(fg) > 2) diag_p6_far_axial = std::max(diag_p6_far_axial, std::abs(net_axial));
++    }
+     // Truth: residual vibration after P2's command ends.
+     const double from = controller.coarse_command_end();
+     if (from >= 0 && t >= from && t < from + kResidualWindow) {
+@@ -383,6 +404,10 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
+   if (hi_roll > lo_roll) out.portal_residual_mm = 500 * (hi_roll - lo_roll) * joint_height;
+   if (hi_pitch > lo_pitch) out.pitch_residual_mm = 500 * (hi_pitch - lo_pitch) * kBayLength / 2.0;
+ 
++  if (std::getenv("LATCH_DIAG") != nullptr)
++    std::fprintf(stderr, "LATCH end-P6 bottom gap %.4f mm roll %.5f deg; P7..release bottom gap %.4f..%.4f mm roll %.5f..%.5f deg; at release %.4f mm %.5f deg; P6 axial face 40-60 mm %.0f N, face >2 mm %.0f N\n",
++                 diag_p6_gap * 1e3, diag_p6_roll / kDeg, diag_p7_lo * 1e3, diag_p7_hi * 1e3, diag_p7_rlo / kDeg, diag_p7_rhi / kDeg,
++                 diag_end_gap * 1e3, diag_end_roll / kDeg, diag_cam_axial, diag_p6_far_axial);
+   // Gates.
+   const JointState after = MeasureJoint(d, s_end, s_shoulder, s_neck);
+   out.face_gap_mm = 1e3 * std::max(at_fastening.gap_min, after.gap_min);

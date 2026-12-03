@@ -1,0 +1,58 @@
+== Route 1: spring latch, external, on the new bay's plain end, pin up into the placed neck's bottom hole
+hole 13.87-14.76 mm (pub); pin 12.0 mm (pub size), tip 8.0 mm (ours)
+
+-- projection and engagement depth (der)
+free projection into the plain end's bore <= w + c/2 - delta = 3.0 + 0.5 - 0.5 = 3.0 mm
+  c 0.5 mm: in P6 (coaxial, bottom gap c/2) 2.8 mm into the neck wall; seated (bottom gap c) 2.5 mm of 3
+  c 1.0 mm: in P6 (coaxial, bottom gap c/2) 2.5 mm into the neck wall; seated (bottom gap c) 2.0 mm of 3
+  c 2.0 mm: in P6 (coaxial, bottom gap c/2) 2.0 mm into the neck wall; seated (bottom gap c) 1.0 mm of 3
+  c 2.5 mm: in P6 (coaxial, bottom gap c/2) 1.8 mm into the neck wall; seated (bottom gap c) 0.5 mm of 3
+
+-- engagement window at the end of P6 (der): the pin's body enters both holes if their offset <= h - d
+  worst holes: window 1.87 mm = roll 1.73 deg
+  nominal: window 2.31 mm = roll 2.14 deg
+  largest: window 2.76 mm = roll 2.55 deg
+  a BOM body (109: worst 0.05, nominal 0.69 mm) passes only where the latch has 1.44-1.82 mm more: wherever a rivet goes in, the latch engages
+  simulated at the end of P6 (200 draws): axial 0.110 mm, roll 0.048 deg = 0.052 mm; combined 0.122 mm -> margin 1.75 mm (worst holes)
+  during P7 the pair moves 0.113 mm axially and 0.055 deg (0.060 mm): inside the play, the pin is not loaded
+  tip capture (h - tip)/2 = 2.93 mm: the pin starts to enter this far before the shoulder
+
+-- force added to insertion (der)
+spring 45-110 N over 10 mm (pub): 6.5 N/mm; depressed 3 mm: 64.5 N
+cam on the 30 deg lead-in, mu 0.3, guide mu 0.3: axial 100 N while the neck's tip passes the pin (face 40-60 mm from the shoulder for a hole mid-overlap)
+  sim net axial there (200 draws, max): 904 N -> 1004 N of 1500 (margin 496 N)
+sliding on the neck afterwards: 19 N; at the shoulder (P6.1 peak 1391 N) the pin is normally already in the hole (0 N, its chamfer pulls toward seat); worst, still sliding: 1410 N of 1500 (margin 90 N)
+snap: 3 mm under 45 N with 60 g moving: 2.8 ms
+
+-- what it holds (der)
+pin shear 33.9 kN; bearing 2.4 d t Fu: neck at 2.0 mm engagement 23.0 kN, plain end 34.6 kN -> nominal 23.0 kN, allowable (/2) 11.5 kN
+pin bending at the allowable, lever 3.5 mm: 238 MPa
+play after engagement +-1.87 to +-2.76 mm = +-1.73 to +-2.55 deg; gravity at the play's end 18 N m (415 N m/rad)
+  play against a drift pin's ~3 mm pull for the crew's other holes: margin 0.24 mm (largest holes)
+  roll nominal: 1428 N m -> wind to 17.7 m/s (wind ~ v^2, 112 N m at 5 m/s; less gravity at full play, saddle friction 75 N m not counted); axial 23.0 kN = x39 the 597 N pull
+  roll allowable: 714 N m -> wind to 12.5 m/s (wind ~ v^2, 112 N m at 5 m/s; less gravity at full play, saddle friction 75 N m not counted); axial 11.5 kN = x19 the 597 N pull
+  roll x6.4 the 5 m/s wind at the allowable
+
+-- seconds before release (der)
+snap 2.8 ms inside P6; check the knob's drop on the joint camera 0.03 s, run inside P7 (shortest P7 over draws 1.002 s) -> 0.00 s on the critical path; 0.03 s if the check must follow P7
+
+-- costs outside the measure (R2)
+cell, arm fits it: pick 1.0 + move 1.0 + locate_pin 1.5 + close_band 1.0 + retract 0.8 = 5.3 s per bay (ours)
+  latch $80.79 + band $20 = $101; per bay over 100 uses with 2% lost: $3.02; single-use $101
+  latch $113.11 + band $20 = $133; per bay over 100 uses with 2% lost: $3.99; single-use $133
+crew removes it: 10 s; then sets the freed bottom hole's BOM (the 6th): +15 s; together +25 s per bay against 1,629-3,656 man-s a tube today: 0.7%-1.5%
+
+== Route 2: run 109's rivet overlapped
+2624 area 4.67 in^2; 940 69 in^3/min at 5,000 psi -> 0.247 in/s, pull 2.02 s (109: 2.0)
+918 462 in^3/min per tool (if at pull pressure; not published) -> 1.65 in/s, pull 0.30 s; hydraulic power 5.0 kW at 5700 psi
+  approach                     0.5 s  seated? no; overlaps P6 (shortest 1.532 s) -> 0.00 s left
+  present                      1.0 s  seated? holes aligned axially (end of P6), not seated; overlaps P7 (shortest 1.002 s) -> 0.00 s left
+  set: pull to pintail break   2.0 s  seated? yes: the bulb clamps the seated stack; critical -> 2.00 s
+  set: tool return             0.5 s  seated? no: the joint holds at pintail break; runs after release -> 0.00 s
+  retract                      0.3 s  seated? no; runs after release -> 0.00 s
+critical path, 940: 2.00 s (was 4.3); 918: 0.30 s; run 109's set range 2.0-3.9 s gives pull 1.5-3.4 s
+present during P7 needs the pair within the BOM allowance: moves 0.113 mm against 0.05 mm worst / 0.69 mm nominal
+
+== Totals before release (der)
+run 108 baseline 4.912 s + latch 0.00 (check inside P7) = 4.91 s; + 0.03 if after P7 = 4.94 s
+run 108 baseline + rivet overlapped: 940 6.91 s; 918 5.22 s; run 109 serial 9.21 s

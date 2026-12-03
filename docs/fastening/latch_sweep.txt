@@ -1,0 +1,407 @@
+# run 112: LATCH_DIAG=1 placement_sweep --sweep 200 --each (seed 1, c 1 mm, lead-in 3 mm, shaped), model 41986be + latch_diag.patch
+sweep: seed 1, draws 200, c 1.0 mm, lead-in 3.0 mm, shaped moves, stabilised in P6 only (run 104)
+counted 200 of 200: success 100.0 %
+seconds per bay placed (arrival to release; +2.0 s rivet not simulated): median 4.836 p95 6.970 max 8.420
+joint (counted): tilt median 0.620 max 0.624 deg; hole spread 90 deg from contact median 0.671 max 0.701 mm; penetration max (all) 0.037 mm (limit c/4 0.250) in P7.1 (draw 11)
+net axial joint force, arrival to release (all draws): median 1192 p99 1391 max 1391 N (limit 1500) in P7 step 2 (draw 98); run 104's single-contact figure in P6 max 605 N
+# per draw: draw line (stdout) then LATCH line (stderr, same order not guaranteed)
+draw 0: counts 4.858 s gate '' bay 0.138 portal 0.038 mm, axial 1040 N P72 at 0.7 mm, Z 2444 2557 N; P1-P7 0.060 0.631 1.078 0.060 0.000 1.735 1.293
+draw 1: counts 4.854 s gate '' bay 0.427 portal 0.054 mm, axial 1282 N P72 at 0.7 mm, Z 2429 2499 N; P1-P7 0.060 0.529 1.070 0.060 0.000 1.728 1.405
+draw 2: counts 4.659 s gate '' bay 0.128 portal 0.019 mm, axial 977 N P72 at 0.7 mm, Z 2432 2683 N; P1-P7 0.060 0.663 1.077 0.060 0.000 1.709 1.089
+draw 3: counts 4.848 s gate '' bay 0.273 portal 0.028 mm, axial 1214 N P72 at 0.7 mm, Z 2359 2533 N; P1-P7 0.060 0.556 1.073 0.060 0.000 1.737 1.360
+draw 4: counts 4.616 s gate '' bay 0.161 portal 0.050 mm, axial 970 N P72 at 0.7 mm, Z 2407 2621 N; P1-P7 0.060 0.639 1.070 0.060 0.000 1.704 1.081
+draw 5: counts 4.597 s gate '' bay 0.314 portal 0.014 mm, axial 1039 N P72 at 0.7 mm, Z 2396 2591 N; P1-P7 0.060 0.492 1.208 0.060 0.000 1.532 1.244
+draw 6: counts 4.848 s gate '' bay 0.150 portal 0.029 mm, axial 1294 N P72 at 0.7 mm, Z 2447 2553 N; P1-P7 0.060 0.628 1.072 0.060 0.000 1.716 1.311
+draw 7: counts 4.911 s gate '' bay 0.223 portal 0.033 mm, axial 1165 N P61 at 0.0 mm, Z 2489 2517 N; P1-P7 0.060 0.554 1.155 0.060 0.000 1.717 1.364
+draw 8: counts 4.758 s gate '' bay 0.235 portal 0.012 mm, axial 1140 N P61 at 0.0 mm, Z 2383 2603 N; P1-P7 0.060 0.565 1.075 0.060 0.000 1.729 1.269
+draw 9: counts 4.677 s gate '' bay 0.423 portal 0.039 mm, axial 1034 N P72 at 0.7 mm, Z 2393 2589 N; P1-P7 0.060 0.467 1.072 0.060 0.000 1.745 1.271
+draw 10: counts 4.462 s gate '' bay 0.246 portal 0.033 mm, axial 1086 N P72 at 0.7 mm, Z 2374 2615 N; P1-P7 0.060 0.539 1.071 0.060 0.000 1.717 1.014
+draw 11: counts 4.894 s gate '' bay 0.194 portal 0.010 mm, axial 1142 N P61 at 0.0 mm, Z 2430 2519 N; P1-P7 0.060 0.614 1.075 0.060 0.000 1.728 1.355
+draw 12: counts 5.755 s gate '' bay 0.255 portal 0.042 mm, axial 1276 N P72 at 0.7 mm, Z 2384 2497 N; P1-P7 0.060 1.289 1.221 0.060 0.001 1.717 1.408
+draw 13: counts 4.889 s gate '' bay 0.244 portal 0.009 mm, axial 1314 N P72 at 0.7 mm, Z 2409 2519 N; P1-P7 0.060 0.512 1.177 0.060 0.000 1.714 1.364
+draw 14: counts 7.351 s gate '' bay 0.401 portal 0.069 mm, axial 1259 N P72 at 0.7 mm, Z 2393 2497 N; P1-P7 0.060 0.501 1.198 0.060 2.420 1.720 1.391
+draw 15: counts 4.784 s gate '' bay 0.111 portal 0.061 mm, axial 1099 N P61 at 0.0 mm, Z 2446 2605 N; P1-P7 0.060 0.637 1.073 0.060 0.000 1.719 1.234
+draw 16: counts 4.518 s gate '' bay 0.383 portal 0.039 mm, axial 1103 N P61 at 0.0 mm, Z 2352 2648 N; P1-P7 0.060 0.531 1.078 0.060 0.000 1.723 1.064
+draw 17: counts 4.980 s gate '' bay 0.152 portal 0.003 mm, axial 1171 N P72 at 0.7 mm, Z 2428 2485 N; P1-P7 0.060 0.621 1.078 0.060 0.000 1.711 1.448
+draw 18: counts 4.920 s gate '' bay 0.166 portal 0.040 mm, axial 1284 N P72 at 0.7 mm, Z 2369 2504 N; P1-P7 0.060 0.616 1.074 0.060 0.000 1.714 1.396
+draw 19: counts 4.746 s gate '' bay 0.245 portal 0.036 mm, axial 1170 N P61 at 0.0 mm, Z 2406 2599 N; P1-P7 0.060 0.550 1.080 0.060 0.000 1.738 1.257
+draw 20: counts 4.993 s gate '' bay 0.129 portal 0.021 mm, axial 1258 N P72 at 0.7 mm, Z 2446 2483 N; P1-P7 0.060 0.670 1.080 0.060 0.000 1.718 1.404
+draw 21: counts 4.729 s gate '' bay 0.402 portal 0.039 mm, axial 1069 N P61 at 0.0 mm, Z 2343 2568 N; P1-P7 0.060 0.492 1.077 0.060 0.000 1.737 1.301
+draw 22: counts 4.884 s gate '' bay 0.162 portal 0.008 mm, axial 1292 N P72 at 0.7 mm, Z 2448 2528 N; P1-P7 0.060 0.622 1.077 0.060 0.000 1.712 1.351
+draw 23: counts 4.808 s gate '' bay 0.171 portal 0.017 mm, axial 1149 N P61 at 0.0 mm, Z 2343 2598 N; P1-P7 0.060 0.623 1.077 0.060 0.000 1.723 1.264
+draw 24: counts 4.670 s gate '' bay 0.315 portal 0.059 mm, axial 1052 N P61 at 0.0 mm, Z 2427 2649 N; P1-P7 0.060 0.562 1.077 0.060 0.000 1.719 1.191
+draw 25: counts 4.737 s gate '' bay 0.255 portal 0.009 mm, axial 1182 N P61 at 0.0 mm, Z 2375 2603 N; P1-P7 0.060 0.562 1.077 0.060 0.000 1.719 1.258
+draw 26: counts 4.880 s gate '' bay 0.262 portal 0.033 mm, axial 1081 N P61 at 0.0 mm, Z 2399 2518 N; P1-P7 0.060 0.556 1.124 0.060 0.000 1.721 1.358
+draw 27: counts 4.441 s gate '' bay 0.244 portal 0.022 mm, axial 1307 N P71 at 0.0 mm, Z 2359 2682 N; P1-P7 0.060 0.445 1.075 0.060 0.000 1.696 1.104
+draw 28: counts 4.619 s gate '' bay 0.195 portal 0.043 mm, axial 987 N P72 at 0.7 mm, Z 2403 2669 N; P1-P7 0.060 0.573 1.077 0.060 0.000 1.715 1.133
+draw 29: counts 4.766 s gate '' bay 0.367 portal 0.041 mm, axial 1257 N P72 at 0.7 mm, Z 2487 2561 N; P1-P7 0.060 0.559 1.071 0.060 0.000 1.730 1.285
+draw 30: counts 4.884 s gate '' bay 0.116 portal 0.019 mm, axial 1215 N P72 at 0.7 mm, Z 2437 2571 N; P1-P7 0.060 0.681 1.079 0.060 0.000 1.721 1.282
+draw 31: counts 4.509 s gate '' bay 0.147 portal 0.009 mm, axial 1209 N P71 at -0.0 mm, Z 2412 2702 N; P1-P7 0.060 0.540 1.080 0.060 0.000 1.707 1.062
+draw 32: counts 4.867 s gate '' bay 0.132 portal 0.059 mm, axial 1233 N P72 at 0.7 mm, Z 2504 2559 N; P1-P7 0.060 0.651 1.078 0.060 0.000 1.714 1.302
+draw 33: counts 4.826 s gate '' bay 0.339 portal 0.038 mm, axial 1273 N P72 at 0.7 mm, Z 2424 2544 N; P1-P7 0.060 0.452 1.178 0.060 0.000 1.731 1.344
+draw 34: counts 4.967 s gate '' bay 0.132 portal 0.038 mm, axial 1253 N P72 at 0.7 mm, Z 2420 2514 N; P1-P7 0.060 0.706 1.074 0.060 0.000 1.712 1.354
+draw 35: counts 4.925 s gate '' bay 0.191 portal 0.013 mm, axial 1273 N P72 at 0.7 mm, Z 2417 2508 N; P1-P7 0.060 0.619 1.071 0.060 0.000 1.726 1.389
+draw 36: counts 4.866 s gate '' bay 0.437 portal 0.039 mm, axial 1192 N P72 at 0.7 mm, Z 2384 2523 N; P1-P7 0.060 0.520 1.159 0.060 0.000 1.718 1.347
+draw 37: counts 4.917 s gate '' bay 0.130 portal 0.058 mm, axial 1248 N P72 at 0.7 mm, Z 2386 2529 N; P1-P7 0.060 0.668 1.071 0.060 0.000 1.721 1.335
+draw 38: counts 4.886 s gate '' bay 0.321 portal 0.040 mm, axial 1336 N P72 at 0.7 mm, Z 2411 2513 N; P1-P7 0.060 0.477 1.212 0.060 0.000 1.711 1.365
+draw 39: counts 4.810 s gate '' bay 0.205 portal 0.029 mm, axial 1279 N P72 at 0.7 mm, Z 2422 2554 N; P1-P7 0.060 0.580 1.079 0.060 0.000 1.723 1.306
+draw 40: counts 4.566 s gate '' bay 0.176 portal 0.010 mm, axial 1021 N P61 at 0.0 mm, Z 2399 2655 N; P1-P7 0.060 0.591 1.079 0.060 0.000 1.705 1.070
+draw 41: counts 4.836 s gate '' bay 0.174 portal 0.027 mm, axial 1214 N P61 at 0.0 mm, Z 2391 2563 N; P1-P7 0.060 0.619 1.070 0.060 0.000 1.730 1.295
+draw 42: counts 4.789 s gate '' bay 0.144 portal 0.040 mm, axial 1048 N P61 at 0.0 mm, Z 2461 2623 N; P1-P7 0.060 0.632 1.078 0.060 0.000 1.731 1.227
+draw 43: counts 4.653 s gate '' bay 0.192 portal 0.023 mm, axial 1087 N P61 at 0.0 mm, Z 2400 2633 N; P1-P7 0.060 0.578 1.071 0.060 0.000 1.714 1.168
+draw 44: counts 4.637 s gate '' bay 0.103 portal 0.016 mm, axial 984 N P61 at 0.1 mm, Z 2381 2670 N; P1-P7 0.060 0.676 1.073 0.060 0.000 1.686 1.080
+draw 45: counts 4.865 s gate '' bay 0.185 portal 0.014 mm, axial 1309 N P72 at 0.7 mm, Z 2358 2509 N; P1-P7 0.060 0.594 1.076 0.060 0.000 1.713 1.362
+draw 46: counts 4.924 s gate '' bay 0.115 portal 0.056 mm, axial 1068 N P72 at 0.7 mm, Z 2395 2534 N; P1-P7 0.060 0.661 1.079 0.060 0.000 1.727 1.337
+draw 47: counts 5.370 s gate '' bay 0.368 portal 0.022 mm, axial 1010 N P72 at 0.7 mm, Z 2462 2674 N; P1-P7 0.060 1.337 1.073 0.060 0.001 1.711 1.129
+draw 48: counts 4.540 s gate '' bay 0.200 portal 0.016 mm, axial 1002 N P72 at 0.7 mm, Z 2483 2651 N; P1-P7 0.060 0.563 1.077 0.060 0.000 1.709 1.071
+draw 49: counts 5.408 s gate '' bay 0.280 portal 0.005 mm, axial 1205 N P72 at 0.7 mm, Z 2426 2476 N; P1-P7 0.060 0.493 1.647 0.060 0.001 1.711 1.437
+draw 50: counts 4.688 s gate '' bay 0.294 portal 0.030 mm, axial 1197 N P61 at 0.0 mm, Z 2371 2639 N; P1-P7 0.060 0.538 1.142 0.060 0.000 1.721 1.166
+draw 51: counts 4.970 s gate '' bay 0.177 portal 0.041 mm, axial 1224 N P72 at 0.7 mm, Z 2381 2494 N; P1-P7 0.060 0.633 1.076 0.060 0.000 1.723 1.417
+draw 52: counts 4.730 s gate '' bay 0.202 portal 0.018 mm, axial 1224 N P61 at -0.0 mm, Z 2413 2639 N; P1-P7 0.060 0.563 1.077 0.060 0.000 1.739 1.230
+draw 53: counts 4.874 s gate '' bay 0.208 portal 0.044 mm, axial 1249 N P61 at 0.0 mm, Z 2408 2511 N; P1-P7 0.060 0.592 1.078 0.060 0.000 1.717 1.367
+draw 54: counts 4.784 s gate '' bay 0.272 portal 0.037 mm, axial 1282 N P72 at 0.7 mm, Z 2400 2559 N; P1-P7 0.060 0.558 1.071 0.060 0.000 1.725 1.308
+draw 55: counts 4.440 s gate '' bay 0.262 portal 0.025 mm, axial 977 N P72 at 0.7 mm, Z 2401 2593 N; P1-P7 0.060 0.510 1.080 0.060 0.000 1.727 1.002
+draw 56: counts 5.648 s gate '' bay 0.323 portal 0.030 mm, axial 967 N P72 at 0.7 mm, Z 2383 2644 N; P1-P7 0.060 0.426 1.074 0.060 1.220 1.734 1.074
+draw 57: counts 4.806 s gate '' bay 0.422 portal 0.037 mm, axial 1196 N P72 at 0.7 mm, Z 2415 2567 N; P1-P7 0.060 0.498 1.182 0.060 0.000 1.722 1.283
+draw 58: counts 4.687 s gate '' bay 0.148 portal 0.048 mm, axial 1156 N P61 at 0.0 mm, Z 2422 2651 N; P1-P7 0.060 0.600 1.079 0.060 0.000 1.707 1.179
+draw 59: counts 4.708 s gate '' bay 0.155 portal 0.010 mm, axial 1234 N P61 at 0.0 mm, Z 2372 2645 N; P1-P7 0.060 0.618 1.071 0.060 0.000 1.728 1.169
+draw 60: counts 4.930 s gate '' bay 0.220 portal 0.047 mm, axial 1256 N P72 at 0.7 mm, Z 2373 2494 N; P1-P7 0.060 0.590 1.079 0.060 0.000 1.720 1.419
+draw 61: counts 4.908 s gate '' bay 0.189 portal 0.010 mm, axial 1309 N P72 at 0.7 mm, Z 2468 2550 N; P1-P7 0.060 0.629 1.071 0.060 0.000 1.727 1.361
+draw 62: counts 4.860 s gate '' bay 0.201 portal 0.011 mm, axial 1180 N P72 at 0.7 mm, Z 2436 2533 N; P1-P7 0.060 0.601 1.079 0.060 0.000 1.723 1.336
+draw 63: counts 4.911 s gate '' bay 0.105 portal 0.023 mm, axial 1279 N P72 at 0.7 mm, Z 2390 2524 N; P1-P7 0.060 0.666 1.073 0.060 0.000 1.716 1.335
+draw 64: counts 5.017 s gate '' bay 0.103 portal 0.065 mm, axial 1188 N P61 at 0.0 mm, Z 2428 2495 N; P1-P7 0.060 0.703 1.077 0.060 0.000 1.716 1.400
+draw 65: counts 4.925 s gate '' bay 0.251 portal 0.005 mm, axial 1356 N P72 at 0.7 mm, Z 2428 2507 N; P1-P7 0.060 0.507 1.183 0.060 0.000 1.719 1.395
+draw 66: counts 4.812 s gate '' bay 0.179 portal 0.029 mm, axial 1198 N P61 at 0.0 mm, Z 2422 2580 N; P1-P7 0.060 0.611 1.078 0.060 0.000 1.726 1.276
+draw 67: counts 4.802 s gate '' bay 0.257 portal 0.008 mm, axial 1163 N P61 at 0.0 mm, Z 2395 2604 N; P1-P7 0.060 0.544 1.135 0.060 0.000 1.731 1.270
+draw 68: counts 4.545 s gate '' bay 0.301 portal 0.004 mm, axial 1022 N P61 at 0.0 mm, Z 2405 2611 N; P1-P7 0.060 0.514 1.176 0.060 0.000 1.537 1.197
+draw 69: counts 4.853 s gate '' bay 0.239 portal 0.012 mm, axial 1258 N P72 at 0.7 mm, Z 2382 2533 N; P1-P7 0.060 0.506 1.174 0.060 0.000 1.716 1.336
+draw 70: counts 4.775 s gate '' bay 0.142 portal 0.003 mm, axial 1157 N P61 at 0.0 mm, Z 2377 2635 N; P1-P7 0.060 0.644 1.075 0.060 0.000 1.733 1.201
+draw 71: counts 4.860 s gate '' bay 0.119 portal 0.011 mm, axial 1169 N P61 at 0.0 mm, Z 2388 2610 N; P1-P7 0.060 0.677 1.073 0.060 0.000 1.731 1.258
+draw 72: counts 4.591 s gate '' bay 0.111 portal 0.025 mm, axial 1197 N P71 at 0.0 mm, Z 2383 2706 N; P1-P7 0.060 0.631 1.079 0.060 0.000 1.700 1.060
+draw 73: counts 4.814 s gate '' bay 0.220 portal 0.007 mm, axial 1263 N P72 at 0.7 mm, Z 2529 2543 N; P1-P7 0.060 0.461 1.189 0.060 0.000 1.718 1.326
+draw 74: counts 4.484 s gate '' bay 0.372 portal 0.034 mm, axial 1293 N P71 at 0.0 mm, Z 2368 2671 N; P1-P7 0.060 0.484 1.076 0.060 0.000 1.707 1.096
+draw 75: counts 4.608 s gate '' bay 0.343 portal 0.050 mm, axial 999 N P72 at 0.7 mm, Z 2364 2651 N; P1-P7 0.060 0.554 1.076 0.060 0.000 1.709 1.148
+draw 76: counts 4.875 s gate '' bay 0.237 portal 0.030 mm, axial 1164 N P72 at 0.7 mm, Z 2499 2509 N; P1-P7 0.060 0.590 1.079 0.060 0.000 1.715 1.370
+draw 77: counts 4.973 s gate '' bay 0.139 portal 0.014 mm, axial 1220 N P61 at 0.0 mm, Z 2400 2497 N; P1-P7 0.060 0.645 1.075 0.060 0.000 1.725 1.407
+draw 78: counts 4.888 s gate '' bay 0.138 portal 0.035 mm, axial 1238 N P72 at 0.7 mm, Z 2449 2536 N; P1-P7 0.060 0.639 1.070 0.060 0.000 1.722 1.335
+draw 79: counts 4.833 s gate '' bay 0.115 portal 0.012 mm, axial 1211 N P72 at 0.7 mm, Z 2382 2596 N; P1-P7 0.060 0.641 1.079 0.060 0.000 1.722 1.270
+draw 80: counts 4.826 s gate '' bay 0.236 portal 0.012 mm, axial 1306 N P72 at 0.7 mm, Z 2394 2556 N; P1-P7 0.060 0.530 1.150 0.060 0.000 1.716 1.309
+draw 81: counts 4.646 s gate '' bay 0.358 portal 0.031 mm, axial 1274 N P72 at 0.7 mm, Z 2337 2607 N; P1-P7 0.060 0.452 1.078 0.060 0.000 1.737 1.258
+draw 82: counts 4.731 s gate '' bay 0.092 portal 0.011 mm, axial 1092 N P61 at 0.0 mm, Z 2441 2656 N; P1-P7 0.060 0.701 1.078 0.060 0.000 1.704 1.126
+draw 83: counts 4.880 s gate '' bay 0.246 portal 0.044 mm, axial 1241 N P72 at 0.7 mm, Z 2432 2525 N; P1-P7 0.060 0.599 1.070 0.060 0.000 1.727 1.362
+draw 84: counts 4.819 s gate '' bay 0.269 portal 0.029 mm, axial 1148 N P61 at 0.0 mm, Z 2410 2601 N; P1-P7 0.060 0.544 1.165 0.060 0.000 1.724 1.264
+draw 85: counts 4.952 s gate '' bay 0.119 portal 0.005 mm, axial 1127 N P61 at 0.0 mm, Z 2454 2524 N; P1-P7 0.060 0.683 1.077 0.060 0.000 1.725 1.347
+draw 86: counts 4.531 s gate '' bay 0.227 portal 0.008 mm, axial 1080 N P72 at 0.7 mm, Z 2357 2638 N; P1-P7 0.060 0.526 1.073 0.060 0.000 1.753 1.057
+draw 87: counts 5.660 s gate '' bay 0.352 portal 0.036 mm, axial 1276 N P72 at 0.7 mm, Z 2403 2532 N; P1-P7 0.060 1.361 1.079 0.060 0.001 1.736 1.363
+draw 88: counts 5.487 s gate '' bay 0.428 portal 0.036 mm, axial 1181 N P61 at 0.0 mm, Z 2492 2638 N; P1-P7 0.060 1.379 1.071 0.060 0.001 1.738 1.178
+draw 89: counts 4.838 s gate '' bay 0.177 portal 0.020 mm, axial 1248 N P72 at 0.7 mm, Z 2426 2572 N; P1-P7 0.060 0.629 1.070 0.060 0.000 1.724 1.293
+draw 90: counts 4.742 s gate '' bay 0.312 portal 0.039 mm, axial 1124 N P61 at -0.0 mm, Z 2367 2591 N; P1-P7 0.060 0.565 1.075 0.060 0.000 1.738 1.244
+draw 91: counts 4.943 s gate '' bay 0.366 portal 0.036 mm, axial 1273 N P72 at 0.7 mm, Z 2378 2505 N; P1-P7 0.060 0.516 1.174 0.060 0.000 1.721 1.412
+draw 92: counts 4.596 s gate '' bay 0.189 portal 0.037 mm, axial 954 N P72 at 0.7 mm, Z 2381 2670 N; P1-P7 0.060 0.588 1.072 0.060 0.000 1.708 1.107
+draw 93: counts 4.905 s gate '' bay 0.234 portal 0.014 mm, axial 1201 N P72 at 0.7 mm, Z 2389 2491 N; P1-P7 0.060 0.474 1.205 0.060 0.000 1.704 1.400
+draw 94: counts 4.778 s gate '' bay 0.148 portal 0.017 mm, axial 1165 N P72 at 0.7 mm, Z 2365 2623 N; P1-P7 0.060 0.637 1.073 0.060 0.000 1.728 1.220
+draw 95: counts 4.725 s gate '' bay 0.283 portal 0.027 mm, axial 1042 N P72 at 0.7 mm, Z 2419 2650 N; P1-P7 0.060 0.519 1.181 0.060 0.000 1.701 1.204
+draw 96: counts 4.813 s gate '' bay 0.168 portal 0.007 mm, axial 1217 N P72 at 0.7 mm, Z 2400 2579 N; P1-P7 0.060 0.609 1.071 0.060 0.000 1.716 1.296
+draw 97: counts 8.368 s gate '' bay 0.308 portal 0.038 mm, axial 1111 N P61 at -0.0 mm, Z 2410 2647 N; P1-P7 0.060 0.442 1.248 0.060 3.630 1.734 1.194
+draw 98: counts 4.905 s gate '' bay 0.195 portal 0.017 mm, axial 1391 N P72 at 0.7 mm, Z 2402 2496 N; P1-P7 0.060 0.605 1.074 0.060 0.000 1.718 1.387
+draw 99: counts 4.863 s gate '' bay 0.220 portal 0.018 mm, axial 1246 N P61 at 0.0 mm, Z 2375 2536 N; P1-P7 0.060 0.600 1.079 0.060 0.000 1.721 1.341
+draw 100: counts 4.679 s gate '' bay 0.259 portal 0.017 mm, axial 1075 N P61 at 0.0 mm, Z 2384 2576 N; P1-P7 0.060 0.443 1.077 0.060 0.000 1.741 1.297
+draw 101: counts 4.865 s gate '' bay 0.162 portal 0.043 mm, axial 1289 N P72 at 0.7 mm, Z 2428 2534 N; P1-P7 0.060 0.608 1.072 0.060 0.000 1.726 1.338
+draw 102: counts 4.601 s gate '' bay 0.203 portal 0.019 mm, axial 1012 N P72 at 0.7 mm, Z 2428 2642 N; P1-P7 0.060 0.570 1.079 0.060 0.000 1.711 1.119
+draw 103: counts 4.682 s gate '' bay 0.289 portal 0.023 mm, axial 1265 N P61 at 0.0 mm, Z 2468 2656 N; P1-P7 0.060 0.525 1.155 0.060 0.000 1.715 1.166
+draw 104: counts 5.000 s gate '' bay 0.332 portal 0.031 mm, axial 1085 N P71 at -0.0 mm, Z 2370 2601 N; P1-P7 0.060 0.416 1.474 0.060 0.001 1.742 1.248
+draw 105: counts 5.287 s gate '' bay 0.258 portal 0.028 mm, axial 1246 N P71 at 0.0 mm, Z 2386 2649 N; P1-P7 0.060 1.291 1.079 0.060 0.001 1.702 1.095
+draw 106: counts 4.726 s gate '' bay 0.249 portal 0.009 mm, axial 1138 N P72 at 0.7 mm, Z 2405 2595 N; P1-P7 0.060 0.421 1.179 0.060 0.000 1.732 1.273
+draw 107: counts 5.771 s gate '' bay 0.300 portal 0.038 mm, axial 1308 N P72 at 0.7 mm, Z 2386 2534 N; P1-P7 0.060 1.378 1.192 0.060 0.001 1.720 1.361
+draw 108: counts 4.747 s gate '' bay 0.227 portal 0.010 mm, axial 1212 N P61 at 0.0 mm, Z 2425 2600 N; P1-P7 0.060 0.555 1.075 0.060 0.000 1.729 1.267
+draw 109: counts 4.902 s gate '' bay 0.217 portal 0.031 mm, axial 1211 N P72 at 0.7 mm, Z 2427 2508 N; P1-P7 0.060 0.608 1.072 0.060 0.000 1.723 1.378
+draw 110: counts 4.874 s gate '' bay 0.197 portal 0.006 mm, axial 1198 N P61 at 0.0 mm, Z 2388 2516 N; P1-P7 0.060 0.591 1.079 0.060 0.000 1.726 1.357
+draw 111: counts 4.560 s gate '' bay 0.127 portal 0.002 mm, axial 966 N P72 at 0.7 mm, Z 2445 2577 N; P1-P7 0.060 0.670 1.080 0.060 0.000 1.534 1.155
+draw 112: counts 4.862 s gate '' bay 0.135 portal 0.016 mm, axial 1194 N P61 at 0.0 mm, Z 2421 2547 N; P1-P7 0.060 0.630 1.080 0.060 0.000 1.726 1.305
+draw 113: counts 4.949 s gate '' bay 0.146 portal 0.018 mm, axial 1219 N P61 at 0.0 mm, Z 2447 2525 N; P1-P7 0.060 0.663 1.076 0.060 0.000 1.735 1.353
+draw 114: counts 4.763 s gate '' bay 0.215 portal 0.002 mm, axial 1175 N P61 at 0.0 mm, Z 2502 2613 N; P1-P7 0.060 0.571 1.078 0.060 0.000 1.731 1.261
+draw 115: counts 5.597 s gate '' bay 0.232 portal 0.032 mm, axial 1049 N P72 at 0.7 mm, Z 2457 2616 N; P1-P7 0.060 1.310 1.210 0.060 0.001 1.702 1.255
+draw 116: counts 4.804 s gate '' bay 0.354 portal 0.046 mm, axial 1334 N P72 at 0.7 mm, Z 2388 2558 N; P1-P7 0.060 0.539 1.130 0.060 0.000 1.720 1.293
+draw 117: counts 5.002 s gate '' bay 0.147 portal 0.008 mm, axial 1213 N P72 at 0.7 mm, Z 2406 2489 N; P1-P7 0.060 0.645 1.074 0.060 0.000 1.717 1.444
+draw 118: counts 4.678 s gate '' bay 0.138 portal 0.037 mm, axial 968 N P72 at 0.7 mm, Z 2369 2651 N; P1-P7 0.060 0.615 1.074 0.060 0.000 1.706 1.161
+draw 119: counts 4.980 s gate '' bay 0.099 portal 0.050 mm, axial 1247 N P72 at 0.7 mm, Z 2390 2500 N; P1-P7 0.060 0.695 1.075 0.060 0.000 1.712 1.378
+draw 120: counts 4.768 s gate '' bay 0.137 portal 0.019 mm, axial 1043 N P71 at 0.0 mm, Z 2381 2633 N; P1-P7 0.060 0.661 1.078 0.060 0.000 1.708 1.199
+draw 121: counts 4.623 s gate '' bay 0.309 portal 0.041 mm, axial 1036 N P71 at 0.0 mm, Z 2376 2654 N; P1-P7 0.060 0.562 1.127 0.060 0.000 1.704 1.108
+draw 122: counts 4.615 s gate '' bay 0.154 portal 0.043 mm, axial 952 N P72 at 0.7 mm, Z 2467 2656 N; P1-P7 0.060 0.640 1.080 0.060 0.000 1.708 1.066
+draw 123: counts 5.162 s gate '' bay 0.333 portal 0.045 mm, axial 1293 N P61 at 0.0 mm, Z 2377 2532 N; P1-P7 0.060 0.457 1.462 0.060 0.001 1.742 1.379
+draw 124: counts 7.116 s gate '' bay 0.391 portal 0.067 mm, axial 1054 N P61 at 0.0 mm, Z 2411 2654 N; P1-P7 0.060 0.537 1.182 0.060 2.430 1.711 1.134
+draw 125: counts 4.727 s gate '' bay 0.204 portal 0.024 mm, axial 1098 N P61 at -0.0 mm, Z 2396 2622 N; P1-P7 0.060 0.585 1.074 0.060 0.000 1.727 1.219
+draw 126: counts 4.582 s gate '' bay 0.379 portal 0.039 mm, axial 1057 N P61 at 0.0 mm, Z 2393 2636 N; P1-P7 0.060 0.453 1.077 0.060 0.000 1.741 1.190
+draw 127: counts 4.890 s gate '' bay 0.157 portal 0.007 mm, axial 1274 N P72 at 0.7 mm, Z 2383 2534 N; P1-P7 0.060 0.646 1.073 0.060 0.000 1.730 1.319
+draw 128: counts 4.851 s gate '' bay 0.121 portal 0.004 mm, axial 1255 N P72 at 0.7 mm, Z 2384 2579 N; P1-P7 0.060 0.651 1.078 0.060 0.000 1.714 1.286
+draw 129: counts 4.441 s gate '' bay 0.157 portal 0.007 mm, axial 936 N P61 at 0.0 mm, Z 2405 2540 N; P1-P7 0.060 0.638 1.072 0.060 0.000 1.538 1.073
+draw 130: counts 4.940 s gate '' bay 0.154 portal 0.017 mm, axial 1097 N P61 at 0.0 mm, Z 2469 2518 N; P1-P7 0.060 0.678 1.072 0.060 0.000 1.724 1.346
+draw 131: counts 4.565 s gate '' bay 0.147 portal 0.010 mm, axial 1291 N P72 at 0.7 mm, Z 2441 2652 N; P1-P7 0.060 0.568 1.072 0.060 0.000 1.735 1.069
+draw 132: counts 4.904 s gate '' bay 0.251 portal 0.024 mm, axial 1298 N P72 at 0.7 mm, Z 2373 2510 N; P1-P7 0.060 0.512 1.187 0.060 0.000 1.712 1.371
+draw 133: counts 4.890 s gate '' bay 0.167 portal 0.034 mm, axial 1058 N P61 at 0.0 mm, Z 2350 2515 N; P1-P7 0.060 0.606 1.073 0.060 0.000 1.725 1.364
+draw 134: counts 8.382 s gate '' bay 0.385 portal 0.045 mm, axial 1120 N P61 at 0.0 mm, Z 2405 2628 N; P1-P7 0.060 0.497 1.212 0.060 3.580 1.742 1.230
+draw 135: counts 4.478 s gate '' bay 0.402 portal 0.033 mm, axial 968 N P72 at 0.7 mm, Z 2421 2665 N; P1-P7 0.060 0.489 1.071 0.060 0.000 1.717 1.080
+draw 136: counts 7.090 s gate '' bay 0.397 portal 0.045 mm, axial 1028 N P61 at 0.0 mm, Z 2367 2656 N; P1-P7 0.060 0.503 1.207 0.060 2.420 1.722 1.118
+draw 137: counts 4.845 s gate '' bay 0.252 portal 0.036 mm, axial 1214 N P72 at 0.7 mm, Z 2389 2521 N; P1-P7 0.060 0.574 1.076 0.060 0.000 1.716 1.358
+draw 138: counts 4.972 s gate '' bay 0.370 portal 0.057 mm, axial 1184 N P72 at 0.7 mm, Z 2385 2497 N; P1-P7 0.060 0.510 1.190 0.060 0.000 1.714 1.437
+draw 139: counts 4.942 s gate '' bay 0.086 portal 0.035 mm, axial 1146 N P71 at 0.1 mm, Z 2348 2522 N; P1-P7 0.060 0.684 1.075 0.060 0.000 1.721 1.341
+draw 140: counts 4.821 s gate '' bay 0.185 portal 0.003 mm, axial 1267 N P72 at 0.7 mm, Z 2383 2589 N; P1-P7 0.060 0.610 1.080 0.060 0.000 1.724 1.287
+draw 141: counts 7.057 s gate '' bay 0.280 portal 0.032 mm, axial 1309 N P61 at 0.0 mm, Z 2360 2551 N; P1-P7 0.060 0.412 1.078 0.060 2.390 1.722 1.334
+draw 142: counts 4.756 s gate '' bay 0.199 portal 0.004 mm, axial 1200 N P61 at 0.0 mm, Z 2444 2644 N; P1-P7 0.060 0.637 1.072 0.060 0.000 1.726 1.199
+draw 143: counts 4.844 s gate '' bay 0.171 portal 0.003 mm, axial 1232 N P72 at 0.7 mm, Z 2396 2591 N; P1-P7 0.060 0.636 1.074 0.060 0.000 1.725 1.288
+draw 144: counts 4.772 s gate '' bay 0.282 portal 0.021 mm, axial 1218 N P72 at 0.7 mm, Z 2369 2601 N; P1-P7 0.060 0.501 1.179 0.060 0.000 1.724 1.247
+draw 145: counts 4.545 s gate '' bay 0.209 portal 0.010 mm, axial 950 N P72 at 0.7 mm, Z 2399 2664 N; P1-P7 0.060 0.558 1.072 0.060 0.000 1.702 1.093
+draw 146: counts 6.970 s gate '' bay 0.427 portal 0.046 mm, axial 1330 N P72 at 0.7 mm, Z 2390 2547 N; P1-P7 0.060 1.349 1.171 0.060 1.240 1.734 1.356
+draw 147: counts 4.941 s gate '' bay 0.195 portal 0.024 mm, axial 1391 N P61 at 0.0 mm, Z 2472 2518 N; P1-P7 0.060 0.626 1.074 0.060 0.000 1.733 1.387
+draw 148: counts 4.816 s gate '' bay 0.222 portal 0.026 mm, axial 1323 N P61 at 0.0 mm, Z 2386 2558 N; P1-P7 0.060 0.591 1.079 0.060 0.000 1.720 1.305
+draw 149: counts 4.919 s gate '' bay 0.126 portal 0.020 mm, axial 1239 N P72 at 0.7 mm, Z 2385 2530 N; P1-P7 0.060 0.656 1.073 0.060 0.000 1.721 1.348
+draw 150: counts 4.975 s gate '' bay 0.185 portal 0.034 mm, axial 1244 N P72 at 0.7 mm, Z 2339 2511 N; P1-P7 0.060 0.671 1.078 0.060 0.000 1.715 1.390
+draw 151: counts 4.810 s gate '' bay 0.264 portal 0.035 mm, axial 1031 N P72 at 0.7 mm, Z 2420 2605 N; P1-P7 0.060 0.541 1.179 0.060 0.000 1.705 1.265
+draw 152: counts 4.790 s gate '' bay 0.256 portal 0.050 mm, axial 1175 N P71 at -0.0 mm, Z 2491 2571 N; P1-P7 0.060 0.576 1.073 0.060 0.000 1.734 1.285
+draw 153: counts 4.669 s gate '' bay 0.352 portal 0.038 mm, axial 1265 N P61 at 0.0 mm, Z 2359 2616 N; P1-P7 0.060 0.494 1.075 0.060 0.000 1.739 1.240
+draw 154: counts 4.650 s gate '' bay 0.324 portal 0.046 mm, axial 1019 N P72 at 0.7 mm, Z 2407 2640 N; P1-P7 0.060 0.559 1.071 0.060 0.000 1.701 1.198
+draw 155: counts 4.731 s gate '' bay 0.382 portal 0.035 mm, axial 1039 N P72 at 0.7 mm, Z 2371 2621 N; P1-P7 0.060 0.512 1.138 0.060 0.000 1.703 1.258
+draw 156: counts 4.926 s gate '' bay 0.115 portal 0.019 mm, axial 1226 N P72 at 0.7 mm, Z 2371 2524 N; P1-P7 0.060 0.676 1.073 0.060 0.000 1.719 1.336
+draw 157: counts 4.444 s gate '' bay 0.211 portal 0.011 mm, axial 1026 N P72 at 0.7 mm, Z 2400 2637 N; P1-P7 0.060 0.505 1.074 0.060 0.000 1.720 1.023
+draw 158: counts 4.437 s gate '' bay 0.174 portal 0.007 mm, axial 1256 N P71 at -0.0 mm, Z 2377 2631 N; P1-P7 0.060 0.463 1.077 0.060 0.000 1.704 1.072
+draw 159: counts 4.801 s gate '' bay 0.218 portal 0.039 mm, axial 1064 N P61 at -0.0 mm, Z 2571 2562 N; P1-P7 0.060 0.577 1.073 0.060 0.000 1.738 1.292
+draw 160: counts 4.468 s gate '' bay 0.157 portal 0.004 mm, axial 1075 N P72 at 0.7 mm, Z 2491 2686 N; P1-P7 0.060 0.466 1.074 0.060 0.000 1.711 1.096
+draw 161: counts 4.956 s gate '' bay 0.100 portal 0.031 mm, axial 1284 N P72 at 0.7 mm, Z 2411 2512 N; P1-P7 0.060 0.675 1.075 0.060 0.000 1.714 1.372
+draw 162: counts 4.949 s gate '' bay 0.241 portal 0.007 mm, axial 1294 N P72 at 0.7 mm, Z 2535 2513 N; P1-P7 0.060 0.530 1.179 0.060 0.000 1.711 1.408
+draw 163: counts 4.739 s gate '' bay 0.399 portal 0.034 mm, axial 1274 N P72 at 0.7 mm, Z 2452 2557 N; P1-P7 0.060 0.516 1.073 0.060 0.000 1.736 1.292
+draw 164: counts 4.858 s gate '' bay 0.283 portal 0.024 mm, axial 1139 N P61 at 0.0 mm, Z 2408 2533 N; P1-P7 0.060 0.467 1.223 0.060 0.000 1.714 1.333
+draw 165: counts 4.822 s gate '' bay 0.102 portal 0.025 mm, axial 1347 N P61 at -0.0 mm, Z 2449 2633 N; P1-P7 0.060 0.681 1.079 0.060 0.000 1.739 1.203
+draw 166: counts 4.819 s gate '' bay 0.168 portal 0.056 mm, axial 1065 N P72 at 0.7 mm, Z 2378 2590 N; P1-P7 0.060 0.620 1.080 0.060 0.000 1.727 1.271
+draw 167: counts 5.306 s gate '' bay 0.171 portal 0.024 mm, axial 1156 N P61 at 0.0 mm, Z 2456 2653 N; P1-P7 0.060 1.251 1.079 0.060 0.001 1.717 1.139
+draw 168: counts 4.884 s gate '' bay 0.248 portal 0.028 mm, axial 1283 N P72 at 0.7 mm, Z 2404 2511 N; P1-P7 0.060 0.594 1.075 0.060 0.000 1.715 1.378
+draw 169: counts 4.847 s gate '' bay 0.279 portal 0.024 mm, axial 1129 N P72 at 0.7 mm, Z 2416 2527 N; P1-P7 0.060 0.404 1.256 0.060 0.000 1.721 1.345
+draw 170: counts 4.918 s gate '' bay 0.223 portal 0.020 mm, axial 1225 N P61 at 0.0 mm, Z 2459 2509 N; P1-P7 0.060 0.527 1.163 0.060 0.000 1.722 1.385
+draw 171: counts 4.658 s gate '' bay 0.148 portal 0.038 mm, axial 1003 N P72 at 0.7 mm, Z 2431 2656 N; P1-P7 0.060 0.631 1.079 0.060 0.000 1.708 1.119
+draw 172: counts 4.803 s gate '' bay 0.267 portal 0.011 mm, axial 1164 N P61 at 0.0 mm, Z 2496 2580 N; P1-P7 0.060 0.429 1.231 0.060 0.000 1.729 1.293
+draw 173: counts 4.923 s gate '' bay 0.251 portal 0.024 mm, axial 1285 N P72 at 0.7 mm, Z 2571 2508 N; P1-P7 0.060 0.491 1.198 0.060 0.000 1.715 1.397
+draw 174: counts 4.727 s gate '' bay 0.280 portal 0.011 mm, axial 1231 N P72 at 0.7 mm, Z 2352 2638 N; P1-P7 0.060 0.469 1.201 0.060 0.000 1.715 1.221
+draw 175: counts 4.518 s gate '' bay 0.221 portal 0.023 mm, axial 1011 N P72 at 0.7 mm, Z 2439 2625 N; P1-P7 0.060 0.559 1.071 0.060 0.000 1.711 1.056
+draw 176: counts 4.882 s gate '' bay 0.239 portal 0.009 mm, axial 1226 N P72 at 0.7 mm, Z 2423 2517 N; P1-P7 0.060 0.541 1.139 0.060 0.000 1.727 1.355
+draw 177: counts 8.420 s gate '' bay 0.312 portal 0.023 mm, axial 1118 N P61 at -0.0 mm, Z 2378 2596 N; P1-P7 0.060 0.454 1.235 0.060 3.600 1.742 1.268
+draw 178: counts 5.481 s gate '' bay 0.166 portal 0.021 mm, axial 1264 N P72 at 0.7 mm, Z 2429 2572 N; P1-P7 0.060 1.245 1.075 0.060 0.001 1.743 1.297
+draw 179: counts 4.872 s gate '' bay 0.287 portal 0.022 mm, axial 1302 N P72 at 0.7 mm, Z 2406 2520 N; P1-P7 0.060 0.518 1.171 0.060 0.000 1.713 1.349
+draw 180: counts 7.105 s gate '' bay 0.343 portal 0.040 mm, axial 1105 N P61 at 0.0 mm, Z 2374 2642 N; P1-P7 0.060 0.473 1.227 0.060 2.430 1.725 1.130
+draw 181: counts 4.812 s gate '' bay 0.211 portal 0.027 mm, axial 1107 N P61 at 0.0 mm, Z 2395 2604 N; P1-P7 0.060 0.637 1.073 0.060 0.000 1.728 1.254
+draw 182: counts 4.758 s gate '' bay 0.118 portal 0.013 mm, axial 1001 N P72 at 0.7 mm, Z 2419 2644 N; P1-P7 0.060 0.660 1.080 0.060 0.000 1.706 1.191
+draw 183: counts 4.450 s gate '' bay 0.247 portal 0.024 mm, axial 1250 N P71 at 0.0 mm, Z 2409 2671 N; P1-P7 0.060 0.417 1.073 0.060 0.000 1.700 1.140
+draw 184: counts 4.958 s gate '' bay 0.168 portal 0.020 mm, axial 1277 N P72 at 0.7 mm, Z 2443 2490 N; P1-P7 0.060 0.621 1.078 0.060 0.000 1.719 1.419
+draw 185: counts 4.854 s gate '' bay 0.119 portal 0.024 mm, axial 1145 N P61 at 0.0 mm, Z 2490 2601 N; P1-P7 0.060 0.673 1.076 0.060 0.000 1.720 1.263
+draw 186: counts 4.656 s gate '' bay 0.378 portal 0.032 mm, axial 1165 N P61 at 0.0 mm, Z 2401 2600 N; P1-P7 0.060 0.481 1.079 0.060 0.000 1.742 1.233
+draw 187: counts 4.976 s gate '' bay 0.119 portal 0.045 mm, axial 1240 N P72 at 0.7 mm, Z 2408 2505 N; P1-P7 0.060 0.653 1.077 0.060 0.000 1.721 1.405
+draw 188: counts 5.057 s gate '' bay 0.118 portal 0.051 mm, axial 1251 N P72 at 0.7 mm, Z 2423 2489 N; P1-P7 0.060 0.721 1.078 0.060 0.000 1.718 1.419
+draw 189: counts 4.816 s gate '' bay 0.396 portal 0.042 mm, axial 1123 N P72 at 0.7 mm, Z 2364 2559 N; P1-P7 0.060 0.480 1.169 0.060 0.000 1.731 1.314
+draw 190: counts 4.477 s gate '' bay 0.246 portal 0.021 mm, axial 1014 N P72 at 0.7 mm, Z 2363 2638 N; P1-P7 0.060 0.455 1.075 0.060 0.000 1.717 1.109
+draw 191: counts 4.724 s gate '' bay 0.296 portal 0.047 mm, axial 1091 N P72 at 0.7 mm, Z 2358 2638 N; P1-P7 0.060 0.527 1.192 0.060 0.000 1.704 1.179
+draw 192: counts 4.511 s gate '' bay 0.334 portal 0.035 mm, axial 1009 N P72 at 0.7 mm, Z 2402 2654 N; P1-P7 0.060 0.446 1.074 0.060 0.000 1.725 1.145
+draw 193: counts 4.778 s gate '' bay 0.354 portal 0.032 mm, axial 1112 N P72 at 0.7 mm, Z 2452 2553 N; P1-P7 0.060 0.510 1.080 0.060 0.000 1.739 1.328
+draw 194: counts 5.062 s gate '' bay 0.153 portal 0.027 mm, axial 1256 N P72 at 0.7 mm, Z 2434 2504 N; P1-P7 0.060 0.732 1.078 0.060 0.000 1.721 1.411
+draw 195: counts 4.673 s gate '' bay 0.132 portal 0.041 mm, axial 1022 N P61 at 0.0 mm, Z 2468 2652 N; P1-P7 0.060 0.707 1.072 0.060 0.000 1.697 1.075
+draw 196: counts 4.892 s gate '' bay 0.123 portal 0.010 mm, axial 1179 N P72 at 0.7 mm, Z 2429 2543 N; P1-P7 0.060 0.650 1.080 0.060 0.000 1.719 1.322
+draw 197: counts 4.446 s gate '' bay 0.335 portal 0.035 mm, axial 966 N P72 at 0.7 mm, Z 2471 2609 N; P1-P7 0.060 0.489 1.070 0.060 0.000 1.722 1.043
+draw 198: counts 7.042 s gate '' bay 0.318 portal 0.020 mm, axial 1073 N P61 at 0.0 mm, Z 2390 2617 N; P1-P7 0.060 0.472 1.227 0.060 2.410 1.719 1.093
+draw 199: counts 4.834 s gate '' bay 0.298 portal 0.036 mm, axial 1158 N P72 at 0.7 mm, Z 2376 2561 N; P1-P7 0.060 0.536 1.164 0.060 0.000 1.722 1.291
+LATCH end-P6 bottom gap 0.0319 mm roll -0.02605 deg; P7..release bottom gap -0.0008..0.0445 mm roll -0.05033..0.00838 deg; at release 0.0216 mm -0.02030 deg; P6 axial face 40-60 mm 538 N, face >2 mm 538 N
+LATCH end-P6 bottom gap 0.0001 mm roll 0.02050 deg; P7..release bottom gap -0.0024..0.0852 mm roll 0.00067..0.02171 deg; at release 0.0055 mm 0.00202 deg; P6 axial face 40-60 mm 450 N, face >2 mm 527 N
+LATCH end-P6 bottom gap 0.0014 mm roll 0.04388 deg; P7..release bottom gap -0.0025..0.0346 mm roll 0.00351..0.04495 deg; at release 0.0095 mm 0.00433 deg; P6 axial face 40-60 mm 613 N, face >2 mm 656 N
+LATCH end-P6 bottom gap 0.0007 mm roll 0.02341 deg; P7..release bottom gap -0.0040..0.0429 mm roll -0.00172..0.03111 deg; at release 0.0092 mm -0.00172 deg; P6 axial face 40-60 mm 470 N, face >2 mm 682 N
+LATCH end-P6 bottom gap 0.0406 mm roll -0.02886 deg; P7..release bottom gap -0.0015..0.0486 mm roll -0.04697..0.00596 deg; at release 0.0119 mm 0.00596 deg; P6 axial face 40-60 mm 861 N, face >2 mm 861 N
+LATCH end-P6 bottom gap -0.0002 mm roll -0.00281 deg; P7..release bottom gap -0.0021..0.0642 mm roll -0.01218..0.00722 deg; at release 0.0128 mm 0.00722 deg; P6 axial face 40-60 mm 325 N, face >2 mm 500 N
+LATCH end-P6 bottom gap 0.0000 mm roll -0.02077 deg; P7..release bottom gap -0.0021..0.0578 mm roll -0.02242..0.00052 deg; at release 0.0108 mm 0.00052 deg; P6 axial face 40-60 mm 407 N, face >2 mm 663 N
+LATCH end-P6 bottom gap 0.0005 mm roll -0.03196 deg; P7..release bottom gap -0.0013..0.0572 mm roll -0.03196..-0.00475 deg; at release 0.0126 mm -0.00651 deg; P6 axial face 40-60 mm 487 N, face >2 mm 487 N
+LATCH end-P6 bottom gap 0.0009 mm roll -0.00882 deg; P7..release bottom gap -0.0030..0.0709 mm roll -0.00928..0.00052 deg; at release 0.0098 mm -0.00289 deg; P6 axial face 40-60 mm 356 N, face >2 mm 631 N
+LATCH end-P6 bottom gap -0.0044 mm roll -0.02056 deg; P7..release bottom gap -0.0044..0.0343 mm roll -0.02177..0.00192 deg; at release 0.0094 mm -0.00641 deg; P6 axial face 40-60 mm 521 N, face >2 mm 740 N
+LATCH end-P6 bottom gap 0.0211 mm roll -0.01341 deg; P7..release bottom gap -0.0017..0.0469 mm roll -0.02869..0.01736 deg; at release 0.0149 mm 0.01712 deg; P6 axial face 40-60 mm 760 N, face >2 mm 760 N
+LATCH end-P6 bottom gap -0.0000 mm roll 0.00773 deg; P7..release bottom gap -0.0037..0.0567 mm roll 0.00041..0.00871 deg; at release 0.0054 mm 0.00063 deg; P6 axial face 40-60 mm 398 N, face >2 mm 423 N
+LATCH end-P6 bottom gap 0.0006 mm roll -0.02296 deg; P7..release bottom gap -0.0056..0.0372 mm roll -0.02306..-0.00004 deg; at release 0.0055 mm -0.00040 deg; P6 axial face 40-60 mm 551 N, face >2 mm 551 N
+LATCH end-P6 bottom gap 0.0007 mm roll 0.00959 deg; P7..release bottom gap -0.0025..0.0439 mm roll -0.00305..0.01915 deg; at release 0.0116 mm -0.00219 deg; P6 axial face 40-60 mm 419 N, face >2 mm 481 N
+LATCH end-P6 bottom gap 0.0005 mm roll -0.00525 deg; P7..release bottom gap -0.0044..0.0456 mm roll -0.01032..0.01081 deg; at release 0.0048 mm 0.01076 deg; P6 axial face 40-60 mm 408 N, face >2 mm 469 N
+LATCH end-P6 bottom gap 0.0014 mm roll 0.04332 deg; P7..release bottom gap -0.0020..0.0963 mm roll 0.00381..0.04448 deg; at release 0.0069 mm 0.00564 deg; P6 axial face 40-60 mm 710 N, face >2 mm 710 N
+LATCH end-P6 bottom gap 0.0312 mm roll -0.01816 deg; P7..release bottom gap -0.0031..0.0387 mm roll -0.02024..0.00558 deg; at release 0.0042 mm 0.00346 deg; P6 axial face 40-60 mm 807 N, face >2 mm 807 N
+LATCH end-P6 bottom gap 0.0005 mm roll 0.00305 deg; P7..release bottom gap -0.0024..0.0635 mm roll -0.00250..0.01185 deg; at release 0.0054 mm 0.00016 deg; P6 axial face 40-60 mm 428 N, face >2 mm 465 N
+LATCH end-P6 bottom gap 0.0002 mm roll 0.01994 deg; P7..release bottom gap -0.0020..0.0578 mm roll -0.00369..0.02281 deg; at release 0.0134 mm -0.00359 deg; P6 axial face 40-60 mm 444 N, face >2 mm 682 N
+LATCH end-P6 bottom gap -0.0048 mm roll -0.02468 deg; P7..release bottom gap -0.0039..0.0612 mm roll -0.02509..-0.00145 deg; at release 0.0053 mm -0.00579 deg; P6 axial face 40-60 mm 412 N, face >2 mm 516 N
+LATCH end-P6 bottom gap 0.0002 mm roll 0.01508 deg; P7..release bottom gap -0.0022..0.0571 mm roll -0.00285..0.02496 deg; at release 0.0125 mm -0.00276 deg; P6 axial face 40-60 mm 438 N, face >2 mm 503 N
+LATCH end-P6 bottom gap -0.0009 mm roll -0.01034 deg; P7..release bottom gap -0.0057..0.0296 mm roll -0.01241..0.00528 deg; at release 0.0101 mm 0.00528 deg; P6 axial face 40-60 mm 616 N, face >2 mm 616 N
+LATCH end-P6 bottom gap 0.0013 mm roll 0.00730 deg; P7..release bottom gap -0.0022..0.0670 mm roll -0.00432..0.01559 deg; at release 0.0068 mm -0.00215 deg; P6 axial face 40-60 mm 442 N, face >2 mm 464 N
+LATCH end-P6 bottom gap 0.0007 mm roll -0.01164 deg; P7..release bottom gap -0.0017..0.0771 mm roll -0.01163..-0.00082 deg; at release 0.0109 mm -0.00437 deg; P6 axial face 40-60 mm 381 N, face >2 mm 440 N
+LATCH end-P6 bottom gap 0.0043 mm roll 0.03594 deg; P7..release bottom gap 0.0022..0.0580 mm roll 0.00556..0.03593 deg; at release 0.0146 mm 0.01207 deg; P6 axial face 40-60 mm 598 N, face >2 mm 598 N
+LATCH end-P6 bottom gap -0.0001 mm roll -0.00347 deg; P7..release bottom gap -0.0013..0.0552 mm roll -0.01425..0.01963 deg; at release 0.0171 mm -0.01425 deg; P6 axial face 40-60 mm 386 N, face >2 mm 434 N
+LATCH end-P6 bottom gap 0.0018 mm roll -0.03243 deg; P7..release bottom gap -0.0036..0.0550 mm roll -0.03581..-0.00056 deg; at release 0.0044 mm -0.00090 deg; P6 axial face 40-60 mm 499 N, face >2 mm 499 N
+LATCH end-P6 bottom gap 0.0930 mm roll 0.01875 deg; P7..release bottom gap -0.0046..0.0953 mm roll -0.01712..0.04998 deg; at release 0.0205 mm -0.00897 deg; P6 axial face 40-60 mm 448 N, face >2 mm 451 N
+LATCH end-P6 bottom gap 0.0010 mm roll 0.02100 deg; P7..release bottom gap -0.0044..0.0643 mm roll -0.00003..0.02357 deg; at release 0.0044 mm -0.00003 deg; P6 axial face 40-60 mm 440 N, face >2 mm 519 N
+LATCH end-P6 bottom gap 0.0009 mm roll -0.04057 deg; P7..release bottom gap -0.0042..0.0460 mm roll -0.04723..0.00012 deg; at release 0.0093 mm 0.00012 deg; P6 axial face 40-60 mm 595 N, face >2 mm 613 N
+LATCH end-P6 bottom gap 0.0007 mm roll -0.01161 deg; P7..release bottom gap -0.0026..0.0696 mm roll -0.01394..0.00110 deg; at release 0.0099 mm 0.00110 deg; P6 axial face 40-60 mm 444 N, face >2 mm 472 N
+LATCH end-P6 bottom gap 0.0643 mm roll -0.02287 deg; P7..release bottom gap -0.0061..0.0653 mm roll -0.02803..-0.00748 deg; at release 0.0055 mm -0.00876 deg; P6 axial face 40-60 mm 385 N, face >2 mm 462 N
+LATCH end-P6 bottom gap 0.0033 mm roll -0.04262 deg; P7..release bottom gap -0.0023..0.0666 mm roll -0.04402..-0.00006 deg; at release 0.0093 mm -0.00187 deg; P6 axial face 40-60 mm 646 N, face >2 mm 646 N
+LATCH end-P6 bottom gap 0.0001 mm roll -0.03059 deg; P7..release bottom gap -0.0008..0.0955 mm roll -0.03344..0.00030 deg; at release 0.0127 mm 0.00030 deg; P6 axial face 40-60 mm 450 N, face >2 mm 618 N
+LATCH end-P6 bottom gap 0.0000 mm roll -0.01065 deg; P7..release bottom gap -0.0037..0.0362 mm roll -0.01065..0.00013 deg; at release 0.0088 mm -0.00207 deg; P6 axial face 40-60 mm 523 N, face >2 mm 523 N
+LATCH end-P6 bottom gap -0.0000 mm roll 0.02231 deg; P7..release bottom gap -0.0046..0.0256 mm roll 0.00198..0.02338 deg; at release 0.0072 mm 0.00238 deg; P6 axial face 40-60 mm 479 N, face >2 mm 518 N
+LATCH end-P6 bottom gap 0.0007 mm roll 0.03796 deg; P7..release bottom gap -0.0027..0.0464 mm roll 0.00364..0.03803 deg; at release 0.0087 mm 0.00645 deg; P6 axial face 40-60 mm 470 N, face >2 mm 525 N
+LATCH end-P6 bottom gap 0.0010 mm roll -0.03365 deg; P7..release bottom gap -0.0026..0.0740 mm roll -0.03696..0.00137 deg; at release 0.0106 mm 0.00137 deg; P6 axial face 40-60 mm 625 N, face >2 mm 625 N
+LATCH end-P6 bottom gap 0.0010 mm roll 0.02722 deg; P7..release bottom gap -0.0032..0.0392 mm roll 0.00106..0.02763 deg; at release 0.0094 mm 0.00239 deg; P6 axial face 40-60 mm 442 N, face >2 mm 526 N
+LATCH end-P6 bottom gap 0.0001 mm roll -0.00188 deg; P7..release bottom gap -0.0022..0.0537 mm roll -0.00479..0.01190 deg; at release 0.0100 mm 0.00319 deg; P6 axial face 40-60 mm 441 N, face >2 mm 556 N
+LATCH end-P6 bottom gap 0.0037 mm roll 0.04218 deg; P7..release bottom gap -0.0024..0.0540 mm roll 0.00539..0.04301 deg; at release 0.0111 mm 0.00695 deg; P6 axial face 40-60 mm 702 N, face >2 mm 702 N
+LATCH end-P6 bottom gap 0.0264 mm roll 0.01145 deg; P7..release bottom gap -0.0012..0.0329 mm roll -0.01254..0.02882 deg; at release 0.0197 mm 0.01104 deg; P6 axial face 40-60 mm 344 N, face >2 mm 392 N
+LATCH end-P6 bottom gap 0.0275 mm roll -0.02802 deg; P7..release bottom gap -0.0040..0.0312 mm roll -0.04121..0.00511 deg; at release 0.0065 mm -0.00193 deg; P6 axial face 40-60 mm 452 N, face >2 mm 666 N
+LATCH end-P6 bottom gap -0.0038 mm roll -0.02001 deg; P7..release bottom gap -0.0039..0.0861 mm roll -0.02011..0.00232 deg; at release 0.0116 mm -0.00610 deg; P6 axial face 40-60 mm 472 N, face >2 mm 491 N
+LATCH end-P6 bottom gap 0.1099 mm roll -0.01131 deg; P7..release bottom gap -0.0026..0.1269 mm roll -0.01165..0.01152 deg; at release 0.0052 mm 0.01029 deg; P6 axial face 40-60 mm 623 N, face >2 mm 623 N
+LATCH end-P6 bottom gap 0.0000 mm roll 0.01185 deg; P7..release bottom gap -0.0018..0.0633 mm roll -0.00041..0.01183 deg; at release 0.0115 mm 0.00337 deg; P6 axial face 40-60 mm 466 N, face >2 mm 466 N
+LATCH end-P6 bottom gap 0.0006 mm roll 0.03660 deg; P7..release bottom gap -0.0016..0.0848 mm roll 0.00423..0.03661 deg; at release 0.0126 mm 0.00748 deg; P6 axial face 40-60 mm 497 N, face >2 mm 497 N
+LATCH end-P6 bottom gap 0.0021 mm roll -0.00159 deg; P7..release bottom gap -0.0035..0.0378 mm roll -0.02132..0.00229 deg; at release 0.0082 mm -0.01847 deg; P6 axial face 40-60 mm 527 N, face >2 mm 763 N
+LATCH end-P6 bottom gap 0.0446 mm roll -0.03428 deg; P7..release bottom gap -0.0006..0.0574 mm roll -0.06234..0.00112 deg; at release 0.0222 mm -0.03240 deg; P6 axial face 40-60 mm 497 N, face >2 mm 882 N
+LATCH end-P6 bottom gap 0.0044 mm roll 0.03389 deg; P7..release bottom gap -0.0041..0.0440 mm roll 0.00085..0.04647 deg; at release 0.0100 mm 0.00085 deg; P6 axial face 40-60 mm 851 N, face >2 mm 851 N
+LATCH end-P6 bottom gap 0.0003 mm roll -0.00010 deg; P7..release bottom gap -0.0029..0.0464 mm roll -0.00780..0.01340 deg; at release 0.0088 mm -0.00271 deg; P6 axial face 40-60 mm 450 N, face >2 mm 466 N
+LATCH end-P6 bottom gap 0.0012 mm roll 0.03892 deg; P7..release bottom gap -0.0019..0.0436 mm roll 0.00362..0.04026 deg; at release 0.0100 mm 0.00373 deg; P6 axial face 40-60 mm 738 N, face >2 mm 738 N
+LATCH end-P6 bottom gap -0.0048 mm roll -0.01637 deg; P7..release bottom gap -0.0045..0.0390 mm roll -0.01637..-0.00015 deg; at release 0.0103 mm -0.00505 deg; P6 axial face 40-60 mm 396 N, face >2 mm 684 N
+LATCH end-P6 bottom gap 0.0008 mm roll 0.02500 deg; P7..release bottom gap -0.0029..0.0575 mm roll -0.00636..0.03295 deg; at release 0.0151 mm -0.00636 deg; P6 axial face 40-60 mm 508 N, face >2 mm 727 N
+LATCH end-P6 bottom gap 0.0003 mm roll -0.02173 deg; P7..release bottom gap -0.0042..0.0626 mm roll -0.02251..-0.00022 deg; at release 0.0072 mm -0.00279 deg; P6 axial face 40-60 mm 490 N, face >2 mm 680 N
+LATCH end-P6 bottom gap 0.0398 mm roll -0.01710 deg; P7..release bottom gap -0.0034..0.0420 mm roll -0.02333..0.00377 deg; at release 0.0064 mm 0.00377 deg; P6 axial face 40-60 mm 427 N, face >2 mm 458 N
+LATCH end-P6 bottom gap 0.0003 mm roll 0.00015 deg; P7..release bottom gap -0.0034..0.0338 mm roll -0.02396..0.03193 deg; at release 0.0202 mm 0.00497 deg; P6 axial face 40-60 mm 452 N, face >2 mm 738 N
+LATCH end-P6 bottom gap 0.0104 mm roll 0.02542 deg; P7..release bottom gap 0.0026..0.0687 mm roll 0.00159..0.02542 deg; at release 0.0119 mm 0.00628 deg; P6 axial face 40-60 mm 484 N, face >2 mm 536 N
+LATCH end-P6 bottom gap 0.0004 mm roll -0.02845 deg; P7..release bottom gap -0.0029..0.0557 mm roll -0.03871..0.00350 deg; at release 0.0118 mm 0.00350 deg; P6 axial face 40-60 mm 427 N, face >2 mm 509 N
+LATCH end-P6 bottom gap -0.0008 mm roll 0.01232 deg; P7..release bottom gap -0.0039..0.0738 mm roll 0.00014..0.01232 deg; at release 0.0132 mm 0.00830 deg; P6 axial face 40-60 mm 380 N, face >2 mm 443 N
+LATCH end-P6 bottom gap 0.0010 mm roll -0.03751 deg; P7..release bottom gap -0.0012..0.0561 mm roll -0.03752..-0.00068 deg; at release 0.0098 mm -0.00178 deg; P6 axial face 40-60 mm 496 N, face >2 mm 760 N
+LATCH end-P6 bottom gap 0.0003 mm roll 0.00513 deg; P7..release bottom gap -0.0032..0.0420 mm roll -0.00221..0.00675 deg; at release 0.0083 mm -0.00016 deg; P6 axial face 40-60 mm 424 N, face >2 mm 449 N
+LATCH end-P6 bottom gap 0.0003 mm roll 0.00406 deg; P7..release bottom gap -0.0035..0.0636 mm roll -0.00508..0.01004 deg; at release 0.0133 mm -0.00492 deg; P6 axial face 40-60 mm 416 N, face >2 mm 479 N
+LATCH end-P6 bottom gap 0.0004 mm roll -0.03277 deg; P7..release bottom gap -0.0029..0.0728 mm roll -0.03313..0.00068 deg; at release 0.0044 mm 0.00068 deg; P6 axial face 40-60 mm 507 N, face >2 mm 629 N
+LATCH end-P6 bottom gap -0.0000 mm roll 0.01610 deg; P7..release bottom gap -0.0028..0.0823 mm roll 0.00218..0.01665 deg; at release 0.0043 mm 0.00351 deg; P6 axial face 40-60 mm 425 N, face >2 mm 674 N
+LATCH end-P6 bottom gap 0.0004 mm roll 0.00171 deg; P7..release bottom gap -0.0025..0.0471 mm roll -0.00483..0.00284 deg; at release 0.0089 mm 0.00181 deg; P6 axial face 40-60 mm 586 N, face >2 mm 586 N
+LATCH end-P6 bottom gap 0.0011 mm roll -0.04115 deg; P7..release bottom gap -0.0029..0.0548 mm roll -0.05454..0.00154 deg; at release 0.0104 mm 0.00154 deg; P6 axial face 40-60 mm 765 N, face >2 mm 765 N
+LATCH end-P6 bottom gap -0.0011 mm roll 0.00192 deg; P7..release bottom gap -0.0038..0.0470 mm roll -0.01222..0.00541 deg; at release 0.0046 mm 0.00223 deg; P6 axial face 40-60 mm 420 N, face >2 mm 500 N
+LATCH end-P6 bottom gap 0.0001 mm roll 0.00560 deg; P7..release bottom gap -0.0031..0.0561 mm roll -0.00181..0.00561 deg; at release 0.0109 mm 0.00482 deg; P6 axial face 40-60 mm 338 N, face >2 mm 719 N
+LATCH end-P6 bottom gap 0.0003 mm roll -0.00320 deg; P7..release bottom gap -0.0042..0.0565 mm roll -0.00806..0.00285 deg; at release 0.0092 mm 0.00285 deg; P6 axial face 40-60 mm 571 N, face >2 mm 571 N
+LATCH end-P6 bottom gap -0.0058 mm roll 0.00442 deg; P7..release bottom gap -0.0060..0.0477 mm roll -0.01502..0.01023 deg; at release 0.0137 mm 0.00878 deg; P6 axial face 40-60 mm 374 N, face >2 mm 432 N
+LATCH end-P6 bottom gap 0.1043 mm roll 0.02472 deg; P7..release bottom gap -0.0046..0.1085 mm roll -0.00626..0.04327 deg; at release 0.0134 mm -0.00626 deg; P6 axial face 40-60 mm 861 N, face >2 mm 861 N
+LATCH end-P6 bottom gap -0.0001 mm roll 0.00762 deg; P7..release bottom gap -0.0070..0.0620 mm roll -0.00104..0.00762 deg; at release 0.0096 mm 0.00186 deg; P6 axial face 40-60 mm 341 N, face >2 mm 463 N
+LATCH end-P6 bottom gap 0.0781 mm roll 0.02262 deg; P7..release bottom gap -0.0035..0.0776 mm roll 0.00118..0.03482 deg; at release 0.0138 mm 0.00330 deg; P6 axial face 40-60 mm 555 N, face >2 mm 555 N
+LATCH end-P6 bottom gap 0.0004 mm roll 0.00173 deg; P7..release bottom gap -0.0036..0.0384 mm roll -0.00485..0.00960 deg; at release 0.0131 mm -0.00472 deg; P6 axial face 40-60 mm 422 N, face >2 mm 450 N
+LATCH end-P6 bottom gap 0.0196 mm roll -0.04792 deg; P7..release bottom gap -0.0027..0.0248 mm roll -0.05016..-0.00552 deg; at release 0.0052 mm -0.00602 deg; P6 axial face 40-60 mm 846 N, face >2 mm 846 N
+LATCH end-P6 bottom gap 0.0005 mm roll -0.03111 deg; P7..release bottom gap -0.0047..0.0568 mm roll -0.03146..-0.00276 deg; at release 0.0070 mm -0.00358 deg; P6 axial face 40-60 mm 472 N, face >2 mm 489 N
+LATCH end-P6 bottom gap 0.0000 mm roll 0.01160 deg; P7..release bottom gap -0.0041..0.0664 mm roll -0.00104..0.01231 deg; at release 0.0041 mm 0.00369 deg; P6 axial face 40-60 mm 450 N, face >2 mm 459 N
+LATCH end-P6 bottom gap 0.0012 mm roll 0.02270 deg; P7..release bottom gap -0.0023..0.0641 mm roll -0.00401..0.03863 deg; at release 0.0131 mm -0.00401 deg; P6 axial face 40-60 mm 494 N, face >2 mm 697 N
+LATCH end-P6 bottom gap 0.0002 mm roll 0.00340 deg; P7..release bottom gap -0.0017..0.0917 mm roll -0.00660..0.00658 deg; at release 0.0121 mm 0.00658 deg; P6 axial face 40-60 mm 376 N, face >2 mm 472 N
+LATCH end-P6 bottom gap -0.0000 mm roll 0.01190 deg; P7..release bottom gap -0.0036..0.0580 mm roll -0.00047..0.01995 deg; at release 0.0053 mm 0.00001 deg; P6 axial face 40-60 mm 436 N, face >2 mm 478 N
+LATCH end-P6 bottom gap -0.0001 mm roll 0.01902 deg; P7..release bottom gap -0.0051..0.0321 mm roll -0.00095..0.02125 deg; at release 0.0098 mm -0.00095 deg; P6 axial face 40-60 mm 478 N, face >2 mm 765 N
+LATCH end-P6 bottom gap 0.0104 mm roll -0.00851 deg; P7..release bottom gap -0.0025..0.0401 mm roll -0.03621..0.01604 deg; at release 0.0174 mm 0.01054 deg; P6 axial face 40-60 mm 359 N, face >2 mm 442 N
+LATCH end-P6 bottom gap 0.0010 mm roll -0.02551 deg; P7..release bottom gap -0.0030..0.0592 mm roll -0.02731..0.00084 deg; at release 0.0047 mm 0.00084 deg; P6 axial face 40-60 mm 639 N, face >2 mm 639 N
+LATCH end-P6 bottom gap -0.0009 mm roll -0.03467 deg; P7..release bottom gap -0.0040..0.0458 mm roll -0.03467..-0.00443 deg; at release 0.0095 mm -0.00739 deg; P6 axial face 40-60 mm 584 N, face >2 mm 584 N
+LATCH end-P6 bottom gap -0.0001 mm roll -0.00708 deg; P7..release bottom gap -0.0030..0.0926 mm roll -0.01676..0.00131 deg; at release 0.0086 mm -0.00287 deg; P6 axial face 40-60 mm 387 N, face >2 mm 539 N
+LATCH end-P6 bottom gap -0.0039 mm roll 0.01984 deg; P7..release bottom gap -0.0038..0.0541 mm roll 0.00477..0.02942 deg; at release 0.0110 mm 0.01909 deg; P6 axial face 40-60 mm 416 N, face >2 mm 416 N
+LATCH end-P6 bottom gap 0.0003 mm roll 0.02632 deg; P7..release bottom gap -0.0054..0.0194 mm roll 0.00050..0.02679 deg; at release 0.0095 mm 0.00439 deg; P6 axial face 40-60 mm 441 N, face >2 mm 523 N
+LATCH end-P6 bottom gap -0.0043 mm roll -0.02300 deg; P7..release bottom gap -0.0037..0.0268 mm roll -0.02522..0.00306 deg; at release 0.0070 mm 0.00306 deg; P6 axial face 40-60 mm 825 N, face >2 mm 825 N
+LATCH end-P6 bottom gap 0.0006 mm roll -0.02686 deg; P7..release bottom gap -0.0062..0.0474 mm roll -0.03054..0.00018 deg; at release 0.0047 mm 0.00018 deg; P6 axial face 40-60 mm 559 N, face >2 mm 697 N
+LATCH end-P6 bottom gap -0.0049 mm roll -0.04290 deg; P7..release bottom gap -0.0050..0.0410 mm roll -0.05381..0.00223 deg; at release 0.0105 mm 0.00223 deg; P6 axial face 40-60 mm 904 N, face >2 mm 904 N
+LATCH end-P6 bottom gap 0.0713 mm roll 0.01004 deg; P7..release bottom gap 0.0009..0.0937 mm roll -0.00360..0.01013 deg; at release 0.0110 mm 0.00416 deg; P6 axial face 40-60 mm 814 N, face >2 mm 814 N
+LATCH end-P6 bottom gap 0.0002 mm roll 0.01968 deg; P7..release bottom gap -0.0045..0.0329 mm roll -0.00323..0.02195 deg; at release 0.0101 mm -0.00214 deg; P6 axial face 40-60 mm 463 N, face >2 mm 675 N
+LATCH end-P6 bottom gap 0.0001 mm roll -0.00396 deg; P7..release bottom gap -0.0033..0.0472 mm roll -0.01759..0.00249 deg; at release 0.0050 mm -0.00027 deg; P6 axial face 40-60 mm 684 N, face >2 mm 684 N
+LATCH end-P6 bottom gap 0.0020 mm roll -0.02032 deg; P7..release bottom gap -0.0042..0.0456 mm roll -0.02283..0.00208 deg; at release 0.0076 mm 0.00208 deg; P6 axial face 40-60 mm 829 N, face >2 mm 829 N
+LATCH end-P6 bottom gap 0.0358 mm roll -0.00219 deg; P7..release bottom gap -0.0026..0.0361 mm roll -0.01497..0.01340 deg; at release 0.0126 mm 0.00837 deg; P6 axial face 40-60 mm 364 N, face >2 mm 442 N
+LATCH end-P6 bottom gap 0.0001 mm roll -0.00650 deg; P7..release bottom gap -0.0023..0.0694 mm roll -0.00667..-0.00098 deg; at release 0.0090 mm -0.00302 deg; P6 axial face 40-60 mm 402 N, face >2 mm 482 N
+LATCH end-P6 bottom gap 0.0001 mm roll 0.01497 deg; P7..release bottom gap -0.0033..0.0586 mm roll 0.00076..0.01560 deg; at release 0.0050 mm 0.00236 deg; P6 axial face 40-60 mm 450 N, face >2 mm 481 N
+LATCH end-P6 bottom gap -0.0057 mm roll -0.00050 deg; P7..release bottom gap -0.0046..0.0522 mm roll -0.01235..0.00648 deg; at release 0.0083 mm -0.01235 deg; P6 axial face 40-60 mm 469 N, face >2 mm 469 N
+LATCH end-P6 bottom gap 0.0003 mm roll 0.01508 deg; P7..release bottom gap -0.0038..0.0600 mm roll -0.00120..0.02440 deg; at release 0.0089 mm -0.00120 deg; P6 axial face 40-60 mm 413 N, face >2 mm 478 N
+LATCH end-P6 bottom gap -0.0018 mm roll -0.00397 deg; P7..release bottom gap -0.0046..0.0316 mm roll -0.00680..0.01608 deg; at release 0.0049 mm -0.00450 deg; P6 axial face 40-60 mm 430 N, face >2 mm 499 N
+LATCH end-P6 bottom gap 0.0061 mm roll -0.02388 deg; P7..release bottom gap -0.0032..0.0396 mm roll -0.02390..-0.00169 deg; at release 0.0050 mm -0.00473 deg; P6 axial face 40-60 mm 402 N, face >2 mm 678 N
+LATCH end-P6 bottom gap 0.0004 mm roll 0.03730 deg; P7..release bottom gap -0.0024..0.0640 mm roll 0.00320..0.03779 deg; at release 0.0060 mm 0.00327 deg; P6 axial face 40-60 mm 435 N, face >2 mm 638 N
+LATCH end-P6 bottom gap 0.0009 mm roll 0.02316 deg; P7..release bottom gap -0.0031..0.0577 mm roll 0.00098..0.03947 deg; at release 0.0093 mm 0.00109 deg; P6 axial face 40-60 mm 402 N, face >2 mm 459 N
+LATCH end-P6 bottom gap -0.0068 mm roll -0.01670 deg; P7..release bottom gap -0.0051..0.0460 mm roll -0.01795..0.00155 deg; at release 0.0047 mm 0.00155 deg; P6 axial face 40-60 mm 458 N, face >2 mm 490 N
+LATCH end-P6 bottom gap 0.0561 mm roll -0.01714 deg; P7..release bottom gap -0.0050..0.0583 mm roll -0.01758..0.00114 deg; at release 0.0045 mm 0.00114 deg; P6 axial face 40-60 mm 388 N, face >2 mm 575 N
+LATCH end-P6 bottom gap 0.0000 mm roll -0.01924 deg; P7..release bottom gap -0.0055..0.0369 mm roll -0.01922..-0.00430 deg; at release 0.0117 mm -0.00602 deg; P6 axial face 40-60 mm 485 N, face >2 mm 515 N
+LATCH end-P6 bottom gap 0.0002 mm roll -0.03005 deg; P7..release bottom gap -0.0027..0.0452 mm roll -0.03004..-0.00458 deg; at release 0.0126 mm -0.00578 deg; P6 axial face 40-60 mm 733 N, face >2 mm 733 N
+LATCH end-P6 bottom gap 0.0003 mm roll -0.00908 deg; P7..release bottom gap -0.0031..0.0629 mm roll -0.00910..0.00012 deg; at release 0.0096 mm -0.00437 deg; P6 axial face 40-60 mm 377 N, face >2 mm 469 N
+LATCH end-P6 bottom gap -0.0000 mm roll -0.01057 deg; P7..release bottom gap -0.0044..0.0684 mm roll -0.01116..-0.00211 deg; at release 0.0090 mm -0.00211 deg; P6 axial face 40-60 mm 421 N, face >2 mm 424 N
+LATCH end-P6 bottom gap 0.0004 mm roll -0.01801 deg; P7..release bottom gap -0.0040..0.0624 mm roll -0.02034..0.00077 deg; at release 0.0085 mm -0.00090 deg; P6 axial face 40-60 mm 446 N, face >2 mm 684 N
+LATCH end-P6 bottom gap 0.0256 mm roll -0.00172 deg; P7..release bottom gap -0.0021..0.0281 mm roll -0.00736..0.00949 deg; at release 0.0122 mm -0.00736 deg; P6 axial face 40-60 mm 266 N, face >2 mm 477 N
+LATCH end-P6 bottom gap -0.0000 mm roll -0.01106 deg; P7..release bottom gap -0.0033..0.0874 mm roll -0.01173..0.01908 deg; at release 0.0110 mm -0.00720 deg; P6 axial face 40-60 mm 383 N, face >2 mm 475 N
+LATCH end-P6 bottom gap 0.0003 mm roll 0.02389 deg; P7..release bottom gap -0.0056..0.0566 mm roll 0.00191..0.02439 deg; at release 0.0090 mm 0.00475 deg; P6 axial face 40-60 mm 521 N, face >2 mm 521 N
+LATCH end-P6 bottom gap -0.0033 mm roll -0.01000 deg; P7..release bottom gap -0.0036..0.0715 mm roll -0.01000..0.00563 deg; at release 0.0137 mm -0.00920 deg; P6 axial face 40-60 mm 382 N, face >2 mm 663 N
+LATCH end-P6 bottom gap 0.0010 mm roll -0.03063 deg; P7..release bottom gap -0.0031..0.0499 mm roll -0.03063..-0.00391 deg; at release 0.0120 mm -0.00966 deg; P6 axial face 40-60 mm 454 N, face >2 mm 532 N
+LATCH end-P6 bottom gap 0.0012 mm roll 0.03928 deg; P7..release bottom gap -0.0022..0.0579 mm roll 0.00200..0.04049 deg; at release 0.0069 mm 0.00259 deg; P6 axial face 40-60 mm 464 N, face >2 mm 759 N
+LATCH end-P6 bottom gap 0.0409 mm roll -0.02590 deg; P7..release bottom gap -0.0020..0.0574 mm roll -0.03761..-0.00284 deg; at release 0.0048 mm -0.00284 deg; P6 axial face 40-60 mm 435 N, face >2 mm 483 N
+LATCH end-P6 bottom gap 0.0002 mm roll -0.00145 deg; P7..release bottom gap -0.0029..0.0590 mm roll -0.01743..0.00575 deg; at release 0.0093 mm 0.00149 deg; P6 axial face 40-60 mm 451 N, face >2 mm 472 N
+LATCH end-P6 bottom gap 0.0006 mm roll -0.02782 deg; P7..release bottom gap -0.0019..0.0909 mm roll -0.02875..-0.00097 deg; at release 0.0099 mm -0.00358 deg; P6 axial face 40-60 mm 501 N, face >2 mm 531 N
+LATCH end-P6 bottom gap 0.0379 mm roll -0.02398 deg; P7..release bottom gap -0.0033..0.0409 mm roll -0.03269..0.00200 deg; at release 0.0073 mm 0.00200 deg; P6 axial face 40-60 mm 522 N, face >2 mm 522 N
+LATCH end-P6 bottom gap 0.0451 mm roll 0.03612 deg; P7..release bottom gap -0.0029..0.0447 mm roll -0.00116..0.04705 deg; at release 0.0096 mm -0.00116 deg; P6 axial face 40-60 mm 687 N, face >2 mm 687 N
+LATCH end-P6 bottom gap 0.0306 mm roll 0.02153 deg; P7..release bottom gap -0.0004..0.0414 mm roll -0.00024..0.02660 deg; at release 0.0042 mm -0.00024 deg; P6 axial face 40-60 mm 683 N, face >2 mm 683 N
+LATCH end-P6 bottom gap 0.0001 mm roll 0.02170 deg; P7..release bottom gap -0.0031..0.0293 mm roll 0.00098..0.02231 deg; at release 0.0091 mm 0.00318 deg; P6 axial face 40-60 mm 530 N, face >2 mm 596 N
+LATCH end-P6 bottom gap 0.0007 mm roll 0.00234 deg; P7..release bottom gap -0.0041..0.0709 mm roll -0.00886..0.00710 deg; at release 0.0124 mm 0.00651 deg; P6 axial face 40-60 mm 0 N, face >2 mm 474 N
+LATCH end-P6 bottom gap -0.0065 mm roll -0.01081 deg; P7..release bottom gap -0.0047..0.0384 mm roll -0.01154..0.00889 deg; at release 0.0064 mm -0.00084 deg; P6 axial face 40-60 mm 783 N, face >2 mm 783 N
+LATCH end-P6 bottom gap 0.0048 mm roll -0.03163 deg; P7..release bottom gap -0.0005..0.0408 mm roll -0.03216..-0.00254 deg; at release 0.0112 mm -0.00559 deg; P6 axial face 40-60 mm 493 N, face >2 mm 493 N
+LATCH end-P6 bottom gap -0.0001 mm roll 0.00640 deg; P7..release bottom gap -0.0015..0.0922 mm roll -0.00242..0.00966 deg; at release 0.0117 mm -0.00242 deg; P6 axial face 40-60 mm 369 N, face >2 mm 485 N
+LATCH end-P6 bottom gap -0.0003 mm roll 0.00300 deg; P7..release bottom gap -0.0030..0.0540 mm roll -0.00206..0.00535 deg; at release 0.0119 mm 0.00535 deg; P6 axial face 40-60 mm 434 N, face >2 mm 477 N
+LATCH end-P6 bottom gap 0.0329 mm roll -0.00449 deg; P7..release bottom gap -0.0048..0.0363 mm roll -0.01333..0.00234 deg; at release 0.0066 mm -0.00332 deg; P6 axial face 40-60 mm 321 N, face >2 mm 552 N
+LATCH end-P6 bottom gap 0.0014 mm roll -0.00843 deg; P7..release bottom gap -0.0041..0.0812 mm roll -0.00879..0.00540 deg; at release 0.0086 mm -0.00477 deg; P6 axial face 40-60 mm 391 N, face >2 mm 463 N
+LATCH end-P6 bottom gap 0.0001 mm roll 0.02160 deg; P7..release bottom gap -0.0035..0.0441 mm roll 0.00238..0.02159 deg; at release 0.0128 mm 0.00780 deg; P6 axial face 40-60 mm 442 N, face >2 mm 442 N
+LATCH end-P6 bottom gap 0.0007 mm roll -0.00812 deg; P7..release bottom gap -0.0019..0.0473 mm roll -0.00917..0.01387 deg; at release 0.0125 mm -0.00246 deg; P6 axial face 40-60 mm 470 N, face >2 mm 470 N
+LATCH end-P6 bottom gap 0.0005 mm roll 0.01747 deg; P7..release bottom gap -0.0042..0.0624 mm roll -0.00332..0.02248 deg; at release 0.0088 mm -0.00332 deg; P6 axial face 40-60 mm 449 N, face >2 mm 553 N
+LATCH end-P6 bottom gap 0.0069 mm roll 0.01290 deg; P7..release bottom gap -0.0030..0.0664 mm roll -0.01873..0.04601 deg; at release 0.0317 mm -0.01873 deg; P6 axial face 40-60 mm 543 N, face >2 mm 543 N
+LATCH end-P6 bottom gap 0.0003 mm roll 0.03222 deg; P7..release bottom gap -0.0012..0.0515 mm roll -0.00092..0.03627 deg; at release 0.0116 mm -0.00092 deg; P6 axial face 40-60 mm 480 N, face >2 mm 727 N
+LATCH end-P6 bottom gap 0.0001 mm roll -0.00413 deg; P7..release bottom gap -0.0062..0.0348 mm roll -0.01099..-0.00022 deg; at release 0.0117 mm -0.01099 deg; P6 axial face 40-60 mm 475 N, face >2 mm 475 N
+LATCH end-P6 bottom gap 0.0000 mm roll 0.00008 deg; P7..release bottom gap -0.0066..0.0470 mm roll -0.00992..0.01135 deg; at release 0.0128 mm -0.00992 deg; P6 axial face 40-60 mm 0 N, face >2 mm 466 N
+LATCH end-P6 bottom gap 0.0018 mm roll 0.02829 deg; P7..release bottom gap -0.0022..0.0415 mm roll 0.00060..0.02866 deg; at release 0.0070 mm 0.00227 deg; P6 axial face 40-60 mm 476 N, face >2 mm 546 N
+LATCH end-P6 bottom gap 0.0000 mm roll -0.00210 deg; P7..release bottom gap -0.0030..0.0531 mm roll -0.01481..0.00275 deg; at release 0.0071 mm 0.00236 deg; P6 axial face 40-60 mm 380 N, face >2 mm 446 N
+LATCH end-P6 bottom gap 0.0001 mm roll 0.01728 deg; P7..release bottom gap -0.0017..0.1028 mm roll -0.00715..0.03518 deg; at release 0.0161 mm -0.00697 deg; P6 axial face 40-60 mm 426 N, face >2 mm 522 N
+LATCH end-P6 bottom gap 0.0005 mm roll -0.00485 deg; P7..release bottom gap -0.0040..0.0333 mm roll -0.01174..0.00862 deg; at release 0.0057 mm -0.01156 deg; P6 axial face 40-60 mm 443 N, face >2 mm 481 N
+LATCH end-P6 bottom gap -0.0001 mm roll -0.01247 deg; P7..release bottom gap -0.0037..0.0565 mm roll -0.01329..0.00323 deg; at release 0.0086 mm -0.00471 deg; P6 axial face 40-60 mm 438 N, face >2 mm 442 N
+LATCH end-P6 bottom gap -0.0001 mm roll -0.00030 deg; P7..release bottom gap -0.0028..0.0466 mm roll -0.02000..0.00723 deg; at release 0.0130 mm 0.00722 deg; P6 axial face 40-60 mm 384 N, face >2 mm 472 N
+LATCH end-P6 bottom gap -0.0055 mm roll -0.00881 deg; P7..release bottom gap -0.0063..0.0500 mm roll -0.01705..0.00231 deg; at release 0.0089 mm -0.00465 deg; P6 axial face 40-60 mm 426 N, face >2 mm 426 N
+LATCH end-P6 bottom gap 0.0466 mm roll -0.01265 deg; P7..release bottom gap -0.0013..0.0468 mm roll -0.02130..0.00869 deg; at release 0.0151 mm -0.01144 deg; P6 axial face 40-60 mm 378 N, face >2 mm 406 N
+LATCH end-P6 bottom gap -0.0004 mm roll -0.02536 deg; P7..release bottom gap -0.0055..0.0529 mm roll -0.02624..-0.00176 deg; at release 0.0055 mm -0.00301 deg; P6 axial face 40-60 mm 487 N, face >2 mm 526 N
+LATCH end-P6 bottom gap -0.0000 mm roll -0.01714 deg; P7..release bottom gap -0.0027..0.0622 mm roll -0.02503..0.00304 deg; at release 0.0105 mm 0.00304 deg; P6 axial face 40-60 mm 421 N, face >2 mm 499 N
+LATCH end-P6 bottom gap 0.0008 mm roll -0.00620 deg; P7..release bottom gap -0.0042..0.0319 mm roll -0.01286..-0.00102 deg; at release 0.0041 mm -0.01227 deg; P6 axial face 40-60 mm 502 N, face >2 mm 620 N
+LATCH end-P6 bottom gap -0.0000 mm roll 0.01221 deg; P7..release bottom gap -0.0032..0.0652 mm roll -0.00505..0.01286 deg; at release 0.0085 mm 0.00286 deg; P6 axial face 40-60 mm 459 N, face >2 mm 551 N
+LATCH end-P6 bottom gap 0.0004 mm roll -0.02633 deg; P7..release bottom gap -0.0027..0.0652 mm roll -0.02645..-0.00276 deg; at release 0.0072 mm -0.00356 deg; P6 axial face 40-60 mm 513 N, face >2 mm 767 N
+LATCH end-P6 bottom gap 0.0180 mm roll 0.02129 deg; P7..release bottom gap -0.0014..0.0231 mm roll 0.00222..0.02129 deg; at release 0.0120 mm 0.00857 deg; P6 axial face 40-60 mm 433 N, face >2 mm 464 N
+LATCH end-P6 bottom gap 0.0003 mm roll 0.02738 deg; P7..release bottom gap -0.0033..0.0294 mm roll 0.00008..0.02813 deg; at release 0.0117 mm 0.00647 deg; P6 axial face 40-60 mm 581 N, face >2 mm 681 N
+LATCH end-P6 bottom gap -0.0008 mm roll 0.02898 deg; P7..release bottom gap -0.0070..0.0420 mm roll -0.00489..0.03264 deg; at release 0.0117 mm -0.00489 deg; P6 axial face 40-60 mm 699 N, face >2 mm 699 N
+LATCH end-P6 bottom gap 0.0619 mm roll -0.03449 deg; P7..release bottom gap -0.0030..0.0623 mm roll -0.05576..0.00839 deg; at release 0.0127 mm 0.00839 deg; P6 axial face 40-60 mm 685 N, face >2 mm 685 N
+LATCH end-P6 bottom gap 0.0361 mm roll -0.02553 deg; P7..release bottom gap -0.0039..0.0400 mm roll -0.02737..0.00223 deg; at release 0.0068 mm 0.00106 deg; P6 axial face 40-60 mm 593 N, face >2 mm 593 N
+LATCH end-P6 bottom gap 0.0154 mm roll -0.00740 deg; P7..release bottom gap -0.0027..0.0415 mm roll -0.02165..0.01993 deg; at release 0.0049 mm 0.01641 deg; P6 axial face 40-60 mm 406 N, face >2 mm 475 N
+LATCH end-P6 bottom gap 0.0001 mm roll 0.01516 deg; P7..release bottom gap -0.0029..0.0781 mm roll 0.00011..0.01575 deg; at release 0.0082 mm 0.00457 deg; P6 axial face 40-60 mm 449 N, face >2 mm 505 N
+LATCH end-P6 bottom gap 0.0507 mm roll -0.01130 deg; P7..release bottom gap -0.0045..0.0531 mm roll -0.02447..0.00304 deg; at release 0.0099 mm -0.01556 deg; P6 axial face 40-60 mm 350 N, face >2 mm 454 N
+LATCH end-P6 bottom gap 0.0052 mm roll 0.01108 deg; P7..release bottom gap -0.0044..0.0418 mm roll -0.00061..0.02557 deg; at release 0.0064 mm 0.00174 deg; P6 axial face 40-60 mm 460 N, face >2 mm 460 N
+LATCH end-P6 bottom gap -0.0003 mm roll -0.02537 deg; P7..release bottom gap -0.0063..0.0576 mm roll -0.02539..0.00275 deg; at release 0.0129 mm -0.00820 deg; P6 axial face 40-60 mm 428 N, face >2 mm 669 N
+LATCH end-P6 bottom gap 0.0002 mm roll -0.02185 deg; P7..release bottom gap -0.0033..0.0734 mm roll -0.03005..0.00098 deg; at release 0.0100 mm 0.00098 deg; P6 axial face 40-60 mm 428 N, face >2 mm 538 N
+LATCH end-P6 bottom gap 0.0009 mm roll -0.01041 deg; P7..release bottom gap -0.0018..0.0492 mm roll -0.01079..-0.00122 deg; at release 0.0097 mm -0.00479 deg; P6 axial face 40-60 mm 478 N, face >2 mm 481 N
+LATCH end-P6 bottom gap -0.0000 mm roll -0.00370 deg; P7..release bottom gap -0.0037..0.0486 mm roll -0.00509..0.00423 deg; at release 0.0092 mm 0.00238 deg; P6 axial face 40-60 mm 442 N, face >2 mm 448 N
+LATCH end-P6 bottom gap 0.0015 mm roll -0.02406 deg; P7..release bottom gap -0.0051..0.0378 mm roll -0.03554..0.00383 deg; at release 0.0111 mm 0.00383 deg; P6 axial face 40-60 mm 482 N, face >2 mm 616 N
+LATCH end-P6 bottom gap -0.0056 mm roll 0.00884 deg; P7..release bottom gap -0.0054..0.0808 mm roll -0.00429..0.01483 deg; at release 0.0090 mm -0.00429 deg; P6 axial face 40-60 mm 447 N, face >2 mm 454 N
+LATCH end-P6 bottom gap 0.0010 mm roll 0.04237 deg; P7..release bottom gap -0.0021..0.0695 mm roll 0.00296..0.04256 deg; at release 0.0101 mm 0.00718 deg; P6 axial face 40-60 mm 758 N, face >2 mm 758 N
+LATCH end-P6 bottom gap 0.0068 mm roll 0.00404 deg; P7..release bottom gap -0.0037..0.0409 mm roll -0.01847..0.02003 deg; at release 0.0122 mm -0.01216 deg; P6 axial face 40-60 mm 473 N, face >2 mm 489 N
+LATCH end-P6 bottom gap -0.0001 mm roll 0.01690 deg; P7..release bottom gap -0.0037..0.0395 mm roll 0.00149..0.01772 deg; at release 0.0106 mm 0.00391 deg; P6 axial face 40-60 mm 646 N, face >2 mm 646 N
+LATCH end-P6 bottom gap 0.0002 mm roll 0.01839 deg; P7..release bottom gap -0.0044..0.0525 mm roll -0.00133..0.01985 deg; at release 0.0065 mm -0.00024 deg; P6 axial face 40-60 mm 491 N, face >2 mm 551 N
+LATCH end-P6 bottom gap 0.0004 mm roll -0.02627 deg; P7..release bottom gap -0.0029..0.0497 mm roll -0.04522..0.00328 deg; at release 0.0116 mm 0.00228 deg; P6 axial face 40-60 mm 465 N, face >2 mm 473 N
+LATCH end-P6 bottom gap 0.0299 mm roll -0.02343 deg; P7..release bottom gap -0.0023..0.0367 mm roll -0.05168..0.01452 deg; at release 0.0201 mm 0.01452 deg; P6 axial face 40-60 mm 885 N, face >2 mm 885 N
+LATCH end-P6 bottom gap -0.0062 mm roll 0.00065 deg; P7..release bottom gap -0.0066..0.0433 mm roll -0.00523..0.00572 deg; at release 0.0122 mm -0.00523 deg; P6 axial face 40-60 mm 440 N, face >2 mm 440 N
+LATCH end-P6 bottom gap 0.0002 mm roll 0.01032 deg; P7..release bottom gap -0.0039..0.0352 mm roll -0.00226..0.01221 deg; at release 0.0052 mm -0.00086 deg; P6 axial face 40-60 mm 526 N, face >2 mm 526 N
+LATCH end-P6 bottom gap -0.0001 mm roll 0.01540 deg; P7..release bottom gap -0.0031..0.0573 mm roll 0.00264..0.01821 deg; at release 0.0089 mm 0.00329 deg; P6 axial face 40-60 mm 642 N, face >2 mm 642 N
+LATCH end-P6 bottom gap 0.0356 mm roll 0.00374 deg; P7..release bottom gap 0.0012..0.0926 mm roll -0.04072..0.04125 deg; at release 0.0273 mm -0.02863 deg; P6 axial face 40-60 mm 422 N, face >2 mm 494 N
+LATCH end-P6 bottom gap 0.0005 mm roll 0.00051 deg; P7..release bottom gap -0.0025..0.0424 mm roll -0.01643..0.00499 deg; at release 0.0114 mm 0.00324 deg; P6 axial face 40-60 mm 403 N, face >2 mm 430 N
+LATCH end-P6 bottom gap -0.0056 mm roll 0.00190 deg; P7..release bottom gap -0.0034..0.0385 mm roll -0.00173..0.00756 deg; at release 0.0096 mm 0.00166 deg; P6 axial face 40-60 mm 458 N, face >2 mm 481 N
+LATCH end-P6 bottom gap -0.0000 mm roll 0.02083 deg; P7..release bottom gap -0.0036..0.0454 mm roll -0.00149..0.02537 deg; at release 0.0125 mm -0.00149 deg; P6 axial face 40-60 mm 430 N, face >2 mm 542 N
+LATCH end-P6 bottom gap -0.0001 mm roll -0.01349 deg; P7..release bottom gap -0.0040..0.0265 mm roll -0.01427..0.00035 deg; at release 0.0096 mm -0.00261 deg; P6 axial face 40-60 mm 543 N, face >2 mm 693 N
+LATCH end-P6 bottom gap -0.0001 mm roll -0.00332 deg; P7..release bottom gap -0.0017..0.0600 mm roll -0.02954..0.01521 deg; at release 0.0213 mm 0.01521 deg; P6 axial face 40-60 mm 423 N, face >2 mm 506 N
+LATCH end-P6 bottom gap 0.0023 mm roll -0.03278 deg; P7..release bottom gap 0.0002..0.0581 mm roll -0.03278..-0.00303 deg; at release 0.0146 mm -0.01299 deg; P6 axial face 40-60 mm 607 N, face >2 mm 607 N
+LATCH end-P6 bottom gap 0.0120 mm roll -0.00050 deg; P7..release bottom gap -0.0035..0.0354 mm roll -0.00187..0.00177 deg; at release 0.0074 mm 0.00080 deg; P6 axial face 40-60 mm 425 N, face >2 mm 478 N
+LATCH end-P6 bottom gap 0.0869 mm roll -0.01898 deg; P7..release bottom gap -0.0046..0.0895 mm roll -0.02388..0.00074 deg; at release 0.0097 mm -0.01191 deg; P6 axial face 40-60 mm 561 N, face >2 mm 561 N
+LATCH end-P6 bottom gap 0.0036 mm roll 0.01535 deg; P7..release bottom gap -0.0022..0.0746 mm roll -0.00126..0.02087 deg; at release 0.0048 mm -0.00126 deg; P6 axial face 40-60 mm 397 N, face >2 mm 447 N
+LATCH end-P6 bottom gap 0.0001 mm roll -0.00654 deg; P7..release bottom gap -0.0025..0.0542 mm roll -0.00963..0.00441 deg; at release 0.0093 mm 0.00291 deg; P6 axial face 40-60 mm 449 N, face >2 mm 518 N
+LATCH end-P6 bottom gap -0.0059 mm roll 0.02413 deg; P7..release bottom gap -0.0067..0.0472 mm roll -0.03043..0.05832 deg; at release 0.0231 mm -0.03043 deg; P6 axial face 40-60 mm 475 N, face >2 mm 583 N
+LATCH end-P6 bottom gap 0.0011 mm roll 0.03318 deg; P7..release bottom gap -0.0017..0.0628 mm roll 0.00257..0.03489 deg; at release 0.0096 mm 0.00273 deg; P6 axial face 40-60 mm 482 N, face >2 mm 752 N
+LATCH end-P6 bottom gap 0.0020 mm roll 0.02333 deg; P7..release bottom gap -0.0007..0.0896 mm roll -0.00185..0.02567 deg; at release 0.0068 mm -0.00160 deg; P6 axial face 40-60 mm 508 N, face >2 mm 508 N
+LATCH end-P6 bottom gap 0.0006 mm roll -0.02259 deg; P7..release bottom gap -0.0047..0.0383 mm roll -0.02397..0.00008 deg; at release 0.0055 mm -0.00263 deg; P6 axial face 40-60 mm 581 N, face >2 mm 581 N
+LATCH end-P6 bottom gap 0.0152 mm roll -0.02650 deg; P7..release bottom gap -0.0034..0.0389 mm roll -0.02649..-0.00359 deg; at release 0.0113 mm -0.00813 deg; P6 axial face 40-60 mm 366 N, face >2 mm 515 N
+LATCH end-P6 bottom gap 0.0099 mm roll 0.03687 deg; P7..release bottom gap -0.0018..0.0457 mm roll 0.00481..0.03692 deg; at release 0.0115 mm 0.00846 deg; P6 axial face 40-60 mm 473 N, face >2 mm 499 N
+LATCH end-P6 bottom gap 0.0287 mm roll 0.02869 deg; P7..release bottom gap -0.0036..0.0308 mm roll 0.00313..0.02924 deg; at release 0.0091 mm 0.01226 deg; P6 axial face 40-60 mm 436 N, face >2 mm 450 N
+LATCH end-P6 bottom gap -0.0001 mm roll 0.01255 deg; P7..release bottom gap -0.0041..0.0277 mm roll -0.00747..0.02169 deg; at release 0.0132 mm -0.00741 deg; P6 axial face 40-60 mm 485 N, face >2 mm 617 N
+LATCH end-P6 bottom gap 0.0008 mm roll -0.02770 deg; P7..release bottom gap -0.0011..0.0992 mm roll -0.02958..-0.00090 deg; at release 0.0069 mm -0.00242 deg; P6 axial face 40-60 mm 571 N, face >2 mm 571 N
+LATCH end-P6 bottom gap 0.0783 mm roll -0.02519 deg; P7..release bottom gap -0.0015..0.1103 mm roll -0.03758..0.00121 deg; at release 0.0085 mm -0.00203 deg; P6 axial face 40-60 mm 514 N, face >2 mm 514 N
+LATCH end-P6 bottom gap 0.0005 mm roll 0.01018 deg; P7..release bottom gap -0.0016..0.0876 mm roll 0.00174..0.01283 deg; at release 0.0105 mm 0.00344 deg; P6 axial face 40-60 mm 401 N, face >2 mm 440 N
+LATCH end-P6 bottom gap 0.0002 mm roll -0.02495 deg; P7..release bottom gap -0.0025..0.0483 mm roll -0.03867..-0.00285 deg; at release 0.0128 mm -0.00774 deg; P6 axial face 40-60 mm 588 N, face >2 mm 588 N
+LATCH end-P6 bottom gap 0.0020 mm roll 0.00541 deg; P7..release bottom gap -0.0008..0.0581 mm roll -0.00552..0.00774 deg; at release 0.0121 mm 0.00197 deg; P6 axial face 40-60 mm 464 N, face >2 mm 480 N
+LATCH end-P6 bottom gap 0.0035 mm roll 0.02998 deg; P7..release bottom gap -0.0018..0.0482 mm roll 0.00113..0.03069 deg; at release 0.0105 mm 0.00487 deg; P6 axial face 40-60 mm 480 N, face >2 mm 480 N
