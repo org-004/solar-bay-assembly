@@ -72,9 +72,9 @@ void PrintPlacement(const char* label, const fp::Placement& p) {
               p.face_gap_mm, p.hole_spread_mm, p.joint_tilt_deg, p.roll_error_deg);
   std::printf("  far point to seat %.1f mm, saddle carries %.2f of the bay, neck tilt at arrival %.2f deg\n",
               p.far_error_mm, p.saddle_share, p.neck_tilt_deg);
-  std::printf("  residual after P2: bay %.3f mm, portal roll at the joint %.3f mm; penetration %.3f mm;"
-              " peak axial joint force in P6 %.0f N\n",
-              p.bay_residual_mm, p.portal_residual_mm, p.penetration_mm, p.peak_axial_n);
+  std::printf("  residual after P2: bay %.3f mm, portal roll %.3f mm, portal pitch %.3f mm at the joint;"
+              " penetration %.3f mm; peak axial joint force in P6 %.0f N\n",
+              p.bay_residual_mm, p.portal_residual_mm, p.pitch_residual_mm, p.penetration_mm, p.peak_axial_n);
   std::printf("  peak force X3 %.0f X7 %.0f Z3 %.0f Z7 %.0f Y %.0f N, roll %.0f N m\n", p.peak_force[0],
               p.peak_force[1], p.peak_force[2], p.peak_force[3], p.peak_force[4], p.peak_force[5]);
   std::printf("  stroke X3 %.3f X7 %.3f Z3 %.3f Z7 %.3f Y %.3f m, roll %.2f deg\n", p.stroke[0],
@@ -114,7 +114,7 @@ int Sweep(int n, unsigned seed, bool shaped, double lead_in, double clearance, i
     });
   for (auto& t : pool) t.join();
 
-  std::vector<double> sec, sec_all, p3, bay_res, portal_res, spread, tilt;
+  std::vector<double> sec, sec_all, p3, bay_res, portal_res, pitch_res, spread, tilt;
   std::array<std::vector<double>, 6> force, stroke;
   std::map<std::string, int> gates;
   double pen = 0, axial = 0;
@@ -123,6 +123,7 @@ int Sweep(int n, unsigned seed, bool shaped, double lead_in, double clearance, i
     sec_all.push_back(p.seconds);
     bay_res.push_back(p.bay_residual_mm);
     portal_res.push_back(p.portal_residual_mm);
+    pitch_res.push_back(p.pitch_residual_mm);
     pen = std::max(pen, p.penetration_mm);
     for (int k = 0; k < 6; ++k) {
       force[k].push_back(p.peak_force[k]);
@@ -151,8 +152,10 @@ int Sweep(int n, unsigned seed, bool shaped, double lead_in, double clearance, i
   std::printf("seconds per bay placed (arrival to release; +2.0 s rivet not simulated): median %.3f p95 %.3f max %.3f\n",
               Quantile(sec, 0.5), Quantile(sec, 0.95), sec.empty() ? 0 : *std::max_element(sec.begin(), sec.end()));
   std::printf("settle P3 of counted: median %.3f p95 %.3f s\n", Quantile(p3, 0.5), Quantile(p3, 0.95));
-  std::printf("residual vibration at the joint after P2 (all draws): bay median %.3f p95 %.3f mm; portal roll median %.3f p95 %.3f mm\n",
-              Quantile(bay_res, 0.5), Quantile(bay_res, 0.95), Quantile(portal_res, 0.5), Quantile(portal_res, 0.95));
+  std::printf("residual vibration at the joint, 0.5 s after P2's command (all draws): bay median %.3f p95 %.3f mm; "
+              "portal roll median %.3f p95 %.3f mm; portal pitch median %.3f p95 %.3f mm\n",
+              Quantile(bay_res, 0.5), Quantile(bay_res, 0.95), Quantile(portal_res, 0.5), Quantile(portal_res, 0.95),
+              Quantile(pitch_res, 0.5), Quantile(pitch_res, 0.95));
   std::printf("joint (counted): tilt median %.3f max %.3f deg; hole spread 90 deg from contact median %.3f max %.3f mm; "
               "peak axial in P6 max %.0f N; penetration max (all) %.3f mm\n",
               Quantile(tilt, 0.5), tilt.empty() ? 0 : *std::max_element(tilt.begin(), tilt.end()),

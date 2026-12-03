@@ -195,6 +195,8 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
   const int frame_steps = static_cast<int>(std::lround(kFramePeriod / dt));
   double t_release = -1;
   double lo_bay[2] = {1e9, 1e9}, hi_bay[2] = {-1e9, -1e9}, lo_roll = 1e9, hi_roll = -1e9;
+  double lo_pitch = 1e9, hi_pitch = -1e9;
+  const int j_pitch = Id(m, mjOBJ_JOINT, "tyre_pitch");
   const double joint_height = SitePos(d, s_end).z;
   bool released_unloaded = true;
   JointState at_fastening;
@@ -307,6 +309,9 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
       const double roll = d->qpos[m->jnt_qposadr[j_tyre]];
       lo_roll = std::min(lo_roll, roll);
       hi_roll = std::max(hi_roll, roll);
+      const double pitch = d->qpos[m->jnt_qposadr[j_pitch]];
+      lo_pitch = std::min(lo_pitch, pitch);
+      hi_pitch = std::max(hi_pitch, pitch);
     }
   }
   out.phase_s = controller.phase_seconds();
@@ -314,6 +319,7 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
   if (hi_bay[0] > lo_bay[0])
     out.bay_residual_mm = 500 * std::max(hi_bay[0] - lo_bay[0], hi_bay[1] - lo_bay[1]);
   if (hi_roll > lo_roll) out.portal_residual_mm = 500 * (hi_roll - lo_roll) * joint_height;
+  if (hi_pitch > lo_pitch) out.pitch_residual_mm = 500 * (hi_pitch - lo_pitch) * kBayLength / 2.0;
 
   // Gates.
   const JointState after = MeasureJoint(d, s_end, s_shoulder, s_neck);

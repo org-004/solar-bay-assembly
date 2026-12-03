@@ -62,6 +62,7 @@ struct Placement {
   double neck_tilt_deg = 0;     // the placed neck's pitch at arrival
   double bay_residual_mm = 0;   // the near end's vibration about the bay's span after P2
   double portal_residual_mm = 0;  // the portal's roll at the joint's height after P2
+  double pitch_residual_mm = 0;   // the portal's pitch at the joint (5.3 m out) after P2
   double penetration_mm = 0;      // deepest joint contact
   double peak_axial_n = 0;        // largest joint contact force along the axis
   std::array<double, 6> peak_force{};  // N: X3 X7 Z3 Z7 Y, roll N m
