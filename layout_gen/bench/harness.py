@@ -321,7 +321,8 @@ def load_sets(names, held_out_seed, run_dir, bench=0):
         bad += ["%s: %s" % (p, x) for x in problems]
         out.append((cs, p))
     if bad:
-        raise SystemExit("harness.py: sets that do not match their schema:\n" + "\n".join(bad))
+        raise SystemExit("harness.py: sets that do not match constraint-set/%d (or the schema they "
+                         "name):\n%s" % (bench, "\n".join(bad)))
     return out
 
 

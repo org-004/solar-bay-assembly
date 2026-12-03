@@ -1,0 +1,8 @@
+{
+  "about": "constraint-set/1 (run 133): the witness of each anchor set, an existing rover layout that answers it (with the witness generator's repair of the gripper's cups, 1 mm short as committed), and its bay time (# bay time of check_layout) at the set's checker commit, from the harness's witness run (harness.py run --bench 1 --sets anchors). rows: the checker's rows, every one passing. also: other layouts that conform to the set and pass the checker there.",
+  "checker_commit": "b9927f6ee98422618abbc12850d6de008ed41cf4",
+  "sets": {
+    "rv_000": {"layout": "rover_cell_v2", "bay_time_s": 478.1, "rows": 1001, "also": []},
+    "rv_001": {"layout": "rover_cell_v2_ma2", "bay_time_s": 472.7, "rows": 1015, "also": []}
+  }
+}

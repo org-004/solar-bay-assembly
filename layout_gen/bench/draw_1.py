@@ -75,10 +75,11 @@ SIDES = ["+X", "-X", "+Y", "-Y"]
 # platforms; every rover layout builds in stages) and the lane floor (where a
 # KR 20 pin arm stands within 1.12 m of the tube's axis, run 115).
 FORM_OPTIONS = ["staging", "lane_floor"]
-# Bay-time caps of the tight tier: rover_cell_v2's bay time (time model,
-# # bay time at CHECKER_COMMIT) and 10 % above it.
-CAP_V2 = 727.0
-CAP_V2_10 = 800.0
+# Bay-time caps of the tight tier (time model, # bay time at CHECKER_COMMIT):
+# 480 s, which both witnesses meet (rover_cell_v2 478.1 s, rover_cell_v2_ma2
+# 472.7 s), and 450 s, which neither does.
+CAP_WITNESSES = 480.0
+CAP_FASTER = 450.0
 TIERS = {
     "loose": {
         "bay_time_cap_s": [None],
@@ -100,7 +101,7 @@ TIERS = {
         "always_options": FORM_OPTIONS,
     },
     "tight": {
-        "bay_time_cap_s": [None, CAP_V2_10, CAP_V2],
+        "bay_time_cap_s": [None, CAP_WITNESSES, CAP_FASTER],
         "band": [LANE_40, LANE_42], "misalign_m": [0.025, 0.05], "end_frames": ["taken_off", "dropped"],
         "clearance_m": [0.020, 0.025], "joint_margin_deg": [8.0, 10.0],
         "always_models": ["kr210_r2700_2"], "max_arms": [3, 4],
