@@ -267,7 +267,7 @@ def judge_report(cs, report_path, exit_code, err, name, sha, row, witnesses):
         row["bay_time_s"] = "%.1f" % bay
         w = witnesses.get(cs["id"], {}).get("bay_time_s")
         if w:
-            row["witness_ratio"] = "%.4f" % (bay / w)
+            row["witness_ratio"] = "%.4f" % (float(row["bay_time_s"]) / w)
     why += conform.report_differences(cs, report)
     return why
 
