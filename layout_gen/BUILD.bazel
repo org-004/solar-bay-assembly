@@ -121,6 +121,7 @@ CONSTRUCTIVE_SRCS = [
     "constructive/generate.py",
     "constructive/moves.py",
     "constructive/templates.json",
+    "constructive/ways.py",
 ]
 
 # R6 (run 103): without the checker, its layout for each anchor and loose set
@@ -141,4 +142,15 @@ py3_test(
     srcs = CONSTRUCTIVE_SRCS + BENCH_SRCS,
     data = BENCH_DATA + glob(["constructive/templates/*.json"]),
     main = "constructive/moves_test.py",
+)
+
+# R1, R2 (run 122): tubes in at -Y with bays out at +Y restaged on the cell (the
+# stages run toward +Y, stands at -Y, each end pinned in its own unit's zone),
+# on rack a and rack b; one end for both refused (ways.SHARED_END).
+py3_test(
+    name = "constructive_ways_test",
+    size = "small",
+    srcs = CONSTRUCTIVE_SRCS + BENCH_SRCS,
+    data = BENCH_DATA + glob(["constructive/templates/*.json"]),
+    main = "constructive/ways_test.py",
 )
