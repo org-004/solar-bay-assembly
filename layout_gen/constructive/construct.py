@@ -39,6 +39,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "bench"))
 
 import conform  # noqa: E402
+import moves  # noqa: E402
 
 TEMPLATES_DIR = os.path.join(HERE, "templates")
 CATALOGUE = os.path.join(HERE, "templates.json")
@@ -46,13 +47,48 @@ CATALOGUE = os.path.join(HERE, "templates.json")
 # Models an arm may be given in place of one the set does not list, by the
 # template's arm name, as run 103's trials found them (1-pin-arm cell, full
 # checks at 9748c3b): the bolt arm's KR 10 -> ur10e passes (963 rows); -> KR 20
-# fails 13 rows (rack a envelope -97 mm, link 3 into the gripper at rail_set 9).
+# fails 13 rows (rack a envelope -97 mm, link 3 into the gripper at rail_set 9);
+# -> KR 210 on its side (run 106's arm, SIDE_ARM) passes with pins moved to the
+# far side (run 113).
 # The pin arm has none: a KR 10 cannot carry the pin tool (8.5 kg on 5 kg), a
 # ur10e left one hole row 27 to 280 mm short in 3 placements, and a KR 210
 # alone is open (run 101, 14 placements).
 SUBSTITUTES = {
-    "bolt_arm": ["ur10e"],
+    "bolt_arm": ["ur10e", "kr210_r2700_2"],
 }
+
+# The KR 210 bolt arm is not the same arm in the same place: it is run 106's,
+# on its side on a riser at rack a's -X edge (lg_witness_kr210_only), which
+# needs that strip clear, so it is only tried where a pin move (pins on the
+# far side, moves.py) has taken the pin arm away (run 113, cs_029).
+SIDE_ARM = {"kr210_r2700_2": ("lg_witness_kr210_only", "bolt_arm", "pin_arm")}
+
+
+def side_mounted(lay, arm_name, model):
+    """The layout with arm_name replaced by the side-mounted arm of SIDE_ARM:
+    its base, riser (its own, not shared), poses and stops copied, moved with
+    the tube's axis; it waits at the +Y end of its riser with joint 3 at 160
+    degrees (at the -Y end its link 3 comes within 16 mm of the outfeed's bed;
+    run 113)."""
+    src, name, beam_of = SIDE_ARM[model]
+    w = template(src)
+    arm = copy.deepcopy(next(a for a in w["arms"] if a["name"] == name))
+    arm["track"] = copy.deepcopy(next(a for a in w["arms"] if a["name"] == beam_of)["track"])
+    arm["track"].pop("shares_beam_with", None)
+    dx = lay["tube"]["axis_x"] - w["tube"]["axis_x"]
+    dz = lay["tube"]["axis_z"] - w["tube"]["axis_z"]
+    arm["base_pos"][0] += dx
+    arm["base_pos"][2] += dz
+    beam = arm["track"]["beam"]
+    beam["pos"][0] += dx
+    beam["size"][2] += dz
+    beam["pos"][2] += dz / 2.0
+    arm["wait_track"] = round(arm["track"]["hi"] - 0.2, 4)
+    arm["wait_joints_deg"] = [90, -20, 160, 0, 60, 0]
+    arm["name"] = arm_name
+    v = copy.deepcopy(lay)
+    v["arms"] = [arm if a["name"] == arm_name else a for a in v["arms"]]
+    return v
 
 RULES = {
     "no_kr210": "the set has no kr210_r2700_2: the module arm carries 68.4 kg (36 kg "
@@ -72,7 +108,10 @@ def catalogue(cs=None):
     margins cover the set's first; among them the least excess margin (mm of
     clearance plus degrees of joint margin over the set's), then the fastest
     bay time, then the name. A template built for a looser figure than it
-    needs (a narrower nose, a moved pallet) is tried after the plain one."""
+    needs (a narrower nose, a moved pallet) is tried after the plain one. One
+    marked "last" (run 106's KR 210 cells, 733.4 s, kept for sets whose
+    models leave nothing else) comes after all the others that cover (run 113:
+    at 10 mm it would otherwise take cs_008 and cs_010 from the 599.7 s cell)."""
     cat = load_json(CATALOGUE)["templates"]
     if cs is None:
         return sorted(cat, key=lambda t: (t["bay_time_s"], t["name"]))
@@ -81,7 +120,8 @@ def catalogue(cs=None):
         cl = (t["clearance_m"] - cs["margins"]["clearance_m"]) * 1000.0
         jm = t["joint_margin_deg"] - cs["margins"]["joint_margin_deg"]
         covers = cl > -1e-6 and jm > -1e-6
-        return (not covers, round(abs(cl) + abs(jm), 3), t["bay_time_s"], t["name"])
+        return (not covers, bool(t.get("last")), round(abs(cl) + abs(jm), 3), t["bay_time_s"],
+                t["name"])
     return sorted(cat, key=key)
 
 
@@ -152,19 +192,42 @@ def model_choices(lay, models):
 
 def candidates(cs):
     """Every candidate for the set, in the order generate.py tries them:
-    templates fastest first, then their model substitutions. Each is
+    templates fastest first, each with its racks' contents moved for the
+    set's nominal gap (moves.shift_gap) and turned over for a tube on rack b
+    (moves.tube_to_rack_b), then their model substitutions, then the port
+    moves the set asks (moves.moved). Each is
     (label, layout, differences): differences are conform.py's lines, empty
     when the candidate keeps every figure the set fixes."""
     out = []
     for t in catalogue(cs):
-        base = write_figures(template(t["name"]), cs)
+        raw = template(t["name"])
+        gap_from = raw["two_flat_racks"]["gap_m"]
+        base = write_figures(raw, cs)
         notes = strip_options(base, cs["options"])
+        cell = []
+        d = moves.shift_gap(base, gap_from)
+        if d:
+            cell.append("gap%+.1fmm" % (d * 1000.0))
+        dz = moves.set_tube_z(base, cs["tube"]["axis_z_m"])
+        if dz:
+            cell.append("tube%+.0fmm" % (dz * 1000.0))
+        if cs["tube"]["rack"] != base["holder"].get("rack"):
+            turned = moves.tube_to_rack_b(base) if cs["tube"]["rack"] == "b" else []
+            if turned:
+                cell.append(turned[0][0])
+                base = turned[0][1]
         choices = model_choices(base, cs["arms"]["models"])
-        variants = [([], base)]
+        variants = [(cell, base)]
         for arm, models in choices:
             nxt = []
             for subs, lay in variants:
                 for m in models:
+                    if m in SIDE_ARM:
+                        v = side_mounted(lay, arm, m)
+                        if not any(x in moves.asked(cs, v) for x in ("pin_magazines",)):
+                            continue
+                        nxt.append((subs + ["%s->%s_side" % (arm, m)], v))
+                        continue
                     v = copy.deepcopy(lay)
                     for a in v["arms"]:
                         if a["name"] == arm:
@@ -172,8 +235,10 @@ def candidates(cs):
                     nxt.append((subs + ["%s->%s" % (arm, m)], v))
             variants = nxt or variants
         for subs, lay in variants:
-            label = "+".join([t["name"]] + subs + (["-" + n for n in notes] if notes else []))
-            out.append((label, lay, conform.differences(cs, lay) + conform.tool_differences(lay)))
+            for moved, v in moves.moved(cs, lay):
+                label = "+".join([t["name"]] + subs + moved +
+                                 (["-" + n for n in notes] if notes else []))
+                out.append((label, v, conform.differences(cs, v) + conform.tool_differences(v)))
     return out
 
 

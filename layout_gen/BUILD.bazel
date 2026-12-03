@@ -119,6 +119,7 @@ py3_test(
 CONSTRUCTIVE_SRCS = [
     "constructive/construct.py",
     "constructive/generate.py",
+    "constructive/moves.py",
     "constructive/templates.json",
 ]
 
@@ -130,4 +131,14 @@ py3_test(
     srcs = CONSTRUCTIVE_SRCS + BENCH_SRCS,
     data = BENCH_DATA + glob(["constructive/templates/*.json"]),
     main = "constructive/generate_test.py",
+)
+
+# R1, R5 (run 113): each template conforms to what it claims; each port move
+# faces its flow where the set asks; cs_016 and cs_029 get a conforming layout.
+py3_test(
+    name = "constructive_moves_test",
+    size = "small",
+    srcs = CONSTRUCTIVE_SRCS + BENCH_SRCS,
+    data = BENCH_DATA + glob(["constructive/templates/*.json"]),
+    main = "constructive/moves_test.py",
 )

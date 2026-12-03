@@ -14,10 +14,12 @@ python3 layout_gen/bench/harness.py run \
 
 | File | What |
 |---|---|
-| `construct.py` | Candidates without the checker: templates in order, figures written, options taken out, model substitutions; the proven infeasibility rules. |
+| `construct.py` | Candidates without the checker: templates in order, figures written, options taken out, the cell adapted (gap, tube height, tube on rack b), model substitutions, port moves; the proven infeasibility rules. |
+| `moves.py` | Run 113: port moves (a flow's stock, unit, port and the arm's reach moved to the side the set asks) and the cell adaptations they need. |
 | `generate.py` | The generator: candidates that conform (`conform.py`, tool reach) are checked with `--checks load,allowed,transport,hold,ways,port`, then `reach,clearance,time,approach`, then once in full with the set's mass limit and bay-time cap; the first that passes is written. `--no-check` writes the first conforming candidate (tests). |
-| `templates/`, `templates.json` | The templates: the six anchors' witnesses from `layouts/` at 65436a8 and run 101's five `lg_witness_*` (branch `layout-gen/tight-tier`, 851c8bc), each with its gripper's cups box 21 mm thick so that it ends at the working point (R8). |
+| `templates/`, `templates.json` | The templates: the six anchors' witnesses from `layouts/` at 65436a8, run 101's five `lg_witness_*` (branch `layout-gen/tight-tier`, 851c8bc) and run 106's two `lg_witness_kr210_only*` (branch `layout-gen/kr210-only`, 1c01ecb), each with its gripper's cups box 21 mm thick so that it ends at the working point (R8). |
 | `generate_test.py` | R6: without the checker, the layout for each anchor and loose set conforms; R2: the verdicts. |
+| `moves_test.py` | Run 113: each template conforms to what it claims; each move faces its flow where asked and leaves the rest; cs_016 and cs_029 conform. |
 
 ## Order of templates
 
@@ -25,6 +27,8 @@ Templates whose own margins cover the set's first, then the least excess margin
 (mm of clearance plus degrees of joint margin above the set's), then the
 template's bay time, then the name. A loose set is tried first with the 599.2 s
 two-pin-arm cells; a set at 20 mm and 8 degrees with the 25 mm / 10 degree cell.
+Templates marked `last` in `templates.json` (run 106's KR 210 cells, 733.4 s) come
+after every other template that covers the set, whatever their margins (run 113).
 
 ## Outputs
 
@@ -53,10 +57,68 @@ two-pin-arm cells; a set at 20 mm and 8 degrees with the 25 mm / 10 degree cell.
 | tube on rack b (3 tries: mirror; mirror with the bolt arm kept on the tube's +X side; tube side moved, module side mirrored) | strap bolts 111 mm short (the strap's ear is at +X); then arm into arm, -80 and -156 mm |
 | modules from +Y (pallet beyond rack b's +Y end, 3 tries) | 17 to 21 of 36 module takes 92 to 160 mm short |
 
-Not adapted, so these sets stay open with the field named: port sides, the tube
-on rack b, staging off, a pin arm of another model.
+Not adapted, so these sets stay open with the field named: staging off, a pin
+arm of another model, and the port moves below that are not found.
 
-## Score on the 30 public sets (run 103, generator 80a7745, checker 9748c3b, 4 cores)
+## Port moves and cell adaptations (run 113, full checks at 9748c3b)
+
+A port's side is its frame's yaw; a moved port carries its stock or unit and the
+arm's reach (stops, world-frame retreats) with it. Turning a frame alone is
+refused. In `construct.candidates`, after the set's figures are written:
+
+1. `shift_gap`: each rack's contents move by half the change of the nominal gap
+   (gap_m 0.05 in 11 of the 16 nominal and tight sets), so frames stay on the outline.
+2. `set_tube_z`: the tube brought into the set's axis window with the holder,
+   units, module and bolt arms (run 101's 25 mm change read backwards: the pin
+   arm stays, its longer nose is what 25 mm needs).
+3. `tube_to_rack_b` (tube.rack b): the cell mirrored in x = 0 (arm poses: joints
+   1, 4, 6 negated), the bolt arm moved, not mirrored (the strap's ear is at
+   +X), pins to the +X edge, the infeed's jaws closing from below and above and
+   as wide as rack b may stand off, the outfeed's head drawn back by misalign_m.
+   A 180-degree turn of the cell is not expressible: the bay's frame has the
+   layout's axes (src/layout.h), so the tube cannot turn with it.
+4. Model substitutions; the bolt arm may become run 106's KR 210 on its side at
+   rack a's -X edge when the pins move to the far side.
+5. `moves.moved`: the port moves, composed in flow order, at most 3 placements.
+
+| Move | Sets | Result (1-pin-arm cell unless named) |
+|---|---|---|
+| pins +X (far side) | 8 | shown: the one pin arm on rack b between the gap and the module beam, module arm and pallet 0.25 m out, tracks shortened at +Y for a lane; 963 rows, 738.5 s. 9 placements before it: link 1 over the gap -27 mm, arm into arm -25/-67 mm, carriage into the module beam -20 mm. None for two pin arms. |
+| bays +Y | 7 | not found: the outfeed unit that carries the built part beyond -Y at stages 2 and 3 has no zone (-16.15 m); a port of another flow at -Y could host it only by misstating what crosses. |
+| modules +Y | 5 | shown: pallet beyond rack b's +Y end, one stop a module 1.8 m back, retreat toward -Y; 749.0 s. Stop at the track's end: 6 takes 58-85 mm short (too close); 0.15 m further out cleared the beam (-54 mm). |
+| rails -X | 5 | shown with the tube on rack b (cs_016's cell: the module arm stands on rack a); not found with it on rack a: 0.735 m short (module arm reach 2.701 m, rack a's -X side 3.45 m away). |
+| tubes -Y | 5 | not found: as bays +Y, the infeed that carries the neck beyond +Y at stages 1 and 2 has no zone (-16.15 m); tube in -42 mm into the outfeed's head. |
+| modules -X | 3 | not found with the tube on rack a: takes 0.53-0.59 m short. |
+| pins -X | 3 | shown: lane and nest at rack a's -X edge, feeder outside it; 749.5 s. |
+| modules -Y | 3 | shown: 754.1 s; on run 106's KR 210 cell with cs_017's figures 738.0 s. |
+| rails -Y | 3 | shown: rail rack at x 1.5 m beyond -Y; 760.5 s (at x 1.2 m: -10 mm at misaligned -25 mm). |
+| rails +Y | 2 | shown: 752.7 s. |
+| pins -Y | 2 | shown: feeder at rack a's -X corner beyond -Y (the bays' zone takes the rest of that end); 749.5 s. |
+| tube on rack b | 6 | shown in cs_016's layout (26 mm cell, tube -30 mm): 963 rows, 733.2 s. |
+
+Sets answered by the moves: cs_016 (tube b, modules +Y, rails -X, 26 mm cell)
+and cs_029 (modules +Y, pins +X, KR 210 side bolt arm).
+
+## Score on the 30 public sets (run 113, generator a8dcd5c, checker 9748c3b, 4 cores)
+
+```
+sets               n  success_rate                    par2_wall_s                     total_dollars                   median_bay_time_s
+public            30  0.533 [0.367, 0.700]            1179.0 [790.2, 1565.9]          0.0000 [0.0000, 0.0000]         599.5 [599.2, 609.3]
+public anchors     6  1.000 [1.000, 1.000]            102.4 [58.9, 143.2]             0.0000 [0.0000, 0.0000]         604.2 [599.2, 682.3]
+public drawn      24  0.417 [0.208, 0.625]            1448.1 [977.6, 1837.6]          0.0000 [0.0000, 0.0000]         599.5 [599.2, 666.5]
+```
+
+16 of 30 valid: run 103's 14 (same bay times) and cs_016 (733.2 s, 25 s of
+generator wall) and cs_029 (737.2 s, 21 s). The 14 open sets and what no
+candidate keeps: cs_014 pin arm model; cs_015 tube b with bays +Y; cs_017 tubes
+-Y, and with run 106's KR 210 cells pins +X and shares_beam_with; cs_018 bays
++Y, modules -X; cs_019 pin arm model, bays +Y, modules +X; cs_020 tubes -Y,
+modules -X; cs_021 tubes -Y, bays +Y; cs_022 pin arm model, tubes -Y, modules
+-X, staging; cs_023 rails -X (tube on rack a); cs_024 pin arm model, bays +Y;
+cs_025 bays +Y, rails +X (tube on rack b); cs_026 pin arm model, rails -X,
+staging; cs_027 bays +Y, rails -X; cs_028 pin arm model, tubes -Y, staging.
+
+## Score on the 30 public sets (run 103, generator 80a7745, checker 9748c3b, 4 cores; history)
 
 ```
 sets               n  success_rate            par2_wall_s             total_dollars              median_bay_time_s
