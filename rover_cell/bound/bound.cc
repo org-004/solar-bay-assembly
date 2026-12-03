@@ -90,13 +90,23 @@ std::vector<Node> WindowGraph(const Params& p, const std::vector<int>& rails,
     g.push_back({"rail_set", {}, r});
   }
   for (int r : rails) g.push_back({"strap_bolt", {rail_set[r]}, r});
+  // A module's holes are one chain (bound.md, "The module's chain"): the
+  // holes are located one after another, each pinned before the next is
+  // located (src/bay_hardware.h, kLocateOrder), and each collar is swaged
+  // once all the module's pins are in. The planner and the verifier hold
+  // both (src/layout_plan.cc and src/layout_replay.cc: a hole step waits for
+  // the module's hole step before it, a swage under swage_after_pins for the
+  // module's last pin), whichever station works each step. The order of the
+  // swages among themselves is not held under swage_after_pins: none here.
   auto add_holes = [&](int m, const std::vector<int>& after) {
+    std::vector<int> before = after;
     for (int k = 0; k < p.pins_per_module; ++k) {
       const int locate = static_cast<int>(g.size());
-      g.push_back({"locate", after, m});
+      g.push_back({"locate", before, m});
       g.push_back({"pin", {locate}, m});
-      g.push_back({"swage", {locate + 1}, m});
+      before = {locate + 1};
     }
+    for (int k = 0; k < p.pins_per_module; ++k) g.push_back({"swage", before, m});
   };
   auto has = [](const std::vector<int>& v, int x) {
     return std::find(v.begin(), v.end(), x) != v.end();
@@ -291,7 +301,8 @@ std::vector<Term> Window::Terms() {
   }
   Term c;
   c.name = "critical_path";
-  c.detail = "rail_set > module_set > locate > pin > swage, process times only";
+  c.detail = "rail_set > module_set > (locate > pin) x " + std::to_string(p_.pins_per_module) +
+             " > swage, process times only";
   c.window = true;
   c.window_s = c.work_s = cp;
   terms.push_back(c);
