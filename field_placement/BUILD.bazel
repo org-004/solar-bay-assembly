@@ -26,6 +26,8 @@ cc_test(
         "row_travel_test.cc",
     ],
     deps = [
+        ":joint_model",
+        ":latch_model",
         ":placement_sim",
         ":row_travel",
         "@googletest//:gtest_main",
