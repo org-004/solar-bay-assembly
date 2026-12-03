@@ -1,0 +1,70 @@
+diff --git a/field_placement/placement_control.cc b/field_placement/placement_control.cc
+index 8bff6f4..d8b3f30 100644
+--- a/field_placement/placement_control.cc
++++ b/field_placement/placement_control.cc
+@@ -5,10 +5,17 @@
+ 
+ #include <algorithm>
+ #include <cmath>
++#include <cstdlib>
+ 
+ namespace cell::field_placement {
+ namespace {
+ 
++// Run 123 R5 (local, not committed): P6's acceleration from the environment.
++double P6Accel() {
++  const char* e = std::getenv("R5_P6_ACCEL");
++  return e ? std::atof(e) : 2.0;
++}
++
+ constexpr double kPi = 3.14159265358979323846;
+ constexpr double kDeg = kPi / 180.0;
+ constexpr double kEndY = -kBayLength / 2.0;                    // end face, bay frame
+@@ -260,7 +267,7 @@ void PlacementController::Stabilise(const AxisReading& axes) {
+ double PlacementController::InsertSpeedCap() const {
+   // Each zone (start, speed) from the standoff; the cap is the least over the
+   // zones ahead of sqrt(v^2 + 2 a d), d the distance to the zone's start.
+-  const double a = 2.0;
++  const double a = P6Accel();
+   const double junction = ins_tip_ + LeadInLength(settings_.lead_in);
+   // Slowly over the lead-in's end only when the bore may touch it: the end
+   // off the neck's axis by more than kClearOffset when it reached the tip.
+@@ -380,7 +387,7 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
+           to[0] += d.y;
+           to[1] += d.x;
+           to[2] += d.z;
+-          StartMotion(t, hold_, to, true, 1.0, true, 0, settings_.approach_modes);
++          StartMotion(t, hold_, to, settings_.approach_modes != 0, P6Accel() / 2.0, true, 0, settings_.approach_modes);
+         }
+         break;
+       case 6: {
+@@ -407,7 +414,7 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
+         if (force > kTouchForce && ins_s_ > ins_end_ - kTouchZone) touched_ = true;
+         const double cap = touched_ ? std::min(kTouchSpeed, InsertSpeedCap()) : InsertSpeedCap();
+         const double scale = std::clamp((kInsertSet - force) / (0.7 * kInsertSet), -1.0, 1.0);
+-        ins_v_ = std::min(ins_v_ + 2.0 * kStep, cap * scale);
++        ins_v_ = std::min(ins_v_ + P6Accel() * kStep, cap * scale);
+         ins_s_ += ins_v_ * kStep;
+         const Mat3 base = Rz(creep_from_[3]) * Rx(creep_from_[4]) * Ry(creep_from_[5]);
+         const Vec3 dir = base * ((-1.0) * insert_dir_);
+diff --git a/field_placement/placement_model.cc b/field_placement/placement_model.cc
+index 2d9683e..204c4fb 100644
+--- a/field_placement/placement_model.cc
++++ b/field_placement/placement_model.cc
+@@ -5,6 +5,7 @@
+ #include <cmath>
+ #include <cstdarg>
+ #include <cstdio>
++#include <cstdlib>
+ #include <string>
+ #include <vector>
+ 
+@@ -101,7 +102,7 @@ AxisServo ServoOf(int axis) {
+   const double lever = 2.0 * kHoldHalfSpan * kHoldHalfSpan;  // two cradles at +-2.288
+   const double bay_turn = kBayMass * kBayLength * kBayLength / 12.0;
+   switch (axis) {
+-    case 0: return {4e6, 6e4, 2500, kBayMass + 230};
++    case 0: return {4e6, 6e4, std::getenv("R5_Y_LIMIT") ? std::atof(std::getenv("R5_Y_LIMIT")) : 2500, kBayMass + 230};
+     case 1: return {4e6, 6e4, 6000, kBayMass + 130};
+     case 2: return {4e6, 6e4, 6000, kBayMass + 80};
+     case 3:

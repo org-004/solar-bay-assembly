@@ -1,0 +1,50 @@
+Run 123: floors for P3, P6 and P7 under the force limits (field_placement/ at 0dd54e2)
+
+Model: bay 410.3 kg, I about the centre 3853 kg m^2, about the end 15414; overhang 3.020 m, 116.7 kg, EA/L 7.55e+07 N/m
+Limits: axial 1500 N (ours, 104); cradle X/Z 3000 N, Y servo 2500 N, X servo 6000 N (model)
+
+P6, the slide and the seat (same at zero errors and at the worst draw: the neck is 100 mm)
+  slide: 0.100 m, accel <= 3.904 m/s^2 (Y servo / 640.3 kg), brake <= 6.247 (servo + axial), peak 0.693 m/s: 0.289 s
+  seat: 198853 N s/m (run 117 measured 219,000 at 640 kg), contact <= 0.0157 m/s at 1500 N
+  band +-3 sigma of 0.0217 mm: 0.0083 s; force rise (quarter period): 0.0041 s
+  floor P6 = 0.301 s   (117: 1.552 s; 100: 0.447 s)
+
+Bays on their supports, seated joint rigid, fixity 0.00: first mode 1.88 Hz
+Bays on their supports, seated joint rigid, fixity 0.95: first mode 2.53 Hz
+P7, zero errors: far point 0.344 m over its seat, turn 0.0340 rad about the end
+  turn: accel <= 3.452 rad/s^2 (gravity + cradles pulling), brake <= 0.851 (cradles at 3000 N, the joint's 2635 N m helping), land <= 0.205 m/s: 0.293 s
+  landing band +-3 sigma of the saddle: 0.0026 s
+  unload: 46% of the bay to saddle B, 0.309 of the cradles' bound, mode 2.53 Hz: 0.066 s
+  floor P7 = 0.362 s   (117: 1.350 s; 100: 0.200 s)
+P7, worst draw: far point 0.422 m over its seat, turn 0.0417 rad about the end
+  turn: accel <= 3.452 rad/s^2 (gravity + cradles pulling), brake <= 0.851 (cradles at 3000 N, the joint's 2635 N m helping), land <= 0.205 m/s: 0.327 s
+  landing band +-3 sigma of the saddle: 0.0026 s
+  unload: 46% of the bay to saddle B, 0.309 of the cradles' bound, mode 2.53 Hz: 0.066 s
+  floor P7 = 0.396 s   (117: 1.350 s; 100: 0.200 s)
+
+P2+P3, the coarse move to rest (pitch accel <= 1.173 rad/s^2 at the cradles' Z limit)
+  zero errors: Y 0.150 m 0.392 s, pitch 0.0317 rad 0.329 s -> 0.392 s
+  worst draw:  Y 0.250 m 0.506 s, X 0.258 m 0.305 s, pitch 0.0591 rad 0.449 s -> 0.506 s
+  floor P3 = max(0, P2+P3 floor - 117's P2 0.580) = 0.000 s   (117: 0.750 s; 100: 0.359 s)
+
+Totals at zero errors (s)
+  phase       117    floor      gap      100
+  P3        0.750    0.000    0.750    0.359
+  P6        1.552    0.301    1.251    0.447
+  P7        1.350    0.362    0.988    0.200
+  sum       3.652    0.663    2.989    1.006
+  total with 117's P2 and rest: 1.364 s (117 4.352 measured, run 100's floor 2.600)
+  total with P2+P3 floored together: 1.176 s
+  P2+P3 together: floor 0.392 s against 117's 1.330 s
+
+R3: seconds off the floor of P3+P6+P7 at zero errors, per lever
+  Y carriage series spring (its 230 kg off the seat)   P6 -0.003  P7 +0.000  sum -0.003
+  axial limit 1.5 -> 3.0 kN (reacted on the placed tube) P6 -0.019  P7 +0.000  sum -0.019
+  axial limit 1.5 -> 11.5 kN (placed bay latched, 112's latch) P6 -0.049  P7 +0.000  sum -0.049
+  axial limit 1.5 -> 1.427 kN (saddle friction, mu 0.3) P6 +0.001  P7 +0.000  sum +0.001
+  portal pitch 2.66 Hz stiffer or damped (any figure)  P6 +0.000  P7 +0.000  sum +0.000
+  cradle Z 3.0 -> 4.5 kN                               P6 +0.000  P7 -0.094  sum -0.094
+  cradle Z 4.5 kN: P2+P3's pitch bound from 0.329 to 0.207 s (Y still binds at 0.392)
+  Y servo 2.5 -> 5.0 kN                                P6 -0.078  P7 +0.000  sum -0.078
+  lower arrival: far point 0.1 m lower over its seat   P6 +0.000  P7 -0.050  sum -0.050
+  Y servo 5.0 kN also takes P2+P3's floor from 0.392 to 0.329 s
