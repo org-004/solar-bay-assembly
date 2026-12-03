@@ -83,7 +83,7 @@ double RoverEnvelope::value(const std::string& name) const {
   const EnvelopeField& f = field(name);
   if (status_ != "set") {
     throw NotSet("rover envelope: " + name + " is not handed out while the envelope's status is \"" +
-                 status_ + "\" (the owner sets it, interfaces/README.md)");
+                 status_ + "\" (interfaces/README.md says how it is set)");
   }
   if (!f.value.has_value()) {
     throw NotSet("rover envelope: " + name + " is not set (null)");

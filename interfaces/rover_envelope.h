@@ -3,8 +3,9 @@
 // The envelope is what the three programs (the rover cell, the layout
 // generator and tube placement in the field) agree the rover is and can do:
 // its size, mass, payload, speeds, the heights and turns it gives a tube, its
-// grip and its alignment error. The owner sets the figures; until then every
-// value is null and the document's status is "not set" (interfaces/README.md).
+// grip and its alignment error. A task sets the figures under the owner's
+// constraint C15 (interfaces/README.md); run 105 set them, status "set", and
+// left three null with the reason in each field's "basis".
 //
 // This reader hands out a figure only when it is set: the document's status
 // is "set" and the field's value is a number. Otherwise value() throws
@@ -33,7 +34,7 @@ struct EnvelopeField {
   std::string name;
   std::string unit;
   std::string what;
-  std::optional<double> value;  // Empty while the owner has not set it.
+  std::optional<double> value;  // Empty while it is not set.
 };
 
 class RoverEnvelope {
@@ -46,7 +47,7 @@ class RoverEnvelope {
   // read or is malformed.
   static RoverEnvelope Load(const std::string& path);
 
-  // "not set" until the owner sets the figures, then "set".
+  // "not set" until a task sets the figures, then "set" (run 105).
   const std::string& status() const { return status_; }
 
   // Every field, in the order of the document.
