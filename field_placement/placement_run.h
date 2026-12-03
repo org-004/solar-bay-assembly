@@ -62,8 +62,8 @@ struct RunSettings {
                                        kAxisModes[3], kAxisModes[4], kAxisModes[5]};
   int lower_modes = kModeOverhang;                          // P7 (run 117)
   int approach_modes = kModeOverhang;                       // P6 (run 117)
-  double lower_overshoot = 0.0, admittance_scale = 1.0;                // P7 (run 117)
-  double lower_accel = 0.5;                                            // P7 (ours)
+  double lower_overshoot = 0.0, admittance_scale = 0.75;              // P7 (run 117)
+  double lower_accel = 0.4;                                            // P7 (ours)
   bool trace = false;  // print a line of state every 50 ms to stderr
   std::string frames;  // when set, a CSV of points in the side view every 40 ms to this file
 };

@@ -98,7 +98,8 @@
 // kClearOffset, kFarClear, lower_accel, kSeatHold 100 N, kSettleWindow.
 // Ours (run 117): seat_zone 0.4 mm, pre_seat_zone 1 mm (pre_seat_speed 20 mm/s
 // as run 108's), kTouchForce 150 N, kTouchZone 1.5 mm, kTouchSpeed 3 mm/s
-// (run 108's seat speed), kAxisModes, lower_modes and approach_modes.
+// (run 108's seat speed), kAxisModes, lower_modes, approach_modes, lower_accel 0.4
+// and admittance_scale 0.75.
 #ifndef FIELD_PLACEMENT_PLACEMENT_CONTROL_H_
 #define FIELD_PLACEMENT_PLACEMENT_CONTROL_H_
 
@@ -167,14 +168,17 @@ struct ControlSettings {
                                        kAxisModes[3], kAxisModes[4], kAxisModes[5]};
   // P7's turn (run 117): its shaper's modes (run 108: bay and overhang; the
   // bay's alone took Z7 to 2,982 N over 80 draws, the overhangs' 2,949), the
-  // far point aimed this far below the sensed seat (m), and the unloading
-  // admittance's scale (1: run 108's).
+  // far point aimed this far below the sensed seat (m; 15 and 30 mm raised
+  // Z7 and saved nothing), and the unloading admittance's scale (1: run
+  // 108's; run 117 0.75, 0.5 took the axial joint force to 1,511 N).
   int lower_modes = kModeOverhang;
   int approach_modes = kModeOverhang;  // P6's approach (run 108: bay and overhang)
   double lower_overshoot = 0.0;
-  double admittance_scale = 1.0;
-  // P7's turn slows at lower_accel of the acceleration limits (ours).
-  double lower_accel = 0.5;
+  double admittance_scale = 0.75;
+  // P7's turn slows at lower_accel of the acceleration limits (ours; run 108
+  // 0.5, run 117 0.4: with the shorter shaper, 0.5 took Z7 to 3,080 N in one
+  // of 200 draws, 0.4 to 2,732 N).
+  double lower_accel = 0.4;
   double clearance = 0.001;
   double lead_in = 0.003;
   double carriage_height = 1.79;  // m, the carriage's axes over the ground (machine)
