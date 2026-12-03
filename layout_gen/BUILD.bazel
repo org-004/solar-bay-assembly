@@ -62,6 +62,19 @@ BENCH_WITNESSES_1 = [
 
 BENCH_DATA = glob(["bench/sets/*.json"]) + BENCH_WITNESSES
 
+# The bench's code and the /1 sets, for the /1 generator's tests (rover/BUILD.bazel).
+filegroup(
+    name = "bench_srcs",
+    srcs = BENCH_SRCS,
+    visibility = ["//layout_gen/rover:__pkg__"],
+)
+
+filegroup(
+    name = "bench_sets_1",
+    srcs = glob(["bench/sets_1/*.json"]),
+    visibility = ["//layout_gen/rover:__pkg__"],
+)
+
 # R1: every set matches constraint-set/0; malformed sets are refused.
 py3_test(
     name = "bench_schema_test",
