@@ -120,6 +120,7 @@ void PrintLevers(const bound::Params& p, const bound::Result& base) {
       a.name += "+" + b.name;
       a.rails.insert(a.rails.end(), b.rails.begin(), b.rails.end());
       a.modules.insert(a.modules.end(), b.modules.begin(), b.modules.end());
+      a.holes.insert(a.holes.end(), b.holes.begin(), b.holes.end());
       for (auto& [g, n] : a.reach) n = std::min(n, b.reach.at(g));
       q.stages.erase(q.stages.begin() + static_cast<long>(s) + 1);
       const double v = bound::Compute(q).bound_s;

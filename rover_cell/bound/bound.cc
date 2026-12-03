@@ -81,7 +81,8 @@ struct Node {
 // The window graph of the given rails and modules (a stage, or the whole
 // bay). A module's rail set in an earlier stage is no step of this window.
 std::vector<Node> WindowGraph(const Params& p, const std::vector<int>& rails,
-                              const std::vector<int>& modules) {
+                              const std::vector<int>& modules,
+                              const std::vector<int>& holes) {
   std::vector<Node> g;
   std::map<int, int> rail_set;
   for (int r : rails) {
@@ -89,6 +90,17 @@ std::vector<Node> WindowGraph(const Params& p, const std::vector<int>& rails,
     g.push_back({"rail_set", {}, r});
   }
   for (int r : rails) g.push_back({"strap_bolt", {rail_set[r]}, r});
+  auto add_holes = [&](int m, const std::vector<int>& after) {
+    for (int k = 0; k < p.pins_per_module; ++k) {
+      const int locate = static_cast<int>(g.size());
+      g.push_back({"locate", after, m});
+      g.push_back({"pin", {locate}, m});
+      g.push_back({"swage", {locate + 1}, m});
+    }
+  };
+  auto has = [](const std::vector<int>& v, int x) {
+    return std::find(v.begin(), v.end(), x) != v.end();
+  };
   for (int m : modules) {
     const int set = static_cast<int>(g.size());
     Node n{"module_set", {}, m};
@@ -96,12 +108,11 @@ std::vector<Node> WindowGraph(const Params& p, const std::vector<int>& rails,
       if (rail_set.count(r) != 0) n.preds.push_back(rail_set[r]);
     }
     g.push_back(n);
-    for (int k = 0; k < p.pins_per_module; ++k) {
-      const int locate = static_cast<int>(g.size());
-      g.push_back({"locate", {set}, m});
-      g.push_back({"pin", {locate}, m});
-      g.push_back({"swage", {locate + 1}, m});
-    }
+    if (has(holes, m)) add_holes(m, {set});
+  }
+  // The holes of an earlier window's modules: they wait for nothing here.
+  for (int m : holes) {
+    if (!has(modules, m)) add_holes(m, {});
   }
   return g;
 }
@@ -462,6 +473,7 @@ Params ParseParams(const std::string& json_text) {
       const int index = static_cast<int>(p.stages.size());
       stage.rails = IntList(sj, "rails", w);
       stage.modules = IntList(sj, "modules", w);
+      stage.holes = sj.contains("holes") ? IntList(sj, "holes", w) : stage.modules;
       for (int r : stage.rails) {
         if (r < 0 || r >= p.rails || rail_stage[r] >= 0) throw std::runtime_error(w + ": rail");
         rail_stage[r] = index;
@@ -484,6 +496,23 @@ Params ParseParams(const std::string& json_text) {
     }
     for (int r = 0; r < p.rails; ++r) {
       if (rail_stage[r] < 0) throw std::runtime_error("staging: rail in no stage");
+    }
+    // Each module's holes in one stage, at or after the module's.
+    std::vector<int> hole_stage(p.modules, -1);
+    for (size_t s = 0; s < p.stages.size(); ++s) {
+      for (int m : p.stages[s].holes) {
+        if (m < 0 || m >= p.modules || hole_stage[m] >= 0 ||
+            (module_stage[m] >= 0 && module_stage[m] > static_cast<int>(s))) {
+          throw std::runtime_error("staging.stages." + p.stages[s].name + ": holes");
+        }
+        hole_stage[m] = static_cast<int>(s);
+      }
+    }
+    for (int m = 0; m < p.modules; ++m) {
+      if (hole_stage[m] < 0) {
+        throw std::runtime_error("staging: holes of module " + std::to_string(m) +
+                                 " in no stage");
+      }
     }
     for (int m = 0; m < p.modules; ++m) {
       // A module is set on its two rails, set in its stage or an earlier one.
@@ -564,7 +593,7 @@ Result Compute(const Params& p) {
   std::vector<int> all_rails(p.rails), all_modules(p.modules);
   for (int r = 0; r < p.rails; ++r) all_rails[r] = r;
   for (int m = 0; m < p.modules; ++m) all_modules[m] = m;
-  Window bay(p, WindowGraph(p, all_rails, all_modules), p.stations, true);
+  Window bay(p, WindowGraph(p, all_rails, all_modules, all_modules), p.stations, true);
   for (const Term& t : bay.Terms()) add(t);
   // Stages: each stage's window holds the steps on its parts; the windows
   // follow one another with a transfer between two.
@@ -575,7 +604,7 @@ Result Compute(const Params& p) {
     std::string detail;
     for (size_t s = 0; s < p.stages.size(); ++s) {
       const Stage& stage = p.stages[s];
-      std::vector<Node> g = WindowGraph(p, stage.rails, stage.modules);
+      std::vector<Node> g = WindowGraph(p, stage.rails, stage.modules, stage.holes);
       if (s + 1 < p.stages.size()) {
         // A following group's steps may wait for a later window: left out.
         std::vector<int> keep(g.size(), -1);

@@ -91,7 +91,9 @@ Staging ReadStaging(const Json& j, const std::string& path, const Layout& l) {
   for (size_t i = 0; i < stages.size(); ++i) {
     const std::string p = Index(sp, i);
     const Json& o = stages[i];
-    Known(o, p,
+    Json required = o;
+    if (required.is_object()) required.erase("holes");  // Optional (run 131).
+    Known(required, p,
           {"name", "tube_offset_m", "rails", "modules", "grips",
            "angle_pin_hold", "angle_pin_by", "held_by", "note"});
     Stage st;
@@ -102,6 +104,10 @@ Staging ReadStaging(const Json& j, const std::string& path, const Layout& l) {
     st.tube_offset_m = Num(o.at("tube_offset_m"), p + ".tube_offset_m");
     st.rails = Str(o.at("rails"), p + ".rails");
     st.modules = Str(o.at("modules"), p + ".modules");
+    if (o.contains("holes")) {
+      st.holes = Str(o.at("holes"), p + ".holes");
+      if (st.holes.empty()) Fail(p + ".holes", "expected modules, none given");
+    }
     const Json& grips = o.at("grips");
     if (!grips.is_array()) Fail(p + ".grips", "expected an array");
     for (size_t g = 0; g < grips.size(); ++g) {
@@ -147,6 +153,30 @@ Staging ReadStaging(const Json& j, const std::string& path, const Layout& l) {
     claim(st.rails, rails, &rail_stage, p + ".rails", "rail");
     claim(st.modules, modules, &module_stage, p + ".modules", "module");
     s.stages.push_back(st);
+  }
+  // Each module's holes at exactly one stage, its own or a later one.
+  std::vector<int> hole_stage(modules, -1);
+  for (size_t i = 0; i < s.stages.size(); ++i) {
+    const Stage& st = s.stages[i];
+    const std::string field = Index(sp, i) + (st.holes.empty() ? ".modules" : ".holes");
+    const std::string text = st.holes.empty() ? st.modules : st.holes;
+    if (text.empty()) continue;
+    for (int n : ParsePointList(text, modules, field)) {
+      if (hole_stage[n] >= 0) {
+        Fail(field, "the holes of module " + std::to_string(n) + " are in two stages");
+      }
+      hole_stage[n] = static_cast<int>(i);
+      if (module_stage[n] > static_cast<int>(i)) {
+        Fail(field, "the holes of module " + std::to_string(n) +
+                        " come before the module (stage " +
+                        s.stages[module_stage[n]].name + ")");
+      }
+    }
+  }
+  for (int n = 0; n < modules; ++n) {
+    if (module_stage[n] >= 0 && hole_stage[n] < 0) {
+      Fail(sp, "the holes of module " + std::to_string(n) + " are in no stage");
+    }
   }
   for (int n = 0; n < rails; ++n) {
     if (rail_stage[n] < 0) Fail(sp, "rail " + std::to_string(n) + " is in no stage");
@@ -224,6 +254,11 @@ std::vector<int> StageModules(const Stage& stage) {
     return all;
   }
   return ParsePointList(stage.modules, 9, "modules");
+}
+
+std::vector<int> StageHoles(const Stage& stage) {
+  if (stage.holes.empty()) return StageModules(stage);
+  return ParsePointList(stage.holes, 9, "holes");
 }
 
 Layout AtStage(const Layout& layout, const Stage& stage) {

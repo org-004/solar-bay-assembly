@@ -75,6 +75,12 @@ struct Motion {
 struct Stage {
   std::string name;
   std::vector<int> rails, modules;
+  // The modules whose holes (locate, pin, swage) are worked in this stage's
+  // window: the file's optional "holes" (run 131: pin arms that follow the
+  // tube work an earlier stage's holes at a later stage, as the layout's
+  // staging.stages[].holes), else `modules`. Each module's holes in exactly
+  // one stage, its own or a later one.
+  std::vector<int> holes;
   std::map<std::string, int> reach;
 };
 
