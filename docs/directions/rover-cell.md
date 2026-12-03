@@ -6,18 +6,79 @@ Program 1 since 2026-12-02 (layouts on base rover_lane, run 093): two 20 ft plat
 
 ## Where it stands
 
-Only candidates exist: no version of this direction is chosen or settled.
+The chosen version is v27, "The rover cell on the shared rover's straddle portal: rover_cell_v1 moved onto the envelope's form (b'), three bays planned".
+
+| Rank | Measure | Value | Unit | Better | How known | Basis |
+|---|---|---|---|---|---|---|
+| P0 | cycle_s | 647.58 | s per bay | lower | planned | the committed plan's 3 bays back to back: (end of bay 2's bay_out - start of bay 0's tube_in) / 3; kinematic, on assumed speeds and process times |
+| not ranked | one_bay_s | 646.92 | s | - | planned | bay 0 of the committed plan alone, from the start of its tube_in to the end of its bay_out |
+| not ranked | interval_s | 647.46 | s | - | planned | from the end of bay 1's bay_out to the end of bay 2's |
+| P0 | failures_per_bay | 0.382 | - | lower | modelled | count of operations by kind x rates of scores/rates.json; 100% of it on rates of basis ours |
+| P0 | physics_share | 0 | - | higher | counted | no committed, repeatable run in physics of this layout's arms and parts |
+| P1 | part_count | 23 | - | lower | counted | pieces of equipment by the rule of docs/scorecard.md |
+| P1 | arms | 4 | arms | lower | counted | arms of the layout |
+| P1 | driven_axes | 35 | - | lower | counted | arm joints, tracks, driven tools and grips by the rule of docs/scorecard.md |
+| P1 | placement_mm | none | mm | lower | none | nothing is held or sensed in this cell; the stand-in cell's figure is another cell's |
+| P2 | mass_in_transit_kg | 3547.0 | kg | lower | counted | the transport row's parts less infed parts (owner's definition) |
+| P2 | input_tolerance | none | mm | higher | none | nothing is sensed in this cell, so no error of the infed parts is measured or corrected |
+| P2 | plan_s | none | s | lower | none | the committed plan does not hold the time plan_layout took |
+
+| Gate | Figure | Limit | Result |
+|---|---|---|---|
+| check_rows_failed | 0 rows | <= 0 rows | pass |
+| least_clearance_m | 0.018 m | >= 0.015 m | pass |
+| mass_in_transit_kg | 3547.0 kg | <= 13608.0 kg | pass |
+
+The measures and gates are defined in [the scorecard](../scorecard.md).
 
 ## Progress
 
 | Version | Date | Title | Cycle time | One bay | Arms | Part count | Mass in transit | Cycle time is |
 |---|---|---|---|---|---|---|---|---|
 | v26 | 2026-12-03 | The rover cell's first planned layout: rover_cell_first at the cell-floor speed, each pin arm in one posture a module, pin arm B 10 mm higher: three bays planned (candidate) | 651.09 s per bay | 666.31 s | 4 | 23 | 3547.0 kg | planned |
+| v27 | 2026-12-03 | The rover cell on the shared rover's straddle portal: rover_cell_v1 moved onto the envelope's form (b'), three bays planned | 647.58 s per bay | 646.92 s | 4 | 23 | 3547.0 kg | planned |
 
 The cycle time of a version with a plan is the average bay of three bays planned back to back, (end of bay 2's bay out − start of bay 0's tube in) / 3; "One bay" is its bay 0 alone, from tube in to bay out. A version without a plan has the time of one bay, marked so ([the scorecard](../scorecard.md)).
 
 ![Cycle time of each version](rover-cell-cycle.svg)
 
 A filled circle is a cycle time that is planned, a square one that is measured, a hollow circle one that is modelled; a lighter marker is a candidate that was not chosen. A value marked "1 bay" is one bay's; the others are the average of three bays back to back.
+
+## v27 The rover cell on the shared rover's straddle portal: rover_cell_v1 moved onto the envelope's form (b'), three bays planned
+
+![v27  2026-12-03  The rover cell on the shared rover's straddle portal: rover_cell_v1 moved onto the envelope's form (b'), three bays planned; cycle 647.58 s per bay (planned), 4 arms](../evolution/v27.gif)
+
+2026-12-03, chosen, commit the commit that added v27: `git log --format=%h -S '"id": "v27"' -- versions/versions.json | tail -1`
+
+**What changed.** rover_cell_v1 moved onto interfaces/rover_envelope.json's portal (run 105, form b', its figures read from interfaces): the lane 1.5 to 3.8 m, the pin arms (1.11 m from the axis) and the bolt arm on the lane's floor inside the portal (new field lane_floor: each travels on its platform, moved there by its transit shift), the pin lane, nests and feeder inside too, the module arm 2.35 m from the axis; the pallet and the rail rack beyond platform b's -Y and +Y ends (a pallet 0.40 m further out would stand on the platform) and the module take's retreat toward +Y; the arms wait folded under the C-arms and inside the legs while the portal moves; sample_s 0.01. Three bays planned without early steps (an early pin-magazine take met the portal driving back), 381 of 381 moves, verified at 0.01 s: one bay 646.92 s, cycle_s 647.58 s, interval 647.46 s, least clearance 0.0180 m.
+
+**Why.** rover_cell_v1 describes a rover under the tube that run 105 replaced with the shared straddle portal; every later lever of the program has to be worked on the cell that will be built. This is the cell on the portal, as little changed as the portal needs, and the program's baseline on it; its bound with stages and moves is 291.24 s (rover_cell/bound/rover_cell_v2.json).
+
+| Rank | Measure | Value | Unit | Better | How known | Basis |
+|---|---|---|---|---|---|---|
+| P0 | cycle_s | 647.58 | s per bay | lower | planned | the committed plan's 3 bays back to back: (end of bay 2's bay_out - start of bay 0's tube_in) / 3; kinematic, on assumed speeds and process times |
+| not ranked | one_bay_s | 646.92 | s | - | planned | bay 0 of the committed plan alone, from the start of its tube_in to the end of its bay_out |
+| not ranked | interval_s | 647.46 | s | - | planned | from the end of bay 1's bay_out to the end of bay 2's |
+| P0 | failures_per_bay | 0.382 | - | lower | modelled | count of operations by kind x rates of scores/rates.json; 100% of it on rates of basis ours |
+| P0 | physics_share | 0 | - | higher | counted | no committed, repeatable run in physics of this layout's arms and parts |
+| P1 | part_count | 23 | - | lower | counted | pieces of equipment by the rule of docs/scorecard.md |
+| P1 | arms | 4 | arms | lower | counted | arms of the layout |
+| P1 | driven_axes | 35 | - | lower | counted | arm joints, tracks, driven tools and grips by the rule of docs/scorecard.md |
+| P1 | placement_mm | none | mm | lower | none | nothing is held or sensed in this cell; the stand-in cell's figure is another cell's |
+| P2 | mass_in_transit_kg | 3547.0 | kg | lower | counted | the transport row's parts less infed parts (owner's definition) |
+| P2 | input_tolerance | none | mm | higher | none | nothing is sensed in this cell, so no error of the infed parts is measured or corrected |
+| P2 | plan_s | none | s | lower | none | the committed plan does not hold the time plan_layout took |
+
+| Gate | Figure | Limit | Result |
+|---|---|---|---|
+| check_rows_failed | 0 rows | <= 0 rows | pass |
+| least_clearance_m | 0.018 m | >= 0.015 m | pass |
+| mass_in_transit_kg | 3547.0 kg | <= 13608.0 kg | pass |
+
+The measures and gates are defined in [the scorecard](../scorecard.md).
+
+First version of this direction.
+
+**Files.** [layout](../../layouts/rover_cell_v2.json), [plan](../../plans/rover_cell_v2.json), [scorecard](../../scores/rover_cell_v2.json)
 
 [Back to the README](../../README.md)

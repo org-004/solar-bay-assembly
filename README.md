@@ -45,13 +45,11 @@ Only candidates exist; the newest, v14, is a candidate weighed against v13, not 
 
 ### The rover cell: two 20 ft platforms and a rover in the lane
 
-Only candidates exist; the newest, v26, is a candidate weighed against no version, not chosen.
-
-![v26  2026-12-03  The rover cell's first planned layout: rover_cell_first at the cell-floor speed, each pin arm in one posture a module, pin arm B 10 mm higher: three bays planned; cycle 651.09 s per bay (planned), 4 arms](docs/evolution/v26.gif)
+![v27  2026-12-03  The rover cell on the shared rover's straddle portal: rover_cell_v1 moved onto the envelope's form (b'), three bays planned; cycle 647.58 s per bay (planned), 4 arms](docs/evolution/v27.gif)
 
 | Version | Cycle time | One bay | Failures per bay | Arms | Part count | Placement error | Mass in transit | Gates |
 |---|---|---|---|---|---|---|---|---|
-| v26 | 651.09 s per bay (planned) | 666.31 s | 0.382 | 4 | 23 | none | 3547.0 kg | all 3 pass |
+| v27 | 647.58 s per bay (planned) | 646.92 s | 0.382 | 4 | 23 | none | 3547.0 kg | all 3 pass |
 
 [The rover cell: two 20 ft platforms and a rover in the lane: progress and versions](docs/directions/rover-cell.md)
 

@@ -58,6 +58,14 @@ more mass), which run 100 found does not move the tip margin.
    the pin arms; the arms stow below the C-arms (about 1.6 m) while the portal moves.
 5. The layout form lets an arm stand on the lane floor (`src/layout_rover.h`).
 
+Done in run 115 (`layouts/rover_cell_v2.json`, `rover.form` `"portal"`, field `lane_floor`), with
+what the list did not foresee once the portal's legs, side members and C-arms were modelled:
+the pin arms stand 1.11 m from the axis, not 1.20 m (their 0.50 m carriages and link 1 must clear
+the legs, which pass them at the 0.10 m position error); the pallet and the rail rack stand beyond
+platform b's -Y and +Y ends (platform b's +X side moves 1.15 m out with the lane, so a pallet only
+0.40 m further out would stand on it); the arms wait folded under the C-arms and inside the legs;
+the plan has no early steps (an early pin-magazine take met the portal driving back).
+
 ## Sketch
 
 In the cell, looking along the lane (-Y), at a hold (hold_3 or hold_7):
