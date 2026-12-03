@@ -22,7 +22,8 @@ python3 -I rover_cell/bound/v25_gap.py      # where v25's plan spends what the b
 | `bound_test.cc` | v25's figure (and that it is at most 375.27 s), a small bay by hand, the leg law, refusals. |
 | `v25.json` | The retired cell's v25, every value from its layout, plan figures and scorecard, with its basis. |
 | `rover_provisional.json` | The rover cell, every value `assumed: <reason>`. |
-| `v25_gap.py` | Splits v25's committed plan into the bound's categories (standard library only). |
+| `rover_cell_v1.json` | The rover cell's first planned layout (run 107), every value from its layout, plan and scorecard. |
+| `v25_gap.py` | Splits v25's committed plan (or the plan named) into the bound's categories (standard library only). |
 
 ## The bay and its precedence graph
 
@@ -137,6 +138,7 @@ prints the steady interval, between + w (B → ∞), the floor on `interval_s`.
 |---|---|---|---|---|
 | `v25.json` | 207.052 s (v25 planned 375.27 s) | `group:pin_arms`: head 1.925 + 422.201 / 3 + tail 0 | 64.393 s | 142.659 s |
 | `rover_provisional.json`, 3 fastening stations | 229.326 s | `group:fastening` | 86.667 s | 142.659 s |
+| `rover_cell_v1.json` (run 107: the layout's figures, one rover; planned 651.09 s) | 225.315 s | `group:module_arm`: head 0 + 189.191 / 1 + tail 7.051 | 29.073 s | 196.242 s |
 
 The rover's bound for 1 to 4 fastening stations and its sensitivity to each parameter are what
 the second command above prints; the run that added this page recorded them in its report.

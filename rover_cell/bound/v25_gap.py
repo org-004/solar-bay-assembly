@@ -11,6 +11,9 @@ module and rail takes, other steps, and waiting. Prints seconds per arm,
 averaged over the arms of the group and the bays, and the exchanges.
 
     python3 -I rover_cell/bound/v25_gap.py
+    python3 -I rover_cell/bound/v25_gap.py plans/rover_cell_v1.json   # another plan (run 107)
+With a plan named, the groups are its arms: every pin_arm* one group, each other
+arm a group of its own.
 Standard library only; run from the repository's root.
 """
 import json
@@ -52,7 +55,11 @@ def main():
     print("windows %s, mean %.3f" % (" ".join("%.3f" % (b - a) for a, b in windows),
                                      sum(b - a for a, b in windows) / bays))
     arms = {a["name"]: a for a in plan["arms"]}
-    for group, names in GROUPS.items():
+    groups = GROUPS
+    if len(sys.argv) > 1:
+        groups = {"pin_arms": [n for n in arms if n.startswith("pin_arm")]}
+        groups.update({n: [n] for n in arms if not n.startswith("pin_arm")})
+    for group, names in groups.items():
         total = {}
         for name in names:
             for seg in arms[name]["segments"]:
