@@ -25,7 +25,7 @@
 //      P7's moves are always shaped (unshaped, the portal's pitch rings and
 //      the slide jams on the neck's tip).
 //   P4 verify: five fresh frames, averaged.
-//   P5 fine: while the residual is over the fine tolerance (0.2 of the capture
+//   P5 fine: while the residual is over the fine tolerance (0.4 of the capture
 //      laterally, 0.2 deg in pitch and yaw, 0.15 deg in roll; ours), a
 //      correction move, its settle and a new P4, at most three moves.
 //   P6 insert: along the bay's end axis, standoff + neck length - 5 mm at the

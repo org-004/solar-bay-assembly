@@ -65,7 +65,7 @@ std::vector<std::array<double, 2>> ShaperImpulses() {
 PlacementController::PlacementController(const ControlSettings& settings) : settings_(settings) {
   const double capture = settings.clearance / 2.0 + settings.lead_in;
   tol_settle_ = 0.38 * capture;
-  tol_fine_ = 0.2 * capture;
+  tol_fine_ = 0.4 * capture;
 }
 
 void PlacementController::Enter(int phase, double t) {

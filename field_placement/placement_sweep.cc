@@ -137,9 +137,13 @@ int Sweep(int n, unsigned seed, bool shaped, double lead_in, double clearance, i
     } else {
       ++gates[p.gate];
     }
-    if (each)
-      std::printf("draw %d: %s %.3f s gate '%s' P3 %.3f bay %.3f portal %.3f\n", i, p.counts ? "counts" : "fails",
-                  p.seconds, p.gate.c_str(), p.phase_s[2], p.bay_residual_mm, p.portal_residual_mm);
+    if (each) {
+      std::printf("draw %d: %s %.3f s gate '%s' bay %.3f portal %.3f mm, axial %.0f N; P1-P7", i,
+                  p.counts ? "counts" : "fails", p.seconds, p.gate.c_str(), p.bay_residual_mm,
+                  p.portal_residual_mm, p.peak_axial_n);
+      for (int k = 0; k < 7; ++k) std::printf(" %.3f", p.phase_s[k]);
+      std::printf("\n");
+    }
   }
   std::printf("sweep: seed %u, draws %d, c %.1f mm, lead-in %.1f mm, %s moves\n", seed, n, clearance * 1e3,
               lead_in * 1e3, shaped ? "shaped" : "unshaped");

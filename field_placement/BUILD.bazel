@@ -15,11 +15,17 @@ cc_library(
     deps = ["//:profile"],
 )
 
+# The program's tests in one target (P4.googletest may not grow): row travel,
+# and run 104's R1 capture, R2 modes and R4 baseline placement in physics.
 cc_test(
-    name = "row_travel_test",
+    name = "field_placement_test",
     size = "small",
-    srcs = ["row_travel_test.cc"],
+    srcs = [
+        "placement_test.cc",
+        "row_travel_test.cc",
+    ],
     deps = [
+        ":placement_sim",
         ":row_travel",
         "@googletest//:gtest_main",
     ],
@@ -76,15 +82,4 @@ cc_binary(
     name = "placement_sweep",
     srcs = ["placement_sweep.cc"],
     deps = [":placement_sim"],
-)
-
-# R1's capture, R2's modes and R4's baseline placement, each in physics.
-cc_test(
-    name = "placement_test",
-    size = "medium",
-    srcs = ["placement_test.cc"],
-    deps = [
-        ":placement_sim",
-        "@googletest//:gtest_main",
-    ],
 )

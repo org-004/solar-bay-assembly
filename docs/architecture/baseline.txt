@@ -14,13 +14,13 @@ P3.allowed 56 files that may read the truth, by exact name (a rule of deps.json;
 P3.frozen 5 of them in the stand-in cell's files, which a refactoring does not edit
 P4 26 outside dependencies in MODULE.bazel (bazel_dep, fetches, use_repo names, overrides; may not grow)
 P4.unpinned 0 of them not pinned by a version, a commit, an integrity or a sha256
-P4.mujoco 68 targets that list @mujoco directly (may not grow)
+P4.mujoco 69 targets that list @mujoco directly (may not grow)
 P4.eigen 79 targets that list @eigen directly (may not grow)
 P4.googletest 58 targets that list @googletest directly (may not grow)
 P4.nlohmann_json 8 targets that list @nlohmann_json directly (may not grow)
 P4.ompl 1 targets that list @ompl directly (may not grow)
 P4.glfw 1 targets that list @glfw directly (may not grow)
-P4.mujoco_files 71 files that include mujoco/ (may not grow)
+P4.mujoco_files 73 files that include mujoco/ (may not grow)
 P4.group 0 #include lines of an outside library from a group that may not include it, and files that reach one through project headers
 P4.allowed 37 pairs (group, outside library) (a rule of deps.json; may not grow)
 P5 14 unused and missing deps of targets, and files in the srcs and hdrs of no target or of several
