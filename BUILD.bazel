@@ -2449,6 +2449,7 @@ ONE_POSTURE_LAYOUTS = [
     "two_flat_racks_2_pin_arms_balanced_ordered_fast_b",
     "two_flat_racks_2_pin_arms_balanced_ordered_fast_b_paths",
     "two_flat_racks_2_pin_arms_balanced_ordered_fast_retreat",
+    "rover_cell_v1",
 ]
 
 [check_report(
