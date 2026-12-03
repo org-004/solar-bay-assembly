@@ -1,6 +1,6 @@
 # 0025 clang-tidy is run on request, not before every landing or in CI, until it is incremental
 
-Status: accepted
+Status: superseded by 0027
 Date: 2026-12-02
 Decided by: the owner ("can we remove the clang-tidy test and re-enable it when it's
 more time-efficient?"; "Reintroducing it can be part of program 4's initial work.")
