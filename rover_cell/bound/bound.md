@@ -28,6 +28,7 @@ python3 -I rover_cell/bound/layout_terms.py rover_cell/bound/rover_cell_v1.json 
 | `rover_provisional.json` | The rover cell, every value `assumed: <reason>`. |
 | `rover_cell_v1.json` | The rover cell's first planned layout (run 107), every value from its layout, plan and scorecard; its stages and moves from `layout_terms.py` (run 116). |
 | `rover_cell_v2.json` | The rover cell on the shared envelope's portal (run 115), made as `rover_cell_v1.json`; its stages and moves from `layout_terms.py`. |
+| `rover_cell_v2_ma2.json` | v2 with a second module arm (run 125, `layouts/rover_cell_v2_ma2.json`, not planned): v2's KR 210 sets the rails (group `rail_arm`), a second KR 210 on platform a sets the modules (group `module_arm`); v2's values otherwise, its stages and moves from `layout_terms.py` with v2's plan for `transfer_s`. |
 | `v25_gap.py` | Splits v25's committed plan (or the plan named) into the bound's categories (standard library only). |
 
 ## The bay and its precedence graph
@@ -220,6 +221,7 @@ checker's time model gives 140, `tools/time/account.py`), which no floor from di
 | `rover_cell_v1.json` (run 107: the layout's figures, one rover; planned 651.09 s) | 225.315 s | `group:module_arm`: head 0 + 189.191 / 1 + tail 7.051 | 29.073 s | 196.242 s |
 | `rover_cell_v1.json` with stages and moves (run 116) | **291.410 s** | `stages`: 3 × 82.36 (each `group:module_arm`: work 63.0 + moves 2.2 + tail 17.096 by the pin arms) + transfers 2 × 7.620 | 29.073 s | 262.337 s |
 | `rover_cell_v2.json` with stages and moves (run 115: the portal; planned 647.58 s) | **291.243 s** | `stages`: 82.300 + 82.315 + 82.315 (each `group:module_arm`: work 62.9-63.1 + moves 2.1-2.3 + tail 17.096 by the pin arms) + transfers 15.240 | 29.073 s | 262.170 s |
+| `rover_cell_v2_ma2.json` (run 125: a second module arm, rails by one KR 210 and modules by the other; not planned) | **252.029 s** (−39.214) | `stages`: 72.271 + 67.722 + 67.722 (each `group:pin_arms`: head 12.049 by the rail arm (stage 1) or 7.500 by the module arm + work 59.982 + moves 0.240) + transfers 15.240 | 29.073 s | 222.956 s |
 
 v25 and `rover_provisional.json` have no stages and no motion; the heads and tails by load
 leave their figures as they were (207.052 s and 229.326 s): v25's binding term has head 1.925
@@ -252,6 +254,19 @@ stage).
 | a module gripper that holds two | 279.410 | −12.000 | one module take visit fewer in each stage; stage 1 then binds the pin arms (77.653) |
 
 Not asked but larger: a second module arm (`--sensitivity`, stations doubled) gives 240.778 (−50.632).
+
+### A second module arm on the portal (run 125)
+
+`layouts/rover_cell_v2_ma2.json` stands a second KR 210 on platform a, v2's module arm mirrored
+across the lane, with the pallet beyond platform a's −Y end; `check_layout` passes every row.
+The form has one rail rack (stock `rails`, one pick point) that only the arm on platform b
+reaches, so rails and modules split by kind, and each arm is a group of its own:
+**252.029 s, −39.214 s from v2's 291.243 s**, the pin arms binding every stage (their head
+waits for rails 0 and 1 by the one rail arm). Both arms in one group of two (v2's kinds, count 2,
+`layout_terms.py` on the new layout) gives v2's `--sensitivity` figure, 240.778 s (−50.466 s):
+that is what both arms setting rails and modules would give, which needs a rail rack the second
+arm reaches (a second rail stock, a change to the form, `src/layout_check.cc` `WorkPoints`).
+After either, the pin arms bind: a third pin arm or pin arms that follow the tube are next.
 
 The rover's bound for 1 to 4 fastening stations and its sensitivity to each parameter are what
 the second command above prints; the run that added this page recorded them in its report.

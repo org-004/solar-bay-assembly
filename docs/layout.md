@@ -985,7 +985,16 @@ comment of `src/layout_rover.h`; the reader is `src/layout_rover_read.h`, the ro
   `lane_floor: {transit_shift_m, basis}`: it stands on the lane's floor while the cell works
   and travels on the platform its `rack` names, moved by the shift. The transport rows
   (envelope, on the deck, nothing spans the gap, mass) see it there (`InTransit`); it does
-  not move with platform "b" in the gap rows.
+  not move with platform "b" in the gap rows. No row checks two things stowed on one platform
+  against each other: place their transit shifts apart by hand (run 125 moved the pin arms'
+  beams to x = -3.80 and the pin lane to -3.40 to make room for a second module arm's beam).
+- **Two module-setting stations (run 125).** `layouts/rover_cell_v2_ma2.json`: v2's KR 210 sets
+  the rails, `module_arm_a` (a second KR 210, platform a) takes and sets the modules, split by
+  the `work` rows' `arm`. Module takes are the pallets' places in order (`module_take` index =
+  place over every pallet, `WorkPoints` in `src/layout_check.cc`); every rail take is the one
+  stock `rails`, so only one arm can take rails. Arm order matters: the checker's solutions
+  depend on the order of `arms`, so a new arm goes last (put at index 1, it moved `pin_arm_b`'s
+  magazine take onto another branch, which failed its approach and 16 gap and rover rows).
 
 ## Decisions
 
