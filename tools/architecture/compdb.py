@@ -2,7 +2,8 @@
 """compdb.py [--config NAME]... [--for-clang] OUTDIR
 
 Writes OUTDIR/compile_commands.json: one entry for every translation unit of
-this repository (each .cc under src/ and tests/), with the command Bazel
+this repository (each .cc under src/, tests/ and the package directories
+of deps.json), with the command Bazel
 would compile it with under --config=opt and the configs given. The commands
 come from `bazel aquery`, so the flags of .bazelrc (--per_file_copt among
 them) are in them and nothing is listed twice by hand. A file that is
@@ -53,10 +54,14 @@ def main(argv):
     out = subprocess.run(
         bazel + ["aquery"] + flags + ['mnemonic("CppCompile", //...)', "--output=jsonproto"],
         cwd=root, check=True, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True).stdout
+    # src/, tests/ and the package directories of deps.json (ADR 0026).
+    with open(os.path.join(root, "tools", "architecture", "deps.json")) as f:
+        dirs = json.load(f).get("packages", {}).get("list", [])
+    prefixes = tuple(["src/", "tests/"] + [d + "/" for d in dirs])
     entries, seen = [], set()
     for action in json.loads(out).get("actions", []):
         args = action["arguments"]
-        files = [x for x in args if x.startswith(("src/", "tests/")) and x.endswith(".cc")]
+        files = [x for x in args if x.startswith(prefixes) and x.endswith(".cc")]
         if not files or files[0] in seen:
             continue
         seen.add(files[0])

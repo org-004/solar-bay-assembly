@@ -71,4 +71,4 @@ WarningsAsErrors: >
   -cppcoreguidelines-special-member-functions
 # Findings are reported for this repository's files only; the headers of
 # Eigen, MuJoCo and the other dependencies are read, not judged.
-HeaderFilterRegex: '^(.*/)?(src|tests)/[^/]*$'
+HeaderFilterRegex: '^(.*/)?(src/[^/]*|tests/[^/]*|interfaces/.+|rover_cell/.+|layout_gen/.+|field_placement/.+)$'
