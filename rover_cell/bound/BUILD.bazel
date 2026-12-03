@@ -17,15 +17,11 @@ cc_binary(
     deps = [":bound"],
 )
 
-# cycle_bound and the bound file of the chosen rover-cell layout, for
-# kpi/rover_cell_test (kpi/README.md): list the new layout's file here when a
-# version is chosen.
+# cycle_bound and the rover-cell layouts' bound files (whichever is chosen),
+# for kpi/rover_cell_test (kpi/README.md).
 filegroup(
     name = "kpi_chosen_bound",
-    srcs = [
-        "rover_cell_v3.json",
-        ":cycle_bound",
-    ],
+    srcs = glob(["rover_cell_*.json"]) + [":cycle_bound"],
     visibility = ["//kpi:__pkg__"],
 )
 

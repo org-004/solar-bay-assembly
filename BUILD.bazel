@@ -2758,14 +2758,10 @@ cc_test(
 
 # BEGIN kpi
 # What kpi/rover_cell_test reads of the current tree (kpi/README.md): the
-# registry and the chosen rover-cell layout's scores file. List the new
-# scores file here when a rover-cell version is chosen.
+# registry and the rover-cell layouts' scores files (whichever is chosen).
 filegroup(
     name = "kpi_rover_cell_files",
-    srcs = [
-        "scores/rover_cell_v3.json",
-        "versions/versions.json",
-    ],
+    srcs = glob(["scores/rover_cell_*.json"]) + ["versions/versions.json"],
     visibility = ["//kpi:__pkg__"],
 )
 # END kpi

@@ -94,8 +94,11 @@ def main():
                   if v.get("direction") == "rover-cell" and v.get("status") == "chosen"]
     if chosen:
         scores_path = os.path.join(ROOT, chosen[-1]["scores"])
-        check(os.path.isfile(scores_path), "%s is not in the test's data: list it and the "
-              "layout's bound file in //:kpi_rover_cell_files and //rover_cell/bound:kpi_chosen_bound" % chosen[-1]["scores"])
+        if not os.path.isfile(scores_path):
+            check(False, "%s is not in the test's data: add it and the layout's bound file to "
+                  "//:kpi_rover_cell_files and //rover_cell/bound:kpi_chosen_bound"
+                  % chosen[-1]["scores"])
+            return 1
         with open(scores_path, encoding="utf-8") as f:
             want = {m["name"]: m["value"] for m in json.load(f)["measures"]}
         got = {}
