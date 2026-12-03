@@ -469,7 +469,7 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
         }
       }
     }
-    if (settings.trace && std::abs(net_axial) > 300) {
+    if (settings.trace && std::abs(net_axial) > 1000) {
       const Mat3 re = SiteRot(d, s_end);
       const Vec3 sh = Transpose(re) * (SitePos(d, s_shoulder) - SitePos(d, s_end));
       std::fprintf(stderr, "t %.4f P%d axial %.0f n %d face to shoulder %.4f %.4f %.4f est %.0f\n", d->time,
