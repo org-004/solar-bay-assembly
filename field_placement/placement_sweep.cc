@@ -100,8 +100,10 @@ void PrintLatch(const fp::Placement& p) {
 }
 
 void PrintPlacement(const char* label, const fp::Placement& p) {
-  std::printf("%s: counts %s%s%s, %.3f s arrival to release (+2.0 s one rivet as roll lock, not simulated)\n",
-              label, p.counts ? "yes" : "no", p.counts ? "" : ", gate ", p.gate.c_str(), p.seconds);
+  const bool latch = p.latch_cam_n > 0 || p.latch_engaged;
+  std::printf("%s: counts %s%s%s, %.3f s arrival to release (%s)\n", label, p.counts ? "yes" : "no",
+              p.counts ? "" : ", gate ", p.gate.c_str(), p.seconds,
+              latch ? "fastened by the latch, simulated" : "+2.0 s one rivet as roll lock, not simulated");
   std::printf("  face gap %.3f mm (gate 0.43), hole spread 90 deg from contact %.3f mm, joint tilt %.3f deg,"
               " roll %.3f deg (gate 0.40)\n",
               p.face_gap_mm, p.hole_spread_mm, p.joint_tilt_deg, p.roll_error_deg);
@@ -313,7 +315,8 @@ int Sweep(int n, unsigned seed, const fp::RunSettings& rs, int threads, bool eac
               clearance * 1e3, lead_in * 1e3, shaped ? "shaped" : "unshaped",
               stabilised ? "stabilised in every phase" : "stabilised in P6 only (run 104)");
   std::printf("counted %zu of %d: success %.1f %%\n", sec.size(), n, 100.0 * sec.size() / n);
-  std::printf("seconds per bay placed (arrival to release; +2.0 s rivet not simulated): median %.3f p95 %.3f max %.3f\n",
+  std::printf("seconds per bay placed (arrival to release; %s): median %.3f p95 %.3f max %.3f\n",
+              rs.latch ? "the latch fastens, simulated" : "+2.0 s rivet not simulated",
               Quantile(sec, 0.5), Quantile(sec, 0.95), sec.empty() ? 0 : *std::max_element(sec.begin(), sec.end()));
   std::printf("settle P3 of counted: median %.3f p95 %.3f s\n", Quantile(p3, 0.5), Quantile(p3, 0.95));
   std::printf("residual vibration at the joint, 0.5 s after P2's command (all draws): bay median %.3f p95 %.3f mm; "
