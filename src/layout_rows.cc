@@ -22,6 +22,7 @@
 #include "src/container.h"
 #include "src/flat_rack.h"
 #include "src/layout_rover.h"
+#include "src/layout_stowed.h"
 #include "src/mj_handles.h"
 
 namespace cell::layout {
@@ -755,6 +756,10 @@ std::vector<CheckRow> FlatRackTransportRows(const Layout& working,
     }
   } else if (two) {
     TwoRackEnvelopeRows(layout, s, &rows);
+    // Two things stowed on one platform (src/layout_stowed.h, run 131).
+    for (const char* rack : {"a", "b"}) {
+      rows.push_back(StowedApartRow(layout, *s.model, s.data.get(), s.handles, rack));
+    }
   } else {
     Worst wx, wy, wtop, wbot;
     for (int g : CellGeoms(s)) {

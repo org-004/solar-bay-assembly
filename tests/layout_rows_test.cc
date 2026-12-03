@@ -597,6 +597,49 @@ TEST(TwoRackRows, PortsLieOnThePairsOutline) {
   ExpectFails(PortRows(l, Paths()), "zone pin_magazines off the base");
 }
 
+// Two things stowed on one platform (src/layout_stowed.h, run 131).
+TEST(TwoRackRows, TwoThingsStowedIntoEachOtherFail) {
+  // rover_cell_v2_ma2 as committed: its things on each platform stand apart.
+  Layout l = Load("rover_cell_v2_ma2");
+  std::vector<CheckRow> rows = FlatRackTransportRows(l, Paths());
+  ASSERT_NE(Find(rows, "rack a stowed apart"), nullptr);
+  EXPECT_TRUE(Find(rows, "rack a stowed apart")->pass) << Find(rows, "rack a stowed apart")->detail;
+  EXPECT_TRUE(Find(rows, "rack b stowed apart")->pass) << Find(rows, "rack b stowed apart")->detail;
+  EXPECT_GE(Find(rows, "rack a stowed apart")->figure, 0.0);
+  // Run 125's case: the pin lane carried where rover_cell_v2 carried it
+  // (x = -2.709), inside module_arm_a's beam (x -2.78 .. -1.92).
+  for (Item& it : l.items) {
+    if (it.name != "pin_lane") continue;
+    ASSERT_TRUE(it.lane_floor.has_value());
+    it.lane_floor->transit_shift_m[0] = -2.709 - it.boxes[0].pos[0];
+  }
+  rows = FlatRackTransportRows(l, Paths());
+  ExpectFails(rows, "rack a stowed apart");
+  const std::string& detail = Find(rows, "rack a stowed apart")->detail;
+  EXPECT_NE(detail.find("item pin_lane"), std::string::npos) << detail;
+  EXPECT_NE(detail.find("arm module_arm_a"), std::string::npos) << detail;
+  EXPECT_LT(Find(rows, "rack a stowed apart")->figure, 0.0);
+  EXPECT_TRUE(Find(rows, "rack b stowed apart")->pass);
+  // On two flat racks: pin_arm_b's beam and base moved onto pin_arm_a's.
+  l = TwoRacks();
+  ArmUse* a = nullptr;
+  ArmUse* b = nullptr;
+  for (ArmUse& arm : l.arms) {
+    if (arm.name == "pin_arm_a") a = &arm;
+    if (arm.name == "pin_arm_b") b = &arm;
+  }
+  ASSERT_TRUE(a != nullptr && b != nullptr && a->track && b->track);
+  EXPECT_TRUE(Find(FlatRackTransportRows(l, Paths()), "rack a stowed apart")->pass);
+  for (int k = 0; k < 2; ++k) {
+    const double d = a->track->beam.pos[k] - b->track->beam.pos[k];
+    b->track->beam.pos[k] += d;
+    b->base_pos[k] += d;
+  }
+  rows = FlatRackTransportRows(l, Paths());
+  ExpectFails(rows, "rack a stowed apart");
+  EXPECT_NE(Find(rows, "rack a stowed apart")->detail.find("arm pin_arm_b"), std::string::npos);
+}
+
 TEST(TwoRackLoader, TheLayoutLoadsAsTwoRacks) {
   const Layout l = TwoRacks();
   EXPECT_EQ(l.base, "two_flat_racks");

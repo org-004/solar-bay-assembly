@@ -2032,6 +2032,7 @@ cc_library(
         "src/layout_scene.cc",
         "src/layout_stage_rows.cc",
         "src/layout_stages.cc",
+        "src/layout_stowed.cc",
         "src/layout_sweep.cc",
     ],
     hdrs = [
@@ -2041,6 +2042,7 @@ cc_library(
         "src/layout_scene.h",
         "src/layout_stage_rows.h",
         "src/layout_stages.h",
+        "src/layout_stowed.h",
         "src/layout_sweep.h",
     ],
     deps = [

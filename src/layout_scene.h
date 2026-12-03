@@ -330,6 +330,14 @@ class LayoutScene {
   std::vector<SceneArm> arms_;
 };
 
+// LayoutScene::LeastDistance on any model made by LoadLayoutModel (a
+// stowed one, for the transport rows, src/layout_stowed.h): the same
+// measuring, the data's geom poses as they are.
+Nearest LeastDistanceIn(const mjModel& m, mjData* d,
+                        const std::vector<MovingGeom>& moving,
+                        const std::vector<Obstacle>& obstacles,
+                        double far = kSceneFar);
+
 // mj_kinematics' steps for one body (mj_kinematics1's) and for one frame of
 // a body (mj_local2GlobalQuat, which mj_kinematics2 uses for inertial
 // frames, geoms and sites), as MuJoCo 4.0.0 takes them, through its public
