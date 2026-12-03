@@ -949,6 +949,29 @@ that uses it, its results and its comparison are in
   older layouts listed by name; the owner withdrew that rule on 2026-12-02, and the list
   went with it.
 
+## The form for a lane and a rover (run 093)
+
+Base `"rover_lane"` is the rover cell's: two 20 ft platforms with a lane between them and
+a rover in the lane that brings the tube in, holds it while the bay is built on it and
+carries the bay out. The form, the rover's figures and its moves are in the opening
+comment of `src/layout_rover.h`; the reader is `src/layout_rover_read.h`, the rows
+`src/layout_rover_rows.h`; the first layout is `layouts/rover_cell_first.json`.
+
+- **Base.** `rover_lane` (`width_m`, `width_lo_m`, `width_hi_m`, `misalign_m`) in place of
+  `two_flat_racks`: the lane is the gap, so every rule and row of two racks holds, the
+  platforms "a" and "b" each with their transport rows.
+- **The rover.** `rover` in place of `holder`, `tube_in` and `bay_out`: its figures
+  (each `value`, `basis`, `source`; a figure of run 088's proposal says "provisional"),
+  its grips, the paths of its moves and where it takes a tube and leaves a bay. The reader
+  makes the holder (the rover's body, masts and cradles), the ways and the staging's
+  `transfer_s` from them; a stage has no grips or angle pin of its own.
+- **Rows.** `hold`: the angle is held by the rover's roll lock at a cradle, not by a pin at
+  an end. `ways`: the rover travels with the tube and the bay and is measured against
+  everything else, and also alone at each stage and on its drive back. The `rover` kind:
+  `lane`, `payload`, `tube axis height`, `deck below the tube`, and reach, clearance,
+  ways, port and approach again with the rover at the ends of its position error, as the
+  `gap` rows do for the platforms.
+
 ## Decisions
 
 Every decision the brief left open, with its reason.

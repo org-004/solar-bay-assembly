@@ -31,6 +31,8 @@
 #include "src/container.h"
 #include "src/flat_rack.h"
 #include "src/layout_rail_magazine.h"
+#include "src/layout_rover.h"
+#include "src/layout_rover_rows.h"
 #include "src/layout_rows.h"
 #include "src/layout_scene.h"
 #include "src/layout_stage_rows.h"
@@ -1805,10 +1807,22 @@ std::vector<CheckRow> Checker::HoldRows() {
                      Fmt("%d of %d grips on stretches between rails", inner,
                          static_cast<int>(L_.holder.grips.size()))));
   const int pin = L_.holder.angle_pin_hold;
-  rows.push_back(Row("hold", "angle pin", "", "", pin, "", 0.0,
-                     pin == 0 || pin == bay::kHoldCount - 1,
-                     "an end stretch: bay_hold_0 or bay_hold_" +
-                         std::to_string(bay::kHoldCount - 1)));
+  if (OnRoverLane(L_)) {
+    // The rover locks the roll at one of its cradles (src/layout_rover.h).
+    bool grip = false;
+    for (const Grip& g : L_.holder.grips) grip = grip || g.hold == pin;
+    rows.push_back(Row("hold", "angle pin", "", "", pin, "", 0.0, grip,
+                       "rover_lane: no pin in an end's rivet holes; the "
+                       "rover's roll lock at its cradle on bay_hold_" +
+                           std::to_string(pin) +
+                           " clamps the angle, held to the moment and angle "
+                           "rows below"));
+  } else {
+    rows.push_back(Row("hold", "angle pin", "", "", pin, "", 0.0,
+                       pin == 0 || pin == bay::kHoldCount - 1,
+                       "an end stretch: bay_hold_0 or bay_hold_" +
+                           std::to_string(bay::kHoldCount - 1)));
+  }
   rows.push_back(Row("hold", "moment", "", "", L_.holder.resists_nm, "N m",
                      bay::kHoldMoment, L_.holder.resists_nm >= bay::kHoldMoment,
                      "about the tube's axis, at least bay::kHoldMoment"));
@@ -1902,6 +1916,11 @@ std::vector<CheckRow> Checker::WaysRows() {
   // last.
   const StageScope* st = opt_.stage ? &*opt_.stage : nullptr;
   const double c = opt_.clearance_m, step = opt_.sweep_step_m;
+  if (OnRoverLane(L_)) {  // The rover's moves (src/layout_rover_rows.h).
+    rows = RoverWaysRows(*scene_, d, L_, st, StageEnd(), c, step);
+    mj_kinematics(&m, d);
+    return rows;
+  }
   if (st == nullptr || st->first) {
     rows.push_back(WayRow(*scene_, d, "tube in", L_, WayKind::kTubeIn,
                           L_.tube_in.path, st != nullptr, c, step));
@@ -2753,7 +2772,7 @@ bool Checker::State(const std::string& kind, int index, LayoutState* state,
 const std::vector<std::string>& CheckKinds() {
   static const std::vector<std::string> kinds = {
       "transport", "hold", "load",    "reach", "clearance", "ways",
-      "time",      "allowed", "port", "approach", "gap"};
+      "time",      "allowed", "port", "approach", "gap", "rover"};
   return kinds;
 }
 

@@ -146,6 +146,7 @@
 #include <vector>
 
 #include "src/layout_parts.h"
+#include "src/layout_rover_parts.h"
 
 namespace cell::layout {
 
@@ -208,11 +209,17 @@ struct Layout {
   std::string title;
   std::string summary;         // One paragraph.
   std::string small_arms_stand;  // "below", "beside" or "above" the tube.
-  // "container", "flat_rack" or "two_flat_racks".
+  // "container", "flat_rack", "two_flat_racks" or "rover_lane"
+  // (src/layout_rover.h).
   std::string base;
   ContainerState container;      // Only with base "container".
   FlatRackState flat_rack;       // Only with base "flat_rack".
   TwoFlatRacksState two_flat_racks;  // Only with base "two_flat_racks".
+  // Base "rover_lane" (src/layout_rover.h): the lane and the rover. The
+  // reader also sets two_flat_racks (the lane as the gap), holder, tube_in,
+  // bay_out and staging's transfer_s from them.
+  LaneState lane;
+  std::optional<Rover> rover;
   // In the file only on a flat rack base ("flat_rack", "two_flat_racks"); so
   // are ports, approaches, order and staging below.
   Margins margins;
@@ -285,8 +292,8 @@ std::string VersionsPath();
 std::optional<std::string> ChosenLayout(const std::string& versions_path,
                                         std::string* error);
 
-// Whether the layout stands on flat racks: base "flat_rack" or
-// "two_flat_racks". The rules of the flat rack (margins, ports, approaches,
+// Whether the layout stands on flat racks: base "flat_rack",
+// "two_flat_racks" or "rover_lane" (two platforms with a lane). The rules of the flat rack (margins, ports, approaches,
 // order, staging, the transport rows of src/layout_rows.h) apply to both.
 bool OnFlatRacks(const Layout& layout);
 

@@ -9,6 +9,8 @@
 #include <string>
 #include <vector>
 
+#include "src/layout_rover.h"
+
 namespace cell::layout {
 namespace {
 
@@ -229,12 +231,16 @@ Layout AtStage(const Layout& layout, const Stage& stage) {
   l.tube.plain_end_y += stage.tube_offset_m;
   l.holder.grips = stage.grips;
   l.holder.angle_pin_hold = stage.angle_pin_hold;
+  // On "rover_lane" the holder is the rover, which drives the tube there.
+  if (OnRoverLane(l)) {
+    for (Box& b : l.holder.boxes) b.pos[1] += stage.tube_offset_m;
+  }
   return l;
 }
 
 Layout MovedRackB(const Layout& layout, double dx, double dy) {
   Layout l = layout;
-  if (l.base != "two_flat_racks") return l;
+  if (!OnTwoPlatforms(l)) return l;
   auto move = [&](Vec3* p) {
     (*p)[0] += dx;
     (*p)[1] += dy;

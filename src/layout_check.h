@@ -35,8 +35,8 @@
 //              (below);
 //   gap        two flat racks only: reach, clearance, approach and ways
 //              again with rack "b" at the ends of its tolerance (below).
-// "The flat rack" below means either flat rack base (OnFlatRacks of
-// src/layout.h): its rules hold on "two_flat_racks" too.
+// "The flat rack" below means any flat rack base (OnFlatRacks of
+// src/layout.h); kind "rover", base "rover_lane": src/layout_rover_rows.h.
 //
 // What moves, what is there at a step, what touches by design and what is
 // near by design are defined in src/layout_scene.h, once, for the checker

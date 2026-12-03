@@ -1921,6 +1921,8 @@ cc_library(
         "src/layout_lookup.cc",
         "src/layout_racks.cc",
         "src/layout_read.cc",
+        "src/layout_rover.cc",
+        "src/layout_rover_read.cc",
     ],
     hdrs = [
         "src/arm_catalog.h",
@@ -1928,8 +1930,14 @@ cc_library(
         "src/layout_parts.h",
         "src/layout_racks.h",
         "src/layout_read.h",
+        "src/layout_rover.h",
+        "src/layout_rover_parts.h",
+        "src/layout_rover_read.h",
     ],
-    deps = ["@nlohmann_json//:json"],
+    deps = [
+        ":bay_hardware",
+        "@nlohmann_json//:json",
+    ],
 )
 
 # A rail magazine on the tool that sets the rails (run 056): the counts the
@@ -2014,6 +2022,7 @@ cc_library(
     name = "layout_check",
     srcs = [
         "src/layout_check.cc",
+        "src/layout_rover_rows.cc",
         "src/layout_rows.cc",
         "src/layout_scene.cc",
         "src/layout_stage_rows.cc",
@@ -2022,6 +2031,7 @@ cc_library(
     ],
     hdrs = [
         "src/layout_check.h",
+        "src/layout_rover_rows.h",
         "src/layout_rows.h",
         "src/layout_scene.h",
         "src/layout_stage_rows.h",
@@ -2085,12 +2095,18 @@ cc_test(
     ],
 )
 # The ways rows with the infeed and outfeed units measured, the tube at rest,
-# and the port rows of the gap variants (src/layout_stage_rows.h).
+# and the port rows of the gap variants (src/layout_stage_rows.h); base
+# "rover_lane": its reading, its refusals and its rows (src/layout_rover.h,
+# src/layout_rover_rows.h).
 #   bazel test --config=opt //:layout_stage_rows_test
 cc_test(
     name = "layout_stage_rows_test",
     size = "medium",
-    srcs = ["tests/layout_stage_rows_test.cc"],
+    shard_count = 2,
+    srcs = [
+        "tests/layout_rover_test.cc",
+        "tests/layout_stage_rows_test.cc",
+    ],
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES,
     env = LAYOUT_ENV,
     deps = [

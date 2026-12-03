@@ -21,6 +21,7 @@
 #include "src/arm_catalog.h"
 #include "src/container.h"
 #include "src/flat_rack.h"
+#include "src/layout_rover.h"
 #include "src/mj_handles.h"
 
 namespace cell::layout {
@@ -45,7 +46,7 @@ struct Foot {
 // The footprint of the base the ports stand against: the 40 ft rack's, or for
 // two racks the pair's outer rectangle at the nominal gap.
 Foot BaseFoot(const Layout& layout) {
-  if (layout.base != "two_flat_racks") return {};
+  if (!OnTwoPlatforms(layout)) return {};
   return {0.0, 0.0, flat_rack::twenty::PairHalfWidth(layout.two_flat_racks.gap_m),
           flat_rack::twenty::kPairHalfLength};
 }
@@ -241,7 +242,7 @@ double PlaneSeparation(const BoxLoHi& a, const BoxLoHi& b) {
 }
 
 double DeckHeight(const Layout& layout) {
-  if (layout.base == "two_flat_racks") return flat_rack::twenty::kDeckHeight;
+  if (OnTwoPlatforms(layout)) return flat_rack::twenty::kDeckHeight;
   return layout.base == "container" ? container::kFloorHeight
                                     : flat_rack::kDeckHeight;
 }
@@ -734,7 +735,7 @@ std::vector<CheckRow> FlatRackTransportRows(const Layout& layout,
                                             const ModelPaths& paths) {
   std::vector<CheckRow> rows;
   const std::string kind = "transport";
-  const bool two = layout.base == "two_flat_racks";
+  const bool two = OnTwoPlatforms(layout);
   const double deck = DeckHeight(layout);
   Scene s;
   std::string error;
