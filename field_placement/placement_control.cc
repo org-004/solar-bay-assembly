@@ -51,17 +51,17 @@ std::array<double, 3> AnglesOf(const Mat3& rot) {
 
 }  // namespace
 
-std::vector<std::array<double, 2>> ShaperImpulses(int modes) {
+std::vector<std::array<double, 2>> ShaperImpulses(int modes, const ShaperModes& at) {
   auto zv = [](double f, double zeta) {
     const double k = std::exp(-zeta * kPi / std::sqrt(1 - zeta * zeta));
     const double half = 0.5 / (f * std::sqrt(1 - zeta * zeta));
     return std::vector<std::array<double, 2>>{{0.0, 1 / (1 + k)}, {half, k / (1 + k)}};
   };
   std::vector<std::vector<std::array<double, 2>>> parts;
-  if (modes & kModeBay) parts.push_back(zv(6.43, 0.02));       // the bay, clamped at hold_3/hold_7
-  if (modes & kModeOverhang) parts.push_back(zv(3.13, 0.02));  // the overhangs opposite, on the portal's pitch
-  if (modes & kModeRoll) parts.push_back(zv(1.54, 0.05));      // the portal's roll on its tyres
-  if (modes & kModePitch) parts.push_back(zv(2.66, 0.05));     // and its pitch
+  if (modes & kModeBay) parts.push_back(zv(at.bay_hz, at.bay_zeta));       // the bay, clamped at hold_3/hold_7
+  if (modes & kModeOverhang) parts.push_back(zv(at.overhang_hz, at.overhang_zeta));  // the overhangs opposite, on the portal's pitch
+  if (modes & kModeRoll) parts.push_back(zv(at.roll_hz, at.tyre_zeta));      // the portal's roll on its tyres
+  if (modes & kModePitch) parts.push_back(zv(at.pitch_hz, at.tyre_zeta));     // and its pitch
   std::vector<std::array<double, 2>> out = {{0.0, 1.0}};
   for (const auto& part : parts) {
     std::vector<std::array<double, 2>> next;
@@ -77,20 +77,8 @@ std::vector<std::array<double, 2>> ShaperImpulses(bool portal) {
   return ShaperImpulses(kModeBay | kModeOverhang | (portal ? kModeRoll | kModePitch : 0));
 }
 
-namespace {
-
-const std::vector<std::array<double, 2>>& CachedShaper(int modes) {
-  static const auto* cache = [] {
-    auto* c = new std::array<std::vector<std::array<double, 2>>, 16>();
-    for (int m = 0; m < 16; ++m) (*c)[m] = ShaperImpulses(m);
-    return c;
-  }();
-  return (*cache)[modes & 15];
-}
-
-}  // namespace
-
 PlacementController::PlacementController(const ControlSettings& settings) : settings_(settings) {
+  for (int m = 0; m < 16; ++m) shapers_[m] = ShaperImpulses(m, settings.shaper_modes);
   const double capture = settings.clearance / 2.0 + settings.lead_in;
   tol_settle_ = 0.38 * capture;
   tol_fine_ = 0.4 * capture;
@@ -161,7 +149,7 @@ void PlacementController::StartMotion(double t, const std::array<double, kAxes>&
     if (shaped && motion_.portal && settings_.per_axis_shaping) modes = settings_.axis_modes[a];
     motion_.modes[a] = modes;
     const double reach = a >= 3 ? 5.3 : 1.0;  // m per rad at the bay's ends
-    if (std::abs(to[a] - from[a]) * reach > 1e-5) tail = std::max(tail, CachedShaper(modes).back()[0]);
+    if (std::abs(to[a] - from[a]) * reach > 1e-5) tail = std::max(tail, shapers_[modes & 15].back()[0]);
   }
   motion_.end = motion_.unshaped_end + tail;
   moving_ = true;
@@ -173,7 +161,7 @@ void PlacementController::Reference(double t, std::array<double, kAxes>* q,
                                     std::array<double, kAxes>* a) const {
   for (int i = 0; i < kAxes; ++i) {
     const AxisMove& m = motion_.axes[i];
-    const auto& impulses = CachedShaper(motion_.modes[i]);
+    const auto& impulses = shapers_[motion_.modes[i] & 15];
     (*q)[i] = (*v)[i] = (*a)[i] = 0;
     for (const auto& imp : impulses) {
       const Sample s = BangBang(m.q0, m.q1, m.duration, t - motion_.start - imp[0], motion_.rise);

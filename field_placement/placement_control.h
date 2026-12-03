@@ -165,6 +165,14 @@ struct AxisReading {
   double portal_pitch = 0, portal_roll = 0;  // rad, inclinometer, since arrival
 };
 
+// The modes the shapers cancel (Hz, damping ratio): run 117's table for the
+// tyres of run 108 (100 kN/m, zeta 0.05). Run 128: other tyres move the
+// portal's modes, and the shapers are retuned to them (--shaper-hz).
+struct ShaperModes {
+  double bay_hz = 6.43, overhang_hz = 3.13, roll_hz = 1.54, pitch_hz = 2.66;
+  double bay_zeta = 0.02, overhang_zeta = 0.02, tyre_zeta = 0.05;
+};
+
 struct ControlSettings {
   bool shaped = true;
   bool stabilised = false;  // the inclinometer in every phase (run 108's R5; not the default)
@@ -202,6 +210,7 @@ struct ControlSettings {
   bool latch = false;
   double latch_seen = 0.0002;  // m (ours)
   double carriage_height = 1.79;  // m, the carriage's axes over the ground (machine)
+  ShaperModes shaper_modes;  // run 128
 };
 
 class PlacementController {
@@ -264,6 +273,7 @@ class PlacementController {
   void Fasten(double t, bool low);
 
   ControlSettings settings_;
+  std::array<std::vector<std::array<double, 2>>, 16> shapers_;  // per kMode* mask
   double tol_settle_ = 0, tol_fine_ = 0;
   std::deque<CameraFrame> frames_;
   int phase_ = 1;
@@ -305,7 +315,7 @@ class PlacementController {
 // the bay's modes, and with `portal` also for the portal's roll and pitch.
 std::vector<std::array<double, 2>> ShaperImpulses(bool portal);
 // The same for the modes of a kMode* mask (run 117).
-std::vector<std::array<double, 2>> ShaperImpulses(int modes);
+std::vector<std::array<double, 2>> ShaperImpulses(int modes, const ShaperModes& at = {});
 
 }  // namespace cell::field_placement
 

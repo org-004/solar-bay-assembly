@@ -226,6 +226,7 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
   cs.clearance = settings.model.clearance;
   cs.lead_in = settings.model.lead_in;
   cs.latch = settings.latch;
+  cs.shaper_modes = settings.shaper_modes;
   PlacementController controller(cs);
   Latch latch(settings.latch_design, draw, settings.model.clearance, settings.model.lead_in);
   std::deque<std::pair<double, CameraFrame>> pending;
@@ -521,8 +522,8 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
 
 double BayBendingHz() { return BayModeHz(false, false); }
 
-double BayModeHz(bool antisymmetric, bool world) {
-  ModelPtr model = Compile(PlacementXml(Draw{}, ModelSettings{}));
+double BayModeHz(bool antisymmetric, bool world, const ModelSettings& settings) {
+  ModelPtr model = Compile(PlacementXml(Draw{}, settings));
   if (!model) return 0;
   const mjModel* m = model.get();
   DataPtr data = MakeData(*m);
@@ -555,8 +556,8 @@ double BayModeHz(bool antisymmetric, bool world) {
 double PortalRollHz() { return PortalModeHz("tyre_roll"); }
 double PortalPitchHz() { return PortalModeHz("tyre_pitch"); }
 
-double PortalModeHz(const char* joint) {
-  ModelPtr model = Compile(PlacementXml(Draw{}, ModelSettings{}));
+double PortalModeHz(const char* joint, const ModelSettings& settings) {
+  ModelPtr model = Compile(PlacementXml(Draw{}, settings));
   if (!model) return 0;
   const mjModel* m = model.get();
   DataPtr data = MakeData(*m);

@@ -78,6 +78,7 @@ struct RunSettings {
   int approach_modes = kModeOverhang;                       // P6 (run 117)
   double lower_overshoot = 0.0, admittance_scale = 0.75;              // P7 (run 117)
   double lower_accel = 0.4;                                            // P7 (ours)
+  ShaperModes shaper_modes;  // run 128: the modes the shapers cancel
   // Run 119: the spring latch of latch_model.h fastens the bays (P8 checks
   // it); false: run 117's ideal roll lock at release.
   bool latch = true;
@@ -139,10 +140,10 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings);
 double BayBendingHz();
 // The same ring-down with the tips pushed opposite ways and/or the near tip's
 // height read in the world (so that the portal's share shows).
-double BayModeHz(bool antisymmetric, bool world);
+double BayModeHz(bool antisymmetric, bool world, const ModelSettings& model = {});
 double PortalRollHz();
 double PortalPitchHz();  // the portal's pitch on its tyres (the controller's 2nd shaper)
-double PortalModeHz(const char* tyre_joint);
+double PortalModeHz(const char* tyre_joint, const ModelSettings& model = {});
 
 }  // namespace cell::field_placement
 

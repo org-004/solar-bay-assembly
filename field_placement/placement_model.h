@@ -109,6 +109,11 @@ struct ModelSettings {
   bool axial_chain = true;
   int axial_split = 2;
   double timestep = 0.00005;  // s; the controller steps every 0.5 ms
+  // Run 128: the tyres' vertical stiffness per wheel (N/m) and damping ratio
+  // (of each of the portal's bounce, roll and pitch on them). The defaults
+  // are run 108's guesses (ours); docs/placement/tyres/ gives published ranges.
+  double tyre_stiffness = kTyreStiffness;
+  double tyre_zeta = 0.05;
 };
 
 std::string PlacementXml(const Draw& draw, const ModelSettings& settings);

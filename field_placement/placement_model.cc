@@ -18,7 +18,6 @@ constexpr double kGravity = 9.81;
 constexpr double kMassPerMetre = kBayMass / kBayLength;  // 38.65 kg/m
 constexpr double kRollInertiaPerMetre = 13.0;  // nine modules 2.382 wide (ours)
 constexpr double kStructuralZeta = 0.02;       // bay bending (ours)
-constexpr double kTyreZeta = 0.05;             // (ours)
 constexpr double kCarriageMass[kAxes] = {100, 50, 50, 10, 10, 10};  // (ours)
 
 std::string Fmt(const char* format, ...) {
@@ -186,7 +185,8 @@ std::string PlacementXml(const Draw& draw, const ModelSettings& settings) {
   const Vec3 portal_pos{draw.portal_x, centre_y + draw.portal_y, 0.0};
   const double grip_h = ArrivalGripHeight(draw, settings);
   const double held_mass = kPortalMass + kBayMass;
-  const double k_z = 4 * kTyreStiffness;
+  const double k_z = 4 * settings.tyre_stiffness;
+  const double tyre_zeta = settings.tyre_zeta;
   const double k_roll = k_z * kTrackHalf * kTrackHalf;
   const double k_pitch = k_z * kWheelbaseHalf * kWheelbaseHalf;
   const double box_pitch =
@@ -201,13 +201,13 @@ std::string PlacementXml(const Draw& draw, const ModelSettings& settings) {
              portal_pos.y, QuatText(portal_rot).c_str());
   xml += Fmt("<joint name=\"tyre_z\" type=\"slide\" axis=\"0 0 1\" stiffness=\"%.1f\" "
              "springref=\"%.6f\" damping=\"%.1f\"/>\n",
-             k_z, held_mass * kGravity / k_z, 2 * kTyreZeta * std::sqrt(k_z * held_mass));
+             k_z, held_mass * kGravity / k_z, 2 * tyre_zeta * std::sqrt(k_z * held_mass));
   xml += Fmt("<joint name=\"tyre_roll\" type=\"hinge\" axis=\"0 1 0\" stiffness=\"%.1f\" "
              "damping=\"%.1f\"/>\n",
-             k_roll, 2 * kTyreZeta * std::sqrt(k_roll * i_roll));
+             k_roll, 2 * tyre_zeta * std::sqrt(k_roll * i_roll));
   xml += Fmt("<joint name=\"tyre_pitch\" type=\"hinge\" axis=\"1 0 0\" stiffness=\"%.1f\" "
              "damping=\"%.1f\"/>\n",
-             k_pitch, 2 * kTyreZeta * std::sqrt(k_pitch * i_pitch));
+             k_pitch, 2 * tyre_zeta * std::sqrt(k_pitch * i_pitch));
   xml += Fmt("<inertial pos=\"0 0 %.3f\" mass=\"%.1f\" diaginertia=\"%.0f %.0f %.0f\"/>\n",
              kPortalCg, kPortalMass, box_pitch, box_roll, box_yaw);
   const char* names[kAxes] = {"car_y", "car_x", "car_z", "car_yaw", "car_pitch", "car_roll"};

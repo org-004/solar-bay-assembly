@@ -22,6 +22,9 @@
 //       [--lumped] [--split N] [--dt MS]
 //       run 119: [--no-latch] [--chamfer DEG] [--tip MM] [--preload N] [--projection MM]
 //       [--hold-pull N] [--hold-moment NM] (the hold test after release, see placement_run.h)
+//       run 128: [--tyre-k KN/M] [--tyre-zeta Z] (the tyres; also for --modes)
+//       [--shaper-hz BAY,OVERHANG,ROLL,PITCH] [--shaper-zeta Z] (the shapers' modes, Hz,
+//       and the tyre modes' damping ratio; --modes prints the pair for its tyres)
 //
 // Defaults: c = 1 mm, 3 mm lead-in, shaped moves, the inclinometer in P6 only
 // (--stabilised: in every phase, run 108's R5), P6's speeds and zones, P2's
@@ -75,13 +78,19 @@ int R1() {
   return 0;
 }
 
-int Modes() {
-  std::printf("R2: modes from ring-downs (Hz)\n");
-  std::printf("bay first bending, clamped at hold_3/hold_7: %.3f (target 6.40 +-10%%)\n", fp::BayBendingHz());
-  std::printf("portal roll on tyres with the bay: %.3f (shaped at 1.54; run 100 1.78)\n", fp::PortalRollHz());
-  std::printf("portal pitch on tyres with the bay: %.3f (shaped at 2.66)\n", fp::PortalPitchHz());
-  std::printf("portal bounce on tyres with the bay: %.3f\n", fp::PortalModeHz("tyre_z"));
-  std::printf("overhangs opposite, relative to the span: %.3f (shaped at 3.13)\n", fp::BayModeHz(true, false));
+int Modes(const fp::ModelSettings& model) {
+  std::printf("R2: modes from ring-downs (Hz); tyres %.0f kN/m per wheel, zeta %.3f\n",
+              model.tyre_stiffness / 1e3, model.tyre_zeta);
+  const double bay = fp::BayModeHz(false, false, model);
+  const double roll = fp::PortalModeHz("tyre_roll", model), pitch = fp::PortalModeHz("tyre_pitch", model);
+  const double overhang = fp::BayModeHz(true, false, model);
+  std::printf("bay first bending, clamped at hold_3/hold_7: %.3f (target 6.40 +-10%%)\n", bay);
+  std::printf("portal roll on tyres with the bay: %.3f (shaped at 1.54; run 100 1.78)\n", roll);
+  std::printf("portal pitch on tyres with the bay: %.3f (shaped at 2.66)\n", pitch);
+  std::printf("portal bounce on tyres with the bay: %.3f\n", fp::PortalModeHz("tyre_z", model));
+  std::printf("overhangs opposite, relative to the span: %.3f (shaped at 3.13)\n", overhang);
+  std::printf("shapers retuned to these modes (run 128): --shaper-hz %.2f,%.2f,%.2f,%.2f --shaper-zeta %.3f\n", bay,
+              overhang, roll, pitch, model.tyre_zeta);
   return 0;
 }
 
@@ -428,6 +437,18 @@ int main(int argc, char** argv) {
     else if (a == "--tip" && more) rs.latch_design.tip_d = RealArg(args[++i]) / 1e3;
     else if (a == "--preload" && more) rs.latch_design.preload = RealArg(args[++i]);
     else if (a == "--projection" && more) rs.latch_design.projection = RealArg(args[++i]) / 1e3;
+    else if (a == "--tyre-k" && more) rs.model.tyre_stiffness = RealArg(args[++i]) * 1e3;
+    else if (a == "--tyre-zeta" && more) rs.model.tyre_zeta = RealArg(args[++i]);
+    else if (a == "--shaper-hz" && more) {  // bay,overhang,roll,pitch (Hz)
+      fp::ShaperModes& sm = rs.shaper_modes;
+      if (std::sscanf(args[++i].c_str(), "%lf,%lf,%lf,%lf", &sm.bay_hz, &sm.overhang_hz, &sm.roll_hz,
+                      &sm.pitch_hz) != 4 || sm.bay_hz <= 0 || sm.overhang_hz <= 0 || sm.roll_hz <= 0 ||
+          sm.pitch_hz <= 0) {
+        std::fprintf(stderr, "placement_sweep: --shaper-hz wants four frequencies BAY,OVERHANG,ROLL,PITCH\n");
+        return 2;
+      }
+    }
+    else if (a == "--shaper-zeta" && more) rs.shaper_modes.tyre_zeta = RealArg(args[++i]);
     else if (a == "--trace") rs.trace = true;
     else if (a == "--frames" && more) rs.frames = args[++i];
     else {
@@ -437,7 +458,7 @@ int main(int argc, char** argv) {
   }
   if (mode == "--seat-scan") return SeatScan(rs, draw < 0 ? fp::Draw{} : fp::SampleDraw(seed, draw));
   if (mode == "--r1") return R1();
-  if (mode == "--modes") return Modes();
+  if (mode == "--modes") return Modes(rs.model);
   if (mode == "--baseline") return Baseline(rs, draw < 0 ? fp::Draw{} : fp::SampleDraw(seed, draw));
   if (mode == "--sweep" && n > 0) return Sweep(n, seed, rs, threads, each);
   std::fprintf(stderr, "placement_sweep: --r1 | --modes | --baseline | --sweep N [options]\n");
