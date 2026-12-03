@@ -15,7 +15,7 @@
   "margins": {
     "clearance_m": 0.015,
     "joint_margin_deg": 5.0,
-    "reason": "Clearance 0.015 m and joint margin 5 degrees, as on the two-rack layouts. The tightest distance row: the rover and the tube 100 mm toward platform a and 100 mm toward -Y (its position error, run 088 row 17), 0.0176 m (stage 2: locate 3/0, pin arm A beside module 2); at the rover's place the pin tool's nose beside the next module's flange, 0.0187 m, as on the two-rack layouts.",
+    "reason": "Clearance 0.015 m and joint margin 5 degrees, as rover_cell_v1 and the two-rack layouts. The tightest distance row at the rover's place is 0.0187 m (the pin tool's nose beside the next module's flange, as v1); with the portal at the corners of its position error (0.10 m across and along) the least is about 0.015 m, and the pin arms' carriages pass the portal's legs at 0.025 m (run 115, check_layout).",
     "basis": "ours"
   },
   "tube": {
@@ -410,7 +410,7 @@
       "wait_joints_deg": [
         90,
         -20,
-        170,
+        169,
         0,
         60,
         0
@@ -549,7 +549,7 @@
       "wait_joints_deg": [
         90,
         -20,
-        170,
+        169,
         0,
         60,
         0

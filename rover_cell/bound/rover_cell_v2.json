@@ -2,8 +2,8 @@
   "name": "rover_cell_v2",
   "about": "The rover cell on the shared envelope's portal, rover_cell_v2 (run 115): every value from its layout layouts/rover_cell_v2.json (named below as layout), its committed plan's figures and events (plans/rover_cell_v2.json, named below as plan) and its scorecard. One rover, the straddle portal of interfaces/rover_envelope.json, which brings the tube in, holds it while the bay is built and carries the bay out, then drives back empty. 'reference_cycle_s' is not read by the program: it is the figure the bound is compared with.",
   "reference_cycle_s": {
-    "value": null,
-    "basis": "scores/rover_cell_v2.json cycle_s (run 115)"
+    "value": 647.582271,
+    "basis": "scores/rover_cell_v2.json cycle_s: 647.58 s a bay over three bays (run 115)"
   },
   "bay": {
     "bays": {
@@ -60,15 +60,15 @@
   "exchange": {
     "first_in_s": {
       "value": 20.656667,
-      "basis": "plan: bay 0's tube_in 15.656667 s (the rover drives back empty from the drop-off, grips the tube at the feeder and carries it 5.75 m in at 3.0 m/s, 2.0 m/s^2) + clamp 5.000000 s (the rover's align_s)"
+      "basis": "plan (the same rover moves as rover_cell_v1's: the portal's speed_cell and accel_cell are v1's figures): bay 0's tube_in 15.656667 s (the rover drives back empty from the drop-off, grips the tube at the feeder and carries it 5.75 m in at 3.0 m/s, 2.0 m/s^2) + clamp 5.000000 s (the rover's align_s)"
     },
     "between_s": {
       "value": 29.073334,
-      "basis": "plan: release 0.000000 s (the rover keeps the bay) + bay_out 8.416667 s (5.75 m out with the bay, grip_release_s 5) + tube_in 15.656667 s + clamp 5.000000 s; one rover, so the next tube_in starts when the bay_out ends"
+      "basis": "plan (the same rover moves as rover_cell_v1's: the portal's speed_cell and accel_cell are v1's figures): release 0.000000 s (the rover keeps the bay) + bay_out 8.416667 s (5.75 m out with the bay, grip_release_s 5) + tube_in 15.656667 s + clamp 5.000000 s; one rover, so the next tube_in starts when the bay_out ends"
     },
     "last_out_s": {
       "value": 8.416667,
-      "basis": "plan: release 0.000000 s + bay_out 8.416667 s"
+      "basis": "plan (the same rover moves as rover_cell_v1's: the portal's speed_cell and accel_cell are v1's figures): release 0.000000 s + bay_out 8.416667 s"
     }
   },
   "stations": {

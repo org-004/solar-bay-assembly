@@ -128,6 +128,9 @@ for a in d['arms']:
     if a['name'] == 'pin_arm_a': a['stops']['pins_take'] = [-NEST_Y]
     if a['name'] == 'pin_arm_b': a['stops']['pins_take'] = [NEST_Y]
     if a['name'] == 'module_arm' and 'rail9' in P: a['stops']['rail_set'][9] = P['rail9']
+d['margins']['reason'] = ("Clearance 0.015 m and joint margin 5 degrees, as rover_cell_v1 and the two-rack layouts. The tightest distance row at the rover's place "
+    "is 0.0187 m (the pin tool's nose beside the next module's flange, as v1); with the portal at the corners of its position error (0.10 m across and along) "
+    "the least is about 0.015 m, and the pin arms' carriages pass the portal's legs at 0.025 m (run 115, check_layout).")
 d['title'] = ("The rover cell, version 2: rover_cell_v1 on the shared rover's straddle portal (interfaces/rover_envelope.json, form b'), "
               "the lane 3.8 m wide, the pin arms and the bolt arm on its floor, the module arm 0.40 m further out")
 d['summary'] = (
