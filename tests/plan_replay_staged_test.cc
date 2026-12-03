@@ -45,13 +45,14 @@ namespace {
 // retreats at the layout's retreat_legs (v14, run 036); and the rover
 // cell's first plan, the rover replayed where it is (run 107), its plan
 // on the shared envelope's portal (run 115) and that cell with its pin work
-// shared and its legs quicker (run 118).
+// shared and its legs quicker (run 118), and that schedule on the cell with
+// a second module arm (run 130).
 const std::vector<std::string>& StagedNames() {
   static const std::vector<std::string> names = {
       "two_flat_racks_2_pin_arms", "two_flat_racks_2_pin_arms_balanced",
       "two_flat_racks_2_pin_arms_balanced_ordered",
       "two_flat_racks_2_pin_arms_balanced_ordered_fast_retreat", "rover_cell_v1",
-      "rover_cell_v2", "rover_cell_v3"};
+      "rover_cell_v2", "rover_cell_v3", "rover_cell_v4"};
   return names;
 }
 
@@ -142,7 +143,7 @@ const Committed& TheCommitted(const std::string& name) {
 std::string Short(int index) {
   static const char* const names[] = {"TwoPinArms", "Balanced", "BalancedOrdered",
                                         "BalancedOrderedFastRetreat", "RoverCellV1",
-                                        "RoverCellV2", "RoverCellV3"};
+                                        "RoverCellV2", "RoverCellV3", "RoverCellV4"};
   return names[index];
 }
 
