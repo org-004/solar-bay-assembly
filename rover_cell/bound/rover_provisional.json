@@ -1,0 +1,207 @@
+{
+  "name": "rover_provisional",
+  "about": "Provisional parameters of the rover cell (program rover-cell): two 20 ft platforms, a rover that holds the tube in the lane between them while the bay is built, one placing station for rails and modules and N fastening stations for strap bolts and pins. No value here is measured or designed yet: every one is assumed, with its reason. Replace a value when its figure is learned and run the program again.",
+  "bay": {
+    "bays": {
+      "value": 3,
+      "basis": "assumed: the program's measure, cycle_s over three bays"
+    },
+    "rails": {
+      "value": 10,
+      "basis": "assumed: the bay of the parts page; the owner fixed nine modules, so ten rails"
+    },
+    "modules": {
+      "value": 9,
+      "basis": "assumed: fixed by the owner 2026-12-02 (program page)"
+    },
+    "pins_per_module": {
+      "value": 4,
+      "basis": "assumed: the parts page: four pins a module"
+    },
+    "rails_held": {
+      "value": 10,
+      "basis": "assumed: a rail magazine of ten on the placing tool, as the retired cell's v25"
+    },
+    "modules_held": {
+      "value": 1,
+      "basis": "assumed: one module a take, as every layout so far; a gripper for two is a design question"
+    },
+    "pins_per_magazine": {
+      "value": 36,
+      "basis": "assumed: the retired cell's magazine of 36 pins and collars"
+    }
+  },
+  "time_model": {
+    "settle_s": {
+      "value": 0.3,
+      "basis": "assumed: the time model of src/ (plan figures of v25), unchanged for the new cell"
+    },
+    "leg_speed": {
+      "value": 0.25,
+      "basis": "assumed: the time model of src/ (plan figures of v25), unchanged for the new cell"
+    },
+    "leg_accel": {
+      "value": 1.0,
+      "basis": "assumed: the time model of src/ (plan figures of v25), unchanged for the new cell"
+    },
+    "retreat_speed": {
+      "value": 0.5,
+      "basis": "assumed: the time model of src/ (plan figures of v25), unchanged for the new cell"
+    },
+    "retreat_accel": {
+      "value": 3.0,
+      "basis": "assumed: the time model of src/ (plan figures of v25), unchanged for the new cell"
+    }
+  },
+  "exchange": {
+    "first_in_s": {
+      "value": 34.0,
+      "basis": "assumed: the rover carries the first tube 12 m into the lane at 0.5 m/s loaded (24 s) and takes 10 s to lower it to height and correct its pose from what it senses; no clamp, the rover holds the tube"
+    },
+    "between_s": {
+      "value": 100.0,
+      "basis": "assumed: one rover: lifts the bay clear and drives 12 m out (26 s), sets the bay down at the outfeed (20 s), takes the next tube at the feeder beside it (20 s) and brings it in as for the first (34 s); the next tube cannot be in place before the last bay has left"
+    },
+    "last_out_s": {
+      "value": 26.0,
+      "basis": "assumed: the rover lifts the bay clear (2 s) and drives 12 m out at 0.5 m/s (24 s)"
+    }
+  },
+  "stations": {
+    "placing": {
+      "count": {
+        "value": 1,
+        "basis": "assumed: one large arm or gantry places rails and modules, as v25's KR 210"
+      },
+      "does": "rail_take, rail_set, module_take, module_set"
+    },
+    "fastening": {
+      "count": {
+        "value": 3,
+        "basis": "assumed: as v25's three pin arms; R6 sweeps 1 to 4"
+      },
+      "does": "strap_bolt, locate, pin, swage, pins_take; every fastening station can do every one"
+    }
+  },
+  "kinds": {
+    "rail_take": {
+      "station": "placing",
+      "process_s": {
+        "value": 2.0,
+        "basis": "assumed: v25's figure (work[kind=rail_take].process_s (per part)), itself 'ours': the same parts and the same fastening, no better figure known"
+      },
+      "approach_m": {
+        "value": 0.15,
+        "basis": "assumed: v25's figure (approaches[kind=rail_take].approach_m), itself 'ours': the same parts and the same fastening, no better figure known"
+      },
+      "retreat_m": {
+        "value": 0.25,
+        "basis": "assumed: v25's figure (approaches[kind=rail_take].retreat_m), itself 'ours': the same parts and the same fastening, no better figure known"
+      }
+    },
+    "rail_set": {
+      "station": "placing",
+      "process_s": {
+        "value": 3.0,
+        "basis": "assumed: v25's figure (work[kind=rail_set].process_s (per part)), itself 'ours': the same parts and the same fastening, no better figure known"
+      },
+      "approach_m": {
+        "value": 0.2,
+        "basis": "assumed: v25's figure (approaches[kind=rail_set].approach_m), itself 'ours': the same parts and the same fastening, no better figure known"
+      },
+      "retreat_m": {
+        "value": 0.15,
+        "basis": "assumed: v25's figure (approaches[kind=rail_set].retreat_m), itself 'ours': the same parts and the same fastening, no better figure known"
+      }
+    },
+    "strap_bolt": {
+      "station": "fastening",
+      "process_s": {
+        "value": 6.0,
+        "basis": "assumed: v25's figure (work[kind=strap_bolt].process_s (per part)), itself 'ours': the same parts and the same fastening, no better figure known"
+      },
+      "approach_m": {
+        "value": 0.1,
+        "basis": "assumed: v25's figure (approaches[kind=strap_bolt].approach_m), itself 'ours': the same parts and the same fastening, no better figure known"
+      },
+      "retreat_m": {
+        "value": 0.1,
+        "basis": "assumed: v25's figure (approaches[kind=strap_bolt].retreat_m), itself 'ours': the same parts and the same fastening, no better figure known"
+      }
+    },
+    "module_take": {
+      "station": "placing",
+      "process_s": {
+        "value": 2.0,
+        "basis": "assumed: v25's figure (work[kind=module_take].process_s (per part)), itself 'ours': the same parts and the same fastening, no better figure known"
+      },
+      "approach_m": {
+        "value": 0.15,
+        "basis": "assumed: v25's figure (approaches[kind=module_take].approach_m), itself 'ours': the same parts and the same fastening, no better figure known"
+      },
+      "retreat_m": {
+        "value": 0.4,
+        "basis": "assumed: v25's figure (approaches[kind=module_take].retreat_m), itself 'ours': the same parts and the same fastening, no better figure known"
+      }
+    },
+    "module_set": {
+      "station": "placing",
+      "process_s": {
+        "value": 3.0,
+        "basis": "assumed: v25's figure (work[kind=module_set].process_s (per part)), itself 'ours': the same parts and the same fastening, no better figure known"
+      },
+      "approach_m": {
+        "value": 0.15,
+        "basis": "assumed: v25's figure (approaches[kind=module_set].approach_m), itself 'ours': the same parts and the same fastening, no better figure known"
+      },
+      "retreat_m": {
+        "value": 0.15,
+        "basis": "assumed: v25's figure (approaches[kind=module_set].retreat_m), itself 'ours': the same parts and the same fastening, no better figure known"
+      }
+    },
+    "locate": {
+      "station": "fastening",
+      "process_s": {
+        "value": 3.0,
+        "basis": "assumed: v25's figure (work[kind=locate].process_s (per part)), itself 'ours': the same parts and the same fastening, no better figure known"
+      },
+      "approach_m": {
+        "value": 0.12,
+        "basis": "assumed: v25's figure (approaches[kind=locate].approach_m), itself 'ours': the same parts and the same fastening, no better figure known"
+      },
+      "retreat_m": {
+        "value": 0.12,
+        "basis": "assumed: v25's figure (approaches[kind=locate].retreat_m), itself 'ours': the same parts and the same fastening, no better figure known"
+      }
+    },
+    "pin": {
+      "station": "fastening",
+      "process_s": {
+        "value": 2.0,
+        "basis": "assumed: v25's figure (work[kind=pin].process_s (per part)), itself 'ours': the same parts and the same fastening, no better figure known"
+      }
+    },
+    "swage": {
+      "station": "fastening",
+      "process_s": {
+        "value": 3.0,
+        "basis": "assumed: v25's figure (work[kind=swage].process_s (per part)), itself 'ours': the same parts and the same fastening, no better figure known"
+      }
+    },
+    "pins_take": {
+      "station": "fastening",
+      "process_s": {
+        "value": 4.0,
+        "basis": "assumed: v25's figure (work[kind=pins_take].process_s (per magazine)), itself 'ours': the same parts and the same fastening, no better figure known"
+      },
+      "approach_m": {
+        "value": 0.15,
+        "basis": "assumed: v25's figure (approaches[kind=pins_take].approach_m), itself 'ours': the same parts and the same fastening, no better figure known"
+      },
+      "retreat_m": {
+        "value": 0.15,
+        "basis": "assumed: v25's figure (approaches[kind=pins_take].retreat_m), itself 'ours': the same parts and the same fastening, no better figure known"
+      }
+    }
+  }
+}
