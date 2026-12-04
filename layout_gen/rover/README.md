@@ -12,6 +12,88 @@ python3 layout_gen/bench/harness.py run --bench 1 \
 python3 layout_gen/bench/score.py /tmp/rover-public/results.csv
 ```
 
+## Score (run 167, checker `b9927f6` clean build, 4 cores)
+
+```
+python3 layout_gen/bench/harness.py run --bench 1 \
+    --generator 'python3 layout_gen/rover/generate.py --set {set} --out {out}' \
+    --sets public --out /tmp/rover-public                                    # public 30
+python3 layout_gen/bench/harness.py run --bench 1 \
+    --generator 'python3 layout_gen/rover/generate.py --set {set} --out {out}' \
+    --sets none --held-out-seed 167167 --out /tmp/rover-ho                   # held-out
+python3 layout_gen/bench/score.py /tmp/rover-public/results.csv
+python3 layout_gen/bench/score.py /tmp/rover-ho/results.csv
+```
+
+| Sets | Valid | PAR-2 wall | Dollars | Median bay time |
+|---|---|---|---|---|
+| public 30 | 21 (0.700 [0.533, 0.867]) | 763.1 s [395.1, 1,155.9] | 0 | 472.7 s [472.7, 488.7] |
+| held-out, seed 167167 | 5 of 10 (0.500 [0.200, 0.800]) | 1,276.1 s [556.1, 1,967.5] | 0 | 478.1 s [472.7, 525.2] |
+
+New against run 164: `rv_025` (cap 450 s), the three-arm mirrored cell with the 2+2 hole split
+in two stages, **378.0 s**, 973/973 (generator 30.7 s, one checker call). Every set run 164
+answered still passes. Check walls on this machine are about twice run 164's (loose sets 210
+to 325 s, against 156 to 164 s); PAR-2 counts the generator's wall only. Seed 167167: the
+three loose sets and `rh_005` and `rh_006` (mirrored cells, no cap: 525.2 s and 514.6 s) pass;
+`rh_003` and `rh_004` ask pins +X on the module arm's side (not found), `rh_007` and `rh_009`
+allow only KR 210s (not found, 156), and `rh_008` (cap 480) asks modules, rails and pins all
+at -X (the mirror then needs pins +X: not found).
+
+<details><summary>public 30 (set, tier, valid, failing rows, bay time s, check wall s, generator wall s)</summary>
+
+| Set | Tier | Valid | Failing rows | Bay time s | Check wall s | Generator wall s |
+|---|---|---|---|---|---|---|
+{'f0888204d17ad9be9668cff557708e96e3e1f6db'} {'clean'}
+| `rv_000` | anchor | 1 | 0 | 478.1 | 307.4 | 0.0 |
+| `rv_001` | anchor | 1 | 0 | 472.7 | 317.0 | 0.0 |
+| `rv_002` | loose | 1 | 0 | 472.7 | 323.7 | 0.0 |
+| `rv_003` | loose | 1 | 0 | 472.7 | 321.6 | 0.0 |
+| `rv_004` | loose | 1 | 0 | 478.1 | 285.1 | 0.0 |
+| `rv_005` | loose | 1 | 0 | 472.7 | 210.0 | 0.0 |
+| `rv_006` | loose | 1 | 0 | 472.7 | 324.6 | 0.0 |
+| `rv_007` | loose | 1 | 0 | 478.1 | 309.9 | 0.0 |
+| `rv_008` | loose | 1 | 0 | 472.7 | 324.6 | 0.0 |
+| `rv_009` | loose | 1 | 0 | 472.7 | 324.9 | 0.0 |
+| `rv_010` | loose | 1 | 0 | 472.7 | 324.4 | 0.0 |
+| `rv_011` | nominal | 1 | 0 | 461.7 | 33.8 | 34.1 |
+| `rv_012` | nominal | 1 | 0 | 527.9 | 286.4 | 285.6 |
+| `rv_013` | nominal | 1 | 0 | 608.1 | 466.2 | 465.3 |
+| `rv_014` | nominal | 1 | 0 | 602.6 | 29.6 | 29.9 |
+| `rv_015` | nominal | 1 | 0 | 462.3 | 31.8 | 32.0 |
+| `rv_016` | nominal | 1 | 0 | 488.7 | 33.6 | 34.4 |
+| `rv_017` | nominal | 0 | - | - | - | 0.0 |
+| `rv_018` | nominal | 1 | 0 | 490.5 | 306.5 | 306.9 |
+| `rv_019` | nominal | 1 | 0 | 490.8 | 39.8 | 39.9 |
+| `rv_020` | nominal | 0 | - | - | - | 0.0 |
+| `rv_021` | tight | 0 | - | - | - | 0.1 |
+| `rv_022` | tight | 0 | - | - | - | 0.0 |
+| `rv_023` | tight | 0 | - | - | - | 0.0 |
+| `rv_024` | tight | 0 | - | - | - | 0.0 |
+| `rv_025` | tight | 1 | 0 | 378.0 | 30.6 | 30.7 |
+| `rv_026` | tight | 0 | - | - | - | 0.0 |
+| `rv_027` | tight | 1 | 0 | 544.5 | 33.4 | 33.3 |
+| `rv_028` | tight | 0 | - | - | - | 0.0 |
+| `rv_029` | tight | 0 | - | - | - | 401.2 |
+
+</details>
+
+<details><summary>held-out, seed 167167 (labelled <code>held-out</code>)</summary>
+
+| Set | Tier | Valid | Failing rows | Bay time s | Check wall s | Generator wall s |
+|---|---|---|---|---|---|---|
+| `rh_000` | loose | 1 | 0 | 472.7 | 324.3 | 0.1 |
+| `rh_001` | loose | 1 | 0 | 478.1 | 309.0 | 0.1 |
+| `rh_002` | loose | 1 | 0 | 472.7 | 328.3 | 0.0 |
+| `rh_003` | nominal | 0 | - | - | - | 0.0 |
+| `rh_004` | nominal | 0 | - | - | - | 0.0 |
+| `rh_005` | nominal | 1 | 0 | 525.2 | 479.0 | 474.6 |
+| `rh_006` | nominal | 1 | 0 | 514.6 | 287.5 | 286.3 |
+| `rh_007` | tight | 0 | - | - | - | 0.0 |
+| `rh_008` | tight | 0 | - | - | - | 0.0 |
+| `rh_009` | tight | 0 | - | - | - | 0.0 |
+
+</details>
+
 ## Score (run 164, checker `b9927f6` clean build, 4 cores)
 
 ```
@@ -178,6 +260,10 @@ move not shown (the lane above 3.8 m in 16 of the 19 public ones). Until 2026-12
    156, when no template serves and a port faces -X or +X, it builds v2 for the set with
    those ports swapped and mirrors the cell in x = 0 (`build_mirrored`, `arms.mirror_x`:
    three arms, the strap bolts by the pin arms); its missing moves read `mirror_x of ...`.
+   Since run 167, when such a set caps the bay time, the mirrored cell's pin arms split
+   each module's holes 2+2 (`split.py`, `split_holes`), in two stages (`split_two_stages`);
+   when the full check of two stages fails, the generator builds and checks the split in
+   three stages (two checker calls).
 4. Since run 150, when the set needs any move beyond restating its figures
    (`generate.RESTATE`), it applies them all together and checks the layout once with every
    row (`probe.check`: `check_layout` of the set's checker commit, the harness's clean build),
@@ -300,24 +386,48 @@ bays +Y, rails -Y deck, pins -X on the deck nests: **1,001/1,001, 488.7 s**), `r
 **1,001/1,001, 490.5 s**). `rv_029` (lane 4.0, clearance 25, 8 deg, three arms, modules +X 4.0,
 rails -Y, pins -X): **984/984 at 614.1 s**, over its 450 s cap: not written.
 
-### Still open after run 164 (R4)
+## Moves (run 167, checker `b9927f6`)
+
+Run 165's 2+2 hole split (branch `org/165-a-floor-on-a-three-arm`, `probes_165/v3s_opp8c`,
+421.8 s by hand) as a move of the generator, `split.py`, applied to the three-arm mirrored
+cell when the set caps the bay time. Each variant below is `rv_025` as the generator builds it,
+screened by `--checks time --steps` (3 s) and given a full check (30 to 40 s: the layout drops
+`one_posture_per_module`).
+
+| Move | Sets | Result | Evidence |
+|---|---|---|---|
+| the 2+2 hole split (`split_holes`) | `rv_025` | **shown** | full 994/994, **421.8 s** (cap 450, margin 28.2 s). pin_arm_a: holes 4m+0, 4m+1, every strap bolt, track -2.6..1.0; pin_arm_b: holes 4m+2, 4m+3, pin tool only, on the -X lane floor at x -1.11 (pin_arm_a's mirror + 10 mm), track -1.2..2.6, wait joint 3 at 164 deg; beams 0.5 m longer than their tracks. Two changes from run 165's layout: pin_arm_b takes its magazine at the pin lane's nest 1 (x 0.40, under the tube; 165 put the pick at x -0.41 where no lane or nest fed it; 994/994 either way), and it stows on platform a 0.10 m outside the module arm's beam (165's transit shift -2.009 m put its 0.5 m carriage 11 mm into that beam: main's `stowed_apart` row -0.011 m; now 0.100 m) |
+| the split in two stages (`split_two_stages`, R4) | `rv_025` | **shown** | full 973/973, **378.0 s** (margin 72.0 s). Rails 0-4 / 5-9, modules 0-3 / 4-8, tube offsets 0 / -5.25 m; the module arm's rail_set and module_set stops left to the checker; both pin tracks -2.75..2.75 (beams 6.0 m); pin_arm_a waits at -2.45; rail_set legs 0.10 m; the bay's way out ends where three stages left it. Run 165's figure 365 s binds: 44 rows. Found and fixed one at a time: beams 21 mm past the platform; `bays_out` 0.372 m short; pin_arm_b's link 5 into pin_arm_a's waiting link 2 at module 4's hole 3 (-4.8 mm with a waiting at -2.2; at -2.6 its tools 13 mm from the rover's leg); rail 9's set approach not reached with the rover 100 mm across (0.0 mm at legs 0.15-0.20). The offset window is narrow: -5.23 fails (rail 9, across +100 and along +100), -5.27 fails (module 4's hole 3, along -100, -4.8 mm). The generator falls back to three stages when two fail |
+| one combined pin and nutrunner tool (R4) | - | not built | 165's -29 s; two stages already give 72 s |
+| the split in a four-arm set (R5) | `rv_000` (probe) | **shown, not in the generator** | full 973/973, **396.5 s** (437.5 s in three stages, time screen) against v2's four arms at 478.1 s: `build_mirrored` of `rv_000` given a 450 s cap (three arms: the split needs no bolt arm). Not applied to the loose sets: they are written today without a check (generator 0 s); the split would add a full check of about 400 s to each (a combination), so PAR-2 would rise. Median public bay time 472.7 s before; with the split on the 11 restated sets it would fall toward 396.5 s, shown only on `rv_000` |
+
+### Capped sets with the split (R2)
+
+| Set | Cap | Bay time | Margin or binding figure | Kind |
+|---|---|---|---|---|
+| `rv_025` | 450 | **378.0 s** (two stages; 421.8 s in three) | **+72.0 s** (+28.2 s), every row passes | shown |
+| `rv_029` | 450 | 614.1 s (one pin arm, every row passes, 164) | Bay time over the cap in every three-arm cell: the 2+2 split needs a magazine for the +X arm that drives the bolts, and the pins come from -X, where the portal legs sweep the lane (x 1.575-1.75 m) and a KR 20 reaches 1.79 m, not the 3.1 m to platform a. Time-model screens of what remains: the module arm drives the bolts, 594.4 s; plus the 2+2 split of v2's two pin arms, 515.2 s; and in two stages, 482.1 s (arm collisions ignored, so these are lower bounds). For comparison, four arms give 486.2 s (448.0 s in two stages) | checker figure (bay time) and geometry: refuted for three arms |
+| `rv_023` | 480 | - | Every port is at -X and the bolt heads face +X, so the +X bolt arm reaches no pins and one -X pin arm does all 36 holes: 602.6 to 618.6 s in four three-arm cells (156, 164). The module arm on platform a cannot drive the bolts (bolts from -X refuted, 156). Modules -X at 4.0 m with the tube at 1.75 m or higher is also not built | checker figure (bay time) and geometry: refuted for three arms |
+| `rv_022` | 450 | - | Pins +X with rails +X (module arm on platform b) and UR10e pin arms. A nest beside the module arm's beam is 1.3 m or more from a UR10e, which reaches 1.21 m (164). The split's -X arm gets no pins from +X (the leg sweep), so both pin arms would stand on +X and pass each other | geometry: side move lacking (pins on the module arm's platform: not found; two pin arms on +X: not built) |
+| `rv_021` | 480 | - | Pins +X with modules +X at 4.0 m. Four arms allowed, and v2's four-arm cell with modules +X 4.0 gives 472.5 s, so time is not the bind. The pins are: a nest beyond the module arm's beam is about 2.0 m from a +X KR 20 (it reaches 1.79 m), and the -X pin arms get no pins from +X | geometry: side move lacking (not found) |
+| `rv_028` | 450 | - | Modules -X with rails +X need two KR 210s, plus a pin arm and a bolt arm: four arms against a limit of three | refuted (arm count, 164); the split changes no arm count |
+
+### Still open after run 167 (R6)
 
 One line a set: what it lacks, and whether that is not built, not found or refuted (evidence:
-the move tables above). No cell of any arm count here is under 450 s (best 461.7 s); three-arm
-cells take 509 to 619 s.
+the move tables above; run 164's table is at `e04f590`).
 
 | Set | Cap | Lacks | Status |
 |---|---|---|---|
 | `rv_017` | - | KR 210 pin and bolt arms (the set allows nothing else) | not found (156: KR 210 pin arms, 4 variants) |
 | `rv_020` | - | modules -X with rails +X and pins +X: a KR 210 on each platform, pins beside one | not found (pin_arm_b 1.89 m from the nearest nest, KR 20 reaches 1.79 m) |
-| `rv_021` | 480 | pins +X with modules +X: pins on the module arm's platform; three arms under 480 s | not found (nests 3.10 m out at 4.0 m, beyond the pin arms' 1.79 m); not found (bay time) |
-| `rv_022` | 450 | pins +X with rails +X (the module arm's side) and UR10e pin arms; three arms under 450 s | not found (nests 2.90 m out, a UR10e reaches 1.21 m); not found (bay time) |
-| `rv_023` | 480 | modules and rails -X with pins -X (the module arm on platform a beside the pin nests, nests at -2.90 reached); modules at 4.0 m with the tube 1.75 m or higher; three arms under 480 s | not built; not built (modules +X 4.0 shown at 1.6 m only); not found (bay time) |
+| `rv_021` | 480 | pins +X with modules +X: a magazine a +X pin arm reaches beside the module arm's beam | not found (about 2.0 m from a KR 20 that reaches 1.79 m; the -X arms get no pins from +X) |
+| `rv_022` | 450 | pins +X with rails +X and UR10e pin arms: pins on the module arm's platform; for the split, two pin arms on +X passing each other | not found (UR10e 1.21 m against at least 1.3 m); not built |
+| `rv_023` | 480 | three arms under 480 s with every port at -X; modules -X at 4.0 m with the tube at 1.75 m or higher | refuted (one pin arm does all the holes, 602.6 to 618.6 s; the +X bolt arm reaches no pins); not built |
 | `rv_024` | - | pin arms of a KR 210 or KR 10 | KR 10 refuted (load 8.5 kg, rated 5.0); KR 210 not found (156) |
-| `rv_025` | 450 | three arms under 450 s | not found: every row passes at 518.5 s (156) |
-| `rv_026` | 480 | KR 210 or KR 10 pin arms; three arms under 480 s | refuted / not found (as `rv_024`); not found (bay time) |
-| `rv_028` | 450 | modules -X with rails +X: four arms at least, the set allows three; the 4.2 m lane with the tube 1.75 m or higher | refuted (arm count); shown by 157's probes, not in the generator |
-| `rv_029` | 450 | three arms under 450 s | not found: every row passes at 614.1 s (`rv_029` combination) |
+| `rv_026` | 480 | KR 210 or KR 10 pin arms (the split needs KR 20 ones) | refuted / not found (as `rv_024`) |
+| `rv_028` | 450 | modules -X with rails +X: four arms at least, the set allows three | refuted (arm count) |
+| `rv_029` | 450 | three arms under 450 s with pins -X and bolts from +X | refuted (bay time: one pin arm 614.1 s; time-model lower bounds 594.4, 515.2, 482.1 s; the split's +X arm reaches no pins) |
 
 ## What the checker does not hold here (refused by hand)
 
@@ -337,3 +447,8 @@ cells take 509 to 619 s.
   clear in plan of every arm's beam stowed on platform b (0.125 m from the bolt arm's, as
   built), and the UR10e deck nests' conveyors clear of the stowed pin arms' beams, in each
   move alone and in every public set the generator builds.
+- Run 167: `split_test.py` holds pin_arm_b of the split, stowed on platform a, its beam and
+  its 0.5 m carriage at least the set's clearance and 50 mm clear in plan of every other
+  thing stowed there (the module arm's beam and carriage: 0.100 m as built), in two and three
+  stages and in every public set the generator builds with the split. Main's `stowed_apart`
+  row (links included) gives 0.100 m for both; run 165's layout gave -0.011 m.
