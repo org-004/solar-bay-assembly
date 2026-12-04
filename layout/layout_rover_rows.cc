@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <set>
 #include <string>
 
@@ -154,6 +155,26 @@ std::vector<GapVariant> RoverVariants(const Layout& layout) {
   if (ey > 0.0) {
     add("along " + Mm(ey), 0.0, ey);
     add("along " + Mm(-ey), 0.0, -ey);
+  }
+  // Run 166's probe (branch only): with ROVER_HEADING_DEG set, the variants
+  // are the rover's heading error +-h alone and with the across error, the
+  // tube, bay and rover turned about the body's centre (MovedRover).
+  if (const char* h = std::getenv("ROVER_HEADING_DEG"); h != nullptr) {
+    out.clear();
+    const double deg = std::atof(h);
+    const double across = std::getenv("ROVER_ACROSS_M") != nullptr
+                              ? std::atof(std::getenv("ROVER_ACROSS_M"))
+                              : ex;
+    for (double sh : {1.0, -1.0}) {
+      for (double sx : {0.0, 1.0, -1.0}) {
+        if (sx != 0.0 && across <= 0.0) continue;
+        add("heading " + Num("%+.2f deg", sh * deg) +
+                (sx != 0.0 ? ", across " + Mm(sx * across) : ""),
+            sx * across, 0.0);
+        out.back().yaw = sh * deg * 3.14159265358979323846 / 180.0;
+      }
+    }
+    return out;
   }
   if (ex > 0.0 && ey > 0.0) {
     for (double sx : {1.0, -1.0}) {

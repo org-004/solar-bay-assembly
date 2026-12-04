@@ -47,6 +47,7 @@
 #include "layout/layout_model.h"
 #include "layout/layout_plan.h"
 #include "layout/layout_report_file.h"
+#include "layout/layout_rover.h"
 
 namespace {
 
@@ -263,12 +264,23 @@ int main(int argc, char** argv) {
     return 2;
   }
   std::string error;
-  const auto layout =
+  auto layout =
       cell::layout::LoadLayout(dir + "/" + name + ".json", &error);
   if (!layout) {
     std::fprintf(stderr, "layout %s does not load: %s\n", name.c_str(),
                  error.c_str());
     return 2;
+  }
+  // Run 166's probe (branch only): ROVER_PLACE="dx,dy,yaw_deg" checks the
+  // layout with the rover and the tube it holds moved and turned there
+  // (MovedRover), so that each row is at that place.
+  if (const char* place = std::getenv("ROVER_PLACE"); place != nullptr) {
+    double dx = 0.0, dy = 0.0, yaw = 0.0;
+    if (std::sscanf(place, "%lf,%lf,%lf", &dx, &dy, &yaw) != 3) {
+      std::fprintf(stderr, "ROVER_PLACE takes dx,dy,yaw_deg\n");
+      return 2;
+    }
+    *layout = cell::layout::MovedRover(*layout, dx, dy, yaw * 3.14159265358979323846 / 180.0);
   }
   const CheckReport report = cell::layout::CheckLayout(
       *layout, cell::layout::ModelPaths::FromEnvironment(), options);

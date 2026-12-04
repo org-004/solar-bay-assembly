@@ -652,7 +652,7 @@ CheckReport CheckLayout(const Layout& layout, const ModelPaths& paths,
   for (size_t v = 0; v < variants.size(); ++v) {
     add(static_cast<int>(v) + 1,
         variants[v].check == "rover"
-            ? MovedRover(layout, variants[v].dx, variants[v].dy)
+            ? MovedRover(layout, variants[v].dx, variants[v].dy, variants[v].yaw)
             : MovedRackB(layout, variants[v].dx, variants[v].dy),
         rerun);
   }

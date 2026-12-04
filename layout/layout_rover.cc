@@ -286,7 +286,7 @@ std::vector<Box> RoverBoxes(const Rover& rover, const TubePlace& tube,
   return out;
 }
 
-Layout MovedRover(const Layout& layout, double dx, double dy) {
+Layout MovedRover(const Layout& layout, double dx, double dy, double yaw_rad) {
   Layout l = layout;
   if (!OnRoverLane(l)) return l;
   l.tube.axis_x += dx;
@@ -294,7 +294,9 @@ Layout MovedRover(const Layout& layout, double dx, double dy) {
   for (Box& b : l.holder.boxes) {
     b.pos[0] += dx;
     b.pos[1] += dy;
+    if (b.name == "rover_body") l.tube.yaw_centre_y = b.pos[1] - l.tube.plain_end_y;
   }
+  l.tube.yaw_rad = yaw_rad;
   return l;
 }
 

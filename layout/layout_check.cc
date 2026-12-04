@@ -1558,7 +1558,9 @@ Nearest Checker::FreeSpace(const Job& job, std::string* which) {
     return worst;
   }
   const Vec pos = BayPoint(L_, at.translation());
-  const Eigen::Matrix3d rot = at.linear();
+  const Eigen::Matrix3d rot =
+      Eigen::AngleAxisd(L_.tube.yaw_rad, Eigen::Vector3d::UnitZ()).toRotationMatrix() *
+      at.linear();
   mjtNum mat[9], quat[4];
   for (int r = 0; r < 3; ++r) {
     for (int c = 0; c < 3; ++c) mat[3 * r + c] = rot(r, c);
@@ -2723,7 +2725,7 @@ std::vector<WorkPoint> WorkPoints(const Layout& layout,
                                    Vec(0.0, 0.0, bay::kRailTopHeight));
       p.z = down;
       p.has_x = true;
-      p.x = Vec::UnitX();
+      p.x = BayDirection(layout, Vec::UnitX());
       p.rail = k;
       out.push_back(p);
     }
@@ -2735,7 +2737,7 @@ std::vector<WorkPoint> WorkPoints(const Layout& layout,
       p.index = k;
       p.item = Fmt("strap_bolt %d", k);
       p.pos = BayPoint(layout, f.pose_a.translation() - kShort * f.tool_axis);
-      p.z = f.tool_axis;
+      p.z = BayDirection(layout, f.tool_axis);
       p.rail = k;
       out.push_back(p);
     }
@@ -2785,7 +2787,7 @@ std::vector<WorkPoint> WorkPoints(const Layout& layout,
                                    Vec(0.0, 0.0, bay::kModuleThickness / 2.0));
       p.z = down;
       p.has_x = true;
-      p.x = Vec::UnitX();
+      p.x = BayDirection(layout, Vec::UnitX());
       p.module = m;
       out.push_back(p);
     }
@@ -2800,7 +2802,7 @@ std::vector<WorkPoint> WorkPoints(const Layout& layout,
         p.item = Fmt("%s %d/%d", kind.c_str(), m, i);
         p.pos =
             BayPoint(layout, f.pose_a.translation() - kShort * f.tool_axis);
-        p.z = f.tool_axis;
+        p.z = BayDirection(layout, f.tool_axis);
         p.module = m;
         p.hole = i;
         p.rail = m + i / 2;

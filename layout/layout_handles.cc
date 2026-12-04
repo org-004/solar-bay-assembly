@@ -165,10 +165,16 @@ LayoutHandles FindHandles(const mjModel& model, const Layout& layout) {
   return h;
 }
 
+Eigen::Vector3d BayDirection(const Layout& layout, const Eigen::Vector3d& in_bay) {
+  return Eigen::AngleAxisd(layout.tube.yaw_rad, Eigen::Vector3d::UnitZ()) * in_bay;
+}
+
 Eigen::Vector3d BayPoint(const Layout& layout, const Eigen::Vector3d& in_bay) {
-  return Eigen::Vector3d(layout.tube.axis_x, layout.tube.plain_end_y,
-                         layout.tube.axis_z) +
-         in_bay;
+  const Eigen::Vector3d origin(layout.tube.axis_x, layout.tube.plain_end_y,
+                               layout.tube.axis_z);
+  if (layout.tube.yaw_rad == 0.0) return origin + in_bay;  // Bit for bit as before.
+  const Eigen::Vector3d c(0.0, layout.tube.yaw_centre_y, 0.0);
+  return origin + c + BayDirection(layout, in_bay - c);
 }
 
 }  // namespace cell::layout

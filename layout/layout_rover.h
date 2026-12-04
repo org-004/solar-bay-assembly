@@ -182,7 +182,9 @@ Layout InTransit(const Layout& layout);
 
 // The layout with the rover and the tube it holds moved (dx, dy) from their
 // place: the tube's place and the holder's boxes. Only for "rover_lane".
-Layout MovedRover(const Layout& layout, double dx, double dy);
+// With yaw_rad (run 166's probe), also turned by it about +Z through the
+// centre of the rover's body box: the tube's yaw_rad and yaw_centre_y.
+Layout MovedRover(const Layout& layout, double dx, double dy, double yaw_rad = 0.0);
 
 }  // namespace cell::layout
 
