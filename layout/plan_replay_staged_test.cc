@@ -309,8 +309,8 @@ void Put(Plan& p, int a, const std::string& kind, int step, double t0, double t1
 }
 
 // modules_while_bolting (layout/layout.h, run 130) is opt-in: of the staged
-// layouts with a committed plan only the one whose rails and modules are set
-// by two arms (rover_cell_v4) carries it, so every other plan is as before.
+// layouts with a committed plan only those whose rails and modules are set
+// by two arms (rover_cell_v4 and v5) carry it, so every other plan is as before.
 TEST(ModulesWhileBolting, OnlyTheCellWithTwoLeadersOptsIn) {
   for (const std::string& name : StagedNames()) {
     std::string why;
@@ -320,7 +320,7 @@ TEST(ModulesWhileBolting, OnlyTheCellWithTwoLeadersOptsIn) {
     const bool two_leaders =
         ArmsDoing(*l, {"rail_set"}) != ArmsDoing(*l, {"module_set"});
     EXPECT_EQ(l->modules_while_bolting, two_leaders) << name;
-    EXPECT_EQ(l->modules_while_bolting, name == "rover_cell_v4") << name;
+    EXPECT_EQ(l->modules_while_bolting, name == "rover_cell_v4" || name == "rover_cell_v5") << name;
   }
 }
 

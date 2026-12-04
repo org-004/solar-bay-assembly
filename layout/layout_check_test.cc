@@ -1265,13 +1265,11 @@ TEST(LayoutCheck, PostureKeptAndPosesUnchanged) {
   }
 }
 
-// One posture per module (ArmUse::one_posture_per_module): the rover
-// layouts set it for the pin arms, whose holes 0 and 2 of a module otherwise
-// come out in one pose family and holes 1 and 3 in the other (run 028: joint
-// 1 163 degrees from hole 2 to hole 3). With it and wrist_turn_deg 90 (as
-// rover_cell_v5; without it A turned joint 6 191.5 degrees, run 154) every
-// move of A from hole to hole of a module stays small and every row passes;
-// without it the crossing is there (over 150 degrees).
+// One posture per module (ArmUse::one_posture_per_module), set for the rover's pin arms, whose
+// holes 0 and 2 otherwise come out in one pose family and 1 and 3 in the other (run 028: joint 1
+// 163 degrees from hole 2 to 3). With it and wrist_turn_deg 90 (as v5; without it A turned joint
+// 6 191.5 degrees, run 154) every move of A between a module's holes stays small and every row
+// passes; without it the crossing is there (over 150 degrees).
 TEST(LayoutCheck, OnePosturePerModule) {
   std::string error;
   std::optional<Layout> layout = LoadLayout(Dir() + "/rover_cell_v1.json", &error);
@@ -1489,24 +1487,26 @@ namespace {
 
 int CountOf(const std::string& text, const std::string& what) {
   int n = 0;
-  for (size_t at = text.find(what); at != std::string::npos;
-       at = text.find(what, at + what.size())) {
-    ++n;
-  }
+  for (size_t at = 0; (at = text.find(what, at)) != std::string::npos; at += what.size()) ++n;
   return n;
 }
 
-// The reference layout, rover_cell_v1, without its stages (they name nine
-// modules' rails), with "bay_modules" put in as `field`; nothing put in when
-// it is empty. Sets *error when it does not load.
+// rover_cell_v1 unstaged as "below", a work row a kind on every point; bay_modules `field` if set.
 std::optional<Layout> Below(const std::string& field, std::string* error) {
   nlohmann::json j = nlohmann::json::parse(std::ifstream(Dir() + "/rover_cell_v1.json"));
   j.erase("staging");
-  std::string text = j.dump(1);
-  if (!field.empty()) text.insert(text.find('{') + 1, "\n  \"bay_modules\": " + field + ",");
+  j["name"] = "below";
+  nlohmann::json work = nlohmann::json::array();
+  std::set<std::string> kinds;
+  for (nlohmann::json w : j["work"]) {
+    w["points"] = "all";
+    if (kinds.insert(w["kind"].get<std::string>()).second) work.push_back(w);
+  }
+  j["work"] = work;
+  if (!field.empty()) j["bay_modules"] = nlohmann::json::parse(field);
   const char* tmp = std::getenv("TEST_TMPDIR");
   const std::string path = std::string(tmp != nullptr ? tmp : "/tmp") + "/below.json";
-  std::ofstream(path) << text;
+  std::ofstream(path) << j.dump(1);
   return LoadLayout(path, error);
 }
 

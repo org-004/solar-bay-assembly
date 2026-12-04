@@ -521,6 +521,7 @@ class Walker {
       link->wait_s = std::max(0.0, e->t0 - empty);
       if (link->wait_s > kEps) {
         link->wait_cause = "way";
+        link->way_s = link->wait_s;
         link->by = "the bay going out";
         link->text += "; then waits " + F2(link->wait_s) + " s to pass the bay going out";
       } else {
@@ -540,6 +541,7 @@ class Walker {
       link->wait_s = std::max(0.0, e->t0 - rel->t1);
       if (link->wait_s > kEps) {
         link->wait_cause = "way";
+        link->way_s = link->wait_s;
         link->by = "an arm near the bay's way";
         link->text += "; then waits " + F2(link->wait_s) + " s for the arms to clear its way";
       } else {
