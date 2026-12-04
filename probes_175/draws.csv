@@ -1,0 +1,1001 @@
+seed,id,tier,cap_s,status,template,moves,missing,first_named,signature
+175001,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175001,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175001,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175001,rh_003,nominal,,check,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; tubes_port -Y ; modules_port +Y ; rails_port +X ; pins_port -X ; mirror_x,,,
+175001,rh_004,nominal,,check,rover_cell_v2,joint_margin_more ; tubes_port -Y ; bays_port +Y ; modules_port +X ; rails_port -Y ; pins_port -Y ; fewer_arms,,,
+175001,rh_005,nominal,,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; no_kr10 kr20 ; tube_height ; tubes_port -Y ; modules_port +Y ; rails_port +X ; no_kr20,no_kr10 kr20 (no_kr10: the set allows neither a UR10e nor a KR 20),kr210_only,kr210_only
+175001,rh_006,nominal,,check,rover_cell_v2,lane_wider 4.0 ; clearance_more ; bays_port +Y ; rails_port +X ; pins_port -Y,,,
+175001,rh_007,tight,480.0,check,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; no_kr10 ; bays_port +Y ; modules_port +Y ; rails_port -Y ; pins_port -Y ; no_kr20,,,
+175001,rh_008,tight,,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; pins_port -X ; no_kr20 ; mirror_x,"mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175001,rh_009,tight,480.0,check,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; no_kr10 ; tube_height ; tubes_port -Y ; modules_port +X 4.0 ; rails_port +X beside modules ; pins_port -Y deck ; no_kr20 ; fewer_arms,,,
+175002,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175002,rh_001,loose,,written,rover_cell_v2,,,,
+175002,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175002,rh_003,nominal,,check,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; tubes_port -Y ; rails_port +X ; pins_port -X ; mirror_x,,,
+175002,rh_004,nominal,,none,rover_cell_v2,misalign_more ; clearance_more ; joint_margin_more ; no_kr10 kr20 ; tubes_port -Y ; bays_port +Y ; modules_port +X ; rails_port +X beside modules ; pins_port -Y ; no_kr20,no_kr10 kr20 (no_kr10: the set allows neither a UR10e nor a KR 20),kr210_only,kr210_only
+175002,rh_005,nominal,,check,rover_cell_v2,misalign_more ; clearance_more ; joint_margin_more ; no_kr10 kr20 ; tube_height ; tubes_port -Y ; pins_port +Y deck ; bays_port +Y ; modules_port +Y ; rails_port -Y,,,
+175002,rh_006,nominal,,none,rover_cell_v2,misalign_more ; joint_margin_more ; modules_port +X ; rails_port -X ; pins_port -Y deck ; no_kr20,"rails_port -X ; no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only + rails_-X,kr210_only + rails_-X
+175002,rh_007,tight,,none,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; no_kr10 ; bays_port +Y ; modules_port +X 4.0 ; rails_port +X beside modules ; pins_port -X ; no_kr20,modules_port +X 4.0 (modules_port: +X wide built at the 4.0 m lane only),modules_+X_lane4.2,modules_+X_lane4.2
+175002,rh_008,tight,450.0,none,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; no_kr10 ; tubes_port -Y ; bays_port +Y ; modules_port -X ; rails_port -Y ; pins_port -Y ; no_kr20,modules_port -X,modules_-X,modules_-X
+175002,rh_009,tight,480.0,none,rover_cell_v2,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; tube_height ; modules_port +X 4.0 ; rails_port -Y ; pins_port -X ; no_kr20 ; mirror_x,mirror_x of modules_port +X 4.0 (modules_port: +X wide built at the 4.0 m lane only),modules_+X_lane4.2,kr210_only + modules_+X_lane4.2
+175003,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175003,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175003,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175003,rh_003,nominal,,check,rover_cell_v2,lane_wider 4.0 ; clearance_more ; tubes_port -Y ; modules_port +X 4.0 ; rails_port -Y ; mirror_x,,,
+175003,rh_004,nominal,,check,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; no_kr10 ; tubes_port -Y ; bays_port +Y ; modules_port +Y ; rails_port +X ; pins_port -Y ; no_kr20,,,
+175003,rh_005,nominal,,none,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; tube_height ; bays_port +Y ; modules_port +X 4.0 ; pins_port -X ; no_kr20 ; mirror_x,"mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175003,rh_006,nominal,,check,rover_cell_v2,clearance_more ; joint_margin_more ; tubes_port -Y ; pins_port +Y deck ; bays_port +Y ; modules_port +Y ; rails_port -Y,,,
+175003,rh_007,tight,480.0,none,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; no_kr10 ; bays_port +Y ; rails_port +X ; pins_port -Y,"lane_wider 4.2 (lane_wider: at 4.2 m the tube's axis must be at 1.60 m, the set asks 1.75 to 2.05 m)",lane4.2_tube>=1.75,lane4.2_tube>=1.75
+175003,rh_008,tight,450.0,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; tube_height ; tubes_port -Y ; modules_port +Y ; rails_port -X ; pins_port -X ; no_kr20 ; mirror_x,"mirror_x of rails_port -X ; mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only + rails_-X,kr210_only + rails_-X
+175003,rh_009,tight,,none,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; tubes_port -Y ; bays_port +Y ; modules_port +Y ; rails_port +X ; pins_port -Y ; mirror_x,"mirror_x of lane_wider 4.2 (lane_wider: at 4.2 m the tube's axis must be at 1.60 m, the set asks 1.75 to 2.05 m)",lane4.2_tube>=1.75,lane4.2_tube>=1.75
+175004,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175004,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175004,rh_002,loose,,written,rover_cell_v2,,,,
+175004,rh_003,nominal,,none,rover_cell_v2,lane_wider 4.0 ; joint_margin_more ; tubes_port -Y ; pins_port +Y deck ; bays_port +Y ; modules_port +Y ; rails_port +X ; no_kr20 ; mirror_x,"mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175004,rh_004,nominal,,check,rover_cell_v2,joint_margin_more ; tube_height ; tubes_port -Y ; modules_port +Y ; rails_port +X ; pins_port -X ; no_kr20 ; mirror_x,,,
+175004,rh_005,nominal,,none,rover_cell_v2,misalign_more ; joint_margin_more ; no_kr10 kr20 ; bays_port +Y ; modules_port +X ; rails_port -X ; pins_port -Y ; fewer_arms,rails_port -X,rails_-X,rails_-X
+175004,rh_006,nominal,,check,rover_cell_v2,lane_wider 4.0 ; joint_margin_more ; tube_height ; tubes_port -Y ; bays_port +Y ; modules_port +Y ; rails_port +X ; pins_port -X,,,
+175004,rh_007,tight,,none,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; tubes_port -Y ; pins_port +Y deck ; bays_port +Y ; modules_port -X ; rails_port +X ; no_kr20 ; mirror_x,"mirror_x of modules_port -X ; mirror_x of bays_port +Y (bays_port: only bays +Y with tubes +Y or -Y and pins not at +Y on the lane floor is built) ; mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",bays_+Y_pins_+Y_floor + kr210_only + modules_-X,bays_+Y_pins_+Y_floor + kr210_only + modules_-X
+175004,rh_008,tight,480.0,check,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; tube_height ; tubes_port -Y ; bays_port +Y ; rails_port -Y deck ; pins_port -X ; mirror_x,,,
+175004,rh_009,tight,,check,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; bays_port +Y ; modules_port +Y ; rails_port +X ; pins_port -X,,,
+175005,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175005,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175005,rh_002,loose,,written,rover_cell_v2,,,,
+175005,rh_003,nominal,,none,rover_cell_v2,clearance_more ; joint_margin_more ; pins_port +Y deck ; bays_port +Y ; modules_port +X ; no_kr20 ; fewer_arms,"no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175005,rh_004,nominal,,check,rover_cell_v2,clearance_more ; joint_margin_more ; tube_height ; tubes_port -Y ; bays_port +Y ; rails_port -Y deck ; pins_port -X ; mirror_x,,,
+175005,rh_005,nominal,,check,rover_cell_v2,lane_wider 4.0 ; joint_margin_more ; tubes_port -Y ; bays_port +Y ; modules_port +X 4.0 ; rails_port +X beside modules ; pins_port -Y ; no_kr20,,,
+175005,rh_006,nominal,,check,rover_cell_v2,lane_wider 4.0 ; clearance_more ; modules_port +X 4.0 ; pins_port -Y deck ; mirror_x,,,
+175005,rh_007,tight,480.0,check,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; bays_port +Y ; modules_port +Y ; rails_port -Y ; pins_port -Y ; no_kr20 ; fewer_arms,,,
+175005,rh_008,tight,450.0,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; tubes_port -Y ; rails_port -Y deck ; pins_port -X ; no_kr20 ; mirror_x,"mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175005,rh_009,tight,450.0,check,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; no_kr10 ; bays_port +Y ; modules_port +Y ; rails_port -Y ; pins_port -X ; no_kr20 ; fewer_arms,,,
+175006,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175006,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175006,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175006,rh_003,nominal,,none,rover_cell_v2,misalign_more ; clearance_more ; joint_margin_more ; tube_height ; tubes_port -Y ; bays_port +Y ; modules_port -X ; rails_port -Y ; pins_port -X ; no_kr20 ; mirror_x,"mirror_x of modules_port -X ; mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only + modules_-X,kr210_only + modules_-X
+175006,rh_004,nominal,,check,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; bays_port +Y ; modules_port +Y ; rails_port +X ; pins_port -Y ; mirror_x,,,
+175006,rh_005,nominal,,check,rover_cell_v2,clearance_more ; joint_margin_more ; no_kr10 kr20 ; bays_port +Y ; modules_port +X ; rails_port +X beside modules ; pins_port -Y,,,
+175006,rh_006,nominal,,check,rover_cell_v2,no_kr10 ; tube_height ; tubes_port -Y ; bays_port +Y ; modules_port +Y ; rails_port +X ; pins_port -X,,,
+175006,rh_007,tight,,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; modules_port +X 4.0 ; rails_port -X ; no_kr20 ; fewer_arms,rails_port -X,rails_-X,rails_-X
+175006,rh_008,tight,480.0,check,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; tubes_port -Y ; modules_port +Y ; rails_port -Y ; pins_port -Y deck ; fewer_arms,,,
+175006,rh_009,tight,,none,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; no_kr10 kr20 ; tubes_port -Y ; bays_port +Y ; modules_port -X ; rails_port +X ; pins_port -X ; fewer_arms,modules_port -X,modules_-X,modules_-X
+175007,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175007,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175007,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175007,rh_003,nominal,,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; tube_height ; tubes_port -Y ; pins_port -X ; no_kr20 ; mirror_x,"mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175007,rh_004,nominal,,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; tube_height ; pins_port +Y deck ; bays_port +Y ; rails_port -Y deck ; no_kr20 ; fewer_arms,"no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175007,rh_005,nominal,,none,rover_cell_v2,lane_wider 4.0 ; joint_margin_more ; tube_height ; tubes_port -Y ; rails_port +X ; no_kr20,"no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175007,rh_006,nominal,,none,rover_cell_v2,clearance_more ; joint_margin_more ; no_kr10 kr20 ; tube_height ; tubes_port -Y ; pins_port +Y deck ; bays_port +Y ; modules_port +X ; no_kr20,no_kr10 kr20 (no_kr10: the set allows neither a UR10e nor a KR 20),kr210_only,kr210_only
+175007,rh_007,tight,480.0,check,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; tube_height ; tubes_port -Y ; modules_port +X 4.0 ; rails_port +X beside modules ; no_kr20 ; mirror_x,,,
+175007,rh_008,tight,,none,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; modules_port +X 4.0 ; rails_port +X beside modules ; pins_port -Y deck ; no_kr20 ; fewer_arms,"lane_wider 4.2 (lane_wider: at 4.2 m the tube's axis must be at 1.60 m, the set asks 1.75 to 2.05 m)",lane4.2_tube>=1.75,lane4.2_tube>=1.75 + modules_+X_lane4.2
+175007,rh_009,tight,,none,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; pins_port +Y deck ; bays_port +Y ; modules_port +X 4.0 ; rails_port -Y ; mirror_x,"mirror_x of modules_port +X 4.0 (modules_port: +X at 4.0 m needs the tube at 1.60 m, the set asks 1.75 to 2.05 m)",modules_+X4.0_tube>=1.75,modules_+X4.0_tube>=1.75
+175008,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175008,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175008,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175008,rh_003,nominal,,none,rover_cell_v2,lane_wider 4.0 ; misalign_more ; joint_margin_more ; modules_port +X 4.0 ; rails_port -X ; pins_port -X ; fewer_arms,rails_port -X,rails_-X,rails_-X
+175008,rh_004,nominal,,none,rover_cell_v2,joint_margin_more ; tubes_port -Y ; bays_port +Y ; modules_port -X ; rails_port +X ; pins_port -X ; no_kr20 ; mirror_x,"mirror_x of modules_port -X ; mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only + modules_-X,kr210_only + modules_-X
+175008,rh_005,nominal,,none,rover_cell_v2,misalign_more ; clearance_more ; joint_margin_more ; no_kr10 kr20 ; tube_height ; tubes_port -Y ; modules_port -X ; rails_port +X,modules_port -X,modules_-X,modules_-X
+175008,rh_006,nominal,,none,rover_cell_v2,lane_wider 4.0 ; joint_margin_more ; bays_port +Y ; modules_port +X 4.0 ; rails_port -X ; pins_port -X ; mirror_x,mirror_x of rails_port -X,rails_-X,rails_-X
+175008,rh_007,tight,480.0,check,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; tubes_port -Y ; pins_port +Y deck ; bays_port +Y ; modules_port +X 4.0 ; rails_port +X beside modules ; fewer_arms,,,
+175008,rh_008,tight,,check,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; tube_height ; modules_port +Y ; rails_port +Y deck ; fewer_arms,,,
+175008,rh_009,tight,480.0,none,rover_cell_v2,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; tubes_port -Y ; bays_port +Y ; modules_port +X 4.0 ; pins_port -Y ; mirror_x,"mirror_x of lane_wider 4.2 (lane_wider: at 4.2 m the tube's axis must be at 1.60 m, the set asks 1.75 to 2.05 m)",lane4.2_tube>=1.75,lane4.2_tube>=1.75 + modules_-X
+175009,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175009,rh_001,loose,,written,rover_cell_v2,,,,
+175009,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175009,rh_003,nominal,,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; tubes_port -Y ; pins_port +Y deck ; bays_port +Y ; modules_port +X 4.0 ; rails_port +X beside modules ; no_kr20 ; fewer_arms,"no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175009,rh_004,nominal,,none,rover_cell_v2,lane_wider 4.0 ; joint_margin_more ; tube_height ; tubes_port -Y ; rails_port +X ; pins_port -Y deck ; no_kr20 ; mirror_x,"mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175009,rh_005,nominal,,none,rover_cell_v2,lane_wider 4.0 ; misalign_more ; joint_margin_more ; tube_height ; bays_port +Y ; modules_port -X ; rails_port +X ; pins_port -X ; no_kr20 ; mirror_x,"mirror_x of modules_port -X ; mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only + modules_-X,kr210_only + modules_-X
+175009,rh_006,nominal,,check,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; no_kr10 ; pins_port +Y deck ; bays_port +Y ; modules_port +Y ; rails_port -Y ; no_kr20,,,
+175009,rh_007,tight,,none,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; no_kr10 kr20 ; tubes_port -Y ; modules_port +Y ; rails_port -Y ; no_kr20 ; fewer_arms,"lane_wider 4.2 (lane_wider: at 4.2 m the tube's axis must be at 1.60 m, the set asks 1.75 to 2.05 m)",lane4.2_tube>=1.75,kr210_only + lane4.2_tube>=1.75
+175009,rh_008,tight,450.0,none,rover_cell_v2,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; tubes_port -Y ; bays_port +Y ; modules_port -X ; pins_port -X ; no_kr20 ; mirror_x,"mirror_x of modules_port -X ; mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only + modules_-X,kr210_only + modules_-X
+175009,rh_009,tight,450.0,none,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; tubes_port -Y ; pins_port +Y deck ; bays_port +Y ; modules_port +X 4.0 ; rails_port +X beside modules ; mirror_x,"mirror_x of lane_wider 4.2 (lane_wider: at 4.2 m the tube's axis must be at 1.60 m, the set asks 1.75 to 2.05 m)",lane4.2_tube>=1.75,lane4.2_tube>=1.75 + modules_+X_lane4.2
+175010,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175010,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175010,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175010,rh_003,nominal,,none,rover_cell_v2,clearance_more ; tubes_port -Y ; modules_port +Y ; rails_port +X ; pins_port +X ; no_kr20,"pins_port +X ; no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only + pins_+X,kr210_only + pins_+X
+175010,rh_004,nominal,,none,rover_cell_v2,lane_wider 4.0 ; joint_margin_more ; no_kr10 ; tube_height ; tubes_port -Y ; bays_port +Y ; modules_port +Y ; rails_port -X ; pins_port -X,rails_port -X,rails_-X,rails_-X
+175010,rh_005,nominal,,none,rover_cell_v2,lane_wider 4.0 ; joint_margin_more ; no_kr10 kr20 ; modules_port +X 4.0 ; rails_port -Y ; pins_port +X,pins_port +X,pins_+X,pins_+X
+175010,rh_006,nominal,,check,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; tube_height ; tubes_port -Y ; bays_port +Y ; modules_port +Y ; rails_port +X ; pins_port -X ; mirror_x,,,
+175010,rh_007,tight,450.0,check,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; modules_port +X 4.0 ; rails_port -Y ; pins_port -Y deck ; mirror_x,,,
+175010,rh_008,tight,,none,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; modules_port -X ; rails_port +X ; no_kr20 ; mirror_x,"mirror_x of modules_port -X ; mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only + modules_-X,kr210_only + modules_-X
+175010,rh_009,tight,450.0,check,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; tubes_port -Y ; bays_port +Y ; modules_port +X 4.0 ; rails_port -Y ; pins_port -X,,,
+175011,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175011,rh_001,loose,,written,rover_cell_v2,,,,
+175011,rh_002,loose,,written,rover_cell_v2,,,,
+175011,rh_003,nominal,,check,rover_cell_v2,lane_wider 4.0 ; misalign_more ; joint_margin_more ; modules_port +X 4.0 ; rails_port -Y ; pins_port -Y deck,,,
+175011,rh_004,nominal,,check,rover_cell_v2,joint_margin_more ; tube_height ; tubes_port -Y ; bays_port +Y ; modules_port +Y ; rails_port +X ; pins_port -X ; no_kr20,,,
+175011,rh_005,nominal,,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; no_kr10 kr20 ; tubes_port -Y ; bays_port +Y ; rails_port +X ; pins_port +X,pins_port +X,pins_+X,pins_+X
+175011,rh_006,nominal,,none,rover_cell_v2,misalign_more ; joint_margin_more ; no_kr10 ; bays_port +Y ; modules_port -X ; pins_port -X,modules_port -X,modules_-X,modules_-X
+175011,rh_007,tight,450.0,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; bays_port +Y ; modules_port +X 4.0 ; rails_port +X beside modules ; pins_port +X,"pins_port +X ; modules_port +X 4.0 (modules_port: +X at 4.0 m needs the tube at 1.60 m, the set asks 1.75 to 2.05 m)",modules_+X4.0_tube>=1.75 + pins_+X,modules_+X4.0_tube>=1.75 + pins_+X
+175011,rh_008,tight,,none,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; bays_port +Y ; modules_port -X ; rails_port +X ; pins_port -Y ; no_kr20 ; fewer_arms,"modules_port -X ; no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only + modules_-X,kr210_only + modules_-X
+175011,rh_009,tight,480.0,none,rover_cell_v2,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; tubes_port -Y ; bays_port +Y ; modules_port +Y ; rails_port -X ; pins_port -X ; no_kr20 ; mirror_x,"mirror_x of rails_port -X ; mirror_x of lane_wider 4.2 (lane_wider: at 4.2 m the tube's axis must be at 1.60 m, the set asks 1.75 to 2.05 m) ; mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only + lane4.2_tube>=1.75 + rails_-X,kr210_only + lane4.2_tube>=1.75 + rails_-X
+175012,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175012,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175012,rh_002,loose,,written,rover_cell_v2,,,,
+175012,rh_003,nominal,,check,rover_cell_v2,misalign_more ; joint_margin_more ; tube_height ; modules_port +X ; mirror_x,,,
+175012,rh_004,nominal,,check,rover_cell_v2,misalign_more ; clearance_more ; joint_margin_more ; tube_height ; tubes_port -Y ; modules_port +X ; pins_port -Y deck ; no_kr20,,,
+175012,rh_005,nominal,,none,rover_cell_v2,misalign_more ; joint_margin_more ; tubes_port -Y ; bays_port +Y ; modules_port +X ; pins_port +X,pins_port +X,pins_+X,pins_+X
+175012,rh_006,nominal,,none,rover_cell_v2,clearance_more ; tube_height ; tubes_port -Y ; modules_port -X ; pins_port -X ; no_kr20,"modules_port -X ; no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only + modules_-X,kr210_only + modules_-X
+175012,rh_007,tight,450.0,none,rover_cell_v2,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; tube_height ; tubes_port -Y ; rails_port -X ; pins_port -X ; no_kr20 ; fewer_arms,"rails_port -X ; no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only + rails_-X,kr210_only + rails_-X
+175012,rh_008,tight,480.0,none,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; tube_height ; tubes_port -Y ; modules_port +Y ; rails_port +Y deck ; pins_port -X ; no_kr20 ; mirror_x,"mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175012,rh_009,tight,,none,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; tube_height ; bays_port +Y ; modules_port -X ; pins_port -Y,modules_port -X,modules_-X,modules_-X
+175013,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175013,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175013,rh_002,loose,,written,rover_cell_v2,,,,
+175013,rh_003,nominal,,none,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; tube_height ; tubes_port -Y ; rails_port +X ; pins_port +X ; no_kr20 ; mirror_x,mirror_x of pins_port +X,pins_+X,pins_+X
+175013,rh_004,nominal,,none,rover_cell_v2,joint_margin_more ; bays_port +Y ; modules_port +X ; rails_port -X ; pins_port -Y ; no_kr20 ; mirror_x,"mirror_x of rails_port -X ; mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only + rails_-X,kr210_only + rails_-X
+175013,rh_005,nominal,,check,rover_cell_v2,clearance_more ; joint_margin_more ; no_kr10 ; tube_height ; tubes_port -Y ; pins_port +Y deck ; bays_port +Y ; modules_port +X ; rails_port +X beside modules,,,
+175013,rh_006,nominal,,check,rover_cell_v2,joint_margin_more ; tubes_port -Y ; modules_port +X ; mirror_x,,,
+175013,rh_007,tight,450.0,check,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; tube_height ; pins_port -X ; mirror_x,,,
+175013,rh_008,tight,480.0,check,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; no_kr10 ; tube_height ; modules_port +X 4.0 ; rails_port -Y ; fewer_arms,,,
+175013,rh_009,tight,,check,rover_cell_v2,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; tube_height ; tubes_port -Y ; bays_port +Y ; modules_port +Y ; rails_port +Y deck ; pins_port -X ; no_kr20 ; mirror_x,,,
+175014,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175014,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175014,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175014,rh_003,nominal,,check,rover_cell_v2,clearance_more ; no_kr10 kr20 ; modules_port +X ; rails_port -Y,,,
+175014,rh_004,nominal,,check,rover_cell_v2,misalign_more ; joint_margin_more ; tube_height ; tubes_port -Y ; bays_port +Y ; modules_port +X ; rails_port -Y ; pins_port -X ; mirror_x,,,
+175014,rh_005,nominal,,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; tube_height ; tubes_port -Y ; modules_port +Y ; rails_port +X ; pins_port +X,pins_port +X,pins_+X,pins_+X
+175014,rh_006,nominal,,check,rover_cell_v2,lane_wider 4.0 ; misalign_more ; bays_port +Y ; modules_port +X 4.0 ; rails_port -Y ; pins_port -Y ; mirror_x,,,
+175014,rh_007,tight,480.0,none,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; tube_height ; modules_port +Y ; rails_port +Y deck ; no_kr20,"no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175014,rh_008,tight,,check,rover_cell_v2,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; tube_height ; tubes_port -Y ; bays_port +Y ; pins_port -X ; fewer_arms,,,
+175014,rh_009,tight,480.0,check,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; rails_port +X ; no_kr20,,,
+175015,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175015,rh_001,loose,,written,rover_cell_v2,,,,
+175015,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175015,rh_003,nominal,,none,rover_cell_v2,lane_wider 4.0 ; joint_margin_more ; tubes_port -Y ; bays_port +Y ; modules_port +X 4.0 ; rails_port +X beside modules ; pins_port +X ; no_kr20,pins_port +X,pins_+X,pins_+X
+175015,rh_004,nominal,,none,rover_cell_v2,joint_margin_more ; no_kr10 kr20 ; tubes_port -Y ; bays_port +Y ; modules_port +X ; rails_port +X beside modules ; pins_port -X ; no_kr20,no_kr10 kr20 (no_kr10: the set allows neither a UR10e nor a KR 20),kr210_only,kr210_only
+175015,rh_005,nominal,,none,rover_cell_v2,joint_margin_more ; modules_port +X ; rails_port -Y ; pins_port +X ; no_kr20 ; mirror_x,"mirror_x of pins_port +X ; mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only + pins_+X,kr210_only + pins_+X
+175015,rh_006,nominal,,none,rover_cell_v2,tube_height ; tubes_port -Y ; bays_port +Y ; modules_port -X ; rails_port +X ; pins_port -X ; mirror_x,mirror_x of modules_port -X,modules_-X,modules_-X
+175015,rh_007,tight,480.0,none,rover_cell_v2,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; no_kr10 kr20 ; tube_height ; tubes_port -Y ; bays_port +Y ; modules_port +X 4.0 ; rails_port -Y ; pins_port -Y ; no_kr20,no_kr10 kr20 (no_kr10: the set allows neither a UR10e nor a KR 20),kr210_only,kr210_only + modules_+X_lane4.2
+175015,rh_008,tight,,none,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; modules_port +X 4.0 ; rails_port +X beside modules ; no_kr20 ; mirror_x,"mirror_x of modules_port +X 4.0 (modules_port: +X at 4.0 m needs the tube at 1.60 m, the set asks 1.75 to 2.05 m)",modules_+X4.0_tube>=1.75,modules_+X4.0_tube>=1.75
+175015,rh_009,tight,,check,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; no_kr10 kr20 ; tube_height ; modules_port +Y ; rails_port +X ; pins_port -Y deck ; fewer_arms,,,
+175016,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175016,rh_001,loose,,written,rover_cell_v2,,,,
+175016,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175016,rh_003,nominal,,check,rover_cell_v2,joint_margin_more ; no_kr10 ; bays_port +Y ; rails_port +X ; pins_port -Y ; fewer_arms,,,
+175016,rh_004,nominal,,check,rover_cell_v2,misalign_more ; clearance_more ; joint_margin_more ; bays_port +Y ; rails_port +X ; pins_port -Y ; no_kr20 ; mirror_x,,,
+175016,rh_005,nominal,,check,rover_cell_v2,lane_wider 4.0 ; joint_margin_more ; no_kr10 ; modules_port +Y ; rails_port -Y ; pins_port -X ; no_kr20,,,
+175016,rh_006,nominal,,check,rover_cell_v2,lane_wider 4.0 ; joint_margin_more ; tubes_port -Y ; bays_port +Y ; rails_port -Y deck ; pins_port -Y ; no_kr20,,,
+175016,rh_007,tight,480.0,check,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; tube_height ; tubes_port -Y ; bays_port +Y ; rails_port -Y deck ; pins_port -Y ; no_kr20,,,
+175016,rh_008,tight,,check,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; no_kr10 kr20 ; bays_port +Y ; modules_port +X 4.0 ; rails_port +X beside modules ; pins_port -X,,,
+175016,rh_009,tight,450.0,none,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; no_kr10 kr20 ; tubes_port -Y ; bays_port +Y ; modules_port -X ; rails_port +X ; pins_port -Y ; fewer_arms,"modules_port -X ; lane_wider 4.2 (lane_wider: at 4.2 m the tube's axis must be at 1.60 m, the set asks 1.75 to 2.05 m)",lane4.2_tube>=1.75 + modules_-X,lane4.2_tube>=1.75 + modules_-X
+175017,rh_000,loose,,written,rover_cell_v2,,,,
+175017,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175017,rh_002,loose,,written,rover_cell_v2,,,,
+175017,rh_003,nominal,,check,rover_cell_v2,clearance_more ; joint_margin_more ; tube_height ; tubes_port -Y ; modules_port +Y ; rails_port +X ; mirror_x,,,
+175017,rh_004,nominal,,check,rover_cell_v2,lane_wider 4.0 ; joint_margin_more ; no_kr10 kr20 ; pins_port +Y deck ; bays_port +Y ; modules_port +X 4.0 ; rails_port +X beside modules,,,
+175017,rh_005,nominal,,check,rover_cell_v2,joint_margin_more ; tube_height ; modules_port +X ; pins_port -X ; no_kr20 ; mirror_x,,,
+175017,rh_006,nominal,,check,rover_cell_v2,lane_wider 4.0 ; joint_margin_more ; rails_port +X ; no_kr20 ; mirror_x,,,
+175017,rh_007,tight,450.0,none,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; tube_height ; modules_port +X 4.0 ; rails_port +X beside modules ; pins_port -Y deck ; no_kr20 ; mirror_x,mirror_x of modules_port +X 4.0 (modules_port: +X wide built at the 4.0 m lane only),modules_+X_lane4.2,modules_+X_lane4.2
+175017,rh_008,tight,480.0,check,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; tubes_port -Y ; rails_port -Y deck ; pins_port -X,,,
+175017,rh_009,tight,450.0,none,rover_cell_v2,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; no_kr10 ; tubes_port -Y ; modules_port +X 4.0 ; pins_port -X ; no_kr20,"lane_wider 4.2 (lane_wider: at 4.2 m the tube's axis must be at 1.60 m, the set asks 1.75 to 2.05 m)",lane4.2_tube>=1.75,lane4.2_tube>=1.75 + modules_+X_lane4.2
+175018,rh_000,loose,,written,rover_cell_v2,,,,
+175018,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175018,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175018,rh_003,nominal,,none,rover_cell_v2,clearance_more ; joint_margin_more ; modules_port +X ; rails_port -X,rails_port -X,rails_-X,rails_-X
+175018,rh_004,nominal,,none,rover_cell_v2,lane_wider 4.0 ; misalign_more ; joint_margin_more ; no_kr10 kr20 ; bays_port +Y ; rails_port -Y deck ; pins_port -X ; no_kr20 ; fewer_arms,no_kr10 kr20 (no_kr10: the set allows neither a UR10e nor a KR 20),kr210_only,kr210_only
+175018,rh_005,nominal,,check,rover_cell_v2,lane_wider 4.0 ; joint_margin_more ; tubes_port -Y ; pins_port +Y deck ; bays_port +Y ; modules_port +X 4.0,,,
+175018,rh_006,nominal,,none,rover_cell_v2,lane_wider 4.0 ; joint_margin_more ; bays_port +Y ; modules_port -X ; rails_port +X ; pins_port -X ; mirror_x,mirror_x of modules_port -X,modules_-X,modules_-X
+175018,rh_007,tight,480.0,none,rover_cell_v2,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; no_kr10 ; bays_port +Y ; modules_port -X ; rails_port -Y ; pins_port -Y ; no_kr20 ; fewer_arms,modules_port -X,modules_-X,modules_-X
+175018,rh_008,tight,480.0,check,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; no_kr10 kr20 ; tube_height ; pins_port +Y deck ; bays_port +Y,,,
+175018,rh_009,tight,,check,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; no_kr10 ; tube_height ; tubes_port -Y ; modules_port +X 4.0 ; pins_port -Y deck ; no_kr20,,,
+175019,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175019,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175019,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175019,rh_003,nominal,,check,rover_cell_v2,clearance_more ; joint_margin_more ; tube_height ; bays_port +Y ; pins_port -X,,,
+175019,rh_004,nominal,,none,rover_cell_v2,clearance_more ; tubes_port -Y ; bays_port +Y ; modules_port +X ; pins_port +X ; no_kr20,"pins_port +X ; no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only + pins_+X,kr210_only + pins_+X
+175019,rh_005,nominal,,check,rover_cell_v2,misalign_more ; joint_margin_more ; bays_port +Y ; rails_port +X ; pins_port -Y ; mirror_x,,,
+175019,rh_006,nominal,,check,rover_cell_v2,lane_wider 4.0 ; misalign_more ; joint_margin_more ; rails_port -Y deck ; pins_port -X ; mirror_x,,,
+175019,rh_007,tight,480.0,none,rover_cell_v2,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; no_kr10 kr20 ; modules_port +X 4.0 ; rails_port +X beside modules,modules_port +X 4.0 (modules_port: +X wide built at the 4.0 m lane only),modules_+X_lane4.2,modules_+X_lane4.2
+175019,rh_008,tight,,none,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; modules_port -X ; rails_port +X ; pins_port -Y deck ; mirror_x,"mirror_x of modules_port -X ; mirror_x of lane_wider 4.2 (lane_wider: at 4.2 m the tube's axis must be at 1.60 m, the set asks 1.75 to 2.05 m)",lane4.2_tube>=1.75 + modules_-X,lane4.2_tube>=1.75 + modules_-X
+175019,rh_009,tight,,none,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; modules_port +X 4.0 ; rails_port -Y ; no_kr20 ; mirror_x,"mirror_x of modules_port +X 4.0 (modules_port: +X at 4.0 m needs the tube at 1.60 m, the set asks 1.75 to 2.05 m)",modules_+X4.0_tube>=1.75,kr210_only + modules_+X4.0_tube>=1.75
+175020,rh_000,loose,,written,rover_cell_v2,,,,
+175020,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175020,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175020,rh_003,nominal,,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; tubes_port -Y ; rails_port -X ; pins_port -X,rails_port -X,rails_-X,rails_-X
+175020,rh_004,nominal,,none,rover_cell_v2,misalign_more ; modules_port +Y ; rails_port +X ; pins_port +X,pins_port +X,pins_+X,pins_+X
+175020,rh_005,nominal,,none,rover_cell_v2,joint_margin_more ; tube_height ; modules_port -X ; rails_port +X ; pins_port -X ; mirror_x,mirror_x of modules_port -X,modules_-X,modules_-X
+175020,rh_006,nominal,,none,rover_cell_v2,lane_wider 4.0 ; misalign_more ; joint_margin_more ; pins_port +Y deck ; bays_port +Y ; modules_port +X 4.0 ; rails_port -Y ; no_kr20,"no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175020,rh_007,tight,480.0,check,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; no_kr10 kr20 ; tubes_port -Y ; bays_port +Y ; rails_port +X ; pins_port -X,,,
+175020,rh_008,tight,450.0,none,rover_cell_v2,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; tubes_port -Y ; pins_port +Y deck ; bays_port +Y ; modules_port +X 4.0 ; no_kr20 ; mirror_x,"mirror_x of lane_wider 4.2 (lane_wider: at 4.2 m the tube's axis must be at 1.60 m, the set asks 1.75 to 2.05 m)",lane4.2_tube>=1.75,kr210_only + lane4.2_tube>=1.75 + modules_+X_lane4.2
+175020,rh_009,tight,480.0,check,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; tubes_port -Y ; modules_port +Y ; rails_port +Y deck ; pins_port -X ; mirror_x,,,
+175021,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175021,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175021,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175021,rh_003,nominal,,check,rover_cell_v2,joint_margin_more ; tubes_port -Y ; pins_port +Y deck ; bays_port +Y ; rails_port -Y deck ; fewer_arms,,,
+175021,rh_004,nominal,,none,rover_cell_v2,joint_margin_more ; no_kr10 ; bays_port +Y ; modules_port +X ; pins_port +X,pins_port +X,pins_+X,pins_+X
+175021,rh_005,nominal,,check,rover_cell_v2,clearance_more ; tube_height ; tubes_port -Y ; rails_port -Y deck ; pins_port -X ; no_kr20 ; mirror_x,,,
+175021,rh_006,nominal,,none,rover_cell_v2,lane_wider 4.0 ; joint_margin_more ; no_kr10 kr20 ; bays_port +Y ; rails_port +X ; pins_port -Y ; no_kr20 ; fewer_arms,no_kr10 kr20 (no_kr10: the set allows neither a UR10e nor a KR 20),kr210_only,kr210_only
+175021,rh_007,tight,450.0,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; no_kr10 ; tube_height ; modules_port +X 4.0 ; pins_port +X ; no_kr20 ; fewer_arms,pins_port +X,pins_+X,pins_+X
+175021,rh_008,tight,,none,rover_cell_v2,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; tubes_port -Y ; modules_port -X ; rails_port -Y ; pins_port -X ; no_kr20 ; mirror_x,"mirror_x of modules_port -X ; mirror_x of lane_wider 4.2 (lane_wider: at 4.2 m the tube's axis must be at 1.60 m, the set asks 1.75 to 2.05 m) ; mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only + lane4.2_tube>=1.75 + modules_-X,kr210_only + lane4.2_tube>=1.75 + modules_-X
+175021,rh_009,tight,450.0,none,rover_cell_v2,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; bays_port +Y ; rails_port +X ; pins_port -X ; mirror_x,"mirror_x of lane_wider 4.2 (lane_wider: at 4.2 m the tube's axis must be at 1.60 m, the set asks 1.75 to 2.05 m)",lane4.2_tube>=1.75,lane4.2_tube>=1.75
+175022,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175022,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175022,rh_002,loose,,written,rover_cell_v2,,,,
+175022,rh_003,nominal,,none,rover_cell_v2,lane_wider 4.0 ; misalign_more ; joint_margin_more ; tubes_port -Y ; pins_port +Y deck ; bays_port +Y ; rails_port -Y deck ; no_kr20,"no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175022,rh_004,nominal,,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; no_kr10 kr20 ; modules_port +X 4.0 ; no_kr20,no_kr10 kr20 (no_kr10: the set allows neither a UR10e nor a KR 20),kr210_only,kr210_only
+175022,rh_005,nominal,,check,rover_cell_v2,misalign_more ; joint_margin_more ; no_kr10 ; tube_height ; bays_port +Y ; modules_port +Y ; rails_port -Y ; pins_port -X ; no_kr20,,,
+175022,rh_006,nominal,,check,rover_cell_v2,clearance_more ; joint_margin_more ; tube_height ; modules_port +Y ; rails_port -Y,,,
+175022,rh_007,tight,,check,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; tube_height ; rails_port +X ; no_kr20 ; mirror_x,,,
+175022,rh_008,tight,450.0,none,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; tubes_port -Y ; pins_port +Y deck ; bays_port +Y ; modules_port +Y ; rails_port +X ; no_kr20 ; mirror_x,"mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175022,rh_009,tight,,none,rover_cell_v2,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; tubes_port -Y ; bays_port +Y ; modules_port -X ; rails_port +X ; pins_port -X ; no_kr20 ; mirror_x,"mirror_x of modules_port -X ; mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only + modules_-X,kr210_only + modules_-X
+175023,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175023,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175023,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175023,rh_003,nominal,,none,rover_cell_v2,lane_wider 4.0 ; joint_margin_more ; tubes_port -Y ; bays_port +Y ; rails_port +X ; pins_port +X ; no_kr20 ; mirror_x,"mirror_x of pins_port +X ; mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only + pins_+X,kr210_only + pins_+X
+175023,rh_004,nominal,,check,rover_cell_v2,joint_margin_more ; tubes_port -Y ; modules_port +X ; rails_port +X beside modules ; pins_port -Y deck ; mirror_x,,,
+175023,rh_005,nominal,,none,rover_cell_v2,lane_wider 4.0 ; joint_margin_more ; modules_port -X ; rails_port -Y ; pins_port -X,modules_port -X,modules_-X,modules_-X
+175023,rh_006,nominal,,none,rover_cell_v2,no_kr10 kr20 ; tube_height ; bays_port +Y ; rails_port -Y deck ; pins_port -X ; no_kr20,no_kr10 kr20 (no_kr10: the set allows neither a UR10e nor a KR 20),kr210_only,kr210_only
+175023,rh_007,tight,450.0,none,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; modules_port +Y ; rails_port +X ; pins_port -Y deck ; mirror_x,"mirror_x of lane_wider 4.2 (lane_wider: at 4.2 m the tube's axis must be at 1.60 m, the set asks 1.75 to 2.05 m)",lane4.2_tube>=1.75,lane4.2_tube>=1.75
+175023,rh_008,tight,,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; tube_height ; bays_port +Y ; modules_port -X ; rails_port +X ; pins_port -X ; mirror_x,mirror_x of modules_port -X,modules_-X,modules_-X
+175023,rh_009,tight,,check,rover_cell_v2,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; bays_port +Y ; modules_port +Y ; rails_port +X ; pins_port -X ; no_kr20 ; fewer_arms,,,
+175024,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175024,rh_001,loose,,written,rover_cell_v2,,,,
+175024,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175024,rh_003,nominal,,none,rover_cell_v2,joint_margin_more ; tubes_port -Y ; bays_port +Y ; modules_port -X ; rails_port +X ; pins_port -X ; fewer_arms,modules_port -X,modules_-X,modules_-X
+175024,rh_004,nominal,,check,rover_cell_v2,lane_wider 4.0 ; clearance_more ; no_kr10 kr20 ; tubes_port -Y ; modules_port +X 4.0 ; rails_port +X beside modules ; pins_port -Y deck,,,
+175024,rh_005,nominal,,check,rover_cell_v2,joint_margin_more ; tubes_port -Y ; bays_port +Y ; modules_port +X ; rails_port +X beside modules ; pins_port -X ; mirror_x,,,
+175024,rh_006,nominal,,check,rover_cell_v2,lane_wider 4.0 ; clearance_more ; no_kr10 kr20 ; bays_port +Y ; modules_port +Y ; rails_port +X ; pins_port -X,,,
+175024,rh_007,tight,,check,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; tubes_port -Y ; modules_port +Y ; rails_port +X ; mirror_x,,,
+175024,rh_008,tight,450.0,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; no_kr10 kr20 ; tube_height ; bays_port +Y ; pins_port -X ; no_kr20 ; fewer_arms,no_kr10 kr20 (no_kr10: the set allows neither a UR10e nor a KR 20),kr210_only,kr210_only
+175024,rh_009,tight,480.0,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; tube_height ; bays_port +Y ; modules_port -X ; rails_port -Y ; pins_port -X,modules_port -X,modules_-X,modules_-X
+175025,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175025,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175025,rh_002,loose,,written,rover_cell_v2,,,,
+175025,rh_003,nominal,,check,rover_cell_v2,clearance_more ; joint_margin_more ; no_kr10 ; tube_height ; pins_port +Y deck ; bays_port +Y ; modules_port +X ; no_kr20 ; fewer_arms,,,
+175025,rh_004,nominal,,none,rover_cell_v2,misalign_more ; modules_port +X ; pins_port +X,pins_port +X,pins_+X,pins_+X
+175025,rh_005,nominal,,none,rover_cell_v2,joint_margin_more ; bays_port +Y ; modules_port +X ; pins_port +X ; no_kr20,"pins_port +X ; no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only + pins_+X,kr210_only + pins_+X
+175025,rh_006,nominal,,none,rover_cell_v2,lane_wider 4.0 ; joint_margin_more ; tube_height ; bays_port +Y ; pins_port -X ; no_kr20 ; fewer_arms,"no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175025,rh_007,tight,,none,rover_cell_v2,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; tubes_port -Y ; modules_port +Y ; rails_port +X ; pins_port -Y deck ; no_kr20 ; mirror_x,"mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175025,rh_008,tight,450.0,none,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; modules_port +X 4.0 ; rails_port -Y ; pins_port -X ; mirror_x,"mirror_x of modules_port +X 4.0 (modules_port: +X at 4.0 m needs the tube at 1.60 m, the set asks 1.75 to 2.05 m)",modules_+X4.0_tube>=1.75,modules_+X4.0_tube>=1.75
+175025,rh_009,tight,480.0,none,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; no_kr10 kr20 ; bays_port +Y ; rails_port +X ; pins_port +X ; fewer_arms,pins_port +X,pins_+X,pins_+X
+175026,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175026,rh_001,loose,,written,rover_cell_v2,,,,
+175026,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175026,rh_003,nominal,,check,rover_cell_v2,misalign_more ; clearance_more ; joint_margin_more ; tube_height ; tubes_port -Y ; bays_port +Y ; modules_port +Y ; rails_port +Y deck ; pins_port -Y ; fewer_arms,,,
+175026,rh_004,nominal,,none,rover_cell_v2,lane_wider 4.0 ; misalign_more ; tubes_port -Y ; rails_port +X ; pins_port -X ; no_kr20 ; mirror_x,"mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175026,rh_005,nominal,,check,rover_cell_v2,joint_margin_more ; tubes_port -Y ; modules_port +Y ; rails_port +X ; pins_port -Y deck,,,
+175026,rh_006,nominal,,none,rover_cell_v2,misalign_more ; clearance_more ; joint_margin_more ; no_kr10 kr20 ; tubes_port -Y ; modules_port +X ; pins_port -X ; no_kr20,no_kr10 kr20 (no_kr10: the set allows neither a UR10e nor a KR 20),kr210_only,kr210_only
+175026,rh_007,tight,480.0,none,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; modules_port -X ; rails_port +X ; pins_port -X,modules_port -X,modules_-X,modules_-X
+175026,rh_008,tight,,none,rover_cell_v2,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; tubes_port -Y ; bays_port +Y ; rails_port +X ; pins_port -X ; no_kr20 ; mirror_x,"mirror_x of lane_wider 4.2 (lane_wider: at 4.2 m the tube's axis must be at 1.60 m, the set asks 1.75 to 2.05 m)",lane4.2_tube>=1.75,lane4.2_tube>=1.75
+175026,rh_009,tight,,check,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; tube_height ; tubes_port -Y ; modules_port +Y ; rails_port +X ; pins_port -X ; no_kr20 ; mirror_x,,,
+175027,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175027,rh_001,loose,,written,rover_cell_v2,,,,
+175027,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175027,rh_003,nominal,,check,rover_cell_v2,misalign_more ; joint_margin_more ; modules_port +Y ; rails_port -Y ; pins_port -Y deck,,,
+175027,rh_004,nominal,,check,rover_cell_v2,lane_wider 4.0 ; tube_height ; tubes_port -Y ; fewer_arms,,,
+175027,rh_005,nominal,,check,rover_cell_v2,lane_wider 4.0 ; misalign_more ; joint_margin_more ; no_kr10 kr20 ; bays_port +Y ; rails_port +X ; pins_port -Y,,,
+175027,rh_006,nominal,,none,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; bays_port +Y ; modules_port +X 4.0 ; pins_port -X ; no_kr20,"no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175027,rh_007,tight,450.0,none,rover_cell_v2,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; no_kr10 ; modules_port -X ; rails_port -Y ; pins_port -X ; no_kr20,modules_port -X ; no_kr20 (no_kr20: UR10e pin arms with pins -X need the deck nests of pins_port -X),modules_-X + ur10e_pins_-X_no_kr20,modules_-X + ur10e_pins_-X_no_kr20
+175027,rh_008,tight,480.0,none,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; bays_port +Y ; modules_port -X ; rails_port +X ; pins_port -X ; mirror_x,mirror_x of modules_port -X,modules_-X,modules_-X
+175027,rh_009,tight,450.0,check,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; tubes_port -Y ; bays_port +Y ; modules_port +X 4.0 ; rails_port +X beside modules ; pins_port -X ; no_kr20 ; mirror_x,,,
+175028,rh_000,loose,,written,rover_cell_v2,,,,
+175028,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175028,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175028,rh_003,nominal,,check,rover_cell_v2,misalign_more ; clearance_more ; joint_margin_more ; tube_height ; tubes_port -Y ; bays_port +Y ; modules_port +X ; rails_port -Y ; pins_port -Y ; no_kr20 ; mirror_x,,,
+175028,rh_004,nominal,,check,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; modules_port +X 4.0 ; rails_port +X beside modules ; pins_port -Y deck ; mirror_x,,,
+175028,rh_005,nominal,,none,rover_cell_v2,clearance_more ; joint_margin_more ; tubes_port -Y ; modules_port +X ; rails_port +X beside modules ; pins_port +X,pins_port +X,pins_+X,pins_+X
+175028,rh_006,nominal,,check,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; no_kr10 kr20 ; tube_height ; bays_port +Y ; rails_port -Y deck ; pins_port -Y,,,
+175028,rh_007,tight,,check,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; tubes_port -Y ; pins_port -X ; no_kr20 ; mirror_x,,,
+175028,rh_008,tight,,none,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; tubes_port -Y ; bays_port +Y ; modules_port +X 4.0 ; rails_port +X beside modules ; pins_port -X ; fewer_arms,"lane_wider 4.2 (lane_wider: at 4.2 m the tube's axis must be at 1.60 m, the set asks 1.75 to 2.05 m)",lane4.2_tube>=1.75,lane4.2_tube>=1.75 + modules_+X_lane4.2
+175028,rh_009,tight,480.0,none,rover_cell_v2,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; no_kr10 ; tubes_port -Y ; modules_port -X ; rails_port +X,"modules_port -X ; lane_wider 4.2 (lane_wider: at 4.2 m the tube's axis must be at 1.60 m, the set asks 1.75 to 2.05 m)",lane4.2_tube>=1.75 + modules_-X,lane4.2_tube>=1.75 + modules_-X
+175029,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175029,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175029,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175029,rh_003,nominal,,none,rover_cell_v2,clearance_more ; joint_margin_more ; no_kr10 ; tubes_port -Y ; modules_port +X ; rails_port -Y ; pins_port +X ; no_kr20,pins_port +X,pins_+X,pins_+X
+175029,rh_004,nominal,,none,rover_cell_v2,misalign_more ; tubes_port -Y ; bays_port +Y ; modules_port +X ; rails_port +X beside modules ; pins_port +X ; no_kr20 ; mirror_x,"mirror_x of pins_port +X ; mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only + pins_+X,kr210_only + pins_+X
+175029,rh_005,nominal,,check,rover_cell_v2,lane_wider 4.0 ; misalign_more ; bays_port +Y ; modules_port +X 4.0 ; rails_port -Y ; pins_port -X ; no_kr20 ; mirror_x,,,
+175029,rh_006,nominal,,none,rover_cell_v2,misalign_more ; clearance_more ; tubes_port -Y ; modules_port +X ; rails_port +X beside modules ; pins_port -Y deck ; no_kr20 ; mirror_x,"mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175029,rh_007,tight,450.0,none,rover_cell_v2,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; no_kr10 ; tubes_port -Y ; bays_port +Y ; pins_port -X ; no_kr20 ; fewer_arms,"lane_wider 4.2 (lane_wider: at 4.2 m the tube's axis must be at 1.60 m, the set asks 1.75 to 2.05 m)",lane4.2_tube>=1.75,lane4.2_tube>=1.75
+175029,rh_008,tight,480.0,none,rover_cell_v2,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; no_kr10 kr20 ; tubes_port -Y ; modules_port +Y ; rails_port +Y deck ; pins_port -X,"lane_wider 4.2 (lane_wider: at 4.2 m the tube's axis must be at 1.60 m, the set asks 1.75 to 2.05 m)",lane4.2_tube>=1.75,lane4.2_tube>=1.75
+175029,rh_009,tight,450.0,none,rover_cell_v2,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; modules_port +Y ; rails_port +Y deck ; pins_port -X ; no_kr20 ; mirror_x,"mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175030,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175030,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175030,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175030,rh_003,nominal,,check,rover_cell_v2,misalign_more ; joint_margin_more ; modules_port +Y ; rails_port +X,,,
+175030,rh_004,nominal,,none,rover_cell_v2,lane_wider 4.0 ; joint_margin_more ; tube_height ; tubes_port -Y ; rails_port -X ; pins_port -X,rails_port -X,rails_-X,rails_-X
+175030,rh_005,nominal,,check,rover_cell_v2,clearance_more ; joint_margin_more ; no_kr10 ; tubes_port -Y ; rails_port -Y deck ; pins_port -Y deck ; fewer_arms,,,
+175030,rh_006,nominal,,none,rover_cell_v2,bays_port +Y ; modules_port +X ; rails_port -X ; pins_port +X ; no_kr20 ; fewer_arms,rails_port -X ; pins_port +X,pins_+X + rails_-X,pins_+X + rails_-X
+175030,rh_007,tight,,none,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; no_kr10 kr20 ; tubes_port -Y ; pins_port +Y deck ; bays_port +Y ; modules_port +Y ; rails_port -Y ; no_kr20 ; fewer_arms,no_kr10 kr20 (no_kr10: the set allows neither a UR10e nor a KR 20),kr210_only,kr210_only
+175030,rh_008,tight,,none,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; modules_port +X 4.0 ; rails_port -Y ; pins_port -Y deck ; fewer_arms,"lane_wider 4.2 (lane_wider: at 4.2 m the tube's axis must be at 1.60 m, the set asks 1.75 to 2.05 m)",lane4.2_tube>=1.75,lane4.2_tube>=1.75 + modules_+X_lane4.2
+175030,rh_009,tight,,none,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; tube_height ; modules_port +X 4.0 ; rails_port +X beside modules ; pins_port +X ; no_kr20 ; mirror_x,"mirror_x of pins_port +X ; mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only + pins_+X,kr210_only + pins_+X
+175031,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175031,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175031,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175031,rh_003,nominal,,check,rover_cell_v2,misalign_more ; tube_height ; modules_port +Y ; rails_port +X ; no_kr20 ; mirror_x,,,
+175031,rh_004,nominal,,check,rover_cell_v2,lane_wider 4.0 ; joint_margin_more ; tube_height ; pins_port +Y deck ; bays_port +Y ; modules_port +Y ; rails_port +X ; mirror_x,,,
+175031,rh_005,nominal,,check,rover_cell_v2,lane_wider 4.0 ; misalign_more ; joint_margin_more ; bays_port +Y ; modules_port +X 4.0 ; rails_port -Y ; pins_port -X ; mirror_x,,,
+175031,rh_006,nominal,,none,rover_cell_v2,tubes_port -Y ; pins_port +Y deck ; bays_port +Y ; modules_port +X ; rails_port +X beside modules ; no_kr20,"no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175031,rh_007,tight,450.0,none,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; no_kr10 kr20 ; tubes_port -Y ; modules_port -X ; rails_port -X ; pins_port -X ; fewer_arms,modules_port -X ; rails_port -X,modules_-X + rails_-X,modules_-X + rails_-X
+175031,rh_008,tight,480.0,check,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; modules_port +X 4.0 ; rails_port -Y ; pins_port -Y deck ; fewer_arms,,,
+175031,rh_009,tight,450.0,none,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; tube_height ; modules_port -X ; rails_port +X ; pins_port -X ; mirror_x,mirror_x of modules_port -X,modules_-X,modules_-X
+175032,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175032,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175032,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175032,rh_003,nominal,,none,rover_cell_v2,modules_port +X ; rails_port -X ; pins_port -Y deck,rails_port -X,rails_-X,rails_-X
+175032,rh_004,nominal,,none,rover_cell_v2,tubes_port -Y ; bays_port +Y ; modules_port +Y ; rails_port +X ; pins_port -Y ; no_kr20 ; mirror_x,"mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175032,rh_005,nominal,,check,rover_cell_v2,clearance_more ; joint_margin_more ; tubes_port -Y ; modules_port +X ; rails_port +X beside modules ; pins_port -X ; mirror_x,,,
+175032,rh_006,nominal,,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; tube_height ; tubes_port -Y ; modules_port +X 4.0 ; pins_port -X ; no_kr20 ; mirror_x,"mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175032,rh_007,tight,480.0,check,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; tubes_port -Y ; pins_port -X ; mirror_x,,,
+175032,rh_008,tight,,none,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; tubes_port -Y ; bays_port +Y ; modules_port +Y ; rails_port +X ; pins_port +X ; no_kr20 ; mirror_x,"mirror_x of pins_port +X ; mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only + pins_+X,kr210_only + pins_+X
+175032,rh_009,tight,450.0,check,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; tubes_port -Y ; modules_port +Y ; rails_port +X ; mirror_x,,,
+175033,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175033,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175033,rh_002,loose,,written,rover_cell_v2,,,,
+175033,rh_003,nominal,,check,rover_cell_v2,lane_wider 4.0 ; tube_height ; bays_port +Y ; modules_port +X 4.0 ; pins_port -X ; no_kr20 ; mirror_x,,,
+175033,rh_004,nominal,,check,rover_cell_v2,clearance_more ; joint_margin_more ; no_kr10 kr20 ; tubes_port -Y ; pins_port +Y deck ; bays_port +Y ; modules_port +X ; rails_port +X beside modules,,,
+175033,rh_005,nominal,,check,rover_cell_v2,joint_margin_more ; modules_port +Y ; rails_port +Y deck ; pins_port -X,,,
+175033,rh_006,nominal,,none,rover_cell_v2,misalign_more ; clearance_more ; bays_port +Y ; modules_port +X ; rails_port -X ; pins_port -X ; mirror_x,mirror_x of rails_port -X,rails_-X,rails_-X
+175033,rh_007,tight,450.0,check,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; no_kr10 kr20 ; tubes_port -Y ; bays_port +Y ; rails_port +X ; pins_port -Y,,,
+175033,rh_008,tight,,none,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; tube_height ; tubes_port -Y ; modules_port +X 4.0 ; rails_port -X ; pins_port -X ; mirror_x,mirror_x of rails_port -X,rails_-X,rails_-X
+175033,rh_009,tight,,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; no_kr10 kr20 ; tubes_port -Y ; modules_port +Y ; rails_port -Y ; pins_port -X ; no_kr20 ; fewer_arms,no_kr10 kr20 (no_kr10: the set allows neither a UR10e nor a KR 20),kr210_only,kr210_only
+175034,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175034,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175034,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175034,rh_003,nominal,,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; no_kr10 kr20 ; pins_port +Y deck ; bays_port +Y ; no_kr20,no_kr10 kr20 (no_kr10: the set allows neither a UR10e nor a KR 20),kr210_only,kr210_only
+175034,rh_004,nominal,,none,rover_cell_v2,misalign_more ; clearance_more ; tube_height ; bays_port +Y ; modules_port +X ; pins_port -Y ; no_kr20,"no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175034,rh_005,nominal,,check,rover_cell_v2,lane_wider 4.0 ; joint_margin_more ; tubes_port -Y ; pins_port +Y deck ; bays_port +Y,,,
+175034,rh_006,nominal,,check,rover_cell_v2,clearance_more ; joint_margin_more ; tube_height ; modules_port +X ; rails_port +X beside modules ; pins_port -Y deck ; mirror_x,,,
+175034,rh_007,tight,,none,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; bays_port +Y ; modules_port +Y ; rails_port +X ; pins_port +X ; no_kr20 ; mirror_x,"mirror_x of pins_port +X ; mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only + pins_+X,kr210_only + pins_+X
+175034,rh_008,tight,,none,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; bays_port +Y ; modules_port -X ; rails_port +X ; pins_port +X ; no_kr20 ; mirror_x,"mirror_x of modules_port -X ; mirror_x of pins_port +X ; mirror_x of lane_wider 4.2 (lane_wider: at 4.2 m the tube's axis must be at 1.60 m, the set asks 1.75 to 2.05 m) ; mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only + lane4.2_tube>=1.75 + modules_-X + pins_+X,kr210_only + lane4.2_tube>=1.75 + modules_-X + pins_+X
+175034,rh_009,tight,480.0,check,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; bays_port +Y ; modules_port +Y ; rails_port -Y ; pins_port -X ; mirror_x,,,
+175035,rh_000,loose,,written,rover_cell_v2,,,,
+175035,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175035,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175035,rh_003,nominal,,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; tube_height ; bays_port +Y ; modules_port +X 4.0 ; rails_port +X beside modules ; pins_port -X ; no_kr20,"no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175035,rh_004,nominal,,check,rover_cell_v2,joint_margin_more ; tubes_port -Y ; bays_port +Y ; modules_port +Y ; rails_port -Y ; pins_port -X ; mirror_x,,,
+175035,rh_005,nominal,,check,rover_cell_v2,lane_wider 4.0 ; clearance_more ; bays_port +Y ; rails_port -Y deck ; pins_port -X,,,
+175035,rh_006,nominal,,none,rover_cell_v2,misalign_more ; clearance_more ; tube_height ; bays_port +Y ; modules_port -X ; rails_port +X ; pins_port -Y ; no_kr20 ; mirror_x,"mirror_x of modules_port -X ; mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only + modules_-X,kr210_only + modules_-X
+175035,rh_007,tight,,none,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; tubes_port -Y ; rails_port -Y deck ; pins_port -Y deck ; no_kr20,"lane_wider 4.2 (lane_wider: at 4.2 m the tube's axis must be at 1.60 m, the set asks 1.75 to 2.05 m)",lane4.2_tube>=1.75,kr210_only + lane4.2_tube>=1.75
+175035,rh_008,tight,480.0,none,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; tubes_port -Y ; bays_port +Y ; modules_port +X 4.0 ; rails_port -X ; pins_port -X ; no_kr20,"rails_port -X ; modules_port +X 4.0 (modules_port: +X at 4.0 m needs the tube at 1.60 m, the set asks 1.75 to 2.05 m) ; no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only + modules_+X4.0_tube>=1.75 + rails_-X,kr210_only + modules_+X4.0_tube>=1.75 + rails_-X
+175035,rh_009,tight,,none,rover_cell_v2,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; no_kr10 ; tubes_port -Y ; rails_port -Y deck ; no_kr20,"lane_wider 4.2 (lane_wider: at 4.2 m the tube's axis must be at 1.60 m, the set asks 1.75 to 2.05 m)",lane4.2_tube>=1.75,lane4.2_tube>=1.75
+175036,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175036,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175036,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175036,rh_003,nominal,,check,rover_cell_v2,clearance_more ; joint_margin_more ; tubes_port -Y ; modules_port +Y ; rails_port -Y ; no_kr20,,,
+175036,rh_004,nominal,,none,rover_cell_v2,lane_wider 4.0 ; joint_margin_more ; no_kr10 kr20 ; modules_port +X 4.0 ; rails_port -X ; pins_port -X ; fewer_arms,rails_port -X,rails_-X,rails_-X
+175036,rh_005,nominal,,check,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; tubes_port -Y ; bays_port +Y ; rails_port +X ; pins_port -Y ; mirror_x,,,
+175036,rh_006,nominal,,none,rover_cell_v2,lane_wider 4.0 ; joint_margin_more ; tube_height ; tubes_port -Y ; modules_port +X 4.0 ; rails_port -X ; pins_port +X ; no_kr20,rails_port -X ; pins_port +X,pins_+X + rails_-X,pins_+X + rails_-X
+175036,rh_007,tight,480.0,check,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; tube_height ; bays_port +Y ; pins_port -X,,,
+175036,rh_008,tight,480.0,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; modules_port +Y ; rails_port +X ; no_kr20 ; mirror_x,"mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175036,rh_009,tight,450.0,check,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; tube_height ; modules_port +Y ; rails_port +X ; mirror_x,,,
+175037,rh_000,loose,,written,rover_cell_v2,,,,
+175037,rh_001,loose,,written,rover_cell_v2,,,,
+175037,rh_002,loose,,written,rover_cell_v2,,,,
+175037,rh_003,nominal,,check,rover_cell_v2,clearance_more ; tube_height ; tubes_port -Y ; bays_port +Y ; modules_port +X ; pins_port -X ; no_kr20 ; mirror_x,,,
+175037,rh_004,nominal,,none,rover_cell_v2,clearance_more ; joint_margin_more ; no_kr10 ; tube_height ; tubes_port -Y ; rails_port -X ; pins_port -X,rails_port -X,rails_-X,rails_-X
+175037,rh_005,nominal,,none,rover_cell_v2,clearance_more ; joint_margin_more ; modules_port +X ; pins_port +X,pins_port +X,pins_+X,pins_+X
+175037,rh_006,nominal,,none,rover_cell_v2,misalign_more ; clearance_more ; joint_margin_more ; tube_height ; modules_port +X ; rails_port -X ; pins_port -Y deck ; no_kr20 ; mirror_x,"mirror_x of rails_port -X ; mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only + rails_-X,kr210_only + rails_-X
+175037,rh_007,tight,480.0,check,rover_cell_v2,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; no_kr10 ; tube_height ; tubes_port -Y ; bays_port +Y ; modules_port +Y ; rails_port -Y ; pins_port -Y,,,
+175037,rh_008,tight,480.0,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; no_kr10 ; tube_height ; modules_port +X 4.0 ; rails_port -Y ; pins_port +X ; no_kr20 ; fewer_arms,pins_port +X,pins_+X,pins_+X
+175037,rh_009,tight,480.0,none,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; no_kr10 ; modules_port +X 4.0 ; rails_port -Y ; pins_port -X ; no_kr20 ; fewer_arms,"lane_wider 4.2 (lane_wider: at 4.2 m the tube's axis must be at 1.60 m, the set asks 1.75 to 2.05 m)",lane4.2_tube>=1.75,lane4.2_tube>=1.75 + modules_+X_lane4.2
+175038,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175038,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175038,rh_002,loose,,written,rover_cell_v2,,,,
+175038,rh_003,nominal,,none,rover_cell_v2,lane_wider 4.0 ; joint_margin_more ; modules_port -X ; pins_port -X ; no_kr20,"modules_port -X ; no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only + modules_-X,kr210_only + modules_-X
+175038,rh_004,nominal,,none,rover_cell_v2,misalign_more ; clearance_more ; joint_margin_more ; tubes_port -Y ; modules_port +Y ; rails_port +X ; pins_port -X ; no_kr20 ; mirror_x,"mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175038,rh_005,nominal,,none,rover_cell_v2,clearance_more ; bays_port +Y ; modules_port +X ; rails_port -X ; pins_port -X ; mirror_x,mirror_x of rails_port -X,rails_-X,rails_-X
+175038,rh_006,nominal,,none,rover_cell_v2,misalign_more ; joint_margin_more ; rails_port +X ; pins_port -X ; no_kr20 ; mirror_x,"mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175038,rh_007,tight,480.0,check,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; rails_port -Y deck ; no_kr20,,,
+175038,rh_008,tight,480.0,none,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; no_kr10 kr20 ; modules_port -X ; rails_port -Y ; pins_port -X ; no_kr20,"modules_port -X ; no_kr10 kr20 (no_kr10: the set allows neither a UR10e nor a KR 20) ; no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only + modules_-X,kr210_only + modules_-X
+175038,rh_009,tight,450.0,none,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; bays_port +Y ; modules_port -X ; pins_port -Y ; fewer_arms,modules_port -X,modules_-X,modules_-X
+175039,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175039,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175039,rh_002,loose,,written,rover_cell_v2,,,,
+175039,rh_003,nominal,,check,rover_cell_v2,clearance_more ; no_kr10 ; tube_height ; tubes_port -Y ; bays_port +Y ; rails_port -Y deck ; pins_port -Y ; no_kr20,,,
+175039,rh_004,nominal,,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; no_kr10 ; bays_port +Y ; modules_port -X ; rails_port +X ; pins_port -X ; fewer_arms,modules_port -X,modules_-X,modules_-X
+175039,rh_005,nominal,,check,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; tube_height ; bays_port +Y ; modules_port +Y ; rails_port -Y ; pins_port -X ; no_kr20 ; mirror_x,,,
+175039,rh_006,nominal,,check,rover_cell_v2,lane_wider 4.0 ; tube_height ; tubes_port -Y ; pins_port +Y deck ; bays_port +Y ; modules_port +X 4.0 ; no_kr20 ; mirror_x,,,
+175039,rh_007,tight,,none,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; tube_height ; tubes_port -Y ; pins_port +Y deck ; bays_port +Y ; rails_port +X ; no_kr20 ; mirror_x,"mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175039,rh_008,tight,450.0,none,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; tube_height ; modules_port +X 4.0 ; rails_port -X ; pins_port +X ; no_kr20,rails_port -X ; pins_port +X,pins_+X + rails_-X,pins_+X + rails_-X
+175039,rh_009,tight,450.0,none,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; bays_port +Y ; modules_port +X 4.0 ; rails_port -Y ; pins_port -Y ; no_kr20 ; mirror_x,mirror_x of modules_port +X 4.0 (modules_port: +X wide built at the 4.0 m lane only),modules_+X_lane4.2,kr210_only + modules_+X_lane4.2
+175040,rh_000,loose,,written,rover_cell_v2,,,,
+175040,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175040,rh_002,loose,,written,rover_cell_v2,,,,
+175040,rh_003,nominal,,none,rover_cell_v2,clearance_more ; tube_height ; tubes_port -Y ; modules_port -X ; rails_port +X ; pins_port -Y deck ; no_kr20 ; fewer_arms,modules_port -X,modules_-X,modules_-X
+175040,rh_004,nominal,,none,rover_cell_v2,lane_wider 4.0 ; tubes_port -Y ; modules_port +X 4.0 ; rails_port -X ; pins_port -Y deck ; no_kr20 ; mirror_x,"mirror_x of rails_port -X ; mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only + rails_-X,kr210_only + rails_-X
+175040,rh_005,nominal,,check,rover_cell_v2,misalign_more ; clearance_more ; bays_port +Y ; pins_port -X ; mirror_x,,,
+175040,rh_006,nominal,,none,rover_cell_v2,misalign_more ; clearance_more ; tube_height ; tubes_port -Y ; bays_port +Y ; modules_port -X ; pins_port -X ; fewer_arms,modules_port -X,modules_-X,modules_-X
+175040,rh_007,tight,480.0,check,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; tube_height ; tubes_port -Y ; rails_port +X ; pins_port -Y deck ; fewer_arms,,,
+175040,rh_008,tight,,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; tubes_port -Y ; bays_port +Y ; modules_port +X 4.0 ; rails_port +X beside modules ; pins_port +X ; mirror_x,mirror_x of pins_port +X,pins_+X,pins_+X
+175040,rh_009,tight,450.0,none,rover_cell_v2,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; tubes_port -Y ; rails_port +X ; pins_port -Y deck ; mirror_x,"mirror_x of lane_wider 4.2 (lane_wider: at 4.2 m the tube's axis must be at 1.60 m, the set asks 1.75 to 2.05 m)",lane4.2_tube>=1.75,lane4.2_tube>=1.75
+175041,rh_000,loose,,written,rover_cell_v2,,,,
+175041,rh_001,loose,,written,rover_cell_v2,,,,
+175041,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175041,rh_003,nominal,,check,rover_cell_v2,clearance_more ; joint_margin_more ; no_kr10 kr20 ; tube_height ; tubes_port -Y ; bays_port +Y ; modules_port +Y ; rails_port +Y deck ; pins_port -Y ; fewer_arms,,,
+175041,rh_004,nominal,,check,rover_cell_v2,misalign_more ; joint_margin_more ; no_kr10 ; modules_port +Y ; rails_port +Y deck ; pins_port -X,,,
+175041,rh_005,nominal,,check,rover_cell_v2,lane_wider 4.0 ; tubes_port -Y ; rails_port -Y deck ; pins_port -X ; no_kr20 ; mirror_x,,,
+175041,rh_006,nominal,,none,rover_cell_v2,lane_wider 4.0 ; joint_margin_more ; bays_port +Y ; modules_port -X ; rails_port +X ; pins_port -X ; no_kr20,modules_port -X ; no_kr20 (no_kr20: UR10e pin arms with pins -X need the deck nests of pins_port -X),modules_-X + ur10e_pins_-X_no_kr20,modules_-X + ur10e_pins_-X_no_kr20
+175041,rh_007,tight,450.0,none,rover_cell_v2,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; no_kr10 ; tube_height ; tubes_port -Y ; modules_port -X ; rails_port -Y,modules_port -X,modules_-X,modules_-X
+175041,rh_008,tight,480.0,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; bays_port +Y ; modules_port +Y ; rails_port -Y ; pins_port -X ; no_kr20 ; mirror_x,"mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175041,rh_009,tight,,none,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; tubes_port -Y ; rails_port -Y deck ; no_kr20 ; fewer_arms,"lane_wider 4.2 (lane_wider: at 4.2 m the tube's axis must be at 1.60 m, the set asks 1.75 to 2.05 m)",lane4.2_tube>=1.75,lane4.2_tube>=1.75
+175042,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175042,rh_001,loose,,written,rover_cell_v2,,,,
+175042,rh_002,loose,,written,rover_cell_v2,,,,
+175042,rh_003,nominal,,check,rover_cell_v2,lane_wider 4.0 ; joint_margin_more ; tubes_port -Y ; bays_port +Y ; modules_port +X 4.0 ; pins_port -X ; mirror_x,,,
+175042,rh_004,nominal,,none,rover_cell_v2,joint_margin_more ; no_kr10 kr20 ; modules_port +Y ; rails_port -Y ; pins_port -Y deck ; no_kr20,no_kr10 kr20 (no_kr10: the set allows neither a UR10e nor a KR 20),kr210_only,kr210_only
+175042,rh_005,nominal,,check,rover_cell_v2,clearance_more ; joint_margin_more ; tubes_port -Y ; modules_port +X ; mirror_x,,,
+175042,rh_006,nominal,,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; no_kr10 kr20 ; tube_height ; bays_port +Y ; modules_port +Y ; rails_port +Y deck ; pins_port -Y ; no_kr20,no_kr10 kr20 (no_kr10: the set allows neither a UR10e nor a KR 20),kr210_only,kr210_only
+175042,rh_007,tight,,check,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; tubes_port -Y ; rails_port +X ; pins_port -X ; fewer_arms,,,
+175042,rh_008,tight,,none,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; rails_port -Y deck ; pins_port -X ; no_kr20 ; mirror_x,"mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175042,rh_009,tight,450.0,none,rover_cell_v2,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; no_kr10 ; tubes_port -Y ; rails_port +X,"lane_wider 4.2 (lane_wider: at 4.2 m the tube's axis must be at 1.60 m, the set asks 1.75 to 2.05 m)",lane4.2_tube>=1.75,lane4.2_tube>=1.75
+175043,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175043,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175043,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175043,rh_003,nominal,,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; tubes_port -Y ; modules_port +X 4.0 ; rails_port +X beside modules ; no_kr20,"no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175043,rh_004,nominal,,none,rover_cell_v2,misalign_more ; joint_margin_more ; modules_port +X ; rails_port -X ; pins_port -X ; no_kr20 ; mirror_x,"mirror_x of rails_port -X ; mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only + rails_-X,kr210_only + rails_-X
+175043,rh_005,nominal,,check,rover_cell_v2,clearance_more ; rails_port -Y deck ; pins_port -X ; no_kr20 ; mirror_x,,,
+175043,rh_006,nominal,,none,rover_cell_v2,lane_wider 4.0 ; tubes_port -Y ; modules_port +Y ; rails_port +X ; pins_port +X ; no_kr20 ; mirror_x,"mirror_x of pins_port +X ; mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only + pins_+X,kr210_only + pins_+X
+175043,rh_007,tight,480.0,none,rover_cell_v2,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; no_kr10 kr20 ; tubes_port -Y ; bays_port +Y ; modules_port +Y ; rails_port +X ; pins_port -X,"lane_wider 4.2 (lane_wider: at 4.2 m the tube's axis must be at 1.60 m, the set asks 1.75 to 2.05 m)",lane4.2_tube>=1.75,lane4.2_tube>=1.75
+175043,rh_008,tight,450.0,none,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; tube_height ; modules_port +X 4.0 ; rails_port +X beside modules ; pins_port -Y deck ; no_kr20 ; mirror_x,mirror_x of modules_port +X 4.0 (modules_port: +X wide built at the 4.0 m lane only),modules_+X_lane4.2,modules_+X_lane4.2
+175043,rh_009,tight,,none,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; tubes_port -Y ; modules_port +X 4.0 ; rails_port +X beside modules ; pins_port +X ; no_kr20 ; mirror_x,"mirror_x of pins_port +X ; mirror_x of lane_wider 4.2 (lane_wider: at 4.2 m the tube's axis must be at 1.60 m, the set asks 1.75 to 2.05 m) ; mirror_x of modules_port +X 4.0 (modules_port: +X wide built at the 4.0 m lane only)",lane4.2_tube>=1.75 + modules_+X_lane4.2 + pins_+X,lane4.2_tube>=1.75 + modules_+X_lane4.2 + pins_+X
+175044,rh_000,loose,,written,rover_cell_v2,,,,
+175044,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175044,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175044,rh_003,nominal,,check,rover_cell_v2,joint_margin_more ; bays_port +Y ; modules_port +X ; rails_port -Y ; pins_port -Y ; fewer_arms,,,
+175044,rh_004,nominal,,none,rover_cell_v2,lane_wider 4.0 ; joint_margin_more ; modules_port -X ; rails_port +X ; pins_port -X ; mirror_x,mirror_x of modules_port -X,modules_-X,modules_-X
+175044,rh_005,nominal,,none,rover_cell_v2,misalign_more ; joint_margin_more ; tube_height ; tubes_port -Y ; modules_port +Y ; rails_port +X ; pins_port +X ; no_kr20 ; mirror_x,"mirror_x of pins_port +X ; mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only + pins_+X,kr210_only + pins_+X
+175044,rh_006,nominal,,none,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; tube_height ; modules_port +X 4.0 ; no_kr20 ; mirror_x,"mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175044,rh_007,tight,450.0,none,rover_cell_v2,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; tubes_port -Y ; bays_port +Y ; modules_port -X ; rails_port +X ; pins_port +X ; no_kr20 ; mirror_x,"mirror_x of modules_port -X ; mirror_x of pins_port +X ; mirror_x of lane_wider 4.2 (lane_wider: at 4.2 m the tube's axis must be at 1.60 m, the set asks 1.75 to 2.05 m) ; mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only + lane4.2_tube>=1.75 + modules_-X + pins_+X,kr210_only + lane4.2_tube>=1.75 + modules_-X + pins_+X
+175044,rh_008,tight,450.0,none,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; tubes_port -Y ; pins_port +Y deck ; bays_port +Y ; modules_port +X 4.0 ; rails_port -Y,modules_port +X 4.0 (modules_port: +X wide built at the 4.0 m lane only),modules_+X_lane4.2,modules_+X_lane4.2
+175044,rh_009,tight,,none,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; tube_height ; tubes_port -Y ; modules_port +X 4.0 ; pins_port -X ; mirror_x,mirror_x of modules_port +X 4.0 (modules_port: +X wide built at the 4.0 m lane only),modules_+X_lane4.2,modules_+X_lane4.2
+175045,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175045,rh_001,loose,,written,rover_cell_v2,,,,
+175045,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175045,rh_003,nominal,,check,rover_cell_v2,lane_wider 4.0 ; joint_margin_more ; no_kr10 ; tube_height ; tubes_port -Y ; bays_port +Y ; modules_port +X 4.0 ; rails_port +X beside modules ; pins_port -X ; no_kr20 ; fewer_arms,,,
+175045,rh_004,nominal,,check,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; bays_port +Y ; modules_port +X 4.0 ; rails_port -Y ; pins_port -X ; no_kr20 ; mirror_x,,,
+175045,rh_005,nominal,,check,rover_cell_v2,misalign_more ; bays_port +Y ; modules_port +X ; rails_port +X beside modules ; pins_port -X ; mirror_x,,,
+175045,rh_006,nominal,,check,rover_cell_v2,clearance_more ; joint_margin_more ; modules_port +X ; rails_port -Y ; mirror_x,,,
+175045,rh_007,tight,450.0,none,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; modules_port +Y ; rails_port -Y ; pins_port -X ; no_kr20 ; mirror_x,"mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175045,rh_008,tight,480.0,none,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; no_kr10 kr20 ; bays_port +Y ; modules_port +X 4.0 ; rails_port -Y ; pins_port -X ; fewer_arms,"lane_wider 4.2 (lane_wider: at 4.2 m the tube's axis must be at 1.60 m, the set asks 1.75 to 2.05 m)",lane4.2_tube>=1.75,lane4.2_tube>=1.75 + modules_+X_lane4.2
+175045,rh_009,tight,480.0,check,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; no_kr10 ; tube_height ; modules_port +Y ; rails_port +X ; pins_port -X ; no_kr20 ; fewer_arms,,,
+175046,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175046,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175046,rh_002,loose,,written,rover_cell_v2,,,,
+175046,rh_003,nominal,,check,rover_cell_v2,misalign_more ; clearance_more ; joint_margin_more ; tubes_port -Y ; rails_port -Y deck,,,
+175046,rh_004,nominal,,check,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; tubes_port -Y ; bays_port +Y ; modules_port +Y ; rails_port +Y deck ; pins_port -X ; mirror_x,,,
+175046,rh_005,nominal,,check,rover_cell_v2,clearance_more ; tube_height ; tubes_port -Y ; bays_port +Y ; modules_port +X ; pins_port -X ; no_kr20 ; mirror_x,,,
+175046,rh_006,nominal,,check,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; tube_height ; bays_port +Y ; modules_port +X 4.0 ; rails_port -Y ; pins_port -Y ; mirror_x,,,
+175046,rh_007,tight,450.0,none,rover_cell_v2,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; modules_port +X 4.0 ; no_kr20 ; mirror_x,"mirror_x of lane_wider 4.2 (lane_wider: at 4.2 m the tube's axis must be at 1.60 m, the set asks 1.75 to 2.05 m)",lane4.2_tube>=1.75,kr210_only + lane4.2_tube>=1.75 + modules_+X_lane4.2
+175046,rh_008,tight,,check,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; tube_height ; bays_port +Y ; modules_port +Y ; rails_port +X ; pins_port -Y ; mirror_x,,,
+175046,rh_009,tight,,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; no_kr10 ; tube_height ; modules_port -X ; rails_port +X ; pins_port +X ; no_kr20 ; fewer_arms,modules_port -X ; pins_port +X,modules_-X + pins_+X,modules_-X + pins_+X
+175047,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175047,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175047,rh_002,loose,,written,rover_cell_v2,,,,
+175047,rh_003,nominal,,none,rover_cell_v2,lane_wider 4.0 ; joint_margin_more ; bays_port +Y ; modules_port -X ; pins_port -X,modules_port -X,modules_-X,modules_-X
+175047,rh_004,nominal,,check,rover_cell_v2,lane_wider 4.0 ; misalign_more ; no_kr10 ; tubes_port -Y ; bays_port +Y ; modules_port +Y ; rails_port -Y ; pins_port -Y ; no_kr20,,,
+175047,rh_005,nominal,,check,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; tube_height ; bays_port +Y ; rails_port +X ; pins_port -Y ; mirror_x,,,
+175047,rh_006,nominal,,check,rover_cell_v2,lane_wider 4.0 ; misalign_more ; joint_margin_more ; tubes_port -Y ; bays_port +Y ; modules_port +X 4.0 ; rails_port +X beside modules ; pins_port -Y ; no_kr20 ; mirror_x,,,
+175047,rh_007,tight,450.0,none,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; no_kr10 kr20 ; modules_port +Y ; rails_port -Y ; pins_port -Y deck ; no_kr20 ; fewer_arms,"lane_wider 4.2 (lane_wider: at 4.2 m the tube's axis must be at 1.60 m, the set asks 1.75 to 2.05 m)",lane4.2_tube>=1.75,kr210_only + lane4.2_tube>=1.75
+175047,rh_008,tight,,check,rover_cell_v2,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; no_kr10 ; tube_height ; pins_port +Y deck ; bays_port +Y ; modules_port +Y ; rails_port +Y deck,,,
+175047,rh_009,tight,450.0,none,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; modules_port +X 4.0 ; rails_port -Y ; pins_port -X ; mirror_x,"mirror_x of modules_port +X 4.0 (modules_port: +X at 4.0 m needs the tube at 1.60 m, the set asks 1.75 to 2.05 m)",modules_+X4.0_tube>=1.75,modules_+X4.0_tube>=1.75
+175048,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175048,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175048,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175048,rh_003,nominal,,check,rover_cell_v2,modules_port +X ; pins_port -X ; mirror_x,,,
+175048,rh_004,nominal,,none,rover_cell_v2,joint_margin_more ; modules_port -X ; rails_port +X ; pins_port -X,modules_port -X,modules_-X,modules_-X
+175048,rh_005,nominal,,none,rover_cell_v2,joint_margin_more ; tubes_port -Y ; bays_port +Y ; modules_port +X ; rails_port -Y ; pins_port -Y ; no_kr20,"no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175048,rh_006,nominal,,check,rover_cell_v2,joint_margin_more ; no_kr10 kr20 ; tube_height ; tubes_port -Y ; bays_port +Y ; modules_port +Y ; rails_port +X ; pins_port -Y,,,
+175048,rh_007,tight,450.0,check,rover_cell_v2,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; tubes_port -Y ; bays_port +Y ; rails_port -Y deck ; pins_port -Y,,,
+175048,rh_008,tight,450.0,none,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; bays_port +Y ; modules_port +X 4.0 ; rails_port -Y ; pins_port -X ; no_kr20 ; fewer_arms,"modules_port +X 4.0 (modules_port: +X at 4.0 m needs the tube at 1.60 m, the set asks 1.75 to 2.05 m)",modules_+X4.0_tube>=1.75,kr210_only + modules_+X4.0_tube>=1.75
+175048,rh_009,tight,480.0,none,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; no_kr10 ; tubes_port -Y ; modules_port +X 4.0 ; rails_port -Y ; pins_port -X ; no_kr20 ; fewer_arms,"modules_port +X 4.0 (modules_port: +X at 4.0 m needs the tube at 1.60 m, the set asks 1.75 to 2.05 m)",modules_+X4.0_tube>=1.75,modules_+X4.0_tube>=1.75
+175049,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175049,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175049,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175049,rh_003,nominal,,check,rover_cell_v2,lane_wider 4.0 ; joint_margin_more ; no_kr10 ; tubes_port -Y,,,
+175049,rh_004,nominal,,none,rover_cell_v2,clearance_more ; joint_margin_more ; tubes_port -Y ; modules_port +X ; pins_port -Y deck ; no_kr20,"no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175049,rh_005,nominal,,none,rover_cell_v2,clearance_more ; tubes_port -Y ; bays_port +Y ; rails_port -Y deck ; pins_port -X ; no_kr20 ; mirror_x,"mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175049,rh_006,nominal,,none,rover_cell_v2,tubes_port -Y ; pins_port +Y deck ; bays_port +Y ; modules_port +X ; rails_port -Y ; no_kr20,"no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175049,rh_007,tight,450.0,none,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; no_kr10 ; tubes_port -Y ; modules_port +X 4.0 ; pins_port +X ; no_kr20,"pins_port +X ; modules_port +X 4.0 (modules_port: +X at 4.0 m needs the tube at 1.60 m, the set asks 1.75 to 2.05 m)",modules_+X4.0_tube>=1.75 + pins_+X,modules_+X4.0_tube>=1.75 + pins_+X
+175049,rh_008,tight,,check,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; no_kr10 kr20 ; tubes_port -Y ; pins_port +Y deck ; bays_port +Y ; fewer_arms,,,
+175049,rh_009,tight,,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; tube_height ; bays_port +Y ; modules_port -X ; rails_port +X ; pins_port -X ; no_kr20 ; mirror_x,"mirror_x of modules_port -X ; mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only + modules_-X,kr210_only + modules_-X
+175050,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175050,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175050,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175050,rh_003,nominal,,check,rover_cell_v2,misalign_more ; joint_margin_more ; tube_height ; tubes_port -Y ; bays_port +Y ; modules_port +X ; pins_port -X,,,
+175050,rh_004,nominal,,check,rover_cell_v2,clearance_more ; joint_margin_more ; no_kr10 kr20 ; tube_height ; modules_port +X ; rails_port +X beside modules,,,
+175050,rh_005,nominal,,check,rover_cell_v2,tubes_port -Y ; bays_port +Y ; rails_port +X ; pins_port -Y,,,
+175050,rh_006,nominal,,none,rover_cell_v2,joint_margin_more ; no_kr10 kr20 ; rails_port +X ; no_kr20,no_kr10 kr20 (no_kr10: the set allows neither a UR10e nor a KR 20),kr210_only,kr210_only
+175050,rh_007,tight,450.0,none,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; no_kr10 kr20 ; tubes_port -Y ; rails_port +X ; no_kr20 ; fewer_arms,no_kr10 kr20 (no_kr10: the set allows neither a UR10e nor a KR 20),kr210_only,kr210_only
+175050,rh_008,tight,,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; tubes_port -Y ; modules_port +X 4.0 ; rails_port +X beside modules ; pins_port -Y deck,"modules_port +X 4.0 (modules_port: +X at 4.0 m needs the tube at 1.60 m, the set asks 1.75 to 2.05 m)",modules_+X4.0_tube>=1.75,modules_+X4.0_tube>=1.75
+175050,rh_009,tight,450.0,check,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; tubes_port -Y ; bays_port +Y ; rails_port +X ; pins_port -Y ; no_kr20,,,
+175051,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175051,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175051,rh_002,loose,,written,rover_cell_v2,,,,
+175051,rh_003,nominal,,check,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; tube_height ; tubes_port -Y ; pins_port +Y deck ; bays_port +Y ; modules_port +X 4.0 ; no_kr20 ; mirror_x,,,
+175051,rh_004,nominal,,check,rover_cell_v2,lane_wider 4.0 ; joint_margin_more ; tubes_port -Y ; bays_port +Y ; rails_port -Y deck ; pins_port -X ; no_kr20 ; mirror_x,,,
+175051,rh_005,nominal,,check,rover_cell_v2,misalign_more ; joint_margin_more ; no_kr10 ; modules_port +X ; fewer_arms,,,
+175051,rh_006,nominal,,check,rover_cell_v2,lane_wider 4.0 ; misalign_more ; no_kr10 kr20 ; tubes_port -Y ; modules_port +X 4.0 ; rails_port +X beside modules,,,
+175051,rh_007,tight,450.0,check,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; tubes_port -Y ; bays_port +Y ; rails_port -Y deck ; pins_port -X ; no_kr20 ; mirror_x,,,
+175051,rh_008,tight,,none,rover_cell_v2,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; tube_height ; tubes_port -Y ; modules_port +X 4.0 ; rails_port +X beside modules ; pins_port -Y deck ; mirror_x,mirror_x of modules_port +X 4.0 (modules_port: +X wide built at the 4.0 m lane only),modules_+X_lane4.2,modules_+X_lane4.2
+175051,rh_009,tight,480.0,none,rover_cell_v2,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; tubes_port -Y ; modules_port +X 4.0 ; pins_port -Y deck,modules_port +X 4.0 (modules_port: +X wide built at the 4.0 m lane only),modules_+X_lane4.2,modules_+X_lane4.2
+175052,rh_000,loose,,written,rover_cell_v2,,,,
+175052,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175052,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175052,rh_003,nominal,,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; tube_height ; modules_port +X 4.0 ; rails_port -X ; pins_port +X ; no_kr20,rails_port -X ; pins_port +X,pins_+X + rails_-X,pins_+X + rails_-X
+175052,rh_004,nominal,,check,rover_cell_v2,lane_wider 4.0 ; clearance_more ; tubes_port -Y ; pins_port +Y deck ; bays_port +Y ; rails_port +X ; no_kr20,,,
+175052,rh_005,nominal,,check,rover_cell_v2,misalign_more ; clearance_more ; joint_margin_more ; tube_height ; tubes_port -Y ; modules_port +X ; pins_port -X,,,
+175052,rh_006,nominal,,check,rover_cell_v2,misalign_more ; joint_margin_more ; no_kr10 ; tube_height ; tubes_port -Y ; rails_port -Y deck ; pins_port -Y deck ; no_kr20 ; fewer_arms,,,
+175052,rh_007,tight,,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; tubes_port -Y ; modules_port -X ; pins_port -X ; no_kr20 ; mirror_x,"mirror_x of modules_port -X ; mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only + modules_-X,kr210_only + modules_-X
+175052,rh_008,tight,,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; no_kr10 kr20 ; tubes_port -Y ; pins_port +Y deck ; bays_port +Y ; modules_port +Y ; rails_port +X ; no_kr20,no_kr10 kr20 (no_kr10: the set allows neither a UR10e nor a KR 20),kr210_only,kr210_only
+175052,rh_009,tight,,check,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; tubes_port -Y ; pins_port +Y deck ; bays_port +Y ; modules_port +Y ; rails_port +X ; no_kr20 ; mirror_x,,,
+175053,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175053,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175053,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175053,rh_003,nominal,,check,rover_cell_v2,lane_wider 4.0 ; misalign_more ; joint_margin_more ; tube_height ; tubes_port -Y ; rails_port +X ; pins_port -X ; no_kr20 ; mirror_x,,,
+175053,rh_004,nominal,,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; tubes_port -Y ; bays_port +Y ; modules_port +X 4.0 ; rails_port -Y ; pins_port +X,pins_port +X,pins_+X,pins_+X
+175053,rh_005,nominal,,check,rover_cell_v2,misalign_more ; clearance_more ; joint_margin_more ; tube_height ; tubes_port -Y ; modules_port +X ; pins_port -X ; no_kr20 ; mirror_x,,,
+175053,rh_006,nominal,,none,rover_cell_v2,lane_wider 4.0 ; misalign_more ; joint_margin_more ; tubes_port -Y ; modules_port +X 4.0 ; rails_port -X ; pins_port -Y deck ; no_kr20,"rails_port -X ; no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only + rails_-X,kr210_only + rails_-X
+175053,rh_007,tight,450.0,none,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; modules_port +X 4.0 ; pins_port -Y deck ; no_kr20,"lane_wider 4.2 (lane_wider: at 4.2 m the tube's axis must be at 1.60 m, the set asks 1.75 to 2.05 m)",lane4.2_tube>=1.75,kr210_only + lane4.2_tube>=1.75 + modules_+X_lane4.2
+175053,rh_008,tight,,check,rover_cell_v2,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; bays_port +Y ; rails_port +X ; pins_port -X ; no_kr20,,,
+175053,rh_009,tight,450.0,check,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; tubes_port -Y ; bays_port +Y ; rails_port +X ; pins_port -Y ; no_kr20 ; mirror_x,,,
+175054,rh_000,loose,,written,rover_cell_v2,,,,
+175054,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175054,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175054,rh_003,nominal,,none,rover_cell_v2,misalign_more ; clearance_more ; joint_margin_more ; modules_port +X ; rails_port -X ; no_kr20 ; mirror_x,"mirror_x of rails_port -X ; mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only + rails_-X,kr210_only + rails_-X
+175054,rh_004,nominal,,check,rover_cell_v2,joint_margin_more ; no_kr10 ; tubes_port -Y ; pins_port +Y deck ; bays_port +Y ; modules_port +X,,,
+175054,rh_005,nominal,,check,rover_cell_v2,clearance_more ; no_kr10 ; tube_height ; tubes_port -Y ; pins_port -X ; no_kr20 ; fewer_arms,,,
+175054,rh_006,nominal,,check,rover_cell_v2,misalign_more ; clearance_more ; joint_margin_more ; bays_port +Y ; modules_port +X ; rails_port -Y ; pins_port -X ; mirror_x,,,
+175054,rh_007,tight,450.0,none,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; tube_height ; rails_port -Y deck ; pins_port -X ; no_kr20 ; fewer_arms,"no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175054,rh_008,tight,,check,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; no_kr10 ; bays_port +Y ; modules_port +X 4.0 ; rails_port +X beside modules ; pins_port -Y ; fewer_arms,,,
+175054,rh_009,tight,480.0,none,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; tube_height ; tubes_port -Y ; bays_port +Y ; modules_port +X 4.0 ; rails_port -Y ; pins_port -X ; no_kr20 ; mirror_x,mirror_x of modules_port +X 4.0 (modules_port: +X wide built at the 4.0 m lane only),modules_+X_lane4.2,modules_+X_lane4.2
+175055,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175055,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175055,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175055,rh_003,nominal,,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; modules_port -X ; rails_port +X ; pins_port -X ; no_kr20,"modules_port -X ; no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only + modules_-X,kr210_only + modules_-X
+175055,rh_004,nominal,,check,rover_cell_v2,clearance_more ; no_kr10 kr20 ; bays_port +Y ; modules_port +Y ; rails_port +Y deck ; pins_port -X,,,
+175055,rh_005,nominal,,none,rover_cell_v2,no_kr10 kr20 ; rails_port +X ; no_kr20,no_kr10 kr20 (no_kr10: the set allows neither a UR10e nor a KR 20),kr210_only,kr210_only
+175055,rh_006,nominal,,none,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; no_kr10 ; bays_port +Y ; modules_port +X 4.0 ; rails_port -X ; pins_port -Y,rails_port -X,rails_-X,rails_-X
+175055,rh_007,tight,480.0,check,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; no_kr10 ; modules_port +Y ; rails_port +Y deck ; pins_port -X ; no_kr20 ; fewer_arms,,,
+175055,rh_008,tight,,none,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; tubes_port -Y ; pins_port +Y deck ; bays_port +Y ; modules_port +X 4.0 ; rails_port +X beside modules ; no_kr20 ; mirror_x,mirror_x of modules_port +X 4.0 (modules_port: +X wide built at the 4.0 m lane only),modules_+X_lane4.2,modules_+X_lane4.2
+175055,rh_009,tight,450.0,none,rover_cell_v2,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; modules_port +X 4.0 ; rails_port -X ; pins_port -X ; no_kr20 ; mirror_x,"mirror_x of rails_port -X ; mirror_x of modules_port +X 4.0 (modules_port: +X wide built at the 4.0 m lane only) ; mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only + modules_+X_lane4.2 + rails_-X,kr210_only + modules_+X_lane4.2 + rails_-X
+175056,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175056,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175056,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175056,rh_003,nominal,,check,rover_cell_v2,clearance_more ; joint_margin_more ; no_kr10 kr20,,,
+175056,rh_004,nominal,,check,rover_cell_v2,misalign_more ; modules_port +Y ; rails_port +X ; pins_port -X ; no_kr20,,,
+175056,rh_005,nominal,,none,rover_cell_v2,clearance_more ; joint_margin_more ; tubes_port -Y ; pins_port +Y deck ; bays_port +Y ; modules_port -X ; rails_port +X ; no_kr20 ; mirror_x,"mirror_x of modules_port -X ; mirror_x of bays_port +Y (bays_port: only bays +Y with tubes +Y or -Y and pins not at +Y on the lane floor is built) ; mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",bays_+Y_pins_+Y_floor + kr210_only + modules_-X,bays_+Y_pins_+Y_floor + kr210_only + modules_-X
+175056,rh_006,nominal,,none,rover_cell_v2,misalign_more ; clearance_more ; joint_margin_more ; no_kr10 kr20 ; bays_port +Y ; modules_port +Y ; rails_port +Y deck ; pins_port -X ; no_kr20,no_kr10 kr20 (no_kr10: the set allows neither a UR10e nor a KR 20),kr210_only,kr210_only
+175056,rh_007,tight,450.0,check,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; tubes_port -Y ; modules_port +X 4.0 ; rails_port -Y ; pins_port -X ; mirror_x,,,
+175056,rh_008,tight,,check,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; no_kr10 ; tube_height ; tubes_port -Y ; bays_port +Y ; modules_port +X 4.0 ; rails_port +X beside modules ; pins_port -X,,,
+175056,rh_009,tight,450.0,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; modules_port +Y ; rails_port +X ; no_kr20,"no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175057,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175057,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175057,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175057,rh_003,nominal,,check,rover_cell_v2,lane_wider 4.0 ; joint_margin_more ; no_kr10 ; tubes_port -Y ; pins_port +Y deck ; bays_port +Y ; modules_port +X 4.0 ; no_kr20,,,
+175057,rh_004,nominal,,none,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; tubes_port -Y ; bays_port +Y ; modules_port +X 4.0 ; pins_port -Y ; no_kr20 ; mirror_x,"mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175057,rh_005,nominal,,check,rover_cell_v2,lane_wider 4.0 ; joint_margin_more ; no_kr10 kr20 ; tubes_port -Y ; bays_port +Y ; modules_port +Y ; rails_port -Y ; pins_port -Y,,,
+175057,rh_006,nominal,,none,rover_cell_v2,misalign_more ; joint_margin_more ; tube_height ; tubes_port -Y ; rails_port +X ; pins_port -X ; no_kr20 ; mirror_x,"mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175057,rh_007,tight,480.0,check,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; no_kr10 kr20 ; pins_port +Y deck ; bays_port +Y ; modules_port +Y ; rails_port +X ; fewer_arms,,,
+175057,rh_008,tight,,none,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; bays_port +Y ; modules_port +X 4.0 ; rails_port -X ; pins_port -X ; no_kr20 ; mirror_x,"mirror_x of rails_port -X ; mirror_x of modules_port +X 4.0 (modules_port: +X wide built at the 4.0 m lane only) ; mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only + modules_+X_lane4.2 + rails_-X,kr210_only + modules_+X_lane4.2 + rails_-X
+175057,rh_009,tight,,check,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; no_kr10 kr20 ; tubes_port -Y ; pins_port +Y deck ; bays_port +Y ; rails_port +X ; fewer_arms,,,
+175058,rh_000,loose,,written,rover_cell_v2,,,,
+175058,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175058,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175058,rh_003,nominal,,none,rover_cell_v2,misalign_more ; joint_margin_more ; tubes_port -Y ; modules_port +Y ; rails_port +X ; no_kr20 ; mirror_x,"mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175058,rh_004,nominal,,check,rover_cell_v2,clearance_more ; joint_margin_more ; tube_height ; bays_port +Y ; modules_port +Y ; rails_port -Y ; pins_port -Y,,,
+175058,rh_005,nominal,,check,rover_cell_v2,joint_margin_more ; pins_port +Y deck ; bays_port +Y ; modules_port +Y ; rails_port +X ; no_kr20 ; mirror_x,,,
+175058,rh_006,nominal,,none,rover_cell_v2,joint_margin_more ; tube_height ; modules_port +X ; rails_port +X beside modules ; pins_port +X ; no_kr20 ; mirror_x,"mirror_x of pins_port +X ; mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only + pins_+X,kr210_only + pins_+X
+175058,rh_007,tight,450.0,none,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; tubes_port -Y ; bays_port +Y ; modules_port +X 4.0 ; rails_port -X ; pins_port -Y ; no_kr20 ; fewer_arms,"rails_port -X ; no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only + rails_-X,kr210_only + rails_-X
+175058,rh_008,tight,450.0,none,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; tubes_port -Y ; modules_port +X 4.0 ; pins_port -Y deck ; mirror_x,"mirror_x of lane_wider 4.2 (lane_wider: at 4.2 m the tube's axis must be at 1.60 m, the set asks 1.75 to 2.05 m)",lane4.2_tube>=1.75,lane4.2_tube>=1.75 + modules_-X
+175058,rh_009,tight,480.0,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; tube_height ; modules_port +Y ; rails_port +X ; pins_port -Y deck ; no_kr20 ; fewer_arms,"no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175059,rh_000,loose,,written,rover_cell_v2,,,,
+175059,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175059,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175059,rh_003,nominal,,check,rover_cell_v2,clearance_more ; joint_margin_more ; tubes_port -Y ; modules_port +Y ; rails_port +X ; no_kr20 ; mirror_x,,,
+175059,rh_004,nominal,,none,rover_cell_v2,lane_wider 4.0 ; joint_margin_more ; no_kr10 kr20 ; tubes_port -Y ; modules_port +X 4.0 ; rails_port -X ; pins_port -X ; no_kr20,"rails_port -X ; no_kr10 kr20 (no_kr10: the set allows neither a UR10e nor a KR 20) ; no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only + rails_-X,kr210_only + rails_-X
+175059,rh_005,nominal,,none,rover_cell_v2,lane_wider 4.0 ; joint_margin_more ; tubes_port -Y ; bays_port +Y ; modules_port +Y ; rails_port +Y deck ; pins_port -X ; no_kr20 ; mirror_x,"mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175059,rh_006,nominal,,none,rover_cell_v2,joint_margin_more ; tubes_port -Y ; bays_port +Y ; modules_port +Y ; rails_port -Y ; pins_port -X ; no_kr20 ; mirror_x,"mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175059,rh_007,tight,480.0,none,rover_cell_v2,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; tubes_port -Y ; bays_port +Y ; rails_port +X ; pins_port -X ; no_kr20 ; mirror_x,"mirror_x of lane_wider 4.2 (lane_wider: at 4.2 m the tube's axis must be at 1.60 m, the set asks 1.75 to 2.05 m)",lane4.2_tube>=1.75,kr210_only + lane4.2_tube>=1.75
+175059,rh_008,tight,450.0,check,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; tubes_port -Y ; bays_port +Y ; rails_port -Y deck ; pins_port -X ; mirror_x,,,
+175059,rh_009,tight,480.0,check,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; no_kr10 kr20 ; tube_height ; tubes_port -Y ; bays_port +Y ; modules_port +X 4.0 ; rails_port +X beside modules ; pins_port -Y,,,
+175060,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175060,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175060,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175060,rh_003,nominal,,check,rover_cell_v2,lane_wider 4.0 ; joint_margin_more ; pins_port +Y deck ; bays_port +Y ; modules_port +X 4.0 ; rails_port -Y ; mirror_x,,,
+175060,rh_004,nominal,,none,rover_cell_v2,misalign_more ; clearance_more ; joint_margin_more ; tube_height ; tubes_port -Y ; modules_port +Y ; rails_port +Y deck ; pins_port -X ; no_kr20 ; mirror_x,"mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175060,rh_005,nominal,,check,rover_cell_v2,clearance_more ; pins_port +Y deck ; bays_port +Y ; modules_port +X ; rails_port +X beside modules ; no_kr20 ; mirror_x,,,
+175060,rh_006,nominal,,none,rover_cell_v2,misalign_more ; clearance_more ; no_kr10 kr20 ; tube_height ; bays_port +Y ; modules_port +Y ; rails_port -X ; pins_port -X,rails_port -X,rails_-X,rails_-X
+175060,rh_007,tight,450.0,none,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; no_kr10 ; tubes_port -Y ; modules_port -X ; rails_port +X ; pins_port -Y deck ; no_kr20,"modules_port -X ; lane_wider 4.2 (lane_wider: at 4.2 m the tube's axis must be at 1.60 m, the set asks 1.75 to 2.05 m)",lane4.2_tube>=1.75 + modules_-X,lane4.2_tube>=1.75 + modules_-X
+175060,rh_008,tight,450.0,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; tube_height ; tubes_port -Y ; bays_port +Y ; modules_port -X ; pins_port -X ; fewer_arms,modules_port -X,modules_-X,modules_-X
+175060,rh_009,tight,480.0,check,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; modules_port +X 4.0 ; pins_port -X ; mirror_x,,,
+175061,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175061,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175061,rh_002,loose,,written,rover_cell_v2,,,,
+175061,rh_003,nominal,,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; modules_port -X ; rails_port +X ; pins_port -X ; mirror_x,mirror_x of modules_port -X,modules_-X,modules_-X
+175061,rh_004,nominal,,check,rover_cell_v2,lane_wider 4.0 ; joint_margin_more ; no_kr10 ; tubes_port -Y ; rails_port -Y deck ; pins_port -Y deck ; no_kr20,,,
+175061,rh_005,nominal,,none,rover_cell_v2,lane_wider 4.0 ; joint_margin_more ; bays_port +Y ; modules_port +X 4.0 ; rails_port +X beside modules ; pins_port +X ; fewer_arms,pins_port +X,pins_+X,pins_+X
+175061,rh_006,nominal,,check,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; no_kr10 ; tubes_port -Y ; modules_port +Y ; rails_port +Y deck ; pins_port -Y deck ; no_kr20,,,
+175061,rh_007,tight,,none,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; pins_port +Y deck ; bays_port +Y ; rails_port +X ; no_kr20,"no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175061,rh_008,tight,480.0,none,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; no_kr10 ; tubes_port -Y ; modules_port -X ; rails_port +X,modules_port -X,modules_-X,modules_-X
+175061,rh_009,tight,450.0,check,rover_cell_v2,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; bays_port +Y ; rails_port +X ; pins_port -Y,,,
+175062,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175062,rh_001,loose,,written,rover_cell_v2,,,,
+175062,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175062,rh_003,nominal,,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; tubes_port -Y ; bays_port +Y ; modules_port +X 4.0 ; rails_port +X beside modules ; pins_port +X ; mirror_x,mirror_x of pins_port +X,pins_+X,pins_+X
+175062,rh_004,nominal,,check,rover_cell_v2,tube_height ; tubes_port -Y ; modules_port +X ; pins_port -X ; mirror_x,,,
+175062,rh_005,nominal,,check,rover_cell_v2,lane_wider 4.0 ; joint_margin_more ; no_kr10 kr20 ; tubes_port -Y ; pins_port +Y deck ; bays_port +Y ; modules_port +X 4.0,,,
+175062,rh_006,nominal,,check,rover_cell_v2,pins_port +Y deck ; bays_port +Y ; rails_port +X ; no_kr20 ; mirror_x,,,
+175062,rh_007,tight,,check,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; no_kr10 kr20 ; bays_port +Y ; rails_port +X ; pins_port -X,,,
+175062,rh_008,tight,450.0,check,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; pins_port -X ; no_kr20 ; mirror_x,,,
+175062,rh_009,tight,,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; tubes_port -Y ; pins_port +Y deck ; bays_port +Y ; modules_port +X 4.0 ; rails_port -X ; fewer_arms,rails_port -X ; bays_port +Y (bays_port: only bays +Y with tubes +Y or -Y and pins not at +Y on the lane floor is built),bays_+Y_pins_+Y_floor + rails_-X,bays_+Y_pins_+Y_floor + rails_-X
+175063,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175063,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175063,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175063,rh_003,nominal,,check,rover_cell_v2,clearance_more ; joint_margin_more ; modules_port +Y ; rails_port -Y ; pins_port -Y deck,,,
+175063,rh_004,nominal,,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; no_kr10 ; tubes_port -Y ; bays_port +Y ; modules_port +X 4.0 ; rails_port -X ; pins_port -Y,rails_port -X,rails_-X,rails_-X
+175063,rh_005,nominal,,none,rover_cell_v2,misalign_more ; clearance_more ; joint_margin_more ; no_kr10 kr20 ; tubes_port -Y ; modules_port +X ; rails_port -X ; pins_port -Y deck,rails_port -X,rails_-X,rails_-X
+175063,rh_006,nominal,,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; no_kr10 ; tubes_port -Y ; bays_port +Y ; modules_port +X 4.0 ; rails_port +X beside modules ; pins_port +X ; no_kr20,pins_port +X,pins_+X,pins_+X
+175063,rh_007,tight,480.0,check,rover_cell_v2,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; no_kr10 ; tube_height ; bays_port +Y ; rails_port +X ; pins_port -Y ; no_kr20 ; fewer_arms,,,
+175063,rh_008,tight,450.0,none,rover_cell_v2,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; tubes_port -Y ; bays_port +Y ; modules_port +Y ; rails_port -X ; pins_port -X ; no_kr20 ; mirror_x,"mirror_x of rails_port -X ; mirror_x of lane_wider 4.2 (lane_wider: at 4.2 m the tube's axis must be at 1.60 m, the set asks 1.75 to 2.05 m) ; mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only + lane4.2_tube>=1.75 + rails_-X,kr210_only + lane4.2_tube>=1.75 + rails_-X
+175063,rh_009,tight,480.0,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; no_kr10 kr20 ; modules_port +Y ; rails_port +X ; pins_port +X,pins_port +X,pins_+X,pins_+X
+175064,rh_000,loose,,written,rover_cell_v2,,,,
+175064,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175064,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175064,rh_003,nominal,,check,rover_cell_v2,no_kr10 ; tubes_port -Y ; bays_port +Y ; modules_port +X ; rails_port -Y ; pins_port -Y,,,
+175064,rh_004,nominal,,none,rover_cell_v2,clearance_more ; modules_port -X ; rails_port +X ; pins_port +X ; no_kr20,modules_port -X ; pins_port +X,modules_-X + pins_+X,modules_-X + pins_+X
+175064,rh_005,nominal,,none,rover_cell_v2,tubes_port -Y ; bays_port +Y ; modules_port +X ; rails_port +X beside modules ; pins_port +X ; no_kr20 ; mirror_x,mirror_x of pins_port +X,pins_+X,pins_+X
+175064,rh_006,nominal,,none,rover_cell_v2,lane_wider 4.0 ; tubes_port -Y ; bays_port +Y ; modules_port +X 4.0 ; rails_port +X beside modules ; pins_port -X ; no_kr20 ; mirror_x,"mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175064,rh_007,tight,,none,rover_cell_v2,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; tube_height ; modules_port -X ; rails_port +X ; pins_port -X ; no_kr20 ; mirror_x,mirror_x of modules_port -X ; mirror_x of no_kr20 (no_kr20: UR10e pin arms with pins -X need the deck nests of pins_port -X),modules_-X + ur10e_pins_-X_no_kr20,modules_-X + ur10e_pins_-X_no_kr20
+175064,rh_008,tight,,check,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; tubes_port -Y ; modules_port +X 4.0 ; rails_port -Y ; pins_port -Y deck ; no_kr20 ; mirror_x,,,
+175064,rh_009,tight,,none,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; no_kr10 kr20 ; tube_height ; tubes_port -Y ; modules_port +X 4.0 ; rails_port -Y ; no_kr20 ; fewer_arms,no_kr10 kr20 (no_kr10: the set allows neither a UR10e nor a KR 20),kr210_only,kr210_only + modules_+X_lane4.2
+175065,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175065,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175065,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175065,rh_003,nominal,,check,rover_cell_v2,misalign_more ; clearance_more ; joint_margin_more ; tubes_port -Y ; rails_port +X ; pins_port -X ; no_kr20 ; mirror_x,,,
+175065,rh_004,nominal,,check,rover_cell_v2,joint_margin_more ; tube_height ; tubes_port -Y ; modules_port +Y ; rails_port -Y ; pins_port -X ; mirror_x,,,
+175065,rh_005,nominal,,check,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; tubes_port -Y ; modules_port +X 4.0 ; pins_port -Y deck ; mirror_x,,,
+175065,rh_006,nominal,,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; tube_height ; tubes_port -Y ; pins_port +Y deck ; bays_port +Y ; modules_port -X ; rails_port +X ; no_kr20,modules_port -X ; bays_port +Y (bays_port: only bays +Y with tubes +Y or -Y and pins not at +Y on the lane floor is built),bays_+Y_pins_+Y_floor + modules_-X,bays_+Y_pins_+Y_floor + modules_-X
+175065,rh_007,tight,480.0,none,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; modules_port +X 4.0 ; no_kr20 ; mirror_x,"mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175065,rh_008,tight,450.0,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; tubes_port -Y ; bays_port +Y ; modules_port +X 4.0 ; pins_port -X ; no_kr20 ; mirror_x,"mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175065,rh_009,tight,,none,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; bays_port +Y ; rails_port +X ; pins_port -Y ; no_kr20 ; fewer_arms,"no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175066,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175066,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175066,rh_002,loose,,written,rover_cell_v2,,,,
+175066,rh_003,nominal,,none,rover_cell_v2,misalign_more ; joint_margin_more ; no_kr10 kr20 ; modules_port +X ; pins_port +X,pins_port +X,pins_+X,pins_+X
+175066,rh_004,nominal,,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; tube_height ; tubes_port -Y ; bays_port +Y ; pins_port -X ; no_kr20 ; mirror_x,"mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175066,rh_005,nominal,,none,rover_cell_v2,joint_margin_more ; rails_port +X ; pins_port +X,pins_port +X,pins_+X,pins_+X
+175066,rh_006,nominal,,none,rover_cell_v2,bays_port +Y ; modules_port +Y ; rails_port +X ; pins_port -Y ; no_kr20 ; mirror_x,"mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175066,rh_007,tight,480.0,none,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; tube_height ; bays_port +Y ; modules_port -X ; rails_port +X ; pins_port -X ; no_kr20 ; fewer_arms,"modules_port -X ; no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only + modules_-X,kr210_only + modules_-X
+175066,rh_008,tight,450.0,check,rover_cell_v2,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; rails_port -Y deck ; no_kr20,,,
+175066,rh_009,tight,450.0,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; tubes_port -Y ; pins_port +Y deck ; bays_port +Y ; modules_port +X 4.0 ; rails_port -Y ; no_kr20 ; mirror_x,"mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175067,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175067,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175067,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175067,rh_003,nominal,,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; tube_height ; bays_port +Y ; modules_port +Y ; rails_port +X ; pins_port -Y ; no_kr20 ; mirror_x,"mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175067,rh_004,nominal,,check,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; tube_height ; bays_port +Y ; modules_port +X 4.0 ; rails_port +X beside modules ; pins_port -X ; mirror_x,,,
+175067,rh_005,nominal,,check,rover_cell_v2,lane_wider 4.0 ; misalign_more ; joint_margin_more ; no_kr10 kr20 ; tube_height ; tubes_port -Y ; rails_port -Y deck ; fewer_arms,,,
+175067,rh_006,nominal,,check,rover_cell_v2,lane_wider 4.0 ; tube_height ; tubes_port -Y ; bays_port +Y ; pins_port -X ; no_kr20,,,
+175067,rh_007,tight,450.0,none,rover_cell_v2,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; tubes_port -Y ; bays_port +Y ; modules_port +X 4.0 ; rails_port +X beside modules ; pins_port -Y,"lane_wider 4.2 (lane_wider: at 4.2 m the tube's axis must be at 1.60 m, the set asks 1.75 to 2.05 m)",lane4.2_tube>=1.75,lane4.2_tube>=1.75 + modules_+X_lane4.2
+175067,rh_008,tight,450.0,none,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; pins_port +Y deck ; bays_port +Y ; modules_port +X 4.0 ; rails_port -X ; no_kr20 ; mirror_x,"mirror_x of rails_port -X ; mirror_x of bays_port +Y (bays_port: only bays +Y with tubes +Y or -Y and pins not at +Y on the lane floor is built) ; mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",bays_+Y_pins_+Y_floor + kr210_only + rails_-X,bays_+Y_pins_+Y_floor + kr210_only + rails_-X
+175067,rh_009,tight,,none,rover_cell_v2,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; no_kr10 ; bays_port +Y ; modules_port +X 4.0 ; rails_port +X beside modules ; pins_port -Y ; fewer_arms,"lane_wider 4.2 (lane_wider: at 4.2 m the tube's axis must be at 1.60 m, the set asks 1.75 to 2.05 m)",lane4.2_tube>=1.75,lane4.2_tube>=1.75 + modules_+X_lane4.2
+175068,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175068,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175068,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175068,rh_003,nominal,,none,rover_cell_v2,misalign_more ; joint_margin_more ; no_kr10 ; modules_port +X ; rails_port +X beside modules ; pins_port +X,pins_port +X,pins_+X,pins_+X
+175068,rh_004,nominal,,check,rover_cell_v2,lane_wider 4.0 ; pins_port +Y deck ; bays_port +Y ; rails_port -Y deck,,,
+175068,rh_005,nominal,,check,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; modules_port +X 4.0 ; mirror_x,,,
+175068,rh_006,nominal,,none,rover_cell_v2,clearance_more ; no_kr10 ; tube_height ; tubes_port -Y ; bays_port +Y ; modules_port -X ; rails_port +X ; pins_port -Y,modules_port -X,modules_-X,modules_-X
+175068,rh_007,tight,480.0,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; no_kr10 ; tubes_port -Y ; modules_port +Y ; rails_port -X ; pins_port -X ; fewer_arms,rails_port -X,rails_-X,rails_-X
+175068,rh_008,tight,480.0,none,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; modules_port -X ; rails_port +X ; pins_port -Y deck ; no_kr20 ; mirror_x,"mirror_x of modules_port -X ; mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only + modules_-X,kr210_only + modules_-X
+175068,rh_009,tight,480.0,none,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; tubes_port -Y ; modules_port -X ; rails_port +X ; pins_port -X ; mirror_x,mirror_x of modules_port -X,modules_-X,modules_-X
+175069,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175069,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175069,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175069,rh_003,nominal,,check,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; tube_height ; rails_port +X ; pins_port -X ; mirror_x,,,
+175069,rh_004,nominal,,none,rover_cell_v2,lane_wider 4.0 ; tube_height ; rails_port +X ; pins_port +X ; no_kr20 ; mirror_x,mirror_x of pins_port +X,pins_+X,pins_+X
+175069,rh_005,nominal,,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; tubes_port -Y ; modules_port -X ; rails_port -Y ; pins_port -X,modules_port -X,modules_-X,modules_-X
+175069,rh_006,nominal,,none,rover_cell_v2,lane_wider 4.0 ; joint_margin_more ; no_kr10 kr20 ; tubes_port -Y ; bays_port +Y ; modules_port +X 4.0 ; pins_port -Y ; no_kr20,no_kr10 kr20 (no_kr10: the set allows neither a UR10e nor a KR 20),kr210_only,kr210_only
+175069,rh_007,tight,480.0,check,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; modules_port +Y ; rails_port -Y ; pins_port -X ; mirror_x,,,
+175069,rh_008,tight,,none,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; no_kr10 ; tubes_port -Y ; bays_port +Y ; modules_port -X ; rails_port +X ; pins_port -Y,modules_port -X,modules_-X,modules_-X
+175069,rh_009,tight,450.0,none,rover_cell_v2,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; tube_height ; modules_port +X 4.0 ; rails_port -X ; pins_port -X,rails_port -X ; modules_port +X 4.0 (modules_port: +X wide built at the 4.0 m lane only),modules_+X_lane4.2 + rails_-X,modules_+X_lane4.2 + rails_-X
+175070,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175070,rh_001,loose,,written,rover_cell_v2,,,,
+175070,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175070,rh_003,nominal,,check,rover_cell_v2,lane_wider 4.0 ; clearance_more ; tubes_port -Y ; bays_port +Y ; modules_port +Y ; rails_port +X ; pins_port -Y ; no_kr20,,,
+175070,rh_004,nominal,,none,rover_cell_v2,clearance_more ; joint_margin_more ; bays_port +Y ; modules_port +X ; rails_port -X ; pins_port -X,rails_port -X,rails_-X,rails_-X
+175070,rh_005,nominal,,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; modules_port -X ; rails_port +X ; no_kr20 ; fewer_arms,"modules_port -X ; no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only + modules_-X,kr210_only + modules_-X
+175070,rh_006,nominal,,check,rover_cell_v2,lane_wider 4.0 ; bays_port +Y ; pins_port -X ; mirror_x,,,
+175070,rh_007,tight,480.0,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; tubes_port -Y ; modules_port +X 4.0 ; rails_port +X beside modules ; no_kr20 ; mirror_x,"mirror_x of modules_port +X 4.0 (modules_port: +X at 4.0 m needs the tube at 1.60 m, the set asks 1.75 to 2.05 m)",modules_+X4.0_tube>=1.75,modules_+X4.0_tube>=1.75
+175070,rh_008,tight,480.0,none,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; bays_port +Y ; modules_port +X 4.0 ; rails_port +X beside modules ; pins_port -Y ; mirror_x,"mirror_x of lane_wider 4.2 (lane_wider: at 4.2 m the tube's axis must be at 1.60 m, the set asks 1.75 to 2.05 m)",lane4.2_tube>=1.75,lane4.2_tube>=1.75 + modules_+X_lane4.2
+175070,rh_009,tight,,none,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; tubes_port -Y ; bays_port +Y ; pins_port -X ; no_kr20,"lane_wider 4.2 (lane_wider: at 4.2 m the tube's axis must be at 1.60 m, the set asks 1.75 to 2.05 m)",lane4.2_tube>=1.75,kr210_only + lane4.2_tube>=1.75
+175071,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175071,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175071,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175071,rh_003,nominal,,check,rover_cell_v2,misalign_more ; clearance_more ; joint_margin_more ; no_kr10 ; tube_height ; tubes_port -Y ; pins_port +Y deck ; bays_port +Y ; no_kr20,,,
+175071,rh_004,nominal,,check,rover_cell_v2,lane_wider 4.0 ; misalign_more ; joint_margin_more ; tube_height ; tubes_port -Y ; rails_port +X ; pins_port -X ; mirror_x,,,
+175071,rh_005,nominal,,check,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; tubes_port -Y ; modules_port +X 4.0 ; rails_port +X beside modules ; mirror_x,,,
+175071,rh_006,nominal,,none,rover_cell_v2,lane_wider 4.0 ; joint_margin_more ; bays_port +Y ; modules_port +X 4.0 ; rails_port -Y ; pins_port +X ; no_kr20 ; mirror_x,mirror_x of pins_port +X,pins_+X,pins_+X
+175071,rh_007,tight,450.0,check,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; tube_height ; pins_port +Y deck ; bays_port +Y ; modules_port +X 4.0 ; rails_port -Y ; mirror_x,,,
+175071,rh_008,tight,450.0,none,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; no_kr10 ; tubes_port -Y ; modules_port +X 4.0 ; rails_port -X ; pins_port -X,rails_port -X ; modules_port +X 4.0 (modules_port: +X wide built at the 4.0 m lane only),modules_+X_lane4.2 + rails_-X,modules_+X_lane4.2 + rails_-X
+175071,rh_009,tight,,none,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; tube_height ; tubes_port -Y ; modules_port +X 4.0 ; no_kr20 ; fewer_arms,modules_port +X 4.0 (modules_port: +X wide built at the 4.0 m lane only),modules_+X_lane4.2,modules_+X_lane4.2
+175072,rh_000,loose,,written,rover_cell_v2,,,,
+175072,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175072,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175072,rh_003,nominal,,check,rover_cell_v2,lane_wider 4.0 ; clearance_more ; bays_port +Y ; rails_port -Y deck ; pins_port -Y ; no_kr20,,,
+175072,rh_004,nominal,,check,rover_cell_v2,misalign_more ; joint_margin_more ; no_kr10 kr20 ; tubes_port -Y ; pins_port +Y deck ; bays_port +Y ; modules_port +X,,,
+175072,rh_005,nominal,,none,rover_cell_v2,lane_wider 4.0 ; joint_margin_more ; modules_port -X ; rails_port +X ; pins_port -Y deck,modules_port -X,modules_-X,modules_-X
+175072,rh_006,nominal,,check,rover_cell_v2,lane_wider 4.0 ; joint_margin_more ; bays_port +Y ; modules_port +Y ; rails_port +Y deck ; pins_port -X ; no_kr20 ; mirror_x,,,
+175072,rh_007,tight,480.0,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; no_kr10 kr20 ; modules_port -X ; rails_port +X ; fewer_arms,modules_port -X,modules_-X,modules_-X
+175072,rh_008,tight,,none,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; no_kr10 kr20 ; tubes_port -Y ; modules_port +X 4.0 ; rails_port +X beside modules ; pins_port -Y deck ; fewer_arms,modules_port +X 4.0 (modules_port: +X wide built at the 4.0 m lane only),modules_+X_lane4.2,modules_+X_lane4.2
+175072,rh_009,tight,,check,rover_cell_v2,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; no_kr10 kr20 ; tube_height ; rails_port -Y deck ; pins_port -X,,,
+175073,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175073,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175073,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175073,rh_003,nominal,,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; tube_height ; tubes_port -Y ; pins_port +Y deck ; bays_port +Y ; rails_port -Y deck ; no_kr20 ; fewer_arms,"no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175073,rh_004,nominal,,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; modules_port +Y ; rails_port +X ; pins_port +X ; no_kr20 ; mirror_x,mirror_x of pins_port +X,pins_+X,pins_+X
+175073,rh_005,nominal,,none,rover_cell_v2,lane_wider 4.0 ; joint_margin_more ; tube_height ; tubes_port -Y ; bays_port +Y ; rails_port +X ; pins_port -Y ; no_kr20 ; mirror_x,"mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175073,rh_006,nominal,,none,rover_cell_v2,tube_height ; modules_port +X ; pins_port +X ; no_kr20 ; mirror_x,mirror_x of pins_port +X,pins_+X,pins_+X
+175073,rh_007,tight,480.0,check,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; no_kr10 ; tubes_port -Y ; pins_port -X ; no_kr20,,,
+175073,rh_008,tight,450.0,check,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; no_kr10 kr20 ; tubes_port -Y ; modules_port +Y ; rails_port +X ; pins_port -Y deck,,,
+175073,rh_009,tight,480.0,check,rover_cell_v2,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; tubes_port -Y ; bays_port +Y ; rails_port +X ; pins_port -X ; mirror_x,,,
+175074,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175074,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175074,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175074,rh_003,nominal,,check,rover_cell_v2,tubes_port -Y ; modules_port +Y ; rails_port -Y ; pins_port -X ; mirror_x,,,
+175074,rh_004,nominal,,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; tube_height ; tubes_port -Y ; bays_port +Y ; modules_port +Y ; rails_port +X ; pins_port -Y ; no_kr20 ; fewer_arms,"no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175074,rh_005,nominal,,check,rover_cell_v2,misalign_more ; clearance_more ; joint_margin_more ; tubes_port -Y ; rails_port -Y deck ; pins_port -Y deck ; no_kr20,,,
+175074,rh_006,nominal,,check,rover_cell_v2,lane_wider 4.0 ; tube_height ; modules_port +Y ; rails_port -Y ; pins_port -X ; mirror_x,,,
+175074,rh_007,tight,480.0,check,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; modules_port +X 4.0 ; rails_port +X beside modules ; pins_port -X ; mirror_x,,,
+175074,rh_008,tight,,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; no_kr10 ; modules_port -X ; rails_port +X ; pins_port +X ; fewer_arms,modules_port -X ; pins_port +X,modules_-X + pins_+X,modules_-X + pins_+X
+175074,rh_009,tight,480.0,check,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; tube_height ; tubes_port -Y ; bays_port +Y ; rails_port +X ; pins_port -Y ; mirror_x,,,
+175075,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175075,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175075,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175075,rh_003,nominal,,none,rover_cell_v2,lane_wider 4.0 ; joint_margin_more ; tubes_port -Y ; modules_port -X ; rails_port +X,modules_port -X,modules_-X,modules_-X
+175075,rh_004,nominal,,none,rover_cell_v2,lane_wider 4.0 ; no_kr10 kr20 ; modules_port +X 4.0 ; rails_port -Y ; no_kr20,no_kr10 kr20 (no_kr10: the set allows neither a UR10e nor a KR 20),kr210_only,kr210_only
+175075,rh_005,nominal,,none,rover_cell_v2,lane_wider 4.0 ; misalign_more ; joint_margin_more ; modules_port +X 4.0 ; rails_port -X ; pins_port -Y deck ; no_kr20,"rails_port -X ; no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only + rails_-X,kr210_only + rails_-X
+175075,rh_006,nominal,,check,rover_cell_v2,misalign_more ; clearance_more ; joint_margin_more ; no_kr10 ; tubes_port -Y ; pins_port +Y deck ; bays_port +Y ; modules_port +X ; rails_port +X beside modules ; no_kr20 ; fewer_arms,,,
+175075,rh_007,tight,,check,rover_cell_v2,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; tube_height ; pins_port +Y deck ; bays_port +Y ; modules_port +Y ; rails_port +X ; fewer_arms,,,
+175075,rh_008,tight,,check,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; rails_port +X ; mirror_x,,,
+175075,rh_009,tight,,none,rover_cell_v2,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; pins_port +Y deck ; bays_port +Y ; rails_port -Y deck ; fewer_arms,"lane_wider 4.2 (lane_wider: at 4.2 m the tube's axis must be at 1.60 m, the set asks 1.75 to 2.05 m)",lane4.2_tube>=1.75,lane4.2_tube>=1.75
+175076,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175076,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175076,rh_002,loose,,written,rover_cell_v2,,,,
+175076,rh_003,nominal,,none,rover_cell_v2,lane_wider 4.0 ; joint_margin_more ; modules_port +X 4.0 ; rails_port +X beside modules ; pins_port +X ; no_kr20,pins_port +X,pins_+X,pins_+X
+175076,rh_004,nominal,,check,rover_cell_v2,clearance_more ; joint_margin_more ; no_kr10 ; tubes_port -Y ; pins_port +Y deck ; bays_port +Y ; modules_port +X,,,
+175076,rh_005,nominal,,check,rover_cell_v2,misalign_more ; joint_margin_more ; tubes_port -Y ; bays_port +Y ; pins_port -X,,,
+175076,rh_006,nominal,,check,rover_cell_v2,lane_wider 4.0 ; joint_margin_more ; tube_height ; tubes_port -Y ; modules_port +X 4.0 ; pins_port -X ; mirror_x,,,
+175076,rh_007,tight,450.0,none,rover_cell_v2,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; tube_height ; bays_port +Y ; modules_port +Y ; rails_port +Y deck ; pins_port -X ; no_kr20 ; fewer_arms,"no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175076,rh_008,tight,450.0,check,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; tubes_port -Y ; pins_port +Y deck ; bays_port +Y ; rails_port +X ; mirror_x,,,
+175076,rh_009,tight,,none,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; no_kr10 ; tubes_port -Y ; bays_port +Y ; modules_port +X 4.0 ; rails_port -Y ; pins_port -Y,modules_port +X 4.0 (modules_port: +X wide built at the 4.0 m lane only),modules_+X_lane4.2,modules_+X_lane4.2
+175077,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175077,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175077,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175077,rh_003,nominal,,check,rover_cell_v2,lane_wider 4.0 ; misalign_more ; joint_margin_more ; tubes_port -Y ; modules_port +X 4.0 ; rails_port +X beside modules ; no_kr20 ; mirror_x,,,
+175077,rh_004,nominal,,check,rover_cell_v2,lane_wider 4.0 ; tube_height ; modules_port +Y ; rails_port +X ; pins_port -X ; no_kr20 ; mirror_x,,,
+175077,rh_005,nominal,,check,rover_cell_v2,joint_margin_more ; bays_port +Y ; modules_port +X ; rails_port +X beside modules ; pins_port -Y ; mirror_x,,,
+175077,rh_006,nominal,,none,rover_cell_v2,misalign_more ; joint_margin_more ; tubes_port -Y ; pins_port +Y deck ; bays_port +Y ; no_kr20,"no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175077,rh_007,tight,,none,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; no_kr10 kr20 ; tube_height ; modules_port +Y ; rails_port +Y deck ; pins_port -X ; no_kr20,no_kr10 kr20 (no_kr10: the set allows neither a UR10e nor a KR 20),kr210_only,kr210_only
+175077,rh_008,tight,450.0,check,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; no_kr10 kr20 ; tube_height ; modules_port +Y ; rails_port -Y,,,
+175077,rh_009,tight,,none,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; pins_port +Y deck ; bays_port +Y ; rails_port +X ; no_kr20 ; mirror_x,"mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175078,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175078,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175078,rh_002,loose,,written,rover_cell_v2,,,,
+175078,rh_003,nominal,,none,rover_cell_v2,lane_wider 4.0 ; joint_margin_more ; tubes_port -Y ; bays_port +Y ; modules_port +X 4.0 ; rails_port +X beside modules ; pins_port +X ; mirror_x,mirror_x of pins_port +X,pins_+X,pins_+X
+175078,rh_004,nominal,,check,rover_cell_v2,misalign_more ; tubes_port -Y ; modules_port +Y ; rails_port +X ; mirror_x,,,
+175078,rh_005,nominal,,none,rover_cell_v2,misalign_more ; clearance_more ; no_kr10 kr20 ; tubes_port -Y ; bays_port +Y ; modules_port +Y ; rails_port +Y deck ; pins_port -X ; no_kr20,no_kr10 kr20 (no_kr10: the set allows neither a UR10e nor a KR 20),kr210_only,kr210_only
+175078,rh_006,nominal,,none,rover_cell_v2,tubes_port -Y ; bays_port +Y ; rails_port -X ; pins_port -X,rails_port -X,rails_-X,rails_-X
+175078,rh_007,tight,480.0,none,rover_cell_v2,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; bays_port +Y ; modules_port +X 4.0 ; rails_port -Y ; pins_port -X ; mirror_x,"mirror_x of lane_wider 4.2 (lane_wider: at 4.2 m the tube's axis must be at 1.60 m, the set asks 1.75 to 2.05 m)",lane4.2_tube>=1.75,lane4.2_tube>=1.75 + modules_+X_lane4.2
+175078,rh_008,tight,480.0,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; tube_height ; tubes_port -Y ; bays_port +Y ; modules_port +X 4.0 ; rails_port -X ; pins_port -X ; fewer_arms,rails_port -X,rails_-X,rails_-X
+175078,rh_009,tight,480.0,check,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; tubes_port -Y ; modules_port +Y ; rails_port +X ; pins_port -Y deck ; no_kr20 ; mirror_x,,,
+175079,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175079,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175079,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175079,rh_003,nominal,,check,rover_cell_v2,clearance_more ; tube_height ; tubes_port -Y ; bays_port +Y ; modules_port +X ; rails_port +X beside modules ; pins_port -Y ; mirror_x,,,
+175079,rh_004,nominal,,check,rover_cell_v2,lane_wider 4.0 ; no_kr10 ; tubes_port -Y ; bays_port +Y ; modules_port +X 4.0 ; rails_port +X beside modules ; pins_port -X ; fewer_arms,,,
+175079,rh_005,nominal,,check,rover_cell_v2,lane_wider 4.0 ; misalign_more ; joint_margin_more ; tube_height ; tubes_port -Y ; pins_port -X ; mirror_x,,,
+175079,rh_006,nominal,,check,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; tube_height ; modules_port +X 4.0 ; rails_port -Y ; pins_port -X ; mirror_x,,,
+175079,rh_007,tight,,check,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; tube_height ; tubes_port -Y ; bays_port +Y ; modules_port +Y ; rails_port +X ; pins_port -X ; no_kr20 ; mirror_x,,,
+175079,rh_008,tight,450.0,none,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; no_kr10 ; modules_port +X 4.0 ; rails_port -Y ; no_kr20,"modules_port +X 4.0 (modules_port: +X at 4.0 m needs the tube at 1.60 m, the set asks 1.75 to 2.05 m)",modules_+X4.0_tube>=1.75,modules_+X4.0_tube>=1.75
+175079,rh_009,tight,,none,rover_cell_v2,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; no_kr10 ; pins_port +Y deck ; bays_port +Y ; modules_port +X 4.0 ; rails_port +X beside modules,"lane_wider 4.2 (lane_wider: at 4.2 m the tube's axis must be at 1.60 m, the set asks 1.75 to 2.05 m)",lane4.2_tube>=1.75,lane4.2_tube>=1.75 + modules_+X_lane4.2
+175080,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175080,rh_001,loose,,written,rover_cell_v2,,,,
+175080,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175080,rh_003,nominal,,check,rover_cell_v2,misalign_more ; joint_margin_more ; pins_port +Y deck ; bays_port +Y ; modules_port +Y ; rails_port +X ; no_kr20 ; mirror_x,,,
+175080,rh_004,nominal,,check,rover_cell_v2,joint_margin_more ; tube_height ; modules_port +Y ; rails_port +X ; pins_port -Y deck,,,
+175080,rh_005,nominal,,check,rover_cell_v2,misalign_more ; clearance_more ; bays_port +Y ; rails_port +X ; pins_port -X ; no_kr20 ; mirror_x,,,
+175080,rh_006,nominal,,check,rover_cell_v2,lane_wider 4.0 ; misalign_more ; tube_height ; tubes_port -Y ; pins_port +Y deck ; bays_port +Y ; modules_port +X 4.0 ; rails_port -Y ; no_kr20 ; mirror_x,,,
+175080,rh_007,tight,,none,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; tubes_port -Y ; rails_port +X ; pins_port -X ; no_kr20 ; mirror_x,"mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175080,rh_008,tight,480.0,check,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; no_kr10 ; tubes_port -Y ; rails_port +X ; pins_port -X ; no_kr20,,,
+175080,rh_009,tight,,check,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; pins_port +Y deck ; bays_port +Y ; modules_port +Y ; rails_port +X ; no_kr20 ; fewer_arms,,,
+175081,rh_000,loose,,written,rover_cell_v2,,,,
+175081,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175081,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175081,rh_003,nominal,,check,rover_cell_v2,clearance_more ; joint_margin_more ; bays_port +Y ; modules_port +X ; pins_port -X,,,
+175081,rh_004,nominal,,check,rover_cell_v2,clearance_more ; joint_margin_more ; bays_port +Y ; pins_port -X,,,
+175081,rh_005,nominal,,none,rover_cell_v2,lane_wider 4.0 ; joint_margin_more ; tubes_port -Y ; bays_port +Y ; modules_port +X 4.0 ; rails_port -X ; pins_port +X ; no_kr20,rails_port -X ; pins_port +X,pins_+X + rails_-X,pins_+X + rails_-X
+175081,rh_006,nominal,,none,rover_cell_v2,lane_wider 4.0 ; joint_margin_more ; modules_port +X 4.0 ; rails_port -Y ; no_kr20 ; mirror_x,"mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175081,rh_007,tight,450.0,check,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; tubes_port -Y ; pins_port +Y deck ; bays_port +Y ; no_kr20 ; fewer_arms,,,
+175081,rh_008,tight,,none,rover_cell_v2,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; no_kr10 ; pins_port +Y deck ; bays_port +Y ; modules_port +Y ; rails_port +Y deck,"lane_wider 4.2 (lane_wider: at 4.2 m the tube's axis must be at 1.60 m, the set asks 1.75 to 2.05 m)",lane4.2_tube>=1.75,lane4.2_tube>=1.75
+175081,rh_009,tight,450.0,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; tube_height ; tubes_port -Y ; modules_port +X 4.0 ; rails_port +X beside modules ; pins_port -X ; no_kr20 ; mirror_x,"mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175082,rh_000,loose,,written,rover_cell_v2,,,,
+175082,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175082,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175082,rh_003,nominal,,none,rover_cell_v2,clearance_more ; modules_port +X ; rails_port +X beside modules ; pins_port +X ; no_kr20 ; mirror_x,"mirror_x of pins_port +X ; mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only + pins_+X,kr210_only + pins_+X
+175082,rh_004,nominal,,check,rover_cell_v2,joint_margin_more ; bays_port +Y ; rails_port +X ; pins_port -X ; no_kr20,,,
+175082,rh_005,nominal,,none,rover_cell_v2,clearance_more ; tube_height ; tubes_port -Y ; bays_port +Y ; rails_port +X ; pins_port -X ; no_kr20 ; mirror_x,"mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175082,rh_006,nominal,,none,rover_cell_v2,lane_wider 4.0 ; no_kr10 ; tube_height ; tubes_port -Y ; pins_port +Y deck ; bays_port +Y ; modules_port -X ; rails_port +X ; no_kr20,modules_port -X ; bays_port +Y (bays_port: only bays +Y with tubes +Y or -Y and pins not at +Y on the lane floor is built),bays_+Y_pins_+Y_floor + modules_-X,bays_+Y_pins_+Y_floor + modules_-X
+175082,rh_007,tight,450.0,check,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; no_kr10 ; modules_port +Y ; rails_port +Y deck ; no_kr20 ; fewer_arms,,,
+175082,rh_008,tight,,check,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; no_kr10 ; tube_height ; bays_port +Y ; pins_port -Y ; no_kr20,,,
+175082,rh_009,tight,,none,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; tube_height ; tubes_port -Y ; modules_port +Y ; rails_port -X ; pins_port -X ; no_kr20 ; mirror_x,"mirror_x of rails_port -X ; mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only + rails_-X,kr210_only + rails_-X
+175083,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175083,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175083,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175083,rh_003,nominal,,check,rover_cell_v2,lane_wider 4.0 ; misalign_more ; joint_margin_more ; tube_height ; tubes_port -Y ; bays_port +Y ; modules_port +X 4.0 ; rails_port -Y ; pins_port -Y ; no_kr20,,,
+175083,rh_004,nominal,,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; bays_port +Y ; modules_port +Y ; rails_port +X ; pins_port +X,pins_port +X,pins_+X,pins_+X
+175083,rh_005,nominal,,none,rover_cell_v2,misalign_more ; joint_margin_more ; tube_height ; modules_port -X ; rails_port +X,modules_port -X,modules_-X,modules_-X
+175083,rh_006,nominal,,check,rover_cell_v2,clearance_more ; joint_margin_more ; bays_port +Y ; modules_port +X ; rails_port +X beside modules ; pins_port -Y,,,
+175083,rh_007,tight,,none,rover_cell_v2,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; modules_port -X ; rails_port +X ; pins_port -X ; mirror_x,"mirror_x of modules_port -X ; mirror_x of lane_wider 4.2 (lane_wider: at 4.2 m the tube's axis must be at 1.60 m, the set asks 1.75 to 2.05 m)",lane4.2_tube>=1.75 + modules_-X,lane4.2_tube>=1.75 + modules_-X
+175083,rh_008,tight,,none,rover_cell_v2,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; bays_port +Y ; modules_port +X 4.0 ; rails_port -Y ; pins_port -X ; no_kr20 ; mirror_x,mirror_x of modules_port +X 4.0 (modules_port: +X wide built at the 4.0 m lane only),modules_+X_lane4.2,modules_+X_lane4.2
+175083,rh_009,tight,,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; tube_height ; pins_port +Y deck ; bays_port +Y ; modules_port +X 4.0 ; no_kr20 ; mirror_x,"mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175084,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175084,rh_001,loose,,written,rover_cell_v2,,,,
+175084,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175084,rh_003,nominal,,check,rover_cell_v2,joint_margin_more ; no_kr10 ; modules_port +Y ; rails_port -Y ; pins_port -Y deck ; no_kr20,,,
+175084,rh_004,nominal,,check,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; modules_port +X 4.0 ; rails_port -Y ; pins_port -X ; no_kr20,,,
+175084,rh_005,nominal,,check,rover_cell_v2,lane_wider 4.0 ; misalign_more ; tube_height ; tubes_port -Y ; bays_port +Y ; modules_port +X 4.0 ; rails_port -Y ; pins_port -X ; no_kr20 ; mirror_x,,,
+175084,rh_006,nominal,,none,rover_cell_v2,no_kr10 ; tubes_port -Y ; modules_port +X ; rails_port -Y ; pins_port +X,pins_port +X,pins_+X,pins_+X
+175084,rh_007,tight,450.0,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; tubes_port -Y ; rails_port -X ; pins_port -X,rails_port -X,rails_-X,rails_-X
+175084,rh_008,tight,,none,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; no_kr10 ; pins_port +Y deck ; bays_port +Y ; modules_port +X 4.0 ; rails_port +X beside modules ; no_kr20 ; fewer_arms,"lane_wider 4.2 (lane_wider: at 4.2 m the tube's axis must be at 1.60 m, the set asks 1.75 to 2.05 m)",lane4.2_tube>=1.75,lane4.2_tube>=1.75 + modules_+X_lane4.2
+175084,rh_009,tight,480.0,none,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; no_kr10 kr20 ; bays_port +Y ; rails_port -X ; pins_port -X ; fewer_arms,rails_port -X,rails_-X,rails_-X
+175085,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175085,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175085,rh_002,loose,,written,rover_cell_v2,,,,
+175085,rh_003,nominal,,check,rover_cell_v2,lane_wider 4.0 ; misalign_more ; bays_port +Y ; modules_port +Y ; rails_port -Y ; pins_port -X ; no_kr20 ; fewer_arms,,,
+175085,rh_004,nominal,,none,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; no_kr10 ; tube_height ; bays_port +Y ; modules_port +X 4.0 ; rails_port -X ; pins_port -Y ; no_kr20,rails_port -X,rails_-X,rails_-X
+175085,rh_005,nominal,,none,rover_cell_v2,misalign_more ; tubes_port -Y ; bays_port +Y ; modules_port +X ; pins_port -Y ; no_kr20 ; mirror_x,"mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175085,rh_006,nominal,,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; modules_port +Y ; rails_port +Y deck ; pins_port -X ; no_kr20 ; mirror_x,"mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175085,rh_007,tight,480.0,none,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; modules_port -X ; rails_port -Y ; pins_port -X ; no_kr20 ; mirror_x,"mirror_x of modules_port -X ; mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only + modules_-X,kr210_only + modules_-X
+175085,rh_008,tight,450.0,check,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; no_kr10 ; bays_port +Y ; modules_port +Y ; rails_port +X ; pins_port -X ; no_kr20 ; fewer_arms,,,
+175085,rh_009,tight,480.0,check,rover_cell_v2,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; tube_height ; tubes_port -Y ; rails_port +X ; pins_port -X ; no_kr20 ; mirror_x,,,
+175086,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175086,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175086,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175086,rh_003,nominal,,none,rover_cell_v2,misalign_more ; no_kr10 kr20 ; tubes_port -Y ; modules_port +Y ; rails_port +Y deck ; no_kr20,no_kr10 kr20 (no_kr10: the set allows neither a UR10e nor a KR 20),kr210_only,kr210_only
+175086,rh_004,nominal,,check,rover_cell_v2,clearance_more ; joint_margin_more ; no_kr10 ; tubes_port -Y ; bays_port +Y ; modules_port +Y ; rails_port +X ; pins_port -Y ; no_kr20,,,
+175086,rh_005,nominal,,none,rover_cell_v2,joint_margin_more ; modules_port +X ; pins_port +X ; no_kr20,"pins_port +X ; no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only + pins_+X,kr210_only + pins_+X
+175086,rh_006,nominal,,check,rover_cell_v2,lane_wider 4.0 ; joint_margin_more ; tubes_port -Y ; bays_port +Y ; modules_port +Y ; rails_port -Y ; pins_port -Y,,,
+175086,rh_007,tight,480.0,check,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; tubes_port -Y ; bays_port +Y ; rails_port +X ; pins_port -Y ; no_kr20 ; mirror_x,,,
+175086,rh_008,tight,,check,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; tubes_port -Y ; rails_port +X ; pins_port -X ; mirror_x,,,
+175086,rh_009,tight,450.0,none,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; no_kr10 ; tubes_port -Y ; pins_port +Y deck ; bays_port +Y ; modules_port +X 4.0 ; rails_port -Y,"modules_port +X 4.0 (modules_port: +X at 4.0 m needs the tube at 1.60 m, the set asks 1.75 to 2.05 m)",modules_+X4.0_tube>=1.75,modules_+X4.0_tube>=1.75
+175087,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175087,rh_001,loose,,written,rover_cell_v2,,,,
+175087,rh_002,loose,,written,rover_cell_v2,,,,
+175087,rh_003,nominal,,check,rover_cell_v2,misalign_more ; clearance_more ; joint_margin_more ; bays_port +Y ; rails_port +X ; pins_port -X ; no_kr20 ; fewer_arms,,,
+175087,rh_004,nominal,,none,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; tube_height ; bays_port +Y ; modules_port +X 4.0 ; rails_port +X beside modules ; pins_port -Y ; no_kr20 ; mirror_x,"mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175087,rh_005,nominal,,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; no_kr10 kr20 ; tube_height ; bays_port +Y ; modules_port -X ; rails_port +X ; pins_port -X ; no_kr20,"modules_port -X ; no_kr10 kr20 (no_kr10: the set allows neither a UR10e nor a KR 20) ; no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only + modules_-X,kr210_only + modules_-X
+175087,rh_006,nominal,,check,rover_cell_v2,lane_wider 4.0 ; joint_margin_more ; no_kr10 ; tube_height ; rails_port +X ; pins_port -Y deck,,,
+175087,rh_007,tight,,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; bays_port +Y ; modules_port +Y ; rails_port -Y ; pins_port -X ; no_kr20 ; mirror_x,"mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175087,rh_008,tight,450.0,none,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; bays_port +Y ; rails_port +X ; pins_port +X ; no_kr20 ; mirror_x,mirror_x of pins_port +X,pins_+X,pins_+X
+175087,rh_009,tight,450.0,check,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; tubes_port -Y ; pins_port -X,,,
+175088,rh_000,loose,,written,rover_cell_v2,,,,
+175088,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175088,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175088,rh_003,nominal,,check,rover_cell_v2,lane_wider 4.0 ; joint_margin_more ; tube_height ; tubes_port -Y ; pins_port -X ; no_kr20 ; mirror_x,,,
+175088,rh_004,nominal,,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; no_kr10 kr20 ; tube_height ; tubes_port -Y ; rails_port +X ; pins_port -Y deck ; no_kr20,no_kr10 kr20 (no_kr10: the set allows neither a UR10e nor a KR 20),kr210_only,kr210_only
+175088,rh_005,nominal,,check,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; no_kr10 kr20 ; bays_port +Y ; modules_port +X 4.0 ; pins_port -Y,,,
+175088,rh_006,nominal,,none,rover_cell_v2,joint_margin_more ; no_kr10 kr20 ; tube_height ; modules_port +Y ; rails_port -Y ; no_kr20,no_kr10 kr20 (no_kr10: the set allows neither a UR10e nor a KR 20),kr210_only,kr210_only
+175088,rh_007,tight,480.0,check,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; no_kr10 ; tubes_port -Y ; bays_port +Y ; modules_port +X 4.0 ; rails_port +X beside modules ; pins_port -X ; fewer_arms,,,
+175088,rh_008,tight,,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; tube_height ; bays_port +Y ; modules_port +Y ; rails_port +X ; pins_port -Y ; no_kr20 ; mirror_x,"mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175088,rh_009,tight,480.0,none,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; tubes_port -Y ; modules_port +X 4.0 ; rails_port -Y ; no_kr20 ; fewer_arms,"modules_port +X 4.0 (modules_port: +X at 4.0 m needs the tube at 1.60 m, the set asks 1.75 to 2.05 m)",modules_+X4.0_tube>=1.75,modules_+X4.0_tube>=1.75
+175089,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175089,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175089,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175089,rh_003,nominal,,check,rover_cell_v2,joint_margin_more ; no_kr10 ; tube_height ; pins_port -X ; no_kr20,,,
+175089,rh_004,nominal,,none,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; no_kr10 ; tube_height ; tubes_port -Y ; modules_port +X 4.0 ; rails_port -X ; no_kr20,rails_port -X,rails_-X,rails_-X
+175089,rh_005,nominal,,check,rover_cell_v2,lane_wider 4.0 ; modules_port +Y ; rails_port -Y ; pins_port -Y deck ; no_kr20,,,
+175089,rh_006,nominal,,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; tubes_port -Y ; pins_port +Y deck ; bays_port +Y ; modules_port +Y ; rails_port +Y deck ; no_kr20,"no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175089,rh_007,tight,480.0,none,rover_cell_v2,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; bays_port +Y ; rails_port +X ; pins_port +X ; no_kr20 ; mirror_x,mirror_x of pins_port +X,pins_+X,pins_+X
+175089,rh_008,tight,480.0,check,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; tube_height ; bays_port +Y ; modules_port +X 4.0 ; rails_port +X beside modules ; pins_port -Y ; mirror_x,,,
+175089,rh_009,tight,,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; tube_height ; tubes_port -Y ; bays_port +Y ; rails_port +X ; pins_port -X ; no_kr20 ; mirror_x,"mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175090,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175090,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175090,rh_002,loose,,written,rover_cell_v2,,,,
+175090,rh_003,nominal,,check,rover_cell_v2,tube_height ; modules_port +Y ; rails_port +X ; pins_port -Y deck ; mirror_x,,,
+175090,rh_004,nominal,,none,rover_cell_v2,lane_wider 4.0 ; misalign_more ; joint_margin_more ; no_kr10 kr20 ; tube_height ; modules_port +X 4.0 ; no_kr20 ; fewer_arms,no_kr10 kr20 (no_kr10: the set allows neither a UR10e nor a KR 20),kr210_only,kr210_only
+175090,rh_005,nominal,,check,rover_cell_v2,lane_wider 4.0 ; modules_port +Y ; rails_port -Y ; pins_port -Y deck,,,
+175090,rh_006,nominal,,check,rover_cell_v2,lane_wider 4.0 ; joint_margin_more ; tubes_port -Y ; bays_port +Y ; modules_port +Y ; rails_port +Y deck ; pins_port -X ; no_kr20 ; mirror_x,,,
+175090,rh_007,tight,480.0,none,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; no_kr10 ; tubes_port -Y ; bays_port +Y ; modules_port -X ; rails_port -X ; pins_port -X ; fewer_arms,modules_port -X ; rails_port -X,modules_-X + rails_-X,modules_-X + rails_-X
+175090,rh_008,tight,450.0,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; modules_port +X 4.0 ; rails_port -Y ; pins_port -Y deck ; no_kr20 ; mirror_x,"mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175090,rh_009,tight,480.0,none,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; no_kr10 ; tubes_port -Y ; modules_port -X ; pins_port -Y deck ; no_kr20,modules_port -X,modules_-X,modules_-X
+175091,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175091,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175091,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175091,rh_003,nominal,,check,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; no_kr10 ; bays_port +Y ; pins_port -X,,,
+175091,rh_004,nominal,,check,rover_cell_v2,clearance_more ; joint_margin_more ; no_kr10 ; rails_port +X ; pins_port -X ; no_kr20,,,
+175091,rh_005,nominal,,check,rover_cell_v2,bays_port +Y ; rails_port +X ; pins_port -Y ; no_kr20 ; mirror_x,,,
+175091,rh_006,nominal,,check,rover_cell_v2,lane_wider 4.0 ; clearance_more ; no_kr10 ; tubes_port -Y ; modules_port +Y ; rails_port +X ; no_kr20,,,
+175091,rh_007,tight,450.0,check,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; no_kr10 kr20 ; tube_height ; tubes_port -Y ; modules_port +Y ; rails_port +Y deck ; pins_port -Y deck ; fewer_arms,,,
+175091,rh_008,tight,,none,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; modules_port +X 4.0 ; rails_port -Y ; pins_port -X ; fewer_arms,"lane_wider 4.2 (lane_wider: at 4.2 m the tube's axis must be at 1.60 m, the set asks 1.75 to 2.05 m)",lane4.2_tube>=1.75,lane4.2_tube>=1.75 + modules_+X_lane4.2
+175091,rh_009,tight,480.0,none,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; tubes_port -Y ; pins_port +Y deck ; bays_port +Y ; rails_port +X ; no_kr20 ; mirror_x,"mirror_x of lane_wider 4.2 (lane_wider: at 4.2 m the tube's axis must be at 1.60 m, the set asks 1.75 to 2.05 m)",lane4.2_tube>=1.75,kr210_only + lane4.2_tube>=1.75
+175092,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175092,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175092,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175092,rh_003,nominal,,check,rover_cell_v2,misalign_more ; clearance_more ; joint_margin_more ; no_kr10 ; tube_height ; modules_port +Y ; rails_port +X ; pins_port -X,,,
+175092,rh_004,nominal,,check,rover_cell_v2,joint_margin_more ; tube_height ; pins_port +Y deck ; bays_port +Y ; modules_port +X ; no_kr20 ; mirror_x,,,
+175092,rh_005,nominal,,check,rover_cell_v2,joint_margin_more ; tubes_port -Y ; bays_port +Y ; rails_port +X ; pins_port -X ; no_kr20 ; mirror_x,,,
+175092,rh_006,nominal,,none,rover_cell_v2,misalign_more ; tubes_port -Y ; bays_port +Y ; pins_port -Y ; no_kr20,"no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175092,rh_007,tight,450.0,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; modules_port -X ; rails_port +X ; no_kr20,"modules_port -X ; no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only + modules_-X,kr210_only + modules_-X
+175092,rh_008,tight,480.0,check,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; tubes_port -Y ; modules_port +Y ; rails_port +X ; pins_port -X ; mirror_x,,,
+175092,rh_009,tight,480.0,check,rover_cell_v2,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; tubes_port -Y ; modules_port +Y ; rails_port +Y deck ; fewer_arms,,,
+175093,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175093,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175093,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175093,rh_003,nominal,,none,rover_cell_v2,clearance_more ; joint_margin_more ; no_kr10 kr20 ; tubes_port -Y ; modules_port +Y ; rails_port +X ; pins_port -X ; no_kr20,no_kr10 kr20 (no_kr10: the set allows neither a UR10e nor a KR 20),kr210_only,kr210_only
+175093,rh_004,nominal,,none,rover_cell_v2,clearance_more ; modules_port +X ; rails_port -Y ; pins_port +X,pins_port +X,pins_+X,pins_+X
+175093,rh_005,nominal,,none,rover_cell_v2,misalign_more ; clearance_more ; joint_margin_more ; bays_port +Y ; modules_port +X ; rails_port -Y ; pins_port -X ; no_kr20 ; mirror_x,"mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175093,rh_006,nominal,,check,rover_cell_v2,lane_wider 4.0 ; joint_margin_more ; tube_height ; tubes_port -Y ; rails_port +X ; pins_port -X ; mirror_x,,,
+175093,rh_007,tight,,check,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; bays_port +Y ; rails_port +X ; pins_port -X ; mirror_x,,,
+175093,rh_008,tight,450.0,none,rover_cell_v2,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; pins_port -X ; no_kr20 ; mirror_x,"mirror_x of lane_wider 4.2 (lane_wider: at 4.2 m the tube's axis must be at 1.60 m, the set asks 1.75 to 2.05 m)",lane4.2_tube>=1.75,kr210_only + lane4.2_tube>=1.75
+175093,rh_009,tight,450.0,check,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; no_kr10 kr20 ; pins_port +Y deck ; bays_port +Y,,,
+175094,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175094,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175094,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175094,rh_003,nominal,,check,rover_cell_v2,joint_margin_more ; tube_height ; tubes_port -Y ; bays_port +Y ; modules_port +X ; pins_port -Y ; no_kr20 ; mirror_x,,,
+175094,rh_004,nominal,,none,rover_cell_v2,misalign_more ; clearance_more ; joint_margin_more ; bays_port +Y ; modules_port -X ; rails_port +X ; pins_port +X ; no_kr20,modules_port -X ; pins_port +X,modules_-X + pins_+X,modules_-X + pins_+X
+175094,rh_005,nominal,,none,rover_cell_v2,misalign_more ; clearance_more ; tube_height ; tubes_port -Y ; modules_port -X ; rails_port +X ; pins_port -Y deck,modules_port -X,modules_-X,modules_-X
+175094,rh_006,nominal,,check,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; tube_height ; tubes_port -Y ; modules_port +Y ; rails_port +Y deck ; pins_port -X ; mirror_x,,,
+175094,rh_007,tight,,check,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; tube_height ; pins_port -X ; mirror_x,,,
+175094,rh_008,tight,,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; tube_height ; tubes_port -Y ; bays_port +Y ; pins_port -X ; no_kr20 ; mirror_x,"mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175094,rh_009,tight,450.0,none,rover_cell_v2,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; tubes_port -Y ; modules_port +X 4.0 ; pins_port -X ; no_kr20 ; mirror_x,"mirror_x of lane_wider 4.2 (lane_wider: at 4.2 m the tube's axis must be at 1.60 m, the set asks 1.75 to 2.05 m)",lane4.2_tube>=1.75,kr210_only + lane4.2_tube>=1.75 + modules_+X_lane4.2
+175095,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175095,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175095,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175095,rh_003,nominal,,check,rover_cell_v2,modules_port +X ; rails_port -Y ; pins_port -Y deck ; no_kr20 ; fewer_arms,,,
+175095,rh_004,nominal,,check,rover_cell_v2,lane_wider 4.0 ; misalign_more ; joint_margin_more ; no_kr10 ; tube_height ; tubes_port -Y ; bays_port +Y ; rails_port -Y deck ; pins_port -Y ; fewer_arms,,,
+175095,rh_005,nominal,,check,rover_cell_v2,misalign_more ; clearance_more ; joint_margin_more ; tube_height ; modules_port +X ; pins_port -X ; mirror_x,,,
+175095,rh_006,nominal,,check,rover_cell_v2,misalign_more ; clearance_more ; no_kr10 ; tube_height ; tubes_port -Y ; bays_port +Y ; pins_port -Y ; no_kr20,,,
+175095,rh_007,tight,,none,rover_cell_v2,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; tube_height ; tubes_port -Y ; bays_port +Y ; rails_port +X ; pins_port +X,pins_port +X,pins_+X,pins_+X
+175095,rh_008,tight,480.0,none,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; modules_port -X ; rails_port +X ; pins_port -X ; no_kr20,"modules_port -X ; no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only + modules_-X,kr210_only + modules_-X
+175095,rh_009,tight,450.0,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; tubes_port -Y ; rails_port +X ; pins_port +X ; no_kr20 ; fewer_arms,pins_port +X,pins_+X,pins_+X
+175096,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175096,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175096,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175096,rh_003,nominal,,check,rover_cell_v2,clearance_more ; joint_margin_more ; modules_port +X ; rails_port +X beside modules ; mirror_x,,,
+175096,rh_004,nominal,,none,rover_cell_v2,clearance_more ; bays_port +Y ; modules_port +Y ; rails_port +X ; pins_port -X ; no_kr20 ; mirror_x,"mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175096,rh_005,nominal,,check,rover_cell_v2,clearance_more ; joint_margin_more ; no_kr10 ; tubes_port -Y ; pins_port +Y deck ; bays_port +Y ; modules_port +X ; rails_port -Y,,,
+175096,rh_006,nominal,,check,rover_cell_v2,lane_wider 4.0 ; joint_margin_more ; tubes_port -Y ; modules_port +X 4.0 ; pins_port -X ; no_kr20 ; mirror_x,,,
+175096,rh_007,tight,,check,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; tube_height ; bays_port +Y ; rails_port +X ; pins_port -X ; no_kr20 ; mirror_x,,,
+175096,rh_008,tight,450.0,check,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; tubes_port -Y ; bays_port +Y ; pins_port -Y ; fewer_arms,,,
+175096,rh_009,tight,,check,rover_cell_v2,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; tube_height ; modules_port +Y ; rails_port +X ; no_kr20 ; mirror_x,,,
+175097,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175097,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175097,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175097,rh_003,nominal,,check,rover_cell_v2,lane_wider 4.0 ; joint_margin_more ; bays_port +Y ; modules_port +Y ; rails_port -Y ; pins_port -X ; no_kr20,,,
+175097,rh_004,nominal,,none,rover_cell_v2,joint_margin_more ; tube_height ; tubes_port -Y ; rails_port +X ; pins_port -X ; no_kr20 ; mirror_x,"mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175097,rh_005,nominal,,none,rover_cell_v2,lane_wider 4.0 ; tube_height ; tubes_port -Y ; pins_port +Y deck ; bays_port +Y ; modules_port +Y ; rails_port +X ; no_kr20,"no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175097,rh_006,nominal,,none,rover_cell_v2,lane_wider 4.0 ; misalign_more ; joint_margin_more ; no_kr10 ; bays_port +Y ; modules_port +X 4.0 ; pins_port +X ; no_kr20 ; fewer_arms,pins_port +X,pins_+X,pins_+X
+175097,rh_007,tight,480.0,none,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; bays_port +Y ; modules_port +X 4.0 ; rails_port +X beside modules ; pins_port +X ; no_kr20 ; fewer_arms,"pins_port +X ; lane_wider 4.2 (lane_wider: at 4.2 m the tube's axis must be at 1.60 m, the set asks 1.75 to 2.05 m) ; modules_port +X 4.0 (modules_port: +X wide built at the 4.0 m lane only)",lane4.2_tube>=1.75 + modules_+X_lane4.2 + pins_+X,lane4.2_tube>=1.75 + modules_+X_lane4.2 + pins_+X
+175097,rh_008,tight,450.0,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; no_kr10 kr20 ; tube_height ; rails_port -Y deck ; pins_port -X ; no_kr20,no_kr10 kr20 (no_kr10: the set allows neither a UR10e nor a KR 20),kr210_only,kr210_only
+175097,rh_009,tight,,none,rover_cell_v2,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; bays_port +Y ; rails_port -Y deck ; pins_port -X ; mirror_x,"mirror_x of lane_wider 4.2 (lane_wider: at 4.2 m the tube's axis must be at 1.60 m, the set asks 1.75 to 2.05 m)",lane4.2_tube>=1.75,lane4.2_tube>=1.75
+175098,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175098,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175098,rh_002,loose,,written,rover_cell_v2,,,,
+175098,rh_003,nominal,,check,rover_cell_v2,joint_margin_more ; modules_port +Y ; rails_port +X,,,
+175098,rh_004,nominal,,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; modules_port -X ; pins_port -X ; no_kr20,"modules_port -X ; no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only + modules_-X,kr210_only + modules_-X
+175098,rh_005,nominal,,none,rover_cell_v2,joint_margin_more ; no_kr10 ; tube_height ; rails_port -X ; pins_port -X ; fewer_arms,rails_port -X,rails_-X,rails_-X
+175098,rh_006,nominal,,none,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; no_kr10 kr20 ; modules_port -X ; pins_port -X,modules_port -X,modules_-X,modules_-X
+175098,rh_007,tight,,none,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; no_kr10 ; modules_port -X ; rails_port +X ; pins_port -X ; no_kr20 ; fewer_arms,modules_port -X ; no_kr20 (no_kr20: UR10e pin arms with pins -X need the deck nests of pins_port -X),modules_-X + ur10e_pins_-X_no_kr20,modules_-X + ur10e_pins_-X_no_kr20
+175098,rh_008,tight,,check,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; no_kr10 ; tubes_port -Y ; modules_port +X 4.0 ; rails_port +X beside modules ; no_kr20,,,
+175098,rh_009,tight,,none,rover_cell_v2,lane_wider 4.2 ; clearance_more ; joint_margin_more ; no_kr10 ; tube_height ; bays_port +Y ; modules_port +X 4.0 ; pins_port -Y,modules_port +X 4.0 (modules_port: +X wide built at the 4.0 m lane only),modules_+X_lane4.2,modules_+X_lane4.2
+175099,rh_000,loose,,written,rover_cell_v2_ma2,,,,
+175099,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175099,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175099,rh_003,nominal,,none,rover_cell_v2,clearance_more ; no_kr10 ; bays_port +Y ; modules_port +X ; rails_port -X ; pins_port -X,rails_port -X,rails_-X,rails_-X
+175099,rh_004,nominal,,check,rover_cell_v2,lane_wider 4.0 ; misalign_more ; joint_margin_more ; no_kr10 ; tube_height ; tubes_port -Y ; modules_port +Y ; rails_port -Y ; pins_port -Y deck ; no_kr20,,,
+175099,rh_005,nominal,,check,rover_cell_v2,lane_wider 4.0 ; joint_margin_more ; no_kr10 ; tube_height ; rails_port -Y deck ; pins_port -Y deck,,,
+175099,rh_006,nominal,,check,rover_cell_v2,misalign_more ; tubes_port -Y ; modules_port +X ; pins_port -Y deck ; no_kr20 ; mirror_x,,,
+175099,rh_007,tight,480.0,check,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; modules_port +X 4.0 ; mirror_x,,,
+175099,rh_008,tight,450.0,none,rover_cell_v2,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; no_kr10 kr20 ; tube_height ; tubes_port -Y ; pins_port +Y deck ; bays_port +Y ; modules_port -X ; rails_port +X,modules_port -X ; bays_port +Y (bays_port: only bays +Y with tubes +Y or -Y and pins not at +Y on the lane floor is built),bays_+Y_pins_+Y_floor + modules_-X,bays_+Y_pins_+Y_floor + modules_-X
+175099,rh_009,tight,,check,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; tube_height ; rails_port +X ; pins_port -X ; mirror_x,,,
+175100,rh_000,loose,,written,rover_cell_v2,,,,
+175100,rh_001,loose,,written,rover_cell_v2_ma2,,,,
+175100,rh_002,loose,,written,rover_cell_v2_ma2,,,,
+175100,rh_003,nominal,,none,rover_cell_v2,clearance_more ; tube_height ; bays_port +Y ; modules_port +Y ; rails_port -X ; pins_port -X ; no_kr20 ; mirror_x,"mirror_x of rails_port -X ; mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only + rails_-X,kr210_only + rails_-X
+175100,rh_004,nominal,,none,rover_cell_v2,lane_wider 4.0 ; joint_margin_more ; no_kr10 kr20 ; tube_height ; modules_port +Y ; rails_port -Y ; pins_port -Y deck ; no_kr20,no_kr10 kr20 (no_kr10: the set allows neither a UR10e nor a KR 20),kr210_only,kr210_only
+175100,rh_005,nominal,,none,rover_cell_v2,misalign_more ; joint_margin_more ; pins_port +Y deck ; bays_port +Y ; modules_port +Y ; rails_port -Y ; no_kr20,"no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175100,rh_006,nominal,,check,rover_cell_v2,misalign_more ; clearance_more ; joint_margin_more ; modules_port +Y ; rails_port +X ; pins_port -Y deck ; mirror_x,,,
+175100,rh_007,tight,480.0,check,rover_cell_v2,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; no_kr10,,,
+175100,rh_008,tight,,none,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; tubes_port -Y ; rails_port +X ; no_kr20 ; mirror_x,"mirror_x of no_kr20 (no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, KR 210 not found), the set allows no UR10e)",kr210_only,kr210_only
+175100,rh_009,tight,450.0,check,rover_cell_v2,lane_wider 4.0 ; clearance_more ; joint_margin_more ; no_kr10 ; tube_height ; modules_port +Y ; rails_port -Y ; pins_port -Y deck,,,

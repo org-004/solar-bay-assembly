@@ -1,0 +1,109 @@
+## kr210_only (pin and bolt arms when the set allows neither KR 20 nor UR10e (KR 210 only)): 115 draws alone
+    5  mod -Y rails -X pins +X bays -Y
+    4  mod -Y rails +X pins +Y bays -Y
+    4  mod +Y rails +Y pins +X bays -Y
+    4  mod +Y rails -X pins -Y bays +Y
+    3  mod -Y rails -Y pins +Y bays +Y
+    3  mod +Y rails -Y pins +X bays +Y
+    3  mod +Y rails +Y pins -X bays +Y
+    2  mod +Y rails +X pins +Y bays -Y
+  flags: KR210-only 115, tube>=1.75 at lane 4.0 6
+  flag sets: KR210-only 109, KR210-only & tube>=1.75 at lane 4.0 6
+  clean (no flag of a not-found/refuted/open class): 0
+  caps {None: 95, 450.0: 14, 480.0: 6}; max_arms {6: 16, 4: 29, 3: 34, 7: 14, 5: 12, 8: 10}; tube {'[1.45, 1.75]': 43, '[1.6, 1.9]': 41, '[1.75, 2.05]': 6, 'None': 25}; lane {4.0: 69, 3.8: 37, 4.2: 9}
+## modules_-X (modules port -X (not built)): 85 draws alone
+    9  mod +X rails -X pins +X bays -Y
+    6  mod +X rails -X pins +X bays +Y
+    5  mod -X rails +X pins +Y bays -Y
+    5  mod +X rails -Y pins +X bays -Y
+    5  mod +X rails +Y pins +X bays -Y
+    4  mod +X rails -X pins -Y bays +Y
+    4  mod -X rails +X pins -X bays +Y
+    4  mod -X rails +Y pins -X bays +Y
+  flags: mod/rails opposite X 45, pins+modules +X 29, pins+modules -X 18, tube>=1.75 at lane 4.0 10, none of these 9
+  flag sets: mod/rails opposite X 22, mod/rails opposite X & pins+modules +X 14, pins+modules +X 13, pins+modules -X 11, none of these 9, mod/rails opposite X & pins+modules -X 6, tube>=1.75 at lane 4.0 6, mod/rails opposite X & pins+modules -X & tube>=1.75 at lane 4.0 1, pins+modules +X & tube>=1.75 at lane 4.0 1, mod/rails opposite X & pins+modules +X & tube>=1.75 at lane 4.0 1, mod/rails opposite X & tube>=1.75 at lane 4.0 1
+  clean (no flag of a not-found/refuted/open class): 26
+  caps {450.0: 13, None: 61, 480.0: 11}; max_arms {4: 31, 3: 21, 7: 12, 5: 6, 8: 6, 6: 9}; tube {'[1.6, 1.9]': 30, '[1.75, 2.05]': 10, '[1.45, 1.75]': 28, 'None': 17}; lane {4.2: 16, 3.8: 25, 4.0: 44}
+## pins_+X (pin magazines port +X (not built)): 57 draws alone
+    7  mod -Y rails -X pins -X bays -Y
+    5  mod +X rails -Y pins +X bays -Y
+    4  mod -X rails +Y pins -X bays +Y
+    4  mod +X rails +Y pins +X bays -Y
+    4  mod -X rails -X pins -X bays +Y
+    4  mod -Y rails -X pins -X bays +Y
+    3  mod -Y rails +X pins +X bays +Y
+    3  mod +X rails +Y pins +X bays +Y
+  flags: pins+rails -X 19, pins+modules +X 19, pins+rails +X 15, pins+modules -X 14, tube>=1.75 at lane 4.0 3
+  flag sets: pins+rails -X 14, pins+modules +X 13, pins+modules -X 10, pins+rails +X 7, pins+rails +X & pins+modules +X 6, pins+rails -X & pins+modules -X 4, pins+rails +X & tube>=1.75 at lane 4.0 2, pins+rails -X & tube>=1.75 at lane 4.0 1
+  clean (no flag of a not-found/refuted/open class): 10
+  caps {None: 45, 450.0: 5, 480.0: 7}; max_arms {8: 7, 5: 11, 4: 11, 7: 7, 3: 15, 6: 6}; tube {'[1.45, 1.75]': 15, '[1.6, 1.9]': 22, 'None': 17, '[1.75, 2.05]': 3}; lane {4.0: 33, 3.8: 20, 4.2: 4}
+## rails_-X (rails port -X (not built)): 55 draws alone
+    7  mod -Y rails -X pins -X bays -Y
+    4  mod +X rails -X pins -Y bays +Y
+    4  mod -X rails +X pins +X bays +Y
+    4  mod -Y rails -X pins -X bays +Y
+    3  mod +X rails -X pins +Y bays -Y
+    3  mod -X rails +X pins +Y bays -Y
+    3  mod -Y rails +X pins +X bays +Y
+    3  mod +Y rails +X pins +X bays -Y
+  flags: mod/rails opposite X 31, pins+rails -X 20, pins+rails +X 16, tube>=1.75 at lane 4.0 3
+  flag sets: mod/rails opposite X 19, pins+rails -X 14, mod/rails opposite X & pins+rails +X 7, pins+rails +X 7, mod/rails opposite X & pins+rails -X 5, pins+rails +X & tube>=1.75 at lane 4.0 2, pins+rails -X & tube>=1.75 at lane 4.0 1
+  clean (no flag of a not-found/refuted/open class): 0
+  caps {None: 46, 480.0: 6, 450.0: 3}; max_arms {3: 17, 7: 10, 8: 4, 5: 5, 4: 13, 6: 6}; tube {'[1.6, 1.9]': 17, 'None': 14, '[1.45, 1.75]': 21, '[1.75, 2.05]': 3}; lane {3.8: 21, 4.0: 30, 4.2: 4}
+## lane4.2_tube>=1.75 (lane 4.2 m with the tube's axis at 1.75 m or higher): 15 draws alone
+    2  mod -Y rails -X pins +X bays +Y
+    2  mod -Y rails -Y pins +Y bays -Y
+    1  mod -Y rails +X pins -Y bays +Y
+    1  mod +Y rails -X pins -Y bays +Y
+    1  mod +Y rails -X pins -Y bays -Y
+    1  mod -Y rails +Y pins -X bays +Y
+    1  mod +Y rails +Y pins -X bays -Y
+    1  mod -Y rails -X pins -Y bays -Y
+  flags: tube>=1.75 at lane 4.2 15
+  flag sets: tube>=1.75 at lane 4.2 15
+  clean (no flag of a not-found/refuted/open class): 15
+  caps {480.0: 3, None: 7, 450.0: 5}; max_arms {4: 7, 3: 8}; tube {'[1.75, 2.05]': 15}; lane {4.2: 15}
+## modules_+X4.0_tube>=1.75 (modules +X at the 4.0 m lane with the tube at 1.75 m or higher): 12 draws alone
+    2  mod -X rails -X pins +Y bays -Y
+    2  mod -X rails -Y pins +X bays -Y
+    2  mod +X rails -Y pins +Y bays -Y
+    1  mod -X rails -Y pins +Y bays +Y
+    1  mod -X rails +Y pins -Y bays +Y
+    1  mod +X rails -Y pins -X bays -Y
+    1  mod +X rails +X pins -Y bays -Y
+    1  mod +X rails -Y pins +Y bays +Y
+  flags: tube>=1.75 at lane 4.0 12
+  flag sets: tube>=1.75 at lane 4.0 12
+  clean (no flag of a not-found/refuted/open class): 12
+  caps {None: 3, 450.0: 5, 480.0: 4}; max_arms {4: 8, 3: 4}; tube {'[1.75, 2.05]': 12}; lane {4.0: 12}
+## modules_+X_lane4.2 (modules +X at the 4.2 m lane): 19 draws alone
+    3  mod -X rails -X pins -Y bays -Y
+    2  mod -X rails -Y pins -Y bays +Y
+    2  mod -X rails -Y pins +X bays +Y
+    1  mod +X rails +X pins -X bays +Y
+    1  mod -X rails +Y pins -Y bays +Y
+    1  mod +X rails +X pins +Y bays -Y
+    1  mod -X rails -Y pins +Y bays -Y
+    1  mod +X rails -Y pins +Y bays +Y
+  flags: none of these 19
+  flag sets: none of these 19
+  clean (no flag of a not-found/refuted/open class): 19
+  caps {None: 10, 450.0: 5, 480.0: 4}; max_arms {4: 12, 3: 7}; tube {'[1.6, 1.9]': 10, '[1.45, 1.75]': 9}; lane {4.2: 19}
+## ur10e_pins_-X_no_kr20 (UR10e pin arms with pins -X (deck nests of pins_port -X)): 0 draws alone
+  flags: 
+  flag sets: 
+  clean (no flag of a not-found/refuted/open class): 0
+  caps {}; max_arms {}; tube {}; lane {}
+## bays_+Y_pins_+Y_floor (bays +Y with pins +Y on the lane floor): 0 draws alone
+  flags: 
+  flag sets: 
+  clean (no flag of a not-found/refuted/open class): 0
+  caps {}; max_arms {}; tube {}; lane {}
+## all 384 blocked draws, flags: KR210-only 193, mod/rails opposite X 97, tube>=1.75 at lane 4.2 54, pins+modules +X 50, pins+rails -X 43, pins+modules -X 38, tube>=1.75 at lane 4.0 37, pins+rails +X 34, none of these 19
+
+lane4.2_tube>=1.75,modules_+X_lane4.2,modules_+X4.0_tube>=1.75: 62 of 1000 draws (6.2 %), clean 62 (6.2 %); {'tight': 62}
+lane4.2_tube>=1.75: 15 of 1000 draws (1.5 %), clean 15 (1.5 %); {'tight': 15}
+modules_+X_lane4.2,modules_+X4.0_tube>=1.75: 31 of 1000 draws (3.1 %), clean 31 (3.1 %); {'tight': 31}
+modules_-X,pins_+X: 140 of 1000 draws (14.0 %), clean 32 (3.2 %); {'tight': 58, 'nominal': 82}
+kr210_only: 115 of 1000 draws (11.5 %), clean 0 (0.0 %); {'nominal': 77, 'tight': 38}
+modules_-X,pins_+X,rails_-X,lane4.2_tube>=1.75,modules_+X_lane4.2,modules_+X4.0_tube>=1.75: 191 of 1000 draws (19.1 %), clean 73 (7.3 %); {'tight': 109, 'nominal': 82}
