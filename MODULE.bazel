@@ -113,3 +113,10 @@ kuka_description(
     strip_prefix = "kuka_quantec_support/meshes/kr210_r2700_2",
     target_name = "kr210_r2700_2",
 )
+
+# Whether this is the weekly (or by-hand) run of every test: from
+# GITHUB_EVENT_NAME or SBA_WEEKLY (bazel/weekly.bzl). The weekly-only tests and
+# checker reports are tagged "manual" otherwise.
+weekly_repo = use_repo_rule("//bazel:weekly.bzl", "weekly_repo")
+
+weekly_repo(name = "sba_weekly")

@@ -65,14 +65,12 @@ LAYOUT_ENV = {
 ONE_POSTURE_LAYOUTS = [
     "rover_cell_v1",
     "rover_cell_v2",
-    "rover_cell_v2_ma2",
     "rover_cell_v3",
-    "rover_cell_v2_ma2_follow",
-    "rover_cell_v2_ma2_pin3",
     "rover_cell_v4",
-    "rover_cell_v4_m8",
-    "rover_cell_v4_m10",
 ]
+# (Run 177: the layouts kept for comparison, v2_ma2*, v4_m8 and v4_m10, are
+# left out: physics_record_test reads v4's report, and their reports are made
+# only in the weekly run, layout/BUILD.bazel's WEEKLY_ONE_POSTURE_LAYOUTS.)
 
 CHECK_REPORT_FILES = ["//layout:check_report_" + n for n in ONE_POSTURE_LAYOUTS]
 

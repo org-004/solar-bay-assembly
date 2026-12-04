@@ -157,9 +157,9 @@ TEST(Committed, PassesTheVerifier) {
 // //:clearance_dips (docs/layout.md, sample_s), with every distance the
 // verifier measures at every sample looked at. No sample of a pair not near
 // by design may be below the plan's clearance (0.015 m): the test above holds
-// the plan at its own samples, this one between them.
-TEST(Committed, HoldsItsClearanceBetweenItsSamples) {
-  NEED_COMMITTED(c);
+// the plan at its own samples, this one between them, from `from_s` to
+// `to_s` (to_s < 0: to the end).
+void HoldsItsClearanceBetweenItsSamples(const Committed& c, double from_s, double to_s) {
   constexpr double kReferenceS = 0.002;
   ASSERT_LT(kReferenceS, c.plan.figures.sample_s);
   const double clearance = c.plan.figures.clearance_m;
@@ -168,6 +168,8 @@ TEST(Committed, HoldsItsClearanceBetweenItsSamples) {
   VerifyOptions o;
   o.edges = false;
   o.sample_s = kReferenceS;
+  o.from_s = from_s;
+  o.to_s = to_s;
   o.on_sample = [&](double t, const std::vector<Closest>& measured) {
     ++samples;
     bool any = false;
@@ -183,12 +185,40 @@ TEST(Committed, HoldsItsClearanceBetweenItsSamples) {
   };
   const VerifyReport r =
       Verify(c, c.plan, o);
-  std::printf("at %g s: %ld samples, %ld below %.3f m; least %.6f m at step %d, t %.3f: %s to %s\n",
-              kReferenceS, samples, below, clearance, least.distance, least.step, least.t,
-              least.a.c_str(), least.b.c_str());
-  EXPECT_GT(samples, static_cast<long>(c.plan.bay_planned_s / kReferenceS));
+  std::printf("from %.3f to %.3f s at %g s: %ld samples, %ld below %.3f m; least %.6f m at step "
+              "%d, t %.3f: %s to %s\n",
+              from_s, to_s, kReferenceS, samples, below, clearance, least.distance, least.step,
+              least.t, least.a.c_str(), least.b.c_str());
+  const double span = to_s < 0.0 ? c.plan.bay_planned_s : to_s - from_s;
+  EXPECT_GT(samples, static_cast<long>(span / kReferenceS) - 2);
   EXPECT_EQ(below, 0);
   EXPECT_GE(least.distance, clearance);
+}
+
+// On every push, the middle bay: from the first start to the last end of its
+// steps, which takes in the bay before it going out and the bay after it
+// coming in (run 177: the whole plan took 348.5 s of the suite after a change
+// to layout/; this about a third of it).
+TEST(Committed, HoldsItsClearanceBetweenItsSamplesInTheMiddleBay) {
+  NEED_COMMITTED(c);
+  int bays = 0;
+  for (const StepTime& s : c.plan.steps) bays = std::max(bays, s.bay + 1);
+  const int middle = bays / 2;
+  double from_s = 1e300, to_s = 0.0;
+  for (const StepTime& s : c.plan.steps) {
+    if (s.bay != middle) continue;
+    from_s = std::min(from_s, s.start);
+    to_s = std::max(to_s, s.end);
+  }
+  ASSERT_LT(from_s, to_s) << "bay " << middle << " has no steps";
+  HoldsItsClearanceBetweenItsSamples(c, from_s, to_s);
+}
+
+// The whole plan: in the weekly run only (layout/BUILD.bazel,
+// plan_replay_committed_weekly_test).
+TEST(Committed, HoldsItsClearanceBetweenItsSamples) {
+  NEED_COMMITTED(c);
+  HoldsItsClearanceBetweenItsSamples(c, 0.0, -1.0);
 }
 
 TEST(Committed, AnotherLayoutFileIsRefused) {

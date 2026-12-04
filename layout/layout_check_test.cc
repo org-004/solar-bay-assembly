@@ -33,6 +33,8 @@
 #include "bay/bay_model.h"
 #include "layout/layout.h"
 #include "layout/layout_model.h"
+#include "layout/layout_plan_data.h"
+#include "layout/layout_report_file.h"
 #include "layout/layout_scene.h"
 #include "layout/layout_stages.h"
 #include "core/mj_handles.h"
@@ -176,10 +178,33 @@ TEST(LayoutCheck, SideBySide) {
   EXPECT_DOUBLE_EQ(SideBySide({}, {1}), 0.0);
 }
 
+// The whole check of a one-posture layout's file, as the tests read it
+// (CheckReportOf, layout/layout_report_file.h): the report its check_report
+// rule made with check_layout, which is CheckLayout's.
+// CheckReportFile.ReadBackEqualsWhatTheCheckerComputes
+// (plan_replay_staged_test) computes v1's and finds it equal to that file
+// on every push, so the two whole checks below read the files rather than
+// computing them again (run 177: 225 s and 276 s of every push before).
+CheckReport ReportOf(const std::string& name) {
+  std::string error;
+  const std::string path = Dir() + "/" + name + ".json";
+  const std::optional<Layout> layout = LoadLayout(path, &error);
+  EXPECT_TRUE(layout.has_value()) << name << ": " << error;
+  if (!layout) return CheckReport{};
+  const std::optional<CheckReport> report =
+      CheckReportOf(*layout, Sha256OfFile(path), Paths(), ReportDir(), &error);
+  EXPECT_TRUE(report.has_value()) << name << ": " << error;
+  if (!report) {
+    CheckReport none;
+    none.error = name + ": no report: " + error;
+    return none;
+  }
+  return *report;
+}
+
 // The whole check of the reference layout.
 TEST(LayoutCheck, ReferenceReport) {
-  const Layout layout = Reference();
-  const CheckReport report = CheckLayout(layout, Paths());
+  const CheckReport report = ReportOf("rover_cell_v1");
   ASSERT_TRUE(report.error.empty()) << report.error;
   std::map<std::string, int> kinds;
   for (const CheckRow& r : report.rows) ++kinds[r.check];
@@ -213,7 +238,7 @@ TEST(LayoutCheck, ChosenLayoutPasses) {
   ASSERT_TRUE(name.has_value()) << error;
   const std::optional<Layout> chosen = LoadLayout(Dir() + "/" + *name + ".json", &error);
   ASSERT_TRUE(chosen.has_value()) << *name << ": " << error;
-  const CheckReport report = CheckLayout(*chosen, Paths());
+  const CheckReport report = ReportOf(*name);
   ASSERT_TRUE(report.error.empty()) << report.error;
   EXPECT_TRUE(report.pass) << chosen->name << " fails:\n" << Failures(report);
   std::map<std::string, int> kinds;
