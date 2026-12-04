@@ -15,11 +15,13 @@ cc_library(
 )
 
 # The program's tests in one target (P4.googletest may not grow): row travel,
-# and run 104's R1 capture, R2 modes and R4 baseline placement in physics.
+# and run 104's R1 capture, R2 modes and R4 baseline placement in physics
+# (task 178: on 150, 300 and 500 kN/m tyres and three draws).
 cc_test(
     name = "field_placement_test",
     # Run 119: medium (300 s); about 35 s alone, small's 60 s timed out beside a sweep.
-    size = "medium",
+    # Task 178: large (900 s); six placements on threads, 174 s beside a 4-thread sweep.
+    size = "large",
     data = ["//interfaces:rover_envelope.json"],
     srcs = [
         "placement_test.cc",

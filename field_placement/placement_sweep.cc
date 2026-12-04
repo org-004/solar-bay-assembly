@@ -29,6 +29,10 @@
 //       run 127: [--standoff MM] [--settle-window S] [--slide-accel A] [--slide-decel A]
 //       [--slide-period S] (placement_control.h); run 119's controller: --standoff 30
 //       --entry 30 --junction 6 --settle-window 0.3 (with the joint model's lead-in ridge)
+//       task 178: [--surge-gain S] [--surge-hp S] [--surge-lp S] [--seat-gap MM]
+//       [--seat-band MM] [--gap-gain 1/S] [--seat-hold N] [--no-window-average] [--grouped]
+//       [--settle-window-z S]; task 146's controller: --surge-gain 0 --seat-gap 0
+//       --seat-hold 100 --no-window-average
 //
 // Defaults: c = 1 mm, 3 mm lead-in, shaped moves, the inclinometer in P6 only
 // (--stabilised: in every phase, run 108's R5), P6's speeds and zones, P2's
@@ -274,20 +278,23 @@ int Baseline(const fp::RunSettings& rs, const fp::Draw& draw) {
               rs.model.tyre_zeta, rs.model.pile_top);
   PrintPlacement(rs.latch ? "R3 baseline on the rover (zero errors, c 1 mm, 3 mm lead-in, shaped, latch)"
                           : "R3 baseline on the rover (zero errors, c 1 mm, 3 mm lead-in, shaped, roll lock)", p);
-  // Run 127's portal baseline (b9927f6) per phase, beside it.
-  const double run127[9] = {0.060, 0.580, 0.0, 0.0, 0.0, 0.832, 1.352, 0.0, 0.0};
+  // Task 146's baseline (b81886a) per phase at the nearest of its three
+  // tyres, beside it (run 127's portal: 3.535 s, retired).
+  const int tyre = rs.model.tyre_stiffness < 225e3 ? 0 : rs.model.tyre_stiffness < 400e3 ? 1 : 2;
+  const double run146[3][10] = {{0.060, 1.075, 1.146, 0.060, 0.0, 2.781, 2.372, 0.0, 0.563, 8.057},
+                                {0.060, 1.075, 0.996, 0.060, 0.0, 2.380, 2.323, 0.0, 0.563, 7.457},
+                                {0.060, 1.075, 0.966, 0.060, 0.0, 2.211, 2.290, 0.0, 0.563, 7.225}};
   const char* what[9] = {"sense", "align (coarse)", "settle", "verify", "fine", "engage: drive in and seat",
                          "lower onto the saddles and unload", "fasten (the latch's check)",
                          "release: clamp open, masts drop clear"};
-  std::printf("%-6s %-10s %-9s %-12s %s\n", "phase", "this_s", "floor_s", "portal127_s", "what");
+  std::printf("%-6s %-10s %-9s %-12s %s\n", "phase", "this_s", "floor_s", "task146_s", "what");
   double floor = 0;
   for (int i = 0; i < 9; ++i) {
     floor += p.floor_s[i];
-    std::printf("P%-5d %-10.3f %-9.3f %-12s %s\n", i + 1, p.phase_s[i], p.floor_s[i],
-                run127[i] > 0 ? std::to_string(run127[i]).substr(0, 5).c_str() : "", what[i]);
+    std::printf("P%-5d %-10.3f %-9.3f %-12.3f %s\n", i + 1, p.phase_s[i], p.floor_s[i], run146[tyre][i], what[i]);
   }
-  std::printf("%-6s %-10.3f %-9.3f %-12.3f %s\n", "total", p.seconds, floor, 3.535,
-              "hand-over to release (the portal: arrival to release, P9 instant)");
+  std::printf("%-6s %-10.3f %-9.3f %-12.3f %s\n", "total", p.seconds, floor, run146[tyre][9],
+              "hand-over to release");
   std::printf("%-6s %-10.3f %-9.3f %-12s %s\n", "entry", fp::kEntrySeconds, fp::kEntrySeconds, "",
               "run 161's path at 90 deg/s, lowering overlapped (162), replayed");
   std::printf("%-6s %-10.3f %-9.3f %-12s %s\n", "TOTAL", fp::kEntrySeconds + p.seconds, fp::kEntrySeconds + floor, "",
@@ -573,6 +580,18 @@ int main(int argc, char** argv) {
     else if (a == "--slide-decel" && more) rs.slide_decel = RealArg(args[++i]);
     else if (a == "--slide-period" && more) rs.slide_period = RealArg(args[++i]);
     else if (a == "--frames" && more) rs.frames = args[++i];
+    else if (a == "--surge-gain" && more) rs.surge_gain = RealArg(args[++i]);
+    else if (a == "--surge-hp" && more) rs.surge_hp = RealArg(args[++i]);
+    else if (a == "--surge-lp" && more) rs.surge_lp = RealArg(args[++i]);
+    else if (a == "--window-average") rs.window_average = true;
+    else if (a == "--no-window-average") rs.window_average = false;
+    else if (a == "--grouped") rs.grouped_moves = true;
+    else if (a == "--settle-window-z" && more) rs.settle_window_z = RealArg(args[++i]);
+    else if (a == "--seat-hold" && more) rs.seat_hold = RealArg(args[++i]);
+    else if (a == "--seat-gap" && more) rs.seat_gap = RealArg(args[++i]) / 1e3;
+    else if (a == "--seat-gap-max" && more) rs.seat_gap_max = RealArg(args[++i]) / 1e3;
+    else if (a == "--seat-band" && more) rs.seat_band = RealArg(args[++i]) / 1e3;
+    else if (a == "--gap-gain" && more) rs.gap_gain = RealArg(args[++i]);
     else if (a == "--tyre-k" && more) {  // task 146: kN/m per wheel; zeta and shapers follow (128)
       rs.model.tyre_stiffness = RealArg(args[++i]) * 1e3;
       rs.model.tyre_zeta = fp::TyreZetaFor(rs.model.tyre_stiffness);

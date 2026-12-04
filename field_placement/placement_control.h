@@ -27,6 +27,21 @@
 // free wheels let the rover's surge load the joint). P9 is the clamp's
 // opening and the masts' drop clear of the tube (ReleaseSeconds).
 //
+// Task 178, for tyres of any stiffness in 150-500 kN/m (none of it reads
+// the stiffness; the shapers' tables still follow the tyre given,
+// ShaperModesFor): a surge damper on the drive (surge_gain: the body's speed
+// from the forces on it, fed back to the wheels' position, so that the
+// tyres' force damps the rover's surge; the load cell's admittance of 146
+// rang on 500 kN/m tyres, zeta 0.05, up to 1.85 kN axial in P7.2); the seat by
+// the camera (seat_gap: P6 brakes on the gap the camera sees between the end
+// face's nearest rim point and the shoulder and ends with it 0.10-0.15 mm
+// short, without the 2 mm/s creep to 300 N of task 146, and the drive then
+// holds that gap, backing off on the load cell over seat_hold: on 150 kN/m
+// tyres the drive's command ran 1-2 mm ahead of the end and met the
+// shoulder at 8 mm/s, 1.66 kN); and P4 and P5 sense the mean of the settle
+// window's frames (window_average: five frames, 50 ms, of a sway P3 still
+// passes made fine moves chase it, the p95's P5).
+//
 // Stabilised (run 108's R5, not the default): in every phase from the arrival the
 // carriage cancels the portal's pitch and roll since the arrival, read from
 // the inclinometer, by moving the bay's centre and turning its pitch and roll
@@ -260,6 +275,28 @@ struct ControlSettings {
   // braking starts slide_period after accelerating (CruiseSpeed).
   double slide_accel = 1.0, slide_decel = 1.0;  // task 146: the drive's 1 m/s^2
   double slide_period = 0;
+  // Task 178: the surge damper. The drive's command is moved back by
+  // surge_gain (s) times the carriage's speed along the rover less the
+  // command's own (the accelerometer integrated, its bias taken at rest in
+  // P1, high-passed at surge_hp s), so that the tyres' force damps the
+  // rover's surge whatever their stiffness. 0: off.
+  double surge_gain = 0, surge_hp = 0.5, surge_lp = 0.01;
+  // Task 178: the seat by the camera. With seat_gap > 0 (m), P6 slows on
+  // the gap the camera sees between the end face's nearest rim point and
+  // the shoulder (RimGap) as well as on its own distance, and ends once that
+  // gap is within seat_gap + seat_band; from P7 on, the drive holds that gap
+  // at seat_gap (gap_gain, 1/s) instead of kSeatHold on the load cell, and
+  // backs off whenever the load cell reads over kSeatHold.
+  double seat_gap = 0, seat_band = 0.00005, gap_gain = 5.0;
+  double seat_gap_max = 0.00025;  // m: from P7 the load cell's back-off stops at this rim gap
+  double seat_hold = kSeatHold;  // N, from P7 on (task 178: a setting)
+  // Task 178: P4 and P5 sense from the settle window's frames (AverageSettled)
+  // instead of five fresh frames.
+  bool window_average = false;
+  // Task 178: P2's and P5's moves on one trapezoid per group of actuators
+  // (StartMotion), P3 with its two windows (SettledSplit).
+  bool grouped_moves = false;
+  double settle_window_z = 0.2;  // s
 };
 
 class PlacementController {
@@ -297,6 +334,7 @@ class PlacementController {
  private:
   struct AxisMove {
     double q0 = 0, q1 = 0, accel = 1, duration = 0;
+    double t_accel = 0, t_decel = 0;  // task 178: each axis's own ramps (grouped_moves)
   };
   struct Motion {
     double start = 0;
@@ -306,6 +344,7 @@ class PlacementController {
     std::array<AxisMove, kAxes> axes{};
     std::array<int, kAxes> modes{};  // each axis's shaper
     double unshaped_end = 0, end = 0;
+    double across_end = 0, other_end = 0;  // task 178: see StartMotion
   };
 
   void Stabilise(const AxisReading& axes);
@@ -322,8 +361,22 @@ class PlacementController {
   std::array<double, kAxes> PoseToAxes(const Mat3& rot, Vec3 pos,
                                        const std::array<double, kAxes>& q) const;
   bool Settled(double since) const;
+  // Task 178: the mean of the frames of the settle window just passed (since
+  // the last motion's end), so that P4 and P5 sense the mean of what still
+  // rings rather than 50 ms of it.
+  bool AverageSettled(CameraFrame* out) const;
+  // Task 178 (grouped_moves): P3's check with the lateral position's window
+  // (settle_window) from the end of the axes that move the end across and
+  // the height's (settle_window_z) from the others'.
+  bool SettledSplit() const;
+  // P4 and P5: the frames a fine move aims from and whether one is needed
+  // (task 178: see window_average); false until there are frames enough.
+  bool Sense(double fresh_since, CameraFrame* sense, bool* off) const;
   bool Average(double since, int count, CameraFrame* out) const;
   bool NeedsFine(const CameraFrame& sense) const;
+  // Task 178: the end face's nearest rim point to the shoulder along the
+  // neck's axis (m), from the mean of the last `count` frames (false: none).
+  bool RimGap(int count, double* gap) const;
   void Enter(int phase, double t);
   // P7's unloading admittance, one step; whether every cradle is unloaded.
   bool Admit();
@@ -369,6 +422,11 @@ class PlacementController {
   double push_sign_ = -1;
   int unloaded_steps_ = 0;
   double raw_cradle_ = 0;  // N, this step's largest cradle force as sensed
+  // Task 178: the surge damper's state (see ControlSettings::surge_gain).
+  double acc_bias_ = 0, surge_v_ = 0, surge_e_ = 0, drive_ref_prev_ = 0, ref_q0_ = 0;
+  double drive_v_prev_ = 0, drive_v_ref_ = 0;
+  int bias_n_ = 0;
+  bool drive_ref_set_ = false, drive_v_set_ = false;
   bool release_ = false;
   std::string failure_;
 };

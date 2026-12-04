@@ -95,7 +95,7 @@ struct RunSettings {
   int lower_modes = kModeOverhang;                          // P7 (run 117)
   ShaperModes shaper_modes = ShaperModesFor(kTyreStiffness);  // task 146: the rover's
   int approach_modes = kModeOverhang;                       // P6 (run 117)
-  double lower_overshoot = 0.0, admittance_scale = 2.0;  // P7 (run 117 0.75; task 146: 2, a slower unload)
+  double lower_overshoot = 0.0, admittance_scale = 3.0;  // P7 (run 117 0.75; task 146: 2, a slower unload; task 178: 3)
   double lower_accel = 0.4;                                            // P7 (ours)
   // Run 119: the spring latch of latch_model.h fastens the bays (P8 checks
   // it); false: run 117's ideal roll lock at release.
@@ -119,6 +119,30 @@ struct RunSettings {
   double slide_accel = DriveAccel(), slide_decel = DriveAccel();
   double slide_period = -1;  // s
   double entry_sway = kEntrySway;  // m at the bay's ends, task 146
+  // Task 178 (placement_control.h; each chosen over draws at 150, 300 and
+  // 500 kN/m, none of them reads the tyres' stiffness): the surge damper on
+  // the drive (surge_gain s; 0 is 146-r5's drive), the seat by the camera
+  // (seat_gap: P6 ends with the rim 0.10-0.15 mm short of the shoulder, P7
+  // and P8 hold that gap; 0 is 146-r5's stall at 300 N and kSeatHold on the
+  // load cell), the load cell's back-off from P7 at seat_hold (0 N: each
+  // 100 N of hold added about 100 N to the axial peak in P7.2 at 500 kN/m),
+  // P4 and P5 aiming fine moves at the settle window's mean
+  // (window_average), and P7's unloading slower (admittance_scale 3: at 500
+  // kN/m draw 34 of 100 1,504 -> 1,324 N, at 150 draw 2 1,362 -> 1,177 N, P7
+  // +0.34 s; the axial peak in P7.2 is the joint's friction as it takes the
+  // bay's moment, 1.1-1.5 kN at 2 on every tyre, and moves by 10-20 % per
+  // draw with the hold or the timing).
+  // grouped_moves (not the default): P2's and P5's moves on one trapezoid per
+  // group of actuators and P3's two windows: P3 at 300 kN/m 0.996 -> 0.566 s
+  // at zero errors, but P6 slower (1.56 -> 1.88 s) and P3 4.68 s in draw 2 at
+  // 150 kN/m (the masts' and the drive's moves after the side-shifts' end ring
+  // the rover's roll, which no shaper of theirs cancels).
+  double surge_gain = 0.02, surge_hp = 0.5, surge_lp = 0.01;
+  double seat_gap = 0.0001, seat_band = 0.00005, gap_gain = 5.0, seat_gap_max = 0.00025;
+  double seat_hold = 0.0;
+  bool window_average = true;
+  bool grouped_moves = false;
+  double settle_window_z = -1;  // s; < 0: half a period of the slower of the along and the overhangs' modes
   bool trace = false;  // print a line of state every 50 ms to stderr
   std::string frames;  // when set, a CSV of points in the side view every 40 ms to this file
 };
