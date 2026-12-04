@@ -69,15 +69,29 @@ bool RailSetCounts(const PhysicsRecord& record, const PhysicsRailSet& set) {
 }
 
 double CountedSeconds(const PhysicsRecord& record) {
-  double sum = 0.0;
+  // The union of the counted steps' spans: steps of two arms at once (a
+  // rail set beside a module's take) cover the bay's time once.
+  std::vector<std::pair<double, double>> spans;
   for (const PhysicsTake& take : record.takes) {
     for (const PhysicsStep& step : take.steps) {
-      if (StepCounts(record, take, step)) sum += step.planned_s;
+      if (StepCounts(record, take, step)) spans.emplace_back(step.start_s, step.end_s);
     }
   }
   for (const PhysicsRailSet& set : record.rails) {
-    if (RailSetCounts(record, set)) sum += set.step.planned_s;
+    if (RailSetCounts(record, set)) spans.emplace_back(set.step.start_s, set.step.end_s);
   }
+  std::sort(spans.begin(), spans.end());
+  double sum = 0.0, from = 0.0, to = -1.0;
+  for (const auto& [a, b] : spans) {
+    if (a > to) {
+      if (to > from) sum += to - from;
+      from = a;
+      to = b;
+    } else {
+      to = std::max(to, b);
+    }
+  }
+  if (to > from) sum += to - from;
   return sum;
 }
 

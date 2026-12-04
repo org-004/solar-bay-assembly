@@ -133,9 +133,13 @@ cc_binary(
 
 # The run again, against the committed record (R8 of run 019).
 #   bazel test --config=opt //physics:physics_run_test --test_output=all
+# A shard a test and eternal's timeout since run 154: one take of
+# rover_cell_v5 runs about 7 min in physics (bay 0, 9 takes: 62 min).
 cc_test(
     name = "physics_run_test",
-    size = "medium",
+    size = "large",
+    timeout = "eternal",
+    shard_count = 3,
     srcs = ["physics_run_test.cc"],
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + PHYSICS_FILES,
     env = LAYOUT_ENV | {

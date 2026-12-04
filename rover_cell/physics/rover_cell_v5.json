@@ -1,0 +1,417 @@
+{
+  "layout": "rover_cell_v5",
+  "layout_sha256": "5f60c936ae7dc4383e7dfbd8a6a98efb1ce9d22ef3b78d5aaeb2e224f6398ec0",
+  "plan_sha256": "9b2174e34fd975034135edd478c1f666ab5a0e4d6fa14cb9471c385a1bf350ea",
+  "command": "bazel run --config=opt //physics:run_physics -- rover_cell_v5 --bay 0 --write",
+  "clearance_m": 0.015,
+  "gate_offset_mm": 3.0,
+  "gate_yaw_deg": 0.15,
+  "takes": [
+    {
+      "module": 0,
+      "take": 0,
+      "steps": [
+        {
+          "number": 15,
+          "what": "take module 0",
+          "arm": "module_arm_a",
+          "start_s": 63.306755,
+          "end_s": 71.186748,
+          "planned_s": 7.879993,
+          "max_joint_error_mrad": 0.6188,
+          "max_frame_error_mm": 1.3961,
+          "max_frame_error_deg": 0.0487,
+          "least_clearance_m": 0.029726,
+          "least_clearance_pair": "module_arm_a_held_module_flange_short_a to pallet_module_2_frame_long_b",
+          "least_clearance_t": 69.986755,
+          "plan_least_clearance_m": 0.029999,
+          "counted": true
+        },
+        {
+          "number": 16,
+          "what": "set module 0",
+          "arm": "module_arm_a",
+          "start_s": 71.186748,
+          "end_s": 83.415402,
+          "planned_s": 12.228654,
+          "max_joint_error_mrad": 1.0423,
+          "max_frame_error_mm": 1.7022,
+          "max_frame_error_deg": 0.1014,
+          "least_clearance_m": 0.022707,
+          "least_clearance_pair": "module_arm_a_held_module_frame_short_b to holder_portal_crossbeam_neg_y",
+          "least_clearance_t": 77.396755,
+          "plan_least_clearance_m": 0.022962,
+          "counted": true
+        }
+      ],
+      "set_down": {
+        "offset_mm": 0.9722,
+        "across_mm": -0.2748,
+        "along_mm": 0.9326,
+        "yaw_deg": -0.0076,
+        "height_mm": -0.0001
+      }
+    },
+    {
+      "module": 1,
+      "take": 1,
+      "steps": [
+        {
+          "number": 30,
+          "what": "take module 1",
+          "arm": "module_arm_a",
+          "start_s": 83.415402,
+          "end_s": 94.468613,
+          "planned_s": 11.053211,
+          "max_joint_error_mrad": 0.6186,
+          "max_frame_error_mm": 1.4081,
+          "max_frame_error_deg": 0.0489,
+          "least_clearance_m": 0.020193,
+          "least_clearance_pair": "module_arm_a_tool_module_gripper_plate to pallet_module_1_frame_long_b",
+          "least_clearance_t": 87.805402,
+          "plan_least_clearance_m": 0.020191,
+          "counted": true
+        },
+        {
+          "number": 31,
+          "what": "set module 1",
+          "arm": "module_arm_a",
+          "start_s": 94.468613,
+          "end_s": 105.772926,
+          "planned_s": 11.304313,
+          "max_joint_error_mrad": 0.7959,
+          "max_frame_error_mm": 2.0595,
+          "max_frame_error_deg": 0.0908,
+          "least_clearance_m": 0.019064,
+          "least_clearance_pair": "module_arm_a_held_module_frame_short_a to holder_portal_crossbeam_neg_y",
+          "least_clearance_t": 98.655402,
+          "plan_least_clearance_m": 0.019764,
+          "counted": true
+        }
+      ],
+      "set_down": {
+        "offset_mm": 0.9802,
+        "across_mm": -0.2744,
+        "along_mm": 0.941,
+        "yaw_deg": -0.0077,
+        "height_mm": -0.0001
+      }
+    },
+    {
+      "module": 2,
+      "take": 2,
+      "steps": [
+        {
+          "number": 42,
+          "what": "take module 2",
+          "arm": "module_arm_a",
+          "start_s": 105.772926,
+          "end_s": 115.714684,
+          "planned_s": 9.941758,
+          "max_joint_error_mrad": 0.6184,
+          "max_frame_error_mm": 1.4214,
+          "max_frame_error_deg": 0.0492,
+          "least_clearance_m": 0.029725,
+          "least_clearance_pair": "module_arm_a_held_module_frame_short_a to pallet_module_4_frame_long_b",
+          "least_clearance_t": 114.522926,
+          "plan_least_clearance_m": 0.030042,
+          "counted": true
+        },
+        {
+          "number": 43,
+          "what": "set module 2",
+          "arm": "module_arm_a",
+          "start_s": 115.714684,
+          "end_s": 127.587877,
+          "planned_s": 11.873193,
+          "max_joint_error_mrad": 1.3504,
+          "max_frame_error_mm": 1.8223,
+          "max_frame_error_deg": 0.0888,
+          "least_clearance_m": 0.022964,
+          "least_clearance_pair": "module_arm_a_held_module_flange_short_a to pallet_module_3_laminate",
+          "least_clearance_t": 117.512926,
+          "plan_least_clearance_m": 0.023096,
+          "counted": true
+        }
+      ],
+      "set_down": {
+        "offset_mm": 0.973,
+        "across_mm": -0.1948,
+        "along_mm": 0.9533,
+        "yaw_deg": -0.006,
+        "height_mm": -0.0001
+      }
+    },
+    {
+      "module": 3,
+      "take": 3,
+      "steps": [
+        {
+          "number": 74,
+          "what": "take module 3",
+          "arm": "module_arm_a",
+          "start_s": 238.443815,
+          "end_s": 246.89171,
+          "planned_s": 8.447895,
+          "max_joint_error_mrad": 0.6183,
+          "max_frame_error_mm": 1.4414,
+          "max_frame_error_deg": 0.0497,
+          "least_clearance_m": 0.022634,
+          "least_clearance_pair": "module_arm_a_tool_module_gripper_plate to module_arm_a_beam",
+          "least_clearance_t": 241.253815,
+          "plan_least_clearance_m": 0.022634,
+          "counted": false
+        },
+        {
+          "number": 75,
+          "what": "set module 3",
+          "arm": "module_arm_a",
+          "start_s": 246.89171,
+          "end_s": 257.67071,
+          "planned_s": 10.779,
+          "max_joint_error_mrad": 0.7432,
+          "max_frame_error_mm": 1.7715,
+          "max_frame_error_deg": 0.0653,
+          "least_clearance_m": 0.018487,
+          "least_clearance_pair": "module_arm_a_held_module_frame_short_a to bay_module_2_frame_short_a",
+          "least_clearance_t": 250.803815,
+          "plan_least_clearance_m": 0.018613,
+          "counted": false
+        }
+      ],
+      "set_down": {
+        "offset_mm": 3432.984,
+        "across_mm": 0.0531,
+        "along_mm": -3432.984,
+        "yaw_deg": -0.0055,
+        "height_mm": -31824.9808
+      }
+    },
+    {
+      "module": 4,
+      "take": 4,
+      "steps": [
+        {
+          "number": 88,
+          "what": "take module 4",
+          "arm": "module_arm_a",
+          "start_s": 257.67071,
+          "end_s": 266.970296,
+          "planned_s": 9.299586,
+          "max_joint_error_mrad": 0.6178,
+          "max_frame_error_mm": 1.4592,
+          "max_frame_error_deg": 0.0501,
+          "least_clearance_m": 0.027861,
+          "least_clearance_pair": "module_arm_a_tool_module_gripper_plate to pallet_module_4_frame_long_b",
+          "least_clearance_t": 259.65071,
+          "plan_least_clearance_m": 0.027854,
+          "counted": false
+        },
+        {
+          "number": 89,
+          "what": "set module 4",
+          "arm": "module_arm_a",
+          "start_s": 266.970296,
+          "end_s": 277.304383,
+          "planned_s": 10.334087,
+          "max_joint_error_mrad": 0.8627,
+          "max_frame_error_mm": 1.6292,
+          "max_frame_error_deg": 0.0628,
+          "least_clearance_m": 0.021047,
+          "least_clearance_pair": "pin_arm_a_tool_pin_tool_nose to module_arm_a_held_module_frame_long_b",
+          "least_clearance_t": 276.62071,
+          "plan_least_clearance_m": 0.020256,
+          "counted": false
+        }
+      ],
+      "set_down": {
+        "offset_mm": 3431.0052,
+        "across_mm": -0.3497,
+        "along_mm": -3431.0052,
+        "yaw_deg": -0.0051,
+        "height_mm": -31825.8901
+      }
+    },
+    {
+      "module": 5,
+      "take": 5,
+      "steps": [
+        {
+          "number": 100,
+          "what": "take module 5",
+          "arm": "module_arm_a",
+          "start_s": 277.304383,
+          "end_s": 287.388126,
+          "planned_s": 10.083743,
+          "max_joint_error_mrad": 0.6174,
+          "max_frame_error_mm": 1.4723,
+          "max_frame_error_deg": 0.0502,
+          "least_clearance_m": 0.022077,
+          "least_clearance_pair": "module_arm_a_tool_module_gripper_plate to pallet_module_5_laminate",
+          "least_clearance_t": 281.144383,
+          "plan_least_clearance_m": 0.022077,
+          "counted": false
+        },
+        {
+          "number": 101,
+          "what": "set module 5",
+          "arm": "module_arm_a",
+          "start_s": 287.388126,
+          "end_s": 298.88954,
+          "planned_s": 11.501414,
+          "max_joint_error_mrad": 0.568,
+          "max_frame_error_mm": 1.4248,
+          "max_frame_error_deg": 0.0573,
+          "least_clearance_m": 0.019012,
+          "least_clearance_pair": "module_arm_a_held_module_frame_long_b to module_arm_a_beam",
+          "least_clearance_t": 288.974383,
+          "plan_least_clearance_m": 0.018523,
+          "counted": false
+        }
+      ],
+      "set_down": {
+        "offset_mm": 3430.9949,
+        "across_mm": -0.3297,
+        "along_mm": -3430.9949,
+        "yaw_deg": -0.0053,
+        "height_mm": -31825.8499
+      }
+    },
+    {
+      "module": 7,
+      "take": 6,
+      "steps": [
+        {
+          "number": 131,
+          "what": "take module 7",
+          "arm": "module_arm_a",
+          "start_s": 416.947306,
+          "end_s": 424.568362,
+          "planned_s": 7.621056,
+          "max_joint_error_mrad": 0.617,
+          "max_frame_error_mm": 1.4995,
+          "max_frame_error_deg": 0.0498,
+          "least_clearance_m": 0.02972,
+          "least_clearance_pair": "module_arm_a_held_module_frame_short_a to pallet_module_8_frame_long_b",
+          "least_clearance_t": 423.377306,
+          "plan_least_clearance_m": 0.030018,
+          "counted": false
+        },
+        {
+          "number": 132,
+          "what": "set module 7",
+          "arm": "module_arm_a",
+          "start_s": 424.568362,
+          "end_s": 435.372741,
+          "planned_s": 10.804379,
+          "max_joint_error_mrad": 0.6674,
+          "max_frame_error_mm": 1.5511,
+          "max_frame_error_deg": 0.0587,
+          "least_clearance_m": 0.019137,
+          "least_clearance_pair": "module_arm_a_held_module_frame_long_a to pallet_module_7_frame_short_a",
+          "least_clearance_t": 426.317306,
+          "plan_least_clearance_m": 0.01953,
+          "counted": false
+        }
+      ],
+      "set_down": {
+        "offset_mm": 5721.0312,
+        "across_mm": 0.0177,
+        "along_mm": -5721.0312,
+        "yaw_deg": -0.0065,
+        "height_mm": -31825.1447
+      }
+    },
+    {
+      "module": 8,
+      "take": 7,
+      "steps": [
+        {
+          "number": 143,
+          "what": "take module 8",
+          "arm": "module_arm_a",
+          "start_s": 435.372741,
+          "end_s": 445.511025,
+          "planned_s": 10.138284,
+          "max_joint_error_mrad": 0.6168,
+          "max_frame_error_mm": 1.4965,
+          "max_frame_error_deg": 0.0504,
+          "least_clearance_m": 0.018676,
+          "least_clearance_pair": "module_arm_a_tool_module_gripper_plate to pallet_module_7_laminate",
+          "least_clearance_t": 440.222741,
+          "plan_least_clearance_m": 0.018677,
+          "counted": false
+        },
+        {
+          "number": 144,
+          "what": "set module 8",
+          "arm": "module_arm_a",
+          "start_s": 445.511025,
+          "end_s": 457.103442,
+          "planned_s": 11.592417,
+          "max_joint_error_mrad": 0.5485,
+          "max_frame_error_mm": 1.5891,
+          "max_frame_error_deg": 0.0474,
+          "least_clearance_m": 0.017045,
+          "least_clearance_pair": "module_arm_a_held_module_frame_long_a to bay_module_4_frame_short_a",
+          "least_clearance_t": 447.682741,
+          "plan_least_clearance_m": 0.018055,
+          "counted": false
+        }
+      ],
+      "set_down": {
+        "offset_mm": 5718.9793,
+        "across_mm": -0.3039,
+        "along_mm": -5718.9793,
+        "yaw_deg": -0.0058,
+        "height_mm": -31825.9523
+      }
+    },
+    {
+      "module": 6,
+      "take": 8,
+      "steps": [
+        {
+          "number": 157,
+          "what": "take module 6",
+          "arm": "module_arm_a",
+          "start_s": 457.103442,
+          "end_s": 467.636008,
+          "planned_s": 10.532566,
+          "max_joint_error_mrad": 0.6161,
+          "max_frame_error_mm": 1.5044,
+          "max_frame_error_deg": 0.0487,
+          "least_clearance_m": 0.018364,
+          "least_clearance_pair": "module_arm_a_tool_module_gripper_plate to bay_module_5_frame_long_b",
+          "least_clearance_t": 459.583442,
+          "plan_least_clearance_m": 0.018364,
+          "counted": false
+        },
+        {
+          "number": 158,
+          "what": "set module 6",
+          "arm": "module_arm_a",
+          "start_s": 467.636008,
+          "end_s": 478.093266,
+          "planned_s": 10.457258,
+          "max_joint_error_mrad": 2.7543,
+          "max_frame_error_mm": 2.098,
+          "max_frame_error_deg": 0.17,
+          "least_clearance_m": 0.017707,
+          "least_clearance_pair": "module_arm_a_held_module_frame_short_b to bay_module_4_laminate",
+          "least_clearance_t": 472.243442,
+          "plan_least_clearance_m": 0.019027,
+          "counted": false
+        }
+      ],
+      "set_down": {
+        "offset_mm": 5721.0184,
+        "across_mm": 0.0841,
+        "along_mm": -5721.0184,
+        "yaw_deg": -0.0074,
+        "height_mm": -31837.1803
+      }
+    }
+  ],
+  "counted_s": 64.281122
+}

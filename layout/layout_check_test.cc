@@ -15,7 +15,6 @@
 #include <cstdlib>
 #include <array>
 #include <fstream>
-#include <sstream>
 #include <map>
 #include <optional>
 #include <set>
@@ -27,6 +26,7 @@
 #include <Eigen/Geometry>
 #include <gtest/gtest.h>
 #include <mujoco/mujoco.h>
+#include <nlohmann/json.hpp>
 
 #include "arm/arm_catalog.h"
 #include "bay/bay_hardware.h"
@@ -1265,18 +1265,16 @@ TEST(LayoutCheck, PostureKeptAndPosesUnchanged) {
   }
 }
 
-// One posture per module (ArmUse::one_posture_per_module): the rover
-// layouts set it for the pin arms (rover_cell_first aside), as the balanced
-// two-rack layout did for pin arm A, whose holes 0 and 2 of a module
-// otherwise came out in one pose family and holes 1 and 3 in the other (run
-// 028: joint 1 163 degrees from hole 2 to hole 3). With it every move of A
-// from one hole of a module to the next stays small and every row passes;
-// without it the crossing is there (over 150 degrees).
+// One posture per module (ArmUse::one_posture_per_module), set for the rover's pin arms, whose
+// holes 0 and 2 otherwise come out in one pose family and 1 and 3 in the other (run 028: joint 1
+// 163 degrees from hole 2 to 3). With it and wrist_turn_deg 90 (as v5; without it A turned joint
+// 6 191.5 degrees, run 154) every move of A between a module's holes stays small and every row
+// passes; without it the crossing is there (over 150 degrees).
 TEST(LayoutCheck, OnePosturePerModule) {
   std::string error;
-  const std::optional<Layout> layout =
-      LoadLayout(Dir() + "/rover_cell_v1.json", &error);
+  std::optional<Layout> layout = LoadLayout(Dir() + "/rover_cell_v1.json", &error);
   ASSERT_TRUE(layout.has_value()) << error;
+  layout->arms[1].wrist_turn_deg = 90.0;
   CheckOptions options;
   options.checks = {"reach", "clearance", "approach"};
   options.work_kinds = {"locate"};
@@ -1489,24 +1487,26 @@ namespace {
 
 int CountOf(const std::string& text, const std::string& what) {
   int n = 0;
-  for (size_t at = text.find(what); at != std::string::npos;
-       at = text.find(what, at + what.size())) {
-    ++n;
-  }
+  for (size_t at = 0; (at = text.find(what, at)) != std::string::npos; at += what.size()) ++n;
   return n;
 }
 
-// The reference layout ("below") with "bay_modules" put in as `field`;
-// nothing put in when it is empty. Sets *error when it does not load.
+// rover_cell_v1 without stages or order, a work row a kind on every point; bay_modules `field`.
 std::optional<Layout> Below(const std::string& field, std::string* error) {
-  std::ifstream in(Dir() + "/below.json");
-  std::stringstream s;
-  s << in.rdbuf();
-  std::string text = s.str();
-  if (!field.empty()) text.insert(text.find('{') + 1, "\n  \"bay_modules\": " + field + ",");
+  nlohmann::json j = nlohmann::json::parse(std::ifstream(Dir() + "/rover_cell_v1.json"));
+  j.erase("staging");
+  j.erase("order");
+  std::set<std::string> kinds;
+  nlohmann::json work = nlohmann::json::array();
+  for (nlohmann::json w : j["work"]) {
+    w["points"] = "all";
+    if (kinds.insert(w["kind"].get<std::string>()).second) work.push_back(w);
+  }
+  j["work"] = work;
+  if (!field.empty()) j["bay_modules"] = nlohmann::json::parse(field);
   const char* tmp = std::getenv("TEST_TMPDIR");
-  const std::string path = std::string(tmp != nullptr ? tmp : "/tmp") + "/below.json";
-  std::ofstream(path) << text;
+  const std::string path = std::string(tmp != nullptr ? tmp : "/tmp") + "/rover_cell_v1.json";
+  std::ofstream(path) << j.dump(1);
   return LoadLayout(path, error);
 }
 

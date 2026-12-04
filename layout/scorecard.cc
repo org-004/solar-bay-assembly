@@ -726,7 +726,7 @@ bool Write(const Scorecard& card) {
   const std::string dir =
       Env("BUILD_WORKSPACE_DIRECTORY", "").empty()
           ? Env("SCORES_DIR", "rover_cell/scores")
-          : Env("BUILD_WORKSPACE_DIRECTORY", "") + "/scores";
+          : Env("BUILD_WORKSPACE_DIRECTORY", "") + "/" + Env("SCORES_DIR", "rover_cell/scores");
   const std::string path = dir + "/" + card.layout + ".json";
   std::ofstream file(path, std::ios::binary);
   file << ScorecardToJson(card);

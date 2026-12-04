@@ -18,11 +18,11 @@ Three programs work here:
 
 ### The rover cell: two 20 ft platforms and a rover in the lane
 
-![v29  2026-12-03  The rover cell, version 4: a second module arm with v3's schedule; cycle 536.72 s per bay (planned), 5 arms](docs/evolution/v29.gif)
+![v30  2026-12-04  The rover cell, version 5: v4 within its motors, its waits apart; cycle 553.98 s per bay (planned), 5 arms](docs/evolution/v30.gif)
 
 | Version | Cycle time | One bay | Failures per bay | Arms | Part count | Placement error | Mass in transit | Gates |
 |---|---|---|---|---|---|---|---|---|
-| v29 | 536.72 s per bay (planned) | 536.73 s | 0.382 | 5 | 26 | none | 6260.0 kg | all 3 pass |
+| v30 | 553.98 s per bay (planned) | 553.95 s | 0.382 | 5 | 26 | none | 6260.0 kg | all 3 pass |
 
 [The rover cell: two 20 ft platforms and a rover in the lane: progress and versions](rover_cell/progress.md)
 

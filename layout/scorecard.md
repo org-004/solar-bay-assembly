@@ -84,7 +84,8 @@ its least clearance in physics, between the moving arm with its tool and part an
 else, is at least the layout's `clearance_m` (0.015 m for the flat rack layouts), and the
 module the run carried ends within the gate on its rails: at most 3 mm from its place in the
 rails' plane and at most 0.15 degrees of yaw, measured from the rails as they lie. The
-figure is the sum of the planned seconds of the steps that count divided by `one_bay_s`. It is
+figure is the planned seconds the steps that count cover, the union of their spans (two arms'
+steps at once count once; run 154), divided by `one_bay_s`. It is
 `measured` when a record is used. A layout without a record has 0, `counted`, as before. A
 record that does not agree with the committed plan (another plan sha256, a step the plan
 does not have or with other times, a stored flag the rule does not give) counts nothing: the

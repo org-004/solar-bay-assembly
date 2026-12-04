@@ -268,7 +268,7 @@ def main(argv):
                                                         [round(x, 4) for x in lv], sp)},
             "to_full_speed_s": {"value": plan["figures"].get("to_full_speed_s", 0.3),
                                 "basis": "plan.figures.to_full_speed_s (layout/layout_plan_data.h): a joint's "
-                                "acceleration limit is its speed / this (layout/layout_replay.cc MotionOf)"},
+                                "acceleration limit is its speed / this (layout/layout_motion.cc MotionOf)"},
             "track_speed_m_s": {"value": ts, "basis": "layout: the group's tracks' largest speed"},
             "track_accel_m_s2": {"value": ta if ts > 0 else 1.0,
                                  "basis": "layout: the group's tracks' largest accel"},

@@ -1,10 +1,10 @@
-// The margins of layout/layout_margins.h on v19's committed plan
-// (flat_rack_3_kr20_pin_arms_shared_ordered_fast_retreat_ma_split_paths_torque,
-// three bays): every arm on a track has a track_end for lo and for hi, the
-// three pin arms of the shared beam have a carriage_gap for each pair, and
-// the module arm's torque by bay is what //:torque_demand prints one bay at
-// a time. The figures are the ones run 051's report gives, to 1e-6. Part
-// of //:plan_replay_test.
+// The margins of layout/layout_margins.h on rover_cell_v4's committed plan
+// (three bays; the tests keep v19's names, the retired cell's whose plan
+// they were written on): every arm on a track has a track_end for lo and
+// for hi, no two carriages share a beam, and the module arm's torque by bay
+// is pinned to its figures: v4's plan drives it over its motors' limits. The
+// chosen layout's plan drives no KUKA KR 210 over its motors' limits in any
+// bay (run 154). Part of //:plan_replay_test.
 
 #include <cstdio>
 #include <cstdlib>
@@ -31,7 +31,7 @@
 namespace cell::layout {
 namespace {
 
-constexpr char kName[] = "rover_cell_v4";  // The chosen layout (v29).
+constexpr char kName[] = "rover_cell_v4";  // The chosen layout until run 154 (v29).
 constexpr double kTol = 1e-6;
 
 std::string Env(const char* name, const char* fallback) {
@@ -128,10 +128,10 @@ TEST(LayoutMargins, TrackEndsAndCarriageGapsOfV19) {
 }
 
 // The module arm's torque by bay. On v4 ModuleArm is module_arm_a; its plan
-// was not made under a torque bound (torque_limit_scale is retired), and in
-// this test's run 8, 5 and 6 of each bay's 21 moves are over the motors'
-// limits (worst 1.38, 1.42, 1.34 of the limit, joint 1): over_one == 0, which
-// v19's slowed plan held, fails here and is left failing for the owner.
+// was not made under a torque bound (torque_limit_scale is retired), and 8, 5
+// and 6 of each bay's 21 moves are over the motors' limits (worst 1.38, 1.42,
+// 1.34 of the limit, joint 1): v4 is not torque-feasible, which is why
+// rover_cell_v5 replaced it (ChosenLayoutsKukasStayWithinTheirMotors below).
 TEST(LayoutMargins, TorqueByBayOfV19) {
   const V19& v = TheV19();
   ASSERT_TRUE(v.scene) << v.error;
@@ -146,6 +146,7 @@ TEST(LayoutMargins, TorqueByBayOfV19) {
   ASSERT_TRUE(TorqueByBay(v.plan, dynamics.get(), motion, arm, 1.0, &bays, &error)) << error;
   ASSERT_EQ(bays.size(), 3u);
   const int worst_step[] = {158, 337, 447};
+  const int over_one[] = {8, 5, 6};
   const double worst[] = {1.380772677, 1.423780613, 1.337419658};
   for (int b = 0; b < 3; ++b) {
     SCOPED_TRACE("bay " + std::to_string(b));
@@ -154,11 +155,52 @@ TEST(LayoutMargins, TorqueByBayOfV19) {
                 bays[b].worst.WorstAxis(), bays[b].worst_step);
     EXPECT_EQ(bays[b].bay, b);
     EXPECT_EQ(bays[b].moves, 21);
-    EXPECT_EQ(bays[b].over_one, 0);
+    EXPECT_EQ(bays[b].over_one, over_one[b]);
     EXPECT_NEAR(bays[b].worst.Worst(), worst[b], kTol);
     EXPECT_EQ(bays[b].worst.WorstAxis(), 0);
     EXPECT_EQ(bays[b].worst_step, worst_step[b]);
   }
+}
+
+// The chosen layout's committed plan asks no more torque than the motors
+// have of any arm the torque model knows (the KUKA KR 210s; the KR 20 and KR
+// 10 have no motor model), in any bay: inverse dynamics along every timed
+// move, the held part rigid (layout/layout_torque.h).
+TEST(LayoutMargins, ChosenLayoutsKukasStayWithinTheirMotors) {
+  std::string error;
+  const std::optional<std::string> name = ChosenLayout(VersionsPath(), &error);
+  ASSERT_TRUE(name.has_value()) << error;
+  const std::optional<Layout> layout =
+      LoadLayout(Env("LAYOUT_DIR", "rover_cell/layouts") + "/" + *name + ".json", &error);
+  ASSERT_TRUE(layout.has_value()) << error;
+  std::ifstream in(Env("PLAN_DIR", "rover_cell/plans") + "/" + *name + ".json", std::ios::binary);
+  std::stringstream text;
+  text << in.rdbuf();
+  const std::optional<Plan> plan = PlanFromJson(text.str(), &error);
+  ASSERT_TRUE(plan.has_value()) << error;
+  const ModelPaths paths = ModelPaths::FromEnvironment();
+  const std::unique_ptr<LayoutScene> scene = LayoutScene::Load(*layout, paths, 5.0, &error);
+  ASSERT_TRUE(scene) << error;
+  int modelled = 0;
+  for (const ArmUse& arm : layout->arms) {
+    if (arm.model != "kr210_r2700_2") continue;
+    std::unique_ptr<ArmDynamics> dynamics = ArmDynamics::Create(*layout, paths, arm.name, &error);
+    ASSERT_TRUE(dynamics) << arm.name << ": " << error;
+    ++modelled;
+    const ArmMotion motion = MotionOf(*scene, scene->ArmIndex(arm.name), plan->figures);
+    std::vector<BayTorque> bays;
+    ASSERT_TRUE(TorqueByBay(*plan, dynamics.get(), motion, arm.name, 1.0, &bays, &error)) << error;
+    ASSERT_EQ(bays.size(), 3u);
+    for (const BayTorque& b : bays) {
+      std::printf("%s %s bay %d moves %d worst %.4f axis %d step %d\n", name->c_str(),
+                  arm.name.c_str(), b.bay, b.moves, b.worst.Worst(), b.worst.WorstAxis(),
+                  b.worst_step);
+      EXPECT_GT(b.moves, 0) << arm.name;
+      EXPECT_EQ(b.over_one, 0) << arm.name << " bay " << b.bay;
+      EXPECT_LT(b.worst.Worst(), 1.0) << arm.name << " bay " << b.bay;
+    }
+  }
+  EXPECT_EQ(modelled, 2);
 }
 
 }  // namespace

@@ -539,12 +539,15 @@ std::unique_ptr<PhysicsRun> PhysicsRun::Create(const Layout& layout, const Plan&
     const std::string& name = layout.arms[i].name;
     const ArmAt& a = w0.arms[i];
     const bool expected = r.rail_mode && i == r.arm && a.held == "rail";
-    if (!expected && (a.held == "module" || a.held == "rail")) {
+    if (i == r.arm && !expected && (a.held == "module" || a.held == "rail")) {
       return fail("arm " + name + " holds a " + a.held + " at the take's start");
     }
     if (r.rail_mode && i == r.arm && !expected) {
       return fail("arm " + name + " holds no rail at the rail set's start");
     }
+    // Another arm may hold a part at once (a rail while this arm takes a
+    // module): kinematic as the arm, held at its tool as the checker has it.
+    if (i != r.arm && (a.held == "module" || a.held == "rail")) state.held[name] = a.held;
     state.tool[name] = a.tool;
     std::array<double, 6> deg{};
     for (int j = 0; j < 6; ++j) deg[j] = a.config[j] * kRadToDeg;
