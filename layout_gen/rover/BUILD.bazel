@@ -4,6 +4,7 @@
 load("//layout_gen:bench/py3_test.bzl", "py3_test")
 
 ROVER_SRCS = [
+    "arms.py",
     "generate.py",
     "moves.py",
     "probe.py",
@@ -18,4 +19,15 @@ py3_test(
     srcs = ROVER_SRCS + ["//layout_gen:bench_srcs"],
     data = glob(["templates/*.json"]) + ["//layout_gen:bench_sets_1"],
     main = "generate_test.py",
+)
+
+# Run 156: fewer arms, UR10e pin arms, the cell mirrored in x, pins +Y over
+# the deck, modules +X, each on rv_000 changed in that figure; the stowed
+# things the checker does not hold against each other (README.md).
+py3_test(
+    name = "rover_arms_test",
+    size = "small",
+    srcs = ROVER_SRCS + ["//layout_gen:bench_srcs"],
+    data = glob(["templates/*.json"]) + ["//layout_gen:bench_sets_1"],
+    main = "arms_test.py",
 )

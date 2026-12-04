@@ -12,6 +12,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "bench"))
 
+import arms  # noqa: E402
 import conform  # noqa: E402
 import conform_rover  # noqa: E402
 
@@ -456,6 +457,66 @@ def pins_port(cs, lay):
     port["presents"] = "A magazine on each conveyor's outer end at platform a's -X side."
 
 
+PIN_DECK_OUTER = 0.13  # pins +Y on the deck: nest 0's conveyor this far outside nest 1's
+
+
+def pins_plus_y_deck(cs, lay):
+    """Pin magazines in at +Y over platform a's deck (run 156), so that the
+    bays may leave at +Y too: v2's lane-floor pin lane, whose feeder stood in
+    the bays' zone (refuted with bays +Y, run 137), gives way to two
+    conveyors on platform a's deck from a feeder beyond its +Y end: nest 1
+    where pins -X has it (x -2.6, y 2.3), nest 0 at y -2.3 on a conveyor
+    PIN_DECK_OUTER farther out that runs past nest 1. The pin arms stow as
+    with pins -X (their beams 70 mm from nest 1; the long conveyor 0.22 m
+    beyond them: generate_test.py holds both)."""
+    d = (lay["rover_lane"]["width_m"] - 3.8) / 2.0
+    deck, nx, ny = 0.37, PIN_NEST_X - d, PIN_NEST_Y
+    end = 6.058 / 2.0  # platform a's +Y end (platform b is the misaligned one)
+    xs = {0: nx - PIN_DECK_OUTER, 1: nx}
+    boxes = []
+    for k, y in ((0, -ny), (1, ny)):
+        lo, hi = y - 0.05, end - 0.03
+        boxes.append({"name": "conveyor_%d" % k, "size": [0.1, round(hi - lo, 6), 0.4],
+                      "pos": [xs[k], round((lo + hi) / 2.0, 6), deck + 0.2]})
+        boxes.append({"name": "nest_%d" % k, "size": [0.1, 0.14, 0.05],
+                      "pos": [xs[k], y, deck + 0.425]})
+    fx = round((xs[0] + xs[1]) / 2.0, 6)
+    items = [i for i in lay["items"] if i["name"] not in ("pin_lane", "pin_feeder")]
+    items.append({
+        "name": "pin_lane",
+        "does": "Two conveyors on platform a's deck carry pin magazines from the feeder beyond "
+                "its +Y end to the nest of each pin arm near its lane edge; they travel with "
+                "the platform (run 156).",
+        "travels_inside": True, "mass_kg": 80.0, "rack": "a", "boxes": boxes,
+        "basis": "ours", "source": "Designed here as an envelope (run 156, pins_plus_y_deck)."})
+    items.append({
+        "name": "pin_feeder",
+        "does": "Puts pin magazines on the two conveyors at platform a's +Y end; a separate "
+                "unit that stands at the port there, beside the lane.",
+        "travels_inside": False, "mass_kg": 60.0,
+        "boxes": [{"name": "feeder", "size": [0.4, 0.5, 1.13], "pos": [fx, end + 0.312, 0.565]}],
+        "basis": "ours", "source": "Designed here as an envelope (run 156, pins_plus_y_deck)."})
+    lay["items"] = items
+    for t in lay["stocks"]:
+        if t["part"] == "pin magazine":
+            t.pop("lane_floor", None)
+            k = 0 if t["pick_pos"][1] < 0 else 1
+            t["pick_pos"] = [xs[k], -ny if k == 0 else ny, deck + 0.5]
+            t["how"] = ("Magazines of 36 pins and collars come along a conveyor on platform a's deck "
+                        "from the feeder beyond its +Y end and stop in a nest; the pin arm's tool "
+                        "takes one for each bay.")
+    for a in lay["arms"]:
+        if "pins_take" in a.get("stops", {}):
+            a["stops"]["pins_take"] = [-ny if a["stops"]["pins_take"][0] < 0 else ny]
+            a["lane_floor"]["transit_shift_m"][0] = PIN_ARMS_TRANSIT_X - d
+    port = [p for p in lay["ports"] if p["crosses"] == "pin_magazines"][0]
+    port["frame_pos"] = [fx, end, 0.37]
+    port["frame_yaw_deg"] = YAW["+Y"]
+    port["zone"] = {"size": [0.5, 0.712, 2.4], "pos": [fx, round(end + 0.406, 6), 1.2]}
+    port["unit"] = "A feeder beyond platform a's +Y end that puts magazines on two conveyors."
+    port["presents"] = "A magazine on each conveyor's end at platform a's +Y end."
+
+
 def pins_minus_y(cs, lay):
     """The pin feeder at the lane's -Y end, v2's +Y place mirrored in y = 0
     (run 150): the feeder, the lane-floor pin lane's long box (the nests and
@@ -527,9 +588,11 @@ def bays_port(cs, lay):
     must not be at +Y (refuted there: the bay's zone covers it and the
     portal's legs sweep the lane floor to the ground at x +/-1.75 m)."""
     side = cs["ports"]["bays_out"]
+    lane_pins = any(i["name"] == "pin_lane" and "lane_floor" in i for i in lay["items"])
     if side != "+Y" or cs["ports"]["tubes_in"] not in ("+Y", "-Y") \
-            or cs["ports"]["pin_magazines"] == "+Y":
-        raise ValueError("bays_port: only bays +Y with tubes +Y or -Y and pins not at +Y is built")
+            or (cs["ports"]["pin_magazines"] == "+Y" and lane_pins):
+        raise ValueError("bays_port: only bays +Y with tubes +Y or -Y and pins not at +Y on "
+                         "the lane floor is built")
     shared = cs["ports"]["tubes_in"] == "+Y"
     half = 6.058 / 2.0 + cs["base"]["misalign_m"]
     offsets = [st["tube_offset_m"] for st in lay["staging"]["stages"]]
@@ -561,8 +624,11 @@ def modules_port(cs, lay):
     world frame, so it turns too), the module arm's take stop at the +Y end
     of its track. The rail rack must not be at +Y (it stands there in v2)."""
     side = cs["ports"]["modules"]
+    if side == "+X":
+        modules_plus_x(cs, lay)
+        return
     if side != "+Y" or cs["ports"]["rails"] == "+Y":
-        raise ValueError("modules_port: only +Y, with the rail rack elsewhere, is built")
+        raise ValueError("modules_port: only +Y, with the rail rack elsewhere, and +X are built")
     for t in lay["pallets"]:
         t["pos"][1] = abs(t["pos"][1]) - MODULES_PLUS_Y_IN
         t["yaw_deg"] = 0.0
@@ -577,6 +643,66 @@ def modules_port(cs, lay):
             q["frame_pos"][1] = abs(q["frame_pos"][1])
             q["frame_yaw_deg"] = YAW[side]
             q["zone"]["pos"][1] = abs(q["zone"]["pos"][1])
+
+
+# Modules +X (run 156): the pallet beside platform b's +X side, the stack
+# along X, MODULES_X_GAP off the platform, its deck raised to
+# MODULES_X_DECK (v2 0.752 m), the module arm MODULES_X_ARM_OUT farther out.
+# At v2's places modules 28 to 35 (the far end of the stack) were not
+# reached, 14 to 169 mm short; 0.1 m nearer with the arm 0.1 m out, 34 and
+# 35 were 2 and 20 mm short; with the deck at 1.0 m every one is reached.
+# The zone starts MODULES_X_GAP beyond the platform: at 10 mm the stowed
+# things on platform b came 0 mm from it with the lane at 3.825 m (gap rows).
+MODULES_X_GAP = 0.04
+MODULES_X_DECK = 1.0
+MODULES_X_ARM_OUT = 0.10
+MODULES_X_RAIL_SET_APPROACH_M = 0.15
+
+
+def modules_plus_x(cs, lay):
+    """The module pallet beside platform b's +X side at the middle of the
+    module arm's track, its modules' glass toward -X (yaw -90: the nearest
+    first), taken at track 0 and drawn out toward -X and up; the module arm
+    0.1 m farther out, with run 150's module_set stops (20 mm toward -Y),
+    module_set approach (0.10 m) and rail 9 stop (2.18 m) of the 4.0 m lane.
+    Built at the 3.8 m lane only (at 4.0 m the arm would stand 0.2 m out),
+    with the rail rack not at +X (its place)."""
+    if cs["ports"]["rails"] == "+X" or abs(cs["base"]["lane_m"] - 3.8) > EPS:
+        raise ValueError("modules_port: +X only at the 3.8 m lane with the rails not at +X")
+    edge = lay["rover_lane"]["width_m"] / 2.0 + 2.438
+    for p in lay["pallets"]:
+        half = p["modules"] * p["pitch"] / 2.0 + 0.05
+        p["pos"] = [round(edge + MODULES_X_GAP + half, 6), 0.0, 0.0]
+        p["yaw_deg"] = -90.0
+        p["base_height"] = MODULES_X_DECK
+        p["how"] = ("As the maker packs them: 36 modules standing on their long edge side by side, "
+                    "the glass of each toward the cell, the pallet on a dock beside platform b's "
+                    "+X side, the stack along X, its deck lifted to 1.0 m (run 156).")
+    for a in lay["approaches"]:
+        if a["kind"] == "module_take":
+            a["retreat_dir"] = [-0.7071067811865476, 0.0, 0.7071067811865476]
+        if a["kind"] == "module_set":
+            a["approach_m"] = min(a["approach_m"], MODULE_SET_APPROACH_M)
+        if a["kind"] == "rail_set":  # 0.2 m: 0.75 mm short with the rover 100 mm away
+            a["approach_m"] = min(a["approach_m"], MODULES_X_RAIL_SET_APPROACH_M)
+    for a in lay["arms"]:
+        if "module_take" in a.get("stops", {}):
+            a["stops"]["module_take"] = [0.0]
+            a["base_pos"][0] = round(a["base_pos"][0] + MODULES_X_ARM_OUT, 6)
+            a["track"]["beam"]["pos"][0] = round(a["track"]["beam"]["pos"][0] + MODULES_X_ARM_OUT, 6)
+            a["stops"]["module_set"] = [round(y + MODULE_SET_SHIFT, 6) for y in a["stops"]["module_set"]]
+            if abs(a["stops"]["rail_set"][-1] - 2.0) < EPS:
+                a["stops"]["rail_set"][-1] = RAIL_9_STOP
+    for q in lay["ports"]:
+        if q["crosses"] == "modules":
+            q["frame_pos"] = [round(edge, 6), 0.0, 0.37]
+            q["frame_yaw_deg"] = YAW["+X"]
+            q["zone"] = {"size": [2.061, 2.6, 2.4],
+                         "pos": [round(edge + MODULES_X_GAP + 1.0305, 6), 0.0, 1.2]}
+            q["unit"] = ("A pallet dock beside platform b's +X side: one maker's pallet of 36 modules "
+                         "standing on their long edge, the stack along X, exchanged when empty.")
+            q["presents"] = ("Modules upright on their long edge, glass toward the cell, the nearest "
+                             "one first; the pallet's deck 1.0 m above the ground.")
 
 
 def no_kr10(cs, lay):
@@ -654,6 +780,15 @@ def needed(cs, lay):
                        ("pin_magazines", "pins_port")):
         if p[field] != wp[field]:
             need.append("%s %s" % (key, p[field]))
+    # Pins at +Y with the bays at +Y: the magazines over platform a's deck
+    # (run 156), before the bays' move, which needs the lane's end clear.
+    if p["bays_out"] == "+Y" and p["pin_magazines"] == "+Y" and "bays_port +Y" in need:
+        need.insert(need.index("bays_port +Y"), "pins_port +Y deck")
+    # Run 156's arm moves last: they change the arms the port moves place.
+    for key in ("no_kr20", "fewer_arms"):
+        if key in need:
+            need.remove(key)
+            need.append(key)
     if "order" in c["options"] and "order" not in cs["options"]:
         need.append("drop_order")
     if "one_posture_per_module" in c["options"] and "one_posture_per_module" not in cs["options"]:
@@ -683,11 +818,11 @@ MOVES = {
     "clearance_more": clearance_more,
     "restate_clearance": clearance,
     "joint_margin_more": joint_margin_more,
-    "no_kr20": _not_built("no_kr20"),
+    "no_kr20": arms.no_kr20,
     "no_kr10": no_kr10,
     "no_kr10 kr20": no_kr10_kr20,
     "no_ur10e": _not_built("no_ur10e"),
-    "fewer_arms": _not_built("fewer_arms"),
+    "fewer_arms": arms.fewer_arms,
     "tube_height": tube_height,
     "rails_port +X": rails_port,
     "rails_port -Y": rails_port,
@@ -696,6 +831,8 @@ MOVES = {
     "pins_port -X": pins_port,
     "bays_port +Y": bays_port,
     "modules_port +Y": modules_port,
+    "modules_port +X": modules_port,
+    "pins_port +Y deck": pins_plus_y_deck,
     "drop_order": drop_order,
     "drop_one_posture": drop_one_posture,
     "drop_options": drop_options,

@@ -33,6 +33,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "..", "bench"))
 
+import arms  # noqa: E402
 import conform  # noqa: E402
 import conform_rover  # noqa: E402
 import moves  # noqa: E402
@@ -70,6 +71,12 @@ SHOWN = [
     "pins_port -X",
     "bays_port +Y",
     "modules_port +Y",
+    # run 156 (README.md, "Moves")
+    "fewer_arms",
+    "no_kr20",
+    "mirror_x",
+    "pins_port +Y deck",
+    "modules_port +X",
 ]
 
 
@@ -93,11 +100,17 @@ def full_check(cs, layout):
     failing = [r for r in rows if not r.get("pass")]
     lines = ["full check: %d rows, %d failing, bay time %s s, %.1f s"
              % (len(rows), len(failing), report.get("bay_time_s"), wall)]
+    # The set's cap on the bay time is the harness's (the checker never fails
+    # on it): a layout over it is not written (run 156).
+    cap = cs["checker"].get("bay_time_cap_s")
+    over = cap is not None and rows and (report.get("bay_time_s") or 0.0) > cap
+    if over:
+        lines.append("  bay time %s s over the set's cap %s s" % (report.get("bay_time_s"), cap))
     groups = collections.Counter((r["check"], r.get("arm", "")) for r in failing)
     lines += ["  failing %s %s: %d rows" % (c, a, n) for (c, a), n in groups.items()]
     if not rows:
         lines.append("  no report: %s" % (report.get("error") or err[-500:]))
-    return bool(rows) and not failing, lines
+    return bool(rows) and not failing and not over, lines
 
 
 def load_template(name):
@@ -113,7 +126,43 @@ def needed(cs, layout):
 def build(cs, allowed=None, only=None):
     """(layout or None, template, moves needed, moves missing) for the set:
     the first template whose needed moves are all allowed (by default, those
-    shown on it), else the one missing fewest, with no layout."""
+    shown on it), else the one missing fewest, with no layout. When none is,
+    and a port faces -X or +X, the cell built for the set mirrored in x = 0
+    and then mirrored (run 156, build_mirrored)."""
+    best = build_direct(cs, allowed, only)
+    if best[0] is not None or not any(v in ("-X", "+X") for v in cs["ports"].values()):
+        return best
+    ok = set(SHOWN if allowed is None else allowed)
+    if "mirror_x" not in ok:
+        return best
+    got = build_mirrored(cs, allowed, only)
+    return got if got[0] is not None or len(got[3]) < len(best[3]) else best
+
+
+def build_mirrored(cs, allowed=None, only=None):
+    """The set's ports' -X and +X swapped, built by build_direct with four
+    arms and a bolt arm of any model (it goes), then mirror_x: the cell
+    mirrored back and the strap bolts given to the pin arms, three arms."""
+    if cs["arms"]["max_arms"] < 3:
+        return None, "rover_cell_v2", ["mirror_x"], ["mirror_x (three arms at least)"]
+    m = arms.mirror_set(cs)
+    m["arms"]["max_arms"] = max(m["arms"]["max_arms"], 4)
+    if "kr10_r1100_2" not in m["arms"]["models"]:
+        m["arms"]["models"] = list(m["arms"]["models"]) + ["kr10_r1100_2"]
+    lay, name, need, missing = build_direct(m, allowed, only="rover_cell_v2")
+    need = list(need) + ["mirror_x"]
+    if lay is None:
+        return None, name, need, ["mirror_x of %s" % m for m in missing]
+    try:
+        arms.mirror_x(lay)
+        arms.bolts_by_pin_arms(lay)
+    except ValueError as e:
+        return None, name, need, ["mirror_x (%s)" % e]
+    return lay, name, need, []
+
+
+def build_direct(cs, allowed=None, only=None):
+    """build() without the mirror."""
     best = None
     for name in TEMPLATES:
         if only and name != only:
