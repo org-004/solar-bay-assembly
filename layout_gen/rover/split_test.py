@@ -18,6 +18,7 @@
 """
 
 import copy
+import json
 import math
 import os
 import sys
@@ -96,12 +97,27 @@ def pin_arm_b_clear(cs, lay, what):
     return min(min(gap(p, q) for p in mine for q in boxes) for boxes in things.values() if boxes)
 
 
-def test_rv_025():
+THREE = [m for m in generate.SHOWN if m != "split_two_stages"]
+
+
+def test_rv_025(allowed=None):
     cs = load("rv_025")
-    lay, _, used, missing = generate.build(cs)
+    lay, _, used, missing = generate.build_mirrored(cs, allowed=allowed)
     check(lay is not None and "split_holes" in used, "rv_025: split_holes applied (%s)" % missing)
     if lay is None:
         return
+    two = allowed is None
+    check(("split_two_stages" in used) == two, "rv_025: two stages iff shown (%s)" % used)
+    stages = lay["staging"]["stages"]
+    check(len(stages) == (2 if two else 3), "rv_025: %d stages" % len(stages))
+    for kind in ("rails", "modules"):
+        got = sorted(p for s in stages for p in points(s[kind], 10 if kind == "rails" else 9))
+        check(got == list(range(10 if kind == "rails" else 9)), "rv_025: every %s once" % kind)
+    for n in ("pin_arm_a", "pin_arm_b"):
+        t = arm(lay, n)["track"]
+        check(t["beam"]["size"][1] <= 6.058 + 1e-9, "rv_025: %s's beam fits a platform" % n)
+        for k in ("wait_track", "stow_track"):
+            check(t["lo"] - 1e-9 <= arm(lay, n)[k] <= t["hi"] + 1e-9, "rv_025: %s %s" % (n, k))
     check(not conform_rover.differences(cs, lay) + conform.tool_differences(lay),
           "rv_025: conforms")
     n = cs["bay"]["pins"]
@@ -160,10 +176,36 @@ def test_public():
         lay, _, used, _ = generate.build(cs)
         if lay is not None and "split_holes" in used:
             pin_arm_b_clear(cs, lay, cs["id"])
+            pin_arm_b_clear(cs, generate.build_mirrored(cs, THREE)[0], cs["id"] + " (3 stages)")
+
+
+def test_fallback():
+    """Two stages failing their full check, generate.py checks three."""
+    import tempfile  # noqa: PLC0415
+    saved = generate.full_check
+    calls = []
+
+    def stub(cs, lay):
+        calls.append(len(lay["staging"]["stages"]))
+        return len(calls) > 1, ["stub"]
+    try:
+        generate.full_check = stub
+        with tempfile.TemporaryDirectory() as d:
+            code = generate.main(["--set", os.path.join(os.path.dirname(arms_test.SETS[0]),
+                                                        "rv_025.json"), "--out", d])
+            check(code == 0 and calls == [2, 3], "rv_025: fallback to three stages (%s)" % calls)
+            with open(os.path.join(d, "generator.json"), encoding="utf-8") as f:
+                check(json.load(f)["checker_calls"] == 2, "rv_025: two checker calls")
+            with open(os.path.join(d, "layout.json"), encoding="utf-8") as f:
+                check(len(json.load(f)["staging"]["stages"]) == 3, "rv_025: three stages written")
+    finally:
+        generate.full_check = saved
 
 
 def main():
     test_rv_025()
+    test_rv_025(THREE)
+    test_fallback()
     test_uncapped_and_refused()
     test_public()
     for f in FAILURES:

@@ -125,3 +125,60 @@ def split_holes(cs, lay):
     if "order" in lay:
         lay["order"]["note"] += (" (Run 167: the pin arms split each module's holes 2+2, so "
                                  "both work on every module.)")
+
+
+# ------------------------------------------------------------ two stages (R4)
+
+TWO_STAGES = [("0-4", "0-3", 0.0), ("5-9", "4-8", -5.25)]  # rails, modules, tube offset
+TWO_TRACK = (-2.75, 2.75)   # both pin arms' tracks; beams 6.0 m on a 6.058 m platform
+TWO_WAIT = {"pin_arm_a": -2.45, "pin_arm_b": 2.75}
+TWO_RAIL_SET_LEGS_M = 0.10  # rail 9 at stage 2 is 0.41 m beyond the module arm's track
+
+
+def two_stages(cs, lay):
+    """The split cell built in two stages instead of three (run 165's v2s
+    figures made to pass every row, run 167): rails 0-4 and modules 0-3 at
+    offset 0, rails 5-9 and modules 4-8 at TWO_STAGES' offset; one tube drive
+    fewer. Binds found on rv_025 and their levers: pin beams past the
+    platform (tracks +/-2.75 m, beams 6.0 m); pin_arm_b's wrist into
+    pin_arm_a's waiting upper arm at module 4 (a waits at -2.45 m: at -2.2
+    -4.8 mm, at -2.6 its tools 13 mm from the rover's leg); rail 9's set
+    approach not reached with the rover 100 mm across (legs 0.10 m); the
+    bay's way out short by 0.372 m (the path ends where three stages left
+    the bay). The offset passes at -5.25 m and fails at -5.23 (rail 9) and
+    -5.27 (module 4's hole 3): generate.py falls back to three stages when
+    the full check fails."""
+    st = lay["staging"]["stages"]
+    if len(st) != 3:
+        raise ValueError("two_stages: built from the three-stage cell only")
+    old = st[-1]["tube_offset_m"]
+    new = []
+    for i, (rails, modules, off) in enumerate(TWO_STAGES):
+        s = copy.deepcopy(st[0] if i == 0 else st[-1])
+        s.update(name=str(i + 1), rails=rails, modules=modules, tube_offset_m=off)
+        new.append(s)
+    new[1]["note"] = ("Driven %.2f m toward -Y: the built part beyond the -Y end; the bay "
+                      "leaves from here." % -TWO_STAGES[1][2])
+    lay["staging"]["stages"] = new
+    lay["staging"]["why"] = (
+        "The tube is 10.6 m and a platform 6.058 m long, so the bay is built in sections: two "
+        "stages (offsets 0 and %.2f m; rails 0-4, 5-9; modules 0-3, 4-8), one tube drive fewer "
+        "than the reference's three (run 167). The rover holds stretches 3 and 7 at every "
+        "stage." % TWO_STAGES[1][2])
+    lay.pop("order", None)
+    arms = {a["name"]: a for a in lay["arms"]}
+    for k in ("rail_set", "module_set"):
+        arms["module_arm"]["stops"].pop(k, None)
+    for n in ("pin_arm_a", "pin_arm_b"):
+        a = arms[n]
+        a["track"]["lo"], a["track"]["hi"] = TWO_TRACK
+        a["track"]["beam"]["size"][1] = round(TWO_TRACK[1] - TWO_TRACK[0] + 2 * BEAM_BEYOND_M, 6)
+        a["track"]["beam"]["pos"][1] = 0.0
+        a["wait_track"] = TWO_WAIT[n]
+        a["stow_track"] = min(max(a["stow_track"], TWO_TRACK[0]), TWO_TRACK[1])
+    for r in lay["approaches"]:
+        if r["kind"] == "rail_set":
+            r["approach_m"] = min(r["approach_m"], TWO_RAIL_SET_LEGS_M)
+            r["retreat_m"] = min(r["retreat_m"], TWO_RAIL_SET_LEGS_M)
+    path = lay["rover"]["bay_out_path"]
+    path[-1][1] = round(path[-1][1] + old - TWO_STAGES[1][2], 6)

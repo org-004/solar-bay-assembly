@@ -87,6 +87,7 @@ SHOWN = [
     "pins_port -Y deck",
     # run 167 (README.md, "Moves (run 167)")
     "split_holes",
+    "split_two_stages",
 ]
 
 
@@ -179,6 +180,11 @@ def build_mirrored(cs, allowed=None, only=None):
             split.split_holes(cs, lay)
         except ValueError as e:
             return None, name, need, ["split_holes (%s)" % e]
+        # Two stages when shown and not refused (main() falls back to three
+        # when the full check of two fails).
+        if "split_two_stages" in set(SHOWN if allowed is None else allowed):
+            split.two_stages(cs, lay)
+            need.append("split_two_stages")
     return lay, name, need, []
 
 
@@ -251,6 +257,18 @@ def main(argv):
         sidecar(1)
         for line in lines:
             print("generate.py: " + line)
+        if not ok and "split_two_stages" in used:
+            # Run 167: two stages pass on a narrow window of the tube's
+            # offset; three stages are the split as run 165 showed it.
+            layout, template, used, missing = build(
+                cs, allowed=[m for m in SHOWN if m != "split_two_stages"])
+            print("generate.py: two stages fail: the split in three stages")
+            ok, lines = (False, ["no layout: %s" % missing]) if layout is None \
+                else full_check(cs, layout)
+            sidecar(2)
+            for line in lines:
+                print("generate.py: " + line)
+            combo = combination(used)
         if not ok:
             print("generate.py: no layout: moves %s together fail the check"
                   % ", ".join(combo), file=sys.stderr)
