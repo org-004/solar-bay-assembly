@@ -107,8 +107,8 @@ struct PhysicsRun::Impl {
   PhysicsResult result;
 
   // The checker's world: its report, scene, player and a data to measure in.
-  CheckReport report;
-  std::unique_ptr<LayoutScene> scene;
+  const CheckReport* report_ = nullptr;  // The world's (shared).
+  const LayoutScene* scene = nullptr;
   std::unique_ptr<PlanPlayer> player;
   DataPtr measure;
   int arm = -1;            // Index of the module arm.
@@ -249,7 +249,7 @@ struct PhysicsRun::Impl {
     };
     // The plan's world; its kinematics stay in `measure` for the frames.
     const std::vector<Closest> planned =
-        InstantDistances(*scene, report, *player, w, measure.get());
+        InstantDistances(*scene, *report_, *player, w, measure.get());
     f->plan_clearance_m = least(planned, nullptr);
     // After a rail set's release the plan's held rail is the magazine's
     // next one, and the carried rail is on the tube.
@@ -287,7 +287,7 @@ struct PhysicsRun::Impl {
     };
     std::string pair;
     const std::vector<Closest> physics =
-        InstantDistances(*scene, report, *player, w, measure.get(), adjust);
+        InstantDistances(*scene, *report_, *player, w, measure.get(), adjust);
     f->clearance_m = least(physics, &pair);
     f->clearance_pair = pair;
     f->clearance_t = t;
@@ -408,10 +408,24 @@ bool PhysicsRun::Impl::StepOnce() {
   return true;
 }
 
+std::unique_ptr<PhysicsWorld> LoadPhysicsWorld(const Layout& layout, const ModelPaths& paths,
+                                               std::string* error) {
+  auto world = std::make_unique<PhysicsWorld>();
+  world->report = CheckLayout(layout, paths);
+  if (!world->report.error.empty()) {
+    if (error != nullptr) *error = world->report.error;
+    return nullptr;
+  }
+  world->scene = LayoutScene::Load(layout, paths, world->report.joint_margin_deg, error);
+  if (!world->scene) return nullptr;
+  return world;
+}
+
 PhysicsRun::PhysicsRun() : impl_(std::make_unique<Impl>()) {}
 PhysicsRun::~PhysicsRun() = default;
 
 std::unique_ptr<PhysicsRun> PhysicsRun::Create(const Layout& layout, const Plan& plan,
+                                               const PhysicsWorld& world,
                                                const ModelPaths& paths,
                                                const PhysicsOptions& options,
                                                std::string* error) {
@@ -431,24 +445,22 @@ std::unique_ptr<PhysicsRun> PhysicsRun::Create(const Layout& layout, const Plan&
   }
 
   // The checker's world.
-  r.report = CheckLayout(layout, paths);
-  if (!r.report.error.empty()) return fail(r.report.error);
+  r.report_ = &world.report;
+  r.scene = world.scene.get();
   std::string why;
-  r.scene = LayoutScene::Load(layout, paths, r.report.joint_margin_deg, &why);
-  if (!r.scene) return fail(why);
-  r.player = std::make_unique<PlanPlayer>(*r.scene, r.report, plan);
+  r.player = std::make_unique<PlanPlayer>(*r.scene, *r.report_, plan);
   r.measure = r.scene->MakeData();
 
   // The take and the set.
   std::map<int, const BayStep*> steps;
-  for (const BayStep& s : r.report.steps) steps[s.number] = &s;
+  for (const BayStep& s : r.report_->steps) steps[s.number] = &s;
   std::map<int, const StepTime*> times;
   for (const StepTime& s : plan.steps) times[s.number] = &s;
   // The set step that follows each take of the same arm.
   std::vector<std::pair<const BayStep*, const BayStep*>> cycles;
-  for (const BayStep& s : r.report.steps) {
+  for (const BayStep& s : r.report_->steps) {
     if (s.kind != "module_take") continue;
-    for (const BayStep& n : r.report.steps) {
+    for (const BayStep& n : r.report_->steps) {
       if (n.number > s.number && n.arm == s.arm && n.kind == "module_set") {
         cycles.emplace_back(&s, &n);
         break;
@@ -460,7 +472,7 @@ std::unique_ptr<PhysicsRun> PhysicsRun::Create(const Layout& layout, const Plan&
   r.rail_mode = options.rail >= 0;
   if (r.rail_mode) {
     // A rail set: the module arm's set of that rail, on its own.
-    for (const BayStep& s : r.report.steps) {
+    for (const BayStep& s : r.report_->steps) {
       if (s.kind == "rail_set" && s.index == options.rail) set = &s;
     }
     if (set == nullptr) return fail(Fmt("no rail_set %d in the plan", options.rail));
@@ -749,7 +761,7 @@ PhysicsResult PhysicsRun::Finish() {
   PhysicsTake& one = rec.takes.front();
   one.module = out.module;
   one.take = out.take;
-  rec.clearance_m = r.report.clearance_m;
+  rec.clearance_m = r.report_->clearance_m;
   rec.gate_offset_mm = bay::kGateOffset * 1e3;
   rec.gate_yaw_deg = bay::kGateYaw * kRadToDeg;
   auto round = [](double v, double unit) { return std::round(v / unit) * unit; };
@@ -833,7 +845,7 @@ PhysicsResult PhysicsRun::Impl::FinishRail() {
   out.rail_speed_mm_s = Eigen::Map<const Eigen::Vector3d>(data->qvel + dof).norm() * 1e3;
   PhysicsRecord& rec = out.record;
   rec.layout = layout->name;
-  rec.clearance_m = report.clearance_m;
+  rec.clearance_m = report_->clearance_m;
   rec.gate_offset_mm = bay::kGateOffset * 1e3;
   rec.gate_yaw_deg = bay::kGateYaw * kRadToDeg;
   rec.rail_gate = RailPlay();
@@ -857,11 +869,11 @@ PhysicsResult PhysicsRun::Impl::FinishRail() {
 }
 
 PhysicsResult RunPhysics(const Layout& layout, const Plan& plan,
-                         const ModelPaths& paths, const PhysicsOptions& options,
+                         const PhysicsWorld& world, const ModelPaths& paths, const PhysicsOptions& options,
                          const std::string& layout_sha256,
                          const std::string& plan_sha256) {
   std::string error;
-  std::unique_ptr<PhysicsRun> run = PhysicsRun::Create(layout, plan, paths, options, &error);
+  std::unique_ptr<PhysicsRun> run = PhysicsRun::Create(layout, plan, world, paths, options, &error);
   if (!run) {
     PhysicsResult r;
     r.error = error;

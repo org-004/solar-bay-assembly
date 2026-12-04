@@ -148,9 +148,16 @@ int main(int argc, char** argv) {
   if (options.rail >= 0 && (bay || !takes.empty())) return Usage();
   if (takes.size() == 1) options.take = takes.front();
   std::vector<int> rails;
+  // The checker runs once, here, whatever the number of runs.
+  const std::unique_ptr<PhysicsWorld> world =
+      LoadPhysicsWorld(*layout, ModelPaths::FromEnvironment(), &error);
+  if (!world) {
+    std::fprintf(stderr, "run_physics: %s\n", error.c_str());
+    return 1;
+  }
   if (bay) {
-    takes = BayTakes(*layout, ModelPaths::FromEnvironment(), &error);
-    if (!takes.empty()) rails = BayRails(*layout, ModelPaths::FromEnvironment(), &error);
+    takes = BayTakes(world->report, &error);
+    if (!takes.empty()) rails = BayRails(world->report, &error);
     if (takes.empty() || !error.empty()) {
       std::fprintf(stderr, "run_physics: %s\n", error.c_str());
       return 1;
@@ -166,7 +173,7 @@ int main(int argc, char** argv) {
     }
     command += " --write";
     const PhysicsBayResult result =
-        RunPhysicsTakes(*layout, *plan, ModelPaths::FromEnvironment(), options, takes, rails,
+        RunPhysicsTakes(*layout, *plan, *world, ModelPaths::FromEnvironment(), options, takes, rails,
                         command,
                         layout_sha, Sha256OfFile(plan_path));
     if (!result.ok) {
@@ -177,7 +184,7 @@ int main(int argc, char** argv) {
     std::fputs(json ? record.c_str() : PhysicsBayText(result).c_str(), stdout);
     return write ? WriteRecord(name, record) : 0;
   }
-  const PhysicsResult result = RunPhysics(*layout, *plan, ModelPaths::FromEnvironment(),
+  const PhysicsResult result = RunPhysics(*layout, *plan, *world, ModelPaths::FromEnvironment(),
                                           options, layout_sha, Sha256OfFile(plan_path));
   if (!result.ok) {
     std::fputs(PhysicsText(result).c_str(), stderr);
