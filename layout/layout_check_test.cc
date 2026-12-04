@@ -66,9 +66,7 @@ int Failing(const CheckReport& report, const std::string& check) {
 // "stage <name>: " and the item.
 const CheckRow* FindRow(const CheckReport& report, const std::string& check,
                         const std::string& item) {
-  for (const CheckRow& r : report.rows) {
-    if (r.check == check && r.item == item) return &r;
-  }
+  for (const CheckRow& r : report.rows) if (r.check == check && r.item == item) return &r;
   for (const CheckRow& r : report.rows) {
     if (r.check != check || r.item.rfind("stage ", 0) != 0) continue;
     const size_t colon = r.item.find(": ");
@@ -87,10 +85,7 @@ std::string Unstaged(const std::string& item) {
 std::string Failures(const CheckReport& report) {
   std::string out;
   for (const CheckRow& r : report.rows) {
-    if (!r.pass) {
-      out += r.check + " " + r.item + " " + std::to_string(r.figure) + " " +
-             r.detail + "\n";
-    }
+    if (!r.pass) out += r.check + " " + r.item + " " + std::to_string(r.figure) + " " + r.detail + "\n";
   }
   return out;
 }
@@ -178,28 +173,17 @@ TEST(LayoutCheck, SideBySide) {
   EXPECT_DOUBLE_EQ(SideBySide({}, {1}), 0.0);
 }
 
-// The whole check of a one-posture layout's file, as the tests read it
-// (CheckReportOf, layout/layout_report_file.h): the report its check_report
-// rule made with check_layout, which is CheckLayout's.
-// CheckReportFile.ReadBackEqualsWhatTheCheckerComputes
-// (plan_replay_staged_test) computes v1's and finds it equal to that file
-// on every push, so the two whole checks below read the files rather than
-// computing them again (run 177: 225 s and 276 s of every push before).
+// A one-posture layout's whole check as its check_report rule wrote it with
+// check_layout (layout_report_file.h); plan_replay_staged_test holds v1's file
+// equal to CheckLayout on every push (run 177: 225 s and 276 s saved here).
 CheckReport ReportOf(const std::string& name) {
   std::string error;
   const std::string path = Dir() + "/" + name + ".json";
-  const std::optional<Layout> layout = LoadLayout(path, &error);
-  EXPECT_TRUE(layout.has_value()) << name << ": " << error;
-  if (!layout) return CheckReport{};
-  const std::optional<CheckReport> report =
-      CheckReportOf(*layout, Sha256OfFile(path), Paths(), ReportDir(), &error);
-  EXPECT_TRUE(report.has_value()) << name << ": " << error;
-  if (!report) {
-    CheckReport none;
-    none.error = name + ": no report: " + error;
-    return none;
-  }
-  return *report;
+  const std::optional<Layout> l = LoadLayout(path, &error);
+  std::optional<CheckReport> r;
+  if (l) r = CheckReportOf(*l, Sha256OfFile(path), Paths(), ReportDir(), &error);
+  if (!r) { r.emplace(); r->error = name + ": no report: " + error; }
+  return *r;
 }
 
 // The whole check of the reference layout.
@@ -360,16 +344,12 @@ TEST(LayoutCheck, TrackValuesOutsideTheTrackFail) {
 
 Tool* FindToolIn(Layout* layout, const std::string& name) {
   for (ArmUse& a : layout->arms) {
-    for (Tool& t : a.tools) {
-      if (t.name == name) return &t;
-    }
+    for (Tool& t : a.tools) if (t.name == name) return &t;
   }
   return nullptr;
 }
 Box* FindBox(Tool* tool, const std::string& name) {
-  for (Box& b : tool->boxes) {
-    if (b.name == name) return &b;
-  }
+  for (Box& b : tool->boxes) if (b.name == name) return &b;
   return nullptr;
 }
 
@@ -505,9 +485,7 @@ TEST(LayoutCheck, TimeFails) {
   // The magazine is to be taken by an arm that has no tool for it: that
   // step has no pose, and the bay has no time.
   Layout broken = Reference();
-  for (Work& w : broken.work) {
-    if (w.kind == "pins_take") w.arm = broken.arms[0].name;
-  }
+  for (Work& w : broken.work) if (w.kind == "pins_take") w.arm = broken.arms[0].name;
   const CheckReport after = RunChecks(broken, {"time"});
   const CheckRow* row = FindRow(after, "time", "bay");
   ASSERT_NE(row, nullptr);
@@ -932,9 +910,7 @@ TEST(LayoutCheck, LoadCentre) {
   const CheckReport before = CheckLayout(layout, Paths(), options);
   EXPECT_TRUE(before.pass) << Failures(before);
   ArmUse* arm = nullptr;
-  for (ArmUse& a : layout.arms) {
-    if (a.model == "kr210_r2700_2") arm = &a;
-  }
+  for (ArmUse& a : layout.arms) if (a.model == "kr210_r2700_2") arm = &a;
   ASSERT_NE(arm, nullptr);
   const ArmModel* cat = FindArmModel(arm->model);
   ASSERT_NE(cat, nullptr);
@@ -1081,9 +1057,7 @@ TEST(LayoutCheck, StepsCarryKindIndexAndPhase) {
   for (const BayStep& s : report.steps) {
     ++kinds[s.kind];
     EXPECT_TRUE(phases.count(s.phase)) << s.what << ": " << s.phase;
-    if (s.index >= 0) {
-      EXPECT_TRUE(points[s.kind].insert(s.index).second) << s.what;
-    }
+    if (s.index >= 0) EXPECT_TRUE(points[s.kind].insert(s.index).second) << s.what;
     if (s.kind == "tool_change") {
       const ArmUse* arm = FindArm(layout, s.arm);
       ASSERT_NE(arm, nullptr) << s.what;
@@ -1155,9 +1129,7 @@ TEST(LayoutCheck, ToolChangePose) {
   Layout layout = Reference();
   ArmUse* pin_arm = nullptr;
   const ArmUse* bolt_arm = FindArm(layout, "bolt_arm");
-  for (ArmUse& a : layout.arms) {
-    if (a.name == "pin_arm_a") pin_arm = &a;
-  }
+  for (ArmUse& a : layout.arms) if (a.name == "pin_arm_a") pin_arm = &a;
   ASSERT_NE(pin_arm, nullptr);
   ASSERT_NE(bolt_arm, nullptr);
   ASSERT_EQ(pin_arm->tools.size(), 1u);
@@ -1308,9 +1280,7 @@ TEST(LayoutCheck, OnePosturePerModule) {
   auto largest = [](const CheckReport& report) {
     std::map<int, std::map<int, std::array<double, 6>>> by_module;
     for (const SolvedPoint& p : report.points) {
-      if (p.kind != "locate" || p.arm != "pin_arm_a" || !p.work_reached) {
-        continue;
-      }
+      if (p.kind != "locate" || p.arm != "pin_arm_a" || !p.work_reached) continue;
       by_module[p.index / 4][p.index % 4] = p.work_deg;
     }
     double worst = 0.0;

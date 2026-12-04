@@ -513,7 +513,10 @@ TEST(Superseded, RoverCellV3PassesTheVerifierWithoutTheSchedule) {
 // (run 154), v4 made torque- and overlap-feasible, planned without early
 // steps (R10: with them pin arm A's early magazine take in bay 1 met the
 // portal's crossbeam, as v2's): three bays; the verifier over the whole
-// plan, its schedule included, at the plan's sample_s.
+// plan, its schedule included, at the plan's sample_s. While v5 is the
+// chosen layout, Committed.PassesTheVerifier (plan_replay_committed_test)
+// makes this same VerifyPlan call and asserts more of it, so it is made here
+// only when another layout is chosen (run 177: 80 s of every push).
 TEST(Rover, ThreeBaysOfRoverCellV5PassTheVerifier) {
   const OrderedPlan o = NamedPlan("rover_cell_v5");
   ASSERT_TRUE(o.error.empty()) << o.error;
@@ -521,10 +524,14 @@ TEST(Rover, ThreeBaysOfRoverCellV5PassTheVerifier) {
   EXPECT_EQ(o.plan.bays, 3);
   ASSERT_TRUE(o.layout.sample_s.has_value());
   EXPECT_EQ(o.plan.figures.sample_s, *o.layout.sample_s);
+  EXPECT_NEAR(o.plan.bay_planned_s, 553.95, 0.005);
+  std::string error;
+  const std::optional<std::string> chosen = ChosenLayout(VersionsPath(), &error);
+  ASSERT_TRUE(chosen.has_value()) << error;
+  if (*chosen == "rover_cell_v5") return;
   const VerifyReport r =
       VerifyPlanWithReport(o.layout, ModelPaths::FromEnvironment(), o.plan, o.sha256, o.report, VerifyOptions{});
   EXPECT_TRUE(r.ok) << Faults(r);
-  EXPECT_NEAR(o.plan.bay_planned_s, 553.95, 0.005);
 }
 
 // v27 (rover_cell_v2): v1 on the shared rover's straddle portal, its

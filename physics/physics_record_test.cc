@@ -414,7 +414,10 @@ TEST(PhysicsRecord, JoiningRecordsOfOneTakeEach) {
 
 // Five calls of the scorecard serve every case, with the layout's checker
 // report read once from the file its check_report rule made (src/
-// layout_report_file.h): rover_cell_v4 has one_posture_per_module.
+// layout_report_file.h): rover_cell_v4 has one_posture_per_module. Only the
+// first verifies the plan (about a minute); physics_share does not depend on
+// it, so the other four give a layout sha256 that VerifyPlan refuses at once
+// (run 177), and their gates are not compared.
 TEST(PhysicsRecord, ThePhysicsShareOfTheScorecard) {
   std::string error;
   const std::optional<Layout> layout = LoadLayout(
@@ -433,27 +436,28 @@ TEST(PhysicsRecord, ThePhysicsShareOfTheScorecard) {
       CheckReportOf(*layout, layout_sha, paths, ReportDir(), &error);
   ASSERT_TRUE(report.has_value()) << error;
   // ComputeScorecard of the layout and its plan with `physics`, from the report.
-  auto card = [&](const PhysicsRecord* physics) {
-    return ComputeScorecardWithReport(*layout, plan, *rates, paths, layout_sha, plan_sha,
+  auto card = [&](const PhysicsRecord* physics, const std::string& sha) {
+    return ComputeScorecardWithReport(*layout, plan, *rates, paths, sha, plan_sha,
                                       rates_sha, physics, *report, &error);
   };
+  const std::string refused = "not " + layout_sha;
 
 
   const PhysicsRecord record = Fixture(plan, plan_sha);
   PhysicsRecord wrong = record;
   wrong.plan_sha256 = "00" + plan_sha.substr(2);
 
-  const auto with = card(&record);
+  const auto with = card(&record, layout_sha);
   ASSERT_TRUE(with.has_value()) << error;
-  const auto without = card(nullptr);
+  const auto without = card(nullptr, refused);
   ASSERT_TRUE(without.has_value()) << error;
-  const auto bad = card(&wrong);
+  const auto bad = card(&wrong, refused);
   ASSERT_TRUE(bad.has_value()) << error;
   const PhysicsRecord two = TwoTakes(plan, plan_sha);
-  const auto both = card(&two);
+  const auto both = card(&two, refused);
   ASSERT_TRUE(both.has_value()) << error;
   const PhysicsRecord rails = WithRails(plan, plan_sha);
-  const auto railed = card(&rails);
+  const auto railed = card(&rails, refused);
   ASSERT_TRUE(railed.has_value()) << error;
   // With rail sets: their steps among the take's, in order, and the rails named.
   const Measure* r = FindMeasure(*railed, "physics_share");
@@ -515,6 +519,7 @@ TEST(PhysicsRecord, ThePhysicsShareOfTheScorecard) {
     EXPECT_EQ(with->measures[i].known, without->measures[i].known);
   }
   EXPECT_EQ(with->gates.size(), without->gates.size());
+  EXPECT_NE(without->gates[1].basis.find("does not verify"), std::string::npos);
   EXPECT_EQ(with->operations.size(), without->operations.size());
   // The file's text has no physics_sha256 unless the caller sets one.
   EXPECT_EQ(ScorecardToJson(*without).find("physics_sha256"),
