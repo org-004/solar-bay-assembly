@@ -1,0 +1,32 @@
+S=3 measured tc=8  S1 one pin arm (P all holes, Q all bolts)             598.4  bolts all Q     holes PPPPPPPPP  stages R48.1 M145.5 E3.5 | R38.1 M138.6 E3.5 | R38.1 M138.6 E8.4
+S=3 measured tc=8  S2a holes by module (P/Q), bolts shared               481.1  bolts all P     holes QPQQPQQPQ  stages R50.2 M102.9 E3.5 | R42.2 M96.1 E3.5 | R42.2 M96.1 E8.4
+S=3 measured tc=8  S2b holes 2+2 by rail in each module, bolts shared    424.1  bolts alternate holes (PQ)(PQ)(PQ)(PQ)(PQ)(PQ)(PQ)(PQ)(PQ)  stages R48.1 M87.4 E3.5 | R38.1 M80.5 E3.5 | R38.1 M80.5 E8.4
+S=3 measured tc=8  S3 module arm takes a share (M holes allowed)         421.0  bolts all P     holes (PQ)(MPQ)(PQ)(PQ)(MPQ)(PQ)(PQ)(PQ)(MPQ)  stages R50.2 M79.7 E3.5 | R42.2 M79.7 E3.5 | R42.2 M72.5 E11.6
+S=3 measured tc=0  S1 one pin arm (P all holes, Q all bolts)             598.4  bolts all Q     holes PPPPPPPPP  stages R48.1 M145.5 E3.5 | R38.1 M138.6 E3.5 | R38.1 M138.6 E8.4
+S=3 measured tc=0  S2a holes by module (P/Q), bolts shared               470.7  bolts all P     holes PPQPPQPPQ  stages R48.1 M102.9 E3.5 | R38.1 M96.1 E3.5 | R38.1 M96.1 E8.4
+S=3 measured tc=0  S2b holes 2+2 by rail in each module, bolts shared    400.1  bolts all P     holes (PQ)(PQ)(PQ)(PQ)(PQ)(PQ)(PQ)(PQ)(PQ)  stages R48.1 M79.4 E3.5 | R38.1 M72.5 E3.5 | R38.1 M72.5 E8.4
+S=3 measured tc=0  S3 module arm takes a share (M holes allowed)         371.4  bolts all P     holes (PQ)(MPQ)(PMQ)(PQ)(MPQ)(PMQ)(PQ)(MPQ)(PMQ)  stages R48.1 M68.3 E3.5 | R38.1 M63.7 E3.5 | R38.1 M63.7 E8.4
+S=3 settle   tc=8  S1 one pin arm (P all holes, Q all bolts)             452.7  bolts all Q     holes PPPPPPPPP  stages R30.8 M112.2 E0.3 | R24.5 M107.9 E0.3 | R24.5 M107.9 E8.4
+S=3 settle   tc=8  S2a holes by module (P/Q), bolts shared               374.4  bolts all P     holes QPQQPQQPQ  stages R38.8 M78.1 E0.3 | R32.5 M73.8 E0.3 | R32.5 M73.8 E8.4
+S=3 settle   tc=8  S2b holes 2+2 by rail in each module, bolts shared    326.3  bolts alternate holes (PQ)(PQ)(PQ)(PQ)(PQ)(PQ)(PQ)(PQ)(PQ)  stages R31.8 M68.6 E0.3 | R26.2 M64.3 E0.3 | R26.2 M64.3 E8.4
+S=3 settle   tc=8  S3 module arm takes a share (M holes allowed)         318.3  bolts alternate holes PQM(PQ)(PQ)(PQ)(PQ)(MPQ)(PMQ)  stages R31.8 M58.9 E8.3 | R26.2 M64.3 E0.3 | R26.2 M58.0 E8.4
+S=3 settle   tc=0  S1 one pin arm (P all holes, Q all bolts)             452.7  bolts all Q     holes PPPPPPPPP  stages R30.8 M112.2 E0.3 | R24.5 M107.9 E0.3 | R24.5 M107.9 E8.4
+S=3 settle   tc=0  S2a holes by module (P/Q), bolts shared               345.5  bolts alternate holes PPQPPQPPQ  stages R28.7 M78.1 E0.3 | R23.1 M73.8 E0.3 | R23.1 M73.8 E8.4
+S=3 settle   tc=0  S2b holes 2+2 by rail in each module, bolts shared    293.0  bolts alternate holes (PQ)(PQ)(PQ)(PQ)(PQ)(PQ)(PQ)(PQ)(PQ)  stages R28.7 M60.6 E0.3 | R23.1 M56.3 E0.3 | R23.1 M56.3 E8.4
+S=3 settle   tc=0  S3 module arm takes a share (M holes allowed)         265.5  bolts alternate holes (MPQ)(MPQ)(PM)(PQ)(MPQ)(PMQ)(PQ)(MPQ)(PMQ)  stages R28.7 M50.3 E0.3 | R23.1 M47.7 E0.3 | R23.1 M47.7 E8.4
+S=2 measured tc=8  S1 one pin arm (P all holes, Q all bolts)             568.7  bolts all Q     holes PPPPPPPPP  stages R58.1 M188.1 E3.5 | R58.1 M223.8 E8.4
+S=2 measured tc=8  S2a holes by module (P/Q), bolts shared               409.8  bolts all P     holes PQPQQPPQQ  stages R58.3 M113.8 E3.5 | R58.3 M138.6 E8.4
+S=2 measured tc=8  S2b holes 2+2 by rail in each module, bolts shared    386.4  bolts alternate holes (PQ)(PQ)(PQ)(PQ)(PQ)(PQ)(PQ)(PQ)(PQ)  stages R58.1 M107.9 E3.5 | R58.1 M121.6 E8.4
+S=2 measured tc=8  S3 module arm takes a share (M holes allowed)         370.8  bolts all P     holes (PQ)(PQ)(MPQ)(PQ)(PQ)(PQ)(PQ)(MPQ)(PQ)  stages R58.3 M99.9 E3.5 | R58.3 M113.6 E8.4
+S=2 measured tc=0  S1 one pin arm (P all holes, Q all bolts)             568.7  bolts all Q     holes PPPPPPPPP  stages R58.1 M188.1 E3.5 | R58.1 M223.8 E8.4
+S=2 measured tc=0  S2a holes by module (P/Q), bolts shared               409.4  bolts all P     holes PQPQPPPQQ  stages R58.1 M113.8 E3.5 | R58.1 M138.6 E8.4
+S=2 measured tc=0  S2b holes 2+2 by rail in each module, bolts shared    370.4  bolts all P     holes (PQ)(PQ)(PQ)(PQ)(PQ)(PQ)(PQ)(PQ)(PQ)  stages R58.1 M99.9 E3.5 | R58.1 M113.6 E8.4
+S=2 measured tc=0  S3 module arm takes a share (M holes allowed)         343.2  bolts all P     holes (PQ)(MPQ)(MPQ)(PM)(PQ)P(MPQ)(MPQ)(MQ)  stages R58.1 M87.7 E3.5 | R58.1 M98.6 E8.4
+S=2 settle   tc=8  S1 one pin arm (P all holes, Q all bolts)             434.0  bolts all Q     holes PPPPPPPPP  stages R37.1 M146.3 E0.3 | R37.1 M176.1 E8.4
+S=2 settle   tc=8  S2a holes by module (P/Q), bolts shared               313.6  bolts alternate holes PQPQPPPQQ  stages R34.3 M91.7 E0.3 | R34.3 M115.9 E8.4
+S=2 settle   tc=8  S2b holes 2+2 by rail in each module, bolts shared    289.6  bolts alternate holes (PQ)(PQ)(PQ)(PQ)(PQ)(PQ)(PQ)(PQ)(PQ)  stages R34.3 M85.5 E0.3 | R34.3 M98.1 E8.4
+S=2 settle   tc=8  S3 module arm takes a share (M holes allowed)         263.8  bolts alternate holes (PQ)(PQ)(PQ)M(PQ)(PQ)(PQ)(PQ)M  stages R34.3 M68.6 E8.3 | R34.3 M81.2 E8.4
+S=2 settle   tc=0  S1 one pin arm (P all holes, Q all bolts)             434.0  bolts all Q     holes PPPPPPPPP  stages R37.1 M146.3 E0.3 | R37.1 M176.1 E8.4
+S=2 settle   tc=0  S2a holes by module (P/Q), bolts shared               297.6  bolts alternate holes PQPQPPPQQ  stages R34.3 M83.7 E0.3 | R34.3 M107.9 E8.4
+S=2 settle   tc=0  S2b holes 2+2 by rail in each module, bolts shared    273.6  bolts alternate holes (PQ)(PQ)(PQ)(PQ)(PQ)(PQ)(PQ)(PQ)(PQ)  stages R34.3 M77.5 E0.3 | R34.3 M90.1 E8.4
+S=2 settle   tc=0  S3 module arm takes a share (M holes allowed)         239.5  bolts alternate holes (PQ)(PQ)(PQ)M(PQ)(MPQ)(MPQ)(PMQ)(PMQ)  stages R34.3 M60.6 E0.3 | R34.3 M72.9 E8.4
