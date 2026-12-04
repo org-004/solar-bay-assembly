@@ -1,0 +1,82 @@
+== inputs ==
+lock 35.0 deg -> R 3.285 m; steering rate 30.0 deg/s (ours); field 1.0 m/s, 1.0 m/s^2 (der 099)
+tip: split form, 15 % cross slope, 2 m/s^2 on the bay, tyres 100 kN/m, pile 1.8, side-shift 0.245: ratio 1.61 at rest; lateral accel for 1.33: 0.58 m/s^2
+start offset D 1.075 m; hand-over: plain end 0.26 m behind the placed shoulder (0.16 m from the neck tip), tube axis 0.180 m over seated (tube bottom 50 mm + 20 tol + 10 sway over saddle B); lowering 0.139 m
+start offset: 140's 1.027 m keeps 150 mm to the pile band; with C16 on top of 140's 50 mm pile and 100 mm path budget it is 1.075 m
+
+== reference: run 140's entry (two pure arcs at lock, 0.5 m/s, stop to steer at each curvature jump; serial) ==
+  140 as stated (D 1.027): S, lower 0.319, drive 0.40 home to seated; steering instant: S 8.45 s (th 32.5 deg x2, path 3.72 m, steering at rest 0.00 s) + lower 1.79 + home 1.30 = 11.54 s
+  140 as stated (D 1.027): S, lower 0.319, drive 0.40 home to seated; steering 30 deg/s: S 13.11 s (th 32.5 deg x2, path 3.72 m, steering at rest 4.67 s) + lower 1.79 + home 1.30 = 16.21 s
+  140's order, D 1.075, to this run's hand-over: S, lower 0.139, drive 0.14; steering instant: S 8.62 s (th 33.2 deg x2, path 3.81 m, steering at rest 0.00 s) + lower 0.89 + home 0.75 = 10.27 s
+  140's order, D 1.075, to this run's hand-over: S, lower 0.139, drive 0.14; steering 30 deg/s: S 13.29 s (th 33.2 deg x2, path 3.81 m, steering at rest 4.67 s) + lower 0.89 + home 0.75 = 14.93 s
+  (140 as stated ends with the tube at engagement height in saddle B's trough and over the neck: C16 is broken there by design; that last 0.26 m and 0.180 m belong to the slide/seat, task 146)
+
+== R1: least-time entry, serial (lower after the stop), 300 kN/m ==
+
+R1: TOTAL 8.15 s  (drive 6.86, motion end 7.75, settle 0.39 on bay bending 6.40 Hz)
+  path: peak steer 35.0 deg (R 3.28 m), pre-steer at rest 25 %, ramp speed w/k 0.77 m/s, end straight 0.00 m, ZV shaping on along mode: False; path 4.68 m
+  segment                 time s  binding term
+  pre-steer at rest         0.29  steering rate 30 deg/s
+  ramp-in                   1.26  acceleration
+  arc 1                     0.72  acceleration
+  reversal                  2.33  steering rate
+  arc 2                     0.70  acceleration
+  ramp-out                  1.55  steering rate
+  straight                  0.00  acceleration
+  lower 0.139 m             0.89  mast 0.20 m/s, 1.0 m/s^2; starts 6.86 s, 0.00 s of it while driving
+  settle                    0.39  bay bending 6.40 Hz to 1 mm (zeta 0.1, bending 0.02)
+  peaks: v 1.00 m/s, lateral accel 0.304 m/s^2 (tip limit 0.58), steering rate used 30.0 deg/s; sway across 6.0 mm, along 6.2 mm, vertical 4.0 mm; tip ratio min 1.45 (>= 1.33)
+  C16 least clearance incl. sway, path error, pile tolerance: 50.0 mm (body-pileB, t 0.52 s); >= 50: True
+   next tightest: tube-saddleB 58 mm; tube-neck 59 mm; tube-placed 156 mm
+
+== R2: least-time entry, lowering overlapped with the driving where C16 holds ==
+
+R2: TOTAL 7.45 s  (drive 6.86, motion end 6.86, settle 0.60 on along 3.05 Hz)
+  path: peak steer 35.0 deg (R 3.28 m), pre-steer at rest 25 %, ramp speed w/k 0.77 m/s, end straight 0.00 m, ZV shaping on along mode: False; path 4.68 m
+  segment                 time s  binding term
+  pre-steer at rest         0.29  steering rate 30 deg/s
+  ramp-in                   1.26  acceleration
+  arc 1                     0.72  acceleration
+  reversal                  2.33  steering rate
+  arc 2                     0.70  acceleration
+  ramp-out                  1.55  steering rate
+  straight                  0.00  acceleration
+  lower 0.139 m             0.89  mast 0.20 m/s, 1.0 m/s^2; starts 5.96 s, 0.89 s of it while driving
+  settle                    0.60  along 3.05 Hz to 1 mm (zeta 0.1, bending 0.02)
+  peaks: v 1.00 m/s, lateral accel 0.304 m/s^2 (tip limit 0.58), steering rate used 30.0 deg/s; sway across 6.0 mm, along 6.2 mm, vertical 4.1 mm; tip ratio min 1.45 (>= 1.33)
+  C16 least clearance incl. sway, path error, pile tolerance: 50.0 mm (body-pileB, t 0.52 s); >= 50: True
+   next tightest: tube-neck 57 mm; tube-saddleB 58 mm; ears-saddleB 105 mm
+
+summary: reference (140's order, this hand-over, 30 deg/s) 14.93 s; R1 8.15 s; R2 7.45 s
+
+== R3: levers (each alone, from R1 / R2 at 300 kN/m) ==
+lever                                          R1 s  saved   R2 s  saved  note
+field speed 2.0 m/s, 1.0 m/s^2 (smoother site)   8.12  +0.03   7.41  +0.05  R2 path: steer 35 deg, ramp v 0.70, settle 0.38 (along 3.05 Hz), C16 50 mm, tip 1.42
+field speed 2.0 m/s, 2.0 m/s^2                 8.15  +0.00   7.45  +0.00  R2 path: steer 35 deg, ramp v 0.77, settle 0.60 (along 3.05 Hz), C16 50 mm, tip 1.45
+steering rate 15 deg/s                        12.65  -4.50  11.93  -4.48  R2 path: steer 30 deg, ramp v 0.35, settle 0.39 (bay bending 6.40 Hz), C16 50 mm, tip 1.48
+steering rate 60 deg/s                         6.77  +1.38   5.83  +1.63  R2 path: steer 35 deg, ramp v 1.00, settle 0.19 (bay bending 6.40 Hz), C16 50 mm, tip 1.45
+steering rate 90 deg/s                         6.54  +1.61   5.60  +1.86  R2 path: steer 35 deg, ramp v 1.00, settle 0.19 (bay bending 6.40 Hz), C16 50 mm, tip 1.45
+steering rate 180 deg/s (pub, AGV unit)        6.28  +1.87   5.38  +2.07  R2 path: steer 35 deg, ramp v 1.00, settle 0.19 (bay bending 6.40 Hz), C16 50 mm, tip 1.45
+steering lock 25 deg (R 4.93)                  none          none         infeasible: no path of the family keeps the body 50 mm from piles A/B
+steering lock 45 deg (R 2.30)                  7.88  +0.27   6.93  +0.52  R2 path: steer 42 deg, ramp v 0.88, settle 0.19 (bay bending 6.40 Hz), C16 50 mm, tip 1.45
+mast speed 0.10 m/s                            8.76  -0.61   7.45  +0.00  R2 path: steer 35 deg, ramp v 0.77, settle 0.60 (along 3.05 Hz), C16 50 mm, tip 1.45
+mast speed 0.40 m/s                            8.15  +0.00   7.45  +0.00  R2 path: steer 35 deg, ramp v 0.77, settle 0.60 (along 3.05 Hz), C16 50 mm, tip 1.45
+tyres 150 kN/m (0.96/2.20 Hz, zeta 0.14)       8.35  -0.20   7.76  -0.31  R2 path: steer 35 deg, ramp v 0.77, settle 0.91 (along 2.20 Hz), C16 50 mm, tip 1.45
+tyres 500 kN/m (1.50/3.82 Hz, zeta 0.05)       8.15  +0.00   7.21  +0.24  R2 path: steer 35 deg, ramp v 0.77, settle 0.36 (bay bending 6.40 Hz), C16 50 mm, tip 1.45
+S entered moving (clock from the S's start)    7.96  +0.19   7.13  +0.32  R2 path: steer 35 deg, ramp v 0.70, settle 0.43 (along 3.05 Hz), C16 50 mm, tip 1.45
+
+path shape (140's family: arcs at lock, straight s between, stops to steer, 0.5 m/s -> at the field limits):
+  arcs at lock + straight 0.0 m, field limits, stops to steer: drive 11.23 s, total serial 12.56 s (+4.42 vs R1)
+  arcs at lock + straight 0.5 m, field limits, stops to steer: drive 12.17 s, total serial 13.53 s (+5.38 vs R1)
+  arcs at lock + straight 1.0 m, field limits, stops to steer: drive 12.35 s, total serial 13.68 s (+5.54 vs R1)
+
+== sensitivities of R1 / R2 to this run's own assumptions (ours) ==
+  residual accepted 0.5 mm (1 mm)                            R1  9.01 (+0.86)  R2  8.08 (+0.62)  path steer 35 deg, ramp v 0.77, settle 1.22 bay bending 6.40 Hz
+  residual accepted 2 mm (1 mm)                              R1  7.75 (-0.39)  R2  7.09 (-0.36)  path steer 35 deg, ramp v 0.77, settle 0.24 along 3.05 Hz
+  bay bending damping 0.05 (0.02)                            R1  7.97 (-0.17)  R2  7.45 (+0.00)  path steer 35 deg, ramp v 0.77, settle 0.60 along 3.05 Hz
+  piles A/B removed (does the pile gap bind the path?)       R1  7.53 (-0.62)  R2  6.59 (-0.87)  path steer 35 deg, ramp v 1.00, settle 0.19 bay bending 6.40 Hz
+  pile plan: pile B 0.34 m before its joint (0.5; nearest bare tube), lever R1  7.68 (-0.47)  R2  6.74 (-0.72)  path steer 35 deg, ramp v 1.00, settle 0.19 bay bending 6.40 Hz
+
+== R5: exit (unladen, reverse along the R2 path from seated; lower 0.033 m overlapped; ends stopped in the aisle) ==
+  exit drive 7.16 s over 5.14 m (same path reversed, no pre-steer, no settle); lowering 0.033 m 0.36 s inside it
+  entry R2 + exit: 14.62 s of rover time per bay outside the placement phases
