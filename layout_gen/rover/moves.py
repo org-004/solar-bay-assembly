@@ -627,8 +627,8 @@ def modules_port(cs, lay):
     if side == "+X":
         modules_plus_x(cs, lay)
         return
-    if side != "+Y" or cs["ports"]["rails"] == "+Y":
-        raise ValueError("modules_port: only +Y, with the rail rack elsewhere, and +X are built")
+    if side != "+Y":
+        raise ValueError("modules_port: only +Y and +X are built")
     for t in lay["pallets"]:
         t["pos"][1] = abs(t["pos"][1]) - MODULES_PLUS_Y_IN
         t["yaw_deg"] = 0.0
@@ -667,8 +667,8 @@ def modules_plus_x(cs, lay):
     module_set approach (0.10 m) and rail 9 stop (2.18 m) of the 4.0 m lane.
     Built at the 3.8 m lane only (at 4.0 m the arm would stand 0.2 m out),
     with the rail rack not at +X (its place)."""
-    if cs["ports"]["rails"] == "+X" or abs(cs["base"]["lane_m"] - 3.8) > EPS:
-        raise ValueError("modules_port: +X only at the 3.8 m lane with the rails not at +X")
+    if abs(cs["base"]["lane_m"] - 3.8) > EPS:
+        raise ValueError("modules_port: +X here only at the 3.8 m lane (wider: sides.py)")
     edge = lay["rover_lane"]["width_m"] / 2.0 + 2.438
     for p in lay["pallets"]:
         half = p["modules"] * p["pitch"] / 2.0 + 0.05
@@ -784,6 +784,19 @@ def needed(cs, lay):
     # (run 156), before the bays' move, which needs the lane's end clear.
     if p["bays_out"] == "+Y" and p["pin_magazines"] == "+Y" and "bays_port +Y" in need:
         need.insert(need.index("bays_port +Y"), "pins_port +Y deck")
+    # Run 164's side moves: the same sides with another port beside them.
+    renames = {}
+    if p["modules"] == "+X" and b["lane_m"] > 3.8 + EPS:
+        renames["modules_port +X"] = "modules_port +X 4.0"
+    if p["rails"] == "+X" and p["modules"] == "+X":
+        renames["rails_port +X"] = "rails_port +X beside modules"
+    if p["rails"] == "-Y" and p["modules"] == "-Y":
+        renames["rails_port -Y"] = "rails_port -Y deck"
+    if p["pin_magazines"] == "-Y" and p["bays_out"] == "-Y":
+        renames["pins_port -Y"] = "pins_port -Y deck"
+    need = [renames.get(k, k) for k in need]
+    if p["rails"] == "+Y" and p["modules"] == "+Y" and "modules_port +Y" in need:
+        need.insert(need.index("modules_port +Y") + 1, "rails_port +Y deck")
     # Run 156's arm moves last: they change the arms the port moves place.
     for key in ("no_kr20", "fewer_arms"):
         if key in need:

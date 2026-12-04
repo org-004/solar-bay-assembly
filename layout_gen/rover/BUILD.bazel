@@ -8,6 +8,7 @@ ROVER_SRCS = [
     "generate.py",
     "moves.py",
     "probe.py",
+    "sides.py",
 ]
 
 # R1: every anchor and loose set gets a layout that keeps every figure the set
@@ -30,4 +31,15 @@ py3_test(
     srcs = ROVER_SRCS + ["//layout_gen:bench_srcs"],
     data = glob(["templates/*.json"]) + ["//layout_gen:bench_sets_1"],
     main = "arms_test.py",
+)
+
+# Run 164: the side moves (rails on the deck at the pallet's end, modules +X
+# at 4.0 m, rails +X beside the modules, pins -Y over the deck), each on
+# rv_000 changed in those ports; the deck rail rack clear of the stowed beams.
+py3_test(
+    name = "rover_sides_test",
+    size = "small",
+    srcs = ROVER_SRCS + ["arms_test.py", "sides_test.py", "//layout_gen:bench_srcs"],
+    data = glob(["templates/*.json"]) + ["//layout_gen:bench_sets_1"],
+    main = "sides_test.py",
 )
