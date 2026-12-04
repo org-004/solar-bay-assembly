@@ -12,6 +12,91 @@ python3 layout_gen/bench/harness.py run --bench 1 \
 python3 layout_gen/bench/score.py /tmp/rover-public/results.csv
 ```
 
+## Score (run 164, checker `b9927f6` clean build, 4 cores)
+
+```
+python3 layout_gen/bench/harness.py run --bench 1 \
+    --generator 'python3 layout_gen/rover/generate.py --set {set} --out {out}' \
+    --sets public --out /tmp/rover-public                                    # public 30
+python3 layout_gen/bench/harness.py run --bench 1 \
+    --generator 'python3 layout_gen/rover/generate.py --set {set} --out {out}' \
+    --sets none --held-out-seed 164164 --out /tmp/rover-ho                   # held-out
+python3 layout_gen/bench/score.py /tmp/rover-public/results.csv
+python3 layout_gen/bench/score.py /tmp/rover-ho/results.csv
+```
+
+| Sets | Valid | PAR-2 wall | Dollars | Median bay time |
+|---|---|---|---|---|
+| public 30 | 20 (0.667 [0.500, 0.833]) | 821.5 s [427.2, 1,221.9] | 0 | 475.4 s [472.7, 490.5] |
+| held-out, seed 164164 | 4 of 10 (0.400 [0.100, 0.700]) | 1,456.1 s [736.1, 2,160.0] | 0 | 472.7 s [472.7, 523.7] |
+
+New against run 156: `rv_014` (602.6 s), `rv_016` (488.7 s) and `rv_018` (490.5 s), each
+built from shown moves, full-checked by the generator and again by the harness. `rv_029` is
+built and passes every row at 614.1 s, over its 450 s cap: not written (the generator's check
+is its 203 s of wall). Seed 164164: the three loose sets (472.7 s) and `rh_005` (523.7 s) pass;
+`rh_003` (modules +X at 4.0 m with UR10e pin arms) is built and fails the generator's check
+(19 rows: pin_arm_a clearance 3, rover 8, gap 8: the UR10e pin arms with the tube at 1.6 m, a
+combination not shown); `rh_004` and `rh_006` allow only KR 210s (pin arms not found, 156);
+`rh_007` and `rh_008` ask modules and rails -X at the 4.2 m lane with the tube at 1.75 m or
+higher (the mirror's modules +X there: not built); `rh_009` modules -X at 4.0 m with the tube
+at 1.75 m or higher (not built).
+
+Per set (harness `results.csv`; generator wall includes its own full check):
+
+<details><summary>public 30</summary>
+
+| Set | Tier | Valid | Failing rows | Bay time s | Check wall s | Generator wall s |
+|---|---|---|---|---|---|---|
+| `rv_000` | anchor | 1 | 0 | 478.1 | 304.2 | 0.0 |
+| `rv_001` | anchor | 1 | 0 | 472.7 | 258.4 | 0.0 |
+| `rv_002` | loose | 1 | 0 | 472.7 | 163.8 | 0.0 |
+| `rv_003` | loose | 1 | 0 | 472.7 | 163.6 | 0.0 |
+| `rv_004` | loose | 1 | 0 | 478.1 | 155.7 | 0.0 |
+| `rv_005` | loose | 1 | 0 | 472.7 | 163.5 | 0.0 |
+| `rv_006` | loose | 1 | 0 | 472.7 | 163.8 | 0.0 |
+| `rv_007` | loose | 1 | 0 | 478.1 | 156.2 | 0.0 |
+| `rv_008` | loose | 1 | 0 | 472.7 | 163.9 | 0.0 |
+| `rv_009` | loose | 1 | 0 | 472.7 | 164.1 | 0.0 |
+| `rv_010` | loose | 1 | 0 | 472.7 | 164.5 | 0.0 |
+| `rv_011` | nominal | 1 | 0 | 461.7 | 18.2 | 18.3 |
+| `rv_012` | nominal | 1 | 0 | 527.9 | 144.7 | 144.6 |
+| `rv_013` | nominal | 1 | 0 | 608.1 | 235.5 | 235.7 |
+| `rv_014` | nominal | 1 | 0 | 602.6 | 15.8 | 16.0 |
+| `rv_015` | nominal | 1 | 0 | 462.3 | 17.2 | 17.3 |
+| `rv_016` | nominal | 1 | 0 | 488.7 | 18.6 | 18.7 |
+| `rv_017` | nominal | 0 | - | - | - | 0.0 |
+| `rv_018` | nominal | 1 | 0 | 490.5 | 155.3 | 155.2 |
+| `rv_019` | nominal | 1 | 0 | 490.8 | 20.5 | 20.5 |
+| `rv_020` | nominal | 0 | - | - | - | 0.0 |
+| `rv_021` | tight | 0 | - | - | - | 0.0 |
+| `rv_022` | tight | 0 | - | - | - | 0.0 |
+| `rv_023` | tight | 0 | - | - | - | 0.0 |
+| `rv_024` | tight | 0 | - | - | - | 0.0 |
+| `rv_025` | tight | 0 | - | - | - | 20.1 |
+| `rv_026` | tight | 0 | - | - | - | 0.0 |
+| `rv_027` | tight | 1 | 0 | 544.5 | 17.1 | 17.3 |
+| `rv_028` | tight | 0 | - | - | - | 0.0 |
+| `rv_029` | tight | 0 | - | - | - | 203.1 |
+
+</details>
+
+<details><summary>held-out, seed 164164 (labelled <code>held-out</code>)</summary>
+
+| Set | Tier | Valid | Failing rows | Bay time s | Check wall s | Generator wall s |
+|---|---|---|---|---|---|---|
+| `rh_000` | loose | 1 | 0 | 472.7 | 181.4 | 0.0 |
+| `rh_001` | loose | 1 | 0 | 472.7 | 182.1 | 0.0 |
+| `rh_002` | loose | 1 | 0 | 472.7 | 164.5 | 0.0 |
+| `rh_003` | nominal | 0 | - | - | - | 258.8 |
+| `rh_004` | nominal | 0 | - | - | - | 0.0 |
+| `rh_005` | nominal | 1 | 0 | 523.7 | 160.6 | 160.6 |
+| `rh_006` | nominal | 0 | - | - | - | 0.0 |
+| `rh_007` | tight | 0 | - | - | - | 0.0 |
+| `rh_008` | tight | 0 | - | - | - | 0.0 |
+| `rh_009` | tight | 0 | - | - | - | 0.0 |
+
+</details>
+
 ## Score (run 156, checker `b9927f6` clean build, 4 cores)
 
 ```
@@ -83,7 +168,10 @@ move not shown (the lane above 3.8 m in 16 of the 19 public ones). Until 2026-12
 2. Names the moves the set needs from that template (`moves.needed`), in order: the lane,
    misalignment, end frames, clearance, joint margin, the bolt arm's model, tube height, the
    five ports' sides (pins +Y over the deck before bays +Y), run 156's pin arms' model and
-   arm count, then the opt-in fields the set does not allow.
+   arm count, then the opt-in fields the set does not allow. Since run 164 a port beside
+   another on the same side gets its own move (`sides.py`, registered in `moves.MOVES`):
+   rails at the pallet's end on the deck, modules +X at 4.0 m, rails +X beside modules +X,
+   pins -Y over the deck; UR10e pin arms with pins -X use deck nests at the lane edge.
 3. Applies them only if every one is shown on the pinned checker for that template
    (`generate.SHOWN`, `SHOWN_ON`); otherwise it writes no layout, exits 1 and prints the
    moves it lacks, so the harness spends no check on a layout known not to pass. Since run
@@ -152,27 +240,7 @@ Answered from v2 by shown moves together (each checked by the generator at scori
 and the pallet at a wider lane (above). Pins -X on v2_ma2 fails (pin arms' link 2 into
 module arm a's beam, -50 mm): v2_ma2 keeps restatements only.
 
-Still open after run 156 (R5), one line a set: what it lacks and whether that is not built,
-not found or refuted (evidence: "Moves (run 156)" above). Three-arm cells as built take 509 to
-619 s, over every cap of 480 or 450 s (`rv_025`: every row passes at 518.5 s, refused by its
-450 s cap); no cell of any arm count here is under 450 s (v2_ma2's five arms 472.7 s, rails +X
-466.9 s, modules +X 472.5 s, `rv_011` 461.7 s).
-
-| Set | Cap | Lacks | Status |
-|---|---|---|---|
-| `rv_014` | - | modules +X at the 4.0 m lane with the rails at +X (the rack's place); pins -Y with bays -Y | not built; pins -Y with bays -Y refuted on the lane floor (137), over the deck not built |
-| `rv_016` | - | rails -Y with modules -Y (both at one end); UR10e pin arms with pins -X (deck nests 1.84 m off, reach 1.30 m) | not built; not built |
-| `rv_017` | - | pin and bolt arms that are KR 210s (the set allows nothing else) | not found (KR 210 pin arms, 4 variants) |
-| `rv_018` | - | modules +Y and rails +Y together | not built |
-| `rv_020` | - | modules -X with rails +X and pins +X: the mirror puts the rails at v2's -X | not built |
-| `rv_021` | 480 | pins +X (the mirror) with modules +X (then v2's -X) | not built; the mirrored cell's 510 to 545 s is over 480: not found |
-| `rv_022` | 450 | three arms under 450 s; UR10e pin arms with pins +X | not found (bay time binds, 509 to 619 s); not built |
-| `rv_023` | 480 | three arms under 480 s; modules and rails both at -X | not found (bay time); not built |
-| `rv_024` | - | pin arms of a KR 210 or KR 10 (no KR 20, no UR10e allowed) | KR 10 refuted (load 8.5 kg, rated 5.0); KR 210 not found |
-| `rv_025` | 450 | three arms under 450 s | not found: built and every row passes, 518.5 s over its cap |
-| `rv_026` | 480 | KR 210 or KR 10 pin arms; three arms under 480 s | refuted / not found (as `rv_024`); not found (bay time) |
-| `rv_028` | 450 | the 4.2 m lane with the tube at 1.75 m or higher; modules -X at 4.2 m; three arms under 450 s | not built (run 150 shows 4.2 m only with the tube at 1.6 m); not built; not found (bay time) |
-| `rv_029` | 450 | modules +X at the 4.0 m lane; three arms under 450 s | not built; not found (bay time) |
+The sets still open are listed after run 164's moves ("Still open after run 164 (R4)").
 
 ## Moves (run 156, checker `b9927f6`)
 
@@ -204,6 +272,53 @@ bays +Y, rails +X, three arms; screened 608 s), `rv_027` (mirror: lane 4.2, misa
 clearance 20, 8 deg, modules +Y, rails -Y, pins +X; screened 545 s), `rv_025` (mirror,
 three arms; about 509 s against its 450 s cap: not written).
 
+## Moves (run 164, checker `b9927f6`)
+
+The side moves the open sets lacked (`sides.py`, and `arms.py`'s `ur10e_deck_nests`). Each was
+probed on `rv_000` changed in the named port figures alone (`probe.py`, here through a wrapper
+that takes several `--force` moves), screened by `--checks reach,clearance,approach` at the
+rover's place and the four corners 100 mm across and along (the tube's `axis_x` and
+`plain_end_y` moved 0.1 m), then given one full check (every row) at `b9927f6`.
+
+| Move | Sets asking it | Result | Evidence |
+|---|---|---|---|
+| rails at the module pallet's end (`rails_port +Y deck` / `-Y deck`) | `rv_016` (-Y), `rv_018` (+Y) | **shown** at both ends | full 1,001/1,001: **474.6 s** with modules +Y and rails +Y, **479.9 s** with modules and rails -Y. The pallet's zone covers platform b's whole width beyond its end and zones may not overlap in plan (only tubes and bays may share one), so the rack (v2's 0.6 x 0.4 m, pick at v2's height) stands on platform b's deck 1.0 m beyond the module arm's axis, its face 30 mm inside the end, and travels with it; the rails' zone (0.8 x 0.8 m) stands beside the pallet's dock beyond the same end, where a rail cart exchanges the rack's cassette of 40 rails. The lane in front of the end is the portal's (legs at x +/-1.575 to 1.75 m sweep it as the rover enters and leaves), so no rack stands there |
+| modules +X at the 4.0 m lane (`modules_port +X 4.0`) | `rv_014`, `rv_029`, `rv_021` | **shown with the tube at 1.6 m** | full 1,001/1,001, **472.5 s** (lane 3.95 to 4.05 m). Run 156's pallet beside platform b, the module arm 0.2 m out from v2 (as at the 4.2 m lane), so the tube and every other arm 0.25 m lower and the 4.2 m lane's rail_set / module_set legs. The gap rows set platform b out and in by the whole tolerance (50 mm, not 25): pallet 40 mm off, the stowed cell -10 mm into its zone at 4,050 mm (3 rows); 65 mm off with the arm 25 mm farther out, rail 0 1 mm short (rover 100 mm toward platform a); 65 mm off, arm kept, deck 1.0 m: module 35's take not reached at 3,950 mm (3 rows); deck **1.15 m**: every row (1.30 m: the stack above its zone's 2.4 m). Not built with the tube above 1.6 m (`rv_023`, 1.75 to 2.05) |
+| rails +X beside modules +X (`rails_port +X beside modules`) | `rv_014` | **shown** at 3.8 and 4.0 m | full 1,001/1,001, **469.2 s** at 3.8 m and **469.2 s** at 4.0 m with modules +X 4.0: rails +X's rack and zone moved along Y to 10 mm beyond the pallet's zone (+Y), the rail_take stop with them; at a 50 mm lane tolerance the zone stands 65 mm off the platform |
+| pins -Y with bays -Y over the deck (`pins_port -Y deck`) | `rv_014`; held-out `rh_008` of 156156 | **shown** | full 1,001/1,001, **477.5 s**: run 156's pins +Y deck mirrored in y = 0 (feeder beyond platform a's -Y end, nest 1 the outer one, its conveyor past nest 0) |
+| UR10e pin arms with pins -X (`no_kr20` on deck nests) | `rv_016` | **shown** | full 1,001/1,001, **478.7 s**: the UR10e's 0.35 m nearer the axis (not 0.42) and 0.30 m higher, the nests at platform a's inner edge (x -1.97 at 3.8 m, 1.21 m across from the arms; reached at every corner; the portal's legs pass 50 mm inside them with the rover 100 mm off), the conveyors along the platform's ends (y +/-2.96) and its inner edge, the beams stowed at x -2.31 between them. At pins -X's x -2.6 the nests are 1.84 m off (a UR10e reaches 1.30 m); nests 0.30 m higher: approach 1.3 mm short |
+| pins on a KR 210's platform (nests beyond its beam) | `rv_020`, `rv_021`, `rv_022`, `rv_023`, `rv_028` | **not found** (screened in parts) | A KR 210's beam on a deck is 0.86 m wide (outer face 2.78 m from the axis at 3.8 m), so a pin nest beside it stands 2.90 m out or more. KR 20 pin arms at v2's x -1.11: nests at -2.90 reached at every corner (reach screen, 849/849 each), at -2.92 not (pins_take 0: 0.000 m short; pins_take 1 approach 0.12 mm), at -2.90 raised 0.30 m 15 mm short: 1.79 m across is the KR 20's limit. Where pins share a side with the bolts' +X (the mirrored cell) pin_arm_b stands 0.10 m nearer the axis (run 156's tool-change binds), 1.89 m from such a nest; a UR10e reaches 1.21 m. Geometry, not a checker figure |
+| modules and rails on opposite X sides | `rv_020`, `rv_028` | **not found** (`rv_020`); **refuted by the arm count** (`rv_028`) | One KR 210 serves either side, not both (2.7 m reach, 6.9 m between the docks), so each side needs its own KR 210 and the pins then stand on a KR 210's platform (row above). `rv_020` (pins +X, bolts from +X, so the mirrored cell's pin arms): pin_arm_b 1.89 m from the nearest legal nest: not found. `rv_028` (pins -X, max 3 arms): two KR 210s, a pin arm on -X and an arm for the bolts on +X are four |
+
+### Combinations (run 164)
+
+Built by the generator from shown moves, each given one full check here and again when scored:
+`rv_014` (lane 4.0, three arms, KR 20 bolt arm, tubes -Y, modules +X 4.0, rails +X beside,
+pins -Y deck: **984/984, 602.6 s**), `rv_016` (misalign 50, 8 deg, UR10e bolt and pin arms,
+bays +Y, rails -Y deck, pins -X on the deck nests: **1,001/1,001, 488.7 s**), `rv_018`
+(misalign 50, clearance 20, tubes -Y, bays +Y, modules +Y, rails +Y deck, pins -Y:
+**1,001/1,001, 490.5 s**). `rv_029` (lane 4.0, clearance 25, 8 deg, three arms, modules +X 4.0,
+rails -Y, pins -X): **984/984 at 614.1 s**, over its 450 s cap: not written.
+
+### Still open after run 164 (R4)
+
+One line a set: what it lacks, and whether that is not built, not found or refuted (evidence:
+the move tables above). No cell of any arm count here is under 450 s (best 461.7 s); three-arm
+cells take 509 to 619 s.
+
+| Set | Cap | Lacks | Status |
+|---|---|---|---|
+| `rv_017` | - | KR 210 pin and bolt arms (the set allows nothing else) | not found (156: KR 210 pin arms, 4 variants) |
+| `rv_020` | - | modules -X with rails +X and pins +X: a KR 210 on each platform, pins beside one | not found (pin_arm_b 1.89 m from the nearest nest, KR 20 reaches 1.79 m) |
+| `rv_021` | 480 | pins +X with modules +X: pins on the module arm's platform; three arms under 480 s | not found (nests 3.10 m out at 4.0 m, beyond the pin arms' 1.79 m); not found (bay time) |
+| `rv_022` | 450 | pins +X with rails +X (the module arm's side) and UR10e pin arms; three arms under 450 s | not found (nests 2.90 m out, a UR10e reaches 1.21 m); not found (bay time) |
+| `rv_023` | 480 | modules and rails -X with pins -X (the module arm on platform a beside the pin nests, nests at -2.90 reached); modules at 4.0 m with the tube 1.75 m or higher; three arms under 480 s | not built; not built (modules +X 4.0 shown at 1.6 m only); not found (bay time) |
+| `rv_024` | - | pin arms of a KR 210 or KR 10 | KR 10 refuted (load 8.5 kg, rated 5.0); KR 210 not found (156) |
+| `rv_025` | 450 | three arms under 450 s | not found: every row passes at 518.5 s (156) |
+| `rv_026` | 480 | KR 210 or KR 10 pin arms; three arms under 480 s | refuted / not found (as `rv_024`); not found (bay time) |
+| `rv_028` | 450 | modules -X with rails +X: four arms at least, the set allows three; the 4.2 m lane with the tube 1.75 m or higher | refuted (arm count); shown by 157's probes, not in the generator |
+| `rv_029` | 450 | three arms under 450 s | not found: every row passes at 614.1 s (`rv_029` combination) |
+
 ## What the checker does not hold here (refused by hand)
 
 - Stowed things on one platform are not checked against each other in transit. `pins_port`
@@ -218,3 +333,7 @@ three arms; about 509 s against its 450 s cap: not written).
   pin conveyors and nests on a deck (70 mm as built; pins +Y deck's long conveyor 0.22 m).
   The mirrored cell's waiting tools travel on the pin arms' carriages (the transport rows
   hold them inside the envelope and above the deck).
+- Run 164: `sides_test.py` holds the deck rail rack (rails at the pallet's end) 50 mm or more
+  clear in plan of every arm's beam stowed on platform b (0.125 m from the bolt arm's, as
+  built), and the UR10e deck nests' conveyors clear of the stowed pin arms' beams, in each
+  move alone and in every public set the generator builds.

@@ -77,9 +77,13 @@ def no_kr20(cs, lay):
     if "ur10e" not in cs["arms"]["models"]:
         raise ValueError("no_kr20: only UR10e pin arms are built (KR 10 refuted by its load, "
                          "KR 210 not found), the set allows no UR10e")
-    if cs["ports"]["pin_magazines"] == "-X":
-        raise ValueError("no_kr20: UR10e pin arms with the magazines on platform a's deck (-X) "
-                         "are not built")
+    deck = cs["ports"]["pin_magazines"] == "-X" and not any(
+        i["name"] == "pin_lane" and "lane_floor" in i for i in lay["items"])
+    if cs["ports"]["pin_magazines"] == "-X" and not deck:
+        raise ValueError("no_kr20: UR10e pin arms with pins -X need the deck nests of pins_port -X")
+    if deck:
+        ur10e_deck_nests(cs, lay, pins)
+        return
     x = None
     for a in pins:
         a["model"] = "ur10e"
@@ -107,6 +111,69 @@ def no_kr20(cs, lay):
         if s["part"] == "pin magazine" and "lane_floor" in s:
             s["pick_pos"][0] = lane_x
             s["pick_pos"][2] = round(s["pick_pos"][2] + UR10E_PINS_UP_M, 6)
+
+
+# UR10e pin arms with the magazines on platform a's deck (pins -X, run 164):
+# the arms UR10E_DECK_IN_M nearer the axis (not 0.42: 0.35 still reaches every
+# hole with the rover 100 mm across and along) and UR10E_PINS_UP_M higher;
+# the nests at platform a's inner edge, UR10E_NEST_OFF_M beyond it (x -1.97 at
+# the 3.8 m lane, 1.21 m from the arms' axes: reached at every corner; at
+# pins -X's x -2.6 they are 1.84 m off, beyond a UR10e's 1.30 m). The
+# portal's legs pass outside x +/-1.75 (+0.10 m rover error): the nests'
+# inner face stands 50 mm beyond that. The conveyors run along X at the
+# platform's ends (UR10E_CONVEYOR_Y), clear of the stowed beams, and along Y
+# at the inner edge to each nest; the beams stow UR10E_BEAMS_IN_M beyond the
+# nests' column (x -2.31 at 3.8 m, as pins -X's).
+UR10E_DECK_IN_M = 0.35
+UR10E_NEST_OFF_M = 0.07
+UR10E_CONVEYOR_Y = 2.96
+UR10E_BEAMS_IN_M = 0.34
+
+
+def ur10e_deck_nests(cs, lay, pins):
+    d = (lay["rover_lane"]["width_m"] - 3.8) / 2.0
+    edge_in = -(1.9 + d)  # platform a's inner (lane) side
+    edge_out = edge_in - 2.438
+    nx = round(edge_in - UR10E_NEST_OFF_M, 6)
+    deck = 0.37
+    for a in pins:
+        a["model"] = "ur10e"
+        a["base_pos"][0] = round(a["base_pos"][0] + UR10E_DECK_IN_M, 6)
+        a["base_pos"][2] = round(a["base_pos"][2] + UR10E_PINS_UP_M, 6)
+        beam = a["track"]["beam"]
+        beam["pos"][0] = round(beam["pos"][0] + UR10E_DECK_IN_M, 6)
+        beam["size"][2] = round(beam["size"][2] + UR10E_PINS_UP_M, 6)
+        beam["pos"][2] = round(beam["size"][2] / 2.0, 6)
+        if a["name"] == "pin_arm_b":
+            a["stow_track"] = min(a["stow_track"], UR10E_B_STOW_TRACK)
+        a["lane_floor"]["transit_shift_m"][0] = round(nx - UR10E_BEAMS_IN_M - a["base_pos"][0], 6)
+        a["does"] = a["does"] + " A UR10e (run 164)." if "does" in a else "A UR10e (run 164)."
+    lane = [i for i in lay["items"] if i["name"] == "pin_lane"][0]
+    boxes = []
+    for k, sgn in ((0, -1.0), (1, 1.0)):
+        ny = [s["pick_pos"][1] for s in lay["stocks"] if s["part"] == "pin magazine"
+              and (s["pick_pos"][1] > 0) == (sgn > 0)][0]
+        cy = sgn * UR10E_CONVEYOR_Y
+        lo, hi = edge_out + 0.03, nx + 0.05
+        boxes.append({"name": "conveyor_%d" % k, "size": [round(hi - lo, 6), 0.08, 0.4],
+                      "pos": [round((lo + hi) / 2.0, 6), cy, deck + 0.2]})
+        ylo, yhi = sorted((ny - sgn * 0.05, cy - sgn * 0.04))
+        boxes.append({"name": "conveyor_%d_in" % k, "size": [0.1, round(yhi - ylo, 6), 0.4],
+                      "pos": [nx, round((ylo + yhi) / 2.0, 6), deck + 0.2]})
+        boxes.append({"name": "nest_%d" % k, "size": [0.14, 0.1, 0.05], "pos": [nx, ny, deck + 0.425]})
+    lane["boxes"] = boxes
+    lane["does"] = ("Two conveyors on platform a's deck carry pin magazines from the feeder beyond "
+                    "its -X side along its ends, then along its lane edge to the nest of each UR10e "
+                    "pin arm; they travel with the platform (run 164).")
+    for f in [i for i in lay["items"] if i["name"] == "pin_feeder"]:
+        for b in f["boxes"]:
+            b["pos"][1] = (-1.0 if b["pos"][1] < 0 else 1.0) * UR10E_CONVEYOR_Y
+    for s in lay["stocks"]:
+        if s["part"] == "pin magazine":
+            s["pick_pos"][0] = nx
+    for q in lay["ports"]:
+        if q["crosses"] == "pin_magazines":
+            q["zone"]["size"][1] = round(2 * (UR10E_CONVEYOR_Y + 0.25), 6)
 
 
 # ------------------------------------------------------------ the cell mirrored in x = 0

@@ -37,6 +37,7 @@ import arms  # noqa: E402
 import conform  # noqa: E402
 import conform_rover  # noqa: E402
 import moves  # noqa: E402
+import sides  # noqa: E402,F401 - registers run 164's moves in moves.MOVES
 
 # Templates in order of preference (the lower bay time first). needed() skips a
 # template with more arms or other models than the set allows.
@@ -77,6 +78,12 @@ SHOWN = [
     "mirror_x",
     "pins_port +Y deck",
     "modules_port +X",
+    # run 164 (README.md, "Moves (run 164)")
+    "rails_port +Y deck",
+    "rails_port -Y deck",
+    "modules_port +X 4.0",
+    "rails_port +X beside modules",
+    "pins_port -Y deck",
 ]
 
 

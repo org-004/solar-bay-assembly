@@ -193,8 +193,8 @@ def test_deck_pins_and_modules_x():
     lay = built(changed(ports__modules="+X"), "modules_port +X", "modules +X")
     p = lay.get("pallets", [{}])[0]
     check(p.get("yaw_deg") == -90.0 and p.get("base_height") == 1.0, "modules +X: the pallet")
-    _, _, _, missing = generate.build(changed(ports__modules="+X", ports__rails="+X"))
-    check(missing, "modules +X with rails +X: not built")
+    _, _, used, _ = generate.build(changed(ports__modules="+X", ports__rails="+X"))
+    check("rails_port +X beside modules" in used, "modules +X with rails +X: run 164's move")
 
 
 def test_public_stowed():
