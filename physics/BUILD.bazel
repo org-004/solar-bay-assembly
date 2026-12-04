@@ -143,6 +143,7 @@ cc_test(
     # file (run 177), not computed again in every shard.
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + PHYSICS_FILES + [
         "//layout:check_report_rover_cell_v5",
+        "//layout:check_report_rover_cell_v6",
     ],
     env = LAYOUT_ENV | CHECK_REPORT_ENV | {
         "PLAN_DIR": "rover_cell/plans",
