@@ -1,0 +1,105 @@
+
+== Inputs (envelope from interfaces/rover_envelope.json; bay and field from 140, field.md, parts.md) ==
+cradle 0.850-2.200 m, pitch +-3.00 deg, roll +-10.0 deg, side-shift +-0.245, wheelbase 4.6, track 1.1, holds 3.020/7.596 (masts 4.576 apart)
+finished bay q 379 N/m = 4.31 x bare tube. Placed neck rises 1.12-2.24 deg (der, field.md x 4.31); carried plain end droops 0.24 deg, 9.4 mm (der); pile error tilts the placed line +-0.22 deg
+seated new bay sags at hold_3 30-100 mm, hold_7 42-88 mm (joint fixed - joint pinned, der); entry raise 0.319, hand-over 0.180 over seated
+
+== R2: cradle heights (m, along the masts), lowest at pile top 1.1, highest at 1.8; worst / best end of the ranges (neck rise 1.12-2.24 deg, sag, band 0.10/0.02); envelope 0.85-2.20 m, pitch +-3.0 deg ==
+case                                  | lowest h worst/best (stage) | margin w/b    | highest h worst/best (stage) | margin w/b    | pitch w/b  | margin w/b  | body->bay | body->mod | ground | pile tops placeable w / b | fails at 1.1-1.8 (worst)
+flat, level (reference)               | 0.849/0.983 (exit    ) | -0.001/+0.133 | 2.312/2.118 (engage   ) | -0.112/+0.082 | 2.69/2.16  | +0.30/+0.84 |    0.116  |    0.255  |  0.200 | 1.11-1.68 / 0.97-1.88 | stroke top (engage), stroke bottom (exit)
+grade 7 % (GC std)                    | 0.847/0.981 (exit    ) | -0.003/+0.131 | 2.310/2.113 (engage   ) | -0.110/+0.087 | 2.69/2.18  | +0.30/+0.82 |    0.114  |    0.253  |  0.200 | 1.11-1.69 / 0.97-1.88 | stroke top (engage), stroke bottom (exit)
+grade 15 % (NX, Array, Trina, GC opt) | 0.840/0.973 (exit    ) | -0.010/+0.123 | 2.297/2.094 (engage   ) | -0.097/+0.106 | 2.69/2.28  | +0.30/+0.72 |    0.107  |    0.246  |  0.198 | 1.12-1.70 / 0.98-1.90 | stroke top (engage), stroke bottom (exit)
+crest 0.75 at pile A (NX XTR)         | 0.854/0.985 (exit    ) | +0.004/+0.135 | 2.418/2.180 (engage   ) | -0.218/+0.020 | 3.44/2.32  | -0.45/+0.67 |    0.120  |    0.259  |  0.200 | none / 0.97-1.82 | stroke top (engage), pitch
+dip 0.75 at pile A (NX XTR)           | 0.845/0.982 (exit    ) | -0.005/+0.132 | 2.206/2.113 (engage   ) | -0.006/+0.087 | 2.23/2.23  | +0.77/+0.77 |    0.112  |    0.251  |  0.200 | 1.11-1.79 / 0.97-1.88 | stroke top (engage), stroke bottom (exit)
+crest 1.0 at pile A (Array DT)        | 0.855/0.986 (exit    ) | +0.005/+0.136 | 2.453/2.215 (engage   ) | -0.253/-0.015 | 3.69/2.57  | -0.70/+0.42 |    0.122  |    0.261  |  0.200 | none / 0.97-1.78 | stroke top (engage), pitch
+dip 1.0 at pile A (Array DT)          | 0.843/0.981 (exit    ) | -0.007/+0.131 | 2.171/2.111 (engage   ) | +0.029/+0.089 | 2.25/2.25  | +0.75/+0.75 |    0.110  |    0.249  |  0.200 | 1.11-1.82 / 0.97-1.88 | stroke bottom (exit)
+crest 1.5 at pile A (Trina V1P)       | 0.858/0.986 (exit    ) | +0.008/+0.136 | 2.523/2.285 (engage   ) | -0.323/-0.085 | 4.19/3.07  | -1.20/-0.08 |    0.125  |    0.264  |  0.200 | none / none | stroke top (engage), pitch
+dip 1.5 at pile A (Trina V1P)         | 0.840/0.980 (exit    ) | -0.010/+0.130 | 2.115/2.108 (entry    ) | +0.085/+0.092 | 2.30/2.30  | +0.70/+0.70 |    0.107  |    0.246  |  0.200 | 1.12-1.88 / 0.98-1.89 | stroke bottom (exit)
+crest 1.7 at pile A (GC TF)           | 0.859/0.987 (exit    ) | +0.009/+0.137 | 2.551/2.313 (engage   ) | -0.351/-0.113 | 4.39/3.27  | -1.40/-0.28 |    0.126  |    0.265  |  0.200 | none / none | stroke top (engage), pitch
+dip 1.7 at pile A (GC TF)             | 0.839/0.979 (exit    ) | -0.011/+0.129 | 2.113/2.107 (entry    ) | +0.087/+0.093 | 2.32/2.32  | +0.68/+0.68 |    0.105  |    0.244  |  0.200 | 1.12-1.88 / 0.98-1.89 | stroke bottom (exit)
+crest 2.0 at pile A (Array OT, PVH)   | 0.861/0.987 (exit    ) | +0.011/+0.137 | 2.593/2.355 (engage   ) | -0.393/-0.155 | 4.69/3.57  | -1.70/-0.58 |    0.127  |    0.266  |  0.200 | none / none | stroke top (engage), pitch
+dip 2.0 at pile A (Array OT, PVH)     | 0.837/0.979 (exit    ) | -0.013/+0.129 | 2.111/2.104 (entry    ) | +0.089/+0.096 | 2.35/2.35  | +0.65/+0.65 |    0.103  |    0.242  |  0.200 | 1.12-1.88 / 0.98-1.89 | stroke bottom (exit)
+crest 2.0 at pile B (kink ahead)      | 0.849/0.983 (exit    ) | -0.001/+0.133 | 2.312/2.118 (engage   ) | -0.112/+0.082 | 2.69/2.16  | +0.30/+0.84 |    0.116  |    0.255  |  0.200 | 1.11-1.68 / 0.97-1.88 | stroke top (engage), stroke bottom (exit)
+15 % + crest 0.75 at A                | 0.846/0.976 (exit    ) | -0.004/+0.126 | 2.409/2.167 (engage   ) | -0.209/+0.033 | 3.44/2.32  | -0.45/+0.67 |    0.113  |    0.252  |  0.198 | none / 0.98-1.83 | stroke top (engage), stroke bottom (exit), pitch
+15 % + dip 1.5 at A                   | 0.827/0.965 (exit    ) | -0.023/+0.115 | 2.083/2.076 (entry    ) | +0.117/+0.124 | 2.46/2.46  | +0.54/+0.54 |    0.094  |    0.233  |  0.197 | 1.13-1.91 / 0.99-1.92 | stroke bottom (exit)
+crest 2.0 under the wheelbase         | 0.794/0.935 (exit    ) | -0.056/+0.085 | 2.264/2.062 (engage   ) | -0.064/+0.138 | 2.81/2.81  | +0.19/+0.19 |    0.060  |    0.199  |  0.160 | 1.16-1.73 / 1.02-1.93 | stroke top (engage), stroke bottom (exit)
+dip 2.0 under the wheelbase           | 0.905/1.032 (exit    ) | +0.055/+0.182 | 2.360/2.173 (engage   ) | -0.160/+0.027 | 2.60/1.50  | +0.40/+1.50 |    0.171  |    0.310  |  0.195 | 1.05-1.63 / 0.92-1.82 | stroke top (engage)
+
+== R2 detail: every stage for the flat reference and the worst undulation (dip/crest 2.0 at pile A), both ends of the neck-rise range, propped/simply-supported sag, pile tilt + ==
+flat, level (reference) P 1.1  rise 1.12: rover pitch +0.00, neck +1.34 | h3/h7 (rel pitch deg): entry 1.499/1.551 (+0.66)  hand-over 1.439/1.611 (+2.16)  engage 1.328/1.454 (+1.57)  release 0.953/0.936 (-0.06)  exit 0.920/0.903 (-0.06)
+flat, level (reference) P 1.1  rise 2.24: rover pitch +0.00, neck +2.46 | h3/h7 (rel pitch deg): entry 1.503/1.547 (+0.55)  hand-over 1.443/1.606 (+2.05)  engage 1.397/1.612 (+2.69)  release 0.889/0.893 (-0.11)  exit 0.856/0.860 (-0.11)
+flat, level (reference) P 1.8  rise 1.12: rover pitch +0.00, neck +1.34 | h3/h7 (rel pitch deg): entry 2.118/2.049 (-0.87)  hand-over 2.020/2.013 (-0.09)  engage 2.028/2.154 (+1.57)  release 1.653/1.636 (-0.06)  exit 1.620/1.603 (-0.06)
+flat, level (reference) P 1.8  rise 2.24: rover pitch +0.00, neck +2.46 | h3/h7 (rel pitch deg): entry 2.125/2.050 (-0.93)  hand-over 2.027/2.016 (-0.14)  engage 2.097/2.312 (+2.69)  release 1.589/1.593 (-0.11)  exit 1.556/1.560 (-0.11)
+crest 2.0 at pile A  P 1.1  rise 1.12: rover pitch -2.00, neck +1.34 | h3/h7 (rel pitch deg): entry 1.506/1.544 (+0.48)  hand-over 1.446/1.604 (+1.98)  engage 1.450/1.735 (+3.57)  release 0.964/0.940 (-0.15)  exit 0.932/0.907 (-0.15)
+crest 2.0 at pile A  P 1.1  rise 2.24: rover pitch -2.00, neck +2.46 | h3/h7 (rel pitch deg): entry 1.510/1.539 (+0.37)  hand-over 1.450/1.599 (+1.87)  engage 1.519/1.894 (+4.69)  release 0.901/0.896 (-0.21)  exit 0.868/0.864 (-0.21)
+crest 2.0 at pile A  P 1.8  rise 1.12: rover pitch -2.00, neck +1.34 | h3/h7 (rel pitch deg): entry 2.129/2.051 (-0.97)  hand-over 2.031/2.016 (-0.19)  engage 2.150/2.435 (+3.57)  release 1.664/1.640 (-0.15)  exit 1.631/1.607 (-0.15)
+crest 2.0 at pile A  P 1.8  rise 2.24: rover pitch -2.00, neck +2.46 | h3/h7 (rel pitch deg): entry 2.135/2.053 (-1.03)  hand-over 2.038/2.019 (-0.24)  engage 2.218/2.593 (+4.69)  release 1.600/1.596 (-0.21)  exit 1.567/1.563 (-0.21)
+dip 2.0 at pile A    P 1.1  rise 1.12: rover pitch +2.00, neck +1.34 | h3/h7 (rel pitch deg): entry 1.490/1.558 (+0.85)  hand-over 1.431/1.619 (+2.35)  engage 1.204/1.170 (-0.43)  release 0.940/0.932 (+0.04)  exit 0.907/0.899 (+0.04)
+dip 2.0 at pile A    P 1.1  rise 2.24: rover pitch +2.00, neck +2.46 | h3/h7 (rel pitch deg): entry 1.495/1.555 (+0.75)  hand-over 1.435/1.615 (+2.25)  engage 1.273/1.329 (+0.69)  release 0.876/0.888 (-0.01)  exit 0.843/0.855 (-0.01)
+dip 2.0 at pile A    P 1.8  rise 1.12: rover pitch +2.00, neck +1.34 | h3/h7 (rel pitch deg): entry 2.104/2.042 (-0.78)  hand-over 2.007/2.008 (+0.01)  engage 1.904/1.870 (-0.43)  release 1.640/1.631 (+0.04)  exit 1.607/1.598 (+0.04)
+dip 2.0 at pile A    P 1.8  rise 2.24: rover pitch +2.00, neck +2.46 | h3/h7 (rel pitch deg): entry 2.111/2.045 (-0.83)  hand-over 2.014/2.011 (-0.04)  engage 1.973/2.028 (+0.69)  release 1.576/1.587 (-0.01)  exit 1.543/1.554 (-0.01)
+
+== C16 (50 mm) for every pass, as modelled ==
+  carried bay's strap ears over the placed modules at entry: 0.050 (the entry raise is built from C_V, 140)
+  carried bay's strap ears over pile B's saddle at entry and hand-over: >= 0.050 (the bay's angle is chosen under that constraint; no case above lacked a line)
+  cradles under the seated bay's straps at release / exit: 0.050 (built in: release, exit stages)
+  along the row, grade 0 %: body ends to pile faces, rear before the 0.40 m drive home 2.733, front when home 2.133 (masts' lean shifts the body 0.000 m)
+  along the row, grade 15 %: body ends to pile faces, rear before the 0.40 m drive home 2.407, front when home 1.807 (masts' lean shifts the body 0.326 m)
+  body's top edge beside the pile line during the entry on a cross slope: R5 below
+
+== R3: steepest grade and sharpest undulation the envelope places as sized, by pile-top range; worst / best end of the ranges ==
+  flat, pile top 1.1: cradle worst 0.849-1.612 (exit/engage), best 0.983-1.611; pitch need 2.69 / 2.16
+  flat, pile top 1.3: cradle worst 1.049-1.812 (exit/engage), best 1.183-1.618; pitch need 2.69 / 1.57
+  flat, pile top 1.5: cradle worst 1.249-2.012 (exit/engage), best 1.383-1.818; pitch need 2.69 / 1.57
+  flat, pile top 1.6: cradle worst 1.349-2.112 (exit/engage), best 1.483-1.918; pitch need 2.69 / 1.57
+  flat, pile top 1.7: cradle worst 1.449-2.212 (exit/engage), best 1.583-2.018; pitch need 2.69 / 1.57
+  flat, pile top 1.8: cradle worst 1.549-2.312 (exit/engage), best 1.683-2.118; pitch need 2.69 / 1.57
+  pile tops 1.1-1.8 worst: steepest grade none deg (searched to 15 % = 8.53); undulation at pile A: crest none, dip none deg; under the wheelbase: crest none, dip none deg (searched to 4 / 6)
+  pile tops 1.1-1.8 best : steepest grade 8.53 deg (searched to 15 % = 8.53); undulation at pile A: crest 0.90, dip 3.01 deg; under the wheelbase: crest 5.38, dip 2.95 deg (searched to 4 / 6)
+  pile tops 1.2-1.7 worst: steepest grade none deg (searched to 15 % = 8.53); undulation at pile A: crest none, dip none deg; under the wheelbase: crest none, dip none deg (searched to 4 / 6)
+  pile tops 1.2-1.7 best : steepest grade 8.53 deg (searched to 15 % = 8.53); undulation at pile A: crest 1.42, dip 3.71 deg; under the wheelbase: crest 6.00, dip 6.00 deg (searched to 4 / 6)
+  pile tops 1.2-1.6 worst: steepest grade 8.53 deg (searched to 15 % = 8.53); undulation at pile A: crest 0.30, dip 3.15 deg; under the wheelbase: crest 3.57, dip 3.65 deg (searched to 4 / 6)
+  pile tops 1.2-1.6 best : steepest grade 8.53 deg (searched to 15 % = 8.53); undulation at pile A: crest 1.42, dip 3.71 deg; under the wheelbase: crest 6.00, dip 6.00 deg (searched to 4 / 6)
+  pile tops 1.3-1.5 worst: steepest grade 8.53 deg (searched to 15 % = 8.53); undulation at pile A: crest 0.30, dip 3.85 deg; under the wheelbase: crest 6.00, dip 6.00 deg (searched to 4 / 6)
+  pile tops 1.3-1.5 best : steepest grade 8.53 deg (searched to 15 % = 8.53); undulation at pile A: crest 1.42, dip 4.00 deg; under the wheelbase: crest 6.00, dip 6.00 deg (searched to 4 / 6)
+  for comparison, field.md's bare-tube neck rise 0.26-0.52 deg, pile tops 1.1-1.8 worst: crest none, dip none deg
+
+== Along the row on a steady grade (der) ==
+   7 % ( 4.00 deg): bay weight along the row   308 N ( 154 N a mast, tip deflection  3.0 mm at 52 kN/m); masts lean 4.00 deg, a 2.20 m cradle stands 0.154 m along from its wheel; tip along (split, dyn) 13.91
+  15 % ( 8.53 deg): bay weight along the row   655 N ( 327 N a mast, tip deflection  6.3 mm at 52 kN/m); masts lean 8.53 deg, a 2.20 m cradle stands 0.326 m along from its wheel; tip along (split, dyn) 9.73
+  17 % ( 9.65 deg): bay weight along the row   740 N ( 370 N a mast, tip deflection  7.1 mm at 52 kN/m); masts lean 9.65 deg, a 2.20 m cradle stands 0.369 m along from its wheel; tip along (split, dyn) 9.05  [over 15 %: out of scope]
+  20 % (11.31 deg): bay weight along the row   866 N ( 433 N a mast, tip deflection  8.3 mm at 52 kN/m); masts lean 11.31 deg, a 2.20 m cradle stands 0.431 m along from its wheel; tip along (split, dyn) 8.19  [over 15 %: out of scope]
+  26 % (14.57 deg): bay weight along the row  1111 N ( 555 N a mast, tip deflection 10.7 mm at 52 kN/m); masts lean 14.57 deg, a 2.20 m cradle stands 0.554 m along from its wheel; tip along (split, dyn) 6.87  [over 15 %: out of scope]
+
+== Cross slope beside the row (der): roll, where the body stands, tip (run 140's split criterion >= 1.33) ==
+check against 140: 15 %, pile 1.8, offset 0.245, dyn, tyres 100 kN/m: 1.62 (140: 1.62)
+   0 % (0.00 deg) + tyre roll 0.00 (150 kN/m, static, seated): roll needed  0.40- 5.00 deg (margin +9.60 / +5.00); cradle at entry, pile 1.8, along the mast 2.145 if the body stands 0.000 m uphill, else side-shift 0.000 (+-0.245); tip 3.91 (margin +2.58)
+   5 % (2.86 deg) + tyre roll 0.31 (150 kN/m, static, seated): roll needed  3.57- 8.17 deg (margin +6.43 / +1.83); cradle at entry, pile 1.8, along the mast 2.142 if the body stands 0.107 m uphill, else side-shift 0.107 (+-0.245); tip 2.80 (margin +1.47)
+  10 % (5.71 deg) + tyre roll 0.62 (150 kN/m, static, seated): roll needed  6.73-11.33 deg (margin +3.27 / -1.33); cradle at entry, pile 1.8, along the mast 2.134 if the body stands 0.213 m uphill, else side-shift 0.213 (+-0.245); tip 2.17 (margin +0.84)
+  15 % (8.53 deg) + tyre roll 0.92 (150 kN/m, static, seated): roll needed  9.85-14.45 deg (margin +0.15 / -4.45); cradle at entry, pile 1.8, along the mast 2.121 if the body stands 0.318 m uphill, else side-shift 0.318 (+-0.245); tip 1.77 (margin +0.44)
+  tip reaches 1.33 at 13.45 deg = 23.9 % cross slope (pile 1.8 entry, offset 0.245, tyres 150, dyn)
+  roll +-10 with the placed bay 0.4 deg off level: steepest cross slope 8.67 deg = 15.2 %
+  roll +-10 with the placed bay 5.0 deg off level: steepest cross slope 4.51 deg = 7.9 %
+
+== R5: the entry from the aisle on a sideways slope (start offset 1.075 m, C16; rover.md) ==
+   5 %, pile 1.1: entry cradle 1.445 level; from the downhill aisle 1.500 (margin +0.700), uphill 1.393 (margin +0.807)
+   5 %, pile 1.8: entry cradle 2.145 level; from the downhill aisle 2.201 (margin -0.001), uphill 2.094 (margin +0.106)
+   5 %: the body's top edge leans 0.034 m downhill; from the uphill aisle the pile clearance 0.150 (C_PLAN, 140/166) falls to 0.116 against C16's 0.050 + path 0.100
+  10 %, pile 1.1: entry cradle 1.445 level; from the downhill aisle 1.560 (margin +0.640), uphill 1.344 (margin +0.856)
+  10 %, pile 1.8: entry cradle 2.145 level; from the downhill aisle 2.263 (margin -0.063), uphill 2.047 (margin +0.153)
+  10 %: the body's top edge leans 0.066 m downhill; from the uphill aisle the pile clearance 0.150 (C_PLAN, 140/166) falls to 0.084 against C16's 0.050 + path 0.100
+  15 %, pile 1.1: entry cradle 1.445 level; from the downhill aisle 1.624 (margin +0.576), uphill 1.298 (margin +0.902)
+  15 %, pile 1.8: entry cradle 2.145 level; from the downhill aisle 2.332 (margin -0.132), uphill 2.006 (margin +0.194)
+  15 %: the body's top edge leans 0.096 m downhill; from the uphill aisle the pile clearance 0.150 (C_PLAN, 140/166) falls to 0.054 against C16's 0.050 + path 0.100
+
+== R4: the envelope that places every case of two makers (Nextracker NX/XTR + Trina Vanguard 1P: grade 15 %, undulation 0.75 / 1.5 deg both signs, the two combined, cross slope 15 %) ==
+  worst, pile tops 1.1-1.8: cradle 0.799-2.523 -> top +0.323, bottom -0.051, stroke 1.725 (now 1.35); pitch +-4.19 (now 3.0); roll +-14.45 (now 10); tip at 15 % with the bay's axis at the new top 2.585: 1.55 (>= 1.33)
+  worst, pile tops 1.2-1.7: cradle 0.898-2.423 -> top +0.223, bottom -0.000, stroke 1.573 (now 1.35); pitch +-4.19 (now 3.0); roll +-14.45 (now 10); tip at 15 % with the bay's axis at the new top 2.485: 1.61 (>= 1.33)
+  best , pile tops 1.1-1.8: cradle 0.937-2.285 -> top +0.085, bottom -0.000, stroke 1.435 (now 1.35); pitch +-3.07 (now 3.0); roll +-9.85 (now 10); tip at 15 % with the bay's axis at the new top 2.347: 1.68 (>= 1.33)
+  best , pile tops 1.2-1.7: cradle 1.036-2.185 -> top +0.000, bottom -0.000, stroke 1.350 (now 1.35); pitch +-3.07 (now 3.0); roll +-9.85 (now 10); tip at 15 % with the bay's axis at the new top 2.262: 1.74 (>= 1.33)
+  mast, 4 stages, stroke 1.35: collapsed about 0.438 m (stage overlap 0.10, ours) against the body's 0.50 m depth under a 0.85 m cradle
+  mast, 5 stages, stroke 1.35: collapsed about 0.370 m (stage overlap 0.10, ours) against the body's 0.50 m depth under a 0.85 m cradle
+  mast, 4 stages, stroke 1.78: collapsed about 0.545 m (stage overlap 0.10, ours) against the body's 0.50 m depth under a 0.85 m cradle
+  mast, 5 stages, stroke 1.78: collapsed about 0.456 m (stage overlap 0.10, ours) against the body's 0.50 m depth under a 0.85 m cradle
+  pitch +-4.2 and the stroke as sized: every NX + Trina case placeable worst-case for pile tops 1.15-1.47
+  pitch +-5.0 and the stroke as sized: every NX + Trina case placeable worst-case for pile tops 1.15-1.47
