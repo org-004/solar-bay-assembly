@@ -9,16 +9,21 @@
 #include <cmath>
 #include <cstdlib>
 #include <fstream>
+#include <memory>
 #include <optional>
 #include <sstream>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include <gtest/gtest.h>
 
 #include "layout/layout.h"
 #include "layout/layout_model.h"
+#include "layout/layout_check.h"
 #include "layout/layout_plan.h"
+#include "layout/layout_report_file.h"
+#include "layout/layout_scene.h"
 #include "physics/physics_record.h"
 #include "physics/physics_run.h"
 
@@ -37,6 +42,46 @@ std::string ReadText(const std::string& path) {
   return text.str();
 }
 
+// The chosen layout's world as LoadPhysicsWorld makes it (its checker report
+// and the scene built from it), the report read from the file its
+// check_report rule made (layout/layout_report_file.h) instead of computed
+// again: on rover_cell_v5 the checker takes minutes, and every shard ran it
+// (run 177). LoadPhysicsWorld itself is held below on a layout whose checker
+// takes seconds (TheWorldIsTheCheckersReportAndItsScene).
+std::unique_ptr<PhysicsWorld> WorldOf(const Layout& layout, const std::string& layout_path,
+                                      std::string* error) {
+  const ModelPaths paths = ModelPaths::FromEnvironment();
+  std::optional<CheckReport> report =
+      CheckReportOf(layout, Sha256OfFile(layout_path), paths, ReportDir(), error);
+  if (!report.has_value()) return nullptr;
+  if (!report->error.empty()) {
+    *error = report->error;
+    return nullptr;
+  }
+  auto world = std::make_unique<PhysicsWorld>();
+  world->report = std::move(*report);
+  world->scene = LayoutScene::Load(layout, paths, world->report.joint_margin_deg, error);
+  if (!world->scene) return nullptr;
+  return world;
+}
+
+// LoadPhysicsWorld is CheckLayout's report and the scene built with its
+// joint margin (rover_cell_first: no one-posture arm, seconds).
+TEST(PhysicsRun, TheWorldIsTheCheckersReportAndItsScene) {
+  std::string error;
+  const std::string layout_path = Env("LAYOUT_DIR", "rover_cell/layouts") + "/rover_cell_first.json";
+  const std::optional<Layout> layout = LoadLayout(layout_path, &error);
+  ASSERT_TRUE(layout.has_value()) << error;
+  const ModelPaths paths = ModelPaths::FromEnvironment();
+  const std::unique_ptr<PhysicsWorld> world = LoadPhysicsWorld(*layout, paths, &error);
+  ASSERT_TRUE(world != nullptr) << error;
+  ASSERT_TRUE(world->scene != nullptr);
+  const CheckReport checked = CheckLayout(*layout, paths);
+  ASSERT_TRUE(checked.error.empty()) << checked.error;
+  EXPECT_EQ(CheckReportToJson(world->report, layout->name, "-"),
+            CheckReportToJson(checked, layout->name, "-"));
+}
+
 TEST(PhysicsRun, TheChosenLayoutsModuleIsCarriedAndSetAsRecorded) {
   std::string error;
   const std::optional<std::string> name = ChosenLayout(VersionsPath(), &error);
@@ -47,8 +92,7 @@ TEST(PhysicsRun, TheChosenLayoutsModuleIsCarriedAndSetAsRecorded) {
   ASSERT_TRUE(layout.has_value()) << error;
   const std::optional<Plan> plan = PlanFromJson(ReadText(plan_path), &error);
   ASSERT_TRUE(plan.has_value()) << error;
-  const std::unique_ptr<PhysicsWorld> world =
-      LoadPhysicsWorld(*layout, ModelPaths::FromEnvironment(), &error);
+  const std::unique_ptr<PhysicsWorld> world = WorldOf(*layout, layout_path, &error);
   ASSERT_TRUE(world != nullptr) << error;
   const PhysicsResult r =
       RunPhysics(*layout, *plan, *world, ModelPaths::FromEnvironment(), PhysicsOptions{},
@@ -159,8 +203,7 @@ TEST(PhysicsRun, TheChosenLayoutsFirstRailIsCarriedAndSetAsRecorded) {
   ASSERT_TRUE(layout.has_value()) << error;
   const std::optional<Plan> plan = PlanFromJson(ReadText(plan_path), &error);
   ASSERT_TRUE(plan.has_value()) << error;
-  const std::unique_ptr<PhysicsWorld> world =
-      LoadPhysicsWorld(*layout, ModelPaths::FromEnvironment(), &error);
+  const std::unique_ptr<PhysicsWorld> world = WorldOf(*layout, layout_path, &error);
   ASSERT_TRUE(world != nullptr) << error;
   const std::vector<int> rails = BayRails(world->report, &error);
   if (rails.empty()) GTEST_SKIP() << "the chosen layout's module arm sets no rail";
