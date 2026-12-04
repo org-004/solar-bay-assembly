@@ -6,7 +6,7 @@
 // <name> is a layout with a committed plan, rover_cell/plans/<name>.json; without it,
 // the chosen layout (rover_cell/versions.json). --take K runs module_take K
 // and the set that follows it; without it, the take before the plan's
-// hardest carry. --take given more than once runs each of those takes, and
+// hardest carry in its first stage. --take given more than once runs each of those takes, and
 // --bay 0 every module take of bay 0 (the only bay the record counts: the
 // later bays repeat its modules), each on its own from the plan's state at
 // its start, and joins them as one record of several takes; since run 074

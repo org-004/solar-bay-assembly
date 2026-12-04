@@ -98,7 +98,8 @@ namespace cell::layout {
 struct PhysicsOptions {
   // The module_take index whose take and set are run; -1: the take before
   // the set whose carry (the move that holds the module) the planner needed
-  // the most collision queries to find, the hardest carry of the plan.
+  // the most collision queries to find, the hardest carry of the plan's
+  // first stage (the model's tube is at its place).
   int take = -1;
   // With rail >= 0, the module arm's rail_set of that rail instead (run
   // 074): the step alone, the rail held at the gripper by a weld from the

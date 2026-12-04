@@ -9,6 +9,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <functional>
+#include <limits>
 #include <map>
 #include <numbers>
 #include <optional>
@@ -490,9 +491,17 @@ std::unique_ptr<PhysicsRun> PhysicsRun::Create(const Layout& layout, const Plan&
     if (take == nullptr) return fail(Fmt("no module_take %d in the plan", options.take));
   } else {
     // The hardest carry: the move of the set step that holds the module
-    // and took the most queries to find.
+    // and took the most queries to find, in the first stage: the model is
+    // the whole layout's, the tube at the first stage's place, so a later
+    // stage's set has no bay beneath it (run 173: rover_cell_v6's hardest
+    // carry is in stage 3). A plan without stages has no transfer step.
+    int first_transfer = std::numeric_limits<int>::max();
+    for (const BayStep& s : r.report_->steps) {
+      if (s.kind == "transfer") first_transfer = std::min(first_transfer, s.number);
+    }
     std::int64_t most = -1;
     for (const auto& [t, s] : cycles) {
+      if (s->number > first_transfer) continue;
       for (const ArmPlan& a : plan.arms) {
         for (const Segment& g : a.segments) {
           if (g.step == s->number && g.kind == "move" && g.held == "module" &&
