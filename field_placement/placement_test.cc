@@ -11,14 +11,19 @@
 // 127: P2 ends at the neck's tip and the lead-in is crossed at entry speed: no
 // contact along the axis away from the seat (the lead-in's ridge), the rim
 // short of the tip until P6, P6 under 1.2 s and the whole under 4.0 s.
+// Task 146: the scene and controller rebuilt on the rover beneath the
+// modules; the portal's modes and its time bounds (runs 108-127) went with
+// the portal, and the baseline's limits are the rover's.
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <cmath>
 
 #include "field_placement/joint_capture.h"
 #include "field_placement/joint_model.h"
 #include "field_placement/latch_model.h"
 #include "field_placement/placement_run.h"
+#include "field_placement/rover_machine.h"
 
 namespace cell::field_placement {
 namespace {
@@ -62,31 +67,48 @@ TEST(Latch, CamOnTheLeadInAndSnapIntoTheHole) {
 
 TEST(PlacementModel, ModesWithinTheirBands) {
   EXPECT_NEAR(BayBendingHz(), 6.40, 0.64);
-  // The envelope's portal (run 108): roll 1.54 Hz and pitch 2.66 Hz, as shaped.
-  EXPECT_NEAR(PortalRollHz(), 1.54, 0.05);
-  EXPECT_NEAR(PortalPitchHz(), 2.66, 0.08);
+  // Task 146: the rover's roll across and its surge along on 300 kN/m tyres
+  // against run 160's 12-DOF model (1.27 and 3.05 Hz), and the shapers'
+  // table against the model's own ring-downs.
+  ModelSettings ms;
+  const ShaperModes shapers = ShaperModesFor(ms.tyre_stiffness);
+  const double across = RoverModeHz("tyre_roll", ms), along = RoverModeHz("tyre_y", ms);
+  EXPECT_NEAR(across, 1.27, 0.10);
+  EXPECT_NEAR(along, 3.05, 0.25);
+  EXPECT_NEAR(shapers.across_hz, across, 0.02);
+  EXPECT_NEAR(shapers.along_hz, along, 0.02);
 }
 
+// Task 146: one placement at zero errors on the rover beneath the modules
+// counts, within every force limit of run 127's model and every stroke of the
+// envelope's rover (interfaces/rover_envelope.json).
 TEST(Placement, BaselineAtZeroErrorsCounts) {
   const Placement p = RunPlacement(Draw{}, RunSettings{});
   EXPECT_TRUE(p.counts) << p.gate;
   EXPECT_LE(p.face_gap_mm, 0.43);
   EXPECT_LE(std::abs(p.roll_error_deg), 0.40);
   EXPECT_LT(p.penetration_mm, 0.25);
-  // Every phase P1 to P7 took time; P8 and P9 are instants in the model.
-  for (int i = 0; i < 7; ++i) EXPECT_GT(p.phase_s[i] + (i == 4 ? 1.0 : 0.0), 0.0) << "P" << i + 1;
+  // Every phase P1 to P7 and P9 took time; P5 is a check at zero errors and
+  // P8 the latch's, both instants here.
+  for (int i : {0, 1, 2, 3, 5, 6, 8}) EXPECT_GT(p.phase_s[i], 0.0) << "P" << i + 1;
+  EXPECT_NEAR(p.phase_s[8], PlacementController::ReleaseSeconds(), 1e-9);
   EXPECT_GT(p.seconds, 2.0);
-  EXPECT_LT(p.seconds, 20.0);
-  // Run 108: within the limits, and P6 + P7 under run 104's 3.36 s.
+  EXPECT_LT(p.seconds, 9.0);  // task 146: 7.46 s
+  // Forces: the joint's axial limit, each cradle's 3 kN, the drive's 2.5 kN.
   EXPECT_LE(p.peak_axial_n, kInsertForce);
-  for (int k = 0; k < 5; ++k) EXPECT_LE(p.peak_force[k], 3000.0) << "cradle axis " << k;
-  EXPECT_LT(p.phase_s[5] + p.phase_s[6], 3.36);
-  // Run 117: faster than run 108's baseline in each of P3, P6 and P7.
-  EXPECT_LT(p.phase_s[2], 1.079);
-  EXPECT_LT(p.phase_s[5], 1.725);
-  EXPECT_LT(p.phase_s[6], 1.406);
-  EXPECT_LT(p.seconds, 4.912);
-  EXPECT_LT(p.peak_seat_n, 1000.0);
+  for (int k = 0; k < 4; ++k) EXPECT_LE(p.peak_force[k], 3000.0) << "cradle axis " << k;
+  EXPECT_LE(p.peak_force[4], kDriveForce);
+  // Strokes: the side-shifts, the masts' range, the drive's travel, the roll
+  // and the swivel.
+  const RoverMachine& r = Rover();
+  EXPECT_LE(p.stroke[0], r.side_shift);
+  EXPECT_LE(p.stroke[1], r.side_shift);
+  EXPECT_LE(p.stroke[2], r.axis_max - kTubeRadius);
+  EXPECT_LE(p.stroke[3], r.axis_max - kTubeRadius);
+  EXPECT_GE(std::min(p.cradle_low[0], p.cradle_low[1]), r.axis_min - kTubeRadius);
+  EXPECT_LE(std::abs(p.stroke[4]), r.axial_travel);
+  EXPECT_LE(p.stroke[5], r.roll_max);
+  EXPECT_LE(p.swivel, kSwivelMax);
   // Run 119: the latch snapped in P6, was seen at once and held after release.
   EXPECT_TRUE(p.latch_engaged);
   EXPECT_TRUE(p.latch_held);
@@ -95,11 +117,10 @@ TEST(Placement, BaselineAtZeroErrorsCounts) {
   EXPECT_GT(p.latch_cam_n, 50.0);
   EXPECT_LT(p.latch_cam_n, 150.0);
   EXPECT_LT(p.latch_offset_mm, p.latch_window_mm);
-  // Run 127.
+  // Run 127: no contact along the axis away from the seat, the rim short of
+  // the tip until P6.
   EXPECT_EQ(p.peak_catch_n, 0.0);
   EXPECT_GT(p.tip_clear_mm, 0.0);
-  EXPECT_LT(p.phase_s[5], 1.2);
-  EXPECT_LT(p.seconds, 4.0);
 }
 
 }  // namespace

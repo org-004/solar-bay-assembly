@@ -1,12 +1,31 @@
 // The placement controller of runs 104 and 108: phases P1 to P9 (run 092 as
-// revised by run 100) for a straddle portal setting a finished bay onto the
-// placed bay's neck and its saddle. It reads only sensor data (principle P3):
-// frames of a camera (the neck tip's pose in the bay's end-face frame and the
-// far saddle's seat in the frame of the bay's point above it), delivered late
-// and noisy, its own axes' encoders and force sensors, and an inclinometer on
-// the portal. It writes each carriage axis's servo control. It knows the
-// bay's design (lengths, the overhang's static slope) and its own servos,
+// revised by run 100) setting a finished bay onto the placed bay's neck and
+// its saddle. It reads only sensor data (principle P3): frames of a camera
+// (the neck tip's pose in the bay's end-face frame and the far saddle's seat
+// in the frame of the bay's point above it), delivered late and noisy, its
+// own axes' encoders and force sensors, and an inclinometer on the machine.
+// It writes each axis's servo control. It knows the bay's design (lengths,
+// the overhang's static slope), its own servos and its machine's modes,
 // nothing of the scene's truth.
+//
+// Task 146 rebuilt it on the rover beneath the modules (placement_model.h):
+// it starts at the hand-over pose of run 161's entry; axis 0 is the drive
+// (the axial motion is by driving), the others the cradles' (X and yaw the
+// side-shifts, Z and pitch the masts, roll the driven bearing). Every move's
+// duration is set by the actuators' own limits (the drive at DriveAccel, the
+// masts 0.20 m/s and 1 m/s^2, the side-shifts 0.5 m/s and 2 m/s^2) on one
+// trapezoid shared by every axis. The shapers' modes are the rover's (the
+// "portal" below reads "the rover": kModeAcross its roll and sway, kModeAlong
+// its pitch and surge, kModeYaw, kModeBounce; ShaperModes per tyre). P6's
+// force is read from the masts' along load cell and the carriage's
+// accelerometer, not the drive (the tyres are between); its slide changes
+// speed in steps that each last one period of the rover's along mode
+// (slide_period), which leave the surge no ring; the inclinometer's pitch is
+// not fed to the drive (pitch_to_y off: it fed the surge back). From P7 the
+// drive is a position servo carrying its share of the turn about the end,
+// with a slow admittance that holds kSeatHold on the shoulder (a force on
+// free wheels let the rover's surge load the joint). P9 is the clamp's
+// opening and the masts' drop clear of the tube (ReleaseSeconds).
 //
 // Stabilised (run 108's R5, not the default): in every phase from the arrival the
 // carriage cancels the portal's pitch and roll since the arrival, read from
@@ -142,13 +161,18 @@ inline constexpr int kPhases = 9;
 // and the portal's roll. Leaving the overhangs or the pitch out of Z or yaw
 // tripled the bay's residual; leaving the roll out of every axis but X and
 // roll cost nothing.
-inline constexpr int kModeBay = 1, kModeOverhang = 2, kModeRoll = 4, kModePitch = 8;
-inline constexpr int kAxisModes[6] = {kModeOverhang | kModePitch,
-                                      kModeBay | kModeRoll,
-                                      kModeBay | kModeOverhang | kModePitch,
-                                      kModeBay | kModeOverhang | kModePitch,
-                                      kModeBay | kModeOverhang | kModePitch,
-                                      kModeBay | kModeRoll};
+// Task 146, on the rover: kModeAcross is the rover's roll and sway on its
+// tyres and masts, kModeAlong its pitch and surge, kModeYaw the bay's yaw on
+// the masts' side springs and the tyres, kModeBounce its bounce.
+inline constexpr int kModeBay = 1, kModeOverhang = 2, kModeAcross = 4, kModeAlong = 8;
+inline constexpr int kModeYaw = 16, kModeBounce = 32;
+inline constexpr int kModeMasks = 64;
+inline constexpr int kAxisModes[6] = {kModeOverhang | kModeAlong,
+                                      kModeBay | kModeAcross,
+                                      kModeBay | kModeOverhang | kModeAlong,
+                                      kModeBay | kModeOverhang | kModeYaw,
+                                      kModeBay | kModeOverhang | kModeAlong,
+                                      kModeBay | kModeAcross};
 inline constexpr double kStandoff = 0.003;     // m, after P2 and P5 (ours; 30 mm to run 119)
 inline constexpr double kInsertForce = 1500;   // N, the insertion's force limit (ours, run 104)
 inline constexpr double kInsertSet = 600;      // N, P6's force set point (ours)
@@ -172,7 +196,19 @@ struct CameraFrame {
 
 struct AxisReading {
   std::array<double, kAxes> q{}, v{}, f{};
-  double portal_pitch = 0, portal_roll = 0;  // rad, inclinometer, since arrival
+  double rover_pitch = 0, rover_roll = 0;  // rad, inclinometer, since arrival
+  // Task 146: the masts' along force on the carriage (a load cell, N) and
+  // the carriage's acceleration along the rover (an accelerometer, m/s^2).
+  double along_force = 0, along_accel = 0;
+};
+
+// The modes the shapers cancel (Hz, damping ratio); task 146: the rover's,
+// from the model's ring-downs (placement_sweep --modes) at each tyre
+// (RunSettings picks the table of its tyre; run 128 made them settings).
+struct ShaperModes {
+  double bay_hz = 6.43, overhang_hz = 3.13, across_hz = 1.54, along_hz = 2.66;
+  double yaw_hz = 2.0, bounce_hz = 4.0;
+  double bay_zeta = 0.02, overhang_zeta = 0.02, tyre_zeta = 0.05;
 };
 
 struct ControlSettings {
@@ -212,6 +248,7 @@ struct ControlSettings {
   bool latch = false;
   double latch_seen = 0.0002;  // m (ours)
   double carriage_height = 1.79;  // m, the carriage's axes over the ground (machine)
+  ShaperModes shaper_modes;
   // Run 127: where P2 and P5 leave the end, short of the neck's tip (m; run
   // 104 to 119 kStandoff 30 mm, with P6's approach to kEntryGap after); P6's
   // approach is left out when the end is within kEntryGap + 2 mm of the tip.
@@ -221,7 +258,7 @@ struct ControlSettings {
   // at slide_decel (m/s^2; 2 and 2 to run 119). With slide_period > 0 (s)
   // the speed along the neck is not cruise_speed but the one at which
   // braking starts slide_period after accelerating (CruiseSpeed).
-  double slide_accel = 2.0, slide_decel = 2.0;
+  double slide_accel = 1.0, slide_decel = 1.0;  // task 146: the drive's 1 m/s^2
   double slide_period = 0;
 };
 
@@ -242,10 +279,18 @@ class PlacementController {
   int stage() const { return 10 * phase_ + sub_; }
   // P6's force estimate along the axis (also for the trace).
   double insert_force() const {
-    return push_sign_ * (f_y_lp_ - f_ref_ - ServoOf(0).inertia * accel_lp_);
+    return push_sign_ * (f_y_lp_ - f_ref_ - HeldAlongMass() * accel_lp_);
   }
+  // Task 146: P9, the clamp's opening and the masts' drop clear of the tube
+  // after the release instant (s).
+  static double ReleaseSeconds();
   // Seconds per phase P1..P9 (P8 and P9 are 0: see the header).
   const std::array<double, kPhases>& phase_seconds() const { return seconds_; }
+  // R7 (task 146): each phase's moves at the actuators' full limits,
+  // unshaped and unsettled (P2, P5, P7's turn: the trapezoid of the
+  // slowest actuator; P6: the slide bang-bang at kDriveForce on the moving
+  // mass); the harness adds the rest of run 123's form.
+  const std::array<double, kPhases>& floor_seconds() const { return floor_; }
   // When P2's command ended and when the first fine move did (or -1).
   double coarse_command_end() const { return coarse_end_; }
 
@@ -255,9 +300,9 @@ class PlacementController {
   };
   struct Motion {
     double start = 0;
+    double t_accel = 0, t_decel = 0;  // task 146: the shared trapezoid's ramps
     bool shaped = false;
     bool portal = false;  // the shaper includes the portal's modes
-    double rise = 0.5;    // the share of the move spent accelerating
     std::array<AxisMove, kAxes> axes{};
     std::array<int, kAxes> modes{};  // each axis's shaper
     double unshaped_end = 0, end = 0;
@@ -265,7 +310,8 @@ class PlacementController {
 
   void Stabilise(const AxisReading& axes);
   double InsertSpeedCap() const;
-  double CruiseSpeed() const;  // run 127
+  double CruiseSpeed() const;  // run 127; task 146: cruise_speed
+  double CruiseSpeedRun127() const;  // run 127's, kept for its record
   void StartMotion(double t, const std::array<double, kAxes>& from,
                    const std::array<double, kAxes>& to, bool shaped, double accel_scale = 1.0,
                    bool bay_only = false, double decel_scale = 0, int bay_modes = -1);
@@ -286,6 +332,7 @@ class PlacementController {
   void Fasten(double t, bool low);
 
   ControlSettings settings_;
+  std::array<std::vector<std::array<double, 2>>, kModeMasks> shapers_;  // per kMode* mask
   double tol_settle_ = 0, tol_fine_ = 0;
   std::deque<CameraFrame> frames_;
   int phase_ = 1;
@@ -302,7 +349,9 @@ class PlacementController {
   double cruise_ = 0.25;  // run 127: P6's speed along the neck, m/s
   double ins_s_ = 0, ins_v_ = 0, ins_tip_ = 0, ins_end_ = 0, f_ref_ = 0, f_y_lp_ = 0;
   bool ins_checked_ = false, ins_clear_ = false;  // the end on the neck's axis at the tip
-  double accel_lp_ = 0, v_y_last_ = 0;  // the Y axis's acceleration (encoder), low-passed
+  double accel_lp_ = 0;
+  double seat_offset_y_ = 0;
+  std::array<double, kPhases> floor_{};  // task 146: the drive's admittance offset from P7  // the Y axis's acceleration (encoder), low-passed
   int fine_moves_ = 0;
   double settle_from_ = 0;
   double coarse_end_ = -1;
@@ -328,7 +377,7 @@ class PlacementController {
 // the bay's modes, and with `portal` also for the portal's roll and pitch.
 std::vector<std::array<double, 2>> ShaperImpulses(bool portal);
 // The same for the modes of a kMode* mask (run 117).
-std::vector<std::array<double, 2>> ShaperImpulses(int modes);
+std::vector<std::array<double, 2>> ShaperImpulses(int modes, const ShaperModes& at = {});
 
 }  // namespace cell::field_placement
 

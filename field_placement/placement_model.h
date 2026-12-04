@@ -1,8 +1,9 @@
-// The placement scene of run 104 as MuJoCo XML: a straddle portal on four
-// tyre springs holding a finished bay on its carriage axes over the pile line,
-// the placed bay on its saddle with its neck free, and two piles' saddles at
-// sampled errors. Library field.md and rover.md hold the figures; "ours" marks
-// a number this run chose.
+// The placement scene as MuJoCo XML (run 104; task 146: on the rover beneath
+// the modules): the rover on its four tyres holding a finished bay on its two
+// masts' cradles, the placed bay on its saddle with its neck free, and two
+// piles' saddles at sampled errors. Library field.md and rover.md hold the
+// figures; the rover's own come from interfaces/rover_envelope.json through
+// rover_machine.h; "ours" marks a number a run chose.
 //
 // World: Y along the row, X across, Z up. The placed bay's shoulder (its tube's
 // end, the neck's root) is at Y = 0; its neck stands to Y = 0.1.
@@ -10,8 +11,9 @@
 //     bay's plain end rests on the bay before it at Y = -10.616 (pitch and yaw
 //     hinges at that point, the pitch hinge with a spring whose stiffness the
 //     draw sets: free gives the neck's 2.24 deg, stiff about 1.2 deg, field.md).
-//   - Pile B, the new bay's saddle, at Y = 10.116: one pile per bay, so each
-//     bay rests on its saddle and on the joint (ours; it gives 100's 2.24 deg).
+//   - Pile B, the new bay's saddle, at Y = 10.116: one pile per bay, 0.5 m
+//     before each joint (the pile plan of runs 140/144: the 10.616 m between
+//     piles leaves the rover's 7.20 m pile-free span).
 //   - Saddles: 90 deg V-blocks (ours) whose seat holds the tube's axis 87.7 mm
 //     above the pile top; the faces reach about 0.1 m above the tube's bottom.
 // Bays: 410.3 kg over 10.616 m (38.65 kg/m), EI 4.18e5 N m^2, CG 0.103 m above
@@ -20,24 +22,49 @@
 // clamped-clamped, is 17.7 Hz) and two overhangs of 3.02 m, each kOverhangLinks
 // rigid links on pitch and yaw hinges with springs EI/l (a Hencky chain, ours).
 // The placed bay: kPlacedLinks links the same way, no roll (it is fastened).
-// Portal: 1,800 kg, CG 1.2 m, a body on a vertical slide, a roll hinge and a
-// pitch hinge at the ground whose springs are four tyres of 100 kN/m at
-// +-1.575 m across and +-2.25 m along (ours: wheelbase 4.5 m), damping 5 %.
-// Its carriage: Y slide, X slide, Z slide, yaw, pitch and roll hinges at the
-// bay's centre (light bodies with gravity compensation, ours), welded to the
-// new bay's span (the clamp), an equality that the harness switches off at
-// release. A joint equality on the bay's roll is the roll lock, switched on at
-// release. Each carriage axis has one servo (an affine actuator: kp, kv, force
-// limited) whose control the controller writes.
+//
+// The rover (task 146; the envelope's form, run 140): a body of the envelope's
+// length x width from its ground clearance to its height (a uniform box, CG
+// halfway, ours), the envelope's mass, on four tyres at +-track/2 across and
+// +-wheelbase/2 along. It starts at the hand-over pose of run 161's entry
+// (run 162's path at 90 deg/s, replayed, not driven: see placement_run.h):
+// stopped, the plain end 0.26 m behind the placed neck's shoulder, the tube's
+// axis 0.180 m over seated. Bodies and joints, from the ground up:
+//   drive (car_y): the wheels' place along the rover's heading, a slide on the
+//     ground moved by the wheel drive (an actuator, the drive's force limit;
+//     the wheels and hubs kWheelMass). Axial motion is by driving: there is no
+//     slide on the rover.
+//   rover: the body on the tyres, springs at the ground: bounce (4 k), side
+//     (4 x 0.5 k), along (4 x 0.85 k), roll and pitch (4 k over the track and
+//     wheelbase), yaw (the side and along springs at the wheels), damping
+//     zeta of the tyre (128) on each. k per wheel by ModelSettings.
+//   mast: the masts' compliance at the cradles' height: across 2 x 52 kN/m
+//     and yaw from the same springs at +-hold_half (158), along 861 kN/m
+//     (160's rigid-rover along mode), zeta kMastZeta.
+//   the cradles' axes, as one equivalent carriage at the span's centre: X and
+//     yaw the two side-shifts' common and differential stroke (the swivels
+//     free), Z and pitch the two masts' common and differential stroke, roll
+//     the driven bearing at one clamp. The harness reports each mast's force
+//     and stroke from them (X3 = X + l yaw, Z3 = Z - l pitch, l = hold_half).
+// The carriage is welded to the new bay's span (the clamp), an equality that
+// the harness switches off at release. A joint equality on the bay's roll is
+// the roll lock, switched on at release without the latch. Each axis has one
+// servo (an affine actuator: kp, kv, force limited) whose control the
+// controller writes.
 //
 // Sensors (MuJoCo sensors; the harness adds noise and latency):
 //   neck_pos, neck_quat: the neck tip's frame in the new bay's end-face frame;
 //   saddle_pos: pile B's seat in the frame of the new bay's point above it;
-//   q0..q5, v0..v5: carriage joint positions and speeds; f0..f5 actuator forces.
+//   q0..q5, v0..v5: axis positions and speeds (q0 the drive's encoder);
+//   f0..f5 actuator forces (f0 the drive's traction); the masts' along force
+//   (a load cell: their spring and damper) and the carriage's acceleration
+//   along the rover (an accelerometer), which P6 reads in place of the drive.
 #ifndef FIELD_PLACEMENT_PLACEMENT_MODEL_H_
 #define FIELD_PLACEMENT_PLACEMENT_MODEL_H_
 
 #include <string>
+
+#include "field_placement/rover_machine.h"
 
 namespace cell::field_placement {
 
@@ -45,25 +72,19 @@ inline constexpr double kBayLength = 10.616;
 inline constexpr double kBayMass = 410.3;
 inline constexpr double kBayEI = 4.18e5;
 inline constexpr double kBayCgHeight = 0.103;
-inline constexpr double kHoldHalfSpan = 2.288;   // hold_3/hold_7, 4.576 m apart
 inline constexpr double kSaddleBeforeEnd = 0.5;  // pile to the shoulder
 inline constexpr double kSeatAboveTop = 0.0877;  // V-block, axis over pile top
-inline constexpr double kArrivalGap = 0.15;      // end face to neck tip, nominal
-inline constexpr double kArrivalRise = 0.2;      // axis over the seat at arrival
+// The hand-over pose of run 161's entry (der 161/162, entry162.py): the plain
+// end 0.26 m behind the placed neck's shoulder (0.16 m from its tip) and the
+// tube's axis 0.180 m over seated.
+inline constexpr double kArrivalGap = 0.16;      // end face to neck tip, nominal
+inline constexpr double kArrivalRise = 0.180;    // axis over the seat at arrival
 inline constexpr int kOverhangLinks = 4;
 inline constexpr int kPlacedLinks = 8;
-// Run 105's portal, form (b'), as interfaces/rover_envelope_105_portal.json
-// records it (superseded by run 145's rover beneath the modules; this model
-// of runs 104-127 stays on it until task 146 rebuilds it): track
-// 3.15 m, 2,500 kg; its frame of 11.2 m between the crossbeams' inner faces
-// puts the wheels at +-5.6 m along (run 108, ours: run 104 had 4.5 m and
-// 1,800 kg). Its inertia as a solid box 11.6 x 3.5 x 2.9 m (ours).
-inline constexpr double kTrackHalf = 1.575;
-inline constexpr double kWheelbaseHalf = 5.6;
-inline constexpr double kTyreStiffness = 1.0e5;
-inline constexpr double kPortalMass = 2500;
-inline constexpr double kPortalCg = 1.2;
-inline constexpr double kPortalLength = 11.6, kPortalWidth = 3.5, kPortalHeight = 2.9;
+// The rover's tyres (run 128, pub): 300 kN/m per wheel by default.
+inline constexpr double kTyreStiffness = 3.0e5;
+// The masts' moving stages and the cradles above the mast springs (ours).
+inline constexpr double kMastTopMass = 60.0;
 // The bays' axial compliance (run 108): the tube's EA (124 x 3.0, E 200 GPa)
 // over the new bay's near overhang, lumped as two slides in series, one
 // between its span and the overhang and one under the overhang's last link,
@@ -83,12 +104,12 @@ inline constexpr double kPortalLength = 11.6, kPortalWidth = 3.5, kPortalHeight 
 inline constexpr double kTubeEA = 2.0e11 * 1.1404e-3;
 inline constexpr double kAxialZeta = 0.05;
 
-// Carriage axis order: 0 Y, 1 X, 2 Z, 3 yaw, 4 pitch, 5 roll.
+// Axis order: 0 Y (the drive), 1 X, 2 Z, 3 yaw, 4 pitch, 5 roll (the cradles).
 inline constexpr int kAxes = 6;
 
 // What one draw sets: the machine's stop and the piles' errors (m, rad).
 struct Draw {
-  double portal_x = 0, portal_y = 0, heading = 0, pitch = 0;
+  double rover_x = 0, rover_y = 0, heading = 0, pitch = 0;  // the stop at the hand-over pose
   double pile_a_y = 0, pile_a_x = 0, pile_a_z = 0;   // the placed bay's saddle
   double prev_x = 0, prev_z = 0;                     // the placed bay's plain end
   double pile_b_y = 0, pile_b_x = 0, pile_b_z = 0;   // the new bay's saddle
@@ -104,7 +125,13 @@ struct Draw {
 struct ModelSettings {
   double clearance = 0.001;
   double lead_in = 0.003;
-  double pile_top = 1.5;  // m, R5's height (ours, of 1.1 to 1.8)
+  // m: the top of the design case's pile tops, 1.21-1.47 m (manager, turn
+  // 139, from run 169; program.md), the worst for the hold_7 cradle's stroke.
+  double pile_top = 1.47;
+  // Task 146: the tyres' vertical stiffness per wheel (N/m) and damping ratio
+  // (run 128: 150 / 300 / 500 kN/m, zeta 0.14 / 0.10 / 0.05).
+  double tyre_stiffness = kTyreStiffness;
+  double tyre_zeta = 0.10;
   // Run 117: the bays' axial compliance as a chain along each tube (see
   // kTubeEA) at the time step it needs; false gives run 108's lumping at
   // 0.5 ms. axial_split: axial elements per link of the near overhang.
@@ -116,17 +143,31 @@ struct ModelSettings {
 std::string PlacementXml(const Draw& draw, const ModelSettings& settings);
 
 // The carriage's height over the ground at arrival: kArrivalRise over the
-// seat, raised when the portal's pitch tips the far end down, so that both
+// seat, raised when the rover's pitch tips the far end down, so that both
 // ends arrive at least kArrivalRise over their seats (run 108, ours: in run
 // 104's draw 195 the far end arrived on saddle B's arm).
 double ArrivalGripHeight(const Draw& draw, const ModelSettings& settings);
 
-// The servo gains of each axis (kp, kv) and its force limit, and the carriage's
-// moving masses seen by each axis (for the controller's feedforward).
+// The servo gains of each axis (kp, kv) and its force limit, and the masses
+// each axis moves (for the controller's feedforward): axis 0 the drive (the
+// whole rover and the bay), the others the cradles' axes.
 struct AxisServo {
   double kp, kv, force_limit, inertia;
 };
 AxisServo ServoOf(int axis);
+
+// The mass the masts carry along the row above their springs (the bay, the
+// masts' tops and the carriage): P6's force estimate is the masts' along
+// force less this mass times the carriage's acceleration.
+double HeldAlongMass();
+
+// The drive's force limit (N): run 140's 2.5 kN of traction (P6's floor by
+// driving, 0.559 s on 1,950 kg), as run 104's Y axis had.
+inline constexpr double kDriveForce = 2500;
+// The drive's acceleration in every move: half of kDriveForce on the mass it
+// moves (0.54 m/s^2; ours): a step of acceleration rings the rover's surge on
+// its tyres, and the tyres' force overshoots it up to 2x (1.7x at zeta 0.1).
+double DriveAccel();
 
 }  // namespace cell::field_placement
 

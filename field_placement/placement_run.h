@@ -16,7 +16,11 @@
 //
 // Before t = 0 (the arrival) the scene settles 1.0 s with the servos holding
 // the arrival's command and twenty times the damping, so that both bays sag
-// and the portal sinks on its tyres before the clock starts.
+// and the rover sinks on its tyres before the clock starts. Task 146: the
+// clock starts at the hand-over pose of the entry (kEntrySeconds before it,
+// replayed) with the entry's residual sway, and stops with the cradles clear
+// of the tube (release, then P9); the measure is reported with and without
+// the entry.
 //
 // Gates (a placement counts only when all hold):
 //   inserted (axial): at fastening (P8, the release instant) and 0.5 s after
@@ -40,8 +44,8 @@
 // frames' 10 ms and 20 ms latency, ours), and P8 releases only once it sees
 // the pin at its stop ("latch: not engaged" when it does not within 0.5 s).
 // No roll lock engages at release: the pin holds the bays. The run goes on
-// to 2.0 s after release (the portal's drive-off, ours; the grips have let go,
-// so nothing of the portal touches the bay) and two more gates hold: the
+// to 2.0 s after release (the rover's drive-off, ours; the grips have let go,
+// so nothing of the rover touches the bay) and two more gates hold: the
 // pin's tip met the lead-in, not the neck's end ("latch: stubbed on the
 // neck's end"), and the pin is still at its stop 2.0 s after release ("latch:
 // lost after release"). The neck hole's diameter and both holes' positions
@@ -62,21 +66,36 @@
 
 namespace cell::field_placement {
 
+// The shapers' table for a tyre (the modes RoverModeHz and BayModeHz give at
+// 150, 300 and 500 kN/m; the nearest of the three), with run 128's zeta.
+ShaperModes ShaperModesFor(double tyre_stiffness);
+
+// Task 146: the entry, run 161's path at 90 deg/s with the lowering
+// overlapped (run 162's entry162.py at STEER_RATE 90, R2; der): from the
+// rover stopped in the aisle beside the bay's position, bay raised, to the
+// hand-over pose where the scene starts, its settle to 1 mm included. The
+// entry is replayed (its time and its end state), not driven in the scene.
+inline constexpr double kEntrySeconds = 5.60;
+// The residual sway the entry leaves at the hand-over (161's R_ACC, 1 mm at
+// the bay; der 162: set by the bay's 6.40 Hz bending), imposed at t = 0.
+inline constexpr double kEntrySway = 0.001;
+
 struct RunSettings {
   ModelSettings model;
   bool shaped = true;
   bool stabilised = false;  // the inclinometer in every phase (run 108's R5)
-  double entry_speed = 0.06, cruise_speed = 0.25, seat_speed = 0.003;  // P6 (ours; run 127 entry)
-  double seat_zone = 0.0004;                                           // P6 (ours, run 117)
-  double pre_seat_zone = 0.001, pre_seat_speed = 0.02;                 // P6 (ours, run 117)
-  double junction_speed = 0.06;                                        // P6 (ours, run 127)
-  bool pitch_to_y = true;                                              // P6 (run 117)
+  double entry_speed = 0.03, cruise_speed = 0.15, seat_speed = 0.002;  // P6 (ours; task 146: 30, 150, 2 mm/s)
+  double seat_zone = 0.0007;                                           // P6 (ours, run 108's)
+  double pre_seat_zone = 0.003, pre_seat_speed = 0.02;                 // P6 (ours, run 108's 3 mm)
+  double junction_speed = 0.03;                                        // P6 (ours, task 146)
+  bool pitch_to_y = false;  // P6 (run 117; task 146: off, on the rover it feeds the surge to the drive)
   bool per_axis_shaping = true;                                        // P2, P5 (run 117)
   std::array<int, kAxes> axis_modes = {kAxisModes[0], kAxisModes[1], kAxisModes[2],
                                        kAxisModes[3], kAxisModes[4], kAxisModes[5]};
   int lower_modes = kModeOverhang;                          // P7 (run 117)
+  ShaperModes shaper_modes = ShaperModesFor(kTyreStiffness);  // task 146: the rover's
   int approach_modes = kModeOverhang;                       // P6 (run 117)
-  double lower_overshoot = 0.0, admittance_scale = 0.75;              // P7 (run 117)
+  double lower_overshoot = 0.0, admittance_scale = 2.0;  // P7 (run 117 0.75; task 146: 2, a slower unload)
   double lower_accel = 0.4;                                            // P7 (ours)
   // Run 119: the spring latch of latch_model.h fastens the bays (P8 checks
   // it); false: run 117's ideal roll lock at release.
@@ -89,9 +108,17 @@ struct RunSettings {
   double hold_pull = 0, hold_moment = 0;
   // Run 127 (placement_control.h): P2's standoff, P3's settle window, P6's
   // slide acceleration, braking and its period.
-  double standoff = kStandoff, settle_window = kSettleWindow;
-  double slide_accel = 2.0, slide_decel = 2.0;
-  double slide_period = 0;  // s (run 127)
+  // Task 146: settle_window < 0 is half a period of the rover's across mode
+  // (0.39 s at 300 kN/m): at run 127's 0.2 s a +-1.3 mm sway at 1.3 Hz passed
+  // P3 at its turning point and the end met the neck's tip 3.1 mm off its
+  // axis (draw 47 of 200 jammed).
+  double standoff = kStandoff, settle_window = -1;
+  // Task 146: the slide is the drive's (DriveAccel both ways), and braking
+  // starts one period of the rover's along mode after accelerating (run
+  // 127's method; slide_period < 0: 1 / shaper_modes.along_hz).
+  double slide_accel = DriveAccel(), slide_decel = DriveAccel();
+  double slide_period = -1;  // s
+  double entry_sway = kEntrySway;  // m at the bay's ends, task 146
   bool trace = false;  // print a line of state every 50 ms to stderr
   std::string frames;  // when set, a CSV of points in the side view every 40 ms to this file
 };
@@ -100,6 +127,8 @@ struct Placement {
   bool counts = false;
   std::string gate;  // the first gate that failed, or ""
   std::array<double, kPhases> phase_s{};
+  // R7 (task 146): the floor per phase in run 123's form (see Floor in placement_run.cc).
+  std::array<double, kPhases> floor_s{};
   double seconds = 0;           // arrival to release
   double face_gap_mm = 0;      // nearest rim point to the shoulder, worse of P8 and after
   double hole_spread_mm = 0;   // the rim's gap 90 deg from the contact, at P8
@@ -107,8 +136,8 @@ struct Placement {
   double roll_error_deg = 0, far_error_mm = 0, saddle_share = 0;
   double neck_tilt_deg = 0;     // the placed neck's pitch at arrival
   double bay_residual_mm = 0;   // the near end's vibration about the bay's span after P2
-  double portal_residual_mm = 0;  // the portal's roll at the joint's height after P2
-  double pitch_residual_mm = 0;   // the portal's pitch at the joint (5.3 m out) after P2
+  double rover_residual_mm = 0;  // the rover's roll at the joint's height after P2
+  double pitch_residual_mm = 0;   // the rover's pitch at the joint (5.3 m out) after P2
   double penetration_mm = 0;      // deepest joint contact
   int penetration_stage = 0;      // 10 * phase + step where it was deepest
   double peak_axial_n = 0;        // net joint contact force along the axis, arrival to release
@@ -133,7 +162,11 @@ struct Placement {
   double tip_clear_mm = 1e9, tip_clear_offset_mm = 0;
   std::array<double, 6> peak_force{};  // N: X3 X7 Z3 Z7 Y, roll N m
   std::array<int, 6> peak_stage{};     // 10 * phase + step of each peak
-  std::array<double, 6> stroke{};      // m: X3 X7 Z3 Z7 Y, roll rad (largest |.|)
+  // m: X3 X7 (side-shift, largest |.|), Z3 Z7 (the cradle's height over the
+  // ground, highest), Y (the drive's travel), roll rad (largest |.|).
+  std::array<double, 6> stroke{};
+  std::array<double, 2> cradle_low{1e9, 1e9};  // m: Z3 Z7 lowest cradle height
+  double swivel = 0;                           // rad: the bay's yaw on the rover, largest
   // Run 119, the latch (zero without it).
   double latch_snap_s = -1;      // when its pin first reached its stop in the neck's hole (truth)
   bool latch_engaged = false;    // at its stop in the hole at release (truth)
@@ -158,10 +191,12 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings);
 double BayBendingHz();
 // The same ring-down with the tips pushed opposite ways and/or the near tip's
 // height read in the world (so that the portal's share shows).
-double BayModeHz(bool antisymmetric, bool world);
-double PortalRollHz();
-double PortalPitchHz();  // the portal's pitch on its tyres (the controller's 2nd shaper)
-double PortalModeHz(const char* tyre_joint);
+double BayModeHz(bool antisymmetric, bool world, const ModelSettings& settings);
+// Task 146: the rover's mode that a push on one of its joints rings (a tyre
+// joint: tyre_roll, tyre_pitch, tyre_z, tyre_x, tyre_y, tyre_yaw; or a
+// mast's: mast_x, mast_y, mast_yaw), from the ring-down of that joint.
+double RoverModeHz(const char* joint, const ModelSettings& settings);
+
 
 }  // namespace cell::field_placement
 

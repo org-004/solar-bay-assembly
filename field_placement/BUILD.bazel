@@ -20,6 +20,7 @@ cc_test(
     name = "field_placement_test",
     # Run 119: medium (300 s); about 35 s alone, small's 60 s timed out beside a sweep.
     size = "medium",
+    data = ["//interfaces:rover_envelope.json"],
     srcs = [
         "placement_test.cc",
         "row_travel_test.cc",
@@ -39,6 +40,16 @@ cc_library(
     hdrs = ["joint_model.h"],
 )
 
+# Task 146: the rover beneath the modules, its figures read from
+# interfaces/rover_envelope.json (a binary or test that uses it lists the
+# file in its data). Include as "field_placement/rover_machine.h".
+cc_library(
+    name = "rover_machine",
+    srcs = ["rover_machine.cc"],
+    hdrs = ["rover_machine.h"],
+    deps = ["//interfaces:rover_envelope"],
+)
+
 cc_library(
     name = "placement_model",
     srcs = ["placement_model.cc"],
@@ -46,7 +57,10 @@ cc_library(
         "placement_math.h",
         "placement_model.h",
     ],
-    deps = [":joint_model"],
+    deps = [
+        ":joint_model",
+        ":rover_machine",
+    ],
 )
 
 cc_library(
@@ -66,6 +80,7 @@ cc_library(
     deps = [
         ":joint_model",
         ":placement_model",
+        ":rover_machine",
     ],
 )
 
@@ -94,5 +109,6 @@ cc_library(
 cc_binary(
     name = "placement_sweep",
     srcs = ["placement_sweep.cc"],
+    data = ["//interfaces:rover_envelope.json"],
     deps = [":placement_sim"],
 )

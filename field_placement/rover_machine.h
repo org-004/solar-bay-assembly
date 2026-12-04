@@ -1,0 +1,78 @@
+// The rover beneath the modules as task 146 places a bay with it: every
+// figure of the machine that interfaces/rover_envelope.json sets, read from
+// that file through interfaces/rover_envelope.h (no copy here), and the
+// figures the envelope leaves to the placement model, each with its source.
+//
+// The envelope's file is read once per process, from $ENVELOPE_PATH when it
+// is set, else "interfaces/rover_envelope.json" relative to the working
+// directory (a Bazel target that uses this lists
+// //interfaces:rover_envelope.json in its data; `bazel run` and `bazel test`
+// start in the runfiles' root). A file that is missing or a figure that is
+// not set throws (interfaces/rover_envelope.h): nothing computes with a guess.
+#ifndef FIELD_PLACEMENT_ROVER_MACHINE_H_
+#define FIELD_PLACEMENT_ROVER_MACHINE_H_
+
+namespace cell::field_placement {
+
+struct RoverMachine {
+  // From interfaces/rover_envelope.json (run 140's machine, landed by run 145).
+  double mass;              // kg, without payload
+  double length, width;     // m, the body
+  double height;            // m, overall at rest (the cradles lowered)
+  double ground_clearance;  // m
+  double track, wheelbase;  // m
+  double hold_half;         // m, mast_y_max: each cradle's centre from the bay's centre
+  double side_shift;        // m, cradle_side_shift_max (each cradle, +-)
+  double axis_min, axis_max;  // m, tube_axis_height_min/max: the held tube's axis over the ground
+  double roll_max;          // rad, rotation_max (the driven roll at one clamp, +-)
+  double end_height_difference;  // m, between the bay's ends (pitch by the masts' difference)
+  double axial_travel;      // m, along the axis by driving
+  double accel_travel;      // m/s^2, the drive's acceleration limit, laden
+  double speed_travel;      // m/s, the drive's top speed, laden
+  double grip_force;        // N per cradle
+};
+
+// The envelope's figures (read once; throws when the file or a figure is missing).
+const RoverMachine& Rover();
+
+// The cradle's centre from the bay's centre along it (mast_y_max): hold_3 at
+// -HoldHalfSpan(), hold_7 at +HoldHalfSpan().
+double HoldHalfSpan();
+
+// What the envelope leaves open, as the placement model takes it (each with
+// its source; der derived, pub published, ours assumed).
+// The masts (run 158, makers' data and der): Z 0.20 m/s and 1 m/s^2; the
+// tip's lateral stiffness 52 kN/m per mast (der, pad stiffness ours).
+inline constexpr double kMastSpeed = 0.20;
+inline constexpr double kMastAccel = 1.0;
+inline constexpr double kMastLateralK = 52e3;
+// Along the row the two masts and the clamped tube act as one frame: run 160
+// found the bay's along mode at 6.96 Hz with the rover held rigid; with the
+// 450 kg at the grips that is k = 450 (2 pi 6.96)^2 = 861 kN/m (der from 160).
+inline constexpr double kMastAlongK = 450.0 * (2 * 3.14159265358979 * 6.96) * (2 * 3.14159265358979 * 6.96);
+inline constexpr double kMastZeta = 0.05;  // ours
+// The tyres (run 128, pub): vertical 150 / 300 / 500 kN/m per wheel, zeta
+// 0.14 / 0.10 / 0.05 (soil / central / hard ground); 300 the default. Side
+// and fore-aft stiffness 0.5 and 0.85 of vertical (run 160's central ratios,
+// pub for other small tyres).
+inline constexpr double kTyreLateralRatio = 0.5;
+inline constexpr double kTyreAlongRatio = 0.85;
+double TyreZetaFor(double vertical_stiffness);  // 128's zeta for the nearest of 150/300/500
+// The cradles' side-shift, a linear module (run 140: not a forklift
+// side-shifter): 2 m/s^2 at the cradle (run 104's 2 m/s^2, ours) and 0.5 m/s
+// (ours). The driven roll: run 104's 2 m/s^2 at the bay's edge (1.191 m).
+inline constexpr double kSideShiftAccel = 2.0;
+inline constexpr double kSideShiftSpeed = 0.5;
+// The swivel at each cradle (run 140): +-2 deg of the bay's yaw on the rover.
+inline constexpr double kSwivelMax = 2.0 * 3.14159265358979 / 180.0;
+// The clamp from below (run 158: SCHUNK PGN-plus-P 200-2, 0.28 s) opens
+// before the masts lower clear of the tube; the drop that clears it (ours).
+inline constexpr double kGripOpen = 0.28;
+inline constexpr double kReleaseDrop = 0.020;
+// The wheels and drive as the mass the drive's force moves before the tyres
+// (ours: four 6.50-10 wheels and hubs, 25 kg each).
+inline constexpr double kWheelMass = 100.0;
+
+}  // namespace cell::field_placement
+
+#endif  // FIELD_PLACEMENT_ROVER_MACHINE_H_
