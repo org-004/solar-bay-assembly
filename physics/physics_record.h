@@ -23,8 +23,9 @@
 //   2. the module the run carried ends within the gate: its offset in the
 //      rails' plane at most gate_offset_mm and its yaw at most
 //      gate_yaw_deg.
-// physics_share is the sum of the planned seconds of the steps that count
-// over one_bay_s, the time of bay 0 of the plan from tube in to bay out
+// physics_share is the planned seconds the steps that count cover (the
+// union of their spans, so that two arms' steps at once count once) over
+// one_bay_s, the time of bay 0 of the plan from tube in to bay out
 // (its bay_planned_s): the share of one bay carried out in physics, also
 // for a plan of three bays, whose cycle_s is their average. The record's
 // steps are bay 0's. StepCounts applies the rule;

@@ -747,25 +747,22 @@ int Checker::Family(int arm) const {
 
 // One posture per module (an arm's "one_posture_per_module", layouts with
 // approach rules; run 029). Holes 0 and 2 of a module can come out of the
-// choice above in one pose family of an arm and holes 1 and 3 in the
-// other, a swing of the whole arm that the planner may not find with the
-// next module on. With the field set, at the first of the arm's holes of a
-// module to be solved (its locate, pin or swage kind), the checker solves
-// all of the arm's holes of that module of that kind together: for each
-// hole every pose of the seeds above, at the track candidates above and,
-// unless the kind has stops, at every 0.1 m of the track from its lo, kept
-// when inside the margin, clear and with both legs passing. A pose's family
-// is three bits from the joints' world axes: the wrist centre behind joint
-// 1's axis (the shoulder), the elbow's turn about joint 2's axis, the sign
-// of joint 5 (the wrist). For each family with a pose at every hole the
-// poses in hole order are chosen whose largest move from one hole to the
-// next is least (the time of a move: the joints' at the datasheet's speeds
-// or the carriage's at its speed, the longer), then whose move from the
-// anchor is least; the family with the least of these wins, the lower
-// number on a tie. The holes then take those poses, the windings brought
-// nearest the previous hole's; their reach rows say "(one posture per
-// module)" after the track. When no family has a pose at every hole the
-// choice above is kept. Layouts without the field are not changed.
+// choice above in one pose family and holes 1 and 3 in the other, a swing
+// of the whole arm the planner may not find with the next module on. With
+// the field set, at the first of the arm's holes of a module to be solved
+// (of its kind), the checker solves all of them together: for each hole
+// every pose of the seeds above, at the track candidates above and, unless
+// the kind has stops, every 0.1 m of the track from its lo, kept when inside
+// the margin, clear and with both legs passing. A pose's family is three
+// bits from the joints' world axes: the shoulder (the wrist centre behind
+// joint 1's axis), the elbow's turn about joint 2's axis, the sign of joint
+// 5. For each family with a pose at every hole the poses in hole order are
+// chosen whose largest move from hole to hole is least (its time: the
+// joints' at the datasheet's speeds or the carriage's at its speed), then
+// whose move from the anchor is least, with no turn of joint 6 between two
+// holes above the arm's wrist_turn_deg (if set); the family with the least
+// wins, the lower first. The holes take those poses, windings nearest the
+// previous hole's (rows: "(one posture per module)"); else the above holds.
 void Checker::PresetModule(const Job& first, int ai) {
   if (!presets_tried_.insert({ai, first.point.kind, first.point.module})
            .second) {
@@ -918,6 +915,8 @@ void Checker::PresetModule(const Job& first, int ai) {
         Best nb;
         for (const Best& b : cur) {
           const Option& from = options[h - 1][b.path.back()];
+          const double turn = std::abs(Unwind(ai, options[h][k].q, from.q)[5] - from.q[5]) / kDeg;
+          if (use.wrist_turn_deg > 0.0 && turn > use.wrist_turn_deg + 1e-9) continue;
           const double w = std::max(
               b.worst, move_s(from.q, from.track, options[h][k].q,
                               options[h][k].track));
@@ -927,6 +926,7 @@ void Checker::PresetModule(const Job& first, int ai) {
             nb.path = b.path;
           }
         }
+        if (nb.path.empty()) continue;  // No pose of the hole before within the turn.
         nb.path.push_back(k);
         next.push_back(nb);
       }

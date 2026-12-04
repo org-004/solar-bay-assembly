@@ -187,6 +187,20 @@ struct ArmUse {
   // one pose family, chosen together (layout/layout_check.h, "One posture per
   // module"). Only layouts with approach rules use it.
   bool one_posture_per_module = false;
+  // "wrist_turn_deg" (optional, 0 when absent: no bound; only with
+  // one_posture_per_module): the largest turn of joint 6 the checker allows
+  // between two consecutive holes of a module when it chooses their poses
+  // together; poses whose turn is larger are not chosen (a tool symmetric
+  // about the flange's axis leaves joint 6 free, and the choice by the
+  // move's time alone let it swing 136 to 192 degrees within a module).
+  double wrist_turn_deg = 0.0;
+  // "speed_scale" (optional, 1 when absent; in (0, 1]): the arm's moves are
+  // timed at this fraction of its datasheet joint speeds and its track's
+  // speed, accelerations at its square and jerks at its cube (the same
+  // paths played slower, arm/path_timing.h), so that a move asks less torque
+  // of the motors (the inertial part goes with the square): the arm the
+  // planner would otherwise drive over its motors' limits.
+  double speed_scale = 1.0;
   std::optional<LaneFloor> lane_floor;  // On base "rover_lane" only.
 };
 

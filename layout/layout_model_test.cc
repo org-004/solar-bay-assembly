@@ -536,7 +536,10 @@ TEST(ChosenLayout, FlangeZPointsOut) {
     const Eigen::Vector3d z = M(d->site_xmat + 9 * a.flange_site).col(2);
     const Eigen::Vector3d axis = V(d->xaxis + 3 * j6);
     EXPECT_LT(z.cross(axis).norm(), 1e-9) << arm.name;
-    const double out = (V(d->site_xpos + 3 * a.flange_site) - V(d->xanchor + 3 * j6)).dot(z);
+    // Out of the wrist: from joint 5's anchor (joint 6's is on the flange of
+    // the vendors' KR 20 and KR 10 chains).
+    const int j5 = mj_name2id(m, mjOBJ_JOINT, (arm.name + "_" + model->joint_names[4]).c_str());
+    const double out = (V(d->site_xpos + 3 * a.flange_site) - V(d->xanchor + 3 * j5)).dot(z);
     EXPECT_GT(out, 0.05) << arm.name;
     // And the last link's collision geoms lie behind the flange's face (on
     // its -z side, to within 5 mm).
@@ -822,6 +825,12 @@ std::string TouchesByDesign(const mjModel* m, const Layout& layout, const Thing&
     if (n == "flat_rack_a_deck" || n == "flat_rack_b_deck") {
       return "beams and stands stand on the deck";
     }
+    // The deck's side rails and end sills are flush with its top (the lane's
+    // platforms are base geoms since the rewrite): a beam across them too.
+    if (either("beam", "base") && (n.find("_side_rail_") != std::string::npos ||
+                                   n.find("_end_sill_") != std::string::npos)) {
+      return "a beam stands on the deck's side rail or end sill";
+    }
   }
   // A carriage on its beam.
   if (either("carriage", "beam") && a.arm == b.arm) return "a carriage runs on its beam";
@@ -888,6 +897,21 @@ std::string TouchesByDesign(const mjModel* m, const Layout& layout, const Thing&
 // still catches a box modelled into what it rests on.
 constexpr double kTouchDepth = 0.001;
 
+// How far a mesh geom's own vertices reach below its body's frame (0 for any
+// other geom): the KR 10's vendor collision mesh of its base reaches 2.76 mm
+// below the face it is mounted by, which stands on the carriage's top.
+double BelowFrame(const mjModel* m, const mjData* d, int g) {
+  const int mesh = m->geom_dataid[g];
+  if (m->geom_type[g] != mjGEOM_MESH || mesh < 0) return 0.0;
+  double low = 0.0;
+  for (int v = m->mesh_vertadr[mesh]; v < m->mesh_vertadr[mesh] + m->mesh_vertnum[mesh]; ++v) {
+    const Eigen::Vector3d p(m->mesh_vert[3 * v], m->mesh_vert[3 * v + 1], m->mesh_vert[3 * v + 2]);
+    low = std::min(low, (V(d->geom_xpos + 3 * g) + M(d->geom_xmat + 9 * g) * p).z() -
+                            d->xpos[3 * m->geom_bodyid[g] + 2]);
+  }
+  return -low;
+}
+
 struct OverlapReport {
   std::vector<std::string> lines;  // Each pair that fails.
   double worst_excused = 1.0;      // The least distance of an excused pair.
@@ -931,7 +955,9 @@ OverlapReport Overlaps(const mjModel* m, mjData* d, const Layout& layout,
           report.worst_excused = dist;
           report.worst_excused_pair = line;
         }
-        if (dist >= -kTouchDepth) continue;
+        const bool on = reason == "an arm's base stands on its carriage";
+        const double below = on ? std::max(BelowFrame(m, d, g1), BelowFrame(m, d, g2)) : 0.0;
+        if (dist >= -kTouchDepth - below) continue;
       }
       out.push_back(line);
     }
@@ -1472,100 +1498,6 @@ TEST(LayoutForm, RefusesWhatThePlatformsAndStagesForbid) {
     j["staging"]["stages"][1]["rails"] = "1-6";
     const std::string e = LoadBroken(j, name, "module_before_rail");
     EXPECT_NE(e.find("module"), std::string::npos) << e;
-  }
-}
-
-// The physics state (layout/layout_model.h, Physics) adds the module arm's
-// seven servos, the two welds and the free module, and changes nothing else:
-// every geom and body of the plain state is there by name, of the same kind,
-// size, mass and world pose, and the plain state has no motor, no weld and
-// no free body, as before. Taken on the chosen flat rack layout with the bay
-// as run 019 runs it: rails on, two modules set, two taken from the pallet.
-TEST(Physics, AddsTheServosTheWeldsAndTheFreeModuleAndNothingElse) {
-  std::string error;
-  const std::optional<std::string> chosen = ChosenLayout(VersionsPath(), &error);
-  ASSERT_TRUE(chosen.has_value()) << error;
-  const std::optional<Layout> layout = LoadLayout(LayoutPath(*chosen), &error);
-  ASSERT_TRUE(layout.has_value()) << error;
-  LayoutState plain = Bay(10, 2);
-  plain.pallet_modules = layout->pallets[0].modules - 2;
-  LayoutState physics = plain;
-  physics.physics_arm = layout->arms[0].name;
-  physics.carried_take = 2;
-  const std::string plain_text =
-      BuildLayoutXml(*layout, plain, ModelPaths::FromEnvironment(), &error);
-  EXPECT_EQ(plain_text.find("<actuator"), std::string::npos);
-  EXPECT_EQ(plain_text.find("<equality"), std::string::npos);
-  EXPECT_EQ(plain_text.find("freejoint"), std::string::npos);
-  const Built a = Build(*layout, plain);
-  const Built b = Build(*layout, physics);
-  ASSERT_TRUE(a.model && b.model);
-  const mjModel* ma = a.model.get();
-  const mjModel* mb = b.model.get();
-  EXPECT_EQ(ma->nu, 0);
-  EXPECT_EQ(ma->neq, 0);
-  ASSERT_EQ(mb->nu, 7);
-  ASSERT_EQ(mb->neq, 2);
-  const std::string arm = layout->arms[0].name;
-  // models/arm.xml's gains, motor by motor, and the track's.
-  const double kp[6] = {5e6, 1e7, 5e6, 3e5, 3e5, 1e5};
-  for (int k = 0; k < 6; ++k) {
-    const std::string name = arm + "_arm_motor_" + std::to_string(k + 1);
-    const int id = mj_name2id(mb, mjOBJ_ACTUATOR, name.c_str());
-    ASSERT_GE(id, 0) << name;
-    EXPECT_EQ(mb->actuator_gainprm[mjNGAIN * id], kp[k]) << name;
-  }
-  const int track = mj_name2id(mb, mjOBJ_ACTUATOR, (arm + "_track_motor").c_str());
-  ASSERT_GE(track, 0);
-  EXPECT_EQ(mb->actuator_gainprm[mjNGAIN * track], kTrackKp);
-  EXPECT_EQ(mb->actuator_forcerange[2 * track + 1], kTrackForce);
-  EXPECT_GE(mj_name2id(mb, mjOBJ_EQUALITY, "pallet_hold"), 0);
-  EXPECT_GE(mj_name2id(mb, mjOBJ_EQUALITY, "suction"), 0);
-  // The free module stands where the plain state's pallet module 2 stands,
-  // with its mass.
-  const int free_body = mj_name2id(mb, mjOBJ_BODY, "carried_module");
-  const int pallet_body = mj_name2id(ma, mjOBJ_BODY, "pallet_module_2");
-  ASSERT_GE(free_body, 0);
-  ASSERT_GE(pallet_body, 0);
-  EXPECT_EQ(mb->body_jntnum[free_body], 1);
-  EXPECT_EQ(mb->jnt_type[mb->body_jntadr[free_body]], mjJNT_FREE);
-  EXPECT_NEAR(mb->body_mass[free_body], ma->body_mass[pallet_body], 1e-9);
-  EXPECT_LT((V(b.data->xpos + 3 * free_body) - V(a.data->xpos + 3 * pallet_body)).norm(), 1e-9);
-  EXPECT_LT((M(b.data->xmat + 9 * free_body) - M(a.data->xmat + 9 * pallet_body)).norm(), 1e-9);
-  // Everything else, by its body's name and its place among that body's
-  // geoms (the KUKA's meshes have no names of their own).
-  auto keys = [](const mjModel* m) {
-    std::map<std::string, int> out;
-    for (int g = 0; g < m->ngeom; ++g) {
-      const int body = m->geom_bodyid[g];
-      const char* n = mj_id2name(m, mjOBJ_BODY, body);
-      out[std::string(n != nullptr ? n : "?") + "#" +
-          std::to_string(g - m->body_geomadr[body])] = g;
-    }
-    return out;
-  };
-  const std::map<std::string, int> in_b = keys(mb);
-  int geoms = 0;
-  for (const auto& [key, g] : keys(ma)) {
-    const std::string name = GeomName(ma, g) + " " + key;
-    if (key.rfind("pallet_module_2#", 0) == 0) continue;
-    auto it = in_b.find(key);
-    ASSERT_NE(it, in_b.end()) << name;
-    const int h = it->second;
-    EXPECT_EQ(ma->geom_type[g], mb->geom_type[h]) << name;
-    for (int i = 0; i < 3; ++i) {
-      EXPECT_EQ(ma->geom_size[3 * g + i], mb->geom_size[3 * h + i]) << name;
-    }
-    EXPECT_LT((V(a.data->geom_xpos + 3 * g) - V(b.data->geom_xpos + 3 * h)).norm(), 1e-9) << name;
-    ++geoms;
-  }
-  EXPECT_EQ(geoms + 9, mb->ngeom);  // The module's nine geoms are the free one's.
-  for (int i = 1; i < ma->nbody; ++i) {
-    const char* n = mj_id2name(ma, mjOBJ_BODY, i);
-    if (n == nullptr || std::string(n).rfind("pallet_module_2", 0) == 0) continue;
-    const int j = mj_name2id(mb, mjOBJ_BODY, n);
-    ASSERT_GE(j, 0) << n;
-    EXPECT_EQ(ma->body_mass[i], mb->body_mass[j]) << n;
   }
 }
 

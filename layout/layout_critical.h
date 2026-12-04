@@ -53,8 +53,19 @@
 // no gap: the chain's seconds are its span. Each link's seconds are split
 // by the kind of its segments: motion (move, approach, retreat) and work
 // (slowed_s, of the torque bound that is gone, stays 0); a wait inside a block (none in
-// these plans) and the named waits count as wait. Staged plans are not
-// read.
+// these plans) and the named waits count as wait.
+//
+// Staged work (layout/layout_plan_stages.h) adds the scheduler's rules of
+// stages: a block of a later stage may start no earlier than
+//   transfer  the end of the tube's move to its stage (an event
+//             "transfer N to stage S"), which starts once every arm has
+//             ended every block of the stages before it (the latest of
+//             those, the transfer before or the clamp is its link before;
+//             a later start is a hold);
+// the first module take of each stage needs that stage's strap bolts (not
+// the bay's), and a module set needs the stage's magazine parks (an arm's
+// park after its pin magazine take, a block of its next step). The magazine
+// take itself is not put just in time in staged work.
 
 #ifndef LAYOUT_LAYOUT_CRITICAL_H_
 #define LAYOUT_LAYOUT_CRITICAL_H_
@@ -79,7 +90,9 @@ struct ChainLink {
   double end = 0.0;        // When its successor in the chain may start.
   double block_end = 0.0;  // When the block (or event) ends.
   // Why it starts then: "arm", "need", "clamp", "early", "tube", "holder",
-  // "bay_out", "release", "modules" (the release), "root"; and the wait
+  // "bay_out", "release", "modules" (the release), "transfer" (staged: the
+  // tube's move to its stage), "stage" (a transfer: its stages before are
+  // done), "root"; and the wait
   // before it, if any: "way", "hold", "way+hold" or "" (none).
   std::string cause;
   std::string wait_cause;
@@ -123,8 +136,8 @@ struct CriticalChain {
 
 // The chain of each bay of the plan the player plays (layout/layout_plan.h,
 // PlanPlayer, of `layout`'s scene and the checker's `report`). Returns an
-// empty list and sets *error when the plan cannot be read so (staged work,
-// a step not found).
+// empty list and sets *error when the plan cannot be read so (a step not
+// found, a bay without its release).
 std::vector<CriticalChain> CriticalChains(const Layout& layout, const CheckReport& report,
                                           const LayoutScene& scene, const PlanPlayer& player,
                                           std::string* error);

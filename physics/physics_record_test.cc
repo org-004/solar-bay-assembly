@@ -168,10 +168,11 @@ TEST(PhysicsRecord, TheRuleOfWhatCounts) {
   r.takes[0].set_down.yaw_deg = -0.1501;
   EXPECT_FALSE(StepCounts(r, r.takes[0], step));
   r.takes[0].set_down.yaw_deg = 0.0;
-  EXPECT_DOUBLE_EQ(CountedSeconds(r), r.takes[0].steps[0].planned_s + r.takes[0].steps[1].planned_s);
+  // A union of spans: the steps' seconds to rounding.
+  EXPECT_NEAR(CountedSeconds(r), r.takes[0].steps[0].planned_s + r.takes[0].steps[1].planned_s, 1e-9);
   r.takes[0].steps[1].least_clearance_m = 0.001;
   r.takes[0].steps[1].counted = true;  // The stored flag is not what counts.
-  EXPECT_DOUBLE_EQ(CountedSeconds(r), r.takes[0].steps[0].planned_s);
+  EXPECT_NEAR(CountedSeconds(r), r.takes[0].steps[0].planned_s, 1e-9);
 }
 
 TEST(PhysicsRecord, TheCheckAgainstThePlan) {

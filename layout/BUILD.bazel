@@ -75,6 +75,7 @@ ONE_POSTURE_LAYOUTS = [
     "rover_cell_v4",
     "rover_cell_v4_m8",
     "rover_cell_v4_m10",
+    "rover_cell_v5",
 ]
 
 CHECK_REPORT_FILES = [":check_report_" + n for n in ONE_POSTURE_LAYOUTS]
@@ -151,6 +152,23 @@ cc_test(
         "@googletest//:gtest_main",
         "@mujoco",
         "@nlohmann_json//:json",
+    ],
+)
+
+# The physics state of the chosen layout's model (layout/layout_model.h).
+cc_test(
+    name = "layout_model_physics_test",
+    size = "small",
+    srcs = ["layout_model_physics_test.cc"],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES,
+    env = LAYOUT_ENV,
+    deps = [
+        ":layout",
+        ":layout_model",
+        "//core:mj_handles",
+        "@eigen",
+        "@googletest//:gtest_main",
+        "@mujoco",
     ],
 )
 
@@ -234,16 +252,21 @@ cc_binary(
 # layout and had grown to 130.1 s of medium's 300 s in run 060's full suite
 # (about 234 s on CI at 1.8x). In run 062's full suite at three jobs the
 # shards took 12.1, 12.9, 20.2 and 19.2 s (10, 10, 10 and 9 of its 39 cases),
-# the slowest 20.2 s of 300 s (about 36 s on CI at 1.8x).
+# the slowest 20.2 s of 300 s (about 36 s on CI at 1.8x). Eight shards and
+# eternal's timeout since run 154: on the rover layouts the whole check of the
+# chosen layout and OnePosturePerModule each ran past large's 900 s in a
+# shard of four.
 cc_test(
     name = "layout_check_test",
     size = "large",
-    shard_count = 4,
+    timeout = "eternal",
+    shard_count = 8,
     srcs = ["layout_check_test.cc"],
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES,
     env = LAYOUT_ENV,
     deps = [
         "//bay:bay_hardware",
+        "@nlohmann_json//:json",
         "//bay:bay_model",
         "//bay:flat_rack",
         ":layout",
@@ -329,6 +352,7 @@ cc_library(
     ],
     srcs = [
         "layout_bays.cc",
+        "layout_motion.cc",
         "layout_plan.cc",
         "layout_plan_file.cc",
         "layout_plan_stages.cc",
@@ -456,6 +480,7 @@ cc_test(
         ":check_report_rover_cell_v2",
         ":check_report_rover_cell_v3",
         ":check_report_rover_cell_v4",
+        ":check_report_rover_cell_v5",
     ],
     env = LAYOUT_ENV | {
         "CHECK_REPORT_DIR": "layout/check_reports",
@@ -667,3 +692,4 @@ cc_test(
         "@googletest//:gtest_main",
     ],
 )
+
