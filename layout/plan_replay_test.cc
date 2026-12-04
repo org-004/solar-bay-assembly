@@ -508,17 +508,23 @@ TEST(Superseded, RoverCellV3PassesTheVerifierWithoutTheSchedule) {
   EXPECT_LT(o.plan.bay_planned_s, 646.92);
 }
 
-// v26 (rover_cell_v1), the first rover layout with a committed plan: three
-// bays; the verifier over the whole plan, its schedule included.
-TEST(Rover, ThreeBaysOfRoverCellV1PassTheVerifier) {
-  const OrderedPlan o = NamedPlan("rover_cell_v1");
+// rover_cell_v1's plan (v26) no longer verifies since the lane's platforms
+// are obstacles: plan_replay_staged_test, V1Plan (run 154). rover_cell_v5
+// (run 154), v4 made torque- and overlap-feasible, planned without early
+// steps (R10: with them pin arm A's early magazine take in bay 1 met the
+// portal's crossbeam, as v2's): three bays; the verifier over the whole
+// plan, its schedule included, at the plan's sample_s.
+TEST(Rover, ThreeBaysOfRoverCellV5PassTheVerifier) {
+  const OrderedPlan o = NamedPlan("rover_cell_v5");
   ASSERT_TRUE(o.error.empty()) << o.error;
   EXPECT_TRUE(o.plan.complete);
   EXPECT_EQ(o.plan.bays, 3);
+  ASSERT_TRUE(o.layout.sample_s.has_value());
+  EXPECT_EQ(o.plan.figures.sample_s, *o.layout.sample_s);
   const VerifyReport r =
       VerifyPlanWithReport(o.layout, ModelPaths::FromEnvironment(), o.plan, o.sha256, o.report, VerifyOptions{});
   EXPECT_TRUE(r.ok) << Faults(r);
-  EXPECT_NEAR(o.plan.bay_planned_s, 666.31, 0.005);
+  EXPECT_NEAR(o.plan.bay_planned_s, 553.95, 0.005);
 }
 
 // v27 (rover_cell_v2): v1 on the shared rover's straddle portal, its
