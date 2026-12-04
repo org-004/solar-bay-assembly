@@ -1,0 +1,58 @@
+Run 176 R2: the bay's CG offset from the masts' midpoint; masts, cradles, tip.
+Basis: pub = maker/standard, der = derived here or by the run named, ours = assumed.
+Inputs: LL30 10000 N (pub, 158); clamp rated 6500 N (pub, 158); grip_force 4400 N (der, 140); moving mast mass 80 kg (ours); mu 0.3 (ours); rover 1500 kg at 0.45 m (ours, 140); track 1.1 / wheelbase 4.6 m (der, 140); 15 % = 8.53 deg; tip >= 1.33 (run 100).
+
+== 8 mod, 124x3.0, hold_2/hold_6 ==
+bay 365.3 kg (der: tube 84.9 = 8.97 kg/m x 9.472 m, 9 rails, 8 modules); payload margin to 450 kg: +84.7 kg
+CG at Y 4.736 m from the plain end, 103 mm over the axis (der); masts hold_2 -2.860 / hold_6 +1.716 m from the CG, spacing 4.576; CG +0.572 m from their midpoint (der)
+overhangs beyond the grips: plain end 1.876 m, neck end 3.020 m (der; the longer one sets the grip's bending stress and the first mode, 50.5 MPa / 6.40 Hz at 3.020 m on 124x3.0, run 099)
+  mast at hold_2: bay share 0.375 =   1344 N (der); on the LL30 held   2129 N (0.21 of 10 kN); braking 2.0 m/s^2   2155 N (0.22); braking + 2 m/s^2 up   2589 N (0.26); margin x3.86
+  mast at hold_6: bay share 0.625 =   2240 N (der); on the LL30 held   3025 N (0.30 of 10 kN); braking 2.0 m/s^2   3051 N (0.31); braking + 2 m/s^2 up   3668 N (0.37); margin x2.73
+  cradles along: braking force 731 N (der); lighter cradle 1317 N down, takes half 365 N; friction capacity at grip_force 3035 N (x8.3); grip needed 0 N of 4400 (ours mu); both cradles 6355 N (x8.7)
+  cradles across at 2.0 m/s^2: 274 / 457 N; mast-tip sway at 52 kN/m (der, 158): 5.3 / 8.8 mm
+  clamp hold-down: the bay leaves the saddle at an upward 4.27 g / 2.96 g (grip_force 4400 N over each share, der); clamp rated 6500 N (pub) vs grip 4400 N: x1.48
+  tip, pile top 1.47 m (axis 1.877, bay CG 1.980 m): across (side-shift 0.245) rigid/100/300 kN/m 2.59/2.14/2.45; along (CG +0.572 m toward the downhill wheels) 11.38/11.24/11.33  [>= 1.33]
+  tip, pile top 1.66 m (axis 2.067, bay CG 2.170 m): across (side-shift 0.245) rigid/100/300 kN/m 2.43/1.99/2.29; along (CG +0.572 m toward the downhill wheels) 10.67/10.54/10.62  [>= 1.33]
+
+== 8 mod, 124x4.3, hold_2/hold_6 ==
+bay 400.8 kg (der: tube 120.4 = 12.72 kg/m x 9.472 m, 9 rails, 8 modules); payload margin to 450 kg: +49.2 kg
+CG at Y 4.736 m from the plain end, 94 mm over the axis (der); masts hold_2 -2.860 / hold_6 +1.716 m from the CG, spacing 4.576; CG +0.572 m from their midpoint (der)
+overhangs beyond the grips: plain end 1.876 m, neck end 3.020 m (der; the longer one sets the grip's bending stress and the first mode, 50.5 MPa / 6.40 Hz at 3.020 m on 124x3.0, run 099)
+  mast at hold_2: bay share 0.375 =   1474 N (der); on the LL30 held   2259 N (0.23 of 10 kN); braking 2.0 m/s^2   2287 N (0.23); braking + 2 m/s^2 up   2747 N (0.27); margin x3.64
+  mast at hold_6: bay share 0.625 =   2457 N (der); on the LL30 held   3242 N (0.32 of 10 kN); braking 2.0 m/s^2   3270 N (0.33); braking + 2 m/s^2 up   3931 N (0.39); margin x2.54
+  cradles along: braking force 802 N (der); lighter cradle 1447 N down, takes half 401 N; friction capacity at grip_force 3074 N (x7.7); grip needed 0 N of 4400 (ours mu); both cradles 6460 N (x8.1)
+  cradles across at 2.0 m/s^2: 301 / 501 N; mast-tip sway at 52 kN/m (der, 158): 5.8 / 9.6 mm
+  clamp hold-down: the bay leaves the saddle at an upward 3.98 g / 2.79 g (grip_force 4400 N over each share, der); clamp rated 6500 N (pub) vs grip 4400 N: x1.48
+  tip, pile top 1.47 m (axis 1.877, bay CG 1.971 m): across (side-shift 0.245) rigid/100/300 kN/m 2.47/2.02/2.33; along (CG +0.572 m toward the downhill wheels) 10.88/10.75/10.84  [>= 1.33]
+  tip, pile top 1.66 m (axis 2.067, bay CG 2.161 m): across (side-shift 0.245) rigid/100/300 kN/m 2.31/1.87/2.17; along (CG +0.572 m toward the downhill wheels) 10.18/10.05/10.14  [>= 1.33]
+
+== 9 mod, 124x3.0, hold_3/hold_7 (main) ==
+bay 410.3 kg (der: tube 95.2 = 8.97 kg/m x 10.616 m, 10 rails, 9 modules); payload margin to 450 kg: +39.7 kg
+CG at Y 5.308 m from the plain end, 103 mm over the axis (der); masts hold_3 -2.288 / hold_7 +2.288 m from the CG, spacing 4.576; CG +0.000 m from their midpoint (der)
+overhangs beyond the grips: plain end 3.020 m, neck end 3.020 m (der; the longer one sets the grip's bending stress and the first mode, 50.5 MPa / 6.40 Hz at 3.020 m on 124x3.0, run 099)
+  mast at hold_3: bay share 0.500 =   2013 N (der); on the LL30 held   2797 N (0.28 of 10 kN); braking 2.0 m/s^2   2827 N (0.28); braking + 2 m/s^2 up   3397 N (0.34); margin x2.94
+  mast at hold_7: bay share 0.500 =   2013 N (der); on the LL30 held   2797 N (0.28 of 10 kN); braking 2.0 m/s^2   2827 N (0.28); braking + 2 m/s^2 up   3397 N (0.34); margin x2.94
+  cradles along: braking force 821 N (der); lighter cradle 1983 N down, takes half 410 N; friction capacity at grip_force 3235 N (x7.9); grip needed 0 N of 4400 (ours mu); both cradles 6488 N (x7.9)
+  cradles across at 2.0 m/s^2: 410 / 410 N; mast-tip sway at 52 kN/m (der, 158): 7.9 / 7.9 mm
+  clamp hold-down: the bay leaves the saddle at an upward 3.19 g / 3.19 g (grip_force 4400 N over each share, der); clamp rated 6500 N (pub) vs grip 4400 N: x1.48
+  tip, pile top 1.47 m (axis 1.877, bay CG 1.980 m): across (side-shift 0.245) rigid/100/300 kN/m 2.43/1.98/2.29; along (CG +0.000 m toward the downhill wheels) 11.42/11.33/11.39  [>= 1.33]
+  tip, pile top 1.66 m (axis 2.067, bay CG 2.170 m): across (side-shift 0.245) rigid/100/300 kN/m 2.27/1.83/2.13; along (CG +0.000 m toward the downhill wheels) 10.68/10.60/10.65  [>= 1.33]
+
+== 9 mod, 124x4.0, hold_3/hold_7 ==
+bay 441.0 kg (der: tube 125.9 = 11.86 kg/m x 10.616 m, 10 rails, 9 modules); payload margin to 450 kg: +9.0 kg
+CG at Y 5.308 m from the plain end, 96 mm over the axis (der); masts hold_3 -2.288 / hold_7 +2.288 m from the CG, spacing 4.576; CG +0.000 m from their midpoint (der)
+overhangs beyond the grips: plain end 3.020 m, neck end 3.020 m (der; the longer one sets the grip's bending stress and the first mode, 50.5 MPa / 6.40 Hz at 3.020 m on 124x3.0, run 099)
+  mast at hold_3: bay share 0.500 =   2163 N (der); on the LL30 held   2948 N (0.29 of 10 kN); braking 2.0 m/s^2   2978 N (0.30); braking + 2 m/s^2 up   3579 N (0.36); margin x2.79
+  mast at hold_7: bay share 0.500 =   2163 N (der); on the LL30 held   2948 N (0.29 of 10 kN); braking 2.0 m/s^2   2978 N (0.30); braking + 2 m/s^2 up   3579 N (0.36); margin x2.79
+  cradles along: braking force 882 N (der); lighter cradle 2133 N down, takes half 441 N; friction capacity at grip_force 3280 N (x7.4); grip needed 0 N of 4400 (ours mu); both cradles 6578 N (x7.5)
+  cradles across at 2.0 m/s^2: 441 / 441 N; mast-tip sway at 52 kN/m (der, 158): 8.5 / 8.5 mm
+  clamp hold-down: the bay leaves the saddle at an upward 3.03 g / 3.03 g (grip_force 4400 N over each share, der); clamp rated 6500 N (pub) vs grip 4400 N: x1.48
+  tip, pile top 1.47 m (axis 1.877, bay CG 1.973 m): across (side-shift 0.245) rigid/100/300 kN/m 2.34/1.88/2.20; along (CG +0.000 m toward the downhill wheels) 11.06/10.98/11.04  [>= 1.33]
+  tip, pile top 1.66 m (axis 2.067, bay CG 2.163 m): across (side-shift 0.245) rigid/100/300 kN/m 2.18/1.74/2.05; along (CG +0.000 m toward the downhill wheels) 10.33/10.25/10.31  [>= 1.33]
+
+== summary (worst of each) ==
+case | bay kg | near-mast share | worst LL30 load N (x margin) | tip across / along (worst tyres; pile 1.66 for hold_2/6, 1.47 for hold_3/7)
+8 mod, 124x3.0, hold_2/hold_6 | 365.3 | 0.625 | 3668 (x2.73) | 1.99 / 10.54
+8 mod, 124x4.3, hold_2/hold_6 | 400.8 | 0.625 | 3931 (x2.54) | 1.87 / 10.05
+9 mod, 124x3.0, hold_3/hold_7 (main) | 410.3 | 0.500 | 3397 (x2.94) | 1.98 / 11.33
+9 mod, 124x4.0, hold_3/hold_7 | 441.0 | 0.500 | 3579 (x2.79) | 1.88 / 10.98
