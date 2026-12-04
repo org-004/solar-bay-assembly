@@ -1,0 +1,69 @@
+== wheel load (envelope) ==
+  nominal (1500 + 450 kg)/4: 4782 N; worst wheel with the cradles shifted 0.245 m across: 5274 N
+  6.50-10 10PR (BKT Power Trax HD, pub): OD 0.595 m, section 0.193 m, SLR 0.278 m at 1950 kg, 7.8 bar -> datasheet vertical k 981 kN/m (der)
+  check: Prakash 2023 Table I (a 0.0684, b 0.0725, 200 kg, mu 0.7) gives 69.28 N m; uniform pressure here 74.1 N m
+
+== R1: steering torque per wheel (kingpin through the contact centre) ==
+   load patch model                           a m    b m  M/mu N m
+   4782 circle F/p at 7.8 bar               0.044  0.044     140.8
+   4782 chord, datasheet k 981 kN/m         0.054  0.072     232.1
+   4782 chord, 128's k 300 kN/m             0.096  0.072     310.1
+   5274 circle F/p at 7.8 bar               0.046  0.046     163.1
+   5274 chord, datasheet k 981 kN/m         0.056  0.072     260.9
+   5274 chord, 128's k 300 kN/m             0.101  0.072     352.2
+
+case                                                          low  centr   high  basis
+standstill, floor, 4.78 kN                                    110    225    372  der (patch x mu, pub share)
+standstill, compacted soil, 4.78 kN                           104    248    469  der (x pub soil/floor 0.95-1.26)
+standstill, floor, 5.27 kN                                    127    253    423  der (patch x mu, pub share)
+standstill, compacted soil, 5.27 kN                           121    278    532  der (x pub soil/floor 0.95-1.26)
+  rolling (decay length 5a/6 = 0.045 m, a central; K_t 3,000-10,000 N m/rad ours): torque = min(standstill, K_t 5a/6 w/v)
+rate deg/s  v m/s dDelta/ds rad/m    floor N m (Kt 3k-10k)   soil N m (Kt 3k-10k)
+        30    0.3            1.75         225 -  225              234 -  248
+        30    0.5            1.05         140 -  225              140 -  248
+        30    1.0            0.52          70 -  225               70 -  234
+        60    0.3            3.49         225 -  225              248 -  248
+        60    0.5            2.09         225 -  225              248 -  248
+        60    1.0            1.05         140 -  225              140 -  248
+        90    0.3            5.24         225 -  225              248 -  248
+        90    0.5            3.14         225 -  225              248 -  248
+        90    1.0            1.57         211 -  225              211 -  248
+       180    0.3           10.47         225 -  225              248 -  248
+       180    0.5            6.28         225 -  225              248 -  248
+       180    1.0            3.14         225 -  225              248 -  248
+  design torque (worst wheel, high floor x soil 1.3): 549 N m; stress (soil x 2.0, ours): 845 N m
+  entry paths of runs 161/162 steer at v = w/k on their ramps: k = 0.68 rad/m at 30 deg/s (v 0.77), 3.14 rad/m at 180 deg/s (v 1.00)
+    30 deg/s at 0.77 m/s: rolling torque / standstill = 0.17 - 0.55
+    180 deg/s at 1.0 m/s: rolling torque / standstill = 0.77 - 1.00
+
+== R2: units ==
+  Cone Drive W7 slew drive (worm, 47:1)            T  3500 N m (cont 3500), rate         15.0 deg/s,  29.0 kg, motor not incl.; outdoor slew (solar trackers); IP n/p; n/p; 6.50-10: yes
+  AGV Motor HKT-WDS-210-1260-400 (1000 kg)         T   203 N m (cont 203), rate        112.5 deg/s,  21.8 kg, 400 W; IP n/p; AGV floor; $2,300; 6.50-10: no (own wheel)
+  AGV Motor HKT-WDS-300-2200-670 (2000 kg)         T   502 N m (cont 502), rate         76.3 deg/s, 115.0 kg, 670 W; IP n/p; AGV floor; $3,900; 6.50-10: no (own wheel)
+  Harmonic Drive SHA40A-120 + HA-800-24D           T   802 N m (cont 382), rate        200.0 deg/s,  13.0 kg, 200 V driver; IP54, indoors, no dust (datasheet); n/p; 6.50-10: yes
+  Harmonic Drive SHA40A-100 + HA-800-24D           T   738 N m (cont 327), rate        240.0 deg/s,  13.0 kg, 200 V driver; IP54, indoors, no dust (datasheet); n/p; 6.50-10: yes
+  Parker Helac L10-3.0 helical hydraulic, 180 deg  T   340 N m (cont 340), rate by pump flow deg/s,  10.0 kg, 121 cm3 per 180 deg at 210 bar; sealed hydraulic, mobile equipment; n/p; 6.50-10: yes
+  Parker Helac L10-5.5 helical hydraulic, 180 deg  T   620 N m (cont 620), rate by pump flow deg/s,  14.1 kg, 192 cm3 per 180 deg at 210 bar; sealed hydraulic, mobile equipment; n/p; 6.50-10: yes
+  ebm-papst ArgoDrive Heavy (500 kg)               T   n/p N m (cont None), rate        180.0 deg/s,   n/p kg, n/p; indoor AGV floor; n/p; 6.50-10: no (own wheel)
+
+== R3: rate x condition, design torque 549 N m (stress 845) at the worst wheel ==
+     30 deg/s standstill T   549 N m  P mech 4 wheels  1.15 kW (supply  1.64 kW)  reached by: SHA40A-120 + HA-800-24D; SHA40A-100 + HA-800-24D; Helac L10-5.5 helical hydraulic, 180 deg
+     30 deg/s rolling    T   304 N m  P mech 4 wheels  0.64 kW (supply  0.91 kW)  reached by: SHA40A-120 + HA-800-24D; SHA40A-100 + HA-800-24D; Helac L10-3.0 helical hydraulic, 180 deg; Helac L10-5.5 helical hydraulic, 180 deg  [own-wheel modules: AGV Motor HKT-WDS-300-2200-670]
+     60 deg/s standstill T   549 N m  P mech 4 wheels  2.30 kW (supply  3.29 kW)  reached by: SHA40A-120 + HA-800-24D; SHA40A-100 + HA-800-24D; Helac L10-5.5 helical hydraulic, 180 deg
+     60 deg/s rolling    T   468 N m  P mech 4 wheels  1.96 kW (supply  2.80 kW)  reached by: SHA40A-120 + HA-800-24D; SHA40A-100 + HA-800-24D; Helac L10-5.5 helical hydraulic, 180 deg  [own-wheel modules: AGV Motor HKT-WDS-300-2200-670]
+     90 deg/s standstill T   549 N m  P mech 4 wheels  3.45 kW (supply  4.93 kW)  reached by: SHA40A-120 + HA-800-24D; SHA40A-100 + HA-800-24D; Helac L10-5.5 helical hydraulic, 180 deg
+     90 deg/s rolling    T   549 N m  P mech 4 wheels  3.45 kW (supply  4.93 kW)  reached by: SHA40A-120 + HA-800-24D; SHA40A-100 + HA-800-24D; Helac L10-5.5 helical hydraulic, 180 deg
+    180 deg/s standstill T   549 N m  P mech 4 wheels  6.90 kW (supply  9.86 kW)  reached by: SHA40A-120 + HA-800-24D; SHA40A-100 + HA-800-24D; Helac L10-5.5 helical hydraulic, 180 deg
+    180 deg/s rolling    T   549 N m  P mech 4 wheels  6.90 kW (supply  9.86 kW)  reached by: SHA40A-120 + HA-800-24D; SHA40A-100 + HA-800-24D; Helac L10-5.5 helical hydraulic, 180 deg
+  Helac L10-5.5 x4 at 30 deg/s: flow   7.7 L/min at   186 bar -> hydraulic  2.38 kW
+  Helac L10-5.5 x4 at 60 deg/s: flow  15.4 L/min at   186 bar -> hydraulic  4.76 kW
+  Helac L10-5.5 x4 at 90 deg/s: flow  23.0 L/min at   186 bar -> hydraulic  7.15 kW
+  Helac L10-5.5 x4 at 180 deg/s: flow  46.1 L/min at   186 bar -> hydraulic 14.29 kW
+  added mass: SHA40A x4 52 kg + drivers/enclosures 20 (ours) = 72 kg; Helac L10-5.5 x4 56 kg + power unit 35 (ours) = 91 kg
+  energy per entry (4 wheels, 140 deg of steer each at the design torque): 5.4 kJ
+
+== R5: tip with the steering units added (run 161's model, entry162.py) ==
+  as 161 (steering inside the 1,500 kg)            tip ratio at rest 1.615; at the entry's 0.304 m/s^2 1.452; lateral accel for 1.33 0.578 m/s^2
+  +72 kg at 0.65 m (SHA40A set, on the axis)       tip ratio at rest 1.644; at the entry's 0.304 m/s^2 1.476; lateral accel for 1.33 0.629 m/s^2
+  +91 kg at 0.45 m (Helac L10-5.5 set + power unit) tip ratio at rest 1.665; at the entry's 0.304 m/s^2 1.495; lateral accel for 1.33 0.673 m/s^2
+  wheel space: tyre top 0.595 m vs body top 0.70 m -> 0.105 m over the tyre inside the body; between the tyres 0.907 m free (track - section)
