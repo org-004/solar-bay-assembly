@@ -58,15 +58,20 @@ move not shown (the lane above 3.8 m in 16 of the 19 public ones). Until 2026-12
    ports' sides, then the opt-in fields the set does not allow.
 3. Applies them only if every one is shown on the pinned checker for that template
    (`generate.SHOWN`, `SHOWN_ON`); otherwise it writes no layout, exits 1 and prints the
-   moves it lacks, so the harness spends no check on a layout known not to pass.
+   moves it lacks, so the harness spends no check on a layout known not to pass. Since run
+   156, when no template serves and a port faces -X or +X, it builds v2 for the set with
+   those ports swapped and mirrors the cell in x = 0 (`build_mirrored`, `arms.mirror_x`:
+   three arms, the strap bolts by the pin arms); its missing moves read `mirror_x of ...`.
 4. Since run 150, when the set needs any move beyond restating its figures
    (`generate.RESTATE`), it applies them all together and checks the layout once with every
    row (`probe.check`: `check_layout` of the set's checker commit, the harness's clean build),
    and writes it only when every row passes; the sidecar counts the call (`checker_calls` 1,
    $0). Moves shown alone are not shown together: the combination is judged each time.
-   `--no-check` writes no such layout instead.
+   `--no-check` writes no such layout instead. Since run 156 a layout whose bay time is over
+   the set's `bay_time_cap_s` is not written either (the harness would not count it).
 
-`generate_test.py` (`bazel test --config=opt //layout_gen/rover:rover_generate_test`) holds
+`generate_test.py` (`bazel test --config=opt //layout_gen/rover:rover_generate_test`) and
+`arms_test.py` (`:rover_arms_test`, run 156's moves and the stowed things no row holds) hold
 it without the checker: the 11 answered sets conform field by field and do not depend on the
 set's id; each shown move conforms on `rv_000` changed in that figure alone; the open sets get
 no layout.
