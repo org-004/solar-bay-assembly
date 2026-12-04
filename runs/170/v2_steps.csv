@@ -1,0 +1,177 @@
+step,what,arm,tool,part,from,to,time_s
+1,tube in,,,tube,outside,holder,15.66
+2,clamp,,,tube,,holder,5.00
+3,take rail 0,module_arm,combined_gripper,rail 0,wait,rail_take 0,4.88
+4,set rail 0,module_arm,combined_gripper,rail 0,rail_take 0,rail_set 0,7.42
+5,take rail 1,module_arm,combined_gripper,rail 1,rail_set 0,rail_take 1,6.42
+6,set rail 1,module_arm,combined_gripper,rail 1,rail_take 1,rail_set 1,6.66
+7,take rail 2,module_arm,combined_gripper,rail 2,rail_set 1,rail_take 2,5.66
+8,set rail 2,module_arm,combined_gripper,rail 2,rail_take 2,rail_set 2,5.90
+9,take rail 3,module_arm,combined_gripper,rail 3,rail_set 2,rail_take 3,4.90
+10,set rail 3,module_arm,combined_gripper,rail 3,rail_take 3,rail_set 3,5.13
+11,bolt rail 0,bolt_arm,nutrunner,strap bolt 0,wait,strap_bolt 0,10.26
+12,bolt rail 1,bolt_arm,nutrunner,strap bolt 1,strap_bolt 0,strap_bolt 1,7.81
+13,bolt rail 2,bolt_arm,nutrunner,strap bolt 2,strap_bolt 1,strap_bolt 2,7.81
+14,bolt rail 3,bolt_arm,nutrunner,strap bolt 3,strap_bolt 2,strap_bolt 3,7.81
+15,take module 0,module_arm,combined_gripper,pallet module 0,rail_set 3,module_take 0,5.63
+16,set module 0,module_arm,combined_gripper,module 0,module_take 0,module_set 0,6.19
+17,take a pin magazine,pin_arm_a,pin_tool,pin magazine,wait,pins_take 0,6.63
+18,locate 0/0,pin_arm_a,pin_tool,module 0 hole 0,pins_take 0,locate 0/0,4.25
+19,pin 0/0,pin_arm_a,pin_tool,pin 0/0,locate 0/0,pin 0/0,2.00
+20,locate 0/2,pin_arm_a,pin_tool,module 0 hole 2,pin 0/0,locate 0/2,4.45
+21,pin 0/2,pin_arm_a,pin_tool,pin 0/2,locate 0/2,pin 0/2,2.00
+22,locate 0/3,pin_arm_a,pin_tool,module 0 hole 3,pin 0/2,locate 0/3,4.25
+23,pin 0/3,pin_arm_a,pin_tool,pin 0/3,locate 0/3,pin 0/3,2.00
+24,locate 0/1,pin_arm_a,pin_tool,module 0 hole 1,pin 0/3,locate 0/1,4.44
+25,pin 0/1,pin_arm_a,pin_tool,pin 0/1,locate 0/1,pin 0/1,2.00
+26,swage 0/1,pin_arm_a,pin_tool,collar 0/1,pin 0/1,swage 0/1,3.00
+27,swage 0/3,pin_arm_a,pin_tool,collar 0/3,swage 0/1,swage 0/3,4.44
+28,swage 0/2,pin_arm_a,pin_tool,collar 0/2,swage 0/3,swage 0/2,4.25
+29,swage 0/0,pin_arm_a,pin_tool,collar 0/0,swage 0/2,swage 0/0,4.45
+30,take module 1,module_arm,combined_gripper,pallet module 1,module_set 0,module_take 1,5.20
+31,set module 1,module_arm,combined_gripper,module 1,module_take 1,module_set 1,6.20
+32,locate 1/0,pin_arm_a,pin_tool,module 1 hole 0,swage 0/0,locate 1/0,4.52
+33,pin 1/0,pin_arm_a,pin_tool,pin 1/0,locate 1/0,pin 1/0,2.00
+34,locate 1/2,pin_arm_a,pin_tool,module 1 hole 2,pin 1/0,locate 1/2,4.58
+35,pin 1/2,pin_arm_a,pin_tool,pin 1/2,locate 1/2,pin 1/2,2.00
+36,locate 1/3,pin_arm_a,pin_tool,module 1 hole 3,pin 1/2,locate 1/3,4.35
+37,pin 1/3,pin_arm_a,pin_tool,pin 1/3,locate 1/3,pin 1/3,2.00
+38,locate 1/1,pin_arm_a,pin_tool,module 1 hole 1,pin 1/3,locate 1/1,4.62
+39,pin 1/1,pin_arm_a,pin_tool,pin 1/1,locate 1/1,pin 1/1,2.00
+40,swage 1/1,pin_arm_a,pin_tool,collar 1/1,pin 1/1,swage 1/1,3.00
+41,swage 1/3,pin_arm_a,pin_tool,collar 1/3,swage 1/1,swage 1/3,4.62
+42,swage 1/2,pin_arm_a,pin_tool,collar 1/2,swage 1/3,swage 1/2,4.35
+43,swage 1/0,pin_arm_a,pin_tool,collar 1/0,swage 1/2,swage 1/0,4.58
+44,take module 2,module_arm,combined_gripper,pallet module 2,module_set 1,module_take 2,5.21
+45,set module 2,module_arm,combined_gripper,module 2,module_take 2,module_set 2,6.24
+46,take a pin magazine,pin_arm_b,pin_tool,pin magazine,wait,pins_take 1,6.62
+47,locate 2/0,pin_arm_b,pin_tool,module 2 hole 0,pins_take 1,locate 2/0,4.87
+48,pin 2/0,pin_arm_b,pin_tool,pin 2/0,locate 2/0,pin 2/0,2.00
+49,locate 2/2,pin_arm_b,pin_tool,module 2 hole 2,pin 2/0,locate 2/2,4.43
+50,pin 2/2,pin_arm_b,pin_tool,pin 2/2,locate 2/2,pin 2/2,2.00
+51,locate 2/3,pin_arm_b,pin_tool,module 2 hole 3,pin 2/2,locate 2/3,4.35
+52,pin 2/3,pin_arm_b,pin_tool,pin 2/3,locate 2/3,pin 2/3,2.00
+53,locate 2/1,pin_arm_b,pin_tool,module 2 hole 1,pin 2/3,locate 2/1,4.30
+54,pin 2/1,pin_arm_b,pin_tool,pin 2/1,locate 2/1,pin 2/1,2.00
+55,swage 2/1,pin_arm_b,pin_tool,collar 2/1,pin 2/1,swage 2/1,3.00
+56,swage 2/3,pin_arm_b,pin_tool,collar 2/3,swage 2/1,swage 2/3,4.30
+57,swage 2/2,pin_arm_b,pin_tool,collar 2/2,swage 2/3,swage 2/2,4.35
+58,swage 2/0,pin_arm_b,pin_tool,collar 2/0,swage 2/2,swage 2/0,4.43
+59,back to wait,module_arm,combined_gripper,,module_set 2,wait,3.55
+60,back to wait,pin_arm_a,pin_tool,,swage 1/0,wait,2.07
+61,back to wait,pin_arm_b,pin_tool,,swage 2/0,wait,2.07
+62,back to wait,bolt_arm,nutrunner,,strap_bolt 3,wait,1.97
+63,move the tube to stage 2,,,bay,stage 1,stage 2,7.62
+64,take rail 4,module_arm,combined_gripper,rail 4,wait,rail_take 4,4.88
+65,set rail 4,module_arm,combined_gripper,rail 4,rail_take 4,rail_set 4,6.66
+66,take rail 5,module_arm,combined_gripper,rail 5,rail_set 4,rail_take 5,5.66
+67,set rail 5,module_arm,combined_gripper,rail 5,rail_take 5,rail_set 5,5.90
+68,take rail 6,module_arm,combined_gripper,rail 6,rail_set 5,rail_take 6,4.90
+69,set rail 6,module_arm,combined_gripper,rail 6,rail_take 6,rail_set 6,5.13
+70,bolt rail 4,bolt_arm,nutrunner,strap bolt 4,wait,strap_bolt 4,9.50
+71,bolt rail 5,bolt_arm,nutrunner,strap bolt 5,strap_bolt 4,strap_bolt 5,7.81
+72,bolt rail 6,bolt_arm,nutrunner,strap bolt 6,strap_bolt 5,strap_bolt 6,7.81
+73,take module 3,module_arm,combined_gripper,pallet module 3,rail_set 6,module_take 3,5.63
+74,set module 3,module_arm,combined_gripper,module 3,module_take 3,module_set 3,6.22
+75,locate 3/0,pin_arm_a,pin_tool,module 3 hole 0,wait,locate 3/0,5.12
+76,pin 3/0,pin_arm_a,pin_tool,pin 3/0,locate 3/0,pin 3/0,2.00
+77,locate 3/2,pin_arm_a,pin_tool,module 3 hole 2,pin 3/0,locate 3/2,4.48
+78,pin 3/2,pin_arm_a,pin_tool,pin 3/2,locate 3/2,pin 3/2,2.00
+79,locate 3/3,pin_arm_a,pin_tool,module 3 hole 3,pin 3/2,locate 3/3,4.25
+80,pin 3/3,pin_arm_a,pin_tool,pin 3/3,locate 3/3,pin 3/3,2.00
+81,locate 3/1,pin_arm_a,pin_tool,module 3 hole 1,pin 3/3,locate 3/1,4.09
+82,pin 3/1,pin_arm_a,pin_tool,pin 3/1,locate 3/1,pin 3/1,2.00
+83,swage 3/1,pin_arm_a,pin_tool,collar 3/1,pin 3/1,swage 3/1,3.00
+84,swage 3/3,pin_arm_a,pin_tool,collar 3/3,swage 3/1,swage 3/3,4.09
+85,swage 3/2,pin_arm_a,pin_tool,collar 3/2,swage 3/3,swage 3/2,4.25
+86,swage 3/0,pin_arm_a,pin_tool,collar 3/0,swage 3/2,swage 3/0,4.48
+87,take module 4,module_arm,combined_gripper,pallet module 4,module_set 3,module_take 4,5.23
+88,set module 4,module_arm,combined_gripper,module 4,module_take 4,module_set 4,6.23
+89,locate 4/0,pin_arm_a,pin_tool,module 4 hole 0,swage 3/0,locate 4/0,4.45
+90,pin 4/0,pin_arm_a,pin_tool,pin 4/0,locate 4/0,pin 4/0,2.00
+91,locate 4/2,pin_arm_a,pin_tool,module 4 hole 2,pin 4/0,locate 4/2,4.18
+92,pin 4/2,pin_arm_a,pin_tool,pin 4/2,locate 4/2,pin 4/2,2.00
+93,locate 4/3,pin_arm_a,pin_tool,module 4 hole 3,pin 4/2,locate 4/3,4.18
+94,pin 4/3,pin_arm_a,pin_tool,pin 4/3,locate 4/3,pin 4/3,2.00
+95,locate 4/1,pin_arm_a,pin_tool,module 4 hole 1,pin 4/3,locate 4/1,4.32
+96,pin 4/1,pin_arm_a,pin_tool,pin 4/1,locate 4/1,pin 4/1,2.00
+97,swage 4/1,pin_arm_a,pin_tool,collar 4/1,pin 4/1,swage 4/1,3.00
+98,swage 4/3,pin_arm_a,pin_tool,collar 4/3,swage 4/1,swage 4/3,4.32
+99,swage 4/2,pin_arm_a,pin_tool,collar 4/2,swage 4/3,swage 4/2,4.18
+100,swage 4/0,pin_arm_a,pin_tool,collar 4/0,swage 4/2,swage 4/0,4.18
+101,take module 5,module_arm,combined_gripper,pallet module 5,module_set 4,module_take 5,5.24
+102,set module 5,module_arm,combined_gripper,module 5,module_take 5,module_set 5,6.24
+103,locate 5/0,pin_arm_b,pin_tool,module 5 hole 0,wait,locate 5/0,4.80
+104,pin 5/0,pin_arm_b,pin_tool,pin 5/0,locate 5/0,pin 5/0,2.00
+105,locate 5/2,pin_arm_b,pin_tool,module 5 hole 2,pin 5/0,locate 5/2,4.65
+106,pin 5/2,pin_arm_b,pin_tool,pin 5/2,locate 5/2,pin 5/2,2.00
+107,locate 5/3,pin_arm_b,pin_tool,module 5 hole 3,pin 5/2,locate 5/3,4.30
+108,pin 5/3,pin_arm_b,pin_tool,pin 5/3,locate 5/3,pin 5/3,2.00
+109,locate 5/1,pin_arm_b,pin_tool,module 5 hole 1,pin 5/3,locate 5/1,4.07
+110,pin 5/1,pin_arm_b,pin_tool,pin 5/1,locate 5/1,pin 5/1,2.00
+111,swage 5/1,pin_arm_b,pin_tool,collar 5/1,pin 5/1,swage 5/1,3.00
+112,swage 5/3,pin_arm_b,pin_tool,collar 5/3,swage 5/1,swage 5/3,4.07
+113,swage 5/2,pin_arm_b,pin_tool,collar 5/2,swage 5/3,swage 5/2,4.30
+114,swage 5/0,pin_arm_b,pin_tool,collar 5/0,swage 5/2,swage 5/0,4.65
+115,back to wait,module_arm,combined_gripper,,module_set 5,wait,3.55
+116,back to wait,pin_arm_a,pin_tool,,swage 4/0,wait,2.43
+117,back to wait,pin_arm_b,pin_tool,,swage 5/0,wait,1.80
+118,back to wait,bolt_arm,nutrunner,,strap_bolt 6,wait,1.97
+119,move the tube to stage 3,,,bay,stage 2,stage 3,7.62
+120,take rail 7,module_arm,combined_gripper,rail 7,wait,rail_take 7,4.88
+121,set rail 7,module_arm,combined_gripper,rail 7,rail_take 7,rail_set 7,5.90
+122,take rail 8,module_arm,combined_gripper,rail 8,rail_set 7,rail_take 8,4.90
+123,set rail 8,module_arm,combined_gripper,rail 8,rail_take 8,rail_set 8,5.13
+124,take rail 9,module_arm,combined_gripper,rail 9,rail_set 8,rail_take 9,4.13
+125,set rail 9,module_arm,combined_gripper,rail 9,rail_take 9,rail_set 9,4.72
+126,bolt rail 7,bolt_arm,nutrunner,strap bolt 7,wait,strap_bolt 7,8.73
+127,bolt rail 8,bolt_arm,nutrunner,strap bolt 8,strap_bolt 7,strap_bolt 8,7.81
+128,bolt rail 9,bolt_arm,nutrunner,strap bolt 9,strap_bolt 8,strap_bolt 9,7.81
+129,take module 7,module_arm,combined_gripper,pallet module 6,rail_set 9,module_take 6,6.21
+130,set module 7,module_arm,combined_gripper,module 7,module_take 6,module_set 7,6.24
+131,locate 7/0,pin_arm_b,pin_tool,module 7 hole 0,wait,locate 7/0,4.80
+132,pin 7/0,pin_arm_b,pin_tool,pin 7/0,locate 7/0,pin 7/0,2.00
+133,locate 7/2,pin_arm_b,pin_tool,module 7 hole 2,pin 7/0,locate 7/2,4.72
+134,pin 7/2,pin_arm_b,pin_tool,pin 7/2,locate 7/2,pin 7/2,2.00
+135,locate 7/3,pin_arm_b,pin_tool,module 7 hole 3,pin 7/2,locate 7/3,4.18
+136,pin 7/3,pin_arm_b,pin_tool,pin 7/3,locate 7/3,pin 7/3,2.00
+137,locate 7/1,pin_arm_b,pin_tool,module 7 hole 1,pin 7/3,locate 7/1,4.78
+138,pin 7/1,pin_arm_b,pin_tool,pin 7/1,locate 7/1,pin 7/1,2.00
+139,swage 7/1,pin_arm_b,pin_tool,collar 7/1,pin 7/1,swage 7/1,3.00
+140,swage 7/3,pin_arm_b,pin_tool,collar 7/3,swage 7/1,swage 7/3,4.78
+141,swage 7/2,pin_arm_b,pin_tool,collar 7/2,swage 7/3,swage 7/2,4.18
+142,swage 7/0,pin_arm_b,pin_tool,collar 7/0,swage 7/2,swage 7/0,4.72
+143,take module 8,module_arm,combined_gripper,pallet module 7,module_set 7,module_take 7,5.25
+144,set module 8,module_arm,combined_gripper,module 8,module_take 7,module_set 8,7.01
+145,locate 8/0,pin_arm_b,pin_tool,module 8 hole 0,swage 7/0,locate 8/0,4.38
+146,pin 8/0,pin_arm_b,pin_tool,pin 8/0,locate 8/0,pin 8/0,2.00
+147,locate 8/2,pin_arm_b,pin_tool,module 8 hole 2,pin 8/0,locate 8/2,4.07
+148,pin 8/2,pin_arm_b,pin_tool,pin 8/2,locate 8/2,pin 8/2,2.00
+149,locate 8/3,pin_arm_b,pin_tool,module 8 hole 3,pin 8/2,locate 8/3,4.25
+150,pin 8/3,pin_arm_b,pin_tool,pin 8/3,locate 8/3,pin 8/3,2.00
+151,locate 8/1,pin_arm_b,pin_tool,module 8 hole 1,pin 8/3,locate 8/1,4.43
+152,pin 8/1,pin_arm_b,pin_tool,pin 8/1,locate 8/1,pin 8/1,2.00
+153,swage 8/1,pin_arm_b,pin_tool,collar 8/1,pin 8/1,swage 8/1,3.00
+154,swage 8/3,pin_arm_b,pin_tool,collar 8/3,swage 8/1,swage 8/3,4.43
+155,swage 8/2,pin_arm_b,pin_tool,collar 8/2,swage 8/3,swage 8/2,4.25
+156,swage 8/0,pin_arm_b,pin_tool,collar 8/0,swage 8/2,swage 8/0,4.07
+157,take module 6,module_arm,combined_gripper,pallet module 8,module_set 8,module_take 8,6.01
+158,set module 6,module_arm,combined_gripper,module 6,module_take 8,module_set 6,6.26
+159,locate 6/0,pin_arm_a,pin_tool,module 6 hole 0,wait,locate 6/0,4.78
+160,pin 6/0,pin_arm_a,pin_tool,pin 6/0,locate 6/0,pin 6/0,2.00
+161,locate 6/2,pin_arm_a,pin_tool,module 6 hole 2,pin 6/0,locate 6/2,5.75
+162,pin 6/2,pin_arm_a,pin_tool,pin 6/2,locate 6/2,pin 6/2,2.00
+163,locate 6/3,pin_arm_a,pin_tool,module 6 hole 3,pin 6/2,locate 6/3,4.15
+164,pin 6/3,pin_arm_a,pin_tool,pin 6/3,locate 6/3,pin 6/3,2.00
+165,locate 6/1,pin_arm_a,pin_tool,module 6 hole 1,pin 6/3,locate 6/1,4.78
+166,pin 6/1,pin_arm_a,pin_tool,pin 6/1,locate 6/1,pin 6/1,2.00
+167,swage 6/1,pin_arm_a,pin_tool,collar 6/1,pin 6/1,swage 6/1,3.00
+168,swage 6/3,pin_arm_a,pin_tool,collar 6/3,swage 6/1,swage 6/3,4.78
+169,swage 6/2,pin_arm_a,pin_tool,collar 6/2,swage 6/3,swage 6/2,4.15
+170,swage 6/0,pin_arm_a,pin_tool,collar 6/0,swage 6/2,swage 6/0,5.75
+171,release,,,bay,holder,,0.00
+172,bay out,,,bay,holder,outside,8.42
+173,back to wait,module_arm,combined_gripper,,module_set 6,wait,3.55
+174,back to wait,pin_arm_a,pin_tool,,swage 6/0,wait,1.78
+175,back to wait,pin_arm_b,pin_tool,,swage 8/0,wait,2.29
+176,back to wait,bolt_arm,nutrunner,,strap_bolt 9,wait,1.21
