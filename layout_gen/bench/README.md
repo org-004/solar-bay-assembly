@@ -74,7 +74,7 @@ none is of unknown feasibility, not infeasible.
 
 | Column | Meaning |
 |---|---|
-| `set` | Set id: `cs_` public, `ho_` held-out. |
+| `set` | Set id: `cs_` / `rv_` public, `ho_` / `rh_` held-out (`rh_` labelled held-out since run 150). |
 | `group` | `public` or `held-out`; the score keeps them apart. |
 | `tier` | `anchor`, `loose`, `nominal` or `tight`. |
 | `generator_commit` | The generator's commit (`git rev-parse HEAD` of `--repo`, `+dirty` if tracked files differ), or `--generator-commit`. |

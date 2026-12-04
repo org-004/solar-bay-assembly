@@ -206,6 +206,10 @@ def _num(v, fmt):
     return "" if v is None else fmt % v
 
 
+# Held-out ids of either benchmark: /0's ho_ (draw.py), /1's rh_ (draw_1.py, run 150).
+HELD_OUT_PREFIXES = ("ho_", draw_1.HELD_OUT_PREFIX + "_")
+
+
 def score_set(cs, set_path, generator, run_dir, checker, gen_commit, cwd, cap_s=CAP_S,
               witnesses=None):
     """Runs and judges one set; returns its CSV row as a dict."""
@@ -215,7 +219,7 @@ def score_set(cs, set_path, generator, run_dir, checker, gen_commit, cwd, cap_s=
     shutil.rmtree(work, ignore_errors=True)
     out_dir = os.path.join(work, "gen")
     row = {c: "" for c in COLUMNS}
-    row.update({"set": sid, "group": "held-out" if sid.startswith("ho_") else "public",
+    row.update({"set": sid, "group": "held-out" if sid.startswith(HELD_OUT_PREFIXES) else "public",
                 "tier": draw_for(sid).tier_of(sid), "generator_commit": gen_commit,
                 "checker_commit": commit, "checker_build": checker.label(commit)})
     why = []

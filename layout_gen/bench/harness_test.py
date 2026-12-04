@@ -105,10 +105,27 @@ def test_held_out_sets_alone():
     assert harness.load_sets(["none"], None, run) == []
 
 
+def test_held_out_ids_of_both_benchmarks_are_labelled_held_out():
+    """/1's held-out sets are rh_, not ho_ (run 150): both score as held-out."""
+    run = bt.tmpdir()
+    nothing = "%s -c \"import sys; sys.exit(1)\"" % bt.PY
+    drawn = harness.load_sets(["none"], 150150, run, bench=1)
+    assert [cs["id"] for cs, _ in drawn] == ["rh_%03d" % i for i in range(10)], drawn
+    public_1 = copy.deepcopy(drawn[1][0])
+    public_1["id"] = "rv_029"
+    for cs, group in ((drawn[0][0], "held-out"), (public_1, "public"),
+                      (bt.public_set("cs_001"), "public")):
+        row = bt.score_set(cs, nothing)
+        assert (row["set"], row["group"], row["valid"]) == (cs["id"], group, "0"), row
+    row = bt.score_set(harness.load_sets(["none"], 150150, run)[0][0], nothing)
+    assert (row["set"], row["group"]) == ("ho_000", "held-out"), row
+
+
 if __name__ == "__main__":
     sys.exit(bt.run([test_witness_generator_answers_an_anchor,
                      test_a_drawn_set_without_witness_is_invalid, test_the_cap_stops_the_generator,
                      test_no_sidecar_is_invalid, test_the_sets_own_limits_are_judged_on_the_report,
                      test_more_arms_or_another_model_or_an_option_not_allowed,
                      test_run_writes_the_csv_and_refuses_a_malformed_set,
-                     test_held_out_sets_alone]))
+                     test_held_out_sets_alone,
+                     test_held_out_ids_of_both_benchmarks_are_labelled_held_out]))
