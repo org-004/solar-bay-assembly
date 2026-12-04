@@ -650,11 +650,18 @@ CheckReport CheckLayout(const Layout& layout, const ModelPaths& paths,
   };
   if (!nominal.empty()) add(0, layout, nominal);
   for (size_t v = 0; v < variants.size(); ++v) {
+    std::vector<std::string> kinds;
+    for (const std::string& k : rerun) {
+      const std::vector<std::string>& only = variants[v].kinds;
+      if (only.empty() || std::find(only.begin(), only.end(), k) != only.end()) {
+        kinds.push_back(k);
+      }
+    }
     add(static_cast<int>(v) + 1,
         variants[v].check == "rover"
-            ? MovedRover(layout, variants[v].dx, variants[v].dy)
+            ? MovedRover(layout, variants[v].dx, variants[v].dy, variants[v].yaw)
             : MovedRackB(layout, variants[v].dx, variants[v].dy),
-        rerun);
+        kinds);
   }
   // The gap rows compare with the rerun kinds at the nominal gap: the
   // nominal runs' when they make them all, else runs of their own.

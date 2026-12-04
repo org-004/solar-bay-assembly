@@ -3,6 +3,7 @@
 #include "layout/layout_rover_rows.h"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstdio>
 #include <set>
@@ -43,6 +44,80 @@ std::vector<Obstacle> Without(const std::vector<Obstacle>& all,
   return out;
 }
 
+constexpr double kPi = 3.14159265358979323846;
+
+// A point at `u` (0 .. 1) of a polyline at constant speed (as the
+// verifier's WayOffsetAt, layout/layout_bays.h).
+std::array<double, 3> Along(const std::vector<std::array<double, 3>>& path, double u) {
+  if (path.empty()) return {0.0, 0.0, 0.0};
+  auto norm = [](const std::array<double, 3>& a, const std::array<double, 3>& b) {
+    return std::hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+  };
+  double total = 0.0;
+  for (size_t i = 1; i < path.size(); ++i) total += norm(path[i - 1], path[i]);
+  double left = std::clamp(u, 0.0, 1.0) * total;
+  for (size_t i = 1; i < path.size(); ++i) {
+    const double piece = norm(path[i - 1], path[i]);
+    if (left <= piece && piece > 0.0) {
+      std::array<double, 3> p{};
+      for (int c = 0; c < 3; ++c) p[c] = path[i - 1][c] + (path[i][c] - path[i - 1][c]) * left / piece;
+      return p;
+    }
+    left -= piece;
+  }
+  return path.back();
+}
+
+// The row "second rover" (layout/layout_rover_rows.h).
+CheckRow SecondRoverRow(const Layout& layout, double clearance_m) {
+  const Rover& r = *layout.rover;
+  const std::vector<Stage> stages = StagesOf(layout);
+  const double first = stages.empty() ? 0.0 : stages.front().tube_offset_m;
+  const double last = stages.empty() ? 0.0 : stages.back().tube_offset_m;
+  std::vector<double> offsets;
+  for (const Stage& s : stages) offsets.push_back(s.tube_offset_m);
+  if (offsets.empty()) offsets.push_back(0.0);
+  const RoverMoves m = RoverMovesOf(r, offsets);
+  const int modules = BayModules(layout);
+  const double length = bay::BayLength(modules);
+  // Along Y: the load (the bay, or the tube, as long) and the body of a
+  // rover whose tube's plain end is at y.
+  auto spans = [&](double y) {
+    TubePlace t = layout.tube;
+    t.plain_end_y = y;
+    std::vector<std::pair<double, double>> out = {{y, y + length}};
+    for (const Box& b : RoverBoxes(r, t, modules)) {
+      if (b.name == "rover_body") out.push_back({b.pos[1] - b.size[1] / 2.0, b.pos[1] + b.size[1] / 2.0});
+    }
+    return out;
+  };
+  const double span = std::max(m.tube_in_s, m.bay_out_s);
+  double least = 1e9, at_s = 0.0;
+  for (int i = 0; i <= 400; ++i) {
+    const double t = span * i / 400.0;
+    const double ua = m.bay_out_s > 0.0 ? t / m.bay_out_s : 1.0;
+    const double ub = m.tube_in_s > 0.0 ? t / m.tube_in_s : 1.0;
+    const auto a = spans(layout.tube.plain_end_y + last + Along(r.bay_out_path, ua)[1]);
+    const auto b = spans(layout.tube.plain_end_y + first + Along(r.tube_in_path, ub)[1]);
+    for (const auto& p : a) {
+      for (const auto& q : b) {
+        const double gap = std::max(q.first - p.second, p.first - q.second);
+        if (gap < least) {
+          least = gap;
+          at_s = t;
+        }
+      }
+    }
+  }
+  return {"rover", "second rover", "", "", least, "m", clearance_m, least >= clearance_m - 1e-12,
+          "the bay going out on its rover from the last stage along bay_out_path (" +
+              Num("%.3f s", m.bay_out_s) + ") and the next tube coming in on the second rover " +
+              "from the feeder along tube_in_path (" + Num("%.3f s", m.tube_in_s) +
+              "), both from the bay out's start: least gap along the lane between the loads " +
+              "and the bodies " + Num("%.4f m", least) + " at " + Num("%.3f s", at_s) + " (" +
+              r.rovers_basis + ")"};
+}
+
 void AddBuilt(const LayoutHandles& H, const Built& end,
               std::vector<MovingGeom>* moving) {
   for (int k : end.rails) {
@@ -72,6 +147,26 @@ std::vector<CheckRow> RoverRows(const Layout& layout, double clearance_m) {
   const double side_b =
       (lane.width_lo_m - lane.width_m / 2.0) - (layout.tube.axis_x + half);
   const double lane_least = std::min(side_a, side_b);
+  if (HeadingChecked(layout)) {
+    // The body turned by the heading error about its centre spans
+    // width cos h + length sin h across (runs 166, 173).
+    const double h = v("heading_error_deg") * kPi / 180.0;
+    const double turned = v("width_m") * std::cos(h) + v("length_m") * std::sin(h);
+    const double half_h = turned / 2.0 + v("position_error_across_m");
+    const double a = (layout.tube.axis_x - half_h) - (-lane.width_m / 2.0);
+    const double b = (lane.width_lo_m - lane.width_m / 2.0) - (layout.tube.axis_x + half_h);
+    const double least = std::min(a, b);
+    rows.push_back(
+        {"rover", "lane, heading", "", "", least, "m", clearance_m, least >= clearance_m - 1e-12,
+         "the lane at its narrowest, " + Num("%.3f m", lane.width_lo_m) + ", the rover's body " +
+             Num("%.3f", v("width_m")) + " x " + Num("%.3f m", v("length_m")) + " turned by " +
+             Basis(r, "heading_error_deg") + " " + Num("%.2f deg", v("heading_error_deg")) +
+             " spans " + Num("%.4f m", turned) + " across, at x = " +
+             Num("%.3f", layout.tube.axis_x) + " +/- " +
+             Num("%.3f m", v("position_error_across_m")) + ": " + Num("%.4f m", a) +
+             " to platform a, " + Num("%.4f m", b) + " to platform b"});
+  }
+  if (TwoRovers(layout)) rows.push_back(SecondRoverRow(layout, clearance_m));
   rows.push_back(
       {"rover", "lane", "", "", lane_least, "m", clearance_m,
        lane_least >= clearance_m - 1e-12,
@@ -159,6 +254,21 @@ std::vector<GapVariant> RoverVariants(const Layout& layout) {
     for (double sx : {1.0, -1.0}) {
       for (double sy : {1.0, -1.0}) {
         add("across " + Mm(sx * ex) + ", along " + Mm(sy * ey), sx * ex, sy * ey);
+      }
+    }
+  }
+  if (HeadingChecked(layout)) {
+    const double deg = RoverValue(*layout.rover, "heading_error_deg");
+    for (double sh : {1.0, -1.0}) {
+      add("heading " + Num("%+.2f deg", sh * deg), 0.0, 0.0);
+      out.back().yaw = sh * deg * kPi / 180.0;
+    }
+    for (double sh : {1.0, -1.0}) {
+      for (double sx : {1.0, -1.0}) {
+        if (ex <= 0.0) continue;
+        add("heading " + Num("%+.2f deg", sh * deg) + ", across " + Mm(sx * ex), sx * ex, 0.0);
+        out.back().yaw = sh * deg * kPi / 180.0;
+        out.back().kinds = {"ways"};
       }
     }
   }

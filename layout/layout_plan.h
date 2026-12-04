@@ -241,6 +241,9 @@ struct PlanOptions {
   // R10: in bays after the first, steps that touch neither the tube nor the
   // bay may start before the clamp has ended (layout/layout_bays.h).
   bool early_steps = true;
+  // The plan's seed (PlanFigures::seed), from which every move's is drawn:
+  // another seed is another draw of the same plan (run 173).
+  std::uint32_t seed = 1;
 };
 
 // PlanResult and PlanLayout are declared at the end, after VerifyReport.

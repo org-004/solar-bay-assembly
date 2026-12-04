@@ -14,13 +14,32 @@
 //   tube axis height     the tube's axis_z inside tube_axis_min_m ..
 //                        tube_axis_max_m: the lesser distance to either end,
 //                        limit 0;
-//   deck below the tube  axis_z less height_m, limit deck_below_axis_m.
+//   deck below the tube  axis_z less height_m, limit deck_below_axis_m;
+//   lane, heading        when the heading is checked (HeadingChecked,
+//                        layout/layout_rover.h): as "lane", the body turned
+//                        by heading_error_deg about its centre, so that it
+//                        spans width_m cos h + length_m sin h across; limit
+//                        clearance_m (a lane that leaves out the heading
+//                        fails here: r1's 1.750 m, run 166);
+//   second rover         with two rovers (TwoRovers): the bay going out
+//                        from the last stage along bay_out_path and the next
+//                        tube coming in along tube_in_path from the feeder,
+//                        both from the bay out's start at their own way's
+//                        constant speed, each on its rover: the least gap
+//                        along the lane between the loads and the bodies,
+//                        limit clearance_m.
 // The variants (check "rover", RoverVariants): reach, clearance, ways, port
 // and approach made again at every stage with the rover and the tube moved
 // by MovedRover to the ends of its position error: across
 // +/-position_error_across_m, along +/-position_error_along_m, and the four
-// corners (a direction whose error is 0 is left out). One row each, items
-// "across +100 mm", "along -100 mm", "across +100 mm, along -100 mm", ...,
+// corners (a direction whose error is 0 is left out); when the heading is
+// checked, turned by +/-heading_error_deg about the body's centre (MovedRover's
+// yaw), alone with every kind, and at the ends of the across error with the
+// ways only: the rover drives in, between stages, out and back at its
+// heading error, while at its place the masts' align holds the tube within
+// +/-0.25 deg (run 166) and the across variants already move it 0.10 m. One
+// row each, items "across +100 mm", "along -100 mm", "across +100 mm, along
+// -100 mm", "heading +1.00 deg", "heading -1.00 deg, across +100 mm", ...,
 // made as the gap rows are (layout/layout_check.h, "The gap"), against the same
 // rows at the rover's place.
 //

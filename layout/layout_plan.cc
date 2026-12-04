@@ -1644,7 +1644,7 @@ PlanResult Planner::Run(bool plan, bool verify) {
     Fault("the scene could not be loaded: " + error);
     return done();
   }
-  f_ = PlanFigures{};
+  f_ = PlanFigures{.seed = options_.seed};
   if (!options_.budgets.empty()) f_.budgets = options_.budgets;
   // Staged work: a fourth budget (layout/layout_plan_stages.h), in the plan's figures.
   if (options_.budgets.empty() && layout_.staging) f_.budgets.push_back(kStagedLastBudget);

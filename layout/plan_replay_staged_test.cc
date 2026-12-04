@@ -45,9 +45,9 @@ namespace {
 // pin work shared and its legs quicker (run 118), and that schedule on the
 // cell with a second module arm (run 130).
 const std::vector<std::string>& StagedNames() {
-  static const std::vector<std::string> names = {"rover_cell_v1", "rover_cell_v2",
-                                                 "rover_cell_v3", "rover_cell_v4",
-                                                 "rover_cell_v5"};
+  static const std::vector<std::string> names = {
+      "rover_cell_v1", "rover_cell_v2", "rover_cell_v3",    "rover_cell_v4",
+      "rover_cell_v5", "rover_cell_v6", "rover_cell_v6_two"};
   return names;
 }
 
@@ -136,8 +136,8 @@ const Committed& TheCommitted(const std::string& name) {
 
 // A layout's index as a test's name.
 std::string Short(int index) {
-  static const char* const names[] = {"RoverCellV1", "RoverCellV2", "RoverCellV3",
-                                        "RoverCellV4", "RoverCellV5"};
+  static const char* const names[] = {"RoverCellV1", "RoverCellV2", "RoverCellV3", "RoverCellV4",
+                                        "RoverCellV5", "RoverCellV6", "RoverCellV6Two"};
   return names[index];
 }
 
@@ -310,7 +310,8 @@ void Put(Plan& p, int a, const std::string& kind, int step, double t0, double t1
 
 // modules_while_bolting (layout/layout.h, run 130) is opt-in: of the staged
 // layouts with a committed plan only those whose rails and modules are set
-// by two arms (rover_cell_v4 and v5) carry it, so every other plan is as before.
+// by two arms (rover_cell_v4, v5 and v6, which keep v4's arms) carry it, so every
+// other plan is as before.
 TEST(ModulesWhileBolting, OnlyTheCellWithTwoLeadersOptsIn) {
   for (const std::string& name : StagedNames()) {
     std::string why;
@@ -320,7 +321,9 @@ TEST(ModulesWhileBolting, OnlyTheCellWithTwoLeadersOptsIn) {
     const bool two_leaders =
         ArmsDoing(*l, {"rail_set"}) != ArmsDoing(*l, {"module_set"});
     EXPECT_EQ(l->modules_while_bolting, two_leaders) << name;
-    EXPECT_EQ(l->modules_while_bolting, name == "rover_cell_v4" || name == "rover_cell_v5") << name;
+    EXPECT_EQ(l->modules_while_bolting, name != "rover_cell_v1" && name != "rover_cell_v2" &&
+                                            name != "rover_cell_v3")
+        << name;
   }
 }
 

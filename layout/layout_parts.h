@@ -122,6 +122,12 @@ struct TubePlace {
   double axis_x = 0.0;
   double axis_z = 0.0;
   double plain_end_y = 0.0;
+  // The tube, the bay and the holder turned by yaw_rad about +Z through
+  // (axis_x, plain_end_y + yaw_centre_y): the rover's heading error (runs
+  // 166, 173). Never read from a file; set by MovedRover for the checker's
+  // heading variants (layout/layout_rover_rows.h).
+  double yaw_rad = 0.0;
+  double yaw_centre_y = 0.0;
 };
 
 // One place where the holder grips the tube: which of the model's stretches

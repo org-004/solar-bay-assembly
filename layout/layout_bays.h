@@ -16,7 +16,8 @@
 //     9b fewer modules left on the pallets (BuiltInBay);
 //   - when bay b+1's tube comes in: once bay b's bay_out has ended, since
 //     one rover carries the bay out and then drives back for the next tube
-//     (layout/layout_rover.h; run 107);
+//     (layout/layout_rover.h; run 107); with two rovers as the bay_out
+//     starts (NextTubeStart, run 173);
 //   - R10: in bay b > 0 a step that touches neither the tube nor the bay
 //     (TouchesTheBay) may start before the clamp ends, from the tube_in's
 //     start; its planner knows where the bay lies on the joint clock
@@ -93,6 +94,11 @@ double BayOutPathFraction(const Layout& layout, double u);
 // the last stage, to the feeder, then with the tube). Zero elsewhere.
 Eigen::Vector3d RoverOffsetInTubeIn(const Layout& layout, double u);
 
+// When bay b+1's tube_in starts after bay b's bay_out: at its end with one
+// rover, at its start when a second rover follows the first in
+// (layout/layout_rover.h, "Two rovers").
+double NextTubeStart(const Layout& layout, const BayEvent& bay_out);
+
 // When the holder is empty: the end of the first leg of bay_out.path (the
 // lift out of the saddles), at the way's constant speed.
 double HolderEmptyAt(const Layout& layout, const BayEvent& bay_out);
@@ -166,7 +172,9 @@ Nearest AgainstTheTubeComingIn(const LayoutScene& scene, mjData* d,
 // the holder is empty (HolderEmptyAt), and not before bay b-1's bay_out
 // ends (tolerance_m is not used); and no arm starts a segment of bay b's
 // steps but a wait before bay b's clamp ends, unless the step touches
-// neither the tube nor the bay (R10, TouchesTheBay). `report` is the
+// neither the tube nor the bay (R10, TouchesTheBay). With two rovers the
+// tube_in starts not before bay b-1's bay_out starts, in place of the first
+// two rules (layout/layout_rover.h). `report` is the
 // checker's, of one bay. That every arm stands at its
 // wait pose with its first tool during each tube_in and bay_out is the
 // verifier's own check of each bay's events.

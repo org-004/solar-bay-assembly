@@ -117,7 +117,7 @@ Rover ReadRover(const Json& j, const std::string& path, int bay_modules) {
          {"does", "figures", "grips", "grip_length_m", "angle_pin_hold",
           "tube_in_path", "bay_out_path", "feeder", "drop_off", "basis",
           "source"},
-         {"form"});
+         {"form", "rovers"});
   Rover r;
   if (j.contains("form")) {
     r.form = String(j.at("form"), Sub(path, "form"));
@@ -227,6 +227,18 @@ Rover ReadRover(const Json& j, const std::string& path, int bay_modules) {
   r.bay_out_path = ReadPath(j.at("bay_out_path"), Sub(path, "bay_out_path"));
   if (!AtPlace(r.bay_out_path.front())) {
     throw LayoutError(Sub(path, "bay_out_path"), "does not start at [0, 0, 0]");
+  }
+  if (j.contains("rovers")) {
+    const std::string rp = Sub(path, "rovers");
+    const Json& n = j.at("rovers");
+    Fields(n, rp, {"count", "basis"});
+    r.rovers = Integer(n.at("count"), Sub(rp, "count"));
+    if (r.rovers != 1 && r.rovers != 2) throw LayoutError(Sub(rp, "count"), "is 1 or 2");
+    if (r.rovers == 2 && IsPortal(r)) {
+      throw LayoutError(Sub(rp, "count"), "a second rover is of the body form, not the portal");
+    }
+    r.rovers_basis = String(n.at("basis"), Sub(rp, "basis"));
+    if (r.rovers_basis.empty()) throw LayoutError(Sub(rp, "basis"), "is empty");
   }
   r.feeder = String(j.at("feeder"), Sub(path, "feeder"));
   r.drop_off = String(j.at("drop_off"), Sub(path, "drop_off"));
@@ -370,24 +382,35 @@ Layout ReadRoverLaneLayout(const Json& top, Layout (*read)(const Json&)) {
                  {"rack", "a"},
                  {"basis", rover.basis},
                  {"source", rover.source}};
+  const bool two = rover.rovers == 2;
   t["tube_in"] = {
-      {"what", "The rover drives back empty " + Fixed(moves.back_m, 3) +
-                   " m from the drop-off, takes a tube at the feeder (" +
-                   rover.feeder + ") and carries it " +
-                   Fixed(moves.tube_in_m, 3) + " m along the lane to its place."},
+      {"what", two ? "The second rover, its tube gripped at the feeder (" + rover.feeder +
+                         ") while the bay was built, follows the first in " +
+                         Fixed(moves.tube_in_m, 3) + " m along the lane to its place."
+                   : "The rover drives back empty " + Fixed(moves.back_m, 3) +
+                         " m from the drop-off, takes a tube at the feeder (" +
+                         rover.feeder + ") and carries it " +
+                         Fixed(moves.tube_in_m, 3) + " m along the lane to its place."},
       {"path", PathJson(rover.tube_in_path)},
       {"time_s", moves.tube_in_s},
-      {"basis", "derived: back " + Fixed(moves.back_s, 2) +
-                    " s + grip_close_s + tube_in_path at speed_tube_m_s and "
-                    "lift_speed_m_s (layout/layout_rover.h)"}};
+      {"basis", two ? "derived: tube_in_path at speed_tube_m_s and lift_speed_m_s, the tube "
+                      "gripped before (two rovers, layout/layout_rover.h)"
+                    : "derived: back " + Fixed(moves.back_s, 2) +
+                          " s + grip_close_s + tube_in_path at speed_tube_m_s and "
+                          "lift_speed_m_s (layout/layout_rover.h)"}};
   t["bay_out"] = {
-      {"what", "The rover carries the bay " + Fixed(moves.bay_out_m, 3) +
-                   " m along the lane to the drop-off (" + rover.drop_off +
-                   ") and lets it go."},
+      {"what", two ? "The rover carries the bay " + Fixed(moves.bay_out_m, 3) +
+                         " m along the lane and on out of the cell (" + rover.drop_off +
+                         "), keeping it."
+                   : "The rover carries the bay " + Fixed(moves.bay_out_m, 3) +
+                         " m along the lane to the drop-off (" + rover.drop_off +
+                         ") and lets it go."},
       {"path", PathJson(rover.bay_out_path)},
       {"time_s", moves.bay_out_s},
-      {"basis", "derived: bay_out_path at speed_bay_m_s and lift_speed_m_s + "
-                "grip_release_s (layout/layout_rover.h)"}};
+      {"basis", two ? "derived: bay_out_path at speed_bay_m_s and lift_speed_m_s; no release "
+                      "in the cell (two rovers, layout/layout_rover.h)"
+                    : "derived: bay_out_path at speed_bay_m_s and lift_speed_m_s + "
+                      "grip_release_s (layout/layout_rover.h)"}};
 
   Layout l = read(t);
   for (size_t i = 0; i < arm_floor.size() && i < l.arms.size(); ++i) {

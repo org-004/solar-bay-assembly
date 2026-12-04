@@ -397,6 +397,42 @@ cc_test(
     ],
 )
 
+# The rover beneath the modules (run 173): the heading in the checker's rover
+# rows and variants, and a second rover in the time model, on rover_cell_v6.
+cc_test(
+    name = "rover_beneath_test",
+    size = "small",
+    srcs = ["rover_beneath_test.cc"],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES,
+    env = LAYOUT_ENV,
+    deps = [
+        ":layout",
+        ":layout_check",
+        ":layout_model",
+        ":layout_plan",
+        "@eigen",
+        "@googletest//:gtest_main",
+    ],
+)
+
+# Each arm's tool at its wait pose against its own links (run 173): v4's
+# pin tool inside its arm is seen, v5 and v6 keep clear by clearance_m.
+cc_test(
+    name = "wait_pose_test",
+    size = "small",
+    srcs = ["wait_pose_test.cc"],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES,
+    env = LAYOUT_ENV,
+    deps = [
+        ":layout",
+        ":layout_check",
+        ":layout_model",
+        "//core:mj_handles",
+        "@googletest//:gtest_main",
+        "@mujoco",
+    ],
+)
+
 # The allowed, port and flat rack transport rows (layout/layout_rows.h), whose
 # code is part of the library layout_check.
 cc_test(

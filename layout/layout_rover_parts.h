@@ -58,6 +58,10 @@ struct Rover {
   // place at the last stage along the way out (from [0, 0, 0] to where the
   // rover lets the bay go).
   std::vector<std::array<double, 3>> tube_in_path, bay_out_path;
+  // Rovers that work the lane: 1, or 2 when a second follows the first in
+  // (field "rovers", layout/layout_rover.h), with the basis of that choice.
+  int rovers = 1;
+  std::string rovers_basis;
   std::string feeder;          // In words: where it takes a tube.
   std::string drop_off;        // In words: where it leaves a bay.
   std::string basis;
