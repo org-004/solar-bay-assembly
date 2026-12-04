@@ -18,6 +18,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "..", "bench"))
 
 import arms_test  # noqa: E402
+import arms  # noqa: E402
 import generate  # noqa: E402
 import moves  # noqa: E402
 import sides  # noqa: E402
@@ -131,6 +132,29 @@ def test_pins_minus_y_deck():
     arms_test.stowed_clear(lay, "pins -Y deck")
 
 
+def test_ur10e_deck_nests():
+    """UR10e pin arms with the magazines on platform a's deck (pins -X): the
+    nests at its inner edge, the conveyors along its ends and its inner edge,
+    the stowed beams clear of them."""
+    cs = changed(arms__models=["kr210_r2700_2", "ur10e", "kr10_r1100_2"], ports__pin_magazines="-X")
+    lay = built(cs, "no_kr20", "UR10e pins -X")
+    pins = [a for a in lay.get("arms", []) if a["name"].startswith("pin_arm")]
+    check(pins and all(a["model"] == "ur10e" for a in pins), "UR10e pins -X: the pin arms UR10e's")
+    lane = [i for i in lay.get("items", []) if i["name"] == "pin_lane"]
+    nests = [b for b in lane[0]["boxes"] if b["name"].startswith("nest")] if lane else []
+    check(len(nests) == 2 and all(abs(b["pos"][0] + 1.9 + arms.UR10E_NEST_OFF_M) < 1e-9 for b in nests),
+          "UR10e pins -X: the nests at platform a's inner edge")
+    for a in pins:
+        for b in nests:
+            dx = abs(b["pos"][0] - a["base_pos"][0])
+            check(dx < 1.25, "UR10e pins -X: %s's nest %.3f m across from its axis" % (a["name"], dx))
+    arms_test.stowed_clear(lay, "UR10e pins -X")
+    for t in lay.get("stocks", []):
+        if t["part"] == "pin magazine":
+            check(any(abs(b["pos"][1] - t["pick_pos"][1]) < 1e-9 for b in nests),
+                  "UR10e pins -X: %s's pick over a nest" % t["name"])
+
+
 def test_public():
     for path in arms_test.SETS:
         cs = arms_test.load(os.path.basename(path)[:-5])
@@ -144,6 +168,7 @@ def main():
     test_rails_deck()
     test_modules_x_wide_and_rails_beside()
     test_pins_minus_y_deck()
+    test_ur10e_deck_nests()
     test_public()
     for f in FAILURES:
         print("FAIL: " + f)

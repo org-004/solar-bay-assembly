@@ -11,7 +11,7 @@
   side) at the 4.0 m lane, the module arm 0.2 m out from v2 as at the 4.2 m
   lane, so the tube and every other arm go down to 1.6 m with that lane's
   shorter rail_set and module_set legs; the pallet stands the lane's
-  tolerance + 15 mm off the platform (the gap rows).
+  tolerance + 15 mm off the platform (the gap rows), its deck at 1.15 m.
 - rails_plus_x_beside: the rails at +X with the modules at +X: the rack
   beside platform b's +X side as rails +X has it, moved along Y clear of
   the pallet's zone.
@@ -97,6 +97,10 @@ def rails_deck(cs, lay):
 # ------------------------------------------------------------ modules +X at 4.0 m
 
 MODULES_X_WIDE_TUBE_Z = 1.6  # as the 4.2 m lane (moves.WIDE_LANE_TUBE_Z)
+# The pallet's deck (run 156: 1.0 m). With the lane at 3.95 m (platform b and
+# the arm 50 mm in, the pallet 65 mm off) module 35's take was not reached
+# at 1.0 m; at 1.15 m every gap row passes (1.3 m: the stack over its zone).
+MODULES_X_WIDE_DECK = 1.15
 
 
 def out_gap(cs):
@@ -132,6 +136,13 @@ def modules_plus_x_wide(cs, lay):
     # arm stays (25 mm farther out with it, rail 0 was 1 mm short with the
     # rover 100 mm toward platform a; the far modules are reached without).
     extra = round(max(0.0, out_gap(cs) - moves.MODULES_X_GAP), 6)
+    for pl in lay["pallets"]:
+        pl["base_height"] = MODULES_X_WIDE_DECK
+        pl["how"] = pl["how"].replace("lifted to 1.0 m (run 156)", "lifted to %.2f m (run 164)"
+                                      % MODULES_X_WIDE_DECK)
+    for q in lay["ports"]:
+        if q["crosses"] == "modules":
+            q["presents"] = q["presents"].replace("1.0 m above", "%.2f m above" % MODULES_X_WIDE_DECK)
     if extra > EPS:
         for pl in lay["pallets"]:
             pl["pos"][0] = round(pl["pos"][0] + extra, 6)
