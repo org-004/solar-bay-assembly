@@ -410,7 +410,7 @@ ArmUse ReadArm(const Json& j, const std::string& path) {
          {"name", "model", "does", "base_pos", "base_rpy_deg", "tools",
           "first_tool", "stops", "wait_joints_deg", "wait_track",
           "stow_joints_deg", "stow_track", "stow_tool", "tool_change_s"},
-         {"track", "rack", "one_posture_per_module"});
+         {"track", "rack", "one_posture_per_module", "wrist_turn_deg", "speed_scale"});
   ArmUse a;
   a.name = String(FIELD(j, path, "name"));
   a.model = String(FIELD(j, path, "model"));
@@ -463,6 +463,19 @@ ArmUse ReadArm(const Json& j, const std::string& path) {
   if (j.contains("rack")) a.rack = String(FIELD(j, path, "rack"));
   if (j.contains("one_posture_per_module")) {
     a.one_posture_per_module = Bool(FIELD(j, path, "one_posture_per_module"));
+  }
+  if (j.contains("wrist_turn_deg")) {
+    a.wrist_turn_deg = Number(FIELD(j, path, "wrist_turn_deg"));
+    if (!(a.wrist_turn_deg > 0.0) || !a.one_posture_per_module) {
+      throw LayoutError(Sub(path, "wrist_turn_deg"),
+                        "must be above 0, on an arm with one_posture_per_module");
+    }
+  }
+  if (j.contains("speed_scale")) {
+    a.speed_scale = Number(FIELD(j, path, "speed_scale"));
+    if (!(a.speed_scale > 0.0 && a.speed_scale <= 1.0)) {
+      throw LayoutError(Sub(path, "speed_scale"), "must be in (0, 1]");
+    }
   }
   return a;
 }

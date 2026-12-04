@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "layout/layout_bays.h"
+#include "layout/layout_plan_stages.h"
 
 namespace cell::layout {
 namespace {
@@ -35,7 +36,9 @@ struct Blk {
   size_t seg0 = 0, seg1 = 0;  // [seg0, seg1) of the arm's segments.
   double s = 0.0, e = 0.0, work_end = 0.0;
   bool parking = false;
-  int prev = -1;  // The arm's block before it, -1: none.
+  int prev = -1;   // The arm's block before it, -1: none.
+  int stage = 0;   // Its step's stage (0-based; 0 without staging).
+  bool magazine = false;  // Staged: the park after a pin magazine take.
 };
 
 // A link to be: a block (with the instant its successor may start) or an
@@ -45,6 +48,7 @@ struct Node {
   std::string event;
   int bay = 0;
   double handover = 0.0;
+  int stage = 0;  // A transfer's: the stage (0-based) it moves the tube to.
 };
 
 class Walker {
@@ -55,10 +59,6 @@ class Walker {
         plan_(player.plan()), n_(static_cast<int>(report.steps.size())) {}
 
   bool Init(std::string* error) {
-    if (layout_.staging) {
-      *error = "staged work is not read";
-      return false;
-    }
     for (size_t i = 0; i < report_.steps.size(); ++i) local_[report_.steps[i].number] = i;
     for (size_t a = 0; a < plan_.arms.size(); ++a) {
       const std::vector<Segment>& segs = plan_.arms[a].segments;
@@ -89,11 +89,17 @@ class Walker {
     }
     // The main block of each step (the last of its arm's blocks of it).
     for (size_t k = 0; k < blocks_.size(); ++k) block_of_step_[blocks_[k].step] = static_cast<int>(k);
-    for (const Blk& b : blocks_) {
-      if (Local(b.step) == nullptr) {
+    for (Blk& b : blocks_) {
+      const BayStep* st = Local(b.step);
+      if (st == nullptr) {
         *error = "step " + std::to_string(b.step) + " is not a step of the checker's bay";
         return false;
       }
+      b.stage = StageIndexOf(layout_, *st);
+      // Staged work: an arm parks after its magazine take, a move of its
+      // next step (layout/layout_plan_stages.h).
+      b.magazine = layout_.staging && b.parking && b.prev >= 0 &&
+                   Local(blocks_[b.prev].step)->kind == "pins_take";
     }
     return true;
   }
@@ -103,6 +109,13 @@ class Walker {
   const BayEvent* Event(const std::string& kind, int bay) const {
     for (const BayEvent& e : plan_.events) {
       if (e.kind == kind && e.bay == bay) return &e;
+    }
+    return nullptr;
+  }
+  // The transfer of bay `bay` to stage `stage` (0-based), nullptr if none.
+  const BayEvent* Transfer(int bay, int stage) const {
+    for (const BayEvent& e : plan_.events) {
+      if (e.kind == "transfer" && e.bay == bay && e.to_stage == stage + 1) return &e;
     }
     return nullptr;
   }
@@ -173,8 +186,9 @@ class Walker {
     const BayStep* st = &report_.steps[idx];
     // Just in time: a tool change or magazine take of phase modules waits
     // for what the arm's next hole step waits for.
+    // Staged work takes the magazine before the stage's modules instead.
     if (st->phase == "modules" && layout_.order.pin_tools != "early" &&
-        (st->kind == "tool_change" || st->kind == "pins_take")) {
+        (st->kind == "tool_change" || (st->kind == "pins_take" && !layout_.staging))) {
       for (size_t k = idx + 1; k < report_.steps.size(); ++k) {
         if (report_.steps[k].arm == st->arm && IsHole(report_.steps[k].kind)) {
           idx = static_cast<int>(k);
@@ -215,16 +229,29 @@ class Walker {
         }
       }
     } else if (st->kind == "module_take") {
+      // The first take of its stage after the stage's strap bolts.
+      const int stage = StageIndexOf(layout_, *st);
+      auto in_stage = [&](const BayStep& q) { return StageIndexOf(layout_, q) == stage; };
       int first = -1;
       for (const BayStep& q : report_.steps) {
-        if (q.kind == "module_take") {
+        if (q.kind == "module_take" && in_stage(q)) {
           first = q.number;
           break;
         }
       }
       if (first == st->number) {
         for (const BayStep& q : report_.steps) {
-          if (q.kind == "strap_bolt") needs.emplace_back(base + q.number, false);
+          if (q.kind == "strap_bolt" && in_stage(q)) needs.emplace_back(base + q.number, false);
+        }
+      }
+    }
+    // Staged work: a module set after its stage's magazine takes and their
+    // parks (by block, not by step: a park is a block of the next step).
+    if (layout_.staging && st->kind == "module_set") {
+      for (size_t k = 0; k < blocks_.size(); ++k) {
+        const Blk& p = blocks_[k];
+        if (p.magazine && p.stage == blk.stage && BayOf(p.step) == bay) {
+          needs.emplace_back(-1 - static_cast<int>(k), false);
         }
       }
     }
@@ -305,9 +332,26 @@ class Walker {
                          Node{-1, "tube_in", bay, in->t0}});
       }
     }
+    // Staged work: after the transfer to the block's stage.
+    if (blk.stage > 0) {
+      const BayEvent* move = Transfer(bay, blk.stage);
+      if (move != nullptr) {
+        cands.push_back({move->t1, 1, "transfer",
+                         "the tube's move to stage " + std::to_string(blk.stage + 1) + " ends",
+                         Node{-1, "transfer", bay, move->t1, blk.stage}});
+      }
+    }
     for (const auto& [number, work_end] : Needs(blk)) {
-      const int k = StepBlock(number);
+      const int k = number < 0 ? -1 - number : StepBlock(number);
       if (k < 0) continue;
+      if (number < 0) {
+        const Blk& p = blocks_[k];
+        cands.push_back({p.e, 0, "need",
+                         "the magazine take and park of " + ArmName(p.arm) + " (" +
+                             StepText(blocks_[p.prev].step) + ") ends",
+                         Node{k, "", 0, p.e}});
+        continue;
+      }
       const double t = work_end ? blocks_[k].work_end : blocks_[k].e;
       cands.push_back({t, 0, "need",
                        (work_end ? "the work of " : "") + StepText(number) + " by " +
@@ -399,6 +443,60 @@ class Walker {
                    ArmName(blocks_[k].arm) + ", ends at " + F2(blocks_[k].e) + " s";
       link->wait_s = std::max(0.0, e->t0 - blocks_[k].e);
       *pred = Node{k, "", 0, blocks_[k].e};
+      return false;
+    }
+    if (node.event == "transfer") {
+      // It starts once every arm has ended every step of the stages before
+      // (TransferEnd of layout/layout_plan.cc): the latest of those blocks'
+      // ends, the transfer before's end or the clamp's.
+      const BayEvent* move = Transfer(node.bay, node.stage);
+      link->what = "transfer " + std::to_string(node.bay) + " to stage " +
+                   std::to_string(node.stage + 1);
+      link->step = move != nullptr ? move->step : 0;
+      link->start = move != nullptr ? move->t0 : 0.0;
+      link->block_end = move != nullptr ? move->t1 : 0.0;
+      link->work_s = link->end - link->start;
+      link->cause = "stage";
+      if (move == nullptr) {
+        link->cause = "root";
+        *from_s = link->start;
+        return true;
+      }
+      int last = -1;
+      for (size_t k = 0; k < blocks_.size(); ++k) {
+        const Blk& b = blocks_[k];
+        if (BayOf(b.step) != node.bay || b.stage >= node.stage) continue;
+        if (last < 0 || b.e > blocks_[last].e) last = static_cast<int>(k);
+      }
+      const BayEvent* before = node.stage > 1 ? Transfer(node.bay, node.stage - 1) : nullptr;
+      const BayEvent* clamp = Event("clamp", node.bay);
+      double ready = last >= 0 ? blocks_[last].e : -1.0;
+      if (before != nullptr && before->t1 > ready + kEps) {
+        ready = before->t1;
+        link->text = "the tube's move to stage " + std::to_string(node.stage) + " ends at " +
+                     F2(ready) + " s";
+        *pred = Node{-1, "transfer", node.bay, ready, node.stage - 1};
+      } else if (last >= 0 && (clamp == nullptr || blocks_[last].e >= clamp->t1 - kEps)) {
+        link->text = "every arm has ended stage " + std::to_string(node.stage) + ", last " +
+                     StepText(blocks_[last].step) + " by " + ArmName(blocks_[last].arm) +
+                     " at " + F2(ready) + " s";
+        *pred = Node{last, "", 0, ready};
+      } else if (clamp != nullptr) {
+        ready = clamp->t1;
+        link->text = "the tube's clamp ends at " + F2(ready) + " s";
+        *pred = Node{-1, "clamp", node.bay, ready};
+      } else {
+        link->cause = "root";
+        *from_s = link->start;
+        return true;
+      }
+      link->wait_s = std::max(0.0, move->t0 - ready);
+      if (link->wait_s > kEps) {
+        link->wait_cause = "hold";
+        link->hold_s = link->wait_s;
+      } else {
+        link->wait_s = 0.0;
+      }
       return false;
     }
     if (node.event == "clamp") {

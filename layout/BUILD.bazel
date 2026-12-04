@@ -75,6 +75,7 @@ ONE_POSTURE_LAYOUTS = [
     "rover_cell_v4",
     "rover_cell_v4_m8",
     "rover_cell_v4_m10",
+    "rover_cell_v5",
 ]
 
 CHECK_REPORT_FILES = [":check_report_" + n for n in ONE_POSTURE_LAYOUTS]
@@ -151,6 +152,23 @@ cc_test(
         "@googletest//:gtest_main",
         "@mujoco",
         "@nlohmann_json//:json",
+    ],
+)
+
+# The physics state of the chosen layout's model (layout/layout_model.h).
+cc_test(
+    name = "layout_model_physics_test",
+    size = "small",
+    srcs = ["layout_model_physics_test.cc"],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES,
+    env = LAYOUT_ENV,
+    deps = [
+        ":layout",
+        ":layout_model",
+        "//core:mj_handles",
+        "@eigen",
+        "@googletest//:gtest_main",
+        "@mujoco",
     ],
 )
 
@@ -244,6 +262,7 @@ cc_test(
     env = LAYOUT_ENV,
     deps = [
         "//bay:bay_hardware",
+        "@nlohmann_json//:json",
         "//bay:bay_model",
         "//bay:flat_rack",
         ":layout",
@@ -329,6 +348,7 @@ cc_library(
     ],
     srcs = [
         "layout_bays.cc",
+        "layout_motion.cc",
         "layout_plan.cc",
         "layout_plan_file.cc",
         "layout_plan_stages.cc",
@@ -456,6 +476,7 @@ cc_test(
         ":check_report_rover_cell_v2",
         ":check_report_rover_cell_v3",
         ":check_report_rover_cell_v4",
+        ":check_report_rover_cell_v5",
     ],
     env = LAYOUT_ENV | {
         "CHECK_REPORT_DIR": "layout/check_reports",
@@ -666,4 +687,10 @@ cc_test(
         ":scorecard",
         "@googletest//:gtest_main",
     ],
+)
+
+cc_binary(  # SCRATCH-DO-NOT-COMMIT
+    name = "zz_wait_probe",
+    srcs = ["zz_wait_probe.cc"],
+    deps = [":layout", ":layout_model", "//core:mj_handles", "@mujoco"],
 )

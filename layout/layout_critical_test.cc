@@ -1,6 +1,7 @@
 // The critical chains of layout/layout_critical.h on two committed rover
 // plans, rover_cell_v1 (three bays, the module arm, two pin arms and the
-// bolt arm) and the chosen rover_cell_v4 (three bays, two module arms).
+// bolt arm) and rover_cell_v4 (three bays, two module arms, built in three
+// stages with two transfers a bay).
 // Every link's times join the one before with no gap but its named wait,
 // each chain runs from the bay before's release (bay 0: the tube_in) to its
 // own release, and where the scheduler wrote that a block waited for a step,
@@ -81,6 +82,7 @@ const Chains& Small() {
   return *c;
 }
 
+// A staged plan (every rover layout from v1 on is staged).
 const Chains& Chosen() {
   static const Chains* c = new Chains(Load("rover_cell_v4"));
   return *c;
@@ -192,6 +194,30 @@ TEST(LayoutCritical, ChosenLayoutsLaterBaysSpanTheTimeBetweenReleases) {
   for (const CriticalChain& c : s.chains) {
     EXPECT_EQ(c.links[c.links.size() - 2].what.rfind("swage ", 0), 0u) << c.bay;
     EXPECT_FALSE(c.next.empty()) << c.bay;
+  }
+}
+
+// Staged work: each bay's chain runs through both of its transfers, in
+// order, each one reached from the stages before it (its cause "stage"),
+// and the links still join with no gap.
+TEST(LayoutCritical, StagedChainsRunThroughTheTransfers) {
+  for (const Chains* s : {&Small(), &Chosen()}) {
+    ASSERT_EQ(s->chains.size(), 3u) << s->error;
+    ASSERT_TRUE(s->layout.staging.has_value());
+    for (const CriticalChain& c : s->chains) {
+      ExpectJoined(c);
+      std::vector<std::string> moves;
+      for (const ChainLink& l : c.links) {
+        if (l.event && l.what.rfind("transfer ", 0) == 0) {
+          moves.push_back(l.what);
+          EXPECT_EQ(l.cause, "stage") << l.what;
+        }
+      }
+      const std::string b = std::to_string(c.bay);
+      EXPECT_EQ(moves, (std::vector<std::string>{"transfer " + b + " to stage 2",
+                                                 "transfer " + b + " to stage 3"}))
+          << s->layout.name << " bay " << b;
+    }
   }
 }
 

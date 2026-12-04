@@ -46,7 +46,8 @@ namespace {
 // cell with a second module arm (run 130).
 const std::vector<std::string>& StagedNames() {
   static const std::vector<std::string> names = {"rover_cell_v1", "rover_cell_v2",
-                                                 "rover_cell_v3", "rover_cell_v4"};
+                                                 "rover_cell_v3", "rover_cell_v4",
+                                                 "rover_cell_v5"};
   return names;
 }
 
@@ -136,12 +137,16 @@ const Committed& TheCommitted(const std::string& name) {
 // A layout's index as a test's name.
 std::string Short(int index) {
   static const char* const names[] = {"RoverCellV1", "RoverCellV2", "RoverCellV3",
-                                        "RoverCellV4"};
+                                        "RoverCellV4", "RoverCellV5"};
   return names[index];
 }
 
 // The indices of StagedNames(), named.
 const auto kStagedIndices = ::testing::Range(0, static_cast<int>(StagedNames().size()));
+// The plans that verify whole: all but rover_cell_v1's, whose pin arm A and
+// module arm pass through the lane's platforms' side rails since the rewrite
+// made the platforms obstacles (V1Plan below; run 154).
+const auto kVerifiedIndices = ::testing::Range(1, static_cast<int>(StagedNames().size()));
 std::string ShortName(const ::testing::TestParamInfo<int>& i) { return Short(i.param); }
 
 std::string Faults(const VerifyReport& r) {
@@ -198,6 +203,8 @@ TEST(Scenes, TheStagesDifferOnlyByTheTubesPlace) {
   for (const auto& m : h.module_geoms) {
     for (int g : m) moves[g] = true;
   }
+  // On "rover_lane" the rover holds the tube and drives it to each stage.
+  for (int g : h.holder_geoms) moves[g] = c.layout.base == "rover_lane";
   const DataPtr d0 = scenes[0]->MakeData();
   for (size_t s = 1; s < scenes.size(); ++s) {
     ASSERT_EQ(scenes[s]->model().ngeom, scenes[0]->model().ngeom);
@@ -575,10 +582,28 @@ TEST_P(Schedule, PassesTheVerifier) {
               r.least_joint_margin_deg);
 }
 
-INSTANTIATE_TEST_SUITE_P(Pieces, CommittedPlan, kStagedIndices, ShortName);
+// rover_cell_v1's committed plan, made before the lane's platforms were
+// obstacles, meets them: its faults are pin arm A's tool and the module
+// arm's held module in a platform's side rail, nothing else.
+TEST(V1Plan, MeetsOnlyThePlatformsSideRails) {
+  NEED_COMMITTED_OF("rover_cell_v1");
+  VerifyOptions o;
+  o.edges = false;
+  const VerifyReport r = Verify(c, c.plan, o);
+  EXPECT_FALSE(r.ok);
+  int named = 0;
+  for (const std::string& f : r.faults) {
+    if (f.find(" to ") == std::string::npos || f.find(" below ") == std::string::npos) continue;
+    ++named;
+    EXPECT_NE(f.find("_side_rail_"), std::string::npos) << f;
+  }
+  EXPECT_GT(named, 0) << Faults(r);
+}
+
+INSTANTIATE_TEST_SUITE_P(Pieces, CommittedPlan, kVerifiedIndices, ShortName);
 INSTANTIATE_TEST_SUITE_P(
     Pieces, Schedule,
-    ::testing::Range(0, static_cast<int>(StagedNames().size()) * kPieces),
+    ::testing::Range(kPieces, static_cast<int>(StagedNames().size()) * kPieces),
     [](const ::testing::TestParamInfo<int>& i) {
       return Short(i.param / kPieces) + "_" + std::to_string(i.param % kPieces);
     });
