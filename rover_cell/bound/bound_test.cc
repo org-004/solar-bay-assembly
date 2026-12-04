@@ -361,6 +361,17 @@ void TestV4() {
   Check(r.stages.size() == 3, "v4: three stages");
 }
 
+void TestV5() {
+  // Run 154: v4's file with v5's layout and plan. v5 keeps v4's arms, stations and stages and
+  // only slows the module arms, whose terms take the datasheet's speeds: the bound is v4's, at
+  // most v5's planned 553.98 s.
+  const bound::Result r = bound::Compute(bound::ReadParams("rover_cell/bound/rover_cell_v5.json"));
+  Near(r.bound_s, 234.873, "v5: the bound");
+  Check(r.bound_s <= 553.98, "v5: the bound exceeds 553.98 s");
+  Check(r.binding == "stages", "v5: binding is stages, got " + r.binding);
+  Check(r.stages.size() == 3, "v5: three stages");
+}
+
 void TestV4ModuleCounts() {
   // Run 141: v4 with a bay of 8 and of 10 modules (rover_cell/layouts/rover_cell_v4_m8.json, _m10.json):
   // the third stage has one module fewer or more, and so does the pin arms' window there.
@@ -432,6 +443,7 @@ int main() {
   TestV3();
   TestPinLevers();
   TestV4();
+  TestV5();
   TestV4ModuleCounts();
   TestRefusals();
   if (failures == 0) std::printf("bound_test: ok\n");

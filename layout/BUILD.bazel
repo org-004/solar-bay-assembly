@@ -252,11 +252,15 @@ cc_binary(
 # layout and had grown to 130.1 s of medium's 300 s in run 060's full suite
 # (about 234 s on CI at 1.8x). In run 062's full suite at three jobs the
 # shards took 12.1, 12.9, 20.2 and 19.2 s (10, 10, 10 and 9 of its 39 cases),
-# the slowest 20.2 s of 300 s (about 36 s on CI at 1.8x).
+# the slowest 20.2 s of 300 s (about 36 s on CI at 1.8x). Eight shards and
+# eternal's timeout since run 154: on the rover layouts the whole check of the
+# chosen layout and OnePosturePerModule each ran past large's 900 s in a
+# shard of four.
 cc_test(
     name = "layout_check_test",
     size = "large",
-    shard_count = 4,
+    timeout = "eternal",
+    shard_count = 8,
     srcs = ["layout_check_test.cc"],
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES,
     env = LAYOUT_ENV,
