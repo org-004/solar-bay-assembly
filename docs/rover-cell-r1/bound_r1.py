@@ -156,6 +156,13 @@ def main(argv):
             c = (x["first_in_s"]["value"] + x["last_out_s"]["value"] + 2 * x["between_s"]["value"]) / 3 + w
             row.append("D %3d m: %.2f / %.2f" % (D, c, x["between_s"]["value"] + w))
         print("  %d modules: " % m + "; ".join(row))
+    for name in ("rover_cell_r1_two", "rover_cell_r1_one"):
+        out = subprocess.run(["bazel", "run", "--config=agent", "--ui_event_filters=-info,-stderr",
+                              "--noshow_progress", "//rover_cell/bound:cycle_bound", "--",
+                              "rover_cell/bound/%s.json" % name, "--levers"],
+                             cwd=ROOT, capture_output=True, text=True).stdout
+        print("\nlevers on %s (cycle_bound --levers):" % name)
+        print(out[out.index("# levers"):].rstrip() if "# levers" in out else out[-800:])
     print("  each metre of D adds %.3f s to cycle_s (3 bays) and %.3f s to the steady interval" %
           (2 * 2 / VF / 3, 2 / VF))
     return 0
