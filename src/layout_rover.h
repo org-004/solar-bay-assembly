@@ -61,8 +61,10 @@
 // heading_error_deg is a figure of the form, not checked: the tube's frame
 // has no yaw (src/layout.h, "The bay in a layout").
 //
-// The portal (rover "form": "portal", run 115). The shared rover of
-// interfaces/rover_envelope.json, form (b'): a straddle portal whose
+// The portal (rover "form": "portal", run 115). The shared rover of run 105,
+// form (b'), now interfaces/rover_envelope_105_portal.json (superseded by
+// run 145's rover beneath the modules; the portal cells stay on it until the
+// rover cell re-lays them): a straddle portal whose
 // crossbeams stand beyond the bay's ends, nothing of it over the bay or
 // under the tube. Its figures of size, mass, payload, speed, tube height and
 // roll are read from that file (PortalEnvelopeFigures; the file at
@@ -140,7 +142,9 @@ const std::vector<std::string>& PortalFigureNames();
 const std::vector<std::string>& PortalOwnFigureNames();
 const std::vector<std::pair<std::string, std::string>>& PortalEnvelopeFigures();
 
-// The envelope's file: $ROVER_ENVELOPE, else interfaces/rover_envelope.json
+// The portal's envelope file: $ROVER_ENVELOPE, else
+// interfaces/rover_envelope_105_portal.json (run 105's portal, superseded by
+// the rover beneath the modules in run 145 and kept for the portal cells)
 // from the working directory (a program's runfiles, a test's).
 std::string RoverEnvelopePath();
 

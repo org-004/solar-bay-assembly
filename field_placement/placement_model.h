@@ -52,7 +52,9 @@ inline constexpr double kArrivalGap = 0.15;      // end face to neck tip, nomina
 inline constexpr double kArrivalRise = 0.2;      // axis over the seat at arrival
 inline constexpr int kOverhangLinks = 4;
 inline constexpr int kPlacedLinks = 8;
-// The portal of interfaces/rover_envelope.json (run 105's form (b')): track
+// Run 105's portal, form (b'), as interfaces/rover_envelope_105_portal.json
+// records it (superseded by run 145's rover beneath the modules; this model
+// of runs 104-127 stays on it until task 146 rebuilds it): track
 // 3.15 m, 2,500 kg; its frame of 11.2 m between the crossbeams' inner faces
 // puts the wheels at +-5.6 m along (run 108, ours: run 104 had 4.5 m and
 // 1,800 kg). Its inertia as a solid box 11.6 x 3.5 x 2.9 m (ours).
