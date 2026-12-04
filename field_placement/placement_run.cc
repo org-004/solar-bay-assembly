@@ -135,12 +135,33 @@ double CrossingHz(const std::vector<double>& x, double dt) {
 
 }  // namespace
 
+ShaperModes ShaperModesFor(double k) {
+  // placement_sweep --modes at each tyre (task 146): the rover's roll
+  // (tyre_roll), surge (tyre_y), bounce (tyre_z), the bay's yaw on the masts
+  // (mast_yaw), the overhangs opposite in the world and the bay's bending.
+  ShaperModes s;
+  s.tyre_zeta = TyreZetaFor(k);
+  if (k < 225e3) {
+    s.across_hz = 0.983, s.along_hz = 2.288, s.bounce_hz = 2.737, s.yaw_hz = 1.516;
+    s.overhang_hz = 2.547, s.bay_hz = 6.438;
+  } else if (k < 400e3) {
+    s.across_hz = 1.289, s.along_hz = 2.918, s.bounce_hz = 3.712, s.yaw_hz = 1.549;
+    s.overhang_hz = 2.731, s.bay_hz = 6.502;
+  } else {
+    s.across_hz = 1.508, s.along_hz = 3.443, s.bounce_hz = 4.640, s.yaw_hz = 1.366;
+    s.overhang_hz = 2.937, s.bay_hz = 6.780;
+  }
+  return s;
+}
+
 Draw SampleDraw(std::uint32_t seed, int index) {
   std::mt19937 rng(seed * 1000003u + static_cast<std::uint32_t>(index) * 7919u + 17u);
   auto u = [&](double half) { return UniformReal(rng, -half, half); };
   Draw d;
-  d.portal_x = u(0.15);
-  d.portal_y = u(0.10);
+  // Task 146: the rover's stop at the hand-over pose, run 166's design error
+  // driving and stopped (+-0.10 m, +-1.0 deg; run 104's portal +-0.15 m across).
+  d.rover_x = u(0.10);
+  d.rover_y = u(0.10);
   d.heading = u(1.0 * kDeg);
   d.pitch = u(1.1 * kDeg);
   d.pile_a_y = u(0.05);
@@ -173,6 +194,14 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
   DataPtr data = MakeData(*m);
   mjData* d = data.get();
   PreRoll(m, d);
+  // Task 146: the entry's residual sway at the hand-over: the overhangs swing
+  // across together (the bay's first bending, 6.40 Hz) at entry_sway at
+  // their ends, from their roots' yaw hinges.
+  if (settings.entry_sway > 0) {
+    const double rate = 2 * kPi * 6.40 * settings.entry_sway / (kBayLength / 2.0 - HoldHalfSpan());
+    d->qvel[m->jnt_dofadr[Id(m, mjOBJ_JOINT, "near0_w")]] = rate;
+    d->qvel[m->jnt_dofadr[Id(m, mjOBJ_JOINT, "far0_w")]] = -rate;
+  }
 
   const int s_neck = Id(m, mjOBJ_SITE, "neck_tip"), s_end = Id(m, mjOBJ_SITE, "end_face");
   const int s_far = Id(m, mjOBJ_SITE, "far_point"), s_seat = Id(m, mjOBJ_SITE, "saddle_b");
@@ -183,11 +212,24 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
   const int g_sl = Id(m, mjOBJ_GEOM, "saddle_b_l"), g_sr = Id(m, mjOBJ_GEOM, "saddle_b_r");
   const int e_clamp = Id(m, mjOBJ_EQUALITY, "clamp"), e_lock = Id(m, mjOBJ_EQUALITY, "roll_lock");
   const int j_roll = Id(m, mjOBJ_JOINT, "bay_roll"), j_tyre = Id(m, mjOBJ_JOINT, "tyre_roll");
+  // Task 146: the masts' along load cell, the carriage's accelerometer, the
+  // drive's heading (the accelerometer reads along it), the axes' joints.
+  const int a_mast_q = m->sensor_adr[Id(m, mjOBJ_SENSOR, "mast_y_q")];
+  const int a_mast_v = m->sensor_adr[Id(m, mjOBJ_SENSOR, "mast_y_v")];
+  const int a_acc = m->sensor_adr[Id(m, mjOBJ_SENSOR, "car_acc")];
+  const int j_mast_y = Id(m, mjOBJ_JOINT, "mast_y");
+  const double mast_k = m->jnt_stiffness[j_mast_y], mast_c = m->dof_damping[m->jnt_dofadr[j_mast_y]];
+  const int b_drive = Id(m, mjOBJ_BODY, "drive");
+  int q_axis[kAxes];
+  {
+    const char* names[kAxes] = {"car_y", "car_x", "car_z", "car_yaw", "car_pitch", "car_roll"};
+    for (int a = 0; a < kAxes; ++a) q_axis[a] = m->jnt_qposadr[Id(m, mjOBJ_JOINT, names[a])];
+  }
   const int a_neck = m->sensor_adr[Id(m, mjOBJ_SENSOR, "neck_pos")];
   const int a_quat = m->sensor_adr[Id(m, mjOBJ_SENSOR, "neck_quat")];
   const int a_seat = m->sensor_adr[Id(m, mjOBJ_SENSOR, "saddle_pos")];
-  const int a_pitch = m->sensor_adr[Id(m, mjOBJ_SENSOR, "portal_pitch")];
-  const int a_roll = m->sensor_adr[Id(m, mjOBJ_SENSOR, "portal_roll")];
+  const int a_pitch = m->sensor_adr[Id(m, mjOBJ_SENSOR, "rover_pitch")];
+  const int a_roll = m->sensor_adr[Id(m, mjOBJ_SENSOR, "rover_roll")];
   int a_q[kAxes], a_v[kAxes], a_f[kAxes];
   for (int a = 0; a < kAxes; ++a) {
     a_q[a] = m->sensor_adr[Id(m, mjOBJ_SENSOR, ("q" + std::to_string(a)).c_str())];
@@ -199,13 +241,15 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
     out.neck_tilt_deg = std::atan2(r[2][1], std::hypot(r[0][1], r[1][1])) / kDeg;
   }
 
-  std::mt19937 noise(0x5eed + static_cast<std::uint32_t>(std::abs(draw.portal_x) * 1e7));
+  std::mt19937 noise(0x5eed + static_cast<std::uint32_t>(std::abs(draw.rover_x) * 1e7));
   NormalDraw normal(0.0, 1.0);
-  std::mt19937 pin_noise(0x1a7c + static_cast<std::uint32_t>(std::abs(draw.portal_x) * 1e7));
+  std::mt19937 pin_noise(0x1a7c + static_cast<std::uint32_t>(std::abs(draw.rover_x) * 1e7));
   NormalDraw pin_normal(0.0, 1.0);  // run 119: its own, so that the other sensors read as without it
   const double pitch_arrival = d->sensordata[a_pitch], roll_arrival = d->sensordata[a_roll];
   ControlSettings cs;
   cs.carriage_height = ArrivalGripHeight(draw, settings.model);
+  const double grip_height = cs.carriage_height;
+  cs.shaper_modes = settings.shaper_modes;
   cs.shaped = settings.shaped;
   cs.stabilised = settings.stabilised;
   cs.entry_speed = settings.entry_speed;
@@ -230,7 +274,7 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
   cs.settle_window = settings.settle_window;
   cs.slide_accel = settings.slide_accel;
   cs.slide_decel = settings.slide_decel;
-  cs.slide_period = settings.slide_period;
+  cs.slide_period = settings.slide_period < 0 ? 1.0 / settings.shaper_modes.along_hz : settings.slide_period;
   PlacementController controller(cs);
   Latch latch(settings.latch_design, draw, settings.model.clearance, settings.model.lead_in);
   std::deque<std::pair<double, CameraFrame>> pending;
@@ -268,18 +312,18 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
   };
 
   // The side view's points (Y, Z) for a recording: the bays' bodies, the
-  // joint's sites, the saddles and the portal.
+  // joint's sites, the saddles and the rover.
   std::FILE* frames = settings.frames.empty() ? nullptr : std::fopen(settings.frames.c_str(), "w");
   std::vector<int> frame_bodies;
   for (int b = 1; b < m->nbody; ++b) {
     const std::string name = mj_id2name(m, mjOBJ_BODY, b);
     if (name.rfind("placed", 0) == 0 || name.rfind("near", 0) == 0 || name.rfind("far", 0) == 0 ||
-        name == "bay" || name == "portal")
+        name == "bay" || name == "rover")
       frame_bodies.push_back(b);
   }
   const int frame_sites[] = {s_end, s_shoulder, s_neck, s_far, s_seat, Id(m, mjOBJ_SITE, "saddle_a")};
   if (frames != nullptr) {
-    std::fprintf(frames, "t,phase,portal_pitch");
+    std::fprintf(frames, "t,phase,rover_pitch");
     for (int b : frame_bodies) {
       const char* name = mj_id2name(m, mjOBJ_BODY, b);
       std::fprintf(frames, ",%s_y,%s_z", name, name);
@@ -330,9 +374,18 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
       reading.v[a] = d->sensordata[a_v[a]];
       reading.f[a] = d->sensordata[a_f[a]] + kForceSigma * normal(noise);
     }
-    // The inclinometer: the portal's attitude since the arrival, sigma 0.01 mrad.
-    reading.portal_pitch = d->sensordata[a_pitch] - pitch_arrival + 1e-5 * normal(noise);
-    reading.portal_roll = d->sensordata[a_roll] - roll_arrival + 1e-5 * normal(noise);
+    // The inclinometer: the rover's attitude since the arrival, sigma 0.01 mrad.
+    reading.rover_pitch = d->sensordata[a_pitch] - pitch_arrival + 1e-5 * normal(noise);
+    reading.rover_roll = d->sensordata[a_roll] - roll_arrival + 1e-5 * normal(noise);
+    // The masts' along load cell (sigma 5 N, as the axes' force sensors) and
+    // the carriage's accelerometer along the rover (sigma 0.01 m/s^2, ours).
+    reading.along_force = -(mast_k * d->sensordata[a_mast_q] + mast_c * d->sensordata[a_mast_v]) +
+                          kForceSigma * normal(noise);
+    {
+      const double* acc = d->sensordata + a_acc;
+      const double* r = d->xmat + 9 * b_drive;  // the drive's frame: its Y column is the heading
+      reading.along_accel = acc[0] * r[1] + acc[1] * r[4] + acc[2] * r[7] + 0.01 * normal(noise);
+    }
     const auto ctrl = controller.Step(t, delivered, reading);
     if (controller.failed()) break;
     for (int a = 0; a < kAxes; ++a) d->ctrl[a] = ctrl[a];
@@ -347,7 +400,7 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
       d->eq_active[e_clamp] = 0;
       at_fastening = MeasureJoint(d, s_end, s_shoulder, s_neck);
       const double* f = d->actuator_force;
-      const double l = kHoldHalfSpan;
+      const double l = HoldHalfSpan();
       const double cradle[4] = {(f[1] + f[3] / l) / 2, (f[1] - f[3] / l) / 2,
                                 (f[2] - f[4] / l) / 2, (f[2] + f[4] / l) / 2};
       for (double c : cradle)
@@ -416,14 +469,21 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
     if (t_release < 0) {
       const double* f = d->actuator_force;
       const double* q = d->qpos;
-      const int y = m->jnt_qposadr[Id(m, mjOBJ_JOINT, "car_y")];
-      const double l = kHoldHalfSpan;
+      const double l = HoldHalfSpan();
       const double force[6] = {(f[1] + f[3] / l) / 2, (f[1] - f[3] / l) / 2,
                                (f[2] - f[4] / l) / 2, (f[2] + f[4] / l) / 2, f[0], f[5]};
-      const double qx = q[y + 1], qz = q[y + 2], qa = q[y + 3], qb = q[y + 4];
+      const double qx = q[q_axis[1]], qz = q[q_axis[2]], qa = q[q_axis[3]], qb = q[q_axis[4]];
+      // Task 146: the side-shifts from their centres, the masts' cradles as
+      // heights over the ground (the cradle's top, the tube's axis less its
+      // radius, on the rover's frame), the drive's travel, the roll.
       const double stroke[6] = {qx + l * std::cos(qb) * std::sin(qa),
-                                qx - l * std::cos(qb) * std::sin(qa), qz - l * std::sin(qb),
-                                qz + l * std::sin(qb), q[y], q[y + 5]};
+                                qx - l * std::cos(qb) * std::sin(qa),
+                                grip_height + qz - l * std::sin(qb) - kTubeRadius,
+                                grip_height + qz + l * std::sin(qb) - kTubeRadius, q[q_axis[0]],
+                                q[q_axis[5]]};
+      out.cradle_low[0] = std::min(out.cradle_low[0], stroke[2]);
+      out.cradle_low[1] = std::min(out.cradle_low[1], stroke[3]);
+      out.swivel = std::max(out.swivel, std::abs(qa));
       for (int k = 0; k < 6; ++k) {
         if (std::abs(force[k]) > out.peak_force[k]) {
           out.peak_force[k] = std::abs(force[k]);
@@ -545,10 +605,25 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
   }
   if (frames != nullptr) std::fclose(frames);
   out.phase_s = controller.phase_seconds();
-  out.seconds = t_release >= 0 ? t_release : d->time;
+  // Task 146: the clock stops with the cradles clear of the tube: P9, the
+  // clamp's opening and the masts' drop, after the release instant.
+  if (t_release >= 0) out.phase_s[8] = PlacementController::ReleaseSeconds();
+  out.seconds = t_release >= 0 ? t_release + out.phase_s[8] : d->time;
+  // R7 (task 146), run 123's form: P1 and P4 the camera's five frames
+  // (0.05 s) and its latency; P2, P5, P7's turn and P6's slide at the
+  // actuators' full limits (the controller's floor_seconds); P3 0 (123);
+  // P6's seat band at the axial limit, 0.012 s (123, der); P7's unload,
+  // 0.066 s at the seated pair's 2.53 Hz (123, der); P8 0 (the latch); P9
+  // as run (a clamp's time and a kinematic drop).
+  out.floor_s = controller.floor_seconds();
+  out.floor_s[0] = out.floor_s[3] = 0.05 + 0.020;
+  out.floor_s[2] = 0;
+  out.floor_s[5] += 0.012;
+  out.floor_s[6] += 0.066;
+  out.floor_s[8] = out.phase_s[8];
   if (hi_bay[0] > lo_bay[0])
     out.bay_residual_mm = 500 * std::max(hi_bay[0] - lo_bay[0], hi_bay[1] - lo_bay[1]);
-  if (hi_roll > lo_roll) out.portal_residual_mm = 500 * (hi_roll - lo_roll) * joint_height;
+  if (hi_roll > lo_roll) out.rover_residual_mm = 500 * (hi_roll - lo_roll) * joint_height;
   if (hi_pitch > lo_pitch) out.pitch_residual_mm = 500 * (hi_pitch - lo_pitch) * kBayLength / 2.0;
 
   // Gates.
@@ -573,10 +648,10 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
   return out;
 }
 
-double BayBendingHz() { return BayModeHz(false, false); }
+double BayBendingHz() { return BayModeHz(false, false, ModelSettings{}); }
 
-double BayModeHz(bool antisymmetric, bool world) {
-  ModelPtr model = Compile(PlacementXml(Draw{}, ModelSettings{}));
+double BayModeHz(bool antisymmetric, bool world, const ModelSettings& settings) {
+  ModelPtr model = Compile(PlacementXml(Draw{}, settings));
   if (!model) return 0;
   const mjModel* m = model.get();
   DataPtr data = MakeData(*m);
@@ -606,11 +681,8 @@ double BayModeHz(bool antisymmetric, bool world) {
   return CrossingHz(z, m->opt.timestep);
 }
 
-double PortalRollHz() { return PortalModeHz("tyre_roll"); }
-double PortalPitchHz() { return PortalModeHz("tyre_pitch"); }
-
-double PortalModeHz(const char* joint) {
-  ModelPtr model = Compile(PlacementXml(Draw{}, ModelSettings{}));
+double RoverModeHz(const char* joint, const ModelSettings& settings) {
+  ModelPtr model = Compile(PlacementXml(Draw{}, settings));
   if (!model) return 0;
   const mjModel* m = model.get();
   DataPtr data = MakeData(*m);
@@ -619,13 +691,13 @@ double PortalModeHz(const char* joint) {
   const int j = m->jnt_dofadr[Id(m, mjOBJ_JOINT, joint)];
   const int q = m->jnt_qposadr[Id(m, mjOBJ_JOINT, joint)];
   d->qvel[j] = 0.02;
-  std::vector<double> roll;
+  std::vector<double> x;
   const int steps = static_cast<int>(3.0 / m->opt.timestep);
   for (int i = 0; i < steps; ++i) {
     mj_step(m, d);
-    roll.push_back(d->qpos[q]);
+    x.push_back(d->qpos[q]);
   }
-  return CrossingHz(roll, m->opt.timestep);
+  return CrossingHz(x, m->opt.timestep);
 }
 
 }  // namespace cell::field_placement

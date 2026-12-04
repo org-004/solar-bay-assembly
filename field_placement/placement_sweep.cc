@@ -1,3 +1,7 @@
+// Task 146: on the rover beneath the modules (placement_model.h); --tyre-k
+// 150|300|500 (kN/m per wheel; run 128's zeta and the shapers' table follow),
+// --tyre-zeta Z, --pile-top M, --entry-sway MM; --baseline and --sweep print
+// the measure with and without the entry and the limits as % used.
 // Run 104's placement figures, as changed by runs 108 and 117: R1 (the joint
 // alone), R2 (the model's modes), R4 (the baseline placement, its seconds per
 // phase beside run 108's baseline and run 100's floor) and the sweeps over
@@ -33,7 +37,8 @@
 // faster and within 8 % of it at the seat), seed 1, 4 threads. Run 108's
 // controller: --no-pitch-y --pre-seat-zone 3 --seat-zone 0.7 --all-axes-shaped
 // --lower-modes 3 --approach-modes 3. Mode masks: 1 the bay, 2 the overhangs,
-// 4 the portal's roll, 8 its pitch. The draws are SampleDraw(seed, 0..N-1);
+// 4 the rover's roll and sway across, 8 its pitch and surge along, 16 the
+// bay's yaw on the masts, 32 the rover's bounce. The draws are SampleDraw(seed, 0..N-1);
 // the output does not depend on the thread count (each draw is its own
 // simulation). Exit 0, or 2 on a wrong argument.
 #include <algorithm>
@@ -48,7 +53,9 @@
 #include <vector>
 
 #include "field_placement/joint_capture.h"
+#include "field_placement/joint_model.h"
 #include "field_placement/placement_run.h"
+#include "field_placement/rover_machine.h"
 
 namespace fp = cell::field_placement;
 
@@ -78,13 +85,49 @@ int R1() {
   return 0;
 }
 
+// Task 146: the rover's modes on its tyres at 150 / 300 / 500 kN/m (run
+// 128's zeta), each from the ring-down of the joint it is pushed on.
 int Modes() {
-  std::printf("R2: modes from ring-downs (Hz)\n");
-  std::printf("bay first bending, clamped at hold_3/hold_7: %.3f (target 6.40 +-10%%)\n", fp::BayBendingHz());
-  std::printf("portal roll on tyres with the bay: %.3f (shaped at 1.54; run 100 1.78)\n", fp::PortalRollHz());
-  std::printf("portal pitch on tyres with the bay: %.3f (shaped at 2.66)\n", fp::PortalPitchHz());
-  std::printf("portal bounce on tyres with the bay: %.3f\n", fp::PortalModeHz("tyre_z"));
-  std::printf("overhangs opposite, relative to the span: %.3f (shaped at 3.13)\n", fp::BayModeHz(true, false));
+  std::printf("R4 (task 146): modes from ring-downs (Hz), the rover beneath the modules with the bay\n");
+  std::printf("%-58s %9s %9s %9s\n", "mode (joint pushed)", "150kN/m", "300kN/m", "500kN/m");
+  struct Row {
+    const char* what;
+    const char* joint;
+  };
+  const Row rows[] = {{"rover roll and sway across (tyre_roll)", "tyre_roll"},
+                      {"rover sway across (tyre_x)", "tyre_x"},
+                      {"rover pitch (tyre_pitch)", "tyre_pitch"},
+                      {"rover surge along (tyre_y)", "tyre_y"},
+                      {"rover bounce (tyre_z)", "tyre_z"},
+                      {"rover yaw (tyre_yaw)", "tyre_yaw"},
+                      {"bay across on the masts (mast_x)", "mast_x"},
+                      {"bay along on the masts (mast_y)", "mast_y"},
+                      {"bay yaw on the masts (mast_yaw)", "mast_yaw"}};
+  const double ks[3] = {150e3, 300e3, 500e3};
+  for (const Row& row : rows) {
+    std::printf("%-58s", row.what);
+    for (double k : ks) {
+      fp::ModelSettings ms;
+      ms.tyre_stiffness = k;
+      ms.tyre_zeta = fp::TyreZetaFor(k);
+      std::printf(" %9.3f", fp::RoverModeHz(row.joint, ms));
+    }
+    std::printf("\n");
+  }
+  const char* bay_rows[3] = {"bay first bending, relative to its span (overhangs together)",
+                             "overhangs opposite, relative to the span", "overhangs opposite, in the world"};
+  for (int r = 0; r < 3; ++r) {
+    std::printf("%-58s", bay_rows[r]);
+    for (double k : ks) {
+      fp::ModelSettings ms;
+      ms.tyre_stiffness = k;
+      ms.tyre_zeta = fp::TyreZetaFor(k);
+      std::printf(" %9.3f", fp::BayModeHz(r > 0, r == 2, ms));
+    }
+    std::printf("\n");
+  }
+  std::printf("(run 160, 12-DOF: across 0.96 / 1.27 / 1.50, along 2.20 / 3.05 / 3.82, bounce 3.94 at 300; "
+              "run 099: bay 6.40)\n");
   return 0;
 }
 
@@ -112,9 +155,9 @@ void PrintPlacement(const char* label, const fp::Placement& p) {
               p.face_gap_mm, p.hole_spread_mm, p.joint_tilt_deg, p.roll_error_deg);
   std::printf("  far point to seat %.1f mm, saddle carries %.2f of the bay, neck tilt at arrival %.2f deg\n",
               p.far_error_mm, p.saddle_share, p.neck_tilt_deg);
-  std::printf("  residual after P2: bay %.3f mm, portal roll %.3f mm, portal pitch %.3f mm at the joint;"
+  std::printf("  residual after P2: bay %.3f mm, rover roll %.3f mm, rover pitch %.3f mm at the joint;"
               " penetration %.3f mm (limit c/4) in P%d.%d\n",
-              p.bay_residual_mm, p.portal_residual_mm, p.pitch_residual_mm, p.penetration_mm,
+              p.bay_residual_mm, p.rover_residual_mm, p.pitch_residual_mm, p.penetration_mm,
               p.penetration_stage / 10, p.penetration_stage % 10);
   std::printf("  net axial joint force max %.0f N (limit %.0f) in P%d.%d; in P6 (the seat) %.0f N in P%d.%d\n",
               p.peak_axial_n, fp::kInsertForce, p.peak_axial_stage / 10, p.peak_axial_stage % 10, p.peak_seat_n,
@@ -130,8 +173,12 @@ void PrintPlacement(const char* label, const fp::Placement& p) {
               p.peak_stage[0] / 10, p.peak_stage[0] % 10, p.peak_stage[1] / 10, p.peak_stage[1] % 10,
               p.peak_stage[2] / 10, p.peak_stage[2] % 10, p.peak_stage[3] / 10, p.peak_stage[3] % 10,
               p.peak_stage[4] / 10, p.peak_stage[4] % 10, p.peak_stage[5] / 10, p.peak_stage[5] % 10);
-  std::printf("  stroke X3 %.3f X7 %.3f Z3 %.3f Z7 %.3f Y %.3f m, roll %.2f deg\n", p.stroke[0],
-              p.stroke[1], p.stroke[2], p.stroke[3], p.stroke[4], p.stroke[5] * 57.29577951308232);
+  std::printf("  side-shift X3 %.3f X7 %.3f m (limit %.3f); cradle height Z3 %.3f-%.3f Z7 %.3f-%.3f m (range "
+              "%.3f-%.3f); drive %.3f m (axial travel %.2f); roll %.2f deg (limit %.1f); swivel %.2f deg (limit 2)\n",
+              p.stroke[0], p.stroke[1], fp::Rover().side_shift, p.cradle_low[0], p.stroke[2], p.cradle_low[1],
+              p.stroke[3], fp::Rover().axis_min - 0.062, fp::Rover().axis_max - 0.062, p.stroke[4],
+              fp::Rover().axial_travel, p.stroke[5] * 57.29577951308232, fp::Rover().roll_max * 57.29577951308232,
+              p.swivel * 57.29577951308232);
   PrintLatch(p);
 }
 
@@ -171,35 +218,83 @@ int SeatScan(fp::RunSettings rs, const fp::Draw& draw) {
   return 0;
 }
 
+// Task 146: each limit of the model and the peak against it (largest over
+// the placements given), as a percentage, the tightest first.
+void PrintMargins(const std::vector<fp::Placement>& out) {
+  struct Margin {
+    std::string what;
+    double value, limit;
+    int draw;
+  };
+  std::vector<Margin> rows;
+  auto add = [&](const std::string& what, double limit, auto get) {
+    Margin m{what, -1e9, limit, 0};
+    for (size_t i = 0; i < out.size(); ++i) {
+      const double v = get(out[i]);
+      if (v > m.value) {
+        m.value = v;
+        m.draw = static_cast<int>(i);
+      }
+    }
+    rows.push_back(m);
+  };
+  const fp::RoverMachine& r = fp::Rover();
+  const double deg = 57.29577951308232;
+  add("net axial joint force (N)", fp::kInsertForce, [](const fp::Placement& p) { return p.peak_axial_n; });
+  add("cradle X3 force (N)", 3000.0, [](const fp::Placement& p) { return p.peak_force[0]; });
+  add("cradle X7 force (N)", 3000.0, [](const fp::Placement& p) { return p.peak_force[1]; });
+  add("cradle Z3 force (N)", 3000.0, [](const fp::Placement& p) { return p.peak_force[2]; });
+  add("cradle Z7 force (N)", 3000.0, [](const fp::Placement& p) { return p.peak_force[3]; });
+  add("drive force (N)", fp::kDriveForce, [](const fp::Placement& p) { return p.peak_force[4]; });
+  add("roll bearing torque (N m)", 1500.0, [](const fp::Placement& p) { return p.peak_force[5]; });
+  add("side-shift X3 (m)", r.side_shift, [](const fp::Placement& p) { return p.stroke[0]; });
+  add("side-shift X7 (m)", r.side_shift, [](const fp::Placement& p) { return p.stroke[1]; });
+  add("cradle Z3 height over its top (m)", r.axis_max - fp::kTubeRadius,
+      [](const fp::Placement& p) { return p.stroke[2]; });
+  add("cradle Z7 height over its top (m)", r.axis_max - fp::kTubeRadius,
+      [](const fp::Placement& p) { return p.stroke[3]; });
+  // The bottom of the masts' range as a use of it: limit / height (100 % at the bottom).
+  add("cradle lowest, bottom / height (%)", 100.0, [&](const fp::Placement& p) {
+    return 100.0 * (r.axis_min - fp::kTubeRadius) / std::min(p.cradle_low[0], p.cradle_low[1]);
+  });
+  add("drive travel (m)", r.axial_travel, [](const fp::Placement& p) { return std::abs(p.stroke[4]); });
+  add("roll (deg)", r.roll_max * deg, [&](const fp::Placement& p) { return p.stroke[5] * deg; });
+  add("swivel (deg)", fp::kSwivelMax * deg, [&](const fp::Placement& p) { return p.swivel * deg; });
+  std::sort(rows.begin(), rows.end(),
+            [](const Margin& a, const Margin& b) { return a.value / a.limit > b.value / b.limit; });
+  std::printf("%-38s %10s %10s %7s %s\n", "limit (tightest first)", "peak", "limit", "% used", "draw");
+  for (const Margin& m : rows)
+    std::printf("%-38s %10.4g %10.4g %7.1f %d\n", m.what.c_str(), m.value, m.limit, 100.0 * m.value / m.limit,
+                m.draw);
+}
+
 int Baseline(const fp::RunSettings& rs, const fp::Draw& draw) {
   const fp::Placement p = fp::RunPlacement(draw, rs);
-  PrintPlacement(rs.latch ? "R4 baseline (zero errors, c 1 mm, 3 mm lead-in, shaped, latch)"
-                          : "R4 baseline (zero errors, c 1 mm, 3 mm lead-in, shaped, roll lock)", p);
-  // Run 119: the same without the latch (run 117's roll lock), beside it.
-  fp::RunSettings plain = rs;
-  plain.latch = false;
-  plain.trace = false;
-  plain.frames.clear();
-  const fp::Placement q = rs.latch ? fp::RunPlacement(draw, plain) : p;
-  const double rest = p.phase_s[0] + p.phase_s[3] + p.phase_s[4] + p.phase_s[7] + p.phase_s[8];
-  // Run 108's baseline (41986be) and run 100's floor terms, per phase.
-  const double run108[9] = {0.060, 0.580, 1.079, 0.060, 0.000, 1.725, 1.406, 0.000, 0.000};
-  const char* what[9] = {"sense", "coarse", "settle", "verify", "fine", "insert", "lower and unload",
-                         "fasten (latch: the check; else the roll lock)", "release"};
-  std::printf("%-6s %-10s %-10s %-10s %-10s %s\n", "phase", "this_s", "no_latch_s", "run108_s", "run100_s", "what");
-  for (int i = 0; i < 9; ++i)
-    std::printf("P%-5d %-10.3f %-10.3f %-10.3f %-10s %s\n", i + 1, p.phase_s[i], q.phase_s[i], run108[i], "",
-                what[i]);
-  std::printf("%-6s %-10.3f %-10.3f %-10.3f %-10s %s\n", "total", p.seconds, q.seconds, 4.912, "",
-              q.counts ? "" : q.gate.c_str());
-  std::printf("%-6s %-10.3f %-10.3f %-10.3f\n", "P2", p.phase_s[1], run108[1], 1.11);
-  std::printf("%-6s %-10.3f %-10.3f %-10.3f\n", "P3", p.phase_s[2], run108[2], 0.359);
-  std::printf("%-6s %-10.3f %-10.3f %-10.3f\n", "P6", p.phase_s[5], run108[5], 0.447);
-  std::printf("%-6s %-10.3f %-10.3f %-10.3f\n", "P7", p.phase_s[6], run108[6], 0.200);
-  std::printf("%-6s %-10.3f %-10.3f %-10.3f\n", "P6+P7", p.phase_s[5] + p.phase_s[6], run108[5] + run108[6],
-              0.647);
-  std::printf("%-6s %-10.3f %-10.3f %-10.3f %s\n", "rest", rest, 0.120, 0.481, "P1+P4+P5+P8+P9");
-  std::printf("%-6s %-10.3f %-10.3f %-10.3f\n", "total", p.seconds, 4.912, 2.60);
+  std::printf("tyres %.0f kN/m per wheel, zeta %.2f; pile top %.2f m\n", rs.model.tyre_stiffness / 1e3,
+              rs.model.tyre_zeta, rs.model.pile_top);
+  PrintPlacement(rs.latch ? "R3 baseline on the rover (zero errors, c 1 mm, 3 mm lead-in, shaped, latch)"
+                          : "R3 baseline on the rover (zero errors, c 1 mm, 3 mm lead-in, shaped, roll lock)", p);
+  // Run 127's portal baseline (b9927f6) per phase, beside it.
+  const double run127[9] = {0.060, 0.580, 0.0, 0.0, 0.0, 0.832, 1.352, 0.0, 0.0};
+  const char* what[9] = {"sense", "align (coarse)", "settle", "verify", "fine", "engage: drive in and seat",
+                         "lower onto the saddles and unload", "fasten (the latch's check)",
+                         "release: clamp open, masts drop clear"};
+  std::printf("%-6s %-10s %-9s %-12s %s\n", "phase", "this_s", "floor_s", "portal127_s", "what");
+  double floor = 0;
+  for (int i = 0; i < 9; ++i) {
+    floor += p.floor_s[i];
+    std::printf("P%-5d %-10.3f %-9.3f %-12s %s\n", i + 1, p.phase_s[i], p.floor_s[i],
+                run127[i] > 0 ? std::to_string(run127[i]).substr(0, 5).c_str() : "", what[i]);
+  }
+  std::printf("%-6s %-10.3f %-9.3f %-12.3f %s\n", "total", p.seconds, floor, 3.535,
+              "hand-over to release (the portal: arrival to release, P9 instant)");
+  std::printf("%-6s %-10.3f %-9.3f %-12s %s\n", "entry", fp::kEntrySeconds, fp::kEntrySeconds, "",
+              "run 161's path at 90 deg/s, lowering overlapped (162), replayed");
+  std::printf("%-6s %-10.3f %-9.3f %-12s %s\n", "TOTAL", fp::kEntrySeconds + p.seconds, fp::kEntrySeconds + floor, "",
+              "seconds per bay placed: stopped in the aisle to release");
+  std::printf("(floor_s: run 123's form, each phase's moves at the actuators' full limits, unshaped and unsettled; "
+              "see placement_run.cc)\n");
+  PrintMargins({p});
   return p.counts ? 0 : 1;
 }
 
@@ -285,7 +380,7 @@ int Sweep(int n, unsigned seed, const fp::RunSettings& rs, int threads, bool eac
     const fp::Placement& p = out[i];
     sec_all.push_back(p.seconds);
     bay_res.push_back(p.bay_residual_mm);
-    portal_res.push_back(p.portal_residual_mm);
+    portal_res.push_back(p.rover_residual_mm);
     pitch_res.push_back(p.pitch_residual_mm);
     if (p.penetration_mm > pen) {
       pen = p.penetration_mm;
@@ -310,14 +405,15 @@ int Sweep(int n, unsigned seed, const fp::RunSettings& rs, int threads, bool eac
       ++gates[p.gate];
     }
     if (each) {
-      std::printf("draw %d: %s %.3f s gate '%s' bay %.3f portal %.3f mm, axial %.0f N P%d at %.1f mm, "
+      std::printf("draw %d: %s %.3f s gate '%s' bay %.3f rover %.3f mm, axial %.0f N P%d at %.1f mm, "
                   "Z %.0f %.0f N; P1-P7",
                   i, p.counts ? "counts" : "fails", p.seconds, p.gate.c_str(), p.bay_residual_mm,
-                  p.portal_residual_mm, p.peak_axial_n, p.peak_axial_stage, p.peak_axial_gap_mm,
+                  p.rover_residual_mm, p.peak_axial_n, p.peak_axial_stage, p.peak_axial_gap_mm,
                   p.peak_force[2], p.peak_force[3]);
       for (int k = 0; k < 7; ++k) std::printf(" %.3f", p.phase_s[k]);
-      std::printf("; lead %.0f N at %.1f mm, catch %.0f N at %.1f mm, tip clear %.2f mm\n", p.peak_lead_n,
-                  p.peak_lead_gap_mm, p.peak_catch_n, p.peak_catch_gap_mm, p.tip_clear_mm);
+      std::printf("; lead %.0f N at %.1f mm, catch %.0f N at %.1f mm, tip clear %.2f mm %.2f mm off; seat %.0f N\n",
+                  p.peak_lead_n, p.peak_lead_gap_mm, p.peak_catch_n, p.peak_catch_gap_mm, p.tip_clear_mm,
+                  p.tip_clear_offset_mm, p.peak_seat_n);
     }
   }
   std::printf("sweep: seed %u, draws %d, c %.1f mm, lead-in %.1f mm, %s moves, %s\n", seed, n,
@@ -327,9 +423,23 @@ int Sweep(int n, unsigned seed, const fp::RunSettings& rs, int threads, bool eac
   std::printf("seconds per bay placed (arrival to release; %s): median %.3f p95 %.3f max %.3f\n",
               rs.latch ? "the latch fastens, simulated" : "+2.0 s rivet not simulated",
               Quantile(sec, 0.5), Quantile(sec, 0.95), sec.empty() ? 0 : *std::max_element(sec.begin(), sec.end()));
+  std::printf("seconds per bay placed with the entry (+%.2f s, stopped in the aisle to release): median %.3f "
+              "p95 %.3f max %.3f\n",
+              fp::kEntrySeconds, Quantile(sec, 0.5) + fp::kEntrySeconds, Quantile(sec, 0.95) + fp::kEntrySeconds,
+              sec.empty() ? 0 : *std::max_element(sec.begin(), sec.end()) + fp::kEntrySeconds);
   std::printf("settle P3 of counted: median %.3f p95 %.3f s\n", Quantile(p3, 0.5), Quantile(p3, 0.95));
+  {  // Task 146: each phase over the counted draws.
+    std::printf("%-6s %-9s %-9s %-9s\n", "phase", "median_s", "p95_s", "max_s");
+    for (int k = 0; k < fp::kPhases; ++k) {
+      std::vector<double> ph;
+      for (const fp::Placement& p : out)
+        if (p.counts) ph.push_back(p.phase_s[k]);
+      std::printf("P%-5d %-9.3f %-9.3f %-9.3f\n", k + 1, Quantile(ph, 0.5), Quantile(ph, 0.95),
+                  ph.empty() ? 0 : *std::max_element(ph.begin(), ph.end()));
+    }
+  }
   std::printf("residual vibration at the joint, 0.5 s after P2's command (all draws): bay median %.3f p95 %.3f mm; "
-              "portal roll median %.3f p95 %.3f mm; portal pitch median %.3f p95 %.3f mm\n",
+              "rover roll median %.3f p95 %.3f mm; rover pitch median %.3f p95 %.3f mm\n",
               Quantile(bay_res, 0.5), Quantile(bay_res, 0.95), Quantile(portal_res, 0.5), Quantile(portal_res, 0.95),
               Quantile(pitch_res, 0.5), Quantile(pitch_res, 0.95));
   std::printf("joint (counted): tilt median %.3f max %.3f deg; hole spread 90 deg from contact median %.3f max %.3f mm; "
@@ -371,7 +481,9 @@ int Sweep(int n, unsigned seed, const fp::RunSettings& rs, int threads, bool eac
                 *std::max_element(stroke[k].begin(), stroke[k].end()), Quantile(force[k], 0.99),
                 *std::max_element(force[k].begin(), force[k].end()), out[force_draw[k]].peak_stage[k] / 10,
                 out[force_draw[k]].peak_stage[k] % 10, force_draw[k]);
-  std::printf("(stroke in m, roll in rad; force in N, roll in N m; X3/Z3 the cradle at hold_3)\n");
+  std::printf("(stroke in m: X side-shift, Z the cradle's highest top over the ground, Y the drive's travel; "
+              "roll in rad; force in N, roll in N m; X3/Z3 the cradle at hold_3)\n");
+  PrintMargins(out);
   if (rs.latch) LatchSummary(out, rs.latch_design);
   for (const auto& [gate, count] : gates) std::printf("failed at '%s': %d\n", gate.c_str(), count);
   if (!gates.empty()) {
@@ -461,6 +573,14 @@ int main(int argc, char** argv) {
     else if (a == "--slide-decel" && more) rs.slide_decel = RealArg(args[++i]);
     else if (a == "--slide-period" && more) rs.slide_period = RealArg(args[++i]);
     else if (a == "--frames" && more) rs.frames = args[++i];
+    else if (a == "--tyre-k" && more) {  // task 146: kN/m per wheel; zeta and shapers follow (128)
+      rs.model.tyre_stiffness = RealArg(args[++i]) * 1e3;
+      rs.model.tyre_zeta = fp::TyreZetaFor(rs.model.tyre_stiffness);
+      rs.shaper_modes = fp::ShaperModesFor(rs.model.tyre_stiffness);
+    }
+    else if (a == "--tyre-zeta" && more) rs.model.tyre_zeta = RealArg(args[++i]);
+    else if (a == "--pile-top" && more) rs.model.pile_top = RealArg(args[++i]);
+    else if (a == "--entry-sway" && more) rs.entry_sway = RealArg(args[++i]) / 1e3;
     else {
       std::fprintf(stderr, "placement_sweep: unknown argument %s\n", a.c_str());
       return 2;

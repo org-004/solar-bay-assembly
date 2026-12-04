@@ -18,8 +18,14 @@ constexpr double kGravity = 9.81;
 constexpr double kMassPerMetre = kBayMass / kBayLength;  // 38.65 kg/m
 constexpr double kRollInertiaPerMetre = 13.0;  // nine modules 2.382 wide (ours)
 constexpr double kStructuralZeta = 0.02;       // bay bending (ours)
-constexpr double kTyreZeta = 0.05;             // (ours)
-constexpr double kCarriageMass[kAxes] = {100, 50, 50, 10, 10, 10};  // (ours)
+// The cradles' axes' moving masses (ours; axis 0, the drive, is the wheels).
+constexpr double kCarriageMass[kAxes] = {kWheelMass, 50, 50, 10, 10, 10};
+// Everything above the tyres: the body, the masts' tops, the carriage, the bay.
+double AboveTyres() {
+  double m = Rover().mass + kMastTopMass + kBayMass;
+  for (int a = 1; a < kAxes; ++a) m += kCarriageMass[a];
+  return m;
+}
 
 std::string Fmt(const char* format, ...) {
   va_list args;
@@ -98,17 +104,22 @@ std::string Saddle(const std::string& name, Vec3 seat) {
 }  // namespace
 
 AxisServo ServoOf(int axis) {
-  const double lever = 2.0 * kHoldHalfSpan * kHoldHalfSpan;  // two cradles at +-2.288
+  const double l = HoldHalfSpan();
+  const double lever = 2.0 * l * l;  // two cradles at +-l
   const double bay_turn = kBayMass * kBayLength * kBayLength / 12.0;
   switch (axis) {
-    case 0: return {4e6, 6e4, 2500, kBayMass + 230};
+    case 0: return {4e6, 6e4, kDriveForce, AboveTyres() + kWheelMass};
     case 1: return {4e6, 6e4, 6000, kBayMass + 130};
     case 2: return {4e6, 6e4, 6000, kBayMass + 80};
     case 3:
-    case 4: return {4e6 * lever, 6e4 * lever, 3000 * 2 * kHoldHalfSpan, bay_turn};
+    case 4: return {4e6 * lever, 6e4 * lever, 3000 * 2 * l, bay_turn};
     default: return {2e5, 4e3, 1500, kRollInertiaPerMetre * kBayLength + kBayMass * 0.0106};
   }
 }
+
+double DriveAccel() { return std::min(Rover().accel_travel, 0.5 * kDriveForce / ServoOf(0).inertia); }
+
+double HeldAlongMass() { return AboveTyres() - Rover().mass; }
 
 double ArrivalGripHeight(const Draw& draw, const ModelSettings& settings) {
   return settings.pile_top + kSeatAboveTop + kArrivalRise +
@@ -180,67 +191,102 @@ std::string PlacementXml(const Draw& draw, const ModelSettings& settings) {
   xml += "</body>\n";
   for (int i = 0; i < kPlacedLinks; ++i) xml += "</body>\n";
 
-  // The portal and its carriage: the bay's centre over the portal's origin.
-  const Mat3 portal_rot = Rz(draw.heading) * Rx(draw.pitch);
+  // The rover (see the header): the bay's centre over its origin.
+  const RoverMachine& rover = Rover();
+  const double l = HoldHalfSpan();
+  const Mat3 rover_rot = Rz(draw.heading) * Rx(draw.pitch);
   const double centre_y = kNeckLength + kArrivalGap + kBayLength / 2.0;
-  const Vec3 portal_pos{draw.portal_x, centre_y + draw.portal_y, 0.0};
+  const Vec3 rover_pos{draw.rover_x, centre_y + draw.rover_y, 0.0};
   const double grip_h = ArrivalGripHeight(draw, settings);
-  const double held_mass = kPortalMass + kBayMass;
-  const double k_z = 4 * kTyreStiffness;
-  const double k_roll = k_z * kTrackHalf * kTrackHalf;
-  const double k_pitch = k_z * kWheelbaseHalf * kWheelbaseHalf;
-  const double box_pitch =
-      kPortalMass * (kPortalLength * kPortalLength + kPortalHeight * kPortalHeight) / 12.0;
-  const double box_roll =
-      kPortalMass * (kPortalWidth * kPortalWidth + kPortalHeight * kPortalHeight) / 12.0;
-  const double box_yaw =
-      kPortalMass * (kPortalLength * kPortalLength + kPortalWidth * kPortalWidth) / 12.0;
-  const double i_roll = box_roll + kPortalMass * kPortalCg * kPortalCg + 1500;
-  const double i_pitch = box_pitch + kPortalMass * kPortalCg * kPortalCg + 5000;
-  xml += Fmt("<body name=\"portal\" pos=\"%.6f %.6f 0\" quat=\"%s\">\n", portal_pos.x,
-             portal_pos.y, QuatText(portal_rot).c_str());
-  xml += Fmt("<joint name=\"tyre_z\" type=\"slide\" axis=\"0 0 1\" stiffness=\"%.1f\" "
-             "springref=\"%.6f\" damping=\"%.1f\"/>\n",
-             k_z, held_mass * kGravity / k_z, 2 * kTyreZeta * std::sqrt(k_z * held_mass));
-  xml += Fmt("<joint name=\"tyre_roll\" type=\"hinge\" axis=\"0 1 0\" stiffness=\"%.1f\" "
-             "damping=\"%.1f\"/>\n",
-             k_roll, 2 * kTyreZeta * std::sqrt(k_roll * i_roll));
-  xml += Fmt("<joint name=\"tyre_pitch\" type=\"hinge\" axis=\"1 0 0\" stiffness=\"%.1f\" "
-             "damping=\"%.1f\"/>\n",
-             k_pitch, 2 * kTyreZeta * std::sqrt(k_pitch * i_pitch));
-  xml += Fmt("<inertial pos=\"0 0 %.3f\" mass=\"%.1f\" diaginertia=\"%.0f %.0f %.0f\"/>\n",
-             kPortalCg, kPortalMass, box_pitch, box_roll, box_yaw);
+  const double above = AboveTyres();
+  const double k_tyre = settings.tyre_stiffness, zeta = settings.tyre_zeta;
+  const double half_track = rover.track / 2.0, half_base = rover.wheelbase / 2.0;
+  const double body_h = rover.height - rover.ground_clearance;
+  const double body_cg = rover.ground_clearance + body_h / 2.0;
+  const double m_body = rover.mass;
+  const double box_pitch = m_body * (rover.length * rover.length + body_h * body_h) / 12.0;
+  const double box_roll = m_body * (rover.width * rover.width + body_h * body_h) / 12.0;
+  const double box_yaw = m_body * (rover.length * rover.length + rover.width * rover.width) / 12.0;
+  const double held = above - m_body;  // the masts' tops, the carriage and the bay
+  const double bay_turn = kBayMass * kBayLength * kBayLength / 12.0;
+  const double held_h = grip_h + kBayCgHeight;
+  // Inertias about the tyres' ground pivot, for the springs' damping.
+  const double i_roll = box_roll + m_body * body_cg * body_cg + held * held_h * held_h +
+                        kRollInertiaPerMetre * kBayLength;
+  const double i_pitch = box_pitch + m_body * body_cg * body_cg + held * held_h * held_h + bay_turn;
+  const double i_yaw = box_yaw + bay_turn;
+  struct Spring {
+    const char* name;
+    const char* type;
+    const char* axis;
+    double k, inertia;
+  };
+  const double k_side = 4 * kTyreLateralRatio * k_tyre, k_along = 4 * kTyreAlongRatio * k_tyre;
+  const Spring tyres[] = {
+      {"tyre_x", "slide", "1 0 0", k_side, above},
+      {"tyre_y", "slide", "0 1 0", k_along, above},
+      {"tyre_z", "slide", "0 0 1", 4 * k_tyre, above},
+      {"tyre_yaw", "hinge", "0 0 1",
+       k_side * half_base * half_base + k_along * half_track * half_track, i_yaw},
+      {"tyre_roll", "hinge", "0 1 0", 4 * k_tyre * half_track * half_track, i_roll},
+      {"tyre_pitch", "hinge", "1 0 0", 4 * k_tyre * half_base * half_base, i_pitch}};
+  xml += Fmt("<body name=\"drive\" pos=\"%.6f %.6f 0\" quat=\"%s\">\n", rover_pos.x, rover_pos.y,
+             QuatText(rover_rot).c_str());
+  xml += Fmt("<joint name=\"car_y\" type=\"slide\" axis=\"0 1 0\"/>\n"
+             "<inertial pos=\"0 0 0.3\" mass=\"%.1f\" diaginertia=\"10 10 10\"/>\n"
+             "<body name=\"rover\">\n",
+             kWheelMass);
+  for (const Spring& sp : tyres) {
+    const bool z = std::string(sp.name) == "tyre_z";
+    xml += Fmt("<joint name=\"%s\" type=\"%s\" axis=\"%s\" stiffness=\"%.1f\"%s damping=\"%.1f\"/>\n",
+               sp.name, sp.type, sp.axis, sp.k,
+               z ? Fmt(" springref=\"%.6f\"", above * kGravity / sp.k).c_str() : "",
+               2 * zeta * std::sqrt(sp.k * sp.inertia));
+  }
+  xml += Fmt("<inertial pos=\"0 0 %.3f\" mass=\"%.1f\" diaginertia=\"%.0f %.0f %.0f\"/>\n", body_cg,
+             m_body, box_pitch, box_roll, box_yaw);
+  // The masts' compliance at the cradles' height (158, 160), then the axes.
+  const double k_mast_x = 2 * kMastLateralK, k_mast_yaw = 2 * kMastLateralK * l * l;
+  xml += Fmt("<body name=\"mast\" pos=\"0 0 %.6f\">\n", grip_h);
+  xml += Fmt("<joint name=\"mast_x\" type=\"slide\" axis=\"1 0 0\" stiffness=\"%.1f\" damping=\"%.1f\"/>\n"
+             "<joint name=\"mast_y\" type=\"slide\" axis=\"0 1 0\" stiffness=\"%.1f\" damping=\"%.1f\"/>\n"
+             "<joint name=\"mast_yaw\" type=\"hinge\" axis=\"0 0 1\" stiffness=\"%.1f\" damping=\"%.1f\"/>\n"
+             "<inertial pos=\"0 0 0\" mass=\"%.1f\" diaginertia=\"1 1 1\"/>\n",
+             k_mast_x, 2 * kMastZeta * std::sqrt(k_mast_x * held), kMastAlongK,
+             2 * kMastZeta * std::sqrt(kMastAlongK * held), k_mast_yaw,
+             2 * kMastZeta * std::sqrt(k_mast_yaw * bay_turn), kMastTopMass);
   const char* names[kAxes] = {"car_y", "car_x", "car_z", "car_yaw", "car_pitch", "car_roll"};
   const char* types[kAxes] = {"slide", "slide", "slide", "hinge", "hinge", "hinge"};
   const char* axes[kAxes] = {"0 1 0", "1 0 0", "0 0 1", "0 0 1", "1 0 0", "0 1 0"};
-  for (int a = 0; a < kAxes; ++a) {
-    xml += Fmt("<body name=\"%s\" pos=\"0 0 %.6f\" gravcomp=\"1\">\n<joint name=\"%s\" "
+  for (int a = 1; a < kAxes; ++a) {
+    xml += Fmt("<body name=\"%s\" gravcomp=\"1\">\n<joint name=\"%s\" "
                "type=\"%s\" axis=\"%s\" range=\"-1 1\" limited=\"false\"/>\n"
                "<inertial pos=\"0 0 0\" mass=\"%.1f\" diaginertia=\"1 1 1\"/>\n",
-               names[a], a == 0 ? grip_h : 0.0, names[a], types[a], axes[a], kCarriageMass[a]);
+               names[a], names[a], types[a], axes[a], kCarriageMass[a]);
   }
-  for (int a = 0; a < kAxes; ++a) xml += "</body>\n";
-  xml += "</body>\n";
+  xml += "<site name=\"car_site\" pos=\"0 0 0\" size=\"0.01\"/>\n";
+  for (int a = 1; a < kAxes; ++a) xml += "</body>\n";
+  xml += "</body>\n</body>\n</body>\n";
 
   // The new bay: its span's frame at the grip's place, then free.
-  const Vec3 grip = portal_pos + portal_rot * Vec3{0, 0, grip_h};
+  const Vec3 grip = rover_pos + rover_rot * Vec3{0, 0, grip_h};
   xml += Fmt("<body name=\"bay\" pos=\"%.6f %.6f %.6f\" quat=\"%s\">\n", grip.x, grip.y, grip.z,
-             QuatText(portal_rot).c_str());
+             QuatText(rover_rot).c_str());
   xml += "<joint name=\"bay_x\" type=\"slide\" axis=\"1 0 0\"/>\n"
          "<joint name=\"bay_y\" type=\"slide\" axis=\"0 1 0\"/>\n"
          "<joint name=\"bay_z\" type=\"slide\" axis=\"0 0 1\"/>\n"
          "<joint name=\"bay_yaw\" type=\"hinge\" axis=\"0 0 1\"/>\n"
          "<joint name=\"bay_pitch\" type=\"hinge\" axis=\"1 0 0\"/>\n"
          "<joint name=\"bay_roll\" type=\"hinge\" axis=\"0 1 0\"/>\n";
-  xml += LinkInertial(0.0, 2.0 * kHoldHalfSpan);
-  const double link = (kBayLength / 2.0 - kHoldHalfSpan) / kOverhangLinks;
+  xml += LinkInertial(0.0, 2.0 * l);
+  const double link = (kBayLength / 2.0 - l) / kOverhangLinks;
   for (int side = -1; side <= 1; side += 2) {
     const std::string tag = side < 0 ? "near" : "far";
     const int split = chain && side < 0 ? std::max(1, settings.axial_split) : 1;
     int open = 0;  // bodies to close
     for (int i = 0; i < kOverhangLinks; ++i) {
       xml += Fmt("<body name=\"%s%d\" pos=\"0 %.6f 0\">\n", tag.c_str(), i,
-                 i == 0 ? side * kHoldHalfSpan : side * link / split);
+                 i == 0 ? side * l : side * link / split);
       ++open;
       // Hencky chain: a link's spring spans one link, the clamp's half of one.
       xml += BendHinges(Fmt("%s%d", tag.c_str(), i), i == 0 ? link / 2.0 : link);
@@ -258,7 +304,7 @@ std::string PlacementXml(const Draw& draw, const ModelSettings& settings) {
             xml += LinkInertial(-e / 2.0, e);
           }
         } else if (i == 0) {
-          const double length = kBayLength / 2.0 - kHoldHalfSpan;
+          const double length = kBayLength / 2.0 - l;
           xml += AxialSlide("far_axial", length, kMassPerMetre * length);
         }
         if (side < 0) continue;
@@ -267,8 +313,8 @@ std::string PlacementXml(const Draw& draw, const ModelSettings& settings) {
         // The near overhang's axial compliance, EA over its length, as two
         // springs in series: at its root and under its last link (the end's
         // mass that meets the shoulder first).
-        const double k = 2.0 * kTubeEA / (kBayLength / 2.0 - kHoldHalfSpan);
-        const double mass = kMassPerMetre * (i == 0 ? kBayLength / 2.0 - kHoldHalfSpan : link);
+        const double k = 2.0 * kTubeEA / (kBayLength / 2.0 - l);
+        const double mass = kMassPerMetre * (i == 0 ? kBayLength / 2.0 - l : link);
         xml += Fmt("<joint name=\"near_axial%s\" type=\"slide\" axis=\"0 1 0\" stiffness=\"%.1f\" "
                    "damping=\"%.1f\"/>\n",
                    i == 0 ? "" : "_end", k, 2.0 * kAxialZeta * std::sqrt(k * mass));
@@ -280,7 +326,7 @@ std::string PlacementXml(const Draw& draw, const ModelSettings& settings) {
       xml += BoreGeomsXml("bore", face, "contype=\"2\" conaffinity=\"1\"");
       xml += Fmt("<site name=\"end_face\" pos=\"0 %.6f 0\" size=\"0.005\"/>\n", face);
     } else {
-      const double local = kBayLength / 2.0 - kSaddleBeforeEnd - (kHoldHalfSpan + 3 * link);
+      const double local = kBayLength / 2.0 - kSaddleBeforeEnd - (l + 3 * link);
       xml += Tube("far_tube", 0.0, link);
       xml += Fmt("<site name=\"far_point\" pos=\"0 %.6f 0\" size=\"0.005\"/>\n", local);
     }
@@ -307,8 +353,11 @@ std::string PlacementXml(const Draw& draw, const ModelSettings& settings) {
          "refname=\"far_point\"/>\n";
   for (int a = 0; a < kAxes; ++a) xml += Fmt("<jointpos name=\"q%d\" joint=\"%s\"/>\n", a, names[a]);
   for (int a = 0; a < kAxes; ++a) xml += Fmt("<jointvel name=\"v%d\" joint=\"%s\"/>\n", a, names[a]);
-  xml += "<jointpos name=\"portal_pitch\" joint=\"tyre_pitch\"/>\n"
-         "<jointpos name=\"portal_roll\" joint=\"tyre_roll\"/>\n";
+  xml += "<jointpos name=\"rover_pitch\" joint=\"tyre_pitch\"/>\n"
+         "<jointpos name=\"rover_roll\" joint=\"tyre_roll\"/>\n"
+         "<jointpos name=\"mast_y_q\" joint=\"mast_y\"/>\n"
+         "<jointvel name=\"mast_y_v\" joint=\"mast_y\"/>\n"
+         "<framelinacc name=\"car_acc\" objtype=\"site\" objname=\"car_site\"/>\n";
   for (int a = 0; a < kAxes; ++a) xml += Fmt("<actuatorfrc name=\"f%d\" actuator=\"a%d\"/>\n", a, a);
   xml += "</sensor>\n</mujoco>\n";
   return xml;
