@@ -1013,7 +1013,8 @@ TEST(Layouts, EveryModelCompiles) {
     ASSERT_TRUE(layout.has_value()) << error;
     LayoutState stowed;
     stowed.stowed = true;
-    for (const LayoutState& state : {LayoutState{}, Bay(10, 9), stowed}) {
+    for (const LayoutState& state :
+         {LayoutState{}, Bay(BayRails(*layout), BayModules(*layout)), stowed}) {
       ModelPtr model = LoadLayoutModel(*layout, state, ModelPaths::FromEnvironment(), &error);
       EXPECT_TRUE(model) << name << ": " << error;
       if (model) {

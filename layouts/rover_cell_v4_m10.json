@@ -1,0 +1,1565 @@
+{
+  "name": "rover_cell_v4_m10",
+  "title": "rover_cell_v4 with a bay of 10 modules (11 rails): the chosen layout's cell, its last stage taking the bay's count (run 141; not a version)",
+  "summary": "rover_cell_v4 (run 130, the chosen layout of direction rover-cell) unchanged but for the bay: bay_modules 10, so 11 rails, 40 pins, a tube of 11.760 m and the lists that name the bay's parts (the third stage's rails and modules, the order of module sets and the pin arms' points). Made by tools/r1_141/mk_variants.py to report what the owner's range of 8 to 10 modules a bay does to the chosen cell: which check rows fail and the floor.",
+  "small_arms_stand": "below",
+  "base": "rover_lane",
+  "bay_modules": 10,
+  "rover_lane": {
+    "end_frames": "taken_off",
+    "width_m": 3.8,
+    "width_lo_m": 3.775,
+    "width_hi_m": 3.8249999999999997,
+    "misalign_m": 0.025,
+    "note": "Both platforms alone while they work: end frames taken off, no post, side or roof. Set down 3.8 m apart, long sides parallel, 3.775 to 3.825 m, and platform b up to 25 mm either way along Y; nothing is fixed across the lane, which the rover drives along, open at both ends."
+  },
+  "margins": {
+    "clearance_m": 0.015,
+    "joint_margin_deg": 5.0,
+    "reason": "Clearance 0.015 m and joint margin 5 degrees, as rover_cell_v1 and the two-rack layouts. The tightest distance row at the rover's place is 0.0187 m (the pin tool's nose beside the next module's flange, as v1); with the portal at the corners of its position error (0.10 m across and along) the least is about 0.015 m, and the pin arms' carriages pass the portal's legs at 0.025 m (run 115, check_layout).",
+    "basis": "ours"
+  },
+  "tube": {
+    "axis_x": 0.0,
+    "axis_z": 1.85,
+    "plain_end_y": -2.474
+  },
+  "rover": {
+    "form": "portal",
+    "does": "The shared rover of interfaces/rover_envelope.json, form (b'): a straddle portal that drives along the lane over the arms on its floor, its crossbeams beyond the bay's ends. It takes a bare tube at the feeder beyond the +Y end on two C-arm cradles from its +X side that grip the lower half of stretches 3 and 7, holds it with its axis 1.85 m above the ground and its locating holes up while the bay is built on it, its roll locked at stretch 3, drives it from stage to stage, carries the finished bay out beyond the -Y end, lets it go at the drop-off and drives back empty along the lane.",
+    "figures": {
+      "lift_speed_m_s": {
+        "value": 0.1,
+        "basis": "ours",
+        "source": "Run 088 proposes no lift speed; ours. The layout's paths have no lift."
+      },
+      "holds_within_deg": {
+        "value": 0.2,
+        "basis": "provisional: run 088's proposal, row 11, held",
+        "source": "Run 088's report 'A rover envelope proposed for the owner' (2026-12-03), row 11; not a field of interfaces/rover_envelope.json (set by run 105), so still the layout's"
+      },
+      "resists_nm": {
+        "value": 150.0,
+        "basis": "provisional: run 088's proposal, row 11",
+        "source": "Run 088's report 'A rover envelope proposed for the owner' (2026-12-03), row 11; not a field of interfaces/rover_envelope.json (set by run 105), so still the layout's"
+      },
+      "position_error_across_m": {
+        "value": 0.1,
+        "basis": "provisional: run 088's proposal, row 17",
+        "source": "Run 088's report 'A rover envelope proposed for the owner' (2026-12-03), row 17; not a field of interfaces/rover_envelope.json (set by run 105), so still the layout's"
+      },
+      "position_error_along_m": {
+        "value": 0.1,
+        "basis": "provisional: run 088's proposal, row 17",
+        "source": "Run 088's report 'A rover envelope proposed for the owner' (2026-12-03), row 17; not a field of interfaces/rover_envelope.json (set by run 105), so still the layout's"
+      },
+      "heading_error_deg": {
+        "value": 1.0,
+        "basis": "provisional: run 088's proposal, row 18",
+        "source": "Run 088's report 'A rover envelope proposed for the owner' (2026-12-03), row 18; not a field of interfaces/rover_envelope.json (set by run 105), so still the layout's"
+      },
+      "grip_close_s": {
+        "value": 5.0,
+        "basis": "ours",
+        "source": "As the holder stands' clamp_s on the two-rack layouts; run 088 gives no grip time."
+      },
+      "grip_release_s": {
+        "value": 5.0,
+        "basis": "ours",
+        "source": "As the holder stands' release_s on the two-rack layouts."
+      },
+      "align_s": {
+        "value": 5.0,
+        "basis": "ours",
+        "source": "Settling at a place and locking the roll, as the holder stands' clamp_s; run 088 gives none."
+      },
+      "crossbeam_depth_m": {
+        "value": 0.2,
+        "basis": "ours",
+        "source": "interfaces/rover_envelope.json, length's basis: 2 x 0.20 m crossbeam depth is ours (run 105); the envelope's length 11.60 m then leaves 0.292 m between each crossbeam's inner face and the bay's end."
+      },
+      "side_member_bottom_m": {
+        "value": 0.15,
+        "basis": "ours",
+        "source": "Run 115: the portal's low side members between its legs (interfaces/rover_envelope.json, form); their height above the ground is not in the envelope."
+      },
+      "side_member_top_m": {
+        "value": 0.55,
+        "basis": "ours",
+        "source": "Run 115: as side_member_bottom_m, a member 0.40 m deep."
+      },
+      "c_arm_depth_m": {
+        "value": 0.1,
+        "basis": "ours",
+        "source": "Run 115: the C-arm under each cradle (interfaces/rover_envelope.json, form: C-arms from the +X side only), 0.10 m deep, its top at the saddle's underside."
+      }
+    },
+    "grips": [
+      3,
+      7
+    ],
+    "grip_length_m": 0.3,
+    "angle_pin_hold": 3,
+    "tube_in_path": [
+      [
+        0.0,
+        5.75,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "bay_out_path": [
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        -5.75,
+        0.0
+      ]
+    ],
+    "feeder": "a tube stand beyond the +Y end of the lane, where the tube's plain end lies 0.25 m beyond the platforms' +Y end",
+    "drop_off": "beyond the -Y end of the lane, where the bay's neck end lies 0.30 m beyond the platforms' -Y end",
+    "basis": "The envelope's figures as set (run 105, interfaces/rover_envelope.json, read there); position errors, roll lock and grip times as rover_cell_v1; the shape of its members ours.",
+    "source": "interfaces/rover_envelope.json and docs/rover-envelope.md (run 105); the cradles' saddle and cheeks as the two-rack layouts' holder stands (src/layout_rover.h)."
+  },
+  "arms": [
+    {
+      "name": "module_arm",
+      "model": "kr210_r2700_2",
+      "does": "Stands on platform b and reaches across the lane: takes each rail from the rail rack beyond platform b's +Y end and sets it on the tube (run 125: the modules are module_arm_a's). Base 1.95 m across from the tube's axis and 0.65 m below it, as rover_cell_v2.",
+      "base_pos": [
+        2.35,
+        0.0,
+        1.2
+      ],
+      "base_rpy_deg": [
+        0,
+        0,
+        90
+      ],
+      "track": {
+        "direction": [
+          0,
+          1,
+          0
+        ],
+        "lo": -2.37,
+        "hi": 2.37,
+        "speed": 1.5,
+        "accel": 1.5,
+        "mass_kg": 1600.0,
+        "beam": {
+          "name": "beam",
+          "size": [
+            0.86,
+            6.04,
+            0.78
+          ],
+          "pos": [
+            2.35,
+            0.0,
+            0.76
+          ]
+        },
+        "carriage": {
+          "name": "carriage",
+          "size": [
+            1.3,
+            0.86,
+            0.05
+          ],
+          "pos": [
+            0.0,
+            0.0,
+            -0.025
+          ]
+        },
+        "basis": "ours",
+        "source": "Designed here as an envelope; a floor-mounted linear unit of the KL 4000 kind on a raised beam 0.68 m high standing on the deck of rack b, so that the base stands 0.65 m below the tube's axis as on the 40 ft layouts."
+      },
+      "tools": [
+        {
+          "name": "combined_gripper",
+          "does": "Holds a module by its glass with suction cups, or a rail by its top with a clamp that sits between the cups and draws back behind them.",
+          "mass_kg": 36.0,
+          "length": 0.3,
+          "boxes": [
+            {
+              "name": "standoff",
+              "size": [
+                0.12,
+                0.12,
+                0.24
+              ],
+              "pos": [
+                0,
+                0,
+                0.12
+              ]
+            },
+            {
+              "name": "plate",
+              "size": [
+                1.2,
+                0.6,
+                0.04
+              ],
+              "pos": [
+                0,
+                0,
+                0.26
+              ]
+            },
+            {
+              "name": "cups",
+              "size": [
+                1.0,
+                0.44,
+                0.02
+              ],
+              "pos": [
+                0,
+                0,
+                0.289
+              ]
+            }
+          ],
+          "waits_at": [
+            0,
+            0,
+            0
+          ],
+          "wait_size": [
+            0,
+            0,
+            0
+          ],
+          "basis": "ours",
+          "source": "Designed here: envelope and mass."
+        }
+      ],
+      "first_tool": "combined_gripper",
+      "stops": {
+        "rail_take": [
+          2.37
+        ],
+        "rail_set": [
+          -2.314,
+          -1.17,
+          -0.026,
+          1.118,
+          -1.17,
+          -0.026,
+          1.118,
+          -0.026,
+          1.118,
+          2.0,
+          2.37
+        ]
+      },
+      "wait_joints_deg": [
+        170,
+        -130,
+        150,
+        0,
+        15,
+        0
+      ],
+      "wait_track": 0.0,
+      "stow_joints_deg": [
+        180,
+        -140,
+        150,
+        0,
+        15,
+        0
+      ],
+      "stow_track": 0.0,
+      "stow_tool": "combined_gripper",
+      "tool_change_s": 0.0,
+      "rack": "b"
+    },
+    {
+      "name": "pin_arm_a",
+      "one_posture_per_module": true,
+      "model": "kr20_r1810_2",
+      "does": "Stands on the lane's floor inside the portal on a raised axis, 1.35 m from the tube's axis and 1.20 m below it, and locates, pins and swages from below the -Y part of the work (the reference's division of the holes), its forearm over the rover's body to the holes above it.",
+      "base_pos": [
+        -1.11,
+        0.0,
+        0.65
+      ],
+      "base_rpy_deg": [
+        0,
+        0,
+        90
+      ],
+      "track": {
+        "direction": [
+          0,
+          1,
+          0
+        ],
+        "lo": -2.6,
+        "hi": -0.05,
+        "speed": 1.5,
+        "accel": 2.0,
+        "mass_kg": 60.0,
+        "beam": {
+          "name": "beam",
+          "size": [
+            0.3,
+            3.05,
+            0.6
+          ],
+          "pos": [
+            -1.11,
+            -1.325,
+            0.3
+          ]
+        },
+        "carriage": {
+          "name": "carriage",
+          "size": [
+            0.5,
+            0.5,
+            0.05
+          ],
+          "pos": [
+            0.0,
+            0.0,
+            -0.025
+          ]
+        },
+        "basis": "ours",
+        "source": "Designed here as an envelope; a belt-driven axis on a beam standing on the lane's floor inside the portal, one of two on one line, so that the arm works from below the tube."
+      },
+      "tools": [
+        {
+          "name": "pin_tool",
+          "does": "Carries the locating nose, the finger that puts the pin in from above and the swaging nose, on the hole's axis from below.",
+          "mass_kg": 8.0,
+          "length": 0.25,
+          "boxes": [
+            {
+              "name": "body",
+              "size": [
+                0.09,
+                0.09,
+                0.155
+              ],
+              "pos": [
+                0,
+                0,
+                0.0775
+              ]
+            },
+            {
+              "name": "nose",
+              "size": [
+                0.016,
+                0.016,
+                0.095
+              ],
+              "pos": [
+                0,
+                0,
+                0.2025
+              ]
+            }
+          ],
+          "waits_at": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "wait_size": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "basis": "ours",
+          "source": "Designed here: envelope and mass; the nose, a box 16 mm square, is inside the 13 mm free radius of Fastenings."
+        }
+      ],
+      "first_tool": "pin_tool",
+      "stops": {
+        "pins_take": [
+          -2.3
+        ]
+      },
+      "wait_joints_deg": [
+        90,
+        -20,
+        169,
+        0,
+        60,
+        0
+      ],
+      "wait_track": -2.6,
+      "stow_joints_deg": [
+        0,
+        -170,
+        160,
+        0,
+        60,
+        0
+      ],
+      "stow_track": -2.0,
+      "stow_tool": "",
+      "tool_change_s": 0.0,
+      "rack": "a",
+      "lane_floor": {
+        "transit_shift_m": [
+          -2.69,
+          0.0,
+          0.37
+        ],
+        "basis": "ours: on the lane's floor while the cell works (docs/rover-envelope.md, 'What the cell must change', 2); in transit the arm on its beam stands on platform a's deck, moved -2.690 m across and 0.37 m up, its beam at x = -3.80, beside platform a's outer side (run 125: module_arm_a's beam stands at x -2.78 .. -1.92)"
+      }
+    },
+    {
+      "name": "pin_arm_b",
+      "one_posture_per_module": true,
+      "model": "kr20_r1810_2",
+      "does": "Stands on the lane's floor inside the portal on the same line as pin_arm_a and does the +Y part of the holes, as pin_arm_a.",
+      "base_pos": [
+        -1.11,
+        0.0,
+        0.66
+      ],
+      "base_rpy_deg": [
+        0,
+        0,
+        90
+      ],
+      "track": {
+        "direction": [
+          0,
+          1,
+          0
+        ],
+        "lo": 0.47,
+        "hi": 2.6,
+        "speed": 1.5,
+        "accel": 2.0,
+        "mass_kg": 60.0,
+        "beam": {
+          "name": "beam",
+          "size": [
+            0.3,
+            2.63,
+            0.61
+          ],
+          "pos": [
+            -1.11,
+            1.535,
+            0.305
+          ]
+        },
+        "carriage": {
+          "name": "carriage",
+          "size": [
+            0.5,
+            0.5,
+            0.05
+          ],
+          "pos": [
+            0.0,
+            0.0,
+            -0.025
+          ]
+        },
+        "basis": "ours",
+        "source": "Designed here as an envelope; a belt-driven axis on a beam standing on the lane's floor inside the portal, one of two on one line, so that the arm works from below the tube."
+      },
+      "tools": [
+        {
+          "name": "pin_tool",
+          "does": "Carries the locating nose, the finger that puts the pin in from above and the swaging nose, on the hole's axis from below.",
+          "mass_kg": 8.0,
+          "length": 0.25,
+          "boxes": [
+            {
+              "name": "body",
+              "size": [
+                0.09,
+                0.09,
+                0.155
+              ],
+              "pos": [
+                0,
+                0,
+                0.0775
+              ]
+            },
+            {
+              "name": "nose",
+              "size": [
+                0.016,
+                0.016,
+                0.095
+              ],
+              "pos": [
+                0,
+                0,
+                0.2025
+              ]
+            }
+          ],
+          "waits_at": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "wait_size": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "basis": "ours",
+          "source": "Designed here: envelope and mass; the nose, a box 16 mm square, is inside the 13 mm free radius of Fastenings."
+        }
+      ],
+      "first_tool": "pin_tool",
+      "stops": {
+        "pins_take": [
+          2.3
+        ]
+      },
+      "wait_joints_deg": [
+        90,
+        -20,
+        169,
+        0,
+        60,
+        0
+      ],
+      "wait_track": 2.6,
+      "stow_joints_deg": [
+        0,
+        -170,
+        160,
+        0,
+        60,
+        0
+      ],
+      "stow_track": 2.6,
+      "stow_tool": "",
+      "tool_change_s": 0.0,
+      "rack": "a",
+      "lane_floor": {
+        "transit_shift_m": [
+          -2.69,
+          0.0,
+          0.37
+        ],
+        "basis": "ours: on the lane's floor while the cell works (docs/rover-envelope.md, 'What the cell must change', 2); in transit the arm on its beam stands on platform a's deck, moved -2.690 m across and 0.37 m up, its beam at x = -3.80, beside platform a's outer side (run 125: module_arm_a's beam stands at x -2.78 .. -1.92)"
+      }
+    },
+    {
+      "name": "bolt_arm",
+      "model": "kr10_r1100_2",
+      "does": "Stands on platform b between the lane and the module arm, on a raised beam, and drives each strap bolt along -X from the tube's +X side, above the rover.",
+      "base_pos": [
+        1.0,
+        0.0,
+        0.85
+      ],
+      "base_rpy_deg": [
+        0,
+        0,
+        -90
+      ],
+      "track": {
+        "direction": [
+          0,
+          1,
+          0
+        ],
+        "lo": -2.6,
+        "hi": 2.5,
+        "speed": 1.5,
+        "accel": 2.0,
+        "mass_kg": 70.0,
+        "beam": {
+          "name": "beam",
+          "size": [
+            0.25,
+            5.5,
+            0.8
+          ],
+          "pos": [
+            1.0,
+            -0.05,
+            0.4
+          ]
+        },
+        "carriage": {
+          "name": "carriage",
+          "size": [
+            0.4,
+            0.4,
+            0.05
+          ],
+          "pos": [
+            0.0,
+            0.0,
+            -0.025
+          ]
+        },
+        "basis": "ours",
+        "source": "Designed here as an envelope; a belt-driven axis on a beam standing on the lane's floor inside the portal, under the C-arms."
+      },
+      "tools": [
+        {
+          "name": "nutrunner",
+          "does": "Drives the strap's M8 bolt to 17.6 N m and measures the torque.",
+          "mass_kg": 3.0,
+          "length": 0.25,
+          "boxes": [
+            {
+              "name": "body",
+              "size": [
+                0.07,
+                0.07,
+                0.145
+              ],
+              "pos": [
+                0,
+                0,
+                0.0725
+              ]
+            },
+            {
+              "name": "socket",
+              "size": [
+                0.016,
+                0.016,
+                0.105
+              ],
+              "pos": [
+                0,
+                0,
+                0.1975
+              ]
+            }
+          ],
+          "waits_at": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "wait_size": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "basis": "ours",
+          "source": "Designed here: envelope and mass; the socket and its extension, 105 long, are inside the 12 mm free radius of Fastenings over its 100 mm."
+        }
+      ],
+      "first_tool": "nutrunner",
+      "stops": {},
+      "wait_joints_deg": [
+        0,
+        -170,
+        150,
+        0,
+        60,
+        0
+      ],
+      "wait_track": 2.5,
+      "stow_joints_deg": [
+        0,
+        -150,
+        140,
+        0,
+        60,
+        0
+      ],
+      "stow_track": 1.5,
+      "stow_tool": "",
+      "tool_change_s": 0.0,
+      "rack": "b",
+      "lane_floor": {
+        "transit_shift_m": [
+          2.9,
+          0.0,
+          0.37
+        ],
+        "basis": "ours: on the lane's floor while the cell works (docs/rover-envelope.md, 'What the cell must change', 2); in transit the arm on its beam stands on platform b's deck beyond the module arm's beam, moved 2.900 m across and 0.37 m up"
+      }
+    },
+    {
+      "name": "module_arm_a",
+      "model": "kr210_r2700_2",
+      "does": "Stands on platform a, the mirror of module_arm across the lane, and reaches across it over the pin arms' line: takes each module off the pallet beyond platform a's -Y end by its glass and sets it on its rails from straight opposite. Base 2.35 m across from the tube's axis and 0.65 m below it (run 125).",
+      "base_pos": [
+        -2.35,
+        0.0,
+        1.2
+      ],
+      "base_rpy_deg": [
+        0,
+        0,
+        -90
+      ],
+      "track": {
+        "direction": [
+          0,
+          1,
+          0
+        ],
+        "lo": -2.37,
+        "hi": 2.37,
+        "speed": 1.5,
+        "accel": 1.5,
+        "mass_kg": 1600.0,
+        "beam": {
+          "name": "beam",
+          "size": [
+            0.86,
+            6.04,
+            0.78
+          ],
+          "pos": [
+            -2.35,
+            0.0,
+            0.76
+          ]
+        },
+        "carriage": {
+          "name": "carriage",
+          "size": [
+            1.3,
+            0.86,
+            0.05
+          ],
+          "pos": [
+            0.0,
+            0.0,
+            -0.025
+          ]
+        },
+        "basis": "ours",
+        "source": "Designed here as an envelope, as module_arm's: a floor-mounted linear unit of the KL 4000 kind on a raised beam 0.68 m high standing on the deck of platform a (run 125)."
+      },
+      "tools": [
+        {
+          "name": "module_gripper",
+          "does": "Holds a module by its glass with suction cups (module_arm's combined gripper less the rail clamp, same envelope and mass).",
+          "mass_kg": 36.0,
+          "length": 0.3,
+          "boxes": [
+            {
+              "name": "standoff",
+              "size": [
+                0.12,
+                0.12,
+                0.24
+              ],
+              "pos": [
+                0,
+                0,
+                0.12
+              ]
+            },
+            {
+              "name": "plate",
+              "size": [
+                1.2,
+                0.6,
+                0.04
+              ],
+              "pos": [
+                0,
+                0,
+                0.26
+              ]
+            },
+            {
+              "name": "cups",
+              "size": [
+                1.0,
+                0.44,
+                0.02
+              ],
+              "pos": [
+                0,
+                0,
+                0.289
+              ]
+            }
+          ],
+          "waits_at": [
+            0,
+            0,
+            0
+          ],
+          "wait_size": [
+            0,
+            0,
+            0
+          ],
+          "basis": "ours",
+          "source": "Designed here: envelope and mass."
+        }
+      ],
+      "first_tool": "module_gripper",
+      "stops": {
+        "module_set": [
+          -1.742,
+          -0.598,
+          0.546,
+          -1.742,
+          -0.598,
+          0.546,
+          -0.598,
+          0.546,
+          1.69,
+          2.37
+        ],
+        "module_take": [
+          -2.37
+        ]
+      },
+      "wait_joints_deg": [
+        10,
+        -130,
+        150,
+        0,
+        15,
+        0
+      ],
+      "wait_track": 0.0,
+      "stow_joints_deg": [
+        0,
+        -140,
+        150,
+        0,
+        15,
+        0
+      ],
+      "stow_track": 0.0,
+      "stow_tool": "module_gripper",
+      "tool_change_s": 0.0,
+      "rack": "a"
+    }
+  ],
+  "pallets": [
+    {
+      "pos": [
+        -3.21,
+        -4.5,
+        0.0
+      ],
+      "yaw_deg": 180.0,
+      "modules": 36,
+      "how": "As the maker packs them: 36 modules standing on their long edge side by side, the glass of each toward the cell, the pallet on a dock beyond platform a's -Y end (run 125: the mirror of v2's place, for module_arm_a), the stack along Y that lifts its deck to 0.652 m above the ground (0.448 m below module_arm_a's base, as on the 40 ft layouts). module_arm_a takes the nearest one by its glass with the tool lying level, and turns it flat on the way.",
+      "base_height": 0.752,
+      "pitch": 0.03,
+      "outside": true,
+      "basis": "ours",
+      "source": "36 to a pallet is the maker's figure (docs/bay-hardware.md, Module). That they stand on their long edge is read from the maker's unpacking manual and a sibling datasheet's pallet size; which way the glass faces, the deck's height and the pitch of one frame thickness are ours.",
+      "stands": "on_long_edge"
+    }
+  ],
+  "stocks": [
+    {
+      "name": "rails",
+      "part": "rail",
+      "how": "Rails with their straps and bolts on, in a rack at the rails' port beyond platform b's +Y end (run 115: platform b's +X side is now 1.99 m from the module arm), which presents one rail at a time on two pegs, top up, long side along X, its strap hanging open, its top 0.20 m above the rack's body and 0.33 m above the module arm's base.",
+      "pick_pos": [
+        2.9,
+        3.33,
+        1.53
+      ],
+      "pick_axis": [
+        0,
+        0,
+        -1
+      ],
+      "holds": 40,
+      "mass_kg": 150.0,
+      "boxes": [
+        {
+          "name": "rack",
+          "size": [
+            0.6,
+            0.4,
+            1.33
+          ],
+          "pos": [
+            2.9,
+            3.33,
+            0.665
+          ]
+        }
+      ],
+      "outside": true,
+      "basis": "ours",
+      "source": "Designed here."
+    },
+    {
+      "name": "pins",
+      "part": "pin magazine",
+      "how": "Magazines of 36 pins and collars come along a lane on the lane's floor from the feeder at the +Y end and stop in a nest beside pin_arm_a; its pin tool takes one for each bay.",
+      "pick_pos": [
+        -0.7,
+        -2.3,
+        0.5
+      ],
+      "pick_axis": [
+        0,
+        0,
+        -1
+      ],
+      "holds": 2,
+      "mass_kg": 1.0,
+      "boxes": [],
+      "outside": false,
+      "basis": "ours",
+      "source": "Designed here: the pick point is 0.05 m above the nest's top; the lane and its nests are the item pin_lane.",
+      "rack": "a",
+      "lane_floor": {
+        "transit_shift_m": [
+          -2.7,
+          0.0,
+          0.37
+        ],
+        "basis": "ours: on the pin lane's nest (item pin_lane), moved as it is (run 125)"
+      }
+    },
+    {
+      "name": "pins_1",
+      "part": "pin magazine",
+      "how": "Magazines of 36 pins and collars come along a lane on the lane's floor from the feeder at the +Y end and stop in a nest beside pin_arm_b; its pin tool takes one for each bay.",
+      "pick_pos": [
+        -0.7,
+        2.3,
+        0.5
+      ],
+      "pick_axis": [
+        0,
+        0,
+        -1
+      ],
+      "holds": 2,
+      "mass_kg": 1.0,
+      "boxes": [],
+      "outside": false,
+      "basis": "ours",
+      "source": "Designed here: the pick point is 0.05 m above the nest's top; the lane and its nests are the item pin_lane.",
+      "rack": "a",
+      "lane_floor": {
+        "transit_shift_m": [
+          -2.7,
+          0.0,
+          0.37
+        ],
+        "basis": "ours: on the pin lane's nest (item pin_lane), moved as it is (run 125)"
+      }
+    }
+  ],
+  "strap_bolts_from": "Each strap bolt comes with its rail, held in the strap's +X ear with its nut in the other, as docs/bay-hardware.md counts the rail's mass.",
+  "work": [
+    {
+      "kind": "rail_take",
+      "arm": "module_arm",
+      "tool": "combined_gripper",
+      "points": "all",
+      "process_s": 2.0,
+      "note": "Close on the rail's top.",
+      "basis": "ours"
+    },
+    {
+      "kind": "rail_set",
+      "arm": "module_arm",
+      "tool": "combined_gripper",
+      "points": "all",
+      "process_s": 3.0,
+      "note": "Lower over the tube until the tab is in its hole, level, let go.",
+      "basis": "ours"
+    },
+    {
+      "kind": "strap_bolt",
+      "arm": "bolt_arm",
+      "tool": "nutrunner",
+      "points": "all",
+      "process_s": 6.0,
+      "note": "Run down and tighten to 17.6 N m, measured; every bolt by the KR 10.",
+      "basis": "ours"
+    },
+    {
+      "kind": "module_take",
+      "arm": "module_arm_a",
+      "tool": "module_gripper",
+      "points": "all",
+      "process_s": 2.0,
+      "note": "Suction on. By module_arm_a (run 125).",
+      "basis": "ours"
+    },
+    {
+      "kind": "module_set",
+      "arm": "module_arm_a",
+      "tool": "module_gripper",
+      "points": "all",
+      "process_s": 3.0,
+      "note": "Lay down, suction off, lift clear. By module_arm_a (run 125).",
+      "basis": "ours"
+    },
+    {
+      "kind": "locate",
+      "arm": "pin_arm_a",
+      "tool": "pin_tool",
+      "points": "0-7,12-19,24-27",
+      "process_s": 3.0,
+      "note": "Tip up, once round the slot at most, nose in, nose out.",
+      "basis": "ours"
+    },
+    {
+      "kind": "locate",
+      "arm": "pin_arm_b",
+      "tool": "pin_tool",
+      "points": "8-11,20-23,28-39",
+      "process_s": 3.0,
+      "note": "Tip up, once round the slot at most, nose in, nose out.",
+      "basis": "ours"
+    },
+    {
+      "kind": "pin",
+      "arm": "pin_arm_a",
+      "tool": "pin_tool",
+      "points": "0-7,12-19,24-27",
+      "process_s": 2.0,
+      "note": "The finger puts the pin in from above.",
+      "basis": "ours"
+    },
+    {
+      "kind": "pin",
+      "arm": "pin_arm_b",
+      "tool": "pin_tool",
+      "points": "8-11,20-23,28-39",
+      "process_s": 2.0,
+      "note": "The finger puts the pin in from above.",
+      "basis": "ours"
+    },
+    {
+      "kind": "swage",
+      "arm": "pin_arm_a",
+      "tool": "pin_tool",
+      "points": "0-5,12-17,24-29",
+      "process_s": 3.0,
+      "note": "Collar on, swaged; the swages of modules 1 and 4 on rail 1 and 4 and of module 7 on rail 7 (run 118).",
+      "basis": "ours"
+    },
+    {
+      "kind": "swage",
+      "arm": "pin_arm_b",
+      "tool": "pin_tool",
+      "points": "6-11,18-23,30-39",
+      "process_s": 3.0,
+      "note": "Collar on, swaged; with the swages of modules 1 and 4 on rails 2 and 5 (run 118).",
+      "basis": "ours"
+    },
+    {
+      "kind": "pins_take",
+      "arm": "pin_arm_a",
+      "tool": "pin_tool",
+      "points": "0",
+      "process_s": 4.0,
+      "note": "Change the magazine.",
+      "basis": "ours"
+    },
+    {
+      "kind": "pins_take",
+      "arm": "pin_arm_b",
+      "tool": "pin_tool",
+      "points": "1",
+      "process_s": 4.0,
+      "note": "Change the magazine.",
+      "basis": "ours"
+    }
+  ],
+  "rail_order": "all_rails_then_all_bolts",
+  "order": {
+    "modules": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      7,
+      8,
+      6,
+      9
+    ],
+    "modules_start": "after_their_rails",
+    "pin_tools": "just_in_time",
+    "note": "rover_cell_v4's order (run 032's reasoning) for a bay of 10 modules (run 141): module 9 is pin_arm_b's third module of the third stage and is set last, after 7, 8 and 6.",
+    "basis": "ours"
+  },
+  "items": [
+    {
+      "name": "pin_feeder",
+      "does": "Puts pin magazines on the pin lane at its +Y end, inside the portal's path; a separate unit that stands at the port there, lower than the C-arms.",
+      "travels_inside": false,
+      "mass_kg": 60.0,
+      "boxes": [
+        {
+          "name": "feeder",
+          "size": [
+            0.4,
+            0.5,
+            1.13
+          ],
+          "pos": [
+            -0.7,
+            3.5,
+            0.565
+          ]
+        }
+      ],
+      "basis": "ours",
+      "source": "Designed here as an envelope."
+    },
+    {
+      "name": "pin_lane",
+      "does": "Carries pin magazines along the lane's floor inside the portal from the feeder at its +Y end to the nest of each pin arm, between the pin arms' track and the tube; travels with the cell.",
+      "travels_inside": true,
+      "mass_kg": 60.0,
+      "rack": "a",
+      "boxes": [
+        {
+          "name": "lane",
+          "size": [
+            0.1,
+            5.723,
+            0.4
+          ],
+          "pos": [
+            -0.7,
+            0.1615,
+            0.2
+          ]
+        },
+        {
+          "name": "nest_0",
+          "size": [
+            0.1,
+            0.14,
+            0.05
+          ],
+          "pos": [
+            -0.7,
+            -2.3,
+            0.425
+          ]
+        },
+        {
+          "name": "nest_1",
+          "size": [
+            0.1,
+            0.14,
+            0.05
+          ],
+          "pos": [
+            -0.7,
+            2.3,
+            0.425
+          ]
+        }
+      ],
+      "basis": "ours",
+      "source": "Designed here as an envelope: a lane 0.10 m wide and 0.25 m high standing on the deck, and a nest 0.05 m high on it at each pick point.",
+      "lane_floor": {
+        "transit_shift_m": [
+          -2.7,
+          0.0,
+          0.37
+        ],
+        "basis": "ours: inside the portal with the pin arms' nests (docs/rover-envelope.md, 'What the cell must change', 2); in transit on platform a beside the pin arms' beam, moved -2.700 m across, the lane at x = -3.40 between the pin arms' beams and module_arm_a's (run 125)"
+      }
+    }
+  ],
+  "ports": [
+    {
+      "name": "tubes_in",
+      "crosses": "tubes",
+      "unit": "The rover: it takes one bare tube at a time at the feeder beyond the +Y end and drives it in along the lane.",
+      "frame_pos": [
+        0.0,
+        3.029,
+        0.37
+      ],
+      "frame_yaw_deg": 90.0,
+      "zone": {
+        "size": [
+          0.9,
+          12.0,
+          2.4
+        ],
+        "pos": [
+          0.0,
+          9.1,
+          1.2
+        ]
+      },
+      "hands_over": [
+        "way:tube_in"
+      ],
+      "shares_zone_with": "",
+      "presents": "The tube level and parallel to Y on the rover's cradles, its locating holes straight up, its plain end toward -Y, wholly beyond the +Y end at its working height.",
+      "per_bay": 1.0,
+      "basis": "ours"
+    },
+    {
+      "name": "bays_out",
+      "crosses": "bays",
+      "unit": "The rover: it carries the finished bay out along the lane beyond the -Y end and leaves it at the drop-off.",
+      "frame_pos": [
+        0.0,
+        -3.029,
+        0.37
+      ],
+      "frame_yaw_deg": -90.0,
+      "zone": {
+        "size": [
+          2.6,
+          12.0,
+          2.6
+        ],
+        "pos": [
+          0.0,
+          -9.1,
+          1.3
+        ]
+      },
+      "hands_over": [
+        "way:bay_out"
+      ],
+      "shares_zone_with": "",
+      "presents": "The finished bay on the rover's cradles, level, wholly beyond the -Y end.",
+      "per_bay": 1.0,
+      "basis": "ours"
+    },
+    {
+      "name": "modules",
+      "crosses": "modules",
+      "unit": "A pallet dock beyond platform a's -Y end (run 125): one maker's pallet of 36 modules standing on their long edge, the stack along Y, exchanged when empty.",
+      "frame_pos": [
+        -3.21,
+        -3.029,
+        0.37
+      ],
+      "frame_yaw_deg": -90.0,
+      "zone": {
+        "size": [
+          2.6,
+          2.061,
+          2.4
+        ],
+        "pos": [
+          -3.21,
+          -4.0895,
+          1.2
+        ]
+      },
+      "hands_over": [
+        "pallet:0"
+      ],
+      "shares_zone_with": "",
+      "presents": "Modules upright on their long edge, glass toward the cell, the nearest one first; the pallet's deck 0.652 m above the ground.",
+      "per_bay": 9.0,
+      "basis": "ours"
+    },
+    {
+      "name": "rails",
+      "crosses": "rails",
+      "unit": "A rail rack that presents one rail at a time, with its strap and bolt on.",
+      "frame_pos": [
+        2.9,
+        3.029,
+        0.37
+      ],
+      "frame_yaw_deg": 90.0,
+      "zone": {
+        "size": [
+          0.9,
+          0.8,
+          2.4
+        ],
+        "pos": [
+          2.9,
+          3.459,
+          1.2
+        ]
+      },
+      "hands_over": [
+        "stock:rails"
+      ],
+      "shares_zone_with": "",
+      "presents": "One rail, top up, long side along X, its top face 1.430 m above the ground.",
+      "per_bay": 10.0,
+      "basis": "ours"
+    },
+    {
+      "name": "pin_magazines",
+      "crosses": "pin_magazines",
+      "unit": "A feeder that stands against the +Y end of rack a and puts magazines of 36 pins and collars on the lane's outer end, at the rack's edge.",
+      "frame_pos": [
+        -0.7,
+        3.029,
+        0.37
+      ],
+      "frame_yaw_deg": 90.0,
+      "zone": {
+        "size": [
+          0.45,
+          0.9,
+          2.4
+        ],
+        "pos": [
+          -0.725,
+          3.5,
+          1.2
+        ]
+      },
+      "hands_over": [
+        "item:pin_feeder"
+      ],
+      "shares_zone_with": "",
+      "presents": "A magazine set upright on the lane's outer end, which ends 6 mm inside the rack's +Y edge, 0.25 m above the deck.",
+      "per_bay": 2.0,
+      "basis": "ours"
+    }
+  ],
+  "approaches": [
+    {
+      "kind": "rail_take",
+      "approach_frame": "world",
+      "approach_dir": [
+        0,
+        0,
+        1
+      ],
+      "approach_m": 0.15,
+      "retreat_frame": "world",
+      "retreat_dir": [
+        0,
+        0,
+        1
+      ],
+      "retreat_m": 0.25,
+      "note": "Down onto the rail's top in the rack; the rail is lifted straight up out of it.",
+      "basis": "ours"
+    },
+    {
+      "kind": "rail_set",
+      "approach_frame": "world",
+      "approach_dir": [
+        0,
+        0,
+        1
+      ],
+      "approach_m": 0.2,
+      "retreat_frame": "world",
+      "retreat_dir": [
+        0,
+        0,
+        1
+      ],
+      "retreat_m": 0.15,
+      "note": "The rail is lowered straight over the tube until its tab is in its hole; the gripper leaves straight up.",
+      "basis": "ours"
+    },
+    {
+      "kind": "strap_bolt",
+      "approach_frame": "tool",
+      "approach_dir": [
+        0,
+        0,
+        -1
+      ],
+      "approach_m": 0.1,
+      "retreat_frame": "tool",
+      "retreat_dir": [
+        0,
+        0,
+        -1
+      ],
+      "retreat_m": 0.1,
+      "note": "Along the bolt's axis: the socket comes onto the head from +X and draws back the same way.",
+      "basis": "ours"
+    },
+    {
+      "kind": "module_take",
+      "approach_frame": "tool",
+      "approach_dir": [
+        0,
+        0,
+        -1
+      ],
+      "approach_m": 0.15,
+      "retreat_frame": "world",
+      "retreat_dir": [
+        0,
+        0.7071067811865476,
+        0.7071067811865476
+      ],
+      "retreat_m": 0.4,
+      "note": "Onto the glass along the tool's axis; the module is drawn out of the pack toward the cell and up at 45 degrees, clear of the deck and of the module behind it (run 115: toward +Y, the pallet now standing beyond platform a's -Y end in run 125, as on platform b in 115).",
+      "basis": "ours"
+    },
+    {
+      "kind": "module_set",
+      "approach_frame": "world",
+      "approach_dir": [
+        0,
+        0,
+        1
+      ],
+      "approach_m": 0.15,
+      "retreat_frame": "world",
+      "retreat_dir": [
+        0,
+        0,
+        1
+      ],
+      "retreat_m": 0.15,
+      "note": "The module is lowered flat onto its two rails beside its neighbour; the gripper leaves straight up.",
+      "basis": "ours"
+    },
+    {
+      "kind": "locate",
+      "approach_frame": "tool",
+      "approach_dir": [
+        0,
+        0,
+        -1
+      ],
+      "approach_m": 0.12,
+      "retreat_frame": "tool",
+      "retreat_dir": [
+        0,
+        0,
+        -1
+      ],
+      "retreat_m": 0.12,
+      "note": "Along the hole's axis from below: the nose rises into the rail's hat and comes down out of it.",
+      "basis": "ours"
+    },
+    {
+      "kind": "pin",
+      "approach_frame": "tool",
+      "approach_dir": [
+        0,
+        0,
+        -1
+      ],
+      "approach_m": 0.12,
+      "retreat_frame": "tool",
+      "retreat_dir": [
+        0,
+        0,
+        -1
+      ],
+      "retreat_m": 0.12,
+      "note": "As locate.",
+      "basis": "ours"
+    },
+    {
+      "kind": "swage",
+      "approach_frame": "tool",
+      "approach_dir": [
+        0,
+        0,
+        -1
+      ],
+      "approach_m": 0.12,
+      "retreat_frame": "tool",
+      "retreat_dir": [
+        0,
+        0,
+        -1
+      ],
+      "retreat_m": 0.12,
+      "note": "As locate.",
+      "basis": "ours"
+    },
+    {
+      "kind": "pins_take",
+      "approach_frame": "world",
+      "approach_dir": [
+        0,
+        0,
+        1
+      ],
+      "approach_m": 0.15,
+      "retreat_frame": "world",
+      "retreat_dir": [
+        0,
+        0,
+        1
+      ],
+      "retreat_m": 0.15,
+      "note": "Down onto the magazine in its nest and straight up with it.",
+      "basis": "ours"
+    }
+  ],
+  "staging": {
+    "why": "The tube is 10.6 m and a platform 6.058 m long, so the bay is built in sections, as on two racks: the reference's three stages (offsets 0, -3.432 and -5.720 m; rails 0-3, 4-6, 7-9; modules 0-2, 3-5, 6-8), so that the arms' stops and tracks are the reference's. The rover holds stretches 3 and 7 at every stage and drives the tube from stage to stage; the built part overhangs the -Y end from stage 2 on, carried by the rover.",
+    "stages": [
+      {
+        "name": "1",
+        "tube_offset_m": 0.0,
+        "rails": "0-3",
+        "modules": "0-2",
+        "held_by": "The rover alone, on its cradles at stretches 3 and 7, its roll lock at stretch 3.",
+        "note": "The tube's plain end at y = -2.474; the rover's body from y = 0.44 to 5.24, partly beyond the +Y end."
+      },
+      {
+        "name": "2",
+        "tube_offset_m": -3.432,
+        "rails": "4-6",
+        "modules": "3-5",
+        "held_by": "The rover alone, on its cradles at stretches 3 and 7, its roll lock at stretch 3.",
+        "note": "Driven 3.432 m toward -Y: the plain end at -5.906, the built part beyond the -Y end."
+      },
+      {
+        "name": "3",
+        "tube_offset_m": -5.72,
+        "rails": "7-10",
+        "modules": "6-9",
+        "held_by": "The rover alone, on its cradles at stretches 3 and 7, its roll lock at stretch 3.",
+        "note": "Driven 2.288 m more: the plain end at -8.194, the neck end at 2.422; the bay leaves from here."
+      }
+    ],
+    "basis": "ours"
+  },
+  "sample_s": 0.01,
+  "stowed_apart": true,
+  "modules_while_bolting": true,
+  "swage_after_pins": true,
+  "borrowed_last": true,
+  "retreat_legs": {
+    "speed": 0.5,
+    "accel": 3.0,
+    "basis": "ours: run 036's retreat figures (src/layout.h kMaxRetreatSpeed, kMaxRetreatAccel); the leg's law ends at rest at the work point"
+  },
+  "approach_legs": {
+    "speed": 0.5,
+    "accel": 3.0,
+    "basis": "ours: run 036's retreat figures (src/layout.h kMaxRetreatSpeed, kMaxRetreatAccel); the leg's law ends at rest at the work point"
+  },
+  "path_tries": 8
+}

@@ -321,7 +321,7 @@ StepScene LayoutScene::AtWorkPoint(const WorkPoint& p, Leg leg) const {
     return s;
   }
   s.held = HeldAtWork(kind);
-  const int R = bay::kRailCount, M = bay::kModuleCount;
+  const int R = BayRails(layout_), M = BayModules(layout_);
   const int pallet_total = PointCount(layout_, "module_take");
   static const std::vector<int> none;
   auto rail = [&](int k) -> const std::vector<int>& {

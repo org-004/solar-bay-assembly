@@ -236,29 +236,30 @@ void ReadRacksAndStages(const Json& top, Layout* layout) {
   }
 }
 
-std::vector<int> StageRails(const Stage& stage) {
+std::vector<int> StageRails(const Stage& stage, int bay_modules) {
+  const int rails = bay::RailCount(bay_modules);
   if (stage.rails.empty()) return {};
   if (stage.rails == "all") {
-    std::vector<int> all(10);
-    for (int i = 0; i < 10; ++i) all[i] = i;
+    std::vector<int> all(rails);
+    for (int i = 0; i < rails; ++i) all[i] = i;
     return all;
   }
-  return ParsePointList(stage.rails, 10, "rails");
+  return ParsePointList(stage.rails, rails, "rails");
 }
 
-std::vector<int> StageModules(const Stage& stage) {
+std::vector<int> StageModules(const Stage& stage, int bay_modules) {
   if (stage.modules.empty()) return {};
   if (stage.modules == "all") {
-    std::vector<int> all(9);
-    for (int i = 0; i < 9; ++i) all[i] = i;
+    std::vector<int> all(bay_modules);
+    for (int i = 0; i < bay_modules; ++i) all[i] = i;
     return all;
   }
-  return ParsePointList(stage.modules, 9, "modules");
+  return ParsePointList(stage.modules, bay_modules, "modules");
 }
 
-std::vector<int> StageHoles(const Stage& stage) {
-  if (stage.holes.empty()) return StageModules(stage);
-  return ParsePointList(stage.holes, 9, "holes");
+std::vector<int> StageHoles(const Stage& stage, int bay_modules) {
+  if (stage.holes.empty()) return StageModules(stage, bay_modules);
+  return ParsePointList(stage.holes, bay_modules, "holes");
 }
 
 Layout AtStage(const Layout& layout, const Stage& stage) {

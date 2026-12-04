@@ -504,12 +504,16 @@ std::string BuildLayoutXml(const Layout& layout, const LayoutState& state,
   const int first_modules = layout.pallets[0].modules;
   int pallet_modules = state.pallet_modules;
   if (state.everything) {
-    rails = bay::kRailCount;
-    modules = bay::kModuleCount;
+    rails = BayRails(layout);
+    modules = BayModules(layout);
     pallet_modules = first_modules;
   }
-  if (rails < 0 || rails > bay::kRailCount) return fail("rails out of 0..10");
-  if (modules < 0 || modules > bay::kModuleCount) return fail("modules out of 0..9");
+  if (rails < 0 || rails > BayRails(layout)) {
+    return fail("rails out of 0.." + std::to_string(BayRails(layout)));
+  }
+  if (modules < 0 || modules > BayModules(layout)) {
+    return fail("modules out of 0.." + std::to_string(BayModules(layout)));
+  }
   if (modules > 0 && rails < modules + 1) {
     return fail("module " + std::to_string(modules - 1) + " needs rail " +
                 std::to_string(modules));
@@ -530,7 +534,7 @@ std::string BuildLayoutXml(const Layout& layout, const LayoutState& state,
       return fail("carried_take " + std::to_string(state.carried_take) +
                   " is not on the first pallet");
     }
-    if (state.carried_rail >= 0 && (state.carried_rail < rails || state.carried_rail >= bay::kRailCount)) {
+    if (state.carried_rail >= 0 && (state.carried_rail < rails || state.carried_rail >= BayRails(layout))) {
       return fail("carried_rail " + std::to_string(state.carried_rail) + " is on the tube or no rail");
     }
   }
@@ -575,14 +579,16 @@ std::string BuildLayoutXml(const Layout& layout, const LayoutState& state,
          V3(Eigen::Vector3d(layout.tube.axis_x, layout.tube.plain_end_y,
                             layout.tube.axis_z)) +
          "\">\n";
-    t += bay::TubeBodyXml();
+    t += bay::TubeBodyXml(BayModules(layout));
     for (int k = 0; k < rails; ++k) {
       const Eigen::Vector3d at = bay::RailPose(k).translation();
-      t += bay::RailBodyXml(bay::RailName(k), {at.x(), at.y(), at.z()}, k);
+      t += bay::RailBodyXml(bay::RailName(k), {at.x(), at.y(), at.z()}, k, false,
+                            BayModules(layout));
     }
     for (int m = 0; m < modules; ++m) {
       const Eigen::Vector3d at = bay::ModulePose(m).translation();
-      t += bay::ModuleBodyXml(bay::ModuleName(m), {at.x(), at.y(), at.z()}, m);
+      t += bay::ModuleBodyXml(bay::ModuleName(m), {at.x(), at.y(), at.z()}, m,
+                              BayModules(layout));
     }
     t += "    </body>\n";
   }

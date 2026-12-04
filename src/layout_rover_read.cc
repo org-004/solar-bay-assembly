@@ -112,7 +112,7 @@ void ReadEnvelopeFigures(const std::string& fp, Rover* r) {
   }
 }
 
-Rover ReadRover(const Json& j, const std::string& path) {
+Rover ReadRover(const Json& j, const std::string& path, int bay_modules) {
   Fields(j, path,
          {"does", "figures", "grips", "grip_length_m", "angle_pin_hold",
           "tube_in_path", "bay_out_path", "feeder", "drop_off", "basis",
@@ -177,7 +177,7 @@ Rover ReadRover(const Json& j, const std::string& path) {
   if (grips.empty()) throw LayoutError(gp, "the rover grips no stretch");
   for (size_t i = 0; i < grips.size(); ++i) {
     const int k = Integer(grips[i], At(gp, i));
-    if (k < 0 || k >= bay::kHoldCount) {
+    if (k < 0 || k >= bay::HoldCount(bay_modules)) {
       throw LayoutError(At(gp, i), "no stretch bay_hold_" + std::to_string(k));
     }
     if (std::find(r.grips.begin(), r.grips.end(), k) != r.grips.end()) {
@@ -195,12 +195,16 @@ Rover ReadRover(const Json& j, const std::string& path) {
     throw LayoutError(Sub(path, "angle_pin_hold"),
                       "the roll lock is at one of the rover's grips");
   }
-  // The body covers its masts; the portal's frame, the bay.
-  const std::vector<bay::Hold> holds = bay::Holds();
+  // The body covers its masts; the portal's frame, the bay. A frame too
+  // short for a bay of nine is refused; one that takes nine but not a longer
+  // bay of the layout's "bay_modules" is left to the check's row "frame
+  // beyond the bay" (src/layout_rover_rows.cc), so that the variant is
+  // checked and the row says by how much (run 141).
+  const std::vector<bay::Hold> holds = bay::Holds(bay_modules);
   if (IsPortal(r)) {
     const double beyond = r.figures.at("length_m").value -
                           2.0 * r.figures.at("crossbeam_depth_m").value;
-    if (beyond < bay::kBayLength) {
+    if (beyond < bay::BayLength(std::min(bay_modules, bay::kModuleCount))) {
       throw LayoutError(fp + ".crossbeam_depth_m.value",
                         "the portal's crossbeams stand over the bay");
     }
@@ -288,7 +292,7 @@ Layout ReadRoverLaneLayout(const Json& top, Layout (*read)(const Json&)) {
     if (!top.contains(k)) throw LayoutError(k, "missing field");
   }
   const LaneState lane = ReadLane(top.at("rover_lane"), "rover_lane");
-  const Rover rover = ReadRover(top.at("rover"), "rover");
+  const Rover rover = ReadRover(top.at("rover"), "rover", BayModulesOf(top));
   const TubePlace tube = ReadTube(top.at("tube"), "tube");
 
   Json t = top;
@@ -344,7 +348,7 @@ Layout ReadRoverLaneLayout(const Json& top, Layout (*read)(const Json&)) {
   auto fig = [&](const char* name) { return rover.figures.at(name).value; };
 
   Json boxes = Json::array();
-  for (const Box& b : RoverBoxes(rover, tube)) {
+  for (const Box& b : RoverBoxes(rover, tube, BayModulesOf(top))) {
     boxes.push_back({{"name", b.name},
                      {"size", {b.size[0], b.size[1], b.size[2]}},
                      {"pos", {b.pos[0], b.pos[1], b.pos[2]}}});

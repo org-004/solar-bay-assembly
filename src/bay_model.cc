@@ -326,13 +326,14 @@ std::string OpeningComment(const BayModelOptions& options) {
   Part file: loaded only through a scene that includes common.xml first.
 -->
 )BAYCOMMENT";
+  const int M = options.bay_modules, R = RailCount(M);
   const std::pair<const char*, std::string> tokens[] = {
-      {"rails", Words(kRailCount, false)},
-      {"Rails", Words(kRailCount, true)},
-      {"modules", Words(kModuleCount, false)},
-      {"Modules", Words(kModuleCount, true)},
+      {"rails", Words(R, false)},
+      {"Rails", Words(R, true)},
+      {"modules", Words(M, false)},
+      {"Modules", Words(M, true)},
       {"tube_mm", Num(2.0 * kTubeRadius * 1000.0)},
-      {"tube_length", Num(kTubeLength)},
+      {"tube_length", Num(TubeLength(M))},
       {"neck_length", Num(kNeckLength)},
       {"neck_mm", Num(2.0 * kNeckRadius * 1000.0)},
       {"pitch", Num(kModulePitch)},
@@ -342,10 +343,10 @@ std::string OpeningComment(const BayModelOptions& options) {
       {"fy", Fixed(options.frame_pos[1], 3)},
       {"fz", Fixed(options.frame_pos[2], 3)},
       {"height", Num(options.frame_pos[2])},
-      {"last_rail", std::to_string(kRailCount - 1)},
-      {"last_module", std::to_string(kModuleCount - 1)},
-      {"last_hold", std::to_string(kHoldCount - 1)},
-      {"stretches", Words(kRailCount - 1, false)},
+      {"last_rail", std::to_string(R - 1)},
+      {"last_module", std::to_string(M - 1)},
+      {"last_hold", std::to_string(HoldCount(M) - 1)},
+      {"stretches", Words(R - 1, false)},
       {"rail_mass", Num(kRailMass)},
       {"module_mass", Num(kModuleMass)},
       {"laminate_mass", Num(kLaminateMass)},
@@ -404,30 +405,30 @@ void CheckRange(const char* what, int value, int most) {
 
 }  // namespace
 
-std::string TubeBodyXml() {
+std::string TubeBodyXml(int bay_modules) {
   std::string text = BodyOpen(TubeName(), {0, 0, 0});
-  const double neck_start = kTubeLength;
+  const double neck_start = TubeLength(bay_modules);
   text += "        <geom name=\"" + TubeName() + "\" class=\"" + kSteel +
           "\" type=\"cylinder\" size=\"" + Num(kTubeRadius) + "\" fromto=\"" +
           Vec3(0, 0, 0) + " " + Vec3(0, neck_start, 0) + "\" mass=\"" +
-          Fixed(kTubeMassPerMetre * kTubeLength, 3) + "\"/>\n";
+          Fixed(kTubeMassPerMetre * neck_start, 3) + "\"/>\n";
   text += "        <geom name=\"" + TubeName() + "_neck\" class=\"" + kSteel +
           "\" type=\"cylinder\" size=\"" + Num(kNeckRadius) + "\" fromto=\"" +
-          Vec3(0, neck_start, 0) + " " + Vec3(0, kSectionLength, 0) +
+          Vec3(0, neck_start, 0) + " " + Vec3(0, SectionLength(bay_modules), 0) +
           "\" mass=\"" + Fixed(kNeckMassPerMetre * kNeckLength, 3) + "\"/>\n";
   text += "        <!-- Where each strap's bolt passes under the tube. -->\n";
-  for (const Fastening& f : Fastenings()) {
+  for (const Fastening& f : Fastenings(bay_modules)) {
     if (f.kind != FasteningKind::kRail) continue;
     text += SiteLine(f.name + "_b", kSiteB, f.pose_b.translation(),
                      f.pose_b.linear());
   }
   text += "        <!-- The locating holes on top of the tube. -->\n";
-  for (const Locator& l : Locators()) {
+  for (const Locator& l : Locators(bay_modules)) {
     text += SiteLine(l.name + "_b", kSiteLocate, l.pose_b.translation(),
                      l.pose_b.linear());
   }
   text += "        <!-- The stretches a holder may grip. -->\n";
-  for (const Hold& h : Holds()) {
+  for (const Hold& h : Holds(bay_modules)) {
     text += "        <site name=\"" + h.name + "\" class=\"" + kSiteHold +
             "\" size=\"" + Num(h.radius) + " " + Num(h.half_length) +
             "\" pos=\"" + Vec3(h.pose.translation()) + "\" quat=\"" +
@@ -439,7 +440,7 @@ std::string TubeBodyXml() {
 
 std::string RailBodyXml(const std::string& name,
                         const std::array<double, 3>& pos, int index,
-                        bool strap_open) {
+                        bool strap_open, int bay_modules) {
   const std::vector<Box> boxes = RailBoxes(strap_open);
   double volume = 0.0;
   for (const Box& box : boxes) volume += box.Volume();
@@ -456,13 +457,13 @@ std::string RailBodyXml(const std::string& name,
   }
   if (index >= 0) {
     const Eigen::Vector3d origin = RailPose(index).translation();
-    for (const Fastening& f : Fastenings()) {
+    for (const Fastening& f : Fastenings(bay_modules)) {
       if (f.part_a != RailName(index)) continue;
       text += SiteLine(f.name + "_a", kSiteA, f.pose_a.translation() - origin,
                        f.pose_a.linear());
       if (f.kind == FasteningKind::kRail) {
         // The locator's tab comes right after the strap bolt.
-        for (const Locator& l : Locators()) {
+        for (const Locator& l : Locators(bay_modules)) {
           if (l.part_a != RailName(index)) continue;
           text += SiteLine(l.name + "_a", kSiteLocate,
                            l.pose_a.translation() - origin, l.pose_a.linear());
@@ -475,7 +476,8 @@ std::string RailBodyXml(const std::string& name,
 }
 
 std::string ModuleBodyXml(const std::string& name,
-                          const std::array<double, 3>& pos, int index) {
+                          const std::array<double, 3>& pos, int index,
+                          int bay_modules) {
   const std::vector<ModuleBox> boxes = ModuleBoxes();
   double frame_volume = 0.0;
   for (const ModuleBox& m : boxes) {
@@ -490,7 +492,7 @@ std::string ModuleBodyXml(const std::string& name,
   }
   if (index >= 0) {
     const Eigen::Vector3d origin = ModulePose(index).translation();
-    for (const Fastening& f : Fastenings()) {
+    for (const Fastening& f : Fastenings(bay_modules)) {
       if (f.part_b != ModuleName(index)) continue;
       text += SiteLine(f.name + "_b", kSiteB, f.pose_b.translation() - origin,
                        f.pose_b.linear());
@@ -501,8 +503,13 @@ std::string ModuleBodyXml(const std::string& name,
 }
 
 std::string BayModelXml(const BayModelOptions& options) {
-  CheckRange("rails", options.rails, kRailCount);
-  CheckRange("modules", options.modules, kModuleCount);
+  if (!ModuleCountAllowed(options.bay_modules)) {
+    throw std::invalid_argument("BayModelOptions::bay_modules must be " +
+                                std::to_string(kMinModuleCount) + " to " +
+                                std::to_string(kMaxModuleCount));
+  }
+  CheckRange("rails", options.rails, RailCount(options.bay_modules));
+  CheckRange("modules", options.modules, options.bay_modules);
   std::string text;
   if (options.comment) text += OpeningComment(options) + "\n";
   text += "<mujoco>\n";
@@ -512,18 +519,20 @@ std::string BayModelXml(const BayModelOptions& options) {
           Fixed(options.frame_pos[0], 3) + " " + Fixed(options.frame_pos[1], 3) +
           " " + Fixed(options.frame_pos[2], 3) + "\">\n";
   text += "      <!-- The tube: from the plain end to the shoulder, then the neck. -->\n";
-  text += TubeBodyXml();
+  text += TubeBodyXml(options.bay_modules);
   for (int rail = 0; rail < options.rails; ++rail) {
     const Eigen::Vector3d at = RailPose(rail).translation();
     text += "\n      <!-- Rail " + std::to_string(rail) + ". -->\n";
-    text += RailBodyXml(RailName(rail), {at.x(), at.y(), at.z()}, rail);
+    text += RailBodyXml(RailName(rail), {at.x(), at.y(), at.z()}, rail, false,
+                        options.bay_modules);
   }
   for (int module = 0; module < options.modules; ++module) {
     const Eigen::Vector3d at = ModulePose(module).translation();
     text += "\n      <!-- Module " + std::to_string(module) + ", on rails " +
             std::to_string(module) + " and " + std::to_string(module + 1) +
             ". -->\n";
-    text += ModuleBodyXml(ModuleName(module), {at.x(), at.y(), at.z()}, module);
+    text += ModuleBodyXml(ModuleName(module), {at.x(), at.y(), at.z()}, module,
+                          options.bay_modules);
   }
   text += "    </body>\n  </worldbody>\n</mujoco>\n";
   return text;

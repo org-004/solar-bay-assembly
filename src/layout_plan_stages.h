@@ -114,7 +114,8 @@ std::vector<std::unique_ptr<LayoutScene>> StageScenes(const Layout& layout,
 // rails, "modules" and "end" all rails and all nine modules, anything else
 // nothing. In staged work (`stage` given) "all" is the earlier stages' and
 // this stage's (above).
-void LeadersParts(const StageScope* stage, const std::string& phase, Built* b);
+void LeadersParts(const StageScope* stage, const std::string& phase, Built* b,
+                  int bay_modules);
 
 // Where the tube stands at time t of a plan, for bay `bay`: the stage
 // (0-based), its offset from the first stage's place, and whether a

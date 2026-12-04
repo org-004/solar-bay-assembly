@@ -510,7 +510,7 @@ Built Checker::StageStart() const {
 }
 
 Built Checker::StageEnd() const {
-  return BuiltAtStageEnd(opt_.stage, PointCount(L_, "module_take"));
+  return BuiltAtStageEnd(opt_.stage, PointCount(L_, "module_take"), BayModules(L_));
 }
 
 Nearest Checker::PoseClearance(Job& job) {
@@ -1374,7 +1374,7 @@ std::string Checker::Key(const Job& job) const {
 // the bay does not use.
 std::vector<std::pair<std::string, int>> Checker::StepOrder() const {
   std::vector<std::pair<std::string, int>> out;
-  const int R = bay::kRailCount, M = bay::kModuleCount;
+  const int R = BayRails(L_), M = BayModules(L_);
   const bool each = L_.rail_order == "each_rail_then_its_bolt";
   for (int k = 0; k < R; ++k) {
     out.push_back({"rail_take", k});
@@ -1533,7 +1533,7 @@ Nearest Checker::FreeSpace(const Job& job, std::string* which) {
   std::vector<int> probes;
   std::set<int> joined;
   auto ins = [&](const std::vector<int>& g) { joined.insert(g.begin(), g.end()); };
-  const std::vector<bay::Fastening> all = bay::Fastenings();
+  const std::vector<bay::Fastening> all = bay::Fastenings(BayModules(L_));
   if (p.kind == "strap_bolt") {
     at = all[p.index].pose_a;
     probes = {H.probe_bolt_geom};
@@ -1542,7 +1542,7 @@ Nearest Checker::FreeSpace(const Job& job, std::string* which) {
     }
     ins(H.tube_geoms);
   } else {
-    at = all[bay::kRailFasteningCount + p.index].pose_a;
+    at = all[BayRails(L_) + p.index].pose_a;
     probes = p.kind == "pin" ? std::vector<int>{H.probe_pin_geom}
                              : std::vector<int>{H.probe_locate_below_geom,
                                                 H.probe_locate_above_geom};
@@ -1792,15 +1792,16 @@ std::vector<CheckRow> Checker::TransportRows(const ModelPaths& paths) {
 
 std::vector<CheckRow> Checker::HoldRows() {
   std::vector<CheckRow> rows;
-  const std::vector<bay::Hold> holds = bay::Holds();
+  const std::vector<bay::Hold> holds = bay::Holds(BayModules(L_));
+  const int hold_count = BayHolds(L_);
   int inner = 0;
   for (const Grip& g : L_.holder.grips) {
-    const bool in = g.hold >= 0 && g.hold < bay::kHoldCount;
+    const bool in = g.hold >= 0 && g.hold < hold_count;
     const std::string site = "bay_hold_" + std::to_string(g.hold);
     const bool modelled =
         scene_ && mj_name2id(&M(), mjOBJ_SITE, site.c_str()) >= 0;
     const double stretch = in ? 2.0 * holds[g.hold].half_length : 0.0;
-    if (in && g.hold > 0 && g.hold < bay::kHoldCount - 1) ++inner;
+    if (in && g.hold > 0 && g.hold < hold_count - 1) ++inner;
     rows.push_back(Row(
         "hold", "grip " + site, "", "", g.length, "m", stretch,
         in && modelled && g.length > 0.0 && g.length <= stretch + 1e-9,
@@ -1825,9 +1826,9 @@ std::vector<CheckRow> Checker::HoldRows() {
                            "rows below"));
   } else {
     rows.push_back(Row("hold", "angle pin", "", "", pin, "", 0.0,
-                       pin == 0 || pin == bay::kHoldCount - 1,
+                       pin == 0 || pin == hold_count - 1,
                        "an end stretch: bay_hold_0 or bay_hold_" +
-                           std::to_string(bay::kHoldCount - 1)));
+                           std::to_string(hold_count - 1)));
   }
   rows.push_back(Row("hold", "moment", "", "", L_.holder.resists_nm, "N m",
                      bay::kHoldMoment, L_.holder.resists_nm >= bay::kHoldMoment,
@@ -2189,7 +2190,7 @@ std::vector<CheckRow> Checker::TimeRows(std::vector<BayStep>* steps,
     n.busy += t;
     return t;
   };
-  const int R = bay::kRailCount, M = bay::kModuleCount;
+  const int R = BayRails(L_), M = BayModules(L_);
   double total = 0.0;
   const bool first = st == nullptr || st->first;
   const bool last = st == nullptr || st->last;
@@ -2806,13 +2807,14 @@ const std::vector<std::string>& CheckKinds() {
 std::vector<WorkPoint> WorkPoints(const Layout& layout,
                                   const std::string& kind) {
   std::vector<WorkPoint> out;
-  const std::vector<bay::Fastening> all = bay::Fastenings();
+  const int rails = BayRails(layout), modules = BayModules(layout);
+  const std::vector<bay::Fastening> all = bay::Fastenings(modules);
   const Vec down(0.0, 0.0, -1.0);
   if (kind == "rail_take" || kind == "pins_take") {
     std::vector<const Stock*> stocks;
     if (kind == "rail_take") {
       const Stock* s = FindStock(layout, "rails");
-      for (int k = 0; s != nullptr && k < bay::kRailCount; ++k) {
+      for (int k = 0; s != nullptr && k < rails; ++k) {
         stocks.push_back(s);
       }
     } else {
@@ -2830,7 +2832,7 @@ std::vector<WorkPoint> WorkPoints(const Layout& layout,
       out.push_back(p);
     }
   } else if (kind == "rail_set") {
-    for (int k = 0; k < bay::kRailCount; ++k) {
+    for (int k = 0; k < rails; ++k) {
       WorkPoint p;
       p.kind = kind;
       p.index = k;
@@ -2844,7 +2846,7 @@ std::vector<WorkPoint> WorkPoints(const Layout& layout,
       out.push_back(p);
     }
   } else if (kind == "strap_bolt") {
-    for (int k = 0; k < bay::kRailCount; ++k) {
+    for (int k = 0; k < rails; ++k) {
       const bay::Fastening& f = all[k];
       WorkPoint p;
       p.kind = kind;
@@ -2892,7 +2894,7 @@ std::vector<WorkPoint> WorkPoints(const Layout& layout,
       }
     }
   } else if (kind == "module_set") {
-    for (int m = 0; m < bay::kModuleCount; ++m) {
+    for (int m = 0; m < modules; ++m) {
       WorkPoint p;
       p.kind = kind;
       p.index = m;
@@ -2906,10 +2908,10 @@ std::vector<WorkPoint> WorkPoints(const Layout& layout,
       out.push_back(p);
     }
   } else if (kind == "locate" || kind == "pin" || kind == "swage") {
-    for (int m = 0; m < bay::kModuleCount; ++m) {
+    for (int m = 0; m < modules; ++m) {
       for (int i = 0; i < bay::kPinsPerModule; ++i) {
         const bay::Fastening& f =
-            all[bay::kRailFasteningCount + m * bay::kPinsPerModule + i];
+            all[rails + m * bay::kPinsPerModule + i];
         WorkPoint p;
         p.kind = kind;
         p.index = m * bay::kPinsPerModule + i;

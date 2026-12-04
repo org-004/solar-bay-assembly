@@ -471,8 +471,8 @@ int main(int argc, char** argv) {
     state.rails = 0;
     state.modules = 0;
   } else if (state_name == "finished") {
-    state.rails = cell::bay::kRailCount;
-    state.modules = cell::bay::kModuleCount;
+    state.rails = BayRails(*layout);
+    state.modules = BayModules(*layout);
   } else if (state_name == "stowed") {
     state.stowed = true;
   } else {

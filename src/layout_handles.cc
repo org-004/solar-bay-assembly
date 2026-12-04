@@ -113,12 +113,12 @@ LayoutHandles FindHandles(const mjModel& model, const Layout& layout) {
   h.base_geoms = geoms_of_body(body_id(h.base_body));
   h.holder_geoms = geoms_of_body(body_id("holder"));
   h.tube_geoms = geoms_of_body(body_id(bay::TubeName()));
-  for (int k = 0; k < bay::kRailCount; ++k) {
+  for (int k = 0; k < BayRails(layout); ++k) {
     const int b = body_id(bay::RailName(k));
     if (b < 0) break;
     h.rail_geoms.push_back(geoms_of_body(b));
   }
-  for (int i = 0; i < bay::kModuleCount; ++i) {
+  for (int i = 0; i < BayModules(layout); ++i) {
     const int b = body_id(bay::ModuleName(i));
     if (b < 0) break;
     h.module_geoms.push_back(geoms_of_body(b));

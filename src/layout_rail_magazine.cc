@@ -27,7 +27,7 @@ bool RailHasTake(const Layout& layout, int rail) {
 }
 
 int RailsLoadedAt(const Layout& layout, int rail) {
-  return std::max(1, std::min(RailsPerTake(layout), bay::kRailCount - rail));
+  return std::max(1, std::min(RailsPerTake(layout), BayRails(layout) - rail));
 }
 
 double WorkSeconds(const Layout& layout, const Work& work, const std::string& kind,

@@ -938,6 +938,31 @@ the rail it left. A first version also had each module take wait for the step af
 sets and bolts (as `MagazineModuleNeeds` does for a rail magazine): it planned v4 at 577.85 s,
 about 14 s a stage later. The verifier is unchanged. Without the field nothing changes. Used by `rover_cell_v4`.
 
+### `bay_modules`: the bay's module count, 8 to 10 (run 141)
+
+An optional integer on any base: how many modules the bay has, from 8 to 10 (the owner,
+2026-12-03: a bay is 8 to 10 modules on one torque tube section). Without it the bay has nine
+(`bay::kModuleCount` in `src/bay_hardware.h`, the default and nothing more). Any other value, or
+one that is not an integer, is refused with a message that names `bay_modules`
+(`BayModulesOf`, `src/layout_read.cc`). Everything that follows from the count follows the
+layout's: the rails (one more than the modules), the holes (four a module), the holds
+`bay_hold_0` to `bay_hold_<modules + 1>` (the rover's stretches 3 and 7 are the same at every
+count), the tube's length (9.372, 10.516 and 11.660 m from the plain end to the shoulder; the
+section 0.1 m longer) and the bay's mass. `src/bay_hardware.h` gives them as functions of the
+count (`RailCount`, `HoldCount`, `TubeLength`, `SectionLength`, `BayMass`, `Fastenings`,
+`Locators`, `Holds`), and `BayModules`, `BayRails` and `BayHolds` of `src/layout.h` give a
+layout's. The work kinds' points (`PointCount`), a stage's `"all"`, `order.modules` and
+`borrowed_after`'s range, the checker's points and steps, the model of the layout, the
+scene, the planner, the rover's rows (payload, frame beyond the bay) and the viewer's finished
+state follow it. A portal too short for a bay of nine is still refused when the layout is read;
+one that takes nine but not the layout's longer bay is the failing row "frame beyond the bay".
+The rows of a layout without the field are as before. `rover_cell_v4_m8` and
+`rover_cell_v4_m10` (`tools/r1_141/mk_variants.py`) are the chosen layout at 8 and 10 modules;
+they are not versions. A layout that gives an arm's `stops` one value a point must give one for
+each of the count's points: lists of `points`, `stops`, `order.modules` and the stages are the
+layout's own and are not stretched or cut for it. `print_bay`, `gen_bay`, `models/bay.xml` and the field-placement model
+stay at nine.
+
 ## The form for two racks and for stages
 
 Since run 020 a layout may stand on two 20 ft flat racks and may work the tube in stages.

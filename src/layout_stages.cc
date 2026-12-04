@@ -40,27 +40,27 @@ bool StartsWith(const std::string& s, const std::string& prefix) {
 }
 
 // The stage of each module and of each rail.
-std::vector<int> ModuleStages(const std::vector<Stage>& stages) {
-  std::vector<int> out(bay::kModuleCount, 0);
+std::vector<int> ModuleStages(const std::vector<Stage>& stages, int bay_modules) {
+  std::vector<int> out(bay_modules, 0);
   for (size_t s = 0; s < stages.size(); ++s) {
-    for (int m : StageModules(stages[s])) out[m] = static_cast<int>(s);
+    for (int m : StageModules(stages[s], bay_modules)) out[m] = static_cast<int>(s);
   }
   return out;
 }
 
 // The stage at which each module's holes are worked (Stage::holes).
-std::vector<int> HoleStages(const std::vector<Stage>& stages) {
-  std::vector<int> out(bay::kModuleCount, 0);
+std::vector<int> HoleStages(const std::vector<Stage>& stages, int bay_modules) {
+  std::vector<int> out(bay_modules, 0);
   for (size_t s = 0; s < stages.size(); ++s) {
-    for (int m : StageHoles(stages[s])) out[m] = static_cast<int>(s);
+    for (int m : StageHoles(stages[s], bay_modules)) out[m] = static_cast<int>(s);
   }
   return out;
 }
 
-std::vector<int> RailStages(const std::vector<Stage>& stages) {
-  std::vector<int> out(bay::kRailCount, 0);
+std::vector<int> RailStages(const std::vector<Stage>& stages, int bay_modules) {
+  std::vector<int> out(bay::RailCount(bay_modules), 0);
   for (size_t s = 0; s < stages.size(); ++s) {
-    for (int r : StageRails(stages[s])) out[r] = static_cast<int>(s);
+    for (int r : StageRails(stages[s], bay_modules)) out[r] = static_cast<int>(s);
   }
   return out;
 }
@@ -71,8 +71,8 @@ std::vector<int> RailStages(const std::vector<Stage>& stages) {
 // it after the first module is set.
 int MagazineStage(const Layout& layout, int i) {
   const std::vector<Stage> stages = StagesOf(layout);
-  const std::vector<int> module_stage = ModuleStages(stages);
-  const std::vector<int> hole_stage = HoleStages(stages);
+  const std::vector<int> module_stage = ModuleStages(stages, BayModules(layout));
+  const std::vector<int> hole_stage = HoleStages(stages, BayModules(layout));
   const std::vector<int> order = StagedModuleOrder(layout);
   if (order.empty()) return 0;
   const Work* w = FindWork(layout, "pins_take", i);
@@ -314,7 +314,7 @@ std::vector<int> StagedModuleOrder(const Layout& layout) {
   if (!layout.staging) return order;
   std::vector<int> out;
   for (const Stage& st : StagesOf(layout)) {
-    const std::vector<int> mods = StageModules(st);
+    const std::vector<int> mods = StageModules(st, BayModules(layout));
     for (int m : order) {
       if (Has(mods, m)) out.push_back(m);
     }
@@ -335,17 +335,17 @@ Layout StageLayout(const Layout& layout, int s) {
 StageScope ScopeOfStage(const Layout& layout, int s) {
   const std::vector<Stage> stages = StagesOf(layout);
   const std::vector<int> order = StagedModuleOrder(layout);
-  const std::vector<int> module_stage = ModuleStages(stages);
+  const std::vector<int> module_stage = ModuleStages(stages, BayModules(layout));
   const int last = static_cast<int>(stages.size()) - 1;
   StageScope sc;
   sc.name = stages.at(s).name;
   sc.first = s == 0;
   sc.last = s == last;
   for (int i = 0; i < s; ++i) {
-    for (int r : StageRails(stages[i])) sc.rails_before.push_back(r);
+    for (int r : StageRails(stages[i], BayModules(layout))) sc.rails_before.push_back(r);
   }
   std::sort(sc.rails_before.begin(), sc.rails_before.end());
-  sc.rails = StageRails(stages[s]);
+  sc.rails = StageRails(stages[s], BayModules(layout));
   std::vector<int> takes;
   for (size_t k = 0; k < order.size(); ++k) {
     const int m = order[k];
@@ -365,14 +365,14 @@ StageScope ScopeOfStage(const Layout& layout, int s) {
   // The takes the bay does not use, from the other pallets, at the last
   // stage, with the whole bay built.
   if (sc.last) {
-    for (int j = bay::kModuleCount; j < PointCount(layout, "module_take"); ++j) {
+    for (int j = BayModules(layout); j < PointCount(layout, "module_take"); ++j) {
       takes.push_back(j);
     }
   }
   std::sort(takes.begin(), takes.end());
   sc.points["module_take"] = takes;
   std::vector<int> holes;
-  std::vector<int> hole_modules = StageHoles(stages.at(s));
+  std::vector<int> hole_modules = StageHoles(stages.at(s), BayModules(layout));
   std::sort(hole_modules.begin(), hole_modules.end());
   for (int m : hole_modules) {
     for (int h = 0; h < bay::kPinsPerModule; ++h) {
@@ -399,11 +399,13 @@ int StageOfPoint(const Layout& layout, const std::string& kind, int index) {
   const std::vector<Stage> stages = StagesOf(layout);
   const int last = static_cast<int>(stages.size()) - 1;
   if (kind == "rail_take" || kind == "rail_set" || kind == "strap_bolt") {
-    return index >= 0 && index < bay::kRailCount ? RailStages(stages)[index] : 0;
+    return index >= 0 && index < BayRails(layout)
+               ? RailStages(stages, BayModules(layout))[index]
+               : 0;
   }
-  const std::vector<int> module_stage = ModuleStages(stages);
+  const std::vector<int> module_stage = ModuleStages(stages, BayModules(layout));
   if (kind == "module_set") {
-    return index >= 0 && index < bay::kModuleCount ? module_stage[index] : 0;
+    return index >= 0 && index < BayModules(layout) ? module_stage[index] : 0;
   }
   if (kind == "module_take") {
     const std::vector<int> order = StagedModuleOrder(layout);
@@ -413,7 +415,7 @@ int StageOfPoint(const Layout& layout, const std::string& kind, int index) {
   }
   if (kind == "locate" || kind == "pin" || kind == "swage") {
     const int m = index / bay::kPinsPerModule;
-    return m >= 0 && m < bay::kModuleCount ? HoleStages(stages)[m] : 0;
+    return m >= 0 && m < BayModules(layout) ? HoleStages(stages, BayModules(layout))[m] : 0;
   }
   if (kind == "pins_take") return MagazineStage(layout, index);
   return 0;
@@ -454,7 +456,7 @@ Built BuiltAtStageStart(const std::optional<StageScope>& stage,
 }
 
 Built BuiltAtStageEnd(const std::optional<StageScope>& stage,
-                      int pallet_total) {
+                      int pallet_total, int bay_modules) {
   Built b;
   if (stage) {
     b.rails = stage->rails_before;
@@ -465,8 +467,8 @@ Built BuiltAtStageEnd(const std::optional<StageScope>& stage,
     std::sort(b.rails.begin(), b.rails.end());
     std::sort(b.modules.begin(), b.modules.end());
   } else {
-    for (int k = 0; k < bay::kRailCount; ++k) b.rails.push_back(k);
-    for (int k = 0; k < bay::kModuleCount; ++k) b.modules.push_back(k);
+    for (int k = 0; k < bay::RailCount(bay_modules); ++k) b.rails.push_back(k);
+    for (int k = 0; k < bay_modules; ++k) b.modules.push_back(k);
   }
   b.on_pallets =
       std::max(0, pallet_total - static_cast<int>(b.modules.size()));
@@ -518,7 +520,7 @@ CheckRow AtBoxes(const std::string& item, const Eigen::Vector3d& at,
 std::vector<CheckRow> StageHoldRows(const Layout& stage_layout,
                                     const Stage& stage, double clearance_m) {
   std::vector<CheckRow> rows;
-  const std::vector<bay::Hold> holds = bay::Holds();
+  const std::vector<bay::Hold> holds = bay::Holds(BayModules(stage_layout));
   const int count = static_cast<int>(holds.size());
   for (const Grip& g : stage_layout.holder.grips) {
     const std::string item =

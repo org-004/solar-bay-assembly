@@ -2092,6 +2092,7 @@ cc_test(
     env = LAYOUT_ENV,
     deps = [
         ":bay_hardware",
+        ":bay_model",
         ":flat_rack",
         ":layout",
         ":layout_check",
@@ -2467,6 +2468,8 @@ ONE_POSTURE_LAYOUTS = [
     "rover_cell_v2_ma2_follow",
     "rover_cell_v2_ma2_pin3",
     "rover_cell_v4",
+    "rover_cell_v4_m8",
+    "rover_cell_v4_m10",
 ]
 
 [check_report(
