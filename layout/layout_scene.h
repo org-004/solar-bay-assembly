@@ -143,6 +143,7 @@
 #include "arm/arm_catalog.h"
 #include "layout/layout.h"
 #include "layout/layout_model.h"
+#include "layout/layout_place.h"
 #include "core/mj_handles.h"
 
 namespace cell::layout {
@@ -337,17 +338,7 @@ Nearest LeastDistanceIn(const mjModel& m, mjData* d,
                         const std::vector<Obstacle>& obstacles,
                         double far = kSceneFar);
 
-// mj_kinematics' steps for one body (mj_kinematics1's) and for one frame of
-// a body (mj_local2GlobalQuat, which mj_kinematics2 uses for inertial
-// frames, geoms and sites), as MuJoCo 4.0.0 takes them, through its public
-// functions; PlaceBody only where Placeable says so (hinges and slides, no
-// mocap). Parents before children. For PairQuery; defined in
-// layout/layout_check.cc.
-void PlaceBody(const mjModel& m, mjData* d, int body);
-void PlaceFrame(mjData* d, mjtNum* xpos, mjtNum* xquat, mjtNum* xmat,
-                const mjtNum* pos, const mjtNum* quat, int body,
-                mjtByte sameframe);
-bool Placeable(const mjModel& m, int body);
+// PlaceBody, PlaceFrame, Placeable and ArmPlacer: layout/layout_place.h.
 
 // (e) LeastDistance prepared for many queries of one arm's moving set
 // against one set of obstacles, as a move's planner asks them (MoveWorld,
@@ -397,14 +388,11 @@ class PairQuery {
   const LayoutScene& scene_;
   std::vector<MovingGeom> moving_;
   std::vector<Obstacle> obstacles_;
-  std::vector<int> bodies_;  // Moving with the arm, in order.
-  std::vector<int> geoms_;   // Their geoms.
-  std::vector<int> sites_;   // Their sites.
+  ArmPlacer placer_;  // The bodies moving with the arm.
   std::vector<bool> moving_moves_, obstacle_moves_;
   std::vector<unsigned char> kind_;  // Per pair i * obstacles + j: 0, 1 or 2.
   std::unique_ptr<State> s_;
   std::vector<int> keep_;
-  bool partial_ = true;  // Whether Place may place the arm's bodies alone.
   const mjData* placed_ = nullptr;
   int last_i_ = -1, last_j_ = -1;  // The pair that last showed Closer.
 };

@@ -709,18 +709,7 @@ PairQuery::PairQuery(const LayoutScene& scene, int arm,
       s_(std::make_unique<State>()) {
   const mjModel& m = scene_.model();
   const std::vector<bool> moves = scene_.MovesWith(arm);
-  for (int b = 1; b < m.nbody; ++b) {
-    if (moves[b]) bodies_.push_back(b);
-    if (moves[b] && !Placeable(m, b)) partial_ = false;
-  }
-  for (int b : bodies_) {
-    for (int g = m.body_geomadr[b]; g < m.body_geomadr[b] + m.body_geomnum[b]; ++g) {
-      geoms_.push_back(g);
-    }
-  }
-  for (int i = 0; i < m.nsite; ++i) {
-    if (moves[m.site_bodyid[i]]) sites_.push_back(i);
-  }
+  placer_ = ArmPlacer(m, moves);
   for (const MovingGeom& g : moving_) moving_moves_.push_back(moves[m.geom_bodyid[g.geom]]);
   for (const Obstacle& o : obstacles_) obstacle_moves_.push_back(moves[m.geom_bodyid[o.geom]]);
   const size_t n = obstacles_.size();
@@ -750,31 +739,12 @@ PairQuery::~PairQuery() = default;
 
 void PairQuery::Place(mjData* d) {
   const mjModel& m = scene_.model();
-  const bool all = !partial_ || d != placed_ ||
-                   (m.opt.enableflags & mjENBL_SLEEP) || d->ntree_awake < m.ntree;
+  const bool all = d != placed_ || !placer_.CanPlace(m, d);
   if (all) {
     mj_kinematics(&m, d);
     placed_ = d;
   } else {
-    // mj_kinematics: the bodies' pass (mj_kinematics1), then
-    // (mj_kinematics2) the inertial frames, geoms and sites, here only of
-    // the bodies that moved, parents before children.
-    for (int b : bodies_) PlaceBody(m, d, b);
-    for (int b : bodies_) {
-      PlaceFrame(d, d->xipos + 3 * b, d->xiquat + 4 * b, d->ximat + 9 * b,
-                          m.body_ipos + 3 * b, m.body_iquat + 4 * b, b,
-                          m.body_sameframe[b]);
-    }
-    for (int g : geoms_) {
-      PlaceFrame(d, d->geom_xpos + 3 * g, d->geom_xquat + 4 * g,
-                          d->geom_xmat + 9 * g, m.geom_pos + 3 * g, m.geom_quat + 4 * g,
-                          m.geom_bodyid[g], m.geom_sameframe[g]);
-    }
-    for (int i : sites_) {
-      PlaceFrame(d, d->site_xpos + 3 * i, d->site_xquat + 4 * i,
-                          d->site_xmat + 9 * i, m.site_pos + 3 * i, m.site_quat + 4 * i,
-                          m.site_bodyid[i], m.site_sameframe[i]);
-    }
+    placer_.Place(m, d);
   }
   for (size_t i = 0; i < moving_.size(); ++i) {
     if (all || moving_moves_[i]) s_->mb[i] = WorldAabb(m, *d, moving_[i].geom);
