@@ -30,7 +30,8 @@ SETS = sorted(glob.glob(os.path.join(HERE, "..", "bench", "sets_1", "rv_*.json")
 ANSWERED = ["rv_%03d" % i for i in range(11)]  # 2 anchors and 9 loose (run 133's survey)
 # Sets whose moves are all shown but which need more than restatements: the
 # generator builds them and full-checks the combination before writing (run 150).
-COMBINED = ["rv_011", "rv_015", "rv_019"]
+COMBINED = ["rv_011", "rv_015", "rv_019",
+            "rv_012", "rv_013", "rv_025", "rv_027"]  # run 156 (rv_025 over its cap: refused)
 FAILURES = []
 
 

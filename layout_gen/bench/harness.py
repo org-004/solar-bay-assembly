@@ -89,10 +89,23 @@ class Checker:
 def _runfiles_command(bazel_bin):
     main = os.path.join(bazel_bin, "check_layout.runfiles", "_main")
     ur10e = sorted(glob.glob(os.path.join(main, "..", "*menagerie_ur10e*", "ur10e.xml")))
-    env = {"MODELS_DIR": "models", "VERSIONS_JSON": "rover_cell/versions.json"}
+    # The rewrite of 2026-12-03 moved versions.json under rover_cell/; a pinned
+    # commit before it keeps versions/versions.json.
+    versions = "rover_cell/versions.json"
+    if not os.path.exists(os.path.join(main, versions)):
+        versions = "versions/versions.json"
+    env = {"MODELS_DIR": "models", "VERSIONS_JSON": versions}
     if ur10e:
         env["UR10E_XML"] = os.path.relpath(ur10e[0], main)
     return [os.path.join(main, "check_layout")], main, env
+
+
+def _check_layout_label(tree):
+    """check_layout's label in a checkout: //layout: since the rewrite of
+    2026-12-03, //: before it (the pinned b9927f6 is before it)."""
+    if os.path.exists(os.path.join(tree, "layout", "BUILD.bazel")):
+        return "//layout:check_layout"
+    return "//:check_layout"
 
 
 class CleanChecker(Checker):
@@ -132,7 +145,7 @@ class CleanChecker(Checker):
                       file=sys.stderr)
                 t0 = time.monotonic()
                 subprocess.run([self.bazel, "--max_idle_secs=120", "build", "--config=opt",
-                                "--config=agent", "//layout:check_layout"], cwd=tree, check=True)
+                                "--config=agent", _check_layout_label(tree)], cwd=tree, check=True)
                 with open(marker, "w", encoding="utf-8") as f:
                     f.write("%s built in %.1f s\n" % (sha, time.monotonic() - t0))
             self.ready[commit] = _runfiles_command(os.path.join(tree, "bazel-bin"))
