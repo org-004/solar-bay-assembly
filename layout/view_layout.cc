@@ -343,8 +343,14 @@ int Physics(const cell::layout::Layout& layout, const std::string& name, int tak
   PhysicsOptions physics_options;
   physics_options.take = take;
   std::string error;
+  const std::unique_ptr<PhysicsWorld> world =
+      LoadPhysicsWorld(layout, ModelPaths::FromEnvironment(), &error);
+  if (!world) {
+    std::fprintf(stderr, "%s\n", error.c_str());
+    return 1;
+  }
   std::unique_ptr<PhysicsRun> physics = PhysicsRun::Create(
-      layout, *plan, ModelPaths::FromEnvironment(), physics_options, &error);
+      layout, *plan, *world, ModelPaths::FromEnvironment(), physics_options, &error);
   if (!physics) {
     std::fprintf(stderr, "%s\n", error.c_str());
     return 1;

@@ -47,8 +47,11 @@ TEST(PhysicsRun, TheChosenLayoutsModuleIsCarriedAndSetAsRecorded) {
   ASSERT_TRUE(layout.has_value()) << error;
   const std::optional<Plan> plan = PlanFromJson(ReadText(plan_path), &error);
   ASSERT_TRUE(plan.has_value()) << error;
+  const std::unique_ptr<PhysicsWorld> world =
+      LoadPhysicsWorld(*layout, ModelPaths::FromEnvironment(), &error);
+  ASSERT_TRUE(world != nullptr) << error;
   const PhysicsResult r =
-      RunPhysics(*layout, *plan, ModelPaths::FromEnvironment(), PhysicsOptions{},
+      RunPhysics(*layout, *plan, *world, ModelPaths::FromEnvironment(), PhysicsOptions{},
                  Sha256OfFile(layout_path), Sha256OfFile(plan_path));
   ASSERT_TRUE(r.ok) << r.error;
   std::printf("%s", PhysicsText(r).c_str());
@@ -114,11 +117,14 @@ TEST(PhysicsRun, TheChosenLayoutsFirstRailIsCarriedAndSetAsRecorded) {
   ASSERT_TRUE(layout.has_value()) << error;
   const std::optional<Plan> plan = PlanFromJson(ReadText(plan_path), &error);
   ASSERT_TRUE(plan.has_value()) << error;
-  const std::vector<int> rails = BayRails(*layout, ModelPaths::FromEnvironment(), &error);
+  const std::unique_ptr<PhysicsWorld> world =
+      LoadPhysicsWorld(*layout, ModelPaths::FromEnvironment(), &error);
+  ASSERT_TRUE(world != nullptr) << error;
+  const std::vector<int> rails = BayRails(world->report, &error);
   if (rails.empty()) GTEST_SKIP() << "the chosen layout's module arm sets no rail";
   PhysicsOptions options;
   options.rail = rails.front();
-  const PhysicsResult r = RunPhysics(*layout, *plan, ModelPaths::FromEnvironment(), options,
+  const PhysicsResult r = RunPhysics(*layout, *plan, *world, ModelPaths::FromEnvironment(), options,
                                      Sha256OfFile(layout_path), Sha256OfFile(plan_path));
   ASSERT_TRUE(r.ok) << r.error;
   std::printf("%s", PhysicsText(r).c_str());
@@ -167,6 +173,9 @@ TEST(PhysicsRun, AModuleIsTakenWhileAnotherArmHoldsARail) {
   ASSERT_TRUE(layout.has_value()) << error;
   const std::optional<Plan> plan = PlanFromJson(ReadText(plan_path), &error);
   ASSERT_TRUE(plan.has_value()) << error;
+  const std::unique_ptr<PhysicsWorld> world =
+      LoadPhysicsWorld(*layout, ModelPaths::FromEnvironment(), &error);
+  ASSERT_TRUE(world != nullptr) << error;
   // Bay 0's takes in order (their module_take index), the first that starts
   // while another arm holds a rail.
   int take = -1, k = 0;
@@ -188,7 +197,7 @@ TEST(PhysicsRun, AModuleIsTakenWhileAnotherArmHoldsARail) {
   ASSERT_GE(take, 0) << "no take starts while another arm holds a rail";
   PhysicsOptions options;
   options.take = take;
-  const PhysicsResult r = RunPhysics(*layout, *plan, ModelPaths::FromEnvironment(), options,
+  const PhysicsResult r = RunPhysics(*layout, *plan, *world, ModelPaths::FromEnvironment(), options,
                                      Sha256OfFile(layout_path), Sha256OfFile(plan_path));
   ASSERT_TRUE(r.ok) << r.error;
   std::printf("take %d, a rail held by %s:\n%s", take, holder.c_str(), PhysicsText(r).c_str());

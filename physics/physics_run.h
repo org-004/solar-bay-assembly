@@ -87,8 +87,10 @@
 #include <mujoco/mujoco.h>
 
 #include "layout/layout.h"
+#include "layout/layout_check.h"
 #include "layout/layout_model.h"
 #include "layout/layout_plan.h"
+#include "layout/layout_scene.h"
 #include "physics/physics_record.h"
 
 namespace cell::layout {
@@ -149,11 +151,24 @@ struct PhysicsResult {
   double one_bay_s = 0.0;                // The plan's bay_planned_s: bay 0.
 };
 
+// The checker's world of one layout: its report and the scene built from it.
+// Loaded once per invocation and shared, read only, by every PhysicsRun of a
+// bay and by BayTakes and BayRails (the checker takes minutes on a rover layout).
+struct PhysicsWorld {
+  CheckReport report;
+  std::unique_ptr<LayoutScene> scene;
+};
+// Runs CheckLayout once and loads the scene. nullptr, with *error set, on a fault.
+std::unique_ptr<PhysicsWorld> LoadPhysicsWorld(const Layout& layout, const ModelPaths& paths,
+                                               std::string* error);
+
 class PhysicsRun {
  public:
-  // Loads everything and puts the arm at the take's first pose. Returns
-  // nullptr and sets *error on a fault.
+  // Puts the arm at the take's first pose. `world` is the layout's
+  // (LoadPhysicsWorld) and must outlive the run. Returns nullptr and sets
+  // *error on a fault.
   static std::unique_ptr<PhysicsRun> Create(const Layout& layout, const Plan& plan,
+                                            const PhysicsWorld& world,
                                             const ModelPaths& paths,
                                             const PhysicsOptions& options,
                                             std::string* error);
@@ -184,7 +199,7 @@ class PhysicsRun {
 // The whole run, as //physics:run_physics does it, and its record.
 // layout_sha256 and plan_sha256 are those of the files, for the record.
 PhysicsResult RunPhysics(const Layout& layout, const Plan& plan,
-                         const ModelPaths& paths, const PhysicsOptions& options,
+                         const PhysicsWorld& world, const ModelPaths& paths, const PhysicsOptions& options,
                          const std::string& layout_sha256,
                          const std::string& plan_sha256);
 
@@ -195,11 +210,11 @@ std::string PhysicsRailText(const PhysicsResult& result);
 
 // The module_take indices of the bay (the checker's steps: bay 0 of the
 // plan), in the bay's order. Empty, with *error set, on a fault.
-std::vector<int> BayTakes(const Layout& layout, const ModelPaths& paths, std::string* error);
+std::vector<int> BayTakes(const CheckReport& report, std::string* error);
 
 // The rails of the bay's rail_set steps of the arm that takes the modules
 // (the module arm), in the bay's order. Empty when there are none.
-std::vector<int> BayRails(const Layout& layout, const ModelPaths& paths, std::string* error);
+std::vector<int> BayRails(const CheckReport& report, std::string* error);
 
 // Several takes of one bay, each run as RunPhysics runs it (from the plan's
 // state at the take's start, on its own), then the rail sets of `rails`
@@ -213,7 +228,7 @@ struct PhysicsBayResult {
   double one_bay_s = 0.0;
 };
 PhysicsBayResult RunPhysicsTakes(const Layout& layout, const Plan& plan,
-                                 const ModelPaths& paths, const PhysicsOptions& options,
+                                 const PhysicsWorld& world, const ModelPaths& paths, const PhysicsOptions& options,
                                  const std::vector<int>& takes, const std::vector<int>& rails,
                                  const std::string& command,
                                  const std::string& layout_sha256,

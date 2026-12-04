@@ -91,8 +91,7 @@ std::string PhysicsRailText(const PhysicsResult& r) {
   return t;
 }
 
-std::vector<int> BayRails(const Layout& layout, const ModelPaths& paths, std::string* error) {
-  const CheckReport report = CheckLayout(layout, paths);
+std::vector<int> BayRails(const CheckReport& report, std::string* error) {
   std::vector<int> rails;
   if (!report.error.empty()) {
     *error = report.error;
@@ -108,8 +107,7 @@ std::vector<int> BayRails(const Layout& layout, const ModelPaths& paths, std::st
   return rails;
 }
 
-std::vector<int> BayTakes(const Layout& layout, const ModelPaths& paths, std::string* error) {
-  const CheckReport report = CheckLayout(layout, paths);
+std::vector<int> BayTakes(const CheckReport& report, std::string* error) {
   std::vector<int> takes;
   if (!report.error.empty()) {
     *error = report.error;
@@ -123,7 +121,7 @@ std::vector<int> BayTakes(const Layout& layout, const ModelPaths& paths, std::st
 }
 
 PhysicsBayResult RunPhysicsTakes(const Layout& layout, const Plan& plan,
-                                 const ModelPaths& paths, const PhysicsOptions& options,
+                                 const PhysicsWorld& world, const ModelPaths& paths, const PhysicsOptions& options,
                                  const std::vector<int>& takes, const std::vector<int>& rails,
                                  const std::string& command,
                                  const std::string& layout_sha256,
@@ -133,7 +131,7 @@ PhysicsBayResult RunPhysicsTakes(const Layout& layout, const Plan& plan,
   for (const int k : takes) {
     PhysicsOptions one = options;
     one.take = k;
-    out.runs.push_back(RunPhysics(layout, plan, paths, one, layout_sha256, plan_sha256));
+    out.runs.push_back(RunPhysics(layout, plan, world, paths, one, layout_sha256, plan_sha256));
     if (!out.runs.back().ok) {
       out.error = Fmt("module_take %d: %s", k, out.runs.back().error.c_str());
       return out;
@@ -144,7 +142,7 @@ PhysicsBayResult RunPhysicsTakes(const Layout& layout, const Plan& plan,
     PhysicsOptions one = options;
     one.take = -1;
     one.rail = k;
-    out.runs.push_back(RunPhysics(layout, plan, paths, one, layout_sha256, plan_sha256));
+    out.runs.push_back(RunPhysics(layout, plan, world, paths, one, layout_sha256, plan_sha256));
     if (!out.runs.back().ok) {
       out.error = Fmt("rail_set %d: %s", k, out.runs.back().error.c_str());
       return out;
