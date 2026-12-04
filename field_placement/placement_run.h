@@ -108,7 +108,11 @@ struct RunSettings {
   double hold_pull = 0, hold_moment = 0;
   // Run 127 (placement_control.h): P2's standoff, P3's settle window, P6's
   // slide acceleration, braking and its period.
-  double standoff = kStandoff, settle_window = kSettleWindow;
+  // Task 146: settle_window < 0 is half a period of the rover's across mode
+  // (0.39 s at 300 kN/m): at run 127's 0.2 s a +-1.3 mm sway at 1.3 Hz passed
+  // P3 at its turning point and the end met the neck's tip 3.1 mm off its
+  // axis (draw 47 of 200 jammed).
+  double standoff = kStandoff, settle_window = -1;
   // Task 146: the slide is the drive's (DriveAccel both ways), and braking
   // starts one period of the rover's along mode after accelerating (run
   // 127's method; slide_period < 0: 1 / shaper_modes.along_hz).

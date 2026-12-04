@@ -271,7 +271,7 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
   cs.lead_in = settings.model.lead_in;
   cs.latch = settings.latch;
   cs.standoff = settings.standoff;
-  cs.settle_window = settings.settle_window;
+  cs.settle_window = settings.settle_window < 0 ? 0.5 / settings.shaper_modes.across_hz : settings.settle_window;
   cs.slide_accel = settings.slide_accel;
   cs.slide_decel = settings.slide_decel;
   cs.slide_period = settings.slide_period < 0 ? 1.0 / settings.shaper_modes.along_hz : settings.slide_period;
