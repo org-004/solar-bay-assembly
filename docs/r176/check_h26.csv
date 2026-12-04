@@ -1,0 +1,959 @@
+check,item,arm,tool,figure,unit,limit,result,detail
+transport,rack a envelope,,,0.0060,m,0.0000,pass,"margin inside its stow envelope 2.438 x 6.058 x 2.896 m from the ground: across 0.0190 (module_arm_a_arm_base_visual), along 0.0060 (item_pin_lane_lane), top 0.0224 (module_arm_a_arm_link_3_visual)"
+transport,rack a above the deck,,,0.0000,m,0.0000,pass,lowest geom of what stands on it is -0.0000 m above its deck at 0.370
+transport,rack b envelope,,,0.0090,m,0.0000,pass,"margin inside its stow envelope 2.438 x 6.058 x 2.896 m from the ground: across 0.0190 (module_arm_arm_base_visual), along 0.0090 (module_arm_beam), top 0.0224 (module_arm_arm_link_3_visual)"
+transport,rack b above the deck,,,0.0000,m,0.0000,pass,lowest geom of what stands on it is 0.0000 m above its deck at 0.370
+transport,nothing spans the gap,,,0.0190,m,0.0000,pass,nearest module_arm_arm_base_visual to the band x -1.9000 .. 1.9000 between the racks
+transport,rack a stowed apart,,,0.0200,m,0.0000,pass,things stowed on it: 4; least distance 0.0200 m: arm pin_arm_a (pin_arm_a_beam) to arm pin_arm_b (pin_arm_b_beam)
+transport,rack b stowed apart,,,0.9202,m,0.0000,pass,things stowed on it: 2; least distance 0.9202 m: arm module_arm (module_arm_beam) to arm bolt_arm (bolt_arm_carriage)
+transport,stow track module_arm,module_arm,,2.3700,m,0.0000,pass,stow_track 0.000 on the track's -2.370..2.370
+transport,stow track pin_arm_a,pin_arm_a,,0.6000,m,0.0000,pass,stow_track -2.000 on the track's -2.600..-0.050
+transport,stow track pin_arm_b,pin_arm_b,,0.0000,m,0.0000,pass,stow_track 2.600 on the track's 0.470..2.600
+transport,stow track bolt_arm,bolt_arm,,1.0000,m,0.0000,pass,stow_track 1.500 on the track's -2.600..2.500
+transport,stow track module_arm_a,module_arm_a,,2.3700,m,0.0000,pass,stow_track 0.000 on the track's -2.370..2.370
+transport,on the deck beam module_arm,,,0.0000,boxes,0.0000,pass,all 1 stand on the deck
+transport,on the deck beam pin_arm_a,,,0.0000,boxes,0.0000,pass,all 1 stand on the deck
+transport,on the deck beam pin_arm_b,,,0.0000,boxes,0.0000,pass,all 1 stand on the deck
+transport,on the deck beam bolt_arm,,,0.0000,boxes,0.0000,pass,all 1 stand on the deck
+transport,on the deck beam module_arm_a,,,0.0000,boxes,0.0000,pass,all 1 stand on the deck
+transport,on the deck arm module_arm,module_arm,,0.0000,m,0.0010,pass,"worst at lo: carriage 0.0000 m from the beam's top, 0.0000 m past the beam's end, 0.0000 m off the beam across, base 0.0000 m from the carriage's top"
+transport,on the deck arm pin_arm_a,pin_arm_a,,0.0000,m,0.0010,pass,"worst at lo: carriage 0.0000 m from the beam's top, 0.0000 m past the beam's end, 0.0000 m off the beam across, base 0.0000 m from the carriage's top"
+transport,on the deck arm pin_arm_b,pin_arm_b,,0.0000,m,0.0010,pass,"worst at hi: carriage 0.0000 m from the beam's top, 0.0000 m past the beam's end, 0.0000 m off the beam across, base 0.0000 m from the carriage's top"
+transport,on the deck arm bolt_arm,bolt_arm,,0.0000,m,0.0010,pass,"worst at lo: carriage 0.0000 m from the beam's top, 0.0000 m past the beam's end, 0.0000 m off the beam across, base 0.0000 m from the carriage's top"
+transport,on the deck arm module_arm_a,module_arm_a,,0.0000,m,0.0010,pass,"worst at lo: carriage 0.0000 m from the beam's top, 0.0000 m past the beam's end, 0.0000 m off the beam across, base 0.0000 m from the carriage's top"
+transport,on the deck stock pins,,,0.0000,boxes,0.0000,pass,no box
+transport,on the deck stock pins_1,,,0.0000,boxes,0.0000,pass,no box
+transport,on the deck item pin_lane,,,0.0000,boxes,0.0000,pass,all 3 stand on the deck
+transport,rack a mass,,,3419.0000,kg,13608.0000,pass,"arms 1587, tracks 1720, tools 52.0, holder 0, items inside 60; stocks inside left out as infed parts, as layout/scorecard.md counts"
+transport,rack b mass,,,2841.0000,kg,13608.0000,pass,"arms 1132, tracks 1670, tools 39.0, holder 0, items inside 0; stocks inside left out as infed parts, as layout/scorecard.md counts"
+hold,stage 1: grip bay_hold_2,,,0.3000,m,1.0440,pass,stretch 1.044 long
+hold,stage 1: grip bay_hold_6,,,0.3000,m,1.0440,pass,stretch 1.044 long
+hold,stage 1: grips not only the ends,,,2.0000,,1.0000,pass,2 of 2 grips on stretches between rails
+hold,stage 1: angle pin,,,2.0000,,0.0000,pass,"rover_lane: no pin in an end's rivet holes; the rover's roll lock at its cradle on bay_hold_2 clamps the angle, held to the moment and angle rows below"
+hold,stage 1: moment,,,150.0000,N m,150.0000,pass,"about the tube's axis, at least bay::kHoldMoment"
+hold,stage 1: angle,,,0.2000,deg,0.8000,pass,"the holes kept this close to straight up, at most bay::kHoldAngle"
+hold,stage 1: grip bay_hold_2 in the holder,,,0.0000,m,0.0000,pass,"the piece y -0.748..-0.448; box rover_saddle_2 y -0.748..-0.448, 0.063 from the axis across (reaching it: within 0.077)"
+hold,stage 1: grip bay_hold_6 in the holder,,,0.0000,m,0.0000,pass,"the piece y 3.828..4.128; box rover_saddle_6 y 3.828..4.128, 0.063 from the axis across (reaching it: within 0.077)"
+hold,stage 1: angle pin bay_hold_2 at holder,,,0.0145,m,0.0000,pass,"the piece y -1.120..-0.076; box rover_saddle_2 y -0.748..-0.448, 0.063 from the axis across (reaching it: within 0.077)"
+hold,stage 2: grip bay_hold_2,,,0.3000,m,1.0440,pass,stretch 1.044 long
+hold,stage 2: grip bay_hold_6,,,0.3000,m,1.0440,pass,stretch 1.044 long
+hold,stage 2: grips not only the ends,,,2.0000,,1.0000,pass,2 of 2 grips on stretches between rails
+hold,stage 2: angle pin,,,2.0000,,0.0000,pass,"rover_lane: no pin in an end's rivet holes; the rover's roll lock at its cradle on bay_hold_2 clamps the angle, held to the moment and angle rows below"
+hold,stage 2: moment,,,150.0000,N m,150.0000,pass,"about the tube's axis, at least bay::kHoldMoment"
+hold,stage 2: angle,,,0.2000,deg,0.8000,pass,"the holes kept this close to straight up, at most bay::kHoldAngle"
+hold,stage 2: grip bay_hold_2 in the holder,,,0.0000,m,0.0000,pass,"the piece y -4.180..-3.880; box rover_saddle_2 y -4.180..-3.880, 0.063 from the axis across (reaching it: within 0.077)"
+hold,stage 2: grip bay_hold_6 in the holder,,,0.0000,m,0.0000,pass,"the piece y 0.396..0.696; box rover_saddle_6 y 0.396..0.696, 0.063 from the axis across (reaching it: within 0.077)"
+hold,stage 2: angle pin bay_hold_2 at holder,,,0.0145,m,0.0000,pass,"the piece y -4.552..-3.508; box rover_saddle_2 y -4.180..-3.880, 0.063 from the axis across (reaching it: within 0.077)"
+hold,stage 3: grip bay_hold_2,,,0.3000,m,1.0440,pass,stretch 1.044 long
+hold,stage 3: grip bay_hold_6,,,0.3000,m,1.0440,pass,stretch 1.044 long
+hold,stage 3: grips not only the ends,,,2.0000,,1.0000,pass,2 of 2 grips on stretches between rails
+hold,stage 3: angle pin,,,2.0000,,0.0000,pass,"rover_lane: no pin in an end's rivet holes; the rover's roll lock at its cradle on bay_hold_2 clamps the angle, held to the moment and angle rows below"
+hold,stage 3: moment,,,150.0000,N m,150.0000,pass,"about the tube's axis, at least bay::kHoldMoment"
+hold,stage 3: angle,,,0.2000,deg,0.8000,pass,"the holes kept this close to straight up, at most bay::kHoldAngle"
+hold,stage 3: grip bay_hold_2 in the holder,,,0.0000,m,0.0000,pass,"the piece y -6.468..-6.168; box rover_saddle_2 y -6.468..-6.168, 0.063 from the axis across (reaching it: within 0.077)"
+hold,stage 3: grip bay_hold_6 in the holder,,,0.0000,m,0.0000,pass,"the piece y -1.892..-1.592; box rover_saddle_6 y -1.892..-1.592, 0.063 from the axis across (reaching it: within 0.077)"
+hold,stage 3: angle pin bay_hold_2 at holder,,,0.0145,m,0.0000,pass,"the piece y -6.840..-5.796; box rover_saddle_2 y -6.468..-6.168, 0.063 from the axis across (reaching it: within 0.077)"
+load,module_arm combined_gripper,module_arm,combined_gripper,38.3500,kg,210.0000,pass,"tool 36.00 + a rail with its strap 2.35; rated payload of KUKA KR 210 R2700-2 (KR QUANTEC); centre of mass 0.257 m along the flange's axis (rated to 0.310), 0.000 m across (rated to 0.355)"
+load,pin_arm_a pin_tool,pin_arm_a,pin_tool,8.5000,kg,20.0000,pass,"tool 8.00 + a pin magazine (ours) 0.50; rated payload of KUKA KR 20 R1810-2 (KR CYBERTECH-2); centre of mass 0.090 m along the flange's axis (rated to 0.155), 0.000 m across (rated to 0.120)"
+load,pin_arm_b pin_tool,pin_arm_b,pin_tool,8.5000,kg,20.0000,pass,"tool 8.00 + a pin magazine (ours) 0.50; rated payload of KUKA KR 20 R1810-2 (KR CYBERTECH-2); centre of mass 0.090 m along the flange's axis (rated to 0.155), 0.000 m across (rated to 0.120)"
+load,bolt_arm nutrunner,bolt_arm,nutrunner,3.0000,kg,5.0000,pass,"tool 3.00 + nothing 0.00; rated payload of KUKA KR 10 R1100-2 (KR AGILUS-2); centre of mass 0.077 m along the flange's axis (rated to 0.260), 0.000 m across (rated to 0.180)"
+load,module_arm_a module_gripper,module_arm_a,module_gripper,68.4000,kg,210.0000,pass,"tool 36.00 + a module 32.40; rated payload of KUKA KR 210 R2700-2 (KR QUANTEC); centre of mass 0.276 m along the flange's axis (rated to 0.310), 0.000 m across (rated to 0.355)"
+reach,wait track module_arm,module_arm,,2.3700,m,0.0000,pass,wait_track 0.000 on the track's -2.370..2.370
+reach,wait track pin_arm_a,pin_arm_a,,0.0000,m,0.0000,pass,wait_track -2.600 on the track's -2.600..-0.050
+reach,wait track pin_arm_b,pin_arm_b,,0.0000,m,0.0000,pass,wait_track 2.600 on the track's 0.470..2.600
+reach,wait track bolt_arm,bolt_arm,,0.0000,m,0.0000,pass,wait_track 2.500 on the track's -2.600..2.500
+reach,wait track module_arm_a,module_arm_a,,2.3700,m,0.0000,pass,wait_track 0.000 on the track's -2.370..2.370
+reach,wait pose module_arm,module_arm,,10.0000,deg,5.0000,pass,least margin at arm_joint_2
+reach,wait pose pin_arm_a,pin_arm_a,,6.0000,deg,5.0000,pass,least margin at arm_joint_3
+reach,wait pose pin_arm_b,pin_arm_b,,6.0000,deg,5.0000,pass,least margin at arm_joint_3
+reach,wait pose bolt_arm,bolt_arm,,6.0000,deg,5.0000,pass,least margin at arm_joint_3
+reach,wait pose module_arm_a,module_arm_a,,10.0000,deg,5.0000,pass,least margin at arm_joint_2
+reach,stage 1: rail_take 0,module_arm,combined_gripper,21.9045,deg,5.0000,pass,least margin at arm_joint_3; track 2.370 (the stop)
+reach,stage 1: rail_take 1,module_arm,combined_gripper,21.9045,deg,5.0000,pass,least margin at arm_joint_3; track 2.370 (the stop)
+reach,stage 1: rail_take 2,module_arm,combined_gripper,21.9045,deg,5.0000,pass,least margin at arm_joint_3; track 2.370 (the stop)
+reach,stage 1: rail_take 3,module_arm,combined_gripper,21.9045,deg,5.0000,pass,least margin at arm_joint_3; track 2.370 (the stop)
+reach,stage 1: rail_set 0,module_arm,combined_gripper,40.4239,deg,5.0000,pass,least margin at arm_joint_2; track -2.314 (stop 0)
+reach,stage 1: rail_set 1,module_arm,combined_gripper,40.4239,deg,5.0000,pass,least margin at arm_joint_2; track -1.170 (stop 1)
+reach,stage 1: rail_set 2,module_arm,combined_gripper,40.4239,deg,5.0000,pass,least margin at arm_joint_2; track -0.026 (stop 2)
+reach,stage 1: rail_set 3,module_arm,combined_gripper,40.4239,deg,5.0000,pass,least margin at arm_joint_2; track 1.118 (stop 3)
+reach,stage 1: strap_bolt 0,bolt_arm,nutrunner,11.6696,deg,5.0000,pass,least margin at arm_joint_2; track -2.314 (opposite +0.00)
+reach,stage 1: strap_bolt 1,bolt_arm,nutrunner,11.6696,deg,5.0000,pass,least margin at arm_joint_2; track -1.170 (opposite +0.00)
+reach,stage 1: strap_bolt 2,bolt_arm,nutrunner,11.6696,deg,5.0000,pass,least margin at arm_joint_2; track -0.026 (opposite +0.00)
+reach,stage 1: strap_bolt 3,bolt_arm,nutrunner,11.6696,deg,5.0000,pass,least margin at arm_joint_2; track 1.118 (opposite +0.00)
+reach,stage 1: module_take 0,module_arm_a,module_gripper,32.0343,deg,5.0000,pass,least margin at arm_joint_2; track -2.370 (the stop)
+reach,stage 1: module_take 1,module_arm_a,module_gripper,31.8793,deg,5.0000,pass,least margin at arm_joint_2; track -2.370 (the stop)
+reach,stage 1: module_take 2,module_arm_a,module_gripper,31.7007,deg,5.0000,pass,least margin at arm_joint_2; track -2.370 (the stop)
+reach,stage 1: module_set 0,module_arm_a,module_gripper,40.6736,deg,5.0000,pass,least margin at arm_joint_2; track -1.742 (stop 0)
+reach,stage 1: module_set 1,module_arm_a,module_gripper,40.6736,deg,5.0000,pass,least margin at arm_joint_2; track -0.598 (stop 1)
+reach,stage 1: module_set 2,module_arm_a,module_gripper,40.6690,deg,5.0000,pass,least margin at arm_joint_2; track 0.546 (stop 2)
+reach,stage 1: locate 0/0,pin_arm_a,pin_tool,28.3224,deg,5.0000,pass,least margin at arm_joint_5; track -2.600 (one posture per module)
+reach,stage 1: locate 0/1,pin_arm_a,pin_tool,43.3128,deg,5.0000,pass,least margin at arm_joint_5; track -2.290 (one posture per module)
+reach,stage 1: locate 0/2,pin_arm_a,pin_tool,37.7062,deg,5.0000,pass,least margin at arm_joint_5; track -2.000 (one posture per module)
+reach,stage 1: locate 0/3,pin_arm_a,pin_tool,32.4755,deg,5.0000,pass,least margin at arm_joint_2; track -1.700 (one posture per module)
+reach,stage 1: locate 1/0,pin_arm_a,pin_tool,36.0698,deg,5.0000,pass,least margin at arm_joint_5; track -1.900 (one posture per module)
+reach,stage 1: locate 1/1,pin_arm_a,pin_tool,39.2097,deg,5.0000,pass,least margin at arm_joint_2; track -1.500 (one posture per module)
+reach,stage 1: locate 1/2,pin_arm_a,pin_tool,34.8525,deg,5.0000,pass,least margin at arm_joint_2; track -1.100 (one posture per module)
+reach,stage 1: locate 1/3,pin_arm_a,pin_tool,23.1357,deg,5.0000,pass,least margin at arm_joint_2; track -0.650 (one posture per module)
+reach,stage 1: locate 2/0,pin_arm_b,pin_tool,39.5724,deg,5.0000,pass,least margin at arm_joint_5; track 0.870 (one posture per module)
+reach,stage 1: locate 2/1,pin_arm_b,pin_tool,34.4163,deg,5.0000,pass,least margin at arm_joint_2; track 0.470 (one posture per module)
+reach,stage 1: locate 2/2,pin_arm_b,pin_tool,31.7414,deg,5.0000,pass,least margin at arm_joint_5; track 0.494 (one posture per module)
+reach,stage 1: locate 2/3,pin_arm_b,pin_tool,40.6641,deg,5.0000,pass,least margin at arm_joint_2; track 0.794 (one posture per module)
+reach,stage 1: pin 0/0,pin_arm_a,pin_tool,28.3224,deg,5.0000,pass,least margin at arm_joint_5; track -2.600 (one posture per module)
+reach,stage 1: pin 0/1,pin_arm_a,pin_tool,43.3128,deg,5.0000,pass,least margin at arm_joint_5; track -2.290 (one posture per module)
+reach,stage 1: pin 0/2,pin_arm_a,pin_tool,37.7062,deg,5.0000,pass,least margin at arm_joint_5; track -2.000 (one posture per module)
+reach,stage 1: pin 0/3,pin_arm_a,pin_tool,32.4755,deg,5.0000,pass,least margin at arm_joint_2; track -1.700 (one posture per module)
+reach,stage 1: pin 1/0,pin_arm_a,pin_tool,36.0698,deg,5.0000,pass,least margin at arm_joint_5; track -1.900 (one posture per module)
+reach,stage 1: pin 1/1,pin_arm_a,pin_tool,39.2097,deg,5.0000,pass,least margin at arm_joint_2; track -1.500 (one posture per module)
+reach,stage 1: pin 1/2,pin_arm_a,pin_tool,34.8525,deg,5.0000,pass,least margin at arm_joint_2; track -1.100 (one posture per module)
+reach,stage 1: pin 1/3,pin_arm_a,pin_tool,23.1357,deg,5.0000,pass,least margin at arm_joint_2; track -0.650 (one posture per module)
+reach,stage 1: pin 2/0,pin_arm_b,pin_tool,39.5724,deg,5.0000,pass,least margin at arm_joint_5; track 0.870 (one posture per module)
+reach,stage 1: pin 2/1,pin_arm_b,pin_tool,34.4163,deg,5.0000,pass,least margin at arm_joint_2; track 0.470 (one posture per module)
+reach,stage 1: pin 2/2,pin_arm_b,pin_tool,31.7414,deg,5.0000,pass,least margin at arm_joint_5; track 0.494 (one posture per module)
+reach,stage 1: pin 2/3,pin_arm_b,pin_tool,40.6641,deg,5.0000,pass,least margin at arm_joint_2; track 0.794 (one posture per module)
+reach,stage 1: swage 0/0,pin_arm_a,pin_tool,28.3224,deg,5.0000,pass,least margin at arm_joint_5; track -2.600 (one posture per module)
+reach,stage 1: swage 0/1,pin_arm_a,pin_tool,43.3128,deg,5.0000,pass,least margin at arm_joint_5; track -2.290 (one posture per module)
+reach,stage 1: swage 0/2,pin_arm_a,pin_tool,37.7062,deg,5.0000,pass,least margin at arm_joint_5; track -2.000 (one posture per module)
+reach,stage 1: swage 0/3,pin_arm_a,pin_tool,32.4755,deg,5.0000,pass,least margin at arm_joint_2; track -1.700 (one posture per module)
+reach,stage 1: swage 1/0,pin_arm_a,pin_tool,36.0698,deg,5.0000,pass,least margin at arm_joint_5; track -1.900 (one posture per module)
+reach,stage 1: swage 1/1,pin_arm_a,pin_tool,39.2097,deg,5.0000,pass,least margin at arm_joint_2; track -1.500 (one posture per module)
+reach,stage 1: swage 1/2,pin_arm_b,pin_tool,22.8899,deg,5.0000,pass,least margin at arm_joint_2; track 1.070 (one posture per module)
+reach,stage 1: swage 1/3,pin_arm_b,pin_tool,23.8887,deg,5.0000,pass,least margin at arm_joint_2; track 0.550 (one posture per module)
+reach,stage 1: swage 2/0,pin_arm_b,pin_tool,39.5724,deg,5.0000,pass,least margin at arm_joint_5; track 0.870 (one posture per module)
+reach,stage 1: swage 2/1,pin_arm_b,pin_tool,34.4163,deg,5.0000,pass,least margin at arm_joint_2; track 0.470 (one posture per module)
+reach,stage 1: swage 2/2,pin_arm_b,pin_tool,31.7414,deg,5.0000,pass,least margin at arm_joint_5; track 0.494 (one posture per module)
+reach,stage 1: swage 2/3,pin_arm_b,pin_tool,40.6641,deg,5.0000,pass,least margin at arm_joint_2; track 0.794 (one posture per module)
+reach,stage 1: pins_take 0,pin_arm_a,pin_tool,12.2155,deg,5.0000,pass,least margin at arm_joint_3; track -2.300 (the stop)
+reach,stage 1: pins_take 1,pin_arm_b,pin_tool,12.5421,deg,5.0000,pass,least margin at arm_joint_3; track 2.300 (the stop)
+reach,stage 2: rail_take 4,module_arm,combined_gripper,21.9045,deg,5.0000,pass,least margin at arm_joint_3; track 2.370 (the stop)
+reach,stage 2: rail_take 5,module_arm,combined_gripper,21.9045,deg,5.0000,pass,least margin at arm_joint_3; track 2.370 (the stop)
+reach,stage 2: rail_take 6,module_arm,combined_gripper,21.9045,deg,5.0000,pass,least margin at arm_joint_3; track 2.370 (the stop)
+reach,stage 2: rail_set 4,module_arm,combined_gripper,40.4239,deg,5.0000,pass,least margin at arm_joint_2; track -1.170 (stop 4)
+reach,stage 2: rail_set 5,module_arm,combined_gripper,40.4239,deg,5.0000,pass,least margin at arm_joint_2; track -0.026 (stop 5)
+reach,stage 2: rail_set 6,module_arm,combined_gripper,40.4239,deg,5.0000,pass,least margin at arm_joint_2; track 1.118 (stop 6)
+reach,stage 2: strap_bolt 4,bolt_arm,nutrunner,11.6696,deg,5.0000,pass,least margin at arm_joint_2; track -1.170 (opposite +0.00)
+reach,stage 2: strap_bolt 5,bolt_arm,nutrunner,11.6696,deg,5.0000,pass,least margin at arm_joint_2; track -0.026 (opposite +0.00)
+reach,stage 2: strap_bolt 6,bolt_arm,nutrunner,11.6696,deg,5.0000,pass,least margin at arm_joint_2; track 1.118 (opposite +0.00)
+reach,stage 2: module_take 3,module_arm_a,module_gripper,31.4985,deg,5.0000,pass,least margin at arm_joint_2; track -2.370 (the stop)
+reach,stage 2: module_take 4,module_arm_a,module_gripper,25.8321,deg,5.0000,pass,least margin at arm_joint_4; track -2.370 (the stop)
+reach,stage 2: module_take 5,module_arm_a,module_gripper,25.2052,deg,5.0000,pass,least margin at arm_joint_4; track -2.370 (the stop)
+reach,stage 2: module_set 3,module_arm_a,module_gripper,40.6734,deg,5.0000,pass,least margin at arm_joint_2; track -1.742 (stop 3)
+reach,stage 2: module_set 4,module_arm_a,module_gripper,40.6734,deg,5.0000,pass,least margin at arm_joint_2; track -0.598 (stop 4)
+reach,stage 2: module_set 5,module_arm_a,module_gripper,40.6734,deg,5.0000,pass,least margin at arm_joint_2; track 0.546 (stop 5)
+reach,stage 2: locate 3/0,pin_arm_a,pin_tool,40.2002,deg,5.0000,pass,least margin at arm_joint_1; track -1.000 (one posture per module)
+reach,stage 2: locate 3/1,pin_arm_a,pin_tool,52.2012,deg,5.0000,pass,least margin at arm_joint_2; track -1.400 (one posture per module)
+reach,stage 2: locate 3/2,pin_arm_a,pin_tool,29.7424,deg,5.0000,pass,least margin at arm_joint_2; track -1.644 (one posture per module)
+reach,stage 2: locate 3/3,pin_arm_a,pin_tool,38.5862,deg,5.0000,pass,least margin at arm_joint_2; track -1.344 (one posture per module)
+reach,stage 2: locate 4/0,pin_arm_a,pin_tool,29.7408,deg,5.0000,pass,least margin at arm_joint_2; track -1.596 (one posture per module)
+reach,stage 2: locate 4/1,pin_arm_a,pin_tool,41.3977,deg,5.0000,pass,least margin at arm_joint_2; track -1.600 (one posture per module)
+reach,stage 2: locate 4/2,pin_arm_a,pin_tool,55.5247,deg,5.0000,pass,least margin at arm_joint_2; track -1.400 (one posture per module)
+reach,stage 2: locate 4/3,pin_arm_a,pin_tool,52.8135,deg,5.0000,pass,least margin at arm_joint_5; track -1.200 (one posture per module)
+reach,stage 2: locate 5/0,pin_arm_b,pin_tool,39.5724,deg,5.0000,pass,least margin at arm_joint_5; track 0.870 (one posture per module)
+reach,stage 2: locate 5/1,pin_arm_b,pin_tool,34.4163,deg,5.0000,pass,least margin at arm_joint_2; track 0.470 (one posture per module)
+reach,stage 2: locate 5/2,pin_arm_b,pin_tool,31.7414,deg,5.0000,pass,least margin at arm_joint_5; track 0.494 (one posture per module)
+reach,stage 2: locate 5/3,pin_arm_b,pin_tool,40.6641,deg,5.0000,pass,least margin at arm_joint_2; track 0.794 (one posture per module)
+reach,stage 2: pin 3/0,pin_arm_a,pin_tool,40.2002,deg,5.0000,pass,least margin at arm_joint_1; track -1.000 (one posture per module)
+reach,stage 2: pin 3/1,pin_arm_a,pin_tool,52.2012,deg,5.0000,pass,least margin at arm_joint_2; track -1.400 (one posture per module)
+reach,stage 2: pin 3/2,pin_arm_a,pin_tool,29.7424,deg,5.0000,pass,least margin at arm_joint_2; track -1.644 (one posture per module)
+reach,stage 2: pin 3/3,pin_arm_a,pin_tool,38.5862,deg,5.0000,pass,least margin at arm_joint_2; track -1.344 (one posture per module)
+reach,stage 2: pin 4/0,pin_arm_a,pin_tool,29.7408,deg,5.0000,pass,least margin at arm_joint_2; track -1.596 (one posture per module)
+reach,stage 2: pin 4/1,pin_arm_a,pin_tool,41.3977,deg,5.0000,pass,least margin at arm_joint_2; track -1.600 (one posture per module)
+reach,stage 2: pin 4/2,pin_arm_a,pin_tool,55.5247,deg,5.0000,pass,least margin at arm_joint_2; track -1.400 (one posture per module)
+reach,stage 2: pin 4/3,pin_arm_a,pin_tool,52.8135,deg,5.0000,pass,least margin at arm_joint_5; track -1.200 (one posture per module)
+reach,stage 2: pin 5/0,pin_arm_b,pin_tool,39.5724,deg,5.0000,pass,least margin at arm_joint_5; track 0.870 (one posture per module)
+reach,stage 2: pin 5/1,pin_arm_b,pin_tool,34.4163,deg,5.0000,pass,least margin at arm_joint_2; track 0.470 (one posture per module)
+reach,stage 2: pin 5/2,pin_arm_b,pin_tool,31.7414,deg,5.0000,pass,least margin at arm_joint_5; track 0.494 (one posture per module)
+reach,stage 2: pin 5/3,pin_arm_b,pin_tool,40.6641,deg,5.0000,pass,least margin at arm_joint_2; track 0.794 (one posture per module)
+reach,stage 2: swage 3/0,pin_arm_a,pin_tool,40.2002,deg,5.0000,pass,least margin at arm_joint_1; track -1.000 (one posture per module)
+reach,stage 2: swage 3/1,pin_arm_a,pin_tool,52.2012,deg,5.0000,pass,least margin at arm_joint_2; track -1.400 (one posture per module)
+reach,stage 2: swage 3/2,pin_arm_a,pin_tool,29.7424,deg,5.0000,pass,least margin at arm_joint_2; track -1.644 (one posture per module)
+reach,stage 2: swage 3/3,pin_arm_a,pin_tool,38.5862,deg,5.0000,pass,least margin at arm_joint_2; track -1.344 (one posture per module)
+reach,stage 2: swage 4/0,pin_arm_a,pin_tool,29.7408,deg,5.0000,pass,least margin at arm_joint_2; track -1.596 (one posture per module)
+reach,stage 2: swage 4/1,pin_arm_a,pin_tool,41.3977,deg,5.0000,pass,least margin at arm_joint_2; track -1.600 (one posture per module)
+reach,stage 2: swage 4/2,pin_arm_b,pin_tool,22.8914,deg,5.0000,pass,least margin at arm_joint_2; track 1.070 (one posture per module)
+reach,stage 2: swage 4/3,pin_arm_b,pin_tool,23.8980,deg,5.0000,pass,least margin at arm_joint_2; track 0.550 (one posture per module)
+reach,stage 2: swage 5/0,pin_arm_b,pin_tool,39.5724,deg,5.0000,pass,least margin at arm_joint_5; track 0.870 (one posture per module)
+reach,stage 2: swage 5/1,pin_arm_b,pin_tool,34.4163,deg,5.0000,pass,least margin at arm_joint_2; track 0.470 (one posture per module)
+reach,stage 2: swage 5/2,pin_arm_b,pin_tool,31.7414,deg,5.0000,pass,least margin at arm_joint_5; track 0.494 (one posture per module)
+reach,stage 2: swage 5/3,pin_arm_b,pin_tool,40.6641,deg,5.0000,pass,least margin at arm_joint_2; track 0.794 (one posture per module)
+reach,stage 3: rail_take 7,module_arm,combined_gripper,21.9045,deg,5.0000,pass,least margin at arm_joint_3; track 2.370 (the stop)
+reach,stage 3: rail_take 8,module_arm,combined_gripper,21.9045,deg,5.0000,pass,least margin at arm_joint_3; track 2.370 (the stop)
+reach,stage 3: rail_set 7,module_arm,combined_gripper,40.4239,deg,5.0000,pass,least margin at arm_joint_2; track -0.026 (stop 7)
+reach,stage 3: rail_set 8,module_arm,combined_gripper,40.4239,deg,5.0000,pass,least margin at arm_joint_2; track 1.118 (stop 8)
+reach,stage 3: strap_bolt 7,bolt_arm,nutrunner,11.6696,deg,5.0000,pass,least margin at arm_joint_2; track -0.026 (opposite +0.00)
+reach,stage 3: strap_bolt 8,bolt_arm,nutrunner,11.6696,deg,5.0000,pass,least margin at arm_joint_2; track 1.118 (opposite +0.00)
+reach,stage 3: module_take 6,module_arm_a,module_gripper,30.7534,deg,5.0000,pass,least margin at arm_joint_2; track -2.370 (the stop)
+reach,stage 3: module_take 7,module_arm_a,module_gripper,30.4573,deg,5.0000,pass,least margin at arm_joint_2; track -2.370 (the stop)
+reach,stage 3: module_take 8,module_arm_a,module_gripper,23.5002,deg,5.0000,pass,least margin at arm_joint_4; track -2.370 (the stop)
+reach,stage 3: module_take 9,module_arm_a,module_gripper,22.9828,deg,5.0000,pass,least margin at arm_joint_4; track -2.370 (the stop)
+reach,stage 3: module_take 10,module_arm_a,module_gripper,22.4937,deg,5.0000,pass,least margin at arm_joint_4; track -2.370 (the stop)
+reach,stage 3: module_take 11,module_arm_a,module_gripper,22.0296,deg,5.0000,pass,least margin at arm_joint_4; track -2.370 (the stop)
+reach,stage 3: module_take 12,module_arm_a,module_gripper,21.5898,deg,5.0000,pass,least margin at arm_joint_4; track -2.370 (the stop)
+reach,stage 3: module_take 13,module_arm_a,module_gripper,21.1737,deg,5.0000,pass,least margin at arm_joint_4; track -2.370 (the stop)
+reach,stage 3: module_take 14,module_arm_a,module_gripper,20.7805,deg,5.0000,pass,least margin at arm_joint_4; track -2.370 (the stop)
+reach,stage 3: module_take 15,module_arm_a,module_gripper,20.4098,deg,5.0000,pass,least margin at arm_joint_4; track -2.370 (the stop)
+reach,stage 3: module_take 16,module_arm_a,module_gripper,20.0611,deg,5.0000,pass,least margin at arm_joint_4; track -2.370 (the stop)
+reach,stage 3: module_take 17,module_arm_a,module_gripper,19.7340,deg,5.0000,pass,least margin at arm_joint_4; track -2.370 (the stop)
+reach,stage 3: module_take 18,module_arm_a,module_gripper,19.4281,deg,5.0000,pass,least margin at arm_joint_4; track -2.370 (the stop)
+reach,stage 3: module_take 19,module_arm_a,module_gripper,19.1432,deg,5.0000,pass,least margin at arm_joint_4; track -2.370 (the stop)
+reach,stage 3: module_take 20,module_arm_a,module_gripper,18.8792,deg,5.0000,pass,least margin at arm_joint_4; track -2.370 (the stop)
+reach,stage 3: module_take 21,module_arm_a,module_gripper,18.6359,deg,5.0000,pass,least margin at arm_joint_4; track -2.370 (the stop)
+reach,stage 3: module_take 22,module_arm_a,module_gripper,18.4134,deg,5.0000,pass,least margin at arm_joint_4; track -2.370 (the stop)
+reach,stage 3: module_take 23,module_arm_a,module_gripper,18.2117,deg,5.0000,pass,least margin at arm_joint_4; track -2.370 (the stop)
+reach,stage 3: module_take 24,module_arm_a,module_gripper,18.0311,deg,5.0000,pass,least margin at arm_joint_4; track -2.370 (the stop)
+reach,stage 3: module_take 25,module_arm_a,module_gripper,17.8719,deg,5.0000,pass,least margin at arm_joint_4; track -2.370 (the stop)
+reach,stage 3: module_take 26,module_arm_a,module_gripper,17.7346,deg,5.0000,pass,least margin at arm_joint_4; track -2.370 (the stop)
+reach,stage 3: module_take 27,module_arm_a,module_gripper,17.6198,deg,5.0000,pass,least margin at arm_joint_4; track -2.370 (the stop)
+reach,stage 3: module_take 28,module_arm_a,module_gripper,17.5285,deg,5.0000,pass,least margin at arm_joint_4; track -2.370 (the stop)
+reach,stage 3: module_take 29,module_arm_a,module_gripper,17.4615,deg,5.0000,pass,least margin at arm_joint_4; track -2.370 (the stop)
+reach,stage 3: module_take 30,module_arm_a,module_gripper,17.2507,deg,5.0000,pass,least margin at arm_joint_2; track -2.370 (the stop)
+reach,stage 3: module_take 31,module_arm_a,module_gripper,16.3482,deg,5.0000,pass,least margin at arm_joint_2; track -2.370 (the stop)
+reach,stage 3: module_take 32,module_arm_a,module_gripper,15.4074,deg,5.0000,pass,least margin at arm_joint_2; track -2.370 (the stop)
+reach,stage 3: module_take 33,module_arm_a,module_gripper,14.4253,deg,5.0000,pass,least margin at arm_joint_2; track -2.370 (the stop)
+reach,stage 3: module_take 34,module_arm_a,module_gripper,13.3982,deg,5.0000,pass,least margin at arm_joint_2; track -2.370 (the stop)
+reach,stage 3: module_take 35,module_arm_a,module_gripper,12.3219,deg,5.0000,pass,least margin at arm_joint_2; track -2.370 (the stop)
+reach,stage 3: module_set 6,module_arm_a,module_gripper,40.6736,deg,5.0000,pass,least margin at arm_joint_2; track -0.598 (stop 6)
+reach,stage 3: module_set 7,module_arm_a,module_gripper,40.6734,deg,5.0000,pass,least margin at arm_joint_2; track 0.546 (stop 7)
+reach,stage 3: locate 6/0,pin_arm_a,pin_tool,57.4682,deg,5.0000,pass,least margin at arm_joint_5; track -2.600 (one posture per module)
+reach,stage 3: locate 6/1,pin_arm_a,pin_tool,38.6053,deg,5.0000,pass,least margin at arm_joint_2; track -1.300 (one posture per module)
+reach,stage 3: locate 6/2,pin_arm_a,pin_tool,28.0604,deg,5.0000,pass,least margin at arm_joint_2; track -0.050 (one posture per module)
+reach,stage 3: locate 6/3,pin_arm_a,pin_tool,38.5862,deg,5.0000,pass,least margin at arm_joint_2; track -0.200 (one posture per module)
+reach,stage 3: locate 7/0,pin_arm_b,pin_tool,32.5791,deg,5.0000,pass,least margin at arm_joint_5; track 1.470 (one posture per module)
+reach,stage 3: locate 7/1,pin_arm_b,pin_tool,37.8399,deg,5.0000,pass,least margin at arm_joint_5; track 1.170 (one posture per module)
+reach,stage 3: locate 7/2,pin_arm_b,pin_tool,11.9217,deg,5.0000,pass,least margin at arm_joint_5; track 2.170 (one posture per module)
+reach,stage 3: locate 7/3,pin_arm_b,pin_tool,38.6661,deg,5.0000,pass,least margin at arm_joint_5; track 2.270 (one posture per module)
+reach,stage 3: pin 6/0,pin_arm_a,pin_tool,57.4682,deg,5.0000,pass,least margin at arm_joint_5; track -2.600 (one posture per module)
+reach,stage 3: pin 6/1,pin_arm_a,pin_tool,38.6053,deg,5.0000,pass,least margin at arm_joint_2; track -1.300 (one posture per module)
+reach,stage 3: pin 6/2,pin_arm_a,pin_tool,28.0604,deg,5.0000,pass,least margin at arm_joint_2; track -0.050 (one posture per module)
+reach,stage 3: pin 6/3,pin_arm_a,pin_tool,38.5862,deg,5.0000,pass,least margin at arm_joint_2; track -0.200 (one posture per module)
+reach,stage 3: pin 7/0,pin_arm_b,pin_tool,32.5791,deg,5.0000,pass,least margin at arm_joint_5; track 1.470 (one posture per module)
+reach,stage 3: pin 7/1,pin_arm_b,pin_tool,37.8399,deg,5.0000,pass,least margin at arm_joint_5; track 1.170 (one posture per module)
+reach,stage 3: pin 7/2,pin_arm_b,pin_tool,11.9217,deg,5.0000,pass,least margin at arm_joint_5; track 2.170 (one posture per module)
+reach,stage 3: pin 7/3,pin_arm_b,pin_tool,38.6661,deg,5.0000,pass,least margin at arm_joint_5; track 2.270 (one posture per module)
+reach,stage 3: swage 6/0,pin_arm_a,pin_tool,57.4682,deg,5.0000,pass,least margin at arm_joint_5; track -2.600 (one posture per module)
+reach,stage 3: swage 6/1,pin_arm_a,pin_tool,38.6053,deg,5.0000,pass,least margin at arm_joint_2; track -1.300 (one posture per module)
+reach,stage 3: swage 6/2,pin_arm_a,pin_tool,28.0604,deg,5.0000,pass,least margin at arm_joint_2; track -0.050 (one posture per module)
+reach,stage 3: swage 6/3,pin_arm_a,pin_tool,38.5862,deg,5.0000,pass,least margin at arm_joint_2; track -0.200 (one posture per module)
+reach,stage 3: swage 7/0,pin_arm_a,pin_tool,39.8699,deg,5.0000,pass,least margin at arm_joint_2; track -1.000 (one posture per module)
+reach,stage 3: swage 7/1,pin_arm_a,pin_tool,48.9775,deg,5.0000,pass,least margin at arm_joint_2; track -0.800 (one posture per module)
+reach,stage 3: swage 7/2,pin_arm_b,pin_tool,11.9217,deg,5.0000,pass,least margin at arm_joint_5; track 2.170 (one posture per module)
+reach,stage 3: swage 7/3,pin_arm_b,pin_tool,38.6661,deg,5.0000,pass,least margin at arm_joint_5; track 2.270 (one posture per module)
+clearance,tool in free space strap_bolt nutrunner,bolt_arm,nutrunner,0.0007,m,0.0000,pass,free radius 0.012 over the 0.100 behind the working point; box socket reaches 0.0113 from the axis
+clearance,tool in free space locate pin_tool,pin_arm_a,pin_tool,0.0077,m,0.0000,pass,free radius 0.019 over the 0.080 behind the working point; box nose reaches 0.0113 from the axis
+clearance,tool in free space locate pin_tool,pin_arm_b,pin_tool,0.0077,m,0.0000,pass,free radius 0.019 over the 0.080 behind the working point; box nose reaches 0.0113 from the axis
+clearance,tool in free space pin pin_tool,pin_arm_a,pin_tool,0.0017,m,0.0000,pass,free radius 0.013 over the 0.080 behind the working point; box nose reaches 0.0113 from the axis
+clearance,tool in free space pin pin_tool,pin_arm_b,pin_tool,0.0017,m,0.0000,pass,free radius 0.013 over the 0.080 behind the working point; box nose reaches 0.0113 from the axis
+clearance,tool in free space swage pin_tool,pin_arm_a,pin_tool,0.0017,m,0.0000,pass,free radius 0.013 over the 0.080 behind the working point; box nose reaches 0.0113 from the axis
+clearance,tool in free space swage pin_tool,pin_arm_b,pin_tool,0.0017,m,0.0000,pass,free radius 0.013 over the 0.080 behind the working point; box nose reaches 0.0113 from the axis
+clearance,stage 1: rail_take 0,module_arm,combined_gripper,0.1100,m,0.0150,pass,module_arm_carriage to stock_rails_rack
+clearance,stage 1: rail_take 1,module_arm,combined_gripper,0.1100,m,0.0150,pass,module_arm_carriage to stock_rails_rack
+clearance,stage 1: rail_take 2,module_arm,combined_gripper,0.1100,m,0.0150,pass,module_arm_carriage to stock_rails_rack
+clearance,stage 1: rail_take 3,module_arm,combined_gripper,0.1100,m,0.0150,pass,module_arm_carriage to stock_rails_rack
+clearance,stage 1: rail_set 0,module_arm,combined_gripper,0.0630,m,0.0150,pass,module_arm_tool_combined_gripper_cups to bay_tube
+clearance,stage 1: rail_set 1,module_arm,combined_gripper,0.0630,m,0.0150,pass,module_arm_tool_combined_gripper_cups to bay_tube
+clearance,stage 1: rail_set 2,module_arm,combined_gripper,0.0630,m,0.0150,pass,module_arm_tool_combined_gripper_cups to bay_tube
+clearance,stage 1: rail_set 3,module_arm,combined_gripper,0.0630,m,0.0150,pass,module_arm_tool_combined_gripper_cups to bay_tube
+clearance,stage 1: strap_bolt 0,bolt_arm,nutrunner,0.0555,m,0.0150,pass,bolt_arm_tool_nutrunner_body to bay_rail_0_strap_pos
+clearance,stage 1: strap_bolt 1,bolt_arm,nutrunner,0.0555,m,0.0150,pass,bolt_arm_tool_nutrunner_body to bay_rail_1_strap_pos
+clearance,stage 1: strap_bolt 2,bolt_arm,nutrunner,0.0555,m,0.0150,pass,bolt_arm_tool_nutrunner_body to bay_rail_2_strap_pos
+clearance,stage 1: strap_bolt 3,bolt_arm,nutrunner,0.0555,m,0.0150,pass,bolt_arm_tool_nutrunner_body to bay_rail_3_strap_pos
+clearance,stage 1: free space bolt 0,bolt_arm,nutrunner,0.1546,m,0.0000,pass,probe_bolt to bolt_arm_arm_link_6_collision
+clearance,stage 1: free space bolt 1,bolt_arm,nutrunner,0.1546,m,0.0000,pass,probe_bolt to bolt_arm_arm_link_6_collision
+clearance,stage 1: free space bolt 2,bolt_arm,nutrunner,0.1546,m,0.0000,pass,probe_bolt to bolt_arm_arm_link_6_collision
+clearance,stage 1: free space bolt 3,bolt_arm,nutrunner,0.1546,m,0.0000,pass,probe_bolt to bolt_arm_arm_link_6_collision
+clearance,stage 1: module_take 0,module_arm_a,module_gripper,0.0300,m,0.0150,pass,module_arm_a_held_module_flange_long_b to pallet_module_2_frame_long_a
+clearance,stage 1: module_take 1,module_arm_a,module_gripper,0.0300,m,0.0150,pass,module_arm_a_held_module_frame_long_b to pallet_module_3_frame_long_a
+clearance,stage 1: module_take 2,module_arm_a,module_gripper,0.0300,m,0.0150,pass,module_arm_a_held_module_frame_long_b to pallet_module_4_frame_short_a
+clearance,stage 1: module_set 0,module_arm_a,module_gripper,0.0620,m,0.0150,pass,module_arm_a_held_module_frame_long_b to bay_tube
+clearance,stage 1: module_set 1,module_arm_a,module_gripper,0.0620,m,0.0150,pass,module_arm_a_held_module_frame_long_b to bay_tube
+clearance,stage 1: module_set 2,module_arm_a,module_gripper,0.0620,m,0.0150,pass,module_arm_a_held_module_frame_long_a to bay_tube
+clearance,stage 1: locate 0/0,pin_arm_a,pin_tool,0.0210,m,0.0150,pass,pin_arm_a_tool_pin_tool_body to bay_rail_0_web_b_neg; worse before the next module
+clearance,stage 1: locate 0/1,pin_arm_a,pin_tool,0.0210,m,0.0150,pass,pin_arm_a_tool_pin_tool_body to bay_rail_0_web_b_pos; worse before the next module
+clearance,stage 1: locate 0/2,pin_arm_a,pin_tool,0.0210,m,0.0150,pass,pin_arm_a_tool_pin_tool_body to bay_rail_1_foot_a_neg; worse before the next module
+clearance,stage 1: locate 0/3,pin_arm_a,pin_tool,0.0191,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_1_flange_long_a; worse with the next module on
+clearance,stage 1: locate 1/0,pin_arm_a,pin_tool,0.0191,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_0_flange_long_b; worse before the next module
+clearance,stage 1: locate 1/1,pin_arm_a,pin_tool,0.0210,m,0.0150,pass,pin_arm_a_tool_pin_tool_body to bay_rail_1_web_b_pos; worse before the next module
+clearance,stage 1: locate 1/2,pin_arm_a,pin_tool,0.0187,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_2_flange_long_a; worse with the next module on
+clearance,stage 1: locate 1/3,pin_arm_a,pin_tool,0.0202,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_2_flange_long_a; worse with the next module on
+clearance,stage 1: locate 2/0,pin_arm_b,pin_tool,0.0203,m,0.0150,pass,pin_arm_b_tool_pin_tool_nose to bay_module_1_flange_long_b; worse before the next module
+clearance,stage 1: locate 2/1,pin_arm_b,pin_tool,0.0188,m,0.0150,pass,pin_arm_b_tool_pin_tool_nose to bay_module_1_flange_long_b; worse before the next module
+clearance,stage 1: locate 2/2,pin_arm_b,pin_tool,0.0210,m,0.0150,pass,pin_arm_b_tool_pin_tool_body to bay_rail_3_foot_a_neg; worse before the next module
+clearance,stage 1: locate 2/3,pin_arm_b,pin_tool,0.0210,m,0.0150,pass,pin_arm_b_tool_pin_tool_body to bay_rail_3_foot_a_pos; worse before the next module
+clearance,stage 1: free space locate 0/0,pin_arm_a,pin_tool,0.1240,m,0.0000,pass,probe_locate_below to bay_tube
+clearance,stage 1: free space locate 0/1,pin_arm_a,pin_tool,0.1240,m,0.0000,pass,probe_locate_below to bay_tube
+clearance,stage 1: free space locate 0/2,pin_arm_a,pin_tool,0.0102,m,0.0000,pass,probe_locate_below to bay_module_1_flange_long_a; with the next module on
+clearance,stage 1: free space locate 0/3,pin_arm_a,pin_tool,0.0102,m,0.0000,pass,probe_locate_below to bay_module_1_flange_long_a; with the next module on
+clearance,stage 1: free space locate 1/0,pin_arm_a,pin_tool,0.0102,m,0.0000,pass,probe_locate_below to bay_module_0_flange_long_b
+clearance,stage 1: free space locate 1/1,pin_arm_a,pin_tool,0.0102,m,0.0000,pass,probe_locate_below to bay_module_0_flange_long_b
+clearance,stage 1: free space locate 1/2,pin_arm_a,pin_tool,0.0102,m,0.0000,pass,probe_locate_below to bay_module_2_flange_long_a; with the next module on
+clearance,stage 1: free space locate 1/3,pin_arm_a,pin_tool,0.0102,m,0.0000,pass,probe_locate_below to bay_module_2_flange_long_a; with the next module on
+clearance,stage 1: free space locate 2/0,pin_arm_b,pin_tool,0.0102,m,0.0000,pass,probe_locate_below to bay_module_1_flange_long_b
+clearance,stage 1: free space locate 2/1,pin_arm_b,pin_tool,0.0102,m,0.0000,pass,probe_locate_below to bay_module_1_flange_long_b
+clearance,stage 1: free space locate 2/2,pin_arm_b,pin_tool,0.1240,m,0.0000,pass,probe_locate_below to bay_tube
+clearance,stage 1: free space locate 2/3,pin_arm_b,pin_tool,0.1240,m,0.0000,pass,probe_locate_below to bay_tube
+clearance,stage 1: pin 0/0,pin_arm_a,pin_tool,0.0210,m,0.0150,pass,pin_arm_a_tool_pin_tool_body to bay_rail_0_web_b_neg; worse before the next module
+clearance,stage 1: pin 0/1,pin_arm_a,pin_tool,0.0210,m,0.0150,pass,pin_arm_a_tool_pin_tool_body to bay_rail_0_web_b_pos; worse before the next module
+clearance,stage 1: pin 0/2,pin_arm_a,pin_tool,0.0210,m,0.0150,pass,pin_arm_a_tool_pin_tool_body to bay_rail_1_foot_a_neg; worse before the next module
+clearance,stage 1: pin 0/3,pin_arm_a,pin_tool,0.0191,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_1_flange_long_a; worse with the next module on
+clearance,stage 1: pin 1/0,pin_arm_a,pin_tool,0.0191,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_0_flange_long_b; worse before the next module
+clearance,stage 1: pin 1/1,pin_arm_a,pin_tool,0.0210,m,0.0150,pass,pin_arm_a_tool_pin_tool_body to bay_rail_1_web_b_pos; worse before the next module
+clearance,stage 1: pin 1/2,pin_arm_a,pin_tool,0.0187,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_2_flange_long_a; worse with the next module on
+clearance,stage 1: pin 1/3,pin_arm_a,pin_tool,0.0202,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_2_flange_long_a; worse with the next module on
+clearance,stage 1: pin 2/0,pin_arm_b,pin_tool,0.0203,m,0.0150,pass,pin_arm_b_tool_pin_tool_nose to bay_module_1_flange_long_b; worse before the next module
+clearance,stage 1: pin 2/1,pin_arm_b,pin_tool,0.0188,m,0.0150,pass,pin_arm_b_tool_pin_tool_nose to bay_module_1_flange_long_b; worse before the next module
+clearance,stage 1: pin 2/2,pin_arm_b,pin_tool,0.0210,m,0.0150,pass,pin_arm_b_tool_pin_tool_body to bay_rail_3_foot_a_neg; worse before the next module
+clearance,stage 1: pin 2/3,pin_arm_b,pin_tool,0.0210,m,0.0150,pass,pin_arm_b_tool_pin_tool_body to bay_rail_3_foot_a_pos; worse before the next module
+clearance,stage 1: free space pin 0/0,pin_arm_a,pin_tool,0.1299,m,0.0000,pass,probe_pin to bay_tube
+clearance,stage 1: free space pin 0/1,pin_arm_a,pin_tool,0.1299,m,0.0000,pass,probe_pin to bay_tube
+clearance,stage 1: free space pin 0/2,pin_arm_a,pin_tool,0.0161,m,0.0000,pass,probe_pin to bay_module_1_flange_long_a; with the next module on
+clearance,stage 1: free space pin 0/3,pin_arm_a,pin_tool,0.0161,m,0.0000,pass,probe_pin to bay_module_1_flange_long_a; with the next module on
+clearance,stage 1: free space pin 1/0,pin_arm_a,pin_tool,0.0161,m,0.0000,pass,probe_pin to bay_module_0_flange_long_b
+clearance,stage 1: free space pin 1/1,pin_arm_a,pin_tool,0.0161,m,0.0000,pass,probe_pin to bay_module_0_flange_long_b
+clearance,stage 1: free space pin 1/2,pin_arm_a,pin_tool,0.0161,m,0.0000,pass,probe_pin to bay_module_2_flange_long_a; with the next module on
+clearance,stage 1: free space pin 1/3,pin_arm_a,pin_tool,0.0161,m,0.0000,pass,probe_pin to bay_module_2_flange_long_a; with the next module on
+clearance,stage 1: free space pin 2/0,pin_arm_b,pin_tool,0.0161,m,0.0000,pass,probe_pin to bay_module_1_flange_long_b
+clearance,stage 1: free space pin 2/1,pin_arm_b,pin_tool,0.0161,m,0.0000,pass,probe_pin to bay_module_1_flange_long_b
+clearance,stage 1: free space pin 2/2,pin_arm_b,pin_tool,0.1299,m,0.0000,pass,probe_pin to bay_tube
+clearance,stage 1: free space pin 2/3,pin_arm_b,pin_tool,0.1299,m,0.0000,pass,probe_pin to bay_tube
+clearance,stage 1: swage 0/0,pin_arm_a,pin_tool,0.0210,m,0.0150,pass,pin_arm_a_tool_pin_tool_body to bay_rail_0_web_b_neg; worse before the next module
+clearance,stage 1: swage 0/1,pin_arm_a,pin_tool,0.0210,m,0.0150,pass,pin_arm_a_tool_pin_tool_body to bay_rail_0_web_b_pos; worse before the next module
+clearance,stage 1: swage 0/2,pin_arm_a,pin_tool,0.0210,m,0.0150,pass,pin_arm_a_tool_pin_tool_body to bay_rail_1_foot_a_neg; worse before the next module
+clearance,stage 1: swage 0/3,pin_arm_a,pin_tool,0.0191,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_1_flange_long_a; worse with the next module on
+clearance,stage 1: swage 1/0,pin_arm_a,pin_tool,0.0191,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_0_flange_long_b; worse before the next module
+clearance,stage 1: swage 1/1,pin_arm_a,pin_tool,0.0210,m,0.0150,pass,pin_arm_a_tool_pin_tool_body to bay_rail_1_web_b_pos; worse before the next module
+clearance,stage 1: swage 1/2,pin_arm_b,pin_tool,0.0210,m,0.0150,pass,pin_arm_b_tool_pin_tool_body to bay_rail_2_web_a_neg; worse before the next module
+clearance,stage 1: swage 1/3,pin_arm_b,pin_tool,0.0189,m,0.0150,pass,pin_arm_b_tool_pin_tool_nose to bay_module_2_flange_long_a; worse with the next module on
+clearance,stage 1: swage 2/0,pin_arm_b,pin_tool,0.0203,m,0.0150,pass,pin_arm_b_tool_pin_tool_nose to bay_module_1_flange_long_b; worse before the next module
+clearance,stage 1: swage 2/1,pin_arm_b,pin_tool,0.0188,m,0.0150,pass,pin_arm_b_tool_pin_tool_nose to bay_module_1_flange_long_b; worse before the next module
+clearance,stage 1: swage 2/2,pin_arm_b,pin_tool,0.0210,m,0.0150,pass,pin_arm_b_tool_pin_tool_body to bay_rail_3_foot_a_neg; worse before the next module
+clearance,stage 1: swage 2/3,pin_arm_b,pin_tool,0.0210,m,0.0150,pass,pin_arm_b_tool_pin_tool_body to bay_rail_3_foot_a_pos; worse before the next module
+clearance,stage 1: pins_take 0,pin_arm_a,pin_tool,0.0500,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to item_pin_lane_nest_0
+clearance,stage 1: pins_take 1,pin_arm_b,pin_tool,0.0500,m,0.0150,pass,pin_arm_b_tool_pin_tool_nose to item_pin_lane_nest_1
+clearance,stage 1: wait pose module_arm,module_arm,combined_gripper,0.2750,m,0.0150,pass,module_arm_carriage to holder_portal_c_post_2; worse at the stage's start
+clearance,stage 1: wait pose pin_arm_a,pin_arm_a,pin_tool,0.1346,m,0.0150,pass,pin_arm_a_carriage to holder_portal_side_member_neg_x; worse at the stage's start
+clearance,stage 1: wait pose pin_arm_b,pin_arm_b,pin_tool,0.1387,m,0.0150,pass,pin_arm_b_carriage to holder_portal_side_member_neg_x; worse at the stage's start
+clearance,stage 1: wait pose bolt_arm,bolt_arm,nutrunner,0.2682,m,0.0150,pass,bolt_arm_arm_link_1_collision to bolt_arm_beam; worse at the stage's start
+clearance,stage 1: wait pose module_arm_a,module_arm_a,module_gripper,0.2756,m,0.0150,pass,module_arm_a_arm_link_1_collision to module_arm_a_beam; worse at the stage's start
+clearance,stage 2: rail_take 4,module_arm,combined_gripper,0.1100,m,0.0150,pass,module_arm_carriage to stock_rails_rack
+clearance,stage 2: rail_take 5,module_arm,combined_gripper,0.1100,m,0.0150,pass,module_arm_carriage to stock_rails_rack
+clearance,stage 2: rail_take 6,module_arm,combined_gripper,0.1100,m,0.0150,pass,module_arm_carriage to stock_rails_rack
+clearance,stage 2: rail_set 4,module_arm,combined_gripper,0.0630,m,0.0150,pass,module_arm_tool_combined_gripper_cups to bay_tube
+clearance,stage 2: rail_set 5,module_arm,combined_gripper,0.0630,m,0.0150,pass,module_arm_tool_combined_gripper_cups to bay_tube
+clearance,stage 2: rail_set 6,module_arm,combined_gripper,0.0630,m,0.0150,pass,module_arm_tool_combined_gripper_cups to bay_tube
+clearance,stage 2: strap_bolt 4,bolt_arm,nutrunner,0.0555,m,0.0150,pass,bolt_arm_tool_nutrunner_body to bay_rail_4_strap_pos
+clearance,stage 2: strap_bolt 5,bolt_arm,nutrunner,0.0555,m,0.0150,pass,bolt_arm_tool_nutrunner_body to bay_rail_5_strap_pos
+clearance,stage 2: strap_bolt 6,bolt_arm,nutrunner,0.0555,m,0.0150,pass,bolt_arm_tool_nutrunner_body to bay_rail_6_strap_pos
+clearance,stage 2: free space bolt 4,bolt_arm,nutrunner,0.1546,m,0.0000,pass,probe_bolt to bolt_arm_arm_link_6_collision
+clearance,stage 2: free space bolt 5,bolt_arm,nutrunner,0.1546,m,0.0000,pass,probe_bolt to bolt_arm_arm_link_6_collision
+clearance,stage 2: free space bolt 6,bolt_arm,nutrunner,0.1546,m,0.0000,pass,probe_bolt to bolt_arm_arm_link_6_collision
+clearance,stage 2: module_take 3,module_arm_a,module_gripper,0.0300,m,0.0150,pass,module_arm_a_held_module_frame_short_a to pallet_module_5_frame_long_a
+clearance,stage 2: module_take 4,module_arm_a,module_gripper,0.0300,m,0.0150,pass,module_arm_a_held_module_flange_long_b to pallet_module_6_frame_long_a
+clearance,stage 2: module_take 5,module_arm_a,module_gripper,0.0300,m,0.0150,pass,module_arm_a_held_module_frame_short_b to pallet_module_7_frame_long_a
+clearance,stage 2: module_set 3,module_arm_a,module_gripper,0.0620,m,0.0150,pass,module_arm_a_held_module_flange_long_a to bay_tube
+clearance,stage 2: module_set 4,module_arm_a,module_gripper,0.0620,m,0.0150,pass,module_arm_a_held_module_flange_long_a to bay_tube
+clearance,stage 2: module_set 5,module_arm_a,module_gripper,0.0620,m,0.0150,pass,module_arm_a_held_module_frame_long_a to bay_tube
+clearance,stage 2: locate 3/0,pin_arm_a,pin_tool,0.0203,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_2_flange_long_b; worse before the next module
+clearance,stage 2: locate 3/1,pin_arm_a,pin_tool,0.0210,m,0.0150,pass,pin_arm_a_tool_pin_tool_body to bay_rail_3_foot_b_pos; worse before the next module
+clearance,stage 2: locate 3/2,pin_arm_a,pin_tool,0.0210,m,0.0150,pass,pin_arm_a_tool_pin_tool_body to bay_rail_4_web_a_neg; worse before the next module
+clearance,stage 2: locate 3/3,pin_arm_a,pin_tool,0.0203,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_4_flange_long_a; worse with the next module on
+clearance,stage 2: locate 4/0,pin_arm_a,pin_tool,0.0188,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_3_flange_long_b; worse before the next module
+clearance,stage 2: locate 4/1,pin_arm_a,pin_tool,0.0187,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_3_flange_long_b; worse before the next module
+clearance,stage 2: locate 4/2,pin_arm_a,pin_tool,0.0210,m,0.0150,pass,pin_arm_a_tool_pin_tool_body to bay_rail_5_foot_a_neg; worse before the next module
+clearance,stage 2: locate 4/3,pin_arm_a,pin_tool,0.0198,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_5_flange_long_a; worse with the next module on
+clearance,stage 2: locate 5/0,pin_arm_b,pin_tool,0.0203,m,0.0150,pass,pin_arm_b_tool_pin_tool_nose to bay_module_4_flange_long_b; worse before the next module
+clearance,stage 2: locate 5/1,pin_arm_b,pin_tool,0.0188,m,0.0150,pass,pin_arm_b_tool_pin_tool_nose to bay_module_4_flange_long_b; worse before the next module
+clearance,stage 2: locate 5/2,pin_arm_b,pin_tool,0.0210,m,0.0150,pass,pin_arm_b_tool_pin_tool_body to bay_rail_6_foot_a_neg; worse before the next module
+clearance,stage 2: locate 5/3,pin_arm_b,pin_tool,0.0210,m,0.0150,pass,pin_arm_b_tool_pin_tool_body to bay_rail_6_foot_a_pos; worse before the next module
+clearance,stage 2: free space locate 3/0,pin_arm_a,pin_tool,0.0102,m,0.0000,pass,probe_locate_below to bay_module_2_flange_long_b
+clearance,stage 2: free space locate 3/1,pin_arm_a,pin_tool,0.0102,m,0.0000,pass,probe_locate_below to bay_module_2_flange_long_b
+clearance,stage 2: free space locate 3/2,pin_arm_a,pin_tool,0.0102,m,0.0000,pass,probe_locate_below to bay_module_4_flange_long_a; with the next module on
+clearance,stage 2: free space locate 3/3,pin_arm_a,pin_tool,0.0102,m,0.0000,pass,probe_locate_below to bay_module_4_flange_long_a; with the next module on
+clearance,stage 2: free space locate 4/0,pin_arm_a,pin_tool,0.0102,m,0.0000,pass,probe_locate_below to bay_module_3_flange_long_b
+clearance,stage 2: free space locate 4/1,pin_arm_a,pin_tool,0.0102,m,0.0000,pass,probe_locate_below to bay_module_3_flange_long_b
+clearance,stage 2: free space locate 4/2,pin_arm_a,pin_tool,0.0102,m,0.0000,pass,probe_locate_below to bay_module_5_flange_long_a; with the next module on
+clearance,stage 2: free space locate 4/3,pin_arm_a,pin_tool,0.0102,m,0.0000,pass,probe_locate_below to bay_module_5_flange_long_a; with the next module on
+clearance,stage 2: free space locate 5/0,pin_arm_b,pin_tool,0.0102,m,0.0000,pass,probe_locate_below to bay_module_4_flange_long_b
+clearance,stage 2: free space locate 5/1,pin_arm_b,pin_tool,0.0102,m,0.0000,pass,probe_locate_below to bay_module_4_flange_long_b
+clearance,stage 2: free space locate 5/2,pin_arm_b,pin_tool,0.1240,m,0.0000,pass,probe_locate_below to bay_tube
+clearance,stage 2: free space locate 5/3,pin_arm_b,pin_tool,0.1240,m,0.0000,pass,probe_locate_below to bay_tube
+clearance,stage 2: pin 3/0,pin_arm_a,pin_tool,0.0203,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_2_flange_long_b; worse before the next module
+clearance,stage 2: pin 3/1,pin_arm_a,pin_tool,0.0210,m,0.0150,pass,pin_arm_a_tool_pin_tool_body to bay_rail_3_foot_b_pos; worse before the next module
+clearance,stage 2: pin 3/2,pin_arm_a,pin_tool,0.0210,m,0.0150,pass,pin_arm_a_tool_pin_tool_body to bay_rail_4_web_a_neg; worse before the next module
+clearance,stage 2: pin 3/3,pin_arm_a,pin_tool,0.0203,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_4_flange_long_a; worse with the next module on
+clearance,stage 2: pin 4/0,pin_arm_a,pin_tool,0.0188,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_3_flange_long_b; worse before the next module
+clearance,stage 2: pin 4/1,pin_arm_a,pin_tool,0.0187,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_3_flange_long_b; worse before the next module
+clearance,stage 2: pin 4/2,pin_arm_a,pin_tool,0.0210,m,0.0150,pass,pin_arm_a_tool_pin_tool_body to bay_rail_5_foot_a_neg; worse before the next module
+clearance,stage 2: pin 4/3,pin_arm_a,pin_tool,0.0198,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_5_flange_long_a; worse with the next module on
+clearance,stage 2: pin 5/0,pin_arm_b,pin_tool,0.0203,m,0.0150,pass,pin_arm_b_tool_pin_tool_nose to bay_module_4_flange_long_b; worse before the next module
+clearance,stage 2: pin 5/1,pin_arm_b,pin_tool,0.0188,m,0.0150,pass,pin_arm_b_tool_pin_tool_nose to bay_module_4_flange_long_b; worse before the next module
+clearance,stage 2: pin 5/2,pin_arm_b,pin_tool,0.0210,m,0.0150,pass,pin_arm_b_tool_pin_tool_body to bay_rail_6_foot_a_neg; worse before the next module
+clearance,stage 2: pin 5/3,pin_arm_b,pin_tool,0.0210,m,0.0150,pass,pin_arm_b_tool_pin_tool_body to bay_rail_6_foot_a_pos; worse before the next module
+clearance,stage 2: free space pin 3/0,pin_arm_a,pin_tool,0.0161,m,0.0000,pass,probe_pin to bay_module_2_flange_long_b
+clearance,stage 2: free space pin 3/1,pin_arm_a,pin_tool,0.0161,m,0.0000,pass,probe_pin to bay_module_2_flange_long_b
+clearance,stage 2: free space pin 3/2,pin_arm_a,pin_tool,0.0161,m,0.0000,pass,probe_pin to bay_module_4_flange_long_a; with the next module on
+clearance,stage 2: free space pin 3/3,pin_arm_a,pin_tool,0.0161,m,0.0000,pass,probe_pin to bay_module_4_flange_long_a; with the next module on
+clearance,stage 2: free space pin 4/0,pin_arm_a,pin_tool,0.0161,m,0.0000,pass,probe_pin to bay_module_3_flange_long_b
+clearance,stage 2: free space pin 4/1,pin_arm_a,pin_tool,0.0161,m,0.0000,pass,probe_pin to bay_module_3_flange_long_b
+clearance,stage 2: free space pin 4/2,pin_arm_a,pin_tool,0.0161,m,0.0000,pass,probe_pin to bay_module_5_flange_long_a; with the next module on
+clearance,stage 2: free space pin 4/3,pin_arm_a,pin_tool,0.0161,m,0.0000,pass,probe_pin to bay_module_5_flange_long_a; with the next module on
+clearance,stage 2: free space pin 5/0,pin_arm_b,pin_tool,0.0161,m,0.0000,pass,probe_pin to bay_module_4_flange_long_b
+clearance,stage 2: free space pin 5/1,pin_arm_b,pin_tool,0.0161,m,0.0000,pass,probe_pin to bay_module_4_flange_long_b
+clearance,stage 2: free space pin 5/2,pin_arm_b,pin_tool,0.1299,m,0.0000,pass,probe_pin to bay_tube
+clearance,stage 2: free space pin 5/3,pin_arm_b,pin_tool,0.1299,m,0.0000,pass,probe_pin to bay_tube
+clearance,stage 2: swage 3/0,pin_arm_a,pin_tool,0.0203,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_2_flange_long_b; worse before the next module
+clearance,stage 2: swage 3/1,pin_arm_a,pin_tool,0.0210,m,0.0150,pass,pin_arm_a_tool_pin_tool_body to bay_rail_3_foot_b_pos; worse before the next module
+clearance,stage 2: swage 3/2,pin_arm_a,pin_tool,0.0210,m,0.0150,pass,pin_arm_a_tool_pin_tool_body to bay_rail_4_web_a_neg; worse before the next module
+clearance,stage 2: swage 3/3,pin_arm_a,pin_tool,0.0203,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_4_flange_long_a; worse with the next module on
+clearance,stage 2: swage 4/0,pin_arm_a,pin_tool,0.0188,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_3_flange_long_b; worse before the next module
+clearance,stage 2: swage 4/1,pin_arm_a,pin_tool,0.0187,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_3_flange_long_b; worse before the next module
+clearance,stage 2: swage 4/2,pin_arm_b,pin_tool,0.0210,m,0.0150,pass,pin_arm_b_tool_pin_tool_body to bay_rail_5_web_a_neg; worse before the next module
+clearance,stage 2: swage 4/3,pin_arm_b,pin_tool,0.0189,m,0.0150,pass,pin_arm_b_tool_pin_tool_nose to bay_module_5_flange_long_a; worse with the next module on
+clearance,stage 2: swage 5/0,pin_arm_b,pin_tool,0.0203,m,0.0150,pass,pin_arm_b_tool_pin_tool_nose to bay_module_4_flange_long_b; worse before the next module
+clearance,stage 2: swage 5/1,pin_arm_b,pin_tool,0.0188,m,0.0150,pass,pin_arm_b_tool_pin_tool_nose to bay_module_4_flange_long_b; worse before the next module
+clearance,stage 2: swage 5/2,pin_arm_b,pin_tool,0.0210,m,0.0150,pass,pin_arm_b_tool_pin_tool_body to bay_rail_6_foot_a_neg; worse before the next module
+clearance,stage 2: swage 5/3,pin_arm_b,pin_tool,0.0210,m,0.0150,pass,pin_arm_b_tool_pin_tool_body to bay_rail_6_foot_a_pos; worse before the next module
+clearance,stage 2: wait pose module_arm,module_arm,combined_gripper,0.2750,m,0.0150,pass,module_arm_carriage to holder_portal_c_post_6; worse at the stage's start
+clearance,stage 2: wait pose pin_arm_a,pin_arm_a,pin_tool,0.1346,m,0.0150,pass,pin_arm_a_carriage to holder_portal_side_member_neg_x; worse at the stage's start
+clearance,stage 2: wait pose pin_arm_b,pin_arm_b,pin_tool,0.1387,m,0.0150,pass,pin_arm_b_carriage to holder_portal_side_member_neg_x; worse at the stage's start
+clearance,stage 2: wait pose bolt_arm,bolt_arm,nutrunner,0.2682,m,0.0150,pass,bolt_arm_arm_link_1_collision to bolt_arm_beam; worse at the stage's start
+clearance,stage 2: wait pose module_arm_a,module_arm_a,module_gripper,0.2756,m,0.0150,pass,module_arm_a_arm_link_1_collision to module_arm_a_beam; worse at the stage's start
+clearance,stage 3: rail_take 7,module_arm,combined_gripper,0.1100,m,0.0150,pass,module_arm_carriage to stock_rails_rack
+clearance,stage 3: rail_take 8,module_arm,combined_gripper,0.1100,m,0.0150,pass,module_arm_carriage to stock_rails_rack
+clearance,stage 3: rail_set 7,module_arm,combined_gripper,0.0630,m,0.0150,pass,module_arm_tool_combined_gripper_cups to bay_tube
+clearance,stage 3: rail_set 8,module_arm,combined_gripper,0.0630,m,0.0150,pass,module_arm_tool_combined_gripper_cups to bay_tube
+clearance,stage 3: strap_bolt 7,bolt_arm,nutrunner,0.0555,m,0.0150,pass,bolt_arm_tool_nutrunner_body to bay_rail_7_strap_pos
+clearance,stage 3: strap_bolt 8,bolt_arm,nutrunner,0.0555,m,0.0150,pass,bolt_arm_tool_nutrunner_body to bay_rail_8_strap_pos
+clearance,stage 3: free space bolt 7,bolt_arm,nutrunner,0.1546,m,0.0000,pass,probe_bolt to bolt_arm_arm_link_6_collision
+clearance,stage 3: free space bolt 8,bolt_arm,nutrunner,0.1546,m,0.0000,pass,probe_bolt to bolt_arm_arm_link_6_collision
+clearance,stage 3: module_take 6,module_arm_a,module_gripper,0.0300,m,0.0150,pass,module_arm_a_held_module_frame_long_b to pallet_module_8_frame_long_b
+clearance,stage 3: module_take 7,module_arm_a,module_gripper,0.0300,m,0.0150,pass,module_arm_a_held_module_flange_short_b to pallet_module_9_frame_long_a
+clearance,stage 3: module_take 8,module_arm_a,module_gripper,0.0300,m,0.0150,pass,module_arm_a_held_module_frame_short_b to pallet_module_10_frame_long_b
+clearance,stage 3: module_take 9,module_arm_a,module_gripper,0.0300,m,0.0150,pass,module_arm_a_held_module_frame_short_a to pallet_module_11_frame_long_b
+clearance,stage 3: module_take 10,module_arm_a,module_gripper,0.0300,m,0.0150,pass,module_arm_a_held_module_frame_long_b to pallet_module_12_frame_short_a
+clearance,stage 3: module_take 11,module_arm_a,module_gripper,0.0300,m,0.0150,pass,module_arm_a_held_module_frame_long_b to pallet_module_13_frame_short_a
+clearance,stage 3: module_take 12,module_arm_a,module_gripper,0.0300,m,0.0150,pass,module_arm_a_held_module_frame_short_a to pallet_module_14_frame_short_a
+clearance,stage 3: module_take 13,module_arm_a,module_gripper,0.0300,m,0.0150,pass,module_arm_a_held_module_frame_short_a to pallet_module_15_frame_short_a
+clearance,stage 3: module_take 14,module_arm_a,module_gripper,0.0300,m,0.0150,pass,module_arm_a_held_module_frame_long_b to pallet_module_16_frame_short_a
+clearance,stage 3: module_take 15,module_arm_a,module_gripper,0.0300,m,0.0150,pass,module_arm_a_held_module_flange_long_b to pallet_module_17_frame_short_a
+clearance,stage 3: module_take 16,module_arm_a,module_gripper,0.0300,m,0.0150,pass,module_arm_a_held_module_frame_long_b to pallet_module_18_frame_long_b
+clearance,stage 3: module_take 17,module_arm_a,module_gripper,0.0300,m,0.0150,pass,module_arm_a_held_module_flange_long_b to pallet_module_19_frame_long_b
+clearance,stage 3: module_take 18,module_arm_a,module_gripper,0.0300,m,0.0150,pass,module_arm_a_held_module_flange_long_b to pallet_module_20_frame_long_b
+clearance,stage 3: module_take 19,module_arm_a,module_gripper,0.0300,m,0.0150,pass,module_arm_a_held_module_frame_long_b to pallet_module_21_frame_long_b
+clearance,stage 3: module_take 20,module_arm_a,module_gripper,0.0300,m,0.0150,pass,module_arm_a_held_module_flange_short_a to pallet_module_22_frame_short_a
+clearance,stage 3: module_take 21,module_arm_a,module_gripper,0.0300,m,0.0150,pass,module_arm_a_held_module_frame_long_b to pallet_module_23_frame_short_a
+clearance,stage 3: module_take 22,module_arm_a,module_gripper,0.0300,m,0.0150,pass,module_arm_a_held_module_frame_short_a to pallet_module_24_frame_short_a
+clearance,stage 3: module_take 23,module_arm_a,module_gripper,0.0300,m,0.0150,pass,module_arm_a_held_module_flange_short_a to pallet_module_25_frame_long_b
+clearance,stage 3: module_take 24,module_arm_a,module_gripper,0.0300,m,0.0150,pass,module_arm_a_held_module_frame_long_b to pallet_module_26_frame_long_b
+clearance,stage 3: module_take 25,module_arm_a,module_gripper,0.0300,m,0.0150,pass,module_arm_a_held_module_frame_long_b to pallet_module_27_frame_short_a
+clearance,stage 3: module_take 26,module_arm_a,module_gripper,0.0300,m,0.0150,pass,module_arm_a_held_module_flange_long_b to pallet_module_28_frame_short_a
+clearance,stage 3: module_take 27,module_arm_a,module_gripper,0.0300,m,0.0150,pass,module_arm_a_held_module_frame_short_a to pallet_module_29_frame_short_a
+clearance,stage 3: module_take 28,module_arm_a,module_gripper,0.0300,m,0.0150,pass,module_arm_a_held_module_frame_long_b to pallet_module_30_frame_long_b
+clearance,stage 3: module_take 29,module_arm_a,module_gripper,0.0300,m,0.0150,pass,module_arm_a_held_module_flange_long_b to pallet_module_31_frame_long_b
+clearance,stage 3: module_take 30,module_arm_a,module_gripper,0.0300,m,0.0150,pass,module_arm_a_held_module_frame_short_a to pallet_module_32_frame_long_b
+clearance,stage 3: module_take 31,module_arm_a,module_gripper,0.0300,m,0.0150,pass,module_arm_a_held_module_flange_short_a to pallet_module_33_frame_long_b
+clearance,stage 3: module_take 32,module_arm_a,module_gripper,0.0300,m,0.0150,pass,module_arm_a_held_module_frame_long_b to pallet_module_34_frame_long_b
+clearance,stage 3: module_take 33,module_arm_a,module_gripper,0.0300,m,0.0150,pass,module_arm_a_held_module_frame_long_b to pallet_module_35_frame_long_b
+clearance,stage 3: module_take 34,module_arm_a,module_gripper,0.0310,m,0.0150,pass,module_arm_a_tool_module_gripper_cups to pallet_module_35_laminate
+clearance,stage 3: module_take 35,module_arm_a,module_gripper,0.2670,m,0.0150,pass,module_arm_a_tool_module_gripper_plate to pallet_base
+clearance,stage 3: module_set 6,module_arm_a,module_gripper,0.0620,m,0.0150,pass,module_arm_a_held_module_flange_long_b to bay_tube
+clearance,stage 3: module_set 7,module_arm_a,module_gripper,0.0620,m,0.0150,pass,module_arm_a_held_module_frame_long_a to bay_tube
+clearance,stage 3: locate 6/0,pin_arm_a,pin_tool,0.0195,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_5_flange_long_b
+clearance,stage 3: locate 6/1,pin_arm_a,pin_tool,0.0203,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_5_flange_long_b
+clearance,stage 3: locate 6/2,pin_arm_a,pin_tool,0.0197,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_7_flange_long_a
+clearance,stage 3: locate 6/3,pin_arm_a,pin_tool,0.0203,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_7_flange_long_a
+clearance,stage 3: locate 7/0,pin_arm_b,pin_tool,0.0190,m,0.0150,pass,pin_arm_b_tool_pin_tool_nose to bay_module_6_flange_long_b; worse with the next module on
+clearance,stage 3: locate 7/1,pin_arm_b,pin_tool,0.0187,m,0.0150,pass,pin_arm_b_tool_pin_tool_nose to bay_module_6_flange_long_b; worse with the next module on
+clearance,stage 3: locate 7/2,pin_arm_b,pin_tool,0.0210,m,0.0150,pass,pin_arm_b_tool_pin_tool_body to bay_rail_8_web_a_neg; worse before the next module
+clearance,stage 3: locate 7/3,pin_arm_b,pin_tool,0.0210,m,0.0150,pass,pin_arm_b_tool_pin_tool_body to bay_rail_8_web_a_pos; worse before the next module
+clearance,stage 3: free space locate 6/0,pin_arm_a,pin_tool,0.0102,m,0.0000,pass,probe_locate_below to bay_module_5_flange_long_b
+clearance,stage 3: free space locate 6/1,pin_arm_a,pin_tool,0.0102,m,0.0000,pass,probe_locate_below to bay_module_5_flange_long_b
+clearance,stage 3: free space locate 6/2,pin_arm_a,pin_tool,0.0102,m,0.0000,pass,probe_locate_below to bay_module_7_flange_long_a
+clearance,stage 3: free space locate 6/3,pin_arm_a,pin_tool,0.0102,m,0.0000,pass,probe_locate_below to bay_module_7_flange_long_a
+clearance,stage 3: free space locate 7/0,pin_arm_b,pin_tool,0.0102,m,0.0000,pass,probe_locate_below to bay_module_6_flange_long_b; with the next module on
+clearance,stage 3: free space locate 7/1,pin_arm_b,pin_tool,0.0102,m,0.0000,pass,probe_locate_below to bay_module_6_flange_long_b; with the next module on
+clearance,stage 3: free space locate 7/2,pin_arm_b,pin_tool,0.1015,m,0.0000,pass,probe_locate_below to pin_arm_b_arm_link_3_collision
+clearance,stage 3: free space locate 7/3,pin_arm_b,pin_tool,0.1240,m,0.0000,pass,probe_locate_below to bay_tube
+clearance,stage 3: pin 6/0,pin_arm_a,pin_tool,0.0195,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_5_flange_long_b
+clearance,stage 3: pin 6/1,pin_arm_a,pin_tool,0.0203,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_5_flange_long_b
+clearance,stage 3: pin 6/2,pin_arm_a,pin_tool,0.0197,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_7_flange_long_a
+clearance,stage 3: pin 6/3,pin_arm_a,pin_tool,0.0203,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_7_flange_long_a
+clearance,stage 3: pin 7/0,pin_arm_b,pin_tool,0.0190,m,0.0150,pass,pin_arm_b_tool_pin_tool_nose to bay_module_6_flange_long_b; worse with the next module on
+clearance,stage 3: pin 7/1,pin_arm_b,pin_tool,0.0187,m,0.0150,pass,pin_arm_b_tool_pin_tool_nose to bay_module_6_flange_long_b; worse with the next module on
+clearance,stage 3: pin 7/2,pin_arm_b,pin_tool,0.0210,m,0.0150,pass,pin_arm_b_tool_pin_tool_body to bay_rail_8_web_a_neg; worse before the next module
+clearance,stage 3: pin 7/3,pin_arm_b,pin_tool,0.0210,m,0.0150,pass,pin_arm_b_tool_pin_tool_body to bay_rail_8_web_a_pos; worse before the next module
+clearance,stage 3: free space pin 6/0,pin_arm_a,pin_tool,0.0161,m,0.0000,pass,probe_pin to bay_module_5_flange_long_b
+clearance,stage 3: free space pin 6/1,pin_arm_a,pin_tool,0.0161,m,0.0000,pass,probe_pin to bay_module_5_flange_long_b
+clearance,stage 3: free space pin 6/2,pin_arm_a,pin_tool,0.0161,m,0.0000,pass,probe_pin to bay_module_7_flange_long_a
+clearance,stage 3: free space pin 6/3,pin_arm_a,pin_tool,0.0161,m,0.0000,pass,probe_pin to bay_module_7_flange_long_a
+clearance,stage 3: free space pin 7/0,pin_arm_b,pin_tool,0.0161,m,0.0000,pass,probe_pin to bay_module_6_flange_long_b; with the next module on
+clearance,stage 3: free space pin 7/1,pin_arm_b,pin_tool,0.0161,m,0.0000,pass,probe_pin to bay_module_6_flange_long_b; with the next module on
+clearance,stage 3: free space pin 7/2,pin_arm_b,pin_tool,0.1043,m,0.0000,pass,probe_pin to pin_arm_b_arm_link_3_collision
+clearance,stage 3: free space pin 7/3,pin_arm_b,pin_tool,0.1299,m,0.0000,pass,probe_pin to bay_tube
+clearance,stage 3: swage 6/0,pin_arm_a,pin_tool,0.0195,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_5_flange_long_b
+clearance,stage 3: swage 6/1,pin_arm_a,pin_tool,0.0203,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_5_flange_long_b
+clearance,stage 3: swage 6/2,pin_arm_a,pin_tool,0.0197,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_7_flange_long_a
+clearance,stage 3: swage 6/3,pin_arm_a,pin_tool,0.0203,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_7_flange_long_a
+clearance,stage 3: swage 7/0,pin_arm_a,pin_tool,0.0192,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_6_flange_long_b; worse with the next module on
+clearance,stage 3: swage 7/1,pin_arm_a,pin_tool,0.0205,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_6_flange_long_b; worse with the next module on
+clearance,stage 3: swage 7/2,pin_arm_b,pin_tool,0.0210,m,0.0150,pass,pin_arm_b_tool_pin_tool_body to bay_rail_8_web_a_neg; worse before the next module
+clearance,stage 3: swage 7/3,pin_arm_b,pin_tool,0.0210,m,0.0150,pass,pin_arm_b_tool_pin_tool_body to bay_rail_8_web_a_pos; worse before the next module
+clearance,stage 3: wait pose module_arm,module_arm,combined_gripper,0.2756,m,0.0150,pass,module_arm_arm_link_1_collision to module_arm_beam; worse at the stage's start
+clearance,stage 3: wait pose pin_arm_a,pin_arm_a,pin_tool,0.1346,m,0.0150,pass,pin_arm_a_carriage to holder_portal_side_member_neg_x; worse at the stage's start
+clearance,stage 3: wait pose pin_arm_b,pin_arm_b,pin_tool,0.1253,m,0.0150,pass,pin_arm_b_carriage to holder_portal_leg_pos_y_neg_x; worse at the stage's start
+clearance,stage 3: wait pose bolt_arm,bolt_arm,nutrunner,0.2682,m,0.0150,pass,bolt_arm_arm_link_1_collision to bolt_arm_beam; worse at the stage's start
+clearance,stage 3: wait pose module_arm_a,module_arm_a,module_gripper,0.2756,m,0.0150,pass,module_arm_a_arm_link_1_collision to module_arm_a_beam; worse at the stage's start
+ways,tube in,,,0.0503,m,0.0150,pass,"holder_portal_c_arm_2 to bolt_arm_arm_link_5_collision at offset (0.000, 3.300, 0.000); 231 samples, at most 0.025 m apart; holder_portal_crossbeam_neg_y holder_portal_leg_neg_y_neg_x holder_portal_leg_neg_y_pos_x holder_portal_crossbeam_pos_y holder_portal_leg_pos_y_neg_x holder_portal_leg_pos_y_pos_x holder_portal_side_member_neg_x holder_portal_side_member_pos_x holder_portal_c_arm_2 holder_portal_c_post_2 holder_rover_saddle_2 holder_rover_cheek_2_neg holder_rover_cheek_2_pos holder_portal_c_arm_6 holder_portal_c_post_6 holder_rover_saddle_6 holder_rover_cheek_6_neg holder_rover_cheek_6_pos moves with the bay by the sweep's offset (the reading of the layout's bay_out text): not measured against it, measured moved against the rest, least 0.0503 m"
+ways,stage 1: tube at rest,,,0.8146,m,0.0150,pass,"bay_tube to item_pin_feeder_feeder at offset (0.000, 0.000, 0.000); 1 samples, at most 0.025 m apart"
+ways,stage 1: rover at rest,,,0.1346,m,0.0150,pass,"holder_portal_side_member_neg_x to pin_arm_a_carriage at offset (0.000, 0.000, 0.000); 1 samples, at most 0.025 m apart"
+ways,stage 1 to 2,,,0.0503,m,0.0150,pass,"holder_portal_c_arm_6 to bolt_arm_arm_link_5_collision at offset (0.000, -1.293, 0.000); 139 samples, at most 0.025 m apart; holder_portal_crossbeam_neg_y holder_portal_leg_neg_y_neg_x holder_portal_leg_neg_y_pos_x holder_portal_crossbeam_pos_y holder_portal_leg_pos_y_neg_x holder_portal_leg_pos_y_pos_x holder_portal_side_member_neg_x holder_portal_side_member_pos_x holder_portal_c_arm_2 holder_portal_c_post_2 holder_rover_saddle_2 holder_rover_cheek_2_neg holder_rover_cheek_2_pos holder_portal_c_arm_6 holder_portal_c_post_6 holder_rover_saddle_6 holder_rover_cheek_6_neg holder_rover_cheek_6_pos moves with the bay by the sweep's offset (the reading of the layout's bay_out text): not measured against it, measured moved against the rest, least 0.0503 m"
+ways,stage 2: tube at rest,,,0.8146,m,0.0150,pass,"bay_tube to item_pin_feeder_feeder at offset (0.000, 0.000, 0.000); 1 samples, at most 0.025 m apart"
+ways,stage 2: rover at rest,,,0.1346,m,0.0150,pass,"holder_portal_side_member_neg_x to pin_arm_a_carriage at offset (0.000, 0.000, 0.000); 1 samples, at most 0.025 m apart"
+ways,stage 2 to 3,,,0.1250,m,0.0150,pass,"holder_portal_leg_pos_y_neg_x to pin_arm_b_carriage at offset (0.000, -1.791, 0.000); 93 samples, at most 0.025 m apart; holder_portal_crossbeam_neg_y holder_portal_leg_neg_y_neg_x holder_portal_leg_neg_y_pos_x holder_portal_crossbeam_pos_y holder_portal_leg_pos_y_neg_x holder_portal_leg_pos_y_pos_x holder_portal_side_member_neg_x holder_portal_side_member_pos_x holder_portal_c_arm_2 holder_portal_c_post_2 holder_rover_saddle_2 holder_rover_cheek_2_neg holder_rover_cheek_2_pos holder_portal_c_arm_6 holder_portal_c_post_6 holder_rover_saddle_6 holder_rover_cheek_6_neg holder_rover_cheek_6_pos moves with the bay by the sweep's offset (the reading of the layout's bay_out text): not measured against it, measured moved against the rest, least 0.1250 m"
+ways,stage 3: tube at rest,,,1.0000,m,0.0150,pass,"nothing within 1 m at offset (0.000, 0.000, 0.000); 1 samples, at most 0.025 m apart"
+ways,stage 3: rover at rest,,,0.1253,m,0.0150,pass,"holder_portal_leg_pos_y_neg_x to pin_arm_b_carriage at offset (0.000, 0.000, 0.000); 1 samples, at most 0.025 m apart"
+ways,bay out,,,0.1250,m,0.0150,pass,"holder_portal_leg_pos_y_neg_x to pin_arm_a_carriage at offset (0.000, -4.500, 0.000); 231 samples, at most 0.025 m apart; holder_portal_crossbeam_neg_y holder_portal_leg_neg_y_neg_x holder_portal_leg_neg_y_pos_x holder_portal_crossbeam_pos_y holder_portal_leg_pos_y_neg_x holder_portal_leg_pos_y_pos_x holder_portal_side_member_neg_x holder_portal_side_member_pos_x holder_portal_c_arm_2 holder_portal_c_post_2 holder_rover_saddle_2 holder_rover_cheek_2_neg holder_rover_cheek_2_pos holder_portal_c_arm_6 holder_portal_c_post_6 holder_rover_saddle_6 holder_rover_cheek_6_neg holder_rover_cheek_6_pos moves with the bay by the sweep's offset (the reading of the layout's bay_out text): not measured against it, measured moved against the rest, least 0.1250 m"
+ways,rover back,,,0.0503,m,0.0150,pass,"holder_portal_c_arm_6 to bolt_arm_arm_link_5_collision at offset (0.000, 4.172, 0.000); 690 samples, at most 0.025 m apart"
+time,stage 1: bay,,,170.3295,s,0.0000,pass,"tube in 15.7 + clamp 5.0 + rails 54.8 (setting 47.0, bolting 33.7) + modules 91.3 (module arm 29.9, pin arms 138.5, 3 arms) + end 3.5"
+time,stage 1: busy module_arm,module_arm,,50.5247,s,0.0000,pass,the sum of its steps
+time,stage 1: busy pin_arm_a,pin_arm_a,,83.6127,s,0.0000,pass,the sum of its steps
+time,stage 1: busy pin_arm_b,pin_arm_b,,58.9913,s,0.0000,pass,the sum of its steps
+time,stage 1: busy bolt_arm,bolt_arm,,35.6687,s,0.0000,pass,the sum of its steps
+time,stage 1: busy module_arm_a,module_arm_a,,31.7020,s,0.0000,pass,the sum of its steps
+time,stage 2: bay,,,128.1831,s,0.0000,pass,"tube in 0.0 + clamp 0.0 + rails 40.9 (setting 33.1, bolting 25.1) + modules 83.7 (module arm 29.8, pin arms 124.4, 3 arms) + end 3.5"
+time,stage 2: busy module_arm,module_arm,,36.6793,s,0.0000,pass,the sum of its steps
+time,stage 2: busy pin_arm_a,pin_arm_a,,76.3614,s,0.0000,pass,the sum of its steps
+time,stage 2: busy pin_arm_b,pin_arm_b,,52.5667,s,0.0000,pass,the sum of its steps
+time,stage 2: busy bolt_arm,bolt_arm,,27.0933,s,0.0000,pass,the sum of its steps
+time,stage 2: busy module_arm_a,module_arm_a,,31.6472,s,0.0000,pass,the sum of its steps
+time,stage 3: bay,,,113.4637,s,0.0000,pass,"tube in 0.0 + clamp 0.0 + rails 28.6 (setting 20.8, bolting 16.5) + modules 76.4 (module arm 21.8, pin arms 89.7, 3 arms) + end 8.4"
+time,stage 3: busy module_arm,module_arm,,24.3593,s,0.0000,pass,the sum of its steps
+time,stage 3: busy pin_arm_a,pin_arm_a,,56.7747,s,0.0000,pass,the sum of its steps
+time,stage 3: busy pin_arm_b,pin_arm_b,,36.4567,s,0.0000,pass,the sum of its steps
+time,stage 3: busy bolt_arm,bolt_arm,,18.5180,s,0.0000,pass,the sum of its steps
+time,stage 3: busy module_arm_a,module_arm_a,,23.5480,s,0.0000,pass,the sum of its steps
+time,bay,,,427.2162,s,0.0000,pass,stage 1 170.3 + transfer 7.6 + stage 2 128.2 + transfer 7.6 + stage 3 113.5
+time,busy module_arm,module_arm,,111.5633,s,0.0000,pass,the sum of its steps over the stages
+time,busy pin_arm_a,pin_arm_a,,216.7488,s,0.0000,pass,the sum of its steps over the stages
+time,busy pin_arm_b,pin_arm_b,,148.0147,s,0.0000,pass,the sum of its steps over the stages
+time,busy bolt_arm,bolt_arm,,81.2800,s,0.0000,pass,the sum of its steps over the stages
+time,busy module_arm_a,module_arm_a,,86.8972,s,0.0000,pass,the sum of its steps over the stages
+allowed,module arm module_arm_a,module_arm_a,,210.0000,kg,210.0000,pass,"KUKA KR 210 R2700-2 (KR QUANTEC), reach 2.701 m"
+allowed,maker module_arm,module_arm,,0.0000,,0.0000,pass,KUKA KR 210 R2700-2 (KR QUANTEC); any maker
+allowed,maker pin_arm_a,pin_arm_a,,0.0000,,0.0000,pass,KUKA KR 20 R1810-2 (KR CYBERTECH-2); any maker
+allowed,maker pin_arm_b,pin_arm_b,,0.0000,,0.0000,pass,KUKA KR 20 R1810-2 (KR CYBERTECH-2); any maker
+allowed,maker bolt_arm,bolt_arm,,0.0000,,0.0000,pass,KUKA KR 10 R1100-2 (KR AGILUS-2); any maker
+allowed,maker module_arm_a,module_arm_a,,0.0000,,0.0000,pass,KUKA KR 210 R2700-2 (KR QUANTEC); any maker
+allowed,pallet 0,,,36.0000,modules,36.0000,pass,stands on_long_edge
+port,tubes and bays are two ports,,,2.0000,ports,2.0000,pass,"1 for tubes, 1 for bays"
+port,frame tubes_in on the outline,,,0.0000,m,0.0010,pass,"-0.0000 m from the outline in the plane, 0.0000 m from the deck's height 0.370"
+port,frame bays_out on the outline,,,0.0000,m,0.0010,pass,"-0.0000 m from the outline in the plane, 0.0000 m from the deck's height 0.370"
+port,frame modules on the outline,,,0.0000,m,0.0010,pass,"-0.0000 m from the outline in the plane, 0.0000 m from the deck's height 0.370"
+port,frame rails on the outline,,,0.0000,m,0.0010,pass,"-0.0000 m from the outline in the plane, 0.0000 m from the deck's height 0.370"
+port,frame pin_magazines on the outline,,,0.0000,m,0.0010,pass,"-0.0000 m from the outline in the plane, 0.0000 m from the deck's height 0.370"
+port,frame tubes_in faces its zone,,,6.0710,m,0.0000,pass,the zone's centre along the frame's x axis
+port,frame bays_out faces its zone,,,6.0710,m,0.0000,pass,the zone's centre along the frame's x axis
+port,frame modules faces its zone,,,1.0605,m,0.0000,pass,the zone's centre along the frame's x axis
+port,frame rails faces its zone,,,0.4300,m,0.0000,pass,the zone's centre along the frame's x axis
+port,frame pin_magazines faces its zone,,,0.4710,m,0.0000,pass,the zone's centre along the frame's x axis
+port,port tubes_in hands over what crosses,,,1.0000,ok,1.0000,pass,crosses tubes needs way:tube_in; has way:tube_in
+port,port bays_out hands over what crosses,,,1.0000,ok,1.0000,pass,crosses bays needs way:bay_out; has way:bay_out
+port,port modules hands over what crosses,,,1.0000,ok,1.0000,pass,crosses modules needs pallet:<p> and nothing else; has pallet:0
+port,port rails hands over what crosses,,,1.0000,ok,1.0000,pass,crosses rails needs stock:rails; has stock:rails
+port,port pin_magazines hands over what crosses,,,1.0000,ok,1.0000,pass,crosses pin_magazines needs stock:pins... or item:...; has item:pin_feeder
+port,zone tubes_in off the base,,,0.0710,m,0.0000,pass,clear of the footprint
+port,zone bays_out off the base,,,0.0710,m,0.0000,pass,clear of the footprint
+port,zone modules off the base,,,0.0300,m,0.0000,pass,clear of the footprint
+port,zone rails off the base,,,0.0300,m,0.0000,pass,clear of the footprint
+port,zone pin_magazines off the base,,,0.0210,m,0.0000,pass,clear of the footprint
+port,zones tubes_in and bays_out apart,,,6.2000,m,0.0000,pass,apart
+port,zones tubes_in and modules apart,,,6.1590,m,0.0000,pass,apart
+port,zones tubes_in and rails apart,,,2.0000,m,0.0000,pass,apart
+port,zones tubes_in and pin_magazines apart,,,0.0500,m,0.0000,pass,apart
+port,zones bays_out and modules apart,,,0.6100,m,0.0000,pass,apart
+port,zones bays_out and rails apart,,,6.1590,m,0.0000,pass,apart
+port,zones bays_out and pin_magazines apart,,,6.1500,m,0.0000,pass,apart
+port,zones modules and rails apart,,,6.1180,m,0.0000,pass,apart
+port,zones modules and pin_magazines apart,,,6.1090,m,0.0000,pass,apart
+port,zones rails and pin_magazines apart,,,2.9500,m,0.0000,pass,apart
+port,pallet 0 in a zone,,,0.0600,m,0.0000,pass,"port modules, nearest face -y of the box"
+port,stock rails in a zone,,,0.0710,m,0.0000,pass,"port rails, nearest face -y of the box"
+port,item pin_feeder in a zone,,,0.0000,m,0.0000,pass,"port pin_magazines, nearest face +x of the box"
+port,way tube_in in a zone,,,0.1760,m,0.0000,pass,"port tubes_in, nearest face -y of the box"
+port,way bay_out in a zone,,,0.1090,m,0.0000,pass,"port bays_out, nearest face -x of the box"
+port,stowed clear of zone tubes_in,,,0.2000,m,0.0000,pass,nearest item_pin_lane_lane
+port,stowed clear of zone bays_out,,,0.2254,m,0.0000,pass,nearest pin_arm_a_arm_link_3_visual
+port,stowed clear of zone modules,,,0.0390,m,0.0000,pass,nearest module_arm_a_beam
+port,stowed clear of zone rails,,,0.0390,m,0.0000,pass,nearest module_arm_beam
+port,stowed clear of zone pin_magazines,,,0.0270,m,0.0000,pass,nearest item_pin_lane_lane
+approach,stage 1: rail_take 0 approach,module_arm,combined_gripper,0.1100,m,0.0150,pass,module_arm_carriage to stock_rails_rack at 0.0 mm along; least joint margin 21.9 deg at arm_joint_3; 30 samples over 150.0 mm
+approach,stage 1: rail_take 0 retreat,module_arm,combined_gripper,0.1100,m,0.0150,pass,module_arm_carriage to stock_rails_rack at 0.0 mm along; least joint margin 21.9 deg at arm_joint_3; 50 samples over 250.0 mm
+approach,stage 1: rail_take 1 approach,module_arm,combined_gripper,0.1100,m,0.0150,pass,module_arm_carriage to stock_rails_rack at 0.0 mm along; least joint margin 21.9 deg at arm_joint_3; 30 samples over 150.0 mm
+approach,stage 1: rail_take 1 retreat,module_arm,combined_gripper,0.1100,m,0.0150,pass,module_arm_carriage to stock_rails_rack at 0.0 mm along; least joint margin 21.9 deg at arm_joint_3; 50 samples over 250.0 mm
+approach,stage 1: rail_take 2 approach,module_arm,combined_gripper,0.1100,m,0.0150,pass,module_arm_carriage to stock_rails_rack at 0.0 mm along; least joint margin 21.9 deg at arm_joint_3; 30 samples over 150.0 mm
+approach,stage 1: rail_take 2 retreat,module_arm,combined_gripper,0.1100,m,0.0150,pass,module_arm_carriage to stock_rails_rack at 0.0 mm along; least joint margin 21.9 deg at arm_joint_3; 50 samples over 250.0 mm
+approach,stage 1: rail_take 3 approach,module_arm,combined_gripper,0.1100,m,0.0150,pass,module_arm_carriage to stock_rails_rack at 0.0 mm along; least joint margin 21.9 deg at arm_joint_3; 30 samples over 150.0 mm
+approach,stage 1: rail_take 3 retreat,module_arm,combined_gripper,0.1100,m,0.0150,pass,module_arm_carriage to stock_rails_rack at 0.0 mm along; least joint margin 21.9 deg at arm_joint_3; 50 samples over 250.0 mm
+approach,stage 1: rail_set 0 approach,module_arm,combined_gripper,0.0630,m,0.0150,pass,module_arm_tool_combined_gripper_cups to bay_tube at 0.0 mm along; least joint margin 39.8 deg at arm_joint_5; 40 samples over 200.0 mm
+approach,stage 1: rail_set 0 retreat,module_arm,combined_gripper,0.0630,m,0.0150,pass,module_arm_tool_combined_gripper_cups to bay_tube at 0.0 mm along; least joint margin 40.4 deg at arm_joint_2; 30 samples over 150.0 mm
+approach,stage 1: rail_set 1 approach,module_arm,combined_gripper,0.0630,m,0.0150,pass,module_arm_tool_combined_gripper_cups to bay_tube at 0.0 mm along; least joint margin 39.8 deg at arm_joint_5; 40 samples over 200.0 mm
+approach,stage 1: rail_set 1 retreat,module_arm,combined_gripper,0.0630,m,0.0150,pass,module_arm_tool_combined_gripper_cups to bay_tube at 0.0 mm along; least joint margin 40.4 deg at arm_joint_2; 30 samples over 150.0 mm
+approach,stage 1: rail_set 2 approach,module_arm,combined_gripper,0.0630,m,0.0150,pass,module_arm_tool_combined_gripper_cups to bay_tube at 0.0 mm along; least joint margin 39.8 deg at arm_joint_5; 40 samples over 200.0 mm
+approach,stage 1: rail_set 2 retreat,module_arm,combined_gripper,0.0630,m,0.0150,pass,module_arm_tool_combined_gripper_cups to bay_tube at 0.0 mm along; least joint margin 40.4 deg at arm_joint_2; 30 samples over 150.0 mm
+approach,stage 1: rail_set 3 approach,module_arm,combined_gripper,0.0630,m,0.0150,pass,module_arm_tool_combined_gripper_cups to bay_tube at 0.0 mm along; least joint margin 39.8 deg at arm_joint_5; 40 samples over 200.0 mm
+approach,stage 1: rail_set 3 retreat,module_arm,combined_gripper,0.0630,m,0.0150,pass,module_arm_tool_combined_gripper_cups to bay_tube at 0.0 mm along; least joint margin 40.4 deg at arm_joint_2; 30 samples over 150.0 mm
+approach,stage 1: strap_bolt 0 approach,bolt_arm,nutrunner,0.0509,m,0.0150,pass,bolt_arm_tool_nutrunner_socket to bay_rail_0_strap_pos (by design at the work point) at the approach pose; least joint margin 10.5 deg at arm_joint_2; 20 samples over 100.0 mm
+approach,stage 1: strap_bolt 0 retreat,bolt_arm,nutrunner,0.0509,m,0.0150,pass,bolt_arm_tool_nutrunner_socket to bay_rail_0_strap_pos (by design at the work point) at the retreat pose; least joint margin 10.5 deg at arm_joint_2; 20 samples over 100.0 mm
+approach,stage 1: strap_bolt 1 approach,bolt_arm,nutrunner,0.0509,m,0.0150,pass,bolt_arm_tool_nutrunner_socket to bay_rail_1_strap_pos (by design at the work point) at the approach pose; least joint margin 10.5 deg at arm_joint_2; 20 samples over 100.0 mm
+approach,stage 1: strap_bolt 1 retreat,bolt_arm,nutrunner,0.0509,m,0.0150,pass,bolt_arm_tool_nutrunner_socket to bay_rail_1_strap_pos (by design at the work point) at the retreat pose; least joint margin 10.5 deg at arm_joint_2; 20 samples over 100.0 mm
+approach,stage 1: strap_bolt 2 approach,bolt_arm,nutrunner,0.0509,m,0.0150,pass,bolt_arm_tool_nutrunner_socket to bay_rail_2_strap_pos (by design at the work point) at the approach pose; least joint margin 10.5 deg at arm_joint_2; 20 samples over 100.0 mm
+approach,stage 1: strap_bolt 2 retreat,bolt_arm,nutrunner,0.0509,m,0.0150,pass,bolt_arm_tool_nutrunner_socket to bay_rail_2_strap_pos (by design at the work point) at the retreat pose; least joint margin 10.5 deg at arm_joint_2; 20 samples over 100.0 mm
+approach,stage 1: strap_bolt 3 approach,bolt_arm,nutrunner,0.0509,m,0.0150,pass,bolt_arm_tool_nutrunner_socket to bay_rail_3_strap_pos (by design at the work point) at the approach pose; least joint margin 10.5 deg at arm_joint_2; 20 samples over 100.0 mm
+approach,stage 1: strap_bolt 3 retreat,bolt_arm,nutrunner,0.0509,m,0.0150,pass,bolt_arm_tool_nutrunner_socket to bay_rail_3_strap_pos (by design at the work point) at the retreat pose; least joint margin 10.5 deg at arm_joint_2; 20 samples over 100.0 mm
+approach,stage 1: module_take 0 approach,module_arm_a,module_gripper,0.0310,m,0.0150,pass,module_arm_a_tool_module_gripper_cups to pallet_module_1_laminate at 0.0 mm along; least joint margin 31.7 deg at arm_joint_5; 30 samples over 150.0 mm
+approach,stage 1: module_take 0 retreat,module_arm_a,module_gripper,0.0300,m,0.0150,pass,module_arm_a_held_module_flange_long_b to pallet_module_2_frame_long_a at 0.0 mm along; least joint margin 25.6 deg at arm_joint_3; 80 samples over 400.0 mm
+approach,stage 1: module_take 1 approach,module_arm_a,module_gripper,0.0310,m,0.0150,pass,module_arm_a_tool_module_gripper_cups to pallet_module_2_laminate at 0.0 mm along; least joint margin 31.9 deg at arm_joint_2; 30 samples over 150.0 mm
+approach,stage 1: module_take 1 retreat,module_arm_a,module_gripper,0.0300,m,0.0150,pass,module_arm_a_held_module_frame_long_b to pallet_module_3_frame_long_a at 0.0 mm along; least joint margin 26.7 deg at arm_joint_3; 80 samples over 400.0 mm
+approach,stage 1: module_take 2 approach,module_arm_a,module_gripper,0.0310,m,0.0150,pass,module_arm_a_tool_module_gripper_cups to pallet_module_3_laminate at 0.0 mm along; least joint margin 31.7 deg at arm_joint_2; 30 samples over 150.0 mm
+approach,stage 1: module_take 2 retreat,module_arm_a,module_gripper,0.0300,m,0.0150,pass,module_arm_a_held_module_frame_long_b to pallet_module_4_frame_short_a at 0.0 mm along; least joint margin 27.7 deg at arm_joint_3; 80 samples over 400.0 mm
+approach,stage 1: module_set 0 approach,module_arm_a,module_gripper,0.0620,m,0.0150,pass,module_arm_a_held_module_frame_long_b to bay_tube at 0.0 mm along; least joint margin 40.7 deg at arm_joint_2; 30 samples over 150.0 mm
+approach,stage 1: module_set 0 retreat,module_arm_a,module_gripper,0.0930,m,0.0150,pass,module_arm_a_tool_module_gripper_cups to bay_tube at 0.0 mm along; least joint margin 40.7 deg at arm_joint_2; 30 samples over 150.0 mm
+approach,stage 1: module_set 1 approach,module_arm_a,module_gripper,0.0620,m,0.0150,pass,module_arm_a_held_module_frame_long_b to bay_tube at 0.0 mm along; least joint margin 40.7 deg at arm_joint_2; 30 samples over 150.0 mm
+approach,stage 1: module_set 1 retreat,module_arm_a,module_gripper,0.0930,m,0.0150,pass,module_arm_a_tool_module_gripper_cups to bay_tube at 0.0 mm along; least joint margin 40.7 deg at arm_joint_2; 30 samples over 150.0 mm
+approach,stage 1: module_set 2 approach,module_arm_a,module_gripper,0.0620,m,0.0150,pass,module_arm_a_held_module_frame_long_a to bay_tube at 0.0 mm along; least joint margin 40.7 deg at arm_joint_2; 30 samples over 150.0 mm
+approach,stage 1: module_set 2 retreat,module_arm_a,module_gripper,0.0930,m,0.0150,pass,module_arm_a_tool_module_gripper_cups to bay_tube at 0.0 mm along; least joint margin 40.7 deg at arm_joint_2; 30 samples over 150.0 mm
+approach,stage 1: locate 0/0 approach,pin_arm_a,pin_tool,0.0210,m,0.0150,pass,pin_arm_a_tool_pin_tool_body to bay_rail_0_web_b_neg at 0.0 mm along; least joint margin 21.2 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 1: locate 0/0 retreat,pin_arm_a,pin_tool,0.0210,m,0.0150,pass,pin_arm_a_tool_pin_tool_body to bay_rail_0_web_b_neg at 0.0 mm along; least joint margin 21.2 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 1: locate 0/1 approach,pin_arm_a,pin_tool,0.0210,m,0.0150,pass,pin_arm_a_tool_pin_tool_body to bay_rail_0_web_b_pos at 0.0 mm along; least joint margin 36.8 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 1: locate 0/1 retreat,pin_arm_a,pin_tool,0.0210,m,0.0150,pass,pin_arm_a_tool_pin_tool_body to bay_rail_0_web_b_pos at 0.0 mm along; least joint margin 36.8 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 1: locate 0/2 approach,pin_arm_a,pin_tool,0.0210,m,0.0150,pass,pin_arm_a_tool_pin_tool_body to bay_rail_1_foot_a_neg at 0.0 mm along; least joint margin 31.2 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 1: locate 0/2 retreat,pin_arm_a,pin_tool,0.0210,m,0.0150,pass,pin_arm_a_tool_pin_tool_body to bay_rail_1_foot_a_neg at 0.0 mm along; least joint margin 31.2 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 1: locate 0/3 approach,pin_arm_a,pin_tool,0.0191,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_1_flange_long_a at 0.0 mm along; least joint margin 32.0 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 1: locate 0/3 retreat,pin_arm_a,pin_tool,0.0191,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_1_flange_long_a at 0.0 mm along; least joint margin 32.0 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 1: locate 1/0 approach,pin_arm_a,pin_tool,0.0191,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_0_flange_long_b at 0.0 mm along; least joint margin 29.5 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 1: locate 1/0 retreat,pin_arm_a,pin_tool,0.0191,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_0_flange_long_b at 0.0 mm along; least joint margin 29.5 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 1: locate 1/1 approach,pin_arm_a,pin_tool,0.0210,m,0.0150,pass,pin_arm_a_tool_pin_tool_body to bay_rail_1_web_b_pos at 0.0 mm along; least joint margin 37.7 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 1: locate 1/1 retreat,pin_arm_a,pin_tool,0.0210,m,0.0150,pass,pin_arm_a_tool_pin_tool_body to bay_rail_1_web_b_pos at 0.0 mm along; least joint margin 37.7 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 1: locate 1/2 approach,pin_arm_a,pin_tool,0.0187,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_2_flange_long_a at 0.0 mm along; least joint margin 34.0 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 1: locate 1/2 retreat,pin_arm_a,pin_tool,0.0187,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_2_flange_long_a at 0.0 mm along; least joint margin 34.0 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 1: locate 1/3 approach,pin_arm_a,pin_tool,0.0202,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_2_flange_long_a at 0.0 mm along; least joint margin 23.1 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 1: locate 1/3 retreat,pin_arm_a,pin_tool,0.0202,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_2_flange_long_a at 0.0 mm along; least joint margin 23.1 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 1: locate 2/0 approach,pin_arm_b,pin_tool,0.0203,m,0.0150,pass,pin_arm_b_tool_pin_tool_nose to bay_module_1_flange_long_b at 0.0 mm along; least joint margin 33.1 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 1: locate 2/0 retreat,pin_arm_b,pin_tool,0.0203,m,0.0150,pass,pin_arm_b_tool_pin_tool_nose to bay_module_1_flange_long_b at 0.0 mm along; least joint margin 33.1 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 1: locate 2/1 approach,pin_arm_b,pin_tool,0.0188,m,0.0150,pass,pin_arm_b_tool_pin_tool_nose to bay_module_1_flange_long_b at 0.0 mm along; least joint margin 33.4 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 1: locate 2/1 retreat,pin_arm_b,pin_tool,0.0188,m,0.0150,pass,pin_arm_b_tool_pin_tool_nose to bay_module_1_flange_long_b at 0.0 mm along; least joint margin 33.4 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 1: locate 2/2 approach,pin_arm_b,pin_tool,0.0210,m,0.0150,pass,pin_arm_b_tool_pin_tool_body to bay_rail_3_foot_a_neg at 0.0 mm along; least joint margin 25.1 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 1: locate 2/2 retreat,pin_arm_b,pin_tool,0.0210,m,0.0150,pass,pin_arm_b_tool_pin_tool_body to bay_rail_3_foot_a_neg at 0.0 mm along; least joint margin 25.1 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 1: locate 2/3 approach,pin_arm_b,pin_tool,0.0210,m,0.0150,pass,pin_arm_b_tool_pin_tool_body to bay_rail_3_foot_a_pos at 0.0 mm along; least joint margin 38.7 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 1: locate 2/3 retreat,pin_arm_b,pin_tool,0.0210,m,0.0150,pass,pin_arm_b_tool_pin_tool_body to bay_rail_3_foot_a_pos at 0.0 mm along; least joint margin 38.7 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 1: pin 0/0 approach,pin_arm_a,pin_tool,0.0210,m,0.0150,pass,pin_arm_a_tool_pin_tool_body to bay_rail_0_web_b_neg at 0.0 mm along; least joint margin 21.2 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 1: pin 0/0 retreat,pin_arm_a,pin_tool,0.0210,m,0.0150,pass,pin_arm_a_tool_pin_tool_body to bay_rail_0_web_b_neg at 0.0 mm along; least joint margin 21.2 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 1: pin 0/1 approach,pin_arm_a,pin_tool,0.0210,m,0.0150,pass,pin_arm_a_tool_pin_tool_body to bay_rail_0_web_b_pos at 0.0 mm along; least joint margin 36.8 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 1: pin 0/1 retreat,pin_arm_a,pin_tool,0.0210,m,0.0150,pass,pin_arm_a_tool_pin_tool_body to bay_rail_0_web_b_pos at 0.0 mm along; least joint margin 36.8 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 1: pin 0/2 approach,pin_arm_a,pin_tool,0.0210,m,0.0150,pass,pin_arm_a_tool_pin_tool_body to bay_rail_1_foot_a_neg at 0.0 mm along; least joint margin 31.2 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 1: pin 0/2 retreat,pin_arm_a,pin_tool,0.0210,m,0.0150,pass,pin_arm_a_tool_pin_tool_body to bay_rail_1_foot_a_neg at 0.0 mm along; least joint margin 31.2 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 1: pin 0/3 approach,pin_arm_a,pin_tool,0.0191,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_1_flange_long_a at 0.0 mm along; least joint margin 32.0 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 1: pin 0/3 retreat,pin_arm_a,pin_tool,0.0191,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_1_flange_long_a at 0.0 mm along; least joint margin 32.0 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 1: pin 1/0 approach,pin_arm_a,pin_tool,0.0191,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_0_flange_long_b at 0.0 mm along; least joint margin 29.5 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 1: pin 1/0 retreat,pin_arm_a,pin_tool,0.0191,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_0_flange_long_b at 0.0 mm along; least joint margin 29.5 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 1: pin 1/1 approach,pin_arm_a,pin_tool,0.0210,m,0.0150,pass,pin_arm_a_tool_pin_tool_body to bay_rail_1_web_b_pos at 0.0 mm along; least joint margin 37.7 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 1: pin 1/1 retreat,pin_arm_a,pin_tool,0.0210,m,0.0150,pass,pin_arm_a_tool_pin_tool_body to bay_rail_1_web_b_pos at 0.0 mm along; least joint margin 37.7 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 1: pin 1/2 approach,pin_arm_a,pin_tool,0.0187,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_2_flange_long_a at 0.0 mm along; least joint margin 34.0 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 1: pin 1/2 retreat,pin_arm_a,pin_tool,0.0187,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_2_flange_long_a at 0.0 mm along; least joint margin 34.0 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 1: pin 1/3 approach,pin_arm_a,pin_tool,0.0202,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_2_flange_long_a at 0.0 mm along; least joint margin 23.1 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 1: pin 1/3 retreat,pin_arm_a,pin_tool,0.0202,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_2_flange_long_a at 0.0 mm along; least joint margin 23.1 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 1: pin 2/0 approach,pin_arm_b,pin_tool,0.0203,m,0.0150,pass,pin_arm_b_tool_pin_tool_nose to bay_module_1_flange_long_b at 0.0 mm along; least joint margin 33.1 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 1: pin 2/0 retreat,pin_arm_b,pin_tool,0.0203,m,0.0150,pass,pin_arm_b_tool_pin_tool_nose to bay_module_1_flange_long_b at 0.0 mm along; least joint margin 33.1 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 1: pin 2/1 approach,pin_arm_b,pin_tool,0.0188,m,0.0150,pass,pin_arm_b_tool_pin_tool_nose to bay_module_1_flange_long_b at 0.0 mm along; least joint margin 33.4 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 1: pin 2/1 retreat,pin_arm_b,pin_tool,0.0188,m,0.0150,pass,pin_arm_b_tool_pin_tool_nose to bay_module_1_flange_long_b at 0.0 mm along; least joint margin 33.4 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 1: pin 2/2 approach,pin_arm_b,pin_tool,0.0210,m,0.0150,pass,pin_arm_b_tool_pin_tool_body to bay_rail_3_foot_a_neg at 0.0 mm along; least joint margin 25.1 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 1: pin 2/2 retreat,pin_arm_b,pin_tool,0.0210,m,0.0150,pass,pin_arm_b_tool_pin_tool_body to bay_rail_3_foot_a_neg at 0.0 mm along; least joint margin 25.1 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 1: pin 2/3 approach,pin_arm_b,pin_tool,0.0210,m,0.0150,pass,pin_arm_b_tool_pin_tool_body to bay_rail_3_foot_a_pos at 0.0 mm along; least joint margin 38.7 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 1: pin 2/3 retreat,pin_arm_b,pin_tool,0.0210,m,0.0150,pass,pin_arm_b_tool_pin_tool_body to bay_rail_3_foot_a_pos at 0.0 mm along; least joint margin 38.7 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 1: swage 0/0 approach,pin_arm_a,pin_tool,0.0210,m,0.0150,pass,pin_arm_a_tool_pin_tool_body to bay_rail_0_web_b_neg at 0.0 mm along; least joint margin 21.2 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 1: swage 0/0 retreat,pin_arm_a,pin_tool,0.0210,m,0.0150,pass,pin_arm_a_tool_pin_tool_body to bay_rail_0_web_b_neg at 0.0 mm along; least joint margin 21.2 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 1: swage 0/1 approach,pin_arm_a,pin_tool,0.0210,m,0.0150,pass,pin_arm_a_tool_pin_tool_body to bay_rail_0_web_b_pos at 0.0 mm along; least joint margin 36.8 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 1: swage 0/1 retreat,pin_arm_a,pin_tool,0.0210,m,0.0150,pass,pin_arm_a_tool_pin_tool_body to bay_rail_0_web_b_pos at 0.0 mm along; least joint margin 36.8 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 1: swage 0/2 approach,pin_arm_a,pin_tool,0.0210,m,0.0150,pass,pin_arm_a_tool_pin_tool_body to bay_rail_1_foot_a_neg at 0.0 mm along; least joint margin 31.2 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 1: swage 0/2 retreat,pin_arm_a,pin_tool,0.0210,m,0.0150,pass,pin_arm_a_tool_pin_tool_body to bay_rail_1_foot_a_neg at 0.0 mm along; least joint margin 31.2 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 1: swage 0/3 approach,pin_arm_a,pin_tool,0.0191,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_1_flange_long_a at 0.0 mm along; least joint margin 32.0 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 1: swage 0/3 retreat,pin_arm_a,pin_tool,0.0191,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_1_flange_long_a at 0.0 mm along; least joint margin 32.0 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 1: swage 1/0 approach,pin_arm_a,pin_tool,0.0191,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_0_flange_long_b at 0.0 mm along; least joint margin 29.5 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 1: swage 1/0 retreat,pin_arm_a,pin_tool,0.0191,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_0_flange_long_b at 0.0 mm along; least joint margin 29.5 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 1: swage 1/1 approach,pin_arm_a,pin_tool,0.0210,m,0.0150,pass,pin_arm_a_tool_pin_tool_body to bay_rail_1_web_b_pos at 0.0 mm along; least joint margin 37.7 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 1: swage 1/1 retreat,pin_arm_a,pin_tool,0.0210,m,0.0150,pass,pin_arm_a_tool_pin_tool_body to bay_rail_1_web_b_pos at 0.0 mm along; least joint margin 37.7 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 1: swage 1/2 approach,pin_arm_b,pin_tool,0.0210,m,0.0150,pass,pin_arm_b_tool_pin_tool_body to bay_rail_2_web_a_neg at 0.0 mm along; least joint margin 22.9 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 1: swage 1/2 retreat,pin_arm_b,pin_tool,0.0210,m,0.0150,pass,pin_arm_b_tool_pin_tool_body to bay_rail_2_web_a_neg at 0.0 mm along; least joint margin 22.9 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 1: swage 1/3 approach,pin_arm_b,pin_tool,0.0189,m,0.0150,pass,pin_arm_b_tool_pin_tool_nose to bay_module_2_flange_long_a at 0.0 mm along; least joint margin 23.9 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 1: swage 1/3 retreat,pin_arm_b,pin_tool,0.0189,m,0.0150,pass,pin_arm_b_tool_pin_tool_nose to bay_module_2_flange_long_a at 0.0 mm along; least joint margin 23.9 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 1: swage 2/0 approach,pin_arm_b,pin_tool,0.0203,m,0.0150,pass,pin_arm_b_tool_pin_tool_nose to bay_module_1_flange_long_b at 0.0 mm along; least joint margin 33.1 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 1: swage 2/0 retreat,pin_arm_b,pin_tool,0.0203,m,0.0150,pass,pin_arm_b_tool_pin_tool_nose to bay_module_1_flange_long_b at 0.0 mm along; least joint margin 33.1 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 1: swage 2/1 approach,pin_arm_b,pin_tool,0.0188,m,0.0150,pass,pin_arm_b_tool_pin_tool_nose to bay_module_1_flange_long_b at 0.0 mm along; least joint margin 33.4 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 1: swage 2/1 retreat,pin_arm_b,pin_tool,0.0188,m,0.0150,pass,pin_arm_b_tool_pin_tool_nose to bay_module_1_flange_long_b at 0.0 mm along; least joint margin 33.4 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 1: swage 2/2 approach,pin_arm_b,pin_tool,0.0210,m,0.0150,pass,pin_arm_b_tool_pin_tool_body to bay_rail_3_foot_a_neg at 0.0 mm along; least joint margin 25.1 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 1: swage 2/2 retreat,pin_arm_b,pin_tool,0.0210,m,0.0150,pass,pin_arm_b_tool_pin_tool_body to bay_rail_3_foot_a_neg at 0.0 mm along; least joint margin 25.1 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 1: swage 2/3 approach,pin_arm_b,pin_tool,0.0210,m,0.0150,pass,pin_arm_b_tool_pin_tool_body to bay_rail_3_foot_a_pos at 0.0 mm along; least joint margin 38.7 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 1: swage 2/3 retreat,pin_arm_b,pin_tool,0.0210,m,0.0150,pass,pin_arm_b_tool_pin_tool_body to bay_rail_3_foot_a_pos at 0.0 mm along; least joint margin 38.7 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 1: pins_take 0 approach,pin_arm_a,pin_tool,0.0500,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to item_pin_lane_nest_0 at 0.0 mm along; least joint margin 8.6 deg at arm_joint_3; 30 samples over 150.0 mm
+approach,stage 1: pins_take 0 retreat,pin_arm_a,pin_tool,0.0500,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to item_pin_lane_nest_0 at 0.0 mm along; least joint margin 8.6 deg at arm_joint_3; 30 samples over 150.0 mm
+approach,stage 1: pins_take 1 approach,pin_arm_b,pin_tool,0.0500,m,0.0150,pass,pin_arm_b_tool_pin_tool_nose to item_pin_lane_nest_1 at 0.0 mm along; least joint margin 8.8 deg at arm_joint_3; 30 samples over 150.0 mm
+approach,stage 1: pins_take 1 retreat,pin_arm_b,pin_tool,0.0500,m,0.0150,pass,pin_arm_b_tool_pin_tool_nose to item_pin_lane_nest_1 at 0.0 mm along; least joint margin 8.8 deg at arm_joint_3; 30 samples over 150.0 mm
+approach,stage 2: rail_take 4 approach,module_arm,combined_gripper,0.1100,m,0.0150,pass,module_arm_carriage to stock_rails_rack at 0.0 mm along; least joint margin 21.9 deg at arm_joint_3; 30 samples over 150.0 mm
+approach,stage 2: rail_take 4 retreat,module_arm,combined_gripper,0.1100,m,0.0150,pass,module_arm_carriage to stock_rails_rack at 0.0 mm along; least joint margin 21.9 deg at arm_joint_3; 50 samples over 250.0 mm
+approach,stage 2: rail_take 5 approach,module_arm,combined_gripper,0.1100,m,0.0150,pass,module_arm_carriage to stock_rails_rack at 0.0 mm along; least joint margin 21.9 deg at arm_joint_3; 30 samples over 150.0 mm
+approach,stage 2: rail_take 5 retreat,module_arm,combined_gripper,0.1100,m,0.0150,pass,module_arm_carriage to stock_rails_rack at 0.0 mm along; least joint margin 21.9 deg at arm_joint_3; 50 samples over 250.0 mm
+approach,stage 2: rail_take 6 approach,module_arm,combined_gripper,0.1100,m,0.0150,pass,module_arm_carriage to stock_rails_rack at 0.0 mm along; least joint margin 21.9 deg at arm_joint_3; 30 samples over 150.0 mm
+approach,stage 2: rail_take 6 retreat,module_arm,combined_gripper,0.1100,m,0.0150,pass,module_arm_carriage to stock_rails_rack at 0.0 mm along; least joint margin 21.9 deg at arm_joint_3; 50 samples over 250.0 mm
+approach,stage 2: rail_set 4 approach,module_arm,combined_gripper,0.0630,m,0.0150,pass,module_arm_tool_combined_gripper_cups to bay_tube at 0.0 mm along; least joint margin 39.8 deg at arm_joint_5; 40 samples over 200.0 mm
+approach,stage 2: rail_set 4 retreat,module_arm,combined_gripper,0.0630,m,0.0150,pass,module_arm_tool_combined_gripper_cups to bay_tube at 0.0 mm along; least joint margin 40.4 deg at arm_joint_2; 30 samples over 150.0 mm
+approach,stage 2: rail_set 5 approach,module_arm,combined_gripper,0.0630,m,0.0150,pass,module_arm_tool_combined_gripper_cups to bay_tube at 0.0 mm along; least joint margin 39.8 deg at arm_joint_5; 40 samples over 200.0 mm
+approach,stage 2: rail_set 5 retreat,module_arm,combined_gripper,0.0630,m,0.0150,pass,module_arm_tool_combined_gripper_cups to bay_tube at 0.0 mm along; least joint margin 40.4 deg at arm_joint_2; 30 samples over 150.0 mm
+approach,stage 2: rail_set 6 approach,module_arm,combined_gripper,0.0630,m,0.0150,pass,module_arm_tool_combined_gripper_cups to bay_tube at 0.0 mm along; least joint margin 39.8 deg at arm_joint_5; 40 samples over 200.0 mm
+approach,stage 2: rail_set 6 retreat,module_arm,combined_gripper,0.0630,m,0.0150,pass,module_arm_tool_combined_gripper_cups to bay_tube at 0.0 mm along; least joint margin 40.4 deg at arm_joint_2; 30 samples over 150.0 mm
+approach,stage 2: strap_bolt 4 approach,bolt_arm,nutrunner,0.0509,m,0.0150,pass,bolt_arm_tool_nutrunner_socket to bay_rail_4_strap_pos (by design at the work point) at the approach pose; least joint margin 10.5 deg at arm_joint_2; 20 samples over 100.0 mm
+approach,stage 2: strap_bolt 4 retreat,bolt_arm,nutrunner,0.0509,m,0.0150,pass,bolt_arm_tool_nutrunner_socket to bay_rail_4_strap_pos (by design at the work point) at the retreat pose; least joint margin 10.5 deg at arm_joint_2; 20 samples over 100.0 mm
+approach,stage 2: strap_bolt 5 approach,bolt_arm,nutrunner,0.0509,m,0.0150,pass,bolt_arm_tool_nutrunner_socket to bay_rail_5_strap_pos (by design at the work point) at the approach pose; least joint margin 10.5 deg at arm_joint_2; 20 samples over 100.0 mm
+approach,stage 2: strap_bolt 5 retreat,bolt_arm,nutrunner,0.0509,m,0.0150,pass,bolt_arm_tool_nutrunner_socket to bay_rail_5_strap_pos (by design at the work point) at the retreat pose; least joint margin 10.5 deg at arm_joint_2; 20 samples over 100.0 mm
+approach,stage 2: strap_bolt 6 approach,bolt_arm,nutrunner,0.0509,m,0.0150,pass,bolt_arm_tool_nutrunner_socket to bay_rail_6_strap_pos (by design at the work point) at the approach pose; least joint margin 10.5 deg at arm_joint_2; 20 samples over 100.0 mm
+approach,stage 2: strap_bolt 6 retreat,bolt_arm,nutrunner,0.0509,m,0.0150,pass,bolt_arm_tool_nutrunner_socket to bay_rail_6_strap_pos (by design at the work point) at the retreat pose; least joint margin 10.5 deg at arm_joint_2; 20 samples over 100.0 mm
+approach,stage 2: module_take 3 approach,module_arm_a,module_gripper,0.0310,m,0.0150,pass,module_arm_a_tool_module_gripper_cups to pallet_module_4_laminate at 0.0 mm along; least joint margin 31.5 deg at arm_joint_2; 30 samples over 150.0 mm
+approach,stage 2: module_take 3 retreat,module_arm_a,module_gripper,0.0300,m,0.0150,pass,module_arm_a_held_module_frame_short_a to pallet_module_5_frame_long_a at 0.0 mm along; least joint margin 28.8 deg at arm_joint_3; 80 samples over 400.0 mm
+approach,stage 2: module_take 4 approach,module_arm_a,module_gripper,0.0310,m,0.0150,pass,module_arm_a_tool_module_gripper_cups to pallet_module_5_laminate at 0.0 mm along; least joint margin 25.8 deg at arm_joint_4; 30 samples over 150.0 mm
+approach,stage 2: module_take 4 retreat,module_arm_a,module_gripper,0.0300,m,0.0150,pass,module_arm_a_held_module_flange_long_b to pallet_module_6_frame_long_a at 0.0 mm along; least joint margin 25.8 deg at arm_joint_4; 80 samples over 400.0 mm
+approach,stage 2: module_take 5 approach,module_arm_a,module_gripper,0.0310,m,0.0150,pass,module_arm_a_tool_module_gripper_cups to pallet_module_6_laminate at 0.0 mm along; least joint margin 25.2 deg at arm_joint_4; 30 samples over 150.0 mm
+approach,stage 2: module_take 5 retreat,module_arm_a,module_gripper,0.0300,m,0.0150,pass,module_arm_a_held_module_frame_short_b to pallet_module_7_frame_long_a at 0.0 mm along; least joint margin 25.2 deg at arm_joint_4; 80 samples over 400.0 mm
+approach,stage 2: module_set 3 approach,module_arm_a,module_gripper,0.0620,m,0.0150,pass,module_arm_a_held_module_flange_long_a to bay_tube at 0.0 mm along; least joint margin 40.7 deg at arm_joint_2; 30 samples over 150.0 mm
+approach,stage 2: module_set 3 retreat,module_arm_a,module_gripper,0.0930,m,0.0150,pass,module_arm_a_tool_module_gripper_cups to bay_tube at 0.0 mm along; least joint margin 40.7 deg at arm_joint_2; 30 samples over 150.0 mm
+approach,stage 2: module_set 4 approach,module_arm_a,module_gripper,0.0620,m,0.0150,pass,module_arm_a_held_module_flange_long_a to bay_tube at 0.0 mm along; least joint margin 40.7 deg at arm_joint_2; 30 samples over 150.0 mm
+approach,stage 2: module_set 4 retreat,module_arm_a,module_gripper,0.0930,m,0.0150,pass,module_arm_a_tool_module_gripper_cups to bay_tube at 0.0 mm along; least joint margin 40.7 deg at arm_joint_2; 30 samples over 150.0 mm
+approach,stage 2: module_set 5 approach,module_arm_a,module_gripper,0.0620,m,0.0150,pass,module_arm_a_held_module_frame_long_a to bay_tube at 0.0 mm along; least joint margin 40.7 deg at arm_joint_2; 30 samples over 150.0 mm
+approach,stage 2: module_set 5 retreat,module_arm_a,module_gripper,0.0930,m,0.0150,pass,module_arm_a_tool_module_gripper_cups to bay_tube at 0.0 mm along; least joint margin 40.7 deg at arm_joint_2; 30 samples over 150.0 mm
+approach,stage 2: locate 3/0 approach,pin_arm_a,pin_tool,0.0203,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_2_flange_long_b at 0.0 mm along; least joint margin 40.2 deg at arm_joint_1; 24 samples over 120.0 mm
+approach,stage 2: locate 3/0 retreat,pin_arm_a,pin_tool,0.0203,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_2_flange_long_b at 0.0 mm along; least joint margin 40.2 deg at arm_joint_1; 24 samples over 120.0 mm
+approach,stage 2: locate 3/1 approach,pin_arm_a,pin_tool,0.0210,m,0.0150,pass,pin_arm_a_tool_pin_tool_body to bay_rail_3_foot_b_pos at 0.0 mm along; least joint margin 45.4 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 2: locate 3/1 retreat,pin_arm_a,pin_tool,0.0210,m,0.0150,pass,pin_arm_a_tool_pin_tool_body to bay_rail_3_foot_b_pos at 0.0 mm along; least joint margin 45.4 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 2: locate 3/2 approach,pin_arm_a,pin_tool,0.0210,m,0.0150,pass,pin_arm_a_tool_pin_tool_body to bay_rail_4_web_a_neg at 0.0 mm along; least joint margin 20.6 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 2: locate 3/2 retreat,pin_arm_a,pin_tool,0.0210,m,0.0150,pass,pin_arm_a_tool_pin_tool_body to bay_rail_4_web_a_neg at 0.0 mm along; least joint margin 20.6 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 2: locate 3/3 approach,pin_arm_a,pin_tool,0.0203,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_4_flange_long_a at 0.0 mm along; least joint margin 31.2 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 2: locate 3/3 retreat,pin_arm_a,pin_tool,0.0203,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_4_flange_long_a at 0.0 mm along; least joint margin 31.2 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 2: locate 4/0 approach,pin_arm_a,pin_tool,0.0188,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_3_flange_long_b at 0.0 mm along; least joint margin 20.6 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 2: locate 4/0 retreat,pin_arm_a,pin_tool,0.0188,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_3_flange_long_b at 0.0 mm along; least joint margin 20.6 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 2: locate 4/1 approach,pin_arm_a,pin_tool,0.0187,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_3_flange_long_b at 0.0 mm along; least joint margin 34.3 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 2: locate 4/1 retreat,pin_arm_a,pin_tool,0.0187,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_3_flange_long_b at 0.0 mm along; least joint margin 34.3 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 2: locate 4/2 approach,pin_arm_a,pin_tool,0.0210,m,0.0150,pass,pin_arm_a_tool_pin_tool_body to bay_rail_5_foot_a_neg at 0.0 mm along; least joint margin 48.7 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 2: locate 4/2 retreat,pin_arm_a,pin_tool,0.0210,m,0.0150,pass,pin_arm_a_tool_pin_tool_body to bay_rail_5_foot_a_neg at 0.0 mm along; least joint margin 48.7 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 2: locate 4/3 approach,pin_arm_a,pin_tool,0.0198,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_5_flange_long_a at 0.0 mm along; least joint margin 52.8 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 2: locate 4/3 retreat,pin_arm_a,pin_tool,0.0198,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_5_flange_long_a at 0.0 mm along; least joint margin 52.8 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 2: locate 5/0 approach,pin_arm_b,pin_tool,0.0203,m,0.0150,pass,pin_arm_b_tool_pin_tool_nose to bay_module_4_flange_long_b at 0.0 mm along; least joint margin 33.1 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 2: locate 5/0 retreat,pin_arm_b,pin_tool,0.0203,m,0.0150,pass,pin_arm_b_tool_pin_tool_nose to bay_module_4_flange_long_b at 0.0 mm along; least joint margin 33.1 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 2: locate 5/1 approach,pin_arm_b,pin_tool,0.0188,m,0.0150,pass,pin_arm_b_tool_pin_tool_nose to bay_module_4_flange_long_b at 0.0 mm along; least joint margin 33.4 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 2: locate 5/1 retreat,pin_arm_b,pin_tool,0.0188,m,0.0150,pass,pin_arm_b_tool_pin_tool_nose to bay_module_4_flange_long_b at 0.0 mm along; least joint margin 33.4 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 2: locate 5/2 approach,pin_arm_b,pin_tool,0.0210,m,0.0150,pass,pin_arm_b_tool_pin_tool_body to bay_rail_6_foot_a_neg at 0.0 mm along; least joint margin 25.1 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 2: locate 5/2 retreat,pin_arm_b,pin_tool,0.0210,m,0.0150,pass,pin_arm_b_tool_pin_tool_body to bay_rail_6_foot_a_neg at 0.0 mm along; least joint margin 25.1 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 2: locate 5/3 approach,pin_arm_b,pin_tool,0.0210,m,0.0150,pass,pin_arm_b_tool_pin_tool_body to bay_rail_6_foot_a_pos at 0.0 mm along; least joint margin 38.7 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 2: locate 5/3 retreat,pin_arm_b,pin_tool,0.0210,m,0.0150,pass,pin_arm_b_tool_pin_tool_body to bay_rail_6_foot_a_pos at 0.0 mm along; least joint margin 38.7 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 2: pin 3/0 approach,pin_arm_a,pin_tool,0.0203,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_2_flange_long_b at 0.0 mm along; least joint margin 40.2 deg at arm_joint_1; 24 samples over 120.0 mm
+approach,stage 2: pin 3/0 retreat,pin_arm_a,pin_tool,0.0203,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_2_flange_long_b at 0.0 mm along; least joint margin 40.2 deg at arm_joint_1; 24 samples over 120.0 mm
+approach,stage 2: pin 3/1 approach,pin_arm_a,pin_tool,0.0210,m,0.0150,pass,pin_arm_a_tool_pin_tool_body to bay_rail_3_foot_b_pos at 0.0 mm along; least joint margin 45.4 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 2: pin 3/1 retreat,pin_arm_a,pin_tool,0.0210,m,0.0150,pass,pin_arm_a_tool_pin_tool_body to bay_rail_3_foot_b_pos at 0.0 mm along; least joint margin 45.4 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 2: pin 3/2 approach,pin_arm_a,pin_tool,0.0210,m,0.0150,pass,pin_arm_a_tool_pin_tool_body to bay_rail_4_web_a_neg at 0.0 mm along; least joint margin 20.6 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 2: pin 3/2 retreat,pin_arm_a,pin_tool,0.0210,m,0.0150,pass,pin_arm_a_tool_pin_tool_body to bay_rail_4_web_a_neg at 0.0 mm along; least joint margin 20.6 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 2: pin 3/3 approach,pin_arm_a,pin_tool,0.0203,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_4_flange_long_a at 0.0 mm along; least joint margin 31.2 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 2: pin 3/3 retreat,pin_arm_a,pin_tool,0.0203,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_4_flange_long_a at 0.0 mm along; least joint margin 31.2 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 2: pin 4/0 approach,pin_arm_a,pin_tool,0.0188,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_3_flange_long_b at 0.0 mm along; least joint margin 20.6 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 2: pin 4/0 retreat,pin_arm_a,pin_tool,0.0188,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_3_flange_long_b at 0.0 mm along; least joint margin 20.6 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 2: pin 4/1 approach,pin_arm_a,pin_tool,0.0187,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_3_flange_long_b at 0.0 mm along; least joint margin 34.3 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 2: pin 4/1 retreat,pin_arm_a,pin_tool,0.0187,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_3_flange_long_b at 0.0 mm along; least joint margin 34.3 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 2: pin 4/2 approach,pin_arm_a,pin_tool,0.0210,m,0.0150,pass,pin_arm_a_tool_pin_tool_body to bay_rail_5_foot_a_neg at 0.0 mm along; least joint margin 48.7 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 2: pin 4/2 retreat,pin_arm_a,pin_tool,0.0210,m,0.0150,pass,pin_arm_a_tool_pin_tool_body to bay_rail_5_foot_a_neg at 0.0 mm along; least joint margin 48.7 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 2: pin 4/3 approach,pin_arm_a,pin_tool,0.0198,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_5_flange_long_a at 0.0 mm along; least joint margin 52.8 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 2: pin 4/3 retreat,pin_arm_a,pin_tool,0.0198,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_5_flange_long_a at 0.0 mm along; least joint margin 52.8 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 2: pin 5/0 approach,pin_arm_b,pin_tool,0.0203,m,0.0150,pass,pin_arm_b_tool_pin_tool_nose to bay_module_4_flange_long_b at 0.0 mm along; least joint margin 33.1 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 2: pin 5/0 retreat,pin_arm_b,pin_tool,0.0203,m,0.0150,pass,pin_arm_b_tool_pin_tool_nose to bay_module_4_flange_long_b at 0.0 mm along; least joint margin 33.1 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 2: pin 5/1 approach,pin_arm_b,pin_tool,0.0188,m,0.0150,pass,pin_arm_b_tool_pin_tool_nose to bay_module_4_flange_long_b at 0.0 mm along; least joint margin 33.4 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 2: pin 5/1 retreat,pin_arm_b,pin_tool,0.0188,m,0.0150,pass,pin_arm_b_tool_pin_tool_nose to bay_module_4_flange_long_b at 0.0 mm along; least joint margin 33.4 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 2: pin 5/2 approach,pin_arm_b,pin_tool,0.0210,m,0.0150,pass,pin_arm_b_tool_pin_tool_body to bay_rail_6_foot_a_neg at 0.0 mm along; least joint margin 25.1 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 2: pin 5/2 retreat,pin_arm_b,pin_tool,0.0210,m,0.0150,pass,pin_arm_b_tool_pin_tool_body to bay_rail_6_foot_a_neg at 0.0 mm along; least joint margin 25.1 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 2: pin 5/3 approach,pin_arm_b,pin_tool,0.0210,m,0.0150,pass,pin_arm_b_tool_pin_tool_body to bay_rail_6_foot_a_pos at 0.0 mm along; least joint margin 38.7 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 2: pin 5/3 retreat,pin_arm_b,pin_tool,0.0210,m,0.0150,pass,pin_arm_b_tool_pin_tool_body to bay_rail_6_foot_a_pos at 0.0 mm along; least joint margin 38.7 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 2: swage 3/0 approach,pin_arm_a,pin_tool,0.0203,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_2_flange_long_b at 0.0 mm along; least joint margin 40.2 deg at arm_joint_1; 24 samples over 120.0 mm
+approach,stage 2: swage 3/0 retreat,pin_arm_a,pin_tool,0.0203,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_2_flange_long_b at 0.0 mm along; least joint margin 40.2 deg at arm_joint_1; 24 samples over 120.0 mm
+approach,stage 2: swage 3/1 approach,pin_arm_a,pin_tool,0.0210,m,0.0150,pass,pin_arm_a_tool_pin_tool_body to bay_rail_3_foot_b_pos at 0.0 mm along; least joint margin 45.4 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 2: swage 3/1 retreat,pin_arm_a,pin_tool,0.0210,m,0.0150,pass,pin_arm_a_tool_pin_tool_body to bay_rail_3_foot_b_pos at 0.0 mm along; least joint margin 45.4 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 2: swage 3/2 approach,pin_arm_a,pin_tool,0.0210,m,0.0150,pass,pin_arm_a_tool_pin_tool_body to bay_rail_4_web_a_neg at 0.0 mm along; least joint margin 20.6 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 2: swage 3/2 retreat,pin_arm_a,pin_tool,0.0210,m,0.0150,pass,pin_arm_a_tool_pin_tool_body to bay_rail_4_web_a_neg at 0.0 mm along; least joint margin 20.6 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 2: swage 3/3 approach,pin_arm_a,pin_tool,0.0203,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_4_flange_long_a at 0.0 mm along; least joint margin 31.2 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 2: swage 3/3 retreat,pin_arm_a,pin_tool,0.0203,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_4_flange_long_a at 0.0 mm along; least joint margin 31.2 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 2: swage 4/0 approach,pin_arm_a,pin_tool,0.0188,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_3_flange_long_b at 0.0 mm along; least joint margin 20.6 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 2: swage 4/0 retreat,pin_arm_a,pin_tool,0.0188,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_3_flange_long_b at 0.0 mm along; least joint margin 20.6 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 2: swage 4/1 approach,pin_arm_a,pin_tool,0.0187,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_3_flange_long_b at 0.0 mm along; least joint margin 34.3 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 2: swage 4/1 retreat,pin_arm_a,pin_tool,0.0187,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_3_flange_long_b at 0.0 mm along; least joint margin 34.3 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 2: swage 4/2 approach,pin_arm_b,pin_tool,0.0210,m,0.0150,pass,pin_arm_b_tool_pin_tool_body to bay_rail_5_web_a_neg at 0.0 mm along; least joint margin 22.9 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 2: swage 4/2 retreat,pin_arm_b,pin_tool,0.0210,m,0.0150,pass,pin_arm_b_tool_pin_tool_body to bay_rail_5_web_a_neg at 0.0 mm along; least joint margin 22.9 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 2: swage 4/3 approach,pin_arm_b,pin_tool,0.0189,m,0.0150,pass,pin_arm_b_tool_pin_tool_nose to bay_module_5_flange_long_a at 0.0 mm along; least joint margin 23.9 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 2: swage 4/3 retreat,pin_arm_b,pin_tool,0.0189,m,0.0150,pass,pin_arm_b_tool_pin_tool_nose to bay_module_5_flange_long_a at 0.0 mm along; least joint margin 23.9 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 2: swage 5/0 approach,pin_arm_b,pin_tool,0.0203,m,0.0150,pass,pin_arm_b_tool_pin_tool_nose to bay_module_4_flange_long_b at 0.0 mm along; least joint margin 33.1 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 2: swage 5/0 retreat,pin_arm_b,pin_tool,0.0203,m,0.0150,pass,pin_arm_b_tool_pin_tool_nose to bay_module_4_flange_long_b at 0.0 mm along; least joint margin 33.1 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 2: swage 5/1 approach,pin_arm_b,pin_tool,0.0188,m,0.0150,pass,pin_arm_b_tool_pin_tool_nose to bay_module_4_flange_long_b at 0.0 mm along; least joint margin 33.4 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 2: swage 5/1 retreat,pin_arm_b,pin_tool,0.0188,m,0.0150,pass,pin_arm_b_tool_pin_tool_nose to bay_module_4_flange_long_b at 0.0 mm along; least joint margin 33.4 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 2: swage 5/2 approach,pin_arm_b,pin_tool,0.0210,m,0.0150,pass,pin_arm_b_tool_pin_tool_body to bay_rail_6_foot_a_neg at 0.0 mm along; least joint margin 25.1 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 2: swage 5/2 retreat,pin_arm_b,pin_tool,0.0210,m,0.0150,pass,pin_arm_b_tool_pin_tool_body to bay_rail_6_foot_a_neg at 0.0 mm along; least joint margin 25.1 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 2: swage 5/3 approach,pin_arm_b,pin_tool,0.0210,m,0.0150,pass,pin_arm_b_tool_pin_tool_body to bay_rail_6_foot_a_pos at 0.0 mm along; least joint margin 38.7 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 2: swage 5/3 retreat,pin_arm_b,pin_tool,0.0210,m,0.0150,pass,pin_arm_b_tool_pin_tool_body to bay_rail_6_foot_a_pos at 0.0 mm along; least joint margin 38.7 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 3: rail_take 7 approach,module_arm,combined_gripper,0.1100,m,0.0150,pass,module_arm_carriage to stock_rails_rack at 0.0 mm along; least joint margin 21.9 deg at arm_joint_3; 30 samples over 150.0 mm
+approach,stage 3: rail_take 7 retreat,module_arm,combined_gripper,0.1100,m,0.0150,pass,module_arm_carriage to stock_rails_rack at 0.0 mm along; least joint margin 21.9 deg at arm_joint_3; 50 samples over 250.0 mm
+approach,stage 3: rail_take 8 approach,module_arm,combined_gripper,0.1100,m,0.0150,pass,module_arm_carriage to stock_rails_rack at 0.0 mm along; least joint margin 21.9 deg at arm_joint_3; 30 samples over 150.0 mm
+approach,stage 3: rail_take 8 retreat,module_arm,combined_gripper,0.1100,m,0.0150,pass,module_arm_carriage to stock_rails_rack at 0.0 mm along; least joint margin 21.9 deg at arm_joint_3; 50 samples over 250.0 mm
+approach,stage 3: rail_set 7 approach,module_arm,combined_gripper,0.0630,m,0.0150,pass,module_arm_tool_combined_gripper_cups to bay_tube at 0.0 mm along; least joint margin 39.8 deg at arm_joint_5; 40 samples over 200.0 mm
+approach,stage 3: rail_set 7 retreat,module_arm,combined_gripper,0.0630,m,0.0150,pass,module_arm_tool_combined_gripper_cups to bay_tube at 0.0 mm along; least joint margin 40.4 deg at arm_joint_2; 30 samples over 150.0 mm
+approach,stage 3: rail_set 8 approach,module_arm,combined_gripper,0.0630,m,0.0150,pass,module_arm_tool_combined_gripper_cups to bay_tube at 0.0 mm along; least joint margin 39.8 deg at arm_joint_5; 40 samples over 200.0 mm
+approach,stage 3: rail_set 8 retreat,module_arm,combined_gripper,0.0630,m,0.0150,pass,module_arm_tool_combined_gripper_cups to bay_tube at 0.0 mm along; least joint margin 40.4 deg at arm_joint_2; 30 samples over 150.0 mm
+approach,stage 3: strap_bolt 7 approach,bolt_arm,nutrunner,0.0509,m,0.0150,pass,bolt_arm_tool_nutrunner_socket to bay_rail_7_strap_pos (by design at the work point) at the approach pose; least joint margin 10.5 deg at arm_joint_2; 20 samples over 100.0 mm
+approach,stage 3: strap_bolt 7 retreat,bolt_arm,nutrunner,0.0509,m,0.0150,pass,bolt_arm_tool_nutrunner_socket to bay_rail_7_strap_pos (by design at the work point) at the retreat pose; least joint margin 10.5 deg at arm_joint_2; 20 samples over 100.0 mm
+approach,stage 3: strap_bolt 8 approach,bolt_arm,nutrunner,0.0509,m,0.0150,pass,bolt_arm_tool_nutrunner_socket to bay_rail_8_strap_pos (by design at the work point) at the approach pose; least joint margin 10.5 deg at arm_joint_2; 20 samples over 100.0 mm
+approach,stage 3: strap_bolt 8 retreat,bolt_arm,nutrunner,0.0509,m,0.0150,pass,bolt_arm_tool_nutrunner_socket to bay_rail_8_strap_pos (by design at the work point) at the retreat pose; least joint margin 10.5 deg at arm_joint_2; 20 samples over 100.0 mm
+approach,stage 3: module_take 6 approach,module_arm_a,module_gripper,0.0310,m,0.0150,pass,module_arm_a_tool_module_gripper_cups to pallet_module_7_laminate at 0.0 mm along; least joint margin 30.8 deg at arm_joint_2; 30 samples over 150.0 mm
+approach,stage 3: module_take 6 retreat,module_arm_a,module_gripper,0.0300,m,0.0150,pass,module_arm_a_held_module_frame_long_b to pallet_module_8_frame_long_b at 0.0 mm along; least joint margin 30.8 deg at arm_joint_2; 80 samples over 400.0 mm
+approach,stage 3: module_take 7 approach,module_arm_a,module_gripper,0.0310,m,0.0150,pass,module_arm_a_tool_module_gripper_cups to pallet_module_8_laminate at 0.0 mm along; least joint margin 30.5 deg at arm_joint_2; 30 samples over 150.0 mm
+approach,stage 3: module_take 7 retreat,module_arm_a,module_gripper,0.0300,m,0.0150,pass,module_arm_a_held_module_flange_short_b to pallet_module_9_frame_long_a at 0.0 mm along; least joint margin 30.5 deg at arm_joint_2; 80 samples over 400.0 mm
+approach,stage 3: module_take 8 approach,module_arm_a,module_gripper,0.0310,m,0.0150,pass,module_arm_a_tool_module_gripper_cups to pallet_module_9_laminate at 0.0 mm along; least joint margin 23.5 deg at arm_joint_4; 30 samples over 150.0 mm
+approach,stage 3: module_take 8 retreat,module_arm_a,module_gripper,0.0300,m,0.0150,pass,module_arm_a_held_module_frame_short_b to pallet_module_10_frame_long_b at 0.0 mm along; least joint margin 23.5 deg at arm_joint_4; 80 samples over 400.0 mm
+approach,stage 3: module_take 9 approach,module_arm_a,module_gripper,0.0310,m,0.0150,pass,module_arm_a_tool_module_gripper_cups to pallet_module_10_laminate at 0.0 mm along; least joint margin 23.0 deg at arm_joint_4; 30 samples over 150.0 mm
+approach,stage 3: module_take 9 retreat,module_arm_a,module_gripper,0.0300,m,0.0150,pass,module_arm_a_held_module_frame_short_a to pallet_module_11_frame_long_b at 0.0 mm along; least joint margin 23.0 deg at arm_joint_4; 80 samples over 400.0 mm
+approach,stage 3: module_take 10 approach,module_arm_a,module_gripper,0.0310,m,0.0150,pass,module_arm_a_tool_module_gripper_cups to pallet_module_11_laminate at 0.0 mm along; least joint margin 22.5 deg at arm_joint_4; 30 samples over 150.0 mm
+approach,stage 3: module_take 10 retreat,module_arm_a,module_gripper,0.0300,m,0.0150,pass,module_arm_a_held_module_frame_long_b to pallet_module_12_frame_short_a at 0.0 mm along; least joint margin 22.5 deg at arm_joint_4; 80 samples over 400.0 mm
+approach,stage 3: module_take 11 approach,module_arm_a,module_gripper,0.0310,m,0.0150,pass,module_arm_a_tool_module_gripper_cups to pallet_module_12_laminate at 0.0 mm along; least joint margin 22.0 deg at arm_joint_4; 30 samples over 150.0 mm
+approach,stage 3: module_take 11 retreat,module_arm_a,module_gripper,0.0300,m,0.0150,pass,module_arm_a_held_module_frame_long_b to pallet_module_13_frame_short_a at 0.0 mm along; least joint margin 22.0 deg at arm_joint_4; 80 samples over 400.0 mm
+approach,stage 3: module_take 12 approach,module_arm_a,module_gripper,0.0310,m,0.0150,pass,module_arm_a_tool_module_gripper_cups to pallet_module_13_laminate at 0.0 mm along; least joint margin 21.6 deg at arm_joint_4; 30 samples over 150.0 mm
+approach,stage 3: module_take 12 retreat,module_arm_a,module_gripper,0.0300,m,0.0150,pass,module_arm_a_held_module_frame_short_a to pallet_module_14_frame_short_a at 0.0 mm along; least joint margin 21.6 deg at arm_joint_4; 80 samples over 400.0 mm
+approach,stage 3: module_take 13 approach,module_arm_a,module_gripper,0.0310,m,0.0150,pass,module_arm_a_tool_module_gripper_cups to pallet_module_14_laminate at 0.0 mm along; least joint margin 21.2 deg at arm_joint_4; 30 samples over 150.0 mm
+approach,stage 3: module_take 13 retreat,module_arm_a,module_gripper,0.0300,m,0.0150,pass,module_arm_a_held_module_frame_short_a to pallet_module_15_frame_short_a at 0.0 mm along; least joint margin 21.2 deg at arm_joint_4; 80 samples over 400.0 mm
+approach,stage 3: module_take 14 approach,module_arm_a,module_gripper,0.0310,m,0.0150,pass,module_arm_a_tool_module_gripper_cups to pallet_module_15_laminate at 0.0 mm along; least joint margin 20.8 deg at arm_joint_4; 30 samples over 150.0 mm
+approach,stage 3: module_take 14 retreat,module_arm_a,module_gripper,0.0300,m,0.0150,pass,module_arm_a_held_module_frame_long_b to pallet_module_16_frame_short_a at 0.0 mm along; least joint margin 20.8 deg at arm_joint_4; 80 samples over 400.0 mm
+approach,stage 3: module_take 15 approach,module_arm_a,module_gripper,0.0310,m,0.0150,pass,module_arm_a_tool_module_gripper_cups to pallet_module_16_laminate at 0.0 mm along; least joint margin 20.4 deg at arm_joint_4; 30 samples over 150.0 mm
+approach,stage 3: module_take 15 retreat,module_arm_a,module_gripper,0.0300,m,0.0150,pass,module_arm_a_held_module_flange_long_b to pallet_module_17_frame_short_a at 0.0 mm along; least joint margin 20.4 deg at arm_joint_4; 80 samples over 400.0 mm
+approach,stage 3: module_take 16 approach,module_arm_a,module_gripper,0.0310,m,0.0150,pass,module_arm_a_tool_module_gripper_cups to pallet_module_17_laminate at 0.0 mm along; least joint margin 20.1 deg at arm_joint_4; 30 samples over 150.0 mm
+approach,stage 3: module_take 16 retreat,module_arm_a,module_gripper,0.0300,m,0.0150,pass,module_arm_a_held_module_frame_long_b to pallet_module_18_frame_long_b at 0.0 mm along; least joint margin 20.1 deg at arm_joint_4; 80 samples over 400.0 mm
+approach,stage 3: module_take 17 approach,module_arm_a,module_gripper,0.0310,m,0.0150,pass,module_arm_a_tool_module_gripper_cups to pallet_module_18_laminate at 0.0 mm along; least joint margin 19.7 deg at arm_joint_4; 30 samples over 150.0 mm
+approach,stage 3: module_take 17 retreat,module_arm_a,module_gripper,0.0300,m,0.0150,pass,module_arm_a_held_module_flange_long_b to pallet_module_19_frame_long_b at 0.0 mm along; least joint margin 19.7 deg at arm_joint_4; 80 samples over 400.0 mm
+approach,stage 3: module_take 18 approach,module_arm_a,module_gripper,0.0310,m,0.0150,pass,module_arm_a_tool_module_gripper_cups to pallet_module_19_laminate at 0.0 mm along; least joint margin 19.4 deg at arm_joint_4; 30 samples over 150.0 mm
+approach,stage 3: module_take 18 retreat,module_arm_a,module_gripper,0.0300,m,0.0150,pass,module_arm_a_held_module_flange_long_b to pallet_module_20_frame_long_b at 0.0 mm along; least joint margin 19.4 deg at arm_joint_4; 80 samples over 400.0 mm
+approach,stage 3: module_take 19 approach,module_arm_a,module_gripper,0.0310,m,0.0150,pass,module_arm_a_tool_module_gripper_cups to pallet_module_20_laminate at 0.0 mm along; least joint margin 19.1 deg at arm_joint_4; 30 samples over 150.0 mm
+approach,stage 3: module_take 19 retreat,module_arm_a,module_gripper,0.0300,m,0.0150,pass,module_arm_a_held_module_frame_long_b to pallet_module_21_frame_long_b at 0.0 mm along; least joint margin 19.1 deg at arm_joint_4; 80 samples over 400.0 mm
+approach,stage 3: module_take 20 approach,module_arm_a,module_gripper,0.0310,m,0.0150,pass,module_arm_a_tool_module_gripper_cups to pallet_module_21_laminate at 0.0 mm along; least joint margin 18.9 deg at arm_joint_4; 30 samples over 150.0 mm
+approach,stage 3: module_take 20 retreat,module_arm_a,module_gripper,0.0300,m,0.0150,pass,module_arm_a_held_module_flange_short_a to pallet_module_22_frame_short_a at 0.0 mm along; least joint margin 18.9 deg at arm_joint_4; 80 samples over 400.0 mm
+approach,stage 3: module_take 21 approach,module_arm_a,module_gripper,0.0310,m,0.0150,pass,module_arm_a_tool_module_gripper_cups to pallet_module_22_laminate at 0.0 mm along; least joint margin 18.6 deg at arm_joint_4; 30 samples over 150.0 mm
+approach,stage 3: module_take 21 retreat,module_arm_a,module_gripper,0.0300,m,0.0150,pass,module_arm_a_held_module_frame_long_b to pallet_module_23_frame_short_a at 0.0 mm along; least joint margin 18.6 deg at arm_joint_4; 80 samples over 400.0 mm
+approach,stage 3: module_take 22 approach,module_arm_a,module_gripper,0.0310,m,0.0150,pass,module_arm_a_tool_module_gripper_cups to pallet_module_23_laminate at 0.0 mm along; least joint margin 18.4 deg at arm_joint_4; 30 samples over 150.0 mm
+approach,stage 3: module_take 22 retreat,module_arm_a,module_gripper,0.0300,m,0.0150,pass,module_arm_a_held_module_frame_short_a to pallet_module_24_frame_short_a at 0.0 mm along; least joint margin 18.4 deg at arm_joint_4; 80 samples over 400.0 mm
+approach,stage 3: module_take 23 approach,module_arm_a,module_gripper,0.0310,m,0.0150,pass,module_arm_a_tool_module_gripper_cups to pallet_module_24_laminate at 0.0 mm along; least joint margin 18.2 deg at arm_joint_4; 30 samples over 150.0 mm
+approach,stage 3: module_take 23 retreat,module_arm_a,module_gripper,0.0300,m,0.0150,pass,module_arm_a_held_module_flange_short_a to pallet_module_25_frame_long_b at 0.0 mm along; least joint margin 18.2 deg at arm_joint_4; 80 samples over 400.0 mm
+approach,stage 3: module_take 24 approach,module_arm_a,module_gripper,0.0310,m,0.0150,pass,module_arm_a_tool_module_gripper_cups to pallet_module_25_laminate at 0.0 mm along; least joint margin 18.0 deg at arm_joint_4; 30 samples over 150.0 mm
+approach,stage 3: module_take 24 retreat,module_arm_a,module_gripper,0.0300,m,0.0150,pass,module_arm_a_held_module_frame_long_b to pallet_module_26_frame_long_b at 0.0 mm along; least joint margin 18.0 deg at arm_joint_4; 80 samples over 400.0 mm
+approach,stage 3: module_take 25 approach,module_arm_a,module_gripper,0.0310,m,0.0150,pass,module_arm_a_tool_module_gripper_cups to pallet_module_26_laminate at 0.0 mm along; least joint margin 17.9 deg at arm_joint_4; 30 samples over 150.0 mm
+approach,stage 3: module_take 25 retreat,module_arm_a,module_gripper,0.0300,m,0.0150,pass,module_arm_a_held_module_frame_long_b to pallet_module_27_frame_short_a at 0.0 mm along; least joint margin 17.9 deg at arm_joint_4; 80 samples over 400.0 mm
+approach,stage 3: module_take 26 approach,module_arm_a,module_gripper,0.0310,m,0.0150,pass,module_arm_a_tool_module_gripper_cups to pallet_module_27_laminate at 0.0 mm along; least joint margin 17.7 deg at arm_joint_4; 30 samples over 150.0 mm
+approach,stage 3: module_take 26 retreat,module_arm_a,module_gripper,0.0300,m,0.0150,pass,module_arm_a_held_module_flange_long_b to pallet_module_28_frame_short_a at 0.0 mm along; least joint margin 17.7 deg at arm_joint_4; 80 samples over 400.0 mm
+approach,stage 3: module_take 27 approach,module_arm_a,module_gripper,0.0310,m,0.0150,pass,module_arm_a_tool_module_gripper_cups to pallet_module_28_laminate at 0.0 mm along; least joint margin 17.6 deg at arm_joint_4; 30 samples over 150.0 mm
+approach,stage 3: module_take 27 retreat,module_arm_a,module_gripper,0.0300,m,0.0150,pass,module_arm_a_held_module_frame_short_a to pallet_module_29_frame_short_a at 0.0 mm along; least joint margin 17.6 deg at arm_joint_4; 80 samples over 400.0 mm
+approach,stage 3: module_take 28 approach,module_arm_a,module_gripper,0.0310,m,0.0150,pass,module_arm_a_tool_module_gripper_cups to pallet_module_29_laminate at 0.0 mm along; least joint margin 17.5 deg at arm_joint_4; 30 samples over 150.0 mm
+approach,stage 3: module_take 28 retreat,module_arm_a,module_gripper,0.0300,m,0.0150,pass,module_arm_a_held_module_frame_long_b to pallet_module_30_frame_long_b at 0.0 mm along; least joint margin 17.5 deg at arm_joint_4; 80 samples over 400.0 mm
+approach,stage 3: module_take 29 approach,module_arm_a,module_gripper,0.0310,m,0.0150,pass,module_arm_a_tool_module_gripper_cups to pallet_module_30_laminate at 0.0 mm along; least joint margin 17.5 deg at arm_joint_4; 30 samples over 150.0 mm
+approach,stage 3: module_take 29 retreat,module_arm_a,module_gripper,0.0300,m,0.0150,pass,module_arm_a_held_module_flange_long_b to pallet_module_31_frame_long_b at 0.0 mm along; least joint margin 17.5 deg at arm_joint_4; 80 samples over 400.0 mm
+approach,stage 3: module_take 30 approach,module_arm_a,module_gripper,0.0310,m,0.0150,pass,module_arm_a_tool_module_gripper_cups to pallet_module_31_laminate at 0.0 mm along; least joint margin 17.3 deg at arm_joint_2; 30 samples over 150.0 mm
+approach,stage 3: module_take 30 retreat,module_arm_a,module_gripper,0.0300,m,0.0150,pass,module_arm_a_held_module_frame_short_a to pallet_module_32_frame_long_b at 0.0 mm along; least joint margin 17.3 deg at arm_joint_2; 80 samples over 400.0 mm
+approach,stage 3: module_take 31 approach,module_arm_a,module_gripper,0.0310,m,0.0150,pass,module_arm_a_tool_module_gripper_cups to pallet_module_32_laminate at 0.0 mm along; least joint margin 16.3 deg at arm_joint_2; 30 samples over 150.0 mm
+approach,stage 3: module_take 31 retreat,module_arm_a,module_gripper,0.0300,m,0.0150,pass,module_arm_a_held_module_flange_short_a to pallet_module_33_frame_long_b at 0.0 mm along; least joint margin 16.3 deg at arm_joint_2; 80 samples over 400.0 mm
+approach,stage 3: module_take 32 approach,module_arm_a,module_gripper,0.0310,m,0.0150,pass,module_arm_a_tool_module_gripper_cups to pallet_module_33_laminate at 0.0 mm along; least joint margin 15.4 deg at arm_joint_2; 30 samples over 150.0 mm
+approach,stage 3: module_take 32 retreat,module_arm_a,module_gripper,0.0300,m,0.0150,pass,module_arm_a_held_module_frame_long_b to pallet_module_34_frame_long_b at 0.0 mm along; least joint margin 15.4 deg at arm_joint_2; 80 samples over 400.0 mm
+approach,stage 3: module_take 33 approach,module_arm_a,module_gripper,0.0310,m,0.0150,pass,module_arm_a_tool_module_gripper_cups to pallet_module_34_laminate at 0.0 mm along; least joint margin 14.4 deg at arm_joint_2; 30 samples over 150.0 mm
+approach,stage 3: module_take 33 retreat,module_arm_a,module_gripper,0.0300,m,0.0150,pass,module_arm_a_held_module_frame_long_b to pallet_module_35_frame_long_b at 0.0 mm along; least joint margin 14.4 deg at arm_joint_2; 80 samples over 400.0 mm
+approach,stage 3: module_take 34 approach,module_arm_a,module_gripper,0.0310,m,0.0150,pass,module_arm_a_tool_module_gripper_cups to pallet_module_35_laminate at 0.0 mm along; least joint margin 13.4 deg at arm_joint_2; 30 samples over 150.0 mm
+approach,stage 3: module_take 34 retreat,module_arm_a,module_gripper,0.0310,m,0.0150,pass,module_arm_a_tool_module_gripper_cups to pallet_module_35_laminate at 0.0 mm along; least joint margin 13.4 deg at arm_joint_2; 80 samples over 400.0 mm
+approach,stage 3: module_take 35 approach,module_arm_a,module_gripper,0.1510,m,0.0150,pass,module_arm_a_tool_module_gripper_cups to pallet_module_35_laminate (by design at the work point) at the approach pose; least joint margin 12.3 deg at arm_joint_2; 30 samples over 150.0 mm
+approach,stage 3: module_take 35 retreat,module_arm_a,module_gripper,0.2670,m,0.0150,pass,module_arm_a_tool_module_gripper_plate to pallet_base at 0.0 mm along; least joint margin 12.3 deg at arm_joint_2; 80 samples over 400.0 mm
+approach,stage 3: module_set 6 approach,module_arm_a,module_gripper,0.0620,m,0.0150,pass,module_arm_a_held_module_flange_long_b to bay_tube at 0.0 mm along; least joint margin 40.7 deg at arm_joint_2; 30 samples over 150.0 mm
+approach,stage 3: module_set 6 retreat,module_arm_a,module_gripper,0.0930,m,0.0150,pass,module_arm_a_tool_module_gripper_cups to bay_tube at 0.0 mm along; least joint margin 40.7 deg at arm_joint_2; 30 samples over 150.0 mm
+approach,stage 3: module_set 7 approach,module_arm_a,module_gripper,0.0620,m,0.0150,pass,module_arm_a_held_module_frame_long_a to bay_tube at 0.0 mm along; least joint margin 40.7 deg at arm_joint_2; 30 samples over 150.0 mm
+approach,stage 3: module_set 7 retreat,module_arm_a,module_gripper,0.0930,m,0.0150,pass,module_arm_a_tool_module_gripper_cups to bay_tube at 0.0 mm along; least joint margin 40.7 deg at arm_joint_2; 30 samples over 150.0 mm
+approach,stage 3: locate 6/0 approach,pin_arm_a,pin_tool,0.0195,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_5_flange_long_b at 0.0 mm along; least joint margin 56.3 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 3: locate 6/0 retreat,pin_arm_a,pin_tool,0.0195,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_5_flange_long_b at 0.0 mm along; least joint margin 56.3 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 3: locate 6/1 approach,pin_arm_a,pin_tool,0.0203,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_5_flange_long_b at 0.0 mm along; least joint margin 31.3 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 3: locate 6/1 retreat,pin_arm_a,pin_tool,0.0203,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_5_flange_long_b at 0.0 mm along; least joint margin 31.3 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 3: locate 6/2 approach,pin_arm_a,pin_tool,0.0197,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_7_flange_long_a at 0.0 mm along; least joint margin 18.0 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 3: locate 6/2 retreat,pin_arm_a,pin_tool,0.0197,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_7_flange_long_a at 0.0 mm along; least joint margin 18.0 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 3: locate 6/3 approach,pin_arm_a,pin_tool,0.0203,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_7_flange_long_a at 0.0 mm along; least joint margin 31.2 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 3: locate 6/3 retreat,pin_arm_a,pin_tool,0.0203,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_7_flange_long_a at 0.0 mm along; least joint margin 31.2 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 3: locate 7/0 approach,pin_arm_b,pin_tool,0.0190,m,0.0150,pass,pin_arm_b_tool_pin_tool_nose to bay_module_6_flange_long_b at 0.0 mm along; least joint margin 25.0 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 3: locate 7/0 retreat,pin_arm_b,pin_tool,0.0190,m,0.0150,pass,pin_arm_b_tool_pin_tool_nose to bay_module_6_flange_long_b at 0.0 mm along; least joint margin 25.0 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 3: locate 7/1 approach,pin_arm_b,pin_tool,0.0187,m,0.0150,pass,pin_arm_b_tool_pin_tool_nose to bay_module_6_flange_long_b at 0.0 mm along; least joint margin 28.6 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 3: locate 7/1 retreat,pin_arm_b,pin_tool,0.0187,m,0.0150,pass,pin_arm_b_tool_pin_tool_nose to bay_module_6_flange_long_b at 0.0 mm along; least joint margin 28.6 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 3: locate 7/2 approach,pin_arm_b,pin_tool,0.0210,m,0.0150,pass,pin_arm_b_tool_pin_tool_body to bay_rail_8_web_a_neg at 0.0 mm along; least joint margin 5.2 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 3: locate 7/2 retreat,pin_arm_b,pin_tool,0.0210,m,0.0150,pass,pin_arm_b_tool_pin_tool_body to bay_rail_8_web_a_neg at 0.0 mm along; least joint margin 5.2 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 3: locate 7/3 approach,pin_arm_b,pin_tool,0.0210,m,0.0150,pass,pin_arm_b_tool_pin_tool_body to bay_rail_8_web_a_pos at 0.0 mm along; least joint margin 29.0 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 3: locate 7/3 retreat,pin_arm_b,pin_tool,0.0210,m,0.0150,pass,pin_arm_b_tool_pin_tool_body to bay_rail_8_web_a_pos at 0.0 mm along; least joint margin 29.0 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 3: pin 6/0 approach,pin_arm_a,pin_tool,0.0195,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_5_flange_long_b at 0.0 mm along; least joint margin 56.3 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 3: pin 6/0 retreat,pin_arm_a,pin_tool,0.0195,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_5_flange_long_b at 0.0 mm along; least joint margin 56.3 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 3: pin 6/1 approach,pin_arm_a,pin_tool,0.0203,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_5_flange_long_b at 0.0 mm along; least joint margin 31.3 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 3: pin 6/1 retreat,pin_arm_a,pin_tool,0.0203,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_5_flange_long_b at 0.0 mm along; least joint margin 31.3 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 3: pin 6/2 approach,pin_arm_a,pin_tool,0.0197,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_7_flange_long_a at 0.0 mm along; least joint margin 18.0 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 3: pin 6/2 retreat,pin_arm_a,pin_tool,0.0197,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_7_flange_long_a at 0.0 mm along; least joint margin 18.0 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 3: pin 6/3 approach,pin_arm_a,pin_tool,0.0203,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_7_flange_long_a at 0.0 mm along; least joint margin 31.2 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 3: pin 6/3 retreat,pin_arm_a,pin_tool,0.0203,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_7_flange_long_a at 0.0 mm along; least joint margin 31.2 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 3: pin 7/0 approach,pin_arm_b,pin_tool,0.0190,m,0.0150,pass,pin_arm_b_tool_pin_tool_nose to bay_module_6_flange_long_b at 0.0 mm along; least joint margin 25.0 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 3: pin 7/0 retreat,pin_arm_b,pin_tool,0.0190,m,0.0150,pass,pin_arm_b_tool_pin_tool_nose to bay_module_6_flange_long_b at 0.0 mm along; least joint margin 25.0 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 3: pin 7/1 approach,pin_arm_b,pin_tool,0.0187,m,0.0150,pass,pin_arm_b_tool_pin_tool_nose to bay_module_6_flange_long_b at 0.0 mm along; least joint margin 28.6 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 3: pin 7/1 retreat,pin_arm_b,pin_tool,0.0187,m,0.0150,pass,pin_arm_b_tool_pin_tool_nose to bay_module_6_flange_long_b at 0.0 mm along; least joint margin 28.6 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 3: pin 7/2 approach,pin_arm_b,pin_tool,0.0210,m,0.0150,pass,pin_arm_b_tool_pin_tool_body to bay_rail_8_web_a_neg at 0.0 mm along; least joint margin 5.2 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 3: pin 7/2 retreat,pin_arm_b,pin_tool,0.0210,m,0.0150,pass,pin_arm_b_tool_pin_tool_body to bay_rail_8_web_a_neg at 0.0 mm along; least joint margin 5.2 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 3: pin 7/3 approach,pin_arm_b,pin_tool,0.0210,m,0.0150,pass,pin_arm_b_tool_pin_tool_body to bay_rail_8_web_a_pos at 0.0 mm along; least joint margin 29.0 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 3: pin 7/3 retreat,pin_arm_b,pin_tool,0.0210,m,0.0150,pass,pin_arm_b_tool_pin_tool_body to bay_rail_8_web_a_pos at 0.0 mm along; least joint margin 29.0 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 3: swage 6/0 approach,pin_arm_a,pin_tool,0.0195,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_5_flange_long_b at 0.0 mm along; least joint margin 56.3 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 3: swage 6/0 retreat,pin_arm_a,pin_tool,0.0195,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_5_flange_long_b at 0.0 mm along; least joint margin 56.3 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 3: swage 6/1 approach,pin_arm_a,pin_tool,0.0203,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_5_flange_long_b at 0.0 mm along; least joint margin 31.3 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 3: swage 6/1 retreat,pin_arm_a,pin_tool,0.0203,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_5_flange_long_b at 0.0 mm along; least joint margin 31.3 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 3: swage 6/2 approach,pin_arm_a,pin_tool,0.0197,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_7_flange_long_a at 0.0 mm along; least joint margin 18.0 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 3: swage 6/2 retreat,pin_arm_a,pin_tool,0.0197,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_7_flange_long_a at 0.0 mm along; least joint margin 18.0 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 3: swage 6/3 approach,pin_arm_a,pin_tool,0.0203,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_7_flange_long_a at 0.0 mm along; least joint margin 31.2 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 3: swage 6/3 retreat,pin_arm_a,pin_tool,0.0203,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_7_flange_long_a at 0.0 mm along; least joint margin 31.2 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 3: swage 7/0 approach,pin_arm_a,pin_tool,0.0192,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_6_flange_long_b at 0.0 mm along; least joint margin 32.6 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 3: swage 7/0 retreat,pin_arm_a,pin_tool,0.0192,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_6_flange_long_b at 0.0 mm along; least joint margin 32.6 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 3: swage 7/1 approach,pin_arm_a,pin_tool,0.0205,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_6_flange_long_b at 0.0 mm along; least joint margin 42.2 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 3: swage 7/1 retreat,pin_arm_a,pin_tool,0.0205,m,0.0150,pass,pin_arm_a_tool_pin_tool_nose to bay_module_6_flange_long_b at 0.0 mm along; least joint margin 42.2 deg at arm_joint_2; 24 samples over 120.0 mm
+approach,stage 3: swage 7/2 approach,pin_arm_b,pin_tool,0.0210,m,0.0150,pass,pin_arm_b_tool_pin_tool_body to bay_rail_8_web_a_neg at 0.0 mm along; least joint margin 5.2 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 3: swage 7/2 retreat,pin_arm_b,pin_tool,0.0210,m,0.0150,pass,pin_arm_b_tool_pin_tool_body to bay_rail_8_web_a_neg at 0.0 mm along; least joint margin 5.2 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 3: swage 7/3 approach,pin_arm_b,pin_tool,0.0210,m,0.0150,pass,pin_arm_b_tool_pin_tool_body to bay_rail_8_web_a_pos at 0.0 mm along; least joint margin 29.0 deg at arm_joint_5; 24 samples over 120.0 mm
+approach,stage 3: swage 7/3 retreat,pin_arm_b,pin_tool,0.0210,m,0.0150,pass,pin_arm_b_tool_pin_tool_body to bay_rail_8_web_a_pos at 0.0 mm along; least joint margin 29.0 deg at arm_joint_5; 24 samples over 120.0 mm
+gap,gap 3775 mm,,,0.0187,m,0.0150,pass,"least 0.0187 m at clearance stage 3: locate 7/1; 0 of 833 rows fail; against the nominal gap 0 newly fail, 0 newly pass; largest drop clearance stage 1: wait pose module_arm 0.2750 -> 0.2500 m"
+gap,gap 3825 mm,,,0.0187,m,0.0150,pass,"least 0.0187 m at clearance stage 3: locate 7/1; 0 of 833 rows fail; against the nominal gap 0 newly fail, 0 newly pass; largest drop clearance stage 1: rail_set 0 0.0630 -> 0.0630 m; of joint margins reach stage 1: rail_set 0 40.4239 -> 38.8650 deg"
+gap,misaligned +25 mm,,,0.0187,m,0.0150,pass,"least 0.0187 m at clearance stage 3: locate 7/1; 0 of 833 rows fail; against the nominal gap 0 newly fail, 0 newly pass; largest drop clearance stage 1: rail_take 0 0.1100 -> 0.0850 m; of joint margins reach stage 1: rail_take 0 21.9045 -> 20.8294 deg"
+gap,misaligned -25 mm,,,0.0187,m,0.0150,pass,"least 0.0187 m at clearance stage 3: locate 7/1; 0 of 833 rows fail; against the nominal gap 0 newly fail, 0 newly pass; no distance drops; of joint margins reach stage 1: rail_set 0 40.4239 -> 40.4140 deg"
+gap,"gap 3775 mm, misaligned +25 mm",,,0.0187,m,0.0150,pass,"least 0.0187 m at clearance stage 3: locate 7/1; 0 of 833 rows fail; against the nominal gap 0 newly fail, 0 newly pass; largest drop clearance stage 2: wait pose module_arm 0.2750 -> 0.2500 m; of joint margins reach stage 1: rail_take 0 21.9045 -> 21.4698 deg"
+gap,"gap 3775 mm, misaligned -25 mm",,,0.0187,m,0.0150,pass,"least 0.0187 m at clearance stage 3: locate 7/1; 0 of 833 rows fail; against the nominal gap 0 newly fail, 0 newly pass; largest drop clearance stage 2: wait pose module_arm 0.2750 -> 0.2500 m"
+gap,"gap 3825 mm, misaligned +25 mm",,,0.0187,m,0.0150,pass,"least 0.0187 m at clearance stage 3: locate 7/1; 0 of 833 rows fail; against the nominal gap 0 newly fail, 0 newly pass; largest drop clearance stage 1: rail_take 0 0.1100 -> 0.0850 m; of joint margins reach stage 1: rail_take 0 21.9045 -> 20.2111 deg"
+gap,"gap 3825 mm, misaligned -25 mm",,,0.0187,m,0.0150,pass,"least 0.0187 m at clearance stage 3: locate 7/1; 0 of 833 rows fail; against the nominal gap 0 newly fail, 0 newly pass; no distance drops; of joint margins reach stage 1: rail_set 0 40.4239 -> 38.8546 deg"
+rover,across +100 mm,,,0.0187,m,0.0150,pass,"least 0.0187 m at clearance stage 1: swage 1/3; 0 of 833 rows fail; against the rover's place 0 newly fail, 0 newly pass; largest drop clearance stage 1: wait pose module_arm 0.2750 -> 0.1750 m; of joint margins reach stage 3: locate 6/0 57.4682 -> 28.3867 deg"
+rover,across -100 mm,,,0.0181,m,0.0150,pass,"least 0.0181 m at clearance stage 1: locate 1/0; 0 of 833 rows fail; against the rover's place 0 newly fail, 0 newly pass; largest drop port way bay_out in a zone 0.1090 -> 0.0090 m; of joint margins reach stage 1: locate 2/1 34.4163 -> 25.8437 deg"
+rover,along +100 mm,,,0.0187,m,0.0150,pass,"least 0.0187 m at clearance stage 3: locate 7/1; 0 of 833 rows fail; against the rover's place 0 newly fail, 0 newly pass; largest drop clearance stage 1: locate 0/2 0.0210 -> 0.0188 m; of joint margins reach stage 1: locate 0/3 32.4755 -> 23.1412 deg"
+rover,along -100 mm,,,0.0182,m,0.0150,pass,"least 0.0182 m at clearance stage 1: locate 0/2; 0 of 833 rows fail; against the rover's place 0 newly fail, 0 newly pass; largest drop port way tube_in in a zone 0.1760 -> 0.0760 m; of joint margins reach stage 1: locate 0/2 37.7062 -> 30.6415 deg"
+rover,"across +100 mm, along +100 mm",,,0.0187,m,0.0150,pass,"least 0.0187 m at clearance stage 3: swage 7/0; 0 of 833 rows fail; against the rover's place 0 newly fail, 0 newly pass; largest drop clearance stage 3: wait pose pin_arm_b 0.1253 -> 0.0250 m; of joint margins reach stage 3: locate 6/0 57.4682 -> 28.3867 deg"
+rover,"across +100 mm, along -100 mm",,,0.0158,m,0.0150,pass,"least 0.0158 m at clearance stage 1: locate 0/0; 0 of 833 rows fail; against the rover's place 0 newly fail, 0 newly pass; largest drop clearance stage 2: wait pose module_arm 0.2750 -> 0.1750 m; of joint margins reach stage 3: locate 6/0 57.4682 -> 28.3867 deg"
+rover,"across -100 mm, along +100 mm",,,0.0152,m,0.0150,pass,"least 0.0152 m at clearance stage 1: locate 2/0; 0 of 833 rows fail; against the rover's place 0 newly fail, 0 newly pass; largest drop port way bay_out in a zone 0.1090 -> 0.0090 m; of joint margins reach stage 2: locate 3/1 52.2012 -> 41.6819 deg"
+rover,"across -100 mm, along -100 mm",,,0.0181,m,0.0150,pass,"least 0.0181 m at clearance stage 1: locate 1/0; 0 of 833 rows fail; against the rover's place 0 newly fail, 0 newly pass; largest drop port way bay_out in a zone 0.1090 -> 0.0090 m; of joint margins reach stage 1: locate 2/1 34.4163 -> 25.8437 deg"
+rover,lane,,,0.0250,m,0.0150,pass,"the lane at its narrowest, 3.775 m (rover_lane.width_lo_m), the rover 3.500 m wide (interfaces (status superseded)) at x = 0.000 +/- 0.100 m (position_error_across_m (provisional: run 088's proposal, row 17)): 0.0500 m to platform a, 0.0250 m to platform b"
+rover,payload,,,365.2504,kg,450.0000,pass,"the finished bay (tube, 9 rails, 8 modules) against payload_kg (interfaces (status superseded))"
+rover,tube axis height,,,0.2500,m,0.0000,pass,"the tube's axis at 1.850 m, the rover's range 1.400 to 2.100 m (interfaces (status superseded))"
+rover,frame beyond the bay,,,0.8640,m,0.0000,pass,each crossbeam's inner face beyond the bay's end: (length 11.600 (interfaces (status superseded)) - 2 x crossbeam_depth 0.200 (ours) - the bay 9.472 m) / 2
+rover,modules between the legs,,,0.1940,m,0.0150,pass,"half the portal's inner width 2.970 m (interfaces (status superseded)) less half the bay's width 2.382 m and position_error_across_m (provisional: run 088's proposal, row 17): the bay passes between the legs and side members"
+# bay time 427.2 s
+# A move of an arm from one pose to the next: 1.5 x the largest over its six joints of |change| / (the datasheet's greatest speed of that joint), the factor for speeding up and slowing down; its carriage moves at the same time and takes distance / speed + speed / acceleration of the track; the longer of the two counts, then 0.3 s to settle. A move with no change takes nothing. Moves go straight from the pose at one point to the pose at the next: the approaches and retreats are checked by the approach rows but not timed, and the paths between are not modelled or checked.
+# A working step is its move from the arm's last pose and the layout's process time for the kind. A tool change takes the arm's tool_change_s; the move to where the tools wait is not counted. Every arm starts the bay at its wait pose with its first tool, and each step is done by the arm the layout's division of the kind's points gives it.
+# The bay: tube in + clamp + the rail phase + the module phase + the end. A phase is a row of units (the ten rails; the nine modules). Each unit has a leading piece, its take and its set, by the arms that have them, and following pieces: a rail's strap bolt; a module's locating, pinning and swaging of its four holes, an arm's pin magazine counted with the module before whose holes it takes it. Each arm does its pieces in the order of the steps (the layout's rail_order for the rails); a following piece on unit k starts when every leading piece of unit k has ended and its arm has ended its pieces before it; a set of unit k starts when every leading piece of unit k-1 has ended (the rails and the modules go on in order); and the phase ends when the last arm ends. With one leading and one following arm this is the following arm one unit behind: the largest over k of (the leading arm's pieces on units 0..k + the following arm's on units k..end); when one arm does the whole phase, the plain sum. An arm's pieces include its tool changes. The time has no limit: its row passes when every step has a pose. The end: release + bay out, or the longest of the arms' moves back to their wait poses and first tools if that is longer.
+# Staged work: each stage by the model above, with only its own rails and modules (tube in and clamp at the first stage, release and bay out at the last, and every arm back to its wait pose and first tool at the end of each), and staging.transfer_s for each move of the tube to the next stage; the bay is their sum.
+# margins: clearance 0.015 m, joint margin 5.0 deg
+# posture module_arm: largest change 2.17 s between stage 2: rail_set 6 and stage 2: wait; 3 changes above 2.0 s
+# posture pin_arm_a: largest change 1.55 s between stage 1: wait and stage 1: pins_take 0; 0 changes above 2.0 s
+# posture pin_arm_b: largest change 1.55 s between stage 1: wait and stage 1: pins_take 1; 0 changes above 2.0 s
+# posture bolt_arm: largest change 0.39 s between stage 2: wait and stage 2: strap_bolt 4; 0 changes above 2.0 s
+# posture module_arm_a: largest change 1.20 s between stage 3: module_take 6 and stage 3: module_set 7; 0 changes above 2.0 s
+# stage 1: tube moved +0.000 m along Y; rails 0-3; modules 0-2; grips bay_hold_2, bay_hold_6; 170.3 s
+# stage 2: tube moved -3.432 m along Y; rails 4-6; modules 3-5; grips bay_hold_2, bay_hold_6; 128.2 s
+# stage 3: tube moved -5.720 m along Y; rails 7-8; modules 6-7; grips bay_hold_2, bay_hold_6; 113.5 s
