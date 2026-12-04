@@ -1,0 +1,27 @@
+bay_planned_s 520.152 -> 519.488; bay_model_s 427.216 -> 427.216
+steps: 486 -> 486
+events: 18 -> 18
+steps with the same duration 390 of 486; differing 96, net +8.11 s
+events with the same path 18 of 18; differing by kind: {}
+largest changes of a step's duration (s):
+  -3.555 bay 1 bolt_arm: back to wait: 5.626 -> 2.071
+  -3.555 bay 0 bolt_arm: back to wait: 5.626 -> 2.071
+  -3.555 bay 2 bolt_arm: back to wait: 5.626 -> 2.071
+  -1.925 bay 2 bolt_arm: bolt rail 3: 10.735 -> 8.810
+  -1.925 bay 1 bolt_arm: bolt rail 3: 10.735 -> 8.810
+  -1.925 bay 0 bolt_arm: bolt rail 3: 10.735 -> 8.810
+  +3.099 bay 2 bolt_arm: bolt rail 2: 8.810 -> 11.909
+  +3.099 bay 0 bolt_arm: bolt rail 2: 8.810 -> 11.909
+  +3.099 bay 1 bolt_arm: bolt rail 2: 8.810 -> 11.909
+  +3.749 bay 2 bolt_arm: bolt rail 6: 8.810 -> 12.559
+  +3.749 bay 0 bolt_arm: bolt rail 6: 8.810 -> 12.559
+  +3.749 bay 1 bolt_arm: bolt rail 6: 8.810 -> 12.559
+by arm and step kind (count over 3 bays, net s over 3 bays):
+  bolt_arm      back to                  3   -10.66
+  pin_arm_a     swage                   15    -2.67
+  pin_arm_a     locate                  18    -1.31
+  pin_arm_b     back to                  3    -0.00
+  pin_arm_b     swage                   21    +1.64
+  pin_arm_b     locate                  15    +1.68
+  pin_arm_a     back to                  6    +3.23
+  bolt_arm      bolt rail               15   +16.21

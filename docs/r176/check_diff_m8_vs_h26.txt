@@ -1,0 +1,49 @@
+clearance/stage 1: wait pose module_arm/module_arm/combined_gripper | A: 0.2750 m pass | B: 0.2750 m pass | B detail: module_arm_carriage to holder_portal_c_post_2; worse at the stage's start
+clearance/stage 2: wait pose module_arm/module_arm/combined_gripper | A: 0.2756 m pass | B: 0.2750 m pass | B detail: module_arm_carriage to holder_portal_c_post_6; worse at the stage's start
+clearance/stage 3: wait pose module_arm/module_arm/combined_gripper | A: 0.2750 m pass | B: 0.2756 m pass | B detail: module_arm_arm_link_1_collision to module_arm_beam; worse at the stage's start
+gap/gap 3775 mm// | A: 0.0187 m pass | B: 0.0187 m pass | B detail: least 0.0187 m at clearance stage 3: locate 7/1; 0 of 833 rows fail; against the nominal gap 0 newly fail, 0 n
+gap/gap 3775 mm, misaligned +25 mm// | A: 0.0187 m pass | B: 0.0187 m pass | B detail: least 0.0187 m at clearance stage 3: locate 7/1; 0 of 833 rows fail; against the nominal gap 0 newly fail, 0 n
+gap/gap 3775 mm, misaligned -25 mm// | A: 0.0187 m pass | B: 0.0187 m pass | B detail: least 0.0187 m at clearance stage 3: locate 7/1; 0 of 833 rows fail; against the nominal gap 0 newly fail, 0 n
+hold/stage 1: angle pin// | A: 3.0000  pass | B: 2.0000  pass | B detail: rover_lane: no pin in an end's rivet holes; the rover's roll lock at its cradle on bay_hold_2 clamps the angle
+hold/stage 1: angle pin bay_hold_2 at holder// | A: - | B: 0.0145 m pass | B detail: the piece y -1.120..-0.076; box rover_saddle_2 y -0.748..-0.448, 0.063 from the axis across (reaching it: with
+hold/stage 1: angle pin bay_hold_3 at holder// | A: 0.0145 m pass | B: - | B detail: 
+hold/stage 1: grip bay_hold_2// | A: - | B: 0.3000 m pass | B detail: stretch 1.044 long
+hold/stage 1: grip bay_hold_2 in the holder// | A: - | B: 0.0000 m pass | B detail: the piece y -0.748..-0.448; box rover_saddle_2 y -0.748..-0.448, 0.063 from the axis across (reaching it: with
+hold/stage 1: grip bay_hold_3// | A: 0.3000 m pass | B: - | B detail: 
+hold/stage 1: grip bay_hold_3 in the holder// | A: 0.0000 m pass | B: - | B detail: 
+hold/stage 1: grip bay_hold_6// | A: - | B: 0.3000 m pass | B detail: stretch 1.044 long
+hold/stage 1: grip bay_hold_6 in the holder// | A: - | B: 0.0000 m pass | B detail: the piece y 3.828..4.128; box rover_saddle_6 y 3.828..4.128, 0.063 from the axis across (reaching it: within 0
+hold/stage 1: grip bay_hold_7// | A: 0.3000 m pass | B: - | B detail: 
+hold/stage 1: grip bay_hold_7 in the holder// | A: 0.0000 m pass | B: - | B detail: 
+hold/stage 2: angle pin// | A: 3.0000  pass | B: 2.0000  pass | B detail: rover_lane: no pin in an end's rivet holes; the rover's roll lock at its cradle on bay_hold_2 clamps the angle
+hold/stage 2: angle pin bay_hold_2 at holder// | A: - | B: 0.0145 m pass | B detail: the piece y -4.552..-3.508; box rover_saddle_2 y -4.180..-3.880, 0.063 from the axis across (reaching it: with
+hold/stage 2: angle pin bay_hold_3 at holder// | A: 0.0145 m pass | B: - | B detail: 
+hold/stage 2: grip bay_hold_2// | A: - | B: 0.3000 m pass | B detail: stretch 1.044 long
+hold/stage 2: grip bay_hold_2 in the holder// | A: - | B: 0.0000 m pass | B detail: the piece y -4.180..-3.880; box rover_saddle_2 y -4.180..-3.880, 0.063 from the axis across (reaching it: with
+hold/stage 2: grip bay_hold_3// | A: 0.3000 m pass | B: - | B detail: 
+hold/stage 2: grip bay_hold_3 in the holder// | A: 0.0000 m pass | B: - | B detail: 
+hold/stage 2: grip bay_hold_6// | A: - | B: 0.3000 m pass | B detail: stretch 1.044 long
+hold/stage 2: grip bay_hold_6 in the holder// | A: - | B: 0.0000 m pass | B detail: the piece y 0.396..0.696; box rover_saddle_6 y 0.396..0.696, 0.063 from the axis across (reaching it: within 0
+hold/stage 2: grip bay_hold_7// | A: 0.3000 m pass | B: - | B detail: 
+hold/stage 2: grip bay_hold_7 in the holder// | A: 0.0000 m pass | B: - | B detail: 
+hold/stage 3: angle pin// | A: 3.0000  pass | B: 2.0000  pass | B detail: rover_lane: no pin in an end's rivet holes; the rover's roll lock at its cradle on bay_hold_2 clamps the angle
+hold/stage 3: angle pin bay_hold_2 at holder// | A: - | B: 0.0145 m pass | B detail: the piece y -6.840..-5.796; box rover_saddle_2 y -6.468..-6.168, 0.063 from the axis across (reaching it: with
+hold/stage 3: angle pin bay_hold_3 at holder// | A: 0.0145 m pass | B: - | B detail: 
+hold/stage 3: grip bay_hold_2// | A: - | B: 0.3000 m pass | B detail: stretch 1.044 long
+hold/stage 3: grip bay_hold_2 in the holder// | A: - | B: 0.0000 m pass | B detail: the piece y -6.468..-6.168; box rover_saddle_2 y -6.468..-6.168, 0.063 from the axis across (reaching it: with
+hold/stage 3: grip bay_hold_3// | A: 0.3000 m pass | B: - | B detail: 
+hold/stage 3: grip bay_hold_3 in the holder// | A: 0.0000 m pass | B: - | B detail: 
+hold/stage 3: grip bay_hold_6// | A: - | B: 0.3000 m pass | B detail: stretch 1.044 long
+hold/stage 3: grip bay_hold_6 in the holder// | A: - | B: 0.0000 m pass | B detail: the piece y -1.892..-1.592; box rover_saddle_6 y -1.892..-1.592, 0.063 from the axis across (reaching it: with
+hold/stage 3: grip bay_hold_7// | A: 0.3000 m pass | B: - | B detail: 
+hold/stage 3: grip bay_hold_7 in the holder// | A: 0.0000 m pass | B: - | B detail: 
+rover/across +100 mm// | A: 0.0169 m pass | B: 0.0187 m pass | B detail: least 0.0187 m at clearance stage 1: swage 1/3; 0 of 833 rows fail; against the rover's place 0 newly fail, 0 
+rover/across +100 mm, along +100 mm// | A: 0.0169 m pass | B: 0.0187 m pass | B detail: least 0.0187 m at clearance stage 3: swage 7/0; 0 of 833 rows fail; against the rover's place 0 newly fail, 0 
+rover/across +100 mm, along -100 mm// | A: 0.0158 m pass | B: 0.0158 m pass | B detail: least 0.0158 m at clearance stage 1: locate 0/0; 0 of 833 rows fail; against the rover's place 0 newly fail, 0
+rover/along +100 mm// | A: 0.0187 m pass | B: 0.0187 m pass | B detail: least 0.0187 m at clearance stage 3: locate 7/1; 0 of 833 rows fail; against the rover's place 0 newly fail, 0
+ways/bay out// | A: 0.1250 m pass | B: 0.1250 m pass | B detail: holder_portal_leg_pos_y_neg_x to pin_arm_a_carriage at offset (0.000, -4.500, 0.000); 231 samples, at most 0.0
+ways/rover back// | A: 0.0503 m pass | B: 0.0503 m pass | B detail: holder_portal_c_arm_6 to bolt_arm_arm_link_5_collision at offset (0.000, 4.172, 0.000); 690 samples, at most 0
+ways/stage 1 to 2// | A: 0.0503 m pass | B: 0.0503 m pass | B detail: holder_portal_c_arm_6 to bolt_arm_arm_link_5_collision at offset (0.000, -1.293, 0.000); 139 samples, at most 
+ways/stage 2 to 3// | A: 0.1250 m pass | B: 0.1250 m pass | B detail: holder_portal_leg_pos_y_neg_x to pin_arm_b_carriage at offset (0.000, -1.791, 0.000); 93 samples, at most 0.02
+ways/tube in// | A: 0.0503 m pass | B: 0.0503 m pass | B detail: holder_portal_c_arm_2 to bolt_arm_arm_link_5_collision at offset (0.000, 3.300, 0.000); 231 samples, at most 0
+# 911 rows identical, 48 differ
