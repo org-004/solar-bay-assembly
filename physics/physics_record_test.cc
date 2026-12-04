@@ -414,10 +414,11 @@ TEST(PhysicsRecord, JoiningRecordsOfOneTakeEach) {
 
 // Five calls of the scorecard serve every case, with the layout's checker
 // report read once from the file its check_report rule made (src/
-// layout_report_file.h): rover_cell_v4 has one_posture_per_module. Only the
-// first verifies the plan (about a minute); physics_share does not depend on
-// it, so the other four give a layout sha256 that VerifyPlan refuses at once
-// (run 177), and their gates are not compared.
+// layout_report_file.h): rover_cell_v4 has one_posture_per_module.
+// physics_share does not depend on VerifyPlan, so the five give a layout
+// sha256 that VerifyPlan refuses at once (run 177: each verify took about a
+// minute); v4's card with its plan verified is held by scorecard_test's
+// TheChosenLayoutsCard and CommittedFile.IsWhatTheProgramComputes/rover_cell_v4.
 TEST(PhysicsRecord, ThePhysicsShareOfTheScorecard) {
   std::string error;
   const std::optional<Layout> layout = LoadLayout(
@@ -447,7 +448,7 @@ TEST(PhysicsRecord, ThePhysicsShareOfTheScorecard) {
   PhysicsRecord wrong = record;
   wrong.plan_sha256 = "00" + plan_sha.substr(2);
 
-  const auto with = card(&record, layout_sha);
+  const auto with = card(&record, refused);
   ASSERT_TRUE(with.has_value()) << error;
   const auto without = card(nullptr, refused);
   ASSERT_TRUE(without.has_value()) << error;

@@ -82,7 +82,8 @@ ONE_POSTURE_LAYOUTS = [
 ]
 
 # Run 177: the reports a push's tests read are v1 to v5's. The others are of
-# layouts kept for comparison (two module arms, a bay of 8 or 10 modules):
+# layouts kept for comparison (two module arms, a bay of 8 or 10 modules,
+# v5 moved for C16):
 # their rules are tagged "manual" on a push (WEEKLY_TAGS, bazel/weekly.bzl),
 # so a change to the checker does not remake them there (about 1200 s of
 # CPU), and the weekly targets read them: scorecard_weekly_test and
@@ -93,6 +94,7 @@ WEEKLY_ONE_POSTURE_LAYOUTS = [
     "rover_cell_v2_ma2_pin3",
     "rover_cell_v4_m8",
     "rover_cell_v4_m10",
+    "rover_cell_v5_c16",
 ]
 
 CHECK_REPORT_FILES = [
@@ -577,7 +579,7 @@ cc_test_of(
     # layout/swage_after_pins_test.cc: two pin arms swage one module
     # (swage_after_pins, run 070);
     # layout/borrowed_last_test.cc: an arm's borrowed hole steps after its own
-    # modules (borrowed_last, run 072), about 80 s.
+    # modules (borrowed_last, run 072); its verify left in run 177.
     srcs = [
         "borrowed_last_test.cc",
         "layout_margins_test.cc",
