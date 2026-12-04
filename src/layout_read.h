@@ -35,6 +35,10 @@ struct LayoutError : std::runtime_error {
       : std::runtime_error(field + ": " + what) {}
 };
 
+// The top level's "bay_modules" (src/layout.h): bay::kModuleCount without
+// it; an integer outside bay::kMinModuleCount..kMaxModuleCount throws.
+int BayModulesOf(const nlohmann::json& top);
+
 // The name of a JSON value's type, for the messages ("array", "null").
 std::string TypeName(const nlohmann::json& j);
 

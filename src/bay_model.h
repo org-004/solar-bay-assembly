@@ -68,9 +68,14 @@ struct BayModelOptions {
   // Y on the world's origin.
   std::array<double, 3> frame_pos = {kDefaultFrameX, -kSectionLength / 2.0,
                                      kDefaultFrameHeight};
-  // How many rails are on the tube, 0 to kRailCount; the first ones.
+  // How many modules the finished bay has, kMinModuleCount to
+  // kMaxModuleCount: the tube's length, its sites and the range of rails and
+  // modules follow from it.
+  int bay_modules = kModuleCount;
+  // How many rails are on the tube, 0 to RailCount(bay_modules); the first
+  // ones.
   int rails = kRailCount;
-  // How many modules lie on them, 0 to kModuleCount; the first ones.
+  // How many modules lie on them, 0 to bay_modules; the first ones.
   int modules = kModuleCount;
   // Whether the long comment that opens the file is written.
   bool comment = true;
@@ -83,13 +88,14 @@ std::string BayModelXml(const BayModelOptions& options = {});
 // The pieces. Each returns whole lines, indented as the bodies of bay_frame
 // are, and none of them ends with a blank line.
 
-// The body "bay_tube" with its two geoms and every site on the tube.
-std::string TubeBodyXml();
+// The body "bay_tube" with its two geoms and every site on the tube, for a
+// bay of `bay_modules` modules.
+std::string TubeBodyXml(int bay_modules = kModuleCount);
 
 // One rail with its strap, as a body of the given name at `pos`. With `index`
 // 0 .. kRailCount - 1 it has the sites of that rail of the bay (the strap
 // bolt's _a, the locator's _a, the _a of the pins that go through it);
-// without, none.
+// without, none. `bay_modules` is the count of the bay the rail is in.
 //
 // The strap is closed by default: a square U under the tube (_strap_neg,
 // _strap_pos, _strap_bottom, _strap_ears), as on a rail that is on the tube.
@@ -105,12 +111,14 @@ std::string TubeBodyXml();
 // rails on the tube closed; models/bay.xml has only closed straps.
 std::string RailBodyXml(const std::string& name,
                         const std::array<double, 3>& pos, int index = -1,
-                        bool strap_open = false);
+                        bool strap_open = false,
+                        int bay_modules = kModuleCount);
 
 // One module, as a body of the given name at `pos`: nine geoms, and with
-// `index` 0 .. kModuleCount - 1 the _b site of each of that module's pins.
+// `index` 0 .. bay_modules - 1 the _b site of each of that module's pins.
 std::string ModuleBodyXml(const std::string& name,
-                          const std::array<double, 3>& pos, int index = -1);
+                          const std::array<double, 3>& pos, int index = -1,
+                          int bay_modules = kModuleCount);
 
 }  // namespace cell::bay
 

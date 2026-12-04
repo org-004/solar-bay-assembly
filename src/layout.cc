@@ -57,7 +57,8 @@ Layout ReadLayout(const Json& j) {
     Fields(j, path,
            {"name", "title", "summary", "small_arms_stand", "base",
             "container", "tube", "holder", "arms", "pallets", "stocks",
-            "strap_bolts_from", "tube_in", "bay_out", "work", "rail_order", "items"});
+            "strap_bolts_from", "tube_in", "bay_out", "work", "rail_order", "items"},
+           {"bay_modules"});
   } else if (flat_rack) {
     Fields(j, path,
            {"name", "title", "summary", "small_arms_stand", "base",
@@ -66,12 +67,13 @@ Layout ReadLayout(const Json& j) {
            {"order", "staging", "retreat_legs", "approach_legs", "path_tries", "plan_seed", "torque_limit_scale",
             "bay_out_when_clear", "first_bay_early", "next_bay_fill", "swage_after_pins", "borrowed_last",
             "borrowed_after", "sample_s", "stowed_apart",
-            "modules_while_bolting"});
+            "modules_while_bolting", "bay_modules"});
   } else {
     throw LayoutError("base", "is \"container\", \"flat_rack\", "
                               "\"two_flat_racks\" or \"rover_lane\", not \"" +
                                   l.base + "\"");
   }
+  l.bay_modules = BayModulesOf(j);
   l.name = String(FIELD(j, path, "name"));
   l.title = String(FIELD(j, path, "title"));
   l.summary = String(FIELD(j, path, "summary"));
@@ -252,8 +254,8 @@ Layout ReadLayout(const Json& j) {
       const std::string key = Sub("borrowed_after", it.key().c_str());
       if (FindArm(l, it.key()) == nullptr) throw LayoutError(key, "is not an arm of the layout");
       const int n = Integer(it.value(), key);
-      if (n < 1 || n > 9) {  // A bay has nine modules (src/bay_hardware.h).
-        throw LayoutError(key, "is not an integer from 1 to 9");
+      if (n < 1 || n > l.bay_modules) {  // The bay's modules ("bay_modules").
+        throw LayoutError(key, "is not an integer from 1 to " + std::to_string(l.bay_modules));
       }
       l.borrowed_after[it.key()] = n;
     }

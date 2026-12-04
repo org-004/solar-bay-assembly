@@ -2087,11 +2087,15 @@ cc_test(
     name = "layout_check_test",
     size = "medium",
     shard_count = 4,
-    srcs = ["tests/layout_check_test.cc"],
+    srcs = [
+        "tests/bay_count_test.cc",
+        "tests/layout_check_test.cc",
+    ],
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES,
     env = LAYOUT_ENV,
     deps = [
         ":bay_hardware",
+        ":bay_model",
         ":flat_rack",
         ":layout",
         ":layout_check",
@@ -2467,6 +2471,8 @@ ONE_POSTURE_LAYOUTS = [
     "rover_cell_v2_ma2_follow",
     "rover_cell_v2_ma2_pin3",
     "rover_cell_v4",
+    "rover_cell_v4_m8",
+    "rover_cell_v4_m10",
 ]
 
 [check_report(

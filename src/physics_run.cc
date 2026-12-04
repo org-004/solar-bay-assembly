@@ -797,7 +797,9 @@ PhysicsResult PhysicsRun::Impl::FinishRail() {
     physics.r = twin;
   }
   Eigen::Vector3d tab = Eigen::Vector3d::Zero();
-  for (const bay::Locator& l : bay::Locators()) {
+  // Every rail a bay of any count may have; a rail's tab is where it is
+  // whatever the count.
+  for (const bay::Locator& l : bay::Locators(bay::kMaxModuleCount)) {
     if (l.part_a == bay::RailName(out.rail)) {
       tab = l.pose_a.translation() - bay::RailPose(out.rail).translation();
     }

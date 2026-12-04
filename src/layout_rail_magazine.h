@@ -38,7 +38,7 @@ namespace cell::layout {
 // magazine, 1 when it has none.
 int RailsPerTake(const Layout& layout);
 
-// Whether rail k (0 .. kRailCount - 1) has a take among the bay's steps.
+// Whether rail k (0 .. BayRails - 1) has a take among the bay's steps.
 bool RailHasTake(const Layout& layout, int rail);
 
 // The rails the take of rail k loads: min(RailsPerTake, rails from k on).

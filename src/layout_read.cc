@@ -64,6 +64,18 @@ double Number(const Json& j, const std::string& path) {
   return j.get<double>();
 }
 
+int BayModulesOf(const Json& top) {
+  if (!top.is_object() || !top.contains("bay_modules")) return bay::kModuleCount;
+  const int n = Integer(top.at("bay_modules"), "bay_modules");
+  if (!bay::ModuleCountAllowed(n)) {
+    throw LayoutError("bay_modules", "is " + std::to_string(n) +
+                                         ", not a module count from " +
+                                         std::to_string(bay::kMinModuleCount) + " to " +
+                                         std::to_string(bay::kMaxModuleCount));
+  }
+  return n;
+}
+
 int Integer(const Json& j, const std::string& path) {
   if (!j.is_number_integer()) {
     throw LayoutError(path, "expected a whole number, found " + TypeName(j));

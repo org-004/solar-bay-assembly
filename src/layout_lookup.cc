@@ -150,10 +150,12 @@ const Work* FindWork(const Layout& layout, const std::string& kind, int index) {
 
 int PointCount(const Layout& layout, const std::string& kind) {
   if (kind == "rail_take" || kind == "rail_set" || kind == "strap_bolt") {
-    return 10;
+    return BayRails(layout);
   }
-  if (kind == "module_set") return 9;
-  if (kind == "locate" || kind == "pin" || kind == "swage") return 36;
+  if (kind == "module_set") return BayModules(layout);
+  if (kind == "locate" || kind == "pin" || kind == "swage") {
+    return bay::kPinsPerModule * BayModules(layout);
+  }
   if (kind == "module_take") {
     int n = 0;
     for (const Pallet& p : layout.pallets) n += p.modules;

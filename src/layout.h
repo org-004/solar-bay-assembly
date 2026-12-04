@@ -145,6 +145,7 @@
 #include <string>
 #include <vector>
 
+#include "src/bay_hardware.h"
 #include "src/layout_parts.h"
 #include "src/layout_rover_parts.h"
 
@@ -219,6 +220,14 @@ struct Layout {
   // "container", "flat_rack", "two_flat_racks" or "rover_lane"
   // (src/layout_rover.h).
   std::string base;
+  // "bay_modules" (optional, any base; run 141): how many modules the bay
+  // has, bay::kMinModuleCount to bay::kMaxModuleCount (8 to 10); without it
+  // bay::kModuleCount (9). The bay's rails (one more), holes, holds, the
+  // tube's length and the bay's mass follow it (src/bay_hardware.h, the
+  // functions that take `modules`), and so do the points of every kind
+  // (PointCount) and "all" in a stage. BayModules, BayRails and BayHolds
+  // below give the counts.
+  int bay_modules = bay::kModuleCount;
   ContainerState container;      // Only with base "container".
   FlatRackState flat_rack;       // Only with base "flat_rack".
   TwoFlatRacksState two_flat_racks;  // Only with base "two_flat_racks".
@@ -331,12 +340,23 @@ bool OnFlatRacks(const Layout& layout);
 // pin, when it has none.
 std::vector<Stage> StagesOf(const Layout& layout);
 
-// The rails and the modules of a stage, sorted ("all" gives every one).
-std::vector<int> StageRails(const Stage& stage);
-std::vector<int> StageModules(const Stage& stage);
+// The bay's counts in this layout ("bay_modules"): its modules, its rails
+// (one more) and its holds (bay_hold_0 .. BayHolds - 1).
+inline int BayModules(const Layout& layout) { return layout.bay_modules; }
+inline int BayRails(const Layout& layout) {
+  return bay::RailCount(layout.bay_modules);
+}
+inline int BayHolds(const Layout& layout) {
+  return bay::HoldCount(layout.bay_modules);
+}
+
+// The rails and the modules of a stage, sorted ("all" gives every one of a
+// bay of `bay_modules` modules).
+std::vector<int> StageRails(const Stage& stage, int bay_modules);
+std::vector<int> StageModules(const Stage& stage, int bay_modules);
 // The modules whose holes are worked at a stage: its holes, else its
 // modules (src/layout_parts.h, Stage::holes).
-std::vector<int> StageHoles(const Stage& stage);
+std::vector<int> StageHoles(const Stage& stage, int bay_modules);
 
 // The layout as it stands at a stage: the tube moved by the stage's
 // tube_offset_m along +Y, the holder's grips and angle pin the stage's.
@@ -372,11 +392,12 @@ const Work* FindWork(const Layout& layout, const std::string& kind, int index);
 // The points of a work entry, sorted; "all" gives 0 .. PointCount - 1.
 std::vector<int> PointsOf(const Layout& layout, const Work& work);
 // How many points a kind of work has in this layout: rail_take, rail_set and
-// strap_bolt 10, module_set 9, locate, pin and swage 36, module_take the
+// strap_bolt the bay's rails (10), module_set its modules (9), locate, pin and
+// swage four a module (36), module_take the
 // modules of all pallets, pins_take the number of stocks of pins.
 int PointCount(const Layout& layout, const std::string& kind);
 // The bay's modules in the order they are set (WorkOrder::modules, or
-// 0..8 when the layout gives none), and the inverse: where module m comes.
+// 0..BayModules - 1 when the layout gives none), and the inverse: where module m comes.
 std::vector<int> ModuleOrder(const Layout& layout);
 std::vector<int> ModulePositions(const Layout& layout);
 // The stocks of pins in the file's order: named "pins" or "pins_...".

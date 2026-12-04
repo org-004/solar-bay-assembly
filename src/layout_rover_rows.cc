@@ -83,9 +83,13 @@ std::vector<CheckRow> RoverRows(const Layout& layout, double clearance_m) {
            Basis(r, "position_error_across_m") + "): " +
            Num("%.4f m", side_a) + " to platform a, " +
            Num("%.4f m", side_b) + " to platform b"});
-  rows.push_back({"rover", "payload", "", "", bay::kBayMass, "kg",
-                  v("payload_kg"), bay::kBayMass <= v("payload_kg") + 1e-9,
-                  "the finished bay (tube, 10 rails, 9 modules) against " +
+  const double bay_mass = bay::BayMass(BayModules(layout));
+  const double bay_length = bay::BayLength(BayModules(layout));
+  rows.push_back({"rover", "payload", "", "", bay_mass, "kg",
+                  v("payload_kg"), bay_mass <= v("payload_kg") + 1e-9,
+                  "the finished bay (tube, " + std::to_string(BayRails(layout)) +
+                      " rails, " + std::to_string(BayModules(layout)) +
+                      " modules) against " +
                       Basis(r, "payload_kg")});
   const double z = layout.tube.axis_z;
   const double inside =
@@ -98,14 +102,14 @@ std::vector<CheckRow> RoverRows(const Layout& layout, double clearance_m) {
                       Figure(r, "tube_axis_min_m").basis + ")"});
   if (IsPortal(r)) {
     const double depth = v("crossbeam_depth_m");
-    const double beyond = (v("length_m") - 2.0 * depth - bay::kBayLength) / 2.0;
+    const double beyond = (v("length_m") - 2.0 * depth - bay_length) / 2.0;
     rows.push_back({"rover", "frame beyond the bay", "", "", beyond, "m", 0.0,
                     beyond >= -1e-12,
                     "each crossbeam's inner face beyond the bay's end: (length " +
                         Num("%.3f", v("length_m")) + " (" +
                         Figure(r, "length_m").basis + ") - 2 x crossbeam_depth " +
                         Num("%.3f", depth) + " (" + Figure(r, "crossbeam_depth_m").basis +
-                        ") - the bay " + Num("%.3f m", bay::kBayLength) + ") / 2"});
+                        ") - the bay " + Num("%.3f m", bay_length) + ") / 2"});
     const double between = (v("inner_width_m") - bay::kBayWidth) / 2.0 -
                            v("position_error_across_m");
     rows.push_back({"rover", "modules between the legs", "", "", between, "m",

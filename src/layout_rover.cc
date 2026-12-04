@@ -149,18 +149,20 @@ RoverMoves RoverMovesOf(const Rover& rover, const std::vector<double>& offsets) 
 namespace {
 
 // The portal's boxes (src/layout_rover.h, "The portal").
-std::vector<Box> PortalBoxes(const Rover& rover, const TubePlace& tube) {
+std::vector<Box> PortalBoxes(const Rover& rover, const TubePlace& tube,
+                             int bay_modules) {
   auto v = [&](const char* name) { return RoverValue(rover, name); };
-  const std::vector<bay::Hold> holds = bay::Holds();
+  const std::vector<bay::Hold> holds = bay::Holds(bay_modules);
+  const double bay_length = bay::BayLength(bay_modules);
   const double x = tube.axis_x;
   const double outer = v("width_m") / 2.0, inner = v("inner_width_m") / 2.0;
   const double band = outer - inner, mid = (outer + inner) / 2.0;
   const double depth = v("crossbeam_depth_m");
   const double free = v("free_height_m"), top = v("height_m");
   const double beyond =
-      (v("length_m") - 2.0 * depth - bay::kBayLength) / 2.0;
+      (v("length_m") - 2.0 * depth - bay_length) / 2.0;
   const double y_lo = tube.plain_end_y - beyond - depth / 2.0;
-  const double y_hi = tube.plain_end_y + bay::kBayLength + beyond + depth / 2.0;
+  const double y_hi = tube.plain_end_y + bay_length + beyond + depth / 2.0;
   const double sm_lo = v("side_member_bottom_m"), sm_hi = v("side_member_top_m");
   std::vector<Box> out;
   for (int end = 0; end < 2; ++end) {
@@ -240,9 +242,10 @@ Layout InTransit(const Layout& layout) {
   return l;
 }
 
-std::vector<Box> RoverBoxes(const Rover& rover, const TubePlace& tube) {
-  if (IsPortal(rover)) return PortalBoxes(rover, tube);
-  const std::vector<bay::Hold> holds = bay::Holds();
+std::vector<Box> RoverBoxes(const Rover& rover, const TubePlace& tube,
+                            int bay_modules) {
+  if (IsPortal(rover)) return PortalBoxes(rover, tube, bay_modules);
+  const std::vector<bay::Hold> holds = bay::Holds(bay_modules);
   const double w = RoverValue(rover, "width_m");
   const double length = RoverValue(rover, "length_m");
   const double h = RoverValue(rover, "height_m");

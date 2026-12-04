@@ -95,11 +95,12 @@ std::vector<std::unique_ptr<LayoutScene>> StageScenes(const Layout& layout,
   return out;
 }
 
-void LeadersParts(const StageScope* stage, const std::string& phase, Built* b) {
+void LeadersParts(const StageScope* stage, const std::string& phase, Built* b,
+                  int bay_modules) {
   if (phase != "rails" && phase != "modules" && phase != "end") return;
   std::vector<int> rails, modules;
-  for (int k = 0; k < bay::kRailCount; ++k) rails.push_back(k);
-  for (int k = 0; k < bay::kModuleCount; ++k) modules.push_back(k);
+  for (int k = 0; k < bay::RailCount(bay_modules); ++k) rails.push_back(k);
+  for (int k = 0; k < bay_modules; ++k) modules.push_back(k);
   if (stage != nullptr) {
     rails = stage->rails_before;
     rails.insert(rails.end(), stage->rails.begin(), stage->rails.end());

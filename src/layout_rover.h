@@ -173,7 +173,8 @@ struct RoverMoves {
 RoverMoves RoverMovesOf(const Rover& rover, const std::vector<double>& offsets);
 
 // The rover's boxes in the layout's frame with the tube at `tube`.
-std::vector<Box> RoverBoxes(const Rover& rover, const TubePlace& tube);
+std::vector<Box> RoverBoxes(const Rover& rover, const TubePlace& tube,
+                            int bay_modules = bay::kModuleCount);
 
 // The layout as it travels: each thing on the lane floor moved by its
 // transit_shift_m. Other bases, and layouts without one, unchanged.

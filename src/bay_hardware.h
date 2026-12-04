@@ -105,8 +105,16 @@ inline constexpr double kModuleWidth = 1.134;
 inline constexpr double kModuleThickness = 0.030;
 inline constexpr double kModuleMass = 32.4;
 // The one count that is set; the rails, the fastenings and the length of the
-// tube follow from it.
+// tube follow from it. A bay has 8 to 10 modules (the owner, 2026-12-03); nine
+// is the default, and a layout may give another ("bay_modules", src/layout.h).
+// The functions below that take `modules` give the figures of a bay of that
+// many; the constants are those of the default.
 inline constexpr int kModuleCount = 9;
+inline constexpr int kMinModuleCount = 8;
+inline constexpr int kMaxModuleCount = 10;
+inline constexpr bool ModuleCountAllowed(int modules) {
+  return modules >= kMinModuleCount && modules <= kMaxModuleCount;
+}
 inline constexpr double kModuleGap = 0.010;
 inline constexpr double kModulePitch = kModuleWidth + kModuleGap;
 // The frame's bottom flange, which rests on the rail and takes the pins.
@@ -127,7 +135,8 @@ inline constexpr double kModuleSlotAcrossTube = 0.010;
 inline constexpr double kModuleSlotAlongTube = 0.007;
 
 // ---------------------------------------------------------------- the rail
-inline constexpr int kRailCount = kModuleCount + 1;
+inline constexpr int RailCount(int modules) { return modules + 1; }
+inline constexpr int kRailCount = RailCount(kModuleCount);
 inline constexpr double kRailLength = 0.460;    // across the tube
 inline constexpr double kRailTopWidth = 0.100;  // along the tube
 inline constexpr double kRailDepth = 0.080;
@@ -163,12 +172,21 @@ inline constexpr double kStrapEarBottom = -0.095;
 // From the plain end to the shoulder of the swaged neck: the joint, the first
 // rail, the other rails a pitch apart, and the last rail's margin. With the
 // nine modules that is 10.516 m.
-inline constexpr double kTubeLength =
-    kFirstRailY + (kRailCount - 1) * kModulePitch + kRailEndMargin;
-// One section as it is shipped, and so the bay's length: 10.616 m.
-inline constexpr double kSectionLength = kTubeLength + kNeckLength;
-inline constexpr double kTubeMass =
-    kTubeMassPerMetre * kTubeLength + kNeckMassPerMetre * kNeckLength;
+inline constexpr double TubeLength(int modules) {
+  return kFirstRailY + (RailCount(modules) - 1) * kModulePitch + kRailEndMargin;
+}
+inline constexpr double kTubeLength = TubeLength(kModuleCount);
+// One section as it is shipped, and so the bay's length: 10.616 m (9.472 m
+// with 8 modules, 11.760 m with 10).
+inline constexpr double SectionLength(int modules) {
+  return TubeLength(modules) + kNeckLength;
+}
+inline constexpr double kSectionLength = SectionLength(kModuleCount);
+inline constexpr double TubeMass(int modules) {
+  return kTubeMassPerMetre * TubeLength(modules) +
+         kNeckMassPerMetre * kNeckLength;
+}
+inline constexpr double kTubeMass = TubeMass(kModuleCount);
 
 // ----------------------------------------------- fastening: rail to tube
 // One M8 bolt through the strap's ears, along X, under the tube. The tool
@@ -242,12 +260,17 @@ inline constexpr int kModuleFasteningCount = kModuleCount * kPinsPerModule;
 inline constexpr int kFasteningCount =
     kRailFasteningCount + kModuleFasteningCount;
 inline constexpr int kLocatorCount = kRailCount;
-inline constexpr int kHoldCount = kRailCount + 1;
-inline constexpr double kBayMass =
-    kTubeMass + kRailCount * kRailMass + kModuleCount * kModuleMass;
+inline constexpr int HoldCount(int modules) { return RailCount(modules) + 1; }
+inline constexpr int kHoldCount = HoldCount(kModuleCount);
+inline constexpr double BayMass(int modules) {
+  return TubeMass(modules) + RailCount(modules) * kRailMass +
+         modules * kModuleMass;
+}
+inline constexpr double kBayMass = BayMass(kModuleCount);
 // The bay's size along X, Y and Z.
 inline constexpr double kBayWidth = kModuleLength;
 inline constexpr double kBayLength = kSectionLength;
+inline constexpr double BayLength(int modules) { return SectionLength(modules); }
 inline constexpr double kBayHeight =
     kRailTopHeight + kModuleThickness - kStrapEarBottom;
 
@@ -255,8 +278,8 @@ inline constexpr double kBayHeight =
 inline Eigen::Vector3d BayBoxMin() {
   return {-kModuleLength / 2.0, 0.0, kStrapEarBottom};
 }
-inline Eigen::Vector3d BayBoxMax() {
-  return {kModuleLength / 2.0, kSectionLength,
+inline Eigen::Vector3d BayBoxMax(int modules = kModuleCount) {
+  return {kModuleLength / 2.0, SectionLength(modules),
           kRailTopHeight + kModuleThickness};
 }
 
@@ -369,10 +392,11 @@ struct Fastening {
 // module in the order
 // (rail `module`, X = -0.2), (rail `module`, X = +0.2),
 // (rail `module + 1`, X = -0.2), (rail `module + 1`, X = +0.2).
-inline std::vector<Fastening> Fastenings() {
+// With `modules` other than nine, those of a bay of that many.
+inline std::vector<Fastening> Fastenings(int modules = kModuleCount) {
   std::vector<Fastening> all;
-  all.reserve(kFasteningCount);
-  for (int rail = 0; rail < kRailCount; ++rail) {
+  all.reserve(RailCount(modules) + modules * kPinsPerModule);
+  for (int rail = 0; rail < RailCount(modules); ++rail) {
     Fastening f;
     f.name = "bay_fasten_rail_" + std::to_string(rail) + "_0";
     f.kind = FasteningKind::kRail;
@@ -388,7 +412,7 @@ inline std::vector<Fastening> Fastenings() {
     f.stack = kStrapEarHalfWidth;
     all.push_back(f);
   }
-  for (int module = 0; module < kModuleCount; ++module) {
+  for (int module = 0; module < modules; ++module) {
     for (int i = 0; i < kPinsPerModule; ++i) {
       const int rail = module + i / 2;
       const double x = (i % 2 == 0 ? -0.5 : 0.5) * kHolePairSpacing;
@@ -432,10 +456,10 @@ struct Locator {
   double clearance = 0.0;
 };
 
-inline std::vector<Locator> Locators() {
+inline std::vector<Locator> Locators(int modules = kModuleCount) {
   std::vector<Locator> all;
-  all.reserve(kLocatorCount);
-  for (int rail = 0; rail < kRailCount; ++rail) {
+  all.reserve(RailCount(modules));
+  for (int rail = 0; rail < RailCount(modules); ++rail) {
     Locator l;
     l.name = "bay_locate_" + std::to_string(rail);
     l.part_a = RailName(rail);
@@ -466,10 +490,11 @@ struct Hold {
 };
 
 // The stretches a holder may grip, kHoldCount of them: the plain end, one
-// between each two neighbouring rails, and the neck.
-inline std::vector<Hold> Holds() {
+// between each two neighbouring rails, and the neck (HoldCount(modules) of
+// them for a bay of `modules`).
+inline std::vector<Hold> Holds(int modules = kModuleCount) {
   std::vector<Hold> all;
-  all.reserve(kHoldCount);
+  all.reserve(HoldCount(modules));
   auto add = [&all](double y_from, double y_to, double radius, bool lower) {
     Hold h;
     h.name = "bay_hold_" + std::to_string(all.size());
@@ -480,11 +505,11 @@ inline std::vector<Hold> Holds() {
     all.push_back(h);
   };
   add(0.0, kJointLength, kTubeRadius, false);
-  for (int rail = 0; rail + 1 < kRailCount; ++rail) {
+  for (int rail = 0; rail + 1 < RailCount(modules); ++rail) {
     add(RailY(rail) + kRailTopWidth / 2.0,
         RailY(rail + 1) - kRailTopWidth / 2.0, kTubeRadius, true);
   }
-  add(kTubeLength, kSectionLength, kNeckRadius, false);
+  add(TubeLength(modules), SectionLength(modules), kNeckRadius, false);
   return all;
 }
 

@@ -69,12 +69,12 @@ int StageOfPoint(const Layout& layout, const std::string& kind, int index);
 void BuiltInStage(const StageScope& stage, int pallet_total, StepScene* scene);
 
 // The bay when the stage starts and when it ends: without a stage the bare
-// tube with every module on the pallets, and the whole bay with all but
-// nine; with one, the earlier stages' parts, and those and the stage's.
+// tube with every module on the pallets, and the whole bay (of bay_modules)
+// with all but those; with one, the earlier stages' parts, and those and the stage's.
 Built BuiltAtStageStart(const std::optional<StageScope>& stage,
                         int pallet_total);
 Built BuiltAtStageEnd(const std::optional<StageScope>& stage,
-                      int pallet_total);
+                      int pallet_total, int bay_modules);
 
 // The hold rows of a stage (src/layout_check.h, "Stages"), for the stage's
 // layout: "grip bay_hold_<k> in the holder" for each grip and "angle pin

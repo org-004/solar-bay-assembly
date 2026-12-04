@@ -310,7 +310,7 @@ class Planner {
   // parts of a move of `phase` at `stage`.
   double TransferEnd(int s) const;
   void Lead(int stage, const std::string& phase, Built* b) const {
-    LeadersParts(staged_ ? &scopes_[stage] : nullptr, phase, b);
+    LeadersParts(staged_ ? &scopes_[stage] : nullptr, phase, b, BayModules(layout_));
   }
   void Place(int a, Block& b, double s, double ready,
              const std::string& need_reason, const std::string& wait_reason);
