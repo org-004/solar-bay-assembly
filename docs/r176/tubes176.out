@@ -1,0 +1,16 @@
+S(124 x 4.0) = 43,828 mm^3; 9.472 m needs 46,478 (by span^2; the task's figure 46,300)
+  124 x 4.0: S 43,828  u 1.060  bay 392.7 kg
+  124 x 4.28: S 46,576  u 0.998  bay 400.3 kg
+  124 x 4.3: S 46,771  u 0.994  bay 400.8 kg
+  124 x 4.5: S 48,708  u 0.954  bay 406.2 kg
+
+candidate | OD x wall mm | S mm^3 (0.93 t) | u at ref wind (0.93 t) | carries? | kg/m | 8-module bay kg | vs 450
+Atlas (Zekelman) HSS 5.000 x 0.125 | 127.0 x 3.17 | 37,303 (34,875) | 1.246 (1.333) | no | 9.71 | 372.3 | +77.7   [Atlas Tube capability chart, rounds (rev Jan 2020)]
+Atlas (Zekelman) HSS 5.000 x 0.134 | 127.0 x 3.40 | 39,771 (37,198) | 1.169 (1.249) | no | 10.39 | 378.8 | +71.2   [as above]
+Atlas (Zekelman) HSS 5.000 x 0.188 | 127.0 x 4.78 | 54,003 (50,625) | 0.861 (0.918) | yes | 14.42 | 416.9 | +33.1   [as above]
+Atlas (Zekelman) HSS 5.000 x 0.250 | 127.0 x 6.35 | 69,158 (65,005) | 0.672 (0.715) | yes | 18.93 | 459.6 | -9.6   [as above]
+Wheatland galv. 5.000 x 0.165 (in its 0.035-0.220 range) | 127.0 x 4.19 | 48,062 (45,011) | 0.967 (1.033) | nominal wall only | 12.72 | 400.8 | +49.2   [Wheatland Solar Applications brochure]
+Wheatland galv. 5.000 x 0.188 (in its range) | 127.0 x 4.78 | 54,003 (50,625) | 0.861 (0.918) | yes | 14.42 | 416.9 | +33.1   [as above]
+Wheatland galv. 5.000 x 0.220 (top of its range) | 127.0 x 5.59 | 61,979 (58,182) | 0.750 (0.799) | yes | 16.76 | 439.1 | +10.9   [as above]
+Tianjin Rainbow torque tube 127 x 3.0 | 127.0 x 3.00 | 35,394 (33,081) | 1.313 (1.405) | no | 9.19 | 367.4 | +82.6   [tjrainbowsteel.com, solar tracking system]
+JM Steel (Jennmar) 5 in torque tube, 4.0 (thickest; OD read as 127, the model reads 5 in as 124) | 127.0 x 4.00 | 46,081 (43,142) | 1.009 (1.077) | no | 12.16 | 395.5 | +54.5   [jennmar.com steel tubing (2.2-4.0 mm)]
