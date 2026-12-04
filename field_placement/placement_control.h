@@ -27,6 +27,21 @@
 // free wheels let the rover's surge load the joint). P9 is the clamp's
 // opening and the masts' drop clear of the tube (ReleaseSeconds).
 //
+// Task 178, for tyres of any stiffness in 150-500 kN/m (none of it reads
+// the stiffness; the shapers' tables still follow the tyre given,
+// ShaperModesFor): a surge damper on the drive (surge_gain: the body's speed
+// from the forces on it, fed back to the wheels' position, so that the
+// tyres' force damps the rover's surge; the load cell's admittance of 146
+// rang on 500 kN/m tyres, zeta 0.05, up to 1.85 kN axial in P7.2); the seat by
+// the camera (seat_gap: P6 brakes on the gap the camera sees between the end
+// face's nearest rim point and the shoulder and ends with it 0.10-0.15 mm
+// short, without the 2 mm/s creep to 300 N of task 146, and the drive then
+// holds that gap, backing off on the load cell over seat_hold: on 150 kN/m
+// tyres the drive's command ran 1-2 mm ahead of the end and met the
+// shoulder at 8 mm/s, 1.66 kN); and P4 and P5 sense the mean of the settle
+// window's frames (window_average: five frames, 50 ms, of a sway P3 still
+// passes made fine moves chase it, the p95's P5).
+//
 // Stabilised (run 108's R5, not the default): in every phase from the arrival the
 // carriage cancels the portal's pitch and roll since the arrival, read from
 // the inclinometer, by moving the bay's centre and turning its pitch and roll
@@ -273,6 +288,7 @@ struct ControlSettings {
   // at seat_gap (gap_gain, 1/s) instead of kSeatHold on the load cell, and
   // backs off whenever the load cell reads over kSeatHold.
   double seat_gap = 0, seat_band = 0.00005, gap_gain = 5.0;
+  double seat_gap_max = 0.00025;  // m: from P7 the load cell's back-off stops at this rim gap
   double seat_hold = kSeatHold;  // N, from P7 on (task 178: a setting)
   // Task 178: P4 and P5 sense from the settle window's frames (AverageSettled)
   // instead of five fresh frames.
@@ -353,6 +369,9 @@ class PlacementController {
   // (settle_window) from the end of the axes that move the end across and
   // the height's (settle_window_z) from the others'.
   bool SettledSplit() const;
+  // P4 and P5: the frames a fine move aims from and whether one is needed
+  // (task 178: see window_average); false until there are frames enough.
+  bool Sense(double fresh_since, CameraFrame* sense, bool* off) const;
   bool Average(double since, int count, CameraFrame* out) const;
   bool NeedsFine(const CameraFrame& sense) const;
   // Task 178: the end face's nearest rim point to the shoulder along the

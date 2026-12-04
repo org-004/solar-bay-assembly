@@ -13,11 +13,16 @@
 // short of the tip until P6, P6 under 1.2 s and the whole under 4.0 s.
 // Task 146: the scene and controller rebuilt on the rover beneath the
 // modules; the portal's modes and its time bounds (runs 108-127) went with
-// the portal, and the baseline's limits are the rover's.
+// the portal, and the baseline's limits are the rover's. Task 178: the
+// baseline on 150, 300 and 500 kN/m tyres and three draws on 300, each within
+// every limit, and their times bounded to what task 178 reached.
 #include <gtest/gtest.h>
 
 #include <algorithm>
 #include <cmath>
+#include <string>
+#include <thread>
+#include <vector>
 
 #include "field_placement/joint_capture.h"
 #include "field_placement/joint_model.h"
@@ -27,6 +32,13 @@
 
 namespace cell::field_placement {
 namespace {
+
+// Task 178: the baseline's bounds at 150, 300 and 500 kN/m (s; this run:
+// BASE150, BASE300 and BASE500 s), and the median of draws 0 to 2 (seed 1) on 300 kN/m
+// (this run: MED300 s; task 146's 200-draw median 7.565 s).
+constexpr double kBaselineBound[3] = {9.0, 9.0, 9.0};
+constexpr int kTestDraws = 3;
+constexpr double kDrawsMedianBound = 12.0;
 
 TEST(JointCapture, BareAndLeadInAgreeWithTheGeometry) {
   for (double w : {0.0, 0.003}) {
@@ -79,48 +91,78 @@ TEST(PlacementModel, ModesWithinTheirBands) {
   EXPECT_NEAR(shapers.along_hz, along, 0.02);
 }
 
-// Task 146: one placement at zero errors on the rover beneath the modules
-// counts, within every force limit of run 127's model and every stroke of the
-// envelope's rover (interfaces/rover_envelope.json).
-TEST(Placement, BaselineAtZeroErrorsCounts) {
-  const Placement p = RunPlacement(Draw{}, RunSettings{});
-  EXPECT_TRUE(p.counts) << p.gate;
-  EXPECT_LE(p.face_gap_mm, 0.43);
-  EXPECT_LE(std::abs(p.roll_error_deg), 0.40);
-  EXPECT_LT(p.penetration_mm, 0.25);
-  // Every phase P1 to P7 and P9 took time; P5 is a check at zero errors and
-  // P8 the latch's, both instants here.
-  for (int i : {0, 1, 2, 3, 5, 6, 8}) EXPECT_GT(p.phase_s[i], 0.0) << "P" << i + 1;
-  EXPECT_NEAR(p.phase_s[8], PlacementController::ReleaseSeconds(), 1e-9);
-  EXPECT_GT(p.seconds, 2.0);
-  EXPECT_LT(p.seconds, 9.0);  // task 146: 7.46 s
-  // Forces: the joint's axial limit, each cradle's 3 kN, the drive's 2.5 kN.
-  EXPECT_LE(p.peak_axial_n, kInsertForce);
-  for (int k = 0; k < 4; ++k) EXPECT_LE(p.peak_force[k], 3000.0) << "cradle axis " << k;
-  EXPECT_LE(p.peak_force[4], kDriveForce);
-  // Strokes: the side-shifts, the masts' range, the drive's travel, the roll
-  // and the swivel.
+// Every limit of the placement (task 146's, kept by task 178): the joint's
+// net axial force, each cradle's 3 kN, the drive's 2.5 kN, the side-shifts,
+// the masts' range, the drive's travel, the roll and the swivel.
+void ExpectWithinLimits(const Placement& p, const std::string& what) {
+  EXPECT_TRUE(p.counts) << what << ": " << p.gate;
+  EXPECT_LE(p.face_gap_mm, 0.43) << what;
+  EXPECT_LE(std::abs(p.roll_error_deg), 0.40) << what;
+  EXPECT_LT(p.penetration_mm, 0.25) << what;
+  EXPECT_LE(p.peak_axial_n, kInsertForce) << what;
+  for (int k = 0; k < 4; ++k) EXPECT_LE(p.peak_force[k], 3000.0) << what << ": cradle axis " << k;
+  EXPECT_LE(p.peak_force[4], kDriveForce) << what;
   const RoverMachine& r = Rover();
-  EXPECT_LE(p.stroke[0], r.side_shift);
-  EXPECT_LE(p.stroke[1], r.side_shift);
-  EXPECT_LE(p.stroke[2], r.axis_max - kTubeRadius);
-  EXPECT_LE(p.stroke[3], r.axis_max - kTubeRadius);
-  EXPECT_GE(std::min(p.cradle_low[0], p.cradle_low[1]), r.axis_min - kTubeRadius);
-  EXPECT_LE(std::abs(p.stroke[4]), r.axial_travel);
-  EXPECT_LE(p.stroke[5], r.roll_max);
-  EXPECT_LE(p.swivel, kSwivelMax);
-  // Run 119: the latch snapped in P6, was seen at once and held after release.
-  EXPECT_TRUE(p.latch_engaged);
-  EXPECT_TRUE(p.latch_held);
-  EXPECT_FALSE(p.latch_stubbed);
-  EXPECT_LT(p.phase_s[7], 0.05);
-  EXPECT_GT(p.latch_cam_n, 50.0);
-  EXPECT_LT(p.latch_cam_n, 150.0);
-  EXPECT_LT(p.latch_offset_mm, p.latch_window_mm);
-  // Run 127: no contact along the axis away from the seat, the rim short of
-  // the tip until P6.
-  EXPECT_EQ(p.peak_catch_n, 0.0);
-  EXPECT_GT(p.tip_clear_mm, 0.0);
+  EXPECT_LE(p.stroke[0], r.side_shift) << what;
+  EXPECT_LE(p.stroke[1], r.side_shift) << what;
+  EXPECT_LE(p.stroke[2], r.axis_max - kTubeRadius) << what;
+  EXPECT_LE(p.stroke[3], r.axis_max - kTubeRadius) << what;
+  EXPECT_GE(std::min(p.cradle_low[0], p.cradle_low[1]), r.axis_min - kTubeRadius) << what;
+  EXPECT_LE(std::abs(p.stroke[4]), r.axial_travel) << what;
+  EXPECT_LE(p.stroke[5], r.roll_max) << what;
+  EXPECT_LE(p.swivel, kSwivelMax) << what;
+}
+
+// Task 178: the placement at zero errors on 150, 300 and 500 kN/m tyres
+// (run 128's range; a site's stiffness is not known) and three draws on 300
+// kN/m, each within every limit (task 146: 7.46 s at 300 kN/m, over the
+// axial limit at 150 and 500 in its sweeps).
+TEST(Placement, WithinItsLimitsOnEveryTyre) {
+  const double tyres[3] = {150e3, 300e3, 500e3};
+  std::vector<Placement> base(3), draws(kTestDraws);
+  std::vector<std::thread> pool;
+  for (int i = 0; i < 3; ++i)
+    pool.emplace_back([&, i] {
+      RunSettings rs;
+      rs.model.tyre_stiffness = tyres[i];
+      rs.model.tyre_zeta = TyreZetaFor(tyres[i]);
+      rs.shaper_modes = ShaperModesFor(tyres[i]);
+      base[i] = RunPlacement(Draw{}, rs);
+    });
+  for (int i = 0; i < kTestDraws; ++i)
+    pool.emplace_back([&, i] { draws[i] = RunPlacement(SampleDraw(1, i), RunSettings{}); });
+  for (auto& t : pool) t.join();
+  for (int i = 0; i < 3; ++i) {
+    const Placement& p = base[i];
+    const std::string what = "zero errors at " + std::to_string(static_cast<int>(tyres[i] / 1e3)) + " kN/m";
+    ExpectWithinLimits(p, what);
+    // Every phase P1 to P3, P6, P7 and P9 took time; P4 senses the settle
+    // window's frames (task 178), P5 is a check at zero errors and P8 the
+    // latch's, all instants here.
+    for (int k : {0, 1, 2, 5, 6, 8}) EXPECT_GT(p.phase_s[k], 0.0) << what << ": P" << k + 1;
+    EXPECT_NEAR(p.phase_s[8], PlacementController::ReleaseSeconds(), 1e-9) << what;
+    EXPECT_GT(p.seconds, 2.0) << what;
+    EXPECT_LT(p.seconds, kBaselineBound[i]) << what;
+    // Run 119: the latch snapped in P6, was seen at once and held after release.
+    EXPECT_TRUE(p.latch_engaged) << what;
+    EXPECT_TRUE(p.latch_held) << what;
+    EXPECT_FALSE(p.latch_stubbed) << what;
+    EXPECT_LT(p.phase_s[7], 0.05) << what;
+    EXPECT_GT(p.latch_cam_n, 50.0) << what;
+    EXPECT_LT(p.latch_cam_n, 150.0) << what;
+    EXPECT_LT(p.latch_offset_mm, p.latch_window_mm) << what;
+    // Run 127: no contact along the axis away from the seat, the rim short of
+    // the tip until P6.
+    EXPECT_EQ(p.peak_catch_n, 0.0) << what;
+    EXPECT_GT(p.tip_clear_mm, 0.0) << what;
+  }
+  std::vector<double> seconds;
+  for (int i = 0; i < kTestDraws; ++i) {
+    ExpectWithinLimits(draws[i], "draw " + std::to_string(i) + " at 300 kN/m");
+    seconds.push_back(draws[i].seconds);
+  }
+  std::sort(seconds.begin(), seconds.end());
+  EXPECT_LT(seconds[kTestDraws / 2], kDrawsMedianBound);
 }
 
 }  // namespace

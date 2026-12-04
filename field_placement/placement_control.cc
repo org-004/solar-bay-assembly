@@ -351,6 +351,22 @@ bool PlacementController::AverageSettled(CameraFrame* out) const {
   return true;
 }
 
+bool PlacementController::Sense(double fresh_since, CameraFrame* sense, bool* off) const {
+  if (!settings_.window_average) {
+    if (!Average(fresh_since, 5, sense)) return false;
+    *off = NeedsFine(*sense);
+    return true;
+  }
+  // Task 178: the settle window's mean is where a fine move aims; the move
+  // is needed when it or five fresh frames (as task 146's check) are off:
+  // the mean alone, or with the window's last five frames, let draw 3 of 200
+  // start P6 with the end 3.9 mm off the neck's axis at its tip (5.5 kN).
+  CameraFrame latest;
+  if (!Average(fresh_since, 5, &latest) || !AverageSettled(sense)) return false;
+  *off = NeedsFine(*sense) || NeedsFine(latest);
+  return true;
+}
+
 bool PlacementController::SettledSplit() const {
   if (frames_.empty()) return false;
   const double back = frames_.back().stamp;
@@ -526,6 +542,7 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
   accel_lp_ += (axes.along_accel - accel_lp_) * kStep / 0.005;
   std::array<double, kAxes> feed{};  // velocity feedforward of P6's slide
   CameraFrame sense;
+  bool off = false;  // P4, P5: a fine move is needed
   if (!failed() && !release_) {
     switch (phase_) {
       case 1:
@@ -560,9 +577,9 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
         if (t >= motion_.end && (settings_.grouped_moves ? SettledSplit() : Settled(motion_.end))) Enter(4, t);
         break;
       case 4:
-        if (settings_.window_average ? AverageSettled(&sense) : Average(phase_start_, 5, &sense)) {
+        if (Sense(phase_start_, &sense, &off)) {
           Enter(5, t);
-          sub_ = NeedsFine(sense) || sense.neck.y < -settings_.standoff - 0.003 ? 1 : 3;
+          sub_ = off || sense.neck.y < -settings_.standoff - 0.003 ? 1 : 3;
           if (sub_ == 1) {
             ++fine_moves_;
             StartMotion(t, hold_, AlignTarget(sense, hold_, settings_.standoff), settings_.shaped);
@@ -573,8 +590,8 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
         if (sub_ == 1 && t >= motion_.end && (settings_.grouped_moves ? SettledSplit() : Settled(motion_.end))) {
           sub_ = 2;
           settle_from_ = t;
-        } else if (sub_ == 2 && (settings_.window_average ? AverageSettled(&sense) : Average(settle_from_, 5, &sense))) {
-          if (NeedsFine(sense) && fine_moves_ < 3) {
+        } else if (sub_ == 2 && Sense(settle_from_, &sense, &off)) {
+          if (off && fine_moves_ < 3) {
             ++fine_moves_;
             sub_ = 1;
             StartMotion(t, hold_, AlignTarget(sense, hold_, settings_.standoff), settings_.shaped);
@@ -759,6 +776,10 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
       // cell over kSeatHold.
       v = std::min(std::clamp(settings_.gap_gain * (gap - settings_.seat_gap), -kSeatAdmitSpeed, kSeatAdmitSpeed),
                    std::max(-kSeatAdmitSpeed, (settings_.seat_hold - insert_force()) / kSeatAdmittance));
+      // Never open the joint past seat_gap_max on the load cell (with
+      // seat_hold 0 its reading, which the saddle's friction also loads, opened
+      // it 1.2 mm in 23 draws of 200).
+      v = std::max(v, std::min(kSeatAdmitSpeed, settings_.gap_gain * (gap - settings_.seat_gap_max)));
     }
     seat_offset_y_ += push_sign_ * v * kStep;
     ctrl[0] += seat_offset_y_;

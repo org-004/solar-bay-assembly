@@ -133,7 +133,7 @@ struct RunSettings {
   // 150 kN/m (the masts' and the drive's moves after the side-shifts' end ring
   // the rover's roll, which no shaper of theirs cancels).
   double surge_gain = 0.02, surge_hp = 0.5, surge_lp = 0.01;
-  double seat_gap = 0.0001, seat_band = 0.00005, gap_gain = 5.0;
+  double seat_gap = 0.0001, seat_band = 0.00005, gap_gain = 5.0, seat_gap_max = 0.00025;
   double seat_hold = 0.0;
   bool window_average = true;
   bool grouped_moves = false;

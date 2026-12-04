@@ -277,6 +277,7 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
   cs.surge_hp = settings.surge_hp;
   cs.surge_lp = settings.surge_lp;
   cs.seat_gap = settings.seat_gap;
+  cs.seat_gap_max = settings.seat_gap_max;
   cs.seat_hold = settings.seat_hold;
   cs.window_average = settings.window_average;
   cs.grouped_moves = settings.grouped_moves;
