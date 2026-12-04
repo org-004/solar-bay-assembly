@@ -12,12 +12,14 @@ namespace {
 
 constexpr double kPi = 3.14159265358979323846;
 constexpr double kDeg = kPi / 180.0;
-constexpr double kEndY = -kBayLength / 2.0;                    // end face, bay frame
-constexpr double kFarY = kBayLength / 2.0 - kSaddleBeforeEnd;  // far point, bay frame
-// The overhang's static slope at its end, q L^3 / 6 EI (design, ours).
-double EndSlope() {
-  const double overhang = kBayLength / 2.0 - HoldHalfSpan();
-  return (kBayMass / kBayLength) * 9.81 * overhang * overhang * overhang / (6 * kBayEI);
+// Task 181: the end face and the far point in the bay's frame (the masts'
+// midpoint): -L/2 and L/2 - 0.5 m for the centred 9-module bay.
+double EndY(const BayFigures& bay) { return -bay.SpanCentre(); }
+double FarY(const BayFigures& bay) { return bay.length / 2.0 + bay.CgOffset() - kSaddleBeforeEnd; }
+// The near overhang's static slope at its end, q L^3 / 6 EI (design, ours).
+double EndSlope(const BayFigures& bay) {
+  const double overhang = bay.NearOverhang();
+  return bay.MassPerMetre() * 9.81 * overhang * overhang * overhang / (6 * bay.ei);
 }
 constexpr double kAccel[kAxes] = {2.0, 2.0, 2.0, 2.0 / 5.308, 2.0 / 5.308, 2.0 / 1.191};
 constexpr double kAdmittance[kAxes] = {0, 8000, 8000, 8000 * 10.47, 8000 * 10.47, 0};
@@ -58,9 +60,9 @@ Sample Trapezoid(double q0, double q1, double duration, double tau, double t1, d
 struct Limit {
   double accel, speed;
 };
-std::array<Limit, 6> ActuatorLimits() {
+std::array<Limit, 6> ActuatorLimits(const BayFigures& bay) {
   const RoverMachine& r = Rover();
-  return {{{DriveAccel(), r.speed_travel},
+  return {{{DriveAccel(bay), r.speed_travel},
            {kSideShiftAccel, kSideShiftSpeed},
            {kSideShiftAccel, kSideShiftSpeed},
            {kMastAccel, kMastSpeed},
@@ -179,7 +181,7 @@ void PlacementController::StartMotion(double t, const std::array<double, kAxes>&
   std::array<double, kAxes> delta{};
   for (int a = 0; a < kAxes; ++a) delta[a] = to[a] - from[a];
   const auto strokes = ActuatorStrokes(delta);
-  const auto limits = ActuatorLimits();
+  const auto limits = ActuatorLimits(settings_.bay);
   constexpr int kActuatorGroup[6] = {0, 1, 1, 2, 2, 3};
   constexpr int kAxisGroup[kAxes] = {0, 1, 2, 1, 2, 3};
   const bool grouped = settings_.grouped_moves && !bay_only;
@@ -287,7 +289,7 @@ std::array<double, kAxes> PlacementController::AlignTarget(
   const auto ang = AnglesOf(sense.neck_rot);
   const Mat3 turn = Rz(ang[0]) * Rx(ang[1]) * Ry(ang[2]);
   const Vec3 axis{sense.neck_rot[0][1], sense.neck_rot[1][1], sense.neck_rot[2][1]};
-  const Vec3 end{0, kEndY, 0};
+  const Vec3 end{0, EndY(settings_.bay), 0};
   const Vec3 end_target = end + sense.neck + standoff * axis;
   return PoseToAxes(turn, end_target - turn * end, q);
 }
@@ -432,7 +434,7 @@ void PlacementController::Stabilise(const AxisReading& axes) {
     // Run 104: from P6's start, at the bay's end, across and in height.
     const double p = axes.rover_pitch - pitch0_, r = axes.rover_roll - roll0_;
     const Vec3 end = Vec3{hold_[1], hold_[0], settings_.carriage_height + hold_[2]} +
-                     Rz(hold_[3]) * Rx(hold_[4]) * Vec3{0, kEndY, 0};
+                     Rz(hold_[3]) * Rx(hold_[4]) * Vec3{0, EndY(settings_.bay), 0};
     comp_[1] = -r * end.z;
     comp_[2] = -p * end.y + r * end.x;
   }
@@ -603,7 +605,7 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
           // P6: one force-controlled slide along the end's axis.
           CameraFrame last;
           Average(0.0, 5, &last);
-          insert_dir_ = Vec3{0, std::cos(EndSlope()), std::sin(EndSlope())};
+          insert_dir_ = Vec3{0, std::cos(EndSlope(settings_.bay)), std::sin(EndSlope(settings_.bay))};
           ins_tip_ = -last.neck.y;
           ins_end_ = -last.neck.y + kNeckLength;
           ins_v_ = 0;
@@ -611,7 +613,7 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
           ins_s_ = std::max(0.0, ins_tip_ - kEntryGap);
           cruise_ = CruiseSpeed();
           {  // R7 (task 146): the slide bang-bang at the drive's force limit.
-            const double a = kDriveForce / ServoOf(0).inertia;
+            const double a = kDriveForce / ServoOf(0, settings_.bay).inertia;
             floor_[5] = 2.0 * std::sqrt(std::max(0.0, ins_end_) / a);
           }
           creep_from_ = hold_;
@@ -710,11 +712,11 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
       case 7:
         if (sub_ == 0 && Average(phase_start_ - 0.05, 3, &sense)) {
           // Turn about the end so that the far point meets its seat.
-          const double reach = kFarY - kEndY;
+          const double reach = FarY(settings_.bay) - EndY(settings_.bay);
           const double pitch = std::atan2(sense.saddle.z - settings_.lower_overshoot, reach);
           const double yaw = -std::atan2(sense.saddle.x, reach);
           const Mat3 turn = Rz(yaw) * Rx(pitch);
-          const Vec3 end{0, kEndY, 0};
+          const Vec3 end{0, EndY(settings_.bay), 0};
           // Task 146: Y (the drive) takes its share of the turn about the end
           // (the centre comes L/2 (1 - cos) toward it); the seat's admittance
           // acts on top (Step's end).
@@ -749,16 +751,16 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
     Reference(t, &q, &v, &a);
     ref_q0_ = q[0];
     for (int i = 0; i < kAxes; ++i) {
-      const AxisServo s = ServoOf(i);
+      const AxisServo s = ServoOf(i, settings_.bay);
       ctrl[i] = q[i] + (s.kv * v[i] + s.inertia * a[i]) / s.kp;
     }
     if (t >= motion_.end) moving_ = false;
   }
   if (phase_ == 6) {
-    for (int i = 0; i < 3; ++i) ctrl[i] += ServoOf(i).kv * feed[i] / ServoOf(i).kp;
+    for (int i = 0; i < 3; ++i) ctrl[i] += ServoOf(i, settings_.bay).kv * feed[i] / ServoOf(i, settings_.bay).kp;
   }
   if ((phase_ == 7 && sub_ == 2) || phase_ == 8) {
-    for (int i = 1; i <= 4; ++i) ctrl[i] = hold_[i] + ServoOf(i).kv * admit_v_[i] / ServoOf(i).kp;
+    for (int i = 1; i <= 4; ++i) ctrl[i] = hold_[i] + ServoOf(i, settings_.bay).kv * admit_v_[i] / ServoOf(i, settings_.bay).kp;
   }
   if (!release_) {
     for (int i = 0; i < kAxes; ++i) ctrl[i] += comp_[i];

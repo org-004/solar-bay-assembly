@@ -56,6 +56,7 @@ cc_library(
     name = "placement_model",
     srcs = ["placement_model.cc"],
     hdrs = [
+        "bay_figures.h",
         "placement_math.h",
         "placement_model.h",
     ],

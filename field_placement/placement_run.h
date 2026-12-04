@@ -68,7 +68,7 @@ namespace cell::field_placement {
 
 // The shapers' table for a tyre (the modes RoverModeHz and BayModeHz give at
 // 150, 300 and 500 kN/m; the nearest of the three), with run 128's zeta.
-ShaperModes ShaperModesFor(double tyre_stiffness);
+ShaperModes ShaperModesFor(double tyre_stiffness, const BayFigures& bay = NineModuleBay());
 
 // Task 146: the entry, run 161's path at 90 deg/s with the lowering
 // overlapped (run 162's entry162.py at STEER_RATE 90, R2; der): from the
@@ -116,7 +116,8 @@ struct RunSettings {
   // Task 146: the slide is the drive's (DriveAccel both ways), and braking
   // starts one period of the rover's along mode after accelerating (run
   // 127's method; slide_period < 0: 1 / shaper_modes.along_hz).
-  double slide_accel = DriveAccel(), slide_decel = DriveAccel();
+  // Task 181: < 0 is DriveAccel of the bay held (model.bay).
+  double slide_accel = -1, slide_decel = -1;
   double slide_period = -1;  // s
   double entry_sway = kEntrySway;  // m at the bay's ends, task 146
   // Task 178 (placement_control.h; each chosen over draws at 150, 300 and
@@ -209,6 +210,17 @@ struct Placement {
 Draw SampleDraw(std::uint32_t seed, int index);
 
 Placement RunPlacement(const Draw& draw, const RunSettings& settings);
+
+// Task 181: the held bay as the scene has it, settled 4 s at the hand-over
+// pose at zero errors (the placement's own pre-roll is 1 s): its mass, its
+// CoG along it from the masts' midpoint (+ toward the far, neck end) and from
+// its plain end, its CoG over the axis, and the static load on the near and
+// the far cradle (N, up; from the Z and pitch servos' forces).
+struct HeldBay {
+  double mass_kg = 0, cg_m = 0, cg_from_plain_m = 0, cg_height_m = 0;
+  std::array<double, 2> cradle_z{};
+};
+HeldBay HeldBayStatics(const ModelSettings& settings);
 
 // R2: the new bay's first bending frequency clamped at hold_3/hold_7 (Hz) and
 // the portal's roll frequency with the bay (Hz), each from a ring-down.

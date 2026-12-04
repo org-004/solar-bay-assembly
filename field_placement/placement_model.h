@@ -64,14 +64,13 @@
 
 #include <string>
 
+#include "field_placement/bay_figures.h"
 #include "field_placement/rover_machine.h"
 
 namespace cell::field_placement {
 
-inline constexpr double kBayLength = 10.616;
-inline constexpr double kBayMass = 410.3;
-inline constexpr double kBayEI = 4.18e5;
-inline constexpr double kBayCgHeight = 0.103;
+// Task 181: the bay's length, mass, EI, CoG and holds are ModelSettings::bay
+// (bay_figures.h): the 9-module bay (10.616 m, 410.3 kg) by default.
 inline constexpr double kSaddleBeforeEnd = 0.5;  // pile to the shoulder
 inline constexpr double kSeatAboveTop = 0.0877;  // V-block, axis over pile top
 // The hand-over pose of run 161's entry (der 161/162, entry162.py): the plain
@@ -123,6 +122,9 @@ struct Draw {
 };
 
 struct ModelSettings {
+  // Task 181: the bay placed (and the placed bay before it, the same kind):
+  // the 9-module bay at hold_3/hold_7 or the 8-module bay at hold_2/hold_6.
+  BayFigures bay = NineModuleBay();
   double clearance = 0.001;
   double lead_in = 0.003;
   // m: the top of the design case's pile tops, 1.21-1.47 m (manager, turn
@@ -154,12 +156,12 @@ double ArrivalGripHeight(const Draw& draw, const ModelSettings& settings);
 struct AxisServo {
   double kp, kv, force_limit, inertia;
 };
-AxisServo ServoOf(int axis);
+AxisServo ServoOf(int axis, const BayFigures& bay);
 
 // The mass the masts carry along the row above their springs (the bay, the
 // masts' tops and the carriage): P6's force estimate is the masts' along
 // force less this mass times the carriage's acceleration.
-double HeldAlongMass();
+double HeldAlongMass(const BayFigures& bay);
 
 // The drive's force limit (N): run 140's 2.5 kN of traction (P6's floor by
 // driving, 0.559 s on 1,950 kg), as run 104's Y axis had.
@@ -167,7 +169,7 @@ inline constexpr double kDriveForce = 2500;
 // The drive's acceleration in every move: half of kDriveForce on the mass it
 // moves (0.54 m/s^2; ours): a step of acceleration rings the rover's surge on
 // its tyres, and the tyres' force overshoots it up to 2x (1.7x at zeta 0.1).
-double DriveAccel();
+double DriveAccel(const BayFigures& bay);
 
 }  // namespace cell::field_placement
 

@@ -65,6 +65,14 @@ namespace fp = cell::field_placement;
 
 namespace {
 
+// Task 181: the bay of this invocation (--bay), for the cradles' labels: X3
+// and Z3 the near cradle (hold_3, or hold_2 for the 8-module bay), X7 and Z7
+// the far one (hold_7 or hold_6).
+fp::BayFigures g_bay = fp::NineModuleBay();
+std::string Ax(char axis, bool far) {
+  return std::string(1, axis) + (far ? g_bay.FarName() : g_bay.NearName());
+}
+
 double Quantile(std::vector<double> v, double q) {
   if (v.empty()) return 0;
   std::sort(v.begin(), v.end());
@@ -91,7 +99,7 @@ int R1() {
 
 // Task 146: the rover's modes on its tyres at 150 / 300 / 500 kN/m (run
 // 128's zeta), each from the ring-down of the joint it is pushed on.
-int Modes() {
+int Modes(const fp::BayFigures& bay) {
   std::printf("R4 (task 146): modes from ring-downs (Hz), the rover beneath the modules with the bay\n");
   std::printf("%-58s %9s %9s %9s\n", "mode (joint pushed)", "150kN/m", "300kN/m", "500kN/m");
   struct Row {
@@ -112,6 +120,7 @@ int Modes() {
     std::printf("%-58s", row.what);
     for (double k : ks) {
       fp::ModelSettings ms;
+      ms.bay = bay;
       ms.tyre_stiffness = k;
       ms.tyre_zeta = fp::TyreZetaFor(k);
       std::printf(" %9.3f", fp::RoverModeHz(row.joint, ms));
@@ -124,6 +133,7 @@ int Modes() {
     std::printf("%-58s", bay_rows[r]);
     for (double k : ks) {
       fp::ModelSettings ms;
+      ms.bay = bay;
       ms.tyre_stiffness = k;
       ms.tyre_zeta = fp::TyreZetaFor(k);
       std::printf(" %9.3f", fp::BayModeHz(r > 0, r == 2, ms));
@@ -171,15 +181,18 @@ void PrintPlacement(const char* label, const fp::Placement& p) {
               p.peak_lead_n, p.peak_lead_gap_mm, p.tip_clear_mm, p.tip_clear_offset_mm);
   std::printf("  the box rings' catch in P6 (normal within 45 deg of the axis): %.0f N at %.1f mm\n", p.peak_catch_n,
               p.peak_catch_gap_mm);
-  std::printf("  peak force X3 %.0f X7 %.0f Z3 %.0f Z7 %.0f Y %.0f N, roll %.0f N m; in P%d.%d P%d.%d P%d.%d P%d.%d "
+  std::printf("  peak force %s %.0f %s %.0f %s %.0f %s %.0f Y %.0f N, roll %.0f N m; in P%d.%d P%d.%d P%d.%d P%d.%d "
               "P%d.%d P%d.%d\n",
-              p.peak_force[0], p.peak_force[1], p.peak_force[2], p.peak_force[3], p.peak_force[4], p.peak_force[5],
+              Ax('X', false).c_str(), p.peak_force[0], Ax('X', true).c_str(), p.peak_force[1],
+              Ax('Z', false).c_str(), p.peak_force[2], Ax('Z', true).c_str(), p.peak_force[3], p.peak_force[4],
+              p.peak_force[5],
               p.peak_stage[0] / 10, p.peak_stage[0] % 10, p.peak_stage[1] / 10, p.peak_stage[1] % 10,
               p.peak_stage[2] / 10, p.peak_stage[2] % 10, p.peak_stage[3] / 10, p.peak_stage[3] % 10,
               p.peak_stage[4] / 10, p.peak_stage[4] % 10, p.peak_stage[5] / 10, p.peak_stage[5] % 10);
-  std::printf("  side-shift X3 %.3f X7 %.3f m (limit %.3f); cradle height Z3 %.3f-%.3f Z7 %.3f-%.3f m (range "
+  std::printf("  side-shift %s %.3f %s %.3f m (limit %.3f); cradle height %s %.3f-%.3f %s %.3f-%.3f m (range "
               "%.3f-%.3f); drive %.3f m (axial travel %.2f); roll %.2f deg (limit %.1f); swivel %.2f deg (limit 2)\n",
-              p.stroke[0], p.stroke[1], fp::Rover().side_shift, p.cradle_low[0], p.stroke[2], p.cradle_low[1],
+              Ax('X', false).c_str(), p.stroke[0], Ax('X', true).c_str(), p.stroke[1], fp::Rover().side_shift,
+              Ax('Z', false).c_str(), p.cradle_low[0], p.stroke[2], Ax('Z', true).c_str(), p.cradle_low[1],
               p.stroke[3], fp::Rover().axis_min - 0.062, fp::Rover().axis_max - 0.062, p.stroke[4],
               fp::Rover().axial_travel, p.stroke[5] * 57.29577951308232, fp::Rover().roll_max * 57.29577951308232,
               p.swivel * 57.29577951308232);
@@ -245,17 +258,17 @@ void PrintMargins(const std::vector<fp::Placement>& out) {
   const fp::RoverMachine& r = fp::Rover();
   const double deg = 57.29577951308232;
   add("net axial joint force (N)", fp::kInsertForce, [](const fp::Placement& p) { return p.peak_axial_n; });
-  add("cradle X3 force (N)", 3000.0, [](const fp::Placement& p) { return p.peak_force[0]; });
-  add("cradle X7 force (N)", 3000.0, [](const fp::Placement& p) { return p.peak_force[1]; });
-  add("cradle Z3 force (N)", 3000.0, [](const fp::Placement& p) { return p.peak_force[2]; });
-  add("cradle Z7 force (N)", 3000.0, [](const fp::Placement& p) { return p.peak_force[3]; });
+  add("cradle " + Ax('X', false) + " force (N)", 3000.0, [](const fp::Placement& p) { return p.peak_force[0]; });
+  add("cradle " + Ax('X', true) + " force (N)", 3000.0, [](const fp::Placement& p) { return p.peak_force[1]; });
+  add("cradle " + Ax('Z', false) + " force (N)", 3000.0, [](const fp::Placement& p) { return p.peak_force[2]; });
+  add("cradle " + Ax('Z', true) + " force (N)", 3000.0, [](const fp::Placement& p) { return p.peak_force[3]; });
   add("drive force (N)", fp::kDriveForce, [](const fp::Placement& p) { return p.peak_force[4]; });
   add("roll bearing torque (N m)", 1500.0, [](const fp::Placement& p) { return p.peak_force[5]; });
-  add("side-shift X3 (m)", r.side_shift, [](const fp::Placement& p) { return p.stroke[0]; });
-  add("side-shift X7 (m)", r.side_shift, [](const fp::Placement& p) { return p.stroke[1]; });
-  add("cradle Z3 height over its top (m)", r.axis_max - fp::kTubeRadius,
+  add("side-shift " + Ax('X', false) + " (m)", r.side_shift, [](const fp::Placement& p) { return p.stroke[0]; });
+  add("side-shift " + Ax('X', true) + " (m)", r.side_shift, [](const fp::Placement& p) { return p.stroke[1]; });
+  add("cradle " + Ax('Z', false) + " height over its top (m)", r.axis_max - fp::kTubeRadius,
       [](const fp::Placement& p) { return p.stroke[2]; });
-  add("cradle Z7 height over its top (m)", r.axis_max - fp::kTubeRadius,
+  add("cradle " + Ax('Z', true) + " height over its top (m)", r.axis_max - fp::kTubeRadius,
       [](const fp::Placement& p) { return p.stroke[3]; });
   // The bottom of the masts' range as a use of it: limit / height (100 % at the bottom).
   add("cradle lowest, bottom / height (%)", 100.0, [&](const fp::Placement& p) {
@@ -272,10 +285,30 @@ void PrintMargins(const std::vector<fp::Placement>& out) {
                 m.draw);
 }
 
+// Task 181: the bay held, its figures (bay_figures.h) and as the scene has
+// it at the hand-over (settled, before the clock starts) when p is given.
+void PrintBay(const fp::BayFigures& b, const fp::HeldBay* p) {
+  const double l = fp::HoldHalfSpan(), w = b.mass * 9.81;
+  std::printf("bay: %d modules gripped at hold_%s/hold_%s, %.3f m, %.1f kg; CoG %.3f m from the plain end, %+.3f m "
+              "from the masts' midpoint; masts %+.3f / %+.3f m from the CoG (spacing %.3f); overhangs %.3f m (plain "
+              "end) / %.3f m (neck end); statics: hold_%s %.3f of the bay %.0f N, hold_%s %.3f %.0f N\n",
+              b.modules, b.NearName().c_str(), b.FarName().c_str(), b.length, b.mass, b.length / 2.0, b.CgOffset(),
+              -l - b.CgOffset(), l - b.CgOffset(), 2 * l, b.NearOverhang(), b.FarOverhang(), b.NearName().c_str(),
+              b.NearShare(), b.NearShare() * w, b.FarName().c_str(), b.FarShare(), b.FarShare() * w);
+  if (p == nullptr) return;
+  const double z = p->cradle_z[0] + p->cradle_z[1];
+  std::printf("  in the scene (settled 4 s at the hand-over): %.1f kg, CoG %.3f m from the plain end (%+.3f m from the "
+              "masts' midpoint), %.3f m over the axis; static cradle Z hold_%s %.0f N (%.3f), hold_%s %.0f N (%.3f)\n",
+              p->mass_kg, p->cg_from_plain_m, p->cg_m, p->cg_height_m, b.NearName().c_str(), p->cradle_z[0],
+              p->cradle_z[0] / z, b.FarName().c_str(), p->cradle_z[1], p->cradle_z[1] / z);
+}
+
 int Baseline(const fp::RunSettings& rs, const fp::Draw& draw) {
   const fp::Placement p = fp::RunPlacement(draw, rs);
   std::printf("tyres %.0f kN/m per wheel, zeta %.2f; pile top %.2f m\n", rs.model.tyre_stiffness / 1e3,
               rs.model.tyre_zeta, rs.model.pile_top);
+  const fp::HeldBay held = fp::HeldBayStatics(rs.model);
+  PrintBay(rs.model.bay, &held);
   PrintPlacement(rs.latch ? "R3 baseline on the rover (zero errors, c 1 mm, 3 mm lead-in, shaped, latch)"
                           : "R3 baseline on the rover (zero errors, c 1 mm, 3 mm lead-in, shaped, roll lock)", p);
   // Task 146's baseline (b81886a) per phase at the nearest of its three
@@ -365,6 +398,7 @@ void LatchSummary(const std::vector<fp::Placement>& out, const fp::LatchDesign& 
 }
 
 int Sweep(int n, unsigned seed, const fp::RunSettings& rs, int threads, bool each) {
+  PrintBay(rs.model.bay, nullptr);
   const bool shaped = rs.shaped, stabilised = rs.stabilised;
   const double lead_in = rs.model.lead_in, clearance = rs.model.clearance;
   std::vector<fp::Placement> out(n);
@@ -480,16 +514,17 @@ int Sweep(int n, unsigned seed, const fp::RunSettings& rs, int threads, bool eac
                 "with the end %.2f mm off the axis (draw %d)\n",
                 out[clear].tip_clear_mm, out[clear].tip_clear_offset_mm, clear);
   }
-  const char* axis[6] = {"X3", "X7", "Z3", "Z7", "Y", "roll"};
+  const std::string axis[6] = {Ax('X', false), Ax('X', true), Ax('Z', false), Ax('Z', true), "Y", "roll"};
   std::printf("%-5s %-13s %-13s %-13s %-10s %s\n", "axis", "stroke_p99", "stroke_max", "force_p99", "force_max",
               "at (phase.step, draw)");
   for (int k = 0; k < 6; ++k)
-    std::printf("%-5s %-13.4f %-13.4f %-13.0f %-10.0f P%d.%d draw %d\n", axis[k], Quantile(stroke[k], 0.99),
+    std::printf("%-5s %-13.4f %-13.4f %-13.0f %-10.0f P%d.%d draw %d\n", axis[k].c_str(), Quantile(stroke[k], 0.99),
                 *std::max_element(stroke[k].begin(), stroke[k].end()), Quantile(force[k], 0.99),
                 *std::max_element(force[k].begin(), force[k].end()), out[force_draw[k]].peak_stage[k] / 10,
                 out[force_draw[k]].peak_stage[k] % 10, force_draw[k]);
   std::printf("(stroke in m: X side-shift, Z the cradle's highest top over the ground, Y the drive's travel; "
-              "roll in rad; force in N, roll in N m; X3/Z3 the cradle at hold_3)\n");
+              "roll in rad; force in N, roll in N m; %s/%s the cradle at hold_%s)\n",
+              Ax('X', false).c_str(), Ax('Z', false).c_str(), g_bay.NearName().c_str());
   PrintMargins(out);
   if (rs.latch) LatchSummary(out, rs.latch_design);
   for (const auto& [gate, count] : gates) std::printf("failed at '%s': %d\n", gate.c_str(), count);
@@ -595,7 +630,14 @@ int main(int argc, char** argv) {
     else if (a == "--tyre-k" && more) {  // task 146: kN/m per wheel; zeta and shapers follow (128)
       rs.model.tyre_stiffness = RealArg(args[++i]) * 1e3;
       rs.model.tyre_zeta = fp::TyreZetaFor(rs.model.tyre_stiffness);
-      rs.shaper_modes = fp::ShaperModesFor(rs.model.tyre_stiffness);
+    }
+    else if (a == "--bay" && more) {  // task 181: 9 (hold_3/hold_7, the default) or 8 (hold_2/hold_6)
+      const long modules = IntegerArg(args[++i]);
+      if (modules != 8 && modules != 9) {
+        std::fprintf(stderr, "placement_sweep: --bay 8 or 9\n");
+        return 2;
+      }
+      rs.model.bay = modules == 8 ? fp::EightModuleBay() : fp::NineModuleBay();
     }
     else if (a == "--tyre-zeta" && more) rs.model.tyre_zeta = RealArg(args[++i]);
     else if (a == "--pile-top" && more) rs.model.pile_top = RealArg(args[++i]);
@@ -605,9 +647,11 @@ int main(int argc, char** argv) {
       return 2;
     }
   }
+  rs.shaper_modes = fp::ShaperModesFor(rs.model.tyre_stiffness, rs.model.bay);  // the tyre's and the bay's
+  g_bay = rs.model.bay;
   if (mode == "--seat-scan") return SeatScan(rs, draw < 0 ? fp::Draw{} : fp::SampleDraw(seed, draw));
   if (mode == "--r1") return R1();
-  if (mode == "--modes") return Modes();
+  if (mode == "--modes") return Modes(rs.model.bay);
   if (mode == "--baseline") return Baseline(rs, draw < 0 ? fp::Draw{} : fp::SampleDraw(seed, draw));
   if (mode == "--sweep" && n > 0) return Sweep(n, seed, rs, threads, each);
   std::fprintf(stderr, "placement_sweep: --r1 | --modes | --baseline | --sweep N [options]\n");

@@ -227,6 +227,9 @@ struct ShaperModes {
 };
 
 struct ControlSettings {
+  // Task 181: the bay held (its end face, far point and overhang's slope in
+  // the frame of the masts' midpoint, its masses for the servos' feedforward).
+  BayFigures bay = NineModuleBay();
   bool shaped = true;
   bool stabilised = false;  // the inclinometer in every phase (run 108's R5; not the default)
   // P6's speeds, m/s (ours): through the lead-in, along the neck, onto the shoulder.
@@ -316,7 +319,7 @@ class PlacementController {
   int stage() const { return 10 * phase_ + sub_; }
   // P6's force estimate along the axis (also for the trace).
   double insert_force() const {
-    return push_sign_ * (f_y_lp_ - f_ref_ - HeldAlongMass() * accel_lp_);
+    return push_sign_ * (f_y_lp_ - f_ref_ - HeldAlongMass(settings_.bay) * accel_lp_);
   }
   // Task 146: P9, the clamp's opening and the masts' drop clear of the tube
   // after the release instant (s).

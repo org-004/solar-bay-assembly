@@ -78,12 +78,12 @@ Mat3 BodyRot(const mjData* d, int body) {
 
 // Settles the scene before the arrival with the servos at their arrival
 // command and the damping raised.
-void PreRoll(const mjModel* cm, mjData* d) {
+void PreRoll(const mjModel* cm, mjData* d, double seconds = kPreRoll) {
   mjModel* m = const_cast<mjModel*>(cm);
   std::vector<double> damping(m->dof_damping, m->dof_damping + m->nv);
   for (int i = 0; i < m->nv; ++i) m->dof_damping[i] = 20 * damping[i] + 50;
   for (int i = 0; i < m->nu; ++i) d->ctrl[i] = 0;
-  const int steps = static_cast<int>(kPreRoll / m->opt.timestep);
+  const int steps = static_cast<int>(seconds / m->opt.timestep);
   for (int i = 0; i < steps; ++i) mj_step(m, d);
   std::copy(damping.begin(), damping.end(), m->dof_damping);
   for (int i = 0; i < m->nv; ++i) d->qvel[i] = 0;
@@ -135,12 +135,29 @@ double CrossingHz(const std::vector<double>& x, double dt) {
 
 }  // namespace
 
-ShaperModes ShaperModesFor(double k) {
+ShaperModes ShaperModesFor(double k, const BayFigures& bay) {
   // placement_sweep --modes at each tyre (task 146): the rover's roll
   // (tyre_roll), surge (tyre_y), bounce (tyre_z), the bay's yaw on the masts
   // (mast_yaw), the overhangs opposite in the world and the bay's bending.
   ShaperModes s;
   s.tyre_zeta = TyreZetaFor(k);
+  if (bay.CgOffset() != 0.0 || bay.modules != 9) {
+    // Task 181: the 8-module bay at hold_2/hold_6 (placement_sweep --modes
+    // --bay 8). Its first bending is the 3.020 m overhang's, as the 9-module
+    // bay's: the ring-down of the longer tip alone mixes in the bay's pitch on
+    // the masts (3.8-4.8 Hz), so the 9-module bay's figure is kept for it.
+    if (k < 225e3) {
+      s.across_hz = 1.009, s.along_hz = 2.142, s.bounce_hz = 2.734, s.yaw_hz = 1.627;
+      s.overhang_hz = 3.132, s.bay_hz = 6.438;
+    } else if (k < 400e3) {
+      s.across_hz = 1.320, s.along_hz = 2.823, s.bounce_hz = 3.556, s.yaw_hz = 1.733;
+      s.overhang_hz = 3.351, s.bay_hz = 6.502;
+    } else {
+      s.across_hz = 1.510, s.along_hz = 3.298, s.bounce_hz = 5.031, s.yaw_hz = 1.858;
+      s.overhang_hz = 3.438, s.bay_hz = 6.780;
+    }
+    return s;
+  }
   if (k < 225e3) {
     s.across_hz = 0.983, s.along_hz = 2.288, s.bounce_hz = 2.737, s.yaw_hz = 1.516;
     s.overhang_hz = 2.547, s.bay_hz = 6.438;
@@ -197,10 +214,12 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
   // Task 146: the entry's residual sway at the hand-over: the overhangs swing
   // across together (the bay's first bending, 6.40 Hz) at entry_sway at
   // their ends, from their roots' yaw hinges.
+  const BayFigures& bay = settings.model.bay;
   if (settings.entry_sway > 0) {
-    const double rate = 2 * kPi * 6.40 * settings.entry_sway / (kBayLength / 2.0 - HoldHalfSpan());
-    d->qvel[m->jnt_dofadr[Id(m, mjOBJ_JOINT, "near0_w")]] = rate;
-    d->qvel[m->jnt_dofadr[Id(m, mjOBJ_JOINT, "far0_w")]] = -rate;
+    // Task 181: each overhang its own length, both ends at entry_sway.
+    const double rate = 2 * kPi * 6.40 * settings.entry_sway;
+    d->qvel[m->jnt_dofadr[Id(m, mjOBJ_JOINT, "near0_w")]] = rate / bay.NearOverhang();
+    d->qvel[m->jnt_dofadr[Id(m, mjOBJ_JOINT, "far0_w")]] = -rate / bay.FarOverhang();
   }
 
   const int s_neck = Id(m, mjOBJ_SITE, "neck_tip"), s_end = Id(m, mjOBJ_SITE, "end_face");
@@ -240,13 +259,13 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
     const Mat3 r = SiteRot(d, s_neck);
     out.neck_tilt_deg = std::atan2(r[2][1], std::hypot(r[0][1], r[1][1])) / kDeg;
   }
-
   std::mt19937 noise(0x5eed + static_cast<std::uint32_t>(std::abs(draw.rover_x) * 1e7));
   NormalDraw normal(0.0, 1.0);
   std::mt19937 pin_noise(0x1a7c + static_cast<std::uint32_t>(std::abs(draw.rover_x) * 1e7));
   NormalDraw pin_normal(0.0, 1.0);  // run 119: its own, so that the other sensors read as without it
   const double pitch_arrival = d->sensordata[a_pitch], roll_arrival = d->sensordata[a_roll];
   ControlSettings cs;
+  cs.bay = bay;
   cs.carriage_height = ArrivalGripHeight(draw, settings.model);
   const double grip_height = cs.carriage_height;
   cs.shaper_modes = settings.shaper_modes;
@@ -272,7 +291,7 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
   cs.latch = settings.latch;
   cs.standoff = settings.standoff;
   cs.settle_window = settings.settle_window < 0 ? 0.5 / settings.shaper_modes.across_hz : settings.settle_window;
-  cs.slide_accel = settings.slide_accel;
+  cs.slide_accel = settings.slide_accel < 0 ? DriveAccel(bay) : settings.slide_accel;
   cs.surge_gain = settings.surge_gain;
   cs.surge_hp = settings.surge_hp;
   cs.surge_lp = settings.surge_lp;
@@ -286,7 +305,7 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
                            : settings.settle_window_z;
   cs.seat_band = settings.seat_band;
   cs.gap_gain = settings.gap_gain;
-  cs.slide_decel = settings.slide_decel;
+  cs.slide_decel = settings.slide_decel < 0 ? DriveAccel(bay) : settings.slide_decel;
   cs.slide_period = settings.slide_period < 0 ? 1.0 / settings.shaper_modes.along_hz : settings.slide_period;
   PlacementController controller(cs);
   Latch latch(settings.latch_design, draw, settings.model.clearance, settings.model.lead_in);
@@ -640,7 +659,7 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
   if (hi_bay[0] > lo_bay[0])
     out.bay_residual_mm = 500 * std::max(hi_bay[0] - lo_bay[0], hi_bay[1] - lo_bay[1]);
   if (hi_roll > lo_roll) out.rover_residual_mm = 500 * (hi_roll - lo_roll) * joint_height;
-  if (hi_pitch > lo_pitch) out.pitch_residual_mm = 500 * (hi_pitch - lo_pitch) * kBayLength / 2.0;
+  if (hi_pitch > lo_pitch) out.pitch_residual_mm = 500 * (hi_pitch - lo_pitch) * bay.SpanCentre();
 
   // Gates.
   if (!after_taken) take_after();
@@ -651,7 +670,7 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
       std::max(std::abs(at_fastening.roll), std::abs(after.roll)) / kDeg;
   out.far_error_mm = far_after;
   out.latch_held = settings.latch && latch.engaged(1e-4);
-  out.saddle_share = saddle_up / (kBayMass * 9.81);
+  out.saddle_share = saddle_up / (bay.mass * 9.81);
   if (controller.failed()) out.gate = controller.failure();
   else if (t_release < 0) out.gate = "no release";
   else if (out.face_gap_mm > 0.43) out.gate = "inserted";
@@ -664,6 +683,29 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
   return out;
 }
 
+HeldBay HeldBayStatics(const ModelSettings& settings) {
+  HeldBay out;
+  ModelPtr model = Compile(PlacementXml(Draw{}, settings));
+  if (!model) return out;
+  const mjModel* m = model.get();
+  DataPtr data = MakeData(*m);
+  mjData* d = data.get();
+  PreRoll(m, d, 4.0);  // long enough for the rover's pitch on its tyres to settle
+  const int b = Id(m, mjOBJ_BODY, "bay");
+  out.mass_kg = m->body_subtreemass[b];
+  const Vec3 com{d->subtree_com[3 * b] - d->xpos[3 * b], d->subtree_com[3 * b + 1] - d->xpos[3 * b + 1],
+                 d->subtree_com[3 * b + 2] - d->xpos[3 * b + 2]};
+  const Vec3 local = Transpose(BodyRot(d, b)) * com;
+  out.cg_m = local.y;
+  out.cg_from_plain_m = local.y + settings.bay.SpanCentre();
+  out.cg_height_m = local.z;
+  const double l = HoldHalfSpan();
+  const double fz = d->sensordata[m->sensor_adr[Id(m, mjOBJ_SENSOR, "f2")]];
+  const double fp = d->sensordata[m->sensor_adr[Id(m, mjOBJ_SENSOR, "f4")]];
+  out.cradle_z = {(fz - fp / l) / 2, (fz + fp / l) / 2};
+  return out;
+}
+
 double BayBendingHz() { return BayModeHz(false, false, ModelSettings{}); }
 
 double BayModeHz(bool antisymmetric, bool world, const ModelSettings& settings) {
@@ -673,8 +715,10 @@ double BayModeHz(bool antisymmetric, bool world, const ModelSettings& settings) 
   DataPtr data = MakeData(*m);
   mjData* d = data.get();
   PreRoll(m, d);
-  const int tip = Id(m, mjOBJ_BODY, ("near" + std::to_string(kOverhangLinks - 1)).c_str());
-  const int far = Id(m, mjOBJ_BODY, ("far" + std::to_string(kOverhangLinks - 1)).c_str());
+  // Task 181: the longer overhang's tip is read (the near one when equal).
+  const bool far_longer = settings.bay.FarOverhang() > settings.bay.NearOverhang() + 1e-6;  // `far` the shorter
+  const int tip = Id(m, mjOBJ_BODY, ((far_longer ? "far" : "near") + std::to_string(kOverhangLinks - 1)).c_str());
+  const int far = Id(m, mjOBJ_BODY, ((far_longer ? "near" : "far") + std::to_string(kOverhangLinks - 1)).c_str());
   const int bay = Id(m, mjOBJ_BODY, "bay");
   // Two equal pushes down on the tips for 0.05 s, then a free ring-down.
   std::vector<double> z;
@@ -684,7 +728,9 @@ double BayModeHz(bool antisymmetric, bool world, const ModelSettings& settings) 
     for (int k = 0; k < 6; ++k) d->xfrc_applied[6 * tip + k] = d->xfrc_applied[6 * far + k] = 0;
     if (i < push) {
       d->xfrc_applied[6 * tip + 2] = -2000;
-      d->xfrc_applied[6 * far + 2] = antisymmetric ? 2000 : -2000;
+      // Task 181: unequal overhangs ring the bay's pitch on the masts when
+      // both tips are pushed down alike; the longer one's alone is pushed.
+      d->xfrc_applied[6 * far + 2] = antisymmetric ? 2000 : far_longer ? 0 : -2000;
     }
     mj_step(m, d);
     if (i >= push) {
