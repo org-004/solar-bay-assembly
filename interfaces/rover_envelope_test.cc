@@ -111,8 +111,9 @@ TEST(RoverEnvelope, HandsOutTheNewFormsFields) {
   EXPECT_DOUBLE_EQ(e.value("turning_radius"), 3.29);
   EXPECT_DOUBLE_EQ(e.value("cradle_side_shift_min"), -0.245);
   EXPECT_DOUBLE_EQ(e.value("cradle_side_shift_max"), 0.245);
-  EXPECT_DOUBLE_EQ(e.value("mast_y_min"), -2.288);
-  EXPECT_DOUBLE_EQ(e.value("mast_y_max"), 2.288);
+  // Branch org/176 only: the 8-module bay gripped at hold_2/hold_6 (run 176).
+  EXPECT_DOUBLE_EQ(e.value("mast_y_min"), -2.860);
+  EXPECT_DOUBLE_EQ(e.value("mast_y_max"), 1.716);
   EXPECT_DOUBLE_EQ(e.value("pile_free_span"), 7.20);
   EXPECT_DOUBLE_EQ(e.value("grip_force"), 4400.0);
   // No portal: the portal's inner clear width is refused, not guessed.
@@ -121,8 +122,8 @@ TEST(RoverEnvelope, HandsOutTheNewFormsFields) {
 
 // The figures hold together: ranges are ordered; the body is wider than its
 // track and longer than its wheelbase; the lowest axis is above the body at
-// rest; the masts stand at hold_3 and hold_7 (4.576 m apart, symmetric about
-// the bay's centre) within the body; the turning radius is counter-phase
+// rest; the masts stand 4.576 m apart (hold_2/hold_6 of the 8-module bay on
+// branch org/176, 0.572 m off its centre; hold_3/hold_7 of nine on main) within the body; the turning radius is counter-phase
 // four-wheel steer's (wheelbase / 2) / tan(lock); the rover needs a
 // pile-free span longer than itself and shorter than one bay (10.616 m, one
 // pile per bay); and the payload holds the finished bay (410.3 kg).
@@ -137,7 +138,10 @@ TEST(RoverEnvelope, CommittedFiguresHoldTogether) {
   EXPECT_LT(e.value("ground_clearance"), e.value("height"));
   EXPECT_GT(e.value("tube_axis_height_min"), e.value("height"));
   EXPECT_NEAR(e.value("mast_y_max") - e.value("mast_y_min"), 7.596 - 3.020, 1e-9);
-  EXPECT_DOUBLE_EQ(e.value("mast_y_min"), -e.value("mast_y_max"));
+  // Branch org/176 only: the masts stand at hold_2/hold_6 of the 8-module bay
+  // (9.472 m), so its centre is 0.572 m off their midpoint (2 x 0.572 = 1.144,
+  // one module's pitch), not on it.
+  EXPECT_NEAR(e.value("mast_y_min") + e.value("mast_y_max"), -1.144, 1e-9);
   EXPECT_LT(e.value("mast_y_max") - e.value("mast_y_min"), e.value("length"));
   EXPECT_NEAR(e.value("turning_radius"),
               e.value("wheelbase") / 2.0 / std::tan(e.value("steering_lock")), 0.01);
