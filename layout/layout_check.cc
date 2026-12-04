@@ -1629,16 +1629,14 @@ std::vector<CheckRow> Checker::ClearanceRows() {
       const PointResult& r = job.result;
       const std::string arm = job.sc.arm >= 0 ? Use(job.sc.arm).name : "";
       if (!r.reached) {
-        rows.push_back(Row("clearance", job.point.item, arm, job.sc.tool, 0.0,
-                           "m", opt_.clearance_m, false,
-                           "no pose: " + (r.why.empty() ? "not solved" : r.why)));
+        rows.push_back(Row("clearance", job.point.item, arm, job.sc.tool, 0.0, "m", opt_.clearance_m,
+                           false, "no pose: " + (r.why.empty() ? "not solved" : r.why)));
       } else {
         std::string detail = scene_->PairText(r.nearest);
-        if (!r.scene_note.empty() && job.sc.built.size() > 1) {
-          detail += "; " + r.scene_note;
-        }
+        if (!r.scene_note.empty() && job.sc.built.size() > 1) detail += "; " + r.scene_note;
+        const double relief = r.nearest.relief;  // In a zone, against work_clearance_m.
         rows.push_back(Row("clearance", job.point.item, arm, job.sc.tool,
-                           r.nearest.distance, "m", opt_.clearance_m,
+                           r.nearest.distance - relief, "m", opt_.clearance_m - relief,
                            r.nearest.distance >= opt_.clearance_m, detail));
       }
     }
@@ -2367,9 +2365,10 @@ std::vector<CheckRow> Checker::ApproachRows() {
         if (r.by_design && r.at_far && !r.nearest.near) {
           pair += " (by design at the work point)";
         }
+        const double relief = r.nearest.relief;  // In a zone, against work_clearance_m.
         rows.push_back(Row(
-            "approach", item, arm, job.sc.tool, r.figure, "m",
-            opt_.clearance_m, r.reached && r.figure >= opt_.clearance_m,
+            "approach", item, arm, job.sc.tool, r.figure - relief, "m", opt_.clearance_m - relief,
+            r.reached && r.figure >= opt_.clearance_m,
             Fmt("%s %s; least joint margin %.1f deg at %s; %d samples over "
                 "%.1f mm",
                 pair.c_str(), where.c_str(), r.margin_deg,

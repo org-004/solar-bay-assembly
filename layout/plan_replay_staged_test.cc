@@ -575,6 +575,17 @@ TEST_P(Schedule, PassesTheVerifier) {
   const double floor = c.plan.figures.clearance_m - VerifyOptions{}.tolerance_m;
   EXPECT_GE(r.least_clearance_m, floor);
   EXPECT_GE(r.least_arm_to_arm_m, floor);
+  // C16: the pairs in working zones are held to work_clearance_m, and only a
+  // layout with the field has any.
+  const double work = c.layout.margins.work_clearance_m;
+  if (work > 0.0) {
+    EXPECT_GE(r.least_work_clearance_m, work - VerifyOptions{}.tolerance_m);
+    std::printf("from %.1f s: least in a working zone %.4f m (%s to %s)\n", o.from_s,
+                r.least_work_clearance_m, r.least_zone.empty() ? "" : r.least_zone[0].a.c_str(),
+                r.least_zone.empty() ? "" : r.least_zone[0].b.c_str());
+  } else {
+    EXPECT_TRUE(r.least_zone.empty());
+  }
   std::printf("from %.1f s: least clearance %.4f m (%s to %s), least arm to arm %.4f m, least "
               "joint margin %.2f deg\n",
               o.from_s, r.least_clearance_m, r.least.empty() ? "" : r.least[0].a.c_str(),

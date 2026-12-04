@@ -72,6 +72,16 @@
 // configuration is free when the least distance is at least clearance_m;
 // the planner plans at clearance_m + plan_pad_m, and the schedule holds the
 // arms that far apart, so that what is verified at clearance_m has room.
+// C16 (layout/layout_parts.h, Margins): a free-air move and arm to arm are
+// outside every working zone, so with work_clearance_m all of this holds at
+// clearance_m + plan_pad_m as before; the zones are on the approach and
+// retreat legs and at the work, the checker's straight lines, which the
+// checker holds at work_clearance_m for the zone's pairs (and its approach
+// and retreat poses, where the free-air moves begin and end, at clearance_m
+// with no pair by design) and the verifier replays: a sample of a leg, of
+// the work or of a wait at the work measures the zone's pairs on their own
+// against work_clearance_m (VerifyReport::least_zone) and every other pair
+// against clearance_m.
 // `built` is the bay as it is when the move's step begins by the checker's
 // rule and, for an arm that follows another (bolts, pins), also every part
 // the leading arm may set before the move ends: all rails for a move of the
@@ -313,6 +323,9 @@ struct Closest {
   std::string a, b;        // The two things (geom names).
   std::string other_arm;   // Set when b belongs to another arm.
   bool by_design = false;  // A pair near by design at that work point.
+  // A pair in a working zone (layout/layout_parts.h, Margins): held to
+  // work_clearance_m, and `distance` is its own.
+  bool zone = false;
 };
 
 // The least distances of the cell at one instant: for every arm against the
@@ -358,6 +371,11 @@ struct VerifyReport {
   // The least distance of each pair of arms.
   std::vector<Closest> arm_pairs;
   double least_clearance_m = kSceneFar, least_arm_to_arm_m = kSceneFar;  // least.front().distance.
+  // For a layout with margins.work_clearance_m (C16), `least` holds the
+  // pairs outside working zones only, and these the pairs inside them, held
+  // to work_clearance_m; without it these stay empty and at kSceneFar.
+  std::vector<Closest> least_zone;
+  double least_work_clearance_m = kSceneFar;  // least_zone.front().distance.
   // The least joint margins over the schedule: degrees from a datasheet
   // limit, with the arm, the joint, the step and the time; five of them.
   struct JointMargin {

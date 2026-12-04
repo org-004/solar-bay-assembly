@@ -76,6 +76,7 @@ ONE_POSTURE_LAYOUTS = [
     "rover_cell_v4_m8",
     "rover_cell_v4_m10",
     "rover_cell_v5",
+    "rover_cell_v5_c16",
 ]
 
 CHECK_REPORT_FILES = [":check_report_" + n for n in ONE_POSTURE_LAYOUTS]
@@ -322,6 +323,26 @@ cc_test(
         ":layout_model",
         "//core:mj_handles",
         "@eigen",
+        "@googletest//:gtest_main",
+        "@mujoco",
+    ],
+)
+
+# C16's working zone (layout/layout_parts.h, Margins): in a zone a pair passes
+# at 15 to 50 mm, outside it the same pair fails, and a layout without
+# work_clearance_m has no zone. It runs the checker at one kind's points twice.
+cc_test(
+    name = "work_zone_test",
+    size = "large",
+    srcs = ["work_zone_test.cc"],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + [":check_report_rover_cell_v5"],
+    env = LAYOUT_ENV | CHECK_REPORT_ENV | {"PLAN_DIR": "rover_cell/plans"},
+    deps = [
+        ":layout",
+        ":layout_check",
+        ":layout_model",
+        ":layout_plan",
+        "//core:mj_handles",
         "@googletest//:gtest_main",
         "@mujoco",
     ],

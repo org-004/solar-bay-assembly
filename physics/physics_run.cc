@@ -228,14 +228,20 @@ struct PhysicsRun::Impl {
   void Measure(double t, PhysicsFigures* f) {
     WorldAt w = player->At(t);
     const std::string name = layout->arms[arm].name;
+    // A pair in a working zone (C16, layout/layout_parts.h) counts with its
+    // relief, as the checker holds it: the figure is held against
+    // clearance_m. Without work_clearance_m there is none.
+    const double relief = ZoneRelief(layout->margins);
     auto least = [&](const std::vector<Closest>& all, std::string* pair) {
       double best = kSceneFar;
       for (const Closest& c : all) {
         if (c.arm != name && c.other_arm != name) continue;
-        if (c.distance < best) {
-          best = c.distance;
+        const double d = c.zone ? c.distance + relief : c.distance;
+        if (d < best) {
+          best = d;
           if (pair != nullptr) {
-            *pair = c.a + " to " + c.b + (c.by_design ? " (near by design, but into each other)" : "");
+            *pair = c.a + " to " + c.b + (c.by_design ? " (near by design, but into each other)" : "") +
+                    (c.zone ? " (in a working zone, with its relief)" : "");
           }
         }
       }

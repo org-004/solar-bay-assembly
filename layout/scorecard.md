@@ -81,7 +81,8 @@ that a committed run in physics carried out; a plan of three bays does not dilut
 written by `//physics:run_physics`; it holds, for each step the run covered, what the run measured
 (see `physics/physics_record.h`). A step counts as carried out in physics when two things hold:
 its least clearance in physics, between the moving arm with its tool and part and everything
-else, is at least the layout's `clearance_m` (0.015 m for the flat rack layouts), and the
+else, is at least the layout's `clearance_m` (0.015 m for the flat rack layouts; a pair in a
+working zone counts with its relief, `clearance_m - work_clearance_m`, added), and the
 module the run carried ends within the gate on its rails: at most 3 mm from its place in the
 rails' plane and at most 0.15 degrees of yaw, measured from the rails as they lie. The
 figure is the planned seconds the steps that count cover, the union of their spans (two arms'
@@ -141,12 +142,13 @@ committed plan does not hold that time, so it is not known.
 
 ## The gates
 
-A layout passes when all three hold.
+A layout passes when all three hold (four with `margins.work_clearance_m`).
 
 | Gate | Figure | Limit |
 |---|---|---|
 | `check_rows_failed` | rows of `check_layout` that do not pass | at most 0 |
-| `least_clearance_m` | the least distance over the plan's schedule, from `VerifyPlan` | at least the layout's `margins.clearance_m` |
+| `least_clearance_m` | the least distance over the plan's schedule, from `VerifyPlan`; with `work_clearance_m`, of the pairs outside working zones, its pair, step and instant in the basis | at least the layout's `margins.clearance_m` |
+| `least_work_clearance_m` | only with `work_clearance_m` (C16, run 149): the least distance of the pairs inside working zones (a tool and its held part at a still workpiece and the parts directly beside it, on the approach leg, at work and on the retreat leg; `layout/layout_parts.h`, `Margins`), its pair, step and instant in the basis | at least the layout's `margins.work_clearance_m` |
 | `mass_in_transit_kg` | the measure of the same name | at most 13,608 kg (30,000 lb, the owner's limit for one container) |
 
 ## The rule of the part count

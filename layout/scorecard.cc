@@ -505,6 +505,39 @@ std::optional<Scorecard> ComputeScorecardWithReport(
                       (verify.faults.empty() ? std::string("no reason given")
                                              : verify.faults.front());
   }
+  // C16 (layout/layout_parts.h, Margins): with work_clearance_m the gate
+  // above is the pairs outside working zones, and a second gate holds the
+  // pairs inside them; each names its pair, step and instant. Without the
+  // field the card is as it was.
+  const bool zones = ZoneRelief(layout.margins) > 0.0;
+  auto where = [](const std::vector<Closest>& least) {
+    if (least.empty()) return std::string("; no pair");
+    const Closest& c = least.front();
+    return "; " + c.a + " to " + c.b + " (arm " + c.arm +
+           (c.other_arm.empty() ? std::string() : ", against arm " + c.other_arm) +
+           "), step " + std::to_string(c.step) + " at " + Num(c.t) + " s";
+  };
+  Gate work;
+  if (zones) {
+    clearance.basis = (verify.ok ? "least distance outside working zones over the "
+                                   "plan's schedule, from VerifyPlan" +
+                                       where(verify.least)
+                                 : clearance.basis);
+    work.name = "least_work_clearance_m";
+    work.limit = layout.margins.work_clearance_m;
+    work.unit = "m";
+    work.holds = ">=";
+    if (verify.ok) {
+      work.pass = verify.least_work_clearance_m >= work.limit;
+      work.figure = Round(verify.least_work_clearance_m, 4);
+      work.basis = "least distance inside working zones (a tool and its part at a "
+                   "still workpiece) over the plan's schedule, from VerifyPlan" +
+                   where(verify.least_zone);
+    } else {
+      work.pass = false;
+      work.basis = clearance.basis;
+    }
+  }
   Gate load;
   load.name = "mass_in_transit_kg";
   load.figure = mass;
@@ -514,6 +547,7 @@ std::optional<Scorecard> ComputeScorecardWithReport(
   load.pass = load.figure <= load.limit;
   load.basis = "the owner's limit for one container, 30,000 lb";
   card.gates = {rows, clearance, load};
+  if (zones) card.gates.insert(card.gates.begin() + 2, work);
   card.pass = true;
   for (const Gate& g : card.gates) card.pass = card.pass && g.pass;
   return card;

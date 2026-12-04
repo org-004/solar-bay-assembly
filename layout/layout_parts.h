@@ -62,12 +62,61 @@ struct TwoFlatRacksState {
 
 // The margins the checks and the planner keep for this layout. Never below
 // 0.010 m and 5 degrees.
+//
+// Clearance by constraint C16 (the owner, 2026-12-03). `clearance_m` holds
+// between every two objects, but for the pairs of a working zone, which are
+// held to `work_clearance_m` instead (optional; 0 when absent, and then
+// there is no zone and every pair is held to clearance_m exactly as before).
+// When present it lies in [0.010, clearance_m].
+//
+// The working zone of a work point (LayoutScene::AtWorkPoint fills
+// DesignPairs::zone; layout/layout_scene.h) is drawn so:
+//   - when: the arm on that point's approach leg, at the work, and on its
+//     retreat leg, from the work pose up to but not including the leg's far
+//     pose (the approach or retreat pose). The far pose is where the
+//     free-air move begins or ends, and that move is planned and verified at
+//     clearance_m with no pair by design, so the far pose is held to
+//     clearance_m too; the zone ends exactly where the arm's position stops
+//     being a short, straight, slow move at the workpiece (approach and
+//     retreat legs run at most 0.5 m/s along a fixed line, 0.10 to 0.40 m
+//     long). Every work point's workpiece is still then: the tube is clamped
+//     in the rover's holder, which is stopped and holding (a stage transfer
+//     and the ways start only with every arm at its wait pose), and the
+//     pallets and stocks do not move. Waits at the work pose between the
+//     locate, pin and swage of one hole are the work's.
+//   - what moves in it: the arm's tool (every box) and the part it holds.
+//     Never its links or carriage, and never another arm or what another
+//     arm holds: arm to arm is always clearance_m.
+//   - what it is against, the workpiece and the parts directly beside it:
+//       rail_take: the rails' stock;   pins_take: its magazine's stock;
+//       rail_set k: the tube and rails k-1, k+1;
+//       strap_bolt k: the tube and rails k-1, k, k+1;
+//       module_take j: the pack, every pallet module and the pallets'
+//       decks (the module is drawn out of a pack at one frame's pitch,
+//       30 mm: the module after the next is 30 mm from the one in hand);
+//       module_set m: the tube, rails m, m+1 and modules m-1, m+1;
+//       locate, pin, swage at module m: the tube, rails m, m+1 and
+//       modules m-1, m, m+1.
+//     "Directly beside" is the next part of the same row on either side: a
+//     tool working at one place of a row of parts at a 10 mm module gap and a
+//     1.1 m rail pitch cannot but pass its neighbours at less than 50 mm (the
+//     pin nose passes the next module's frame at 26 to 29 mm, runs 097 and
+//     101), and nothing further off is that near by the bay's design. The
+//     rover and its holder, the platforms, the beams, the items and every
+//     arm are outside every zone.
 struct Margins {
   double clearance_m = 0.010;
+  double work_clearance_m = 0.0;  // 0: absent, no working zone.
   double joint_margin_deg = 5.0;
   std::string reason;
   std::string basis;
 };
+
+// What a pair in a working zone is relieved of: clearance_m -
+// work_clearance_m, or 0 without the field.
+inline double ZoneRelief(const Margins& m) {
+  return m.work_clearance_m > 0.0 ? m.clearance_m - m.work_clearance_m : 0.0;
+}
 
 struct TubePlace {
   double axis_x = 0.0;
