@@ -44,7 +44,7 @@ std::string RowOf(const std::string& out, const std::string& name) {
 }
 
 TEST(ScoreLayout, PrintsEveryMeasureAndGateOfTheChosenLayout) {
-  const Result run = Score({"flat_rack_3_pin_arms"});
+  const Result run = Score({"rover_cell_v4"});
   EXPECT_EQ(run.exit_code, 0) << run.out;
   for (const char* name :
        {"cycle_s", "failures_per_bay", "physics_share", "part_count", "arms",
@@ -65,27 +65,29 @@ TEST(ScoreLayout, PrintsEveryMeasureAndGateOfTheChosenLayout) {
 }
 
 TEST(ScoreLayout, NoPlanNoScorecard) {
-  EXPECT_EQ(Score({"flat_rack_1_pin_arm"}).exit_code, 2);
+  // A layout without a committed plan.
+  EXPECT_EQ(Score({"rover_cell_first"}).exit_code, 2);
   EXPECT_EQ(Score({"no_such_layout"}).exit_code, 2);
 }
 
 TEST(ScoreLayout, AllListsEveryScoredLayout) {
   const Result run = Score({"--all"});
   EXPECT_EQ(run.exit_code, 0) << run.out;
-  EXPECT_FALSE(RowOf(run.out, "flat_rack_2_pin_arms").empty()) << run.out;
-  EXPECT_FALSE(RowOf(run.out, "flat_rack_3_pin_arms").empty()) << run.out;
+  for (const char* name : {"rover_cell_v1", "rover_cell_v2", "rover_cell_v3", "rover_cell_v4"}) {
+    EXPECT_FALSE(RowOf(run.out, name).empty()) << name << " in\n" << run.out;
+  }
   for (const char* name : {"cycle_s", "one_bay_s", "interval_s"}) {
     EXPECT_NE(run.out.find(name), std::string::npos) << name << " in\n" << run.out;
   }
 }
 
 TEST(ScoreLayout, JsonReadsBack) {
-  const Result run = Score({"flat_rack_3_pin_arms", "--json"});
+  const Result run = Score({"rover_cell_v4", "--json"});
   EXPECT_EQ(run.exit_code, 0);
   std::string error;
   const std::optional<Scorecard> card = ScorecardFromJson(run.out, &error);
   ASSERT_TRUE(card.has_value()) << error;
-  EXPECT_EQ(card->layout, "flat_rack_3_pin_arms");
+  EXPECT_EQ(card->layout, "rover_cell_v4");
   EXPECT_EQ(card->measures.size(), 10u);
   ASSERT_EQ(card->figures.size(), 2u);
   EXPECT_EQ(card->figures[0].name, "one_bay_s");

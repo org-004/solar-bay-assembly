@@ -1,5 +1,5 @@
 // The checker's report as a file (src/layout_report_file.h, run 039): the
-// report of the smallest one-posture layout, as its check_report rule in
+// report of one one-posture layout, as its check_report rule in
 // BUILD.bazel wrote it, read back equals the one CheckLayout computes here,
 // field by field, every field of CheckReport (the verifier's and the
 // scorecard's among them); a report of another version of the layout, or of
@@ -29,9 +29,9 @@
 namespace cell::layout {
 namespace {
 
-// The one-posture layout whose report is the quickest to make (R1 of run
-// 039: about 125 s, v13's and v14's about 180 s).
-constexpr char kSmallest[] = "two_flat_racks_2_pin_arms_balanced";
+// The first one-posture layout of the rover cell (v26), whose report is
+// computed here once more.
+constexpr char kSmallest[] = "rover_cell_v1";
 
 std::string LayoutDir() {
   const char* dir = std::getenv("LAYOUT_DIR");
@@ -226,8 +226,8 @@ TEST(CheckReportFile, AReportOfAnotherVersionOrLayoutIsRefused) {
   EXPECT_NE(why.find("another version"), std::string::npos) << why;
   // Another layout's report under this name.
   why.clear();
-  EXPECT_FALSE(CheckReportFromJson(text, "two_flat_racks_2_pin_arms", sha, &why).has_value());
-  EXPECT_NE(why.find("not two_flat_racks_2_pin_arms"), std::string::npos) << why;
+  EXPECT_FALSE(CheckReportFromJson(text, "rover_cell_v2", sha, &why).has_value());
+  EXPECT_NE(why.find("not rover_cell_v2"), std::string::npos) << why;
   // What the tests call refuses it too, and a layout whose file changed gets
   // no report, not a stale one.
   const std::optional<Layout> layout = LoadLayout(PathOf(kSmallest), &why);

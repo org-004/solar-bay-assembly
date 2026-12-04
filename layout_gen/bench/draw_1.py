@@ -4,7 +4,7 @@ r"""draw_1.py: writes the constraint sets of constraint-set/1, the lane-and-rove
     python3 layout_gen/bench/draw_1.py --out DIR         # the same, elsewhere
     python3 layout_gen/bench/draw_1.py --held-out SEED --out DIR   # 10 held-out sets
 
-Public sets, seed 20261203 (run 133, as draw.py does for constraint-set/0):
+Public sets, seed 20261203 (run 133):
   rv_000, rv_001    two anchors: the conditions under which rover_cell_v2 and
                     rover_cell_v2_ma2 (the portal cells that pass every row at
                     CHECKER_COMMIT) are a valid answer, read from those layouts
@@ -14,7 +14,7 @@ Public sets, seed 20261203 (run 133, as draw.py does for constraint-set/0):
   rv_021 to rv_029  9 drawn, tier tight
 Held-out sets rh_000 to rh_009 (3 loose, 4 nominal, 3 tight) are drawn by the
 same code from a seed given at scoring time and never committed (harness.py
---bench 1 --held-out-seed draws them into its run directory).
+--held-out-seed draws them into its run directory).
 
 What a set fixes and why is in schema_1.json and the README ('constraint-set/1').
 Fields are drawn in the schema's order from TIERS below with Python's

@@ -1,7 +1,9 @@
 # Transportable robot cells for tracker-bay assembly: a first study, run by an autonomous engineering organization
 
 *Preprint, not peer reviewed. 2026-12-03. Figures are from the runs and commits of this
-repository between 2026-11-19 and 2026-12-02, and each one names its source.*
+repository between 2026-11-19 and 2026-12-02, and each one names its source. The repository
+was restructured around the rover cell after this report; every path it names is as of commit
+[`e95c63d`](https://github.com/org-004/solar-bay-assembly/tree/e95c63d).*
 
 ## Abstract
 
@@ -175,11 +177,11 @@ Over 100 pictures of pallets set down up to 30 mm and 3° off, the found pose wa
 0.8 mm or 0.03° from the truth (`docs/stand-in-cell.md`). The stand-in cell's measured
 placement error is 1.95 mm, at 23.90 s per module (v04).
 
-![The pallet camera's depth image with noise, and the glass points fitted to their plane](../img/pallet_depth.png)
+![The pallet camera's depth image with noise, and the glass points fitted to their plane](img/pallet_depth.png)
 
 *Figure 1. Finding the front module through depth noise (2.2 mm rms off the plane).*
 
-![v04: whole pallets placed within tolerance in physics](../evolution/v04.gif)
+![v04: whole pallets placed within tolerance in physics](img/v04.gif)
 
 *Figure 2. The stand-in cell placing a pallet under the gate's conditions (v04).*
 
@@ -259,12 +261,12 @@ time moved as follows:
 
 Cycle time is the average bay of three planned back to back (`docs/scorecard.md`).
 
-![Cycle time of each version on the 40 ft base](../directions/one-40ft-flat-rack-cycle.svg)
+![Cycle time of each version on the 40 ft base](img/one-40ft-flat-rack-cycle.svg)
 
 *Figure 3. Planned cycle time of each 40 ft version. A lighter marker is a candidate that
 was not chosen; v06 is one bay, modelled.*
 
-![v25: three bays planned on one 40 ft flat rack](../evolution/v25.gif)
+![v25: three bays planned on one 40 ft flat rack](img/v25.gif)
 
 *Figure 4. The chosen cell, v25: one KR 210 module arm on a track and three KR 20 pin
 arms on a shared beam. The recording is a playback of the committed plan.*
@@ -305,15 +307,24 @@ three-bay plan followed on 2026-11-27, and four versions came the same day:
 | v13 | 748.38 | −70.73 | an order of work, as on the 40 ft cell |
 | v14 | 717.37 | −31.01 | faster retreats into free air |
 
-![Cycle time of each version on two 20 ft flat racks](../directions/two-20ft-flat-racks-cycle.svg)
+![Cycle time of each version on two 20 ft flat racks](img/two-20ft-flat-racks-cycle.svg)
 
 *Figure 5. Planned cycle time of each two-rack version. All four are candidates: none
 beat the 40 ft cell of the day.*
 
-![The two-rack cell with two pin arms, finished bay at the last stage](../img/two_flat_racks_2_pin_arms.png)
+![The two-rack cell with two pin arms, finished bay at the last stage](img/two_flat_racks_2_pin_arms.png)
 
 *Figure 6. The two-rack cell (v11's layout). The tube is worked in three stages, so every
 bay pays two 30 s transfers that the 40 ft cell does not.*
+
+![v14 completing a module: module 0 taken, set, pinned and swaged](img/two_racks_module.gif)
+
+*Figure 7. v14, the fastest two-rack version, completing one module: bay 0 from 100 s to
+186 s of its committed plan, played 4 times faster. The module arm takes module 0 at
+105.5 s and sets it by 125.5 s; pin arm A locates and pins its four holes (133.0 to
+161.0 s) and swages them (to 184.6 s), while the module arm goes on to set modules 1 and 2.
+Rendered from `plans/two_flat_racks_2_pin_arms_balanced_ordered_fast_retreat.json` at
+`e59d17b` with `tools/video/play_gif.sh`.*
 
 The two-rack cell never became the chosen direction. At v14 it was still 1.29 times the
 40 ft cell of the time (v10, 554.55 s). The 40 ft levers were cheaper, so the slots went
@@ -499,6 +510,9 @@ Read 2026-12-03. Company figures are the companies' own claims.
 21. Jinko Solar, JKM610-635N-66HL4M datasheet. https://www.jinkosolar.com/uploads/JKM610-635N-66HL4M-(V)-F2-EN.pdf
 
 ## Appendix: where everything is
+
+As of commit [`e95c63d`](https://github.com/org-004/solar-bay-assembly/tree/e95c63d), the
+last commit before the restructuring:
 
 | What | Where |
 |---|---|

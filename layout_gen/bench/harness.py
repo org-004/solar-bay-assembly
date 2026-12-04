@@ -2,17 +2,20 @@ r"""harness.py: scores a layout generator on constraint sets (layout_gen/bench/R
 
     python3 layout_gen/bench/harness.py run --generator 'CMD {set} {out}' \
         --sets public|anchors|drawn|none|SET.json ... [--held-out-seed N] --out RUN_DIR
-    python3 layout_gen/bench/harness.py survey --out RUN_DIR      # R7: drawn sets
-                                                                  # against the 7 layouts
-    --bench 1 (either command): constraint-set/1, the lane-and-rover form (run
-    133): the keywords name sets_1/, held-out sets come from draw_1.py, and the
-    survey reads the rover layouts (survey_1.py adds the moves each set needs).
+    python3 layout_gen/bench/harness.py survey --out RUN_DIR      # drawn sets against
+                                                                  # the rover layouts
+
+The benchmark is constraint-set/1, the lane-and-rover form (run 133): the
+keywords name sets_1/, held-out sets come from draw_1.py, and the survey reads
+layouts/rover_cell_*.json (survey_1.py adds the moves each set needs).
+--bench 1 is accepted, and changes nothing, so that older commands still run;
+constraint-set/0 (the two-rack form) was retired on 2026-12-03.
 
 run, for each set: runs the generator once (its command with {set} the set's
 file and {out} an empty directory for it), under a cap of 20 min wall; reads
 {out}/layout.json and the sidecar {out}/generator.json ("dollars",
 "checker_calls"); compares every field the set fixes with the layout
-(conform.py); renames the layout bench_<set id> and writes it alone into a
+(conform_rover.py); renames the layout bench_<set id> and writes it alone into a
 fresh layouts directory; checks it with check_layout built from a clean
 checkout (git archive) of the commit the set pins; then judges the set's own
 limits on the report and writes one row to RUN_DIR/results.csv (COLUMNS).
@@ -35,7 +38,6 @@ import time
 
 import conform
 import conform_rover
-import draw
 import draw_1
 import schema
 
@@ -52,15 +54,6 @@ COLUMNS = ["set", "group", "tier", "generator_commit", "checker_commit", "checke
 def _git(repo, *args):
     return subprocess.run(["git", "-C", repo, *args], check=True, stdout=subprocess.PIPE,
                           stderr=subprocess.PIPE, text=True).stdout.strip()
-
-
-BENCHES = {0: draw, 1: draw_1}
-
-
-def draw_for(cs_or_id):
-    """draw (constraint-set/0) or draw_1 (/1), from a set or its id."""
-    sid = cs_or_id["id"] if isinstance(cs_or_id, dict) else cs_or_id
-    return draw_1 if sid.split("_")[0] in (draw_1.PREFIX, draw_1.HELD_OUT_PREFIX) else draw
 
 
 def sha256_of(path):
@@ -206,10 +199,6 @@ def _num(v, fmt):
     return "" if v is None else fmt % v
 
 
-# Held-out ids of either benchmark: /0's ho_ (draw.py), /1's rh_ (draw_1.py, run 150).
-HELD_OUT_PREFIXES = ("ho_", draw_1.HELD_OUT_PREFIX + "_")
-
-
 def score_set(cs, set_path, generator, run_dir, checker, gen_commit, cwd, cap_s=CAP_S,
               witnesses=None):
     """Runs and judges one set; returns its CSV row as a dict."""
@@ -219,8 +208,8 @@ def score_set(cs, set_path, generator, run_dir, checker, gen_commit, cwd, cap_s=
     shutil.rmtree(work, ignore_errors=True)
     out_dir = os.path.join(work, "gen")
     row = {c: "" for c in COLUMNS}
-    row.update({"set": sid, "group": "held-out" if sid.startswith(HELD_OUT_PREFIXES) else "public",
-                "tier": draw_for(sid).tier_of(sid), "generator_commit": gen_commit,
+    row.update({"set": sid, "group": "held-out" if sid.startswith(draw_1.HELD_OUT_PREFIX + "_") else "public",
+                "tier": draw_1.tier_of(sid), "generator_commit": gen_commit,
                 "checker_commit": commit, "checker_build": checker.label(commit)})
     why = []
     wall, cpu, timed_out, code = run_generator(generator, set_path, out_dir, cwd, cap_s)
@@ -243,7 +232,7 @@ def score_set(cs, set_path, generator, run_dir, checker, gen_commit, cwd, cap_s=
         except (OSError, ValueError) as e:
             why.append("layout: none (generator exit %s, %s)" % (code, type(e).__name__))
     if layout is not None:
-        why += conform_rover.module_for(cs).differences(cs, layout) + conform.tool_differences(layout)
+        why += conform_rover.differences(cs, layout) + conform.tool_differences(layout)
     if layout is not None and not why:
         name = "bench_" + sid
         layout["name"] = name
@@ -290,33 +279,30 @@ def judge_report(cs, report_path, exit_code, err, name, sha, row, witnesses):
         w = witnesses.get(cs["id"], {}).get("bay_time_s")
         if w:
             row["witness_ratio"] = "%.4f" % (float(row["bay_time_s"]) / w)
-    why += conform_rover.module_for(cs).report_differences(cs, report)
+    why += conform_rover.report_differences(cs, report)
     return why
 
 
 # ------------------------------------------------------------------ commands
 
-def load_sets(names, held_out_seed, run_dir, bench=0):
-    """(set, path) pairs: keywords public, anchors, drawn, none (no public
-    set: the held-out sets alone, run 113), or set files; then the held-out
-    sets of the seed, drawn into RUN_DIR/held_out_sets. The keywords and the
-    held-out draw are of the benchmark `bench` (0 or 1)."""
-    d_mod = BENCHES[bench]
-    prefix = getattr(d_mod, "PREFIX", "cs")
+def load_sets(names, held_out_seed, run_dir):
+    """(set, path) pairs: keywords public, anchors, drawn (of sets_1/), none
+    (no public set: the held-out sets alone, run 113), or set files; then the
+    held-out sets of the seed, drawn by draw_1.py into RUN_DIR/held_out_sets."""
     paths = []
     for n in names:
         if n == "none":
             continue
         if n in ("public", "anchors", "drawn"):
-            every = sorted(glob.glob(os.path.join(d_mod.SETS_DIR, prefix + "_*.json")))
-            k = len(d_mod.ANCHORS)
+            every = sorted(glob.glob(os.path.join(draw_1.SETS_DIR, draw_1.PREFIX + "_*.json")))
+            k = len(draw_1.ANCHORS)
             paths += {"public": every, "anchors": every[:k], "drawn": every[k:]}[n]
         else:
             paths.append(n)
     if held_out_seed is not None:
         d = os.path.join(run_dir, "held_out_sets")
-        d_mod.write(d_mod.held_out_sets(held_out_seed), d)
-        paths += sorted(glob.glob(os.path.join(d, getattr(d_mod, "HELD_OUT_PREFIX", "ho") + "_*.json")))
+        draw_1.write(draw_1.held_out_sets(held_out_seed), d)
+        paths += sorted(glob.glob(os.path.join(d, draw_1.HELD_OUT_PREFIX + "_*.json")))
     out, bad = [], []
     for p in paths:
         with open(p, encoding="utf-8") as f:
@@ -325,18 +311,15 @@ def load_sets(names, held_out_seed, run_dir, bench=0):
         bad += ["%s: %s" % (p, x) for x in problems]
         out.append((cs, p))
     if bad:
-        raise SystemExit("harness.py: sets that do not match constraint-set/%d (or the schema they "
-                         "name):\n%s" % (bench, "\n".join(bad)))
+        raise SystemExit("harness.py: sets that do not match constraint-set/1:\n%s"
+                         % "\n".join(bad))
     return out
 
 
 def load_witnesses():
-    """The witnesses of both benchmarks by set id (their ids differ)."""
-    out = {}
-    for name in ("witnesses.json", "witnesses_1.json"):
-        with open(os.path.join(HERE, name), encoding="utf-8") as f:
-            out.update(json.load(f)["sets"])
-    return out
+    """The anchors' witnesses by set id (witnesses_1.json)."""
+    with open(draw_1.WITNESSES, encoding="utf-8") as f:
+        return json.load(f)["sets"]
 
 
 def make_checker(a):
@@ -362,7 +345,7 @@ def write_rows(path, rows):
 
 def cmd_run(a):
     os.makedirs(a.out, exist_ok=True)
-    sets = load_sets(a.sets, a.held_out_seed, a.out, a.bench)
+    sets = load_sets(a.sets, a.held_out_seed, a.out)
     checker = make_checker(a)
     gen_commit = a.generator_commit or generator_commit(a.repo)
     witnesses = load_witnesses()
@@ -380,20 +363,18 @@ def cmd_run(a):
 
 
 def cmd_survey(a):
-    """R7: for each drawn set, which of the existing two-rack layouts conform,
+    """R7: for each drawn set, which of the existing rover layouts conform,
     and of those, which pass the checker at the set's commit (renamed)."""
     os.makedirs(a.out, exist_ok=True)
-    sets = load_sets(a.sets or ["drawn"], None, a.out, a.bench)
+    sets = load_sets(a.sets or ["drawn"], None, a.out)
     checker = make_checker(a)
-    form = "rover_cell_*.json" if a.bench == 1 else "two_flat_racks_*.json"
     names = sorted(os.path.basename(p)[:-5] for p in
-                   glob.glob(os.path.join(a.repo, "layouts", form)))
-    layouts = {n: draw.load_layout(a.repo, n) for n in names}
+                   glob.glob(os.path.join(a.repo, "layouts", "rover_cell_*.json")))
+    layouts = {n: draw_1.load_layout(a.repo, n) for n in names}
     reports = {}
     lines = ["set\ttier\tconforming\tvalid"]
     for cs, _ in sets:
-        conforming = [n for n in names
-                      if not conform_rover.module_for(cs).differences(cs, layouts[n])]
+        conforming = [n for n in names if not conform_rover.differences(cs, layouts[n])]
         valid = []
         for n in conforming:
             key = (n, cs["checker"]["commit"])
@@ -412,7 +393,7 @@ def cmd_survey(a):
             row = {}
             if not judge_report(cs, rp, code, err, "bench_survey", sha, row, {}):
                 valid.append(n)
-        lines.append("%s\t%s\t%s\t%s" % (cs["id"], draw_for(cs).tier_of(cs["id"]),
+        lines.append("%s\t%s\t%s\t%s" % (cs["id"], draw_1.tier_of(cs["id"]),
                                          ",".join(conforming) or "-", ",".join(valid) or "-"))
     text = "\n".join(lines) + "\n"
     with open(os.path.join(a.out, "survey.tsv"), "w", encoding="utf-8") as f:
@@ -432,8 +413,8 @@ def main(argv):
         p.add_argument("--cache", default=os.path.expanduser("~/.cache/layout_gen_bench"),
                        help="where clean checkouts of checker commits are built")
         p.add_argument("--bazel", default="bazel")
-        p.add_argument("--bench", type=int, choices=sorted(BENCHES), default=0,
-                       help="1: constraint-set/1 (sets_1/, draw_1.py, the rover layouts)")
+        p.add_argument("--bench", type=int, choices=[1], default=1,
+                       help="constraint-set/1, the only benchmark; accepted for older commands")
         p.add_argument("--checker-build", choices=["clean", "tree"], default="clean",
                        help="tree: the dead end's fallback, the repository's own build")
         p.add_argument("--checker-command", default=None,

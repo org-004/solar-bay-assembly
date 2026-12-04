@@ -45,8 +45,8 @@ a move not built (modules -X in three, alone in `rh_004`, `rh_006`, `rh_008`).
 The 2 anchors and 9 loose public sets and the 3 loose held-out sets pass every row (1,001 on
 v2, 1,015 on v2_ma2; check 220 to 336 s each); the generator takes 0.1 s or less and writes no
 layout for the 19 nominal and tight public sets and the 7 held-out ones: each still lacks a
-move not shown (the lane above 3.8 m in 16 of the 19 public ones). `score.py` labels the
-held-out run "public": `harness.py` counts only `ho_` ids as held-out, not `/1`'s `rh_`.
+move not shown (the lane above 3.8 m in 16 of the 19 public ones). Until 2026-12-03
+`score.py` labelled the held-out run "public" (the harness then knew only `/0`'s `ho_` ids).
 
 ## What it does
 

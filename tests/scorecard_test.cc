@@ -105,35 +105,8 @@ std::optional<Scorecard> Compute(const std::string& name) {
   return cache[name] = ComputeUncached(name);
 }
 
-// The committed plans that have a scorecard. A card is of three bays; a plan of
-// one bay (run 034's all-KUKA 40 ft layout, run 041's, run 042's, run 044's, run
-// 045's, run 047's and run 059's, whose three bays and cards are a later spec's)
-// is replayed by tests/plan_replay_test.cc and has none yet. Run 073's
-// layout with borrowed_after has three bays but is not a version, so it has
-// no card either; tests/borrowed_last_test.cc replays it. Run 075's
-// _borrowed_early is v25 since run 077 and has its card.
-std::vector<std::string> PlanNames() {
-  static constexpr const char* kRailMagEarly =
-      "flat_rack_3_kr20_pin_arms_shared_ordered_fast_retreat_ma_split_paths_torque_clear_out_infeed_"
-      "rail_mag_early";
-  static constexpr const char* kBorrowed =
-      "flat_rack_3_kr20_pin_arms_shared_ordered_fast_retreat_ma_split_paths_torque_clear_out_infeed_"
-      "rail_mag_early_next_fill_pallet_near_borrowed";
-  static const std::set<std::string> kOneBay = {
-      "flat_rack_1_kr20_pin_arm_ordered",
-      "flat_rack_3_kr20_pin_arms_shared_ordered_fast_retreat_ma",
-      "flat_rack_3_kr20_pin_arms_shared_ordered_fast_retreat_ma_split",
-      "flat_rack_3_kr20_pin_arms_shared_ordered_fast_paths",
-      "flat_rack_3_kr20_pin_arms_shared_ordered_fast_retreat_torque",
-      "flat_rack_3_kr20_pin_arms_shared_ordered_fast_retreat_ma_split_torque",
-      kRailMagEarly,
-      kBorrowed};
-  std::vector<std::string> out;
-  for (const std::string& name : ListLayouts(Dir("PLAN_DIR", "plans"))) {
-    if (kOneBay.count(name) == 0) out.push_back(name);
-  }
-  return out;
-}
+// The committed plans, every one of three bays and with its scorecard.
+std::vector<std::string> PlanNames() { return ListLayouts(Dir("PLAN_DIR", "plans")); }
 
 StepTime Step(const std::string& what) {
   StepTime s;
@@ -142,8 +115,7 @@ StepTime Step(const std::string& what) {
 }
 
 // One test per committed plan, so that the test's shards share the cards
-// out: the two-rack layouts with one posture per module take minutes each
-// (their checker reports). The parameter is the plan's index in PlanNames()
+// out. The parameter is the plan's index in PlanNames()
 // (::testing::ValuesIn over strings makes GCC 14.2 crash).
 class CommittedFile : public ::testing::TestWithParam<int> {};
 
@@ -273,7 +245,7 @@ TEST(Scorecard, OperationKindsOfSteps) {
 }
 
 TEST(Scorecard, AnUnknownStepIsAnErrorThatNamesIt) {
-  const std::optional<Inputs> in = Read("flat_rack_3_pin_arms");
+  const std::optional<Inputs> in = Read("rover_cell_v4");
   ASSERT_TRUE(in.has_value());
   Plan plan = in->plan;
   StepTime odd = Step("juggle 3");
@@ -286,9 +258,9 @@ TEST(Scorecard, AnUnknownStepIsAnErrorThatNamesIt) {
 }
 
 TEST(Scorecard, TheChosenLayoutsCard) {
-  const std::optional<Inputs> in = Read("flat_rack_3_pin_arms");
+  const std::optional<Inputs> in = Read("rover_cell_v4");
   ASSERT_TRUE(in.has_value());
-  const std::optional<Scorecard> card = Compute("flat_rack_3_pin_arms");
+  const std::optional<Scorecard> card = Compute("rover_cell_v4");
   ASSERT_TRUE(card.has_value());
   auto value = [&](const std::string& name) {
     const Measure* m = FindMeasure(*card, name);
@@ -296,13 +268,13 @@ TEST(Scorecard, TheChosenLayoutsCard) {
     return m != nullptr ? m->value : std::nullopt;
   };
   ASSERT_EQ(card->measures.size(), 10u);
-  EXPECT_EQ(value("arms"), 4.0);
-  // One bay is v09's bay as it was planned before the plans held three.
+  EXPECT_EQ(value("arms"), 5.0);
+  // One bay is bay 0 of v29's committed plan, its bay_planned_s.
   ASSERT_EQ(card->figures.size(), 2u);
   EXPECT_EQ(card->figures[0].name, "one_bay_s");
-  EXPECT_EQ(card->figures[0].value, 644.284416);
+  EXPECT_EQ(card->figures[0].value, 536.72865);
   EXPECT_EQ(card->figures[1].name, "interval_s");
-  EXPECT_LT(value("cycle_s"), 644.284416);
+  EXPECT_LT(value("cycle_s"), 536.72865);
   EXPECT_EQ(value("physics_share"), 0.0);
   EXPECT_FALSE(value("placement_mm").has_value());
   EXPECT_FALSE(value("input_tolerance").has_value());
@@ -314,8 +286,10 @@ TEST(Scorecard, TheChosenLayoutsCard) {
   EXPECT_TRUE(card->pass);
   const std::optional<double> mass = value("mass_in_transit_kg");
   ASSERT_TRUE(mass.has_value());
-  EXPECT_LE(*mass, 3429.3);
-  EXPECT_NEAR(*mass, 3426.3, 0.05);
+  // Within the gate's limit, the owner's for one container (30,000 lb), and
+  // v29's figure as score_layout computes it.
+  EXPECT_LE(*mass, 13608.0);
+  EXPECT_NEAR(*mass, 6260.0, 0.05);
   double sum = 0.0;
   for (const MassPart& p : card->mass_in_transit) {
     sum += p.mass_kg;
@@ -333,7 +307,7 @@ TEST(Scorecard, TheChosenLayoutsCard) {
     EXPECT_NE(p.component, "stocks inside");
   }
   EXPECT_NEAR(sum, *mass, 0.05);
-  ASSERT_EQ(card->mass_left_out.size(), 3u);
+  ASSERT_EQ(card->mass_left_out.size(), 2u);
   for (const MassLeftOut& p : card->mass_left_out) {
     EXPECT_EQ(p.part.component, "stocks inside");
     EXPECT_FALSE(p.why.empty());
@@ -341,7 +315,7 @@ TEST(Scorecard, TheChosenLayoutsCard) {
 }
 
 TEST(Scorecard, CountingRulesOnTheChosenLayout) {
-  const std::optional<Inputs> in = Read("flat_rack_3_pin_arms");
+  const std::optional<Inputs> in = Read("rover_cell_v4");
   ASSERT_TRUE(in.has_value());
   auto count = [](const std::vector<Count>& counts, const std::string& kind) {
     for (const Count& c : counts) {
@@ -350,19 +324,21 @@ TEST(Scorecard, CountingRulesOnTheChosenLayout) {
     return -1;
   };
   const std::vector<Count> parts = PartCount(in->layout);
-  EXPECT_EQ(count(parts, "arm"), 4);
+  EXPECT_EQ(count(parts, "arm"), 5);
   EXPECT_EQ(count(parts, "holder_stand"), count(parts, "holder_grip"));
   EXPECT_EQ(count(parts, "holder_end_unit"), 1);
-  EXPECT_EQ(count(parts, "item"), 3);
-  EXPECT_EQ(count(parts, "pin_magazine"), 6);
+  EXPECT_EQ(count(parts, "item"), 2);
+  EXPECT_EQ(count(parts, "pin_magazine"), 4);
   const std::vector<Count> axes = DrivenAxes(in->layout);
-  EXPECT_EQ(count(axes, "arm_joint"), 24);
+  EXPECT_EQ(count(axes, "arm_joint"), 30);
   EXPECT_EQ(count(axes, "holder_angle_pin"), 1);
 }
 
+// v28 (rover_cell_v3, four arms) and v29 (rover_cell_v4, the same cell with
+// a second module arm).
 TEST(Scorecard, FewerArmsLessEverything) {
-  const std::optional<Scorecard> two = Compute("flat_rack_2_pin_arms");
-  const std::optional<Scorecard> three = Compute("flat_rack_3_pin_arms");
+  const std::optional<Scorecard> two = Compute("rover_cell_v3");
+  const std::optional<Scorecard> three = Compute("rover_cell_v4");
   ASSERT_TRUE(two.has_value());
   ASSERT_TRUE(three.has_value());
   auto value = [](const Scorecard& card, const char* name) {
@@ -379,7 +355,7 @@ TEST(Scorecard, FewerArmsLessEverything) {
 }
 
 TEST(Scorecard, JsonRoundTrips) {
-  const std::optional<Scorecard> card = Compute("flat_rack_3_pin_arms");
+  const std::optional<Scorecard> card = Compute("rover_cell_v4");
   ASSERT_TRUE(card.has_value());
   const std::string text = ScorecardToJson(*card);
   std::string error;

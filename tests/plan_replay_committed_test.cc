@@ -2,11 +2,14 @@
 // anything (R20), broken and tampered with in ways the verifier must find,
 // and, once it is a plan of several bays (src/layout_bays.h), doctored
 // between its bays. The tests fail until plans/<chosen>.json exists for a
-// chosen layout on the flat rack: passing only with a real plan is what they
+// chosen layout of the rover cell: passing only with a real plan is what they
 // are for. The chosen layout is the one versions/versions.json names
 // (src/layout.h, ChosenLayout). The tests of the bays are skipped while the
 // committed plan has one bay. The replay's pieces are
-// tests/plan_replay_test.cc's.
+// tests/plan_replay_test.cc's. The checker's report the verifier needs is
+// read once from the file the layout's check_report rule in BUILD.bazel made
+// (src/layout_report_file.h, run 039), as VerifyPlan would compute it; only
+// the plan made for another version of the layout goes to VerifyPlan itself.
 
 #include <algorithm>
 #include <cstdio>
@@ -23,6 +26,8 @@
 #include "src/layout_check.h"
 #include "src/layout_model.h"
 #include "src/layout_plan.h"
+#include "src/layout_plan_stages.h"
+#include "src/layout_report_file.h"
 
 namespace cell::layout {
 namespace {
@@ -51,6 +56,7 @@ struct Committed {
   Layout layout;
   std::string layout_path, plan_path, text, sha256;
   Plan plan;
+  CheckReport report;  // The checker's, which VerifyPlan would compute.
 };
 
 const Committed& TheCommitted() {
@@ -68,9 +74,9 @@ const Committed& TheCommitted() {
       return c;
     }
     c->layout = *l;
-    if (c->layout.base != "flat_rack") {
+    if (c->layout.base != "rover_lane") {
       c->error = "the chosen layout, " + c->layout.name +
-                 ", is not on the flat rack: no plan of it is replayed";
+                 ", is not of the rover cell: no plan of it is replayed";
       return c;
     }
     c->layout_path = LayoutDir() + "/" + c->layout.name + ".json";
@@ -89,6 +95,13 @@ const Committed& TheCommitted() {
     }
     c->plan = *p;
     c->sha256 = Sha256OfFile(c->layout_path);
+    std::optional<CheckReport> report =
+        CheckReportOf(c->layout, c->sha256, ModelPaths::FromEnvironment(), ReportDir(), &why);
+    if (!report) {
+      c->error = "no checker report of " + c->layout.name + ": " + why;
+      return c;
+    }
+    c->report = *report;
     return c;
   }();
   return *c;
@@ -112,6 +125,11 @@ bool AnyFault(const VerifyReport& r, const std::vector<std::string>& words) {
   return false;
 }
 
+// VerifyPlan of the plan `p`, with the committed layout's checker report.
+VerifyReport Verify(const Committed& c, const Plan& p, const VerifyOptions& o = {}) {
+  return VerifyPlanWithReport(c.layout, ModelPaths::FromEnvironment(), p, c.sha256, c.report, o);
+}
+
 #define NEED_COMMITTED(c)                                                       \
   const Committed& c = TheCommitted();                                          \
   if (!c.error.empty()) FAIL() << c.error;
@@ -119,7 +137,7 @@ bool AnyFault(const VerifyReport& r, const std::vector<std::string>& words) {
 TEST(Committed, PassesTheVerifier) {
   NEED_COMMITTED(c);
   const VerifyReport r =
-      VerifyPlan(c.layout, ModelPaths::FromEnvironment(), c.plan, c.sha256);
+      Verify(c, c.plan);
   EXPECT_TRUE(r.ok) << r.faults.size() << " faults:\n" << Faults(r);
   EXPECT_TRUE(r.faults.empty());
   const double floor = c.plan.figures.clearance_m - VerifyOptions{}.tolerance_m;
@@ -164,7 +182,7 @@ TEST(Committed, HoldsItsClearanceBetweenItsSamples) {
     if (any) ++below;
   };
   const VerifyReport r =
-      VerifyPlan(c.layout, ModelPaths::FromEnvironment(), c.plan, c.sha256, o);
+      Verify(c, c.plan, o);
   std::printf("at %g s: %ld samples, %ld below %.3f m; least %.6f m at step %d, t %.3f: %s to %s\n",
               kReferenceS, samples, below, clearance, least.distance, least.step, least.t,
               least.a.c_str(), least.b.c_str());
@@ -239,7 +257,7 @@ TEST(Committed, BreakagesAreFound) {
       std::vector<Config>& path = p.arms[ma].segments[moves[m]].path;
       const size_t k = path.size() >= 3 ? path.size() / 2 : path.size() - 1;
       path[k][1] += 0.3;
-      const VerifyReport r = VerifyPlan(c.layout, paths, p, c.sha256, Quick(true));
+      const VerifyReport r = Verify(c, p, Quick(true));
       found = AnyFault(r, {"arm " + arm, "not free"}) || AnyFault(r, {"arm " + arm, "outside"}) ||
               (k + 1 == path.size() && AnyFault(r, {"arm " + arm, "move ends"}));
       faults += Faults(r);
@@ -255,7 +273,7 @@ TEST(Committed, BreakagesAreFound) {
     }
     ASSERT_GE(g, 0);
     p.arms[ma].segments[g].t1 -= 1.0;
-    const VerifyReport r = VerifyPlan(c.layout, paths, p, c.sha256, Quick(false));
+    const VerifyReport r = Verify(c, p, Quick(false));
     EXPECT_FALSE(r.ok);
     EXPECT_TRUE(AnyFault(r, {"arm " + arm, "gap"})) << Faults(r);
   }
@@ -315,7 +333,7 @@ TEST(Committed, BreakagesAreFound) {
       ++last;
     }
     if (last < static_cast<int>(bs.size())) bs[last].t0 -= shift;
-    const VerifyReport r = VerifyPlan(c.layout, paths, p, c.sha256, Quick(false));
+    const VerifyReport r = Verify(c, p, Quick(false));
     EXPECT_FALSE(r.ok);
     EXPECT_TRUE(AnyFault(r, {bolt->what, "rail " + std::to_string(rail) + "'s set has ended"}))
         << Faults(r);
@@ -329,7 +347,7 @@ TEST(Committed, BreakagesAreFound) {
     }
     ASSERT_GE(g, 0);
     p.arms[ma].segments[g].path.back()[0] += 0.05;
-    const VerifyReport r = VerifyPlan(c.layout, paths, p, c.sha256, Quick(false));
+    const VerifyReport r = Verify(c, p, Quick(false));
     EXPECT_FALSE(r.ok);
     EXPECT_TRUE(AnyFault(r, {"arm " + arm, "move ends", "off"})) << Faults(r);
   }
@@ -342,7 +360,7 @@ TEST(Committed, BreakagesAreFound) {
     }
     ASSERT_GE(g, 0);
     p.arms[ma].segments[g].held = "";
-    const VerifyReport r = VerifyPlan(c.layout, paths, p, c.sha256, Quick(false));
+    const VerifyReport r = Verify(c, p, Quick(false));
     EXPECT_FALSE(r.ok);
     EXPECT_TRUE(AnyFault(r, {"arm " + arm, "holding \"\"", "holding \"module\""})) << Faults(r);
   }
@@ -360,7 +378,7 @@ TEST(Committed, BreakagesAreFound) {
     }
     ASSERT_GE(g, 0);
     p.arms[pa].segments[g].reason = "";
-    const VerifyReport r = VerifyPlan(c.layout, paths, p, c.sha256, Quick(false));
+    const VerifyReport r = Verify(c, p, Quick(false));
     EXPECT_FALSE(r.ok);
     EXPECT_TRUE(AnyFault(r, {"arm " + p.arms[pa].name, "wait with no reason"})) << Faults(r);
   }
@@ -388,7 +406,7 @@ TEST(Committed, TamperingIsFound) {
     Plan p = c.plan;
     p.figures.sample_s = 10.0;
     p.figures.edge_resolution = 5.0;
-    const VerifyReport r = VerifyPlan(c.layout, paths, p, c.sha256, Quick(false));
+    const VerifyReport r = Verify(c, p, Quick(false));
     EXPECT_TRUE(AnyFault(r, {"figure sample_s is 10"})) << Faults(r);
     EXPECT_TRUE(AnyFault(r, {"figure edge_resolution is 5"})) << Faults(r);
   }
@@ -401,7 +419,7 @@ TEST(Committed, TamperingIsFound) {
     }
     ASSERT_GE(g, 0);
     p.arms[ma].segments[g].built = Built{};
-    const VerifyReport r = VerifyPlan(c.layout, paths, p, c.sha256, Quick(false));
+    const VerifyReport r = Verify(c, p, Quick(false));
     EXPECT_TRUE(AnyFault(r, {"arm " + arm, "its move", "planned in a bay without"})) << Faults(r);
   }
   {
@@ -414,7 +432,7 @@ TEST(Committed, TamperingIsFound) {
     ASSERT_GE(g, 0);
     std::vector<Config>& path = p.arms[ma].segments[g].path;
     path[path.size() / 2][1] += 0.05;
-    const VerifyReport r = VerifyPlan(c.layout, paths, p, c.sha256, Quick(false));
+    const VerifyReport r = Verify(c, p, Quick(false));
     EXPECT_TRUE(AnyFault(r, {"arm " + arm, "its approach", "at sample"})) << Faults(r);
   }
   {
@@ -431,7 +449,7 @@ TEST(Committed, TamperingIsFound) {
     ASSERT_GE(g, 0);
     ps[g].path[0] = ps[g + 1].path[1];
     ps[g + 1].path[0] = ps[g + 1].path[1];
-    const VerifyReport r = VerifyPlan(c.layout, paths, p, c.sha256, Quick(false));
+    const VerifyReport r = Verify(c, p, Quick(false));
     EXPECT_TRUE(AnyFault(r, {"arm " + arm, "its wait", "stands neither"})) << Faults(r);
   }
   // R22 along the schedule, in a short stretch of it.
@@ -467,7 +485,7 @@ TEST(Committed, TamperingIsFound) {
     o.schedule = true;
     o.from_s = wait.t0;
     o.to_s = std::min(wait.t1, wait.t0 + 1.0);
-    const VerifyReport r = VerifyPlan(c.layout, paths, p, c.sha256, o);
+    const VerifyReport r = Verify(c, p, o);
     const std::string name = p.arms[pa].name;
     EXPECT_TRUE(AnyFault(r, {"(step " + std::to_string(wait.step) + ") arm " + name, " to ",
                              "below"}))
@@ -504,7 +522,7 @@ TEST(Committed, TamperingIsFound) {
     o.schedule = true;
     o.from_s = t;
     o.to_s = t + 0.2;
-    const VerifyReport r = VerifyPlan(c.layout, paths, p, c.sha256, o);
+    const VerifyReport r = Verify(c, p, o);
     const StepTime* sa = StepOf(p, a);
     EXPECT_TRUE(AnyFault(r, {"before step " + std::to_string(a) + " (" + sa->what +
                              ") has ended"}))
@@ -523,11 +541,9 @@ BayEvent* EventOf(Plan& p, int bay, const std::string& kind) {
   return nullptr;
 }
 
-// Where the ways share their zone, bay 1's tube comes in once bay 0's bay out
-// has ended, so a tube_in moved 10 s earlier starts before it ends. Where they
-// do not (an infeed unit of its own, v21 since run 054), the committed tube_in
-// already overlaps bay 0's bay out and starts when the holder is empty, so the
-// same move starts it before the holder is empty.
+// One rover takes both ways, which share their zone: bay 1's tube comes in
+// once bay 0's bay out has ended, so a tube_in moved 10 s earlier starts
+// before it ends.
 TEST(Bays, TheNextTubeBeforeTheBayIsOutIsFound) {
   const Committed& c = TheCommitted();
   ASSERT_TRUE(c.error.empty()) << c.error;
@@ -537,25 +553,15 @@ TEST(Bays, TheNextTubeBeforeTheBayIsOutIsFound) {
   const BayEvent* out = EventOf(p, 0, "bay_out");
   ASSERT_NE(in, nullptr);
   ASSERT_NE(out, nullptr);
-  const bool overlapped = in->t0 < out->t1;
   in->t0 -= 10.0;
   in->t1 -= 10.0;
-  const VerifyReport r = VerifyPlan(c.layout, ModelPaths::FromEnvironment(), p, c.sha256,
-                                    Quick(false));
-  if (overlapped) {
-    EXPECT_TRUE(AnyFault(r, {"bay 1: tube_in starts", "before the holder is empty"}))
-        << Faults(r);
-  } else {
-    EXPECT_TRUE(AnyFault(r, {"bay 1: tube_in starts", "before bay 0's bay_out ends"}))
-        << Faults(r);
-  }
+  const VerifyReport r = Verify(c, p, Quick(false));
+  EXPECT_TRUE(AnyFault(r, {"bay 1: tube_in starts", "before bay 0's bay_out ends"}))
+      << Faults(r);
 }
 
-// Without bay_out_when_clear every arm stands at its wait pose through bay
-// out, so an arm moved off it is found. With it (src/layout_clear_out.h, v20
-// since run 052) an arm may be off its wait pose while it keeps the clearance
-// from the bay going out, so the arm is put back at its last work in the bay
-// instead, and the verifier's clear-out test finds it too close.
+// Every arm stands at its wait pose through bay out, so an arm moved off it
+// is found.
 TEST(Bays, AnArmOffItsWaitPoseDuringABayOutIsFound) {
   const Committed& c = TheCommitted();
   ASSERT_TRUE(c.error.empty()) << c.error;
@@ -567,40 +573,17 @@ TEST(Bays, AnArmOffItsWaitPoseDuringABayOutIsFound) {
   ASSERT_NE(release, nullptr);
   const double mid = 0.5 * (out->t0 + out->t1);
   ArmPlan& a = p.arms.back();
-  const bool clear_out = c.layout.bay_out_when_clear;
-  // The arm's configuration at its last work in bay 0 before the release.
-  Config in_bay{};
-  bool worked = false;
-  for (const Segment& g : a.segments) {
-    if (g.kind == "work" && g.t1 <= release->t0 + 1e-9 && !g.path.empty()) {
-      in_bay = g.path.back();
-      worked = true;
-    }
-  }
-  if (clear_out) {
-    ASSERT_TRUE(worked) << a.name << " has no work in bay 0";
-  }
   bool moved = false;
   for (Segment& g : a.segments) {
     if (g.kind == "wait" && g.t0 < mid && mid < g.t1 && !g.path.empty()) {
-      if (clear_out) {
-        for (auto& q : g.path) q = in_bay;
-      } else {
-        g.path[0][0] += 0.2;
-      }
+      g.path[0][0] += 0.2;
       moved = true;
     }
   }
   ASSERT_TRUE(moved);
-  const VerifyReport r = VerifyPlan(c.layout, ModelPaths::FromEnvironment(), p, c.sha256,
-                                    Quick(false));
-  if (clear_out) {
-    EXPECT_TRUE(AnyFault(r, {"bay 0: bay_out", "starts while an arm is too close", "arm " + a.name}))
-        << Faults(r);
-  } else {
-    EXPECT_TRUE(AnyFault(r, {"bay 0: arm " + a.name, "is not at its wait pose", "during bay_out"}))
-        << Faults(r);
-  }
+  const VerifyReport r = Verify(c, p, Quick(false));
+  EXPECT_TRUE(AnyFault(r, {"bay 0: arm " + a.name, "is not at its wait pose", "during bay_out"}))
+      << Faults(r);
 }
 
 TEST(Bays, AnArmOfTheNextBayBeforeItsClampEndsIsFound) {
@@ -616,8 +599,7 @@ TEST(Bays, AnArmOfTheNextBayBeforeItsClampEndsIsFound) {
     e->t0 += 30.0;
     e->t1 += 30.0;
   }
-  const VerifyReport r = VerifyPlan(c.layout, ModelPaths::FromEnvironment(), p, c.sha256,
-                                    Quick(false));
+  const VerifyReport r = Verify(c, p, Quick(false));
   EXPECT_TRUE(AnyFault(r, {"bay 1: arm", "before the bay's clamp ends"})) << Faults(r);
   // The first such step touches the bay: a set, never a take (R10).
   for (const std::string& f : r.faults) {
@@ -647,8 +629,7 @@ TEST(Bays, AnEarlyTakeBeforeTheClampVerifies) {
   }
   ASSERT_NE(take, nullptr);
   if (take->start >= clamp->t1) GTEST_SKIP() << "the committed plan has no early take";
-  const VerifyReport r = VerifyPlan(c.layout, ModelPaths::FromEnvironment(), c.plan, c.sha256,
-                                    Quick(false));
+  const VerifyReport r = Verify(c, c.plan, Quick(false));
   EXPECT_TRUE(r.ok) << Faults(r);
 }
 
@@ -680,8 +661,7 @@ TEST(Bays, ATakeAtTheFirstBaysPalletPointIsFound) {
     }
   }
   ASSERT_GT(copied, 0);
-  const VerifyReport r = VerifyPlan(c.layout, ModelPaths::FromEnvironment(), p, c.sha256,
-                                    Quick(false));
+  const VerifyReport r = Verify(c, p, Quick(false));
   EXPECT_TRUE(AnyFault(r, {"step " + std::to_string(take + n),
                            "pose of module_take " + std::to_string(per_bay)}))
       << Faults(r);

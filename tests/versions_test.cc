@@ -2,7 +2,7 @@
 // and plan files keep the recorded sha256), a direction's chosen layout is the
 // layout of its newest chosen version (it is read there, src/layout.h ChosenLayout, and
 // no layout file says it), a direction has at most one chosen version, ids
-// run v01, v02, ..., and every recording
+// run one number at a time, and every recording
 // exists within its size (R10, R11).
 
 #include <algorithm>
@@ -119,12 +119,14 @@ TEST(Versions, IdsStatusesAndDirections) {
   const std::vector<Version> versions = Versions();
   ASSERT_FALSE(versions.empty());
   const std::set<std::string> statuses = {"chosen", "superseded", "candidate"};
-  const std::set<std::string> directions = {
-      "stand-in-cell", "one-40ft-flat-rack", "two-20ft-flat-racks", "rover-cell"};
+  const std::set<std::string> directions = {"rover-cell"};
+  // The retired cells' versions v01 to v25 are in git history (e95c63d);
+  // the registry goes on from the first one it keeps, one number at a time.
+  const int first = std::atoi(versions[0].id.c_str() + 1);
   for (size_t i = 0; i < versions.size(); ++i) {
     char id[32];
-    std::snprintf(id, sizeof(id), "v%02zu", i + 1);
-    EXPECT_EQ(versions[i].id, id) << "versions run v01, v02, ... in order";
+    std::snprintf(id, sizeof(id), "v%02zu", first + i);
+    EXPECT_EQ(versions[i].id, id) << "versions run one number at a time, in order";
     EXPECT_EQ(statuses.count(versions[i].status), 1u)
         << versions[i].id << " has status " << versions[i].status;
     EXPECT_EQ(directions.count(versions[i].direction), 1u)

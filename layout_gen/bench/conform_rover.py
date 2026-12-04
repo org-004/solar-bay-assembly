@@ -1,9 +1,9 @@
 """conform_rover.py: does a layout keep every figure a constraint-set/1 set fixes?
 
-The lane-and-rover form's counterpart of conform.py (run 133): the checker
-trusts the figures a layout states, so before it counts, the harness compares
-each field the set fixes with the layout, and after it, the set's limits the
-checker does not hold. Any difference makes the layout invalid, with the field
+The lane-and-rover form's comparison (run 133; the helpers it shares with the
+generators are in conform.py): the checker trusts the figures a layout states,
+so before it counts, the harness compares each field the set fixes with the
+layout, and after it, the set's limits the checker does not hold. Any difference makes the layout invalid, with the field
 named.
 
 What is compared (set field -> layout field):
@@ -62,10 +62,6 @@ _LANE = {"lane_m": "width_m", "lane_lo_m": "width_lo_m", "lane_hi_m": "width_hi_
          "misalign_m": "misalign_m", "end_frames": "end_frames"}
 _MISSING = conform._MISSING  # noqa: SLF001 - one sentinel for both forms
 _get, _eq, _show = conform._get, conform._eq, conform._show  # noqa: SLF001
-
-
-def is_rover_set(cs):
-    return isinstance(cs, dict) and cs.get("schema") == SCHEMA
 
 
 def options_used(layout):
@@ -231,9 +227,3 @@ def conditions_of(layout):
         "ports": sides,
         "options": options_used(layout),
     }
-
-
-def module_for(cs):
-    """conform_rover for a constraint-set/1 set, conform for the rest."""
-    import sys  # noqa: PLC0415 - this module, by name
-    return sys.modules[__name__] if is_rover_set(cs) else conform

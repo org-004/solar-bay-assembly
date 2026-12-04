@@ -24,13 +24,14 @@
 #include "src/layout_margins.h"
 #include "src/layout_model.h"
 #include "src/layout_plan.h"
+#include "src/layout_report_file.h"
 #include "src/layout_scene.h"
 #include "src/layout_torque.h"
 
 namespace cell::layout {
 namespace {
 
-constexpr char kName[] = "flat_rack_3_kr20_pin_arms_shared_ordered_fast_retreat_ma_split_paths_torque";
+constexpr char kName[] = "rover_cell_v4";  // The chosen layout (v29).
 constexpr double kTol = 1e-6;
 
 std::string Env(const char* name, const char* fallback) {
@@ -61,13 +62,18 @@ const V19& TheV19() {
     if (!plan) return v;
     v->plan = *plan;
     const ModelPaths paths = ModelPaths::FromEnvironment();
-    v->check = CheckLayout(v->layout, paths);
+    const std::optional<CheckReport> check =
+        CheckReportOf(v->layout, Sha256OfFile(layout_path), paths, ReportDir(), &v->error);
+    if (!check) return v;
+    v->check = *check;
     v->scene = LayoutScene::Load(v->layout, paths, v->check.joint_margin_deg, &v->error);
     return v;
   }();
   return *v;
 }
 
+// No rover layout has two tracks on one beam (shares_beam_with): v4's
+// pin arms stand on one line but each on its own beam, so there is no pair.
 TEST(LayoutMargins, PinArmsOfTheSharedBeamAreOnOneLine) {
   const V19& v = TheV19();
   ASSERT_TRUE(v.scene) << v.error;
@@ -75,9 +81,7 @@ TEST(LayoutMargins, PinArmsOfTheSharedBeamAreOnOneLine) {
   for (const auto& [i, j] : ArmsOnOneLine(v.layout)) {
     names.emplace_back(v.layout.arms[i].name, v.layout.arms[j].name);
   }
-  const std::vector<std::pair<std::string, std::string>> want = {
-      {"pin_arm_a", "pin_arm_c"}, {"pin_arm_a", "pin_arm_b"}, {"pin_arm_c", "pin_arm_b"}};
-  EXPECT_EQ(names, want);
+  EXPECT_TRUE(names.empty());
 }
 
 TEST(LayoutMargins, TrackEndsAndCarriageGapsOfV19) {
@@ -90,10 +94,6 @@ TEST(LayoutMargins, TrackEndsAndCarriageGapsOfV19) {
     std::printf("track_end %s %s slack %.9f value %.9f step %d t %.9f\n", e.arm.c_str(),
                 e.end.c_str(), e.slack, e.value, e.step, e.t);
   }
-  for (const CarriageGap& g : m.gaps) {
-    std::printf("carriage_gap %s %s distance %.9f contact %.9f steps %d %d t %.9f\n",
-                g.a.c_str(), g.b.c_str(), g.distance, g.contact, g.step_a, g.step_b, g.t);
-  }
   // Every arm on a track, at both ends.
   std::map<std::string, std::pair<double, double>> slack;  // lo, hi.
   std::map<std::string, int> step;
@@ -101,17 +101,16 @@ TEST(LayoutMargins, TrackEndsAndCarriageGapsOfV19) {
     (e.end == "lo" ? slack[e.arm].first : slack[e.arm].second) = e.slack;
     step[e.arm + " " + e.end] = e.step;
   }
-  ASSERT_EQ(slack.size(), 4u);
-  ASSERT_EQ(m.ends.size(), 8u);
+  ASSERT_EQ(slack.size(), 5u);
+  ASSERT_EQ(m.ends.size(), 10u);
   struct Want {
     const char* arm;
     double lo, hi;
   };
+  // The figures of this test's run on rover_cell_v4's committed plan.
   const Want want[] = {
-      {"module_arm", 0.0, 0.0},
-      {"pin_arm_a", 0.0, 0.4},
-      {"pin_arm_b", 0.271673283, 0.4},
-      {"pin_arm_c", 0.4, 0.4},
+      {"module_arm", 0.056, 0.0},   {"pin_arm_a", 0.0, 0.0},       {"pin_arm_b", 0.0, 0.0},
+      {"bolt_arm", 0.286, 0.0},     {"module_arm_a", 0.0, 0.68},
   };
   for (const Want& w : want) {
     SCOPED_TRACE(w.arm);
@@ -120,61 +119,44 @@ TEST(LayoutMargins, TrackEndsAndCarriageGapsOfV19) {
     EXPECT_NEAR(slack[w.arm].second, w.hi, kTol);
   }
   EXPECT_EQ(step["module_arm lo"], 4);
-  EXPECT_EQ(step["module_arm hi"], 22);
-  EXPECT_EQ(step["pin_arm_b lo"], 223);
+  EXPECT_EQ(step["module_arm hi"], 3);
+  EXPECT_EQ(step["pin_arm_b lo"], 51);
   // Tightest first.
   for (size_t k = 1; k < m.ends.size(); ++k) EXPECT_LE(m.ends[k - 1].slack, m.ends[k].slack);
-
-  ASSERT_EQ(m.gaps.size(), 3u);
-  struct Gap {
-    const char* a;
-    const char* b;
-    double distance;
-    int step_a;
-  };
-  const Gap gaps[] = {
-      {"pin_arm_a", "pin_arm_b", 1.159890914, 468},
-      {"pin_arm_c", "pin_arm_b", 1.635349484, 292},
-      {"pin_arm_a", "pin_arm_c", 4.297604241, 475},
-  };
-  for (size_t k = 0; k < 3; ++k) {
-    SCOPED_TRACE(gaps[k].a + std::string(" ") + gaps[k].b);
-    EXPECT_EQ(m.gaps[k].a, gaps[k].a);
-    EXPECT_EQ(m.gaps[k].b, gaps[k].b);
-    EXPECT_NEAR(m.gaps[k].distance, gaps[k].distance, kTol);
-    EXPECT_NEAR(m.gaps[k].contact, 0.5, kTol);
-    EXPECT_EQ(m.gaps[k].step_a, gaps[k].step_a);
-  }
+  // No two carriages on one beam.
+  EXPECT_TRUE(m.gaps.empty());
 }
 
+// The module arm's torque by bay. On v4 ModuleArm is module_arm_a; its plan
+// was not made under a torque bound (torque_limit_scale is retired), and in
+// this test's run 8, 5 and 6 of each bay's 21 moves are over the motors'
+// limits (worst 1.38, 1.42, 1.34 of the limit, joint 1): over_one == 0, which
+// v19's slowed plan held, fails here and is left failing for the owner.
 TEST(LayoutMargins, TorqueByBayOfV19) {
   const V19& v = TheV19();
   ASSERT_TRUE(v.scene) << v.error;
   const ModelPaths paths = ModelPaths::FromEnvironment();
   const std::string arm = ModuleArm(v.layout);
-  ASSERT_EQ(arm, "module_arm");
+  ASSERT_EQ(arm, "module_arm_a");
   std::string error;
   std::unique_ptr<ArmDynamics> dynamics = ArmDynamics::Create(v.layout, paths, arm, &error);
   ASSERT_TRUE(dynamics) << error;
   const ArmMotion motion = MotionOf(*v.scene, v.scene->ArmIndex(arm), v.plan.figures);
-  ASSERT_NEAR(v.plan.figures.torque_limit_scale, 0.9, 1e-12);
   std::vector<BayTorque> bays;
-  ASSERT_TRUE(TorqueByBay(v.plan, dynamics.get(), motion, arm, 0.9, &bays, &error)) << error;
+  ASSERT_TRUE(TorqueByBay(v.plan, dynamics.get(), motion, arm, 1.0, &bays, &error)) << error;
   ASSERT_EQ(bays.size(), 3u);
-  const int worst_step[] = {94, 294, 406};
-  const int worst_axis[] = {0, 1, 0};
-  const double worst[] = {0.899999752, 0.899998970, 0.899994568};
+  const int worst_step[] = {158, 337, 447};
+  const double worst[] = {1.380772677, 1.423780613, 1.337419658};
   for (int b = 0; b < 3; ++b) {
     SCOPED_TRACE("bay " + std::to_string(b));
     std::printf("bay %d moves %d over_one %d over_scale %d worst %.9f axis %d step %d\n", b,
                 bays[b].moves, bays[b].over_one, bays[b].over_scale, bays[b].worst.Worst(),
                 bays[b].worst.WorstAxis(), bays[b].worst_step);
     EXPECT_EQ(bays[b].bay, b);
-    EXPECT_EQ(bays[b].moves, 39);
+    EXPECT_EQ(bays[b].moves, 21);
     EXPECT_EQ(bays[b].over_one, 0);
-    EXPECT_EQ(bays[b].over_scale, 0);
     EXPECT_NEAR(bays[b].worst.Worst(), worst[b], kTol);
-    EXPECT_EQ(bays[b].worst.WorstAxis(), worst_axis[b]);
+    EXPECT_EQ(bays[b].worst.WorstAxis(), 0);
     EXPECT_EQ(bays[b].worst_step, worst_step[b]);
   }
 }

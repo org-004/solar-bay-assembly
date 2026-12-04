@@ -1,39 +1,14 @@
-"""conform.py: does a layout keep every figure its constraint set fixes?
+"""conform.py: what comparing a layout with its constraint set needs, whatever the form.
 
-The checker trusts the figures a layout states (margins, holder, gap band,
-process and way times, transfer, clamp and release) and judges a layout's
-requirements by them (library layout-gen; run 086, R4's gaming table). So
-before the checker counts, the harness compares each field the set fixes with
-the layout, and after it, the set's own limits that the checker does not hold
-(the rack mass limit below 13,608 kg, the bay-time cap) with the checker's
-report. Any difference makes the layout invalid, with the field named.
-
-What is compared (set field -> layout field):
-
-  base.kind                 base == "two_flat_racks"
-  base.gap_m, gap_lo_m, gap_hi_m, misalign_m, end_frames
-                            two_flat_racks.<same>
-  bay.holder                holder.resists_nm, holder.holds_within_deg
-  bay.pallet                every pallets[].modules and .stands
-  bay.modules, bay.rails    the modules and rails of staging's stages, when staged
-  margins.*                 margins.<same>
-  arms.models               every arms[].model is one of them
-  arms.max_arms             len(arms) <= max_arms
-  tube.rack                 holder.rack
-  tube.axis_z_m             lo <= tube.axis_z <= hi (null: free)
-  ports.<flow>              every port that crosses the flow faces that side
-                            (frame_yaw_deg 0 +X, 90 +Y, 180 -X, -90 -Y)
-  times.process_s           every work[].process_s, by its kind
-  times.tube_in_s           tube_in.time_s; bay_out_s: bay_out.time_s
-  times.transfer_s          staging.transfer_s; clamp_s, release_s: holder.<same>
-  options                   every opt-in field the layout uses is listed
-  racks.mass_limit_kg       (report) every "rack <r> mass" transport row's figure
-  checker.bay_time_cap_s    (report) bay_time_s <= cap
-  (no set field)            each tool's last box holds its working point
-                            (tool_differences, R8 of run 103)
-
-Not compared, because the checker's code fixes them for every layout: the rack
-size, bay.pins, racks.stow_height_m. keepouts is empty in v0.
+The lane-and-rover form's comparison is conform_rover.py; this file holds the
+parts it shares with the generators (layout_gen/rover/): reading a field, JSON
+equality with a tolerance, a port's side, the opt-in fields a layout uses, a
+staging list's indices, and the tool working point (R8 of run 103): the
+harness refuses a layout in which a tool's last box does not hold its working
+point (tool_differences), and reach_working_points makes the repair run 101
+made to the gripper's cups. constraint-set/0's comparison (the two-rack form)
+was retired with that benchmark on 2026-12-03; it is in git history at
+e95c63d.
 """
 
 import math
@@ -78,7 +53,8 @@ def port_side(port):
 
 
 def options_used(layout):
-    """The opt-in fields of constraint-set/0's options that the layout uses."""
+    """The opt-in fields of OPTIONS that the layout uses (conform_rover adds
+    lane_floor)."""
     used = set()
     for k in ("staging", "order", "retreat_legs", "path_tries"):
         if k in layout:
@@ -115,82 +91,6 @@ def _indices(spec):
             out += got
         return out
     return None
-
-
-def differences(cs, layout):
-    """Each field the set fixes that the layout does not keep, as one line."""
-    out = []
-
-    def same(field, want, got):
-        if not _eq(want, got):
-            out.append("%s: set %s, layout %s" % (field, _show(want), _show(got)))
-
-    if not isinstance(layout, dict):
-        return ["layout: not a JSON object"]
-    same("base.kind", cs["base"]["kind"], layout.get("base", _MISSING))
-    for k in ("gap_m", "gap_lo_m", "gap_hi_m", "misalign_m", "end_frames"):
-        same("base." + k, cs["base"][k], _get(layout, "two_flat_racks." + k))
-    for k in ("resists_nm", "holds_within_deg"):
-        same("bay.holder." + k, cs["bay"]["holder"][k], _get(layout, "holder." + k))
-    pallets = layout.get("pallets") or []
-    if not pallets:
-        out.append("bay.pallet: set %r, layout has no pallet" % cs["bay"]["pallet"])
-    for i, p in enumerate(pallets):
-        for k in ("modules", "stands"):
-            same("bay.pallet.%s (pallets[%d])" % (k, i), cs["bay"]["pallet"][k],
-                 p.get(k, _MISSING) if isinstance(p, dict) else _MISSING)
-    stages = _get(layout, "staging.stages")
-    if isinstance(stages, list):
-        for what in ("modules", "rails"):
-            seen = set()
-            for s in stages:
-                got = _indices(s.get(what)) if isinstance(s, dict) else None
-                if got is None:
-                    seen = None
-                    break
-                seen |= set(got)
-            if seen is not None:
-                same("bay." + what + " (staging)", cs["bay"][what], len(seen))
-    for k in ("clearance_m", "joint_margin_deg"):
-        same("margins." + k, cs["margins"][k], _get(layout, "margins." + k))
-    arms = layout.get("arms") or []
-    for a in arms:
-        model = a.get("model") if isinstance(a, dict) else None
-        if model not in cs["arms"]["models"]:
-            out.append("arms.models: set %r, layout's arm %s is %r"
-                       % (cs["arms"]["models"], a.get("name") if isinstance(a, dict) else "?", model))
-    if len(arms) > cs["arms"]["max_arms"]:
-        out.append("arms.max_arms: set %d, layout has %d arms" % (cs["arms"]["max_arms"], len(arms)))
-    same("tube.rack", cs["tube"]["rack"], _get(layout, "holder.rack"))
-    window = cs["tube"]["axis_z_m"]
-    if window is not None:
-        z = _get(layout, "tube.axis_z")
-        if not isinstance(z, (int, float)) or not window[0] - 1e-9 <= z <= window[1] + 1e-9:
-            out.append("tube.axis_z_m: set %r, layout %s" % (window, _show(z)))
-    ports = layout.get("ports") or []
-    for flow, field in FLOWS.items():
-        crossing = [p for p in ports if isinstance(p, dict) and p.get("crosses") == flow]
-        if not crossing:
-            out.append("ports.%s: set %s, layout has no port that crosses %s"
-                       % (field, cs["ports"][field], flow))
-        for p in crossing:
-            same("ports.%s (port %s)" % (field, p.get("name")), cs["ports"][field], port_side(p))
-    times = cs["times"]
-    for i, w in enumerate(layout.get("work") or []):
-        kind = w.get("kind") if isinstance(w, dict) else None
-        want = times["process_s"].get(kind, _MISSING)
-        same("times.process_s.%s (work[%d])" % (kind, i), want,
-             w.get("process_s", _MISSING) if isinstance(w, dict) else _MISSING)
-    same("times.tube_in_s", times["tube_in_s"], _get(layout, "tube_in.time_s"))
-    same("times.bay_out_s", times["bay_out_s"], _get(layout, "bay_out.time_s"))
-    if "staging" in layout:
-        same("times.transfer_s", times["transfer_s"], _get(layout, "staging.transfer_s"))
-    same("times.clamp_s", times["clamp_s"], _get(layout, "holder.clamp_s"))
-    same("times.release_s", times["release_s"], _get(layout, "holder.release_s"))
-    for o in options_used(layout):
-        if o not in cs["options"]:
-            out.append("options: set %r, layout uses %s" % (cs["options"], o))
-    return out
 
 
 def tool_differences(layout):
@@ -244,40 +144,3 @@ def reach_working_points(layout, within=0.01):
                 b["pos"][2] = lo + b["size"][2] / 2.0
                 fixed.append(t["name"])
     return fixed
-
-
-def report_differences(cs, report):
-    """The set's limits that the checker does not hold, judged on its report."""
-    out = []
-    limit = cs["racks"]["mass_limit_kg"]
-    for r in report.get("rows", []):
-        item = r.get("item", "")
-        if r.get("check") == "transport" and item.startswith("rack ") and item.endswith(" mass"):
-            if float(r["figure"]) > limit:
-                out.append("racks.mass_limit_kg: set %s, %s %s kg" % (limit, item, r["figure"]))
-    cap = cs["checker"]["bay_time_cap_s"]
-    if cap is not None and float(report.get("bay_time_s", math.inf)) > cap:
-        out.append("checker.bay_time_cap_s: set %s, bay time %s s" % (cap, report.get("bay_time_s")))
-    return out
-
-
-def conditions_of(layout):
-    """The parts of a constraint set under which this layout is an answer:
-    what an anchor set copies from its witness (draw.py)."""
-    racks = layout["two_flat_racks"]
-    used = {m for m in (a["model"] for a in layout["arms"])}
-    sides = {}
-    for flow, field in FLOWS.items():
-        got = {port_side(p) for p in layout["ports"] if p.get("crosses") == flow}
-        if len(got) != 1 or None in got:
-            raise ValueError("%s: the ports of %s face %r" % (layout.get("name"), flow, got))
-        sides[field] = got.pop()
-    return {
-        "base": {k: racks[k] for k in ("gap_m", "gap_lo_m", "gap_hi_m", "misalign_m", "end_frames")},
-        "margins": {k: layout["margins"][k] for k in ("clearance_m", "joint_margin_deg")},
-        "models": [m for m in MODELS if m in used],
-        "max_arms": len(layout["arms"]),
-        "tube_rack": layout["holder"]["rack"],
-        "ports": sides,
-        "options": options_used(layout),
-    }

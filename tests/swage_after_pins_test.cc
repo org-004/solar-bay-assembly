@@ -103,7 +103,7 @@ PlanResult PlanSwages(const Layout& layout) {
 
 TEST(SwageAfterPins, TheFieldIsReadAndOptional) {
   std::string error;
-  std::optional<Layout> l = LoadLayout(LayoutFile(kV24), &error);
+  std::optional<Layout> l = LoadLayout(LayoutFile("rover_cell_v2"), &error);
   ASSERT_TRUE(l.has_value()) << error;
   EXPECT_FALSE(l->swage_after_pins);
 }

@@ -21,6 +21,8 @@
 #include "src/layout_check.h"
 #include "src/layout_model.h"
 #include "src/layout_plan.h"
+#include "src/layout_plan_stages.h"
+#include "src/layout_report_file.h"
 #include "src/layout_scene.h"
 
 namespace cell::layout {
@@ -45,7 +47,8 @@ std::string ReadFile(const std::string& path) {
   return s.str();
 }
 
-// A layout on the flat rack and its scene, for the tests of the pieces.
+// A rover layout and its scene, for the tests of the pieces: rover_cell_v1,
+// the module arm (the KR 210) and three small arms, each on a track.
 struct Small {
   Layout layout;
   std::unique_ptr<LayoutScene> scene;
@@ -56,7 +59,7 @@ const Small& SmallScene() {
     auto* s = new Small;
     std::string error;
     std::optional<Layout> l =
-        LoadLayout(LayoutDir() + "/flat_rack_3_pin_arms.json", &error);
+        LoadLayout(LayoutDir() + "/rover_cell_v1.json", &error);
     if (!l) {
       std::fprintf(stderr, "%s\n", error.c_str());
       return s;
@@ -349,9 +352,11 @@ TEST(Player, TwoArmsAndTheBay) {
   EXPECT_EQ(w.arms[0].held, "rail");
   EXPECT_EQ(w.arms[1].kind, "wait");
   for (int j = 0; j < 7; ++j) EXPECT_NEAR(w.arms[1].config[j], to[j], 1e-9);
-  // Half way along the way in, by length at constant speed.
+  // Half way along the way in, by length at constant speed (on a rover
+  // layout the way the rover's tube_in_path gives, src/layout_rover_read.cc).
   const std::vector<Vec3>& path = s.layout.tube_in.path;
-  if (path.size() >= 2) {
+  ASSERT_GE(path.size(), 2u);
+  {
     double total = 0.0;
     for (size_t i = 1; i < path.size(); ++i) {
       total += std::sqrt(std::pow(path[i][0] - path[i - 1][0], 2) +
@@ -430,17 +435,19 @@ VerifyOptions Quick(bool edges) {
 
 // ------------------------------------------------- the order of work
 
-// The committed plan of flat_rack_3_pin_arms_ordered (src/layout.h,
+// The committed plan of rover_cell_v1 (its "order", src/layout.h,
 // WorkOrder) against the verifier's copies of the order's rules: it passes
 // as it is, a take before its own rails' bolts is found, and so is the first
 // take before the last bolt when the layout says modules start after all
-// bolts; a wait right after a tool change, at the tool-change pose, is
-// allowed (R21), and one moved off that pose is not.
+// bolts; a wait right after a retreat, where it ended, is allowed (R21), and
+// one moved off that pose is not. (The flat rack's test of R21 waited after
+// a tool change; no rover layout changes a tool.)
 struct OrderedPlan {
   std::string error;
   Layout layout;
   Plan plan;
   std::string sha256;
+  CheckReport report;  // The checker's, from its file (src/layout_report_file.h).
 };
 
 // A committed plan by its layout's name.
@@ -460,374 +467,98 @@ OrderedPlan NamedPlan(const std::string& name) {
   }
   o.plan = *p;
   o.sha256 = Sha256OfFile(LayoutDir() + "/" + name + ".json");
+  const std::optional<CheckReport> report =
+      CheckReportOf(o.layout, o.sha256, ModelPaths::FromEnvironment(), ReportDir(), &error);
+  if (!report) {
+    o.error = error;
+    return o;
+  }
+  o.report = *report;
   return o;
 }
 
 const OrderedPlan& TheOrdered() {
-  static const OrderedPlan o = NamedPlan("flat_rack_3_pin_arms_ordered");
+  static const OrderedPlan o = NamedPlan("rover_cell_v1");
   return o;
 }
 
-// v09's plan, no longer the chosen one, still verifies against its layout.
-TEST(Superseded, FlatRack3PinArmsPassesTheVerifierWithoutTheSchedule) {
-  const OrderedPlan o = NamedPlan("flat_rack_3_pin_arms");
+// The committed plans of the rover layouts other than the chosen v4 (whose
+// plan is tests/plan_replay_committed_test.cc's).
+
+// v28's plan (rover_cell_v3), no longer the chosen one, still verifies
+// against its layout without the schedule: run 036's faster retreats and
+// approaches (retreat_legs, approach_legs) and run 042's path_tries 8, three
+// bays. Its bay is below v27's (rover_cell_v2) 646.92 s.
+TEST(Superseded, RoverCellV3PassesTheVerifierWithoutTheSchedule) {
+  const OrderedPlan o = NamedPlan("rover_cell_v3");
   ASSERT_TRUE(o.error.empty()) << o.error;
+  EXPECT_TRUE(o.plan.complete);
+  EXPECT_EQ(o.plan.bays, 3);
+  EXPECT_EQ(o.plan.figures.path_tries, 8);
+  ASSERT_TRUE(o.layout.retreat_legs.has_value());
+  EXPECT_EQ(o.plan.figures.retreat_speed, o.layout.retreat_legs->speed);
+  EXPECT_EQ(o.plan.figures.retreat_accel, o.layout.retreat_legs->accel);
+  ASSERT_TRUE(o.layout.approach_legs.has_value());
+  EXPECT_EQ(o.plan.figures.leg_speed, o.layout.approach_legs->speed);
+  EXPECT_EQ(o.plan.figures.leg_accel, o.layout.approach_legs->accel);
   const VerifyReport r =
-      VerifyPlan(o.layout, ModelPaths::FromEnvironment(), o.plan, o.sha256, Quick(false));
+      VerifyPlanWithReport(o.layout, ModelPaths::FromEnvironment(), o.plan, o.sha256, o.report, Quick(false));
   EXPECT_TRUE(r.ok) << Faults(r);
-  EXPECT_NEAR(o.plan.bay_planned_s, 644.28, 0.005);
+  EXPECT_NEAR(o.plan.bay_planned_s, 556.80, 0.005);
+  EXPECT_LT(o.plan.bay_planned_s, 646.92);
 }
 
-// Run 034: the all-KUKA 40 ft layout, one KR 20 pin arm, one bay planned
-// whole; the verifier over the whole plan, its schedule included.
-TEST(Kr20, OneBayOfTheKr20LayoutPassesTheVerifier) {
-  const OrderedPlan o = NamedPlan("flat_rack_1_kr20_pin_arm_ordered");
-  ASSERT_TRUE(o.error.empty()) << o.error;
-  const VerifyReport r = VerifyPlan(o.layout, ModelPaths::FromEnvironment(), o.plan, o.sha256, VerifyOptions{});
-  EXPECT_TRUE(r.ok) << Faults(r);
-  EXPECT_NEAR(o.plan.bay_planned_s, 897.90, 0.005);
-}
-
-// Run 035: the same cell with three KR 20 pin arms on one shared beam
-// (Track::shares_beam_with); run 037 planned its three bays (v15). The
-// verifier over the whole plan, its schedule included.
-TEST(Kr20, ThreeBaysOfTheSharedBeamLayoutPassTheVerifier) {
-  const OrderedPlan o = NamedPlan("flat_rack_3_kr20_pin_arms_shared_ordered");
+// v26 (rover_cell_v1), the first rover layout with a committed plan: three
+// bays; the verifier over the whole plan, its schedule included.
+TEST(Rover, ThreeBaysOfRoverCellV1PassTheVerifier) {
+  const OrderedPlan o = NamedPlan("rover_cell_v1");
   ASSERT_TRUE(o.error.empty()) << o.error;
   EXPECT_TRUE(o.plan.complete);
   EXPECT_EQ(o.plan.bays, 3);
-  const VerifyReport r = VerifyPlan(o.layout, ModelPaths::FromEnvironment(), o.plan, o.sha256, VerifyOptions{});
-  EXPECT_TRUE(r.ok) << Faults(r);
-  EXPECT_NEAR(o.plan.bay_planned_s, 626.32, 0.005);
-}
-
-// Run 037: the same layout with run 036's faster retreats (retreat_legs),
-// three bays (v16); the verifier over the whole plan, its schedule included.
-TEST(Kr20, ThreeBaysOfTheSharedBeamLayoutWithFastRetreatsPassTheVerifier) {
-  const OrderedPlan o = NamedPlan("flat_rack_3_kr20_pin_arms_shared_ordered_fast_retreat");
-  ASSERT_TRUE(o.error.empty()) << o.error;
-  EXPECT_TRUE(o.plan.complete);
-  EXPECT_EQ(o.plan.bays, 3);
-  const VerifyReport r = VerifyPlan(o.layout, ModelPaths::FromEnvironment(), o.plan, o.sha256, VerifyOptions{});
-  EXPECT_TRUE(r.ok) << Faults(r);
-  EXPECT_NEAR(o.plan.bay_planned_s, 574.73, 0.005);
-}
-
-// Run 041: v16's layout with the modules set in turns of the three pin arms
-// (order.modules 0, 4, 7, 1, 5, 8, 2, 6, 3), so that pin arm C no longer waits
-// for the last two sets; one bay planned whole, the verifier over the whole
-// plan, its schedule included.
-TEST(Kr20, OneBayOfTheSharedBeamLayoutWithTheModulesInTurnsPassesTheVerifier) {
-  const OrderedPlan o = NamedPlan("flat_rack_3_kr20_pin_arms_shared_ordered_fast_retreat_ma");
-  ASSERT_TRUE(o.error.empty()) << o.error;
-  EXPECT_TRUE(o.plan.complete);
-  const VerifyReport r = VerifyPlan(o.layout, ModelPaths::FromEnvironment(), o.plan, o.sha256, VerifyOptions{});
-  EXPECT_TRUE(r.ok) << Faults(r);
-  EXPECT_NEAR(o.plan.bay_planned_s, 543.96, 0.005);
-}
-
-// Run 044: run 041's layout with three modules to each pin arm (module 3 moved
-// from pin arm A to B, module 6 from B to C, B waiting at track 0.6) and the
-// modules set in turns of A, B and C (0, 3, 6, 1, 4, 7, 2, 5, 8), so that pin
-// arm A's chain is off the critical path; one bay planned whole, below run
-// 041's 543.96 s. The verifier over the whole plan, its schedule included.
-TEST(Kr20, OneBayOfTheSharedBeamLayoutWithThreeModulesToEachPinArmPassesTheVerifier) {
-  const OrderedPlan o = NamedPlan("flat_rack_3_kr20_pin_arms_shared_ordered_fast_retreat_ma_split");
-  ASSERT_TRUE(o.error.empty()) << o.error;
-  EXPECT_TRUE(o.plan.complete);
-  EXPECT_EQ(o.plan.bays, 1);
-  const VerifyReport r = VerifyPlan(o.layout, ModelPaths::FromEnvironment(), o.plan, o.sha256, VerifyOptions{});
-  EXPECT_TRUE(r.ok) << Faults(r);
-  EXPECT_NEAR(o.plan.bay_planned_s, 513.80, 0.005);
-  EXPECT_LT(o.plan.bay_planned_s, 543.96);
-}
-
-// Run 042: v16's layout with path_tries 8 (src/layout.h), one bay planned
-// whole, each move the quickest of 8 searched paths; at least 8 s below
-// v16's 574.73 s. The verifier over the whole plan, its schedule included.
-TEST(Kr20, OneBayOfTheSharedBeamLayoutWithPathTriesPassesTheVerifier) {
-  const OrderedPlan o = NamedPlan("flat_rack_3_kr20_pin_arms_shared_ordered_fast_paths");
-  ASSERT_TRUE(o.error.empty()) << o.error;
-  EXPECT_TRUE(o.plan.complete);
-  EXPECT_EQ(o.plan.bays, 1);
-  EXPECT_EQ(o.plan.figures.path_tries, 8);
-  const VerifyReport r = VerifyPlan(o.layout, ModelPaths::FromEnvironment(), o.plan, o.sha256, VerifyOptions{});
-  EXPECT_TRUE(r.ok) << Faults(r);
-  EXPECT_NEAR(o.plan.bay_planned_s, 555.34, 0.005);
-  EXPECT_LE(o.plan.bay_planned_s, 574.73 - 8.0);
-}
-
-// Run 043: run 041's module order and run 042's path_tries 8 on one layout
-// (v17), three bays planned whole; the verifier over the whole plan, its
-// schedule included.
-TEST(Kr20, ThreeBaysOfTheSharedBeamLayoutWithTheModulesInTurnsAndPathTriesPassTheVerifier) {
-  const OrderedPlan o = NamedPlan("flat_rack_3_kr20_pin_arms_shared_ordered_fast_retreat_ma_paths");
-  ASSERT_TRUE(o.error.empty()) << o.error;
-  EXPECT_TRUE(o.plan.complete);
-  EXPECT_EQ(o.plan.bays, 3);
-  EXPECT_EQ(o.plan.figures.path_tries, 8);
-  const VerifyReport r = VerifyPlan(o.layout, ModelPaths::FromEnvironment(), o.plan, o.sha256, VerifyOptions{});
-  EXPECT_TRUE(r.ok) << Faults(r);
-  EXPECT_NEAR(o.plan.bay_planned_s, 529.20, 0.005);
-}
-
-// Run 046: run 044's layout with three modules to each pin arm and run 042's
-// path_tries 8 on one layout (v18), three bays planned whole; the verifier
-// over the whole plan, its schedule included.
-TEST(Kr20, ThreeBaysOfTheSharedBeamLayoutWithThreeModulesToEachPinArmAndPathTriesPassTheVerifier) {
-  const OrderedPlan o = NamedPlan("flat_rack_3_kr20_pin_arms_shared_ordered_fast_retreat_ma_split_paths");
-  ASSERT_TRUE(o.error.empty()) << o.error;
-  EXPECT_TRUE(o.plan.complete);
-  EXPECT_EQ(o.plan.bays, 3);
-  EXPECT_EQ(o.plan.figures.path_tries, 8);
-  const VerifyReport r = VerifyPlan(o.layout, ModelPaths::FromEnvironment(), o.plan, o.sha256, VerifyOptions{});
-  EXPECT_TRUE(r.ok) << Faults(r);
-  EXPECT_NEAR(o.plan.bay_planned_s, 499.54, 0.005);
-  EXPECT_LT(o.plan.bay_planned_s, 513.80);
-}
-
-// Run 045: v16's layout with torque_limit_scale (src/layout_torque.h), one
-// bay planned whole, each module arm move slowed until its inverse dynamics
-// hold that fraction of every motor's limit; slower than v16's 574.73 s by
-// the price of the slowed moves (601.33 s in run 045; 580.53 s since run
-// 047 schedules it in the order of the unslowed plan). The verifier over the
-// whole plan, its schedule included.
-TEST(Kr20, OneBayOfTheSharedBeamLayoutWithTheTorqueBoundPassesTheVerifier) {
-  const OrderedPlan o = NamedPlan("flat_rack_3_kr20_pin_arms_shared_ordered_fast_retreat_torque");
-  ASSERT_TRUE(o.error.empty()) << o.error;
-  EXPECT_TRUE(o.plan.complete);
-  EXPECT_EQ(o.plan.bays, 1);
-  EXPECT_EQ(o.plan.figures.torque_limit_scale, 0.9);
-  const VerifyReport r = VerifyPlan(o.layout, ModelPaths::FromEnvironment(), o.plan, o.sha256, VerifyOptions{});
-  EXPECT_TRUE(r.ok) << Faults(r);
-  EXPECT_NEAR(o.plan.bay_planned_s, 580.53, 0.005);
-  EXPECT_GT(o.plan.bay_planned_s, 574.73);
-}
-
-// Run 047: run 044's layout (modules split three to each pin arm) with
-// torque_limit_scale 0.90, one bay planned whole; slower than its 513.80 s by
-// the motion its slowed moves add. The verifier over the whole plan, its
-// schedule included.
-TEST(Kr20, OneBayOfTheSplitLayoutWithTheTorqueBoundPassesTheVerifier) {
-  const OrderedPlan o =
-      NamedPlan("flat_rack_3_kr20_pin_arms_shared_ordered_fast_retreat_ma_split_torque");
-  ASSERT_TRUE(o.error.empty()) << o.error;
-  EXPECT_TRUE(o.plan.complete);
-  EXPECT_EQ(o.plan.bays, 1);
-  EXPECT_EQ(o.plan.figures.torque_limit_scale, 0.9);
-  const VerifyReport r = VerifyPlan(o.layout, ModelPaths::FromEnvironment(), o.plan, o.sha256, VerifyOptions{});
-  EXPECT_TRUE(r.ok) << Faults(r);
-  EXPECT_NEAR(o.plan.bay_planned_s, 520.98, 0.005);
-  EXPECT_GT(o.plan.bay_planned_s, 513.80);
-}
-
-// Run 048: v18's layout with torque_limit_scale 0.90 (v19), three bays
-// planned whole: path_tries keeps the quickest of 8 paths as timed unslowed,
-// then the torque bound slows the module arm's kept moves; the bays cost the
-// slowed motion over v18's 498.55 s. The verifier over the whole plan, its
-// schedule included.
-TEST(Kr20, ThreeBaysOfTheChosenLayoutWithTheTorqueBoundPassTheVerifier) {
-  const OrderedPlan o =
-      NamedPlan("flat_rack_3_kr20_pin_arms_shared_ordered_fast_retreat_ma_split_paths_torque");
-  ASSERT_TRUE(o.error.empty()) << o.error;
-  EXPECT_TRUE(o.plan.complete);
-  EXPECT_EQ(o.plan.bays, 3);
-  EXPECT_EQ(o.plan.figures.path_tries, 8);
-  EXPECT_EQ(o.plan.figures.torque_limit_scale, 0.9);
-  const VerifyReport r = VerifyPlan(o.layout, ModelPaths::FromEnvironment(), o.plan, o.sha256, VerifyOptions{});
-  EXPECT_TRUE(r.ok) << Faults(r);
-  EXPECT_NEAR(o.plan.bay_planned_s, 502.55, 0.005);
-  EXPECT_GT(o.plan.bay_planned_s, 499.54);
-}
-
-// Run 050: v19's layout with bay_out_when_clear (src/layout_clear_out.h): the
-// bay goes out once the release has ended and no arm comes within the
-// clearance of it on its way, so pin arm C's last tool change runs while it
-// goes out. Run 052 (v20): three bays planned whole; the next tube_in starts
-// at the end of bay out, after every arm is free. The verifier over the whole
-// plan, its schedule included.
-constexpr const char* kClearOut =
-    "flat_rack_3_kr20_pin_arms_shared_ordered_fast_retreat_ma_split_paths_torque_clear_out";
-
-const BayEvent* EventOf(const Plan& p, const std::string& kind, int bay = 0) {
-  for (const BayEvent& e : p.events) {
-    if (e.kind == kind && e.bay == bay) return &e;
-  }
-  return nullptr;
-}
-
-TEST(Kr20, ThreeBaysOfTheChosenLayoutWithTheBayOutWhenClearPassTheVerifier) {
-  const OrderedPlan o = NamedPlan(kClearOut);
-  ASSERT_TRUE(o.error.empty()) << o.error;
-  EXPECT_TRUE(o.layout.bay_out_when_clear);
-  EXPECT_TRUE(o.plan.complete);
-  EXPECT_EQ(o.plan.bays, 3);
-  EXPECT_EQ(o.plan.figures.path_tries, 8);
-  EXPECT_EQ(o.plan.figures.torque_limit_scale, 0.9);
   const VerifyReport r =
-      VerifyPlan(o.layout, ModelPaths::FromEnvironment(), o.plan, o.sha256, VerifyOptions{});
+      VerifyPlanWithReport(o.layout, ModelPaths::FromEnvironment(), o.plan, o.sha256, o.report, VerifyOptions{});
   EXPECT_TRUE(r.ok) << Faults(r);
-  EXPECT_GE(r.bay_out_least_m, o.plan.figures.clearance_m);
-  std::printf("least arm to a bay going out %.4f m\n", r.bay_out_least_m);
-  for (int b = 0; b < o.plan.bays; ++b) {
-    const BayEvent* release = EventOf(o.plan, "release", b);
-    const BayEvent* out = EventOf(o.plan, "bay_out", b);
-    ASSERT_NE(release, nullptr) << "bay " << b;
-    ASSERT_NE(out, nullptr) << "bay " << b;
-    // Each bay goes out before the last arm is free, and not before its release ends.
-    double last_free = 0.0;
-    for (const ArmPlan& a : o.plan.arms) {
-      for (const Segment& s : a.segments) {
-        if (s.kind != "wait" && s.t0 < out->t1) last_free = std::max(last_free, s.t1);
-      }
-    }
-    std::printf("bay %d: release ends %.2f s, bay_out %.2f to %.2f s, last arm free %.2f s\n", b,
-                release->t1, out->t0, out->t1, last_free);
-    EXPECT_GE(out->t0, release->t1 - 1e-9) << "bay " << b;
-    EXPECT_LT(out->t0, last_free) << "bay " << b;
-    // The least distance of any arm to this bay going out: the same plan with
-    // only this bay's bay_out, measured by the verifier's bay_out_when_clear
-    // test (the copy's other faults do not matter here).
-    Plan one = o.plan;
-    std::erase_if(one.events,
-                  [&](const BayEvent& e) { return e.kind == "bay_out" && e.bay != b; });
-    const VerifyReport m =
-        VerifyPlan(o.layout, ModelPaths::FromEnvironment(), one, o.sha256, Quick(false));
-    std::printf("bay %d: least arm to the bay going out %.4f m\n", b, m.bay_out_least_m);
-    EXPECT_GE(m.bay_out_least_m, o.plan.figures.clearance_m) << "bay " << b;
-  }
-  EXPECT_NEAR(o.plan.bay_planned_s, 496.59, 0.005);
-  EXPECT_LT(o.plan.bay_planned_s, 502.55);
+  EXPECT_NEAR(o.plan.bay_planned_s, 666.31, 0.005);
 }
 
-// R2 of run 050: the same plan with its bay_out moved to start with pin arm
-// C's last swage, while C's tool is in the bay,
-// is refused by the verifier's bay_out_when_clear test.
-TEST(Kr20, ABayOutThatStartsWhileAnArmIsTooCloseIsRefused) {
-  OrderedPlan o = NamedPlan(kClearOut);
+// v27 (rover_cell_v2): v1 on the shared rover's straddle portal, its
+// schedule checked every 0.01 s (sample_s), three bays; the verifier over
+// the whole plan, its schedule included, at the plan's sample_s. Below v1's
+// 666.31 s.
+TEST(Rover, ThreeBaysOfRoverCellV2PassTheVerifier) {
+  const OrderedPlan o = NamedPlan("rover_cell_v2");
   ASSERT_TRUE(o.error.empty()) << o.error;
-  const VerifyReport plain =
-      VerifyPlan(o.layout, ModelPaths::FromEnvironment(), o.plan, o.sha256, Quick(false));
-  EXPECT_TRUE(plain.ok) << Faults(plain);
-  EXPECT_FALSE(AnyFault(plain, {"starts while an arm is too close"}));
-  const BayEvent* release = EventOf(o.plan, "release");
-  ASSERT_NE(release, nullptr);
-  // The start of pin arm C's last work in the bay before the release.
-  double early = -1.0;
-  for (const ArmPlan& a : o.plan.arms) {
-    if (a.name != "pin_arm_c") continue;
-    for (const Segment& s : a.segments) {
-      if (s.kind == "work" && s.t1 <= release->t0 + 1e-9) early = s.t0;
-    }
-  }
-  ASSERT_GT(early, 0.0);
-  for (BayEvent& e : o.plan.events) {
-    if (e.kind != "bay_out" || e.bay != 0) continue;
-    const double span = e.t1 - e.t0;
-    e.t0 = early;
-    e.t1 = early + span;
-  }
-  const VerifyReport r =
-      VerifyPlan(o.layout, ModelPaths::FromEnvironment(), o.plan, o.sha256, Quick(false));
-  EXPECT_FALSE(r.ok);
-  EXPECT_TRUE(AnyFault(r, {"bay_out", "starts while an arm is too close", "arm pin_arm_c"})) << Faults(r);
-}
-
-// Run 053: _clear_out with a separate infeed unit, whose tube comes in over
-// the bay going out from the moment the holder is empty; three bays planned
-// whole. The verifier over the whole plan, its schedule included: each
-// boundary's ways overlap, and every arm still ending its work of the bay
-// before while the next tube comes in stays clear of that tube.
-constexpr const char* kInfeed =
-    "flat_rack_3_kr20_pin_arms_shared_ordered_fast_retreat_ma_split_paths_torque_clear_out_infeed";
-
-const BayEvent* EventOfBay(const Plan& p, const std::string& kind, int bay) {
-  for (const BayEvent& e : p.events) {
-    if (e.kind == kind && e.bay == bay) return &e;
-  }
-  return nullptr;
-}
-
-TEST(Kr20, ThreeBaysWithTheInfeedOverlapTheWaysAndPassTheVerifier) {
-  const OrderedPlan o = NamedPlan(kInfeed);
-  ASSERT_TRUE(o.error.empty()) << o.error;
-  EXPECT_TRUE(o.layout.bay_out_when_clear);
   EXPECT_TRUE(o.plan.complete);
   EXPECT_EQ(o.plan.bays, 3);
-  EXPECT_EQ(o.plan.figures.path_tries, 8);
-  EXPECT_EQ(o.plan.figures.torque_limit_scale, 0.9);
+  ASSERT_TRUE(o.layout.sample_s.has_value());
+  EXPECT_EQ(o.plan.figures.sample_s, *o.layout.sample_s);
   const VerifyReport r =
-      VerifyPlan(o.layout, ModelPaths::FromEnvironment(), o.plan, o.sha256, VerifyOptions{});
+      VerifyPlanWithReport(o.layout, ModelPaths::FromEnvironment(), o.plan, o.sha256, o.report, VerifyOptions{});
   EXPECT_TRUE(r.ok) << Faults(r);
-  EXPECT_GE(r.tube_in_least_m, o.plan.figures.clearance_m);
-  for (int b = 1; b < 3; ++b) {
-    const BayEvent* out = EventOfBay(o.plan, "bay_out", b - 1);
-    const BayEvent* in = EventOfBay(o.plan, "tube_in", b);
-    ASSERT_NE(out, nullptr);
-    ASSERT_NE(in, nullptr);
-    std::printf("boundary %d: bay_out %.2f to %.2f s, tube_in %.2f to %.2f s, overlap %.2f s\n",
-                b, out->t0, out->t1, in->t0, in->t1, out->t1 - in->t0);
-    // The tube starts once the holder is empty: 0.12 m of bay_out's 3.02 m.
-    EXPECT_NEAR(in->t0, out->t0 + 40.0 * 0.12 / 3.02, 1e-6);
-  }
-  const CycleFigures c = CycleFiguresOf(o.plan);
-  std::printf("cycle_s %.2f, one bay %.2f s, least arm to the tube coming in %.4f m\n", c.cycle_s,
-              c.one_bay_s, r.tube_in_least_m);
-  EXPECT_NEAR(c.cycle_s, 470.68, 0.005);
-  EXPECT_LE(c.cycle_s, 485.0);
-}
-
-// R3 of run 053: the same plan with bay 1's tube_in moved to end while the
-// module arm still sets bay 0's first rail on the tube is refused: the rail
-// it holds is too close to the tube coming in.
-TEST(Kr20, AnArmTooCloseToTheIncomingTubeIsRefused) {
-  OrderedPlan o = NamedPlan(kInfeed);
-  ASSERT_TRUE(o.error.empty()) << o.error;
-  const VerifyReport plain =
-      VerifyPlan(o.layout, ModelPaths::FromEnvironment(), o.plan, o.sha256, Quick(false));
-  EXPECT_TRUE(plain.ok) << Faults(plain);
-  EXPECT_FALSE(AnyFault(plain, {"too close to the tube coming in"}));
-  // The middle of the module arm's first rail set (its first work holding a rail).
-  double at = -1.0;
-  for (const ArmPlan& a : o.plan.arms) {
-    if (a.name != "module_arm") continue;
-    for (const Segment& s : a.segments) {
-      if (s.kind == "work" && s.held == "rail") {
-        at = (s.t0 + s.t1) / 2.0;
-        break;
-      }
-    }
-  }
-  ASSERT_GT(at, 0.0);
-  for (BayEvent& e : o.plan.events) {
-    if (e.kind != "tube_in" || e.bay != 1) continue;
-    const double span = e.t1 - e.t0;
-    e.t1 = at;
-    e.t0 = at - span;
-  }
-  const VerifyReport r =
-      VerifyPlan(o.layout, ModelPaths::FromEnvironment(), o.plan, o.sha256, Quick(false));
-  EXPECT_FALSE(r.ok);
-  EXPECT_TRUE(AnyFault(r, {"bay 1: arm module_arm", "too close to the tube coming in"})) << Faults(r);
+  EXPECT_NEAR(o.plan.bay_planned_s, 646.92, 0.005);
+  EXPECT_LT(o.plan.bay_planned_s, 666.31);
 }
 
 TEST(Ordered, PassesTheVerifierWithoutTheSchedule) {
   const OrderedPlan& o = TheOrdered();
   ASSERT_TRUE(o.error.empty()) << o.error;
   const VerifyReport r =
-      VerifyPlan(o.layout, ModelPaths::FromEnvironment(), o.plan, o.sha256, Quick(false));
+      VerifyPlanWithReport(o.layout, ModelPaths::FromEnvironment(), o.plan, o.sha256, o.report, Quick(false));
   EXPECT_TRUE(r.ok) << Faults(r);
-  EXPECT_LE(o.plan.bay_planned_s, 600.0);
+  EXPECT_NEAR(o.plan.bay_planned_s, 666.31, 0.005);
 }
 
 TEST(Ordered, ATakeBeforeItsRailsBoltsIsFound) {
   const OrderedPlan& o = TheOrdered();
   ASSERT_TRUE(o.error.empty()) << o.error;
   // Module 8 first: its rails 8 and 9 are bolted after the first take starts.
+  // The verifier reads the steps' names from the committed checker report,
+  // made for the layout's own order, so it names the plan's first take
+  // (which this order makes module 8's) "take module 0".
   Layout l = o.layout;
   l.order.modules = {8, 1, 4, 2, 5, 7, 6, 3, 0};
-  const VerifyReport r = VerifyPlan(l, ModelPaths::FromEnvironment(), o.plan, o.sha256, Quick(false));
-  EXPECT_TRUE(AnyFault(r, {"take module 8", "rail 9's strap bolt is driven"})) << Faults(r);
+  const VerifyReport r = VerifyPlanWithReport(l, ModelPaths::FromEnvironment(), o.plan, o.sha256, o.report, Quick(false));
+  EXPECT_TRUE(AnyFault(r, {"take module 0", "rail 9's strap bolt is driven"})) << Faults(r);
 }
 
 TEST(Ordered, TheFirstTakeBeforeTheLastBoltIsFoundWhenAllBoltsComeFirst) {
@@ -835,34 +566,32 @@ TEST(Ordered, TheFirstTakeBeforeTheLastBoltIsFoundWhenAllBoltsComeFirst) {
   ASSERT_TRUE(o.error.empty()) << o.error;
   Layout l = o.layout;
   l.order.modules_start = "after_all_bolts";
-  const VerifyReport r = VerifyPlan(l, ModelPaths::FromEnvironment(), o.plan, o.sha256, Quick(false));
-  EXPECT_TRUE(AnyFault(r, {"take module 0", "the last strap bolt is driven"})) << Faults(r);
+  const VerifyReport r = VerifyPlanWithReport(l, ModelPaths::FromEnvironment(), o.plan, o.sha256, o.report, Quick(false));
+  // In staged work the rule holds stage by stage: "the stage's last strap bolt".
+  EXPECT_TRUE(AnyFault(r, {"take module 0", "last strap bolt is driven"})) << Faults(r);
 }
 
-TEST(Ordered, AWaitAtTheToolChangePose) {
+TEST(Ordered, AWaitWhereARetreatEnded) {
   const OrderedPlan& o = TheOrdered();
   ASSERT_TRUE(o.error.empty()) << o.error;
-  // A wait of no length put right after a pin arm's first tool change.
+  // A wait of no length put right after a pin arm's first retreat that a
+  // move follows.
   Plan p = o.plan;
   int arm = -1;
   size_t g = 0;
   for (size_t a = 0; a < p.arms.size() && arm < 0; ++a) {
+    if (p.arms[a].name.rfind("pin_arm", 0) != 0) continue;
     const std::vector<Segment>& ps = p.arms[a].segments;
     for (size_t i = 0; i + 1 < ps.size(); ++i) {
-      if (ps[i].kind == "work" && ps[i + 1].kind == "move" && !ps[i].path.empty()) {
-        bool change = false;
-        for (const StepTime& st : p.steps) {
-          change = change || (st.number == ps[i].step && st.what == "tool change");
-        }
-        if (change) {
-          arm = static_cast<int>(a);
-          g = i + 1;
-          break;
-        }
+      if (ps[i].kind == "retreat" && ps[i + 1].kind == "move" && !ps[i].path.empty() &&
+          ps[i + 1].path.size() >= 2) {
+        arm = static_cast<int>(a);
+        g = i + 1;
+        break;
       }
     }
   }
-  ASSERT_GE(arm, 0) << "no tool change followed by a move";
+  ASSERT_GE(arm, 0) << "no retreat followed by a move";
   std::vector<Segment>& ps = p.arms[arm].segments;
   Segment w;
   w.kind = "wait";
@@ -873,11 +602,11 @@ TEST(Ordered, AWaitAtTheToolChangePose) {
   w.path = {ps[g - 1].path.back()};
   w.reason = "for nothing (a test)";
   ps.insert(ps.begin() + static_cast<long>(g), w);
-  VerifyReport r = VerifyPlan(o.layout, ModelPaths::FromEnvironment(), p, o.sha256, Quick(false));
+  VerifyReport r = VerifyPlanWithReport(o.layout, ModelPaths::FromEnvironment(), p, o.sha256, o.report, Quick(false));
   EXPECT_FALSE(AnyFault(r, {"its wait", "stands neither"})) << Faults(r);
   // The same wait elsewhere: half way along the move after it.
   ps[g].path[0] = ps[g + 1].path[ps[g + 1].path.size() / 2];
-  r = VerifyPlan(o.layout, ModelPaths::FromEnvironment(), p, o.sha256, Quick(false));
+  r = VerifyPlanWithReport(o.layout, ModelPaths::FromEnvironment(), p, o.sha256, o.report, Quick(false));
   EXPECT_TRUE(AnyFault(r, {"its wait", "stands neither"})) << Faults(r);
 }
 
@@ -915,7 +644,7 @@ TEST(Ordered, AWaitAtItsWorkPose) {
   Plan between = p;
   between.arms[arm].segments.insert(between.arms[arm].segments.begin() + static_cast<long>(g), w);
   VerifyReport r =
-      VerifyPlan(o.layout, ModelPaths::FromEnvironment(), between, o.sha256, Quick(false));
+      VerifyPlanWithReport(o.layout, ModelPaths::FromEnvironment(), between, o.sha256, o.report, Quick(false));
   EXPECT_FALSE(AnyFault(r, {"its wait", "stands neither"})) << Faults(r);
   // The same wait outside that span: after the second work step, at its
   // pose, just before the retreat.
@@ -923,7 +652,7 @@ TEST(Ordered, AWaitAtItsWorkPose) {
   w.t0 = w.t1 = ps[g + 1].t0;
   w.path = {ps[g].path.back()};
   ps.insert(ps.begin() + static_cast<long>(g + 1), w);
-  r = VerifyPlan(o.layout, ModelPaths::FromEnvironment(), p, o.sha256, Quick(false));
+  r = VerifyPlanWithReport(o.layout, ModelPaths::FromEnvironment(), p, o.sha256, o.report, Quick(false));
   EXPECT_TRUE(AnyFault(r, {"its wait", "stands neither"})) << Faults(r);
 }
 

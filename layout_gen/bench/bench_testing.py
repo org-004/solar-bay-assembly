@@ -17,7 +17,7 @@ import harness
 
 ROOT = os.getcwd()
 BENCH = os.path.join(ROOT, "layout_gen", "bench")
-SETS = os.path.join(BENCH, "sets")
+SETS = os.path.join(BENCH, "sets_1")
 PY = sys.executable or "python3"
 
 
@@ -31,6 +31,7 @@ def load(path):
 
 
 def public_set(set_id):
+    """A committed constraint-set/1 set (sets_1/), e.g. rv_000."""
     return load(os.path.join(SETS, set_id + ".json"))
 
 
@@ -40,7 +41,7 @@ def as_committed(name):
 
 def reaching(lay):
     """The layout with each tool's last box extended to end at its working
-    point, as the harness requires (R8, run 103): the committed two-rack
+    point, as the harness requires (R8, run 103): the committed rover
     layouts have their gripper's cups 1 mm short (0.299 of 0.300)."""
     conform.reach_working_points(lay)
     return lay

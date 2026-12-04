@@ -25,44 +25,32 @@ cc_test(
 )
 
 # The benchmark of constraint sets and its harness (layout_gen/bench/README.md):
+# constraint-set/1, the lane-and-rover form (run 133; /0 retired 2026-12-03).
 # Python run with python3, as under tools/, each test a py3_test the suite runs.
 BENCH_SRCS = [
     "bench/bench_testing.py",
     "bench/conform.py",
     "bench/conform_rover.py",
-    "bench/draw.py",
     "bench/draw_1.py",
     "bench/harness.py",
-    "bench/schema.json",
     "bench/schema.py",
     "bench/schema_1.json",
     "bench/score.py",
     "bench/stub_checker.py",
     "bench/survey_1.py",
     "bench/witness_gen.py",
-    "bench/witnesses.json",
     "bench/witnesses_1.json",
 ]
 
-# The anchors' witnesses, read by draw.py and the tests.
+# The anchors' witnesses, read by draw_1.py, witness_gen.py and the tests.
 BENCH_WITNESSES = [
-    "//:layouts/two_flat_racks_1_pin_arm.json",
-    "//:layouts/two_flat_racks_2_pin_arms.json",
-    "//:layouts/two_flat_racks_2_pin_arms_balanced.json",
-    "//:layouts/two_flat_racks_2_pin_arms_balanced_ordered.json",
-    "//:layouts/two_flat_racks_2_pin_arms_balanced_ordered_fast_b_paths.json",
-    "//:layouts/two_flat_racks_2_pin_arms_balanced_ordered_fast_retreat.json",
-]
-
-# constraint-set/1 (run 133): the lane-and-rover form's anchors' witnesses.
-BENCH_WITNESSES_1 = [
     "//:layouts/rover_cell_v2.json",
     "//:layouts/rover_cell_v2_ma2.json",
 ]
 
-BENCH_DATA = glob(["bench/sets/*.json"]) + BENCH_WITNESSES
+BENCH_DATA = glob(["bench/sets_1/*.json"]) + BENCH_WITNESSES
 
-# The bench's code and the /1 sets, for the /1 generator's tests (rover/BUILD.bazel).
+# The bench's code and the sets, for the /1 generator's tests (rover/BUILD.bazel).
 filegroup(
     name = "bench_srcs",
     srcs = BENCH_SRCS,
@@ -75,22 +63,13 @@ filegroup(
     visibility = ["//layout_gen/rover:__pkg__"],
 )
 
-# R1: every set matches constraint-set/0; malformed sets are refused.
+# R1: every set matches constraint-set/1; malformed sets are refused.
 py3_test(
     name = "bench_schema_test",
     size = "small",
     srcs = BENCH_SRCS,
     data = BENCH_DATA,
     main = "bench/schema_test.py",
-)
-
-# R2, R3: draw.py writes the 30 committed sets byte for byte; held-out sets.
-py3_test(
-    name = "bench_sets_reproduce_test",
-    size = "small",
-    srcs = BENCH_SRCS,
-    data = BENCH_DATA,
-    main = "bench/sets_reproduce_test.py",
 )
 
 # R6: a witness whose margins.clearance_m was lowered is invalid.
@@ -138,51 +117,12 @@ py3_test(
     main = "bench/tool_reach_test.py",
 )
 
-# The constructive generator (run 103, constructive/README.md): a checked
-# witness cell copied, the set's figures written in, pruned and checked once.
+# R2, R3, R6 (run 133): draw_1.py writes the 30 committed sets byte for byte;
+# held-out sets; the anchors' witnesses answer them; gamed rover layouts refused.
 py3_test(
     name = "bench_rover_sets_test",
     size = "small",
     srcs = BENCH_SRCS,
-    data = BENCH_DATA + glob(["bench/sets_1/*.json"]) + BENCH_WITNESSES_1,
+    data = BENCH_DATA,
     main = "bench/rover_sets_test.py",
-)
-
-CONSTRUCTIVE_SRCS = [
-    "constructive/construct.py",
-    "constructive/generate.py",
-    "constructive/moves.py",
-    "constructive/templates.json",
-    "constructive/ways.py",
-]
-
-# R6 (run 103): without the checker, its layout for each anchor and loose set
-# keeps every figure the set fixes; R2: verdicts for the sets it cannot answer.
-py3_test(
-    name = "constructive_generate_test",
-    size = "small",
-    srcs = CONSTRUCTIVE_SRCS + BENCH_SRCS,
-    data = BENCH_DATA + glob(["constructive/templates/*.json"]),
-    main = "constructive/generate_test.py",
-)
-
-# R1, R5 (run 113): each template conforms to what it claims; each port move
-# faces its flow where the set asks; cs_016 and cs_029 get a conforming layout.
-py3_test(
-    name = "constructive_moves_test",
-    size = "small",
-    srcs = CONSTRUCTIVE_SRCS + BENCH_SRCS,
-    data = BENCH_DATA + glob(["constructive/templates/*.json"]),
-    main = "constructive/moves_test.py",
-)
-
-# R1, R2 (run 122): tubes in at -Y with bays out at +Y restaged on the cell (the
-# stages run toward +Y, stands at -Y, each end pinned in its own unit's zone),
-# on rack a and rack b; one end for both refused (ways.SHARED_END).
-py3_test(
-    name = "constructive_ways_test",
-    size = "small",
-    srcs = CONSTRUCTIVE_SRCS + BENCH_SRCS,
-    data = BENCH_DATA + glob(["constructive/templates/*.json"]),
-    main = "constructive/ways_test.py",
 )

@@ -1,14 +1,14 @@
-// Staged work in the plan (src/layout_plan_stages.h), on the two 20 ft flat
-// racks cell, a bay built in three stages. Without planning anything: the
-// stages' scenes, where the tube stands through a transfer, the phases and
-// the waits of a staged bay, and the verifier's rules of staged work on a
-// plan made up here (a transfer short, missing, a step across one, an arm
-// off its wait pose through one, a module set before the stage's magazine
-// is taken and parked). With each committed staged plan plans/<name>.json,
-// v11's, the balanced layout's (v12) and the balanced layout with its order
-// of work (v13), once it exists (the tests of it are skipped until then): the verifier over the whole plan, its schedule
-// sampled in four pieces, and the same tampering on copies of it; these
-// tests are parameterized by the layout's name. The checker's report is made once and shared
+// Staged work in the plan (src/layout_plan_stages.h), on the rover cell, a
+// bay built in three stages. Without planning anything: the stages' scenes,
+// where the tube stands through a transfer, the phases and the waits of a
+// staged bay, and the verifier's rules of staged work on a plan made up here
+// on rover_cell_v1 (a transfer short, missing, a step across one, an arm off
+// its wait pose through one, a module set before the stage's magazine is
+// taken and parked). With each committed plan of the rover cell
+// plans/<name>.json, once it exists (the tests of it are skipped until
+// then): the verifier over the whole plan, its schedule sampled in four
+// pieces, and the same tampering on copies of it; these tests are
+// parameterized by the layout's name. The checker's report is made once and shared
 // (VerifyPlanWithReport); a one-posture layout's is read from the file its
 // check_report rule in BUILD.bazel made once per layout and checker build
 // (src/layout_report_file.h, run 039), so no shard makes it again.
@@ -39,20 +39,14 @@
 namespace cell::layout {
 namespace {
 
-// The staged layouts with a committed plan: v11's, which the made-up plans
-// use too, the balanced one (v12) and the balanced one with an order of work
-// and one posture per module for pin arm B (v13), and that one with its
-// retreats at the layout's retreat_legs (v14, run 036); and the rover
-// cell's first plan, the rover replayed where it is (run 107), its plan
-// on the shared envelope's portal (run 115) and that cell with its pin work
-// shared and its legs quicker (run 118), and that schedule on the cell with
-// a second module arm (run 130).
+// The staged layouts with a committed plan: the rover cell's first plan,
+// the rover replayed where it is (run 107), which the made-up plans use too,
+// its plan on the shared envelope's portal (run 115) and that cell with its
+// pin work shared and its legs quicker (run 118), and that schedule on the
+// cell with a second module arm (run 130).
 const std::vector<std::string>& StagedNames() {
-  static const std::vector<std::string> names = {
-      "two_flat_racks_2_pin_arms", "two_flat_racks_2_pin_arms_balanced",
-      "two_flat_racks_2_pin_arms_balanced_ordered",
-      "two_flat_racks_2_pin_arms_balanced_ordered_fast_retreat", "rover_cell_v1",
-      "rover_cell_v2", "rover_cell_v3", "rover_cell_v4"};
+  static const std::vector<std::string> names = {"rover_cell_v1", "rover_cell_v2",
+                                                 "rover_cell_v3", "rover_cell_v4"};
   return names;
 }
 
@@ -123,7 +117,7 @@ const Committed& TheCommitted(const std::string& name) {
   return *c;
 }
 
-// The layout and its checker's report: v11's, or the one named.
+// The layout and its checker's report: rover_cell_v1's, or the one named.
 // It names the test's Committed `c`.
 #define NEED_LAYOUT_OF(name)                   \
   const Committed& c = TheCommitted(name);     \
@@ -141,9 +135,8 @@ const Committed& TheCommitted(const std::string& name) {
 
 // A layout's index as a test's name.
 std::string Short(int index) {
-  static const char* const names[] = {"TwoPinArms", "Balanced", "BalancedOrdered",
-                                        "BalancedOrderedFastRetreat", "RoverCellV1",
-                                        "RoverCellV2", "RoverCellV3", "RoverCellV4"};
+  static const char* const names[] = {"RoverCellV1", "RoverCellV2", "RoverCellV3",
+                                        "RoverCellV4"};
   return names[index];
 }
 
@@ -241,8 +234,9 @@ Config WaitOf(const LayoutScene& scene, int arm) {
   return c;
 }
 
-// One bay: tube_in, clamp, transfers at 100 and 200 s, release, bay_out,
-// every arm waiting at its wait pose with its first tool throughout.
+// One bay: tube_in, clamp, transfers from 100 and 200 s that take the
+// layout's transfer_s, release, bay_out, every arm waiting at its wait pose
+// with its first tool throughout.
 struct MadeUp {
   std::unique_ptr<LayoutScene> scene;
   Plan plan;
@@ -267,8 +261,9 @@ MadeUp MakeUp(const Committed& c) {
   };
   event("tube_in", 0.0, 40.0);
   event("clamp", 40.0, 45.0);
-  event("transfer", 100.0, 130.0, 1);
-  event("transfer", 200.0, 230.0, 2);
+  const double transfer_s = c.layout.staging->transfer_s;
+  event("transfer", 100.0, 100.0 + transfer_s, 1);
+  event("transfer", 200.0, 200.0 + transfer_s, 2);
   event("release", 300.0, 305.0);
   event("bay_out", 305.0, 365.0);
   for (int a = 0; m.scene && a < m.scene->ArmCount(); ++a) {
@@ -339,8 +334,12 @@ TEST(MadeUp, TheTransfersAreHeld) {
     r.faults = StagedFaults(*m.scene, c.report, m.plan, VerifyOptions{});
     return r;
   };
-  EXPECT_TRUE(AnyFault(faults([](MadeUp& m) { m.plan.events[2].t1 -= 10.0; }),
-                       {"the transfer to stage 2 takes 20.000 s", "transfer_s is 30.000 s"}));
+  const double transfer_s = c.layout.staging->transfer_s;
+  char takes[64], is[64];
+  std::snprintf(takes, sizeof(takes), "the transfer to stage 2 takes %.3f s", transfer_s / 2.0);
+  std::snprintf(is, sizeof(is), "transfer_s is %.3f s", transfer_s);
+  EXPECT_TRUE(AnyFault(
+      faults([&](MadeUp& m) { m.plan.events[2].t1 -= transfer_s / 2.0; }), {takes, is}));
   EXPECT_TRUE(AnyFault(faults([](MadeUp& m) { m.plan.events.erase(m.plan.events.begin() + 3); }),
                        {"the plan has 1 transfers"}));
   EXPECT_TRUE(AnyFault(faults([](MadeUp& m) { m.plan.events[2].to_stage = 3; }),
@@ -348,8 +347,12 @@ TEST(MadeUp, TheTransfersAreHeld) {
   EXPECT_TRUE(AnyFault(faults([](MadeUp& m) { m.plan.arms[1].segments[0].path[0][0] += 0.2; }),
                        {"arm " + c.layout.arms[1].name, "is not at its wait pose",
                         "during the transfer to stage 2"}));
-  EXPECT_TRUE(AnyFault(faults([](MadeUp& m) { m.plan.events[4].t0 = 220.0; }),
-                       {"release starts at 220.000 s, before the last transfer ends"}));
+  // Inside the last transfer (200 s to 200 s + transfer_s).
+  const double early = 200.0 + transfer_s / 2.0;
+  char release[96];
+  std::snprintf(release, sizeof(release),
+                "release starts at %.3f s, before the last transfer ends", early);
+  EXPECT_TRUE(AnyFault(faults([&](MadeUp& m) { m.plan.events[4].t0 = early; }), {release}));
   // A step of stage 2 before its transfer has ended; one of stage 1 after it
   // has started.
   const BayStep* second = StepOf(c.report, "rail_take", 1, c.layout);
@@ -363,7 +366,9 @@ TEST(MadeUp, TheTransfersAreHeld) {
   ASSERT_LT(arm, static_cast<int>(c.layout.arms.size()));
   EXPECT_TRUE(AnyFault(faults([&](MadeUp& m) {
                          const Config w = WaitOf(*m.scene, arm);
-                         Put(m.plan, arm, "move", second->number, 125.0, 128.0, {w, w});
+                         // Inside the transfer to stage 2 (100 s to 100 s + transfer_s).
+                         Put(m.plan, arm, "move", second->number, 100.0 + transfer_s / 2.0,
+                             100.0 + transfer_s - 0.1, {w, w});
                        }),
                        {"starts its move of step " + std::to_string(second->number),
                         "before the transfer to stage 2 ends"}));
@@ -418,11 +423,13 @@ TEST(MadeUp, AModuleSetWaitsForTheMagazineAndItsPark) {
   EXPECT_TRUE(AnyFault(r, {"arm " + take->arm, "does not park at its wait pose"})) << Faults(r);
 }
 
+// Every layout of the rover cell is staged: the first without its staging.
 TEST(MadeUp, AnUnstagedPlanHasNoTransfer) {
   std::string why;
-  const std::optional<Layout> l =
-      LoadLayout(Dir("LAYOUT_DIR", "layouts") + "/flat_rack_3_pin_arms_ordered.json", &why);
+  std::optional<Layout> l =
+      LoadLayout(Dir("LAYOUT_DIR", "layouts") + "/" + StagedNames()[0] + ".json", &why);
   ASSERT_TRUE(l.has_value()) << why;
+  l->staging.reset();
   EXPECT_EQ(StageCount(*l), 1);
   EXPECT_EQ(StageOffset(*l, 0), Eigen::Vector3d::Zero());
   std::string error;
@@ -447,7 +454,8 @@ TEST(MadeUp, TheTubeStandsAtItsStageAndMovesThroughATransfer) {
   EXPECT_EQ(before.stage, 0);
   EXPECT_FALSE(before.moving);
   EXPECT_EQ(before.offset, Eigen::Vector3d::Zero());
-  const StagePlace mid = StagePlaceAt(c.layout, m.plan.events, 0, 115.0);
+  const StagePlace mid =
+      StagePlaceAt(c.layout, m.plan.events, 0, 100.0 + c.layout.staging->transfer_s / 2.0);
   EXPECT_EQ(mid.stage, 0);
   EXPECT_TRUE(mid.moving);
   EXPECT_NEAR(mid.offset.y(), 0.5 * two.y(), 1e-9);
@@ -468,7 +476,7 @@ TEST(MadeUp, WaitsAreCutAtTransfersAndPhasesSumToTheBay) {
   const std::vector<Segment>& row = m.plan.arms[0].segments;
   ASSERT_EQ(row.size(), 5u);
   EXPECT_EQ(row[1].t0, 100.0);
-  EXPECT_EQ(row[1].t1, 130.0);
+  EXPECT_EQ(row[1].t1, 100.0 + c.layout.staging->transfer_s);
   EXPECT_EQ(row[1].reason, "while the tube moves to stage 2 (transfer)");
   EXPECT_EQ(row[3].reason, "while the tube moves to stage 3 (transfer)");
   EXPECT_EQ(row[4].reason, "made up");
@@ -481,33 +489,7 @@ TEST(MadeUp, WaitsAreCutAtTransfersAndPhasesSumToTheBay) {
   for (const PhaseTime& p : phases) sum += p.planned_s;
   EXPECT_NEAR(sum, 365.0, 1e-9);
   EXPECT_EQ(phases[5].name, "transfer");
-  EXPECT_NEAR(phases[5].planned_s, 60.0, 1e-9);
-}
-
-// R2: the next tube comes in at the first stage's place while the bay goes
-// out from the last stage's, as soon as the two stay clearance_m apart; the
-// ports of this layout do not share their zone.
-TEST(MadeUp, TheNextTubeComesInWhileTheBayGoesOutFromTheLastStage) {
-  NEED_LAYOUT();
-  ASSERT_FALSE(WaysShareZone(c.layout));
-  std::string error;
-  const std::unique_ptr<LayoutScene> scene = LayoutScene::Load(
-      LayoutOfStage(c.layout, 0), ModelPaths::FromEnvironment(), c.report.joint_margin_deg, &error);
-  ASSERT_TRUE(scene) << error;
-  const BayEvent out{"bay_out", 0, 100.0, 100.0 + c.layout.bay_out.time_s};
-  const double empty = HolderEmptyAt(c.layout, out);
-  const double start = NextTubeStart(*scene, out, 0.05, c.report.clearance_m);
-  std::printf("holder empty at %.2f s, next tube from %.2f s, bay out at %.2f s: %.2f s of "
-              "overlap\n",
-              empty, start, out.t1, out.t1 - start);
-  EXPECT_GE(start, empty);
-  EXPECT_LT(start, out.t1);
-  const DataPtr d = scene->MakeData();
-  EXPECT_TRUE(TubePassesBay(*scene, d.get(), out, start, 0.05, c.report.clearance_m).clear);
-  if (start > empty) {
-    EXPECT_FALSE(
-        TubePassesBay(*scene, d.get(), out, start - 0.05, 0.05, c.report.clearance_m).clear);
-  }
+  EXPECT_NEAR(phases[5].planned_s, 2.0 * c.layout.staging->transfer_s, 1e-9);
 }
 
 // ----------------------------------------------------- the committed plan
@@ -665,7 +647,7 @@ TEST_P(TamperedPlan, AShortTransferIsFound) {
   const double was = e->t1 - e->t0;
   e->t1 -= 10.0;
   const VerifyReport r = Verify(c, p, Quick());
-  // 30 s on the two-rack layouts; the rover's own on rover_cell_v1 (run 107).
+  // The rover's own transfer_s (run 107).
   char takes[96];
   std::snprintf(takes, sizeof(takes), "bay 2: the transfer to stage 2 takes %.3f s", was - 10.0);
   EXPECT_TRUE(AnyFault(r, {takes, "transfer_s is"})) << Faults(r);

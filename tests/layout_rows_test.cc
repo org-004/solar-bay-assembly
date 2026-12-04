@@ -1,8 +1,8 @@
-// The allowed, port and flat rack transport rows (src/layout_rows.h): a
-// layout that keeps every limit passes each row, and copies broken in memory,
-// one thing at a time, fail the row that names it. On two racks the rows are
-// per rack (envelope and mass) and one for the gap; the four 40 ft layouts'
-// rows are the same as before.
+// The allowed, port and transport rows (src/layout_rows.h) on the rover
+// layouts: a layout that keeps every limit passes each row, and copies broken
+// in memory, one thing at a time, fail the row that names it. On the two
+// platforms of the rover lane the transport rows are per platform ("rack a",
+// "rack b": envelope and mass) and one for the lane between them.
 
 #include "src/layout_rows.h"
 
@@ -14,7 +14,6 @@
 #include <gtest/gtest.h>
 
 #include "src/arm_catalog.h"
-#include "src/flat_rack.h"
 #include "src/layout.h"
 #include "src/layout_check.h"
 #include "src/layout_model.h"
@@ -37,7 +36,22 @@ Layout Load(const std::string& name) {
   return layout.value_or(Layout{});
 }
 
-Layout FlatLayout() { return Load("flat_rack_3_pin_arms"); }
+// The chosen layout (rover_cell_v4 at this writing): two module arms, two
+// pin arms and the bolt arm on platforms "a" and "b" and the lane's floor.
+Layout Chosen() {
+  std::string error;
+  const std::optional<std::string> name = ChosenLayout(VersionsPath(), &error);
+  EXPECT_TRUE(name.has_value()) << error;
+  return Load(name.value_or(""));
+}
+
+ArmUse& ArmOf(Layout& l, const std::string& name) {
+  for (ArmUse& a : l.arms) {
+    if (a.name == name) return a;
+  }
+  ADD_FAILURE() << "no arm " << name;
+  return l.arms[0];
+}
 
 Port& PortOf(Layout& l, const std::string& name) {
   for (Port& p : l.ports) {
@@ -73,18 +87,23 @@ void ExpectFails(const std::vector<CheckRow>& rows, const std::string& item) {
 }
 
 TEST(AllowedRows, ReferencePasses) {
-  const Layout l = Load("below_rails_by_module_arm");
+  const Layout l = Chosen();
   const std::vector<CheckRow> rows = AllowedRows(l);
   EXPECT_TRUE(Failures(rows).empty()) << Failures(rows);
-  EXPECT_NE(Find(rows, "module arm module_arm"), nullptr);
-  EXPECT_EQ(Find(rows, "module arms"), nullptr);
-  EXPECT_EQ(Find(rows, "pin arms"), nullptr);
-  EXPECT_EQ(Find(rows, "arms"), nullptr);
+  // The module arm is the arm that takes and sets the modules: module_arm_a
+  // (module_arm sets the rails).
+  EXPECT_NE(Find(rows, "module arm module_arm_a"), nullptr);
+  for (const char* item : {"module arms", "pin arms", "arms"}) {
+    EXPECT_EQ(Find(rows, item), nullptr) << item;
+  }
+  for (const ArmUse& a : l.arms) {
+    EXPECT_NE(Find(rows, "maker " + a.name), nullptr) << a.name;
+  }
   EXPECT_NE(Find(rows, "pallet 0"), nullptr);
 }
 
 TEST(AllowedRows, FlatPalletFails) {
-  Layout l = Load("below_rails_by_module_arm");
+  Layout l = Chosen();
   l.pallets[0].stands = "flat";
   ExpectFails(AllowedRows(l), "pallet 0");
 }
@@ -92,18 +111,16 @@ TEST(AllowedRows, FlatPalletFails) {
 // An arm whose model the catalogue does not know fails its "module arm" row
 // and its "maker" row, each saying so.
 TEST(AllowedRows, ArmNotInTheCatalogueFails) {
-  Layout l = Load("below_rails_by_module_arm");
-  for (ArmUse& a : l.arms) {
-    if (a.name == "module_arm") a.model = "irb_6700_200";
-  }
+  Layout l = Chosen();
+  ArmOf(l, "module_arm_a").model = "irb_6700_200";
   const std::vector<CheckRow> rows = AllowedRows(l);
-  ExpectFails(rows, "module arm module_arm");
-  ExpectFails(rows, "maker module_arm");
-  const CheckRow* r = Find(rows, "maker module_arm");
+  ExpectFails(rows, "module arm module_arm_a");
+  ExpectFails(rows, "maker module_arm_a");
+  const CheckRow* r = Find(rows, "maker module_arm_a");
   EXPECT_NE(r->detail.find("not in the catalogue"), std::string::npos)
       << r->detail;
   for (const ArmUse& a : l.arms) {
-    if (a.name == "module_arm") continue;
+    if (a.name == "module_arm_a") continue;
     const CheckRow* o = Find(rows, "maker " + a.name);
     ASSERT_NE(o, nullptr) << a.name;
     EXPECT_TRUE(o->pass) << o->detail;
@@ -113,12 +130,10 @@ TEST(AllowedRows, ArmNotInTheCatalogueFails) {
 // The module arm may be of any maker: a UR10e passes its row by payload and
 // reach.
 TEST(AllowedRows, ModuleArmOfAnyMakerPasses) {
-  Layout l = Load("below_rails_by_module_arm");
-  for (ArmUse& a : l.arms) {
-    if (a.name == "module_arm") a.model = "ur10e";
-  }
+  Layout l = Chosen();
+  ArmOf(l, "module_arm_a").model = "ur10e";
   const std::vector<CheckRow> rows = AllowedRows(l);
-  const CheckRow* r = Find(rows, "module arm module_arm");
+  const CheckRow* r = Find(rows, "module arm module_arm_a");
   ASSERT_NE(r, nullptr);
   EXPECT_TRUE(r->pass) << r->detail;
   EXPECT_EQ(r->figure, 12.5);
@@ -151,46 +166,34 @@ TEST(AllowedRows, ModuleArmLimitsArePayloadAndReach) {
   }
 }
 
-TEST(AllowedRows, FlatRackLayoutPasses) {
-  const std::vector<CheckRow> rows = AllowedRows(FlatLayout());
-  EXPECT_TRUE(Failures(rows).empty()) << Failures(rows);
-  for (const char* item : {"module arms", "pin arms", "arms"}) {
-    EXPECT_EQ(Find(rows, item), nullptr) << item;
-  }
-  for (const ArmUse& a : FlatLayout().arms) {
-    EXPECT_NE(Find(rows, "maker " + a.name), nullptr) << a.name;
-  }
-}
-
-// Any maker on any base (the owner withdrew the KUKA rule on 2026-12-02):
-// the "maker" row of every arm the catalogue knows passes without a limit
-// and shows the maker, on a layout of any name.
-TEST(AllowedRows, ArmOfAnyMakerPassesOnEveryBase) {
-  for (const char* base : {"flat_rack", "two_flat_racks"}) {
-    for (const char* name : {"flat_rack_3_pin_arms", "a_new_layout"}) {
-      for (const char* model : {"ur10e", "kr20_r1810_2"}) {
-        Layout l = FlatLayout();
-        l.name = name;
-        l.base = base;
-        l.arms[1].model = model;
-        const std::vector<CheckRow> rows = AllowedRows(l);
-        const CheckRow* r = Find(rows, "maker " + l.arms[1].name);
-        ASSERT_NE(r, nullptr);
-        EXPECT_TRUE(r->pass) << base << " " << name << ": " << r->detail;
-        EXPECT_EQ(r->figure, 0.0);
-        EXPECT_EQ(r->limit, 0.0);
-        EXPECT_EQ(r->detail.find(FindArmModel(model)->maker), 0U) << r->detail;
-        EXPECT_EQ(r->detail.find("KUKA (the owner"), std::string::npos)
-            << r->detail;
-      }
+// Any maker (the owner withdrew the KUKA rule on 2026-12-02): the "maker" row
+// of every arm the catalogue knows passes without a limit and shows the
+// maker, on a layout of any name.
+TEST(AllowedRows, ArmOfAnyMakerPasses) {
+  const Layout chosen = Chosen();
+  for (const std::string name : {chosen.name, std::string("a_new_layout")}) {
+    for (const char* model : {"ur10e", "kr20_r1810_2"}) {
+      Layout l = chosen;
+      l.name = name;
+      l.arms[1].model = model;
+      const std::vector<CheckRow> rows = AllowedRows(l);
+      const CheckRow* r = Find(rows, "maker " + l.arms[1].name);
+      ASSERT_NE(r, nullptr);
+      EXPECT_TRUE(r->pass) << name << ": " << r->detail;
+      EXPECT_EQ(r->figure, 0.0);
+      EXPECT_EQ(r->limit, 0.0);
+      EXPECT_EQ(r->detail.find(FindArmModel(model)->maker), 0U) << r->detail;
+      EXPECT_EQ(r->detail.find("KUKA (the owner"), std::string::npos)
+          << r->detail;
     }
   }
 }
 
-// No committed layout fails a "maker" row.
+// No committed layout fails a "maker" row. The eight rover layouts are
+// committed.
 TEST(AllowedRows, NoCommittedLayoutFailsForItsArmsMaker) {
   const std::vector<std::string> names = ListLayouts(Dir());
-  ASSERT_GE(names.size(), 30U);
+  ASSERT_GE(names.size(), 8U);
   for (const std::string& name : names) {
     const Layout l = Load(name);
     for (const CheckRow& r : AllowedRows(l)) {
@@ -200,16 +203,29 @@ TEST(AllowedRows, NoCommittedLayoutFailsForItsArmsMaker) {
   }
 }
 
+// The port rows as the checker makes them (src/layout_check.h, "Stages"):
+// at the first stage, but the bay's way out from the last, where it leaves.
+std::vector<CheckRow> Ports(const Layout& l) {
+  std::vector<CheckRow> rows = PortRows(l, Paths());
+  if (!l.staging) return rows;
+  const std::vector<CheckRow> last =
+      PortRows(AtStage(l, l.staging->stages.back()), Paths());
+  for (CheckRow& r : rows) {
+    if (r.item == "way bay_out in a zone") r = *Find(last, r.item);
+  }
+  return rows;
+}
+
 TEST(PortRows, ReferencePasses) {
-  const std::vector<CheckRow> rows = PortRows(FlatLayout(), Paths());
+  const std::vector<CheckRow> rows = Ports(Chosen());
   EXPECT_TRUE(Failures(rows).empty()) << Failures(rows);
   for (const char* item :
        {"tubes and bays are two ports", "frame tubes_in on the outline",
         "zone pin_magazines off the base", "zones modules and rails apart",
         "zones tubes_in and bays_out apart", "pallet 0 in a zone",
-        "stock rails in a zone", "item transfer_cart in a zone",
-        "item pin_feeder in a zone", "way tube_in in a zone",
-        "way bay_out in a zone", "stowed clear of zone bays_out"}) {
+        "stock rails in a zone", "item pin_feeder in a zone",
+        "way tube_in in a zone", "way bay_out in a zone",
+        "stowed clear of zone bays_out"}) {
     EXPECT_NE(Find(rows, item), nullptr) << item;
   }
   EXPECT_EQ(Find(rows, "item pin_lane in a zone"), nullptr);
@@ -219,40 +235,48 @@ TEST(PortRows, ReferencePasses) {
   EXPECT_GT(pallet->figure, 0.0) << pallet->detail;
 }
 
+// The pallet moved along its zone's long side by more than half the zone.
 TEST(PortRows, PalletHalfOutOfItsZone) {
-  Layout l = FlatLayout();
-  l.pallets[0].pos[0] += 1.6;
+  Layout l = Chosen();
+  l.pallets[0].pos[1] += PortOf(l, "modules").zone.size[1];
   const std::vector<CheckRow> rows = PortRows(l, Paths());
   ExpectFails(rows, "pallet 0 in a zone");
   EXPECT_LT(Find(rows, "pallet 0 in a zone")->figure, 0.0);
 }
 
 TEST(PortRows, ZoneOverTheBase) {
-  Layout l = FlatLayout();
-  PortOf(l, "pin_magazines").zone.pos[1] = 5.0;
+  Layout l = Chosen();
+  Port& p = PortOf(l, "pin_magazines");
+  p.zone.pos[0] = -2.0;
+  p.zone.pos[1] = 0.0;
   ExpectFails(PortRows(l, Paths()), "zone pin_magazines off the base");
 }
 
 TEST(PortRows, ZonesOverlapping) {
-  Layout l = FlatLayout();
+  Layout l = Chosen();
   PortOf(l, "rails").zone = PortOf(l, "modules").zone;
   ExpectFails(PortRows(l, Paths()), "zones modules and rails apart");
 }
 
+// Two zones made one, the share named by one port only.
 TEST(PortRows, ShareNamedByOneOnly) {
-  Layout l = FlatLayout();
+  Layout l = Chosen();
+  PortOf(l, "bays_out").zone = PortOf(l, "tubes_in").zone;
+  PortOf(l, "tubes_in").shares_zone_with = "bays_out";
   PortOf(l, "bays_out").shares_zone_with = "";
   ExpectFails(PortRows(l, Paths()), "zones tubes_in and bays_out apart");
 }
 
+// The modules' frame stands on the platforms' -Y end; moved 0.1 m inward
+// it is off the outline.
 TEST(PortRows, FrameOffTheOutline) {
-  Layout l = FlatLayout();
-  PortOf(l, "modules").frame_pos[0] += 0.1;
+  Layout l = Chosen();
+  PortOf(l, "modules").frame_pos[1] += 0.1;
   ExpectFails(PortRows(l, Paths()), "frame modules on the outline");
 }
 
 TEST(PortRows, StockNamedByNoPort) {
-  Layout l = FlatLayout();
+  Layout l = Chosen();
   PortOf(l, "rails").hands_over.clear();
   const std::vector<CheckRow> rows = PortRows(l, Paths());
   ExpectFails(rows, "stock rails in a zone");
@@ -260,98 +284,33 @@ TEST(PortRows, StockNamedByNoPort) {
 }
 
 TEST(PortRows, StockPickPointOutside) {
-  Layout l = FlatLayout();
+  Layout l = Chosen();
   for (Stock& s : l.stocks) {
-    if (s.name == "rails") s.pick_pos[1] = 7.5;
+    if (s.name == "rails") s.pick_pos[1] = 0.0;
   }
   ExpectFails(PortRows(l, Paths()), "stock rails in a zone");
 }
 
+// A zone over the platforms and the lane: the stowed cell is in it.
 TEST(PortRows, StowedCellInAZone) {
-  Layout l = FlatLayout();
-  PortOf(l, "tubes_in").zone.pos[0] = -1.0;
-  PortOf(l, "bays_out").zone = PortOf(l, "tubes_in").zone;
+  Layout l = Chosen();
+  PortOf(l, "tubes_in").zone.pos[1] = 0.0;
+  PortOf(l, "tubes_in").zone.size[0] = 12.0;
   ExpectFails(PortRows(l, Paths()), "stowed clear of zone tubes_in");
 }
 
 TEST(PortRows, AThingOnTheGroundMayTouchTheZoneFoot) {
-  // The cart stands on the ground; moving the zone's floor up to 0.1 m puts
-  // the cart below the zone's underside, which fails.
-  Layout l = FlatLayout();
+  // The pin feeder stands on the ground; moving the zone's floor up to 0.1
+  // m puts the feeder below the zone's underside, which fails.
+  Layout l = Chosen();
   Port& p = PortOf(l, "pin_magazines");
   p.zone.pos[2] += 0.1;
   p.zone.size[2] -= 0.2;
   ExpectFails(PortRows(l, Paths()), "item pin_feeder in a zone");
 }
 
-TEST(FlatRackTransportRows, ReferencePasses) {
-  const std::vector<CheckRow> rows = FlatRackTransportRows(FlatLayout(), Paths());
-  EXPECT_TRUE(Failures(rows).empty()) << Failures(rows);
-  for (const char* item :
-       {"stowed x", "stowed y", "stowed top", "stowed bottom",
-        "stow track module_arm", "mass", "on the deck holder",
-        "on the deck beam module_arm", "on the deck beam pin_arm_a",
-        "on the deck item pin_lane"}) {
-    EXPECT_NE(Find(rows, item), nullptr) << item;
-  }
-}
-
-TEST(FlatRackTransportRows, HolderBoxLifted) {
-  Layout l = FlatLayout();
-  l.holder.boxes[0].pos[2] += 0.05;
-  const std::vector<CheckRow> rows = FlatRackTransportRows(l, Paths());
-  ExpectFails(rows, "on the deck holder");
-  EXPECT_GE(Find(rows, "on the deck holder")->figure, 1.0);
-}
-
-TEST(FlatRackTransportRows, NestLiftedOffTheLane) {
-  Layout l = FlatLayout();
-  for (Item& i : l.items) {
-    if (i.name == "pin_lane") i.boxes[1].pos[2] += 0.05;
-  }
-  ExpectFails(FlatRackTransportRows(l, Paths()), "on the deck item pin_lane");
-}
-
-TEST(FlatRackTransportRows, BeamWidenedPastTheEnvelope) {
-  Layout l = FlatLayout();
-  l.arms[0].track->beam.size[0] = 3.0;
-  const std::vector<CheckRow> rows = FlatRackTransportRows(l, Paths());
-  ExpectFails(rows, "stowed x");
-}
-
-TEST(FlatRackTransportRows, HeavyItem) {
-  Layout l = FlatLayout();
-  Item ballast;
-  ballast.name = "ballast";
-  ballast.travels_inside = true;
-  ballast.mass_kg = 20000.0;
-  l.items.push_back(ballast);
-  const std::vector<CheckRow> rows = FlatRackTransportRows(l, Paths());
-  ExpectFails(rows, "mass");
-  ASSERT_NE(Find(rows, "on the deck item ballast"), nullptr);
-  EXPECT_TRUE(Find(rows, "on the deck item ballast")->pass);
-}
-
-TEST(FlatRackTransportRows, StowTrackOutside) {
-  Layout l = FlatLayout();
-  l.arms[0].stow_track = 99.0;
-  ExpectFails(FlatRackTransportRows(l, Paths()), "stow track module_arm");
-}
-
-TEST(FlatRackLayouts, AllThreePassEveryRow) {
-  for (const char* name : {"flat_rack_1_pin_arm", "flat_rack_2_pin_arms",
-                           "flat_rack_3_pin_arms"}) {
-    const Layout l = Load(name);
-    std::vector<CheckRow> rows = AllowedRows(l);
-    for (const CheckRow& r : PortRows(l, Paths())) rows.push_back(r);
-    for (const CheckRow& r : FlatRackTransportRows(l, Paths())) rows.push_back(r);
-    EXPECT_GT(rows.size(), 30u) << name;
-    EXPECT_TRUE(Failures(rows).empty()) << name << "\n" << Failures(rows);
-  }
-}
-
 TEST(PortRows, BaysPortRemoved) {
-  Layout l = FlatLayout();
+  Layout l = Chosen();
   std::vector<Port> kept;
   for (const Port& p : l.ports) {
     if (p.name != "bays_out") kept.push_back(p);
@@ -362,16 +321,19 @@ TEST(PortRows, BaysPortRemoved) {
 }
 
 TEST(PortRows, WaysOutsideTheirZone) {
-  Layout l = FlatLayout();
-  PortOf(l, "tubes_in").zone.size[1] = 2.0;
-  PortOf(l, "bays_out").zone = PortOf(l, "tubes_in").zone;
-  const std::vector<CheckRow> rows = PortRows(l, Paths());
+  Layout l = Chosen();
+  for (const char* name : {"tubes_in", "bays_out"}) {
+    Port& p = PortOf(l, name);
+    p.zone.size[1] = 2.0;
+    p.zone.pos[1] = p.zone.pos[1] > 0 ? 20.0 : -20.0;
+  }
+  const std::vector<CheckRow> rows = Ports(l);
   ExpectFails(rows, "way tube_in in a zone");
   ExpectFails(rows, "way bay_out in a zone");
 }
 
 TEST(PortRows, ThingNamedByTwoPorts) {
-  Layout l = FlatLayout();
+  Layout l = Chosen();
   PortOf(l, "rails").hands_over.push_back("pallet:0");
   const std::vector<CheckRow> rows = PortRows(l, Paths());
   ExpectFails(rows, "pallet 0 in a zone");
@@ -379,96 +341,106 @@ TEST(PortRows, ThingNamedByTwoPorts) {
 }
 
 TEST(PortRows, ZonesStackedOverTheSameGround) {
-  Layout l = FlatLayout();
+  Layout l = Chosen();
   Port& rails = PortOf(l, "rails");
   rails.zone.pos = PortOf(l, "modules").zone.pos;
   rails.zone.pos[2] += 5.0;
   ExpectFails(PortRows(l, Paths()), "zones modules and rails apart");
 }
 
+// The modules' zone mirrored through its frame, onto the platforms' side.
 TEST(PortRows, FrameFacesAwayFromItsZone) {
-  Layout l = FlatLayout();
-  PortOf(l, "modules").zone.pos[0] = -2.86;
+  Layout l = Chosen();
+  Port& p = PortOf(l, "modules");
+  p.zone.pos[1] = 2.0 * p.frame_pos[1] - p.zone.pos[1];
   ExpectFails(PortRows(l, Paths()), "frame modules faces its zone");
 }
 
 TEST(PortRows, PortHandsOverWhatDoesNotCross) {
-  Layout l = FlatLayout();
+  Layout l = Chosen();
   PortOf(l, "modules").hands_over.push_back("stock:rails");
-  PortOf(l, "tubes_in").hands_over = {"item:transfer_cart"};
+  PortOf(l, "tubes_in").hands_over = {"item:pin_feeder"};
   const std::vector<CheckRow> rows = PortRows(l, Paths());
   ExpectFails(rows, "port modules hands over what crosses");
   ExpectFails(rows, "port tubes_in hands over what crosses");
 }
 
-TEST(FlatRackTransportRows, StowedYTopAndBottom) {
-  Layout l = FlatLayout();
-  l.holder.boxes[0].pos[1] = 7.0;
-  ExpectFails(FlatRackTransportRows(l, Paths()), "stowed y");
-  l = FlatLayout();
-  l.holder.boxes[0].pos[2] += 3.0;
-  ExpectFails(FlatRackTransportRows(l, Paths()), "stowed top");
-  l = FlatLayout();
-  l.holder.boxes[0].pos[2] -= 0.3;
-  ExpectFails(FlatRackTransportRows(l, Paths()), "stowed bottom");
+// ------------------------------------------------- transport, per platform
+
+TEST(TransportRows, ReferencePasses) {
+  const Layout l = Chosen();
+  const std::vector<CheckRow> rows = FlatRackTransportRows(l, Paths());
+  EXPECT_TRUE(Failures(rows).empty()) << Failures(rows);
+  for (const char* item :
+       {"stow track module_arm", "on the deck beam module_arm",
+        "on the deck beam pin_arm_a", "on the deck arm pin_arm_a",
+        "on the deck item pin_lane"}) {
+    EXPECT_NE(Find(rows, item), nullptr) << item;
+  }
+  EXPECT_TRUE(Failures(AllowedRows(l)).empty()) << Failures(AllowedRows(l));
+  const std::vector<CheckRow> ports = Ports(l);
+  EXPECT_TRUE(Failures(ports).empty()) << Failures(ports);
 }
 
-TEST(FlatRackTransportRows, BoxOutsideTheFootprintIsNotCarried) {
-  Layout l = FlatLayout();
-  l.holder.boxes[0].pos[1] = 7.0;
-  ExpectFails(FlatRackTransportRows(l, Paths()), "on the deck holder");
+TEST(TransportRows, NestLiftedOffTheLane) {
+  Layout l = Chosen();
+  for (Item& i : l.items) {
+    if (i.name == "pin_lane") i.boxes[1].pos[2] += 0.05;
+  }
+  ExpectFails(FlatRackTransportRows(l, Paths()), "on the deck item pin_lane");
 }
 
-TEST(FlatRackTransportRows, BeamLifted) {
-  Layout l = FlatLayout();
-  l.arms[0].track->beam.pos[2] += 0.05;
+TEST(TransportRows, StowTrackOutside) {
+  Layout l = Chosen();
+  ArmOf(l, "module_arm").stow_track = 99.0;
+  ExpectFails(FlatRackTransportRows(l, Paths()), "stow track module_arm");
+}
+
+TEST(TransportRows, BeamLifted) {
+  Layout l = Chosen();
+  ArmOf(l, "module_arm").track->beam.pos[2] += 0.05;
   const std::vector<CheckRow> rows = FlatRackTransportRows(l, Paths());
   ExpectFails(rows, "on the deck beam module_arm");
   ExpectFails(rows, "on the deck arm module_arm");
 }
 
-TEST(FlatRackTransportRows, ArmNotOnItsCarriage) {
-  Layout l = FlatLayout();
-  l.arms[1].base_pos[2] += 0.05;
+TEST(TransportRows, ArmNotOnItsCarriage) {
+  Layout l = Chosen();
+  ArmOf(l, "pin_arm_a").base_pos[2] += 0.05;
   ExpectFails(FlatRackTransportRows(l, Paths()), "on the deck arm pin_arm_a");
-  l = FlatLayout();
-  l.arms[1].track->carriage.pos[1] = 20.0;
+  l = Chosen();
+  ArmOf(l, "pin_arm_a").track->carriage.pos[1] = 20.0;
   ExpectFails(FlatRackTransportRows(l, Paths()), "on the deck arm pin_arm_a");
-  l = FlatLayout();
-  l.arms[1].track.reset();
+  l = Chosen();
+  ArmOf(l, "pin_arm_a").track.reset();
   ExpectFails(FlatRackTransportRows(l, Paths()), "on the deck arm pin_arm_a");
 }
 
-TEST(FlatRackTransportRows, CarriageRunsOffTheBeamsEnd) {
-  Layout l = FlatLayout();
-  l.arms[1].track->hi += 3.0;
+TEST(TransportRows, CarriageRunsOffTheBeamsEnd) {
+  Layout l = Chosen();
+  ArmOf(l, "pin_arm_a").track->hi += 3.0;
   const std::vector<CheckRow> rows = FlatRackTransportRows(l, Paths());
   ExpectFails(rows, "on the deck arm pin_arm_a");
   EXPECT_NE(Find(rows, "on the deck arm pin_arm_a")->detail.find("hi"),
             std::string::npos);
 }
 
-// ------------------------------------------------------------ two racks
-Layout TwoRacks() { return Load("two_flat_racks_2_pin_arms"); }
-
-TEST(TwoRackRows, TheLayoutPassesTransportAllowedAndPort) {
-  const Layout l = TwoRacks();
-  EXPECT_TRUE(Failures(FlatRackTransportRows(l, Paths())).empty())
-      << Failures(FlatRackTransportRows(l, Paths()));
-  EXPECT_TRUE(Failures(AllowedRows(l)).empty()) << Failures(AllowedRows(l));
-  // As the checker makes them (src/layout_check.h, "Stages"): the port rows
-  // at the first stage, but the bay's way out from the last, where it leaves.
-  std::vector<CheckRow> ports = PortRows(l, Paths());
-  const std::vector<CheckRow> last =
-      PortRows(AtStage(l, l.staging->stages.back()), Paths());
-  for (CheckRow& r : ports) {
-    if (r.item == "way bay_out in a zone") r = *Find(last, r.item);
+// Every registered rover layout (rover_cell_v1 to v4) passes every allowed,
+// port and transport row.
+TEST(RoverLayouts, TheRegisteredOnesPassEveryRow) {
+  for (const char* name : {"rover_cell_v1", "rover_cell_v2", "rover_cell_v3",
+                           "rover_cell_v4"}) {
+    const Layout l = Load(name);
+    std::vector<CheckRow> rows = AllowedRows(l);
+    for (const CheckRow& r : Ports(l)) rows.push_back(r);
+    for (const CheckRow& r : FlatRackTransportRows(l, Paths())) rows.push_back(r);
+    EXPECT_GT(rows.size(), 30u) << name;
+    EXPECT_TRUE(Failures(rows).empty()) << name << "\n" << Failures(rows);
   }
-  EXPECT_TRUE(Failures(ports).empty()) << Failures(ports);
 }
 
-TEST(TwoRackRows, PerRackRowsReplaceTheFortyFootOnes) {
-  const std::vector<CheckRow> rows = FlatRackTransportRows(TwoRacks(), Paths());
+TEST(TransportRows, PerPlatformRowsInPlaceOfTheFortyFootOnes) {
+  const std::vector<CheckRow> rows = FlatRackTransportRows(Chosen(), Paths());
   for (const char* item : {"rack a envelope", "rack b envelope", "rack a mass",
                            "rack b mass", "nothing spans the gap"}) {
     EXPECT_NE(Find(rows, item), nullptr) << item;
@@ -481,8 +453,8 @@ TEST(TwoRackRows, PerRackRowsReplaceTheFortyFootOnes) {
   EXPECT_DOUBLE_EQ(Find(rows, "rack b mass")->limit, 13608.0);
 }
 
-TEST(TwoRackRows, MassIsSplitByRack) {
-  const Layout l = TwoRacks();
+TEST(TransportRows, MassIsSplitByPlatform) {
+  const Layout l = Chosen();
   double a = 0.0, b = 0.0, all = 0.0;
   for (const MassPart& p : TransportMassParts(l)) {
     EXPECT_TRUE(p.rack == "a" || p.rack == "b") << p.name;
@@ -497,9 +469,9 @@ TEST(TwoRackRows, MassIsSplitByRack) {
   EXPECT_GT(a, 0.0);
   EXPECT_GT(b, 0.0);
   EXPECT_NEAR(a + b, all, 1e-9);
-  // The module arm and its track are on rack b, the holder on rack a.
+  // The module arm and its track are on platform b.
   EXPECT_GT(b, 2000.0);
-  // A heavy item on rack a fails rack a's row only.
+  // A heavy item on platform a fails platform a's row only.
   Layout heavy = l;
   for (Item& i : heavy.items) {
     if (i.rack == "a") i.mass_kg = 20000.0;
@@ -509,8 +481,9 @@ TEST(TwoRackRows, MassIsSplitByRack) {
   EXPECT_TRUE(Find(h, "rack b mass")->pass);
 }
 
-TEST(TwoRackRows, EnvelopeIsFromTheGroundWithAMarginOnEachSide) {
-  const std::vector<CheckRow> rows = FlatRackTransportRows(TwoRacks(), Paths());
+TEST(TransportRows, EnvelopeIsFromTheGroundWithAMarginOnEachSide) {
+  const Layout chosen = Chosen();
+  const std::vector<CheckRow> rows = FlatRackTransportRows(chosen, Paths());
   const CheckRow* a = Find(rows, "rack a envelope");
   ASSERT_NE(a, nullptr);
   EXPECT_GT(a->figure, 0.0) << a->detail;  // Not pinned at the deck.
@@ -519,86 +492,81 @@ TEST(TwoRackRows, EnvelopeIsFromTheGroundWithAMarginOnEachSide) {
   }
   EXPECT_NE(Find(rows, "rack a above the deck"), nullptr);
   EXPECT_TRUE(Find(rows, "rack b above the deck")->pass);
-  // The visual meshes of an arm count: a KR 210 base pushed to the gap's edge
-  // fails rack b's envelope.
-  Layout l = TwoRacks();
-  l.arms[0].base_pos[0] = 0.2;
-  l.arms[0].track->beam.pos[0] = 0.2;
+  // The visual meshes of an arm count: the module arm's KR 210 and its beam
+  // pushed to the lane's edge fail platform b's envelope and the lane's row.
+  Layout l = chosen;
+  ArmUse& arm = ArmOf(l, "module_arm");
+  const double dx = l.two_flat_racks.gap_m / 2.0 - arm.track->beam.pos[0];
+  arm.base_pos[0] += dx;
+  arm.track->beam.pos[0] += dx;
   ExpectFails(FlatRackTransportRows(l, Paths()), "nothing spans the gap");
   EXPECT_TRUE(Find(FlatRackTransportRows(l, Paths()), "rack b envelope")->figure <
               Find(rows, "rack b envelope")->figure);
 }
 
-TEST(TwoRackRows, OneRackLayoutsHaveNoRackInTheirParts) {
-  for (const MassPart& p : TransportMassParts(FlatLayout())) {
-    EXPECT_TRUE(p.rack.empty()) << p.name;
-  }
-}
-
-TEST(TwoRackRows, AThingOutsideItsRacksEnvelopeFails) {
-  Layout l = TwoRacks();
-  // Rack a's holder moved past rack a's +Y end, still on the pair's deck line.
-  for (Box& b : l.holder.boxes) b.pos[1] += 2.0;
+TEST(TransportRows, AThingOutsideItsPlatformsEnvelopeFails) {
+  // Platform a's module arm and its beam moved 2 m past platform a's +Y end.
+  Layout l = Chosen();
+  ArmUse* arm = &ArmOf(l, "module_arm_a");
+  arm->base_pos[1] += 2.0;
+  arm->track->beam.pos[1] += 2.0;
   std::vector<CheckRow> rows = FlatRackTransportRows(l, Paths());
   ExpectFails(rows, "rack a envelope");
-  EXPECT_NE(Find(rows, "rack a envelope")->detail.find("holder"), std::string::npos);
+  EXPECT_NE(Find(rows, "rack a envelope")->detail.find("module_arm_a"), std::string::npos)
+      << Find(rows, "rack a envelope")->detail;
   EXPECT_TRUE(Find(rows, "rack b envelope")->pass);
   // Taller than the envelope.
-  l = TwoRacks();
-  l.holder.boxes[0].size[2] += 3.0;
-  l.holder.boxes[0].pos[2] += 1.5;
+  l = Chosen();
+  arm = &ArmOf(l, "module_arm_a");
+  arm->track->beam.size[2] += 3.0;
+  arm->track->beam.pos[2] += 1.5;
   rows = FlatRackTransportRows(l, Paths());
   ExpectFails(rows, "rack a envelope");
-  // A thing of rack b standing over rack a's side fails rack b's row.
-  l = TwoRacks();
-  l.arms[0].track->beam.pos[0] -= 1.0;
-  l.arms[0].base_pos[0] -= 1.0;
+  // A thing of platform b standing over platform a fails platform b's row.
+  l = Chosen();
+  arm = &ArmOf(l, "module_arm");
+  const double dx = -2.0 * arm->track->beam.pos[0];
+  arm->track->beam.pos[0] += dx;
+  arm->base_pos[0] += dx;
   rows = FlatRackTransportRows(l, Paths());
   ExpectFails(rows, "rack b envelope");
   ExpectFails(rows, "on the deck beam module_arm");
 }
 
-TEST(TwoRackRows, AThingOnTheWrongRackIsNotOnItsDeck) {
-  Layout l = TwoRacks();
-  l.holder.rack = "b";  // Its boxes are over rack a.
+TEST(TransportRows, AThingOnTheWrongPlatformIsNotOnItsDeck) {
+  Layout l = Chosen();
+  ArmOf(l, "module_arm_a").rack = "b";  // Its beam is over platform a.
   const std::vector<CheckRow> rows = FlatRackTransportRows(l, Paths());
-  ExpectFails(rows, "on the deck holder");
+  ExpectFails(rows, "on the deck beam module_arm_a");
 }
 
-TEST(TwoRackRows, NothingSpansTheGap) {
-  Layout l = TwoRacks();
-  // Stretch the lane across the gap.
-  for (Item& i : l.items) {
-    if (i.name != "pin_lane") continue;
-    i.boxes[0].size[0] = 0.5;
-    i.boxes[0].pos[0] = 0.0;
-  }
+TEST(TransportRows, NothingSpansTheLane) {
+  Layout l = Chosen();
+  // Platform b's module arm beam stretched across the lane to platform a.
+  ArmUse& arm = ArmOf(l, "module_arm");
+  const double right = arm.track->beam.pos[0] + arm.track->beam.size[0] / 2.0;
+  arm.track->beam.size[0] = right + l.two_flat_racks.gap_m;
+  arm.track->beam.pos[0] = right - arm.track->beam.size[0] / 2.0;
   std::vector<CheckRow> rows = FlatRackTransportRows(l, Paths());
   ExpectFails(rows, "nothing spans the gap");
   EXPECT_LT(Find(rows, "nothing spans the gap")->figure, 0.0);
-  EXPECT_NE(Find(rows, "nothing spans the gap")->detail.find("pin_lane"),
+  EXPECT_NE(Find(rows, "nothing spans the gap")->detail.find("module_arm"),
             std::string::npos);
-  // With rack b moved to the gap's tolerance the band moves with it.
-  const Layout wide = MovedRackB(TwoRacks(), 0.025, 0.025);
-  rows = FlatRackTransportRows(wide, Paths());
-  EXPECT_TRUE(Failures(rows).empty()) << Failures(rows);
 }
 
-TEST(TwoRackRows, PortsLieOnThePairsOutline) {
-  Layout l = TwoRacks();
-  PortOf(l, "modules").frame_pos[0] = 1.219;  // Where rack b's own outline is.
+TEST(PortRows, PortsLieOnThePairsOutline) {
+  Layout l = Chosen();
+  // On platform a's own long side by the lane, not the pair's outline.
+  PortOf(l, "modules").frame_pos[0] = -l.two_flat_racks.gap_m / 2.0;
+  PortOf(l, "modules").frame_pos[1] = 0.0;
   ExpectFails(PortRows(l, Paths()), "frame modules on the outline");
-  l = TwoRacks();
+  l = Chosen();
   PortOf(l, "tubes_in").frame_pos[1] = 3.5;  // Past the pair's +Y end.
   ExpectFails(PortRows(l, Paths()), "frame tubes_in on the outline");
-  // A zone over the gap between the racks reaches over the footprint.
-  l = TwoRacks();
-  PortOf(l, "pin_magazines").zone.pos[1] -= 1.0;
-  ExpectFails(PortRows(l, Paths()), "zone pin_magazines off the base");
 }
 
 // Two things stowed on one platform (src/layout_stowed.h, run 131).
-TEST(TwoRackRows, TwoThingsStowedIntoEachOtherFail) {
+TEST(TransportRows, TwoThingsStowedIntoEachOtherFail) {
   // rover_cell_v2_ma2 as committed: its things on each platform stand apart.
   Layout l = Load("rover_cell_v2_ma2");
   std::vector<CheckRow> rows = FlatRackTransportRows(l, Paths());
@@ -620,8 +588,9 @@ TEST(TwoRackRows, TwoThingsStowedIntoEachOtherFail) {
   EXPECT_NE(detail.find("arm module_arm_a"), std::string::npos) << detail;
   EXPECT_LT(Find(rows, "rack a stowed apart")->figure, 0.0);
   EXPECT_TRUE(Find(rows, "rack b stowed apart")->pass);
-  // On two flat racks: pin_arm_b's beam and base moved onto pin_arm_a's.
-  l = TwoRacks();
+  // On rover_cell_v1, which does not ask for the rows: pin_arm_b's beam and
+  // base moved onto pin_arm_a's.
+  l = Load("rover_cell_v1");
   ArmUse* a = nullptr;
   ArmUse* b = nullptr;
   for (ArmUse& arm : l.arms) {
@@ -629,6 +598,7 @@ TEST(TwoRackRows, TwoThingsStowedIntoEachOtherFail) {
     if (arm.name == "pin_arm_b") b = &arm;
   }
   ASSERT_TRUE(a != nullptr && b != nullptr && a->track && b->track);
+  ASSERT_EQ(a->rack, b->rack);
   // Opt-in: without the field the rows are not made.
   EXPECT_EQ(Find(FlatRackTransportRows(l, Paths()), "rack a stowed apart"), nullptr);
   l.stowed_apart = true;
@@ -641,14 +611,6 @@ TEST(TwoRackRows, TwoThingsStowedIntoEachOtherFail) {
   rows = FlatRackTransportRows(l, Paths());
   ExpectFails(rows, "rack a stowed apart");
   EXPECT_NE(Find(rows, "rack a stowed apart")->detail.find("arm pin_arm_b"), std::string::npos);
-}
-
-TEST(TwoRackLoader, TheLayoutLoadsAsTwoRacks) {
-  const Layout l = TwoRacks();
-  EXPECT_EQ(l.base, "two_flat_racks");
-  EXPECT_TRUE(OnFlatRacks(l));
-  EXPECT_EQ(l.staging->stages.size(), 3u);
-  for (const ArmUse& a : l.arms) EXPECT_FALSE(a.rack.empty()) << a.name;
 }
 
 }  // namespace

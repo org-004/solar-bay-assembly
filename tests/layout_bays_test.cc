@@ -1,8 +1,8 @@
 // Bays back to back (src/layout_bays.h) on small cases: the numbering, the
 // takes, the bay as built, the joining of plans made here by hand, the
-// cycle's figures, and when the next tube comes in on the chosen layout and
-// on copies of it whose ways do not share their zone. No bay is planned:
-// that is //:plan_layout's work.
+// cycle's figures, the rules between bays and the player on the chosen
+// layout (rover_cell_v4), and when the next tube comes in on the rover cell.
+// No bay is planned: that is //:plan_layout's work.
 
 #include <algorithm>
 #include <cstdlib>
@@ -24,7 +24,7 @@
 namespace cell::layout {
 namespace {
 
-const char* kName = "flat_rack_3_pin_arms_ordered";
+const char* kName = "rover_cell_v4";
 
 Layout Load() {
   const char* dir = std::getenv("LAYOUT_DIR");
@@ -268,40 +268,6 @@ TEST(JoinBays, OnePlanIsAsItWasAndAFileOfBaysReadsBack) {
   EXPECT_EQ(single->events.back().bay, 0);
 }
 
-// Run 075 (the scheduler gap): with next_bay_fill the module arm's early
-// steps of bay b+1 run while bay b's pin arms still park. Bay b+1's
-// scheduler is given those arms' rows on its own clock, up to the end of
-// each one's last block, and finds a parking arm where bay b's plan has it.
-TEST(NextBayFill, TheBayBeforesRowsOnTheNextBaysClock) {
-  Plan last = OneBay();
-  // Arm b parks late, from 120 to 130 s of bay b, after the early arm "a"
-  // has ended its last block (90 s).
-  last.arms[1].segments = {Seg("wait", 2, 0.0, 45.0), Seg("work", 4, 45.0, 120.0),
-                           Seg("move", 6, 120.0, 130.0), Seg("wait", 6, 130.0, 140.0)};
-  // Bay b's 0 at 1000 s of the joint clock, bay b+1's at 1100 s.
-  const std::vector<ArmPlan> rows = RowsOfTheBayBefore(last, 1000.0, 1100.0, "a");
-  ASSERT_EQ(rows.size(), 1u);  // The early arm's own row is left out.
-  EXPECT_EQ(rows[0].name, "b");
-  ASSERT_EQ(rows[0].segments.size(), 3u);  // Its trailing wait is left out.
-  EXPECT_DOUBLE_EQ(rows[0].segments.front().t0, -100.0);
-  EXPECT_DOUBLE_EQ(rows[0].segments.back().t1, 30.0);
-  // At 25 s of bay b+1 (1125 s joint) arm b is in its parking move.
-  const Segment* g = SegmentOfTheBayBefore(rows[0].segments, 25.0);
-  ASSERT_NE(g, nullptr);
-  EXPECT_EQ(g->kind, "move");
-  EXPECT_DOUBLE_EQ(g->t0, 20.0);
-  g = SegmentOfTheBayBefore(rows[0].segments, -50.0);
-  ASSERT_NE(g, nullptr);
-  EXPECT_EQ(g->kind, "work");
-  // From the end of its last block it stands at its wait pose, as the
-  // scheduler has it without the rows.
-  EXPECT_EQ(SegmentOfTheBayBefore(rows[0].segments, 30.0), nullptr);
-  EXPECT_EQ(SegmentOfTheBayBefore(rows[0].segments, -101.0), nullptr);
-  // An arm that only waits in the bay before has no row.
-  last.arms[1].segments = {Seg("wait", 2, 0.0, 140.0)};
-  EXPECT_TRUE(RowsOfTheBayBefore(last, 0.0, 140.0, "a").empty());
-}
-
 TEST(CycleFigures, OfOneBayAndOfThree) {
   const Plan one = OneBay();
   const CycleFigures c1 = CycleFiguresOf(one);
@@ -336,109 +302,11 @@ Ways WaysOf(const Layout& layout) {
   return w;
 }
 
-// v10's bay_out, as planned for one bay.
-BayEvent V10BayOut() { return {"bay_out", 166, 520.452329, 560.452329}; }
-
-Layout Unshared(Layout l) {
-  for (Port& p : l.ports) {
-    if (p.name == "tubes_in" || p.name == "bays_out") p.shares_zone_with.clear();
-  }
-  return l;
-}
-
-TEST(NextTube, TheChosenLayoutsCartWaitsForTheBayToBeOut) {
-  const Layout layout = Load();
-  EXPECT_TRUE(WaysShareZone(layout));
-  const BayEvent out = V10BayOut();
-  // The lift is 0.12 m of the way's 3.02 m.
-  EXPECT_NEAR(HolderEmptyAt(layout, out), out.t0 + 40.0 * 0.12 / 3.02, 1e-9);
-  const Ways w = WaysOf(layout);
-  ASSERT_NE(w.scene, nullptr);
-  EXPECT_EQ(NextTubeStart(*w.scene, out, 0.05, layout.margins.clearance_m), out.t1);
-}
-
-TEST(NextTube, WaysInOneLaneCannotPass) {
-  // Without the shared zone the tube still comes in along the lane the bay
-  // leaves by, the other way: it cannot pass the bay before the bay is out.
-  const Layout layout = Unshared(Load());
-  EXPECT_FALSE(WaysShareZone(layout));
-  const Ways w = WaysOf(layout);
-  ASSERT_NE(w.scene, nullptr);
-  const BayEvent out = V10BayOut();
-  const double clear = layout.margins.clearance_m;
-  const double empty = HolderEmptyAt(layout, out);
-  EXPECT_EQ(NextTubeStart(*w.scene, out, 0.05, clear), out.t1);
-  DataPtr d = w.scene->MakeData();
-  const WayPassing at_empty = TubePassesBay(*w.scene, d.get(), out, empty, 0.05, clear);
-  EXPECT_FALSE(at_empty.clear);
-  EXPECT_GT(at_empty.t, empty);
-}
-
-TEST(NextTube, ATubeFromAboveComesInWhileTheBayGoesOut) {
-  // A copy whose tube is lowered from 1.5 m above its place in 10 s: it
-  // may start once the bay has moved far enough out from under it.
-  Layout layout = Unshared(Load());
-  layout.tube_in.path = {Vec3{0.0, 0.0, 1.5}, Vec3{0.0, 0.0, 0.0}};
-  layout.tube_in.time_s = 10.0;
-  const Ways w = WaysOf(layout);
-  ASSERT_NE(w.scene, nullptr);
-  const BayEvent out = V10BayOut();
-  const double clear = layout.margins.clearance_m;
-  const double empty = HolderEmptyAt(layout, out);
-  const double start = NextTubeStart(*w.scene, out, 0.05, clear);
-  EXPECT_GT(start, empty);
-  EXPECT_LT(start, out.t1);
-  DataPtr d = w.scene->MakeData();
-  EXPECT_TRUE(TubePassesBay(*w.scene, d.get(), out, start, 0.05, clear).clear);
-  EXPECT_FALSE(TubePassesBay(*w.scene, d.get(), out, start - 0.05, 0.05, clear).clear);
-  // The data's geoms are back where they were.
-  DataPtr fresh = w.scene->MakeData();
-  for (int i = 0; i < 3 * w.scene->model().ngeom; ++i) {
-    ASSERT_EQ(d->geom_xpos[i], fresh->geom_xpos[i]) << i;
-  }
-}
-
-// The layout with a separate infeed unit (run 053): its tube comes in over
-// the bay going out, 0.45 m above its place, from the moment the holder is
-// empty. Its bay_out is _clear_out's one bay's.
-const char* kInfeed =
-    "flat_rack_3_kr20_pin_arms_shared_ordered_fast_retreat_ma_split_paths_torque_clear_out_infeed";
-
-Layout LoadNamed(const std::string& name) {
-  const char* dir = std::getenv("LAYOUT_DIR");
-  const std::string path = std::string(dir != nullptr ? dir : "layouts") + "/" + name + ".json";
-  std::string error;
-  std::optional<Layout> layout = LoadLayout(path, &error);
-  EXPECT_TRUE(layout.has_value()) << error;
-  return layout ? *layout : Layout{};
-}
-
-TEST(NextTube, TheInfeedBringsTheTubeInOverTheBayGoingOut) {
-  const Layout layout = LoadNamed(kInfeed);
-  EXPECT_FALSE(WaysShareZone(layout));
-  const Ways w = WaysOf(layout);
-  ASSERT_NE(w.scene, nullptr);
-  const BayEvent out{"bay_out", 173, 456.59, 496.59};
-  const double clear = layout.margins.clearance_m;
-  const double empty = HolderEmptyAt(layout, out);
-  EXPECT_DOUBLE_EQ(NextTubeStart(*w.scene, out, 0.05, clear), empty);
-  DataPtr d = w.scene->MakeData();
-  const WayPassing p = TubePassesBay(*w.scene, d.get(), out, empty, 0.05, clear);
-  EXPECT_TRUE(p.clear);
-  // Lowered 0.30 m less, the tube would meet the bay's modules on its way over.
-  Layout low = layout;
-  for (Vec3& v : low.tube_in.path) v[2] = std::max(0.0, v[2] - 0.30);
-  const Ways lw = WaysOf(low);
-  ASSERT_NE(lw.scene, nullptr);
-  DataPtr ld = lw.scene->MakeData();
-  EXPECT_FALSE(TubePassesBay(*lw.scene, ld.get(), out, empty, 0.05, clear).clear);
-  EXPECT_GT(NextTubeStart(*lw.scene, out, 0.05, clear), empty);
-}
-
 // ------------------------------------------------------------ checking
 
 // Two bays' events, the second's tube_in from `tube_start`, on the chosen
-// layout's figures, and one arm whose bay 1 move starts at `move_at`.
+// layout's figures (the rover's, as the reader sets them), and one arm whose
+// bay 1 move starts at `move_at`.
 Plan TwoBays(const Layout& layout, double tube_start, double move_at) {
   Plan p;
   p.bays = 2;
@@ -483,6 +351,8 @@ TEST(BetweenBays, ATakeMayStartBeforeTheClampEndsASetMayNot) {
   }
 }
 
+// One rover takes both ways, so its ways share their zone, as the flat
+// rack's shared cart did.
 TEST(BetweenBays, ASharedCartWaitsForTheBayToBeOut) {
   const Layout layout = Load();
   const Ways w = WaysOf(layout);
@@ -492,28 +362,15 @@ TEST(BetweenBays, ASharedCartWaitsForTheBayToBeOut) {
   EXPECT_TRUE(BetweenBays(*w.scene, TwoBays(layout, out_end, clamp_end), SixSteps("rail_set"), 1e-3, 1e-4).empty());
   const std::vector<std::string> early =
       BetweenBays(*w.scene, TwoBays(layout, out_end - 10.0, clamp_end), SixSteps("rail_set"), 1e-3, 1e-4);
-  ASSERT_EQ(early.size(), 1u);
-  EXPECT_NE(early[0].find("before bay 0's bay_out ends"), std::string::npos) << early[0];
+  // The rover holds the bay on its cradles until its bay_out ends, so the
+  // holder is empty only then: both rules find the early tube.
+  ASSERT_EQ(early.size(), 2u);
+  EXPECT_NE(early[0].find("before the holder is empty"), std::string::npos) << early[0];
+  EXPECT_NE(early[1].find("before bay 0's bay_out ends"), std::string::npos) << early[1];
   const std::vector<std::string> arm =
       BetweenBays(*w.scene, TwoBays(layout, out_end, clamp_end - 1.0), SixSteps("rail_set"), 1e-3, 1e-4);
   ASSERT_EQ(arm.size(), 1u);
   EXPECT_NE(arm[0].find("arm module_arm starts its move of step 9"), std::string::npos) << arm[0];
-}
-
-TEST(BetweenBays, WithoutASharedZoneTheTubeMustPassTheBay) {
-  const Layout layout = Unshared(Load());
-  const Ways w = WaysOf(layout);
-  ASSERT_NE(w.scene, nullptr);
-  const BayEvent out{"bay_out", 6, 100.0, 100.0 + layout.bay_out.time_s};
-  const double empty = HolderEmptyAt(layout, out);
-  // Before the holder is empty, and in the lane while the bay is in it.
-  const std::vector<std::string> before = BetweenBays(
-      *w.scene, TwoBays(layout, empty - 0.5, 1000.0), SixSteps("rail_set"), 1e-3, 1e-4);
-  ASSERT_EQ(before.size(), 2u);
-  EXPECT_NE(before[0].find("before the holder is empty"), std::string::npos) << before[0];
-  EXPECT_NE(before[1].find("its tube coming in is"), std::string::npos) << before[1];
-  // Once the bay is out there is nothing to pass.
-  EXPECT_TRUE(BetweenBays(*w.scene, TwoBays(layout, out.t1, 1000.0), SixSteps("rail_set"), 1e-3, 1e-4).empty());
 }
 
 TEST(Player, EachBayStartsBareAndThePalletCountsOn) {
@@ -604,8 +461,10 @@ TEST(Rover, TheWaysFractionsFollowTheRoversMoves) {
   EXPECT_NEAR((RoverOffsetInTubeIn(layout, 7.24 / in) - (drop + feeder) / 2.0).norm(), 0.0, 1e-9);
   EXPECT_NEAR((RoverOffsetInTubeIn(layout, 17.0 / in) - feeder).norm(), 0.0, 1e-9);
   EXPECT_NEAR(RoverOffsetInTubeIn(layout, 1.0).norm(), 0.0, 1e-9);
-  // Elsewhere nothing changes.
-  const Layout cart = Load();
+  // Without a rover nothing changes: the chosen layout with its rover taken
+  // away.
+  Layout cart = Load();
+  cart.rover.reset();
   EXPECT_EQ(TubeInPathFraction(cart, 0.3), 0.3);
   EXPECT_EQ(BayOutPathFraction(cart, 0.3), 0.3);
   EXPECT_EQ(RoverOffsetInTubeIn(cart, 0.3), Eigen::Vector3d::Zero());

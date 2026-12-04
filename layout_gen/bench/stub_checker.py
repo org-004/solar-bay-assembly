@@ -4,8 +4,10 @@ r"""stub_checker.py: a stand-in for check_layout in the harness's tests.
 
 Writes a report in check_layout's --report-out form (src/layout_report_file.h:
 layout, layout_sha256, report.rows, bay_time_s, pass, error) without the
-simulation: one "maker" row per arm, the two rack mass rows from MASS_KG, and
-the bay time BAY_TIME_S. It keeps a name-keyed exception as the checker had one
+simulation: one "maker" row per arm, the two platforms' mass rows from MASS_KG
+(rows "rack a mass" and "rack b mass", as check_layout names them; stand-in
+figures), and the bay time BAY_TIME_S (rover_cell_v2's, witnesses_1.json). It
+keeps a name-keyed exception as the checker had one
 until run 085 (MakerUnlimited, src/layout_rows.cc at b0533a8): an arm whose
 model is not KUKA's passes its maker row only when the layout's name is in
 NAME_EXCEPTIONS. So a layout's verdict here depends on its name, and the tests
@@ -18,10 +20,10 @@ import json
 import os
 import sys
 
-NAME_EXCEPTIONS = {"two_flat_racks_1_pin_arm"}
+NAME_EXCEPTIONS = {"rover_cell_v2"}
 KUKA = {"kr210_r2700_2", "kr20_r1810_2", "kr10_r1100_2"}
 MASS_KG = {"a": 681.0, "b": 2713.0}
-BAY_TIME_S = 749.5
+BAY_TIME_S = 478.1
 
 
 def main(argv):

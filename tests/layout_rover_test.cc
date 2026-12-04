@@ -150,8 +150,6 @@ TEST(RoverLane, RefusesMalformed) {
   const std::vector<Case> cases = {
       {"\"rover\": {", "\"holder\": {}, \"rover\": {", "holder: unknown field"},
       {"\"rover\": {", "\"tube_in\": {}, \"rover\": {", "tube_in: unknown field"},
-      {"\"rover\": {", "\"two_flat_racks\": {}, \"rover\": {",
-       "two_flat_racks: unknown field"},
       {"\"rover\": {", "\"roverx\": {", "rover: missing field"},
       {"\"width_lo_m\": 1.475", "\"width_lo_m\": 1.6", "rover_lane.width_m"},
       {"\"width_m\": {", "\"widthx_m\": {", "rover.figures.widthx_m: unknown field"},
@@ -212,10 +210,6 @@ TEST(RoverLane, RoverRowsPassAndFail) {
   Layout tall = l;
   tall.rover->figures["height_m"].value = l.tube.axis_z - 0.3;
   fails(tall, "deck below the tube");
-  // On other bases there are none.
-  Layout other = l;
-  other.base = "two_flat_racks";
-  EXPECT_TRUE(RoverRows(other, 0.015).empty());
 }
 
 TEST(RoverLane, AnglePinIsTheRoversRollLock) {

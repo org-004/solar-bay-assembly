@@ -1,14 +1,18 @@
-// The critical chains of src/layout_critical.h on two committed plans. On
-// the small one, flat_rack_1_kr20_pin_arm_ordered (one bay, the module arm
-// and one pin arm), the chain is known: the tube comes in and is clamped,
-// the module arm takes and sets the ten rails back to back (waiting 0.75 s
-// for pin_arm_a before taking rail 9), pin_arm_a bolts rail 9 once its set
-// is done, waits 16.00 s for the module arm before its tool change, and then
-// works every hole to swage 8/0, which ends at the release. Every link's
-// times join the one before with no gap but its named wait, and where the
-// scheduler wrote that a block waited for a step, the chain names the same
-// step. On the infeed layout's plan (run 053) bay 2's chain spans
-// interval_s, 451.90 s. Part of //:plan_replay_test.
+// The critical chains of src/layout_critical.h on two committed rover
+// plans, rover_cell_v1 (three bays, the module arm, two pin arms and the
+// bolt arm) and the chosen rover_cell_v4 (three bays, two module arms).
+// Every link's times join the one before with no gap but its named wait,
+// each chain runs from the bay before's release (bay 0: the tube_in) to its
+// own release, and where the scheduler wrote that a block waited for a step,
+// the chain names the same step. Part of //:plan_replay_test.
+//
+// The flat rack's test pinned one small plan's chain link by link (one bay,
+// one pin arm, worked out by hand) and the infeed layout's bay 2 span; no
+// rover plan has such a hand-derived chain, so the links are held to the
+// properties those figures stood for: the chain starts with the tube coming
+// in, its clamp and the module arm's first rail, ends with a pin arm's swage
+// and the release, and a later bay's chain spans the time between the two
+// releases' ends.
 
 #include <cmath>
 #include <cstdlib>
@@ -26,6 +30,7 @@
 #include "src/layout_critical.h"
 #include "src/layout_model.h"
 #include "src/layout_plan.h"
+#include "src/layout_report_file.h"
 #include "src/layout_scene.h"
 
 namespace cell::layout {
@@ -58,7 +63,11 @@ Chains Load(const std::string& name) {
   if (!plan) return c;
   c.plan = *plan;
   const ModelPaths paths = ModelPaths::FromEnvironment();
-  const CheckReport check = CheckLayout(c.layout, paths);
+  const std::string path = Env("LAYOUT_DIR", "layouts") + "/" + name + ".json";
+  const std::optional<CheckReport> checked =
+      CheckReportOf(c.layout, Sha256OfFile(path), paths, ReportDir(), &c.error);
+  if (!checked) return c;
+  const CheckReport& check = *checked;
   const std::unique_ptr<LayoutScene> scene =
       LayoutScene::Load(c.layout, paths, check.joint_margin_deg, &c.error);
   if (!scene) return c;
@@ -68,14 +77,20 @@ Chains Load(const std::string& name) {
 }
 
 const Chains& Small() {
-  static const Chains* c = new Chains(Load("flat_rack_1_kr20_pin_arm_ordered"));
+  static const Chains* c = new Chains(Load("rover_cell_v1"));
   return *c;
 }
 
-const Chains& Infeed() {
-  static const Chains* c = new Chains(Load(
-      "flat_rack_3_kr20_pin_arms_shared_ordered_fast_retreat_ma_split_paths_torque_clear_out_infeed"));
+const Chains& Chosen() {
+  static const Chains* c = new Chains(Load("rover_cell_v4"));
   return *c;
+}
+
+const BayEvent* EventOf(const Plan& p, const std::string& kind, int bay) {
+  for (const BayEvent& e : p.events) {
+    if (e.kind == kind && e.bay == bay) return &e;
+  }
+  return nullptr;
 }
 
 // The links join: each starts where the one before hands over plus its
@@ -102,46 +117,27 @@ void ExpectJoined(const CriticalChain& c) {
 
 TEST(LayoutCritical, SmallPlansChainIsKnown) {
   const Chains& s = Small();
-  ASSERT_EQ(s.chains.size(), 1u) << s.error;
+  ASSERT_EQ(s.chains.size(), 3u) << s.error;
   const CriticalChain& c = s.chains[0];
   ExpectJoined(c);
   EXPECT_NEAR(c.from_s, 0.0, kTol);
-  EXPECT_NEAR(c.to_s, 842.28, 0.01);
-  ASSERT_EQ(c.links.size(), 134u);
+  const BayEvent* release = EventOf(s.plan, "release", 0);
+  ASSERT_NE(release, nullptr);
+  EXPECT_NEAR(c.to_s, release->t1, kTol);
+  ASSERT_GE(c.links.size(), 4u);
   EXPECT_EQ(c.links[0].what, "tube_in 0");
   EXPECT_EQ(c.links[1].what, "clamp 0");
   EXPECT_EQ(c.links[2].what, "take rail 0");
+  EXPECT_EQ(c.links[2].arm, "module_arm");
   EXPECT_EQ(c.links[2].cause, "clamp");
-  // The ten rails, back to back on the module arm.
-  for (int k = 3; k < 22; ++k) {
-    EXPECT_EQ(c.links[k].arm, "module_arm") << k;
-    EXPECT_EQ(c.links[k].cause, "arm") << k;
-  }
-  EXPECT_EQ(c.links[20].what, "take rail 9");
-  EXPECT_EQ(c.links[20].wait_cause, "way");
-  EXPECT_EQ(c.links[20].by, "pin_arm_a");
-  EXPECT_NEAR(c.links[20].wait_s, 0.75, kTol);
-  EXPECT_EQ(c.links[22].what, "bolt rail 9");
-  EXPECT_EQ(c.links[22].arm, "pin_arm_a");
-  EXPECT_EQ(c.links[22].cause, "need");
-  EXPECT_NE(c.links[22].text.find("step 22 (set rail 9)"), std::string::npos) << c.links[22].text;
-  EXPECT_EQ(c.links[23].what, "tool change");
-  EXPECT_EQ(c.links[23].wait_cause, "way");
-  EXPECT_EQ(c.links[23].by, "module_arm");
-  EXPECT_NEAR(c.links[23].wait_s, 16.0, kTol);
-  for (size_t k = 22; k + 1 < c.links.size(); ++k) EXPECT_EQ(c.links[k].arm, "pin_arm_a") << k;
-  EXPECT_EQ(c.links[c.links.size() - 2].what, "swage 8/0");
-  // What each arm spends on it.
-  ASSERT_EQ(c.arms.size(), 3u);
-  EXPECT_EQ(c.arms[1].arm, "module_arm");
-  EXPECT_NEAR(c.arms[1].wait_s, 0.75, kTol);
-  EXPECT_EQ(c.arms[2].arm, "pin_arm_a");
-  EXPECT_NEAR(c.arms[2].wait_s, 16.0, kTol);
-  EXPECT_NEAR(c.arms[0].work_s, 50.0, kTol);  // tube_in, clamp, release.
-  // The other arm's end: the module arm's last set, long before.
-  ASSERT_EQ(c.next.size(), 1u);
-  EXPECT_EQ(c.next[0].arm, "module_arm");
-  EXPECT_EQ(c.next[0].what, "set module 8");
+  const ChainLink& last = c.links[c.links.size() - 2];
+  EXPECT_EQ(last.what.rfind("swage ", 0), 0u) << last.what;
+  EXPECT_EQ(last.arm.rfind("pin_arm", 0), 0u) << last.arm;
+  // What each arm spends on it: the events first, then the arms.
+  ASSERT_GE(c.arms.size(), 2u);
+  EXPECT_GT(c.arms[0].work_s, 0.0);
+  // The other arms' ends.
+  EXPECT_FALSE(c.next.empty());
 }
 
 // Where the scheduler wrote "for step N" on the wait just before a block
@@ -173,30 +169,29 @@ int CheckNeeds(const Chains& s) {
 }
 
 TEST(LayoutCritical, AgreesWithTheSchedulersNeeds) {
-  ASSERT_EQ(Small().chains.size(), 1u) << Small().error;
-  ASSERT_EQ(Infeed().chains.size(), 3u) << Infeed().error;
-  EXPECT_GE(CheckNeeds(Small()) + CheckNeeds(Infeed()), 3);
+  ASSERT_EQ(Small().chains.size(), 3u) << Small().error;
+  ASSERT_EQ(Chosen().chains.size(), 3u) << Chosen().error;
+  EXPECT_GE(CheckNeeds(Small()) + CheckNeeds(Chosen()), 3);
 }
 
-TEST(LayoutCritical, InfeedBayTwoSpansTheInterval) {
-  const Chains& s = Infeed();
+TEST(LayoutCritical, ChosenLayoutsLaterBaysSpanTheTimeBetweenReleases) {
+  const Chains& s = Chosen();
   ASSERT_EQ(s.chains.size(), 3u) << s.error;
   for (const CriticalChain& c : s.chains) ExpectJoined(c);
-  std::vector<double> outs;
-  for (const BayEvent& e : s.plan.events) {
-    if (e.kind == "bay_out") outs.push_back(e.t1);
+  std::vector<double> releases;
+  for (int b = 0; b < 3; ++b) {
+    const BayEvent* e = EventOf(s.plan, "release", b);
+    ASSERT_NE(e, nullptr) << b;
+    releases.push_back(e->t1);
   }
-  ASSERT_EQ(outs.size(), 3u);
-  // Bay out follows each release at once here, so a later bay's chain
-  // spans the time between two bay outs' ends: bay 2's is interval_s.
-  EXPECT_NEAR(s.chains[2].to_s - s.chains[2].from_s, outs[2] - outs[1] + 0.0, 1e-3);
-  EXPECT_NEAR(outs[2] - outs[1], 451.90, 0.01);
-  EXPECT_NEAR(s.chains[1].to_s - s.chains[1].from_s, outs[1] - outs[0], 1e-3);
+  // A later bay's chain runs from the bay before's release to its own.
+  for (int b = 1; b < 3; ++b) {
+    EXPECT_NEAR(s.chains[b].from_s, releases[b - 1], 1e-3) << b;
+    EXPECT_NEAR(s.chains[b].to_s - s.chains[b].from_s, releases[b] - releases[b - 1], 1e-3) << b;
+  }
   for (const CriticalChain& c : s.chains) {
-    EXPECT_EQ(c.links[c.links.size() - 2].arm, "pin_arm_c") << c.bay;
-    EXPECT_EQ(c.links[c.links.size() - 2].what, "swage 8/0") << c.bay;
-    ASSERT_FALSE(c.next.empty());
-    EXPECT_EQ(c.next[0].arm, "pin_arm_b") << c.bay;
+    EXPECT_EQ(c.links[c.links.size() - 2].what.rfind("swage ", 0), 0u) << c.bay;
+    EXPECT_FALSE(c.next.empty()) << c.bay;
   }
 }
 

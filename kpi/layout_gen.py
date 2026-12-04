@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-r"""layout_gen.py: layout-gen's P0 KPIs on benchmark /0, measured at a commit (kpi/README.md).
+r"""layout_gen.py: layout-gen's P0 KPIs on benchmark /1 (constraint-set/1, the rover lane form), measured at a commit (kpi/README.md).
 
     python3 kpi/layout_gen.py [--kpi ID] [--sets public|anchors] TREE
 
 TREE is a checkout of the commit to measure. The script runs TREE's own harness
-(layout_gen/bench/harness.py) on the public sets of constraint-set/0 and on 10
-held-out sets, with TREE's generator (layout_gen/constructive/generate.py) and
+(layout_gen/bench/harness.py) on the public sets of constraint-set/1 and on 10
+held-out sets, with TREE's generator (layout_gen/rover/generate.py) and
 the checker each set pins, then TREE's score.py on the CSV, and prints JSON
 lines {"kpi", "series", "value", "note"}:
 
@@ -33,8 +33,8 @@ import subprocess
 import sys
 import time
 
-SERIES = "set0"
-GENERATOR = "python3 layout_gen/constructive/generate.py --set {set} --out {out}"
+SERIES = "set1"
+GENERATOR = "python3 layout_gen/rover/generate.py --set {set} --out {out}"
 KPIS = ("public_valid", "public_par2_s", "held_out_valid")
 
 
@@ -92,7 +92,7 @@ def main(argv):
     a = ap.parse_args(argv)
     tree = os.path.abspath(a.tree)
     need = ["layout_gen/bench/harness.py", "layout_gen/bench/score.py",
-            "layout_gen/constructive/generate.py"]
+            "layout_gen/rover/generate.py"]
     if not all(os.path.isfile(os.path.join(tree, p)) for p in need):
         return 0
     head = head_of(tree)

@@ -21,6 +21,7 @@
 #include "src/layout_model.h"
 #include "src/layout_plan.h"
 #include "src/layout_plan_stages.h"
+#include "src/layout_report_file.h"
 #include "src/layout_scene.h"
 
 namespace cell::layout {
@@ -42,39 +43,43 @@ std::string LayoutPath(const std::string& name) {
   return Env("LAYOUT_DIR", "layouts") + "/" + name + ".json";
 }
 
-constexpr const char* kV16 = "flat_rack_3_kr20_pin_arms_shared_ordered_fast_retreat";
-constexpr const char* kPaths = "flat_rack_3_kr20_pin_arms_shared_ordered_fast_paths";
-constexpr const char* kKr20 = "flat_rack_1_kr20_pin_arm_ordered";
+// A rover layout without the field (v27), one with it (v28), and the one
+// whose committed plan is checked here (v26, without the field).
+constexpr const char* kNoTries = "rover_cell_v2";
+constexpr const char* kTries = "rover_cell_v3";
+constexpr const char* kV1 = "rover_cell_v1";
 
-// v16 with path_tries set to `tries` (null: none), written under the test's
+// v27 with path_tries set to `tries` (null: none), written under the test's
 // own directory and loaded.
 std::optional<Layout> WithTries(const nlohmann::json& tries, std::string* error) {
-  nlohmann::json j = nlohmann::json::parse(ReadFile(LayoutPath(kV16)));
+  nlohmann::json j = nlohmann::json::parse(ReadFile(LayoutPath(kNoTries)));
   j.erase("path_tries");
   if (!tries.is_null()) j["path_tries"] = tries;
-  const std::string path = Env("TEST_TMPDIR", ".") + "/" + kV16 + ".json";
+  const std::string path = Env("TEST_TMPDIR", ".") + "/" + kNoTries + ".json";
   std::ofstream(path) << j.dump(2);
   return LoadLayout(path, error);
 }
 
 TEST(PathTries, TheFieldIsReadAndBounded) {
   std::string error;
-  const std::optional<Layout> v16 = LoadLayout(LayoutPath(kV16), &error);
-  ASSERT_TRUE(v16.has_value()) << error;
-  EXPECT_FALSE(v16->path_tries.has_value());
-  const std::optional<Layout> paths = LoadLayout(LayoutPath(kPaths), &error);
+  const std::optional<Layout> no_tries = LoadLayout(LayoutPath(kNoTries), &error);
+  ASSERT_TRUE(no_tries.has_value()) << error;
+  EXPECT_FALSE(no_tries->path_tries.has_value());
+  const std::optional<Layout> paths = LoadLayout(LayoutPath(kTries), &error);
   ASSERT_TRUE(paths.has_value()) << error;
   ASSERT_TRUE(paths->path_tries.has_value());
   EXPECT_EQ(*paths->path_tries, 8);
-  // The new layout is v16's and the field, nothing else.
-  nlohmann::json a = nlohmann::json::parse(ReadFile(LayoutPath(kV16)));
-  nlohmann::json b = nlohmann::json::parse(ReadFile(LayoutPath(kPaths)));
-  for (const char* key : {"name", "title", "summary"}) {
-    a.erase(key);
-    b.erase(key);
+  // The field alone carries the figure: the layout with it, without the
+  // field, reads none. (No two rover layouts differ by this field alone.)
+  {
+    nlohmann::json j = nlohmann::json::parse(ReadFile(LayoutPath(kTries)));
+    j.erase("path_tries");
+    const std::string path = Env("TEST_TMPDIR", ".") + "/" + kTries + ".json";
+    std::ofstream(path) << j.dump(2);
+    const std::optional<Layout> without = LoadLayout(path, &error);
+    ASSERT_TRUE(without.has_value()) << error;
+    EXPECT_FALSE(without->path_tries.has_value());
   }
-  b.erase("path_tries");
-  EXPECT_EQ(a, b);
   for (int ok : {2, kMaxPathTries}) {
     const std::optional<Layout> l = WithTries(ok, &error);
     ASSERT_TRUE(l.has_value()) << error;
@@ -88,10 +93,10 @@ TEST(PathTries, TheFieldIsReadAndBounded) {
   }
 }
 
-// ArmMotion of the first KR 20 of v16's scene.
+// ArmMotion of the first KR 20 of v27's scene (pin_arm_a).
 ArmMotion Kr20Motion(const PlanFigures& f) {
   std::string error;
-  const std::optional<Layout> l = LoadLayout(LayoutPath(kV16), &error);
+  const std::optional<Layout> l = LoadLayout(LayoutPath(kNoTries), &error);
   EXPECT_TRUE(l.has_value()) << error;
   if (!l) return {};
   const std::unique_ptr<LayoutScene> scene =
@@ -100,7 +105,7 @@ ArmMotion Kr20Motion(const PlanFigures& f) {
   for (int i = 0; scene && i < scene->ArmCount(); ++i) {
     if (scene->arm(i).use->model != "kr210_r2700_2") return MotionOf(*scene, i, f);
   }
-  ADD_FAILURE() << "no pin arm in " << kV16;
+  ADD_FAILURE() << "no pin arm in " << kNoTries;
   return {};
 }
 
@@ -152,7 +157,7 @@ TEST(PathTries, TheQuickestOfMadeUpPathsIsKept) {
 TEST(PathTries, ThePlanFileNamesItOnlyWhenNotOne) {
   // A committed plan without the figure reads it as 1 and is written again
   // byte for byte.
-  const std::string text = ReadFile(Env("PLAN_DIR", "plans") + "/" + kKr20 + ".json");
+  const std::string text = ReadFile(Env("PLAN_DIR", "plans") + "/" + kV1 + ".json");
   std::string error;
   std::optional<Plan> p = PlanFromJson(text, &error);
   ASSERT_TRUE(p.has_value()) << error;
@@ -182,20 +187,22 @@ std::string Faults(const VerifyReport& r) {
 }
 
 // The verifier holds the plan's path_tries to the layout's, on the
-// committed one-bay plan of the KR 20 layout (the quickest to check).
+// committed plan of rover_cell_v1 (three bays, without the schedule).
 TEST(PathTries, TheVerifierHoldsThePlanToTheLayout) {
   std::string error;
-  const std::optional<Layout> l = LoadLayout(LayoutPath(kKr20), &error);
+  const std::optional<Layout> l = LoadLayout(LayoutPath(kV1), &error);
   ASSERT_TRUE(l.has_value()) << error;
   const std::optional<Plan> plan =
-      PlanFromJson(ReadFile(Env("PLAN_DIR", "plans") + "/" + kKr20 + ".json"), &error);
+      PlanFromJson(ReadFile(Env("PLAN_DIR", "plans") + "/" + kV1 + ".json"), &error);
   ASSERT_TRUE(plan.has_value()) << error;
-  const std::string sha = Sha256OfFile(LayoutPath(kKr20));
+  const std::string sha = Sha256OfFile(LayoutPath(kV1));
   VerifyOptions quick;
   quick.schedule = false;
   quick.edges = false;
   const ModelPaths paths = ModelPaths::FromEnvironment();
-  const CheckReport report = CheckLayout(*l, paths);
+  const std::optional<CheckReport> checked = CheckReportOf(*l, sha, paths, ReportDir(), &error);
+  ASSERT_TRUE(checked.has_value()) << error;
+  const CheckReport& report = *checked;
   const VerifyReport ok = VerifyPlanWithReport(*l, paths, *plan, sha, report, quick);
   EXPECT_TRUE(ok.ok) << Faults(ok);
   // A plan that says it kept the quickest of 8 for a layout without the field.

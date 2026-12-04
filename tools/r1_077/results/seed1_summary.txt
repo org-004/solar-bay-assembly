@@ -1,9 +1,0 @@
-moves: 357
-moves_found: 357
-moves_slowed: 22
-moves_slowed_added_s: 13.12
-one_bay_s: 401.85
-cycle_s: 375.27
-interval_s: 359.75
-complete: true
-exit 0 planning_s 1278.69

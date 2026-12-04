@@ -1,6 +1,11 @@
-// The layout checker: the reference layout's report, and copies of it broken
-// in memory, one check at a time, which must fail that check; the choice of
-// kinds of check; work divided among arms; the approach rows; the margins.
+// The layout checker on the rover layouts: the reference layout's report,
+// and copies of it broken in memory, one check at a time, which must fail
+// that check; the choice of kinds of check; work divided among arms; the
+// approach rows; the margins; the stages. The reference is rover_cell_v1,
+// the first registered version of the rover cell (one module arm, two pin
+// arms, one bolt arm); the chosen layout is rover_cell_v4. Both are worked in
+// three stages, so most rows of a point carry their stage ("stage 2: ...");
+// FindRow finds a row by its item with or without the stage.
 
 #include "src/layout_check.h"
 
@@ -26,7 +31,6 @@
 #include "src/arm_catalog.h"
 #include "src/bay_hardware.h"
 #include "src/bay_model.h"
-#include "src/flat_rack.h"
 #include "src/layout.h"
 #include "src/layout_model.h"
 #include "src/layout_scene.h"
@@ -43,7 +47,7 @@ std::string Dir() {
 
 Layout Reference() {
   std::string error;
-  const std::optional<Layout> layout = LoadLayout(Dir() + "/below.json", &error);
+  const std::optional<Layout> layout = LoadLayout(Dir() + "/rover_cell_v1.json", &error);
   EXPECT_TRUE(layout.has_value()) << error;
   return layout.value_or(Layout{});
 }
@@ -56,20 +60,26 @@ int Failing(const CheckReport& report, const std::string& check) {
   return n;
 }
 
+// The row of the check with the item, or else the first whose item is
+// "stage <name>: " and the item.
 const CheckRow* FindRow(const CheckReport& report, const std::string& check,
                         const std::string& item) {
   for (const CheckRow& r : report.rows) {
     if (r.check == check && r.item == item) return &r;
   }
+  for (const CheckRow& r : report.rows) {
+    if (r.check != check || r.item.rfind("stage ", 0) != 0) continue;
+    const size_t colon = r.item.find(": ");
+    if (colon != std::string::npos && r.item.substr(colon + 2) == item) return &r;
+  }
   return nullptr;
 }
 
-// The kinds of check of run 011. A layout on the container is held to these
-// alone; the kinds added since may fail on it (R13).
-const std::vector<std::string>& OldKinds() {
-  static const std::vector<std::string> kinds = {
-      "transport", "hold", "reach", "clearance", "load", "ways", "time"};
-  return kinds;
+// A row's item without its stage.
+std::string Unstaged(const std::string& item) {
+  if (item.rfind("stage ", 0) != 0) return item;
+  const size_t colon = item.find(": ");
+  return colon == std::string::npos ? item : item.substr(colon + 2);
 }
 
 std::string Failures(const CheckReport& report) {
@@ -103,7 +113,7 @@ TEST(LayoutCheck, WorkPointsOfOneBay) {
   EXPECT_EQ(WorkPoints(layout, "module_set").size(), 9u);
   EXPECT_EQ(WorkPoints(layout, "module_take").size(), 36u);
   EXPECT_EQ(WorkPoints(layout, "rail_take").size(), 10u);
-  EXPECT_EQ(WorkPoints(layout, "pins_take").size(), 1u);
+  EXPECT_EQ(WorkPoints(layout, "pins_take").size(), 2u);  // A magazine a pin arm.
   // Module 4's set-down: the centre of its glass top, in the layout.
   const WorkPoint set = WorkPoints(layout, "module_set")[4];
   const Eigen::Vector3d expect =
@@ -182,7 +192,7 @@ TEST(LayoutCheck, ReferenceReport) {
   int reach = 0;
   for (const CheckRow& r : report.rows) {
     if (r.check != "reach") continue;
-    const std::string kind = r.item.substr(0, r.item.find(' '));
+    const std::string kind = Unstaged(r.item).substr(0, Unstaged(r.item).find(' '));
     if (kind == "rail_set" || kind == "strap_bolt" || kind == "pin" ||
         kind == "module_set" || kind == "module_take") {
       ++reach;
@@ -196,17 +206,14 @@ TEST(LayoutCheck, ReferenceReport) {
   std::printf("reference failures:\n%s", Failures(report).c_str());
 }
 
-// The chosen layout (versions/versions.json) passes every row (of the old
-// kinds, if it stands on the container).
+// The chosen layout (versions/versions.json) passes every row.
 TEST(LayoutCheck, ChosenLayoutPasses) {
   std::string error;
   const std::optional<std::string> name = ChosenLayout(VersionsPath(), &error);
   ASSERT_TRUE(name.has_value()) << error;
   const std::optional<Layout> chosen = LoadLayout(Dir() + "/" + *name + ".json", &error);
   ASSERT_TRUE(chosen.has_value()) << *name << ": " << error;
-  CheckOptions options;
-  if (chosen->base == "container") options.checks = OldKinds();
-  const CheckReport report = CheckLayout(*chosen, Paths(), options);
+  const CheckReport report = CheckLayout(*chosen, Paths());
   ASSERT_TRUE(report.error.empty()) << report.error;
   EXPECT_TRUE(report.pass) << chosen->name << " fails:\n" << Failures(report);
   std::map<std::string, int> kinds;
@@ -218,7 +225,7 @@ TEST(LayoutCheck, ChosenLayoutPasses) {
   int reach = 0;
   for (const CheckRow& r : report.rows) {
     if (r.check != "reach") continue;
-    const std::string kind = r.item.substr(0, r.item.find(' '));
+    const std::string kind = Unstaged(r.item).substr(0, Unstaged(r.item).find(' '));
     if (kind == "rail_set" || kind == "strap_bolt" || kind == "pin" ||
         kind == "module_set" || kind == "module_take") {
       ++reach;
@@ -226,21 +233,6 @@ TEST(LayoutCheck, ChosenLayoutPasses) {
     }
   }
   EXPECT_GE(reach, 101);
-}
-
-// "above" fails, and of the old kinds only on clearance: its small arms
-// cannot work under the modules from above.
-TEST(LayoutCheck, AboveFailsOnClearanceOnly) {
-  std::string error;
-  const auto above = LoadLayout(Dir() + "/above.json", &error);
-  ASSERT_TRUE(above.has_value()) << error;
-  CheckOptions options;
-  options.checks = OldKinds();
-  const CheckReport report = CheckLayout(*above, Paths(), options);
-  EXPECT_FALSE(report.pass);
-  for (const CheckRow& r : report.rows) {
-    if (!r.pass) EXPECT_EQ(r.check, "clearance") << r.item << ": " << r.detail;
-  }
 }
 
 // Each check made to fail in a copy changed in memory. Each compares with
@@ -255,26 +247,28 @@ CheckReport RunChecks(const Layout& layout, std::vector<std::string> checks,
 
 TEST(LayoutCheck, TransportFails) {
   const Layout reference = Reference();
+  ASSERT_EQ(reference.arms[0].rack, "b");
   const CheckReport before = RunChecks(reference, {"transport"});
   // A stow pose that sticks out: the module arm stretched out across.
   Layout out = reference;
   out.arms[0].stow_joints_deg = {90, -10, 0, 0, 0, 0};
   const CheckReport pose = RunChecks(out, {"transport"});
   // Worse than the reference, and failing.
-  const CheckRow* x = FindRow(pose, "transport", "stowed x");
-  const CheckRow* x0 = FindRow(before, "transport", "stowed x");
+  const CheckRow* x = FindRow(pose, "transport", "rack b envelope");
+  const CheckRow* x0 = FindRow(before, "transport", "rack b envelope");
   ASSERT_NE(x, nullptr);
   ASSERT_NE(x0, nullptr);
   EXPECT_FALSE(x->pass) << x->detail;
   EXPECT_LT(x->figure, x0->figure - 0.5) << x->detail;
-  // A mass over the budget.
+  // A mass over the budget: platform b's things weigh the owner's limit
+  // more.
   Layout heavy = reference;
-  heavy.holder.mass_kg = flat_rack::kTransitMassLimitKg;
+  heavy.arms[0].track->mass_kg += 13608.0;
   const CheckReport mass = RunChecks(heavy, {"transport"});
-  const CheckRow* m = FindRow(mass, "transport", "mass");
+  const CheckRow* m = FindRow(mass, "transport", "rack b mass");
   ASSERT_NE(m, nullptr);
   EXPECT_FALSE(m->pass);
-  const CheckRow* m0 = FindRow(before, "transport", "mass");
+  const CheckRow* m0 = FindRow(before, "transport", "rack b mass");
   ASSERT_NE(m0, nullptr);
   EXPECT_TRUE(m0->pass);
 }
@@ -282,7 +276,7 @@ TEST(LayoutCheck, TransportFails) {
 TEST(LayoutCheck, ReachFails) {
   const Layout reference = Reference();
   const CheckReport before = RunChecks(reference, {"reach"}, {"rail_set"});
-  // The tube 1.5 m further from the small arm.
+  // The tube 1.5 m further from the module arm, which sets the rails.
   Layout far = reference;
   far.tube.axis_x -= 1.5;
   const CheckReport after = RunChecks(far, {"reach"}, {"rail_set"});
@@ -419,15 +413,19 @@ TEST(LayoutCheck, NoseIntoTheRailFails) {
 TEST(LayoutCheck, ClearanceFails) {
   const Layout reference = Reference();
   const CheckReport before = RunChecks(reference, {"clearance"}, {"strap_bolt"});
-  // A box of the holder where the nutrunner must go at rail 3.
+  // A box of an item where the nutrunner must go at rail 3.
   Layout blocked = reference;
   const Eigen::Vector3d at =
       BayPoint(reference, bay::Fastenings()[3].pose_a.translation());
+  Item item;
+  item.name = "in_the_way";
+  item.does = "Stands where the nutrunner goes.";
   Box box;
   box.name = "in_the_way";
   box.size = {0.04, 0.04, 0.04};
   box.pos = {at.x() + 0.08, at.y(), at.z()};
-  blocked.holder.boxes.push_back(box);
+  item.boxes.push_back(box);
+  blocked.items.push_back(item);
   const CheckReport after = RunChecks(blocked, {"clearance"}, {"strap_bolt"});
   EXPECT_GT(Failing(after, "clearance"), Failing(before, "clearance"));
   const CheckRow* row = FindRow(after, "clearance", "strap_bolt 3");
@@ -442,10 +440,10 @@ TEST(LayoutCheck, LoadFails) {
   const Layout reference = Reference();
   EXPECT_EQ(Failing(RunChecks(reference, {"load"}), "load"), 0);
   Layout heavy = reference;
-  heavy.arms[1].tools[1].mass_kg = 200.0;
+  heavy.arms[1].tools[0].mass_kg = 200.0;
   const CheckReport after = RunChecks(heavy, {"load"});
   const CheckRow* row =
-      FindRow(after, "load", heavy.arms[1].name + " " + heavy.arms[1].tools[1].name);
+      FindRow(after, "load", heavy.arms[1].name + " " + heavy.arms[1].tools[0].name);
   ASSERT_NE(row, nullptr);
   EXPECT_FALSE(row->pass);
 }
@@ -457,10 +455,13 @@ TEST(LayoutCheck, WaysFail) {
   Item stand;
   stand.name = "stand_in_the_way";
   stand.does = "Stands where it should not.";
+  // A post on the tube's axis 1 m beyond the platforms' -Y end, where the
+  // bay leaves at its last stage's place.
+  const double last = reference.staging->stages.back().tube_offset_m;
   Box box;
   box.name = "post";
   box.size = {0.2, 0.2, 2.0};
-  box.pos = {reference.tube.axis_x - 1.6, 0.0, 1.0};
+  box.pos = {reference.tube.axis_x, reference.tube.plain_end_y + last - 1.0, 1.0};
   stand.boxes.push_back(box);
   blocked.items.push_back(stand);
   const CheckReport after = RunChecks(blocked, {"ways"});
@@ -500,10 +501,14 @@ TEST(LayoutCheck, StateAtModuleEight) {
   ASSERT_TRUE(StateAt(Reference(), Paths(), "module_set", 8, &state, &error))
       << error;
   EXPECT_EQ(state.rails, bay::kRailCount);
-  EXPECT_EQ(state.modules, 8);
+  // The modules set before module 8: in the reference's order (0, 1, 2, 3,
+  // 4, 5, 7, 8, 6) module 8 is the 8th set, so 7 are on.
+  EXPECT_EQ(state.modules, ModulePositions(Reference())[8]);
+  EXPECT_EQ(state.modules, 7);
   EXPECT_EQ(state.held.at("module_arm"), "module");
-  EXPECT_EQ(state.tool.at("module_arm"), "module_gripper");
-  EXPECT_NEAR(state.track.at("module_arm"), 3.432, 1e-9);
+  EXPECT_EQ(state.tool.at("module_arm"), "combined_gripper");
+  // The module arm's stop for module 8 (run of this test at 7ecbed7).
+  EXPECT_NEAR(state.track.at("module_arm"), 1.69, 1e-9);
   EXPECT_FALSE(StateAt(Reference(), Paths(), "module_set", 9, &state, &error));
 }
 
@@ -549,105 +554,47 @@ TEST(LayoutCheck, ChecksChooseTheKinds) {
   EXPECT_TRUE(some.pass) << Failures(some);
   EXPECT_TRUE(some.steps.empty());
   EXPECT_TRUE(some.points.empty());
-  // An old layout has no approach: asking for it fails the report.
+  // Without approaches, asking for them fails the report.
   options.checks = {"load", "approach"};
-  const CheckReport with = CheckLayout(layout, Paths(), options);
+  Layout without = layout;
+  without.approaches.clear();
+  const CheckReport with = CheckLayout(without, Paths(), options);
   EXPECT_GT(CountKind(with, "approach"), 0);
   EXPECT_FALSE(with.pass);
 }
 
-// The old layouts' bay times, as at the base of this work (68a1199).
-// "beside" is left out: the bay's model changed under it since (its time is
-// 750.3 s with the checker of that commit too).
-TEST(LayoutCheck, OldBayTimesUnchanged) {
-  const std::map<std::string, double> expect = {
-      {"above", 832.2021},
-      {"below", 738.8765},
-      {"below_each_rail", 874.1356},
-      {"below_rails_by_module_arm", 628.5435}};
-  for (const auto& [name, seconds] : expect) {
-    CheckOptions options;
-    options.checks = {"time"};
-    const CheckReport report = CheckLayout(Named(name), Paths(), options);
-    EXPECT_NEAR(report.bay_time_s, seconds, 0.05) << name;
-    // One busy row per arm.
-    EXPECT_EQ(CountKind(report, "time"), 3) << name;
-  }
-}
-
-// below_rails_by_module_arm with a second small arm on the same track line
-// (it waits at the track's other end; the beams are one and the clearance
-// rows are not asked for), and the holes divided: 0-17 to the new arm,
-// 18-35 to the old one, each with its own stock of pins at its end.
-Layout Divided() {
-  Layout layout = Named("below_rails_by_module_arm");
-  ArmUse* a = nullptr;
-  for (ArmUse& arm : layout.arms) {
-    if (arm.name == "small_arm") a = &arm;
-  }
-  EXPECT_NE(a, nullptr);
-  if (a == nullptr) return layout;
-  EXPECT_TRUE(a->track.has_value());
-  ArmUse b = *a;
-  b.name = "small_arm_b";
-  b.first_tool = "pin_tool";
-  b.wait_track = b.track->lo;
-  b.stow_track = b.track->lo;
-  b.stops = {{"pins_take", {b.track->lo}}};
-  layout.arms.push_back(b);
-  Stock pins_b = *FindStock(layout, "pins");
-  pins_b.name = "pins_b";
-  pins_b.pick_pos[1] = -pins_b.pick_pos[1];
-  for (Box& box : pins_b.boxes) box.pos[1] = -box.pos[1];
-  layout.stocks.push_back(pins_b);
-  std::vector<Work> work;
-  for (const Work& w : layout.work) {
-    if (w.kind == "locate" || w.kind == "pin" || w.kind == "swage") {
-      Work mine = w, theirs = w;
-      mine.points = "18-35";
-      theirs.arm = "small_arm_b";
-      theirs.points = "0-17";
-      work.push_back(mine);
-      work.push_back(theirs);
-    } else if (w.kind == "pins_take") {
-      Work mine = w, theirs = w;
-      mine.points = "0";
-      theirs.arm = "small_arm_b";
-      theirs.points = "1";
-      work.push_back(mine);
-      work.push_back(theirs);
-    } else {
-      work.push_back(w);
-    }
-  }
-  layout.work = work;
-  return layout;
+// The reference divides the holes between its two pin arms (pin_arm_a has
+// 0-7, 12-19 and 24-27; pin_arm_b the rest), each with its own stock of
+// pins.
+std::string HoleArm(const Layout& layout, int index) {
+  const Work* w = FindWork(layout, "locate", index);
+  return w != nullptr ? w->arm : "";
 }
 
 TEST(LayoutCheck, WorkDividedAmongArms) {
-  const Layout layout = Divided();
+  const Layout layout = Reference();
   ASSERT_EQ(PointCount(layout, "pins_take"), 2);
   CheckOptions options;
   options.checks = {"reach", "time"};
   const CheckReport report = CheckLayout(layout, Paths(), options);
   ASSERT_TRUE(report.error.empty()) << report.error;
-  auto expected = [](int index) {
-    return index < 18 ? std::string("small_arm_b") : std::string("small_arm");
-  };
+  auto expected = [&](int index) { return HoleArm(layout, index); };
+  ASSERT_EQ(expected(0), "pin_arm_a");
+  ASSERT_EQ(expected(8), "pin_arm_b");
   // The jobs: each point with the arm the division gives it.
   for (const char* kind : {"locate", "pin", "swage"}) {
-    for (int index : {0, 17, 18, 35}) {
+    for (int index : {0, 7, 8, 11, 12, 35}) {
       const std::string item = std::string(kind) + " " +
                                std::to_string(index / 4) + "/" +
                                std::to_string(index % 4);
       const CheckRow* r = FindRow(report, "reach", item);
       ASSERT_NE(r, nullptr) << item;
-      EXPECT_EQ(r->arm, expected(index)) << item;
+      EXPECT_EQ(r->arm, FindWork(layout, kind, index)->arm) << item;
     }
   }
   const CheckRow* magazine = FindRow(report, "reach", "pins_take 1");
   ASSERT_NE(magazine, nullptr);
-  EXPECT_EQ(magazine->arm, "small_arm_b");
+  EXPECT_EQ(magazine->arm, "pin_arm_b");
   // The steps: each hole by its arm, each arm's magazine before its first
   // hole, every arm back at the end.
   std::map<std::string, int> first_hole, first_magazine, magazines;
@@ -655,7 +602,7 @@ TEST(LayoutCheck, WorkDividedAmongArms) {
     int m = -1, i = -1;
     char what[16];
     if (std::sscanf(s.what.c_str(), "%15s %d/%d", what, &m, &i) == 3) {
-      EXPECT_EQ(s.arm, expected(4 * m + i)) << s.what;
+      EXPECT_EQ(s.arm, FindWork(layout, s.kind, 4 * m + i)->arm) << s.what;
       if (!first_hole.count(s.arm)) first_hole[s.arm] = s.number;
     }
     if (s.what == "take a pin magazine") {
@@ -663,25 +610,53 @@ TEST(LayoutCheck, WorkDividedAmongArms) {
       if (!first_magazine.count(s.arm)) first_magazine[s.arm] = s.number;
     }
   }
-  for (const char* arm : {"small_arm", "small_arm_b"}) {
+  for (const char* arm : {"pin_arm_a", "pin_arm_b"}) {
     EXPECT_EQ(magazines[arm], 1) << arm;
     ASSERT_TRUE(first_hole.count(arm)) << arm;
     EXPECT_LT(first_magazine[arm], first_hole[arm]) << arm;
   }
-  // A busy row for each of the three arms, and the module phase by three.
-  for (const char* arm : {"module_arm", "small_arm", "small_arm_b"}) {
-    const CheckRow* busy = FindRow(report, "time", std::string("busy ") + arm);
-    ASSERT_NE(busy, nullptr) << arm;
-    EXPECT_GT(busy->figure, 0.0) << arm;
+  // A busy row for each arm, and the module phase by all of them.
+  for (const ArmUse& arm : layout.arms) {
+    const CheckRow* busy = FindRow(report, "time", "busy " + arm.name);
+    ASSERT_NE(busy, nullptr) << arm.name;
+    EXPECT_GT(busy->figure, 0.0) << arm.name;
+  }
+  // Each stage's bay row: its module phase by the module arm and both pin
+  // arms.
+  for (const Stage& stage : StagesOf(layout)) {
+    const CheckRow* row = FindRow(report, "time", "stage " + stage.name + ": bay");
+    ASSERT_NE(row, nullptr) << stage.name;
+    EXPECT_NE(row->detail.find("pin arms"), std::string::npos) << row->detail;
+    EXPECT_NE(row->detail.find("3 arms"), std::string::npos) << row->detail;
   }
   const CheckRow* bay = FindRow(report, "time", "bay");
   ASSERT_NE(bay, nullptr);
-  EXPECT_NE(bay->detail.find("pin arms"), std::string::npos) << bay->detail;
-  EXPECT_NE(bay->detail.find("3 arms"), std::string::npos) << bay->detail;
   std::printf("divided bay %.1f s: %s\n", report.bay_time_s,
               bay->detail.c_str());
-  // Two pin arms share the holes: the bay is no longer than with one.
-  EXPECT_LT(report.bay_time_s, 628.5435 + 1e-6);
+  // Two pin arms share the holes: the bay is no longer than with every hole
+  // and both magazines given to pin_arm_a.
+  Layout one = layout;
+  for (Work& w : one.work) {
+    if (w.kind == "locate" || w.kind == "pin" || w.kind == "swage" ||
+        w.kind == "pins_take") {
+      w.arm = "pin_arm_a";
+    }
+  }
+  std::vector<Work> merged;
+  for (const Work& w : one.work) {
+    bool seen = false;
+    for (const Work& m : merged) seen = seen || m.kind == w.kind;
+    if (seen) continue;
+    Work all = w;
+    all.points = "all";
+    merged.push_back(all);
+  }
+  one.work = merged;
+  options.checks = {"time"};
+  const CheckReport alone = CheckLayout(one, Paths(), options);
+  ASSERT_TRUE(alone.error.empty()) << alone.error;
+  std::printf("one pin arm: bay %.1f s\n", alone.bay_time_s);
+  EXPECT_LT(report.bay_time_s, alone.bay_time_s + 1e-6);
 }
 
 Approach Rule(const std::string& kind, const std::string& frame, Vec3 dir,
@@ -697,17 +672,20 @@ Approach Rule(const std::string& kind, const std::string& frame, Vec3 dir,
   return a;
 }
 
-// A layout without rules: one failing row per kind.
+// A layout without rules: one failing row per kind (at each stage).
 TEST(LayoutCheck, NoApproachRulesFailOncePerKind) {
   CheckOptions options;
   options.checks = {"approach"};
-  const CheckReport report = CheckLayout(Reference(), Paths(), options);
-  std::set<std::string> kinds;
+  Layout layout = Reference();
+  layout.approaches.clear();
+  const CheckReport report = CheckLayout(layout, Paths(), options);
+  std::set<std::string> items, kinds;
   for (const CheckRow& r : report.rows) {
     ASSERT_EQ(r.check, "approach");
     EXPECT_FALSE(r.pass);
-    EXPECT_EQ(r.detail, "the layout gives no approach for " + r.item);
-    EXPECT_TRUE(kinds.insert(r.item).second) << r.item;
+    EXPECT_EQ(r.detail, "the layout gives no approach for " + Unstaged(r.item));
+    EXPECT_TRUE(items.insert(r.item).second) << r.item;
+    kinds.insert(Unstaged(r.item));
   }
   EXPECT_EQ(kinds.size(), WorkKinds().size());
 }
@@ -715,7 +693,7 @@ TEST(LayoutCheck, NoApproachRulesFailOncePerKind) {
 // Rules added in memory: two rows per point; a module set down from above
 // passes, one brought up from below runs into the bay.
 TEST(LayoutCheck, ApproachRows) {
-  Layout layout = Named("below_rails_by_module_arm");
+  Layout layout = Reference();
   layout.approaches = {Rule("module_set", "world", {0, 0, 1}, 0.10),
                        Rule("strap_bolt", "tool", {0, 0, -1}, 0.03)};
   CheckOptions options;
@@ -725,8 +703,8 @@ TEST(LayoutCheck, ApproachRows) {
   ASSERT_TRUE(report.error.empty()) << report.error;
   int set_rows = 0, bolt_rows = 0;
   for (const CheckRow& r : report.rows) {
-    if (r.item.rfind("module_set ", 0) == 0) ++set_rows;
-    if (r.item.rfind("strap_bolt ", 0) == 0) ++bolt_rows;
+    if (Unstaged(r.item).rfind("module_set ", 0) == 0) ++set_rows;
+    if (Unstaged(r.item).rfind("strap_bolt ", 0) == 0) ++bolt_rows;
   }
   EXPECT_EQ(set_rows, 2 * bay::kModuleCount);
   EXPECT_EQ(bolt_rows, 2 * bay::kRailCount);
@@ -740,7 +718,7 @@ TEST(LayoutCheck, ApproachRows) {
   EXPECT_TRUE(up->pass) << up->detail;
   EXPECT_TRUE(away->pass) << away->detail;
   EXPECT_EQ(up->unit, "m");
-  EXPECT_DOUBLE_EQ(up->limit, 0.010);
+  EXPECT_DOUBLE_EQ(up->limit, layout.margins.clearance_m);
   EXPECT_NE(up->detail.find("20 samples over 100.0 mm"), std::string::npos)
       << up->detail;
   // The poses for a planner: the approach pose 100 mm above, the module held
@@ -772,18 +750,17 @@ TEST(LayoutCheck, ApproachRows) {
   std::printf("from below: %.4f %s\n", into->figure, into->detail.c_str());
 }
 
-// On the flat rack the layout's margins count where they are larger; on the
-// container they are not read.
-TEST(LayoutCheck, MarginsOfAFlatRackLayout) {
+// The layout's margins count where they are larger than the floors, and
+// the options' where they are larger still.
+TEST(LayoutCheck, MarginsOfALayout) {
   Layout layout = Reference();
-  layout.margins.clearance_m = 0.02;
-  layout.margins.joint_margin_deg = 7.0;
   CheckOptions options;
   options.checks = {"load"};
-  const CheckReport container = CheckLayout(layout, Paths(), options);
-  EXPECT_DOUBLE_EQ(container.clearance_m, 0.010);
-  EXPECT_DOUBLE_EQ(container.joint_margin_deg, 5.0);
-  layout.base = "flat_rack";
+  const CheckReport plain = CheckLayout(layout, Paths(), options);
+  EXPECT_DOUBLE_EQ(plain.clearance_m, layout.margins.clearance_m);
+  EXPECT_DOUBLE_EQ(plain.joint_margin_deg, layout.margins.joint_margin_deg);
+  layout.margins.clearance_m = 0.02;
+  layout.margins.joint_margin_deg = 7.0;
   const CheckReport rack = CheckLayout(layout, Paths(), options);
   EXPECT_DOUBLE_EQ(rack.clearance_m, 0.02);
   EXPECT_DOUBLE_EQ(rack.joint_margin_deg, 7.0);
@@ -799,18 +776,12 @@ TEST(LayoutCheck, MarginsOfAFlatRackLayout) {
 namespace cell::layout {
 namespace {
 
-Layout FlatRack() {
-  std::string error;
-  const std::optional<Layout> layout =
-      LoadLayout(Dir() + "/flat_rack_1_pin_arm.json", &error);
-  EXPECT_TRUE(layout.has_value()) << error;
-  return layout.value_or(Layout{});
-}
+Layout FlatRack() { return Reference(); }
 
-// On the flat rack the carriers of a way are the items its port names: a
-// travelling rack whose words mention the bay, standing in the tube's way,
-// fails the ways rows.
-TEST(LayoutCheck, WaysOnTheFlatRackLeaveOutOnlyThePortsCarriers) {
+// The carriers of a way are the items its port names: a travelling rack
+// whose words mention the bay, standing in the tube's way, fails the ways
+// rows.
+TEST(LayoutCheck, WaysLeaveOutOnlyThePortsCarriers) {
   Layout layout = FlatRack();
   CheckOptions options;
   options.checks = {"ways"};
@@ -825,8 +796,10 @@ TEST(LayoutCheck, WaysOnTheFlatRackLeaveOutOnlyThePortsCarriers) {
   Box box;
   box.name = "rack";
   box.size = {0.3, 0.3, 0.3};
-  box.pos = {layout.tube.axis_x - 1.5, layout.tube.plain_end_y + 5.5,
-             layout.tube.axis_z + 0.12};
+  // On the tube's axis 1 m beyond the platforms' +Y end, where the tube
+  // comes in.
+  box.pos = {layout.tube.axis_x, layout.tube.plain_end_y + bay::kBayLength + 1.0,
+             layout.tube.axis_z};
   rack.boxes.push_back(box);
   layout.items.push_back(rack);
   const CheckReport after = CheckLayout(layout, Paths(), options);
@@ -856,8 +829,10 @@ TEST(LayoutCheck, SetsGoOnInOrder) {
                                   {2, 1, false, false, false, 1.0}};
   EXPECT_DOUBLE_EQ(PhaseEnd(takes, 2, 3), 16.0);
   // In a layout: a second module arm on the same track takes and sets the
-  // odd modules.
-  Layout layout = Named("below_rails_by_module_arm");
+  // odd modules; the reference unstaged, so that the bay's row is one phase
+  // of modules.
+  Layout layout = Reference();
+  layout.staging.reset();
   ArmUse b = layout.arms[0];
   ASSERT_EQ(b.name, "module_arm");
   b.name = "module_arm_b";
@@ -890,7 +865,7 @@ TEST(LayoutCheck, SetsGoOnInOrder) {
 // leg too long to reach, a take's approach that drives the tool into its
 // part.
 TEST(LayoutCheck, ApproachLegsThatFail) {
-  Layout layout = Named("below_rails_by_module_arm");
+  Layout layout = Reference();
   CheckOptions options;
   options.checks = {"approach"};
   // Backing the nutrunner off 3 mm leaves its socket by the strap and the
@@ -923,9 +898,9 @@ TEST(LayoutCheck, ApproachLegsThatFail) {
       << into->detail;
 }
 
-// On the flat rack the load is held to the datasheet's load centre: the
-// module arm's gripper made 2 m long fails although its mass passes.
-TEST(LayoutCheck, LoadCentreOnTheFlatRack) {
+// The load is held to the datasheet's load centre: the module arm's gripper
+// made 2 m long fails although its mass passes.
+TEST(LayoutCheck, LoadCentre) {
   Layout layout = FlatRack();
   CheckOptions options;
   options.checks = {"load"};
@@ -964,27 +939,43 @@ Layout FlatRackNamed(const std::string& name) {
   return layout.value_or(Layout{});
 }
 
-// The 40 ft flat rack's transport mass row is held to the owner's 13,608 kg
+std::string ChosenName() {
+  std::string error;
+  const std::optional<std::string> name = ChosenLayout(VersionsPath(), &error);
+  EXPECT_TRUE(name.has_value()) << error;
+  return name.value_or("");
+}
+
+// Each platform's transport mass row is held to the owner's 13,608 kg
 // (30,000 lb) of robotics in transit, not to the road's gross mass less tare.
-TEST(LayoutCheck, FlatRackTransportMassIsTheOwnersLimit) {
-  const Layout layout = FlatRackNamed("flat_rack_3_pin_arms_ordered");
+TEST(LayoutCheck, TransportMassIsTheOwnersLimit) {
+  const Layout layout = FlatRackNamed(ChosenName());
   const CheckReport report = RunChecks(layout, {"transport"});
-  const CheckRow* m = FindRow(report, "transport", "mass");
-  ASSERT_NE(m, nullptr);
-  EXPECT_DOUBLE_EQ(m->limit, 13608.0);
-  EXPECT_NEAR(m->figure, 3429.3, 0.05) << m->detail;  // Stocks inside too.
-  EXPECT_TRUE(m->pass) << m->detail;
+  for (const char* item : {"rack a mass", "rack b mass"}) {
+    const CheckRow* m = FindRow(report, "transport", item);
+    ASSERT_NE(m, nullptr) << item;
+    EXPECT_DOUBLE_EQ(m->limit, 13608.0);
+    std::printf("%s: %.4f kg\n", item, m->figure);
+    // From the run of this test at 7ecbed7.
+    EXPECT_NEAR(m->figure, std::string(item) == "rack a mass" ? 3419.0 : 2841.0, 0.05)
+        << m->detail;
+    EXPECT_TRUE(m->pass) << m->detail;
+  }
 }
 
 // The steps carry their kind, point, phase and the tool after a change.
 // The steps follow the layout's order of modules: the k-th take is pallet
 // module k and the k-th set is module order[k], each module's holes come
-// after its set, and the plain layout keeps 0, 1, ..., 8.
+// after its set, and the plain layout keeps 0, 1, ..., 8. The chosen layout,
+// and the same with its order taken out in memory.
 TEST(LayoutCheck, StepsFollowTheOrderOfModules) {
   CheckOptions options;
   options.checks = {"time"};
-  for (const char* name : {"flat_rack_3_pin_arms", "flat_rack_3_pin_arms_ordered"}) {
-    const Layout layout = FlatRackNamed(name);
+  const Layout ordered = FlatRackNamed(ChosenName());
+  Layout plain = ordered;
+  plain.order.modules.clear();
+  for (const auto& [name, layout] :
+       std::vector<std::pair<std::string, Layout>>{{"plain", plain}, {"ordered", ordered}}) {
     const std::vector<int> order = ModuleOrder(layout);
     const CheckReport report = CheckLayout(layout, Paths(), options);
     ASSERT_TRUE(report.error.empty()) << report.error;
@@ -1012,48 +1003,56 @@ TEST(LayoutCheck, StepsFollowTheOrderOfModules) {
 // the modules set before it are there, with both neighbours near by design
 // when both are, and at its holes also the next set and both neighbours.
 TEST(LayoutCheck, BuiltFollowsTheOrderOfModules) {
-  const Layout layout = FlatRackNamed("flat_rack_3_pin_arms_ordered");
+  const Layout layout = FlatRackNamed(ChosenName());
   std::string error;
   const auto scene = LayoutScene::Load(layout, Paths(), 5.0, &error);
   ASSERT_NE(scene, nullptr) << error;
-  // The order is 0, 1, 4, 2, 5, 7, 6, 3, 8: module 3 is the 8th set.
-  ASSERT_EQ(ModuleOrder(layout), (std::vector<int>{0, 1, 4, 2, 5, 7, 6, 3, 8}));
+  // The order is 0, 1, 2, 3, 4, 5, 7, 8, 6: module 6 is the 9th set, module
+  // 7 the 7th.
+  ASSERT_EQ(ModuleOrder(layout), (std::vector<int>{0, 1, 2, 3, 4, 5, 7, 8, 6}));
   const int total = PointCount(layout, "module_take");
+  int checked = 0;
   for (const WorkPoint& p : WorkPoints(layout, "module_set")) {
-    if (p.index != 3) continue;
+    if (p.index != 6) continue;
+    ++checked;
     const StepScene s = scene->AtWorkPoint(p, Leg::kWork);
     ASSERT_EQ(s.built.size(), 1u);
-    EXPECT_EQ(s.built[0].modules, (std::vector<int>{0, 1, 2, 4, 5, 6, 7}));
-    EXPECT_EQ(s.built[0].on_pallets, total - 8);
-    const std::vector<int>& two = scene->handles().module_geoms[2];
-    const std::vector<int>& four = scene->handles().module_geoms[4];
-    ASSERT_FALSE(two.empty());
-    EXPECT_TRUE(s.pairs.held_near.count(two[0]));
-    EXPECT_TRUE(s.pairs.held_near.count(four[0]));
+    EXPECT_EQ(s.built[0].modules, (std::vector<int>{0, 1, 2, 3, 4, 5, 7, 8}));
+    EXPECT_EQ(s.built[0].on_pallets, total - 9);
+    const std::vector<int>& five = scene->handles().module_geoms[5];
+    const std::vector<int>& seven = scene->handles().module_geoms[7];
+    ASSERT_FALSE(five.empty());
+    EXPECT_TRUE(s.pairs.held_near.count(five[0]));
+    EXPECT_TRUE(s.pairs.held_near.count(seven[0]));
     const StepScene r = scene->AtWorkPoint(p, Leg::kRetreat);
     for (const Built& b : r.built) {
-      EXPECT_EQ(b.modules, (std::vector<int>{0, 1, 2, 3, 4, 5, 6, 7}));
+      EXPECT_EQ(b.modules, (std::vector<int>{0, 1, 2, 3, 4, 5, 6, 7, 8}));
     }
   }
   for (const WorkPoint& p : WorkPoints(layout, "locate")) {
-    if (p.index != 4 * 4) continue;  // Module 4, the 3rd set.
+    if (p.index != 4 * 7) continue;  // Module 7, the 7th set.
+    ++checked;
     const StepScene s = scene->AtWorkPoint(p, Leg::kWork);
     ASSERT_EQ(s.built.size(), 2u);
-    EXPECT_EQ(s.built[0].modules, (std::vector<int>{0, 1, 4}));
-    EXPECT_EQ(s.built[1].modules, (std::vector<int>{0, 1, 2, 3, 4, 5}));
+    EXPECT_EQ(s.built[0].modules, (std::vector<int>{0, 1, 2, 3, 4, 5, 7}));
+    // And the next set (8) and both neighbours (6 and 8).
+    EXPECT_EQ(s.built[1].modules, (std::vector<int>{0, 1, 2, 3, 4, 5, 6, 7, 8}));
   }
+  EXPECT_EQ(checked, 2);
 }
 
 TEST(LayoutCheck, StepsCarryKindIndexAndPhase) {
-  const Layout layout = FlatRackNamed("flat_rack_2_pin_arms");
+  const Layout layout = Reference();
   CheckOptions options;
   options.checks = {"time"};
   const CheckReport report = CheckLayout(layout, Paths(), options);
   ASSERT_FALSE(report.steps.empty());
   std::map<std::string, int> kinds;
   std::map<std::string, std::set<int>> points;
+  // A layout worked in stages has a phase "transfer" too: the moves of the
+  // tube from stage to stage.
   const std::set<std::string> phases = {"tube in", "clamp", "rails", "modules",
-                                        "end"};
+                                        "transfer", "end"};
   for (const BayStep& s : report.steps) {
     ++kinds[s.kind];
     EXPECT_TRUE(phases.count(s.phase)) << s.what << ": " << s.phase;
@@ -1079,7 +1078,7 @@ TEST(LayoutCheck, StepsCarryKindIndexAndPhase) {
   EXPECT_EQ(report.steps.front().phase, "tube in");
   EXPECT_EQ(report.steps.back().phase, "end");
   // The phases add up to the bay's time.
-  ASSERT_EQ(report.phases.size(), 5u);
+  ASSERT_EQ(report.phases.size(), 6u);
   double sum = 0.0;
   for (const auto& [name, seconds] : report.phases) sum += seconds;
   EXPECT_NEAR(sum, report.bay_time_s, 1e-9);
@@ -1089,7 +1088,7 @@ TEST(LayoutCheck, StepsCarryKindIndexAndPhase) {
 // A leg's samples start at the work pose and end at the far pose, as many
 // as the row says.
 TEST(LayoutCheck, LegSamplesForThePlanner) {
-  const Layout layout = FlatRackNamed("flat_rack_1_pin_arm");
+  const Layout layout = Reference();
   CheckOptions options;
   options.checks = {"approach"};
   options.work_kinds = {"module_set", "pin"};
@@ -1122,10 +1121,30 @@ TEST(LayoutCheck, LegSamplesForThePlanner) {
   EXPECT_EQ(checked, 2);
 }
 
-// The tool-change pose: rows on the flat rack, and the flange where the
-// rule puts it.
+// The tool-change pose: rows, and the flange where the rule puts it. No
+// rover layout changes tools, so the reference's pin_arm_a is given in
+// memory a second tool, the bolt arm's nutrunner, which it holds first
+// (as the small arm of the flat rack layouts did), the two tools' waiting
+// places side by side in front of its base.
 TEST(LayoutCheck, ToolChangePose) {
-  const Layout layout = FlatRackNamed("flat_rack_1_pin_arm");
+  Layout layout = Reference();
+  ArmUse* pin_arm = nullptr;
+  const ArmUse* bolt_arm = FindArm(layout, "bolt_arm");
+  for (ArmUse& a : layout.arms) {
+    if (a.name == "pin_arm_a") pin_arm = &a;
+  }
+  ASSERT_NE(pin_arm, nullptr);
+  ASSERT_NE(bolt_arm, nullptr);
+  ASSERT_EQ(pin_arm->tools.size(), 1u);
+  Tool nut = bolt_arm->tools[0];
+  // Both tools' waiting places side by side 0.6 m in front of the base.
+  nut.waits_at = {0.6, 0.08, 0.10};
+  nut.wait_size = {0.12, 0.12, 0.20};
+  Tool& pin_tool = pin_arm->tools[0];
+  pin_tool.waits_at = {0.6, -0.08, 0.10};
+  pin_tool.wait_size = {0.12, 0.12, 0.20};
+  pin_arm->tools.insert(pin_arm->tools.begin(), nut);
+  pin_arm->first_tool = nut.name;
   CheckOptions options;
   options.checks = {"reach", "clearance"};
   options.work_kinds = {"pins_take"};
@@ -1190,25 +1209,6 @@ TEST(LayoutCheck, ToolChangePose) {
   }
 }
 
-// On the three flat rack files every tool-change pose is clear.
-TEST(LayoutCheck, ToolChangePosesClearOnTheFlatRackFiles) {
-  for (const char* name :
-       {"flat_rack_1_pin_arm", "flat_rack_2_pin_arms", "flat_rack_3_pin_arms"}) {
-    CheckOptions options;
-    options.checks = {"reach", "clearance"};
-    options.work_kinds = {"pins_take"};
-    const CheckReport report = CheckLayout(FlatRackNamed(name), Paths(), options);
-    int rows = 0;
-    for (const CheckRow& r : report.rows) {
-      if (r.item.rfind("tools ", 0) != 0) continue;
-      ++rows;
-      EXPECT_TRUE(r.pass) << name << " " << r.check << " " << r.item << ": "
-                          << r.figure << " " << r.detail;
-    }
-    EXPECT_GT(rows, 0) << name;
-  }
-}
-
 }  // namespace
 }  // namespace cell::layout
 
@@ -1221,7 +1221,7 @@ namespace {
 TEST(LayoutCheck, PostureKeptAndPosesUnchanged) {
   std::string error;
   const std::optional<Layout> layout =
-      LoadLayout(Dir() + "/flat_rack_1_pin_arm.json", &error);
+      LoadLayout(Dir() + "/rover_cell_v1.json", &error);
   ASSERT_TRUE(layout.has_value()) << error;
   CheckOptions options;
   options.checks = {"reach", "time"};
@@ -1233,8 +1233,11 @@ TEST(LayoutCheck, PostureKeptAndPosesUnchanged) {
   int checked = 0;
   for (const SolvedPoint& p : report.points) {
     if (!p.work_reached) continue;
-    if (!points.count(p.kind)) points[p.kind] = WorkPoints(*layout, p.kind);
-    const WorkPoint& w = points[p.kind][p.index];
+    // The point where its stage puts it (the tube moved along Y).
+    const int stage = StageOfPoint(*layout, p.kind, p.index);
+    const std::string key = p.kind + " " + std::to_string(stage);
+    if (!points.count(key)) points[key] = WorkPoints(StageLayout(*layout, stage), p.kind);
+    const WorkPoint& w = points[key][p.index];
     const int ai = scene->ArmIndex(p.arm);
     ASSERT_GE(ai, 0);
     ArmPose pose;
@@ -1262,16 +1265,17 @@ TEST(LayoutCheck, PostureKeptAndPosesUnchanged) {
   }
 }
 
-// One posture per module (ArmUse::one_posture_per_module): the balanced
-// two-rack layout sets it for pin arm A, whose holes 0 and 2 of a module
-// otherwise come out in one pose family and holes 1 and 3 in the other
-// (run 028: joint 1 163 degrees from hole 2 to hole 3). With it every move
-// of A from one hole of a module to the next stays small and every row
-// passes; without it the crossing is there (over 150 degrees).
+// One posture per module (ArmUse::one_posture_per_module): the rover
+// layouts set it for the pin arms (rover_cell_first aside), as the balanced
+// two-rack layout did for pin arm A, whose holes 0 and 2 of a module
+// otherwise came out in one pose family and holes 1 and 3 in the other (run
+// 028: joint 1 163 degrees from hole 2 to hole 3). With it every move of A
+// from one hole of a module to the next stays small and every row passes;
+// without it the crossing is there (over 150 degrees).
 TEST(LayoutCheck, OnePosturePerModule) {
   std::string error;
   const std::optional<Layout> layout =
-      LoadLayout(Dir() + "/two_flat_racks_2_pin_arms_balanced.json", &error);
+      LoadLayout(Dir() + "/rover_cell_v1.json", &error);
   ASSERT_TRUE(layout.has_value()) << error;
   CheckOptions options;
   options.checks = {"reach", "clearance", "approach"};
@@ -1292,8 +1296,12 @@ TEST(LayoutCheck, OnePosturePerModule) {
       for (int h = 1; h < 4; ++h) {
         if (!holes_of.count(h) || !holes_of.count(h - 1)) continue;
         for (int j = 0; j < 6; ++j) {
-          worst = std::max(worst, std::abs(holes_of.at(h)[j] -
-                                           holes_of.at(h - 1)[j]));
+          const double change = std::abs(holes_of.at(h)[j] - holes_of.at(h - 1)[j]);
+          if (change > worst) {
+            std::printf("module %d holes %d-%d: joint %d %.1f deg\n", module, h - 1, h,
+                        j + 1, change);
+          }
+          worst = std::max(worst, change);
         }
       }
       holes += static_cast<int>(holes_of.size());
@@ -1313,15 +1321,35 @@ TEST(LayoutCheck, OnePosturePerModule) {
     preset += r.check == "reach" &&
               r.detail.find("(one posture per module)") != std::string::npos;
   }
-  EXPECT_EQ(preset, 20);
+  // Every hole of an arm that keeps one posture per module (both pin arms
+  // of the reference).
+  int flagged = 0;
+  for (const ArmUse& arm : layout->arms) {
+    if (!arm.one_posture_per_module) continue;
+    for (const Work& w : layout->work) {
+      if (w.kind == "locate" && w.arm == arm.name) {
+        flagged += static_cast<int>(PointsOf(*layout, w).size());
+      }
+    }
+  }
+  EXPECT_EQ(flagged, 36);
+  EXPECT_EQ(preset, flagged);
   Layout without = *layout;
   without.arms[1].one_posture_per_module = false;
   const CheckReport plain = CheckLayout(without, Paths(), options);
   EXPECT_GT(largest(plain), 150.0);
 }
 
-// A layout worked in stages, made in memory from a flat rack layout: each
-// stage the holder's own grips and angle pin, at its offset.
+// The reference with its stages taken out: one stage, the whole bay with the
+// tube at "tube" (src/layout.h, StagesOf).
+Layout UnstagedReference() {
+  Layout l = Reference();
+  l.staging.reset();
+  return l;
+}
+
+// A layout worked in stages, made in memory from an unstaged one: each
+// stage the rover's grips and roll lock (the holder's), at its offset.
 Layout Staged(const Layout& base,
               const std::vector<std::tuple<std::string, double, std::string,
                                            std::string>>& stages) {
@@ -1346,7 +1374,7 @@ Layout Staged(const Layout& base,
 // One stage with everything at offset 0 is the unstaged bay: the same
 // figures, the stage's rows prefixed, the rows made once not.
 TEST(LayoutCheck, OneStageIsTheWholeBay) {
-  const Layout plain = FlatRackNamed("flat_rack_2_pin_arms");
+  const Layout plain = UnstagedReference();
   const Layout staged = Staged(plain, {{"1", 0.0, "all", "all"}});
   CheckOptions options;
   options.checks = {"reach", "clearance"};
@@ -1371,40 +1399,33 @@ TEST(LayoutCheck, OneStageIsTheWholeBay) {
   ASSERT_NE(FindRow(b, "reach", "wait pose module_arm"), nullptr);
 }
 
-// Two stages, the second with the tube moved by d along Y: its points are
-// solved there, and the first stage's modules are on at its points.
+// Two stages, the second with the tube moved by d along Y (the reference's
+// own second offset, so that the module arm's track reaches its points):
+// its points are solved there, and the first stage's modules are on at its
+// points.
 TEST(LayoutCheck, SecondStageMovesTheTubeAndKeepsTheFirstStagesModules) {
-  constexpr double d = 0.2;
-  const Layout plain = FlatRackNamed("flat_rack_2_pin_arms");
+  const double d = Reference().staging->stages[1].tube_offset_m;
+  const Layout plain = UnstagedReference();
   const Layout staged =
-      Staged(plain, {{"1", 0.0, "0-4", "0-3"}, {"2", d, "5-9", "4-8"}});
+      Staged(plain, {{"1", 0.0, "0-3", "0-2"}, {"2", d, "4-9", "3-8"}});
   CheckOptions options;
   options.checks = {"hold", "reach"};
   options.work_kinds = {"rail_set", "module_set"};
   const CheckReport report = CheckLayout(staged, Paths(), options);
   ASSERT_NE(FindRow(report, "reach", "stage 2: rail_set 7"), nullptr);
-  // The holder's saddles stay where the grips are at stage 1; at stage 2 the
-  // gripped pieces are d off them along Y.
-  const CheckRow* grip1 =
-      FindRow(report, "hold", "stage 1: grip bay_hold_2 in the holder");
-  const CheckRow* grip2 =
-      FindRow(report, "hold", "stage 2: grip bay_hold_2 in the holder");
-  ASSERT_NE(grip1, nullptr);
-  ASSERT_NE(grip2, nullptr);
-  EXPECT_TRUE(grip1->pass) << grip1->detail;
-  EXPECT_FALSE(grip2->pass);
-  EXPECT_NEAR(grip2->figure, grip1->figure - d, 1e-9);
-  // The angle pin's box must reach the end stretch along Y: moved d away
-  // from it, the overlap is d less.
-  const CheckRow* pin1 =
-      FindRow(report, "hold", "stage 1: angle pin bay_hold_0 at holder");
-  const CheckRow* pin2 =
-      FindRow(report, "hold", "stage 2: angle pin bay_hold_0 at holder");
-  ASSERT_NE(pin1, nullptr);
-  ASSERT_NE(pin2, nullptr);
-  EXPECT_NEAR(pin2->figure, pin1->figure - d, 1e-9) << pin2->detail;
-  EXPECT_DOUBLE_EQ(pin2->limit, 0.0);
-  ASSERT_NE(FindRow(report, "reach", "stage 1: module_set 3"), nullptr);
+  // The rover drives the tube: its saddles move with the gripped pieces, so
+  // at stage 2 each grip row and the roll lock's row have stage 1's figures.
+  for (const char* row : {"grip bay_hold_3 in the holder", "grip bay_hold_7 in the holder",
+                          "angle pin bay_hold_3 at holder"}) {
+    const CheckRow* one = FindRow(report, "hold", std::string("stage 1: ") + row);
+    const CheckRow* two = FindRow(report, "hold", std::string("stage 2: ") + row);
+    ASSERT_NE(one, nullptr) << row;
+    ASSERT_NE(two, nullptr) << row;
+    EXPECT_TRUE(one->pass) << one->detail;
+    EXPECT_TRUE(two->pass) << two->detail;
+    EXPECT_NEAR(two->figure, one->figure, 1e-9) << row;
+  }
+  ASSERT_NE(FindRow(report, "reach", "stage 1: module_set 2"), nullptr);
   EXPECT_EQ(FindRow(report, "reach", "stage 1: rail_set 7"), nullptr);
   const Layout second = StageLayout(staged, 1);
   std::string error;
@@ -1441,78 +1462,19 @@ TEST(LayoutCheck, SecondStageMovesTheTubeAndKeepsTheFirstStagesModules) {
   BuiltInStage(two, PointCount(staged, "module_take"), &rail6);
   ASSERT_EQ(rail6.built.size(), 1u);
   EXPECT_EQ(rail6.built[0].rails, (std::vector<int>{0, 1, 2, 3, 4, 5}));
-  EXPECT_EQ(rail6.built[0].modules, (std::vector<int>{0, 1, 2, 3}));
-  EXPECT_EQ(rail6.built[0].on_pallets, PointCount(staged, "module_take") - 4);
+  EXPECT_EQ(rail6.built[0].modules, (std::vector<int>{0, 1, 2}));
+  EXPECT_EQ(rail6.built[0].on_pallets, PointCount(staged, "module_take") - 3);
   StepScene set5 = scene->AtWorkPoint(WorkPoints(second, "module_set")[5]);
   BuiltInStage(two, PointCount(staged, "module_take"), &set5);
   EXPECT_EQ(set5.built[0].rails.size(), 10u);
   EXPECT_EQ(set5.built[0].modules, (std::vector<int>{0, 1, 2, 3, 4}));
-  StepScene hole = scene->AtWorkPoint(WorkPoints(second, "locate")[4 * 3 + 2]);
+  // Module 2, the last of stage 1: its hole without module 3 beside it.
+  StepScene hole = scene->AtWorkPoint(WorkPoints(second, "locate")[4 * 2 + 2]);
   BuiltInStage(ScopeOfStage(staged, 0), PointCount(staged, "module_take"),
                &hole);
   ASSERT_EQ(hole.built.size(), 2u);
-  EXPECT_EQ(hole.built[1].modules, (std::vector<int>{0, 1, 2, 3}));
-  EXPECT_EQ(hole.built[1].rails, (std::vector<int>{0, 1, 2, 3, 4}));
-}
-
-// On two racks: the gap rows, one per variant from the layout's figures,
-// each the least distance of its rerun rows; rack "b" moved by nothing is
-// the nominal cell.
-TEST(LayoutCheck, GapRowsOnTwoRacks) {
-  const Layout layout = FlatRackNamed("two_flat_racks_2_pin_arms");
-  ASSERT_EQ(layout.base, "two_flat_racks");
-  const TwoFlatRacksState& t = layout.two_flat_racks;
-  CheckOptions options;
-  options.checks = {"gap"};
-  options.work_kinds = {"rail_set"};
-  const CheckReport gap = CheckLayout(layout, Paths(), options);
-  auto mm = [](const char* format, double m) {
-    char b[64];
-    std::snprintf(b, sizeof(b), format, m * 1000.0);
-    return std::string(b);
-  };
-  std::vector<std::string> items = {
-      mm("gap %.0f mm", t.gap_lo_m), mm("gap %.0f mm", t.gap_hi_m),
-      mm("misaligned %+.0f mm", t.misalign_m),
-      mm("misaligned %+.0f mm", -t.misalign_m)};
-  for (double g : {t.gap_lo_m, t.gap_hi_m}) {
-    for (double m : {t.misalign_m, -t.misalign_m}) {
-      items.push_back(mm("gap %.0f mm", g) + ", " + mm("misaligned %+.0f mm", m));
-    }
-  }
-  ASSERT_EQ(gap.rows.size(), 8u);
-  for (size_t i = 0; i < items.size(); ++i) {
-    EXPECT_EQ(gap.rows[i].check, "gap");
-    EXPECT_EQ(gap.rows[i].item, items[i]);
-    EXPECT_EQ(gap.rows[i].unit, "m");
-    EXPECT_DOUBLE_EQ(gap.rows[i].limit, gap.clearance_m);
-    EXPECT_NE(gap.rows[i].detail.find("against the nominal gap"),
-              std::string::npos);
-  }
-  // The first variant by hand: the gap at its low end.
-  options.checks = {"reach", "clearance", "ways", "approach"};
-  const CheckReport low = CheckLayout(
-      MovedRackB(layout, t.gap_lo_m - t.gap_m, 0.0), Paths(), options);
-  double least = 1e9;
-  bool pass = true;
-  for (const CheckRow& r : low.rows) {
-    pass = pass && r.pass;
-    if (r.check != "reach" && r.unit == "m" && r.limit == low.clearance_m) {
-      least = std::min(least, r.figure);
-    }
-  }
-  EXPECT_DOUBLE_EQ(gap.rows[0].figure, least);
-  EXPECT_EQ(gap.rows[0].pass, pass);
-  // MovedRackB by nothing: the nominal figures.
-  options.checks = {"reach", "clearance", "ways"};
-  const CheckReport a = CheckLayout(layout, Paths(), options);
-  const CheckReport b = CheckLayout(MovedRackB(layout, 0.0, 0.0), Paths(), options);
-  ASSERT_EQ(a.rows.size(), b.rows.size());
-  ASSERT_FALSE(a.rows.empty());
-  for (size_t i = 0; i < a.rows.size(); ++i) {
-    EXPECT_EQ(a.rows[i].item, b.rows[i].item);
-    EXPECT_DOUBLE_EQ(a.rows[i].figure, b.rows[i].figure) << a.rows[i].item;
-  }
+  EXPECT_EQ(hole.built[1].modules, (std::vector<int>{0, 1, 2}));
+  EXPECT_EQ(hole.built[1].rails, (std::vector<int>{0, 1, 2, 3}));
 }
 
 }  // namespace

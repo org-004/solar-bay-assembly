@@ -22,12 +22,14 @@
 #include "src/layout_bays.h"
 #include "src/layout_model.h"
 #include "src/layout_plan.h"
+#include "src/layout_report_file.h"
 #include "src/scorecard.h"
 
 namespace cell::layout {
 namespace {
 
-const char kName[] = "flat_rack_3_pin_arms_ordered";
+// The chosen layout (v29), whose plan the made-up records agree with.
+const char kName[] = "rover_cell_v4";
 
 std::string Dir(const char* variable, const char* fallback) {
   const char* dir = std::getenv(variable);
@@ -85,7 +87,7 @@ PhysicsStep StepOf(const Plan& plan, int number, double clearance_m) {
   return s;
 }
 
-// A record of steps 63 and 64 (module 4, module_take 3) that agrees with the committed plan.
+// A record of steps 88 and 89 (module 4, module_take 4) that agrees with the committed plan.
 PhysicsRecord Fixture(const Plan& plan, const std::string& plan_sha) {
   PhysicsRecord r;
   r.layout = kName;
@@ -97,8 +99,8 @@ PhysicsRecord Fixture(const Plan& plan, const std::string& plan_sha) {
   r.gate_yaw_deg = 0.15;
   PhysicsTake take;
   take.module = 4;
-  take.take = 3;
-  take.steps = {StepOf(plan, 63, 0.0212), StepOf(plan, 64, 0.0151)};
+  take.take = 4;
+  take.steps = {StepOf(plan, 88, 0.0212), StepOf(plan, 89, 0.0151)};
   take.set_down = {1.2346, -0.5, 1.1, 0.0123, 0.4};
   r.takes = {take};
   r.counted_s = Round6(take.steps[0].planned_s + take.steps[1].planned_s);
@@ -210,14 +212,14 @@ TEST(PhysicsRecord, TheCheckAgainstThePlan) {
   EXPECT_TRUE(Mentions(CheckPhysicsRecord(r, plan, sha), "counted_s"));
 }
 
-// A record of two takes of bay 0: module 4 (steps 63, 64) and module 6
-// (steps 123, 124), each with its own set-down.
+// A record of two takes of bay 0: module 4 (steps 88, 89) and module 6
+// (steps 157, 158), each with its own set-down.
 PhysicsRecord TwoTakes(const Plan& plan, const std::string& plan_sha) {
   PhysicsRecord r = Fixture(plan, plan_sha);
   PhysicsTake six;
   six.module = 6;
-  six.take = 6;
-  six.steps = {StepOf(plan, 123, 0.0187), StepOf(plan, 124, 0.0163)};
+  six.take = 8;
+  six.steps = {StepOf(plan, 157, 0.0187), StepOf(plan, 158, 0.0163)};
   six.set_down = {0.3156, 0.1294, 0.2878, -0.0059, -0.0001};
   r.takes.push_back(six);
   r.counted_s = Round6(CountedSeconds(r));
@@ -255,7 +257,7 @@ TEST(PhysicsRecord, RailSetsBesideTheTakes) {
   const double rails = good.rails[0].step.planned_s + good.rails[1].step.planned_s;
   EXPECT_NEAR(CountedSeconds(good), take + rails, 1e-9);
   EXPECT_EQ(CountedRails(good), (std::vector<int>{0, 1}));
-  EXPECT_EQ(CountedSteps(good), (std::vector<int>{4, 6, 63, 64}));
+  EXPECT_EQ(CountedSteps(good), (std::vector<int>{4, 6, 88, 89}));
   EXPECT_EQ(RailsText(good), "rails 0, 1 (2 of the record's 2 rail sets)");
 
   // The text: the one take's fields, then the rail gate and the rail sets;
@@ -313,7 +315,7 @@ TEST(PhysicsRecord, RailSetsBesideTheTakes) {
   EXPECT_TRUE(Mentions(CheckPhysicsRecord(r, plan, sha), "rail 0 is set by two rail sets"));
   EXPECT_TRUE(Mentions(CheckPhysicsRecord(r, plan, sha), "is of step \"set rail 1\""));
   r = good;
-  r.rails[1].step = StepOf(plan, 179, 0.0194);  // Bay 1's set of rail 1.
+  r.rails[1].step = StepOf(plan, 185, 0.0194);  // Bay 1's set of rail 1.
   EXPECT_TRUE(Mentions(CheckPhysicsRecord(r, plan, sha), "it counts one bay"));
   r = good;
   r.rails[0].step.start_s += 0.5;
@@ -358,7 +360,7 @@ TEST(PhysicsRecord, ARecordOfTwoTakesOfOneBay) {
   EXPECT_EQ(PhysicsRecordToJson(*back), text);
   ASSERT_EQ(back->takes.size(), 2u);
   EXPECT_EQ(back->takes[1].module, 6);
-  EXPECT_EQ(back->takes[1].steps[0].number, 123);
+  EXPECT_EQ(back->takes[1].steps[0].number, 157);
   EXPECT_EQ(back->takes[1].set_down.yaw_deg, -0.0059);
 
   // Each step is judged against its own take's set-down: module 6 out of the
@@ -380,7 +382,7 @@ TEST(PhysicsRecord, ARecordOfTwoTakesOfOneBay) {
   // And the record is of one bay: module 6's take and set of bay 1 beside
   // module 4's of bay 0 are refused.
   r = good;
-  r.takes[1].steps = {StepOf(plan, 296, 0.0187), StepOf(plan, 297, 0.0163)};
+  r.takes[1].steps = {StepOf(plan, 336, 0.0187), StepOf(plan, 337, 0.0163)};
   r.counted_s = Round6(CountedSeconds(r));
   EXPECT_TRUE(Mentions(CheckPhysicsRecord(r, plan, sha), "bays"));
 
@@ -409,7 +411,9 @@ TEST(PhysicsRecord, JoiningRecordsOfOneTakeEach) {
   EXPECT_FALSE(JoinPhysicsRecords({}, two.command, &error).has_value());
 }
 
-// The scorecard takes about 16 s a call, so five calls serve every case.
+// Five calls of the scorecard serve every case, with the layout's checker
+// report read once from the file its check_report rule made (src/
+// layout_report_file.h): rover_cell_v4 has one_posture_per_module.
 TEST(PhysicsRecord, ThePhysicsShareOfTheScorecard) {
   std::string error;
   const std::optional<Layout> layout = LoadLayout(
@@ -424,34 +428,37 @@ TEST(PhysicsRecord, ThePhysicsShareOfTheScorecard) {
   ASSERT_TRUE(rates.has_value()) << error;
   const std::string rates_sha = Sha256OfFile(rates_path);
   const ModelPaths paths = ModelPaths::FromEnvironment();
+  const std::optional<CheckReport> report =
+      CheckReportOf(*layout, layout_sha, paths, ReportDir(), &error);
+  ASSERT_TRUE(report.has_value()) << error;
+  // ComputeScorecard of the layout and its plan with `physics`, from the report.
+  auto card = [&](const PhysicsRecord* physics) {
+    return ComputeScorecardWithReport(*layout, plan, *rates, paths, layout_sha, plan_sha,
+                                      rates_sha, physics, *report, &error);
+  };
+
 
   const PhysicsRecord record = Fixture(plan, plan_sha);
   PhysicsRecord wrong = record;
   wrong.plan_sha256 = "00" + plan_sha.substr(2);
 
-  const auto with = ComputeScorecard(*layout, plan, *rates, paths, layout_sha,
-                                     plan_sha, rates_sha, &record, &error);
+  const auto with = card(&record);
   ASSERT_TRUE(with.has_value()) << error;
-  const auto without = ComputeScorecard(*layout, plan, *rates, paths,
-                                        layout_sha, plan_sha, rates_sha,
-                                        nullptr, &error);
+  const auto without = card(nullptr);
   ASSERT_TRUE(without.has_value()) << error;
-  const auto bad = ComputeScorecard(*layout, plan, *rates, paths, layout_sha,
-                                    plan_sha, rates_sha, &wrong, &error);
+  const auto bad = card(&wrong);
   ASSERT_TRUE(bad.has_value()) << error;
   const PhysicsRecord two = TwoTakes(plan, plan_sha);
-  const auto both = ComputeScorecard(*layout, plan, *rates, paths, layout_sha,
-                                     plan_sha, rates_sha, &two, &error);
+  const auto both = card(&two);
   ASSERT_TRUE(both.has_value()) << error;
   const PhysicsRecord rails = WithRails(plan, plan_sha);
-  const auto railed = ComputeScorecard(*layout, plan, *rates, paths, layout_sha,
-                                       plan_sha, rates_sha, &rails, &error);
+  const auto railed = card(&rails);
   ASSERT_TRUE(railed.has_value()) << error;
   // With rail sets: their steps among the take's, in order, and the rails named.
   const Measure* r = FindMeasure(*railed, "physics_share");
   ASSERT_NE(r, nullptr);
   EXPECT_EQ(r->value, Round6(CountedSeconds(rails) / CycleFiguresOf(plan).one_bay_s));
-  EXPECT_NE(r->basis.find("steps 4, 6, 63, 64 of module 4 and rails 0, 1 (2 of the record's 2 "
+  EXPECT_NE(r->basis.find("steps 4, 6, 88, 89 of module 4 and rails 0, 1 (2 of the record's 2 "
                           "rail sets) carried out in physics"),
             std::string::npos)
       << r->basis;
@@ -467,7 +474,7 @@ TEST(PhysicsRecord, ThePhysicsShareOfTheScorecard) {
   EXPECT_NE(m->basis.find(std::string("physics/") + kName + ".json"),
             std::string::npos)
       << m->basis;
-  EXPECT_NE(m->basis.find("steps 63, 64 of module 4"), std::string::npos)
+  EXPECT_NE(m->basis.find("steps 88, 89 of module 4"), std::string::npos)
       << m->basis;
 
   // Two takes: their seconds summed, the modules named.
@@ -476,7 +483,7 @@ TEST(PhysicsRecord, ThePhysicsShareOfTheScorecard) {
   ASSERT_TRUE(summed->value.has_value());
   EXPECT_EQ(*summed->value, Round6(CountedSeconds(two) / CycleFiguresOf(plan).one_bay_s));
   EXPECT_GT(*summed->value, *m->value);
-  EXPECT_NE(summed->basis.find("steps 63, 64, 123, 124 of modules 4, 6 (2 of the record's 2 "
+  EXPECT_NE(summed->basis.find("steps 88, 89, 157, 158 of modules 4, 6 (2 of the record's 2 "
                                "takes of one bay)"),
             std::string::npos)
       << summed->basis;

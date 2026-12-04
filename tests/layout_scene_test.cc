@@ -1,6 +1,6 @@
-// What moves and what is there (src/layout_scene.h): the one distance
-// function reports a capsule whose axis passes through a box as overlapping
-// (R15), the other arms can be left out, the legs of a take and a set
+// What moves and what is there (src/layout_scene.h), on the rover layouts:
+// the one distance function reports a capsule whose axis passes through a
+// box as overlapping (R15), the other arms can be left out, the legs of a take and a set
 // change what is held and what is there, and carriages on a shared beam
 // (Track::shares_beam_with) pass where carriage to carriage and links to the
 // beam still count.
@@ -54,6 +54,10 @@ std::string BodyOf(const mjModel& m, int g) {
   return name != nullptr ? name : "";
 }
 
+// The reference rover layout (the first registered version of the rover
+// cell): one module arm, two pin arms, one bolt arm.
+Layout Reference() { return Named("rover_cell_v1"); }
+
 // The longest collision geom of the UR10e's forearm in a model made here
 // (the other one is the short one across the elbow).
 int Forearm(const LayoutScene& scene, int arm) {
@@ -70,11 +74,13 @@ int Forearm(const LayoutScene& scene, int arm) {
 
 // R15: a capsule of Menagerie's UR10e (the forearm) with its axis through a
 // thin plate among the obstacles is reported as overlapping, by the
-// function the planner uses, in the model LoadLayoutModel makes.
+// function the planner uses, in the model LoadLayoutModel makes. No rover
+// layout has a UR10e: the reference's bolt arm is made one in memory.
 TEST(LayoutScene, CapsuleThroughABoxOverlaps) {
-  Layout layout = Named("below");
-  const int arm = 1;
-  ASSERT_EQ(layout.arms[arm].model, "ur10e");
+  Layout layout = Reference();
+  const int arm = 3;
+  ASSERT_EQ(layout.arms[arm].name, "bolt_arm");
+  layout.arms[arm].model = "ur10e";
   auto plain = Scene(layout);
   ASSERT_NE(plain, nullptr);
   // No capsule that collides is left in the compiled model.
@@ -146,7 +152,7 @@ TEST(LayoutScene, CapsuleThroughABoxOverlaps) {
 // always there. One arm's moving set measures against another's through
 // the same function.
 TEST(LayoutScene, OtherArmsLeftOut) {
-  const Layout layout = Named("below");
+  const Layout layout = Reference();
   auto scene = Scene(layout);
   ASSERT_NE(scene, nullptr);
   const std::string tool = layout.arms[0].first_tool;
@@ -183,7 +189,7 @@ TEST(LayoutScene, OtherArmsLeftOut) {
 
 // What is held and what is there on the legs of a take and a set.
 TEST(LayoutScene, LegsOfATakeAndASet) {
-  const Layout layout = Named("below");
+  const Layout layout = Reference();
   auto scene = Scene(layout);
   ASSERT_NE(scene, nullptr);
   const LayoutHandles& h = scene->handles();
@@ -221,11 +227,14 @@ TEST(LayoutScene, LegsOfATakeAndASet) {
 }
 
 // PairQuery gives LeastDistance's answers to the bit, and Closer its
-// answer to "nearer than far", over random poses of each arm of the 40 ft
-// cell, one pose after another on one mjData as a move's planner asks them;
+// answer to "nearer than far", over random poses of each arm of the
+// chosen rover cell, one pose after another on one mjData as a move's planner asks them;
 // and after Place every geom and body stands where mj_kinematics puts it.
 TEST(LayoutScene, PairQueryAgreesWithLeastDistance) {
-  const Layout layout = Named("flat_rack_3_pin_arms_ordered");
+  std::string error;
+  const std::optional<std::string> chosen = ChosenLayout(VersionsPath(), &error);
+  ASSERT_TRUE(chosen.has_value()) << error;
+  const Layout layout = Named(*chosen);
   auto scene = Scene(layout);
   ASSERT_NE(scene, nullptr);
   const mjModel& m = scene->model();
@@ -298,18 +307,20 @@ TEST(LayoutScene, PairQueryAgreesWithLeastDistance) {
   EXPECT_GT(not_free, 50);
 }
 
-// The 034 layout with a second KR 20 pin arm, pin_arm_b, a copy of
-// pin_arm_a on the same line with a beam of its own drawn where a's is;
-// with `share` its track rides pin_arm_a's beam.
+// The reference with its pin_arm_b made a copy of pin_arm_a on the same
+// line with a beam of its own drawn where a's is; with `share` its track
+// rides pin_arm_a's beam.
 Layout TwoOnOneLine(bool share) {
-  Layout layout = Named("flat_rack_1_kr20_pin_arm_ordered");
+  Layout layout = Reference();
   const ArmUse* a = FindArm(layout, "pin_arm_a");
   EXPECT_NE(a, nullptr);
   if (a == nullptr) return layout;
   ArmUse b = *a;
   b.name = "pin_arm_b";
   if (share) b.track->shares_beam_with = "pin_arm_a";
-  layout.arms.push_back(b);
+  for (ArmUse& arm : layout.arms) {
+    if (arm.name == "pin_arm_b") arm = b;
+  }
   return layout;
 }
 
@@ -345,9 +356,10 @@ Nearest CarriageOrLinks(const LayoutScene& scene, int a, int b, double ta,
 // R1 of run 035: two carriages on one shared beam pass; without the field
 // the second carriage counts against the first arm's beam (034's k3a);
 // carriages into each other fail, and a link against the shared beam
-// still fails. A layout without the field rides its own beam only.
+// still fails. A layout without the field rides its own beam only. The
+// carriages stand at the track's low end and 3 m (or 0.3 m) along it.
 TEST(LayoutScene, CarriagesOnASharedBeam) {
-  const Layout plain = Named("flat_rack_1_kr20_pin_arm_ordered");
+  const Layout plain = Reference();
   for (int i = 0; i < static_cast<int>(plain.arms.size()); ++i) {
     EXPECT_EQ(BeamArm(plain, i), i);
   }
@@ -361,9 +373,10 @@ TEST(LayoutScene, CarriagesOnASharedBeam) {
     ASSERT_GE(a, 0);
     ASSERT_GE(b, 0);
     EXPECT_EQ(BeamArm(layout, b), share ? a : b);
+    const double lo = layout.arms[a].track->lo;
     // Carriages 3 m apart along the beam.
     const Nearest apart =
-        CarriageOrLinks(*scene, a, b, -3.0, 0.0, kCarriage);
+        CarriageOrLinks(*scene, a, b, lo, lo + 3.0, kCarriage);
     const std::string text = scene->PairText(apart);
     if (share) {
       EXPECT_GT(apart.distance, kClearance) << text;
@@ -372,7 +385,7 @@ TEST(LayoutScene, CarriagesOnASharedBeam) {
       EXPECT_NE(text.find("pin_arm_a_beam"), std::string::npos) << text;
     }
     // Carriages 0.3 m apart: the 0.5 m carriages go into each other.
-    const Nearest into = CarriageOrLinks(*scene, a, b, -3.0, -2.7, kCarriage);
+    const Nearest into = CarriageOrLinks(*scene, a, b, lo, lo + 0.3, kCarriage);
     EXPECT_LT(into.distance, 0.0) << scene->PairText(into);
   }
   // A link against the shared beam: pin_arm_a's beam raised through
@@ -386,11 +399,12 @@ TEST(LayoutScene, CarriagesOnASharedBeam) {
   ASSERT_NE(scene, nullptr);
   const int a = scene->ArmIndex("pin_arm_a");
   const int b = scene->ArmIndex("pin_arm_b");
-  const Nearest links = CarriageOrLinks(*scene, a, b, -3.0, 0.0, kLinks);
+  const double lo = high.arms[a].track->lo;
+  const Nearest links = CarriageOrLinks(*scene, a, b, lo, lo + 3.0, kLinks);
   EXPECT_LT(links.distance, 0.0) << scene->PairText(links);
   EXPECT_NE(scene->PairText(links).find("pin_arm_a_beam"), std::string::npos)
       << scene->PairText(links);
-  const Nearest carriage = CarriageOrLinks(*scene, a, b, -3.0, 0.0, kCarriage);
+  const Nearest carriage = CarriageOrLinks(*scene, a, b, lo, lo + 3.0, kCarriage);
   EXPECT_GT(carriage.distance, kClearance) << scene->PairText(carriage);
 }
 

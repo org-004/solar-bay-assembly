@@ -1,7 +1,7 @@
 """constraint-set/1 (run 133): draw_1.py with seed 20261203 writes the 30
 committed sets byte for byte; every set validates and asks something new; the
 anchors are what their witnesses answer; held-out sets depend on their seed
-alone; constraint-set/0's sets still validate; and the harness refuses the
+alone; the validator refuses a set outside the form; and the harness refuses the
 ways a rover layout could game its set (R6): another rover, a rover figure
 changed or taken from the envelope, a tube brought in from inside the cell, a
 bay left inside it, and an envelope from the environment."""
@@ -56,12 +56,7 @@ def test_every_set_validates_and_is_distinct():
     assert tiers == ["anchor"] * 2 + ["loose"] * 9 + ["nominal"] * 10 + ["tight"] * 9, tiers
 
 
-def test_constraint_set_0_still_validates_and_refuses_a_rover_field():
-    for p in glob.glob(os.path.join(bt.SETS, "cs_*.json")):
-        assert schema.validate(bt.load(p)) == [], p
-    cs = bt.public_set("cs_000")
-    cs["schema"] = "constraint-set/1"
-    assert schema.validate(cs), "a /0 set is not a /1 set"
+def test_the_validator_refuses_a_rover_field_out_of_the_form():
     rv = rover_set("rv_000")
     rv["base"]["lane_m"] = 3.7
     assert any("lane_m" in x for x in schema.validate(rv))
@@ -78,7 +73,7 @@ def test_each_anchor_is_answered_by_its_witness():
         lay = bt.layout(name)
         assert conform_rover.differences(rover_set(sid), lay) == [], sid
         assert conform.tool_differences(lay) == [], sid
-    assert witnesses["cs_000"]["layout"].startswith("two_flat_racks"), "both files are read"
+    assert sorted(witnesses) == ["rv_000", "rv_001"], witnesses
 
 
 def test_held_out_sets_depend_on_their_seed_alone():
@@ -88,10 +83,10 @@ def test_held_out_sets_depend_on_their_seed_alone():
     assert [x["id"] for x in a] == ["rh_%03d" % i for i in range(10)]
     assert [draw_1.tier_of(x["id"]) for x in a] == ["loose"] * 3 + ["nominal"] * 4 + ["tight"] * 3
     run = bt.tmpdir()
-    sets = harness.load_sets([], 7, run, 1)
+    sets = harness.load_sets([], 7, run)
     assert [cs["id"] for cs, _ in sets] == [x["id"] for x in a]
     assert not glob.glob(os.path.join(SETS_1, "rh_*"))
-    assert [cs["id"] for cs, _ in harness.load_sets(["anchors"], None, run, 1)] == ["rv_000", "rv_001"]
+    assert [cs["id"] for cs, _ in harness.load_sets(["anchors"], None, run)] == ["rv_000", "rv_001"]
 
 
 def _row(lay, set_id="rv_000", checker=None):
@@ -181,7 +176,7 @@ def test_the_survey_names_the_moves():
 if __name__ == "__main__":
     sys.exit(bt.run([test_reproduces_the_30_public_sets_byte_for_byte,
                      test_every_set_validates_and_is_distinct,
-                     test_constraint_set_0_still_validates_and_refuses_a_rover_field,
+                     test_the_validator_refuses_a_rover_field_out_of_the_form,
                      test_each_anchor_is_answered_by_its_witness,
                      test_held_out_sets_depend_on_their_seed_alone,
                      test_the_witness_is_valid_and_gamed_rovers_are_not,

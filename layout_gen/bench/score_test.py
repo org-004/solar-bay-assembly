@@ -1,6 +1,7 @@
 """R5: the score vector from a CSV: success rate, PAR-2 wall time, total
 dollars and median bay time of valid layouts, each with a bootstrap 95 %
-interval over sets, public and held-out apart, never one number."""
+interval over sets, public and held-out apart, never one number. The rows
+carry constraint-set/1's ids (rv_ public, rh_ held-out)."""
 
 import os
 import subprocess
@@ -13,15 +14,15 @@ import score
 
 def row(sid, valid, wall, dollars, bay):
     r = {c: "" for c in harness.COLUMNS}
-    r.update({"set": sid, "group": "held-out" if sid.startswith("ho_") else "public",
-              "tier": "anchor" if sid < "cs_006" else "loose", "valid": valid,
+    r.update({"set": sid, "group": "held-out" if sid.startswith("rh_") else "public",
+              "tier": "anchor" if sid < "rv_002" else "loose", "valid": valid,
               "wall_s": str(wall), "dollars": str(dollars), "bay_time_s": str(bay) if bay else ""})
     return r
 
 
-ROWS = [row("cs_000", "1", 100.0, 0.5, 600.0), row("cs_001", "1", 300.0, 1.0, 700.0),
-        row("cs_006", "0", 1200.0, 2.0, None), row("cs_007", "1", 200.0, 0.5, 650.0),
-        row("ho_000", "0", 50.0, 0.25, None), row("ho_001", "1", 400.0, 1.0, 800.0)]
+ROWS = [row("rv_000", "1", 100.0, 0.5, 600.0), row("rv_001", "1", 300.0, 1.0, 700.0),
+        row("rv_002", "0", 1200.0, 2.0, None), row("rv_003", "1", 200.0, 0.5, 650.0),
+        row("rh_000", "0", 50.0, 0.25, None), row("rh_001", "1", 400.0, 1.0, 800.0)]
 
 
 def test_point_figures():

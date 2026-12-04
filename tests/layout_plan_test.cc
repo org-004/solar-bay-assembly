@@ -20,7 +20,7 @@ namespace cell::layout {
 namespace {
 
 constexpr double kDeg = 3.14159265358979323846 / 180.0;
-const char* kName = "flat_rack_3_pin_arms";
+const char* kName = "rover_cell_first";
 
 std::string LayoutPath() {
   const char* dir = std::getenv("LAYOUT_DIR");
@@ -79,11 +79,13 @@ TEST(MoveWorld, FreeAtWaitAndNotInTheDeck) {
   const Config wait = WaitOf(*scene, arm);
   EXPECT_TRUE(world.Free(d.get(), wait))
       << scene->PairText(world.Least(d.get(), wait, kSceneFar));
-  // Drive the arm down until its flange is well below the deck's top.
+  // Drive the arm down until its flange is below the top of the deck it
+  // stands on (a 20 ft platform's, 0.37 m). Its base stands 1.2 m high, so
+  // the shoulder goes below level too.
   const int flange = scene->arm(arm).h->flange_site;
   ASSERT_GE(flange, 0);
   std::optional<Config> low;
-  for (double j2 = -140.0; j2 <= 0.0 && !low; j2 += 10.0) {
+  for (double j2 = -140.0; j2 <= 90.0 && !low; j2 += 10.0) {
     for (double j3 = 150.0; j3 >= -100.0 && !low; j3 -= 10.0) {
       Config c = wait;
       c[1] = j2 * kDeg;

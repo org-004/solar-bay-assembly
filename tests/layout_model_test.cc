@@ -2,13 +2,12 @@
 // src/layout_model.h).
 //
 // Every file in layouts/ loads, and broken copies are refused with a message
-// that names the field: of the old form and of the wider one (the base, the
-// flat rack's margins, work divided among arms, ports, approaches). A layout
-// moved onto the flat rack as a file loads and builds with the flat rack's
-// base, two pallet places and a port's sites, and a layout with three arms of
-// one model builds. The chosen layout is the one versions/versions.json
-// names (src/layout.h, ChosenLayout), and a layout file may not say it is
-// chosen. For the reference layout the model compiles in
+// that names the field: of the reader and of the wider form (the base, the
+// margins, work divided among arms, ports, approaches, the stages). A second
+// pallet place builds with its own names and the ports' sites, and a layout
+// with several arms of one model builds. The chosen layout is the one
+// versions/versions.json names (src/layout.h, ChosenLayout), and a layout
+// file may not say it is chosen. For the chosen layout the model compiles in
 // the states that matter, agrees with the file, and nothing in it overlaps:
 // every pair of geoms of two different things is further apart than zero by
 // mj_geomDistance, except the pairs that touch by design (TouchesByDesign
@@ -38,10 +37,9 @@
 
 #include "src/arm_catalog.h"
 #include "src/bay_hardware.h"
-#include "src/container.h"
-#include "src/flat_rack.h"
 #include "src/layout.h"
 #include "src/layout_model.h"
+#include "src/layout_rover.h"
 #include "src/mj_handles.h"
 
 namespace cell::layout {
@@ -81,39 +79,58 @@ TEST(Layouts, EveryFileLoads) {
       << "the chosen layout " << *chosen << " is not in " << LayoutDir();
 }
 
-// The order of work (src/layout.h, WorkOrder): a layout without "order" has
-// the plain one, the ordered layout reads its own, and the ordered layout is
-// flat_rack_3_pin_arms but for its name, title, summary and order (spec 018,
-// R2: the order of work changes, nothing of the cell does).
-TEST(Layouts, OrderOfWork) {
+// The chosen layout's name (versions/versions.json): the layout most tests
+// here are written against.
+std::string ChosenName() {
   std::string error;
-  const std::optional<Layout> plain = LoadLayout(LayoutPath("flat_rack_3_pin_arms"), &error);
-  ASSERT_TRUE(plain.has_value()) << error;
+  const std::optional<std::string> name = ChosenLayout(VersionsPath(), &error);
+  if (name) return *name;
+  ADD_FAILURE() << "no chosen layout: " << error;
+  return "";
+}
+
+// Writes `j` as <tmp>/<which>/<name>.json and loads it; the load must work.
+std::optional<Layout> LoadGood(const nlohmann::json& j, const std::string& name,
+                               const std::string& which) {
+  const char* tmp = std::getenv("TEST_TMPDIR");
+  const std::filesystem::path dir =
+      std::filesystem::path(tmp != nullptr ? tmp : "/tmp") / which;
+  std::filesystem::create_directories(dir);
+  const std::string path = (dir / (name + ".json")).string();
+  std::ofstream(path) << j.dump(1);
+  std::string error;
+  std::optional<Layout> l = LoadLayout(path, &error);
+  EXPECT_TRUE(l.has_value()) << which << ": " << error;
+  return l;
+}
+
+// The order of work (src/layout.h, WorkOrder): a layout without "order" has
+// the plain one, and the chosen layout reads its own.
+TEST(Layouts, OrderOfWork) {
+  const std::string name = ChosenName();
+  nlohmann::json without = nlohmann::json::parse(ReadText(LayoutPath(name)));
+  ASSERT_TRUE(without.contains("order"));
+  without.erase("order");
+  const std::optional<Layout> plain = LoadGood(without, name, "no_order");
+  ASSERT_TRUE(plain.has_value());
   EXPECT_TRUE(plain->order.modules.empty());
   EXPECT_EQ(plain->order.modules_start, "after_all_bolts");
   EXPECT_EQ(plain->order.pin_tools, "just_in_time");
   EXPECT_EQ(ModuleOrder(*plain), (std::vector<int>{0, 1, 2, 3, 4, 5, 6, 7, 8}));
-  const std::optional<Layout> ordered =
-      LoadLayout(LayoutPath("flat_rack_3_pin_arms_ordered"), &error);
+  std::string error;
+  const std::optional<Layout> ordered = LoadLayout(LayoutPath(name), &error);
   ASSERT_TRUE(ordered.has_value()) << error;
   const std::vector<int> order = ModuleOrder(*ordered);
   const std::vector<int> pos = ModulePositions(*ordered);
   ASSERT_EQ(order.size(), 9u);
+  EXPECT_EQ(order, ordered->order.modules);
+  EXPECT_NE(order, ModuleOrder(*plain));
   for (int k = 0; k < 9; ++k) EXPECT_EQ(pos[order[k]], k);
   EXPECT_EQ(ordered->order.modules_start, "after_their_rails");
-  EXPECT_EQ(ordered->order.pin_tools, "early");
-
-  nlohmann::json a = nlohmann::json::parse(ReadText(LayoutPath("flat_rack_3_pin_arms")));
-  nlohmann::json b = nlohmann::json::parse(ReadText(LayoutPath("flat_rack_3_pin_arms_ordered")));
-  for (const char* k : {"name", "title", "summary", "order"}) {
-    a.erase(k);
-    b.erase(k);
-  }
-  EXPECT_EQ(a, b) << "the ordered layout differs from flat_rack_3_pin_arms in more than its "
-                     "name, title, summary and order";
+  EXPECT_EQ(ordered->order.pin_tools, "just_in_time");
 }
 
-// Writes `j` as <tmp>/<case>/below.json and loads it.
+// Writes `j` as <tmp>/<which>/<name>.json and loads it; the load must fail.
 std::string LoadBroken(const nlohmann::json& j, const std::string& name,
                        const std::string& which) {
   const char* tmp = std::getenv("TEST_TMPDIR");
@@ -129,90 +146,84 @@ std::string LoadBroken(const nlohmann::json& j, const std::string& name,
 }
 
 TEST(Layouts, BrokenCopiesAreRefused) {
-  const nlohmann::json good = nlohmann::json::parse(ReadText(LayoutPath("below")));
+  const std::string name = ChosenName();
+  const nlohmann::json good = nlohmann::json::parse(ReadText(LayoutPath(name)));
   {
     nlohmann::json j = good;
     j["arms"][0]["colour"] = "orange";
-    const std::string e = LoadBroken(j, "below", "unknown_field");
+    const std::string e = LoadBroken(j, name, "unknown_field");
     EXPECT_NE(e.find("arms[0].colour"), std::string::npos) << e;
     EXPECT_NE(e.find("unknown field"), std::string::npos) << e;
   }
   {
-    // An order of modules that is not one of each, a word that is not one of
-    // the rules, and an order on a layout of the container.
-    const nlohmann::json flat =
-        nlohmann::json::parse(ReadText(LayoutPath("flat_rack_3_pin_arms_ordered")));
-    nlohmann::json j = flat;
-    j["order"]["modules"][1] = 0;
-    std::string e = LoadBroken(j, "flat_rack_3_pin_arms_ordered", "order_twice");
+    // An order of modules that is not one of each, and a word that is not
+    // one of the rules.
+    nlohmann::json j = good;
+    j["order"]["modules"][1] = j["order"]["modules"][0];
+    std::string e = LoadBroken(j, name, "order_twice");
     EXPECT_NE(e.find("order.modules[1]"), std::string::npos) << e;
-    j = flat;
-    j["order"]["modules"].erase(8);
-    e = LoadBroken(j, "flat_rack_3_pin_arms_ordered", "order_short");
-    EXPECT_NE(e.find("order.modules"), std::string::npos) << e;
-    j = flat;
-    j["order"]["modules_start"] = "soon";
-    e = LoadBroken(j, "flat_rack_3_pin_arms_ordered", "order_start");
-    EXPECT_NE(e.find("order.modules_start"), std::string::npos) << e;
-    j = flat;
-    j["order"]["pin_tools"] = "late";
-    e = LoadBroken(j, "flat_rack_3_pin_arms_ordered", "order_tools");
-    EXPECT_NE(e.find("order.pin_tools"), std::string::npos) << e;
     j = good;
-    j["order"] = flat["order"];
-    e = LoadBroken(j, "below", "order_on_container");
-    EXPECT_NE(e.find("order"), std::string::npos) << e;
-    EXPECT_NE(e.find("unknown field"), std::string::npos) << e;
+    j["order"]["modules"].erase(8);
+    e = LoadBroken(j, name, "order_short");
+    EXPECT_NE(e.find("order.modules"), std::string::npos) << e;
+    j = good;
+    j["order"]["modules_start"] = "soon";
+    e = LoadBroken(j, name, "order_start");
+    EXPECT_NE(e.find("order.modules_start"), std::string::npos) << e;
+    j = good;
+    j["order"]["pin_tools"] = "late";
+    e = LoadBroken(j, name, "order_tools");
+    EXPECT_NE(e.find("order.pin_tools"), std::string::npos) << e;
   }
   {
     // Which layout is chosen lives in versions/versions.json, not here.
     nlohmann::json j = good;
     j["chosen"] = true;
-    const std::string e = LoadBroken(j, "below", "chosen_field");
+    const std::string e = LoadBroken(j, name, "chosen_field");
     EXPECT_NE(e.find("chosen"), std::string::npos) << e;
     EXPECT_NE(e.find("unknown field"), std::string::npos) << e;
   }
   {
     nlohmann::json j = good;
     j["arms"][1]["model"] = "ur99";
-    const std::string e = LoadBroken(j, "below", "unknown_model");
+    const std::string e = LoadBroken(j, name, "unknown_model");
     EXPECT_NE(e.find("arms[1].model"), std::string::npos) << e;
   }
   {
     nlohmann::json j = good;
     j["pallets"][0].erase("pitch");
-    const std::string e = LoadBroken(j, "below", "missing_field");
+    const std::string e = LoadBroken(j, name, "missing_field");
     EXPECT_NE(e.find("pallets[0].pitch"), std::string::npos) << e;
     EXPECT_NE(e.find("missing"), std::string::npos) << e;
   }
   {
     nlohmann::json j = good;
-    j["holder"]["mass_kg"] = "heavy";
-    const std::string e = LoadBroken(j, "below", "wrong_type");
-    EXPECT_NE(e.find("holder.mass_kg"), std::string::npos) << e;
+    j["pallets"][0]["base_height"] = "high";
+    const std::string e = LoadBroken(j, name, "wrong_type");
+    EXPECT_NE(e.find("pallets[0].base_height"), std::string::npos) << e;
   }
   {
     nlohmann::json j = good;
     j["arms"][1]["name"] = j["arms"][0]["name"];
-    const std::string e = LoadBroken(j, "below", "duplicate_arm");
+    const std::string e = LoadBroken(j, name, "duplicate_arm");
     EXPECT_NE(e.find("arms[1].name"), std::string::npos) << e;
   }
   {
     nlohmann::json j = good;
     j["work"][0]["kind"] = "weld";
-    const std::string e = LoadBroken(j, "below", "unknown_kind");
+    const std::string e = LoadBroken(j, name, "unknown_kind");
     EXPECT_NE(e.find("work[0].kind"), std::string::npos) << e;
   }
   {
     nlohmann::json j = good;
     j["work"][0]["tool"] = "hammer";
-    const std::string e = LoadBroken(j, "below", "unknown_tool");
+    const std::string e = LoadBroken(j, name, "unknown_tool");
     EXPECT_NE(e.find("work[0].tool"), std::string::npos) << e;
   }
   {
     nlohmann::json j = good;
     j["work"][0]["arm"] = "third_arm";
-    const std::string e = LoadBroken(j, "below", "unknown_arm");
+    const std::string e = LoadBroken(j, name, "unknown_arm");
     EXPECT_NE(e.find("work[0].arm"), std::string::npos) << e;
   }
   {
@@ -222,26 +233,19 @@ TEST(Layouts, BrokenCopiesAreRefused) {
   {
     nlohmann::json j = good;
     j["arms"][0]["track"] = nullptr;
-    std::string error;
-    const char* tmp = std::getenv("TEST_TMPDIR");
-    const std::filesystem::path dir =
-        std::filesystem::path(tmp != nullptr ? tmp : "/tmp") / "null_track";
-    std::filesystem::create_directories(dir);
-    std::ofstream((dir / "below.json").string()) << j.dump(1);
-    std::optional<Layout> l = LoadLayout((dir / "below.json").string(), &error);
-    ASSERT_TRUE(l.has_value()) << error;
+    const std::optional<Layout> l = LoadGood(j, name, "null_track");
+    ASSERT_TRUE(l.has_value());
     EXPECT_FALSE(l->arms[0].track.has_value());
   }
 }
 
-// Run 011's chosen layout on the container, which most tests here are
-// written against. The layout marked chosen today stands on the flat rack.
+// The chosen layout (rover_cell_v4 at this writing).
 Layout Chosen() {
+  const std::string name = ChosenName();
   std::string error;
-  std::optional<Layout> layout =
-      LoadLayout(LayoutPath("below_rails_by_module_arm"), &error);
+  std::optional<Layout> layout = LoadLayout(LayoutPath(name), &error);
   if (layout) return *layout;
-  ADD_FAILURE() << "below_rails_by_module_arm does not load: " << error;
+  ADD_FAILURE() << name << " does not load: " << error;
   return {};
 }
 
@@ -328,10 +332,16 @@ TEST(ChosenLayout, CompilesWithABareTubeAndAFinishedBay) {
               static_cast<size_t>(layout.pallets[0].modules));
     EXPECT_EQ(b.handles.tube_geoms.size(), 2u);
     EXPECT_FALSE(b.handles.base_geoms.empty());
-    EXPECT_EQ(b.handles.base_body, "container_frame");
-    EXPECT_EQ(b.handles.holder_geoms.size(), layout.holder.boxes.size());
+    EXPECT_EQ(b.handles.base_body, "two_flat_racks_frame");
+    // The rover is drawn as the holder's boxes.
+    ASSERT_TRUE(layout.rover.has_value());
+    EXPECT_EQ(b.handles.holder_geoms.size(), RoverBoxes(*layout.rover, layout.tube).size());
     EXPECT_EQ(b.handles.pallet_base_geoms.size(), 1u);
-    EXPECT_EQ(b.handles.stock_geoms.size(), layout.stocks.size());
+    // Every stock that has a box (the stocks of pins have none: their
+    // magazines stand in the pin lane's nests).
+    size_t drawn = 0;
+    for (const Stock& stock : layout.stocks) drawn += stock.boxes.empty() ? 0 : 1;
+    EXPECT_EQ(b.handles.stock_geoms.size(), drawn);
     EXPECT_EQ(b.handles.item_geoms.size(), layout.items.size());
     EXPECT_EQ(b.handles.probe_mocap, -1);
     ASSERT_EQ(b.handles.arms.size(), layout.arms.size());
@@ -441,8 +451,10 @@ TEST(ChosenLayout, AgreesWithTheFile) {
   EXPECT_LT((V(d->xpos + 3 * module8) - BayPoint(layout, bay::ModulePose(8).translation())).norm(),
             tol);
 
-  // The holder's boxes and mass.
-  for (const Box& box : layout.holder.boxes) {
+  // The rover's boxes, drawn as the holder's, where src/layout_rover.h puts
+  // them for the tube's place, and its mass.
+  ASSERT_TRUE(layout.rover.has_value());
+  for (const Box& box : RoverBoxes(*layout.rover, layout.tube)) {
     const int g = mj_name2id(m, mjOBJ_GEOM, ("holder_" + box.name).c_str());
     ASSERT_GE(g, 0) << box.name;
     EXPECT_LT((V(d->geom_xpos + 3 * g) - V(box.pos)).norm(), tol) << box.name;
@@ -623,23 +635,21 @@ Eigen::Isometry3d UrdfFlange(const SmallKukaArm& arm, const std::array<double, 6
   return t * UrdfOrigin(arm.chain[6]);
 }
 
-// Each smaller KUKA arm (KR 10 R1100-2, KR 20 R1810-2) builds into a layout
-// in place of the KR 210, its flange follows the vendor's chain at all
+// Each smaller KUKA arm (KR 10 R1100-2, KR 20 R1810-2) builds into the
+// chosen layout in place of a KR 210, its flange follows the vendor's chain at all
 // joints zero and at two other poses (position, z axis and x axis, against a
 // chain computed here from the URDF's joint origins and against the numbers
 // of a separate calculation), and the catalog's joint ranges lie inside the
 // model's. The model's own ranges are the URDF's; the catalog's are the data
 // sheet's, which for these two arms are equal to them.
 TEST(SmallKukaArms, ModelsFollowTheVendorChain) {
-  std::string error;
-  const std::optional<Layout> below = LoadLayout(LayoutPath("below"), &error);
-  ASSERT_TRUE(below.has_value()) << error;
+  const Layout chosen = Chosen();
   for (const SmallKukaArm& spec : SmallKukaArms()) {
     SCOPED_TRACE(spec.key);
     const ArmModel* catalog = FindArmModel(spec.key);
     ASSERT_NE(catalog, nullptr);
     EXPECT_EQ(catalog->licence, "Apache-2.0 (kroshu/kuka_robot_descriptions)");
-    Layout layout = *below;
+    Layout layout = chosen;
     ArmUse* use = nullptr;
     for (ArmUse& a : layout.arms) {
       if (a.model == "kr210_r2700_2") use = &a;
@@ -784,14 +794,14 @@ std::map<int, Thing> Things(const mjModel* m, const Layout& layout, const Layout
 }
 
 // The pairs that touch by design, each with its reason: a held part
-// against what it is set on or taken from, the tube in the holder's
-// saddles, an arm's base on its carriage, a carriage on its beam, beams and
-// stands on the floor (docs/layout.md). Such a pair may touch, but not
+// against what it is set on or taken from, the tube in the rover's
+// saddles (drawn as the holder), an arm's base on its carriage, a carriage
+// on its beam, beams on a platform's deck (docs/layout.md). Such a pair may touch, but not
 // interpenetrate by more than kTouchDepth (Overlaps). `ga`/`gb` are
 // the geoms, so that a rule can name the body a geom is on. Returns the
 // reason, or "" when the pair must be clear. The ground plane of common.xml
-// ("floor", z = 0) is not a thing at all: everything outside the container
-// (pallet, stocks, cart) and the container's own bottom stand on it.
+// ("floor", z = 0) is not a thing at all: the platforms, the rover, what
+// stands on the lane's floor and everything at the ports stand on it.
 std::string TouchesByDesign(const mjModel* m, const Layout& layout, const Thing& a, int ga,
                             const Thing& b, int gb) {
   auto is = [](const Thing& t, const char* kind) { return t.kind == kind; };
@@ -805,13 +815,12 @@ std::string TouchesByDesign(const mjModel* m, const Layout& layout, const Thing&
     const char* n = mj_id2name(m, mjOBJ_GEOM, g);
     return std::string(n != nullptr ? n : "");
   };
-  // Beams and stands on the container's floor (the floor panel and the bottom
-  // side rails it rests on, both at z = 0.45), or on the flat rack's deck.
+  // Beams and stands on a platform's deck ("flat_rack_a_deck",
+  // "flat_rack_b_deck").
   if (either("beam", "base") || either("holder", "base")) {
     const std::string n = name(is(a, "base") ? ga : gb);
-    if (n == "container_floor" || n.rfind("container_bottom_rail_", 0) == 0 ||
-        n == "flat_rack_deck") {
-      return "beams and stands stand on the floor";
+    if (n == "flat_rack_a_deck" || n == "flat_rack_b_deck") {
+      return "beams and stands stand on the deck";
     }
   }
   // A carriage on its beam.
@@ -982,19 +991,6 @@ TEST(ChosenLayout, StowedHasOnlyWhatTravelsInside) {
     if (!arm.stow_tool.empty()) {
       EXPECT_EQ(a.tool_geoms.count(arm.stow_tool), 1u);
     }
-    // Every link and tool inside the container's inside envelope.
-    std::vector<int> geoms = a.link_geoms;
-    for (const auto& [tool, g] : a.tool_geoms) geoms.insert(geoms.end(), g.begin(), g.end());
-    for (int g : geoms) {
-      const Eigen::Vector3d x = Eigen::Vector3d::UnitX(), z = Eigen::Vector3d::UnitZ();
-      const double half_width = container::kInsideWidth / 2.0;
-      const double floor = container::kFloorHeight;
-      const double ceiling = container::kFloorHeight + container::kInsideHeight;
-      EXPECT_GE(-Extent(m, d, g, -x), -half_width) << arm.name << " " << GeomName(m, g);
-      EXPECT_LE(Extent(m, d, g, x), half_width) << arm.name << " " << GeomName(m, g);
-      EXPECT_GE(-Extent(m, d, g, -z), floor) << arm.name << " " << GeomName(m, g);
-      EXPECT_LE(Extent(m, d, g, z), ceiling) << arm.name << " " << GeomName(m, g);
-    }
   }
   const OverlapReport report = Overlaps(m, b.data.get(), layout, h);
   std::string all;
@@ -1077,241 +1073,202 @@ TEST(ChosenLayout, EverythingHasEveryToolPartAndTheProbe) {
 
 // ------------------------------------------------- the wider form of a file
 
-// Writes `j` as <tmp>/<which>/<name>.json and loads it; the load must work.
-std::optional<Layout> LoadGood(const nlohmann::json& j, const std::string& name,
-                               const std::string& which) {
-  const char* tmp = std::getenv("TEST_TMPDIR");
-  const std::filesystem::path dir =
-      std::filesystem::path(tmp != nullptr ? tmp : "/tmp") / which;
-  std::filesystem::create_directories(dir);
-  const std::string path = (dir / (name + ".json")).string();
-  std::ofstream(path) << j.dump(1);
-  std::string error;
-  std::optional<Layout> l = LoadLayout(path, &error);
-  EXPECT_TRUE(l.has_value()) << which << ": " << error;
-  return l;
-}
-
-constexpr const char* kFlatName = "below_rails_by_module_arm";
-
-// below_rails_by_module_arm moved onto the flat rack as a file: base
-// flat_rack with its fields, one port that hands over both pallets, an
-// approach for each of the nine kinds, and a second pallet place 1 m beyond
-// the first. Nothing is moved to suit the deck's height: this is a test of
-// the form and the model's names, not a layout to check.
-nlohmann::json FlatRackJson() {
-  nlohmann::json j = nlohmann::json::parse(ReadText(LayoutPath(kFlatName)));
-  j["base"] = "flat_rack";
-  j.erase("container");
-  j["flat_rack"] = {{"end_frames", "taken_off"}, {"note", "The base alone."}};
-  j["margins"] = {{"clearance_m", 0.010},
-                  {"joint_margin_deg", 5.0},
-                  {"reason", "The floors."},
-                  {"basis", "ours"}};
-  nlohmann::json second = j["pallets"][0];
-  second["pos"][0] = second["pos"][0].get<double>() + 1.0;
-  j["pallets"].push_back(second);
-  j["ports"] = nlohmann::json::array();
-  j["ports"].push_back({{"name", "modules_in"},
-                        {"crosses", "modules"},
-                        {"unit", "A forklift sets pallets down here."},
-                        {"frame_pos", {1.219, 0.0, 0.648}},
-                        {"frame_yaw_deg", 0.0},
-                        {"zone", {{"size", {3.0, 3.0, 2.0}}, {"pos", {3.2, 0.0, 1.0}}}},
-                        {"hands_over", {"pallet:0", "pallet:1"}},
-                        {"shares_zone_with", ""},
-                        {"presents", "Standing on their long edge."},
-                        {"per_bay", 9.0},
-                        {"basis", "ours"}});
-  j["approaches"] = nlohmann::json::array();
-  for (const std::string& kind : WorkKinds()) {
-    j["approaches"].push_back({{"kind", kind},
-                               {"approach_frame", "tool"},
-                               {"approach_dir", {0.0, 0.0, -1.0}},
-                               {"approach_m", 0.05},
-                               {"retreat_frame", "world"},
-                               {"retreat_dir", {0.0, 0.0, 1.0}},
-                               {"retreat_m", 0.05},
-                               {"note", "Straight back."},
-                               {"basis", "ours"}});
-  }
-  return j;
-}
-
 TEST(LayoutForm, RefusalsOfTheWiderForm) {
-  const nlohmann::json good = nlohmann::json::parse(ReadText(LayoutPath(kFlatName)));
-  const nlohmann::json flat = FlatRackJson();
+  const std::string name = ChosenName();
+  const nlohmann::json good = nlohmann::json::parse(ReadText(LayoutPath(name)));
   auto has = [](const std::string& e, const std::string& words) {
     return e.find(words) != std::string::npos;
+  };
+  auto approach_of = [&](const std::string& kind) {
+    for (size_t i = 0; i < good["approaches"].size(); ++i) {
+      if (good["approaches"][i]["kind"] == kind) return static_cast<int>(i);
+    }
+    ADD_FAILURE() << "no approach for " << kind;
+    return 0;
   };
   {
     nlohmann::json j = good;
     j.erase("base");
-    const std::string e = LoadBroken(j, kFlatName, "missing_base");
+    const std::string e = LoadBroken(j, name, "missing_base");
     EXPECT_TRUE(has(e, "base: missing field")) << e;
   }
   {
     nlohmann::json j = good;
     j["base"] = "raft";
-    const std::string e = LoadBroken(j, kFlatName, "unknown_base");
+    const std::string e = LoadBroken(j, name, "unknown_base");
     EXPECT_TRUE(has(e, "\"flat_rack\", \"two_flat_racks\" or \"rover_lane\"")) << e;
   }
   {
-    nlohmann::json j = flat;
-    j["container"] = good["container"];
-    const std::string e = LoadBroken(j, kFlatName, "flat_rack_with_container");
-    EXPECT_TRUE(has(e, "container: unknown field")) << e;
-  }
-  {
     nlohmann::json j = good;
-    j["ports"] = flat["ports"];
-    const std::string e = LoadBroken(j, kFlatName, "container_with_ports");
-    EXPECT_TRUE(has(e, "ports: unknown field")) << e;
-  }
-  {
-    nlohmann::json j = flat;
     j.erase("margins");
-    const std::string e = LoadBroken(j, kFlatName, "flat_rack_without_margins");
+    const std::string e = LoadBroken(j, name, "without_margins");
     EXPECT_TRUE(has(e, "margins: missing field")) << e;
   }
   {
-    nlohmann::json j = flat;
+    nlohmann::json j = good;
     j["margins"]["clearance_m"] = 0.005;
-    const std::string e = LoadBroken(j, kFlatName, "clearance_below_floor");
+    const std::string e = LoadBroken(j, name, "clearance_below_floor");
     EXPECT_TRUE(has(e, "margins.clearance_m")) << e;
     EXPECT_TRUE(has(e, "floor of 0.010 m")) << e;
   }
   {
-    nlohmann::json j = flat;
+    nlohmann::json j = good;
     j["margins"]["joint_margin_deg"] = 4.0;
-    const std::string e = LoadBroken(j, kFlatName, "joint_margin_below_floor");
+    const std::string e = LoadBroken(j, name, "joint_margin_below_floor");
     EXPECT_TRUE(has(e, "margins.joint_margin_deg")) << e;
     EXPECT_TRUE(has(e, "floor of 5.0 degrees")) << e;
   }
+  ASSERT_EQ(good["work"][0]["kind"], "rail_take");
+  ASSERT_EQ(good["work"][0]["arm"], "module_arm");
   {
     nlohmann::json j = good;
     j["work"][0]["points"] = "0-8";
-    const std::string e = LoadBroken(j, kFlatName, "point_to_no_arm");
+    const std::string e = LoadBroken(j, name, "point_to_no_arm");
     EXPECT_TRUE(has(e, "point rail_take 9 is given to no arm")) << e;
   }
   {
-    // rail_take split between the two arms, point 3 given to both.
+    // rail_take split between two arms, point 3 given to both.
     nlohmann::json j = good;
     j["work"][0]["points"] = "0-5";
     nlohmann::json other = j["work"][0];
-    other["arm"] = "small_arm";
+    other["arm"] = "bolt_arm";
     other["tool"] = "nutrunner";
     other["points"] = "3,6-9";
     j["work"].push_back(other);
-    const std::string e = LoadBroken(j, kFlatName, "point_to_two_arms");
-    EXPECT_TRUE(has(e, "point rail_take 3 is given to two arms (module_arm and small_arm)"))
+    const std::string e = LoadBroken(j, name, "point_to_two_arms");
+    EXPECT_TRUE(has(e, "point rail_take 3 is given to two arms (module_arm and bolt_arm)"))
         << e;
   }
   for (const char* bad : {"0-3,x", "", "1-", "-2", "5-2", "0,,1", "1 2", "0-9,4"}) {
     nlohmann::json j = good;
     j["work"][0]["points"] = bad;
-    const std::string e = LoadBroken(j, kFlatName, "bad_points");
+    const std::string e = LoadBroken(j, name, "bad_points");
     EXPECT_TRUE(has(e, "work[0].points")) << bad << ": " << e;
   }
   {
     nlohmann::json j = good;
     j["work"][0]["points"] = "0-10";
-    const std::string e = LoadBroken(j, kFlatName, "point_out_of_range");
+    const std::string e = LoadBroken(j, name, "point_out_of_range");
     EXPECT_TRUE(has(e, "the point 10 is outside 0..9")) << e;
   }
   {
-    nlohmann::json j = flat;
+    nlohmann::json j = good;
     j["ports"][0]["crosses"] = "people";
-    const std::string e = LoadBroken(j, kFlatName, "unknown_crosses");
+    const std::string e = LoadBroken(j, name, "unknown_crosses");
     EXPECT_TRUE(has(e, "ports[0].crosses")) << e;
     EXPECT_TRUE(has(e, "\"people\"")) << e;
   }
   for (const char* bad : {"stock:nails", "pallet:2", "item:crane", "way:sideways", "shelf"}) {
-    nlohmann::json j = flat;
+    nlohmann::json j = good;
+    const size_t at = j["ports"][0]["hands_over"].size();
     j["ports"][0]["hands_over"].push_back(bad);
-    const std::string e = LoadBroken(j, kFlatName, "hands_over_nothing");
-    EXPECT_TRUE(has(e, "ports[0].hands_over[2]")) << bad << ": " << e;
+    const std::string e = LoadBroken(j, name, "hands_over_nothing");
+    EXPECT_TRUE(has(e, "ports[0].hands_over[" + std::to_string(at) + "]")) << bad << ": " << e;
   }
   {
-    nlohmann::json j = flat;
-    j["ports"][0]["shares_zone_with"] = "bays_out";
-    const std::string e = LoadBroken(j, kFlatName, "shares_with_nothing");
+    nlohmann::json j = good;
+    j["ports"][0]["shares_zone_with"] = "no_such_port";
+    const std::string e = LoadBroken(j, name, "shares_with_nothing");
     EXPECT_TRUE(has(e, "is not the name of another port")) << e;
   }
   {
-    nlohmann::json j = flat;
+    nlohmann::json j = good;
     j["approaches"][2]["approach_dir"] = {0.0, 0.0, 2.0};
-    const std::string e = LoadBroken(j, kFlatName, "approach_not_unit");
+    const std::string e = LoadBroken(j, name, "approach_not_unit");
     EXPECT_TRUE(has(e, "approaches[2].approach_dir")) << e;
     EXPECT_TRUE(has(e, "not of unit length")) << e;
   }
   {
-    nlohmann::json j = flat;
-    j["approaches"].erase(j["approaches"].begin() + 4);
-    const std::string e = LoadBroken(j, kFlatName, "missing_approach");
+    nlohmann::json j = good;
+    j["approaches"].erase(j["approaches"].begin() + approach_of("module_set"));
+    const std::string e = LoadBroken(j, name, "missing_approach");
     EXPECT_TRUE(has(e, "\"module_set\" has points and no approach")) << e;
   }
   {
-    nlohmann::json j = flat;
+    nlohmann::json j = good;
     j["approaches"].push_back(j["approaches"][0]);
-    const std::string e = LoadBroken(j, kFlatName, "two_approaches");
+    const std::string e = LoadBroken(j, name, "two_approaches");
     EXPECT_TRUE(has(e, "has an approach already")) << e;
   }
 }
 
+// The chosen layout with rail_take divided between its module arm and its
+// bolt arm, and the lookups of src/layout.h on it.
 TEST(LayoutForm, DividedWorkAndTheLookups) {
-  nlohmann::json j = nlohmann::json::parse(ReadText(LayoutPath(kFlatName)));
+  const std::string name = ChosenName();
+  nlohmann::json j = nlohmann::json::parse(ReadText(LayoutPath(name)));
+  ASSERT_EQ(j["work"][0]["kind"], "rail_take");
+  ASSERT_EQ(j["work"][0]["arm"], "module_arm");
   j["work"][0]["points"] = "0-5,9";
   nlohmann::json other = j["work"][0];
-  other["arm"] = "small_arm";
+  other["arm"] = "bolt_arm";
   other["tool"] = "nutrunner";
   other["points"] = " 6 - 8 ";
   j["work"].push_back(other);
-  std::optional<Layout> l = LoadGood(j, kFlatName, "divided");
+  std::optional<Layout> l = LoadGood(j, name, "divided");
   ASSERT_TRUE(l.has_value());
   EXPECT_EQ(PointCount(*l, "rail_take"), 10);
   EXPECT_EQ(PointCount(*l, "module_set"), 9);
   EXPECT_EQ(PointCount(*l, "pin"), 36);
   EXPECT_EQ(PointCount(*l, "module_take"), 36);
-  EXPECT_EQ(PointCount(*l, "pins_take"), 1);
-  EXPECT_EQ(PinStocks(*l).size(), 1u);
+  // Two stocks of pins, "pins" and "pins_1": one magazine for each pin arm.
+  EXPECT_EQ(PointCount(*l, "pins_take"), 2);
+  ASSERT_EQ(PinStocks(*l).size(), 2u);
+  EXPECT_EQ(PinStocks(*l)[0]->name, "pins");
+  EXPECT_EQ(PinStocks(*l)[1]->name, "pins_1");
   EXPECT_EQ(PointsOf(*l, l->work[0]), (std::vector<int>{0, 1, 2, 3, 4, 5, 9}));
   EXPECT_EQ(PointsOf(*l, l->work.back()), (std::vector<int>{6, 7, 8}));
   EXPECT_EQ(FindWork(*l, "rail_take", 9)->arm, "module_arm");
-  EXPECT_EQ(FindWork(*l, "rail_take", 7)->arm, "small_arm");
+  EXPECT_EQ(FindWork(*l, "rail_take", 7)->arm, "bolt_arm");
   EXPECT_EQ(FindWork(*l, "rail_take", 10), nullptr);
-  EXPECT_EQ(PointsOf(*l, *FindWork(*l, "swage")).size(), 36u);
-  EXPECT_EQ(ArmsDoing(*l, {"rail_take"}), (std::vector<std::string>{"module_arm", "small_arm"}));
-  EXPECT_EQ(ArmsDoing(*l, {"pin"}), (std::vector<std::string>{"small_arm"}));
-  EXPECT_EQ(FindApproach(*l, "pin"), nullptr);
+  // Swages divided between the pin arms: FindWork gives the first entry,
+  // FindWork with a point the entry that has it, and together they have all.
+  const Work* first = FindWork(*l, "swage");
+  ASSERT_NE(first, nullptr);
+  EXPECT_EQ(first->arm, "pin_arm_a");
+  size_t swages = 0;
+  for (const Work& w : l->work) {
+    if (w.kind != "swage") continue;
+    for (int p : PointsOf(*l, w)) EXPECT_EQ(FindWork(*l, "swage", p), &w) << p;
+    swages += PointsOf(*l, w).size();
+  }
+  EXPECT_EQ(swages, 36u);
+  EXPECT_EQ(ArmsDoing(*l, {"rail_take"}), (std::vector<std::string>{"module_arm", "bolt_arm"}));
+  EXPECT_EQ(ArmsDoing(*l, {"pin"}), (std::vector<std::string>{"pin_arm_a", "pin_arm_b"}));
+  ASSERT_NE(FindApproach(*l, "pin"), nullptr);
+  EXPECT_EQ(FindApproach(*l, "pin")->kind, "pin");
+  EXPECT_EQ(FindApproach(*l, "weld"), nullptr);
+  ASSERT_NE(FindPort(*l, "modules"), nullptr);
   EXPECT_EQ(FindPort(*l, "modules_in"), nullptr);
 }
 
-TEST(LayoutForm, AFlatRackLayoutLoadsAndBuilds) {
-  std::optional<Layout> l = LoadGood(FlatRackJson(), kFlatName, "flat_rack");
+// A second pallet place 1 m beyond the chosen layout's first, its port
+// handing over both: the layout loads and builds, the second pallet with
+// names of its own, and the ports' sites are in the model.
+TEST(LayoutForm, ASecondPalletPlaceAndThePortsBuild) {
+  const std::string name = ChosenName();
+  nlohmann::json j = nlohmann::json::parse(ReadText(LayoutPath(name)));
+  nlohmann::json second = j["pallets"][0];
+  second["pos"][0] = second["pos"][0].get<double>() + 1.0;
+  j["pallets"].push_back(second);
+  int modules_port = -1;
+  for (size_t i = 0; i < j["ports"].size(); ++i) {
+    if (j["ports"][i]["name"] == "modules") modules_port = static_cast<int>(i);
+  }
+  ASSERT_GE(modules_port, 0);
+  j["ports"][modules_port]["hands_over"].push_back("pallet:1");
+  std::optional<Layout> l = LoadGood(j, name, "second_pallet");
   ASSERT_TRUE(l.has_value());
-  EXPECT_EQ(l->base, "flat_rack");
-  EXPECT_EQ(l->flat_rack.end_frames, "taken_off");
   ASSERT_EQ(l->pallets.size(), 2u);
   EXPECT_EQ(PointCount(*l, "module_take"), 72);
-  ASSERT_NE(FindPort(*l, "modules_in"), nullptr);
-  EXPECT_EQ(FindPort(*l, "modules_in")->zone.size[0], 3.0);
+  const Port* port = FindPort(*l, "modules");
+  ASSERT_NE(port, nullptr);
   ASSERT_NE(FindApproach(*l, "swage"), nullptr);
-  EXPECT_EQ(FindApproach(*l, "swage")->retreat_frame, "world");
 
   Built b = Build(*l, Bay(0, 0));
   ASSERT_TRUE(b.model);
   const mjModel* m = b.model.get();
   const LayoutHandles& h = b.handles;
-  EXPECT_EQ(h.base_body, "flat_rack_frame");
-  std::set<std::string> base;
-  for (int g : h.base_geoms) base.insert(GeomName(m, g));
-  EXPECT_EQ(base, (std::set<std::string>{"flat_rack_side_rail_0", "flat_rack_side_rail_1",
-                                         "flat_rack_end_sill_front", "flat_rack_end_sill_rear",
-                                         "flat_rack_deck"}));
-  for (int g = 0; g < m->ngeom; ++g) {
-    EXPECT_NE(GeomName(m, g).rfind("container_", 0), 0u) << GeomName(m, g);
-  }
   // Both pallets: the first keeps its old names, the second has its own.
   EXPECT_EQ(h.pallet_base_geoms.size(), 2u);
   EXPECT_GE(mj_name2id(m, mjOBJ_GEOM, "pallet_base"), 0);
@@ -1324,14 +1281,14 @@ TEST(LayoutForm, AFlatRackLayoutLoadsAndBuilds) {
   ASSERT_EQ(h.pallet_place_geoms.size(), 2u);
   EXPECT_EQ(h.pallet_place_geoms[1][0], mj_name2id(m, mjOBJ_GEOM, "pallet1_base"));
   // The ports' sites, in group 4, of the zone's size.
-  const int zone = mj_name2id(m, mjOBJ_SITE, "port_modules_in_zone");
-  const int frame = mj_name2id(m, mjOBJ_SITE, "port_modules_in_frame");
+  const int zone = mj_name2id(m, mjOBJ_SITE, "port_modules_zone");
+  const int frame = mj_name2id(m, mjOBJ_SITE, "port_modules_frame");
   ASSERT_GE(zone, 0);
   ASSERT_GE(frame, 0);
   EXPECT_EQ(m->site_group[zone], 4);
   EXPECT_EQ(m->site_group[frame], 4);
-  EXPECT_NEAR(m->site_size[3 * zone], 1.5, 1e-12);
-  EXPECT_NEAR(b.data->site_xpos[3 * frame], 1.219, 1e-12);
+  EXPECT_NEAR(m->site_size[3 * zone], port->zone.size[0] / 2.0, 1e-12);
+  EXPECT_NEAR(b.data->site_xpos[3 * frame], port->frame_pos[0], 1e-12);
 
   // With one module taken the first pallet has 35, the second 36.
   {
@@ -1350,26 +1307,29 @@ TEST(LayoutForm, AFlatRackLayoutLoadsAndBuilds) {
     ASSERT_TRUE(stowed.model);
     EXPECT_TRUE(stowed.handles.pallet_base_geoms.empty());
     EXPECT_TRUE(stowed.handles.pallet_place_geoms.empty());
-    EXPECT_EQ(mj_name2id(stowed.model.get(), mjOBJ_SITE, "port_modules_in_zone"), -1);
-    EXPECT_EQ(stowed.handles.base_geoms.size(), 5u);
+    EXPECT_EQ(mj_name2id(stowed.model.get(), mjOBJ_SITE, "port_modules_zone"), -1);
+    EXPECT_EQ(stowed.handles.base_geoms.size(), b.handles.base_geoms.size());
   }
 }
 
-// Several arms of one model in one layout: three UR10e, and separately two
-// KR 210, each built from a layout changed in memory.
+// Several arms of one model in one layout: three KR 10, and separately three
+// KR 210, each built from the chosen layout changed in memory.
 TEST(LayoutForm, SeveralArmsOfOneModelBuild) {
-  std::string error;
-  std::optional<Layout> below = LoadLayout(LayoutPath("below"), &error);
-  ASSERT_TRUE(below.has_value()) << error;
-  for (const std::string model : {"ur10e", "kr210_r2700_2"}) {
-    Layout l = *below;
+  const Layout chosen = Chosen();
+  for (const std::string model : {"kr10_r1100_2", "kr210_r2700_2"}) {
+    Layout l = chosen;
     const ArmUse* source = nullptr;
+    int same = 0;
     for (const ArmUse& a : l.arms) {
-      if (a.model == model) source = &a;
+      if (a.model == model) {
+        source = &a;
+        ++same;
+      }
     }
     ASSERT_NE(source, nullptr) << model;
     const ArmUse copy = *source;
-    const int extra = model == "ur10e" ? 2 : 1;
+    const int extra = 3 - same;
+    ASSERT_GT(extra, 0) << model;
     for (int k = 1; k <= extra; ++k) {
       ArmUse a = copy;
       a.name = copy.name + "_" + std::to_string(k + 1);
@@ -1398,28 +1358,8 @@ TEST(LayoutForm, SeveralArmsOfOneModelBuild) {
 // boxes of the closed strap, and nothing of it below the open halves'
 // underside, which is 20 mm below the webs' lower edges. The rails on the
 // tube keep the closed strap.
-TEST(FlatRackLayout, AHeldRailHasItsStrapOpen) {
-  std::string load_error;
-  const std::optional<Layout> loaded = LoadLayout(
-      std::string(std::getenv("LAYOUT_DIR")) + "/flat_rack_3_pin_arms.json",
-      &load_error);
-  ASSERT_TRUE(loaded) << load_error;
-  const Layout layout = *loaded;
-  // On the container the held rail stays as run 011 drew it, strap closed.
-  {
-    const Layout old = Chosen();
-    ASSERT_EQ(old.base, "container");
-    LayoutState everything;
-    everything.everything = true;
-    Built o = Build(old, everything);
-    ASSERT_TRUE(o.model);
-    for (const std::string& arm : ArmsDoing(old, {"rail_set"})) {
-      EXPECT_GE(mj_name2id(o.model.get(), mjOBJ_GEOM,
-                           (arm + "_held_rail_strap_ears").c_str()), 0);
-      EXPECT_EQ(mj_name2id(o.model.get(), mjOBJ_GEOM,
-                           (arm + "_held_rail_strap_open_neg").c_str()), -1);
-    }
-  }
+TEST(ChosenLayout, AHeldRailHasItsStrapOpen) {
+  const Layout layout = Chosen();
   LayoutState state;
   state.everything = true;
   Built b = Build(layout, state);
@@ -1462,11 +1402,9 @@ TEST(FlatRackLayout, AHeldRailHasItsStrapOpen) {
 // Stowed, a stock whose "outside" is false travels with the cell and is in
 // the model; one that stands outside is not.
 TEST(LayoutForm, StowedHasTheStocksThatTravel) {
-  std::string error;
-  std::optional<Layout> l = LoadLayout(LayoutPath("flat_rack_3_pin_arms"), &error);
-  ASSERT_TRUE(l.has_value()) << error;
+  Layout l = Chosen();
   Stock* pins = nullptr;
-  for (Stock& s : l->stocks) {
+  for (Stock& s : l.stocks) {
     if (s.name == "pins") pins = &s;
   }
   ASSERT_NE(pins, nullptr);
@@ -1474,7 +1412,7 @@ TEST(LayoutForm, StowedHasTheStocksThatTravel) {
   pins->boxes = {Box{"magazine", {0.2, 0.2, 0.2}, {0.0, 0.0, 1.0}}};
   LayoutState state;
   state.stowed = true;
-  Built b = Build(*l, state);
+  Built b = Build(l, state);
   ASSERT_TRUE(b.model);
   EXPECT_GE(mj_name2id(b.model.get(), mjOBJ_GEOM, "stock_pins_magazine"), 0);
   EXPECT_EQ(b.handles.stock_geoms.count("pins"), 1u);
@@ -1482,164 +1420,51 @@ TEST(LayoutForm, StowedHasTheStocksThatTravel) {
   EXPECT_TRUE(b.handles.pallet_base_geoms.empty());     // Every pallet is outside.
 }
 
-// On the flat rack a pallet stands outside and the holder travels; on the
-// container either may be otherwise, as before.
-TEST(LayoutForm, FlatRackRefusesAPalletInsideAndAHolderLeftBehind) {
-  const nlohmann::json flat =
-      nlohmann::json::parse(ReadText(LayoutPath("flat_rack_3_pin_arms")));
+// A pallet stands at a port, outside the platforms.
+TEST(LayoutForm, RefusesAPalletInside) {
+  const std::string name = ChosenName();
+  nlohmann::json j = nlohmann::json::parse(ReadText(LayoutPath(name)));
+  j["pallets"][0]["outside"] = false;
+  const std::string e = LoadBroken(j, name, "pallet_inside");
+  EXPECT_NE(e.find("pallets[0].outside"), std::string::npos) << e;
+  EXPECT_NE(e.find("on the flat rack a pallet stands at a port, outside the base"),
+            std::string::npos)
+      << e;
+}
+
+// The loader refuses what the platforms and the stages forbid: small JSON
+// variants of the chosen layout, written to a temporary directory.
+TEST(LayoutForm, RefusesWhatThePlatformsAndStagesForbid) {
+  const std::string name = ChosenName();
+  const nlohmann::json good = nlohmann::json::parse(ReadText(LayoutPath(name)));
   {
-    nlohmann::json j = flat;
-    j["pallets"][0]["outside"] = false;
-    const std::string e = LoadBroken(j, "flat_rack_3_pin_arms", "pallet_inside");
-    EXPECT_NE(e.find("pallets[0].outside"), std::string::npos) << e;
-    EXPECT_NE(e.find("on the flat rack a pallet stands at a port, outside the base"),
-              std::string::npos)
-        << e;
-  }
-  {
-    nlohmann::json j = flat;
-    j["holder"]["travels_inside"] = false;
-    const std::string e = LoadBroken(j, "flat_rack_3_pin_arms", "holder_stays");
-    EXPECT_NE(e.find("on the flat rack the holder travels with the cell and stands on the deck"),
-              std::string::npos)
-        << e;
-  }
-  {
-    nlohmann::json j = nlohmann::json::parse(ReadText(LayoutPath("below")));
-    j["pallets"][0]["outside"] = false;
-    j["holder"]["travels_inside"] = false;
-    EXPECT_TRUE(LoadGood(j, "below", "container_pallet_inside").has_value());
-  }
-}
-
-// Base "two_flat_racks": both 20 ft racks are one base body, rack b is at
-// its place with the layout's shift, and the working and stowed states build.
-TEST(TwoRacks, TheLayoutBuildsWithBothRacksAsTheBase) {
-  std::string error;
-  std::optional<Layout> l = LoadLayout(LayoutPath("two_flat_racks_2_pin_arms"), &error);
-  ASSERT_TRUE(l.has_value()) << error;
-  LayoutState stowed;
-  stowed.stowed = true;
-  for (const LayoutState& state : {LayoutState{}, Bay(10, 9), stowed}) {
-    Built b = Build(*l, state);
-    ASSERT_TRUE(b.model);
-    EXPECT_EQ(b.handles.base_body, "two_flat_racks_frame");
-    EXPECT_EQ(b.handles.base_geoms.size(), 10u);
-    for (int g : b.handles.base_geoms) {
-      const char* name = mj_id2name(b.model.get(), mjOBJ_GEOM, g);
-      ASSERT_NE(name, nullptr);
-      EXPECT_EQ(std::string(name).rfind("flat_rack_", 0), 0u) << name;
-    }
-  }
-  // Rack a on -X, rack b on +X, the long sides at +-gap/2, the deck 0.370 up.
-  Built b = Build(*l, LayoutState{});
-  for (int g : b.handles.base_geoms) {
-    const std::string name = mj_id2name(b.model.get(), mjOBJ_GEOM, g);
-    if (name != "flat_rack_a_deck" && name != "flat_rack_b_deck") continue;
-    const double sign = name == "flat_rack_a_deck" ? -1.0 : 1.0;
-    EXPECT_NEAR(b.data->geom_xpos[3 * g], sign * (0.0125 + 1.219), 1e-9) << name;
-    EXPECT_NEAR(b.data->geom_xpos[3 * g + 2] + b.model->geom_size[3 * g + 2],
-                flat_rack::twenty::kDeckHeight, 1e-9) << name;
-  }
-}
-
-TEST(TwoRacks, MovedRackBMovesRackBsBaseGeomsByTheShift) {
-  std::string error;
-  std::optional<Layout> l = LoadLayout(LayoutPath("two_flat_racks_2_pin_arms"), &error);
-  ASSERT_TRUE(l.has_value()) << error;
-  const Layout moved = MovedRackB(*l, 0.025, -0.025);
-  EXPECT_NEAR(moved.two_flat_racks.b_shift[0], 0.025, 1e-12);
-  EXPECT_NEAR(moved.two_flat_racks.b_shift[1], -0.025, 1e-12);
-  Built before = Build(*l, LayoutState{});
-  Built after = Build(moved, LayoutState{});
-  ASSERT_TRUE(before.model);
-  ASSERT_TRUE(after.model);
-  ASSERT_EQ(before.handles.base_geoms.size(), after.handles.base_geoms.size());
-  for (size_t i = 0; i < before.handles.base_geoms.size(); ++i) {
-    const int g = before.handles.base_geoms[i];
-    const int h = after.handles.base_geoms[i];
-    const std::string name = mj_id2name(before.model.get(), mjOBJ_GEOM, g);
-    const bool b_rack = name.rfind("flat_rack_b_", 0) == 0;
-    EXPECT_NEAR(after.data->geom_xpos[3 * h] - before.data->geom_xpos[3 * g],
-                b_rack ? 0.025 : 0.0, 1e-9) << name;
-    EXPECT_NEAR(after.data->geom_xpos[3 * h + 1] - before.data->geom_xpos[3 * g + 1],
-                b_rack ? -0.025 : 0.0, 1e-9) << name;
-    EXPECT_NEAR(after.data->geom_xpos[3 * h + 2], before.data->geom_xpos[3 * g + 2], 1e-9);
-  }
-  // What stands on rack b moved with it: the module arm's beam.
-  const int beam_before = before.handles.arms[0].beam_geoms.at(0);
-  const int beam_after = after.handles.arms[0].beam_geoms.at(0);
-  EXPECT_NEAR(after.data->geom_xpos[3 * beam_after] - before.data->geom_xpos[3 * beam_before], 0.025, 1e-9);
-  // Rack a's holder stayed.
-  EXPECT_NEAR(after.data->geom_xpos[3 * after.handles.holder_geoms.at(0)],
-              before.data->geom_xpos[3 * before.handles.holder_geoms.at(0)], 1e-9);
-}
-
-// The loader refuses what the second direction forbids: small JSON variants of
-// the two-rack layout, written to a temporary directory.
-std::string LoadVariant(const nlohmann::json& j, const std::string& which) {
-  const char* tmp = std::getenv("TEST_TMPDIR");
-  const std::filesystem::path dir =
-      std::filesystem::path(tmp != nullptr ? tmp : "/tmp") / ("racks_" + which);
-  std::filesystem::create_directories(dir);
-  const std::string path = (dir / "two_flat_racks_2_pin_arms.json").string();
-  std::ofstream(path) << j.dump(1);
-  std::string error;
-  EXPECT_FALSE(LoadLayout(path, &error).has_value()) << which;
-  return error;
-}
-
-nlohmann::json TwoRacksJson() {
-  std::ifstream in(LayoutPath("two_flat_racks_2_pin_arms"));
-  return nlohmann::json::parse(in);
-}
-
-TEST(TwoRackLoader, RefusesWhatTheFormForbids) {
-  {
-    nlohmann::json j = TwoRacksJson();
+    nlohmann::json j = good;
     j["arms"][1].erase("rack");
-    EXPECT_NE(LoadVariant(j, "arm_no_rack").find("arms[1].rack"), std::string::npos);
+    const std::string e = LoadBroken(j, name, "arm_no_rack");
+    EXPECT_NE(e.find("arms[1].rack"), std::string::npos) << e;
   }
   {
-    nlohmann::json j = TwoRacksJson();
-    j["holder"]["rack"] = "c";
-    EXPECT_NE(LoadVariant(j, "rack_c").find("holder.rack"), std::string::npos);
+    nlohmann::json j = good;
+    j["arms"][1]["rack"] = "c";
+    const std::string e = LoadBroken(j, name, "rack_c");
+    EXPECT_NE(e.find("arms[1].rack"), std::string::npos) << e;
   }
   {
-    nlohmann::json j = TwoRacksJson();
-    j["two_flat_racks"]["gap_m"] = 0.06;  // Above gap_hi_m.
-    const std::string e = LoadVariant(j, "gap");
-    EXPECT_NE(e.find("two_flat_racks"), std::string::npos) << e;
-    EXPECT_NE(e.find("tolerance"), std::string::npos) << e;
-  }
-  {
-    nlohmann::json j = TwoRacksJson();
+    nlohmann::json j = good;
+    ASSERT_EQ(j["staging"]["stages"][0]["rails"], "0-3");
     j["staging"]["stages"][1]["rails"] = "3-6";  // Rail 3 is also in stage 1.
-    const std::string e = LoadVariant(j, "rail_twice");
+    const std::string e = LoadBroken(j, name, "rail_twice");
     EXPECT_NE(e.find("rail 3"), std::string::npos) << e;
     EXPECT_NE(e.find("two stages"), std::string::npos) << e;
   }
   {
-    // Module 0 lies on rails 0 and 1; staged with rails 2-3 only it is before
+    // Module 0 lies on rails 0 and 1; staged with rail 0 only it is before
     // its rail.
-    nlohmann::json j = TwoRacksJson();
+    nlohmann::json j = good;
     j["staging"]["stages"][0]["rails"] = "0";
     j["staging"]["stages"][1]["rails"] = "1-6";
-    const std::string e = LoadVariant(j, "module_before_rail");
+    const std::string e = LoadBroken(j, name, "module_before_rail");
     EXPECT_NE(e.find("module"), std::string::npos) << e;
-  }
-  {
-    nlohmann::json j = TwoRacksJson();
-    j["staging"]["stages"][0]["angle_pin_by"] = "item:nothing_of_that_name";
-    EXPECT_NE(LoadVariant(j, "angle_pin_by").find("angle_pin_by"), std::string::npos);
-  }
-  {
-    // A rack on a flat rack layout, which has no second rack.
-    nlohmann::json j = nlohmann::json::parse(
-        std::ifstream(LayoutPath("flat_rack_3_pin_arms")));
-    j["arms"][0]["rack"] = "a";
-    const std::string e = LoadVariant(j, "rack_on_flat_rack");
-    EXPECT_NE(e.find("arms[0].rack"), std::string::npos) << e;
   }
 }
 

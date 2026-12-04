@@ -23,6 +23,7 @@
 #include "src/layout_model.h"
 #include "src/layout_plan.h"
 #include "src/layout_plan_stages.h"
+#include "src/layout_report_file.h"
 #include "src/layout_scene.h"
 
 namespace cell::layout {
@@ -56,9 +57,11 @@ std::optional<Layout> WithLegs(const std::string& name, const nlohmann::json& le
   return LoadLayout(path, error);
 }
 
-constexpr const char* kV13 = "two_flat_racks_2_pin_arms_balanced_ordered";
-constexpr const char* kFast = "two_flat_racks_2_pin_arms_balanced_ordered_fast_retreat";
-constexpr const char* kKr20 = "flat_rack_1_kr20_pin_arm_ordered";
+// A rover layout without the field (v27), one with it (v28), and the one
+// whose committed plan is checked here (v26, without the field).
+constexpr const char* kNoLegs = "rover_cell_v2";
+constexpr const char* kLegs = "rover_cell_v3";
+constexpr const char* kV1 = "rover_cell_v1";
 
 // ArmMotion of the KR 210 of a layout's scene.
 ArmMotion KukaMotion(const Layout& layout, const PlanFigures& f) {
@@ -75,38 +78,42 @@ ArmMotion KukaMotion(const Layout& layout, const PlanFigures& f) {
 
 TEST(RetreatLegs, TheFieldIsReadAndBounded) {
   std::string error;
-  const std::optional<Layout> v13 = LoadLayout(LayoutPath(kV13), &error);
-  ASSERT_TRUE(v13.has_value()) << error;
-  EXPECT_FALSE(v13->retreat_legs.has_value());
-  const std::optional<Layout> fast = LoadLayout(LayoutPath(kFast), &error);
+  const std::optional<Layout> no_legs = LoadLayout(LayoutPath(kNoLegs), &error);
+  ASSERT_TRUE(no_legs.has_value()) << error;
+  EXPECT_FALSE(no_legs->retreat_legs.has_value());
+  const std::optional<Layout> fast = LoadLayout(LayoutPath(kLegs), &error);
   ASSERT_TRUE(fast.has_value()) << error;
   ASSERT_TRUE(fast->retreat_legs.has_value());
   EXPECT_EQ(fast->retreat_legs->speed, 0.5);
   EXPECT_EQ(fast->retreat_legs->accel, 3.0);
-  // The new layout is v13's and the field, nothing else.
-  nlohmann::json a = nlohmann::json::parse(ReadFile(LayoutPath(kV13)));
-  nlohmann::json b = nlohmann::json::parse(ReadFile(LayoutPath(kFast)));
-  for (const char* key : {"name", "title", "summary"}) {
-    a.erase(key);
-    b.erase(key);
-  }
-  b.erase("retreat_legs");
-  EXPECT_EQ(a, b);
+  // The field alone carries the figures: the layout without it reads none,
+  // and the layout without the field given the other's reads its figures.
+  // (No two rover layouts differ by this field alone.)
+  const std::optional<Layout> legs_without = WithLegs(kLegs, nullptr, &error);
+  ASSERT_TRUE(legs_without.has_value()) << error;
+  EXPECT_FALSE(legs_without->retreat_legs.has_value());
+  const nlohmann::json v3_legs =
+      nlohmann::json::parse(ReadFile(LayoutPath(kLegs))).at("retreat_legs");
+  const std::optional<Layout> no_legs_with = WithLegs(kNoLegs, v3_legs, &error);
+  ASSERT_TRUE(no_legs_with.has_value()) << error;
+  ASSERT_TRUE(no_legs_with->retreat_legs.has_value());
+  EXPECT_EQ(no_legs_with->retreat_legs->speed, 0.5);
+  EXPECT_EQ(no_legs_with->retreat_legs->accel, 3.0);
   const auto legs = [](double speed, double accel) {
     return nlohmann::json{{"speed", speed}, {"accel", accel}, {"basis", "test"}};
   };
-  EXPECT_TRUE(WithLegs(kV13, legs(0.25, 1.0), &error).has_value()) << error;
-  EXPECT_FALSE(WithLegs(kV13, legs(0.51, 3.0), &error).has_value());
+  EXPECT_TRUE(WithLegs(kNoLegs, legs(0.25, 1.0), &error).has_value()) << error;
+  EXPECT_FALSE(WithLegs(kNoLegs, legs(0.51, 3.0), &error).has_value());
   EXPECT_NE(error.find("retreat_legs.speed"), std::string::npos) << error;
-  EXPECT_FALSE(WithLegs(kV13, legs(0.5, 3.01), &error).has_value());
+  EXPECT_FALSE(WithLegs(kNoLegs, legs(0.5, 3.01), &error).has_value());
   EXPECT_NE(error.find("retreat_legs.accel"), std::string::npos) << error;
-  EXPECT_FALSE(WithLegs(kV13, legs(0.0, 1.0), &error).has_value());
-  EXPECT_FALSE(WithLegs(kV13, nlohmann::json{{"speed", 0.5}, {"accel", 3.0}}, &error));
+  EXPECT_FALSE(WithLegs(kNoLegs, legs(0.0, 1.0), &error).has_value());
+  EXPECT_FALSE(WithLegs(kNoLegs, nlohmann::json{{"speed", 0.5}, {"accel", 3.0}}, &error));
 }
 
 TEST(RetreatLegs, ARetreatRunsAtItsFiguresAndAnApproachAtTheLegs) {
   std::string error;
-  const std::optional<Layout> l = LoadLayout(LayoutPath(kV13), &error);
+  const std::optional<Layout> l = LoadLayout(LayoutPath(kNoLegs), &error);
   ASSERT_TRUE(l.has_value()) << error;
   PlanFigures f;
   // Without the field the two are one.
@@ -140,7 +147,7 @@ TEST(RetreatLegs, ARetreatRunsAtItsFiguresAndAnApproachAtTheLegs) {
 TEST(RetreatLegs, ThePlanFileNamesThemOnlyWhenTheyDiffer) {
   // A committed plan without the figures reads them as the legs' and is
   // written again byte for byte.
-  const std::string text = ReadFile(Env("PLAN_DIR", "plans") + "/" + kKr20 + ".json");
+  const std::string text = ReadFile(Env("PLAN_DIR", "plans") + "/" + kV1 + ".json");
   std::string error;
   std::optional<Plan> p = PlanFromJson(text, &error);
   ASSERT_TRUE(p.has_value()) << error;
@@ -174,20 +181,22 @@ std::string Faults(const VerifyReport& r) {
 }
 
 // The verifier holds the plan's retreat figures to the layout's, on the
-// committed one-bay plan of the KR 20 layout (the quickest to check).
+// committed plan of rover_cell_v1 (three bays, without the schedule).
 TEST(RetreatLegs, TheVerifierHoldsThePlanToTheLayout) {
   std::string error;
-  const std::optional<Layout> l = LoadLayout(LayoutPath(kKr20), &error);
+  const std::optional<Layout> l = LoadLayout(LayoutPath(kV1), &error);
   ASSERT_TRUE(l.has_value()) << error;
   const std::optional<Plan> plan =
-      PlanFromJson(ReadFile(Env("PLAN_DIR", "plans") + "/" + kKr20 + ".json"), &error);
+      PlanFromJson(ReadFile(Env("PLAN_DIR", "plans") + "/" + kV1 + ".json"), &error);
   ASSERT_TRUE(plan.has_value()) << error;
-  const std::string sha = Sha256OfFile(LayoutPath(kKr20));
+  const std::string sha = Sha256OfFile(LayoutPath(kV1));
   VerifyOptions quick;
   quick.schedule = false;
   quick.edges = false;
   const ModelPaths paths = ModelPaths::FromEnvironment();
-  const CheckReport report = CheckLayout(*l, paths);
+  const std::optional<CheckReport> checked = CheckReportOf(*l, sha, paths, ReportDir(), &error);
+  ASSERT_TRUE(checked.has_value()) << error;
+  const CheckReport& report = *checked;
   // As committed: it passes.
   const VerifyReport ok = VerifyPlanWithReport(*l, paths, *plan, sha, report, quick);
   EXPECT_TRUE(ok.ok) << Faults(ok);
@@ -222,16 +231,16 @@ TEST(RetreatLegs, TheVerifierHoldsThePlanToTheLayout) {
 TEST(ApproachLegs, TheFieldIsReadBoundedAndHeldByTheVerifier) {
   std::string error;
   auto with = [&](const nlohmann::json& legs) {
-    nlohmann::json j = nlohmann::json::parse(ReadFile(LayoutPath(kKr20)));
+    nlohmann::json j = nlohmann::json::parse(ReadFile(LayoutPath(kV1)));
     j["approach_legs"] = legs;
-    const std::string path = Env("TEST_TMPDIR", ".") + "/" + kKr20 + ".json";
+    const std::string path = Env("TEST_TMPDIR", ".") + "/" + kV1 + ".json";
     std::ofstream(path) << j.dump(2);
     return LoadLayout(path, &error);
   };
   const auto legs = [](double speed, double accel) {
     return nlohmann::json{{"speed", speed}, {"accel", accel}, {"basis", "test"}};
   };
-  const std::optional<Layout> plain = LoadLayout(LayoutPath(kKr20), &error);
+  const std::optional<Layout> plain = LoadLayout(LayoutPath(kV1), &error);
   ASSERT_TRUE(plain.has_value()) << error;
   EXPECT_FALSE(plain->approach_legs.has_value());
   const std::optional<Layout> fast = with(legs(0.5, 3.0));
@@ -246,14 +255,16 @@ TEST(ApproachLegs, TheFieldIsReadBoundedAndHeldByTheVerifier) {
   EXPECT_FALSE(with(nlohmann::json{{"speed", 0.5}, {"accel", 3.0}}).has_value());
 
   const std::optional<Plan> plan =
-      PlanFromJson(ReadFile(Env("PLAN_DIR", "plans") + "/" + kKr20 + ".json"), &error);
+      PlanFromJson(ReadFile(Env("PLAN_DIR", "plans") + "/" + kV1 + ".json"), &error);
   ASSERT_TRUE(plan.has_value()) << error;
-  const std::string sha = Sha256OfFile(LayoutPath(kKr20));
+  const std::string sha = Sha256OfFile(LayoutPath(kV1));
   VerifyOptions quick;
   quick.schedule = false;
   quick.edges = false;
   const ModelPaths paths = ModelPaths::FromEnvironment();
-  const CheckReport report = CheckLayout(*plain, paths);
+  const std::optional<CheckReport> checked = CheckReportOf(*plain, sha, paths, ReportDir(), &error);
+  ASSERT_TRUE(checked.has_value()) << error;
+  const CheckReport& report = *checked;
   // A layout with the field and a plan timed without it.
   Layout l = *plain;
   l.approach_legs = RetreatLegs{0.5, 3.0, "test"};

@@ -33,9 +33,10 @@ numbers.
   `5c2f372` v3's is 255.439 s, at `9978bf4` and later 267.242 s (run 138 chained each module's
   holes).
 - **layout-gen** runs TREE's own `layout_gen/bench/harness.py` with TREE's
-  `layout_gen/constructive/generate.py` on the 30 public sets and 10 held-out sets, then TREE's
+  `layout_gen/rover/generate.py` on the 30 public sets of constraint-set/1 and 10 held-out sets
+  (constraint-set/0 was retired on 2026-12-03), then TREE's
   `score.py`; the checker is the one each set pins, built from a clean checkout (needs TREE to
-  be a git checkout holding that commit). One run took 3,782 s at `f6aac53` on 4 cores
+  be a git checkout holding that commit). One run on /0 took 3,782 s at `f6aac53` on 4 cores
   (`timeout_s` 14,400); it is kept under
   `$KPI_CACHE` (default `~/.cache/kpi/layout_gen/<commit>-public/`), so the three layout-gen
   KPIs, which `org` runs one after another in one job, share it. The valid counts repeat for a

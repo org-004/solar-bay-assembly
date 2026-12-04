@@ -6,9 +6,9 @@ For each set (default: the drawn public sets of sets_1/): which committed
 rover layouts (layouts/rover_cell_*.json, with the witness generator's repair
 of the gripper's cups) conform to it as they stand, and of those, which pass:
 a conforming layout is judged on the checker's report of its anchor's witness
-run (RUN_DIR/<anchor>/report.json of `harness.py run --bench 1 --sets
-anchors`), with the set's own limits (the bay-time cap) applied; without a
-report it is "conforms, unchecked". For a set no layout answers: the moves a
+run (RUN_DIR/<anchor>/report.json of `harness.py run --sets anchors`), with
+the set's own limits (the bay-time cap) applied; without a report it is
+"conforms, unchecked". For a set no layout answers: the moves a
 generator needs from the nearest anchor witness (the one needing fewest), as
 MOVES names them. Then the moves ranked by how many sets each blocks.
 
@@ -172,11 +172,11 @@ def text(rows, ranking):
 def main(argv):
     ap = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
     ap.add_argument("--sets", nargs="+", default=None, help="set files (default: the drawn /1 sets)")
-    ap.add_argument("--run", default=None, help="the anchors' witness run of harness.py (--bench 1)")
+    ap.add_argument("--run", default=None, help="the anchors' witness run of harness.py")
     ap.add_argument("--root", default=ROOT)
     ap.add_argument("--out", default=None)
     a = ap.parse_args(argv)
-    sets = [cs for cs, _ in harness.load_sets(a.sets or ["drawn"], None, None, 1)]
+    sets = [cs for cs, _ in harness.load_sets(a.sets or ["drawn"], None, None)]
     rows, ranking = survey(sets, rover_layouts(a.root), reports_of(a.run))
     s, m = text(rows, ranking)
     if a.out:
