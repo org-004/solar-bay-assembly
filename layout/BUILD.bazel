@@ -215,6 +215,19 @@ cc_library(
 # One row per check of a layout, or the layouts' names.
 #   bazel run --config=opt //layout:check_layout -- --list
 #   bazel run --config=opt //layout:check_layout -- below [--summary|--steps] [--pretty]
+# Run 163's drive-out probe (branch only): docs/rover-cell-r1/.
+cc_binary(
+    name = "drive_out_r1",
+    srcs = ["drive_out_r1.cc"],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES,
+    env = LAYOUT_ENV,
+    deps = [
+        ":layout",
+        ":layout_check",
+        ":layout_model",
+    ],
+)
+
 cc_binary(
     name = "check_layout",
     srcs = ["check_layout.cc"],
