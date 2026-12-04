@@ -17,3 +17,22 @@ moved from the portal's lane floor onto the platforms' decks, the rover in the b
 
 `layout/drive_out_r1.cc` (and its target in `layout/BUILD.bazel`) is a probe for this run, in
 `layout/` only because the layout libraries are visible there.
+
+## Run 166: the rover's heading error (branch `org/166-the-rover-s-place-and`)
+
+r1's lane counted the across error (0.10 m) but no heading. Run 166 turns the rover and the bay
+it carries by the heading about the body's centre, in the drive-out probe and in the checker
+(the tube's place gains a yaw, set only by `MovedRover`; at zero yaw every figure is as
+before, bit for bit). Design error (report R1): driving and stopped ±0.10 m across, ±1.0°
+heading; the tube after the masts' align ±0.010 m, ±0.25°.
+
+| Step | Command | Gives |
+|---|---|---|
+| R2 lane | `python3 -I docs/rover-cell-r1/lane.py --heading` | 1.8405 m at ±0.10 m, ±1.0° (r1 1.750) |
+| R2 drive-out | `bazel run --config=agent //layout:drive_out_r1 -- rover_cell_r1 0.025 1.0 0.10 > docs/rover-cell-r1/drive_out_r1_h1.csv` | least distances at across {0, ±0.10} x heading {0, ±1°} |
+| R2 table | `python3 -I docs/rover-cell-r1/drive_table.py docs/rover-cell-r1/drive_out_r1_h1.csv` | per station nominal / worst / at the narrowest set-down, against 0.050 m |
+| R3 places | `python3 -I docs/rover-cell-r1/r3_places.py rover_cell_r1 > docs/rover-cell-r1/r3_places_r1.out` | working rows at each corner of the still error (`ROVER_PLACE=dx,dy,yaw_deg`), about 2.5 min |
+| R3 variants | `ROVER_HEADING_DEG=1.0 ROVER_ACROSS_M=0.10 bazel run --config=agent //layout:check_layout -- rover_cell_r1 --checks rover > docs/rover-cell-r1/check_r1_heading.csv` | the rover rows with heading variants, about 2 min |
+| R4 layout | `python3 -I docs/rover-cell-r1/make_r1h.py` | writes `rover_cell_r1h.json`: lane 1.841 m, bolt arm out 0.0455 m, `bays_out` zone 2.80 m |
+| R4 check | `bazel run --config=agent //layout:check_layout -- rover_cell_r1h > docs/rover-cell-r1/check_r1h.csv`, then `r2_table.py` on it | every row; reach and joint margins per arm |
+| R4 drive-out | as R2 with `rover_cell_r1h` into `drive_out_r1h_h1.csv`; R3 likewise into `r3_places_r1h.out`, `check_r1h_heading.csv` | |

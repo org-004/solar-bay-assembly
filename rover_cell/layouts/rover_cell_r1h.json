@@ -1,7 +1,7 @@
 {
   "name": "rover_cell_r1h",
-  "title": "rover_cell_r1 with the rover's heading error in the lane (run 166): a 1.841 m lane, the bolt arm out 0.0455 m with platform b",
-  "summary": "rover_cell_r1 (run 163) with the lane widened from 1.750 to 1.841 m by run 166 (docs/rover-cell-r1/lane.py --heading, make_r1h.py): the 5.20 x 1.40 m body turned by the design heading error 1.0 deg spans 1.4905 m across, plus 2 x (across 0.10 m + C16 0.050 m + set-down 0.025 m). Each platform's lane edge is 0.0455 m further out; the bolt arm and its beam, at platform b's lane edge, move out with it; every other station keeps r1's place; the bays_out port's zone is 2.80 m wide (r1 2.60). Not planned.",
+  "title": "rover_cell_r1 with the rover's heading error in the lane (run 166): a 1.841 m lane, the stations at its edges out 0.0455 m with their platforms",
+  "summary": "rover_cell_r1 (run 163) with the lane widened from 1.750 to 1.841 m by run 166 (docs/rover-cell-r1/lane.py --heading, make_r1h.py): the 5.20 x 1.40 m body turned by the design heading error 1.0 deg spans 1.4905 m across, plus 2 x (across 0.10 m + C16 0.050 m + set-down 0.025 m). Each platform's lane edge is 0.0455 m further out, and what stands at it moves out with it (the bolt arm on b; the pin arms, pin lane, feeder, pin stocks and port on a); the module arms keep r1's places; the bays_out port's zone is 2.80 m wide (r1 2.60). Not planned.",
   "small_arms_stand": "below",
   "base": "rover_lane",
   "rover_lane": {
@@ -332,9 +332,9 @@
       "name": "pin_arm_a",
       "one_posture_per_module": true,
       "model": "kr20_r1810_2",
-      "does": "Stands on platform a's deck beside the lane on a raised axis, 1.25 m from the tube's axis and 1.20 m below it (v4's height), and locates, pins and swages from below the -Y part of the work, its forearm over the rover's body to the holes above it.",
+      "does": "Stands on platform a's deck beside the lane on a raised axis, 1.25 m from the tube's axis and 1.20 m below it (v4's height), and locates, pins and swages from below the -Y part of the work, its forearm over the rover's body to the holes above it. Run 166: 0.0455 m further out with its platform's lane edge.",
       "base_pos": [
-        -1.25,
+        -1.2955,
         0.0,
         0.65
       ],
@@ -362,7 +362,7 @@
             0.23
           ],
           "pos": [
-            -1.25,
+            -1.2955,
             -1.325,
             0.485
           ]
@@ -463,9 +463,9 @@
       "name": "pin_arm_b",
       "one_posture_per_module": true,
       "model": "kr20_r1810_2",
-      "does": "Stands on platform a's deck beside the lane on a raised axis, 1.25 m from the tube's axis and 1.19 m below it (v4's height), and locates, pins and swages from below the +Y part of the work, its forearm over the rover's body to the holes above it.",
+      "does": "Stands on platform a's deck beside the lane on a raised axis, 1.25 m from the tube's axis and 1.19 m below it (v4's height), and locates, pins and swages from below the +Y part of the work, its forearm over the rover's body to the holes above it. Run 166: 0.0455 m further out with its platform's lane edge.",
       "base_pos": [
-        -1.25,
+        -1.2955,
         0.0,
         0.66
       ],
@@ -493,7 +493,7 @@
             0.24
           ],
           "pos": [
-            -1.25,
+            -1.2955,
             1.535,
             0.49
           ]
@@ -593,7 +593,7 @@
     {
       "name": "bolt_arm",
       "model": "kr10_r1100_2",
-      "does": "Stands on platform b's deck at its lane edge on a raised beam, 1.0755 m from the tube's axis (v4: 1.00 m on the lane floor) at v4's height, and drives each strap bolt along -X from the tube's +X side, above the rover's body.",
+      "does": "Stands on platform b's deck at its lane edge on a raised beam, 1.03 m from the tube's axis (v4: 1.00 m on the lane floor) at v4's height, and drives each strap bolt along -X from the tube's +X side, above the rover's body. Run 166: 0.0455 m further out with its platform's lane edge.",
       "base_pos": [
         1.0755,
         0.0,
@@ -930,7 +930,7 @@
       "part": "pin magazine",
       "how": "Magazines of 36 pins and collars come along a lane on the lane's floor from the feeder at the +Y end and stop in a nest beside pin_arm_a; its pin tool takes one for each bay.",
       "pick_pos": [
-        -0.99,
+        -1.0355,
         -2.3,
         0.5700000000000001
       ],
@@ -952,7 +952,7 @@
       "part": "pin magazine",
       "how": "Magazines of 36 pins and collars come along a lane on the lane's floor from the feeder at the +Y end and stop in a nest beside pin_arm_b; its pin tool takes one for each bay.",
       "pick_pos": [
-        -0.99,
+        -1.0355,
         2.3,
         0.5700000000000001
       ],
@@ -1123,7 +1123,7 @@
             1.13
           ],
           "pos": [
-            -0.99,
+            -1.0355,
             3.5,
             0.565
           ]
@@ -1147,7 +1147,7 @@
             0.1
           ],
           "pos": [
-            -0.99,
+            -1.0355,
             0.1615,
             0.42
           ]
@@ -1160,7 +1160,7 @@
             0.05
           ],
           "pos": [
-            -0.99,
+            -1.0355,
             -2.3,
             0.495
           ]
@@ -1173,7 +1173,7 @@
             0.05
           ],
           "pos": [
-            -0.99,
+            -1.0355,
             2.3,
             0.495
           ]
@@ -1309,7 +1309,7 @@
       "crosses": "pin_magazines",
       "unit": "A feeder that stands against the +Y end of rack a and puts magazines of 36 pins and collars on the lane's outer end, at the rack's edge.",
       "frame_pos": [
-        -0.99,
+        -1.0355,
         3.029,
         0.37
       ],
@@ -1321,7 +1321,7 @@
           2.4
         ],
         "pos": [
-          -0.99,
+          -1.0355,
           3.5,
           1.2
         ]
