@@ -1,7 +1,7 @@
 # kpi/
 
 The programs' KPIs as code (run 148). The owner reads each program's KPIs on the dashboard as
-graphs over time, and a KPI is never typed in by hand: `org` (`org-004/org`, `org/kpi.py`, task
+graphs over time, and a KPI is never typed in by hand: `org` (`org-004/org`, its `kpi.py`, task
 147) runs the commands listed here at each commit of `main` that touches a KPI's paths, and
 stores what they print. Anyone can check out a commit, run the same command and get the same
 numbers.

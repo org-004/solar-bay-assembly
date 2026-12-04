@@ -1,7 +1,7 @@
 # rover_cell/
 
-The rover cell's own directory: a Bazel package of its own (`rover_cell/BUILD.bazel`,
-ADR 0026). The rover cell's new code goes here, with its tests beside it as
+The rover cell's own directory: a Bazel package of its own (`rover_cell/BUILD.bazel`).
+The rover cell's new code goes here, with its tests beside it as
 `*_test.cc`, so that its engineers land without touching the files of the other
 programs.
 
@@ -12,16 +12,14 @@ programs.
   a `BUILD.bazel` of its own.
 - Not: the existing code of `src/` (layouts, checker, planner, scorecard, physics).
   It carries over to the rover cell but stays in `src/` and `tests/`, one package at the
-  top, until `src/` is split (ADR 0026, ADR 0018). Not: a figure the other programs also
+  top, until `src/` is split. Not: a figure the other programs also
   use; that goes to `interfaces/`, through the owner.
 
 ## What it may use
 
-`//interfaces` and the groups of `src/` that `tools/architecture/deps.json` allows the
-group `rover_cell`: `base`, `planning`, `hardware`, `layout`, `arm`, `physics`. Never
-`layout_gen/` or `field_placement/`, and nothing of `src/` uses this directory.
-`tools/architecture/ci.sh` fails on a wrong include or Bazel dep; Bazel's visibility
-refuses a dep on this package from any other.
+`//interfaces` and the libraries of `src/`. Never `layout_gen/` or `field_placement/`,
+and nothing of `src/` uses this directory: Bazel's visibility refuses a dep on this
+package from any other.
 
 ## What is here
 

@@ -6,7 +6,7 @@
 // uses). The limits are arguments: the rover's speeds come from
 // interfaces/rover_envelope.json (speed_travel, accel_travel). It is small on
 // purpose: it proves that a program's directory builds as a package of its
-// own and uses an allowed group of src/ (ADR 0026).
+// own and uses src/.
 #ifndef FIELD_PLACEMENT_ROW_TRAVEL_H_
 #define FIELD_PLACEMENT_ROW_TRAVEL_H_
 

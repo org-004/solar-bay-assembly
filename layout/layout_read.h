@@ -8,8 +8,8 @@
 // Every reader takes the JSON value and its path in the file and throws a
 // LayoutError("<path>", "<what is wrong>") on a fault; LoadLayout turns it
 // into "<file>: <path>: <what is wrong>". The readers are in two files only so
-// that neither grows past the size the architecture's rules allow
-// (tools/architecture/deps.json, "size"): layout/layout.cc reads the top level
+// that neither grows past the size //tools:file_size_test allows:
+// layout/layout.cc reads the top level
 // (ReadLayout, where a new top-level field is read), layout/layout_read.cc the
 // parts (where a new field of a part of layout/layout_parts.h is read).
 

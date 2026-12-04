@@ -337,10 +337,9 @@ registry, burns the caption into the recording and writes the pages.
 
 The pages of the directions (`docs/directions/`), their charts and the README's results are
 written from the registry and the scorecards by `python3 tools/evolution/pages.py write`.
-Step 3 of `tools/architecture/ci.sh` runs `pages.py check`, which fails when a committed
-page differs from what the program writes. `//layout:scorecard_test` fails when a committed
-`rover_cell/scores/<name>.json` is not what `score_layout` computes now. The decision is
-`docs/adr/0023-scores-and-versions-live-beside-the-layouts.md`.
+`python3 tools/evolution/pages.py check` fails when a committed page differs from what the
+program writes. `//layout:scorecard_test` fails when a committed `rover_cell/scores/<name>.json` is not what
+`score_layout` computes now.
 
 The directions:
 

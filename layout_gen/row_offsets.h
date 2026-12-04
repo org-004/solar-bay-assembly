@@ -4,9 +4,9 @@
 // The layout generator proposes layouts by drawing from seeds; this is its
 // first piece in its own package. Row i lies at i * pitch plus a draw in
 // [-jitter, jitter), taken through core/portable_random.h so that a seed
-// gives the same rows on every platform and compiler (principle P6). It is
-// small on purpose: it proves that a program's directory builds as a
-// package of its own and uses an allowed group of src/ (ADR 0026).
+// gives the same rows on every platform and compiler. It is small on
+// purpose: it proves that a program's directory builds as a package of its
+// own and uses the shared packages.
 #ifndef LAYOUT_GEN_ROW_OFFSETS_H_
 #define LAYOUT_GEN_ROW_OFFSETS_H_
 

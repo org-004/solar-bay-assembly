@@ -3,7 +3,7 @@
 What the three programs of this repository agree on: the rover cell (`rover_cell/`),
 the layout generator (`layout_gen/`) and tube placement in the field
 (`field_placement/`). One home for each shared figure, so that no program keeps its own
-copy (P7 of `docs/architecture/principles.md`). ADR 0026 records why it exists.
+copy.
 
 ## The rule: a change by a task that states its effect (C15)
 
@@ -31,9 +31,7 @@ programs' figures are set, and until then the reader refuses every value
 
 Every program's directory, through `//interfaces` (its targets are visible to every
 package). Nothing here may use a program's directory, nor `src/`: the shared contract
-depends on no program's code. `tools/architecture/deps.json` holds this as the group
-`interfaces` (no `may_include`), and `tools/architecture/ci.sh` fails on a wrong include
-or Bazel dep.
+depends on no program's code: `interfaces/BUILD.bazel` lists no dep on either.
 
 ## What it holds
 
@@ -73,7 +71,7 @@ superseded record's figures. Every figure and its basis (decided, derived with t
 is in the JSON; the sketch and the comparison with the portal in `docs/rover-envelope.md`.
 
 **Why.** The owner replaced run 105's straddle portal as the shared rover's form
-(`directives/objectives.md`, "Beneath the modules and between the piles" and "The machine and
+(the owner's objectives, "Beneath the modules and between the piles" and "The machine and
 its way in and out"). Run 140 sized the machine; run 144 found that no variant of it enters
 every bay of a uniformly piled row (at most (S − L − 0.85)/S of bays) and that only a shorter
 body (`hold_4`/`hold_6`) enters more, at half the carried bay's first mode and a re-laid cell,
@@ -105,8 +103,8 @@ layout form's rover read from this envelope), then drop the portal record.
 the envelope; constraint-set/1's rover is the portal of the checker's commit, whose figures
 `check_layout` now reads from the portal's record, unchanged; so does run 137's generator
 (`layout_gen/rover/`, its templates the portal cells `rover_cell_v2`/`v2_ma2`), whose results
-rest on the same checker. Its texts (`bench/schema_1.json`, `bench/harness.py`,
-`bench/draw_1.py`, `bench/README.md`, `rover/templates/`) still name
+rest on the same checker. Its texts (`layout_gen/bench/schema_1.json`, `layout_gen/bench/harness.py`,
+`layout_gen/bench/draw_1.py`, `layout_gen/bench/README.md`, `layout_gen/rover/templates/`) still name
 `interfaces/rover_envelope.json` for that portal; the repair, queued for layout-gen after 137:
 name the portal's record there, and a constraint set on the new rover once the cell is re-laid.
 

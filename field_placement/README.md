@@ -1,7 +1,7 @@
 # field_placement/
 
 Tube placement in the field, its own directory: a Bazel package of its own
-(`field_placement/BUILD.bazel`, ADR 0026). The program's new code goes here, with its
+(`field_placement/BUILD.bazel`). The program's new code goes here, with its
 tests beside it as `*_test.cc`, so that its engineers land without touching the files
 of the other programs.
 
@@ -16,11 +16,9 @@ of the other programs.
 
 ## What it may use
 
-`//interfaces` and the groups of `src/` that `tools/architecture/deps.json` allows the
-group `field_placement`: `base`, `planning`, `hardware`, `layout`, `arm`. Never
-`rover_cell/` or `layout_gen/`, and nothing of `src/` uses this directory.
-`tools/architecture/ci.sh` fails on a wrong include or Bazel dep; Bazel's visibility
-refuses a dep on this package from any other.
+`//interfaces` and the libraries of `src/`. Never `rover_cell/` or `layout_gen/`, and
+nothing of `src/` uses this directory: Bazel's visibility refuses a dep on this package
+from any other.
 
 ## What is here
 
@@ -42,4 +40,4 @@ refuses a dep on this package from any other.
 
 `bazel run --config=opt //field_placement:placement_sweep -- --sweep 200` (about 12 s of one core per draw on the axial chain, about 1 s with `--lumped`; four threads by default)
 
-`docs/img/bay_placement.gif`: the baseline in a side view (`tools/plots/README.md` has the commands).
+`docs/img/bay_placement.gif`: the baseline in a side view.

@@ -1,5 +1,4 @@
-# The rover cell's own package (ADR 0026). It may use //interfaces and the
-# groups of src/ that tools/architecture/deps.json allows group rover_cell,
+# The rover cell's own package. It may use //interfaces and the top package,
 # never another program's directory. Its targets are private to it.
 load("@rules_cc//cc:cc_library.bzl", "cc_library")
 load("@rules_cc//cc:cc_test.bzl", "cc_test")

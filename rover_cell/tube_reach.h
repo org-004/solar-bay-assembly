@@ -6,7 +6,7 @@
 // figures the answer is not known, and TubeAxisReachable throws
 // interfaces::NotSet rather than guess. It is small on purpose: it proves
 // that a program's directory builds as a package of its own and uses
-// interfaces/ (ADR 0026).
+// interfaces/.
 #ifndef ROVER_CELL_TUBE_REACH_H_
 #define ROVER_CELL_TUBE_REACH_H_
 

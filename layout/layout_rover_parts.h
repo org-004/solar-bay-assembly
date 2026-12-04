@@ -5,9 +5,8 @@
 // rules, and layout/layout_rover.cc reads them.
 //
 // They are in a header of their own so that layout/layout.h and
-// layout/layout_parts.h stay within the size the architecture's rules allow
-// (tools/architecture/deps.json, "size"). Include layout/layout.h, not this
-// header: it includes this one.
+// layout/layout_parts.h stay within the size //tools:file_size_test allows.
+// Include layout/layout.h, not this header: it includes this one.
 
 #ifndef LAYOUT_LAYOUT_ROVER_PARTS_H_
 #define LAYOUT_LAYOUT_ROVER_PARTS_H_

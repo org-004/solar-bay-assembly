@@ -1,6 +1,5 @@
-# The layout generator's own package (ADR 0026). It may use //interfaces and
-# the groups of src/ that tools/architecture/deps.json allows group
-# layout_gen, never another program's directory. Its targets are private to it.
+# The layout generator's own package. It may use //interfaces and the top
+# package, never another program's directory. Its targets are private to it.
 load("@rules_cc//cc:cc_library.bzl", "cc_library")
 load("@rules_cc//cc:cc_test.bzl", "cc_test")
 load("//layout_gen:bench/py3_test.bzl", "py3_test")

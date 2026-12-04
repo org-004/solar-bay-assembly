@@ -5,8 +5,8 @@
 // layout/layout_read.cc reads each part (layout/layout_read.h).
 //
 // They are in a header of their own only so that layout/layout.h stays within
-// the size the architecture's rules allow (tools/architecture/deps.json,
-// "size"). Include layout/layout.h, not this header: it includes this one.
+// the size //tools:file_size_test allows. Include layout/layout.h, not this
+// header: it includes this one.
 //
 // Where a new field goes. A field of one of these parts is declared in its
 // struct here and read in its reader in layout/layout_read.cc. A new top-level
