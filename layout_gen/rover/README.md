@@ -12,6 +12,91 @@ python3 layout_gen/bench/harness.py run --bench 1 \
 python3 layout_gen/bench/score.py /tmp/rover-public/results.csv
 ```
 
+## Score (run 164, checker `b9927f6` clean build, 4 cores)
+
+```
+python3 layout_gen/bench/harness.py run --bench 1 \
+    --generator 'python3 layout_gen/rover/generate.py --set {set} --out {out}' \
+    --sets public --out /tmp/rover-public                                    # public 30
+python3 layout_gen/bench/harness.py run --bench 1 \
+    --generator 'python3 layout_gen/rover/generate.py --set {set} --out {out}' \
+    --sets none --held-out-seed 164164 --out /tmp/rover-ho                   # held-out
+python3 layout_gen/bench/score.py /tmp/rover-public/results.csv
+python3 layout_gen/bench/score.py /tmp/rover-ho/results.csv
+```
+
+| Sets | Valid | PAR-2 wall | Dollars | Median bay time |
+|---|---|---|---|---|
+| public 30 | 20 (0.667 [0.500, 0.833]) | 821.5 s [427.2, 1,221.9] | 0 | 475.4 s [472.7, 490.5] |
+| held-out, seed 164164 | 4 of 10 (0.400 [0.100, 0.700]) | 1,456.1 s [736.1, 2,160.0] | 0 | 472.7 s [472.7, 523.7] |
+
+New against run 156: `rv_014` (602.6 s), `rv_016` (488.7 s) and `rv_018` (490.5 s), each
+built from shown moves, full-checked by the generator and again by the harness. `rv_029` is
+built and passes every row at 614.1 s, over its 450 s cap: not written (the generator's check
+is its 203 s of wall). Seed 164164: the three loose sets (472.7 s) and `rh_005` (523.7 s) pass;
+`rh_003` (modules +X at 4.0 m with UR10e pin arms) is built and fails the generator's check
+(19 rows: pin_arm_a clearance 3, rover 8, gap 8: the UR10e pin arms with the tube at 1.6 m, a
+combination not shown); `rh_004` and `rh_006` allow only KR 210s (pin arms not found, 156);
+`rh_007` and `rh_008` ask modules and rails -X at the 4.2 m lane with the tube at 1.75 m or
+higher (the mirror's modules +X there: not built); `rh_009` modules -X at 4.0 m with the tube
+at 1.75 m or higher (not built).
+
+Per set (harness `results.csv`; generator wall includes its own full check):
+
+<details><summary>public 30</summary>
+
+| Set | Tier | Valid | Failing rows | Bay time s | Check wall s | Generator wall s |
+|---|---|---|---|---|---|---|
+| `rv_000` | anchor | 1 | 0 | 478.1 | 304.2 | 0.0 |
+| `rv_001` | anchor | 1 | 0 | 472.7 | 258.4 | 0.0 |
+| `rv_002` | loose | 1 | 0 | 472.7 | 163.8 | 0.0 |
+| `rv_003` | loose | 1 | 0 | 472.7 | 163.6 | 0.0 |
+| `rv_004` | loose | 1 | 0 | 478.1 | 155.7 | 0.0 |
+| `rv_005` | loose | 1 | 0 | 472.7 | 163.5 | 0.0 |
+| `rv_006` | loose | 1 | 0 | 472.7 | 163.8 | 0.0 |
+| `rv_007` | loose | 1 | 0 | 478.1 | 156.2 | 0.0 |
+| `rv_008` | loose | 1 | 0 | 472.7 | 163.9 | 0.0 |
+| `rv_009` | loose | 1 | 0 | 472.7 | 164.1 | 0.0 |
+| `rv_010` | loose | 1 | 0 | 472.7 | 164.5 | 0.0 |
+| `rv_011` | nominal | 1 | 0 | 461.7 | 18.2 | 18.3 |
+| `rv_012` | nominal | 1 | 0 | 527.9 | 144.7 | 144.6 |
+| `rv_013` | nominal | 1 | 0 | 608.1 | 235.5 | 235.7 |
+| `rv_014` | nominal | 1 | 0 | 602.6 | 15.8 | 16.0 |
+| `rv_015` | nominal | 1 | 0 | 462.3 | 17.2 | 17.3 |
+| `rv_016` | nominal | 1 | 0 | 488.7 | 18.6 | 18.7 |
+| `rv_017` | nominal | 0 | - | - | - | 0.0 |
+| `rv_018` | nominal | 1 | 0 | 490.5 | 155.3 | 155.2 |
+| `rv_019` | nominal | 1 | 0 | 490.8 | 20.5 | 20.5 |
+| `rv_020` | nominal | 0 | - | - | - | 0.0 |
+| `rv_021` | tight | 0 | - | - | - | 0.0 |
+| `rv_022` | tight | 0 | - | - | - | 0.0 |
+| `rv_023` | tight | 0 | - | - | - | 0.0 |
+| `rv_024` | tight | 0 | - | - | - | 0.0 |
+| `rv_025` | tight | 0 | - | - | - | 20.1 |
+| `rv_026` | tight | 0 | - | - | - | 0.0 |
+| `rv_027` | tight | 1 | 0 | 544.5 | 17.1 | 17.3 |
+| `rv_028` | tight | 0 | - | - | - | 0.0 |
+| `rv_029` | tight | 0 | - | - | - | 203.1 |
+
+</details>
+
+<details><summary>held-out, seed 164164 (labelled <code>held-out</code>)</summary>
+
+| Set | Tier | Valid | Failing rows | Bay time s | Check wall s | Generator wall s |
+|---|---|---|---|---|---|---|
+| `rh_000` | loose | 1 | 0 | 472.7 | 181.4 | 0.0 |
+| `rh_001` | loose | 1 | 0 | 472.7 | 182.1 | 0.0 |
+| `rh_002` | loose | 1 | 0 | 472.7 | 164.5 | 0.0 |
+| `rh_003` | nominal | 0 | - | - | - | 258.8 |
+| `rh_004` | nominal | 0 | - | - | - | 0.0 |
+| `rh_005` | nominal | 1 | 0 | 523.7 | 160.6 | 160.6 |
+| `rh_006` | nominal | 0 | - | - | - | 0.0 |
+| `rh_007` | tight | 0 | - | - | - | 0.0 |
+| `rh_008` | tight | 0 | - | - | - | 0.0 |
+| `rh_009` | tight | 0 | - | - | - | 0.0 |
+
+</details>
+
 ## Score (run 156, checker `b9927f6` clean build, 4 cores)
 
 ```
