@@ -2,6 +2,8 @@ load("@rules_cc//cc:cc_binary.bzl", "cc_binary")
 load("@rules_cc//cc:cc_library.bzl", "cc_library")
 load("@rules_cc//cc:cc_test.bzl", "cc_test")
 load("//bazel:check_report.bzl", "check_report")
+load("@sba_weekly//:weekly.bzl", "WEEKLY_TAGS")
+load("//bazel:test_of.bzl", "cc_test_of")
 
 # The arm used until the KUKA model exists: MuJoCo Menagerie's UR10e, fetched
 # as the external repository @menagerie_ur10e (declared in MODULE.bazel).
@@ -79,7 +81,29 @@ ONE_POSTURE_LAYOUTS = [
     "rover_cell_v5_c16",
 ]
 
-CHECK_REPORT_FILES = [":check_report_" + n for n in ONE_POSTURE_LAYOUTS]
+# Run 177: the reports a push's tests read are v1 to v5's. The others are of
+# layouts kept for comparison (two module arms, a bay of 8 or 10 modules,
+# v5 moved for C16):
+# their rules are tagged "manual" on a push (WEEKLY_TAGS, bazel/weekly.bzl),
+# so a change to the checker does not remake them there (about 1200 s of
+# CPU), and the weekly targets read them: scorecard_weekly_test and
+# check_report_file_weekly_test.
+WEEKLY_ONE_POSTURE_LAYOUTS = [
+    "rover_cell_v2_ma2",
+    "rover_cell_v2_ma2_follow",
+    "rover_cell_v2_ma2_pin3",
+    "rover_cell_v4_m8",
+    "rover_cell_v4_m10",
+    "rover_cell_v5_c16",
+]
+
+CHECK_REPORT_FILES = [
+    ":check_report_" + n
+    for n in ONE_POSTURE_LAYOUTS
+    if n not in WEEKLY_ONE_POSTURE_LAYOUTS
+]
+
+ALL_CHECK_REPORT_FILES = [":check_report_" + n for n in ONE_POSTURE_LAYOUTS]
 
 CHECK_REPORT_ENV = {"CHECK_REPORT_DIR": "layout/check_reports"}
 
@@ -259,14 +283,21 @@ cc_binary(
 # eternal's timeout since run 154: on the rover layouts the whole check of the
 # chosen layout and OnePosturePerModule each ran past large's 900 s in a
 # shard of four.
-cc_test(
-    name = "layout_check_test",
+# Run 177: ReferenceReport and ChosenLayoutPasses read v1's and the chosen
+# layout's reports from their check_report files (225 and 276 s before, the
+# check computed in the test; CheckReportFile.ReadBackEqualsWhatTheCheckerComputes
+# holds the file to the checker), and the checker on bays of 8 and 10 modules
+# (BayCount.CheckerPointsAndSteps/0 and /2, 27 s each) runs in the weekly
+# layout_check_weekly_test; 9 modules is checked on every push.
+LAYOUT_CHECK_TEST = dict(
     size = "large",
     timeout = "eternal",
-    shard_count = 8,
     srcs = ["layout_check_test.cc"],
-    data = LAYOUT_FILES + LAYOUT_MODEL_FILES,
-    env = LAYOUT_ENV,
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + [
+        ":check_report_rover_cell_v1",
+        ":check_report_rover_cell_v5",
+    ],
+    env = LAYOUT_ENV | CHECK_REPORT_ENV,
     deps = [
         "//bay:bay_hardware",
         "@nlohmann_json//:json",
@@ -275,11 +306,29 @@ cc_test(
         ":layout",
         ":layout_check",
         ":layout_model",
+        ":layout_plan",
         "@eigen",
         "@googletest//:gtest_main",
         "@mujoco",
         "//core:mj_handles",
     ],
+)
+
+LAYOUT_CHECK_WEEKLY = "EightNineTen/BayCount.CheckerPointsAndSteps/0:EightNineTen/BayCount.CheckerPointsAndSteps/2"
+
+cc_test_of(
+    name = "layout_check_test",
+    args = ["--gtest_filter=-" + LAYOUT_CHECK_WEEKLY],
+    shard_count = 4,
+    common = LAYOUT_CHECK_TEST,
+)
+
+#   bazel test --config=opt //layout:layout_check_weekly_test
+cc_test_of(
+    name = "layout_check_weekly_test",
+    args = ["--gtest_filter=" + LAYOUT_CHECK_WEEKLY],
+    tags = WEEKLY_TAGS,
+    common = LAYOUT_CHECK_TEST,
 )
 
 # The ways rows with the infeed and outfeed units measured, the tube at rest,
@@ -489,28 +538,8 @@ cc_test(
 # each three-bay plan. In run 060's full suite at three jobs the shards took
 # 100.1, 86.4, 74.3 and 92.0 s (15, 15, 14 and 14 of its 58 cases), the
 # slowest 100.1 s of 900 s (about 180 s on CI at 1.8x).
-cc_test(
-    name = "plan_replay_test",
+PLAN_REPLAY_TEST = dict(
     size = "large",
-    # layout/retreat_legs_test.cc: a layout's retreat_legs (run 036);
-    # layout/path_tries_test.cc: a layout's path_tries (run 042);
-    # layout/layout_margins_test.cc: v19's track ends, carriage gaps and
-    # torque by bay (run 051), about 7 s;
-    # layout/layout_critical_test.cc: the critical chains of a small plan and
-    # of the infeed layout's (run 055);
-    # layout/swage_after_pins_test.cc: two pin arms swage one module
-    # (swage_after_pins, run 070);
-    # layout/borrowed_last_test.cc: an arm's borrowed hole steps after its own
-    # modules (borrowed_last, run 072), about 80 s.
-    srcs = [
-        "borrowed_last_test.cc",
-        "layout_critical_test.cc",
-        "layout_margins_test.cc",
-        "path_tries_test.cc",
-        "plan_replay_test.cc",
-        "retreat_legs_test.cc",
-        "swage_after_pins_test.cc",
-    ],
     # The rover layouts' checker reports, made once by their check_report
     # rules below (one_posture_per_module: minutes each).
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + [
@@ -524,7 +553,6 @@ cc_test(
         "CHECK_REPORT_DIR": "layout/check_reports",
         "PLAN_DIR": "rover_cell/plans",
     },
-    shard_count = 4,
     deps = [
         "//bay:bay_hardware",
         ":layout",
@@ -537,6 +565,53 @@ cc_test(
     ],
 )
 
+# Run 177: the verifier over rover_cell_v2's three bays (40 s) is a repeat of
+# ThreeBaysOfRoverCellV5PassTheVerifier on a superseded layout and runs in
+# the weekly plan_replay_weekly_test.
+PLAN_REPLAY_WEEKLY = "Rover.ThreeBaysOfRoverCellV2PassTheVerifier"
+
+cc_test_of(
+    name = "plan_replay_test",
+    # layout/retreat_legs_test.cc: a layout's retreat_legs (run 036);
+    # layout/path_tries_test.cc: a layout's path_tries (run 042);
+    # layout/layout_margins_test.cc: v19's track ends, carriage gaps and
+    # torque by bay (run 051), about 7 s;
+    # layout/swage_after_pins_test.cc: two pin arms swage one module
+    # (swage_after_pins, run 070);
+    # layout/borrowed_last_test.cc: an arm's borrowed hole steps after its own
+    # modules (borrowed_last, run 072); its verify left in run 177.
+    srcs = [
+        "borrowed_last_test.cc",
+        "layout_margins_test.cc",
+        "path_tries_test.cc",
+        "plan_replay_test.cc",
+        "retreat_legs_test.cc",
+        "swage_after_pins_test.cc",
+    ],
+    args = ["--gtest_filter=-" + PLAN_REPLAY_WEEKLY],
+    shard_count = 3,
+    common = PLAN_REPLAY_TEST,
+)
+
+#   bazel test --config=opt //layout:plan_replay_weekly_test
+cc_test_of(
+    name = "plan_replay_weekly_test",
+    srcs = ["plan_replay_test.cc"],
+    args = ["--gtest_filter=" + PLAN_REPLAY_WEEKLY],
+    tags = WEEKLY_TAGS,
+    common = PLAN_REPLAY_TEST,
+)
+
+# layout/layout_critical_test.cc: the critical chains of a small plan and of
+# the chosen layout's (run 055), out of plan_replay_test since run 177 and
+# one shard, so that its cases plan the chosen layout once (about 190 s when
+# they were spread over plan_replay_test's four shards).
+cc_test_of(
+    name = "layout_critical_test",
+    srcs = ["layout_critical_test.cc"],
+    common = PLAN_REPLAY_TEST,
+)
+
 [check_report(
     name = "check_report_" + n,
     visibility = [
@@ -545,6 +620,7 @@ cc_test(
     layout = "//rover_cell:layouts/%s.json" % n,
     layout_name = n,
     models = LAYOUT_MODEL_FILES + ["//interfaces:rover_envelope_105_portal.json"],
+    tags = WEEKLY_TAGS if n in WEEKLY_ONE_POSTURE_LAYOUTS else [],
     tool = ":check_layout",
     ur10e = UR10E,
 ) for n in ONE_POSTURE_LAYOUTS]
@@ -555,8 +631,10 @@ cc_test(
 # by every VerifyPlan.
 #   bazel test --config=opt //layout:plan_replay_committed_test
 # Size large: 146 s on the engineer's machine (run 022), about 268 s on CI at 1.84x, more than two thirds of medium's 300 s.
-cc_test(
-    name = "plan_replay_committed_test",
+# Run 177: the clearance between the samples is probed over the middle bay
+# on every push and over the whole plan (348.5 s) in the weekly
+# plan_replay_committed_weekly_test.
+PLAN_REPLAY_COMMITTED_TEST = dict(
     size = "large",
     srcs = ["plan_replay_committed_test.cc"],
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + CHECK_REPORT_FILES,
@@ -570,6 +648,22 @@ cc_test(
     ],
 )
 
+PLAN_REPLAY_COMMITTED_WEEKLY = "Committed.HoldsItsClearanceBetweenItsSamples"
+
+cc_test_of(
+    name = "plan_replay_committed_test",
+    args = ["--gtest_filter=-" + PLAN_REPLAY_COMMITTED_WEEKLY],
+    common = PLAN_REPLAY_COMMITTED_TEST,
+)
+
+#   bazel test --config=opt //layout:plan_replay_committed_weekly_test
+cc_test_of(
+    name = "plan_replay_committed_weekly_test",
+    args = ["--gtest_filter=" + PLAN_REPLAY_COMMITTED_WEEKLY],
+    tags = WEEKLY_TAGS,
+    common = PLAN_REPLAY_COMMITTED_TEST,
+)
+
 # The committed plans of the two-rack cell, v11's, the balanced
 # layout's (v12) and the balanced layout's with its order of work (v13), a
 # bay built in stages (layout/layout_plan_stages.h): verified
@@ -581,16 +675,17 @@ cc_test(
 # 160.3 s after, the shard that computes v12's report once to compare it with
 # its file (about 295 s on CI at 1.84x), so the size is large again, 900 s.
 #   bazel test --config=opt //layout:plan_replay_staged_test
-cc_test(
-    name = "plan_replay_staged_test",
+# Run 177: the schedule's four pieces are verified for the chosen layout,
+# rover_cell_v5, on every push, and for v2, v3 and v4 (about 180 s) in the
+# weekly plan_replay_staged_weekly_test, which also reads the weekly-only
+# layouts' report files (EveryOnePostureLayoutHasItsFile; a push's target
+# leaves out the ones WEEKLY_CHECK_REPORTS names).
+PLAN_REPLAY_STAGED_TEST = dict(
     size = "large",
     srcs = [
         "check_report_file_test.cc",
         "plan_replay_staged_test.cc",
     ],
-    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + CHECK_REPORT_FILES,
-    env = LAYOUT_ENV | CHECK_REPORT_ENV | {"PLAN_DIR": "rover_cell/plans"},
-    shard_count = 4,
     deps = [
         ":layout",
         ":layout_check",
@@ -598,6 +693,36 @@ cc_test(
         ":layout_plan",
         "@googletest//:gtest_main",
     ],
+)
+
+PLAN_REPLAY_STAGED_WEEKLY = ":".join([
+    "Pieces/Schedule.PassesTheVerifier/RoverCell%s_*" % v
+    for v in ["V2", "V3", "V4"]
+] + ["CheckReportFile.EveryOnePostureLayoutHasItsFile"])
+
+cc_test_of(
+    name = "plan_replay_staged_test",
+    args = ["--gtest_filter=-" + ":".join([
+        "Pieces/Schedule.PassesTheVerifier/RoverCell%s_*" % v
+        for v in ["V2", "V3", "V4"]
+    ])],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + CHECK_REPORT_FILES,
+    env = LAYOUT_ENV | CHECK_REPORT_ENV | {
+        "PLAN_DIR": "rover_cell/plans",
+        "WEEKLY_CHECK_REPORTS": " ".join(WEEKLY_ONE_POSTURE_LAYOUTS),
+    },
+    shard_count = 3,
+    common = PLAN_REPLAY_STAGED_TEST,
+)
+
+#   bazel test --config=opt //layout:plan_replay_staged_weekly_test
+cc_test_of(
+    name = "plan_replay_staged_weekly_test",
+    args = ["--gtest_filter=" + PLAN_REPLAY_STAGED_WEEKLY],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + ALL_CHECK_REPORT_FILES,
+    env = LAYOUT_ENV | CHECK_REPORT_ENV | {"PLAN_DIR": "rover_cell/plans"},
+    tags = WEEKLY_TAGS,
+    common = PLAN_REPLAY_STAGED_TEST,
 )
 
 # Bays planned back to back (layout/layout_bays.h, in //layout:layout_plan): the
@@ -672,17 +797,20 @@ cc_binary(
 # The one-posture layouts' checker reports are read from CHECK_REPORT_FILES
 # (run 039): the slowest shard took 452.2 s before and 61.7 s after, about
 # 114 s on CI at 1.84x.
-cc_test(
-    name = "scorecard_test",
+# Run 177: one shard, so that each layout's card is computed once in the
+# process (Compute's cache; over three shards v4's was computed in two), and
+# the committed cards of rover_cell_v1, v2 (the layouts before v3, v4 and v5)
+# and v4_m8 (whose checker report is made only in the weekly run) are held to
+# the program in the weekly scorecard_weekly_test; v3's, v4's and v5's on
+# every push. 587 s summed before, the slowest test 168 s.
+SCORECARD_TEST = dict(
     size = "large",
     srcs = ["scorecard_test.cc"],
-    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + SCORE_FILES + PHYSICS_FILES + CHECK_REPORT_FILES,
     env = LAYOUT_ENV | CHECK_REPORT_ENV | {
         "PLAN_DIR": "rover_cell/plans",
         "SCORES_DIR": "rover_cell/scores",
         "PHYSICS_DIR": "rover_cell/physics",
     },
-    shard_count = 3,
     deps = [
         ":layout",
         ":layout_model",
@@ -691,6 +819,27 @@ cc_test(
         ":scorecard",
         "@googletest//:gtest_main",
     ],
+)
+
+SCORECARD_WEEKLY = ":".join([
+    "EveryPlan/CommittedFile.IsWhatTheProgramComputes/" + n
+    for n in ["rover_cell_v1", "rover_cell_v2", "rover_cell_v4_m8"]
+])
+
+cc_test_of(
+    name = "scorecard_test",
+    args = ["--gtest_filter=-" + SCORECARD_WEEKLY],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + SCORE_FILES + PHYSICS_FILES + CHECK_REPORT_FILES,
+    common = SCORECARD_TEST,
+)
+
+#   bazel test --config=opt //layout:scorecard_weekly_test
+cc_test_of(
+    name = "scorecard_weekly_test",
+    args = ["--gtest_filter=" + SCORECARD_WEEKLY],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + SCORE_FILES + PHYSICS_FILES + ALL_CHECK_REPORT_FILES,
+    tags = WEEKLY_TAGS,
+    common = SCORECARD_TEST,
 )
 
 # The program itself: exit codes, the rows it prints, --json and --all.

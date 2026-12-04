@@ -65,14 +65,12 @@ LAYOUT_ENV = {
 ONE_POSTURE_LAYOUTS = [
     "rover_cell_v1",
     "rover_cell_v2",
-    "rover_cell_v2_ma2",
     "rover_cell_v3",
-    "rover_cell_v2_ma2_follow",
-    "rover_cell_v2_ma2_pin3",
     "rover_cell_v4",
-    "rover_cell_v4_m8",
-    "rover_cell_v4_m10",
 ]
+# (Run 177: the layouts kept for comparison, v2_ma2*, v4_m8 and v4_m10, are
+# left out: physics_record_test reads v4's report, and their reports are made
+# only in the weekly run, layout/BUILD.bazel's WEEKLY_ONE_POSTURE_LAYOUTS.)
 
 CHECK_REPORT_FILES = ["//layout:check_report_" + n for n in ONE_POSTURE_LAYOUTS]
 
@@ -139,15 +137,20 @@ cc_test(
     name = "physics_run_test",
     size = "large",
     timeout = "eternal",
-    shard_count = 3,
+    shard_count = 2,
     srcs = ["physics_run_test.cc"],
-    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + PHYSICS_FILES,
-    env = LAYOUT_ENV | {
+    # The chosen layout's checker report is read from its check_report rule's
+    # file (run 177), not computed again in every shard.
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + PHYSICS_FILES + [
+        "//layout:check_report_rover_cell_v5",
+    ],
+    env = LAYOUT_ENV | CHECK_REPORT_ENV | {
         "PLAN_DIR": "rover_cell/plans",
         "PHYSICS_DIR": "rover_cell/physics",
     },
     deps = [
         "//layout:layout",
+        "//layout:layout_check",
         "//layout:layout_model",
         "//layout:layout_plan",
         ":physics_record",

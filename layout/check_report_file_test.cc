@@ -8,6 +8,7 @@
 // //layout:plan_replay_staged_test, whose data has the files (a cc_test of its own
 // would add targets that list googletest).
 
+#include <algorithm>
 #include <array>
 #include <cmath>
 #include <cstdlib>
@@ -238,7 +239,17 @@ TEST(CheckReportFile, AReportOfAnotherVersionOrLayoutIsRefused) {
   EXPECT_NE(why.find("another version"), std::string::npos) << why;
 }
 
+// WEEKLY_CHECK_REPORTS names, space-separated, the layouts whose reports are
+// made only in the weekly run (layout/BUILD.bazel, WEEKLY_ONE_POSTURE_LAYOUTS;
+// run 177): a push's target does not have their files, so it leaves them out
+// here, and the weekly target, without the variable, reads every file.
 TEST(CheckReportFile, EveryOnePostureLayoutHasItsFile) {
+  std::vector<std::string> weekly;
+  {
+    const char* env = std::getenv("WEEKLY_CHECK_REPORTS");
+    std::istringstream words(env != nullptr ? env : "");
+    for (std::string w; words >> w;) weekly.push_back(w);
+  }
   int one_posture = 0;
   for (const std::string& name : ListLayouts(LayoutDir())) {
     std::string why;
@@ -246,6 +257,7 @@ TEST(CheckReportFile, EveryOnePostureLayoutHasItsFile) {
     ASSERT_TRUE(layout.has_value()) << name << ": " << why;
     if (!HasOnePosturePerModule(*layout)) continue;
     ++one_posture;
+    if (std::find(weekly.begin(), weekly.end(), name) != weekly.end()) continue;
     const std::optional<CheckReport> r = ReadCheckReportFile(
         ReportDir() + "/" + name + ".json", name, Sha256OfFile(PathOf(name)), &why);
     EXPECT_TRUE(r.has_value()) << name << ": " << why
