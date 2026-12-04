@@ -273,6 +273,18 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
   cs.standoff = settings.standoff;
   cs.settle_window = settings.settle_window < 0 ? 0.5 / settings.shaper_modes.across_hz : settings.settle_window;
   cs.slide_accel = settings.slide_accel;
+  cs.surge_gain = settings.surge_gain;
+  cs.surge_hp = settings.surge_hp;
+  cs.surge_lp = settings.surge_lp;
+  cs.seat_gap = settings.seat_gap;
+  cs.seat_hold = settings.seat_hold;
+  cs.window_average = settings.window_average;
+  cs.grouped_moves = settings.grouped_moves;
+  cs.settle_window_z = settings.settle_window_z < 0
+                           ? 0.5 / std::min(settings.shaper_modes.along_hz, settings.shaper_modes.overhang_hz)
+                           : settings.settle_window_z;
+  cs.seat_band = settings.seat_band;
+  cs.gap_gain = settings.gap_gain;
   cs.slide_decel = settings.slide_decel;
   cs.slide_period = settings.slide_period < 0 ? 1.0 / settings.shaper_modes.along_hz : settings.slide_period;
   PlacementController controller(cs);
@@ -288,6 +300,7 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
   const int j_pitch = Id(m, mjOBJ_JOINT, "tyre_pitch");
   const double joint_height = SitePos(d, s_end).z;
   bool released_unloaded = true;
+  double trace_axial = 0;  // the last net axial joint force, for the trace
   JointState at_fastening;
   // The gates' state kAfterRelease after release (run 119: the latch's runs
   // go on to kLatchHold after it).
@@ -419,6 +432,7 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
       std::fprintf(stderr, " est %.0f", controller.insert_force());
       std::fprintf(stderr, " ctrl %.4f %.4f %.4f | sh %.4f %.4f %.4f pp %.5f far %.4f\n", ctrl[0], ctrl[2], ctrl[4], sh.x, sh.y, sh.z, d->qpos[m->jnt_qposadr[Id(m, mjOBJ_JOINT, "tyre_pitch")]],
                    SitePos(d, s_far).z - SitePos(d, s_seat).z);
+      std::fprintf(stderr, "  axial %.0f N\n", trace_axial);
       if (settings.latch)
         std::fprintf(stderr, "  latch z %.3f mm in_hole %d axial %.0f N lateral %.0f N offset %.3f mm depth %.3f mm\n",
                      1e3 * latch.depression(), latch.in_hole() ? 1 : 0, latch.axial(), latch.lateral(),
@@ -529,6 +543,7 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
         }
       }
     }
+    trace_axial = net_axial;
     if (settings.trace && std::abs(net_axial) > 1000) {
       const Mat3 re = SiteRot(d, s_end);
       const Vec3 sh = Transpose(re) * (SitePos(d, s_shoulder) - SitePos(d, s_end));

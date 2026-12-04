@@ -119,6 +119,25 @@ struct RunSettings {
   double slide_accel = DriveAccel(), slide_decel = DriveAccel();
   double slide_period = -1;  // s
   double entry_sway = kEntrySway;  // m at the bay's ends, task 146
+  // Task 178 (placement_control.h; each chosen over draws at 150, 300 and
+  // 500 kN/m, none of them reads the tyres' stiffness): the surge damper on
+  // the drive (surge_gain s; 0 is 146-r5's drive), the seat by the camera
+  // (seat_gap: P6 ends with the rim 0.10-0.15 mm short of the shoulder, P7
+  // and P8 hold that gap; 0 is 146-r5's stall at 300 N and kSeatHold on the
+  // load cell), the load cell's back-off from P7 at seat_hold (0 N: each
+  // 100 N of hold added about 100 N to the axial peak in P7.2 at 500 kN/m),
+  // and P4 and P5 sensing the settle window's mean (window_average).
+  // grouped_moves (not the default): P2's and P5's moves on one trapezoid per
+  // group of actuators and P3's two windows: P3 at 300 kN/m 0.996 -> 0.566 s
+  // at zero errors, but P6 slower (1.56 -> 1.88 s) and P3 4.68 s in draw 2 at
+  // 150 kN/m (the masts' and the drive's moves after the side-shifts' end ring
+  // the rover's roll, which no shaper of theirs cancels).
+  double surge_gain = 0.02, surge_hp = 0.5, surge_lp = 0.01;
+  double seat_gap = 0.0001, seat_band = 0.00005, gap_gain = 5.0;
+  double seat_hold = 0.0;
+  bool window_average = true;
+  bool grouped_moves = false;
+  double settle_window_z = -1;  // s; < 0: half a period of the slower of the along and the overhangs' modes
   bool trace = false;  // print a line of state every 50 ms to stderr
   std::string frames;  // when set, a CSV of points in the side view every 40 ms to this file
 };

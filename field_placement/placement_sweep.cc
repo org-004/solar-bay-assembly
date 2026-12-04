@@ -573,6 +573,16 @@ int main(int argc, char** argv) {
     else if (a == "--slide-decel" && more) rs.slide_decel = RealArg(args[++i]);
     else if (a == "--slide-period" && more) rs.slide_period = RealArg(args[++i]);
     else if (a == "--frames" && more) rs.frames = args[++i];
+    else if (a == "--surge-gain" && more) rs.surge_gain = RealArg(args[++i]);
+    else if (a == "--surge-hp" && more) rs.surge_hp = RealArg(args[++i]);
+    else if (a == "--surge-lp" && more) rs.surge_lp = RealArg(args[++i]);
+    else if (a == "--window-average") rs.window_average = true;
+    else if (a == "--grouped") rs.grouped_moves = true;
+    else if (a == "--settle-window-z" && more) rs.settle_window_z = RealArg(args[++i]);
+    else if (a == "--seat-hold" && more) rs.seat_hold = RealArg(args[++i]);
+    else if (a == "--seat-gap" && more) rs.seat_gap = RealArg(args[++i]) / 1e3;
+    else if (a == "--seat-band" && more) rs.seat_band = RealArg(args[++i]) / 1e3;
+    else if (a == "--gap-gain" && more) rs.gap_gain = RealArg(args[++i]);
     else if (a == "--tyre-k" && more) {  // task 146: kN/m per wheel; zeta and shapers follow (128)
       rs.model.tyre_stiffness = RealArg(args[++i]) * 1e3;
       rs.model.tyre_zeta = fp::TyreZetaFor(rs.model.tyre_stiffness);
