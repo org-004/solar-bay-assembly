@@ -906,7 +906,6 @@ cc_library(
     name = "layout_plan",
     srcs = [
         "src/layout_bays.cc",
-        "src/layout_clear_out.cc",
         "src/layout_plan.cc",
         "src/layout_plan_file.cc",
         "src/layout_plan_stages.cc",
@@ -916,7 +915,6 @@ cc_library(
     ],
     hdrs = [
         "src/layout_bays.h",
-        "src/layout_clear_out.h",
         "src/layout_plan.h",
         "src/layout_plan_data.h",
         "src/layout_plan_stages.h",
@@ -1022,8 +1020,7 @@ cc_test(
     # tests/swage_after_pins_test.cc: two pin arms swage one module
     # (swage_after_pins, run 070);
     # tests/borrowed_last_test.cc: an arm's borrowed hole steps after its own
-    # modules (borrowed_last, run 072) or after its n-th own module
-    # (borrowed_after, run 073), about 80 s.
+    # modules (borrowed_last, run 072), about 80 s.
     srcs = [
         "tests/borrowed_last_test.cc",
         "tests/layout_critical_test.cc",

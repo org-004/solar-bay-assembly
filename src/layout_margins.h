@@ -75,7 +75,7 @@ struct BayTorque {
   int bay = 0;
   int moves = 0;
   int over_one = 0;
-  int over_scale = 0;      // Over the layout's torque_limit_scale (1.0 without it).
+  int over_scale = 0;      // Over `scale` (TorqueByBay).
   TorqueDemand worst;      // Of the bay's worst move.
   int worst_step = 0;
 };

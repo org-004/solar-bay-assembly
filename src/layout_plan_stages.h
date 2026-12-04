@@ -33,9 +33,8 @@
 //     measure it against the tube where it is on its way.
 //   - the ways: tube_in brings the tube to the first stage's place; release
 //     and bay_out are after the last transfer and the bay leaves from the
-//     last stage's place. Between bays the tube coming in is held apart from
-//     the bay going out (src/layout_bays.h, TubePassesBay) with each at its
-//     place.
+//     last stage's place. Between bays the next tube comes in once the bay
+//     has gone out (src/layout_bays.h).
 //   - the first module take of each stage starts after the stage's last
 //     strap bolt (the plain rule within the stage), unless the layout's
 //     order has modules_start "after_their_rails": then each take waits

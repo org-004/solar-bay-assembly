@@ -17,7 +17,6 @@
 #include <utility>
 
 #include "src/layout_bays.h"
-#include "src/layout_clear_out.h"
 #include "src/layout_plan_stages.h"
 #include "src/layout_rail_magazine.h"
 #include "src/layout_rover.h"
@@ -216,7 +215,7 @@ Config ConfigAt(const Segment& segment, const ArmMotion& motion,
   if (segment.kind == "move") {
     const std::optional<Trajectory> traj = TrajectoryOf(segment.path, motion, f);
     if (!traj) return t >= segment.t1 ? segment.path.back() : segment.path.front();
-    return ToConfig(traj->At(std::max(0.0, t - segment.t0) / segment.time_scale).position);
+    return ToConfig(traj->At(std::max(0.0, t - segment.t0)).position);
   }
   if (segment.kind == "approach" || segment.kind == "retreat") {
     const double span = segment.t1 - segment.t0;
@@ -257,7 +256,7 @@ Config ConfigOn(const Segment& segment, const ArmMotion& motion,
     if (trajectory == nullptr) {
       return t >= segment.t1 ? segment.path.back() : segment.path.front();
     }
-    return ToConfig(trajectory->At(std::max(0.0, t - segment.t0) / segment.time_scale).position);
+    return ToConfig(trajectory->At(std::max(0.0, t - segment.t0)).position);
   }
   return ConfigAt(segment, motion, f, t);
 }
@@ -704,17 +703,6 @@ class Verifier {
       }
     }
     for (int i = 0; i < scene_.ArmCount(); ++i) CheckArm(i);
-    if (L_.bay_out_when_clear) {
-      for (int b = 0; b < bays_; ++b) ClearOut(b);
-    }
-    // Run 053: where the ways do not share their zone, the next tube may come
-    // in while the bay before goes out and an arm still finishes its work.
-    if (!WaysShareZone(L_)) {
-      for (int b = 1; b < bays_; ++b) TubeComingIn(b);
-    }
-    // Run 059: with first_bay_early an arm may do an early step through bay
-    // 0's tube_in, held apart from the tube so.
-    if (L_.first_bay_early) TubeComingIn(0);
     StepsAndPhases();
     for (int b = 0; b < bays_; ++b) Order(b);
     for (const std::string& f : BetweenBays(scene_, plan_, report_, o_.time_tolerance_s,
@@ -741,99 +729,6 @@ class Verifier {
     auto it = events_[bay].find(kind);
     return it == events_[bay].end() ? nullptr : it->second;
   }
-  // bay_out_when_clear (src/layout_clear_out.h): through bay b's bay_out
-  // every arm that does not stand at its wait pose stays clearance_m (less
-  // the tolerance) from the bay on its way, sampled as the planner samples.
-  void ClearOut(int b) {
-    const BayEvent* out = Event(b, "bay_out");
-    if (out == nullptr || !(f_.sample_s > 0.0)) return;
-    double cached_t = -1.0;
-    WorldAt w;
-    auto at = [&](int i, double t) {
-      if (t != cached_t) {
-        w = player_.At(t);
-        cached_t = t;
-      }
-      ArmInstant x;
-      if (i >= static_cast<int>(w.arms.size())) {
-        x.at_wait = true;
-        return x;
-      }
-      const ArmAt& a = w.arms[i];
-      const SceneArm& sa = scene_.arm(i);
-      x.config = a.config;
-      x.tool = a.tool;
-      x.held = a.held;
-      bool still = a.kind == "wait" && std::abs(a.config[6] - sa.wait_track) <= 1e-6;
-      for (int j = 0; j < 6; ++j) still = still && std::abs(a.config[j] - sa.wait[j]) <= 1e-6;
-      x.at_wait = still;
-      return x;
-    };
-    DataPtr d = scene_.MakeData();
-    const ArmsPassing p =
-        ArmsPassBay(scene_, d.get(), out->t0, out->t1 - out->t0, out->t1, f_.sample_s,
-                    f_.clearance_m - o_.tolerance_m, at, false, kSceneFar);
-    r_->bay_out_least_m = std::min(r_->bay_out_least_m, p.least_m);
-    if (!p.clear) {
-      Fault(Of(b) + Fmt("bay_out (%.3f to %.3f s) starts while an arm is too close: %s, below "
-                        "%.4f m",
-                        out->t0, out->t1, ArmsPassingText(scene_, p).c_str(), f_.clearance_m));
-    }
-  }
-
-  // Run 053 (R3), where the ways do not share their zone: through bay b's
-  // tube_in every arm that does not stand at its wait pose (an arm still
-  // ending its work of bay b-1 while bay b-1 goes out, or an early step,
-  // R10) stays clearance_m (less the tolerance) from the tube coming in,
-  // where it is on its way, sampled as TubePassesBay samples: from the
-  // tube_in's start in steps of sample_s and at the plan clock's k sample_s.
-  // An arm at its wait pose is the checker's ways rows' to hold apart.
-  void TubeComingIn(int b) {
-    const BayEvent* in = Event(b, "tube_in");
-    if (in == nullptr || !(f_.sample_s > 0.0) || !(in->t1 > in->t0)) return;
-    std::vector<double> times;
-    for (int k = 0; in->t0 + k * f_.sample_s < in->t1; ++k) times.push_back(in->t0 + k * f_.sample_s);
-    for (long k = static_cast<long>(std::ceil(in->t0 / f_.sample_s)); k * f_.sample_s < in->t1;
-         ++k) {
-      times.push_back(static_cast<double>(k) * f_.sample_s);
-    }
-    std::sort(times.begin(), times.end());
-    const double limit = f_.clearance_m - o_.tolerance_m;
-    const mjModel& m = scene_.model();
-    DataPtr d = scene_.MakeData();
-    std::map<std::tuple<int, std::string, std::string>, std::vector<MovingGeom>> sets;
-    for (double t : times) {
-      const WorldAt w = player_.At(t);
-      const double u = WayFraction(in->t0, in->t1 - in->t0, t);
-      for (int i = 0; i < scene_.ArmCount() && i < static_cast<int>(w.arms.size()); ++i) {
-        const ArmAt& a = w.arms[i];
-        const SceneArm& sa = scene_.arm(i);
-        bool still = a.kind == "wait" && std::abs(a.config[6] - sa.wait_track) <= 1e-6;
-        for (int j = 0; j < 6; ++j) still = still && std::abs(a.config[j] - sa.wait[j]) <= 1e-6;
-        if (still) continue;
-        ArmPose p;
-        for (int j = 0; j < 6; ++j) p.q[j] = a.config[j];
-        p.track = a.config[6];
-        scene_.SetPose(d.get(), i, p);
-        mj_kinematics(&m, d.get());
-        auto key = std::make_tuple(i, a.tool, a.held);
-        auto it = sets.find(key);
-        if (it == sets.end()) it = sets.emplace(key, scene_.Moving(i, a.tool, a.held)).first;
-        const Nearest n = AgainstTheTubeComingIn(scene_, d.get(), it->second, u, kSceneFar);
-        r_->tube_in_least_m = std::min(r_->tube_in_least_m, n.distance);
-        if (n.distance < limit) {
-          Fault(Of(b) + Fmt("arm %s at %.2f s, its %s of %s, is too close to the tube coming in "
-                            "(tube_in %.3f to %.3f s): %s to %s at %.4f m, below %.4f m",
-                            Arm(i).c_str(), t, a.kind.c_str(),
-                            StepName(Step(a.step), a.step).c_str(), in->t0, in->t1,
-                            scene_.GeomName(n.moving).c_str(),
-                            scene_.GeomName(n.obstacle).c_str(), n.distance, f_.clearance_m));
-          return;
-        }
-      }
-    }
-  }
-
   // "" for a plan of one bay, so that its faults read as they always have.
   std::string Of(int bay) const { return bays_ > 1 ? Fmt("bay %d: ", bay) : ""; }
 
@@ -1050,21 +945,13 @@ class Verifier {
     for (const BayEvent& e : plan_.events) {
       const std::string kind = e.kind;
       if (kind != "tube_in" && kind != "clamp" && kind != "bay_out") continue;
-      // bay_out_when_clear: ClearOut measures the arms against the bay going
-      // out in place of this rule.
-      if (kind == "bay_out" && L_.bay_out_when_clear) continue;
-      // Run 053: where the ways do not share their zone, an arm may still end
-      // its work of an earlier bay during this bay's tube_in; TubeComingIn
-      // holds it apart from the tube coming in in place of this rule.
-      const bool ending = kind == "tube_in" && e.bay > 0 && !WaysShareZone(L_);
       const bool first = kind != "clamp";
       for (const Segment& s : segs) {
         if (s.path.empty() || s.t1 <= e.t0 + tol || s.t0 >= e.t1 - tol) continue;
         // R10: in a later bay, before its clamp ends, an arm may do a step
         // that touches neither the tube nor the bay, and wait after it.
-        if (ending && BayOfStep(s.step, n_) < e.bay) continue;
         const BayStep* own = Step(s.step);
-        const bool early_bay = e.bay > 0 || L_.first_bay_early.has_value();
+        const bool early_bay = e.bay > 0;
         if (early_bay && kind != "bay_out" && own != nullptr && BayOfStep(s.step, n_) == e.bay &&
             (s.kind == "wait" || !TouchesTheBay(own->kind))) {
           continue;
@@ -1327,18 +1214,6 @@ class Verifier {
     }
   }
 
-  // A move's duration at its time scale (src/layout_torque.h): at least 1,
-  // and other than 1 only in a plan made with a torque_limit_scale.
-  double ScaledDuration(int i, const Segment& s, const ArmMotion& motion) {
-    const double d = MoveDuration(s.path, motion, f_);
-    if (!(s.time_scale >= 1.0) || (s.time_scale != 1.0 && f_.torque_limit_scale == 0.0)) {
-      Fault(Fmt("arm %s, %s: its move from %.3f s has time_scale %g, which %s",
-                Arm(i).c_str(), StepName(Step(s.step), s.step).c_str(), s.t0, s.time_scale,
-                s.time_scale < 1.0 ? "is below 1" : "a plan without torque_limit_scale cannot have"));
-    }
-    return d < 0.0 ? d : d * s.time_scale;
-  }
-
   // `last`: the arm's last step of the bay. After its last tool change an
   // arm goes back to its wait pose, so that it stands there when the bay
   // goes out: that move is the tool change's.
@@ -1367,7 +1242,7 @@ class Verifier {
       if (!s.path.empty()) {
         CheckPose(i, s, s.path.front(), *at, "starts");
         CheckPose(i, s, s.path.back(), WaitPose(i), "ends");
-        const double d = ScaledDuration(i, s, motion);
+        const double d = MoveDuration(s.path, motion, f_);
         Timing(i, s, d < 0.0 ? d : d + f_.settle_s, "its path and settle_s");
         if (d >= 0.0 && std::abs(s.planned_s - d) > o_.time_tolerance_s) {
           Fault(Fmt("arm %s, %s: its move from %.3f s says planned_s %.4f s, its path gives "
@@ -1430,7 +1305,7 @@ class Verifier {
                             : step.kind == "tool_change"      ? work
                                                               : approach;
         CheckPose(i, s, s.path.back(), to, "ends");
-        const double d = ScaledDuration(i, s, motion);
+        const double d = MoveDuration(s.path, motion, f_);
         Timing(i, s, d < 0.0 ? d : d + f_.settle_s, "its path and settle_s");
         if (d >= 0.0 && std::abs(s.planned_s - d) > o_.time_tolerance_s) {
           Fault(Fmt("arm %s, %s: its move from %.3f s says planned_s %.4f s, its path gives "
@@ -1845,20 +1720,13 @@ VerifyReport VerifyPlanWithReport(const Layout& layout, const ModelPaths& paths,
       r.faults.push_back(Fmt("the plan's figure shorten_tries is %d, not ours, %d",
                              f.shorten_tries, d.shorten_tries));
     }
-    const double torque = layout.torque_limit_scale ? *layout.torque_limit_scale : d.torque_limit_scale;
-    if (f.torque_limit_scale != torque) {
-      r.faults.push_back(Fmt("the plan's figure torque_limit_scale is %g, not ours, %g",
-                             f.torque_limit_scale, torque));
-    }
     const int tries = layout.path_tries ? *layout.path_tries : d.path_tries;
     if (f.path_tries != tries) {
       r.faults.push_back(Fmt("the plan's figure path_tries is %d, not ours, %d",
                              f.path_tries, tries));
     }
-    // The layout's plan_seed (src/layout.h), else ours.
-    const std::uint32_t seed = layout.plan_seed ? static_cast<std::uint32_t>(*layout.plan_seed) : d.seed;
-    if (f.seed != seed) {
-      r.faults.push_back(Fmt("the plan's figure seed is %u, not ours, %u", f.seed, seed));
+    if (f.seed != d.seed) {
+      r.faults.push_back(Fmt("the plan's figure seed is %u, not ours, %u", f.seed, d.seed));
     }
   }
   if (plan.layout != layout.name) {

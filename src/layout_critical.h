@@ -34,15 +34,13 @@
 //           clearance_m + plan_pad_m of it; the way is the k 0.25 s back
 //           from the start, without a break, at which one does, and the
 //           arm named is the first found at 0.25 s;
-//   hold    the rest of the wait: the torque bound's order (ScheduleSlowed
-//           places a slowed plan in its unslowed order, and a block is held
-//           to its unslowed start plus what slowed moves before it added),
-//           which the plan's times do not hold, so it is what is left.
+//   hold    the rest of the wait, which the plan's times do not explain
+//           (its text still names the torque bound's order, which is gone,
+//           so that the printed chains stay as they were).
 // The events: the release starts at the end of the bay's last block of
 // phase "modules"; the clamp follows the tube_in; a later bay's tube_in
-// starts once the holder is empty (HolderEmptyAt of the bay before's
-// bay_out; its end where the ways share their zone), later by a wait while
-// the tube may not pass the bay going out; the bay before's bay_out starts
+// starts once the bay before's bay_out has ended (one rover takes both
+// ways); the bay before's bay_out starts
 // at its release's end, later by a wait while an arm is in the bay's way.
 // The walk stops at the bay before's release (bay 0: at its tube_in), so a
 // chain runs from that release's end to its own release's end: in a later
@@ -53,9 +51,8 @@
 // moment its successor may start (a set's end of work for a need of
 // work_end, else the block's end), and the links and the waits join with
 // no gap: the chain's seconds are its span. Each link's seconds are split
-// by the kind of its segments: motion (move, approach, retreat), work, and,
-// of a move played slower by the torque bound (time_scale > 1), the
-// slowdown planned_s (1 - 1 / time_scale); a wait inside a block (none in
+// by the kind of its segments: motion (move, approach, retreat) and work
+// (slowed_s, of the torque bound that is gone, stays 0); a wait inside a block (none in
 // these plans) and the named waits count as wait. Staged plans are not
 // read.
 

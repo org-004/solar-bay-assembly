@@ -64,9 +64,8 @@ Layout ReadLayout(const Json& j) {
            {"name", "title", "summary", "small_arms_stand", "base",
             two_racks ? "two_flat_racks" : "flat_rack", "margins", "ports", "approaches", "tube", "holder",
             "arms", "pallets", "stocks", "strap_bolts_from", "tube_in", "bay_out", "work", "rail_order", "items"},
-           {"order", "staging", "retreat_legs", "approach_legs", "path_tries", "plan_seed", "torque_limit_scale",
-            "bay_out_when_clear", "first_bay_early", "next_bay_fill", "swage_after_pins", "borrowed_last",
-            "borrowed_after", "sample_s", "stowed_apart",
+           {"order", "staging", "retreat_legs", "approach_legs", "path_tries",
+            "swage_after_pins", "borrowed_last", "sample_s", "stowed_apart",
             "modules_while_bolting", "bay_modules"});
   } else {
     throw LayoutError("base", "is \"container\", \"flat_rack\", "
@@ -214,19 +213,12 @@ Layout ReadLayout(const Json& j) {
     }
     (rp == "retreat_legs" ? l.retreat_legs : l.approach_legs) = legs;
   }
-  for (const std::string k : {"path_tries", "plan_seed"}) {  // src/layout.h
-    if (!j.contains(k)) continue;
-    const int v = Integer(j.at(k), k);
-    const int most = k == "path_tries" ? kMaxPathTries : kMaxPlanSeed;
-    if (v < 2 || v > most) throw LayoutError(k, "is not an integer from 2 to " + std::to_string(most));
-    (k == "path_tries" ? l.path_tries : l.plan_seed) = v;
-  }
-  if (j.contains("torque_limit_scale")) {
-    const double scale = Number(j.at("torque_limit_scale"), "torque_limit_scale");
-    if (!(scale >= kMinTorqueLimitScale && scale <= 1.0)) {
-      throw LayoutError("torque_limit_scale", "is not a fraction in [0.5, 1]");
+  if (j.contains("path_tries")) {  // src/layout.h
+    const int v = Integer(j.at("path_tries"), "path_tries");
+    if (v < 2 || v > kMaxPathTries) {
+      throw LayoutError("path_tries", "is not an integer from 2 to " + std::to_string(kMaxPathTries));
     }
-    l.torque_limit_scale = scale;
+    l.path_tries = v;
   }
   if (j.contains("sample_s")) {  // src/layout.h
     const double sample = Number(j.at("sample_s"), "sample_s");
@@ -244,34 +236,6 @@ Layout ReadLayout(const Json& j) {
   }
   if (j.contains("modules_while_bolting")) {  // src/layout.h
     l.modules_while_bolting = Bool(j.at("modules_while_bolting"), "modules_while_bolting");
-  }
-  if (j.contains("borrowed_after")) {  // src/layout.h
-    const Json& b = j.at("borrowed_after");
-    if (!b.is_object() || b.empty()) {
-      throw LayoutError("borrowed_after", "is not an object of arm names and counts");
-    }
-    for (auto it = b.begin(); it != b.end(); ++it) {
-      const std::string key = Sub("borrowed_after", it.key().c_str());
-      if (FindArm(l, it.key()) == nullptr) throw LayoutError(key, "is not an arm of the layout");
-      const int n = Integer(it.value(), key);
-      if (n < 1 || n > l.bay_modules) {  // The bay's modules ("bay_modules").
-        throw LayoutError(key, "is not an integer from 1 to " + std::to_string(l.bay_modules));
-      }
-      l.borrowed_after[it.key()] = n;
-    }
-  }
-  if (j.contains("bay_out_when_clear")) {
-    l.bay_out_when_clear = Bool(j.at("bay_out_when_clear"), "bay_out_when_clear");
-  }
-  if (j.contains("first_bay_early")) {  // src/layout_bays.h, "first_bay_early".
-    const Json& e = j.at("first_bay_early");
-    Fields(e, "first_bay_early", {"does", "basis"});
-    (void)String(FIELD(e, "first_bay_early", "does"));
-    l.first_bay_early = String(FIELD(e, "first_bay_early", "basis"));
-  }
-  if (j.contains("next_bay_fill")) {  // src/layout_bays.h, "next_bay_fill".
-    Fields(j.at("next_bay_fill"), "next_bay_fill", {"arm", "does", "basis"});
-    l.next_bay_fill = String(FIELD(j.at("next_bay_fill"), "next_bay_fill", "arm"));
   }
   if (j.contains("order")) {
     const Json& o = j.at("order");

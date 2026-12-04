@@ -524,8 +524,8 @@ TEST_P(CommittedPlan, EachBaysEventsAreInOrder) {
       EXPECT_EQ(e->to_stage, e->from_stage + 1);
     }
   }
-  // The next tube comes in while the bay before goes out, as far as the
-  // clearances allow (src/layout_bays.h, TubePassesBay).
+  // The next tube comes in once the bay before is out: one rover takes both
+  // ways (src/layout_bays.h).
   for (int b = 0; b + 1 < c.plan.bays; ++b) {
     double out = 0.0, in = 0.0;
     for (const BayEvent& e : c.plan.events) {

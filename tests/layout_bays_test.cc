@@ -428,11 +428,8 @@ Layout LoadRover() {
 
 TEST(Rover, OneRoverTakesBothWaysSoTheNextTubeWaitsForTheBayToBeOut) {
   const Layout layout = LoadRover();
-  EXPECT_TRUE(WaysShareZone(layout));
   const Ways w = WaysOf(layout);
   ASSERT_NE(w.scene, nullptr);
-  const BayEvent out{"bay_out", 150, 300.0, 300.0 + layout.bay_out.time_s};
-  EXPECT_EQ(NextTubeStart(*w.scene, out, 0.05, layout.margins.clearance_m), out.t1);
   const std::vector<std::string> early = BetweenBays(
       *w.scene, TwoBays(layout, 100.0 + layout.bay_out.time_s - 1.0, 1000.0),
       SixSteps("rail_set"), 1e-3, 1e-4);

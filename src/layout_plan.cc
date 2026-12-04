@@ -23,11 +23,9 @@
 #include <tuple>
 
 #include "src/layout_bays.h"
-#include "src/layout_clear_out.h"
 #include "src/layout_plan_stages.h"
 #include "src/layout_rail_magazine.h"
 #include "src/layout_stages.h"
-#include "src/layout_torque.h"
 #include "src/portable_random.h"
 #include "src/rrt.h"
 
@@ -275,7 +273,6 @@ class Planner {
   void PlanOne(MoveJob& job, mjData* d, const std::vector<int>& budgets);
   void PlanNarrowed(MoveJob& job, mjData* d);
   bool Schedule();
-  bool ScheduleSlowed();
   void ResetSchedule();
   void FillPlan();
 
@@ -296,8 +293,7 @@ class Planner {
     int other_segment = -1;
     std::string my_kind;
   };
-  // Where arm `a` is at time t of its placed row; before that row starts,
-  // where the bay before's row has it (before_).
+  // Where arm `a` is at time t of its placed row.
   void StateAt(int a, double t, Config* c, std::string* tool,
                std::string* held, int* segment) const;
   Conflict Check(int a, const Block& b, double s, mjData* d);
@@ -324,9 +320,6 @@ class Planner {
   const CheckReport* given_;
   const BayClock clock_;
   const double shift_;
-  // next_bay_fill (run 075): each arm's row of the bay before on this bay's
-  // clock (BayClock::before), empty for the early arm and in bay 0.
-  std::vector<std::vector<Segment>> before_;
   PlanResult result_;
   CheckReport report_;
   std::vector<std::unique_ptr<LayoutScene>> scenes_;  // One for each stage.
@@ -337,10 +330,6 @@ class Planner {
   std::vector<int> staged_pos_;                       // Module to its place in the order.
   PlanFigures f_;
   std::vector<ArmMotion> motions_;
-  // The layout's torque_limit_scale (src/layout_torque.h): the module arm's
-  // dynamics, and its name; null without the field.
-  std::unique_ptr<ArmDynamics> dynamics_;
-  std::string torque_arm_;
   std::vector<MoveJob> moves_;
   std::vector<Block> blocks_;
   std::vector<std::vector<int>> arm_blocks_;   // Per arm, block indices.
@@ -364,14 +353,6 @@ class Planner {
   bool scheduled_ = false;
   bool prepared_ = false;
   std::int64_t schedule_queries_ = 0;
-  // The torque bound (ScheduleSlowed): each block's segments as timed
-  // before any move was slowed, whether a move was, and, when not empty,
-  // each block's place in the order of placing that Schedule follows in
-  // place of the earliest start.
-  std::vector<std::vector<Segment>> plain_segs_;
-  bool slowed_ = false;
-  std::vector<int> rank_;
-  std::vector<double> release_;  // Each block's earliest start, when not empty.
 };
 
 const SolvedPoint* FindPoint(const CheckReport& r, const std::string& kind,
@@ -723,15 +704,6 @@ bool Planner::Assemble() {
           narrow.modules.push_back(m);
         }
       }
-      // next_bay_fill (run 061): the named arm's early steps of a later bay
-      // may run while the bay before is still in the holder, all of it built.
-      if (bay_ > 0 && a == clock_.early_arm && now[a].last_wp == nullptr && !TouchesTheBay(st.kind)) {
-        for (int k = 0; k < PointCount(layout_, "rail_set"); ++k) built.rails.push_back(k);
-        built.modules.clear();
-        for (int k = 0; k < per_bay; ++k) built.modules.push_back(k);
-        std::sort(built.rails.begin(), built.rails.end());
-        built.rails.erase(std::unique(built.rails.begin(), built.rails.end()), built.rails.end());
-      }
       const size_t before = moves_.size();
       add_move(a, block, bi, approach.front(), p->item + " approach",
                BuiltInBay(built, bay_, per_bay), t);
@@ -988,40 +960,13 @@ void Planner::PlanMoves() {
     for (int i = 0; i < threads; ++i) pool.emplace_back(worker);
     for (std::thread& t : pool) t.join();
   }
-  // Into the blocks, in order; with the torque bound also as timed unslowed.
-  if (dynamics_) {
-    plain_segs_.clear();
-    for (const Block& b : blocks_) plain_segs_.push_back(b.segs);
-  }
+  // Into the blocks, in order.
   for (MoveJob& job : moves_) {
     if (!job.in_range) continue;
     result_.queries += job.queries;
     MoveRow row;
     row.step = job.step;
     row.arm = scene_->arm(job.arm).use->name;
-    // The torque bound: the module arm's move played slower until its
-    // inverse dynamics hold the fraction of every limit.
-    double time_scale = 1.0;
-    if (job.found && dynamics_ && row.arm == torque_arm_) {
-      Block& tb = blocks_[job.block];
-      const Segment& ts = tb.segs[job.segment];
-      const std::optional<Trajectory> traj = MoveTrajectory(job.path, motions_[job.arm], f_);
-      TorqueDemand demand;
-      std::string why = "the move cannot be timed";
-      time_scale = traj ? TorqueTimeScale(*dynamics_, *traj, ts.tool, ts.held,
-                                          f_.torque_limit_scale, &demand, &why)
-                        : -1.0;
-      if (time_scale < 0.0) {
-        Fault(Fmt("step %d %s: move from %s to %s: torque bound: %s", job.step, row.arm.c_str(),
-                  job.from_label.c_str(), job.to_label.c_str(), why.c_str()));
-        time_scale = 1.0;
-      } else if (time_scale > 1.0) {
-        job.planned_s = MoveDuration(job.path, motions_[job.arm], f_) * time_scale;
-        slowed_ = true;
-      }
-    }
-
-    row.time_scale = time_scale;
     row.from = job.from_label;
     row.to = job.to_label;
     row.found = job.found;
@@ -1044,7 +989,6 @@ void Planner::PlanMoves() {
     s.budget = job.budget;
     s.queries = job.queries;
     s.planned_s = job.planned_s;
-    s.time_scale = time_scale;
     s.model_s = job.model_s;
     s.seed = job.seed;
     s.built = job.built;
@@ -1056,21 +1000,6 @@ void Planner::PlanMoves() {
     for (size_t k = job.segment + 1; k < b.segs.size(); ++k) {
       b.segs[k].t0 += shift;
       b.segs[k].t1 += shift;
-    }
-    if (dynamics_) {
-      // The same move unslowed, for ScheduleSlowed's order of placing.
-      std::vector<Segment>& ps = plain_segs_[job.block];
-      Segment& p = ps[job.segment];
-      const double t0 = p.t0, t1 = p.t1;
-      p = s;
-      p.time_scale = 1.0;
-      p.planned_s = job.planned_s / time_scale;
-      p.t0 = t0;
-      p.t1 = t0 + (job.found ? p.planned_s + f_.settle_s : 0.0);
-      for (size_t k = job.segment + 1; k < ps.size(); ++k) {
-        ps[k].t0 += p.t1 - t1;
-        ps[k].t1 += p.t1 - t1;
-      }
     }
   }
 }
@@ -1102,19 +1031,6 @@ const std::vector<Obstacle>& Planner::ArmObstacles(int a,
 
 void Planner::StateAt(int a, double t, Config* c, std::string* tool,
                       std::string* held, int* segment) const {
-  // Run 075: an arm of the bay before that has not yet ended its last block
-  // there is where that bay's plan has it, not at its wait pose. Its row of
-  // this bay is a wait until then: only the early arm may start before the
-  // bay before is out, and it has no row of the bay before here.
-  if (static_cast<size_t>(a) < before_.size()) {
-    if (const Segment* g = SegmentOfTheBayBefore(before_[a], t)) {
-      *c = ConfigAt(*g, motions_[a], f_, t);
-      *tool = g->tool;
-      *held = g->held;
-      *segment = -1;
-      return;
-    }
-  }
   const std::vector<Segment>& segs = rows_[a].segments;
   if (segs.empty() || t >= state_[a].free) {
     *c = state_[a].end.config;
@@ -1141,9 +1057,6 @@ Planner::Conflict Planner::Check(int a, const Block& b, double s, mjData* d) {
   double horizon = end;
   for (int o = 0; o < n; ++o) {
     if (o != a) horizon = std::max(horizon, state_[o].free);
-    if (o != a && static_cast<size_t>(o) < before_.size() && !before_[o].empty()) {
-      horizon = std::max(horizon, before_[o].back().t1);
-    }
   }
   const ArmMotion& m = motions_[a];
   std::vector<double> times;
@@ -1283,12 +1196,6 @@ bool Planner::Schedule() {
   const int n = scene_->ArmCount();
   rows_.assign(n, {});
   state_.assign(n, {});
-  before_.assign(n, {});
-  for (const ArmPlan& row : clock_.before) {
-    for (int a = 0; a < n; ++a) {
-      if (a != clock_.early_arm && scene_->arm(a).use->name == row.name) before_[a] = row.segments;
-    }
-  }
   // The bay's first events.
   double t = 0.0;
   BayEvent tube{"tube_in", 0, 0.0, layout_.tube_in.time_s};
@@ -1324,10 +1231,8 @@ bool Planner::Schedule() {
     wseg.kind = "wait";
     wseg.step = clamp.step;
     wseg.t0 = 0.0;
-    // A later bay's early steps (R10) may start from early_from, and the
-    // arm next_bay_fill names from early_arm_from, perhaps before 0.
-    double from = clock_.early ? std::clamp(clock_.early_from, 0.0, clamp_end_) : clamp_end_;
-    if (clock_.early && a == clock_.early_arm) from = std::min(from, clock_.early_arm_from);
+    // A later bay's early steps (R10) may start from early_from.
+    const double from = clock_.early ? std::clamp(clock_.early_from, 0.0, clamp_end_) : clamp_end_;
     wseg.t1 = from;
     wseg.tool = e.tool;
     wseg.held = e.held;
@@ -1479,7 +1384,7 @@ bool Planner::Schedule() {
         can = false;
         why = "for the tube's move to stage " + scopes_[b.stage].name;
       }
-      if (b.stage > 0 && moved > r) {  // r may be below 0 (next_bay_fill).
+      if (b.stage > 0 && moved > r) {
         r = moved;
         reason = "for the tube to move to stage " + scopes_[b.stage].name;
       }
@@ -1513,10 +1418,6 @@ bool Planner::Schedule() {
           reason = "for " + scene_->arm(pb.arm).use->name + " to take its pin magazine and park";
         }
       }
-      if (!release_.empty() && release_[bi] > r) {
-        r = release_[bi];
-        reason = "to keep its place in the schedule without the torque bound";
-      }
       if (can) {
         ready.push_back({a, bi, r, reason});
       } else {
@@ -1530,12 +1431,8 @@ bool Planner::Schedule() {
       Fault("the schedule is blocked: no arm's next step may start" + waits);
       return false;
     }
-    // With a rank (ScheduleSlowed), in the order of placing it gives.
     std::stable_sort(ready.begin(), ready.end(),
-                     [this](const Candidate& x, const Candidate& y) {
-                       if (!rank_.empty()) return rank_[x.block] < rank_[y.block];
-                       return x.ready < y.ready;
-                     });
+                     [](const Candidate& x, const Candidate& y) { return x.ready < y.ready; });
     // The ready blocks are tried in order of their earliest start (ties by
     // the layout's order of arms). A block in the way of an arm that stands
     // still for good, or one that 2,000 shifts of 0.25 s do not clear, is
@@ -1654,35 +1551,6 @@ bool Planner::Schedule() {
       if (st.kind == "bay_out") out.step = st.number;
     }
     out.t0 = std::max(release.t1, bay_end);
-    // bay_out_when_clear (src/layout_clear_out.h): from the release's end in
-    // steps of sample_s, the first start from which every arm not at its wait
-    // pose stays clearance_m + plan_pad_m from the bay on its way.
-    if (layout_.bay_out_when_clear && release.t1 < bay_end && f_.sample_s > 0.0) {
-      DataPtr d = scene_->MakeData();
-      auto at = [&](int a, double t) {
-        ArmInstant x;
-        int segment = -1;
-        StateAt(a, t, &x.config, &x.tool, &x.held, &segment);
-        const bool still = t >= state_[a].free ||
-                           (segment >= 0 && rows_[a].segments[segment].kind == "wait");
-        const Config w = WaitPose(scene_->arm(a));
-        bool same = true;
-        for (int j = 0; j < 7; ++j) same = same && std::abs(x.config[j] - w[j]) <= 1e-6;
-        x.at_wait = still && same;
-        return x;
-      };
-      const double apart = f_.clearance_m + f_.plan_pad_m;
-      for (int k = 0;; ++k) {
-        const double s = release.t1 + k * f_.sample_s;
-        if (s >= bay_end) break;
-        if (ArmsPassBay(*scene_, d.get(), s, layout_.bay_out.time_s, bay_end, f_.sample_s, apart,
-                        at, true, apart)
-                .clear) {
-          out.t0 = s;
-          break;
-        }
-      }
-    }
     out.t1 = out.t0 + layout_.bay_out.time_s;
     events_.push_back(release);
     events_.push_back(out);
@@ -1718,94 +1586,6 @@ void Planner::ResetSchedule() {
   placed_order_.clear();
   undo_.clear();
   yielded_.clear();
-}
-
-// The torque bound's schedule (run 047). Slowing a few of the module arm's
-// moves makes it later by the seconds they add, but the earliest-start
-// order of placing may then let one pin arm into a part of the bay before
-// another that went first without the bound, and the other waits for it to
-// pass: on v16 that turned 5.80 s of slower motion into 26.60 s of bay. So
-// the bay is scheduled three times: as Schedule places it; with every move
-// unslowed, which gives an order of placing; and slowed in that order (each
-// block still at its earliest start that its needs and the other arms
-// allow). The shorter of the first and the third is kept, the first on a
-// tie or when the third is blocked. The moves and their timing are the same
-// in both, so is what the arm's motors are asked; only the pin arms' blocks
-// (and the module arm's waits) move.
-bool Planner::ScheduleSlowed() {
-  const size_t faults = result_.faults.size();
-  auto bay_end = [&]() {
-    double e = 0.0;
-    for (const ArmState& st : state_) e = std::max(e, st.free);
-    return e;
-  };
-  // Swaps the blocks' segments with the unslowed ones (and back).
-  auto swap_segs = [&]() {
-    for (size_t k = 0; k < blocks_.size(); ++k) std::swap(blocks_[k].segs, plain_segs_[k]);
-  };
-  rank_.clear();
-  const bool first = Schedule();
-  const double first_end = bay_end();
-  struct Kept {
-    std::vector<ArmPlan> rows;
-    std::vector<ArmState> state;
-    std::vector<BayEvent> events;
-    std::vector<Block> blocks;
-    std::vector<int> order;
-    std::map<int, std::pair<size_t, ArmState>> undo;
-    std::set<std::pair<int, int>> yielded;
-    std::vector<std::string> faults;
-  };
-  const Kept kept{rows_, state_, events_, blocks_, placed_order_, undo_, yielded_, result_.faults};
-  // Unslowed, for the order.
-  swap_segs();
-  ResetSchedule();
-  const bool plain = Schedule();
-  std::vector<int> order = placed_order_;
-  // Each block's release: its unslowed start, plus what the slowed moves
-  // that started before it in the unslowed schedule added.
-  std::vector<std::pair<double, double>> added;  // (unslowed start, seconds added)
-  for (size_t k = 0; k < blocks_.size(); ++k) {
-    for (size_t g = 0; g < blocks_[k].segs.size(); ++g) {
-      const Segment& u = blocks_[k].segs[g];
-      const Segment& w = plain_segs_[k][g];
-      const double more = (w.t1 - w.t0) - (u.t1 - u.t0);
-      if (w.time_scale > 1.0 && more > 0.0) added.emplace_back(blocks_[k].start + u.t0, more);
-    }
-  }
-  std::vector<double> release(blocks_.size(), 0.0);
-  for (size_t k = 0; k < blocks_.size(); ++k) {
-    if (!blocks_[k].placed) continue;
-    release[k] = blocks_[k].start;
-    for (const auto& [t, more] : added) {
-      if (t < blocks_[k].start) release[k] += more;
-    }
-  }
-  swap_segs();
-  bool third = false;
-  if (plain && order.size() == kept.order.size()) {
-    rank_.assign(blocks_.size(), static_cast<int>(blocks_.size()));
-    for (size_t k = 0; k < order.size(); ++k) rank_[order[k]] = static_cast<int>(k);
-    ResetSchedule();
-    result_.faults.resize(faults);
-    release_ = release;
-    third = Schedule();
-    rank_.clear();
-    release_.clear();
-  }
-  if (third && (!first || bay_end() < first_end)) {
-    result_.faults.resize(faults);
-    return true;
-  }
-  rows_ = kept.rows;
-  state_ = kept.state;
-  events_ = kept.events;
-  blocks_ = kept.blocks;
-  placed_order_ = kept.order;
-  undo_ = kept.undo;
-  yielded_ = kept.yielded;
-  result_.faults = kept.faults;
-  return first;
 }
 
 double Planner::TransferEnd(int s) const {
@@ -1944,15 +1724,7 @@ PlanResult Planner::Run(bool plan, bool verify) {
     f_.leg_accel = layout_.approach_legs->accel;
   }
   if (layout_.path_tries) f_.path_tries = *layout_.path_tries;
-  if (layout_.plan_seed) f_.seed = static_cast<std::uint32_t>(*layout_.plan_seed);
   if (layout_.sample_s) f_.sample_s = *layout_.sample_s;  // src/layout.h
-  if (layout_.torque_limit_scale) {
-    f_.torque_limit_scale = *layout_.torque_limit_scale;
-    torque_arm_ = ModuleArm(layout_);
-    std::string why;
-    dynamics_ = ArmDynamics::Create(layout_, paths_, torque_arm_, &why);
-    if (!dynamics_) Fault("torque_limit_scale: " + why);
-  }
   for (int a = 0; a < scene_->ArmCount(); ++a) {
     motions_.push_back(MotionOf(*scene_, a, f_));
   }
@@ -1966,7 +1738,7 @@ PlanResult Planner::Run(bool plan, bool verify) {
   if (!plan) return done();
   PlanMoves();
   if (all_found_) {
-    scheduled_ = slowed_ ? ScheduleSlowed() : Schedule();
+    scheduled_ = Schedule();
   } else {
     Fault("the schedule was not built: not every move was found");
   }
@@ -2112,11 +1884,7 @@ PlanResult PlanLayout(const Layout& layout, const ModelPaths& paths,
                       const std::string& layout_sha256,
                       const PlanOptions& options) {
   if (options.bays <= 1 || options.first_step != 0 || options.last_step != 0) {
-    // first_bay_early (run 059): bay 0's early steps from its tube_in's
-    // start, as PlanBays gives them.
-    BayClock clock;
-    clock.early = layout.first_bay_early.has_value() && options.early_steps;
-    Planner planner(layout, paths, layout_sha256, options, 0, nullptr, clock);
+    Planner planner(layout, paths, layout_sha256, options, 0, nullptr, BayClock{});
     return planner.Run();
   }
   const auto t0 = std::chrono::steady_clock::now();

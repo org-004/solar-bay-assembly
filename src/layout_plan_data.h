@@ -90,7 +90,6 @@ struct PlanFigures {
   double edge_resolution = 0.010;    // m of weighted motion between checked points.
   int shorten_tries = 200;
   int path_tries = 1;                // The layout's path_tries (src/layout.h), else 1.
-  double torque_limit_scale = 0.0;   // The layout's (src/layout.h, src/layout_torque.h), else 0: none.
   std::vector<int> budgets = {5000, 40000, 160000};  // RRT iterations, in turn.
   std::uint32_t seed = 1;            // Every move's seed is drawn from this.
   double sample_s = 0.05;            // The schedule is checked this often.
@@ -120,7 +119,6 @@ struct Segment {
   int budget = 0;          // The budget that found it; 0: the straight line was free.
   std::int64_t queries = 0;  // Collision queries spent on it.
   double planned_s = 0.0;  // Its duration without the settle.
-  double time_scale = 1.0; // Its trajectory played this much slower (src/layout_torque.h).
   double model_s = 0.0;    // The time model's figure for the same two poses.
   std::uint32_t seed = 0;
   Built built;             // The bay it was planned in.
@@ -193,7 +191,7 @@ double LegDuration(const std::vector<Config>& path, double length_m,
 // leg_accel: the duration of a retreat.
 double RetreatDuration(const std::vector<Config>& path, double length_m,
                        const ArmMotion& motion, const PlanFigures& f);
-// Where the arm is at time t of a segment (t0 <= t <= t1; clamped); a move at its time_scale.
+// Where the arm is at time t of a segment (t0 <= t <= t1; clamped).
 Config ConfigAt(const Segment& segment, const ArmMotion& motion,
                 const PlanFigures& f, double t);
 

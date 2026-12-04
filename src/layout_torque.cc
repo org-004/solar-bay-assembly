@@ -150,8 +150,7 @@ bool ArmDynamics::Ratio(const std::string& tool, const std::string& held, const 
   return true;
 }
 
-bool ArmDynamics::AlongMove(const Trajectory& trajectory, double time_scale,
-                            const std::string& tool, const std::string& held,
+bool ArmDynamics::AlongMove(const Trajectory& trajectory, const std::string& tool, const std::string& held,
                             TorqueDemand* demand, std::string* error) {
   *demand = TorqueDemand{};
   const double total = trajectory.duration();
@@ -160,8 +159,8 @@ bool ArmDynamics::AlongMove(const Trajectory& trajectory, double time_scale,
     const double t = std::min(total, static_cast<double>(i) * kTorqueSampleS);
     const JointSample s = trajectory.At(t);
     std::array<double, 7> r{};
-    if (!Ratio(tool, held, FromVector(s.position, 1.0), FromVector(s.velocity, 1.0 / time_scale),
-               FromVector(s.acceleration, 1.0 / (time_scale * time_scale)), &r, error)) {
+    if (!Ratio(tool, held, FromVector(s.position, 1.0), FromVector(s.velocity, 1.0),
+               FromVector(s.acceleration, 1.0), &r, error)) {
       return false;
     }
     Widen(demand, r);
@@ -179,7 +178,7 @@ bool ArmDynamics::AlongSegment(const Segment& segment, const ArmMotion& motion,
       if (error != nullptr) *error = "a move that cannot be timed";
       return false;
     }
-    return AlongMove(*t, segment.time_scale, segment.tool, segment.held, demand, error);
+    return AlongMove(*t, segment.tool, segment.held, demand, error);
   }
   const Config zero{};
   if (segment.kind != "approach" && segment.kind != "retreat") {
@@ -209,24 +208,6 @@ bool ArmDynamics::AlongSegment(const Segment& segment, const ArmMotion& motion,
     Widen(demand, r);
   }
   return true;
-}
-
-double TorqueTimeScale(ArmDynamics& dynamics, const Trajectory& trajectory,
-                       const std::string& tool, const std::string& held, double fraction,
-                       TorqueDemand* demand, std::string* error) {
-  double scale = 1.0;
-  for (int round = 0; round <= kMaxTorqueRounds; ++round) {
-    if (!dynamics.AlongMove(trajectory, scale, tool, held, demand, error)) return -1.0;
-    const double worst = demand->Worst() / fraction;
-    if (worst <= 1.0) return scale;
-    const double grown = scale * std::sqrt(worst);
-    scale = std::ceil(grown / kTorqueScaleStep) * kTorqueScaleStep;
-  }
-  if (error != nullptr) {
-    *error = "the move demands more than the fraction of a limit after " +
-             std::to_string(kMaxTorqueRounds) + " slowings";
-  }
-  return -1.0;
 }
 
 }  // namespace cell::layout

@@ -199,17 +199,8 @@ struct RetreatLegs {
 // integer from 2 to kMaxPathTries. Why: a blocked move gets whatever way round
 // the obstacle its one search found, and shortening never changes that way;
 // another seed often goes round closer. Without it, one search.
-// "plan_seed" (optional, flat rack bases only; run 066): PlanFigures::seed, 2
-// to kMaxPlanSeed, to plan one layout from other seeds. Without it, 1.
-inline constexpr int kMaxPathTries = 16, kMaxPlanSeed = 1000000;
+inline constexpr int kMaxPathTries = 16;
 
-// "torque_limit_scale" (optional, flat rack bases only; run 045): a fraction
-// in [kMinTorqueLimitScale, 1] of the module arm's motor limits. A module arm
-// move whose inverse dynamics (src/layout_torque.h) demand more than this of a
-// joint's or the track's limit is played slower by uniform time scaling until
-// it holds (Segment::time_scale); only that move. Why: the datasheet timing
-// knows no payload or torque (docs/flat-rack-physics.md). Without it, none.
-inline constexpr double kMinTorqueLimitScale = 0.5;
 inline constexpr double kMaxSampleS = 0.05;  // "sample_s" below.
 
 struct Layout {
@@ -256,9 +247,7 @@ struct Layout {
   std::optional<Staging> staging;  // Optional (flat rack); without it one stage, the bay at "tube".
   std::optional<RetreatLegs> retreat_legs;  // Optional on a flat rack base.
   std::optional<RetreatLegs> approach_legs;  // Optional on a flat rack base (run 118).
-  std::optional<int> path_tries, plan_seed;  // Optional on a flat rack base.
-  std::optional<double> torque_limit_scale; // Optional on a flat rack base.
-  bool bay_out_when_clear = false;  // Optional on a flat rack base (src/layout_clear_out.h).
+  std::optional<int> path_tries;  // Optional on a flat rack base.
   // "stowed_apart" (optional, two-platform bases; run 131): the transport
   // rows "rack a stowed apart" and "rack b stowed apart" (src/layout_stowed.h).
   bool stowed_apart = false;
@@ -286,22 +275,11 @@ struct Layout {
   // directly or through a bolt's rail set (src/layout_plan.cc). Without it,
   // or false, those moves see only the rails (one leader).
   bool modules_while_bolting = false;
-  // "borrowed_after" (optional, flat rack bases only; run 073): an object of
-  // arm names and counts, {"pin_arm_b": 2}. The named arm's borrowed work
-  // (as for borrowed_last) is done right after the arm's n-th own module of
-  // the bay in set order (a module it locates), or at its module's place if
-  // that module is set later, in the order of the modules' sets. For an arm
-  // it names it takes the place of borrowed_last; n at least the arm's own
-  // module count is the same as borrowed_last. Without it each arm follows
-  // borrowed_last.
-  std::map<std::string, int> borrowed_after;
   // "sample_s" (optional, flat rack bases only; run 077): PlanFigures::sample_s,
   // in (0, kMaxSampleS] s. The scheduler checks the schedule's clearance every
   // sample_s and the verifier replays it at the plan's figure, so a smaller
   // one sees dips between the default's samples (run 076). Without it, 0.05.
   std::optional<double> sample_s;
-  std::optional<std::string> first_bay_early;  // Its basis; optional (src/layout_bays.h).
-  std::string next_bay_fill;  // The arm it names; empty without it (src/layout_bays.h).
 };
 
 // Reads layouts/<name>.json. Returns nothing and sets *error on any fault.

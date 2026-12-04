@@ -40,14 +40,8 @@
 //   - bay b+1's tube_in does not start before the holder is empty, when bay
 //     b has been lifted out of the saddles: the end of the first (lift) leg
 //     of the layout's bay_out.path;
-//   - where the ports of tubes_in and bays_out share their zone or unit
-//     (shares_zone_with names the other, or both hand over one item), bay
-//     b+1's tube_in starts no earlier than bay b's bay_out ends;
-//   - where they do not, the next tube may travel its tube_in path while
-//     the bay travels bay_out, provided the tube, the bay and every arm stay
-//     at least clearance_m apart at every sample: the arms stand at their
-//     wait poses, where the checker's ways rows hold, and the tube is held
-//     apart from the bay every sample_s;
+//   - bay b+1's tube_in starts no earlier than bay b's bay_out ends: one
+//     rover carries the bay out and drives back for the next tube;
 //   - no arm starts a step of bay b+1 before bay b's bay_out has ended, and
 //     a step that touches the tube or the bay not before bay b+1's clamp
 //     has ended. R10: a step that touches neither (a take from a stock or
@@ -63,10 +57,9 @@
 // between stages, src/layout_plan_stages.h; without it nothing changes.
 // There an arm takes its pin magazine before its stage's first module set
 // and parks at its wait pose, and the stage's module sets wait for that.
-// The verifier holds all four (src/layout_bays.h, BetweenBays, and its own
-// check of each bay's events: an arm off its wait pose during a tube_in or
-// bay_out is measured against the tube or the bay where it is on its way;
-// at its wait pose the checker's ways rows hold it); it checks each bay's events, order of work
+// The verifier holds all three (src/layout_bays.h, BetweenBays, and its own
+// check of each bay's events: at its wait pose the checker's ways rows hold
+// an arm); it checks each bay's events, order of work
 // and phases on their own, and a later bay's moves and design pairs as bay
 // 0's at the same step, with the pallet counting on.
 //
@@ -222,7 +215,6 @@ struct MoveRow {
   int waypoints = 0;
   std::int64_t queries = 0;
   double planned_s = 0.0, model_s = 0.0;
-  double time_scale = 1.0;  // Its segment's (src/layout_torque.h).
   std::string note;        // Why it was not found.
 };
 
@@ -366,8 +358,6 @@ struct VerifyReport {
   // The least distance of each pair of arms.
   std::vector<Closest> arm_pairs;
   double least_clearance_m = kSceneFar, least_arm_to_arm_m = kSceneFar;  // least.front().distance.
-  double tube_in_least_m = kSceneFar;  // Arms off their wait poses to the tube coming in (run 053).
-  double bay_out_least_m = kSceneFar;  // Arms to the bay going out (src/layout_clear_out.h).
   // The least joint margins over the schedule: degrees from a datasheet
   // limit, with the arm, the joint, the step and the time; five of them.
   struct JointMargin {

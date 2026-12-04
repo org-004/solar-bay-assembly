@@ -1,5 +1,4 @@
-// The torque a timed move of the module arm demands of its motors, and the
-// time scale at which a move stays within a fraction of them (run 045).
+// The torque a timed move of the module arm demands of its motors (run 045).
 //
 // The planner times every move from the datasheet's joint speeds and
 // accelerations (src/path_timing.h, ArmMotion) and knows neither the payload
@@ -23,19 +22,11 @@
 // The demand. For each instant, |qfrc_inverse| over the motor's limit
 // (actuator_forcerange times the gear), for the six joints and then the
 // track. A move's trajectory is sampled every kTorqueSampleS of its own
-// time and at its end, with the trajectory's own speeds and accelerations;
-// at time scale k the trajectory q(t / k) has speeds v / k and
-// accelerations a / k^2. A leg (approach or retreat) is sampled as the
+// time and at its end, with the trajectory's own speeds and accelerations.
+// A leg (approach or retreat) is sampled as the
 // physics run follows it: central differences of ConfigAt over
 // kDifference (src/physics_run.h's figure, the same 1 ms). A work segment
 // stands still: gravity alone, once.
-//
-// The bound (the layout's torque_limit_scale, src/layout.h). A move whose
-// worst ratio r exceeds the fraction is played at k * sqrt(r / fraction),
-// and again until it holds or kMaxTorqueRounds are spent; the scale is
-// rounded up to kTorqueScaleStep so that the plan file holds it exactly.
-// Gravity does not scale: a move whose demand at rest already exceeds the
-// fraction cannot be helped, and TorqueTimeScale says so.
 
 #ifndef SRC_LAYOUT_TORQUE_H_
 #define SRC_LAYOUT_TORQUE_H_
@@ -58,8 +49,6 @@ namespace cell::layout {
 
 inline constexpr double kTorqueSampleS = 0.005;  // s of a move's own time.
 inline constexpr double kTorqueDifference = 1e-3;  // s, as physics_run's kDifference.
-inline constexpr int kMaxTorqueRounds = 20;
-inline constexpr double kTorqueScaleStep = 1e-4;
 
 // The peak demand over limit of a stretch of motion: six joints, then the
 // track.
@@ -69,7 +58,7 @@ struct TorqueDemand {
   int WorstAxis() const;  // 0..5 the joints, 6 the track.
 };
 
-// The arm that sets the modules ("" if none): the one the bound applies to.
+// The arm that sets the modules ("" if none).
 std::string ModuleArm(const Layout& layout);
 
 // A move's trajectory as the plan times it (src/layout_replay.cc's own).
@@ -93,10 +82,10 @@ class ArmDynamics {
   bool Ratio(const std::string& tool, const std::string& held, const Config& q,
              const Config& v, const Config& a, std::array<double, 7>* ratio,
              std::string* error);
-  // Along a move's trajectory played time_scale slower.
-  bool AlongMove(const Trajectory& trajectory, double time_scale, const std::string& tool,
+  // Along a move's trajectory.
+  bool AlongMove(const Trajectory& trajectory, const std::string& tool,
                  const std::string& held, TorqueDemand* demand, std::string* error);
-  // Along any segment of a plan (a move at its own time_scale).
+  // Along any segment of a plan.
   bool AlongSegment(const Segment& segment, const ArmMotion& motion, const PlanFigures& f,
                     TorqueDemand* demand, std::string* error);
 
@@ -115,14 +104,6 @@ class ArmDynamics {
   std::array<double, 7> limits_{};
   std::map<std::pair<std::string, std::string>, Model> models_;
 };
-
-// The time scale, at least 1, at which the move demands at most `fraction`
-// of every limit, and the demand there. 1 when it holds already. Negative
-// with *error set when it cannot be timed or does not hold after
-// kMaxTorqueRounds (gravity alone over the fraction).
-double TorqueTimeScale(ArmDynamics& dynamics, const Trajectory& trajectory,
-                       const std::string& tool, const std::string& held, double fraction,
-                       TorqueDemand* demand, std::string* error);
 
 }  // namespace cell::layout
 

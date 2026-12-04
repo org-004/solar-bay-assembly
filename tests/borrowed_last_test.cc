@@ -8,11 +8,6 @@
 // last module (module 2, set seventh). The tests use v24's layout with A
 // swaging 3/1 and 3/0 (tools/r1_072/make.py's a31); v24's committed plan,
 // without the field, is unchanged (plan_replay_test).
-//
-// The same target tests borrowed_after (run 073): an arm it names does its
-// borrowed work right after its n-th own module of the bay in set order. With
-// B also swaging C's 6/1 and 6/0 (tools/r1_073/make.py's a31_b61) and
-// {"pin_arm_b": 2}, B's borrowed swages stand between its own modules 4 and 5.
 
 #include <algorithm>
 #include <cstdint>
@@ -48,15 +43,11 @@ std::string LayoutFile(const std::string& name) {
 }
 
 // v24 with A swaging holes 12 and 13 (3/0, 3/1) from B's stops, with
-// swage_after_pins and with or without borrowed_last. With b61 B also swages
-// holes 24 and 25 (6/0, 6/1) from C's stops; `after`, if not null, is the
-// layout's borrowed_after.
-Layout Lent(bool borrowed_last, bool b61 = false, const nlohmann::json* after = nullptr,
-            std::string* load_error = nullptr) {
+// swage_after_pins and with or without borrowed_last.
+Layout Lent(bool borrowed_last) {
   std::ifstream in(LayoutFile(kV24), std::ios::binary);
   nlohmann::json j = nlohmann::json::parse(in);
   EXPECT_FALSE(j.contains("borrowed_last"));
-  EXPECT_FALSE(j.contains("borrowed_after"));
   nlohmann::json* a = nullptr;
   nlohmann::json* b = nullptr;
   nlohmann::json* c = nullptr;
@@ -68,27 +59,18 @@ Layout Lent(bool borrowed_last, bool b61 = false, const nlohmann::json* after = 
   EXPECT_TRUE(a != nullptr && b != nullptr && c != nullptr);
   if (a == nullptr || b == nullptr || c == nullptr) return {};
   for (int h : {12, 13}) (*a)["stops"]["swage"][h] = (*b)["stops"]["swage"][h];
-  if (b61) {
-    for (int h : {24, 25}) (*b)["stops"]["swage"][h] = (*c)["stops"]["swage"][h];
-  }
   for (nlohmann::json& w : j["work"]) {
     if (w["kind"] != "swage") continue;
     if (w["arm"] == "pin_arm_a") w["points"] = "0-13";
-    if (w["arm"] == "pin_arm_b") w["points"] = b61 ? "14-25" : "14-23";
-    if (w["arm"] == "pin_arm_c" && b61) w["points"] = "26-35";
+    if (w["arm"] == "pin_arm_b") w["points"] = "14-23";
   }
   j["swage_after_pins"] = true;
   j["borrowed_last"] = borrowed_last;
-  if (after != nullptr) j["borrowed_after"] = *after;
   const char* tmp = std::getenv("TEST_TMPDIR");
   const std::string path = std::string(tmp != nullptr ? tmp : "/tmp") + "/" + kV24 + ".json";
   std::ofstream(path, std::ios::binary) << j.dump(2);
   std::string error;
   std::optional<Layout> l = LoadLayout(path, &error);
-  if (load_error != nullptr) {
-    *load_error = error;
-    return l ? *l : Layout{};
-  }
   EXPECT_TRUE(l.has_value()) << error;
   if (!l) return {};
   EXPECT_EQ(l->borrowed_last, borrowed_last);
@@ -126,7 +108,6 @@ TEST(BorrowedLast, TheFieldIsReadAndOptional) {
   std::optional<Layout> l = LoadLayout(LayoutFile("rover_cell_v2"), &error);
   ASSERT_TRUE(l.has_value()) << error;
   EXPECT_FALSE(l->borrowed_last);
-  EXPECT_TRUE(l->borrowed_after.empty());
 }
 
 // Without the field A's borrowed swages stand at module 3's place, between

@@ -286,12 +286,9 @@ class Walker {
     const BayEvent* clamp = Event("clamp", bay);
     const BayEvent* out = bay > 0 ? Event("bay_out", bay - 1) : nullptr;
     const BayEvent* in = Event("tube_in", bay);
-    // Bay 0 starts every arm after its clamp, but for first_bay_early (run
-    // 059), where a step that touches neither the tube nor the bay may start
-    // from the tube_in's start.
-    const bool early0 = bay == 0 && layout_.first_bay_early.has_value();
+    // Bay 0 starts every arm after its clamp.
     if (clamp != nullptr &&
-        (blk.parking || TouchesTheBay(st->kind) || (bay == 0 && first_in_bay && !early0))) {
+        (blk.parking || TouchesTheBay(st->kind) || (bay == 0 && first_in_bay))) {
       if (out != nullptr && out->t1 > clamp->t1) {
         cands.push_back({out->t1, 1, "clamp", "after the clamp, the bay before's bay_out ends",
                          Node{-1, "bay_out", bay - 1, out->t1}});
@@ -299,16 +296,7 @@ class Walker {
         cands.push_back({clamp->t1, 1, "clamp", "the tube's clamp ends", Node{-1, "clamp", bay, clamp->t1}});
       }
     }
-    if (early0 && first_in_bay && in != nullptr && !blk.parking && !TouchesTheBay(st->kind)) {
-      cands.push_back({in->t0, 1, "early", "the first tube starts to come in",
-                       Node{-1, "tube_in", bay, in->t0}});
-    }
-    // next_bay_fill (run 061): the arm it names starts a later bay's steps
-    // that touch neither the tube nor the bay when its last block of the
-    // bay before ends (its own link above).
-    const bool fill = bay > 0 && ArmName(blk.arm) == layout_.next_bay_fill && !blk.parking &&
-                      !TouchesTheBay(st->kind);
-    if (bay > 0 && first_in_bay && in != nullptr && out != nullptr && !fill) {
+    if (bay > 0 && first_in_bay && in != nullptr && out != nullptr) {
       if (out->t1 >= in->t0) {
         cands.push_back({out->t1, 1, "early", "R10: the bay before's bay_out ends",
                          Node{-1, "bay_out", bay - 1, out->t1}});
@@ -381,10 +369,6 @@ class Walker {
         link->inner_wait_s += part;
       } else {
         link->motion_s += part;
-        if (g.kind == "move" && g.time_scale > 1.0 && g.t1 > g.t0) {
-          const double slow = g.planned_s * (1.0 - 1.0 / g.time_scale);
-          link->slowed_s += slow * part / (g.t1 - g.t0);
-        }
       }
     }
   }
@@ -433,7 +417,7 @@ class Walker {
         *from_s = e->t0;
         return true;
       }
-      const double empty = WaysShareZone(layout_) ? out->t1 : HolderEmptyAt(layout_, *out);
+      const double empty = out->t1;  // One rover takes both ways (src/layout_bays.h).
       link->cause = "holder";
       link->text = "the holder is empty at " + F2(empty) + " s";
       link->wait_s = std::max(0.0, e->t0 - empty);

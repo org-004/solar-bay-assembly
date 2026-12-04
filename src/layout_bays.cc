@@ -36,16 +36,6 @@ const BayEvent* FindEvent(const std::vector<BayEvent>& events,
   return nullptr;
 }
 
-const Port* PortHanding(const Layout& layout, const std::string& what) {
-  for (const Port& p : layout.ports) {
-    if (std::find(p.hands_over.begin(), p.hands_over.end(), what) !=
-        p.hands_over.end()) {
-      return &p;
-    }
-  }
-  return nullptr;
-}
-
 Eigen::Vector3d At(const std::vector<Vec3>& path, size_t i) {
   return {path[i][0], path[i][1], path[i][2]};
 }
@@ -123,25 +113,6 @@ double WayFraction(double t0, double span, double t) {
   return span > 0.0 ? (t - t0) / span : 1.0;
 }
 
-bool WaysShareZone(const Layout& layout) {
-  if (OnRoverLane(layout)) return true;  // One rover takes both ways.
-  const Port* tubes = PortHanding(layout, "way:tube_in");
-  const Port* bays = PortHanding(layout, "way:bay_out");
-  if (tubes == nullptr || bays == nullptr || tubes == bays) return true;
-  if (tubes->shares_zone_with == bays->name ||
-      bays->shares_zone_with == tubes->name) {
-    return true;
-  }
-  for (const std::string& h : tubes->hands_over) {
-    if (h.rfind("item:", 0) == 0 &&
-        std::find(bays->hands_over.begin(), bays->hands_over.end(), h) !=
-            bays->hands_over.end()) {
-      return true;
-    }
-  }
-  return false;
-}
-
 namespace {
 
 // The rover's moves on "rover_lane", with the stages' offsets.
@@ -199,79 +170,6 @@ double HolderEmptyAt(const Layout& layout, const BayEvent& bay_out) {
   return bay_out.t0 + (bay_out.t1 - bay_out.t0) * lift / total;
 }
 
-WayPassing TubePassesBay(const LayoutScene& scene, mjData* d,
-                         const BayEvent& bay_out, double tube_start,
-                         double sample_s, double clearance_m, double far) {
-  WayPassing out;
-  const bool all = far > clearance_m;
-  if (!(sample_s > 0.0)) return out;
-  const Layout& L = scene.layout();
-  const LayoutHandles& H = scene.handles();
-  const std::vector<MovingGeom> tube = scene.WayMoving(WayKind::kTubeIn);
-  std::vector<int> bay;
-  for (const auto& r : H.rail_geoms) bay.insert(bay.end(), r.begin(), r.end());
-  for (const auto& m : H.module_geoms) bay.insert(bay.end(), m.begin(), m.end());
-  std::vector<Obstacle> obstacles;
-  obstacles.reserve(bay.size());
-  for (int g : bay) obstacles.push_back({g, 0u, 0u});
-  // Every geom that moves here, with where it is in the data.
-  std::vector<std::pair<int, Eigen::Vector3d>> placed;
-  for (const MovingGeom& g : tube) {
-    placed.emplace_back(g.geom, Eigen::Vector3d(d->geom_xpos + 3 * g.geom));
-  }
-  for (int g : bay) placed.emplace_back(g, Eigen::Vector3d(d->geom_xpos + 3 * g));
-  const size_t tube_count = tube.size();
-  auto put = [&](const Eigen::Vector3d& tube_off, const Eigen::Vector3d& bay_off) {
-    for (size_t i = 0; i < placed.size(); ++i) {
-      const Eigen::Vector3d p = placed[i].second + (i < tube_count ? tube_off : bay_off);
-      for (int c = 0; c < 3; ++c) d->geom_xpos[3 * placed[i].first + c] = p[c];
-    }
-  };
-  const double bay_span = bay_out.t1 - bay_out.t0;
-  // The samples from the tube's start and those of the plan's clock (the
-  // verifier's) while both are on their ways.
-  std::vector<double> times;
-  for (int k = 0; tube_start + k * sample_s < bay_out.t1; ++k) {
-    times.push_back(tube_start + k * sample_s);
-  }
-  for (long k = static_cast<long>(std::ceil(tube_start / sample_s)); k * sample_s < bay_out.t1; ++k) {
-    times.push_back(static_cast<double>(k) * sample_s);
-  }
-  std::sort(times.begin(), times.end());
-  // Staged work: the scene is the first stage's, where the tube comes in,
-  // and the bay leaves from the last stage's place (src/layout_plan_stages.h).
-  const Eigen::Vector3d from = StageOffset(L, StageCount(L) - 1);
-  for (double t : times) {
-    put(WayOffsetAt(L.tube_in.path, WayFraction(tube_start, L.tube_in.time_s, t)),
-        WayOffsetAt(L.bay_out.path, WayFraction(bay_out.t0, bay_span, t)) + from);
-    const Nearest n = scene.LeastDistance(d, tube, obstacles, all ? far : clearance_m);
-    if (n.distance < out.least_m) {
-      out.least_m = n.distance;
-      out.least_t = t;
-    }
-    if (n.distance < clearance_m && out.clear) {
-      out.clear = false;
-      out.t = t;
-      out.nearest = n;
-      if (!all) break;
-    }
-  }
-  put(Eigen::Vector3d::Zero(), Eigen::Vector3d::Zero());
-  return out;
-}
-
-double NextTubeStart(const LayoutScene& scene, const BayEvent& bay_out,
-                     double sample_s, double clearance_m) {
-  if (WaysShareZone(scene.layout()) || !(sample_s > 0.0)) return bay_out.t1;
-  const double empty = HolderEmptyAt(scene.layout(), bay_out);
-  DataPtr d = scene.MakeData();
-  for (int k = 0;; ++k) {
-    const double s = empty + k * sample_s;
-    if (s >= bay_out.t1) return bay_out.t1;
-    if (TubePassesBay(scene, d.get(), bay_out, s, sample_s, clearance_m).clear) return s;
-  }
-}
-
 // ------------------------------------------------------------ joining
 
 // Two instants of one joint clock closer than this are the same.
@@ -279,35 +177,6 @@ constexpr double kJoinEps = 1e-6;
 
 double ArmShift(double tube_start, double clamp_end, const BayEvent& last_out) {
   return tube_start + std::max(0.0, last_out.t1 - (tube_start + clamp_end));
-}
-
-std::vector<ArmPlan> RowsOfTheBayBefore(const Plan& last, double last_shift, double shift,
-                                        const std::string& skip) {
-  std::vector<ArmPlan> out;
-  for (const ArmPlan& a : last.arms) {
-    if (a.name == skip) continue;
-    size_t end = 0;
-    for (size_t k = 0; k < a.segments.size(); ++k) {
-      if (a.segments[k].kind != "wait") end = k + 1;
-    }
-    if (end == 0) continue;
-    ArmPlan row;
-    row.name = a.name;
-    row.segments.assign(a.segments.begin(), a.segments.begin() + static_cast<long>(end));
-    for (Segment& g : row.segments) {
-      g.t0 += last_shift - shift;
-      g.t1 += last_shift - shift;
-    }
-    out.push_back(std::move(row));
-  }
-  return out;
-}
-
-const Segment* SegmentOfTheBayBefore(const std::vector<Segment>& row, double t) {
-  if (row.empty() || t < row.front().t0 || t >= row.back().t1) return nullptr;
-  auto it = std::upper_bound(row.begin(), row.end(), t,
-                             [](double v, const Segment& g) { return v < g.t1; });
-  return it == row.end() ? nullptr : &*it;
 }
 
 Plan JoinBays(const std::vector<Plan>& bays, int steps_per_bay,
@@ -367,8 +236,8 @@ Plan JoinBays(const std::vector<Plan>& bays, int steps_per_bay,
         g.step = StepNumberInBay(g.step, b, steps_per_bay);
         if (k == 0 && !row.empty() && g.t0 < row.back().t1 - kJoinEps &&
             (g.kind != "wait" || g.t1 < row.back().t1 - kJoinEps)) {
-          // next_bay_fill (run 061): the arm starts bay b before its row of
-          // bay b-1 ends; that row's trailing waits end where bay b starts.
+          // The arm starts bay b before its row of bay b-1 ends; that row's
+          // trailing waits end where bay b starts.
           while (row.size() > 1 && row.back().kind == "wait" && row.back().t0 >= g.t0 - kJoinEps) {
             row.pop_back();
           }
@@ -468,8 +337,6 @@ std::vector<std::string> BetweenBays(const LayoutScene& scene, const Plan& plan,
     return nullptr;
   };
   const Layout& L = scene.layout();
-  const bool shared = WaysShareZone(L);
-  DataPtr d;
   for (int b = 1; b < plan.bays; ++b) {
     const BayEvent* last = event(b - 1, "bay_out");
     const BayEvent* in = event(b, "tube_in");
@@ -481,29 +348,16 @@ std::vector<std::string> BetweenBays(const LayoutScene& scene, const Plan& plan,
                         "(bay %d lifted out of the saddles)",
                         b, in->t0, empty, b - 1));
     }
-    if (shared && in->t0 < last->t1 - tolerance_s) {
+    if (in->t0 < last->t1 - tolerance_s) {
       out.push_back(Fmt("bay %d: tube_in starts at %.3f s, before bay %d's bay_out ends at "
                         "%.3f s, and the ways share their zone or unit",
                         b, in->t0, b - 1, last->t1));
-    } else if (!shared && in->t0 < last->t1) {
-      if (!d) d = scene.MakeData();
-      const double apart = plan.figures.clearance_m - tolerance_m;
-      const WayPassing w =
-          TubePassesBay(scene, d.get(), *last, in->t0, plan.figures.sample_s, apart);
-      if (!w.clear) {
-        out.push_back(Fmt("bay %d: at %.2f s its tube coming in is %.4f m from bay %d going "
-                          "out (%s), below %.4f m",
-                          b, w.t, w.nearest.distance, b - 1, scene.PairText(w.nearest).c_str(),
-                          plan.figures.clearance_m));
-      }
     }
     for (const ArmPlan& a : plan.arms) {
-      // R10: no arm starts a step of bay b before bay b-1's bay_out ends,
-      // but the arm that next_bay_fill names a step that touches neither
-      // the tube nor the bay (run 061).
+      // R10: no arm starts a step of bay b before bay b-1's bay_out ends.
       for (const Segment& g : a.segments) {
         if (g.kind == "wait" || BayOfStep(g.step, steps_per_bay) != b ||
-            g.t0 >= last->t1 - tolerance_s || (a.name == L.next_bay_fill && !touches(g.step))) {
+            g.t0 >= last->t1 - tolerance_s) {
           continue;
         }
         out.push_back(Fmt("bay %d: arm %s starts its %s of step %d at %.3f s, before bay %d's "
@@ -544,37 +398,19 @@ PlanResult PlanBays(const Layout& layout, const ModelPaths& paths,
   const double clamp_end = layout.tube_in.time_s + layout.holder.clamp_s;
   std::vector<Plan> plans;
   std::vector<double> starts;  // Each bay's tube_in on the joint clock.
-  std::vector<double> shifts;  // Each bay's arms' 0 on the joint clock.
   BayEvent last_out;
   for (int b = 0; b < std::max(1, options.bays); ++b) {
     // Where the bay's arms start on the joint clock, so that its schedule
     // is sampled at the instants the verifier samples.
     double start = 0.0;
     BayClock clock;
-    if (b == 0 && layout.first_bay_early) {
-      // Run 059: bay 0's early steps from its tube_in's start (time 0).
-      clock.early = options.early_steps;
-    } else if (b > 0) {
-      const PlanFigures& f = plans.front().figures;
-      start = NextTubeStart(*scene, last_out, f.sample_s, f.clearance_m);
+    if (b > 0) {
+      // The next tube once the bay before is out: one rover takes both ways.
+      start = last_out.t1;
       clock.shift = ArmShift(start, clamp_end, last_out);
       clock.tube_start = start - clock.shift;
       clock.early = options.early_steps;
       clock.early_from = std::max(start, last_out.t1) - clock.shift;
-      // next_bay_fill (run 061): the named arm's early steps from the end
-      // of its last block of bay b-1, its trailing waits left out.
-      const int fill = layout.next_bay_fill.empty() ? -1 : scene->ArmIndex(layout.next_bay_fill);
-      for (const ArmPlan& a : plans.back().arms) {
-        if (fill < 0 || !clock.early || a.name != layout.next_bay_fill) continue;
-        double end = 0.0;
-        for (const Segment& g : a.segments) {
-          if (g.kind != "wait") end = g.t1;
-        }
-        clock.early_arm = fill;
-        clock.early_arm_from = std::min(clock.early_from, end + shifts.back() - clock.shift);
-        // Run 075: the other arms of bay b-1 as they are while it starts.
-        clock.before = RowsOfTheBayBefore(plans.back(), shifts.back(), clock.shift, a.name);
-      }
     }
     const double shift = clock.shift;
     PlanResult r = plan_bay(b, report, clock);
@@ -595,7 +431,6 @@ PlanResult PlanBays(const Layout& layout, const ModelPaths& paths,
       last_out.t1 += shift;
     }
     starts.push_back(start);
-    shifts.push_back(shift);
     plans.push_back(std::move(r.plan));
   }
   size_t next = 1;
