@@ -702,7 +702,7 @@ void TwoRackMassRows(const Layout& layout, std::vector<CheckRow>* rows) {
     double total = 0.0;
     for (const MassPart& part : TransportMassParts(layout)) {
       if (part.rack != rack) continue;
-      // Counted as docs/scorecard.md counts the mass in transit: stocks
+      // Counted as layout/scorecard.md counts the mass in transit: stocks
       // inside hold infed parts and are left out.
       if (part.component == "stocks inside") continue;
       for (int i = 0; i < 5; ++i) {
@@ -715,7 +715,7 @@ void TwoRackMassRows(const Layout& layout, std::vector<CheckRow>* rows) {
                         total <= flat_rack::kTransitMassLimitKg,
                         Fmt("arms %.0f, tracks %.0f, tools %.1f, holder %.0f, "
                             "items inside %.0f; stocks inside left out as infed "
-                            "parts, as docs/scorecard.md counts",
+                            "parts, as layout/scorecard.md counts",
                             sum[0], sum[1], sum[2], sum[3], sum[4])));
   }
 }

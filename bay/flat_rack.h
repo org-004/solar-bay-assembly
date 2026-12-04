@@ -17,8 +17,8 @@
 // from the ground, the rack included, and the owner limits what it carries
 // in transit to kTransitMassLimitKg, 13,608 kg (30,000 lb): the robotics as
 // it travels, without parts fed in and without the rack itself, counted as
-// docs/scorecard.md counts the mass. Where each figure comes from is in
-// docs/bay-hardware.md, "The 20 ft flat racks this project assumes".
+// layout/scorecard.md counts the mass. Where each figure comes from is in
+// bay/sources.md, "The 20 ft flat racks this project assumes".
 // There is no model file: layout/layout_model.cc draws both racks from Members().
 
 #ifndef BAY_FLAT_RACK_H_

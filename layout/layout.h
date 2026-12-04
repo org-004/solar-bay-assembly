@@ -24,7 +24,7 @@
 // layout file may not change (rover_cell/versions.json keeps its sha256), so a
 // flag there could never move to a later layout. The chosen layout is the
 // layout of the newest version in rover_cell/versions.json whose status is
-// "chosen" (docs/scorecard.md); ChosenLayout reads it there, and
+// "chosen" (layout/scorecard.md); ChosenLayout reads it there, and
 // tools/evolution/add.sh, which registers a version, is what changes it. A
 // layout file that still has a "chosen" field is refused as having an
 // unknown field.
@@ -46,7 +46,7 @@
 // module, a rail) the tool's x axis lies along it. A box is given by its
 // full sizes along x, y, z and the place of its centre.
 //
-// The kinds of work, and what each needs reached (docs/bay-hardware.md gives
+// The kinds of work, and what each needs reached (bay/sources.md gives
 // the points and directions; bay/bay_hardware.h holds them):
 //   rail_take    a rail taken from the stock "rails", once for each rail;
 //   rail_set     a rail set down on the tube from above, 10 points;
@@ -245,7 +245,7 @@ struct Layout {
   // "swage_after_pins" (optional, flat rack bases only; run 070): a swage of
   // module m waits for the module's set and its last pin step, whichever arm
   // sets it, not for the swage before it, so two arms may swage one module at
-  // once (docs/bay-hardware.md: swaging needs only that all four pins are in).
+  // once (bay/sources.md: swaging needs only that all four pins are in).
   // Locates and pins keep their order. Without it, or false, each hole step
   // waits for the module's hole step before it.
   bool swage_after_pins = false;

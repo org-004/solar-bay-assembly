@@ -447,13 +447,13 @@ std::optional<Scorecard> ComputeScorecardWithReport(
       PhysicsShare(layout.name, plan, one_bay, plan_sha256, physics),
       MakeMeasure("part_count", "P1", Total(card.part_count), "1", "lower",
                   "counted", "pieces of equipment by the rule of "
-                             "docs/scorecard.md"),
+                             "layout/scorecard.md"),
       MakeMeasure("arms", "P1", arms, "1", "lower", "counted",
                   "arms of the layout"),
       MakeMeasure("driven_axes", "P1", Total(card.driven_axes), "1", "lower",
                   "counted",
                   "arm joints, tracks, driven tools and grips by the rule of "
-                  "docs/scorecard.md"),
+                  "layout/scorecard.md"),
       MakeMeasure("placement_mm", "P1", std::nullopt, "mm", "lower", "none",
                   "nothing is held or sensed in this cell; the stand-in "
                   "cell's figure is another cell's"),

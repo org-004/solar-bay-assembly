@@ -131,7 +131,7 @@ def items(reg, v):
     A cycle_s of a bay is marked "one_bay" when it is the time of one bay: a
     version's own figure (no plan), or a scorecard whose plan holds one bay
     (no interval_s). A scorecard of three bays back to back carries one_bay_s
-    and interval_s beside its cycle_s (docs/scorecard.md)."""
+    and interval_s beside its cycle_s (layout/scorecard.md)."""
     out = {}
     for f in v.get("figures", []):
         out[f["name"]] = {"value": f.get("value"), "unit": norm_unit(f["name"], f.get("unit", "")),
@@ -297,7 +297,7 @@ def measure_table(card):
                      norm_unit(m["name"], m.get("unit", "")) or "-", m.get("better", ""),
                      m.get("known", ""), m.get("basis", "")])
         if m["name"] == "cycle_s":
-            # Beside cycle_s, not ranked (docs/scorecard.md).
+            # Beside cycle_s, not ranked (layout/scorecard.md).
             for f in card.get("figures", []):
                 rows.append(["not ranked", f["name"], fmt(f["name"], f.get("value")),
                              f.get("unit", "") or "-", "-", f.get("known", ""), f.get("basis", "")])
@@ -326,7 +326,7 @@ def state_blocks(reg, v, heading_note=""):
     card = reg.card(v)
     if card:
         out += measure_table(card) + [""] + gate_table(card) + [""]
-        out += ["The measures and gates are defined in [the scorecard](../docs/scorecard.md).", ""]
+        out += ["The measures and gates are defined in [the scorecard](../layout/scorecard.md).", ""]
     if v.get("figures"):
         out += figure_table(v) + [""]
     if not card and not v.get("figures"):
@@ -433,7 +433,7 @@ def direction_page(reg, d):
         L += ["The cycle time of a version with a plan is the average bay of three bays planned back "
               "to back, (end of bay 2's bay out \u2212 start of bay 0's tube in) / 3; \"One bay\" is its "
               "bay 0 alone, from tube in to bay out. A version without a plan has the time of one bay, "
-              "marked so ([the scorecard](../docs/scorecard.md)).", ""]
+              "marked so ([the scorecard](../layout/scorecard.md)).", ""]
     unit = chart_unit(reg, vs)
     if unit is None:
         L += ["No version of this direction has a cycle time yet, so there is no chart.", ""]

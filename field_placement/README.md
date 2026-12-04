@@ -9,15 +9,15 @@ of the other programs.
 
 - The libraries, programs and tests that place tubes in the field with the rover: its
   stations along a row, its times, its margins, and their `BUILD.bazel` targets.
-- Not: the parts and the arm's stack, which stay in `src/` and are used from here.
+- Not: the parts and the arm's stack, which stay in the shared packages (`bay/`, `arm/`) and are used from here.
   Not: a figure the other programs also use, the rover's envelope first of all; that is
   in `interfaces/` and changes by a task that states its effect on each program (C15,
   `interfaces/README.md`).
 
 ## What it may use
 
-`//interfaces` and the libraries of `src/`. Never `rover_cell/` or `layout_gen/`, and
-nothing of `src/` uses this directory: Bazel's visibility refuses a dep on this package
+`//interfaces` and the shared packages (`core/`, `arm/`, `bay/`, `layout/`, `physics/`). Never `rover_cell/` or `layout_gen/`, and
+nothing in the shared packages uses this directory: Bazel's visibility refuses a dep on this package
 from any other.
 
 ## What is here

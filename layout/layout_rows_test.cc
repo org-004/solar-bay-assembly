@@ -458,7 +458,7 @@ TEST(TransportRows, MassIsSplitByPlatform) {
   double a = 0.0, b = 0.0, all = 0.0;
   for (const MassPart& p : TransportMassParts(l)) {
     EXPECT_TRUE(p.rack == "a" || p.rack == "b") << p.name;
-    // Stocks inside are infed parts and are not in the row (docs/scorecard.md).
+    // Stocks inside are infed parts and are not in the row (layout/scorecard.md).
     if (p.component == "stocks inside") continue;
     (p.rack == "a" ? a : b) += p.mass_kg;
     all += p.mass_kg;

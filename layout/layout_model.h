@@ -206,7 +206,7 @@ struct LayoutHandles {
   std::map<std::string, std::vector<int>> stock_geoms;
   std::map<std::string, std::vector<int>> item_geoms;
   // A mocap body with one see-through cylinder for each free space of
-  // docs/bay-hardware.md, none of which collides: the checker moves the body
+  // bay/sources.md, none of which collides: the checker moves the body
   // to a fastening point, its z along the way the tool travels, and measures
   // from the cylinder. Each cylinder lies behind the point, from z = -length
   // to z = -0.001. Present only in the `everything` state.

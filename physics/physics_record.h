@@ -16,7 +16,7 @@
 // against the gate (bay/bay_hardware.h, kGateOffset and kGateYaw: 3 mm in
 // the rails' plane and 0.15 degrees of yaw, from the rails as they lie).
 //
-// The rule (docs/scorecard.md, physics_share). A step counts as carried
+// The rule (layout/scorecard.md, physics_share). A step counts as carried
 // out in physics when
 //   1. its least clearance in physics is at least the record's clearance_m
 //      (the layout's margins.clearance_m), and
@@ -51,7 +51,7 @@
 //   2. no motor reached its limit (every torque_ratio below 1: a position
 //      servo's force is clipped at its limit, so a ratio of 1 is a motor
 //      that asked for more), and
-//   3. the settled rail is within the play of docs/bay-hardware.md,
+//   3. the settled rail is within the play of bay/sources.md,
 //      Tolerances: at its tab, across the tube at most rail_gate.across_mm
 //      and along it at most along_mm; round the tube at most round_deg and
 //      in yaw at most yaw_deg (bay/bay_hardware.h, kTabPlayAcrossTube,
@@ -138,7 +138,7 @@ struct PhysicsTake {
 };
 
 // A rail's pose on the tube after release and settling, against its
-// designed place, in the tube's frame (docs/bay-hardware.md): the tab's
+// designed place, in the tube's frame (bay/sources.md): the tab's
 // offset across (X) and along (Y) the tube, the turn round the tube (about
 // Y) and the yaw (about Z), and the height of the rail's origin (not part
 // of the gate).

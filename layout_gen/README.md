@@ -9,14 +9,14 @@ of the other programs.
 
 - The generator's libraries, programs and tests: what proposes layouts, rows and
   their parameters, and their `BUILD.bazel` targets.
-- Not: the layouts' form, reader and checker, which stay in `src/` (group `layout`)
+- Not: the layouts' form, reader and checker, which stay in `layout/`
   and are used from here. Not: a figure the other programs also use; that goes to
   `interfaces/`, through the owner.
 
 ## What it may use
 
-`//interfaces` and the libraries of `src/`. Never `rover_cell/` or `field_placement/`,
-and nothing of `src/` uses this directory: Bazel's visibility refuses a dep on this
+`//interfaces` and the shared packages (`core/`, `arm/`, `bay/`, `layout/`, `physics/`). Never `rover_cell/` or `field_placement/`,
+and nothing in the shared packages uses this directory: Bazel's visibility refuses a dep on this
 package from any other.
 
 ## What is here

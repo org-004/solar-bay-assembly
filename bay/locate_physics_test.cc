@@ -1,6 +1,6 @@
 // R8: the locating move on one module, in physics.
 //
-// docs/bay-hardware.md, "Locating a module before pinning", designs a tapered
+// bay/sources.md, "Locating a module before pinning", designs a tapered
 // nose that rises from below through a rail's slot into the frame's slot and
 // slides the module until a pin can go in, hole by hole in the order 0, 2, 3,
 // 1. This test builds that scene in MuJoCo and runs it from several

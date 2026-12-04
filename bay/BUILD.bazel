@@ -6,7 +6,7 @@ load("@rules_cc//cc:cc_test.bzl", "cc_test")
 MODELS_COMMON = ["//models:common.xml"]
 
 # One bay of a real single-axis tracker: a round torque tube section, its
-# rails, its modules and every fastening point (docs/bay-hardware.md). The
+# rails, its modules and every fastening point (bay/sources.md). The
 # cell does not load these parts; they stand beside it until a layout takes
 # them.
 BAY_SCENE = "//models:bay_scene.xml"
@@ -94,7 +94,7 @@ cc_test(
 )
 
 # The 20 ft flat racks the rover cell stands on, in their working state: the
-# bases alone (docs/bay-hardware.md, "The 20 ft flat racks this project
+# bases alone (bay/sources.md, "The 20 ft flat racks this project
 # assumes"). Header only. Include as "bay/flat_rack.h".
 cc_library(
     name = "flat_rack",

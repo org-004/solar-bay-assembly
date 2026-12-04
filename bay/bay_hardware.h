@@ -2,7 +2,7 @@
 // tube section, the rails across it, the modules on the rails, and every
 // point where one part is fastened to another.
 //
-// docs/bay-hardware.md is the source of every figure here: it says which are
+// bay/sources.md is the source of every figure here: it says which are
 // published, which are derived and which were designed in this project, and
 // why. models/bay.xml is the same bay as a MuJoCo model, and
 // bay/bay_hardware_test.cc checks that the model, this header and the
@@ -49,7 +49,7 @@
 // tube that something may grip while the bay is assembled; the document's
 // section "Holding the tube" says what a holder must do.
 //
-// The locating move (docs/bay-hardware.md, "Locating a module before
+// The locating move (bay/sources.md, "Locating a module before
 // pinning"). By the owner's decision of 2026-11-24 a module is laid on its
 // rails within the cell's placement tolerance (the gate: 3 mm in the rails'
 // plane in any direction and 0.15 degrees of yaw, kGateOffset and kGateYaw)
@@ -212,7 +212,7 @@ inline constexpr int kPinsPerModule = 4;
 inline constexpr double kPinFreeRadius = 0.013;
 inline constexpr double kPinToolLength = 0.080;
 // How far a module may be from its place for its pins to go in, each alone:
-// across the tube, along it, and in yaw (docs/bay-hardware.md, Tolerances).
+// across the tube, along it, and in yaw (bay/sources.md, Tolerances).
 inline constexpr double kModulePlayAcrossTube =
     (kRailSlotAcrossTube - kPinDiameter) / 2.0 +
     (kModuleSlotAcrossTube - kPinDiameter) / 2.0;  // 2.20 mm

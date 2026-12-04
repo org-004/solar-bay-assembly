@@ -558,7 +558,7 @@ cc_test(
 )
 
 # The scorecard of a layout: its measures, how each is known, and its gates
-# (layout/scorecard.h, docs/scorecard.md).
+# (layout/scorecard.h, layout/scorecard.md).
 cc_library(
     name = "scorecard",
     visibility = [

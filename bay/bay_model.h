@@ -101,7 +101,7 @@ std::string TubeBodyXml(int bay_modules = kModuleCount);
 // _strap_pos, _strap_bottom, _strap_ears), as on a rail that is on the tube.
 // With `strap_open` it hangs open, as on a rail that is carried to the tube:
 // its two ends are rolled round pins in the webs' notches and swing open to
-// pass the tube (docs/bay-hardware.md, Rail, "Strap"). Each half is then one
+// pass the tube (bay/sources.md, Rail, "Strap"). Each half is then one
 // box swung outward about its pin until it lies level under the rail,
 // _strap_open_neg and _strap_open_pos: from |x| = kTubeRadius outward by half
 // the strap's developed length (0.174 m), kStrapWidth along the tube, 0.020 m

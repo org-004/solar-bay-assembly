@@ -482,7 +482,7 @@ def pins_minus_y(cs, lay):
     port["presents"] = port["presents"].replace("+Y", "-Y")
 
 
-TUBE_LENGTH_M = 10.616  # docs/bay-hardware.md; v2's stage 3 and bay_out give 10.615
+TUBE_LENGTH_M = 10.616  # bay/sources.md; v2's stage 3 and bay_out give 10.615
 
 
 def tubes_port(cs, lay):

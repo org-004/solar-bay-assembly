@@ -29,7 +29,7 @@ The chosen version is v29, "The rover cell, version 4: a second module arm with 
 | least_clearance_m | 0.0179 m | >= 0.015 m | pass |
 | mass_in_transit_kg | 6260.0 kg | <= 13608.0 kg | pass |
 
-The measures and gates are defined in [the scorecard](../docs/scorecard.md).
+The measures and gates are defined in [the scorecard](../layout/scorecard.md).
 
 ## Progress
 
@@ -40,7 +40,7 @@ The measures and gates are defined in [the scorecard](../docs/scorecard.md).
 | v28 | 2026-12-03 | The rover cell, version 3: v2's pin work shared and its legs quicker | 556.67 s per bay | 556.80 s | 4 | 23 | 3547.0 kg | planned |
 | v29 | 2026-12-03 | The rover cell, version 4: a second module arm with v3's schedule | 536.72 s per bay | 536.73 s | 5 | 26 | 6260.0 kg | planned |
 
-The cycle time of a version with a plan is the average bay of three bays planned back to back, (end of bay 2's bay out − start of bay 0's tube in) / 3; "One bay" is its bay 0 alone, from tube in to bay out. A version without a plan has the time of one bay, marked so ([the scorecard](../docs/scorecard.md)).
+The cycle time of a version with a plan is the average bay of three bays planned back to back, (end of bay 2's bay out − start of bay 0's tube in) / 3; "One bay" is its bay 0 alone, from tube in to bay out. A version without a plan has the time of one bay, marked so ([the scorecard](../layout/scorecard.md)).
 
 ![Cycle time of each version](cycle.svg)
 
@@ -77,7 +77,7 @@ A filled circle is a cycle time that is planned, a square one that is measured, 
 | least_clearance_m | 0.0179 m | >= 0.015 m | pass |
 | mass_in_transit_kg | 6260.0 kg | <= 13608.0 kg | pass |
 
-The measures and gates are defined in [the scorecard](../docs/scorecard.md).
+The measures and gates are defined in [the scorecard](../layout/scorecard.md).
 
 **Against v28.**
 
@@ -131,7 +131,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | least_clearance_m | 0.0178 m | >= 0.015 m | pass |
 | mass_in_transit_kg | 3547.0 kg | <= 13608.0 kg | pass |
 
-The measures and gates are defined in [the scorecard](../docs/scorecard.md).
+The measures and gates are defined in [the scorecard](../layout/scorecard.md).
 
 **Against v27.**
 
@@ -185,7 +185,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | least_clearance_m | 0.018 m | >= 0.015 m | pass |
 | mass_in_transit_kg | 3547.0 kg | <= 13608.0 kg | pass |
 
-The measures and gates are defined in [the scorecard](../docs/scorecard.md).
+The measures and gates are defined in [the scorecard](../layout/scorecard.md).
 
 First version of this direction.
 

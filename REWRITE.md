@@ -146,7 +146,7 @@ Method: the Bazel dependency closure (deps and data in every BUILD.bazel) from e
     - Rover cell data under `rover_cell/` (`layouts/`, `plans/`, `scores/`, `physics/`,
       `versions.json`): the structure says whose it is. The programs already read the layout
       directory from `LAYOUT_DIR`; the default path changes in stage 3.
-    - `docs/bay-hardware.md` becomes `bay/sources.md`, cut to the table of figures and their
+    - `bay/sources.md` becomes `bay/sources.md`, cut to the table of figures and their
       sources (67 links; which figures are published and which are ours). Not folded into the
       header: `bay_hardware.h` is already 976 lines and cites the page for every figure.
       The container and flat rack sections go.
@@ -287,8 +287,8 @@ Delete, with nothing on `main` pointing at them:
 - One short `README.md` per program directory (what it is for, how to run it); none for the
   library packages, whose header comments say what they are.
 - Frames and units: into the header comment of the layout format, the only place they apply.
-- The scorecard's definitions stay in the scorecard header; `docs/scorecard.md` goes.
-- `docs/bay-hardware.md` becomes `bay/sources.md`: the figures and their sources only (note 16).
+- The scorecard's definitions stay in the scorecard header; `layout/scorecard.md` goes.
+- `bay/sources.md` becomes `bay/sources.md`: the figures and their sources only (note 16).
 - `docs/report/initial-approach.md`: its links to deleted files become links to commit
   `e95c63d`, so the record still resolves.
 

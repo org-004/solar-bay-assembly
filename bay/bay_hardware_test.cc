@@ -19,7 +19,7 @@
 //   - no two parts overlap. MuJoCo makes no contacts between bodies fixed to
 //     the world, so this test gives every part a slide joint in a copy of the
 //     model, and shows with a module moved 1 mm down that an overlap is seen;
-//   - the locating move (docs/bay-hardware.md, "Locating a module before
+//   - the locating move (bay/sources.md, "Locating a module before
 //     pinning"), from the header's constants alone: over the corners of what
 //     the gate accepts the tip enters every hole, the least opening is the
 //     document's, the nose fully in leaves every hole inside the pin's play,

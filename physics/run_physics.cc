@@ -13,7 +13,7 @@
 // --bay 0 also runs every rail set of the module arm in bay 0 (rail_set k,
 // the rail carried at the gripper and set on the tube) and the record holds
 // them beside the takes. --rail K runs the set of rail K alone. It prints the figures of every segment and step, the
-// set-down and which steps count by the rule of docs/scorecard.md. --json
+// set-down and which steps count by the rule of layout/scorecard.md. --json
 // prints the record instead; --write also writes it as rover_cell/physics/<name>.json
 // into the source tree (BUILD_WORKSPACE_DIRECTORY), where //layout:score_layout
 // reads it. Exit 0 when the run was made, 1 when it could not be, 2 on a

@@ -95,7 +95,7 @@ struct Box {
 
 // The open strap, ours: each half of the strap swung outward about its pin
 // until it lies level under the rail. A half is half the strap's developed
-// length, 348 mm (docs/bay-hardware.md, Rail, "Mass of rail, strap, pins and
+// length, 348 mm (bay/sources.md, Rail, "Mass of rail, strap, pins and
 // bolt"), and it is drawn 20 mm thick: the strap's 2.5 mm with its ear, which
 // is 20 mm across.
 constexpr double kStrapOpenLength = 0.348 / 2.0;
@@ -277,7 +277,7 @@ std::string OpeningComment(const BayModelOptions& options) {
   the tube that is closed by one bolt through the strap's two ears. @Modules@
   modules lie between the rails, glass up, long side across the tube, each
   with its two long edges on two rails, so that neighbouring modules share a
-  rail and are @gap_mm@ mm apart. docs/bay-hardware.md says where each figure comes
+  rail and are @gap_mm@ mm apart. bay/sources.md says where each figure comes
   from.
 
   The frame (body "bay_frame") is the tube's frame of bay/bay_hardware.h: the

@@ -30,7 +30,7 @@ programs' figures are set, and until then the reader refuses every value
 ## Who may use it
 
 Every program's directory, through `//interfaces` (its targets are visible to every
-package). Nothing here may use a program's directory, nor `src/`: the shared contract
+package). Nothing here may use a program's directory, nor the shared packages: the shared contract
 depends on no program's code: `interfaces/BUILD.bazel` lists no dep on either.
 
 ## What it holds
@@ -68,7 +68,7 @@ for: `wheelbase` 4.60, `steering_lock` 0.6109 rad (35°), `turning_radius` 3.29,
 `inner_clear_width` (no portal). `grip_force` is now set. Run 105's portal is kept, unchanged,
 as `interfaces/rover_envelope_105_portal.json`, `status` "superseded"; the reader hands out a
 superseded record's figures. Every figure and its basis (decided, derived with the run, ours)
-is in the JSON; the sketch and the comparison with the portal in `docs/rover-envelope.md`.
+is in the JSON; the sketch and the comparison with the portal in `interfaces/rover_envelope.md`.
 
 **Why.** The owner replaced run 105's straddle portal as the shared rover's form
 (the owner's objectives, "Beneath the modules and between the piles" and "The machine and
@@ -128,7 +128,7 @@ Five fields added (`inner_clear_width`, `track`, `accel_travel`, `speed_cell`,
 `accel_cell`), each with the program that reads it. Left `null`, with the reason in
 the field: `speed_working`, `grip_force`, `alignment_error`. Every figure and its basis is
 in `interfaces/rover_envelope.json`; the comparison and the sketch in
-`docs/rover-envelope.md`.
+`interfaces/rover_envelope.md`.
 
 **Why.** The rover is shared and no program could compute with it. Run 105 compared
 three forms against the rover cell as landed (`rover_cell/layouts/rover_cell_first.json`, run 093):
@@ -137,7 +137,7 @@ recommendation) blocks the module arm over modules 3 and 7; a side-transfer rove
 2.0 m keeps the cell's lane narrower (2.6 m) but its wheels push the pin arms out of
 reach and it costs the field 1.15 s a bay and most of its tip margin. Form (b') leaves
 nothing over the bay; with the lane at 3.8 m and the arms placed as
-`docs/rover-envelope.md` says, every reach, clearance and approach row of
+`interfaces/rover_envelope.md` says, every reach, clearance and approach row of
 `check_layout` passes on a variant of `rover_cell_first`.
 
 **Rover cell.** Gains: the figures it needs to draw a layout (width, track, inner clear

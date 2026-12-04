@@ -1,7 +1,7 @@
 # A lower bound on the cycle time
 
 `cycle_s` is the time a bay over a run of B bays: (end of the last bay's `bay_out` − start of
-bay 0's `tube_in`) / B, with B = 3 (`docs/scorecard.md`). This page derives a floor on it
+bay 0's `tube_in`) / B, with B = 3 (`layout/scorecard.md`). This page derives a floor on it
 that no layout can beat for given process times, leg lengths, speeds, numbers of stations and
 exchange times, under the time model of `src/` (the one `plan_layout` and `score_layout` use).
 The program `cycle_bound` computes it from a parameter file; its test checks v25's figure and a
@@ -37,7 +37,7 @@ python3 -I rover_cell/bound/layout_terms.py rover_cell/bound/rover_cell_v1.json 
 
 ## The bay and its precedence graph
 
-A bay (`library/parts`, `docs/bay-hardware.md`): R = 10 rails, M = 9 modules, module m resting
+A bay (`library/parts`, `bay/sources.md`): R = 10 rails, M = 9 modules, module m resting
 on rails m and m+1 (neighbours share a rail), H = 4 M = 36 holes, each with one pin. Every step
 of one bay and what it waits for:
 
@@ -106,7 +106,7 @@ Up to run 131 each `locate` waited only for its module's set and each `swage` on
 pin. The bay's design and the planner are stricter, and the graph now holds what both hold:
 
 - **The bay** (`bay/bay_hardware.h`, the comment above `kLocateOrder`, lines 52-64, and
-  `docs/bay-hardware.md`, "Locating a module before pinning"): the nose locates one hole and
+  `bay/sources.md`, "Locating a module before pinning"): the nose locates one hole and
   slides the module into its slots; it leaves, a pin goes in and is left loose, and only then
   is the next hole located, in `kLocateOrder` = {0, 2, 3, 1} (line 552). The collars are
   swaged once all four pins are in, in `kSwageOrder` (line 553).

@@ -1,32 +1,14 @@
 # rover_cell/
 
-The rover cell's own directory: a Bazel package of its own (`rover_cell/BUILD.bazel`).
-The rover cell's new code goes here, with its tests beside it as
-`*_test.cc`, so that its engineers land without touching the files of the other
-programs.
+Program 1: the rover cell. Its measure is the cycle time per bay; `progress.md` holds its
+versions and `cycle.svg` charts them.
 
-## What belongs here
+- `layouts/`: the cell's layouts as data. A new chosen layout is a new file, registered with
+  `tools/evolution/add.sh`.
+- `plans/`, `scores/`: each registered layout's committed plan and scorecard.
+- `versions.json`: the registered versions. It is the source of `progress.md` and the
+  README's results.
+- `bound/`: a lower bound on the cycle time that no layout beats.
+- `tube_reach.*`: whether the rover holds a tube at a height, from `interfaces/`.
 
-- The rover cell's new libraries, programs and tests, and their `BUILD.bazel` targets.
-- Its documents and small programs under subdirectories, each a subpackage when it has
-  a `BUILD.bazel` of its own.
-- Not: the existing code of `src/` (layouts, checker, planner, scorecard, physics).
-  It carries over to the rover cell but stays in `src/` and `tests/`, one package at the
-  top, until `src/` is split. Not: a figure the other programs also
-  use; that goes to `interfaces/`, through the owner.
-
-## What it may use
-
-`//interfaces` and the libraries of `src/`. Never `layout_gen/` or `field_placement/`,
-and nothing of `src/` uses this directory: Bazel's visibility refuses a dep on this
-package from any other.
-
-## What is here
-
-| File | What |
-|---|---|
-| `rover_cell/tube_reach.h` | Whether the rover holds a tube at a height, from the shared envelope; refuses while the envelope is not set. |
-| `rover_cell/tube_reach_test.cc` | Its test. |
-| `rover_cell/bound/` | A lower bound on the cycle time that no layout beats, its program and test (`rover_cell/bound/bound.md`); a subpackage, `//rover_cell/bound`. |
-
-`bazel test --config=opt --config=agent //rover_cell/...`
+`bazel test //rover_cell/...`

@@ -1,5 +1,5 @@
 // The run in physics of the chosen layout (physics/physics_run.h), again: it
-// runs, both its steps count by the rule of docs/scorecard.md, and it gives
+// runs, both its steps count by the rule of layout/scorecard.md, and it gives
 // the committed record's figures (rover_cell/physics/<layout>.json) within tolerances,
 // so that a change to the plan, the model or the follower that breaks the
 // run, or moves its figures, is caught. The tolerances are for another

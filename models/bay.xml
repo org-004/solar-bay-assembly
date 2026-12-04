@@ -10,7 +10,7 @@
   the tube that is closed by one bolt through the strap's two ears. Nine
   modules lie between the rails, glass up, long side across the tube, each
   with its two long edges on two rails, so that neighbouring modules share a
-  rail and are 10 mm apart. docs/bay-hardware.md says where each figure comes
+  rail and are 10 mm apart. bay/sources.md says where each figure comes
   from.
 
   The frame (body "bay_frame") is the tube's frame of bay/bay_hardware.h: the

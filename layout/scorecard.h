@@ -5,7 +5,7 @@
 // no combined score. Each measure says which way is better and how it is
 // known: `measured` (a run in physics produced it), `planned` (a committed
 // motion plan's figure), `counted` (counted from the layout or plan file by a
-// rule written here and in docs/scorecard.md), `modelled` (a model over
+// rule written here and in layout/scorecard.md), `modelled` (a model over
 // counted operations, such as expected failures) or `none` (not known; the
 // basis says why). A figure that is not known is printed as not known.
 //
@@ -50,7 +50,7 @@
 // or the planner computes are taken from their code (CheckLayout,
 // VerifyPlan, TransportMassParts of layout/layout_rows.h), never computed again.
 //
-// The rules of counting (docs/scorecard.md says them in words):
+// The rules of counting (layout/scorecard.md says them in words):
 //
 //   part_count   one for each physical instance: each arm; each arm's track;
 //                each tool; each tool's stand (a tool that waits off the

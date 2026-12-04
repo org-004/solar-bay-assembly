@@ -10,7 +10,7 @@
 // rows check it, opt-in, on a layout on base "rover_lane" that gives "stowed_apart": true (layout/layout.h), in the
 // stowed model the transport rows build (InTransit: what works on the lane
 // floor moved by its transit_shift_m). Opt-in because the scorecards count
-// the checker's rows (docs/scorecard.md), and a committed scorecard does not
+// the checker's rows (layout/scorecard.md), and a committed scorecard does not
 // change; every committed two-platform layout passes them (run 131).
 //
 // A thing is one of what the platform carries, each by the platform its

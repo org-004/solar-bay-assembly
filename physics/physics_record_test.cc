@@ -247,7 +247,7 @@ TEST(PhysicsRecord, RailSetsBesideTheTakes) {
   const Plan plan = LoadPlan(kName);
   const std::string sha = Sha256OfFile(PlanPath(kName));
   const PhysicsRecord good = WithRails(plan, sha);
-  // The play of docs/bay-hardware.md, Tolerances.
+  // The play of bay/sources.md, Tolerances.
   EXPECT_EQ(good.rail_gate.across_mm, 0.928);
   EXPECT_EQ(good.rail_gate.along_mm, 2.606);
   EXPECT_EQ(good.rail_gate.round_deg, 0.8576);
