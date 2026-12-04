@@ -255,7 +255,16 @@ def nest_0_in(lay):
 # axis (x 2.6 -> 2.55), as pin_arm_b is PIN_ARM_B_IN nearer it: at 2.6 the
 # lowered arms of the 4.2 m lane fell 17 mm short of it.
 DECK_NEST_1_IN = 0.08
-# and the lift off the deck nests 0.10 m (v2 0.15): with the 4.2 m lane's
+# With the tube DECK_LOW_TUBE_DROP or more below v2's (the 4.2 m lane's 1.6 m)
+# the deck conveyors, nests and picks stand DECK_NEST_DOWN lower, as the
+# lane-floor arms went down with the tube: at the 4.25 m gap (platform b,
+# carrying the nests, 25 mm farther out) pins_take 1 was not reached and
+# pins_take 0's approach failed (gap rows, rv_027); 0.15 m lower every row
+# passed (1,002/1,002).
+DECK_LOW_TUBE_DROP = 0.2
+DECK_NEST_DOWN = 0.15
+V2_TUBE_Z = 1.85
+# And the lift off the deck nests 0.10 m (v2 0.15): with the 4.2 m lane's
 # lowered arms pin_arm_b lost the lift 80 mm up (0.17 mm off).
 DECK_PINS_TAKE_M = 0.10
 
@@ -277,6 +286,20 @@ def nest_1_in(lay):
         if t["part"] == "pin magazine" and t["pick_pos"][1] > 0:
             s = -1.0 if t["pick_pos"][0] > 0 else 1.0
             t["pick_pos"][0] = round(t["pick_pos"][0] + s * DECK_NEST_1_IN, 6)
+
+
+def deck_nests_down(lay):
+    for it in lay["items"]:
+        if it["name"] == "pin_lane" and "lane_floor" not in it:
+            for b in it["boxes"]:
+                if b["name"].startswith("conveyor"):
+                    b["size"][2] = round(b["size"][2] - DECK_NEST_DOWN, 6)
+                    b["pos"][2] = round(b["pos"][2] - DECK_NEST_DOWN / 2, 6)
+                else:
+                    b["pos"][2] = round(b["pos"][2] - DECK_NEST_DOWN, 6)
+    for t in lay["stocks"]:
+        if t["part"] == "pin magazine" and "lane_floor" not in t:
+            t["pick_pos"][2] = round(t["pick_pos"][2] - DECK_NEST_DOWN, 6)
 
 
 def bolts_by_pin_arms(lay):
@@ -318,6 +341,8 @@ def bolts_by_pin_arms(lay):
             if r["kind"] == "pins_take":
                 r["approach_m"] = min(r["approach_m"], DECK_PINS_TAKE_M)
                 r["retreat_m"] = min(r["retreat_m"], DECK_PINS_TAKE_M)
+        if lay["tube"]["axis_z"] <= V2_TUBE_Z - DECK_LOW_TUBE_DROP + EPS:
+            deck_nests_down(lay)
     m = arms.get("module_arm")
     if m and m.get("stops", {}).get("rail_set"):
         m["stops"]["rail_set"][0] = max(m["stops"]["rail_set"][0], RAIL_0_STOP)
