@@ -4,7 +4,9 @@
 // layout without the field has no zone, so every distance is today's.
 
 #include <algorithm>
+#include <cmath>
 #include <cstdlib>
+#include <fstream>
 #include <map>
 #include <memory>
 #include <optional>
@@ -13,10 +15,13 @@
 #include <vector>
 
 #include <gtest/gtest.h>
+#include <mujoco/mujoco.h>
 
 #include "layout/layout.h"
 #include "layout/layout_check.h"
 #include "layout/layout_model.h"
+#include "layout/layout_plan.h"
+#include "layout/layout_report_file.h"
 #include "layout/layout_scene.h"
 
 namespace cell::layout {
@@ -41,8 +46,9 @@ std::unique_ptr<LayoutScene> Scene(const Layout& layout) {
   return scene;
 }
 
-// The first layout under C16 and the one it was made from.
-constexpr const char* kZoned = "rover_cell_v6";
+// rover_cell_v5 under C16 (it checks clean and does not plan, run 149) and
+// rover_cell_v5 itself.
+constexpr const char* kZoned = "rover_cell_v5_c16";
 constexpr const char* kPlain = "rover_cell_v5";
 
 // Without work_clearance_m no work point of any kind, on any leg, has a zone,
@@ -73,7 +79,7 @@ TEST(WorkZone, ALayoutWithoutTheFieldHasNoZone) {
   EXPECT_GT(points, 100);
 }
 
-// v6's zone at a hole: the tube, the module's two rails and the module with
+// The C16 layout's zone at a hole: the tube, the module's two rails and the module with
 // its neighbours, on the work and on both legs, for the tool and the held
 // part only; the rover's holder and every arm are outside it.
 TEST(WorkZone, AHolesZoneIsItsModuleItsNeighboursTheirRailsAndTheTube) {
@@ -117,45 +123,141 @@ TEST(WorkZone, AHolesZoneIsItsModuleItsNeighboursTheirRailsAndTheTube) {
   }
 }
 
-// The checker at v6's locate points: rows in a working zone pass between
-// 15 and 50 mm; with the zone taken away (the same layout without
-// work_clearance_m) the same point's row is held to 50 mm and fails, with
-// the same pair.
+// The checker at the C16 layout's locate points: every row passes, and the
+// rows in a working zone are held to 15 mm. At the pose the checker chose,
+// the pair a zone row names is between 15 and 50 mm; measured at that pose
+// with the zone taken away (the same obstacles, no pair in a zone), the same
+// pair is the nearest, at the same distance, and fails 50 mm.
 TEST(WorkZone, APairInAZonePassesBetween15And50mmAndFailsOutsideIt) {
   const Layout zoned = Named(kZoned);
-  Layout plain = zoned;
-  plain.margins.work_clearance_m = 0.0;
   CheckOptions options;
   options.checks = {"clearance", "approach"};
   options.work_kinds = {"locate"};
-  const ModelPaths paths = ModelPaths::FromEnvironment();
-  const CheckReport with = CheckLayout(zoned, paths, options);
-  const CheckReport without = CheckLayout(plain, paths, options);
-  ASSERT_TRUE(with.error.empty()) << with.error;
-  ASSERT_TRUE(without.error.empty()) << without.error;
-  auto pair = [](const CheckRow& r) { return r.detail.substr(0, r.detail.find(" (")); };
-  std::map<std::string, const CheckRow*> rows_without;
-  for (const CheckRow& r : without.rows) rows_without[r.check + "|" + r.item] = &r;
-  int in_zone = 0, same_pair_fails = 0;
-  for (const CheckRow& r : with.rows) {
-    if (r.detail.find("in a working zone") == std::string::npos) continue;
-    ++in_zone;
+  const CheckReport report = CheckLayout(zoned, ModelPaths::FromEnvironment(), options);
+  ASSERT_TRUE(report.error.empty()) << report.error;
+  int in_zone_rows = 0;
+  for (const CheckRow& r : report.rows) {
     EXPECT_TRUE(r.pass) << r.item << ": " << r.detail;
+    if (r.detail.find("in a working zone") == std::string::npos) continue;
+    ++in_zone_rows;
     EXPECT_DOUBLE_EQ(r.limit, 0.015) << r.item;
-    if (!(r.figure >= 0.015 && r.figure < 0.05)) continue;
-    const auto it = rows_without.find(r.check + "|" + r.item);
-    ASSERT_NE(it, rows_without.end()) << r.item;
-    const CheckRow& o = *it->second;
-    EXPECT_DOUBLE_EQ(o.limit, 0.05);
-    if (pair(o) == pair(r)) {
-      ++same_pair_fails;
-      EXPECT_FALSE(o.pass) << o.item << ": " << o.detail;
-      EXPECT_NEAR(o.figure, r.figure, 1e-9) << o.item;
+  }
+  EXPECT_GT(in_zone_rows, 0);
+  auto scene = Scene(zoned);
+  ASSERT_NE(scene, nullptr);
+  const std::vector<WorkPoint> points = WorkPoints(zoned, "locate");
+  DataPtr d = scene->MakeData();
+  int fails_outside = 0, seen = 0, zoned_nearest = 0;
+  double least_own = 1.0;
+  for (const SolvedPoint& sp : report.points) {
+    if (sp.kind != "locate" || !sp.work_reached) continue;
+    ASSERT_LT(sp.index, static_cast<int>(points.size()));
+    // Stage 1's modules: the tube where the layout has it.
+    if (points[sp.index].module > 2) continue;
+    ++seen;
+    const StepScene sc = scene->AtWorkPoint(points[sp.index], Leg::kWork);
+    ASSERT_TRUE(sc.error.empty()) << sc.error;
+    ArmPose pose;
+    for (int j = 0; j < 6; ++j) pose.q[j] = sp.work_deg[j] * M_PI / 180.0;
+    pose.track = sp.track;
+    scene->AllAtWait(d.get());
+    scene->SetPose(d.get(), sc.arm, pose);
+    mj_kinematics(&scene->model(), d.get());
+    DesignPairs no_zone = sc.pairs;
+    no_zone.zone.clear();
+    const auto moving = scene->Moving(sc.arm, sc.tool, sc.held);
+    for (const Built& b : sc.built) {
+      const Nearest z = scene->LeastDistance(
+          d.get(), moving, scene->Obstacles(sc.arm, sc.tool, b, sc.pairs));
+      const Nearest o = scene->LeastDistance(
+          d.get(), moving, scene->Obstacles(sc.arm, sc.tool, b, no_zone));
+      if (z.relief <= 0.0) continue;  // Its nearest is outside the zone.
+      const double own = z.distance - z.relief;
+      ++zoned_nearest;
+      least_own = std::min(least_own, own);
+      EXPECT_GE(own, 0.015) << sp.item;
+      EXPECT_GE(z.distance, 0.05) << sp.item;  // Passes: held to 15 mm.
+      if (own >= 0.05) continue;
+      ++fails_outside;
+      EXPECT_EQ(o.moving, z.moving) << sp.item << ": " << scene->PairText(o);
+      EXPECT_EQ(o.obstacle, z.obstacle) << sp.item << ": " << scene->PairText(o);
+      EXPECT_NEAR(o.distance, own, 1e-12) << sp.item;
+      EXPECT_LT(o.distance, 0.05) << sp.item;  // Fails: held to 50 mm.
     }
   }
-  EXPECT_GT(in_zone, 0);
-  EXPECT_GT(same_pair_fails, 0);
-  for (const CheckRow& r : with.rows) EXPECT_TRUE(r.pass) << r.item << ": " << r.detail;
+  EXPECT_GT(fails_outside, 0) << report.points.size() << " solved, " << seen << " points, " << zoned_nearest
+                              << " with the nearest pair in the zone, least " << least_own;
+}
+
+// The verifier's measuring (InstantDistances, which VerifyPlan and physics
+// use): rover_cell_v5's committed plan played in v5 and in v5 with C16's
+// margins (the same geometry). With a pin arm at its work in bay 0, the least
+// of C16's two figures (outside and inside the zone) is v5's pair at v5's
+// distance; where that pair is the workpiece or its neighbour and nearer
+// than 50 mm (which 50 mm would fail), C16 measures it in the zone, held to
+// 15 mm, and it passes.
+TEST(WorkZone, TheVerifierMeasuresAZonesPairOnItsOwn) {
+  const Layout plain = Named(kPlain);
+  Layout zoned = plain;
+  zoned.margins.clearance_m = 0.05;
+  zoned.margins.work_clearance_m = 0.015;
+  std::string why;
+  const std::string path = Dir() + "/" + kPlain + ".json";
+  const std::optional<CheckReport> report = CheckReportOf(
+      plain, Sha256OfFile(path), ModelPaths::FromEnvironment(), ReportDir(), &why);
+  ASSERT_TRUE(report.has_value()) << why;
+  const char* plans = std::getenv("PLAN_DIR");
+  std::ifstream in(std::string(plans != nullptr ? plans : "rover_cell/plans") + "/" + kPlain +
+                   ".json");
+  const std::string text((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+  const std::optional<Plan> plan = PlanFromJson(text, &why);
+  ASSERT_TRUE(plan.has_value()) << why;
+  auto scene_plain = Scene(plain);
+  auto scene_zoned = Scene(zoned);
+  ASSERT_NE(scene_plain, nullptr);
+  ASSERT_NE(scene_zoned, nullptr);
+  const PlanPlayer player_plain(*scene_plain, *report, *plan);
+  const PlanPlayer player_zoned(*scene_zoned, *report, *plan);
+  DataPtr d_plain = scene_plain->MakeData();
+  DataPtr d_zoned = scene_zoned->MakeData();
+  int instants = 0;
+  for (const ArmPlan& a : plan->arms) {
+    if (a.name.rfind("pin_arm", 0) != 0) continue;
+    for (const Segment& s : a.segments) {
+      if (s.kind != "work" || s.t0 > plan->bay_planned_s) continue;
+      const double t = (s.t0 + s.t1) / 2.0;
+      const std::vector<Closest> p =
+          InstantDistances(*scene_plain, *report, player_plain, player_plain.At(t), d_plain.get());
+      const std::vector<Closest> z =
+          InstantDistances(*scene_zoned, *report, player_zoned, player_zoned.At(t), d_zoned.get());
+      const Closest* mine = nullptr;
+      for (const Closest& c : p) {
+        if (c.arm == a.name && c.other_arm.empty() && !c.by_design) mine = &c;
+      }
+      ASSERT_NE(mine, nullptr);
+      EXPECT_FALSE(mine->zone);
+      const Closest *in_zone = nullptr, *outside = nullptr;
+      for (const Closest& c : z) {
+        if (c.arm != a.name || !c.other_arm.empty() || c.by_design) continue;
+        (c.zone ? in_zone : outside) = &c;
+      }
+      ASSERT_NE(outside, nullptr);
+      if (in_zone == nullptr) {  // A magazine's take: its stock has no boxes.
+        EXPECT_EQ(outside->a + "|" + outside->b, mine->a + "|" + mine->b) << t;
+        continue;
+      }
+      // The least of the two is v5's pair, at its distance.
+      const Closest& least = in_zone->distance <= outside->distance ? *in_zone : *outside;
+      EXPECT_EQ(least.a + "|" + least.b, mine->a + "|" + mine->b) << t;
+      EXPECT_NEAR(least.distance, mine->distance, 1e-12) << t;
+      // A pair in the zone that 50 mm would fail: in the zone it is held
+      // to 15 mm, and it passes.
+      if (&least != in_zone || mine->distance >= 0.05) continue;
+      ++instants;
+      EXPECT_GE(in_zone->distance, 0.015) << mine->a << " to " << mine->b << " at " << t;
+    }
+  }
+  EXPECT_GT(instants, 10);
 }
 
 }  // namespace

@@ -1,7 +1,7 @@
 {
-  "name": "rover_cell_v6",
-  "title": "The rover cell, version 6: rover_cell_v5 under C16, 50 mm between any two objects and 15 mm only in a working zone",
-  "summary": "rover_cell_v5 (run 154) re-checked and re-planned under the owner's clearance rule C16 (2026-12-03, run 149): margins.clearance_m 0.050 between any two objects and margins.work_clearance_m 0.015 only in a working zone (a tool and its held part against a still workpiece and the parts directly beside it, on the approach leg, at work and on the retreat leg; layout/layout_parts.h, Margins). Three things moved, each for the rows it fixes (margins.reason); everything else, with v5's torque, overlap and wrist fixes (speed_scale 0.80 and 0.75, the pin arms' wait at [90,-20,160,0,+-90,0], wrist_turn_deg 90), is v5's. rover_cell_v4 (run 130) with only the faults its tests found fixed (run 154); its arms, stations, stages and order are v4's. v4's plan asked more torque than the KR 210s' motors have (module_arm_a joint 1 up to 1.42 of its limit in 5 to 8 of each bay's 21 moves, module_arm 1.29 in 3 of 23: inverse dynamics along the timed moves), so module_arm_a moves at speed_scale 0.75 and module_arm at 0.80 of their datasheet speeds (accelerations at the square): on v4's own paths the worst falls to 0.82 and 0.88. v4's pin arms waited at [90, -20, 169, 0, 60, 0] with the pin tool 0.034 to 0.138 m inside their base and link 1; here pin_arm_a waits at [90, -20, 160, 0, -90, 0] and pin_arm_b at [90, -20, 160, 180, 90, 0] (the same pose, its wrist turned the other way), the tool 0.093 m from their own links and 0.11 m from anything else, inside the portal's sweep. Each pin arm's holes of a module are chosen with joint 6 turning at most 90 degrees from one hole to the next (wrist_turn_deg; v4 turned 136 to 164). Clearance stays 0.015 m (C16 is run 149's).",
+  "name": "rover_cell_v5_c16",
+  "title": "rover_cell_v5 under C16 (run 149): 50 mm between any two objects, 15 mm only in a working zone; checks clean, does not plan",
+  "summary": "rover_cell_v5 (run 154) under the owner's clearance rule C16 (2026-12-03, run 149): margins.clearance_m 0.050 between any two objects and margins.work_clearance_m 0.015 only in a working zone (a tool and its held part against a still workpiece and the parts directly beside it, on the approach leg, at work and on the retreat leg; layout/layout_parts.h, Margins). Five things moved, each for the rows it fixes (margins.reason); everything else, with v5's torque, overlap and wrist fixes (speed_scale 0.80 and 0.75, the pin arms' wait at [90,-20,160,0,+-90,0], wrist_turn_deg 90), is v5's. It passes every row of check_layout (1,031) but does not plan: at the end of stage 1 pin_arm_a cannot go back from swage 1/0 (joint 1 at -130 deg, joint 3 at -61 deg) to its wait pose (90, 160 deg) under modules 0 to 2 at clearance_m + plan_pad_m (0.053 m): not found in 2,560,000 iterations, nor at 0.038 m in 160,000; v5 found it at 0.018 m. Its approach pose of locate 8/0 also stands 0.0507 m from the pin lane (pin_arm_b's link 3), which checks at 0.050 m but is under the 0.053 m a move's end needs (run 149). Not registered.",
   "small_arms_stand": "below",
   "base": "rover_lane",
   "rover_lane": {
@@ -16,7 +16,7 @@
     "clearance_m": 0.05,
     "work_clearance_m": 0.015,
     "joint_margin_deg": 5.0,
-    "reason": "C16 (the owner, 2026-12-03): 0.050 m between any two objects, 0.015 m only in a working zone. At 0.050 m everywhere v5 fails 438 of 1,031 rows (run 149, check_layout); with the zone 293, of which three causes remain, each fixed by a move: (1) the locate, pin and swage legs are 0.14 m long, not 0.12 m: at the 0.12 m approach pose, outside the zone, the pin nose stood 0.048 m from its rail's web and the pin arms' link 3 0.039 m from the pin lane (approach rows of every hole, 250 rows); (2) the platforms are set down 3.800 to 3.850 m apart, not 3.775 to 3.825 m (nominal 3.800 m unchanged): at 3.775 m the portal, 3.500 m wide and up to 0.100 m off across, came 0.025 m from platform b (row rover lane); (3) pin_arm_a and pin_arm_b stand 0.030 m nearer the tube (base x -1.080, not -1.110): with the portal 0.100 m off toward +X its -X legs passed the pin arms' carriages at 0.025 m (rows rover across +100 mm, ways tube in, stage 1 to 2, stage 2 to 3, bay out, rover back, rover at rest). Joint margin 5 degrees as v5.",
+    "reason": "C16 (the owner, 2026-12-03): 0.050 m between any two objects, 0.015 m only in a working zone. At 0.050 m everywhere v5 fails 438 of 1,031 rows (run 149, check_layout); with the zone 293, of which three causes remain, each fixed by a move, and planning found two more: (1) the locate, pin and swage legs are 0.14 m long, not 0.12 m: at the 0.12 m approach pose, outside the zone, the pin nose stood 0.048 m from its rail's web and the pin arms' link 3 0.039 m from the pin lane (approach rows of every hole, 250 rows); (2) the platforms are set down 3.800 to 3.850 m apart, not 3.775 to 3.825 m (nominal 3.800 m unchanged): at 3.775 m the portal, 3.500 m wide and up to 0.100 m off across, came 0.025 m from platform b (row rover lane); (3) pin_arm_a and pin_arm_b stand 0.030 m nearer the tube with their beams (x -1.080, not -1.110): with the portal 0.100 m off toward +X its -X legs passed the pin arms' carriages at 0.025 m (rows rover across +100 mm, ways tube in, stage 1 to 2, stage 2 to 3, bay out, rover back, rover at rest). (4) the pin lane with its nests and the magazines' pick points stands 0.030 m nearer the tube (x -0.670, not -0.700), with the pin arms: after move (3) the pin arms' link 3 stood 0.0508 m from it at the approach poses of the last module's holes, under the 0.053 m (clearance_m + plan_pad_m) a free-air move needs at its ends (plan_layout, bay 0 steps 145 to 177); (5) the strap bolts' legs are 0.12 m long, not 0.10 m: at the 0.10 m approach and retreat poses the nutrunner's socket stood 0.0509 m from its strap, under the same 0.053 m (plan_layout, bay 0 steps 11 to 178). Joint margin 5 degrees as v5.",
     "basis": "the owner's C16 (directives/constraints.md, 2026-12-03); the moves ours (run 149)"
   },
   "tube": {
@@ -320,7 +320,7 @@
             0.6
           ],
           "pos": [
-            -1.11,
+            -1.08,
             -1.325,
             0.3
           ]
@@ -460,7 +460,7 @@
             0.61
           ],
           "pos": [
-            -1.11,
+            -1.08,
             1.535,
             0.305
           ]
@@ -915,7 +915,7 @@
       "part": "pin magazine",
       "how": "Magazines of 36 pins and collars come along a lane on the lane's floor from the feeder at the +Y end and stop in a nest beside pin_arm_a; its pin tool takes one for each bay.",
       "pick_pos": [
-        -0.7,
+        -0.67,
         -2.3,
         0.5
       ],
@@ -945,7 +945,7 @@
       "part": "pin magazine",
       "how": "Magazines of 36 pins and collars come along a lane on the lane's floor from the feeder at the +Y end and stop in a nest beside pin_arm_b; its pin tool takes one for each bay.",
       "pick_pos": [
-        -0.7,
+        -0.67,
         2.3,
         0.5
       ],
@@ -1148,7 +1148,7 @@
             0.4
           ],
           "pos": [
-            -0.7,
+            -0.67,
             0.1615,
             0.2
           ]
@@ -1161,7 +1161,7 @@
             0.05
           ],
           "pos": [
-            -0.7,
+            -0.67,
             -2.3,
             0.425
           ]
@@ -1174,7 +1174,7 @@
             0.05
           ],
           "pos": [
-            -0.7,
+            -0.67,
             2.3,
             0.425
           ]
@@ -1391,14 +1391,14 @@
         0,
         -1
       ],
-      "approach_m": 0.1,
+      "approach_m": 0.12,
       "retreat_frame": "tool",
       "retreat_dir": [
         0,
         0,
         -1
       ],
-      "retreat_m": 0.1,
+      "retreat_m": 0.12,
       "note": "Along the bolt's axis: the socket comes onto the head from +X and draws back the same way.",
       "basis": "ours"
     },
