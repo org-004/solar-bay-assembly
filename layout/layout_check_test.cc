@@ -7,7 +7,7 @@
 // three stages, so most rows of a point carry their stage ("stage 2: ...");
 // FindRow finds a row by its item with or without the stage.
 
-#include "src/layout_check.h"
+#include "layout/layout_check.h"
 
 #include <algorithm>
 #include <cmath>
@@ -28,21 +28,21 @@
 #include <gtest/gtest.h>
 #include <mujoco/mujoco.h>
 
-#include "src/arm_catalog.h"
-#include "src/bay_hardware.h"
-#include "src/bay_model.h"
-#include "src/layout.h"
-#include "src/layout_model.h"
-#include "src/layout_scene.h"
-#include "src/layout_stages.h"
-#include "src/mj_handles.h"
+#include "arm/arm_catalog.h"
+#include "bay/bay_hardware.h"
+#include "bay/bay_model.h"
+#include "layout/layout.h"
+#include "layout/layout_model.h"
+#include "layout/layout_scene.h"
+#include "layout/layout_stages.h"
+#include "core/mj_handles.h"
 
 namespace cell::layout {
 namespace {
 
 std::string Dir() {
   const char* dir = std::getenv("LAYOUT_DIR");
-  return dir != nullptr ? dir : "layouts";
+  return dir != nullptr ? dir : "rover_cell/layouts";
 }
 
 Layout Reference() {
@@ -93,7 +93,7 @@ std::string Failures(const CheckReport& report) {
   return out;
 }
 
-// versions/versions.json names one chosen layout, and it is a layout here.
+// rover_cell/versions.json names one chosen layout, and it is a layout here.
 TEST(LayoutCheck, OneLayoutIsChosen) {
   const std::vector<std::string> names = ListLayouts(Dir());
   ASSERT_FALSE(names.empty());
@@ -206,7 +206,7 @@ TEST(LayoutCheck, ReferenceReport) {
   std::printf("reference failures:\n%s", Failures(report).c_str());
 }
 
-// The chosen layout (versions/versions.json) passes every row.
+// The chosen layout (rover_cell/versions.json) passes every row.
 TEST(LayoutCheck, ChosenLayoutPasses) {
   std::string error;
   const std::optional<std::string> name = ChosenLayout(VersionsPath(), &error);
@@ -1341,7 +1341,7 @@ TEST(LayoutCheck, OnePosturePerModule) {
 }
 
 // The reference with its stages taken out: one stage, the whole bay with the
-// tube at "tube" (src/layout.h, StagesOf).
+// tube at "tube" (layout/layout.h, StagesOf).
 Layout UnstagedReference() {
   Layout l = Reference();
   l.staging.reset();
@@ -1481,8 +1481,8 @@ TEST(LayoutCheck, SecondStageMovesTheTubeAndKeepsTheFirstStagesModules) {
 }  // namespace cell::layout
 
 // A bay of 8 and of 10 modules beside the default of nine (run 141): the
-// figures of src/bay_hardware.h that take a module count, the bay's model
-// (src/bay_model.h) and a layout's "bay_modules" (src/layout.h) through the
+// figures of bay/bay_hardware.h that take a module count, the bay's model
+// (bay/bay_model.h) and a layout's "bay_modules" (layout/layout.h) through the
 // reader, the model of the layout and the checker's points and steps.
 namespace cell::layout {
 namespace {

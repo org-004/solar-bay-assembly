@@ -1,0 +1,18 @@
+load("@rules_cc//cc:cc_library.bzl", "cc_library")
+
+# The window, mouse, keys and real-time loop shared by every viewer below and
+# by programs that drive a simulation in a window. Include as
+# "viewer/viewer_lib.h".
+cc_library(
+    name = "viewer_lib",
+    visibility = [
+        "//layout:__pkg__",
+    ],
+    srcs = ["viewer_lib.cc"],
+    hdrs = ["viewer_lib.h"],
+    deps = [
+        "//core:mj_handles",
+        "@glfw",
+        "@mujoco",
+    ],
+)

@@ -1,6 +1,6 @@
-// The checker's rows of base "rover_lane". See src/layout_rover_rows.h.
+// The checker's rows of base "rover_lane". See layout/layout_rover_rows.h.
 
-#include "src/layout_rover_rows.h"
+#include "layout/layout_rover_rows.h"
 
 #include <algorithm>
 #include <cmath>
@@ -8,10 +8,10 @@
 #include <set>
 #include <string>
 
-#include "src/bay_hardware.h"
-#include "src/layout_rover.h"
-#include "src/layout_stage_rows.h"
-#include "src/layout_sweep.h"
+#include "bay/bay_hardware.h"
+#include "layout/layout_rover.h"
+#include "layout/layout_stage_rows.h"
+#include "layout/layout_sweep.h"
 
 namespace cell::layout {
 namespace {

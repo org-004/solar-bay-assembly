@@ -10,14 +10,14 @@
 // chosen so that no joint exceeds its own: the joint that would take longest
 // sets the pace, and the others move slower than they could.
 
-#ifndef SRC_JOINT_MOVE_H_
-#define SRC_JOINT_MOVE_H_
+#ifndef CORE_JOINT_MOVE_H_
+#define CORE_JOINT_MOVE_H_
 
 #include <optional>
 
 #include <Eigen/Core>
 
-#include "src/profile.h"
+#include "core/profile.h"
 
 namespace cell {
 
@@ -69,4 +69,4 @@ class JointMove {
 
 }  // namespace cell
 
-#endif  // SRC_JOINT_MOVE_H_
+#endif  // CORE_JOINT_MOVE_H_

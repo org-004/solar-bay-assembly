@@ -2,10 +2,10 @@
   "about": "A fixture of kpi/rover_cell_test.py: two rover-cell versions, the newer chosen, and a chosen version of another direction.",
   "versions": [
     {"id": "v01", "direction": "one-40ft-flat-rack", "status": "chosen",
-     "layout": {"path": "layouts/other.json"}, "scores": "scores/other.json"},
+     "layout": {"path": "rover_cell/layouts/other.json"}, "scores": "rover_cell/scores/other.json"},
     {"id": "v02", "direction": "rover-cell", "status": "superseded",
-     "layout": {"path": "layouts/fx_old.json"}, "scores": "scores/fx_old.json"},
+     "layout": {"path": "rover_cell/layouts/fx_old.json"}, "scores": "rover_cell/scores/fx_old.json"},
     {"id": "v03", "direction": "rover-cell", "status": "chosen",
-     "layout": {"path": "layouts/fx_cell.json"}, "scores": "scores/fx_cell.json"}
+     "layout": {"path": "rover_cell/layouts/fx_cell.json"}, "scores": "rover_cell/scores/fx_cell.json"}
   ]
 }

@@ -9,7 +9,7 @@ package(default_visibility = ["//visibility:public"])
 
 # rover_envelope.json is the envelope; rover_envelope_105_portal.json the
 # straddle portal it replaced (run 145), status "superseded", kept for the
-# work landed on it (the portal cells, src/layout_rover.h).
+# work landed on it (the portal cells, layout/layout_rover.h).
 exports_files([
     "rover_envelope.json",
     "rover_envelope_105_portal.json",

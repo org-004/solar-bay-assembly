@@ -23,8 +23,8 @@
 // GLFW opens the window and delivers keyboard and mouse events. MuJoCo draws
 // into the window's OpenGL context. Needs a display.
 
-#ifndef SRC_VIEWER_LIB_H_
-#define SRC_VIEWER_LIB_H_
+#ifndef VIEWER_VIEWER_LIB_H_
+#define VIEWER_VIEWER_LIB_H_
 
 #include <array>
 #include <functional>
@@ -144,4 +144,4 @@ bool ResolveKeyframe(const mjModel* model, const std::string& key, int* index,
 
 }  // namespace cell
 
-#endif  // SRC_VIEWER_LIB_H_
+#endif  // VIEWER_VIEWER_LIB_H_

@@ -23,8 +23,8 @@
 #   3. tools/evolution/pages.py check          the pages of the directions,
 #                                              their charts and the README's
 #                                              results are what pages.py writes
-#                                              from versions/versions.json and
-#                                              scores/ (ADR 0023);
+#                                              from rover_cell/versions.json and
+#                                              rover_cell/scores/ (ADR 0023);
 #   4. tools/architecture/deps_test.py         the dependency rules refuse a
 #                                              wrong include or Bazel dep
 #                                              between a program's directory,

@@ -2,7 +2,7 @@
 // along a row: the first piece of tube placement in the field.
 //
 // Each leg between successive stations is a rest-to-rest trapezoid within a
-// speed and an acceleration limit (src/profile.h, the same profile the arm
+// speed and an acceleration limit (core/profile.h, the same profile the arm
 // uses). The limits are arguments: the rover's speeds come from
 // interfaces/rover_envelope.json (speed_travel, accel_travel). It is small on
 // purpose: it proves that a program's directory builds as a package of its

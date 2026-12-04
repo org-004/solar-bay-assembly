@@ -1,5 +1,5 @@
 <!--
-  The arm, with a free-floating box defined before it, for tests/ik_test.cc.
+  The arm, with a free-floating box defined before it, for arm/ik_test.cc.
 
   The box comes first, so its free joint takes qpos 0 to 6 and qvel 0 to 5,
   and the arm's joints come after: code that assumed the arm's joints are

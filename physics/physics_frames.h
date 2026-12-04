@@ -6,8 +6,8 @@
 // set; nothing here steps the physics or reads a body's pose out of the
 // simulation, which the run itself does.
 
-#ifndef SRC_PHYSICS_FRAMES_H_
-#define SRC_PHYSICS_FRAMES_H_
+#ifndef PHYSICS_PHYSICS_FRAMES_H_
+#define PHYSICS_PHYSICS_FRAMES_H_
 
 #include <string>
 #include <utility>
@@ -15,7 +15,7 @@
 
 #include <Eigen/Core>
 
-#include "src/mj_handles.h"
+#include "core/mj_handles.h"
 
 namespace cell::layout {
 
@@ -32,7 +32,7 @@ Frame SiteFrame(const mjData& d, int site);
 std::pair<double, double> FrameError(const Frame& a, const Frame& b);
 
 // The same for a module, whose shape and holes are the same turned half
-// round about its normal (src/bay_model.cc: every geom of side a has its
+// round about its normal (bay/bay_model.cc: every geom of side a has its
 // twin on side b, and the four holes lie symmetric about the centre): a
 // module held or set that way round is where the plan has it. The smaller
 // of the two errors.
@@ -50,4 +50,4 @@ void ZeroHeldRail(mjModel* m, mjData* d, const std::string& body);
 
 }  // namespace cell::layout
 
-#endif  // SRC_PHYSICS_FRAMES_H_
+#endif  // PHYSICS_PHYSICS_FRAMES_H_

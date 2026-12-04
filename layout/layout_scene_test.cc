@@ -1,11 +1,11 @@
-// What moves and what is there (src/layout_scene.h), on the rover layouts:
+// What moves and what is there (layout/layout_scene.h), on the rover layouts:
 // the one distance function reports a capsule whose axis passes through a
 // box as overlapping (R15), the other arms can be left out, the legs of a take and a set
 // change what is held and what is there, and carriages on a shared beam
 // (Track::shares_beam_with) pass where carriage to carriage and links to the
 // beam still count.
 
-#include "src/layout_scene.h"
+#include "layout/layout_scene.h"
 
 #include <algorithm>
 #include <cmath>
@@ -21,16 +21,16 @@
 #include <gtest/gtest.h>
 #include <mujoco/mujoco.h>
 
-#include "src/layout.h"
-#include "src/layout_check.h"
-#include "src/layout_model.h"
+#include "layout/layout.h"
+#include "layout/layout_check.h"
+#include "layout/layout_model.h"
 
 namespace cell::layout {
 namespace {
 
 std::string Dir() {
   const char* dir = std::getenv("LAYOUT_DIR");
-  return dir != nullptr ? dir : "layouts";
+  return dir != nullptr ? dir : "rover_cell/layouts";
 }
 
 Layout Named(const std::string& name) {

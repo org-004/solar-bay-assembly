@@ -1,4 +1,4 @@
-// A checker's report (src/layout_check.h, CheckReport) as a file, so that a
+// A checker's report (layout/layout_check.h, CheckReport) as a file, so that a
 // report that takes minutes to make is made once per layout and checker
 // build and read by every test that needs it (run 039).
 //
@@ -10,8 +10,8 @@
 // the action's inputs are the layout's file, the model files and the
 // check_layout program, and nothing else, so Bazel's caches keep the file
 // across commits that change neither the layout nor the checker. The tests
-// that need such a report (tests/plan_replay_staged_test.cc,
-// tests/scorecard_test.cc) take the files as data and read them here.
+// that need such a report (layout/plan_replay_staged_test.cc,
+// layout/scorecard_test.cc) take the files as data and read them here.
 //
 // The file is JSON, 2-space indent, a final newline: "layout" (the layout's
 // name), "layout_sha256" (Sha256OfFile of the layout's file that the report
@@ -23,22 +23,22 @@
 // significant digits); a number that is not finite (a figure with nothing
 // to measure) is written as the string "inf", "-inf" or "nan". So a report
 // read back is equal, field by field, to the one CheckLayout computed
-// (tests/check_report_file_test.cc).
+// (layout/check_report_file_test.cc).
 //
 // ReadCheckReportFile refuses a file whose layout_sha256 is not the one
 // given (the file was made from another version of the layout) or whose
 // layout name is not the one given: the caller must not use a report of
 // another layout.
 
-#ifndef SRC_LAYOUT_REPORT_FILE_H_
-#define SRC_LAYOUT_REPORT_FILE_H_
+#ifndef LAYOUT_LAYOUT_REPORT_FILE_H_
+#define LAYOUT_LAYOUT_REPORT_FILE_H_
 
 #include <optional>
 #include <string>
 
-#include "src/layout.h"
-#include "src/layout_check.h"
-#include "src/layout_model.h"
+#include "layout/layout.h"
+#include "layout/layout_check.h"
+#include "layout/layout_model.h"
 
 namespace cell::layout {
 
@@ -61,7 +61,7 @@ std::optional<CheckReport> ReadCheckReportFile(const std::string& path,
                                                const std::string& layout_sha256,
                                                std::string* error);
 
-// Some arm of the layout has "one_posture_per_module" (src/layout.h): its
+// Some arm of the layout has "one_posture_per_module" (layout/layout.h): its
 // checker report takes minutes.
 bool HasOnePosturePerModule(const Layout& layout);
 
@@ -78,9 +78,9 @@ std::optional<CheckReport> CheckReportOf(const Layout& layout,
                                          const std::string& report_dir,
                                          std::string* error);
 
-// CHECK_REPORT_DIR, else "check_reports".
+// CHECK_REPORT_DIR, else "layout/check_reports".
 std::string ReportDir();
 
 }  // namespace cell::layout
 
-#endif  // SRC_LAYOUT_REPORT_FILE_H_
+#endif  // LAYOUT_LAYOUT_REPORT_FILE_H_

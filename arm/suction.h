@@ -18,8 +18,8 @@
 // mj_resetData switches the weld off (eq_active goes back to the model's
 // "off"), so call Release, or make a new Suction, after a reset.
 
-#ifndef SRC_SUCTION_H_
-#define SRC_SUCTION_H_
+#ifndef ARM_SUCTION_H_
+#define ARM_SUCTION_H_
 
 #include <optional>
 #include <string>
@@ -151,4 +151,4 @@ class Suction {
 
 }  // namespace cell
 
-#endif  // SRC_SUCTION_H_
+#endif  // ARM_SUCTION_H_

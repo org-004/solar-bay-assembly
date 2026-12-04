@@ -1,14 +1,14 @@
 // The rover of base "rover_lane": its figures, moves and shape. See
-// src/layout_rover.h.
+// layout/layout_rover.h.
 
-#include "src/layout_rover.h"
+#include "layout/layout_rover.h"
 
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
 #include <stdexcept>
 
-#include "src/bay_hardware.h"
+#include "bay/bay_hardware.h"
 
 namespace cell::layout {
 
@@ -148,7 +148,7 @@ RoverMoves RoverMovesOf(const Rover& rover, const std::vector<double>& offsets) 
 
 namespace {
 
-// The portal's boxes (src/layout_rover.h, "The portal").
+// The portal's boxes (layout/layout_rover.h, "The portal").
 std::vector<Box> PortalBoxes(const Rover& rover, const TubePlace& tube,
                              int bay_modules) {
   auto v = [&](const char* name) { return RoverValue(rover, name); };

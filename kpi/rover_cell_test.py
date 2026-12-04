@@ -89,14 +89,14 @@ def main():
         extra = ["--cycle-bound", prog]   # built by Bazel from this tree (no Bazel in a test)
 
     # The current tree: the chosen rover-cell version's figures and its bound.
-    with open(os.path.join(ROOT, "versions", "versions.json"), encoding="utf-8") as f:
+    with open(os.path.join(ROOT, "rover_cell", "versions.json"), encoding="utf-8") as f:
         chosen = [v for v in json.load(f)["versions"]
                   if v.get("direction") == "rover-cell" and v.get("status") == "chosen"]
     if chosen:
         scores_path = os.path.join(ROOT, chosen[-1]["scores"])
         if not os.path.isfile(scores_path):
             check(False, "%s is not in the test's data: add it and the layout's bound file to "
-                  "//:kpi_rover_cell_files and //rover_cell/bound:kpi_chosen_bound"
+                  "//rover_cell:kpi_rover_cell_files and //rover_cell/bound:kpi_chosen_bound"
                   % chosen[-1]["scores"])
             return 1
         with open(scores_path, encoding="utf-8") as f:

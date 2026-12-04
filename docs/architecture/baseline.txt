@@ -29,7 +29,7 @@ P5.unused_outside 3 targets' deps on outside libraries none of whose headers the
 P5.missing 1 targets that include a header of a library they do not list
 P5.files 1 files under src/, tests/ and the package directories in the srcs and hdrs of no target or of more than one
 P5.frozen 7 of them in the stand-in cell's files, which a refactoring does not edit
-P6 13 files that use what differs between platforms or runs outside src/portable_random.h, or that read steady_clock for more than a print
+P6 13 files that use what differs between platforms or runs outside core/portable_random.h, or that read steady_clock for more than a print
 P6.clock 6 files that read steady_clock and are not in clock_printed_only of deps.json
 P6.allowed 20 files excused from a pattern or from the clock reading (a rule of deps.json; may not grow)
 P6.frozen 7 of them in the stand-in cell's files, which a refactoring does not edit

@@ -1,4 +1,4 @@
-// Checks the generator of the bay's model, src/bay_model.h:
+// Checks the generator of the bay's model, bay/bay_model.h:
 //   - the committed models/bay.xml is, byte for byte, what BayModelXml()
 //     returns; when it is not, the message shows the first line that differs
 //     and the command that writes the file again;
@@ -11,7 +11,7 @@
 //   - the pieces: a module and a rail under names of their own load, with
 //     geoms named after the body and without sites.
 //
-//   bazel test //:bay_model_test --test_output=all
+//   bazel test //bay:bay_model_test --test_output=all
 //
 // The paths of models/bay.xml and models/common.xml come from the environment
 // variables BAY_XML and COMMON_XML, which BUILD.bazel sets for this test.
@@ -26,9 +26,9 @@
 #include <gtest/gtest.h>
 #include <mujoco/mujoco.h>
 
-#include "src/bay_hardware.h"
-#include "src/bay_model.h"
-#include "src/mj_handles.h"
+#include "bay/bay_hardware.h"
+#include "bay/bay_model.h"
+#include "core/mj_handles.h"
 
 namespace {
 
@@ -111,7 +111,7 @@ TEST(BayModelTest, CommittedFileIsWhatTheGeneratorPrints) {
                 << "difference at line " << line + 1 << ":\n  file:      "
                 << in_file << "\n  generator: " << in_generator
                 << "\nWrite the file again with:\n  bazel run --config=opt "
-                << "//:gen_bay > models/bay.xml";
+                << "//bay:gen_bay > models/bay.xml";
 }
 
 TEST(BayModelTest, WholeBayHasTheHeadersCounts) {

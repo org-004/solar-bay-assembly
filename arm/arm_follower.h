@@ -17,10 +17,10 @@
 //
 // Through several poses: MoveThrough stops at each; MoveAlong goes through
 // them in one motion, rounding the corners within a set distance of the
-// straight lines between them (src/path_timing.h). Follow runs a
+// straight lines between them (arm/path_timing.h). Follow runs a
 // Trajectory planned elsewhere, or a TimedPath: any motion given as a
 // function of time, such as a layout's committed plan played by
-// src/layout_plan.h (src/physics_run.h runs one so).
+// layout/layout_plan.h (physics/physics_run.h runs one so).
 //
 // An arm on a carrier. An arm whose base rides on something that moves (a
 // track) feels the carrier's acceleration through the coupling of the mass
@@ -43,11 +43,11 @@
 // resetting mjData, which sets the time back to zero, make a new
 // ArmFollower.
 //
-// Angles are radians in the arm's joint order (see src/arm.h); times are
+// Angles are radians in the arm's joint order (see arm/arm.h); times are
 // simulation seconds, mjData::time.
 
-#ifndef SRC_ARM_FOLLOWER_H_
-#define SRC_ARM_FOLLOWER_H_
+#ifndef ARM_ARM_FOLLOWER_H_
+#define ARM_ARM_FOLLOWER_H_
 
 #include <functional>
 #include <string>
@@ -58,15 +58,15 @@
 #include <Eigen/Core>
 #include <mujoco/mujoco.h>
 
-#include "src/arm.h"
-#include "src/joint_move.h"
-#include "src/path_timing.h"
+#include "arm/arm.h"
+#include "core/joint_move.h"
+#include "arm/path_timing.h"
 
 namespace cell {
 
 struct MoveOptions {
   // The default speed. Full speed can saturate joint 2's motor when a
-  // module is held at full reach (tests/arm_follower_test.cc,
+  // module is held at full reach (arm/arm_follower_test.cc,
   // FullSpeedCanSaturate...): over a few hundred moves near full reach with
   // a 30 kg module, the worst peak torque on joint 2 was 1.00 of its limit
   // at full speed, 0.96 at 0.95 and 0.91 at 0.9. 0.9 leaves about a tenth
@@ -94,7 +94,7 @@ struct MoveOptions {
 // they can be switched off to measure what each is worth.
 struct FollowerSettings {
   // Add lag * planned speed, so the joint does not trail the plan by `lag`
-  // seconds of motion (src/arm.h). Without it joint 1 runs about 0.07 rad
+  // seconds of motion (arm/arm.h). Without it joint 1 runs about 0.07 rad
   // behind at its full speed of 2 rad/s (0.035 s of motion); with it the
   // remaining error is what the model feedforward below deals with.
   bool lag_compensation = true;
@@ -164,7 +164,7 @@ class ArmFollower {
                    std::string* reason = nullptr);
 
   // Goes through every waypoint in one motion, starting at data.time from
-  // the commanded pose: a Trajectory (src/path_timing.h) through the
+  // the commanded pose: a Trajectory (arm/path_timing.h) through the
   // commanded pose and the waypoints, within the arm's limits played at
   // options.speed, rounding each corner within options.max_deviation and
   // slowing at a corner only as much as it needs. It ends at rest exactly
@@ -276,4 +276,4 @@ class ArmFollower {
 
 }  // namespace cell
 
-#endif  // SRC_ARM_FOLLOWER_H_
+#endif  // ARM_ARM_FOLLOWER_H_

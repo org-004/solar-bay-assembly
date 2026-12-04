@@ -1,4 +1,4 @@
-#include "src/layout_critical.h"
+#include "layout/layout_critical.h"
 
 #include <algorithm>
 #include <cmath>
@@ -7,7 +7,7 @@
 #include <string>
 #include <vector>
 
-#include "src/layout_bays.h"
+#include "layout/layout_bays.h"
 
 namespace cell::layout {
 namespace {
@@ -15,7 +15,7 @@ namespace {
 // Times in a plan file have six decimals.
 constexpr double kEps = 1e-4;
 // The scheduler's step of delay while another arm is in the way
-// (src/layout_plan.h, "The schedule").
+// (layout/layout_plan.h, "The schedule").
 constexpr double kShiftS = 0.25;
 
 std::string F2(double v) {
@@ -196,7 +196,7 @@ class Walker {
       const int m = st->index / 4;
       const int k = find("module_set", m);
       if (k >= 0) needs.emplace_back(base + k, true);
-      // swage_after_pins (src/layout.h): a swage needs the module's last pin.
+      // swage_after_pins (layout/layout.h): a swage needs the module's last pin.
       const bool after_pins = layout_.swage_after_pins && st->kind == "swage";
       for (int j = idx - 1; j >= 0; --j) {
         const BayStep& q = report_.steps[j];
@@ -417,7 +417,7 @@ class Walker {
         *from_s = e->t0;
         return true;
       }
-      const double empty = out->t1;  // One rover takes both ways (src/layout_bays.h).
+      const double empty = out->t1;  // One rover takes both ways (layout/layout_bays.h).
       link->cause = "holder";
       link->text = "the holder is empty at " + F2(empty) + " s";
       link->wait_s = std::max(0.0, e->t0 - empty);

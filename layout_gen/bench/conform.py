@@ -98,7 +98,7 @@ def tool_differences(layout):
     hold the tool's working point (0, 0, length) in the tool's frame. The
     checker's ReadTool does not require it, so a tool whose last box stops
     short of its working point would pass clearance rows it should fail
-    (run 097). Every layout in layouts/ at 65436a8 has its gripper's cups box
+    (run 097). Every layout in rover_cell/layouts/ at 65436a8 has its gripper's cups box
     1 mm short (top 0.299 of 0.300) and is refused here."""
     out = []
     for a in layout.get("arms") or []:

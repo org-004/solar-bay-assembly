@@ -1,12 +1,12 @@
-// The layouts and the models made from them (src/layout.h,
-// src/layout_model.h).
+// The layouts and the models made from them (layout/layout.h,
+// layout/layout_model.h).
 //
-// Every file in layouts/ loads, and broken copies are refused with a message
+// Every file in rover_cell/layouts/ loads, and broken copies are refused with a message
 // that names the field: of the reader and of the wider form (the base, the
 // margins, work divided among arms, ports, approaches, the stages). A second
 // pallet place builds with its own names and the ports' sites, and a layout
 // with several arms of one model builds. The chosen layout is the one
-// versions/versions.json names (src/layout.h, ChosenLayout), and a layout
+// rover_cell/versions.json names (layout/layout.h, ChosenLayout), and a layout
 // file may not say it is chosen. For the chosen layout the model compiles in
 // the states that matter, agrees with the file, and nothing in it overlaps:
 // every pair of geoms of two different things is further apart than zero by
@@ -14,7 +14,7 @@
 // below gives each rule with its reason). Contacts are not used: MuJoCo
 // never reports one between two bodies fixed to the world.
 //
-//   bazel test --config=opt //:layout_model_test --test_output=all
+//   bazel test --config=opt //layout:layout_model_test --test_output=all
 
 #include <algorithm>
 #include <array>
@@ -35,12 +35,12 @@
 #include <mujoco/mujoco.h>
 #include <nlohmann/json.hpp>
 
-#include "src/arm_catalog.h"
-#include "src/bay_hardware.h"
-#include "src/layout.h"
-#include "src/layout_model.h"
-#include "src/layout_rover.h"
-#include "src/mj_handles.h"
+#include "arm/arm_catalog.h"
+#include "bay/bay_hardware.h"
+#include "layout/layout.h"
+#include "layout/layout_model.h"
+#include "layout/layout_rover.h"
+#include "core/mj_handles.h"
 
 namespace cell::layout {
 namespace {
@@ -49,7 +49,7 @@ constexpr double kPi = 3.14159265358979323846;
 
 std::string LayoutDir() {
   const char* dir = std::getenv("LAYOUT_DIR");
-  return dir != nullptr ? dir : "layouts";
+  return dir != nullptr ? dir : "rover_cell/layouts";
 }
 
 std::string LayoutPath(const std::string& name) {
@@ -79,7 +79,7 @@ TEST(Layouts, EveryFileLoads) {
       << "the chosen layout " << *chosen << " is not in " << LayoutDir();
 }
 
-// The chosen layout's name (versions/versions.json): the layout most tests
+// The chosen layout's name (rover_cell/versions.json): the layout most tests
 // here are written against.
 std::string ChosenName() {
   std::string error;
@@ -104,7 +104,7 @@ std::optional<Layout> LoadGood(const nlohmann::json& j, const std::string& name,
   return l;
 }
 
-// The order of work (src/layout.h, WorkOrder): a layout without "order" has
+// The order of work (layout/layout.h, WorkOrder): a layout without "order" has
 // the plain one, and the chosen layout reads its own.
 TEST(Layouts, OrderOfWork) {
   const std::string name = ChosenName();
@@ -176,7 +176,7 @@ TEST(Layouts, BrokenCopiesAreRefused) {
     EXPECT_NE(e.find("order.pin_tools"), std::string::npos) << e;
   }
   {
-    // Which layout is chosen lives in versions/versions.json, not here.
+    // Which layout is chosen lives in rover_cell/versions.json, not here.
     nlohmann::json j = good;
     j["chosen"] = true;
     const std::string e = LoadBroken(j, name, "chosen_field");
@@ -451,7 +451,7 @@ TEST(ChosenLayout, AgreesWithTheFile) {
   EXPECT_LT((V(d->xpos + 3 * module8) - BayPoint(layout, bay::ModulePose(8).translation())).norm(),
             tol);
 
-  // The rover's boxes, drawn as the holder's, where src/layout_rover.h puts
+  // The rover's boxes, drawn as the holder's, where layout/layout_rover.h puts
   // them for the tube's place, and its mass.
   ASSERT_TRUE(layout.rover.has_value());
   for (const Box& box : RoverBoxes(*layout.rover, layout.tube)) {
@@ -470,7 +470,7 @@ TEST(ChosenLayout, AgreesWithTheFile) {
             tol);
   EXPECT_NEAR(m->geom_size[3 * deck + 2], p.base_height / 2, tol);
   ASSERT_EQ(b.handles.pallet_module_geoms.size(), static_cast<size_t>(p.modules));
-  // Each module where src/layout.h, Pallet, puts it, in the pallet's frame.
+  // Each module where layout/layout.h, Pallet, puts it, in the pallet's frame.
   const Eigen::Matrix3d yaw = Rpy({0.0, 0.0, p.yaw_deg});
   for (int j = 0; j < p.modules; ++j) {
     ASSERT_FALSE(b.handles.pallet_module_geoms[j].empty()) << j;
@@ -1200,7 +1200,7 @@ TEST(LayoutForm, RefusalsOfTheWiderForm) {
 }
 
 // The chosen layout with rail_take divided between its module arm and its
-// bolt arm, and the lookups of src/layout.h on it.
+// bolt arm, and the lookups of layout/layout.h on it.
 TEST(LayoutForm, DividedWorkAndTheLookups) {
   const std::string name = ChosenName();
   nlohmann::json j = nlohmann::json::parse(ReadText(LayoutPath(name)));
@@ -1475,7 +1475,7 @@ TEST(LayoutForm, RefusesWhatThePlatformsAndStagesForbid) {
   }
 }
 
-// The physics state (src/layout_model.h, Physics) adds the module arm's
+// The physics state (layout/layout_model.h, Physics) adds the module arm's
 // seven servos, the two welds and the free module, and changes nothing else:
 // every geom and body of the plain state is there by name, of the same kind,
 // size, mass and world pose, and the plain state has no motor, no weld and

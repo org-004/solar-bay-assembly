@@ -51,7 +51,7 @@ Only candidates exist; the newest, v14, is a candidate weighed against v13, not 
 |---|---|---|---|---|---|---|---|---|
 | v29 | 536.72 s per bay (planned) | 536.73 s | 0.382 | 5 | 26 | none | 6260.0 kg | all 3 pass |
 
-[The rover cell: two 20 ft platforms and a rover in the lane: progress and versions](docs/directions/rover-cell.md)
+[The rover cell: two 20 ft platforms and a rover in the lane: progress and versions](rover_cell/progress.md)
 
 <!-- END results -->
 
@@ -71,16 +71,16 @@ Pictures and the figures are in [`docs/stand-in-cell.md`](docs/stand-in-cell.md)
 ![The pick, close up](docs/pick.gif)
 
 **Motion planning.** Planning is RRT-Connect with path shortening, written here
-(`src/rrt.h`, `src/motion_planner.h`), over a collision test that counts the carried module
+(`arm/rrt.h`, `src/motion_planner.h`), over a collision test that counts the carried module
 as part of the arm, and a timing step that follows a path of waypoints without stopping at
-each (`src/path_timing.h`). OMPL's RRT-Connect is behind a switch (`--planner ompl`); the
+each (`arm/path_timing.h`). OMPL's RRT-Connect is behind a switch (`--planner ompl`); the
 hand-written search is the default. The comparison, by a rule fixed before the numbers
 existed, reads "Verdict: hand-written better"
 ([`docs/ompl-comparison.md`](docs/ompl-comparison.md)).
 
 ![Planned carry against the hand-chosen one](docs/img/carry.png)
 
-**The layout checker.** A layout of the cell is data (`layouts/<name>.json`), and
+**The layout checker.** A layout of the cell is data (`rover_cell/layouts/<name>.json`), and
 `check_layout` checks it for transport, hold, reach, clearance, load, ways in and out, time,
 what is allowed, ports and approaches. The chosen layout stands on a 40 ft flat rack
 ([`docs/flat-rack-cell.md`](docs/flat-rack-cell.md)); the next section shows it at work. What
@@ -92,7 +92,7 @@ requirement.
 
 **The planner and scheduler of the bays.** `plan_layout` plans every move of every arm for
 three bays of a layout back to back, free of collision, and schedules the four arms on one
-clock. A verifier checks the schedule, and the plan is committed (`plans/`), replayed and
+clock. A verifier checks the schedule, and the plan is committed (`rover_cell/plans/`), replayed and
 checked by a test, and played back in the viewer. The scorecard's cycle time is the
 average bay of the three, and one bay is beside it
 ([`docs/three-bays.md`](docs/three-bays.md)). With run 011's order of work
@@ -164,7 +164,7 @@ physics, each take run on its own from the plan's state at its start, on its ser
 its real payload and the rail magazine's 12 kg, along the committed plan's own timing, each
 within 0.32 mm of its place and never nearer anything than 17.92 mm, every motor below its limit
 (joint 1 at worst 0.978) ([`docs/flat-rack-physics.md`](docs/flat-rack-physics.md),
-`//:run_physics -- --bay 0`). Since run 074 the same command also carries bay 0's ten rails at
+`//physics:run_physics -- --bay 0`). Since run 074 the same command also carries bay 0's ten rails at
 the gripper and sets each on the tube in physics, with contacts against the tube; in v25's plan,
 checked every 0.01 s, all ten pass the rail gate (each within 0.07 mm and 0.05 degrees of its
 place, every motor below its limit). On v24's plan rail 9 missed it by its clearance, 14.645 mm
@@ -172,7 +172,7 @@ against 15 mm, a dip between the 0.05 s samples; in v25's it clears by 49.985 mm
 are why `physics_share` is 0.636 (v25's record, nine takes and sets and ten rail sets, over one
 bay of 401.85 s; v24 0.616); the pin arms, the magazine's fill and the tube are not
 run in physics; the failures are still modelled. One part of it has a physics test, the locating nose that pulls a
-module's holes into line before pinning (`tests/locate_physics_test.cc`,
+module's holes into line before pinning (`bay/locate_physics_test.cc`,
 [`docs/bay-hardware.md`](docs/bay-hardware.md)).
 
 ## Building and running
@@ -188,11 +188,11 @@ bazel test --config=opt //...
 The programs, each run as `bazel run --config=opt //:<program> -- <arguments>`:
 
 ```
-bazel run --config=opt //:score_layout -- flat_rack_3_pin_arms   # a layout's scorecard; -- --all for every layout
-bazel run --config=opt //:check_layout -- --list                 # the checks of a layout (-- <name>)
-bazel run --config=opt //:plan_layout -- flat_rack_3_pin_arms --summary
+bazel run --config=opt //layout:score_layout -- flat_rack_3_pin_arms   # a layout's scorecard; -- --all for every layout
+bazel run --config=opt //layout:check_layout -- --list                 # the checks of a layout (-- <name>)
+bazel run --config=opt //layout:plan_layout -- flat_rack_3_pin_arms --summary
                                                                  # the planned bay, phase by phase
-bazel run --config=opt //:viewer_layout -- flat_rack_3_pin_arms --play
+bazel run --config=opt //layout:viewer_layout -- flat_rack_3_pin_arms --play
                                                                  # the committed plan in a window; needs a display
 bazel run --config=opt //:run_cell -- --pretty --nominal --modules 2
                                                                  # the stand-in cell: pick and place, print the scores
@@ -217,9 +217,9 @@ The stand-in cell's options and the other programs are in
 | `tests/` | Tests |
 | `rover_cell/`, `layout_gen/`, `field_placement/` | One directory per research program, each a Bazel package of its own with its `README.md`: the rover cell, the layout generator, tube placement in the field |
 | `interfaces/` | What the programs agree on, changed only through the owner: the rover's envelope (`interfaces/README.md`) |
-| `layouts/` | The layouts of the new cell, as data, one file each |
-| `plans/` | The committed motion plan of a layout's bay, one file each |
-| `scores/` | The committed scorecard of each layout with a plan, and `rates.json`, the rates of failure by kind of operation |
+| `rover_cell/layouts/` | The layouts of the new cell, as data, one file each |
+| `rover_cell/plans/` | The committed motion plan of a layout's bay, one file each |
+| `rover_cell/scores/` | The committed scorecard of each layout with a plan, and `rates.json`, the rates of failure by kind of operation |
 | `versions/` | `versions.json`, the registry of versions of the cell |
 | `tools/` | Scripts that make the plots and recordings, under `tools/architecture/` the scripts that measure the design principles, capture behavior and run the checks, and under `tools/evolution/` the scripts that add a version and write the pages |
 | `docs/` | The scorecard, the stand-in cell, the designs, the gate's description, pictures and recordings; the pages of the research directions (`docs/directions/`); the design principles and the backlog (`docs/architecture/`), the decision records (`docs/adr/`) |

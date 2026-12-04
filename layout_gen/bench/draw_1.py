@@ -186,12 +186,12 @@ def draw(seed, tiers, prefix, first, earlier=()):
 
 
 def load_layout(root, name):
-    with open(os.path.join(root, "layouts", name + ".json"), encoding="utf-8") as f:
+    with open(os.path.join(root, "rover_cell", "layouts", name + ".json"), encoding="utf-8") as f:
         return json.load(f)
 
 
 def public_sets(root):
-    """The 30 public sets: the anchors read from root's layouts/, then 28 drawn."""
+    """The 30 public sets: the anchors read from root's rover_cell/layouts/, then 28 drawn."""
     sets = [anchor("%s_%03d" % (PREFIX, i), load_layout(root, w)) for i, w in enumerate(ANCHORS)]
     return sets + draw(SEED, PUBLIC_TIERS, PREFIX, len(ANCHORS), sets)
 
@@ -230,7 +230,7 @@ def main(argv):
     ap.add_argument("--held-out", type=int, default=None, metavar="SEED",
                     help="write the 10 held-out sets of SEED instead of the public ones")
     ap.add_argument("--root", default=os.path.normpath(os.path.join(HERE, "..", "..")),
-                    help="repository root whose layouts/ hold the witnesses")
+                    help="repository root whose rover_cell/layouts/ hold the witnesses")
     a = ap.parse_args(argv)
     if a.held_out is not None:
         if a.out is None:

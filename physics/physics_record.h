@@ -1,9 +1,9 @@
 // What a run in physics of a layout's committed plan carried out, as a
 // committed record, and the rule by which its seconds count.
 //
-// //:run_physics (src/physics_run.h) runs some steps of the committed plan
+// //physics:run_physics (physics/physics_run.h) runs some steps of the committed plan
 // of a layout in MuJoCo with real masses and position servos, and writes
-// physics/<layout>.json. The record holds, for each step it ran, the step's
+// rover_cell/physics/<layout>.json. The record holds, for each step it ran, the step's
 // number, what it is, its arm, its start and end in the plan and its planned
 // seconds, and what the run measured: the largest joint tracking error, the
 // largest Cartesian error of the module's frame (or, where nothing is held,
@@ -13,7 +13,7 @@
 // checker's own model, the pairs by design of the step's work point), beside
 // the plan's own least distance over the same instants. It also holds, for
 // the whole run, the module's pose on its rails after release and settling
-// against the gate (src/bay_hardware.h, kGateOffset and kGateYaw: 3 mm in
+// against the gate (bay/bay_hardware.h, kGateOffset and kGateYaw: 3 mm in
 // the rails' plane and 0.15 degrees of yaw, from the rails as they lie).
 //
 // The rule (docs/scorecard.md, physics_share). A step counts as carried
@@ -54,7 +54,7 @@
 //   3. the settled rail is within the play of docs/bay-hardware.md,
 //      Tolerances: at its tab, across the tube at most rail_gate.across_mm
 //      and along it at most along_mm; round the tube at most round_deg and
-//      in yaw at most yaw_deg (src/bay_hardware.h, kTabPlayAcrossTube,
+//      in yaw at most yaw_deg (bay/bay_hardware.h, kTabPlayAcrossTube,
 //      kRailPlayAlongTube, kRailPlayRound, kRailPlayYaw).
 // CountedSeconds sums the rail sets' counted steps with the takes'. One bay
 // is counted once: no rail twice. A record without rail sets is written as
@@ -65,7 +65,7 @@
 //              "pose": {"across_mm", "along_mm", "round_deg", "yaw_deg",
 //                       "height_mm"}}]
 //
-// The file, physics/<layout>.json (PhysicsRecordToJson writes it with fixed
+// The file, rover_cell/physics/<layout>.json (PhysicsRecordToJson writes it with fixed
 // precision, so that the same record is the same text):
 //   {"layout", "layout_sha256", "plan_sha256", "command",
 //    "module": the bay's module index, "take": the module_take index,
@@ -88,15 +88,15 @@
 // holds them), distances in metres to 6, millimetres, milliradians and
 // degrees to 4.
 
-#ifndef SRC_PHYSICS_RECORD_H_
-#define SRC_PHYSICS_RECORD_H_
+#ifndef PHYSICS_PHYSICS_RECORD_H_
+#define PHYSICS_PHYSICS_RECORD_H_
 
 #include <array>
 #include <optional>
 #include <string>
 #include <vector>
 
-#include "src/layout_plan.h"
+#include "layout/layout_plan.h"
 
 namespace cell::layout {
 
@@ -168,8 +168,8 @@ struct PhysicsRailSet {
 
 struct PhysicsRecord {
   std::string layout;
-  std::string layout_sha256;    // Of layouts/<layout>.json.
-  std::string plan_sha256;      // Of plans/<layout>.json.
+  std::string layout_sha256;    // Of rover_cell/layouts/<layout>.json.
+  std::string plan_sha256;      // Of rover_cell/plans/<layout>.json.
   std::string command;          // The command that wrote the record.
   double clearance_m = 0.0;     // The layout's margins.clearance_m.
   double gate_offset_mm = 0.0;  // kGateOffset in mm.
@@ -180,7 +180,7 @@ struct PhysicsRecord {
   double counted_s = 0.0;       // CountedSeconds when it was written.
 };
 
-// The rail gate's play, from src/bay_hardware.h, to the record's precision.
+// The rail gate's play, from bay/bay_hardware.h, to the record's precision.
 RailGate RailPlay();
 
 // The rail gate above, for one rail set of the record.
@@ -239,4 +239,4 @@ std::vector<std::string> CheckPhysicsRecord(const PhysicsRecord& record,
 
 }  // namespace cell::layout
 
-#endif  // SRC_PHYSICS_RECORD_H_
+#endif  // PHYSICS_PHYSICS_RECORD_H_

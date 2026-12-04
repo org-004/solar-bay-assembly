@@ -25,3 +25,51 @@ cc_test(
         "@googletest//:gtest_main",
     ],
 )
+
+# The rover cell's data. The registry of versions names its layouts, plans and
+# scorecards by these paths, relative to the repository's root.
+exports_files(["versions.json"] + glob(["layouts/*.json"]))
+
+filegroup(
+    name = "layout_files",
+    visibility = [
+        "//layout:__pkg__",
+        "//physics:__pkg__",
+    ],
+    srcs = glob(["layouts/*.json"]),
+)
+
+filegroup(
+    name = "plan_files",
+    visibility = [
+        "//layout:__pkg__",
+        "//physics:__pkg__",
+    ],
+    srcs = glob(["plans/*.json"], allow_empty = True),
+)
+
+filegroup(
+    name = "score_files",
+    visibility = [
+        "//layout:__pkg__",
+        "//physics:__pkg__",
+    ],
+    srcs = glob(["scores/*.json"], allow_empty = True),
+)
+
+filegroup(
+    name = "physics_files",
+    visibility = [
+        "//layout:__pkg__",
+        "//physics:__pkg__",
+    ],
+    srcs = glob(["physics/*.json"], allow_empty = True),
+)
+
+# What kpi/rover_cell_test reads of the current tree (kpi/README.md): the
+# registry and the rover-cell layouts' scores files (whichever is chosen).
+filegroup(
+    name = "kpi_rover_cell_files",
+    srcs = glob(["scores/rover_cell_*.json"]) + ["versions.json"],
+    visibility = ["//kpi:__pkg__"],
+)

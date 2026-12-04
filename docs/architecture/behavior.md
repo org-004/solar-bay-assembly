@@ -17,8 +17,8 @@ the same commit. The third is not checked.
 | The set of test targets and their results | must stay | Do not add, remove or rename a test target, and none that passed may fail. A new test is its own commit. | `tests.txt` and `results.txt` of a capture |
 | The gate | must stay | `//:gate_test` (tag `gate`, `docs/gate.md`) passes as before. It runs once, alone, before code lands on `main` (`AGENTS.md`). | `capture --gate`; `tests/gate_test.cc` |
 | What each program prints, its flags, its exit codes | must stay | The bytes on stdout and stderr, the options and the exit status of every program in section 3 do not change, a failure that exits 1 by design included. | the capture files |
-| Committed files a program writes or a test compares | must stay | `models/` (`models/bay.xml` is what `//:gen_bay` prints), `layouts/`, `plans/`, `docs/img/` and the GIFs under `docs/`. You do not regenerate one to make a test pass. | `tests/bay_model_test.cc`, `tests/plan_replay_test.cc`; `gen_bay.default` and `plan_layout.@plan.*`; the pictures by nothing (section 6) |
-| Formats of the layout and plan files | must stay | Keys, units and meaning in `layouts/*.json` and `plans/*.json` (`docs/layout.md`). A reader of the old file keeps working. | `tests/layout_model_test.cc`, `tests/layout_plan_test.cc`, `tests/plan_replay_test.cc` |
+| Committed files a program writes or a test compares | must stay | `models/` (`models/bay.xml` is what `//bay:gen_bay` prints), `rover_cell/layouts/`, `rover_cell/plans/`, `docs/img/` and the GIFs under `docs/`. You do not regenerate one to make a test pass. | `bay/bay_model_test.cc`, `layout/plan_replay_test.cc`; `gen_bay.default` and `plan_layout.@plan.*`; the pictures by nothing (section 6) |
+| Formats of the layout and plan files | must stay | Keys, units and meaning in `rover_cell/layouts/*.json` and `rover_cell/plans/*.json` (`docs/layout.md`). A reader of the old file keeps working. | `layout/layout_model_test.cc`, `layout/layout_plan_test.cc`, `layout/plan_replay_test.cc` |
 | Environment variables a program reads | must stay | `MODEL_PATH`, `LAYOUT_DIR`, `PLAN_DIR`, `MODELS_DIR`, `UR10E_XML`, `PLAN_DEBUG`, `PLAN_SKIP_VERIFY`, `BUILD_WORKING_DIRECTORY` and the others `grep -rhno 'getenv("[A-Z_0-9]*")' src tests` prints keep their names and meaning; `BUILD.bazel` sets some of them. | the programs' captures; the tests that set them |
 | Bazel labels named in `AGENTS.md`, `README.md`, `docs/`, `tools/` and CI | may change with every reference | Change the label and every place that names it in one commit (`grep -rn '//:<old>' .`). Two labels are also held: those of the test targets (`tests.txt`) and of the programs (`programs.txt`); renaming one makes `compare` differ, so that commit is reported, not shown `same`. | `grep`; `.github/workflows/ci.yml` |
 | Include paths | may change with every reference | Moving a header changes every `#include` of it and its `BUILD.bazel` entry in the same commit. | the build |
@@ -46,7 +46,7 @@ checkout (`AGENTS.md`, "Caches, locks and worktrees").
 
 A capture holds: one file for each line of `tools/architecture/programs.txt` (for
 `@layout` one for each name `check_layout --list` prints, for `@plan` one for each
-`plans/*.json`), each with `exit: N`, then `--- stdout`, then `--- stderr`;
+`rover_cell/plans/*.json`), each with `exit: N`, then `--- stdout`, then `--- stderr`;
 `tests.txt`, the test targets from `bazel query 'tests(//...)'`; and, without
 `--no-tests`, `results.txt`, one line `<target> <RESULT>` from Bazel's summary. A
 program is run as `bazel run` runs it, with its arguments from `BUILD.bazel`, but
@@ -54,7 +54,7 @@ started by the script `bazel run --script_path` writes, so that no Bazel message
 reaches the output. The wall-clock fields are replaced by `<wall>` (section 4).
 
 Both captures are made on one machine because the planner's draws come from
-`std::uniform_real_distribution` (`src/rrt.cc` 442), which differs between standard
+`std::uniform_real_distribution` (`arm/rrt.cc` 442), which differs between standard
 libraries: a capture from CI is not the engineer's (P6).
 
 `same` means: `compare` printed `same` and exited 0. Every program file is the same
@@ -73,8 +73,8 @@ name `check_layout` for that layout (R26 of the spec, shown in the run's report)
 ## 3. The programs captured
 
 All targets are `bazel run --config=opt`. "-" is no arguments. Each line is one file in
-the capture; `@layout` is each of the 8 names of `layouts/*.json` and `@plan` each of
-the 2 files of `plans/`, so a capture holds 58 program files (the 42 lines of
+the capture; `@layout` is each of the 8 names of `rover_cell/layouts/*.json` and `@plan` each of
+the 2 files of `rover_cell/plans/`, so a capture holds 58 program files (the 42 lines of
 `programs.txt`, of which 4 expand: 8 + 8 + 2 + 2 files) and `tests.txt` (42 lines).
 
 | Capture id | Target | Arguments |
@@ -111,13 +111,13 @@ the 2 files of `plans/`, so a capture holds 58 program files (the 42 lines of
 | `run_cell.planned` | `//:run_cell` | `--nominal --carry planned` |
 | `run_cell.check` | `//:run_cell` | `--nominal --check` |
 | `step_arm.default` | `//:step_arm` | - |
-| `gen_bay.default` | `//:gen_bay` | - (prints `models/bay.xml`) |
-| `check_layout.list` | `//:check_layout` | `--list` |
-| `check_layout.@layout` | `//:check_layout` | `<layout>` (all checks) |
-| `check_layout.@layout.steps` | `//:check_layout` | `<layout> --steps` |
-| `check_layout.flat_rack_3_pin_arms.checks` | `//:check_layout` | `flat_rack_3_pin_arms --checks port,approach` |
-| `plan_layout.@plan.margins` | `//:plan_layout` | `<plan> --margins` (reads the plan) |
-| `plan_layout.@plan.summary` | `//:plan_layout` | `<plan> --summary` (plans afresh) |
+| `gen_bay.default` | `//bay:gen_bay` | - (prints `models/bay.xml`) |
+| `check_layout.list` | `//layout:check_layout` | `--list` |
+| `check_layout.@layout` | `//layout:check_layout` | `<layout>` (all checks) |
+| `check_layout.@layout.steps` | `//layout:check_layout` | `<layout> --steps` |
+| `check_layout.flat_rack_3_pin_arms.checks` | `//layout:check_layout` | `flat_rack_3_pin_arms --checks port,approach` |
+| `plan_layout.@plan.margins` | `//layout:plan_layout` | `<plan> --margins` (reads the plan) |
+| `plan_layout.@plan.summary` | `//layout:plan_layout` | `<plan> --summary` (plans afresh) |
 
 `digest` means the output is replaced by its line count, byte count and SHA-256, for
 a table too large to keep; any change still shows.
@@ -149,7 +149,7 @@ the same lines in its comments.
 | `run_cell.*` | summary "planning (wall): mean, worst", "finder N ms at most", "rechecked .. mean, worst ms; replanned: mean, worst ms" | `src/run_cell.cc` 744, 761, 771, 782 to 786 |
 | `run_cell.*` | stderr "simulated S s in W s of wall time: Nx real time" | `src/run_cell.cc` 791; clock at 573 and 615 |
 | `run_cell.phases` | "(finder N ms)" at the end of a look | `src/pick_place.cc` 1576 and 1892 (`seconds_total` of the finder, `src/module_finder.cc` 982) |
-| `plan_layout.@plan.summary` | "planning_s:" | `src/plan_layout.cc` 401, from `result_.seconds` at `src/layout_plan.cc` 1325 |
+| `plan_layout.@plan.summary` | "planning_s:" | `layout/plan_layout.cc` 401, from `result_.seconds` at `layout/layout_plan.cc` 1325 |
 
 One time is in neither a cut nor a capture. `src/pick_place.cc` 1077 prints "finder N
 ms" in the note of a check, which `run_cell --phases --check` shows; no capture passes
@@ -163,7 +163,7 @@ for each program named there. The 11 others are what
 
 | Program | Why it is not captured | What stands in for it |
 |---|---|---|
-| `//:viewer`, `viewer_arm`, `viewer_bay`, `viewer_cell`, `viewer_container`, `viewer_conveyor`, `viewer_pallet`, `viewer_suction` (all `src/viewer.cc`), `//:viewer_layout` (`src/view_layout.cc`), `//:view_cell` (`src/view_cell.cc`) | They open a window and need a display. | `tests/layout_model_test.cc` loads the layouts as models; the window is held by nothing. |
+| `//:viewer`, `viewer_arm`, `viewer_bay`, `viewer_cell`, `viewer_container`, `viewer_conveyor`, `viewer_pallet`, `viewer_suction` (all `src/viewer.cc`), `//layout:viewer_layout` (`layout/view_layout.cc`), `//:view_cell` (`src/view_cell.cc`) | They open a window and need a display. | `layout/layout_model_test.cc` loads the layouts as models; the window is held by nothing. |
 | `//:run_gate` | With its default 8 trials of 30 modules it runs for minutes. | `//:gate_test`, which runs the same trials (`capture --gate`). |
 
 Flags of captured programs that are left out:
@@ -173,7 +173,7 @@ Flags of captured programs that are left out:
 | `run_cell --planner ompl`, `print_plan --planner ompl` | OMPL's planners are seeded from the clock: two runs differ. | The same program with the default planner (above), and `tests/ompl_search_test.cc`. |
 | `print_rrt --sweep`, `--shorten-sweep`, `--nn` | Minutes of timing tables. | `print_rrt` default and `gap 2`, which print the search itself. |
 | `print_check --study` | Not run by any capture; see section 6. | Nothing. |
-| `plan_layout <name> --out PATH` | Writes a file; the committed `plans/` are read by `--margins` and `tests/plan_replay_test.cc`. | `plan_layout.@plan.margins`. |
+| `plan_layout <name> --out PATH` | Writes a file; the committed `rover_cell/plans/` are read by `--margins` and `layout/plan_replay_test.cc`. | `plan_layout.@plan.margins`. |
 
 ## 5. Measured at this commit
 
@@ -192,7 +192,7 @@ The container already held 4,202 and 4,436 MiB before each capture started, so a
 capture added about 1,500 and 1,000 MiB to what was there. The time includes waiting
 for the lock, if another agent held it. In the capture with tests all 41 results (42
 test targets less the gate; `wc -l results.txt` prints 41, each a line such as
-`//:arm_test PASSED`) came from Bazel's cache because nothing had changed (the lead who ran it says so;
+`//arm:arm_test PASSED`) came from Bazel's cache because nothing had changed (the lead who ran it says so;
 `results.txt` does not record it). So 189 s is a lower bound: a capture after a change
 runs again every test whose inputs changed, up to the whole suite without the gate,
 which `AGENTS.md` puts at 417 s on three cores ("Where the time goes"). Nothing here
@@ -212,16 +212,16 @@ held by nothing.
 
 | File | Held by |
 |---|---|
-| `src/check_layout.cc` | `check_layout.*` |
-| `src/plan_layout.cc` | `plan_layout.*` |
-| `src/gen_bay.cc`, `src/step_arm.cc` | `gen_bay.default`, `step_arm.default` |
+| `layout/check_layout.cc` | `check_layout.*` |
+| `layout/plan_layout.cc` | `plan_layout.*` |
+| `bay/gen_bay.cc`, `src/step_arm.cc` | `gen_bay.default`, `step_arm.default` |
 | `src/print_<name>.cc` for `bay`, `cell`, `depth`, `pallet`, `perception`, `plan`, `plane_fit`, `points`, `profile`, `rrt` | the `print_<name>.*` captures |
 | `src/print_check.cc` | `print_check.*`, except `--study` |
 | `src/run_cell.cc` | `run_cell.*` |
 | `src/check_placement.cc`, `src/check_placement.h` | nothing: only `print_check --study` calls them (`src/print_check.cc` 198), and no capture passes it |
 | `src/run_gate.cc` | nothing (`//:gate_test` runs the same trials by other code) |
-| `src/view_cell.cc`, `src/view_layout.cc`, `src/viewer.cc` | nothing: they need a display |
-| `src/viewer_lib.cc`, `src/viewer_lib.h` | nothing: only the viewers use them |
+| `src/view_cell.cc`, `layout/view_layout.cc`, `src/viewer.cc` | nothing: they need a display |
+| `viewer/viewer_lib.cc`, `viewer/viewer_lib.h` | nothing: only the viewers use them |
 
 `tools/architecture/measure.sh --list P2` prints 6 (the last three rows); it counts the
 two `check_placement` files as reached because a captured binary is linked with them,
@@ -236,7 +236,7 @@ flags that use it and put the result in `programs.txt`, or write a test.
 `run_gate`, in section 4b. No test runs any program either
 (`bazel query 'kind(cc_binary, deps(tests(//...))) intersect //:*'` prints nothing), so
 the programs of section 3 are held by captures alone: without a capture, no test
-notices a changed table. Do not restructure `src/viewer.cc`, `src/view_layout.cc`,
+notices a changed table. Do not restructure `src/viewer.cc`, `layout/view_layout.cc`,
 `src/view_cell.cc`, `src/viewer_lib.*` or `src/run_gate.cc` before a test pins the part
 you touch; a viewer's drawing can be left alone, its argument parsing
 (`ParseViewerArgs`) can be tested.

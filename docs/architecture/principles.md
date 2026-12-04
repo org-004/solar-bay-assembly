@@ -85,13 +85,13 @@ or a capture of `--help` lowers it and holds nothing. A new test or capture coun
 when it fails after the result it names is changed by hand; try that before relying
 on it.
 
-**Now.** `P2 6`: the three viewers' files, `src/viewer_lib.h` and `.cc`, and
-`src/run_gate.cc`. `P2.untested 26` (the programs' mains, `src/score_layout.cc` among them since spec 017 and `src/run_physics.cc` since spec 019), `P2.unrun 12` (`//rover_cell/bound:cycle_bound` since ADR 0026 reads the program directories).
+**Now.** `P2 6`: the three viewers' files, `viewer/viewer_lib.h` and `.cc`, and
+`src/run_gate.cc`. `P2.untested 26` (the programs' mains, `layout/score_layout.cc` among them since spec 017 and `physics/run_physics.cc` since spec 019), `P2.unrun 12` (`//rover_cell/bound:cycle_bound` since ADR 0026 reads the program directories).
 
 **Target.** `P2` is 0 but for the programs that need a display; `P2.untested` falls as
 tests are written. Never worse meanwhile.
 
-**Exceptions.** The viewers (`src/viewer.cc`, `src/view_cell.cc`, `src/view_layout.cc`)
+**Exceptions.** The viewers (`src/viewer.cc`, `src/view_cell.cc`, `layout/view_layout.cc`)
 open a window; nothing compares what they draw, and `behavior.md` says what to do
 before touching them.
 
@@ -127,8 +127,8 @@ there for the new cell's control code: any rise fails `measure.sh --check`.
 
 **Exceptions.** The files of `deps.json`, `truth`, `allowed`: the scene generator
 (`src/cell.*`, `src/pallet.*`, `src/conveyor.*`, `src/suction.*`, `src/check_rig.*`),
-the scorer (`src/score.*`), the scorer of a plan run in physics (`src/physics_run.cc`, ADR 0024), the tests, and `src/collision.cc` and
-`src/layout_check.cc`, which read poses out of a private copy of the model that the
+the scorer (`src/score.*`), the scorer of a plan run in physics (`physics/physics_run.cc`, ADR 0024), the tests, and `src/collision.cc` and
+`layout/layout_check.cc`, which read poses out of a private copy of the model that the
 planner or the checker poses itself.
 
 **Decisions.** ADR 0005
@@ -143,9 +143,9 @@ the rest of the code through one target.
 **Why here.** The build is reproducible because every outside file is pinned
 (`MODULE.bazel`, `MODULE.bazel.lock`, `bazel/kuka.bzl`, `bazel/menagerie.bzl`,
 `bazel/ompl.BUILD.bazel`), and it is small enough to hold that way: OMPL is included by
-one file (`src/ompl_search.cc`), GLFW by one (`src/viewer_lib.cc`), nlohmann_json by
+one file (`src/ompl_search.cc`), GLFW by one (`viewer/viewer_lib.cc`), nlohmann_json by
 four. MuJoCo and Eigen are everywhere, which is their place in a simulation, but
-`planning` includes no MuJoCo today and that is what lets `src/rrt.h` be tested without
+`planning` includes no MuJoCo today and that is what lets `arm/rrt.h` be tested without
 a model. `bazel mod graph` fails on this repository (a flaw of the `mujoco` module), so
 the tree toward the outside is described in [`dependencies.md`](dependencies.md) and
 counted here.
@@ -158,7 +158,7 @@ from a group that may not, one line per library counts the targets that list it,
 `P4.mujoco_files` the files that include MuJoCo.
 
 **Now.** `P4 26`, `P4.unpinned 0`, `P4.group 0`; `@eigen` 79 targets, `@mujoco` 68,
-`@googletest` 58 (a test in each of the four package directories, ADR 0026), `@nlohmann_json` 8 (`//:scorecard`, ADR 0023; `//:physics_record`, spec 019; `//interfaces:rover_envelope`, ADR 0026; `//rover_cell/bound:bound`, run 084), `@ompl` 1, `@glfw` 1; `P4.mujoco_files 71` (`//:physics_run`, ADR 0024).
+`@googletest` 58 (a test in each of the four package directories, ADR 0026), `@nlohmann_json` 8 (`//layout:scorecard`, ADR 0023; `//physics:physics_record`, spec 019; `//interfaces:rover_envelope`, ADR 0026; `//rover_cell/bound:bound`, run 084), `@ompl` 1, `@glfw` 1; `P4.mujoco_files 71` (`//physics:physics_run`, ADR 0024).
 
 **Target.** `P4` does not grow without a decision record; `P4.unpinned` and `P4.group`
 stay 0; the lines per library do not grow.
@@ -190,7 +190,7 @@ one. It compares `#include` lines with `deps`: an include that nothing needs, an
 name used only through another header's include, are not seen.
 
 **Now.** `P5 16`: `P5.unused_project 10`, `P5.unused_outside 4`, `P5.missing 1`
-(`//:layout_plan_test` without `@mujoco`), `P5.files 1` (`src/viewer.cc`, in eight
+(`//layout:layout_plan_test` without `@mujoco`), `P5.files 1` (`src/viewer.cc`, in eight
 programs). `P5.frozen 7`.
 
 **Target.** 0. Never worse meanwhile.
@@ -201,16 +201,16 @@ programs). `P5.frozen 7`.
 
 ## P6 The same on every platform and in every run
 
-**Rule.** Draw random numbers only through `src/portable_random.h`, and let no result
+**Rule.** Draw random numbers only through `core/portable_random.h`, and let no result
 depend on a clock.
 
 **Why here.** `AGENTS.md`, "The same on every platform", asks for it where a bound
 rests on random scenes. Development and CI are both on 64-bit ARM (ADR 0022); what can
 still differ is the machine and the version of a library. The standard
 fixes the sequence of `std::mt19937` and leaves the distributions to each library, and
-this code still draws through them in files that decide results: `src/rrt.cc:442`
+this code still draws through them in files that decide results: `arm/rrt.cc:442`
 samples with `std::uniform_real_distribution`, so a plan made on one machine is not
-the plan made on another, and `src/rrt.cc:451` stops a search on wall-clock time. That
+the plan made on another, and `arm/rrt.cc:451` stops a search on wall-clock time. That
 is why `plan_layout` repeats its bytes on one machine only, and why the comparison of
 P2 is made on one machine.
 
@@ -240,11 +240,11 @@ function in one file, and have every other file take it from there.
 **Why here.** The cell's figures decide whether a module fits its holes, and they have
 drifted before: the stand-in still has ten slots where the bay has nine. Some facts
 are written many times today. `mj_geomDistance`, which in MuJoCo 4.0.0 measures a
-capsule through a box wrongly unless the model was mended by `src/layout_model.cc`, is
+capsule through a box wrongly unless the model was mended by `layout/layout_model.cc`, is
 called from four files under `src/`, where one function (`LeastDistance` in
-`src/layout_scene.cc`) is meant to be the only caller. The stand-in module's size is
-written out again in `src/conveyor.h` and `src/suction.h`, and the gate's 3 mm in
-`src/bay_hardware.h`. `AGENTS.md`, "Frames and units", is the home of the units; this
+`layout/layout_scene.cc`) is meant to be the only caller. The stand-in module's size is
+written out again in `src/conveyor.h` and `arm/suction.h`, and the gate's 3 mm in
+`bay/bay_hardware.h`. `AGENTS.md`, "Frames and units", is the home of the units; this
 principle is about the values.
 
 **Sources.** [S10], [S23], [S24]
@@ -272,10 +272,10 @@ expectation from the header it checks would check nothing.
 generator in `deps.json` under `generated` and keep a test that fails when the file
 and its source disagree.
 
-**Why here.** `models/bay.xml` shows the form: `//:gen_bay` prints it from
-`src/bay_model.h`, and `tests/bay_model_test.cc:97` compares the committed file with
+**Why here.** `models/bay.xml` shows the form: `//bay:gen_bay` prints it from
+`bay/bay_model.h`, and `bay/bay_model_test.cc:97` compares the committed file with
 what the generator prints, byte for byte. Other committed outputs have no such test: a
-plan under `plans/` that no test replays, `MODULE.bazel.lock`, and the pictures and
+plan under `rover_cell/plans/` that no test replays, `MODULE.bazel.lock`, and the pictures and
 recordings under `docs/`, which need a display and can only name the command that made
 them. A committed file that has drifted from its source is a wrong figure waiting to
 be read.
@@ -285,7 +285,7 @@ be read.
 **Check.** `measure.sh` line `P8`: entries of `generated` with neither a test nor a
 stated reason why no test can compare them.
 
-**Now.** `P8 2`: `plans/flat_rack_2_pin_arms.json` and `MODULE.bazel.lock`.
+**Now.** `P8 2`: `rover_cell/plans/flat_rack_2_pin_arms.json` and `MODULE.bazel.lock`.
 
 **Target.** 0. Never worse meanwhile.
 
@@ -371,8 +371,8 @@ it does first.
 **Why here.** `AGENTS.md`'s map sends the reader to each header's opening comment
 before the body, and that works: every header under `src/` has one, of 6 to 275 lines.
 Size is the other half. An agent reads a file whole to change it safely, and
-`src/layout_check.cc` is 2,610 lines, `src/layout_replay.cc` 1,812 and
-`src/layout_plan.cc` 1,462: three files of the new cell, written in two runs, that
+`layout/layout_check.cc` is 2,610 lines, `layout/layout_replay.cc` 1,812 and
+`layout/layout_plan.cc` 1,462: three files of the new cell, written in two runs, that
 every later change to the layout's checks and plans has to read. The limits are those
 of `deps.json`, `size`.
 
@@ -384,8 +384,8 @@ headers over theirs, and headers whose opening comment is shorter than five line
 does from one cut at a line count, nor a comment that explains from five lines of
 filler. So a split also answers a question: does each new file have a header whose
 opening comment says what the piece is for without naming the file it was cut from?
-`src/layout_rows.h:1` passes (the rows of a check that need no pose of an arm, taken
-out of `src/layout_check.h`); a file named `layout_check_part2.cc` would not.
+`layout/layout_rows.h:1` passes (the rows of a check that need no pose of an arm, taken
+out of `layout/layout_check.h`); a file named `layout_check_part2.cc` would not.
 
 **Now.** `P11 7`: `P11.cc 5`, `P11.h 2`, `P11.comment 0`; `P11.frozen 3`.
 
@@ -393,7 +393,7 @@ out of `src/layout_check.h`); a file named `layout_check_part2.cc` would not.
 `P11.comment` stays 0. Never worse meanwhile.
 
 **Exceptions.** Tests are not counted: a long test file is many short cases.
-`src/bay_hardware.h` is a table of the hardware's figures with their sources and is
+`bay/bay_hardware.h` is a table of the hardware's figures with their sources and is
 left whole (`backlog.md`, "Left as it is").
 
 **Decisions.** ADR 0017

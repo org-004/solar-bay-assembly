@@ -5,7 +5,7 @@
 # id         the name of the file in the capture. `@layout` stands for each name
 #            that `check_layout --list` prints at capture time (so a new layout
 #            is captured without editing this file), `@plan` for each committed
-#            plan, plans/<name>.json. A line that uses one gives a file for each.
+#            plan, rover_cell/plans/<name>.json. A line that uses one gives a file for each.
 # target     the Bazel target, run as `bazel run` would with the arguments that
 #            BUILD.bazel gives it (the model's path), then these arguments.
 # arguments  `-` for none, else split like a shell would; fixed, so that the output is the same on
@@ -86,24 +86,24 @@ run_cell.planned | //:run_cell | --nominal --carry planned | col:finder_ms ;; co
 run_cell.check | //:run_cell | --nominal --check | col:finder_ms ;; col:plan_ms ;; col:check_finder_ms ;; col:replan_ms ;; re:planning \(wall\): mean (\S+) ms, worst (\S+) ms|finder (\S+) ms at most|rechecked with the measured grip: \d+ \(mean (\S+) ms, worst (\S+) ms\); replanned: \d+ \(mean (\S+) ms, worst (\S+) ms\)|in (\S+) s of wall time: (\S+)x real time
 # step_arm, gen_bay: no clock.
 step_arm.default | //:step_arm | - | -
-gen_bay.default | //:gen_bay | - | -
+gen_bay.default | //bay:gen_bay | - | -
 # check_layout: for every layout. time_s is simulated time of the schedule.
-check_layout.list | //:check_layout | --list | -
-check_layout.@layout | //:check_layout | @layout | -
-check_layout.@layout.steps | //:check_layout | @layout --steps | -
-check_layout.flat_rack_3_pin_arms.checks | //:check_layout | flat_rack_3_pin_arms --checks port,approach | -
+check_layout.list | //layout:check_layout | --list | -
+check_layout.@layout | //layout:check_layout | @layout | -
+check_layout.@layout.steps | //layout:check_layout | @layout --steps | -
+check_layout.flat_rack_3_pin_arms.checks | //layout:check_layout | flat_rack_3_pin_arms --checks port,approach | -
 # plan_layout: for each committed plan. --margins reads the plan; --summary
 # plans afresh, three bays back to back as the committed plans hold them
 # (about 4 minutes each), and its planning_s is the wall-clock time
-# (src/plan_layout.cc line 427).
-plan_layout.@plan.margins | //:plan_layout | @plan --margins | -
-plan_layout.@plan.summary | //:plan_layout | @plan --summary | re:^planning_s: (\S+)$
+# (layout/plan_layout.cc line 427).
+plan_layout.@plan.margins | //layout:plan_layout | @plan --margins | -
+plan_layout.@plan.summary | //layout:plan_layout | @plan --summary | re:^planning_s: (\S+)$
 # score_layout: from the committed scorecards; no clock.
-score_layout.@plan | //:score_layout | @plan | -
-score_layout.@plan.json | //:score_layout | @plan --json | -
-score_layout.all | //:score_layout | --all | -
+score_layout.@plan | //layout:score_layout | @plan | -
+score_layout.@plan.json | //layout:score_layout | @plan --json | -
+score_layout.all | //layout:score_layout | --all | -
 # run_physics: one module of the chosen plan in physics; fixed steps, no clock.
-run_physics.chosen | //:run_physics | - | -
+run_physics.chosen | //physics:run_physics | - | -
 torque_demand.chosen | //:torque_demand | - | -
 # clearance_dips: v25's committed plan at 0.005 s over its first 20 s.
 clearance_dips.v25_20s | //:clearance_dips | flat_rack_3_kr20_pin_arms_shared_ordered_fast_retreat_ma_split_paths_torque_clear_out_infeed_rail_mag_early_next_fill_pallet_near_borrowed_early 0.005 0 20 | re:^# wall_s (\S+)$

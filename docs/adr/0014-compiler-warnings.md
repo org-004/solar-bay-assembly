@@ -47,9 +47,9 @@ A flag whose count is 0 and that the front end decides moves to the default line
 - `-Wsign-conversion`, 1,253 (109): index arithmetic between `int` and `size_t` for
   Eigen and MuJoCo. A backlog that large is one nobody should work through, and a
   sign error at run time is what `--config=ubsan` and `--config=asan` are for.
-- `-Wfloat-equal`, 53 (8). Five opened are exact-zero guards: `src/profile.cc:57`, `:87`
-  (`d == 0.0`, an empty move), `src/joint_move.cc:22` (`delta[i] != 0.0` before a
-  division), `src/cell.cc:48` (`range == 0.0`), `src/portable_random.h:90`
+- `-Wfloat-equal`, 53 (8). Five opened are exact-zero guards: `core/profile.cc:57`, `:87`
+  (`d == 0.0`, an empty move), `core/joint_move.cc:22` (`delta[i] != 0.0` before a
+  division), `src/cell.cc:48` (`range == 0.0`), `core/portable_random.h:90`
   (`r2 == 0.0` before `std::log`).
 - `-Wdouble-promotion`, 27 (1): no figure is lost by widening. `-Wswitch-enum`, 4,
   and `-Wswitch-default`, 22: `-Werror=switch` already refuses a missed enumerator
@@ -68,13 +68,13 @@ A flag whose count is 0 and that the front end decides moves to the default line
 with a count; one that an outside header makes fire moves to `strict` by a new record.
 
 **Check.** P9 of `docs/architecture/principles.md`: `tools/architecture/warnings.sh
---check` exits 1 when a count is above the baseline. Append to `src/profile.cc`
+--check` exits 1 when a count is above the baseline. Append to `core/profile.cc`
 ```
 int NoReturn(int x) {
   if (x > 0) return 1;
 }
 ```
-then `bazel build --config=opt //:profile` fails with `error: control reaches end of
-non-void function [-Werror=return-type]`; `git checkout src/profile.cc` restores it.
+then `bazel build --config=opt //core:profile` fails with `error: control reaches end of
+non-void function [-Werror=return-type]`; `git checkout core/profile.cc` restores it.
 
 **Migration.** The backlog items that serve P9 in `docs/architecture/backlog.md`.

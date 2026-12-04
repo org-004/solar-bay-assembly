@@ -18,11 +18,11 @@
 //   P0  failures_per_bay    lower   modelled  sum over kinds of operation of
 //                                             count in one bay of the plan
 //                                             (bay 0's steps) x rate of
-//                                             scores/rates.json
+//                                             rover_cell/scores/rates.json
 //   P0  physics_share       higher  measured  share of one_bay_s carried out
 //                                   counted   in physics by a committed run
-//                                             (physics/<name>.json, rule in
-//                                             src/physics_record.h): measured
+//                                             (rover_cell/physics/<name>.json, rule in
+//                                             physics/physics_record.h): measured
 //                                             when a record agreeing with the
 //                                             plan is used; counted, 0, for a
 //                                             layout without one, and 0 for a
@@ -48,7 +48,7 @@
 // the layout's margins.clearance_m; mass_in_transit_kg is at most 13,608 kg
 // (30,000 lb, the owner's limit for one container). Figures that the checker
 // or the planner computes are taken from their code (CheckLayout,
-// VerifyPlan, TransportMassParts of src/layout_rows.h), never computed again.
+// VerifyPlan, TransportMassParts of layout/layout_rows.h), never computed again.
 //
 // The rules of counting (docs/scorecard.md says them in words):
 //
@@ -62,7 +62,7 @@
 //                `holds` of them). Not counted: parts of the bay (tube,
 //                rails, modules, pins, bolts) and what they arrive in
 //                (pallets, the rail rack: stocks outside).
-//   driven_axes  each arm's joints (six for every arm of src/arm_catalog.h),
+//   driven_axes  each arm's joints (six for every arm of arm/arm_catalog.h),
 //                each track (one), each tool (one: every tool of these
 //                layouts drives something), each grip of the holder (one)
 //                and its end unit's angle pin (one).
@@ -84,15 +84,15 @@
 //   move the tube to stage ... -> unclamp, tube_in, clamp (a staged
 //                                 layout's transfer)
 //
-// The kinds of scores/rates.json that no step maps to (hand_over today) are
+// The kinds of rover_cell/scores/rates.json that no step maps to (hand_over today) are
 // counted 0.
 //
 // The files:
 //
-//   scores/rates.json      {"about": "...", "kinds": [{"kind", "what",
+//   rover_cell/scores/rates.json      {"about": "...", "kinds": [{"kind", "what",
 //                          "rate", "basis" ("source" or "ours"), "source",
 //                          "reasoning"}, ...]}
-//   scores/<name>.json     ScorecardToJson: {"layout", "layout_sha256",
+//   rover_cell/scores/<name>.json     ScorecardToJson: {"layout", "layout_sha256",
 //                          "plan_sha256", "rates_sha256", "physics_sha256"
 //                          (only when a physics record was given, see
 //                          ComputeScorecard), "measures": [{"name",
@@ -107,8 +107,8 @@
 //                          "mass_kg"}], "mass_left_out": [{"component",
 //                          "name", "mass_kg", "why"}], "operations":
 //                          [{"kind", "count", "rate", "basis",
-//                          "expected"}]}. Written by //:score_layout --write.
-//   versions/versions.json {"about", "directions": [{"id", "title",
+//                          "expected"}]}. Written by //layout:score_layout --write.
+//   rover_cell/versions.json {"about", "directions": [{"id", "title",
 //                          "description", "limits"}], "versions": [{"id",
 //                          "date", "commit", "title", "direction", "status",
 //                          "changed", "why", "recording", and either
@@ -122,19 +122,19 @@
 // distances to 4 (as plan_layout prints them), masses to 0.1 kg, rates and
 // expected failures to 6 significant digits.
 
-#ifndef SRC_SCORECARD_H_
-#define SRC_SCORECARD_H_
+#ifndef LAYOUT_SCORECARD_H_
+#define LAYOUT_SCORECARD_H_
 
 #include <optional>
 #include <string>
 #include <vector>
 
-#include "src/flat_rack.h"
-#include "src/layout.h"
-#include "src/layout_model.h"
-#include "src/layout_plan.h"
-#include "src/layout_rows.h"
-#include "src/physics_record.h"
+#include "bay/flat_rack.h"
+#include "layout/layout.h"
+#include "layout/layout_model.h"
+#include "layout/layout_plan.h"
+#include "layout/layout_rows.h"
+#include "physics/physics_record.h"
 
 namespace cell::layout {
 
@@ -199,7 +199,7 @@ struct OperationCount {
 struct Scorecard {
   std::string layout;            // The layout's name.
   std::string layout_sha256, plan_sha256, rates_sha256;
-  // Of physics/<name>.json when the card was made with that record, else
+  // Of rover_cell/physics/<name>.json when the card was made with that record, else
   // empty (and then not in the file). ComputeScorecard does not know the
   // file; the caller sets it.
   std::string physics_sha256;
@@ -217,7 +217,7 @@ struct Scorecard {
 // A measure by name; nullptr when there is none.
 const Measure* FindMeasure(const Scorecard& card, const std::string& name);
 
-// Reads scores/rates.json. Returns nothing and sets *error on any fault
+// Reads rover_cell/scores/rates.json. Returns nothing and sets *error on any fault
 // (a missing field, a rate outside [0, 1], a basis other than source/ours,
 // a source missing where basis is source, a kind twice).
 std::optional<std::vector<Rate>> LoadRates(const std::string& path,
@@ -250,7 +250,7 @@ std::vector<MassLeftOut> MassLeftOutOfTransit(const Layout& layout);
 // plan is verified against. Returns nothing and sets *error when the plan
 // does not map, a rate is missing or the model cannot be built.
 // `physics` is the committed record of a run in physics of the layout
-// (src/physics_record.h), or nullptr for none: physics_share is then 0. A
+// (physics/physics_record.h), or nullptr for none: physics_share is then 0. A
 // record whose plan_sha256 is not `plan_sha256`, or that CheckPhysicsRecord
 // finds faults in, counts nothing (0, and the basis says why); otherwise
 // physics_share is its CountedSeconds over one_bay_s, bay 0's time.
@@ -261,7 +261,7 @@ std::optional<Scorecard> ComputeScorecard(
     const PhysicsRecord* physics, std::string* error);
 
 // The same with the layout's checker report given, CheckLayout's for this
-// layout (made once, or read from its file, src/layout_report_file.h): used
+// layout (made once, or read from its file, layout/layout_report_file.h): used
 // for the checker's rows and for VerifyPlanWithReport, so nothing checks the
 // layout again. The scorecard is the one ComputeScorecard computes.
 std::optional<Scorecard> ComputeScorecardWithReport(
@@ -270,7 +270,7 @@ std::optional<Scorecard> ComputeScorecardWithReport(
     const std::string& plan_sha256, const std::string& rates_sha256,
     const PhysicsRecord* physics, const CheckReport& report, std::string* error);
 
-// scores/<name>.json and --json: the same text, 2-space indent, a final
+// rover_cell/scores/<name>.json and --json: the same text, 2-space indent, a final
 // newline. ScorecardFromJson reads it back.
 std::string ScorecardToJson(const Scorecard& card);
 std::optional<Scorecard> ScorecardFromJson(const std::string& text,
@@ -287,7 +287,7 @@ std::string ScorecardText(const Scorecard& card);
 // names of the gates that fail).
 std::string ScorecardsTable(const std::vector<Scorecard>& cards);
 
-// The program //:score_layout (src/score_layout.cc is its main): `args` are
+// The program //layout:score_layout (layout/score_layout.cc is its main): `args` are
 // its arguments without the program's name. What it prints on standard
 // output is appended to *out; notes and errors go to standard error. Returns
 // the exit code: 0 when every gate passes, 1 when one fails, 2 for a layout
@@ -296,7 +296,7 @@ std::string ScorecardsTable(const std::vector<Scorecard>& cards);
 // BUILD_WORKSPACE_DIRECTORY/scores when that is set (bazel run).
 int RunScoreLayout(const std::vector<std::string>& args, std::string* out);
 
-// The fields of versions/versions.json that the tests check.
+// The fields of rover_cell/versions.json that the tests check.
 struct VersionFile {
   std::string path, sha256;
 };
@@ -310,4 +310,4 @@ std::optional<std::vector<Version>> LoadVersions(const std::string& path,
 
 }  // namespace cell::layout
 
-#endif  // SRC_SCORECARD_H_
+#endif  // LAYOUT_SCORECARD_H_

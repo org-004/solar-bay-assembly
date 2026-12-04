@@ -1,5 +1,5 @@
-// The program score_layout (src/score_layout.cc, whose work is
-// RunScoreLayout of src/scorecard.h): its exit codes, the rows it prints for
+// The program score_layout (layout/score_layout.cc, whose work is
+// RunScoreLayout of layout/scorecard.h): its exit codes, the rows it prints for
 // a layout, --all and --json. It runs in the test's own process with the
 // test's environment (LAYOUT_DIR, PLAN_DIR, SCORES_DIR from BUILD.bazel), so
 // it reads the committed scorecards; nothing is written.
@@ -11,7 +11,7 @@
 
 #include <gtest/gtest.h>
 
-#include "src/scorecard.h"
+#include "layout/scorecard.h"
 
 namespace cell::layout {
 namespace {

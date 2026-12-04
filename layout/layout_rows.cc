@@ -1,7 +1,7 @@
-// See src/layout_rows.h. Every row here measures boxes only: the layout's own
+// See layout/layout_rows.h. Every row here measures boxes only: the layout's own
 // boxes, and the world bounding boxes of geoms of its model at rest.
 
-#include "src/layout_rows.h"
+#include "layout/layout_rows.h"
 
 #include <algorithm>
 #include <cmath>
@@ -18,11 +18,11 @@
 #include <Eigen/Core>
 #include <mujoco/mujoco.h>
 
-#include "src/arm_catalog.h"
-#include "src/flat_rack.h"
-#include "src/layout_rover.h"
-#include "src/layout_stowed.h"
-#include "src/mj_handles.h"
+#include "arm/arm_catalog.h"
+#include "bay/flat_rack.h"
+#include "layout/layout_rover.h"
+#include "layout/layout_stowed.h"
+#include "core/mj_handles.h"
 
 namespace cell::layout {
 namespace {
@@ -725,7 +725,7 @@ void TwoRackMassRows(const Layout& layout, std::vector<CheckRow>* rows) {
 std::vector<CheckRow> FlatRackTransportRows(const Layout& working,
                                             const ModelPaths& paths) {
   // On "rover_lane" a thing on the lane floor travels on its platform
-  // (src/layout_rover.h, "The lane floor"): every row sees it there.
+  // (layout/layout_rover.h, "The lane floor"): every row sees it there.
   const Layout layout = InTransit(working);
   std::vector<CheckRow> rows;
   const std::string kind = "transport";
@@ -742,7 +742,7 @@ std::vector<CheckRow> FlatRackTransportRows(const Layout& working,
     }
   } else {
     TwoRackEnvelopeRows(layout, s, &rows);
-    // Two things stowed on one platform (src/layout_stowed.h, run 131),
+    // Two things stowed on one platform (layout/layout_stowed.h, run 131),
     // where the layout asks for it.
     for (const char* rack : {"a", "b"}) {
       if (layout.stowed_apart) {

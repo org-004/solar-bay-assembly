@@ -92,9 +92,9 @@ std::vector<Node> WindowGraph(const Params& p, const std::vector<int>& rails,
   for (int r : rails) g.push_back({"strap_bolt", {rail_set[r]}, r});
   // A module's holes are one chain (bound.md, "The module's chain"): the
   // holes are located one after another, each pinned before the next is
-  // located (src/bay_hardware.h, kLocateOrder), and each collar is swaged
+  // located (bay/bay_hardware.h, kLocateOrder), and each collar is swaged
   // once all the module's pins are in. The planner and the verifier hold
-  // both (src/layout_plan.cc and src/layout_replay.cc: a hole step waits for
+  // both (layout/layout_plan.cc and layout/layout_replay.cc: a hole step waits for
   // the module's hole step before it, a swage under swage_after_pins for the
   // module's last pin), whichever station works each step. The order of the
   // swages among themselves is not held under swage_after_pins: none here.
@@ -636,7 +636,7 @@ Result Compute(const Params& p) {
       StageResult sr;
       sr.name = stage.name;
       // Stations hold nothing when a transfer opens a stage (every arm ends
-      // the stage before at its wait pose, src/layout_plan_stages.h).
+      // the stage before at its wait pose, layout/layout_plan_stages.h).
       sr.terms = Window(p, g, stage.reach, s == 0).Terms();
       for (const Term& t : sr.terms) {
         if (t.window_s > sr.window_s || sr.binding.name.empty()) {

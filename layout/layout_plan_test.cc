@@ -1,5 +1,5 @@
-// The planner's pieces on small cases (src/layout_plan.h). No test plans a
-// whole bay: that is //:plan_layout's work.
+// The planner's pieces on small cases (layout/layout_plan.h). No test plans a
+// whole bay: that is //layout:plan_layout's work.
 
 #include <cmath>
 #include <cstdlib>
@@ -10,11 +10,11 @@
 #include <gtest/gtest.h>
 #include <mujoco/mujoco.h>
 
-#include "src/layout.h"
-#include "src/layout_check.h"
-#include "src/layout_model.h"
-#include "src/layout_plan.h"
-#include "src/layout_scene.h"
+#include "layout/layout.h"
+#include "layout/layout_check.h"
+#include "layout/layout_model.h"
+#include "layout/layout_plan.h"
+#include "layout/layout_scene.h"
 
 namespace cell::layout {
 namespace {
@@ -24,7 +24,7 @@ const char* kName = "rover_cell_first";
 
 std::string LayoutPath() {
   const char* dir = std::getenv("LAYOUT_DIR");
-  return std::string(dir != nullptr ? dir : "layouts") + "/" + kName + ".json";
+  return std::string(dir != nullptr ? dir : "rover_cell/layouts") + "/" + kName + ".json";
 }
 
 Layout Load() {

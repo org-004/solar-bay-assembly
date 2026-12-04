@@ -1,17 +1,17 @@
-// Staged work in the plan (src/layout_plan_stages.h), on the rover cell, a
+// Staged work in the plan (layout/layout_plan_stages.h), on the rover cell, a
 // bay built in three stages. Without planning anything: the stages' scenes,
 // where the tube stands through a transfer, the phases and the waits of a
 // staged bay, and the verifier's rules of staged work on a plan made up here
 // on rover_cell_v1 (a transfer short, missing, a step across one, an arm off
 // its wait pose through one, a module set before the stage's magazine is
 // taken and parked). With each committed plan of the rover cell
-// plans/<name>.json, once it exists (the tests of it are skipped until
+// rover_cell/plans/<name>.json, once it exists (the tests of it are skipped until
 // then): the verifier over the whole plan, its schedule sampled in four
 // pieces, and the same tampering on copies of it; these tests are
 // parameterized by the layout's name. The checker's report is made once and shared
 // (VerifyPlanWithReport); a one-posture layout's is read from the file its
 // check_report rule in BUILD.bazel made once per layout and checker build
-// (src/layout_report_file.h, run 039), so no shard makes it again.
+// (layout/layout_report_file.h, run 039), so no shard makes it again.
 
 #include <algorithm>
 #include <cstdio>
@@ -27,14 +27,14 @@
 
 #include <gtest/gtest.h>
 
-#include "src/layout.h"
-#include "src/layout_bays.h"
-#include "src/layout_check.h"
-#include "src/layout_model.h"
-#include "src/layout_plan.h"
-#include "src/layout_plan_stages.h"
-#include "src/layout_report_file.h"
-#include "src/layout_scene.h"
+#include "layout/layout.h"
+#include "layout/layout_bays.h"
+#include "layout/layout_check.h"
+#include "layout/layout_model.h"
+#include "layout/layout_plan.h"
+#include "layout/layout_plan_stages.h"
+#include "layout/layout_report_file.h"
+#include "layout/layout_scene.h"
 
 namespace cell::layout {
 namespace {
@@ -73,7 +73,7 @@ struct Committed {
 
 Committed* Load(const std::string& name) {
   auto* c = new Committed;
-  const std::string layout_path = Dir("LAYOUT_DIR", "layouts") + "/" + name + ".json";
+  const std::string layout_path = Dir("LAYOUT_DIR", "rover_cell/layouts") + "/" + name + ".json";
   std::string why;
   std::optional<Layout> l = LoadLayout(layout_path, &why);
   if (!l) {
@@ -83,7 +83,7 @@ Committed* Load(const std::string& name) {
   c->layout = *l;
   c->sha256 = Sha256OfFile(layout_path);
   // A one-posture layout's report is the file its check_report rule made
-  // once (src/layout_report_file.h); the others' are computed, in seconds.
+  // once (layout/layout_report_file.h); the others' are computed, in seconds.
   std::optional<CheckReport> report =
       CheckReportOf(c->layout, c->sha256, ModelPaths::FromEnvironment(), ReportDir(), &why);
   if (!report) {
@@ -95,7 +95,7 @@ Committed* Load(const std::string& name) {
     c->error = "the layout does not pass the checker";
     return c;
   }
-  c->text = ReadFile(Dir("PLAN_DIR", "plans") + "/" + name + ".json");
+  c->text = ReadFile(Dir("PLAN_DIR", "rover_cell/plans") + "/" + name + ".json");
   if (c->text.empty()) {
     c->no_plan = true;
     return c;
@@ -127,7 +127,7 @@ const Committed& TheCommitted(const std::string& name) {
 // And the committed plan, skipped while there is none.
 #define NEED_COMMITTED_OF(name) \
   NEED_LAYOUT_OF(name);         \
-  if (c.no_plan) GTEST_SKIP() << "no committed plan plans/" << (name) << ".json";
+  if (c.no_plan) GTEST_SKIP() << "no committed plan rover_cell/plans/" << (name) << ".json";
 // In a test of CommittedPlan or TamperedPlan: the layout its parameter
 // indexes in StagedNames(). The parameters are indices, not names:
 // ::testing::ValuesIn over strings makes GCC 14.2 crash.
@@ -301,14 +301,14 @@ void Put(Plan& p, int a, const std::string& kind, int step, double t0, double t1
   row = {wait, s, after};
 }
 
-// modules_while_bolting (src/layout.h, run 130) is opt-in: of the staged
+// modules_while_bolting (layout/layout.h, run 130) is opt-in: of the staged
 // layouts with a committed plan only the one whose rails and modules are set
 // by two arms (rover_cell_v4) carries it, so every other plan is as before.
 TEST(ModulesWhileBolting, OnlyTheCellWithTwoLeadersOptsIn) {
   for (const std::string& name : StagedNames()) {
     std::string why;
     const std::optional<Layout> l =
-        LoadLayout(Dir("LAYOUT_DIR", "layouts") + "/" + name + ".json", &why);
+        LoadLayout(Dir("LAYOUT_DIR", "rover_cell/layouts") + "/" + name + ".json", &why);
     ASSERT_TRUE(l.has_value()) << name << ": " << why;
     const bool two_leaders =
         ArmsDoing(*l, {"rail_set"}) != ArmsDoing(*l, {"module_set"});
@@ -427,7 +427,7 @@ TEST(MadeUp, AModuleSetWaitsForTheMagazineAndItsPark) {
 TEST(MadeUp, AnUnstagedPlanHasNoTransfer) {
   std::string why;
   std::optional<Layout> l =
-      LoadLayout(Dir("LAYOUT_DIR", "layouts") + "/" + StagedNames()[0] + ".json", &why);
+      LoadLayout(Dir("LAYOUT_DIR", "rover_cell/layouts") + "/" + StagedNames()[0] + ".json", &why);
   ASSERT_TRUE(l.has_value()) << why;
   l->staging.reset();
   EXPECT_EQ(StageCount(*l), 1);
@@ -525,7 +525,7 @@ TEST_P(CommittedPlan, EachBaysEventsAreInOrder) {
     }
   }
   // The next tube comes in once the bay before is out: one rover takes both
-  // ways (src/layout_bays.h).
+  // ways (layout/layout_bays.h).
   for (int b = 0; b + 1 < c.plan.bays; ++b) {
     double out = 0.0, in = 0.0;
     for (const BayEvent& e : c.plan.events) {

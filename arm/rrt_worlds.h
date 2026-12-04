@@ -1,4 +1,4 @@
-// Made-up worlds with known answers, for testing the planner in src/rrt.h
+// Made-up worlds with known answers, for testing the planner in arm/rrt.h
 // before the real cell's collision check exists, and for showing what it
 // does.
 //
@@ -23,8 +23,8 @@
 // free; a corner may be clipped by less. The tests check paths densely
 // against obstacles shrunk by that half, which is the promise exactly.
 
-#ifndef SRC_RRT_WORLDS_H_
-#define SRC_RRT_WORLDS_H_
+#ifndef ARM_RRT_WORLDS_H_
+#define ARM_RRT_WORLDS_H_
 
 #include <functional>
 #include <string>
@@ -32,7 +32,7 @@
 
 #include <Eigen/Core>
 
-#include "src/rrt.h"
+#include "arm/rrt.h"
 
 namespace cell {
 
@@ -133,4 +133,4 @@ std::vector<ToyWorld> SolvableWorlds2d();
 
 }  // namespace cell
 
-#endif  // SRC_RRT_WORLDS_H_
+#endif  // ARM_RRT_WORLDS_H_

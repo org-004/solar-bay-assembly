@@ -17,7 +17,7 @@ import conform_rover  # noqa: E402
 
 EPS = 1e-9
 # Platform-borne things move with their platform when the lane widens: platform
-# a on -X, b on +X; things on the lane floor stay (src/layout_rover_rows.cc).
+# a on -X, b on +X; things on the lane floor stay (layout/layout_rover_rows.cc).
 SIDES = ("+X", "-X", "+Y", "-Y")
 YAW = {"+X": 0.0, "+Y": 90.0, "-X": 180.0, "-Y": -90.0}
 
@@ -110,7 +110,7 @@ def joint_margin(cs, lay):
     lay["margins"]["joint_margin_deg"] = cs["margins"]["joint_margin_deg"]
 
 
-# Joint ranges of src/arm_catalog.h (degrees), for the wait poses.
+# Joint ranges of arm/arm_catalog.h (degrees), for the wait poses.
 JOINT_LO = {"kr210_r2700_2": [-185, -140, -120, -350, -125, -350],
             "kr10_r1100_2": [-170, -190, -120, -185, -120, -350],
             "kr20_r1810_2": [-185, -185, -138, -350, -130, -350],

@@ -48,7 +48,7 @@
 // are drawn per draw (SampleDraw, after the other errors).
 //
 // Draws: each error uniform within its bounds (ours: the bounds as given,
-// spread evenly), seeded by (seed, index) through src/portable_random.h.
+// spread evenly), seeded by (seed, index) through core/portable_random.h.
 #ifndef FIELD_PLACEMENT_PLACEMENT_RUN_H_
 #define FIELD_PLACEMENT_PLACEMENT_RUN_H_
 

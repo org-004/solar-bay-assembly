@@ -26,7 +26,7 @@ refuses a dep on this package from any other.
 
 | File | What |
 |---|---|
-| `field_placement/row_travel.h` | The time to drive a row's stations, each leg a rest-to-rest trapezoid of `src/profile.h`. |
+| `field_placement/row_travel.h` | The time to drive a row's stations, each leg a rest-to-rest trapezoid of `core/profile.h`. |
 | `field_placement/row_travel_test.cc` | Its test. |
 | `field_placement/joint_model.h` | The tube joint (neck, lead-in, shoulder, plain end's bore) as rings of MuJoCo boxes (run 104); run 127: the lead-in's wide end stands 0.05 mm proud, so that the bore's mouth no longer catches on the straight boxes' end faces. |
 | `field_placement/joint_capture.h` | R1 of run 104: the joint alone, the lateral offset at which an insertion succeeds, and its penetration. |

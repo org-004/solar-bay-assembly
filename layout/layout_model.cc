@@ -1,4 +1,4 @@
-// Builds a layout's MuJoCo model. See src/layout_model.h.
+// Builds a layout's MuJoCo model. See layout/layout_model.h.
 //
 // How the model is put together. The top-level text that BuildLayoutXml
 // returns includes common.xml, draws the two racks (TwoRacksXml), holds the holder, the bay, the pallets, the stocks, the
@@ -34,7 +34,7 @@
 // files, as LoadLayoutModel does.
 //
 // The flange. Each arm's tools hang from a body "<arm>_tool_mount" whose
-// frame is the tool frame of src/layout.h: origin at the flange's centre, z
+// frame is the tool frame of layout/layout.h: origin at the flange's centre, z
 // out of the flange. For the KUKA it is the body arm_flange itself (the URDF's
 // tool0: "+Z pointing out of the flange", models/arm.xml). For the UR10e its
 // axes are those of Menagerie's attachment_site, whose z is wrist_3_link's
@@ -43,7 +43,7 @@
 // reaches y = 0.117, and the datasheet's d6 (wrist 2's axis to the flange
 // face) is 0.1166. So the mount stands at y = 0.117, on the collision
 // geom's face; a tool there no longer reaches into the wrist. The test checks
-// both by forward kinematics (tests/layout_model_test.cc, FlangeZPointsOut):
+// both by forward kinematics (layout/layout_model_test.cc, FlangeZPointsOut):
 // z lies along the last joint's axis, the flange's centre lies beyond that
 // joint along z, and the last link's collision geoms lie behind the flange's
 // face.
@@ -53,7 +53,7 @@
 // attached in: the arm model's root body keeps its own pose in it (identity
 // for the KUKA's arm_base, a half turn about z for Menagerie's base).
 
-#include "src/layout_model.h"
+#include "layout/layout_model.h"
 
 #include <algorithm>
 #include <cmath>
@@ -67,10 +67,10 @@
 
 #include <Eigen/Geometry>
 
-#include "src/arm_catalog.h"
-#include "src/bay_model.h"
-#include "src/flat_rack.h"
-#include "src/layout_rover.h"
+#include "arm/arm_catalog.h"
+#include "bay/bay_model.h"
+#include "bay/flat_rack.h"
+#include "layout/layout_rover.h"
 
 namespace cell::layout {
 namespace {
@@ -193,7 +193,7 @@ std::string LayoutDefaults(const std::string& prefix) {
   return t;
 }
 
-// The <default> block of the bay's classes, as src/bay_model.cc writes it.
+// The <default> block of the bay's classes, as bay/bay_model.cc writes it.
 std::string BayDefaults() {
   bay::BayModelOptions options;
   options.rails = 0;
@@ -342,7 +342,7 @@ std::string ToolMountContents(const Layout& layout, const ArmUse& arm,
       body = bay::ModuleBodyXml("held_module",
                                 {0.0, 0.0, -bay::kModuleThickness / 2.0});
     } else {
-      // A held rail's strap hangs open (src/bay_model.h, RailBodyXml):
+      // A held rail's strap hangs open (bay/bay_model.h, RailBodyXml):
       // closed, it cannot be lowered over the tube.
       body = bay::RailBodyXml("held_rail", {0.0, 0.0, -bay::kRailTopHeight},
                               -1, /*strap_open=*/true);
@@ -426,7 +426,7 @@ bool ArmPartXml(const Layout& layout, const ArmUse& arm, const ArmModel& model,
   } else {
     return fail("no way to build the model \"" + model.source + "\"");
   }
-  // A physics arm keeps its motors (src/layout_model.h, Physics); only the
+  // A physics arm keeps its motors (layout/layout_model.h, Physics); only the
   // KUKA's are a controller's to drive (models/arm.xml).
   if (motors && model.source != "kuka") {
     return fail("only the KUKA can be the physics arm");
@@ -579,7 +579,7 @@ std::string BuildLayoutXml(const Layout& layout, const LayoutState& state,
   }
 
   // The pallets: each one's deck, and the modules still on it. Module j is
-  // the j-th taken (src/layout.h, Pallet, gives the pallet's frame and the
+  // the j-th taken (layout/layout.h, Pallet, gives the pallet's frame and the
   // places); with n left on the first pallet, j = modules - n .. modules - 1
   // are there; the other pallets are full. Stowed, only the pallets that
   // are not outside are there, and of the stocks the same.
@@ -741,7 +741,7 @@ std::string BuildLayoutXml(const Layout& layout, const LayoutState& state,
   }
   t += "  </worldbody>\n";
   if (physics) {
-    // The welds of src/layout_model.h, Physics, with models/suction.xml's
+    // The welds of layout/layout_model.h, Physics, with models/suction.xml's
     // settings (its notes give them: a held 30 kg module sags by microns).
     const std::string weld =
         "torquescale=\"1\" solref=\"0.005 1\" solimp=\"0.99 0.99 0.001 0.5 2\"";

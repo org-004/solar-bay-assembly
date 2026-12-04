@@ -1,0 +1,669 @@
+load("@rules_cc//cc:cc_binary.bzl", "cc_binary")
+load("@rules_cc//cc:cc_library.bzl", "cc_library")
+load("@rules_cc//cc:cc_test.bzl", "cc_test")
+load("//bazel:check_report.bzl", "check_report")
+
+# The arm used until the KUKA model exists: MuJoCo Menagerie's UR10e, fetched
+# as the external repository @menagerie_ur10e (declared in MODULE.bazel).
+# ur10e.xml refers to the mesh files in assets/ by relative path, so the
+# meshes have to travel with it.
+UR10E = "@menagerie_ur10e//:ur10e.xml"
+
+# Listing UR10E by itself as well lets $(rootpath ...) below name that one file.
+UR10E_FILES = [
+    UR10E,
+    "@menagerie_ur10e//:ur10e",
+]
+
+# Model files live in models/. A scene includes common.xml and then its parts.
+MODELS_COMMON = ["//models:common.xml"]
+
+# A layout of the new cell as data (rover_cell/layouts/*.json, layout/layout.h), the arms
+# it may use (arm/arm_catalog.h), and the MuJoCo model made from a layout
+# (layout/layout_model.h). docs/layout.md explains the layouts.
+# The registry of versions travels with the layouts: which layout is chosen
+# is read there (layout/layout.h, ChosenLayout), not in a layout file.
+# A portal rover reads its figures from run 105's portal envelope, superseded
+# by run 145 and kept for the portal cells (layout/layout_rover.h).
+LAYOUT_FILES = ["//rover_cell:layout_files"] + [
+    "//rover_cell:versions.json",
+    "//interfaces:rover_envelope_105_portal.json",
+]
+
+PLAN_FILES = ["//rover_cell:plan_files"]
+
+SCORE_FILES = ["//rover_cell:score_files"]
+
+PHYSICS_FILES = ["//rover_cell:physics_files"]
+
+EVOLUTION_FILES = ["//docs/evolution"]
+
+# What a layout's model is built from at run time: the
+# common settings, the three KUKA arms with their meshes, and Menagerie's UR10e.
+LAYOUT_MODEL_FILES = MODELS_COMMON + [
+    "//models:arm.xml",
+    "//models:kr10_r1100_2.xml",
+    "//models:kr20_r1810_2.xml",
+    "//models:kuka_kr10_r1100_2_meshes",
+    "//models:kuka_kr20_r1810_2_meshes",
+    "//models:arm_meshes",
+] + UR10E_FILES
+
+# What every program that builds a layout's model is started with.
+LAYOUT_ENV = {
+    "LAYOUT_DIR": "rover_cell/layouts",
+    "MODELS_DIR": "models",
+    "VERSIONS_JSON": "rover_cell/versions.json",
+    "UR10E_XML": "$(rootpath %s)" % UR10E,
+}
+
+# The layouts with "one_posture_per_module": their checker reports take 125
+# to 180 s each (run 039, R1), so each is made once per layout and checker
+# build by a check_report rule (bazel/check_report.bzl), whose action's inputs
+# are the layout's file, the model files and check_layout alone; the disk and
+# remote caches keep it across commits that change neither. The tests that
+# need them take CHECK_REPORT_FILES as data and read them
+# (layout/layout_report_file.h). A layout with the field and no rule here fails
+# CheckReportFile.EveryOnePostureLayoutHasItsFile.
+ONE_POSTURE_LAYOUTS = [
+    "rover_cell_v1",
+    "rover_cell_v2",
+    "rover_cell_v2_ma2",
+    "rover_cell_v3",
+    "rover_cell_v2_ma2_follow",
+    "rover_cell_v2_ma2_pin3",
+    "rover_cell_v4",
+    "rover_cell_v4_m8",
+    "rover_cell_v4_m10",
+]
+
+CHECK_REPORT_FILES = [":check_report_" + n for n in ONE_POSTURE_LAYOUTS]
+
+CHECK_REPORT_ENV = {"CHECK_REPORT_DIR": "layout/check_reports"}
+
+cc_library(
+    name = "layout",
+    visibility = [
+        "//physics:__pkg__",
+    ],
+    srcs = [
+        "layout.cc",
+        "layout_lookup.cc",
+        "layout_racks.cc",
+        "layout_read.cc",
+        "layout_rover.cc",
+        "layout_rover_read.cc",
+    ],
+    hdrs = [
+        "layout.h",
+        "layout_parts.h",
+        "layout_racks.h",
+        "layout_read.h",
+        "layout_rover.h",
+        "layout_rover_parts.h",
+        "layout_rover_read.h",
+    ],
+    deps = [
+        "//arm:arm_catalog",
+        "//bay:bay_hardware",
+        "//interfaces:rover_envelope",
+        "@nlohmann_json//:json",
+    ],
+)
+
+cc_library(
+    name = "layout_model",
+    visibility = [
+        "//physics:__pkg__",
+    ],
+    srcs = [
+        "layout_handles.cc",
+        "layout_model.cc",
+    ],
+    hdrs = ["layout_model.h"],
+    deps = [
+        "//bay:bay_hardware",
+        "//bay:bay_model",
+        "//bay:flat_rack",
+        ":layout",
+        "//core:mj_handles",
+        "@eigen",
+        "@mujoco",
+    ],
+)
+
+# Every layout loads; the chosen one's model agrees with its file and
+# nothing in it overlaps.
+#   bazel test --config=opt //layout:layout_model_test --test_output=all
+cc_test(
+    name = "layout_model_test",
+    size = "small",
+    srcs = ["layout_model_test.cc"],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES,
+    env = LAYOUT_ENV,
+    deps = [
+        "//bay:bay_hardware",
+        "//bay:flat_rack",
+        ":layout",
+        ":layout_model",
+        "//core:mj_handles",
+        "@eigen",
+        "@googletest//:gtest_main",
+        "@mujoco",
+        "@nlohmann_json//:json",
+    ],
+)
+
+# Draws a layout in a window, in a state of the bay or at a work point.
+#   bazel run --config=opt //layout:viewer_layout -- below --state finished
+cc_binary(
+    name = "viewer_layout",
+    srcs = ["view_layout.cc"],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES,
+    env = LAYOUT_ENV | {"PLAN_DIR": "rover_cell/plans"},
+    deps = [
+        ":layout",
+        ":layout_check",
+        ":layout_model",
+        ":layout_plan",
+        "//core:mj_handles",
+        "//physics:physics_run",
+        "//viewer:viewer_lib",
+        "@mujoco",
+    ],
+)
+
+# The checks on a layout (layout/layout_check.h) and the program that prints
+# them.
+cc_library(
+    name = "layout_check",
+    visibility = [
+        "//physics:__pkg__",
+    ],
+    srcs = [
+        "layout_check.cc",
+        "layout_rover_rows.cc",
+        "layout_rows.cc",
+        "layout_scene.cc",
+        "layout_stage_rows.cc",
+        "layout_stages.cc",
+        "layout_stowed.cc",
+        "layout_sweep.cc",
+    ],
+    hdrs = [
+        "layout_check.h",
+        "layout_rover_rows.h",
+        "layout_rows.h",
+        "layout_scene.h",
+        "layout_stage_rows.h",
+        "layout_stages.h",
+        "layout_stowed.h",
+        "layout_sweep.h",
+    ],
+    deps = [
+        "//bay:bay_hardware",
+        "//bay:flat_rack",
+        ":layout",
+        ":layout_model",
+        "//core:mj_handles",
+        "//core:portable_random",
+        "@eigen",
+        "@mujoco",
+    ],
+)
+
+# One row per check of a layout, or the layouts' names.
+#   bazel run --config=opt //layout:check_layout -- --list
+#   bazel run --config=opt //layout:check_layout -- below [--summary|--steps] [--pretty]
+cc_binary(
+    name = "check_layout",
+    srcs = ["check_layout.cc"],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES,
+    env = LAYOUT_ENV,
+    deps = [
+        ":layout",
+        ":layout_check",
+        ":layout_model",
+        ":layout_plan",
+    ],
+)
+
+# The reference layout passes; a copy broken in memory fails each check.
+#   bazel test --config=opt //layout:layout_check_test
+# Four shards since run 062: whole, it runs the checker over every committed
+# layout and had grown to 130.1 s of medium's 300 s in run 060's full suite
+# (about 234 s on CI at 1.8x). In run 062's full suite at three jobs the
+# shards took 12.1, 12.9, 20.2 and 19.2 s (10, 10, 10 and 9 of its 39 cases),
+# the slowest 20.2 s of 300 s (about 36 s on CI at 1.8x).
+cc_test(
+    name = "layout_check_test",
+    size = "large",
+    shard_count = 4,
+    srcs = ["layout_check_test.cc"],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES,
+    env = LAYOUT_ENV,
+    deps = [
+        "//bay:bay_hardware",
+        "//bay:bay_model",
+        "//bay:flat_rack",
+        ":layout",
+        ":layout_check",
+        ":layout_model",
+        "@eigen",
+        "@googletest//:gtest_main",
+        "@mujoco",
+        "//core:mj_handles",
+    ],
+)
+
+# The ways rows with the infeed and outfeed units measured, the tube at rest,
+# and the port rows of the gap variants (layout/layout_stage_rows.h); base
+# "rover_lane": its reading, its refusals and its rows (layout/layout_rover.h,
+# layout/layout_rover_rows.h), the portal and the lane floor (run 115).
+#   bazel test --config=opt //layout:layout_stage_rows_test
+cc_test(
+    name = "layout_stage_rows_test",
+    size = "medium",
+    shard_count = 2,
+    srcs = [
+        "layout_portal_test.cc",
+        "layout_rover_test.cc",
+        "layout_stage_rows_test.cc",
+    ],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES,
+    env = LAYOUT_ENV,
+    deps = [
+        "//bay:bay_hardware",
+        ":layout",
+        ":layout_check",
+        ":layout_model",
+        "//interfaces:rover_envelope",
+        "@googletest//:gtest_main",
+    ],
+)
+
+# What moves and what is there: the capsule defect worked round (R15), the
+# other arms left out, the legs of a take and a set.
+#   bazel test --config=opt //layout:layout_scene_test
+cc_test(
+    name = "layout_scene_test",
+    size = "small",
+    srcs = ["layout_scene_test.cc"],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES,
+    env = LAYOUT_ENV,
+    deps = [
+        ":layout",
+        ":layout_check",
+        ":layout_model",
+        "//core:mj_handles",
+        "@eigen",
+        "@googletest//:gtest_main",
+        "@mujoco",
+    ],
+)
+
+# The allowed, port and flat rack transport rows (layout/layout_rows.h), whose
+# code is part of the library layout_check.
+cc_test(
+    name = "layout_rows_test",
+    size = "small",
+    srcs = ["layout_rows_test.cc"],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES,
+    env = LAYOUT_ENV,
+    deps = [
+        "//bay:flat_rack",
+        ":layout",
+        ":layout_check",
+        ":layout_model",
+        "@googletest//:gtest_main",
+    ],
+)
+
+# One whole bay of a layout as planned motion (layout/layout_plan.h): every move
+# planned, all arms on one clock, the plan as a file under rover_cell/plans/, and the
+# test that replays the committed plan of the chosen layout without planning.
+cc_library(
+    name = "layout_plan",
+    visibility = [
+        "//physics:__pkg__",
+    ],
+    srcs = [
+        "layout_bays.cc",
+        "layout_plan.cc",
+        "layout_plan_file.cc",
+        "layout_plan_stages.cc",
+        "layout_replay.cc",
+        "layout_report_file.cc",
+        "layout_torque.cc",
+    ],
+    hdrs = [
+        "layout_bays.h",
+        "layout_plan.h",
+        "layout_plan_data.h",
+        "layout_plan_stages.h",
+        "layout_report_file.h",
+        "layout_torque.h",
+    ],
+    deps = [
+        "//bay:bay_hardware",
+        "//core:joint_move",
+        ":layout",
+        ":layout_check",
+        ":layout_model",
+        "//core:mj_handles",
+        "//arm:path_timing",
+        "//core:portable_random",
+        "//arm:rrt",
+        "@eigen",
+        "@mujoco",
+        "@nlohmann_json//:json",
+    ],
+)
+
+# Margins of a committed plan the verifier does not report: track ends,
+# carriage gaps on a shared beam, and the module arm's torque bay by bay
+# (layout/layout_margins.h, run 051), for plan_layout --margins and
+# torque_demand --all-bays; each bay's critical chain (layout/layout_critical.h,
+# run 055), for plan_layout --margins.
+cc_library(
+    name = "layout_margins",
+    srcs = [
+        "layout_critical.cc",
+        "layout_margins.cc",
+    ],
+    hdrs = [
+        "layout_critical.h",
+        "layout_margins.h",
+    ],
+    deps = [
+        ":layout",
+        ":layout_check",
+        ":layout_plan",
+    ],
+)
+
+# Plans bays of a layout back to back (three unless --bays N says) and prints
+# one row per move.
+#   bazel run --config=opt //layout:plan_layout -- flat_rack_3_pin_arms [--summary]
+#   bazel run --config=opt //layout:plan_layout -- flat_rack_3_pin_arms --bays 1 --out /tmp/a.json
+cc_binary(
+    name = "plan_layout",
+    srcs = ["plan_layout.cc"],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES,
+    env = LAYOUT_ENV | {"PLAN_DIR": "rover_cell/plans"},
+    deps = [
+        ":layout",
+        ":layout_check",
+        ":layout_margins",
+        ":layout_model",
+        ":layout_plan",
+    ],
+)
+
+# The planner's pieces on small cases; no whole bay is planned.
+#   bazel test --config=opt //layout:layout_plan_test
+cc_test(
+    name = "layout_plan_test",
+    size = "medium",
+    srcs = ["layout_plan_test.cc"],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES,
+    env = LAYOUT_ENV | {"PLAN_DIR": "rover_cell/plans"},
+    deps = [
+        ":layout",
+        ":layout_check",
+        ":layout_model",
+        ":layout_plan",
+        "@googletest//:gtest_main",
+    ],
+)
+
+# The replay's pieces (motion, the plan file, the player) and the committed
+# plans' order of work, without planning anything.
+#   bazel test --config=opt //layout:plan_replay_test
+# Size large since run 037: the verifier over v15's and v16's three bays takes
+# 61 and 56 s, and the test took 207.9 s here in the full suite, more than two
+# thirds of medium's 300 s. Four shards since run 060: whole, it had grown to
+# 444.7 s of large's 900 s in run 057's full suite, about 60 to 160 s more with
+# each three-bay plan. In run 060's full suite at three jobs the shards took
+# 100.1, 86.4, 74.3 and 92.0 s (15, 15, 14 and 14 of its 58 cases), the
+# slowest 100.1 s of 900 s (about 180 s on CI at 1.8x).
+cc_test(
+    name = "plan_replay_test",
+    size = "large",
+    # layout/retreat_legs_test.cc: a layout's retreat_legs (run 036);
+    # layout/path_tries_test.cc: a layout's path_tries (run 042);
+    # layout/layout_margins_test.cc: v19's track ends, carriage gaps and
+    # torque by bay (run 051), about 7 s;
+    # layout/layout_critical_test.cc: the critical chains of a small plan and
+    # of the infeed layout's (run 055);
+    # layout/swage_after_pins_test.cc: two pin arms swage one module
+    # (swage_after_pins, run 070);
+    # layout/borrowed_last_test.cc: an arm's borrowed hole steps after its own
+    # modules (borrowed_last, run 072), about 80 s.
+    srcs = [
+        "borrowed_last_test.cc",
+        "layout_critical_test.cc",
+        "layout_margins_test.cc",
+        "path_tries_test.cc",
+        "plan_replay_test.cc",
+        "retreat_legs_test.cc",
+        "swage_after_pins_test.cc",
+    ],
+    # The rover layouts' checker reports, made once by their check_report
+    # rules below (one_posture_per_module: minutes each).
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + [
+        ":check_report_rover_cell_v1",
+        ":check_report_rover_cell_v2",
+        ":check_report_rover_cell_v3",
+        ":check_report_rover_cell_v4",
+    ],
+    env = LAYOUT_ENV | {
+        "CHECK_REPORT_DIR": "layout/check_reports",
+        "PLAN_DIR": "rover_cell/plans",
+    },
+    shard_count = 4,
+    deps = [
+        "//bay:bay_hardware",
+        ":layout",
+        ":layout_check",
+        ":layout_margins",
+        ":layout_model",
+        ":layout_plan",
+        "@googletest//:gtest_main",
+        "@nlohmann_json//:json",
+    ],
+)
+
+[check_report(
+    name = "check_report_" + n,
+    visibility = [
+        "//physics:__pkg__",
+    ],
+    layout = "//rover_cell:layouts/%s.json" % n,
+    layout_name = n,
+    models = LAYOUT_MODEL_FILES + ["//interfaces:rover_envelope_105_portal.json"],
+    tool = ":check_layout",
+    ur10e = UR10E,
+) for n in ONE_POSTURE_LAYOUTS]
+
+# The committed plan of the chosen layout verified whole, broken, tampered
+# with and, with several bays, doctored between them. The chosen layout's
+# checker report is read from CHECK_REPORT_FILES (made above), not computed
+# by every VerifyPlan.
+#   bazel test --config=opt //layout:plan_replay_committed_test
+# Size large: 146 s on the engineer's machine (run 022), about 268 s on CI at 1.84x, more than two thirds of medium's 300 s.
+cc_test(
+    name = "plan_replay_committed_test",
+    size = "large",
+    srcs = ["plan_replay_committed_test.cc"],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + CHECK_REPORT_FILES,
+    env = LAYOUT_ENV | CHECK_REPORT_ENV | {"PLAN_DIR": "rover_cell/plans"},
+    deps = [
+        ":layout",
+        ":layout_check",
+        ":layout_model",
+        ":layout_plan",
+        "@googletest//:gtest_main",
+    ],
+)
+
+# The committed plans of the two-rack cell, v11's, the balanced
+# layout's (v12) and the balanced layout's with its order of work (v13), a
+# bay built in stages (layout/layout_plan_stages.h): verified
+# in pieces, and tampered with between its stages; and the checker's
+# report as a file (layout/check_report_file_test.cc). The one-posture
+# layouts' reports are read from CHECK_REPORT_FILES, made once above, not in
+# every shard: the slowest of four shards took 616.6 s here before (run 039,
+# R1, with scorecard_test beside it at three jobs, the timeout eternal's) and
+# 160.3 s after, the shard that computes v12's report once to compare it with
+# its file (about 295 s on CI at 1.84x), so the size is large again, 900 s.
+#   bazel test --config=opt //layout:plan_replay_staged_test
+cc_test(
+    name = "plan_replay_staged_test",
+    size = "large",
+    srcs = [
+        "check_report_file_test.cc",
+        "plan_replay_staged_test.cc",
+    ],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + CHECK_REPORT_FILES,
+    env = LAYOUT_ENV | CHECK_REPORT_ENV | {"PLAN_DIR": "rover_cell/plans"},
+    shard_count = 4,
+    deps = [
+        ":layout",
+        ":layout_check",
+        ":layout_model",
+        ":layout_plan",
+        "@googletest//:gtest_main",
+    ],
+)
+
+# Bays planned back to back (layout/layout_bays.h, in //layout:layout_plan): the
+# numbering, the takes, the bay as built, when the next tube comes in, the
+# joining of the bays' plans and the cycle's figures; no bay is planned.
+#   bazel test --config=opt //layout:layout_bays_test
+cc_test(
+    name = "layout_bays_test",
+    size = "small",
+    srcs = ["layout_bays_test.cc"],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES,
+    env = LAYOUT_ENV,
+    deps = [
+        ":layout",
+        ":layout_check",
+        ":layout_model",
+        ":layout_plan",
+        "//core:mj_handles",
+        "@googletest//:gtest_main",
+    ],
+)
+
+# The scorecard of a layout: its measures, how each is known, and its gates
+# (layout/scorecard.h, docs/scorecard.md).
+cc_library(
+    name = "scorecard",
+    visibility = [
+        "//physics:__pkg__",
+    ],
+    srcs = [
+        "scorecard.cc",
+        "scorecard_file.cc",
+    ],
+    hdrs = ["scorecard.h"],
+    deps = [
+        "//bay:flat_rack",
+        ":layout",
+        ":layout_check",
+        ":layout_model",
+        ":layout_plan",
+        "//physics:physics_record",
+        "@nlohmann_json//:json",
+    ],
+)
+
+#   bazel run --config=opt //layout:score_layout -- flat_rack_3_pin_arms [--json]
+#   bazel run --config=opt //layout:score_layout -- flat_rack_3_pin_arms --write
+#   bazel run --config=opt //layout:score_layout -- --all
+cc_binary(
+    name = "score_layout",
+    srcs = ["score_layout.cc"],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + SCORE_FILES + PHYSICS_FILES,
+    env = LAYOUT_ENV | {
+        "PLAN_DIR": "rover_cell/plans",
+        "SCORES_DIR": "rover_cell/scores",
+        "PHYSICS_DIR": "rover_cell/physics",
+    },
+    deps = [
+        ":layout",
+        ":scorecard",
+    ],
+)
+
+# Every committed scorecard is what the program computes for the files as
+# they are (R5), every step of every plan maps to a kind of operation, and
+# the counting rules on the committed layouts.
+#   bazel test --config=opt //layout:scorecard_test
+# Size large: 126 s on the engineer's machine (run 022), about 233 s on CI at 1.84x, more than two thirds of medium's 300 s;
+# 184.8 s here with the balanced layout's scorecard (run 030), about 340 s on CI;
+# 725.1 s here in one process with v13's (run 033), so the committed scorecards are one
+# test per plan (CommittedFile.IsWhatTheProgramComputes/<name>) over three shards.
+# The one-posture layouts' checker reports are read from CHECK_REPORT_FILES
+# (run 039): the slowest shard took 452.2 s before and 61.7 s after, about
+# 114 s on CI at 1.84x.
+cc_test(
+    name = "scorecard_test",
+    size = "large",
+    srcs = ["scorecard_test.cc"],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + SCORE_FILES + PHYSICS_FILES + CHECK_REPORT_FILES,
+    env = LAYOUT_ENV | CHECK_REPORT_ENV | {
+        "PLAN_DIR": "rover_cell/plans",
+        "SCORES_DIR": "rover_cell/scores",
+        "PHYSICS_DIR": "rover_cell/physics",
+    },
+    shard_count = 3,
+    deps = [
+        ":layout",
+        ":layout_model",
+        ":layout_plan",
+        "//physics:physics_record",
+        ":scorecard",
+        "@googletest//:gtest_main",
+    ],
+)
+
+# The program itself: exit codes, the rows it prints, --json and --all.
+#   bazel test --config=opt //layout:score_layout_test
+cc_test(
+    name = "score_layout_test",
+    size = "small",
+    srcs = ["score_layout_test.cc"],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + SCORE_FILES + PHYSICS_FILES,
+    env = LAYOUT_ENV | {
+        "PLAN_DIR": "rover_cell/plans",
+        "SCORES_DIR": "rover_cell/scores",
+        "PHYSICS_DIR": "rover_cell/physics",
+    },
+    deps = [
+        ":scorecard",
+        "@googletest//:gtest_main",
+    ],
+)
+
+# A registered version does not change (R10), the chosen layout is the
+# newest chosen version, and every recording exists within its size (R11).
+#   bazel test --config=opt //layout:versions_test
+cc_test(
+    name = "versions_test",
+    size = "small",
+    srcs = ["versions_test.cc"],
+    data = LAYOUT_FILES + PLAN_FILES + SCORE_FILES + EVOLUTION_FILES,
+    env = {
+        "LAYOUT_DIR": "rover_cell/layouts",
+        "VERSIONS_JSON": "rover_cell/versions.json",
+    },
+    deps = [
+        ":layout",
+        ":layout_plan",
+        ":scorecard",
+        "@googletest//:gtest_main",
+    ],
+)

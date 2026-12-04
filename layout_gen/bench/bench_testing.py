@@ -1,6 +1,6 @@
 """bench_testing.py: what the benchmark's tests share (not a test itself).
 
-A test runs from the runfiles tree, whose root holds layouts/ and
+A test runs from the runfiles tree, whose root holds rover_cell/layouts/ and
 layout_gen/bench/ as the repository does; outside Bazel, from the repository's
 root. Failures are counted and the test exits 1 if any.
 """
@@ -36,7 +36,7 @@ def public_set(set_id):
 
 
 def as_committed(name):
-    return copy.deepcopy(load(os.path.join(ROOT, "layouts", name + ".json")))
+    return copy.deepcopy(load(os.path.join(ROOT, "rover_cell", "layouts", name + ".json")))
 
 
 def reaching(lay):

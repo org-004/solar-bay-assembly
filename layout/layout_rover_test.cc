@@ -1,7 +1,7 @@
-// Base "rover_lane" (src/layout_rover.h): the committed rover layout is read
+// Base "rover_lane" (layout/layout_rover.h): the committed rover layout is read
 // with the rover giving the holder, the ways and the transfer time; a
 // malformed rover, lane or staging is refused naming the field; and each
-// new row (src/layout_rover_rows.h, the hold row "angle pin" on this base)
+// new row (layout/layout_rover_rows.h, the hold row "angle pin" on this base)
 // passes on the layout and fails when its figure is pushed past its limit.
 // Only the kinds each test needs are made.
 
@@ -15,11 +15,11 @@
 
 #include <gtest/gtest.h>
 
-#include "src/layout.h"
-#include "src/layout_check.h"
-#include "src/layout_model.h"
-#include "src/layout_rover.h"
-#include "src/layout_rover_rows.h"
+#include "layout/layout.h"
+#include "layout/layout_check.h"
+#include "layout/layout_model.h"
+#include "layout/layout_rover.h"
+#include "layout/layout_rover_rows.h"
 
 namespace cell::layout {
 namespace {
@@ -28,7 +28,7 @@ const char* kRover = "rover_cell_first";
 
 std::string Dir() {
   const char* dir = std::getenv("LAYOUT_DIR");
-  return dir != nullptr ? dir : "layouts";
+  return dir != nullptr ? dir : "rover_cell/layouts";
 }
 
 Layout LoadRover() {

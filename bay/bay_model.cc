@@ -1,4 +1,4 @@
-#include "src/bay_model.h"
+#include "bay/bay_model.h"
 
 #include <cctype>
 #include <cmath>
@@ -35,10 +35,10 @@ constexpr const char* kFrameName = "bay_frame";
 
 // The sentence that ends the long comment, about where the file comes from.
 constexpr const char* kProvenance =
-    "  This file is generated: //:gen_bay prints it from src/bay_model.cc and\n"
-    "  the header, and //:bay_model_test fails when the file differs from that\n"
+    "  This file is generated: //bay:gen_bay prints it from bay/bay_model.cc and\n"
+    "  the header, and //bay:bay_model_test fails when the file differs from that\n"
     "  output. After a change to either, write it again with\n"
-    "    bazel run //:gen_bay > models/bay.xml\n"
+    "    bazel run //bay:gen_bay > models/bay.xml\n"
     "  built in the opt configuration, as AGENTS.md says.\n";
 
 // Positions and sizes: twelve significant digits, trailing zeros dropped.
@@ -280,7 +280,7 @@ std::string OpeningComment(const BayModelOptions& options) {
   rail and are @gap_mm@ mm apart. docs/bay-hardware.md says where each figure comes
   from.
 
-  The frame (body "bay_frame") is the tube's frame of src/bay_hardware.h: the
+  The frame (body "bay_frame") is the tube's frame of bay/bay_hardware.h: the
   origin is on the tube's axis at the plain end of the section, +Y runs
   along the tube to the swaged end, +Z points up through the locating holes
   and +X is across the tube. Metres, kilograms, radians. This file places
@@ -320,8 +320,8 @@ std::string OpeningComment(const BayModelOptions& options) {
   volume, so that a rail weighs @rail_mass@ kg and a module @module_mass@ kg, of which the
   laminate is @laminate_mass@ kg.
 
-  src/bay_hardware.h holds the same numbers for code, and
-  tests/bay_hardware_test.cc checks that this model and the header agree.
+  bay/bay_hardware.h holds the same numbers for code, and
+  bay/bay_hardware_test.cc checks that this model and the header agree.
 @provenance@
   Part file: loaded only through a scene that includes common.xml first.
 -->

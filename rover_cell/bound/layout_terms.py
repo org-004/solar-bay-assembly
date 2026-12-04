@@ -5,7 +5,7 @@ rover_cell/bound/bound.md and prints them as the parameter file's blocks
 Standard library only.
 
   python3 -I rover_cell/bound/layout_terms.py rover_cell/bound/rover_cell_v1.json \
-      layouts/rover_cell_v1.json plans/rover_cell_v1.json [--write]
+      rover_cell/layouts/rover_cell_v1.json rover_cell/plans/rover_cell_v1.json [--write]
 
 --write puts the blocks into the parameter file (the first argument); without
 it they are printed. Groups and their kinds are the parameter file's; an arm
@@ -22,9 +22,9 @@ What is derived and what is assumed (bound.md, "Stages" and "Moves"):
     axis of joint j, by the triangle inequality over the model's links
     (models/*.xml): the offset of the next link off the axis, then the full
     length of every link after it, the flange and the tool. The working point
-    lies on joint 6's axis (src/layout.h: the tool's point is on the flange's
+    lies on joint 6's axis (layout/layout.h: the tool's point is on the flange's
     z axis), so joint 6 adds nothing.
-  - tool_speed: the sum over joints of datasheet speed (src/arm_catalog.h)
+  - tool_speed: the sum over joints of datasheet speed (arm/arm_catalog.h)
     times lever; the largest of the group's arms.
   - distances: least over the stage's pairs of distinct visits of the group,
     |P - Q| less the retreat at P and the approach at Q (triangle
@@ -39,7 +39,7 @@ import re
 import sys
 import xml.etree.ElementTree as ET
 
-PITCH = 1.134 + 0.010           # src/bay_hardware.h kModulePitch
+PITCH = 1.134 + 0.010           # bay/bay_hardware.h kModulePitch
 FIRST_RAIL_Y = 0.100 + 0.060    # kJointLength + kRailEndMargin
 RAIL_TOP = 0.124                # kRailTopHeight
 MODULE_Z = RAIL_TOP + 0.015     # module centre: rail top + half its thickness
@@ -48,7 +48,7 @@ HOLE_INSET = 0.005 + 0.019      # kModuleGap / 2 + kHoleFromLongEdge
 BOLT = (0.010, -0.080)          # strap bolt: kStrapEarHalfWidth, kStrapBoltHeight
 MODULE_WIDTH, MODULE_THICK = 1.134, 0.030
 MODELS = {"kr210_r2700_2": "models/arm.xml"}
-# The tool's z axis at a work point (src/bay_hardware.h, Fastenings: a pin
+# The tool's z axis at a work point (bay/bay_hardware.h, Fastenings: a pin
 # from below along +Z, a strap bolt along -X); a kind not here with a leg in
 # the tool's frame falls back to the triangle inequality.
 TOOL_Z = {"locate": (0.0, 0.0, 1.0), "strap_bolt": (-1.0, 0.0, 0.0)}
@@ -67,7 +67,7 @@ def rail_y(r):
 
 
 def bay_points(kind, rails, modules):
-    """Work points in the bay's frame (src/bay_hardware.h) of one stage."""
+    """Work points in the bay's frame (bay/bay_hardware.h) of one stage."""
     if kind == "rail_set":
         return [(0.0, rail_y(r), RAIL_TOP) for r in rails]
     if kind == "strap_bolt":
@@ -116,7 +116,7 @@ def levers(model, tool_length):
 
 
 def speeds(model):
-    text = open("src/arm_catalog.h").read()
+    text = open("arm/arm_catalog.h").read()
     at = text.index('"%s"' % model)
     m = re.search(r"joint_speed_deg_s = \{([^}]*)\}", text[at:])
     return [float(x) for x in m.group(1).split(",")]
@@ -264,11 +264,11 @@ def main(argv):
         motion[g] = {
             "tool_speed_m_s": {"value": round(v, 4), "basis": "layout_terms.py: %s (%s), the sum of "
                                "datasheet joint speed x lever, levers %s m (models), speeds %s deg/s "
-                               "(src/arm_catalog.h)" % (arm["name"], arm["model"],
+                               "(arm/arm_catalog.h)" % (arm["name"], arm["model"],
                                                         [round(x, 4) for x in lv], sp)},
             "to_full_speed_s": {"value": plan["figures"].get("to_full_speed_s", 0.3),
-                                "basis": "plan.figures.to_full_speed_s (src/layout_plan_data.h): a joint's "
-                                "acceleration limit is its speed / this (src/layout_replay.cc MotionOf)"},
+                                "basis": "plan.figures.to_full_speed_s (layout/layout_plan_data.h): a joint's "
+                                "acceleration limit is its speed / this (layout/layout_replay.cc MotionOf)"},
             "track_speed_m_s": {"value": ts, "basis": "layout: the group's tracks' largest speed"},
             "track_accel_m_s2": {"value": ta if ts > 0 else 1.0,
                                  "basis": "layout: the group's tracks' largest accel"},

@@ -10,7 +10,7 @@ in an action whose inputs are the layout's file, the model files and the
 check_layout program alone: not the other layouts, not the program's runfiles.
 So Bazel's disk and remote caches keep the report across commits that change
 neither this layout nor anything check_layout is built from, and a test takes
-the file as data (src/layout_report_file.h reads it, and refuses a file made
+the file as data (layout/layout_report_file.h reads it, and refuses a file made
 from another version of the layout).
 
 The program is built in the target configuration (cfg = "target"), the one the

@@ -7,7 +7,7 @@ r"""harness.py: scores a layout generator on constraint sets (layout_gen/bench/R
 
 The benchmark is constraint-set/1, the lane-and-rover form (run 133): the
 keywords name sets_1/, held-out sets come from draw_1.py, and the survey reads
-layouts/rover_cell_*.json (survey_1.py adds the moves each set needs).
+rover_cell/layouts/rover_cell_*.json (survey_1.py adds the moves each set needs).
 --bench 1 is accepted, and changes nothing, so that older commands still run;
 constraint-set/0 (the two-rack form) was retired on 2026-12-03.
 
@@ -89,7 +89,7 @@ class Checker:
 def _runfiles_command(bazel_bin):
     main = os.path.join(bazel_bin, "check_layout.runfiles", "_main")
     ur10e = sorted(glob.glob(os.path.join(main, "..", "*menagerie_ur10e*", "ur10e.xml")))
-    env = {"MODELS_DIR": "models", "VERSIONS_JSON": "versions/versions.json"}
+    env = {"MODELS_DIR": "models", "VERSIONS_JSON": "rover_cell/versions.json"}
     if ur10e:
         env["UR10E_XML"] = os.path.relpath(ur10e[0], main)
     return [os.path.join(main, "check_layout")], main, env
@@ -132,7 +132,7 @@ class CleanChecker(Checker):
                       file=sys.stderr)
                 t0 = time.monotonic()
                 subprocess.run([self.bazel, "--max_idle_secs=120", "build", "--config=opt",
-                                "--config=agent", "//:check_layout"], cwd=tree, check=True)
+                                "--config=agent", "//layout:check_layout"], cwd=tree, check=True)
                 with open(marker, "w", encoding="utf-8") as f:
                     f.write("%s built in %.1f s\n" % (sha, time.monotonic() - t0))
             self.ready[commit] = _runfiles_command(os.path.join(tree, "bazel-bin"))
@@ -152,7 +152,7 @@ class TreeChecker(Checker):
     def command(self, commit):
         if self.cmd is None:
             subprocess.run([self.bazel, "build", "--config=opt", "--config=agent",
-                            "//:check_layout"], cwd=self.repo, check=True)
+                            "//layout:check_layout"], cwd=self.repo, check=True)
             self.cmd = _runfiles_command(os.path.join(self.repo, "bazel-bin"))
         return self.cmd
 
@@ -369,7 +369,7 @@ def cmd_survey(a):
     sets = load_sets(a.sets or ["drawn"], None, a.out)
     checker = make_checker(a)
     names = sorted(os.path.basename(p)[:-5] for p in
-                   glob.glob(os.path.join(a.repo, "layouts", "rover_cell_*.json")))
+                   glob.glob(os.path.join(a.repo, "rover_cell", "layouts", "rover_cell_*.json")))
     layouts = {n: draw_1.load_layout(a.repo, n) for n in names}
     reports = {}
     lines = ["set\ttier\tconforming\tvalid"]

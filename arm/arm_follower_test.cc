@@ -2,16 +2,16 @@
 // the goal, keeps close to the plan on the way, stays within the vendor's
 // speed, acceleration and torque limits with and without a module at the
 // tool, joins moves without a jump and refuses what it cannot do. Also
-// checks FindArm and TipPose from src/arm.h.
+// checks FindArm and TipPose from arm/arm.h.
 //
-//   bazel test //:arm_follower_test
+//   bazel test //arm:arm_follower_test
 //
 // The scene's path comes from the MODEL_PATH environment variable, which
 // BUILD.bazel sets for this test (models/arm_scene.xml). Every test starts
 // from the keyframe arm_home.
 //
 // Measured numbers are printed as they are found, so a run shows them:
-//   bazel test //:arm_follower_test --test_output=all
+//   bazel test //arm:arm_follower_test --test_output=all
 
 #include <algorithm>
 #include <cmath>
@@ -28,10 +28,10 @@
 #include <gtest/gtest.h>
 #include <mujoco/mujoco.h>
 
-#include "src/arm.h"
-#include "src/arm_follower.h"
-#include "src/joint_move.h"
-#include "src/mj_handles.h"
+#include "arm/arm.h"
+#include "arm/arm_follower.h"
+#include "core/joint_move.h"
+#include "core/mj_handles.h"
 
 namespace {
 
@@ -269,7 +269,7 @@ class ArmFollowerTest : public ::testing::Test {
   Arm arm_;
 };
 
-// ------------------------------------------------------------ src/arm.h
+// ------------------------------------------------------------ arm/arm.h
 
 TEST_F(ArmFollowerTest, FindArmNamesTheArmsEntries) {
   for (int i = 0; i < kJoints; ++i) {
@@ -561,7 +561,7 @@ TEST_F(ArmFollowerTest, SuccessiveMovesJoinWithoutAJump) {
               Format(watch.command_step, 1e3).c_str());
 }
 
-// A TimedPath: a motion given as a function of time (src/physics_run.h
+// A TimedPath: a motion given as a function of time (physics/physics_run.h
 // plays a layout's plan so). The arm swings joints 1 and 4 by 0.3 rad on a
 // smooth bump of 2 s and follows it within a milliradian; a path that does
 // not start at the commanded pose, or has no length, is refused.

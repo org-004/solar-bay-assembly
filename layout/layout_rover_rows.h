@@ -1,4 +1,4 @@
-// The checker's rows of base "rover_lane" (src/layout_rover.h): the rover's
+// The checker's rows of base "rover_lane" (layout/layout_rover.h): the rover's
 // own rows, the ways as the rover's moves, and the variants at the ends of
 // the rover's position error.
 //
@@ -21,17 +21,17 @@
 // +/-position_error_across_m, along +/-position_error_along_m, and the four
 // corners (a direction whose error is 0 is left out). One row each, items
 // "across +100 mm", "along -100 mm", "across +100 mm, along -100 mm", ...,
-// made as the gap rows are (src/layout_check.h, "The gap"), against the same
+// made as the gap rows are (layout/layout_check.h, "The gap"), against the same
 // rows at the rover's place.
 //
 // The ways on this base (RoverWaysRows, in place of the "ways" rows of
-// src/layout_stage_rows.h). The rover's geoms (the holder's) travel with
+// layout/layout_stage_rows.h). The rover's geoms (the holder's) travel with
 // what it carries and are measured, moved, against everything else at
 // clearance_m (SweepSpec::travels), never against what they carry; what
 // is there is LayoutScene::WayObstacles' (every arm at its wait pose):
 //   tube in              the tube and the rover along tube_in_path;
 //   stage <s>: tube at rest
-//                        as on two racks (src/layout_stage_rows.h);
+//                        as on two racks (layout/layout_stage_rows.h);
 //   stage <s>: rover at rest
 //                        the rover alone at the stage's place, path empty;
 //   stage <a> to <b>     the tube with the bay as built and the rover moved
@@ -39,19 +39,19 @@
 //   bay out              the bay and the rover along bay_out_path;
 //   rover back           the rover alone, empty, from the drop-off to the
 //                        feeder in a straight line (the drive back of the
-//                        tube in; src/layout_rover.h).
+//                        tube in; layout/layout_rover.h).
 // So the rover fits the lane at every place it takes: these rows, the
 // lane row and the variants.
 
-#ifndef SRC_LAYOUT_ROVER_ROWS_H_
-#define SRC_LAYOUT_ROVER_ROWS_H_
+#ifndef LAYOUT_LAYOUT_ROVER_ROWS_H_
+#define LAYOUT_LAYOUT_ROVER_ROWS_H_
 
 #include <vector>
 
-#include "src/layout.h"
-#include "src/layout_check.h"
-#include "src/layout_scene.h"
-#include "src/layout_stages.h"
+#include "layout/layout.h"
+#include "layout/layout_check.h"
+#include "layout/layout_scene.h"
+#include "layout/layout_stages.h"
 
 namespace cell::layout {
 
@@ -70,4 +70,4 @@ std::vector<CheckRow> RoverWaysRows(const LayoutScene& scene, mjData* d,
 
 }  // namespace cell::layout
 
-#endif  // SRC_LAYOUT_ROVER_ROWS_H_
+#endif  // LAYOUT_LAYOUT_ROVER_ROWS_H_

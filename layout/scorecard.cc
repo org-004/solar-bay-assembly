@@ -1,12 +1,12 @@
-// The scorecard of a layout (src/scorecard.h): the counting rules, the
+// The scorecard of a layout (layout/scorecard.h): the counting rules, the
 // operations of a plan, the gates and the text (the committed file and
-// its reading are src/scorecard_file.cc).
+// its reading are layout/scorecard_file.cc).
 //
 // Every figure that the checker or the planner computes is taken from
 // CheckLayout, VerifyPlan and TransportMassParts; nothing here computes one
 // a second time. Each double is rounded where it is made (Round, Sig6), so
 // ScorecardToJson gives the same text on every run.
-#include "src/scorecard.h"
+#include "layout/scorecard.h"
 
 #include <algorithm>
 #include <cmath>
@@ -22,15 +22,15 @@
 
 #include <nlohmann/json.hpp>
 
-#include "src/flat_rack.h"
-#include "src/layout.h"
-#include "src/layout_bays.h"
-#include "src/layout_check.h"
-#include "src/layout_model.h"
-#include "src/layout_plan.h"
-#include "src/layout_plan_stages.h"
-#include "src/layout_rows.h"
-#include "src/physics_record.h"
+#include "bay/flat_rack.h"
+#include "layout/layout.h"
+#include "layout/layout_bays.h"
+#include "layout/layout_check.h"
+#include "layout/layout_model.h"
+#include "layout/layout_plan.h"
+#include "layout/layout_plan_stages.h"
+#include "layout/layout_rows.h"
+#include "physics/physics_record.h"
 
 namespace cell::layout {
 
@@ -641,7 +641,7 @@ std::optional<std::vector<Version>> LoadVersions(const std::string& path,
 }
 
 
-// ------------------------------------------------------- //:score_layout
+// ------------------------------------------------------- //layout:score_layout
 
 namespace {
 
@@ -659,15 +659,15 @@ bool Exists(const std::string& path) {
 // The scorecard of `name` from its file when that is fresh, else computed
 // afresh (with a note on stderr). Nothing when it cannot be had.
 std::optional<Scorecard> Get(const std::string& name, bool compute) {
-  const std::string layout_path = Env("LAYOUT_DIR", "layouts") + "/" + name + ".json";
-  const std::string plan_path = Env("PLAN_DIR", "plans") + "/" + name + ".json";
-  const std::string scores_dir = Env("SCORES_DIR", "scores");
+  const std::string layout_path = Env("LAYOUT_DIR", "rover_cell/layouts") + "/" + name + ".json";
+  const std::string plan_path = Env("PLAN_DIR", "rover_cell/plans") + "/" + name + ".json";
+  const std::string scores_dir = Env("SCORES_DIR", "rover_cell/scores");
   const std::string rates_path = scores_dir + "/rates.json";
   const std::string layout_sha = Sha256OfFile(layout_path);
   const std::string plan_sha = Sha256OfFile(plan_path);
   const std::string rates_sha = Sha256OfFile(rates_path);
   const std::string physics_path =
-      Env("PHYSICS_DIR", "physics") + "/" + name + ".json";
+      Env("PHYSICS_DIR", "rover_cell/physics") + "/" + name + ".json";
   const std::string physics_sha =
       Exists(physics_path) ? Sha256OfFile(physics_path) : "";
   std::string error;
@@ -681,7 +681,7 @@ std::optional<Scorecard> Get(const std::string& name, bool compute) {
       return card;
     }
     std::fprintf(stderr,
-                 "scores/%s.json is missing or stale; computed afresh (write "
+                 "rover_cell/scores/%s.json is missing or stale; computed afresh (write "
                  "it with --write)\n",
                  name.c_str());
   }
@@ -725,7 +725,7 @@ std::optional<Scorecard> Get(const std::string& name, bool compute) {
 bool Write(const Scorecard& card) {
   const std::string dir =
       Env("BUILD_WORKSPACE_DIRECTORY", "").empty()
-          ? Env("SCORES_DIR", "scores")
+          ? Env("SCORES_DIR", "rover_cell/scores")
           : Env("BUILD_WORKSPACE_DIRECTORY", "") + "/scores";
   const std::string path = dir + "/" + card.layout + ".json";
   std::ofstream file(path, std::ios::binary);
@@ -751,8 +751,8 @@ int Usage() {
 std::vector<std::string> AllNames(bool write) {
   std::vector<std::string> names;
   for (const std::string& n :
-       ListLayouts(write ? Env("PLAN_DIR", "plans")
-                                       : Env("SCORES_DIR", "scores"))) {
+       ListLayouts(write ? Env("PLAN_DIR", "rover_cell/plans")
+                                       : Env("SCORES_DIR", "rover_cell/scores"))) {
     if (n != "rates") names.push_back(n);
   }
   return names;
@@ -794,14 +794,14 @@ int RunScoreLayout(const std::vector<std::string>& args, std::string* out) {
   }
   if (all) return name.empty() && !json ? All(write, out) : Usage();
   if (name.empty()) return Usage();
-  const std::string plan = Env("PLAN_DIR", "plans") + "/" + name + ".json";
+  const std::string plan = Env("PLAN_DIR", "rover_cell/plans") + "/" + name + ".json";
   if (!Exists(plan)) {
-    *out += name + ": no committed plan, so no scorecard (plans/" + name +
+    *out += name + ": no committed plan, so no scorecard (rover_cell/plans/" + name +
             ".json does not exist)\n";
     return 2;
   }
-  if (!Exists(Env("LAYOUT_DIR", "layouts") + "/" + name + ".json")) {
-    *out += name + ": no such layout (layouts/" + name +
+  if (!Exists(Env("LAYOUT_DIR", "rover_cell/layouts") + "/" + name + ".json")) {
+    *out += name + ": no such layout (rover_cell/layouts/" + name +
             ".json does not exist)\n";
     return 2;
   }

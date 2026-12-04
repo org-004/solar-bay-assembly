@@ -1,6 +1,6 @@
-// See src/layout_plan_stages.h: staged work in the plan.
+// See layout/layout_plan_stages.h: staged work in the plan.
 
-#include "src/layout_plan_stages.h"
+#include "layout/layout_plan_stages.h"
 
 #include <algorithm>
 #include <cmath>
@@ -10,9 +10,9 @@
 #include <set>
 #include <utility>
 
-#include "src/bay_hardware.h"
-#include "src/layout_bays.h"
-#include "src/layout_stages.h"
+#include "bay/bay_hardware.h"
+#include "layout/layout_bays.h"
+#include "layout/layout_stages.h"
 
 namespace cell::layout {
 
@@ -347,7 +347,7 @@ std::vector<std::string> StagedFaults(const LayoutScene& scene, const CheckRepor
     for (const BayStep& s : report.steps) {
       const int k = stage_of[s.number];
       const int number = StepNumberInBay(s.number, b, n);
-      // With modules_start "after_their_rails" (src/layout.h, WorkOrder) the
+      // With modules_start "after_their_rails" (layout/layout.h, WorkOrder) the
       // take of each module waits for its own two rails' bolts instead, as
       // the planner schedules it; the verifier's plain rules hold that.
       if (s.kind == "module_take" && !taken[k] &&

@@ -5,7 +5,7 @@ Date: 2026-11-24
 Decided by: the engineer of run 004, commit 9397bdd
 
 **Context.** The cell's planner (`src/motion_planner.h`) searched for a path with the
-RRT-Connect of `src/rrt.h`, written for this cell. OMPL, the Open Motion Planning
+RRT-Connect of `arm/rrt.h`, written for this cell. OMPL, the Open Motion Planning
 Library, offers that planner and others, and the project wanted to know whether any of
 them does better on the cell's moves. OMPL is not in the Bazel Central Registry, so
 bringing it in needed a decision of its own: `docs/ompl-integration.md` built four ways

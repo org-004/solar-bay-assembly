@@ -1,5 +1,5 @@
 {
-  "about": "The versions of the cell, oldest first. Written by tools/evolution/add.sh; read by //:scorecard_test, //:versions_test and tools/evolution/pages.py. docs/scorecard.md explains every field.",
+  "about": "The versions of the cell, oldest first. Written by tools/evolution/add.sh; read by //layout:scorecard_test, //layout:versions_test and tools/evolution/pages.py. docs/scorecard.md explains every field.",
   "directions": [
     {
       "id": "rover-cell",
@@ -20,14 +20,14 @@
       "why": "The rover cell's P0 measure had no baseline: rover_cell_first passed the checker but the planner could not schedule it (run 093: 15 pin-arm moves from a -X hole to a +X hole not found). One posture a module turns those moves into small turns under the tube. This is the first committed three-bay plan of the cell and its first cycle_s; its lower bound with the same figures is 225.3 s (rover_cell/bound/rover_cell_v1.json).",
       "recording": "docs/evolution/v26.gif",
       "layout": {
-        "path": "layouts/rover_cell_v1.json",
+        "path": "rover_cell/layouts/rover_cell_v1.json",
         "sha256": "97a852af859d902d160e3d19fd20b62b6047c02d517548ddffb633e80ccfabf0"
       },
       "plan": {
-        "path": "plans/rover_cell_v1.json",
+        "path": "rover_cell/plans/rover_cell_v1.json",
         "sha256": "76ed0f6d7b0ac627d395cca42f9b997ae2fddf3ca7e6caa7271d50354e551ab5"
       },
-      "scores": "scores/rover_cell_v1.json"
+      "scores": "rover_cell/scores/rover_cell_v1.json"
     },
     {
       "id": "v27",
@@ -40,14 +40,14 @@
       "why": "rover_cell_v1 describes a rover under the tube that run 105 replaced with the shared straddle portal; every later lever of the program has to be worked on the cell that will be built. This is the cell on the portal, as little changed as the portal needs, and the program's baseline on it; its bound with stages and moves is 291.24 s (rover_cell/bound/rover_cell_v2.json).",
       "recording": "docs/evolution/v27.gif",
       "layout": {
-        "path": "layouts/rover_cell_v2.json",
+        "path": "rover_cell/layouts/rover_cell_v2.json",
         "sha256": "8207f4fa70381ea5e1145fef729c95f7e9f6fcbb5d180c1608f01a30ba0aa4e4"
       },
       "plan": {
-        "path": "plans/rover_cell_v2.json",
+        "path": "rover_cell/plans/rover_cell_v2.json",
         "sha256": "81324c3c72c4e3086b5796780273626009646aa57afe8a1bb0254d3f4e30854e"
       },
-      "scores": "scores/rover_cell_v2.json"
+      "scores": "rover_cell/scores/rover_cell_v2.json"
     },
     {
       "id": "v28",
@@ -60,14 +60,14 @@
       "why": "On v2 each stage waited for the pin arm with two of its three modules (about 62 s a module) while the other pin arm stood idle, and approach and retreat legs ran at 0.25 m/s: run 118's account of v2's critical chain put pin work at 259 + 119 s of the bay's 647 s. Sharing the swages and quicker legs take it off the path without any new station.",
       "recording": "docs/evolution/v28.gif",
       "layout": {
-        "path": "layouts/rover_cell_v3.json",
+        "path": "rover_cell/layouts/rover_cell_v3.json",
         "sha256": "c3995c5f79e1e9373bd707760da6541a4db0a04fc95a44c01d908f8fe62c3879"
       },
       "plan": {
-        "path": "plans/rover_cell_v3.json",
+        "path": "rover_cell/plans/rover_cell_v3.json",
         "sha256": "72eb1d49bcbe662fd3fdf610a0f10adf8d30e58dcf249dea3c63fbe1bd8279f9"
       },
-      "scores": "scores/rover_cell_v3.json"
+      "scores": "rover_cell/scores/rover_cell_v3.json"
     },
     {
       "id": "v29",
@@ -80,14 +80,14 @@
       "why": "On v3 the module arm set all of a stage's rails before its first module (+180.8 s of placing on the path). With rails and modules split between two KR 210s the first module goes on once rails 0 and 1 are bolted; the pin arms, which bind every stage of the bound, start earlier: -19.95 s a bay, as the bound falls 255.44 -> 234.87 s.",
       "recording": "docs/evolution/v29.gif",
       "layout": {
-        "path": "layouts/rover_cell_v4.json",
+        "path": "rover_cell/layouts/rover_cell_v4.json",
         "sha256": "d6c2d23bffc37c27c9e318d86dce9dd5c60986a3c5471a33165af442bd7687d4"
       },
       "plan": {
-        "path": "plans/rover_cell_v4.json",
+        "path": "rover_cell/plans/rover_cell_v4.json",
         "sha256": "7c46299f7fb44c1364488d4f43612688441c96bd089536722dfcfc8f6ed11a34"
       },
-      "scores": "scores/rover_cell_v4.json"
+      "scores": "rover_cell/scores/rover_cell_v4.json"
     }
   ]
 }

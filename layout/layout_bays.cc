@@ -1,6 +1,6 @@
-// See src/layout_bays.h: bays planned back to back.
+// See layout/layout_bays.h: bays planned back to back.
 
-#include "src/layout_bays.h"
+#include "layout/layout_bays.h"
 
 #include <algorithm>
 #include <cmath>
@@ -11,8 +11,8 @@
 #include <set>
 #include <utility>
 
-#include "src/layout_plan_stages.h"
-#include "src/layout_rover.h"
+#include "layout/layout_plan_stages.h"
+#include "layout/layout_rover.h"
 
 namespace cell::layout {
 

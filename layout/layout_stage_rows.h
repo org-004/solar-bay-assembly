@@ -1,7 +1,7 @@
 // The "ways" rows of a layout, with the infeed and outfeed units measured:
 // the tube in, the bay out, each move from stage to stage, and the tube at
 // rest at each stage. The rules are the opening comment of
-// src/layout_check.h ("Stages"); this header holds what makes the rows.
+// layout/layout_check.h ("Stages"); this header holds what makes the rows.
 //
 // The units. An item that carries the tube along a way (LayoutScene::
 // WayCarriers: the infeed unit for the tube in, the outfeed unit for the bay
@@ -34,16 +34,16 @@
 // the stage-2 jaws 2 mm beside it, open for the tube to pass through. All
 // other boxes, the unit's bed too, are held to clearance_m.
 
-#ifndef SRC_LAYOUT_STAGE_ROWS_H_
-#define SRC_LAYOUT_STAGE_ROWS_H_
+#ifndef LAYOUT_LAYOUT_STAGE_ROWS_H_
+#define LAYOUT_LAYOUT_STAGE_ROWS_H_
 
 #include <string>
 #include <vector>
 
 
-#include "src/layout.h"
-#include "src/layout_check.h"
-#include "src/layout_scene.h"
+#include "layout/layout.h"
+#include "layout/layout_check.h"
+#include "layout/layout_scene.h"
 
 namespace cell::layout {
 
@@ -70,4 +70,4 @@ CheckRow TubeAtRestRow(const LayoutScene& scene, mjData* d,
 
 }  // namespace cell::layout
 
-#endif  // SRC_LAYOUT_STAGE_ROWS_H_
+#endif  // LAYOUT_LAYOUT_STAGE_ROWS_H_

@@ -1,7 +1,7 @@
 // The sweep of a moving set against what is there, the one function behind
-// the "ways" rows of src/layout_check.h: the tube in, each move from stage to
+// the "ways" rows of layout/layout_check.h: the tube in, each move from stage to
 // stage, the bay out, and the tube at rest at each stage
-// (src/layout_stage_rows.h).
+// (layout/layout_stage_rows.h).
 //
 // SweepRow moves the set along a path, in steps of at most step_m, and gives
 // the least distance of any moving geom to any obstacle (LayoutScene::
@@ -21,17 +21,17 @@
 // end, lifts the bay out of the saddle and takes it out); not for the tube in
 // or a transfer, where the boxes stay put, the stricter reading.
 
-#ifndef SRC_LAYOUT_SWEEP_H_
-#define SRC_LAYOUT_SWEEP_H_
+#ifndef LAYOUT_LAYOUT_SWEEP_H_
+#define LAYOUT_LAYOUT_SWEEP_H_
 
 #include <set>
 #include <string>
 #include <vector>
 
 
-#include "src/layout.h"
-#include "src/layout_check.h"
-#include "src/layout_scene.h"
+#include "layout/layout.h"
+#include "layout/layout_check.h"
+#include "layout/layout_scene.h"
 
 namespace cell::layout {
 
@@ -58,4 +58,4 @@ CheckRow SweepRow(const LayoutScene& scene, mjData* d, const SweepSpec& spec);
 
 }  // namespace cell::layout
 
-#endif  // SRC_LAYOUT_SWEEP_H_
+#endif  // LAYOUT_LAYOUT_SWEEP_H_

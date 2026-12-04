@@ -12,7 +12,7 @@ cc_library(
     name = "row_travel",
     srcs = ["row_travel.cc"],
     hdrs = ["row_travel.h"],
-    deps = ["//:profile"],
+    deps = ["//core:profile"],
 )
 
 # The program's tests in one target (P4.googletest may not grow): row travel,
@@ -85,8 +85,8 @@ cc_library(
         ":latch_model",
         ":placement_control",
         ":placement_model",
-        "//:mj_handles",
-        "//:portable_random",
+        "//core:mj_handles",
+        "//core:portable_random",
         "@mujoco",
     ],
 )

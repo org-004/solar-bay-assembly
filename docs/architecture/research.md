@@ -280,10 +280,10 @@ enforcement, prose with exceptions in Drake, a build error in MuJoCo.
 **What this means here.** Direction can be checked without moving a file:
 `tools/architecture/deps.py` checks every `#include` of `src/` and `tests/` against the
 ordered groups of `tools/architecture/deps.json`, each allowed departure named, as Drake
-names its exception [S49]. The code fits a one-way rule already: `src/rrt.h` includes no
-project header (`grep -n '#include "src' src/rrt.h` prints nothing), no stand-in file
+names its exception [S49]. The code fits a one-way rule already: `arm/rrt.h` includes no
+project header (`grep -n '#include "src' arm/rrt.h` prints nothing), no stand-in file
 includes a header of the new cell, and the one include from the new cell into the
-planner's helpers is `src/layout_plan.h:137`, which includes `src/joint_move.h`. Parnas's
+planner's helpers is `layout/layout_plan.h:137`, which includes `core/joint_move.h`. Parnas's
 test fits outside libraries: OMPL is hidden (`grep -l '#include <ompl' src/* tests/*`
 prints only `src/ompl_search.cc`), MuJoCo is not (`grep -l 'mujoco/mujoco.h' src/*.h`
 names 17 headers), and the second is a choice to state, not a fault. The stand-in cell is
@@ -327,20 +327,20 @@ runs have three enemies: MuJoCo is exact only within one version on one architec
 on the language mode [S14]. MuJoCo builds its engine with `-ffp-contract=off` [S54]; Drake
 forbids `Eigen::Random` and libc `rand` [S52].
 
-**What this means here.** `src/portable_random.h` answers the standard's gap, yet
-`src/rrt.cc:442` still draws through `std::uniform_real_distribution`, and the committed
+**What this means here.** `core/portable_random.h` answers the standard's gap, yet
+`arm/rrt.cc:442` still draws through `std::uniform_real_distribution`, and the committed
 plans rest on that planner; a draw rule can be a grep for `_distribution` under `src/`
 with named exceptions [S12]. The line between the simulated world and control is the
 `True...` accessors of `src/cell.h` and `src/conveyor.h`, which `AGENTS.md` keeps to the
 scene, the scorer and tests; the names are greppable, but any file that includes
 `src/cell.h` can read the whole simulation, so a seam like ros2_control's [S13] is work
-for the new cell, not the stand-in. A cell as data is already the rule of `src/layout.h`:
-a file in `layouts/*.json` is the one source of model and checks, configuration kept apart
+for the new cell, not the stand-in. A cell as data is already the rule of `layout/layout.h`:
+a file in `rover_cell/layouts/*.json` is the one source of model and checks, configuration kept apart
 from computation as [S9] asks. `AGENTS.md` says
-metres and radians while `base_rpy_deg` in `src/layout.h:195` carries degrees from the
+metres and radians while `base_rpy_deg` in `layout/layout.h:195` carries degrees from the
 JSON into the checker, which REP 103 allows if it is well justified and well documented
-[S10]. One bound mixes units: `src/path_timing.h:138-141` gives `max_deviation` in
-radians, and `src/layout_plan.h:145-146` passes six joints in radians and a track in
+[S10]. One bound mixes units: `arm/path_timing.h:138-141` gives `max_deviation` in
+radians, and `layout/layout_plan.h:145-146` passes six joints in radians and a track in
 metres to it. `.bazelrc` sets no `-ffp-contract` [S14].
 
 ## (d) Tests
@@ -363,11 +363,11 @@ systems [S11].
 `print_plan` and `check_layout` are pinned by nothing, and capturing them is the first
 step before restructuring [S15]. `src/check_placement.cc` is compiled by no test (`bazel
 query "kind('source file', deps(tests(//...)))" --output=label | grep -c check_placement`
-prints 0). `tests/bay_model_test.cc:97` compares `models/bay.xml` byte for byte with its
+prints 0). `bay/bay_model_test.cc:97` compares `models/bay.xml` byte for byte with its
 generator, which holds while the generator's arithmetic prints the same text on ARM and
-x86-64; it is where [S11] and [S14] would show first. `tests/plan_replay_test.cc`
+x86-64; it is where [S11] and [S14] would show first. `layout/plan_replay_test.cc`
 verifies a committed plan with tolerances and never compares a fresh plan
-(`src/layout_plan.h:118-121`), the design the sources favour [S55]. A capture of program
+(`layout/layout_plan.h:118-121`), the design the sources favour [S55]. A capture of program
 output should compare numbers with stated tolerances (a custom comparator allows it [S17])
 and leave out columns of time.
 
@@ -407,11 +407,11 @@ measurement.
 
 **What this means here.** Facts written more than once can be counted. The stand-in
 module's size, 2.3 by 1.1 by 0.035 m, is written as constants in four headers,
-`src/suction.h:45`, `src/pallet.h:27-29`, `src/conveyor.h:69-71` and
+`arm/suction.h:45`, `src/pallet.h:27-29`, `src/conveyor.h:69-71` and
 `src/point_generator.h:64-66`, none derived from another; `Fmt` is defined in four files
 (`grep -ln '^std::string Fmt(' src/*.cc | wc -l` prints 4) and `SecondsSince` in five
 (`grep -ln '^double SecondsSince(' src/*.cc | wc -l` prints 5). The real hardware has one
-home, `src/bay_hardware.h`, from which `models/bay.xml` is generated, as DRY asks [S23].
+home, `bay/bay_hardware.h`, from which `models/bay.xml` is generated, as DRY asks [S23].
 Documents drift as [S24] warns: `docs/layout.md:667` still tells the reader to run a
 program whose source, `src/print_layout_moves.cc` (gone), was removed. For the stand-in
 cell, which is to be replaced, a count of copies that may not grow may be enough.
@@ -510,7 +510,7 @@ Drake keeps each sanitizer as a named config with longer timeouts [S51].
 **What this means here.** The build uses GCC, so clang-tidy's input is the compilation
 database that `tools/architecture/compdb.py` writes from Bazel's own commands, with
 flags clang rejects removed through `RemovedArgs` [S36]. A short allow-list of defect
-checks suits the numeric code of `src/layout_check.cc`, `src/ik.cc` and `src/rrt.cc`
+checks suits the numeric code of `layout/layout_check.cc`, `arm/ik.cc` and `arm/rrt.cc`
 better than style groups, each check entering with its count of findings and deferred
 with a stated reason when it has many, as gRPC does with one shared reason [S42].
 `-fanalyzer` is not a candidate for C++20 code [S38]. ASan and UBSan as named configs in
@@ -539,8 +539,8 @@ whole (`bazel mod graph 2>&1 | tail -1` prints "ERROR: Results may be incomplete
 extension failed."), so a one-version check cannot rest on it. OMPL brings seventeen
 Boost modules (`grep -c 'bazel_dep(name = "boost' MODULE.bazel` prints 17), a cost of the
 kind [S43] asks to have written down. Declared and used differ a little:
-`//:bay_model_test`, `//:print_plane_fit` and `//:print_points` list `@eigen`, yet
-`grep -l '#include <Eigen' tests/bay_model_test.cc src/print_plane_fit.cc src/print_points.cc`
+`//bay:bay_model_test`, `//:print_plane_fit` and `//:print_points` list `@eigen`, yet
+`grep -l '#include <Eigen' bay/bay_model_test.cc src/print_plane_fit.cc src/print_points.cc`
 prints nothing [S7]. `tools/architecture/measure.sh` counts the targets that list each
 outside library, which may not grow. No licence file is tracked
 (`git ls-files | grep -i licen` prints nothing); for one owner a table of outside
@@ -643,7 +643,7 @@ with `-Werror` held by the build, not by CI alone.
    code is C++20.
 7. MemorySanitizer and ThreadSanitizer by default [S40][S39]: MemorySanitizer needs Clang
    and every library instrumented; ThreadSanitizer does not combine with ASan, and only
-   the threads of `src/layout_plan.cc` and `src/trial_runner.cc` would gain from it.
+   the threads of `layout/layout_plan.cc` and `src/trial_runner.cc` would gain from it.
 8. Run-time plugin loading and many packages [S57]: they serve separately released ROS
    packages; this repository has no ROS, one build and one owner.
 9. Two review phases with named owners [S52]: written for nine maintainers and outside

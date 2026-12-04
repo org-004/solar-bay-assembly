@@ -1,16 +1,16 @@
 // The rover and the lane of base "rover_lane", as data: the structs that
-// src/layout.h's Layout holds for that base (Layout::rover, Layout::lane).
+// layout/layout.h's Layout holds for that base (Layout::rover, Layout::lane).
 // They mirror the blocks "rover" and "rover_lane" of a layout file;
-// src/layout_rover.h's opening comment gives the form, the frame and the
-// rules, and src/layout_rover.cc reads them.
+// layout/layout_rover.h's opening comment gives the form, the frame and the
+// rules, and layout/layout_rover.cc reads them.
 //
-// They are in a header of their own so that src/layout.h and
-// src/layout_parts.h stay within the size the architecture's rules allow
-// (tools/architecture/deps.json, "size"). Include src/layout.h, not this
+// They are in a header of their own so that layout/layout.h and
+// layout/layout_parts.h stay within the size the architecture's rules allow
+// (tools/architecture/deps.json, "size"). Include layout/layout.h, not this
 // header: it includes this one.
 
-#ifndef SRC_LAYOUT_ROVER_PARTS_H_
-#define SRC_LAYOUT_ROVER_PARTS_H_
+#ifndef LAYOUT_LAYOUT_ROVER_PARTS_H_
+#define LAYOUT_LAYOUT_ROVER_PARTS_H_
 
 #include <array>
 #include <map>
@@ -30,7 +30,7 @@ struct RoverFigure {
 
 // The lane between the two platforms (base "rover_lane"): its width as set
 // down, and the tolerance of how the platforms are set down, as
-// TwoFlatRacksState's gap (src/layout_parts.h).
+// TwoFlatRacksState's gap (layout/layout_parts.h).
 struct LaneState {
   std::string end_frames;    // "taken_off" or "dropped", both platforms.
   double width_m = 0.0;      // Nominal width between the long sides.
@@ -42,12 +42,12 @@ struct LaneState {
 
 // The rover (base "rover_lane"): a four-wheeled vehicle in the lane that
 // brings the tube in, holds it while the bay is built on it and carries the
-// bay out. Its figures by name (RoverFigureNames(), src/layout_rover.h).
+// bay out. Its figures by name (RoverFigureNames(), layout/layout_rover.h).
 struct Rover {
   // "" (absent in the file): a body under the tube with a mast to each
   // cradle (run 093). "portal": run 105's straddle portal, form (b'), whose
   // figures are read from interfaces/rover_envelope_105_portal.json
-  // (superseded by run 145; src/layout_rover.h, "The portal").
+  // (superseded by run 145; layout/layout_rover.h, "The portal").
   std::string form;
   std::string does;
   std::map<std::string, RoverFigure> figures;
@@ -67,4 +67,4 @@ struct Rover {
 
 }  // namespace cell::layout
 
-#endif  // SRC_LAYOUT_ROVER_PARTS_H_
+#endif  // LAYOUT_LAYOUT_ROVER_PARTS_H_

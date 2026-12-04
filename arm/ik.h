@@ -37,8 +37,8 @@
 //
 // Units: metres and radians. Poses are in the world frame.
 
-#ifndef SRC_IK_H_
-#define SRC_IK_H_
+#ifndef ARM_IK_H_
+#define ARM_IK_H_
 
 #include <limits>
 #include <numbers>
@@ -49,7 +49,7 @@
 #include <Eigen/Geometry>
 #include <mujoco/mujoco.h>
 
-#include "src/arm.h"
+#include "arm/arm.h"
 
 namespace cell {
 
@@ -246,4 +246,4 @@ std::vector<Eigen::Isometry3d> StraightLine(
 
 }  // namespace cell
 
-#endif  // SRC_IK_H_
+#endif  // ARM_IK_H_

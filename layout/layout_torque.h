@@ -1,13 +1,13 @@
 // The torque a timed move of the module arm demands of its motors (run 045).
 //
 // The planner times every move from the datasheet's joint speeds and
-// accelerations (src/path_timing.h, ArmMotion) and knows neither the payload
-// nor the motors. In physics (src/physics_run.h) the chosen layout's module
+// accelerations (arm/path_timing.h, ArmMotion) and knows neither the payload
+// nor the motors. In physics (physics/physics_run.h) the chosen layout's module
 // arm runs joint 1 at its torque limit. ArmDynamics measures, before any
 // physics run, what the plan's timing asks of the motors: inverse dynamics
 // (mj_inverse) of the module arm along the timed path.
 //
-// The model. LoadLayoutModel in the physics state (src/layout_model.h): the
+// The model. LoadLayoutModel in the physics state (layout/layout_model.h): the
 // module arm with models/arm.xml's links, armature, damping and torque
 // limits, its track with its servo's force limit (kTrackForce), the tool on
 // its flange with the tool's mass, and, while the segment holds a module,
@@ -25,11 +25,11 @@
 // time and at its end, with the trajectory's own speeds and accelerations.
 // A leg (approach or retreat) is sampled as the
 // physics run follows it: central differences of ConfigAt over
-// kDifference (src/physics_run.h's figure, the same 1 ms). A work segment
+// kDifference (physics/physics_run.h's figure, the same 1 ms). A work segment
 // stands still: gravity alone, once.
 
-#ifndef SRC_LAYOUT_TORQUE_H_
-#define SRC_LAYOUT_TORQUE_H_
+#ifndef LAYOUT_LAYOUT_TORQUE_H_
+#define LAYOUT_LAYOUT_TORQUE_H_
 
 #include <array>
 #include <map>
@@ -39,11 +39,11 @@
 #include <utility>
 #include <vector>
 
-#include "src/layout.h"
-#include "src/layout_model.h"
-#include "src/layout_plan.h"
-#include "src/mj_handles.h"
-#include "src/path_timing.h"
+#include "layout/layout.h"
+#include "layout/layout_model.h"
+#include "layout/layout_plan.h"
+#include "core/mj_handles.h"
+#include "arm/path_timing.h"
 
 namespace cell::layout {
 
@@ -61,7 +61,7 @@ struct TorqueDemand {
 // The arm that sets the modules ("" if none).
 std::string ModuleArm(const Layout& layout);
 
-// A move's trajectory as the plan times it (src/layout_replay.cc's own).
+// A move's trajectory as the plan times it (layout/layout_replay.cc's own).
 std::optional<Trajectory> MoveTrajectory(const std::vector<Config>& path,
                                          const ArmMotion& motion, const PlanFigures& f);
 
@@ -107,4 +107,4 @@ class ArmDynamics {
 
 }  // namespace cell::layout
 
-#endif  // SRC_LAYOUT_TORQUE_H_
+#endif  // LAYOUT_LAYOUT_TORQUE_H_

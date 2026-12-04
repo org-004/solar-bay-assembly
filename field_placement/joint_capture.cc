@@ -9,7 +9,7 @@
 #include <mujoco/mujoco.h>
 
 #include "field_placement/joint_model.h"
-#include "src/mj_handles.h"
+#include "core/mj_handles.h"
 
 namespace cell::field_placement {
 namespace {

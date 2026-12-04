@@ -1,33 +1,33 @@
-// Checks a layout and prints one row for each check (src/layout_check.h).
+// Checks a layout and prints one row for each check (layout/layout_check.h).
 //
-//   bazel run --config=opt //:check_layout
-//   bazel run --config=opt //:check_layout -- --list
-//   bazel run --config=opt //:check_layout -- below
-//   bazel run --config=opt //:check_layout -- below --summary
-//   bazel run --config=opt //:check_layout -- below --steps
-//   bazel run --config=opt //:check_layout -- below --pretty
-//   bazel run --config=opt //:check_layout -- below --checks reach,clearance
-//   bazel run --config=opt //:check_layout -- below --report-out PATH
+//   bazel run --config=opt //layout:check_layout
+//   bazel run --config=opt //layout:check_layout -- --list
+//   bazel run --config=opt //layout:check_layout -- below
+//   bazel run --config=opt //layout:check_layout -- below --summary
+//   bazel run --config=opt //layout:check_layout -- below --steps
+//   bazel run --config=opt //layout:check_layout -- below --pretty
+//   bazel run --config=opt //layout:check_layout -- below --checks reach,clearance
+//   bazel run --config=opt //layout:check_layout -- below --report-out PATH
 //
 // --list: one line per layout under LAYOUT_DIR, tab-separated: its name,
 // "chosen" for the chosen one or "-", its title and its base
-// ("rover_lane"). The chosen layout is the one versions/versions.json names
-// for the default direction (VERSIONS_JSON; src/layout.h, ChosenLayout and
+// ("rover_lane"). The chosen layout is the one rover_cell/versions.json names
+// for the default direction (VERSIONS_JSON; layout/layout.h, ChosenLayout and
 // kDefaultDirection); exits 1 when that file names
 // none or a layout that is not under LAYOUT_DIR.
 // With no name (and no --list), the chosen layout: the one
-// versions/versions.json names (src/layout.h, ChosenLayout); exits 2 when that
+// rover_cell/versions.json names (layout/layout.h, ChosenLayout); exits 2 when that
 // file names none.
 // <name>: the rows as CSV (check,item,arm,tool,figure,unit,limit,result,
 // detail), then the bay's time, the time model and the margins used as #
 // lines, and for a layout worked in stages one # line per stage (its name,
 // how far the tube is moved, its rails, modules and grips, its time); exits
 // 0 only when every row passes. --checks a,b,c: makes and
-// prints only the rows of those kinds (src/layout_check.h, CheckKinds) and
+// prints only the rows of those kinds (layout/layout_check.h, CheckKinds) and
 // exits by them alone. --summary: one line per kind of check, then the bay's
 // time and the margins. --steps: the steps of one bay as CSV. --pretty:
 // aligned columns. --report-out PATH: prints nothing and writes the whole
-// report to PATH as src/layout_report_file.h's file, with the layout file's
+// report to PATH as layout/layout_report_file.h's file, with the layout file's
 // SHA-256, and exits 0 when it is written, whether the rows pass or not (the
 // tests that read the file check that); the rule check_report of
 // BUILD.bazel makes each one-posture layout's report so. An unknown name,
@@ -42,11 +42,11 @@
 #include <string>
 #include <vector>
 
-#include "src/layout.h"
-#include "src/layout_check.h"
-#include "src/layout_model.h"
-#include "src/layout_plan.h"
-#include "src/layout_report_file.h"
+#include "layout/layout.h"
+#include "layout/layout_check.h"
+#include "layout/layout_model.h"
+#include "layout/layout_plan.h"
+#include "layout/layout_report_file.h"
 
 namespace {
 
@@ -55,7 +55,7 @@ using cell::layout::CheckRow;
 
 std::string LayoutDir() {
   const char* dir = std::getenv("LAYOUT_DIR");
-  return dir != nullptr && dir[0] != '\0' ? dir : "layouts";
+  return dir != nullptr && dir[0] != '\0' ? dir : "rover_cell/layouts";
 }
 
 // A field for CSV: quoted when it holds a comma or a quote.
@@ -190,7 +190,7 @@ void PrintStages(const cell::layout::Layout& layout, const CheckReport& report) 
 const char kUsage[] =
     "usage: check_layout --list | [<name>] [--summary|--steps] [--pretty] "
     "[--checks kind,kind,...] | <name> --report-out PATH\n"
-    "(without a name, the chosen layout of versions/versions.json)\n";
+    "(without a name, the chosen layout of rover_cell/versions.json)\n";
 
 }  // namespace
 

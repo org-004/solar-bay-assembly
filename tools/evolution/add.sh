@@ -1,9 +1,9 @@
 #!/bin/bash
 # add.sh NAME "TITLE" "CHANGED" "WHY" [--status chosen|candidate] [--commit HASH|this] [--competed-with vNN]
 #
-# Registers a layout that has a committed plan (plans/NAME.json) as the next
-# version in versions/versions.json:
-#   1. writes scores/NAME.json (bazel run //:score_layout -- NAME --write);
+# Registers a layout that has a committed plan (rover_cell/plans/NAME.json) as the next
+# version in rover_cell/versions.json:
+#   1. writes rover_cell/scores/NAME.json (bazel run //layout:score_layout -- NAME --write);
 #   2. records the whole bay of the plan as a raw GIF under ${V:-$HOME/video}
 #      (tools/video/play_gif.sh; starts Xvfb :7 if no display answers there and
 #      stops it at the end);
@@ -36,28 +36,28 @@ export PATH=$HOME/.local/bin:$PATH
 V=${V:-$HOME/video}; export V; mkdir -p "$V"
 pages="python3 -I -B tools/evolution/pages.py"
 
-[ -f "layouts/$name.json" ] || { echo "add.sh: layouts/$name.json does not exist" >&2; exit 2; }
-if [ ! -f "plans/$name.json" ]; then
-  echo "add.sh: layouts/$name.json has no committed plan (plans/$name.json); the scorecard needs one" >&2
+[ -f "rover_cell/layouts/$name.json" ] || { echo "add.sh: rover_cell/layouts/$name.json does not exist" >&2; exit 2; }
+if [ ! -f "rover_cell/plans/$name.json" ]; then
+  echo "add.sh: rover_cell/layouts/$name.json has no committed plan (rover_cell/plans/$name.json); the scorecard needs one" >&2
   exit 2
 fi
 if python3 -I -B -c 'import hashlib,json,sys
-v = json.load(open("versions/versions.json"))["versions"]
+v = json.load(open("rover_cell/versions.json"))["versions"]
 sha = hashlib.sha256(open(sys.argv[1], "rb").read()).hexdigest()
-sys.exit(0 if any((x.get("layout") or {}).get("sha256") == sha for x in v) else 1)' "layouts/$name.json"; then
-  echo "add.sh: layouts/$name.json is already registered with this content; a change adds a new layout file" >&2
+sys.exit(0 if any((x.get("layout") or {}).get("sha256") == sha for x in v) else 1)' "rover_cell/layouts/$name.json"; then
+  echo "add.sh: rover_cell/layouts/$name.json is already registered with this content; a change adds a new layout file" >&2
   exit 2
 fi
 id=$(python3 -I -B -c 'import json,sys
-v = json.load(open("versions/versions.json"))["versions"]
+v = json.load(open("rover_cell/versions.json"))["versions"]
 print("v%02d" % (max(int(x["id"][1:]) for x in v) + 1))')
-planned=$(python3 -I -B -c 'import json,sys; print(json.load(open(sys.argv[1]))["bay_planned_s"])' "plans/$name.json")
+planned=$(python3 -I -B -c 'import json,sys; print(json.load(open(sys.argv[1]))["bay_planned_s"])' "rover_cell/plans/$name.json")
 raw=$V/$id-raw.gif
 
 echo "add.sh: 1/5 scoring $name"
 # Exit 1 means a gate fails: the scorecard is written all the same, and a
 # version whose gate fails may still be registered (as a candidate).
-flock -o "$HOME/bazel.lock" bazel run --config=opt --config=agent //:score_layout -- "$name" --write \
+flock -o "$HOME/bazel.lock" bazel run --config=opt --config=agent //layout:score_layout -- "$name" --write \
   || [ $? -eq 1 ]
 
 echo "add.sh: 2/5 recording the bay of $name ($planned s)"
@@ -84,4 +84,4 @@ rm -f "$raw"
 
 echo "add.sh: 5/5 writing the pages"
 $pages write
-echo "add.sh: $id ($status) added for $name: versions/versions.json, scores/$name.json, docs/evolution/$id.gif, docs/directions/, README.md changed"
+echo "add.sh: $id ($status) added for $name: rover_cell/versions.json, rover_cell/scores/$name.json, docs/evolution/$id.gif, docs/directions/, README.md changed"

@@ -1,7 +1,7 @@
 // What moves, what is there and what touches or is near by design, in a
-// layout's model. See src/layout_scene.h.
+// layout's model. See layout/layout_scene.h.
 
-#include "src/layout_scene.h"
+#include "layout/layout_scene.h"
 
 #include <algorithm>
 #include <cctype>
@@ -16,8 +16,8 @@
 
 #include <Eigen/Core>
 
-#include "src/bay_hardware.h"
-#include "src/layout_check.h"
+#include "bay/bay_hardware.h"
+#include "layout/layout_check.h"
 
 namespace cell::layout {
 namespace {
@@ -338,7 +338,7 @@ StepScene LayoutScene::AtWorkPoint(const WorkPoint& p, Leg leg) const {
                ? H.pallet_module_geoms[j]
                : none;
   };
-  // The modules in the order they are set (src/layout.h, WorkOrder): the
+  // The modules in the order they are set (layout/layout.h, WorkOrder): the
   // first k of them, sorted, are on the bay once k have been set.
   const std::vector<int> order = ModuleOrder(layout_);
   const std::vector<int> pos = ModulePositions(layout_);

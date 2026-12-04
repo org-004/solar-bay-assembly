@@ -1,9 +1,9 @@
-// The replay half of src/layout_plan.h: how an arm moves on a segment, the
+// The replay half of layout/layout_plan.h: how an arm moves on a segment, the
 // player that says where everything is at an instant, the distances at an
 // instant and the verifier of a whole plan. The plan as a file is
-// src/layout_plan_file.cc's.
+// layout/layout_plan_file.cc's.
 
-#include "src/layout_plan.h"
+#include "layout/layout_plan.h"
 
 #include <algorithm>
 #include <cmath>
@@ -16,11 +16,11 @@
 #include <tuple>
 #include <utility>
 
-#include "src/layout_bays.h"
-#include "src/layout_plan_stages.h"
-#include "src/layout_rover.h"
-#include "src/path_timing.h"
-#include "src/rrt.h"
+#include "layout/layout_bays.h"
+#include "layout/layout_plan_stages.h"
+#include "layout/layout_rover.h"
+#include "arm/path_timing.h"
+#include "arm/rrt.h"
 
 namespace cell::layout {
 
@@ -231,7 +231,7 @@ struct PlanPlayer::Cache {
   std::vector<int> plan_arm;  // For each arm of the scene, its ArmPlan or -1.
   // For each ArmPlan, one trajectory per segment (set for moves only).
   std::vector<std::vector<std::optional<Trajectory>>> trajectories;
-  std::vector<StepInBay> all;  // Every step of every bay (src/layout_bays.h).
+  std::vector<StepInBay> all;  // Every step of every bay (layout/layout_bays.h).
   std::map<int, const StepInBay*> steps;
   // When each part is set or taken (the end of its work segment), and in
   // which bay; a take's point is the pallet's.
@@ -581,7 +581,7 @@ class Measurer {
       return pairs;
     }
     // A later bay's step is bay 0's, but for a take at its own pallet point
-    // (src/layout_bays.h): a take's pairs are the pallet's only.
+    // (layout/layout_bays.h): a take's pairs are the pallet's only.
     const BayStep* step = player_.Step(a.step);
     if (step == nullptr) return pairs;
     const BayStep& s = *step;
@@ -1477,7 +1477,7 @@ class Verifier {
       if (s.kind == "locate" || s.kind == "pin" || s.kind == "swage") {
         const int m = s.index / 4;
         before(end_of_work("module_set", m), Fmt("module %d's set has ended", m));
-        // swage_after_pins (src/layout.h): a swage after the module's last
+        // swage_after_pins (layout/layout.h): a swage after the module's last
         // pin, not after the swage before it.
         const bool after_pins = L_.swage_after_pins && s.kind == "swage";
         auto it = after_pins ? last_pin.find(m) : last_hole.find(m);
@@ -1491,7 +1491,7 @@ class Verifier {
         if (s.kind == "pin") last_pin[m] = n;
       }
       if (s.kind == "module_take" && L_.order.modules_start == "after_their_rails") {
-        // src/layout.h, WorkOrder: the take of module m after the bolts of
+        // layout/layout.h, WorkOrder: the take of module m after the bolts of
         // rails m and m+1.
         const std::vector<int> order = ModuleOrder(L_);
         if (s.index >= 0 && s.index < static_cast<int>(order.size())) {
@@ -1716,7 +1716,7 @@ VerifyReport VerifyPlanWithReport(const Layout& layout, const ModelPaths& paths,
     r.faults.push_back("the plan is of layout " + plan.layout + ", not " + layout.name);
   }
   std::string error;
-  // One scene for each stage (src/layout_plan_stages.h); the first's plays.
+  // One scene for each stage (layout/layout_plan_stages.h); the first's plays.
   const std::vector<std::unique_ptr<LayoutScene>> scenes =
       StageScenes(layout, paths, plan.figures.joint_margin_deg, &error);
   if (scenes.empty()) {

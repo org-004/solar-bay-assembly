@@ -1,11 +1,11 @@
-// The committed record of a run in physics (src/physics_record.h): the rule
+// The committed record of a run in physics (physics/physics_record.h): the rule
 // by which a step counts, the text of the file and what is checked against a
 // committed plan.
 //
 // Each double is rounded where it is written (Round), as in the scorecard, so
 // that the same record is the same text and a record whose figures already
 // have the precisions of the header reads back as it was.
-#include "src/physics_record.h"
+#include "physics/physics_record.h"
 
 #include <algorithm>
 #include <cmath>
@@ -18,8 +18,8 @@
 
 #include <nlohmann/json.hpp>
 
-#include "src/bay_hardware.h"
-#include "src/layout_plan.h"
+#include "bay/bay_hardware.h"
+#include "layout/layout_plan.h"
 
 namespace cell::layout {
 

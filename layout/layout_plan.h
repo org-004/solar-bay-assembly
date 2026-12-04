@@ -1,27 +1,27 @@
 // One whole bay of a layout as planned motion: every move of every arm
 // planned free of collision, all arms on one clock, and the test of both.
 //
-// PlanLayout takes a layout that passes the checker (src/layout_check.h),
+// PlanLayout takes a layout that passes the checker (layout/layout_check.h),
 // plans every move of every arm for one bay (or several back to back, as
 // below) in the order of the bay's steps, times it, and schedules the arms
 // so that they work at the same time without meeting. The result is a Plan: for every arm a row of segments
-// that covers the bay's time without a gap. //:plan_layout prints it and
-// writes it as plans/<name>.json; VerifyPlan checks a plan without planning
-// anything, and //:plan_replay_test runs it on the committed plan of the
+// that covers the bay's time without a gap. //layout:plan_layout prints it and
+// writes it as rover_cell/plans/<name>.json; VerifyPlan checks a plan without planning
+// anything, and //layout:plan_replay_test runs it on the committed plan of the
 // chosen layout; PlanPlayer says where everything is at an instant, for the
 // verifier and for the viewer's playback, so what is watched is what was
 // checked. Kinematic only: nothing here steps the physics.
 //
 // What moves, what is there, what touches and what is near by design, and
-// the one distance function are src/layout_scene.h's. The poses are the
+// the one distance function are layout/layout_scene.h's. The poses are the
 // checker's (CheckReport::points): the work pose of every work point, and
 // the samples of its approach and retreat legs.
 //
 // What a plan holds, segment by segment, what an arm has and holds in
-// each, its figures and timings and its file are src/layout_plan_data.h's.
+// each, its figures and timings and its file are layout/layout_plan_data.h's.
 //
-// Bays back to back (src/layout_bays.h; PlanOptions::bays, 1 by default,
-// 3 for //:plan_layout). Each bay is planned as one is, from t = 0, and the
+// Bays back to back (layout/layout_bays.h; PlanOptions::bays, 1 by default,
+// 3 for //layout:plan_layout). Each bay is planned as one is, from t = 0, and the
 // plan holds them on one clock. With N steps in a bay (the checker's), step
 // n of bay b has the number n + bN in segments, events and steps; events,
 // steps and phases carry their `bay`. Bay b takes pallet points 9b .. 9b+8
@@ -45,7 +45,7 @@
 //   - no arm starts a step of bay b+1 before bay b's bay_out has ended, and
 //     a step that touches the tube or the bay not before bay b+1's clamp
 //     has ended. R10: a step that touches neither (a take from a stock or
-//     the pallet, a magazine take, a tool change; src/layout_bays.h,
+//     the pallet, a magazine take, a tool change; layout/layout_bays.h,
 //     TouchesTheBay) may start from bay b+1's tube_in on (not during bay
 //     b's bay_out), and its arm then waits where the rules above allow (a
 //     rail held where its take's retreat ended) for the clamp. While the
@@ -54,10 +54,10 @@
 //     the verifier measures it so (PlanOptions::early_steps, on by default;
 //     bay 0 starts every arm after its clamp, as before).
 // Staged work (a layout's "staging"): stage by stage, with a transfer
-// between stages, src/layout_plan_stages.h; without it nothing changes.
+// between stages, layout/layout_plan_stages.h; without it nothing changes.
 // There an arm takes its pin magazine before its stage's first module set
 // and parks at its wait pose, and the stage's module sets wait for that.
-// The verifier holds all three (src/layout_bays.h, BetweenBays, and its own
+// The verifier holds all three (layout/layout_bays.h, BetweenBays, and its own
 // check of each bay's events: at its wait pose the checker's ways rows hold
 // an arm); it checks each bay's events, order of work
 // and phases on their own, and a later bay's moves and design pairs as bay
@@ -95,16 +95,16 @@
 // its own has just ended, or at the tool-change pose where it has just
 // changed its tool (the verifier holds all three).
 //
-// The order of work (the layout's optional field "order", src/layout.h
+// The order of work (the layout's optional field "order", layout/layout.h
 // WorkOrder, run 018). What is said above is the order without it; each
-// member changes one rule, and the verifier (src/layout_replay.cc) holds
+// member changes one rule, and the verifier (layout/layout_replay.cc) holds
 // the same:
 //   modules        the modules are set in this order: the k-th module taken
 //                  is pallet module k (the nearest left), and it is set as
 //                  bay module modules[k]; its holes follow its set as
-//                  above. The bay's steps (src/layout_check.h, BaySteps),
+//                  above. The bay's steps (layout/layout_check.h, BaySteps),
 //                  and so each arm's order, follow it; what is built at
-//                  each work point follows it (src/layout_scene.h).
+//                  each work point follows it (layout/layout_scene.h).
 //   modules_start  "after_all_bolts": the first module is taken only when
 //                  every strap bolt is driven (as above);
 //                  "after_their_rails": the take of module m starts only
@@ -147,7 +147,7 @@
 // PlanBays tells the planner where they start).
 //
 // Repeatable (R18). Every move has a seed drawn through
-// src/portable_random.h from PlanFigures::seed and the move's ordinal, and
+// core/portable_random.h from PlanFigures::seed and the move's ordinal, and
 // iteration budgets only (no time limit), so a move's result depends on
 // nothing but the layout and the figures. Moves are planned on several
 // threads and put together in order: the plan does not depend on the number
@@ -158,8 +158,8 @@
 // tolerances and recomputes timings with tolerances; it never compares a
 // freshly planned path with the stored one.
 
-#ifndef SRC_LAYOUT_PLAN_H_
-#define SRC_LAYOUT_PLAN_H_
+#ifndef LAYOUT_LAYOUT_PLAN_H_
+#define LAYOUT_LAYOUT_PLAN_H_
 
 #include <array>
 #include <cstdint>
@@ -173,22 +173,22 @@
 #include <Eigen/Core>
 #include <mujoco/mujoco.h>
 
-#include "src/joint_move.h"
-#include "src/layout.h"
-#include "src/layout_check.h"
-#include "src/layout_model.h"
-#include "src/layout_plan_data.h"
-#include "src/layout_scene.h"
+#include "core/joint_move.h"
+#include "layout/layout.h"
+#include "layout/layout_check.h"
+#include "layout/layout_model.h"
+#include "layout/layout_plan_data.h"
+#include "layout/layout_scene.h"
 
 namespace cell::layout {
 
 // --------------------------------------------------------------- planning
-// (src/layout_plan.cc)
+// (layout/layout_plan.cc)
 
 // One move's world: R16's test of a configuration. Between its calls on
 // one mjData nothing but the arm's pose may change in that data (the
 // caller sets the other arms once, AllAtWait, before the first call): it
-// measures through a PairQuery (src/layout_scene.h), which then places only
+// measures through a PairQuery (layout/layout_scene.h), which then places only
 // the arm's geoms again. Its answers are LeastDistance's, bit for bit. One
 // MoveWorld per thread.
 class MoveWorld {
@@ -206,7 +206,7 @@ class MoveWorld {
   mutable PairQuery query_;
 };
 
-// One row of //:plan_layout's table.
+// One row of //layout:plan_layout's table.
 struct MoveRow {
   int step = 0;
   std::string arm, from, to;
@@ -226,10 +226,10 @@ struct PlanOptions {
   // The RRT iteration budgets, in turn; empty: PlanFigures' own. The
   // budgets used go into the plan's figures.
   std::vector<int> budgets;
-  // Bays planned back to back (src/layout_bays.h); a part is one bay.
+  // Bays planned back to back (layout/layout_bays.h); a part is one bay.
   int bays = 1;
   // R10: in bays after the first, steps that touch neither the tube nor the
-  // bay may start before the clamp has ended (src/layout_bays.h).
+  // bay may start before the clamp has ended (layout/layout_bays.h).
   bool early_steps = true;
 };
 
@@ -237,7 +237,7 @@ struct PlanOptions {
 
 
 // ----------------------------------------------------------------- replay
-// (src/layout_replay.cc)
+// (layout/layout_replay.cc)
 
 // Where one arm is at an instant.
 struct ArmAt {
@@ -263,7 +263,7 @@ struct WorldAt {
   Eigen::Vector3d stage_offset = Eigen::Vector3d::Zero();
   // On "rover_lane": the rover's offset from its place at the first stage,
   // stages and ways in (it holds the tube and the bay, drives back empty
-  // between bays: src/layout_bays.h, RoverOffsetInTubeIn).
+  // between bays: layout/layout_bays.h, RoverOffsetInTubeIn).
   Eigen::Vector3d rover_offset = Eigen::Vector3d::Zero();
   // The bay in the holder or going out: the first whose bay_out has not
   // ended (the last once all are out). What follows is that bay's; the
@@ -322,7 +322,7 @@ struct Closest {
 // Pairs that touch by design are not measured; pairs near by design at the
 // arm's work point are returned with by_design set. `adjust`, when given, is
 // called after the poses of `w` are set and their kinematics done, before
-// anything is measured: a run in physics (src/physics_run.h) moves the
+// anything is measured: a run in physics (physics/physics_run.h) moves the
 // geoms of a part to where the physics has it there, so that what it
 // measures is measured as the verifier measures.
 std::vector<Closest> InstantDistances(
@@ -386,7 +386,7 @@ VerifyReport VerifyPlan(const Layout& layout, const ModelPaths& paths,
                         const VerifyOptions& options = {});
 
 // --------------------------------------------------------------- planning
-// (src/layout_plan.cc)
+// (layout/layout_plan.cc)
 
 struct PlanResult {
   Plan plan;
@@ -406,7 +406,7 @@ PlanResult PlanLayout(const Layout& layout, const ModelPaths& paths,
                       const PlanOptions& options = {});
 
 // Why the moves that lead to the given steps are (or are not) found, as
-// plain lines (//:plan_layout --why): for each move its arm, tool and held
+// plain lines (//layout:plan_layout --why): for each move its arm, tool and held
 // part, its ends and their joint differences, the least distance and pair
 // at each end, where the straight line is first blocked marched from each
 // end, and, when it is not found, each budget's RRT report. Plans no other
@@ -417,4 +417,4 @@ std::vector<std::string> WhyMoves(const Layout& layout, const ModelPaths& paths,
 
 }  // namespace cell::layout
 
-#endif  // SRC_LAYOUT_PLAN_H_
+#endif  // LAYOUT_LAYOUT_PLAN_H_

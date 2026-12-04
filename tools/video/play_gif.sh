@@ -3,7 +3,7 @@
 #
 # A GIF of the committed plan of a layout, from schedule time FROM to TO (in
 # seconds), played SPEED schedule seconds per second of the GIF. It runs
-# //:viewer_layout NAME --play with --no-overlay and the camera options that
+# //layout:viewer_layout NAME --play with --no-overlay and the camera options that
 # follow COLORS (--lookat, --distance, --azimuth, --elevation), records the
 # window at SIZE to a raw file at 10 frames a second of viewer time, and
 # stops after (TO - FROM) / SPEED seconds. tools/video/gif.sh turns the raw
@@ -28,7 +28,7 @@ raw=$V/play_$$.raw
 cd "$(dirname "$0")/../.."
 export PATH=$HOME/.local/bin:$PATH
 quit=$(awk -v f="$from" -v t="$to" -v s="$speed" 'BEGIN { printf "%.4f", (t - f) / s }')
-DISPLAY=${REC_DISPLAY:-:7} timeout 3000 bazel run --config=opt --config=agent //:viewer_layout -- \
+DISPLAY=${REC_DISPLAY:-:7} timeout 3000 bazel run --config=opt --config=agent //layout:viewer_layout -- \
   "$name" --play --speed "$speed" --from-time "$from" --to-time "$to" --no-overlay \
   --size $size --record $raw --fps 10 --quit-at "$quit" "$@" > "$V/play_$$.log" 2>&1 \
   || { tail -5 "$V/play_$$.log"; rm -f $raw; exit 1; }

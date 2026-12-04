@@ -1,6 +1,6 @@
-// Reads a layout on base "rover_lane". See src/layout_rover_read.h.
+// Reads a layout on base "rover_lane". See layout/layout_rover_read.h.
 
-#include "src/layout_rover_read.h"
+#include "layout/layout_rover_read.h"
 
 #include <algorithm>
 #include <array>
@@ -12,9 +12,9 @@
 #include <vector>
 
 #include "interfaces/rover_envelope.h"
-#include "src/bay_hardware.h"
-#include "src/layout_read.h"
-#include "src/layout_rover.h"
+#include "bay/bay_hardware.h"
+#include "layout/layout_read.h"
+#include "layout/layout_rover.h"
 
 namespace cell::layout {
 namespace {
@@ -73,7 +73,7 @@ bool AtPlace(const Point& p) {
          std::abs(p[2]) < 1e-12;
 }
 
-// A portal's figures of the envelope (src/layout_rover.h, "The portal"),
+// A portal's figures of the envelope (layout/layout_rover.h, "The portal"),
 // read from the file, never from the layout.
 void ReadEnvelopeFigures(const std::string& fp, Rover* r) {
   const std::string file = RoverEnvelopePath();
@@ -198,7 +198,7 @@ Rover ReadRover(const Json& j, const std::string& path, int bay_modules) {
   // The body covers its masts; the portal's frame, the bay. A frame too
   // short for a bay of nine is refused; one that takes nine but not a longer
   // bay of the layout's "bay_modules" is left to the check's row "frame
-  // beyond the bay" (src/layout_rover_rows.cc), so that the variant is
+  // beyond the bay" (layout/layout_rover_rows.cc), so that the variant is
   // checked and the row says by how much (run 141).
   const std::vector<bay::Hold> holds = bay::Holds(bay_modules);
   if (IsPortal(r)) {
@@ -235,7 +235,7 @@ Rover ReadRover(const Json& j, const std::string& path, int bay_modules) {
   return r;
 }
 
-// The field "lane_floor" of each thing of a list (src/layout_rover.h, "The
+// The field "lane_floor" of each thing of a list (layout/layout_rover.h, "The
 // lane floor"), taken out of the list so that the reader of two racks does
 // not see it; index i of the result is the list's i-th thing.
 std::vector<std::optional<LaneFloor>> TakeLaneFloor(Json* top, const char* list) {
@@ -379,7 +379,7 @@ Layout ReadRoverLaneLayout(const Json& top, Layout (*read)(const Json&)) {
       {"time_s", moves.tube_in_s},
       {"basis", "derived: back " + Fixed(moves.back_s, 2) +
                     " s + grip_close_s + tube_in_path at speed_tube_m_s and "
-                    "lift_speed_m_s (src/layout_rover.h)"}};
+                    "lift_speed_m_s (layout/layout_rover.h)"}};
   t["bay_out"] = {
       {"what", "The rover carries the bay " + Fixed(moves.bay_out_m, 3) +
                    " m along the lane to the drop-off (" + rover.drop_off +
@@ -387,7 +387,7 @@ Layout ReadRoverLaneLayout(const Json& top, Layout (*read)(const Json&)) {
       {"path", PathJson(rover.bay_out_path)},
       {"time_s", moves.bay_out_s},
       {"basis", "derived: bay_out_path at speed_bay_m_s and lift_speed_m_s + "
-                "grip_release_s (src/layout_rover.h)"}};
+                "grip_release_s (layout/layout_rover.h)"}};
 
   Layout l = read(t);
   for (size_t i = 0; i < arm_floor.size() && i < l.arms.size(); ++i) {

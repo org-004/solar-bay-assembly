@@ -24,10 +24,10 @@ same day (spec 090). Record 0027 (spec 091) brings `clang-tidy` back as 0025 ask
 | 0003 | [Outside code comes from the registry or is fetched by hash](0003-outside-code-fetched-by-hash.md) | accepted | 2026-11-19 |
 | 0004 | [MuJoCo 4.0.0 is the simulator, perception, planning and control are our own C++20](0004-mujoco-is-the-simulator.md) | accepted | 2026-11-19 |
 | 0005 | [Control code reads sensor data only; a list of files says where truth is read](0005-control-reads-sensor-data-only.md) | accepted | 2026-11-19 |
-| 0006 | [A bound on random scenes takes its draws from `src/portable_random.h`](0006-same-results-on-every-platform.md) | accepted | 2026-11-20 |
+| 0006 | [A bound on random scenes takes its draws from `core/portable_random.h`](0006-same-results-on-every-platform.md) | accepted | 2026-11-20 |
 | 0007 | [A figure in a document comes from a run of `run_cell` or a `print_*` program](0007-a-figure-comes-from-a-run.md) | accepted | 2026-11-20 |
 | 0008 | [OMPL is a second search behind a switch; the own RRT-Connect is the default](0008-ompl-behind-a-switch.md) | accepted | 2026-11-24 |
-| 0009 | [A cell's layout is a JSON file under layouts/, checked by one program](0009-a-layout-is-data.md) | accepted | 2026-11-25 |
+| 0009 | [A cell's layout is a JSON file under rover_cell/layouts/, checked by one program](0009-a-layout-is-data.md) | accepted | 2026-11-25 |
 | 0010 | [A generated model is committed with its generator and a test that they agree](0010-generated-models-are-committed.md) | accepted | 2026-11-25 |
 | 0011 | [Programs that print tables print CSV, and `--pretty` prints an aligned table](0011-tables-as-csv-with-pretty.md) | accepted | 2026-11-19 |
 | 0012 | [The new cell is checked and planned kinematically before physics steps it](0012-kinematic-before-physics.md) | accepted | 2026-11-24 |
@@ -41,7 +41,7 @@ same day (spec 090). Record 0027 (spec 091) brings `clang-tidy` back as 0025 ask
 | 0020 | [A refactoring does not edit the stand-in cell's files, and moves or renames them last](0020-refactoring-and-the-stand-in-cell.md) | accepted | 2026-11-25 |
 | 0021 | [A refactoring proves itself by a capture before and after that compare the same](0021-behavior-is-what-the-net-holds.md) | accepted | 2026-11-25 |
 | 0022 | [CI runs on 64-bit ARM, the platform the code is developed and proved on](0022-ci-runs-on-arm64.md) | accepted | 2026-11-25 |
-| 0023 | [Scorecards live in scores/, versions in one registry, and pages are written from both](0023-scores-and-versions-live-beside-the-layouts.md) | accepted | 2026-11-26 |
+| 0023 | [Scorecards live in rover_cell/scores/, versions in one registry, and pages are written from both](0023-scores-and-versions-live-beside-the-layouts.md) | accepted | 2026-11-26 |
 | 0024 | [A layout's plan is run in physics by a group of its own, which uses the arm's follower and the stand-in cell's suction](0024-a-plan-run-in-physics.md) | accepted | 2026-11-26 |
 | 0025 | [clang-tidy is run on request, not before every landing or in CI, until it is incremental](0025-clang-tidy-on-request-until-incremental.md) | superseded by 0027 | 2026-12-02 |
 | 0026 | [Each program has a top-level directory that is a package of its own, beside a shared interfaces/; src/ stays one package](0026-a-directory-for-each-program-and-shared-interfaces.md) | accepted | 2026-12-03 |

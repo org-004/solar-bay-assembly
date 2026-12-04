@@ -3,7 +3,7 @@ r"""rover_cell.py: rover-cell's P0 KPIs at a commit (kpi/README.md).
 
     python3 kpi/rover_cell.py [--kpi cycle_s|failures_per_bay] TREE
 
-TREE is a checkout of the commit to measure. Reads TREE's versions/versions.json,
+TREE is a checkout of the commit to measure. Reads TREE's rover_cell/versions.json,
 takes the chosen version of direction rover-cell (the newest with status
 "chosen", as ChosenLayout does), reads the `measures` of its scores file and the
 lower bound for its layout, rover_cell/bound/<layout>.json, and prints JSON lines
@@ -45,7 +45,7 @@ def load(path):
 
 def chosen_version(tree):
     """The newest version of direction rover-cell with status chosen, or None."""
-    path = os.path.join(tree, "versions", "versions.json")
+    path = os.path.join(tree, "rover_cell", "versions.json")
     if not os.path.isfile(path):
         return None
     chosen = [v for v in load(path).get("versions", [])

@@ -1,0 +1,80 @@
+load("@rules_cc//cc:cc_library.bzl", "cc_library")
+load("@rules_cc//cc:cc_test.bzl", "cc_test")
+
+# Owning handles for mjModel and mjData, shared by everything below.
+# Include as "core/mj_handles.h".
+cc_library(
+    name = "mj_handles",
+    visibility = [
+        "//arm:__pkg__",
+        "//bay:__pkg__",
+        "//field_placement:__pkg__",
+        "//layout:__pkg__",
+        "//physics:__pkg__",
+        "//viewer:__pkg__",
+    ],
+    hdrs = ["mj_handles.h"],
+    deps = ["@mujoco"],
+)
+
+# Velocity profiles for one axis: trapezoid and S-curve.
+# Include as "core/profile.h".
+cc_library(
+    name = "profile",
+    visibility = [
+        "//arm:__pkg__",
+        "//field_placement:__pkg__",
+    ],
+    srcs = ["profile.cc"],
+    hdrs = ["profile.h"],
+)
+
+cc_test(
+    name = "profile_test",
+    size = "small",
+    srcs = ["profile_test.cc"],
+    deps = [
+        ":profile",
+        "@googletest//:gtest_main",
+    ],
+)
+
+# A move of all joints together, timed by one profile.
+# Include as "core/joint_move.h".
+cc_library(
+    name = "joint_move",
+    visibility = [
+        "//arm:__pkg__",
+        "//layout:__pkg__",
+    ],
+    srcs = ["joint_move.cc"],
+    hdrs = ["joint_move.h"],
+    deps = [
+        ":profile",
+        "@eigen",
+    ],
+)
+
+cc_test(
+    name = "joint_move_test",
+    size = "small",
+    srcs = ["joint_move_test.cc"],
+    deps = [
+        ":joint_move",
+        "@eigen",
+        "@googletest//:gtest_main",
+    ],
+)
+
+# Uniform, integer and normal draws on std::mt19937's raw outputs, the same
+# on every platform, unlike the library's distributions.
+# Include as "core/portable_random.h".
+cc_library(
+    name = "portable_random",
+    visibility = [
+        "//field_placement:__pkg__",
+        "//layout:__pkg__",
+        "//layout_gen:__pkg__",
+    ],
+    hdrs = ["portable_random.h"],
+)

@@ -1,7 +1,7 @@
-// The replay of src/layout_plan.h: the motion of a segment, the plan as a
+// The replay of layout/layout_plan.h: the motion of a segment, the plan as a
 // file, the player, and the committed plans' order of work, verified
 // without planning anything (R20). The committed plan of the chosen layout,
-// whole, is tests/plan_replay_committed_test.cc's.
+// whole, is layout/plan_replay_committed_test.cc's.
 
 #include <algorithm>
 #include <cmath>
@@ -16,14 +16,14 @@
 
 #include <gtest/gtest.h>
 
-#include "src/layout.h"
-#include "src/layout_bays.h"
-#include "src/layout_check.h"
-#include "src/layout_model.h"
-#include "src/layout_plan.h"
-#include "src/layout_plan_stages.h"
-#include "src/layout_report_file.h"
-#include "src/layout_scene.h"
+#include "layout/layout.h"
+#include "layout/layout_bays.h"
+#include "layout/layout_check.h"
+#include "layout/layout_model.h"
+#include "layout/layout_plan.h"
+#include "layout/layout_plan_stages.h"
+#include "layout/layout_report_file.h"
+#include "layout/layout_scene.h"
 
 namespace cell::layout {
 namespace {
@@ -32,12 +32,12 @@ constexpr double kPi = 3.14159265358979323846;
 
 std::string LayoutDir() {
   const char* dir = std::getenv("LAYOUT_DIR");
-  return dir != nullptr ? dir : "layouts";
+  return dir != nullptr ? dir : "rover_cell/layouts";
 }
 
 std::string PlanDir() {
   const char* dir = std::getenv("PLAN_DIR");
-  return dir != nullptr ? dir : "plans";
+  return dir != nullptr ? dir : "rover_cell/plans";
 }
 
 std::string ReadFile(const std::string& path) {
@@ -353,7 +353,7 @@ TEST(Player, TwoArmsAndTheBay) {
   EXPECT_EQ(w.arms[1].kind, "wait");
   for (int j = 0; j < 7; ++j) EXPECT_NEAR(w.arms[1].config[j], to[j], 1e-9);
   // Half way along the way in, by length at constant speed (on a rover
-  // layout the way the rover's tube_in_path gives, src/layout_rover_read.cc).
+  // layout the way the rover's tube_in_path gives, layout/layout_rover_read.cc).
   const std::vector<Vec3>& path = s.layout.tube_in.path;
   ASSERT_GE(path.size(), 2u);
   {
@@ -435,7 +435,7 @@ VerifyOptions Quick(bool edges) {
 
 // ------------------------------------------------- the order of work
 
-// The committed plan of rover_cell_v1 (its "order", src/layout.h,
+// The committed plan of rover_cell_v1 (its "order", layout/layout.h,
 // WorkOrder) against the verifier's copies of the order's rules: it passes
 // as it is, a take before its own rails' bolts is found, and so is the first
 // take before the last bolt when the layout says modules start after all
@@ -447,7 +447,7 @@ struct OrderedPlan {
   Layout layout;
   Plan plan;
   std::string sha256;
-  CheckReport report;  // The checker's, from its file (src/layout_report_file.h).
+  CheckReport report;  // The checker's, from its file (layout/layout_report_file.h).
 };
 
 // A committed plan by its layout's name.
@@ -462,7 +462,7 @@ OrderedPlan NamedPlan(const std::string& name) {
   o.layout = *l;
   const std::optional<Plan> p = PlanFromJson(ReadFile(PlanDir() + "/" + name + ".json"), &error);
   if (!p) {
-    o.error = "plans/" + name + ".json: " + error;
+    o.error = "rover_cell/plans/" + name + ".json: " + error;
     return o;
   }
   o.plan = *p;
@@ -483,7 +483,7 @@ const OrderedPlan& TheOrdered() {
 }
 
 // The committed plans of the rover layouts other than the chosen v4 (whose
-// plan is tests/plan_replay_committed_test.cc's).
+// plan is layout/plan_replay_committed_test.cc's).
 
 // v28's plan (rover_cell_v3), no longer the chosen one, still verifies
 // against its layout without the schedule: run 036's faster retreats and

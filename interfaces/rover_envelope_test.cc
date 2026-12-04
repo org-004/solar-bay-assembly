@@ -149,7 +149,7 @@ TEST(RoverEnvelope, CommittedFiguresHoldTogether) {
 }
 
 // Run 105's portal, superseded by run 145, keeps its fields and figures
-// readable for the work landed on it (src/layout_rover.h, the portal cells).
+// readable for the work landed on it (layout/layout_rover.h, the portal cells).
 TEST(RoverEnvelope, ThePortalRecordIsSupersededAndReadable) {
   const RoverEnvelope e = RoverEnvelope::Load(PortalPath());
   EXPECT_EQ(e.status(), "superseded");

@@ -24,8 +24,8 @@
 // can differ in the last bit. That changes a scene by a part in 10^16, not
 // which scene it is.
 
-#ifndef SRC_PORTABLE_RANDOM_H_
-#define SRC_PORTABLE_RANDOM_H_
+#ifndef CORE_PORTABLE_RANDOM_H_
+#define CORE_PORTABLE_RANDOM_H_
 
 #include <cmath>
 #include <cstdint>
@@ -105,4 +105,4 @@ class NormalDraw {
 
 }  // namespace cell
 
-#endif  // SRC_PORTABLE_RANDOM_H_
+#endif  // CORE_PORTABLE_RANDOM_H_

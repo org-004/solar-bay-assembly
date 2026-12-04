@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Pages, captions and registry entries from versions/versions.json and scores/*.json.
+"""Pages, captions and registry entries from rover_cell/versions.json and rover_cell/scores/*.json.
 
 Usage:
-  pages.py write [--root DIR]     write docs/directions/<id>.md, the cycle-time
-                                  charts docs/directions/<id>-cycle.svg and the
+  pages.py write [--root DIR]     write <program>/progress.md, the cycle-time
+                                  charts <program>/cycle.svg and the
                                   README's results block
   pages.py check [--root DIR]     (also --check) compare with the files; print the
                                   ones that differ, exit 1; else "pages: up to date"
@@ -12,8 +12,8 @@ Usage:
   pages.py add --layout NAME --title T --changed C --why W --status chosen|candidate
         [--commit HASH|this] [--competed-with vNN] [--direction ID]
         --recording PATH [--recording-source PATH --recorded-at HASH --shows TEXT]
-                                  append a version for layouts/NAME.json, its plan
-                                  and its scorecard to versions/versions.json
+                                  append a version for rover_cell/layouts/NAME.json, its plan
+                                  and its scorecard to rover_cell/versions.json
   pages.py rehash ID --why W [--commit HASH|this]
                                   record the sha256 that the layout and plan files
                                   version ID records have now, keeping the old ones and the reason
@@ -76,7 +76,7 @@ def sha256_of(path):
 class Registry:
     def __init__(self, root):
         self.root = root
-        self.data = load_json(os.path.join(root, "versions", "versions.json"))
+        self.data = load_json(os.path.join(root, "rover_cell", "versions.json"))
         self.directions = self.data.get("directions", [])
         self.versions = sorted(self.data.get("versions", []), key=lambda v: v["id"])
         self._cards = {}
@@ -106,7 +106,7 @@ class Registry:
         # between a full and a shallow clone. So the page names the commit by
         # the git log command that finds it, the same text everywhere.
         return ("the commit that added %s: `git log --format=%%h -S '\"id\": \"%s\"' "
-                "-- versions/versions.json | tail -1`" % (vid, vid))
+                "-- rover_cell/versions.json | tail -1`" % (vid, vid))
 
     def commit_link(self, v):
         c = self.commit(v)
@@ -326,7 +326,7 @@ def state_blocks(reg, v, heading_note=""):
     card = reg.card(v)
     if card:
         out += measure_table(card) + [""] + gate_table(card) + [""]
-        out += ["The measures and gates are defined in [the scorecard](../scorecard.md).", ""]
+        out += ["The measures and gates are defined in [the scorecard](../docs/scorecard.md).", ""]
     if v.get("figures"):
         out += figure_table(v) + [""]
     if not card and not v.get("figures"):
@@ -359,11 +359,11 @@ def compare_table(reg, prev, v):
 def link_files(v):
     parts = []
     if v.get("layout"):
-        parts.append("[layout](../../%s)" % v["layout"]["path"])
+        parts.append("[layout](../%s)" % v["layout"]["path"])
     if v.get("plan"):
-        parts.append("[plan](../../%s)" % v["plan"]["path"])
+        parts.append("[plan](../%s)" % v["plan"]["path"])
     if v.get("scores"):
-        parts.append("[scorecard](../../%s)" % v["scores"])
+        parts.append("[scorecard](../%s)" % v["scores"])
     return "**Files.** " + ", ".join(parts) if parts else ""
 
 
@@ -373,8 +373,8 @@ def competition_table(reg, v, cands):
         rows.append([w["id"] + (" (this version)" if w is v else ""),
                      cycle_cell(reg, w), one_bay(reg, w), plain(reg, w, "arms"), plain(reg, w, "part_count"),
                      cell(reg, w, "mass_in_transit_kg"), plain(reg, w, "failures_per_bay"),
-                     cycle_known(reg, w), "[%s](../evolution/%s)" % (recording_name(w), recording_name(w)),
-                     "[%s](../../%s)" % (os.path.basename(w["layout"]["path"]), w["layout"]["path"])
+                     cycle_known(reg, w), "[%s](../docs/evolution/%s)" % (recording_name(w), recording_name(w)),
+                     "[%s](../%s)" % (os.path.basename(w["layout"]["path"]), w["layout"]["path"])
                      if w.get("layout") else "none",
                      reg.commit_link(w), w["status"]])
     return table(["Version", "Cycle time", "One bay", "Arms", "Part count", "Mass in transit",
@@ -398,8 +398,8 @@ def physics_block(reg, v):
         return []
     layout = os.path.splitext(os.path.basename(v["layout"]["path"]))[0]
     return ["This recording shows the module arm's take and set of one module of %s in physics "
-            "(`physics/%s.json`, `//:run_physics`)." % (v["id"], layout), "",
-            "![%s in physics: the module arm takes and sets one module](../evolution/%s)" % (v["id"], name), ""]
+            "(`rover_cell/physics/%s.json`, `//physics:run_physics`)." % (v["id"], layout), "",
+            "![%s in physics: the module arm takes and sets one module](../docs/evolution/%s)" % (v["id"], name), ""]
 
 
 def direction_page(reg, d):
@@ -407,7 +407,7 @@ def direction_page(reg, d):
     L = ["# " + d["title"], "", d["description"], "", "**Limits.** " + d["limits"], ""]
     if not vs:
         L += ["No version yet: nothing of this direction has been built or planned.", "",
-              "[Back to the README](../../README.md)", ""]
+              "[Back to the README](../README.md)", ""]
         return "\n".join(L)
     best, chosen = best_version(reg, d)
     L += ["## Where it stands", ""]
@@ -433,12 +433,12 @@ def direction_page(reg, d):
         L += ["The cycle time of a version with a plan is the average bay of three bays planned back "
               "to back, (end of bay 2's bay out \u2212 start of bay 0's tube in) / 3; \"One bay\" is its "
               "bay 0 alone, from tube in to bay out. A version without a plan has the time of one bay, "
-              "marked so ([the scorecard](../scorecard.md)).", ""]
+              "marked so ([the scorecard](../docs/scorecard.md)).", ""]
     unit = chart_unit(reg, vs)
     if unit is None:
         L += ["No version of this direction has a cycle time yet, so there is no chart.", ""]
     else:
-        L += ["![Cycle time of each version](%s-cycle.svg)" % d["id"], "",
+        L += ["![Cycle time of each version](cycle.svg)", "",
               "A filled circle is a cycle time that is planned, a square one that is measured, a hollow "
               "circle one that is modelled; a lighter marker is a candidate that was not chosen."]
         if any(items(reg, v).get("one_bay_s") is not None for v in vs):
@@ -454,7 +454,7 @@ def direction_page(reg, d):
     for i in range(len(settled) - 1, -1, -1):
         v = settled[i]
         L += ["## %s %s" % (v["id"], v["title"]), "",
-              "![%s](../evolution/%s)" % (alt_text(reg, v), recording_name(v)), "",
+              "![%s](../docs/evolution/%s)" % (alt_text(reg, v), recording_name(v)), "",
               ] + physics_block(reg, v) + [
               "%s, %s, commit %s" % (v["date"], v["status"], reg.commit_link(v)), "",
               "**What changed.** " + v["changed"], "", "**Why.** " + v["why"], ""]
@@ -471,7 +471,7 @@ def direction_page(reg, d):
         files = link_files(v)
         if files:
             L += [files, ""]
-    L += ["[Back to the README](../../README.md)", ""]
+    L += ["[Back to the README](../README.md)", ""]
     return "\n".join(L)
 
 
@@ -562,7 +562,7 @@ def results_block(reg):
     L = []
     for d in reg.directions:
         L += ["### " + d["title"], ""]
-        link = "[%s: progress and versions](docs/directions/%s.md)" % (d["title"], d["id"])
+        link = "[%s: progress and versions](%s)" % (d["title"], page_path(d))
         best, chosen = best_version(reg, d)
         candidates = [v for v in reg.of_direction(d) if v["status"] == "candidate"]
         if best is None and candidates:
@@ -600,13 +600,22 @@ def readme_text(reg):
     return "\n".join(new)
 
 
+def page_path(d):
+    """A direction's page, in its program's directory (rover-cell: rover_cell/)."""
+    return "%s/progress.md" % d["id"].replace("-", "_")
+
+
+def chart_path(d):
+    return "%s/cycle.svg" % d["id"].replace("-", "_")
+
+
 def everything(reg):
     files = {}
     for d in reg.directions:
-        files["docs/directions/%s.md" % d["id"]] = direction_page(reg, d)
+        files[page_path(d)] = direction_page(reg, d)
         svg = chart_svg(reg, d)
         if svg is not None:
-            files["docs/directions/%s-cycle.svg" % d["id"]] = svg
+            files[chart_path(d)] = svg
     files["README.md"] = readme_text(reg)
     return files
 
@@ -624,11 +633,11 @@ def git_date(root, commit):
 
 
 def do_add(args, root):
-    path = os.path.join(root, "versions", "versions.json")
+    path = os.path.join(root, "rover_cell", "versions.json")
     data = load_json(path)
     versions = data["versions"]
-    lpath, ppath, spath = ("layouts/%s.json" % args.layout, "plans/%s.json" % args.layout,
-                           "scores/%s.json" % args.layout)
+    lpath, ppath, spath = ("rover_cell/layouts/%s.json" % args.layout, "rover_cell/plans/%s.json" % args.layout,
+                           "rover_cell/scores/%s.json" % args.layout)
     for rel in (lpath, ppath, spath):
         if not os.path.exists(os.path.join(root, rel)):
             raise Error("%s does not exist (a scorecard needs the layout, its plan and its scores)" % rel)
@@ -668,11 +677,11 @@ def do_add(args, root):
     versions.append(entry)
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
-    print("added %s (%s) to versions/versions.json" % (nid, direction))
+    print("added %s (%s) to rover_cell/versions.json" % (nid, direction))
 
 
 def do_rehash(args, root):
-    path = os.path.join(root, "versions", "versions.json")
+    path = os.path.join(root, "rover_cell", "versions.json")
     data = load_json(path)
     v = next((v for v in data["versions"] if v["id"] == args.id), None)
     if v is None:
@@ -694,7 +703,7 @@ def do_rehash(args, root):
     v.setdefault("rehashed", []).append(entry)
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
-    print("rehashed %s in versions/versions.json" % args.id)
+    print("rehashed %s in rover_cell/versions.json" % args.id)
 
 
 # ---------------------------------------------------------------- main

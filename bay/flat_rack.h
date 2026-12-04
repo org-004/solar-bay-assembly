@@ -1,6 +1,6 @@
 // The 20 ft flat racks the rover cell stands on, the platforms of base
-// "rover_lane" (src/layout_rover.h): two set down side by side, long sides
-// adjacent, the lane between them (src/layout.h, "Two racks").
+// "rover_lane" (layout/layout_rover.h): two set down side by side, long sides
+// adjacent, the lane between them (layout/layout.h, "Two racks").
 //
 // A flat rack is a container's base without sides, posts or roof: a deep
 // steel base with a deck, and two end frames that fold down or come off. In
@@ -19,10 +19,10 @@
 // it travels, without parts fed in and without the rack itself, counted as
 // docs/scorecard.md counts the mass. Where each figure comes from is in
 // docs/bay-hardware.md, "The 20 ft flat racks this project assumes".
-// There is no model file: src/layout_model.cc draws both racks from Members().
+// There is no model file: layout/layout_model.cc draws both racks from Members().
 
-#ifndef SRC_FLAT_RACK_H_
-#define SRC_FLAT_RACK_H_
+#ifndef BAY_FLAT_RACK_H_
+#define BAY_FLAT_RACK_H_
 
 #include <string>
 #include <vector>
@@ -136,4 +136,4 @@ inline std::vector<Box> Members(bool b, double gap = kNominalGap,
 
 }  // namespace cell::flat_rack
 
-#endif  // SRC_FLAT_RACK_H_
+#endif  // BAY_FLAT_RACK_H_

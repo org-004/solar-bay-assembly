@@ -24,7 +24,7 @@ numbers.
 | layout-gen | `held_out_valid` | of 10 | higher | Held-out sets valid; the seed is the first 8 hex digits of the commit's hash as an integer. |
 
 - **The chosen layout** is the newest version of direction `rover-cell` with status `chosen` in
-  `versions/versions.json` (as `ChosenLayout` reads it). A commit with none (before v27, e.g.
+  `rover_cell/versions.json` (as `ChosenLayout` reads it). A commit with none (before v27, e.g.
   `4109cd5`, where v26 is a candidate) prints nothing.
 - **The bound**: the bound files hold the bound's inputs, not its value, so `rover_cell.py`
   builds `//rover_cell/bound:cycle_bound` in TREE with Bazel and reads its `bound_s` line

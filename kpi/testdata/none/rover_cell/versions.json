@@ -2,8 +2,8 @@
   "about": "A fixture of kpi/rover_cell_test.py: a rover-cell candidate and no chosen rover-cell version.",
   "versions": [
     {"id": "v01", "direction": "one-40ft-flat-rack", "status": "chosen",
-     "layout": {"path": "layouts/other.json"}, "scores": "scores/other.json"},
+     "layout": {"path": "rover_cell/layouts/other.json"}, "scores": "rover_cell/scores/other.json"},
     {"id": "v02", "direction": "rover-cell", "status": "candidate",
-     "layout": {"path": "layouts/fx_cell.json"}, "scores": "scores/fx_cell.json"}
+     "layout": {"path": "rover_cell/layouts/fx_cell.json"}, "scores": "rover_cell/scores/fx_cell.json"}
   ]
 }

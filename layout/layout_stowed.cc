@@ -1,12 +1,12 @@
 // The transport rows "rack a stowed apart" and "rack b stowed apart": the
-// rule is in src/layout_stowed.h.
-#include "src/layout_stowed.h"
+// rule is in layout/layout_stowed.h.
+#include "layout/layout_stowed.h"
 
 #include <cstdio>
 #include <string>
 #include <vector>
 
-#include "src/layout_scene.h"
+#include "layout/layout_scene.h"
 
 namespace cell::layout {
 namespace {

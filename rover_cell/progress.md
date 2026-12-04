@@ -29,7 +29,7 @@ The chosen version is v29, "The rover cell, version 4: a second module arm with 
 | least_clearance_m | 0.0179 m | >= 0.015 m | pass |
 | mass_in_transit_kg | 6260.0 kg | <= 13608.0 kg | pass |
 
-The measures and gates are defined in [the scorecard](../scorecard.md).
+The measures and gates are defined in [the scorecard](../docs/scorecard.md).
 
 ## Progress
 
@@ -40,17 +40,17 @@ The measures and gates are defined in [the scorecard](../scorecard.md).
 | v28 | 2026-12-03 | The rover cell, version 3: v2's pin work shared and its legs quicker | 556.67 s per bay | 556.80 s | 4 | 23 | 3547.0 kg | planned |
 | v29 | 2026-12-03 | The rover cell, version 4: a second module arm with v3's schedule | 536.72 s per bay | 536.73 s | 5 | 26 | 6260.0 kg | planned |
 
-The cycle time of a version with a plan is the average bay of three bays planned back to back, (end of bay 2's bay out − start of bay 0's tube in) / 3; "One bay" is its bay 0 alone, from tube in to bay out. A version without a plan has the time of one bay, marked so ([the scorecard](../scorecard.md)).
+The cycle time of a version with a plan is the average bay of three bays planned back to back, (end of bay 2's bay out − start of bay 0's tube in) / 3; "One bay" is its bay 0 alone, from tube in to bay out. A version without a plan has the time of one bay, marked so ([the scorecard](../docs/scorecard.md)).
 
-![Cycle time of each version](rover-cell-cycle.svg)
+![Cycle time of each version](cycle.svg)
 
 A filled circle is a cycle time that is planned, a square one that is measured, a hollow circle one that is modelled; a lighter marker is a candidate that was not chosen. A value marked "1 bay" is one bay's; the others are the average of three bays back to back.
 
 ## v29 The rover cell, version 4: a second module arm with v3's schedule
 
-![v29  2026-12-03  The rover cell, version 4: a second module arm with v3's schedule; cycle 536.72 s per bay (planned), 5 arms](../evolution/v29.gif)
+![v29  2026-12-03  The rover cell, version 4: a second module arm with v3's schedule; cycle 536.72 s per bay (planned), 5 arms](../docs/evolution/v29.gif)
 
-2026-12-03, chosen, commit the commit that added v29: `git log --format=%h -S '"id": "v29"' -- versions/versions.json | tail -1`
+2026-12-03, chosen, commit the commit that added v29: `git log --format=%h -S '"id": "v29"' -- rover_cell/versions.json | tail -1`
 
 **What changed.** rover_cell_v2_ma2 (run 125: a second KR 210, module_arm_a on platform a, sets every module; v2's module arm sets every rail) with rover_cell_v3's schedule opt-ins (swages shared, approach and retreat legs at 0.5 m/s, path_tries 8) and modules_while_bolting (new, run 130: the rail and bolt arms' moves planned with the modules set beside them); cycle_s 556.67 -> 536.72 s
 
@@ -77,7 +77,7 @@ A filled circle is a cycle time that is planned, a square one that is measured, 
 | least_clearance_m | 0.0179 m | >= 0.015 m | pass |
 | mass_in_transit_kg | 6260.0 kg | <= 13608.0 kg | pass |
 
-The measures and gates are defined in [the scorecard](../scorecard.md).
+The measures and gates are defined in [the scorecard](../docs/scorecard.md).
 
 **Against v28.**
 
@@ -98,13 +98,13 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | placement_mm | none | none | not comparable: not known |
 | plan_s | none | none | not comparable: not known |
 
-**Files.** [layout](../../layouts/rover_cell_v4.json), [plan](../../plans/rover_cell_v4.json), [scorecard](../../scores/rover_cell_v4.json)
+**Files.** [layout](../rover_cell/layouts/rover_cell_v4.json), [plan](../rover_cell/plans/rover_cell_v4.json), [scorecard](../rover_cell/scores/rover_cell_v4.json)
 
 ## v28 The rover cell, version 3: v2's pin work shared and its legs quicker
 
-![v28  2026-12-03  The rover cell, version 3: v2's pin work shared and its legs quicker; cycle 556.67 s per bay (planned), 4 arms](../evolution/v28.gif)
+![v28  2026-12-03  The rover cell, version 3: v2's pin work shared and its legs quicker; cycle 556.67 s per bay (planned), 4 arms](../docs/evolution/v28.gif)
 
-2026-12-03, superseded, commit the commit that added v28: `git log --format=%h -S '"id": "v28"' -- versions/versions.json | tail -1`
+2026-12-03, superseded, commit the commit that added v28: `git log --format=%h -S '"id": "v28"' -- rover_cell/versions.json | tail -1`
 
 **What changed.** rover_cell_v2 with the same stations, parts and process times and another schedule (run 118): the swages of each stage's middle module shared by rail between the pin arms (swage_after_pins, borrowed_last), approaches and retreats at 0.5 m/s and 3.0 m/s^2 (approach_legs, new; retreat_legs) and path_tries 8; cycle_s 647.58 -> 556.67 s
 
@@ -131,7 +131,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | least_clearance_m | 0.0178 m | >= 0.015 m | pass |
 | mass_in_transit_kg | 3547.0 kg | <= 13608.0 kg | pass |
 
-The measures and gates are defined in [the scorecard](../scorecard.md).
+The measures and gates are defined in [the scorecard](../docs/scorecard.md).
 
 **Against v27.**
 
@@ -152,13 +152,13 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | placement_mm | none | none | not comparable: not known |
 | plan_s | none | none | not comparable: not known |
 
-**Files.** [layout](../../layouts/rover_cell_v3.json), [plan](../../plans/rover_cell_v3.json), [scorecard](../../scores/rover_cell_v3.json)
+**Files.** [layout](../rover_cell/layouts/rover_cell_v3.json), [plan](../rover_cell/plans/rover_cell_v3.json), [scorecard](../rover_cell/scores/rover_cell_v3.json)
 
 ## v27 The rover cell on the shared rover's straddle portal: rover_cell_v1 moved onto the envelope's form (b'), three bays planned
 
-![v27  2026-12-03  The rover cell on the shared rover's straddle portal: rover_cell_v1 moved onto the envelope's form (b'), three bays planned; cycle 647.58 s per bay (planned), 4 arms](../evolution/v27.gif)
+![v27  2026-12-03  The rover cell on the shared rover's straddle portal: rover_cell_v1 moved onto the envelope's form (b'), three bays planned; cycle 647.58 s per bay (planned), 4 arms](../docs/evolution/v27.gif)
 
-2026-12-03, superseded, commit the commit that added v27: `git log --format=%h -S '"id": "v27"' -- versions/versions.json | tail -1`
+2026-12-03, superseded, commit the commit that added v27: `git log --format=%h -S '"id": "v27"' -- rover_cell/versions.json | tail -1`
 
 **What changed.** rover_cell_v1 moved onto interfaces/rover_envelope.json's portal (run 105, form b', its figures read from interfaces): the lane 1.5 to 3.8 m, the pin arms (1.11 m from the axis) and the bolt arm on the lane's floor inside the portal (new field lane_floor: each travels on its platform, moved there by its transit shift), the pin lane, nests and feeder inside too, the module arm 2.35 m from the axis; the pallet and the rail rack beyond platform b's -Y and +Y ends (a pallet 0.40 m further out would stand on the platform) and the module take's retreat toward +Y; the arms wait folded under the C-arms and inside the legs while the portal moves; sample_s 0.01. Three bays planned without early steps (an early pin-magazine take met the portal driving back), 381 of 381 moves, verified at 0.01 s: one bay 646.92 s, cycle_s 647.58 s, interval 647.46 s, least clearance 0.0180 m.
 
@@ -185,10 +185,10 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | least_clearance_m | 0.018 m | >= 0.015 m | pass |
 | mass_in_transit_kg | 3547.0 kg | <= 13608.0 kg | pass |
 
-The measures and gates are defined in [the scorecard](../scorecard.md).
+The measures and gates are defined in [the scorecard](../docs/scorecard.md).
 
 First version of this direction.
 
-**Files.** [layout](../../layouts/rover_cell_v2.json), [plan](../../plans/rover_cell_v2.json), [scorecard](../../scores/rover_cell_v2.json)
+**Files.** [layout](../rover_cell/layouts/rover_cell_v2.json), [plan](../rover_cell/plans/rover_cell_v2.json), [scorecard](../rover_cell/scores/rover_cell_v2.json)
 
-[Back to the README](../../README.md)
+[Back to the README](../README.md)

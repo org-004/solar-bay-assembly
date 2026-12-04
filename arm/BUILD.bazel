@@ -1,0 +1,284 @@
+load("@rules_cc//cc:cc_library.bzl", "cc_library")
+load("@rules_cc//cc:cc_test.bzl", "cc_test")
+
+# Model files live in models/. A scene includes common.xml and then its parts.
+MODELS_COMMON = ["//models:common.xml"]
+
+ARM_SCENE = "//models:arm_scene.xml"
+
+ARM_SCENE_FILES = MODELS_COMMON + [
+    ARM_SCENE,
+    "//models:arm_model",
+]
+
+# The suction tool and its test bench. A scene with the tool includes
+# tool.xml inside the body it is mounted on, and suction.xml (the weld that
+# stands in for suction) at the top level.
+SUCTION_SCENE = "//models:suction_scene.xml"
+
+SUCTION_SCENE_FILES = MODELS_COMMON + [
+    SUCTION_SCENE,
+    "//models:suction.xml",
+    "//models:tool.xml",
+]
+
+# The arm with a free-floating box defined before it, so that the arm's
+# joints are not the first in the model.
+IK_SCENE = "//models:ik_scene.xml"
+
+# Include as "arm/arm_catalog.h".
+cc_library(
+    name = "arm_catalog",
+    visibility = [
+        "//layout:__pkg__",
+    ],
+    hdrs = ["arm_catalog.h"],
+)
+
+# The arm alone: names, vendor numbers, holding a pose, the flange's place.
+#   bazel test //arm:arm_test
+cc_test(
+    name = "arm_test",
+    size = "small",
+    srcs = ["arm_test.cc"],
+    data = ARM_SCENE_FILES,
+    env = {"MODEL_PATH": "$(rootpath %s)" % ARM_SCENE},
+    deps = [
+        "//core:mj_handles",
+        "@googletest//:gtest_main",
+        "@mujoco",
+    ],
+)
+
+# Gripping and releasing a module with the weld.
+# Include as "arm/suction.h".
+cc_library(
+    name = "suction",
+    visibility = [
+        "//physics:__pkg__",
+    ],
+    srcs = ["suction.cc"],
+    hdrs = ["suction.h"],
+    deps = [
+        "@eigen",
+        "@mujoco",
+    ],
+)
+
+# Grips that must fail, grips that must pick the right module, a held module
+# keeping its pose through a full carry, and clean releases. Simulates about
+# three minutes on the test bench, in a few seconds.
+#   bazel test //arm:suction_test
+cc_test(
+    name = "suction_test",
+    size = "small",
+    srcs = ["suction_test.cc"],
+    data = SUCTION_SCENE_FILES,
+    env = {"MODEL_PATH": "$(rootpath %s)" % SUCTION_SCENE},
+    deps = [
+        "//core:joint_move",
+        "//core:mj_handles",
+        ":suction",
+        "@eigen",
+        "@googletest//:gtest_main",
+        "@mujoco",
+    ],
+)
+
+# Where the arm's joints, motors and tool are in a loaded model, and its
+# limits. Include as "arm/arm.h".
+cc_library(
+    name = "arm",
+    visibility = [
+        "//physics:__pkg__",
+    ],
+    srcs = ["arm.cc"],
+    hdrs = ["arm.h"],
+    deps = [
+        "//core:joint_move",
+        "@eigen",
+        "@mujoco",
+    ],
+)
+
+# Drives the arm's motors along planned joint moves.
+# Include as "arm/arm_follower.h".
+cc_library(
+    name = "arm_follower",
+    visibility = [
+        "//physics:__pkg__",
+    ],
+    srcs = ["arm_follower.cc"],
+    hdrs = ["arm_follower.h"],
+    deps = [
+        ":arm",
+        "//core:joint_move",
+        ":path_timing",
+        "@eigen",
+        "@mujoco",
+    ],
+)
+
+# The arm following planned moves in models/arm_scene.xml, with and without
+# a module's weight at the tool; and FindArm and TipPose from arm/arm.h.
+# About a minute of simulated motion, 5 s in the default build. Add
+# --test_output=all to see the measured numbers.
+#   bazel test //arm:arm_follower_test
+cc_test(
+    name = "arm_follower_test",
+    size = "small",
+    srcs = ["arm_follower_test.cc"],
+    data = ARM_SCENE_FILES,
+    env = {"MODEL_PATH": "$(rootpath %s)" % ARM_SCENE},
+    deps = [
+        ":arm",
+        ":arm_follower",
+        "//core:joint_move",
+        "//core:mj_handles",
+        "@eigen",
+        "@googletest//:gtest_main",
+        "@mujoco",
+    ],
+)
+
+# Inverse kinematics: joint angles that put the tool tip at a wanted pose,
+# by damped least squares on MuJoCo's Jacobians; also the tip pose that
+# grips a face (GripPose) and straight lines of poses (StraightLine).
+# Include as "arm/ik.h".
+cc_library(
+    name = "ik",
+    srcs = ["ik.cc"],
+    hdrs = ["ik.h"],
+    deps = [
+        ":arm",
+        "@eigen",
+        "@mujoco",
+    ],
+)
+
+# Round trips, far seeds, the cell's own poses, every module picked (grip,
+# lift, 0.4 m pull-back) across the pallet's placement tolerance, unreachable
+# and singular targets, straight-line paths, the pose helpers, and the box
+# scene. The cell layout is at the top of the test file. Prints accuracy,
+# success rate, the cell poses' angles and margins, and the time per solve;
+# time it optimized:
+#   bazel test --config=opt //arm:ik_test --test_output=all
+cc_test(
+    name = "ik_test",
+    size = "small",
+    srcs = ["ik_test.cc"],
+    data = ARM_SCENE_FILES + [IK_SCENE],
+    env = {
+        "MODEL_PATH": "$(rootpath %s)" % ARM_SCENE,
+        "IK_SCENE_PATH": "$(rootpath %s)" % IK_SCENE,
+    },
+    deps = [
+        ":arm",
+        ":ik",
+        "//core:mj_handles",
+        "@eigen",
+        "@googletest//:gtest_main",
+        "@mujoco",
+    ],
+)
+
+# RRT-Connect in joint space, path shortening, and path helpers, against an
+# abstract collision check. Include as "arm/rrt.h".
+cc_library(
+    name = "rrt",
+    visibility = [
+        "//layout:__pkg__",
+    ],
+    srcs = ["rrt.cc"],
+    hdrs = ["rrt.h"],
+    deps = ["@eigen"],
+)
+
+# Made-up worlds with known answers for the planner: 2D points among circles
+# and boxes, and a 6-joint box shaped like the cell. Include as
+# "arm/rrt_worlds.h".
+cc_library(
+    name = "rrt_worlds",
+    srcs = ["rrt_worlds.cc"],
+    hdrs = ["rrt_worlds.h"],
+    deps = [
+        ":rrt",
+        "@eigen",
+    ],
+)
+
+# Paths found and free in the 2D worlds, failures reported with the right
+# reason, the 6-joint world over 100 seeds, shortening, determinism, and the
+# edge check order. Add --test_output=all to see the measured numbers; time
+# them optimized:
+#   bazel test //arm:rrt_test
+#   bazel test --config=opt //arm:rrt_test --test_output=all
+cc_test(
+    name = "rrt_test",
+    size = "small",
+    srcs = ["rrt_test.cc"],
+    deps = [
+        ":rrt",
+        ":rrt_worlds",
+        "@eigen",
+        "@googletest//:gtest_main",
+    ],
+)
+
+# Timing along a path: one motion through joint waypoints that rounds the
+# corners instead of stopping at each, within velocity, acceleration and
+# jerk limits and a bound on how far it strays from the waypoints' polyline.
+# Include as "arm/path_timing.h".
+cc_library(
+    name = "path_timing",
+    visibility = [
+        "//layout:__pkg__",
+    ],
+    srcs = ["path_timing.cc"],
+    hdrs = ["path_timing.h"],
+    deps = [
+        "//core:joint_move",
+        "//core:profile",
+        "@eigen",
+    ],
+)
+
+# The guarantees by dense sampling, on random polylines in six joints and on
+# the awkward cases; prints the time against stopping at every waypoint and
+# against lower bounds:
+#   bazel test //arm:path_timing_test --test_output=all
+cc_test(
+    name = "path_timing_test",
+    size = "small",
+    srcs = ["path_timing_test.cc"],
+    deps = [
+        "//core:joint_move",
+        ":path_timing",
+        "//core:profile",
+        "@eigen",
+        "@googletest//:gtest_main",
+    ],
+)
+
+# The arm in models/arm_scene.xml following blended trajectories
+# (ArmFollower::MoveAlong and Follow), with and without a module at the
+# tool, against stopping at every waypoint; and a straight tool-tip line
+# solved every centimetre, run as one motion. To see the numbers:
+#   bazel test //arm:path_follow_test --test_output=all
+cc_test(
+    name = "path_follow_test",
+    size = "small",
+    srcs = ["path_follow_test.cc"],
+    data = ARM_SCENE_FILES,
+    env = {"MODEL_PATH": "$(rootpath %s)" % ARM_SCENE},
+    deps = [
+        ":arm",
+        ":arm_follower",
+        ":ik",
+        "//core:mj_handles",
+        ":path_timing",
+        "@eigen",
+        "@googletest//:gtest_main",
+        "@mujoco",
+    ],
+)

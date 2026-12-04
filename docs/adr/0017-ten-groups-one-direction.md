@@ -8,9 +8,9 @@ Decided by: run 013-design-principles-and-r2 (spec 013, R12)
 which piece may use which. The code is two families that hardly meet: the stand-in
 cell, which is to be replaced (ADR 0013), and the new cell on the real parts. At the
 base commit `940a01b` no file of the stand-in includes the new cell, and the new cell
-reaches the older code only through general parts (`src/joint_move.h`, `src/rrt.h`,
-`src/path_timing.h`, `src/viewer_lib.h`). The arm's motion stack (`src/arm.h`,
-`src/ik.h`, `src/collision.h`, `src/motion_planner.h`, `src/arm_follower.h`) is what
+reaches the older code only through general parts (`core/joint_move.h`, `arm/rrt.h`,
+`arm/path_timing.h`, `viewer/viewer_lib.h`). The arm's motion stack (`arm/arm.h`,
+`arm/ik.h`, `src/collision.h`, `src/motion_planner.h`, `arm/arm_follower.h`) is what
 the new cell is to take over next, and one line ties it to the stand-in:
 `src/collision.cc` includes `src/pallet.h`. Modules are worth dividing by what each
 hides ([S1] of `docs/architecture/research.md`), dependencies between them must have

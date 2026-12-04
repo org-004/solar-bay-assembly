@@ -7,13 +7,13 @@
       "unit": "s",
       "better": "lower",
       "tier": "P0",
-      "description": "Seconds a bay over three bays back to back in the committed plan of the chosen rover-cell layout (the newest version of direction rover-cell with status chosen in versions/versions.json), as the scorecard writes it into the layout's scores file: (end of bay 2's bay_out - start of bay 0's tube_in) / 3, kinematic, on assumed speeds and process times. The dashed series is the lower bound no layout beats with that layout's stations and times, computed by rover_cell/bound's cycle_bound from rover_cell/bound/<layout>.json at the same commit; the gap between the two is the time left to win.",
+      "description": "Seconds a bay over three bays back to back in the committed plan of the chosen rover-cell layout (the newest version of direction rover-cell with status chosen in rover_cell/versions.json), as the scorecard writes it into the layout's scores file: (end of bay 2's bay_out - start of bay 0's tube_in) / 3, kinematic, on assumed speeds and process times. The dashed series is the lower bound no layout beats with that layout's stations and times, computed by rover_cell/bound's cycle_bound from rover_cell/bound/<layout>.json at the same commit; the gap between the two is the time left to win.",
       "series": [
         {"id": "chosen", "name": "chosen layout"},
         {"id": "bound", "name": "lower bound", "dashed": true}
       ],
       "command": ["python3", "kpi/rover_cell.py", "--kpi", "cycle_s"],
-      "paths": ["versions/versions.json", "scores", "rover_cell/bound", "kpi/rover_cell.py"],
+      "paths": ["rover_cell/versions.json", "scores", "rover_cell/bound", "kpi/rover_cell.py"],
       "timeout_s": 300
     },
     {
@@ -23,12 +23,12 @@
       "unit": "1",
       "better": "lower",
       "tier": "P0",
-      "description": "Expected failures a bay of the chosen rover-cell layout, as the scorecard writes it: bay 0's count of each kind of operation in the committed plan times that kind's rate in scores/rates.json, summed. Every rate is an order-of-magnitude judgement (basis ours), so the figure ranks layouts under the same rates and predicts nothing on its own.",
+      "description": "Expected failures a bay of the chosen rover-cell layout, as the scorecard writes it: bay 0's count of each kind of operation in the committed plan times that kind's rate in rover_cell/scores/rates.json, summed. Every rate is an order-of-magnitude judgement (basis ours), so the figure ranks layouts under the same rates and predicts nothing on its own.",
       "series": [
         {"id": "chosen", "name": "chosen layout"}
       ],
       "command": ["python3", "kpi/rover_cell.py", "--kpi", "failures_per_bay"],
-      "paths": ["versions/versions.json", "scores", "kpi/rover_cell.py"],
+      "paths": ["rover_cell/versions.json", "scores", "kpi/rover_cell.py"],
       "timeout_s": 60
     },
     {

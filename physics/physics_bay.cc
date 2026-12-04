@@ -1,6 +1,6 @@
 // The bay's runs in physics, several takes and rail sets of one bay, and
-// the text of a rail set (src/physics_run.h). BayTakes, RunPhysicsTakes and
-// PhysicsBayText moved here from src/physics_run.cc (run 074), which keeps
+// the text of a rail set (physics/physics_run.h). BayTakes, RunPhysicsTakes and
+// PhysicsBayText moved here from physics/physics_run.cc (run 074), which keeps
 // the run itself.
 
 #include <algorithm>
@@ -10,9 +10,9 @@
 #include <string>
 #include <vector>
 
-#include "src/layout_check.h"
-#include "src/physics_record.h"
-#include "src/physics_run.h"
+#include "layout/layout_check.h"
+#include "physics/physics_record.h"
+#include "physics/physics_run.h"
 
 namespace cell::layout {
 namespace {

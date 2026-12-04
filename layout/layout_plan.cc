@@ -1,4 +1,4 @@
-// See src/layout_plan.h: the planning side (MoveWorld and PlanLayout).
+// See layout/layout_plan.h: the planning side (MoveWorld and PlanLayout).
 //
 // PlanLayout works in three stages. It assembles every arm's row of blocks
 // from the checker's steps and poses (one block for each step of the arm:
@@ -7,7 +7,7 @@
 // places the blocks on one clock, one at a time and in a fixed order, so
 // that nothing in the plan depends on the number of threads or on time.
 
-#include "src/layout_plan.h"
+#include "layout/layout_plan.h"
 
 #include <algorithm>
 #include <atomic>
@@ -22,11 +22,11 @@
 #include <thread>
 #include <tuple>
 
-#include "src/layout_bays.h"
-#include "src/layout_plan_stages.h"
-#include "src/layout_stages.h"
-#include "src/portable_random.h"
-#include "src/rrt.h"
+#include "layout/layout_bays.h"
+#include "layout/layout_plan_stages.h"
+#include "layout/layout_stages.h"
+#include "core/portable_random.h"
+#include "arm/rrt.h"
 
 namespace cell::layout {
 
@@ -95,7 +95,7 @@ Built Union(const std::vector<Built>& states) {
   return b;
 }
 
-// modules_while_bolting (src/layout.h, run 130): the latest step of each
+// modules_while_bolting (layout/layout.h, run 130): the latest step of each
 // arm that the take of module m waits for: the bolts of rails m and m + 1
 // (modules_start "after_their_rails"), and, as an arm bolts in its order and
 // each bolt waits for its rail's set, the set of every rail that arm bolts
@@ -224,7 +224,7 @@ namespace {
 
 class Planner {
  public:
-  // Plans bay `bay` of several (src/layout_bays.h) with the checker's
+  // Plans bay `bay` of several (layout/layout_bays.h) with the checker's
   // `report` when one is given, the bay lying on the joint clock as `clock`
   // says.
   Planner(const Layout& layout, const ModelPaths& paths,
@@ -279,7 +279,7 @@ class Planner {
                                         const std::string& held);
   const std::vector<Obstacle>& ArmObstacles(int a, const std::string& tool,
                                             const std::string& held);
-  // Staged work (src/layout_plan_stages.h): when the transfer to stage s
+  // Staged work (layout/layout_plan_stages.h): when the transfer to stage s
   // ends, -1 while a block of an earlier stage is not placed; the leaders'
   // parts of a move of `phase` at `stage`.
   double TransferEnd(int s) const;
@@ -859,7 +859,7 @@ void Planner::PlanOne(MoveJob& job, mjData* d, const std::vector<int>& budgets) 
   job.found = true;
 }
 
-// Staged work (src/layout_plan_stages.h): a move between the holes of module
+// Staged work (layout/layout_plan_stages.h): a move between the holes of module
 // m not found where the next modules may have been set is planned without
 // them; the next module's set then waits for it (Schedule).
 // A narrowable move tries its own world without the staged fourth budget.
@@ -1198,7 +1198,7 @@ bool Planner::Schedule() {
     if (st.kind == "rail_set") rail_set_step[st.index] = st.number;
     if (st.kind == "module_set") module_set_step[st.index] = st.number;
   }
-  // The order of work (src/layout.h, WorkOrder).
+  // The order of work (layout/layout.h, WorkOrder).
   const std::vector<int> module_order = ModuleOrder(layout_);
   const bool after_their_rails = layout_.order.modules_start == "after_their_rails";
   const bool early_pin_tools = layout_.order.pin_tools == "early";
@@ -1232,7 +1232,7 @@ bool Planner::Schedule() {
       const int m = st.index / 4;
       auto it = module_set_step.find(m);
       if (it != module_set_step.end()) needs.push_back({it->second, true});
-      // With swage_after_pins (src/layout.h) a swage needs the module's last
+      // With swage_after_pins (layout/layout.h) a swage needs the module's last
       // pin, whichever arm sets it, not the swage before it.
       const bool after_pins = layout_.swage_after_pins && st.kind == "swage";
       for (int k = b.step_index - 1; k >= 0; --k) {
@@ -1648,7 +1648,7 @@ PlanResult Planner::Run(bool plan, bool verify) {
   }
   f_ = PlanFigures{};
   if (!options_.budgets.empty()) f_.budgets = options_.budgets;
-  // Staged work: a fourth budget (src/layout_plan_stages.h), in the plan's figures.
+  // Staged work: a fourth budget (layout/layout_plan_stages.h), in the plan's figures.
   if (options_.budgets.empty() && layout_.staging) f_.budgets.push_back(kStagedLastBudget);
   f_.clearance_m = report_.clearance_m;
   f_.joint_margin_deg = report_.joint_margin_deg;
@@ -1656,12 +1656,12 @@ PlanResult Planner::Run(bool plan, bool verify) {
     f_.retreat_speed = layout_.retreat_legs->speed;
     f_.retreat_accel = layout_.retreat_legs->accel;
   }
-  if (layout_.approach_legs) {  // src/layout.h: a retreat keeps its own figures.
+  if (layout_.approach_legs) {  // layout/layout.h: a retreat keeps its own figures.
     f_.leg_speed = layout_.approach_legs->speed;
     f_.leg_accel = layout_.approach_legs->accel;
   }
   if (layout_.path_tries) f_.path_tries = *layout_.path_tries;
-  if (layout_.sample_s) f_.sample_s = *layout_.sample_s;  // src/layout.h
+  if (layout_.sample_s) f_.sample_s = *layout_.sample_s;  // layout/layout.h
   for (int a = 0; a < scene_->ArmCount(); ++a) {
     motions_.push_back(MotionOf(*scene_, a, f_));
   }

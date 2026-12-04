@@ -1,0 +1,134 @@
+load("@rules_cc//cc:cc_binary.bzl", "cc_binary")
+load("@rules_cc//cc:cc_library.bzl", "cc_library")
+load("@rules_cc//cc:cc_test.bzl", "cc_test")
+
+# Model files live in models/. A scene includes common.xml and then its parts.
+MODELS_COMMON = ["//models:common.xml"]
+
+# One bay of a real single-axis tracker: a round torque tube section, its
+# rails, its modules and every fastening point (docs/bay-hardware.md). The
+# cell does not load these parts; they stand beside it until a layout takes
+# them.
+BAY_SCENE = "//models:bay_scene.xml"
+
+BAY_SCENE_FILES = MODELS_COMMON + [
+    "//models:bay.xml",
+    BAY_SCENE,
+]
+
+# The document's figures as constants, and the pose of every rail, module
+# and fastening point in the tube's frame. Header only.
+# Include as "bay/bay_hardware.h".
+cc_library(
+    name = "bay_hardware",
+    visibility = [
+        "//layout:__pkg__",
+        "//physics:__pkg__",
+    ],
+    hdrs = ["bay_hardware.h"],
+    deps = ["@eigen"],
+)
+
+# The text of models/bay.xml, computed from the header's constants, and the
+# shapes of its rail and its module one at a time.
+# Include as "bay/bay_model.h".
+cc_library(
+    name = "bay_model",
+    visibility = [
+        "//layout:__pkg__",
+    ],
+    srcs = ["bay_model.cc"],
+    hdrs = ["bay_model.h"],
+    deps = [
+        ":bay_hardware",
+        "@eigen",
+    ],
+)
+
+# Prints models/bay.xml and nothing else. To write the file again:
+#   bazel run --config=opt //bay:gen_bay > models/bay.xml
+cc_binary(
+    name = "gen_bay",
+    srcs = ["gen_bay.cc"],
+    deps = [":bay_model"],
+)
+
+# Fails when the committed models/bay.xml is not what the generator prints,
+# and checks the generator's options on models MuJoCo loads.
+#   bazel test //bay:bay_model_test --test_output=all
+cc_test(
+    name = "bay_model_test",
+    size = "small",
+    srcs = ["bay_model_test.cc"],
+    data = MODELS_COMMON + ["//models:bay.xml"],
+    env = {
+        "BAY_XML": "$(rootpath //models:bay.xml)",
+        "COMMON_XML": "$(rootpath //models:common.xml)",
+    },
+    deps = [
+        ":bay_hardware",
+        ":bay_model",
+        "//core:mj_handles",
+        "@eigen",
+        "@googletest//:gtest_main",
+        "@mujoco",
+    ],
+)
+
+# The model against the header: every site, the counts, the mass, the size,
+# and that no two parts of the assembled bay overlap.
+#   bazel test //bay:bay_hardware_test --test_output=all
+cc_test(
+    name = "bay_hardware_test",
+    size = "small",
+    srcs = ["bay_hardware_test.cc"],
+    data = BAY_SCENE_FILES,
+    env = {"MODEL_PATH": "$(rootpath %s)" % BAY_SCENE},
+    deps = [
+        ":bay_hardware",
+        "//core:mj_handles",
+        "@eigen",
+        "@googletest//:gtest_main",
+        "@mujoco",
+    ],
+)
+
+# The 20 ft flat racks the rover cell stands on, in their working state: the
+# bases alone (docs/bay-hardware.md, "The 20 ft flat racks this project
+# assumes"). Header only. Include as "bay/flat_rack.h".
+cc_library(
+    name = "flat_rack",
+    visibility = [
+        "//layout:__pkg__",
+    ],
+    hdrs = ["flat_rack.h"],
+    deps = ["@eigen"],
+)
+
+# The racks' figures, places and envelopes.
+#   bazel test //bay:flat_rack_test --test_output=all
+cc_test(
+    name = "flat_rack_test",
+    size = "small",
+    srcs = ["flat_rack_test.cc"],
+    deps = [
+        ":flat_rack",
+        "@eigen",
+        "@googletest//:gtest_main",
+    ],
+)
+
+# R8: the locating move on one module in physics (bay/locate_physics_test.cc).
+cc_test(
+    name = "locate_physics_test",
+    size = "medium",
+    srcs = ["locate_physics_test.cc"],
+    deps = [
+        ":bay_hardware",
+        ":bay_model",
+        "//core:mj_handles",
+        "@eigen",
+        "@googletest//:gtest_main",
+        "@mujoco",
+    ],
+)

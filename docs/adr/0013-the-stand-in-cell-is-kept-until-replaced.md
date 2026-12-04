@@ -33,8 +33,8 @@ whole-cycle check there is.
 **Consequences.** The repository holds two families of code, the stand-in and the new
 cell, that hardly meet (ADR 0017), and the stand-in's duplications and long files stay
 until it is deleted. The gate keeps meaning what it meant. The new cell does not get the
-stand-in's code: what carries over is named in the project brief (`src/rrt.h`,
-`src/path_timing.h`, `src/viewer_lib.h`, `src/mj_handles.h`), and what does not is
+stand-in's code: what carries over is named in the project brief (`arm/rrt.h`,
+`arm/path_timing.h`, `viewer/viewer_lib.h`, `core/mj_handles.h`), and what does not is
 `src/pick_place.*`, `src/pallet.*`, `src/conveyor.*`, `src/check_rig.*` and
 `models/cell.xml`.
 

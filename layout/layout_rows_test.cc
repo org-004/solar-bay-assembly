@@ -1,10 +1,10 @@
-// The allowed, port and transport rows (src/layout_rows.h) on the rover
+// The allowed, port and transport rows (layout/layout_rows.h) on the rover
 // layouts: a layout that keeps every limit passes each row, and copies broken
 // in memory, one thing at a time, fail the row that names it. On the two
 // platforms of the rover lane the transport rows are per platform ("rack a",
 // "rack b": envelope and mass) and one for the lane between them.
 
-#include "src/layout_rows.h"
+#include "layout/layout_rows.h"
 
 #include <cstdlib>
 #include <optional>
@@ -13,17 +13,17 @@
 
 #include <gtest/gtest.h>
 
-#include "src/arm_catalog.h"
-#include "src/layout.h"
-#include "src/layout_check.h"
-#include "src/layout_model.h"
+#include "arm/arm_catalog.h"
+#include "layout/layout.h"
+#include "layout/layout_check.h"
+#include "layout/layout_model.h"
 
 namespace cell::layout {
 namespace {
 
 std::string Dir() {
   const char* dir = std::getenv("LAYOUT_DIR");
-  return dir != nullptr ? dir : "layouts";
+  return dir != nullptr ? dir : "rover_cell/layouts";
 }
 
 ModelPaths Paths() { return ModelPaths::FromEnvironment(); }
@@ -203,7 +203,7 @@ TEST(AllowedRows, NoCommittedLayoutFailsForItsArmsMaker) {
   }
 }
 
-// The port rows as the checker makes them (src/layout_check.h, "Stages"):
+// The port rows as the checker makes them (layout/layout_check.h, "Stages"):
 // at the first stage, but the bay's way out from the last, where it leaves.
 std::vector<CheckRow> Ports(const Layout& l) {
   std::vector<CheckRow> rows = PortRows(l, Paths());
@@ -565,7 +565,7 @@ TEST(PortRows, PortsLieOnThePairsOutline) {
   ExpectFails(PortRows(l, Paths()), "frame tubes_in on the outline");
 }
 
-// Two things stowed on one platform (src/layout_stowed.h, run 131).
+// Two things stowed on one platform (layout/layout_stowed.h, run 131).
 TEST(TransportRows, TwoThingsStowedIntoEachOtherFail) {
   // rover_cell_v2_ma2 as committed: its things on each platform stand apart.
   Layout l = Load("rover_cell_v2_ma2");

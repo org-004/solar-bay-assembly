@@ -1,10 +1,10 @@
-// The ways rows with the units measured (src/layout_stage_rows.h).
+// The ways rows with the units measured (layout/layout_stage_rows.h).
 
-#include "src/layout_stage_rows.h"
+#include "layout/layout_stage_rows.h"
 
 #include <set>
 
-#include "src/layout_sweep.h"
+#include "layout/layout_sweep.h"
 
 namespace cell::layout {
 namespace {

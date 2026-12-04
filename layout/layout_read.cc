@@ -1,7 +1,7 @@
-// The readers of a layout's parts and of its fields' types (src/layout_read.h,
-// src/layout.h). src/layout.cc reads the top level and calls these.
+// The readers of a layout's parts and of its fields' types (layout/layout_read.h,
+// layout/layout.h). layout/layout.cc reads the top level and calls these.
 
-#include "src/layout_read.h"
+#include "layout/layout_read.h"
 
 #include <algorithm>
 #include <array>
@@ -14,8 +14,8 @@
 
 #include <nlohmann/json.hpp>
 
-#include "src/arm_catalog.h"
-#include "src/layout.h"
+#include "arm/arm_catalog.h"
+#include "layout/layout.h"
 
 namespace cell::layout {
 
@@ -293,7 +293,7 @@ Approach ReadApproach(const Json& j, const std::string& path) {
   a.kind = String(FIELD(j, path, "kind"));
   if (!IsWorkKind(a.kind)) {
     throw LayoutError(Sub(path, "kind"),
-                      "\"" + a.kind + "\" is not a kind of work of src/layout.h");
+                      "\"" + a.kind + "\" is not a kind of work of layout/layout.h");
   }
   a.approach_frame = Frame(FIELD(j, path, "approach_frame"));
   a.approach_dir = UnitDirection(FIELD(j, path, "approach_dir"));
@@ -416,7 +416,7 @@ ArmUse ReadArm(const Json& j, const std::string& path) {
   a.model = String(FIELD(j, path, "model"));
   if (FindArmModel(a.model) == nullptr) {
     throw LayoutError(Sub(path, "model"),
-                      "no arm \"" + a.model + "\" in src/arm_catalog.h");
+                      "no arm \"" + a.model + "\" in arm/arm_catalog.h");
   }
   a.does = String(FIELD(j, path, "does"));
   a.base_pos = Numbers<3>(FIELD(j, path, "base_pos"));
@@ -533,7 +533,7 @@ Work ReadWork(const Json& j, const std::string& path) {
   w.kind = String(FIELD(j, path, "kind"));
   if (!IsWorkKind(w.kind)) {
     throw LayoutError(Sub(path, "kind"),
-                      "\"" + w.kind + "\" is not a kind of work of src/layout.h");
+                      "\"" + w.kind + "\" is not a kind of work of layout/layout.h");
   }
   w.arm = String(FIELD(j, path, "arm"));
   w.tool = String(FIELD(j, path, "tool"));

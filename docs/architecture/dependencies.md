@@ -75,7 +75,7 @@ count is from `grep -c`.
 | mujoco | the physics engine, C API | 67 (`P4.mujoco`) | no | registry module, then the gate |
 | eigen | vectors and matrices | 78 (`P4.eigen`) | no | registry module |
 | glfw | window and OpenGL context for the viewer | 1 (`P4.glfw`; `viewer_lib`) | tool (viewer, needs a display) | registry module |
-| nlohmann_json | JSON of the layouts (`src/layout.h`) | 4 (`P4.nlohmann_json`) | no | registry module |
+| nlohmann_json | JSON of the layouts (`layout/layout.h`) | 4 (`P4.nlohmann_json`) | no | registry module |
 | googletest | the test framework | 42 (`P4.googletest`) | tests only (`dev_dependency = True`) | registry module |
 | menagerie_ur10e | the stand-in arm, UR10e, with scene | 3 lines of `BUILD.bazel` name it (`grep -c`); go through `UR10E_FILES` (`BUILD.bazel:12`) | no: tests and programs of the stand-in cell | files by hash |
 | kuka_kr210_r2700_2 | the KR 210 R2700-2 meshes and licence; `models/arm.xml` is hand-made | 5 lines name it; go through `ARM_MESH_FILES` (`BUILD.bazel:189`) | no | files by hash |

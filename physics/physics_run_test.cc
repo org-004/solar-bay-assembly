@@ -1,6 +1,6 @@
-// The run in physics of the chosen layout (src/physics_run.h), again: it
+// The run in physics of the chosen layout (physics/physics_run.h), again: it
 // runs, both its steps count by the rule of docs/scorecard.md, and it gives
-// the committed record's figures (physics/<layout>.json) within tolerances,
+// the committed record's figures (rover_cell/physics/<layout>.json) within tolerances,
 // so that a change to the plan, the model or the follower that breaks the
 // run, or moves its figures, is caught. The tolerances are for another
 // platform or compiler, not for a change: MuJoCo's arithmetic may differ in
@@ -16,11 +16,11 @@
 
 #include <gtest/gtest.h>
 
-#include "src/layout.h"
-#include "src/layout_model.h"
-#include "src/layout_plan.h"
-#include "src/physics_record.h"
-#include "src/physics_run.h"
+#include "layout/layout.h"
+#include "layout/layout_model.h"
+#include "layout/layout_plan.h"
+#include "physics/physics_record.h"
+#include "physics/physics_run.h"
 
 namespace cell::layout {
 namespace {
@@ -41,8 +41,8 @@ TEST(PhysicsRun, TheChosenLayoutsModuleIsCarriedAndSetAsRecorded) {
   std::string error;
   const std::optional<std::string> name = ChosenLayout(VersionsPath(), &error);
   ASSERT_TRUE(name.has_value()) << error;
-  const std::string layout_path = Env("LAYOUT_DIR", "layouts") + "/" + *name + ".json";
-  const std::string plan_path = Env("PLAN_DIR", "plans") + "/" + *name + ".json";
+  const std::string layout_path = Env("LAYOUT_DIR", "rover_cell/layouts") + "/" + *name + ".json";
+  const std::string plan_path = Env("PLAN_DIR", "rover_cell/plans") + "/" + *name + ".json";
   const std::optional<Layout> layout = LoadLayout(layout_path, &error);
   ASSERT_TRUE(layout.has_value()) << error;
   const std::optional<Plan> plan = PlanFromJson(ReadText(plan_path), &error);
@@ -62,7 +62,7 @@ TEST(PhysicsRun, TheChosenLayoutsModuleIsCarriedAndSetAsRecorded) {
   }
   EXPECT_TRUE(CheckPhysicsRecord(r.record, *plan, Sha256OfFile(plan_path)).empty());
 
-  const std::string record_path = Env("PHYSICS_DIR", "physics") + "/" + *name + ".json";
+  const std::string record_path = Env("PHYSICS_DIR", "rover_cell/physics") + "/" + *name + ".json";
   const std::string text = ReadText(record_path);
   if (text.empty()) {
     GTEST_SKIP() << record_path << " is not committed yet";
@@ -103,13 +103,13 @@ TEST(PhysicsRun, TheChosenLayoutsModuleIsCarriedAndSetAsRecorded) {
 // The chosen layout's first rail set (run 074): the rail is carried at the
 // gripper, let go on the tube and comes to rest there, it counts by the
 // rail gate, and its figures are the committed record's once one is
-// committed (physics/ holds none since the retired v25's).
+// committed (rover_cell/physics/ holds none since the retired v25's).
 TEST(PhysicsRun, TheChosenLayoutsFirstRailIsCarriedAndSetAsRecorded) {
   std::string error;
   const std::optional<std::string> name = ChosenLayout(VersionsPath(), &error);
   ASSERT_TRUE(name.has_value()) << error;
-  const std::string layout_path = Env("LAYOUT_DIR", "layouts") + "/" + *name + ".json";
-  const std::string plan_path = Env("PLAN_DIR", "plans") + "/" + *name + ".json";
+  const std::string layout_path = Env("LAYOUT_DIR", "rover_cell/layouts") + "/" + *name + ".json";
+  const std::string plan_path = Env("PLAN_DIR", "rover_cell/plans") + "/" + *name + ".json";
   const std::optional<Layout> layout = LoadLayout(layout_path, &error);
   ASSERT_TRUE(layout.has_value()) << error;
   const std::optional<Plan> plan = PlanFromJson(ReadText(plan_path), &error);
@@ -130,7 +130,7 @@ TEST(PhysicsRun, TheChosenLayoutsFirstRailIsCarriedAndSetAsRecorded) {
   EXPECT_TRUE(run.step.counted);
   EXPECT_TRUE(CheckPhysicsRecord(r.record, *plan, Sha256OfFile(plan_path)).empty());
 
-  const std::string record_path = Env("PHYSICS_DIR", "physics") + "/" + *name + ".json";
+  const std::string record_path = Env("PHYSICS_DIR", "rover_cell/physics") + "/" + *name + ".json";
   const std::string text = ReadText(record_path);
   if (text.empty()) {
     GTEST_SKIP() << record_path << " is not committed yet";

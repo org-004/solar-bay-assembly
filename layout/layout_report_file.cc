@@ -1,6 +1,6 @@
-// A checker's report as a file: see src/layout_report_file.h.
+// A checker's report as a file: see layout/layout_report_file.h.
 
-#include "src/layout_report_file.h"
+#include "layout/layout_report_file.h"
 
 #include <array>
 #include <cmath>
@@ -294,7 +294,7 @@ bool HasOnePosturePerModule(const Layout& layout) {
 
 std::string ReportDir() {
   const char* dir = std::getenv("CHECK_REPORT_DIR");
-  return dir != nullptr ? dir : "check_reports";
+  return dir != nullptr ? dir : "layout/check_reports";
 }
 
 }  // namespace cell::layout

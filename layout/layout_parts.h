@@ -1,21 +1,21 @@
-// The parts of a layout, as data: the structs that src/layout.h's Layout is
+// The parts of a layout, as data: the structs that layout/layout.h's Layout is
 // made of, from a Box to an Approach. Each mirrors one object of a layout
 // file field for field, and a field's name in the file is the member's name;
-// src/layout.h's opening comment gives the form, the frame and the units, and
-// src/layout_read.cc reads each part (src/layout_read.h).
+// layout/layout.h's opening comment gives the form, the frame and the units, and
+// layout/layout_read.cc reads each part (layout/layout_read.h).
 //
-// They are in a header of their own only so that src/layout.h stays within
+// They are in a header of their own only so that layout/layout.h stays within
 // the size the architecture's rules allow (tools/architecture/deps.json,
-// "size"). Include src/layout.h, not this header: it includes this one.
+// "size"). Include layout/layout.h, not this header: it includes this one.
 //
 // Where a new field goes. A field of one of these parts is declared in its
-// struct here and read in its reader in src/layout_read.cc. A new top-level
-// field of a layout is declared in Layout in src/layout.h and read in
-// ReadLayout in src/layout.cc, beside the other optional fields of the flat
+// struct here and read in its reader in layout/layout_read.cc. A new top-level
+// field of a layout is declared in Layout in layout/layout.h and read in
+// ReadLayout in layout/layout.cc, beside the other optional fields of the flat
 // rack (the list of allowed keys is in ReadLayout's call of Fields).
 
-#ifndef SRC_LAYOUT_PARTS_H_
-#define SRC_LAYOUT_PARTS_H_
+#ifndef LAYOUT_LAYOUT_PARTS_H_
+#define LAYOUT_LAYOUT_PARTS_H_
 
 #include <array>
 #include <map>
@@ -27,7 +27,7 @@ namespace cell::layout {
 
 using Vec3 = std::array<double, 3>;
 
-// On base "rover_lane" only (src/layout_rover.h, "The lane floor"): a thing
+// On base "rover_lane" only (layout/layout_rover.h, "The lane floor"): a thing
 // that stands on the lane's floor while the cell works, not on a platform.
 // It travels on the platform its "rack" names, moved there by
 // transit_shift_m (a translation of every box, base, beam and pick point);
@@ -164,7 +164,7 @@ struct Track {
 
 struct ArmUse {
   std::string name;            // Unique in the layout; prefixes its names in the model.
-  std::string model;           // A key of src/arm_catalog.h.
+  std::string model;           // A key of arm/arm_catalog.h.
   std::string does;
   Vec3 base_pos{};             // The arm's base frame at s = 0.
   Vec3 base_rpy_deg{};         // Roll, pitch, yaw of the base frame.
@@ -184,7 +184,7 @@ struct ArmUse {
   std::string rack;            // "a" or "b" on two_flat_racks, else "".
   // "one_posture_per_module" (optional, false when absent): the checker
   // gives all of this arm's holes of a module (locate, pin, swage) poses of
-  // one pose family, chosen together (src/layout_check.h, "One posture per
+  // one pose family, chosen together (layout/layout_check.h, "One posture per
   // module"). Only layouts with approach rules use it.
   bool one_posture_per_module = false;
   std::optional<LaneFloor> lane_floor;  // On base "rover_lane" only.
@@ -313,4 +313,4 @@ struct Approach {
 
 }  // namespace cell::layout
 
-#endif  // SRC_LAYOUT_PARTS_H_
+#endif  // LAYOUT_LAYOUT_PARTS_H_

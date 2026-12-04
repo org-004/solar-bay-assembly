@@ -5,8 +5,8 @@
 // each pointer in a std::unique_ptr makes that automatic. When the handle goes
 // out of scope, on any path out of a function, the matching delete runs.
 
-#ifndef SRC_MJ_HANDLES_H_
-#define SRC_MJ_HANDLES_H_
+#ifndef CORE_MJ_HANDLES_H_
+#define CORE_MJ_HANDLES_H_
 
 #include <memory>
 #include <string>
@@ -46,4 +46,4 @@ inline DataPtr MakeData(const mjModel& model) {
 
 }  // namespace cell
 
-#endif  // SRC_MJ_HANDLES_H_
+#endif  // CORE_MJ_HANDLES_H_

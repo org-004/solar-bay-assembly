@@ -1,7 +1,7 @@
 // Checks joint moves: every joint stays within its own limits, all joints
 // finish together exactly on the goal, and the slowest joint sets the pace.
 //
-//   bazel test //:joint_move_test
+//   bazel test //core:joint_move_test
 
 #include <cmath>
 #include <optional>
@@ -9,7 +9,7 @@
 #include <Eigen/Core>
 #include <gtest/gtest.h>
 
-#include "src/joint_move.h"
+#include "core/joint_move.h"
 
 namespace {
 

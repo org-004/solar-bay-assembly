@@ -40,7 +40,7 @@ or Bazel dep.
 | File | What |
 |---|---|
 | `interfaces/rover_envelope.json` | The rover's envelope: width, length, height, ground clearance, mass, payload, speeds, tube axis height range, rotation range, end height difference, axial travel, grip, alignment error; (run 105) inner clear width, track, the field's acceleration, the cell floor's speed and acceleration; (run 145) wheelbase, steering lock, turning radius, the cradles' side-shift range, the masts' positions along the bay, the pile-free span. Each field has a unit, a value and its basis; `status` is `"set"`. The form, since run 145 the rover beneath the modules (run 140's machine), is in `form`, the last change in `set`, the record it replaced in `replaces`. |
-| `interfaces/rover_envelope_105_portal.json` | Run 105's straddle portal, form (b'), as run 105 set it, `status` `"superseded"` (run 145; `superseded` says by what and why). Kept, figures unchanged and readable, for the work landed on the portal: the portal cells (`layouts/rover_cell_v2*.json`, `rover_cell_v3.json`) read their figures here (`src/layout_rover.h`, `RoverEnvelopePath`), and field placement's model of runs 104-127 is the portal's. Nothing new is built on it; it goes when no landed work reads it. |
+| `interfaces/rover_envelope_105_portal.json` | Run 105's straddle portal, form (b'), as run 105 set it, `status` `"superseded"` (run 145; `superseded` says by what and why). Kept, figures unchanged and readable, for the work landed on the portal: the portal cells (`rover_cell/layouts/rover_cell_v2*.json`, `rover_cell_v3.json`) read their figures here (`layout/layout_rover.h`, `RoverEnvelopePath`), and field placement's model of runs 104-127 is the portal's. Nothing new is built on it; it goes when no landed work reads it. |
 | `interfaces/rover_envelope.h` | Its reader, `cell::interfaces::RoverEnvelope`: hands out a figure only when the document's status is `"set"` (or `"superseded"`, a replaced record) and the value is a number, and throws `NotSet` otherwise. |
 | `interfaces/rover_envelope_test.cc` | The committed envelope is set, has every field with its unit, a value for each but the three left open, each of run 145's fields with run 140's figure, figures that hold together; the portal's record is superseded and still hands out its figures; and the reader refuses what is not set. |
 
@@ -90,7 +90,7 @@ top 1.19 m under the rails at axis 1.85 m), and the axis range 0.912-2.262 m sti
 cell's 1.85 m; the masts' positions, the cradles' side-shift and the grip force as fields.
 Loses: the portal cells `rover_cell_v2`, `rover_cell_v2_ma2`, `rover_cell_v2_ma2_follow`,
 `rover_cell_v2_ma2_pin3`, `rover_cell_v3` and `rover_cell_v4` (run 130) are on the superseded form: they read the portal's
-figures from `interfaces/rover_envelope_105_portal.json` (`src/layout_rover.cc`,
+figures from `interfaces/rover_envelope_105_portal.json` (`layout/layout_rover.cc`,
 `RoverEnvelopePath`; `BUILD.bazel`, `LAYOUT_FILES` and the check reports) and check exactly as
 before (run 145 printed every layout's check and `cycle_s` before and after: identical).
 `rover_cell_first` and `rover_cell_v1` carry run 088's provisional body in the layout and read no
@@ -133,7 +133,7 @@ in `interfaces/rover_envelope.json`; the comparison and the sketch in
 `docs/rover-envelope.md`.
 
 **Why.** The rover is shared and no program could compute with it. Run 105 compared
-three forms against the rover cell as landed (`layouts/rover_cell_first.json`, run 093):
+three forms against the rover cell as landed (`rover_cell/layouts/rover_cell_first.json`, run 093):
 none fits its 1.5 m lane. The portal with crossbeams over the bay (run 100's
 recommendation) blocks the module arm over modules 3 and 7; a side-transfer rover of track
 2.0 m keeps the cell's lane narrower (2.6 m) but its wheels push the pin arms out of
@@ -146,7 +146,7 @@ nothing over the bay; with the lane at 3.8 m and the arms placed as
 width, the axis range that holds its 1.85 m, the floor's 3.0 m/s and 2.0 m/s²; 093 used
 0.5 m/s and 0.5 m/s², provisional); nothing over the bay while it is built; no body under
 the tube, so the pin arms' reach is no longer limited by a body's height. Loses:
-`layouts/rover_cell_first.json` no longer describes the shared rover (its figures are run
+`rover_cell/layouts/rover_cell_first.json` no longer describes the shared rover (its figures are run
 088's, marked provisional, and nothing reads the envelope from it, so it still passes).
 The repair, queued for rover-cell: a layout for the portal, with the lane 1.5 to 3.8 m;
 the pin arms and the strap-bolt arm on the lane floor inside the portal, the pin arms 1.20 m

@@ -1,4 +1,4 @@
-// A layout's retreat_legs (src/layout.h, run 036): the figures of a leg that
+// A layout's retreat_legs (layout/layout.h, run 036): the figures of a leg that
 // leaves contact into free air. With the field a retreat is timed at its
 // figures and an approach keeps leg_speed and leg_accel; the plan file names
 // them and the verifier holds a plan to the layout's. Without it everything
@@ -18,13 +18,13 @@
 #include <gtest/gtest.h>
 #include <nlohmann/json.hpp>
 
-#include "src/layout.h"
-#include "src/layout_check.h"
-#include "src/layout_model.h"
-#include "src/layout_plan.h"
-#include "src/layout_plan_stages.h"
-#include "src/layout_report_file.h"
-#include "src/layout_scene.h"
+#include "layout/layout.h"
+#include "layout/layout_check.h"
+#include "layout/layout_model.h"
+#include "layout/layout_plan.h"
+#include "layout/layout_plan_stages.h"
+#include "layout/layout_report_file.h"
+#include "layout/layout_scene.h"
 
 namespace cell::layout {
 namespace {
@@ -42,7 +42,7 @@ std::string ReadFile(const std::string& path) {
 }
 
 std::string LayoutPath(const std::string& name) {
-  return Env("LAYOUT_DIR", "layouts") + "/" + name + ".json";
+  return Env("LAYOUT_DIR", "rover_cell/layouts") + "/" + name + ".json";
 }
 
 // The layout `name` with its retreat_legs replaced by `legs` (null: none),
@@ -147,7 +147,7 @@ TEST(RetreatLegs, ARetreatRunsAtItsFiguresAndAnApproachAtTheLegs) {
 TEST(RetreatLegs, ThePlanFileNamesThemOnlyWhenTheyDiffer) {
   // A committed plan without the figures reads them as the legs' and is
   // written again byte for byte.
-  const std::string text = ReadFile(Env("PLAN_DIR", "plans") + "/" + kV1 + ".json");
+  const std::string text = ReadFile(Env("PLAN_DIR", "rover_cell/plans") + "/" + kV1 + ".json");
   std::string error;
   std::optional<Plan> p = PlanFromJson(text, &error);
   ASSERT_TRUE(p.has_value()) << error;
@@ -187,7 +187,7 @@ TEST(RetreatLegs, TheVerifierHoldsThePlanToTheLayout) {
   const std::optional<Layout> l = LoadLayout(LayoutPath(kV1), &error);
   ASSERT_TRUE(l.has_value()) << error;
   const std::optional<Plan> plan =
-      PlanFromJson(ReadFile(Env("PLAN_DIR", "plans") + "/" + kV1 + ".json"), &error);
+      PlanFromJson(ReadFile(Env("PLAN_DIR", "rover_cell/plans") + "/" + kV1 + ".json"), &error);
   ASSERT_TRUE(plan.has_value()) << error;
   const std::string sha = Sha256OfFile(LayoutPath(kV1));
   VerifyOptions quick;
@@ -226,7 +226,7 @@ TEST(RetreatLegs, TheVerifierHoldsThePlanToTheLayout) {
   }
 }
 
-// approach_legs (src/layout.h, run 118): read within retreat_legs' bounds,
+// approach_legs (layout/layout.h, run 118): read within retreat_legs' bounds,
 // and the verifier holds the plan's leg figures to it.
 TEST(ApproachLegs, TheFieldIsReadBoundedAndHeldByTheVerifier) {
   std::string error;
@@ -255,7 +255,7 @@ TEST(ApproachLegs, TheFieldIsReadBoundedAndHeldByTheVerifier) {
   EXPECT_FALSE(with(nlohmann::json{{"speed", 0.5}, {"accel", 3.0}}).has_value());
 
   const std::optional<Plan> plan =
-      PlanFromJson(ReadFile(Env("PLAN_DIR", "plans") + "/" + kV1 + ".json"), &error);
+      PlanFromJson(ReadFile(Env("PLAN_DIR", "rover_cell/plans") + "/" + kV1 + ".json"), &error);
   ASSERT_TRUE(plan.has_value()) << error;
   const std::string sha = Sha256OfFile(LayoutPath(kV1));
   VerifyOptions quick;

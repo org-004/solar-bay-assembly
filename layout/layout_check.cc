@@ -1,6 +1,6 @@
-// The checks on a layout. See src/layout_check.h.
+// The checks on a layout. See layout/layout_check.h.
 
-#include "src/layout_check.h"
+#include "layout/layout_check.h"
 
 #include <algorithm>
 #include <array>
@@ -26,17 +26,17 @@
 #include <Eigen/Geometry>
 #include <mujoco/mujoco.h>
 
-#include "src/arm_catalog.h"
-#include "src/bay_hardware.h"
-#include "src/flat_rack.h"
-#include "src/layout_rover.h"
-#include "src/layout_rover_rows.h"
-#include "src/layout_rows.h"
-#include "src/layout_scene.h"
-#include "src/layout_stage_rows.h"
-#include "src/layout_stages.h"
-#include "src/mj_handles.h"
-#include "src/portable_random.h"
+#include "arm/arm_catalog.h"
+#include "bay/bay_hardware.h"
+#include "bay/flat_rack.h"
+#include "layout/layout_rover.h"
+#include "layout/layout_rover_rows.h"
+#include "layout/layout_rows.h"
+#include "layout/layout_scene.h"
+#include "layout/layout_stage_rows.h"
+#include "layout/layout_stages.h"
+#include "core/mj_handles.h"
+#include "core/portable_random.h"
 
 namespace cell::layout {
 namespace {
@@ -1725,7 +1725,7 @@ std::vector<CheckRow> Checker::HoldRows() {
                          static_cast<int>(L_.holder.grips.size()))));
   const int pin = L_.holder.angle_pin_hold;
   if (OnRoverLane(L_)) {
-    // The rover locks the roll at one of its cradles (src/layout_rover.h).
+    // The rover locks the roll at one of its cradles (layout/layout_rover.h).
     bool grip = false;
     for (const Grip& g : L_.holder.grips) grip = grip || g.hold == pin;
     rows.push_back(Row("hold", "angle pin", "", "", pin, "", 0.0, grip,
@@ -1830,7 +1830,7 @@ std::vector<CheckRow> Checker::WaysRows() {
   // last.
   const StageScope* st = opt_.stage ? &*opt_.stage : nullptr;
   const double c = opt_.clearance_m, step = opt_.sweep_step_m;
-  if (OnRoverLane(L_)) {  // The rover's moves (src/layout_rover_rows.h).
+  if (OnRoverLane(L_)) {  // The rover's moves (layout/layout_rover_rows.h).
     rows = RoverWaysRows(*scene_, d, L_, st, StageEnd(), c, step);
     mj_kinematics(&m, d);
     return rows;
@@ -2164,10 +2164,10 @@ std::vector<CheckRow> Checker::TimeRows(std::vector<BayStep>* steps,
     }
     piece(&module_pieces, kind, 4 * m + i, unit, false, what, part);
   };
-  // In the layout's order of modules (src/layout.h, WorkOrder): the k-th
+  // In the layout's order of modules (layout/layout.h, WorkOrder): the k-th
   // take is pallet module k, set as bay module order[k]; the time model's
   // unit is the place k in that order.
-  // In staged work the order is the stage's (src/layout_stages.h) and the
+  // In staged work the order is the stage's (layout/layout_stages.h) and the
   // unit the place among the stage's modules.
   const std::vector<int> order = ModuleOrder(L_);
   struct Borrowed {
@@ -2175,7 +2175,7 @@ std::vector<CheckRow> Checker::TimeRows(std::vector<BayStep>* steps,
     int m, unit, i;
     std::string what, part;
   };
-  std::vector<Borrowed> borrowed;  // borrowed_last (src/layout.h).
+  std::vector<Borrowed> borrowed;  // borrowed_last (layout/layout.h).
   std::vector<int> takes_here;
   for (int k = 0; k < M; ++k) {
     if (st == nullptr || Has(st->modules, order[k])) takes_here.push_back(k);
@@ -2228,7 +2228,7 @@ std::vector<CheckRow> Checker::TimeRows(std::vector<BayStep>* steps,
         now[ai].magazines.clear();
       }
     }
-    // With borrowed_last (src/layout.h) a hole step of an arm other than
+    // With borrowed_last (layout/layout.h) a hole step of an arm other than
     // the one that locates module m (borrowed work) waits in `borrowed`
     // and is done after the module loop, so each arm does its own modules
     // first and then its borrowed steps in the order of their modules' sets.
@@ -2886,7 +2886,7 @@ std::string TimeModelText() {
 
 CheckReport CheckAtOnePlace(const Layout& layout, const ModelPaths& paths,
                             const CheckOptions& options) {
-  // The stages run side by side (src/layout_stages.cc): models are loaded
+  // The stages run side by side (layout/layout_stages.cc): models are loaded
   // one at a time.
   static std::mutex loading;
   CheckReport report;
@@ -2987,7 +2987,7 @@ bool StateAt(const Layout& layout, const ModelPaths& paths,
 }
 
 // ------------------------------------------------- PairQuery's kinematics
-// (src/layout_scene.h). Here, because they read poses out of an mjData the
+// (layout/layout_scene.h). Here, because they read poses out of an mjData the
 // planner poses itself, as the checker does.
 
 // mj_kinematics1's work for body i (MuJoCo 4.0.0,

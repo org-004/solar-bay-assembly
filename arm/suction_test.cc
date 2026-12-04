@@ -1,7 +1,7 @@
 // Checks the suction grip on the test bench, models/suction_scene.xml: the
 // tool rides on a carriage of slides and hinges instead of the arm.
 //
-//   bazel test //:suction_test
+//   bazel test //arm:suction_test
 //
 // A grip must be refused, with the right reason, when the tool is not on the
 // glass; must pick the module the tool is on and no other; must hold the
@@ -29,9 +29,9 @@
 #include <gtest/gtest.h>
 #include <mujoco/mujoco.h>
 
-#include "src/joint_move.h"
-#include "src/mj_handles.h"
-#include "src/suction.h"
+#include "core/joint_move.h"
+#include "core/mj_handles.h"
+#include "arm/suction.h"
 
 namespace {
 

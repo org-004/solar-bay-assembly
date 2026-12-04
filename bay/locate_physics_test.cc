@@ -7,7 +7,7 @@
 // placements the gate accepts, the worst of R6 among them.
 //
 // The scene, made as text here:
-//   - the tube and the two rails of one module from src/bay_model.h's
+//   - the tube and the two rails of one module from bay/bay_model.h's
 //     emitters, at the bay's spacing (rails 1.144 m apart), fixed to the
 //     world. Their geoms are drawn and carry no contacts: the emitted rail
 //     top is a solid sheet without slots.
@@ -58,9 +58,9 @@
 #include <gtest/gtest.h>
 #include <mujoco/mujoco.h>
 
-#include "src/bay_hardware.h"
-#include "src/bay_model.h"
-#include "src/mj_handles.h"
+#include "bay/bay_hardware.h"
+#include "bay/bay_model.h"
+#include "core/mj_handles.h"
 
 namespace {
 

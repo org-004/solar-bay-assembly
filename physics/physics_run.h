@@ -1,19 +1,19 @@
 // One module's cycle of a layout's committed plan, run in physics.
 //
-// The plan (src/layout_plan.h) is kinematic: every pose of every arm at every
+// The plan (layout/layout_plan.h) is kinematic: every pose of every arm at every
 // instant, checked for clearance, but never driven. PhysicsRun drives the
 // module arm of one module's take and set through the plan's own timing in
 // MuJoCo, with its real masses and position servos, and measures how closely
 // it follows and how near it comes to everything else.
 //
-// The model. LoadLayoutModel in the physics state (src/layout_model.h,
+// The model. LoadLayoutModel in the physics state (layout/layout_model.h,
 // Physics): the module arm keeps models/arm.xml's six position servos, its
 // track gets a servo, and the module it is about to take is a free body of
 // 32.4 kg, held on its pallet by a weld until the grip. The bay is built as
 // the plan has it when the take starts (rails, and the modules set before,
 // as far as the builder's contiguous count draws them; they only show).
 // Only the carried module touches anything: its geoms against the two rails
-// it is set on, with the contact settings of tests/locate_physics_test.cc
+// it is set on, with the contact settings of bay/locate_physics_test.cc
 // scaled to this timestep (solref twice the timestep's four, solimp 0.95 0.99
 // 0.0005, elliptic cones, friction kLocateFriction). Nothing else is given
 // contacts: what the plan keeps 15 mm apart is measured below, not left to
@@ -39,7 +39,7 @@
 //     is given the track's planned acceleration (SetCarrier), which is where
 //     most of joint 1's torque comes from;
 //   - at the end of the take's work segment the pallet's weld is switched
-//     off and Suction::Grip (src/suction.h) binds the module at its pose as
+//     off and Suction::Grip (arm/suction.h) binds the module at its pose as
 //     found; at the end of the set's work segment Suction::Release lets it
 //     go, as the plan's own rule says things change (at the END of a work
 //     segment);
@@ -59,7 +59,7 @@
 //   - the least distance in physics between the module arm with its
 //     carriage, tool and held part and everything else (the bay as built,
 //     the base, the pallets, the stocks, the items and every other arm), as
-//     the verifier measures it: InstantDistances of src/layout_plan.h on the
+//     the verifier measures it: InstantDistances of layout/layout_plan.h on the
 //     checker's own model (capsules turned into cylinders), with the arm at
 //     its measured joints and track, and the module's geoms moved to where
 //     the physics has the module, held or set. The same function over the
@@ -75,8 +75,8 @@
 // The same run gives the same output on one machine, byte for byte: one
 // thread, fixed steps, no clock.
 
-#ifndef SRC_PHYSICS_RUN_H_
-#define SRC_PHYSICS_RUN_H_
+#ifndef PHYSICS_PHYSICS_RUN_H_
+#define PHYSICS_PHYSICS_RUN_H_
 
 #include <array>
 #include <memory>
@@ -86,10 +86,10 @@
 
 #include <mujoco/mujoco.h>
 
-#include "src/layout.h"
-#include "src/layout_model.h"
-#include "src/layout_plan.h"
-#include "src/physics_record.h"
+#include "layout/layout.h"
+#include "layout/layout_model.h"
+#include "layout/layout_plan.h"
+#include "physics/physics_record.h"
 
 namespace cell::layout {
 
@@ -181,7 +181,7 @@ class PhysicsRun {
   std::unique_ptr<Impl> impl_;
 };
 
-// The whole run, as //:run_physics does it, and its record.
+// The whole run, as //physics:run_physics does it, and its record.
 // layout_sha256 and plan_sha256 are those of the files, for the record.
 PhysicsResult RunPhysics(const Layout& layout, const Plan& plan,
                          const ModelPaths& paths, const PhysicsOptions& options,
@@ -190,7 +190,7 @@ PhysicsResult RunPhysics(const Layout& layout, const Plan& plan,
 
 // The figures as text, the same for the same result.
 std::string PhysicsText(const PhysicsResult& result);
-// The same for a rail set (src/physics_bay.cc).
+// The same for a rail set (physics/physics_bay.cc).
 std::string PhysicsRailText(const PhysicsResult& result);
 
 // The module_take indices of the bay (the checker's steps: bay 0 of the
@@ -203,8 +203,8 @@ std::vector<int> BayRails(const Layout& layout, const ModelPaths& paths, std::st
 
 // Several takes of one bay, each run as RunPhysics runs it (from the plan's
 // state at the take's start, on its own), then the rail sets of `rails`
-// the same way, and their records joined as one (src/physics_record.h,
-// JoinPhysicsRecords) whose command is `command`. src/physics_bay.cc.
+// the same way, and their records joined as one (physics/physics_record.h,
+// JoinPhysicsRecords) whose command is `command`. physics/physics_bay.cc.
 struct PhysicsBayResult {
   bool ok = false;
   std::string error;
@@ -225,4 +225,4 @@ std::string PhysicsBayText(const PhysicsBayResult& result);
 
 }  // namespace cell::layout
 
-#endif  // SRC_PHYSICS_RUN_H_
+#endif  // PHYSICS_PHYSICS_RUN_H_

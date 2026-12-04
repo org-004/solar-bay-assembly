@@ -1,4 +1,4 @@
-# 0023 Scorecards live in scores/, versions in one registry, and pages are written from both
+# 0023 Scorecards live in rover_cell/scores/, versions in one registry, and pages are written from both
 
 Status: accepted
 Date: 2026-11-26
@@ -7,23 +7,23 @@ Decided by: spec 017 (a scorecard for every layout and a browsable history of th
 **Context.** The owner steers the cell by ranked measures: cycle time and expected
 failures per bay first, then part count and placement error, then the mass in transit and
 the tolerated error of the infed parts. Before spec 017 these figures were scattered or
-absent: cycle time was a field of a plan (`plans/*.json`, `bay_planned_s`), the mass was
+absent: cycle time was a field of a plan (`rover_cell/plans/*.json`, `bay_planned_s`), the mass was
 one row of `check_layout` held against another limit, and nothing computed part count or
 expected failures. The owner also asked for "some kind of versioning for the different
 layouts & their corresponding motion plan" and for a page for each research direction.
 A layout is already a file named for itself (ADR 0009), and a plan is a 770 kB file that
 names its layout's sha256.
 
-**Decision.** `//:score_layout` (`src/score_layout.cc` over `src/scorecard.h`) prints a
+**Decision.** `//layout:score_layout` (`layout/score_layout.cc` over `layout/scorecard.h`) prints a
 layout's scorecard. Each measure has its rank, its direction and how it is known, and the
 gates come after. Every figure that the checker or the planner computes is read from
 their code: `CheckLayout`, `VerifyPlan`, and `TransportMassParts` of
-`src/layout_rows.h`. The committed scorecard of every layout with a committed plan is
-`scores/<name>.json`, which holds the sha256 of the layout, the plan and
-`scores/rates.json`. `//:scorecard_test` fails when a committed scorecard is not what
+`layout/layout_rows.h`. The committed scorecard of every layout with a committed plan is
+`rover_cell/scores/<name>.json`, which holds the sha256 of the layout, the plan and
+`rover_cell/scores/rates.json`. `//layout:scorecard_test` fails when a committed scorecard is not what
 the program computes now. Versions are entries of one registry,
-`versions/versions.json`, oldest first. A version names its layout and plan by path and
-sha256 and does not copy them, and `//:versions_test` fails when a registered file
+`rover_cell/versions.json`, oldest first. A version names its layout and plan by path and
+sha256 and does not copy them, and `//layout:versions_test` fails when a registered file
 changes. A later change to the chosen layout or its plan therefore adds a layout file and
 a version, with `tools/evolution/add.sh`. `tools/evolution/pages.py` writes the pages of
 the directions (`docs/directions/`), their charts and the README's results from the
@@ -54,8 +54,8 @@ The three new tests raise `P4.googletest` from 42 to 45, as every new test does.
 The pages' entry of `generated` in `tools/architecture/deps.json` is excused from a Bazel test
 because `ci.sh` compares them, so `P8.no_test` goes from 6 to 7.
 
-**Check.** `bazel test --config=opt //:scorecard_test //:versions_test
-//:score_layout_test` and `python3 tools/evolution/pages.py check`. `tools/architecture/programs.txt` captures `score_layout`
+**Check.** `bazel test --config=opt //layout:scorecard_test //layout:versions_test
+//layout:score_layout_test` and `python3 tools/evolution/pages.py check`. `tools/architecture/programs.txt` captures `score_layout`
 for each committed plan and for `--all`, and the `generated` entries of
 `tools/architecture/deps.json` name each generator and its test (P8).
 

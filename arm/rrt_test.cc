@@ -1,4 +1,4 @@
-// Checks the planner of src/rrt.h on the toy worlds of src/rrt_worlds.h,
+// Checks the planner of arm/rrt.h on the toy worlds of arm/rrt_worlds.h,
 // where the right answer is known: paths are found and are free when
 // checked far more finely than the planner checks them; every failure is
 // reported with its own reason, promptly; the 6-joint world shaped like the
@@ -7,8 +7,8 @@
 // of the hand-worked shortest path; the same seed repeats the same path;
 // and bisection rejects a colliding edge in fewer queries than marching.
 //
-//   bazel test //:rrt_test
-//   bazel test --config=opt //:rrt_test --test_output=all   (the numbers)
+//   bazel test //arm:rrt_test
+//   bazel test --config=opt //arm:rrt_test --test_output=all   (the numbers)
 
 #include <algorithm>
 #include <chrono>
@@ -25,8 +25,8 @@
 #include <Eigen/Core>
 #include <gtest/gtest.h>
 
-#include "src/rrt.h"
-#include "src/rrt_worlds.h"
+#include "arm/rrt.h"
+#include "arm/rrt_worlds.h"
 
 namespace {
 

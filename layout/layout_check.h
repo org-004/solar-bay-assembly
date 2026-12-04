@@ -1,15 +1,15 @@
 // The checks on a layout.
 //
-// CheckLayout takes a layout (src/layout.h), builds its model
-// (src/layout_model.h) and checks one whole bay. It returns one row for each
+// CheckLayout takes a layout (layout/layout.h), builds its model
+// (layout/layout_model.h) and checks one whole bay. It returns one row for each
 // check with the figure and whether it passes, the steps of building one
 // bay with their times, and the poses it solved (SolvedPoint).
-// //:check_layout prints them and exits non-zero when a row fails;
+// //layout:check_layout prints them and exits non-zero when a row fails;
 // CheckOptions::checks (--checks a,b,c) makes only the kinds asked for, and
 // the report passes by them alone. The kinds of check, the `check` of a row,
 // in the order of the output (CheckKinds):
 //
-//   transport  the rows of src/layout_rows.h in their place;
+//   transport  the rows of layout/layout_rows.h in their place;
 //   hold       the holder grips only stretches the document allows, not the
 //              two ends alone, and is built for the moment the document asks;
 //   load       what each arm carries, tool and part, is within its payload;
@@ -26,15 +26,15 @@
 //              the arms' moves; it has no limit: its rows pass when every
 //              step has a pose;
 //   allowed, port
-//              the rows of src/layout_rows.h, which need no pose;
+//              the rows of layout/layout_rows.h, which need no pose;
 //   approach   every work point is come to and left along its kind's rule
 //              (below);
 //   gap        two flat racks only: reach, clearance, approach and ways
 //              again with rack "b" at the ends of its tolerance (below).
-// Kind "rover", base "rover_lane": src/layout_rover_rows.h.
+// Kind "rover", base "rover_lane": layout/layout_rover_rows.h.
 //
 // What moves, what is there at a step, what touches by design and what is
-// near by design are defined in src/layout_scene.h, once, for the checker
+// near by design are defined in layout/layout_scene.h, once, for the checker
 // and for every program that plans motion in a layout; so are the bay as
 // built at each work point and the one distance function (LeastDistance,
 // mj_geomDistance after a bounding-box test, capped at 1 m: a figure of
@@ -42,7 +42,7 @@
 // model once in the `everything` state through LayoutScene. The other arms stand at their
 // wait poses with their first tools.
 //
-// The work points, in the bay's frame of src/bay_hardware.h moved by the
+// The work points, in the bay's frame of bay/bay_hardware.h moved by the
 // layout's "tube" (BayPoint), with the tool's working point at the point and
 // its z axis along the direction given (WorkPoints):
 //   rail_set k     the centre of rail k's top face; z down; x along the
@@ -56,8 +56,8 @@
 //                  approach are the same;
 //   module_set m   the centre of module m's glass top; z down; x along X,
 //                  either sign;
-//   module_take j  over all pallets in order (src/layout.h, Pallets): module
-//                  j's place on its pallet (src/layout.h defines the
+//   module_take j  over all pallets in order (layout/layout.h, Pallets): module
+//                  j's place on its pallet (layout/layout.h defines the
 //                  pallet's frame): standing "on_long_edge", the centre of
 //                  its glass face, which faces the pallet's -y, the tool's z
 //                  along the pallet's +y (level, onto the glass); lying
@@ -74,10 +74,10 @@
 // (FindWork(layout, kind, index)).
 //
 // The margins. clearance_m and joint_margin_deg are the larger of
-// CheckOptions' and the layout's "margins"; //:check_layout prints the
+// CheckOptions' and the layout's "margins"; //layout:check_layout prints the
 // values used as a # line.
 // A joint is kept joint_margin_deg inside each end of the datasheet's range
-// of src/arm_catalog.h (and inside the model's own range where that is
+// of arm/arm_catalog.h (and inside the model's own range where that is
 // tighter); a reach row's figure is the least distance, in degrees, of any
 // joint from its datasheet limit, and the row names the joint. A pose is
 // reached when the working point is within 0.1 mm of the point and the
@@ -89,7 +89,7 @@
 // The inverse kinematics is the checker's own: damped least squares over
 // the arm's six joints with the carriage held at one track value, from the
 // arm's previous solution, then its wait pose, then ik_seeds seeds drawn
-// once from a fixed generator (src/portable_random.h), so every platform
+// once from a fixed generator (core/portable_random.h), so every platform
 // finds the same poses. Each joint is clamped into its range at every step.
 // The track value is the layout's stop for the kind (one for every point or
 // one per point of the kind, by the kind's point number); without one it is
@@ -124,7 +124,7 @@
 // one does; if none passes, the first clear one, else the reached one with
 // the most clearance. The tool-change pose is chosen the same way from the
 // wait pose, over its seeds and spins, the first clear one winning.
-// CheckReport::postures, and //:check_layout as "# posture <arm>: largest
+// CheckReport::postures, and //layout:check_layout as "# posture <arm>: largest
 // change <s> s between <a> and <b>; <n> changes above 2.0 s", give for each
 // arm of a flat rack layout the largest such distance between two
 // consecutive poses in step order (its wait pose first and last, its
@@ -175,7 +175,7 @@
 // worse of its two cylinders).
 //
 // The ways. What moves along each way and what is there are
-// src/layout_scene.h's (WayMoving, WayObstacles; the carriers left out are
+// layout/layout_scene.h's (WayMoving, WayObstacles; the carriers left out are
 // WayCarriers): the tube alone along tube_in.path and the finished bay
 // along bay_out.path, sampled every sweep_step_m or less along each
 // segment, by moving the geoms' world positions in the model's data (exact
@@ -215,7 +215,7 @@
 // usual tolerances and inside the joint margin, and no joint may turn by
 // more than 10 degrees from one sample to the next (the arm stays on the
 // work pose's branch, which is checked, not assumed). What is there and what
-// moves on each leg is src/layout_scene.h's (Leg): on the approach of a take
+// moves on each leg is layout/layout_scene.h's (Leg): on the approach of a take
 // nothing is held and the tool is near the part it is about to take; on the
 // retreat of a set nothing is held and the part lies in the bay, the tool
 // near it; otherwise the work point's own part, Builts and pairs. Every
@@ -245,7 +245,7 @@
 // The order of the steps of one bay (BaySteps): tube in, clamp; the rails
 // and their bolts in the layout's rail_order (take rail k, set rail k, then
 // the bolts, or each rail's bolt after it); then for each module m, in the
-// layout's order of modules (src/layout.h, ModuleOrder; 0 .. 8 without
+// layout's order of modules (layout/layout.h, ModuleOrder; 0 .. 8 without
 // one), the k-th of them: take pallet module k and set it as module m, then
 // locate and pin its four holes in bay::kLocateOrder and swage them in
 // bay::kSwageOrder; release, bay out,
@@ -272,7 +272,7 @@
 // points: rail_take, rail_set, strap_bolt k of its rails; module_set m of its
 // modules and module_take k of each, k its place in the staged order (the
 // stages in order, each one's modules in the layout's order;
-// src/layout_stages.h); locate, pin, swage 4m+i of its modules; pins_take i
+// layout/layout_stages.h); locate, pin, swage 4m+i of its modules; pins_take i
 // at the stage of the arm's first hole in that order (an arm with no hole:
 // the first module's stage); the other pallets' takes (k >= 9) at the last
 // stage. The bay at a point is the plain rule's in the staged order with
@@ -304,7 +304,7 @@
 // way's carriers (a transfer: both ways') within clearance_m of the tube in
 // its place or at an end of the path, near it by design, counted only below
 // zero, against the tube alone; at rest, only the jaws and head of the unit
-// that pins the angle at the stage (src/layout_stage_rows.h). Time: each
+// that pins the angle at the stage (layout/layout_stage_rows.h). Time: each
 // stage by the model with its own rails and modules as units (tube in, clamp at the first;
 // release, bay out at the last; the arms back to wait at the end of each),
 // rows "stage <name>: bay", "stage <name>: busy <arm>"; then "bay", their
@@ -330,8 +330,8 @@
 // largest drop of a distance's and of a joint margin's figure (row, nominal
 // -> variant). Errors of these runs are added to CheckReport::error.
 
-#ifndef SRC_LAYOUT_CHECK_H_
-#define SRC_LAYOUT_CHECK_H_
+#ifndef LAYOUT_LAYOUT_CHECK_H_
+#define LAYOUT_LAYOUT_CHECK_H_
 
 #include <array>
 #include <map>
@@ -342,9 +342,9 @@
 
 #include <Eigen/Core>
 
-#include "src/layout.h"
-#include "src/layout_model.h"
-#include "src/layout_scene.h"
+#include "layout/layout.h"
+#include "layout/layout_model.h"
+#include "layout/layout_scene.h"
 
 namespace cell::layout {
 
@@ -370,7 +370,7 @@ struct BayStep {
   std::string from;
   std::string to;
   double time_s = 0.0;
-  // The work kind of src/layout.h for a working step, else one of
+  // The work kind of layout/layout.h for a working step, else one of
   // "tube_in", "clamp", "tool_change", "to_wait", "release", "bay_out",
   // "transfer" (staged work: the tube moved to the next stage).
   std::string kind;
@@ -383,7 +383,7 @@ struct BayStep {
 };
 
 // One stage of staged work as the checker checks it (see the opening
-// comment, "Stages"; src/layout_stages.h makes it from the layout's staging).
+// comment, "Stages"; layout/layout_stages.h makes it from the layout's staging).
 struct StageScope {
   std::string name;
   bool first = true;  // The tube comes in before it: tube in, clamp.
@@ -412,7 +412,7 @@ struct CheckOptions {
   // empty: all of them. Reach, clearance, time and approach all need the
   // poses; asking for any of them solves the poses of the work kinds below.
   std::vector<std::string> checks;
-  // Which kinds of work (src/layout.h's WorkKinds) the reach, clearance and
+  // Which kinds of work (layout/layout.h's WorkKinds) the reach, clearance and
   // approach checks look at; empty: all. The time check needs all of them
   // and is left out when this is not empty.
   std::vector<std::string> work_kinds;
@@ -436,7 +436,7 @@ struct SolvedPoint {
   std::string arm;            // The arm the layout gives the point.
   std::string tool;
   // The part held on each leg and at the work pose: "module", "rail",
-  // "pin magazine" or "" (src/layout_scene.h, Leg).
+  // "pin magazine" or "" (layout/layout_scene.h, Leg).
   std::string held_approach;
   std::string held_work;
   std::string held_retreat;
@@ -514,7 +514,7 @@ CheckReport CheckLayout(const Layout& layout, const ModelPaths& paths,
 // The state of the cell with an arm at one of its work points, for a
 // picture: the bay as built up to that point, the tool on the flange, the
 // part in it, the arm at the pose the reach check found. `kind` is a kind of
-// work of src/layout.h and `index` the point's number. Returns false and
+// work of layout/layout.h and `index` the point's number. Returns false and
 // sets *error when the point is not reached.
 bool StateAt(const Layout& layout, const ModelPaths& paths,
              const std::string& kind, int index, LayoutState* state,
@@ -582,4 +582,4 @@ std::string TimeModelText();
 
 }  // namespace cell::layout
 
-#endif  // SRC_LAYOUT_CHECK_H_
+#endif  // LAYOUT_LAYOUT_CHECK_H_

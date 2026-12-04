@@ -9,7 +9,7 @@
 // (run 140's machine), leaving three null with the reason in each field's
 // "basis". The portal's record stays readable as
 // interfaces/rover_envelope_105_portal.json, status "superseded", for the
-// work landed on it (the portal cells, src/layout_rover.h).
+// work landed on it (the portal cells, layout/layout_rover.h).
 //
 // This reader hands out a figure only when it is set: the document's status
 // is "set" (or "superseded": a replaced record keeps the figures it was set

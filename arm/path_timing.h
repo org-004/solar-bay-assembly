@@ -122,16 +122,16 @@
 //
 // Units are radians and seconds, as in JointMove.
 
-#ifndef SRC_PATH_TIMING_H_
-#define SRC_PATH_TIMING_H_
+#ifndef ARM_PATH_TIMING_H_
+#define ARM_PATH_TIMING_H_
 
 #include <optional>
 #include <vector>
 
 #include <Eigen/Core>
 
-#include "src/joint_move.h"
-#include "src/profile.h"
+#include "core/joint_move.h"
+#include "core/profile.h"
 
 namespace cell {
 
@@ -159,7 +159,7 @@ struct PathTimingOptions {
   // default 0.002 rad is at most 15 mm anywhere on the arm or module, which
   // leaves 5 mm of a 20 mm margin for the rest. It is a worst case: all
   // joints' contributions would have to line up at the farthest point. On
-  // 0.3 m tool-tip lines solved every centimetre (tests/path_follow_test.cc)
+  // 0.3 m tool-tip lines solved every centimetre (arm/path_follow_test.cc)
   // the tip strayed 0.5 to 0.6 mm from the line at the default, and 0.05 to
   // 0.07 mm at 0.0002 rad, which is about what the waypoints' own straight
   // joint moves stray.
@@ -247,4 +247,4 @@ class Trajectory {
 
 }  // namespace cell
 
-#endif  // SRC_PATH_TIMING_H_
+#endif  // ARM_PATH_TIMING_H_

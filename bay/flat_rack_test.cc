@@ -1,8 +1,8 @@
-// Checks the 20 ft flat racks the rover cell stands on (src/flat_rack.h,
+// Checks the 20 ft flat racks the rover cell stands on (bay/flat_rack.h,
 // fr::twenty): their figures, places and envelopes, without a model file:
-// src/layout_model.cc draws them.
+// layout/layout_model.cc draws them.
 //
-//   bazel test //:flat_rack_test --test_output=all
+//   bazel test //bay:flat_rack_test --test_output=all
 
 #include <string>
 #include <vector>
@@ -10,7 +10,7 @@
 #include <Eigen/Core>
 #include <gtest/gtest.h>
 
-#include "src/flat_rack.h"
+#include "bay/flat_rack.h"
 
 namespace {
 

@@ -1,17 +1,17 @@
 // Checks the arm following blended trajectories (ArmFollower::MoveAlong and
-// Follow, src/path_timing.h) in the arm's own scene: through several
+// Follow, arm/path_timing.h) in the arm's own scene: through several
 // waypoints in one motion, with and without a module at the tool, within the
 // same speed, acceleration, torque and tracking bounds as
-// tests/arm_follower_test.cc, and clearly quicker than stopping at every
+// arm/arm_follower_test.cc, and clearly quicker than stopping at every
 // waypoint; and a straight tool-tip line solved every centimetre, run as one
 // motion, against stopping at every centimetre.
 //
-//   bazel test //:path_follow_test
+//   bazel test //arm:path_follow_test
 //
 // The scene's path comes from the MODEL_PATH environment variable, which
 // BUILD.bazel sets for this test (models/arm_scene.xml). Every test starts
 // from the keyframe arm_home. To see the measured numbers:
-//   bazel test //:path_follow_test --test_output=all
+//   bazel test //arm:path_follow_test --test_output=all
 
 #include <algorithm>
 #include <cmath>
@@ -27,11 +27,11 @@
 #include <gtest/gtest.h>
 #include <mujoco/mujoco.h>
 
-#include "src/arm.h"
-#include "src/arm_follower.h"
-#include "src/ik.h"
-#include "src/mj_handles.h"
-#include "src/path_timing.h"
+#include "arm/arm.h"
+#include "arm/arm_follower.h"
+#include "arm/ik.h"
+#include "core/mj_handles.h"
+#include "arm/path_timing.h"
 
 namespace {
 
@@ -57,7 +57,7 @@ constexpr double kModuleMass = 30.0;
 // Where the cups meet the glass, along the tool's +Z (models/tool.xml).
 constexpr double kTipOut = 0.30;
 
-// The same bounds as tests/arm_follower_test.cc: measured speeds and
+// The same bounds as arm/arm_follower_test.cc: measured speeds and
 // accelerations may pass the limits by this fraction, the tracking error
 // stays under this while moving, and torques under this fraction of their
 // limits at the default speed.
@@ -79,7 +79,7 @@ const std::vector<VectorXd> kSweep = {
     kHome + VectorXd{{2.70, 0.20, 0.10, 0.75, -0.45, 1.00}},
 };
 
-// The same as tests/arm_follower_test.cc: with `module` true, a module is
+// The same as arm/arm_follower_test.cc: with `module` true, a module is
 // fixed to the tool as if held, a body with no joint, a child of the tool
 // body, so the arm's inertia and gravity include it.
 cell::ModelPtr LoadScene(bool module, std::string* error) {
@@ -138,7 +138,7 @@ double DistanceToSegment(const Vector3d& p, const Vector3d& a,
   return (p - (a + s * ab)).norm();
 }
 
-// What a stretch of simulation saw, as in tests/arm_follower_test.cc.
+// What a stretch of simulation saw, as in arm/arm_follower_test.cc.
 // Peaks are of magnitudes; speed, acceleration and torque are fractions of
 // each joint's limit.
 struct Watch {
@@ -195,7 +195,7 @@ class PathFollowTest : public ::testing::Test {
     const VectorXd q = Angles();
     const VectorXd v = Speeds();
     // The acceleration over the step, from the change of speed (MuJoCo's
-    // qacc overstates it; see tests/arm_follower_test.cc).
+    // qacc overstates it; see arm/arm_follower_test.cc).
     const VectorXd a = (v - before) / model_->opt.timestep;
     watch.speed = watch.speed.cwiseMax(
         v.cwiseAbs().cwiseQuotient(arm_.limits.velocity));
@@ -242,7 +242,7 @@ class PathFollowTest : public ::testing::Test {
     ASSERT_TRUE(follower.Done(*data_));
   }
 
-  // Checks a run against the bounds of tests/arm_follower_test.cc at
+  // Checks a run against the bounds of arm/arm_follower_test.cc at
   // `speed`, and that it ended on `goal`.
   void ExpectWithinBounds(const Watch& watch, const ArmFollower& follower,
                           const VectorXd& goal, double speed) {

@@ -12,7 +12,7 @@ number comes from a run"). Agents that restructure code change what it does more
 than their tests notice ([S32] of `docs/architecture/research.md`), and the known cure
 before restructuring is to pin what the code does now, right or wrong, and compare
 ([S15], [S17]). Two things stand in the way here: several programs print wall-clock
-times, and the planner's draws differ between platforms (`src/rrt.cc:442`), so a
+times, and the planner's draws differ between platforms (`arm/rrt.cc:442`), so a
 comparison holds on one machine only.
 
 **Decision.** For a refactoring, behavior is what `docs/architecture/behavior.md`

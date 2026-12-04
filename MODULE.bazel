@@ -18,7 +18,7 @@ bazel_dep(name = "eigen", version = "5.0.1.bcr.2")
 # Window and OpenGL context for the viewer.
 bazel_dep(name = "glfw", version = "3.4.0.bcr.4")
 
-# JSON for the layouts of the cell (layouts/*.json, src/layout.h).
+# JSON for the layouts of the cell (rover_cell/layouts/*.json, layout/layout.h).
 bazel_dep(name = "nlohmann_json", version = "3.12.0.bcr.2")
 
 # Test framework. Only this repository's tests need it.
@@ -63,7 +63,7 @@ menagerie_model(
 )
 
 # The arm of the cell: KUKA KR 210 R2700-2, and two smaller KUKA arms a layout
-# may use in its place (src/arm_catalog.h): KR 10 R1100-2 (KR AGILUS) and
+# may use in its place (arm/arm_catalog.h): KR 10 R1100-2 (KR AGILUS) and
 # KR 20 R1810-2 (KR CYBERTECH). Only their meshes and the vendor's license are
 # downloaded; the models are models/arm.xml, models/kr10_r1100_2.xml and
 # models/kr20_r1810_2.xml, converted by hand from the vendor's URDF at this

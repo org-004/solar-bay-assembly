@@ -1,4 +1,4 @@
-// The portal and the lane floor of base "rover_lane" (src/layout_rover.h,
+// The portal and the lane floor of base "rover_lane" (layout/layout_rover.h,
 // "The portal" and "The lane floor"; run 115) on the committed
 // rover_cell_v2: the portal's figures are the envelope's, read from
 // interfaces/rover_envelope_105_portal.json (run 105's portal, superseded by
@@ -21,11 +21,11 @@
 #include <gtest/gtest.h>
 
 #include "interfaces/rover_envelope.h"
-#include "src/bay_hardware.h"
-#include "src/layout.h"
-#include "src/layout_check.h"
-#include "src/layout_model.h"
-#include "src/layout_rover.h"
+#include "bay/bay_hardware.h"
+#include "layout/layout.h"
+#include "layout/layout_check.h"
+#include "layout/layout_model.h"
+#include "layout/layout_rover.h"
 
 namespace cell::layout {
 namespace {
@@ -34,7 +34,7 @@ const char* kPortal = "rover_cell_v2";
 
 std::string Dir() {
   const char* dir = std::getenv("LAYOUT_DIR");
-  return dir != nullptr ? dir : "layouts";
+  return dir != nullptr ? dir : "rover_cell/layouts";
 }
 
 Layout Load() {

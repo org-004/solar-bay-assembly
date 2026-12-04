@@ -1,0 +1,193 @@
+load("@rules_cc//cc:cc_binary.bzl", "cc_binary")
+load("@rules_cc//cc:cc_library.bzl", "cc_library")
+load("@rules_cc//cc:cc_test.bzl", "cc_test")
+
+# The arm used until the KUKA model exists: MuJoCo Menagerie's UR10e, fetched
+# as the external repository @menagerie_ur10e (declared in MODULE.bazel).
+# ur10e.xml refers to the mesh files in assets/ by relative path, so the
+# meshes have to travel with it.
+UR10E = "@menagerie_ur10e//:ur10e.xml"
+
+# Listing UR10E by itself as well lets $(rootpath ...) below name that one file.
+UR10E_FILES = [
+    UR10E,
+    "@menagerie_ur10e//:ur10e",
+]
+
+# Model files live in models/. A scene includes common.xml and then its parts.
+MODELS_COMMON = ["//models:common.xml"]
+
+# A layout of the new cell as data (rover_cell/layouts/*.json, layout/layout.h), the arms
+# it may use (arm/arm_catalog.h), and the MuJoCo model made from a layout
+# (layout/layout_model.h). docs/layout.md explains the layouts.
+# The registry of versions travels with the layouts: which layout is chosen
+# is read there (layout/layout.h, ChosenLayout), not in a layout file.
+# A portal rover reads its figures from run 105's portal envelope, superseded
+# by run 145 and kept for the portal cells (layout/layout_rover.h).
+LAYOUT_FILES = ["//rover_cell:layout_files"] + [
+    "//rover_cell:versions.json",
+    "//interfaces:rover_envelope_105_portal.json",
+]
+
+PLAN_FILES = ["//rover_cell:plan_files"]
+
+SCORE_FILES = ["//rover_cell:score_files"]
+
+PHYSICS_FILES = ["//rover_cell:physics_files"]
+
+# What a layout's model is built from at run time: the
+# common settings, the three KUKA arms with their meshes, and Menagerie's UR10e.
+LAYOUT_MODEL_FILES = MODELS_COMMON + [
+    "//models:arm.xml",
+    "//models:kr10_r1100_2.xml",
+    "//models:kr20_r1810_2.xml",
+    "//models:kuka_kr10_r1100_2_meshes",
+    "//models:kuka_kr20_r1810_2_meshes",
+    "//models:arm_meshes",
+] + UR10E_FILES
+
+# What every program that builds a layout's model is started with.
+LAYOUT_ENV = {
+    "LAYOUT_DIR": "rover_cell/layouts",
+    "MODELS_DIR": "models",
+    "VERSIONS_JSON": "rover_cell/versions.json",
+    "UR10E_XML": "$(rootpath %s)" % UR10E,
+}
+
+# The layouts with "one_posture_per_module": their checker reports take 125
+# to 180 s each (run 039, R1), so each is made once per layout and checker
+# build by a check_report rule (bazel/check_report.bzl), whose action's inputs
+# are the layout's file, the model files and check_layout alone; the disk and
+# remote caches keep it across commits that change neither. The tests that
+# need them take CHECK_REPORT_FILES as data and read them
+# (layout/layout_report_file.h). A layout with the field and no rule here fails
+# CheckReportFile.EveryOnePostureLayoutHasItsFile.
+ONE_POSTURE_LAYOUTS = [
+    "rover_cell_v1",
+    "rover_cell_v2",
+    "rover_cell_v2_ma2",
+    "rover_cell_v3",
+    "rover_cell_v2_ma2_follow",
+    "rover_cell_v2_ma2_pin3",
+    "rover_cell_v4",
+    "rover_cell_v4_m8",
+    "rover_cell_v4_m10",
+]
+
+CHECK_REPORT_FILES = ["//layout:check_report_" + n for n in ONE_POSTURE_LAYOUTS]
+
+CHECK_REPORT_ENV = {"CHECK_REPORT_DIR": "layout/check_reports"}
+
+# One module's cycle of a layout's committed plan, run in physics: the
+# module arm on its servos along the plan's own timing, the grip and the
+# release, and the figures (physics/physics_run.h).
+cc_library(
+    name = "physics_run",
+    visibility = [
+        "//layout:__pkg__",
+    ],
+    srcs = [
+        "physics_bay.cc",
+        "physics_frames.cc",
+        "physics_run.cc",
+        "physics_text.cc",
+    ],
+    hdrs = [
+        "physics_frames.h",
+        "physics_run.h",
+    ],
+    deps = [
+        "//arm:arm",
+        "//arm:arm_follower",
+        "//bay:bay_hardware",
+        "//layout:layout",
+        "//layout:layout_check",
+        "//layout:layout_model",
+        "//layout:layout_plan",
+        "//core:mj_handles",
+        ":physics_record",
+        "//arm:suction",
+        "@eigen",
+        "@mujoco",
+    ],
+)
+
+# Runs it and prints the figures, or writes rover_cell/physics/<name>.json.
+#   bazel run --config=opt //physics:run_physics
+#   bazel run --config=opt //physics:run_physics -- flat_rack_3_pin_arms_ordered --write
+# --bay 0 (or --take given more than once) runs every take of bay 0 and writes
+# them as one record.
+cc_binary(
+    name = "run_physics",
+    srcs = ["run_physics.cc"],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES,
+    env = LAYOUT_ENV | {"PLAN_DIR": "rover_cell/plans"},
+    deps = [
+        "//layout:layout",
+        "//layout:layout_model",
+        "//layout:layout_plan",
+        ":physics_record",
+        ":physics_run",
+    ],
+)
+
+# The run again, against the committed record (R8 of run 019).
+#   bazel test --config=opt //physics:physics_run_test --test_output=all
+cc_test(
+    name = "physics_run_test",
+    size = "medium",
+    srcs = ["physics_run_test.cc"],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + PHYSICS_FILES,
+    env = LAYOUT_ENV | {
+        "PLAN_DIR": "rover_cell/plans",
+        "PHYSICS_DIR": "rover_cell/physics",
+    },
+    deps = [
+        "//layout:layout",
+        "//layout:layout_model",
+        "//layout:layout_plan",
+        ":physics_record",
+        ":physics_run",
+        "@googletest//:gtest_main",
+    ],
+)
+
+# The committed record of a run in physics, rover_cell/physics/<layout>.json, and the
+# rule by which its steps count (physics/physics_record.h).
+cc_library(
+    name = "physics_record",
+    visibility = [
+        "//layout:__pkg__",
+    ],
+    srcs = ["physics_record.cc"],
+    hdrs = ["physics_record.h"],
+    deps = [
+        "//bay:bay_hardware",
+        "//layout:layout_plan",
+        "@nlohmann_json//:json",
+    ],
+)
+
+# The record's text, the rule, what is checked against a plan, the card's
+# physics_share with and without a record, and every committed record.
+#   bazel test --config=opt //physics:physics_record_test
+# Size large: 125 s on the engineer's machine (run 022), about 229 s on CI at 1.84x, more than two thirds of medium's 300 s.
+cc_test(
+    name = "physics_record_test",
+    size = "large",
+    srcs = ["physics_record_test.cc"],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + SCORE_FILES + PHYSICS_FILES + CHECK_REPORT_FILES,
+    env = LAYOUT_ENV | CHECK_REPORT_ENV | {
+        "PLAN_DIR": "rover_cell/plans",
+        "SCORES_DIR": "rover_cell/scores",
+        "PHYSICS_DIR": "rover_cell/physics",
+    },
+    deps = [
+        "//layout:layout",
+        "//layout:layout_model",
+        "//layout:layout_plan",
+        ":physics_record",
+        "//layout:scorecard",
+        "@googletest//:gtest_main",
+    ],
+)

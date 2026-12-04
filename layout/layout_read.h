@@ -1,20 +1,20 @@
-// The readers that src/layout.cc and src/layout_read.cc share: the checks of
+// The readers that layout/layout.cc and layout/layout_read.cc share: the checks of
 // a field's type (Fields, Number, Integer, Bool, String, Array), the paths of
 // fields ("arms[1].track.beam"), the error they throw, and the readers of a
 // layout's parts (a pallet, an arm, a port, ...). They are behind
-// LoadLayout of src/layout.h and are not for use elsewhere: a caller loads a
+// LoadLayout of layout/layout.h and are not for use elsewhere: a caller loads a
 // layout with LoadLayout.
 //
 // Every reader takes the JSON value and its path in the file and throws a
 // LayoutError("<path>", "<what is wrong>") on a fault; LoadLayout turns it
 // into "<file>: <path>: <what is wrong>". The readers are in two files only so
 // that neither grows past the size the architecture's rules allow
-// (tools/architecture/deps.json, "size"): src/layout.cc reads the top level
-// (ReadLayout, where a new top-level field is read), src/layout_read.cc the
-// parts (where a new field of a part of src/layout_parts.h is read).
+// (tools/architecture/deps.json, "size"): layout/layout.cc reads the top level
+// (ReadLayout, where a new top-level field is read), layout/layout_read.cc the
+// parts (where a new field of a part of layout/layout_parts.h is read).
 
-#ifndef SRC_LAYOUT_READ_H_
-#define SRC_LAYOUT_READ_H_
+#ifndef LAYOUT_LAYOUT_READ_H_
+#define LAYOUT_LAYOUT_READ_H_
 
 #include <cstddef>
 #include <initializer_list>
@@ -25,7 +25,7 @@
 
 #include <nlohmann/json.hpp>
 
-#include "src/layout.h"
+#include "layout/layout.h"
 
 namespace cell::layout {
 
@@ -35,7 +35,7 @@ struct LayoutError : std::runtime_error {
       : std::runtime_error(field + ": " + what) {}
 };
 
-// The top level's "bay_modules" (src/layout.h): bay::kModuleCount without
+// The top level's "bay_modules" (layout/layout.h): bay::kModuleCount without
 // it; an integer outside bay::kMinModuleCount..kMaxModuleCount throws.
 int BayModulesOf(const nlohmann::json& top);
 
@@ -73,7 +73,7 @@ void Unique(const std::vector<T>& items, const std::string& path,
   }
 }
 
-// The readers of the parts of src/layout_parts.h, each of one object.
+// The readers of the parts of layout/layout_parts.h, each of one object.
 Margins ReadMargins(const nlohmann::json& j, const std::string& path);
 Port ReadPort(const nlohmann::json& j, const std::string& path);
 Approach ReadApproach(const nlohmann::json& j, const std::string& path);
@@ -99,4 +99,4 @@ void CheckHandsOver(const Layout& l, const std::string& h,
 
 }  // namespace cell::layout
 
-#endif  // SRC_LAYOUT_READ_H_
+#endif  // LAYOUT_LAYOUT_READ_H_

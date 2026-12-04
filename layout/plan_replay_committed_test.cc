@@ -1,14 +1,14 @@
 // The committed plan of the chosen layout, verified whole without planning
 // anything (R20), broken and tampered with in ways the verifier must find,
-// and, once it is a plan of several bays (src/layout_bays.h), doctored
-// between its bays. The tests fail until plans/<chosen>.json exists for a
+// and, once it is a plan of several bays (layout/layout_bays.h), doctored
+// between its bays. The tests fail until rover_cell/plans/<chosen>.json exists for a
 // chosen layout of the rover cell: passing only with a real plan is what they
-// are for. The chosen layout is the one versions/versions.json names
-// (src/layout.h, ChosenLayout). The tests of the bays are skipped while the
+// are for. The chosen layout is the one rover_cell/versions.json names
+// (layout/layout.h, ChosenLayout). The tests of the bays are skipped while the
 // committed plan has one bay. The replay's pieces are
-// tests/plan_replay_test.cc's. The checker's report the verifier needs is
+// layout/plan_replay_test.cc's. The checker's report the verifier needs is
 // read once from the file the layout's check_report rule in BUILD.bazel made
-// (src/layout_report_file.h, run 039), as VerifyPlan would compute it; only
+// (layout/layout_report_file.h, run 039), as VerifyPlan would compute it; only
 // the plan made for another version of the layout goes to VerifyPlan itself.
 
 #include <algorithm>
@@ -22,24 +22,24 @@
 
 #include <gtest/gtest.h>
 
-#include "src/layout.h"
-#include "src/layout_check.h"
-#include "src/layout_model.h"
-#include "src/layout_plan.h"
-#include "src/layout_plan_stages.h"
-#include "src/layout_report_file.h"
+#include "layout/layout.h"
+#include "layout/layout_check.h"
+#include "layout/layout_model.h"
+#include "layout/layout_plan.h"
+#include "layout/layout_plan_stages.h"
+#include "layout/layout_report_file.h"
 
 namespace cell::layout {
 namespace {
 
 std::string LayoutDir() {
   const char* dir = std::getenv("LAYOUT_DIR");
-  return dir != nullptr ? dir : "layouts";
+  return dir != nullptr ? dir : "rover_cell/layouts";
 }
 
 std::string PlanDir() {
   const char* dir = std::getenv("PLAN_DIR");
-  return dir != nullptr ? dir : "plans";
+  return dir != nullptr ? dir : "rover_cell/plans";
 }
 
 std::string ReadFile(const std::string& path) {

@@ -1,11 +1,11 @@
-// The checker's report as a file (src/layout_report_file.h, run 039): the
+// The checker's report as a file (layout/layout_report_file.h, run 039): the
 // report of one one-posture layout, as its check_report rule in
 // BUILD.bazel wrote it, read back equals the one CheckLayout computes here,
 // field by field, every field of CheckReport (the verifier's and the
 // scorecard's among them); a report of another version of the layout, or of
 // another layout, is refused, not used; and every layout with
 // one_posture_per_module has its file. Compiled into
-// //:plan_replay_staged_test, whose data has the files (a cc_test of its own
+// //layout:plan_replay_staged_test, whose data has the files (a cc_test of its own
 // would add targets that list googletest).
 
 #include <array>
@@ -20,11 +20,11 @@
 
 #include <gtest/gtest.h>
 
-#include "src/layout.h"
-#include "src/layout_check.h"
-#include "src/layout_model.h"
-#include "src/layout_plan.h"
-#include "src/layout_report_file.h"
+#include "layout/layout.h"
+#include "layout/layout_check.h"
+#include "layout/layout_model.h"
+#include "layout/layout_plan.h"
+#include "layout/layout_report_file.h"
 
 namespace cell::layout {
 namespace {
@@ -35,7 +35,7 @@ constexpr char kSmallest[] = "rover_cell_v1";
 
 std::string LayoutDir() {
   const char* dir = std::getenv("LAYOUT_DIR");
-  return dir != nullptr ? dir : "layouts";
+  return dir != nullptr ? dir : "rover_cell/layouts";
 }
 
 std::string ReadText(const std::string& path) {

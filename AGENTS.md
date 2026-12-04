@@ -12,7 +12,7 @@ machine: it keeps Bazel to three cores and leaves the gate out. Without the limi
 suites at once ran a machine out of memory.
 
 - While iterating, only your piece's tests:
-  `bazel test --config=opt --config=agent //:cell_test //:ik_test`
+  `bazel test --config=opt --config=agent //:cell_test //arm:ik_test`
 - Once, when the piece is done, everything but the gate:
   `bazel test --config=opt --config=agent //...`
 - Once, alone on the machine, before code lands on `main`, the gate as well
@@ -102,7 +102,7 @@ gate adds about 4 on four cores.
 - **The same on every platform.** Development machines and CI are 64-bit ARM (ADR 0022);
   a result must still not depend on the machine or on a library's version.
   A bound that rests on particular random scenes takes its draws from
-  `src/portable_random.h`, one draw per statement. Do not bound a wall-clock time in a
+  `core/portable_random.h`, one draw per statement. Do not bound a wall-clock time in a
   test; bound a count.
 - **A number comes from a run.** A figure in the README, a report or a commit message
   is reproduced with `run_cell` or a `print_*` program at that commit, not copied from
@@ -110,8 +110,8 @@ gate adds about 4 on four cores.
   updates it there; the README's results come from `tools/evolution/pages.py`.
 - **Layouts and versions.** A change to the chosen layout or its plan adds a new layout
   file and a version with `tools/evolution/add.sh`; a registered version does not change
-  (`//:versions_test`). A change that should move a measure quotes
-  `bazel run --config=opt //:score_layout -- <name>` before and after in its report; the
+  (`//layout:versions_test`). A change that should move a measure quotes
+  `bazel run --config=opt //layout:score_layout -- <name>` before and after in its report; the
   measures are defined in `docs/scorecard.md`.
 - **Commits.** `Area: what changed`, then bullets in plain, complete sentences. No
   attribution line.
@@ -142,28 +142,28 @@ Each header opens with a long comment that explains the piece (240 of the 1,173 
 | Whole pallets and the gate | `src/trial_runner.h`, `tests/gate_test.cc`, `docs/gate.md` |
 | Pallet camera to module pose | `src/depth_camera.h`, `src/module_finder.h`, `src/rectangle_fit.h`, `src/plane_fit.h` |
 | Check camera to grip offset | `src/held_module_finder.h`, `src/check_placement.h`, `src/check_rig.h` |
-| Planning | `src/motion_planner.h` (`PlanArmMove`, `PlanScene`), `src/collision.h`, `src/rrt.h`, `src/path_timing.h` |
+| Planning | `src/motion_planner.h` (`PlanArmMove`, `PlanScene`), `src/collision.h`, `arm/rrt.h`, `arm/path_timing.h` |
 | OMPL as the planner's second search | `src/ompl_search.h`, switched by `MotionPlanOptions::search` and `--planner ompl` on `run_cell` and `print_plan`; `bazel/ompl.BUILD.bazel`; `docs/ompl-comparison.md` |
-| Following | `src/arm_follower.h`, `src/joint_move.h`, `src/profile.h`, `src/ik.h` |
+| Following | `arm/arm_follower.h`, `core/joint_move.h`, `core/profile.h`, `arm/ik.h` |
 | Tables | `run_cell`, `print_perception`, `print_plan`, `print_check`, each with `-- --pretty` |
 | Viewer (needs a display) | `bazel run --config=opt //:view_cell -- --seed 3` |
-| The bay's real hardware: round tube, rails, modules, fastening points (beside the cell, not in it) | `docs/bay-hardware.md`, `src/bay_hardware.h`, `models/bay.xml`, `//:print_bay`, `tests/bay_hardware_test.cc` |
+| The bay's real hardware: round tube, rails, modules, fastening points (beside the cell, not in it) | `docs/bay-hardware.md`, `bay/bay_hardware.h`, `models/bay.xml`, `//:print_bay`, `bay/bay_hardware_test.cc` |
 | The container the cell is built into: members, openings, envelopes | `docs/bay-hardware.md` ("The container"), `src/container.h`, `models/container.xml`, `tests/container_test.cc` |
-| The flat rack the new cell stands on | `docs/bay-hardware.md` ("The container"), `src/flat_rack.h`, `models/flat_rack.xml`, `tests/flat_rack_test.cc` |
-| The bay's model is generated: change the header, then regenerate | `src/bay_model.h`, `bazel run --config=opt //:gen_bay > models/bay.xml`, `tests/bay_model_test.cc` |
-| Locating a module before pinning: the nose, its capture range, a physics test | `docs/bay-hardware.md` ("Locating a module before pinning"), `src/bay_hardware.h`, `//:print_bay -- --capture`, `tests/locate_physics_test.cc` |
-| The new cell's layouts, as data (designed, not yet running; beside the cell, not in it) | `docs/layout.md`, `layouts/*.json`, `src/layout.h` (its parts in `src/layout_parts.h`, read by `src/layout.cc` and `src/layout_read.cc`), `src/arm_catalog.h` |
-| The flat rack cell's design: the chosen layout, ports, approaches, planned bay, margins | `docs/flat-rack-cell.md`, `layouts/flat_rack_*.json` |
-| The two 20 ft flat racks cell, as checked, and planned in stages (no complete plan yet): layouts, staging, margins, gap, what blocks the plan | `docs/two-flat-racks-cell.md`, `layouts/two_flat_racks_*.json` |
-| Two racks and stages of a layout: the reader of the racks, the rack each thing stands on and the tube's stages; the checks at every stage and at the ends of the racks' tolerance (gap rows) | `src/layout_racks.h`, `src/layout_stages.h`, `src/layout_stage_rows.h` (the ways rows with the units) |
-| Checks on a layout: transport, hold, reach, clearance, load, ways, time, and allowed, port, approach (new kinds; run 011's five layouts fail port and approach), and gap (two racks only) | `src/layout_check.h`, `bazel run --config=opt //:check_layout -- --list`, `-- <name>`, `-- <name> --checks <kinds,...>`, `tests/layout_check_test.cc` |
-| Rows without poses: allowed, port, the flat rack's transport | `src/layout_rows.h` |
-| What moves and what is there at a step, pairs by design, the one distance function | `src/layout_scene.h` |
-| Planned motion of three bays back to back: every move planned, the arms scheduled on one clock, verified; `cycle_s` is their average bay, `one_bay_s` bay 0 alone (`docs/scorecard.md`); `--margins` prints each bay's critical chain | `src/layout_plan.h`, `src/layout_bays.h`, `src/layout_plan_stages.h` (stages and transfers), `src/layout_critical.h` (the chain that ends at each release), `bazel run --config=opt //:plan_layout -- <name> [--bays N] [--summary\|--margins\|--out PATH]`, `plans/*.json`, `tests/plan_replay_test.cc`, `tests/plan_replay_committed_test.cc`, `tests/layout_plan_test.cc`, `tests/layout_bays_test.cc` |
-| Playback of a committed plan (needs a display) | `bazel run --config=opt //:viewer_layout -- <name> --play`, `tools/video/play_gif.sh` |
-| One module's cycle of the chosen plan in physics: the module arm on its servos, the record that `physics_share` counts | `docs/flat-rack-physics.md`, `src/physics_run.h`, `bazel run --config=opt //:run_physics`, `physics/*.json`, `src/physics_record.h`, `viewer_layout -- <name> --physics`, `tools/video/physics_gif.sh` |
-| A layout as a model, and its viewer (needs a display) | `src/layout_model.h`, `bazel run --config=opt //:viewer_layout -- <name> --state finished`, `tests/layout_model_test.cc` |
-| A picture of any model from the plain viewer | `src/viewer.cc`, `src/viewer_lib.h` (`ParseViewerArgs`), `tools/video/shot_viewer.sh` |
+| The flat rack the new cell stands on | `docs/bay-hardware.md` ("The container"), `bay/flat_rack.h`, `models/flat_rack.xml`, `bay/flat_rack_test.cc` |
+| The bay's model is generated: change the header, then regenerate | `bay/bay_model.h`, `bazel run --config=opt //bay:gen_bay > models/bay.xml`, `bay/bay_model_test.cc` |
+| Locating a module before pinning: the nose, its capture range, a physics test | `docs/bay-hardware.md` ("Locating a module before pinning"), `bay/bay_hardware.h`, `//:print_bay -- --capture`, `bay/locate_physics_test.cc` |
+| The new cell's layouts, as data (designed, not yet running; beside the cell, not in it) | `docs/layout.md`, `rover_cell/layouts/*.json`, `layout/layout.h` (its parts in `layout/layout_parts.h`, read by `layout/layout.cc` and `layout/layout_read.cc`), `arm/arm_catalog.h` |
+| The flat rack cell's design: the chosen layout, ports, approaches, planned bay, margins | `docs/flat-rack-cell.md`, `rover_cell/layouts/flat_rack_*.json` |
+| The two 20 ft flat racks cell, as checked, and planned in stages (no complete plan yet): layouts, staging, margins, gap, what blocks the plan | `docs/two-flat-racks-cell.md`, `rover_cell/layouts/two_flat_racks_*.json` |
+| Two racks and stages of a layout: the reader of the racks, the rack each thing stands on and the tube's stages; the checks at every stage and at the ends of the racks' tolerance (gap rows) | `layout/layout_racks.h`, `layout/layout_stages.h`, `layout/layout_stage_rows.h` (the ways rows with the units) |
+| Checks on a layout: transport, hold, reach, clearance, load, ways, time, and allowed, port, approach (new kinds; run 011's five layouts fail port and approach), and gap (two racks only) | `layout/layout_check.h`, `bazel run --config=opt //layout:check_layout -- --list`, `-- <name>`, `-- <name> --checks <kinds,...>`, `layout/layout_check_test.cc` |
+| Rows without poses: allowed, port, the flat rack's transport | `layout/layout_rows.h` |
+| What moves and what is there at a step, pairs by design, the one distance function | `layout/layout_scene.h` |
+| Planned motion of three bays back to back: every move planned, the arms scheduled on one clock, verified; `cycle_s` is their average bay, `one_bay_s` bay 0 alone (`docs/scorecard.md`); `--margins` prints each bay's critical chain | `layout/layout_plan.h`, `layout/layout_bays.h`, `layout/layout_plan_stages.h` (stages and transfers), `layout/layout_critical.h` (the chain that ends at each release), `bazel run --config=opt //layout:plan_layout -- <name> [--bays N] [--summary\|--margins\|--out PATH]`, `rover_cell/plans/*.json`, `layout/plan_replay_test.cc`, `layout/plan_replay_committed_test.cc`, `layout/layout_plan_test.cc`, `layout/layout_bays_test.cc` |
+| Playback of a committed plan (needs a display) | `bazel run --config=opt //layout:viewer_layout -- <name> --play`, `tools/video/play_gif.sh` |
+| One module's cycle of the chosen plan in physics: the module arm on its servos, the record that `physics_share` counts | `docs/flat-rack-physics.md`, `physics/physics_run.h`, `bazel run --config=opt //physics:run_physics`, `rover_cell/physics/*.json`, `physics/physics_record.h`, `viewer_layout -- <name> --physics`, `tools/video/physics_gif.sh` |
+| A layout as a model, and its viewer (needs a display) | `layout/layout_model.h`, `bazel run --config=opt //layout:viewer_layout -- <name> --state finished`, `layout/layout_model_test.cc` |
+| A picture of any model from the plain viewer | `src/viewer.cc`, `viewer/viewer_lib.h` (`ParseViewerArgs`), `tools/video/shot_viewer.sh` |
 | The rover cell's new code (the code of `src/` carries over to it and stays there) | `rover_cell/README.md`, `rover_cell/BUILD.bazel`, `bazel test --config=opt //rover_cell/...` |
 | The layout generator's new code | `layout_gen/README.md`, `layout_gen/BUILD.bazel`, `bazel test --config=opt //layout_gen/...` |
 | Tube placement in the field, new code | `field_placement/README.md`, `field_placement/BUILD.bazel`, `bazel test --config=opt //field_placement/...` |

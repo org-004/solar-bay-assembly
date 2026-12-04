@@ -25,11 +25,11 @@
   vendor's.
 
   What this file leaves out of arm.xml. There are no motors, no damping and
-  no armature: a layout (src/layout_model.h) moves the arm by setting joint
+  no armature: a layout (layout/layout_model.h) moves the arm by setting joint
   angles and reads positions, and never steps the dynamics, so none of those
   numbers would be used and none is measured. The vendor's torque limits and
   speeds are not copied either; the layout checker takes speeds from the
-  catalog (src/arm_catalog.h), which reads them from KUKA's data sheet.
+  catalog (arm/arm_catalog.h), which reads them from KUKA's data sheet.
   Whoever wants to simulate this arm has to add them.
 
   The meshes are not stored in this repository. Bazel downloads them at the

@@ -1,4 +1,4 @@
-// Plans bays of a layout back to back (src/layout_plan.h, src/layout_bays.h)
+// Plans bays of a layout back to back (layout/layout_plan.h, layout/layout_bays.h)
 // and prints one row per move.
 //
 //   plan_layout <name> [--bays N] [--no-early-steps] [--summary] [--out PATH] [--threads N]
@@ -18,7 +18,7 @@
 // the cycle's figures (CycleFiguresOf). --bays N plans N bays back to back
 // (default 3; 1 gives the plan of one bay as before; a part of the bay,
 // --first-step, is always one bay). --no-early-steps keeps every step of a
-// later bay after its clamp (without R10, src/layout_bays.h, TouchesTheBay).
+// later bay after its clamp (without R10, layout/layout_bays.h, TouchesTheBay).
 // --out PATH writes the plan as JSON
 // (PlanToJson). --budgets sets the RRT iteration budgets (default
 // the figures' 5000,40000,160000). --why STEP explains the moves that lead
@@ -33,9 +33,9 @@
 // `#` lines. track_end is each tracked arm's least slack to its track's lo
 // and hi over the plan (limit 0); carriage_gap is, for each pair of arms on
 // one beam, the least distance between their carriages along it, against
-// the distance at which the carriage boxes touch (src/layout_margins.h).
+// the distance at which the carriage boxes touch (layout/layout_margins.h).
 // After the table it prints the critical section (run 055,
-// src/layout_critical.h): for each bay the chain of steps that ends at its
+// layout/layout_critical.h): for each bay the chain of steps that ends at its
 // release, one `critical` row per link from the chain's root (its start,
 // end, the wait before it and what it waited for, its motion, work and
 // torque slowdown, and why it starts then), one `critical_arm` row per arm
@@ -58,14 +58,14 @@
 #include <string>
 #include <vector>
 
-#include "src/layout.h"
-#include "src/layout_bays.h"
-#include "src/layout_check.h"
-#include "src/layout_critical.h"
-#include "src/layout_model.h"
-#include "src/layout_margins.h"
-#include "src/layout_plan.h"
-#include "src/layout_scene.h"
+#include "layout/layout.h"
+#include "layout/layout_bays.h"
+#include "layout/layout_check.h"
+#include "layout/layout_critical.h"
+#include "layout/layout_model.h"
+#include "layout/layout_margins.h"
+#include "layout/layout_plan.h"
+#include "layout/layout_scene.h"
 
 namespace {
 
@@ -73,7 +73,7 @@ using namespace cell::layout;
 
 std::string LayoutDir() {
   const char* dir = std::getenv("LAYOUT_DIR");
-  return dir != nullptr && dir[0] != '\0' ? dir : "layouts";
+  return dir != nullptr && dir[0] != '\0' ? dir : "rover_cell/layouts";
 }
 
 std::string Csv(const std::string& s) {
@@ -147,7 +147,7 @@ ArmSeconds SecondsOf(const ArmPlan& a) {
   return s;
 }
 
-// How often --margins samples the tracks (src/layout_margins.h).
+// How often --margins samples the tracks (layout/layout_margins.h).
 constexpr double kTrackSampleS = 0.01;
 
 // --margins: reads the committed plan, verifies it and prints the tightest
@@ -210,7 +210,7 @@ int PrintMargins(const Layout& layout, const ModelPaths& paths,
                  const std::string& name, bool pretty) {
   const char* dir = std::getenv("PLAN_DIR");
   const std::string plan_path =
-      std::string(dir != nullptr && dir[0] != '\0' ? dir : "plans") + "/" +
+      std::string(dir != nullptr && dir[0] != '\0' ? dir : "rover_cell/plans") + "/" +
       name + ".json";
   std::ifstream file(plan_path, std::ios::binary);
   if (!file) {
@@ -304,7 +304,7 @@ int PrintMargins(const Layout& layout, const ModelPaths& paths,
   add_rows("load", "load", "");
   add_rows("ways", "ways", "");
   add_rows("transport", "transport", "");
-  // Track ends and carriage gaps (src/layout_margins.h), from the plan's
+  // Track ends and carriage gaps (layout/layout_margins.h), from the plan's
   // timed paths.
   std::string scene_error;
   const std::unique_ptr<LayoutScene> scene =
@@ -331,7 +331,7 @@ int PrintMargins(const Layout& layout, const ModelPaths& paths,
                      "; boxes " + Num(g.distance - g.contact, 4) + " m apart"});
   }
   PrintTable(table, pretty);
-  // Run 055: each bay's critical chain (src/layout_critical.h), from the
+  // Run 055: each bay's critical chain (layout/layout_critical.h), from the
   // plan's times and the scheduler's rules.
   std::string chain_error;
   const std::vector<CriticalChain> chains =
@@ -350,7 +350,7 @@ int PrintMargins(const Layout& layout, const ModelPaths& paths,
       Num(v.least.front().distance, 4) != Num(v.least_clearance_m, 4)) {
     std::printf("# note: the first distance row is not least_clearance_m\n");
   }
-  // The plan's sample interval (src/layout.h's sample_s) and seed.
+  // The plan's sample interval (layout/layout.h's sample_s) and seed.
   std::printf("# figures: sample_s %s, seed %u\n", Num(fig.sample_s, 3).c_str(), fig.seed);
   std::printf("# schedule collision queries: %lld\n",
               static_cast<long long>(v.queries));

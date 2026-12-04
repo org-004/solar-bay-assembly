@@ -1,11 +1,11 @@
-// A run in physics as text: what //:run_physics prints, step by step and
-// for the whole run. See src/physics_run.h.
+// A run in physics as text: what //physics:run_physics prints, step by step and
+// for the whole run. See physics/physics_run.h.
 
 #include <cstdarg>
 #include <cstdio>
 #include <string>
 
-#include "src/physics_run.h"
+#include "physics/physics_run.h"
 
 namespace cell::layout {
 

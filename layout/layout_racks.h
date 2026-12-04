@@ -1,7 +1,7 @@
 // The reader of what a layout says about two flat racks and about the stages
 // of a tube worked in sections: the block "two_flat_racks", the field "rack"
 // of arms, the holder, stocks and items, and the block "staging"
-// (src/layout.h gives the form). src/layout.cc reads everything else and
+// (layout/layout.h gives the form). layout/layout.cc reads everything else and
 // calls ReadRacksAndStages once the rest of the layout is read; the two are
 // in separate files only so that neither grows past the size the
 // architecture's rules allow.
@@ -17,12 +17,12 @@
 // rails, a grip of a stretch that does not exist, and an angle_pin_by that
 // is not "holder" or an item of the layout.
 
-#ifndef SRC_LAYOUT_RACKS_H_
-#define SRC_LAYOUT_RACKS_H_
+#ifndef LAYOUT_LAYOUT_RACKS_H_
+#define LAYOUT_LAYOUT_RACKS_H_
 
 #include <nlohmann/json.hpp>
 
-#include "src/layout.h"
+#include "layout/layout.h"
 
 namespace cell::layout {
 
@@ -32,4 +32,4 @@ void ReadRacksAndStages(const nlohmann::json& top, Layout* layout);
 
 }  // namespace cell::layout
 
-#endif  // SRC_LAYOUT_RACKS_H_
+#endif  // LAYOUT_LAYOUT_RACKS_H_

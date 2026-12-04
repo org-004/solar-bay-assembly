@@ -1,7 +1,7 @@
 // The checks of staged work and of two racks' gap, put together from the
-// checks of one place of the tube (src/layout_stages.h, src/layout_check.h).
+// checks of one place of the tube (layout/layout_stages.h, layout/layout_check.h).
 
-#include "src/layout_stages.h"
+#include "layout/layout_stages.h"
 
 #include <algorithm>
 #include <atomic>
@@ -15,9 +15,9 @@
 
 #include <Eigen/Core>
 
-#include "src/bay_hardware.h"
-#include "src/layout_rover.h"
-#include "src/layout_rover_rows.h"
+#include "bay/bay_hardware.h"
+#include "layout/layout_rover.h"
+#include "layout/layout_rover_rows.h"
 
 namespace cell::layout {
 namespace {
@@ -139,7 +139,7 @@ const CheckRow* Find(const CheckReport& r, const std::string& check,
 }
 
 // The rows of one kind of a staged bay from its stages' reports (in stage
-// order), as the opening comment of src/layout_check.h, "Stages", orders
+// order), as the opening comment of layout/layout_check.h, "Stages", orders
 // them.
 std::vector<CheckRow> StagedRows(const Layout& layout,
                                  const std::vector<const CheckReport*>& reports,
@@ -232,7 +232,7 @@ const std::vector<std::string>& GapKinds() {
 }
 
 // The row of one gap variant from its rerun rows and the same rows at the
-// nominal gap (src/layout_check.h, "The gap").
+// nominal gap (layout/layout_check.h, "The gap").
 CheckRow GapRow(const GapVariant& v, const std::vector<CheckRow>& rows,
                 const std::vector<CheckRow>& nominal, double clearance_m) {
   std::map<std::pair<std::string, std::string>, const CheckRow*> at_nominal;

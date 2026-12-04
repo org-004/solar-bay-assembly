@@ -1,14 +1,14 @@
 // The rows of a layout's check that need no pose of an arm: what is
 // allowed, the ports, and the transport rows of a layout on the flat rack.
 //
-// These are part of the checker (src/layout_check.h, whose opening comment
-// lists every kind of row); CheckLayout calls them and //:check_layout
+// These are part of the checker (layout/layout_check.h, whose opening comment
+// lists every kind of row); CheckLayout calls them and //layout:check_layout
 // prints them with the rest. They are in a file of their own because they
 // read only the layout and its model at rest.
 //
 //   allowed    the limits the owner set on 2026-11-24 for the first cell, one
 //              row each: that each arm that takes or sets modules is an arm
-//              of src/arm_catalog.h of at most the KR 210 R2700-2's rated
+//              of arm/arm_catalog.h of at most the KR 210 R2700-2's rated
 //              payload (210 kg) and reach (2.701 m), of any maker, and that
 //              every pallet is the maker's, 36 modules standing on their
 //              long edge. There is no limit on the number of arms, as long as
@@ -67,21 +67,21 @@
 //              to the thing's own rack.
 //
 // The parts of the mass row are TransportMassParts below, so that the
-// scorecard (src/scorecard.h) reads them from here and does not add them up
+// scorecard (layout/scorecard.h) reads them from here and does not add them up
 // a second time.
 //
-// src/layout_rows.cc says exactly what each row measures.
+// layout/layout_rows.cc says exactly what each row measures.
 
-#ifndef SRC_LAYOUT_ROWS_H_
-#define SRC_LAYOUT_ROWS_H_
+#ifndef LAYOUT_LAYOUT_ROWS_H_
+#define LAYOUT_LAYOUT_ROWS_H_
 
 #include <string>
 #include <vector>
 
-#include "src/arm_catalog.h"
-#include "src/layout.h"
-#include "src/layout_check.h"
-#include "src/layout_model.h"
+#include "arm/arm_catalog.h"
+#include "layout/layout.h"
+#include "layout/layout_check.h"
+#include "layout/layout_model.h"
 
 namespace cell::layout {
 
@@ -103,7 +103,7 @@ std::vector<CheckRow> FlatRackTransportRows(const Layout& layout,
 
 // One thing that the transport row's mass adds up. `component` is the word
 // of the row's detail it is summed under: "arms" (an arm by its catalogue
-// mass, src/arm_catalog.h), "tracks" (an arm's track, beam and carriage),
+// mass, arm/arm_catalog.h), "tracks" (an arm's track, beam and carriage),
 // "tools" (each tool an arm has), "items
 // inside" (each item that travels inside) or "stocks inside" (each stock
 // that is not outside, by its mass_kg). `name` says which one: the arm's
@@ -127,4 +127,4 @@ std::vector<MassPart> TransportMassParts(const Layout& layout);
 
 }  // namespace cell::layout
 
-#endif  // SRC_LAYOUT_ROWS_H_
+#endif  // LAYOUT_LAYOUT_ROWS_H_

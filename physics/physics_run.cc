@@ -1,7 +1,7 @@
 // One module's cycle of a layout's committed plan, run in physics. See
-// src/physics_run.h.
+// physics/physics_run.h.
 
-#include "src/physics_run.h"
+#include "physics/physics_run.h"
 
 #include <algorithm>
 #include <cmath>
@@ -20,14 +20,14 @@
 #include <Eigen/Core>
 #include <Eigen/Geometry>
 
-#include "src/arm.h"
-#include "src/arm_follower.h"
-#include "src/bay_hardware.h"
-#include "src/layout_check.h"
-#include "src/layout_scene.h"
-#include "src/mj_handles.h"
-#include "src/physics_frames.h"
-#include "src/suction.h"
+#include "arm/arm.h"
+#include "arm/arm_follower.h"
+#include "bay/bay_hardware.h"
+#include "layout/layout_check.h"
+#include "layout/layout_scene.h"
+#include "core/mj_handles.h"
+#include "physics/physics_frames.h"
+#include "arm/suction.h"
 
 namespace cell::layout {
 namespace {
@@ -51,7 +51,7 @@ Frame BodyFrame(const mjData& d, int body) {
 }
 
 // Puts free body `body` at body `at`'s pose and welds it to `tool` there,
-// with the anchor at site `tip`, as src/suction.cc binds its weld.
+// with the anchor at site `tip`, as arm/suction.cc binds its weld.
 void PlaceAndWeld(mjModel* m, mjData* d, int body, int at, int tool, int tip, int weld) {
   const int q = m->jnt_qposadr[m->body_jntadr[body]];
   const int v = m->jnt_dofadr[m->body_jntadr[body]];
@@ -561,7 +561,7 @@ std::unique_ptr<PhysicsRun> PhysicsRun::Create(const Layout& layout, const Plan&
   const ArmHandle& h = r.handles.arms[r.arm];
   if (h.track_qpos < 0) return fail("the module arm has no track");
 
-  // Timestep and contacts (src/physics_run.h).
+  // Timestep and contacts (physics/physics_run.h).
   m->opt.timestep = options.timestep;
   m->opt.cone = mjCONE_ELLIPTIC;
   r.module_body = mj_name2id(m, mjOBJ_BODY, "carried_module");
@@ -779,14 +779,14 @@ PhysicsStep PhysicsRun::Impl::RecordStep(const PhysicsFigures& f) const {
   return s;
 }
 
-// The rail on the tube against its designed place (src/physics_record.h,
+// The rail on the tube against its designed place (physics/physics_record.h,
 // RailSetPose): the tab's offset, and the turns round the tube and in yaw.
 PhysicsResult PhysicsRun::Impl::FinishRail() {
   PhysicsResult& out = result;
   mj_kinematics(&scene->model(), measure.get());
   const Frame designed = BodyFrame(*measure, scene_set_body);
   // The rail's shape is the same turned half round about its vertical
-  // (src/bay_model.cc, RailBoxes: every box has its twin), and the plan
+  // (bay/bay_model.cc, RailBoxes: every box has its twin), and the plan
   // holds it so turned from the bay's rail; the held rail has no tab. The
   // nearer of the two, as for a module (ModuleError), with the tab where
   // the bay's rail has it.
@@ -861,7 +861,7 @@ PhysicsResult RunPhysics(const Layout& layout, const Plan& plan,
   PhysicsResult r = run->Finish();
   r.record.layout_sha256 = layout_sha256;
   r.record.plan_sha256 = plan_sha256;
-  r.record.command = "bazel run --config=opt //:run_physics -- " + layout.name +
+  r.record.command = "bazel run --config=opt //physics:run_physics -- " + layout.name +
                      (options.rail >= 0 ? " --rail " + std::to_string(options.rail) : "") +
                      " --write";
   return r;

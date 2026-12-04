@@ -1,8 +1,8 @@
-// The ways rows of a staged layout (src/layout_stage_rows.h), on the chosen
+// The ways rows of a staged layout (layout/layout_stage_rows.h), on the chosen
 // rover layout: an item box on the tube at rest fails "tube at rest"; and
 // the holes a stage names (staging.stages[].holes). Only the kinds the
 // checks need are made ({"ways"}: no pose is solved). The rover's own ways
-// rows are tests/layout_rover_test.cc's.
+// rows are layout/layout_rover_test.cc's.
 
 #include <algorithm>
 #include <cstdlib>
@@ -14,10 +14,10 @@
 
 #include <gtest/gtest.h>
 
-#include "src/layout.h"
-#include "src/layout_check.h"
-#include "src/layout_model.h"
-#include "src/layout_stages.h"
+#include "layout/layout.h"
+#include "layout/layout_check.h"
+#include "layout/layout_model.h"
+#include "layout/layout_stages.h"
 
 namespace cell::layout {
 namespace {
@@ -28,7 +28,7 @@ Layout Load() {
   const std::optional<std::string> name = ChosenLayout(VersionsPath(), &error);
   EXPECT_TRUE(name.has_value()) << error;
   const std::optional<Layout> layout = LoadLayout(
-      std::string(dir != nullptr ? dir : "layouts") + "/" + name.value_or("") + ".json",
+      std::string(dir != nullptr ? dir : "rover_cell/layouts") + "/" + name.value_or("") + ".json",
       &error);
   EXPECT_TRUE(layout.has_value()) << error;
   return layout.value_or(Layout{});
@@ -90,7 +90,7 @@ TEST(LayoutStageRows, TheTubeAtRestIsHeldToEveryItemsBoxes) {
 // the holes of an earlier stage's module at a later stage.
 std::string LayoutPath(const std::string& name) {
   const char* dir = std::getenv("LAYOUT_DIR");
-  return std::string(dir != nullptr ? dir : "layouts") + "/" + name + ".json";
+  return std::string(dir != nullptr ? dir : "rover_cell/layouts") + "/" + name + ".json";
 }
 
 bool Has(const std::vector<int>& v, int x) { return std::find(v.begin(), v.end(), x) != v.end(); }

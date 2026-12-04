@@ -489,7 +489,7 @@ def m_no_test(c):
 
 def m_generated_unmatched(c):
     """Entries whose committed pattern matches no tracked file (the data is
-    stale), tracked files under plans/ that no entry matches, and the
+    stale), tracked files under rover_cell/plans/ that no entry matches, and the
     models/*.xml that a generator writes and no entry matches."""
     entries = c.rules["generated"]["entries"]
     pats = [p for e in entries for p in expand(e["committed"])]
@@ -498,7 +498,7 @@ def m_generated_unmatched(c):
         if not any(any(fnmatch.fnmatchcase(f, p) for f in c.files) for p in expand(e["committed"])):
             out.append(e["committed"])
     for f in c.files:
-        if f.startswith("plans/") and not any(fnmatch.fnmatchcase(f, p) for p in pats):
+        if f.startswith("rover_cell/plans/") and not any(fnmatch.fnmatchcase(f, p) for p in pats):
             out.append("%s matches no entry of generated" % f)
     for e in entries:
         for m in re.finditer(r"models/[A-Za-z0-9_./-]+\.xml", e["generator"]):
@@ -847,7 +847,7 @@ METRICS = [
     ("P5.unused_outside", "targets' deps on outside libraries none of whose headers the target includes", m_unused_outside, False),
     ("P5.missing", "targets that include a header of a library they do not list", m_missing, False),
     ("P5.files", "files under src/, tests/ and the package directories in the srcs and hdrs of no target or of more than one", m_target_files, False),
-    ("P6", "files that use what differs between platforms or runs outside src/portable_random.h, or that read steady_clock for more than a print", m_portable, False),
+    ("P6", "files that use what differs between platforms or runs outside core/portable_random.h, or that read steady_clock for more than a print", m_portable, False),
     ("P6.clock", "files that read steady_clock and are not in clock_printed_only of deps.json", m_clock, False),
     ("P6.allowed", "files excused from a pattern or from the clock reading" + GUARD, m_portable_allowed, False),
     ("P7", "places in src/ where a fact that has a home is written again (file and fact; deps.json single_home)", m_single_home, False),

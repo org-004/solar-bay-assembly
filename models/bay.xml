@@ -13,7 +13,7 @@
   rail and are 10 mm apart. docs/bay-hardware.md says where each figure comes
   from.
 
-  The frame (body "bay_frame") is the tube's frame of src/bay_hardware.h: the
+  The frame (body "bay_frame") is the tube's frame of bay/bay_hardware.h: the
   origin is on the tube's axis at the plain end of the section, +Y runs
   along the tube to the swaged end, +Z points up through the locating holes
   and +X is across the tube. Metres, kilograms, radians. This file places
@@ -53,12 +53,12 @@
   volume, so that a rail weighs 2.35 kg and a module 32.4 kg, of which the
   laminate is 27 kg.
 
-  src/bay_hardware.h holds the same numbers for code, and
-  tests/bay_hardware_test.cc checks that this model and the header agree.
-  This file is generated: //:gen_bay prints it from src/bay_model.cc and
-  the header, and //:bay_model_test fails when the file differs from that
+  bay/bay_hardware.h holds the same numbers for code, and
+  bay/bay_hardware_test.cc checks that this model and the header agree.
+  This file is generated: //bay:gen_bay prints it from bay/bay_model.cc and
+  the header, and //bay:bay_model_test fails when the file differs from that
   output. After a change to either, write it again with
-    bazel run //:gen_bay > models/bay.xml
+    bazel run //bay:gen_bay > models/bay.xml
   built in the opt configuration, as AGENTS.md says.
 
   Part file: loaded only through a scene that includes common.xml first.

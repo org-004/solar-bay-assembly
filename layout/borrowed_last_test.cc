@@ -1,9 +1,9 @@
-// Borrowed work after an arm's own modules ("borrowed_last", src/layout.h,
+// Borrowed work after an arm's own modules ("borrowed_last", layout/layout.h,
 // run 072). With swage_after_pins two pin arms may swage one module; without
 // borrowed_last the arm that borrows a swage does it at its module's place
 // in set order, so pin arm A swages B's 3/1 and 3/0 before its own module 1
 // and stands waiting for B's last pin 3/1. With borrowed_last the checker's
-// step list (src/layout_check.cc, SolveAll), which the planner, the verifier
+// step list (layout/layout_check.cc, SolveAll), which the planner, the verifier
 // and the critical-chain walk follow, puts A's borrowed swages after A's own
 // last module (module 2, set seventh). The tests use v24's layout with A
 // swaging 3/1 and 3/0 (tools/r1_072/make.py's a31); v24's committed plan,
@@ -22,13 +22,13 @@
 #include <gtest/gtest.h>
 #include <nlohmann/json.hpp>
 
-#include "src/layout.h"
-#include "src/layout_bays.h"
-#include "src/layout_check.h"
-#include "src/layout_model.h"
-#include "src/layout_plan.h"
-#include "src/layout_plan_stages.h"
-#include "src/layout_report_file.h"
+#include "layout/layout.h"
+#include "layout/layout_bays.h"
+#include "layout/layout_check.h"
+#include "layout/layout_model.h"
+#include "layout/layout_plan.h"
+#include "layout/layout_plan_stages.h"
+#include "layout/layout_report_file.h"
 
 namespace cell::layout {
 namespace {
@@ -39,7 +39,7 @@ constexpr const char* kV24 =
 
 std::string LayoutFile(const std::string& name) {
   const char* dir = std::getenv("LAYOUT_DIR");
-  return std::string(dir != nullptr ? dir : "layouts") + "/" + name + ".json";
+  return std::string(dir != nullptr ? dir : "rover_cell/layouts") + "/" + name + ".json";
 }
 
 // v24 with A swaging holes 12 and 13 (3/0, 3/1) from B's stops, with
@@ -181,7 +181,7 @@ constexpr const char* kBefore = "rover_cell_v2";
 
 std::optional<Plan> CommittedPlan(const std::string& name, std::string* error) {
   const char* dir = std::getenv("PLAN_DIR");
-  std::ifstream in(std::string(dir != nullptr ? dir : "plans") + "/" + name + ".json",
+  std::ifstream in(std::string(dir != nullptr ? dir : "rover_cell/plans") + "/" + name + ".json",
                    std::ios::binary);
   std::stringstream text;
   text << in.rdbuf();

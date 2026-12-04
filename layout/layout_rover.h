@@ -3,12 +3,12 @@
 // on it and carries the bay out (the rover cell, rover_cell/README.md).
 //
 // The form. A layout on this base has the fields of a layout on
-// "two_flat_racks" (src/layout.h, "Two racks"), with three differences:
+// "two_flat_racks" (layout/layout.h, "Two racks"), with three differences:
 //   - "rover_lane" in place of "two_flat_racks": end_frames, width_m (the
 //     lane between the platforms' long sides, set by the layout),
 //     width_lo_m and width_hi_m (its tolerance as set down), misalign_m
 //     (platform "b" along Y either way) and note. The platforms are the two
-//     20 ft flat racks of src/flat_rack.h, "a" on -X and "b" on +X, the lane
+//     20 ft flat racks of bay/flat_rack.h, "a" on -X and "b" on +X, the lane
 //     taking the place of the gap: every rule of two racks holds (a thing
 //     stands on one platform and names it; the transport rows per platform;
 //     the gap rows, here the lane at the ends of its tolerance).
@@ -51,15 +51,15 @@
 // speed_bay_m_s) and then its rise or fall at lift_speed_m_s, each from
 // rest to rest at accel_m_s2 (DriveSeconds: d / v + v / a, or 2 sqrt(d / a)
 // when the speed is not reached). The paths are the tube's offsets, as a
-// Way's (src/layout_parts.h); the drive back is the straight line from the
+// Way's (layout/layout_parts.h); the drive back is the straight line from the
 // drop-off to the feeder, both at their stages' places.
 //
 // The rover's position error. The rover stops within position_error_across_m
 // across the lane and position_error_along_m along it of its place; the
 // checker reruns reach, clearance, ways, port and approach with the rover and
-// the tube moved to the ends of it (MovedRover; src/layout_rover_rows.h).
+// the tube moved to the ends of it (MovedRover; layout/layout_rover_rows.h).
 // heading_error_deg is a figure of the form, not checked: the tube's frame
-// has no yaw (src/layout.h, "The bay in a layout").
+// has no yaw (layout/layout.h, "The bay in a layout").
 //
 // The portal (rover "form": "portal", run 115). The shared rover of run 105,
 // form (b'), now interfaces/rover_envelope_105_portal.json (superseded by
@@ -84,7 +84,7 @@
 // edge, from its top to the arm, and an arm c_arm_depth_m deep under the
 // saddle from the saddle's -X edge to the post's outer face, then the saddle
 // and the cheeks of the body form. The
-// rows of check "rover" for a portal (src/layout_rover_rows.h) add the frame
+// rows of check "rover" for a portal (layout/layout_rover_rows.h) add the frame
 // beyond the bay and the modules between the legs, and leave out the deck
 // below the tube (there is none).
 //
@@ -98,14 +98,14 @@
 // works it stands where the file puts it: it does not move with platform
 // "b" in the gap rows (MovedRackB), as the rover does not.
 
-#ifndef SRC_LAYOUT_ROVER_H_
-#define SRC_LAYOUT_ROVER_H_
+#ifndef LAYOUT_LAYOUT_ROVER_H_
+#define LAYOUT_LAYOUT_ROVER_H_
 
 #include <string>
 #include <utility>
 #include <vector>
 
-#include "src/layout.h"
+#include "layout/layout.h"
 
 namespace cell::layout {
 
@@ -186,4 +186,4 @@ Layout MovedRover(const Layout& layout, double dx, double dy);
 
 }  // namespace cell::layout
 
-#endif  // SRC_LAYOUT_ROVER_H_
+#endif  // LAYOUT_LAYOUT_ROVER_H_

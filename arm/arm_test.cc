@@ -2,7 +2,7 @@
 // rest of the cell relies on: the names, the joint ranges and torque limits,
 // where the flange is, and that the motors hold a pose.
 //
-//   bazel test //:arm_test
+//   bazel test //arm:arm_test
 //
 // The scene's path comes from the MODEL_PATH environment variable, which
 // BUILD.bazel sets for this test (models/arm_scene.xml).
@@ -16,7 +16,7 @@
 #include <gtest/gtest.h>
 #include <mujoco/mujoco.h>
 
-#include "src/mj_handles.h"
+#include "core/mj_handles.h"
 
 namespace {
 

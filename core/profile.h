@@ -20,8 +20,8 @@
 //
 // Units are the caller's: metres or radians, and seconds.
 
-#ifndef SRC_PROFILE_H_
-#define SRC_PROFILE_H_
+#ifndef CORE_PROFILE_H_
+#define CORE_PROFILE_H_
 
 #include <optional>
 #include <vector>
@@ -90,4 +90,4 @@ class Profile {
 
 }  // namespace cell
 
-#endif  // SRC_PROFILE_H_
+#endif  // CORE_PROFILE_H_

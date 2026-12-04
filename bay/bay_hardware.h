@@ -5,7 +5,7 @@
 // docs/bay-hardware.md is the source of every figure here: it says which are
 // published, which are derived and which were designed in this project, and
 // why. models/bay.xml is the same bay as a MuJoCo model, and
-// tests/bay_hardware_test.cc checks that the model, this header and the
+// bay/bay_hardware_test.cc checks that the model, this header and the
 // document's counts agree. The cell (models/cell.xml, src/conveyor.h) does
 // not use these parts yet: it still carries its old square tube.
 //
@@ -73,8 +73,8 @@
 // module's place: a hole's error is where its centre is less where it
 // should be. Every figure of the move is `ours`: designed here.
 
-#ifndef SRC_BAY_HARDWARE_H_
-#define SRC_BAY_HARDWARE_H_
+#ifndef BAY_BAY_HARDWARE_H_
+#define BAY_BAY_HARDWARE_H_
 
 #include <algorithm>
 #include <array>
@@ -106,7 +106,7 @@ inline constexpr double kModuleThickness = 0.030;
 inline constexpr double kModuleMass = 32.4;
 // The one count that is set; the rails, the fastenings and the length of the
 // tube follow from it. A bay has 8 to 10 modules (the owner, 2026-12-03); nine
-// is the default, and a layout may give another ("bay_modules", src/layout.h).
+// is the default, and a layout may give another ("bay_modules", layout/layout.h).
 // The functions below that take `modules` give the figures of a bay of that
 // many; the constants are those of the default.
 inline constexpr int kModuleCount = 9;
@@ -998,4 +998,4 @@ inline double NoseThrust(const LocatingDims& d = {}) {
 
 }  // namespace cell::bay
 
-#endif  // SRC_BAY_HARDWARE_H_
+#endif  // BAY_BAY_HARDWARE_H_

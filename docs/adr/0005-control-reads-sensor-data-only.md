@@ -39,7 +39,7 @@ what each way of sensing costs". What it buys today is that the new cell's files
 (`src/layout*`, `src/bay*`, `src/container*`, `src/flat_rack*`) read no truth. What
 it costs: the check sees names and fields, not meaning, so a pose read under another
 field, or through a helper in an allowed file, passes it; `src/collision.cc` and
-`src/layout_check.cc` are on the list because they read poses out of a private copy
+`layout/layout_check.cc` are on the list because they read poses out of a private copy
 of the model.
 
 **Check.** P3 of `docs/architecture/principles.md`: `measure.sh` line `P3`, files that

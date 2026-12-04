@@ -1,4 +1,4 @@
-#include "src/rrt.h"
+#include "arm/rrt.h"
 
 #include <algorithm>
 #include <chrono>

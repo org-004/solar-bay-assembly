@@ -2,14 +2,14 @@
 //
 // BuildLayoutXml writes the model of a layout in a given state: the
 // layout's base (body "two_flat_racks_frame", both 20 ft
-// racks of src/flat_rack.h drawn into the model itself, rack "b" at its place
-// moved by two_flat_racks.b_shift, with no part file), the bay as far as it is built (src/bay_model.h, placed where
+// racks of bay/flat_rack.h drawn into the model itself, rack "b" at its place
+// moved by two_flat_racks.b_shift, with no part file), the bay as far as it is built (bay/bay_model.h, placed where
 // the layout's "tube" says), the holder's boxes, every arm from its public
 // description with its track, its tools and what it holds as simple shapes
 // (a rail an arm holds has its strap hanging open, the rails
 // on the tube have theirs closed), every pallet place with the modules still on it, the
 // stocks, the other items and the ports' sites. LoadLayoutModel compiles it. The viewer
-// (//:viewer_layout), the test of the model and the layout checker all use
+// (//layout:viewer_layout), the test of the model and the layout checker all use
 // this one builder, so what is checked is what is looked at.
 //
 // States. A LayoutState says how far the bay is built, how many modules are
@@ -30,7 +30,7 @@
 // mj_geomDistance, and MuJoCo 4.0.0 measures a capsule against a box wrongly
 // when the capsule's axis passes through the box (it gives a positive
 // distance). LoadLayoutModel therefore turns every capsule that can collide
-// into the cylinder that covers it; src/layout_model.cc gives the figures.
+// into the cylinder that covers it; layout/layout_model.cc gives the figures.
 //
 // Pallets. Every pallet place of layout.pallets is in the model. The first
 // pallet's names are body "pallet", geom "pallet_base" and bodies
@@ -46,11 +46,11 @@
 // every name in it carry the arm's name.
 //
 // Arms keep the joint ranges of their model files; the checker applies the
-// datasheet's ranges of src/arm_catalog.h. An arm on a track has one more
+// datasheet's ranges of arm/arm_catalog.h. An arm on a track has one more
 // joint, a slide along the track, before its six.
 //
 // Physics. A state whose physics_arm names an arm gives the model a run in
-// physics needs (src/physics_run.h), and changes nothing else; with
+// physics needs (physics/physics_run.h), and changes nothing else; with
 // physics_arm empty, the default, the text is what it has always been, so
 // that every check, plan and scorecard figure stays as it is (the test of
 // the model holds both). With physics_arm set:
@@ -67,14 +67,14 @@
 //     of taking, which must be one of the modules state.pallet_modules
 //     leaves there) is not part of its pallet but a free body
 //     "carried_module" at the same place, with the same nine geoms and so
-//     the module's 32.4 kg (src/bay_model.h). Two welds, after the stand-in
+//     the module's 32.4 kg (bay/bay_model.h). Two welds, after the stand-in
 //     cell's models/suction.xml: "pallet_hold", on, holds it where it
 //     stands until it is taken (a weld stands in for the pallet and its
 //     neighbours, which a run in physics of the arm does not test), and
 //     "suction", off, from the arm's tool body "<arm>_tool_mount" to it,
-//     for src/suction.h's Suction to switch on at the grip.
+//     for arm/suction.h's Suction to switch on at the grip.
 //   - the keyframe "state" holds the free body's pose after the arms'.
-// What touches what, and the timestep, are the run's (src/physics_run.cc):
+// What touches what, and the timestep, are the run's (physics/physics_run.cc):
 // the model leaves MuJoCo's defaults from models/common.xml.
 //
 // The model needs files beside the layout: models/common.xml,
@@ -83,8 +83,8 @@
 // are; FromEnvironment reads MODELS_DIR and UR10E_XML, which the Bazel
 // targets set.
 
-#ifndef SRC_LAYOUT_MODEL_H_
-#define SRC_LAYOUT_MODEL_H_
+#ifndef LAYOUT_LAYOUT_MODEL_H_
+#define LAYOUT_LAYOUT_MODEL_H_
 
 #include <array>
 #include <map>
@@ -94,9 +94,9 @@
 #include <Eigen/Core>
 #include <mujoco/mujoco.h>
 
-#include "src/bay_hardware.h"
-#include "src/layout.h"
-#include "src/mj_handles.h"
+#include "bay/bay_hardware.h"
+#include "layout/layout.h"
+#include "core/mj_handles.h"
 
 namespace cell::layout {
 
@@ -132,7 +132,7 @@ struct LayoutState {
 
 // The track servo of a physics arm (ours). The moving mass on the track is
 // about 1,950 kg: the carriage, half of the module arm's 1,600 kg track
-// (src/layout_model.cc puts half on the beam, half on the carriage), the
+// (layout/layout_model.cc puts half on the beam, half on the carriage), the
 // KUKA's links, 1,077 kg by the vendor's masses, its 36 kg gripper and a
 // 32.4 kg module. kTrackKp gives that mass a natural frequency of
 // sqrt(7.7e6 / 1950) = 62.8 rad/s, 10 Hz, the order of the arm's own axes,
@@ -175,7 +175,7 @@ struct ArmHandle {
   // The geoms of what it can hold, by part ("module", "rail"), fixed to the
   // working point of the tool that holds that part. A held
   // rail has its strap open (geoms ..._held_rail_strap_open_neg and _pos,
-  // src/bay_model.h); the rails on the tube have theirs closed.
+  // bay/bay_model.h); the rails on the tube have theirs closed.
   std::map<std::string, std::vector<int>> held_geoms;
   std::vector<int> link_geoms;      // The arm's own collision geoms, base included.
   std::vector<int> carriage_geoms;  // Moves along the track.
@@ -193,9 +193,9 @@ struct LayoutHandles {
   std::vector<std::vector<int>> rail_geoms;           // [rail], strap included.
   std::vector<std::vector<int>> module_geoms;         // [module]
   std::vector<int> pallet_base_geoms;  // The decks of all pallets, in order.
-  // Indexed as the points of module_take (src/layout.h, Pallets): module j of
+  // Indexed as the points of module_take (layout/layout.h, Pallets): module j of
   // pallet p is entry (modules of the pallets before p) + j, j in the order
-  // of taking (src/layout.h, Pallet). An entry is empty when that module has
+  // of taking (layout/layout.h, Pallet). An entry is empty when that module has
   // been taken: state.pallet_modules = n leaves j = modules - n .. modules - 1
   // of the first pallet. The list is empty when no pallet module is there.
   std::vector<std::vector<int>> pallet_module_geoms;
@@ -222,9 +222,9 @@ struct LayoutHandles {
 
 LayoutHandles FindHandles(const mjModel& model, const Layout& layout);
 
-// The bay's frame in the layout: where a point of src/bay_hardware.h is.
+// The bay's frame in the layout: where a point of bay/bay_hardware.h is.
 Eigen::Vector3d BayPoint(const Layout& layout, const Eigen::Vector3d& in_bay);
 
 }  // namespace cell::layout
 
-#endif  // SRC_LAYOUT_MODEL_H_
+#endif  // LAYOUT_LAYOUT_MODEL_H_

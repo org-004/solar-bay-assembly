@@ -4,26 +4,26 @@
 // container in its working state, the tube and what holds it, every arm with
 // its tools, the pallet of modules, the stocks of rails and pins, the ways a
 // bare tube comes in and a finished bay leaves, and which things travel
-// inside the container. One JSON file under layouts/ is one layout, and
+// inside the container. One JSON file under rover_cell/layouts/ is one layout, and
 // nothing about a layout is written anywhere else: the model that is looked
-// at (src/layout_model.h) and the checks (src/layout_check.h) are both made
+// at (layout/layout_model.h) and the checks (layout/layout_check.h) are both made
 // from the file. docs/layout.md explains the layouts and compares them.
 //
 // The structs mirror the file field for field; a field's name in the file is
-// the member's name. The parts (Box to Approach) are in src/layout_parts.h,
+// the member's name. The parts (Box to Approach) are in layout/layout_parts.h,
 // the rest below. LoadLayout reads a file and refuses one with a missing or
 // unknown field, a wrong type, an arm model that is not in
-// src/arm_catalog.h, or a name that is used twice, and says which.
+// arm/arm_catalog.h, or a name that is used twice, and says which.
 //
 // Where a new field goes: a top-level field is declared in Layout below and
-// read in ReadLayout in src/layout.cc; a field of a part is declared in its
-// struct in src/layout_parts.h and read in src/layout_read.cc. The field
-// readers both use (Fields, Number, ...) are in src/layout_read.h.
+// read in ReadLayout in layout/layout.cc; a field of a part is declared in its
+// struct in layout/layout_parts.h and read in layout/layout_read.cc. The field
+// readers both use (Fields, Number, ...) are in layout/layout_read.h.
 //
 // Which layout is chosen is not in a layout file. A registered version's
-// layout file may not change (versions/versions.json keeps its sha256), so a
+// layout file may not change (rover_cell/versions.json keeps its sha256), so a
 // flag there could never move to a later layout. The chosen layout is the
-// layout of the newest version in versions/versions.json whose status is
+// layout of the newest version in rover_cell/versions.json whose status is
 // "chosen" (docs/scorecard.md); ChosenLayout reads it there, and
 // tools/evolution/add.sh, which registers a version, is what changes it. A
 // layout file that still has a "chosen" field is refused as having an
@@ -35,7 +35,7 @@
 // degrees in the file because people write it.
 //
 // The bay in a layout. The tube's axis is parallel to Y. "tube" gives the
-// place of the bay's frame of src/bay_hardware.h (origin on the axis at the
+// place of the bay's frame of bay/bay_hardware.h (origin on the axis at the
 // plain end, +Y along the tube, +Z up through the locating holes): its
 // origin is at (axis_x, plain_end_y, axis_z) and its axes are the layout's.
 //
@@ -47,7 +47,7 @@
 // full sizes along x, y, z and the place of its centre.
 //
 // The kinds of work, and what each needs reached (docs/bay-hardware.md gives
-// the points and directions; src/bay_hardware.h holds them):
+// the points and directions; bay/bay_hardware.h holds them):
 //   rail_take    a rail taken from the stock "rails", once for each rail;
 //   rail_set     a rail set down on the tube from above, 10 points;
 //   strap_bolt   a strap's bolt driven along -X under the tube, 10 points;
@@ -62,11 +62,11 @@
 //                for each arm that pins: point i is taken from the i-th
 //                stock whose name is "pins" or starts with "pins_".
 //
-// The base. "base" is "rover_lane", the rover cell's (src/layout_rover.h);
+// The base. "base" is "rover_lane", the rover cell's (layout/layout_rover.h);
 // the reader refuses any other. The model and every check are made with it.
 //
 // Two racks. Base "rover_lane" stands on two 20 ft flat racks of
-// src/flat_rack.h (ISO 668's 6.058 x 2.438 m each) set down side by side,
+// bay/flat_rack.h (ISO 668's 6.058 x 2.438 m each) set down side by side,
 // long sides adjacent, structurally separate but one cell, the lane between
 // them; its reader reads the rest of the file as a layout on two racks
 // ("two_flat_racks", the lane as the gap, a form no file has). The frame: the origin on the ground under the middle
@@ -129,8 +129,8 @@
 // work pose ("tool": [0, 0, -1] is straight back along the tool's axis) or in
 // the layout's frame ("world": [0, 0, 1] is straight up).
 
-#ifndef SRC_LAYOUT_H_
-#define SRC_LAYOUT_H_
+#ifndef LAYOUT_LAYOUT_H_
+#define LAYOUT_LAYOUT_H_
 
 #include <array>
 #include <map>
@@ -138,16 +138,16 @@
 #include <string>
 #include <vector>
 
-#include "src/bay_hardware.h"
-#include "src/layout_parts.h"
-#include "src/layout_rover_parts.h"
+#include "bay/bay_hardware.h"
+#include "layout/layout_parts.h"
+#include "layout/layout_rover_parts.h"
 
 namespace cell::layout {
 
 // The order of the bay's work, where it differs from the plain one (an
 // optional field "order" of a layout on the flat rack; without it every
 // member has its default, which is the order of run 011). The planner's
-// rules for each member are in the opening comment of src/layout_plan.h.
+// rules for each member are in the opening comment of layout/layout_plan.h.
 struct WorkOrder {
   // The bay's modules in the order they are set: the k-th module taken (the
   // nearest left on the pallet, module_take point k) is set as bay module
@@ -168,7 +168,7 @@ struct WorkOrder {
 
 // "retreat_legs" (optional, flat rack bases only): the figures of a leg that
 // leaves contact into free air (a retreat), in place of the plan's leg_speed
-// and leg_accel, which approaches keep (src/layout_plan.h, PlanFigures).
+// and leg_accel, which approaches keep (layout/layout_plan.h, PlanFigures).
 // At most kMaxRetreatSpeed and kMaxRetreatAccel; without it a retreat runs at
 // the approach's figures.
 inline constexpr double kMaxRetreatSpeed = 0.5;  // m/s of the working point.
@@ -176,7 +176,7 @@ inline constexpr double kMaxRetreatAccel = 3.0;  // m/s^2 of the working point.
 // "approach_legs" (optional, flat rack bases only; run 118): the same
 // figures for a leg that comes from free air to its work point (an
 // approach), in place of the plan's leg_speed and leg_accel, within the same
-// bounds. The leg's profile (src/layout_plan_data.h, LegDuration) ends at
+// bounds. The leg's profile (layout/layout_plan_data.h, LegDuration) ends at
 // rest, so the tool still arrives slowly: over a 0.12 m approach at 0.5 m/s
 // and 3.0 m/s^2 its last 10 mm take 0.09 s. Without it an approach runs at
 // leg_speed and leg_accel, and a retreat without retreat_legs keeps them too.
@@ -201,19 +201,19 @@ struct Layout {
   std::string title;
   std::string summary;         // One paragraph.
   std::string small_arms_stand;  // "below" the tube.
-  // "rover_lane" (src/layout_rover.h); "two_flat_racks" only while its
-  // reader reads the rest (src/layout.cc, ReadOnPlatforms).
+  // "rover_lane" (layout/layout_rover.h); "two_flat_racks" only while its
+  // reader reads the rest (layout/layout.cc, ReadOnPlatforms).
   std::string base;
   // "bay_modules" (optional, any base; run 141): how many modules the bay
   // has, bay::kMinModuleCount to bay::kMaxModuleCount (8 to 10); without it
   // bay::kModuleCount (9). The bay's rails (one more), holes, holds, the
-  // tube's length and the bay's mass follow it (src/bay_hardware.h, the
+  // tube's length and the bay's mass follow it (bay/bay_hardware.h, the
   // functions that take `modules`), and so do the points of every kind
   // (PointCount) and "all" in a stage. BayModules, BayRails and BayHolds
   // below give the counts.
   int bay_modules = bay::kModuleCount;
   TwoFlatRacksState two_flat_racks;  // The lane as the gap.
-  // Base "rover_lane" (src/layout_rover.h): the lane and the rover. The
+  // Base "rover_lane" (layout/layout_rover.h): the lane and the rover. The
   // reader also sets two_flat_racks (the lane as the gap), holder, tube_in,
   // bay_out and staging's transfer_s from them.
   LaneState lane;
@@ -240,7 +240,7 @@ struct Layout {
   std::optional<RetreatLegs> approach_legs;  // Optional on a flat rack base (run 118).
   std::optional<int> path_tries;  // Optional on a flat rack base.
   // "stowed_apart" (optional, two-platform bases; run 131): the transport
-  // rows "rack a stowed apart" and "rack b stowed apart" (src/layout_stowed.h).
+  // rows "rack a stowed apart" and "rack b stowed apart" (layout/layout_stowed.h).
   bool stowed_apart = false;
   // "swage_after_pins" (optional, flat rack bases only; run 070): a swage of
   // module m waits for the module's set and its last pin step, whichever arm
@@ -253,7 +253,7 @@ struct Layout {
   // a module that another arm locates (borrowed work, meant for swages lent
   // under swage_after_pins) is done after the arm's own modules of the bay,
   // in the order of the modules' sets, not at its module's place. The
-  // checker's step list carries the order (src/layout_check.cc, SolveAll),
+  // checker's step list carries the order (layout/layout_check.cc, SolveAll),
   // so the planner, the verifier and the critical chain follow it. Without
   // it, or false, each arm works its steps in the modules' set order.
   bool borrowed_last = false;
@@ -263,7 +263,7 @@ struct Layout {
   // set and bolted. Each move of an arm that sets or bolts rails, and sets
   // no module, is planned with every module that may be set while it runs:
   // those whose take waits for no step of that arm at or after the move's,
-  // directly or through a bolt's rail set (src/layout_plan.cc). Without it,
+  // directly or through a bolt's rail set (layout/layout_plan.cc). Without it,
   // or false, those moves see only the rails (one leader).
   bool modules_while_bolting = false;
   // "sample_s" (optional, flat rack bases only; run 077): PlanFigures::sample_s,
@@ -273,14 +273,14 @@ struct Layout {
   std::optional<double> sample_s;
 };
 
-// Reads layouts/<name>.json. Returns nothing and sets *error on any fault.
+// Reads rover_cell/layouts/<name>.json. Returns nothing and sets *error on any fault.
 std::optional<Layout> LoadLayout(const std::string& path, std::string* error);
 
 // The names of the layouts in a directory (the files' stems), sorted.
 std::vector<std::string> ListLayouts(const std::string& directory);
 
 // The registry of versions: the environment's VERSIONS_JSON when it is set,
-// else "versions/versions.json".
+// else "rover_cell/versions.json".
 std::string VersionsPath();
 
 // The direction whose chosen layout a program or a test uses when it names
@@ -317,7 +317,7 @@ inline int BayHolds(const Layout& layout) {
 std::vector<int> StageRails(const Stage& stage, int bay_modules);
 std::vector<int> StageModules(const Stage& stage, int bay_modules);
 // The modules whose holes are worked at a stage: its holes, else its
-// modules (src/layout_parts.h, Stage::holes).
+// modules (layout/layout_parts.h, Stage::holes).
 std::vector<int> StageHoles(const Stage& stage, int bay_modules);
 
 // The layout as it stands at a stage: the tube moved by the stage's
@@ -332,7 +332,7 @@ Layout AtStage(const Layout& layout, const Stage& stage);
 // Rack "a", what stands on it, and the units outside the bases (pallets,
 // stocks and items that do not travel, the ports) stay: they are set down
 // relative to the cell by their own means; so does a thing on the lane floor
-// of base "rover_lane" (src/layout_rover.h). Adds (dx, dy) to
+// of base "rover_lane" (layout/layout_rover.h). Adds (dx, dy) to
 // two_flat_racks.b_shift. Only for bases on two platforms.
 Layout MovedRackB(const Layout& layout, double dx, double dy);
 
@@ -377,4 +377,4 @@ const std::vector<std::string>& WorkKinds();
 
 }  // namespace cell::layout
 
-#endif  // SRC_LAYOUT_H_
+#endif  // LAYOUT_LAYOUT_H_

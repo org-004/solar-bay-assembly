@@ -1,0 +1,81 @@
+# The MuJoCo models. The scenes include their parts by relative path, so the
+# generated meshes are written here beside them.
+exports_files(
+    glob(["*.xml"]),
+    visibility = ["//arm:__pkg__", "//bay:__pkg__", "//layout:__pkg__", "//physics:__pkg__"],
+)
+
+# The KUKA KR 210 R2700-2. models/arm.xml is ours; its meshes come from
+# @kuka_kr210_r2700_2 (declared in MODULE.bazel). MuJoCo looks for mesh files
+# relative to the top-level scene file, so the meshes are copied to
+# models/kuka_kr210_r2700_2/, where arm.xml names them. In the runfiles tree
+# they then sit next to every scene in models/.
+ARM_MESH_FILES = [
+    "%s/%s.stl" % (kind, link)
+    for kind in ["visual", "collision"]
+    for link in ["base_link", "link_1", "link_2", "link_3", "link_4", "link_5", "link_6"]
+] + ["LICENSE"]
+
+# The two smaller KUKA arms a layout may use (arm/arm_catalog.h): the meshes
+# of models/kr10_r1100_2.xml and models/kr20_r1810_2.xml, from the same
+# repository as the KR 210's (see MODULE.bazel; their paths there are whole,
+# not stripped). They are copied to models/kuka_kr10_r1100_2/collision/ and
+# models/kuka_kr20_r1810_2/collision/, where the models name them. Only layouts
+# load these arms, so they are in LAYOUT_MODEL_FILES and not in arm_model.
+SMALL_ARM_MESH_LINKS = ["base_link", "link_1", "link_2", "link_3", "link_4", "link_5", "link_6"]
+
+genrule(
+    name = "arm_meshes",
+    visibility = [
+        "//layout:__pkg__",
+        "//physics:__pkg__",
+    ],
+    srcs = ["@kuka_kr210_r2700_2//:%s" % f for f in ARM_MESH_FILES],
+    outs = ["kuka_kr210_r2700_2/%s" % f for f in ARM_MESH_FILES],
+    cmd = "\n".join([
+        "cp $(location @kuka_kr210_r2700_2//:{f}) $(location kuka_kr210_r2700_2/{f})".format(f = f)
+        for f in ARM_MESH_FILES
+    ]),
+)
+
+genrule(
+    name = "kuka_kr10_r1100_2_meshes",
+    visibility = [
+        "//layout:__pkg__",
+        "//physics:__pkg__",
+    ],
+    srcs = ["@kuka_kr210_r2700_2//:kuka_agilus_support/meshes/kr10_r1100_2/collision/%s.stl" % link for link in SMALL_ARM_MESH_LINKS],
+    outs = ["kuka_kr10_r1100_2/collision/%s.stl" % link for link in SMALL_ARM_MESH_LINKS],
+    cmd = "\n".join([
+        "cp $(location @kuka_kr210_r2700_2//:kuka_agilus_support/meshes/kr10_r1100_2/collision/{l}.stl) $(location kuka_kr10_r1100_2/collision/{l}.stl)".format(l = link)
+        for link in SMALL_ARM_MESH_LINKS
+    ]),
+)
+
+genrule(
+    name = "kuka_kr20_r1810_2_meshes",
+    visibility = [
+        "//layout:__pkg__",
+        "//physics:__pkg__",
+    ],
+    srcs = ["@kuka_kr210_r2700_2//:kuka_cybertech_support/meshes/kr20_r1810_2/collision/%s.stl" % link for link in SMALL_ARM_MESH_LINKS],
+    outs = ["kuka_kr20_r1810_2/collision/%s.stl" % link for link in SMALL_ARM_MESH_LINKS],
+    cmd = "\n".join([
+        "cp $(location @kuka_kr210_r2700_2//:kuka_cybertech_support/meshes/kr20_r1810_2/collision/{l}.stl) $(location kuka_kr20_r1810_2/collision/{l}.stl)".format(l = link)
+        for link in SMALL_ARM_MESH_LINKS
+    ]),
+)
+
+# Everything a scene needs to include arm.xml: the arm, the tool on its
+# flange, and the meshes. A scene adds MODELS_COMMON and itself.
+filegroup(
+    name = "arm_model",
+    visibility = [
+        "//arm:__pkg__",
+    ],
+    srcs = [
+        "arm.xml",
+        "tool.xml",
+        ":arm_meshes",
+    ],
+)

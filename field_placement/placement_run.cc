@@ -13,8 +13,8 @@
 
 #include "field_placement/joint_model.h"
 #include "field_placement/placement_math.h"
-#include "src/mj_handles.h"
-#include "src/portable_random.h"
+#include "core/mj_handles.h"
+#include "core/portable_random.h"
 
 namespace cell::field_placement {
 namespace {

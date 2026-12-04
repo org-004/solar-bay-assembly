@@ -1,4 +1,4 @@
-#include "src/profile.h"
+#include "core/profile.h"
 
 #include <algorithm>
 #include <cmath>

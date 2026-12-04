@@ -120,7 +120,7 @@ Params ParseParams(const std::string& json_text);
 Params ReadParams(const std::string& path);
 
 // Duration of a leg of length_m under the time model's law
-// (src/layout_replay.cc, LegDuration): max(1.5 L / v, sqrt(6 L / a)); 0 for
+// (layout/layout_replay.cc, LegDuration): max(1.5 L / v, sqrt(6 L / a)); 0 for
 // L = 0. Joint speed limits can only make a planned leg longer.
 double LegS(double length_m, double speed, double accel);
 

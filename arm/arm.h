@@ -8,8 +8,8 @@
 // Joint order is the arm's own, base to wrist: entry 0 is arm_joint_1.
 // Angles are radians, with KUKA's zero and KUKA's signs; see models/arm.xml.
 
-#ifndef SRC_ARM_H_
-#define SRC_ARM_H_
+#ifndef ARM_ARM_H_
+#define ARM_ARM_H_
 
 #include <array>
 #include <optional>
@@ -19,7 +19,7 @@
 #include <Eigen/Geometry>
 #include <mujoco/mujoco.h>
 
-#include "src/joint_move.h"
+#include "core/joint_move.h"
 
 namespace cell {
 
@@ -65,7 +65,7 @@ std::optional<Arm> FindArm(const mjModel& model);
 // prefix + "arm_joint_<k>", its motors prefix + "arm_motor_<k>", and the tool
 // and its tip are named in full. The defaults are the stand-in cell's. A
 // layout's model attaches the arm with the prefix "<arm>_" and names its
-// tool body "<arm>_tool_mount" (src/layout_model.h).
+// tool body "<arm>_tool_mount" (layout/layout_model.h).
 struct ArmNames {
   std::string prefix;
   std::string tool_body = "tool";
@@ -83,4 +83,4 @@ Eigen::Isometry3d TipPose(const Arm& arm, const mjData& data);
 
 }  // namespace cell
 
-#endif  // SRC_ARM_H_
+#endif  // ARM_ARM_H_

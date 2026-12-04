@@ -1,6 +1,6 @@
-// The torque a timed move of the module arm demands. See src/layout_torque.h.
+// The torque a timed move of the module arm demands. See layout/layout_torque.h.
 
-#include "src/layout_torque.h"
+#include "layout/layout_torque.h"
 
 #include <algorithm>
 #include <cmath>

@@ -1,10 +1,10 @@
 // What moves, what is there, what touches by design and what is near by
 // design, in a layout's model: the one definition of these for every program
-// that checks or plans motion in a layout (the checker of src/layout_check.h,
+// that checks or plans motion in a layout (the checker of layout/layout_check.h,
 // the planner of the next milestone).
 //
 // One model for everything. LayoutScene loads the layout's model once in the
-// `everything` state of src/layout_model.h: all ten rails, all nine modules,
+// `everything` state of layout/layout_model.h: all ten rails, all nine modules,
 // every pallet module, every tool of every arm on its flange at once and
 // every part an arm can hold. What is "there" at a step is a list of geoms
 // taken from LayoutHandles; what is not there is simply not measured
@@ -50,7 +50,7 @@
 //     the tool's mount are trusted;
 //   - the arm's carriage, and its base fixed to the carriage, against its
 //     own beam (it runs on it), against the beams of the arms it shares a
-//     beam with (src/layout.h, Track::shares_beam_with) and against its own
+//     beam with (layout/layout.h, Track::shares_beam_with) and against its own
 //     tools that wait on it; its links count against every beam, and the
 //     other arms' carriages count as ever;
 //   - at a work point, a held part against what it is set on or taken from
@@ -95,7 +95,7 @@
 // record: every item whose `does` mentions "tube" or "bay".
 //
 // The bay at a work point (AtWorkPoint). What follows is said for the plain
-// order of modules, 0, 1, ..., 8. With a layout's order (src/layout.h,
+// order of modules, 0, 1, ..., 8. With a layout's order (layout/layout.h,
 // WorkOrder) "modules 0 .. j-1" means the first j modules of that order,
 // "module m-1 beside it" means each neighbour already set, "module m+1
 // already on" means the next module of the order, and at the holes the
@@ -111,10 +111,10 @@
 // worse of the two counts. The pallets hold all their modules in the rail
 // phase, all but takes 0 .. j at take j (module j is the one held), and all
 // but 0 .. m while module m is pinned. Who does the point is the layout's
-// division of the kind's points (FindWork of src/layout.h).
+// division of the kind's points (FindWork of layout/layout.h).
 //
 // The legs. A work point is come to along a straight line from its approach
-// pose and left along one to its retreat pose (src/layout.h, Approach). What
+// pose and left along one to its retreat pose (layout/layout.h, Approach). What
 // is there and what moves on each:
 //   - kApproach of a take (rail_take, module_take, pins_take): nothing is
 //     held; the part is still where it is taken from (pallet module j stands
@@ -128,8 +128,8 @@
 //     rails), and the tool against it is near by design.
 //   - strap_bolt, locate, pin, swage: both legs are the work point's own.
 
-#ifndef SRC_LAYOUT_SCENE_H_
-#define SRC_LAYOUT_SCENE_H_
+#ifndef LAYOUT_LAYOUT_SCENE_H_
+#define LAYOUT_LAYOUT_SCENE_H_
 
 #include <array>
 #include <map>
@@ -140,14 +140,14 @@
 
 #include <mujoco/mujoco.h>
 
-#include "src/arm_catalog.h"
-#include "src/layout.h"
-#include "src/layout_model.h"
-#include "src/mj_handles.h"
+#include "arm/arm_catalog.h"
+#include "layout/layout.h"
+#include "layout/layout_model.h"
+#include "core/mj_handles.h"
 
 namespace cell::layout {
 
-struct WorkPoint;  // src/layout_check.h
+struct WorkPoint;  // layout/layout_check.h
 
 // The cap of a distance: nothing is looked for further than this.
 inline constexpr double kSceneFar = 1.0;  // m
@@ -159,7 +159,7 @@ enum MovingGroup : unsigned {
   kToolBody = 4,
   kToolLast = 8,
   kHeld = 16,
-  kProbe = 32,  // A probe cylinder of a free space (src/layout_model.h).
+  kProbe = 32,  // A probe cylinder of a free space (layout/layout_model.h).
 };
 
 struct MovingGeom {
@@ -217,7 +217,7 @@ struct StepScene {
   std::string error;         // No arm, no tool, no work: nothing else is set.
 };
 
-// The two ways of a layout (src/layout.h, Way).
+// The two ways of a layout (layout/layout.h, Way).
 enum class WayKind { kTubeIn, kBayOut };
 
 // Whether the other arms are obstacles, and with which tools.
@@ -330,7 +330,7 @@ class LayoutScene {
 };
 
 // LayoutScene::LeastDistance on any model made by LoadLayoutModel (a
-// stowed one, for the transport rows, src/layout_stowed.h): the same
+// stowed one, for the transport rows, layout/layout_stowed.h): the same
 // measuring, the data's geom poses as they are.
 Nearest LeastDistanceIn(const mjModel& m, mjData* d,
                         const std::vector<MovingGeom>& moving,
@@ -342,7 +342,7 @@ Nearest LeastDistanceIn(const mjModel& m, mjData* d,
 // frames, geoms and sites), as MuJoCo 4.0.0 takes them, through its public
 // functions; PlaceBody only where Placeable says so (hinges and slides, no
 // mocap). Parents before children. For PairQuery; defined in
-// src/layout_check.cc.
+// layout/layout_check.cc.
 void PlaceBody(const mjModel& m, mjData* d, int body);
 void PlaceFrame(mjData* d, mjtNum* xpos, mjtNum* xquat, mjtNum* xmat,
                 const mjtNum* pos, const mjtNum* quat, int body,
@@ -351,14 +351,14 @@ bool Placeable(const mjModel& m, int body);
 
 // (e) LeastDistance prepared for many queries of one arm's moving set
 // against one set of obstacles, as a move's planner asks them (MoveWorld,
-// src/layout_plan.h): the same answers, bit for bit, in a fraction of the
+// layout/layout_plan.h): the same answers, bit for bit, in a fraction of the
 // time. The rule it rests on: between two queries on one mjData nothing but
 // that arm's pose changes in it. So
 //   - Place runs the whole of mj_kinematics only on the first query on an
 //     mjData; after that it places again only the bodies that move with the
 //     arm (MovesWith), the only ones whose poses can differ, with their
 //     inertial frames, geoms and sites, by mj_kinematics' own steps through
-//     MuJoCo's public functions (src/layout_scene.cc; a test compares every
+//     MuJoCo's public functions (layout/layout_scene.cc; a test compares every
 //     pose to the bit with mj_kinematics');
 //   - the world boxes of geoms that do not move with the arm are kept from
 //     the first query;
@@ -390,7 +390,7 @@ class PairQuery {
   bool Closer(mjData* d, double far);
 
  private:
-  struct State;  // Boxes and pairs (src/layout_scene.cc).
+  struct State;  // Boxes and pairs (layout/layout_scene.cc).
   // Indices of the obstacles that may give a pair nearer than `far`.
   void Keep(double far);
 
@@ -411,4 +411,4 @@ class PairQuery {
 
 }  // namespace cell::layout
 
-#endif  // SRC_LAYOUT_SCENE_H_
+#endif  // LAYOUT_LAYOUT_SCENE_H_

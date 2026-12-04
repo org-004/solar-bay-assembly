@@ -1,23 +1,23 @@
-// Where to find everything in a model made by src/layout_model.cc
+// Where to find everything in a model made by layout/layout_model.cc
 // (LayoutHandles, FindHandles), and the bay's frame in the layout
-// (BayPoint). Moved here from src/layout_model.cc unchanged (run 074), so
+// (BayPoint). Moved here from layout/layout_model.cc unchanged (run 074), so
 // that the builder has room; the names it looks for are the builder's.
 
 #include <string>
 #include <vector>
 
-#include "src/arm_catalog.h"
-#include "src/bay_model.h"
-#include "src/layout_model.h"
+#include "arm/arm_catalog.h"
+#include "bay/bay_model.h"
+#include "layout/layout_model.h"
 
 namespace cell::layout {
 namespace {
 
-// The base's body: both platforms, as src/layout_model.cc's TwoRacksXml
+// The base's body: both platforms, as layout/layout_model.cc's TwoRacksXml
 // names it.
 std::string BaseBody(const Layout&) { return "two_flat_racks_frame"; }
 
-// As src/layout_model.cc names the pallets.
+// As layout/layout_model.cc names the pallets.
 std::string PalletPrefix(size_t p) {
   return p == 0 ? std::string("pallet") : "pallet" + std::to_string(p);
 }

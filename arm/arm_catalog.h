@@ -1,10 +1,10 @@
 // The arms a layout may use: what each maker publishes about its arm, and
 // where this repository's model of it comes from.
 //
-// A layout (src/layout.h) names an arm by the key of an entry here. An entry
+// A layout (layout/layout.h) names an arm by the key of an entry here. An entry
 // holds two kinds of thing. The first is the maker's datasheet: rated
 // payload, reach, mass, and each joint's range and greatest speed, with the
-// document they were read from. The layout checker (src/layout_check.h)
+// document they were read from. The layout checker (layout/layout_check.h)
 // takes payload, ranges and speeds from here and never from a model file, so
 // that a figure in a check's row can be followed to its source. The second
 // is how to build the arm into a model: which file describes it, what its
@@ -20,8 +20,8 @@
 // arms are here ("Smaller KUKA arms"). Angles are degrees here because
 // datasheets give degrees.
 
-#ifndef SRC_ARM_CATALOG_H_
-#define SRC_ARM_CATALOG_H_
+#ifndef ARM_ARM_CATALOG_H_
+#define ARM_ARM_CATALOG_H_
 
 #include <array>
 #include <string>
@@ -185,4 +185,4 @@ inline const ArmModel* FindArmModel(const std::string& key) {
 
 }  // namespace cell::layout
 
-#endif  // SRC_ARM_CATALOG_H_
+#endif  // ARM_ARM_CATALOG_H_

@@ -1,7 +1,7 @@
 // The reader of two flat racks and of the stages of a tube, and the layouts
-// derived from them (src/layout_racks.h, src/layout.h).
+// derived from them (layout/layout_racks.h, layout/layout.h).
 
-#include "src/layout_racks.h"
+#include "layout/layout_racks.h"
 
 #include <algorithm>
 #include <set>
@@ -9,7 +9,7 @@
 #include <string>
 #include <vector>
 
-#include "src/layout_rover.h"
+#include "layout/layout_rover.h"
 
 namespace cell::layout {
 namespace {

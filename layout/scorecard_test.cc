@@ -1,9 +1,9 @@
-// The scorecard (src/scorecard.h): every committed scores/<name>.json is what
+// The scorecard (layout/scorecard.h): every committed rover_cell/scores/<name>.json is what
 // score_layout computes for the layout, its plan and the rates as they are,
 // every step of every plan maps to a kind of operation, and the counting
 // rules give the figures they should on the committed layouts.
 
-#include "src/scorecard.h"
+#include "layout/scorecard.h"
 
 #include <cmath>
 #include <cstdlib>
@@ -17,12 +17,12 @@
 
 #include <gtest/gtest.h>
 
-#include "src/layout.h"
-#include "src/layout_bays.h"
-#include "src/layout_model.h"
-#include "src/layout_plan.h"
-#include "src/layout_report_file.h"
-#include "src/physics_record.h"
+#include "layout/layout.h"
+#include "layout/layout_bays.h"
+#include "layout/layout_model.h"
+#include "layout/layout_plan.h"
+#include "layout/layout_report_file.h"
+#include "physics/physics_record.h"
 
 namespace cell::layout {
 namespace {
@@ -43,7 +43,7 @@ struct Inputs {
   Plan plan;
   std::vector<Rate> rates;
   std::string layout_sha, plan_sha, rates_sha;
-  // physics/<name>.json when the layout has one (none is committed yet).
+  // rover_cell/physics/<name>.json when the layout has one (none is committed yet).
   std::optional<PhysicsRecord> physics;
   std::string physics_sha;
 };
@@ -51,9 +51,9 @@ struct Inputs {
 std::optional<Inputs> Read(const std::string& name) {
   Inputs in;
   std::string error;
-  const std::string layout_path = Dir("LAYOUT_DIR", "layouts") + "/" + name + ".json";
-  const std::string plan_path = Dir("PLAN_DIR", "plans") + "/" + name + ".json";
-  const std::string rates_path = Dir("SCORES_DIR", "scores") + "/rates.json";
+  const std::string layout_path = Dir("LAYOUT_DIR", "rover_cell/layouts") + "/" + name + ".json";
+  const std::string plan_path = Dir("PLAN_DIR", "rover_cell/plans") + "/" + name + ".json";
+  const std::string rates_path = Dir("SCORES_DIR", "rover_cell/scores") + "/rates.json";
   const auto layout = LoadLayout(layout_path, &error);
   EXPECT_TRUE(layout.has_value()) << error;
   const auto plan = PlanFromJson(ReadFile(plan_path), &error);
@@ -68,7 +68,7 @@ std::optional<Inputs> Read(const std::string& name) {
   in.plan_sha = Sha256OfFile(plan_path);
   in.rates_sha = Sha256OfFile(rates_path);
   const std::string physics_path =
-      Dir("PHYSICS_DIR", "physics") + "/" + name + ".json";
+      Dir("PHYSICS_DIR", "rover_cell/physics") + "/" + name + ".json";
   const std::string physics_text = ReadFile(physics_path);
   if (!physics_text.empty()) {
     in.physics = PhysicsRecordFromJson(physics_text, &error);
@@ -83,7 +83,7 @@ std::optional<Scorecard> ComputeUncached(const std::string& name) {
   if (!in) return std::nullopt;
   std::string error;
   // A one-posture layout's checker report is the file its check_report rule
-  // made once (src/layout_report_file.h, run 039); the others' are computed.
+  // made once (layout/layout_report_file.h, run 039); the others' are computed.
   const std::optional<CheckReport> report = CheckReportOf(
       in->layout, in->layout_sha, ModelPaths::FromEnvironment(), ReportDir(), &error);
   EXPECT_TRUE(report.has_value()) << name << ": " << error;
@@ -106,7 +106,7 @@ std::optional<Scorecard> Compute(const std::string& name) {
 }
 
 // The committed plans, every one of three bays and with its scorecard.
-std::vector<std::string> PlanNames() { return ListLayouts(Dir("PLAN_DIR", "plans")); }
+std::vector<std::string> PlanNames() { return ListLayouts(Dir("PLAN_DIR", "rover_cell/plans")); }
 
 StepTime Step(const std::string& what) {
   StepTime s;
@@ -126,19 +126,19 @@ TEST_P(CommittedFile, IsWhatTheProgramComputes) {
   const std::optional<Scorecard> card = Compute(name);
   ASSERT_TRUE(card.has_value());
   const std::string committed =
-      ReadFile(Dir("SCORES_DIR", "scores") + "/" + name + ".json");
+      ReadFile(Dir("SCORES_DIR", "rover_cell/scores") + "/" + name + ".json");
   std::string error;
   const std::optional<Scorecard> recorded = ScorecardFromJson(committed, &error);
-  ASSERT_TRUE(recorded.has_value()) << "scores/" << name << ".json: " << error;
+  ASSERT_TRUE(recorded.has_value()) << "rover_cell/scores/" << name << ".json: " << error;
   EXPECT_EQ(committed, ScorecardToJson(*card))
-      << "scores/" << name
-      << ".json is not what score_layout computes for layouts/" << name
-      << ".json and plans/" << name << ".json as they are (layout sha256 now "
+      << "rover_cell/scores/" << name
+      << ".json is not what score_layout computes for rover_cell/layouts/" << name
+      << ".json and rover_cell/plans/" << name << ".json as they are (layout sha256 now "
       << card->layout_sha256 << ", recorded " << recorded->layout_sha256
       << "; plan sha256 now " << card->plan_sha256 << ", recorded "
       << recorded->plan_sha256 << "; rates sha256 now " << card->rates_sha256
       << ", recorded " << recorded->rates_sha256
-      << "). Run: bazel run --config=opt //:score_layout -- " << name
+      << "). Run: bazel run --config=opt //layout:score_layout -- " << name
       << " --write";
 }
 
@@ -177,7 +177,7 @@ TEST(Scorecard, TheCycleFiguresAreThePlans) {
     ASSERT_TRUE(in.has_value()) << name;
     std::string error;
     const std::optional<Scorecard> card = ScorecardFromJson(
-        ReadFile(Dir("SCORES_DIR", "scores") + "/" + name + ".json"), &error);
+        ReadFile(Dir("SCORES_DIR", "rover_cell/scores") + "/" + name + ".json"), &error);
     ASSERT_TRUE(card.has_value()) << name << ": " << error;
     const CycleFigures cycle = CycleFiguresOf(in->plan);
     ASSERT_EQ(cycle.bays, 3) << name;
@@ -367,7 +367,7 @@ TEST(Scorecard, JsonRoundTrips) {
 
 TEST(Scorecard, RatesAreChecked) {
   std::string error;
-  EXPECT_TRUE(LoadRates(Dir("SCORES_DIR", "scores") + "/rates.json", &error)
+  EXPECT_TRUE(LoadRates(Dir("SCORES_DIR", "rover_cell/scores") + "/rates.json", &error)
                   .has_value())
       << error;
   EXPECT_FALSE(LoadRates("no/such/rates.json", &error).has_value());

@@ -1,12 +1,12 @@
-// Draws a layout of the cell (layouts/<name>.json) in a window.
+// Draws a layout of the cell (rover_cell/layouts/<name>.json) in a window.
 //
-//   bazel run --config=opt //:viewer_layout -- below
-//   bazel run --config=opt //:viewer_layout -- below --state bare
-//   bazel run --config=opt //:viewer_layout -- below --rails 4 --modules 0
-//   bazel run --config=opt //:viewer_layout -- below --at rail_set:3
-//   bazel run --config=opt //:viewer_layout -- flat_rack_3_pin_arms --play
-//   bazel run --config=opt //:viewer_layout -- flat_rack_3_pin_arms --play --speed 8 --from-time 300
-//   tools/video/shot_viewer.sh //:viewer_layout out.png 1600x1000 below \
+//   bazel run --config=opt //layout:viewer_layout -- below
+//   bazel run --config=opt //layout:viewer_layout -- below --state bare
+//   bazel run --config=opt //layout:viewer_layout -- below --rails 4 --modules 0
+//   bazel run --config=opt //layout:viewer_layout -- below --at rail_set:3
+//   bazel run --config=opt //layout:viewer_layout -- flat_rack_3_pin_arms --play
+//   bazel run --config=opt //layout:viewer_layout -- flat_rack_3_pin_arms --play --speed 8 --from-time 300
+//   tools/video/shot_viewer.sh //layout:viewer_layout out.png 1600x1000 below \
 //       --state finished --lookat 0,0,1.2 --distance 16 --azimuth 130 \
 //       --elevation -25 --no-overlay --quit-at 0
 //
@@ -18,13 +18,13 @@
 //   --rails N --modules M  the bay as far as N rails and M modules (after
 //                --state, which they override)
 //   --at KIND:INDEX  the state with the arm at that work point, as
-//                cell::layout::StateAt of src/layout_check.h finds it
+//                cell::layout::StateAt of layout/layout_check.h finds it
 //   --physics    runs one module's take and set of the plan in physics
-//                (src/physics_run.h) and shows the physics itself: the module
+//                (physics/physics_run.h) and shows the physics itself: the module
 //                arm on its servos, the module in its grip, the rails it is
 //                set on. The same checks and the same plan file as --play.
 //     --take K       the module_take index whose take and set are run (default
-//                    the hardest carry of the plan, as //:run_physics)
+//                    the hardest carry of the plan, as //physics:run_physics)
 //                The run is 1 s of hold, the plan's take and set step end to
 //                end, and 2 s of settling (about 25 s of simulated time); the
 //                viewer's clock is the physics clock, and the overlay shows
@@ -33,7 +33,7 @@
 //                run. Backspace does nothing here. --speed is the viewer's
 //                own (physics seconds per viewer second), not --play's.
 //                tools/video/physics_gif.sh makes the GIF.
-//   --play       plays the committed plan of the layout (plans/<name>.json)
+//   --play       plays the committed plan of the layout (rover_cell/plans/<name>.json)
 //                from its first step to its last: every arm follows its
 //                planned moves at the schedule's times, a held part moves
 //                with its tool, a part leaves its stock when taken and stays
@@ -52,7 +52,7 @@
 //                time T is written, which tools/video/shot_viewer.sh turns
 //                into a picture. tools/video/play_gif.sh makes a GIF.
 //                Parts that are not there at the instant are not drawn.
-// Every other option is the plain viewer's (src/viewer.cc, src/viewer_lib.h):
+// Every other option is the plain viewer's (src/viewer.cc, viewer/viewer_lib.h):
 // the camera pose, --size, --record, --quit-at, --groups, ... --groups 3
 // shows the arms' collision geoms, --groups 4 the flange and work sites.
 //
@@ -76,15 +76,15 @@
 
 #include <mujoco/mujoco.h>
 
-#include "src/layout.h"
-#include "src/layout_check.h"
-#include "src/layout_model.h"
-#include "src/layout_plan.h"
-#include "src/layout_plan_stages.h"
-#include "src/layout_scene.h"
-#include "src/mj_handles.h"
-#include "src/physics_run.h"
-#include "src/viewer_lib.h"
+#include "layout/layout.h"
+#include "layout/layout_check.h"
+#include "layout/layout_model.h"
+#include "layout/layout_plan.h"
+#include "layout/layout_plan_stages.h"
+#include "layout/layout_scene.h"
+#include "core/mj_handles.h"
+#include "physics/physics_run.h"
+#include "viewer/viewer_lib.h"
 
 namespace {
 
@@ -114,10 +114,10 @@ std::optional<cell::layout::Plan> LoadCommittedPlan(const std::string& name) {
   using namespace cell::layout;
   const char* plan_dir = std::getenv("PLAN_DIR");
   const std::string plan_path =
-      std::string(plan_dir != nullptr ? plan_dir : "plans") + "/" + name + ".json";
+      std::string(plan_dir != nullptr ? plan_dir : "rover_cell/plans") + "/" + name + ".json";
   const char* layout_dir = std::getenv("LAYOUT_DIR");
   const std::string layout_path =
-      std::string(layout_dir != nullptr ? layout_dir : "layouts") + "/" + name + ".json";
+      std::string(layout_dir != nullptr ? layout_dir : "rover_cell/layouts") + "/" + name + ".json";
   std::ifstream in(plan_path);
   if (!in) {
     std::fprintf(stderr, "there is no plan for layout %s (%s is missing)\n",
@@ -135,7 +135,7 @@ std::optional<cell::layout::Plan> LoadCommittedPlan(const std::string& name) {
   if (plan->layout_sha256 != Sha256OfFile(layout_path)) {
     std::fprintf(stderr,
                  "the plan %s was made for another version of %s: plan it again "
-                 "with //:plan_layout\n",
+                 "with //layout:plan_layout\n",
                  plan_path.c_str(), layout_path.c_str());
     return std::nullopt;
   }
@@ -163,7 +163,7 @@ int Play(const cell::layout::Layout& layout, const std::string& name,
     return 1;
   }
   // Staged work: the first stage's scene, as the verifier plays it
-  // (src/layout_plan_stages.h).
+  // (layout/layout_plan_stages.h).
   std::unique_ptr<LayoutScene> scene =
       LayoutScene::Load(LayoutOfStage(layout, 0), paths, report.joint_margin_deg, &error);
   if (!scene) {
@@ -288,7 +288,7 @@ int Play(const cell::layout::Layout& layout, const std::string& name,
       }
     }
     // On "rover_lane" the rover goes with the tube and the bay, and drives
-    // back empty between bays (src/layout_bays.h, run 107).
+    // back empty between bays (layout/layout_bays.h, run 107).
     if (w.rover_offset != Eigen::Vector3d::Zero()) {
       for (int g : rover) {
         for (int i = 0; i < 3; ++i) data->geom_xpos[3 * g + i] += w.rover_offset[i];
@@ -456,7 +456,7 @@ int main(int argc, char** argv) {
   }
 
   const char* dir = std::getenv("LAYOUT_DIR");
-  const std::string path = std::string(dir != nullptr ? dir : "layouts") + "/" + name + ".json";
+  const std::string path = std::string(dir != nullptr ? dir : "rover_cell/layouts") + "/" + name + ".json";
   std::optional<Layout> layout = LoadLayout(path, &error);
   if (!layout) {
     std::fprintf(stderr, "%s\n", error.c_str());

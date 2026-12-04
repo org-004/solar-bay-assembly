@@ -44,7 +44,7 @@ def test_the_cap_stops_the_generator():
 
 def test_no_sidecar_is_invalid():
     d = bt.tmpdir()
-    src = os.path.join(bt.ROOT, "layouts", "rover_cell_v2.json")
+    src = os.path.join(bt.ROOT, "rover_cell", "layouts", "rover_cell_v2.json")
     script = os.path.join(d, "gen.py")
     with open(script, "w", encoding="utf-8") as f:
         f.write("import shutil, sys\nshutil.copy(%r, sys.argv[1] + '/layout.json')\n" % src)

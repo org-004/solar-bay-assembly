@@ -2,7 +2,7 @@
 
 #include <cstddef>
 
-#include "src/profile.h"
+#include "core/profile.h"
 
 namespace cell::field_placement {
 

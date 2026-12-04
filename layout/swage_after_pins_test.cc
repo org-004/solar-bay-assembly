@@ -1,4 +1,4 @@
-// Two pin arms swage one module ("swage_after_pins", src/layout.h, run 070).
+// Two pin arms swage one module ("swage_after_pins", layout/layout.h, run 070).
 // Without the field each hole step of a module waits for the module's hole
 // step before it, whichever arm does it, so a swage by one arm waits for the
 // other arm's swage before it. With it a swage waits only for the module's
@@ -16,9 +16,9 @@
 #include <gtest/gtest.h>
 #include <nlohmann/json.hpp>
 
-#include "src/layout.h"
-#include "src/layout_model.h"
-#include "src/layout_plan.h"
+#include "layout/layout.h"
+#include "layout/layout_model.h"
+#include "layout/layout_plan.h"
 
 namespace cell::layout {
 namespace {
@@ -29,7 +29,7 @@ constexpr const char* kV24 =
 
 std::string LayoutFile(const std::string& name) {
   const char* dir = std::getenv("LAYOUT_DIR");
-  return std::string(dir != nullptr ? dir : "layouts") + "/" + name + ".json";
+  return std::string(dir != nullptr ? dir : "rover_cell/layouts") + "/" + name + ".json";
 }
 
 // v24 with A swaging holes 12 and 13 (3/0, 3/1), or 12 alone, from B's stops (the three pin

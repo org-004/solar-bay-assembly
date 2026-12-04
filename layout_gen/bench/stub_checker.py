@@ -2,13 +2,13 @@ r"""stub_checker.py: a stand-in for check_layout in the harness's tests.
 
     LAYOUT_DIR=DIR python3 stub_checker.py <name> --report-out PATH
 
-Writes a report in check_layout's --report-out form (src/layout_report_file.h:
+Writes a report in check_layout's --report-out form (layout/layout_report_file.h:
 layout, layout_sha256, report.rows, bay_time_s, pass, error) without the
 simulation: one "maker" row per arm, the two platforms' mass rows from MASS_KG
 (rows "rack a mass" and "rack b mass", as check_layout names them; stand-in
 figures), and the bay time BAY_TIME_S (rover_cell_v2's, witnesses_1.json). It
 keeps a name-keyed exception as the checker had one
-until run 085 (MakerUnlimited, src/layout_rows.cc at b0533a8): an arm whose
+until run 085 (MakerUnlimited, layout/layout_rows.cc at b0533a8): an arm whose
 model is not KUKA's passes its maker row only when the layout's name is in
 NAME_EXCEPTIONS. So a layout's verdict here depends on its name, and the tests
 show that the harness's renaming takes that away. Exit 2 when the layout is
@@ -28,7 +28,7 @@ BAY_TIME_S = 478.1
 
 def main(argv):
     name, out = argv[0], argv[argv.index("--report-out") + 1]
-    path = os.path.join(os.environ.get("LAYOUT_DIR", "layouts"), name + ".json")
+    path = os.path.join(os.environ.get("LAYOUT_DIR", "rover_cell/layouts"), name + ".json")
     if not os.path.exists(path):
         print("no layout %s in %s" % (name, os.path.dirname(path)), file=sys.stderr)
         return 2

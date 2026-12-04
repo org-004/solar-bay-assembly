@@ -96,9 +96,9 @@ Heights on the least-gap path (run 140, R2; level ground, metres above it):
 
 Run 105 compared three forms against the rover cell as landed and chose (b'), the portal
 below; its figures stay in `interfaces/rover_envelope_105_portal.json`, which the portal cells
-(`layouts/rover_cell_v2*.json`, `rover_cell_v3.json`) read until the rover cell re-lays them.
+(`rover_cell/layouts/rover_cell_v2*.json`, `rover_cell_v3.json`) read until the rover cell re-lays them.
 
-### What the cell as landed offers (run 093, `layouts/rover_cell_first.json`)
+### What the cell as landed offers (run 093, `rover_cell/layouts/rover_cell_first.json`)
 
 Two 20 ft platforms (2.438 m wide, deck 0.370 m) set down 1.5 m apart (1.475-1.525 m), a
 rover 1.20 m wide with a body 0.70 m high under the tube, the tube's axis at 1.85 m. Across
@@ -150,9 +150,9 @@ more mass), which run 100 found does not move the tip margin.
 3. The module arm, its pallet and its rail rack 0.40 m further out (module arm 2.35 m).
 4. The cradles are C-arms from the +X side only (ours), so that the -X side is free for
    the pin arms; the arms stow below the C-arms (about 1.6 m) while the portal moves.
-5. The layout form lets an arm stand on the lane floor (`src/layout_rover.h`).
+5. The layout form lets an arm stand on the lane floor (`layout/layout_rover.h`).
 
-Done in run 115 (`layouts/rover_cell_v2.json`, `rover.form` `"portal"`, field `lane_floor`), with
+Done in run 115 (`rover_cell/layouts/rover_cell_v2.json`, `rover.form` `"portal"`, field `lane_floor`), with
 what the list did not foresee once the portal's legs, side members and C-arms were modelled:
 the pin arms stand 1.11 m from the axis, not 1.20 m (their 0.50 m carriages and link 1 must clear
 the legs, which pass them at the 0.10 m position error); the pallet and the rail rack stand beyond

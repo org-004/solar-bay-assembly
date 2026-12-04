@@ -1,14 +1,14 @@
 // Staged work in the plan: the pieces that let PlanLayout and VerifyPlan
-// (src/layout_plan.h) plan and replay a bay built in stages (the layout's
-// optional block "staging", src/layout.h, and the checker's "Stages" in
-// src/layout_check.h). A layout without staging has one stage and nothing
+// (layout/layout_plan.h) plan and replay a bay built in stages (the layout's
+// optional block "staging", layout/layout.h, and the checker's "Stages" in
+// layout/layout_check.h). A layout without staging has one stage and nothing
 // here changes its plan: every function below gives the plain answer for
 // it, and the plan file has no field of stages.
 //
 // The rules (R1), which the planner follows and the verifier holds:
 //   - places: at stage s the tube, and the part of the bay built so far,
 //     stand at the stage's place (StageLayout(layout, s) of
-//     src/layout_stages.h, the tube moved by its tube_offset_m along +Y);
+//     layout/layout_stages.h, the tube moved by its tube_offset_m along +Y);
 //     only the stage's rails and modules are set there. Each move of a
 //     step of stage s is planned, and verified edge by edge, in the scene of
 //     StageLayout(layout, s) (StageScenes). The schedule's samples measure
@@ -34,7 +34,7 @@
 //   - the ways: tube_in brings the tube to the first stage's place; release
 //     and bay_out are after the last transfer and the bay leaves from the
 //     last stage's place. Between bays the next tube comes in once the bay
-//     has gone out (src/layout_bays.h).
+//     has gone out (layout/layout_bays.h).
 //   - the first module take of each stage starts after the stage's last
 //     strap bolt (the plain rule within the stage), unless the layout's
 //     order has modules_start "after_their_rails": then each take waits
@@ -43,7 +43,7 @@
 //   - the magazine (the planner's finding of run 022): in staged work an
 //     arm takes its pin magazine before its stage's first module set and
 //     then parks at its wait pose (a move of its next step, as the parking
-//     of src/layout_plan.h); every module set of the stage starts only when
+//     of layout/layout_plan.h); every module set of the stage starts only when
 //     that park has ended. The rule of just in time is not applied to the
 //     magazine take, whose moves are planned with the stage's rails and no
 //     module of the stage: the take's approach pose is nearer a set module
@@ -69,8 +69,8 @@
 //     modules, "end" the rest; each is the sum over the stages, and
 //     "transfer" the transfers' sum.
 
-#ifndef SRC_LAYOUT_PLAN_STAGES_H_
-#define SRC_LAYOUT_PLAN_STAGES_H_
+#ifndef LAYOUT_LAYOUT_PLAN_STAGES_H_
+#define LAYOUT_LAYOUT_PLAN_STAGES_H_
 
 #include <map>
 #include <memory>
@@ -79,11 +79,11 @@
 
 #include <Eigen/Core>
 
-#include "src/layout.h"
-#include "src/layout_check.h"
-#include "src/layout_model.h"
-#include "src/layout_plan.h"
-#include "src/layout_scene.h"
+#include "layout/layout.h"
+#include "layout/layout_check.h"
+#include "layout/layout_model.h"
+#include "layout/layout_plan.h"
+#include "layout/layout_scene.h"
 
 namespace cell::layout {
 
@@ -153,7 +153,7 @@ std::vector<std::string> StagedFaults(const LayoutScene& scene, const CheckRepor
 
 // VerifyPlan with the checker's report of the layout already made
 // (CheckLayout(layout, paths)): for tests that verify many copies of one
-// plan. Defined in src/layout_replay.cc.
+// plan. Defined in layout/layout_replay.cc.
 VerifyReport VerifyPlanWithReport(const Layout& layout, const ModelPaths& paths,
                                   const Plan& plan, const std::string& layout_sha256,
                                   const CheckReport& report,
@@ -161,4 +161,4 @@ VerifyReport VerifyPlanWithReport(const Layout& layout, const ModelPaths& paths,
 
 }  // namespace cell::layout
 
-#endif  // SRC_LAYOUT_PLAN_STAGES_H_
+#endif  // LAYOUT_LAYOUT_PLAN_STAGES_H_

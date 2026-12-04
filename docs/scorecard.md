@@ -3,28 +3,28 @@
 The owner steers the cell by ranked measures and does not weight them: there is no
 combined score. The scorecard of a layout lists each measure with its rank, which way is
 better and how it is known, then the gates the layout must pass. The definitions live in
-the opening comment of `src/scorecard.h`; this document says them in words, and the
+the opening comment of `layout/scorecard.h`; this document says them in words, and the
 program prints the figures.
 
 ## Running it
 
-- `bazel run --config=opt //:score_layout -- <name>` prints the scorecard of one layout:
+- `bazel run --config=opt //layout:score_layout -- <name>` prints the scorecard of one layout:
   the measures, the gates, the breakdowns of the part count, the driven axes and the mass
-  in transit, and the operations by kind. It prints from the committed `scores/<name>.json`
+  in transit, and the operations by kind. It prints from the committed `rover_cell/scores/<name>.json`
   when that file's three sha256 (layout, plan, rates) match the files as they are, which
   takes well under a second; otherwise it computes the scorecard afresh, running
   `CheckLayout` and `VerifyPlan` (about 16 s), and says so on standard error.
 - `-- <name> --json` prints the same scorecard as JSON; `-- <name> --write` writes it to
-  `scores/<name>.json`.
-- `-- --all` prints one row per layout that has a committed scorecard (`scores/*.json`),
+  `rover_cell/scores/<name>.json`.
+- `-- --all` prints one row per layout that has a committed scorecard (`rover_cell/scores/*.json`),
   one column per measure, and the gates as one column; `-- --all --write` first writes the
   scorecard of every layout that has a committed plan.
 - The exit code is 0 when every gate passes, 1 when one fails, and 2 for a layout without
   a committed plan, an unknown layout or a usage error.
 
-A layout needs its file `layouts/<name>.json` and its committed plan `plans/<name>.json`.
+A layout needs its file `rover_cell/layouts/<name>.json` and its committed plan `rover_cell/plans/<name>.json`.
 Every figure that the checker or the planner computes is taken from their code
-(`CheckLayout`, `VerifyPlan`, `TransportMassParts` of `src/layout_rows.h`) and never
+(`CheckLayout`, `VerifyPlan`, `TransportMassParts` of `layout/layout_rows.h`) and never
 computed a second time. A figure that is not known is printed as `none`.
 
 How a figure is known, in the word of the `known` column:
@@ -32,11 +32,11 @@ How a figure is known, in the word of the `known` column:
 - **measured**: a run in physics produced it.
 - **planned**: the figure of a committed motion plan.
 - **counted**: counted from the layout file or the plan by a rule written in
-  `src/scorecard.h` and in this document.
+  `layout/scorecard.h` and in this document.
 - **modelled**: a model over counted operations, such as the expected failures.
 - **none**: not known. The basis column says why.
 
-The figures of the versions older than layouts (`versions/versions.json`, `figures`) use
+The figures of the versions older than layouts (`rover_cell/versions.json`, `figures`) use
 two words more, because their documents report figures of those kinds: **assumed** (a
 figure chosen or designed, marked `ours` or an owner's choice in its document) and
 **derived** (computed from other figures by the formula its document gives).
@@ -60,7 +60,7 @@ Ranks are the owner's: P0 first. Within a rank the measures are not ordered.
 
 **`cycle_s`** (P0, lower, planned). The time a bay takes when the cell builds bays one
 after another: the committed plan holds three bays planned back to back
-(`src/layout_bays.h`), and `cycle_s` is (end of bay 2's `bay_out` − start of bay 0's
+(`layout/layout_bays.h`), and `cycle_s` is (end of bay 2's `bay_out` − start of bay 0's
 `tube_in`) / 3. It is kinematic, on assumed speeds and process times
 (`docs/flat-rack-cell.md`), so it is a planned figure and not a measured one. Two figures
 stand beside it and are not ranked measures: `one_bay_s`, bay 0 alone from the start of
@@ -73,13 +73,13 @@ layouts' figures and where the time between bays goes.
 
 **`failures_per_bay`** (P0, lower, modelled). The sum, over the kinds of operation, of the
 count of operations of that kind in one bay of the plan (bay 0's steps) times the rate of that kind in
-`scores/rates.json`. The rates are described below. The program also prints the share of
+`rover_cell/scores/rates.json`. The rates are described below. The program also prints the share of
 the figure that rests on rates whose basis is `ours`.
 
 **`physics_share`** (P0, higher, counted or measured). The share of one bay, `one_bay_s`,
-that a committed run in physics carried out; a plan of three bays does not dilute it. A committed run is the file `physics/<layout>.json`,
-written by `//:run_physics`; it holds, for each step the run covered, what the run measured
-(see `src/physics_record.h`). A step counts as carried out in physics when two things hold:
+that a committed run in physics carried out; a plan of three bays does not dilute it. A committed run is the file `rover_cell/physics/<layout>.json`,
+written by `//physics:run_physics`; it holds, for each step the run covered, what the run measured
+(see `physics/physics_record.h`). A step counts as carried out in physics when two things hold:
 its least clearance in physics, between the moving arm with its tool and part and everything
 else, is at least the layout's `clearance_m` (0.015 m for the flat rack layouts), and the
 module the run carried ends within the gate on its rails: at most 3 mm from its place in the
@@ -116,7 +116,7 @@ below.
 **`arms`** (P1, lower, counted). The arms of the layout.
 
 **`driven_axes`** (P1, lower, counted). Counted from the layout: each arm's joints (six for
-every arm of `src/arm_catalog.h`), each arm's track (one), each tool (one, because every
+every arm of `arm/arm_catalog.h`), each arm's track (one), each tool (one, because every
 tool of these layouts drives something), each grip of the holder (one) and the holder's end
 unit's angle pin (one).
 
@@ -207,7 +207,7 @@ already outside it.
 
 | Component | Counts | Why |
 |---|---|---|
-| `arms` | yes | An arm by its catalogue mass (`src/arm_catalog.h`). It is robotics and it travels. |
+| `arms` | yes | An arm by its catalogue mass (`arm/arm_catalog.h`). It is robotics and it travels. |
 | `tracks` | yes | An arm's track, beam and carriage. It is robotics and it travels. |
 | `tools` | yes | Each tool an arm has. It is robotics and it travels. |
 | `holder` | yes | The holder travels inside and holds the tube. It is part of the robotics assembly. |
@@ -229,7 +229,7 @@ container.
 ## The rates
 
 A rate is the probability that one operation of the kind fails so that the bay stops or
-needs a person. `scores/rates.json` holds one rate for each of 13 kinds of operation, with
+needs a person. `rover_cell/scores/rates.json` holds one rate for each of 13 kinds of operation, with
 its basis, either `source` (a document we opened, named in its `source` field) or `ours`
 (our own order-of-magnitude judgment). All 13 are `ours` today.
 
@@ -271,7 +271,7 @@ is an error, and so is a kind that `rates.json` does not hold.
 
 A staged layout's transfer (`docs/two-flat-racks-cell.md`) counts as the holder letting the
 tube go, the infeed and outfeed units moving and seating it as a cart does at `tube_in`, and
-the holder gripping it again. No kind was added to `scores/rates.json`, so the other scores
+the holder gripping it again. No kind was added to `rover_cell/scores/rates.json`, so the other scores
 are unchanged.
 
 A kind that no step maps to (`hand_over` today) is counted 0.
@@ -290,7 +290,7 @@ would need the cell to do the following in physics first.
 | `failures_per_bay` | Run the flat rack cell's committed plan in MuJoCo with the parts held and sensed. |
 | `failures_per_bay` | Do that over many randomized bays (tube, rails, modules and pins each set down with their own error). |
 | `failures_per_bay` | Count the stops and the bays that need a person, by kind of operation. |
-| `failures_per_bay` | Replace each rate of `scores/rates.json` by the count of stops over the count of operations of its kind. |
+| `failures_per_bay` | Replace each rate of `rover_cell/scores/rates.json` by the count of stops over the count of operations of its kind. |
 | `placement_mm` | Hold and sense the modules, as the stand-in cell does with its two cameras. |
 | `placement_mm` | Place each module with that sensing, and measure its error against its slot at the gate. |
 | `input_tolerance` | Feed the parts (tubes, rails, modules, pins) with a randomized error, larger in each series. |
@@ -298,7 +298,7 @@ would need the cell to do the following in physics first.
 
 ## Versions and pages
 
-`versions/versions.json` is the registry of versions, oldest first. It holds `about`, the
+`rover_cell/versions.json` is the registry of versions, oldest first. It holds `about`, the
 `directions` (each with `id`, `title`, `description`, `limits`) and the `versions`. A
 version has:
 
@@ -312,11 +312,11 @@ version has:
   per change with `date`, `commit`, `why` and the `layout_sha256_was` (and
   `plan_sha256_was`, where it records a plan) it replaced, written by `pages.py rehash`;
 - either `layout`, `plan` (each with `path` and `sha256`) and `scores` (the path of
-  `scores/<name>.json`), or `figures`, each with `name`, `value`, `unit`, `known` and
+  `rover_cell/scores/<name>.json`), or `figures`, each with `name`, `value`, `unit`, `known` and
   `source`, for a version that has no layout file or plan of its own.
 
 Each direction has its own chosen layout (run 115): the layout of its newest version whose
-status is `chosen`. `ChosenLayout` (`src/layout.h`) takes the direction; a program or test
+status is `chosen`. `ChosenLayout` (`layout/layout.h`) takes the direction; a program or test
 that names none gets `kDefaultDirection`'s, `one-40ft-flat-rack` (v25, the cell with a
 physics record), so choosing a `rover-cell` version moves no physics test. The chosen layout is
 the one place it is kept, read by `ChosenLayout` for `check_layout --list`,
@@ -325,21 +325,21 @@ the one place it is kept, read by `ChosenLayout` for `check_layout --list`,
 choosing a later layout changes no registered file: `add.sh` with `--status chosen`
 supersedes the direction's chosen version.
 
-A registered version does not change. `//:versions_test` fails when the sha256 of a
+A registered version does not change. `//layout:versions_test` fails when the sha256 of a
 recorded layout or plan changes, when a direction has more than one chosen version, and
 when the chosen layout is not a layout that loads. A change to the chosen layout or its
 plan is therefore a new layout file and a new version, added with
 
 `tools/evolution/add.sh NAME "TITLE" "CHANGED" "WHY" [--status chosen|candidate] [--commit HASH|this] [--competed-with vNN]`
 
-which writes `scores/<name>.json`, records the bay of the plan, appends the version to the
+which writes `rover_cell/scores/<name>.json`, records the bay of the plan, appends the version to the
 registry, burns the caption into the recording and writes the pages.
 
 The pages of the directions (`docs/directions/`), their charts and the README's results are
 written from the registry and the scorecards by `python3 tools/evolution/pages.py write`.
 Step 3 of `tools/architecture/ci.sh` runs `pages.py check`, which fails when a committed
-page differs from what the program writes. `//:scorecard_test` fails when a committed
-`scores/<name>.json` is not what `score_layout` computes now. The decision is
+page differs from what the program writes. `//layout:scorecard_test` fails when a committed
+`rover_cell/scores/<name>.json` is not what `score_layout` computes now. The decision is
 `docs/adr/0023-scores-and-versions-live-beside-the-layouts.md`.
 
 The directions:

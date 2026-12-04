@@ -1,9 +1,9 @@
-// The record of a run in physics (src/physics_record.h): its text and the
+// The record of a run in physics (physics/physics_record.h): its text and the
 // rule by which a step counts, what is checked against the committed plan,
 // the scorecard's physics_share with a record, without one and with one that
-// does not agree, and every record committed under physics/ (none yet).
+// does not agree, and every record committed under rover_cell/physics/ (none yet).
 
-#include "src/physics_record.h"
+#include "physics/physics_record.h"
 
 #include <cmath>
 #include <cstdlib>
@@ -18,12 +18,12 @@
 
 #include <gtest/gtest.h>
 
-#include "src/layout.h"
-#include "src/layout_bays.h"
-#include "src/layout_model.h"
-#include "src/layout_plan.h"
-#include "src/layout_report_file.h"
-#include "src/scorecard.h"
+#include "layout/layout.h"
+#include "layout/layout_bays.h"
+#include "layout/layout_model.h"
+#include "layout/layout_plan.h"
+#include "layout/layout_report_file.h"
+#include "layout/scorecard.h"
 
 namespace cell::layout {
 namespace {
@@ -48,7 +48,7 @@ double Round6(double v) {
 }
 
 std::string PlanPath(const std::string& name) {
-  return Dir("PLAN_DIR", "plans") + "/" + name + ".json";
+  return Dir("PLAN_DIR", "rover_cell/plans") + "/" + name + ".json";
 }
 
 Plan LoadPlan(const std::string& name) {
@@ -93,7 +93,7 @@ PhysicsRecord Fixture(const Plan& plan, const std::string& plan_sha) {
   r.layout = kName;
   r.layout_sha256 = "ab12";
   r.plan_sha256 = plan_sha;
-  r.command = "bazel run //:run_physics -- test";
+  r.command = "bazel run //physics:run_physics -- test";
   r.clearance_m = 0.015;
   r.gate_offset_mm = 3.0;
   r.gate_yaw_deg = 0.15;
@@ -417,13 +417,13 @@ TEST(PhysicsRecord, JoiningRecordsOfOneTakeEach) {
 TEST(PhysicsRecord, ThePhysicsShareOfTheScorecard) {
   std::string error;
   const std::optional<Layout> layout = LoadLayout(
-      Dir("LAYOUT_DIR", "layouts") + "/" + kName + ".json", &error);
+      Dir("LAYOUT_DIR", "rover_cell/layouts") + "/" + kName + ".json", &error);
   ASSERT_TRUE(layout.has_value()) << error;
   const Plan plan = LoadPlan(kName);
   const std::string layout_sha =
-      Sha256OfFile(Dir("LAYOUT_DIR", "layouts") + "/" + kName + ".json");
+      Sha256OfFile(Dir("LAYOUT_DIR", "rover_cell/layouts") + "/" + kName + ".json");
   const std::string plan_sha = Sha256OfFile(PlanPath(kName));
-  const std::string rates_path = Dir("SCORES_DIR", "scores") + "/rates.json";
+  const std::string rates_path = Dir("SCORES_DIR", "rover_cell/scores") + "/rates.json";
   const std::optional<std::vector<Rate>> rates = LoadRates(rates_path, &error);
   ASSERT_TRUE(rates.has_value()) << error;
   const std::string rates_sha = Sha256OfFile(rates_path);
@@ -521,7 +521,7 @@ TEST(PhysicsRecord, ThePhysicsShareOfTheScorecard) {
 }
 
 TEST(PhysicsRecord, EveryCommittedRecordAgreesWithItsPlanAndItsCard) {
-  const std::string dir = Dir("PHYSICS_DIR", "physics");
+  const std::string dir = Dir("PHYSICS_DIR", "rover_cell/physics");
   std::error_code ec;
   std::filesystem::directory_iterator it(dir, ec);
   if (ec) return;  // No physics directory: no record committed.
@@ -537,16 +537,16 @@ TEST(PhysicsRecord, EveryCommittedRecordAgreesWithItsPlanAndItsCard) {
     const std::vector<std::string> faults =
         CheckPhysicsRecord(*record, plan, Sha256OfFile(PlanPath(name)));
     for (const std::string& f : faults) {
-      ADD_FAILURE() << "physics/" << name << ".json: " << f;
+      ADD_FAILURE() << "rover_cell/physics/" << name << ".json: " << f;
     }
     const std::optional<Scorecard> card = ScorecardFromJson(
-        ReadFile(Dir("SCORES_DIR", "scores") + "/" + name + ".json"), &error);
-    ASSERT_TRUE(card.has_value()) << "scores/" << name << ".json: " << error;
+        ReadFile(Dir("SCORES_DIR", "rover_cell/scores") + "/" + name + ".json"), &error);
+    ASSERT_TRUE(card.has_value()) << "rover_cell/scores/" << name << ".json: " << error;
     const Measure* m = FindMeasure(*card, "physics_share");
     ASSERT_NE(m, nullptr);
     EXPECT_EQ(m->value,
               Round6(CountedSeconds(*record) / CycleFiguresOf(plan).one_bay_s))
-        << "scores/" << name << ".json";
+        << "rover_cell/scores/" << name << ".json";
     EXPECT_EQ(card->physics_sha256,
               Sha256OfFile(entry.path().string()));
   }
@@ -558,12 +558,12 @@ TEST(PhysicsRecord, TheChosenLayoutHasARecordAndAShareAboveZero) {
   std::string error;
   const std::optional<std::string> name = ChosenLayout(VersionsPath(), &error);
   ASSERT_TRUE(name.has_value()) << error;
-  const std::string path = Dir("PHYSICS_DIR", "physics") + "/" + *name + ".json";
+  const std::string path = Dir("PHYSICS_DIR", "rover_cell/physics") + "/" + *name + ".json";
   const std::optional<PhysicsRecord> record = PhysicsRecordFromJson(ReadFile(path), &error);
   ASSERT_TRUE(record.has_value()) << path << ": " << error;
   EXPECT_GT(CountedSeconds(*record), 0.0);
   const std::optional<Scorecard> card = ScorecardFromJson(
-      ReadFile(Dir("SCORES_DIR", "scores") + "/" + *name + ".json"), &error);
+      ReadFile(Dir("SCORES_DIR", "rover_cell/scores") + "/" + *name + ".json"), &error);
   ASSERT_TRUE(card.has_value()) << error;
   const Measure* m = FindMeasure(*card, "physics_share");
   ASSERT_NE(m, nullptr);

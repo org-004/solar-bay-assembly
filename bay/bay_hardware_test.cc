@@ -1,4 +1,4 @@
-// Checks that the model of one bay, models/bay.xml, and src/bay_hardware.h
+// Checks that the model of one bay, models/bay.xml, and bay/bay_hardware.h
 // describe the same bay:
 //   - every site of Fastenings(), Locators() and Holds() is in the model, on
 //     the body the header names, at the header's position and orientation in
@@ -28,7 +28,7 @@
 //     after the first, and the lift does not raise the module; and with
 //     deliberately bad slots or a bad nose the same check fails.
 //
-//   bazel test //:bay_hardware_test --test_output=all
+//   bazel test //bay:bay_hardware_test --test_output=all
 //
 // The scene's path comes from the MODEL_PATH environment variable, which
 // BUILD.bazel sets for this test. The tests print what they measured.
@@ -46,8 +46,8 @@
 #include <gtest/gtest.h>
 #include <mujoco/mujoco.h>
 
-#include "src/bay_hardware.h"
-#include "src/mj_handles.h"
+#include "bay/bay_hardware.h"
+#include "core/mj_handles.h"
 
 namespace {
 

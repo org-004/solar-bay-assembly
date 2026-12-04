@@ -6,10 +6,10 @@
 // awkward inputs, and how the time compares with stopping at every waypoint
 // and with lower bounds.
 //
-//   bazel test //:path_timing_test
+//   bazel test //arm:path_timing_test
 //
 // The measured numbers are printed; to see them:
-//   bazel test //:path_timing_test --test_output=all
+//   bazel test //arm:path_timing_test --test_output=all
 
 #include <algorithm>
 #include <chrono>
@@ -23,9 +23,9 @@
 #include <Eigen/Core>
 #include <gtest/gtest.h>
 
-#include "src/joint_move.h"
-#include "src/path_timing.h"
-#include "src/profile.h"
+#include "core/joint_move.h"
+#include "arm/path_timing.h"
+#include "core/profile.h"
 
 namespace {
 
@@ -46,7 +46,7 @@ constexpr double kSlack = 1e-9;
 
 double Bound(double limit) { return limit * (1.0 + kSlack) + 1e-12; }
 
-// The KR 210 R2700-2's limits, as in src/arm.cc: KUKA's velocities and
+// The KR 210 R2700-2's limits, as in arm/arm.cc: KUKA's velocities and
 // accelerations, and jerk ten times the acceleration.
 JointLimits ArmLimits() {
   JointLimits limits;
@@ -161,7 +161,7 @@ struct Peaks {
 // any trajectory. `limits` are the ones it was planned with, after scaling
 // by speed; `waypoints` the ones given, repeats included.
 //
-// As in tests/profile_test.cc, the limits are checked on the values At()
+// As in core/profile_test.cc, the limits are checked on the values At()
 // reports and again on the changes between neighbouring samples, which do
 // not trust the reported derivatives and fail on a jump. The reported
 // velocity and acceleration are also checked against finite differences of

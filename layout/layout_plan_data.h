@@ -1,8 +1,8 @@
 // A plan as data: what a planned bay holds, arm by arm and segment by
 // segment, the figures it was made with, how its timings are computed from
 // its paths, and its file. The planner (PlanLayout) makes such a Plan, the
-// verifier and the player read one, and //:plan_layout writes it as
-// plans/<name>.json; everything here is what those share, with nothing of
+// verifier and the player read one, and //layout:plan_layout writes it as
+// rover_cell/plans/<name>.json; everything here is what those share, with nothing of
 // planning or replay in it.
 //
 // A configuration (Config) of an arm is its six joints in radians and then
@@ -15,8 +15,8 @@
 //             the retreat pose it last came to; `reason` says what it waits
 //             for;
 //   move      a planned move from path.front() to path.back(): the waypoints
-//             found by RRT-Connect and shortening (src/rrt.h), timed by
-//             Trajectory::Plan (src/path_timing.h) within the arm's limits,
+//             found by RRT-Connect and shortening (arm/rrt.h), timed by
+//             Trajectory::Plan (arm/path_timing.h) within the arm's limits,
 //             then settle_s at rest at the end. It starts at the arm's wait
 //             pose, a retreat pose or the tool-change pose and ends at the
 //             approach pose of the step it leads to, at the tool-change pose,
@@ -47,8 +47,8 @@
 // the bay from then on; at a tool change the other tool is on the flange
 // from then on.
 
-#ifndef SRC_LAYOUT_PLAN_DATA_H_
-#define SRC_LAYOUT_PLAN_DATA_H_
+#ifndef LAYOUT_LAYOUT_PLAN_DATA_H_
+#define LAYOUT_LAYOUT_PLAN_DATA_H_
 
 #include <array>
 #include <cstdint>
@@ -58,8 +58,8 @@
 
 #include <Eigen/Core>
 
-#include "src/joint_move.h"
-#include "src/layout_scene.h"
+#include "core/joint_move.h"
+#include "layout/layout_scene.h"
 
 namespace cell::layout {
 
@@ -82,14 +82,14 @@ struct PlanFigures {
   double leg_speed = 0.25;           // m/s of the working point on a leg.
   double leg_accel = 1.0;            // m/s^2 of the working point on a leg.
   // A retreat's (a leg out of contact into free air): the layout's
-  // retreat_legs (src/layout.h) when it has them, else leg_speed and
+  // retreat_legs (layout/layout.h) when it has them, else leg_speed and
   // leg_accel. A plan file names them only when they differ from those.
   double retreat_speed = 0.25;
   double retreat_accel = 1.0;
   double max_deviation = 0.002;      // rad, Trajectory::Plan's blend limit.
   double edge_resolution = 0.010;    // m of weighted motion between checked points.
   int shorten_tries = 200;
-  int path_tries = 1;                // The layout's path_tries (src/layout.h), else 1.
+  int path_tries = 1;                // The layout's path_tries (layout/layout.h), else 1.
   std::vector<int> budgets = {5000, 40000, 160000};  // RRT iterations, in turn.
   std::uint32_t seed = 1;            // Every move's seed is drawn from this.
   double sample_s = 0.05;            // The schedule is checked this often.
@@ -135,7 +135,7 @@ struct BayEvent {
   std::string kind;        // "tube_in", "clamp", "transfer", "release", "bay_out".
   int step = 0;
   double t0 = 0.0, t1 = 0.0;
-  int bay = 0;             // Which of the plan's bays (src/layout_bays.h).
+  int bay = 0;             // Which of the plan's bays (layout/layout_bays.h).
   int from_stage = 0, to_stage = 0;  // A transfer's, counted from 1.
 };
 
@@ -164,14 +164,14 @@ struct Plan {
   std::vector<BayEvent> events;  // Bay by bay.
   std::vector<StepTime> steps; // Every step of each bay, in the steps' order.
   std::vector<PhaseTime> phases;
-  int bays = 1;                // Bays planned back to back (src/layout_bays.h).
+  int bays = 1;                // Bays planned back to back (layout/layout_bays.h).
   double bay_planned_s = 0.0;  // Bay 0, from its tube_in to its bay_out.
   double bay_model_s = 0.0;
   bool complete = false;       // Every move found and the schedule exists.
 };
 
 // ----------------------------------------------------------------- motion
-// (src/layout_replay.cc)
+// (layout/layout_replay.cc)
 
 // How long a planned move takes without its settle (and at time scale 1): Trajectory::Plan's duration through the waypoints; negative if the path cannot be timed.
 double MoveDuration(const std::vector<Config>& path, const ArmMotion& motion,
@@ -196,7 +196,7 @@ Config ConfigAt(const Segment& segment, const ArmMotion& motion,
                 const PlanFigures& f, double t);
 
 // ------------------------------------------------------------- plan file
-// (src/layout_plan_file.cc)
+// (layout/layout_plan_file.cc)
 
 // The plan as text, the same for the same plan on one machine, and back.
 std::string PlanToJson(const Plan& plan);
@@ -206,4 +206,4 @@ std::string Sha256OfFile(const std::string& path);
 
 }  // namespace cell::layout
 
-#endif  // SRC_LAYOUT_PLAN_DATA_H_
+#endif  // LAYOUT_LAYOUT_PLAN_DATA_H_

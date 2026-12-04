@@ -6,8 +6,8 @@ Decided by: run 013-design-principles-and-r2 (spec 013, R12)
 
 **Context.** All 42 headers under `src/` are inside `namespace cell`
 (`grep -l 'namespace cell' src/*.h | wc -l` prints 42). 31 open `cell` itself: the
-stand-in cell and everything it shares (`src/rrt.h`, `src/profile.h`,
-`src/mj_handles.h`). The 11 headers of the new cell open only a nested one:
+stand-in cell and everything it shares (`arm/rrt.h`, `core/profile.h`,
+`core/mj_handles.h`). The 11 headers of the new cell open only a nested one:
 `cell::layout` in seven, `cell::bay` in two, `cell::container` and `cell::flat_rack`
 in one each. Nobody decided this in writing; it grew, the first `namespace cell` in
 commit `8adf3bd`. The usual advice is a namespace for each library or directory.

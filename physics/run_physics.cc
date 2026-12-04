@@ -1,10 +1,10 @@
 // run_physics: one module's cycle of a layout's committed plan, in physics
-// (src/physics_run.h), and its record (src/physics_record.h).
+// (physics/physics_run.h), and its record (physics/physics_record.h).
 //
 //   run_physics [<name>] [--take K]... [--rail K] [--bay 0] [--write] [--json]
 //
-// <name> is a layout with a committed plan, plans/<name>.json; without it,
-// the chosen layout (versions/versions.json). --take K runs module_take K
+// <name> is a layout with a committed plan, rover_cell/plans/<name>.json; without it,
+// the chosen layout (rover_cell/versions.json). --take K runs module_take K
 // and the set that follows it; without it, the take before the plan's
 // hardest carry. --take given more than once runs each of those takes, and
 // --bay 0 every module take of bay 0 (the only bay the record counts: the
@@ -14,14 +14,14 @@
 // the rail carried at the gripper and set on the tube) and the record holds
 // them beside the takes. --rail K runs the set of rail K alone. It prints the figures of every segment and step, the
 // set-down and which steps count by the rule of docs/scorecard.md. --json
-// prints the record instead; --write also writes it as physics/<name>.json
-// into the source tree (BUILD_WORKSPACE_DIRECTORY), where //:score_layout
+// prints the record instead; --write also writes it as rover_cell/physics/<name>.json
+// into the source tree (BUILD_WORKSPACE_DIRECTORY), where //layout:score_layout
 // reads it. Exit 0 when the run was made, 1 when it could not be, 2 on a
 // wrong argument. Two runs on one machine print the same, byte for byte.
 //
-//   bazel run --config=opt //:run_physics
-//   bazel run --config=opt //:run_physics -- flat_rack_3_pin_arms_ordered --write
-//   bazel run --config=opt //:run_physics -- <name> --bay 0 --write
+//   bazel run --config=opt //physics:run_physics
+//   bazel run --config=opt //physics:run_physics -- flat_rack_3_pin_arms_ordered --write
+//   bazel run --config=opt //physics:run_physics -- <name> --bay 0 --write
 
 #include <algorithm>
 #include <cstdio>
@@ -33,11 +33,11 @@
 #include <string>
 #include <vector>
 
-#include "src/layout.h"
-#include "src/layout_model.h"
-#include "src/layout_plan.h"
-#include "src/physics_record.h"
-#include "src/physics_run.h"
+#include "layout/layout.h"
+#include "layout/layout_model.h"
+#include "layout/layout_plan.h"
+#include "physics/physics_record.h"
+#include "physics/physics_run.h"
 
 namespace {
 
@@ -52,10 +52,10 @@ int Usage() {
   return 2;
 }
 
-// Writes the record as physics/<name>.json into the source tree.
+// Writes the record as rover_cell/physics/<name>.json into the source tree.
 int WriteRecord(const std::string& name, const std::string& record) {
   const std::string root = Env("BUILD_WORKSPACE_DIRECTORY", ".");
-  const std::filesystem::path dir = std::filesystem::path(root) / "physics";
+  const std::filesystem::path dir = std::filesystem::path(root) / "rover_cell" / "physics";
   std::error_code ec;
   std::filesystem::create_directories(dir, ec);
   const std::filesystem::path path = dir / (name + ".json");
@@ -119,8 +119,8 @@ int main(int argc, char** argv) {
     }
     name = *chosen;
   }
-  const std::string layout_path = Env("LAYOUT_DIR", "layouts") + "/" + name + ".json";
-  const std::string plan_path = Env("PLAN_DIR", "plans") + "/" + name + ".json";
+  const std::string layout_path = Env("LAYOUT_DIR", "rover_cell/layouts") + "/" + name + ".json";
+  const std::string plan_path = Env("PLAN_DIR", "rover_cell/plans") + "/" + name + ".json";
   const std::optional<Layout> layout = LoadLayout(layout_path, &error);
   if (!layout) {
     std::fprintf(stderr, "run_physics: %s\n", error.c_str());
@@ -158,7 +158,7 @@ int main(int argc, char** argv) {
   }
   std::string record;
   if (takes.size() > 1) {
-    std::string command = "bazel run --config=opt //:run_physics -- " + name;
+    std::string command = "bazel run --config=opt //physics:run_physics -- " + name;
     if (bay) {
       command += " --bay 0";
     } else {

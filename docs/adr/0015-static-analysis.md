@@ -66,7 +66,7 @@ needs clang-tidy 18 and one build of the headers.
 
 **Check.** P9 of `docs/architecture/principles.md`: `tools/architecture/tidy.sh`
 (exit 1 on a fired `WarningsAsErrors` check or a count above baseline) and
-`tools/architecture/ci.sh`. Append to `src/profile.cc`
+`tools/architecture/ci.sh`. Append to `core/profile.cc`
 ```
 int NullDeref() {
   int* p = nullptr;

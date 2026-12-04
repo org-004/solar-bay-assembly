@@ -34,13 +34,13 @@ import deps  # noqa: E402
 # result must all contain).
 CASES = [
     ("include from one program's directory into another's",
-     [("layout_gen/row_offsets.cc", '#include "src/portable_random.h"\n',
-           '#include "src/portable_random.h"\n#include "rover_cell/tube_reach.h"\n')],
+     [("layout_gen/row_offsets.cc", '#include "core/portable_random.h"\n',
+           '#include "core/portable_random.h"\n#include "rover_cell/tube_reach.h"\n')],
      ["layout_gen/row_offsets.cc", "rover_cell/tube_reach.h", "group layout_gen may not include "
       "group rover_cell"]),
     ("Bazel dep from one program's package on another's",
-     [("field_placement/BUILD.bazel", 'deps = ["//:profile"],',
-           'deps = ["//:profile", "//rover_cell:tube_reach"],')],
+     [("field_placement/BUILD.bazel", 'deps = ["//core:profile"],',
+           'deps = ["//core:profile", "//rover_cell:tube_reach"],')],
      ["//field_placement:row_travel", "//rover_cell:tube_reach", "rule j"]),
     ("include from interfaces/ into a program's directory",
      [("interfaces/rover_envelope.cc", '#include "interfaces/rover_envelope.h"\n',
@@ -48,17 +48,17 @@ CASES = [
      ["interfaces/rover_envelope.cc", "group interfaces may not include group rover_cell"]),
     ("include from interfaces/ into src/",
      [("interfaces/rover_envelope.cc", '#include "interfaces/rover_envelope.h"\n',
-           '#include "interfaces/rover_envelope.h"\n#include "src/profile.h"\n')],
+           '#include "interfaces/rover_envelope.h"\n#include "core/profile.h"\n')],
      ["interfaces/rover_envelope.cc", "group interfaces may not include group base"]),
     ("include from src/ into a program's directory",
-     [("src/profile.cc", '#include "src/profile.h"\n',
-           '#include "src/profile.h"\n#include "field_placement/row_travel.h"\n')],
-     ["src/profile.cc", "group base may not include group field_placement"]),
+     [("core/profile.cc", '#include "core/profile.h"\n',
+           '#include "core/profile.h"\n#include "field_placement/row_travel.h"\n')],
+     ["core/profile.cc", "group base may not include group field_placement"]),
     ("Bazel dep from the top package on a program's package",
-     [("BUILD.bazel", '    name = "profile",\n    srcs = ["src/profile.cc"],\n    hdrs = ["src/profile.h"],\n',
-           '    name = "profile",\n    srcs = ["src/profile.cc"],\n    hdrs = ["src/profile.h"],\n'
+     [("BUILD.bazel", '    name = "profile",\n    srcs = ["core/profile.cc"],\n    hdrs = ["core/profile.h"],\n',
+           '    name = "profile",\n    srcs = ["core/profile.cc"],\n    hdrs = ["core/profile.h"],\n'
            '    deps = ["//layout_gen:row_offsets"],\n')],
-     ["//:profile", "//layout_gen:row_offsets", "rule j"]),
+     ["//core:profile", "//layout_gen:row_offsets", "rule j"]),
 ]
 
 

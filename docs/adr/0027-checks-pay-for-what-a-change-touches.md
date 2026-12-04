@@ -45,7 +45,7 @@ package.
 
 **Consequences.** Measured on one 4-core container (spec 091's report): a change to a
 document runs no test and no `clang-tidy`, about 15 s warm; one leaf `.cc` runs one test
-and one unit; `src/mj_handles.h` runs 47 tests and 106 units, close to `--all`. A
+and one unit; `core/mj_handles.h` runs 47 tests and 106 units, close to `--all`. A
 finding of an analyzer check in an unchanged header that only a changed caller exposes
 is not seen until a full pass; `--all` and CI on `main` catch it. Where a refactoring
 moves places from one file to another, `tidy_places.txt` is updated in the same

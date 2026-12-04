@@ -1,8 +1,8 @@
 // The critical path of a committed plan (run 055): for each bay, the chain
 // of steps that ends at the bay's release, walked back from the release,
 // and for each link why it starts when it does. Worked out from the plan's
-// own times and the scheduler's rules (src/layout_plan.h, "The schedule";
-// src/layout_bays.h), never from the reasons the scheduler wrote on its
+// own times and the scheduler's rules (layout/layout_plan.h, "The schedule";
+// layout/layout_bays.h), never from the reasons the scheduler wrote on its
 // waits: it plans nothing and changes nothing.
 //
 // A block is what the scheduler places at once: the run of an arm's
@@ -56,16 +56,16 @@
 // these plans) and the named waits count as wait. Staged plans are not
 // read.
 
-#ifndef SRC_LAYOUT_CRITICAL_H_
-#define SRC_LAYOUT_CRITICAL_H_
+#ifndef LAYOUT_LAYOUT_CRITICAL_H_
+#define LAYOUT_LAYOUT_CRITICAL_H_
 
 #include <string>
 #include <vector>
 
-#include "src/layout.h"
-#include "src/layout_check.h"
-#include "src/layout_plan.h"
-#include "src/layout_scene.h"
+#include "layout/layout.h"
+#include "layout/layout_check.h"
+#include "layout/layout_plan.h"
+#include "layout/layout_scene.h"
 
 namespace cell::layout {
 
@@ -121,7 +121,7 @@ struct CriticalChain {
   std::vector<Next> next;
 };
 
-// The chain of each bay of the plan the player plays (src/layout_plan.h,
+// The chain of each bay of the plan the player plays (layout/layout_plan.h,
 // PlanPlayer, of `layout`'s scene and the checker's `report`). Returns an
 // empty list and sets *error when the plan cannot be read so (staged work,
 // a step not found).
@@ -131,4 +131,4 @@ std::vector<CriticalChain> CriticalChains(const Layout& layout, const CheckRepor
 
 }  // namespace cell::layout
 
-#endif  // SRC_LAYOUT_CRITICAL_H_
+#endif  // LAYOUT_LAYOUT_CRITICAL_H_

@@ -60,8 +60,8 @@
 // RrtOptions::weights). Configurations are Eigen::VectorXd of one length,
 // one entry per joint. Nothing here knows about the arm or MuJoCo.
 
-#ifndef SRC_RRT_H_
-#define SRC_RRT_H_
+#ifndef ARM_RRT_H_
+#define ARM_RRT_H_
 
 #include <cstdint>
 #include <functional>
@@ -150,7 +150,7 @@ enum class EdgeOrder {
 // either way: every point is checked. Most edges the planner rejects are
 // rejected after a handful of checks this way: over random colliding edges
 // in the circle world, 2.4 queries on average against 136 marching (see
-// tests/rrt_test.cc).
+// arm/rrt_test.cc).
 //
 // Returns false for a resolution that is not positive and finite.
 bool EdgeIsFree(const Eigen::VectorXd& from, const Eigen::VectorXd& to,
@@ -170,7 +170,7 @@ struct RrtOptions {
   // Larger steps cross open space in fewer nodes and iterations; but a long
   // step toward a random sample is less likely to line up with a narrow
   // opening, and when blocked it wastes the checks made before the block.
-  // On the 6-joint toy world (src/rrt_worlds.h, joint ranges like the
+  // On the 6-joint toy world (arm/rrt_worlds.h, joint ranges like the
   // arm's, ranges of 2.4 to 12 rad), over 100 seeds, the median collision
   // queries per plan were 51,000 at 0.25 rad (6 seeds failing within 5,000
   // iterations), 30,000 at 0.5, 19,000 at 1.0 and 17,000 at 1.5, but at 1.5
@@ -413,4 +413,4 @@ std::optional<JointPath> ShortenPath(const JointPath& path,
 
 }  // namespace cell
 
-#endif  // SRC_RRT_H_
+#endif  // ARM_RRT_H_

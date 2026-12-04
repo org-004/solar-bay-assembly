@@ -9,7 +9,7 @@
 //     that line over the plan's time.
 //
 // Two tracks run on the same line when they ride the same beam: BeamArm
-// (src/layout.h) gives the same arm for both, that is, one names the other
+// (layout/layout.h) gives the same arm for both, that is, one names the other
 // in shares_beam_with or both name the same arm. The position of a carriage
 // on its line is the arm's base origin at s = 0 projected on the track's
 // direction plus the track value s, so the distance between two carriages is
@@ -17,21 +17,21 @@
 // the two carriage boxes' half extents along the line, centre offsets
 // included: below it the boxes overlap along the line.
 //
-// Both are sampled from the plan's player (src/layout_plan.h, PlanPlayer) on
+// Both are sampled from the plan's player (layout/layout_plan.h, PlanPlayer) on
 // a grid of sample_s and at every segment's start and end, where an arm
 // comes to rest. The torque demand of the module arm bay by bay, which
 // //:torque_demand prints with --all-bays, is TorqueByBay below.
 
-#ifndef SRC_LAYOUT_MARGINS_H_
-#define SRC_LAYOUT_MARGINS_H_
+#ifndef LAYOUT_LAYOUT_MARGINS_H_
+#define LAYOUT_LAYOUT_MARGINS_H_
 
 #include <string>
 #include <utility>
 #include <vector>
 
-#include "src/layout.h"
-#include "src/layout_plan.h"
-#include "src/layout_torque.h"
+#include "layout/layout.h"
+#include "layout/layout_plan.h"
+#include "layout/layout_torque.h"
 
 namespace cell::layout {
 
@@ -89,4 +89,4 @@ bool TorqueByBay(const Plan& plan, ArmDynamics* dynamics,
 
 }  // namespace cell::layout
 
-#endif  // SRC_LAYOUT_MARGINS_H_
+#endif  // LAYOUT_LAYOUT_MARGINS_H_

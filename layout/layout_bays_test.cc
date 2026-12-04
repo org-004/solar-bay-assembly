@@ -1,8 +1,8 @@
-// Bays back to back (src/layout_bays.h) on small cases: the numbering, the
+// Bays back to back (layout/layout_bays.h) on small cases: the numbering, the
 // takes, the bay as built, the joining of plans made here by hand, the
 // cycle's figures, the rules between bays and the player on the chosen
 // layout (rover_cell_v4), and when the next tube comes in on the rover cell.
-// No bay is planned: that is //:plan_layout's work.
+// No bay is planned: that is //layout:plan_layout's work.
 
 #include <algorithm>
 #include <cstdlib>
@@ -13,13 +13,13 @@
 
 #include <gtest/gtest.h>
 
-#include "src/layout.h"
-#include "src/layout_bays.h"
-#include "src/layout_check.h"
-#include "src/layout_model.h"
-#include "src/layout_plan.h"
-#include "src/layout_scene.h"
-#include "src/mj_handles.h"
+#include "layout/layout.h"
+#include "layout/layout_bays.h"
+#include "layout/layout_check.h"
+#include "layout/layout_model.h"
+#include "layout/layout_plan.h"
+#include "layout/layout_scene.h"
+#include "core/mj_handles.h"
 
 namespace cell::layout {
 namespace {
@@ -29,7 +29,7 @@ const char* kName = "rover_cell_v4";
 Layout Load() {
   const char* dir = std::getenv("LAYOUT_DIR");
   const std::string path =
-      std::string(dir != nullptr ? dir : "layouts") + "/" + kName + ".json";
+      std::string(dir != nullptr ? dir : "rover_cell/layouts") + "/" + kName + ".json";
   std::string error;
   std::optional<Layout> layout = LoadLayout(path, &error);
   EXPECT_TRUE(layout.has_value()) << error;
@@ -419,7 +419,7 @@ TEST(Player, EachBayStartsBareAndThePalletCountsOn) {
 Layout LoadRover() {
   const char* dir = std::getenv("LAYOUT_DIR");
   const std::string path =
-      std::string(dir != nullptr ? dir : "layouts") + "/rover_cell_first.json";
+      std::string(dir != nullptr ? dir : "rover_cell/layouts") + "/rover_cell_first.json";
   std::string error;
   std::optional<Layout> layout = LoadLayout(path, &error);
   EXPECT_TRUE(layout.has_value()) << error;

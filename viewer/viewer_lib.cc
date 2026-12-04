@@ -1,7 +1,7 @@
 // The window, mouse, keys and render loop behind RunViewer. See viewer_lib.h
 // for what the keys do.
 
-#include "src/viewer_lib.h"
+#include "viewer/viewer_lib.h"
 
 #include <algorithm>
 #include <cstdio>

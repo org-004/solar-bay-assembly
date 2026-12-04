@@ -12,7 +12,7 @@
 # capture writes into DIR (made if absent; it must be empty):
 #   - one file for each line of programs.txt (for a line that names `@layout`
 #     or `@plan`, one for each layout that `check_layout --list` prints at
-#     capture time, or each plans/*.json). The file holds `exit: N`, then
+#     capture time, or each rover_cell/plans/*.json). The file holds `exit: N`, then
 #     `--- stdout` and what the program printed, then `--- stderr` and what
 #     it wrote there. Both streams are kept: the programs' stderr carries
 #     their summaries (and wall-clock fields, which programs.txt cuts), and no

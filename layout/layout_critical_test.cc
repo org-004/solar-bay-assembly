@@ -1,4 +1,4 @@
-// The critical chains of src/layout_critical.h on two committed rover
+// The critical chains of layout/layout_critical.h on two committed rover
 // plans, rover_cell_v1 (three bays, the module arm, two pin arms and the
 // bolt arm) and the chosen rover_cell_v4 (three bays, two module arms).
 // Every link's times join the one before with no gap but its named wait,
@@ -25,13 +25,13 @@
 
 #include <gtest/gtest.h>
 
-#include "src/layout.h"
-#include "src/layout_check.h"
-#include "src/layout_critical.h"
-#include "src/layout_model.h"
-#include "src/layout_plan.h"
-#include "src/layout_report_file.h"
-#include "src/layout_scene.h"
+#include "layout/layout.h"
+#include "layout/layout_check.h"
+#include "layout/layout_critical.h"
+#include "layout/layout_model.h"
+#include "layout/layout_plan.h"
+#include "layout/layout_report_file.h"
+#include "layout/layout_scene.h"
 
 namespace cell::layout {
 namespace {
@@ -53,17 +53,17 @@ struct Chains {
 Chains Load(const std::string& name) {
   Chains c;
   const std::optional<Layout> layout =
-      LoadLayout(Env("LAYOUT_DIR", "layouts") + "/" + name + ".json", &c.error);
+      LoadLayout(Env("LAYOUT_DIR", "rover_cell/layouts") + "/" + name + ".json", &c.error);
   if (!layout) return c;
   c.layout = *layout;
-  std::ifstream in(Env("PLAN_DIR", "plans") + "/" + name + ".json", std::ios::binary);
+  std::ifstream in(Env("PLAN_DIR", "rover_cell/plans") + "/" + name + ".json", std::ios::binary);
   std::stringstream text;
   text << in.rdbuf();
   const std::optional<Plan> plan = PlanFromJson(text.str(), &c.error);
   if (!plan) return c;
   c.plan = *plan;
   const ModelPaths paths = ModelPaths::FromEnvironment();
-  const std::string path = Env("LAYOUT_DIR", "layouts") + "/" + name + ".json";
+  const std::string path = Env("LAYOUT_DIR", "rover_cell/layouts") + "/" + name + ".json";
   const std::optional<CheckReport> checked =
       CheckReportOf(c.layout, Sha256OfFile(path), paths, ReportDir(), &c.error);
   if (!checked) return c;

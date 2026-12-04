@@ -56,8 +56,8 @@ import conform
 SCHEMA = "constraint-set/1"
 OPTIONS = ["staging", "lane_floor", "order", "retreat_legs", "path_tries",
            "one_posture_per_module", "shares_beam_with", "rail_magazine"]
-PLATFORM_HALF_LENGTH_M = 6.058 / 2.0  # src/flat_rack.h kLength, along Y
-BAY_LENGTH_M = 10.616                 # src/bay_hardware.h kBayLength
+PLATFORM_HALF_LENGTH_M = 6.058 / 2.0  # bay/flat_rack.h kLength, along Y
+BAY_LENGTH_M = 10.616                 # bay/bay_hardware.h kBayLength
 _LANE = {"lane_m": "width_m", "lane_lo_m": "width_lo_m", "lane_hi_m": "width_hi_m",
          "misalign_m": "misalign_m", "end_frames": "end_frames"}
 _MISSING = conform._MISSING  # noqa: SLF001 - one sentinel for both forms

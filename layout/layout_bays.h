@@ -1,5 +1,5 @@
 // Bays planned back to back: the pieces that turn the plan of one bay
-// (src/layout_plan.h) into a plan of several, so that the cycle is measured
+// (layout/layout_plan.h) into a plan of several, so that the cycle is measured
 // over more than the first bay.
 //
 // PlanLayout plans each bay alone, from t = 0 and in the order of the
@@ -16,7 +16,7 @@
 //     9b fewer modules left on the pallets (BuiltInBay);
 //   - when bay b+1's tube comes in: once bay b's bay_out has ended, since
 //     one rover carries the bay out and then drives back for the next tube
-//     (src/layout_rover.h; run 107);
+//     (layout/layout_rover.h; run 107);
 //   - R10: in bay b > 0 a step that touches neither the tube nor the bay
 //     (TouchesTheBay) may start before the clamp ends, from the tube_in's
 //     start; its planner knows where the bay lies on the joint clock
@@ -24,11 +24,11 @@
 //   - JoinBays puts the bays' plans on one clock, labels their events, steps
 //     and phases with the bay, and keeps every arm's row without a gap;
 //   - CycleFiguresOf gives the cycle of the joint plan.
-// The verifier (src/layout_replay.cc) plays and checks a plan of several
+// The verifier (layout/layout_replay.cc) plays and checks a plan of several
 // bays with the same pieces: StepsOfBays for its steps, BetweenBays for R2.
 
-#ifndef SRC_LAYOUT_BAYS_H_
-#define SRC_LAYOUT_BAYS_H_
+#ifndef LAYOUT_LAYOUT_BAYS_H_
+#define LAYOUT_LAYOUT_BAYS_H_
 
 #include <functional>
 #include <string>
@@ -36,11 +36,11 @@
 
 #include <Eigen/Core>
 
-#include "src/layout.h"
-#include "src/layout_check.h"
-#include "src/layout_model.h"
-#include "src/layout_plan.h"
-#include "src/layout_scene.h"
+#include "layout/layout.h"
+#include "layout/layout_check.h"
+#include "layout/layout_model.h"
+#include "layout/layout_plan.h"
+#include "layout/layout_scene.h"
 
 namespace cell::layout {
 
@@ -80,7 +80,7 @@ Eigen::Vector3d WayOffsetAt(const std::vector<Vec3>& path, double u);
 // The fraction of a way of `span` seconds that started at t0, at time t.
 double WayFraction(double t0, double span, double t);
 
-// On "rover_lane" (src/layout_rover.h) the rover's moves inside a way:
+// On "rover_lane" (layout/layout_rover.h) the rover's moves inside a way:
 // a tube_in is the drive back empty from the drop-off to the feeder, the
 // grip and then the tube along tube_in.path; a bay_out is the bay along
 // bay_out.path and then the release. These give the fraction of the way's
@@ -161,7 +161,7 @@ Nearest AgainstTheTubeComingIn(const LayoutScene& scene, mjData* d,
 
 // ------------------------------------------------------------ checking
 
-// R2 between the bays of a plan, for the verifier (src/layout_replay.cc),
+// R2 between the bays of a plan, for the verifier (layout/layout_replay.cc),
 // as faults; none for one bay. For each bay b > 0: its tube_in starts when
 // the holder is empty (HolderEmptyAt), and not before bay b-1's bay_out
 // ends (tolerance_m is not used); and no arm starts a segment of bay b's
@@ -176,7 +176,7 @@ std::vector<std::string> BetweenBays(const LayoutScene& scene, const Plan& plan,
 
 // ------------------------------------------------------------ planning
 
-// Plans one bay of the layout (src/layout_plan.cc's planner, without the
+// Plans one bay of the layout (layout/layout_plan.cc's planner, without the
 // verifier) with the checker's report and where the bay lies on the joint
 // clock (BayClock).
 using PlanOneBayFn =
@@ -193,4 +193,4 @@ PlanResult PlanBays(const Layout& layout, const ModelPaths& paths,
 
 }  // namespace cell::layout
 
-#endif  // SRC_LAYOUT_BAYS_H_
+#endif  // LAYOUT_LAYOUT_BAYS_H_

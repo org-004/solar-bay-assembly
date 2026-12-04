@@ -5,8 +5,8 @@
 // Also checks the poses the cell needs, with the real arm, and prints their
 // joint angles and how far each joint is from its limits.
 //
-//   bazel test //:ik_test
-//   bazel test --config=opt //:ik_test --test_output=all   (timings)
+//   bazel test //arm:ik_test
+//   bazel test --config=opt //arm:ik_test --test_output=all   (timings)
 //
 // The scenes' paths come from the MODEL_PATH (models/arm_scene.xml) and
 // IK_SCENE_PATH (models/ik_scene.xml) environment variables, which
@@ -29,9 +29,9 @@
 #include <gtest/gtest.h>
 #include <mujoco/mujoco.h>
 
-#include "src/arm.h"
-#include "src/ik.h"
-#include "src/mj_handles.h"
+#include "arm/arm.h"
+#include "arm/ik.h"
+#include "core/mj_handles.h"
 
 namespace {
 
@@ -1015,7 +1015,7 @@ TEST_F(IkSceneTest, IsDeterministic) {
 }
 
 // How long a solve takes. Only printed; time it in an optimized build:
-//   bazel test --config=opt //:ik_test --test_output=all
+//   bazel test --config=opt //arm:ik_test --test_output=all
 TEST_F(IkTest, TimePerSolve) {
   std::mt19937 rng(31);
   constexpr int kTrials = 500;

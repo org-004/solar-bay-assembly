@@ -1,6 +1,6 @@
-// versions/versions.json: a registered version does not change (its layout
+// rover_cell/versions.json: a registered version does not change (its layout
 // and plan files keep the recorded sha256), a direction's chosen layout is the
-// layout of its newest chosen version (it is read there, src/layout.h ChosenLayout, and
+// layout of its newest chosen version (it is read there, layout/layout.h ChosenLayout, and
 // no layout file says it), a direction has at most one chosen version, ids
 // run one number at a time, and every recording
 // exists within its size (R10, R11).
@@ -19,9 +19,9 @@
 
 #include <gtest/gtest.h>
 
-#include "src/layout.h"
-#include "src/layout_plan.h"
-#include "src/scorecard.h"
+#include "layout/layout.h"
+#include "layout/layout_plan.h"
+#include "layout/scorecard.h"
 
 namespace cell::layout {
 namespace {
@@ -37,7 +37,7 @@ std::string Env(const char* name, const char* fallback) {
 std::vector<Version> Versions() {
   std::string error;
   const std::optional<std::vector<Version>> versions =
-      LoadVersions(Env("VERSIONS_JSON", "versions/versions.json"), &error);
+      LoadVersions(Env("VERSIONS_JSON", "rover_cell/versions.json"), &error);
   EXPECT_TRUE(versions.has_value()) << error;
   return versions.value_or(std::vector<Version>{});
 }
@@ -55,7 +55,7 @@ TEST(Versions, ARegisteredVersionDoesNotChange) {
       if (!file) continue;
       const std::string now = Sha256OfFile(file->path);
       EXPECT_EQ(now, file->sha256)
-          << "versions/versions.json: " << v.id << " records " << file->path
+          << "rover_cell/versions.json: " << v.id << " records " << file->path
           << " with sha256 " << file->sha256 << " but the file now has " << now
           << ". A registered version does not change: a change to the chosen "
              "layout or its plan adds a new layout file and a new version with "
@@ -65,7 +65,7 @@ TEST(Versions, ARegisteredVersionDoesNotChange) {
 }
 
 TEST(Versions, TheChosenLayoutIsTheNewestChosenVersions) {
-  const std::string dir = Env("LAYOUT_DIR", "layouts");
+  const std::string dir = Env("LAYOUT_DIR", "rover_cell/layouts");
   const std::vector<Version> versions = Versions();
   // Each direction's newest chosen version that records a layout (run 115:
   // ChosenLayout is per direction).
@@ -90,14 +90,14 @@ TEST(Versions, TheChosenLayoutIsTheNewestChosenVersions) {
     const std::string stem =
         path.substr(path.rfind('/') + 1, path.rfind('.') - path.rfind('/') - 1);
     const std::optional<std::string> chosen =
-        ChosenLayout(Env("VERSIONS_JSON", "versions/versions.json"), &error, direction);
+        ChosenLayout(Env("VERSIONS_JSON", "rover_cell/versions.json"), &error, direction);
     ASSERT_TRUE(chosen.has_value()) << error;
     EXPECT_EQ(*chosen, stem) << v->id << " records " << path;
     chosen_names.push_back(*chosen);
   }
   // With no direction named, the default direction's.
   const std::optional<std::string> chosen =
-      ChosenLayout(Env("VERSIONS_JSON", "versions/versions.json"), &error);
+      ChosenLayout(Env("VERSIONS_JSON", "rover_cell/versions.json"), &error);
   ASSERT_TRUE(chosen.has_value()) << error;
   EXPECT_EQ(*chosen, chosen_names[std::distance(
                          newest.begin(), newest.find(kDefaultDirection))]);

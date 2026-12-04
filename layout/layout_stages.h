@@ -1,10 +1,10 @@
 // The checker's work on a tube worked in stages and on two racks' gap: the
-// part of src/layout_check.h that runs the checks of one place of the tube
+// part of layout/layout_check.h that runs the checks of one place of the tube
 // several times and puts their rows together. The rules are in the opening
-// comment of src/layout_check.h ("Stages" and "The gap"); this header holds
+// comment of layout/layout_check.h ("Stages" and "The gap"); this header holds
 // the pieces the checker and its tests share.
 //
-// CheckLayout (src/layout_check.h) is defined in src/layout_stages.cc. A
+// CheckLayout (layout/layout_check.h) is defined in layout/layout_stages.cc. A
 // layout with no staging on a base other than "rover_lane" goes straight
 // to CheckAtOnePlace, the checks of one place of the tube, which are what
 // CheckLayout was before stages; its output is unchanged. Otherwise each
@@ -15,29 +15,29 @@
 // rows are put together in a fixed order, so the result does not depend on
 // the threads. The gap variants rerun reach, clearance, ways (with the tube
 // at rest of each stage), port and approach; the ways rows measure the infeed
-// and outfeed units (src/layout_stage_rows.h).
+// and outfeed units (layout/layout_stage_rows.h).
 //
 // The order of a staged bay's modules (StagedModuleOrder): the stages in
 // order, and within each stage its modules in the layout's order of modules
-// (src/layout.h, ModuleOrder). Where the layout's order already sets the
+// (layout/layout.h, ModuleOrder). Where the layout's order already sets the
 // stages' modules stage by stage, this is the layout's order. The k-th
 // module of this order is taken at module_take point k and is set k-th.
 // StageLayout gives the stage's layout this order (WorkOrder::modules), so
-// that the scene's bay at a work point (src/layout_scene.h, AtWorkPoint) has
+// that the scene's bay at a work point (layout/layout_scene.h, AtWorkPoint) has
 // the earlier stages' modules on before this stage's; BuiltInStage then keeps
 // the earlier stages' rails and modules and drops the later stages'.
 
-#ifndef SRC_LAYOUT_STAGES_H_
-#define SRC_LAYOUT_STAGES_H_
+#ifndef LAYOUT_LAYOUT_STAGES_H_
+#define LAYOUT_LAYOUT_STAGES_H_
 
 #include <optional>
 #include <string>
 #include <vector>
 
-#include "src/layout.h"
-#include "src/layout_check.h"
-#include "src/layout_model.h"
-#include "src/layout_scene.h"
+#include "layout/layout.h"
+#include "layout/layout_check.h"
+#include "layout/layout_model.h"
+#include "layout/layout_scene.h"
 
 namespace cell::layout {
 
@@ -54,10 +54,10 @@ std::vector<int> StagedModuleOrder(const Layout& layout);
 // modules StagedModuleOrder when the layout has staging.
 Layout StageLayout(const Layout& layout, int s);
 
-// What the checker checks at stage s (src/layout_check.h, StageScope).
+// What the checker checks at stage s (layout/layout_check.h, StageScope).
 StageScope ScopeOfStage(const Layout& layout, int s);
 
-// The index of the stage at which a work point is done (src/layout_check.h,
+// The index of the stage at which a work point is done (layout/layout_check.h,
 // "Stages"); 0 for a layout with no staging.
 int StageOfPoint(const Layout& layout, const std::string& kind, int index);
 
@@ -76,7 +76,7 @@ Built BuiltAtStageStart(const std::optional<StageScope>& stage,
 Built BuiltAtStageEnd(const std::optional<StageScope>& stage,
                       int pallet_total, int bay_modules);
 
-// The hold rows of a stage (src/layout_check.h, "Stages"), for the stage's
+// The hold rows of a stage (layout/layout_check.h, "Stages"), for the stage's
 // layout: "grip bay_hold_<k> in the holder" for each grip and "angle pin
 // bay_hold_<k> at <holder|item>".
 std::vector<CheckRow> StageHoldRows(const Layout& stage_layout,
@@ -88,7 +88,7 @@ struct GapVariant {
   double dx = 0.0;   // MovedRackB's arguments.
   double dy = 0.0;
   // The check of its row: "gap", or "rover" for the variants of the
-  // rover's position error (src/layout_rover_rows.h), whose arguments are
+  // rover's position error (layout/layout_rover_rows.h), whose arguments are
   // MovedRover's.
   std::string check = "gap";
 };
@@ -100,4 +100,4 @@ std::vector<GapVariant> GapVariants(const Layout& layout);
 
 }  // namespace cell::layout
 
-#endif  // SRC_LAYOUT_STAGES_H_
+#endif  // LAYOUT_LAYOUT_STAGES_H_

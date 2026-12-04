@@ -1,6 +1,6 @@
-// Bodies of a run in physics against the plan. See src/physics_frames.h.
+// Bodies of a run in physics against the plan. See physics/physics_frames.h.
 
-#include "src/physics_frames.h"
+#include "physics/physics_frames.h"
 
 #include <cmath>
 #include <numbers>
@@ -32,7 +32,7 @@ std::pair<double, double> FrameError(const Frame& a, const Frame& b) {
 }
 
 // The same for a module, whose shape and holes are the same turned half
-// round about its normal (src/bay_model.cc: every geom of side a has its
+// round about its normal (bay/bay_model.cc: every geom of side a has its
 // twin on side b, and the four holes lie symmetric about the centre): a
 // module held or set that way round is where the plan has it. The smaller
 // of the two errors.

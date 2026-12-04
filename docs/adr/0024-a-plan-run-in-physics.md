@@ -5,30 +5,30 @@ Date: 2026-11-26
 Decided by: spec 019 (the first step in physics: one module carried and set)
 
 **Context.** Every figure of the flat rack cell was kinematic: the plan
-(`src/layout_plan.h`) says where every arm is at every instant and checks it for
+(`layout/layout_plan.h`) says where every arm is at every instant and checks it for
 clearance, but nothing drove it. Spec 019 asks that the module arm, on its position
 servos and with its real payload, follow the committed plan for one module's cycle in
 MuJoCo, that the run be measured as the checker measures, and that a committed record of
 it count towards `physics_share` (`docs/scorecard.md`). The spec names the pieces to use
-as they are: the follower of the one-arm stack (`src/arm_follower.h`, group `arm`) and
-the stand-in cell's suction weld (`src/suction.h`, group `standin`, frozen). The layout
+as they are: the follower of the one-arm stack (`arm/arm_follower.h`, group `arm`) and
+the stand-in cell's suction weld (`arm/suction.h`, group `standin`, frozen). The layout
 code (group `layout`) may include neither, and the stand-in cell is to be replaced, not
 converted.
 
 **Decision.**
 - **A new group `physics`** (`tools/architecture/deps.json`) holds `src/physics_run.*`,
-  `src/run_physics.cc` and `tests/physics_run_test.cc`. It may include `base`,
+  `physics/run_physics.cc` and `physics/physics_run_test.cc`. It may include `base`,
   `planning`, `hardware`, `layout`, `arm` and `standin`, and the outside libraries
   `eigen` and `mujoco`. This adds six pairs to P1.allowed and two to P4.allowed
   (22 to 24).
-- **The layout's viewer may include `physics`.** `src/view_layout.cc`, in
+- **The layout's viewer may include `physics`.** `layout/view_layout.cc`, in
   `layout_programs`, gets `--physics` to show and record the run. This adds a seventh
   pair, so P1.allowed goes from 24 to 31.
 - **Nothing in `layout` includes `physics`.** The record a run writes
-  (`src/physics_record.h`, `physics/<layout>.json`) is in `layout`, because the
+  (`physics/physics_record.h`, `rover_cell/physics/<layout>.json`) is in `layout`, because the
   scorecard reads it, and it includes only `layout_plan`.
 - **`src/suction.*` is used and not edited**, so the stand-in group stays frozen.
-- **`src/physics_run.cc` may read the simulation's truth** (P3.allowed 55 to 56). It is
+- **`physics/physics_run.cc` may read the simulation's truth** (P3.allowed 55 to 56). It is
   the scorer of the run, as `src/score.cc` is the stand-in cell's: it compares the
   carried module's true pose with the plan and with its designed place on the rails.
   Its control reads only joint angles and the track's position, which are sensor data.

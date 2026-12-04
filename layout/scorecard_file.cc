@@ -1,9 +1,9 @@
-// A scorecard as its committed file, scores/<name>.json, and back. The
+// A scorecard as its committed file, rover_cell/scores/<name>.json, and back. The
 // text is the same for the same scorecard on every run: every double was
 // rounded where it was made, and the keys keep their order. The scorecard
 // test compares the committed file with what ScorecardToJson gives, and
 // ScorecardFromJson reads a committed file for the versions and the reports.
-#include "src/scorecard.h"
+#include "layout/scorecard.h"
 
 #include <optional>
 #include <string>

@@ -1,13 +1,13 @@
 // The transport rows "rack a stowed apart" and "rack b stowed apart" (run
 // 131): no two things stowed on one platform go into each other in transit.
 //
-// The other transport rows (src/layout_rows.h) hold every stowed geom
+// The other transport rows (layout/layout_rows.h) hold every stowed geom
 // inside its platform's envelope, above its deck and clear of the gap, and
 // each thing that does not move standing on the deck; none of them looks at
 // two things on one platform against each other. Run 125 moved the pin
 // arms' beams and the pin lane on platform a of rover_cell_v2_ma2 by box
 // arithmetic to make room for a second module arm's beam, unchecked. These
-// rows check it, opt-in, on a layout on base "rover_lane" that gives "stowed_apart": true (src/layout.h), in the
+// rows check it, opt-in, on a layout on base "rover_lane" that gives "stowed_apart": true (layout/layout.h), in the
 // stowed model the transport rows build (InTransit: what works on the lane
 // floor moved by its transit_shift_m). Opt-in because the scorecards count
 // the checker's rows (docs/scorecard.md), and a committed scorecard does not
@@ -21,22 +21,22 @@
 // one thing are not measured against each other (a carriage runs on its
 // beam; an arm's links touch by design). Every pair of two things on the
 // platform is measured by the layout code's one distance function
-// (LeastDistanceIn, src/layout_scene.h: mj_geomDistance, convex hulls for
+// (LeastDistanceIn, layout/layout_scene.h: mj_geomDistance, convex hulls for
 // meshes), out to 1 m. The row's figure is the least distance, the limit 0:
 // it fails only where two things go into each other (touching passes, as
 // a box set on another does); the detail names the pair. A platform with
 // fewer than two things passes with the figure 1.000 (nothing within 1 m).
 
-#ifndef SRC_LAYOUT_STOWED_H_
-#define SRC_LAYOUT_STOWED_H_
+#ifndef LAYOUT_LAYOUT_STOWED_H_
+#define LAYOUT_LAYOUT_STOWED_H_
 
 #include <string>
 #include <vector>
 
-#include "src/layout.h"
-#include "src/layout_check.h"
-#include "src/layout_model.h"
-#include "src/layout_scene.h"  // mjModel, mjData and LeastDistanceIn.
+#include "layout/layout.h"
+#include "layout/layout_check.h"
+#include "layout/layout_model.h"
+#include "layout/layout_scene.h"  // mjModel, mjData and LeastDistanceIn.
 
 namespace cell::layout {
 
@@ -58,4 +58,4 @@ CheckRow StowedApartRow(const Layout& layout, const mjModel& m, mjData* d,
 
 }  // namespace cell::layout
 
-#endif  // SRC_LAYOUT_STOWED_H_
+#endif  // LAYOUT_LAYOUT_STOWED_H_

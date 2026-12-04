@@ -1,4 +1,4 @@
-// The margins of src/layout_margins.h on v19's committed plan
+// The margins of layout/layout_margins.h on v19's committed plan
 // (flat_rack_3_kr20_pin_arms_shared_ordered_fast_retreat_ma_split_paths_torque,
 // three bays): every arm on a track has a track_end for lo and for hi, the
 // three pin arms of the shared beam have a carriage_gap for each pair, and
@@ -19,14 +19,14 @@
 
 #include <gtest/gtest.h>
 
-#include "src/layout.h"
-#include "src/layout_check.h"
-#include "src/layout_margins.h"
-#include "src/layout_model.h"
-#include "src/layout_plan.h"
-#include "src/layout_report_file.h"
-#include "src/layout_scene.h"
-#include "src/layout_torque.h"
+#include "layout/layout.h"
+#include "layout/layout_check.h"
+#include "layout/layout_margins.h"
+#include "layout/layout_model.h"
+#include "layout/layout_plan.h"
+#include "layout/layout_report_file.h"
+#include "layout/layout_scene.h"
+#include "layout/layout_torque.h"
 
 namespace cell::layout {
 namespace {
@@ -50,8 +50,8 @@ struct V19 {
 const V19& TheV19() {
   static const V19* v = [] {
     auto* v = new V19;
-    const std::string layout_path = Env("LAYOUT_DIR", "layouts") + "/" + kName + ".json";
-    const std::string plan_path = Env("PLAN_DIR", "plans") + "/" + kName + ".json";
+    const std::string layout_path = Env("LAYOUT_DIR", "rover_cell/layouts") + "/" + kName + ".json";
+    const std::string plan_path = Env("PLAN_DIR", "rover_cell/plans") + "/" + kName + ".json";
     const std::optional<Layout> layout = LoadLayout(layout_path, &v->error);
     if (!layout) return v;
     v->layout = *layout;

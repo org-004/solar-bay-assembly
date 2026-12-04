@@ -1,11 +1,11 @@
-// Reads a layout from its JSON file. See src/layout.h.
+// Reads a layout from its JSON file. See layout/layout.h.
 //
 // The reader is strict: every object must have exactly the fields of its
 // struct, each of the right type. A fault throws a LayoutError carrying the
 // path of the field in the file ("arms[1].track.beam.size[2]"); LoadLayout
 // catches it and writes "<file>: <field>: <what is wrong>" into *error.
 //
-// "base" is read first and is "rover_lane": src/layout_rover_read.cc reads
+// "base" is read first and is "rover_lane": layout/layout_rover_read.cc reads
 // the rover and the lane and hands the rest here as a layout on two
 // platforms (base "two_flat_racks", a form no file has; ReadOnPlatforms).
 // Beyond the form, the reader checks what one field says of another: each
@@ -13,7 +13,7 @@
 // exactly one work entry, a port hands over only things the layout has, and
 // every kind that has points has one approach.
 
-#include "src/layout.h"
+#include "layout/layout.h"
 
 #include <algorithm>
 #include <cmath>
@@ -27,11 +27,11 @@
 
 #include <nlohmann/json.hpp>
 
-#include "src/arm_catalog.h"
-#include "src/layout_racks.h"
-#include "src/layout_read.h"
-#include "src/layout_rover.h"
-#include "src/layout_rover_read.h"
+#include "arm/arm_catalog.h"
+#include "layout/layout_racks.h"
+#include "layout/layout_read.h"
+#include "layout/layout_rover.h"
+#include "layout/layout_rover_read.h"
 
 namespace cell::layout {
 namespace {
@@ -41,7 +41,7 @@ using Json = nlohmann::json;
 // The member of an object, by key; Fields() has made sure it is there.
 #define FIELD(j, path, key) (j).at(key), Sub(path, key)
 
-// The layout as src/layout_rover_read.cc hands it over: base
+// The layout as layout/layout_rover_read.cc hands it over: base
 // "two_flat_racks", the lane as the gap, the rover as the holder and the ways.
 Layout ReadOnPlatforms(const Json& j) {
   const std::string path;
@@ -166,7 +166,7 @@ Layout ReadOnPlatforms(const Json& j) {
   }
   Unique(l.items, "items", "item");
 
-  for (const std::string rp : {"retreat_legs", "approach_legs"}) {  // src/layout.h
+  for (const std::string rp : {"retreat_legs", "approach_legs"}) {  // layout/layout.h
     if (!j.contains(rp)) continue;
     const Json& r = j.at(rp);
     Fields(r, rp, {"speed", "accel", "basis"});
@@ -182,28 +182,28 @@ Layout ReadOnPlatforms(const Json& j) {
     }
     (rp == "retreat_legs" ? l.retreat_legs : l.approach_legs) = legs;
   }
-  if (j.contains("path_tries")) {  // src/layout.h
+  if (j.contains("path_tries")) {  // layout/layout.h
     const int v = Integer(j.at("path_tries"), "path_tries");
     if (v < 2 || v > kMaxPathTries) {
       throw LayoutError("path_tries", "is not an integer from 2 to " + std::to_string(kMaxPathTries));
     }
     l.path_tries = v;
   }
-  if (j.contains("sample_s")) {  // src/layout.h
+  if (j.contains("sample_s")) {  // layout/layout.h
     const double sample = Number(j.at("sample_s"), "sample_s");
     if (!(sample > 0.0 && sample <= kMaxSampleS)) throw LayoutError("sample_s", "is not in (0, 0.05] s");
     l.sample_s = sample;
   }
-  if (j.contains("stowed_apart")) {  // src/layout.h
+  if (j.contains("stowed_apart")) {  // layout/layout.h
     l.stowed_apart = Bool(j.at("stowed_apart"), "stowed_apart");
   }
-  if (j.contains("swage_after_pins")) {  // src/layout.h
+  if (j.contains("swage_after_pins")) {  // layout/layout.h
     l.swage_after_pins = Bool(j.at("swage_after_pins"), "swage_after_pins");
   }
-  if (j.contains("borrowed_last")) {  // src/layout.h
+  if (j.contains("borrowed_last")) {  // layout/layout.h
     l.borrowed_last = Bool(j.at("borrowed_last"), "borrowed_last");
   }
-  if (j.contains("modules_while_bolting")) {  // src/layout.h
+  if (j.contains("modules_while_bolting")) {  // layout/layout.h
     l.modules_while_bolting = Bool(j.at("modules_while_bolting"), "modules_while_bolting");
   }
   if (j.contains("order")) {
@@ -320,7 +320,7 @@ std::optional<Layout> LoadLayout(const std::string& path, std::string* error) {
   Layout layout;
   try {
     layout = ReadLayout(j);
-  } catch (const std::runtime_error& e) {  // LayoutError, and src/layout_racks.cc's.
+  } catch (const std::runtime_error& e) {  // LayoutError, and layout/layout_racks.cc's.
     return fail(e.what());
   } catch (const Json::exception& e) {
     return fail(e.what());

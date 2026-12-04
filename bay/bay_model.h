@@ -1,5 +1,5 @@
 // The text of models/bay.xml, computed from the constants of
-// src/bay_hardware.h, and the shapes it is made of, one part at a time.
+// bay/bay_hardware.h, and the shapes it is made of, one part at a time.
 //
 // models/bay.xml is one bay of a single-axis tracker as a MuJoCo model: a
 // round tube, the rails with their straps, the modules, and a site at every
@@ -7,12 +7,12 @@
 // lost. BayModelXml() is that script again: every position, size and mass in
 // the text follows from the header's constants, so that a change of the
 // header (the number of modules, say) is a change of the model by running
-// //:gen_bay and nothing else. tests/bay_model_test.cc fails when the
+// //bay:gen_bay and nothing else. bay/bay_model_test.cc fails when the
 // committed file differs from this text by a single byte.
 //
-//   bazel run --config=opt //:gen_bay > models/bay.xml
+//   bazel run --config=opt //bay:gen_bay > models/bay.xml
 //
-// What the header does not hold is named in src/bay_model.cc: the colours,
+// What the header does not hold is named in bay/bay_model.cc: the colours,
 // the sizes of the sites, the names of the classes, and the number of
 // decimals in each kind of figure. Positions and sizes are written with the
 // fewest digits that carry twelve significant ones, masses with six decimals
@@ -47,13 +47,13 @@
 // options say; `comment` = false leaves it out, for a model that is only a
 // part of a larger one.
 
-#ifndef SRC_BAY_MODEL_H_
-#define SRC_BAY_MODEL_H_
+#ifndef BAY_BAY_MODEL_H_
+#define BAY_BAY_MODEL_H_
 
 #include <array>
 #include <string>
 
-#include "src/bay_hardware.h"
+#include "bay/bay_hardware.h"
 
 namespace cell::bay {
 
@@ -107,7 +107,7 @@ std::string TubeBodyXml(int bay_modules = kModuleCount);
 // the strap's developed length (0.174 m), kStrapWidth along the tube, 0.020 m
 // thick, its top at the webs' lower edges. Nothing of the open strap is
 // between the webs under the tube or below that slab. The rail's mass is the
-// same either way. src/layout_model.cc draws a rail an arm holds open and the
+// same either way. layout/layout_model.cc draws a rail an arm holds open and the
 // rails on the tube closed; models/bay.xml has only closed straps.
 std::string RailBodyXml(const std::string& name,
                         const std::array<double, 3>& pos, int index = -1,
@@ -122,4 +122,4 @@ std::string ModuleBodyXml(const std::string& name,
 
 }  // namespace cell::bay
 
-#endif  // SRC_BAY_MODEL_H_
+#endif  // BAY_BAY_MODEL_H_

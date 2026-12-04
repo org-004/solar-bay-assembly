@@ -15,14 +15,14 @@ cell, by contrast, is a physics simulation with controllers, a camera and a gate
 0013).
 
 **Decision.** The new cell's arms, tools, parts and envelopes are checked at poses
-(`src/layout_check.h`, run by `//:check_layout`) and along planned motion
-(`src/layout_plan.h`, run by `//:plan_layout`), and nothing steps the physics
-(`src/layout_plan.h:13`, `docs/flat-rack-cell.md:7-9`). The layout's model is built
-without actuators or keyframes, "for looking and measuring" (`src/layout_model.cc`), and
+(`layout/layout_check.h`, run by `//layout:check_layout`) and along planned motion
+(`layout/layout_plan.h`, run by `//layout:plan_layout`), and nothing steps the physics
+(`layout/layout_plan.h:13`, `docs/flat-rack-cell.md:7-9`). The layout's model is built
+without actuators or keyframes, "for looking and measuring" (`layout/layout_model.cc`), and
 its viewer does not step physics. Controllers, sensing, wind and the base's structure
 are outside the design (`docs/flat-rack-cell.md:633`). The one place the new parts are
 put in physics is the locating move of the nose on one module, which the owner called
-welcome and never required (the project brief): `tests/locate_physics_test.cc`.
+welcome and never required (the project brief): `bay/locate_physics_test.cc`.
 
 **Alternatives.** The repository records the weighing only inside the kinematic work: a
 time model against the planner (`docs/layout.md`, "The time model against the planner"),
@@ -33,14 +33,14 @@ scopes it", and run 012 then planned them. It records no alternative that would 
 physics first, and no reason for the order beyond the owner's line above.
 
 **Consequences.** A layout is judged in seconds and by arithmetic, so many layouts can
-be compared and a plan can be committed and replayed (`tests/plan_replay_test.cc`)
+be compared and a plan can be committed and replayed (`layout/plan_replay_test.cc`)
 without a simulation. The price is what the design does not show: contact, grip,
 controller tracking and sensing are unchecked, so a margin in the design is a margin of
 geometry only, and the planned times are a plan, not a measurement. The new cell has no
 gate; the gate stays on the stand-in (ADR 0020). When physics comes to the new cell,
 this record is superseded by one that says so.
 
-**Check.** `grep -n 'Kinematic only' src/layout_plan.h` prints line 13. The captures of
+**Check.** `grep -n 'Kinematic only' layout/layout_plan.h` prints line 13. The captures of
 `plan_layout` in `tools/architecture/programs.txt` (`--margins` and `--summary` for each
 committed plan, P2, ADR 0021) print what the planner makes without a physics step, and
 `tools/architecture/behavior.sh compare` prints `same` while it does.

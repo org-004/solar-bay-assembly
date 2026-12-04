@@ -1,4 +1,4 @@
-// The lookups of src/layout.h that read no layout file: the order of the
+// The lookups of layout/layout.h that read no layout file: the order of the
 // bay's modules a layout gives (WorkOrder), whether it stands on flat racks
 // and the stages of its work (Staging), and which layout is chosen, read
 // from the registry of versions.
@@ -13,7 +13,7 @@
 
 #include <nlohmann/json.hpp>
 
-#include "src/layout.h"
+#include "layout/layout.h"
 
 namespace cell::layout {
 
@@ -35,7 +35,7 @@ std::vector<int> ModulePositions(const Layout& layout) {
 
 std::string VersionsPath() {
   const char* path = std::getenv("VERSIONS_JSON");
-  return path != nullptr && path[0] != '\0' ? path : "versions/versions.json";
+  return path != nullptr && path[0] != '\0' ? path : "rover_cell/versions.json";
 }
 
 std::optional<std::string> ChosenLayout(const std::string& versions_path,

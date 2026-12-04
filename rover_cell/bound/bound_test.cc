@@ -64,7 +64,7 @@ std::string Small(int stations) {
 }
 
 void TestLegLaw() {
-  // src/layout_replay.cc's law: max(1.5 L / v, sqrt(6 L / a)); the v25 plan's
+  // layout/layout_replay.cc's law: max(1.5 L / v, sqrt(6 L / a)); the v25 plan's
   // rail_set approach is 1.200 s and its retreat 0.548 s.
   Near(bound::LegS(0.2, 0.25, 1.0), 1.2, "rail_set approach");
   Near(bound::LegS(0.15, 0.5, 3.0), std::sqrt(0.3), "rail_set retreat");
@@ -362,7 +362,7 @@ void TestV4() {
 }
 
 void TestV4ModuleCounts() {
-  // Run 141: v4 with a bay of 8 and of 10 modules (layouts/rover_cell_v4_m8.json, _m10.json):
+  // Run 141: v4 with a bay of 8 and of 10 modules (rover_cell/layouts/rover_cell_v4_m8.json, _m10.json):
   // the third stage has one module fewer or more, and so does the pin arms' window there.
   const bound::Result v4 = bound::Compute(bound::ReadParams("rover_cell/bound/rover_cell_v4.json"));
   const bound::Result m8 = bound::Compute(bound::ReadParams("rover_cell/bound/rover_cell_v4_m8.json"));

@@ -1,6 +1,6 @@
-// The sweep of a moving set against what is there (src/layout_sweep.h).
+// The sweep of a moving set against what is there (layout/layout_sweep.h).
 
-#include "src/layout_sweep.h"
+#include "layout/layout_sweep.h"
 
 #include <algorithm>
 #include <cmath>

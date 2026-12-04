@@ -3,7 +3,7 @@ r"""survey_1.py: R4 of run 133, the constraint-set/1 sets against the rover layo
     python3 layout_gen/bench/survey_1.py [--sets SET.json ...] [--run RUN_DIR] [--out DIR]
 
 For each set (default: the drawn public sets of sets_1/): which committed
-rover layouts (layouts/rover_cell_*.json, with the witness generator's repair
+rover layouts (rover_cell/layouts/rover_cell_*.json, with the witness generator's repair
 of the gripper's cups) conform to it as they stand, and of those, which pass:
 a conforming layout is judged on the checker's report of its anchor's witness
 run (RUN_DIR/<anchor>/report.json of `harness.py run --sets anchors`), with
@@ -104,7 +104,7 @@ def moves_from(cs, witness, bay_time_s=None):
 
 def rover_layouts(root):
     names = sorted(os.path.basename(p)[:-5] for p in
-                   glob.glob(os.path.join(root, "layouts", "rover_cell_*.json")))
+                   glob.glob(os.path.join(root, "rover_cell", "layouts", "rover_cell_*.json")))
     out = {}
     for n in names:
         lay = draw_1.load_layout(root, n)

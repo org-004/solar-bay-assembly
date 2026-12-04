@@ -2,7 +2,7 @@
 # physics_gif.sh NAME OUT.gif [SIZE(WxH) SPEED COLORS] [viewer camera options...]
 #
 # A GIF of one module's take and set of the committed plan of a layout, run in
-# physics: //:viewer_layout NAME --physics (src/view_layout.cc) with
+# physics: //layout:viewer_layout NAME --physics (layout/view_layout.cc) with
 # --no-overlay, recorded to a raw file at 10 frames a second of viewer time,
 # each frame SPEED / 10 seconds of physics. The run is about 25 s of physics
 # (1 s hold, the plan's take and set step, 2 s of settling) and the recording
@@ -38,7 +38,7 @@ fi
 raw=$V/physics_$$.raw
 cd "$(dirname "$0")/../.."
 export PATH=$HOME/.local/bin:$PATH
-DISPLAY=${REC_DISPLAY:-:7} timeout 3000 bazel run --config=opt --config=agent //:viewer_layout -- \
+DISPLAY=${REC_DISPLAY:-:7} timeout 3000 bazel run --config=opt --config=agent //layout:viewer_layout -- \
   "$name" --physics --speed "$speed" --no-overlay \
   --size $size --record $raw --fps 10 --quit-at 60 "$@" > "$V/physics_$$.log" 2>&1 \
   || { tail -5 "$V/physics_$$.log"; rm -f $raw; exit 1; }

@@ -17,7 +17,7 @@
   inside a 2.3 m x 1.1 m module face. 25 kg in all: standoff 6, plate 15,
   cups 0.5 each.
 
-  MuJoCo has no suction. The grip is a weld constraint that src/suction.h
+  MuJoCo has no suction. The grip is a weld constraint that arm/suction.h
   switches on and points at a module (see models/suction.xml). The cups are
   ordinary rubber-like geoms: they touch the glass, with high friction, but
   hold nothing by themselves.

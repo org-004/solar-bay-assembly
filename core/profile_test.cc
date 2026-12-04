@@ -2,7 +2,7 @@
 // rest exactly on target, and takes the time worked out by hand for moves
 // where that is easy to do.
 //
-//   bazel test //:profile_test
+//   bazel test //core:profile_test
 
 #include <algorithm>
 #include <cmath>
@@ -11,7 +11,7 @@
 
 #include <gtest/gtest.h>
 
-#include "src/profile.h"
+#include "core/profile.h"
 
 namespace {
 

@@ -3,7 +3,7 @@
 What one bay of a real single-axis tracker is made of, and what a 40 ft shipping container
 is to a truck, a ship and a crane, written down so that models and code can be built from
 it. The models are `models/bay.xml` and `models/container.xml`; the same figures are in
-`src/bay_hardware.h` and `src/container.h`; `tests/bay_hardware_test.cc` and
+`bay/bay_hardware.h` and `src/container.h`; `bay/bay_hardware_test.cc` and
 `tests/container_test.cc` hold the three together. The cell (`models/cell.xml`) still uses
 its old square tube and does not load either model.
 
@@ -392,7 +392,7 @@ needed: the gate accepts modules whose pins would not go in. The move: a tapered
 rises from below through the rail's slot into the frame's slot, and slides the module
 until a pin can go in. `bazel run --config=opt //:print_bay -- --summary` prints every
 figure of this section, and `-- --capture` prints the capture table. The figures are in
-`src/bay_hardware.h`, and `tests/bay_hardware_test.cc` checks them over every placement
+`bay/bay_hardware.h`, and `bay/bay_hardware_test.cc` checks them over every placement
 the gate accepts. It also shows that the check fails with a tip of 4 or a frame slot of
 7.5 across the tube.
 
@@ -566,7 +566,7 @@ Holes 3 and 1, located after holes 0 and 2, are argued here and not computed: th
 arithmetic of `print_bay` computes only the state after hole 0. The physics test below
 locates all four holes in sequence, 0, 2, 3, 1, for five starts in simulation.
 
-In simulation the move does what this section says. `tests/locate_physics_test.cc` lays
+In simulation the move does what this section says. `bay/locate_physics_test.cc` lays
 one module on two rails of the bay's model, with the slots cut as rectangles of the
 slots' sizes and nominal holes, and drives four noses of the shape above up through
 them in the order 0, 2, 3, 1, each on a mount that floats on springs, with no arm; a
@@ -762,9 +762,9 @@ The flat rack this project assumes:
 | Gross mass for transport | 23,800 kg | As for the container, above | ours |
 | Mass left for the cell | 17,900 kg | 23,800 - 5,900 | derived |
 | Height of the stowed cell on a chassis | 4,115, which is 13 ft 6 in | 1,219 + 2,896, as for the high cube above | derived |
-| Where the figures live | `src/flat_rack.h`, `models/flat_rack.xml`, `//:flat_rack_test` | The test checks that the header and the model agree | ours |
+| Where the figures live | `bay/flat_rack.h`, `models/flat_rack.xml`, `//bay:flat_rack_test` | The test checks that the header and the model agree | ours |
 
-The 20 ft flat racks this project assumes (base "two_flat_racks", `src/flat_rack.h`,
+The 20 ft flat racks this project assumes (base "two_flat_racks", `bay/flat_rack.h`,
 namespace `twenty`): two racks set down side by side, long sides adjacent, nominal gap
 25 mm, structurally separate but one cell.
 
@@ -781,7 +781,7 @@ namespace `twenty`): two racks set down side by side, long sides adjacent, nomin
 | Height left above the deck | 2,526 | 2,896 - 370 | derived |
 | What one rack carries in transit | 13,608 kg (30,000 lb) | The owner's limit, counted as `docs/scorecard.md` counts the mass: the robotics as it travels, without parts fed in and without the rack itself | ours |
 | Footprint of the pair, for the ports | 4,901 x 6,058: both racks and the gap, at the nominal gap | 2 x 2,438 + 25 | derived |
-| Where the figures live | `src/flat_rack.h` (`twenty`), drawn into the model by `src/layout_model.cc` (no part file), `//:flat_rack_test` | | ours |
+| Where the figures live | `bay/flat_rack.h` (`twenty`), drawn into the model by `layout/layout_model.cc` (no part file), `//bay:flat_rack_test` | | ours |
 
 ## Against the cell today
 
@@ -796,7 +796,7 @@ changed by this document.
 | Rails | 20 boxes of 2,000 x 50 x 40, geoms of the tube's body (`models/conveyor.xml`, class `conveyor_rail`) | 10 hat rails of 460 x 100 x 80, each a part of its own | ours |
 | Rail's mass | 4 kg (`models/conveyor.xml`) | 2.35 kg with strap, pins and bolt | derived |
 | Rails for each module | 2 of its own, 400 either side of the slot's centre, lying under the glass (`models/conveyor.xml`) | 2 shared with the neighbours [S4], under the long edges of the frame, 1,144 apart (1,134 + 10) | derived |
-| Module's size | 2,300 x 1,100 x 35 (`src/pallet.h` `kModuleLength`, `kModuleWidth`, `kModuleThickness`; again in `src/conveyor.h` and as a literal in `src/suction.h`) | 2,382 x 1,134 x 30 [S18] | published |
+| Module's size | 2,300 x 1,100 x 35 (`src/pallet.h` `kModuleLength`, `kModuleWidth`, `kModuleThickness`; again in `src/conveyor.h` and as a literal in `arm/suction.h`) | 2,382 x 1,134 x 30 [S18] | published |
 | Module's mass | 30 kg (`src/pallet.h` `kModuleMass`, `models/pallet.xml`) | 32.4 kg [S18] | published |
 | Module's make-up | one box (`models/pallet.xml`, class `module`) | a frame of four members and a laminate, as the model draws it | ours |
 | Gap between modules | 20, "a guess at what the clamps between modules need" (`src/conveyor.h` `kModuleGap`) | 10, chosen under The bay | ours |
@@ -824,7 +824,7 @@ What a change to the reference's parts would touch:
   which the finders, the pick and the tests use; `models/pallet.xml`: the class
   `module`, the thirty module bodies and their offsets of 0.035, and the deck, back
   rest and stand, which were computed by hand from the module's size and the lean.
-- `src/suction.h`: the literal `module_size{2.3, 1.1, 0.035}`; `models/tool.xml`: the
+- `arm/suction.h`: the literal `module_size{2.3, 1.1, 0.035}`; `models/tool.xml`: the
   plate and cups, if the frame's flanges or the pins' heads come under a cup.
 - `src/cell.cc`: `kRailHalfLength` (1.0, which decides whether a module is "on the
   tube"), `kOnTubeAbove`, `kOnTubeBelow`, and the parking grid's pitches.
@@ -839,11 +839,11 @@ What a change to the reference's parts would touch:
 - The scenes `models/conveyor_scene.xml`, `models/check_scene.xml` and
   `models/suction_scene.xml`, which carry stand-in modules of the old size.
 - Tests with the figures as literals: `tests/conveyor_test.cc` (it reads the tube and
-  the rails as boxes), `tests/cell_test.cc`, `tests/ik_test.cc`,
+  the rails as boxes), `tests/cell_test.cc`, `arm/ik_test.cc`,
   `tests/collision_test.cc`.
 
 The module's size is defined three times in C++ (`src/pallet.h`, `src/conveyor.h`,
-`src/suction.h`) and the pitch is a literal in the model beside the constant in the
+`arm/suction.h`) and the pitch is a literal in the model beside the constant in the
 header; those are the places where a change goes wrong.
 
 ## Sources

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """v25_gap.py: where v25's committed plan spends the time the bound does not.
 
-Reads plans/<v25 layout>.json (the committed plan of versions.json's v25) and,
+Reads rover_cell/plans/<v25 layout>.json (the committed plan of versions.json's v25) and,
 for every bay's window (end of its clamp to start of its release) and for each
 group of arms, splits the arms' time in the window into the categories the
 bound counts and those it does not: process (work segments of steps that touch
@@ -11,7 +11,7 @@ module and rail takes, other steps, and waiting. Prints seconds per arm,
 averaged over the arms of the group and the bays, and the exchanges.
 
     python3 -I rover_cell/bound/v25_gap.py
-    python3 -I rover_cell/bound/v25_gap.py plans/rover_cell_v1.json   # another plan (run 107)
+    python3 -I rover_cell/bound/v25_gap.py rover_cell/plans/rover_cell_v1.json   # another plan (run 107)
 With a plan named, the groups are its arms: every pin_arm* one group, each other
 arm a group of its own.
 Standard library only; run from the repository's root.
@@ -19,7 +19,7 @@ Standard library only; run from the repository's root.
 import json
 import sys
 
-PLAN = ("plans/flat_rack_3_kr20_pin_arms_shared_ordered_fast_retreat_ma_split_paths_torque_"
+PLAN = ("rover_cell/plans/flat_rack_3_kr20_pin_arms_shared_ordered_fast_retreat_ma_split_paths_torque_"
         "clear_out_infeed_rail_mag_early_next_fill_pallet_near_borrowed_early.json")
 GROUPS = {"pin_arms": ["pin_arm_a", "pin_arm_b", "pin_arm_c"], "module_arm": ["module_arm"]}
 TOUCH = ("set rail", "bolt rail", "set module", "locate", "pin ", "swage")

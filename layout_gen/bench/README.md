@@ -66,7 +66,7 @@ every committed rover layout has its gripper's cups 1 mm short); rename the layo
 `bench_<set id>` and write it alone into a fresh `layouts` directory; check it with
 `check_layout <name> --report-out` built from a clean checkout of the set's `checker.commit`
 (`git archive` into `~/.cache/layout_gen_bench/checker-<sha>`, built once with
-`bazel build --config=opt --config=agent //:check_layout`), with `$ROVER_ENVELOPE` removed
+`bazel build --config=opt --config=agent //layout:check_layout`), with `$ROVER_ENVELOPE` removed
 from its environment; refuse a report whose layout name or SHA-256 is not the renamed file's;
 judge the set's own limits on the report (platform mass rows against
 `platforms.mass_limit_kg`, bay time against `checker.bay_time_cap_s`).

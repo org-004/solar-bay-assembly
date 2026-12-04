@@ -1,0 +1,10 @@
+# The recordings the registry of versions names (rover_cell/versions.json).
+filegroup(
+    name = "evolution",
+    srcs = glob(
+        ["*"],
+        allow_empty = True,
+        exclude = ["BUILD.bazel"],
+    ),
+    visibility = ["//layout:__pkg__"],
+)

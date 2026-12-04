@@ -15,7 +15,7 @@ Not run by hand; behavior.sh calls it. Sub-commands:
       the arguments BUILD.bazel gives it, then the arguments of the call. The
       names of the layouts (for `@layout`) come from running check_layout
       with --list; the names of the committed plans (for `@plan`) are the
-      files plans/*.json under ROOT. A line of progress for each program goes
+      files rover_cell/plans/*.json under ROOT. A line of progress for each program goes
       to stderr: id, exit code, seconds, bytes. Exit status 0.
 
   results LOGFILE
@@ -235,7 +235,7 @@ def cmd_targets(programs):
 def cmd_run(programs, scripts, outdir, root):
     entries = read_programs(programs)
     layouts = None
-    plans = sorted(f[:-5] for f in os.listdir(os.path.join(root, "plans"))
+    plans = sorted(f[:-5] for f in os.listdir(os.path.join(root, "rover_cell", "plans"))
                    if f.endswith(".json"))
     for pid, target, args, cuts in entries:
         names = [None]
