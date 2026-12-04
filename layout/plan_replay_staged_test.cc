@@ -43,11 +43,12 @@ namespace {
 // the rover replayed where it is (run 107), which the made-up plans use too,
 // its plan on the shared envelope's portal (run 115) and that cell with its
 // pin work shared and its legs quicker (run 118), and that schedule on the
-// cell with a second module arm (run 130).
+// cell with a second module arm (run 130), made feasible (run 154) and
+// under C16's clearances (run 149).
 const std::vector<std::string>& StagedNames() {
   static const std::vector<std::string> names = {"rover_cell_v1", "rover_cell_v2",
                                                  "rover_cell_v3", "rover_cell_v4",
-                                                 "rover_cell_v5"};
+                                                 "rover_cell_v5", "rover_cell_v6"};
   return names;
 }
 
@@ -137,7 +138,7 @@ const Committed& TheCommitted(const std::string& name) {
 // A layout's index as a test's name.
 std::string Short(int index) {
   static const char* const names[] = {"RoverCellV1", "RoverCellV2", "RoverCellV3",
-                                        "RoverCellV4", "RoverCellV5"};
+                                        "RoverCellV4", "RoverCellV5", "RoverCellV6"};
   return names[index];
 }
 
@@ -320,7 +321,9 @@ TEST(ModulesWhileBolting, OnlyTheCellWithTwoLeadersOptsIn) {
     const bool two_leaders =
         ArmsDoing(*l, {"rail_set"}) != ArmsDoing(*l, {"module_set"});
     EXPECT_EQ(l->modules_while_bolting, two_leaders) << name;
-    EXPECT_EQ(l->modules_while_bolting, name == "rover_cell_v4" || name == "rover_cell_v5") << name;
+    EXPECT_EQ(l->modules_while_bolting,
+              name == "rover_cell_v4" || name == "rover_cell_v5" || name == "rover_cell_v6")
+        << name;
   }
 }
 
@@ -575,6 +578,17 @@ TEST_P(Schedule, PassesTheVerifier) {
   const double floor = c.plan.figures.clearance_m - VerifyOptions{}.tolerance_m;
   EXPECT_GE(r.least_clearance_m, floor);
   EXPECT_GE(r.least_arm_to_arm_m, floor);
+  // C16: the pairs in working zones are held to work_clearance_m, and only a
+  // layout with the field has any.
+  const double work = c.layout.margins.work_clearance_m;
+  if (work > 0.0) {
+    EXPECT_GE(r.least_work_clearance_m, work - VerifyOptions{}.tolerance_m);
+    std::printf("from %.1f s: least in a working zone %.4f m (%s to %s)\n", o.from_s,
+                r.least_work_clearance_m, r.least_zone.empty() ? "" : r.least_zone[0].a.c_str(),
+                r.least_zone.empty() ? "" : r.least_zone[0].b.c_str());
+  } else {
+    EXPECT_TRUE(r.least_zone.empty());
+  }
   std::printf("from %.1f s: least clearance %.4f m (%s to %s), least arm to arm %.4f m, least "
               "joint margin %.2f deg\n",
               o.from_s, r.least_clearance_m, r.least.empty() ? "" : r.least[0].a.c_str(),

@@ -127,6 +127,19 @@
 //     lies in the bay as an obstacle (rail k on the tube; module m on its
 //     rails), and the tool against it is near by design.
 //   - strap_bolt, locate, pin, swage: both legs are the work point's own.
+//
+// The working zone (C16; layout/layout_parts.h, Margins, says what it is and
+// why). For a layout with margins.work_clearance_m, AtWorkPoint puts in
+// DesignPairs::zone the workpiece and the parts directly beside it, on the
+// work and on both legs (not the legs' far poses: the checker measures those
+// with no pairs). Obstacles marks each of them with the tool's and the held
+// part's groups (Obstacle::zone) and the relief clearance_m -
+// work_clearance_m. LeastDistance measures such a pair as its distance plus
+// the relief, so that a pair in a zone at work_clearance_m stands where any
+// other pair stands at clearance_m and every test against clearance_m holds
+// both; Nearest::relief says how much of its distance is relief (the pair
+// is in a zone when it is above zero). Without the field nothing is marked
+// and every distance is as before, to the bit.
 
 #ifndef LAYOUT_LAYOUT_SCENE_H_
 #define LAYOUT_LAYOUT_SCENE_H_
@@ -174,6 +187,10 @@ struct Obstacle {
   // Of those, the groups that are near it by design but must not go into
   // it: their pair counts only when its distance is below zero.
   unsigned near = 0;
+  // Groups (not skipped) that are in a working zone with it, and the relief
+  // added to their pairs' distances (clearance_m - work_clearance_m).
+  unsigned zone = 0;
+  double relief = 0.0;
 };
 
 // The least distance found and its pair.
@@ -182,6 +199,9 @@ struct Nearest {
   int moving = -1;
   int obstacle = -1;
   bool near = false;  // A pair near by design that goes into each other.
+  // The relief in `distance`: above zero for a pair in a working zone,
+  // whose own distance is distance - relief.
+  double relief = 0.0;
 };
 
 // The bay as built at a step.
@@ -199,6 +219,8 @@ struct DesignPairs {
   std::set<int> held_near;  // The held part is near these: not into them.
   std::set<int> last_near;  // The tool's last box is near these.
   std::set<int> tool_near;  // The whole tool is near these.
+  std::set<int> zone;       // The tool and held part are in a working zone
+                            // against these.
 };
 
 enum class Leg { kWork, kApproach, kRetreat };
@@ -339,6 +361,15 @@ Nearest LeastDistanceIn(const mjModel& m, mjData* d,
                         double far = kSceneFar);
 
 // PlaceBody, PlaceFrame, Placeable and ArmPlacer: layout/layout_place.h.
+
+// Adds p's pairs, each set, to *into's.
+void MergePairs(DesignPairs* into, const DesignPairs& p);
+
+// C16: leaves in *obstacles their pairs outside working zones (each
+// obstacle's zone groups skipped, no relief) and returns the zone's pairs
+// alone (every other group skipped, nothing near by design, no relief), so
+// that each is measured by its own distances. Empty without a zone.
+std::vector<Obstacle> SplitZone(std::vector<Obstacle>* obstacles);
 
 // (e) LeastDistance prepared for many queries of one arm's moving set
 // against one set of obstacles, as a move's planner asks them (MoveWorld,

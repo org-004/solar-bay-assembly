@@ -251,6 +251,15 @@ int PrintMargins(const Layout& layout, const ModelPaths& paths,
                      "m", Num(fig.clearance_m, 4), c.a, c.b, c.arm,
                      std::to_string(c.step), Num(c.t), against(c)});
   }
+  // C16: the pairs inside working zones, against work_clearance_m (a layout
+  // without the field has none).
+  rank = 0;
+  const double work = fig.clearance_m - ZoneRelief(layout.margins);
+  for (const Closest& c : v.least_zone) {
+    table.push_back({"zone_distance", std::to_string(++rank), Num(c.distance, 4),
+                     "m", Num(work, 4), c.a, c.b, c.arm,
+                     std::to_string(c.step), Num(c.t), "in a working zone"});
+  }
   rank = 0;
   for (const Closest& c : v.arm_pairs) {
     const std::string other = c.other_arm.empty() ? "?" : c.other_arm;
@@ -346,6 +355,10 @@ int PrintMargins(const Layout& layout, const ModelPaths& paths,
   std::printf("# least_clearance_m %s\n", Num(v.least_clearance_m, 4).c_str());
   std::printf("# least_arm_to_arm_m %s\n",
               Num(v.least_arm_to_arm_m, 4).c_str());
+  if (!v.least_zone.empty()) {
+    std::printf("# least_work_clearance_m %s (in working zones)\n",
+                Num(v.least_work_clearance_m, 4).c_str());
+  }
   if (!v.least.empty() &&
       Num(v.least.front().distance, 4) != Num(v.least_clearance_m, 4)) {
     std::printf("# note: the first distance row is not least_clearance_m\n");

@@ -243,12 +243,21 @@ Track ReadTrack(const Json& j, const std::string& path) {
 }  // namespace
 
 Margins ReadMargins(const Json& j, const std::string& path) {
-  Fields(j, path, {"clearance_m", "joint_margin_deg", "reason", "basis"});
+  Fields(j, path, {"clearance_m", "joint_margin_deg", "reason", "basis"},
+         {"work_clearance_m"});
   Margins m;
   m.clearance_m = Number(FIELD(j, path, "clearance_m"));
   if (!(m.clearance_m >= 0.010)) {
     throw LayoutError(Sub(path, "clearance_m"),
                       "is below the floor of 0.010 m");
+  }
+  if (j.contains("work_clearance_m")) {
+    m.work_clearance_m = Number(FIELD(j, path, "work_clearance_m"));
+    if (!(m.work_clearance_m >= 0.010) ||
+        !(m.work_clearance_m <= m.clearance_m)) {
+      throw LayoutError(Sub(path, "work_clearance_m"),
+                        "is outside 0.010 m .. clearance_m");
+    }
   }
   m.joint_margin_deg = Number(FIELD(j, path, "joint_margin_deg"));
   if (!(m.joint_margin_deg >= 5.0)) {
