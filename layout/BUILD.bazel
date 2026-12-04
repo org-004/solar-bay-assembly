@@ -689,8 +689,3 @@ cc_test(
     ],
 )
 
-cc_binary(  # SCRATCH-DO-NOT-COMMIT
-    name = "zz_wait_probe",
-    srcs = ["zz_wait_probe.cc"],
-    deps = [":layout", ":layout_model", "//core:mj_handles", "@mujoco"],
-)
