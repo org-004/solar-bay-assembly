@@ -200,6 +200,7 @@ cc_library(
     ],
     srcs = [
         "layout_check.cc",
+        "layout_place.cc",
         "layout_rover_rows.cc",
         "layout_rows.cc",
         "layout_scene.cc",
@@ -210,6 +211,7 @@ cc_library(
     ],
     hdrs = [
         "layout_check.h",
+        "layout_place.h",
         "layout_rover_rows.h",
         "layout_rows.h",
         "layout_scene.h",
@@ -356,6 +358,7 @@ cc_library(
         "layout_plan.cc",
         "layout_plan_file.cc",
         "layout_plan_stages.cc",
+        "layout_plan_tries.cc",
         "layout_replay.cc",
         "layout_report_file.cc",
         "layout_torque.cc",
@@ -365,6 +368,7 @@ cc_library(
         "layout_plan.h",
         "layout_plan_data.h",
         "layout_plan_stages.h",
+        "layout_plan_tries.h",
         "layout_report_file.h",
         "layout_torque.h",
     ],
@@ -437,6 +441,19 @@ cc_test(
         ":layout_check",
         ":layout_model",
         ":layout_plan",
+        "@googletest//:gtest_main",
+    ],
+)
+
+# A move's extra path tries on several threads give what they give on one.
+cc_test(
+    name = "layout_plan_tries_test",
+    size = "small",
+    srcs = ["layout_plan_tries_test.cc"],
+    deps = [
+        ":layout_plan",
+        "//arm:rrt",
+        "@eigen",
         "@googletest//:gtest_main",
     ],
 )

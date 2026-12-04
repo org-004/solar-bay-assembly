@@ -115,6 +115,7 @@ struct ArmCtx {
   std::vector<Q6> seeds;
   std::optional<Q6> last;
   double last_track = 0.0;  // The carriage at `last` (the posture choice).
+  ArmPlacer placer;          // Its bodies, for Solve's kinematics.
 };
 
 std::array<double, 6> ToDeg(const Q6& q) {
@@ -225,8 +226,10 @@ class Checker {
   const ArmUse& Use(int arm) const { return *arms_[arm].s->use; }
   void AllAtWait() { scene_->AllAtWait(data_.get()); }
   void SetPose(int arm, const Pose& p) { scene_->SetPose(data_.get(), arm, p); }
+  // `placed`: the data's kinematics are current but for the arm's joints
+  // and track.
   IkResult Solve(int arm, int site, const Target& t, double track,
-                 const Q6& seed);
+                 const Q6& seed, bool placed = false);
   std::vector<std::pair<double, std::string>> TrackCandidates(
       int arm, const WorkPoint& p, int count, std::string* why) const;
   CheckRow ToolInFreeSpace(const std::string& kind, const ArmUse& arm,
@@ -313,6 +316,7 @@ bool Checker::Init(const ModelPaths& paths, std::string* error) {
   for (int i = 0; i < scene_->ArmCount(); ++i) {
     ArmCtx a;
     a.s = &scene_->arm(i);
+    a.placer = ArmPlacer(M(), scene_->MovesWith(i));
     // The wait pose first, then the fixed draws: one draw per statement.
     a.seeds.push_back(a.s->wait);
     for (int s = 0; s < opt_.ik_seeds; ++s) {
@@ -329,8 +333,10 @@ bool Checker::Init(const ModelPaths& paths, std::string* error) {
 }
 
 // Damped least squares over six joints, the carriage at `track`.
+// After one whole mj_kinematics (none if `placed`) only the arm's bodies are
+// placed again (ArmPlacer): the same poses, to the bit.
 IkResult Checker::Solve(int arm, int site, const Target& t, double track,
-                        const Q6& seed) {
+                        const Q6& seed, bool placed) {
   const mjModel& m = M();
   const SceneArm& a = *arms_[arm].s;
   mjData* d = data_.get();
@@ -349,7 +355,12 @@ IkResult Checker::Solve(int arm, int site, const Target& t, double track,
                   Eigen::Matrix<double, 6, 6>* jac, double* perr,
                   double* aerr) {
     for (int j = 0; j < 6; ++j) d->qpos[a.h->qpos[j]] = qq[j];
-    mj_kinematics(&m, d);
+    if (placed && arms_[arm].placer.CanPlace(m, d)) {
+      arms_[arm].placer.Place(m, d);
+    } else {
+      mj_kinematics(&m, d);
+    }
+    placed = true;
     mj_comPos(&m, d);
     const Vec p(d->site_xpos[3 * site], d->site_xpos[3 * site + 1],
                 d->site_xpos[3 * site + 2]);
@@ -1258,15 +1269,19 @@ void Checker::WalkLeg(Job& job, int leg, const Approach& rule) {
   // At the work pose (sample 0) the pairs that touch there by design are
   // not counted: the held part on what it is set on or taken from, and the
   // tool on the part it is about to take or has just let go.
-  std::vector<std::vector<Obstacle>> at_work, on_way, at_far;
+  // One PairQuery per obstacle set: LeastDistance's answers, only the
+  // arm's poses placed again between samples.
+  std::vector<std::unique_ptr<PairQuery>> at_work, on_way, at_far;
   for (const Built& b : sc.built) {
-    on_way.push_back(scene_->Obstacles(ai, sc.tool, b, along));
+    on_way.push_back(std::make_unique<PairQuery>(*scene_, ai, moving,
+                                                 scene_->Obstacles(ai, sc.tool, b, along)));
     std::vector<Obstacle> work = scene_->Obstacles(ai, sc.tool, b, sc.pairs);
     for (Obstacle& o : work) {
       if (sc.pairs.tool_near.count(o.geom)) o.near &= ~(kToolBody | kToolLast);
     }
-    at_work.push_back(work);
-    at_far.push_back(scene_->Obstacles(ai, sc.tool, b, DesignPairs()));
+    at_work.push_back(std::make_unique<PairQuery>(*scene_, ai, moving, std::move(work)));
+    at_far.push_back(std::make_unique<PairQuery>(*scene_, ai, moving,
+                                                 scene_->Obstacles(ai, sc.tool, b, DesignPairs())));
   }
   Target t;
   t.has_x = true;
@@ -1283,7 +1298,7 @@ void Checker::WalkLeg(Job& job, int leg, const Approach& rule) {
     ik.q = q;
     if (i > 0) {
       t.p = p0 + s * dir;
-      ik = Solve(ai, site, t, w.pose.track, q);
+      ik = Solve(ai, site, t, w.pose.track, q, true);
     }
     double margin;
     std::string joint;
@@ -1332,10 +1347,9 @@ void Checker::WalkLeg(Job& job, int leg, const Approach& rule) {
     // The data is at the sample: Solve leaves it there.
     const bool far = i == n;
     for (size_t b = 0; b < sc.built.size(); ++b) {
-      const Nearest nd =
-          scene_->LeastDistance(d, moving, far ? at_far[b]
-                                           : i == 0 ? at_work[b]
-                                                    : on_way[b]);
+      PairQuery& query = far ? *at_far[b] : i == 0 ? *at_work[b] : *on_way[b];
+      query.Place(d);
+      const Nearest nd = query.Least(d, kSceneFar);
       if (nd.distance < r.figure || r.nearest.moving < 0) {
         r.figure = nd.distance;
         r.nearest = nd;
@@ -2984,88 +2998,6 @@ bool StateAt(const Layout& layout, const ModelPaths& paths,
   const bool ok = checker.State(kind, index, state, &why);
   if (!ok && error != nullptr) *error = why;
   return ok;
-}
-
-// ------------------------------------------------- PairQuery's kinematics
-// (layout/layout_scene.h). Here, because they read poses out of an mjData the
-// planner poses itself, as the checker does.
-
-// mj_kinematics1's work for body i (MuJoCo 4.0.0,
-// src/engine/engine_core_smooth.c, sleep off, a body with hinges and
-// slides only, not a mocap body): the same steps through MuJoCo's public
-// functions, which do the same arithmetic as the inline ones it uses there.
-void PlaceBody(const mjModel& m, mjData* d, int i) {
-  mjtNum xpos[3] = {}, xquat[4] = {};
-  const int pid = m.body_parentid[i];
-  const mjtNum* bodypos = m.body_pos + 3 * i;
-  const mjtNum* bodyquat = m.body_quat + 4 * i;
-  if (pid) {
-    mju_mulMatVec3(xpos, d->xmat + 9 * pid, bodypos);
-    mju_addTo3(xpos, d->xpos + 3 * pid);
-    mju_mulQuat(xquat, d->xquat + 4 * pid, bodyquat);
-  } else {
-    mju_copy3(xpos, bodypos);
-    mju_copy4(xquat, bodyquat);
-  }
-  for (int j = 0; j < m.body_jntnum[i]; ++j) {
-    const int jid = m.body_jntadr[i] + j;
-    const int qadr = m.jnt_qposadr[jid];
-    mjtNum xanchor[3] = {}, xaxis[3] = {};
-    mju_rotVecQuat(xaxis, m.jnt_axis + 3 * jid, xquat);
-    mju_rotVecQuat(xanchor, m.jnt_pos + 3 * jid, xquat);
-    mju_addTo3(xanchor, xpos);
-    if (m.jnt_type[jid] == mjJNT_SLIDE) {
-      mju_addToScl3(xpos, xaxis, d->qpos[qadr] - m.qpos0[qadr]);
-    } else {
-      mjtNum qloc[4] = {};
-      mju_axisAngle2Quat(qloc, m.jnt_axis + 3 * jid, d->qpos[qadr] - m.qpos0[qadr]);
-      mju_mulQuat(xquat, xquat, qloc);
-      mjtNum vec[3] = {};
-      mju_rotVecQuat(vec, m.jnt_pos + 3 * jid, xquat);
-      mju_sub3(xpos, xanchor, vec);
-    }
-    mju_copy3(d->xanchor + 3 * jid, xanchor);
-    mju_copy3(d->xaxis + 3 * jid, xaxis);
-  }
-  mju_normalize4(xquat);
-  mju_copy4(d->xquat + 4 * i, xquat);
-  mju_copy3(d->xpos + 3 * i, xpos);
-  mju_quat2Mat(d->xmat + 9 * i, xquat);
-}
-
-// mj_local2GlobalQuat (engine_core_util.c), which mj_kinematics2 uses for
-// inertial frames, geoms and sites: the position and matrix by the public
-// mj_local2Global, which calls it, and the quaternion as it makes it.
-void PlaceFrame(mjData* d, mjtNum* xpos, mjtNum* xquat, mjtNum* xmat,
-                   const mjtNum* pos, const mjtNum* quat, int body,
-                   mjtByte sameframe) {
-  mj_local2Global(d, xpos, xmat, pos, quat, body, sameframe);
-  switch (sameframe) {
-    case mjSAMEFRAME_NONE:
-      mju_mulQuat(xquat, d->xquat + 4 * body, quat);
-      break;
-    case mjSAMEFRAME_BODY:
-    case mjSAMEFRAME_BODYROT:
-      mju_copy4(xquat, d->xquat + 4 * body);
-      break;
-    default:
-      mju_copy4(xquat, d->xiquat + 4 * body);
-      break;
-  }
-}
-
-// Whether PlaceBody does for body b what mj_kinematics1 does: hinges and
-// slides only, no mocap, and no joint whose position is a zero with a sign
-// (mju_rotVecQuat returns +0 for a zero vector, the inline one keeps -0).
-bool Placeable(const mjModel& m, int b) {
-  if (m.body_mocapid[b] >= 0) return false;
-  for (int j = m.body_jntadr[b]; j < m.body_jntadr[b] + m.body_jntnum[b]; ++j) {
-    if (m.jnt_type[j] != mjJNT_HINGE && m.jnt_type[j] != mjJNT_SLIDE) return false;
-    for (int k = 0; k < 3; ++k) {
-      if (m.jnt_pos[3 * j + k] == 0.0 && std::signbit(m.jnt_pos[3 * j + k])) return false;
-    }
-  }
-  return true;
 }
 
 }  // namespace cell::layout

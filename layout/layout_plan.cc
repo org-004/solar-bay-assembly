@@ -24,6 +24,7 @@
 
 #include "layout/layout_bays.h"
 #include "layout/layout_plan_stages.h"
+#include "layout/layout_plan_tries.h"
 #include "layout/layout_stages.h"
 #include "core/portable_random.h"
 #include "arm/rrt.h"
@@ -809,45 +810,42 @@ void Planner::PlanOne(MoveJob& job, mjData* d, const std::vector<int>& budgets) 
   so.seed = job.seed;
   std::optional<JointPath> shortened = ShortenPath(*path, is_free, so);
   if (shortened) path = shortened;
-  job.path.clear();
-  for (const Eigen::VectorXd& v : *path) job.path.push_back(to_config(v));
-  // The ends exactly as asked.
-  job.path.front() = job.from;
-  job.path.back() = job.to;
+  auto configs = [&](const JointPath& p) {  // The ends exactly as asked.
+    std::vector<Config> c;
+    for (const Eigen::VectorXd& v : p) c.push_back(to_config(v));
+    c.front() = job.from;
+    c.back() = job.to;
+    return c;
+  };
+  job.path = configs(*path);
   job.queries = queries;
-  // The layout's path_tries: the same search from more seeds, each path
-  // shortened as the first, and the quickest timed path of all kept (the
-  // first of equals, so the move's own path unless another is quicker). A
-  // seed that finds nothing within the budgets adds nothing.
+  // The layout's path_tries: the same search from more seeds (on up to
+  // options_.threads threads, layout/layout_plan_tries.h), each path shortened
+  // as the first, and the quickest timed path of all kept (the first of
+  // equals). A seed that finds nothing within the budgets adds nothing.
   if (f_.path_tries > 1) {
     std::vector<std::vector<Config>> paths = {job.path};
     std::vector<int> found_by = {job.budget};
-    for (int k = 1; k < f_.path_tries; ++k) {
-      RrtOptions rk = ro;
-      rk.seed = job.seed + 0x9e3779b9u * static_cast<std::uint32_t>(k);
-      std::vector<RrtReport> rk_reports;
-      std::optional<JointPath> other = PlanRrtConnectBudgets(
-          start, goal, lower, upper, is_free, rk, budgets, &rk_reports);
-      if (!other) continue;
-      ShortenOptions sk = so;
-      sk.seed = rk.seed;
-      if (std::optional<JointPath> s = ShortenPath(*other, is_free, sk)) other = s;
-      std::vector<Config> cp;
-      for (const Eigen::VectorXd& v : *other) cp.push_back(to_config(v));
-      cp.front() = job.from;
-      cp.back() = job.to;
-      paths.push_back(std::move(cp));
-      const RrtReport& last = rk_reports.back();
-      found_by.push_back(last.iterations == 0
-                             ? 0
-                             : budgets[std::min(rk_reports.size(), budgets.size()) - 1]);
+    const MakeIsFree make_is_free = [&](std::int64_t* count) -> IsFree {
+      auto data = std::make_shared<DataPtr>(sc.MakeData());  // Every arm at its wait pose.
+      auto w = std::make_shared<const MoveWorld>(sc, job.arm, job.tool, job.held, job.built, clear);
+      return [data, w, count, &to_config](const Eigen::VectorXd& v) {
+        ++*count;
+        return w->Free(data->get(), to_config(v));
+      };
+    };
+    for (PathTry& t : ExtraPathTries(f_.path_tries, options_.threads, start, goal, lower, upper,
+                                     ro, so, budgets, make_is_free)) {
+      queries += t.queries;
+      if (!t.path) continue;
+      paths.push_back(configs(*t.path));
+      found_by.push_back(t.found_by);
     }
     const int best = QuickestPath(paths, m, f_);
     if (best > 0) {
       job.path = paths[best];
       job.budget = found_by[best];
-      job.log.push_back(Fmt("path try %d of %d kept, the quickest", best + 1,
-                            f_.path_tries));
+      job.log.push_back(Fmt("path try %d of %d kept, the quickest", best + 1, f_.path_tries));
     }
     job.queries = queries;
   }
@@ -1701,8 +1699,8 @@ PlanResult Planner::Run(bool plan, bool verify) {
   }
   // The verifier holds an incomplete plan as a fault: the plan is complete
   // as planned here, and is not if the verifier finds a fault.
-  result_.plan.complete = true;
-  result_.verify = VerifyPlan(layout_, paths_, result_.plan, sha_);
+  result_.plan.complete = true;  // The checker's report made above, not made again.
+  result_.verify = VerifyPlanWithReport(layout_, paths_, result_.plan, sha_, report_);
   for (const std::string& v : result_.verify.faults) {
     Fault("verify: " + v);
   }
@@ -1825,8 +1823,10 @@ PlanResult PlanLayout(const Layout& layout, const ModelPaths& paths,
     return planner.Run();
   }
   const auto t0 = std::chrono::steady_clock::now();
+  CheckReport checked;  // PlanBays' one report of the layout, for the verifier.
   PlanResult r = PlanBays(layout, paths, options,
                           [&](int bay, const CheckReport& report, const BayClock& clock) {
+                            if (bay == 0) checked = report;
                             Planner planner(layout, paths, layout_sha256,
                                             options, bay, &report, clock);
                             return planner.Run(true, false);
@@ -1840,7 +1840,7 @@ PlanResult PlanLayout(const Layout& layout, const ModelPaths& paths,
     r.plan.complete = false;
     return r;
   }
-  r.verify = VerifyPlan(layout, paths, r.plan, layout_sha256);
+  r.verify = VerifyPlanWithReport(layout, paths, r.plan, layout_sha256, checked);
   for (const std::string& v : r.verify.faults) r.faults.push_back("verify: " + v);
   r.plan.complete = r.verify.ok && r.verify.faults.empty();
   return r;
