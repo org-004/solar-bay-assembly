@@ -1491,13 +1491,13 @@ int CountOf(const std::string& text, const std::string& what) {
   return n;
 }
 
-// rover_cell_v1 unstaged as "below", a work row a kind on every point; bay_modules `field` if set.
+// rover_cell_v1 without stages or order, a work row a kind on every point; bay_modules `field`.
 std::optional<Layout> Below(const std::string& field, std::string* error) {
   nlohmann::json j = nlohmann::json::parse(std::ifstream(Dir() + "/rover_cell_v1.json"));
   j.erase("staging");
-  j["name"] = "below";
-  nlohmann::json work = nlohmann::json::array();
+  j.erase("order");
   std::set<std::string> kinds;
+  nlohmann::json work = nlohmann::json::array();
   for (nlohmann::json w : j["work"]) {
     w["points"] = "all";
     if (kinds.insert(w["kind"].get<std::string>()).second) work.push_back(w);
@@ -1505,7 +1505,7 @@ std::optional<Layout> Below(const std::string& field, std::string* error) {
   j["work"] = work;
   if (!field.empty()) j["bay_modules"] = nlohmann::json::parse(field);
   const char* tmp = std::getenv("TEST_TMPDIR");
-  const std::string path = std::string(tmp != nullptr ? tmp : "/tmp") + "/below.json";
+  const std::string path = std::string(tmp != nullptr ? tmp : "/tmp") + "/rover_cell_v1.json";
   std::ofstream(path) << j.dump(1);
   return LoadLayout(path, error);
 }
