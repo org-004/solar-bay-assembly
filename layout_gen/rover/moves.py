@@ -651,7 +651,9 @@ def modules_port(cs, lay):
 # At v2's places modules 28 to 35 (the far end of the stack) were not
 # reached, 14 to 169 mm short; 0.1 m nearer with the arm 0.1 m out, 34 and
 # 35 were 2 and 20 mm short; with the deck at 1.0 m every one is reached.
-MODULES_X_GAP = 0.01
+# The zone starts MODULES_X_GAP beyond the platform: at 10 mm the stowed
+# things on platform b came 0 mm from it with the lane at 3.825 m (gap rows).
+MODULES_X_GAP = 0.04
 MODULES_X_DECK = 1.0
 MODULES_X_ARM_OUT = 0.10
 MODULES_X_RAIL_SET_APPROACH_M = 0.15
@@ -695,7 +697,8 @@ def modules_plus_x(cs, lay):
         if q["crosses"] == "modules":
             q["frame_pos"] = [round(edge, 6), 0.0, 0.37]
             q["frame_yaw_deg"] = YAW["+X"]
-            q["zone"] = {"size": [2.061, 2.6, 2.4], "pos": [round(edge + 1.0305, 6), 0.0, 1.2]}
+            q["zone"] = {"size": [2.061, 2.6, 2.4],
+                         "pos": [round(edge + MODULES_X_GAP + 1.0305, 6), 0.0, 1.2]}
             q["unit"] = ("A pallet dock beside platform b's +X side: one maker's pallet of 36 modules "
                          "standing on their long edge, the stack along X, exchanged when empty.")
             q["presents"] = ("Modules upright on their long edge, glass toward the cell, the nearest "

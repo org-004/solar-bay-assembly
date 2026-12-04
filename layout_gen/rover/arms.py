@@ -207,7 +207,7 @@ BOLT_TOOL_CHANGE_S = 8.0  # as the retired cells' arms with two tools
 # wait track at 1.7 to 2.5 m, C-arm 7 (to -69 mm). As built: pin_arm_a waits
 # at -2.2 (not -2.6: its link 1 met the -Y leg), pin_arm_b at 2.6, 0.10 m
 # nearer the axis (PIN_ARM_B_IN), its tools 1.2 m toward the middle.
-TOOL_WAITS = {"pin_arm_a": [1.00, -0.20, -0.20], "pin_arm_b": [-1.20, 0.00, -0.10]}
+TOOL_WAITS = {"pin_arm_a": [1.00, -0.20, -0.20], "pin_arm_b": [-1.20, 0.00, -0.15]}
 WAIT_TRACK = {"pin_arm_a": -2.2}
 PIN_ARM_B_IN = 0.10
 # A lane-floor pin lane goes PIN_ARM_B_IN nearer the axis with pin_arm_b (at
@@ -251,6 +251,34 @@ def nest_0_in(lay):
             a["stops"]["pins_take"] = [round(y + NEST_0_IN, 6) if y < 0 else y for y in st]
 
 
+# Magazines on the deck, mirrored: pin_arm_b's nest DECK_NEST_1_IN nearer the
+# axis (x 2.6 -> 2.55), as pin_arm_b is PIN_ARM_B_IN nearer it: at 2.6 the
+# lowered arms of the 4.2 m lane fell 17 mm short of it.
+DECK_NEST_1_IN = 0.08
+# and the lift off the deck nests 0.10 m (v2 0.15): with the 4.2 m lane's
+# lowered arms pin_arm_b lost the lift 80 mm up (0.17 mm off).
+DECK_PINS_TAKE_M = 0.10
+
+
+def nest_1_in(lay):
+    for it in lay["items"]:
+        if it["name"] != "pin_lane":
+            continue
+        for b in it["boxes"]:
+            s = -1.0 if b["pos"][0] > 0 else 1.0
+            if b["name"] == "nest_1":
+                b["pos"][0] = round(b["pos"][0] + s * DECK_NEST_1_IN, 6)
+            elif b["name"] == "conveyor_1" and b["size"][0] > b["size"][1]:  # across X: longer
+                b["size"][0] = round(b["size"][0] + DECK_NEST_1_IN, 6)
+                b["pos"][0] = round(b["pos"][0] + s * DECK_NEST_1_IN / 2, 6)
+            elif b["name"] == "conveyor_1":  # along Y: moves with its nest
+                b["pos"][0] = round(b["pos"][0] + s * DECK_NEST_1_IN, 6)
+    for t in lay["stocks"]:
+        if t["part"] == "pin magazine" and t["pick_pos"][1] > 0:
+            s = -1.0 if t["pick_pos"][0] > 0 else 1.0
+            t["pick_pos"][0] = round(t["pick_pos"][0] + s * DECK_NEST_1_IN, 6)
+
+
 def bolts_by_pin_arms(lay):
     """The bolt arm removed; each pin arm takes a nutrunner as its second
     tool and drives the strap bolts of the rails in its half (BOLTS_A)."""
@@ -266,12 +294,15 @@ def bolts_by_pin_arms(lay):
         a["tool_change_s"] = BOLT_TOOL_CHANGE_S
         if n in WAIT_TRACK:
             a["wait_track"] = WAIT_TRACK[n]
-        if n == "pin_arm_b" and lane_pins:
+        if n == "pin_arm_b":
             s = -1.0 if a["base_pos"][0] > 0 else 1.0
             a["base_pos"][0] = round(a["base_pos"][0] + s * PIN_ARM_B_IN, 6)
             a["track"]["beam"]["pos"][0] = round(a["track"]["beam"]["pos"][0] + s * PIN_ARM_B_IN, 6)
+            # It stows where it did (its link 1 then overhangs no deck edge),
+            # DECK_NEST_1_IN nearer the axis with its nest on the deck.
+            back = PIN_ARM_B_IN - (0.0 if lane_pins else DECK_NEST_1_IN)
             a["lane_floor"]["transit_shift_m"][0] = round(
-                a["lane_floor"]["transit_shift_m"][0] - s * PIN_ARM_B_IN, 6)  # stows where it did
+                a["lane_floor"]["transit_shift_m"][0] - s * back, 6)
         for i, t in enumerate(a["tools"]):
             t["waits_at"] = [w[0], round(w[1] + 0.15 * i, 6), w[2]]
             t["wait_size"] = [0.12, 0.12, round(t["length"], 6)]
@@ -282,6 +313,11 @@ def bolts_by_pin_arms(lay):
             v[0] = round(v[0] - PIN_ARM_B_IN if v[0] > 0 else v[0] + PIN_ARM_B_IN, 6)
     if not lane_pins:
         nest_0_in(lay)
+        nest_1_in(lay)
+        for r in lay["approaches"]:
+            if r["kind"] == "pins_take":
+                r["approach_m"] = min(r["approach_m"], DECK_PINS_TAKE_M)
+                r["retreat_m"] = min(r["retreat_m"], DECK_PINS_TAKE_M)
     m = arms.get("module_arm")
     if m and m.get("stops", {}).get("rail_set"):
         m["stops"]["rail_set"][0] = max(m["stops"]["rail_set"][0], RAIL_0_STOP)
