@@ -65,6 +65,51 @@ TEST(PhysicsRun, TheChosenLayoutsModuleIsCarriedAndSetAsRecorded) {
   }
   EXPECT_TRUE(CheckPhysicsRecord(r.record, *plan, Sha256OfFile(plan_path)).empty());
 
+  // Two parts held at once (run 154): the chosen layout's module_arm sets the
+  // rails while module_arm_a takes the modules, so some take starts while
+  // module_arm holds a rail. That take runs in physics, the rail held at
+  // module_arm's gripper as the plan has it (kinematic, as the other arms),
+  // and both its steps count. Bay 0's takes in order (their module_take
+  // index), the first that starts while another arm holds a rail. When it is
+  // the take run above (rover_cell_v5: take 0) its steps were checked there;
+  // otherwise it is run here on its own. (This was the separate test
+  // AModuleIsTakenWhileAnotherArmHoldsARail, which ran the same take again.)
+  {
+    int take = -1, k = 0;
+    std::string holder;
+    for (const StepTime& s : plan->steps) {
+      if (s.bay != 0 || s.what.rfind("take module ", 0) != 0) continue;
+      for (const ArmPlan& a : plan->arms) {
+        if (a.name == s.arm) continue;
+        for (const Segment& g : a.segments) {
+          if (g.held == "rail" && g.t0 <= s.start && s.start < g.t1) holder = a.name;
+        }
+      }
+      if (!holder.empty()) {
+        take = k;
+        break;
+      }
+      ++k;
+    }
+    ASSERT_GE(take, 0) << "no take starts while another arm holds a rail";
+    std::printf("take %d starts while %s holds a rail\n", take, holder.c_str());
+    if (take != run.take) {
+      PhysicsOptions options;
+      options.take = take;
+      const PhysicsResult held = RunPhysics(*layout, *plan, *world, ModelPaths::FromEnvironment(), options,
+                                            Sha256OfFile(layout_path), Sha256OfFile(plan_path));
+      ASSERT_TRUE(held.ok) << held.error;
+      std::printf("take %d, a rail held by %s:\n%s", take, holder.c_str(), PhysicsText(held).c_str());
+      ASSERT_EQ(held.record.takes.size(), 1u);
+      for (const PhysicsStep& s : held.record.takes.front().steps) {
+        EXPECT_TRUE(s.counted) << "step " << s.number << ": least clearance " << s.least_clearance_m;
+      }
+    }
+  }
+
+  const std::string record_path = Env("PHYSICS_DIR", "rover_cell/physics") + "/" + *name + ".json";
+  EXPECT_TRUE(CheckPhysicsRecord(r.record, *plan, Sha256OfFile(plan_path)).empty());
+
   const std::string record_path = Env("PHYSICS_DIR", "rover_cell/physics") + "/" + *name + ".json";
   const std::string text = ReadText(record_path);
   if (text.empty()) {
@@ -156,55 +201,6 @@ TEST(PhysicsRun, TheChosenLayoutsFirstRailIsCarriedAndSetAsRecorded) {
   EXPECT_NEAR(kept->pose.along_mm, run.pose.along_mm, 0.05);
   EXPECT_NEAR(kept->pose.round_deg, run.pose.round_deg, 0.005);
   EXPECT_NEAR(kept->pose.yaw_deg, run.pose.yaw_deg, 0.005);
-}
-
-// Two parts held at once (run 154): the chosen layout's module_arm sets the
-// rails while module_arm_a takes the modules, so some take starts while
-// module_arm holds a rail. That take runs in physics, the rail held at
-// module_arm's gripper as the plan has it (kinematic, as the other arms),
-// and both its steps count.
-TEST(PhysicsRun, AModuleIsTakenWhileAnotherArmHoldsARail) {
-  std::string error;
-  const std::optional<std::string> name = ChosenLayout(VersionsPath(), &error);
-  ASSERT_TRUE(name.has_value()) << error;
-  const std::string layout_path = Env("LAYOUT_DIR", "rover_cell/layouts") + "/" + *name + ".json";
-  const std::string plan_path = Env("PLAN_DIR", "rover_cell/plans") + "/" + *name + ".json";
-  const std::optional<Layout> layout = LoadLayout(layout_path, &error);
-  ASSERT_TRUE(layout.has_value()) << error;
-  const std::optional<Plan> plan = PlanFromJson(ReadText(plan_path), &error);
-  ASSERT_TRUE(plan.has_value()) << error;
-  const std::unique_ptr<PhysicsWorld> world =
-      LoadPhysicsWorld(*layout, ModelPaths::FromEnvironment(), &error);
-  ASSERT_TRUE(world != nullptr) << error;
-  // Bay 0's takes in order (their module_take index), the first that starts
-  // while another arm holds a rail.
-  int take = -1, k = 0;
-  std::string holder;
-  for (const StepTime& s : plan->steps) {
-    if (s.bay != 0 || s.what.rfind("take module ", 0) != 0) continue;
-    for (const ArmPlan& a : plan->arms) {
-      if (a.name == s.arm) continue;
-      for (const Segment& g : a.segments) {
-        if (g.held == "rail" && g.t0 <= s.start && s.start < g.t1) holder = a.name;
-      }
-    }
-    if (!holder.empty()) {
-      take = k;
-      break;
-    }
-    ++k;
-  }
-  ASSERT_GE(take, 0) << "no take starts while another arm holds a rail";
-  PhysicsOptions options;
-  options.take = take;
-  const PhysicsResult r = RunPhysics(*layout, *plan, *world, ModelPaths::FromEnvironment(), options,
-                                     Sha256OfFile(layout_path), Sha256OfFile(plan_path));
-  ASSERT_TRUE(r.ok) << r.error;
-  std::printf("take %d, a rail held by %s:\n%s", take, holder.c_str(), PhysicsText(r).c_str());
-  ASSERT_EQ(r.record.takes.size(), 1u);
-  for (const PhysicsStep& s : r.record.takes.front().steps) {
-    EXPECT_TRUE(s.counted) << "step " << s.number << ": least clearance " << s.least_clearance_m;
-  }
 }
 
 }  // namespace

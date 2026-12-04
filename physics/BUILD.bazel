@@ -139,7 +139,7 @@ cc_test(
     name = "physics_run_test",
     size = "large",
     timeout = "eternal",
-    shard_count = 3,
+    shard_count = 2,
     srcs = ["physics_run_test.cc"],
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + PHYSICS_FILES,
     env = LAYOUT_ENV | {
