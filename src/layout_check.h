@@ -9,11 +9,7 @@
 // the report passes by them alone. The kinds of check, the `check` of a row,
 // in the order of the output (CheckKinds):
 //
-//   transport  on the container: everything that travels inside is, in the
-//              stowed state, within the container's inside envelope, and
-//              its mass is within what is left for the cell
-//              (src/container.h); on the flat rack: the rows of
-//              src/layout_rows.h in their place;
+//   transport  the rows of src/layout_rows.h in their place;
 //   hold       the holder grips only stretches the document allows, not the
 //              two ends alone, and is built for the moment the document asks;
 //   load       what each arm carries, tool and part, is within its payload;
@@ -35,8 +31,7 @@
 //              (below);
 //   gap        two flat racks only: reach, clearance, approach and ways
 //              again with rack "b" at the ends of its tolerance (below).
-// "The flat rack" below means any flat rack base (OnFlatRacks of
-// src/layout.h); kind "rover", base "rover_lane": src/layout_rover_rows.h.
+// Kind "rover", base "rover_lane": src/layout_rover_rows.h.
 //
 // What moves, what is there at a step, what touches by design and what is
 // near by design are defined in src/layout_scene.h, once, for the checker
@@ -44,8 +39,7 @@
 // built at each work point and the one distance function (LeastDistance,
 // mj_geomDistance after a bounding-box test, capped at 1 m: a figure of
 // 1.000 means nothing is within a metre). The checker loads the layout's
-// model once in the `everything` state through LayoutScene, and once
-// `stowed` for the container's transport rows. The other arms stand at their
+// model once in the `everything` state through LayoutScene. The other arms stand at their
 // wait poses with their first tools.
 //
 // The work points, in the bay's frame of src/bay_hardware.h moved by the
@@ -79,9 +73,9 @@
 // Who does each point is the layout's division of the kind's points
 // (FindWork(layout, kind, index)).
 //
-// The margins. On the flat rack clearance_m and joint_margin_deg are the
-// larger of CheckOptions' and the layout's "margins"; on the container
-// CheckOptions' alone; //:check_layout prints the values used as a # line.
+// The margins. clearance_m and joint_margin_deg are the larger of
+// CheckOptions' and the layout's "margins"; //:check_layout prints the
+// values used as a # line.
 // A joint is kept joint_margin_deg inside each end of the datasheet's range
 // of src/arm_catalog.h (and inside the model's own range where that is
 // tighter); a reach row's figure is the least distance, in degrees, of any
@@ -191,18 +185,10 @@
 // design). A sample is the figure; between two samples the true least
 // distance can be smaller by at most half a step for a thin obstacle.
 //
-// Transport on the container. The stowed model: every geom that is not the
-// base's, at its stow pose, its world bounding box (exact corners for
-// boxes, every vertex for meshes, the rotated local box otherwise) inside
-// container::InsideEnvelope(), four rows (x, y, top, bottom), figure the
-// worst geom's distance inside (negative: outside), and one mass row: the
-// catalogue's arm masses, tracks, tools, holder and items that travel
-// inside, against flat_rack::kTransitMassLimitKg (30,000 lb, the owner).
-//
 // Load. For each arm and each of its tools: the tool's mass and the
 // heaviest part it holds in the layout's work (a module 32.4 kg, a rail
 // with its strap 2.35 kg, a pin magazine 0.5 kg `ours`) against the
-// catalogue's rated payload. On the flat rack the row also holds the load
+// catalogue's rated payload. The row also holds the load
 // under the datasheet's conditions: the load's centre of mass in the
 // flange's frame, the tool's mass at the volume-weighted centre of its
 // boxes (ours: uniform density) and the part's at the working point
@@ -212,8 +198,7 @@
 // rated payload's curve of the datasheet's payload diagram, whatever the
 // load's mass. That reading of a payload diagram is ours. The detail adds
 // "centre of mass <a> m along the flange's axis (rated to <A>|none
-// stated), <l> m across (rated to <L>|none stated)". On the container the
-// row is run 011's, by mass alone.
+// stated), <l> m across (rated to <L>|none stated)".
 //
 // Approach. For each kind of work that has points: without a rule
 // (FindApproach) one failing row, item "<kind>", detail "the layout gives no

@@ -5,7 +5,7 @@
 // the pieces the checker and its tests share.
 //
 // CheckLayout (src/layout_check.h) is defined in src/layout_stages.cc. A
-// layout with no staging on a base other than "two_flat_racks" goes straight
+// layout with no staging on a base other than "rover_lane" goes straight
 // to CheckAtOnePlace, the checks of one place of the tube, which are what
 // CheckLayout was before stages; its output is unchanged. Otherwise each
 // stage s is checked by CheckAtOnePlace on StageLayout(layout, s) with

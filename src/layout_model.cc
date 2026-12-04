@@ -1,8 +1,7 @@
 // Builds a layout's MuJoCo model. See src/layout_model.h.
 //
 // How the model is put together. The top-level text that BuildLayoutXml
-// returns includes common.xml and the base's file (container.xml or
-// flat_rack.xml), holds the holder, the bay, the pallets, the stocks, the
+// returns includes common.xml, draws the two racks (TwoRacksXml), holds the holder, the bay, the pallets, the stocks, the
 // items, the ports' sites and each arm's track as plain bodies, and
 // attaches each arm with
 //   <asset><model name="<arm>_model" file="<arm>.arm.xml"/></asset>
@@ -71,7 +70,6 @@
 #include "src/arm_catalog.h"
 #include "src/bay_model.h"
 #include "src/flat_rack.h"
-#include "src/layout_rail_magazine.h"
 #include "src/layout_rover.h"
 
 namespace cell::layout {
@@ -339,18 +337,15 @@ std::string ToolMountContents(const Layout& layout, const ArmUse& arm,
     // (a half turn about the tool's x), its long side along the tool's x.
     t += "<body name=\"held_" + part + "_mount\" pos=\"0 0 " + Num(tool.length) +
          "\" quat=\"0 1 0 0\">\n";
-    t += MagazineRailsInertialXml(layout, part, tool.length);  // Run 056.
     std::string body;
     if (part == "module") {
       body = bay::ModuleBodyXml("held_module",
                                 {0.0, 0.0, -bay::kModuleThickness / 2.0});
     } else {
-      // On the flat rack a held rail's strap hangs open (src/bay_model.h,
-      // RailBodyXml): closed, it cannot be lowered over the tube. The five
-      // layouts on the container are run 011's record (docs/layout.md) and
-      // keep the held rail as run 011 drew and checked it, strap closed.
+      // A held rail's strap hangs open (src/bay_model.h, RailBodyXml):
+      // closed, it cannot be lowered over the tube.
       body = bay::RailBodyXml("held_rail", {0.0, 0.0, -bay::kRailTopHeight},
-                              -1, /*strap_open=*/OnFlatRacks(layout));
+                              -1, /*strap_open=*/true);
     }
     ReplaceAll(&body, "class=\"bay_", "class=\"" + cls + "bay_");
     t += body;
@@ -443,15 +438,6 @@ bool ArmPartXml(const Layout& layout, const ArmUse& arm, const ArmModel& model,
 
 std::string ArmPartName(const ArmUse& arm) { return arm.name + ".arm.xml"; }
 std::string TopName(const Layout& layout) { return "layout_" + layout.name + ".xml"; }
-
-bool OnFlatRack(const Layout& layout) { return layout.base == "flat_rack"; }
-
-// The base's part file (its body's name is in src/layout_handles.cc).
-// Two racks have no part file: TwoRacksXml draws both.
-bool OnTwoRacks(const Layout& layout) { return OnTwoPlatforms(layout); }
-std::string BaseFile(const Layout& layout) {
-  return OnFlatRack(layout) ? "flat_rack.xml" : "container.xml";
-}
 
 // The body of both 20 ft flat racks, each at its place with rack "b" moved
 // by the layout's b_shift: one body whose geoms are both racks' members.
@@ -547,7 +533,6 @@ std::string BuildLayoutXml(const Layout& layout, const LayoutState& state,
   std::string t;
   t += "<mujoco model=\"layout " + layout.name + "\">\n";
   t += "  <include file=\"common.xml\"/>\n";
-  if (!OnTwoRacks(layout)) t += "  <include file=\"" + BaseFile(layout) + "\"/>\n";
   t += "  <statistic center=\"0 0 1.5\" extent=\"8\"/>\n";
   t += LayoutDefaults("");
   t += BayDefaults();
@@ -563,10 +548,10 @@ std::string BuildLayoutXml(const Layout& layout, const LayoutState& state,
   }
   t += "  </asset>\n";
   t += "  <worldbody>\n";
-  if (OnTwoRacks(layout)) t += TwoRacksXml(layout);
+  t += TwoRacksXml(layout);
 
   // The holder.
-  if (!inside_only || layout.holder.travels_inside) {
+  if (!inside_only) {  // The rover travels on neither platform.
     t += "    <body name=\"holder\">\n";
     t += BoxGeoms(layout.holder.boxes, "holder_", "layout_holder",
                   layout.holder.mass_kg);
@@ -734,7 +719,7 @@ std::string BuildLayoutXml(const Layout& layout, const LayoutState& state,
   const Eigen::Vector3d rail_pos = BayPoint(layout, bay::RailPose(std::max(0, state.carried_rail)).translation());
   if (physics && state.carried_rail >= 0) {
     std::string rail = bay::RailBodyXml("carried_rail", {rail_pos.x(), rail_pos.y(), rail_pos.z()}, -1,
-                                        /*strap_open=*/OnFlatRacks(layout));
+                                        /*strap_open=*/true);
     rail.insert(rail.find('>') + 1, "\n<freejoint name=\"carried_rail_free\"/>");
     t += rail;
   }
@@ -824,7 +809,6 @@ ModelPtr LoadLayoutModel(const Layout& layout, const LayoutState& state,
                            static_cast<int>(text.size())) == 0;
   };
   std::vector<std::string> part_files = {"common.xml"};
-  if (!OnTwoRacks(layout)) part_files.push_back(BaseFile(layout));
   for (const std::string& file : part_files) {
     std::string text;
     const std::string path = paths.models_dir + "/" + file;

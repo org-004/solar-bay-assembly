@@ -39,9 +39,6 @@ std::vector<StowedThing> StowedThings(const Layout& layout, const LayoutHandles&
     for (const auto& [name, g] : a.held_geoms) add(&t.geoms, g);
     out.push_back(t);
   }
-  if (layout.holder.travels_inside && layout.holder.rack == rack && !h.holder_geoms.empty()) {
-    out.push_back({"holder", h.holder_geoms});
-  }
   for (const Stock& st : layout.stocks) {
     auto it = h.stock_geoms.find(st.name);
     if (st.rack == rack && !st.outside && it != h.stock_geoms.end() && !it->second.empty()) {

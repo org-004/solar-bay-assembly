@@ -43,23 +43,18 @@
 //              which it refuses too, is not looked at here. A thing standing
 //              on the ground at the foot of its zone is not held by the
 //              zone's underside; only a thing below it fails there.
-//   transport  for a layout on the flat rack (src/flat_rack.h): stowed, every
-//              geom of the cell inside the transport envelope across, along
-//              and at the top, and above the deck; everything that travels
-//              and does not move standing on the deck: the holder, each
+//   transport  stowed, everything that travels
+//              and does not move standing on the deck: each
 //              arm's beam, the stocks and items that travel, each by its
-//              boxes, a box being carried when it lies inside the base's
+//              boxes, a box being carried when it lies inside its rack's
 //              footprint and its underside is on the deck or it touches a
 //              carried box of the same thing; each arm on the deck: with a
 //              track, its carriage on its beam at both ends of the track (along the
 //              track within the beam's length, across it only overlapping
 //              the beam, its underside on the beam's top), and the base
 //              on the carriage, without one, the base on the deck; each
-//              arm's stow track value inside its track; the mass within what
-//              the flat rack leaves for the cell. The row's detail names
-//              every geom that stands outside.
-//              On two racks (base "two_flat_racks"), in place of the 40 ft
-//              envelope and mass rows: "rack a envelope" and "rack b
+//              arm's stow track value inside its track.
+//              The envelope and mass rows: "rack a envelope" and "rack b
 //              envelope", every stowed geom (visual meshes too) of what
 //              stands on that rack inside that rack's 6.058 x 2.438 x 2.896 m
 //              box from the ground at its place, the figure being the least
@@ -102,15 +97,14 @@ bool ModuleArmAllowed(const ArmModel& arm);
 // a fault returns one failing row that says what could not be built.
 std::vector<CheckRow> PortRows(const Layout& layout, const ModelPaths& paths);
 
-// The `transport` rows of a layout whose base is "flat_rack" or
-// "two_flat_racks", the rows without a limit included. Builds the stowed model itself.
+// The `transport` rows of a layout, the rows without a limit included. Builds the stowed model itself.
 std::vector<CheckRow> FlatRackTransportRows(const Layout& layout,
                                             const ModelPaths& paths);
 
 // One thing that the transport row's mass adds up. `component` is the word
 // of the row's detail it is summed under: "arms" (an arm by its catalogue
 // mass, src/arm_catalog.h), "tracks" (an arm's track, beam and carriage),
-// "tools" (each tool an arm has), "holder" (when it travels inside), "items
+// "tools" (each tool an arm has), "items
 // inside" (each item that travels inside) or "stocks inside" (each stock
 // that is not outside, by its mass_kg). `name` says which one: the arm's
 // name, "<arm> track", "<arm> <tool>", "holder", or the item's or stock's

@@ -28,9 +28,7 @@
 
 #include "src/arm_catalog.h"
 #include "src/bay_hardware.h"
-#include "src/container.h"
 #include "src/flat_rack.h"
-#include "src/layout_rail_magazine.h"
 #include "src/layout_rover.h"
 #include "src/layout_rover_rows.h"
 #include "src/layout_rows.h"
@@ -187,7 +185,6 @@ class Checker {
   // and the legs of every point whose kind has an approach.
   void SolveAll();
 
-  std::vector<CheckRow> TransportRows(const ModelPaths& paths);
   std::vector<CheckRow> HoldRows();
   std::vector<CheckRow> LoadRows();
   std::vector<CheckRow> ReachRows();
@@ -204,7 +201,7 @@ class Checker {
     return phases_;
   }
   std::vector<PostureChanges> postures() const {
-    return OnFlatRacks(L_) ? postures_ : std::vector<PostureChanges>();
+    return postures_;
   }
   // The flat rack's rows of the wait poses: reach, clearance.
   std::vector<CheckRow> WaitPoseRows(const std::string& check);
@@ -1703,93 +1700,6 @@ CheckRow Checker::ToolInFreeSpace(const std::string& kind, const ArmUse& arm,
                  radius, length, worst_box.c_str()));
 }
 
-std::vector<CheckRow> Checker::TransportRows(const ModelPaths& paths) {
-  std::vector<CheckRow> rows;
-  LayoutState stowed;
-  stowed.stowed = true;
-  std::string error;
-  ModelPtr model = LoadLayoutModel(L_, stowed, paths, &error);
-  const container::Box env = container::InsideEnvelope();
-  const Vec elo = env.centre - env.half_size;
-  const Vec ehi = env.centre + env.half_size;
-  if (!model) {
-    for (const char* item : {"stowed x", "stowed y", "stowed top",
-                             "stowed bottom"}) {
-      rows.push_back(Row("transport", item, "", "", 0.0, "m", 0.0, false,
-                         "no stowed model: " + error));
-    }
-  } else {
-    DataPtr data = MakeData(*model);
-    if (model->nkey > 0) mj_resetDataKeyframe(model.get(), data.get(), 0);
-    mj_kinematics(model.get(), data.get());
-    const LayoutHandles h = FindHandles(*model, L_);
-    std::set<int> base(h.base_geoms.begin(), h.base_geoms.end());
-    auto name = [&](int g) -> std::string {
-      if (g < 0) return "nothing";
-      const char* n = mj_id2name(model.get(), mjOBJ_GEOM, g);
-      if (n != nullptr && n[0] != '\0') return n;
-      const char* body = mj_id2name(model.get(), mjOBJ_BODY, model->geom_bodyid[g]);
-      return std::string(body != nullptr ? body : "body") + "/geom" +
-             std::to_string(g);
-    };
-    double fx = 1e9, fy = 1e9, ftop = 1e9, fbot = 1e9;
-    int gx = -1, gy = -1, gtop = -1, gbot = -1;
-    for (int g = 0; g < model->ngeom; ++g) {
-      if (base.count(g)) continue;
-      if (model->geom_type[g] == mjGEOM_PLANE) continue;
-      if (model->geom_bodyid[g] == 0 && model->geom_rgba[4 * g + 3] == 0.0) {
-        continue;  // An invisible marker of the world.
-      }
-      Vec lo, hi;
-      ExactExtent(*model, *data, g, &lo, &hi);
-      const double x = std::min(ehi.x() - hi.x(), lo.x() - elo.x());
-      const double y = std::min(ehi.y() - hi.y(), lo.y() - elo.y());
-      const double top = ehi.z() - hi.z();
-      const double bot = lo.z() - elo.z();
-      if (x < fx) { fx = x; gx = g; }
-      if (y < fy) { fy = y; gy = g; }
-      if (top < ftop) { ftop = top; gtop = g; }
-      if (bot < fbot) { fbot = bot; gbot = g; }
-    }
-    auto row = [&](const char* item, double f, int g, const char* what) {
-      rows.push_back(Row("transport", item, "", "", f, "m", 0.0, f >= -1e-6,
-                         Fmt("worst %s, %s", name(g).c_str(), what)));
-    };
-    row("stowed x", fx, gx, Fmt("inside +/-%.3f", ehi.x()).c_str());
-    row("stowed y", fy, gy, Fmt("inside +/-%.3f", ehi.y()).c_str());
-    row("stowed top", ftop, gtop, Fmt("under %.3f", ehi.z()).c_str());
-    row("stowed bottom", fbot, gbot, Fmt("above %.3f", elo.z()).c_str());
-  }
-  // Where each arm is stowed must be on its track.
-  for (const ArmUse& a : L_.arms) {
-    if (!a.track) continue;
-    const double in = InsideTrack(*a.track, a.stow_track);
-    rows.push_back(Row("transport", "stow track " + a.name, a.name, "", in,
-                       "m", 0.0, in >= -1e-9,
-                       Fmt("stow_track %.3f on the track's %.3f..%.3f",
-                           a.stow_track, a.track->lo, a.track->hi)));
-  }
-  double arms = 0.0, tracks = 0.0, tools = 0.0, items = 0.0;  // Mass.
-  for (const ArmUse& a : L_.arms) {
-    const ArmModel* c = FindArmModel(a.model);
-    if (c != nullptr) arms += c->mass_kg;
-    if (a.track) tracks += a.track->mass_kg;
-    for (const Tool& t : a.tools) tools += t.mass_kg;
-  }
-  const double holder = L_.holder.travels_inside ? L_.holder.mass_kg : 0.0;
-  for (const Item& i : L_.items) {
-    if (i.travels_inside) items += i.mass_kg;
-  }
-  const double total = arms + tracks + tools + holder + items;
-  rows.push_back(Row("transport", "mass", "", "", total, "kg",
-                     flat_rack::kTransitMassLimitKg,  // The owner's limit.
-                     total <= flat_rack::kTransitMassLimitKg,
-                     Fmt("arms %.0f, tracks %.0f, tools %.1f, holder %.0f, "
-                         "items inside %.0f",
-                         arms, tracks, tools, holder, items)));
-  return rows;
-}
-
 std::vector<CheckRow> Checker::HoldRows() {
   std::vector<CheckRow> rows;
   const std::vector<bay::Hold> holds = bay::Holds(BayModules(L_));
@@ -1853,7 +1763,7 @@ std::vector<CheckRow> Checker::LoadRows() {
         const std::string held = HeldAtWork(w.kind);
         double mass = 0.0;
         if (held == "module") mass = bay::kModuleMass;
-        if (held == "rail") mass = MagazineRailsMass(L_);
+        if (held == "rail") mass = bay::kRailMass;
         if (held == "pin magazine" || w.kind == "pin" || w.kind == "locate" ||
             w.kind == "swage") {
           mass = kPinMagazineMass;
@@ -1862,10 +1772,7 @@ std::vector<CheckRow> Checker::LoadRows() {
         if (mass > part) {
           part = mass;
           if (held == "module") what = "a module";
-          if (held == "rail") {
-            what = RailsPerTake(L_) > 1 ? Fmt("a full rail magazine's %d rails", RailsPerTake(L_))
-                                        : std::string("a rail with its strap");
-          }
+          if (held == "rail") what = "a rail with its strap";
         }
       }
       const double total = t.mass_kg + part;
@@ -1874,7 +1781,7 @@ std::vector<CheckRow> Checker::LoadRows() {
       std::string detail = Fmt("tool %.2f + %s %.2f; rated payload of %s",
                                t.mass_kg, what.c_str(), part,
                                c != nullptr ? c->maker.c_str() : "?");
-      if (OnFlatRacks(L_) && c != nullptr) {
+      if (c != nullptr) {
         // The load's centre of mass in the flange's frame: the tool's mass
         // at the volume-weighted centre of its boxes (ours: uniform
         // density), the part's at the working point.
@@ -2083,12 +1990,10 @@ std::vector<CheckRow> Checker::TimeRows(std::vector<BayStep>* steps,
     now[i].tool = Use(i).first_tool;
     now[i].posture = arms_[i].s->wait;
   }
-  const bool postures = OnFlatRacks(L_);
-  if (postures) SolveToolChanges();
+  SolveToolChanges();
   postures_.clear();
   for (int i = 0; i < arm_count; ++i) postures_.push_back({Use(i).name});
   auto posture = [&](int ai, const Q6& q, const std::string& at) {
-    if (!postures) return;
     ArmNow& n = now[ai];
     const double sec = PostureSeconds(ai, n.posture, q);
     PostureChanges& p = postures_[ai];
@@ -2184,7 +2089,7 @@ std::vector<CheckRow> Checker::TimeRows(std::vector<BayStep>* steps,
       missing.push_back(to);
       to += " (no pose)";
     }
-    t += push(what, w->arm, w->tool, part, n.at, to, move + WorkSeconds(L_, *w, kind, index), kind,
+    t += push(what, w->arm, w->tool, part, n.at, to, move + w->process_s, kind,
               index);
     n.at = job != nullptr ? job->point.item : kind;
     n.busy += t;
@@ -2228,12 +2133,8 @@ std::vector<CheckRow> Checker::TimeRows(std::vector<BayStep>* steps,
   const int rail_units = static_cast<int>(rails_here.size());
   for (int u = 0; u < rail_units; ++u) {
     const int k = rails_here[u];
-    // A rail magazine (src/layout_rail_magazine.h): a take loads the rails
-    // of its unit and the next, which the arm then sets one after another.
-    if (u % RailsPerTake(L_) == 0) {
-      piece(&rail_pieces, "rail_take", k, u, true, Fmt("take rail %d", k),
-            Fmt("rail %d", k));
-    }
+    piece(&rail_pieces, "rail_take", k, u, true, Fmt("take rail %d", k),
+          Fmt("rail %d", k));
     piece(&rail_pieces, "rail_set", k, u, true, Fmt("set rail %d", k),
           Fmt("rail %d", k));
     if (each) bolt_rail(k, u);
@@ -2613,7 +2514,6 @@ void Checker::SolveToolChanges() {
 
 std::vector<CheckRow> Checker::WaitPoseRows(const std::string& check) {
   std::vector<CheckRow> rows;
-  if (!OnFlatRacks(L_)) return rows;
   const mjModel& m = M();
   mjData* d = data_.get();
   const Built bare = StageStart();
@@ -2668,7 +2568,6 @@ std::vector<SolvedToolChange> Checker::ToolChanges() {
 
 std::vector<CheckRow> Checker::ToolChangeRows(const std::string& check) {
   std::vector<CheckRow> rows;
-  if (!OnFlatRacks(L_)) return rows;
   SolveToolChanges();
   for (const ToolChange& tc : tool_changes_) {
     const std::string arm = Use(tc.arm).name;
@@ -2992,14 +2891,11 @@ CheckReport CheckAtOnePlace(const Layout& layout, const ModelPaths& paths,
   static std::mutex loading;
   CheckReport report;
   report.time_model = TimeModelText();
-  // The margins: on the flat rack the larger of the options' and the
-  // layout's.
+  // The margins: the larger of the options' and the layout's.
   CheckOptions opt = options;
-  if (OnFlatRacks(layout)) {
-    opt.clearance_m = std::max(opt.clearance_m, layout.margins.clearance_m);
-    opt.joint_margin_deg =
-        std::max(opt.joint_margin_deg, layout.margins.joint_margin_deg);
-  }
+  opt.clearance_m = std::max(opt.clearance_m, layout.margins.clearance_m);
+  opt.joint_margin_deg =
+      std::max(opt.joint_margin_deg, layout.margins.joint_margin_deg);
   report.clearance_m = opt.clearance_m;
   report.joint_margin_deg = opt.joint_margin_deg;
   Checker checker(layout, opt);
@@ -3011,8 +2907,7 @@ CheckReport CheckAtOnePlace(const Layout& layout, const ModelPaths& paths,
     report.rows.insert(report.rows.end(), rows.begin(), rows.end());
   };
   if (want("transport")) {
-    append(OnFlatRacks(layout) ? FlatRackTransportRows(layout, paths)
-                               : checker.TransportRows(paths));
+    append(FlatRackTransportRows(layout, paths));
   }
   // PortRows loads models too; it comes later in the output.
   std::vector<CheckRow> ports;
@@ -3071,12 +2966,10 @@ bool StateAt(const Layout& layout, const ModelPaths& paths,
              std::string* error) {
   CheckOptions options;
   options.checks = {"reach"};
-  if (OnFlatRacks(layout)) {
-    options.clearance_m =
-        std::max(options.clearance_m, layout.margins.clearance_m);
-    options.joint_margin_deg =
-        std::max(options.joint_margin_deg, layout.margins.joint_margin_deg);
-  }
+  options.clearance_m =
+      std::max(options.clearance_m, layout.margins.clearance_m);
+  options.joint_margin_deg =
+      std::max(options.joint_margin_deg, layout.margins.joint_margin_deg);
   // Staged work: the point's stage, with the tube at its place.
   const int stage = layout.staging ? StageOfPoint(layout, kind, index) : -1;
   const Layout at = stage >= 0 ? StageLayout(layout, stage) : layout;

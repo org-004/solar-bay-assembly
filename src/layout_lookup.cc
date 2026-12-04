@@ -69,11 +69,6 @@ std::optional<std::string> ChosenLayout(const std::string& versions_path,
   }
 }
 
-bool OnFlatRacks(const Layout& layout) {
-  return layout.base == "flat_rack" || layout.base == "two_flat_racks" ||
-         layout.base == "rover_lane";
-}
-
 std::vector<Stage> StagesOf(const Layout& layout) {
   if (layout.staging && !layout.staging->stages.empty()) {
     return layout.staging->stages;

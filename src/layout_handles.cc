@@ -13,13 +13,11 @@
 namespace cell::layout {
 namespace {
 
-// As src/layout_model.cc names the base's body and the pallets.
-bool OnFlatRack(const Layout& layout) { return layout.base == "flat_rack"; }
-bool OnTwoRacks(const Layout& layout) { return layout.base == "two_flat_racks"; }
-std::string BaseBody(const Layout& layout) {
-  if (OnTwoRacks(layout)) return "two_flat_racks_frame";
-  return OnFlatRack(layout) ? "flat_rack_frame" : "container_frame";
-}
+// The base's body: both platforms, as src/layout_model.cc's TwoRacksXml
+// names it.
+std::string BaseBody(const Layout&) { return "two_flat_racks_frame"; }
+
+// As src/layout_model.cc names the pallets.
 std::string PalletPrefix(size_t p) {
   return p == 0 ? std::string("pallet") : "pallet" + std::to_string(p);
 }

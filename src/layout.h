@@ -29,12 +29,10 @@
 // layout file that still has a "chosen" field is refused as having an
 // unknown field.
 //
-// The frame. One frame for everything: the container's, as
-// models/container.xml and src/container.h have it. The origin is on the
-// ground under the container's centre, +Y runs along the container toward
-// its rear doors, +Z is up, +X is across. Metres, kilograms, seconds;
-// angles in degrees in the file because people write it. The container's
-// floor is 0.45 above the ground.
+// The frame. One frame for everything, the first cell's (run 011): the
+// origin is on the ground under the middle of the cell, +Y runs along the
+// cell, +Z is up, +X is across. Metres, kilograms, seconds; angles in
+// degrees in the file because people write it.
 //
 // The bay in a layout. The tube's axis is parallel to Y. "tube" gives the
 // place of the bay's frame of src/bay_hardware.h (origin on the axis at the
@@ -64,19 +62,14 @@
 //                for each arm that pins: point i is taken from the i-th
 //                stock whose name is "pins" or starts with "pins_".
 //
-// The base. "base" names what the cell stands on: "container", the closed
-// container of src/container.h with its sides open (the five layouts of run
-// 011), or "flat_rack", the base alone of src/flat_rack.h. The model and
-// every check are made with that base. A layout on the container has the
-// field "container" and none of "flat_rack", "margins", "ports" and
-// "approaches"; a layout on the flat rack has those four and no "container".
-// LoadLayout refuses either kind of file with a field of the other.
+// The base. "base" is "rover_lane", the rover cell's (src/layout_rover.h);
+// the reader refuses any other. The model and every check are made with it.
 //
-// Two racks. "two_flat_racks" is the second direction: two 20 ft flat racks
-// of src/flat_rack.h (ISO 668's 6.058 x 2.438 m each) set down side by side,
-// long sides adjacent, structurally separate but one cell. A layout on them
-// has the fields of a layout on the flat rack, with "two_flat_racks" in
-// place of "flat_rack". The frame: the origin on the ground under the middle
+// Two racks. Base "rover_lane" stands on two 20 ft flat racks of
+// src/flat_rack.h (ISO 668's 6.058 x 2.438 m each) set down side by side,
+// long sides adjacent, structurally separate but one cell, the lane between
+// them; its reader reads the rest of the file as a layout on two racks
+// ("two_flat_racks", the lane as the gap, a form no file has). The frame: the origin on the ground under the middle
 // of the pair as set down at the nominal gap, +Y along the racks, +X across;
 // rack "a" stands on -X, its long side at x = -gap_m / 2, rack "b" on +X, its
 // long side at x = +gap_m / 2, both centred on y = 0. Every arm, the holder,
@@ -207,9 +200,9 @@ struct Layout {
   std::string name;            // The file's stem.
   std::string title;
   std::string summary;         // One paragraph.
-  std::string small_arms_stand;  // "below", "beside" or "above" the tube.
-  // "container", "flat_rack", "two_flat_racks" or "rover_lane"
-  // (src/layout_rover.h).
+  std::string small_arms_stand;  // "below" the tube.
+  // "rover_lane" (src/layout_rover.h); "two_flat_racks" only while its
+  // reader reads the rest (src/layout.cc, ReadOnPlatforms).
   std::string base;
   // "bay_modules" (optional, any base; run 141): how many modules the bay
   // has, bay::kMinModuleCount to bay::kMaxModuleCount (8 to 10); without it
@@ -219,9 +212,7 @@ struct Layout {
   // (PointCount) and "all" in a stage. BayModules, BayRails and BayHolds
   // below give the counts.
   int bay_modules = bay::kModuleCount;
-  ContainerState container;      // Only with base "container".
-  FlatRackState flat_rack;       // Only with base "flat_rack".
-  TwoFlatRacksState two_flat_racks;  // Only with base "two_flat_racks".
+  TwoFlatRacksState two_flat_racks;  // The lane as the gap.
   // Base "rover_lane" (src/layout_rover.h): the lane and the rover. The
   // reader also sets two_flat_racks (the lane as the gap), holder, tube_in,
   // bay_out and staging's transfer_s from them.
@@ -306,11 +297,6 @@ std::optional<std::string> ChosenLayout(
     const std::string& versions_path, std::string* error,
     const std::string& direction = kDefaultDirection);
 
-// Whether the layout stands on flat racks: base "flat_rack",
-// "two_flat_racks" or "rover_lane" (two platforms with a lane). The rules of the flat rack (margins, ports, approaches,
-// order, staging, the transport rows of src/layout_rows.h) apply to both.
-bool OnFlatRacks(const Layout& layout);
-
 // The stages of the layout's work: its staging's, or one stage named "1"
 // with offset 0, every rail and module and the holder's own grips and angle
 // pin, when it has none.
@@ -341,8 +327,8 @@ Layout AtStage(const Layout& layout, const Stage& stage);
 
 // The layout with rack "b" set down (dx, dy) from its nominal place (a gap
 // of gap_m + dx; dy along the racks): rack "b" and everything that stands on
-// it move with it (each arm's base and track beam, the holder and with it the
-// tube if the holder is on "b", the stocks and items that travel on "b").
+// it move with it (each arm's base and track beam, the stocks and items that
+// travel on "b"; the rover, the holder, stands on neither).
 // Rack "a", what stands on it, and the units outside the bases (pallets,
 // stocks and items that do not travel, the ports) stay: they are set down
 // relative to the cell by their own means; so does a thing on the lane floor

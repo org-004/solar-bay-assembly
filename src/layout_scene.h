@@ -33,8 +33,8 @@
 //
 // What is there (Obstacles), for an arm with a tool on its flange and the
 // bay as built (Built: which rails and modules are on the tube and how many
-// modules are left on the pallets): the base (the container or the flat
-// rack), the holder, the tube, the rails and modules built, each pallet's
+// modules are left on the pallets): the base (the two
+// platforms), the holder, the tube, the rails and modules built, each pallet's
 // base and the modules left on it (the last ones in the order of taking),
 // the stocks, the items, every arm's beam, the tools of every arm that wait
 // on its carriage, and, unless the caller leaves them out, the other arms
@@ -314,8 +314,7 @@ class LayoutScene {
   std::string PairText(const Nearest& n) const;
   std::string GeomName(int geom) const;
 
-  // The geoms of the base the cell stands on (the container's frame or the
-  // flat rack).
+  // The geoms of the base the cell stands on (both platforms).
   const std::vector<int>& BaseGeoms() const;
 
  private:

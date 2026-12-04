@@ -82,7 +82,6 @@ TEST(RoverLane, ReadsTheLayout) {
   EXPECT_EQ(l.base, "rover_lane");
   EXPECT_TRUE(OnRoverLane(l));
   EXPECT_TRUE(OnTwoPlatforms(l));
-  EXPECT_TRUE(OnFlatRacks(l));
   const Rover& r = *l.rover;
   // Every figure, each with a basis and a source; a provisional one names
   // run 088's proposal.

@@ -39,7 +39,7 @@
 // Body positions are in the frame of the body they are written in. For the
 // bay that is the tube's frame, "bay_frame" in the file; here the frame is
 // placed in the world at `frame_pos`, by default so that the tube lies in the
-// plane of the container's -X side (half the container's outside width from
+// plane x = -1.219 m (half of a container's outside width, 2.438 m, from
 // the origin), the section is centred along Y on the origin, and the tube's
 // axis is 1.2 m above the floor. That is the placing the file has always had.
 //
@@ -58,8 +58,8 @@
 namespace cell::bay {
 
 // Where the tube's frame stands in the world by default: the tube's axis in
-// the plane of the container's -X side (half of its outside width, 2.438 m),
-// 1.2 m above the floor.
+// the plane x = -1.219 m (half of a container's outside width, 2.438 m), 1.2 m
+// above the floor.
 inline constexpr double kDefaultFrameX = -1.219;
 inline constexpr double kDefaultFrameHeight = 1.200;
 

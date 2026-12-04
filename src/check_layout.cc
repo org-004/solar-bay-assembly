@@ -10,8 +10,8 @@
 //   bazel run --config=opt //:check_layout -- below --report-out PATH
 //
 // --list: one line per layout under LAYOUT_DIR, tab-separated: its name,
-// "chosen" for the chosen one or "-", its title and its base ("container",
-// "flat_rack" or "two_flat_racks"). The chosen layout is the one versions/versions.json names
+// "chosen" for the chosen one or "-", its title and its base
+// ("rover_lane"). The chosen layout is the one versions/versions.json names
 // for the default direction (VERSIONS_JSON; src/layout.h, ChosenLayout and
 // kDefaultDirection); exits 1 when that file names
 // none or a layout that is not under LAYOUT_DIR.

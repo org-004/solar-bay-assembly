@@ -289,11 +289,6 @@ Layout MovedRackB(const Layout& layout, double dx, double dy) {
     move(&a.base_pos);
     if (a.track) move(&a.track->beam.pos);
   }
-  if (l.holder.rack == "b") {
-    for (Box& b : l.holder.boxes) move(&b.pos);
-    l.tube.axis_x += dx;
-    l.tube.plain_end_y += dy;
-  }
   for (Stock& s : l.stocks) {
     if (s.rack != "b" || s.lane_floor) continue;
     move(&s.pick_pos);

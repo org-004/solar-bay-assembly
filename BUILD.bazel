@@ -492,7 +492,6 @@ cc_test(
     deps = [
         ":bay_hardware",
         ":bay_model",
-        ":container",
         ":mj_handles",
         "@eigen",
         "@googletest//:gtest_main",
@@ -520,47 +519,9 @@ cc_test(
 
 # END bay
 
-# BEGIN container
-# The shipping container of run 011's layouts, in its working state, and a
-# scene of it alone (docs/bay-hardware.md, "The container").
-CONTAINER_SCENE = "models/container_scene.xml"
-
-CONTAINER_SCENE_FILES = MODELS_COMMON + [
-    "models/container.xml",
-    CONTAINER_SCENE,
-]
-
-# The container's figures as constants, its members and its two envelopes.
-# Header only. Include as "src/container.h".
-cc_library(
-    name = "container",
-    hdrs = ["src/container.h"],
-    deps = ["@eigen"],
-)
-
-# The model against the header and the members inside the transport
-# envelope. The bay is not part of it.
-#   bazel test //:container_test --test_output=all
-cc_test(
-    name = "container_test",
-    size = "small",
-    srcs = ["tests/container_test.cc"],
-    data = CONTAINER_SCENE_FILES,
-    env = {"MODEL_PATH": "$(rootpath %s)" % CONTAINER_SCENE},
-    deps = [
-        ":container",
-        ":mj_handles",
-        "@eigen",
-        "@googletest//:gtest_main",
-        "@mujoco",
-    ],
-)
-
-# END container
-
 # BEGIN flat_rack
-# The flat rack the first cell stands on, in its working state: the base
-# alone (docs/bay-hardware.md, "The container", "The flat rack this project
+# The 20 ft flat racks the rover cell stands on, in their working state: the
+# bases alone (docs/bay-hardware.md, "The 20 ft flat racks this project
 # assumes"). Header only. Include as "src/flat_rack.h".
 cc_library(
     name = "flat_rack",
@@ -568,26 +529,16 @@ cc_library(
     deps = ["@eigen"],
 )
 
-FLAT_RACK_SCENE = "models/flat_rack_scene.xml"
-
-# The model against the header: members, sites, no frame above the deck,
-# the footprint, the derived figures.
+# The racks' figures, places and envelopes.
 #   bazel test //:flat_rack_test --test_output=all
 cc_test(
     name = "flat_rack_test",
     size = "small",
     srcs = ["tests/flat_rack_test.cc"],
-    data = MODELS_COMMON + [
-        "models/flat_rack.xml",
-        FLAT_RACK_SCENE,
-    ],
-    env = {"MODEL_PATH": "$(rootpath %s)" % FLAT_RACK_SCENE},
     deps = [
         ":flat_rack",
-        ":mj_handles",
         "@eigen",
         "@googletest//:gtest_main",
-        "@mujoco",
     ],
 )
 # END flat_rack
@@ -609,7 +560,7 @@ SCORE_FILES = glob(["scores/*.json"], allow_empty = True)
 PHYSICS_FILES = glob(["physics/*.json"], allow_empty = True)
 EVOLUTION_FILES = glob(["docs/evolution/*"], allow_empty = True)
 
-# What a layout's model is built from at run time: the container, the
+# What a layout's model is built from at run time: the
 # common settings, the three KUKA arms with their meshes, and Menagerie's UR10e.
 LAYOUT_MODEL_FILES = MODELS_COMMON + [
     "models/arm.xml",
@@ -617,8 +568,6 @@ LAYOUT_MODEL_FILES = MODELS_COMMON + [
     "models/kr20_r1810_2.xml",
     ":kuka_kr10_r1100_2_meshes",
     ":kuka_kr20_r1810_2_meshes",
-    "models/container.xml",
-    "models/flat_rack.xml",
     ":arm_meshes",
 ] + UR10E_FILES
 
@@ -657,18 +606,6 @@ cc_library(
     ],
 )
 
-# A rail magazine on the tool that sets the rails (run 056): the counts the
-# checker, the planner and the verifier take from a tool's rail_magazine.
-cc_library(
-    name = "layout_rail_magazine",
-    srcs = ["src/layout_rail_magazine.cc"],
-    hdrs = ["src/layout_rail_magazine.h"],
-    deps = [
-        ":bay_hardware",
-        ":layout",
-    ],
-)
-
 cc_library(
     name = "layout_model",
     srcs = [
@@ -679,10 +616,8 @@ cc_library(
     deps = [
         ":bay_hardware",
         ":bay_model",
-        ":container",
         ":flat_rack",
         ":layout",
-        ":layout_rail_magazine",
         ":mj_handles",
         "@eigen",
         "@mujoco",
@@ -700,7 +635,6 @@ cc_test(
     env = LAYOUT_ENV,
     deps = [
         ":bay_hardware",
-        ":container",
         ":flat_rack",
         ":layout",
         ":layout_model",
@@ -759,10 +693,8 @@ cc_library(
     ],
     deps = [
         ":bay_hardware",
-        ":container",
         ":flat_rack",
         ":layout",
-        ":layout_rail_magazine",
         ":layout_model",
         ":mj_handles",
         ":portable_random",
@@ -870,7 +802,6 @@ cc_test(
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES,
     env = LAYOUT_ENV,
     deps = [
-        ":container",
         ":flat_rack",
         ":layout",
         ":layout_check",
@@ -925,7 +856,6 @@ cc_library(
         ":bay_hardware",
         ":joint_move",
         ":layout",
-        ":layout_rail_magazine",
         ":layout_check",
         ":layout_model",
         ":mj_handles",

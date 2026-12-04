@@ -45,21 +45,6 @@ struct Box {
   Vec3 pos{};
 };
 
-// The container while the cell works. The model is models/container.xml,
-// which has both long sides open, the rear doors open, roof and floor kept;
-// the fields say so and the checker refuses a state the model does not have.
-struct ContainerState {
-  std::vector<std::string> sides_open;  // "-x", "+x".
-  bool rear_doors_open = true;
-  std::string note;  // What the layout asks of the container, in words.
-};
-
-// The flat rack while the cell works: the base alone (src/flat_rack.h).
-struct FlatRackState {
-  std::string end_frames;  // "taken_off" or "dropped".
-  std::string note;        // What the layout asks of the base, in words.
-};
-
 // The two racks while the cell works (base "two_flat_racks"): each the base
 // alone, and how they are set down. Rack "a" is the reference; the checker
 // moves rack "b" and what stands on it.
@@ -154,7 +139,6 @@ struct Tool {
   Vec3 waits_at{};
   Vec3 wait_size{};
   std::string basis, source;
-  int magazine_holds = 0;  // Its rail_magazine's rails, 0 if none (src/layout_rail_magazine.h).
 };
 
 // A straight track under an arm's base. The base stands at

@@ -19,7 +19,6 @@
 #include <mujoco/mujoco.h>
 
 #include "src/arm_catalog.h"
-#include "src/container.h"
 #include "src/flat_rack.h"
 #include "src/layout_rover.h"
 #include "src/layout_stowed.h"
@@ -35,19 +34,16 @@ constexpr double kPortTol = 1e-9;     // m, a zone that touches is not inside.
 constexpr double kFrameTol = 0.001;   // m, a frame on the outline.
 constexpr double kDeckTol = 0.001;    // m, a box on the deck or touching.
 constexpr double kSameZone = 1e-9;    // m, two zones that are one box.
-constexpr double kFootHalfX = flat_rack::kWidth / 2.0;
-constexpr double kFootHalfY = flat_rack::kLength / 2.0;
 
 // A base's footprint in the plane: the rectangle centred at (x, y) with half
 // sizes hx and hy.
 struct Foot {
-  double x = 0.0, y = 0.0, hx = kFootHalfX, hy = kFootHalfY;
+  double x = 0.0, y = 0.0, hx = 0.0, hy = 0.0;
 };
 
-// The footprint of the base the ports stand against: the 40 ft rack's, or for
-// two racks the pair's outer rectangle at the nominal gap.
+// The footprint of the base the ports stand against: the two racks' outer
+// rectangle at the nominal gap.
 Foot BaseFoot(const Layout& layout) {
-  if (!OnTwoPlatforms(layout)) return {};
   return {0.0, 0.0, flat_rack::twenty::PairHalfWidth(layout.two_flat_racks.gap_m),
           flat_rack::twenty::kPairHalfLength};
 }
@@ -242,11 +238,7 @@ double PlaneSeparation(const BoxLoHi& a, const BoxLoHi& b) {
   return s;
 }
 
-double DeckHeight(const Layout& layout) {
-  if (OnTwoPlatforms(layout)) return flat_rack::twenty::kDeckHeight;
-  return layout.base == "container" ? container::kFloorHeight
-                                    : flat_rack::kDeckHeight;
-}
+double DeckHeight(const Layout&) { return flat_rack::twenty::kDeckHeight; }
 
 // Distance of a point from the outline of the footprint in the plane.
 double OutlineDistance(const Foot& f, double x, double y) {
@@ -588,14 +580,13 @@ int NotCarried(const std::vector<Box>& boxes, double deck, const Foot& foot,
   return missing;
 }
 
-// The geoms of everything that stands on rack "a" or "b": the holder, each
-// arm with its tools and track, and the items and stocks, each by the rack
-// the layout names for it.
+// The geoms of everything that stands on rack "a" or "b": each arm with its
+// tools and track, and the items and stocks, each by the rack the layout
+// names for it (the rover, the holder, stands on neither).
 std::vector<int> RackGeoms(const Layout& layout, const mjModel& m,
                            const LayoutHandles& h, const std::string& rack) {
   std::vector<int> out;
   auto add = [&](const std::vector<int>& g) { out.insert(out.end(), g.begin(), g.end()); };
-  if (layout.holder.rack == rack) add(h.holder_geoms);
   for (size_t i = 0; i < layout.arms.size() && i < h.arms.size(); ++i) {
     if (layout.arms[i].rack != rack) continue;
     const ArmHandle& a = h.arms[i];
@@ -634,8 +625,7 @@ std::vector<int> RackGeoms(const Layout& layout, const mjModel& m,
   return out;
 }
 
-// The rows of two racks that stand in place of the 40 ft envelope rows: each
-// rack's own stow envelope, and that nothing spans the gap. `s` is the stowed
+// The envelope rows of two racks: each rack's own stow envelope, and that nothing spans the gap. `s` is the stowed
 // model.
 void TwoRackEnvelopeRows(const Layout& layout, const Scene& s,
                          std::vector<CheckRow>* rows) {
@@ -739,22 +729,18 @@ std::vector<CheckRow> FlatRackTransportRows(const Layout& working,
   const Layout layout = InTransit(working);
   std::vector<CheckRow> rows;
   const std::string kind = "transport";
-  const bool two = OnTwoPlatforms(layout);
   const double deck = DeckHeight(layout);
   Scene s;
   std::string error;
   LayoutState stow;
   stow.stowed = true;
-  const flat_rack::Box env = flat_rack::CellEnvelope();
-  const Vec elo = env.centre - env.half_size;
-  const Vec ehi = env.centre + env.half_size;
   if (!Build(layout, stow, paths, &s, &error)) {
     for (const char* item : {"stowed x", "stowed y", "stowed top",
                              "stowed bottom"}) {
       rows.push_back(Row(kind, item, "", 0.0, "m", 0.0, false,
                          "no stowed model: " + error));
     }
-  } else if (two) {
+  } else {
     TwoRackEnvelopeRows(layout, s, &rows);
     // Two things stowed on one platform (src/layout_stowed.h, run 131),
     // where the layout asks for it.
@@ -763,26 +749,6 @@ std::vector<CheckRow> FlatRackTransportRows(const Layout& working,
         rows.push_back(StowedApartRow(layout, *s.model, s.data.get(), s.handles, rack));
       }
     }
-  } else {
-    Worst wx, wy, wtop, wbot;
-    for (int g : CellGeoms(s)) {
-      Vec lo, hi;
-      ExactExtent(*s.model, *s.data, g, &lo, &hi);
-      wx.Take(std::min(ehi.x() - hi.x(), lo.x() - elo.x()), g);
-      wy.Take(std::min(ehi.y() - hi.y(), lo.y() - elo.y()), g);
-      wtop.Take(ehi.z() - hi.z(), g);
-      wbot.Take(lo.z() - elo.z(), g);
-    }
-    auto row = [&](const char* item, const Worst& w, const std::string& what) {
-      const double f = w.geom < 0 ? 0.0 : w.figure;
-      rows.push_back(Row(kind, item, "", f, "m", 0.0, f >= -1e-6,
-                         Fmt("worst %s, %s", GeomName(*s.model, w.geom).c_str(),
-                             what.c_str())));
-    };
-    row("stowed x", wx, Fmt("inside +/-%.3f", ehi.x()));
-    row("stowed y", wy, Fmt("inside +/-%.3f", ehi.y()));
-    row("stowed top", wtop, Fmt("under %.3f", ehi.z()));
-    row("stowed bottom", wbot, Fmt("above %.3f", elo.z()));
   }
   for (const ArmUse& a : layout.arms) {
     if (!a.track) continue;
@@ -802,7 +768,7 @@ std::vector<CheckRow> FlatRackTransportRows(const Layout& working,
       return;
     }
     std::string first;
-    const int missing = NotCarried(boxes, deck, two ? RackFoot(layout, rack) : Foot{}, &first);
+    const int missing = NotCarried(boxes, deck, RackFoot(layout, rack), &first);
     rows.push_back(Row(kind, "on the deck " + thing, "", missing, "boxes", 0.0,
                        missing == 0,
                        missing == 0
@@ -810,7 +776,6 @@ std::vector<CheckRow> FlatRackTransportRows(const Layout& working,
                            : Fmt("%d of %zu not carried, first %s", missing,
                                  boxes.size(), first.c_str())));
   };
-  if (layout.holder.travels_inside) on_deck("holder", layout.holder.boxes, layout.holder.rack);
   for (const ArmUse& a : layout.arms) {
     if (a.track) on_deck("beam " + a.name, {a.track->beam}, a.rack);
   }
@@ -871,27 +836,7 @@ std::vector<CheckRow> FlatRackTransportRows(const Layout& working,
   }
 
   // Mass.
-  if (two) {
-    TwoRackMassRows(layout, &rows);
-    return rows;
-  }
-  double arms = 0.0, tracks = 0.0, tools = 0.0, holder = 0.0, items = 0.0,
-         stocks = 0.0;
-  for (const MassPart& part : TransportMassParts(layout)) {
-    if (part.component == "arms") arms += part.mass_kg;
-    if (part.component == "tracks") tracks += part.mass_kg;
-    if (part.component == "tools") tools += part.mass_kg;
-    if (part.component == "holder") holder = part.mass_kg;
-    if (part.component == "items inside") items += part.mass_kg;
-    if (part.component == "stocks inside") stocks += part.mass_kg;
-  }
-  const double total = arms + tracks + tools + holder + items + stocks;
-  rows.push_back(Row(kind, "mass", "", total, "kg",
-                     flat_rack::kTransitMassLimitKg,
-                     total <= flat_rack::kTransitMassLimitKg,
-                     Fmt("arms %.0f, tracks %.0f, tools %.1f, holder %.0f, "
-                         "items inside %.0f, stocks inside %.0f",
-                         arms, tracks, tools, holder, items, stocks)));
+  TwoRackMassRows(layout, &rows);
   return rows;
 }
 
@@ -906,9 +851,6 @@ std::vector<MassPart> TransportMassParts(const Layout& layout) {
     for (const Tool& t : a.tools) {
       parts.push_back({"tools", a.name + " " + t.name, t.mass_kg, a.rack});
     }
-  }
-  if (layout.holder.travels_inside) {
-    parts.push_back({"holder", "holder", layout.holder.mass_kg, layout.holder.rack});
   }
   for (const Item& i : layout.items) {
     if (i.travels_inside) parts.push_back({"items inside", i.name, i.mass_kg, i.rack});

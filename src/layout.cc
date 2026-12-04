@@ -5,14 +5,13 @@
 // path of the field in the file ("arms[1].track.beam.size[2]"); LoadLayout
 // catches it and writes "<file>: <field>: <what is wrong>" into *error.
 //
-// Which fields the top level has depends on "base", read first: the
-// container's layouts have "container", the flat rack's have "flat_rack",
-// "margins", "ports" and "approaches", and a field of the other base is
-// refused as unknown. Beyond the form, the reader checks what one field says
-// of another: each work entry's arm has its tool, every point of every kind
-// is given to exactly one work entry, a port hands over only things the
-// layout has, and on the flat rack every kind that has points has one
-// approach.
+// "base" is read first and is "rover_lane": src/layout_rover_read.cc reads
+// the rover and the lane and hands the rest here as a layout on two
+// platforms (base "two_flat_racks", a form no file has; ReadOnPlatforms).
+// Beyond the form, the reader checks what one field says of another: each
+// work entry's arm has its tool, every point of every kind is given to
+// exactly one work entry, a port hands over only things the layout has, and
+// every kind that has points has one approach.
 
 #include "src/layout.h"
 
@@ -42,53 +41,31 @@ using Json = nlohmann::json;
 // The member of an object, by key; Fields() has made sure it is there.
 #define FIELD(j, path, key) (j).at(key), Sub(path, key)
 
-Layout ReadLayout(const Json& j) {
+// The layout as src/layout_rover_read.cc hands it over: base
+// "two_flat_racks", the lane as the gap, the rover as the holder and the ways.
+Layout ReadOnPlatforms(const Json& j) {
   const std::string path;
-  if (!j.is_object()) {
-    throw LayoutError("(top)", "expected an object, found " + TypeName(j));
-  }
-  if (!j.contains("base")) throw LayoutError("base", "missing field");
   Layout l;
   l.base = String(FIELD(j, path, "base"));
-  if (l.base == kRoverLaneBase) return ReadRoverLaneLayout(j, &ReadLayout);
-  const bool two_racks = l.base == "two_flat_racks";
-  const bool flat_rack = l.base == "flat_rack" || two_racks;
-  if (l.base == "container") {
+  {
     Fields(j, path,
            {"name", "title", "summary", "small_arms_stand", "base",
-            "container", "tube", "holder", "arms", "pallets", "stocks",
-            "strap_bolts_from", "tube_in", "bay_out", "work", "rail_order", "items"},
-           {"bay_modules"});
-  } else if (flat_rack) {
-    Fields(j, path,
-           {"name", "title", "summary", "small_arms_stand", "base",
-            two_racks ? "two_flat_racks" : "flat_rack", "margins", "ports", "approaches", "tube", "holder",
+            "two_flat_racks", "margins", "ports", "approaches", "tube", "holder",
             "arms", "pallets", "stocks", "strap_bolts_from", "tube_in", "bay_out", "work", "rail_order", "items"},
            {"order", "staging", "retreat_legs", "approach_legs", "path_tries",
             "swage_after_pins", "borrowed_last", "sample_s", "stowed_apart",
             "modules_while_bolting", "bay_modules"});
-  } else {
-    throw LayoutError("base", "is \"container\", \"flat_rack\", "
-                              "\"two_flat_racks\" or \"rover_lane\", not \"" +
-                                  l.base + "\"");
   }
   l.bay_modules = BayModulesOf(j);
   l.name = String(FIELD(j, path, "name"));
   l.title = String(FIELD(j, path, "title"));
   l.summary = String(FIELD(j, path, "summary"));
   l.small_arms_stand = String(FIELD(j, path, "small_arms_stand"));
-  if (l.small_arms_stand != "below" && l.small_arms_stand != "beside" &&
-      l.small_arms_stand != "above") {
+  if (l.small_arms_stand != "below") {
     throw LayoutError("small_arms_stand",
-                      "is \"below\", \"beside\" or \"above\", not \"" +
-                          l.small_arms_stand + "\"");
+                      "is \"below\", not \"" + l.small_arms_stand + "\"");
   }
-  if (flat_rack) {
-    if (!two_racks) l.flat_rack = ReadFlatRack(FIELD(j, path, "flat_rack"));
-    l.margins = ReadMargins(FIELD(j, path, "margins"));
-  } else {
-    l.container = ReadContainer(FIELD(j, path, "container"));
-  }
+  l.margins = ReadMargins(FIELD(j, path, "margins"));
   l.tube = ReadTube(FIELD(j, path, "tube"));
   l.holder = ReadHolder(FIELD(j, path, "holder"));
   const Json& arms = j.at("arms");
@@ -118,18 +95,11 @@ Layout ReadLayout(const Json& j) {
   for (size_t i = 0; i < pallets.size(); ++i) {
     l.pallets.push_back(ReadPallet(pallets[i], At("pallets", i)));
   }
-  if (flat_rack) {
-    if (!l.holder.travels_inside) {
-      throw LayoutError("holder.travels_inside",
-                        "on the flat rack the holder travels with the cell and "
-                        "stands on the deck");
-    }
-    for (size_t i = 0; i < l.pallets.size(); ++i) {
-      if (!l.pallets[i].outside) {
-        throw LayoutError(At("pallets", i) + ".outside",
-                          "on the flat rack a pallet stands at a port, outside "
-                          "the base");
-      }
+  for (size_t i = 0; i < l.pallets.size(); ++i) {
+    if (!l.pallets[i].outside) {
+      throw LayoutError(At("pallets", i) + ".outside",
+                        "on the flat rack a pallet stands at a port, outside "
+                        "the base");
     }
   }
   const Json& stocks = j.at("stocks");
@@ -195,7 +165,6 @@ Layout ReadLayout(const Json& j) {
     l.items.push_back(ReadItem(items[i], At("items", i)));
   }
   Unique(l.items, "items", "item");
-  if (!flat_rack) return l;
 
   for (const std::string rp : {"retreat_legs", "approach_legs"}) {  // src/layout.h
     if (!j.contains(rp)) continue;
@@ -315,6 +284,18 @@ Layout ReadLayout(const Json& j) {
   }
   ReadRacksAndStages(j, &l);
   return l;
+}
+
+Layout ReadLayout(const Json& j) {
+  if (!j.is_object()) {
+    throw LayoutError("(top)", "expected an object, found " + TypeName(j));
+  }
+  if (!j.contains("base")) throw LayoutError("base", "missing field");
+  const std::string base = String(j.at("base"), "base");
+  if (base != kRoverLaneBase) {
+    throw LayoutError("base", "is \"rover_lane\", not \"" + base + "\"");
+  }
+  return ReadRoverLaneLayout(j, &ReadOnPlatforms);
 }
 
 #undef FIELD

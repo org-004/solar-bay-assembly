@@ -1096,7 +1096,14 @@ TEST(LayoutForm, RefusalsOfTheWiderForm) {
     nlohmann::json j = good;
     j["base"] = "raft";
     const std::string e = LoadBroken(j, name, "unknown_base");
-    EXPECT_TRUE(has(e, "\"flat_rack\", \"two_flat_racks\" or \"rover_lane\"")) << e;
+    EXPECT_TRUE(has(e, "base: is \"rover_lane\", not \"raft\"")) << e;
+  }
+  // The retired cells' bases are bases no more.
+  for (const char* base : {"container", "flat_rack", "two_flat_racks"}) {
+    nlohmann::json j = good;
+    j["base"] = base;
+    const std::string e = LoadBroken(j, name, std::string("retired_base_") + base);
+    EXPECT_TRUE(has(e, std::string("base: is \"rover_lane\", not \"") + base + "\"")) << e;
   }
   {
     nlohmann::json j = good;

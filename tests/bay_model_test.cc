@@ -5,8 +5,9 @@
 //   - the options: fewer rails or fewer modules give a model that MuJoCo
 //     loads, with the bodies and the sites the options promise, and the
 //     tube's sites stay whatever is on it;
-//   - the default place of the bay's frame is where the container's -X side
-//     is (a record of run 011; a layout places its own bay);
+//   - the default place of the bay's frame is x = -1.219 m, half a
+//     container's outside width (a record of run 011; a layout places its
+//     own bay);
 //   - the pieces: a module and a rail under names of their own load, with
 //     geoms named after the body and without sites.
 //
@@ -27,7 +28,6 @@
 
 #include "src/bay_hardware.h"
 #include "src/bay_model.h"
-#include "src/container.h"
 #include "src/mj_handles.h"
 
 namespace {
@@ -203,7 +203,7 @@ TEST(BayModelTest, FramePositionIsWrittenAsGiven) {
 
 TEST(BayModelTest, DefaultFrameIsInThePlaneOfTheContainersSide) {
   const bay::BayModelOptions options;
-  EXPECT_NEAR(options.frame_pos[0], -cell::container::kWidth / 2.0, 1e-9);
+  EXPECT_NEAR(options.frame_pos[0], -2.438 / 2.0, 1e-9);  // ISO 668's width.
   EXPECT_NEAR(options.frame_pos[1], -bay::kSectionLength / 2.0, 1e-9);
 }
 

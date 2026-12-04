@@ -74,8 +74,6 @@ void Unique(const std::vector<T>& items, const std::string& path,
 }
 
 // The readers of the parts of src/layout_parts.h, each of one object.
-ContainerState ReadContainer(const nlohmann::json& j, const std::string& path);
-FlatRackState ReadFlatRack(const nlohmann::json& j, const std::string& path);
 Margins ReadMargins(const nlohmann::json& j, const std::string& path);
 Port ReadPort(const nlohmann::json& j, const std::string& path);
 Approach ReadApproach(const nlohmann::json& j, const std::string& path);

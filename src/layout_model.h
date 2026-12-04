@@ -1,16 +1,13 @@
 // A layout as a MuJoCo model.
 //
 // BuildLayoutXml writes the model of a layout in a given state: the
-// layout's base (models/container.xml, body "container_frame", for base
-// "container"; models/flat_rack.xml, body "flat_rack_frame", for base
-// "flat_rack"; body "two_flat_racks_frame" for base "two_flat_racks", both 20 ft
+// layout's base (body "two_flat_racks_frame", both 20 ft
 // racks of src/flat_rack.h drawn into the model itself, rack "b" at its place
 // moved by two_flat_racks.b_shift, with no part file), the bay as far as it is built (src/bay_model.h, placed where
 // the layout's "tube" says), the holder's boxes, every arm from its public
 // description with its track, its tools and what it holds as simple shapes
-// (on the flat rack a rail an arm holds has its strap hanging open, the rails
-// on the tube have theirs closed; on the container the held rail is as run
-// 011 drew it, strap closed, so that its record stays as it was), every pallet place with the modules still on it, the
+// (a rail an arm holds has its strap hanging open, the rails
+// on the tube have theirs closed), every pallet place with the modules still on it, the
 // stocks, the other items and the ports' sites. LoadLayoutModel compiles it. The viewer
 // (//:viewer_layout), the test of the model and the layout checker all use
 // this one builder, so what is checked is what is looked at.
@@ -81,7 +78,7 @@
 // the model leaves MuJoCo's defaults from models/common.xml.
 //
 // The model needs files beside the layout: models/common.xml,
-// models/container.xml or models/flat_rack.xml, the KUKA arms' model files with
+// the KUKA arms' model files with
 // their meshes as each names them, and MuJoCo Menagerie's ur10e.xml with its assets. ModelPaths says where they
 // are; FromEnvironment reads MODELS_DIR and UR10E_XML, which the Bazel
 // targets set.
@@ -176,10 +173,9 @@ struct ArmHandle {
   std::map<std::string, std::vector<int>> tool_geoms;
   std::map<std::string, std::vector<int>> waiting_tool_geoms;
   // The geoms of what it can hold, by part ("module", "rail"), fixed to the
-  // working point of the tool that holds that part. On the flat rack a held
+  // working point of the tool that holds that part. A held
   // rail has its strap open (geoms ..._held_rail_strap_open_neg and _pos,
-  // src/bay_model.h); the rails on the tube have theirs closed, and so has a
-  // held rail in the five layouts on the container.
+  // src/bay_model.h); the rails on the tube have theirs closed.
   std::map<std::string, std::vector<int>> held_geoms;
   std::vector<int> link_geoms;      // The arm's own collision geoms, base included.
   std::vector<int> carriage_geoms;  // Moves along the track.
@@ -190,8 +186,8 @@ struct ArmHandle {
 // state has none of the thing.
 struct LayoutHandles {
   std::vector<ArmHandle> arms;  // In the layout's order.
-  std::string base_body;         // "container_frame" or "flat_rack_frame".
-  std::vector<int> base_geoms;   // The base's members, whichever base.
+  std::string base_body;         // "two_flat_racks_frame".
+  std::vector<int> base_geoms;   // Both platforms' members.
   std::vector<int> holder_geoms;
   std::vector<int> tube_geoms;
   std::vector<std::vector<int>> rail_geoms;           // [rail], strap included.
