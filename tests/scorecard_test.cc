@@ -244,7 +244,8 @@ TEST(Scorecard, TheOperationsAreOneBays) {
       if (c.kind == "tube_in" || c.kind == "clamp" || c.kind == "unclamp") {
         EXPECT_EQ(c.count, 1 + transfers) << name << " " << c.kind;
       }
-      if (c.kind == "locate") EXPECT_EQ(c.count, 36) << name;
+      // Four a module: 36 in a bay of nine ("bay_modules", run 141).
+      if (c.kind == "locate") EXPECT_EQ(c.count, PointCount(in->layout, "locate")) << name;
     }
   }
 }
