@@ -93,7 +93,7 @@ TEST(Placement, BaselineAtZeroErrorsCounts) {
   for (int i : {0, 1, 2, 3, 5, 6, 8}) EXPECT_GT(p.phase_s[i], 0.0) << "P" << i + 1;
   EXPECT_NEAR(p.phase_s[8], PlacementController::ReleaseSeconds(), 1e-9);
   EXPECT_GT(p.seconds, 2.0);
-  EXPECT_LT(p.seconds, 9.0);  // task 146: 7.29 s
+  EXPECT_LT(p.seconds, 9.0);  // task 146: 7.46 s
   // Forces: the joint's axial limit, each cradle's 3 kN, the drive's 2.5 kN.
   EXPECT_LE(p.peak_axial_n, kInsertForce);
   for (int k = 0; k < 4; ++k) EXPECT_LE(p.peak_force[k], 3000.0) << "cradle axis " << k;
