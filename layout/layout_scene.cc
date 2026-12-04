@@ -576,15 +576,20 @@ Nearest Measure(const mjModel& m, mjData* d,
                 const std::vector<MovingGeom>& moving,
                 const std::vector<Obstacle>& obstacles, std::vector<Pair>& pairs,
                 const std::vector<Pair>& near, double far) {
-  std::sort(pairs.begin(), pairs.end(), [](const Pair& a, const Pair& b) {
-    if (a.gap != b.gap) return a.gap < b.gap;
-    if (a.i != b.i) return a.i < b.i;
-    return a.j < b.j;
-  });
+  // The pairs in order of (gap, i, j), a strict order: popped from a heap,
+  // the order a sort gives, without sorting the pairs never measured.
+  auto after = [](const Pair& a, const Pair& b) {
+    if (a.gap != b.gap) return a.gap > b.gap;
+    if (a.i != b.i) return a.i > b.i;
+    return a.j > b.j;
+  };
+  std::make_heap(pairs.begin(), pairs.end(), after);
   Nearest best;
   best.distance = far;
-  for (const Pair& p : pairs) {
-    if (p.gap >= best.distance) break;
+  for (auto end = pairs.end(); end != pairs.begin(); --end) {
+    if (pairs.front().gap >= best.distance) break;  // The least left.
+    std::pop_heap(pairs.begin(), end, after);
+    const Pair& p = *(end - 1);
     const int g = moving[p.i].geom;
     const int h = obstacles[p.j].geom;
     const double dist = mj_geomDistance(&m, d, g, h, best.distance, nullptr);
