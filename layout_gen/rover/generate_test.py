@@ -31,7 +31,7 @@ ANSWERED = ["rv_%03d" % i for i in range(11)]  # 2 anchors and 9 loose (run 133'
 # Sets whose moves are all shown but which need more than restatements: the
 # generator builds them and full-checks the combination before writing (run 150).
 COMBINED = ["rv_011", "rv_015", "rv_019",
-            "rv_012", "rv_013", "rv_025", "rv_027",  # run 156 (rv_025 over its cap: refused)
+            "rv_012", "rv_013", "rv_025", "rv_027",  # run 156 (rv_025 answered by run 167's split)
             "rv_014", "rv_016", "rv_018", "rv_029"]  # run 164 (rv_029 over its cap: refused)
 FAILURES = []
 
