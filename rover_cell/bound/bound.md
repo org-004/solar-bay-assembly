@@ -32,6 +32,7 @@ python3 -I rover_cell/bound/layout_terms.py rover_cell/bound/rover_cell_v1.json 
 | `rover_cell_v2_ma2.json` | v2 with a second module arm (run 125, `layouts/rover_cell_v2_ma2.json`, not planned): v2's KR 210 sets the rails (group `rail_arm`), a second KR 210 on platform a sets the modules (group `module_arm`); v2's values otherwise, its stages and moves from `layout_terms.py` with v2's plan for `transfer_s`. |
 | `rover_cell_v3.json` | v2's file with v3's legs (run 118: approach and retreat legs at 0.5 m/s and 3.0 m/s^2) and plan; stages and moves from `layout_terms.py`. |
 | `rover_cell_v4.json` | v2_ma2's file with v3's legs (run 130: rails by one KR 210, modules by the other, approach and retreat legs at 0.5 m/s and 3.0 m/s^2) and v4's plan; stages and moves from `layout_terms.py`. |
+| `rover_cell_v4_m8.json`, `rover_cell_v4_m10.json` | v4's file for v4 with a bay of 8 and of 10 modules (run 141, `tools/r1_141/mk_bounds.py`): the bay's counts, `pins_per_magazine` (two takes a bay) and the stages from the variant layouts; everything else v4's (the variants are not planned). 216.217 s and 253.528 s, binding `stages` (the third stage's pin arms' window 43.521 and 80.832 s against v4's 62.177). |
 | `v25_gap.py` | Splits v25's committed plan (or the plan named) into the bound's categories (standard library only). |
 
 ## The bay and its precedence graph

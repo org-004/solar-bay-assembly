@@ -958,7 +958,9 @@ state follow it. A portal too short for a bay of nine is still refused when the 
 one that takes nine but not the layout's longer bay is the failing row "frame beyond the bay".
 The rows of a layout without the field are as before. `rover_cell_v4_m8` and
 `rover_cell_v4_m10` (`tools/r1_141/mk_variants.py`) are the chosen layout at 8 and 10 modules;
-they are not versions. `print_bay`, `gen_bay`, `models/bay.xml` and the field-placement model
+they are not versions. A layout that gives an arm's `stops` one value a point must give one for
+each of the count's points: lists of `points`, `stops`, `order.modules` and the stages are the
+layout's own and are not stretched or cut for it. `print_bay`, `gen_bay`, `models/bay.xml` and the field-placement model
 stay at nine.
 
 ## The form for two racks and for stages

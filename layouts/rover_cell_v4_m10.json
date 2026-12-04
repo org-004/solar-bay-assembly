@@ -260,7 +260,8 @@
           1.118,
           -0.026,
           1.118,
-          2.0
+          2.0,
+          2.37
         ]
       },
       "wait_joints_deg": [
@@ -823,7 +824,8 @@
           0.546,
           -0.598,
           0.546,
-          1.69
+          1.69,
+          2.37
         ],
         "module_take": [
           -2.37
@@ -1018,7 +1020,7 @@
       "kind": "locate",
       "arm": "pin_arm_a",
       "tool": "pin_tool",
-      "points": "0-7,12-19,24-27,36-39",
+      "points": "0-7,12-19,24-27",
       "process_s": 3.0,
       "note": "Tip up, once round the slot at most, nose in, nose out.",
       "basis": "ours"
@@ -1027,7 +1029,7 @@
       "kind": "locate",
       "arm": "pin_arm_b",
       "tool": "pin_tool",
-      "points": "8-11,20-23,28-35",
+      "points": "8-11,20-23,28-39",
       "process_s": 3.0,
       "note": "Tip up, once round the slot at most, nose in, nose out.",
       "basis": "ours"
@@ -1036,7 +1038,7 @@
       "kind": "pin",
       "arm": "pin_arm_a",
       "tool": "pin_tool",
-      "points": "0-7,12-19,24-27,36-39",
+      "points": "0-7,12-19,24-27",
       "process_s": 2.0,
       "note": "The finger puts the pin in from above.",
       "basis": "ours"
@@ -1045,7 +1047,7 @@
       "kind": "pin",
       "arm": "pin_arm_b",
       "tool": "pin_tool",
-      "points": "8-11,20-23,28-35",
+      "points": "8-11,20-23,28-39",
       "process_s": 2.0,
       "note": "The finger puts the pin in from above.",
       "basis": "ours"
@@ -1054,7 +1056,7 @@
       "kind": "swage",
       "arm": "pin_arm_a",
       "tool": "pin_tool",
-      "points": "0-5,12-17,24-29,36-39",
+      "points": "0-5,12-17,24-29",
       "process_s": 3.0,
       "note": "Collar on, swaged; the swages of modules 1 and 4 on rail 1 and 4 and of module 7 on rail 7 (run 118).",
       "basis": "ours"
@@ -1063,7 +1065,7 @@
       "kind": "swage",
       "arm": "pin_arm_b",
       "tool": "pin_tool",
-      "points": "6-11,18-23,30-35",
+      "points": "6-11,18-23,30-39",
       "process_s": 3.0,
       "note": "Collar on, swaged; with the swages of modules 1 and 4 on rails 2 and 5 (run 118).",
       "basis": "ours"
@@ -1103,7 +1105,7 @@
     ],
     "modules_start": "after_their_rails",
     "pin_tools": "just_in_time",
-    "note": "rover_cell_v4's order (run 032's reasoning) for a bay of 10 modules (run 141): module 9 is pin_arm_a's second module of the third stage and is set last, after 7, 8 and 6.",
+    "note": "rover_cell_v4's order (run 032's reasoning) for a bay of 10 modules (run 141): module 9 is pin_arm_b's third module of the third stage and is set last, after 7, 8 and 6.",
     "basis": "ours"
   },
   "items": [

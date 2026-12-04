@@ -361,6 +361,19 @@ void TestV4() {
   Check(r.stages.size() == 3, "v4: three stages");
 }
 
+void TestV4ModuleCounts() {
+  // Run 141: v4 with a bay of 8 and of 10 modules (layouts/rover_cell_v4_m8.json, _m10.json):
+  // the third stage has one module fewer or more, and so does the pin arms' window there.
+  const bound::Result v4 = bound::Compute(bound::ReadParams("rover_cell/bound/rover_cell_v4.json"));
+  const bound::Result m8 = bound::Compute(bound::ReadParams("rover_cell/bound/rover_cell_v4_m8.json"));
+  const bound::Result m10 = bound::Compute(bound::ReadParams("rover_cell/bound/rover_cell_v4_m10.json"));
+  Near(m8.bound_s, 216.217, "v4_m8: the bound");
+  Near(m10.bound_s, 253.528, "v4_m10: the bound");
+  Check(m8.bound_s < v4.bound_s && v4.bound_s < m10.bound_s, "v4: the bound grows with the modules");
+  Check(m8.binding == "stages" && m10.binding == "stages", "v4_m8, v4_m10: binding is stages");
+  Check(m8.stages.size() == 3 && m10.stages.size() == 3, "v4_m8, v4_m10: three stages");
+}
+
 void TestV25() {
   const bound::Params p = bound::ReadParams("rover_cell/bound/v25.json");
   const bound::Result r = bound::Compute(p);
@@ -419,6 +432,7 @@ int main() {
   TestV3();
   TestPinLevers();
   TestV4();
+  TestV4ModuleCounts();
   TestRefusals();
   if (failures == 0) std::printf("bound_test: ok\n");
   return failures == 0 ? 0 : 1;

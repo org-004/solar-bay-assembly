@@ -9,8 +9,11 @@ offsets. The part that changes is the last stage's:
   m8:  stage 3 rails 7-8, modules 6-7; module 8 and rail 9 are gone, so
        pin_arm_b's last module is 7 (holes 28-31) and the order drops 8.
   m10: stage 3 rails 7-10, modules 6-9; module 9 (holes 36-39) goes to
-       pin_arm_a, which has one module (6) there against pin_arm_b's two
-       (7, 8), and is set last.
+       pin_arm_b, whose track is on the +Y side where module 9 lies, and is
+       set last.
+The arms' stops (a track position for each point of a kind) follow: m8
+drops the last rail's and the last module's; m10 gives rail 10 and module 9
+the track's +Y end (2.37 m), the farthest the rail arm and module_arm_a go.
   python3 -I tools/r1_141/mk_variants.py   (the committed files)
 """
 import json
@@ -47,13 +50,23 @@ def variant(n):
                ("swage", "pin_arm_b"): "6-11,18-23,30-31"}
     else:
         L["order"]["modules"] = [0, 1, 2, 3, 4, 5, 7, 8, 6, 9]
-        pts = {("locate", "pin_arm_a"): "0-7,12-19,24-27,36-39",
-               ("pin", "pin_arm_a"): "0-7,12-19,24-27,36-39",
-               ("swage", "pin_arm_a"): "0-5,12-17,24-29,36-39"}
+        pts = {("locate", "pin_arm_b"): "8-11,20-23,28-39",
+               ("pin", "pin_arm_b"): "8-11,20-23,28-39",
+               ("swage", "pin_arm_b"): "6-11,18-23,30-39"}
+    for arm in L["arms"]:
+        for kind in ("rail_set", "module_set"):
+            stops = arm.get("stops", {}).get(kind)
+            if stops is None or len(stops) == 1:
+                continue
+            assert len(stops) == (10 if kind == "rail_set" else 9)
+            if n == 8:
+                del stops[-1]
+            else:
+                stops.append(arm["track"]["hi"])
     L["order"]["note"] = (
         "rover_cell_v4's order (run 032's reasoning) for a bay of %d modules (run 141): %s" %
         (n, "module 8 is gone, so the third stage sets 7 and then 6." if n == 8 else
-         "module 9 is pin_arm_a's second module of the third stage and is set last, after 7, 8 and 6."))
+         "module 9 is pin_arm_b's third module of the third stage and is set last, after 7, 8 and 6."))
     for w in L["work"]:
         key = (w["kind"], w["arm"])
         if key in pts:

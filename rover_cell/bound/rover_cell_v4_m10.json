@@ -1,9 +1,9 @@
 {
   "name": "rover_cell_v4_m10",
-  "about": "rover_cell_v4_m10 (run 141): rover_cell_v4's file (run 130) for the variant layout layouts/rover_cell_v4_m10.json, v4 with a bay of 10 modules (bay_modules), its third stage rails 7-10 and modules 6-9. The bay's counts and pins_per_magazine are the variant's, the stages and moves layout_terms.py's from the variant layout (transfer_s from v4's plan: the variant keeps v4's stage offsets); every other value is v4's, since the variant is not planned (tools/r1_141/mk_bounds.py). 'reference_cycle_s' is v4's planned figure at nine modules, not the variant's.",
+  "about": "rover_cell_v4_m10 (run 141): rover_cell_v4's file (run 130) for the variant layout layouts/rover_cell_v4_m10.json, v4 with a bay of 10 modules (bay_modules), its third stage rails 7-10 and modules 6-9. The bay's counts and pins_per_magazine are the variant's, the stages and moves layout_terms.py's from the variant layout (transfer_s from v4's plan: the variant keeps v4's stage offsets); every other value is v4's, the exchange and the time model from v4's plan, whose rover moves the variant keeps (tools/r1_141/mk_bounds.py).",
   "reference_cycle_s": {
     "value": 536.721668,
-    "basis": "scores/rover_cell_v4.json cycle_s: v4 at nine modules (run 130); the variant is not planned"
+    "basis": "scores/rover_cell_v4.json cycle_s: v4 at nine modules (run 130); the 10-module variant fails its check and is not planned"
   },
   "bay": {
     "bays": {
