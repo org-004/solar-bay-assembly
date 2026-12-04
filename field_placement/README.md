@@ -41,4 +41,4 @@ from any other.
 
 `bazel run --config=opt //field_placement:placement_sweep -- --sweep 200 [--tyre-k 150|300|500]` (task 146: about 26 s of one core per draw on the axial chain, about 2 s with `--lumped`; four threads by default)
 
-`docs/img/bay_placement.gif`: the baseline in a side view.
+`docs/img/bay_placement_rover.gif`: task 146's baseline on the rover at 300 kN/m in a side view (`placement_sweep --baseline --frames F`, then `python3 tools/plots/placement_gif.py F docs/img/bay_placement_rover.gif`; needs python3-matplotlib). `docs/img/bay_placement.gif`: run 127's on the straddle portal (superseded).
