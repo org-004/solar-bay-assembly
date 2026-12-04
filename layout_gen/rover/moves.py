@@ -203,6 +203,12 @@ RAIL_9_STOP = 2.18
 # retreat 0.15 in v2: each not reached at its far end) and the module_set
 # legs 0.08 m (0.10 m: 0.14 mm short at 95 mm), the module_set stops as in v2.
 # The other arms and the pin lane go down with the tube.
+# The module pallet beyond platform b's end stands PALLET_IN_M nearer it when
+# the lane widens (run 150; its port zone stays): with lane 4.0 m, a 10 deg
+# joint margin and platform b misaligned 50 mm away from it, modules 34 and
+# 35 (the pallet's far end) were taken at the joint margin (gap rows; +0.02
+# and +0.045 m not enough).
+PALLET_IN_M = 0.07
 WIDE_LANE_M = 4.2
 WIDE_LANE_TUBE_Z = 1.6
 WIDE_LANE_LEGS_M = {"rail_set": 0.10, "module_set": 0.08}
@@ -270,6 +276,10 @@ def lane_wider(cs, lay):
     for r in lay["approaches"]:
         if r["kind"] == "module_set":
             r["approach_m"] = min(r["approach_m"], MODULE_SET_APPROACH_M)
+    half = 6.058 / 2.0
+    for p in lay["pallets"]:
+        if p["pos"][0] > 0 and abs(p["pos"][1]) > half:
+            p["pos"][1] -= PALLET_IN_M if p["pos"][1] > 0 else -PALLET_IN_M
     if wide:
         lower_tube(lay, WIDE_LANE_TUBE_Z - lay["tube"]["axis_z"], keep=("module_arm",))
         for r in lay["approaches"]:
@@ -539,6 +549,12 @@ def bays_port(cs, lay):
             q["shares_zone_with"] = "bays_out"
 
 
+# The pallet at +Y stands 20 mm nearer platform b than v2's place mirrored
+# (run 150): with lane 4.0 m, a 10 deg joint margin, platform b 50 mm in and
+# 25 mm toward -Y (a gap row), module 35's take ran out of joint margin.
+MODULES_PLUS_Y_IN = 0.02
+
+
 def modules_port(cs, lay):
     """The module pallet beyond platform b's +Y end, v2's -Y place mirrored:
     the pallet turned to face the cell (the module_take retreat is in the
@@ -548,7 +564,7 @@ def modules_port(cs, lay):
     if side != "+Y" or cs["ports"]["rails"] == "+Y":
         raise ValueError("modules_port: only +Y, with the rail rack elsewhere, is built")
     for t in lay["pallets"]:
-        t["pos"][1] = abs(t["pos"][1])
+        t["pos"][1] = abs(t["pos"][1]) - MODULES_PLUS_Y_IN
         t["yaw_deg"] = 0.0
     for a in lay["approaches"]:
         if a["kind"] == "module_take":
@@ -565,13 +581,37 @@ def modules_port(cs, lay):
 
 def no_kr10(cs, lay):
     """The KR 10 bolt arm made a UR10e, where the set allows one: same base,
-    beam, tool, poses (a KR 20 there was not found: its link 3 meets the
-    C-arms, the legs or pin arm b in four variants)."""
+    beam, tool, poses; else a KR 20 (no_kr10_kr20)."""
     if "ur10e" not in cs["arms"]["models"]:
-        raise ValueError("no_kr10: only a UR10e bolt arm is built; the set has no ur10e")
+        no_kr10_kr20(cs, lay)
+        return
     for a in lay["arms"]:
         if a["model"] == "kr10_r1100_2":
             a["model"] = "ur10e"
+
+
+KR20_BOLT_ARM_Z = 0.35  # v2's KR 10 base at 0.85
+
+
+def no_kr10_kr20(cs, lay):
+    """The KR 10 bolt arm made a KR 20 (run 150), its base 0.50 m lower on a
+    beam 0.30 m tall, same place, track, tool and poses. At v2's height its
+    link 3 met the rover's C-arms in every sweep (-294 mm, 137); 0.5 m lower
+    the folded arm passes under them. In transit it stands where v2's bolt
+    arm stood, on platform b's deck beyond the module arm's beam, folded in
+    its own y-z plane (stowed things are not checked against each other:
+    generate_test.py holds its distance to the module arm's beam)."""
+    if "kr20_r1810_2" not in cs["arms"]["models"]:
+        raise ValueError("no_kr10: the set allows neither a UR10e nor a KR 20")
+    for a in lay["arms"]:
+        if a["model"] == "kr10_r1100_2":
+            a["model"] = "kr20_r1810_2"
+            a["base_pos"][2] = KR20_BOLT_ARM_Z
+            beam = a["track"]["beam"]
+            top = KR20_BOLT_ARM_Z + a["track"]["carriage"]["pos"][2] - a["track"]["carriage"]["size"][2] / 2.0
+            beam["size"][2] = round(top, 6)
+            beam["pos"][2] = round(top / 2.0, 6)
+            a["does"] = a["does"].replace("on a raised beam", "on a low beam (a KR 20, run 150)")
 
 
 # ---------------------------------------------------------------- which, in order
@@ -600,6 +640,8 @@ def needed(cs, lay):
     for model, key in (("kr20_r1810_2", "no_kr20"), ("kr10_r1100_2", "no_kr10"),
                        ("ur10e", "no_ur10e")):
         if model in c["models"] and model not in models:
+            if key == "no_kr10" and "ur10e" not in models:
+                key = "no_kr10 kr20"
             need.append(key)
     if cs["arms"]["max_arms"] < c["max_arms"]:
         need.append("fewer_arms")
@@ -643,6 +685,7 @@ MOVES = {
     "joint_margin_more": joint_margin_more,
     "no_kr20": _not_built("no_kr20"),
     "no_kr10": no_kr10,
+    "no_kr10 kr20": no_kr10_kr20,
     "no_ur10e": _not_built("no_ur10e"),
     "fewer_arms": _not_built("fewer_arms"),
     "tube_height": tube_height,

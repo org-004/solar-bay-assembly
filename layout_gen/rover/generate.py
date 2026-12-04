@@ -63,6 +63,7 @@ SHOWN = [
     "rails_port -Y",
     "tubes_port -Y",
     "pins_port -Y",
+    "no_kr10 kr20",
     "tube_height",
     "no_kr10",
     "rails_port +X",

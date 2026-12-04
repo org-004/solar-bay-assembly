@@ -30,7 +30,7 @@ SETS = sorted(glob.glob(os.path.join(HERE, "..", "bench", "sets_1", "rv_*.json")
 ANSWERED = ["rv_%03d" % i for i in range(11)]  # 2 anchors and 9 loose (run 133's survey)
 # Sets whose moves are all shown but which need more than restatements: the
 # generator builds them and full-checks the combination before writing (run 150).
-COMBINED = ["rv_011", "rv_019"]
+COMBINED = ["rv_011", "rv_015", "rv_019"]
 FAILURES = []
 
 
@@ -173,6 +173,23 @@ def test_lane_and_tube():
                   "rv_011: %s's beam stows 50 mm or more clear of the nests" % a["name"])
 
 
+def test_kr20_bolt_arm():
+    """Run 150: a set without a KR 10 or a UR10e gets a KR 20 bolt arm, its
+    base 0.5 m lower, its carriage on its beam."""
+    lay = shown(changed(arms__models=["kr210_r2700_2", "kr20_r1810_2"]), "no_kr10 kr20")
+    bolt = [a for a in lay.get("arms", []) if a["name"] == "bolt_arm"]
+    check(bolt and bolt[0]["model"] == "kr20_r1810_2", "kr20: the bolt arm a KR 20")
+    if bolt:
+        b = bolt[0]
+        car = b["track"]["carriage"]
+        beam_top = b["track"]["beam"]["pos"][2] + b["track"]["beam"]["size"][2] / 2.0
+        check(abs(b["base_pos"][2] + car["pos"][2] - car["size"][2] / 2.0 - beam_top) < 1e-9,
+              "kr20: the carriage on the beam's top")
+        check(b["base_pos"][2] == moves.KR20_BOLT_ARM_Z, "kr20: the base at 0.35 m")
+    _, _, _, missing = generate.build(changed(arms__models=["kr210_r2700_2"]))
+    check(any(m.startswith("no_kr10") for m in missing), "no KR 10, UR10e or KR 20: not built")
+
+
 def test_combination_is_checked():
     """A set needing more than restatements gets a layout only when the full
     check of the whole combination passes; the sidecar counts the call."""
@@ -211,6 +228,7 @@ def main():
     test_answered()
     test_moves()
     test_lane_and_tube()
+    test_kr20_bolt_arm()
     test_combination_is_checked()
     test_cli()
     for f in FAILURES:
