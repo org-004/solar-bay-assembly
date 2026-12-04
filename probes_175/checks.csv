@@ -1,0 +1,87 @@
+kind,seed,id,tier,cap_s,moves,rows,failing,failing_groups,bay_time_s,over_cap,wall_s
+full,175014,rh_009,tight,480.0,lane_wider 4.0 ; clearance_more ; joint_margin_more ; rails_port +X ; no_kr20,1001,19,clearance pin_arm_a: 3; gap : 8; rover : 8,465.5804800717806,0,485.1
+full,175063,rh_003,nominal,,clearance_more ; joint_margin_more ; modules_port +Y ; rails_port -Y ; pins_port -Y deck,1001,0,,492.3809920435265,0,33.2
+full,175076,rh_000,loose,,,1015,0,,472.68251679715945,0,335.6
+full,175053,rh_008,tight,,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; bays_port +Y ; rails_port +X ; pins_port -X ; no_kr20,1001,34,reach pin_arm_a: 1; reach pin_arm_b: 1; clearance pin_arm_a: 1; clearance pin_arm_b: 1; time : 2; time module_arm: 2; time pin_arm_a: 2; time pin_arm_b: 2; time bolt_arm: 2; approach pin_arm_a: 2; approach pin_arm_b: 2; gap : 8; rover : 8,473.86638885210465,0,36.0
+full,175087,rh_006,nominal,,lane_wider 4.0 ; joint_margin_more ; no_kr10 ; tube_height ; rails_port +X ; pins_port -Y deck,1001,0,,467.06712785457046,0,318.9
+full,175050,rh_001,loose,,,1015,0,,472.68251679715945,0,335.8
+full,175099,rh_007,tight,480.0,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; modules_port +X 4.0 ; mirror_x,1002,2,rover : 2,529.8475050933473,1,40.2
+full,175052,rh_005,nominal,,misalign_more ; clearance_more ; joint_margin_more ; tube_height ; tubes_port -Y ; modules_port +X ; pins_port -X,1001,0,,467.11160131691344,0,322.7
+full,175066,rh_000,loose,,,1015,0,,472.68251679715945,0,332.2
+full,175060,rh_009,tight,480.0,lane_wider 4.0 ; clearance_more ; joint_margin_more ; modules_port +X 4.0 ; pins_port -X ; mirror_x,1002,0,,538.3044302919726,1,34.7
+full,175031,rh_003,nominal,,misalign_more ; tube_height ; modules_port +Y ; rails_port +X ; no_kr20 ; mirror_x,1002,0,,508.1426511238235,0,502.1
+full,175014,rh_008,tight,,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; tube_height ; tubes_port -Y ; bays_port +Y ; pins_port -X ; fewer_arms,984,1,rover : 1,621.8196267799299,0,482.9
+full,175054,rh_006,nominal,,misalign_more ; clearance_more ; joint_margin_more ; bays_port +Y ; modules_port +X ; rails_port -Y ; pins_port -X ; mirror_x,1002,2,rover : 2,517.8322021395306,0,258.8
+full,175013,rh_009,tight,,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; tube_height ; tubes_port -Y ; bays_port +Y ; modules_port +Y ; rails_port +Y deck ; pins_port -X ; no_kr20 ; mirror_x,1002,35,transport : 3; reach pin_arm_a: 1; reach pin_arm_b: 1; clearance pin_arm_a: 1; clearance pin_arm_b: 1; time : 2; time module_arm: 2; time pin_arm_a: 2; time pin_arm_b: 2; approach pin_arm_a: 2; approach pin_arm_b: 2; gap : 8; rover : 8,523.4826138651082,0,490.8
+full,175042,rh_003,nominal,,lane_wider 4.0 ; joint_margin_more ; tubes_port -Y ; bays_port +Y ; modules_port +X 4.0 ; pins_port -X ; mirror_x,1002,0,,521.7201549699824,0,158.5
+time,175001,rh_007,tight,480.0,lane_wider 4.2 ; clearance_more ; joint_margin_more ; no_kr10 ; bays_port +Y ; modules_port +Y ; rails_port -Y ; pins_port -Y ; no_kr20,,,,476.2,0,16.5
+time,175001,rh_009,tight,480.0,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; no_kr10 ; tube_height ; tubes_port -Y ; modules_port +X 4.0 ; rails_port +X beside modules ; pins_port -Y deck ; no_kr20 ; fewer_arms,,,,596.8,1,2.2
+time,175004,rh_008,tight,480.0,lane_wider 4.2 ; clearance_more ; joint_margin_more ; tube_height ; tubes_port -Y ; bays_port +Y ; rails_port -Y deck ; pins_port -X ; mirror_x,,,,526.1,1,13.0
+time,175005,rh_007,tight,480.0,lane_wider 4.0 ; clearance_more ; joint_margin_more ; bays_port +Y ; modules_port +Y ; rails_port -Y ; pins_port -Y ; no_kr20 ; fewer_arms,,,,615.3,1,22.2
+time,175005,rh_009,tight,450.0,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; no_kr10 ; bays_port +Y ; modules_port +Y ; rails_port -Y ; pins_port -X ; no_kr20 ; fewer_arms,,,,612.7,1,20.8
+time,175006,rh_008,tight,480.0,lane_wider 4.0 ; clearance_more ; joint_margin_more ; tubes_port -Y ; modules_port +Y ; rails_port -Y ; pins_port -Y deck ; fewer_arms,,,,615.6,1,1.8
+time,175007,rh_007,tight,480.0,lane_wider 4.0 ; clearance_more ; joint_margin_more ; tube_height ; tubes_port -Y ; modules_port +X 4.0 ; rails_port +X beside modules ; no_kr20 ; mirror_x,,,,513.7,1,2.5
+time,175008,rh_007,tight,480.0,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; tubes_port -Y ; pins_port +Y deck ; bays_port +Y ; modules_port +X 4.0 ; rails_port +X beside modules ; fewer_arms,,,,611.6,1,1.8
+time,175010,rh_007,tight,450.0,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; modules_port +X 4.0 ; rails_port -Y ; pins_port -Y deck ; mirror_x,,,,532.8,1,12.3
+time,175010,rh_009,tight,450.0,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; tubes_port -Y ; bays_port +Y ; modules_port +X 4.0 ; rails_port -Y ; pins_port -X,,,,484.3,1,2.0
+time,175013,rh_007,tight,450.0,lane_wider 4.0 ; clearance_more ; joint_margin_more ; tube_height ; pins_port -X ; mirror_x,,,,535.0,1,10.3
+time,175013,rh_008,tight,480.0,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; no_kr10 ; tube_height ; modules_port +X 4.0 ; rails_port -Y ; fewer_arms,,,,631.5,1,2.6
+time,175014,rh_009,tight,480.0,lane_wider 4.0 ; clearance_more ; joint_margin_more ; rails_port +X ; no_kr20,,,,465.6,0,20.3
+time,175016,rh_007,tight,480.0,lane_wider 4.0 ; clearance_more ; joint_margin_more ; tube_height ; tubes_port -Y ; bays_port +Y ; rails_port -Y deck ; pins_port -Y ; no_kr20,,,,495.6,1,16.4
+time,175017,rh_008,tight,480.0,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; tubes_port -Y ; rails_port -Y deck ; pins_port -X,,,,475.1,0,2.0
+time,175018,rh_008,tight,480.0,lane_wider 4.0 ; clearance_more ; joint_margin_more ; no_kr10 kr20 ; tube_height ; pins_port +Y deck ; bays_port +Y,,,,472.7,0,12.5
+time,175020,rh_007,tight,480.0,lane_wider 4.2 ; clearance_more ; joint_margin_more ; no_kr10 kr20 ; tubes_port -Y ; bays_port +Y ; rails_port +X ; pins_port -X,,,,470.5,0,12.5
+time,175020,rh_009,tight,480.0,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; tubes_port -Y ; modules_port +Y ; rails_port +Y deck ; pins_port -X ; mirror_x,,,,513.5,1,11.0
+time,175027,rh_009,tight,450.0,lane_wider 4.0 ; clearance_more ; joint_margin_more ; tubes_port -Y ; bays_port +Y ; modules_port +X 4.0 ; rails_port +X beside modules ; pins_port -X ; no_kr20 ; mirror_x,,,,531.2,1,2.5
+time,175031,rh_008,tight,480.0,lane_wider 4.0 ; clearance_more ; joint_margin_more ; modules_port +X 4.0 ; rails_port -Y ; pins_port -Y deck ; fewer_arms,,,,620.2,1,19.3
+time,175032,rh_007,tight,480.0,lane_wider 4.0 ; clearance_more ; joint_margin_more ; tubes_port -Y ; pins_port -X ; mirror_x,,,,518.5,1,10.9
+time,175032,rh_009,tight,450.0,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; tubes_port -Y ; modules_port +Y ; rails_port +X ; mirror_x,,,,499.4,1,10.8
+time,175033,rh_007,tight,450.0,lane_wider 4.0 ; clearance_more ; joint_margin_more ; no_kr10 kr20 ; tubes_port -Y ; bays_port +Y ; rails_port +X ; pins_port -Y,,,,476.7,1,2.2
+time,175034,rh_009,tight,480.0,lane_wider 4.0 ; clearance_more ; joint_margin_more ; bays_port +Y ; modules_port +Y ; rails_port -Y ; pins_port -X ; mirror_x,,,,518.1,1,12.8
+time,175036,rh_007,tight,480.0,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; tube_height ; bays_port +Y ; pins_port -X,,,,485.4,1,10.6
+time,175036,rh_009,tight,450.0,lane_wider 4.0 ; clearance_more ; joint_margin_more ; tube_height ; modules_port +Y ; rails_port +X ; mirror_x,,,,531.6,1,2.4
+time,175037,rh_007,tight,480.0,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; no_kr10 ; tube_height ; tubes_port -Y ; bays_port +Y ; modules_port +Y ; rails_port -Y ; pins_port -Y,,,,490.9,1,2.4
+time,175038,rh_007,tight,480.0,lane_wider 4.0 ; clearance_more ; joint_margin_more ; rails_port -Y deck ; no_kr20,,,,481.4,1,2.3
+time,175040,rh_007,tight,480.0,lane_wider 4.2 ; clearance_more ; joint_margin_more ; tube_height ; tubes_port -Y ; rails_port +X ; pins_port -Y deck ; fewer_arms,,,,598.7,1,19.3
+time,175045,rh_009,tight,480.0,lane_wider 4.0 ; clearance_more ; joint_margin_more ; no_kr10 ; tube_height ; modules_port +Y ; rails_port +X ; pins_port -X ; no_kr20 ; fewer_arms,,,,599.8,1,20.9
+time,175048,rh_007,tight,450.0,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; tubes_port -Y ; bays_port +Y ; rails_port -Y deck ; pins_port -Y,,,,496.8,1,10.6
+time,175050,rh_009,tight,450.0,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; tubes_port -Y ; bays_port +Y ; rails_port +X ; pins_port -Y ; no_kr20,,,,484.3,1,2.3
+time,175051,rh_007,tight,450.0,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; tubes_port -Y ; bays_port +Y ; rails_port -Y deck ; pins_port -X ; no_kr20 ; mirror_x,,,,522.5,1,18.9
+time,175053,rh_009,tight,450.0,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; tubes_port -Y ; bays_port +Y ; rails_port +X ; pins_port -Y ; no_kr20 ; mirror_x,,,,517.8,1,16.0
+time,175055,rh_007,tight,480.0,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; no_kr10 ; modules_port +Y ; rails_port +Y deck ; pins_port -X ; no_kr20 ; fewer_arms,,,,610.5,1,25.1
+time,175056,rh_007,tight,450.0,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; tubes_port -Y ; modules_port +X 4.0 ; rails_port -Y ; pins_port -X ; mirror_x,,,,527.5,1,12.3
+time,175057,rh_007,tight,480.0,lane_wider 4.2 ; clearance_more ; joint_margin_more ; no_kr10 kr20 ; pins_port +Y deck ; bays_port +Y ; modules_port +Y ; rails_port +X ; fewer_arms,,,,595.3,1,16.3
+time,175059,rh_008,tight,450.0,lane_wider 4.2 ; clearance_more ; joint_margin_more ; tubes_port -Y ; bays_port +Y ; rails_port -Y deck ; pins_port -X ; mirror_x,,,,525.5,1,10.9
+time,175059,rh_009,tight,480.0,lane_wider 4.0 ; clearance_more ; joint_margin_more ; no_kr10 kr20 ; tube_height ; tubes_port -Y ; bays_port +Y ; modules_port +X 4.0 ; rails_port +X beside modules ; pins_port -Y,,,,478.9,0,2.2
+time,175060,rh_009,tight,480.0,lane_wider 4.0 ; clearance_more ; joint_margin_more ; modules_port +X 4.0 ; pins_port -X ; mirror_x,,,,538.3,1,2.0
+time,175061,rh_009,tight,450.0,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; bays_port +Y ; rails_port +X ; pins_port -Y,,,,474.1,1,10.6
+time,175062,rh_008,tight,450.0,lane_wider 4.2 ; clearance_more ; joint_margin_more ; pins_port -X ; no_kr20 ; mirror_x,,,,537.5,1,2.4
+time,175063,rh_007,tight,480.0,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; no_kr10 ; tube_height ; bays_port +Y ; rails_port +X ; pins_port -Y ; no_kr20 ; fewer_arms,,,,600.2,1,22.5
+time,175066,rh_008,tight,450.0,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; rails_port -Y deck ; no_kr20,,,,481.5,1,2.2
+time,175069,rh_007,tight,480.0,lane_wider 4.0 ; clearance_more ; joint_margin_more ; modules_port +Y ; rails_port -Y ; pins_port -X ; mirror_x,,,,534.2,1,10.4
+time,175071,rh_007,tight,450.0,lane_wider 4.0 ; clearance_more ; joint_margin_more ; tube_height ; pins_port +Y deck ; bays_port +Y ; modules_port +X 4.0 ; rails_port -Y ; mirror_x,,,,530.3,1,2.3
+time,175073,rh_007,tight,480.0,lane_wider 4.0 ; clearance_more ; joint_margin_more ; no_kr10 ; tubes_port -Y ; pins_port -X ; no_kr20,,,,473.4,0,2.4
+time,175073,rh_008,tight,450.0,lane_wider 4.2 ; clearance_more ; joint_margin_more ; no_kr10 kr20 ; tubes_port -Y ; modules_port +Y ; rails_port +X ; pins_port -Y deck,,,,468.8,1,10.3
+time,175073,rh_009,tight,480.0,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; tubes_port -Y ; bays_port +Y ; rails_port +X ; pins_port -X ; mirror_x,,,,515.6,1,12.9
+time,175074,rh_007,tight,480.0,lane_wider 4.0 ; clearance_more ; joint_margin_more ; modules_port +X 4.0 ; rails_port +X beside modules ; pins_port -X ; mirror_x,,,,523.7,1,2.1
+time,175074,rh_009,tight,480.0,lane_wider 4.0 ; clearance_more ; joint_margin_more ; tube_height ; tubes_port -Y ; bays_port +Y ; rails_port +X ; pins_port -Y ; mirror_x,,,,525.8,1,12.2
+time,175076,rh_008,tight,450.0,lane_wider 4.2 ; clearance_more ; joint_margin_more ; tubes_port -Y ; pins_port +Y deck ; bays_port +Y ; rails_port +X ; mirror_x,,,,535.5,1,2.0
+time,175077,rh_008,tight,450.0,lane_wider 4.0 ; clearance_more ; joint_margin_more ; no_kr10 kr20 ; tube_height ; modules_port +Y ; rails_port -Y,,,,481.7,1,10.7
+time,175078,rh_009,tight,480.0,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; tubes_port -Y ; modules_port +Y ; rails_port +X ; pins_port -Y deck ; no_kr20 ; mirror_x,,,,499.1,1,15.7
+time,175080,rh_008,tight,480.0,lane_wider 4.0 ; clearance_more ; joint_margin_more ; no_kr10 ; tubes_port -Y ; rails_port +X ; pins_port -X ; no_kr20,,,,473.1,0,2.3
+time,175081,rh_007,tight,450.0,lane_wider 4.0 ; clearance_more ; joint_margin_more ; tubes_port -Y ; pins_port +Y deck ; bays_port +Y ; no_kr20 ; fewer_arms,,,,617.4,1,27.0
+time,175082,rh_007,tight,450.0,lane_wider 4.0 ; clearance_more ; joint_margin_more ; no_kr10 ; modules_port +Y ; rails_port +Y deck ; no_kr20 ; fewer_arms,,,,616.5,1,2.1
+time,175085,rh_008,tight,450.0,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; no_kr10 ; bays_port +Y ; modules_port +Y ; rails_port +X ; pins_port -X ; no_kr20 ; fewer_arms,,,,592.7,1,25.2
+time,175085,rh_009,tight,480.0,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; tube_height ; tubes_port -Y ; rails_port +X ; pins_port -X ; no_kr20 ; mirror_x,,,,507.2,1,2.5
+time,175086,rh_007,tight,480.0,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; tubes_port -Y ; bays_port +Y ; rails_port +X ; pins_port -Y ; no_kr20 ; mirror_x,,,,531.6,1,2.4
+time,175087,rh_009,tight,450.0,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; tubes_port -Y ; pins_port -X,,,,472.7,1,12.5
+time,175088,rh_007,tight,480.0,lane_wider 4.0 ; clearance_more ; joint_margin_more ; no_kr10 ; tubes_port -Y ; bays_port +Y ; modules_port +X 4.0 ; rails_port +X beside modules ; pins_port -X ; fewer_arms,,,,612.6,1,16.8
+time,175089,rh_008,tight,480.0,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; tube_height ; bays_port +Y ; modules_port +X 4.0 ; rails_port +X beside modules ; pins_port -Y ; mirror_x,,,,518.1,1,12.4
+time,175091,rh_007,tight,450.0,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; no_kr10 kr20 ; tube_height ; tubes_port -Y ; modules_port +Y ; rails_port +Y deck ; pins_port -Y deck ; fewer_arms,,,,608.9,1,16.5
+time,175092,rh_008,tight,480.0,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; tubes_port -Y ; modules_port +Y ; rails_port +X ; pins_port -X ; mirror_x,,,,501.3,1,11.0
+time,175092,rh_009,tight,480.0,lane_wider 4.2 ; misalign_more ; clearance_more ; joint_margin_more ; tubes_port -Y ; modules_port +Y ; rails_port +Y deck ; fewer_arms,,,,610.7,1,1.9
+time,175093,rh_009,tight,450.0,lane_wider 4.0 ; clearance_more ; joint_margin_more ; no_kr10 kr20 ; pins_port +Y deck ; bays_port +Y,,,,484.8,1,2.0
+time,175096,rh_008,tight,450.0,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; tubes_port -Y ; bays_port +Y ; pins_port -Y ; fewer_arms,,,,623.3,1,2.0
+time,175099,rh_007,tight,480.0,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; modules_port +X 4.0 ; mirror_x,,,,529.8,1,2.4
+time,175100,rh_007,tight,480.0,lane_wider 4.0 ; misalign_more ; clearance_more ; joint_margin_more ; no_kr10,,,,480.3,1,2.3
+time,175100,rh_009,tight,450.0,lane_wider 4.0 ; clearance_more ; joint_margin_more ; no_kr10 ; tube_height ; modules_port +Y ; rails_port -Y ; pins_port -Y deck,,,,480.9,1,2.2
