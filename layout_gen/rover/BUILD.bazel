@@ -9,6 +9,7 @@ ROVER_SRCS = [
     "moves.py",
     "probe.py",
     "sides.py",
+    "split.py",
 ]
 
 # R1: every anchor and loose set gets a layout that keeps every figure the set
@@ -42,4 +43,15 @@ py3_test(
     srcs = ROVER_SRCS + ["arms_test.py", "sides_test.py", "//layout_gen:bench_srcs"],
     data = glob(["templates/*.json"]) + ["//layout_gen:bench_sets_1"],
     main = "sides_test.py",
+)
+
+# Run 167: the 2+2 hole split of the three-arm mirrored cell (rv_025): every
+# hole once, 4m+0,1 by pin_arm_a, 4m+2,3 by pin_arm_b on -X; pin_arm_b stowed
+# clear of the module arm on platform a, which the pinned checker does not hold.
+py3_test(
+    name = "rover_split_test",
+    size = "small",
+    srcs = ROVER_SRCS + ["arms_test.py", "split_test.py", "//layout_gen:bench_srcs"],
+    data = glob(["templates/*.json"]) + ["//layout_gen:bench_sets_1"],
+    main = "split_test.py",
 )

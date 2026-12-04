@@ -38,6 +38,7 @@ import conform  # noqa: E402
 import conform_rover  # noqa: E402
 import moves  # noqa: E402
 import sides  # noqa: E402,F401 - registers run 164's moves in moves.MOVES
+import split  # noqa: E402
 
 # Templates in order of preference (the lower bay time first). needed() skips a
 # template with more arms or other models than the set allows.
@@ -84,6 +85,8 @@ SHOWN = [
     "modules_port +X 4.0",
     "rails_port +X beside modules",
     "pins_port -Y deck",
+    # run 167 (README.md, "Moves (run 167)")
+    "split_holes",
 ]
 
 
@@ -149,7 +152,8 @@ def build(cs, allowed=None, only=None):
 def build_mirrored(cs, allowed=None, only=None):
     """The set's ports' -X and +X swapped, built by build_direct with four
     arms and a bolt arm of any model (it goes), then mirror_x: the cell
-    mirrored back and the strap bolts given to the pin arms, three arms."""
+    mirrored back and the strap bolts given to the pin arms, three arms.
+    When the set caps the bay time, then split.split_holes (run 167)."""
     if cs["arms"]["max_arms"] < 3:
         return None, "rover_cell_v2", ["mirror_x"], ["mirror_x (three arms at least)"]
     m = arms.mirror_set(cs)
@@ -165,6 +169,16 @@ def build_mirrored(cs, allowed=None, only=None):
         arms.bolts_by_pin_arms(lay)
     except ValueError as e:
         return None, name, need, ["mirror_x (%s)" % e]
+    # Run 167: a capped set gets the 2+2 hole split (no mirrored cell
+    # without it is under 480 s, 156).
+    if cs["checker"].get("bay_time_cap_s") is not None:
+        need.append("split_holes")
+        if "split_holes" not in set(SHOWN if allowed is None else allowed):
+            return None, name, need, ["split_holes"]
+        try:
+            split.split_holes(cs, lay)
+        except ValueError as e:
+            return None, name, need, ["split_holes (%s)" % e]
     return lay, name, need, []
 
 
