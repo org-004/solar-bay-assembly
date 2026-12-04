@@ -34,11 +34,11 @@ namespace cell::field_placement {
 namespace {
 
 // Task 178: the baseline's bounds at 150, 300 and 500 kN/m (s; this run:
-// BASE150, BASE300 and BASE500 s), and the median of draws 0 to 2 (seed 1) on 300 kN/m
-// (this run: MED300 s; task 146's 200-draw median 7.565 s).
-constexpr double kBaselineBound[3] = {9.0, 9.0, 9.0};
+// 7.358, 6.967 and 6.831 s; task 146: 8.057, 7.457, 7.225), and the median of
+// draws 0 to 2 (seed 1) on 300 kN/m (this run: 7.953 s; task 146's 200-draw median 7.565 s).
+constexpr double kBaselineBound[3] = {7.45, 7.05, 6.95};
 constexpr int kTestDraws = 3;
-constexpr double kDrawsMedianBound = 12.0;
+constexpr double kDrawsMedianBound = 8.05;
 
 TEST(JointCapture, BareAndLeadInAgreeWithTheGeometry) {
   for (double w : {0.0, 0.003}) {
