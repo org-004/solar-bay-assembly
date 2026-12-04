@@ -162,3 +162,24 @@ def tube_top(lay, stow=(180, -20, 120, 0, 90, 0), dock_up=0.0):
             a["stow_joints_deg"] = list(stow)
     for p in lay["pallets"]:
         p["base_height"] = round(p["base_height"] + dock_up, 6)
+
+
+def composed(lay, pallet=0.06, jm_on=True):
+    """Run 157's hardest composition: lane above 4.2 m (lane_wide_low, rail_set
+    stops dropped, pin arms 0.05 m up), the 15 deg design's bolt arm, and the
+    pallet `pallet` farther in than lane_wider and misalign_more leave it."""
+    lane_wide_low(lay, pin_up=0.05, rail9=None)
+    if jm_on:
+        jm(lay, bolt_wait=[0, -174, 140, 0, 60, 0], bolt_down=0.05, pallet=pallet)
+
+
+def lane_42_high(lay, tube_z=1.75, module_up=0.0):
+    """Lane 4.2 m with the tube at tube_z above lane_wider's 1.6 m (rv_028
+    asks 1.75 to 2.05 m): every arm but the module arm up with the tube, the
+    module arm 18 mm in and module_up higher, the rail_set stops dropped."""
+    raise_tube(lay, round(tube_z - lay["tube"]["axis_z"], 6), keep=("module_arm",))
+    module_arm_in(lay)
+    if module_up:
+        lower_arm(lay, "module_arm", module_up)
+        tube_top(lay)  # the level stow pose, so that the higher arm stows under 2.896 m
+    rail_9_stop(lay, None)

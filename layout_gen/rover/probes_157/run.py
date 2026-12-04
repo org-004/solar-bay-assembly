@@ -16,8 +16,26 @@ sys.path.insert(0, os.path.join(HERE, "..", "..", "bench"))
 import moves  # noqa: E402
 import probe  # noqa: E402
 
-for _l in ("4.3", "4.4", "4.5"):
-    moves.MOVES["lane_wider " + _l] = moves.lane_wider
+def lane_wider(cs, lay):
+    """moves.lane_wider, blind to the set's tube range above 4.2 m: there the
+    probe's patch variants.lane_wide_low puts the tube at 1.40 m."""
+    if wide_patched(cs):
+        cs = dict(cs, tube=dict(cs["tube"], axis_z_m=None))
+    moves.lane_wider(cs, lay)
+
+
+def wide_patched(cs):
+    """A lane above 4.2 m, or 4.2 m with a tube range that excludes 1.6 m:
+    the probe's patch (variants.lane_wide_low / lane_42_high) sets the tube."""
+    lane, z = cs["base"]["lane_m"], cs["tube"]["axis_z_m"]
+    if lane > moves.WIDE_LANE_M + moves.EPS:
+        return True
+    return lane > moves.WIDE_LANE_M - moves.EPS and z is not None and not \
+        z[0] - moves.EPS <= moves.WIDE_LANE_TUBE_Z <= z[1] + moves.EPS
+
+
+for _l in ("4.2", "4.3", "4.35", "4.4", "4.5", "4.6", "4.7"):
+    moves.MOVES["lane_wider " + _l] = lane_wider
 
 _tube_height = moves.tube_height
 
@@ -29,6 +47,8 @@ def tube_height(cs, lay):
     import variants  # noqa: PLC0415
     lo, hi = cs["tube"]["axis_z_m"]
     z = lay["tube"]["axis_z"]
+    if wide_patched(cs):
+        return  # the patch sets the tube
     if hi < 1.505:
         variants.tube_low(lay, hi, keep=(), pin_arms_down=True)
     elif lo > z:
