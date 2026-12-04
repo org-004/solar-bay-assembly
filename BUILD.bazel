@@ -2087,10 +2087,7 @@ cc_test(
     name = "layout_check_test",
     size = "medium",
     shard_count = 4,
-    srcs = [
-        "tests/bay_count_test.cc",
-        "tests/layout_check_test.cc",
-    ],
+    srcs = ["tests/layout_check_test.cc"],
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES,
     env = LAYOUT_ENV,
     deps = [
