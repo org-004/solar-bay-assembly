@@ -51,6 +51,9 @@ The measures and gates are defined in [the scorecard](../layout/scorecard.md).
 | v33 | 2026-12-05 | The rover cell, version 7: v6's module sets reordered so the pin arms start sooner | 516.92 s per bay | 519.65 s | 5 | 26 | 6260.0 kg | planned |
 | v34 | 2026-12-05 | The rover cell, version 8: two rovers and approach and retreat legs at the speeds the arms and sensing allow | 480.63 s per bay | 484.19 s | 5 | 26 | 6260.0 kg | planned |
 | v35 | 2026-12-05 | The rover cell, version 8 with each module taken ahead of its rails' bolts | 456.17 s per bay | 458.01 s | 5 | 26 | 6260.0 kg | planned |
+| v36 | 2026-12-05 | Each KR 210 move as fast as its torque allows (candidate) | 535.33 s per bay | 537.96 s | 5 | 26 | 6260.0 kg | planned |
+| v37 | 2026-12-05 | Each KR 210 move as fast as its torque allows, two rovers (candidate) | 516.66 s per bay | 520.72 s | 5 | 26 | 6260.0 kg | planned |
+| v38 | 2026-12-05 | rover_cell_v8 with each KR 210 move as fast as its torque allows (candidate) | 470.81 s per bay | 479.76 s | 5 | 26 | 6260.0 kg | planned |
 
 The cycle time of a version with a plan is the average bay of three bays planned back to back, (end of bay 2's bay out − start of bay 0's tube in) / 3; "One bay" is its bay 0 alone, from tube in to bay out. A version without a plan has the time of one bay, marked so ([the scorecard](../layout/scorecard.md)).
 
@@ -115,6 +118,13 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | physics_share | 0.118 | 0.125 | +0.00677 |
 | placement_mm | none | none | not comparable: not known |
 | plan_s | none | none | not comparable: not known |
+
+**Candidates it was chosen over.**
+
+| Version | Cycle time | One bay | Arms | Part count | Mass in transit | Failures per bay | Cycle time is | Recording | Layout | Commit | Status |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| v35 (this version) | 456.17 s per bay | 458.01 s | 5 | 26 | 6260.0 kg | 0.382 | planned | [v35.gif](../docs/evolution/v35.gif) | [rover_cell_v8_ta.json](../rover_cell/layouts/rover_cell_v8_ta.json) | the commit that added v35: `git log --format=%h -S '"id": "v35"' -- rover_cell/versions.json \| tail -1` | chosen |
+| v38 | 470.81 s per bay | 479.76 s | 5 | 26 | 6260.0 kg | 0.382 | planned | [v38.gif](../docs/evolution/v38.gif) | [rover_cell_v10.json](../rover_cell/layouts/rover_cell_v10.json) | the commit that added v38: `git log --format=%h -S '"id": "v38"' -- rover_cell/versions.json \| tail -1` | candidate |
 
 **Files.** [layout](../rover_cell/layouts/rover_cell_v8_ta.json), [plan](../rover_cell/plans/rover_cell_v8_ta.json), [scorecard](../rover_cell/scores/rover_cell_v8_ta.json)
 
@@ -292,6 +302,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | v31 (this version) | 569.64 s per bay | 572.38 s | 5 | 26 | 6260.0 kg | 0.382 | planned | [v31.gif](../docs/evolution/v31.gif) | [rover_cell_v6.json](../rover_cell/layouts/rover_cell_v6.json) | the commit that added v31: `git log --format=%h -S '"id": "v31"' -- rover_cell/versions.json \| tail -1` | superseded |
 | v32 | 551.42 s per bay | 555.14 s | 5 | 26 | 6260.0 kg | 0.382 | planned | [v32.gif](../docs/evolution/v32.gif) | [rover_cell_v6_two.json](../rover_cell/layouts/rover_cell_v6_two.json) | the commit that added v32: `git log --format=%h -S '"id": "v32"' -- rover_cell/versions.json \| tail -1` | candidate |
+| v36 | 535.33 s per bay | 537.96 s | 5 | 26 | 6260.0 kg | 0.382 | planned | [v36.gif](../docs/evolution/v36.gif) | [rover_cell_v9.json](../rover_cell/layouts/rover_cell_v9.json) | the commit that added v36: `git log --format=%h -S '"id": "v36"' -- rover_cell/versions.json \| tail -1` | candidate |
 
 **Files.** [layout](../rover_cell/layouts/rover_cell_v6.json), [plan](../rover_cell/plans/rover_cell_v6.json), [scorecard](../rover_cell/scores/rover_cell_v6.json)
 
