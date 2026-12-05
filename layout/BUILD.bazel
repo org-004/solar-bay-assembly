@@ -318,6 +318,41 @@ cc_test(
     deps = ["@googletest//:gtest_main"],
 )
 
+# layout_check_test reads plans (layout/layout_plan_data.h) and replays none: it
+# depends on :layout_plan_data and not on :layout_plan (run 211), so an edit to
+# layout_replay.cc or layout_plan.cc leaves its binary, and its 200 s of shards,
+# as they were. layout_plan_data_deps_test reads these queries: the first must be
+# empty, the second (a path that must exist) must not be.
+#   bazel test --config=agent //layout:layout_plan_data_deps_test
+genquery(
+    name = "layout_check_test_reaches_plan",
+    expression = "somepath(//layout:layout_check_test, //layout:layout_plan)",
+    scope = [
+        ":layout_check_test",
+        ":layout_plan",
+    ],
+)
+
+genquery(
+    name = "layout_check_test_reaches_plan_data",
+    expression = "somepath(//layout:layout_check_test, //layout:layout_plan_data)",
+    scope = [
+        ":layout_check_test",
+        ":layout_plan_data",
+    ],
+)
+
+cc_test(
+    name = "layout_plan_data_deps_test",
+    size = "small",
+    srcs = ["layout_plan_data_deps_test.cc"],
+    data = [
+        ":layout_check_test_reaches_plan",
+        ":layout_check_test_reaches_plan_data",
+    ],
+    deps = ["@googletest//:gtest_main"],
+)
+
 # The reference layout passes; a copy broken in memory fails each check.
 #   bazel test --config=opt //layout:layout_check_test
 # Four shards since run 062: whole, it runs the checker over every committed
@@ -355,7 +390,7 @@ LAYOUT_CHECK_TEST = dict(
         ":layout",
         ":layout_check",
         ":layout_model",
-        ":layout_plan",
+        ":layout_plan_data",
         "@eigen",
         "@googletest//:gtest_main",
         "@mujoco",
@@ -531,6 +566,27 @@ cc_library(
     ],
 )
 
+# The plan as data and as a file (layout/layout_plan_data.h, run 211): the Plan
+# types, PlanToJson and PlanFromJson, without the planner and the replay. A test
+# that only reads or writes plans depends on this and not on :layout_plan, so an
+# edit to layout_replay.cc or layout_plan.cc no longer reruns it. :layout_plan
+# depends on this library; layout_plan_data_deps_test keeps layout_check_test from
+# reaching the planner.
+cc_library(
+    name = "layout_plan_data",
+    srcs = ["layout_plan_file.cc"],
+    hdrs = ["layout_plan_data.h"],
+    visibility = [
+        "//physics:__pkg__",
+    ],
+    deps = [
+        "//core:joint_move",
+        ":layout",
+        ":layout_report",
+        "@nlohmann_json//:json",
+    ],
+)
+
 # One whole bay of a layout as planned motion (layout/layout_plan.h): every move
 # planned, all arms on one clock, the plan as a file under rover_cell/plans/, and the
 # test that replays the committed plan of the chosen layout without planning.
@@ -545,7 +601,6 @@ cc_library(
         "layout_measure.cc",
         "layout_motion.cc",
         "layout_plan.cc",
-        "layout_plan_file.cc",
         "layout_plan_stages.cc",
         "layout_plan_tries.cc",
         "layout_replay.cc",
@@ -556,7 +611,6 @@ cc_library(
         "layout_least.h",
         "layout_measure.h",
         "layout_plan.h",
-        "layout_plan_data.h",
         "layout_plan_stages.h",
         "layout_plan_tries.h",
         "layout_torque.h",
@@ -567,6 +621,7 @@ cc_library(
         ":layout",
         ":layout_check",
         ":layout_model",
+        ":layout_plan_data",
         ":layout_report",
         "//core:mj_handles",
         "//arm:path_timing",
