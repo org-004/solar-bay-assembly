@@ -45,7 +45,7 @@ filegroup(
         "//layout:__pkg__",
         "//physics:__pkg__",
     ],
-    srcs = glob(["plans/*.json"], allow_empty = True),
+    srcs = glob(["plans/*.json", "plans/mixed/*.json"], allow_empty = True),
 )
 
 filegroup(

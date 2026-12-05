@@ -831,7 +831,7 @@ cc_test(
     ],
 )
 
-# Every committed mixed run (rover_cell/plans/*_mix.json, run 206) verifies,
+# Every committed mixed run (rover_cell/plans/mixed/*.json, run 206) verifies,
 # each bay against the layout of its count:
 #   bazel test --config=opt //layout:plan_replay_mixed_test
 cc_test(

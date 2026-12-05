@@ -20,7 +20,7 @@ prints JSON lines {"kpi", "series", "value", "note"}:
   changeover_s      what the cell does by itself to change from one type of bay
                     to the other, in seconds (run 206): the 9-module layout's
                     card's mix measures changeover_s_9to8 and changeover_s_8to9,
-                    from the committed mixed run <layout>_mix
+                    from the committed mixed run plans/mixed/<layout>_mix
     series 9to8, 8to9: the interval of the first bay of the new type less
                     that type's steady interval (layout/scorecard.md)
   failures_per_bay  the scorecard's failures_per_bay

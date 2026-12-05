@@ -58,7 +58,7 @@
       "unit": "s",
       "better": "lower",
       "tier": "P0",
-      "description": "What the cell does by itself to change from one type of bay to the other, in seconds (the owner's P0, beside s_per_module; run 206). From the chosen version's committed mixed run <layout>_mix (bays of 9, 9, 9, 8, 8, 8, 9 back to back on the one cell, planned and verified): a bay's interval runs from its tube_in's start to the next bay's; the changeover into a type is the interval of the first bay of that type after a bay of the other, less the mean interval of that type's bays that follow a bay of the same type. Series 9to8 and 8to9 are the two directions; negative is a gain. Read from the 9-module layout's scorecard (mix measures changeover_s_9to8 and changeover_s_8to9). A version without a committed mixed run has no line.",
+      "description": "What the cell does by itself to change from one type of bay to the other, in seconds (the owner's P0, beside s_per_module; run 206). From the chosen version's committed mixed run rover_cell/plans/mixed/<layout>_mix (bays of 9, 9, 9, 8, 8, 8, 9 back to back on the one cell, planned and verified): a bay's interval runs from its tube_in's start to the next bay's; the changeover into a type is the interval of the first bay of that type after a bay of the other, less the mean interval of that type's bays that follow a bay of the same type. Series 9to8 and 8to9 are the two directions; negative is a gain. Read from the 9-module layout's scorecard (mix measures changeover_s_9to8 and changeover_s_8to9). A version without a committed mixed run has no line.",
       "series": [
         {"id": "9to8", "name": "9 to 8 modules"},
         {"id": "8to9", "name": "8 to 9 modules"}

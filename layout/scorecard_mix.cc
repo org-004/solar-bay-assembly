@@ -137,8 +137,8 @@ std::optional<Mix> ComputeMix(const Scorecard& card, int bay_modules, std::strin
                  : "a bound file of one of the two layouts is missing"),
   };
   // The changeover (run 206; layout/scorecard.md, "The changeover"): from the
-  // committed mixed run <name>_mix of this layout and its twin, when there is one.
-  const std::string run_path = Dir("PLAN_DIR", "rover_cell/plans") + "/" + card.layout + "_mix.json";
+  // committed mixed run mixed/<name>_mix of this layout and its twin, when there is one.
+  const std::string run_path = Dir("PLAN_DIR", "rover_cell/plans") + "/mixed/" + card.layout + "_mix.json";
   if (!Exists(run_path)) return mix;
   const std::optional<Plan> run = PlanFromJson(ReadFile(run_path), error);
   const std::optional<Layout> own =

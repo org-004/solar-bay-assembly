@@ -211,7 +211,7 @@ struct Mix {
   std::string layout_m8;                       // "<name>_m8"
   std::string layout_m8_sha256, plan_m8_sha256;
   std::string bound_sha256, bound_m8_sha256;   // Empty when there is no file.
-  // Of rover_cell/plans/<name>_mix.json, the mixed run whose changeover is
+  // Of rover_cell/plans/mixed/<name>_mix.json, the mixed run whose changeover is
   // in the measures (run 206); empty when there is none.
   std::string plan_mix_sha256;
   double cycle_s_m9 = 0.0, cycle_s_m8 = 0.0;

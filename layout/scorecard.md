@@ -107,7 +107,8 @@ report; the bays are joined on one clock as any plan's (`layout/layout_bays.h`, 
 `twin_sha256`); `VerifyMixedPlan` verifies each bay against its own layout. Takes go on
 along the pallets; when fewer modules are left than a bay takes, a full set of pallets is
 there for it (the exchange is not planned). The committed run is
-`rover_cell/plans/<name>_mix.json`.
+`rover_cell/plans/mixed/<name>_mix.json` (a directory of its own: the plans beside it are
+one layout's each).
 
 When it is committed, the `mix` block also holds its sha256 (`plan_mix_sha256`) and three
 measures, beside:

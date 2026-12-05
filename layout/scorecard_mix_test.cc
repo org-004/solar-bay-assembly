@@ -3,6 +3,7 @@
 // its twin's plan and bound files, without the checker.
 
 #include <algorithm>
+#include <cmath>
 #include <cstdlib>
 #include <fstream>
 #include <iterator>
@@ -56,7 +57,8 @@ TEST(Mix, TheChosenLayoutAndItsTwin) {
     c.mix = mix;
     return ScorecardToJson(c);
   }());
-  ASSERT_EQ(mix->measures.size(), 5u);
+  // Five measures, and three of the changeover when a mixed run is committed (run 206).
+  ASSERT_EQ(mix->measures.size(), mix->plan_mix_sha256.empty() ? 5u : 8u);
   EXPECT_EQ(mix->measures[0].name, "s_per_module");
   EXPECT_EQ(mix->measures[0].rank, "P0");
   const double c9 = *FindMeasure(*card, "cycle_s")->value, c8 = *FindMeasure(*twin, "cycle_s")->value;
@@ -73,6 +75,15 @@ TEST(Mix, TheChosenLayoutAndItsTwin) {
   EXPECT_LT(*mix->bound_s_m8, c8);
   EXPECT_LT(*mix->bound_s_m9, c9);
   EXPECT_LT(Value(*mix, "s_per_module_bound"), Value(*mix, "s_per_module"));
+  if (!mix->plan_mix_sha256.empty()) {
+    // The changeover from the committed mixed run: each direction's seconds, and its first
+    // six bays over 51 modules near the two-plan figure (it overlaps one fill and one drain).
+    EXPECT_EQ(mix->measures[5].name, "changeover_s_9to8");
+    EXPECT_EQ(mix->measures[6].name, "changeover_s_8to9");
+    EXPECT_LT(std::abs(Value(*mix, "changeover_s_9to8")), c8 / 4);
+    EXPECT_LT(std::abs(Value(*mix, "changeover_s_8to9")), c9 / 4);
+    EXPECT_NEAR(Value(*mix, "s_per_module_six"), Value(*mix, "s_per_module"), 1.0);
+  }
 }
 
 TEST(Mix, NoneWithoutATwinOrForABayOfEight) {

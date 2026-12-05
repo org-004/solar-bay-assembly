@@ -1,4 +1,4 @@
-// Every committed mixed run (rover_cell/plans/<name>_mix.json, run 206: bays
+// Every committed mixed run (rover_cell/plans/mixed/<name>_mix.json, run 206: bays
 // of 9 and 8 modules back to back on one cell, layout/scorecard.md, "The
 // changeover") verifies against its layout and its twin, each bay against
 // the layout of its count; each bay holds its own count in its steps (its
@@ -43,7 +43,7 @@ std::vector<std::string> MixedRuns() {
   std::vector<std::string> out;
   std::error_code ec;
   for (const auto& entry :
-       std::filesystem::directory_iterator(Dir("PLAN_DIR", "rover_cell/plans"), ec)) {
+       std::filesystem::directory_iterator(Dir("PLAN_DIR", "rover_cell/plans") + "/mixed", ec)) {
     const std::string name = entry.path().filename().string();
     if (name.size() > 9 && name.substr(name.size() - 9) == "_mix.json") out.push_back(entry.path());
   }
@@ -58,12 +58,13 @@ int Count(const Plan& plan, int bay, const std::string& prefix) {
 
 TEST(MixedRun, EveryCommittedRunVerifiesAndEachBayHoldsItsCount) {
   const std::vector<std::string> runs = MixedRuns();
+  EXPECT_FALSE(runs.empty()) << "no mixed run is committed";
   for (const std::string& path : runs) {
     SCOPED_TRACE(path);
     std::string error;
     const std::optional<Plan> plan = PlanFromJson(ReadFile(path), &error);
     ASSERT_TRUE(plan.has_value()) << error;
-    ASSERT_FALSE(plan->bay_modules.empty()) << "a _mix plan names each bay's count";
+    ASSERT_FALSE(plan->bay_modules.empty()) << "a mixed run names each bay's count";
     ASSERT_EQ(static_cast<int>(plan->bay_modules.size()), plan->bays);
     const std::string dir = Dir("LAYOUT_DIR", "rover_cell/layouts");
     const std::optional<Layout> layout = LoadLayout(dir + "/" + plan->layout + ".json", &error);
