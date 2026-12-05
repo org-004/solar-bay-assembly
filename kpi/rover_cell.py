@@ -1,17 +1,28 @@
 #!/usr/bin/env python3
 r"""rover_cell.py: rover-cell's P0 KPIs at a commit (kpi/README.md).
 
-    python3 kpi/rover_cell.py [--kpi cycle_s|failures_per_bay] TREE
+    python3 kpi/rover_cell.py [--kpi s_per_module|failures_per_bay] TREE
 
 TREE is a checkout of the commit to measure. Reads TREE's rover_cell/versions.json,
 takes the chosen version of direction rover-cell (the newest with status
-"chosen", as ChosenLayout does), reads the `measures` of its scores file and the
-lower bound for its layout, rover_cell/bound/<layout>.json, and prints JSON lines
-{"kpi", "series", "value", "note"}:
+"chosen", as ChosenLayout does) and its two types of bay: the 9-module layout
+(the version's "layout" and "scores") and, from task 197 on, the 8-module one
+(its "m8": {"layout", "plan", "scores"}). Reads the `measures` of each scores
+file and the lower bound of each layout, rover_cell/bound/<layout>.json, and
+prints JSON lines {"kpi", "series", "value", "note"}:
 
-  cycle_s           series chosen: the scorecard's cycle_s of the chosen layout
-                    series bound:  the lower bound on cycle_s for that layout
-  failures_per_bay  series chosen: the scorecard's failures_per_bay
+  s_per_module      the owner's mix (2026-12-04): three bays of 8 modules and three
+                    of 9 back to back, all the seconds over all 51 modules
+    series mix:   (cycle_s at 8 + cycle_s at 9) / 17
+    series m8:    cycle_s at 8 / 8
+    series m9:    cycle_s at 9 / 9
+    series bound: (bound at 8 + bound at 9) / 17
+  failures_per_bay  the scorecard's failures_per_bay
+    series mix:   the mean of the two types' (a bay over the six bays)
+    series m8, m9: each type's
+
+A version without one of the two types (every version before task 197) has no
+mix: nothing for series mix and bound, and the type it has is still printed.
 
 A bound file holds the bound's inputs, not its value (true of every file up to
 run 148). Then the bound is computed by the bound's own program, cycle_bound,
@@ -34,8 +45,9 @@ import sys
 import time
 
 DIRECTION = "rover-cell"
-KPIS = ("cycle_s", "failures_per_bay")
+KPIS = ("s_per_module", "failures_per_bay")
 BOUND_TARGET = "//rover_cell/bound:cycle_bound"
+MODULES = {"m8": 8, "m9": 9}
 
 
 def load(path):
@@ -53,19 +65,34 @@ def chosen_version(tree):
     return chosen[-1] if chosen else None
 
 
-def layout_name(version):
-    lay = version.get("layout")
+def layout_name(entry, vid):
+    lay = entry.get("layout")
     path = lay.get("path") if isinstance(lay, dict) else lay
     if not isinstance(path, str) or not path:
-        raise SystemExit("rover_cell.py: version %s names no layout" % version.get("id"))
+        raise SystemExit("rover_cell.py: version %s names no layout" % vid)
     return os.path.splitext(os.path.basename(path))[0]
 
 
-def measures(tree, version):
-    scores = version.get("scores")
+def measures(tree, entry, vid):
+    scores = entry.get("scores")
     if not isinstance(scores, str):
-        raise SystemExit("rover_cell.py: version %s names no scores file" % version.get("id"))
+        raise SystemExit("rover_cell.py: version %s names no scores file" % vid)
     return {m["name"]: m for m in load(os.path.join(tree, scores)).get("measures", [])}
+
+
+def types(tree, version):
+    """{"m9": (layout, measures), "m8": ...} of the types the version carries."""
+    vid = version.get("id")
+    out = {"m9": (layout_name(version, vid), measures(tree, version, vid))}
+    m8 = version.get("m8")
+    if isinstance(m8, dict):
+        out["m8"] = (layout_name(m8, vid), measures(tree, m8, vid))
+    return out
+
+
+def value(ms, name):
+    v = ms.get(name, {}).get("value")
+    return float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) else None
 
 
 def committed_bound(params):
@@ -75,23 +102,37 @@ def committed_bound(params):
     return float(b) if isinstance(b, (int, float)) and not isinstance(b, bool) else None
 
 
-def computed_bound(tree, params_path, bazel, prog=None):
-    """bound_s as cycle_bound prints it: built from TREE with Bazel, or the
-    program given (a cycle_bound already built from TREE, as the test has)."""
-    t0 = time.monotonic()
-    if prog is None:
-        subprocess.run([bazel, "--max_idle_secs=60", "build", "--config=opt", "--config=agent",
-                        BOUND_TARGET], cwd=tree, check=True, stdout=sys.stderr,
-                       stderr=sys.stderr, stdin=subprocess.DEVNULL)
-        prog = os.path.join(tree, "bazel-bin", "rover_cell", "bound", "cycle_bound")
-    p = subprocess.run([prog, params_path], cwd=tree, check=True, stdout=subprocess.PIPE,
-                       text=True, stdin=subprocess.DEVNULL)
-    m = re.search(r"^bound_s ([0-9.eE+-]+)$", p.stdout, re.M)
-    if not m:
-        raise SystemExit("rover_cell.py: cycle_bound printed no bound_s line")
-    print("rover_cell.py: bound_s %s by cycle_bound in %.1f s" % (m.group(1), time.monotonic() - t0),
-          file=sys.stderr)
-    return float(m.group(1))
+class Bounds:
+    """bound_s of a layout's bound file: as the file holds it, or as cycle_bound
+    prints it, built from TREE with Bazel once (or the program given, a
+    cycle_bound already built from TREE, as the test has)."""
+
+    def __init__(self, tree, bazel, prog=None):
+        self.tree, self.bazel, self.prog = tree, bazel, prog
+        self.computed = False
+
+    def of(self, name):
+        path = os.path.join(self.tree, "rover_cell", "bound", name + ".json")
+        if not os.path.isfile(path):
+            return None
+        held = committed_bound(load(path))
+        if held is not None:
+            return held
+        self.computed = True
+        t0 = time.monotonic()
+        if self.prog is None:
+            subprocess.run([self.bazel, "--max_idle_secs=60", "build", "--config=opt", "--config=agent",
+                            BOUND_TARGET], cwd=self.tree, check=True, stdout=sys.stderr,
+                           stderr=sys.stderr, stdin=subprocess.DEVNULL)
+            self.prog = os.path.join(self.tree, "bazel-bin", "rover_cell", "bound", "cycle_bound")
+        p = subprocess.run([self.prog, path], cwd=self.tree, check=True, stdout=subprocess.PIPE,
+                           text=True, stdin=subprocess.DEVNULL)
+        m = re.search(r"^bound_s ([0-9.eE+-]+)$", p.stdout, re.M)
+        if not m:
+            raise SystemExit("rover_cell.py: cycle_bound printed no bound_s line")
+        print("rover_cell.py: bound_s of %s %s by cycle_bound in %.1f s" % (
+            name, m.group(1), time.monotonic() - t0), file=sys.stderr)
+        return float(m.group(1))
 
 
 def lines(tree, want, bazel, prog=None):
@@ -99,25 +140,36 @@ def lines(tree, want, bazel, prog=None):
     version = chosen_version(tree)
     if version is None:
         return []
-    name, vid = layout_name(version), version.get("id")
-    ms = measures(tree, version)
+    vid = version.get("id")
+    have = types(tree, version)
     out = []
-    for kpi in KPIS:
-        m = ms.get(kpi)
-        if kpi in want and m is not None and isinstance(m.get("value"), (int, float)):
-            out.append((kpi, "chosen", float(m["value"]), "%s %s, scores %s" % (
-                vid, name, m.get("known", ""))))
-    if "cycle_s" in want:
-        bound_path = os.path.join(tree, "rover_cell", "bound", name + ".json")
-        if os.path.isfile(bound_path):
-            params = load(bound_path)
-            value = committed_bound(params)
-            if value is not None:
-                note = "bound of %s as its committed file holds it" % name
-            else:
-                value = computed_bound(tree, bound_path, bazel, prog)
-                note = "bound of %s computed by TREE's cycle_bound (the file holds its inputs)" % name
-            out.append(("cycle_s", "bound", value, note))
+    if "s_per_module" in want:
+        cycle = {t: value(ms, "cycle_s") for t, (_, ms) in have.items()}
+        cycle = {t: c for t, c in cycle.items() if c is not None}
+        if len(cycle) == 2:
+            out.append(("s_per_module", "mix", round((cycle["m8"] + cycle["m9"]) / 17.0, 6),
+                        "%s: (cycle_s %.2f at 8 + %.2f at 9) / 17, three bays of each" % (
+                            vid, cycle["m8"], cycle["m9"])))
+        for t in ("m8", "m9"):
+            if t in cycle:
+                out.append(("s_per_module", t, round(cycle[t] / MODULES[t], 6),
+                            "%s %s: cycle_s %.2f / %d" % (vid, have[t][0], cycle[t], MODULES[t])))
+        if len(cycle) == 2:
+            bounds = Bounds(tree, bazel, prog)
+            b = {t: bounds.of(have[t][0]) for t in ("m8", "m9")}
+            if None not in b.values():
+                how = "cycle_bound of TREE" if bounds.computed else "the bound files"
+                out.append(("s_per_module", "bound", round((b["m8"] + b["m9"]) / 17.0, 6),
+                            "%s: (bound %.2f at 8 + %.2f at 9) / 17, by %s" % (vid, b["m8"], b["m9"], how)))
+    if "failures_per_bay" in want:
+        f = {t: value(ms, "failures_per_bay") for t, (_, ms) in have.items()}
+        f = {t: x for t, x in f.items() if x is not None}
+        if len(f) == 2:
+            out.append(("failures_per_bay", "mix", round((f["m8"] + f["m9"]) / 2.0, 6),
+                        "%s: the mean a bay over three bays of 8 and three of 9, modelled" % vid))
+        for t in ("m8", "m9"):
+            if t in f:
+                out.append(("failures_per_bay", t, f[t], "%s %s, scores modelled" % (vid, have[t][0])))
     return out
 
 
@@ -135,8 +187,8 @@ def main(argv):
     except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as e:
         print("rover_cell.py: %s" % e, file=sys.stderr)
         return 1
-    for kpi, series, value, note in got:
-        print(json.dumps({"kpi": kpi, "series": series, "value": value, "note": note[:119]}))
+    for kpi, series, val, note in got:
+        print(json.dumps({"kpi": kpi, "series": series, "value": val, "note": note[:119]}))
     return 0
 
 

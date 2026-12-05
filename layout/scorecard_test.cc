@@ -94,7 +94,11 @@ std::optional<Scorecard> ComputeUncached(const std::string& name) {
       in->layout_sha, in->plan_sha, in->rates_sha,
       in->physics ? &*in->physics : nullptr, *report, &error);
   EXPECT_TRUE(card.has_value()) << name << ": " << error;
-  if (card) card->physics_sha256 = in->physics_sha;
+  if (card) {
+    card->physics_sha256 = in->physics_sha;
+    card->mix = ComputeMix(*card, BayModules(in->layout), &error);
+    EXPECT_TRUE(error.empty()) << name << ": " << error;
+  }
   return card;
 }
 

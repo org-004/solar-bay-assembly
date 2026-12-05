@@ -23,3 +23,9 @@ py3_test(
     srcs = ["links.py"],
     main = "links_test.py",
 )
+
+# The registry's tools, for //rover_cell:bay_count_register_test (task 197).
+exports_files([
+    "evolution/bay_types.py",
+    "evolution/pages.py",
+])

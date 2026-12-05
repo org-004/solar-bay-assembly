@@ -38,7 +38,7 @@
       "unit": "1",
       "better": "lower",
       "known": "counted",
-      "basis": "pieces of equipment by the rule of docs/scorecard.md"
+      "basis": "pieces of equipment by the rule of layout/scorecard.md"
     },
     {
       "name": "arms",
@@ -56,7 +56,7 @@
       "unit": "1",
       "better": "lower",
       "known": "counted",
-      "basis": "arm joints, tracks, driven tools and grips by the rule of docs/scorecard.md"
+      "basis": "arm joints, tracks, driven tools and grips by the rule of layout/scorecard.md"
     },
     {
       "name": "placement_mm",
@@ -111,6 +111,64 @@
       "basis": "from the end of bay 1's bay_out to the end of bay 2's"
     }
   ],
+  "mix": {
+    "layout_m8": "rover_cell_v4_m8",
+    "layout_m8_sha256": "f03623bf0c364341bcef4747b65e4714b418e2d2dde116bf5273dbbf131690b7",
+    "plan_m8_sha256": "f8f57133a4eaa0c5b361a35200414d480c067bbd64ecfeb100eed98e40705064",
+    "bound_sha256": "87e24d4124495dce775d473ba99c2382e37a188c9828485f6c712d39cae94292",
+    "bound_m8_sha256": "48f61d325fda658184fa23d5ff48a41853e08444c015effbd7f0461a85a4c1f6",
+    "cycle_s_m9": 536.721668,
+    "cycle_s_m8": 520.706594,
+    "bound_s_m9": 234.872879,
+    "bound_s_m8": 216.217324,
+    "measures": [
+      {
+        "name": "s_per_module",
+        "rank": "P0",
+        "value": 62.201662,
+        "unit": "s",
+        "better": "lower",
+        "known": "planned",
+        "basis": "three bays of 8 modules and three of 9 back to back, all the seconds over all 51 modules: (cycle_s at 8 + cycle_s at 9) / 17; cycle_s at 9 (rover_cell_v4) 536.72 s, at 8 (rover_cell_v4_m8) 520.71 s"
+      },
+      {
+        "name": "s_per_module_m9",
+        "rank": "beside",
+        "value": 59.635741,
+        "unit": "s",
+        "better": "lower",
+        "known": "planned",
+        "basis": "cycle_s at 9 / 9, rover_cell_v4"
+      },
+      {
+        "name": "s_per_module_m8",
+        "rank": "beside",
+        "value": 65.088324,
+        "unit": "s",
+        "better": "lower",
+        "known": "planned",
+        "basis": "cycle_s at 8 / 8, rover_cell_v4_m8's committed plan"
+      },
+      {
+        "name": "s_per_module_worse",
+        "rank": "beside",
+        "value": 65.088324,
+        "unit": "s",
+        "better": "lower",
+        "known": "planned",
+        "basis": "the larger of the two types' seconds a module: 8 modules"
+      },
+      {
+        "name": "s_per_module_bound",
+        "rank": "beside",
+        "value": 26.534718,
+        "unit": "s",
+        "better": "lower",
+        "known": "counted",
+        "basis": "(bound at 8 + bound at 9) / 17, each cycle_bound's bound_s of rover_cell/bound/<layout>.json: 216.22 and 234.87 s"
+      }
+    ]
+  },
   "gates": [
     {
       "name": "check_rows_failed",

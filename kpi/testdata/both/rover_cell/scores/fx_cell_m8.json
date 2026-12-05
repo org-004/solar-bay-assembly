@@ -1,0 +1,7 @@
+{
+  "layout": "fx_cell_m8",
+  "measures": [
+    {"name": "cycle_s", "rank": "P0", "value": 440.0, "unit": "s", "better": "lower", "known": "planned", "basis": "fixture: 55 s a module at 8"},
+    {"name": "failures_per_bay", "rank": "P0", "value": 0.28, "unit": "1", "better": "lower", "known": "modelled", "basis": "fixture"}
+  ]
+}

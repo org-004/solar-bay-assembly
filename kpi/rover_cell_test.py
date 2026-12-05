@@ -82,41 +82,89 @@ def by_series(lines):
 
 def main():
     kpis = manifest()
-    check(set(kpis) == {"cycle_s", "failures_per_bay"}, "rover-cell's KPIs: %s" % sorted(kpis))
+    check(set(kpis) == {"s_per_module", "failures_per_bay"}, "rover-cell's KPIs: %s" % sorted(kpis))
+    check("cycle_s" not in kpis, "cycle_s is still in the manifest")
+    spm = kpis.get("s_per_module", {})
+    check([s["id"] for s in spm.get("series", [])] == ["mix", "m8", "m9", "bound"],
+          "s_per_module's series: %r" % spm.get("series"))
+    check([s.get("dashed", False) for s in spm.get("series", [])] == [False, False, False, True],
+          "s_per_module: only bound is dashed")
+    check(spm.get("tier") == "P0" and spm.get("unit") == "s" and spm.get("better") == "lower",
+          "s_per_module: P0, s, lower")
+    for words in ("three bays back to back of 8 modules and three of 9", "all 51 modules",
+                  "(cycle_s at 8 + cycle_s at 9) / 17"):
+        check(words in spm.get("description", ""), "s_per_module's description lacks %r" % words)
+    rover = [k for k in json.load(open(os.path.join(KPI, "kpis.json"), encoding="utf-8"))["kpis"]
+             if k["program"] == "rover-cell"]
+    check(sum(k["timeout_s"] for k in rover) <= 900, "rover-cell's job is no longer cheap")
     extra = []
     prog = os.path.join(ROOT, "rover_cell", "bound", "cycle_bound")
     if os.environ.get("TEST_SRCDIR") and os.access(prog, os.X_OK):
         extra = ["--cycle-bound", prog]   # built by Bazel from this tree (no Bazel in a test)
 
-    # The current tree: the chosen rover-cell version's figures and its bound.
+    # The current tree: the chosen rover-cell version's two types, their figures and bounds,
+    # and the mix as the scorecard of the 9-module layout states it.
     with open(os.path.join(ROOT, "rover_cell", "versions.json"), encoding="utf-8") as f:
         chosen = [v for v in json.load(f)["versions"]
                   if v.get("direction") == "rover-cell" and v.get("status") == "chosen"]
     if chosen:
-        scores_path = os.path.join(ROOT, chosen[-1]["scores"])
-        if not os.path.isfile(scores_path):
-            check(False, "%s is not in the test's data: add it and the layout's bound file to "
-                  "//rover_cell:kpi_rover_cell_files and //rover_cell/bound:kpi_chosen_bound"
-                  % chosen[-1]["scores"])
-            return 1
-        with open(scores_path, encoding="utf-8") as f:
-            want = {m["name"]: m["value"] for m in json.load(f)["measures"]}
+        v = chosen[-1]
+        check(isinstance(v.get("m8"), dict), "the chosen version %s carries no 8-module type" % v["id"])
+        cards = {}
+        for t, entry in (("m9", v), ("m8", v.get("m8") or {})):
+            path = os.path.join(ROOT, entry.get("scores", "missing"))
+            if not os.path.isfile(path):
+                check(False, "%s is not in the test's data: add it and the layout's bound file to "
+                      "//rover_cell:kpi_rover_cell_files and //rover_cell/bound:kpi_chosen_bound"
+                      % entry.get("scores"))
+                return 1
+            with open(path, encoding="utf-8") as f:
+                cards[t] = json.load(f)
+        want = {t: {m["name"]: m["value"] for m in c["measures"]} for t, c in cards.items()}
         got = {}
         for kpi in kpis:
             lines, _ = run(kpis, ROOT, kpi, extra)
+            check([o["series"] for o in lines] == [s["id"] for s in kpis[kpi]["series"]],
+                  "%s: series in the manifest's order, all of them: %r" % (kpi, lines))
             got.update(by_series(lines))
-        check(got.get(("cycle_s", "chosen")) == want["cycle_s"], "cycle_s chosen %r, scores %r" % (
-            got.get(("cycle_s", "chosen")), want["cycle_s"]))
-        check(got.get(("failures_per_bay", "chosen")) == want["failures_per_bay"],
-              "failures_per_bay %r" % got.get(("failures_per_bay", "chosen")))
-        b = got.get(("cycle_s", "bound"))
-        check(b is not None and 0 < b <= want["cycle_s"], "bound %r, cycle_s %r" % (b, want["cycle_s"]))
+        c8, c9 = want["m8"]["cycle_s"], want["m9"]["cycle_s"]
+        near = lambda a, b, tol=1e-5: a is not None and b is not None and abs(a - b) <= tol
+        check(near(got.get(("s_per_module", "m9")), c9 / 9), "m9 %r, scores %r" % (
+            got.get(("s_per_module", "m9")), c9))
+        check(near(got.get(("s_per_module", "m8")), c8 / 8), "m8 %r, scores %r" % (
+            got.get(("s_per_module", "m8")), c8))
+        mix = got.get(("s_per_module", "mix"))
+        check(near(mix, (c8 + c9) / 17), "mix %r, (c8 + c9) / 17 = %r" % (mix, (c8 + c9) / 17))
+        card_mix = {m["name"]: m["value"] for m in cards["m9"].get("mix", {}).get("measures", [])}
+        check(near(mix, card_mix.get("s_per_module")), "mix %r, the scorecard's %r" % (
+            mix, card_mix.get("s_per_module")))
+        b = got.get(("s_per_module", "bound"))
+        check(near(b, card_mix.get("s_per_module_bound"), 1e-3), "bound %r, the scorecard's %r" % (
+            b, card_mix.get("s_per_module_bound")))
+        check(b is not None and mix is not None and 0 < b <= mix, "bound %r, mix %r" % (b, mix))
+        f8, f9 = want["m8"]["failures_per_bay"], want["m9"]["failures_per_bay"]
+        check(got.get(("failures_per_bay", "m8")) == f8 and got.get(("failures_per_bay", "m9")) == f9,
+              "failures_per_bay %r %r" % (got.get(("failures_per_bay", "m8")), got.get(("failures_per_bay", "m9"))))
+        check(near(got.get(("failures_per_bay", "mix")), (f8 + f9) / 2), "failures_per_bay mix")
         again, _ = run(kpis, ROOT, None, extra)
         check(by_series(again) == got, "the same tree gave other values: %r" % by_series(again))
 
-    # A fixture with a chosen version, a measure without a value and a bound file holding its value.
-    lines, _ = run(kpis, os.path.join(KPI, "testdata", "chosen"))
-    check(by_series(lines) == {("cycle_s", "chosen"): 500.5, ("cycle_s", "bound"): 250.25},
+    # A fixture with both types, each bound file holding its value.
+    lines, _ = run(kpis, os.path.join(KPI, "testdata", "both"), "s_per_module")
+    check([o["series"] for o in lines] == ["mix", "m8", "m9", "bound"], "fixture both: %r" % lines)
+    check(by_series(lines) == {("s_per_module", "mix"): round(899 / 17, 6), ("s_per_module", "m8"): 55.0,
+                               ("s_per_module", "m9"): 51.0,
+                               ("s_per_module", "bound"): round(412 / 17, 6)},
+          "fixture both: %r" % by_series(lines))
+    lines, _ = run(kpis, os.path.join(KPI, "testdata", "both"), "failures_per_bay")
+    check(by_series(lines) == {("failures_per_bay", "mix"): 0.29, ("failures_per_bay", "m8"): 0.28,
+                               ("failures_per_bay", "m9"): 0.3}, "fixture both: %r" % by_series(lines))
+
+    # A fixture of a version that lacks the 8-module type (every version before task 197),
+    # a measure without a value and a bound file holding its value: no mix, no bound, and
+    # the type it has.
+    lines, _ = run(kpis, os.path.join(KPI, "testdata", "chosen"), "s_per_module")
+    check(by_series(lines) == {("s_per_module", "m9"): round(500.5 / 9, 6)},
           "fixture chosen: %r" % by_series(lines))
     notes = [o.get("note", "") for o in lines]
     check(any("v03 fx_cell" in n for n in notes), "fixture chosen: notes %r" % notes)

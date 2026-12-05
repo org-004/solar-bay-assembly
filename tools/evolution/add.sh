@@ -13,7 +13,12 @@
 #   4. burns the caption of pages.py caption into docs/evolution/<id>.gif;
 #   5. runs pages.py write (the direction pages, the charts, the README results).
 # Defaults: --status chosen, --commit this. Refuses (exit 2) when the layout has
-# no committed plan or is already registered. Run it from anywhere; it works in
+# no committed plan or is already registered. A chosen rover-cell version carries
+# both types of bay (task 197): NAME of 9 modules and its twin NAME_m8 of 8
+# (rover_cell/bay_count/make_m8.py), each with its committed plan. Step 1 then
+# scores both, and the version is refused before anything is recorded when the
+# twin or its plan is missing, a gate of either fails or the two are not one
+# cell (tools/evolution/bay_types.py). Run it from anywhere; it works in
 # the repository that holds it. Bazel commands go through flock on $HOME/bazel.lock.
 set -e
 if [ $# -lt 4 ]; then
@@ -48,6 +53,17 @@ sys.exit(0 if any((x.get("layout") or {}).get("sha256") == sha for x in v) else 
   echo "add.sh: rover_cell/layouts/$name.json is already registered with this content; a change adds a new layout file" >&2
   exit 2
 fi
+base=$(python3 -I -B -c 'import json,sys; print(json.load(open(sys.argv[1])).get("base", ""))' "rover_cell/layouts/$name.json")
+both=""
+if [ "$status" = chosen ] && [ "$base" = rover_lane ]; then
+  both=${name}_m8
+  for f in "rover_cell/layouts/$both.json" "rover_cell/plans/$both.json"; do
+    if [ ! -f "$f" ]; then
+      echo "add.sh: refused: a chosen rover-cell version carries both types of bay (8 and 9 modules), and $name has no 8-module type: $f does not exist. Make it with python3 -I rover_cell/bay_count/make_m8.py $name, plan three bays, then add again" >&2
+      exit 2
+    fi
+  done
+fi
 id=$(python3 -I -B -c 'import json,sys
 v = json.load(open("rover_cell/versions.json"))["versions"]
 print("v%02d" % (max(int(x["id"][1:]) for x in v) + 1))')
@@ -59,6 +75,16 @@ echo "add.sh: 1/5 scoring $name"
 # version whose gate fails may still be registered (as a candidate).
 flock -o "$HOME/bazel.lock" bazel run --config=opt --config=agent //layout:score_layout -- "$name" --write \
   || [ $? -eq 1 ]
+if [ -n "$both" ]; then
+  echo "add.sh: 1/5 scoring $both, the 8-module type"
+  flock -o "$HOME/bazel.lock" bazel run --config=opt --config=agent //layout:score_layout -- "$both" --write \
+    || [ $? -eq 1 ]
+  python3 -I -B -c 'import sys; sys.path.insert(0, "tools/evolution"); import bay_types
+try:
+    bay_types.check(".", sys.argv[1])
+except ValueError as e:
+    sys.exit("add.sh: refused: %s" % e)' "$name" || exit 2
+fi
 
 echo "add.sh: 2/5 recording the bay of $name ($planned s)"
 xvfb_pid=""

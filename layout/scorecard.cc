@@ -571,6 +571,7 @@ std::string ScorecardText(const Scorecard& card) {
     }
     out += "# beside cycle_s, not ranked\n" + Aligned(table) + "\n";
   }
+  if (card.mix) out += MixText(*card.mix) + "\n";
   table = {{"gate", "figure", "limit", "unit", "pass", "basis"}};
   for (const Gate& g : card.gates) {
     table.push_back({g.name, Num(g.figure), g.holds + " " + Num(g.limit), g.unit,
@@ -690,6 +691,20 @@ bool Exists(const std::string& path) {
   return file.good();
 }
 
+// Sets card->mix by ComputeMix; false (with a note) on a fault.
+bool WithMix(Scorecard* card) {
+  std::string error;
+  const std::optional<Layout> layout =
+      LoadLayout(Env("LAYOUT_DIR", "rover_cell/layouts") + "/" + card->layout + ".json", &error);
+  if (!layout) {
+    std::fprintf(stderr, "score_layout: %s\n", error.c_str());
+    return false;
+  }
+  card->mix = ComputeMix(*card, BayModules(*layout), &error);
+  if (!error.empty()) std::fprintf(stderr, "score_layout: the mix of %s: %s\n", card->layout.c_str(), error.c_str());
+  return error.empty();
+}
+
 // The scorecard of `name` from its file when that is fresh, else computed
 // afresh (with a note on stderr). Nothing when it cannot be had.
 std::optional<Scorecard> Get(const std::string& name, bool compute) {
@@ -712,7 +727,15 @@ std::optional<Scorecard> Get(const std::string& name, bool compute) {
     if (card && card->layout_sha256 == layout_sha &&
         card->plan_sha256 == plan_sha && card->rates_sha256 == rates_sha &&
         card->physics_sha256 == physics_sha) {
-      return card;
+      // The mix reads the 8-module twin's plan and two bound files, not the
+      // checker: a card whose mix is stale is printed with the mix made afresh.
+      std::optional<Scorecard> fresh = card;
+      if (!WithMix(&*fresh)) return std::nullopt;
+      if (ScorecardToJson(*fresh) != ScorecardToJson(*card)) {
+        std::fprintf(stderr, "rover_cell/scores/%s.json: its mix is stale; made afresh (write "
+                     "it with --write)\n", name.c_str());
+      }
+      return fresh;
     }
     std::fprintf(stderr,
                  "rover_cell/scores/%s.json is missing or stale; computed afresh (write "
@@ -752,6 +775,7 @@ std::optional<Scorecard> Get(const std::string& name, bool compute) {
     std::fprintf(stderr, "score_layout: %s: %s\n", name.c_str(), error.c_str());
   } else {
     card->physics_sha256 = physics_sha;
+    if (!WithMix(&*card)) return std::nullopt;
   }
   return card;
 }

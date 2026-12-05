@@ -2,33 +2,37 @@
   "kpis": [
     {
       "program": "rover-cell",
-      "id": "cycle_s",
-      "name": "Cycle time of the chosen layout, and its floor",
+      "id": "s_per_module",
+      "name": "Seconds per module of the chosen layout over the mix of 8 and 9 module bays, and its floor",
       "unit": "s",
       "better": "lower",
       "tier": "P0",
-      "description": "Seconds a bay over three bays back to back in the committed plan of the chosen rover-cell layout (the newest version of direction rover-cell with status chosen in rover_cell/versions.json), as the scorecard writes it into the layout's scores file: (end of bay 2's bay_out - start of bay 0's tube_in) / 3, kinematic, on assumed speeds and process times. The dashed series is the lower bound no layout beats with that layout's stations and times, computed by rover_cell/bound's cycle_bound from rover_cell/bound/<layout>.json at the same commit; the gap between the two is the time left to win.",
+      "description": "Seconds per module of the chosen layout over a mix of bays (the owner, 2026-12-04): three bays back to back of 8 modules and three of 9, all the seconds over all 51 modules, that is (cycle_s at 8 + cycle_s at 9) / 17. One layout builds both: the chosen version of direction rover-cell in rover_cell/versions.json names its 9-module layout and its 8-module twin (m8), each with its committed three-bay plan, and cycle_s is the scorecard's (end of bay 2's bay_out - start of bay 0's tube_in) / 3, kinematic, on assumed speeds and process times. Beside it each type's seconds per module (m8: cycle_s at 8 / 8, m9: cycle_s at 9 / 9; the worse of the two is the higher line) and, dashed, the lower bound for the same mix, (bound at 8 + bound at 9) / 17, from rover_cell/bound's cycle_bound on each layout's bound file at the same commit. A version that cannot build one of the two types has no mix figure and no bound; the type it has is still drawn.",
       "series": [
-        {"id": "chosen", "name": "chosen layout"},
-        {"id": "bound", "name": "lower bound", "dashed": true}
+        {"id": "mix", "name": "mix of 3 bays of 8 and 3 of 9"},
+        {"id": "m8", "name": "8-module bays"},
+        {"id": "m9", "name": "9-module bays"},
+        {"id": "bound", "name": "lower bound of the mix", "dashed": true}
       ],
-      "command": ["python3", "kpi/rover_cell.py", "--kpi", "cycle_s"],
-      "paths": ["rover_cell/versions.json", "scores", "rover_cell/bound", "kpi/rover_cell.py"],
+      "command": ["python3", "kpi/rover_cell.py", "--kpi", "s_per_module"],
+      "paths": ["rover_cell/versions.json", "rover_cell/scores", "rover_cell/bound", "kpi/rover_cell.py"],
       "timeout_s": 300
     },
     {
       "program": "rover-cell",
       "id": "failures_per_bay",
-      "name": "Modelled failures a bay of the chosen layout",
+      "name": "Modelled failures a bay of the chosen layout, over the mix and per type",
       "unit": "1",
       "better": "lower",
       "tier": "P0",
-      "description": "Expected failures a bay of the chosen rover-cell layout, as the scorecard writes it: bay 0's count of each kind of operation in the committed plan times that kind's rate in rover_cell/scores/rates.json, summed. Every rate is an order-of-magnitude judgement (basis ours), so the figure ranks layouts under the same rates and predicts nothing on its own.",
+      "description": "Expected failures a bay of the chosen rover-cell layout, as the scorecard writes it for each type of bay: bay 0's count of each kind of operation in the committed plan times that kind's rate in rover_cell/scores/rates.json, summed. Series m8 and m9 are the 8-module and 9-module layouts of the chosen version; mix is their mean, a bay over three bays of each. Every rate is an order-of-magnitude judgement (basis ours), so the figure ranks layouts under the same rates and predicts nothing on its own.",
       "series": [
-        {"id": "chosen", "name": "chosen layout"}
+        {"id": "mix", "name": "mean over the mix"},
+        {"id": "m8", "name": "8-module bays"},
+        {"id": "m9", "name": "9-module bays"}
       ],
       "command": ["python3", "kpi/rover_cell.py", "--kpi", "failures_per_bay"],
-      "paths": ["rover_cell/versions.json", "scores", "kpi/rover_cell.py"],
+      "paths": ["rover_cell/versions.json", "rover_cell/scores", "kpi/rover_cell.py"],
       "timeout_s": 60
     },
     {

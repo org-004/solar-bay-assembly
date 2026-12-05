@@ -196,6 +196,25 @@ struct OperationCount {
   double expected = 0.0;         // count x rate.
 };
 
+// Seconds a module over the owner's mix (2026-12-04; layout/scorecard.md,
+// "The mix"): three bays of 8 modules and three of 9 back to back, all the
+// seconds over all 51 modules, (cycle_s at 8 + cycle_s at 9) / 17. A layout
+// of 9 modules carries it when LAYOUT_DIR holds its 8-module twin <name>_m8
+// (rover_cell/bay_count/make_m8.py) with a committed plan; ComputeMix makes it.
+//   measures, in this order: s_per_module (P0, the mix), s_per_module_m9
+//   (cycle_s at 9 / 9), s_per_module_m8 (the twin's cycle_s / 8),
+//   s_per_module_worse (the larger of the two) and s_per_module_bound
+//   ((bound at 8 + bound at 9) / 17 from rover_cell/bound/<name>.json and
+//   <name>_m8.json by bound::Compute; none when either file is missing).
+struct Mix {
+  std::string layout_m8;                       // "<name>_m8"
+  std::string layout_m8_sha256, plan_m8_sha256;
+  std::string bound_sha256, bound_m8_sha256;   // Empty when there is no file.
+  double cycle_s_m9 = 0.0, cycle_s_m8 = 0.0;
+  std::optional<double> bound_s_m9, bound_s_m8;
+  std::vector<Measure> measures;
+};
+
 struct Scorecard {
   std::string layout;            // The layout's name.
   std::string layout_sha256, plan_sha256, rates_sha256;
@@ -205,6 +224,7 @@ struct Scorecard {
   std::string physics_sha256;
   std::vector<Measure> measures;     // In the order of the table above.
   std::vector<Figure> figures;       // one_bay_s, interval_s.
+  std::optional<Mix> mix;            // A layout of 9 modules with a twin of 8.
   std::vector<Gate> gates;           // In the order of the comment above.
   std::vector<Count> part_count;     // The breakdown of part_count.
   std::vector<Count> driven_axes;    // The breakdown of driven_axes.
@@ -269,6 +289,18 @@ std::optional<Scorecard> ComputeScorecardWithReport(
     const ModelPaths& paths, const std::string& layout_sha256,
     const std::string& plan_sha256, const std::string& rates_sha256,
     const PhysicsRecord* physics, const CheckReport& report, std::string* error);
+
+// The mix of a card of a 9-module layout (`bay_modules` its layout's count)
+// with its twin <card.layout>_m8 of LAYOUT_DIR, PLAN_DIR and BOUND_DIR
+// (default rover_cell/bound): nothing, and no error, when the layout is not of
+// 9 modules or the twin or its plan is missing. Sets *error and returns
+// nothing when a file is bad or the twin is not of 8 modules; *error stays
+// empty otherwise. Reads the twin's plan (CycleFiguresOf) and the two bound
+// files, no checker: well under a second.
+std::optional<Mix> ComputeMix(const Scorecard& card, int bay_modules, std::string* error);
+
+// The mix's lines of ScorecardText: one per measure, value and basis.
+std::string MixText(const Mix& mix);
 
 // rover_cell/scores/<name>.json and --json: the same text, 2-space indent, a final
 // newline. ScorecardFromJson reads it back.

@@ -24,6 +24,30 @@ Count MakeCount(const std::string& kind, int count) {
   return c;
 }
 
+OJson MeasureJson(const Measure& m) {
+  OJson e = OJson::object();
+  e["name"] = m.name;
+  e["rank"] = m.rank;
+  e["value"] = m.value ? OJson(*m.value) : OJson(nullptr);
+  e["unit"] = m.unit;
+  e["better"] = m.better;
+  e["known"] = m.known;
+  e["basis"] = m.basis;
+  return e;
+}
+
+Measure MeasureOf(const nlohmann::json& e) {
+  Measure m;
+  m.name = e.at("name").get<std::string>();
+  m.rank = e.at("rank").get<std::string>();
+  if (!e.at("value").is_null()) m.value = e.at("value").get<double>();
+  m.unit = e.at("unit").get<std::string>();
+  m.better = e.at("better").get<std::string>();
+  m.known = e.at("known").get<std::string>();
+  m.basis = e.at("basis").get<std::string>();
+  return m;
+}
+
 }  // namespace
 
 std::string ScorecardToJson(const Scorecard& card) {
@@ -34,17 +58,7 @@ std::string ScorecardToJson(const Scorecard& card) {
   j["rates_sha256"] = card.rates_sha256;
   if (!card.physics_sha256.empty()) j["physics_sha256"] = card.physics_sha256;
   OJson measures = OJson::array();
-  for (const Measure& m : card.measures) {
-    OJson e = OJson::object();
-    e["name"] = m.name;
-    e["rank"] = m.rank;
-    e["value"] = m.value ? OJson(*m.value) : OJson(nullptr);
-    e["unit"] = m.unit;
-    e["better"] = m.better;
-    e["known"] = m.known;
-    e["basis"] = m.basis;
-    measures.push_back(e);
-  }
+  for (const Measure& m : card.measures) measures.push_back(MeasureJson(m));
   j["measures"] = measures;
   OJson figures = OJson::array();
   for (const Figure& f : card.figures) {
@@ -57,6 +71,23 @@ std::string ScorecardToJson(const Scorecard& card) {
     figures.push_back(e);
   }
   j["figures"] = figures;
+  if (card.mix) {
+    const Mix& x = *card.mix;
+    OJson mix = OJson::object();
+    mix["layout_m8"] = x.layout_m8;
+    mix["layout_m8_sha256"] = x.layout_m8_sha256;
+    mix["plan_m8_sha256"] = x.plan_m8_sha256;
+    mix["bound_sha256"] = x.bound_sha256;
+    mix["bound_m8_sha256"] = x.bound_m8_sha256;
+    mix["cycle_s_m9"] = x.cycle_s_m9;
+    mix["cycle_s_m8"] = x.cycle_s_m8;
+    mix["bound_s_m9"] = x.bound_s_m9 ? OJson(*x.bound_s_m9) : OJson(nullptr);
+    mix["bound_s_m8"] = x.bound_s_m8 ? OJson(*x.bound_s_m8) : OJson(nullptr);
+    OJson list = OJson::array();
+    for (const Measure& m : x.measures) list.push_back(MeasureJson(m));
+    mix["measures"] = list;
+    j["mix"] = mix;
+  }
   OJson gates = OJson::array();
   for (const Gate& g : card.gates) {
     OJson e = OJson::object();
@@ -127,17 +158,7 @@ std::optional<Scorecard> ScorecardFromJson(const std::string& text,
     if (j.contains("physics_sha256")) {
       card.physics_sha256 = j.at("physics_sha256").get<std::string>();
     }
-    for (const nlohmann::json& e : j.at("measures")) {
-      Measure m;
-      m.name = e.at("name").get<std::string>();
-      m.rank = e.at("rank").get<std::string>();
-      if (!e.at("value").is_null()) m.value = e.at("value").get<double>();
-      m.unit = e.at("unit").get<std::string>();
-      m.better = e.at("better").get<std::string>();
-      m.known = e.at("known").get<std::string>();
-      m.basis = e.at("basis").get<std::string>();
-      card.measures.push_back(m);
-    }
+    for (const nlohmann::json& e : j.at("measures")) card.measures.push_back(MeasureOf(e));
     if (j.contains("figures")) {
       for (const nlohmann::json& e : j.at("figures")) {
         Figure f;
@@ -148,6 +169,21 @@ std::optional<Scorecard> ScorecardFromJson(const std::string& text,
         f.basis = e.at("basis").get<std::string>();
         card.figures.push_back(f);
       }
+    }
+    if (j.contains("mix")) {
+      const nlohmann::json& x = j.at("mix");
+      Mix mix;
+      mix.layout_m8 = x.at("layout_m8").get<std::string>();
+      mix.layout_m8_sha256 = x.at("layout_m8_sha256").get<std::string>();
+      mix.plan_m8_sha256 = x.at("plan_m8_sha256").get<std::string>();
+      mix.bound_sha256 = x.at("bound_sha256").get<std::string>();
+      mix.bound_m8_sha256 = x.at("bound_m8_sha256").get<std::string>();
+      mix.cycle_s_m9 = x.at("cycle_s_m9").get<double>();
+      mix.cycle_s_m8 = x.at("cycle_s_m8").get<double>();
+      if (!x.at("bound_s_m9").is_null()) mix.bound_s_m9 = x.at("bound_s_m9").get<double>();
+      if (!x.at("bound_s_m8").is_null()) mix.bound_s_m8 = x.at("bound_s_m8").get<double>();
+      for (const nlohmann::json& e : x.at("measures")) mix.measures.push_back(MeasureOf(e));
+      card.mix = mix;
     }
     card.pass = true;
     for (const nlohmann::json& e : j.at("gates")) {

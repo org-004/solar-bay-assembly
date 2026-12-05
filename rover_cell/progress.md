@@ -22,6 +22,11 @@ The chosen version is v34, "The rover cell, version 8: two rovers and approach a
 | P2 | mass_in_transit_kg | 6260.0 | kg | lower | counted | the transport row's parts less infed parts (owner's definition) |
 | P2 | input_tolerance | none | mm | higher | none | nothing is sensed in this cell, so no error of the infed parts is measured or corrected |
 | P2 | plan_s | none | s | lower | none | the committed plan does not hold the time plan_layout took |
+| P0 | s_per_module | 54.53 | s per module | lower | planned | three bays of 8 modules and three of 9 back to back, all the seconds over all 51 modules: (cycle_s at 8 + cycle_s at 9) / 17; cycle_s at 9 (rover_cell_v8) 480.63 s, at 8 (rover_cell_v8_m8) 446.32 s |
+| mix | s_per_module_m9 | 53.40 | s per module | lower | planned | cycle_s at 9 / 9, rover_cell_v8 |
+| mix | s_per_module_m8 | 55.79 | s per module | lower | planned | cycle_s at 8 / 8, rover_cell_v8_m8's committed plan |
+| mix | s_per_module_worse | 55.79 | s per module | lower | planned | the larger of the two types' seconds a module: 8 modules |
+| mix | s_per_module_bound | 24.24 | s per module | lower | counted | (bound at 8 + bound at 9) / 17, each cycle_bound's bound_s of rover_cell/bound/<layout>.json: 196.70 and 215.36 s |
 
 | Gate | Figure | Limit | Result |
 |---|---|---|---|
@@ -76,6 +81,11 @@ A filled circle is a cycle time that is planned, a square one that is measured, 
 | P2 | mass_in_transit_kg | 6260.0 | kg | lower | counted | the transport row's parts less infed parts (owner's definition) |
 | P2 | input_tolerance | none | mm | higher | none | nothing is sensed in this cell, so no error of the infed parts is measured or corrected |
 | P2 | plan_s | none | s | lower | none | the committed plan does not hold the time plan_layout took |
+| P0 | s_per_module | 54.53 | s per module | lower | planned | three bays of 8 modules and three of 9 back to back, all the seconds over all 51 modules: (cycle_s at 8 + cycle_s at 9) / 17; cycle_s at 9 (rover_cell_v8) 480.63 s, at 8 (rover_cell_v8_m8) 446.32 s |
+| mix | s_per_module_m9 | 53.40 | s per module | lower | planned | cycle_s at 9 / 9, rover_cell_v8 |
+| mix | s_per_module_m8 | 55.79 | s per module | lower | planned | cycle_s at 8 / 8, rover_cell_v8_m8's committed plan |
+| mix | s_per_module_worse | 55.79 | s per module | lower | planned | the larger of the two types' seconds a module: 8 modules |
+| mix | s_per_module_bound | 24.24 | s per module | lower | counted | (bound at 8 + bound at 9) / 17, each cycle_bound's bound_s of rover_cell/bound/<layout>.json: 196.70 and 215.36 s |
 
 | Gate | Figure | Limit | Result |
 |---|---|---|---|
@@ -295,13 +305,18 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | not ranked | interval_s | 535.73 | s | - | planned | from the end of bay 1's bay_out to the end of bay 2's |
 | P0 | failures_per_bay | 0.382 | - | lower | modelled | count of operations by kind x rates of scores/rates.json; 100% of it on rates of basis ours |
 | P0 | physics_share | 0 | - | higher | counted | no committed, repeatable run in physics of this layout's arms and parts |
-| P1 | part_count | 26 | - | lower | counted | pieces of equipment by the rule of docs/scorecard.md |
+| P1 | part_count | 26 | - | lower | counted | pieces of equipment by the rule of layout/scorecard.md |
 | P1 | arms | 5 | arms | lower | counted | arms of the layout |
-| P1 | driven_axes | 43 | - | lower | counted | arm joints, tracks, driven tools and grips by the rule of docs/scorecard.md |
+| P1 | driven_axes | 43 | - | lower | counted | arm joints, tracks, driven tools and grips by the rule of layout/scorecard.md |
 | P1 | placement_mm | none | mm | lower | none | nothing is held or sensed in this cell; the stand-in cell's figure is another cell's |
 | P2 | mass_in_transit_kg | 6260.0 | kg | lower | counted | the transport row's parts less infed parts (owner's definition) |
 | P2 | input_tolerance | none | mm | higher | none | nothing is sensed in this cell, so no error of the infed parts is measured or corrected |
 | P2 | plan_s | none | s | lower | none | the committed plan does not hold the time plan_layout took |
+| P0 | s_per_module | 62.20 | s per module | lower | planned | three bays of 8 modules and three of 9 back to back, all the seconds over all 51 modules: (cycle_s at 8 + cycle_s at 9) / 17; cycle_s at 9 (rover_cell_v4) 536.72 s, at 8 (rover_cell_v4_m8) 520.71 s |
+| mix | s_per_module_m9 | 59.64 | s per module | lower | planned | cycle_s at 9 / 9, rover_cell_v4 |
+| mix | s_per_module_m8 | 65.09 | s per module | lower | planned | cycle_s at 8 / 8, rover_cell_v4_m8's committed plan |
+| mix | s_per_module_worse | 65.09 | s per module | lower | planned | the larger of the two types' seconds a module: 8 modules |
+| mix | s_per_module_bound | 26.53 | s per module | lower | counted | (bound at 8 + bound at 9) / 17, each cycle_bound's bound_s of rover_cell/bound/<layout>.json: 216.22 and 234.87 s |
 
 | Gate | Figure | Limit | Result |
 |---|---|---|---|

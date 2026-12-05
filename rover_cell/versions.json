@@ -188,7 +188,18 @@
         "path": "rover_cell/plans/rover_cell_v8.json",
         "sha256": "3966285ed1cbbc62d1e56af7656cfb5ffc8d00fc8fc41f17336efe56ee57f601"
       },
-      "scores": "rover_cell/scores/rover_cell_v8.json"
+      "scores": "rover_cell/scores/rover_cell_v8.json",
+      "m8": {
+        "layout": {
+          "path": "rover_cell/layouts/rover_cell_v8_m8.json",
+          "sha256": "060464a7764adc05682c74746099ad89f9af73a3d1ce6f60ce8711cf3e3f1723"
+        },
+        "plan": {
+          "path": "rover_cell/plans/rover_cell_v8_m8.json",
+          "sha256": "873088be9acbfd5e247c1d0cc57e63134542a8bfe04d04dc4970c5e8131a267e"
+        },
+        "scores": "rover_cell/scores/rover_cell_v8_m8.json"
+      }
     }
   ]
 }

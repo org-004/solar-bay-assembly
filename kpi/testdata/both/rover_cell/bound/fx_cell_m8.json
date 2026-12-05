@@ -1,0 +1,5 @@
+{
+  "name": "fx_cell_m8",
+  "about": "A fixture of kpi/rover_cell_test.py: a bound file that holds the bound's value.",
+  "bound_s": {"value": 196.0, "basis": "fixture"}
+}

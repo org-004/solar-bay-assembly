@@ -1,0 +1,9 @@
+{
+  "about": "A fixture of kpi/rover_cell_test.py: a chosen rover-cell version with both types of bay, 9 modules (its layout) and 8 (its m8).",
+  "versions": [
+    {"id": "v04", "direction": "rover-cell", "status": "chosen",
+     "layout": {"path": "rover_cell/layouts/fx_cell.json"}, "scores": "rover_cell/scores/fx_cell.json",
+     "m8": {"layout": {"path": "rover_cell/layouts/fx_cell_m8.json"}, "plan": {"path": "rover_cell/plans/fx_cell_m8.json"},
+            "scores": "rover_cell/scores/fx_cell_m8.json"}}
+  ]
+}

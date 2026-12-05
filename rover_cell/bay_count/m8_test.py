@@ -12,6 +12,9 @@ For each pair (a 9-module layout, its committed _m8 variant):
      speeds, legs, the rover's figures and paths) must be equal;
   3. the check of 2 itself fails on a copy of the variant with one station
      moved by 0.1 m, with a process time changed, and with a leg's speed changed.
+And in rover_cell/versions.json (task 197 R1): the chosen rover-cell version
+carries its 8-module type ("m8"), a pair of PAIRS, and every recorded m8
+layout and plan file has the sha256 its version records.
 Exit 0 when all hold.
 """
 import copy
@@ -25,6 +28,7 @@ import make_m8  # noqa: E402
 
 PAIRS = [("rover_cell_v8", "rover_cell_v8_m8")]
 LAYOUTS = os.environ.get("LAYOUT_DIR", "rover_cell/layouts")
+VERSIONS = os.environ.get("VERSIONS_JSON", "rover_cell/versions.json")
 
 # Paths (dotted, list indices as [i]) where the two files may differ.
 TEXT = [r"name", r"title", r"summary", r"order\.note", r"rover\.does", r"staging\.why",
@@ -107,8 +111,33 @@ def faults(l9, l8):
     return out
 
 
+def registry_faults():
+    """Task 197 R1 on the registry: the chosen rover-cell version carries both types."""
+    import hashlib
+    with open(VERSIONS) as f:
+        versions = json.load(f)["versions"]
+    name = lambda e: os.path.splitext(os.path.basename(e["layout"]["path"]))[0]
+    out = []
+    chosen = [v for v in versions if v.get("direction") == "rover-cell" and v.get("status") == "chosen"]
+    if chosen:
+        v = chosen[-1]
+        if not isinstance(v.get("m8"), dict):
+            out.append("the chosen version %s carries no 8-module type (\"m8\")" % v["id"])
+        elif (name(v), name(v["m8"])) not in PAIRS:
+            out.append("%s's pair (%s, %s) is not in PAIRS" % (v["id"], name(v), name(v["m8"])))
+    for v in versions:
+        for key in ("layout", "plan"):
+            rec = (v.get("m8") or {}).get(key)
+            if rec is None:
+                continue
+            with open(rec["path"], "rb") as f:
+                if hashlib.sha256(f.read()).hexdigest() != rec["sha256"]:
+                    out.append("%s's m8 %s %s changed since it was registered" % (v["id"], key, rec["path"]))
+    return out
+
+
 def main():
-    fails = []
+    fails = registry_faults()
     for n9, n8 in PAIRS:
         with open(os.path.join(LAYOUTS, n9 + ".json")) as f:
             l9 = json.load(f)
