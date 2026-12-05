@@ -27,7 +27,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import make_m8  # noqa: E402
 
 PAIRS = [("rover_cell_v8", "rover_cell_v8_m8"), ("rover_cell_v8_ta", "rover_cell_v8_ta_m8"),
-         ("rover_cell_v11", "rover_cell_v11_m8")]
+         ("rover_cell_v11", "rover_cell_v11_m8"), ("rover_cell_v12", "rover_cell_v12_m8")]
 LAYOUTS = os.environ.get("LAYOUT_DIR", "rover_cell/layouts")
 VERSIONS = os.environ.get("VERSIONS_JSON", "rover_cell/versions.json")
 

@@ -1,7 +1,7 @@
 // The motor torque gate of the scorecard (layout/scorecard_torque.h, task 199).
 //
-//   1. The chosen version's two committed plans (rover_cell_v11 and its twin
-//      rover_cell_v11_m8): every arm is gated (task 220: the KR 20 pin arms and
+//   1. The chosen version's two committed plans (rover_cell_v12 and its twin
+//      rover_cell_v12_m8, task 223): every arm is gated (task 220: the KR 20 pin arms and
 //      the KR 10 bolt arm too), each held to its model's physics-safe limit
 //      (TorqueLimitOf), the KR 210s within theirs, and the committed cards
 //      hold the figure, the limit, the basis and the verdict the program
@@ -13,8 +13,8 @@
 //      fails the gate on module_arm_a, and tools/evolution/bay_types.py, which
 //      add.sh and pages.py add run before registering a version as chosen,
 //      refuses the version; it refuses a card without the gate too. Since
-//      task 220 the committed rover_cell_v11 fails the gate on its pin arms,
-//      and bay_types refuses it as well.
+//      task 220 rover_cell_v11 (v39) fails the gate on its pin arms, and
+//      bay_types refuses it; task 223's rover_cell_v12 (v40) passes it.
 //   4. Task 220: one move of a pin arm (KR 20) and one of the bolt arm
 //      (KR 10), alone in the plan, pass the gate as planned and fail it played
 //      faster (speed scale 2.5).
@@ -45,7 +45,7 @@ namespace {
 
 namespace fs = std::filesystem;
 
-constexpr char kChosen[] = "rover_cell_v11";
+constexpr char kChosen[] = "rover_cell_v12";
 
 std::string Env(const char* name, const char* fallback) {
   const char* v = std::getenv(name);

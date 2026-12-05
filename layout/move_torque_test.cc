@@ -1,9 +1,10 @@
 // An arm's move_torque_limit (layout/layout_parts.h, run 187): each move of
-// a KR 210 timed at its own speed scale, the largest at which its inverse
+// a KR 210, and since task 223 of a KR 20 or KR 10, timed at its own speed scale, the largest at which its inverse
 // dynamics ask at most that fraction of every motor (layout/layout_torque.h,
 // ArmDynamics::LargestScale), carried in the plan as Segment::speed_scale.
 // No bay is planned here: the moves are rover_cell_v6's committed ones, and
-// the committed plans of rover_cell_v9, _v9_two and _v10 are read as they are.
+// the committed plans of rover_cell_v9, _v9_two, _v10, _v11 and _v12 (and
+// v12's _m8) are read as they are.
 
 #include <algorithm>
 #include <cstdio>
@@ -183,9 +184,12 @@ TEST(MoveTorque, TheLargestScaleOfAMoveOverItsLimit) {
 
 // The committed plans of the layouts with move_torque_limit: every move and
 // leg of such an arm asks at most the limit at its own scale, in every bay;
-// some keep full speed and some are slowed; no other arm's segment is scaled.
+// each such arm keeps some at full speed, and each layout slows some (an arm
+// whose moves all ask little, rover_cell_v12_m8's module_arm, slows none);
+// no other arm's segment is scaled.
 TEST(MoveTorque, CommittedPlansKeepEachMoveWithinItsLimit) {
-  for (const std::string name : {"rover_cell_v9", "rover_cell_v9_two", "rover_cell_v10"}) {
+  for (const std::string name : {"rover_cell_v9", "rover_cell_v9_two", "rover_cell_v10",
+                                 "rover_cell_v12", "rover_cell_v12_m8"}) {
     SCOPED_TRACE(name);
     std::string error;
     const std::optional<Layout> layout = LoadLayout(LayoutPath(name), &error);
@@ -196,6 +200,7 @@ TEST(MoveTorque, CommittedPlansKeepEachMoveWithinItsLimit) {
     const std::unique_ptr<LayoutScene> scene =
         LayoutScene::Load(*layout, paths, plan->figures.joint_margin_deg, &error);
     ASSERT_TRUE(scene) << error;
+    int slowed_in_layout = 0;
     for (const ArmUse& arm : layout->arms) {
       const ArmPlan* ap = nullptr;
       for (const ArmPlan& a : plan->arms) {
@@ -223,9 +228,92 @@ TEST(MoveTorque, CommittedPlansKeepEachMoveWithinItsLimit) {
       std::printf("%s %s: %d moves and legs at full speed, %d slowed, worst %.4f\n", name.c_str(),
                   arm.name.c_str(), full, slowed, worst);
       EXPECT_GT(full, 0) << arm.name;
-      EXPECT_GT(slowed, 0) << arm.name;
+      slowed_in_layout += slowed;
+    }
+    EXPECT_GT(slowed_in_layout, 0);
+  }
+}
+
+// The small arms (task 223): rover_cell_v12 is rover_cell_v11 with
+// move_torque_limit 0.86 on the KR 20 pin arms and 0.85 on the KR 10 bolt
+// arm. v11's pin_arm_b retreat of step 294 (bay 1) asks 1.4499 of joint 2
+// (task 220's worst); v12 plays the same leg slower and within 0.86. A KR 20
+// move over its limit at full speed (pin_arm_a, step 20) is played at the
+// largest scale under 0.86, which LargestScale finds again from the
+// datasheet's motion.
+const Segment* SegmentOf(const Plan& plan, const std::string& arm, int step,
+                         const std::string& kind) {
+  for (const ArmPlan& a : plan.arms) {
+    if (a.name != arm) continue;
+    for (const Segment& s : a.segments) {
+      if (s.step == step && s.kind == kind) return &s;
     }
   }
+  return nullptr;
+}
+
+TEST(MoveTorque, TheSmallArmsLegsAndMovesAreTimedFromTheirTorque) {
+  std::string error;
+  const std::optional<Layout> v11 = LoadLayout(LayoutPath("rover_cell_v11"), &error);
+  ASSERT_TRUE(v11.has_value()) << error;
+  const std::optional<Layout> v12 = LoadLayout(LayoutPath("rover_cell_v12"), &error);
+  ASSERT_TRUE(v12.has_value()) << error;
+  for (const ArmUse& a : v12->arms) {
+    if (a.model == "kr20_r1810_2") EXPECT_EQ(a.move_torque_limit, 0.86) << a.name;
+    if (a.model == "kr10_r1100_2") EXPECT_EQ(a.move_torque_limit, 0.85) << a.name;
+  }
+  const std::optional<Plan> before = PlanOf("rover_cell_v11");
+  const std::optional<Plan> after = PlanOf("rover_cell_v12");
+  ASSERT_TRUE(before.has_value() && after.has_value());
+  const ModelPaths paths = ModelPaths::FromEnvironment();
+  const std::unique_ptr<LayoutScene> scene =
+      LayoutScene::Load(*v12, paths, after->figures.joint_margin_deg, &error);
+  ASSERT_TRUE(scene) << error;
+
+  const std::string pin_b = "pin_arm_b";
+  std::unique_ptr<ArmDynamics> dynamics = ArmDynamics::Create(*v12, paths, pin_b, &error);
+  ASSERT_TRUE(dynamics) << error;
+  const ArmMotion motion = MotionOf(*scene, scene->ArmIndex(pin_b), after->figures);
+  const Segment* fast = SegmentOf(*before, pin_b, 294, "retreat");
+  const Segment* slow = SegmentOf(*after, pin_b, 294, "retreat");
+  ASSERT_NE(fast, nullptr);
+  ASSERT_NE(slow, nullptr);
+  TorqueDemand d_fast, d_slow;
+  ASSERT_TRUE(dynamics->AlongSegment(*fast, motion, before->figures, &d_fast, &error)) << error;
+  ASSERT_TRUE(dynamics->AlongSegment(*slow, motion, after->figures, &d_slow, &error)) << error;
+  std::printf("pin_arm_b step 294 retreat: v11 %.4f (axis %d) in %.3f s; v12 scale %.2f, %.4f "
+              "(axis %d) in %.3f s\n",
+              d_fast.Worst(), d_fast.WorstAxis() + 1, fast->t1 - fast->t0, slow->speed_scale,
+              d_slow.Worst(), d_slow.WorstAxis() + 1, slow->t1 - slow->t0);
+  EXPECT_EQ(fast->speed_scale, 1.0);
+  EXPECT_GT(d_fast.Worst(), 1.4);
+  EXPECT_EQ(d_fast.WorstAxis(), 1);
+  EXPECT_LT(slow->speed_scale, 1.0);
+  EXPECT_LE(d_slow.Worst(), 0.86);
+  EXPECT_GT(slow->t1 - slow->t0, fast->t1 - fast->t0);
+
+  const std::string pin_a = "pin_arm_a";
+  dynamics = ArmDynamics::Create(*v12, paths, pin_a, &error);
+  ASSERT_TRUE(dynamics) << error;
+  const ArmMotion full = MotionOf(*scene, scene->ArmIndex(pin_a), after->figures);
+  const Segment* move = SegmentOf(*after, pin_a, 20, "move");
+  ASSERT_NE(move, nullptr);
+  TorqueDemand at_full;
+  Segment one = *move;
+  one.speed_scale = 1.0;
+  ASSERT_TRUE(dynamics->AlongSegment(one, full, after->figures, &at_full, &error)) << error;
+  double scale = 0.0;
+  TorqueDemand at;
+  ASSERT_TRUE(dynamics->LargestScale(move->path, move->tool, move->held, full, after->figures,
+                                     0.86, &scale, &at, &error))
+      << error;
+  std::printf("pin_arm_a step 20 move: full speed %.4f (axis %d); largest scale under 0.86 %.2f "
+              "(%.4f), the plan's %.2f\n",
+              at_full.Worst(), at_full.WorstAxis() + 1, scale, at.Worst(), move->speed_scale);
+  EXPECT_GT(at_full.Worst(), 1.0);
+  EXPECT_LT(scale, 1.0);
+  EXPECT_LE(at.Worst(), 0.86);
+  EXPECT_DOUBLE_EQ(move->speed_scale, scale);
 }
 
 }  // namespace
