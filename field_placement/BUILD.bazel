@@ -87,8 +87,15 @@ cc_library(
 
 cc_library(
     name = "placement_control",
-    srcs = ["placement_control.cc"],
-    hdrs = ["placement_control.h"],
+    # Task 185: mode_sense.* is the rover's modes from its inclinometer after a release.
+    srcs = [
+        "mode_sense.cc",
+        "placement_control.cc",
+    ],
+    hdrs = [
+        "mode_sense.h",
+        "placement_control.h",
+    ],
     deps = [
         ":joint_model",
         ":placement_model",

@@ -171,6 +171,44 @@ ShaperModes ShaperModesFor(double k, const BayFigures& bay) {
   return s;
 }
 
+ShaperModes DesignShaperModes(const BayFigures& bay) {
+  // Each tyre-borne mode's range over the model's three tables (yaw is not
+  // monotonic in the stiffness): a ZV at each end of it, at the softest and
+  // the stiffest tyre's zeta; the bay's bending (6.44-6.78 Hz) one ZV at its
+  // middle.
+  const ShaperModes a = ShaperModesFor(150e3, bay), b = ShaperModesFor(300e3, bay), c = ShaperModesFor(500e3, bay);
+  ShaperModes s = b;
+  auto range = [](double x, double y, double z, double* lo, double* hi) {
+    *lo = std::min({x, y, z});
+    *hi = std::max({x, y, z});
+  };
+  range(a.across_hz, b.across_hz, c.across_hz, &s.across_lo_hz, &s.across_hz);
+  range(a.along_hz, b.along_hz, c.along_hz, &s.along_lo_hz, &s.along_hz);
+  range(a.bounce_hz, b.bounce_hz, c.bounce_hz, &s.bounce_lo_hz, &s.bounce_hz);
+  range(a.yaw_hz, b.yaw_hz, c.yaw_hz, &s.yaw_lo_hz, &s.yaw_hz);
+  range(a.overhang_hz, b.overhang_hz, c.overhang_hz, &s.overhang_lo_hz, &s.overhang_hz);
+  s.bay_hz = 0.5 * (std::min({a.bay_hz, b.bay_hz, c.bay_hz}) + std::max({a.bay_hz, b.bay_hz, c.bay_hz}));
+  s.lo_zeta = a.tyre_zeta;
+  s.tyre_zeta = c.tyre_zeta;
+  return s;
+}
+
+ShaperModes SiteShaperModes(const SiteSense& site, const BayFigures& bay) {
+  const double i = SiteIndex(site);
+  const ShaperModes a = ShaperModesFor(i <= 1.0 ? 150e3 : 300e3, bay), b = ShaperModesFor(i <= 1.0 ? 300e3 : 500e3, bay);
+  const double f = i <= 1.0 ? i : i - 1.0;
+  auto mix = [f](double x, double y) { return x + f * (y - x); };
+  ShaperModes s = a;
+  s.bay_hz = mix(a.bay_hz, b.bay_hz);
+  s.overhang_hz = mix(a.overhang_hz, b.overhang_hz);
+  s.across_hz = mix(a.across_hz, b.across_hz);
+  s.along_hz = mix(a.along_hz, b.along_hz);
+  s.yaw_hz = mix(a.yaw_hz, b.yaw_hz);
+  s.bounce_hz = mix(a.bounce_hz, b.bounce_hz);
+  s.tyre_zeta = mix(a.tyre_zeta, b.tyre_zeta);
+  return s;
+}
+
 Draw SampleDraw(std::uint32_t seed, int index) {
   std::mt19937 rng(seed * 1000003u + static_cast<std::uint32_t>(index) * 7919u + 17u);
   auto u = [&](double half) { return UniformReal(rng, -half, half); };
@@ -198,6 +236,62 @@ Draw SampleDraw(std::uint32_t seed, int index) {
   d.pin_x = u(kTubeRadius * kLatchHoleAngle) + u(kLatchPinPlace);
   d.pin_y = u(kLatchHoleAlong) + u(kLatchPinPlace);
   return d;
+}
+
+ControlSettings ControllerSettings(const Draw& draw, const RunSettings& settings) {
+  ControlSettings cs;
+  cs.bay = settings.model.bay;
+  cs.carriage_height = ArrivalGripHeight(draw, settings.model);
+  const BayFigures& bay = settings.model.bay;
+  const BayFigures& table = settings.shapers_of == 8   ? EightModuleBay()
+                            : settings.shapers_of == 9 ? NineModuleBay()
+                                                       : bay;
+  cs.shaper_modes = settings.site.known ? SiteShaperModes(settings.site, table) : DesignShaperModes(table);
+  cs.shaped = settings.shaped;
+  cs.stabilised = settings.stabilised;
+  cs.entry_speed = settings.entry_speed;
+  cs.cruise_speed = settings.cruise_speed;
+  cs.seat_speed = settings.seat_speed;
+  cs.lower_accel = settings.lower_accel;
+  cs.mast_speed = settings.mast_speed;
+  cs.mast_accel = settings.mast_accel;
+  cs.seat_zone = settings.seat_zone;
+  cs.pre_seat_zone = settings.pre_seat_zone;
+  cs.pre_seat_speed = settings.pre_seat_speed;
+  cs.junction_speed = settings.junction_speed;
+  cs.pitch_to_y = settings.pitch_to_y;
+  cs.per_axis_shaping = settings.per_axis_shaping;
+  cs.axis_modes = settings.axis_modes;
+  cs.lower_modes = settings.lower_modes;
+  cs.approach_modes = settings.approach_modes;
+  cs.lower_overshoot = settings.lower_overshoot;
+  cs.admittance_scale = settings.admittance_scale;
+  cs.clearance = settings.model.clearance;
+  cs.lead_in = settings.model.lead_in;
+  cs.latch = settings.latch;
+  cs.standoff = settings.standoff;
+  cs.settle_window = settings.settle_window < 0 ? 0.5 / cs.shaper_modes.SlowestAcross() : settings.settle_window;
+  cs.slide_accel = settings.slide_accel < 0 ? DriveAccel(bay) : settings.slide_accel;
+  cs.surge_gain = settings.surge_gain;
+  cs.surge_hp = settings.surge_hp;
+  cs.surge_lp = settings.surge_lp;
+  cs.seat_gap = settings.seat_gap;
+  cs.seat_gap_max = settings.seat_gap_max;
+  cs.seat_hold = settings.seat_hold;
+  cs.window_average = settings.window_average;
+  cs.fit_window = settings.fit_window;
+  cs.fit_rms = settings.fit_rms;
+  cs.fit_amp = settings.fit_amp;
+  cs.quiet_share = settings.quiet_share;
+  cs.grouped_moves = settings.grouped_moves;
+  cs.settle_window_z = settings.settle_window_z < 0
+                           ? 0.5 / std::min(cs.shaper_modes.SlowestAlong(), cs.shaper_modes.SlowestOverhang())
+                           : settings.settle_window_z;
+  cs.seat_band = settings.seat_band;
+  cs.gap_gain = settings.gap_gain;
+  cs.slide_decel = settings.slide_decel < 0 ? DriveAccel(bay) : settings.slide_decel;
+  cs.slide_period = settings.slide_period < 0 ? 1.0 / cs.shaper_modes.SlowestAlong() : settings.slide_period;
+  return cs;
 }
 
 Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
@@ -263,51 +357,8 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
   std::mt19937 pin_noise(0x1a7c + static_cast<std::uint32_t>(std::abs(draw.rover_x) * 1e7));
   NormalDraw pin_normal(0.0, 1.0);  // run 119: its own, so that the other sensors read as without it
   const double pitch_arrival = d->sensordata[a_pitch], roll_arrival = d->sensordata[a_roll];
-  ControlSettings cs;
-  cs.bay = bay;
-  cs.carriage_height = ArrivalGripHeight(draw, settings.model);
+  const ControlSettings cs = ControllerSettings(draw, settings);
   const double grip_height = cs.carriage_height;
-  cs.shaper_modes = settings.shaper_modes;
-  cs.shaped = settings.shaped;
-  cs.stabilised = settings.stabilised;
-  cs.entry_speed = settings.entry_speed;
-  cs.cruise_speed = settings.cruise_speed;
-  cs.seat_speed = settings.seat_speed;
-  cs.lower_accel = settings.lower_accel;
-  cs.mast_speed = settings.mast_speed;
-  cs.mast_accel = settings.mast_accel;
-  cs.seat_zone = settings.seat_zone;
-  cs.pre_seat_zone = settings.pre_seat_zone;
-  cs.pre_seat_speed = settings.pre_seat_speed;
-  cs.junction_speed = settings.junction_speed;
-  cs.pitch_to_y = settings.pitch_to_y;
-  cs.per_axis_shaping = settings.per_axis_shaping;
-  cs.axis_modes = settings.axis_modes;
-  cs.lower_modes = settings.lower_modes;
-  cs.approach_modes = settings.approach_modes;
-  cs.lower_overshoot = settings.lower_overshoot;
-  cs.admittance_scale = settings.admittance_scale;
-  cs.clearance = settings.model.clearance;
-  cs.lead_in = settings.model.lead_in;
-  cs.latch = settings.latch;
-  cs.standoff = settings.standoff;
-  cs.settle_window = settings.settle_window < 0 ? 0.5 / settings.shaper_modes.across_hz : settings.settle_window;
-  cs.slide_accel = settings.slide_accel < 0 ? DriveAccel(bay) : settings.slide_accel;
-  cs.surge_gain = settings.surge_gain;
-  cs.surge_hp = settings.surge_hp;
-  cs.surge_lp = settings.surge_lp;
-  cs.seat_gap = settings.seat_gap;
-  cs.seat_gap_max = settings.seat_gap_max;
-  cs.seat_hold = settings.seat_hold;
-  cs.window_average = settings.window_average;
-  cs.grouped_moves = settings.grouped_moves;
-  cs.settle_window_z = settings.settle_window_z < 0
-                           ? 0.5 / std::min(settings.shaper_modes.along_hz, settings.shaper_modes.overhang_hz)
-                           : settings.settle_window_z;
-  cs.seat_band = settings.seat_band;
-  cs.gap_gain = settings.gap_gain;
-  cs.slide_decel = settings.slide_decel < 0 ? DriveAccel(bay) : settings.slide_decel;
-  cs.slide_period = settings.slide_period < 0 ? 1.0 / settings.shaper_modes.along_hz : settings.slide_period;
   PlacementController controller(cs);
   Latch latch(settings.latch_design, draw, settings.model.clearance, settings.model.lead_in);
   std::deque<std::pair<double, CameraFrame>> pending;
@@ -702,6 +753,7 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
   else if (settings.latch && out.latch_stubbed) out.gate = "latch: stubbed on the neck's end";
   else if (settings.latch && !out.latch_held) out.gate = "latch: lost after release";
   out.counts = out.gate.empty();
+  out.site = controller.SensedSite();
   return out;
 }
 

@@ -66,9 +66,28 @@
 
 namespace cell::field_placement {
 
-// The shapers' table for a tyre (the modes RoverModeHz and BayModeHz give at
+// The model's modes at a tyre (the modes RoverModeHz and BayModeHz give at
 // 150, 300 and 500 kN/m; the nearest of the three), with run 128's zeta.
+// Task 185: the model's reference, for reporting and for the design table
+// below; the controller is never given it at the scene's stiffness.
 ShaperModes ShaperModesFor(double tyre_stiffness, const BayFigures& bay = NineModuleBay());
+
+// Task 185: the controller's modes on a site whose tyres it has not sensed
+// yet (its first bay there), for the bay it carries.
+// A site's stiffness (150-500 kN/m, run 128) is not known to the rover, and
+// its sensors could not measure the modes in time for P2's shapers (task
+// 185's report: fits of the inclinometer's roll and pitch over P2's forced
+// response and P3's free one missed by 30-400 %), while one table at every
+// tyre rang the roll for seconds (300 kN/m's on 500: P3 5.2 s, draw 12) or
+// let P6.1 meet the neck at 4.8 kN (on 150, draw 12). So each tyre-borne
+// mode is shaped over its range on 150-500 kN/m (two ZVs, robust), and the
+// windows and the slide's period follow its slowest end.
+inline constexpr double kDesignTyreStiffness = 300e3;
+ShaperModes DesignShaperModes(const BayFigures& bay = NineModuleBay());
+// Task 185: the modes for the next bay on a site from what the rover sensed
+// at its last release there (mode_sense.h): the model's three tables
+// interpolated at SiteIndex, one ZV a mode.
+ShaperModes SiteShaperModes(const SiteSense& site, const BayFigures& bay = NineModuleBay());
 
 // Task 146: the entry, run 161's path at 90 deg/s with the lowering
 // overlapped (run 162's entry162.py at STEER_RATE 90, R2; der): from the
@@ -93,7 +112,14 @@ struct RunSettings {
   std::array<int, kAxes> axis_modes = {kAxisModes[0], kAxisModes[1], kAxisModes[2],
                                        kAxisModes[3], kAxisModes[4], kAxisModes[5]};
   int lower_modes = kModeOverhang;                          // P7 (run 117)
-  ShaperModes shaper_modes = ShaperModesFor(kTyreStiffness);  // task 146: the rover's
+  // Task 185: the controller's modes are DesignShaperModes of the bay it
+  // carries (model.bay), robust over 150-500 kN/m, or from `site`; shapers_of 8 or 9 gives every bay that
+  // bay's table instead (task 200's R2 gap). Nothing here follows the tyre.
+  int shapers_of = 0;
+  // Task 185: what the rover sensed at its last release on this site
+  // (Placement::site of the bay before); unknown: its first bay there, on
+  // the design's robust table. Known: SiteShaperModes.
+  SiteSense site;
   int approach_modes = kModeOverhang;                       // P6 (run 117)
   double lower_overshoot = 0.0, admittance_scale = 3.0;  // P7 (run 117 0.75; task 146: 2, a slower unload; task 178: 3)
   double lower_accel = 0.4;  // P7, the masts' braking in m/s^2 (ours; task 184: m/s^2, was a scale of 1 m/s^2)
@@ -118,7 +144,7 @@ struct RunSettings {
   double standoff = kStandoff, settle_window = -1;
   // Task 146: the slide is the drive's (DriveAccel both ways), and braking
   // starts one period of the rover's along mode after accelerating (run
-  // 127's method; slide_period < 0: 1 / shaper_modes.along_hz).
+  // 127's method; slide_period < 0: 1 / along_hz of the controller's modes).
   // Task 181: < 0 is DriveAccel of the bay held (model.bay).
   double slide_accel = -1, slide_decel = -1;
   double slide_period = -1;  // s
@@ -145,6 +171,11 @@ struct RunSettings {
   double seat_gap = 0.0001, seat_band = 0.00005, gap_gain = 5.0, seat_gap_max = 0.00025;
   double seat_hold = 0.0;
   bool window_average = true;
+  // Task 185 (ControlSettings::fit_window, quiet_share; each 0: off): P3
+  // and P5 end on a 0.2 s fit at the sensed roll's frequency when its
+  // amplitude and the height's range are within half the settle tolerance,
+  // and a mode a move could not ring by a tenth of it is left unshaped.
+  double fit_window = 0.2, fit_rms = 0.0001, fit_amp = 0.5, quiet_share = 0.1;
   bool grouped_moves = false;
   double settle_window_z = -1;  // s; < 0: half a period of the slower of the along and the overhangs' modes
   bool trace = false;  // print a line of state every 50 ms to stderr
@@ -213,11 +244,19 @@ struct Placement {
   double latch_pin_p7_n = 0;     // the pin's largest load on a hole's wall or edge, P7 and P8
   double latch_pin_release_n = 0;  // the same from release to kLatchHold after
   bool latch_chamfer_loaded = false;  // a load after release on the chamfer, not the diameter
+  // Task 185: the rover's roll and pitch unladen as its inclinometer found
+  // them after the release (for the next bay on the site).
+  SiteSense site;
 };
 
 Draw SampleDraw(std::uint32_t seed, int index);
 
 Placement RunPlacement(const Draw& draw, const RunSettings& settings);
+
+// Task 185: the controller's settings for a run (what RunPlacement gives the
+// controller): from the run's settings, the bay it carries and its own
+// arrival pose, never the scene's tyres.
+ControlSettings ControllerSettings(const Draw& draw, const RunSettings& settings);
 
 // Task 181: the held bay as the scene has it, settled 4 s at the hand-over
 // pose at zero errors (the placement's own pre-roll is 1 s): its mass, its
