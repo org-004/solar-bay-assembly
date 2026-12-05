@@ -1,0 +1,3 @@
+(a fixture of kpi/field_placement_test.py: the measure lines of placement_sweep --mix --sweep N alone)
+measure sweep bay 9 draws 100 seed 1 counted 98 within 97 median_s 7.3000 p95_s 8.9000
+measure sweep bay 8 draws 100 seed 1 counted 100 within 100 median_s 6.4000 p95_s 7.1000

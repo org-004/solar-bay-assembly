@@ -66,6 +66,40 @@
       "command": ["python3", "kpi/rover_cell.py", "--kpi", "changeover_s"],
       "paths": ["rover_cell/versions.json", "rover_cell/scores", "kpi/rover_cell.py"],
       "timeout_s": 60
+    },
+    {
+      "program": "field-placement",
+      "id": "placed_s",
+      "name": "Seconds per bay placed over the mix of 8 and 9 module bays, from the aisle to release",
+      "unit": "s",
+      "better": "lower",
+      "tier": "P0",
+      "description": "Mean seconds per bay placed over a mix of bays of 8 and 9 modules (the owner, 2026-12-04): for each type, from the rover stopped in the aisle beside the bay's position, bay raised, to its release of the bay, by one rover and one controller with nothing changed by hand between types. Simulated in MuJoCo at the commit by field_placement's placement_sweep --mix: both bays placed on the baseline draw (zero errors, 300 kN/m tyres) with one set of controller settings, the bay the rover is told it carries (module count, length, grips) and the shapers' table it selects being all that differs; the entry's 5.60 s is replayed, not simulated. Series mix is (s8 + s9) / 2, m8 and m9 each type's seconds (the worse is the higher line); the notes give the seconds without the entry and (s8 + s9) / 17 a module. A type not placed within every gate and limit has no line, and then there is no mix.",
+      "series": [
+        {"id": "mix", "name": "mean over the mix"},
+        {"id": "m8", "name": "8-module bays"},
+        {"id": "m9", "name": "9-module bays"}
+      ],
+      "command": ["python3", "kpi/field_placement.py", "--kpi", "placed_s"],
+      "paths": ["field_placement/*", "interfaces/rover_envelope.json", "interfaces/*.cc", "interfaces/*.h", "core/*", "MODULE.bazel", "kpi/field_placement.py"],
+      "timeout_s": 420
+    },
+    {
+      "program": "field-placement",
+      "id": "placed_ok",
+      "name": "Share of draws placed within every limit, per type of bay",
+      "unit": "1",
+      "better": "higher",
+      "tier": "P0",
+      "description": "Beside placed_s: the share of sampled error draws (rover stop, piles, the placed neck, the latch's holes; 100 draws, seed 1, 300 kN/m tyres) that each type of bay is placed within every gate of the placement and every force and stroke limit of the rover, from the committed sweep record field_placement/records/mix_sweep.txt (placement_sweep --mix --sweep 100; the weekly test field_placement:mix_sweep_weekly_test holds it equal to a fresh run). Series m8 and m9 per type, mix their mean. Read from the file, no build.",
+      "series": [
+        {"id": "mix", "name": "mean over the mix"},
+        {"id": "m8", "name": "8-module bays"},
+        {"id": "m9", "name": "9-module bays"}
+      ],
+      "command": ["python3", "kpi/field_placement.py", "--kpi", "placed_ok"],
+      "paths": ["field_placement/records/mix_sweep.txt", "kpi/field_placement.py"],
+      "timeout_s": 60
     }
   ]
 }

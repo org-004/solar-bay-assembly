@@ -6,6 +6,14 @@
 // shapers' table follows), --bay 9 (the default) the 9-module bay at
 // hold_3/hold_7; X3/Z3 and X7/Z7 read X2/Z2 and X6/Z6 for the 8-module bay,
 // and --baseline prints the bay's mass, CoG and static cradle loads.
+// Task 200: --mix places both bays by one controller (every option given
+// applies to both; the bay and the shapers' table it selects are the two
+// values per type) and prints seconds per bay placed with and without the
+// entry at 9 and 8 modules, their mean, the worse and (s8 + s9) / 17, the
+// values that differ between the types (R2) and each type's margins; --mix
+// --sweep N sweeps both types and prints each one's share within every gate
+// and limit; --shapers-of 8|9 puts every bay on that bay's shapers' table.
+//   bazel run --config=opt //field_placement:placement_sweep -- --mix [--sweep N]
 // Run 104's placement figures, as changed by runs 108 and 117: R1 (the joint
 // alone), R2 (the model's modes), R4 (the baseline placement, its seconds per
 // phase beside run 108's baseline and run 100's floor) and the sweeps over
@@ -58,6 +66,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <functional>
 #include <map>
 #include <string>
 #include <thread>
@@ -242,8 +251,51 @@ int SeatScan(fp::RunSettings rs, const fp::Draw& draw) {
   return 0;
 }
 
-// Task 146: each limit of the model and the peak against it (largest over
-// the placements given), as a percentage, the tightest first.
+// Task 146: each limit of the model (task 200: a row of LimitRows, so that a
+// draw can be judged within every limit), its peak got from a placement.
+struct LimitRow {
+  std::string what;
+  double limit;
+  std::function<double(const fp::Placement&)> get;
+};
+
+std::vector<LimitRow> LimitRows() {
+  const fp::RoverMachine& r = fp::Rover();
+  const double deg = 57.29577951308232;
+  using P = const fp::Placement&;
+  return {
+      {"net axial joint force (N)", fp::kInsertForce, [](P p) { return p.peak_axial_n; }},
+      {"cradle " + Ax('X', false) + " force (N)", 3000.0, [](P p) { return p.peak_force[0]; }},
+      {"cradle " + Ax('X', true) + " force (N)", 3000.0, [](P p) { return p.peak_force[1]; }},
+      {"cradle " + Ax('Z', false) + " force (N)", 3000.0, [](P p) { return p.peak_force[2]; }},
+      {"cradle " + Ax('Z', true) + " force (N)", 3000.0, [](P p) { return p.peak_force[3]; }},
+      {"drive force (N)", fp::kDriveForce, [](P p) { return p.peak_force[4]; }},
+      {"roll bearing torque (N m)", 1500.0, [](P p) { return p.peak_force[5]; }},
+      {"side-shift " + Ax('X', false) + " (m)", r.side_shift, [](P p) { return p.stroke[0]; }},
+      {"side-shift " + Ax('X', true) + " (m)", r.side_shift, [](P p) { return p.stroke[1]; }},
+      {"cradle " + Ax('Z', false) + " height over its top (m)", r.axis_max - fp::kTubeRadius,
+       [](P p) { return p.stroke[2]; }},
+      {"cradle " + Ax('Z', true) + " height over its top (m)", r.axis_max - fp::kTubeRadius,
+       [](P p) { return p.stroke[3]; }},
+      // The bottom of the masts' range as a use of it: limit / height (100 % at the bottom).
+      {"cradle lowest, bottom / height (%)", 100.0,
+       [&r](P p) { return 100.0 * (r.axis_min - fp::kTubeRadius) / std::min(p.cradle_low[0], p.cradle_low[1]); }},
+      {"drive travel (m)", r.axial_travel, [](P p) { return std::abs(p.stroke[4]); }},
+      {"roll (deg)", r.roll_max * deg, [deg](P p) { return p.stroke[5] * deg; }},
+      {"swivel (deg)", fp::kSwivelMax * deg, [deg](P p) { return p.swivel * deg; }},
+  };
+}
+
+// Task 200: a placement that counts (every gate) with every peak within its limit.
+bool WithinLimits(const fp::Placement& p) {
+  if (!p.counts) return false;
+  for (const LimitRow& row : LimitRows())
+    if (row.get(p) > row.limit) return false;
+  return true;
+}
+
+// Task 146: each limit and the peak against it (largest over the placements
+// given), as a percentage, the tightest first.
 void PrintMargins(const std::vector<fp::Placement>& out) {
   struct Margin {
     std::string what;
@@ -251,39 +303,17 @@ void PrintMargins(const std::vector<fp::Placement>& out) {
     int draw;
   };
   std::vector<Margin> rows;
-  auto add = [&](const std::string& what, double limit, auto get) {
-    Margin m{what, -1e9, limit, 0};
+  for (const LimitRow& row : LimitRows()) {
+    Margin m{row.what, -1e9, row.limit, 0};
     for (size_t i = 0; i < out.size(); ++i) {
-      const double v = get(out[i]);
+      const double v = row.get(out[i]);
       if (v > m.value) {
         m.value = v;
         m.draw = static_cast<int>(i);
       }
     }
     rows.push_back(m);
-  };
-  const fp::RoverMachine& r = fp::Rover();
-  const double deg = 57.29577951308232;
-  add("net axial joint force (N)", fp::kInsertForce, [](const fp::Placement& p) { return p.peak_axial_n; });
-  add("cradle " + Ax('X', false) + " force (N)", 3000.0, [](const fp::Placement& p) { return p.peak_force[0]; });
-  add("cradle " + Ax('X', true) + " force (N)", 3000.0, [](const fp::Placement& p) { return p.peak_force[1]; });
-  add("cradle " + Ax('Z', false) + " force (N)", 3000.0, [](const fp::Placement& p) { return p.peak_force[2]; });
-  add("cradle " + Ax('Z', true) + " force (N)", 3000.0, [](const fp::Placement& p) { return p.peak_force[3]; });
-  add("drive force (N)", fp::kDriveForce, [](const fp::Placement& p) { return p.peak_force[4]; });
-  add("roll bearing torque (N m)", 1500.0, [](const fp::Placement& p) { return p.peak_force[5]; });
-  add("side-shift " + Ax('X', false) + " (m)", r.side_shift, [](const fp::Placement& p) { return p.stroke[0]; });
-  add("side-shift " + Ax('X', true) + " (m)", r.side_shift, [](const fp::Placement& p) { return p.stroke[1]; });
-  add("cradle " + Ax('Z', false) + " height over its top (m)", r.axis_max - fp::kTubeRadius,
-      [](const fp::Placement& p) { return p.stroke[2]; });
-  add("cradle " + Ax('Z', true) + " height over its top (m)", r.axis_max - fp::kTubeRadius,
-      [](const fp::Placement& p) { return p.stroke[3]; });
-  // The bottom of the masts' range as a use of it: limit / height (100 % at the bottom).
-  add("cradle lowest, bottom / height (%)", 100.0, [&](const fp::Placement& p) {
-    return 100.0 * (r.axis_min - fp::kTubeRadius) / std::min(p.cradle_low[0], p.cradle_low[1]);
-  });
-  add("drive travel (m)", r.axial_travel, [](const fp::Placement& p) { return std::abs(p.stroke[4]); });
-  add("roll (deg)", r.roll_max * deg, [&](const fp::Placement& p) { return p.stroke[5] * deg; });
-  add("swivel (deg)", fp::kSwivelMax * deg, [&](const fp::Placement& p) { return p.swivel * deg; });
+  }
   std::sort(rows.begin(), rows.end(),
             [](const Margin& a, const Margin& b) { return a.value / a.limit > b.value / b.limit; });
   std::printf("%-38s %10s %10s %7s %s\n", "limit (tightest first)", "peak", "limit", "% used", "draw");
@@ -404,7 +434,9 @@ void LatchSummary(const std::vector<fp::Placement>& out, const fp::LatchDesign& 
               design.allowable, design.CamOutLoad());
 }
 
-int Sweep(int n, unsigned seed, const fp::RunSettings& rs, int threads, bool each) {
+// keep (task 200): the placements, when given.
+int Sweep(int n, unsigned seed, const fp::RunSettings& rs, int threads, bool each,
+          std::vector<fp::Placement>* keep = nullptr) {
   PrintBay(rs.model.bay, nullptr);
   const bool shaped = rs.shaped, stabilised = rs.stabilised;
   const double lead_in = rs.model.lead_in, clearance = rs.model.clearance;
@@ -540,6 +572,8 @@ int Sweep(int n, unsigned seed, const fp::RunSettings& rs, int threads, bool eac
               "roll in rad; force in N, roll in N m; %s/%s the cradle at hold_%s)\n",
               Ax('X', false).c_str(), Ax('Z', false).c_str(), g_bay.NearName().c_str());
   PrintMargins(out);
+  std::printf("within every gate and every limit: %d of %d\n",
+              static_cast<int>(std::count_if(out.begin(), out.end(), WithinLimits)), n);
   if (rs.latch) LatchSummary(out, rs.latch_design);
   for (const auto& [gate, count] : gates) std::printf("failed at '%s': %d\n", gate.c_str(), count);
   if (!gates.empty()) {
@@ -548,6 +582,145 @@ int Sweep(int n, unsigned seed, const fp::RunSettings& rs, int threads, bool eac
       if (!out[i].counts) std::printf(" %d(%s)", i, out[i].gate.c_str());
     std::printf("\n");
   }
+  if (keep != nullptr) *keep = out;
+  return 0;
+}
+
+// Task 200: the settings of one type of bay: the bay the rover is told it
+// carries and the shapers' table that bay selects (shapers_of 8 or 9: that
+// bay's table instead, for the gap of R2); every other setting as given.
+fp::RunSettings ForBay(fp::RunSettings rs, int modules, int shapers_of) {
+  rs.model.bay = modules == 8 ? fp::EightModuleBay() : fp::NineModuleBay();
+  const fp::BayFigures table = shapers_of == 8   ? fp::EightModuleBay()
+                               : shapers_of == 9 ? fp::NineModuleBay()
+                                                 : rs.model.bay;
+  rs.shaper_modes = fp::ShaperModesFor(rs.model.tyre_stiffness, table);
+  return rs;
+}
+
+// Task 200 (R2): every value of the controller's settings and the scene
+// that differs between the two types, and how the rover comes by it.
+void PrintTypeValues(const fp::RunSettings& a, const fp::RunSettings& b) {
+  const fp::BayFigures &x = a.model.bay, &y = b.model.bay;
+  const fp::ShaperModes &u = a.shaper_modes, &v = b.shaper_modes;
+  // The near overhang's static slope as placement_control.cc's EndSlope.
+  auto slope = [](const fp::BayFigures& f) {
+    const double o = f.NearOverhang();
+    return f.MassPerMetre() * 9.81 * o * o * o / (6 * f.ei) * 57.29577951308232;
+  };
+  struct Row {
+    const char* what;
+    double p, q;
+    const char* how;
+  };
+  const char* told = "told: the bay it carries";
+  const char* table = "told: the shapers' table its module count selects";
+  const Row rows[] = {
+      {"modules", 1.0 * x.modules, 1.0 * y.modules, told},
+      {"near grip (hold_k)", 1.0 * x.near_hold, 1.0 * y.near_hold, told},
+      {"far grip (hold_k)", 1.0 * x.far_hold, 1.0 * y.far_hold, told},
+      {"length (m)", x.length, y.length, told},
+      {"mass (kg)", x.mass, y.mass, told},
+      {"CoG from the masts' midpoint (m)", x.CgOffset(), y.CgOffset(), told},
+      {"end face from the masts' midpoint (m)", -x.SpanCentre(), -y.SpanCentre(), told},
+      {"far point from the masts' midpoint (m)", x.length / 2 + x.CgOffset() - fp::kSaddleBeforeEnd,
+       y.length / 2 + y.CgOffset() - fp::kSaddleBeforeEnd, told},
+      {"near overhang (m)", x.NearOverhang(), y.NearOverhang(), told},
+      {"far overhang (m)", x.FarOverhang(), y.FarOverhang(), told},
+      {"near end's slope, P6's direction (deg)", slope(x), slope(y), told},
+      {"turning inertia (kg m^2)", x.TurnInertia(), y.TurnInertia(), told},
+      {"drive accel, slide (m/s^2)", fp::DriveAccel(x), fp::DriveAccel(y), told},
+      {"servo feedforward mass X (kg)", fp::ServoOf(1, x).inertia, fp::ServoOf(1, y).inertia, told},
+      {"servo feedforward mass Z (kg)", fp::ServoOf(2, x).inertia, fp::ServoOf(2, y).inertia, told},
+      {"servo feedforward roll (kg m^2)", fp::ServoOf(5, x).inertia, fp::ServoOf(5, y).inertia, told},
+      {"shaper across (Hz)", u.across_hz, v.across_hz, table},
+      {"shaper along (Hz)", u.along_hz, v.along_hz, table},
+      {"shaper bounce (Hz)", u.bounce_hz, v.bounce_hz, table},
+      {"shaper yaw (Hz)", u.yaw_hz, v.yaw_hz, table},
+      {"shaper overhangs (Hz)", u.overhang_hz, v.overhang_hz, table},
+      {"shaper bay (Hz)", u.bay_hz, v.bay_hz, table},
+      {"P3 settle window 0.5/across (s)", 0.5 / u.across_hz, 0.5 / v.across_hz, table},
+      {"P3 Z window 0.5/min(along, overhangs) (s)", 0.5 / std::min(u.along_hz, u.overhang_hz),
+       0.5 / std::min(v.along_hz, v.overhang_hz), table},
+      {"P6 slide period 1/along (s)", 1 / u.along_hz, 1 / v.along_hz, table},
+      {"scene: rover's stop, masts' midpoint from the joint (m)", x.SpanCentre(), y.SpanCentre(),
+       "told: the hand-over pose of the bay it carries"},
+      {"scene: far pile's seat from the joint (m)", x.length - fp::kSaddleBeforeEnd, y.length - fp::kSaddleBeforeEnd,
+       "measured: the camera's saddle seat"},
+      {"scene: placed bay's length (m)", x.length, y.length, "the scene's (the same type as the new bay)"},
+  };
+  std::printf("values that differ between the types (R2; the rest of the settings are one set):\n");
+  std::printf("%-56s %10s %10s  %s\n", "value", "bay 9", "bay 8", "how the rover has it");
+  for (const Row& r : rows)
+    if (std::abs(r.p - r.q) > 1e-9) std::printf("%-56s %10.4g %10.4g  %s\n", r.what, r.p, r.q, r.how);
+}
+
+// Task 200: the measure over the mix of bays of 9 and 8 modules, by one
+// controller (the settings given, ForBay's two values per type): each type's
+// placement of `draw` (n = 0) or its sweep of n draws, and the "measure"
+// lines kpi/field_placement.py reads.
+int Mix(const fp::RunSettings& rs, const fp::Draw& draw, int shapers_of, int n, unsigned seed, int threads,
+        bool each) {
+  const int types[2] = {9, 8};
+  fp::RunSettings set[2] = {ForBay(rs, 9, shapers_of), ForBay(rs, 8, shapers_of)};
+  std::printf("mix: bays of 9 and 8 modules, tyres %.0f kN/m, zeta %.2f, pile top %.2f m%s\n",
+              rs.model.tyre_stiffness / 1e3, rs.model.tyre_zeta, rs.model.pile_top,
+              shapers_of ? (", every bay on the shapers' table of " + std::to_string(shapers_of)).c_str() : "");
+  PrintTypeValues(set[0], set[1]);
+  if (n > 0) {
+    std::vector<fp::Placement> out[2];
+    for (int t = 0; t < 2; ++t) {
+      g_bay = set[t].model.bay;
+      std::printf("\n== bay %d: sweep ==\n", types[t]);
+      Sweep(n, seed, set[t], threads, each, &out[t]);
+    }
+    std::printf("\n");
+    for (int t = 0; t < 2; ++t) {
+      std::vector<double> sec;
+      for (const fp::Placement& p : out[t])
+        if (p.counts) sec.push_back(p.seconds);
+      std::printf("measure sweep bay %d draws %d seed %u counted %d within %d median_s %.4f p95_s %.4f\n", types[t],
+                  n, seed, static_cast<int>(sec.size()),
+                  static_cast<int>(std::count_if(out[t].begin(), out[t].end(), WithinLimits)), Quantile(sec, 0.5),
+                  Quantile(sec, 0.95));
+    }
+    return 0;
+  }
+  fp::Placement p[2];
+  std::thread other([&] { p[1] = fp::RunPlacement(draw, set[1]); });
+  p[0] = fp::RunPlacement(draw, set[0]);
+  other.join();
+  for (int t = 0; t < 2; ++t) {
+    g_bay = set[t].model.bay;
+    std::printf("\n== bay %d ==\n", types[t]);
+    PrintBay(set[t].model.bay, nullptr);
+    PrintPlacement("placement", p[t]);
+    std::printf("%-6s", "phase");
+    for (int k = 0; k < fp::kPhases; ++k) std::printf(" P%-5d", k + 1);
+    std::printf("\n%-6s", "s");
+    for (int k = 0; k < fp::kPhases; ++k) std::printf(" %-6.3f", p[t].phase_s[k]);
+    std::printf("\n");
+    PrintMargins({p[t]});
+  }
+  std::printf("\n%-4s %-7s %-7s %-11s %-11s %s\n", "bay", "counts", "within", "release_s", "placed_s",
+              "(placed: + the entry, replayed)");
+  for (int t = 0; t < 2; ++t)
+    std::printf("%-4d %-7s %-7s %-11.3f %-11.3f\n", types[t], p[t].counts ? "yes" : "no",
+                WithinLimits(p[t]) ? "yes" : "no", p[t].seconds, p[t].seconds + fp::kEntrySeconds);
+  for (int t = 0; t < 2; ++t)
+    std::printf("measure bay %d counts %d within %d release_s %.4f placed_s %.4f\n", types[t], p[t].counts ? 1 : 0,
+                WithinLimits(p[t]) ? 1 : 0, p[t].seconds, p[t].seconds + fp::kEntrySeconds);
+  if (!WithinLimits(p[0]) || !WithinLimits(p[1])) {
+    std::printf("mix: a type was not placed within every limit: no mix figure\n");
+    return 1;
+  }
+  const double r = (p[0].seconds + p[1].seconds) / 2, e = fp::kEntrySeconds;
+  const int worse = p[0].seconds >= p[1].seconds ? 0 : 1;
+  std::printf("mix: mean %.3f s a bay placed (%.3f without the entry), worse bay %d %.3f s, %.4f s a module "
+              "((s8 + s9) / 17)\n",
+              r + e, r, types[worse], p[worse].seconds + e, 2 * (r + e) / 17);
+  std::printf("measure mix release_s %.4f placed_s %.4f worse_bay %d worse_s %.4f per_module_s %.4f\n", r, r + e,
+              types[worse], p[worse].seconds + e, 2 * (r + e) / 17);
   return 0;
 }
 
@@ -578,7 +751,8 @@ int main(int argc, char** argv) {
   std::vector<std::string> args(argv + 1, argv + argc);
   int n = -1, threads = 4, draw = -1;
   unsigned seed = 1;
-  bool each = false;
+  bool each = false, mix = false;
+  int shapers_of = 0;
   fp::RunSettings rs;
   std::string mode;
   for (size_t i = 0; i < args.size(); ++i) {
@@ -615,6 +789,14 @@ int main(int argc, char** argv) {
     else if (a == "--dt" && more) rs.model.timestep = RealArg(args[++i]) / 1e3;
     else if (a == "--stabilised") rs.stabilised = true;
     else if (a == "--each") each = true;
+    else if (a == "--mix") mix = true;  // task 200
+    else if (a == "--shapers-of" && more) {  // task 200: 8 or 9, every bay on that bay's shapers' table
+      shapers_of = static_cast<int>(IntegerArg(args[++i]));
+      if (shapers_of != 8 && shapers_of != 9) {
+        std::fprintf(stderr, "placement_sweep: --shapers-of 8 or 9\n");
+        return 2;
+      }
+    }
     else if (a == "--no-latch") rs.latch = false;
     else if (a == "--hold-pull" && more) rs.hold_pull = RealArg(args[++i]);
     else if (a == "--hold-moment" && more) rs.hold_moment = RealArg(args[++i]);
@@ -664,6 +846,10 @@ int main(int argc, char** argv) {
   }
   rs.shaper_modes = fp::ShaperModesFor(rs.model.tyre_stiffness, rs.model.bay);  // the tyre's and the bay's
   g_bay = rs.model.bay;
+  if (mix)
+    return Mix(rs, draw < 0 ? fp::Draw{} : fp::SampleDraw(seed, draw), shapers_of, mode == "--sweep" ? n : 0, seed,
+               threads, each);
+  if (shapers_of) rs = ForBay(rs, rs.model.bay.modules, shapers_of);
   if (mode == "--seat-scan") return SeatScan(rs, draw < 0 ? fp::Draw{} : fp::SampleDraw(seed, draw));
   if (mode == "--r1") return R1();
   if (mode == "--modes") return Modes(rs.model.bay);
