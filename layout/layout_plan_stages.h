@@ -39,7 +39,8 @@
 //     strap bolt (the plain rule within the stage), unless the layout's
 //     order has modules_start "after_their_rails": then each take waits
 //     for the bolts of its module's two rails, in the planner and the
-//     verifier alike (run 032).
+//     verifier alike (run 032); or "take_ahead": no take waits for a bolt,
+//     and each module set waits for its two rails' bolts (run 192).
 //   - the magazine (the planner's finding of run 022): in staged work an
 //     arm takes its pin magazine before its stage's first module set and
 //     then parks at its wait pose (a move of its next step, as the parking
@@ -96,6 +97,16 @@ int StageCount(const Layout& layout);
 // its BayStep::stage; 0 without staging. A transfer's is the stage it
 // moves the tube to.
 int StageIndexOf(const Layout& layout, const BayStep& step);
+
+// modules_start (layout/layout.h, WorkOrder), one rule for the planner, the
+// verifier and the critical path: the rails whose strap bolts must be driven
+// before step `step` starts. "after_their_rails": a module_take k, the two
+// rails of the module it takes (ModuleOrder(layout)[k] and the next);
+// "take_ahead": a module_set m, rails m and m + 1; otherwise none.
+std::vector<int> RailsBoltedBefore(const Layout& layout, const BayStep& step);
+// Whether the first module take (of the bay, or of each stage) waits for
+// every strap bolt: modules_start "after_all_bolts", the plain rule.
+bool FirstTakeAfterAllBolts(const Layout& layout);
 // The offset of stage s's place from the first stage's, along +Y.
 Eigen::Vector3d StageOffset(const Layout& layout, int s);
 

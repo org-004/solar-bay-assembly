@@ -219,16 +219,14 @@ class Walker {
           break;
         }
       }
-    } else if (st->kind == "module_take" &&
-               layout_.order.modules_start == "after_their_rails") {
-      const std::vector<int> order = ModuleOrder(layout_);
-      if (st->index >= 0 && st->index < static_cast<int>(order.size())) {
-        for (int rail : {order[st->index], order[st->index] + 1}) {
-          const int k = find("strap_bolt", rail);
-          if (k >= 0) needs.emplace_back(base + k, false);
-        }
+    } else if (!RailsBoltedBefore(layout_, *st).empty()) {
+      // modules_start (layout/layout_plan_stages.h): a take, or with
+      // "take_ahead" a set, after the bolts of its module's two rails.
+      for (int rail : RailsBoltedBefore(layout_, *st)) {
+        const int k = find("strap_bolt", rail);
+        if (k >= 0) needs.emplace_back(base + k, false);
       }
-    } else if (st->kind == "module_take") {
+    } else if (st->kind == "module_take" && FirstTakeAfterAllBolts(layout_)) {
       // The first take of its stage after the stage's strap bolts.
       const int stage = StageIndexOf(layout_, *st);
       auto in_stage = [&](const BayStep& q) { return StageIndexOf(layout_, q) == stage; };

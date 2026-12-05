@@ -1446,22 +1446,15 @@ class Verifier {
         last_hole[m] = n;
         if (s.kind == "pin") last_pin[m] = n;
       }
-      if (s.kind == "module_take" && L_.order.modules_start == "after_their_rails") {
-        // layout/layout.h, WorkOrder: the take of module m after the bolts of
-        // rails m and m+1.
-        const std::vector<int> order = ModuleOrder(L_);
-        if (s.index >= 0 && s.index < static_cast<int>(order.size())) {
-          const int m = order[s.index];
-          for (int rail : {m, m + 1}) {
-            auto it = number.find({"strap_bolt", rail});
-            if (it == number.end()) continue;
-            auto t = times_.find(it->second);
-            if (t != times_.end()) {
-              before(t->second.end, Fmt("rail %d's strap bolt is driven", rail));
-            }
-          }
-        }
-      } else if (s.kind == "module_take" && first_take && !L_.staging) {  // Staged: StagedFaults.
+      // modules_start (layout/layout.h, WorkOrder; layout/layout_plan_stages.h,
+      // RailsBoltedBefore): a take, or with "take_ahead" a set, of module m
+      // after the bolts of rails m and m+1.
+      for (int rail : RailsBoltedBefore(L_, s)) {
+        auto it = number.find({"strap_bolt", rail});
+        auto t = it == number.end() ? times_.end() : times_.find(it->second);
+        if (t != times_.end()) before(t->second.end, Fmt("rail %d's strap bolt is driven", rail));
+      }
+      if (s.kind == "module_take" && first_take && !L_.staging && FirstTakeAfterAllBolts(L_)) {
         first_take = false;
         before(last_strap_end_[b], "the last strap bolt is driven");
       }

@@ -528,10 +528,12 @@ std::unique_ptr<PhysicsRun> PhysicsRun::Create(const Layout& layout, const Plan&
   r.result.set_step = set->number;
   r.start = times[take->number]->start;
   r.end = times[set->number]->end;
+  double set_work_t = r.start;  // When the set's work starts.
   for (const Segment& g : plan.arms[r.arm].segments) {
     if (g.kind != "work") continue;
     if (g.step == take->number) r.grip_t = g.t1;
     if (g.step == set->number) r.release_t = g.t1;
+    if (g.step == set->number) set_work_t = g.t0;
   }
   if (r.rail_mode) r.grip_t = r.start;  // Held from the step's start.
   if (!(r.grip_t >= r.start && r.release_t > r.grip_t && r.release_t < r.end) ||
@@ -545,6 +547,15 @@ std::unique_ptr<PhysicsRun> PhysicsRun::Create(const Layout& layout, const Plan&
   const Built built = r.player->BuiltAt(w0);
   LayoutState state;
   state.rails = static_cast<int>(built.rails.size());
+  // modules_start "take_ahead" (layout/layout.h, run 192): the module may be
+  // taken before its rails are on and held until they are bolted, so the
+  // model's rails are those on when the set's work starts (rails are only
+  // added). Where the module and the rails are measured, InstantDistances
+  // reads the plan's bay at each instant, not the model's.
+  if (!r.rail_mode) {
+    const Built at_set = r.player->BuiltAt(r.player->At(set_work_t));
+    state.rails = std::max(state.rails, static_cast<int>(at_set.rails.size()));
+  }
   {
     std::set<int> on(built.modules.begin(), built.modules.end());
     int n = 0;

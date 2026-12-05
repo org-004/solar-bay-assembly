@@ -239,9 +239,9 @@ Layout ReadOnPlatforms(const Json& j) {
     }
     l.order.modules_start = String(FIELD(o, op, "modules_start"));
     if (l.order.modules_start != "after_all_bolts" &&
-        l.order.modules_start != "after_their_rails") {
+        l.order.modules_start != "after_their_rails" && l.order.modules_start != "take_ahead") {
       throw LayoutError(Sub(op, "modules_start"),
-                        "is \"after_all_bolts\" or \"after_their_rails\", not \"" +
+                        "is \"after_all_bolts\", \"after_their_rails\" or \"take_ahead\", not \"" +
                             l.order.modules_start + "\"");
     }
     l.order.pin_tools = String(FIELD(o, op, "pin_tools"));

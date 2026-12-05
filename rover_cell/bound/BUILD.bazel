@@ -54,6 +54,8 @@ cc_test(
         "rover_cell_v7.json",
         "rover_cell_v8.json",
         "rover_cell_v8_m8.json",
+        "rover_cell_v8_ta.json",
+        "rover_cell_v8_ta_m8.json",
         "rover_provisional.json",
         "v25.json",
     ],

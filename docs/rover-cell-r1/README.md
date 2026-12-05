@@ -36,3 +36,34 @@ heading; the tube after the masts' align ±0.010 m, ±0.25°.
 | R4 layout | `python3 -I docs/rover-cell-r1/make_r1h.py` | writes `rover_cell_r1h.json`: lane 1.841 m, bolt arm out 0.0455 m, `bays_out` zone 2.80 m |
 | R4 check | `bazel run --config=agent //layout:check_layout -- rover_cell_r1h > docs/rover-cell-r1/check_r1h.csv`, then `r2_table.py` on it | every row; reach and joint margins per arm |
 | R4 drive-out | as R2 with `rover_cell_r1h` into `drive_out_r1h_h1.csv`; R3 likewise into `r3_places_r1h.out`, `check_r1h_heading.csv` | |
+
+## Run 192: a module taken before its rails are bolted (`rover_cell_v8_ta`, v35)
+
+`order.modules_start: "take_ahead"` (`layout/layout.h`, `WorkOrder`; the rule in one place:
+`RailsBoltedBefore`, `layout/layout_plan_stages.h`): module_arm_a takes a module without waiting
+for any bolt, holds it where the take's 0.40 m retreat left it above the pallet, and sets it once
+the strap bolts of its two rails are driven. The planner, the verifier and the critical path
+(`layout/layout_critical.cc`) hold the same rule; physics draws the rails that are on when the
+set starts (`physics/physics_run.cc`). `make_ta.py [--base NAME] --take-ahead [--swage-split]`
+writes the variants (`_ta`, `_sw`, `_ta_sw`; `--swage-split` is run 188's: swage points 6-7 and 19
+to pin_arm_a, 29 to pin_arm_b); only `rover_cell_v8_ta` is committed. Three bays at sample_s 0.01,
+every plan complete and verified at C16 (least clearance 0.0500 m, joint margin 6.00 deg), one build
+(v8 and v6_two at seed 1 reproduce their committed plans byte for byte):
+
+| Layout | seed 1 `cycle_s` | seed 2 `cycle_s` | seed 1 `one_bay_s` |
+|---|---|---|---|
+| `rover_cell_v8` (v34, 142's order, two rovers, 193's legs) | 480.63 | 480.64 | 484.19 |
+| `rover_cell_v8_ta` (take ahead; v35) | **456.17** | 453.93 | 458.01 |
+| `rover_cell_v8_sw` (swage split) | 495.12 | 496.65 | 500.43 |
+| `rover_cell_v8_ta_sw` (both) | 470.66 | 469.95 | 474.25 |
+| `rover_cell_v6_two` (v32) | 551.42 | 551.73 | 555.14 |
+| `rover_cell_v6_two_ta` | 526.42 | 526.79 | 531.15 |
+| `rover_cell_v6_two_sw` | 524.96 | 526.16 | 528.72 |
+| `rover_cell_v6_two_ta_sw` | 499.96 | 501.14 | 504.72 |
+
+On v6_two's order the swage split gains 26.5 s, as run 188 found; on v8's (run 142's) it loses
+14.5 s. In v8_ta the arm waits holding its module about 100 s a bay, always where its take's
+retreat ended (bay 0: 35.6 s before module 0's set, 9.7 s before module 2's, 17.1 s before
+module 3's, 8.5 s before module 5's, 29.4 s before module 7's). The floor
+(`rover_cell/bound/rover_cell_v8_ta.json`) is v8's 215.36 s: the bound leaves a module's wait for
+its rails' bolts out on purpose.

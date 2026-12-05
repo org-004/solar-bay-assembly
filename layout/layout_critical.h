@@ -15,7 +15,8 @@
 //           module's set (the end of its work) and the hole step before it
 //           in the module's order of holes (its end), the first module take
 //           every strap bolt (or, "after_their_rails", the bolts of its two
-//           rails); a tool change or magazine take of phase "modules", just
+//           rails; "take_ahead": no bolt, and a module set the bolts of its
+//           two rails); a tool change or magazine take of phase "modules", just
 //           in time, what A's next hole step needs;
 //   clamp   for a step that touches the tube or the bay (TouchesTheBay) and
 //           for a parking move, the end of the bay's clamp (in a later bay
