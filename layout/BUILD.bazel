@@ -509,7 +509,7 @@ cc_library(
 # Margins of a committed plan the verifier does not report: track ends,
 # carriage gaps on a shared beam, and the module arm's torque bay by bay
 # (layout/layout_margins.h, run 051), for plan_layout --margins and
-# torque_demand --all-bays; each bay's critical chain (layout/layout_critical.h,
+# //layout:torque_moves (run 187); each bay's critical chain (layout/layout_critical.h,
 # run 055), for plan_layout --margins.
 cc_library(
     name = "layout_margins",
