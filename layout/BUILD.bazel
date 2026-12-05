@@ -477,6 +477,7 @@ cc_library(
     ],
     srcs = [
         "layout_bays.cc",
+        "layout_least.cc",
         "layout_motion.cc",
         "layout_plan.cc",
         "layout_plan_file.cc",
@@ -488,6 +489,7 @@ cc_library(
     ],
     hdrs = [
         "layout_bays.h",
+        "layout_least.h",
         "layout_plan.h",
         "layout_plan_data.h",
         "layout_plan_stages.h",
@@ -546,6 +548,22 @@ cc_binary(
         ":layout",
         ":layout_check",
         ":layout_margins",
+        ":layout_model",
+        ":layout_plan",
+    ],
+)
+
+# Prints a committed plan's verifier report, every figure to 17 digits, and
+# the verify's wall time (run 186: the dumps diffed before and after).
+#   bazel run --config=agent --config=opt //layout:verify_plan_dump -- rover_cell_v3
+cc_binary(
+    name = "verify_plan_dump",
+    srcs = ["verify_plan_dump.cc"],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + ALL_CHECK_REPORT_FILES,
+    env = LAYOUT_ENV | CHECK_REPORT_ENV | {"PLAN_DIR": "rover_cell/plans"},
+    deps = [
+        ":layout",
+        ":layout_check",
         ":layout_model",
         ":layout_plan",
     ],

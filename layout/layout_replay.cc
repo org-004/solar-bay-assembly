@@ -17,6 +17,7 @@
 #include <utility>
 
 #include "layout/layout_bays.h"
+#include "layout/layout_least.h"
 #include "layout/layout_plan_stages.h"
 #include "layout/layout_rover.h"
 #include "arm/path_timing.h"
@@ -430,11 +431,9 @@ class Measurer {
       const bool against = way && !at_wait;
       along = along || against;
       std::string key = std::to_string(a.segment) + "|" + a.tool + "|" + a.held + "|" +
-                        std::to_string(a.step) + "|" + a.kind + "|" +
-                        std::to_string(built.rails.size()) + "|" +
-                        std::to_string(built.modules.size()) + "|" +
-                        std::to_string(built.on_pallets) + "|" + (way ? "w" : "") +
-                        (against ? "a" : "");
+                        std::to_string(a.step) + "|" + a.kind + "|" + std::to_string(built.rails.size()) +
+                        "|" + std::to_string(built.modules.size()) + "|" +
+                        std::to_string(built.on_pallets) + "|" + (way ? "w" : "") + (against ? "a" : "");
       ObstacleOptions options;
       options.other_arms = false;
       for (int k = 0; k < n; ++k) {
@@ -447,17 +446,15 @@ class Measurer {
         c.moving = scene_.Moving(i, a.tool, a.held);
         c.obstacles = scene_.Obstacles(i, a.tool, built, PairsOf(i, a), options);
         if (way && !against) {
-          std::vector<Obstacle> kept;
-          for (const Obstacle& o : c.obstacles) {
-            if (!way_geoms_.count(o.geom)) kept.push_back(o);
-          }
-          c.obstacles = kept;
+          std::erase_if(c.obstacles, [&](const Obstacle& o) { return way_geoms_.count(o.geom) > 0; });
         }
         c.zone = SplitZone(&c.obstacles);  // C16: zone pairs on their own.
         c.plain = c.obstacles;
         for (Obstacle& o : c.plain) o.near = 0;
         c.as_obstacle.clear();
         for (const MovingGeom& g : c.moving) c.as_obstacle.push_back({g.geom, 0u, 0u});
+        c.q.Clear();  // Kept from instant to instant until here (run 186).
+        between_.Clear();
       }
     }
     // The tube and the bay at their stage's place, and on their way.
@@ -477,22 +474,23 @@ class Measurer {
     }
     for (int i = 0; i < n; ++i) {
       ArmCache& c = arms_[i];
-      Nearest nearest = scene_.LeastDistance(d, c.moving, c.obstacles);
+      Nearest nearest = c.q.Least(0, scene_, d, c.moving, c.obstacles);
       ++*queries;
       if (nearest.near) {
         out.push_back(ClosestOf(nearest, w, i, -1, true));
-        nearest = scene_.LeastDistance(d, c.moving, c.plain);
+        nearest = c.q.Least(1, scene_, d, c.moving, c.plain);
         ++*queries;
       }
       out.push_back(ClosestOf(nearest, w, i, -1, false));
       if (!c.zone.empty()) {  // C16: the zone's pairs on their own.
-        out.push_back(ClosestOf(scene_.LeastDistance(d, c.moving, c.zone), w, i, -1, false, true));
+        out.push_back(ClosestOf(c.q.Least(2, scene_, d, c.moving, c.zone), w, i, -1, false, true));
         ++*queries;
       }
     }
     for (int i = 0; i < n; ++i) {
       for (int k = i + 1; k < n; ++k) {
-        const Nearest nearest = scene_.LeastDistance(d, arms_[i].moving, arms_[k].as_obstacle);
+        const Nearest nearest =
+            between_.Least(i * n + k, scene_, d, arms_[i].moving, arms_[k].as_obstacle);
         ++*queries;
         out.push_back(ClosestOf(nearest, w, i, k, false));
       }
@@ -505,6 +503,7 @@ class Measurer {
     std::string key = "none";
     std::vector<MovingGeom> moving;
     std::vector<Obstacle> obstacles, plain, as_obstacle, zone;
+    LeastQueries q;  // LeastDistance of moving against obstacles, plain, zone.
   };
 
   Closest ClosestOf(const Nearest& nearest, const WorldAt& w, int arm, int other,
@@ -561,6 +560,7 @@ class Measurer {
   const LayoutScene& scene_;
   const PlanPlayer& player_;
   std::vector<ArmCache> arms_;
+  LeastQueries between_;  // Arm i's moving geoms against arm k's, at i * n + k.
   std::map<std::string, std::vector<WorkPoint>> points_;
   std::set<int> way_geoms_;
 };
