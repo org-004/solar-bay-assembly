@@ -2,6 +2,10 @@
 // 150|300|500 (kN/m per wheel; run 128's zeta and the shapers' table follow),
 // --tyre-zeta Z, --pile-top M, --entry-sway MM; --baseline and --sweep print
 // the measure with and without the entry and the limits as % used.
+// Task 181: --bay 8 places the 8-module bay gripped at hold_2/hold_6 (its
+// shapers' table follows), --bay 9 (the default) the 9-module bay at
+// hold_3/hold_7; X3/Z3 and X7/Z7 read X2/Z2 and X6/Z6 for the 8-module bay,
+// and --baseline prints the bay's mass, CoG and static cradle loads.
 // Run 104's placement figures, as changed by runs 108 and 117: R1 (the joint
 // alone), R2 (the model's modes), R4 (the baseline placement, its seconds per
 // phase beside run 108's baseline and run 100's floor) and the sweeps over
@@ -469,6 +473,13 @@ int Sweep(int n, unsigned seed, const fp::RunSettings& rs, int threads, bool eac
               fp::kEntrySeconds, Quantile(sec, 0.5) + fp::kEntrySeconds, Quantile(sec, 0.95) + fp::kEntrySeconds,
               sec.empty() ? 0 : *std::max_element(sec.begin(), sec.end()) + fp::kEntrySeconds);
   std::printf("settle P3 of counted: median %.3f p95 %.3f s\n", Quantile(p3, 0.5), Quantile(p3, 0.95));
+  {  // Task 181: the placed bay's neck rise at arrival as the scene gives it (its plain end's fixity drawn 0-0.95).
+    std::vector<double> neck;
+    for (const fp::Placement& p : out) neck.push_back(p.neck_tilt_deg);
+    std::printf("placed neck's rise at arrival (all draws): min %.2f median %.2f max %.2f deg\n",
+                *std::min_element(neck.begin(), neck.end()), Quantile(neck, 0.5),
+                *std::max_element(neck.begin(), neck.end()));
+  }
   {  // Task 146: each phase over the counted draws.
     std::printf("%-6s %-9s %-9s %-9s\n", "phase", "median_s", "p95_s", "max_s");
     for (int k = 0; k < fp::kPhases; ++k) {

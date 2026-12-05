@@ -22,6 +22,11 @@
 // clamped-clamped, is 17.7 Hz) and two overhangs of 3.02 m, each kOverhangLinks
 // rigid links on pitch and yaw hinges with springs EI/l (a Hencky chain, ours).
 // The placed bay: kPlacedLinks links the same way, no roll (it is fastened).
+// Task 181 (ModelSettings::bay, bay_figures.h): or the 8-module bay, 365.3 kg
+// over 9.472 m, gripped at hold_2/hold_6: the span between them as above, the
+// overhangs 1.876 m (plain end) and 3.020 m (neck end), its CoG 0.572 m off
+// the masts' midpoint toward hold_6; the rover centred under the masts' midpoint,
+// pile B 0.5 m before the new bay's end, the placed bay an 8-module bay too.
 //
 // The rover (task 146; the envelope's form, run 140): a body of the envelope's
 // length x width from its ground clearance to its height (a uniform box, CG
