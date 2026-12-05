@@ -43,11 +43,12 @@ namespace {
 // the rover replayed where it is (run 107), which the made-up plans use too,
 // its plan on the shared envelope's portal (run 115) and that cell with its
 // pin work shared and its legs quicker (run 118), and that schedule on the
-// cell with a second module arm (run 130).
+// cell with a second module arm (run 130), the rover beneath the modules
+// (run 173, one and two rovers) and its module sets reordered (run 142).
 const std::vector<std::string>& StagedNames() {
   static const std::vector<std::string> names = {
       "rover_cell_v1", "rover_cell_v2", "rover_cell_v3",    "rover_cell_v4",
-      "rover_cell_v5", "rover_cell_v6", "rover_cell_v6_two"};
+      "rover_cell_v5", "rover_cell_v6", "rover_cell_v6_two", "rover_cell_v7"};
   return names;
 }
 
@@ -137,7 +138,8 @@ const Committed& TheCommitted(const std::string& name) {
 // A layout's index as a test's name.
 std::string Short(int index) {
   static const char* const names[] = {"RoverCellV1", "RoverCellV2", "RoverCellV3", "RoverCellV4",
-                                        "RoverCellV5", "RoverCellV6", "RoverCellV6Two"};
+                                        "RoverCellV5", "RoverCellV6", "RoverCellV6Two",
+                                        "RoverCellV7"};
   return names[index];
 }
 

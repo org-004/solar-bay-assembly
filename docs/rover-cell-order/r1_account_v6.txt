@@ -1,0 +1,240 @@
+# rover_cell_v6, bay 0: planned 572.38 s, model 447.92 s, excess 124.46 s
+# phases (planned / model s): tube in 15.66 / 15.66, clamp 5.00 / 5.00, rails 178.46 / 133.20, modules 340.70 / 263.30, end 17.33 / 15.52, transfer 15.24 / 15.24
+
+## Per arm (s, bay window)
+| arm | moves | moving planned | model, same moves | excess | legs (approach+retreat) | process | tool changes | waiting | busy % |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| module_arm | 23 | 86.5 | 70.3 | +16.1 | 24.8 | 50.0 | 0.0 | 411.1 | 28 |
+| pin_arm_a | 38 | 83.2 | 55.9 | +27.3 | 36.0 | 158.0 | 0.0 | 295.2 | 48 |
+| pin_arm_b | 36 | 79.6 | 58.2 | +21.5 | 33.9 | 138.0 | 0.0 | 320.9 | 44 |
+| bolt_arm | 13 | 30.1 | 28.3 | +1.8 | 9.8 | 60.0 | 0.0 | 472.5 | 17 |
+| module_arm_a | 21 | 119.5 | 55.7 | +63.8 | 25.6 | 45.0 | 0.0 | 382.3 | 33 |
+
+## Waiting, by whom or what (s)
+| arm | bay out | bolt_arm | bolt_arm (passing) | module_arm | module_arm_a | module_arm_a (passing) | pin_arm_a (passing) | stage end | transfer | tube in |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| module_arm | 136.5 | 0.0 | 2.8 | 0.0 | 0.0 | 0.0 | 0.0 | 236.0 | 15.2 | 20.7 |
+| pin_arm_a | 8.4 | 0.0 | 0.0 | 0.0 | 249.1 | 1.8 | 0.0 | 0.0 | 15.2 | 20.7 |
+| pin_arm_b | 26.5 | 0.0 | 0.0 | 0.0 | 236.2 | 1.0 | 21.2 | 0.0 | 15.2 | 20.7 |
+| bolt_arm | 130.6 | 0.0 | 0.0 | 306.0 | 0.0 | 0.0 | 0.0 | 0.0 | 15.2 | 20.7 |
+| module_arm_a | 79.4 | 266.0 | 0.0 | 0.0 | 0.0 | 0.0 | 1.0 | 0.0 | 15.2 | 20.7 |
+
+## Critical path (s)
+# path covers 572.38 s of 572.38 s
+| on the path | moving planned | model, same moves | legs | process | tool changes | waiting/gaps | events | total |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| module_arm | 41.4 | 32.7 | 10.7 | 25.0 | 0.0 | 1.8 | 0.0 | 78.9 |
+| pin_arm_a | 26.2 | 16.1 | 9.5 | 38.0 | 0.0 | 0.0 | 0.0 | 73.7 |
+| pin_arm_b | 48.6 | 32.5 | 19.0 | 76.0 | 0.0 | 21.2 | 0.0 | 164.9 |
+| bolt_arm | 7.4 | 7.1 | 2.9 | 18.0 | 0.0 | 0.0 | 0.0 | 28.4 |
+| module_arm_a | 112.2 | 50.4 | 23.9 | 45.0 | 0.0 | 1.0 | 0.0 | 182.2 |
+| tube in | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 15.7 | 15.7 |
+| clamp | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 5.0 | 5.0 |
+| transfer | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 15.2 | 15.2 |
+| bay out | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 8.4 | 8.4 |
+| all | 235.9 | 138.9 | 66.2 | 202.0 | 0.0 | 24.0 | 44.3 | 572.4 |
+
+## On the path, by kind of step (s)
+| kind of step | steps | moving planned | model, same moves | legs | process |
+|---|---:|---:|---:|---:|---:|
+| module_arm_a: set module | 9 | 61.4 | 25.7 | 8.2 | 27.0 |
+| module_arm_a: take module | 9 | 50.8 | 24.7 | 15.7 | 18.0 |
+| pin_arm_b: swage | 12 | 22.9 | 14.8 | 11.6 | 36.0 |
+| pin_arm_b: locate | 8 | 19.5 | 13.7 | 4.2 | 24.0 |
+| module_arm: set rail | 5 | 21.2 | 16.8 | 4.3 | 15.0 |
+| module_arm: take rail | 5 | 20.2 | 16.0 | 6.5 | 10.0 |
+| pin_arm_a: swage | 6 | 13.4 | 8.1 | 5.8 | 18.0 |
+| bolt_arm: bolt rail | 3 | 7.4 | 7.1 | 2.9 | 18.0 |
+| pin_arm_a: locate | 4 | 10.1 | 6.1 | 2.1 | 12.0 |
+| pin_arm_b: pin | 8 | 0.0 | 0.0 | 3.2 | 16.0 |
+| pin_arm_b: back to wait | 2 | 6.2 | 4.0 | 0.0 | 0.0 |
+| pin_arm_a: pin | 4 | 0.0 | 0.0 | 1.6 | 8.0 |
+| pin_arm_a: back to wait | 1 | 2.8 | 1.9 | 0.0 | 0.0 |
+
+## The path, step by step (arm: steps, s)
+-    0.00 ->   15.66 ( 15.66) tube in: event
+-   15.66 ->   20.66 (  5.00) clamp: event
+-   20.66 ->   55.75 ( 35.09) module_arm: take rail 0, set rail 0, take rail 1, set rail 1
+-   55.75 ->   64.64 (  8.90) bolt_arm: wait, bolt rail 1
+-   64.64 ->  123.44 ( 58.80) module_arm_a: wait, take module 0, ..., set module 2
+-  123.44 ->  206.41 ( 82.97) pin_arm_b: wait, locate 2/0, ..., back to wait
+-  206.41 ->  214.03 (  7.62) transfer: event
+-  214.03 ->  229.24 ( 15.21) module_arm: take rail 4, set rail 4
+-  229.24 ->  239.81 ( 10.58) bolt_arm: wait, bolt rail 4
+-  239.81 ->  301.18 ( 61.37) module_arm_a: wait, take module 3, ..., set module 5
+-  301.18 ->  383.09 ( 81.91) pin_arm_b: wait, locate 5/0, ..., back to wait
+-  383.09 ->  390.71 (  7.62) transfer: event
+-  390.71 ->  419.33 ( 28.62) module_arm: take rail 7, set rail 7, take rail 8, set rail 8
+-  419.33 ->  428.23 (  8.90) bolt_arm: wait, bolt rail 8
+-  428.23 ->  490.22 ( 62.00) module_arm_a: wait, take module 7, ..., set module 6
+-  490.22 ->  563.97 ( 73.75) pin_arm_a: wait, locate 6/0, ..., back to wait
+-  563.97 ->  572.38 (  8.42) bay out: event
+
+## The excess over the time model, by cause along the path (s)
+| cause | s |
+|---|---:|
+| moves on the path slower than modelled (planned - model) | +96.97 |
+| approach and retreat legs on the path (not timed by the model) | +66.21 |
+| waits on the path | +24.00 |
+| serialized work: the path's modelled moves, process and events less the model's bay (385.21 - 447.92) | -62.71 |
+| total (planned - model) | +124.46 |
+# rover_cell_v6, bay 1: planned 568.34 s, model 447.92 s, excess 120.42 s
+# phases (planned / model s): tube in 15.66 / 15.66, clamp 5.00 / 5.00, rails 171.51 / 133.20, modules 343.60 / 263.30, end 17.33 / 15.52, transfer 15.24 / 15.24
+
+## Per arm (s, bay window)
+| arm | moves | moving planned | model, same moves | excess | legs (approach+retreat) | process | tool changes | waiting | busy % |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| module_arm | 23 | 86.5 | 70.3 | +16.1 | 24.8 | 50.0 | 0.0 | 407.1 | 28 |
+| pin_arm_a | 38 | 83.2 | 55.9 | +27.3 | 36.0 | 158.0 | 0.0 | 291.1 | 49 |
+| pin_arm_b | 36 | 79.6 | 58.2 | +21.5 | 33.9 | 138.0 | 0.0 | 316.8 | 44 |
+| bolt_arm | 13 | 30.1 | 28.3 | +1.8 | 9.8 | 60.0 | 0.0 | 468.4 | 18 |
+| module_arm_a | 21 | 122.6 | 60.4 | +62.2 | 25.6 | 45.0 | 0.0 | 375.1 | 34 |
+
+## Waiting, by whom or what (s)
+| arm | bay out | bolt_arm | bolt_arm (passing) | module_arm | module_arm_a | module_arm_a (passing) | pin_arm_a (passing) | stage end | transfer | tube in |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| module_arm | 137.4 | 0.0 | 2.8 | 0.0 | 0.0 | 0.0 | 0.0 | 237.9 | 15.2 | 13.7 |
+| pin_arm_a | 8.4 | 0.0 | 0.0 | 0.0 | 251.0 | 2.5 | 0.0 | 0.0 | 15.2 | 14.0 |
+| pin_arm_b | 25.6 | 0.0 | 0.0 | 0.0 | 241.4 | 1.2 | 20.0 | 0.0 | 15.2 | 13.3 |
+| bolt_arm | 131.6 | 0.0 | 0.0 | 321.6 | 0.0 | 0.0 | 0.0 | 0.0 | 15.2 | 0.0 |
+| module_arm_a | 79.4 | 278.5 | 0.0 | 0.0 | 0.0 | 0.0 | 2.0 | 0.0 | 15.2 | 0.0 |
+
+## Critical path (s)
+# path covers 568.34 s of 568.34 s
+| on the path | moving planned | model, same moves | legs | process | tool changes | waiting/gaps | events | total |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| module_arm | 37.8 | 29.9 | 9.4 | 23.0 | 0.0 | 1.8 | 0.0 | 72.0 |
+| pin_arm_a | 26.2 | 16.1 | 9.5 | 38.0 | 0.0 | 0.0 | 0.0 | 73.7 |
+| pin_arm_b | 48.6 | 32.5 | 19.0 | 76.0 | 0.0 | 20.0 | 0.0 | 163.6 |
+| bolt_arm | 7.4 | 7.1 | 2.9 | 18.0 | 0.0 | 0.0 | 0.0 | 28.4 |
+| module_arm_a | 115.4 | 55.1 | 23.9 | 45.0 | 0.0 | 2.0 | 0.0 | 186.3 |
+| tube in | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 15.7 | 15.7 |
+| clamp | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 5.0 | 5.0 |
+| transfer | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 15.2 | 15.2 |
+| bay out | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 8.4 | 8.4 |
+| all | 235.4 | 140.7 | 64.9 | 200.0 | 0.0 | 23.8 | 44.3 | 568.3 |
+
+## On the path, by kind of step (s)
+| kind of step | steps | moving planned | model, same moves | legs | process |
+|---|---:|---:|---:|---:|---:|
+| module_arm_a: set module | 9 | 62.8 | 28.4 | 8.2 | 27.0 |
+| module_arm_a: take module | 9 | 52.5 | 26.7 | 15.7 | 18.0 |
+| pin_arm_b: swage | 12 | 22.9 | 14.8 | 11.6 | 36.0 |
+| pin_arm_b: locate | 8 | 19.5 | 13.7 | 4.2 | 24.0 |
+| module_arm: set rail | 5 | 21.2 | 16.8 | 4.3 | 15.0 |
+| pin_arm_a: swage | 6 | 13.4 | 8.1 | 5.8 | 18.0 |
+| module_arm: take rail | 4 | 16.5 | 13.1 | 5.2 | 8.0 |
+| bolt_arm: bolt rail | 3 | 7.4 | 7.1 | 2.9 | 18.0 |
+| pin_arm_a: locate | 4 | 10.1 | 6.1 | 2.1 | 12.0 |
+| pin_arm_b: pin | 8 | 0.0 | 0.0 | 3.2 | 16.0 |
+| pin_arm_b: back to wait | 2 | 6.2 | 4.0 | 0.0 | 0.0 |
+| pin_arm_a: pin | 4 | 0.0 | 0.0 | 1.6 | 8.0 |
+| pin_arm_a: back to wait | 1 | 2.8 | 1.9 | 0.0 | 0.0 |
+
+## The path, step by step (arm: steps, s)
+-  572.38 ->  588.04 ( 15.66) tube in: event
+-  588.04 ->  593.04 (  5.00) clamp: event
+-  593.04 ->  621.18 ( 28.14) module_arm: set rail 0, take rail 1, set rail 1
+-  621.18 ->  630.08 (  8.90) bolt_arm: wait, bolt rail 1
+-  630.08 ->  691.80 ( 61.72) module_arm_a: wait, take module 0, ..., set module 2
+-  691.80 ->  773.52 ( 81.72) pin_arm_b: wait, locate 2/0, ..., back to wait
+-  773.52 ->  781.14 (  7.62) transfer: event
+-  781.14 ->  796.35 ( 15.21) module_arm: take rail 4, set rail 4
+-  796.35 ->  806.92 ( 10.58) bolt_arm: wait, bolt rail 4
+-  806.92 ->  868.55 ( 61.62) module_arm_a: wait, take module 3, ..., set module 5
+-  868.55 ->  950.45 ( 81.91) pin_arm_b: wait, locate 5/0, ..., back to wait
+-  950.45 ->  958.07 (  7.62) transfer: event
+-  958.07 ->  986.69 ( 28.62) module_arm: take rail 7, set rail 7, take rail 8, set rail 8
+-  986.69 ->  995.59 (  8.90) bolt_arm: wait, bolt rail 8
+-  995.59 -> 1058.56 ( 62.97) module_arm_a: wait, take module 7, ..., set module 6
+- 1058.56 -> 1132.30 ( 73.75) pin_arm_a: wait, locate 6/0, ..., back to wait
+- 1132.30 -> 1140.72 (  8.42) bay out: event
+
+## The excess over the time model, by cause along the path (s)
+| cause | s |
+|---|---:|
+| moves on the path slower than modelled (planned - model) | +94.66 |
+| approach and retreat legs on the path (not timed by the model) | +64.91 |
+| waits on the path | +23.75 |
+| serialized work: the path's modelled moves, process and events less the model's bay (385.02 - 447.92) | -62.90 |
+| total (planned - model) | +120.42 |
+# rover_cell_v6, bay 2: planned 568.20 s, model 447.92 s, excess 120.27 s
+# phases (planned / model s): tube in 15.66 / 15.66, clamp 5.00 / 5.00, rails 171.51 / 133.20, modules 343.46 / 263.30, end 17.33 / 15.52, transfer 15.24 / 15.24
+
+## Per arm (s, bay window)
+| arm | moves | moving planned | model, same moves | excess | legs (approach+retreat) | process | tool changes | waiting | busy % |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| module_arm | 23 | 86.5 | 70.3 | +16.1 | 24.8 | 50.0 | 0.0 | 406.9 | 28 |
+| pin_arm_a | 38 | 83.2 | 55.9 | +27.3 | 36.0 | 158.0 | 0.0 | 291.0 | 49 |
+| pin_arm_b | 36 | 79.6 | 58.2 | +21.5 | 33.9 | 138.0 | 0.0 | 316.7 | 44 |
+| bolt_arm | 13 | 30.1 | 28.3 | +1.8 | 9.8 | 60.0 | 0.0 | 468.3 | 18 |
+| module_arm_a | 21 | 121.5 | 60.6 | +60.9 | 25.6 | 45.0 | 0.0 | 376.1 | 34 |
+
+## Waiting, by whom or what (s)
+| arm | bay out | bolt_arm | bolt_arm (passing) | module_arm | module_arm_a | module_arm_a (passing) | pin_arm_a (passing) | stage end | transfer | tube in |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| module_arm | 138.1 | 0.0 | 2.8 | 0.0 | 0.0 | 0.0 | 0.0 | 237.2 | 15.2 | 13.7 |
+| pin_arm_a | 8.4 | 0.0 | 0.0 | 0.0 | 250.8 | 2.5 | 0.0 | 0.0 | 15.2 | 14.0 |
+| pin_arm_b | 26.1 | 0.0 | 0.0 | 0.0 | 240.0 | 1.8 | 20.2 | 0.0 | 15.2 | 13.3 |
+| bolt_arm | 132.2 | 0.0 | 0.0 | 320.8 | 0.0 | 0.0 | 0.0 | 0.0 | 15.2 | 0.0 |
+| module_arm_a | 79.4 | 278.7 | 0.0 | 0.0 | 0.0 | 0.0 | 2.8 | 0.0 | 15.2 | 0.0 |
+
+## Critical path (s)
+# path covers 568.20 s of 568.20 s
+| on the path | moving planned | model, same moves | legs | process | tool changes | waiting/gaps | events | total |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| module_arm | 37.8 | 29.9 | 9.4 | 23.0 | 0.0 | 1.8 | 0.0 | 72.0 |
+| pin_arm_a | 26.2 | 16.1 | 9.5 | 38.0 | 0.0 | 0.0 | 0.0 | 73.7 |
+| pin_arm_b | 48.6 | 32.5 | 19.0 | 76.0 | 0.0 | 20.2 | 0.0 | 163.9 |
+| bolt_arm | 7.4 | 7.1 | 2.9 | 18.0 | 0.0 | 0.0 | 0.0 | 28.4 |
+| module_arm_a | 114.2 | 55.3 | 23.9 | 45.0 | 0.0 | 2.8 | 0.0 | 185.9 |
+| tube in | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 15.7 | 15.7 |
+| clamp | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 5.0 | 5.0 |
+| transfer | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 15.2 | 15.2 |
+| bay out | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 | 8.4 | 8.4 |
+| all | 234.2 | 140.9 | 64.9 | 200.0 | 0.0 | 24.8 | 44.3 | 568.2 |
+
+## On the path, by kind of step (s)
+| kind of step | steps | moving planned | model, same moves | legs | process |
+|---|---:|---:|---:|---:|---:|
+| module_arm_a: set module | 9 | 62.0 | 28.5 | 8.2 | 27.0 |
+| module_arm_a: take module | 9 | 52.2 | 26.8 | 15.7 | 18.0 |
+| pin_arm_b: swage | 12 | 22.9 | 14.8 | 11.6 | 36.0 |
+| pin_arm_b: locate | 8 | 19.5 | 13.7 | 4.2 | 24.0 |
+| module_arm: set rail | 5 | 21.2 | 16.8 | 4.3 | 15.0 |
+| pin_arm_a: swage | 6 | 13.4 | 8.1 | 5.8 | 18.0 |
+| module_arm: take rail | 4 | 16.5 | 13.1 | 5.2 | 8.0 |
+| bolt_arm: bolt rail | 3 | 7.4 | 7.1 | 2.9 | 18.0 |
+| pin_arm_a: locate | 4 | 10.1 | 6.1 | 2.1 | 12.0 |
+| pin_arm_b: pin | 8 | 0.0 | 0.0 | 3.2 | 16.0 |
+| pin_arm_b: back to wait | 2 | 6.2 | 4.0 | 0.0 | 0.0 |
+| pin_arm_a: pin | 4 | 0.0 | 0.0 | 1.6 | 8.0 |
+| pin_arm_a: back to wait | 1 | 2.8 | 1.9 | 0.0 | 0.0 |
+
+## The path, step by step (arm: steps, s)
+- 1140.72 -> 1156.38 ( 15.66) tube in: event
+- 1156.38 -> 1161.38 (  5.00) clamp: event
+- 1161.38 -> 1189.52 ( 28.14) module_arm: set rail 0, take rail 1, set rail 1
+- 1189.52 -> 1198.42 (  8.90) bolt_arm: wait, bolt rail 1
+- 1198.42 -> 1259.63 ( 61.21) module_arm_a: wait, take module 0, ..., set module 2
+- 1259.63 -> 1341.85 ( 82.22) pin_arm_b: wait, locate 2/0, ..., back to wait
+- 1341.85 -> 1349.47 (  7.62) transfer: event
+- 1349.47 -> 1364.67 ( 15.21) module_arm: take rail 4, set rail 4
+- 1364.67 -> 1375.25 ( 10.58) bolt_arm: wait, bolt rail 4
+- 1375.25 -> 1436.37 ( 61.12) module_arm_a: wait, take module 3, ..., set module 5
+- 1436.37 -> 1518.03 ( 81.66) pin_arm_b: wait, locate 5/0, ..., back to wait
+- 1518.03 -> 1525.65 (  7.62) transfer: event
+- 1525.65 -> 1554.27 ( 28.62) module_arm: take rail 7, set rail 7, take rail 8, set rail 8
+- 1554.27 -> 1563.17 (  8.90) bolt_arm: wait, bolt rail 8
+- 1563.17 -> 1626.75 ( 63.59) module_arm_a: wait, take module 7, ..., set module 6
+- 1626.75 -> 1700.50 ( 73.75) pin_arm_a: wait, locate 6/0, ..., back to wait
+- 1700.50 -> 1708.92 (  8.42) bay out: event
+
+## The excess over the time model, by cause along the path (s)
+| cause | s |
+|---|---:|
+| moves on the path slower than modelled (planned - model) | +93.32 |
+| approach and retreat legs on the path (not timed by the model) | +64.91 |
+| waits on the path | +24.75 |
+| serialized work: the path's modelled moves, process and events less the model's bay (385.21 - 447.92) | -62.71 |
+| total (planned - model) | +120.27 |

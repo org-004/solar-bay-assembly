@@ -1,0 +1,412 @@
+kind,rank,figure,unit,limit,a,b,arm,step,time_s,detail
+distance,1,0.0500,m,0.0500,pin_arm_a_tool_pin_tool_nose,item_pin_lane_nest_0,pin_arm_a,17,22.74,against the cell
+distance,2,0.0500,m,0.0500,pin_arm_b_tool_pin_tool_nose,item_pin_lane_nest_1,pin_arm_b,32,23.49,against the cell
+distance,3,0.0530,m,0.0500,pin_arm_b_tool_pin_tool_nose,bay_tube,pin_arm_b,222,676.52,against the cell
+distance,4,0.0530,m,0.0500,pin_arm_a_tool_pin_tool_nose,bay_tube,pin_arm_a,334,996.97,against the cell
+distance,5,0.0530,m,0.0500,pin_arm_b_arm_link_5_collision,holder_rover_mast_3,pin_arm_b,44,169.17,against the cell
+distance,6,0.0531,m,0.0500,pin_arm_b_tool_pin_tool_nose,bay_tube_neck,pin_arm_b,521,1504.25,against the cell
+distance,7,0.0531,m,0.0500,module_arm_a_held_module_flange_long_a,bay_module_5_frame_short_a,module_arm_a,502,1458.01,against the cell
+distance,8,0.0531,m,0.0500,pin_arm_a_tool_pin_tool_nose,bay_module_5_flange_long_b,pin_arm_a,355,1023.81,against the cell
+distance,9,0.0532,m,0.0500,pin_arm_a_tool_pin_tool_nose,bay_rail_2_strap_neg,pin_arm_a,230,674.39,against the cell
+distance,10,0.0532,m,0.0500,module_arm_a_held_module_frame_long_b,bay_tube,module_arm_a,210,623.24,against the cell
+distance,11,0.0532,m,0.0500,module_arm_a_held_module_frame_short_b,bay_tube,module_arm_a,210,623.23,against the cell
+distance,12,0.0533,m,0.0500,pin_arm_a_tool_pin_tool_nose,holder_rover_saddle_7,pin_arm_a,333,990.03,against the cell
+distance,13,0.0533,m,0.0500,bolt_arm_tool_nutrunner_socket,holder_rover_saddle_3,bolt_arm,372,1115.76,against the cell
+distance,14,0.0533,m,0.0500,pin_arm_a_tool_pin_tool_nose,bay_rail_3_strap_ears,pin_arm_a,445,1322.70,against the cell
+distance,15,0.0533,m,0.0500,pin_arm_a_tool_pin_tool_nose,bay_rail_2_strap_pos,pin_arm_a,230,675.35,against the cell
+distance,16,0.0534,m,0.0500,module_arm_a_held_module_flange_short_a,module_arm_a_beam,module_arm_a,311,917.01,against the cell
+distance,17,0.0534,m,0.0500,pin_arm_b_tool_pin_tool_nose,bay_rail_2_foot_b_neg,pin_arm_b,240,701.69,against the cell
+distance,18,0.0534,m,0.0500,pin_arm_b_tool_pin_tool_nose,bay_module_7_flange_long_b,pin_arm_b,491,1443.42,against the cell
+distance,19,0.0534,m,0.0500,module_arm_a_held_module_flange_long_b,bay_tube,module_arm_a,210,623.26,against the cell
+distance,20,0.0534,m,0.0500,module_arm_a_held_module_frame_long_a,bay_module_5_frame_short_a,module_arm_a,502,1457.99,against the cell
+zone_distance,1,0.0187,m,0.0150,pin_arm_a_tool_pin_tool_nose,bay_module_5_frame_long_a,pin_arm_a,106,310.89,in a working zone
+zone_distance,2,0.0188,m,0.0150,pin_arm_a_tool_pin_tool_nose,bay_module_3_frame_long_b,pin_arm_a,104,302.08,in a working zone
+zone_distance,3,0.0188,m,0.0150,pin_arm_a_tool_pin_tool_nose,bay_module_0_flange_long_b,pin_arm_a,47,139.56,in a working zone
+zone_distance,4,0.0188,m,0.0150,pin_arm_a_tool_pin_tool_nose,bay_module_2_flange_long_a,pin_arm_a,49,155.17,in a working zone
+zone_distance,5,0.0189,m,0.0150,pin_arm_a_tool_pin_tool_nose,bay_module_2_frame_long_b,pin_arm_a,76,246.79,in a working zone
+zone_distance,6,0.0189,m,0.0150,pin_arm_b_tool_pin_tool_nose,bay_module_1_flange_long_b,pin_arm_b,39,145.17,in a working zone
+zone_distance,7,0.0190,m,0.0150,pin_arm_b_tool_pin_tool_nose,bay_module_2_flange_long_a,pin_arm_b,57,178.33,in a working zone
+zone_distance,8,0.0190,m,0.0150,pin_arm_a_tool_pin_tool_nose,bay_module_6_frame_long_b,pin_arm_a,172,503.47,in a working zone
+zone_distance,9,0.0190,m,0.0150,pin_arm_b_tool_pin_tool_nose,bay_module_6_frame_long_b,pin_arm_b,139,439.12,in a working zone
+zone_distance,10,0.0191,m,0.0150,pin_arm_b_tool_pin_tool_nose,bay_module_4_frame_long_b,pin_arm_b,96,301.13,in a working zone
+zone_distance,11,0.0191,m,0.0150,pin_arm_a_tool_pin_tool_nose,bay_module_7_frame_long_a,pin_arm_a,147,445.85,in a working zone
+zone_distance,12,0.0191,m,0.0150,pin_arm_b_tool_pin_tool_nose,bay_module_5_frame_long_a,pin_arm_b,114,334.32,in a working zone
+zone_distance,13,0.0192,m,0.0150,pin_arm_a_tool_pin_tool_nose,bay_module_5_frame_long_b,pin_arm_a,145,433.66,in a working zone
+zone_distance,14,0.0198,m,0.0150,pin_arm_b_tool_pin_tool_nose,bay_module_7_frame_long_b,pin_arm_b,165,482.03,in a working zone
+zone_distance,15,0.0210,m,0.0150,pin_arm_a_tool_pin_tool_body,bay_rail_1_foot_a_neg,pin_arm_a,20,93.11,in a working zone
+zone_distance,16,0.0210,m,0.0150,pin_arm_a_tool_pin_tool_body,bay_rail_0_web_b_pos,pin_arm_a,24,108.25,in a working zone
+zone_distance,17,0.0210,m,0.0150,pin_arm_b_tool_pin_tool_body,bay_rail_6_web_a_pos,pin_arm_b,94,293.51,in a working zone
+zone_distance,18,0.0210,m,0.0150,pin_arm_a_tool_pin_tool_body,bay_rail_1_foot_a_pos,pin_arm_a,22,101.00,in a working zone
+zone_distance,19,0.0210,m,0.0150,pin_arm_b_tool_pin_tool_body,bay_rail_8_web_a_pos,pin_arm_b,137,431.99,in a working zone
+zone_distance,20,0.0210,m,0.0150,pin_arm_b_tool_pin_tool_body,bay_rail_8_web_a_neg,pin_arm_b,135,423.55,in a working zone
+arm_pair,1,0.0552,m,0.0500,pin_arm_a_arm_link_5_collision,pin_arm_b_arm_link_3_collision,pin_arm_a,326,959.97,arms pin_arm_a and pin_arm_b
+arm_pair,2,0.0588,m,0.0500,pin_arm_b_tool_pin_tool_nose,module_arm_a_held_module_frame_long_a,pin_arm_b,500,1485.22,arms pin_arm_b and module_arm_a
+arm_pair,3,0.0618,m,0.0500,module_arm_tool_combined_gripper_cups,bolt_arm_tool_nutrunner_socket,module_arm,5,39.75,arms module_arm and bolt_arm
+arm_pair,4,0.0650,m,0.0500,pin_arm_a_tool_pin_tool_body,module_arm_a_held_module_flange_long_b,pin_arm_a,18,76.93,arms pin_arm_a and module_arm_a
+arm_pair,5,0.4735,m,0.0500,bolt_arm_arm_link_4_collision,module_arm_a_held_module_flange_long_b,bolt_arm,174,451.11,arms bolt_arm and module_arm_a
+arm_pair,6,0.6183,m,0.0500,module_arm_tool_combined_gripper_plate,pin_arm_b_arm_link_5_collision,module_arm,127,392.82,arms module_arm and pin_arm_b
+arm_pair,7,0.6330,m,0.0500,module_arm_tool_combined_gripper_plate,pin_arm_a_arm_link_5_collision,module_arm,4,33.82,arms module_arm and pin_arm_a
+arm_pair,8,0.6485,m,0.0500,module_arm_arm_link_2_collision,module_arm_a_held_module_flange_short_b,module_arm,532,1437.87,arms module_arm and module_arm_a
+arm_pair,9,0.7015,m,0.0500,pin_arm_b_arm_link_5_collision,bolt_arm_arm_link_1_collision,pin_arm_b,163,473.71,arms pin_arm_b and bolt_arm
+arm_pair,10,0.8367,m,0.0500,pin_arm_a_arm_link_5_collision,bolt_arm_tool_nutrunner_socket,pin_arm_a,76,244.00,arms pin_arm_a and bolt_arm
+joint_margin,1,6.00,deg,5.0,arm_joint_3,,bolt_arm,2,0.00,
+joint_margin,2,6.91,deg,5.0,arm_joint_3,,pin_arm_a,17,21.90,
+joint_margin,3,6.98,deg,5.0,arm_joint_3,,pin_arm_b,32,22.65,
+joint_margin,4,7.00,deg,5.0,arm_joint_1,,pin_arm_b,2,0.00,
+joint_margin,5,10.00,deg,5.0,arm_joint_2,,module_arm_a,2,0.00,
+tool_fit,1,0.0007,m,0.0000,nutrunner,strap_bolt,bolt_arm,,,free radius 0.012 over the 0.100 behind the working point; box socket reaches 0.0113 from the axis
+tool_fit,2,0.0017,m,0.0000,pin_tool,pin,pin_arm_a,,,free radius 0.013 over the 0.080 behind the working point; box nose reaches 0.0113 from the axis
+tool_fit,3,0.0017,m,0.0000,pin_tool,pin,pin_arm_b,,,free radius 0.013 over the 0.080 behind the working point; box nose reaches 0.0113 from the axis
+tool_fit,4,0.0017,m,0.0000,pin_tool,swage,pin_arm_a,,,free radius 0.013 over the 0.080 behind the working point; box nose reaches 0.0113 from the axis
+tool_fit,5,0.0017,m,0.0000,pin_tool,swage,pin_arm_b,,,free radius 0.013 over the 0.080 behind the working point; box nose reaches 0.0113 from the axis
+tool_fit,6,0.0077,m,0.0000,pin_tool,locate,pin_arm_a,,,free radius 0.019 over the 0.080 behind the working point; box nose reaches 0.0113 from the axis
+tool_fit,7,0.0077,m,0.0000,pin_tool,locate,pin_arm_b,,,free radius 0.019 over the 0.080 behind the working point; box nose reaches 0.0113 from the axis
+load,1,3.0000,kg,5.0000,bolt_arm nutrunner,,bolt_arm,,,"tool 3.00 + nothing 0.00; rated payload of KUKA KR 10 R1100-2 (KR AGILUS-2); centre of mass 0.077 m along the flange's axis (rated to 0.260), 0.000 m across (rated to 0.180)"
+load,2,8.5000,kg,20.0000,pin_arm_a pin_tool,,pin_arm_a,,,"tool 8.00 + a pin magazine (ours) 0.50; rated payload of KUKA KR 20 R1810-2 (KR CYBERTECH-2); centre of mass 0.090 m along the flange's axis (rated to 0.155), 0.000 m across (rated to 0.120)"
+load,3,8.5000,kg,20.0000,pin_arm_b pin_tool,,pin_arm_b,,,"tool 8.00 + a pin magazine (ours) 0.50; rated payload of KUKA KR 20 R1810-2 (KR CYBERTECH-2); centre of mass 0.090 m along the flange's axis (rated to 0.155), 0.000 m across (rated to 0.120)"
+load,4,68.4000,kg,210.0000,module_arm_a module_gripper,,module_arm_a,,,"tool 36.00 + a module 32.40; rated payload of KUKA KR 210 R2700-2 (KR QUANTEC); centre of mass 0.276 m along the flange's axis (rated to 0.310), 0.000 m across (rated to 0.355)"
+load,5,38.3500,kg,210.0000,module_arm combined_gripper,,module_arm,,,"tool 36.00 + a rail with its strap 2.35; rated payload of KUKA KR 210 R2700-2 (KR QUANTEC); centre of mass 0.257 m along the flange's axis (rated to 0.310), 0.000 m across (rated to 0.355)"
+ways,1,0.1487,m,0.0500,bay out,,,,,"bay_module_8_flange_short_a to pin_arm_b_arm_link_5_collision at offset (0.000, 0.000, 0.000); 231 samples, at most 0.025 m apart; holder_rover_body holder_rover_mast_3 holder_rover_saddle_3 holder_rover_cheek_3_neg holder_rover_cheek_3_pos holder_rover_mast_7 holder_rover_saddle_7 holder_rover_cheek_7_neg holder_rover_cheek_7_pos moves with the bay by the sweep's offset (the reading of the layout's bay_out text): not measured against it, measured moved against the rest, least 0.2205 m"
+ways,2,0.1538,m,0.0500,stage 1 to 2,,,,,"bay_module_0_flange_short_a to pin_arm_a_arm_link_5_collision at offset (0.000, 0.000, 0.000); 139 samples, at most 0.025 m apart; holder_rover_body holder_rover_mast_3 holder_rover_saddle_3 holder_rover_cheek_3_neg holder_rover_cheek_3_pos holder_rover_mast_7 holder_rover_saddle_7 holder_rover_cheek_7_neg holder_rover_cheek_7_pos moves with the bay by the sweep's offset (the reading of the layout's bay_out text): not measured against it, measured moved against the rest, least 0.2205 m"
+ways,3,0.1538,m,0.0500,stage 2 to 3,,,,,"bay_module_3_flange_short_a to pin_arm_a_arm_link_5_collision at offset (0.000, 0.000, 0.000); 93 samples, at most 0.025 m apart; holder_rover_body holder_rover_mast_3 holder_rover_saddle_3 holder_rover_cheek_3_neg holder_rover_cheek_3_pos holder_rover_mast_7 holder_rover_saddle_7 holder_rover_cheek_7_neg holder_rover_cheek_7_pos moves with the bay by the sweep's offset (the reading of the layout's bay_out text): not measured against it, measured moved against the rest, least 0.2205 m"
+ways,4,0.2205,m,0.0500,tube in,,,,,"holder_rover_body to flat_rack_a_side_rail_1 at offset (0.000, 2.775, 0.000); 231 samples, at most 0.025 m apart; holder_rover_body holder_rover_mast_3 holder_rover_saddle_3 holder_rover_cheek_3_neg holder_rover_cheek_3_pos holder_rover_mast_7 holder_rover_saddle_7 holder_rover_cheek_7_neg holder_rover_cheek_7_pos moves with the bay by the sweep's offset (the reading of the layout's bay_out text): not measured against it, measured moved against the rest, least 0.2205 m"
+ways,5,0.2205,m,0.0500,rover back,,,,,"holder_rover_body to flat_rack_a_side_rail_1 at offset (0.000, -2.701, 0.000); 690 samples, at most 0.025 m apart"
+ways,6,0.2205,m,0.0500,stage 1: rover at rest,,,,,"holder_rover_body to flat_rack_a_side_rail_1 at offset (0.000, 0.000, 0.000); 1 samples, at most 0.025 m apart"
+ways,7,0.2205,m,0.0500,stage 2: rover at rest,,,,,"holder_rover_body to flat_rack_a_side_rail_1 at offset (0.000, 0.000, 0.000); 1 samples, at most 0.025 m apart"
+ways,8,0.2205,m,0.0500,stage 3: rover at rest,,,,,"holder_rover_body to flat_rack_a_side_rail_1 at offset (0.000, 0.000, 0.000); 1 samples, at most 0.025 m apart"
+ways,9,1.0000,m,0.0500,stage 1: tube at rest,,,,,"nothing within 1 m at offset (0.000, 0.000, 0.000); 1 samples, at most 0.025 m apart"
+ways,10,1.0000,m,0.0500,stage 2: tube at rest,,,,,"nothing within 1 m at offset (0.000, 0.000, 0.000); 1 samples, at most 0.025 m apart"
+ways,11,1.0000,m,0.0500,stage 3: tube at rest,,,,,"nothing within 1 m at offset (0.000, 0.000, 0.000); 1 samples, at most 0.025 m apart"
+transport,1,0.0000,m,0.0000,rack a above the deck,,,,,lowest geom of what stands on it is 0.0000 m above its deck at 0.370
+transport,2,0.0000,m,0.0000,rack b above the deck,,,,,lowest geom of what stands on it is 0.0000 m above its deck at 0.370
+transport,3,0.0000,m,0.0000,stow track pin_arm_b,,pin_arm_b,,,stow_track 2.600 on the track's 0.470..2.600
+transport,4,0.0000,boxes,0.0000,on the deck beam module_arm,,,,,all 1 stand on the deck
+transport,5,0.0000,boxes,0.0000,on the deck beam pin_arm_a,,,,,all 1 stand on the deck
+transport,6,0.0000,boxes,0.0000,on the deck beam pin_arm_b,,,,,all 1 stand on the deck
+transport,7,0.0000,boxes,0.0000,on the deck beam bolt_arm,,,,,all 1 stand on the deck
+transport,8,0.0000,boxes,0.0000,on the deck beam module_arm_a,,,,,all 1 stand on the deck
+transport,9,0.0000,boxes,0.0000,on the deck stock pins,,,,,no box
+transport,10,0.0000,boxes,0.0000,on the deck stock pins_1,,,,,no box
+transport,11,0.0000,boxes,0.0000,on the deck item pin_lane,,,,,all 3 stand on the deck
+transport,12,0.0000,m,0.0010,on the deck arm module_arm,,module_arm,,,"worst at lo: carriage 0.0000 m from the beam's top, 0.0000 m past the beam's end, 0.0000 m off the beam across, base 0.0000 m from the carriage's top"
+transport,13,0.0000,m,0.0010,on the deck arm module_arm_a,,module_arm_a,,,"worst at lo: carriage 0.0000 m from the beam's top, 0.0000 m past the beam's end, 0.0000 m off the beam across, base 0.0000 m from the carriage's top"
+transport,14,0.0000,m,0.0010,on the deck arm pin_arm_a,,pin_arm_a,,,"worst at lo: carriage 0.0000 m from the beam's top, 0.0000 m past the beam's end, 0.0000 m off the beam across, base 0.0000 m from the carriage's top"
+transport,15,0.0000,m,0.0010,on the deck arm pin_arm_b,,pin_arm_b,,,"worst at hi: carriage 0.0000 m from the beam's top, 0.0000 m past the beam's end, 0.0000 m off the beam across, base 0.0000 m from the carriage's top"
+transport,16,0.0000,m,0.0010,on the deck arm bolt_arm,,bolt_arm,,,"worst at lo: carriage 0.0000 m from the beam's top, 0.0000 m past the beam's end, 0.0000 m off the beam across, base 0.0000 m from the carriage's top"
+transport,17,0.0060,m,0.0000,rack a envelope,,,,,"margin inside its stow envelope 2.438 x 6.058 x 2.896 m from the ground: across 0.0159 (pin_arm_b_arm_link_2_visual), along 0.0060 (item_pin_lane_lane), top 0.0224 (module_arm_a_arm_link_3_visual)"
+transport,18,0.0090,m,0.0000,rack b envelope,,,,,"margin inside its stow envelope 2.438 x 6.058 x 2.896 m from the ground: across 0.0145 (bolt_arm_arm_link_1_visual), along 0.0090 (module_arm_beam), top 0.0224 (module_arm_arm_link_3_visual)"
+transport,19,0.0145,m,0.0000,nothing spans the gap,,,,,nearest bolt_arm_arm_link_1_visual to the band x -0.9205 .. 0.9205 between the racks
+transport,20,0.0200,m,0.0000,rack a stowed apart,,,,,things stowed on it: 4; least distance 0.0200 m: arm pin_arm_a (pin_arm_a_beam) to arm pin_arm_b (pin_arm_b_beam)
+transport,21,0.6000,m,0.0000,stow track pin_arm_a,,pin_arm_a,,,stow_track -2.000 on the track's -2.600..-0.050
+transport,22,0.7182,m,0.0000,rack b stowed apart,,,,,things stowed on it: 2; least distance 0.7182 m: arm module_arm (module_arm_beam) to arm bolt_arm (bolt_arm_arm_link_1_collision)
+transport,23,3419.0000,kg,13608.0000,rack a mass,,,,,"arms 1587, tracks 1720, tools 52.0, holder 0, items inside 60; stocks inside left out as infed parts, as layout/scorecard.md counts"
+transport,24,2841.0000,kg,13608.0000,rack b mass,,,,,"arms 1132, tracks 1670, tools 39.0, holder 0, items inside 0; stocks inside left out as infed parts, as layout/scorecard.md counts"
+transport,25,1.0000,m,0.0000,stow track bolt_arm,,bolt_arm,,,stow_track 1.500 on the track's -2.600..2.500
+transport,26,2.3700,m,0.0000,stow track module_arm,,module_arm,,,stow_track 0.000 on the track's -2.370..2.370
+transport,27,2.3700,m,0.0000,stow track module_arm_a,,module_arm_a,,,stow_track 0.000 on the track's -2.370..2.370
+track_end,1,0.0000,m,0.0000,hi,,module_arm,3,24.01,"track -2.370 to 2.370, least at 2.370"
+track_end,2,0.0000,m,0.0000,lo,,pin_arm_a,2,0.00,"track -2.600 to -0.050, least at -2.600"
+track_end,3,0.0000,m,0.0000,hi,,pin_arm_b,2,0.00,"track 0.470 to 2.600, least at 2.600"
+track_end,4,0.0000,m,0.0000,hi,,bolt_arm,2,0.00,"track -2.600 to 2.500, least at 2.500"
+track_end,5,0.0000,m,0.0000,lo,,module_arm_a,15,68.48,"track -2.370 to 2.370, least at -2.370"
+track_end,6,0.0560,m,0.0000,lo,,module_arm,4,32.89,"track -2.370 to 2.370, least at -2.314"
+track_end,7,0.0720,m,0.0000,lo,,pin_arm_b,159,458.21,"track 0.470 to 2.600, least at 0.542"
+track_end,8,0.2860,m,0.0000,lo,,bolt_arm,11,40.88,"track -2.600 to 2.500, least at -2.314"
+track_end,9,0.6800,m,0.0000,hi,,module_arm_a,158,450.26,"track -2.370 to 2.370, least at 1.690"
+track_end,10,0.7452,m,0.0000,hi,,pin_arm_a,154,476.60,"track -2.600 to -0.050, least at -0.795"
+critical,bay,link,step,what,arm,start_s,end_s,chain_s,wait_s,way_s,way_for,hold_s,motion_s,work_s,slowed_s,cause,why
+critical,0,1,1,tube_in 0,events,0.00,15.66,15.66,0.00,0.00,,0.00,0.00,15.66,0.00,root,the first tube comes in
+critical,0,2,2,clamp 0,events,15.66,20.66,5.00,0.00,0.00,,0.00,0.00,5.00,0.00,tube,the tube is in at 15.66 s
+critical,0,3,3,take rail 0,module_arm,20.66,27.60,6.95,0.00,0.00,,0.00,4.95,2.00,0.00,clamp,the tube's clamp ends at 20.66 s
+critical,0,4,4,set rail 0,module_arm,27.60,37.36,9.76,0.00,0.00,,0.00,6.76,3.00,0.00,arm,its arm's step 3 (take rail 0) ends at 27.60 s
+critical,0,5,5,take rail 1,module_arm,38.61,47.49,8.88,1.25,1.25,bolt_arm,0.00,6.88,2.00,0.00,arm,its arm's step 4 (set rail 0) ends at 37.36 s; then waits 1.25 s for bolt_arm in its way
+critical,0,6,6,set rail 1,module_arm,47.49,56.29,8.81,0.00,0.00,,0.00,5.81,3.00,0.00,arm,its arm's step 5 (take rail 1) ends at 47.49 s
+critical,0,7,7,take rail 2,module_arm,56.29,64.22,7.92,0.00,0.00,,0.00,5.92,2.00,0.00,arm,its arm's step 6 (set rail 1) ends at 56.29 s
+critical,0,8,8,set rail 2,module_arm,64.22,72.07,7.85,0.00,0.00,,0.00,4.85,3.00,0.00,arm,its arm's step 7 (take rail 2) ends at 64.22 s
+critical,0,9,9,take rail 3,module_arm,72.07,79.04,6.97,0.00,0.00,,0.00,4.97,2.00,0.00,arm,its arm's step 8 (set rail 2) ends at 72.07 s
+critical,0,10,10,set rail 3,module_arm,79.04,85.39,6.35,0.00,0.00,,0.00,3.35,3.00,0.00,arm,its arm's step 9 (take rail 3) ends at 79.04 s
+critical,0,11,14,bolt rail 3,bolt_arm,85.39,94.72,9.33,0.00,0.00,,0.00,3.33,6.00,0.00,need,the work of step 10 (set rail 3) by module_arm ends at 85.39 s
+critical,0,12,30,take module 2,module_arm_a,94.72,105.24,10.53,0.00,0.00,,0.00,8.53,2.00,0.00,need,step 14 (bolt rail 3) by bolt_arm ends at 94.72 s
+critical,0,13,31,set module 2,module_arm_a,105.24,116.04,10.80,0.00,0.00,,0.00,7.80,3.00,0.00,arm,its arm's step 30 (take module 2) ends at 105.24 s
+critical,0,14,45,take module 1,module_arm_a,116.04,126.94,10.90,0.00,0.00,,0.00,8.90,2.00,0.00,arm,its arm's step 31 (set module 2) ends at 116.04 s
+critical,0,15,46,set module 1,module_arm_a,126.94,136.60,9.66,0.00,0.00,,0.00,6.66,3.00,0.00,arm,its arm's step 45 (take module 1) ends at 126.94 s
+critical,0,16,47,locate 1/0,pin_arm_a,136.60,142.55,5.95,0.00,0.00,,0.00,2.95,3.00,0.00,need,the work of step 46 (set module 1) by module_arm_a ends at 136.60 s
+critical,0,17,48,pin 1/0,pin_arm_a,142.55,145.08,2.53,0.00,0.00,,0.00,0.53,2.00,0.00,need,step 47 (locate 1/0) by pin_arm_a ends at 142.55 s
+critical,0,18,49,locate 1/2,pin_arm_a,153.33,158.16,4.83,8.25,8.25,pin_arm_b,0.00,1.83,3.00,0.00,need,step 48 (pin 1/0) by pin_arm_a ends at 145.08 s; then waits 8.25 s for pin_arm_b in its way
+critical,0,19,50,pin 1/2,pin_arm_a,158.16,160.69,2.53,0.00,0.00,,0.00,0.53,2.00,0.00,need,step 49 (locate 1/2) by pin_arm_a ends at 158.16 s
+critical,0,20,51,locate 1/3,pin_arm_a,160.69,166.28,5.59,0.00,0.00,,0.00,2.59,3.00,0.00,need,step 50 (pin 1/2) by pin_arm_a ends at 160.69 s
+critical,0,21,52,pin 1/3,pin_arm_a,166.28,168.81,2.53,0.00,0.00,,0.00,0.53,2.00,0.00,need,step 51 (locate 1/3) by pin_arm_a ends at 166.28 s
+critical,0,22,53,locate 1/1,pin_arm_a,168.81,173.74,4.93,0.00,0.00,,0.00,1.93,3.00,0.00,need,step 52 (pin 1/3) by pin_arm_a ends at 168.81 s
+critical,0,23,54,pin 1/1,pin_arm_a,173.74,175.74,2.00,0.00,0.00,,0.00,0.00,2.00,0.00,need,step 53 (locate 1/1) by pin_arm_a ends at 173.74 s
+critical,0,24,57,swage 1/3,pin_arm_b,175.74,181.85,6.11,0.00,0.00,,0.00,3.11,3.00,0.00,need,step 54 (pin 1/1) by pin_arm_a ends at 175.74 s
+critical,0,25,58,swage 1/2,pin_arm_b,181.85,188.05,6.20,0.00,0.00,,0.00,3.20,3.00,0.00,arm,its arm's step 57 (swage 1/3) ends at 181.85 s
+critical,0,26,61,back to wait,pin_arm_b,188.05,190.72,2.66,0.00,0.00,,0.00,2.66,0.00,0.00,arm,its arm's step 58 (swage 1/2) ends at 188.05 s
+critical,0,27,64,transfer 0 to stage 2,events,190.72,198.34,7.62,0.00,0.00,,0.00,0.00,7.62,0.00,stage,"every arm has ended stage 1, last step 61 (back to wait) by pin_arm_b at 190.72 s"
+critical,0,28,65,take rail 4,module_arm,198.34,205.29,6.95,0.00,0.00,,0.00,4.95,2.00,0.00,transfer,the tube's move to stage 2 ends at 198.34 s
+critical,0,29,66,set rail 4,module_arm,205.29,213.54,8.26,0.00,0.00,,0.00,5.26,3.00,0.00,arm,its arm's step 65 (take rail 4) ends at 205.29 s
+critical,0,30,71,bolt rail 4,bolt_arm,213.54,224.12,10.58,0.00,0.00,,0.00,4.58,6.00,0.00,need,the work of step 66 (set rail 4) by module_arm ends at 213.54 s
+critical,0,31,74,take module 3,module_arm_a,224.12,232.61,8.49,0.00,0.00,,0.00,6.49,2.00,0.00,need,step 71 (bolt rail 4) by bolt_arm ends at 224.12 s
+critical,0,32,75,set module 3,module_arm_a,232.61,242.41,9.80,0.00,0.00,,0.00,6.80,3.00,0.00,arm,its arm's step 74 (take module 3) ends at 232.61 s
+critical,0,33,76,locate 3/0,pin_arm_a,242.41,249.78,7.37,0.00,0.00,,0.00,4.37,3.00,0.00,need,the work of step 75 (set module 3) by module_arm_a ends at 242.41 s
+critical,0,34,77,pin 3/0,pin_arm_a,249.78,252.31,2.53,0.00,0.00,,0.00,0.53,2.00,0.00,need,step 76 (locate 3/0) by pin_arm_a ends at 249.78 s
+critical,0,35,78,locate 3/2,pin_arm_a,252.31,258.98,6.67,0.00,0.00,,0.00,3.67,3.00,0.00,need,step 77 (pin 3/0) by pin_arm_a ends at 252.31 s
+critical,0,36,79,pin 3/2,pin_arm_a,258.98,261.51,2.53,0.00,0.00,,0.00,0.53,2.00,0.00,need,step 78 (locate 3/2) by pin_arm_a ends at 258.98 s
+critical,0,37,80,locate 3/3,pin_arm_a,261.51,267.33,5.82,0.00,0.00,,0.00,2.82,3.00,0.00,need,step 79 (pin 3/2) by pin_arm_a ends at 261.51 s
+critical,0,38,81,pin 3/3,pin_arm_a,267.33,269.85,2.53,0.00,0.00,,0.00,0.53,2.00,0.00,need,step 80 (locate 3/3) by pin_arm_a ends at 267.33 s
+critical,0,39,82,locate 3/1,pin_arm_a,269.85,274.30,4.45,0.00,0.00,,0.00,1.45,3.00,0.00,need,step 81 (pin 3/3) by pin_arm_a ends at 269.85 s
+critical,0,40,83,pin 3/1,pin_arm_a,274.30,276.30,2.00,0.00,0.00,,0.00,0.00,2.00,0.00,need,step 82 (locate 3/1) by pin_arm_a ends at 274.30 s
+critical,0,41,84,swage 3/1,pin_arm_a,276.30,279.83,3.53,0.00,0.00,,0.00,0.53,3.00,0.00,need,step 83 (pin 3/1) by pin_arm_a ends at 276.30 s
+critical,0,42,85,swage 3/3,pin_arm_a,279.83,284.81,4.98,0.00,0.00,,0.00,1.98,3.00,0.00,arm,its arm's step 84 (swage 3/1) ends at 279.83 s
+critical,0,43,86,swage 3/2,pin_arm_a,284.81,291.19,6.38,0.00,0.00,,0.00,3.38,3.00,0.00,arm,its arm's step 85 (swage 3/3) ends at 284.81 s
+critical,0,44,87,swage 3/0,pin_arm_a,291.19,298.34,7.15,0.00,0.00,,0.00,4.15,3.00,0.00,arm,its arm's step 86 (swage 3/2) ends at 291.19 s
+critical,0,45,104,locate 4/0,pin_arm_a,298.34,305.08,6.74,0.00,0.00,,0.00,3.74,3.00,0.00,arm,its arm's step 87 (swage 3/0) ends at 298.34 s
+critical,0,46,105,pin 4/0,pin_arm_a,305.08,307.61,2.53,0.00,0.00,,0.00,0.53,2.00,0.00,need,step 104 (locate 4/0) by pin_arm_a ends at 305.08 s
+critical,0,47,106,locate 4/2,pin_arm_a,308.61,313.88,5.27,1.00,1.00,pin_arm_b,0.00,2.27,3.00,0.00,need,step 105 (pin 4/0) by pin_arm_a ends at 307.61 s; then waits 1.00 s for pin_arm_b in its way
+critical,0,48,107,pin 4/2,pin_arm_a,313.88,316.41,2.53,0.00,0.00,,0.00,0.53,2.00,0.00,need,step 106 (locate 4/2) by pin_arm_a ends at 313.88 s
+critical,0,49,108,locate 4/3,pin_arm_a,316.41,321.99,5.58,0.00,0.00,,0.00,2.58,3.00,0.00,need,step 107 (pin 4/2) by pin_arm_a ends at 316.41 s
+critical,0,50,109,pin 4/3,pin_arm_a,321.99,324.52,2.53,0.00,0.00,,0.00,0.53,2.00,0.00,need,step 108 (locate 4/3) by pin_arm_a ends at 321.99 s
+critical,0,51,110,locate 4/1,pin_arm_a,324.52,329.86,5.35,0.00,0.00,,0.00,2.35,3.00,0.00,need,step 109 (pin 4/3) by pin_arm_a ends at 324.52 s
+critical,0,52,111,pin 4/1,pin_arm_a,329.86,331.86,2.00,0.00,0.00,,0.00,0.00,2.00,0.00,need,step 110 (locate 4/1) by pin_arm_a ends at 329.86 s
+critical,0,53,114,swage 4/3,pin_arm_b,331.86,337.85,5.98,0.00,0.00,,0.00,2.98,3.00,0.00,need,step 111 (pin 4/1) by pin_arm_a ends at 331.86 s
+critical,0,54,115,swage 4/2,pin_arm_b,337.85,343.90,6.05,0.00,0.00,,0.00,3.05,3.00,0.00,arm,its arm's step 114 (swage 4/3) ends at 337.85 s
+critical,0,55,118,back to wait,pin_arm_b,343.90,347.39,3.50,0.00,0.00,,0.00,3.50,0.00,0.00,arm,its arm's step 115 (swage 4/2) ends at 343.90 s
+critical,0,56,121,transfer 0 to stage 3,events,347.39,355.01,7.62,0.00,0.00,,0.00,0.00,7.62,0.00,stage,"every arm has ended stage 2, last step 118 (back to wait) by pin_arm_b at 347.39 s"
+critical,0,57,122,take rail 7,module_arm,355.01,361.96,6.95,0.00,0.00,,0.00,4.95,2.00,0.00,transfer,the tube's move to stage 3 ends at 355.01 s
+critical,0,58,123,set rail 7,module_arm,361.96,369.81,7.85,0.00,0.00,,0.00,4.85,3.00,0.00,arm,its arm's step 122 (take rail 7) ends at 361.96 s
+critical,0,59,124,take rail 8,module_arm,370.31,377.28,6.97,0.50,0.50,bolt_arm,0.00,4.97,2.00,0.00,arm,its arm's step 123 (set rail 7) ends at 369.81 s; then waits 0.50 s for bolt_arm in its way
+critical,0,60,125,set rail 8,module_arm,377.28,383.63,6.35,0.00,0.00,,0.00,3.35,3.00,0.00,arm,its arm's step 124 (take rail 8) ends at 377.28 s
+critical,0,61,129,bolt rail 8,bolt_arm,383.63,392.53,8.90,0.00,0.00,,0.00,2.90,6.00,0.00,need,the work of step 125 (set rail 8) by module_arm ends at 383.63 s
+critical,0,62,131,take module 7,module_arm_a,392.53,400.15,7.62,0.00,0.00,,0.00,5.62,2.00,0.00,need,step 129 (bolt rail 8) by bolt_arm ends at 392.53 s
+critical,0,63,132,set module 7,module_arm_a,400.15,410.99,10.84,0.00,0.00,,0.00,7.84,3.00,0.00,arm,its arm's step 131 (take module 7) ends at 400.15 s
+critical,0,64,133,locate 7/0,pin_arm_b,410.99,417.66,6.67,0.00,0.00,,0.00,3.67,3.00,0.00,need,the work of step 132 (set module 7) by module_arm_a ends at 410.99 s
+critical,0,65,134,pin 7/0,pin_arm_b,417.66,420.19,2.53,0.00,0.00,,0.00,0.53,2.00,0.00,need,step 133 (locate 7/0) by pin_arm_b ends at 417.66 s
+critical,0,66,135,locate 7/2,pin_arm_b,420.19,426.54,6.35,0.00,0.00,,0.00,3.35,3.00,0.00,need,step 134 (pin 7/0) by pin_arm_b ends at 420.19 s
+critical,0,67,136,pin 7/2,pin_arm_b,426.54,429.07,2.53,0.00,0.00,,0.00,0.53,2.00,0.00,need,step 135 (locate 7/2) by pin_arm_b ends at 426.54 s
+critical,0,68,137,locate 7/3,pin_arm_b,429.07,434.98,5.91,0.00,0.00,,0.00,2.91,3.00,0.00,need,step 136 (pin 7/2) by pin_arm_b ends at 429.07 s
+critical,0,69,138,pin 7/3,pin_arm_b,434.98,437.51,2.53,0.00,0.00,,0.00,0.53,2.00,0.00,need,step 137 (locate 7/3) by pin_arm_b ends at 434.98 s
+critical,0,70,139,locate 7/1,pin_arm_b,437.51,442.12,4.61,0.00,0.00,,0.00,1.61,3.00,0.00,need,step 138 (pin 7/3) by pin_arm_b ends at 437.51 s
+critical,0,71,140,pin 7/1,pin_arm_b,442.12,444.65,2.53,0.00,0.00,,0.00,0.53,2.00,0.00,need,step 139 (locate 7/1) by pin_arm_b ends at 442.12 s
+critical,0,72,141,swage 7/3,pin_arm_b,444.65,449.78,5.14,0.00,0.00,,0.00,2.14,3.00,0.00,need,step 140 (pin 7/1) by pin_arm_b ends at 444.65 s
+critical,0,73,142,swage 7/2,pin_arm_b,451.78,457.85,6.07,2.00,2.00,module_arm_a,0.00,3.07,3.00,0.00,arm,its arm's step 141 (swage 7/3) ends at 449.78 s; then waits 2.00 s for module_arm_a in its way
+critical,0,74,159,locate 8/0,pin_arm_b,457.85,462.04,4.18,0.00,0.00,,0.00,1.18,3.00,0.00,arm,its arm's step 142 (swage 7/2) ends at 457.85 s
+critical,0,75,160,pin 8/0,pin_arm_b,462.04,464.57,2.53,0.00,0.00,,0.00,0.53,2.00,0.00,need,step 159 (locate 8/0) by pin_arm_b ends at 462.04 s
+critical,0,76,161,locate 8/2,pin_arm_b,464.57,469.53,4.96,0.00,0.00,,0.00,1.96,3.00,0.00,need,step 160 (pin 8/0) by pin_arm_b ends at 464.57 s
+critical,0,77,162,pin 8/2,pin_arm_b,469.53,472.06,2.53,0.00,0.00,,0.00,0.53,2.00,0.00,need,step 161 (locate 8/2) by pin_arm_b ends at 469.53 s
+critical,0,78,163,locate 8/3,pin_arm_b,472.06,477.53,5.47,0.00,0.00,,0.00,2.47,3.00,0.00,need,step 162 (pin 8/2) by pin_arm_b ends at 472.06 s
+critical,0,79,164,pin 8/3,pin_arm_b,477.53,480.06,2.53,0.00,0.00,,0.00,0.53,2.00,0.00,need,step 163 (locate 8/3) by pin_arm_b ends at 477.53 s
+critical,0,80,165,locate 8/1,pin_arm_b,480.06,485.02,4.96,0.00,0.00,,0.00,1.96,3.00,0.00,need,step 164 (pin 8/3) by pin_arm_b ends at 480.06 s
+critical,0,81,166,pin 8/1,pin_arm_b,485.02,487.02,2.00,0.00,0.00,,0.00,0.00,2.00,0.00,need,step 165 (locate 8/1) by pin_arm_b ends at 485.02 s
+critical,0,82,167,swage 8/1,pin_arm_b,487.02,490.55,3.53,0.00,0.00,,0.00,0.53,3.00,0.00,need,step 166 (pin 8/1) by pin_arm_b ends at 487.02 s
+critical,0,83,168,swage 8/3,pin_arm_b,490.55,496.04,5.49,0.00,0.00,,0.00,2.49,3.00,0.00,arm,its arm's step 167 (swage 8/1) ends at 490.55 s
+critical,0,84,169,swage 8/2,pin_arm_b,496.04,501.96,5.92,0.00,0.00,,0.00,2.92,3.00,0.00,arm,its arm's step 168 (swage 8/3) ends at 496.04 s
+critical,0,85,170,swage 8/0,pin_arm_b,501.96,507.45,5.49,0.00,0.00,,0.00,2.49,3.00,0.00,arm,its arm's step 169 (swage 8/2) ends at 501.96 s
+critical,0,86,173,release 0,events,507.45,507.45,0.00,0.00,0.00,,0.00,0.00,0.00,0.00,modules,"the bay's last block of phase modules, step 170 (swage 8/0) by pin_arm_b, ends at 507.45 s"
+critical,1,1,174,bay_out 0,events,511.23,519.65,8.42,3.79,3.79,an arm near the bay's way,0.00,0.00,8.42,0.00,release,bay 0's release ends at 507.45 s; then waits 3.79 s for the arms to clear its way
+critical,1,2,180,tube_in 1,events,519.65,535.31,15.66,0.00,0.00,,0.00,0.00,15.66,0.00,holder,the holder is empty at 519.65 s
+critical,1,3,181,clamp 1,events,535.31,540.31,5.00,0.00,0.00,,0.00,0.00,5.00,0.00,tube,the tube is in at 535.31 s
+critical,1,4,183,set rail 0,module_arm,540.31,550.07,9.76,0.00,0.00,,0.00,6.76,3.00,0.00,clamp,the tube's clamp ends at 540.31 s
+critical,1,5,184,take rail 1,module_arm,551.32,560.19,8.88,1.25,1.25,bolt_arm,0.00,6.88,2.00,0.00,arm,its arm's step 183 (set rail 0) ends at 550.07 s; then waits 1.25 s for bolt_arm in its way
+critical,1,6,185,set rail 1,module_arm,560.19,569.00,8.81,0.00,0.00,,0.00,5.81,3.00,0.00,arm,its arm's step 184 (take rail 1) ends at 560.19 s
+critical,1,7,186,take rail 2,module_arm,569.00,576.92,7.92,0.00,0.00,,0.00,5.92,2.00,0.00,arm,its arm's step 185 (set rail 1) ends at 569.00 s
+critical,1,8,187,set rail 2,module_arm,576.92,584.77,7.85,0.00,0.00,,0.00,4.85,3.00,0.00,arm,its arm's step 186 (take rail 2) ends at 576.92 s
+critical,1,9,188,take rail 3,module_arm,584.77,591.74,6.97,0.00,0.00,,0.00,4.97,2.00,0.00,arm,its arm's step 187 (set rail 2) ends at 584.77 s
+critical,1,10,189,set rail 3,module_arm,591.74,598.09,6.35,0.00,0.00,,0.00,3.35,3.00,0.00,arm,its arm's step 188 (take rail 3) ends at 591.74 s
+critical,1,11,193,bolt rail 3,bolt_arm,598.09,607.42,9.33,0.00,0.00,,0.00,3.33,6.00,0.00,need,the work of step 189 (set rail 3) by module_arm ends at 598.09 s
+critical,1,12,209,take module 2,module_arm_a,607.42,617.44,10.03,0.00,0.00,,0.00,8.03,2.00,0.00,need,step 193 (bolt rail 3) by bolt_arm ends at 607.42 s
+critical,1,13,210,set module 2,module_arm_a,617.44,629.39,11.94,0.00,0.00,,0.00,8.94,3.00,0.00,arm,its arm's step 209 (take module 2) ends at 617.44 s
+critical,1,14,224,take module 1,module_arm_a,629.39,640.32,10.93,0.00,0.00,,0.00,8.93,2.00,0.00,arm,its arm's step 210 (set module 2) ends at 629.39 s
+critical,1,15,225,set module 1,module_arm_a,640.32,650.45,10.13,0.00,0.00,,0.00,7.13,3.00,0.00,arm,its arm's step 224 (take module 1) ends at 640.32 s
+critical,1,16,226,locate 1/0,pin_arm_a,650.45,656.40,5.95,0.00,0.00,,0.00,2.95,3.00,0.00,need,the work of step 225 (set module 1) by module_arm_a ends at 650.45 s
+critical,1,17,227,pin 1/0,pin_arm_a,656.40,658.93,2.53,0.00,0.00,,0.00,0.53,2.00,0.00,need,step 226 (locate 1/0) by pin_arm_a ends at 656.40 s
+critical,1,18,228,locate 1/2,pin_arm_a,666.68,671.51,4.83,7.75,7.75,pin_arm_b,0.00,1.83,3.00,0.00,need,step 227 (pin 1/0) by pin_arm_a ends at 658.93 s; then waits 7.75 s for pin_arm_b in its way
+critical,1,19,229,pin 1/2,pin_arm_a,671.51,674.04,2.53,0.00,0.00,,0.00,0.53,2.00,0.00,need,step 228 (locate 1/2) by pin_arm_a ends at 671.51 s
+critical,1,20,230,locate 1/3,pin_arm_a,674.04,679.63,5.59,0.00,0.00,,0.00,2.59,3.00,0.00,need,step 229 (pin 1/2) by pin_arm_a ends at 674.04 s
+critical,1,21,231,pin 1/3,pin_arm_a,679.63,682.16,2.53,0.00,0.00,,0.00,0.53,2.00,0.00,need,step 230 (locate 1/3) by pin_arm_a ends at 679.63 s
+critical,1,22,232,locate 1/1,pin_arm_a,682.16,687.09,4.93,0.00,0.00,,0.00,1.93,3.00,0.00,need,step 231 (pin 1/3) by pin_arm_a ends at 682.16 s
+critical,1,23,233,pin 1/1,pin_arm_a,687.09,689.09,2.00,0.00,0.00,,0.00,0.00,2.00,0.00,need,step 232 (locate 1/1) by pin_arm_a ends at 687.09 s
+critical,1,24,236,swage 1/3,pin_arm_b,689.09,695.20,6.11,0.00,0.00,,0.00,3.11,3.00,0.00,need,step 233 (pin 1/1) by pin_arm_a ends at 689.09 s
+critical,1,25,237,swage 1/2,pin_arm_b,695.20,701.40,6.20,0.00,0.00,,0.00,3.20,3.00,0.00,arm,its arm's step 236 (swage 1/3) ends at 695.20 s
+critical,1,26,240,back to wait,pin_arm_b,701.40,704.07,2.66,0.00,0.00,,0.00,2.66,0.00,0.00,arm,its arm's step 237 (swage 1/2) ends at 701.40 s
+critical,1,27,243,transfer 1 to stage 2,events,704.07,711.69,7.62,0.00,0.00,,0.00,0.00,7.62,0.00,stage,"every arm has ended stage 1, last step 240 (back to wait) by pin_arm_b at 704.07 s"
+critical,1,28,244,take rail 4,module_arm,711.69,718.63,6.95,0.00,0.00,,0.00,4.95,2.00,0.00,transfer,the tube's move to stage 2 ends at 711.69 s
+critical,1,29,245,set rail 4,module_arm,718.63,726.89,8.26,0.00,0.00,,0.00,5.26,3.00,0.00,arm,its arm's step 244 (take rail 4) ends at 718.63 s
+critical,1,30,250,bolt rail 4,bolt_arm,726.89,737.47,10.58,0.00,0.00,,0.00,4.58,6.00,0.00,need,the work of step 245 (set rail 4) by module_arm ends at 726.89 s
+critical,1,31,253,take module 3,module_arm_a,737.47,746.09,8.63,0.00,0.00,,0.00,6.63,2.00,0.00,need,step 250 (bolt rail 4) by bolt_arm ends at 737.47 s
+critical,1,32,254,set module 3,module_arm_a,746.09,755.84,9.75,0.00,0.00,,0.00,6.75,3.00,0.00,arm,its arm's step 253 (take module 3) ends at 746.09 s
+critical,1,33,255,locate 3/0,pin_arm_a,755.84,763.21,7.37,0.00,0.00,,0.00,4.37,3.00,0.00,need,the work of step 254 (set module 3) by module_arm_a ends at 755.84 s
+critical,1,34,256,pin 3/0,pin_arm_a,763.21,765.74,2.53,0.00,0.00,,0.00,0.53,2.00,0.00,need,step 255 (locate 3/0) by pin_arm_a ends at 763.21 s
+critical,1,35,257,locate 3/2,pin_arm_a,765.74,772.41,6.67,0.00,0.00,,0.00,3.67,3.00,0.00,need,step 256 (pin 3/0) by pin_arm_a ends at 765.74 s
+critical,1,36,258,pin 3/2,pin_arm_a,772.41,774.94,2.53,0.00,0.00,,0.00,0.53,2.00,0.00,need,step 257 (locate 3/2) by pin_arm_a ends at 772.41 s
+critical,1,37,259,locate 3/3,pin_arm_a,774.94,780.75,5.82,0.00,0.00,,0.00,2.82,3.00,0.00,need,step 258 (pin 3/2) by pin_arm_a ends at 774.94 s
+critical,1,38,260,pin 3/3,pin_arm_a,780.75,783.28,2.53,0.00,0.00,,0.00,0.53,2.00,0.00,need,step 259 (locate 3/3) by pin_arm_a ends at 780.75 s
+critical,1,39,261,locate 3/1,pin_arm_a,783.28,787.73,4.45,0.00,0.00,,0.00,1.45,3.00,0.00,need,step 260 (pin 3/3) by pin_arm_a ends at 783.28 s
+critical,1,40,262,pin 3/1,pin_arm_a,787.73,789.73,2.00,0.00,0.00,,0.00,0.00,2.00,0.00,need,step 261 (locate 3/1) by pin_arm_a ends at 787.73 s
+critical,1,41,263,swage 3/1,pin_arm_a,789.73,793.26,3.53,0.00,0.00,,0.00,0.53,3.00,0.00,need,step 262 (pin 3/1) by pin_arm_a ends at 789.73 s
+critical,1,42,264,swage 3/3,pin_arm_a,793.26,798.24,4.98,0.00,0.00,,0.00,1.98,3.00,0.00,arm,its arm's step 263 (swage 3/1) ends at 793.26 s
+critical,1,43,265,swage 3/2,pin_arm_a,798.24,804.62,6.38,0.00,0.00,,0.00,3.38,3.00,0.00,arm,its arm's step 264 (swage 3/3) ends at 798.24 s
+critical,1,44,266,swage 3/0,pin_arm_a,804.62,811.77,7.15,0.00,0.00,,0.00,4.15,3.00,0.00,arm,its arm's step 265 (swage 3/2) ends at 804.62 s
+critical,1,45,283,locate 4/0,pin_arm_a,811.77,818.51,6.74,0.00,0.00,,0.00,3.74,3.00,0.00,arm,its arm's step 266 (swage 3/0) ends at 811.77 s
+critical,1,46,284,pin 4/0,pin_arm_a,818.51,821.04,2.53,0.00,0.00,,0.00,0.53,2.00,0.00,need,step 283 (locate 4/0) by pin_arm_a ends at 818.51 s
+critical,1,47,285,locate 4/2,pin_arm_a,822.29,827.56,5.27,1.25,1.25,pin_arm_b,0.00,2.27,3.00,0.00,need,step 284 (pin 4/0) by pin_arm_a ends at 821.04 s; then waits 1.25 s for pin_arm_b in its way
+critical,1,48,286,pin 4/2,pin_arm_a,827.56,830.09,2.53,0.00,0.00,,0.00,0.53,2.00,0.00,need,step 285 (locate 4/2) by pin_arm_a ends at 827.56 s
+critical,1,49,287,locate 4/3,pin_arm_a,830.09,835.67,5.58,0.00,0.00,,0.00,2.58,3.00,0.00,need,step 286 (pin 4/2) by pin_arm_a ends at 830.09 s
+critical,1,50,288,pin 4/3,pin_arm_a,835.67,838.19,2.53,0.00,0.00,,0.00,0.53,2.00,0.00,need,step 287 (locate 4/3) by pin_arm_a ends at 835.67 s
+critical,1,51,289,locate 4/1,pin_arm_a,838.19,843.54,5.35,0.00,0.00,,0.00,2.35,3.00,0.00,need,step 288 (pin 4/3) by pin_arm_a ends at 838.19 s
+critical,1,52,290,pin 4/1,pin_arm_a,843.54,845.54,2.00,0.00,0.00,,0.00,0.00,2.00,0.00,need,step 289 (locate 4/1) by pin_arm_a ends at 843.54 s
+critical,1,53,293,swage 4/3,pin_arm_b,845.54,851.52,5.98,0.00,0.00,,0.00,2.98,3.00,0.00,need,step 290 (pin 4/1) by pin_arm_a ends at 845.54 s
+critical,1,54,294,swage 4/2,pin_arm_b,851.52,857.58,6.05,0.00,0.00,,0.00,3.05,3.00,0.00,arm,its arm's step 293 (swage 4/3) ends at 851.52 s
+critical,1,55,297,back to wait,pin_arm_b,857.58,861.07,3.50,0.00,0.00,,0.00,3.50,0.00,0.00,arm,its arm's step 294 (swage 4/2) ends at 857.58 s
+critical,1,56,300,transfer 1 to stage 3,events,861.07,868.69,7.62,0.00,0.00,,0.00,0.00,7.62,0.00,stage,"every arm has ended stage 2, last step 297 (back to wait) by pin_arm_b at 861.07 s"
+critical,1,57,301,take rail 7,module_arm,868.69,875.64,6.95,0.00,0.00,,0.00,4.95,2.00,0.00,transfer,the tube's move to stage 3 ends at 868.69 s
+critical,1,58,302,set rail 7,module_arm,875.64,883.49,7.85,0.00,0.00,,0.00,4.85,3.00,0.00,arm,its arm's step 301 (take rail 7) ends at 875.64 s
+critical,1,59,303,take rail 8,module_arm,883.99,890.96,6.97,0.50,0.50,bolt_arm,0.00,4.97,2.00,0.00,arm,its arm's step 302 (set rail 7) ends at 883.49 s; then waits 0.50 s for bolt_arm in its way
+critical,1,60,304,set rail 8,module_arm,890.96,897.31,6.35,0.00,0.00,,0.00,3.35,3.00,0.00,arm,its arm's step 303 (take rail 8) ends at 890.96 s
+critical,1,61,308,bolt rail 8,bolt_arm,897.31,906.21,8.90,0.00,0.00,,0.00,2.90,6.00,0.00,need,the work of step 304 (set rail 8) by module_arm ends at 897.31 s
+critical,1,62,310,take module 7,module_arm_a,906.21,914.74,8.53,0.00,0.00,,0.00,6.53,2.00,0.00,need,step 308 (bolt rail 8) by bolt_arm ends at 906.21 s
+critical,1,63,311,set module 7,module_arm_a,914.74,926.23,11.49,0.00,0.00,,0.00,8.49,3.00,0.00,arm,its arm's step 310 (take module 7) ends at 914.74 s
+critical,1,64,312,locate 7/0,pin_arm_b,926.23,932.90,6.67,0.00,0.00,,0.00,3.67,3.00,0.00,need,the work of step 311 (set module 7) by module_arm_a ends at 926.23 s
+critical,1,65,313,pin 7/0,pin_arm_b,932.90,935.43,2.53,0.00,0.00,,0.00,0.53,2.00,0.00,need,step 312 (locate 7/0) by pin_arm_b ends at 932.90 s
+critical,1,66,314,locate 7/2,pin_arm_b,935.43,941.79,6.35,0.00,0.00,,0.00,3.35,3.00,0.00,need,step 313 (pin 7/0) by pin_arm_b ends at 935.43 s
+critical,1,67,315,pin 7/2,pin_arm_b,941.79,944.32,2.53,0.00,0.00,,0.00,0.53,2.00,0.00,need,step 314 (locate 7/2) by pin_arm_b ends at 941.79 s
+critical,1,68,316,locate 7/3,pin_arm_b,944.32,950.23,5.91,0.00,0.00,,0.00,2.91,3.00,0.00,need,step 315 (pin 7/2) by pin_arm_b ends at 944.32 s
+critical,1,69,317,pin 7/3,pin_arm_b,950.23,952.76,2.53,0.00,0.00,,0.00,0.53,2.00,0.00,need,step 316 (locate 7/3) by pin_arm_b ends at 950.23 s
+critical,1,70,318,locate 7/1,pin_arm_b,952.76,957.36,4.61,0.00,0.00,,0.00,1.61,3.00,0.00,need,step 317 (pin 7/3) by pin_arm_b ends at 952.76 s
+critical,1,71,319,pin 7/1,pin_arm_b,957.36,959.89,2.53,0.00,0.00,,0.00,0.53,2.00,0.00,need,step 318 (locate 7/1) by pin_arm_b ends at 957.36 s
+critical,1,72,320,swage 7/3,pin_arm_b,959.89,965.03,5.14,0.00,0.00,,0.00,2.14,3.00,0.00,need,step 319 (pin 7/1) by pin_arm_b ends at 959.89 s
+critical,1,73,321,swage 7/2,pin_arm_b,968.28,974.35,6.07,3.25,3.25,module_arm_a,0.00,3.07,3.00,0.00,arm,its arm's step 320 (swage 7/3) ends at 965.03 s; then waits 3.25 s for module_arm_a in its way
+critical,1,74,338,locate 8/0,pin_arm_b,974.35,978.53,4.18,0.00,0.00,,0.00,1.18,3.00,0.00,arm,its arm's step 321 (swage 7/2) ends at 974.35 s
+critical,1,75,339,pin 8/0,pin_arm_b,978.53,981.06,2.53,0.00,0.00,,0.00,0.53,2.00,0.00,need,step 338 (locate 8/0) by pin_arm_b ends at 978.53 s
+critical,1,76,340,locate 8/2,pin_arm_b,981.06,986.02,4.96,0.00,0.00,,0.00,1.96,3.00,0.00,need,step 339 (pin 8/0) by pin_arm_b ends at 981.06 s
+critical,1,77,341,pin 8/2,pin_arm_b,986.02,988.55,2.53,0.00,0.00,,0.00,0.53,2.00,0.00,need,step 340 (locate 8/2) by pin_arm_b ends at 986.02 s
+critical,1,78,342,locate 8/3,pin_arm_b,988.55,994.02,5.47,0.00,0.00,,0.00,2.47,3.00,0.00,need,step 341 (pin 8/2) by pin_arm_b ends at 988.55 s
+critical,1,79,343,pin 8/3,pin_arm_b,994.02,996.55,2.53,0.00,0.00,,0.00,0.53,2.00,0.00,need,step 342 (locate 8/3) by pin_arm_b ends at 994.02 s
+critical,1,80,344,locate 8/1,pin_arm_b,996.55,1001.51,4.96,0.00,0.00,,0.00,1.96,3.00,0.00,need,step 343 (pin 8/3) by pin_arm_b ends at 996.55 s
+critical,1,81,345,pin 8/1,pin_arm_b,1001.51,1003.51,2.00,0.00,0.00,,0.00,0.00,2.00,0.00,need,step 344 (locate 8/1) by pin_arm_b ends at 1001.51 s
+critical,1,82,346,swage 8/1,pin_arm_b,1003.51,1007.04,3.53,0.00,0.00,,0.00,0.53,3.00,0.00,need,step 345 (pin 8/1) by pin_arm_b ends at 1003.51 s
+critical,1,83,347,swage 8/3,pin_arm_b,1007.04,1012.53,5.49,0.00,0.00,,0.00,2.49,3.00,0.00,arm,its arm's step 346 (swage 8/1) ends at 1007.04 s
+critical,1,84,348,swage 8/2,pin_arm_b,1012.53,1018.45,5.92,0.00,0.00,,0.00,2.92,3.00,0.00,arm,its arm's step 347 (swage 8/3) ends at 1012.53 s
+critical,1,85,349,swage 8/0,pin_arm_b,1018.45,1023.94,5.49,0.00,0.00,,0.00,2.49,3.00,0.00,arm,its arm's step 348 (swage 8/2) ends at 1018.45 s
+critical,1,86,352,release 1,events,1023.94,1023.94,0.00,0.00,0.00,,0.00,0.00,0.00,0.00,modules,"the bay's last block of phase modules, step 349 (swage 8/0) by pin_arm_b, ends at 1023.94 s"
+critical,2,1,353,bay_out 1,events,1027.73,1036.14,8.42,3.79,3.79,an arm near the bay's way,0.00,0.00,8.42,0.00,release,bay 1's release ends at 1023.94 s; then waits 3.79 s for the arms to clear its way
+critical,2,2,359,tube_in 2,events,1036.14,1051.80,15.66,0.00,0.00,,0.00,0.00,15.66,0.00,holder,the holder is empty at 1036.14 s
+critical,2,3,360,clamp 2,events,1051.80,1056.80,5.00,0.00,0.00,,0.00,0.00,5.00,0.00,tube,the tube is in at 1051.80 s
+critical,2,4,362,set rail 0,module_arm,1056.80,1066.56,9.76,0.00,0.00,,0.00,6.76,3.00,0.00,clamp,the tube's clamp ends at 1056.80 s
+critical,2,5,363,take rail 1,module_arm,1067.81,1076.69,8.88,1.25,1.25,bolt_arm,0.00,6.88,2.00,0.00,arm,its arm's step 362 (set rail 0) ends at 1066.56 s; then waits 1.25 s for bolt_arm in its way
+critical,2,6,364,set rail 1,module_arm,1076.69,1085.49,8.81,0.00,0.00,,0.00,5.81,3.00,0.00,arm,its arm's step 363 (take rail 1) ends at 1076.69 s
+critical,2,7,365,take rail 2,module_arm,1085.49,1093.41,7.92,0.00,0.00,,0.00,5.92,2.00,0.00,arm,its arm's step 364 (set rail 1) ends at 1085.49 s
+critical,2,8,366,set rail 2,module_arm,1093.41,1101.27,7.85,0.00,0.00,,0.00,4.85,3.00,0.00,arm,its arm's step 365 (take rail 2) ends at 1093.41 s
+critical,2,9,367,take rail 3,module_arm,1101.27,1108.24,6.97,0.00,0.00,,0.00,4.97,2.00,0.00,arm,its arm's step 366 (set rail 2) ends at 1101.27 s
+critical,2,10,368,set rail 3,module_arm,1108.24,1114.59,6.35,0.00,0.00,,0.00,3.35,3.00,0.00,arm,its arm's step 367 (take rail 3) ends at 1108.24 s
+critical,2,11,372,bolt rail 3,bolt_arm,1114.59,1123.91,9.33,0.00,0.00,,0.00,3.33,6.00,0.00,need,the work of step 368 (set rail 3) by module_arm ends at 1114.59 s
+critical,2,12,388,take module 2,module_arm_a,1123.91,1133.99,10.07,0.00,0.00,,0.00,8.07,2.00,0.00,need,step 372 (bolt rail 3) by bolt_arm ends at 1123.91 s
+critical,2,13,389,set module 2,module_arm_a,1133.99,1146.05,12.06,0.00,0.00,,0.00,9.06,3.00,0.00,arm,its arm's step 388 (take module 2) ends at 1133.99 s
+critical,2,14,403,take module 1,module_arm_a,1146.05,1156.74,10.69,0.00,0.00,,0.00,8.69,2.00,0.00,arm,its arm's step 389 (set module 2) ends at 1146.05 s
+critical,2,15,404,set module 1,module_arm_a,1156.74,1167.05,10.31,0.00,0.00,,0.00,7.31,3.00,0.00,arm,its arm's step 403 (take module 1) ends at 1156.74 s
+critical,2,16,405,locate 1/0,pin_arm_a,1167.05,1173.00,5.95,0.00,0.00,,0.00,2.95,3.00,0.00,need,the work of step 404 (set module 1) by module_arm_a ends at 1167.05 s
+critical,2,17,406,pin 1/0,pin_arm_a,1173.00,1175.53,2.53,0.00,0.00,,0.00,0.53,2.00,0.00,need,step 405 (locate 1/0) by pin_arm_a ends at 1173.00 s
+critical,2,18,407,locate 1/2,pin_arm_a,1183.28,1188.11,4.83,7.75,7.75,pin_arm_b,0.00,1.83,3.00,0.00,need,step 406 (pin 1/0) by pin_arm_a ends at 1175.53 s; then waits 7.75 s for pin_arm_b in its way
+critical,2,19,408,pin 1/2,pin_arm_a,1188.11,1190.64,2.53,0.00,0.00,,0.00,0.53,2.00,0.00,need,step 407 (locate 1/2) by pin_arm_a ends at 1188.11 s
+critical,2,20,409,locate 1/3,pin_arm_a,1190.64,1196.23,5.59,0.00,0.00,,0.00,2.59,3.00,0.00,need,step 408 (pin 1/2) by pin_arm_a ends at 1190.64 s
+critical,2,21,410,pin 1/3,pin_arm_a,1196.23,1198.76,2.53,0.00,0.00,,0.00,0.53,2.00,0.00,need,step 409 (locate 1/3) by pin_arm_a ends at 1196.23 s
+critical,2,22,411,locate 1/1,pin_arm_a,1198.76,1203.69,4.93,0.00,0.00,,0.00,1.93,3.00,0.00,need,step 410 (pin 1/3) by pin_arm_a ends at 1198.76 s
+critical,2,23,412,pin 1/1,pin_arm_a,1203.69,1205.69,2.00,0.00,0.00,,0.00,0.00,2.00,0.00,need,step 411 (locate 1/1) by pin_arm_a ends at 1203.69 s
+critical,2,24,415,swage 1/3,pin_arm_b,1205.69,1211.80,6.11,0.00,0.00,,0.00,3.11,3.00,0.00,need,step 412 (pin 1/1) by pin_arm_a ends at 1205.69 s
+critical,2,25,416,swage 1/2,pin_arm_b,1211.80,1218.00,6.20,0.00,0.00,,0.00,3.20,3.00,0.00,arm,its arm's step 415 (swage 1/3) ends at 1211.80 s
+critical,2,26,419,back to wait,pin_arm_b,1218.00,1220.67,2.66,0.00,0.00,,0.00,2.66,0.00,0.00,arm,its arm's step 416 (swage 1/2) ends at 1218.00 s
+critical,2,27,422,transfer 2 to stage 2,events,1220.67,1228.29,7.62,0.00,0.00,,0.00,0.00,7.62,0.00,stage,"every arm has ended stage 1, last step 419 (back to wait) by pin_arm_b at 1220.67 s"
+critical,2,28,423,take rail 4,module_arm,1228.29,1235.23,6.95,0.00,0.00,,0.00,4.95,2.00,0.00,transfer,the tube's move to stage 2 ends at 1228.29 s
+critical,2,29,424,set rail 4,module_arm,1235.23,1243.49,8.26,0.00,0.00,,0.00,5.26,3.00,0.00,arm,its arm's step 423 (take rail 4) ends at 1235.23 s
+critical,2,30,429,bolt rail 4,bolt_arm,1243.49,1254.07,10.58,0.00,0.00,,0.00,4.58,6.00,0.00,need,the work of step 424 (set rail 4) by module_arm ends at 1243.49 s
+critical,2,31,432,take module 3,module_arm_a,1254.07,1262.62,8.55,0.00,0.00,,0.00,6.55,2.00,0.00,need,step 429 (bolt rail 4) by bolt_arm ends at 1254.07 s
+critical,2,32,433,set module 3,module_arm_a,1262.62,1271.83,9.21,0.00,0.00,,0.00,6.21,3.00,0.00,arm,its arm's step 432 (take module 3) ends at 1262.62 s
+critical,2,33,434,locate 3/0,pin_arm_a,1271.83,1279.20,7.37,0.00,0.00,,0.00,4.37,3.00,0.00,need,the work of step 433 (set module 3) by module_arm_a ends at 1271.83 s
+critical,2,34,435,pin 3/0,pin_arm_a,1279.20,1281.72,2.53,0.00,0.00,,0.00,0.53,2.00,0.00,need,step 434 (locate 3/0) by pin_arm_a ends at 1279.20 s
+critical,2,35,436,locate 3/2,pin_arm_a,1281.72,1288.39,6.67,0.00,0.00,,0.00,3.67,3.00,0.00,need,step 435 (pin 3/0) by pin_arm_a ends at 1281.72 s
+critical,2,36,437,pin 3/2,pin_arm_a,1288.39,1290.92,2.53,0.00,0.00,,0.00,0.53,2.00,0.00,need,step 436 (locate 3/2) by pin_arm_a ends at 1288.39 s
+critical,2,37,438,locate 3/3,pin_arm_a,1290.92,1296.74,5.82,0.00,0.00,,0.00,2.82,3.00,0.00,need,step 437 (pin 3/2) by pin_arm_a ends at 1290.92 s
+critical,2,38,439,pin 3/3,pin_arm_a,1296.74,1299.27,2.53,0.00,0.00,,0.00,0.53,2.00,0.00,need,step 438 (locate 3/3) by pin_arm_a ends at 1296.74 s
+critical,2,39,440,locate 3/1,pin_arm_a,1299.27,1303.72,4.45,0.00,0.00,,0.00,1.45,3.00,0.00,need,step 439 (pin 3/3) by pin_arm_a ends at 1299.27 s
+critical,2,40,441,pin 3/1,pin_arm_a,1303.72,1305.72,2.00,0.00,0.00,,0.00,0.00,2.00,0.00,need,step 440 (locate 3/1) by pin_arm_a ends at 1303.72 s
+critical,2,41,442,swage 3/1,pin_arm_a,1305.72,1309.25,3.53,0.00,0.00,,0.00,0.53,3.00,0.00,need,step 441 (pin 3/1) by pin_arm_a ends at 1305.72 s
+critical,2,42,443,swage 3/3,pin_arm_a,1309.25,1314.23,4.98,0.00,0.00,,0.00,1.98,3.00,0.00,arm,its arm's step 442 (swage 3/1) ends at 1309.25 s
+critical,2,43,444,swage 3/2,pin_arm_a,1314.23,1320.60,6.38,0.00,0.00,,0.00,3.38,3.00,0.00,arm,its arm's step 443 (swage 3/3) ends at 1314.23 s
+critical,2,44,445,swage 3/0,pin_arm_a,1320.60,1327.75,7.15,0.00,0.00,,0.00,4.15,3.00,0.00,arm,its arm's step 444 (swage 3/2) ends at 1320.60 s
+critical,2,45,462,locate 4/0,pin_arm_a,1327.75,1334.49,6.74,0.00,0.00,,0.00,3.74,3.00,0.00,arm,its arm's step 445 (swage 3/0) ends at 1327.75 s
+critical,2,46,463,pin 4/0,pin_arm_a,1334.49,1337.02,2.53,0.00,0.00,,0.00,0.53,2.00,0.00,need,step 462 (locate 4/0) by pin_arm_a ends at 1334.49 s
+critical,2,47,464,locate 4/2,pin_arm_a,1338.52,1343.80,5.27,1.50,1.50,pin_arm_b,0.00,2.27,3.00,0.00,need,step 463 (pin 4/0) by pin_arm_a ends at 1337.02 s; then waits 1.50 s for pin_arm_b in its way
+critical,2,48,465,pin 4/2,pin_arm_a,1343.80,1346.32,2.53,0.00,0.00,,0.00,0.53,2.00,0.00,need,step 464 (locate 4/2) by pin_arm_a ends at 1343.80 s
+critical,2,49,466,locate 4/3,pin_arm_a,1346.32,1351.90,5.58,0.00,0.00,,0.00,2.58,3.00,0.00,need,step 465 (pin 4/2) by pin_arm_a ends at 1346.32 s
+critical,2,50,467,pin 4/3,pin_arm_a,1351.90,1354.43,2.53,0.00,0.00,,0.00,0.53,2.00,0.00,need,step 466 (locate 4/3) by pin_arm_a ends at 1351.90 s
+critical,2,51,468,locate 4/1,pin_arm_a,1354.43,1359.78,5.35,0.00,0.00,,0.00,2.35,3.00,0.00,need,step 467 (pin 4/3) by pin_arm_a ends at 1354.43 s
+critical,2,52,469,pin 4/1,pin_arm_a,1359.78,1361.78,2.00,0.00,0.00,,0.00,0.00,2.00,0.00,need,step 468 (locate 4/1) by pin_arm_a ends at 1359.78 s
+critical,2,53,472,swage 4/3,pin_arm_b,1361.78,1367.76,5.98,0.00,0.00,,0.00,2.98,3.00,0.00,need,step 469 (pin 4/1) by pin_arm_a ends at 1361.78 s
+critical,2,54,473,swage 4/2,pin_arm_b,1367.76,1373.81,6.05,0.00,0.00,,0.00,3.05,3.00,0.00,arm,its arm's step 472 (swage 4/3) ends at 1367.76 s
+critical,2,55,476,back to wait,pin_arm_b,1373.81,1377.31,3.50,0.00,0.00,,0.00,3.50,0.00,0.00,arm,its arm's step 473 (swage 4/2) ends at 1373.81 s
+critical,2,56,479,transfer 2 to stage 3,events,1377.31,1384.93,7.62,0.00,0.00,,0.00,0.00,7.62,0.00,stage,"every arm has ended stage 2, last step 476 (back to wait) by pin_arm_b at 1377.31 s"
+critical,2,57,480,take rail 7,module_arm,1384.93,1391.88,6.95,0.00,0.00,,0.00,4.95,2.00,0.00,transfer,the tube's move to stage 3 ends at 1384.93 s
+critical,2,58,481,set rail 7,module_arm,1391.88,1399.73,7.85,0.00,0.00,,0.00,4.85,3.00,0.00,arm,its arm's step 480 (take rail 7) ends at 1391.88 s
+critical,2,59,482,take rail 8,module_arm,1400.23,1407.20,6.97,0.50,0.50,bolt_arm,0.00,4.97,2.00,0.00,arm,its arm's step 481 (set rail 7) ends at 1399.73 s; then waits 0.50 s for bolt_arm in its way
+critical,2,60,483,set rail 8,module_arm,1407.20,1413.55,6.35,0.00,0.00,,0.00,3.35,3.00,0.00,arm,its arm's step 482 (take rail 8) ends at 1407.20 s
+critical,2,61,487,bolt rail 8,bolt_arm,1413.55,1422.44,8.90,0.00,0.00,,0.00,2.90,6.00,0.00,need,the work of step 483 (set rail 8) by module_arm ends at 1413.55 s
+critical,2,62,489,take module 7,module_arm_a,1422.44,1430.67,8.22,0.00,0.00,,0.00,6.22,2.00,0.00,need,step 487 (bolt rail 8) by bolt_arm ends at 1422.44 s
+critical,2,63,490,set module 7,module_arm_a,1430.67,1442.10,11.43,0.00,0.00,,0.00,8.43,3.00,0.00,arm,its arm's step 489 (take module 7) ends at 1430.67 s
+critical,2,64,491,locate 7/0,pin_arm_b,1442.10,1448.77,6.67,0.00,0.00,,0.00,3.67,3.00,0.00,need,the work of step 490 (set module 7) by module_arm_a ends at 1442.10 s
+critical,2,65,492,pin 7/0,pin_arm_b,1448.77,1451.30,2.53,0.00,0.00,,0.00,0.53,2.00,0.00,need,step 491 (locate 7/0) by pin_arm_b ends at 1448.77 s
+critical,2,66,493,locate 7/2,pin_arm_b,1451.30,1457.65,6.35,0.00,0.00,,0.00,3.35,3.00,0.00,need,step 492 (pin 7/0) by pin_arm_b ends at 1451.30 s
+critical,2,67,494,pin 7/2,pin_arm_b,1457.65,1460.18,2.53,0.00,0.00,,0.00,0.53,2.00,0.00,need,step 493 (locate 7/2) by pin_arm_b ends at 1457.65 s
+critical,2,68,495,locate 7/3,pin_arm_b,1460.18,1466.09,5.91,0.00,0.00,,0.00,2.91,3.00,0.00,need,step 494 (pin 7/2) by pin_arm_b ends at 1460.18 s
+critical,2,69,496,pin 7/3,pin_arm_b,1466.09,1468.62,2.53,0.00,0.00,,0.00,0.53,2.00,0.00,need,step 495 (locate 7/3) by pin_arm_b ends at 1466.09 s
+critical,2,70,497,locate 7/1,pin_arm_b,1468.62,1473.23,4.61,0.00,0.00,,0.00,1.61,3.00,0.00,need,step 496 (pin 7/3) by pin_arm_b ends at 1468.62 s
+critical,2,71,498,pin 7/1,pin_arm_b,1473.23,1475.76,2.53,0.00,0.00,,0.00,0.53,2.00,0.00,need,step 497 (locate 7/1) by pin_arm_b ends at 1473.23 s
+critical,2,72,499,swage 7/3,pin_arm_b,1475.76,1480.89,5.14,0.00,0.00,,0.00,2.14,3.00,0.00,need,step 498 (pin 7/1) by pin_arm_b ends at 1475.76 s
+critical,2,73,500,swage 7/2,pin_arm_b,1482.89,1488.96,6.07,2.00,2.00,module_arm_a,0.00,3.07,3.00,0.00,arm,its arm's step 499 (swage 7/3) ends at 1480.89 s; then waits 2.00 s for module_arm_a in its way
+critical,2,74,517,locate 8/0,pin_arm_b,1488.96,1493.15,4.18,0.00,0.00,,0.00,1.18,3.00,0.00,arm,its arm's step 500 (swage 7/2) ends at 1488.96 s
+critical,2,75,518,pin 8/0,pin_arm_b,1493.15,1495.67,2.53,0.00,0.00,,0.00,0.53,2.00,0.00,need,step 517 (locate 8/0) by pin_arm_b ends at 1493.15 s
+critical,2,76,519,locate 8/2,pin_arm_b,1495.67,1500.64,4.96,0.00,0.00,,0.00,1.96,3.00,0.00,need,step 518 (pin 8/0) by pin_arm_b ends at 1495.67 s
+critical,2,77,520,pin 8/2,pin_arm_b,1500.64,1503.17,2.53,0.00,0.00,,0.00,0.53,2.00,0.00,need,step 519 (locate 8/2) by pin_arm_b ends at 1500.64 s
+critical,2,78,521,locate 8/3,pin_arm_b,1503.17,1508.64,5.47,0.00,0.00,,0.00,2.47,3.00,0.00,need,step 520 (pin 8/2) by pin_arm_b ends at 1503.17 s
+critical,2,79,522,pin 8/3,pin_arm_b,1508.64,1511.17,2.53,0.00,0.00,,0.00,0.53,2.00,0.00,need,step 521 (locate 8/3) by pin_arm_b ends at 1508.64 s
+critical,2,80,523,locate 8/1,pin_arm_b,1511.17,1516.13,4.96,0.00,0.00,,0.00,1.96,3.00,0.00,need,step 522 (pin 8/3) by pin_arm_b ends at 1511.17 s
+critical,2,81,524,pin 8/1,pin_arm_b,1516.13,1518.13,2.00,0.00,0.00,,0.00,0.00,2.00,0.00,need,step 523 (locate 8/1) by pin_arm_b ends at 1516.13 s
+critical,2,82,525,swage 8/1,pin_arm_b,1518.13,1521.66,3.53,0.00,0.00,,0.00,0.53,3.00,0.00,need,step 524 (pin 8/1) by pin_arm_b ends at 1518.13 s
+critical,2,83,526,swage 8/3,pin_arm_b,1521.66,1527.15,5.49,0.00,0.00,,0.00,2.49,3.00,0.00,arm,its arm's step 525 (swage 8/1) ends at 1521.66 s
+critical,2,84,527,swage 8/2,pin_arm_b,1527.15,1533.06,5.92,0.00,0.00,,0.00,2.92,3.00,0.00,arm,its arm's step 526 (swage 8/3) ends at 1527.15 s
+critical,2,85,528,swage 8/0,pin_arm_b,1533.06,1538.56,5.49,0.00,0.00,,0.00,2.49,3.00,0.00,arm,its arm's step 527 (swage 8/2) ends at 1533.06 s
+critical,2,86,531,release 2,events,1538.56,1538.56,0.00,0.00,0.00,,0.00,0.00,0.00,0.00,modules,"the bay's last block of phase modules, step 528 (swage 8/0) by pin_arm_b, ends at 1538.56 s"
+critical_arm,bay,arm,links,motion_s,work_s,slowed_s,wait_s,total_s,share_of_chain
+critical_arm,0,events,5,0.00,35.90,0.00,0.00,35.90,0.0707
+critical_arm,0,module_arm,14,71.81,35.00,0.00,1.75,108.56,0.2139
+critical_arm,0,bolt_arm,3,10.80,18.00,0.00,0.00,28.80,0.0568
+critical_arm,0,module_arm_a,8,58.64,20.00,0.00,0.00,78.64,0.1550
+critical_arm,0,pin_arm_a,28,47.34,72.00,0.00,9.25,128.59,0.2534
+critical_arm,0,pin_arm_b,28,54.97,70.00,0.00,2.00,126.97,0.2502
+critical_arm,1,events,6,0.00,44.31,0.00,3.79,48.10,0.0931
+critical_arm,1,module_arm,13,66.86,33.00,0.00,1.75,101.61,0.1967
+critical_arm,1,bolt_arm,3,10.80,18.00,0.00,0.00,28.80,0.0558
+critical_arm,1,module_arm_a,8,61.43,20.00,0.00,0.00,81.43,0.1577
+critical_arm,1,pin_arm_a,28,47.34,72.00,0.00,9.00,128.34,0.2485
+critical_arm,1,pin_arm_b,28,54.97,70.00,0.00,3.25,128.22,0.2482
+critical_arm,2,events,6,0.00,44.31,0.00,3.79,48.10,0.0935
+critical_arm,2,module_arm,13,66.86,33.00,0.00,1.75,101.61,0.1974
+critical_arm,2,bolt_arm,3,10.80,18.00,0.00,0.00,28.80,0.0560
+critical_arm,2,module_arm_a,8,60.55,20.00,0.00,0.00,80.55,0.1565
+critical_arm,2,pin_arm_a,28,47.34,72.00,0.00,9.25,128.59,0.2499
+critical_arm,2,pin_arm_b,28,54.97,70.00,0.00,2.00,126.97,0.2467
+critical_next,bay,arm,step,what,end_s,chain_s,before_release_s,shared_step,shared_until_s
+critical_next,0,pin_arm_a,172,swage 7/0,506.99,506.99,0.46,132,411.54
+critical_next,0,module_arm_a,158,set module 8,454.65,454.65,52.80,132,411.54
+critical_next,1,pin_arm_a,351,swage 7/0,1022.16,514.71,1.78,311,926.78
+critical_next,1,module_arm_a,337,set module 8,971.14,463.69,52.80,311,926.78
+critical_next,2,pin_arm_a,530,swage 7/0,1538.25,514.31,0.30,490,1442.64
+critical_next,2,module_arm_a,516,set module 8,1485.77,461.83,52.78,490,1442.64
+# critical bay 0: 507.45 s from 0.00 s (the first tube_in) to the release's end at 507.45 s, 86 links
+# critical bay 1: 516.49 s from 507.45 s (the bay before's release ends) to the release's end at 1023.94 s, 86 links
+# critical bay 2: 514.61 s from 1023.94 s (the bay before's release ends) to the release's end at 1538.56 s, 86 links
+# layout: /root/work/scr/layouts/rover_cell_v7.json
+# plan sha256: eea6abb0a5141dd5213080ae1425be267a0ef335d5309bd611cadc47adb598b8
+# least_clearance_m 0.0500
+# least_arm_to_arm_m 0.0552
+# least_work_clearance_m 0.0187 (in working zones)
+# figures: sample_s 0.010, seed 1
+# schedule collision queries: 2989750
+# track_end and carriage_gap: 156663 instants, every 0.010 s and at every segment's ends

@@ -1,0 +1,14 @@
+| bay | stage | span s | pin_arm_a waits on module_arm_a | pin_arm_b waits on module_arm_a | pin_arm_a work ends | pin_arm_b work ends |
+|---|---|---:|---:|---:|---:|---:|
+| 0 | 1 | 170.1 | 58.1 | 85.2 | 167.0 | 170.1 |
+| 0 | 2 | 149.1 | 48.1 | 75.4 | 145.1 | 149.1 |
+| 0 | 3 | 156.2 | 76.5 | 56.0 | 154.7 | 156.2 |
+| 1 | 1 | 163.8 | 58.9 | 86.2 | 160.7 | 163.8 |
+| 1 | 2 | 149.4 | 48.1 | 75.6 | 145.4 | 149.4 |
+| 1 | 3 | 159.0 | 78.7 | 57.5 | 156.2 | 159.0 |
+| 2 | 1 | 163.9 | 59.0 | 86.4 | 160.8 | 163.9 |
+| 2 | 2 | 149.0 | 47.5 | 75.4 | 145.0 | 149.0 |
+| 2 | 3 | 157.4 | 78.4 | 57.2 | 156.1 | 157.4 |
+bay 0: pin_arm_a 182.6 s, pin_arm_b 216.5 s, both 399.2 s waiting on module_arm_a
+bay 1: pin_arm_a 185.8 s, pin_arm_b 219.4 s, both 405.2 s waiting on module_arm_a
+bay 2: pin_arm_a 184.9 s, pin_arm_b 219.0 s, both 403.9 s waiting on module_arm_a

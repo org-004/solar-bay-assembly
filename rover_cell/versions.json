@@ -115,7 +115,7 @@
       "commit": "this",
       "title": "The rover cell, version 6: the rover beneath the modules, planned under C16",
       "direction": "rover-cell",
-      "status": "chosen",
+      "status": "superseded",
       "changed": "The straddle portal is gone: rover_cell_r1h (runs 163 and 166; v4's five arms and schedule re-based on the owner's rover beneath the modules, a 1.841 m lane counting the rover's 1.0 degree heading error, pin and bolt arms on the platforms' decks) carried onto main under C16 (0.050 m, 0.015 m in working zones) with v5's speed_scale (module_arm 0.8, module_arm_a 0.75) and wrist_turn_deg 90; the pin arms' locate, pin and swage legs 0.14 m and the bolt arm's strap_bolt legs 0.12 m; the pin arms wait folded in their work poses' family; one rover; early steps on; cycle_s 553.98 -> 569.64 s",
       "why": "The owner changed the rover on 2026-12-03: it drives beneath the modules and between the piles, so the straddle portal of every planned layout (v27-v30) is retired with it, and under C16 the portal could not be planned at all (run 149). v6 is the first cell planned on the owner's rover and the first chosen figure planned under C16; it is chosen whatever its cycle_s against the portal's 15 mm figure (+15.66 s a bay). Seeds 1 and 2 plan 569.64 and 570.03 s.",
       "recording": "docs/evolution/v31.gif",
@@ -149,6 +149,26 @@
         "sha256": "a391e82e448fff93dd3f2af488c93688b159a3a7d4fcb45c47304b2835ee3e1e"
       },
       "scores": "rover_cell/scores/rover_cell_v6_two.json"
+    },
+    {
+      "id": "v33",
+      "date": "2026-12-05",
+      "commit": "this",
+      "title": "The rover cell, version 7: v6's module sets reordered so the pin arms start sooner",
+      "direction": "rover-cell",
+      "status": "chosen",
+      "changed": "rover_cell_v6 with its order of module sets changed (order.modules 0,1,2,3,4,5,7,8,6 -> 0,2,1,3,5,4,7,6,8): each stage first sets a module of the pin arm with two of the stage's modules, then the other pin arm's one, then the first arm's second; stations, arms, stocks, process times, margins and the one rover unchanged; cycle_s 569.64 -> 516.92 s (seed 2: 570.03 -> 516.85)",
+      "why": "On v6 the pin arm whose module was set last in a stage waited for all three of the stage's module sets and then worked alone (pin arms waiting about 485 s a bay on module_arm_a); this order lets both pin arms start after one or two sets, about 53 s a bay sooner on two seeds (run 142)",
+      "recording": "docs/evolution/v33.gif",
+      "layout": {
+        "path": "rover_cell/layouts/rover_cell_v7.json",
+        "sha256": "eea6abb0a5141dd5213080ae1425be267a0ef335d5309bd611cadc47adb598b8"
+      },
+      "plan": {
+        "path": "rover_cell/plans/rover_cell_v7.json",
+        "sha256": "f11f9ae73224066f66aaa5c3aaafd8f74274a001a16685c48613c650700e529b"
+      },
+      "scores": "rover_cell/scores/rover_cell_v7.json"
     }
   ]
 }

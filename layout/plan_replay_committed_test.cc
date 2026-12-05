@@ -494,7 +494,9 @@ TEST(Committed, TamperingIsFound) {
   // R22 along the schedule, in a short stretch of it.
   {
     // A pin arm's longest wait before a locate put at that locate's work pose: the
-    // tool's nose then stands 5 to 10 mm from the rail outside its work.
+    // tool's nose then stands 5 to 10 mm from the rail outside its work. Measured
+    // in the wait's last second, when its module is set and its rails are on
+    // (run 142: rover_cell_v7's longest such wait begins before them).
     Plan p = c.plan;
     int pa = -1, g = -1, w = -1;
     double longest = 0.0;
@@ -522,8 +524,8 @@ TEST(Committed, TamperingIsFound) {
     wait.path[0] = p.arms[pa].segments[w].path[0];
     VerifyOptions o = Quick(false);
     o.schedule = true;
-    o.from_s = wait.t0;
-    o.to_s = std::min(wait.t1, wait.t0 + 1.0);
+    o.from_s = std::max(wait.t0, wait.t1 - 1.0);
+    o.to_s = wait.t1;
     const VerifyReport r = Verify(c, p, o);
     const std::string name = p.arms[pa].name;
     EXPECT_TRUE(AnyFault(r, {"(step " + std::to_string(wait.step) + ") arm " + name, " to ",

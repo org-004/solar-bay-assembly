@@ -1,0 +1,453 @@
+{
+  "name": "rover_cell_v7",
+  "about": "rover_cell_v7 (run 142): rover_cell_v6's file (v4's stations, parts and process times and v6's one-rover exchange, which v7 keeps) with v7's stages and moves from layout_terms.py on layouts/rover_cell_v7.json and its committed plan plans/rover_cell_v7.json. v7 changes only the order of module sets. The moves' tool speeds are the datasheet's, not the slowed ones: a faster tool gives a lower term, so the floor stays a lower bound. 'reference_cycle_s' is the scorecard's cycle_s.",
+  "reference_cycle_s": {
+    "value": 516.92,
+    "basis": "scores/rover_cell_v7.json cycle_s: 516.92 s a bay over three bays (run 142)"
+  },
+  "bay": {
+    "bays": {
+      "value": 3,
+      "basis": "scorecard: cycle_s is measured over three bays"
+    },
+    "rails": {
+      "value": 10,
+      "basis": "library parts: 10 rails a bay"
+    },
+    "modules": {
+      "value": 9,
+      "basis": "library parts: 9 modules a bay"
+    },
+    "pins_per_module": {
+      "value": 4,
+      "basis": "library parts: 36 pins, four a module"
+    },
+    "rails_held": {
+      "value": 1,
+      "basis": "layout: the combined gripper has no rail_magazine; one rail a take"
+    },
+    "modules_held": {
+      "value": 1,
+      "basis": "layout: the combined gripper holds one module by its glass (arms[module_arm].tools[combined_gripper].does); plan: one take before each set"
+    },
+    "pins_per_magazine": {
+      "value": 18,
+      "basis": "layout: pins_take points '0' (pin_arm_a) and '1' (pin_arm_b), one magazine a pin arm a bay; 18 gives the bound's two takes a bay"
+    }
+  },
+  "time_model": {
+    "settle_s": {
+      "value": 0.3,
+      "basis": "plan.figures.settle_s"
+    },
+    "leg_speed": {
+      "value": 0.5,
+      "basis": "plan.figures.leg_speed: approach legs at the layout's approach_legs (run 130)"
+    },
+    "leg_accel": {
+      "value": 3.0,
+      "basis": "plan.figures.leg_accel: the layout's approach_legs (run 130)"
+    },
+    "retreat_speed": {
+      "value": 0.5,
+      "basis": "plan.figures.retreat_speed: the layout's retreat_legs (the plan file names it only where it differs from leg_speed; here it does not)"
+    },
+    "retreat_accel": {
+      "value": 3.0,
+      "basis": "plan.figures.retreat_accel: the layout's retreat_legs"
+    }
+  },
+  "exchange": {
+    "first_in_s": {
+      "value": 20.656667,
+      "basis": "plan: bay 0's tube_in 15.656667 s (the rover drives back empty from the drop-off, grips the tube at the feeder and carries it 5.75 m in at 3.0 m/s, 2.0 m/s^2) + clamp 5.000000 s (the rover's align_s)"
+    },
+    "between_s": {
+      "value": 29.073334,
+      "basis": "plan: release 0.000000 s (the rover keeps the bay) + bay_out 8.416667 s (5.75 m out with the bay, grip_release_s 5) + tube_in 15.656667 s + clamp 5.000000 s; one rover, so the next tube_in starts when the bay_out ends"
+    },
+    "last_out_s": {
+      "value": 8.416667,
+      "basis": "plan: release 0.000000 s + bay_out 8.416667 s"
+    }
+  },
+  "stations": {
+    "rail_arm": {
+      "count": {
+        "value": 1,
+        "basis": "layout: arms[module_arm], v2's KR 210 on platform b, which takes and sets every rail (work rows rail_take, rail_set)"
+      },
+      "does": "rail_take, rail_set",
+      "motion": {
+        "tool_speed_m_s": {
+          "value": 19.767,
+          "basis": "layout_terms.py: module_arm (kr210_r2700_2), the sum of datasheet joint speed x lever, levers [3.33, 3.0, 1.85, 0.515, 0.515, 0.0] m (models), speeds [120.0, 115.0, 112.0, 179.0, 172.0, 220.0] deg/s (arm/arm_catalog.h)"
+        },
+        "to_full_speed_s": {
+          "value": 0.3,
+          "basis": "plan.figures.to_full_speed_s (layout/layout_plan_data.h): a joint's acceleration limit is its speed / this (layout/layout_motion.cc MotionOf)"
+        },
+        "track_speed_m_s": {
+          "value": 1.5,
+          "basis": "layout: the group's tracks' largest speed"
+        },
+        "track_accel_m_s2": {
+          "value": 1.5,
+          "basis": "layout: the group's tracks' largest accel"
+        },
+        "bay_bay_m": {
+          "value": 1.1451,
+          "basis": "layout_terms.py: least distance from the end of one visit's retreat to the start of the next's approach over two distinct points of the group in one stage"
+        },
+        "stock_bay_m": {
+          "value": 3.1154,
+          "basis": "layout_terms.py: least distance between the legs' ends of a stock point (rail rack, pallet places) and a bay point"
+        }
+      }
+    },
+    "module_arm": {
+      "count": {
+        "value": 1,
+        "basis": "layout: arms[module_arm_a], the second KR 210, on platform a, which takes and sets every module (work rows module_take, module_set)"
+      },
+      "does": "module_take, module_set",
+      "motion": {
+        "tool_speed_m_s": {
+          "value": 19.767,
+          "basis": "layout_terms.py: module_arm_a (kr210_r2700_2), the sum of datasheet joint speed x lever, levers [3.33, 3.0, 1.85, 0.515, 0.515, 0.0] m (models), speeds [120.0, 115.0, 112.0, 179.0, 172.0, 220.0] deg/s (arm/arm_catalog.h)"
+        },
+        "to_full_speed_s": {
+          "value": 0.3,
+          "basis": "plan.figures.to_full_speed_s (layout/layout_plan_data.h): a joint's acceleration limit is its speed / this (layout/layout_motion.cc MotionOf)"
+        },
+        "track_speed_m_s": {
+          "value": 1.5,
+          "basis": "layout: the group's tracks' largest speed"
+        },
+        "track_accel_m_s2": {
+          "value": 1.5,
+          "basis": "layout: the group's tracks' largest accel"
+        },
+        "bay_bay_m": {
+          "value": 1.144,
+          "basis": "layout_terms.py: least distance from the end of one visit's retreat to the start of the next's approach over two distinct points of the group in one stage"
+        },
+        "stock_bay_m": {
+          "value": 3.6794,
+          "basis": "layout_terms.py: least distance between the legs' ends of a stock point (rail rack, pallet places) and a bay point"
+        }
+      }
+    },
+    "pin_arms": {
+      "count": {
+        "value": 2,
+        "basis": "layout: arms pin_arm_a, pin_arm_b, KR 20s"
+      },
+      "does": "locate, pin, swage, pins_take",
+      "motion": {
+        "tool_speed_m_s": {
+          "value": 24.4194,
+          "basis": "layout_terms.py: pin_arm_a (kr20_r1810_2), the sum of datasheet joint speed x lever, levers [2.2286, 2.0686, 1.2886, 0.403, 0.403, 0.0] m (models), speeds [200.0, 175.0, 190.0, 430.0, 430.0, 630.0] deg/s (arm/arm_catalog.h)"
+        },
+        "to_full_speed_s": {
+          "value": 0.3,
+          "basis": "plan.figures.to_full_speed_s (layout/layout_plan_data.h): a joint's acceleration limit is its speed / this (layout/layout_motion.cc MotionOf)"
+        },
+        "track_speed_m_s": {
+          "value": 1.5,
+          "basis": "layout: the group's tracks' largest speed"
+        },
+        "track_accel_m_s2": {
+          "value": 2.0,
+          "basis": "layout: the group's tracks' largest accel"
+        },
+        "bay_bay_m": {
+          "value": 0.048,
+          "basis": "layout_terms.py: least distance from the end of one visit's retreat to the start of the next's approach over two distinct points of the group in one stage"
+        },
+        "stock_bay_m": {
+          "value": 0.0,
+          "basis": "layout_terms.py: the group takes nothing"
+        }
+      }
+    },
+    "bolt_arm": {
+      "count": {
+        "value": 1,
+        "basis": "layout: arms[bolt_arm], a KR 10 with a nutrunner"
+      },
+      "does": "strap_bolt",
+      "motion": {
+        "tool_speed_m_s": {
+          "value": 23.6048,
+          "basis": "layout_terms.py: bolt_arm (kr10_r1100_2), the sum of datasheet joint speed x lever, levers [1.5508, 1.4567, 0.8786, 0.4086, 0.34, 0.0] m (models), speeds [300.0, 225.0, 330.0, 360.0, 360.0, 433.0] deg/s (arm/arm_catalog.h)"
+        },
+        "to_full_speed_s": {
+          "value": 0.3,
+          "basis": "plan.figures.to_full_speed_s (layout/layout_plan_data.h): a joint's acceleration limit is its speed / this (layout/layout_motion.cc MotionOf)"
+        },
+        "track_speed_m_s": {
+          "value": 1.5,
+          "basis": "layout: the group's tracks' largest speed"
+        },
+        "track_accel_m_s2": {
+          "value": 2.0,
+          "basis": "layout: the group's tracks' largest accel"
+        },
+        "bay_bay_m": {
+          "value": 1.144,
+          "basis": "layout_terms.py: least distance from the end of one visit's retreat to the start of the next's approach over two distinct points of the group in one stage"
+        },
+        "stock_bay_m": {
+          "value": 0.0,
+          "basis": "layout_terms.py: the group takes nothing"
+        }
+      }
+    }
+  },
+  "kinds": {
+    "rail_take": {
+      "station": "rail_arm",
+      "process_s": {
+        "value": 2.0,
+        "basis": "layout: work[kind=rail_take].process_s (per part)"
+      },
+      "approach_m": {
+        "value": 0.15,
+        "basis": "layout: approaches[kind=rail_take].approach_m"
+      },
+      "retreat_m": {
+        "value": 0.25,
+        "basis": "layout: approaches[kind=rail_take].retreat_m"
+      }
+    },
+    "rail_set": {
+      "station": "rail_arm",
+      "process_s": {
+        "value": 3.0,
+        "basis": "layout: work[kind=rail_set].process_s (per part)"
+      },
+      "approach_m": {
+        "value": 0.2,
+        "basis": "layout: approaches[kind=rail_set].approach_m"
+      },
+      "retreat_m": {
+        "value": 0.15,
+        "basis": "layout: approaches[kind=rail_set].retreat_m"
+      }
+    },
+    "strap_bolt": {
+      "station": "bolt_arm",
+      "process_s": {
+        "value": 6.0,
+        "basis": "layout: work[kind=strap_bolt].process_s (per part)"
+      },
+      "approach_m": {
+        "value": 0.1,
+        "basis": "layout: approaches[kind=strap_bolt].approach_m"
+      },
+      "retreat_m": {
+        "value": 0.1,
+        "basis": "layout: approaches[kind=strap_bolt].retreat_m"
+      },
+      "able": {
+        "value": 2,
+        "basis": "layout: work rows of strap_bolt name pin_arm_a (0-4) and pin_arm_c (5-9) only"
+      }
+    },
+    "module_take": {
+      "station": "module_arm",
+      "process_s": {
+        "value": 2.0,
+        "basis": "layout: work[kind=module_take].process_s (per part)"
+      },
+      "approach_m": {
+        "value": 0.15,
+        "basis": "layout: approaches[kind=module_take].approach_m"
+      },
+      "retreat_m": {
+        "value": 0.4,
+        "basis": "layout: approaches[kind=module_take].retreat_m"
+      }
+    },
+    "module_set": {
+      "station": "module_arm",
+      "process_s": {
+        "value": 3.0,
+        "basis": "layout: work[kind=module_set].process_s (per part)"
+      },
+      "approach_m": {
+        "value": 0.15,
+        "basis": "layout: approaches[kind=module_set].approach_m"
+      },
+      "retreat_m": {
+        "value": 0.15,
+        "basis": "layout: approaches[kind=module_set].retreat_m"
+      }
+    },
+    "locate": {
+      "station": "pin_arms",
+      "process_s": {
+        "value": 3.0,
+        "basis": "layout: work[kind=locate].process_s (per part)"
+      },
+      "approach_m": {
+        "value": 0.12,
+        "basis": "layout: approaches[kind=locate].approach_m"
+      },
+      "retreat_m": {
+        "value": 0.12,
+        "basis": "layout: approaches[kind=locate].retreat_m"
+      }
+    },
+    "pin": {
+      "station": "pin_arms",
+      "process_s": {
+        "value": 2.0,
+        "basis": "layout: work[kind=pin].process_s (per part)"
+      }
+    },
+    "swage": {
+      "station": "pin_arms",
+      "process_s": {
+        "value": 3.0,
+        "basis": "layout: work[kind=swage].process_s (per part)"
+      }
+    },
+    "pins_take": {
+      "station": "pin_arms",
+      "process_s": {
+        "value": 4.0,
+        "basis": "layout: work[kind=pins_take].process_s (per part)"
+      },
+      "approach_m": {
+        "value": 0.15,
+        "basis": "layout: approaches[kind=pins_take].approach_m"
+      },
+      "retreat_m": {
+        "value": 0.15,
+        "basis": "layout: approaches[kind=pins_take].retreat_m"
+      }
+    }
+  },
+  "staging": {
+    "transfer_s": {
+      "value": 7.619923,
+      "basis": "plan: the least of the 6 transfer events (rover_cell_v7)"
+    },
+    "stages": [
+      {
+        "name": "1",
+        "rails": {
+          "value": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "basis": "layout: staging.stages[1].rails"
+        },
+        "modules": {
+          "value": [
+            0,
+            1,
+            2
+          ],
+          "basis": "layout: staging.stages[1].modules"
+        },
+        "reach": {
+          "rail_arm": {
+            "value": 1,
+            "basis": "layout_terms.py: least horizontal distance from the base's line to a point of the stage against the lever of joint 1: module_arm 2.350 m of 3.330"
+          },
+          "pin_arms": {
+            "value": 2,
+            "basis": "layout_terms.py: least horizontal distance from the base's line to a point of the stage against the lever of joint 1: pin_arm_a 1.096 m of 2.229; pin_arm_b 1.096 m of 2.229"
+          },
+          "bolt_arm": {
+            "value": 1,
+            "basis": "layout_terms.py: least horizontal distance from the base's line to a point of the stage against the lever of joint 1: bolt_arm 1.065 m of 1.551"
+          },
+          "module_arm": {
+            "value": 1,
+            "basis": "layout_terms.py: least horizontal distance from the base's line to a point of the stage against the lever of joint 1: module_arm_a 2.350 m of 3.330"
+          }
+        }
+      },
+      {
+        "name": "2",
+        "rails": {
+          "value": [
+            4,
+            5,
+            6
+          ],
+          "basis": "layout: staging.stages[2].rails"
+        },
+        "modules": {
+          "value": [
+            3,
+            4,
+            5
+          ],
+          "basis": "layout: staging.stages[2].modules"
+        },
+        "reach": {
+          "rail_arm": {
+            "value": 1,
+            "basis": "layout_terms.py: least horizontal distance from the base's line to a point of the stage against the lever of joint 1: module_arm 2.350 m of 3.330"
+          },
+          "pin_arms": {
+            "value": 2,
+            "basis": "layout_terms.py: least horizontal distance from the base's line to a point of the stage against the lever of joint 1: pin_arm_a 1.096 m of 2.229; pin_arm_b 1.096 m of 2.229"
+          },
+          "bolt_arm": {
+            "value": 1,
+            "basis": "layout_terms.py: least horizontal distance from the base's line to a point of the stage against the lever of joint 1: bolt_arm 1.065 m of 1.551"
+          },
+          "module_arm": {
+            "value": 1,
+            "basis": "layout_terms.py: least horizontal distance from the base's line to a point of the stage against the lever of joint 1: module_arm_a 2.350 m of 3.330"
+          }
+        }
+      },
+      {
+        "name": "3",
+        "rails": {
+          "value": [
+            7,
+            8,
+            9
+          ],
+          "basis": "layout: staging.stages[3].rails"
+        },
+        "modules": {
+          "value": [
+            6,
+            7,
+            8
+          ],
+          "basis": "layout: staging.stages[3].modules"
+        },
+        "reach": {
+          "rail_arm": {
+            "value": 1,
+            "basis": "layout_terms.py: least horizontal distance from the base's line to a point of the stage against the lever of joint 1: module_arm 2.350 m of 3.330"
+          },
+          "pin_arms": {
+            "value": 2,
+            "basis": "layout_terms.py: least horizontal distance from the base's line to a point of the stage against the lever of joint 1: pin_arm_a 1.096 m of 2.229; pin_arm_b 1.096 m of 2.229"
+          },
+          "bolt_arm": {
+            "value": 1,
+            "basis": "layout_terms.py: least horizontal distance from the base's line to a point of the stage against the lever of joint 1: bolt_arm 1.065 m of 1.551"
+          },
+          "module_arm": {
+            "value": 1,
+            "basis": "layout_terms.py: least horizontal distance from the base's line to a point of the stage against the lever of joint 1: module_arm_a 2.350 m of 3.330"
+          }
+        }
+      }
+    ]
+  }
+}
