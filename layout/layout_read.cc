@@ -563,6 +563,13 @@ Work ReadWork(const Json& j, const std::string& path) {
   w.process_s = Number(FIELD(j, path, "process_s"));
   w.note = String(FIELD(j, path, "note"));
   w.basis = String(FIELD(j, path, "basis"));
+  const auto& words = ProcessBasisWords();
+  if (std::find(words.begin(), words.end(), w.basis) == words.end()) {
+    throw LayoutError(Sub(path, "basis"),
+                      "(the " + w.kind + " of " + w.arm + ") is \"" + w.basis +
+                          "\", not one of \"ours\" (assumed), \"measured\" or \"vendor_fed\" "
+                          "(backed): layout/layout.h, ProcessBasisWords");
+  }
   return w;
 }
 

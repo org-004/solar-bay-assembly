@@ -48,6 +48,54 @@ Measure MeasureOf(const nlohmann::json& e) {
   return m;
 }
 
+OJson ProcessJson(const ProcessSeconds& p) {
+  OJson e = OJson::object();
+  e["bay"] = p.bay;
+  e["span_s"] = p.span_s;
+  e["pass_links"] = p.pass_links;
+  e["all_s"] = p.all_s;
+  e["all_assumed_s"] = p.all_assumed_s;
+  e["all_backed_s"] = p.all_backed_s;
+  e["critical_s"] = p.critical_s;
+  e["critical_assumed_s"] = p.critical_assumed_s;
+  e["critical_backed_s"] = p.critical_backed_s;
+  OJson kinds = OJson::array();
+  for (const ProcessKind& k : p.kinds) {
+    OJson x = OJson::object();
+    x["kind"] = k.kind;
+    x["basis"] = k.basis;
+    x["class"] = k.backed ? "backed" : "assumed";
+    x["all_s"] = k.all_s;
+    x["critical_s"] = k.critical_s;
+    kinds.push_back(x);
+  }
+  e["kinds"] = kinds;
+  return e;
+}
+
+ProcessSeconds ProcessOf(const nlohmann::json& e) {
+  ProcessSeconds p;
+  p.bay = e.at("bay").get<int>();
+  p.span_s = e.at("span_s").get<double>();
+  p.pass_links = e.at("pass_links").get<int>();
+  p.all_s = e.at("all_s").get<double>();
+  p.all_assumed_s = e.at("all_assumed_s").get<double>();
+  p.all_backed_s = e.at("all_backed_s").get<double>();
+  p.critical_s = e.at("critical_s").get<double>();
+  p.critical_assumed_s = e.at("critical_assumed_s").get<double>();
+  p.critical_backed_s = e.at("critical_backed_s").get<double>();
+  for (const nlohmann::json& x : e.at("kinds")) {
+    ProcessKind k;
+    k.kind = x.at("kind").get<std::string>();
+    k.basis = x.at("basis").get<std::string>();
+    k.backed = x.at("class").get<std::string>() == "backed";
+    k.all_s = x.at("all_s").get<double>();
+    k.critical_s = x.at("critical_s").get<double>();
+    p.kinds.push_back(k);
+  }
+  return p;
+}
+
 }  // namespace
 
 std::string ScorecardToJson(const Scorecard& card) {
@@ -86,8 +134,10 @@ std::string ScorecardToJson(const Scorecard& card) {
     OJson list = OJson::array();
     for (const Measure& m : x.measures) list.push_back(MeasureJson(m));
     mix["measures"] = list;
+    if (x.process_m8) mix["process_m8"] = ProcessJson(*x.process_m8);
     j["mix"] = mix;
   }
+  if (card.process) j["process"] = ProcessJson(*card.process);
   OJson gates = OJson::array();
   for (const Gate& g : card.gates) {
     OJson e = OJson::object();
@@ -183,8 +233,10 @@ std::optional<Scorecard> ScorecardFromJson(const std::string& text,
       if (!x.at("bound_s_m9").is_null()) mix.bound_s_m9 = x.at("bound_s_m9").get<double>();
       if (!x.at("bound_s_m8").is_null()) mix.bound_s_m8 = x.at("bound_s_m8").get<double>();
       for (const nlohmann::json& e : x.at("measures")) mix.measures.push_back(MeasureOf(e));
+      if (x.contains("process_m8")) mix.process_m8 = ProcessOf(x.at("process_m8"));
       card.mix = mix;
     }
+    if (j.contains("process")) card.process = ProcessOf(j.at("process"));
     card.pass = true;
     for (const nlohmann::json& e : j.at("gates")) {
       Gate g;

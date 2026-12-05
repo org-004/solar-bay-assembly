@@ -82,7 +82,12 @@ def by_series(lines):
 
 def main():
     kpis = manifest()
-    check(set(kpis) == {"s_per_module", "failures_per_bay"}, "rover-cell's KPIs: %s" % sorted(kpis))
+    check(set(kpis) == {"s_per_module", "failures_per_bay", "assumed_s"},
+          "rover-cell's KPIs: %s" % sorted(kpis))
+    asm = kpis.get("assumed_s", {})
+    check([s["id"] for s in asm.get("series", [])] == ["m9", "m8"], "assumed_s's series: %r" % asm.get("series"))
+    check(asm.get("tier") == "P1" and asm.get("unit") == "s" and asm.get("better") == "lower",
+          "assumed_s: P1, s, lower")
     check("cycle_s" not in kpis, "cycle_s is still in the manifest")
     spm = kpis.get("s_per_module", {})
     check([s["id"] for s in spm.get("series", [])] == ["mix", "m8", "m9", "bound"],
@@ -146,6 +151,12 @@ def main():
         check(got.get(("failures_per_bay", "m8")) == f8 and got.get(("failures_per_bay", "m9")) == f9,
               "failures_per_bay %r %r" % (got.get(("failures_per_bay", "m8")), got.get(("failures_per_bay", "m9"))))
         check(near(got.get(("failures_per_bay", "mix")), (f8 + f9) / 2), "failures_per_bay mix")
+        for t in ("m9", "m8"):
+            want_s = cards[t].get("process", {}).get("critical_assumed_s")
+            check(want_s is not None and got.get(("assumed_s", t)) == want_s,
+                  "assumed_s %s %r, the scores file's %r" % (t, got.get(("assumed_s", t)), want_s))
+            check(0 < got.get(("assumed_s", t), 0) <= cards[t]["process"]["span_s"],
+                  "assumed_s %s within the bay's span" % t)
         again, _ = run(kpis, ROOT, None, extra)
         check(by_series(again) == got, "the same tree gave other values: %r" % by_series(again))
 
@@ -160,6 +171,11 @@ def main():
     check(by_series(lines) == {("failures_per_bay", "mix"): 0.29, ("failures_per_bay", "m8"): 0.28,
                                ("failures_per_bay", "m9"): 0.3}, "fixture both: %r" % by_series(lines))
 
+    lines, _ = run(kpis, os.path.join(KPI, "testdata", "both"), "assumed_s")
+    check(by_series(lines) == {("assumed_s", "m9"): 150.5, ("assumed_s", "m8"): 190.25},
+          "fixture both: %r" % by_series(lines))
+    check([o["series"] for o in lines] == ["m9", "m8"], "fixture both: assumed_s's order %r" % lines)
+
     # A fixture of a version that lacks the 8-module type (every version before task 197),
     # a measure without a value and a bound file holding its value: no mix, no bound, and
     # the type it has.
@@ -170,6 +186,8 @@ def main():
     check(any("v03 fx_cell" in n for n in notes), "fixture chosen: notes %r" % notes)
     lines, _ = run(kpis, os.path.join(KPI, "testdata", "chosen"), "failures_per_bay")
     check(lines == [], "a measure with value null printed %r" % lines)
+    lines, _ = run(kpis, os.path.join(KPI, "testdata", "chosen"), "assumed_s")
+    check(lines == [], "a scores file without a process block printed %r" % lines)
 
     # A fixture with no chosen rover-cell version, and a directory with no registry: nothing.
     for tree in ("none", "."):

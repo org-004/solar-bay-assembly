@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 r"""rover_cell.py: rover-cell's P0 KPIs at a commit (kpi/README.md).
 
-    python3 kpi/rover_cell.py [--kpi s_per_module|failures_per_bay] TREE
+    python3 kpi/rover_cell.py [--kpi s_per_module|failures_per_bay|assumed_s] TREE
 
 TREE is a checkout of the commit to measure. Reads TREE's rover_cell/versions.json,
 takes the chosen version of direction rover-cell (the newest with status
@@ -20,6 +20,10 @@ prints JSON lines {"kpi", "series", "value", "note"}:
   failures_per_bay  the scorecard's failures_per_bay
     series mix:   the mean of the two types' (a bay over the six bays)
     series m8, m9: each type's
+  assumed_s         P1 (task 205): seconds of bay 0's critical path that rest on a
+                    process time with no source but our estimate, the scores file's
+                    process.critical_assumed_s (layout/scorecard.md, "Process seconds")
+    series m9, m8: each type's (a scores file without a process block: nothing)
 
 A version without one of the two types (every version before task 197) has no
 mix: nothing for series mix and bound, and the type it has is still printed.
@@ -45,7 +49,7 @@ import sys
 import time
 
 DIRECTION = "rover-cell"
-KPIS = ("s_per_module", "failures_per_bay")
+KPIS = ("s_per_module", "failures_per_bay", "assumed_s")
 BOUND_TARGET = "//rover_cell/bound:cycle_bound"
 MODULES = {"m8": 8, "m9": 9}
 
@@ -73,20 +77,21 @@ def layout_name(entry, vid):
     return os.path.splitext(os.path.basename(path))[0]
 
 
-def measures(tree, entry, vid):
+def card(tree, entry, vid):
     scores = entry.get("scores")
     if not isinstance(scores, str):
         raise SystemExit("rover_cell.py: version %s names no scores file" % vid)
-    return {m["name"]: m for m in load(os.path.join(tree, scores)).get("measures", [])}
+    return load(os.path.join(tree, scores))
 
 
 def types(tree, version):
-    """{"m9": (layout, measures), "m8": ...} of the types the version carries."""
+    """{"m9": (layout, measures, card), "m8": ...} of the types the version carries."""
     vid = version.get("id")
-    out = {"m9": (layout_name(version, vid), measures(tree, version, vid))}
-    m8 = version.get("m8")
-    if isinstance(m8, dict):
-        out["m8"] = (layout_name(m8, vid), measures(tree, m8, vid))
+    out = {}
+    for t, entry in (("m9", version), ("m8", version.get("m8"))):
+        if isinstance(entry, dict):
+            c = card(tree, entry, vid)
+            out[t] = (layout_name(entry, vid), {m["name"]: m for m in c.get("measures", [])}, c)
     return out
 
 
@@ -144,7 +149,7 @@ def lines(tree, want, bazel, prog=None):
     have = types(tree, version)
     out = []
     if "s_per_module" in want:
-        cycle = {t: value(ms, "cycle_s") for t, (_, ms) in have.items()}
+        cycle = {t: value(ms, "cycle_s") for t, (_, ms, _) in have.items()}
         cycle = {t: c for t, c in cycle.items() if c is not None}
         if len(cycle) == 2:
             out.append(("s_per_module", "mix", round((cycle["m8"] + cycle["m9"]) / 17.0, 6),
@@ -162,7 +167,7 @@ def lines(tree, want, bazel, prog=None):
                 out.append(("s_per_module", "bound", round((b["m8"] + b["m9"]) / 17.0, 6),
                             "%s: (bound %.2f at 8 + %.2f at 9) / 17, by %s" % (vid, b["m8"], b["m9"], how)))
     if "failures_per_bay" in want:
-        f = {t: value(ms, "failures_per_bay") for t, (_, ms) in have.items()}
+        f = {t: value(ms, "failures_per_bay") for t, (_, ms, _) in have.items()}
         f = {t: x for t, x in f.items() if x is not None}
         if len(f) == 2:
             out.append(("failures_per_bay", "mix", round((f["m8"] + f["m9"]) / 2.0, 6),
@@ -170,6 +175,16 @@ def lines(tree, want, bazel, prog=None):
         for t in ("m8", "m9"):
             if t in f:
                 out.append(("failures_per_bay", t, f[t], "%s %s, scores modelled" % (vid, have[t][0])))
+    if "assumed_s" in want:
+        for t in ("m9", "m8"):
+            if t not in have:
+                continue
+            p = have[t][2].get("process")
+            v = p.get("critical_assumed_s") if isinstance(p, dict) else None
+            if isinstance(v, (int, float)) and not isinstance(v, bool):
+                out.append(("assumed_s", t, round(float(v), 6),
+                            "%s %s: bay 0's critical %.2f s, %.2f assumed; all %.2f, %.2f assumed" % (
+                                vid, have[t][0], p["critical_s"], v, p["all_s"], p["all_assumed_s"])))
     return out
 
 

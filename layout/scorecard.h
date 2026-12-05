@@ -134,6 +134,7 @@
 #include "layout/layout_model.h"
 #include "layout/layout_plan.h"
 #include "layout/layout_rows.h"
+#include "layout/scorecard_process.h"
 #include "physics/physics_record.h"
 
 namespace cell::layout {
@@ -213,6 +214,9 @@ struct Mix {
   double cycle_s_m9 = 0.0, cycle_s_m8 = 0.0;
   std::optional<double> bound_s_m9, bound_s_m8;
   std::vector<Measure> measures;
+  // The twin's process seconds of bay 0 (layout/scorecard_process.h), so that
+  // the card of the 9-module layout states both types.
+  std::optional<ProcessSeconds> process_m8;
 };
 
 struct Scorecard {
@@ -225,6 +229,10 @@ struct Scorecard {
   std::vector<Measure> measures;     // In the order of the table above.
   std::vector<Figure> figures;       // one_bay_s, interval_s.
   std::optional<Mix> mix;            // A layout of 9 modules with a twin of 8.
+  // Process seconds of bay 0, all and on the critical path, assumed and
+  // backed (layout/scorecard_process.h); computed from the layout and the
+  // plan, no checker. Empty only in a card read from a file without them.
+  std::optional<ProcessSeconds> process;
   std::vector<Gate> gates;           // In the order of the comment above.
   std::vector<Count> part_count;     // The breakdown of part_count.
   std::vector<Count> driven_axes;    // The breakdown of driven_axes.
