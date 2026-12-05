@@ -1,0 +1,419 @@
+{
+  "what": "Run 216's winner, rover_cell_v8_ta_gc3_t17: v35 (rover_cell_v8_ta) plus a third KR 20 R1810-2 pin arm on platform b's deck. Append each entry below to the version's lists (the arm last in `arms`: IK seeds follow its order) and replace the version's locate, pin, swage and pins_take rows by the rows given, at 9 modules (rover_cell_v8_ta) and at 8 (rover_cell_v8_ta_m8). Nothing else of v35 changes. Written by docs/rover-cell-pin-geometry/make_geometry.py c3:t17.",
+  "arms_append": [
+    {
+      "name": "pin_arm_c",
+      "one_posture_per_module": true,
+      "model": "kr20_r1810_2",
+      "does": "Run 216: a third pin arm on platform b's deck, the mirror of pin_arm_a across the lane, on a beam the deck's length.",
+      "base_pos": [
+        1.507,
+        0.0,
+        0.65
+      ],
+      "base_rpy_deg": [
+        0,
+        0,
+        90
+      ],
+      "track": {
+        "direction": [
+          0,
+          1,
+          0
+        ],
+        "lo": -2.75,
+        "hi": 2.6,
+        "speed": 1.5,
+        "accel": 2.0,
+        "mass_kg": 110.0,
+        "beam": {
+          "name": "beam",
+          "size": [
+            0.25,
+            5.85,
+            0.23
+          ],
+          "pos": [
+            1.507,
+            -0.075,
+            0.485
+          ]
+        },
+        "carriage": {
+          "name": "carriage",
+          "size": [
+            0.4,
+            0.4,
+            0.05
+          ],
+          "pos": [
+            0.0,
+            0.0,
+            -0.025
+          ]
+        },
+        "basis": "ours",
+        "source": "Designed here as an envelope (run 216): a belt-driven axis on a low beam the length of platform b's deck, between bolt_arm's beam and module_arm's."
+      },
+      "tools": [
+        {
+          "name": "pin_tool",
+          "does": "Carries the locating nose, the finger that puts the pin in from above and the swaging nose, on the hole's axis from below.",
+          "mass_kg": 8.0,
+          "length": 0.25,
+          "boxes": [
+            {
+              "name": "body",
+              "size": [
+                0.09,
+                0.09,
+                0.155
+              ],
+              "pos": [
+                0,
+                0,
+                0.0775
+              ]
+            },
+            {
+              "name": "nose",
+              "size": [
+                0.016,
+                0.016,
+                0.095
+              ],
+              "pos": [
+                0,
+                0,
+                0.2025
+              ]
+            }
+          ],
+          "waits_at": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "wait_size": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "basis": "ours",
+          "source": "Designed here: envelope and mass; the nose, a box 16 mm square, is inside the 13 mm free radius of Fastenings."
+        }
+      ],
+      "first_tool": "pin_tool",
+      "stops": {
+        "pins_take": [
+          -2.0
+        ]
+      },
+      "wait_joints_deg": [
+        0.0,
+        -15.0,
+        -130.0,
+        -180.0,
+        100.0,
+        81.6
+      ],
+      "wait_track": -2.75,
+      "stow_joints_deg": [
+        0,
+        -170,
+        160,
+        0,
+        60,
+        0
+      ],
+      "stow_track": -2.0,
+      "stow_tool": "",
+      "tool_change_s": 0.0,
+      "rack": "b",
+      "wrist_turn_deg": 90
+    }
+  ],
+  "stocks_append": [
+    {
+      "name": "pins_2",
+      "part": "pin magazine",
+      "how": "Magazines of 36 pins and collars come along a lane on platform b's deck from a feeder at the +Y end and stop in a nest beside pin_arm_c; its pin tool takes one for each bay.",
+      "pick_pos": [
+        1.767,
+        -2.3,
+        0.57
+      ],
+      "pick_axis": [
+        0,
+        0,
+        -1
+      ],
+      "holds": 2,
+      "mass_kg": 1.0,
+      "boxes": [],
+      "outside": false,
+      "basis": "ours",
+      "source": "Designed here: the pick point is 0.05 m above the nest's top; the lane and its nests are the item pin_lane.",
+      "rack": "b"
+    }
+  ],
+  "items_append": [
+    {
+      "name": "pin_lane_b",
+      "does": "Carries pin magazines along platform b's deck from the feeder at its +Y end to the nest of pin_arm_c, between its track and module_arm's beam; travels with the cell (run 216).",
+      "travels_inside": true,
+      "mass_kg": 60.0,
+      "rack": "b",
+      "boxes": [
+        {
+          "name": "lane",
+          "size": [
+            0.1,
+            5.723,
+            0.1
+          ],
+          "pos": [
+            1.767,
+            0.1615,
+            0.42
+          ]
+        },
+        {
+          "name": "nest_0",
+          "size": [
+            0.1,
+            0.14,
+            0.05
+          ],
+          "pos": [
+            1.767,
+            -2.3,
+            0.495
+          ]
+        }
+      ],
+      "basis": "ours",
+      "source": "Designed here as an envelope, as pin_lane (run 216)."
+    },
+    {
+      "name": "pin_feeder_b",
+      "does": "Puts pin magazines on the pin lane at its +Y end, beside the rover's path; a separate unit that stands at the port there.",
+      "travels_inside": false,
+      "mass_kg": 60.0,
+      "boxes": [
+        {
+          "name": "feeder",
+          "size": [
+            0.2,
+            0.5,
+            1.13
+          ],
+          "pos": [
+            1.767,
+            3.5,
+            0.565
+          ]
+        }
+      ],
+      "basis": "ours",
+      "source": "Designed here as an envelope."
+    }
+  ],
+  "ports_append": [
+    {
+      "name": "pin_magazines_b",
+      "crosses": "pin_magazines",
+      "unit": "A feeder that stands against the +Y end of rack b and puts magazines of 36 pins and collars on the lane's outer end, at the rack's edge (run 216).",
+      "frame_pos": [
+        1.767,
+        3.029,
+        0.37
+      ],
+      "frame_yaw_deg": 90.0,
+      "zone": {
+        "size": [
+          0.2,
+          0.9,
+          2.4
+        ],
+        "pos": [
+          1.767,
+          3.5,
+          1.2
+        ]
+      },
+      "hands_over": [
+        "item:pin_feeder_b"
+      ],
+      "shares_zone_with": "",
+      "presents": "A magazine set upright on pin_lane_b's outer end, 6 mm inside rack b's +Y edge, 0.25 m above the deck.",
+      "per_bay": 1.0,
+      "basis": "ours"
+    }
+  ],
+  "hole_rows_at_9": [
+    {
+      "kind": "locate",
+      "arm": "pin_arm_a",
+      "tool": "pin_tool",
+      "points": "0-7,12-19,24-27",
+      "process_s": 3.0,
+      "basis": "ours"
+    },
+    {
+      "kind": "locate",
+      "arm": "pin_arm_b",
+      "tool": "pin_tool",
+      "points": "8-11,20-23,28-35",
+      "process_s": 3.0,
+      "basis": "ours"
+    },
+    {
+      "kind": "pin",
+      "arm": "pin_arm_a",
+      "tool": "pin_tool",
+      "points": "0-7,12-19,24-27",
+      "process_s": 2.0,
+      "basis": "ours"
+    },
+    {
+      "kind": "pin",
+      "arm": "pin_arm_b",
+      "tool": "pin_tool",
+      "points": "8-11,20-23,28-35",
+      "process_s": 2.0,
+      "basis": "ours"
+    },
+    {
+      "kind": "swage",
+      "arm": "pin_arm_a",
+      "tool": "pin_tool",
+      "points": "0-5,12-17,24,26,28-29",
+      "process_s": 3.0,
+      "basis": "ours"
+    },
+    {
+      "kind": "swage",
+      "arm": "pin_arm_b",
+      "tool": "pin_tool",
+      "points": "6,8-11,18,20-23,30,32,34",
+      "process_s": 3.0,
+      "basis": "ours"
+    },
+    {
+      "kind": "swage",
+      "arm": "pin_arm_c",
+      "tool": "pin_tool",
+      "points": "7,19,25,27,31,33,35",
+      "process_s": 3.0,
+      "basis": "ours"
+    },
+    {
+      "kind": "pins_take",
+      "arm": "pin_arm_a",
+      "tool": "pin_tool",
+      "points": "0",
+      "process_s": 4.0,
+      "basis": "ours"
+    },
+    {
+      "kind": "pins_take",
+      "arm": "pin_arm_b",
+      "tool": "pin_tool",
+      "points": "1",
+      "process_s": 4.0,
+      "basis": "ours"
+    },
+    {
+      "kind": "pins_take",
+      "arm": "pin_arm_c",
+      "tool": "pin_tool",
+      "points": "2",
+      "process_s": 4.0,
+      "basis": "ours"
+    }
+  ],
+  "hole_rows_at_8": [
+    {
+      "kind": "locate",
+      "arm": "pin_arm_a",
+      "tool": "pin_tool",
+      "points": "0-7,12-19,24-27",
+      "process_s": 3.0,
+      "basis": "ours"
+    },
+    {
+      "kind": "locate",
+      "arm": "pin_arm_b",
+      "tool": "pin_tool",
+      "points": "8-11,20-23,28-31",
+      "process_s": 3.0,
+      "basis": "ours"
+    },
+    {
+      "kind": "pin",
+      "arm": "pin_arm_a",
+      "tool": "pin_tool",
+      "points": "0-7,12-19,24-27",
+      "process_s": 2.0,
+      "basis": "ours"
+    },
+    {
+      "kind": "pin",
+      "arm": "pin_arm_b",
+      "tool": "pin_tool",
+      "points": "8-11,20-23,28-31",
+      "process_s": 2.0,
+      "basis": "ours"
+    },
+    {
+      "kind": "swage",
+      "arm": "pin_arm_a",
+      "tool": "pin_tool",
+      "points": "0-5,12-17,24-29",
+      "process_s": 3.0,
+      "basis": "ours"
+    },
+    {
+      "kind": "swage",
+      "arm": "pin_arm_b",
+      "tool": "pin_tool",
+      "points": "6,8-11,18,20-23,30-31",
+      "process_s": 3.0,
+      "basis": "ours"
+    },
+    {
+      "kind": "swage",
+      "arm": "pin_arm_c",
+      "tool": "pin_tool",
+      "points": "7,19",
+      "process_s": 3.0,
+      "basis": "ours"
+    },
+    {
+      "kind": "pins_take",
+      "arm": "pin_arm_a",
+      "tool": "pin_tool",
+      "points": "0",
+      "process_s": 4.0,
+      "basis": "ours"
+    },
+    {
+      "kind": "pins_take",
+      "arm": "pin_arm_b",
+      "tool": "pin_tool",
+      "points": "1",
+      "process_s": 4.0,
+      "basis": "ours"
+    },
+    {
+      "kind": "pins_take",
+      "arm": "pin_arm_c",
+      "tool": "pin_tool",
+      "points": "2",
+      "process_s": 4.0,
+      "basis": "ours"
+    }
+  ]
+}
