@@ -8,6 +8,7 @@
 // that nothing in the plan depends on the number of threads or on time.
 
 #include "layout/layout_plan.h"
+#include "layout/layout_torque.h"
 
 #include <algorithm>
 #include <atomic>
@@ -146,7 +147,7 @@ struct MoveJob {
   int budget = 0;
   std::int64_t queries = 0;
   std::vector<Config> path;
-  double planned_s = 0.0;
+  double planned_s = 0.0, speed_scale = 1.0;  // Segment::speed_scale.
   double model_s = 0.0;
   std::string note;
   std::vector<std::string> log;  // Each budget's RRT report.
@@ -276,8 +277,7 @@ class Planner {
   void StateAt(int a, double t, Config* c, std::string* tool,
                std::string* held, int* segment) const;
   Conflict Check(int a, const Block& b, double s, mjData* d);
-  const std::vector<MovingGeom>& ArmSet(int a, const std::string& tool,
-                                        const std::string& held);
+  const std::vector<MovingGeom>& ArmSet(int a, const std::string& tool, const std::string& held);
   const std::vector<Obstacle>& ArmObstacles(int a, const std::string& tool,
                                             const std::string& held);
   // Staged work (layout/layout_plan_stages.h): when the transfer to stage s
@@ -293,6 +293,7 @@ class Planner {
 
   const Layout& layout_;
   const ModelPaths& paths_;
+  MoveTorqueTimer timer_{layout_, paths_};  // move_torque_limit (layout/layout_torque.h, run 187).
   const std::string sha_;
   const PlanOptions options_;
   const int bay_;
@@ -334,8 +335,7 @@ class Planner {
   std::int64_t schedule_queries_ = 0;
 };
 
-const SolvedPoint* FindPoint(const CheckReport& r, const std::string& kind,
-                             int index) {
+const SolvedPoint* FindPoint(const CheckReport& r, const std::string& kind, int index) {
   for (const SolvedPoint& p : r.points) {
     if (p.kind == kind && p.index == index) return &p;
   }
@@ -420,8 +420,7 @@ bool Planner::Assemble() {
     return BuiltAfter(b, taken);
   };
   auto add_move = [&](int a, Block& block, int block_index, const Config& to,
-                      const std::string& to_label, const Built& built,
-                      double& t) {
+                      const std::string& to_label, const Built& built, double& t) {
     if (SameConfig(now[a].at, to)) return;
     MoveJob job;
     job.arm = a;
@@ -511,8 +510,7 @@ bool Planner::Assemble() {
     const int bi = static_cast<int>(blocks_.size());
     double t = 0.0;
     auto push = [&](const std::string& kind, const std::string& tool,
-                    const std::string& held, std::vector<Config> path,
-                    double duration) {
+                    const std::string& held, std::vector<Config> path, double duration) {
       Segment s;
       s.kind = kind;
       s.step = st.number;
@@ -551,8 +549,7 @@ bool Planner::Assemble() {
       }
       add_move(a, block, bi, target, label, bay_after(a, st.phase, stage, si), t);
       if (st.kind == "tool_change") {
-        push("work", now[a].tool, now[a].held, {target},
-             scene_->arm(a).use->tool_change_s);
+        push("work", now[a].tool, now[a].held, {target}, scene_->arm(a).use->tool_change_s);
         now[a].tool = st.tool_after;
         // After the last tool change of the bay the arm goes back to its
         // wait pose, so that it stands there when the bay goes out.
@@ -602,11 +599,15 @@ bool Planner::Assemble() {
       retreat.push_back(ToConfig(q, p->track));
     }
     const ArmMotion& m = motions_[a];
-    const double ta = LegDuration(approach, p->approach_length_m, m, f_);
-    const double tr = RetreatDuration(retreat, p->retreat_length_m, m, f_);
-    if (ta < 0.0 || tr < 0.0) {
-      Fault(Fmt("step %d (%s): a leg cannot be timed", st.number,
-                st.what.c_str()));
+    double ta = LegDuration(approach, p->approach_length_m, m, f_), sa = 1.0, sr = 1.0;
+    double tr = RetreatDuration(retreat, p->retreat_length_m, m, f_);
+    std::string why;  // An arm's move_torque_limit times its legs too (layout/layout_torque.h).
+    if (ta < 0.0 || tr < 0.0 ||
+        !timer_.Leg(st.arm, approach, p->approach_length_m, false, p->tool, p->held_approach, m,
+                    f_, &sa, &ta, &why) ||
+        !timer_.Leg(st.arm, retreat, p->retreat_length_m, true, p->tool, p->held_retreat, m, f_,
+                    &sr, &tr, &why)) {
+      Fault(Fmt("step %d (%s): a leg cannot be timed %s", st.number, st.what.c_str(), why.c_str()));
       ok = false;
     }
     // Two steps at the same work pose: the previous block loses its
@@ -623,8 +624,7 @@ bool Planner::Assemble() {
       now[a].label = now[a].last_point->item + " work";
       if (now[a].held != p->held_work) {
         Fault(Fmt("step %d (%s): %s holds %s, the work needs %s", st.number,
-                  st.what.c_str(), st.arm.c_str(), now[a].held.c_str(),
-                  p->held_work.c_str()));
+                  st.what.c_str(), st.arm.c_str(), now[a].held.c_str(), p->held_work.c_str()));
         ok = false;
       }
     } else {
@@ -661,9 +661,11 @@ bool Planner::Assemble() {
         moves_.back().narrow = BuiltAfter(narrow, taken);
       }
       push("approach", p->tool, p->held_approach, approach, ta);
+      block.segs.back().speed_scale = sa;
     }
     push("work", p->tool, p->held_approach, {work_c}, work->process_s);
     push("retreat", p->tool, p->held_retreat, retreat, tr);
+    block.segs.back().speed_scale = sr;
     now[a].at = retreat.back();
     now[a].held = p->held_retreat;
     now[a].label = p->item + " retreat";
@@ -769,8 +771,7 @@ void Planner::PlanOne(MoveJob& job, mjData* d, const std::vector<int>& budgets) 
   // tried in turn in one run (PlanRrtConnectBudgets); the queries of each
   // budget run out are counted as if it had been run on its own.
   std::vector<RrtReport> reports;
-  path = PlanRrtConnectBudgets(start, goal, lower, upper, is_free, ro, budgets,
-                               &reports);
+  path = PlanRrtConnectBudgets(start, goal, lower, upper, is_free, ro, budgets, &reports);
   for (size_t k = 0; k < reports.size(); ++k) {
     const int budget = budgets[k];
     const RrtReport& rr = reports[k];
@@ -883,8 +884,7 @@ void Planner::PlanMoves() {
   for (size_t i = 0; i < moves_.size(); ++i) {
     if (moves_[i].in_range) todo.push_back(static_cast<int>(i));
   }
-  const int threads = std::max(
-      1, std::min<int>(options_.threads, static_cast<int>(todo.size())));
+  const int threads = std::max(1, std::min<int>(options_.threads, static_cast<int>(todo.size())));
   std::atomic<int> next{0};
   auto worker = [&]() {
     std::vector<DataPtr> d(scenes_.size());  // One for each stage's scene.
@@ -903,10 +903,15 @@ void Planner::PlanMoves() {
     for (int i = 0; i < threads; ++i) pool.emplace_back(worker);
     for (std::thread& t : pool) t.join();
   }
-  // Into the blocks, in order.
+  // Into the blocks, in order; an arm's move_torque_limit (layout/layout_torque.h) times its moves.
   for (MoveJob& job : moves_) {
     if (!job.in_range) continue;
     result_.queries += job.queries;
+    std::string why;
+    if (job.found && !timer_.Time(scene_->arm(job.arm).use->name, job.path, job.tool, job.held,
+                                 motions_[job.arm], f_, &job.speed_scale, &job.planned_s, &why)) {
+      Fault(Fmt("step %d: its move cannot be timed within its motors: %s", job.step, why.c_str()));
+    }
     MoveRow row;
     row.step = job.step;
     row.arm = scene_->arm(job.arm).use->name;
@@ -923,8 +928,7 @@ void Planner::PlanMoves() {
     if (!job.found) {
       all_found_ = false;
       Fault(Fmt("step %d %s: move from %s to %s not found: %s", job.step,
-                row.arm.c_str(), job.from_label.c_str(), job.to_label.c_str(),
-                job.note.c_str()));
+                row.arm.c_str(), job.from_label.c_str(), job.to_label.c_str(), job.note.c_str()));
     }
     Block& b = blocks_[job.block];
     Segment& s = b.segs[job.segment];
@@ -932,6 +936,7 @@ void Planner::PlanMoves() {
     s.budget = job.budget;
     s.queries = job.queries;
     s.planned_s = job.planned_s;
+    s.speed_scale = job.speed_scale;
     s.model_s = job.model_s;
     s.seed = job.seed;
     s.built = job.built;
@@ -983,8 +988,7 @@ void Planner::StateAt(int a, double t, Config* c, std::string* tool,
     return;
   }
   // The segment with t0 <= t < t1.
-  auto it = std::upper_bound(
-      segs.begin(), segs.end(), t,
+  auto it = std::upper_bound(segs.begin(), segs.end(), t,
       [](double v, const Segment& s) { return v < s.t1; });
   if (it == segs.end()) it = segs.end() - 1;
   *segment = static_cast<int>(it - segs.begin());
@@ -1066,8 +1070,7 @@ Planner::Conflict Planner::Check(int a, const Block& b, double s, mjData* d) {
     for (const Other& x : others) {
       ++schedule_queries_;
       const double apart = f_.clearance_m + f_.plan_pad_m;
-      const Nearest nn = scene_->LeastDistance(
-          d, set, ArmObstacles(x.arm, x.tool, x.held), apart);
+      const Nearest nn = scene_->LeastDistance(d, set, ArmObstacles(x.arm, x.tool, x.held), apart);
       if (nn.distance < apart) {
         out.any = true;
         out.other = x.arm;
@@ -1264,8 +1267,7 @@ bool Planner::Schedule() {
     bool left = false;
     for (int a = 0; a < n; ++a) {
       ArmState& st = state_[a];
-      while (st.next < arm_blocks_[a].size() &&
-             !blocks_[arm_blocks_[a][st.next]].in_range) {
+      while (st.next < arm_blocks_[a].size() && !blocks_[arm_blocks_[a][st.next]].in_range) {
         ++st.next;
       }
       if (st.next >= arm_blocks_[a].size()) continue;
@@ -1276,8 +1278,7 @@ bool Planner::Schedule() {
       std::string reason;
       // R10: only a step that touches neither the tube nor the bay starts
       // before the clamp has ended.
-      if (r < clamp_end_ &&
-          (b.parking || TouchesTheBay(report_.steps[b.step_index].kind))) {
+      if (r < clamp_end_ && (b.parking || TouchesTheBay(report_.steps[b.step_index].kind))) {
         r = clamp_end_;
         reason = "for the tube to come in and be clamped";
       }
@@ -1299,8 +1300,7 @@ bool Planner::Schedule() {
         if (when > r) {
           r = when;
           const BayStep& q = report_.steps[nb.step_index];
-          reason = Fmt("for step %d (%s) by %s", q.number, q.what.c_str(),
-                       q.arm.c_str());
+          reason = Fmt("for step %d (%s) by %s", q.number, q.what.c_str(), q.arm.c_str());
           const int hole = next_hole(b);
           if (hole >= 0) {
             reason += Fmt(", just in time for its step %d (%s)",

@@ -256,6 +256,18 @@ struct ArmUse {
   // of the motors (the inertial part goes with the square): the arm the
   // planner would otherwise drive over its motors' limits.
   double speed_scale = 1.0;
+  // "move_torque_limit" (optional, 0 when absent: none; in [0.5, 1]; not
+  // with speed_scale; run 187; the planner faults on an arm the torque model
+  // does not know, layout/layout_torque.h: a KUKA on a track): each of the arm's moves
+  // is timed at its own speed scale (Segment::speed_scale, layout/
+  // layout_plan_data.h), the largest multiple of 0.01 up to 1 at which the
+  // inverse dynamics of the timed move, the held part rigid (layout/
+  // layout_torque.h), ask at most this fraction of every motor's limit (six
+  // joints and the track). Unlike speed_scale, which the worst move sets for
+  // all of them, a move that asks little keeps its full speed. Its approach
+  // and retreat legs are timed the same way (their law with the arm's limits
+  // at the scale, layout/layout_torque.h, MoveTorqueTimer::Leg).
+  double move_torque_limit = 0.0;
   std::optional<LaneFloor> lane_floor;  // On base "rover_lane" only.
 };
 

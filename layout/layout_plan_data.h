@@ -123,9 +123,21 @@ struct Segment {
   double model_s = 0.0;    // The time model's figure for the same two poses.
   std::uint32_t seed = 0;
   Built built;             // The bay it was planned in.
+  // A move's or a leg's own fraction of the arm's limits (velocity x s,
+  // acceleration x s^2, jerk x s^3; SegmentMotion; a leg's law takes them,
+  // LegDuration), in (0, 1]: an arm with move_torque_limit
+  // (layout/layout_parts.h) times each move and leg at the largest that keeps
+  // its motors within that fraction of their limits (run 187). 1 otherwise;
+  // the plan file names it only when it is not 1.
+  double speed_scale = 1.0;
   // A wait only.
   std::string reason;
 };
+
+// The same paths played slower: velocity x s, acceleration x s^2, jerk x s^3.
+ArmMotion ScaledMotion(const ArmMotion& motion, double s);
+// The arm's motion for one segment: a move's or a leg's own speed_scale applied.
+ArmMotion SegmentMotion(const ArmMotion& motion, const Segment& segment);
 
 struct ArmPlan {
   std::string name;

@@ -91,6 +91,9 @@ ONE_POSTURE_LAYOUTS = [
     "rover_cell_v8_m8",
     "rover_cell_v8_ta",
     "rover_cell_v8_ta_m8",
+    "rover_cell_v9",
+    "rover_cell_v9_two",
+    "rover_cell_v10",
 ]
 
 # Run 177: the reports a push's tests read are v1 to v7's (run 173: v6 and
@@ -656,7 +659,7 @@ cc_library(
 # Margins of a committed plan the verifier does not report: track ends,
 # carriage gaps on a shared beam, and the module arm's torque bay by bay
 # (layout/layout_margins.h, run 051), for plan_layout --margins and
-# torque_demand --all-bays; each bay's critical chain (layout/layout_critical.h,
+# //layout:torque_moves (run 187); each bay's critical chain (layout/layout_critical.h,
 # run 055), for plan_layout --margins.
 cc_library(
     name = "layout_margins",
@@ -709,6 +712,21 @@ cc_binary(
     ],
 )
 
+# What each move of a layout's KR 210s asks of its motors by inverse dynamics,
+# at the committed plan's timing, at full speed and at a torque limit (run 187).
+#   bazel run --config=opt //layout:torque_moves -- rover_cell_v6 --bay 0 --limit 0.9
+cc_binary(
+    name = "torque_moves",
+    srcs = ["torque_moves.cc"],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES,
+    env = LAYOUT_ENV | {"PLAN_DIR": "rover_cell/plans"},
+    deps = [
+        ":layout",
+        ":layout_model",
+        ":layout_plan",
+    ],
+)
+
 # The planner's pieces on small cases; no whole bay is planned.
 #   bazel test --config=opt //layout:layout_plan_test
 cc_test(
@@ -720,6 +738,24 @@ cc_test(
     deps = [
         ":layout",
         ":layout_check",
+        ":layout_model",
+        ":layout_plan",
+        "@googletest//:gtest_main",
+    ],
+)
+
+# An arm's move_torque_limit: each KR 210 move at its own speed scale under
+# its motors (run 187); v6's moves and the committed plans of v9, v9_two and
+# v10, no planning.
+#   bazel test --config=opt //layout:move_torque_test
+cc_test(
+    name = "move_torque_test",
+    size = "medium",
+    srcs = ["move_torque_test.cc"],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES,
+    env = LAYOUT_ENV | {"PLAN_DIR": "rover_cell/plans"},
+    deps = [
+        ":layout",
         ":layout_model",
         ":layout_plan",
         "@googletest//:gtest_main",
@@ -764,6 +800,9 @@ PLAN_REPLAY_TEST = dict(
         ":check_report_rover_cell_v7",
         ":check_report_rover_cell_v8",
         ":check_report_rover_cell_v8_ta",
+        ":check_report_rover_cell_v9",
+        ":check_report_rover_cell_v9_two",
+        ":check_report_rover_cell_v10",
     ],
     env = LAYOUT_ENV | {
         "CHECK_REPORT_DIR": "layout/check_reports",
@@ -892,8 +931,8 @@ cc_test_of(
 # its file (about 295 s on CI at 1.84x), so the size is large again, 900 s.
 #   bazel test --config=opt //layout:plan_replay_staged_test
 # Run 177: the schedule's four pieces are verified for the chosen layout on
-# every push (run 192: rover_cell_v8_ta; run 173: v6_two, whose second rover the
-# verifier's rules between bays read), and for v2 to v8 (about 420 s) in the
+# every push (run 192: rover_cell_v8_ta; run 187: rover_cell_v10; run 173: v6_two, whose
+# second rover the verifier's rules between bays read), and for v2 to v9_two in the
 # weekly plan_replay_staged_weekly_test, which also reads the weekly-only
 # layouts' report files (EveryOnePostureLayoutHasItsFile; a push's target
 # leaves out the ones WEEKLY_CHECK_REPORTS names).
@@ -914,14 +953,14 @@ PLAN_REPLAY_STAGED_TEST = dict(
 
 PLAN_REPLAY_STAGED_WEEKLY = ":".join([
     "Pieces/Schedule.PassesTheVerifier/RoverCell%s_*" % v
-    for v in ["V2", "V3", "V4", "V5", "V6", "V7", "V8"]
+    for v in ["V2", "V3", "V4", "V5", "V6", "V7", "V8", "V9", "V9Two"]
 ] + ["CheckReportFile.EveryOnePostureLayoutHasItsFile"])
 
 cc_test_of(
     name = "plan_replay_staged_test",
     args = ["--gtest_filter=-" + ":".join([
         "Pieces/Schedule.PassesTheVerifier/RoverCell%s_*" % v
-        for v in ["V2", "V3", "V4", "V5", "V6", "V7", "V8"]
+        for v in ["V2", "V3", "V4", "V5", "V6", "V7", "V8", "V9", "V9Two"]
     ])],
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + CHECK_REPORT_FILES,
     env = LAYOUT_ENV | CHECK_REPORT_ENV | {

@@ -174,7 +174,7 @@ double RetreatDuration(const std::vector<Config>& path, double length_m,
 Config ConfigAt(const Segment& segment, const ArmMotion& motion, const PlanFigures& f, double t) {
   if (segment.path.empty()) return {};
   if (segment.kind == "move") {
-    const std::optional<Trajectory> traj = TrajectoryOf(segment.path, motion, f);
+    const std::optional<Trajectory> traj = TrajectoryOf(segment.path, SegmentMotion(motion, segment), f);
     if (!traj) return t >= segment.t1 ? segment.path.back() : segment.path.front();
     return ToConfig(traj->At(std::max(0.0, t - segment.t0)).position);
   }
@@ -256,7 +256,7 @@ PlanPlayer::PlanPlayer(const LayoutScene& scene, const BayRun& run, const Plan& 
       const Segment& seg = ap.segments[g];
       cache->duration = std::max(cache->duration, seg.t1);
       if (seg.kind == "move" && arm >= 0) {
-        list[g] = TrajectoryOf(seg.path, motions_[arm], plan.figures);
+        list[g] = TrajectoryOf(seg.path, SegmentMotion(motions_[arm], seg), plan.figures);
       }
       if (seg.kind != "work") continue;
       auto it = cache->steps.find(seg.step);
@@ -997,11 +997,10 @@ class Verifier {
       if (!s.path.empty()) {
         CheckPose(i, s, s.path.front(), *at, "starts");
         CheckPose(i, s, s.path.back(), WaitPose(i), "ends");
-        const double d = MoveDuration(s.path, motion, f_);
+        const double d = MoveDuration(s.path, SegmentMotion(motion, s), f_);
         Timing(i, s, d < 0.0 ? d : d + f_.settle_s, "its path and settle_s");
         if (d >= 0.0 && std::abs(s.planned_s - d) > o_.time_tolerance_s) {
-          Fault(Fmt("arm %s, %s: its move from %.3f s says planned_s %.4f s, its path gives "
-                    "%.4f s",
+          Fault(Fmt("arm %s, %s: its move from %.3f s says planned_s %.4f s, its path gives %.4f s",
                     name.c_str(), label.c_str(), s.t0, s.planned_s, d));
         }
       }
@@ -1010,8 +1009,7 @@ class Verifier {
     }
     std::string kinds;
     for (size_t k = own; k < idx.size(); ++k) kinds += (kinds.empty() ? "" : ",") + segs[idx[k]].kind;
-    const bool work_kind = step.index >= 0 && step.kind != "tool_change" &&
-                           step.kind != "to_wait";
+    const bool work_kind = step.index >= 0 && step.kind != "tool_change" && step.kind != "to_wait";
     bool pattern_ok = false;
     if (work_kind) {
       pattern_ok = kinds == "move,approach,work,retreat" || kinds == "move,approach,work" ||
@@ -1060,20 +1058,23 @@ class Verifier {
                             : step.kind == "tool_change"      ? work
                                                               : approach;
         CheckPose(i, s, s.path.back(), to, "ends");
-        const double d = MoveDuration(s.path, motion, f_);
+        const double d = MoveDuration(s.path, SegmentMotion(motion, s), f_);
         Timing(i, s, d < 0.0 ? d : d + f_.settle_s, "its path and settle_s");
         if (d >= 0.0 && std::abs(s.planned_s - d) > o_.time_tolerance_s) {
-          Fault(Fmt("arm %s, %s: its move from %.3f s says planned_s %.4f s, its path gives "
-                    "%.4f s",
+          Fault(Fmt("arm %s, %s: its move from %.3f s says planned_s %.4f s, its path gives %.4f s",
                     name.c_str(), label.c_str(), s.t0, s.planned_s, d));
+        }
+        if (s.speed_scale != 1.0 && !(s.speed_scale > 0.0 && s.speed_scale < 1.0 &&
+                                      scene_.arm(i).use->move_torque_limit > 0.0)) {
+          Fault(Fmt("arm %s, %s: its move from %.3f s has speed_scale %.4f without move_torque_limit",
+                    name.c_str(), label.c_str(), s.t0, s.speed_scale));
         }
         *at = to;
       } else if (s.kind == "approach") {
         CheckPose(i, s, s.path.front(), approach, "starts");
         CheckPose(i, s, s.path.back(), work, "ends");
-        Timing(i, s,
-               LegDuration(s.path, p != nullptr ? p->approach_length_m : 0.0, motion, f_),
-               "the leg's law");
+        Timing(i, s, LegDuration(s.path, p != nullptr ? p->approach_length_m : 0.0,
+                                 SegmentMotion(motion, s), f_), "the leg's law");
         *at = work;
       } else if (s.kind == "work") {
         CheckPose(i, s, s.path.front(), work, "starts");
@@ -1093,9 +1094,8 @@ class Verifier {
       } else if (s.kind == "retreat") {
         CheckPose(i, s, s.path.front(), work, "starts");
         CheckPose(i, s, s.path.back(), retreat, "ends");
-        Timing(i, s,
-               RetreatDuration(s.path, p != nullptr ? p->retreat_length_m : 0.0, motion, f_),
-               "the retreat's law");
+        Timing(i, s, RetreatDuration(s.path, p != nullptr ? p->retreat_length_m : 0.0,
+                                     SegmentMotion(motion, s), f_), "the retreat's law");
         *at = retreat;
       }
     }

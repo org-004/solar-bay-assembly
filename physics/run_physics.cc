@@ -10,7 +10,8 @@
 // --bay 0 every module take of bay 0 (the only bay the record counts: the
 // later bays repeat its modules), each on its own from the plan's state at
 // its start, and joins them as one record of several takes; since run 074
-// --bay 0 also runs every rail set of the module arm in bay 0 (rail_set k,
+// --bay 0 also runs every rail set of the module arm in bay 0, or of the arms
+// that set the rails when the module arm sets none (run 187) (rail_set k,
 // the rail carried at the gripper and set on the tube) and the record holds
 // them beside the takes. --rail K runs the set of rail K alone. It prints the figures of every segment and step, the
 // set-down and which steps count by the rule of layout/scorecard.md. --json

@@ -74,6 +74,7 @@ std::string SegmentText(const Segment& g) {
                   ",\"budget\":" + std::to_string(g.budget) +
                   ",\"queries\":" + std::to_string(g.queries) +
                   ",\"planned_s\":" + F6(g.planned_s) +
+                  (g.speed_scale != 1.0 ? ",\"speed_scale\":" + F6(g.speed_scale) : std::string()) +
                   ",\"model_s\":" + F6(g.model_s) +
                   ",\"seed\":" + std::to_string(g.seed) +
                   ",\"built\":{\"rails\":" + Ints(g.built.rails) +
@@ -147,6 +148,12 @@ Segment SegmentFrom(const json& j) {
   g.budget = Get<int>(j, "budget");
   g.queries = Get<std::int64_t>(j, "queries");
   g.planned_s = Get<double>(j, "planned_s");
+  if (j.contains("speed_scale")) {  // A move's own (run 187); 1 when absent.
+    g.speed_scale = Get<double>(j, "speed_scale");
+    if (!(g.speed_scale > 0.0 && g.speed_scale <= 1.0)) {
+      throw std::runtime_error("a segment's speed_scale is not in (0, 1]");
+    }
+  }
   g.model_s = Get<double>(j, "model_s");
   g.seed = Get<std::uint32_t>(j, "seed");
   const json& b = j.at("built");
