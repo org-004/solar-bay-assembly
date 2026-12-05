@@ -63,7 +63,7 @@ every plan complete and verified at C16 (least clearance 0.0500 m, joint margin 
 
 On v6_two's order the swage split gains 26.5 s, as run 188 found; on v8's (run 142's) it loses
 14.5 s. In v8_ta the arm waits holding its module about 100 s a bay, always where its take's
-retreat ended (bay 0: 35.6 s before module 0's set, 9.7 s before module 1's, 17.1 s before
-module 3's, 8.5 s before module 6's, 29.4 s before module 7's). The floor
+retreat ended (bay 0: 35.6 s before module 0's set, 9.7 s before module 2's, 17.1 s before
+module 3's, 8.5 s before module 5's, 29.4 s before module 7's). The floor
 (`rover_cell/bound/rover_cell_v8_ta.json`) is v8's 215.36 s: the bound leaves a module's wait for
 its rails' bolts out on purpose.
