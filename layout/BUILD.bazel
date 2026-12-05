@@ -840,8 +840,12 @@ cc_library(
         "scorecard.cc",
         "scorecard_file.cc",
         "scorecard_mix.cc",
+        "scorecard_process.cc",
     ],
-    hdrs = ["scorecard.h"],
+    hdrs = [
+        "scorecard.h",
+        "scorecard_process.h",
+    ],
     deps = [
         "//bay:flat_rack",
         ":layout",
@@ -928,6 +932,27 @@ cc_test_of(
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + SCORE_FILES + PHYSICS_FILES + BOUND_FILES + ALL_CHECK_REPORT_FILES,
     tags = WEEKLY_TAGS,
     common = SCORECARD_TEST,
+)
+
+# Process seconds of a bay and the critical path, assumed and backed (task 205):
+# a hand-made plan, run 198's figures on the chosen layout, a measured row.
+#   bazel test --config=opt //layout:scorecard_process_test
+cc_test(
+    name = "scorecard_process_test",
+    size = "small",
+    srcs = ["scorecard_process_test.cc"],
+    data = LAYOUT_FILES + PLAN_FILES,
+    env = {
+        "LAYOUT_DIR": "rover_cell/layouts",
+        "PLAN_DIR": "rover_cell/plans",
+    },
+    deps = [
+        ":layout",
+        ":layout_plan",
+        ":scorecard",
+        "@googletest//:gtest_main",
+        "@nlohmann_json//:json",
+    ],
 )
 
 # The mix of 8 and 9 module bays on the chosen layout's committed card (task 197).

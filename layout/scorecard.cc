@@ -402,6 +402,8 @@ std::optional<Scorecard> ComputeScorecardWithReport(
       CountOperations(plan, rates, error);
   if (!ops) return std::nullopt;
   card.operations = *ops;
+  card.process = ComputeProcessSeconds(layout, plan, 0, error);
+  if (!card.process) return std::nullopt;
   if (!report.error.empty()) {
     *error = "the model cannot be built: " + report.error;
     return std::nullopt;
@@ -572,6 +574,10 @@ std::string ScorecardText(const Scorecard& card) {
     out += "# beside cycle_s, not ranked\n" + Aligned(table) + "\n";
   }
   if (card.mix) out += MixText(*card.mix) + "\n";
+  if (card.process) out += ProcessText(*card.process, card.layout) + "\n";
+  if (card.mix && card.mix->process_m8) {
+    out += ProcessText(*card.mix->process_m8, card.mix->layout_m8) + "\n";
+  }
   table = {{"gate", "figure", "limit", "unit", "pass", "basis"}};
   for (const Gate& g : card.gates) {
     table.push_back({g.name, Num(g.figure), g.holds + " " + Num(g.limit), g.unit,
@@ -691,13 +697,22 @@ bool Exists(const std::string& path) {
   return file.good();
 }
 
-// Sets card->mix by ComputeMix; false (with a note) on a fault.
+// Sets card->process by ComputeProcessSeconds and card->mix by ComputeMix;
+// false (with a note) on a fault.
 bool WithMix(Scorecard* card) {
   std::string error;
   const std::optional<Layout> layout =
       LoadLayout(Env("LAYOUT_DIR", "rover_cell/layouts") + "/" + card->layout + ".json", &error);
   if (!layout) {
     std::fprintf(stderr, "score_layout: %s\n", error.c_str());
+    return false;
+  }
+  const std::string plan_path = Env("PLAN_DIR", "rover_cell/plans") + "/" + card->layout + ".json";
+  const std::optional<Plan> plan = PlanFromJson(ReadFile(plan_path), &error);
+  if (plan) card->process = ComputeProcessSeconds(*layout, *plan, 0, &error);
+  if (!plan || !card->process) {
+    std::fprintf(stderr, "score_layout: the process seconds of %s: %s\n", card->layout.c_str(),
+                 error.c_str());
     return false;
   }
   card->mix = ComputeMix(*card, BayModules(*layout), &error);
@@ -727,12 +742,13 @@ std::optional<Scorecard> Get(const std::string& name, bool compute) {
     if (card && card->layout_sha256 == layout_sha &&
         card->plan_sha256 == plan_sha && card->rates_sha256 == rates_sha &&
         card->physics_sha256 == physics_sha) {
-      // The mix reads the 8-module twin's plan and two bound files, not the
-      // checker: a card whose mix is stale is printed with the mix made afresh.
+      // The mix reads the 8-module twin's plan and two bound files, and the
+      // process seconds the layout and the plan, not the checker: a card whose
+      // mix or process seconds are stale is printed with them made afresh.
       std::optional<Scorecard> fresh = card;
       if (!WithMix(&*fresh)) return std::nullopt;
       if (ScorecardToJson(*fresh) != ScorecardToJson(*card)) {
-        std::fprintf(stderr, "rover_cell/scores/%s.json: its mix is stale; made afresh (write "
+        std::fprintf(stderr, "rover_cell/scores/%s.json: its mix or process seconds are stale; made afresh (write "
                      "it with --write)\n", name.c_str());
       }
       return fresh;

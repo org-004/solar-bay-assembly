@@ -156,10 +156,11 @@ Rover ReadRover(const Json& j, const std::string& path, int bay_modules) {
     fig.basis = String(f.at("basis"), Sub(p, "basis"));
     fig.source = String(f.at("source"), Sub(p, "source"));
     if (fig.basis != "published" && fig.basis != "derived" &&
-        fig.basis != "ours" && fig.basis.rfind("provisional", 0) != 0) {
+        fig.basis != "ours" && !IsBackedBasis(fig.basis) &&
+        fig.basis.rfind("provisional", 0) != 0) {
       throw LayoutError(Sub(p, "basis"),
-                        "is \"published\", \"derived\", \"ours\" or "
-                        "\"provisional: <the proposal>\", not \"" +
+                        "is \"published\", \"derived\", \"ours\", \"measured\", \"vendor_fed\" "
+                        "or \"provisional: <the proposal>\", not \"" +
                             fig.basis + "\"");
     }
     if (fig.source.empty()) throw LayoutError(Sub(p, "source"), "is empty");

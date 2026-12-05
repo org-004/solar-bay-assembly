@@ -397,6 +397,16 @@ const Stock* FindStock(const Layout& layout, const std::string& name);
 // The kinds of work, in the order of the comment above.
 const std::vector<std::string>& WorkKinds();
 
+// The words a work row's `basis` may be (task 205; layout/scorecard.md, "Process
+// seconds"): where its process_s comes from. "ours" is our own estimate
+// (assumed); "measured" (a measurement) and "vendor_fed" (a vendor's cycle that
+// includes feeding and engaging the part) are sources (backed). LoadLayout
+// refuses any other word and names the row. The rover's figures take
+// "measured" and "vendor_fed" too, beside their own words.
+const std::vector<std::string>& ProcessBasisWords();
+// True for "measured" and "vendor_fed".
+bool IsBackedBasis(const std::string& basis);
+
 }  // namespace cell::layout
 
 #endif  // LAYOUT_LAYOUT_H_

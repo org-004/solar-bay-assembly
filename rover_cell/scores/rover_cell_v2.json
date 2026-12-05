@@ -111,6 +111,89 @@
       "basis": "from the end of bay 1's bay_out to the end of bay 2's"
     }
   ],
+  "process": {
+    "bay": 0,
+    "span_s": 646.917951,
+    "pass_links": 2,
+    "all_s": 456.0,
+    "all_assumed_s": 456.0,
+    "all_backed_s": 0.0,
+    "critical_s": 244.900833,
+    "critical_assumed_s": 244.900833,
+    "critical_backed_s": 0.0,
+    "kinds": [
+      {
+        "kind": "rail_take",
+        "basis": "ours",
+        "class": "assumed",
+        "all_s": 20.0,
+        "critical_s": 20.0
+      },
+      {
+        "kind": "rail_set",
+        "basis": "ours",
+        "class": "assumed",
+        "all_s": 30.0,
+        "critical_s": 30.0
+      },
+      {
+        "kind": "strap_bolt",
+        "basis": "ours",
+        "class": "assumed",
+        "all_s": 60.0,
+        "critical_s": 0.0
+      },
+      {
+        "kind": "module_take",
+        "basis": "ours",
+        "class": "assumed",
+        "all_s": 18.0,
+        "critical_s": 14.0
+      },
+      {
+        "kind": "module_set",
+        "basis": "ours",
+        "class": "assumed",
+        "all_s": 27.0,
+        "critical_s": 21.0
+      },
+      {
+        "kind": "locate",
+        "basis": "ours",
+        "class": "assumed",
+        "all_s": 108.0,
+        "critical_s": 57.0
+      },
+      {
+        "kind": "pin",
+        "basis": "ours",
+        "class": "assumed",
+        "all_s": 72.0,
+        "critical_s": 38.0
+      },
+      {
+        "kind": "swage",
+        "basis": "ours",
+        "class": "assumed",
+        "all_s": 108.0,
+        "critical_s": 59.900833
+      },
+      {
+        "kind": "pins_take",
+        "basis": "ours",
+        "class": "assumed",
+        "all_s": 8.0,
+        "critical_s": 0.0
+      },
+      {
+        "kind": "clamp",
+        "basis": "ours",
+        "class": "assumed",
+        "all_s": 5.0,
+        "critical_s": 5.0
+      }
+    ]
+  },
   "gates": [
     {
       "name": "check_rows_failed",

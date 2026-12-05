@@ -124,6 +124,15 @@ const Stock* FindStock(const Layout& layout, const std::string& name) {
   return nullptr;
 }
 
+const std::vector<std::string>& ProcessBasisWords() {
+  static const std::vector<std::string> words = {"ours", "measured", "vendor_fed"};
+  return words;
+}
+
+bool IsBackedBasis(const std::string& basis) {
+  return basis == "measured" || basis == "vendor_fed";
+}
+
 const std::vector<std::string>& WorkKinds() {
   static const std::vector<std::string> kinds = {
       "rail_take",  "rail_set", "strap_bolt", "module_take", "module_set",

@@ -97,6 +97,11 @@ std::optional<Mix> ComputeMix(const Scorecard& card, int bay_modules, std::strin
     *error = plan_path + ": " + *error;
     return std::nullopt;
   }
+  mix.process_m8 = ComputeProcessSeconds(*twin, *plan, 0, error);
+  if (!mix.process_m8) {
+    *error = plan_path + ": " + *error;
+    return std::nullopt;
+  }
   const CycleFigures figures = CycleFiguresOf(*plan);
   mix.layout_m8_sha256 = Sha256OfFile(layout_path);
   mix.plan_m8_sha256 = Sha256OfFile(plan_path);

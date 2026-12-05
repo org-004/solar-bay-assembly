@@ -97,6 +97,47 @@ types' seconds a module, which would weigh a module of an 8-module bay more than
 A layout that cannot build one of the two types has no `mix` block and no figure. A plan
 mixing the types in one run is not planned; the mix is two plans of three bays each.
 
+### Process seconds, assumed and backed
+
+Program 1's P1 (the owner, 2026-12-04) asks how much of the planned figure rests on a
+process time with no source but our own estimate. Every card carries a `process` block
+(`layout/scorecard_process.cc`, `ComputeProcessSeconds`), and the `mix` block carries the
+twin's as `process_m8`, so the card of a chosen 9-module layout states both types.
+`score_layout` prints them after the mix. They are computed from the layout and the
+committed plan, without the checker; a committed card whose block no longer matches is
+printed with it made afresh (and a note to `--write`).
+
+- **A process second** is a second of a plan segment of kind `work` of one of the bay's
+  steps, or of the bay's `clamp` event (the rover's `align_s`). Its kind comes from the
+  step's text (`take rail` rail_take, `set rail` rail_set, `bolt rail` strap_bolt,
+  `take module` module_take, `set module` module_set, `locate`, `pin`, `swage`,
+  `take a pin magazine` pins_take, `tool change` tool_change, and `clamp`).
+- **Its class** comes from the `basis` of the layout's work row of that kind and arm (the
+  rover's `align_s` figure for the clamp). The words are fixed: `ours` is **assumed**, our
+  own estimate; `measured` (a measurement) and `vendor_fed` (a vendor's cycle that includes
+  feeding and engaging the part) are **backed**. The layout's load refuses any other word
+  in a work row and names the row. Rows of one kind and arm whose words differ count as
+  assumed; a tool change, which has no row, is assumed.
+- **The critical path** of bay 0 (run 198's rule) is walked back from the start of bay 1's
+  `tube_in` (the start of bay 0's `bay_out` in a plan of one bay) to the start of bay 0's
+  `tube_in`. At each point it takes a busy activity (an arm's move, approach, work or
+  retreat; a rover event: tube_in, clamp, transfer, bay_out) that ends at that point,
+  preferring the resource of the link before, then the one that resource's wait ending
+  there names. A wait is never on the path; the activity whose end released it is. Where
+  nothing ends and the wait is "for X to pass", the path goes on in X's activity running at
+  that point, and only its part before the point counts (`pass_links`; 6 on v8 at either
+  size). The links join with no gap, so the path's seconds (`span_s`) are bay 0's span to
+  the next tube in.
+- **The figures:** `all_s` (every process second of bay 0) and `critical_s` (those on the
+  path), each split into `_assumed_s` and `_backed_s`, and `kinds`: one entry a kind with
+  its basis word, class, `all_s` and `critical_s`.
+- **Bay 0 is the figure.** Bays 1 and 2 of a back-to-back plan have their clamp under the
+  bay before's bay out, off their path: on v8 they have 207.87 and 208.03 s critical
+  against bay 0's 213.07.
+
+The P1 KPI `assumed_s` (`kpi/rover_cell.py`) is `critical_assumed_s` of each type of the
+chosen version.
+
 **`failures_per_bay`** (P0, lower, modelled). The sum, over the kinds of operation, of the
 count of operations of that kind in one bay of the plan (bay 0's steps) times the rate of that kind in
 `rover_cell/scores/rates.json`. The rates are described below. The program also prints the share of
