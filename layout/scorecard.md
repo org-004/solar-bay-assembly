@@ -71,6 +71,32 @@ to the end of bay 2's. `score_layout` prints both beside `cycle_s`, and `--all` 
 `interval_s`. [`docs/three-bays.md`](three-bays.md) gives the rules of the three bays, the
 layouts' figures and where the time between bays goes.
 
+### The mix of 8 and 9 module bays
+
+The program's measure since 2026-12-04 (the owner, `directives/objectives.md`, Program 1,
+P0) is **seconds a module over a mix of bays**: three bays back to back of 8 modules and
+three of 9, all the seconds over all 51 modules. One layout builds both: a layout `<name>`
+of 9 modules (`bay_modules` 9, the default) and its twin `<name>_m8` of 8, made by
+`rover_cell/bay_count/make_m8.py` with no station moved (task 196). When `<name>_m8` and
+its plan are committed, the scorecard of `<name>` carries a `mix` block
+(`layout/scorecard_mix.cc`, `ComputeMix`), which `score_layout` prints after the figures
+and `--json` and `--write` hold:
+
+| Measure | Rank | Definition |
+|---|---|---|
+| `s_per_module` | P0 | (`cycle_s` at 8 + `cycle_s` at 9) / 17: three bays of each, so 3 × (c8 + c9) seconds over 3 × 17 modules. `cycle_s` at 9 is this card's; at 8 the twin's committed three-bay plan's, as its own scorecard computes it. |
+| `s_per_module_m9` | beside | `cycle_s` at 9 / 9. |
+| `s_per_module_m8` | beside | `cycle_s` at 8 / 8. |
+| `s_per_module_worse` | beside | The larger of the two; the basis names the type. |
+| `s_per_module_bound` | beside | (bound at 8 + bound at 9) / 17, each `bound_s` of `rover_cell/bound`'s `bound::Compute` on `rover_cell/bound/<layout>.json`; none when either file is missing. |
+
+The block also records the twin's layout and plan sha256 and the two bound files' sha256,
+and the two `cycle_s` and bounds it used; a committed card whose block no longer matches is
+printed with the mix made afresh (and a note to `--write`). It is not the mean of the two
+types' seconds a module, which would weigh a module of an 8-module bay more than one of a 9.
+A layout that cannot build one of the two types has no `mix` block and no figure. A plan
+mixing the types in one run is not planned; the mix is two plans of three bays each.
+
 **`failures_per_bay`** (P0, lower, modelled). The sum, over the kinds of operation, of the
 count of operations of that kind in one bay of the plan (bay 0's steps) times the rate of that kind in
 `rover_cell/scores/rates.json`. The rates are described below. The program also prints the share of
@@ -316,7 +342,20 @@ version has:
   `plan_sha256_was`, where it records a plan) it replaced, written by `pages.py rehash`;
 - either `layout`, `plan` (each with `path` and `sha256`) and `scores` (the path of
   `rover_cell/scores/<name>.json`), or `figures`, each with `name`, `value`, `unit`, `known` and
-  `source`, for a version that has no layout file or plan of its own.
+  `source`, for a version that has no layout file or plan of its own;
+- `m8`, for a version of direction `rover-cell` that carries both types of bay (task 197):
+  the 8-module twin's `layout` and `plan` (each with `path` and `sha256`) and `scores`. The
+  version's own `layout`, `plan` and `scores` are its bay of 9 modules.
+
+A chosen `rover-cell` version carries both types. `pages.py add --status chosen` (and so
+`add.sh`, which checks before it records anything) refuses a rover-cell layout `<name>` when
+`<name>_m8`'s layout, plan or scores file is missing, when either is not of its count (9, 8),
+when either scorecard is not of its files as they are or fails a gate, when the two are not one
+cell (`rover_cell/bay_count/m8_test.py`, task 196), or when `<name>`'s card does not state the
+mix with that twin (`tools/evolution/bay_types.py`). `pages.py add-m8 vNN` gives a chosen
+version registered before the rule its twin by the same check (v34, task 197).
+`//rover_cell:bay_count_m8_test` fails when the chosen rover-cell version has no `m8` or a
+recorded `m8` file's sha256 changes.
 
 Each direction has its own chosen layout (run 115): the layout of its newest version whose
 status is `chosen`. `ChosenLayout` (`layout/layout.h`) takes the direction; a program or test

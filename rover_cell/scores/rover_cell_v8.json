@@ -112,6 +112,64 @@
       "basis": "from the end of bay 1's bay_out to the end of bay 2's"
     }
   ],
+  "mix": {
+    "layout_m8": "rover_cell_v8_m8",
+    "layout_m8_sha256": "060464a7764adc05682c74746099ad89f9af73a3d1ce6f60ce8711cf3e3f1723",
+    "plan_m8_sha256": "873088be9acbfd5e247c1d0cc57e63134542a8bfe04d04dc4970c5e8131a267e",
+    "bound_sha256": "5d6f7ab91faac56229bddf2b1f119d3fee4023d14bd23b01945b587739a507bf",
+    "bound_m8_sha256": "a08fa0af2c12073b3bfbeedea69562b5b1e625249c678766395a630f785bc460",
+    "cycle_s_m9": 480.630944,
+    "cycle_s_m8": 446.324336,
+    "bound_s_m9": 215.355101,
+    "bound_s_m8": 196.699546,
+    "measures": [
+      {
+        "name": "s_per_module",
+        "rank": "P0",
+        "value": 54.526781,
+        "unit": "s",
+        "better": "lower",
+        "known": "planned",
+        "basis": "three bays of 8 modules and three of 9 back to back, all the seconds over all 51 modules: (cycle_s at 8 + cycle_s at 9) / 17; cycle_s at 9 (rover_cell_v8) 480.63 s, at 8 (rover_cell_v8_m8) 446.32 s"
+      },
+      {
+        "name": "s_per_module_m9",
+        "rank": "beside",
+        "value": 53.403438,
+        "unit": "s",
+        "better": "lower",
+        "known": "planned",
+        "basis": "cycle_s at 9 / 9, rover_cell_v8"
+      },
+      {
+        "name": "s_per_module_m8",
+        "rank": "beside",
+        "value": 55.790542,
+        "unit": "s",
+        "better": "lower",
+        "known": "planned",
+        "basis": "cycle_s at 8 / 8, rover_cell_v8_m8's committed plan"
+      },
+      {
+        "name": "s_per_module_worse",
+        "rank": "beside",
+        "value": 55.790542,
+        "unit": "s",
+        "better": "lower",
+        "known": "planned",
+        "basis": "the larger of the two types' seconds a module: 8 modules"
+      },
+      {
+        "name": "s_per_module_bound",
+        "rank": "beside",
+        "value": 24.238509,
+        "unit": "s",
+        "better": "lower",
+        "known": "counted",
+        "basis": "(bound at 8 + bound at 9) / 17, each cycle_bound's bound_s of rover_cell/bound/<layout>.json: 196.70 and 215.36 s"
+      }
+    ]
+  },
   "gates": [
     {
       "name": "check_rows_failed",

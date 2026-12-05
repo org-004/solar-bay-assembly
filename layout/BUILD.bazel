@@ -38,6 +38,9 @@ SCORE_FILES = ["//rover_cell:score_files"]
 
 PHYSICS_FILES = ["//rover_cell:physics_files"]
 
+# The bound files of the scorecard's mix of 8 and 9 module bays (scorecard.h, Mix).
+BOUND_FILES = ["//rover_cell/bound:bound_files"]
+
 EVOLUTION_FILES = ["//docs/evolution"]
 
 # What a layout's model is built from at run time: the
@@ -813,6 +816,7 @@ cc_library(
     srcs = [
         "scorecard.cc",
         "scorecard_file.cc",
+        "scorecard_mix.cc",
     ],
     hdrs = ["scorecard.h"],
     deps = [
@@ -822,6 +826,7 @@ cc_library(
         ":layout_model",
         ":layout_plan",
         "//physics:physics_record",
+        "//rover_cell/bound",
         "@nlohmann_json//:json",
     ],
 )
@@ -832,11 +837,12 @@ cc_library(
 cc_binary(
     name = "score_layout",
     srcs = ["score_layout.cc"],
-    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + SCORE_FILES + PHYSICS_FILES,
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + SCORE_FILES + PHYSICS_FILES + BOUND_FILES,
     env = LAYOUT_ENV | {
         "PLAN_DIR": "rover_cell/plans",
         "SCORES_DIR": "rover_cell/scores",
         "PHYSICS_DIR": "rover_cell/physics",
+        "BOUND_DIR": "rover_cell/bound",
     },
     deps = [
         ":layout",
@@ -868,6 +874,7 @@ SCORECARD_TEST = dict(
         "PLAN_DIR": "rover_cell/plans",
         "SCORES_DIR": "rover_cell/scores",
         "PHYSICS_DIR": "rover_cell/physics",
+        "BOUND_DIR": "rover_cell/bound",
     },
     deps = [
         ":layout",
@@ -887,7 +894,7 @@ SCORECARD_WEEKLY = ":".join([
 cc_test_of(
     name = "scorecard_test",
     args = ["--gtest_filter=-" + SCORECARD_WEEKLY],
-    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + SCORE_FILES + PHYSICS_FILES + CHECK_REPORT_FILES,
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + SCORE_FILES + PHYSICS_FILES + BOUND_FILES + CHECK_REPORT_FILES,
     common = SCORECARD_TEST,
 )
 
@@ -895,9 +902,30 @@ cc_test_of(
 cc_test_of(
     name = "scorecard_weekly_test",
     args = ["--gtest_filter=" + SCORECARD_WEEKLY],
-    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + SCORE_FILES + PHYSICS_FILES + ALL_CHECK_REPORT_FILES,
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + SCORE_FILES + PHYSICS_FILES + BOUND_FILES + ALL_CHECK_REPORT_FILES,
     tags = WEEKLY_TAGS,
     common = SCORECARD_TEST,
+)
+
+# The mix of 8 and 9 module bays on the chosen layout's committed card (task 197).
+#   bazel test --config=opt //layout:scorecard_mix_test
+cc_test(
+    name = "scorecard_mix_test",
+    size = "small",
+    srcs = ["scorecard_mix_test.cc"],
+    data = LAYOUT_FILES + PLAN_FILES + SCORE_FILES + BOUND_FILES,
+    env = {
+        "LAYOUT_DIR": "rover_cell/layouts",
+        "VERSIONS_JSON": "rover_cell/versions.json",
+        "PLAN_DIR": "rover_cell/plans",
+        "SCORES_DIR": "rover_cell/scores",
+        "BOUND_DIR": "rover_cell/bound",
+    },
+    deps = [
+        ":layout",
+        ":scorecard",
+        "@googletest//:gtest_main",
+    ],
 )
 
 # The program itself: exit codes, the rows it prints, --json and --all.
@@ -906,11 +934,12 @@ cc_test(
     name = "score_layout_test",
     size = "small",
     srcs = ["score_layout_test.cc"],
-    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + SCORE_FILES + PHYSICS_FILES,
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + SCORE_FILES + PHYSICS_FILES + BOUND_FILES,
     env = LAYOUT_ENV | {
         "PLAN_DIR": "rover_cell/plans",
         "SCORES_DIR": "rover_cell/scores",
         "PHYSICS_DIR": "rover_cell/physics",
+        "BOUND_DIR": "rover_cell/bound",
     },
     deps = [
         ":scorecard",

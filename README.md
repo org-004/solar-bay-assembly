@@ -21,11 +21,20 @@ Three programs work here:
 
 ### The rover cell: two 20 ft platforms and a rover in the lane
 
+Seconds a module over the owner's mix: three bays back to back of 8 modules and three of 9, all the seconds over all 51 modules, (cycle time at 8 + cycle time at 9) / 17. One layout builds both: `rover_cell_v8` and its 8-module twin `rover_cell_v8_m8`.
+
+| Version | Seconds a module, mix | Bay of 8 modules | Bay of 9 modules | Worse type | Lower bound, mix |
+|---|---|---|---|---|---|
+| v34 | **54.53 s** (planned) | 55.79 s | 53.40 s | 8 modules, 55.79 s | 24.24 s |
+
 ![v34  2026-12-05  The rover cell, version 8: two rovers and approach and retreat legs at the speeds the arms and sensing allow; cycle 480.63 s per bay (planned), 5 arms](docs/evolution/v34.gif)
+
+The recording shows a bay of 9 modules (`rover_cell_v8`).
 
 | Version | Cycle time | One bay | Failures per bay | Arms | Part count | Placement error | Mass in transit | Gates |
 |---|---|---|---|---|---|---|---|---|
-| v34 | 480.63 s per bay (planned) | 484.19 s | 0.382 | 5 | 26 | none | 6260.0 kg | all 4 pass |
+| v34, 9 modules | 480.63 s per bay (planned) | 484.19 s | 0.382 | 5 | 26 | none | 6260.0 kg | all 4 pass |
+| v34, 8 modules | 446.32 s per bay (planned) | 449.87 s | 0.342 | 5 | 26 | none | 6260.0 kg | all 4 pass |
 
 [The rover cell: two 20 ft platforms and a rover in the lane: progress and versions](rover_cell/progress.md)
 

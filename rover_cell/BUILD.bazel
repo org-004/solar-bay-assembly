@@ -78,6 +78,8 @@ filegroup(
 # are one cell: the variant is the command's output, and the two differ only in
 # what the bay's count decides (stages' rails and modules, the pin arms' holes,
 # the per-part stops, the order of module sets, the rover's grips, their text).
+# Task 197: the chosen version in versions.json carries its pair, and every
+# registered 8-module type's files keep the sha256 recorded.
 py3_test(
     name = "bay_count_m8_test",
     size = "small",
@@ -85,6 +87,8 @@ py3_test(
     data = [
         "layouts/rover_cell_v8.json",
         "layouts/rover_cell_v8_m8.json",
+        "plans/rover_cell_v8_m8.json",
+        "versions.json",
     ],
     main = "bay_count/m8_test.py",
 )

@@ -13,7 +13,13 @@ Usage:
         [--commit HASH|this] [--competed-with vNN] [--direction ID]
         --recording PATH [--recording-source PATH --recorded-at HASH --shows TEXT]
                                   append a version for rover_cell/layouts/NAME.json, its plan
-                                  and its scorecard to rover_cell/versions.json
+                                  and its scorecard to rover_cell/versions.json; a chosen
+                                  rover-cell version also gets its 8-module type NAME_m8
+                                  ("m8"), and is refused without it, when a gate of
+                                  either fails or the two are not one cell (bay_types.py)
+  pages.py add-m8 ID [--root DIR]
+                                  give the chosen rover-cell version ID its 8-module type
+                                  by the same check (task 197: v34, chosen before the rule)
   pages.py rehash ID --why W [--commit HASH|this]
                                   record the sha256 that the layout and plan files
                                   version ID records have now, keeping the old ones and the reason
@@ -35,6 +41,9 @@ import os
 import subprocess
 import sys
 from xml.sax.saxutils import escape as xml_escape
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import bay_types  # noqa: E402  (tools/evolution/bay_types.py; -I leaves the script's directory out)
 
 BEGIN = "<!-- BEGIN results: written by tools/evolution/pages.py; do not edit -->"
 END = "<!-- END results -->"
@@ -73,6 +82,18 @@ def sha256_of(path):
         raise Error("cannot read %s: %s" % (path, e))
 
 
+def m8_of(v):
+    """A version's 8-module type as a version of its own for the tables, or None."""
+    m8 = v.get("m8")
+    if not m8:
+        return None
+    return {"id": v["id"] + "/m8", "layout": m8["layout"], "plan": m8["plan"], "scores": m8["scores"]}
+
+
+def layout_of(v):
+    return os.path.splitext(os.path.basename(v["layout"]["path"]))[0] if v.get("layout") else ""
+
+
 class Registry:
     def __init__(self, root):
         self.root = root
@@ -85,6 +106,8 @@ class Registry:
         for v in self.versions:
             if v.get("scores"):
                 self._cards[v["id"]] = load_json(os.path.join(root, v["scores"]))
+            if (v.get("m8") or {}).get("scores"):
+                self._cards[m8_of(v)["id"]] = load_json(os.path.join(root, v["m8"]["scores"]))
 
     def card(self, v):
         return self._cards.get(v["id"])
@@ -301,6 +324,11 @@ def measure_table(card):
             for f in card.get("figures", []):
                 rows.append(["not ranked", f["name"], fmt(f["name"], f.get("value")),
                              f.get("unit", "") or "-", "-", f.get("known", ""), f.get("basis", "")])
+    for m in (card.get("mix") or {}).get("measures", []):
+        # The mix of 8 and 9 module bays (layout/scorecard.md, "The mix").
+        rows.append(["mix" if m.get("rank") == "beside" else m.get("rank", ""), m["name"],
+                     "%.2f" % m["value"] if m.get("value") is not None else "none",
+                     "s per module", m.get("better", ""), m.get("known", ""), m.get("basis", "")])
     return table(["Rank", "Measure", "Value", "Unit", "Better", "How known", "Basis"], rows)
 
 
@@ -558,6 +586,27 @@ def chart_svg(reg, d):
 
 # ---------------------------------------------------------------- README
 
+def mix_lines(reg, v):
+    """The README's lead for a version whose card states the mix: seconds a module over
+    three bays of 8 and three of 9, each type's, the worse and the bound."""
+    card = reg.card(v) or {}
+    ms = {m["name"]: m.get("value") for m in (card.get("mix") or {}).get("measures", [])}
+    if ms.get("s_per_module") is None:
+        return []
+    s = lambda name: "none" if ms.get(name) is None else "%.2f s" % ms[name]
+    worse = "8" if (ms.get("s_per_module_m8") or 0) > (ms.get("s_per_module_m9") or 0) else "9"
+    m8 = m8_of(v)
+    head = ["Version", "Seconds a module, mix", "Bay of 8 modules", "Bay of 9 modules", "Worse type",
+            "Lower bound, mix"]
+    row = [v["id"], "**%s** (planned)" % s("s_per_module"), s("s_per_module_m8"), s("s_per_module_m9"),
+           "%s modules, %s" % (worse, s("s_per_module_worse")), s("s_per_module_bound")]
+    return (["Seconds a module over the owner's mix: three bays back to back of 8 modules and three of "
+             "9, all the seconds over all 51 modules, (cycle time at 8 + cycle time at 9) / 17. One "
+             "layout builds both: `%s` and its 8-module twin `%s`." % (
+                 layout_of(v), layout_of(m8) if m8 else card["mix"].get("layout_m8", "")), ""]
+            + table(head, [row]) + [""])
+
+
 def results_block(reg):
     L = []
     for d in reg.directions:
@@ -574,16 +623,24 @@ def results_block(reg):
             L += ["No version yet.", "", link, ""]
             continue
         card = reg.card(best)
+        L += mix_lines(reg, best)
         L += ["![%s](%s)" % (alt_text(reg, best), best["recording"]), ""]
+        m8 = m8_of(best)
+        if m8:
+            L += ["The recording shows a bay of 9 modules (`%s`)." % layout_of(best), ""]
         bay = of_bays(reg, [best])
-        row = [best["id"], cycle_cell(reg, best) + ("" if cycle_known(reg, best) == "none"
-               else " (%s)" % cycle_known(reg, best))] + ([one_bay(reg, best)] if bay else []) + [
-               plain(reg, best, "failures_per_bay"), plain(reg, best, "arms"), plain(reg, best, "part_count"),
-               known_cell(reg, best, "placement_mm"), cell(reg, best, "mass_in_transit_kg"),
-               gate_status(card) if card else "none"]
+        rows = []
+        for v, label in [(best, best["id"] + (", 9 modules" if m8 else ""))] + (
+                [(m8, best["id"] + ", 8 modules")] if m8 else []):
+            c = reg.card(v)
+            rows.append([label, cycle_cell(reg, v) + ("" if cycle_known(reg, v) == "none"
+                         else " (%s)" % cycle_known(reg, v))] + ([one_bay(reg, v)] if bay else []) + [
+                         plain(reg, v, "failures_per_bay"), plain(reg, v, "arms"), plain(reg, v, "part_count"),
+                         known_cell(reg, v, "placement_mm"), cell(reg, v, "mass_in_transit_kg"),
+                         gate_status(c) if c else "none"])
         L += table(["Version", "Cycle time"] + (["One bay"] if bay else []) + ["Failures per bay", "Arms",
                     "Part count", "Placement error",
-                    "Mass in transit", "Gates"], [row]) + ["", link, ""]
+                    "Mass in transit", "Gates"], rows) + ["", link, ""]
     return "\n".join(L)
 
 
@@ -670,6 +727,11 @@ def do_add(args, root):
     entry["layout"] = {"path": lpath, "sha256": lsha}
     entry["plan"] = {"path": ppath, "sha256": psha}
     entry["scores"] = spath
+    if args.status == "chosen" and direction == "rover-cell":
+        try:
+            entry["m8"] = bay_types.check(root, args.layout)
+        except ValueError as e:
+            raise Error("refused: %s" % e)
     if args.status == "chosen":
         for v in versions:
             if v["direction"] == direction and v["status"] == "chosen":
@@ -678,6 +740,32 @@ def do_add(args, root):
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
     print("added %s (%s) to rover_cell/versions.json" % (nid, direction))
+
+
+def do_add_m8(args, root):
+    path = os.path.join(root, "rover_cell", "versions.json")
+    data = load_json(path)
+    v = next((v for v in data["versions"] if v["id"] == args.id), None)
+    if v is None:
+        raise Error("no version %s" % args.id)
+    if v.get("direction") != "rover-cell" or v.get("status") != "chosen":
+        raise Error("%s is not the chosen rover-cell version" % args.id)
+    if v.get("m8"):
+        raise Error("%s already carries its 8-module type" % args.id)
+    try:
+        m8 = bay_types.check(root, layout_of(v))
+    except ValueError as e:
+        raise Error("refused: %s" % e)
+    out = {}
+    for key, val in v.items():
+        out[key] = val
+        if key == "scores":
+            out["m8"] = m8
+    v.clear()
+    v.update(out)
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+    print("gave %s its 8-module type %s in rover_cell/versions.json" % (args.id, m8["layout"]["path"]))
 
 
 def do_rehash(args, root):
@@ -710,7 +798,7 @@ def do_rehash(args, root):
 
 def main(argv):
     p = argparse.ArgumentParser(description="pages from the version registry", add_help=True)
-    p.add_argument("command", nargs="?", help="write, check, caption, add or rehash")
+    p.add_argument("command", nargs="?", help="write, check, caption, add, add-m8 or rehash")
     p.add_argument("id", nargs="?", help="version id (caption, rehash)")
     p.add_argument("--check", action="store_true")
     p.add_argument("--root", default=repo_root())
@@ -737,6 +825,11 @@ def main(argv):
             if args.recording_source and not (args.recorded_at and args.shows):
                 raise Error("--recording-source needs --recorded-at and --shows")
             do_add(args, root)
+            return 0
+        if cmd == "add-m8":
+            if not args.id:
+                raise Error("add-m8 needs a version id")
+            do_add_m8(args, root)
             return 0
         if cmd == "rehash":
             if not args.id or not args.why:

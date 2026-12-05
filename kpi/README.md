@@ -9,7 +9,7 @@ numbers.
 | File | What |
 |---|---|
 | `kpis.json` | The manifest: every KPI, its series, its command and the paths that move it. |
-| `rover_cell.py` | rover-cell: `cycle_s` (series `chosen` and `bound`) and `failures_per_bay`. |
+| `rover_cell.py` | rover-cell: `s_per_module` (series `mix`, `m8`, `m9`, `bound`) and `failures_per_bay` (`mix`, `m8`, `m9`). |
 | `layout_gen.py` | layout-gen: benchmark `/0`'s `public_valid`, `public_par2_s`, `held_out_valid`. |
 | `rover_cell_test.py`, `testdata/` | `//kpi:rover_cell_test`: `rover_cell.py` on the current tree and on fixtures, every line against the interface and the manifest. |
 
@@ -17,14 +17,16 @@ numbers.
 
 | Program | id | Unit | Better | What |
 |---|---|---|---|---|
-| rover-cell | `cycle_s` | s | lower | The chosen rover-cell layout's `cycle_s` from its scores file (`chosen`), and the lower bound for that layout (`bound`, dashed) computed by `rover_cell/bound`'s `cycle_bound` from `rover_cell/bound/<layout>.json`. |
-| rover-cell | `failures_per_bay` | 1 | lower | The chosen layout's `failures_per_bay` from its scores file (modelled; ranks layouts, predicts nothing). |
+| rover-cell | `s_per_module` | s | lower | Seconds a module of the chosen version over the owner's mix (2026-12-04): three bays back to back of 8 modules and three of 9, all the seconds over all 51 modules, (`cycle_s` at 8 + `cycle_s` at 9) / 17 (`mix`); each type's `cycle_s` / modules (`m8`, `m9`); and the lower bound for the mix, (bound at 8 + bound at 9) / 17 (`bound`, dashed), each computed by `rover_cell/bound`'s `cycle_bound` from `rover_cell/bound/<layout>.json`. Replaced `cycle_s` (series `chosen`, `bound`) at task 197. |
+| rover-cell | `failures_per_bay` | 1 | lower | Each type's `failures_per_bay` from its scores file (`m8`, `m9`) and their mean over the mix (`mix`); modelled, ranks layouts, predicts nothing. Series `chosen` (the 9-module layout's) before task 197. |
 | layout-gen | `public_valid` | of 30 | higher | Public sets of `/0` the constructive generator answers validly (18 at `f6aac53`). |
 | layout-gen | `public_par2_s` | s | lower | PAR-2 wall seconds over the public sets (an invalid set counts 2,400 s). |
 | layout-gen | `held_out_valid` | of 10 | higher | Held-out sets valid; the seed is the first 8 hex digits of the commit's hash as an integer. |
 
-- **The chosen layout** is the newest version of direction `rover-cell` with status `chosen` in
-  `rover_cell/versions.json` (as `ChosenLayout` reads it). A commit with none (before v27, e.g.
+- **The chosen version** is the newest version of direction `rover-cell` with status `chosen` in
+  `rover_cell/versions.json` (as `ChosenLayout` reads it). Its `layout` and `scores` are its bay
+  of 9 modules; its `m8` (task 197) names the 8-module twin's layout, plan and scores. A version
+  without `m8` (every one before task 197) prints `m9` alone: no `mix` and no `bound`. A commit with none (before v27, e.g.
   `4109cd5`, where v26 is a candidate) prints nothing.
 - **The bound**: the bound files hold the bound's inputs, not its value, so `rover_cell.py`
   builds `//rover_cell/bound:cycle_bound` in TREE with Bazel and reads its `bound_s` line
@@ -50,7 +52,7 @@ From the root of a checkout of the newest `main`, with TREE a checkout of the co
 ```
 git worktree add --detach /tmp/tree 5c2f372
 python3 kpi/rover_cell.py /tmp/tree                 # every rover-cell KPI
-python3 kpi/rover_cell.py --kpi cycle_s /tmp/tree   # as kpis.json runs it
+python3 kpi/rover_cell.py --kpi s_per_module /tmp/tree   # as kpis.json runs it
 python3 kpi/layout_gen.py --sets anchors .          # a trial; without --sets, the full run
 bazel test --config=opt --config=agent //kpi:rover_cell_test
 ```
