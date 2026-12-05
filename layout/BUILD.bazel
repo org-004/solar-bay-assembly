@@ -97,6 +97,8 @@ ONE_POSTURE_LAYOUTS = [
     "rover_cell_v10",
     "rover_cell_v11",
     "rover_cell_v11_m8",
+    "rover_cell_v12",
+    "rover_cell_v12_m8",
 ]
 
 # Run 177: the reports a push's tests read are v1 to v7's (run 173: v6 and
@@ -445,6 +447,7 @@ LAYOUT_CHECK_TEST = dict(
         ":check_report_rover_cell_v8",
         ":check_report_rover_cell_v8_ta",
         ":check_report_rover_cell_v11",
+        ":check_report_rover_cell_v12",
     ],
     env = LAYOUT_ENV | CHECK_REPORT_ENV,
     deps = [
@@ -543,6 +546,7 @@ cc_test(
         ":check_report_rover_cell_v8",
         ":check_report_rover_cell_v8_ta",
         ":check_report_rover_cell_v11",
+        ":check_report_rover_cell_v12",
     ],
     env = LAYOUT_ENV | CHECK_REPORT_ENV | {"PLAN_DIR": "rover_cell/plans"},
     deps = [
@@ -939,6 +943,7 @@ PLAN_REPLAY_TEST = dict(
         ":check_report_rover_cell_v8",
         ":check_report_rover_cell_v8_ta",
         ":check_report_rover_cell_v11",
+        ":check_report_rover_cell_v12",
         ":check_report_rover_cell_v9",
         ":check_report_rover_cell_v9_two",
         ":check_report_rover_cell_v10",
@@ -1084,7 +1089,8 @@ cc_test_of(
 # its file (about 295 s on CI at 1.84x), so the size is large again, 900 s.
 #   bazel test --config=opt //layout:plan_replay_staged_test
 # Run 177: the schedule's four pieces are verified for the chosen layout on
-# every push (task 209: rover_cell_v11 and its m8; run 192: rover_cell_v8_ta; run 173: v6_two,
+# every push (task 223: rover_cell_v12 and its m8; v11 and its m8 go weekly; run 192:
+# rover_cell_v8_ta; run 173: v6_two,
 # whose second rover the verifier's rules between bays read), and for v2 to v10 in the
 # weekly plan_replay_staged_weekly_test, which also reads the weekly-only
 # layouts' report files (EveryOnePostureLayoutHasItsFile; a push's target
@@ -1106,7 +1112,7 @@ PLAN_REPLAY_STAGED_TEST = dict(
 
 PLAN_REPLAY_STAGED_WEEKLY = ":".join([
     "Pieces/Schedule.PassesTheVerifier/RoverCell%s_*" % v
-    for v in ["V2", "V3", "V4", "V5", "V6", "V7", "V8", "V8M8", "V9", "V9Two", "V10"]
+    for v in ["V2", "V3", "V4", "V5", "V6", "V7", "V8", "V8M8", "V9", "V9Two", "V10", "V11", "V11M8"]
 ] + ["CheckReportFile.EveryOnePostureLayoutHasItsFile"])
 
 cc_test_of(
@@ -1114,7 +1120,7 @@ cc_test_of(
     tags = TAKES_2_CPUS,
     args = ["--gtest_filter=-" + ":".join([
         "Pieces/Schedule.PassesTheVerifier/RoverCell%s_*" % v
-        for v in ["V2", "V3", "V4", "V5", "V6", "V7", "V8", "V8M8", "V9", "V9Two", "V10"]
+        for v in ["V2", "V3", "V4", "V5", "V6", "V7", "V8", "V8M8", "V9", "V9Two", "V10", "V11", "V11M8"]
     ])],
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + CHECK_REPORT_FILES,
     env = LAYOUT_ENV | CHECK_REPORT_ENV | {

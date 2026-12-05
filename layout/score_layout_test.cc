@@ -52,10 +52,11 @@ std::string RowOf(const std::string& out, const std::string& name) {
 }
 
 TEST(ScoreLayout, PrintsEveryMeasureAndGateOfTheChosenLayout) {
-  // Since task 220 the chosen layout fails the motor torque gate on its pin
-  // arms (every arm gated, at physics-safe limits): exit 1, the one FAIL.
-  const Result run = Score({"rover_cell_v11"});
-  EXPECT_EQ(run.exit_code, 1) << run.out;
+  // The chosen layout since task 223 (v40, a correction of v39): every arm's
+  // moves timed within its torque, so every gate passes, the torque gate on
+  // every arm at its physics-safe limit (task 220).
+  const Result run = Score({"rover_cell_v12"});
+  EXPECT_EQ(run.exit_code, 0) << run.out;
   for (const char* name :
        {"cycle_s", "failures_per_bay", "physics_share", "part_count", "arms",
         "driven_axes", "placement_mm", "mass_in_transit_kg", "input_tolerance",
@@ -69,23 +70,21 @@ TEST(ScoreLayout, PrintsEveryMeasureAndGateOfTheChosenLayout) {
   for (const char* name :
        {"check_rows_failed", "least_clearance_m", "mass_in_transit_kg", "motor_torque_ratio"}) {
     EXPECT_NE(run.out.find(std::string("\n") + name), std::string::npos) << name;
+    EXPECT_EQ(LineFrom(run.out, name).find("FAIL"), std::string::npos) << name;
   }
   EXPECT_NE(run.out.find(" pass "), std::string::npos);
-  for (const char* gate : {"check_rows_failed", "least_clearance_m", "mass_in_transit_kg"}) {
-    EXPECT_EQ(LineFrom(run.out, gate).find("FAIL"), std::string::npos) << gate;
-  }
   // The torque gate names the arm, joint, step, ratio and limit, every arm
   // gated, and the limits' basis.
   const std::string torque = LineFrom(run.out, "motor_torque_ratio");
-  for (const char* part : {"FAIL", "pin_arm_b j2, step ", "1.4499 against its limit 0.87",
-                           "every arm gated", "KR 210 0.92", "KR 20 0.87", "KR 10 0.86"}) {
+  for (const char* part : {" pass", " j", ", step ", "against its limit", "every arm gated",
+                           "KR 210 0.92", "KR 20 0.87", "KR 10 0.86"}) {
     EXPECT_NE(torque.find(part), std::string::npos) << part << " in " << torque;
   }
   EXPECT_EQ(run.out.find("not gated"), std::string::npos) << run.out;
   // So does the twin's, on the card of the 9-module layout.
-  EXPECT_NE(run.out.find("the twin's motor_torque_ratio (its card): 1.4499 <= 0.87 FAIL"),
-            std::string::npos)
-      << run.out;
+  const std::string twin = LineFrom(run.out, "the twin's motor_torque_ratio (its card): ");
+  EXPECT_NE(twin.find(" pass"), std::string::npos) << run.out;
+  EXPECT_EQ(twin.find("FAIL"), std::string::npos) << run.out;
 }
 
 TEST(ScoreLayout, ATorqueInfeasibleVersionFails) {
@@ -107,11 +106,16 @@ TEST(ScoreLayout, NoPlanNoScorecard) {
 TEST(ScoreLayout, AllListsEveryScoredLayout) {
   const Result run = Score({"--all"});
   // v1 to v4 (and v4's twin) fail the motor torque gate (task 199), and
-  // since task 220 every version does, on its pin and bolt arms.
+  // since task 220 every version before v40 (rover_cell_v12, task 223) does,
+  // on its pin and bolt arms.
   EXPECT_EQ(run.exit_code, 1) << run.out;
   for (const char* name : {"rover_cell_v4", "rover_cell_v11", "rover_cell_v11_m8"}) {
     EXPECT_NE(RowOf(run.out, name).find("FAIL: motor_torque_ratio"), std::string::npos)
         << name << " in\n" << run.out;
+  }
+  for (const char* name : {"rover_cell_v12", "rover_cell_v12_m8"}) {
+    EXPECT_FALSE(RowOf(run.out, name).empty()) << name << " in\n" << run.out;
+    EXPECT_EQ(RowOf(run.out, name).find("FAIL"), std::string::npos) << name << " in\n" << run.out;
   }
   for (const char* name : {"rover_cell_v1", "rover_cell_v2", "rover_cell_v3", "rover_cell_v4"}) {
     EXPECT_FALSE(RowOf(run.out, name).empty()) << name << " in\n" << run.out;

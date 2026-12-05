@@ -1,11 +1,13 @@
-// torque_moves: what each move of a layout's KR 210s asks of its motors, by
+// torque_moves: what each move of a layout's arms asks of its motors, by
 // inverse dynamics (layout/layout_torque.h: mj_inverse along the timed move,
 // the held part rigid), at the committed plan's timing and at full speed
-// (run 187).
+// (run 187; the KR 20 and KR 10 arms since task 223).
 //
 //   bazel run --config=opt //layout:torque_moves -- <name> [--bay N] [--limit L] [--plan PATH]
 //
-// For every segment of bay N (default 0) of every KR 210 on a track: the
+// For every segment of bay N (default 0) of every arm on a track whose model
+// has motor torque limits (KR 210, KR 20, KR 10; an arm without is named and
+// skipped): the
 // peak |force| over the motor's limit of joints 1 to 6 and the track,
 //   - "plan": as the plan times it (the arm's speed_scale and the move's own);
 //   - "full": a move timed at the datasheet's speeds (speed scale 1), and its
@@ -120,16 +122,17 @@ int main(int argc, char** argv) {
               name.c_str(), plan_path.c_str(), bay);
   int faults = 0;
   for (const ArmUse& arm : layout->arms) {
-    if (arm.model != "kr210_r2700_2" || !arm.track) continue;
+    if (!arm.track) continue;
     std::unique_ptr<ArmDynamics> dynamics = ArmDynamics::Create(*layout, paths, arm.name, &error);
     if (!dynamics) {
-      std::fprintf(stderr, "torque_moves: %s: %s\n", arm.name.c_str(), error.c_str());
-      return 1;
+      std::printf("\n%s (%s): skipped, no torque model: %s\n", arm.name.c_str(),
+                  arm.model.c_str(), error.c_str());
+      continue;
     }
     const ArmMotion motion = MotionOf(*scene, scene->ArmIndex(arm.name), plan->figures);
     const ArmMotion full = ScaledMotion(motion, 1.0 / arm.speed_scale);
-    std::printf("\n%s (speed_scale %.2f, move_torque_limit %.2f)\n", arm.name.c_str(),
-                arm.speed_scale, arm.move_torque_limit);
+    std::printf("\n%s %s (speed_scale %.2f, move_torque_limit %.2f)\n", arm.name.c_str(),
+                arm.model.c_str(), arm.speed_scale, arm.move_torque_limit);
     std::printf("%5s %-8s %-28s %-7s %5s %8s |%s |%8s%s |%s\n", "step", "kind", "from -> to",
                 "held", "scale", "plan_s", "  plan: j1    j2    j3    j4    j5    j6    tr   worst",
                 "full_s", "  full: j1    j2    j3    j4    j5    j6    tr   worst",
