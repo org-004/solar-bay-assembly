@@ -311,6 +311,12 @@ card's `torque` block holds each arm's worst ratio with its joint, step, bay and
   bolt arm 1.1948 j3 against 0.86), its twin the same 1.4499 (step 277). Before task 220 (KR 210s
   only, limit 1.0): v39 0.9000, twin 0.8999; v1 to v4 failed (1.42 to 1.51), v5 to v10 passed
   (0.83 to 0.96).
+- **The correction (task 223, 2026-12-05).** v40 `rover_cell_v12` is v39 with the KR 20 pin
+  arms' and the KR 10 bolt arm's moves and legs timed from their own torque
+  (`move_torque_limit` 0.86 and 0.85, one hundredth under the gate): it passes at 0.8597, the
+  least margin pin_arm_a j2 against 0.87 (pin_arm_b 0.8594; the bolt arm 0.8414 against 0.86;
+  module_arm_a 0.9000 against 0.92); its twin at 0.8598. The mix rose 50.46 -> 52.05 s a module: v39's
+  figure was not achievable within the motors, and v40 is its correction.
 
 ## The rule of the part count
 
