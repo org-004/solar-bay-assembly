@@ -45,8 +45,8 @@
 #include "layout/layout.h"
 #include "layout/layout_check.h"
 #include "layout/layout_model.h"
-#include "layout/layout_plan.h"
 #include "layout/layout_report_file.h"
+#include "layout/layout_sha256.h"
 
 namespace {
 

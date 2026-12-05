@@ -283,8 +283,39 @@ cc_binary(
         ":layout",
         ":layout_check",
         ":layout_model",
+        ":layout_report",
+    ],
+)
+
+# check_layout, and with it every check_report_* action, does not depend on the
+# planner (run 207): an edit to :layout_plan then leaves the checker's binary, and
+# so every report, as it was. These two queries are read by check_layout_deps_test:
+# the first must be empty, the second (a path that must exist) must not be.
+#   bazel test --config=agent //layout:check_layout_deps_test
+genquery(
+    name = "check_layout_reaches_plan",
+    expression = "somepath(//layout:check_layout, //layout:layout_plan)",
+    scope = [
+        ":check_layout",
         ":layout_plan",
     ],
+)
+
+genquery(
+    name = "check_layout_reaches_check",
+    expression = "somepath(//layout:check_layout, //layout:layout_check)",
+    scope = [":check_layout"],
+)
+
+cc_test(
+    name = "check_layout_deps_test",
+    size = "small",
+    srcs = ["check_layout_deps_test.cc"],
+    data = [
+        ":check_layout_reaches_check",
+        ":check_layout_reaches_plan",
+    ],
+    deps = ["@googletest//:gtest_main"],
 )
 
 # The reference layout passes; a copy broken in memory fails each check.
@@ -474,6 +505,32 @@ cc_test(
     ],
 )
 
+# A checker's report as a file and the SHA-256 of a layout's file
+# (layout/layout_report_file.h, layout/layout_sha256.h). Apart from :layout_plan
+# since run 207: check_layout, and with it every check_report_* action, depends on
+# this and not on the planner, so an edit to the planner makes no report again.
+# tools/check.sh fails if check_layout reaches :layout_plan.
+cc_library(
+    name = "layout_report",
+    srcs = [
+        "layout_report_file.cc",
+        "layout_sha256.cc",
+    ],
+    hdrs = [
+        "layout_report_file.h",
+        "layout_sha256.h",
+    ],
+    visibility = [
+        "//physics:__pkg__",
+    ],
+    deps = [
+        ":layout",
+        ":layout_check",
+        ":layout_model",
+        "@nlohmann_json//:json",
+    ],
+)
+
 # One whole bay of a layout as planned motion (layout/layout_plan.h): every move
 # planned, all arms on one clock, the plan as a file under rover_cell/plans/, and the
 # test that replays the committed plan of the chosen layout without planning.
@@ -492,7 +549,6 @@ cc_library(
         "layout_plan_stages.cc",
         "layout_plan_tries.cc",
         "layout_replay.cc",
-        "layout_report_file.cc",
         "layout_torque.cc",
     ],
     hdrs = [
@@ -503,7 +559,6 @@ cc_library(
         "layout_plan_data.h",
         "layout_plan_stages.h",
         "layout_plan_tries.h",
-        "layout_report_file.h",
         "layout_torque.h",
     ],
     deps = [
@@ -512,6 +567,7 @@ cc_library(
         ":layout",
         ":layout_check",
         ":layout_model",
+        ":layout_report",
         "//core:mj_handles",
         "//arm:path_timing",
         "//core:portable_random",
