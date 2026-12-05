@@ -298,11 +298,16 @@ TEST(Scorecard, TheChosenLayoutsCard) {
   EXPECT_FALSE(value("placement_mm").has_value());
   EXPECT_FALSE(value("input_tolerance").has_value());
   EXPECT_FALSE(value("plan_s").has_value());
-  ASSERT_EQ(card->gates.size(), 3u);
+  // v4 was chosen on 2026-12-03 although its KR 210s asked up to 1.42 and
+  // 1.29 of a joint motor's limit (run 154): since task 199 the motor torque
+  // gate fails it, and only it.
+  ASSERT_EQ(card->gates.size(), 4u);
   for (const Gate& g : card->gates) {
-    EXPECT_TRUE(g.pass) << g.name << ": " << g.basis;
+    EXPECT_EQ(g.pass, g.name != kTorqueGateName) << g.name << ": " << g.basis;
   }
-  EXPECT_TRUE(card->pass);
+  EXPECT_EQ(card->gates.back().name, kTorqueGateName);
+  EXPECT_NEAR(card->gates.back().figure, 1.42, 0.01);
+  EXPECT_FALSE(card->pass);
   const std::optional<double> mass = value("mass_in_transit_kg");
   ASSERT_TRUE(mass.has_value());
   // Within the gate's limit, the owner's for one container (30,000 lb), and

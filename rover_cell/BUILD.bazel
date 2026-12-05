@@ -28,7 +28,11 @@ cc_test(
 
 # The rover cell's data. The registry of versions names its layouts, plans and
 # scorecards by these paths, relative to the repository's root.
-exports_files(["versions.json"] + glob(["layouts/*.json"]))
+exports_files([
+    "versions.json",
+    "bay_count/make_m8.py",
+    "bay_count/m8_test.py",
+] + glob(["layouts/*.json"]))
 
 filegroup(
     name = "layout_files",
