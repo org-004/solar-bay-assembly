@@ -18,6 +18,9 @@
 // every limit, and their times bounded to what task 178 reached.
 // Task 181: the 8-module bay at hold_2/hold_6, its figures against run 176's
 // and its baseline on 150, 300 and 500 kN/m within every limit.
+// Task 184: run 179's faster masts (0.40 m/s, 2 m/s^2) with P7's braking
+// kFastLowerAccel: both bays' baselines and draws 0 to 2 of the 9-module bay
+// on 300 kN/m within every limit, and faster than at run 158's masts.
 #include <gtest/gtest.h>
 
 #include <algorithm>
@@ -45,6 +48,10 @@ constexpr int kTestDraws = 3;
 constexpr double kDrawsMedianBound = 8.05;
 // Task 181: the 8-module bay's baseline at 150, 300 and 500 kN/m (s; this run: 6.603, 6.146, 6.108).
 constexpr double kBaselineBound8[3] = {6.70, 6.25, 6.20};
+// Task 184: at 0.40 m/s and 2 m/s^2 on 300 kN/m, the baselines of the 9- and
+// 8-module bays and the draws' median (s; this run: FILL).
+constexpr double kFastBaselineBound[2] = {6.45, 5.90};
+constexpr double kFastDrawsMedianBound = 9.99;
 
 TEST(JointCapture, BareAndLeadInAgreeWithTheGeometry) {
   for (double w : {0.0, 0.003}) {
@@ -240,6 +247,42 @@ TEST(EightModuleBay, WithinItsLimitsOnEveryTyre) {
     EXPECT_EQ(p.peak_catch_n, 0.0) << what;
     EXPECT_GT(p.tip_clear_mm, 0.0) << what;
   }
+}
+
+TEST(FastMasts, WithinItsLimitsOn300kNm) {
+  RunSettings fast;
+  fast.mast_speed = kFastMastSpeed;
+  fast.mast_accel = kFastMastAccel;
+  fast.lower_accel = kFastLowerAccel;
+  RunSettings fast8 = fast;
+  fast8.model.bay = EightModuleBay();
+  fast8.shaper_modes = ShaperModesFor(fast8.model.tyre_stiffness, fast8.model.bay);
+  std::vector<Placement> base(2), draws(kTestDraws);
+  std::vector<std::thread> pool;
+  pool.emplace_back([&] { base[0] = RunPlacement(Draw{}, fast); });
+  pool.emplace_back([&] { base[1] = RunPlacement(Draw{}, fast8); });
+  for (int i = 0; i < kTestDraws; ++i)
+    pool.emplace_back([&, i] { draws[i] = RunPlacement(SampleDraw(1, i), fast); });
+  for (auto& t : pool) t.join();
+  for (int b = 0; b < 2; ++b) {
+    const Placement& p = base[b];
+    const std::string what = std::string(b == 0 ? "9" : "8") + "-module bay, fast masts, zero errors at 300 kN/m";
+    ExpectWithinLimits(p, what);
+    EXPECT_NEAR(p.phase_s[8], PlacementController::ReleaseSeconds(kFastMastSpeed, kFastMastAccel), 1e-9) << what;
+    EXPECT_LT(p.phase_s[8], PlacementController::ReleaseSeconds()) << what;
+    EXPECT_LT(p.seconds, kFastBaselineBound[b]) << what;
+    EXPECT_TRUE(p.latch_engaged) << what;
+    EXPECT_TRUE(p.latch_held) << what;
+    EXPECT_EQ(p.peak_catch_n, 0.0) << what;
+    EXPECT_GT(p.tip_clear_mm, 0.0) << what;
+  }
+  std::vector<double> seconds;
+  for (int i = 0; i < kTestDraws; ++i) {
+    ExpectWithinLimits(draws[i], "fast masts, draw " + std::to_string(i) + " at 300 kN/m");
+    seconds.push_back(draws[i].seconds);
+  }
+  std::sort(seconds.begin(), seconds.end());
+  EXPECT_LT(seconds[kTestDraws / 2], kFastDrawsMedianBound);
 }
 
 }  // namespace

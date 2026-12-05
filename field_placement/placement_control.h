@@ -230,6 +230,9 @@ struct ControlSettings {
   // Task 181: the bay held (its end face, far point and overhang's slope in
   // the frame of the masts' midpoint, its masses for the servos' feedforward).
   BayFigures bay = NineModuleBay();
+  // Task 184: the masts' speed (m/s) and acceleration (m/s^2) at the cradle;
+  // run 158's 0.20 and 1 by default, run 179's LL30 reeved 2:1 0.40 and 2.
+  double mast_speed = kMastSpeed, mast_accel = kMastAccel;
   bool shaped = true;
   bool stabilised = false;  // the inclinometer in every phase (run 108's R5; not the default)
   // P6's speeds, m/s (ours): through the lead-in, along the neck, onto the shoulder.
@@ -256,7 +259,9 @@ struct ControlSettings {
   double admittance_scale = 0.75;
   // P7's turn slows at lower_accel of the acceleration limits (ours; run 108
   // 0.5, run 117 0.4: with the shorter shaper, 0.5 took Z7 to 3,080 N in one
-  // of 200 draws, 0.4 to 2,732 N).
+  // of 200 draws, 0.4 to 2,732 N). Task 184: lower_accel is the masts'
+  // braking in m/s^2 (the scale lower_accel / mast_accel on every actuator's
+  // limit), the same as before at the masts' 1 m/s^2.
   double lower_accel = 0.4;
   double clearance = 0.001;
   double lead_in = 0.003;
@@ -323,7 +328,8 @@ class PlacementController {
   }
   // Task 146: P9, the clamp's opening and the masts' drop clear of the tube
   // after the release instant (s).
-  static double ReleaseSeconds();
+  // Task 184: at the masts' speed and acceleration (run 158's by default).
+  static double ReleaseSeconds(double mast_speed = kMastSpeed, double mast_accel = kMastAccel);
   // Seconds per phase P1..P9 (P8 and P9 are 0: see the header).
   const std::array<double, kPhases>& phase_seconds() const { return seconds_; }
   // R7 (task 146): each phase's moves at the actuators' full limits,
