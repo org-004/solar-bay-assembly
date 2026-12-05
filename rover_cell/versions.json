@@ -207,7 +207,7 @@
       "commit": "this",
       "title": "The rover cell, version 8 with each module taken ahead of its rails' bolts",
       "direction": "rover-cell",
-      "status": "chosen",
+      "status": "superseded",
       "changed": "v8 (v34) with order.modules_start take_ahead: module_arm_a takes each module without waiting for a bolt, holds it where the take's retreat left it above the pallet (about 100 s a bay in five waits) and sets it once the strap bolts of its two rails are driven. cycle_s 480.63 -> 456.17 s at 9 modules, 446.32 -> 419.77 s at 8 (seed 1); 54.53 -> 51.53 s a module over the mix. Run 188's swage split does not help on v8's order (495.12 alone, 470.66 with take ahead).",
       "why": "Run 188 found that only the set needs the rails' bolts, not the take: the module arm waited for the bolt arm before every take. The planner, verifier and critical path now hold the take_ahead rule; it is worth 24.46 s a bay at 9 modules and 26.55 s at 8 on the chosen two-rover form.",
       "recording": "docs/evolution/v35.gif",
@@ -294,6 +294,37 @@
         "sha256": "7f033f49caf79d75c34cfa39b2a4d5bc9d28724b9187092b66cac2f5209bca0e"
       },
       "scores": "rover_cell/scores/rover_cell_v10.json"
+    },
+    {
+      "id": "v39",
+      "date": "2026-12-05",
+      "commit": "this",
+      "title": "v35 with each KR 210 move timed from its own torque",
+      "direction": "rover-cell",
+      "status": "chosen",
+      "changed": "rover_cell_v8_ta (v35) with move_torque_limit 0.90 on module_arm and module_arm_a in place of speed_scale 0.80 / 0.75 (run 187's mechanism): each move and leg of the two KR 210s at the largest speed scale at which inverse dynamics ask at most 0.90 of every motor; its 8-module twin rover_cell_v11_m8 from make_m8.py. Nothing else changed.",
+      "why": "One speed scale per arm was set by its worst move; timing each move from its own torque takes cycle_s 456.17 -> 451.72 s at 9 modules and 419.77 -> 406.10 s at 8 (seed 1; seed 2 447.05 / 404.92), the mix 51.53 -> 50.46 s a module. Physics bay 0: peak motor ratio 0.964 (module_arm_a j1) of the counted steps, all gates pass.",
+      "recording": "docs/evolution/v39.gif",
+      "layout": {
+        "path": "rover_cell/layouts/rover_cell_v11.json",
+        "sha256": "19ed96f32716169abb80b1a1d4caf6c92fe2fcf143d8e23b3f223dc65806b607"
+      },
+      "plan": {
+        "path": "rover_cell/plans/rover_cell_v11.json",
+        "sha256": "1a92f0690acd37d12e2e3f70d03e38bd6a5e85b75cb3737151c9b0a4299c6420"
+      },
+      "scores": "rover_cell/scores/rover_cell_v11.json",
+      "m8": {
+        "layout": {
+          "path": "rover_cell/layouts/rover_cell_v11_m8.json",
+          "sha256": "aeb5127cef9dcf619bc3f484e99b00a86eeeb2fed5bf066cde4c43533f9f566b"
+        },
+        "plan": {
+          "path": "rover_cell/plans/rover_cell_v11_m8.json",
+          "sha256": "19698d5b0785052c7e2a0f35e33599ea3ea20e2d3eda861e6792126c9fd47d97"
+        },
+        "scores": "rover_cell/scores/rover_cell_v11_m8.json"
+      }
     }
   ]
 }
