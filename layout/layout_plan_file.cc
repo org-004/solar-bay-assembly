@@ -1,7 +1,7 @@
 // The plan as a file (layout/layout_plan.h): PlanToJson, PlanFromJson and the
 // SHA-256 of a layout's file that a plan names.
 
-#include "layout/layout_plan.h"
+#include "layout/layout_plan_data.h"
 
 #include <cstdarg>
 #include <cstdint>
