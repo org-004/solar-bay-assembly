@@ -68,9 +68,9 @@ stage 3 +17.0 s valid, −1.2 s invalid). So "the best split per stage combined"
 | layout | seed | cycle_s 9 | cycle_s 8 | mix s/module | bay-0 stages 1/2/3 at 9 (s) |
 |---|---:|---:|---:|---:|---|
 | v35 `rover_cell_v8_ta` / `_m8` | 1 | 456.17 | 419.77 | 51.53 | 153.8/134.2/143.0 |
-| v35 `rover_cell_v8_ta` / `_m8` | 2 | SEED2_9 | SEED2_8 | SEED2_MIX | SEED2_STAGES |
+| v35 `rover_cell_v8_ta` / `_m8` | 2 | 453.93 | 419.13 | 51.36 | 154.7/134.4/141.8 |
 
-Re-planned here at `REPLAN_HEAD`; seed 1 reproduces the committed plans' cycle_s.
+Re-planned here at `6bfb481`: seed 1 is byte-identical to the committed `rover_cell/plans/rover_cell_v8_ta.json` and `rover_cell/plans/rover_cell_v8_ta_m8.json`; seed 2 repeats 206/208 (mix 51.36). Seed 2 moves bay 0's stage 3 by −1.2 s on v35 itself (141.8 s), the same as candidate 7's stage-3 figure: inside seed noise.
 
 ## The winning split
 
@@ -101,4 +101,4 @@ python3 -B docs/rover-cell-holes/screen.py P.json
 ```
 
 Two checkers or planners at a time, `taskset` 2 cores each: a full check 3-4 min, a one-bay
-plan 250-480 s, a three-bay plan PLAN3_S s.
+plan 250-480 s, a three-bay plan 542-655 s.
