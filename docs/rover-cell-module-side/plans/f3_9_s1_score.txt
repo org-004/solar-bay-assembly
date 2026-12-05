@@ -1,0 +1,125 @@
+rover_cell/scores/rover_cell_v11_ms_r47_o6_rkm_pside.json is missing or stale; computed afresh (write it with --write)
+# scorecard of rover_cell_v11_ms_r47_o6_rkm_pside: layout sha256 9377b5e4f53b, plan sha256 3ed92b8a91c1
+rank  name                value       unit  better  known     basis
+P0    cycle_s             409.608999  s     lower   planned   the committed plan's 3 bays back to back: (end of bay 2's bay_out - start of bay 0's tube_in) / 3; kinematic, on assumed speeds and process times
+P0    failures_per_bay    0.3823      1     lower   modelled  count of operations by kind x rates of scores/rates.json; 100% of it on rates of basis ours
+P0    physics_share       0           1     higher  counted   no committed, repeatable run in physics of this layout's arms and parts
+P1    part_count          26          1     lower   counted   pieces of equipment by the rule of layout/scorecard.md
+P1    arms                5           1     lower   counted   arms of the layout
+P1    driven_axes         43          1     lower   counted   arm joints, tracks, driven tools and grips by the rule of layout/scorecard.md
+P1    placement_mm        none        mm    lower   none      nothing is held or sensed in this cell; the stand-in cell's figure is another cell's
+P2    mass_in_transit_kg  6260        kg    lower   counted   the transport row's parts less infed parts (owner's definition)
+P2    input_tolerance     none        mm    higher  none      nothing is sensed in this cell, so no error of the infed parts is measured or corrected
+P2    plan_s              none        s     lower   none      the committed plan does not hold the time plan_layout took
+
+# beside cycle_s, not ranked
+figure      value       unit  known    basis
+one_bay_s   416.964254  s     planned  bay 0 of the committed plan alone, from the start of its tube_in to the end of its bay_out
+interval_s  404.356665  s     planned  from the end of bay 1's bay_out to the end of bay 2's
+
+# seconds a module over the mix of 8 and 9 module bays (rover_cell_v11_ms_r47_o6_rkm_pside_m8 at 8)
+s_per_module        45.513831  three bays of 8 modules and three of 9 back to back, all the seconds over all 51 modules: (cycle_s at 8 + cycle_s at 9) / 17; cycle_s at 9 (rover_cell_v11_ms_r47_o6_rkm_pside) 409.61 s, at 8 (rover_cell_v11_ms_r47_o6_rkm_pside_m8) 364.13 s
+s_per_module_m9     45.512111  cycle_s at 9 / 9, rover_cell_v11_ms_r47_o6_rkm_pside
+s_per_module_m8     45.515767  cycle_s at 8 / 8, rover_cell_v11_ms_r47_o6_rkm_pside_m8's committed plan
+s_per_module_worse  45.515767  the larger of the two types' seconds a module: 8 modules
+s_per_module_bound  none  a bound file of one of the two layouts is missing
+the twin's motor_torque_ratio: none (its card holds none for its plan)
+
+# process seconds of bay 0, rover_cell_v11_ms_r47_o6_rkm_pside (layout/scorecard.md, "Process seconds")
+all 456.000 s: assumed 456.000, backed 0.000
+critical 203.951 s of a path of 413.548 s (6 pass links): assumed 203.951, backed 0.000
+  rail_take    20.000 all, 12.000 critical  assumed (ours)
+  rail_set     30.000 all, 18.000 critical  assumed (ours)
+  strap_bolt   60.000 all, 12.000 critical  assumed (ours)
+  module_take  18.000 all, 4.000 critical  assumed (ours)
+  module_set   27.000 all, 10.254 critical  assumed (ours)
+  locate       108.000 all, 57.000 critical  assumed (ours)
+  pin          72.000 all, 38.000 critical  assumed (ours)
+  swage        108.000 all, 47.697 critical  assumed (ours)
+  pins_take    8.000 all, 0.000 critical  assumed (ours)
+  clamp        5.000 all, 5.000 critical  assumed (ours)
+
+# process seconds of bay 0, rover_cell_v11_ms_r47_o6_rkm_pside_m8 (layout/scorecard.md, "Process seconds")
+all 408.000 s: assumed 408.000, backed 0.000
+critical 171.555 s of a path of 368.187 s (6 pass links): assumed 171.555, backed 0.000
+  rail_take    18.000 all, 12.000 critical  assumed (ours)
+  rail_set     27.000 all, 18.000 critical  assumed (ours)
+  strap_bolt   54.000 all, 12.000 critical  assumed (ours)
+  module_take  16.000 all, 4.000 critical  assumed (ours)
+  module_set   24.000 all, 10.289 critical  assumed (ours)
+  locate       96.000 all, 51.000 critical  assumed (ours)
+  pin          64.000 all, 32.266 critical  assumed (ours)
+  swage        96.000 all, 27.000 critical  assumed (ours)
+  pins_take    8.000 all, 0.000 critical  assumed (ours)
+  clamp        5.000 all, 5.000 critical  assumed (ours)
+
+gate                    figure  limit     unit  pass  basis
+check_rows_failed       0       <= 0      rows  pass  rows of check_layout that do not pass, of 1024
+least_clearance_m       0.05    >= 0.05   m     pass  least distance outside working zones over the plan's schedule, from VerifyPlan; pin_arm_a_tool_pin_tool_nose to item_pin_lane_nest_0 (arm pin_arm_a), step 20 at 10.370000000000001 s
+least_work_clearance_m  0.0187  >= 0.015  m     pass  least distance inside working zones (a tool and its part at a still workpiece) over the plan's schedule, from VerifyPlan; pin_arm_a_tool_pin_tool_nose to bay_module_5_frame_long_a (arm pin_arm_a), step 109 at 238.92000000000002 s
+mass_in_transit_kg      6260    <= 13608  kg    pass  the owner's limit for one container, 30,000 lb
+motor_torque_ratio      0.9     <= 1      1     pass  worst |torque| over the motor's limit, inverse dynamics along every segment of the plan's bays: module_arm_a j1, step 449 (bay 2, move module_set 3 retreat -> module_take 22 approach), 0.9000; not gated (no motor torque limits in their models): pin_arm_a (kr20_r1810_2), pin_arm_b (kr20_r1810_2), bolt_arm (kr10_r1100_2)
+
+# motor torque by arm: worst |force| over the motor's limit, inverse dynamics along every segment of the plan (layout/scorecard.md, "The motor torque gate")
+  module_arm    0.8946 j1, step 5 (bay 0, move rail_set 0 retreat -> rail_take 1 approach), over 249 segments
+  pin_arm_a     not gated: its model (kr20_r1810_2) carries no motor torque limits
+  pin_arm_b     not gated: its model (kr20_r1810_2) carries no motor torque limits
+  bolt_arm      not gated: its model (kr10_r1100_2) carries no motor torque limits
+  module_arm_a  0.9000 j1, step 449 (bay 2, move module_set 3 retreat -> module_take 22 approach), over 225 segments
+
+# part_count by kind
+kind             count
+arm              5
+track            5
+tool             5
+tool_stand       0
+holder_stand     2
+holder_grip      2
+holder_end_unit  1
+item             2
+pin_magazine     4
+
+# driven_axes by kind
+kind              count
+arm_joint         30
+track             5
+tool              5
+holder_grip       2
+holder_angle_pin  1
+
+# mass_in_transit_kg by part
+component      name                         kg    why
+arms           module_arm                   1077  
+tracks         module_arm track             1600  
+tools          module_arm combined_gripper  36    
+arms           pin_arm_a                    255   
+tracks         pin_arm_a track              60    
+tools          pin_arm_a pin_tool           8     
+arms           pin_arm_b                    255   
+tracks         pin_arm_b track              60    
+tools          pin_arm_b pin_tool           8     
+arms           bolt_arm                     55    
+tracks         bolt_arm track               70    
+tools          bolt_arm nutrunner           3     
+arms           module_arm_a                 1077  
+tracks         module_arm_a track           1600  
+tools          module_arm_a module_gripper  36    
+items inside   pin_lane                     60    
+stocks inside  pins                         1     left out: infed parts: pin magazines with their pins, which the owner's definition leaves out
+stocks inside  pins_1                       1     left out: infed parts: pin magazines with their pins, which the owner's definition leaves out
+
+# operations by kind
+kind         count  rate    basis  expected
+tube_in      3      0.001   ours   0.003
+clamp        3      0.0005  ours   0.0015
+grip         21     0.001   ours   0.021
+set_down     19     0.001   ours   0.019
+bolt_run     10     0.003   ours   0.03
+locate       36     0.003   ours   0.108
+pin_set      36     0.003   ours   0.108
+swage        36     0.002   ours   0.072
+tool_change  0      0.001   ours   0
+unclamp      3      0.0005  ours   0.0015
+bay_out      1      0.001   ours   0.001
+arm_move     173    0.0001  ours   0.0173
+hand_over    0      0.005   ours   0

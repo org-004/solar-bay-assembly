@@ -1,0 +1,43 @@
+layout: rover_cell_v11_ms_r47_o6_pside
+base: rover_lane
+module_arms: 2
+pin_arms: 2
+arms: 5
+clearance_m: 0.0500
+plan_pad_m: 0.0030
+joint_margin_deg: 5.0
+moves: 131
+moves_found: 131
+bay_planned_s: 419.91
+bay_model_s: 431.10
+bays: 1
+bay_0_tube_in: 0.00 to 3.42 s
+bay_0_clamp: 3.42 to 8.42 s
+bay_0_transfer_1_to_2: 152.90 to 160.52 s
+bay_0_transfer_2_to_3: 276.72 to 284.34 s
+bay_0_release: 412.71 to 412.71 s
+bay_0_bay_out: 416.49 to 419.91 s
+bay_0_stage_1: 8.42 to 152.90 s (144.49 s)
+bay_0_stage_2: 160.52 to 276.72 s (116.19 s)
+bay_0_stage_3: 284.34 to 416.49 s (132.16 s)
+one_bay_s: 419.91
+cycle_s: 419.91
+interval_s: 0.00
+phase_tube_in_planned_s: 3.42
+phase_tube_in_model_s: 3.42
+phase_clamp_planned_s: 5.00
+phase_clamp_model_s: 5.00
+phase_rails_planned_s: 151.04
+phase_rails_model_s: 127.95
+phase_modules_planned_s: 232.13
+phase_modules_model_s: 268.92
+phase_end_planned_s: 13.08
+phase_end_model_s: 10.57
+phase_transfer_planned_s: 15.24
+phase_transfer_model_s: 15.24
+least_clearance_m: 0.0500
+least_arm_to_arm_m: 0.0583
+least_joint_margin_deg: 6.00
+waits: 62
+wait_s: 1216.12
+complete: true
