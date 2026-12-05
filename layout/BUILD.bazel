@@ -359,6 +359,64 @@ cc_test(
     deps = ["@googletest//:gtest_main"],
 )
 
+# The tests that only play a plan do not reach the planner (run 214): each
+# depends on :layout_player and not on :layout_plan, so an edit to
+# layout_replay.cc or layout_plan.cc reruns none of layout_critical_test (170 to
+# 250 s), physics_run_test (90 s), work_zone_test (13 s) and, where it can,
+# physics_record_test. layout_player_deps_test reads these queries: each
+# somepath(<test>, //layout:layout_plan) must be empty, and the one control, a
+# path that must exist, must not be. physics_record_test stays on :layout_plan:
+# see the comment at physics/BUILD.bazel's physics_record_test.
+#   bazel test --config=agent //layout:layout_player_deps_test
+genquery(
+    name = "layout_critical_test_reaches_plan",
+    expression = "somepath(//layout:layout_critical_test, //layout:layout_plan)",
+    scope = [
+        ":layout_critical_test",
+        ":layout_plan",
+    ],
+)
+
+genquery(
+    name = "work_zone_test_reaches_plan",
+    expression = "somepath(//layout:work_zone_test, //layout:layout_plan)",
+    scope = [
+        ":work_zone_test",
+        ":layout_plan",
+    ],
+)
+
+genquery(
+    name = "physics_run_test_reaches_plan",
+    expression = "somepath(//physics:physics_run_test, //layout:layout_plan)",
+    scope = [
+        "//physics:physics_run_test",
+        ":layout_plan",
+    ],
+)
+
+genquery(
+    name = "layout_critical_test_reaches_player",
+    expression = "somepath(//layout:layout_critical_test, //layout:layout_player)",
+    scope = [
+        ":layout_critical_test",
+        ":layout_player",
+    ],
+)
+
+cc_test(
+    name = "layout_player_deps_test",
+    size = "small",
+    srcs = ["layout_player_deps_test.cc"],
+    data = [
+        ":layout_critical_test_reaches_plan",
+        ":layout_critical_test_reaches_player",
+        ":physics_run_test_reaches_plan",
+        ":work_zone_test_reaches_plan",
+    ],
+    deps = ["@googletest//:gtest_main"],
+)
+
 # The reference layout passes; a copy broken in memory fails each check.
 #   bazel test --config=opt //layout:layout_check_test
 # Four shards since run 062: whole, it runs the checker over every committed
@@ -491,7 +549,7 @@ cc_test(
         ":layout",
         ":layout_check",
         ":layout_model",
-        ":layout_plan",
+        ":layout_player",
         "//core:mj_handles",
         "@googletest//:gtest_main",
         "@mujoco",
@@ -618,11 +676,17 @@ cc_library(
     ],
 )
 
-# One whole bay of a layout as planned motion (layout/layout_plan.h): every move
-# planned, all arms on one clock, the plan as a file under rover_cell/plans/, and the
-# test that replays the committed plan of the chosen layout without planning.
+# The player of a plan (layout/layout_player.h, run 214): PlanPlayer, the
+# distances at an instant (InstantDistances, Closest) and what they stand on, the
+# bays, the staged work, the least distances and the arm's torque, without the
+# planner and the verifier. A test that only plays a plan (layout_critical_test,
+# work_zone_test, physics_run_test) depends on this and not on :layout_plan, so
+# an edit to layout_replay.cc or layout_plan.cc no longer reruns it.
+# :layout_plan depends on this library; the genquery guards below
+# (layout_player_deps_test, layout_critical_test_reaches_plan and the like) keep
+# the planner out of its closure and of those tests'.
 cc_library(
-    name = "layout_plan",
+    name = "layout_player",
     visibility = [
         "//physics:__pkg__",
     ],
@@ -631,19 +695,16 @@ cc_library(
         "layout_least.cc",
         "layout_measure.cc",
         "layout_motion.cc",
-        "layout_plan.cc",
+        "layout_player.cc",
         "layout_plan_stages.cc",
-        "layout_plan_tries.cc",
-        "layout_replay.cc",
         "layout_torque.cc",
     ],
     hdrs = [
         "layout_bays.h",
         "layout_least.h",
         "layout_measure.h",
-        "layout_plan.h",
+        "layout_player.h",
         "layout_plan_stages.h",
-        "layout_plan_tries.h",
         "layout_torque.h",
     ],
     deps = [
@@ -653,6 +714,43 @@ cc_library(
         ":layout_check",
         ":layout_model",
         ":layout_plan_data",
+        ":layout_report",
+        "//core:mj_handles",
+        "//arm:path_timing",
+        "//arm:rrt",
+        "@eigen",
+        "@mujoco",
+        "@nlohmann_json//:json",
+    ],
+)
+
+# One whole bay of a layout as planned motion (layout/layout_plan.h): every move
+# planned, all arms on one clock, the plan as a file under rover_cell/plans/, and the
+# test that replays the committed plan of the chosen layout without planning.
+# The player is :layout_player's.
+cc_library(
+    name = "layout_plan",
+    visibility = [
+        "//physics:__pkg__",
+    ],
+    srcs = [
+        "layout_bays_plan.cc",
+        "layout_plan.cc",
+        "layout_plan_tries.cc",
+        "layout_replay.cc",
+    ],
+    hdrs = [
+        "layout_plan.h",
+        "layout_plan_tries.h",
+    ],
+    deps = [
+        "//bay:bay_hardware",
+        "//core:joint_move",
+        ":layout",
+        ":layout_check",
+        ":layout_model",
+        ":layout_plan_data",
+        ":layout_player",
         ":layout_report",
         "//core:mj_handles",
         "//arm:path_timing",
@@ -682,7 +780,7 @@ cc_library(
     deps = [
         ":layout",
         ":layout_check",
-        ":layout_plan",
+        ":layout_player",
     ],
 )
 
@@ -901,6 +999,20 @@ cc_test_of(
 cc_test_of(
     name = "layout_critical_test",
     srcs = ["layout_critical_test.cc"],
+    # Not the planner (run 214): it plays the committed plan and plans nothing,
+    # so an edit to layout_replay.cc or layout_plan.cc leaves its 170 to 250 s
+    # as they were (genquery layout_critical_test_reaches_plan below).
+    deps = [
+        "//bay:bay_hardware",
+        ":layout",
+        ":layout_check",
+        ":layout_margins",
+        ":layout_model",
+        ":layout_player",
+        ":layout_report",
+        "@googletest//:gtest_main",
+        "@nlohmann_json//:json",
+    ],
     common = PLAN_REPLAY_TEST,
 )
 

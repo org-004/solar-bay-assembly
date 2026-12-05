@@ -83,7 +83,7 @@
 #include "layout/layout.h"
 #include "layout/layout_check.h"
 #include "layout/layout_model.h"
-#include "layout/layout_plan.h"
+#include "layout/layout_player.h"
 #include "layout/layout_scene.h"
 
 namespace cell::layout {
@@ -167,22 +167,6 @@ std::vector<std::string> StagedFaults(const LayoutScene& scene, const CheckRepor
 // The same for the bays of a run, each with its layout and report.
 std::vector<std::string> StagedFaults(const LayoutScene& scene, const BayRun& run,
                                       const Plan& plan, const VerifyOptions& options);
-
-// VerifyPlan with the checker's report of the layout already made
-// (CheckLayout(layout, paths)): for tests that verify many copies of one
-// plan. Defined in layout/layout_replay.cc.
-VerifyReport VerifyPlanWithReport(const Layout& layout, const ModelPaths& paths,
-                                  const Plan& plan, const std::string& layout_sha256,
-                                  const CheckReport& report,
-                                  const VerifyOptions& options = {});
-// The same for any plan, a mixed run's too (Plan::bay_modules, run 206):
-// `twin`, its file's sha256 and its report for the bays of the twin's count.
-VerifyReport VerifyRunWithReports(const Layout& layout, const Layout* twin,
-                                  const ModelPaths& paths, const Plan& plan,
-                                  const std::string& layout_sha256,
-                                  const std::string& twin_sha256, const CheckReport& report,
-                                  const CheckReport* twin_report,
-                                  const VerifyOptions& options = {});
 
 }  // namespace cell::layout
 

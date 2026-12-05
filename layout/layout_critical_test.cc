@@ -30,7 +30,7 @@
 #include "layout/layout_check.h"
 #include "layout/layout_critical.h"
 #include "layout/layout_model.h"
-#include "layout/layout_plan.h"
+#include "layout/layout_player.h"
 #include "layout/layout_report_file.h"
 #include "layout/layout_scene.h"
 

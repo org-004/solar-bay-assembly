@@ -59,7 +59,7 @@
 //   - the least distance in physics between the module arm with its
 //     carriage, tool and held part and everything else (the bay as built,
 //     the base, the pallets, the stocks, the items and every other arm), as
-//     the verifier measures it: InstantDistances of layout/layout_plan.h on the
+//     the verifier measures it: InstantDistances of layout/layout_player.h on the
 //     checker's own model (capsules turned into cylinders), with the arm at
 //     its measured joints and track, and the module's geoms moved to where
 //     the physics has the module, held or set. The same function over the
@@ -89,7 +89,7 @@
 #include "layout/layout.h"
 #include "layout/layout_check.h"
 #include "layout/layout_model.h"
-#include "layout/layout_plan.h"
+#include "layout/layout_player.h"
 #include "layout/layout_scene.h"
 #include "physics/physics_record.h"
 

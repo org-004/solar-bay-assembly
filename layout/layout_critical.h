@@ -76,7 +76,7 @@
 
 #include "layout/layout.h"
 #include "layout/layout_check.h"
-#include "layout/layout_plan.h"
+#include "layout/layout_player.h"
 #include "layout/layout_scene.h"
 
 namespace cell::layout {

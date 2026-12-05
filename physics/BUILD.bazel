@@ -102,7 +102,7 @@ cc_library(
         "//layout:layout",
         "//layout:layout_check",
         "//layout:layout_model",
-        "//layout:layout_plan",
+        "//layout:layout_player",
         "//core:mj_handles",
         ":physics_record",
         "//arm:suction",
@@ -124,7 +124,7 @@ cc_binary(
     deps = [
         "//layout:layout",
         "//layout:layout_model",
-        "//layout:layout_plan",
+        "//layout:layout_player",
         ":physics_record",
         ":physics_run",
     ],
@@ -159,7 +159,7 @@ cc_test(
         "//layout:layout",
         "//layout:layout_check",
         "//layout:layout_model",
-        "//layout:layout_plan",
+        "//layout:layout_player",
         ":physics_record",
         ":physics_run",
         "@googletest//:gtest_main",
@@ -177,7 +177,7 @@ cc_library(
     hdrs = ["physics_record.h"],
     deps = [
         "//bay:bay_hardware",
-        "//layout:layout_plan",
+        "//layout:layout_player",
         "@nlohmann_json//:json",
     ],
 )
@@ -185,6 +185,10 @@ cc_library(
 # The record's text, the rule, what is checked against a plan, the card's
 # physics_share with and without a record, and every committed record.
 #   bazel test --config=opt //physics:physics_record_test
+# Stays on :layout_plan through //layout:scorecard below (run 214): the card
+# verifies the plan (VerifyPlan, VerifyRunWithReports), so no player library
+# can cut this test off from layout_replay.cc and layout_plan.cc. Its 1 s of
+# its own is all it costs; physics_run_test, 90 s, is the one that was cut.
 # Size large: 125 s on the engineer's machine (run 022), about 229 s on CI at 1.84x, more than two thirds of medium's 300 s.
 cc_test(
     name = "physics_record_test",

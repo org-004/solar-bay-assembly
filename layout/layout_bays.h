@@ -42,7 +42,7 @@
 #include "layout/layout.h"
 #include "layout/layout_check.h"
 #include "layout/layout_model.h"
-#include "layout/layout_plan.h"
+#include "layout/layout_player.h"
 #include "layout/layout_scene.h"
 
 namespace cell::layout {
@@ -215,37 +215,6 @@ std::vector<std::string> BetweenBays(const LayoutScene& scene, const Plan& plan,
 std::vector<std::string> BetweenBays(const LayoutScene& scene, const Plan& plan,
                                      const BayRun& run, double tolerance_s,
                                      double tolerance_m);
-
-// ------------------------------------------------------------ planning
-
-// Plans one bay of `layout` (layout/layout_plan.cc's planner, without the
-// verifier) with the checker's report and where the bay lies on the joint
-// clock (BayClock).
-using PlanOneBayFn = std::function<PlanResult(int bay, const Layout& layout,
-                                              const CheckReport& report, const BayClock& clock)>;
-PlanResult PlanOneBay(const Layout& layout, const ModelPaths& paths, const std::string& sha,
-                      const PlanOptions& options, int bay, const CheckReport& report,
-                      const BayClock& clock);
-
-// Checks the layout (and the twin, if a bay is of its count) once, plans
-// options.bays bays (or one of each count of options.bay_modules: a bay of
-// the layout's count the layout's, of another the twin's) one after another
-// with `plan_bay`, each knowing where it starts (the end of the bay
-// before's bay_out, ArmShift), and joins them. Rows' steps are numbered in
-// the joint plan and a bay's faults are named with it; the first bay that
-// is not complete ends planning, and its plan is returned. `reports` gets
-// the checker's reports, the layout's and then the twin's when checked;
-// those it holds on entry are taken as the checker's (a test's).
-// Neither the wall time nor the verifier is this function's.
-PlanResult PlanBays(const Layout& layout, const Layout* twin, const ModelPaths& paths,
-                    const PlanOptions& options, const PlanOneBayFn& plan_bay,
-                    std::vector<CheckReport>* reports);
-
-// PlanLayout and PlanMixed of several bays: PlanBays with layout/
-// layout_plan.cc's planner, then the verifier with the checker's reports.
-PlanResult PlanRun(const Layout& layout, const Layout* twin, const ModelPaths& paths,
-                   const std::string& layout_sha256, const std::string& twin_sha256,
-                   const PlanOptions& options);
 
 }  // namespace cell::layout
 
