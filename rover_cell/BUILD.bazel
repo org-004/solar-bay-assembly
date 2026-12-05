@@ -92,3 +92,27 @@ py3_test(
     ],
     main = "bay_count/m8_test.py",
 )
+
+# Task 197 R1: tools/evolution/pages.py refuses to register a rover-cell version
+# as chosen without its 8-module type, with a gate of the twin failing, or with
+# the two not one cell; and gives the chosen version the "m8" entry it holds.
+py3_test(
+    name = "bay_count_register_test",
+    size = "small",
+    srcs = [
+        "bay_count/m8_test.py",
+        "bay_count/make_m8.py",
+        "//tools:evolution/bay_types.py",
+        "//tools:evolution/pages.py",
+    ],
+    data = [
+        "layouts/rover_cell_v8.json",
+        "layouts/rover_cell_v8_m8.json",
+        "plans/rover_cell_v8.json",
+        "plans/rover_cell_v8_m8.json",
+        "scores/rover_cell_v8.json",
+        "scores/rover_cell_v8_m8.json",
+        "versions.json",
+    ],
+    main = "bay_count/register_test.py",
+)
