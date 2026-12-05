@@ -1,0 +1,96 @@
+layout: rover_cell_v11_pt16
+base: rover_lane
+module_arms: 2
+pin_arms: 2
+arms: 5
+clearance_m: 0.0500
+plan_pad_m: 0.0030
+joint_margin_deg: 5.0
+moves: 393
+moves_found: 393
+bay_planned_s: 458.96
+bay_model_s: 429.17
+bays: 3
+bay_0_tube_in: 0.00 to 3.42 s
+bay_0_clamp: 3.42 to 8.42 s
+bay_0_transfer_1_to_2: 153.47 to 161.09 s
+bay_0_transfer_2_to_3: 297.43 to 305.05 s
+bay_0_release: 451.76 to 451.76 s
+bay_0_bay_out: 455.54 to 458.96 s
+bay_1_tube_in: 455.54 to 458.96 s
+bay_1_clamp: 458.96 to 463.96 s
+bay_1_transfer_1_to_2: 603.42 to 611.04 s
+bay_1_transfer_2_to_3: 747.76 to 755.38 s
+bay_1_release: 893.15 to 893.15 s
+bay_1_bay_out: 895.90 to 899.32 s
+bay_2_tube_in: 895.90 to 899.32 s
+bay_2_clamp: 899.32 to 904.32 s
+bay_2_transfer_1_to_2: 1044.99 to 1052.61 s
+bay_2_transfer_2_to_3: 1188.66 to 1196.28 s
+bay_2_release: 1332.15 to 1332.15 s
+bay_2_bay_out: 1334.90 to 1338.32 s
+bay_0_stage_1: 8.42 to 153.47 s (145.05 s)
+bay_0_stage_2: 161.09 to 297.43 s (136.33 s)
+bay_0_stage_3: 305.05 to 455.54 s (150.50 s)
+bay_1_stage_1: 463.96 to 603.42 s (139.46 s)
+bay_1_stage_2: 611.04 to 747.76 s (136.72 s)
+bay_1_stage_3: 755.38 to 895.90 s (140.52 s)
+bay_2_stage_1: 904.32 to 1044.99 s (140.68 s)
+bay_2_stage_2: 1052.61 to 1188.66 s (136.05 s)
+bay_2_stage_3: 1196.28 to 1334.90 s (138.62 s)
+bay_0_out_bay_1_in_overlap_s: 3.42
+bay_1_out_bay_2_in_overlap_s: 3.42
+bay_0_modules: 9
+bay_0_interval_s: 455.54
+bay_1_modules: 9
+bay_1_interval_s: 440.36
+bay_2_modules: 9
+bay_2_interval_s: 439.00
+steady_s_m9: 439.68
+one_bay_s: 458.96
+cycle_s: 446.11
+interval_s: 439.00
+phase_bay_0_tube_in_planned_s: 3.42
+phase_bay_0_tube_in_model_s: 3.42
+phase_bay_0_clamp_planned_s: 5.00
+phase_bay_0_clamp_model_s: 5.00
+phase_bay_0_rails_planned_s: 157.02
+phase_bay_0_rails_model_s: 133.20
+phase_bay_0_modules_planned_s: 265.00
+phase_bay_0_modules_model_s: 261.74
+phase_bay_0_end_planned_s: 13.28
+phase_bay_0_end_model_s: 10.57
+phase_bay_0_transfer_planned_s: 15.24
+phase_bay_0_transfer_model_s: 15.24
+phase_bay_1_tube_in_planned_s: 3.42
+phase_bay_1_tube_in_model_s: 3.42
+phase_bay_1_clamp_planned_s: 5.00
+phase_bay_1_clamp_model_s: 5.00
+phase_bay_1_rails_planned_s: 152.02
+phase_bay_1_rails_model_s: 133.20
+phase_bay_1_modules_planned_s: 255.84
+phase_bay_1_modules_model_s: 261.74
+phase_bay_1_end_planned_s: 12.25
+phase_bay_1_end_model_s: 10.57
+phase_bay_1_transfer_planned_s: 15.24
+phase_bay_1_transfer_model_s: 15.24
+phase_bay_2_tube_in_planned_s: 3.42
+phase_bay_2_tube_in_model_s: 3.42
+phase_bay_2_clamp_planned_s: 5.00
+phase_bay_2_clamp_model_s: 5.00
+phase_bay_2_rails_planned_s: 152.02
+phase_bay_2_rails_model_s: 133.20
+phase_bay_2_modules_planned_s: 254.49
+phase_bay_2_modules_model_s: 261.74
+phase_bay_2_end_planned_s: 12.25
+phase_bay_2_end_model_s: 10.57
+phase_bay_2_transfer_planned_s: 15.24
+phase_bay_2_transfer_model_s: 15.24
+least_clearance_m: 0.0500
+least_arm_to_arm_m: 0.0537
+least_joint_margin_deg: 6.00
+waits: 170
+wait_s: 4011.10
+planning_s: 1281.9
+planning_queries: 184454312
+complete: true
