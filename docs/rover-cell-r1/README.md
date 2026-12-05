@@ -36,3 +36,27 @@ heading; the tube after the masts' align ±0.010 m, ±0.25°.
 | R4 layout | `python3 -I docs/rover-cell-r1/make_r1h.py` | writes `rover_cell_r1h.json`: lane 1.841 m, bolt arm out 0.0455 m, `bays_out` zone 2.80 m |
 | R4 check | `bazel run --config=agent //layout:check_layout -- rover_cell_r1h > docs/rover-cell-r1/check_r1h.csv`, then `r2_table.py` on it | every row; reach and joint margins per arm |
 | R4 drive-out | as R2 with `rover_cell_r1h` into `drive_out_r1h_h1.csv`; R3 likewise into `r3_places_r1h.out`, `check_r1h_heading.csv` | |
+
+## Run 192: a module taken before its rails are bolted (`rover_cell_v6_two_ta_sw`)
+
+`order.modules_start: "take_ahead"` (`layout/layout.h`, `WorkOrder`; the rule in one place:
+`RailsBoltedBefore`, `layout/layout_plan_stages.h`): module_arm_a takes a module without waiting
+for any bolt, holds it where the take's 0.40 m retreat left it above the pallet, and sets it once
+the strap bolts of its two rails are driven. The planner, the verifier and the critical path
+(`layout/layout_critical.cc`) hold the same rule. `make_v6_ta.py --take-ahead [--swage-split]`
+writes the variants of v6_two (`_ta`, `_sw`, `_ta_sw`; `--swage-split` alone `_sw`); only
+`_ta_sw` is committed. Three bays at sample_s 0.01, every plan complete and verified at C16
+(least clearance 0.0500 m, joint margin 6.00°), the same code:
+
+| Layout | seed 1 `cycle_s` | seed 2 `cycle_s` | seed 1 `one_bay_s` |
+|---|---|---|---|
+| `rover_cell_v6_two` (v32) | 551.42 | 551.73 | 555.14 |
+| `_ta` (take ahead) | 526.42 | 526.79 | 531.15 |
+| `_sw` (run 188's swage split) | 524.96 | 526.16 | 528.72 |
+| `_ta_sw` (both) | 499.96 | 501.14 | 504.72 |
+
+The arm waits holding its module about 84 s a bay (bay 0: 36.1 s before module 0's set, 17.3 s
+before module 3's, 29.9 s before module 7's, 1.0 s for pin arm A to pass). The floor
+(`rover_cell/bound/rover_cell_v6_two_ta_sw.json`) is v6_two's 215.36 s: the bound leaves a
+module's wait for its rails' bolts out on purpose, and its one pin-arm group does not see which
+arm drives a swage.

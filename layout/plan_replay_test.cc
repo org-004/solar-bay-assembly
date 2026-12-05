@@ -8,6 +8,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <fstream>
+#include <map>
 #include <memory>
 #include <optional>
 #include <sstream>
@@ -629,6 +630,63 @@ TEST(Ordered, ASetBeforeItsRailsBoltsIsFoundUnderTakeAhead) {
   r = VerifyPlanWithReport(l, ModelPaths::FromEnvironment(), o.plan, o.sha256, swapped, Quick(false));
   EXPECT_TRUE(AnyFault(r, {"(set module 0)", "before rail 1's strap bolt is driven"})) << Faults(r);
   EXPECT_FALSE(AnyFault(r, {"(take module", "strap bolt is driven"})) << Faults(r);
+}
+
+// rover_cell_v6_two_ta_sw (run 192), modules_start "take_ahead": as the
+// planner scheduled it, in every bay each module set starts its motion after
+// the strap bolts of its two rails, at least one take a stage starts before
+// them, module_arm_a waits holding a module for a named bolt, and the plan
+// passes the verifier; the same plan under "after_their_rails" does not.
+TEST(TakeAhead, EarlyTakesPassAndEachSetWaitsForItsRailsBolts) {
+  const OrderedPlan o = NamedPlan("rover_cell_v6_two_ta_sw");
+  ASSERT_TRUE(o.error.empty()) << o.error;
+  ASSERT_EQ(o.layout.order.modules_start, "take_ahead");
+  ASSERT_EQ(o.plan.bays, 3);
+  std::map<std::pair<int, std::string>, const StepTime*> step;  // (bay, what).
+  for (const StepTime& s : o.plan.steps) step[{s.bay, s.what}] = &s;
+  std::map<int, double> moves;  // A step's first segment that is not a wait.
+  int held_for_bolt = 0;
+  for (const ArmPlan& a : o.plan.arms) {
+    for (const Segment& g : a.segments) {
+      if (g.kind == "wait") {
+        held_for_bolt += g.held == "module" && g.reason.find("(bolt rail ") != std::string::npos;
+        continue;
+      }
+      if (!moves.count(g.step) || g.t0 < moves[g.step]) moves[g.step] = g.t0;
+    }
+  }
+  const std::vector<int> order = ModuleOrder(o.layout);
+  int sets = 0, early = 0;
+  for (int b = 0; b < o.plan.bays; ++b) {
+    for (const BayStep& st : o.report.steps) {
+      if (st.kind != "module_take" && st.kind != "module_set") continue;
+      const int m = st.kind == "module_set" ? st.index : order[st.index];
+      const StepTime* t = step[{b, st.what}];
+      ASSERT_NE(t, nullptr) << st.what;
+      double bolts = 0.0;
+      for (int rail : {m, m + 1}) {
+        const StepTime* bolt = step[{b, "bolt rail " + std::to_string(rail)}];
+        ASSERT_NE(bolt, nullptr) << rail;
+        bolts = std::max(bolts, bolt->end);
+      }
+      if (st.kind == "module_set") {
+        EXPECT_GE(moves[t->number], bolts - 1e-6) << "bay " << b << " " << st.what;
+        ++sets;
+      } else {
+        early += moves[t->number] < bolts;
+      }
+    }
+  }
+  EXPECT_EQ(sets, 27);
+  EXPECT_GE(early, 9);  // Three bays of three stages.
+  EXPECT_GE(held_for_bolt, 9);
+  VerifyReport r =
+      VerifyPlanWithReport(o.layout, ModelPaths::FromEnvironment(), o.plan, o.sha256, o.report, Quick(false));
+  EXPECT_TRUE(r.ok) << Faults(r);
+  Layout l = o.layout;
+  l.order.modules_start = "after_their_rails";
+  r = VerifyPlanWithReport(l, ModelPaths::FromEnvironment(), o.plan, o.sha256, o.report, Quick(false));
+  EXPECT_TRUE(AnyFault(r, {"(take module ", "strap bolt is driven"})) << Faults(r);
 }
 
 TEST(Ordered, AWaitWhereARetreatEnded) {

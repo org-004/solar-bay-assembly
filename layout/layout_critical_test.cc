@@ -221,5 +221,28 @@ TEST(LayoutCritical, StagedChainsRunThroughTheTransfers) {
   }
 }
 
+// modules_start "take_ahead" (run 192, rover_cell_v6_two_ta_sw): the
+// chains still join and agree with the scheduler's needs, and a module set
+// whose motion waits for a strap bolt is on a chain by that need (the time
+// model's rule is the planner's: the set, not the take, after its two rails'
+// bolts).
+TEST(LayoutCritical, TakeAheadSetsNeedTheirRailsBolts) {
+  const Chains s = Load("rover_cell_v6_two_ta_sw");
+  ASSERT_EQ(s.chains.size(), 3u) << s.error;
+  for (const CriticalChain& c : s.chains) ExpectJoined(c);
+  EXPECT_GE(CheckNeeds(s), 1);
+  int set_after_bolt = 0;
+  for (const CriticalChain& c : s.chains) {
+    for (const ChainLink& l : c.links) {
+      set_after_bolt += l.what.rfind("set module ", 0) == 0 && l.cause == "need" &&
+                        l.text.find("bolt rail") != std::string::npos;
+      EXPECT_FALSE(l.what.rfind("take module ", 0) == 0 && l.cause == "need" &&
+                   l.text.find("bolt rail") != std::string::npos)
+          << l.text;
+    }
+  }
+  EXPECT_GE(set_after_bolt, 1);
+}
+
 }  // namespace
 }  // namespace cell::layout
