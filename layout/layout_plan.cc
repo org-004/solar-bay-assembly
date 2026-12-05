@@ -8,6 +8,7 @@
 // that nothing in the plan depends on the number of threads or on time.
 
 #include "layout/layout_plan.h"
+#include "layout/layout_torque.h"
 
 #include <algorithm>
 #include <atomic>
@@ -146,7 +147,7 @@ struct MoveJob {
   int budget = 0;
   std::int64_t queries = 0;
   std::vector<Config> path;
-  double planned_s = 0.0;
+  double planned_s = 0.0, speed_scale = 1.0;  // Segment::speed_scale.
   double model_s = 0.0;
   std::string note;
   std::vector<std::string> log;  // Each budget's RRT report.
@@ -276,8 +277,7 @@ class Planner {
   void StateAt(int a, double t, Config* c, std::string* tool,
                std::string* held, int* segment) const;
   Conflict Check(int a, const Block& b, double s, mjData* d);
-  const std::vector<MovingGeom>& ArmSet(int a, const std::string& tool,
-                                        const std::string& held);
+  const std::vector<MovingGeom>& ArmSet(int a, const std::string& tool, const std::string& held);
   const std::vector<Obstacle>& ArmObstacles(int a, const std::string& tool,
                                             const std::string& held);
   // Staged work (layout/layout_plan_stages.h): when the transfer to stage s
@@ -334,8 +334,7 @@ class Planner {
   std::int64_t schedule_queries_ = 0;
 };
 
-const SolvedPoint* FindPoint(const CheckReport& r, const std::string& kind,
-                             int index) {
+const SolvedPoint* FindPoint(const CheckReport& r, const std::string& kind, int index) {
   for (const SolvedPoint& p : r.points) {
     if (p.kind == kind && p.index == index) return &p;
   }
@@ -420,8 +419,7 @@ bool Planner::Assemble() {
     return BuiltInBay(b, bay_, per_bay);
   };
   auto add_move = [&](int a, Block& block, int block_index, const Config& to,
-                      const std::string& to_label, const Built& built,
-                      double& t) {
+                      const std::string& to_label, const Built& built, double& t) {
     if (SameConfig(now[a].at, to)) return;
     MoveJob job;
     job.arm = a;
@@ -511,8 +509,7 @@ bool Planner::Assemble() {
     const int bi = static_cast<int>(blocks_.size());
     double t = 0.0;
     auto push = [&](const std::string& kind, const std::string& tool,
-                    const std::string& held, std::vector<Config> path,
-                    double duration) {
+                    const std::string& held, std::vector<Config> path, double duration) {
       Segment s;
       s.kind = kind;
       s.step = st.number;
@@ -551,8 +548,7 @@ bool Planner::Assemble() {
       }
       add_move(a, block, bi, target, label, bay_after(a, st.phase, stage, si), t);
       if (st.kind == "tool_change") {
-        push("work", now[a].tool, now[a].held, {target},
-             scene_->arm(a).use->tool_change_s);
+        push("work", now[a].tool, now[a].held, {target}, scene_->arm(a).use->tool_change_s);
         now[a].tool = st.tool_after;
         // After the last tool change of the bay the arm goes back to its
         // wait pose, so that it stands there when the bay goes out.
@@ -605,8 +601,7 @@ bool Planner::Assemble() {
     const double ta = LegDuration(approach, p->approach_length_m, m, f_);
     const double tr = RetreatDuration(retreat, p->retreat_length_m, m, f_);
     if (ta < 0.0 || tr < 0.0) {
-      Fault(Fmt("step %d (%s): a leg cannot be timed", st.number,
-                st.what.c_str()));
+      Fault(Fmt("step %d (%s): a leg cannot be timed", st.number, st.what.c_str()));
       ok = false;
     }
     // Two steps at the same work pose: the previous block loses its
@@ -769,8 +764,7 @@ void Planner::PlanOne(MoveJob& job, mjData* d, const std::vector<int>& budgets) 
   // tried in turn in one run (PlanRrtConnectBudgets); the queries of each
   // budget run out are counted as if it had been run on its own.
   std::vector<RrtReport> reports;
-  path = PlanRrtConnectBudgets(start, goal, lower, upper, is_free, ro, budgets,
-                               &reports);
+  path = PlanRrtConnectBudgets(start, goal, lower, upper, is_free, ro, budgets, &reports);
   for (size_t k = 0; k < reports.size(); ++k) {
     const int budget = budgets[k];
     const RrtReport& rr = reports[k];
@@ -883,8 +877,7 @@ void Planner::PlanMoves() {
   for (size_t i = 0; i < moves_.size(); ++i) {
     if (moves_[i].in_range) todo.push_back(static_cast<int>(i));
   }
-  const int threads = std::max(
-      1, std::min<int>(options_.threads, static_cast<int>(todo.size())));
+  const int threads = std::max(1, std::min<int>(options_.threads, static_cast<int>(todo.size())));
   std::atomic<int> next{0};
   auto worker = [&]() {
     std::vector<DataPtr> d(scenes_.size());  // One for each stage's scene.
@@ -903,10 +896,16 @@ void Planner::PlanMoves() {
     for (int i = 0; i < threads; ++i) pool.emplace_back(worker);
     for (std::thread& t : pool) t.join();
   }
-  // Into the blocks, in order.
+  // Into the blocks, in order; an arm's move_torque_limit (layout/layout_torque.h) times its moves.
+  MoveTorqueTimer timer(layout_, paths_);
   for (MoveJob& job : moves_) {
     if (!job.in_range) continue;
     result_.queries += job.queries;
+    std::string why;
+    if (job.found && !timer.Time(scene_->arm(job.arm).use->name, job.path, job.tool, job.held,
+                                 motions_[job.arm], f_, &job.speed_scale, &job.planned_s, &why)) {
+      Fault(Fmt("step %d: its move cannot be timed within its motors: %s", job.step, why.c_str()));
+    }
     MoveRow row;
     row.step = job.step;
     row.arm = scene_->arm(job.arm).use->name;
@@ -932,6 +931,7 @@ void Planner::PlanMoves() {
     s.budget = job.budget;
     s.queries = job.queries;
     s.planned_s = job.planned_s;
+    s.speed_scale = job.speed_scale;
     s.model_s = job.model_s;
     s.seed = job.seed;
     s.built = job.built;

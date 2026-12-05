@@ -173,7 +173,8 @@ bool ArmDynamics::AlongSegment(const Segment& segment, const ArmMotion& motion,
   *demand = TorqueDemand{};
   if (segment.path.empty()) return true;
   if (segment.kind == "move") {
-    const std::optional<Trajectory> t = MoveTrajectory(segment.path, motion, f);
+    const std::optional<Trajectory> t =
+        MoveTrajectory(segment.path, SegmentMotion(motion, segment), f);
     if (!t) {
       if (error != nullptr) *error = "a move that cannot be timed";
       return false;
@@ -206,6 +207,85 @@ bool ArmDynamics::AlongSegment(const Segment& segment, const ArmMotion& motion,
     std::array<double, 7> r{};
     if (!Ratio(segment.tool, segment.held, c1, v, a, &r, error)) return false;
     Widen(demand, r);
+  }
+  return true;
+}
+
+bool ArmDynamics::LargestScale(const std::vector<Config>& path, const std::string& tool,
+                               const std::string& held, const ArmMotion& motion,
+                               const PlanFigures& f, double limit, double* scale,
+                               TorqueDemand* demand, std::string* error) {
+  auto at = [&](int k, TorqueDemand* d) -> std::optional<bool> {
+    const std::optional<Trajectory> t =
+        MoveTrajectory(path, ScaledMotion(motion, k / static_cast<double>(kTorqueScaleSteps)), f);
+    if (!t) {
+      if (error != nullptr) *error = "a move that cannot be timed";
+      return std::nullopt;
+    }
+    if (!AlongMove(*t, tool, held, d, error)) return std::nullopt;
+    return d->Worst() <= limit;
+  };
+  int lo = kMinTorqueScaleK, hi = kTorqueScaleSteps;
+  TorqueDemand d;
+  std::optional<bool> ok = at(hi, &d);
+  if (!ok) return false;
+  if (*ok) {
+    *scale = 1.0;
+    *demand = d;
+    return true;
+  }
+  TorqueDemand low;
+  ok = at(lo, &low);
+  if (!ok) return false;
+  if (!*ok) {
+    if (error != nullptr) {
+      *error = "asks " + std::to_string(low.Worst()) + " of axis " +
+               std::to_string(low.WorstAxis() + 1) + "'s limit even at speed scale " +
+               std::to_string(lo / static_cast<double>(kTorqueScaleSteps));
+    }
+    return false;
+  }
+  while (hi - lo > 1) {  // lo holds, hi does not.
+    const int mid = (lo + hi) / 2;
+    ok = at(mid, &d);
+    if (!ok) return false;
+    if (*ok) {
+      lo = mid;
+      low = d;
+    } else {
+      hi = mid;
+    }
+  }
+  *scale = lo / static_cast<double>(kTorqueScaleSteps);
+  *demand = low;
+  return true;
+}
+
+bool MoveTorqueTimer::Time(const std::string& arm, const std::vector<Config>& path,
+                           const std::string& tool, const std::string& held,
+                           const ArmMotion& motion, const PlanFigures& f, double* scale,
+                           double* duration, std::string* error) {
+  const ArmUse* use = nullptr;
+  for (const ArmUse& a : layout_.arms) {
+    if (a.name == arm) use = &a;
+  }
+  if (use == nullptr || !(use->move_torque_limit > 0.0)) return true;
+  if (!(MoveDuration(path, motion, f) > 0.0)) return true;  // Stands still, or a fault left to the planner.
+  auto it = dynamics_.find(arm);
+  if (it == dynamics_.end()) {
+    std::unique_ptr<ArmDynamics> d = ArmDynamics::Create(layout_, paths_, arm, error);
+    if (!d) return false;
+    it = dynamics_.emplace(arm, std::move(d)).first;
+  }
+  TorqueDemand demand;
+  if (!it->second->LargestScale(path, tool, held, motion, f, use->move_torque_limit, scale,
+                                &demand, error)) {
+    return false;
+  }
+  *duration = MoveDuration(path, ScaledMotion(motion, *scale), f);
+  if (*duration < 0.0) {
+    if (error != nullptr) *error = "a move that cannot be timed";
+    return false;
   }
   return true;
 }

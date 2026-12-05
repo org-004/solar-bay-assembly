@@ -4,9 +4,12 @@
 // the run itself.
 
 #include <algorithm>
+#include <array>
 #include <cstdarg>
 #include <cstdio>
+#include <map>
 #include <optional>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -104,6 +107,10 @@ std::vector<int> BayRails(const CheckReport& report, std::string* error) {
   for (const BayStep& s : report.steps) {
     if (s.kind == "rail_set" && s.arm == arm) rails.push_back(s.index);
   }
+  if (!rails.empty()) return rails;
+  for (const BayStep& s : report.steps) {  // Another arm sets the rails (run 187).
+    if (s.kind == "rail_set") rails.push_back(s.index);
+  }
   return rails;
 }
 
@@ -177,6 +184,42 @@ std::string PhysicsBayText(const PhysicsBayResult& r) {
              a.counted && b.counted ? "both" : a.counted || b.counted ? "one" : "none");
   }
   if (!rec.rails.empty()) t += RailTable(rec);
+  // Each arm's peak torque over its limit (run 187): over the segments of
+  // the steps that count and every planned move (free motion, which the
+  // missing stage transfers leave as planned), and over everything run. A
+  // step that does not count on a staged plan may meet the tube where it
+  // lies at stage 1 (a rail set's approach at stage 2 or 3), and then a
+  // servo is clipped by the contact, not by the plan's timing.
+  std::map<std::string, std::array<double, 7>> sound, all;
+  for (const PhysicsResult& run : r.runs) {
+    std::set<int> counted;
+    for (const PhysicsTake& take : run.record.takes) {
+      for (const PhysicsStep& st : take.steps) {
+        if (st.counted) counted.insert(st.number);
+      }
+    }
+    for (const PhysicsRailSet& set : run.record.rails) {
+      if (set.step.counted) counted.insert(set.step.number);
+    }
+    std::array<double, 7>& p = sound[run.arm];
+    std::array<double, 7>& q = all[run.arm];
+    for (const PhysicsFigures& f : run.segments) {
+      const bool keep = f.kind == "move" || counted.count(f.step) > 0;
+      for (int j = 0; j < 7; ++j) {
+        if (keep) p[j] = std::max(p[j], f.torque_ratio[j]);
+        q[j] = std::max(q[j], f.torque_ratio[j]);
+      }
+    }
+  }
+  t += "peak torque over its limit of each arm (joints 1-6, track): the steps that count and "
+       "every move; then every segment run\n";
+  for (const auto& [arm, p] : sound) {
+    t += Fmt("  %-14s", arm.c_str());
+    for (int j = 0; j < 7; ++j) t += Fmt(" %.3f", p[j]);
+    t += "   all:";
+    for (int j = 0; j < 7; ++j) t += Fmt(" %.3f", all[arm][j]);
+    t += "\n";
+  }
   t += Fmt("counted %.6f s of one_bay_s %.6f s: physics_share %.6f\n", rec.counted_s,
            r.one_bay_s, r.one_bay_s > 0.0 ? rec.counted_s / r.one_bay_s : 0.0);
   return t;
