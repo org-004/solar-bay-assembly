@@ -14,6 +14,11 @@
 // --sweep N sweeps both types and prints each one's share within every gate
 // and limit; --shapers-of 8|9 puts every bay on that bay's shapers' table.
 //   bazel run --config=opt //field_placement:placement_sweep -- --mix [--sweep N]
+// Task 184: --mast-speed M/S --mast-accel A set the masts' speed and
+// acceleration at the cradle (run 158's 0.20 and 1 by default; run 179's
+// LL30 reeved 2:1: 0.40 and 2); --lower-accel A is P7's braking at the
+// masts in m/s^2 (0.4 by default); --fast-masts is run 179's 0.40 m/s and
+// 2 m/s^2 with task 184's P7 braking (kFastLowerAccel, rover_machine.h).
 // Run 104's placement figures, as changed by runs 108 and 117: R1 (the joint
 // alone), R2 (the model's modes), R4 (the baseline placement, its seconds per
 // phase beside run 108's baseline and run 100's floor) and the sweeps over
@@ -34,7 +39,7 @@
 //       docs/img/bay_placement_3d.gif of it with field_placement:placement_render)
 //   bazel run --config=opt //field_placement:placement_sweep -- --sweep N [--seed S]
 //       [--unshaped] [--stabilised] [--lead-in MM] [--clearance MM] [--threads K] [--each]
-//       [--entry MM/S] [--cruise MM/S] [--seat MM/S] [--seat-zone MM] [--lower-accel F]
+//       [--entry MM/S] [--cruise MM/S] [--seat MM/S] [--seat-zone MM] [--lower-accel A]
 //       [--pre-seat MM/S] [--pre-seat-zone MM] [--junction MM/S] [--no-pitch-y]
 //       [--all-axes-shaped] [--axis-modes YYXXZZWWPPRR] [--lower-modes M]
 //       [--approach-modes M] [--lower-overshoot MM] [--admittance F]
@@ -342,8 +347,9 @@ void PrintBay(const fp::BayFigures& b, const fp::HeldBay* p) {
 
 int Baseline(const fp::RunSettings& rs, const fp::Draw& draw) {
   const fp::Placement p = fp::RunPlacement(draw, rs);
-  std::printf("tyres %.0f kN/m per wheel, zeta %.2f; pile top %.2f m\n", rs.model.tyre_stiffness / 1e3,
-              rs.model.tyre_zeta, rs.model.pile_top);
+  std::printf("tyres %.0f kN/m per wheel, zeta %.2f; pile top %.2f m; masts %.2f m/s, %.2f m/s^2, P7 braking %.2f m/s^2\n",
+              rs.model.tyre_stiffness / 1e3, rs.model.tyre_zeta, rs.model.pile_top, rs.mast_speed, rs.mast_accel,
+              rs.lower_accel);
   const fp::HeldBay held = fp::HeldBayStatics(rs.model);
   PrintBay(rs.model.bay, &held);
   PrintPlacement(rs.latch ? "R3 baseline on the rover (zero errors, c 1 mm, 3 mm lead-in, shaped, latch)"
@@ -499,6 +505,9 @@ int Sweep(int n, unsigned seed, const fp::RunSettings& rs, int threads, bool eac
   std::printf("sweep: seed %u, draws %d, c %.1f mm, lead-in %.1f mm, %s moves, %s\n", seed, n,
               clearance * 1e3, lead_in * 1e3, shaped ? "shaped" : "unshaped",
               stabilised ? "stabilised in every phase" : "stabilised in P6 only (run 104)");
+  std::printf("tyres %.0f kN/m, bay %s; masts %.2f m/s, %.2f m/s^2, P7 braking %.2f m/s^2\n",
+              rs.model.tyre_stiffness / 1e3, g_bay.NearName() == "2" ? "8 modules" : "9 modules", rs.mast_speed,
+              rs.mast_accel, rs.lower_accel);
   std::printf("counted %zu of %d: success %.1f %%\n", sec.size(), n, 100.0 * sec.size() / n);
   std::printf("seconds per bay placed (arrival to release; %s): median %.3f p95 %.3f max %.3f\n",
               rs.latch ? "the latch fastens, simulated" : "+2.0 s rivet not simulated",
@@ -773,6 +782,13 @@ int main(int argc, char** argv) {
     else if (a == "--pre-seat" && more) rs.pre_seat_speed = RealArg(args[++i]) / 1e3;
     else if (a == "--junction" && more) rs.junction_speed = RealArg(args[++i]) / 1e3;
     else if (a == "--lower-accel" && more) rs.lower_accel = RealArg(args[++i]);
+    else if (a == "--fast-masts") {  // task 184: run 179's masts and P7's braking with them
+      rs.mast_speed = fp::kFastMastSpeed;
+      rs.mast_accel = fp::kFastMastAccel;
+      rs.lower_accel = fp::kFastLowerAccel;
+    }
+    else if (a == "--mast-speed" && more) rs.mast_speed = RealArg(args[++i]);  // task 184: m/s
+    else if (a == "--mast-accel" && more) rs.mast_accel = RealArg(args[++i]);  // task 184: m/s^2
     else if (a == "--unshaped") rs.shaped = false;
     else if (a == "--lumped") rs.model.axial_chain = false;
     else if (a == "--no-pitch-y") rs.pitch_to_y = false;

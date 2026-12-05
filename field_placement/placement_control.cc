@@ -60,13 +60,13 @@ Sample Trapezoid(double q0, double q1, double duration, double tau, double t1, d
 struct Limit {
   double accel, speed;
 };
-std::array<Limit, 6> ActuatorLimits(const BayFigures& bay) {
+std::array<Limit, 6> ActuatorLimits(const ControlSettings& s) {
   const RoverMachine& r = Rover();
-  return {{{DriveAccel(bay), r.speed_travel},
+  return {{{DriveAccel(s.bay), r.speed_travel},
            {kSideShiftAccel, kSideShiftSpeed},
            {kSideShiftAccel, kSideShiftSpeed},
-           {kMastAccel, kMastSpeed},
-           {kMastAccel, kMastSpeed},
+           {s.mast_accel, s.mast_speed},
+           {s.mast_accel, s.mast_speed},
            {2.0 / 1.191, 1.0}}};
 }
 std::array<double, 6> ActuatorStrokes(const std::array<double, kAxes>& d) {
@@ -110,11 +110,11 @@ std::vector<std::array<double, 2>> ShaperImpulses(bool portal) {
   return ShaperImpulses(kModeBay | kModeOverhang | (portal ? kModeAcross | kModeAlong : 0));
 }
 
-double PlacementController::ReleaseSeconds() {
+double PlacementController::ReleaseSeconds(double mast_speed, double mast_accel) {
   // The clamp opens, then both masts drop kReleaseDrop rest to rest.
-  const double ramp = kMastSpeed / kMastAccel;
-  const double drop = kReleaseDrop >= kMastSpeed * ramp ? ramp + kReleaseDrop / kMastSpeed
-                                                         : 2.0 * std::sqrt(kReleaseDrop / kMastAccel);
+  const double ramp = mast_speed / mast_accel;
+  const double drop = kReleaseDrop >= mast_speed * ramp ? ramp + kReleaseDrop / mast_speed
+                                                         : 2.0 * std::sqrt(kReleaseDrop / mast_accel);
   return kGripOpen + drop;
 }
 
@@ -181,7 +181,7 @@ void PlacementController::StartMotion(double t, const std::array<double, kAxes>&
   std::array<double, kAxes> delta{};
   for (int a = 0; a < kAxes; ++a) delta[a] = to[a] - from[a];
   const auto strokes = ActuatorStrokes(delta);
-  const auto limits = ActuatorLimits(settings_.bay);
+  const auto limits = ActuatorLimits(settings_);
   constexpr int kActuatorGroup[6] = {0, 1, 1, 2, 2, 3};
   constexpr int kAxisGroup[kAxes] = {0, 1, 2, 1, 2, 3};
   const bool grouped = settings_.grouped_moves && !bay_only;
@@ -721,7 +721,8 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
           // (the centre comes L/2 (1 - cos) toward it); the seat's admittance
           // acts on top (Step's end).
           auto to = PoseToAxes(turn, end - turn * end, hold_);
-          StartMotion(t, hold_, to, settings_.lower_modes != 0, 1.0, true, settings_.lower_accel,
+          StartMotion(t, hold_, to, settings_.lower_modes != 0, 1.0, true,
+                      settings_.lower_accel / settings_.mast_accel,
                       settings_.lower_modes);
           sub_ = 1;
         } else if (sub_ == 1 && t >= motion_.end) {

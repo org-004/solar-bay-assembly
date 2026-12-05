@@ -274,6 +274,8 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
   cs.cruise_speed = settings.cruise_speed;
   cs.seat_speed = settings.seat_speed;
   cs.lower_accel = settings.lower_accel;
+  cs.mast_speed = settings.mast_speed;
+  cs.mast_accel = settings.mast_accel;
   cs.seat_zone = settings.seat_zone;
   cs.pre_seat_zone = settings.pre_seat_zone;
   cs.pre_seat_speed = settings.pre_seat_speed;
@@ -658,7 +660,7 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
   out.phase_s = controller.phase_seconds();
   // Task 146: the clock stops with the cradles clear of the tube: P9, the
   // clamp's opening and the masts' drop, after the release instant.
-  if (t_release >= 0) out.phase_s[8] = PlacementController::ReleaseSeconds();
+  if (t_release >= 0) out.phase_s[8] = PlacementController::ReleaseSeconds(settings.mast_speed, settings.mast_accel);
   out.seconds = t_release >= 0 ? t_release + out.phase_s[8] : d->time;
   if (poses != nullptr) {
     std::fprintf(poses, "# release %.4f seconds %.4f\n", t_release, out.seconds);

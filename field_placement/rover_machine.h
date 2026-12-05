@@ -59,6 +59,16 @@ const BayGrip& EnvelopeBayGrip(int modules);
 inline constexpr double kMastSpeed = 0.20;
 inline constexpr double kMastAccel = 1.0;
 inline constexpr double kMastLateralK = 52e3;
+// Task 184: the faster masts (run 179, pub/der: a SERAPID LL30 reeved 2:1 in
+// the 4-stage guide, 0.40 m/s and 2 m/s^2 at the cradle, 5 kN), simulated
+// behind placement_sweep's --fast-masts (the default stays run 158's), and
+// P7's braking at the masts with them (m/s^2; task 184: not raised but
+// lowered from 0.4: with the turn accelerating at 2 m/s^2 the axial joint
+// force in P7.2 reached 1,531 N at 0.4 and 1,717 N at 0.5 in draw 79 of the
+// 8-module bay on 150 kN/m tyres, 1,341 N at 0.3).
+inline constexpr double kFastMastSpeed = 0.40;
+inline constexpr double kFastMastAccel = 2.0;
+inline constexpr double kFastLowerAccel = 0.3;
 // Along the row the two masts and the clamped tube act as one frame: run 160
 // found the bay's along mode at 6.96 Hz with the rover held rigid; with the
 // 450 kg at the grips that is k = 450 (2 pi 6.96)^2 = 861 kN/m (der from 160).
