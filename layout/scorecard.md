@@ -268,7 +268,7 @@ A layout passes when all four hold (five with `margins.work_clearance_m`).
 | `least_clearance_m` | the least distance over the plan's schedule, from `VerifyPlan`; with `work_clearance_m`, of the pairs outside working zones, its pair, step and instant in the basis | at least the layout's `margins.clearance_m` |
 | `least_work_clearance_m` | only with `work_clearance_m` (C16, run 149): the least distance of the pairs inside working zones (a tool and its held part at a still workpiece and the parts directly beside it, on the approach leg, at work and on the retreat leg; `layout/layout_parts.h`, `Margins`), its pair, step and instant in the basis | at least the layout's `margins.work_clearance_m` |
 | `mass_in_transit_kg` | the measure of the same name | at most 13,608 kg (30,000 lb, the owner's limit for one container) |
-| `motor_torque_ratio` | task 199: the worst demand of torque over a motor's limit, by inverse dynamics over every gated arm, joint (1 to 6 and the track) and segment of the committed plan's bays; the basis names the arm, joint, step, bay and segment, and the arms not gated | at most 1.0 |
+| `motor_torque_ratio` | task 199: the worst demand of torque over a motor's limit, by inverse dynamics over every gated arm (every arm since task 220), joint (1 to 6 and the track) and segment of the committed plan's bays; the basis names the arm with the least margin to its limit, its joint, step, bay and segment, any arm not gated, and the limits' measure | at most the arm's model's limit (task 220): KR 210 0.92, KR 20 0.87, KR 10 0.86 |
 
 ### The motor torque gate (task 199)
 
@@ -280,23 +280,37 @@ plan times it, at its own `speed_scale`, the tool on the flange and the held par
 card's `torque` block holds each arm's worst ratio with its joint, step, bay and segment;
 `score_layout` prints it under the gates.
 
-- **Gated arms.** An arm whose catalogue model carries motor torque limits: the KR 210
-  R2700-2 (`models/arm.xml`, source `kuka`, each axis's limit its actuator's `forcerange`).
-  The KR 10 and KR 20 models have no motors: such arms are listed as not gated, by name, in
-  the gate's basis and in the block. A gated arm whose model cannot be built is an error.
-- **What the 1.0 rests on.** Inverse dynamics runs 1 to 7 % below physics on unsaturated
-  moves and servo feedback adds about 0.05 on joint 1 (runs 045, 209). On `rover_cell_v11`
-  physics read 0.951 (module_arm j1) and 0.964 (module_arm_a j1) on its counted steps where
-  this figure is 0.8965 and 0.9000: a plan held at 1.0 here may read up to about 1.07 in
-  physics. Arms timed with `move_torque_limit` 0.90 keep the margin.
+- **Gated arms.** An arm whose catalogue model carries motor torque limits, each axis's limit
+  its actuator's `forcerange`, the vendor's URDF `effort` (kroshu/kuka_robot_descriptions at
+  `d2fa437`): the KR 210 R2700-2 (`models/arm.xml`) and, since task 220, the KR 20 R1810-2 of
+  the pin arms and the KR 10 R1100-2 of the bolt arm (`models/kr20_r1810_2.xml`,
+  `kr10_r1100_2.xml`, servos since run 204; the xacro's line of each limit is in the model's
+  comment). An arm of any other model is listed as not gated, by name. A gated arm whose model
+  cannot be built is an error. A held pin magazine (no body in the model) is 0.5 kg at the
+  tool's working site.
+- **The limits: physics-safe (task 220).** Physics reads above inverse dynamics: the servos
+  lag their targets and push back. Each model's limit is 1.0 less the largest excess of
+  physics over inverse dynamics on any of its arms and joints, run unclipped, on v39 and its
+  twin, bay 0, every arm and stage, rounded down to 0.01 (`TorqueLimitOf`; the measurement in
+  `docs/rover-cell-r1/run220/`): KR 210 **0.92** (+0.0781, module_arm j1, step 59: physics
+  0.9746, inverse dynamics 0.8965), KR 20 **0.87** (+0.1281, pin_arm_b j2), KR 10 **0.86**
+  (+0.1388, bolt_arm j1). The KR 20 and KR 10 clip in the committed records (204), so their
+  excess was measured on a scratch run with their force limits four times the vendor's.
+  An arm passes when its worst demand is at most its own model's limit; the gate's figure and
+  limit are those of the arm with the least margin. One limit for all three would hold the
+  KR 210s to the KR 10's excess, which physics does not show on them.
 - **Both types.** The 9-module card's mix block carries `torque_m8`, the twin's gate from its
   own card. `tools/evolution/bay_types.py` (`add.sh`, `pages.py add --status chosen`,
   `add-m8`) refuses a chosen version when either card fails a gate or has no
   `motor_torque_ratio` gate. `//layout:torque_gate_test` makes a plan fail (module_arm_a's
-  moves at speed scale 1) and shows it refused.
-- **Figures (2026-12-05).** v39 `rover_cell_v11` 0.9000 (module_arm_a j1), its twin 0.8999
-  (module_arm_a j2); v4 `rover_cell_v4` 1.4238 (module_arm_a j1; module_arm 1.2908) and its
-  twin 1.4589 fail, as do v1 to v3 (1.46 to 1.51); v5 to v10 pass (0.83 to 0.96).
+  moves at speed scale 1) and shows it refused, and one move of a pin arm and of the bolt arm,
+  alone, pass as planned and fail at speed scale 2.5.
+- **Figures (task 220, 2026-12-05).** Every registered version fails the gate on its pin or
+  bolt arms. v39 `rover_cell_v11` 1.4499 against 0.87 (pin_arm_b j2, step 294, a retreat; its
+  KR 210s pass: module_arm_a 0.9000 and module_arm 0.8965 against 0.92; pin_arm_a 1.4416, the
+  bolt arm 1.1948 j3 against 0.86), its twin the same 1.4499 (step 277). Before task 220 (KR 210s
+  only, limit 1.0): v39 0.9000, twin 0.8999; v1 to v4 failed (1.42 to 1.51), v5 to v10 passed
+  (0.83 to 0.96).
 
 ## The rule of the part count
 

@@ -210,7 +210,17 @@
     </body>
   </worldbody>
   <actuator>
-    <!-- Position servos: kp and armature ours (above); forcerange the vendor's effort. -->
+    <!--
+      Position servos: kp and armature ours (above); forcerange the vendor's
+      torque limit, which the motor torque gate of the scorecard also holds
+      each axis to (layout/scorecard_torque.h, task 220). Source of each
+      limit: the <limit effort> (N m) of joint_1 to joint_6 in
+      github.com/kroshu/kuka_robot_descriptions, kuka_cybertech_support/urdf/kr20_r1810_2_macro.xacro,
+      at commit d2fa437 (pinned in MODULE.bazel), lines 147, 154, 161, 168, 175, 182 in that order,
+      copied to every digit. It is the vendor's robot description, not a
+      data sheet: KUKA's data sheet of this arm publishes no main-axis motor
+      torques, so this is the published figure, not a derived stand-in.
+    -->
     <position name="arm_motor_1" class="arm" joint="arm_joint_1" inheritrange="1"
               kp="1.2e6" dampratio="1" forcerange="-1809.6 1809.6"/>
     <position name="arm_motor_2" class="arm" joint="arm_joint_2" inheritrange="1"

@@ -306,7 +306,12 @@ TEST(Scorecard, TheChosenLayoutsCard) {
     EXPECT_EQ(g.pass, g.name != kTorqueGateName) << g.name << ": " << g.basis;
   }
   EXPECT_EQ(card->gates.back().name, kTorqueGateName);
-  EXPECT_NEAR(card->gates.back().figure, 1.42, 0.01);
+  // Since task 220 every arm is gated: the worst against its limit is a pin
+  // arm's (KR 20, 1.49 against 0.87); module_arm_a's KR 210 still asks 1.42.
+  EXPECT_NEAR(card->gates.back().figure, 1.49, 0.01);
+  for (const ArmTorque& t : card->torque) {
+    if (t.arm == "module_arm_a") EXPECT_NEAR(t.ratio, 1.42, 0.01);
+  }
   EXPECT_FALSE(card->pass);
   const std::optional<double> mass = value("mass_in_transit_kg");
   ASSERT_TRUE(mass.has_value());

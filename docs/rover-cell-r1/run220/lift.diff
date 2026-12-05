@@ -1,0 +1,54 @@
+diff --git a/models/kr10_r1100_2.xml b/models/kr10_r1100_2.xml
+index bd66e64..43f9b67 100644
+--- a/models/kr10_r1100_2.xml
++++ b/models/kr10_r1100_2.xml
+@@ -195,16 +195,16 @@
+   <actuator>
+     <!-- Position servos: kp and armature ours (above); forcerange the vendor's effort. -->
+     <position name="arm_motor_1" class="arm" joint="arm_joint_1" inheritrange="1"
+-              kp="2.0e5" dampratio="1" forcerange="-288.36 288.36"/>
++              kp="2.0e5" dampratio="1" forcerange="-1153.44 1153.44"/>
+     <position name="arm_motor_2" class="arm" joint="arm_joint_2" inheritrange="1"
+-              kp="3.5e5" dampratio="1" forcerange="-311.99661990909851 311.99661990909851"/>
++              kp="3.5e5" dampratio="1" forcerange="-1247.986479636394 1247.986479636394"/>
+     <position name="arm_motor_3" class="arm" joint="arm_joint_3" inheritrange="1"
+-              kp="8.6e4" dampratio="1" forcerange="-119.75898206876661 119.75898206876661"/>
++              kp="8.6e4" dampratio="1" forcerange="-479.03592827506645 479.03592827506645"/>
+     <position name="arm_motor_4" class="arm" joint="arm_joint_4" inheritrange="1"
+-              kp="6.1e3" dampratio="1" forcerange="-46.080276297203334 46.080276297203334"/>
++              kp="6.1e3" dampratio="1" forcerange="-184.32110518881333 184.32110518881333"/>
+     <position name="arm_motor_5" class="arm" joint="arm_joint_5" inheritrange="1"
+-              kp="8.9e3" dampratio="1" forcerange="-41.613521240808865 41.613521240808865"/>
++              kp="8.9e3" dampratio="1" forcerange="-166.45408496323546 166.45408496323546"/>
+     <position name="arm_motor_6" class="arm" joint="arm_joint_6" inheritrange="1"
+-              kp="3.6e3" dampratio="1" forcerange="-28.03861 28.03861"/>
++              kp="3.6e3" dampratio="1" forcerange="-112.15444 112.15444"/>
+   </actuator>
+ </mujoco>
+diff --git a/models/kr20_r1810_2.xml b/models/kr20_r1810_2.xml
+index 2dd7eb2..74de7bc 100644
+--- a/models/kr20_r1810_2.xml
++++ b/models/kr20_r1810_2.xml
+@@ -212,16 +212,16 @@
+   <actuator>
+     <!-- Position servos: kp and armature ours (above); forcerange the vendor's effort. -->
+     <position name="arm_motor_1" class="arm" joint="arm_joint_1" inheritrange="1"
+-              kp="1.2e6" dampratio="1" forcerange="-1809.6 1809.6"/>
++              kp="1.2e6" dampratio="1" forcerange="-7238.4 7238.4"/>
+     <position name="arm_motor_2" class="arm" joint="arm_joint_2" inheritrange="1"
+-              kp="1.8e6" dampratio="1" forcerange="-1569.10108031 1569.10108031"/>
++              kp="1.8e6" dampratio="1" forcerange="-6276.40432124 6276.40432124"/>
+     <position name="arm_motor_3" class="arm" joint="arm_joint_3" inheritrange="1"
+-              kp="5.7e5" dampratio="1" forcerange="-792.65293994 792.65293994"/>
++              kp="5.7e5" dampratio="1" forcerange="-3170.61175976 3170.61175976"/>
+     <position name="arm_motor_4" class="arm" joint="arm_joint_4" inheritrange="1"
+-              kp="3.3e4" dampratio="1" forcerange="-249.07279191 249.07279191"/>
++              kp="3.3e4" dampratio="1" forcerange="-996.29116764 996.29116764"/>
+     <position name="arm_motor_5" class="arm" joint="arm_joint_5" inheritrange="1"
+-              kp="5.1e4" dampratio="1" forcerange="-238.86712523 238.86712523"/>
++              kp="5.1e4" dampratio="1" forcerange="-955.46850092 955.46850092"/>
+     <position name="arm_motor_6" class="arm" joint="arm_joint_6" inheritrange="1"
+-              kp="1.3e4" dampratio="1" forcerange="-104.6412 104.6412"/>
++              kp="1.3e4" dampratio="1" forcerange="-418.5648 418.5648"/>
+   </actuator>
+ </mujoco>

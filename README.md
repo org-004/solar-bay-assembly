@@ -32,8 +32,8 @@ The recording shows a bay of 9 modules (`rover_cell_v11`).
 
 | Version | Cycle time | One bay | Failures per bay | Arms | Part count | Placement error | Mass in transit | Gates |
 |---|---|---|---|---|---|---|---|---|
-| v39, 9 modules | 451.72 s per bay (planned) | 462.62 s | 0.382 | 5 | 26 | none | 6260.0 kg | all 5 pass |
-| v39, 8 modules | 406.10 s per bay (planned) | 413.45 s | 0.342 | 5 | 26 | none | 6260.0 kg | all 5 pass |
+| v39, 9 modules | 451.72 s per bay (planned) | 462.62 s | 0.382 | 5 | 26 | none | 6260.0 kg | FAIL: motor_torque_ratio |
+| v39, 8 modules | 406.10 s per bay (planned) | 413.45 s | 0.342 | 5 | 26 | none | 6260.0 kg | FAIL: motor_torque_ratio |
 
 [The rover cell: two 20 ft platforms and a rover in the lane: progress and versions](rover_cell/progress.md)
 
