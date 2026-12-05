@@ -82,7 +82,7 @@ def by_series(lines):
 
 def main():
     kpis = manifest()
-    check(set(kpis) == {"s_per_module", "failures_per_bay", "assumed_s", "changeover_s"},
+    check(set(kpis) == {"s_per_module", "failures_per_bay", "assumed_s", "changeover_s", "torque_ratio"},
           "rover-cell's KPIs: %s" % sorted(kpis))
     asm = kpis.get("assumed_s", {})
     check([s["id"] for s in asm.get("series", [])] == ["m9", "m8"], "assumed_s's series: %r" % asm.get("series"))
@@ -159,6 +159,10 @@ def main():
                   "assumed_s %s %r, the scores file's %r" % (t, got.get(("assumed_s", t)), want_s))
             check(0 < got.get(("assumed_s", t), 0) <= cards[t]["process"]["span_s"],
                   "assumed_s %s within the bay's span" % t)
+        for t in ("m9", "m8"):
+            gate = [g for g in cards[t].get("gates", []) if g["name"] == "motor_torque_ratio"]
+            check(gate and got.get(("torque_ratio", t)) == gate[0]["figure"] and gate[0]["figure"] <= 1.0,
+                  "torque_ratio %s %r, the scores file's gate %r" % (t, got.get(("torque_ratio", t)), gate))
         for series in ("9to8", "8to9"):
             check(near(got.get(("changeover_s", series)), card_mix.get("changeover_s_" + series)),
                   "changeover_s %s %r, the scorecard's %r" % (series, got.get(("changeover_s", series)),

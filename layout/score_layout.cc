@@ -5,7 +5,9 @@
 //                                  missing or stale; exit 0 when every gate passes
 //   score_layout <name> --write    compute it and write rover_cell/scores/<name>.json
 //                                  into the source tree (BUILD_WORKSPACE_DIRECTORY)
-//   score_layout --all [--write]   one table of every layout with a scorecard
+//   score_layout <name> --refresh  write it again with the mix, the process seconds and
+//                                  the motor torque gate made afresh (its files fresh)
+//   score_layout --all [--write | --refresh]   one table of every layout with a scorecard
 //
 // Without a name (and without --all), the chosen layout: the one
 // rover_cell/versions.json names (VERSIONS_JSON; layout/layout.h, ChosenLayout);

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 r"""rover_cell.py: rover-cell's P0 KPIs at a commit (kpi/README.md).
 
-    python3 kpi/rover_cell.py [--kpi s_per_module|failures_per_bay|assumed_s|changeover_s] TREE
+    python3 kpi/rover_cell.py [--kpi s_per_module|failures_per_bay|assumed_s|changeover_s|torque_ratio] TREE
 
 TREE is a checkout of the commit to measure. Reads TREE's rover_cell/versions.json,
 takes the chosen version of direction rover-cell (the newest with status
@@ -30,6 +30,12 @@ prints JSON lines {"kpi", "series", "value", "note"}:
                     process time with no source but our estimate, the scores file's
                     process.critical_assumed_s (layout/scorecard.md, "Process seconds")
     series m9, m8: each type's (a scores file without a process block: nothing)
+  torque_ratio      P1 (task 199), beside s_per_module: the scores file's gate
+                    motor_torque_ratio, the worst demand of torque over a motor's
+                    limit by inverse dynamics over every gated arm, joint and segment
+                    of the plan (layout/scorecard.md, "The motor torque gate"); a
+                    chosen version holds at most 1.0
+    series m9, m8: each type's (a scores file without the gate: nothing)
 
 A version without one of the two types (every version before task 197) has no
 mix: nothing for series mix and bound, and the type it has is still printed.
@@ -55,7 +61,8 @@ import sys
 import time
 
 DIRECTION = "rover-cell"
-KPIS = ("s_per_module", "failures_per_bay", "assumed_s", "changeover_s")
+KPIS = ("s_per_module", "failures_per_bay", "assumed_s", "changeover_s", "torque_ratio")
+TORQUE_GATE = "motor_torque_ratio"
 BOUND_TARGET = "//rover_cell/bound:cycle_bound"
 MODULES = {"m8": 8, "m9": 9}
 
@@ -199,6 +206,17 @@ def lines(tree, want, bazel, prog=None):
                 out.append(("assumed_s", t, round(float(v), 6),
                             "%s %s: bay 0's critical %.2f s, %.2f assumed; all %.2f, %.2f assumed" % (
                                 vid, have[t][0], p["critical_s"], v, p["all_s"], p["all_assumed_s"])))
+    if "torque_ratio" in want:
+        for t in ("m9", "m8"):
+            if t not in have:
+                continue
+            g = [g for g in have[t][2].get("gates", []) if g.get("name") == TORQUE_GATE]
+            v = g[0].get("figure") if g else None
+            if isinstance(v, (int, float)) and not isinstance(v, bool):
+                where = re.search(r"bays: (\S+ \S+), step (\d+)", g[0].get("basis", ""))
+                out.append(("torque_ratio", t, round(float(v), 6), "%s %s: %s%s, %s" % (
+                    vid, have[t][0], "%s step %s" % where.groups() if where else "worst",
+                    "" if g[0].get("pass") else " FAIL", "inverse dynamics, limit 1.0")))
     return out
 
 

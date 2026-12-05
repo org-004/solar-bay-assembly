@@ -16,6 +16,11 @@ program prints the figures.
   `CheckLayout` and `VerifyPlan` (about 16 s), and says so on standard error.
 - `-- <name> --json` prints the same scorecard as JSON; `-- <name> --write` writes it to
   `rover_cell/scores/<name>.json`.
+- `-- <name> --refresh` (and `-- --all --refresh`) writes a card whose three sha256 match
+  again with the blocks that need neither the checker nor the verifier made afresh: the mix,
+  the process seconds and the motor torque gate (a few seconds a layout). A stale card is
+  refused (exit 2): write it with `--write`. A committed card without the torque gate is
+  printed with the gate computed afresh and a note on standard error (task 199).
 - `-- --all` prints one row per layout that has a committed scorecard (`rover_cell/scores/*.json`),
   one column per measure, and the gates as one column; `-- --all --write` first writes the
   scorecard of every layout that has a committed plan.
@@ -238,7 +243,7 @@ committed plan does not hold that time, so it is not known.
 
 ## The gates
 
-A layout passes when all three hold (four with `margins.work_clearance_m`).
+A layout passes when all four hold (five with `margins.work_clearance_m`).
 
 | Gate | Figure | Limit |
 |---|---|---|
@@ -246,6 +251,35 @@ A layout passes when all three hold (four with `margins.work_clearance_m`).
 | `least_clearance_m` | the least distance over the plan's schedule, from `VerifyPlan`; with `work_clearance_m`, of the pairs outside working zones, its pair, step and instant in the basis | at least the layout's `margins.clearance_m` |
 | `least_work_clearance_m` | only with `work_clearance_m` (C16, run 149): the least distance of the pairs inside working zones (a tool and its held part at a still workpiece and the parts directly beside it, on the approach leg, at work and on the retreat leg; `layout/layout_parts.h`, `Margins`), its pair, step and instant in the basis | at least the layout's `margins.work_clearance_m` |
 | `mass_in_transit_kg` | the measure of the same name | at most 13,608 kg (30,000 lb, the owner's limit for one container) |
+| `motor_torque_ratio` | task 199: the worst demand of torque over a motor's limit, by inverse dynamics over every gated arm, joint (1 to 6 and the track) and segment of the committed plan's bays; the basis names the arm, joint, step, bay and segment, and the arms not gated | at most 1.0 |
+
+### The motor torque gate (task 199)
+
+The owner's P1 of 2026-12-04: every joint of every arm within its motor's torque over the bays
+of the plan, or the version is not chosen. `layout/scorecard_torque.h` runs every segment of
+the plan with a path (moves, approaches, work, retreats; not waits) of each arm through
+`ArmDynamics::AlongSegment` (`layout/layout_torque.h`): `mj_inverse` along the segment as the
+plan times it, at its own `speed_scale`, the tool on the flange and the held part rigid. The
+card's `torque` block holds each arm's worst ratio with its joint, step, bay and segment;
+`score_layout` prints it under the gates.
+
+- **Gated arms.** An arm whose catalogue model carries motor torque limits: the KR 210
+  R2700-2 (`models/arm.xml`, source `kuka`, each axis's limit its actuator's `forcerange`).
+  The KR 10 and KR 20 models have no motors: such arms are listed as not gated, by name, in
+  the gate's basis and in the block. A gated arm whose model cannot be built is an error.
+- **What the 1.0 rests on.** Inverse dynamics runs 1 to 7 % below physics on unsaturated
+  moves and servo feedback adds about 0.05 on joint 1 (runs 045, 209). On `rover_cell_v11`
+  physics read 0.951 (module_arm j1) and 0.964 (module_arm_a j1) on its counted steps where
+  this figure is 0.8965 and 0.9000: a plan held at 1.0 here may read up to about 1.07 in
+  physics. Arms timed with `move_torque_limit` 0.90 keep the margin.
+- **Both types.** The 9-module card's mix block carries `torque_m8`, the twin's gate from its
+  own card. `tools/evolution/bay_types.py` (`add.sh`, `pages.py add --status chosen`,
+  `add-m8`) refuses a chosen version when either card fails a gate or has no
+  `motor_torque_ratio` gate. `//layout:torque_gate_test` makes a plan fail (module_arm_a's
+  moves at speed scale 1) and shows it refused.
+- **Figures (2026-12-05).** v39 `rover_cell_v11` 0.9000 (module_arm_a j1), its twin 0.8999
+  (module_arm_a j2); v4 `rover_cell_v4` 1.4238 (module_arm_a j1; module_arm 1.2908) and its
+  twin 1.4589 fail, as do v1 to v3 (1.46 to 1.51); v5 to v10 pass (0.83 to 0.96).
 
 ## The rule of the part count
 
