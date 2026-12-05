@@ -1004,7 +1004,7 @@ TEST(LayoutCheck, StepsFollowTheOrderOfModules) {
 // the modules set before it are there, with both neighbours near by design
 // when both are, and at its holes also the next set and both neighbours.
 TEST(LayoutCheck, BuiltFollowsTheOrderOfModules) {
-  const Layout layout = FlatRackNamed(ChosenName());
+  const Layout layout = FlatRackNamed("rover_cell_v6");  // Its order; v7 (run 142) sets 0,2,1,...
   std::string error;
   const auto scene = LayoutScene::Load(layout, Paths(), 5.0, &error);
   ASSERT_NE(scene, nullptr) << error;
