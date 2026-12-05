@@ -367,8 +367,25 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
     std::fprintf(frames, "\n");
   }
 
+  // Task 189: the state for a rendering, and the scene with what only the
+  // picture needs (the same bodies and joints, so the same qpos).
+  std::FILE* poses = settings.poses.empty() ? nullptr : std::fopen(settings.poses.c_str(), "w");
+  if (poses != nullptr) {
+    ModelSettings shown = settings.model;
+    shown.visual = true;
+    if (std::FILE* xml = std::fopen((settings.poses + ".xml").c_str(), "w")) {
+      std::fputs(PlacementXml(draw, shown).c_str(), xml);
+      std::fclose(xml);
+    }
+  }
+
   for (long step = 0;; ++step) {
     const double t = d->time;
+    if (poses != nullptr && step % 40 == 0) {
+      std::fprintf(poses, "%.4f %d %d", t, controller.phase(), controller.stage());
+      for (int k = 0; k < m->nq; ++k) std::fprintf(poses, " %.9g", d->qpos[k]);
+      std::fprintf(poses, "\n");
+    }
     if (frames != nullptr && step % 80 == 0) {
       std::fprintf(frames, "%.3f,%d,%.6f", t, controller.phase(), d->qpos[m->jnt_qposadr[j_pitch]]);
       for (int b : frame_bodies) std::fprintf(frames, ",%.5f,%.5f", d->xpos[3 * b + 1], d->xpos[3 * b + 2]);
@@ -643,6 +660,10 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
   // clamp's opening and the masts' drop, after the release instant.
   if (t_release >= 0) out.phase_s[8] = PlacementController::ReleaseSeconds();
   out.seconds = t_release >= 0 ? t_release + out.phase_s[8] : d->time;
+  if (poses != nullptr) {
+    std::fprintf(poses, "# release %.4f seconds %.4f\n", t_release, out.seconds);
+    std::fclose(poses);
+  }
   // R7 (task 146), run 123's form: P1 and P4 the camera's five frames
   // (0.05 s) and its latency; P2, P5, P7's turn and P6's slide at the
   // actuators' full limits (the controller's floor_seconds); P3 0 (123);

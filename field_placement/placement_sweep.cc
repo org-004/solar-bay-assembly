@@ -21,6 +21,9 @@
 //   bazel run --config=opt //field_placement:placement_sweep -- --seat-scan [controller options]
 //   ... --baseline --frames FILE: also a CSV of the side view every 40 ms
 //       (tools/plots/placement_gif.py makes docs/img/bay_placement.gif of it)
+//   ... --baseline --poses FILE: also the state every 20 ms and the scene with
+//       its visual geometry (task 189; tools/video/placement_record.sh renders
+//       docs/img/bay_placement_3d.gif of it with field_placement:placement_render)
 //   bazel run --config=opt //field_placement:placement_sweep -- --sweep N [--seed S]
 //       [--unshaped] [--stabilised] [--lead-in MM] [--clearance MM] [--threads K] [--each]
 //       [--entry MM/S] [--cruise MM/S] [--seat MM/S] [--seat-zone MM] [--lower-accel F]
@@ -626,6 +629,7 @@ int main(int argc, char** argv) {
     else if (a == "--slide-decel" && more) rs.slide_decel = RealArg(args[++i]);
     else if (a == "--slide-period" && more) rs.slide_period = RealArg(args[++i]);
     else if (a == "--frames" && more) rs.frames = args[++i];
+    else if (a == "--poses" && more) rs.poses = args[++i];
     else if (a == "--surge-gain" && more) rs.surge_gain = RealArg(args[++i]);
     else if (a == "--surge-hp" && more) rs.surge_hp = RealArg(args[++i]);
     else if (a == "--surge-lp" && more) rs.surge_lp = RealArg(args[++i]);

@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Pages, captions and registry entries from rover_cell/versions.json and rover_cell/scores/*.json.
 
+The README's results block ends with the field placement's section, written from its own
+record, field_placement/recording.json (task 189; tools/video/placement_record.sh makes the
+record and its GIF from a placement_sweep --baseline run).
+
 Usage:
   pages.py write [--root DIR]     write <program>/progress.md, the cycle-time
                                   charts <program>/cycle.svg and the
@@ -644,6 +648,38 @@ def results_block(reg):
     return "\n".join(L)
 
 
+PLACEMENT_RECORD = "field_placement/recording.json"
+PLACEMENT_KEYS = ("recording", "recorded_at", "task", "command", "bay", "tyre_kn_per_m",
+                  "seconds_without_entry", "entry_seconds", "seconds_with_entry")
+
+
+def placement_lines(root):
+    """The README's field-placement section from field_placement/recording.json (task 189)."""
+    r = load_json(os.path.join(root, PLACEMENT_RECORD))
+    missing = [k for k in PLACEMENT_KEYS if k not in r]
+    if missing:
+        raise Error("%s lacks %s" % (PLACEMENT_RECORD, ", ".join(missing)))
+    if not os.path.exists(os.path.join(root, r["recording"])):
+        raise Error("%s: its recording %s does not exist" % (PLACEMENT_RECORD, r["recording"]))
+    without, entry, with_entry = (float(r[k]) for k in ("seconds_without_entry", "entry_seconds",
+                                                         "seconds_with_entry"))
+    commit = "[`%s`](%s%s)" % (r["recorded_at"], REPO_URL, r["recorded_at"])
+    alt = ("The rover places a finished bay: the baseline at %s, %.3f s from the hand-over to the "
+           "release, %.3f s with the entry" % (r["recorded_at"], without, with_entry))
+    return ["### Field placement: the rover places a finished bay", "",
+            "![%s](%s)" % (alt, r["recording"]), "",
+            "| Seconds a bay, with the entry | Hand-over to release | Entry (parallel park) | Bay | Tyres |",
+            "|---|---|---|---|---|",
+            "| **%.3f s** | %.3f s (simulated) | %.3f s (replayed, derived) | %s | %g kN/m |" % (
+                with_entry, without, entry, r["bay"], float(r["tyre_kn_per_m"])), "",
+            "The baseline placement (`placement_sweep --baseline`) at %s, simulated in MuJoCo from the "
+            "hand-over to the release and drawn from its bodies' poses; the entry before it is replayed, "
+            "not simulated. Played at real time; the inset frames the joint. Recorded by task %s with "
+            "`%s`, which re-records the GIF and this record after a new baseline." % (
+                commit, r["task"], r["command"]), "",
+            "[Field placement](field_placement/README.md)", ""]
+
+
 def readme_text(reg):
     path = os.path.join(reg.root, "README.md")
     text = read_text(path)
@@ -653,7 +689,7 @@ def readme_text(reg):
         e = lines.index(END, b + 1)
     except ValueError:
         raise Error("README.md lacks the lines\n%s\n%s" % (BEGIN, END))
-    new = lines[:b + 1] + [""] + results_block(reg).split("\n") + lines[e:]
+    new = lines[:b + 1] + [""] + results_block(reg).split("\n") + placement_lines(reg.root) + lines[e:]
     return "\n".join(new)
 
 

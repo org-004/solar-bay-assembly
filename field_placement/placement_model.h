@@ -145,6 +145,11 @@ struct ModelSettings {
   bool axial_chain = true;
   int axial_split = 2;
   double timestep = 0.00005;  // s; the controller steps every 0.5 ms
+  // Task 189: geometry for the picture only (placement_visual.h): the bays'
+  // tubes, rails and modules, the rover's body, wheels, masts and cradles,
+  // the piles and the ground, each without contact or mass. Off in every run;
+  // the scene's bodies and joints are the same either way.
+  bool visual = false;
 };
 
 std::string PlacementXml(const Draw& draw, const ModelSettings& settings);

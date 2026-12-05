@@ -146,6 +146,11 @@ struct RunSettings {
   double settle_window_z = -1;  // s; < 0: half a period of the slower of the along and the overhangs' modes
   bool trace = false;  // print a line of state every 50 ms to stderr
   std::string frames;  // when set, a CSV of points in the side view every 40 ms to this file
+  // Task 189: when set, the whole state every 20 ms to this file ("t phase
+  // stage qpos..." lines, then "# release T seconds S"), and the scene with
+  // its visual-only geometry (ModelSettings::visual) to this path + ".xml",
+  // for field_placement:placement_render. Output only: the run is the same.
+  std::string poses;
 };
 
 struct Placement {

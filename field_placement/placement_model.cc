@@ -10,6 +10,7 @@
 
 #include "field_placement/joint_model.h"
 #include "field_placement/placement_math.h"
+#include "field_placement/placement_visual.h"
 
 namespace cell::field_placement {
 namespace {
@@ -141,8 +142,14 @@ std::string PlacementXml(const Draw& draw, const ModelSettings& settings) {
       Fmt("<option timestep=\"%.6f\" integrator=\"implicitfast\" cone=\"elliptic\"/>\n",
           settings.axial_chain ? settings.timestep : 0.0005) +
       "<compiler angle=\"radian\" autolimits=\"true\"/>\n"
-      "<size memory=\"20M\"/>\n<asset>" +
-      NeckAssetXml("leadin", c, w) + "</asset>\n<worldbody>\n";
+      "<size memory=\"20M\"/>\n" + (settings.visual ? VisualHeadXml() : "") + "<asset>" +
+      NeckAssetXml("leadin", c, w) + (settings.visual ? VisualAssetXml() : "") +
+      "</asset>\n<worldbody>\n";
+  // Task 189: what only the picture needs (placement_visual.h), at `origin`
+  // metres from a bay's plain end, its part in [lo, hi).
+  auto shown = [&](double tube_end, bool neck, double origin, double lo, double hi) {
+    return settings.visual ? BayVisualXml(bay, tube_end, neck, origin, lo, hi) : std::string();
+  };
 
 
   // Saddles.
@@ -150,6 +157,7 @@ std::string PlacementXml(const Draw& draw, const ModelSettings& settings) {
   const Vec3 seat_b{draw.pile_b_x, bay_length - kSaddleBeforeEnd + draw.pile_b_y,
                     seat_z + draw.pile_b_z};
   xml += Saddle("saddle_a", seat_a) + Saddle("saddle_b", seat_b);
+  if (settings.visual) xml += WorldVisualXml(seat_a, seat_b, kSeatAboveTop);
 
   // The placed bay: straight from its plain end through saddle A's seat.
   const Vec3 plain{draw.prev_x, -bay_length, seat_z + draw.prev_z};
@@ -176,6 +184,7 @@ std::string PlacementXml(const Draw& draw, const ModelSettings& settings) {
     }
     if (chain) xml += AxialSlide(Fmt("placed%d_axial", i), first, mass_per_metre * first);
     xml += LinkInertial(bay, first / 2.0, first);
+    xml += shown(bay_length, false, i * first, i * first, (i + 1) * first);
   }
   // Last link, 1.0 m: saddle A 0.5 m from its end, then the neck.
   xml += Fmt("<body name=\"placed_end\" pos=\"0 %.6f 0\">\n", first);
@@ -190,6 +199,7 @@ std::string PlacementXml(const Draw& draw, const ModelSettings& settings) {
                k, 2.0 * kAxialZeta * std::sqrt(k * mass_per_metre));
   }
   xml += LinkInertial(bay, 0.5, 1.0);
+  xml += shown(bay_length, false, bay_length - 1.0, bay_length - 1.0, bay_length);
   xml += Tube("placed_tube", 0.2, 0.8);
   xml += NeckGeomsXml("placed", 1.0, c, w, "leadin", "contype=\"1\" conaffinity=\"2\"");
   xml += "<site name=\"shoulder\" pos=\"0 1.0 0\" size=\"0.005\"/>\n";
@@ -244,6 +254,7 @@ std::string PlacementXml(const Draw& draw, const ModelSettings& settings) {
              "<inertial pos=\"0 0 0.3\" mass=\"%.1f\" diaginertia=\"10 10 10\"/>\n"
              "<body name=\"rover\">\n",
              kWheelMass);
+  if (settings.visual) xml += RoverWheelsXml();
   for (const Spring& sp : tyres) {
     const bool z = std::string(sp.name) == "tyre_z";
     xml += Fmt("<joint name=\"%s\" type=\"%s\" axis=\"%s\" stiffness=\"%.1f\"%s damping=\"%.1f\"/>\n",
@@ -253,6 +264,7 @@ std::string PlacementXml(const Draw& draw, const ModelSettings& settings) {
   }
   xml += Fmt("<inertial pos=\"0 0 %.3f\" mass=\"%.1f\" diaginertia=\"%.0f %.0f %.0f\"/>\n", body_cg,
              m_body, box_pitch, box_roll, box_yaw);
+  if (settings.visual) xml += RoverBodyXml();
   // The masts' compliance at the cradles' height (158, 160), then the axes.
   const double k_mast_x = 2 * kMastLateralK, k_mast_yaw = 2 * kMastLateralK * l * l;
   xml += Fmt("<body name=\"mast\" pos=\"0 0 %.6f\">\n", grip_h);
@@ -273,6 +285,7 @@ std::string PlacementXml(const Draw& draw, const ModelSettings& settings) {
                names[a], names[a], types[a], axes[a], kCarriageMass[a]);
   }
   xml += "<site name=\"car_site\" pos=\"0 0 0\" size=\"0.01\"/>\n";
+  if (settings.visual) xml += CradlesXml();
   for (int a = 1; a < kAxes; ++a) xml += "</body>\n";
   xml += "</body>\n</body>\n</body>\n";
 
@@ -287,6 +300,9 @@ std::string PlacementXml(const Draw& draw, const ModelSettings& settings) {
          "<joint name=\"bay_pitch\" type=\"hinge\" axis=\"1 0 0\"/>\n"
          "<joint name=\"bay_roll\" type=\"hinge\" axis=\"0 1 0\"/>\n";
   xml += LinkInertial(bay, 0.0, 2.0 * l);
+  // The new bay's tube ends at its shoulder, its neck 0.1 m beyond.
+  const double span_centre = bay.SpanCentre(), tube_end = bay_length - kNeckLength;
+  xml += shown(tube_end, true, span_centre, span_centre - l, span_centre + l);
   for (int side = -1; side <= 1; side += 2) {
     // Task 181: each overhang its own length (1.876 and 3.020 m for the
     // 8-module bay at hold_2/hold_6; 3.020 both for the 9-module bay).
@@ -313,6 +329,8 @@ std::string PlacementXml(const Draw& draw, const ModelSettings& settings) {
             }
             xml += AxialSlide(Fmt("near%d_axial%d", i, j), e, mass_per_metre * e);
             xml += LinkInertial(bay, -e / 2.0, e);
+            const double u = span_centre - l - (i * split + j) * e;
+            xml += shown(tube_end, true, u, u - e, u);
           }
         } else if (i == 0) {
           xml += AxialSlide("far_axial", overhang, mass_per_metre * overhang);
@@ -330,6 +348,8 @@ std::string PlacementXml(const Draw& draw, const ModelSettings& settings) {
                    i == 0 ? "" : "_end", k, 2.0 * kAxialZeta * std::sqrt(k * mass));
       }
       xml += LinkInertial(bay, side * link / 2.0, link);
+      const double u = span_centre + side * (l + i * link);
+      xml += shown(tube_end, true, u, side < 0 ? u - link : u, side < 0 ? u : u + link);
     }
     if (side < 0) {
       const double face = -link / split;  // the end face, in the last body
