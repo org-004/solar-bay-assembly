@@ -1,0 +1,43 @@
+layout: rover_cell_v11_ms_r47
+base: rover_lane
+module_arms: 2
+pin_arms: 2
+arms: 5
+clearance_m: 0.0500
+plan_pad_m: 0.0030
+joint_margin_deg: 5.0
+moves: 131
+moves_found: 131
+bay_planned_s: 427.56
+bay_model_s: 423.92
+bays: 1
+bay_0_tube_in: 0.00 to 3.42 s
+bay_0_clamp: 3.42 to 8.42 s
+bay_0_transfer_1_to_2: 154.04 to 161.66 s
+bay_0_transfer_2_to_3: 277.97 to 285.59 s
+bay_0_release: 420.35 to 420.35 s
+bay_0_bay_out: 424.14 to 427.56 s
+bay_0_stage_1: 8.42 to 154.04 s (145.62 s)
+bay_0_stage_2: 161.66 to 277.97 s (116.32 s)
+bay_0_stage_3: 285.59 to 424.14 s (138.55 s)
+one_bay_s: 427.56
+cycle_s: 427.56
+interval_s: 0.00
+phase_tube_in_planned_s: 3.42
+phase_tube_in_model_s: 3.42
+phase_clamp_planned_s: 5.00
+phase_clamp_model_s: 5.00
+phase_rails_planned_s: 151.04
+phase_rails_model_s: 127.95
+phase_modules_planned_s: 239.78
+phase_modules_model_s: 261.74
+phase_end_planned_s: 13.08
+phase_end_model_s: 10.57
+phase_transfer_planned_s: 15.24
+phase_transfer_model_s: 15.24
+least_clearance_m: 0.0500
+least_arm_to_arm_m: 0.0640
+least_joint_margin_deg: 6.00
+waits: 58
+wait_s: 1247.72
+complete: true

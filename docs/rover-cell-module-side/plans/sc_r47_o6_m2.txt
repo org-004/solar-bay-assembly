@@ -1,0 +1,52 @@
+layout: rover_cell_v11_ms_r47_o6_m2
+base: rover_lane
+module_arms: 2
+pin_arms: 2
+arms: 5
+clearance_m: 0.0500
+plan_pad_m: 0.0030
+joint_margin_deg: 5.0
+moves: 131
+moves_found: 131
+bay_planned_s: 421.30
+bay_model_s: 433.95
+bays: 1
+bay_0_tube_in: 0.00 to 3.42 s
+bay_0_clamp: 3.42 to 8.42 s
+bay_0_transfer_1_to_2: 153.04 to 160.66 s
+bay_0_transfer_2_to_3: 277.24 to 284.86 s
+bay_0_release: 414.09 to 414.09 s
+bay_0_bay_out: 417.88 to 421.30 s
+bay_0_stage_1: 8.42 to 153.04 s (144.62 s)
+bay_0_stage_2: 160.66 to 277.24 s (116.58 s)
+bay_0_stage_3: 284.86 to 417.88 s (133.03 s)
+one_bay_s: 421.30
+cycle_s: 421.30
+interval_s: 0.00
+phase_tube_in_planned_s: 3.42
+phase_tube_in_model_s: 3.42
+phase_clamp_planned_s: 5.00
+phase_clamp_model_s: 5.00
+phase_rails_planned_s: 151.04
+phase_rails_model_s: 127.95
+phase_modules_planned_s: 233.52
+phase_modules_model_s: 271.69
+phase_end_planned_s: 13.08
+phase_end_model_s: 10.65
+phase_transfer_planned_s: 15.24
+phase_transfer_model_s: 15.24
+least_clearance_m: 0.0500
+least_arm_to_arm_m: 0.0561
+least_joint_margin_deg: 6.00
+waits: 64
+wait_s: 1222.67
+complete: false
+fault: verify: arm module_arm, step 10 (set rail 3), its move from 58.399 s was planned in a bay without what is there while it runs: module 0
+fault: verify: arm module_arm, step 11 (take rail 4), its move from 64.391 s was planned in a bay without what is there while it runs: module 0
+fault: verify: arm module_arm, step 12 (set rail 4), its move from 69.480 s was planned in a bay without what is there while it runs: module 0
+fault: verify: arm module_arm, step 70 (take rail 6), its move from 174.247 s was planned in a bay without what is there while it runs: module 3
+fault: verify: arm module_arm, step 71 (set rail 6), its move from 180.100 s was planned in a bay without what is there while it runs: module 3
+fault: verify: arm module_arm, step 72 (take rail 7), its move from 186.091 s was planned in a bay without what is there while it runs: module 3
+fault: verify: arm module_arm, step 73 (set rail 7), its move from 191.181 s was planned in a bay without what is there while it runs: module 3
+fault: verify: arm module_arm, step 128 (set rail 9), its move from 302.273 s was planned in a bay without what is there while it runs: module 6
+fault: verify: arm module_arm, step 157 (take module 8), its move from 307.935 s was planned in a bay without what is there while it runs: 20 pallet modules (it has 19)

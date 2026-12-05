@@ -1,0 +1,60 @@
+layout: rover_cell_v11_ms_m2
+base: rover_lane
+module_arms: 2
+pin_arms: 2
+arms: 5
+clearance_m: 0.0500
+plan_pad_m: 0.0030
+joint_margin_deg: 5.0
+moves: 131
+moves_found: 131
+bay_planned_s: 460.16
+bay_model_s: 429.24
+bays: 1
+bay_0_tube_in: 0.00 to 3.42 s
+bay_0_clamp: 3.42 to 8.42 s
+bay_0_transfer_1_to_2: 157.36 to 164.98 s
+bay_0_transfer_2_to_3: 296.51 to 304.13 s
+bay_0_release: 452.95 to 452.95 s
+bay_0_bay_out: 456.74 to 460.16 s
+bay_0_stage_1: 8.42 to 157.36 s (148.95 s)
+bay_0_stage_2: 164.98 to 296.51 s (131.52 s)
+bay_0_stage_3: 304.13 to 456.74 s (152.61 s)
+one_bay_s: 460.16
+cycle_s: 460.16
+interval_s: 0.00
+phase_tube_in_planned_s: 3.42
+phase_tube_in_model_s: 3.42
+phase_clamp_planned_s: 5.00
+phase_clamp_model_s: 5.00
+phase_rails_planned_s: 157.19
+phase_rails_model_s: 133.20
+phase_modules_planned_s: 265.95
+phase_modules_model_s: 261.73
+phase_end_planned_s: 13.36
+phase_end_model_s: 10.65
+phase_transfer_planned_s: 15.24
+phase_transfer_model_s: 15.24
+least_clearance_m: -0.0774
+least_arm_to_arm_m: 0.0583
+least_joint_margin_deg: 6.00
+waits: 61
+wait_s: 1409.32
+complete: false
+fault: verify: arm module_arm, step 10 (set rail 3), its move from 58.399 s was planned in a bay without what is there while it runs: module 0
+fault: verify: arm module_arm, step 70 (set rail 6), its move from 198.809 s was planned in a bay without what is there while it runs: module 3
+fault: verify: arm module_arm, step 102 (take module 4), its move from 204.801 s was planned in a bay without what is there while it runs: 23 pallet modules (it has 22)
+fault: verify: arm module_arm, step 157 (take module 8), its move from 340.312 s was planned in a bay without what is there while it runs: 20 pallet modules (it has 19)
+fault: verify: arm module_arm, step 158 (set module 8), its move from 348.570 s was planned in a bay without what is there while it runs: 19 pallet modules (it has 18)
+fault: verify: arm module_arm_a, step 31 (set module 2), its move from 77.584 s was planned in a bay without what is there while it runs: module 1
+fault: verify: arm module_arm_a, step 63 (back to wait), its move from 85.892 s was planned in a bay without what is there while it runs: module 1
+fault: verify: arm module_arm_a, step 144 (set module 6), its move from 356.283 s was planned in a bay without what is there while it runs: module 8
+fault: verify: arm module_arm_a, step 179 (back to wait), its move from 365.228 s was planned in a bay without what is there while it runs: module 8
+fault: verify: at 80.86 s (step 31) arm module_arm_a: module_arm_a_held_module_frame_long_b to bay_module_1_frame_short_a at 0.0473 m, below 0.0500 m
+fault: verify: at 80.87 s (step 31) arm module_arm_a: module_arm_a_held_module_frame_long_b to bay_module_1_frame_short_a at 0.0433 m, below 0.0500 m
+fault: verify: at 80.88 s (step 31) arm module_arm_a: module_arm_a_held_module_frame_long_b to bay_module_1_frame_short_a at 0.0390 m, below 0.0500 m
+fault: verify: at 347.68 s (step 157) arm module_arm: module_arm_held_module_frame_long_a to pallet5_module_0_frame_long_a at -0.0100 m (in a zone), below 0.0150 m
+fault: verify: at 347.69 s (step 157) arm module_arm: module_arm_held_module_frame_long_a to pallet5_module_0_frame_long_a at -0.0098 m (in a zone), below 0.0150 m
+fault: verify: at 347.70 s (step 157) arm module_arm: module_arm_held_module_frame_long_a to pallet5_module_0_frame_long_a at -0.0094 m (in a zone), below 0.0150 m
+fault: verify: and 16 more samples below the clearance for module_arm
+fault: verify: and 64 more samples below the clearance for module_arm_a

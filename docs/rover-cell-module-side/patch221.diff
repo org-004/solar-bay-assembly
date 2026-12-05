@@ -1,0 +1,101 @@
+diff --git a/layout/layout_model.cc b/layout/layout_model.cc
+index 0765925..c26dbf9 100644
+--- a/layout/layout_model.cc
++++ b/layout/layout_model.cc
+@@ -506,10 +506,12 @@ std::string BuildLayoutXml(const Layout& layout, const LayoutState& state,
+   if (layout.pallets.empty()) return fail("no pallet place");
+   const int first_modules = layout.pallets[0].modules;
+   int pallet_modules = state.pallet_modules;
+-  if (state.everything) {
+-    rails = BayRails(layout);
+-    modules = BayModules(layout);
+-    pallet_modules = first_modules;
++  if (state.everything || state.stowed) {  // Run 221: a stowed cell has no pallet left.
++    if (state.everything) {
++      rails = BayRails(layout);
++      modules = BayModules(layout);
++    }
++    pallet_modules = std::min(pallet_modules, first_modules);
+   }
+   if (rails < 0 || rails > BayRails(layout)) {
+     return fail("rails out of 0.." + std::to_string(BayRails(layout)));
+diff --git a/layout/layout_plan.cc b/layout/layout_plan.cc
+index 2c7d0d4..8444784 100644
+--- a/layout/layout_plan.cc
++++ b/layout/layout_plan.cc
+@@ -108,6 +108,13 @@ std::map<std::string, size_t> BesideModuleLatest(const std::vector<BayStep>& ste
+     auto [it, fresh] = latest.emplace(steps[k].arm, k);
+     if (!fresh) it->second = std::max(it->second, k);
+   };
++  // Run 221's price only: with SBA221_NO_BOLT_WAIT a set waits for its rails' sets alone.
++  if (std::getenv("SBA221_NO_BOLT_WAIT") != nullptr) {
++    for (size_t k = 0; k < steps.size(); ++k) {
++      if (steps[k].kind == "rail_set" && (steps[k].index == m || steps[k].index == m + 1)) note(k);
++    }
++    return latest;
++  }
+   for (size_t k = 0; k < steps.size(); ++k) {
+     if (steps[k].kind != "strap_bolt" || (steps[k].index != m && steps[k].index != m + 1)) continue;
+     note(k);
+@@ -1231,6 +1238,10 @@ bool Planner::Schedule() {
+       const int m = st.index / 4;
+       auto it = module_set_step.find(m);
+       if (it != module_set_step.end()) needs.push_back({it->second, true});
++      for (int rail : RailsBoltedBefore(layout_, st)) {  // Run 221's price only.
++        auto bt = bolt_step.find(rail);
++        if (bt != bolt_step.end()) needs.push_back({bt->second, false});
++      }
+       // With swage_after_pins (layout/layout.h) a swage needs the module's last
+       // pin, whichever arm sets it, not the swage before it.
+       const bool after_pins = layout_.swage_after_pins && st.kind == "swage";
+@@ -1241,6 +1252,11 @@ bool Planner::Schedule() {
+           break;
+         }
+       }
++    } else if (st.kind == "module_set" && std::getenv("SBA221_NO_BOLT_WAIT") != nullptr) {
++      for (int rail : {st.index, st.index + 1}) {  // Run 221's price: its rails set, not bolted.
++        auto it = rail_set_step.find(rail);
++        if (it != rail_set_step.end()) needs.push_back({it->second, false});
++      }
+     } else if (!RailsBoltedBefore(layout_, st).empty()) {
+       // modules_start (layout/layout_plan_stages.h): a take, or with
+       // "take_ahead" a set, after the strap bolts of its module's two rails.
+diff --git a/layout/layout_plan_stages.cc b/layout/layout_plan_stages.cc
+index d3cc7a6..85267c5 100644
+--- a/layout/layout_plan_stages.cc
++++ b/layout/layout_plan_stages.cc
+@@ -1,5 +1,6 @@
+ // See layout/layout_plan_stages.h: staged work in the plan.
+ 
++#include <cstdlib>
+ #include "layout/layout_plan_stages.h"
+ 
+ #include <algorithm>
+@@ -76,7 +77,13 @@ std::vector<int> RailsBoltedBefore(const Layout& layout, const BayStep& step) {
+     if (step.index >= static_cast<int>(order.size())) return {};
+     return {order[step.index], order[step.index] + 1};
+   }
+-  if (step.kind == "module_set" && layout.order.modules_start == "take_ahead") {
++  // Run 221's price (never landed): SBA221_NO_BOLT_WAIT=1, a set waits for no strap bolt.
++  static const bool no_bolt_wait = std::getenv("SBA221_NO_BOLT_WAIT") != nullptr;
++  // ... and the module's first locate waits for them instead (the pins go through the rails).
++  if (no_bolt_wait && step.kind == "locate" && layout.order.modules_start == "take_ahead") {
++    return {step.index / 4, step.index / 4 + 1};
++  }
++  if (step.kind == "module_set" && layout.order.modules_start == "take_ahead" && !no_bolt_wait) {
+     return {step.index, step.index + 1};
+   }
+   return {};
+diff --git a/layout/layout_rows.cc b/layout/layout_rows.cc
+index 96d97fc..d849397 100644
+--- a/layout/layout_rows.cc
++++ b/layout/layout_rows.cc
+@@ -299,7 +299,7 @@ std::vector<CheckRow> AllowedRows(const Layout& layout) {
+     const Pallet& pl = layout.pallets[p];
+     rows.push_back(Row("allowed", "pallet " + std::to_string(p), "",
+                        pl.modules, "modules", 36,
+-                       pl.modules == 36 && pl.stands == "on_long_edge",
++                       pl.modules <= 36 && pl.stands == "on_long_edge"  /* run 221: records of a split pallet */,
+                        "stands " + pl.stands));
+   }
+   return rows;
