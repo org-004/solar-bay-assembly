@@ -33,3 +33,6 @@ Accounts: [screen/](screen/). c1 became `rover_cell_v7`.
   [stages_v7.txt](stages_v7.txt).
 - Margins (`plan_layout <name> --margins`): [margins_v7.csv](margins_v7.csv),
   [margins_v6.csv](margins_v6.csv).
+
+Run 208 searched the order again under `take_ahead` (v35), at 9 and 8 modules: no order beats
+142's; [take_ahead.md](take_ahead.md), candidates by [make_orders.py](make_orders.py).
