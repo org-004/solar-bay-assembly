@@ -810,6 +810,10 @@ cc_binary(
     srcs = ["verify_plan_dump.cc"],
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + ALL_CHECK_REPORT_FILES,
     env = LAYOUT_ENV | CHECK_REPORT_ENV | {"PLAN_DIR": "rover_cell/plans"},
+    # Built only when named: its data holds the weekly layouts' reports, which
+    # `bazel test //...` on a push would otherwise remake after every checker
+    # change (eight layouts, about 1,600 s of CPU on CI at bf808e8).
+    tags = ["manual"],
     deps = [
         ":layout",
         ":layout_check",
