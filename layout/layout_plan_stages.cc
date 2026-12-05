@@ -13,6 +13,7 @@
 #include "bay/bay_hardware.h"
 #include "layout/layout_bays.h"
 #include "layout/layout_stages.h"
+#include "layout/layout_ways.h"
 
 namespace cell::layout {
 
@@ -323,8 +324,30 @@ std::vector<std::string> StagedFaults(const LayoutScene& scene, const BayRun& ru
         const int arm = scene.ArmIndex(ap.name);
         if (arm < 0) continue;
         const std::string& first = scene.arm(arm).use->first_tool;
+        // first_rail_early (layout/layout_ways.h): the arm's first rail take
+        // of stage `to` may start with the transfer, and the arm is off its
+        // wait pose from then on; ways_when_clear: a to_wait step of the
+        // stages before may run into it. WaysFaults holds their clearance.
+        int early = 0;
+        double early_t0 = 1e300;
+        for (const BayStep& q : report.steps) {
+          if (q.arm == ap.name && stage_of[q.number] == to && FirstRailEarly(L, report.steps, q)) {
+            early = StepNumberInBay(q.number, b, n);
+          }
+        }
+        for (const Segment& s : ap.segments) {
+          if (early != 0 && s.step == early && s.kind != "wait") early_t0 = std::min(early_t0, s.t0);
+        }
+        auto back = [&](const Segment& s) {
+          if (BayOfStep(s.step, n) != b) return false;
+          for (const BayStep& q : report.steps) {
+            if (q.number == StepOfBay(s.step, n)) return BackThroughWay(L, q);
+          }
+          return false;
+        };
         for (const Segment& s : ap.segments) {
           if (s.path.empty() || s.t1 <= e.t0 + tol || s.t0 >= e.t1 - tol) continue;
+          if (s.t0 >= early_t0 - tol || (s.kind != "wait" && back(s))) continue;
           if (s.kind != "wait" || !at_wait(arm, s.path.front()) || s.tool != first ||
               !s.held.empty()) {
             out.push_back(of + Fmt("arm %s is not at its wait pose with its first tool during "
@@ -337,6 +360,17 @@ std::vector<std::string> StagedFaults(const LayoutScene& scene, const BayRun& ru
         for (const Segment& s : ap.segments) {
           if (s.kind == "wait" || BayOfStep(s.step, n) != b) continue;
           const int stage = stage_of[StepOfBay(s.step, n)];
+          if (s.step == early && early != 0) {
+            if (s.t0 < e.t0 - tol) {
+              out.push_back(of + Fmt("arm %s starts its %s of step %d at %.3f s, before %s starts "
+                                     "at %.3f s",
+                                     ap.name.c_str(), s.kind.c_str(), s.step, s.t0, name.c_str(),
+                                     e.t0));
+              break;
+            }
+            continue;
+          }
+          if (stage <= from && back(s)) continue;
           if (stage >= to && s.t0 < e.t1 - tol) {
             out.push_back(of + Fmt("arm %s starts its %s of step %d at %.3f s, before %s ends at "
                                    "%.3f s",

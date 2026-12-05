@@ -625,6 +625,8 @@ int main(int argc, char** argv) {
                 least(r.verify.least_clearance_m, 4).c_str());
     std::printf("least_arm_to_arm_m: %s\n",
                 least(r.verify.least_arm_to_arm_m, 4).c_str());
+    // first_rail_early / ways_when_clear (layout/layout_ways.h): the tightest at a way.
+    if (!r.verify.ways_least.empty()) std::printf("ways_least: %s\n", r.verify.ways_least.c_str());
     std::printf("least_joint_margin_deg: %s\n",
                 least(r.verify.least_joint_margin_deg, 2).c_str());
     std::printf("waits: %d\n", verified ? r.verify.waits : waits);

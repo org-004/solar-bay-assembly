@@ -30,7 +30,12 @@
 //     arm waits at its wait pose, in a wait whose reason names the
 //     transfer, where the checker's ways rows ("stage <a> to <b>") hold
 //     it; an arm that is not there is a fault, and the schedule's samples
-//     measure it against the tube where it is on its way.
+//     measure it against the tube where it is on its way. Two opt-in
+//     fields of run 222 relax this (layout/layout_ways.h):
+//     first_rail_early lets each stage's first rail take start with its
+//     transfer and hold the rail through it, and ways_when_clear lets a
+//     transfer start while an arm's "back to wait" step still runs, once
+//     that arm is clear of the moving bay.
 //   - the ways: tube_in brings the tube to the first stage's place; release
 //     and bay_out are after the last transfer and the bay leaves from the
 //     last stage's place. Between bays the next tube comes in once the bay

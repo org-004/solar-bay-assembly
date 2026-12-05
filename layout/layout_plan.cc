@@ -27,6 +27,7 @@
 #include "layout/layout_plan_stages.h"
 #include "layout/layout_plan_tries.h"
 #include "layout/layout_stages.h"
+#include "layout/layout_ways.h"
 #include "core/portable_random.h"
 #include "arm/rrt.h"
 
@@ -81,44 +82,6 @@ std::string ConfigText(const Config& c) {
   return Fmt("(%.1f, %.1f, %.1f, %.1f, %.1f, %.1f deg; track %.3f m)",
              c[0] / kDeg, c[1] / kDeg, c[2] / kDeg, c[3] / kDeg, c[4] / kDeg,
              c[5] / kDeg, c[6]);
-}
-
-// The union of a work point's one or two states of the bay.
-Built Union(const std::vector<Built>& states) {
-  std::set<int> rails, modules;
-  Built b;
-  for (const Built& s : states) {
-    rails.insert(s.rails.begin(), s.rails.end());
-    modules.insert(s.modules.begin(), s.modules.end());
-    b.on_pallets = std::max(b.on_pallets, s.on_pallets);
-  }
-  b.rails.assign(rails.begin(), rails.end());
-  b.modules.assign(modules.begin(), modules.end());
-  return b;
-}
-
-// modules_while_bolting (layout/layout.h, run 130): the latest step of each
-// arm that the take of module m waits for: the bolts of rails m and m + 1
-// (modules_start "after_their_rails"; with "take_ahead" the set), and, as an arm bolts in its order and
-// each bolt waits for its rail's set, the set of every rail that arm bolts
-// up to them. Places in `steps`.
-std::map<std::string, size_t> BesideModuleLatest(const std::vector<BayStep>& steps, int m) {
-  std::map<std::string, size_t> latest;
-  auto note = [&](size_t k) {
-    auto [it, fresh] = latest.emplace(steps[k].arm, k);
-    if (!fresh) it->second = std::max(it->second, k);
-  };
-  for (size_t k = 0; k < steps.size(); ++k) {
-    if (steps[k].kind != "strap_bolt" || (steps[k].index != m && steps[k].index != m + 1)) continue;
-    note(k);
-    for (size_t q = 0; q <= k; ++q) {
-      if (steps[q].arm != steps[k].arm || steps[q].kind != "strap_bolt") continue;
-      for (size_t r = 0; r < steps.size(); ++r) {
-        if (steps[r].kind == "rail_set" && steps[r].index == steps[q].index) note(r);
-      }
-    }
-  }
-  return latest;
 }
 
 bool IsHoleKind(const std::string& kind) {
@@ -283,7 +246,8 @@ class Planner {
   // Staged work (layout/layout_plan_stages.h): when the transfer to stage s
   // ends, -1 while a block of an earlier stage is not placed; the leaders'
   // parts of a move of `phase` at `stage`.
-  double TransferEnd(int s) const;
+  double TransferEnd(int s);
+  double ClearStart(int k, double t);  // ways_when_clear (layout/layout_ways.h).
   void Lead(int stage, const std::string& phase, Built* b) const {
     LeadersParts(staged_ ? &scopes_[stage] : nullptr, phase, b, BayModules(layout_));
   }
@@ -322,6 +286,7 @@ class Planner {
   std::map<std::tuple<int, std::string, std::string>, std::vector<Obstacle>>
       obstacle_sets_;
   std::vector<BayEvent> events_;
+  std::unique_ptr<ClearWays> ways_;  // ways_when_clear.
   // The blocks in the order they were placed, for each its arm's row
   // length and state before it, and the pairs (block taken back, block it
   // gave way to) so far.
@@ -408,7 +373,7 @@ bool Planner::Assemble() {
     if (now[a].last_wp != nullptr) {
       StepScene at = scenes_[now[a].last_stage]->AtWorkPoint(*now[a].last_wp, Leg::kRetreat);
       if (staged_) BuiltInStage(scopes_[now[a].last_stage], pallet_total, &at);
-      b = Union(at.built);
+      b = UnionOfBuilt(at.built);
     }
     if (staged_ && (now[a].last_wp == nullptr || now[a].last_stage < stage)) {
       b = BuiltAtStageStart(scopes_[stage], pallet_total);
@@ -642,7 +607,7 @@ bool Planner::Assemble() {
       // before the stage's modules are set.
       StepScene at = scenes_[stage]->AtWorkPoint(*wp, Leg::kApproach);
       if (staged_) BuiltInStage(scopes_[stage], pallet_total, &at);
-      Built built = Union(at.built);
+      Built built = UnionOfBuilt(at.built);
       if (!leader) Lead(stage, staged_ && st.kind == "pins_take" ? "rails" : st.phase, &built);
       beside(a, si, &built);
       Built narrow = built;  // Without the modules set after the hole's.
@@ -1005,6 +970,13 @@ Planner::Conflict Planner::Check(int a, const Block& b, double s, mjData* d) {
   for (int o = 0; o < n; ++o) {
     if (o != a) horizon = std::max(horizon, state_[o].free);
   }
+  std::vector<WayWindow> ways;  // first_rail_early (layout/layout_ways.h).
+  for (int k = 1; layout_.first_rail_early && staged_ && k < StageCount(layout_); ++k) {
+    const double moved = TransferEnd(k);
+    if (moved >= 0.0) ways.push_back({moved - layout_.staging->transfer_s, moved, k - 1, BuiltAtStageStart(scopes_[k], 0)});
+  }
+  if (layout_.first_rail_early && !clock_.early) ways.push_back({clock_.tube_start, clock_.tube_start + layout_.tube_in.time_s, -1, {}});
+  horizon = std::max(horizon, WaysHorizon(ways, end));
   const ArmMotion& m = motions_[a];
   std::vector<double> times;
   for (double t = s; t < horizon; t += f_.sample_s) times.push_back(t);
@@ -1067,6 +1039,8 @@ Planner::Conflict Planner::Check(int a, const Block& b, double s, mjData* d) {
         return out;
       }
     }
+    const Nearest nw = AgainstWays(*scene_, d, set, ways, t, f_.clearance_m + f_.plan_pad_m);
+    if (nw.distance < f_.clearance_m + f_.plan_pad_m) return Conflict{true, a, t, nw, false, true, mine, mine, -1, kind};
     for (const Other& x : others) {
       ++schedule_queries_;
       const double apart = f_.clearance_m + f_.plan_pad_m;
@@ -1140,6 +1114,7 @@ void Planner::Place(int a, Block& b, double s, double ready,
 
 bool Planner::Schedule() {
   const int n = scene_->ArmCount();
+  if (layout_.ways_when_clear) ways_ = std::make_unique<ClearWays>(layout_, *scene_, f_, shift_);
   rows_.assign(n, {});
   state_.assign(n, {});
   // The bay's first events.
@@ -1178,7 +1153,11 @@ bool Planner::Schedule() {
     wseg.step = clamp.step;
     wseg.t0 = 0.0;
     // A later bay's early steps (R10) may start from early_from.
-    const double from = clock_.early ? std::clamp(clock_.early_from, 0.0, clamp_end_) : clamp_end_;
+    // R1 (layout/layout_ways.h): in bay 0 the first stage's first rail take from the tube_in's start.
+    const Block* b0 = arm_blocks_[a].empty() ? nullptr : &blocks_[arm_blocks_[a].front()];
+    const bool rail = b0 != nullptr && !b0->parking && b0->stage == 0 &&
+                      FirstRailEarly(layout_, report_.steps, report_.steps[b0->step_index]);
+    const double from = clock_.early ? std::clamp(clock_.early_from, 0.0, clamp_end_) : rail ? 0.0 : clamp_end_;
     wseg.t1 = from;
     wseg.tool = e.tool;
     wseg.held = e.held;
@@ -1316,9 +1295,11 @@ bool Planner::Schedule() {
         can = false;
         why = "for the tube's move to stage " + scopes_[b.stage].name;
       }
-      if (b.stage > 0 && moved > r) {
-        r = moved;
-        reason = "for the tube to move to stage " + scopes_[b.stage].name;
+      // R1: the stage's first rail take from the transfer's start.
+      const bool early = !b.parking && FirstRailEarly(layout_, report_.steps, report_.steps[b.step_index]);
+      if (b.stage > 0 && moved - (early ? layout_.staging->transfer_s : 0.0) > r) {
+        r = moved - (early ? layout_.staging->transfer_s : 0.0);
+        reason = (early ? "for the tube to start its move to stage " : "for the tube to move to stage ") + scopes_[b.stage].name;
       }
       for (const MoveJob& j : moves_) {
         const BayStep& set = report_.steps[b.step_index];
@@ -1455,13 +1436,8 @@ bool Planner::Schedule() {
   }
   // The end of the bay.
   double modules_end = clamp_end_;
-  bool any_module_step = false;
   for (const Block& b : blocks_) {
-    if (!b.placed) continue;
-    if (report_.steps[b.step_index].phase == "modules") {
-      modules_end = std::max(modules_end, b.end);
-      any_module_step = true;
-    }
+    if (b.placed && report_.steps[b.step_index].phase == "modules") modules_end = std::max(modules_end, b.end);
   }
   double bay_end = clamp_end_;
   for (int a = 0; a < n; ++a) bay_end = std::max(bay_end, state_[a].free);
@@ -1482,12 +1458,11 @@ bool Planner::Schedule() {
       if (st.kind == "release") release.step = st.number;
       if (st.kind == "bay_out") out.step = st.number;
     }
-    out.t0 = std::max(release.t1, bay_end);
+    out.t0 = layout_.ways_when_clear ? ClearStart(-1, release.t1) : std::max(release.t1, bay_end);
     out.t1 = out.t0 + layout_.bay_out.time_s;
     events_.push_back(release);
     events_.push_back(out);
     bay_end = out.t1;
-    (void)any_module_step;
   }
   for (int a = 0; a < n; ++a) {
     if (state_[a].free < bay_end) {
@@ -1520,17 +1495,42 @@ void Planner::ResetSchedule() {
   yielded_.clear();
 }
 
-double Planner::TransferEnd(int s) const {
+double Planner::TransferEnd(int s) {
   double t = clamp_end_;
-  for (int k = 0; k < s; ++k) {
-    for (const Block& b : blocks_) {
-      if (!b.in_range || b.stage != k) continue;
-      if (!b.placed) return -1.0;
-      t = std::max(t, b.end);
-    }
-    t += layout_.staging ? layout_.staging->transfer_s : 0.0;
+  for (int k = 0; k < s && t >= 0.0; ++k) {
+    t = ClearStart(k, t);
+    if (t >= 0.0) t += layout_.staging ? layout_.staging->transfer_s : 0.0;
   }
   return t;
+}
+
+// When the transfer from stage k (k < 0: the bay_out) may start, from t on:
+// every block ended, or under ways_when_clear the to_wait blocks clear of
+// the way (ClearWays); -1 while one of its blocks is not placed.
+double Planner::ClearStart(int k, double t) {
+  double ready = t, home = t;
+  std::vector<ArmBack> back;
+  for (const Block& b : blocks_) {
+    if (!b.in_range || (k >= 0 && b.stage != k)) continue;
+    if (!b.placed) return -1.0;
+    home = std::max(home, b.end);
+    const bool away = !b.parking && BackThroughWay(layout_, report_.steps[b.step_index]);
+    if (away) back.push_back({b.arm, b.start, b.end});
+    ready = std::max(ready, away ? b.start : b.end);
+  }
+  if (!layout_.ways_when_clear) return home;
+  Built on = k >= 0 ? BuiltAtStageStart(scopes_[k + 1], 0) : Built{};
+  for (int i = 0; k < 0 && i < BayRails(layout_); ++i) on.rails.push_back(i);
+  for (int i = 0; k < 0 && i < BayModules(layout_); ++i) on.modules.push_back(i);
+  return ways_->Start(k, on, ready, home, back,
+                      [this](int a, double at, mjData* d) -> const std::vector<MovingGeom>& {
+                        Config c{};
+                        std::string tool, held;
+                        int segment = 0;
+                        StateAt(a, at, &c, &tool, &held, &segment);
+                        scene_->SetPose(d, a, ToPose(c));
+                        return ArmSet(a, tool, held);
+                      });
 }
 
 void Planner::FillPlan() {

@@ -288,6 +288,24 @@ struct Layout {
   // directly or through a bolt's rail set (layout/layout_plan.cc). Without it,
   // or false, those moves see only the rails (one leader).
   bool modules_while_bolting = false;
+  // "first_rail_early" (optional, staged layouts; run 222): the first
+  // rail_take of each stage may start before its stage opens, during the
+  // transfer to it (the first stage's: during the tube_in and the clamp,
+  // from the tube_in's start); its arm holds the rail through the rest of
+  // the transfer and sets it once the stage opens. The planner keeps the arm
+  // and the held rail clearance_m + plan_pad_m from the tube, its parts and
+  // the rover where they are on their way; the verifier holds clearance_m
+  // (layout/layout_ways.h). Without it, or false, the take waits for its
+  // stage to open.
+  bool first_rail_early = false;
+  // "ways_when_clear" (optional, any base; run 222): a transfer, and the
+  // bay's going out, start once every arm still on its way back to its wait
+  // pose (a "back to wait" step) is clear of the bay and the rover by
+  // clearance_m + plan_pad_m where they are through the way (and, out, of
+  // the next tube coming in), and has its wait pose by the bay_out's end,
+  // instead of once every arm is home (layout/layout_ways.h). Without it, or
+  // false, every arm is home first.
+  bool ways_when_clear = false;
   // "sample_s" (optional, flat rack bases only; run 077): PlanFigures::sample_s,
   // in (0, kMaxSampleS] s. The scheduler checks the schedule's clearance every
   // sample_s and the verifier replays it at the plan's figure, so a smaller
