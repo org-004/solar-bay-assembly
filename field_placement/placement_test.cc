@@ -25,6 +25,8 @@
 // on every tyre); each tyre's site first places a bay on the robust table,
 // whose release tells the rover its modes (within 2 % of the model's), and
 // the baselines and draws are shaped for what it sensed.
+// Task 224: on a sensed site, a table only at its own tyre; between two,
+// both robustly; a failed fit, the design table (SensedChoiceBetweenTables).
 #include <gtest/gtest.h>
 
 #include <algorithm>
@@ -154,6 +156,80 @@ TEST(Placement, ControllerNotToldTheStiffness) {
   }
 }
 
+// Task 224 (R4): the controller's choice on a sensed site between the
+// model's tables. 185 interpolated the tables at the sensed index, and at
+// 400 kN/m (index 1.548) its shapers left the across mode ringing (draw 18:
+// 5,679 N in P6.1). The fix: a place within kOnTable of 0, 1 or 2 gets that
+// table; one between gets both tables of its bracket, robustly, wherever in
+// it the index falls (1.45 and 1.55 alike, either side of the midpoint); a
+// fit outside the band (SiteTrusted) gets the first bay's design table.
+SiteSense SensedAt(double pitch_hz) {
+  SiteSense s;
+  s.known = s.roll.found = s.pitch.found = true;
+  s.roll.hz = 2.0;
+  s.pitch.hz = pitch_hz;
+  return s;
+}
+SiteSense SensedPlace(double place) {
+  const double* f = kUnladenPitchHz;
+  return SensedAt(place <= 1 ? f[0] + place * (f[1] - f[0]) : f[1] + (place - 1) * (f[2] - f[1]));
+}
+
+TEST(Placement, SensedChoiceBetweenTables) {
+  for (const BayFigures& bay : {NineModuleBay(), EightModuleBay()}) {
+    const ShaperModes soft = RobustShaperModes(150e3, 300e3, bay), stiff = RobustShaperModes(300e3, 500e3, bay);
+    // The bracket's robust table spans both its tables' modes and zetas.
+    EXPECT_EQ(stiff.across_lo_hz, ShaperModesFor(300e3, bay).across_hz);
+    EXPECT_EQ(stiff.across_hz, ShaperModesFor(500e3, bay).across_hz);
+    EXPECT_EQ(stiff.lo_zeta, TyreZetaFor(300e3));
+    EXPECT_EQ(stiff.tyre_zeta, TyreZetaFor(500e3));
+    EXPECT_EQ(soft.across_lo_hz, ShaperModesFor(150e3, bay).across_hz);
+    EXPECT_EQ(soft.lo_zeta, TyreZetaFor(150e3));
+    struct Case {
+      SiteSense site;
+      ShaperModes want;
+      const char* what;
+    };
+    const Case cases[] = {
+        {SensedPlace(0.0), ShaperModesFor(150e3, bay), "on the 150 table"},
+        {SensedPlace(-0.006), ShaperModesFor(150e3, bay), "150 kN/m's sensed place"},
+        {SensedPlace(1.0), ShaperModesFor(300e3, bay), "on the 300 table"},
+        {SensedPlace(1.04), ShaperModesFor(300e3, bay), "within kOnTable of 300"},
+        {SensedPlace(1.973), ShaperModesFor(500e3, bay), "500 kN/m's sensed place (8-module)"},
+        {SensedPlace(2.0), ShaperModesFor(500e3, bay), "on the 500 table"},
+        {SensedPlace(0.06), soft, "just off the 150 table"},
+        {SensedPlace(0.382), soft, "200 kN/m's sensed place"},
+        {SensedPlace(0.45), soft, "below 0.5"},
+        {SensedPlace(0.55), soft, "above 0.5"},
+        {SensedPlace(0.94), soft, "just below the 300 table"},
+        {SensedPlace(1.06), stiff, "just above the 300 table"},
+        {SensedPlace(1.45), stiff, "below 1.5"},
+        {SensedPlace(1.548), stiff, "400 kN/m's sensed place (185's draw 18)"},
+        {SensedPlace(1.55), stiff, "above 1.5"},
+        {SensedPlace(1.94), stiff, "just below the 500 table"},
+        {SensedAt(1.505), DesignShaperModes(bay), "185's failed fit at 200 kN/m (place -1.12)"},
+        {SensedAt(2.04), DesignShaperModes(bay), "185's outlier at 150 kN/m (place -0.50)"},
+        {SensedAt(6.0), DesignShaperModes(bay), "a fit at the band's top"},
+        {SensedPlace(2.3), DesignShaperModes(bay), "past the band above 500"},
+        {SiteSense{}, DesignShaperModes(bay), "not sensed"},
+    };
+    for (const Case& c : cases) {
+      const std::string what = std::to_string(bay.modules) + "-module bay, " + c.what;
+      RunSettings rs;
+      rs.model.bay = bay;
+      rs.site = c.site;
+      const ControlSettings got = ControllerSettings(SampleDraw(1, 18), rs);
+      const ShaperModes& a = got.shaper_modes;
+      for (auto f : {&ShaperModes::across_hz, &ShaperModes::along_hz, &ShaperModes::bounce_hz, &ShaperModes::yaw_hz,
+                     &ShaperModes::overhang_hz, &ShaperModes::bay_hz, &ShaperModes::tyre_zeta,
+                     &ShaperModes::across_lo_hz, &ShaperModes::along_lo_hz, &ShaperModes::bounce_lo_hz,
+                     &ShaperModes::yaw_lo_hz, &ShaperModes::overhang_lo_hz, &ShaperModes::lo_zeta})
+        EXPECT_EQ(a.*f, c.want.*f) << what;
+      EXPECT_EQ(got.settle_window, 0.5 / c.want.SlowestAcross()) << what;
+    }
+  }
+}
+
 // Task 185: a site's first bay (seed 1001, draw 0) on the robust table; at
 // its release the rover senses the modes the later bays are shaped for.
 Placement FirstBay(RunSettings rs) {
@@ -218,6 +294,9 @@ TEST(Placement, WithinItsLimitsOnEveryTyre) {
     const ShaperModes sensed = SiteShaperModes(first[i].site), model = ShaperModesFor(tyres[i]);
     EXPECT_NEAR(sensed.across_hz, model.across_hz, 0.02 * model.across_hz) << what;
     EXPECT_NEAR(sensed.along_hz, model.along_hz, 0.02 * model.along_hz) << what;
+    // Task 224: and on that tyre's own table, exactly.
+    EXPECT_EQ(sensed.across_hz, model.across_hz) << what;
+    EXPECT_EQ(sensed.across_lo_hz, 0.0) << what;
     ExpectWithinLimits(p, what);
     // Every phase P1 to P3, P6, P7 and P9 took time; P4 senses the settle
     // window's frames (task 178), P5 is a check at zero errors and P8 the
