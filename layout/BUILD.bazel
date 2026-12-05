@@ -2,6 +2,7 @@ load("@rules_cc//cc:cc_binary.bzl", "cc_binary")
 load("@rules_cc//cc:cc_library.bzl", "cc_library")
 load("@rules_cc//cc:cc_test.bzl", "cc_test")
 load("//bazel:check_report.bzl", "check_report")
+load("//bazel:cpus.bzl", "TAKES_2_CPUS")
 load("@sba_weekly//:weekly.bzl", "WEEKLY_TAGS")
 load("//bazel:test_of.bzl", "cc_test_of")
 
@@ -408,6 +409,7 @@ LAYOUT_CHECK_WEEKLY = "EightNineTen/BayCount.CheckerPointsAndSteps/0:EightNineTe
 
 cc_test_of(
     name = "layout_check_test",
+    tags = TAKES_2_CPUS,
     args = ["--gtest_filter=-" + LAYOUT_CHECK_WEEKLY],
     shard_count = 4,
     common = LAYOUT_CHECK_TEST,
@@ -417,7 +419,7 @@ cc_test_of(
 cc_test_of(
     name = "layout_check_weekly_test",
     args = ["--gtest_filter=" + LAYOUT_CHECK_WEEKLY],
-    tags = WEEKLY_TAGS,
+    tags = WEEKLY_TAGS + TAKES_2_CPUS,
     common = LAYOUT_CHECK_TEST,
 )
 
@@ -428,6 +430,7 @@ cc_test_of(
 #   bazel test --config=opt //layout:layout_stage_rows_test
 cc_test(
     name = "layout_stage_rows_test",
+    tags = TAKES_2_CPUS,
     size = "medium",
     shard_count = 2,
     srcs = [
@@ -472,6 +475,7 @@ cc_test(
 # work_clearance_m has no zone. It runs the checker at one kind's points twice.
 cc_test(
     name = "work_zone_test",
+    tags = TAKES_2_CPUS,
     size = "large",
     srcs = ["work_zone_test.cc"],
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + [
@@ -735,6 +739,7 @@ cc_binary(
 #   bazel test --config=opt //layout:layout_plan_test
 cc_test(
     name = "layout_plan_test",
+    tags = TAKES_2_CPUS,
     size = "medium",
     srcs = ["layout_plan_test.cc"],
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES,
@@ -990,6 +995,7 @@ PLAN_REPLAY_STAGED_WEEKLY = ":".join([
 
 cc_test_of(
     name = "plan_replay_staged_test",
+    tags = TAKES_2_CPUS,
     args = ["--gtest_filter=-" + ":".join([
         "Pieces/Schedule.PassesTheVerifier/RoverCell%s_*" % v
         for v in ["V2", "V3", "V4", "V5", "V6", "V7", "V8", "V8M8", "V9", "V9Two", "V10"]
@@ -1009,7 +1015,7 @@ cc_test_of(
     args = ["--gtest_filter=" + PLAN_REPLAY_STAGED_WEEKLY],
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + ALL_CHECK_REPORT_FILES,
     env = LAYOUT_ENV | CHECK_REPORT_ENV | {"PLAN_DIR": "rover_cell/plans"},
-    tags = WEEKLY_TAGS,
+    tags = WEEKLY_TAGS + TAKES_2_CPUS,
     common = PLAN_REPLAY_STAGED_TEST,
 )
 

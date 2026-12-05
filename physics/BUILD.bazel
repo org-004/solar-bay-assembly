@@ -1,3 +1,4 @@
+load("//bazel:cpus.bzl", "TAKES_2_CPUS")
 load("@rules_cc//cc:cc_binary.bzl", "cc_binary")
 load("@rules_cc//cc:cc_library.bzl", "cc_library")
 load("@rules_cc//cc:cc_test.bzl", "cc_test")
@@ -135,6 +136,7 @@ cc_binary(
 # rover_cell_v5 runs about 7 min in physics (bay 0, 9 takes: 62 min).
 cc_test(
     name = "physics_run_test",
+    tags = TAKES_2_CPUS,
     size = "large",
     timeout = "eternal",
     shard_count = 2,
