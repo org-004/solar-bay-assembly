@@ -13,13 +13,16 @@
   are written as the quaternion of the URDF's roll, pitch and yaw). Nothing
   here is ours but the choices named below.
 
-  What this file leaves out of arm.xml. There are no motors, no damping and
-  no armature: a layout (layout/layout_model.h) moves the arm by setting joint
-  angles and reads positions, and never steps the dynamics, so none of those
-  numbers would be used and none is measured. The vendor's torque limits and
-  speeds are not copied either; the layout checker takes speeds from the
-  catalog (arm/arm_catalog.h), which reads them from KUKA's data sheet.
-  Whoever wants to simulate this arm has to add them.
+  Motors (run 204, for physics: layout/layout_model.h, "Physics"). Each joint
+  has a position servo, as models/arm.xml's, whose force limit is the
+  vendor's torque limit: the URDF's <limit effort> of each joint in the same
+  xacro (N m). The gains (kp), the joints' armature and damping are ours: the
+  KR 210's of models/arm.xml, each scaled by this joint's torque limit over
+  the KR 210's of the same joint, so that sqrt(kp / armature), the servo's
+  speed at the 0.5 ms timestep, stays the KR 210's (a smaller motor has a
+  smaller rotor and gear friction). Without physics, actuators are removed
+  (layout/layout_model.cc) and armature and damping are not read: a layout
+  sets joint angles and reads positions.
 
   The meshes are not stored in this repository. Bazel downloads them at the
   pinned commit and copies them next to this file, into
@@ -120,7 +123,7 @@
       <body name="arm_link_1" pos="0 0 0.208" axisangle="1 0 0 3.141592653589793">
         <inertial pos="0.00641040874525 -0.0162680537072 -0.106588937738" quat="0.716295024062 0.17400640112 -0.626440177722 -0.253408592216"
                   mass="8.416" diaginertia="0.0740618385539 0.0890478351825 0.110395706628"/>
-        <joint name="arm_joint_1" axis="0 0 1" range="-2.967059725 2.967059725"/>
+        <joint name="arm_joint_1" axis="0 0 1" range="-2.967059725 2.967059725" armature="16" damping="7.9"/>
         <geom name="arm_link_1_visual" class="arm_visual" mesh="arm_link_1_mesh" pos="0 0 0.208" axisangle="-1 0 0 3.141592653589793"/>
         <geom name="arm_link_1_collision" class="arm_collision" mesh="arm_link_1_mesh" pos="0 0 0.208" axisangle="-1 0 0 3.141592653589793"/>
         <!--
@@ -130,7 +133,7 @@
         <body name="arm_link_2" pos="0.025 -0.0907 -0.192" axisangle="1 0 0 1.570796326794897">
           <inertial pos="0.191160133768 -0.0046513441237 -0.0752054185425" quat="0.50601841355 0.507099546286 -0.49816520665 0.488494464849"
                     mass="17.8369" diaginertia="0.875159505507 0.092150494462 0.915711776488"/>
-          <joint name="arm_joint_2" axis="0 0 1" range="-3.316125575 0.7853981625"/>
+          <joint name="arm_joint_2" axis="0 0 1" range="-3.316125575 0.7853981625" armature="14" damping="7"/>
           <geom name="arm_link_2_visual" class="arm_visual" mesh="arm_link_2_mesh" pos="-0.4 -0.025 -0.0907" quat="0.5 0.5 0.5 0.5"/>
           <geom name="arm_link_2_collision" class="arm_collision" mesh="arm_link_2_mesh" pos="-0.4 -0.025 -0.0907" quat="0.5 0.5 0.5 0.5"/>
           <!--
@@ -140,7 +143,7 @@
           <body name="arm_link_3" pos="0.56 0 -0.0042">
             <inertial pos="0.0438610699588 -0.0125069958848 -0.0682514238683" quat="0.48458745776 -0.558030974279 -0.546544958565 -0.393782980579"
                       mass="6.075" diaginertia="0.0446938111993 0.0189695089339 0.0498412586886"/>
-            <joint name="arm_joint_3" axis="0 0 1" range="-2.0943951 2.72271363"/>
+            <joint name="arm_joint_3" axis="0 0 1" range="-2.0943951 2.72271363" armature="5.1" damping="3.4"/>
             <geom name="arm_link_3_visual" class="arm_visual" mesh="arm_link_3_mesh" pos="-0.025 0.96 -0.0865" axisangle="1 0 0 1.570796326794897"/>
             <geom name="arm_link_3_collision" class="arm_collision" mesh="arm_link_3_mesh" pos="-0.025 0.96 -0.0865" axisangle="1 0 0 1.570796326794897"/>
             <!--
@@ -149,7 +152,7 @@
             <body name="arm_link_4" pos="0.196 -0.025 -0.0865" quat="0.5 0.5 -0.5 -0.5">
               <inertial pos="0.0013191433102 0.00860775762677 -0.140981619357" quat="0.698784329632 -0.0279583296343 -0.714759010745 -0.00619265892562"
                         mass="5.162380706" diaginertia="0.0123014138845 0.0846961219332 0.0873983418675"/>
-              <joint name="arm_joint_4" axis="0 0 1" range="-3.2288591125 3.2288591125"/>
+              <joint name="arm_joint_4" axis="0 0 1" range="-3.2288591125 3.2288591125" armature="0.81" damping="0.41"/>
               <geom name="arm_link_4_visual" class="arm_visual" mesh="arm_link_4_mesh" pos="-0.985 0 0.221" axisangle="0 1 0 1.570796326794897"/>
               <geom name="arm_link_4_collision" class="arm_collision" mesh="arm_link_4_mesh" pos="-0.985 0 0.221" axisangle="0 1 0 1.570796326794897"/>
               <!--
@@ -160,7 +163,7 @@
               <body name="arm_link_5" pos="0 0.0505 -0.319" quat="0.5 -0.5 0.5 0.5">
                 <inertial pos="0.0093206969246 0.000783482142857 -0.0264625496032" quat="0.307949044655 -0.282260183637 -0.647599584528 -0.637268666065"
                           mass="1.6128" diaginertia="0.00173177561331 0.00221950080544 0.00246709005544"/>
-                <joint name="arm_joint_5" axis="0 0 1" range="-2.0943951 2.0943951"/>
+                <joint name="arm_joint_5" axis="0 0 1" range="-2.0943951 2.0943951" armature="1.2" damping="0.6"/>
                 <geom name="arm_link_5_visual" class="arm_visual" mesh="arm_link_5_mesh" pos="-0.54 0.985 -0.0505" axisangle="1 0 0 1.570796326794897"/>
                 <geom name="arm_link_5_collision" class="arm_collision" mesh="arm_link_5_mesh" pos="-0.54 0.985 -0.0505" axisangle="1 0 0 1.570796326794897"/>
                 <!--
@@ -170,7 +173,7 @@
                 <body name="arm_link_6" pos="0.0615 0 -0.0505" quat="0.5 0.5 -0.5 -0.5">
                   <inertial pos="0 0 -0.0117646049046" quat="0.818665152475 0 0 0.574271162539"
                             mass="0.734" diaginertia="0.000183698267603 0.000182136217668 0.00029589"/>
-                  <joint name="arm_joint_6" axis="0 0 1" range="-6.108652375 6.108652375"/>
+                  <joint name="arm_joint_6" axis="0 0 1" range="-6.108652375 6.108652375" armature="0.36" damping="0.36"/>
                   <geom name="arm_link_6_visual" class="arm_visual" mesh="arm_link_6_mesh" pos="-0.985 0 0.6015" axisangle="0 1 0 1.570796326794897" material="arm_dark"/>
                   <geom name="arm_link_6_collision" class="arm_collision" mesh="arm_link_6_mesh" pos="-0.985 0 0.6015" axisangle="0 1 0 1.570796326794897"/>
                   <!--
@@ -189,4 +192,19 @@
       </body>
     </body>
   </worldbody>
+  <actuator>
+    <!-- Position servos: kp and armature ours (above); forcerange the vendor's effort. -->
+    <position name="arm_motor_1" class="arm" joint="arm_joint_1" inheritrange="1"
+              kp="2.0e5" dampratio="1" forcerange="-288.36 288.36"/>
+    <position name="arm_motor_2" class="arm" joint="arm_joint_2" inheritrange="1"
+              kp="3.5e5" dampratio="1" forcerange="-311.99661990909851 311.99661990909851"/>
+    <position name="arm_motor_3" class="arm" joint="arm_joint_3" inheritrange="1"
+              kp="8.6e4" dampratio="1" forcerange="-119.75898206876661 119.75898206876661"/>
+    <position name="arm_motor_4" class="arm" joint="arm_joint_4" inheritrange="1"
+              kp="6.1e3" dampratio="1" forcerange="-46.080276297203334 46.080276297203334"/>
+    <position name="arm_motor_5" class="arm" joint="arm_joint_5" inheritrange="1"
+              kp="8.9e3" dampratio="1" forcerange="-41.613521240808865 41.613521240808865"/>
+    <position name="arm_motor_6" class="arm" joint="arm_joint_6" inheritrange="1"
+              kp="3.6e3" dampratio="1" forcerange="-28.03861 28.03861"/>
+  </actuator>
 </mujoco>

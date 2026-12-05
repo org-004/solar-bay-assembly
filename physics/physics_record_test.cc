@@ -5,6 +5,8 @@
 
 #include "physics/physics_record.h"
 
+#include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstdlib>
 #include <filesystem>
@@ -339,6 +341,57 @@ TEST(PhysicsRecord, RailSetsBesideTheTakes) {
   EXPECT_EQ(PhysicsRecordToJson(*joined), text);
   c.rail_gate.yaw_deg = 1.0;
   EXPECT_FALSE(JoinPhysicsRecords({b, a, c}, good.command, &error).has_value());
+}
+
+// Every arm (run 204): steps beside the takes and rail sets, each with the
+// spans that may count and its motors' peaks; a record without them reads
+// and counts as before.
+TEST(PhysicsRecord, ArmStepsCountTheirSpansAndNeedEveryMotorBelowItsLimit) {
+  const Plan plan = LoadPlan(kName);
+  const std::string sha = Sha256OfFile(PlanPath(kName));
+  const PhysicsRecord before = WithRails(plan, sha);
+  EXPECT_EQ(PhysicsRecordToJson(before).find("arm_steps"), std::string::npos);
+  EXPECT_EQ(PhysicsRecordToJson(before).find("spans"), std::string::npos);
+  PhysicsRecord r = before;
+  PhysicsStep take = StepOf(plan, 3, 0.0194);  // take rail 0
+  take.torque_ratio = std::array<double, 7>{0.5, 0.86, 0.3, 0.1, 0.2, 0.05, 0.6};
+  take.spans = std::vector<std::pair<double, double>>{{take.start_s + 1.0, take.start_s + 2.0},
+                                                      {take.end_s - 1.5, take.end_s}};
+  PhysicsStep bolt = StepOf(plan, 11, 0.0194);  // bolt rail 0
+  bolt.torque_ratio = std::array<double, 7>{0.5, 1.0, 0.3, 0.1, 0.2, 0.05, 0.6};
+  bolt.spans = std::vector<std::pair<double, double>>{{bolt.start_s, bolt.start_s + 1.0}};
+  bolt.counted = false;
+  r.arm_steps = {take, bolt};
+  EXPECT_TRUE(ArmStepCounts(r, take));
+  EXPECT_FALSE(ArmStepCounts(r, bolt));  // Joint 2 at its limit.
+  // The take's 2.5 s count; its span inside rail set 0's step adds nothing.
+  const double counted = CountedSeconds(before) + 2.5 -
+                         std::max(0.0, take.end_s - std::max(take.end_s - 1.5, r.rails[0].step.start_s));
+  EXPECT_NEAR(CountedSeconds(r), counted, 1e-9);
+  r.counted_s = Round6(CountedSeconds(r));
+  EXPECT_TRUE(CheckPhysicsRecord(r, plan, sha).empty());
+  const std::vector<int> steps = CountedSteps(r);
+  EXPECT_NE(std::find(steps.begin(), steps.end(), 3), steps.end());
+  EXPECT_EQ(std::find(steps.begin(), steps.end(), 11), steps.end());
+  // The text round trips, the new fields with it.
+  std::string error;
+  const std::optional<PhysicsRecord> back = PhysicsRecordFromJson(PhysicsRecordToJson(r), &error);
+  ASSERT_TRUE(back.has_value()) << error;
+  EXPECT_EQ(PhysicsRecordToJson(*back), PhysicsRecordToJson(r));
+  ASSERT_EQ(back->arm_steps.size(), 2u);
+  ASSERT_TRUE(back->arm_steps[0].spans.has_value());
+  EXPECT_EQ(back->arm_steps[0].spans->size(), 2u);
+  // A torque at its limit on a take's step stops it counting too.
+  PhysicsRecord saturated = before;
+  saturated.takes[0].steps[0].torque_ratio = std::array<double, 7>{1.0, 0, 0, 0, 0, 0, 0};
+  EXPECT_FALSE(StepCounts(saturated, saturated.takes[0], saturated.takes[0].steps[0]));
+  // One bay counts each step once; a span outside its step is a fault.
+  PhysicsRecord twice = r;
+  twice.arm_steps.push_back(take);
+  EXPECT_TRUE(Mentions(CheckPhysicsRecord(twice, plan, sha), "held twice"));
+  PhysicsRecord outside = r;
+  (*outside.arm_steps[0].spans)[0].second = take.end_s + 100.0;
+  EXPECT_TRUE(Mentions(CheckPhysicsRecord(outside, plan, sha), "a span outside the step's segments"));
 }
 
 TEST(PhysicsRecord, ARecordOfTwoTakesOfOneBay) {

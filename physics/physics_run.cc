@@ -25,8 +25,10 @@
 #include "arm/arm_follower.h"
 #include "bay/bay_hardware.h"
 #include "layout/layout_check.h"
+#include "layout/layout_plan_stages.h"
 #include "layout/layout_scene.h"
 #include "core/mj_handles.h"
+#include "physics/physics_arm.h"
 #include "physics/physics_frames.h"
 #include "arm/suction.h"
 
@@ -104,6 +106,12 @@ void Widen(PhysicsFigures* into, const PhysicsFigures& f) {
 struct PhysicsRun::Impl {
   const Layout* layout = nullptr;
   const Plan* plan = nullptr;
+  // The layout of the steps' stage (run 204): the tube, the bay built so far
+  // and the rover at that stage's place, which the physics model is built
+  // from; and that place's offset from the first stage's, where the
+  // checker's scene (the first stage's) has them.
+  Layout stage_layout;
+  Eigen::Vector3d stage_offset = Eigen::Vector3d::Zero();
   PhysicsOptions options;
   PhysicsResult result;
 
@@ -130,6 +138,7 @@ struct PhysicsRun::Impl {
   bool rail_mode = false;
   int rail_body = -1;
   int rail_weld = -1;
+  int held_rail_body = -1, tool_body = -1;  // The weld's ends at the rail's grip.
   std::string part = "module";
   int carried_body = -1;
   int pallet_weld = -1;
@@ -279,11 +288,15 @@ struct PhysicsRun::Impl {
     const bool set =
         std::find(on.begin(), on.end(), rail_mode ? result.rail : result.module) != on.end();
     const LayoutHandles& H = scene->handles();
+    // The bay's geoms are then moved by the stage's offset
+    // (InstantDistances), so a set part goes where physics has it less that.
+    Frame module_in_scene = module;
+    module_in_scene.p -= w.stage_offset;
     auto adjust = [&](mjData* d) {
       if (held) {
         MoveGeoms(d, H.arms[arm].held_geoms.at(part), BodyFrame(*d, scene_held_body), module);
       } else if (set) {
-        MoveGeoms(d, scene_set_geoms, BodyFrame(*d, scene_set_body), module);
+        MoveGeoms(d, scene_set_geoms, BodyFrame(*d, scene_set_body), module_in_scene);
       }
     };
     std::string pair;
@@ -347,6 +360,13 @@ bool PhysicsRun::Impl::StepOnce() {
     following = true;
   }
   // The grip and the release, at the end of the work segments.
+  if (in_steps && !gripped && PlanAt(tick + 1) >= grip_t && rail_mode) {
+    // The rail's take (run 204): the rail, at rest where it will be set,
+    // is put at the gripper as the plan holds it and welded there, before
+    // the tick after which the plan holds it.
+    PlaceAndWeld(model.get(), data.get(), rail_body, held_rail_body, tool_body, work_site, rail_weld);
+    gripped = true;
+  }
   if (in_steps && !gripped && t >= grip_t) {
     data->eq_active[pallet_weld] = 0;
     GripFailure failure;
@@ -478,6 +498,14 @@ std::unique_ptr<PhysicsRun> PhysicsRun::Create(const Layout& layout, const Plan&
     }
     if (set == nullptr) return fail(Fmt("no rail_set %d in the plan", options.rail));
     take = set;
+    // The rail's take before it by the same arm (run 204): run from the
+    // take's start, the rail welded at the end of the take's work.
+    for (const BayStep& s : r.report_->steps) {
+      if (s.kind == "rail_take" && s.index == options.rail && s.arm == set->arm &&
+          s.number < set->number) {
+        take = &s;
+      }
+    }
     r.part = "rail";
   } else if (cycles.empty()) {
     return fail("the plan has no module take followed by a set");
@@ -491,10 +519,10 @@ std::unique_ptr<PhysicsRun> PhysicsRun::Create(const Layout& layout, const Plan&
     if (take == nullptr) return fail(Fmt("no module_take %d in the plan", options.take));
   } else {
     // The hardest carry: the move of the set step that holds the module
-    // and took the most queries to find, in the first stage: the model is
-    // the whole layout's, the tube at the first stage's place, so a later
-    // stage's set has no bay beneath it (run 173: rover_cell_v6's hardest
-    // carry is in stage 3). A plan without stages has no transfer step.
+    // and took the most queries to find, in the first stage (run 173, when
+    // the model held the tube at the first stage's place only; since run
+    // 204 a step runs at its own stage's place, and the default run stays
+    // the one it was). A plan without stages has no transfer step.
     int first_transfer = std::numeric_limits<int>::max();
     for (const BayStep& s : r.report_->steps) {
       if (s.kind == "transfer") first_transfer = std::min(first_transfer, s.number);
@@ -524,7 +552,8 @@ std::unique_ptr<PhysicsRun> PhysicsRun::Create(const Layout& layout, const Plan&
   r.result.take = r.rail_mode ? -1 : take->index;
   r.result.module = r.rail_mode ? -1 : set->index;
   r.result.rail = r.rail_mode ? set->index : -1;
-  r.result.take_step = r.rail_mode ? 0 : take->number;
+  const bool rail_take = r.rail_mode && take != set;
+  r.result.take_step = r.rail_mode && !rail_take ? 0 : take->number;
   r.result.set_step = set->number;
   r.start = times[take->number]->start;
   r.end = times[set->number]->end;
@@ -535,11 +564,17 @@ std::unique_ptr<PhysicsRun> PhysicsRun::Create(const Layout& layout, const Plan&
     if (g.step == set->number) r.release_t = g.t1;
     if (g.step == set->number) set_work_t = g.t0;
   }
-  if (r.rail_mode) r.grip_t = r.start;  // Held from the step's start.
+  if (r.rail_mode && !rail_take) r.grip_t = r.start;  // Held from the step's start.
   if (!(r.grip_t >= r.start && r.release_t > r.grip_t && r.release_t < r.end) ||
       (!r.rail_mode && !(r.grip_t > r.start))) {
     return fail("the take's and the set's work segments are not where they should be");
   }
+
+  // The stage of the steps (run 204): the model's tube and bay at its place.
+  const int stage = StageIndexOf(layout, *set);
+  r.stage_layout = LayoutOfStage(layout, stage);
+  r.stage_offset = StageOffset(layout, stage);
+  if (StageIndexOf(layout, *take) != stage) return fail("the take and the set are of two stages");
 
   // The state at the take's start.
   const WorldAt w0 = r.player->At(r.start);
@@ -576,11 +611,11 @@ std::unique_ptr<PhysicsRun> PhysicsRun::Create(const Layout& layout, const Plan&
   for (int i = 0; i < r.scene->ArmCount(); ++i) {
     const std::string& name = layout.arms[i].name;
     const ArmAt& a = w0.arms[i];
-    const bool expected = r.rail_mode && i == r.arm && a.held == "rail";
+    const bool expected = r.rail_mode && i == r.arm && a.held == (rail_take ? "" : "rail");
     if (i == r.arm && !expected && (a.held == "module" || a.held == "rail")) {
       return fail("arm " + name + " holds a " + a.held + " at the take's start");
     }
-    if (r.rail_mode && i == r.arm && !expected) {
+    if (r.rail_mode && !rail_take && i == r.arm && !expected) {
       return fail("arm " + name + " holds no rail at the rail set's start");
     }
     // Another arm may hold a part at once (a rail while this arm takes a
@@ -595,10 +630,10 @@ std::unique_ptr<PhysicsRun> PhysicsRun::Create(const Layout& layout, const Plan&
   state.physics_arm = take->arm;
   state.carried_take = r.rail_mode ? layout.pallets.at(0).modules - state.pallet_modules
                                    : take->index;
-  r.model = LoadLayoutModel(layout, state, paths, &why);
+  r.model = LoadLayoutModel(r.stage_layout, state, paths, &why);
   if (!r.model) return fail(why);
   mjModel* m = r.model.get();
-  r.handles = FindHandles(*m, layout);
+  r.handles = FindHandles(*m, r.stage_layout);
   const ArmHandle& h = r.handles.arms[r.arm];
   if (h.track_qpos < 0) return fail("the module arm has no track");
 
@@ -701,11 +736,15 @@ std::unique_ptr<PhysicsRun> PhysicsRun::Create(const Layout& layout, const Plan&
   r.data->qpos[h.track_qpos] = c0[6];
   mj_forward(m, r.data.get());
   if (r.rail_mode) {
-    // The free rail where the arm's held rail is, and welded there.
-    const int at = mj_name2id(m, mjOBJ_BODY, (prefix + "held_rail").c_str());
-    if (at < 0) return fail("the physics model's arm holds no rail");
-    PlaceAndWeld(m, r.data.get(), r.rail_body, at, mj_name2id(m, mjOBJ_BODY, so.tool_body.c_str()),
-                 r.work_site, r.rail_weld);
+    // The free rail where the arm's held rail is, and welded there; with
+    // the take, at rest where it will be set until the grip.
+    r.held_rail_body = mj_name2id(m, mjOBJ_BODY, (prefix + "held_rail").c_str());
+    if (r.held_rail_body < 0) return fail("the physics model's arm holds no rail");
+    r.tool_body = mj_name2id(m, mjOBJ_BODY, so.tool_body.c_str());
+    if (!rail_take) {
+      PlaceAndWeld(m, r.data.get(), r.rail_body, r.held_rail_body, r.tool_body, r.work_site,
+                   r.rail_weld);
+    }
   }
   r.follower = std::make_unique<ArmFollower>(*r.follower_arm);
   r.follower->Hold(*r.data);
@@ -713,7 +752,7 @@ std::unique_ptr<PhysicsRun> PhysicsRun::Create(const Layout& layout, const Plan&
   r.run_ticks = std::lround((r.end - r.start) / options.timestep);
   r.settle_ticks = std::lround(options.settle_s / options.timestep);
   r.sample_every = std::max(1L, std::lround(options.sample_s / options.timestep));
-  r.gripped = r.rail_mode;
+  r.gripped = r.rail_mode && !rail_take;
   return run;
 }
 
@@ -740,7 +779,7 @@ PhysicsResult PhysicsRun::Finish() {
   take.kind = set.kind = "step";
   for (const auto& [index, f] : r.by_segment) {
     out.segments.push_back(f);
-    PhysicsFigures& into = !r.rail_mode && f.step == out.take_step ? take : set;
+    PhysicsFigures& into = out.take_step != 0 && f.step == out.take_step ? take : set;
     Widen(&into, f);
   }
   for (const StepTime& s : r.plan->steps) {
@@ -753,14 +792,20 @@ PhysicsResult PhysicsRun::Finish() {
       set.t1 = s.end;
     }
   }
-  out.steps = r.rail_mode ? std::vector<PhysicsFigures>{set} : std::vector<PhysicsFigures>{take, set};
+  out.steps = out.take_step == 0 ? std::vector<PhysicsFigures>{set}
+                                 : std::vector<PhysicsFigures>{take, set};
+  // The settling's torque is the set's (run 204, as a rail set's was).
+  for (int j = 0; j < 7; ++j) {
+    out.steps.back().torque_ratio[j] = std::max(out.steps.back().torque_ratio[j], out.settle.torque_ratio[j]);
+  }
   out.settle.step = out.set_step;
   out.settle.t0 = out.settle.t1 = r.end;
   if (r.rail_mode) return r.FinishRail();
 
   // The module on its rails, against its designed place.
   mj_kinematics(&r.scene->model(), r.measure.get());
-  const Frame designed = BodyFrame(*r.measure, r.scene_set_body);
+  Frame designed = BodyFrame(*r.measure, r.scene_set_body);
+  designed.p += r.stage_offset;  // The scene's bay is the first stage's.
   const Frame physics = BodyFrame(*r.data, r.module_body);
   const Eigen::Vector3d dp = designed.r.transpose() * (physics.p - designed.p);
   const Eigen::Matrix3d dr = designed.r.transpose() * physics.r;
@@ -817,6 +862,10 @@ PhysicsStep PhysicsRun::Impl::RecordStep(const PhysicsFigures& f) const {
   s.least_clearance_pair = f.clearance_pair;
   s.least_clearance_t = round(f.clearance_t, 1e-6);
   s.plan_least_clearance_m = round(f.plan_clearance_m, 1e-6);
+  std::array<double, 7> torque{};
+  for (int j = 0; j < 7; ++j) torque[j] = round(f.torque_ratio[j], 1e-4);
+  s.torque_ratio = torque;
+  s.spans = SpansOfStep(*plan, *report_, arm, f.step);
   return s;
 }
 
@@ -825,7 +874,8 @@ PhysicsStep PhysicsRun::Impl::RecordStep(const PhysicsFigures& f) const {
 PhysicsResult PhysicsRun::Impl::FinishRail() {
   PhysicsResult& out = result;
   mj_kinematics(&scene->model(), measure.get());
-  const Frame designed = BodyFrame(*measure, scene_set_body);
+  Frame designed = BodyFrame(*measure, scene_set_body);
+  designed.p += stage_offset;  // The scene's bay is the first stage's.
   // The rail's shape is the same turned half round about its vertical
   // (bay/bay_model.cc, RailBoxes: every box has its twin), and the plan
   // holds it so turned from the bay's rail; the held rail has no tab. The
@@ -871,18 +921,20 @@ PhysicsResult PhysicsRun::Impl::FinishRail() {
   rec.rail_gate = RailPlay();
   PhysicsRailSet set;
   set.rail = out.rail;
-  set.step = RecordStep(out.steps.front());
+  set.step = RecordStep(out.steps.back());
+  if (out.steps.size() == 2) rec.arm_steps = {RecordStep(out.steps.front())};
   auto round = [](double v, double unit) { return std::round(v / unit) * unit; };
   for (int j = 0; j < 7; ++j) {
     // The run's peak, the settling included.
     set.torque_ratio[j] =
-        round(std::max(out.steps.front().torque_ratio[j], out.settle.torque_ratio[j]), 1e-4);
+        round(std::max(out.steps.back().torque_ratio[j], out.settle.torque_ratio[j]), 1e-4);
   }
   set.pose = {round(pose.across_mm, 1e-4), round(pose.along_mm, 1e-4),
               round(pose.round_deg, 1e-4), round(pose.yaw_deg, 1e-4),
               round(pose.height_mm, 1e-4)};
   rec.rails = {set};
   rec.rails.front().step.counted = RailSetCounts(rec, rec.rails.front());
+  for (PhysicsStep& s : rec.arm_steps) s.counted = ArmStepCounts(rec, s);
   rec.counted_s = CountedSeconds(rec);
   out.ok = true;
   return out;

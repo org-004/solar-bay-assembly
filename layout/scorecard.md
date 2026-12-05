@@ -213,6 +213,23 @@ of the plan (bays 1 and 2 repeat bay 0's modules), does not agree with the plan 
 nothing. The basis names the counting steps and the modules they belong to. A step that
 fails the rule stays in the record, uncounted.
 
+Every arm and every stage (since run 204). `run_physics <layout> --bay 0` runs the steps of
+every arm in every stage of bay 0, each in a model of its stage (the tube, the bay built so
+far and the rover at that stage's place; the transfers between stages are not run): the
+module takes and sets and the rails' takes and sets as before (a rail's take now runs with its
+set), and in `arm_steps` every other step of an arm (the pin arms' magazine takes, locates,
+pins and swages, the bolt arm's strap bolts, every arm's way back to its wait pose), each arm
+on its own servos and the vendor's masses, inertias and torque limits (`models/arm.xml`,
+`kr20_r1810_2.xml`, `kr10_r1100_2.xml`). Such a record's steps hold `torque_ratio`, and a step
+then also needs every motor below its limit to count, and `spans`, the seconds of the step
+that may count: its moves, approaches and retreats; its waits while the arm holds a part (a
+take-ahead set holds its module in a wait the plan gives the set before its start); its
+work where physics carries out what it does (a module, rail or pin magazine gripped, or a part
+set and let go). A fastening's dwell (locate, pin, swage, strap bolt: the arm stands at its
+work pose while a process whose force is not modelled runs) never counts, nor does a wait with
+nothing held. A counted step covers its spans; a step without them (records before run 204)
+its whole start to end. The basis then names how many steps of each arm count.
+
 **`part_count`** (P1, lower, counted). The pieces of equipment of the cell, by the rule
 below.
 

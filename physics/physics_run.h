@@ -72,6 +72,15 @@
 // the rails' normal, and height. The rails are fixed where the bay puts
 // them, so "from the rails as they lie" is from their designed place.
 //
+// Stages (run 204). The model is built from the layout of the steps' stage
+// (LayoutOfStage: the tube, the bay built so far and the rover at that
+// stage's place); the checker's scene is the first stage's with the tube and
+// bay moved by the stage's offset, which the figures follow. A rail set runs
+// from its rail's take by the same arm: the free rail rests where it will be
+// set until the end of the take's work, when it is put at the gripper as the
+// plan holds it and welded there. Each step's record holds the peak torque of
+// each motor over its limit and its spans (physics/physics_record.h).
+//
 // The same run gives the same output on one machine, byte for byte: one
 // thread, fixed steps, no clock.
 
