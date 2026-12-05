@@ -24,6 +24,66 @@ Count MakeCount(const std::string& kind, int count) {
   return c;
 }
 
+OJson GateJson(const Gate& g) {
+  OJson e = OJson::object();
+  e["name"] = g.name;
+  e["figure"] = g.figure;
+  e["limit"] = g.limit;
+  e["unit"] = g.unit;
+  e["holds"] = g.holds;
+  e["pass"] = g.pass;
+  e["basis"] = g.basis;
+  return e;
+}
+
+Gate GateOf(const nlohmann::json& e) {
+  Gate g;
+  g.name = e.at("name").get<std::string>();
+  g.figure = e.at("figure").get<double>();
+  g.limit = e.at("limit").get<double>();
+  g.unit = e.at("unit").get<std::string>();
+  g.holds = e.at("holds").get<std::string>();
+  g.pass = e.at("pass").get<bool>();
+  g.basis = e.at("basis").get<std::string>();
+  return g;
+}
+
+OJson TorqueJson(const ArmTorque& t) {
+  OJson e = OJson::object();
+  e["arm"] = t.arm;
+  e["model"] = t.model;
+  e["gated"] = t.gated;
+  if (!t.gated) {
+    e["why"] = t.why;
+    return e;
+  }
+  e["ratio"] = t.ratio;
+  e["axis"] = t.axis;
+  e["step"] = t.step;
+  e["bay"] = t.bay;
+  e["segment"] = t.segment;
+  e["segments"] = t.segments;
+  return e;
+}
+
+ArmTorque TorqueOf(const nlohmann::json& e) {
+  ArmTorque t;
+  t.arm = e.at("arm").get<std::string>();
+  t.model = e.at("model").get<std::string>();
+  t.gated = e.at("gated").get<bool>();
+  if (!t.gated) {
+    t.why = e.at("why").get<std::string>();
+    return t;
+  }
+  t.ratio = e.at("ratio").get<double>();
+  t.axis = e.at("axis").get<std::string>();
+  t.step = e.at("step").get<int>();
+  t.bay = e.at("bay").get<int>();
+  t.segment = e.at("segment").get<std::string>();
+  t.segments = e.at("segments").get<int>();
+  return t;
+}
+
 OJson MeasureJson(const Measure& m) {
   OJson e = OJson::object();
   e["name"] = m.name;
@@ -136,22 +196,18 @@ std::string ScorecardToJson(const Scorecard& card) {
     for (const Measure& m : x.measures) list.push_back(MeasureJson(m));
     mix["measures"] = list;
     if (x.process_m8) mix["process_m8"] = ProcessJson(*x.process_m8);
+    if (x.torque_m8) mix["torque_m8"] = GateJson(*x.torque_m8);
     j["mix"] = mix;
   }
   if (card.process) j["process"] = ProcessJson(*card.process);
   OJson gates = OJson::array();
-  for (const Gate& g : card.gates) {
-    OJson e = OJson::object();
-    e["name"] = g.name;
-    e["figure"] = g.figure;
-    e["limit"] = g.limit;
-    e["unit"] = g.unit;
-    e["holds"] = g.holds;
-    e["pass"] = g.pass;
-    e["basis"] = g.basis;
-    gates.push_back(e);
-  }
+  for (const Gate& g : card.gates) gates.push_back(GateJson(g));
   j["gates"] = gates;
+  if (!card.torque.empty()) {
+    OJson torque = OJson::array();
+    for (const ArmTorque& t : card.torque) torque.push_back(TorqueJson(t));
+    j["torque"] = torque;
+  }
   const std::pair<const char*, const std::vector<Count>*> lists[] = {
       {"part_count", &card.part_count}, {"driven_axes", &card.driven_axes}};
   for (const auto& [key, counts] : lists) {
@@ -238,21 +294,17 @@ std::optional<Scorecard> ScorecardFromJson(const std::string& text,
       if (!x.at("bound_s_m8").is_null()) mix.bound_s_m8 = x.at("bound_s_m8").get<double>();
       for (const nlohmann::json& e : x.at("measures")) mix.measures.push_back(MeasureOf(e));
       if (x.contains("process_m8")) mix.process_m8 = ProcessOf(x.at("process_m8"));
+      if (x.contains("torque_m8")) mix.torque_m8 = GateOf(x.at("torque_m8"));
       card.mix = mix;
     }
     if (j.contains("process")) card.process = ProcessOf(j.at("process"));
     card.pass = true;
     for (const nlohmann::json& e : j.at("gates")) {
-      Gate g;
-      g.name = e.at("name").get<std::string>();
-      g.figure = e.at("figure").get<double>();
-      g.limit = e.at("limit").get<double>();
-      g.unit = e.at("unit").get<std::string>();
-      g.holds = e.at("holds").get<std::string>();
-      g.pass = e.at("pass").get<bool>();
-      g.basis = e.at("basis").get<std::string>();
-      card.pass = card.pass && g.pass;
-      card.gates.push_back(g);
+      card.gates.push_back(GateOf(e));
+      card.pass = card.pass && card.gates.back().pass;
+    }
+    if (j.contains("torque")) {
+      for (const nlohmann::json& e : j.at("torque")) card.torque.push_back(TorqueOf(e));
     }
     for (const nlohmann::json& e : j.at("part_count")) {
       card.part_count.push_back(

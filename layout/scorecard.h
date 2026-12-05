@@ -46,7 +46,11 @@
 // The gates: every row of check_layout passes (figure: rows failed, limit
 // 0); the least clearance over the schedule, from VerifyPlan, is at least
 // the layout's margins.clearance_m; mass_in_transit_kg is at most 13,608 kg
-// (30,000 lb, the owner's limit for one container). Figures that the checker
+// (30,000 lb, the owner's limit for one container); the worst demand of
+// torque over a motor's limit, by inverse dynamics over every arm, joint and
+// segment of the committed plan, is at most 1.0 (motor_torque_ratio, task
+// 199, layout/scorecard_torque.h: the card names the arm, joint, step and
+// ratio, and each arm that is not gated). Figures that the checker
 // or the planner computes are taken from their code (CheckLayout,
 // VerifyPlan, TransportMassParts of layout/layout_rows.h), never computed again.
 //
@@ -101,7 +105,9 @@
 //                          [{"name", "value", "unit", "known", "basis"}],
 //                          "gates": [{"name",
 //                          "figure", "limit", "unit", "holds" ("<=" or ">="),
-//                          "pass", "basis"}], "part_count": [{"kind",
+//                          "pass", "basis"}], "torque": [{"arm", "model",
+//                          "gated", "why", "ratio", "axis", "step", "bay",
+//                          "segment", "segments"}], "part_count": [{"kind",
 //                          "count"}], "driven_axes": [{"kind", "count"}],
 //                          "mass_in_transit": [{"component", "name",
 //                          "mass_kg"}], "mass_left_out": [{"component",
@@ -135,6 +141,7 @@
 #include "layout/layout_plan.h"
 #include "layout/layout_rows.h"
 #include "layout/scorecard_process.h"
+#include "layout/scorecard_torque.h"
 #include "physics/physics_record.h"
 
 namespace cell::layout {
@@ -220,6 +227,12 @@ struct Mix {
   // The twin's process seconds of bay 0 (layout/scorecard_process.h), so that
   // the card of the 9-module layout states both types.
   std::optional<ProcessSeconds> process_m8;
+  // The twin's motor_torque_ratio gate, as its committed card holds it
+  // (SCORES_DIR/<name>_m8.json), so that the card of the 9-module layout
+  // states the gate over both plans of the version; empty when that card has
+  // none. tools/evolution/bay_types.py refuses a chosen version when either
+  // card fails it.
+  std::optional<Gate> torque_m8;
 };
 
 struct Scorecard {
@@ -237,6 +250,9 @@ struct Scorecard {
   // plan, no checker. Empty only in a card read from a file without them.
   std::optional<ProcessSeconds> process;
   std::vector<Gate> gates;           // In the order of the comment above.
+  // Each arm's worst torque demand over the plan (layout/scorecard_torque.h);
+  // empty only in a card read from a file without it.
+  std::vector<ArmTorque> torque;
   std::vector<Count> part_count;     // The breakdown of part_count.
   std::vector<Count> driven_axes;    // The breakdown of driven_axes.
   std::vector<MassPart> mass_in_transit;
@@ -300,6 +316,11 @@ std::optional<Scorecard> ComputeScorecardWithReport(
     const ModelPaths& paths, const std::string& layout_sha256,
     const std::string& plan_sha256, const std::string& rates_sha256,
     const PhysicsRecord* physics, const CheckReport& report, std::string* error);
+
+// The motor_torque_ratio gate of the arms' figures: the worst over the gated
+// arms against 1.0, its basis naming the arm, joint, step, bay and segment,
+// and the arms that are not gated.
+Gate TorqueGate(const std::vector<ArmTorque>& arms);
 
 // The mix of a card of a 9-module layout (`bay_modules` its layout's count)
 // with its twin <card.layout>_m8 of LAYOUT_DIR, PLAN_DIR and BOUND_DIR

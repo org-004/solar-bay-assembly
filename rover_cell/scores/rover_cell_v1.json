@@ -221,6 +221,46 @@
       "holds": "<=",
       "pass": true,
       "basis": "the owner's limit for one container, 30,000 lb"
+    },
+    {
+      "name": "motor_torque_ratio",
+      "figure": 1.4979,
+      "limit": 1.0,
+      "unit": "1",
+      "holds": "<=",
+      "pass": false,
+      "basis": "worst |torque| over the motor's limit, inverse dynamics along every segment of the plan's bays: module_arm j1, step 454 (bay 2, move module_take 23 retreat -> module_set 5 approach), 1.4979; not gated (no motor torque limits in their models): pin_arm_a (kr20_r1810_2), pin_arm_b (kr20_r1810_2), bolt_arm (kr10_r1100_2)"
+    }
+  ],
+  "torque": [
+    {
+      "arm": "module_arm",
+      "model": "kr210_r2700_2",
+      "gated": true,
+      "ratio": 1.4979,
+      "axis": "j1",
+      "step": 454,
+      "bay": 2,
+      "segment": "move module_take 23 retreat -> module_set 5 approach",
+      "segments": 465
+    },
+    {
+      "arm": "pin_arm_a",
+      "model": "kr20_r1810_2",
+      "gated": false,
+      "why": "its model (kr20_r1810_2) carries no motor torque limits"
+    },
+    {
+      "arm": "pin_arm_b",
+      "model": "kr20_r1810_2",
+      "gated": false,
+      "why": "its model (kr20_r1810_2) carries no motor torque limits"
+    },
+    {
+      "arm": "bolt_arm",
+      "model": "kr10_r1100_2",
+      "gated": false,
+      "why": "its model (kr10_r1100_2) carries no motor torque limits"
     }
   ],
   "part_count": [

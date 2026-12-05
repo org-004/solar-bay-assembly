@@ -548,7 +548,10 @@ std::optional<Scorecard> ComputeScorecardWithReport(
   load.holds = "<=";
   load.pass = load.figure <= load.limit;
   load.basis = "the owner's limit for one container, 30,000 lb";
-  card.gates = {rows, clearance, load};
+  const std::optional<std::vector<ArmTorque>> torque = ComputeArmTorque(layout, plan, paths, error);
+  if (!torque) return std::nullopt;
+  card.torque = *torque;
+  card.gates = {rows, clearance, load, TorqueGate(card.torque)};
   if (zones) card.gates.insert(card.gates.begin() + 2, work);
   card.pass = true;
   for (const Gate& g : card.gates) card.pass = card.pass && g.pass;
@@ -584,6 +587,7 @@ std::string ScorecardText(const Scorecard& card) {
                      g.pass ? "pass" : "FAIL", g.basis});
   }
   out += Aligned(table);
+  if (!card.torque.empty()) out += "\n" + TorqueText(card.torque);
   const std::pair<const char*, const std::vector<Count>*> lists[] = {
       {"part_count", &card.part_count}, {"driven_axes", &card.driven_axes}};
   for (const auto& [title, counts] : lists) {
@@ -720,9 +724,51 @@ bool WithMix(Scorecard* card) {
   return error.empty();
 }
 
+// Sets card->torque and its motor_torque_ratio gate afresh from the layout and
+// the plan (inverse dynamics, seconds, no checker), the gate last when the
+// card had none; false (with a note) on a fault.
+bool WithTorque(Scorecard* card) {
+  std::string error;
+  const std::optional<Layout> layout =
+      LoadLayout(Env("LAYOUT_DIR", "rover_cell/layouts") + "/" + card->layout + ".json", &error);
+  const std::optional<Plan> plan =
+      layout ? PlanFromJson(ReadFile(Env("PLAN_DIR", "rover_cell/plans") + "/" + card->layout +
+                                     ".json"),
+                            &error)
+             : std::nullopt;
+  const std::optional<std::vector<ArmTorque>> torque =
+      plan ? ComputeArmTorque(*layout, *plan, ModelPaths::FromEnvironment(), &error)
+           : std::nullopt;
+  if (!torque) {
+    std::fprintf(stderr, "score_layout: the torque of %s: %s\n", card->layout.c_str(),
+                 error.c_str());
+    return false;
+  }
+  card->torque = *torque;
+  const Gate gate = TorqueGate(card->torque);
+  auto it = std::find_if(card->gates.begin(), card->gates.end(),
+                         [](const Gate& g) { return g.name == kTorqueGateName; });
+  if (it == card->gates.end()) {
+    card->gates.push_back(gate);
+  } else {
+    *it = gate;
+  }
+  card->pass = true;
+  for (const Gate& g : card->gates) card->pass = card->pass && g.pass;
+  return true;
+}
+
+bool HasTorque(const Scorecard& card) {
+  return !card.torque.empty() &&
+         std::any_of(card.gates.begin(), card.gates.end(),
+                     [](const Gate& g) { return g.name == kTorqueGateName; });
+}
+
 // The scorecard of `name` from its file when that is fresh, else computed
-// afresh (with a note on stderr). Nothing when it cannot be had.
-std::optional<Scorecard> Get(const std::string& name, bool compute) {
+// afresh (with a note on stderr). Nothing when it cannot be had. With
+// `refresh`, a card whose files are fresh has its torque gate made afresh
+// (and its mix and process seconds, as always), and a stale card is refused.
+std::optional<Scorecard> Get(const std::string& name, bool compute, bool refresh = false) {
   const std::string layout_path = Env("LAYOUT_DIR", "rover_cell/layouts") + "/" + name + ".json";
   const std::string plan_path = Env("PLAN_DIR", "rover_cell/plans") + "/" + name + ".json";
   const std::string scores_dir = Env("SCORES_DIR", "rover_cell/scores");
@@ -749,9 +795,23 @@ std::optional<Scorecard> Get(const std::string& name, bool compute) {
       if (!WithMix(&*fresh)) return std::nullopt;
       if (ScorecardToJson(*fresh) != ScorecardToJson(*card)) {
         std::fprintf(stderr, "rover_cell/scores/%s.json: its mix or process seconds are stale; made afresh (write "
-                     "it with --write)\n", name.c_str());
+                     "it with --refresh)\n", name.c_str());
+      }
+      // The torque gate needs no checker but takes seconds: it is made afresh
+      // only when the card has none (task 199) or with --refresh.
+      if (refresh || !HasTorque(*fresh)) {
+        if (!WithTorque(&*fresh)) return std::nullopt;
+        if (!refresh) {
+          std::fprintf(stderr, "rover_cell/scores/%s.json has no motor torque gate; made afresh "
+                       "(write it with --refresh)\n", name.c_str());
+        }
       }
       return fresh;
+    }
+    if (refresh) {
+      std::fprintf(stderr, "rover_cell/scores/%s.json is missing or stale: --refresh writes only a "
+                   "fresh card; write it with --write\n", name.c_str());
+      return std::nullopt;
     }
     std::fprintf(stderr,
                  "rover_cell/scores/%s.json is missing or stale; computed afresh (write "
@@ -815,8 +875,8 @@ bool Write(const Scorecard& card) {
 
 int Usage() {
   std::fprintf(stderr,
-               "usage: score_layout <name> [--json | --write]\n"
-               "       score_layout --all [--write]\n");
+               "usage: score_layout <name> [--json | --write | --refresh]\n"
+               "       score_layout --all [--write | --refresh]\n");
   return 2;
 }
 
@@ -832,12 +892,12 @@ std::vector<std::string> AllNames(bool write) {
   return names;
 }
 
-int All(bool write, std::string* out) {
+int All(bool write, bool refresh, std::string* out) {
   std::vector<Scorecard> cards;
   for (const std::string& name : AllNames(write)) {
-    const std::optional<Scorecard> card = Get(name, write);
+    const std::optional<Scorecard> card = Get(name, write, refresh);
     if (!card) return 2;
-    if (write && !Write(*card)) return 2;
+    if ((write || refresh) && !Write(*card)) return 2;
     cards.push_back(*card);
   }
   *out += ScorecardsTable(cards);
@@ -852,12 +912,14 @@ int All(bool write, std::string* out) {
 
 int RunScoreLayout(const std::vector<std::string>& args, std::string* out) {
   std::string name;
-  bool json = false, write = false, all = false;
+  bool json = false, write = false, all = false, refresh = false;
   for (const std::string& a : args) {
     if (a == "--json") {
       json = true;
     } else if (a == "--write") {
       write = true;
+    } else if (a == "--refresh") {
+      refresh = true;
     } else if (a == "--all") {
       all = true;
     } else if ((!a.empty() && a[0] == '-') || !name.empty()) {
@@ -866,7 +928,8 @@ int RunScoreLayout(const std::vector<std::string>& args, std::string* out) {
       name = a;
     }
   }
-  if (all) return name.empty() && !json ? All(write, out) : Usage();
+  if (write && refresh) return Usage();
+  if (all) return name.empty() && !json ? All(write, refresh, out) : Usage();
   if (name.empty()) return Usage();
   const std::string plan = Env("PLAN_DIR", "rover_cell/plans") + "/" + name + ".json";
   if (!Exists(plan)) {
@@ -879,9 +942,9 @@ int RunScoreLayout(const std::vector<std::string>& args, std::string* out) {
             ".json does not exist)\n";
     return 2;
   }
-  const std::optional<Scorecard> card = Get(name, write);
+  const std::optional<Scorecard> card = Get(name, write, refresh);
   if (!card) return 2;
-  if (write && !Write(*card)) return 2;
+  if ((write || refresh) && !Write(*card)) return 2;
   *out += json ? ScorecardToJson(*card)
               : ScorecardText(*card);
   return card->pass ? 0 : 1;

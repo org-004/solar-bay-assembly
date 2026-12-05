@@ -1054,12 +1054,15 @@ cc_library(
         "scorecard_file.cc",
         "scorecard_mix.cc",
         "scorecard_process.cc",
+        "scorecard_torque.cc",
     ],
     hdrs = [
         "scorecard.h",
         "scorecard_process.h",
+        "scorecard_torque.h",
     ],
     deps = [
+        "//arm:arm_catalog",
         "//bay:flat_rack",
         ":layout",
         ":layout_check",
