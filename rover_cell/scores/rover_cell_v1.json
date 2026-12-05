@@ -38,7 +38,7 @@
       "unit": "1",
       "better": "lower",
       "known": "counted",
-      "basis": "pieces of equipment by the rule of layout/scorecard.md"
+      "basis": "pieces of equipment by the rule of docs/scorecard.md"
     },
     {
       "name": "arms",
@@ -56,7 +56,7 @@
       "unit": "1",
       "better": "lower",
       "known": "counted",
-      "basis": "arm joints, tracks, driven tools and grips by the rule of layout/scorecard.md"
+      "basis": "arm joints, tracks, driven tools and grips by the rule of docs/scorecard.md"
     },
     {
       "name": "placement_mm",
@@ -206,12 +206,12 @@
     },
     {
       "name": "least_clearance_m",
-      "figure": 0.0,
+      "figure": 0.018,
       "limit": 0.015,
       "unit": "m",
       "holds": ">=",
-      "pass": false,
-      "basis": "the plan does not verify: arm module_arm, step 74 (set module 3), its move from 304.553 s: the edge from waypoint 0 to 1 is not free by R16's test"
+      "pass": true,
+      "basis": "least distance over the plan's schedule, from VerifyPlan"
     },
     {
       "name": "mass_in_transit_kg",
