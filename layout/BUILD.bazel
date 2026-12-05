@@ -680,6 +680,7 @@ cc_library(
         "layout_player.cc",
         "layout_plan_stages.cc",
         "layout_torque.cc",
+        "layout_ways.cc",
     ],
     hdrs = [
         "layout_bays.h",
@@ -689,6 +690,7 @@ cc_library(
         "layout_player.h",
         "layout_plan_stages.h",
         "layout_torque.h",
+        "layout_ways.h",
     ],
     deps = [
         "//bay:bay_hardware",
@@ -1037,6 +1039,16 @@ cc_test_of(
     ]),
     tags = WEEKLY_TAGS,
     common = LAYOUT_CRITICAL_TEST,
+)
+
+# first_rail_early and ways_when_clear (layout/layout_ways.h, run 222): the
+# fields, ClearWays, and a plan of rover_cell_v11 with both verified, refused
+# and walked by the critical chain.
+cc_test_of(
+    name = "layout_ways_test",
+    srcs = ["layout_ways_test.cc"],
+    data = PLAN_REPLAY_TEST["data"] + ["testdata/rover_cell_v11_r12.json"],
+    common = PLAN_REPLAY_TEST,
 )
 
 [check_report(

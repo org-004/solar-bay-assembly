@@ -21,6 +21,7 @@
 #include "layout/layout_least.h"
 #include "layout/layout_measure.h"
 #include "layout/layout_plan_stages.h"
+#include "layout/layout_ways.h"
 #include "layout/layout_rover.h"
 #include "arm/path_timing.h"
 #include "arm/rrt.h"
@@ -149,6 +150,7 @@ class Verifier {
       Fault(f);
     }
     for (const std::string& f : StagedFaults(scene_, run_, plan_, o_)) Fault(f);
+    for (const std::string& f : WaysFaults(scene_, run_, plan_, o_, &r_->ways_least)) Fault(f);
   }
 
   double bay_end() const { return bay_end_; }
@@ -389,14 +391,8 @@ class Verifier {
       const bool first = kind != "clamp";
       for (const Segment& s : segs) {
         if (s.path.empty() || s.t1 <= e.t0 + tol || s.t0 >= e.t1 - tol) continue;
-        // R10: in a later bay, before its clamp ends, an arm may do a step
-        // that touches neither the tube nor the bay, and wait after it.
-        const BayStep* own = Step(s.step);
-        const bool early_bay = e.bay > 0;
-        if (early_bay && kind != "bay_out" && own != nullptr && BayOfStep(s.step, n_) == e.bay &&
-            (s.kind == "wait" || !TouchesTheBay(own->kind))) {
-          continue;
-        }
+        // R10, and first_rail_early and ways_when_clear (layout/layout_ways.h).
+        if (OffWaitInWay(run_, plan_, e, segs, s)) continue;
         const bool still = s.kind == "wait";
         const std::string off = Off(i, s.tool, s.path.front(), WaitPose(i));
         const bool tool_ok =

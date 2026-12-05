@@ -9,6 +9,7 @@
 
 #include "layout/layout_bays.h"
 #include "layout/layout_plan_stages.h"
+#include "layout/layout_ways.h"
 
 namespace cell::layout {
 namespace {
@@ -311,9 +312,16 @@ class Walker {
     const BayEvent* clamp = Event("clamp", bay);
     const BayEvent* out = bay > 0 ? Event("bay_out", bay - 1) : nullptr;
     const BayEvent* in = Event("tube_in", bay);
+    // first_rail_early (layout/layout_ways.h): a stage's first rail take from
+    // its transfer's start, bay 0's first from its tube_in's start.
+    const bool rail = !blk.parking && FirstRailEarly(layout_, report_.steps, *st);
+    if (rail && bay == 0 && blk.stage == 0 && first_in_bay && in != nullptr) {
+      cands.push_back({in->t0, 1, "early", "first_rail_early: the tube starts to come in",
+                       Node{-1, "tube_in", bay, in->t0}});
+    }
     // Bay 0 starts every arm after its clamp.
-    if (clamp != nullptr &&
-        (blk.parking || TouchesTheBay(st->kind) || (bay == 0 && first_in_bay))) {
+    if (clamp != nullptr && (blk.parking || TouchesTheBay(st->kind) ||
+                             (bay == 0 && first_in_bay && !(rail && blk.stage == 0)))) {
       if (out != nullptr && out->t1 > clamp->t1) {
         cands.push_back({out->t1, 1, "clamp", "after the clamp, the bay before's bay_out ends",
                          Node{-1, "bay_out", bay - 1, out->t1}});
@@ -334,9 +342,11 @@ class Walker {
     if (blk.stage > 0) {
       const BayEvent* move = Transfer(bay, blk.stage);
       if (move != nullptr) {
-        cands.push_back({move->t1, 1, "transfer",
-                         "the tube's move to stage " + std::to_string(blk.stage + 1) + " ends",
-                         Node{-1, "transfer", bay, move->t1, blk.stage}});
+        const double at = rail ? move->t0 : move->t1;
+        cands.push_back({at, 1, "transfer",
+                         "the tube's move to stage " + std::to_string(blk.stage + 1) +
+                             (rail ? " starts (first_rail_early)" : " ends"),
+                         Node{-1, "transfer", bay, at, blk.stage}});
       }
     }
     for (const auto& [number, work_end] : Needs(blk)) {
@@ -460,20 +470,33 @@ class Walker {
         *from_s = link->start;
         return true;
       }
-      int last = -1;
+      // ways_when_clear (layout/layout_ways.h): a to_wait block may run on
+      // into it, which starts once that arm is clear of the way.
+      int last = -1, running = -1;
       for (size_t k = 0; k < blocks_.size(); ++k) {
         const Blk& b = blocks_[k];
         if (BayOf(b.step) != node.bay || b.stage >= node.stage) continue;
+        if (!b.parking && BackThroughWay(layout_, *Local(b.step)) && b.e > move->t0 + kEps) {
+          if (running < 0 || b.e > blocks_[running].e) running = static_cast<int>(k);
+          continue;
+        }
         if (last < 0 || b.e > blocks_[last].e) last = static_cast<int>(k);
       }
       const BayEvent* before = node.stage > 1 ? Transfer(node.bay, node.stage - 1) : nullptr;
       const BayEvent* clamp = Event("clamp", node.bay);
       double ready = last >= 0 ? blocks_[last].e : -1.0;
+      const bool clear = running >= 0 && ready < move->t0 - kEps;
+      if (clear) ready = move->t0;
       if (before != nullptr && before->t1 > ready + kEps) {
         ready = before->t1;
         link->text = "the tube's move to stage " + std::to_string(node.stage) + " ends at " +
                      F2(ready) + " s";
         *pred = Node{-1, "transfer", node.bay, ready, node.stage - 1};
+      } else if (clear) {
+        link->text = "every arm has ended stage " + std::to_string(node.stage) + " but " +
+                     ArmName(blocks_[running].arm) + ", whose " + StepText(blocks_[running].step) +
+                     " is clear of the way at " + F2(ready) + " s (ways_when_clear)";
+        *pred = Node{running, "", 0, ready};
       } else if (last >= 0 && (clamp == nullptr || blocks_[last].e >= clamp->t1 - kEps)) {
         link->text = "every arm has ended stage " + std::to_string(node.stage) + ", last " +
                      StepText(blocks_[last].step) + " by " + ArmName(blocks_[last].arm) +

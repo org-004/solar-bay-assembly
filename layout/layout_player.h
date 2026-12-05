@@ -177,6 +177,9 @@ struct VerifyReport {
   // The least distance of each pair of arms.
   std::vector<Closest> arm_pairs;
   double least_clearance_m = kSceneFar, least_arm_to_arm_m = kSceneFar;  // least.front().distance.
+  // first_rail_early or ways_when_clear (layout/layout_ways.h, WaysFaults):
+  // the tightest held rail and arm on its way back through a way, in words.
+  std::string ways_least;
   // For a layout with margins.work_clearance_m (C16), `least` holds the
   // pairs outside working zones only, and these the pairs inside them, held
   // to work_clearance_m; without it these stay empty and at kSceneFar.
