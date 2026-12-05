@@ -82,9 +82,12 @@ TEST(ScoreLayout, PrintsEveryMeasureAndGateOfTheChosenLayout) {
   }
   EXPECT_EQ(run.out.find("not gated"), std::string::npos) << run.out;
   // So does the twin's, on the card of the 9-module layout.
-  const std::string twin = LineFrom(run.out, "the twin's motor_torque_ratio (its card): ");
-  EXPECT_NE(twin.find(" pass"), std::string::npos) << run.out;
-  EXPECT_EQ(twin.find("FAIL"), std::string::npos) << run.out;
+  const std::string twin_line = "the twin's motor_torque_ratio (its card): ";
+  const std::size_t at = run.out.find(twin_line);
+  ASSERT_NE(at, std::string::npos) << run.out;
+  const std::string twin = run.out.substr(at, run.out.find('\n', at) - at);
+  EXPECT_NE(twin.find(" <= 0.87 pass"), std::string::npos) << twin;
+  EXPECT_EQ(twin.find("FAIL"), std::string::npos) << twin;
 }
 
 TEST(ScoreLayout, ATorqueInfeasibleVersionFails) {

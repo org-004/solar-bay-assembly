@@ -184,7 +184,9 @@ TEST(MoveTorque, TheLargestScaleOfAMoveOverItsLimit) {
 
 // The committed plans of the layouts with move_torque_limit: every move and
 // leg of such an arm asks at most the limit at its own scale, in every bay;
-// some keep full speed and some are slowed; no other arm's segment is scaled.
+// each such arm keeps some at full speed, and each layout slows some (an arm
+// whose moves all ask little, rover_cell_v12_m8's module_arm, slows none);
+// no other arm's segment is scaled.
 TEST(MoveTorque, CommittedPlansKeepEachMoveWithinItsLimit) {
   for (const std::string name : {"rover_cell_v9", "rover_cell_v9_two", "rover_cell_v10",
                                  "rover_cell_v12", "rover_cell_v12_m8"}) {
@@ -198,6 +200,7 @@ TEST(MoveTorque, CommittedPlansKeepEachMoveWithinItsLimit) {
     const std::unique_ptr<LayoutScene> scene =
         LayoutScene::Load(*layout, paths, plan->figures.joint_margin_deg, &error);
     ASSERT_TRUE(scene) << error;
+    int slowed_in_layout = 0;
     for (const ArmUse& arm : layout->arms) {
       const ArmPlan* ap = nullptr;
       for (const ArmPlan& a : plan->arms) {
@@ -225,8 +228,9 @@ TEST(MoveTorque, CommittedPlansKeepEachMoveWithinItsLimit) {
       std::printf("%s %s: %d moves and legs at full speed, %d slowed, worst %.4f\n", name.c_str(),
                   arm.name.c_str(), full, slowed, worst);
       EXPECT_GT(full, 0) << arm.name;
-      EXPECT_GT(slowed, 0) << arm.name;
+      slowed_in_layout += slowed;
     }
+    EXPECT_GT(slowed_in_layout, 0);
   }
 }
 
