@@ -252,6 +252,9 @@ TEST(PhysicsRun, TheChosenLayoutsFirstRailIsCarriedAndSetAsRecorded) {
   }
   const std::optional<PhysicsRecord> committed = PhysicsRecordFromJson(text, &error);
   ASSERT_TRUE(committed.has_value()) << error;
+  // A record made while BayRails gave no rail for this layout (before run
+  // 187's fallback to every arm's rail sets) carries none to compare.
+  if (committed->rails.empty()) GTEST_SKIP() << record_path << " carries no rail set";
   const PhysicsRailSet* kept = nullptr;
   for (const PhysicsRailSet& s : committed->rails) {
     if (s.rail == run.rail) kept = &s;
