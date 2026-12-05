@@ -1,5 +1,8 @@
 # solar-bay-assembly
 
+**Live dashboard:** [org-004.github.io/org](https://org-004.github.io/org/): the programs' KPIs, task
+graphs, runs and spend, public and read only.
+
 A planned, simulated robot cell that assembles solar-tracker bays: a torque tube with its rails
 and 8 to 10 solar modules. The cell stands on two 20 ft platforms. A rover in the lane between
 them carries the tube, and arms on the platforms place and fasten the rails and the modules. A
