@@ -21,7 +21,7 @@ struct RoverMachine {
   double height;            // m, overall at rest (the cradles lowered)
   double ground_clearance;  // m
   double track, wheelbase;  // m
-  double hold_half;         // m, mast_y_max: each cradle's centre from the bay's centre
+  double hold_half;         // m, (mast_y_max - mast_y_min) / 2: each cradle's centre from the masts' midpoint
   double side_shift;        // m, cradle_side_shift_max (each cradle, +-)
   double axis_min, axis_max;  // m, tube_axis_height_min/max: the held tube's axis over the ground
   double roll_max;          // rad, rotation_max (the driven roll at one clamp, +-)
@@ -35,8 +35,9 @@ struct RoverMachine {
 // The envelope's figures (read once; throws when the file or a figure is missing).
 const RoverMachine& Rover();
 
-// The cradle's centre from the bay's centre along it (mast_y_max): hold_3 at
-// -HoldHalfSpan(), hold_7 at +HoldHalfSpan().
+// The cradle's centre from the masts' midpoint along the bay (half the
+// masts' spacing): the near cradle (hold_3, or hold_2 for the 8-module bay of
+// task 181) at -HoldHalfSpan(), the far one at +HoldHalfSpan().
 double HoldHalfSpan();
 
 // What the envelope leaves open, as the placement model takes it (each with

@@ -16,6 +16,8 @@
 // the portal, and the baseline's limits are the rover's. Task 178: the
 // baseline on 150, 300 and 500 kN/m tyres and three draws on 300, each within
 // every limit, and their times bounded to what task 178 reached.
+// Task 181: the 8-module bay at hold_2/hold_6, its figures against run 176's
+// and its baseline on 150, 300 and 500 kN/m within every limit.
 #include <gtest/gtest.h>
 
 #include <algorithm>
@@ -24,6 +26,7 @@
 #include <thread>
 #include <vector>
 
+#include "field_placement/bay_figures.h"
 #include "field_placement/joint_capture.h"
 #include "field_placement/joint_model.h"
 #include "field_placement/latch_model.h"
@@ -39,6 +42,8 @@ namespace {
 constexpr double kBaselineBound[3] = {7.45, 7.05, 6.95};
 constexpr int kTestDraws = 3;
 constexpr double kDrawsMedianBound = 8.05;
+// Task 181: the 8-module bay's baseline at 150, 300 and 500 kN/m (s; this run: 6.603, 6.146, 6.108).
+constexpr double kBaselineBound8[3] = {6.70, 6.25, 6.20};
 
 TEST(JointCapture, BareAndLeadInAgreeWithTheGeometry) {
   for (double w : {0.0, 0.003}) {
@@ -163,6 +168,66 @@ TEST(Placement, WithinItsLimitsOnEveryTyre) {
   }
   std::sort(seconds.begin(), seconds.end());
   EXPECT_LT(seconds[kTestDraws / 2], kDrawsMedianBound);
+}
+
+// Task 181: the 8-module bay gripped at hold_2/hold_6 (runs 174, 176): its
+// figures against run 176's (365.3 kg, CoG 4.736 m from the plain end and
+// 0.572 m off the masts' midpoint, masts -2.860 / +1.716 m from it, the near
+// mast's share 0.625, 2,240 N) within 1 %, the scene's statics the same, its
+// shapers' table against the scene's own ring-downs, and its placement at
+// zero errors on 150, 300 and 500 kN/m tyres within every limit, beside the
+// 9-module bay's above.
+TEST(EightModuleBay, FiguresAndSceneMatchRun176) {
+  const BayFigures b = EightModuleBay();
+  EXPECT_NEAR(b.mass, 365.3, 0.01 * 365.3);
+  EXPECT_NEAR(b.length, 9.472, 1e-9);
+  EXPECT_NEAR(b.length / 2.0, 4.736, 1e-9);
+  EXPECT_NEAR(b.CgOffset(), 0.572, 1e-6);
+  EXPECT_NEAR(-HoldHalfSpan() - b.CgOffset(), -2.860, 1e-6);
+  EXPECT_NEAR(HoldHalfSpan() - b.CgOffset(), 1.716, 1e-6);
+  EXPECT_NEAR(b.NearOverhang(), 1.876, 1e-6);
+  EXPECT_NEAR(b.FarOverhang(), 3.020, 1e-6);
+  EXPECT_NEAR(b.FarShare(), 0.625, 0.01 * 0.625);
+  const BayFigures nine = NineModuleBay();
+  EXPECT_EQ(nine.length, 10.616);
+  EXPECT_EQ(nine.mass, 410.3);
+  EXPECT_EQ(nine.CgOffset(), 0.0);
+  ModelSettings ms;
+  ms.bay = b;
+  const HeldBay held = HeldBayStatics(ms);
+  EXPECT_NEAR(held.mass_kg, 365.3, 0.01 * 365.3);
+  EXPECT_NEAR(held.cg_m, 0.572, 0.005);
+  EXPECT_NEAR(held.cradle_z[1], 2240.0, 0.01 * 2240.0);  // hold_6, the mast nearer the CoG
+  EXPECT_NEAR(held.cradle_z[0], 1344.0, 0.01 * 1344.0);  // hold_2
+  const ShaperModes shapers = ShaperModesFor(ms.tyre_stiffness, b);
+  EXPECT_NEAR(shapers.across_hz, RoverModeHz("tyre_roll", ms), 0.02);
+  EXPECT_NEAR(shapers.along_hz, RoverModeHz("tyre_y", ms), 0.02);
+}
+
+TEST(EightModuleBay, WithinItsLimitsOnEveryTyre) {
+  const double tyres[3] = {150e3, 300e3, 500e3};
+  std::vector<Placement> base(3);
+  std::vector<std::thread> pool;
+  for (int i = 0; i < 3; ++i)
+    pool.emplace_back([&, i] {
+      RunSettings rs;
+      rs.model.bay = EightModuleBay();
+      rs.model.tyre_stiffness = tyres[i];
+      rs.model.tyre_zeta = TyreZetaFor(tyres[i]);
+      rs.shaper_modes = ShaperModesFor(tyres[i], rs.model.bay);
+      base[i] = RunPlacement(Draw{}, rs);
+    });
+  for (auto& t : pool) t.join();
+  for (int i = 0; i < 3; ++i) {
+    const Placement& p = base[i];
+    const std::string what = "8-module bay, zero errors at " + std::to_string(static_cast<int>(tyres[i] / 1e3)) + " kN/m";
+    ExpectWithinLimits(p, what);
+    EXPECT_LT(p.seconds, kBaselineBound8[i]) << what;
+    EXPECT_TRUE(p.latch_engaged) << what;
+    EXPECT_TRUE(p.latch_held) << what;
+    EXPECT_EQ(p.peak_catch_n, 0.0) << what;
+    EXPECT_GT(p.tip_clear_mm, 0.0) << what;
+  }
 }
 
 }  // namespace

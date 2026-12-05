@@ -21,7 +21,9 @@ RoverMachine Load() {
   r.ground_clearance = env.value("ground_clearance");
   r.track = env.value("track");
   r.wheelbase = env.value("wheelbase");
-  r.hold_half = env.value("mast_y_max");
+  // Half the masts' spacing (run 176: mast_y need not be symmetric about
+  // the bay's centre; task 181 places the bay's CoG off the masts' midpoint).
+  r.hold_half = (env.value("mast_y_max") - env.value("mast_y_min")) / 2.0;
   r.side_shift = env.value("cradle_side_shift_max");
   r.axis_min = env.value("tube_axis_height_min");
   r.axis_max = env.value("tube_axis_height_max");
