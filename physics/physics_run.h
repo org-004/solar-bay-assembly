@@ -214,7 +214,8 @@ std::string PhysicsRailText(const PhysicsResult& result);
 std::vector<int> BayTakes(const CheckReport& report, std::string* error);
 
 // The rails of the bay's rail_set steps of the arm that takes the modules
-// (the module arm), in the bay's order. Empty when there are none.
+// (the module arm), in the bay's order; when that arm sets none, of the arms
+// that do (run 187: rover_cell_v6's module_arm). Empty when there are none.
 std::vector<int> BayRails(const CheckReport& report, std::string* error);
 
 // Several takes of one bay, each run as RunPhysics runs it (from the plan's

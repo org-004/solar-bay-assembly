@@ -20,20 +20,20 @@ Two programs work here:
 
 ### The rover cell: two 20 ft platforms and a rover in the lane
 
-Seconds a module over the owner's mix: three bays back to back of 8 modules and three of 9, all the seconds over all 51 modules, (cycle time at 8 + cycle time at 9) / 17. One layout builds both: `rover_cell_v8_ta` and its 8-module twin `rover_cell_v8_ta_m8`.
+Seconds a module over the owner's mix: three bays back to back of 8 modules and three of 9, all the seconds over all 51 modules, (cycle time at 8 + cycle time at 9) / 17. One layout builds both: `rover_cell_v11` and its 8-module twin `rover_cell_v11_m8`.
 
 | Version | Seconds a module, mix | Bay of 8 modules | Bay of 9 modules | Worse type | Lower bound, mix |
 |---|---|---|---|---|---|
-| v35 | **51.53 s** (planned) | 52.47 s | 50.69 s | 8 modules, 52.47 s | 24.24 s |
+| v39 | **50.46 s** (planned) | 50.76 s | 50.19 s | 8 modules, 50.76 s | 24.24 s |
 
-![v35  2026-12-05  The rover cell, version 8 with each module taken ahead of its rails' bolts; cycle 456.17 s per bay (planned), 5 arms](docs/evolution/v35.gif)
+![v39  2026-12-05  v35 with each KR 210 move timed from its own torque; cycle 451.72 s per bay (planned), 5 arms](docs/evolution/v39.gif)
 
-The recording shows a bay of 9 modules (`rover_cell_v8_ta`).
+The recording shows a bay of 9 modules (`rover_cell_v11`).
 
 | Version | Cycle time | One bay | Failures per bay | Arms | Part count | Placement error | Mass in transit | Gates |
 |---|---|---|---|---|---|---|---|---|
-| v35, 9 modules | 456.17 s per bay (planned) | 458.01 s | 0.382 | 5 | 26 | none | 6260.0 kg | all 4 pass |
-| v35, 8 modules | 419.77 s per bay (planned) | 423.69 s | 0.342 | 5 | 26 | none | 6260.0 kg | all 4 pass |
+| v39, 9 modules | 451.72 s per bay (planned) | 462.62 s | 0.382 | 5 | 26 | none | 6260.0 kg | all 4 pass |
+| v39, 8 modules | 406.10 s per bay (planned) | 413.45 s | 0.342 | 5 | 26 | none | 6260.0 kg | all 4 pass |
 
 [The rover cell: two 20 ft platforms and a rover in the lane: progress and versions](rover_cell/progress.md)
 
