@@ -115,7 +115,7 @@
       "commit": "this",
       "title": "The rover cell, version 6: the rover beneath the modules, planned under C16",
       "direction": "rover-cell",
-      "status": "chosen",
+      "status": "superseded",
       "changed": "The straddle portal is gone: rover_cell_r1h (runs 163 and 166; v4's five arms and schedule re-based on the owner's rover beneath the modules, a 1.841 m lane counting the rover's 1.0 degree heading error, pin and bolt arms on the platforms' decks) carried onto main under C16 (0.050 m, 0.015 m in working zones) with v5's speed_scale (module_arm 0.8, module_arm_a 0.75) and wrist_turn_deg 90; the pin arms' locate, pin and swage legs 0.14 m and the bolt arm's strap_bolt legs 0.12 m; the pin arms wait folded in their work poses' family; one rover; early steps on; cycle_s 553.98 -> 569.64 s",
       "why": "The owner changed the rover on 2026-12-03: it drives beneath the modules and between the piles, so the straddle portal of every planned layout (v27-v30) is retired with it, and under C16 the portal could not be planned at all (run 149). v6 is the first cell planned on the owner's rover and the first chosen figure planned under C16; it is chosen whatever its cycle_s against the portal's 15 mm figure (+15.66 s a bay). Seeds 1 and 2 plan 569.64 and 570.03 s.",
       "recording": "docs/evolution/v31.gif",
@@ -149,6 +149,47 @@
         "sha256": "a391e82e448fff93dd3f2af488c93688b159a3a7d4fcb45c47304b2835ee3e1e"
       },
       "scores": "rover_cell/scores/rover_cell_v6_two.json"
+    },
+    {
+      "id": "v33",
+      "date": "2026-12-05",
+      "commit": "this",
+      "title": "The rover cell, version 7 with a second rover: each KR 210 move as fast as its torque allows",
+      "direction": "rover-cell",
+      "status": "chosen",
+      "changed": "rover_cell_v6_two with the two KR 210s timed move by move: speed_scale (module_arm 0.80, module_arm_a 0.75, run 154, set by the worst move for every move) replaced by move_torque_limit 0.90 (new, run 187): the planner times each move at the largest speed scale at which its inverse dynamics ask at most 0.90 of every motor; same paths, module_arm moving 86.47 -> 70.81 s a bay, module_arm_a 121.21 -> 98.36 s; physics peak 0.951 (module_arm j1) and 0.964 (module_arm_a j1); cycle_s 551.42 -> 516.66 s",
+      "why": "One speed_scale per arm slowed every move to the pace of its worst; timed from each move's own torque the KR 210s lose 38.5 s of moving a bay and the cell 34.8 s. Seeds 1 and 2 plan 516.66 and 515.80 s (mean 516.23; v31 569.84, v32 551.58). Chosen as the faster of v7 and v7_two, as task 187 (R5) asks; whether the cell gets a second rover stays the owner's choice under C13 (v32's note), and rover_cell_v7 is the one-rover figure (535.33 s).",
+      "recording": "docs/evolution/v33.gif",
+      "layout": {
+        "path": "rover_cell/layouts/rover_cell_v7_two.json",
+        "sha256": "ad351e3a4b758428d90cdc54cada6c78b6ad9fce5793ce5df97f88ab00000fae"
+      },
+      "plan": {
+        "path": "rover_cell/plans/rover_cell_v7_two.json",
+        "sha256": "55006adf8508f1ff91df8815625d7bb59c74cf582677aef33fe329a27bae334a"
+      },
+      "scores": "rover_cell/scores/rover_cell_v7_two.json"
+    },
+    {
+      "id": "v34",
+      "date": "2026-12-05",
+      "commit": "this",
+      "title": "The rover cell, version 7: each KR 210 move as fast as its torque allows",
+      "direction": "rover-cell",
+      "status": "candidate",
+      "changed": "rover_cell_v6 with the two KR 210s timed move by move: speed_scale (module_arm 0.80, module_arm_a 0.75, run 154, set by the worst move for every move) replaced by move_torque_limit 0.90 (new, run 187): the planner times each move at the largest speed scale at which its inverse dynamics ask at most 0.90 of every motor; same paths, module_arm moving 86.47 -> 70.81 s a bay, module_arm_a 121.21 -> 98.36 s; physics peak 0.951 (module_arm j1) and 0.964 (module_arm_a j1); cycle_s 569.64 -> 535.33 s",
+      "why": "One speed_scale per arm slowed every move to the pace of its worst; timed from each move's own torque the KR 210s lose 38.5 s of moving a bay and the cell 34.3 s. Seeds 1 and 2 plan 535.33 and 534.46 s (mean 534.90; v31 569.84). A candidate, not chosen: v33, the same change with a second rover, is faster (516.23 s mean), and task 187 (R5) chooses the faster; this is the one-rover figure should the owner keep one rover (C13).",
+      "recording": "docs/evolution/v34.gif",
+      "competed_with": "v33",
+      "layout": {
+        "path": "rover_cell/layouts/rover_cell_v7.json",
+        "sha256": "26e6bd77acd505d1b1d07a6c5e83bd9c436e7d40fbc7cbde34e84a30b8046aab"
+      },
+      "plan": {
+        "path": "rover_cell/plans/rover_cell_v7.json",
+        "sha256": "091619b419b1aef6d90749fc71b65e657d085f7a6405ae295970de33babc341e"
+      },
+      "scores": "rover_cell/scores/rover_cell_v7.json"
     }
   ]
 }

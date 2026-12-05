@@ -21,11 +21,11 @@ Three programs work here:
 
 ### The rover cell: two 20 ft platforms and a rover in the lane
 
-![v31  2026-12-04  The rover cell, version 6: the rover beneath the modules, planned under C16; cycle 569.64 s per bay (planned), 5 arms](docs/evolution/v31.gif)
+![v33  2026-12-05  The rover cell, version 7 with a second rover: each KR 210 move as fast as its torque allows; cycle 516.66 s per bay (planned), 5 arms](docs/evolution/v33.gif)
 
 | Version | Cycle time | One bay | Failures per bay | Arms | Part count | Placement error | Mass in transit | Gates |
 |---|---|---|---|---|---|---|---|---|
-| v31 | 569.64 s per bay (planned) | 572.38 s | 0.382 | 5 | 26 | none | 6260.0 kg | all 4 pass |
+| v33 | 516.66 s per bay (planned) | 520.72 s | 0.382 | 5 | 26 | none | 6260.0 kg | all 4 pass |
 
 [The rover cell: two 20 ft platforms and a rover in the lane: progress and versions](rover_cell/progress.md)
 
