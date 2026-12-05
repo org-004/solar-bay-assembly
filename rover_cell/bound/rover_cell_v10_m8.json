@@ -2,7 +2,7 @@
   "name": "rover_cell_v10_m8",
   "about": "rover_cell_v10_m8 (run 187): rover_cell_v8_m8's file (task 196: v8's cell with a bay of 8 modules, its counts and pins_per_magazine) with the stages and moves of layout_terms.py on layouts/rover_cell_v10_m8.json and its committed plan; every other value is v8's, whose cell v10 keeps. 'reference_cycle_s' is the variant's scorecard cycle_s.",
   "reference_cycle_s": {
-    "value": 425.93,
+    "value": 425.927785,
     "basis": "scores/rover_cell_v10_m8.json cycle_s: 425.93 s a bay over three bays (run 187, seed 1)"
   },
   "bay": {

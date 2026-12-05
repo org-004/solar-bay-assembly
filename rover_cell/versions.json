@@ -176,7 +176,7 @@
       "commit": "this",
       "title": "The rover cell, version 8: two rovers and approach and retreat legs at the speeds the arms and sensing allow",
       "direction": "rover-cell",
-      "status": "chosen",
+      "status": "superseded",
       "changed": "rover_cell_v7 with a second rover following the bay out (rover.rovers, as v32) and run 193's legs: approaches 1.0 m/s and 6 m/s^2, retreats 2.0 m/s and 10 m/s^2 (were 0.5 and 3.0), each leg held to its arm's joint speeds and accelerations.",
       "why": "The legs' caps had no source; run 193 derived them (docs/legs/README.md): a retreat is bound by the arm's joints, an approach by stopping a contact the camera missed within the tool's float in one RSI cycle. Legs took 130.1 s a bay, now 88.5 s; cycle_s 498.70 s (v7, two rovers, old legs) to 480.63 s; v32 551.42 s.",
       "recording": "docs/evolution/v34.gif",
@@ -199,6 +199,80 @@
           "sha256": "873088be9acbfd5e247c1d0cc57e63134542a8bfe04d04dc4970c5e8131a267e"
         },
         "scores": "rover_cell/scores/rover_cell_v8_m8.json"
+      }
+    },
+    {
+      "id": "v35",
+      "date": "2026-12-05",
+      "commit": "this",
+      "title": "Each KR 210 move as fast as its torque allows",
+      "direction": "rover-cell",
+      "status": "candidate",
+      "changed": "rover_cell_v6 with move_torque_limit 0.90 on module_arm and module_arm_a in place of speed_scale 0.80/0.75: each move and leg is timed at its own largest speed scale (k/100, 0.30-1) whose inverse dynamics ask at most 0.90 of every motor",
+      "why": "The two KR 210s ran every move at the scale of their worst one; most moves ask far less torque, so each is timed at its own (run 187)",
+      "recording": "docs/evolution/v35.gif",
+      "competed_with": "v31",
+      "layout": {
+        "path": "rover_cell/layouts/rover_cell_v9.json",
+        "sha256": "16d8cb56913f315d4c3f045b3b84b2b686058517e848afb21c7bb0a9173f43d2"
+      },
+      "plan": {
+        "path": "rover_cell/plans/rover_cell_v9.json",
+        "sha256": "ddc1d355c9f1401f253d3531832993ea782f3142f7c141a1a31b2f7c6aa79e75"
+      },
+      "scores": "rover_cell/scores/rover_cell_v9.json"
+    },
+    {
+      "id": "v36",
+      "date": "2026-12-05",
+      "commit": "this",
+      "title": "Each KR 210 move as fast as its torque allows, two rovers",
+      "direction": "rover-cell",
+      "status": "candidate",
+      "changed": "rover_cell_v6_two with move_torque_limit 0.90 on module_arm and module_arm_a in place of speed_scale 0.80/0.75: each move and leg timed at its own largest speed scale under 0.90 of every motor",
+      "why": "The two KR 210s ran every move at the scale of their worst one; each is now timed at its own (run 187)",
+      "recording": "docs/evolution/v36.gif",
+      "competed_with": "v32",
+      "layout": {
+        "path": "rover_cell/layouts/rover_cell_v9_two.json",
+        "sha256": "e2a1e39635f55155592eea8fb3e6d81c948cfa5290b634767fb9c0480e045dac"
+      },
+      "plan": {
+        "path": "rover_cell/plans/rover_cell_v9_two.json",
+        "sha256": "097e305f45f5c6e42440f56bb4c9b98d52d4fbc496eea8e3031e2a63071ea88e"
+      },
+      "scores": "rover_cell/scores/rover_cell_v9_two.json"
+    },
+    {
+      "id": "v37",
+      "date": "2026-12-05",
+      "commit": "this",
+      "title": "rover_cell_v8 with each KR 210 move as fast as its torque allows",
+      "direction": "rover-cell",
+      "status": "chosen",
+      "changed": "rover_cell_v8 (two rovers, faster legs) with move_torque_limit 0.90 on module_arm and module_arm_a in place of speed_scale 0.80/0.75: each move, approach and retreat is timed at its own largest speed scale (k/100, 0.30-1) whose inverse dynamics ask at most 0.90 of every motor; with its 8-module twin rover_cell_v10_m8",
+      "why": "The two KR 210s ran every move at the scale of their worst one; most moves ask far less torque, so each is timed at its own (run 187)",
+      "recording": "docs/evolution/v37.gif",
+      "competed_with": "v34",
+      "layout": {
+        "path": "rover_cell/layouts/rover_cell_v10.json",
+        "sha256": "6b38259ba454e690ee5936b16a915920bf9bb7ac87e7f88694b24dd6e2e7e223"
+      },
+      "plan": {
+        "path": "rover_cell/plans/rover_cell_v10.json",
+        "sha256": "7f033f49caf79d75c34cfa39b2a4d5bc9d28724b9187092b66cac2f5209bca0e"
+      },
+      "scores": "rover_cell/scores/rover_cell_v10.json",
+      "m8": {
+        "layout": {
+          "path": "rover_cell/layouts/rover_cell_v10_m8.json",
+          "sha256": "e39260924ce3ea422c514a424582ffd885663319f49523fca497b4b60529f1f5"
+        },
+        "plan": {
+          "path": "rover_cell/plans/rover_cell_v10_m8.json",
+          "sha256": "ee7117ba59b32ba985ff02778a71899d488d353a35167d14705fad10a31c9152"
+        },
+        "scores": "rover_cell/scores/rover_cell_v10_m8.json"
       }
     }
   ]

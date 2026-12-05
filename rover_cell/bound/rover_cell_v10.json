@@ -2,8 +2,8 @@
   "name": "rover_cell_v10",
   "about": "rover_cell_v10 (run 187): rover_cell_v5's file (v4's stations, parts and process times, which it keeps) with its own stages and moves from layout_terms.py on layouts/rover_cell_v10.json and its committed plan plans/rover_cell_v10.json, the rover beneath the modules. The moves' tool speeds are the datasheet's, not the slowed ones: a faster tool gives a lower term, so the floor stays a lower bound. Two rovers: the exchange of run 163's case (b) as the layout's time model has it. 'reference_cycle_s' is the scorecard's cycle_s.",
   "reference_cycle_s": {
-    "value": 470.81,
-    "basis": "scores/rover_cell_v10.json cycle_s: 470.81 s a bay over three bays (run 187)"
+    "value": 470.80901,
+    "basis": "scores/rover_cell_v10.json cycle_s: 470.81 s a bay over three bays (run 187, seed 1)"
   },
   "bay": {
     "bays": {
