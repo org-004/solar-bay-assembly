@@ -385,6 +385,7 @@ LAYOUT_CHECK_TEST = dict(
         ":check_report_rover_cell_v7",
         ":check_report_rover_cell_v8",
         ":check_report_rover_cell_v8_ta",
+        ":check_report_rover_cell_v11",
     ],
     env = LAYOUT_ENV | CHECK_REPORT_ENV,
     deps = [
@@ -479,6 +480,7 @@ cc_test(
         ":check_report_rover_cell_v7",
         ":check_report_rover_cell_v8",
         ":check_report_rover_cell_v8_ta",
+        ":check_report_rover_cell_v11",
     ],
     env = LAYOUT_ENV | CHECK_REPORT_ENV | {"PLAN_DIR": "rover_cell/plans"},
     deps = [
@@ -802,6 +804,7 @@ PLAN_REPLAY_TEST = dict(
         ":check_report_rover_cell_v7",
         ":check_report_rover_cell_v8",
         ":check_report_rover_cell_v8_ta",
+        ":check_report_rover_cell_v11",
         ":check_report_rover_cell_v9",
         ":check_report_rover_cell_v9_two",
         ":check_report_rover_cell_v10",
