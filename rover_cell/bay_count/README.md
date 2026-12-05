@@ -33,8 +33,8 @@ first by a command, and a test holds the two to one cell.
 | checker rows, failing | 1,024, 0 | 951, 0 |
 
 Mix: (480.63 + 446.32) / 17 = 54.53 s a module. At 8 modules stage 3 drops from about 150 s
-to 111 s a bay. Stages 1 and 2 (about 159 and 149 s) do not change, and stage 1 is still the
-longest. In every stage the path is the module arm's rails, one strap bolt, `module_arm_a`'s
+to 111 s a bay. Stages 1 and 2 keep their work (159-163 s and 143-149 s a bay in both files' plans),
+and stage 1 is still the longest. In every stage the path is the module arm's rails, one strap bolt, `module_arm_a`'s
 sets, then one pin arm's holes. With module 7 set first (the 9-module order, 7 then 6) the
 variant planned 477.74 / 477.31 s, because pin_arm_a waited about 75 s in stage 3 for its only
 module.
