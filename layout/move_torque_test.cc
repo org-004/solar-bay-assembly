@@ -77,7 +77,7 @@ TEST(MoveTorque, TheFieldIsReadAndRefusedWhereItDoesNotBelong) {
   EXPECT_EQ(with, 2);
   const std::string field = "\"move_torque_limit\": 0.9";
   EXPECT_FALSE(V7With(field, field + ", \"speed_scale\": 0.8", &error).has_value());
-  EXPECT_NE(error.find("move_torque_limit"), std::string::npos) << error;
+  EXPECT_NE(error.find("move_torque_limit: is not with speed_scale"), std::string::npos) << error;
   EXPECT_FALSE(V7With(field, "\"move_torque_limit\": 0.4", &error).has_value());
   EXPECT_NE(error.find("[0.5, 1]"), std::string::npos) << error;
   EXPECT_TRUE(V7With(field, "\"move_torque_limit\": 1.0", &error).has_value()) << error;

@@ -256,8 +256,9 @@ struct ArmUse {
   // of the motors (the inertial part goes with the square): the arm the
   // planner would otherwise drive over its motors' limits.
   double speed_scale = 1.0;
-  // "move_torque_limit" (optional, 0 when absent: none; in [0.5, 1]; a KR
-  // 210 on a track, not with speed_scale; run 187): each of the arm's moves
+  // "move_torque_limit" (optional, 0 when absent: none; in [0.5, 1]; not
+  // with speed_scale; run 187; the planner faults on an arm the torque model
+  // does not know, layout/layout_torque.h: a KUKA on a track): each of the arm's moves
   // is timed at its own speed scale (Segment::speed_scale, layout/
   // layout_plan_data.h), the largest multiple of 0.01 up to 1 at which the
   // inverse dynamics of the timed move, the held part rigid (layout/

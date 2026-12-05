@@ -28,6 +28,7 @@
 #include "layout/layout_plan.h"
 #include "layout/layout_plan_stages.h"
 #include "layout/layout_report_file.h"
+#include "layout/layout_rover.h"
 
 namespace cell::layout {
 namespace {
@@ -582,11 +583,13 @@ BayEvent* EventOf(Plan& p, int bay, const std::string& kind) {
 
 // One rover takes both ways, which share their zone: bay 1's tube comes in
 // once bay 0's bay out has ended, so a tube_in moved 10 s earlier starts
-// before it ends.
+// before it ends. With two rovers (layout/layout_rover.h, TwoRovers) the next
+// tube follows the bay out in, and that is no fault.
 TEST(Bays, TheNextTubeBeforeTheBayIsOutIsFound) {
   const Committed& c = TheCommitted();
   ASSERT_TRUE(c.error.empty()) << c.error;
   if (c.plan.bays < 2) GTEST_SKIP() << "the committed plan has one bay";
+  if (TwoRovers(c.layout)) GTEST_SKIP() << "two rovers: the next tube follows the bay out in";
   Plan p = c.plan;
   BayEvent* in = EventOf(p, 1, "tube_in");
   const BayEvent* out = EventOf(p, 0, "bay_out");

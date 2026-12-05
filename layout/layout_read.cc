@@ -492,9 +492,8 @@ ArmUse ReadArm(const Json& j, const std::string& path) {
     if (!(a.move_torque_limit >= 0.5 && a.move_torque_limit <= 1.0)) {
       throw LayoutError(Sub(path, "move_torque_limit"), "must be in [0.5, 1]");
     }
-    if (j.contains("speed_scale") || a.model != "kr210_r2700_2" || !a.track) {
-      throw LayoutError(Sub(path, "move_torque_limit"),
-                        "is for a KR 210 on a track without speed_scale");
+    if (j.contains("speed_scale")) {
+      throw LayoutError(Sub(path, "move_torque_limit"), "is not with speed_scale");
     }
   }
   return a;
