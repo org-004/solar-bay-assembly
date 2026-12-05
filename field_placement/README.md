@@ -35,13 +35,17 @@ from any other.
 | `field_placement/placement_math.h` | Rotation helpers the model and the controller share. |
 | `field_placement/placement_control.h` | The controller, phases P1 to P9 (run 119: P8 waits for the latch's pin to be seen at its stop), from sensor data only (P3); run 108's force-controlled insertion (P6) and its gentler lowering (P7); run 117's per-axis shapers (P3), the portal's pitch cancelled on Y to the shoulder's touch (P6) and the turn shaped for the overhangs only (P7); run 127: P2 ends 3 mm short of the neck's tip, the lead-in crossed at 60 mm/s, a 0.2 s settle window; task 178: the surge damper on the drive, the seat by the camera's rim gap, P4/P5 on the settle window's mean. |
 | `field_placement/placement_run.h` | The harness and scorer: the sensor model (noise, latency), the gates, seconds per phase, residual vibration, forces and strokes per cradle axis and the net axial joint force with the phase of each peak, the draws, the modes; run 127: the lead-in's peak, an axial-normal contact ("catch") and the rim's clearance to the tip before P6. |
-| `field_placement/placement_sweep.cc` | The figures: `--r1`, `--modes`, `--baseline`, `--draw K`, `--sweep N`, `--seat-scan` (see its opening comment). |
+| `field_placement/placement_sweep.cc` | The figures: `--r1`, `--modes`, `--baseline`, `--draw K`, `--sweep N`, `--seat-scan` (see its opening comment); task 200: `--mix`, both bays (8 and 9 modules) by one controller, the measure over the mix, the values that differ between the types and each type's margins (`--mix --sweep N`: each type's share within every limit; `--shapers-of 8\|9`: every bay on that bay's shapers' table). |
+| `field_placement/records/mix_sweep.txt` | Task 200: `placement_sweep --mix --sweep 100` at 300 kN/m, seed 1, the record the KPI `placed_ok` reads (`kpi/field_placement.py`). |
+| `field_placement/mix_sweep_weekly_test.py` | Task 200: the record equal to a fresh run (`//field_placement:mix_sweep_weekly_test`, weekly: about 22 min on 4 cores). |
 | `field_placement/placement_visual.h` | Task 189: the geometry only the picture needs (the bays' tubes, rails and modules, the rover's body, wheels, masts and cradles, the piles, the ground), without contact or mass, in the scene's own bodies when `ModelSettings::visual` is set; never in a run. |
 | `field_placement/placement_render.cc` | Task 189: the 3D recording's frames, drawn from the state that `placement_sweep --baseline --poses FILE` writes every 20 ms (nothing is stepped there), the entry replayed before the hand-over, the phase and the time burned in, an inset on the joint. |
 | `field_placement/recording.json` | Task 189: the record of `docs/img/bay_placement_3d.gif` (the commit it was recorded at, the seconds with and without the entry, the bay, the tyres, the task); `tools/evolution/pages.py` writes the README's field-placement section from it. |
 | `field_placement/placement_test.cc` | R1's capture, R2's modes and R4's baseline placement within its limits as tests. |
 
 `bazel test --config=opt --config=agent //field_placement/...`
+
+`bazel run --config=opt //field_placement:placement_sweep -- --mix` (task 200: the program's measure, seconds per bay placed over the mix of 8 and 9 module bays, about 30 s; the KPI `placed_s`)
 
 `bazel run --config=opt //field_placement:placement_sweep -- --sweep 200 [--tyre-k 150|300|500]` (task 146: about 26 s of one core per draw on the axial chain, about 2 s with `--lumped`; four threads by default)
 

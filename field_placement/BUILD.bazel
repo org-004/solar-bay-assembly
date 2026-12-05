@@ -4,6 +4,8 @@
 load("@rules_cc//cc:cc_binary.bzl", "cc_binary")
 load("@rules_cc//cc:cc_library.bzl", "cc_library")
 load("@rules_cc//cc:cc_test.bzl", "cc_test")
+load("@sba_weekly//:weekly.bzl", "WEEKLY_TAGS")
+load("//tools:py3_test.bzl", "py3_test")
 
 # The time to drive a row's stations, leg by leg.
 # Include as "field_placement/row_travel.h".
@@ -114,11 +116,41 @@ cc_library(
 )
 
 # R1, R2, R4 and the sweeps of R5 to R7 (field_placement/placement_sweep.cc).
+# Task 200: --mix, the measure over bays of 8 and 9 modules by one controller,
+# which kpi/field_placement.py runs (//kpi:field_placement_test).
 cc_binary(
     name = "placement_sweep",
     srcs = ["placement_sweep.cc"],
     data = ["//interfaces:rover_envelope.json"],
+    visibility = ["//kpi:__pkg__"],
     deps = [":placement_sim"],
+)
+
+# Task 200: what kpi/field_placement.py reads of this package besides the
+# binary: its source (whether it has --mix) and the committed sweep record.
+filegroup(
+    name = "kpi_field_placement_files",
+    srcs = [
+        "placement_sweep.cc",
+        "records/mix_sweep.txt",
+    ],
+    visibility = ["//kpi:__pkg__"],
+)
+
+# Task 200: records/mix_sweep.txt (placement_sweep --mix --sweep 100, read by
+# the KPI placed_ok) equal to a fresh run: about 22 min on 4 cores, so weekly
+# (bazel/weekly.bzl), or by hand:
+#   bazel test --config=opt //field_placement:mix_sweep_weekly_test
+py3_test(
+    name = "mix_sweep_weekly_test",
+    size = "enormous",
+    data = [
+        "records/mix_sweep.txt",
+        ":placement_sweep",
+        "//interfaces:rover_envelope.json",
+    ],
+    main = "mix_sweep_weekly_test.py",
+    tags = WEEKLY_TAGS,
 )
 
 # Task 189: the GIF of a placement in 3D from placement_sweep --baseline

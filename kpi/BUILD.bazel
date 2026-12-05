@@ -22,3 +22,21 @@ py3_test(
     ],
     main = "rover_cell_test.py",
 )
+
+# Task 200: field_placement.py on the current tree (placement_sweep built from
+# it places both bays, about 30 s on two cores; the committed sweep record) and
+# on the fixtures testdata/fp_record and testdata/none.
+py3_test(
+    name = "field_placement_test",
+    size = "medium",
+    srcs = [
+        "field_placement.py",
+        "kpis.json",
+    ],
+    data = glob(["testdata/**"]) + [
+        "//field_placement:kpi_field_placement_files",
+        "//field_placement:placement_sweep",
+        "//interfaces:rover_envelope.json",
+    ],
+    main = "field_placement_test.py",
+)
