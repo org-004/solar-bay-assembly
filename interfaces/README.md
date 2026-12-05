@@ -1,8 +1,7 @@
 # interfaces/
 
-What the three programs of this repository agree on: the rover cell (`rover_cell/`),
-the layout generator (`layout_gen/`) and tube placement in the field
-(`field_placement/`). One home for each shared figure, so that no program keeps its own
+What the two programs of this repository agree on: the rover cell (`rover_cell/`)
+and tube placement in the field (`field_placement/`). One home for each shared figure, so that no program keeps its own
 copy.
 
 ## The rule: a change by a task that states its effect (C15)
@@ -13,7 +12,6 @@ conditions:
 
 - the task says what each program that reads it gains and loses:
   - **rover cell:** which of its pieces, layouts and tests read the field, and what they do now;
-  - **layout generator:** which layouts or generated rows move, or that none do;
   - **tube placement in the field:** which placements, times or margins move, or that none do;
 - the change is recorded below, under "Changes", with its date, run and reason;
 - each field says its basis: decided (by the owner), derived (with the run), or ours;
@@ -44,7 +42,7 @@ depends on no program's code: `interfaces/BUILD.bazel` lists no dep on either.
 
 What it will hold, as the programs come to agree on it: the parts as all programs see
 them (the tube, the module, the rails, their tolerances), the form of a row of the
-field that the layout generator writes and the field placement reads, and the
+field that the field placement reads, and the
 interfaces between the rover and the cell. Each arrives by a task, as above.
 
 ## Build and test

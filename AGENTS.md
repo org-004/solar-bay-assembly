@@ -24,7 +24,7 @@ The tree is the map. Each directory is a Bazel package with its tests beside the
 A package's `visibility` names who may use it. A visibility error marks a design boundary:
 widen it only when the new dependency is the right one.
 
-- `rover_cell/`, `layout_gen/` and `field_placement/` belong to one program each. A program's
+- `rover_cell/` and `field_placement/` belong to one program each. A program's
   new code goes in its own directory.
 - `interfaces/` holds what the programs share. It changes only through the owner.
 - A layout is data: `rover_cell/layouts/<name>.json`, with its plan, scorecard and version

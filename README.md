@@ -9,10 +9,9 @@ them carries the tube, and arms on the platforms place and fasten the rails and 
 cell is a layout, which is data. The programs here check a layout, plan its motion over three
 bays and score it, and run a module's take and set from a plan in physics (MuJoCo).
 
-Three programs work here:
+Two programs work here:
 
 - **The rover cell** (`rover_cell/`) brings its cycle time per bay down.
-- **The layout generator** (`layout_gen/`) makes valid rover-cell layouts from a set of constraints.
 - **Field placement** (`field_placement/`) places the finished tubes in the field.
 
 ## Results
@@ -66,7 +65,6 @@ layout/                  the layout format, checker, planner, scorecard, viewer,
 physics/  viewer/        a plan run in physics; the viewer library
 models/                  MuJoCo models
 rover_cell/              program 1, with its layouts, plans, scores and versions
-layout_gen/              program 2
 field_placement/         program 3
 interfaces/              what the programs share: the rover's envelope
 kpi/  tools/             measures org takes at each commit; checks and page generation

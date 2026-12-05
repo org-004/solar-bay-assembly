@@ -1,7 +1,7 @@
 // The rover's envelope, as interfaces/rover_envelope.json writes it.
 //
-// The envelope is what the three programs (the rover cell, the layout
-// generator and tube placement in the field) agree the rover is and can do:
+// The envelope is what the two programs (the rover cell and tube
+// placement in the field) agree the rover is and can do:
 // its size, mass, payload, speeds, the heights and turns it gives a tube, its
 // grip and its alignment error. A task sets the figures under the owner's
 // constraint C15 (interfaces/README.md); run 105 set them for the straddle

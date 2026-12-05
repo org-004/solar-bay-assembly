@@ -176,12 +176,6 @@ def main():
         lines, p = run(kpis, os.path.join(KPI, "testdata", tree))
         check(lines == [] and p.stdout == "", "fixture %s printed %r" % (tree, p.stdout))
 
-    # layout_gen.py on a tree without the benchmark: nothing, exit 0.
-    p = subprocess.run([sys.executable, "kpi/layout_gen.py", os.path.join(KPI, "testdata", "none")],
-                       cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
-    check(p.returncode == 0 and p.stdout == "", "layout_gen.py without a benchmark: %d %r" % (
-        p.returncode, p.stdout))
-
     if failures:
         print("%d failed" % len(failures))
         return 1

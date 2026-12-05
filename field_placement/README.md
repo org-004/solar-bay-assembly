@@ -16,7 +16,7 @@ of the other programs.
 
 ## What it may use
 
-`//interfaces` and the shared packages (`core/`, `arm/`, `bay/`, `layout/`, `physics/`). Never `rover_cell/` or `layout_gen/`, and
+`//interfaces` and the shared packages (`core/`, `arm/`, `bay/`, `layout/`, `physics/`). Never `rover_cell/`, and
 nothing in the shared packages uses this directory: Bazel's visibility refuses a dep on this package
 from any other.
 
