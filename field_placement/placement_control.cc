@@ -89,12 +89,17 @@ std::vector<std::array<double, 2>> ShaperImpulses(int modes, const ShaperModes& 
     return std::vector<std::array<double, 2>>{{0.0, 1 / (1 + k)}, {half, k / (1 + k)}};
   };
   std::vector<std::vector<std::array<double, 2>>> parts;
+  // Task 185: with a lower end, a second ZV there (robust over the range).
+  auto add = [&](double hz, double zeta, double lo_hz, double lo_zeta) {
+    parts.push_back(zv(hz, zeta));
+    if (lo_hz > 0) parts.push_back(zv(lo_hz, lo_zeta));
+  };
   if (modes & kModeBay) parts.push_back(zv(at.bay_hz, at.bay_zeta));  // the bay, clamped at hold_3/hold_7
-  if (modes & kModeOverhang) parts.push_back(zv(at.overhang_hz, at.overhang_zeta));  // the overhangs opposite
-  if (modes & kModeAcross) parts.push_back(zv(at.across_hz, at.tyre_zeta));  // the rover's roll and sway
-  if (modes & kModeAlong) parts.push_back(zv(at.along_hz, at.tyre_zeta));    // its pitch and surge
-  if (modes & kModeYaw) parts.push_back(zv(at.yaw_hz, at.tyre_zeta));        // the bay's yaw on the masts
-  if (modes & kModeBounce) parts.push_back(zv(at.bounce_hz, at.tyre_zeta));  // its bounce
+  if (modes & kModeOverhang) add(at.overhang_hz, at.overhang_zeta, at.overhang_lo_hz, at.overhang_zeta);  // the overhangs opposite
+  if (modes & kModeAcross) add(at.across_hz, at.tyre_zeta, at.across_lo_hz, at.lo_zeta);  // the rover's roll and sway
+  if (modes & kModeAlong) add(at.along_hz, at.tyre_zeta, at.along_lo_hz, at.lo_zeta);     // its pitch and surge
+  if (modes & kModeYaw) add(at.yaw_hz, at.tyre_zeta, at.yaw_lo_hz, at.lo_zeta);           // the bay's yaw on the masts
+  if (modes & kModeBounce) add(at.bounce_hz, at.tyre_zeta, at.bounce_lo_hz, at.lo_zeta);  // its bounce
   std::vector<std::array<double, 2>> out = {{0.0, 1.0}};
   for (const auto& part : parts) {
     std::vector<std::array<double, 2>> next;
@@ -136,6 +141,7 @@ void PlacementController::Fasten(double t, bool low) {
     Enter(9, t);
     Enter(9, t);
     release_ = true;
+    release_t_ = t;
   } else if (t - phase_start_ > kLatchWait) {
     failure_ = latched ? "release: cradles not unloaded" : "latch: not engaged";
   }
@@ -244,8 +250,9 @@ void PlacementController::StartMotion(double t, const std::array<double, kAxes>&
   for (int a = 0; a < kAxes; ++a) {
     int modes = shaped ? all : 0;
     if (shaped && motion_.portal && settings_.per_axis_shaping) modes = settings_.axis_modes[a];
-    motion_.modes[a] = modes;
     const double reach = a >= 3 ? 5.3 : 1.0;  // m per rad at the bay's ends
+    if (settings_.quiet_share > 0) modes = Audible(modes, std::abs(to[a] - from[a]) * reach, motion_.axes[a]);
+    motion_.modes[a] = modes;
     if (std::abs(to[a] - from[a]) * reach > 1e-5) {
       const double own = shapers_[modes % kModeMasks].back()[0];
       tail = std::max(tail, own);
@@ -257,6 +264,30 @@ void PlacementController::StartMotion(double t, const std::array<double, kAxes>&
   motion_.end = std::max(motion_.across_end, motion_.other_end);
   moving_ = true;
   hold_ = to;
+}
+
+int PlacementController::Audible(int modes, double stroke, const AxisMove& move) const {
+  // Task 185: the residual of the move unshaped in a mode at w, a rest-to-rest
+  // trapezoid of stroke D, ramps ta and coast to T - ta: at most
+  // 4 D / (w^2 ta (T - ta)) (base-excited, undamped). A mode whose bound is
+  // within quiet_share of the settle tolerance is left unshaped.
+  const ShaperModes& m = settings_.shaper_modes;
+  const double ta = std::max(move.t_accel, kStep), coast = std::max(move.duration - ta, kStep);
+  const struct {
+    int mask;
+    double hz;
+  } table[] = {{kModeBay, m.bay_hz},
+               {kModeOverhang, m.SlowestOverhang()},
+               {kModeAcross, m.SlowestAcross()},
+               {kModeAlong, m.SlowestAlong()},
+               {kModeYaw, m.yaw_lo_hz > 0 ? m.yaw_lo_hz : m.yaw_hz},
+               {kModeBounce, m.bounce_lo_hz > 0 ? m.bounce_lo_hz : m.bounce_hz}};
+  for (const auto& e : table) {
+    if (!(modes & e.mask)) continue;
+    const double w = 2 * kPi * e.hz;
+    if (4 * stroke / (w * w * ta * coast) <= settings_.quiet_share * tol_settle_) modes &= ~e.mask;
+  }
+  return modes;
 }
 
 void PlacementController::Reference(double t, std::array<double, kAxes>* q,
@@ -350,6 +381,10 @@ bool PlacementController::AverageSettled(CameraFrame* out) const {
   CameraFrame across;
   if (!mean(motion_.other_end, out) || !mean(motion_.across_end, &across)) return false;
   out->neck.x = across.neck.x;
+  // Task 185: after a settle on the across fit, its centre over every frame
+  // since the move's end.
+  double centre = 0, amp = 0, rms = 0;
+  if (fit_used_ && FitAcross(motion_.across_end, 1e9, &centre, &amp, &rms)) out->neck.x = centre;
   return true;
 }
 
@@ -386,6 +421,64 @@ bool PlacementController::SettledSplit() const {
     }
   }
   return hi[0] - lo[0] <= 2 * tol_settle_ && hi[1] - lo[1] <= 2 * tol_settle_;
+}
+
+bool PlacementController::FitAcross(double since, double window, double* centre, double* amp, double* rms) const {
+  if (frames_.empty()) return false;
+  const double from = std::max(since, frames_.back().stamp - window);
+  const double w = 2 * kPi * settings_.shaper_modes.across_hz;
+  double m[3][3] = {}, r[3] = {};
+  int n = 0;
+  for (const CameraFrame& f : frames_) {
+    if (f.stamp < from) continue;
+    const double c[3] = {1.0, std::cos(w * (f.stamp - from)), std::sin(w * (f.stamp - from))};
+    for (int j = 0; j < 3; ++j) {
+      r[j] += c[j] * f.neck.x;
+      for (int k = 0; k < 3; ++k) m[j][k] += c[j] * c[k];
+    }
+    ++n;
+  }
+  if (n < 10) return false;
+  // Cramer's rule, 3 x 3.
+  auto det = [](const double (&a)[3][3]) {
+    return a[0][0] * (a[1][1] * a[2][2] - a[1][2] * a[2][1]) - a[0][1] * (a[1][0] * a[2][2] - a[1][2] * a[2][0]) +
+           a[0][2] * (a[1][0] * a[2][1] - a[1][1] * a[2][0]);
+  };
+  const double d = det(m);
+  if (std::abs(d) < 1e-12) return false;
+  double p[3];
+  for (int j = 0; j < 3; ++j) {
+    double a[3][3];
+    for (int i = 0; i < 3; ++i)
+      for (int k = 0; k < 3; ++k) a[i][k] = k == j ? r[i] : m[i][k];
+    p[j] = det(a) / d;
+  }
+  double sum = 0;
+  for (const CameraFrame& f : frames_) {
+    if (f.stamp < from) continue;
+    const double e = p[0] + p[1] * std::cos(w * (f.stamp - from)) + p[2] * std::sin(w * (f.stamp - from)) - f.neck.x;
+    sum += e * e;
+  }
+  *centre = p[0];
+  *amp = std::hypot(p[1], p[2]);
+  *rms = std::sqrt(sum / n);
+  return true;
+}
+
+bool PlacementController::FitSettled(double since) const {
+  const double window = settings_.fit_window;
+  if (window <= 0 || settings_.shaper_modes.across_lo_hz > 0 || frames_.empty() ||
+      frames_.back().stamp - since < window)
+    return false;
+  double centre = 0, amp = 0, rms = 0;
+  if (!FitAcross(since, window, &centre, &amp, &rms) || amp > settings_.fit_amp * tol_settle_ || rms > settings_.fit_rms) return false;
+  double lo = 1e9, hi = -1e9;
+  for (const CameraFrame& f : frames_)
+    if (f.stamp >= frames_.back().stamp - window) {
+      lo = std::min(lo, f.neck.z);
+      hi = std::max(hi, f.neck.z);
+    }
+  return hi - lo <= 2 * settings_.fit_amp * tol_settle_;
 }
 
 bool PlacementController::Settled(double since) const {
@@ -524,6 +617,7 @@ double PlacementController::InsertSpeedCap() const {
 std::array<double, kAxes> PlacementController::Step(double t, const std::vector<CameraFrame>& frames,
                                                     const AxisReading& axes) {
   for (const CameraFrame& f : frames) frames_.push_back(f);
+  if (release_) sense_.Add(t - release_t_, axes.rover_roll, axes.rover_pitch);  // task 185
   while (frames_.size() > 400) frames_.pop_front();
   if (!hold_set_) {
     hold_.fill(0.0);  // the arrival's command
@@ -576,7 +670,13 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
         }
         break;
       case 3:
-        if (t >= motion_.end && (settings_.grouped_moves ? SettledSplit() : Settled(motion_.end))) Enter(4, t);
+        if (t >= motion_.end && (settings_.grouped_moves ? SettledSplit() : Settled(motion_.end))) {
+          fit_used_ = false;
+          Enter(4, t);
+        } else if (t >= motion_.end && !settings_.grouped_moves && FitSettled(motion_.end)) {
+          fit_used_ = true;  // task 185
+          Enter(4, t);
+        }
         break;
       case 4:
         if (Sense(phase_start_, &sense, &off)) {
@@ -592,6 +692,11 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
         if (sub_ == 1 && t >= motion_.end && (settings_.grouped_moves ? SettledSplit() : Settled(motion_.end))) {
           sub_ = 2;
           settle_from_ = t;
+          fit_used_ = false;
+        } else if (sub_ == 1 && t >= motion_.end && !settings_.grouped_moves && FitSettled(motion_.end)) {
+          sub_ = 2;  // task 185
+          settle_from_ = t;
+          fit_used_ = true;
         } else if (sub_ == 2 && Sense(settle_from_, &sense, &off)) {
           if (off && fine_moves_ < 3) {
             ++fine_moves_;

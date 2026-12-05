@@ -119,10 +119,12 @@ int R1() {
 }
 
 // Task 146: the rover's modes on its tyres at 150 / 300 / 500 kN/m (run
-// 128's zeta), each from the ring-down of the joint it is pushed on.
+// 128's zeta; task 185: and 200 / 400, the nearest's zeta), each from the
+// ring-down of the joint it is pushed on.
 int Modes(const fp::BayFigures& bay) {
   std::printf("R4 (task 146): modes from ring-downs (Hz), the rover beneath the modules with the bay\n");
-  std::printf("%-58s %9s %9s %9s\n", "mode (joint pushed)", "150kN/m", "300kN/m", "500kN/m");
+  std::printf("%-58s %9s %9s %9s %9s %9s\n", "mode (joint pushed)", "150kN/m", "200kN/m", "300kN/m", "400kN/m",
+              "500kN/m");
   struct Row {
     const char* what;
     const char* joint;
@@ -136,7 +138,7 @@ int Modes(const fp::BayFigures& bay) {
                       {"bay across on the masts (mast_x)", "mast_x"},
                       {"bay along on the masts (mast_y)", "mast_y"},
                       {"bay yaw on the masts (mast_yaw)", "mast_yaw"}};
-  const double ks[3] = {150e3, 300e3, 500e3};
+  const double ks[5] = {150e3, 200e3, 300e3, 400e3, 500e3};  // task 185: 200 and 400 too
   for (const Row& row : rows) {
     std::printf("%-58s", row.what);
     for (double k : ks) {
@@ -441,6 +443,49 @@ void LatchSummary(const std::vector<fp::Placement>& out, const fp::LatchDesign& 
 }
 
 // keep (task 200): the placements, when given.
+// Task 185 (R4): what each draw's rover sensed after its release (its roll
+// and pitch unladen, mode_sense.h) and the modes it would shape the next bay
+// for (SiteShaperModes) against the model's at the scene's tyre (--modes).
+void PrintSensed(const std::vector<fp::Placement>& out, const fp::RunSettings& rs) {
+  std::array<std::vector<double>, 6> v;
+  const fp::ShaperModes model = fp::ShaperModesFor(rs.model.tyre_stiffness, rs.model.bay);
+  for (const fp::Placement& p : out) {
+    if (!p.site.known) continue;
+    const fp::ShaperModes m = fp::SiteShaperModes(p.site, rs.model.bay);
+    const double row[6] = {p.site.roll.hz, p.site.roll.zeta, p.site.pitch.hz, p.site.pitch.zeta, m.across_hz,
+                           m.along_hz};
+    for (int k = 0; k < 6; ++k) v[k].push_back(row[k]);
+  }
+  if (v[0].empty()) return;
+  auto q = [&](int k) {
+    return std::to_string(Quantile(v[k], 0.0)).substr(0, 5) + " / " + std::to_string(Quantile(v[k], 0.5)).substr(0, 5) +
+           " / " + std::to_string(Quantile(v[k], 1.0)).substr(0, 5);
+  };
+  std::printf("sensed after release, min / median / max over %zu draws: roll unladen %s Hz zeta %s; pitch unladen %s Hz "
+              "zeta %s\n",
+              v[0].size(), q(0).c_str(), q(1).c_str(), q(2).c_str(), q(3).c_str());
+  std::printf("  the next bay's modes from them: across %s Hz (model %.3f), along %s Hz (model %.3f)\n", q(4).c_str(),
+              model.across_hz, q(5).c_str(), model.along_hz);
+}
+
+// Task 185: the site's first bay, a draw of its own (seed + 1000, draw 0),
+// on the design's robust table; what the rover sensed at its release shapes
+// every later bay (the sweep's draws and the baseline).
+fp::SiteSense FirstBay(const fp::RunSettings& given, unsigned seed) {
+  fp::RunSettings rs = given;
+  rs.site = {};
+  const fp::Placement p = fp::RunPlacement(fp::SampleDraw(seed + 1000, 0), rs);
+  const fp::ShaperModes m = fp::SiteShaperModes(p.site, rs.model.bay);
+  const fp::ShaperModes model = fp::ShaperModesFor(rs.model.tyre_stiffness, rs.model.bay);
+  std::printf("site: the first bay (seed + 1000, draw 0, robust table) %.3f s%s; at its release the rover sensed roll %.3f Hz "
+              "zeta %.2f, pitch %.3f Hz zeta %.2f (unladen): site index %.3f; later bays shaped for across %.3f "
+              "along %.3f yaw %.3f overhangs %.3f Hz zeta %.3f (the model's at %.0f kN/m: %.3f %.3f %.3f %.3f, %.2f)\n",
+              p.seconds, p.counts ? "" : (" (" + p.gate + ")").c_str(), p.site.roll.hz, p.site.roll.zeta, p.site.pitch.hz, p.site.pitch.zeta, fp::SiteIndex(p.site),
+              m.across_hz, m.along_hz, m.yaw_hz, m.overhang_hz, m.tyre_zeta, rs.model.tyre_stiffness / 1e3,
+              model.across_hz, model.along_hz, model.yaw_hz, model.overhang_hz, model.tyre_zeta);
+  return p.site;
+}
+
 int Sweep(int n, unsigned seed, const fp::RunSettings& rs, int threads, bool each,
           std::vector<fp::Placement>* keep = nullptr) {
   PrintBay(rs.model.bay, nullptr);
@@ -517,6 +562,7 @@ int Sweep(int n, unsigned seed, const fp::RunSettings& rs, int threads, bool eac
               fp::kEntrySeconds, Quantile(sec, 0.5) + fp::kEntrySeconds, Quantile(sec, 0.95) + fp::kEntrySeconds,
               sec.empty() ? 0 : *std::max_element(sec.begin(), sec.end()) + fp::kEntrySeconds);
   std::printf("settle P3 of counted: median %.3f p95 %.3f s\n", Quantile(p3, 0.5), Quantile(p3, 0.95));
+  PrintSensed(out, rs);
   {  // Task 181: the placed bay's neck rise at arrival as the scene gives it (its plain end's fixity drawn 0-0.95).
     std::vector<double> neck;
     for (const fp::Placement& p : out) neck.push_back(p.neck_tilt_deg);
@@ -600,10 +646,7 @@ int Sweep(int n, unsigned seed, const fp::RunSettings& rs, int threads, bool eac
 // bay's table instead, for the gap of R2); every other setting as given.
 fp::RunSettings ForBay(fp::RunSettings rs, int modules, int shapers_of) {
   rs.model.bay = modules == 8 ? fp::EightModuleBay() : fp::NineModuleBay();
-  const fp::BayFigures table = shapers_of == 8   ? fp::EightModuleBay()
-                               : shapers_of == 9 ? fp::NineModuleBay()
-                                                 : rs.model.bay;
-  rs.shaper_modes = fp::ShaperModesFor(rs.model.tyre_stiffness, table);
+  rs.shapers_of = shapers_of;
   return rs;
 }
 
@@ -611,7 +654,8 @@ fp::RunSettings ForBay(fp::RunSettings rs, int modules, int shapers_of) {
 // that differs between the two types, and how the rover comes by it.
 void PrintTypeValues(const fp::RunSettings& a, const fp::RunSettings& b) {
   const fp::BayFigures &x = a.model.bay, &y = b.model.bay;
-  const fp::ShaperModes &u = a.shaper_modes, &v = b.shaper_modes;
+  const fp::ShaperModes u = fp::ControllerSettings(fp::Draw{}, a).shaper_modes;
+  const fp::ShaperModes v = fp::ControllerSettings(fp::Draw{}, b).shaper_modes;
   // The near overhang's static slope as placement_control.cc's EndSlope.
   auto slope = [](const fp::BayFigures& f) {
     const double o = f.NearOverhang();
@@ -623,7 +667,7 @@ void PrintTypeValues(const fp::RunSettings& a, const fp::RunSettings& b) {
     const char* how;
   };
   const char* told = "told: the bay it carries";
-  const char* table = "told: the shapers' table its module count selects";
+  const char* table = "sensed: the site's last release, the model's tables (first bay: robust)";
   const Row rows[] = {
       {"modules", 1.0 * x.modules, 1.0 * y.modules, told},
       {"near grip (hold_k)", 1.0 * x.near_hold, 1.0 * y.near_hold, told},
@@ -760,7 +804,7 @@ int main(int argc, char** argv) {
   std::vector<std::string> args(argv + 1, argv + argc);
   int n = -1, threads = 4, draw = -1;
   unsigned seed = 1;
-  bool each = false, mix = false;
+  bool each = false, mix = false, first_bay = false;
   int shapers_of = 0;
   fp::RunSettings rs;
   std::string mode;
@@ -770,6 +814,11 @@ int main(int argc, char** argv) {
     if (a == "--r1" || a == "--modes" || a == "--baseline" || a == "--seat-scan") mode = a;
     else if (a == "--sweep" && more) { mode = a; n = static_cast<int>(IntegerArg(args[++i])); }
     else if (a == "--draw" && more) { mode = "--baseline"; draw = static_cast<int>(IntegerArg(args[++i])); }
+    else if (a == "--fit-window" && more) rs.fit_window = RealArg(args[++i]);
+    else if (a == "--quiet-share" && more) rs.quiet_share = RealArg(args[++i]);
+    else if (a == "--fit-amp" && more) rs.fit_amp = RealArg(args[++i]);
+    else if (a == "--fit-rms" && more) rs.fit_rms = RealArg(args[++i]) / 1e3;
+    else if (a == "--first-bay") first_bay = true;  // task 185: the site's first bay, on the robust table
     else if (a == "--seed" && more) seed = static_cast<unsigned>(IntegerArg(args[++i]));
     else if (a == "--threads" && more) threads = static_cast<int>(std::max(1L, IntegerArg(args[++i])));
     else if (a == "--lead-in" && more) rs.model.lead_in = RealArg(args[++i]) / 1e3;
@@ -860,8 +909,8 @@ int main(int argc, char** argv) {
       return 2;
     }
   }
-  rs.shaper_modes = fp::ShaperModesFor(rs.model.tyre_stiffness, rs.model.bay);  // the tyre's and the bay's
   g_bay = rs.model.bay;
+  if (!first_bay && mode != "--r1" && mode != "--modes") rs.site = FirstBay(rs, seed);
   if (mix)
     return Mix(rs, draw < 0 ? fp::Draw{} : fp::SampleDraw(seed, draw), shapers_of, mode == "--sweep" ? n : 0, seed,
                threads, each);

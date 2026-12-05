@@ -163,6 +163,7 @@
 #include <string>
 #include <vector>
 
+#include "field_placement/mode_sense.h"
 #include "field_placement/placement_math.h"
 #include "field_placement/placement_model.h"
 
@@ -220,10 +221,17 @@ struct AxisReading {
 // The modes the shapers cancel (Hz, damping ratio); task 146: the rover's,
 // from the model's ring-downs (placement_sweep --modes) at each tyre
 // (RunSettings picks the table of its tyre; run 128 made them settings).
+// Task 185: a mode with a lower end (*_lo_hz > 0) is shaped robustly over
+// [lo, hi] by a ZV at each end (lo at lo_zeta, hi at its own zeta).
 struct ShaperModes {
   double bay_hz = 6.43, overhang_hz = 3.13, across_hz = 1.54, along_hz = 2.66;
   double yaw_hz = 2.0, bounce_hz = 4.0;
   double bay_zeta = 0.02, overhang_zeta = 0.02, tyre_zeta = 0.05;
+  double overhang_lo_hz = 0, across_lo_hz = 0, along_lo_hz = 0, yaw_lo_hz = 0, bounce_lo_hz = 0;
+  double lo_zeta = 0.05;
+  double SlowestAcross() const { return across_lo_hz > 0 ? across_lo_hz : across_hz; }
+  double SlowestAlong() const { return along_lo_hz > 0 ? along_lo_hz : along_hz; }
+  double SlowestOverhang() const { return overhang_lo_hz > 0 ? overhang_lo_hz : overhang_hz; }
 };
 
 struct ControlSettings {
@@ -305,6 +313,21 @@ struct ControlSettings {
   // (StartMotion), P3 with its two windows (SettledSplit).
   bool grouped_moves = false;
   double settle_window_z = 0.2;  // s
+  // Task 185: with fit_window > 0 (s) and one across mode known (a site's
+  // sensed modes, not the robust table), P3 and P5 also end once the frames
+  // of the last fit_window, fitted across with a sine at across_hz (centre,
+  // cosine, sine), show its amplitude within fit_amp of the settle
+  // tolerance, the fit's residual within fit_rms, and their height's range
+  // within 2 fit_amp of it over the window: a window shorter than half the
+  // roll's period. P4 and P5 then aim across at the fit's centre. (fit_amp
+  // 1: P3's median on 300 kN/m 1.00 -> 0.81 s over 24 draws, but P5's 0 ->
+  // 0.97 s, the height still settling when P4 sensed; 0.5 holds P5.)
+  double fit_window = 0, fit_rms = 0.0001;
+  double fit_amp = 1.0;  // of the settle tolerance: the fit's amplitude at most this
+  // Task 185: a move's mode is shaped only when the move unshaped could leave
+  // it ringing by more than quiet_share of the settle tolerance (Audible); 0:
+  // every mode of the axis's mask, as before.
+  double quiet_share = 0;
 };
 
 class PlacementController {
@@ -317,6 +340,9 @@ class PlacementController {
                                  const AxisReading& axes);
 
   bool release_requested() const { return release_; }
+  // Task 185: the rover's modes unladen from its inclinometer after the
+  // release (mode_sense.h); unknown until the run has gone kSenseTo past it.
+  SiteSense SensedSite() const { return sense_.Sense(); }
   bool failed() const { return !failure_.empty(); }
   const std::string& failure() const { return failure_; }
   int phase() const { return phase_; }
@@ -363,6 +389,9 @@ class PlacementController {
   void StartMotion(double t, const std::array<double, kAxes>& from,
                    const std::array<double, kAxes>& to, bool shaped, double accel_scale = 1.0,
                    bool bay_only = false, double decel_scale = 0, int bay_modes = -1);
+  // Task 185: the modes of `modes` that a move of the given stroke (m at the
+  // bay's ends) and trapezoid could ring by more than quiet_share.
+  int Audible(int modes, double stroke, const AxisMove& move) const;
   void Reference(double t, std::array<double, kAxes>* q, std::array<double, kAxes>* v,
                  std::array<double, kAxes>* a) const;
   std::array<double, kAxes> AlignTarget(const CameraFrame& sense,
@@ -378,6 +407,10 @@ class PlacementController {
   // (settle_window) from the end of the axes that move the end across and
   // the height's (settle_window_z) from the others'.
   bool SettledSplit() const;
+  // Task 185: the across fit over the frames since max(since, the last
+  // frame - window): its centre, amplitude and residual (m); false: too few.
+  bool FitAcross(double since, double window, double* centre, double* amp, double* rms) const;
+  bool FitSettled(double since) const;
   // P4 and P5: the frames a fine move aims from and whether one is needed
   // (task 178: see window_average); false until there are frames enough.
   bool Sense(double fresh_since, CameraFrame* sense, bool* off) const;
@@ -437,6 +470,9 @@ class PlacementController {
   int bias_n_ = 0;
   bool drive_ref_set_ = false, drive_v_set_ = false;
   bool release_ = false;
+  bool fit_used_ = false;  // task 185: the last settle passed on the across fit
+  double release_t_ = 0;
+  ModeSense sense_;  // task 185
   std::string failure_;
 };
 

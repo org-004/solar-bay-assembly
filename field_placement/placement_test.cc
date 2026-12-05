@@ -21,6 +21,10 @@
 // Task 184: run 179's faster masts (0.40 m/s, 2 m/s^2) with P7's braking
 // kFastLowerAccel: both bays' baselines and draws 0 to 2 of the 9-module bay
 // on 300 kN/m within every limit, and faster than at run 158's masts.
+// Task 185: the controller is not told the tyres (its settings are the same
+// on every tyre); each tyre's site first places a bay on the robust table,
+// whose release tells the rover its modes (within 2 % of the model's), and
+// the baselines and draws are shaped for what it sensed.
 #include <gtest/gtest.h>
 
 #include <algorithm>
@@ -42,7 +46,8 @@ namespace {
 
 // Task 178: the baseline's bounds at 150, 300 and 500 kN/m (s; this run:
 // 7.358, 6.967 and 6.831 s; task 146: 8.057, 7.457, 7.225), and the median of
-// draws 0 to 2 (seed 1) on 300 kN/m (this run: 7.953 s; task 146's 200-draw median 7.565 s).
+// draws 0 to 2 (seed 1) on 300 kN/m (this run: 7.953 s; task 146's 200-draw
+// median 7.565 s). Task 185: the same on the modes the rover sensed.
 constexpr double kBaselineBound[3] = {7.45, 7.05, 6.95};
 constexpr int kTestDraws = 3;
 constexpr double kDrawsMedianBound = 8.05;
@@ -105,6 +110,57 @@ TEST(PlacementModel, ModesWithinTheirBands) {
   EXPECT_NEAR(shapers.along_hz, along, 0.02);
 }
 
+// Task 185 (R1): the controller is not told the tyres' stiffness. Its
+// settings for a run on 150, 200, 400 or 500 kN/m tyres (each with run
+// 128's zeta) are those on 300 kN/m, for either bay, at a draw's errors, on
+// a site it has not sensed (the robust table over the model's 150-500 kN/m)
+// and on one it has (what it sensed at a release there).
+TEST(Placement, ControllerNotToldTheStiffness) {
+  SiteSense sensed;
+  sensed.known = true;
+  sensed.roll.hz = 1.8;
+  sensed.pitch.hz = 3.0;
+  for (const BayFigures& bay : {NineModuleBay(), EightModuleBay()}) {
+    const ShaperModes design = DesignShaperModes(bay);
+    EXPECT_EQ(design.across_lo_hz, ShaperModesFor(150e3, bay).across_hz);
+    EXPECT_EQ(design.across_hz, ShaperModesFor(500e3, bay).across_hz);
+    for (const SiteSense& site : {SiteSense{}, sensed}) {
+      for (const Draw& draw : {Draw{}, SampleDraw(1, 2)}) {
+        RunSettings told;
+        told.model.bay = bay;
+        told.site = site;
+        const ControlSettings want = ControllerSettings(draw, told);
+        for (double k : {150e3, 200e3, 400e3, 500e3}) {
+          RunSettings rs = told;
+          rs.model.tyre_stiffness = k;
+          rs.model.tyre_zeta = TyreZetaFor(k);
+          const ControlSettings got = ControllerSettings(draw, rs);
+          const std::string what = std::to_string(bay.modules) + "-module bay at " + std::to_string(k / 1e3) +
+                                   " kN/m, site " + (site.known ? "sensed" : "unknown");
+          const ShaperModes &a = got.shaper_modes, &b = want.shaper_modes;
+          for (auto f : {&ShaperModes::across_hz, &ShaperModes::along_hz, &ShaperModes::bounce_hz,
+                         &ShaperModes::yaw_hz, &ShaperModes::overhang_hz, &ShaperModes::bay_hz,
+                         &ShaperModes::tyre_zeta, &ShaperModes::across_lo_hz, &ShaperModes::along_lo_hz,
+                         &ShaperModes::yaw_lo_hz, &ShaperModes::overhang_lo_hz, &ShaperModes::lo_zeta})
+            EXPECT_EQ(a.*f, b.*f) << what;
+          EXPECT_EQ(got.settle_window, want.settle_window) << what;
+          EXPECT_EQ(got.settle_window_z, want.settle_window_z) << what;
+          EXPECT_EQ(got.slide_period, want.slide_period) << what;
+          EXPECT_EQ(got.carriage_height, want.carriage_height) << what;
+          EXPECT_EQ(got.fit_window, want.fit_window) << what;
+        }
+      }
+    }
+  }
+}
+
+// Task 185: a site's first bay (seed 1001, draw 0) on the robust table; at
+// its release the rover senses the modes the later bays are shaped for.
+Placement FirstBay(RunSettings rs) {
+  rs.site = {};
+  return RunPlacement(SampleDraw(1001, 0), rs);
+}
+
 // Every limit of the placement (task 146's, kept by task 178): the joint's
 // net axial force, each cradle's 3 kN, the drive's 2.5 kN, the side-shifts,
 // the masts' range, the drive's travel, the roll and the swivel.
@@ -133,22 +189,35 @@ void ExpectWithinLimits(const Placement& p, const std::string& what) {
 // axial limit at 150 and 500 in its sweeps).
 TEST(Placement, WithinItsLimitsOnEveryTyre) {
   const double tyres[3] = {150e3, 300e3, 500e3};
-  std::vector<Placement> base(3), draws(kTestDraws);
+  std::vector<Placement> first(3), base(3), draws(kTestDraws);
+  std::vector<RunSettings> set(3);
   std::vector<std::thread> pool;
-  for (int i = 0; i < 3; ++i)
-    pool.emplace_back([&, i] {
-      RunSettings rs;
-      rs.model.tyre_stiffness = tyres[i];
-      rs.model.tyre_zeta = TyreZetaFor(tyres[i]);
-      rs.shaper_modes = ShaperModesFor(tyres[i]);
-      base[i] = RunPlacement(Draw{}, rs);
-    });
+  for (int i = 0; i < 3; ++i) {
+    set[i].model.tyre_stiffness = tyres[i];
+    set[i].model.tyre_zeta = TyreZetaFor(tyres[i]);
+    pool.emplace_back([&, i] { first[i] = FirstBay(set[i]); });
+  }
+  for (auto& t : pool) t.join();
+  pool.clear();
+  for (int i = 0; i < 3; ++i) {
+    set[i].site = first[i].site;
+    pool.emplace_back([&, i] { base[i] = RunPlacement(Draw{}, set[i]); });
+  }
   for (int i = 0; i < kTestDraws; ++i)
-    pool.emplace_back([&, i] { draws[i] = RunPlacement(SampleDraw(1, i), RunSettings{}); });
+    pool.emplace_back([&, i] { draws[i] = RunPlacement(SampleDraw(1, i), set[1]); });
   for (auto& t : pool) t.join();
   for (int i = 0; i < 3; ++i) {
     const Placement& p = base[i];
     const std::string what = "zero errors at " + std::to_string(static_cast<int>(tyres[i] / 1e3)) + " kN/m";
+    // Task 185: the site's first bay on the robust table within every
+    // limit, and what the rover sensed at its release places the site
+    // within 0.05 of the model's tyre (0, 1, 2) and gives its modes within 2 %.
+    ExpectWithinLimits(first[i], "first bay, " + what);
+    ASSERT_TRUE(first[i].site.known) << what;
+    EXPECT_NEAR(SiteIndex(first[i].site), i, 0.05) << what;
+    const ShaperModes sensed = SiteShaperModes(first[i].site), model = ShaperModesFor(tyres[i]);
+    EXPECT_NEAR(sensed.across_hz, model.across_hz, 0.02 * model.across_hz) << what;
+    EXPECT_NEAR(sensed.along_hz, model.along_hz, 0.02 * model.along_hz) << what;
     ExpectWithinLimits(p, what);
     // Every phase P1 to P3, P6, P7 and P9 took time; P4 senses the settle
     // window's frames (task 178), P5 is a check at zero errors and P8 the
@@ -226,7 +295,7 @@ TEST(EightModuleBay, FiguresAndSceneMatchRun176) {
 
 TEST(EightModuleBay, WithinItsLimitsOnEveryTyre) {
   const double tyres[3] = {150e3, 300e3, 500e3};
-  std::vector<Placement> base(3);
+  std::vector<Placement> first(3), base(3);
   std::vector<std::thread> pool;
   for (int i = 0; i < 3; ++i)
     pool.emplace_back([&, i] {
@@ -234,13 +303,16 @@ TEST(EightModuleBay, WithinItsLimitsOnEveryTyre) {
       rs.model.bay = EightModuleBay();
       rs.model.tyre_stiffness = tyres[i];
       rs.model.tyre_zeta = TyreZetaFor(tyres[i]);
-      rs.shaper_modes = ShaperModesFor(tyres[i], rs.model.bay);
+      first[i] = FirstBay(rs);  // task 185: the site's first bay, then the baseline on what it sensed
+      rs.site = first[i].site;
       base[i] = RunPlacement(Draw{}, rs);
     });
   for (auto& t : pool) t.join();
   for (int i = 0; i < 3; ++i) {
     const Placement& p = base[i];
     const std::string what = "8-module bay, zero errors at " + std::to_string(static_cast<int>(tyres[i] / 1e3)) + " kN/m";
+    ExpectWithinLimits(first[i], "first bay, " + what);
+    EXPECT_NEAR(SiteIndex(first[i].site), i, 0.05) << what;
     ExpectWithinLimits(p, what);
     EXPECT_LT(p.seconds, kBaselineBound8[i]) << what;
     EXPECT_TRUE(p.latch_engaged) << what;
@@ -255,9 +327,9 @@ TEST(FastMasts, WithinItsLimitsOn300kNm) {
   fast.mast_speed = kFastMastSpeed;
   fast.mast_accel = kFastMastAccel;
   fast.lower_accel = kFastLowerAccel;
+  fast.site = FirstBay(RunSettings{}).site;  // task 185: the site sensed at run 158's masts
   RunSettings fast8 = fast;
   fast8.model.bay = EightModuleBay();
-  fast8.shaper_modes = ShaperModesFor(fast8.model.tyre_stiffness, fast8.model.bay);
   std::vector<Placement> base(2), draws(kTestDraws);
   std::vector<std::thread> pool;
   pool.emplace_back([&] { base[0] = RunPlacement(Draw{}, fast); });
