@@ -105,7 +105,8 @@ back at their wait poses with every hole of the stage located, pinned and swaged
   another stage); no collision with the other arm.
 - solved exactly: every assignment of the 8 shared steps to the arms (256) gets a Held-Karp and
   a release bound; in that order CP-SAT schedules each (fixed arms, optimal) until the bound
-  reaches the best span. Every figure below is proven optimal for this model.
+  reaches the best span. Every figure below is proven optimal for this model; the schedules
+  printed in `pin_floor_v*.md` are one optimum each (a rerun may print another of equal span).
 
 "free": every module set at the stage's opening (the pin side's own floor); "as set": each module
 available when the plan's set ends (the pin side behind v39's module side).

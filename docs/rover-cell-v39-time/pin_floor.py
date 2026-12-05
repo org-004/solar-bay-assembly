@@ -29,12 +29,19 @@ poses with every hole of the stage located, pinned and swaged, given
 It leaves out: the other arm (passing waits, shared space), pins_take (stage 1 has time for
 it before its first module is set), and the module side.
 
-Three figures per stage:
-  free      every module set at the stage's opening: the pin side's own floor.
-  as set    each module available when the plan's module_set ends: what the pin side could do
-            behind the plan's module side.
-  v39 split as set, with v39's assignment of hole steps to arms (the order still free): how
-            much of 'as set' is the split and how much the order.
+How: every assignment of the stage's shared steps (locate-pin and swage at the four holes both
+arms reach: 2^8) gets a bound (Held-Karp per arm over its visits, the arm's work after each
+module's set, each module's own chain); in that order CP-SAT schedules the assignment exactly
+(arms fixed: a circuit per arm with the moves as transition times, the bay's order as
+precedences) until the bound reaches the best span found. The table gives the best span and
+the proven floor (equal when every assignment was settled).
+
+Figures per stage:
+  free           every module set at the stage's opening: the pin side's own floor.
+  as set         each module available when the plan's module_set ends: what the pin side could
+                 do behind the plan's module side.
+  v39's split    v39's own assignment of hole steps to arms (the order still free), free and
+                 as set: what the split costs against the best one.
 """
 
 import collections
@@ -155,61 +162,6 @@ def pose(store, slots, arm, m, h, kind):
             if (arm, m2, h, k) in store:
                 return store[(arm, m2, h, k)], "module %d" % m2
     return None, None
-
-
-def forced_bound(plan, layout, arms, modules):
-    """A floor no schedule beats: for each arm, the holes only it reaches, their process and the
-    shortest tour wait -> those visits -> wait (Held-Karp over the visits, the module's order
-    of holes and the other arm left out). Returns {arm: (bound, visits)}."""
-    slots, app, ret, leg, wait = gather(plan, layout)
-    out = {}
-    for an in pp.PIN_ARMS:
-        other = [x for x in pp.PIN_ARMS if x != an][0]
-        nodes = []
-        for m in modules:
-            for h in range(4):
-                for kind, proc in (("lp", P_LOCATE_PIN), ("swage", P_SWAGE)):
-                    if pose(app, slots, other, m, h, kind)[0] is None:
-                        nodes.append((m, h, kind, proc))
-        A, w, n = arms[an], wait[an], len(nodes)
-        qa = [pose(app, slots, an, m, h, k)[0] for m, h, k, _ in nodes]
-        qr = [pose(ret, slots, an, m, h, k)[0] for m, h, k, _ in nodes]
-        lin = [leg[(an, k, "approach")] for _, _, k, _ in nodes]
-        lout = [leg[(an, k, "retreat")] for _, _, k, _ in nodes]
-        tr = [[0.0] * n for _ in range(n)]
-        for i in range(n):
-            for j in range(n):
-                if i != j:
-                    # A swage at its own pin's pose with no move: only after the module's last
-                    # pin, so only at the last hole located, or where the other arm can pin it.
-                    m, h = nodes[i][:2]
-                    same = (nodes[i][:2] == nodes[j][:2] and nodes[i][2] == "lp"
-                            and nodes[j][2] == "swage"
-                            and (h == LOCATE_ORDER[-1]
-                                 or pose(app, slots, other, m, LOCATE_ORDER[-1], "lp")[0]
-                                 is not None))
-                    tr[i][j] = 0.0 if same else lout[i] + A.move(qr[i], qa[j]) + lin[j]
-        INF = float("inf")
-        best = [[INF] * n for _ in range(1 << n)]
-        for j in range(n):
-            best[1 << j][j] = A.move(w, qa[j]) + lin[j]
-        for S in range(1, 1 << n):
-            row = best[S]
-            for j in range(n):
-                v = row[j]
-                if v == INF:
-                    continue
-                for k in range(n):
-                    if S >> k & 1:
-                        continue
-                    T = S | (1 << k)
-                    c = v + tr[j][k]
-                    if c < best[T][k]:
-                        best[T][k] = c
-        full = (1 << n) - 1
-        tour = min(best[full][j] + lout[j] + A.move(qr[j], w) for j in range(n)) if n else 0.0
-        out[an] = (tour + sum(x[3] for x in nodes), n)
-    return out
 
 
 def solve_stage(plan, layout, arms, modules, release, assign=None, time_limit=120.0, floor=0.0,
