@@ -217,9 +217,8 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
   const BayFigures& bay = settings.model.bay;
   if (settings.entry_sway > 0) {
     // Task 181: each overhang its own length, both ends at entry_sway.
-    const double rate = 2 * kPi * 6.40 * settings.entry_sway;
-    d->qvel[m->jnt_dofadr[Id(m, mjOBJ_JOINT, "near0_w")]] = rate / bay.NearOverhang();
-    d->qvel[m->jnt_dofadr[Id(m, mjOBJ_JOINT, "far0_w")]] = -rate / bay.FarOverhang();
+    d->qvel[m->jnt_dofadr[Id(m, mjOBJ_JOINT, "near0_w")]] = 2 * kPi * 6.40 * settings.entry_sway / bay.NearOverhang();
+    d->qvel[m->jnt_dofadr[Id(m, mjOBJ_JOINT, "far0_w")]] = -(2 * kPi * 6.40 * settings.entry_sway / bay.FarOverhang());
   }
 
   const int s_neck = Id(m, mjOBJ_SITE, "neck_tip"), s_end = Id(m, mjOBJ_SITE, "end_face");
