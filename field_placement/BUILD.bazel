@@ -54,11 +54,16 @@ cc_library(
 
 cc_library(
     name = "placement_model",
-    srcs = ["placement_model.cc"],
+    # Task 189: placement_visual.* is the picture's geometry (ModelSettings::visual).
+    srcs = [
+        "placement_model.cc",
+        "placement_visual.cc",
+    ],
     hdrs = [
         "bay_figures.h",
         "placement_math.h",
         "placement_model.h",
+        "placement_visual.h",
     ],
     deps = [
         ":joint_model",
@@ -114,4 +119,16 @@ cc_binary(
     srcs = ["placement_sweep.cc"],
     data = ["//interfaces:rover_envelope.json"],
     deps = [":placement_sim"],
+)
+
+# Task 189: the GIF of a placement in 3D from placement_sweep --baseline
+# --poses FILE (the scene with its visual geometry and the state every 20 ms):
+# tools/video/placement_record.sh. Needs a display (Xvfb).
+cc_binary(
+    name = "placement_render",
+    srcs = ["placement_render.cc"],
+    deps = [
+        "@glfw",
+        "@mujoco",
+    ],
 )
