@@ -2,6 +2,7 @@
 # never another program's directory. Its targets are private to it.
 load("@rules_cc//cc:cc_library.bzl", "cc_library")
 load("@rules_cc//cc:cc_test.bzl", "cc_test")
+load("//layout_gen:bench/py3_test.bzl", "py3_test")
 
 # Whether the rover holds a tube at a height, from the shared envelope.
 # Include as "rover_cell/tube_reach.h".
@@ -71,4 +72,19 @@ filegroup(
     name = "kpi_rover_cell_files",
     srcs = glob(["scores/rover_cell_*.json"]) + ["versions.json"],
     visibility = ["//kpi:__pkg__"],
+)
+
+# Task 196 R2: each 9-module layout and its _m8 variant (bay_count/make_m8.py)
+# are one cell: the variant is the command's output, and the two differ only in
+# what the bay's count decides (stages' rails and modules, the pin arms' holes,
+# the per-part stops, the order of module sets, the rover's grips, their text).
+py3_test(
+    name = "bay_count_m8_test",
+    size = "small",
+    srcs = ["bay_count/make_m8.py"],
+    data = [
+        "layouts/rover_cell_v8.json",
+        "layouts/rover_cell_v8_m8.json",
+    ],
+    main = "bay_count/m8_test.py",
 )

@@ -401,6 +401,17 @@ void TestV4ModuleCounts() {
   Check(m8.stages.size() == 3 && m10.stages.size() == 3, "v4_m8, v4_m10: three stages");
 }
 
+void TestV8ModuleCounts() {
+  // Task 196: the chosen cell (rover_cell_v8) and its 8-module variant (rover_cell_v8_m8, made by
+  // rover_cell/bay_count/make_m8.py): the third stage loses a module, its pin arms' window shrinks.
+  const bound::Result v8 = bound::Compute(bound::ReadParams("rover_cell/bound/rover_cell_v8.json"));
+  const bound::Result m8 = bound::Compute(bound::ReadParams("rover_cell/bound/rover_cell_v8_m8.json"));
+  Near(v8.bound_s, 215.355, "v8: the bound");
+  Near(m8.bound_s, 196.700, "v8_m8: the bound");
+  Check(v8.binding == "stages" && m8.binding == "stages", "v8, v8_m8: binding is stages");
+  Check(m8.stages.size() == 3, "v8_m8: three stages");
+}
+
 void TestV25() {
   const bound::Params p = bound::ReadParams("rover_cell/bound/v25.json");
   const bound::Result r = bound::Compute(p);
@@ -462,6 +473,7 @@ int main() {
   TestV5();
   TestV6();
   TestV4ModuleCounts();
+  TestV8ModuleCounts();
   TestRefusals();
   if (failures == 0) std::printf("bound_test: ok\n");
   return failures == 0 ? 0 : 1;

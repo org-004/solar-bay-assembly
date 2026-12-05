@@ -1,0 +1,144 @@
+#!/usr/bin/env python3
+"""Task 196 R2: a layout and its _m8 variant are one cell.
+
+For each pair (a 9-module layout, its committed _m8 variant):
+  1. the variant is exactly what make_m8.py makes of the 9-module file;
+  2. walking both files, every place they differ is one the bay's count
+     decides, and each such difference is the count's: stage rails and
+     modules, hole/rail/module points and stops only lose parts, the order is
+     the 9-module order without module 8 (stage by stage), the grips move one
+     hold toward the plain end, and the free text that names them. Anything
+     else (stations, arms, tools, stocks, positions, margins, process times,
+     speeds, legs, the rover's figures and paths) must be equal;
+  3. the check of 2 itself fails on a copy of the variant with one station
+     moved by 0.1 m, with a process time changed, and with a leg's speed changed.
+Exit 0 when all hold.
+"""
+import copy
+import json
+import os
+import re
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import make_m8  # noqa: E402
+
+PAIRS = [("rover_cell_v8", "rover_cell_v8_m8")]
+LAYOUTS = os.environ.get("LAYOUT_DIR", "rover_cell/layouts")
+
+# Paths (dotted, list indices as [i]) where the two files may differ.
+TEXT = [r"name", r"title", r"summary", r"order\.note", r"rover\.does", r"staging\.why",
+        r"staging\.stages\[\d+\]\.(note|held_by)"]
+COUNT = [r"bay_modules", r"order\.modules(\[\d+\])?", r"rover\.grips(\[\d+\])?", r"rover\.angle_pin_hold",
+         r"staging\.stages\[\d+\]\.(rails|modules)", r"work\[\d+\]\.points",
+         r"arms\[\d+\]\.stops\.[a-z_]+(\[\d+\])?"]
+ALLOWED = re.compile("^(" + "|".join(TEXT + COUNT) + ")$")
+
+
+def diffs(a, b, path=""):
+    """Leaf paths where a and b differ (a key on one side only is a difference)."""
+    if isinstance(a, dict) and isinstance(b, dict):
+        out = []
+        for k in sorted(set(a) | set(b)):
+            p = k if not path else path + "." + k
+            if k not in a or k not in b:
+                out.append(p)
+            else:
+                out.extend(diffs(a[k], b[k], p))
+        return out
+    if isinstance(a, list) and isinstance(b, list):
+        out = []
+        for i in range(max(len(a), len(b))):
+            p = "%s[%d]" % (path, i)
+            if i >= len(a) or i >= len(b):
+                out.append(p)
+            else:
+                out.extend(diffs(a[i], b[i], p))
+        return out
+    return [] if a == b else [path]
+
+
+def faults(l9, l8):
+    """What makes l8 more than l9 with a bay of 8 modules; empty when nothing."""
+    out = ["%s differs" % p for p in diffs(l9, l8) if not ALLOWED.match(p)]
+    if l8.get("bay_modules") != 8:
+        out.append("bay_modules is %r, not 8" % l8.get("bay_modules"))
+    pp = make_m8.parse_points
+    for i, (w9, w8) in enumerate(zip(l9["work"], l8["work"])):
+        if w9["points"] != w8["points"]:
+            if w9["kind"] in make_m8.HOLE_KINDS:
+                lim = 32
+            elif w9["kind"] in make_m8.RAIL_KINDS:
+                lim = 9
+            elif w9["kind"] in make_m8.MODULE_KINDS:
+                lim = 8
+            else:
+                out.append("work[%d] (%s) points changed" % (i, w9["kind"]))
+                continue
+            if pp(w8["points"]) != [p for p in pp(w9["points"]) if p < lim]:
+                out.append("work[%d] (%s) points are not the 9-module ones less the bay's last" % (i, w9["kind"]))
+    for i, (a9, a8) in enumerate(zip(l9["arms"], l8["arms"])):
+        s9, s8 = a9.get("stops", {}), a8.get("stops", {})
+        if set(s9) != set(s8):
+            out.append("arms[%d] stop kinds changed" % i)
+            continue
+        for k in s9:
+            if s9[k] != s8[k] and not (len(s8[k]) == len(s9[k]) - 1 and s8[k] == s9[k][:-1]):
+                out.append("arms[%d].stops.%s is not the 9-module list less its last" % (i, k))
+    st9, st8 = l9["staging"]["stages"], l8["staging"]["stages"]
+    for i, (s9, s8) in enumerate(zip(st9, st8)):
+        if pp(s8["rails"]) != [r for r in pp(s9["rails"]) if r < 9]:
+            out.append("stage %d rails are not the 9-module ones less rail 9" % i)
+        if pp(s8["modules"]) != [m for m in pp(s9["modules"]) if m < 8]:
+            out.append("stage %d modules are not the 9-module ones less module 8" % i)
+    if "order" in l9:
+        o9, o8 = l9["order"]["modules"], l8["order"]["modules"]
+        for s in st8:
+            mods = set(pp(s["modules"]))
+            if sorted(m for m in o8 if m in mods) != sorted(mods):
+                out.append("the order does not set stage %s's modules" % s["name"])
+        # Stage by stage, in the 9-module order of stages.
+        flat = [m for s in st8 for m in o8 if m in set(pp(s["modules"]))]
+        if flat != o8 or sorted(o8) != sorted(m for m in o9 if m != 8):
+            out.append("the order is not the 9-module order's modules, stage by stage")
+    r9, r8 = l9["rover"], l8["rover"]
+    if r8["grips"] != [k - 1 for k in r9["grips"]] or r8["angle_pin_hold"] != r9["angle_pin_hold"] - 1:
+        out.append("the rover's grips are not one hold nearer the plain end")
+    return out
+
+
+def main():
+    fails = []
+    for n9, n8 in PAIRS:
+        with open(os.path.join(LAYOUTS, n9 + ".json")) as f:
+            l9 = json.load(f)
+        with open(os.path.join(LAYOUTS, n8 + ".json")) as f:
+            l8 = json.load(f)
+        if make_m8.make_m8(l9) != l8:
+            fails.append("%s is not make_m8.py's output for %s" % (n8, n9))
+        fails.extend("%s: %s" % (n8, x) for x in faults(l9, l8))
+        # The test's own teeth: each tamper must be found.
+        tampers = []
+        t = copy.deepcopy(l8)
+        t["arms"][0]["base_pos"][1] += 0.1
+        tampers.append(("a station moved by 0.1 m", t))
+        t = copy.deepcopy(l8)
+        t["work"][0]["process_s"] += 1.0
+        tampers.append(("a process time changed", t))
+        t = copy.deepcopy(l8)
+        t["approach_legs"]["speed"] = 0.5
+        tampers.append(("a leg's speed changed", t))
+        t = copy.deepcopy(l8)
+        t["arms"][0]["stops"]["rail_set"][0] += 0.2
+        tampers.append(("a stop moved", t))
+        for what, t in tampers:
+            if not faults(l9, t):
+                fails.append("%s: the check misses %s" % (n8, what))
+    for x in fails:
+        print("FAIL", x)
+    print("%d pair(s), %d fault(s)" % (len(PAIRS), len(fails)))
+    return 1 if fails else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
