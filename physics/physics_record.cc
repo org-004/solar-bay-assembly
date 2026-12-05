@@ -19,7 +19,7 @@
 #include <nlohmann/json.hpp>
 
 #include "bay/bay_hardware.h"
-#include "layout/layout_plan.h"
+#include "layout/layout_player.h"
 
 namespace cell::layout {
 
