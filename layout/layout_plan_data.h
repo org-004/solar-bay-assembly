@@ -60,6 +60,7 @@
 
 #include "core/joint_move.h"
 #include "layout/layout_scene.h"
+#include "layout/layout_sha256.h"  // Sha256OfFile, for the plan file's layout_sha256
 
 namespace cell::layout {
 
@@ -207,8 +208,6 @@ Config ConfigAt(const Segment& segment, const ArmMotion& motion,
 // The plan as text, the same for the same plan on one machine, and back.
 std::string PlanToJson(const Plan& plan);
 std::optional<Plan> PlanFromJson(const std::string& text, std::string* error);
-// Lower-case hexadecimal SHA-256 of a file's bytes; empty if it cannot be read.
-std::string Sha256OfFile(const std::string& path);
 
 }  // namespace cell::layout
 
