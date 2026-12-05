@@ -380,6 +380,15 @@ class Walker {
     }
     link->cause = pick->cause;
     link->text = pick->text + " at " + F2(pick->t) + " s";
+    // first_rail_early: the wait of an arm holding the rail it took during
+    // the transfer, its block before.
+    if (pick->cause == "transfer" && blk.prev >= 0 && BayOf(blocks_[blk.prev].step) == bay &&
+        !blocks_[blk.prev].parking &&
+        FirstRailEarly(layout_, report_.steps, *Local(blocks_[blk.prev].step))) {
+      link->text += "; " + ArmName(blk.arm) + " has held the rail of " +
+                    StepText(blocks_[blk.prev].step) + ", taken during the transfer, since " +
+                    F2(blocks_[blk.prev].e) + " s (first_rail_early)";
+    }
     link->wait_s = blk.s - pick->t;
     if (link->wait_s > kEps) {
       // The way: the steps of kShiftS back from the start at which an arm

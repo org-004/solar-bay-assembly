@@ -223,7 +223,7 @@ TEST(Refused, WithoutFirstRailEarly) {
   NEED_LOADED();
   const VerifyReport r = Verify(c, With(c.layout, false, true), c.plan);
   EXPECT_FALSE(r.ok);
-  EXPECT_TRUE(AnyFault(r, "take rail")) << Faults(r);
+  EXPECT_TRUE(AnyFault(r, "arm module_arm")) << Faults(r);
 }
 
 TEST(Refused, WithoutWaysWhenClear) {

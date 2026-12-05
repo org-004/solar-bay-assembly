@@ -152,8 +152,9 @@ bool OffWaitInWay(const BayRun& run, const Plan& plan, const BayEvent& e,
 // ways_when_clear), each arm off its wait pose stays clearance_m (less
 // tolerance_m) from the bay and the rover where they are, and during a
 // bay_out from the next bay's tube coming in. The faults, and in *least the
-// tightest of the held rails (R1: an arm holding a part) and of the arms on
-// their way back (R2), for the record (run 222, R6).
+// tightest of the arms holding a part (R1's rail) and of those holding
+// nothing (R2's on their way back, R1's on its way to the take), for the
+// record (run 222, R6).
 std::vector<std::string> WaysFaults(const LayoutScene& scene, const BayRun& run, const Plan& plan,
                                     const VerifyOptions& options, std::string* least);
 

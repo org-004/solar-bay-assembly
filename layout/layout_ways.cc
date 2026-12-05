@@ -314,7 +314,7 @@ std::vector<std::string> WaysFaults(const LayoutScene& scene, const BayRun& run,
         for (const auto& [n, what] : found) {
           const std::string at = Fmt("%.4f m, bay %d, %s at %.3f s, arm %s %s, %s", n.distance,
                                      e.bay, e.kind.c_str(), t, sa.use->name.c_str(),
-                                     a.held.empty() ? "on its way" : ("holding " + a.held).c_str(),
+                                     a.held.empty() ? "holding nothing" : ("holding " + a.held).c_str(),
                                      scene.PairText(n).c_str());
           Least& l = a.held.empty() ? back : held;
           if (n.distance < l.m) l = {n.distance, at};
@@ -329,7 +329,7 @@ std::vector<std::string> WaysFaults(const LayoutScene& scene, const BayRun& run,
     }
   }
   if (least != nullptr) {
-    *least = "held " + (held.at.empty() ? std::string("none") : held.at) + "; back " +
+    *least = "held " + (held.at.empty() ? std::string("none") : held.at) + "; holding nothing " +
              (back.at.empty() ? std::string("none") : back.at);
   }
   return out;
