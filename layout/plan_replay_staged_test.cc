@@ -47,7 +47,7 @@ namespace {
 const std::vector<std::string>& StagedNames() {
   static const std::vector<std::string> names = {
       "rover_cell_v1", "rover_cell_v2", "rover_cell_v3",    "rover_cell_v4",
-      "rover_cell_v5", "rover_cell_v6", "rover_cell_v6_two"};
+      "rover_cell_v5", "rover_cell_v6", "rover_cell_v6_two", "rover_cell_v7", "rover_cell_v7_two"};
   return names;
 }
 
@@ -137,7 +137,8 @@ const Committed& TheCommitted(const std::string& name) {
 // A layout's index as a test's name.
 std::string Short(int index) {
   static const char* const names[] = {"RoverCellV1", "RoverCellV2", "RoverCellV3", "RoverCellV4",
-                                        "RoverCellV5", "RoverCellV6", "RoverCellV6Two"};
+                                        "RoverCellV5", "RoverCellV6", "RoverCellV6Two",
+                                        "RoverCellV7", "RoverCellV7Two"};
   return names[index];
 }
 
