@@ -69,6 +69,23 @@ int StageIndexOf(const Layout& layout, const BayStep& step) {
   return 0;
 }
 
+std::vector<int> RailsBoltedBefore(const Layout& layout, const BayStep& step) {
+  if (step.index < 0) return {};
+  if (step.kind == "module_take" && layout.order.modules_start == "after_their_rails") {
+    const std::vector<int> order = ModuleOrder(layout);
+    if (step.index >= static_cast<int>(order.size())) return {};
+    return {order[step.index], order[step.index] + 1};
+  }
+  if (step.kind == "module_set" && layout.order.modules_start == "take_ahead") {
+    return {step.index, step.index + 1};
+  }
+  return {};
+}
+
+bool FirstTakeAfterAllBolts(const Layout& layout) {
+  return layout.order.modules_start == "after_all_bolts";
+}
+
 Eigen::Vector3d StageOffset(const Layout& layout, int s) {
   if (!layout.staging) return Eigen::Vector3d::Zero();
   const std::vector<Stage> stages = StagesOf(layout);
@@ -347,11 +364,11 @@ std::vector<std::string> StagedFaults(const LayoutScene& scene, const CheckRepor
     for (const BayStep& s : report.steps) {
       const int k = stage_of[s.number];
       const int number = StepNumberInBay(s.number, b, n);
-      // With modules_start "after_their_rails" (layout/layout.h, WorkOrder) the
-      // take of each module waits for its own two rails' bolts instead, as
-      // the planner schedules it; the verifier's plain rules hold that.
-      if (s.kind == "module_take" && !taken[k] &&
-          L.order.modules_start != "after_their_rails") {
+      // With modules_start "after_their_rails" or "take_ahead" (layout/layout.h,
+      // WorkOrder) a take or a set waits for its own two rails' bolts instead
+      // (RailsBoltedBefore), as the planner schedules it; the verifier's plain
+      // rules hold that.
+      if (s.kind == "module_take" && !taken[k] && FirstTakeAfterAllBolts(L)) {
         taken[k] = true;
         const double start = start_of(number);
         if (start >= 0.0 && start < last_bolt[k] - tol) {

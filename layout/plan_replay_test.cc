@@ -584,6 +584,53 @@ TEST(Ordered, TheFirstTakeBeforeTheLastBoltIsFoundWhenAllBoltsComeFirst) {
   EXPECT_TRUE(AnyFault(r, {"take module 0", "last strap bolt is driven"})) << Faults(r);
 }
 
+// modules_start (layout/layout_plan_stages.h, RailsBoltedBefore): which
+// rails' bolts a take or a set waits for under each value.
+TEST(Ordered, TheRailsEachValueBoltsBefore) {
+  Layout l;
+  l.order.modules = {2, 0, 1, 3, 4, 5, 6, 7, 8};
+  BayStep take, set;
+  take.kind = "module_take";
+  take.index = 0;  // The first taken: module 2.
+  set.kind = "module_set";
+  set.index = 2;
+  l.order.modules_start = "after_all_bolts";
+  EXPECT_TRUE(RailsBoltedBefore(l, take).empty());
+  EXPECT_TRUE(RailsBoltedBefore(l, set).empty());
+  EXPECT_TRUE(FirstTakeAfterAllBolts(l));
+  l.order.modules_start = "after_their_rails";
+  EXPECT_EQ(RailsBoltedBefore(l, take), (std::vector<int>{2, 3}));
+  EXPECT_TRUE(RailsBoltedBefore(l, set).empty());
+  EXPECT_FALSE(FirstTakeAfterAllBolts(l));
+  l.order.modules_start = "take_ahead";
+  EXPECT_TRUE(RailsBoltedBefore(l, take).empty());
+  EXPECT_EQ(RailsBoltedBefore(l, set), (std::vector<int>{2, 3}));
+  EXPECT_FALSE(FirstTakeAfterAllBolts(l));
+}
+
+// modules_start "take_ahead" (run 192): a set waits for its two rails'
+// bolts, a take for none. rover_cell_v1's plan takes and sets each module
+// after its rails' bolts, so it passes as it is; with the report's strap
+// bolts of rails 1 and 9 swapped, the plan sets module 0 (on rails 0 and 1)
+// before what is now rail 1's bolt, and the verifier names the set and the
+// bolt. Removing the verifier's check of the set fails this test.
+TEST(Ordered, ASetBeforeItsRailsBoltsIsFoundUnderTakeAhead) {
+  const OrderedPlan& o = TheOrdered();
+  ASSERT_TRUE(o.error.empty()) << o.error;
+  Layout l = o.layout;
+  l.order.modules_start = "take_ahead";
+  VerifyReport r =
+      VerifyPlanWithReport(l, ModelPaths::FromEnvironment(), o.plan, o.sha256, o.report, Quick(false));
+  EXPECT_TRUE(r.ok) << Faults(r);
+  CheckReport swapped = o.report;
+  for (BayStep& s : swapped.steps) {
+    if (s.kind == "strap_bolt" && (s.index == 1 || s.index == 9)) s.index = 10 - s.index;
+  }
+  r = VerifyPlanWithReport(l, ModelPaths::FromEnvironment(), o.plan, o.sha256, swapped, Quick(false));
+  EXPECT_TRUE(AnyFault(r, {"(set module 0)", "before rail 1's strap bolt is driven"})) << Faults(r);
+  EXPECT_FALSE(AnyFault(r, {"(take module", "strap bolt is driven"})) << Faults(r);
+}
+
 TEST(Ordered, AWaitWhereARetreatEnded) {
   const OrderedPlan& o = TheOrdered();
   ASSERT_TRUE(o.error.empty()) << o.error;

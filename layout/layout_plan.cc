@@ -98,7 +98,7 @@ Built Union(const std::vector<Built>& states) {
 
 // modules_while_bolting (layout/layout.h, run 130): the latest step of each
 // arm that the take of module m waits for: the bolts of rails m and m + 1
-// (modules_start "after_their_rails"), and, as an arm bolts in its order and
+// (modules_start "after_their_rails"; with "take_ahead" the set), and, as an arm bolts in its order and
 // each bolt waits for its rail's set, the set of every rail that arm bolts
 // up to them. Places in `steps`.
 std::map<std::string, size_t> BesideModuleLatest(const std::vector<BayStep>& steps, int m) {
@@ -1197,8 +1197,6 @@ bool Planner::Schedule() {
     if (st.kind == "module_set") module_set_step[st.index] = st.number;
   }
   // The order of work (layout/layout.h, WorkOrder).
-  const std::vector<int> module_order = ModuleOrder(layout_);
-  const bool after_their_rails = layout_.order.modules_start == "after_their_rails";
   const bool early_pin_tools = layout_.order.pin_tools == "early";
   // Just in time: a step of phase "modules" of an arm that is neither a
   // take nor a set (a tool change, the take of a pin magazine) waits for
@@ -1240,16 +1238,15 @@ bool Planner::Schedule() {
           break;
         }
       }
-    } else if (st.kind == "module_take" && after_their_rails) {
-      // The take of module m (rails m and m+1) after those rails' bolts.
-      if (st.index >= 0 && st.index < static_cast<int>(module_order.size())) {
-        const int m = module_order[st.index];
-        for (int rail : {m, m + 1}) {
-          auto it = bolt_step.find(rail);
-          if (it != bolt_step.end()) needs.push_back({it->second, false});
-        }
+    } else if (!RailsBoltedBefore(layout_, st).empty()) {
+      // modules_start (layout/layout_plan_stages.h): a take, or with
+      // "take_ahead" a set, after the strap bolts of its module's two rails.
+      for (int rail : RailsBoltedBefore(layout_, st)) {
+        auto it = bolt_step.find(rail);
+        if (it != bolt_step.end()) needs.push_back({it->second, false});
       }
-    } else if (first_take[stage_of_step_[st.number]] == st.number) {
+    } else if (FirstTakeAfterAllBolts(layout_) &&
+               first_take[stage_of_step_[st.number]] == st.number) {
       for (int k : bolts[stage_of_step_[st.number]]) needs.push_back({k, false});
     }
     return needs;

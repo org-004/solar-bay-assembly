@@ -155,7 +155,10 @@ struct WorkOrder {
   std::vector<int> modules;
   // When the first module may be taken: "after_all_bolts" (once every strap
   // bolt is driven) or "after_their_rails" (each module once the strap bolts
-  // of its own two rails are driven).
+  // of its own two rails are driven); or "take_ahead" (run 192): a module's
+  // take waits for no bolt, and its set for the strap bolts of its own two
+  // rails, the arm holding the module where the take's retreat left it.
+  // The rule in one place: layout/layout_plan_stages.h, RailsBoltedBefore.
   std::string modules_start = "after_all_bolts";
   // When an arm with holes changes to its pin tool and takes its magazine:
   // "just_in_time" (for its first hole, once that hole's module is set) or

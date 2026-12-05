@@ -123,7 +123,10 @@
 //                  rails are still being bolted. The phase "rails" still
 //                  ends with the last bolt and "modules" is counted from
 //                  there, so with overlap the rails' phase holds the first
-//                  sets.
+//                  sets. "take_ahead" (run 192): a take waits for no bolt;
+//                  the set of module m waits for the bolts of rails m and
+//                  m+1, the arm holding the module where the take's retreat
+//                  left it (RailsBoltedBefore, layout/layout_plan_stages.h).
 //   pin_tools      "just_in_time" as above; "early": the rule of just in
 //                  time is not applied, so a pin arm changes to its pin
 //                  tool and takes its magazine as soon as its bolts are
