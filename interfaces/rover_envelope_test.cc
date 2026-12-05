@@ -1,7 +1,8 @@
 // The committed envelope is set (run 145, the rover beneath the modules):
-// every field of the spec and the fields runs 105 and 145 added, with their
-// units, in order; a value for every field but the three the form leaves
-// open, which the reader refuses; figures that hold together. The portal it
+// every field of the spec and the fields runs 105, 145 and 194 added, with
+// their units, in order; a value for every field but the six left open,
+// which the reader refuses; figures that hold together; the two bays of the
+// mix asked for by module count (run 194). The portal it
 // replaced (run 105) stays readable, status "superseded", with the figures
 // the portal cells read. The reader refuses to hand out a figure that is not
 // set.
@@ -61,13 +62,24 @@ const std::vector<std::pair<std::string, std::string>> kFields = {
     {"mast_y_min", "m"},
     {"mast_y_max", "m"},
     {"pile_free_span", "m"},
+    // Added by run 194: the entry's figures (interfaces/README.md).
+    {"steering_rate", "rad/s"},
+    {"steering_added_mass_min", "kg"},
+    {"steering_added_mass_max", "kg"},
+    {"steering_power_peak", "W"},
+    {"pitch_min", "rad"},
+    {"pitch_max", "rad"},
+    {"roll_added_mass", "kg"},
+    {"mast_speed", "m/s"},
+    {"mast_accel", "m/s^2"},
 };
 
 // The fields of run 105's portal, the first 21 of kFields.
 constexpr std::size_t kPortalFields = 21;
 
 // The fields the form leaves open (null, with the reason in "basis").
-const std::vector<std::string> kOpen = {"speed_working", "alignment_error", "inner_clear_width"};
+const std::vector<std::string> kOpen = {"speed_working", "alignment_error", "inner_clear_width",
+                                        "roll_added_mass", "mast_speed",    "mast_accel"};
 const std::vector<std::string> kPortalOpen = {"speed_working", "grip_force", "alignment_error"};
 
 bool In(const std::vector<std::string>& names, const std::string& name) {
@@ -146,6 +158,132 @@ TEST(RoverEnvelope, CommittedFiguresHoldTogether) {
   EXPECT_GE(e.value("payload"), 410.3);
   EXPECT_GT(e.value("speed_cell"), 0.0);
   EXPECT_GT(e.value("accel_travel"), 0.0);
+}
+
+constexpr double kDeg = 3.14159265358979323846 / 180.0;
+
+// Run 194: the entry's figures the field already assumes. The steering rate
+// is 161/162's 90 deg/s; pitch +-4.2 deg and roll +-14.5 deg are run 169's
+// option B, which widen rotation_min/max (+-10 deg) and end_height_difference
+// (pitch +-3 deg on the 9-module bay's 10.616 m, now 4.2 deg); the masses
+// nobody knows and the masts' speed and acceleration (run 184 not landed with
+// its limits held) are refused.
+TEST(RoverEnvelope, HandsOutTheEntrysFigures) {
+  const RoverEnvelope e = RoverEnvelope::Load(EnvelopePath());
+  EXPECT_NEAR(e.value("steering_rate"), 90.0 * kDeg, 1e-4);
+  EXPECT_EQ(e.unit("steering_rate"), "rad/s");
+  EXPECT_DOUBLE_EQ(e.value("steering_added_mass_min"), 72.0);
+  EXPECT_DOUBLE_EQ(e.value("steering_added_mass_max"), 91.0);
+  EXPECT_DOUBLE_EQ(e.value("steering_power_peak"), 3500.0);
+  EXPECT_NEAR(e.value("pitch_max"), 4.2 * kDeg, 1e-4);
+  EXPECT_DOUBLE_EQ(e.value("pitch_min"), -e.value("pitch_max"));
+  EXPECT_NEAR(e.value("rotation_max"), 14.5 * kDeg, 1e-4);
+  EXPECT_DOUBLE_EQ(e.value("rotation_min"), -e.value("rotation_max"));
+  EXPECT_NEAR(e.value("end_height_difference"), 10.616 * std::tan(e.value("pitch_max")), 0.001);
+  EXPECT_LT(e.value("steering_added_mass_min"), e.value("steering_added_mass_max"));
+  for (const char* open : {"roll_added_mass", "mast_speed", "mast_accel"}) {
+    EXPECT_THROW(e.value(open), NotSet) << open;
+  }
+}
+
+// Run 194: both bays of the mix are design cases (the owner, 2026-12-04),
+// asked for by module count: the 9-module bay at hold_3/hold_7, centred
+// (its cradles are mast_y_min/mast_y_max, unchanged), and the 8-module bay at
+// hold_2/hold_6, cradles -2.860 / +1.716 m from its centre, CoG 4.736 m from
+// the plain end. For each, hold k at 1.144 k - 0.412 m from the plain end
+// (bay/bay_hardware.h) less the CoG is where the envelope puts its cradle,
+// so the masts' one spacing (4.576 m) grips both.
+TEST(RoverEnvelope, HoldsBothBaysOfTheMix) {
+  const RoverEnvelope e = RoverEnvelope::Load(EnvelopePath());
+  ASSERT_EQ(e.bays().size(), 2u);
+  ASSERT_TRUE(e.has_bay(9));
+  ASSERT_TRUE(e.has_bay(8));
+  EXPECT_FALSE(e.has_bay(10));
+  EXPECT_THROW(e.bay(10), std::out_of_range);
+  EXPECT_THROW(e.bay_value(8, "colour"), std::out_of_range);
+
+  const EnvelopeBay& nine = e.bay(9);
+  EXPECT_EQ(nine.near_hold, 3);
+  EXPECT_EQ(nine.far_hold, 7);
+  EXPECT_DOUBLE_EQ(e.bay_value(9, "length"), 10.616);
+  EXPECT_DOUBLE_EQ(e.bay_value(9, "mass"), 410.3);
+  EXPECT_DOUBLE_EQ(e.bay_value(9, "cog_from_plain_end"), 5.308);
+  EXPECT_DOUBLE_EQ(e.cradle_y_near(9), e.value("mast_y_min"));
+  EXPECT_DOUBLE_EQ(e.cradle_y_far(9), e.value("mast_y_max"));
+  EXPECT_DOUBLE_EQ(e.bay_value(9, "pile_top_min"), 1.21);
+  EXPECT_DOUBLE_EQ(e.bay_value(9, "pile_top_max"), 1.47);
+
+  const EnvelopeBay& eight = e.bay(8);
+  EXPECT_EQ(eight.near_hold, 2);
+  EXPECT_EQ(eight.far_hold, 6);
+  EXPECT_DOUBLE_EQ(e.bay_value(8, "length"), 9.472);
+  EXPECT_DOUBLE_EQ(e.bay_value(8, "mass"), 365.3);
+  EXPECT_DOUBLE_EQ(e.bay_value(8, "cog_from_plain_end"), 4.736);
+  EXPECT_NEAR(e.cradle_y_near(8), -2.860, 1e-9);
+  EXPECT_NEAR(e.cradle_y_far(8), 1.716, 1e-9);
+  EXPECT_DOUBLE_EQ(e.bay_value(8, "pile_top_min"), 1.21);
+  EXPECT_DOUBLE_EQ(e.bay_value(8, "pile_top_max"), 1.66);
+
+  for (const EnvelopeBay& b : e.bays()) {
+    const int m = b.modules;
+    EXPECT_TRUE(b.design_case) << m;
+    EXPECT_NE(b.basis.find("the owner, 2026-12-04"), std::string::npos) << m;
+    EXPECT_FALSE(b.findings.empty()) << m;
+    // The finished bay: first rail 0.160, m pitches, last rail 0.060, neck 0.100.
+    EXPECT_NEAR(e.bay_value(m, "length"), 0.160 + 1.144 * m + 0.060 + 0.100, 1e-9) << m;
+    EXPECT_NEAR(e.bay_value(m, "cog_from_plain_end"), e.bay_value(m, "length") / 2.0, 1e-9) << m;
+    const double cog = e.bay_value(m, "cog_from_plain_end");
+    EXPECT_NEAR(e.cradle_y_near(m), 1.144 * b.near_hold - 0.412 - cog, 1e-9) << m;
+    EXPECT_NEAR(e.cradle_y_far(m), 1.144 * b.far_hold - 0.412 - cog, 1e-9) << m;
+    EXPECT_NEAR(e.cradle_y_far(m) - e.cradle_y_near(m), 4.576, 1e-9) << m;
+    EXPECT_LE(e.bay_value(m, "mass"), e.value("payload")) << m;
+    EXPECT_LT(e.bay_value(m, "pile_top_min"), e.bay_value(m, "pile_top_max")) << m;
+    // Every field of a bay has a value; none is left open.
+    for (const EnvelopeField& f : b.fields) EXPECT_TRUE(f.value.has_value()) << m << " " << f.name;
+  }
+  // The 8-module bay lifts the pile-top cap (1.47 -> 1.66 m, run 174).
+  EXPECT_GT(e.bay_value(8, "pile_top_max"), e.bay_value(9, "pile_top_max"));
+}
+
+TEST(RoverEnvelope, ABayIsAskedForByItsModuleCountAndRefusedWhenNotSet) {
+  const std::string bays = R"("bays": [
+      {"modules": 8, "grips": [2, 6], "design_case": true, "basis": "b", "findings": "f", "fields": [
+        {"name": "masts_midpoint_y", "unit": "m", "what": "w", "value": -0.572},
+        {"name": "mass", "unit": "kg", "what": "m", "value": null}]}])";
+  const std::string mast = R"({"name": "mast_y_min", "unit": "m", "what": "w", "value": -2.288},
+      {"name": "mast_y_max", "unit": "m", "what": "w", "value": 2.288})";
+  const RoverEnvelope set = RoverEnvelope::Parse(R"({"status": "set", "fields": [)" + mast + "], " + bays + "}");
+  EXPECT_NEAR(set.cradle_y_near(8), -2.860, 1e-12);
+  EXPECT_NEAR(set.cradle_y_far(8), 1.716, 1e-12);
+  EXPECT_THROW(set.bay_value(8, "mass"), NotSet);
+  EXPECT_THROW(set.bay_value(9, "mass"), std::out_of_range);
+  const RoverEnvelope draft = RoverEnvelope::Parse(R"({"status": "not set", "fields": [)" + mast + "], " + bays + "}");
+  EXPECT_THROW(draft.bay_value(8, "masts_midpoint_y"), NotSet);
+  // A document without bays (the portal's record) has none.
+  EXPECT_TRUE(RoverEnvelope::Load(PortalPath()).bays().empty());
+}
+
+TEST(RoverEnvelope, RefusesAMalformedBay) {
+  const auto doc = [](const std::string& bay) {
+    return R"({"status": "set", "fields": [], "bays": [)" + bay + "]}";
+  };
+  const std::string fields = R"("fields": [{"name": "mass", "unit": "kg", "what": "m", "value": 1}])";
+  const std::string good = R"({"modules": 8, "grips": [2, 6], "design_case": true, "basis": "b", "findings": "f", )" + fields + "}";
+  EXPECT_NO_THROW(RoverEnvelope::Parse(doc(good)));
+  EXPECT_THROW(RoverEnvelope::Parse(doc(good + ", " + good)), std::runtime_error);
+  EXPECT_THROW(RoverEnvelope::Parse(doc(R"({"grips": [2, 6], "design_case": true, "basis": "b", "findings": "f", )" + fields + "}")),
+               std::runtime_error);
+  EXPECT_THROW(RoverEnvelope::Parse(doc(R"({"modules": 8, "grips": [6, 2], "design_case": true, "basis": "b", "findings": "f", )" + fields + "}")),
+               std::runtime_error);
+  EXPECT_THROW(RoverEnvelope::Parse(doc(R"({"modules": 8, "grips": [2, 9], "design_case": true, "basis": "b", "findings": "f", )" + fields + "}")),
+               std::runtime_error);
+  EXPECT_THROW(RoverEnvelope::Parse(doc(R"({"modules": 8, "grips": [2, 6], "basis": "b", "findings": "f", )" + fields + "}")),
+               std::runtime_error);
+  EXPECT_THROW(RoverEnvelope::Parse(doc(R"({"modules": 8, "grips": [2, 6], "design_case": true, "findings": "f", )" + fields + "}")),
+               std::runtime_error);
+  EXPECT_THROW(RoverEnvelope::Parse(doc(R"({"modules": 8, "grips": [2, 6], "design_case": true, "basis": "b", "findings": "f", "fields": [{"name": "mass", "unit": "kg", "what": "m", "value": "heavy"}]})")),
+               std::runtime_error);
+  EXPECT_THROW(RoverEnvelope::Parse(R"({"status": "set", "fields": [], "bays": {}})"), std::runtime_error);
 }
 
 // Run 105's portal, superseded by run 145, keeps its fields and figures

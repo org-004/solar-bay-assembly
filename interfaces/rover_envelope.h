@@ -17,6 +17,10 @@
 // NotSet, so that no program computes with a guessed or missing figure. A
 // document that is malformed (no status, a field without a name or unit, a
 // name twice, a value that is neither null nor a number) is refused by Parse.
+// Run 194 added the bays the rover carries, each asked for by its module count
+// (bay(), bay_value(), cradle_y_near()/cradle_y_far()); a bay that is
+// malformed (no module count, a count twice, grips that are not two holds
+// plain end's first, a malformed field) is refused by Parse too.
 // Units are SI and written beside each field; the reader does not convert.
 #ifndef INTERFACES_ROVER_ENVELOPE_H_
 #define INTERFACES_ROVER_ENVELOPE_H_
@@ -40,6 +44,19 @@ struct EnvelopeField {
   std::string unit;
   std::string what;
   std::optional<double> value;  // Empty while it is not set.
+};
+
+// One bay the rover carries (run 194): a design case of the mix of bays of 8
+// and of 9 modules (the owner, 2026-12-04), asked for by module count. Its
+// figures (length, mass, cog_from_plain_end, masts_midpoint_y, pile_top_min,
+// pile_top_max) are fields like the document's, handed out by bay_value().
+struct EnvelopeBay {
+  int modules = 0;
+  int near_hold = 0, far_hold = 0;  // the holds the cradles grip, plain end's first
+  bool design_case = false;
+  std::string basis;     // who made it a design case, and when
+  std::string findings;  // what the programs found on it
+  std::vector<EnvelopeField> fields;
 };
 
 class RoverEnvelope {
@@ -73,11 +90,34 @@ class RoverEnvelope {
   // The unit of a field. Throws std::out_of_range for an unknown name.
   const std::string& unit(const std::string& name) const;
 
+  // The bays the rover carries, in the order of the document (none in the
+  // portal's record).
+  const std::vector<EnvelopeBay>& bays() const { return bays_; }
+
+  // Whether the document has a bay of `modules` modules.
+  bool has_bay(int modules) const;
+
+  // The bay of `modules` modules. Throws std::out_of_range when there is none.
+  const EnvelopeBay& bay(int modules) const;
+
+  // A figure of the bay of `modules` modules, refused like value(): NotSet
+  // when the document does not hand out or the value is null,
+  // std::out_of_range for an unknown bay or name.
+  double bay_value(int modules, const std::string& name) const;
+
+  // Where the cradles grip the bay of `modules` modules, from the bay's
+  // centre, + toward the neck end: the bay's masts_midpoint_y plus
+  // mast_y_min (near) or mast_y_max (far). The masts' spacing is the rover's
+  // and is in mast_y_min/mast_y_max only (run 194).
+  double cradle_y_near(int modules) const;
+  double cradle_y_far(int modules) const;
+
  private:
   const EnvelopeField& field(const std::string& name) const;
 
   std::string status_;
   std::vector<EnvelopeField> fields_;
+  std::vector<EnvelopeBay> bays_;
 };
 
 }  // namespace cell::interfaces

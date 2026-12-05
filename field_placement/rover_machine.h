@@ -40,10 +40,22 @@ const RoverMachine& Rover();
 // task 181) at -HoldHalfSpan(), the far one at +HoldHalfSpan().
 double HoldHalfSpan();
 
+// The bay of `modules` modules as the envelope gives it (run 194,
+// interfaces/rover_envelope.json "bays"): the holds its cradles grip, plain
+// end's first, and where the cradles grip it from the bay's centre, + toward
+// the neck end (the 8-module bay: hold_2/hold_6, -2.860 / +1.716 m). Throws
+// std::out_of_range when the envelope has no such bay.
+struct BayGrip {
+  int near_hold, far_hold;
+  double cradle_near, cradle_far;  // m, from the bay's centre
+};
+const BayGrip& EnvelopeBayGrip(int modules);
+
 // What the envelope leaves open, as the placement model takes it (each with
 // its source; der derived, pub published, ours assumed).
-// The masts (run 158, makers' data and der): Z 0.20 m/s and 1 m/s^2; the
-// tip's lateral stiffness 52 kN/m per mast (der, pad stiffness ours).
+// The masts (run 158, makers' data and der): Z 0.20 m/s and 1 m/s^2 (the
+// envelope's mast_speed and mast_accel are open since run 194: 179 proposes
+// 0.40 m/s and 2 m/s^2, task 184 simulates them); the tip's lateral stiffness 52 kN/m per mast (der, pad stiffness ours).
 inline constexpr double kMastSpeed = 0.20;
 inline constexpr double kMastAccel = 1.0;
 inline constexpr double kMastLateralK = 52e3;

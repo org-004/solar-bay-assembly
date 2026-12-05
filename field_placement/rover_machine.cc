@@ -3,6 +3,8 @@
 
 #include <cmath>
 #include <cstdlib>
+#include <map>
+#include <stdexcept>
 #include <string>
 
 #include "interfaces/rover_envelope.h"
@@ -10,9 +12,16 @@
 namespace cell::field_placement {
 namespace {
 
+const interfaces::RoverEnvelope& Envelope() {
+  static const interfaces::RoverEnvelope envelope = [] {
+    const char* path = std::getenv("ENVELOPE_PATH");
+    return interfaces::RoverEnvelope::Load(path != nullptr ? path : "interfaces/rover_envelope.json");
+  }();
+  return envelope;
+}
+
 RoverMachine Load() {
-  const char* path = std::getenv("ENVELOPE_PATH");
-  const auto env = interfaces::RoverEnvelope::Load(path != nullptr ? path : "interfaces/rover_envelope.json");
+  const interfaces::RoverEnvelope& env = Envelope();
   RoverMachine r{};
   r.mass = env.value("mass");
   r.length = env.value("length");
@@ -44,6 +53,22 @@ const RoverMachine& Rover() {
 }
 
 double HoldHalfSpan() { return Rover().hold_half; }
+
+const BayGrip& EnvelopeBayGrip(int modules) {
+  static const std::map<int, BayGrip> grips = [] {
+    std::map<int, BayGrip> out;
+    const interfaces::RoverEnvelope& env = Envelope();
+    for (const interfaces::EnvelopeBay& b : env.bays()) {
+      out[b.modules] = {b.near_hold, b.far_hold, env.cradle_y_near(b.modules), env.cradle_y_far(b.modules)};
+    }
+    return out;
+  }();
+  const auto it = grips.find(modules);
+  if (it == grips.end()) {
+    throw std::out_of_range("rover envelope: no bay of " + std::to_string(modules) + " modules");
+  }
+  return it->second;
+}
 
 double TyreZetaFor(double k) {
   if (k < 225e3) return 0.14;
