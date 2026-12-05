@@ -584,7 +584,9 @@ BayEvent* EventOf(Plan& p, int bay, const std::string& kind) {
 
 // One rover takes both ways, which share their zone: bay 1's tube comes in
 // once bay 0's bay out has ended, so a tube_in moved 10 s earlier starts
-// before it ends.
+// before it ends. With two rovers (run 173; the chosen layout since run 193)
+// the second follows the first in: the tube_in then starts before the bay
+// out does.
 TEST(Bays, TheNextTubeBeforeTheBayIsOutIsFound) {
   const Committed& c = TheCommitted();
   ASSERT_TRUE(c.error.empty()) << c.error;
@@ -597,7 +599,9 @@ TEST(Bays, TheNextTubeBeforeTheBayIsOutIsFound) {
   in->t0 -= 10.0;
   in->t1 -= 10.0;
   const VerifyReport r = Verify(c, p, Quick(false));
-  EXPECT_TRUE(AnyFault(r, {"bay 1: tube_in starts", "before bay 0's bay_out ends"}))
+  EXPECT_TRUE(AnyFault(r, {"bay 1: tube_in starts", "before bay 0's bay_out ends"}) ||
+              AnyFault(r, {"bay 1: tube_in starts", "before bay 0's bay_out starts",
+                           "the second rover follows the first in"}))
       << Faults(r);
 }
 
