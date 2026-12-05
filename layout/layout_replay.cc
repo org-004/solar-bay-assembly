@@ -148,9 +148,9 @@ double LegAt(const std::vector<Config>& path, double length_m, const ArmMotion& 
     for (size_t i = 1; i < path.size(); ++i) {
       const double share = PieceNorm(path[i - 1], path[i]) / total;
       if (share <= 0.0) continue;
-      for (int j = 0; j < 7; ++j) {
-        const double change = std::abs(path[i][j] - path[i - 1][j]);
-        t = std::max(t, 1.5 * change / (share * motion.limits.velocity[j]));
+      for (int j = 0; j < 7; ++j) {  // Peak speed 1.5 / t, acceleration 6 / t^2 (run 193).
+        const double c = std::abs(path[i][j] - path[i - 1][j]) / share;
+        t = std::max({t, 1.5 * c / motion.limits.velocity[j], std::sqrt(6 * c / motion.limits.acceleration[j])});
       }
     }
   }

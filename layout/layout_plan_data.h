@@ -184,7 +184,8 @@ int QuickestPath(const std::vector<std::vector<Config>>& paths, const ArmMotion&
 // 1.5 * length_m / leg_speed (the working point's peak speed is leg_speed;
 // `length_m` is the rule's distance of the leg), sqrt(6 * length_m /
 // leg_accel) (its peak acceleration is leg_accel) and what keeps every joint
-// within its speed on every piece. A leg of zero length takes 0.
+// within its speed and its acceleration (the moves' limits, ArmMotion; run
+// 193) on every piece. A leg of zero length takes 0.
 double LegDuration(const std::vector<Config>& path, double length_m,
                    const ArmMotion& motion, const PlanFigures& f);
 // The same with retreat_speed and retreat_accel in place of leg_speed and

@@ -170,16 +170,35 @@ struct WorkOrder {
 // leaves contact into free air (a retreat), in place of the plan's leg_speed
 // and leg_accel, which approaches keep (layout/layout_plan.h, PlanFigures).
 // At most kMaxRetreatSpeed and kMaxRetreatAccel; without it a retreat runs at
-// the approach's figures.
-inline constexpr double kMaxRetreatSpeed = 0.5;  // m/s of the working point.
-inline constexpr double kMaxRetreatAccel = 3.0;  // m/s^2 of the working point.
+// the approach's figures. Every leg is also held to its arm's joint speeds and
+// accelerations (LegDuration), so a figure above what the joints give binds
+// nothing. Sources (run 193, docs/legs/README.md): a retreat needs nothing
+// sensed ahead of it and moves away from the work, so the arm binds it: the
+// joints (KUKA datasheet speeds, reached in to_full_speed_s 0.3 s: a KR 210
+// leg reaches 3.5-6.2 m/s^2 at its speed_scale, a KR 10 7.7, a KR 20 5.3-10.5
+// at the cell's poses) and the held part's torque (physics/). 10 m/s^2 lies
+// above every KR 210 and KR 10 leg; 2 m/s is the KR C4's default ceiling for
+// a straight (CP) motion, DEF_VEL_CP; stopping in one 12 ms RSI cycle from it
+// takes 24 mm of the 50 mm C16 keeps outside a working zone.
+inline constexpr double kMaxRetreatSpeed = 2.0;   // m/s of the working point.
+inline constexpr double kMaxRetreatAccel = 10.0;  // m/s^2 of the working point.
 // "approach_legs" (optional, flat rack bases only; run 118): the same
 // figures for a leg that comes from free air to its work point (an
-// approach), in place of the plan's leg_speed and leg_accel, within the same
-// bounds. The leg's profile (layout/layout_plan_data.h, LegDuration) ends at
-// rest, so the tool still arrives slowly: over a 0.12 m approach at 0.5 m/s
-// and 3.0 m/s^2 its last 10 mm take 0.09 s. Without it an approach runs at
-// leg_speed and leg_accel, and a retreat without retreat_legs keeps them too.
+// approach), in place of the plan's leg_speed and leg_accel, within
+// kMaxApproachSpeed and kMaxApproachAccel. The leg's profile
+// (layout/layout_plan_data.h, LegDuration) ends at rest; its speed d before
+// the end is at most sqrt(2 a d). Sources (run 193, docs/legs/README.md): the
+// camera looks at rest before the leg (look-then-move: a 90 fps frame of 11 ms
+// and its latency fit in settle_s), and the force-guarded contact is the
+// work's (process_s); what binds is a contact the camera missed, up to 2 mm
+// (its error at the standoff and the flange's tolerance) before the end. The
+// guard must stop the tool within its float, 2 mm, in one 12 ms RSI cycle:
+// v <= 0.167 m/s at 2 mm, so a <= 0.167^2 / (2 * 0.002) = 6.9 m/s^2, taken as
+// 6. Inside the 15 mm working zone a stop in 12 ms bounds the speed to
+// 1.25 m/s, taken as 1. Without it an approach runs at leg_speed and
+// leg_accel, and a retreat without retreat_legs keeps them too.
+inline constexpr double kMaxApproachSpeed = 1.0;  // m/s of the working point.
+inline constexpr double kMaxApproachAccel = 6.0;  // m/s^2 of the working point.
 struct RetreatLegs {
   double speed = 0.0;
   double accel = 0.0;

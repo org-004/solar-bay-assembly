@@ -166,6 +166,11 @@ Layout ReadOnPlatforms(const Json& j) {
   }
   Unique(l.items, "items", "item");
 
+  const auto Bound = [](double max, const char* unit) {
+    std::ostringstream o;
+    o << "is not in (0, " << max << "] " << unit;
+    return o.str();
+  };
   for (const std::string rp : {"retreat_legs", "approach_legs"}) {  // layout/layout.h
     if (!j.contains(rp)) continue;
     const Json& r = j.at(rp);
@@ -174,11 +179,14 @@ Layout ReadOnPlatforms(const Json& j) {
     legs.speed = Number(FIELD(r, rp, "speed"));
     legs.accel = Number(FIELD(r, rp, "accel"));
     legs.basis = String(FIELD(r, rp, "basis"));
-    if (!(legs.speed > 0.0 && legs.speed <= kMaxRetreatSpeed)) {
-      throw LayoutError(Sub(rp, "speed"), "is not in (0, 0.5] m/s");
+    const bool retreat = rp == "retreat_legs";
+    const double max_speed = retreat ? kMaxRetreatSpeed : kMaxApproachSpeed;
+    const double max_accel = retreat ? kMaxRetreatAccel : kMaxApproachAccel;
+    if (!(legs.speed > 0.0 && legs.speed <= max_speed)) {
+      throw LayoutError(Sub(rp, "speed"), Bound(max_speed, "m/s"));
     }
-    if (!(legs.accel > 0.0 && legs.accel <= kMaxRetreatAccel)) {
-      throw LayoutError(Sub(rp, "accel"), "is not in (0, 3.0] m/s^2");
+    if (!(legs.accel > 0.0 && legs.accel <= max_accel)) {
+      throw LayoutError(Sub(rp, "accel"), Bound(max_accel, "m/s^2"));
     }
     (rp == "retreat_legs" ? l.retreat_legs : l.approach_legs) = legs;
   }
