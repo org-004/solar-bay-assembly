@@ -32,6 +32,7 @@
 #define LAYOUT_LAYOUT_TORQUE_H_
 
 #include <array>
+#include <functional>
 #include <map>
 #include <memory>
 #include <optional>
@@ -65,6 +66,10 @@ std::string ModuleArm(const Layout& layout);
 std::optional<Trajectory> MoveTrajectory(const std::vector<Config>& path,
                                          const ArmMotion& motion, const PlanFigures& f);
 
+// ArmDynamics::LargestScale's scales: k / kTorqueScaleSteps, k from
+// kMinTorqueScaleK to kTorqueScaleSteps (0.30 to 1 by 0.01).
+inline constexpr int kTorqueScaleSteps = 100, kMinTorqueScaleK = 30;
+
 class ArmDynamics {
  public:
   // Nullptr with *error set on a fault (no such arm, not a KUKA).
@@ -85,9 +90,18 @@ class ArmDynamics {
   // Along a move's trajectory.
   bool AlongMove(const Trajectory& trajectory, const std::string& tool,
                  const std::string& held, TorqueDemand* demand, std::string* error);
-  // Along any segment of a plan.
+  // Along any segment of a plan (a move at its own speed_scale).
   bool AlongSegment(const Segment& segment, const ArmMotion& motion, const PlanFigures& f,
                     TorqueDemand* demand, std::string* error);
+  // The largest speed scale k / kTorqueScaleSteps, k from kMinTorqueScaleK up,
+  // at which the move along `path`, timed with `motion` played at that scale
+  // (ScaledMotion), asks at most `limit` of every axis's motor: one pass at 1,
+  // then a bisection over k, the demand taken to fall as the scale does (only
+  // the found scale's demand is claimed, and it is measured). Its demand in
+  // *demand. False with *error on a fault or when even the least scale asks more.
+  bool LargestScale(const std::vector<Config>& path, const std::string& tool,
+                    const std::string& held, const ArmMotion& motion, const PlanFigures& f,
+                    double limit, double* scale, TorqueDemand* demand, std::string* error);
 
  private:
   ArmDynamics() = default;
@@ -103,6 +117,45 @@ class ArmDynamics {
   std::string arm_;
   std::array<double, 7> limits_{};
   std::map<std::pair<std::string, std::string>, Model> models_;
+};
+
+// The largest k from kMinTorqueScaleK to kTorqueScaleSteps for which
+// `holds` (true: the demand at scale k / kTorqueScaleSteps is within the
+// limit; nullopt: a fault) is true, by one pass at the top and a bisection;
+// its demand in *demand. -1 on a fault, 0 when even the least fails (its
+// demand in *demand).
+int LargestTorqueK(const std::function<std::optional<bool>(int, TorqueDemand*)>& holds,
+                   TorqueDemand* demand);
+
+// The planner's timing of a move under an arm's move_torque_limit
+// (layout/layout_parts.h, run 187): one ArmDynamics for each arm that has one,
+// made when first asked. Not thread-safe; the planner asks in move order.
+class MoveTorqueTimer {
+ public:
+  MoveTorqueTimer(const Layout& layout, const ModelPaths& paths) : layout_(layout), paths_(paths) {}
+  // For a found move of arm `arm` timed with the arm's `motion`: *scale, and
+  // *duration (MoveDuration, without the settle) at it. An arm without
+  // move_torque_limit leaves both. False with *error on a fault.
+  bool Time(const std::string& arm, const std::vector<Config>& path, const std::string& tool,
+            const std::string& held, const ArmMotion& motion, const PlanFigures& f,
+            double* scale, double* duration, std::string* error);
+  // The same for a leg (an approach, or with `retreat` a retreat) of
+  // length_m: its law (LegDuration, RetreatDuration) with the arm's motion
+  // at the scale, whose joint terms grow as the scale falls (run 193 holds
+  // a leg to the arm's joint speeds and accelerations), the largest scale
+  // at which the leg as the plan plays it asks at most the limit.
+  bool Leg(const std::string& arm, const std::vector<Config>& path, double length_m,
+           bool retreat, const std::string& tool, const std::string& held,
+           const ArmMotion& motion, const PlanFigures& f, double* scale, double* duration,
+           std::string* error);
+
+ private:
+  // The arm's dynamics and limit; nullptr (no error) for an arm without one.
+  ArmDynamics* Of(const std::string& arm, double* limit, std::string* error);
+
+  const Layout& layout_;
+  ModelPaths paths_;
+  std::map<std::string, std::unique_ptr<ArmDynamics>> dynamics_;
 };
 
 }  // namespace cell::layout
