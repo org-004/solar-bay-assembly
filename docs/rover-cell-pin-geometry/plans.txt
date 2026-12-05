@@ -1,0 +1,54 @@
+# Run 216: docs/rover-cell-pin-geometry/screen.py over every plan (file names: layout.sSEED.bBAYS), and each plan's cycle_s
+rover_cell_v8_ta.s1.b3.json | bay_planned_s 458.01 | stage spans by bay 153.8/134.2/143.0 ; 149.9/140.1/144.9 ; 150.1/134.4/143.8 | early swages: steps 0, work 0
+rover_cell_v8_ta.s2.b3.json | bay_planned_s 457.99 | stage spans by bay 154.7/134.4/141.8 ; 150.1/134.5/144.6 ; 149.6/134.5/143.2 | early swages: steps 0, work 0
+rover_cell_v8_ta_m8.s1.b3.json | bay_planned_s 423.69 | stage spans by bay 152.8/139.4/104.4 ; 148.9/139.7/104.1 ; 149.1/140.1/106.5 | early swages: steps 0, work 0
+rover_cell_v8_ta_m8.s2.b3.json | bay_planned_s 425.16 | stage spans by bay 153.9/139.4/104.8 ; 148.7/139.2/105.4 ; 148.8/138.9/104.0 | early swages: steps 0, work 0
+rover_cell_v8_ta_gc3_t12.s1.b3.json | bay_planned_s 446.79 | stage spans by bay 151.0/135.7/133.0 ; 147.2/130.6/134.6 ; 147.3/130.3/134.2 | early swages: steps 3, work 0
+rover_cell_v8_ta_gc3_t12.s2.b3.json | bay_planned_s 438.86 | stage spans by bay 151.5/130.0/130.3 ; 146.6/129.9/134.5 ; 146.2/129.8/133.8 | early swages: steps 3, work 0
+rover_cell_v8_ta_gc3_t12_m8.s1.b3.json | bay_planned_s 420.98 | stage spans by bay 150.0/136.0/107.9 ; 146.3/135.7/110.5 ; 146.2/135.9/108.6 | early swages: steps 3, work 0
+rover_cell_v8_ta_gc3_t12_m8.s2.b3.json | bay_planned_s 419.23 | stage spans by bay 150.8/134.3/107.1 ; 145.6/134.4/108.0 ; 145.7/134.7/108.4 | early swages: steps 3, work 0
+rover_cell_v8_ta_gc3_t16_m8.s1.b3.json | bay_planned_s 419.10 | stage spans by bay 150.0/136.0/106.0 ; 146.3/135.7/108.7 ; 146.2/135.9/106.7 | early swages: steps 3, work 0
+rover_cell_v8_ta_gc3_t16_m8.s2.b3.json | bay_planned_s 418.49 | stage spans by bay 150.8/134.3/106.3 ; 145.6/134.4/107.3 ; 145.7/134.7/107.4 | early swages: steps 3, work 0
+rover_cell_v8_ta_gc3_t17.s1.b3.json | bay_planned_s 446.79 | stage spans by bay 151.0/135.7/133.0 ; 147.2/130.6/134.6 ; 147.3/130.3/134.2 | early swages: steps 3, work 0
+rover_cell_v8_ta_gc3_t17.s2.b3.json | bay_planned_s 438.86 | stage spans by bay 151.5/130.0/130.3 ; 146.6/129.9/134.5 ; 146.2/129.8/133.8 | early swages: steps 3, work 0
+rover_cell_v8_ta_gc3_t17_m8.s1.b3.json | bay_planned_s 416.98 | stage spans by bay 150.0/136.0/103.9 ; 146.3/135.7/105.7 ; 146.2/135.9/105.2 | early swages: steps 3, work 0
+rover_cell_v8_ta_gc3_t17_m8.s2.b3.json | bay_planned_s 415.72 | stage spans by bay 150.8/134.3/103.6 ; 145.6/134.4/104.1 ; 145.7/134.7/105.5 | early swages: steps 3, work 0
+rover_cell_v8_ta_gsb_s3.s1.b3.json | bay_planned_s 515.66 | stage spans by bay 193.6/141.7/153.2 ; 189.7/143.9/148.4 ; 189.9/142.2/148.2 | early swages: steps 0, work 0
+rover_cell_v8_ta_gsb_s3.s2.b3.json | bay_planned_s 504.31 | stage spans by bay 193.8/137.3/146.1 ; 189.4/137.7/146.0 ; 189.5/137.5/152.1 | early swages: steps 0, work 0
+rover_cell_v8_ta_gsb_s3_m8.s1.b3.json | bay_planned_s 441.80 | stage spans by bay 158.2/146.2/110.4 ; 154.3/148.2/110.3 ; 154.5/146.8/112.5 | early swages: steps 0, work 0
+rover_cell_v8_ta_gc3_t10.s1.b1.json | bay_planned_s 453.12 | stage spans by bay 151.0/135.7/139.3 | early swages: steps 1, work 0
+rover_cell_v8_ta_gc3_t11.s1.b1.json | bay_planned_s 453.61 | stage spans by bay 151.0/135.7/139.8 | early swages: steps 1, work 0
+rover_cell_v8_ta_gc3_t12.s1.b1.json | bay_planned_s 446.79 | stage spans by bay 151.0/135.7/133.0 | early swages: steps 1, work 0
+rover_cell_v8_ta_gc3_t15.s1.b1.json | bay_planned_s 446.17 | stage spans by bay 151.0/133.5/134.6 | early swages: steps 1, work 0
+rover_cell_v8_ta_gc3_t6.s1.b1.json | incomplete
+rover_cell_v8_ta_gc3_t7.s1.b1.json | incomplete
+rover_cell_v8_ta_gc3_t8.s1.b1.json | bay_planned_s 454.32 | stage spans by bay 151.0/135.7/140.5 | early swages: steps 1, work 0
+rover_cell_v8_ta_gpb_side.s1.b1.json | incomplete
+rover_cell_v8_ta_gsb_s3.s1.b1.json | bay_planned_s 515.66 | stage spans by bay 193.6/141.7/153.2 | early swages: steps 0, work 0
+
+rover_cell_v8_ta.s1.b3: cycle_s: 456.17 0 faults, exit 0 593s
+rover_cell_v8_ta.s2.b3: cycle_s: 453.93 0 faults, exit 0 704s
+rover_cell_v8_ta_gc3_t10.s1.b1: cycle_s: 453.12 0 faults, exit 0 333s
+rover_cell_v8_ta_gc3_t11.s1.b1: cycle_s: 453.61 0 faults, exit 0 266s
+rover_cell_v8_ta_gc3_t12.s1.b1: cycle_s: 446.79 0 faults, exit 0 282s
+rover_cell_v8_ta_gc3_t12.s1.b3: cycle_s: 439.44 0 faults, exit 0 513s
+rover_cell_v8_ta_gc3_t12.s2.b3: cycle_s: 435.65 0 faults, exit 0 815s
+rover_cell_v8_ta_gc3_t12_m8.s1.b3: cycle_s: 417.18 0 faults, exit 0 806s
+rover_cell_v8_ta_gc3_t12_m8.s2.b3: cycle_s: 414.42 0 faults, exit 0 792s
+rover_cell_v8_ta_gc3_t15.s1.b1: cycle_s: 446.17 0 faults, exit 0 399s
+rover_cell_v8_ta_gc3_t16_m8.s1.b3: cycle_s: 415.31 0 faults, exit 0 482s
+rover_cell_v8_ta_gc3_t16_m8.s2.b3: cycle_s: 413.59 0 faults, exit 0 426s
+rover_cell_v8_ta_gc3_t17.s1.b3: cycle_s: 439.44 0 faults, exit 0 754s
+rover_cell_v8_ta_gc3_t17.s2.b3: cycle_s: 435.65 0 faults, exit 0 755s
+rover_cell_v8_ta_gc3_t17_m8.s1.b3: cycle_s: 413.11 0 faults, exit 0 518s
+rover_cell_v8_ta_gc3_t17_m8.s2.b3: cycle_s: 410.97 0 faults, exit 0 505s
+rover_cell_v8_ta_gc3_t6.s1.b1: cycle_s: 0.00 1 faults, exit 1 452s
+rover_cell_v8_ta_gc3_t7.s1.b1: cycle_s: 0.00 5 faults, exit 1 716s
+rover_cell_v8_ta_gc3_t8.s1.b1: cycle_s: 454.32 0 faults, exit 0 274s
+rover_cell_v8_ta_gpb_side.s1.b1: cycle_s: 0.00 7 faults, exit 1 660s
+rover_cell_v8_ta_gsb_s3.s1.b1: cycle_s: 515.66 0 faults, exit 0 466s
+rover_cell_v8_ta_gsb_s3.s1.b3: cycle_s: 508.43 0 faults, exit 0 825s
+rover_cell_v8_ta_gsb_s3.s2.b3: cycle_s: 501.32 0 faults, exit 0 1091s
+rover_cell_v8_ta_gsb_s3_m8.s1.b3: cycle_s: 438.56 0 faults, exit 0 619s
+rover_cell_v8_ta_m8.s1.b3: cycle_s: 419.77 0 faults, exit 0 617s
+rover_cell_v8_ta_m8.s2.b3: cycle_s: 419.13 0 faults, exit 0 645s

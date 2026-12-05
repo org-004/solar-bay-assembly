@@ -28,7 +28,10 @@ import make_m8  # noqa: E402
 
 A, B, C = "pin_arm_a", "pin_arm_b", "pin_arm_c"
 KINDS = {"l": "locate", "p": "pin", "s": "swage"}
-XB = 1.50      # x of a pin arm on platform b's deck: its 0.40 m carriage 0.05 m clear of bolt_arm's beam
+# x of a pin arm on platform b's deck, between bolt_arm's beam (to x 1.2005) and module_arm's
+# (from 1.92): at 1.53 its link 2 at wait is 0.031 m from module_arm's beam, at 1.50 0.061 m.
+XB = 1.507
+LO_C = -2.75   # its track's lo and wait, the deck's -Y end, out of bolt_arm's way to strap bolt 0
 Z = 0.65       # base height of every pin arm (pin_arm_a's)
 SPAN = 5.70    # a beam the deck's length (platform 6.058 m), y -2.85..+2.85
 HI_A, LO_B = 2.0, -2.0  # sb's track ends: each arm reaches past the deck's middle
@@ -59,6 +62,24 @@ SPLITS = {
     "side": (["lps:" + ",".join(str(4 * m + h) for m in range(9) for h in (0, 2)) + ">" + A,
               "lps:" + ",".join(str(4 * m + h) for m in range(9) for h in (1, 3)) + ">" + B],
              "pin_arm_a works every h0, h2 (x -0.2 m), pin_arm_b every h1, h3 (x +0.2 m)"),
+    # t6 blocked (stage 2): pin_arm_c parks at 3/3 until module 4's pins and holds pin_arm_a off
+    # 4/2. So one burst a stage, the last module's tail, then back to wait.
+    "t8": (["s:7,19,29,31>" + C], "pin_arm_c swages 1/3, 4/3 and module 7's h1, h3"),
+    "t10": (["s:7,19,25,27,33,35>" + C], "pin_arm_c swages 1/3, 4/3, module 6's and module 8's h1, h3"),
+    "t11": (["s:7,19,33,35>" + C], "pin_arm_c swages 1/3, 4/3 and module 8's h1, h3"),
+    "t12": (["s:7,19,25,27,31,33,35>" + C],
+            "t10 and module 7's h3 (pin_arm_b's lag before module 8 in stage 3)"),
+    "t15": (["s:7,13,15,25,27,31,33,35>" + C],
+             "t12 with module 3's h1, h3 instead of 4/3 (off pin_arm_a before module 4 in stage 2)"),
+    # A third element: moves applied to the 8-module twin only, after make_m8 (stage 3 holds
+    # modules 6, 7 there and module 7 is the last set).
+    "t16": (["s:7,19,25,27,31,33,35>" + C],
+            "t12; at 8 modules pin_arm_b swages 7/1 right after its pin (off pin_arm_a's tail)",
+            ["s:29>" + B]),
+    "t17": (["s:7,19,25,27,31,33,35>" + C],
+            "t12; at 8 modules stage 3 as v35_m8 (pin_arm_c's 6/1, 6/3 back to pin_arm_a, 7/3 to "
+            "pin_arm_b): there pin_arm_c's 6/3 waits on pin_arm_b at module 7's rail (t12, t16)",
+            ["s:25,27>" + A, "s:31>" + B]),
     "alla": (["lps:0-35>" + A], "probe: pin_arm_a does every hole"),
     "allb": (["lps:0-35>" + B], "probe: pin_arm_b does every hole"),
     "allc": (["lps:0-35>" + C], "probe: pin_arm_c does every hole"),
@@ -111,11 +132,6 @@ def arm(lay, name):
     return next(a for a in lay["arms"] if a["name"] == name)
 
 
-def mirror_q(q):
-    """A KR 20's joints mirrored in the vertical plane through its track (j1, j4, j6 negated)."""
-    return [-q[0], q[1], q[2], -q[3], q[4], -q[5]]
-
-
 def platform_b_arm(src, name, why):
     """A copy of pin_arm_a on platform b's deck at x +XB, the mirror of it, on a full beam."""
     a = copy.deepcopy(src)
@@ -123,14 +139,17 @@ def platform_b_arm(src, name, why):
     a["does"] = why
     a["rack"] = "b"
     a["base_pos"] = [XB, 0.0, Z]
-    a["track"]["lo"], a["track"]["hi"] = -2.6, 2.6
-    a["track"]["beam"] = {"name": "beam", "size": [0.25, SPAN, 0.23], "pos": [XB, 0.0, 0.485]}
+    a["track"]["lo"], a["track"]["hi"] = LO_C, 2.6
+    a["track"]["beam"] = {"name": "beam", "size": [0.25, 5.85, 0.23], "pos": [XB, -0.075, 0.485]}
     a["track"]["carriage"] = {"name": "carriage", "size": [0.4, 0.4, 0.05], "pos": [0.0, 0.0, -0.025]}
     a["track"]["mass_kg"] = 110.0
     a["track"]["source"] = ("Designed here as an envelope (run 216): a belt-driven axis on a low beam "
                             "the length of platform b's deck, between bolt_arm's beam and module_arm's.")
-    a["wait_joints_deg"] = mirror_q(src["wait_joints_deg"])
-    a["wait_track"] = -2.6
+    # pin_arm_a's wait (0, 20, -110) put the elbow at z 0.90 beside bolt_arm's carriage and
+    # link 1 (0.0529 m, bolt_arm's move to strap bolt 0 not found); shoulder back 35 deg and
+    # elbow 20 deg more fold keep joint 3's family with the elbow at z 1.37, wrist at 1.74.
+    a["wait_joints_deg"] = [0.0, -15.0, -130.0, -180.0, 100.0, 81.6]
+    a["wait_track"] = LO_C
     a["stow_track"] = -2.0
     a["stops"] = {"pins_take": [-2.0]}
     return a
@@ -138,7 +157,7 @@ def platform_b_arm(src, name, why):
 
 def nest_b(lay, stock_name, for_arm):
     """A pin magazine stock and lane on platform b's deck beside the arm at +XB."""
-    x = XB + 0.27
+    x = XB + 0.26
     st = copy.deepcopy(next(s for s in lay["stocks"] if s["name"] == "pins"))
     st["name"] = stock_name
     st["rack"] = "b"
@@ -160,6 +179,11 @@ def nest_b(lay, stock_name, for_arm):
     port["frame_pos"] = [x, 3.029, 0.37]
     port["zone"]["pos"] = [x, 3.5, 1.2]
     port["hands_over"] = ["item:pin_feeder_b"]
+    port["unit"] = ("A feeder that stands against the +Y end of rack b and puts magazines of 36 pins "
+                    "and collars on the lane's outer end, at the rack's edge (run 216).")
+    port["presents"] = ("A magazine set upright on pin_lane_b's outer end, 6 mm inside rack b's +Y "
+                        "edge, 0.25 m above the deck.")
+    port["per_bay"] = 1.0  # one magazine a bay, for one arm (pin_magazines: 2.0 for two)
     lay["ports"].append(port)
     return st, lane, feeder
 
@@ -217,9 +241,10 @@ def make(base, base_m8, name):
     g, s = name.split(":")
     lay = copy.deepcopy(base)
     arms = geometry(lay, g)
-    moves = []
+    moves, moves8 = [], []
     for part in s.split("+"):
         moves += SPLITS[part][0]
+        moves8 += SPLITS[part][2] if len(SPLITS[part]) > 2 else []
     apply(lay, moves, arms)
     tag = "g%s_%s" % (g, s.replace("+", "_"))
     lay["name"] = "rover_cell_v8_ta_" + tag
@@ -230,13 +255,15 @@ def make(base, base_m8, name):
                    or min(make_m8.parse_points(w["points"])) < 32]
     twin = make_m8.make_m8(src)
     twin["order"] = copy.deepcopy(base_m8["order"])
+    if moves8:
+        apply(twin, moves8, arms)
     return lay, twin
 
 
 def main(argv):
     if len(argv) >= 2 and argv[1] == "--list":
-        for k, (mv, why) in SPLITS.items():
-            print("%-10s %-30s %s" % (k, " ".join(mv), why))
+        for k, v in SPLITS.items():
+            print("%-10s %-30s %s%s" % (k, " ".join(v[0]), v[1], " | at 8: " + " ".join(v[2]) if len(v) > 2 else ""))
         return 0
     if len(argv) < 3:
         sys.stderr.write(__doc__)
