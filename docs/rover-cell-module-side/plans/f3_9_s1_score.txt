@@ -58,14 +58,14 @@ check_rows_failed       0       <= 0      rows  pass  rows of check_layout that 
 least_clearance_m       0.05    >= 0.05   m     pass  least distance outside working zones over the plan's schedule, from VerifyPlan; pin_arm_a_tool_pin_tool_nose to item_pin_lane_nest_0 (arm pin_arm_a), step 20 at 10.370000000000001 s
 least_work_clearance_m  0.0187  >= 0.015  m     pass  least distance inside working zones (a tool and its part at a still workpiece) over the plan's schedule, from VerifyPlan; pin_arm_a_tool_pin_tool_nose to bay_module_5_frame_long_a (arm pin_arm_a), step 109 at 238.92000000000002 s
 mass_in_transit_kg      6260    <= 13608  kg    pass  the owner's limit for one container, 30,000 lb
-motor_torque_ratio      0.9     <= 1      1     pass  worst |torque| over the motor's limit, inverse dynamics along every segment of the plan's bays: module_arm_a j1, step 449 (bay 2, move module_set 3 retreat -> module_take 22 approach), 0.9000; not gated (no motor torque limits in their models): pin_arm_a (kr20_r1810_2), pin_arm_b (kr20_r1810_2), bolt_arm (kr10_r1100_2)
+motor_torque_ratio      1.4499  <= 0.87   1     FAIL  worst |torque| over the motor's limit against the arm's limit, inverse dynamics along every segment of the plan's bays: pin_arm_b j2, step 297 (bay 1, retreat), 1.4499 against its limit 0.87; every arm gated; limits physics-safe (task 220): 1.0 less physics' largest excess over inverse dynamics, servos unclipped, rover_cell_v11 and _m8 bay 0: KR 210 0.92 (+0.0781, module_arm j1), KR 20 0.87 (+0.1281, pin_arm_b j2), KR 10 0.86 (+0.1388, bolt_arm j1)
 
-# motor torque by arm: worst |force| over the motor's limit, inverse dynamics along every segment of the plan (layout/scorecard.md, "The motor torque gate")
-  module_arm    0.8946 j1, step 5 (bay 0, move rail_set 0 retreat -> rail_take 1 approach), over 249 segments
-  pin_arm_a     not gated: its model (kr20_r1810_2) carries no motor torque limits
-  pin_arm_b     not gated: its model (kr20_r1810_2) carries no motor torque limits
-  bolt_arm      not gated: its model (kr10_r1100_2) carries no motor torque limits
-  module_arm_a  0.9000 j1, step 449 (bay 2, move module_set 3 retreat -> module_take 22 approach), over 225 segments
+# motor torque by arm: worst |force| over the motor's limit, inverse dynamics along every segment of the plan, against the arm's limit (layout/scorecard.md, "The motor torque gate")
+  module_arm    0.8946 <= 0.92 j1, step 5 (bay 0, move rail_set 0 retreat -> rail_take 1 approach), over 249 segments
+  pin_arm_a     1.4416 >  0.87 j2, step 351 (bay 1, retreat), over 495 segments
+  pin_arm_b     1.4499 >  0.87 j2, step 297 (bay 1, retreat), over 453 segments
+  bolt_arm      1.1948 >  0.86 j3, step 14 (bay 0, retreat), over 129 segments
+  module_arm_a  0.9000 <= 0.92 j1, step 449 (bay 2, move module_set 3 retreat -> module_take 22 approach), over 225 segments
 
 # part_count by kind
 kind             count

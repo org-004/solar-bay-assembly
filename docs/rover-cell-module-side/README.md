@@ -3,7 +3,8 @@
 Base: v39, `rover_cell_v11` (9 modules) and `rover_cell_v11_m8` (8), main at 5e1bc6c. Mix =
 (cycle_s at 8 + cycle_s at 9) / 17: **50.46 s a module** at seed 1 (committed plans, 451.72 /
 406.10 s), **50.12** at seed 2 (re-planned here: 447.05 / 404.92 s, as run 209/218).
-Nothing is registered: no file under `rover_cell/layouts/`, no change to `rover_cell/versions.json`
+Planned at 5e1bc6c; main's later 8aeca4f, 97ebf34 and bf808e8 leave plans and cycle_s unchanged
+(their commit messages), so the figures hold on the tree this lands on. Nothing is registered: no file under `rover_cell/layouts/`, no change to `rover_cell/versions.json`
 or a scorecard. Every candidate is written by [make_module_side.py](make_module_side.py).
 
 **Result: `r47+o6+rkm+pside` gains 4.95 s a module at seed 1 and 4.49 at seed 2** (mix 45.51 /
@@ -124,9 +125,12 @@ a stage-3 split screen under `o6` is the next cheap step on the pin side.
   its magazine nest, as v39; limit 0.050); work clearance 0.0187 / 0.0187 m (pin_arm_a's nose at
   a module's frame; limit 0.015); arm pair 0.0552 m (pin_arm_b's nose to module_arm_a's held
   module) / 0.0564 m (pin_arm_a's); joint margin 6.00 deg (bolt_arm joint 3 at wait; limit 5.0).
-- Motor torque, inverse dynamics on the plan (`score_layout` run on the scratch plan, nothing
-  written): 0.9000 at 9 (module_arm_a j1), 0.8994 at 8 (module_arm_a j2); module_arm 0.8946;
-  every gate of the card passes, 0 of 1,024 check rows failed.
+- Motor torque, inverse dynamics on the plan (`score_layout` on the scratch plan, nothing
+  written; `plans/f3_*_score.txt`). On main at 675b803 (run 220's gate: every arm, KR 210 0.92,
+  KR 20 0.87, KR 10 0.86) it fails as v39 fails: pin_arm_b 1.4499 (v39 1.4499), pin_arm_a
+  1.4416 / 1.4414, bolt_arm 1.1948; its KR 210s pass at 0.9000 / 0.8994 (module_arm 0.8946).
+  Under 5e1bc6c's gate (KR 210s only, <= 1.0) it passed at 0.9000 / 0.8994. Every other gate of
+  the card passes, 0 of 1,024 check rows failed.
 
 ## R3: modules set without waiting for their rails' strap bolts
 
