@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """Run 187: the layouts with each KR 210 move timed from its own torque.
 
-    python3 -I docs/rover-cell-r1/make_torque.py     writes the three below
+    python3 -I docs/rover-cell-r1/make_torque.py [NAME]...   writes the named ones (all: none named)
 
   rover_cell_v9      from rover_cell_v6      (run 173, one rover)
   rover_cell_v9_two  from rover_cell_v6_two  (run 173, a second rover follows the bay out)
   rover_cell_v10     from rover_cell_v8      (run 193: run 142's module order, two rovers, legs
                                               from sources)
+  rover_cell_v11     from rover_cell_v8_ta   (run 192: v8 with take_ahead, chosen v35; task 209)
+
+The 8-module twin of v11 is made from it by rover_cell/bay_count/make_m8.py.
 
 Each is its source with one change: the two KR 210s (module_arm, which sets the rails, and
 module_arm_a, which sets the modules) lose speed_scale (0.80 and 0.75, run 154: the worst move
@@ -27,7 +30,7 @@ LAYOUTS = os.path.join(ROOT, "rover_cell", "layouts")
 
 TORQUE_LIMIT = {"module_arm": 0.90, "module_arm_a": 0.90}   # run 187, in place of speed_scale
 MADE = {"rover_cell_v9": ("rover_cell_v6", "9"), "rover_cell_v9_two": ("rover_cell_v6_two", "9"),
-        "rover_cell_v10": ("rover_cell_v8", "10")}
+        "rover_cell_v10": ("rover_cell_v8", "10"), "rover_cell_v11": ("rover_cell_v8_ta", "11")}
 
 
 def make(name, src, version):
@@ -54,8 +57,11 @@ def make(name, src, version):
 
 
 def main(argv):
-    for name, (src, version) in MADE.items():
-        make(name, src, version)
+    for name in argv[1:] or MADE:
+        if name not in MADE:
+            print("unknown layout %s; known: %s" % (name, ", ".join(MADE)), file=sys.stderr)
+            return 2
+        make(name, *MADE[name])
     return 0
 
 
