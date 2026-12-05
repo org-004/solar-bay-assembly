@@ -118,6 +118,7 @@
     "plan_m8_sha256": "e789625f1f4ea0216e29049164ed938cbab312d67e6722bca35150a6f53c66e2",
     "bound_sha256": "85a0ddd55c4ffc5c11e4910f1820d3432129979c3226fdb4f6ea4575bb31dc0d",
     "bound_m8_sha256": "a68f2d05625a84bbf60a7e05d73bbe449af02385fff3a3fd722a1f28b1acbd74",
+    "plan_mix_sha256": "5195e135c2d568e11879e15c09c18778a5a4528dcdd4dd58fce23913f5359148",
     "cycle_s_m9": 456.170989,
     "cycle_s_m8": 419.773258,
     "bound_s_m9": 215.355101,
@@ -167,6 +168,33 @@
         "better": "lower",
         "known": "counted",
         "basis": "(bound at 8 + bound at 9) / 17, each cycle_bound's bound_s of rover_cell/bound/<layout>.json: 196.70 and 215.36 s"
+      },
+      {
+        "name": "changeover_s_9to8",
+        "rank": "beside",
+        "value": 0.127007,
+        "unit": "s",
+        "better": "lower",
+        "known": "planned",
+        "basis": "the interval (tube_in to the next tube_in) of the first bay of 8 after one of 9 less the mean interval of the bays of 8 after one of 8 in rover_cell_v8_ta_mix (bays 9,9,9,8,8,8,9): 415.93 - 415.80 s"
+      },
+      {
+        "name": "changeover_s_8to9",
+        "rank": "beside",
+        "value": -4.046621,
+        "unit": "s",
+        "better": "lower",
+        "known": "planned",
+        "basis": "the interval (tube_in to the next tube_in) of the first bay of 9 after one of 8 less the mean interval of the bays of 9 after one of 9 in rover_cell_v8_ta_mix (bays 9,9,9,8,8,8,9): 451.20 - 455.25 s"
+      },
+      {
+        "name": "s_per_module_six",
+        "rank": "beside",
+        "value": 51.294945,
+        "unit": "s",
+        "better": "lower",
+        "known": "planned",
+        "basis": "three bays of 9 then three of 8 in one run, bay 0's tube_in to bay 5's bay_out end over 51 modules in rover_cell_v8_ta_mix (bays 9,9,9,8,8,8,9): 2616.04 s"
       }
     ],
     "process_m8": {

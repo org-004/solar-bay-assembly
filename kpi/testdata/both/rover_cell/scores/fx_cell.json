@@ -5,5 +5,9 @@
     {"name": "failures_per_bay", "rank": "P0", "value": 0.3, "unit": "1", "better": "lower", "known": "modelled", "basis": "fixture"}
   ],
   "process": {"bay": 0, "span_s": 450.0, "pass_links": 6, "all_s": 450.0, "all_assumed_s": 400.0, "all_backed_s": 50.0,
-              "critical_s": 200.5, "critical_assumed_s": 150.5, "critical_backed_s": 50.0, "kinds": []}
+              "critical_s": 200.5, "critical_assumed_s": 150.5, "critical_backed_s": 50.0, "kinds": []},
+  "mix": {"measures": [
+    {"name": "changeover_s_9to8", "rank": "beside", "value": -2.5, "unit": "s", "better": "lower", "known": "planned", "basis": "fixture"},
+    {"name": "changeover_s_8to9", "rank": "beside", "value": 4.25, "unit": "s", "better": "lower", "known": "planned", "basis": "fixture"}
+  ]}
 }

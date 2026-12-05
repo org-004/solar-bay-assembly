@@ -485,6 +485,7 @@ cc_library(
     srcs = [
         "layout_bays.cc",
         "layout_least.cc",
+        "layout_measure.cc",
         "layout_motion.cc",
         "layout_plan.cc",
         "layout_plan_file.cc",
@@ -497,6 +498,7 @@ cc_library(
     hdrs = [
         "layout_bays.h",
         "layout_least.h",
+        "layout_measure.h",
         "layout_plan.h",
         "layout_plan_data.h",
         "layout_plan_stages.h",
@@ -825,6 +827,42 @@ cc_test(
         ":layout_model",
         ":layout_plan",
         "//core:mj_handles",
+        "@googletest//:gtest_main",
+    ],
+)
+
+# Every committed mixed run (rover_cell/plans/mixed/*.json, run 206) verifies,
+# each bay against the layout of its count:
+#   bazel test --config=opt //layout:plan_replay_mixed_test
+cc_test(
+    name = "plan_replay_mixed_test",
+    size = "large",
+    srcs = ["plan_replay_mixed_test.cc"],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + CHECK_REPORT_FILES,
+    env = LAYOUT_ENV | CHECK_REPORT_ENV | {"PLAN_DIR": "rover_cell/plans"},
+    deps = [
+        ":layout",
+        ":layout_check",
+        ":layout_model",
+        ":layout_plan",
+        "@googletest//:gtest_main",
+    ],
+)
+
+# A mixed run of bays of 9 and 8 modules (run 206, layout/layout_bays.h,
+# PlanBays) with a planner of one bay that times the steps in turn:
+#   bazel test --config=opt //layout:layout_mixed_test
+cc_test(
+    name = "layout_mixed_test",
+    size = "small",
+    srcs = ["layout_mixed_test.cc"],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES,
+    env = LAYOUT_ENV,
+    deps = [
+        ":layout",
+        ":layout_check",
+        ":layout_model",
+        ":layout_plan",
         "@googletest//:gtest_main",
     ],
 )

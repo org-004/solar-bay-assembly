@@ -94,8 +94,37 @@ The block also records the twin's layout and plan sha256 and the two bound files
 and the two `cycle_s` and bounds it used; a committed card whose block no longer matches is
 printed with the mix made afresh (and a note to `--write`). It is not the mean of the two
 types' seconds a module, which would weigh a module of an 8-module bay more than one of a 9.
-A layout that cannot build one of the two types has no `mix` block and no figure. A plan
-mixing the types in one run is not planned; the mix is two plans of three bays each.
+A layout that cannot build one of the two types has no `mix` block and no figure. The scored
+mix is two plans of three bays each.
+
+### The changeover between bay types (run 206)
+
+`plan_layout <name> --bays 9,9,9,8,8,8,9` plans one run of bays whose counts differ bay to
+bay on the one cell: a bay of 9 is `<name>`'s, a bay of 8 its twin `<name>_m8`'s (the same
+cell, `rover_cell/bay_count/`), each with its own tube, rails, modules, steps and checker
+report; the bays are joined on one clock as any plan's (`layout/layout_bays.h`, `PlanBays`,
+`BayRun`). The plan names its twin and records each bay's count (`bay_modules`, `twin`,
+`twin_sha256`); `VerifyMixedPlan` verifies each bay against its own layout. Takes go on
+along the pallets; when fewer modules are left than a bay takes, a full set of pallets is
+there for it (the exchange is not planned). The committed run is
+`rover_cell/plans/mixed/<name>_mix.json` (a directory of its own: the plans beside it are
+one layout's each).
+
+When it is committed, the `mix` block also holds its sha256 (`plan_mix_sha256`) and three
+measures, beside:
+
+| Measure | Definition |
+|---|---|
+| `changeover_s_9to8` | The interval of the first bay of 8 after a bay of 9, less the steady interval of 8. |
+| `changeover_s_8to9` | The same into 9. |
+| `s_per_module_six` | The run's first six bays (three of 9, then three of 8): bay 0's `tube_in` start to bay 5's `bay_out` end, over 51 modules. |
+
+A bay's **interval** runs from the start of its `tube_in` to the start of the next bay's (the
+last bay's to when the next tube would start, `NextTubeStart`). The **steady interval** of a
+count is the mean interval of the run's bays of that count that follow a bay of the same
+count. The changeover is what the cell spends, or saves when negative, on the bay that
+changes type; a later bay of the new type is steady by definition. The scored
+`s_per_module` stays the two-plan formula.
 
 ### Process seconds, assumed and backed
 

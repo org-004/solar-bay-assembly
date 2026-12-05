@@ -32,7 +32,9 @@
 #define LAYOUT_LAYOUT_BAYS_H_
 
 #include <functional>
+#include <map>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include <Eigen/Core>
@@ -66,6 +68,14 @@ struct StepInBay {
 };
 // Every step of `bays` bays, bay by bay, each bay in the checker's order.
 std::vector<StepInBay> StepsOfBays(const CheckReport& report, int bays);
+// Every step of the run's bays (layout/layout_plan.h, BayRun), each bay in
+// its own report's order, numbered by the run's stride; a take's point is
+// moved on by the modules taken before the bay (BayRun::taken).
+std::vector<StepInBay> StepsOfBays(const BayRun& run);
+// A take's point in a bay that comes after `taken` takes from the pallets;
+// every other step's own. And the bay as built then, from bay 0's.
+int PointIndexAfter(const BayStep& step, int taken);
+Built BuiltAfter(Built bay0, int taken);
 
 // The bay as built at a move of bay `bay`, from bay 0's at the same step:
 // the earlier bays' modules are gone from the pallets. (LayoutScene::
@@ -141,6 +151,25 @@ struct CycleFigures {
 };
 CycleFigures CycleFiguresOf(const Plan& plan);
 
+// The changeover of a plan of several bays (run 206; layout/scorecard.md,
+// "The changeover"). A bay's interval runs from its tube_in's start to the
+// next bay's (the last bay's to when the next tube would start,
+// NextTubeStart of its bay_out). The steady interval of a count is the mean
+// of the intervals of its bays that follow a bay of the same count; the
+// changeover from count a to b is the interval of the first bay of b after
+// a bay of a, less b's steady interval (nothing when b has no steady bay).
+// span_s: from bay 0's tube_in to the end of bay `upto`'s bay_out (the
+// whole plan when upto < 0), over its modules.
+struct Changeover {
+  std::vector<int> modules;        // Each bay's count.
+  std::vector<double> interval_s;  // Each bay's.
+  std::map<int, double> steady_s;  // By count.
+  std::map<std::pair<int, int>, double> changeover_s;  // By (from, to).
+  double span_s = 0.0;
+  int span_modules = 0;
+};
+Changeover ChangeoverOf(const Layout& layout, const Plan& plan, int upto = -1);
+
 // ------------------------------------------------------------ early steps
 
 // R10: a step that touches neither the tube nor the bay (a take from a stock
@@ -158,6 +187,7 @@ struct BayClock {
   double tube_start = 0.0;  // Its tube_in's start (start - shift, at most 0).
   bool early = false;       // Steps that do not touch the bay may start early,
   double early_from = 0.0;  // from here.
+  int taken = 0;            // Modules taken from the pallets before the bay.
 };
 
 // The least distance from `moving` (posed in d) to the tube at `u` (0 .. 1)
@@ -181,23 +211,41 @@ Nearest AgainstTheTubeComingIn(const LayoutScene& scene, mjData* d,
 std::vector<std::string> BetweenBays(const LayoutScene& scene, const Plan& plan,
                                      const CheckReport& report, double tolerance_s,
                                      double tolerance_m);
+// The same for the bays of a run (a mixed run's, run 206).
+std::vector<std::string> BetweenBays(const LayoutScene& scene, const Plan& plan,
+                                     const BayRun& run, double tolerance_s,
+                                     double tolerance_m);
 
 // ------------------------------------------------------------ planning
 
-// Plans one bay of the layout (layout/layout_plan.cc's planner, without the
+// Plans one bay of `layout` (layout/layout_plan.cc's planner, without the
 // verifier) with the checker's report and where the bay lies on the joint
 // clock (BayClock).
-using PlanOneBayFn =
-    std::function<PlanResult(int bay, const CheckReport& report, const BayClock& clock)>;
+using PlanOneBayFn = std::function<PlanResult(int bay, const Layout& layout,
+                                              const CheckReport& report, const BayClock& clock)>;
+PlanResult PlanOneBay(const Layout& layout, const ModelPaths& paths, const std::string& sha,
+                      const PlanOptions& options, int bay, const CheckReport& report,
+                      const BayClock& clock);
 
-// Checks the layout once, plans options.bays bays one after another with
-// `plan_bay`, each knowing where it starts (the end of the bay before's
-// bay_out, ArmShift), and joins them. Rows'
-// steps are numbered in the joint plan and a bay's faults are named with
-// it; the first bay that is not complete ends planning, and its plan is
-// returned. Neither the wall time nor the verifier is this function's.
-PlanResult PlanBays(const Layout& layout, const ModelPaths& paths,
-                    const PlanOptions& options, const PlanOneBayFn& plan_bay);
+// Checks the layout (and the twin, if a bay is of its count) once, plans
+// options.bays bays (or one of each count of options.bay_modules: a bay of
+// the layout's count the layout's, of another the twin's) one after another
+// with `plan_bay`, each knowing where it starts (the end of the bay
+// before's bay_out, ArmShift), and joins them. Rows' steps are numbered in
+// the joint plan and a bay's faults are named with it; the first bay that
+// is not complete ends planning, and its plan is returned. `reports` gets
+// the checker's reports, the layout's and then the twin's when checked;
+// those it holds on entry are taken as the checker's (a test's).
+// Neither the wall time nor the verifier is this function's.
+PlanResult PlanBays(const Layout& layout, const Layout* twin, const ModelPaths& paths,
+                    const PlanOptions& options, const PlanOneBayFn& plan_bay,
+                    std::vector<CheckReport>* reports);
+
+// PlanLayout and PlanMixed of several bays: PlanBays with layout/
+// layout_plan.cc's planner, then the verifier with the checker's reports.
+PlanResult PlanRun(const Layout& layout, const Layout* twin, const ModelPaths& paths,
+                   const std::string& layout_sha256, const std::string& twin_sha256,
+                   const PlanOptions& options);
 
 }  // namespace cell::layout
 

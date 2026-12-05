@@ -328,7 +328,7 @@ def measure_table(card):
         # The mix of 8 and 9 module bays (layout/scorecard.md, "The mix").
         rows.append(["mix" if m.get("rank") == "beside" else m.get("rank", ""), m["name"],
                      "%.2f" % m["value"] if m.get("value") is not None else "none",
-                     "s per module", m.get("better", ""), m.get("known", ""), m.get("basis", "")])
+                     "s" if m["name"].startswith("changeover_s") else "s per module", m.get("better", ""), m.get("known", ""), m.get("basis", "")])
     return table(["Rank", "Measure", "Value", "Unit", "Better", "How known", "Basis"], rows)
 
 

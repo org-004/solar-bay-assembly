@@ -27,6 +27,9 @@ The chosen version is v35, "The rover cell, version 8 with each module taken ahe
 | mix | s_per_module_m8 | 52.47 | s per module | lower | planned | cycle_s at 8 / 8, rover_cell_v8_ta_m8's committed plan |
 | mix | s_per_module_worse | 52.47 | s per module | lower | planned | the larger of the two types' seconds a module: 8 modules |
 | mix | s_per_module_bound | 24.24 | s per module | lower | counted | (bound at 8 + bound at 9) / 17, each cycle_bound's bound_s of rover_cell/bound/<layout>.json: 196.70 and 215.36 s |
+| mix | changeover_s_9to8 | 0.13 | s | lower | planned | the interval (tube_in to the next tube_in) of the first bay of 8 after one of 9 less the mean interval of the bays of 8 after one of 8 in rover_cell_v8_ta_mix (bays 9,9,9,8,8,8,9): 415.93 - 415.80 s |
+| mix | changeover_s_8to9 | -4.05 | s | lower | planned | the interval (tube_in to the next tube_in) of the first bay of 9 after one of 8 less the mean interval of the bays of 9 after one of 9 in rover_cell_v8_ta_mix (bays 9,9,9,8,8,8,9): 451.20 - 455.25 s |
+| mix | s_per_module_six | 51.29 | s per module | lower | planned | three bays of 9 then three of 8 in one run, bay 0's tube_in to bay 5's bay_out end over 51 modules in rover_cell_v8_ta_mix (bays 9,9,9,8,8,8,9): 2616.04 s |
 
 | Gate | Figure | Limit | Result |
 |---|---|---|---|
@@ -87,6 +90,9 @@ A filled circle is a cycle time that is planned, a square one that is measured, 
 | mix | s_per_module_m8 | 52.47 | s per module | lower | planned | cycle_s at 8 / 8, rover_cell_v8_ta_m8's committed plan |
 | mix | s_per_module_worse | 52.47 | s per module | lower | planned | the larger of the two types' seconds a module: 8 modules |
 | mix | s_per_module_bound | 24.24 | s per module | lower | counted | (bound at 8 + bound at 9) / 17, each cycle_bound's bound_s of rover_cell/bound/<layout>.json: 196.70 and 215.36 s |
+| mix | changeover_s_9to8 | 0.13 | s | lower | planned | the interval (tube_in to the next tube_in) of the first bay of 8 after one of 9 less the mean interval of the bays of 8 after one of 8 in rover_cell_v8_ta_mix (bays 9,9,9,8,8,8,9): 415.93 - 415.80 s |
+| mix | changeover_s_8to9 | -4.05 | s | lower | planned | the interval (tube_in to the next tube_in) of the first bay of 9 after one of 8 less the mean interval of the bays of 9 after one of 9 in rover_cell_v8_ta_mix (bays 9,9,9,8,8,8,9): 451.20 - 455.25 s |
+| mix | s_per_module_six | 51.29 | s per module | lower | planned | three bays of 9 then three of 8 in one run, bay 0's tube_in to bay 5's bay_out end over 51 modules in rover_cell_v8_ta_mix (bays 9,9,9,8,8,8,9): 2616.04 s |
 
 | Gate | Figure | Limit | Result |
 |---|---|---|---|

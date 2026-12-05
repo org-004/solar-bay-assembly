@@ -136,6 +136,56 @@ std::optional<Mix> ComputeMix(const Scorecard& card, int bay_modules, std::strin
                    Fixed(*mix.bound_s_m9, 2) + " s"
                  : "a bound file of one of the two layouts is missing"),
   };
+  // The changeover (run 206; layout/scorecard.md, "The changeover"): from the
+  // committed mixed run mixed/<name>_mix of this layout and its twin, when there is one.
+  const std::string run_path = Dir("PLAN_DIR", "rover_cell/plans") + "/mixed/" + card.layout + "_mix.json";
+  if (!Exists(run_path)) return mix;
+  const std::optional<Plan> run = PlanFromJson(ReadFile(run_path), error);
+  const std::optional<Layout> own =
+      run ? LoadLayout(Dir("LAYOUT_DIR", "rover_cell/layouts") + "/" + card.layout + ".json", error)
+          : std::nullopt;
+  if (!run || !own) {
+    *error = run_path + ": " + *error;
+    return std::nullopt;
+  }
+  if (run->layout_sha256 != card.layout_sha256 || run->twin != mix.layout_m8 ||
+      run->twin_sha256 != mix.layout_m8_sha256) {
+    *error = run_path + " is a run of other files than " + card.layout + " and " + mix.layout_m8 +
+             ": plan it again";
+    return std::nullopt;
+  }
+  mix.plan_mix_sha256 = Sha256OfFile(run_path);
+  std::string counts;
+  for (int m : run->bay_modules) counts += (counts.empty() ? "" : ",") + std::to_string(m);
+  const Changeover c = ChangeoverOf(*own, *run, 5);
+  auto change = [&](int from, int to) -> std::optional<double> {
+    auto it = c.changeover_s.find({from, to});
+    if (it == c.changeover_s.end()) return std::nullopt;
+    return it->second;
+  };
+  const std::string of = " in " + card.layout + "_mix (bays " + counts + "): ";
+  for (const auto& [from, to] : {std::pair{9, 8}, std::pair{8, 9}}) {
+    const std::optional<double> v = change(from, to);
+    const std::string name = "changeover_s_" + std::to_string(from) + "to" + std::to_string(to);
+    mix.measures.push_back(Make(
+        name, "beside", v, v ? "planned" : "none",
+        v ? "the interval (tube_in to the next tube_in) of the first bay of " +
+                std::to_string(to) + " after one of " + std::to_string(from) +
+                " less the mean interval of the bays of " + std::to_string(to) + " after one of " +
+                std::to_string(to) + of + Fixed(*v + c.steady_s.at(to), 2) + " - " +
+                Fixed(c.steady_s.at(to), 2) + " s"
+          : "the run has no bay of " + std::to_string(to) + " after one of " +
+                std::to_string(from) + " and one after one of " + std::to_string(to)));
+  }
+  const bool six = run->bay_modules.size() >= 6 &&
+                   std::vector<int>(run->bay_modules.begin(), run->bay_modules.begin() + 6) ==
+                       std::vector<int>{9, 9, 9, 8, 8, 8};
+  mix.measures.push_back(Make(
+      "s_per_module_six", "beside",
+      six ? std::optional<double>(c.span_s / c.span_modules) : std::nullopt, six ? "planned" : "none",
+      six ? "three bays of 9 then three of 8 in one run, bay 0's tube_in to bay 5's bay_out end "
+            "over 51 modules" + of + Fixed(c.span_s, 2) + " s"
+          : "the run does not begin with three bays of 9 and three of 8"));
   return mix;
 }
 

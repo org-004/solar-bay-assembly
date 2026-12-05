@@ -17,7 +17,10 @@
 // --summary prints `key: value` lines instead, with each bay's events and
 // the cycle's figures (CycleFiguresOf). --bays N plans N bays back to back
 // (default 3; 1 gives the plan of one bay as before; a part of the bay,
-// --first-step, is always one bay). --no-early-steps keeps every step of a
+// --first-step, is always one bay). --bays 9,9,9,8,8,8,9 plans one bay of
+// each count in turn, a mixed run (run 206): a bay of another count than
+// the layout's is its twin's, <name>_m<count> (one cell); --summary then
+// also prints each bay's interval and the changeover (ChangeoverOf). --no-early-steps keeps every step of a
 // later bay after its clamp (without R10, layout/layout_bays.h, TouchesTheBay).
 // --out PATH writes the plan as JSON
 // (PlanToJson). --budgets sets the RRT iteration budgets (default
@@ -100,7 +103,7 @@ std::string Num(double v, int digits = 2) {
 
 int Usage() {
   std::fprintf(stderr,
-               "usage: plan_layout <name> [--bays N] [--no-early-steps] [--summary] [--out PATH] "
+               "usage: plan_layout <name> [--bays N|M1,M2,...] [--no-early-steps] [--summary] [--out PATH] "
                "[--threads N] [--first-step A --last-step B] [--pretty] "
                "[--budgets A,B,C] [--seed N] [--why STEP|all-failed]... "
                "| plan_layout <name> --margins [--pretty]\n");
@@ -409,11 +412,21 @@ int main(int argc, char** argv) {
     } else if (a == "--no-early-steps") {
       options.early_steps = false;
     } else if (a == "--bays") {
+      // N, or each bay's count of modules in turn (a mixed run, run 206).
       if (!value(&v)) return Usage();
-      char* end = nullptr;
-      const long bays = std::strtol(v.c_str(), &end, 10);
-      if (end == v.c_str() || *end != '\0' || bays < 1 || bays > 100) return Usage();
-      options.bays = static_cast<int>(bays);
+      std::vector<long> counts;
+      for (const char* at = v.c_str();; ++at) {
+        char* end = nullptr;
+        counts.push_back(std::strtol(at, &end, 10));
+        if (end == at || counts.back() < 1 || counts.back() > 100) return Usage();
+        at = end;
+        if (*at == '\0') break;
+        if (*at != ',') return Usage();
+      }
+      if (counts.size() > 100) return Usage();
+      options.bays = static_cast<int>(counts.size() > 1 ? counts.size() : counts.front());
+      options.bay_modules.clear();
+      if (counts.size() > 1) options.bay_modules.assign(counts.begin(), counts.end());
     } else if (a == "--first-step") {
       if (!value(&v)) return Usage();
       options.first_step = std::atoi(v.c_str());
@@ -483,7 +496,23 @@ int main(int argc, char** argv) {
     }
     return 0;
   }
-  const PlanResult r = PlanLayout(*layout, paths, sha, options);
+  // A mixed run: the bays of another count are the twin's, <name>_m<count>.
+  std::optional<Layout> twin;
+  std::string twin_sha;
+  for (int m : options.bay_modules) {
+    if (m == BayModules(*layout) || twin) continue;
+    const std::string twin_path = LayoutDir() + "/" + name + "_m" + std::to_string(m) + ".json";
+    twin = LoadLayout(twin_path, &error);
+    if (!twin) {
+      std::fprintf(stderr, "plan_layout: a bay of %d modules needs %s: %s\n", m,
+                   twin_path.c_str(), error.c_str());
+      return 2;
+    }
+    twin_sha = Sha256OfFile(twin_path);
+  }
+  if (!twin) options.bay_modules.clear();  // Every bay is the layout's: N bays.
+  const PlanResult r = twin ? PlanMixed(*layout, *twin, paths, sha, twin_sha, options)
+                            : PlanLayout(*layout, paths, sha, options);
   const Plan& plan = r.plan;
 
   if (!out.empty()) {
@@ -563,6 +592,16 @@ int main(int argc, char** argv) {
       }
       std::printf("bay_%d_out_bay_%d_in_overlap_s: %s\n", b, b + 1,
                   Num(std::max(0.0, out - in)).c_str());
+    }
+    // Each bay's interval and the changeover (run 206, ChangeoverOf).
+    const Changeover change = ChangeoverOf(*layout, plan);
+    for (size_t b = 0; plan.bays > 1 && b < change.interval_s.size(); ++b) {
+      std::printf("bay_%zu_modules: %d\nbay_%zu_interval_s: %s\n", b, change.modules[b], b,
+                  Num(change.interval_s[b]).c_str());
+    }
+    for (const auto& [m, v] : change.steady_s) std::printf("steady_s_m%d: %s\n", m, Num(v).c_str());
+    for (const auto& [k, v] : change.changeover_s) {
+      std::printf("changeover_s_%dto%d: %s\n", k.first, k.second, Num(v).c_str());
     }
     const CycleFigures cycle = CycleFiguresOf(plan);
     std::printf("one_bay_s: %s\n", Num(cycle.one_bay_s).c_str());

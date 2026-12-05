@@ -141,10 +141,13 @@ StagePlace StagePlaceAt(const Layout& layout, const std::vector<BayEvent>& event
 
 // The phases of bay `bay` of a staged plan (above), with the model's
 // figures of `report` (one bay's checker report); `times` are the steps'
-// times by their number in the plan, `bay_end` the end of the bay.
+// times by their number in the plan, `bay_end` the end of the bay; a step
+// of the bay is numbered by `stride` (layout/layout_plan.h, BayRun), 0: the
+// report's steps.
 std::vector<PhaseTime> StagedPhases(const Layout& layout, const CheckReport& report, int bay,
                                     const std::map<int, StepTime>& times,
-                                    const std::vector<BayEvent>& events, double bay_end);
+                                    const std::vector<BayEvent>& events, double bay_end,
+                                    int stride = 0);
 
 // Cuts every wait of the rows that overlaps a transfer into the piece
 // before it, the piece during it (whose reason names the transfer) and the
@@ -161,6 +164,9 @@ void WaitsThroughTransfers(const Layout& layout, const std::vector<BayEvent>& ev
 // a transfer event, which is a fault there.
 std::vector<std::string> StagedFaults(const LayoutScene& scene, const CheckReport& report,
                                       const Plan& plan, const VerifyOptions& options);
+// The same for the bays of a run, each with its layout and report.
+std::vector<std::string> StagedFaults(const LayoutScene& scene, const BayRun& run,
+                                      const Plan& plan, const VerifyOptions& options);
 
 // VerifyPlan with the checker's report of the layout already made
 // (CheckLayout(layout, paths)): for tests that verify many copies of one
@@ -168,6 +174,14 @@ std::vector<std::string> StagedFaults(const LayoutScene& scene, const CheckRepor
 VerifyReport VerifyPlanWithReport(const Layout& layout, const ModelPaths& paths,
                                   const Plan& plan, const std::string& layout_sha256,
                                   const CheckReport& report,
+                                  const VerifyOptions& options = {});
+// The same for any plan, a mixed run's too (Plan::bay_modules, run 206):
+// `twin`, its file's sha256 and its report for the bays of the twin's count.
+VerifyReport VerifyRunWithReports(const Layout& layout, const Layout* twin,
+                                  const ModelPaths& paths, const Plan& plan,
+                                  const std::string& layout_sha256,
+                                  const std::string& twin_sha256, const CheckReport& report,
+                                  const CheckReport* twin_report,
                                   const VerifyOptions& options = {});
 
 }  // namespace cell::layout

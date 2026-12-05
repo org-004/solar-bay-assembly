@@ -1,7 +1,7 @@
 // The replay half of layout/layout_plan.h: how an arm moves on a segment, the
-// player that says where everything is at an instant, the distances at an
-// instant and the verifier of a whole plan. The plan as a file is
-// layout/layout_plan_file.cc's.
+// player that says where everything is at an instant and the verifier of a
+// whole plan, a mixed run's too (run 206). The distances at an instant are
+// layout/layout_measure.cc's, the plan as a file layout/layout_plan_file.cc's.
 
 #include "layout/layout_plan.h"
 
@@ -18,6 +18,7 @@
 
 #include "layout/layout_bays.h"
 #include "layout/layout_least.h"
+#include "layout/layout_measure.h"
 #include "layout/layout_plan_stages.h"
 #include "layout/layout_rover.h"
 #include "arm/path_timing.h"
@@ -199,10 +200,12 @@ struct PlanPlayer::Cache {
   struct Part {
     double t = 0.0;
     int index = 0, bay = 0;
+    int pallets = 0;  // A take's set of pallets: one more at each exchange (BayRun::taken).
   };
   std::vector<Part> rail_set, module_set, module_take, magazines;
   // Each bay's tube_in and bay_out.
   std::vector<const BayEvent*> tube_in, bay_out;
+  std::vector<int> pallets;  // Each bay's set of pallets.
   int takes = 0;
   double duration = 0.0;
 };
@@ -225,7 +228,10 @@ Config ConfigOn(const Segment& segment, const ArmMotion& motion,
 
 PlanPlayer::PlanPlayer(const LayoutScene& scene, const CheckReport& report,
                        const Plan& plan)
-    : scene_(scene), report_(report), plan_(plan) {
+    : PlanPlayer(scene, SameBays(scene.layout(), report, plan.bays), plan) {}
+
+PlanPlayer::PlanPlayer(const LayoutScene& scene, const BayRun& run, const Plan& plan)
+    : scene_(scene), plan_(plan) {
   auto cache = std::make_shared<Cache>();
   for (int i = 0; i < scene.ArmCount(); ++i) {
     motions_.push_back(MotionOf(scene, i, plan.figures));
@@ -235,7 +241,10 @@ PlanPlayer::PlanPlayer(const LayoutScene& scene, const CheckReport& report,
     }
     cache->plan_arm.push_back(found);
   }
-  cache->all = StepsOfBays(report, std::max(1, plan.bays));
+  cache->all = StepsOfBays(run);
+  for (int b = 0; b < run.Bays(); ++b) {
+    cache->pallets.push_back(b == 0 ? 0 : cache->pallets.back() + (run.taken[b] == 0 ? 1 : 0));
+  }
   for (const StepInBay& s : cache->all) cache->steps[s.step.number] = &s;
   cache->trajectories.resize(plan.arms.size());
   for (size_t k = 0; k < plan.arms.size(); ++k) {
@@ -253,7 +262,8 @@ PlanPlayer::PlanPlayer(const LayoutScene& scene, const CheckReport& report,
       auto it = cache->steps.find(seg.step);
       if (it == cache->steps.end()) continue;
       const BayStep& s = it->second->step;
-      const Cache::Part part{seg.t1, s.index, it->second->bay};
+      const int bay = it->second->bay;
+      const Cache::Part part{seg.t1, s.index, bay, cache->pallets.at(static_cast<size_t>(bay))};
       if (s.kind == "rail_set") cache->rail_set.push_back(part);
       if (s.kind == "module_set") cache->module_set.push_back(part);
       if (s.kind == "module_take") cache->module_take.push_back(part);
@@ -315,8 +325,10 @@ WorldAt PlanPlayer::At(double t) const {
   for (const Cache::Part& p : c.module_set) {
     if (t >= p.t && p.bay == w.bay) w.modules.push_back(p.index);
   }
+  int pallets = 0;  // The takes of the last set of pallets a take has begun.
+  for (const Cache::Part& p : c.module_take) pallets = t >= p.t ? std::max(pallets, p.pallets) : pallets;
   for (const Cache::Part& p : c.module_take) {
-    if (t >= p.t) w.pallet_taken.push_back(p.index);
+    if (t >= p.t && p.pallets == pallets) w.pallet_taken.push_back(p.index);
   }
   for (const Cache::Part& p : c.magazines) w.magazines_taken += t >= p.t && p.bay == w.bay;
   std::sort(w.rails.begin(), w.rails.end());
@@ -372,209 +384,6 @@ Built PlanPlayer::BuiltAt(const WorldAt& w) const {
   return b;
 }
 
-// -------------------------------------------------------------- distances
-
-namespace {
-
-// Measures the cell at instants, keeping the moving sets and the obstacle
-// lists while nothing they depend on changes.
-// R21 (run 029): the wait segs[g] stands at the pose of the work just
-// before it and just after it, between two work steps at one pose (the
-// locate, pin and swage of one hole): it is part of that work.
-bool WaitAtItsWork(const std::vector<Segment>& segs, int g) {
-  auto same = [](const Config& a, const Config& b) {
-    double d = 0.0;
-    for (size_t j = 0; j < a.size(); ++j) d = std::max(d, std::abs(a[j] - b[j]));
-    return d <= 1e-6;
-  };
-  const int n = static_cast<int>(segs.size());
-  if (g < 0 || g >= n || segs[g].kind != "wait" || segs[g].path.empty()) return false;
-  int before = g - 1;
-  while (before >= 0 && segs[before].kind == "wait") --before;
-  int after = g + 1;
-  while (after < n && segs[after].kind == "wait") ++after;
-  return before >= 0 && after < n && segs[before].kind == "work" &&
-         segs[after].kind == "work" && !segs[before].path.empty() &&
-         !segs[after].path.empty() && same(segs[before].path.back(), segs[g].path.front()) &&
-         same(segs[after].path.front(), segs[g].path.back());
-}
-
-class Measurer {
- public:
-  Measurer(const LayoutScene& scene, const PlanPlayer& player)
-      : scene_(scene), player_(player), arms_(scene.ArmCount()) {
-    const LayoutHandles& H = scene.handles();
-    way_geoms_.insert(H.tube_geoms.begin(), H.tube_geoms.end());
-    for (const auto& r : H.rail_geoms) way_geoms_.insert(r.begin(), r.end());
-    for (const auto& m : H.module_geoms) way_geoms_.insert(m.begin(), m.end());
-  }
-
-  std::vector<Closest> Measure(const WorldAt& w, mjData* d, std::int64_t* queries,
-                               const std::function<void(mjData*)>& adjust = {}) {
-    player_.SetPoses(w, d);
-    mj_kinematics(&scene_.model(), d);
-    if (adjust) adjust(d);
-    const int n = scene_.ArmCount();
-    std::vector<Closest> out;
-    const Built built = player_.BuiltAt(w);
-    const bool way = w.event == "tube_in" || w.event == "bay_out" || w.event == "transfer";
-    // Along a way an arm at its wait pose is the checker's ways rows' to
-    // hold, and the tube and the bay are left out; an arm that is not (an
-    // early step, R10) is measured against them where they are on the way.
-    bool along = false;
-    for (int i = 0; i < n; ++i) {
-      const ArmAt& a = w.arms[i];
-      ArmCache& c = arms_[i];
-      const SceneArm& sa = scene_.arm(i);
-      bool at_wait = a.kind == "wait" && std::abs(a.config[6] - sa.wait_track) <= 1e-6;
-      for (int j = 0; j < 6; ++j) at_wait = at_wait && std::abs(a.config[j] - sa.wait[j]) <= 1e-6;
-      const bool against = way && !at_wait;
-      along = along || against;
-      std::string key = std::to_string(a.segment) + "|" + a.tool + "|" + a.held + "|" +
-                        std::to_string(a.step) + "|" + a.kind + "|" + std::to_string(built.rails.size()) +
-                        "|" + std::to_string(built.modules.size()) + "|" +
-                        std::to_string(built.on_pallets) + "|" + (way ? "w" : "") + (against ? "a" : "");
-      ObstacleOptions options;
-      options.other_arms = false;
-      for (int k = 0; k < n; ++k) {
-        if (k == i) continue;
-        options.tools[k] = w.arms[k].tool;
-        key += "|" + w.arms[k].tool;
-      }
-      if (key != c.key) {
-        c.key = key;
-        c.moving = scene_.Moving(i, a.tool, a.held);
-        c.obstacles = scene_.Obstacles(i, a.tool, built, PairsOf(i, a), options);
-        if (way && !against) {
-          std::erase_if(c.obstacles, [&](const Obstacle& o) { return way_geoms_.count(o.geom) > 0; });
-        }
-        c.zone = SplitZone(&c.obstacles);  // C16: zone pairs on their own.
-        c.plain = c.obstacles;
-        for (Obstacle& o : c.plain) o.near = 0;
-        c.as_obstacle.clear();
-        for (const MovingGeom& g : c.moving) c.as_obstacle.push_back({g.geom, 0u, 0u});
-        c.q.Clear();  // Kept from instant to instant until here (run 186).
-        between_.Clear();
-      }
-    }
-    // The tube and the bay at their stage's place, and on their way.
-    const Eigen::Vector3d shift =
-        w.stage_offset + (along ? w.way_offset : Eigen::Vector3d::Zero().eval());
-    if (shift != Eigen::Vector3d::Zero()) {
-      for (int g : way_geoms_) {
-        for (int k = 0; k < 3; ++k) d->geom_xpos[3 * g + k] += shift[k];
-      }
-    }
-    // The rover where it is (run 107): with the tube at every stage, on
-    // the ways and driving back between bays.
-    if (w.rover_offset != Eigen::Vector3d::Zero()) {
-      for (int g : scene_.handles().holder_geoms) {
-        for (int k = 0; k < 3; ++k) d->geom_xpos[3 * g + k] += w.rover_offset[k];
-      }
-    }
-    for (int i = 0; i < n; ++i) {
-      ArmCache& c = arms_[i];
-      Nearest nearest = c.q.Least(0, scene_, d, c.moving, c.obstacles);
-      ++*queries;
-      if (nearest.near) {
-        out.push_back(ClosestOf(nearest, w, i, -1, true));
-        nearest = c.q.Least(1, scene_, d, c.moving, c.plain);
-        ++*queries;
-      }
-      out.push_back(ClosestOf(nearest, w, i, -1, false));
-      if (!c.zone.empty()) {  // C16: the zone's pairs on their own.
-        out.push_back(ClosestOf(c.q.Least(2, scene_, d, c.moving, c.zone), w, i, -1, false, true));
-        ++*queries;
-      }
-    }
-    for (int i = 0; i < n; ++i) {
-      for (int k = i + 1; k < n; ++k) {
-        const Nearest nearest =
-            between_.Least(i * n + k, scene_, d, arms_[i].moving, arms_[k].as_obstacle);
-        ++*queries;
-        out.push_back(ClosestOf(nearest, w, i, k, false));
-      }
-    }
-    return out;
-  }
-
- private:
-  struct ArmCache {
-    std::string key = "none";
-    std::vector<MovingGeom> moving;
-    std::vector<Obstacle> obstacles, plain, as_obstacle, zone;
-    LeastQueries q;  // LeastDistance of moving against obstacles, plain, zone.
-  };
-
-  Closest ClosestOf(const Nearest& nearest, const WorldAt& w, int arm, int other,
-                    bool by_design, bool zone = false) const {
-    Closest c;
-    c.zone = zone;
-    c.distance = nearest.distance;
-    c.t = w.t;
-    c.step = w.arms[arm].step;
-    c.arm = scene_.arm(arm).use->name;
-    c.a = scene_.GeomName(nearest.moving);
-    c.b = scene_.GeomName(nearest.obstacle);
-    if (other >= 0) c.other_arm = scene_.arm(other).use->name;
-    c.by_design = by_design;
-    return c;
-  }
-
-  bool WaitAtWork(int i, int g) const {
-    const std::string name = scene_.arm(i).use->name;
-    for (const ArmPlan& a : player_.plan().arms) {
-      if (a.name == name) return WaitAtItsWork(a.segments, g);
-    }
-    return false;
-  }
-
-  // The pairs near by design of arm i as it stands in a (a wait at its work,
-  // WaitAtWork, has the work's).
-  DesignPairs PairsOf(int i, const ArmAt& a) {
-    DesignPairs pairs;
-    const bool at_work = a.kind == "wait" && WaitAtWork(i, a.segment);
-    if (a.kind != "approach" && a.kind != "retreat" && a.kind != "work" && !at_work) {
-      return pairs;
-    }
-    // A later bay's step is bay 0's, but for a take at its own pallet point
-    // (layout/layout_bays.h): a take's pairs are the pallet's only.
-    const BayStep* step = player_.Step(a.step);
-    if (step == nullptr) return pairs;
-    const BayStep& s = *step;
-    if (s.index < 0) return pairs;
-    auto pit = points_.find(s.kind);
-    if (pit == points_.end()) {
-      pit = points_.emplace(s.kind, WorkPoints(scene_.layout(), s.kind)).first;
-    }
-    if (s.index >= static_cast<int>(pit->second.size())) return pairs;
-    const WorkPoint& p = pit->second[s.index];
-    if (a.kind == "approach") return scene_.AtWorkPoint(p, Leg::kApproach).pairs;
-    if (a.kind == "retreat") return scene_.AtWorkPoint(p, Leg::kRetreat).pairs;
-    for (Leg leg : {Leg::kWork, Leg::kApproach, Leg::kRetreat}) {
-      MergePairs(&pairs, scene_.AtWorkPoint(p, leg).pairs);
-    }
-    return pairs;
-  }
-
-  const LayoutScene& scene_;
-  const PlanPlayer& player_;
-  std::vector<ArmCache> arms_;
-  LeastQueries between_;  // Arm i's moving geoms against arm k's, at i * n + k.
-  std::map<std::string, std::vector<WorkPoint>> points_;
-  std::set<int> way_geoms_;
-};
-
-}  // namespace
-
-std::vector<Closest> InstantDistances(const LayoutScene& scene, const CheckReport& /*report*/,
-                                      const PlanPlayer& player, const WorldAt& w, mjData* d,
-                                      const std::function<void(mjData*)>& adjust) {
-  Measurer m(scene, player);
-  std::int64_t queries = 0;
-  return m.Measure(w, d, &queries, adjust);
-}
-
 // ----------------------------------------------------------------- verify
 
 namespace {
@@ -622,18 +431,23 @@ struct PoseRef {
   bool set = false;
 };
 
+using Scenes = std::vector<std::unique_ptr<LayoutScene>>;  // A layout's, by stage.
+
 class Verifier {
  public:
-  Verifier(const Layout& layout, const Plan& plan, const CheckReport& report,
-           const std::vector<std::unique_ptr<LayoutScene>>& scenes, const PlanPlayer& player,
+  // `scenes`: each bay's stage scenes (its layout's, run 206).
+  Verifier(const Layout& layout, const Plan& plan, const BayRun& run,
+           const std::vector<const Scenes*>& scenes, const PlanPlayer& player,
            const VerifyOptions& options, VerifyReport* r)
-      : L_(layout), plan_(plan), report_(report), scenes_(scenes), scene_(*scenes.front()),
+      : L_(layout), plan_(plan), run_(run), scenes_(scenes), scene_(*scenes.front()->front()),
         player_(player), o_(options), r_(r),
         f_(plan.figures), data_(scene_.MakeData()),
-        n_(static_cast<int>(report.steps.size())), bays_(std::max(1, plan.bays)),
-        all_(StepsOfBays(report, bays_)), events_(bays_) {
+        n_(run.stride), bays_(std::max(1, plan.bays)),
+        all_(StepsOfBays(run)), events_(bays_) {
     for (const StepInBay& s : all_) steps_[s.step.number] = &s.step;
-    for (const SolvedPoint& p : report.points) points_[{p.kind, p.index}] = &p;
+    for (const CheckReport* report : run.reports) {
+      for (const SolvedPoint& p : report->points) points_[{report, p.kind, p.index}] = &p;
+    }
     for (const BayEvent& e : plan.events) {
       if (e.bay >= 0 && e.bay < bays_) {
         events_[e.bay][e.kind] = &e;
@@ -660,11 +474,11 @@ class Verifier {
     for (int i = 0; i < scene_.ArmCount(); ++i) CheckArm(i);
     StepsAndPhases();
     for (int b = 0; b < bays_; ++b) Order(b);
-    for (const std::string& f : BetweenBays(scene_, plan_, report_, o_.time_tolerance_s,
+    for (const std::string& f : BetweenBays(scene_, plan_, run_, o_.time_tolerance_s,
                                             o_.tolerance_m)) {
       Fault(f);
     }
-    for (const std::string& f : StagedFaults(scene_, report_, plan_, o_)) Fault(f);
+    for (const std::string& f : StagedFaults(scene_, run_, plan_, o_)) Fault(f);
   }
 
   double bay_end() const { return bay_end_; }
@@ -674,8 +488,10 @@ class Verifier {
     auto it = steps_.find(number);
     return it == steps_.end() ? nullptr : it->second;
   }
+  // The bay of step `number` of the plan, within the run.
+  int BayOf(int number) const { return std::clamp(BayOfStep(number, n_), 0, run_.Bays() - 1); }
   const SolvedPoint* Point(const BayStep& s) const {
-    auto it = points_.find({s.kind, s.index});
+    auto it = points_.find({run_.reports[BayOf(s.number)], s.kind, s.index});
     return it == points_.end() ? nullptr : it->second;
   }
   std::string Arm(int i) const { return scene_.arm(i).use->name; }
@@ -795,7 +611,7 @@ class Verifier {
   }
   PoseRef ToolChangePose(int arm) const {
     PoseRef p;
-    for (const SolvedToolChange& tc : report_.tool_changes) {
+    for (const SolvedToolChange& tc : run_.reports.front()->tool_changes) {
       if (tc.arm == Arm(arm)) {
         p.what = "the tool-change pose";
         p.c = FromDeg(tc.deg, 0.0);
@@ -1013,12 +829,12 @@ class Verifier {
       }
     }
     // In the scene of the step's stage, as the planner.
-    const size_t k = Step(s.step) != nullptr ? StageIndexOf(L_, *Step(s.step)) : 0;
-    const LayoutScene& sc = *scenes_[k];
-    if (k > 0 && stage_data_.size() <= k) stage_data_.resize(scenes_.size());
-    if (k > 0 && !stage_data_[k]) stage_data_[k] = sc.MakeData();
+    const int bay = BayOf(s.step);
+    const size_t k = Step(s.step) != nullptr ? StageIndexOf(*run_.layouts[bay], *Step(s.step)) : 0;
+    const LayoutScene& sc = *(*scenes_[bay])[k];
+    if (&sc != &scene_ && !stage_data_[&sc]) stage_data_[&sc] = sc.MakeData();
     const MoveWorld world(sc, arm, s.tool, s.held, s.built, f_.clearance_m - o_.tolerance_m);
-    mjData* d = k > 0 ? stage_data_[k].get() : data_.get();
+    mjData* d = &sc != &scene_ ? stage_data_[&sc].get() : data_.get();
     // As the planner: the other arms stand at their wait poses, whatever
     // this data was used for before.
     sc.AllAtWait(d);
@@ -1360,7 +1176,8 @@ class Verifier {
           {"end", end - modules_end}};
       if (L_.staging) {
         want.clear();
-        for (const PhaseTime& p : StagedPhases(L_, report_, b, times_, plan_.events, end)) {
+        for (const PhaseTime& p : StagedPhases(*run_.layouts[b], *run_.reports[b], b, times_,
+                                               plan_.events, end, n_)) {
           want.emplace_back(p.name, p.planned_s);
         }
       }
@@ -1398,7 +1215,8 @@ class Verifier {
       }
     }
     std::map<std::pair<std::string, int>, int> number;  // (kind, index) to step.
-    for (const BayStep& s : report_.steps) {
+    const Layout& L = *run_.layouts[b];
+    for (const BayStep& s : run_.reports[b]->steps) {
       if (s.index >= 0) number[{s.kind, s.index}] = in_plan(s.number);
     }
     auto start_of = [&](int n) {
@@ -1416,7 +1234,7 @@ class Verifier {
     std::map<int, int> last_hole;  // Module to the step before in its holes.
     std::map<int, int> last_pin;   // Module to its last pin so far.
     bool first_take = true;
-    for (const BayStep& s : report_.steps) {
+    for (const BayStep& s : run_.reports[b]->steps) {
       const int n = in_plan(s.number);
       const double start = start_of(n);
       if (start < 0.0) continue;
@@ -1435,7 +1253,7 @@ class Verifier {
         before(end_of_work("module_set", m), Fmt("module %d's set has ended", m));
         // swage_after_pins (layout/layout.h): a swage after the module's last
         // pin, not after the swage before it.
-        const bool after_pins = L_.swage_after_pins && s.kind == "swage";
+        const bool after_pins = L.swage_after_pins && s.kind == "swage";
         auto it = after_pins ? last_pin.find(m) : last_hole.find(m);
         if (it != (after_pins ? last_pin.end() : last_hole.end())) {
           auto t = times_.find(it->second);
@@ -1449,12 +1267,12 @@ class Verifier {
       // modules_start (layout/layout.h, WorkOrder; layout/layout_plan_stages.h,
       // RailsBoltedBefore): a take, or with "take_ahead" a set, of module m
       // after the bolts of rails m and m+1.
-      for (int rail : RailsBoltedBefore(L_, s)) {
+      for (int rail : RailsBoltedBefore(L, s)) {
         auto it = number.find({"strap_bolt", rail});
         auto t = it == number.end() ? times_.end() : times_.find(it->second);
         if (t != times_.end()) before(t->second.end, Fmt("rail %d's strap bolt is driven", rail));
       }
-      if (s.kind == "module_take" && first_take && !L_.staging && FirstTakeAfterAllBolts(L_)) {
+      if (s.kind == "module_take" && first_take && !L.staging && FirstTakeAfterAllBolts(L)) {
         first_take = false;
         before(last_strap_end_[b], "the last strap bolt is driven");
       }
@@ -1467,20 +1285,20 @@ class Verifier {
 
   const Layout& L_;
   const Plan& plan_;
-  const CheckReport& report_;
-  const std::vector<std::unique_ptr<LayoutScene>>& scenes_;  // Each stage's.
-  const LayoutScene& scene_;                                  // The first's.
-  std::vector<DataPtr> stage_data_;                           // For the later stages'.
+  const BayRun& run_;
+  const std::vector<const Scenes*>& scenes_;  // Each bay's, each stage's.
+  const LayoutScene& scene_;                  // Bay 0's first.
+  std::map<const LayoutScene*, DataPtr> stage_data_;  // For the others.
   const PlanPlayer& player_;
   const VerifyOptions& o_;
   VerifyReport* r_;
   const PlanFigures& f_;
   DataPtr data_;
-  const int n_;      // Steps of one bay.
+  const int n_;      // The run's stride: the step numbers of one bay.
   const int bays_;
   const std::vector<StepInBay> all_;  // Every step of every bay.
   std::map<int, const BayStep*> steps_;
-  std::map<std::pair<std::string, int>, const SolvedPoint*> points_;
+  std::map<std::tuple<const CheckReport*, std::string, int>, const SolvedPoint*> points_;
   std::vector<std::map<std::string, const BayEvent*>> events_;  // By bay, by kind.
   std::map<int, StepTime> times_;
   std::map<int, double> own_start_;  // A step's start after a park before it.
@@ -1488,101 +1306,6 @@ class Verifier {
   // Each bay's end of its last strap bolt and of its last step of the modules.
   std::vector<double> last_strap_end_, last_modules_end_;
 };
-
-// R22 along the schedule, and the least distances and joint margins.
-void Schedule(const LayoutScene& scene, const CheckReport& report, const Plan& plan,
-              const VerifyOptions& o, double end, VerifyReport* r) {
-  const PlanPlayer player(scene, report, plan);
-  Measurer measurer(scene, player);
-  DataPtr data = scene.MakeData();
-  const double sample = o.sample_s > 0.0                ? o.sample_s
-                        : plan.figures.sample_s > 0.0 ? plan.figures.sample_s
-                                                      : 0.05;
-  const double clearance = plan.figures.clearance_m;
-  const double work_clearance = clearance - ZoneRelief(scene.layout().margins);  // C16
-  std::map<std::string, Closest> least, least_zone, arm_pairs;
-  std::map<std::string, std::pair<int, int>> faults;  // Key to (shown, more).
-  std::map<std::pair<int, int>, VerifyReport::JointMargin> margins;
-  const long n = static_cast<long>(std::floor(end / sample + 1e-9));
-  std::vector<double> times;
-  for (long k = 0; k <= n; ++k) times.push_back(k * sample);
-  if (times.empty() || times.back() < end - 1e-9) times.push_back(end);
-  for (double t : times) {
-    if (t < o.from_s - 1e-9 || (o.to_s >= 0.0 && t > o.to_s + 1e-9)) continue;
-    const WorldAt w = player.At(t);
-    for (int i = 0; i < scene.ArmCount(); ++i) {
-      const SceneArm& a = scene.arm(i);
-      for (int j = 0; j < 6; ++j) {
-        const double q = w.arms[i].config[j];
-        const double m = std::min(q - a.dlo[j], a.dhi[j] - q) * 180.0 / kPi;
-        auto it = margins.find({i, j});
-        if (it == margins.end() || m < it->second.margin_deg) {
-          margins[{i, j}] = {m, a.use->name, a.cat->joint_names[j], w.arms[i].step, t};
-        }
-      }
-    }
-    const std::vector<Closest> measured = measurer.Measure(w, data.get(), &r->queries);
-    if (o.on_sample) o.on_sample(t, measured);
-    for (const Closest& c : measured) {
-      const double limit = c.by_design ? 0.0 : c.zone ? work_clearance : clearance;
-      const bool bad = c.distance < limit - o.tolerance_m;
-      if (bad) {
-        const std::string key = c.other_arm.empty() ? c.arm : c.arm + "|" + c.other_arm;
-        auto& [shown, more] = faults[key];
-        if (shown < 3) {
-          ++shown;
-          r->faults.push_back(Fmt(
-              "at %.2f s (step %d) arm %s%s%s: %s to %s at %.4f m%s, below %.4f m", c.t, c.step,
-              c.arm.c_str(), c.other_arm.empty() ? "" : " and arm ",
-              c.other_arm.c_str(), c.a.c_str(), c.b.c_str(), c.distance,
-              c.by_design ? " (near by design, but into each other)" : c.zone ? " (in a zone)" : "",
-              limit));
-        } else {
-          ++more;
-        }
-      }
-      if (c.by_design) continue;
-      const std::string key = c.a + "|" + c.b;
-      std::map<std::string, Closest>& in = c.zone ? least_zone : least;
-      auto it = in.find(key);
-      if (it == in.end() || c.distance < it->second.distance) in[key] = c;
-      if (!c.other_arm.empty()) {
-        const std::string pk = c.arm + "|" + c.other_arm;
-        auto pt = arm_pairs.find(pk);
-        if (pt == arm_pairs.end() || c.distance < pt->second.distance) arm_pairs[pk] = c;
-      }
-    }
-  }
-  for (const auto& [key, count] : faults) {
-    if (count.second > 0) {
-      r->faults.push_back(Fmt("and %d more samples below the clearance for %s", count.second,
-                              key.c_str()));
-    }
-  }
-  auto tighter = [](const Closest& a, const Closest& b) {
-    if (a.distance != b.distance) return a.distance < b.distance;
-    if (a.t != b.t) return a.t < b.t;
-    return a.a + a.b < b.a + b.b;
-  };
-  for (auto [from, to, at] : {std::tuple{&least, &r->least, &r->least_clearance_m},
-                              std::tuple{&least_zone, &r->least_zone, &r->least_work_clearance_m}}) {
-    for (const auto& [key, c] : *from) to->push_back(c);
-    std::sort(to->begin(), to->end(), tighter);
-    if (static_cast<int>(to->size()) > o.keep) to->resize(o.keep);
-    if (!to->empty()) *at = to->front().distance;
-  }
-  for (const auto& [key, c] : arm_pairs) r->arm_pairs.push_back(c);
-  std::sort(r->arm_pairs.begin(), r->arm_pairs.end(), tighter);
-  if (!r->arm_pairs.empty()) r->least_arm_to_arm_m = r->arm_pairs.front().distance;
-  for (const auto& [key, m] : margins) r->joint_margins.push_back(m);
-  std::sort(r->joint_margins.begin(), r->joint_margins.end(),
-            [](const VerifyReport::JointMargin& a, const VerifyReport::JointMargin& b) {
-              if (a.margin_deg != b.margin_deg) return a.margin_deg < b.margin_deg;
-              return a.arm + a.joint < b.arm + b.joint;
-            });
-  if (r->joint_margins.size() > 5) r->joint_margins.resize(5);
-  if (!r->joint_margins.empty()) r->least_joint_margin_deg = r->joint_margins.front().margin_deg;
-}
 
 }  // namespace
 
@@ -1595,36 +1318,71 @@ VerifyReport VerifyPlan(const Layout& layout, const ModelPaths& paths, const Pla
                               options);
 }
 
+VerifyReport VerifyMixedPlan(const Layout& layout, const Layout& twin, const ModelPaths& paths,
+                             const Plan& plan, const std::string& layout_sha256,
+                             const std::string& twin_sha256, const VerifyOptions& options) {
+  if (layout_sha256 != plan.layout_sha256 || twin_sha256 != plan.twin_sha256) {
+    return VerifyRunWithReports(layout, &twin, paths, plan, layout_sha256, twin_sha256, {}, nullptr,
+                                options);
+  }
+  const CheckReport twin_report = CheckLayout(twin, paths);
+  return VerifyRunWithReports(layout, &twin, paths, plan, layout_sha256, twin_sha256,
+                              CheckLayout(layout, paths), &twin_report, options);
+}
+
 VerifyReport VerifyPlanWithReport(const Layout& layout, const ModelPaths& paths,
                                   const Plan& plan, const std::string& layout_sha256,
                                   const CheckReport& report, const VerifyOptions& options) {
+  return VerifyRunWithReports(layout, nullptr, paths, plan, layout_sha256, "", report, nullptr,
+                              options);
+}
+
+VerifyReport VerifyRunWithReports(const Layout& layout, const Layout* twin,
+                                  const ModelPaths& paths, const Plan& plan,
+                                  const std::string& layout_sha256,
+                                  const std::string& twin_sha256, const CheckReport& report,
+                                  const CheckReport* twin_report, const VerifyOptions& options) {
   VerifyReport r;
+  const bool mixed = !plan.bay_modules.empty();
   if (layout_sha256 != plan.layout_sha256) {
     r.faults.push_back("the plan was made for another version of the layout: its file's "
                        "sha256 is " + layout_sha256 + ", the plan's is " + plan.layout_sha256);
     r.ok = false;
     return r;
   }
-  if (!report.error.empty()) {
-    r.faults.push_back("the checker cannot build the layout's model: " + report.error);
+  if (mixed && (twin == nullptr || twin_report == nullptr || twin->name != plan.twin ||
+                twin_sha256 != plan.twin_sha256)) {
+    r.faults.push_back("the plan is a mixed run with twin " + plan.twin + " (sha256 " +
+                       plan.twin_sha256 + "), verified with " +
+                       (twin != nullptr ? twin->name + " (sha256 " + twin_sha256 + ")" : "none"));
+    r.ok = false;
     return r;
   }
-  if (!report.pass) {
-    std::string rows;
-    int count = 0;
-    for (const CheckRow& row : report.rows) {
-      if (row.pass) continue;
-      if (++count <= 3) rows += (rows.empty() ? "" : "; ") + row.check + "," + row.item;
+  if (!mixed) twin_report = nullptr;
+  for (const CheckReport* rep : {&report, twin_report}) {
+    if (rep == nullptr) continue;
+    const std::string of = rep == twin_report ? "the twin " + twin->name + ": " : "";
+    if (!rep->error.empty()) {
+      r.faults.push_back(of + "the checker cannot build the layout's model: " + rep->error);
+      return r;
     }
-    r.faults.push_back(Fmt("the layout does not pass the checker: %d rows fail (%s)", count,
-                           rows.c_str()));
-  }
-  if (std::abs(plan.figures.clearance_m - report.clearance_m) > 1e-12 ||
-      std::abs(plan.figures.joint_margin_deg - report.joint_margin_deg) > 1e-12) {
-    r.faults.push_back(Fmt("the plan's margins are %.4f m and %.2f deg, the checker's for the "
-                           "layout %.4f m and %.2f deg",
-                           plan.figures.clearance_m, plan.figures.joint_margin_deg,
-                           report.clearance_m, report.joint_margin_deg));
+    if (!rep->pass) {
+      std::string rows;
+      int count = 0;
+      for (const CheckRow& row : rep->rows) {
+        if (row.pass) continue;
+        if (++count <= 3) rows += (rows.empty() ? "" : "; ") + row.check + "," + row.item;
+      }
+      r.faults.push_back(of + Fmt("the layout does not pass the checker: %d rows fail (%s)",
+                                  count, rows.c_str()));
+    }
+    if (std::abs(plan.figures.clearance_m - rep->clearance_m) > 1e-12 ||
+        std::abs(plan.figures.joint_margin_deg - rep->joint_margin_deg) > 1e-12) {
+      r.faults.push_back(of + Fmt("the plan's margins are %.4f m and %.2f deg, the checker's "
+                                  "for the layout %.4f m and %.2f deg",
+                                  plan.figures.clearance_m, plan.figures.joint_margin_deg,
+                                  rep->clearance_m, rep->joint_margin_deg));
+    }
   }
   if (!plan.complete) r.faults.push_back("the plan is not complete");
   // Every figure but the margins, the budgets and the seed (--seed, run 173)
@@ -1670,18 +1428,44 @@ VerifyReport VerifyPlanWithReport(const Layout& layout, const ModelPaths& paths,
     r.faults.push_back("the plan is of layout " + plan.layout + ", not " + layout.name);
   }
   std::string error;
-  // One scene for each stage (layout/layout_plan_stages.h); the first's plays.
-  const std::vector<std::unique_ptr<LayoutScene>> scenes =
-      StageScenes(layout, paths, plan.figures.joint_margin_deg, &error);
-  if (scenes.empty()) {
-    r.faults.push_back("the layout's scene cannot be loaded: " + error);
+  // One scene for each stage (layout/layout_plan_stages.h) of each layout;
+  // bay 0's first plays.
+  std::vector<const Layout*> layouts;
+  std::vector<const CheckReport*> reports;
+  for (int b = 0; b < (mixed ? static_cast<int>(plan.bay_modules.size()) : 0); ++b) {
+    const bool own = plan.bay_modules[b] == BayModules(layout);
+    if (!own && plan.bay_modules[b] != BayModules(*twin)) {
+      r.faults.push_back(Fmt("bay %d has %d modules, neither the layout's nor the twin's", b,
+                             plan.bay_modules[b]));
+      return r;
+    }
+    layouts.push_back(own ? &layout : twin);
+    reports.push_back(own ? &report : twin_report);
+  }
+  if (mixed && static_cast<int>(layouts.size()) != plan.bays) {
+    r.faults.push_back(Fmt("the plan has %d bays and %zu counts of modules", plan.bays,
+                           layouts.size()));
     return r;
   }
-  const LayoutScene* scene = scenes.front().get();
-  const PlanPlayer player(*scene, report, plan);
-  Verifier v(layout, plan, report, scenes, player, options, &r);
+  const BayRun run = mixed ? BaysOf(layouts, reports) : SameBays(layout, report, plan.bays);
+  std::map<const Layout*, Scenes> scenes;
+  std::vector<const Scenes*> scenes_of;
+  std::vector<const LayoutScene*> first_of;
+  for (const Layout* l : run.layouts) {
+    if (!scenes.count(l)) {
+      scenes[l] = StageScenes(*l, paths, plan.figures.joint_margin_deg, &error);
+      if (scenes[l].empty()) {
+        r.faults.push_back("the layout's scene cannot be loaded: " + error);
+        return r;
+      }
+    }
+    scenes_of.push_back(&scenes[l]);
+    first_of.push_back(scenes[l].front().get());
+  }
+  const PlanPlayer player(*first_of.front(), run, plan);
+  Verifier v(layout, plan, run, scenes_of, player, options, &r);
   v.Run();
-  if (options.schedule) Schedule(*scene, report, plan, options, v.bay_end(), &r);
+  if (options.schedule) ScheduleDistances(first_of, run, plan, options, v.bay_end(), &r);
   r.ok = r.faults.empty();
   return r;
 }
