@@ -31,6 +31,14 @@ Three programs work here:
 
 <!-- END results -->
 
+### Field placement: the rover places a finished bay
+
+![Task 146: one bay placed by the rover beneath the modules at 300 kN/m tyres, side view, from the hand-over to the release](docs/img/bay_placement_rover.gif)
+
+Task 146's baseline, side view and the joint at true scale: 13.057 s a bay with the entry. The
+current baseline is task 178's, 12.567 s (6.967 s from the hand-over to the release); this
+recording predates it. [Field placement](field_placement/README.md)
+
 ## Run it
 
 ```
