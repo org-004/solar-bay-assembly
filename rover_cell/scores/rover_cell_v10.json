@@ -234,12 +234,12 @@
     },
     {
       "name": "motor_torque_ratio",
-      "figure": 0.9,
-      "limit": 1.0,
+      "figure": 1.4499,
+      "limit": 0.87,
       "unit": "1",
       "holds": "<=",
-      "pass": true,
-      "basis": "worst |torque| over the motor's limit, inverse dynamics along every segment of the plan's bays: module_arm_a j1, step 404 (bay 2, move module_take 20 retreat -> module_set 1 approach), 0.9000; not gated (no motor torque limits in their models): pin_arm_a (kr20_r1810_2), pin_arm_b (kr20_r1810_2), bolt_arm (kr10_r1100_2)"
+      "pass": false,
+      "basis": "worst |torque| over the motor's limit against the arm's limit, inverse dynamics along every segment of the plan's bays: pin_arm_b j2, step 115 (bay 0, retreat), 1.4499 against its limit 0.87; every arm gated; limits physics-safe (task 220): 1.0 less physics' largest excess over inverse dynamics, servos unclipped, rover_cell_v11 and _m8 bay 0: KR 210 0.92 (+0.0781, module_arm j1), KR 20 0.87 (+0.1281, pin_arm_b j2), KR 10 0.86 (+0.1388, bolt_arm j1)"
     }
   ],
   "torque": [
@@ -248,6 +248,7 @@
       "model": "kr210_r2700_2",
       "gated": true,
       "ratio": 0.8965,
+      "limit": 0.92,
       "axis": "j1",
       "step": 59,
       "bay": 0,
@@ -257,26 +258,45 @@
     {
       "arm": "pin_arm_a",
       "model": "kr20_r1810_2",
-      "gated": false,
-      "why": "its model (kr20_r1810_2) carries no motor torque limits"
+      "gated": true,
+      "ratio": 1.4416,
+      "limit": 0.87,
+      "axis": "j2",
+      "step": 351,
+      "bay": 1,
+      "segment": "retreat",
+      "segments": 495
     },
     {
       "arm": "pin_arm_b",
       "model": "kr20_r1810_2",
-      "gated": false,
-      "why": "its model (kr20_r1810_2) carries no motor torque limits"
+      "gated": true,
+      "ratio": 1.4499,
+      "limit": 0.87,
+      "axis": "j2",
+      "step": 115,
+      "bay": 0,
+      "segment": "retreat",
+      "segments": 453
     },
     {
       "arm": "bolt_arm",
       "model": "kr10_r1100_2",
-      "gated": false,
-      "why": "its model (kr10_r1100_2) carries no motor torque limits"
+      "gated": true,
+      "ratio": 1.1948,
+      "limit": 0.86,
+      "axis": "j3",
+      "step": 14,
+      "bay": 0,
+      "segment": "retreat",
+      "segments": 129
     },
     {
       "arm": "module_arm_a",
       "model": "kr210_r2700_2",
       "gated": true,
       "ratio": 0.9,
+      "limit": 0.92,
       "axis": "j1",
       "step": 404,
       "bay": 2,

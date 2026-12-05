@@ -32,9 +32,10 @@ prints JSON lines {"kpi", "series", "value", "note"}:
     series m9, m8: each type's (a scores file without a process block: nothing)
   torque_ratio      P1 (task 199), beside s_per_module: the scores file's gate
                     motor_torque_ratio, the worst demand of torque over a motor's
-                    limit by inverse dynamics over every gated arm, joint and segment
-                    of the plan (layout/scorecard.md, "The motor torque gate"); a
-                    chosen version holds at most 1.0
+                    limit by inverse dynamics over every gated arm (every arm since
+                    task 220), joint and segment of the plan (layout/scorecard.md,
+                    "The motor torque gate"); a chosen version holds at most the
+                    gate's limit (1.0 less physics' measured excess since task 220)
     series m9, m8: each type's (a scores file without the gate: nothing)
 
 A version without one of the two types (every version before task 197) has no
@@ -216,7 +217,8 @@ def lines(tree, want, bazel, prog=None):
                 where = re.search(r"bays: (\S+ \S+), step (\d+)", g[0].get("basis", ""))
                 out.append(("torque_ratio", t, round(float(v), 6), "%s %s: %s%s, %s" % (
                     vid, have[t][0], "%s step %s" % where.groups() if where else "worst",
-                    "" if g[0].get("pass") else " FAIL", "inverse dynamics, limit 1.0")))
+                    "" if g[0].get("pass") else " FAIL",
+                    "inverse dynamics, limit %g" % g[0].get("limit", 1.0))))
     return out
 
 

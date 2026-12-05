@@ -161,7 +161,8 @@ def main():
                   "assumed_s %s within the bay's span" % t)
         for t in ("m9", "m8"):
             gate = [g for g in cards[t].get("gates", []) if g["name"] == "motor_torque_ratio"]
-            check(gate and got.get(("torque_ratio", t)) == gate[0]["figure"] and gate[0]["figure"] <= 1.0,
+            check(gate and got.get(("torque_ratio", t)) == gate[0]["figure"]
+                  and gate[0]["pass"] == (gate[0]["figure"] <= gate[0]["limit"]),
                   "torque_ratio %s %r, the scores file's gate %r" % (t, got.get(("torque_ratio", t)), gate))
         for series in ("9to8", "8to9"):
             check(near(got.get(("changeover_s", series)), card_mix.get("changeover_s_" + series)),

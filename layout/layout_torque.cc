@@ -6,6 +6,8 @@
 #include <cmath>
 
 #include <Eigen/Core>
+#include <Eigen/Eigenvalues>
+#include <Eigen/Geometry>
 
 namespace cell::layout {
 
@@ -39,6 +41,47 @@ namespace {
 
 void Widen(TorqueDemand* into, const std::array<double, 7>& r) {
   for (int j = 0; j < 7; ++j) into->ratio[j] = std::max(into->ratio[j], r[j]);
+}
+
+// A pin magazine (run 204): no geoms, 0.5 kg, carried at the tool's working
+// site (physics/physics_arm.cc welds it there; the checker's payload rows
+// count the same mass, layout/layout_check.cc, kPinMagazineMass).
+constexpr char kMagazine[] = "pin magazine";
+constexpr double kMagazineMass = 0.5;  // kg
+
+// Adds a point mass `kg` at `site`'s place to the site's body: the body's
+// mass, centre of mass and inertia about it (principal axes recomputed).
+void AddPointMass(mjModel* m, int site, double kg) {
+  const int b = m->site_bodyid[site];
+  const double mass = m->body_mass[b];
+  const Eigen::Vector3d c(m->body_ipos[3 * b], m->body_ipos[3 * b + 1], m->body_ipos[3 * b + 2]);
+  const Eigen::Vector3d p(m->site_pos[3 * site], m->site_pos[3 * site + 1],
+                          m->site_pos[3 * site + 2]);
+  const Eigen::Quaterniond q(m->body_iquat[4 * b], m->body_iquat[4 * b + 1],
+                             m->body_iquat[4 * b + 2], m->body_iquat[4 * b + 3]);
+  const Eigen::Matrix3d r = q.toRotationMatrix();
+  const Eigen::Vector3d d(m->body_inertia[3 * b], m->body_inertia[3 * b + 1],
+                          m->body_inertia[3 * b + 2]);
+  const double total = mass + kg;
+  const Eigen::Vector3d com = (mass * c + kg * p) / total;
+  auto shift = [](double k, const Eigen::Vector3d& v) {
+    return Eigen::Matrix3d(k * (v.squaredNorm() * Eigen::Matrix3d::Identity() - v * v.transpose()));
+  };
+  const Eigen::Matrix3d inertia =
+      r * d.asDiagonal() * r.transpose() + shift(mass, c - com) + shift(kg, p - com);
+  const Eigen::SelfAdjointEigenSolver<Eigen::Matrix3d> eig(inertia);
+  Eigen::Matrix3d axes = eig.eigenvectors();
+  if (axes.determinant() < 0) axes.col(2) = -axes.col(2);
+  const Eigen::Quaterniond iq(axes);
+  m->body_mass[b] = total;
+  for (int k = 0; k < 3; ++k) {
+    m->body_ipos[3 * b + k] = com[k];
+    m->body_inertia[3 * b + k] = eig.eigenvalues()[k];
+  }
+  m->body_iquat[4 * b] = iq.w();
+  m->body_iquat[4 * b + 1] = iq.x();
+  m->body_iquat[4 * b + 2] = iq.y();
+  m->body_iquat[4 * b + 3] = iq.z();
 }
 
 Config FromVector(const Eigen::VectorXd& v, double factor) {
@@ -99,7 +142,10 @@ ArmDynamics::Model* ArmDynamics::Get(const std::string& tool, const std::string&
   state.physics_arm = arm_;
   state.carried_take = 0;
   state.tool[arm_] = tool;
-  state.held[arm_] = held;
+  // A pin magazine has no body in the model: its mass is put at the tool's
+  // working site below.
+  const bool magazine = held == kMagazine;
+  state.held[arm_] = magazine ? "" : held;
   std::string why;
   Model m;
   m.model = LoadLayoutModel(*layout_, state, paths_, &why);
@@ -125,6 +171,19 @@ ArmDynamics::Model* ArmDynamics::Get(const std::string& tool, const std::string&
   if (!found || m.qpos[6] < 0) {
     if (error != nullptr) *error = "the physics model has no arm " + arm_ + " on a track";
     return nullptr;
+  }
+  if (magazine) {
+    int site = -1;
+    for (const ArmHandle& a : h.arms) {
+      if (a.name != arm_) continue;
+      const auto it = a.work_site.find(tool);
+      if (it != a.work_site.end()) site = it->second;
+    }
+    if (site < 0) {
+      if (error != nullptr) *error = "arm " + arm_ + ": no working site for " + tool;
+      return nullptr;
+    }
+    AddPointMass(m.model.get(), site, kMagazineMass);
   }
   return &models_.emplace(key, std::move(m)).first->second;
 }

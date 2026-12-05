@@ -12,21 +12,30 @@
 // over all of them, with the joint, step, bay and segment where it is.
 //
 // An arm is gated when its catalogue model carries motor torque limits: the
-// arms built from models/arm.xml (source "kuka", the KR 210 R2700-2), whose
-// actuators hold the torque of each axis as forcerange. The KR 10 and KR 20
-// models (models/kr10_r1100_2.xml, kr20_r1810_2.xml) have no motors, and no
-// other model's limits are held to a source: such an arm is listed as not
-// gated, with the reason, never passed in silence. A gated arm whose model
-// cannot be built is an error, not a pass.
+// KUKA models, whose actuators hold the torque of each axis as forcerange,
+// the vendor's URDF effort (kroshu/kuka_robot_descriptions at d2fa437):
+// models/arm.xml (source "kuka", the KR 210 R2700-2) and, since task 220,
+// models/kr20_r1810_2.xml and kr10_r1100_2.xml (the pin arms' KR 20 R1810-2
+// and the bolt arm's KR 10 R1100-2, servos since run 204). No other model's
+// limits are held to a source: such an arm is listed as not gated, with the
+// reason, never passed in silence. A gated arm whose model cannot be built is
+// an error, not a pass. A held pin magazine (no body in the model) is a
+// 0.5 kg point mass at the tool's working site.
 //
-// Inverse dynamics runs 1 to 7 % below physics on unsaturated moves, and
-// servo feedback adds about 0.05 on joint 1 (library physics.md, runs 045 and
-// 209: on rover_cell_v11 physics read 0.951 and 0.964 on joint 1 where this
-// reads at most 0.900); the gate's limit is 1.0 of the inverse dynamics.
+// The limit is not 1.0 (task 220, R3). Physics reads above inverse dynamics:
+// the position servos lag their target and push back (library physics.md),
+// so a plan at 0.99 here could clip a motor in physics. Each model's limit is
+// 1.0 less the largest excess of physics over inverse dynamics measured on
+// any of its arms and joints run unclipped (TorqueLimitOf, kTorqueLimitBasis;
+// the measurement in docs/rover-cell-r1/run220/): an arm passes when its
+// worst demand is at most its model's limit, and the gate names the arm with
+// the least margin. One limit for all three models would hold the KR 210s
+// to the KR 10's excess, which physics does not show on them.
 
 #ifndef LAYOUT_SCORECARD_TORQUE_H_
 #define LAYOUT_SCORECARD_TORQUE_H_
 
+#include <array>
 #include <optional>
 #include <string>
 #include <vector>
@@ -39,6 +48,22 @@ namespace cell::layout {
 
 inline constexpr char kTorqueGateName[] = "motor_torque_ratio";
 
+// The gate's limit of a catalogue model (task 220): 1.0 less physics' largest
+// excess over inverse dynamics on that model's arms, measured on
+// rover_cell_v11 and rover_cell_v11_m8, bay 0, every arm and stage, with the
+// KR 20 and KR 10 servos' force limits lifted so that none clips
+// (docs/rover-cell-r1/run220/README.md), rounded down to 0.01. 1.0 for a
+// model without a measurement (none is gated today).
+inline constexpr double kTorqueLimitKr210 = 0.92;
+inline constexpr double kTorqueLimitKr20 = 0.87;
+inline constexpr double kTorqueLimitKr10 = 0.86;
+double TorqueLimitOf(const std::string& key);
+// The limits and their measure, as the gate's basis states them.
+inline constexpr char kTorqueLimitBasis[] =
+    "limits physics-safe (task 220): 1.0 less physics' largest excess over inverse dynamics, "
+    "servos unclipped, rover_cell_v11 and _m8 bay 0: KR 210 0.92 (+0.0781, module_arm j1), "
+    "KR 20 0.87 (+0.1281, pin_arm_b j2), KR 10 0.86 (+0.1388, bolt_arm j1)";
+
 // One arm's worst demand over the plan.
 struct ArmTorque {
   std::string arm;
@@ -46,6 +71,7 @@ struct ArmTorque {
   bool gated = false;
   std::string why;            // Not gated: why.
   double ratio = 0.0;         // Worst |force| / limit, rounded to 4 decimals.
+  double limit = 1.0;         // The gate's limit for this arm (TorqueLimitOf).
   std::string axis;           // "j1" to "j6" or "track"; "" when no segment.
   int step = -1, bay = -1;    // Where the worst is; -1 when no segment.
   std::string segment;        // "move wait -> tools", "approach", "work", ...
@@ -62,6 +88,22 @@ bool ModelHasTorqueLimits(const std::string& key);
 std::optional<std::vector<ArmTorque>> ComputeArmTorque(const Layout& layout, const Plan& plan,
                                                        const ModelPaths& paths,
                                                        std::string* error);
+
+// One arm's demand in one step of the plan: the worst of each axis over the
+// step's segments (joints 1 to 6, then the track), unrounded.
+struct StepTorque {
+  std::string arm;
+  int step = -1, bay = -1;
+  std::array<double, 7> ratio{};
+  int segments = 0;
+};
+
+// Every gated arm's demand step by step, in the layout's arm order and each
+// arm's segment order (layout/torque_steps.cc prints it beside a physics
+// record's torque_ratio: how R3's offset of task 220 was measured).
+std::optional<std::vector<StepTorque>> ComputeStepTorque(const Layout& layout, const Plan& plan,
+                                                         const ModelPaths& paths,
+                                                         std::string* error);
 
 // The card's section: one line per arm.
 std::string TorqueText(const std::vector<ArmTorque>& arms);

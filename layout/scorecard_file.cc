@@ -58,6 +58,7 @@ OJson TorqueJson(const ArmTorque& t) {
     return e;
   }
   e["ratio"] = t.ratio;
+  e["limit"] = t.limit;
   e["axis"] = t.axis;
   e["step"] = t.step;
   e["bay"] = t.bay;
@@ -76,6 +77,7 @@ ArmTorque TorqueOf(const nlohmann::json& e) {
     return t;
   }
   t.ratio = e.at("ratio").get<double>();
+  t.limit = e.value("limit", 1.0);  // Cards before task 220: 1.0.
   t.axis = e.at("axis").get<std::string>();
   t.step = e.at("step").get<int>();
   t.bay = e.at("bay").get<int>();

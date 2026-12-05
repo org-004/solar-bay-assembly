@@ -1,16 +1,23 @@
 // The motor torque gate of the scorecard (layout/scorecard_torque.h, task 199).
 //
 //   1. The chosen version's two committed plans (rover_cell_v11 and its twin
-//      rover_cell_v11_m8) pass, and their committed cards hold the figure the
-//      program computes; the arms without motor torque limits are named as not
-//      gated.
+//      rover_cell_v11_m8): every arm is gated (task 220: the KR 20 pin arms and
+//      the KR 10 bolt arm too), each held to its model's physics-safe limit
+//      (TorqueLimitOf), the KR 210s within theirs, and the committed cards
+//      hold the figure, the limit, the basis and the verdict the program
+//      computes.
 //   2. rover_cell_v4, registered as chosen on 2026-12-03 at 536.72 s, fails it:
 //      module_arm_a at 1.42 and module_arm at 1.29 of a joint motor's limit.
-//   3. R2: a plan made to fail (every move of module_arm_a played at speed
-//      scale 1, above the scales its move_torque_limit of 0.90 gave) fails the
-//      gate, and tools/evolution/bay_types.py, which add.sh and pages.py add
-//      run before registering a version as chosen, refuses the version; it
-//      refuses a card without the gate too, and accepts the committed files.
+//   3. R2 of 199: a plan made to fail (every move of module_arm_a played at
+//      speed scale 1, above the scales its move_torque_limit of 0.90 gave)
+//      fails the gate on module_arm_a, and tools/evolution/bay_types.py, which
+//      add.sh and pages.py add run before registering a version as chosen,
+//      refuses the version; it refuses a card without the gate too. Since
+//      task 220 the committed rover_cell_v11 fails the gate on its pin arms,
+//      and bay_types refuses it as well.
+//   4. Task 220: one move of a pin arm (KR 20) and one of the bolt arm
+//      (KR 10), alone in the plan, pass the gate as planned and fail it played
+//      faster (speed scale 2.5).
 
 #include <array>
 #include <cstdio>
@@ -122,35 +129,44 @@ TEST_P(ChosenPlan, PassesAndItsCardHoldsTheFigure) {
       ComputeArmTorque(in->layout, in->plan, ModelPaths::FromEnvironment(), &error);
   ASSERT_TRUE(arms.has_value()) << error;
   ASSERT_EQ(arms->size(), in->layout.arms.size());
-  for (const char* gated : {"module_arm", "module_arm_a"}) {
-    const ArmTorque* a = ArmOf(*arms, gated);
-    ASSERT_NE(a, nullptr) << gated;
-    EXPECT_TRUE(a->gated) << gated;
-    EXPECT_GT(a->segments, 100) << gated;
-    EXPECT_GT(a->ratio, 0.5) << gated;
-    EXPECT_LE(a->ratio, 1.0) << gated;
-    EXPECT_FALSE(a->axis.empty());
-    EXPECT_GE(a->step, 0);
+  for (const ArmTorque& a : *arms) {
+    EXPECT_TRUE(a.gated) << a.arm << ": " << a.why;
+    EXPECT_GT(a.segments, 10) << a.arm;
+    EXPECT_GT(a.ratio, 0.3) << a.arm;
+    EXPECT_FALSE(a.axis.empty()) << a.arm;
+    EXPECT_GE(a.step, 0) << a.arm;
   }
-  for (const char* not_gated : {"pin_arm_a", "pin_arm_b", "bolt_arm"}) {
-    const ArmTorque* a = ArmOf(*arms, not_gated);
-    ASSERT_NE(a, nullptr) << not_gated;
-    EXPECT_FALSE(a->gated) << not_gated;
-    EXPECT_NE(a->why.find("no motor torque limits"), std::string::npos) << a->why;
+  // Each arm held to its model's limit, below 1.0; the KR 210s, timed by
+  // move_torque_limit 0.90, within theirs.
+  bool within = true;
+  for (const ArmTorque& a : *arms) {
+    EXPECT_EQ(a.limit, TorqueLimitOf(a.model)) << a.arm;
+    EXPECT_LT(a.limit, 1.0) << a.arm;
+    within = within && a.exact <= a.limit;
+  }
+  for (const char* kr210 : {"module_arm", "module_arm_a"}) {
+    const ArmTorque* a = ArmOf(*arms, kr210);
+    ASSERT_NE(a, nullptr) << kr210;
+    EXPECT_LE(a->exact, a->limit) << kr210;
   }
   const Gate gate = TorqueGate(*arms);
-  EXPECT_TRUE(gate.pass) << gate.basis;
-  EXPECT_LE(gate.figure, 1.0);
-  for (const char* named : {"pin_arm_a", "pin_arm_b", "bolt_arm", "not gated", "step "}) {
+  EXPECT_EQ(gate.pass, within);
+  EXPECT_LT(gate.limit, 1.0);
+  for (const char* named : {"every arm gated", "step ", kTorqueLimitBasis}) {
     EXPECT_NE(gate.basis.find(named), std::string::npos) << named << " in " << gate.basis;
   }
+  EXPECT_EQ(gate.basis.find("not gated"), std::string::npos) << gate.basis;
+  std::printf("%s: %s %.4f (limit %.4f): %s\n", name.c_str(), gate.pass ? "pass" : "FAIL",
+              gate.figure, gate.limit, gate.basis.c_str());
   const std::optional<Scorecard> card = CommittedCard(name);
   ASSERT_TRUE(card.has_value());
   const Gate* committed = TorqueGateOf(*card);
   ASSERT_NE(committed, nullptr) << name << "'s card has no " << kTorqueGateName;
   EXPECT_EQ(committed->figure, gate.figure);
+  EXPECT_EQ(committed->limit, gate.limit);
   EXPECT_EQ(committed->basis, gate.basis);
-  EXPECT_TRUE(committed->pass);
+  EXPECT_EQ(committed->pass, gate.pass);
+  EXPECT_EQ(card->torque.size(), arms->size());
 }
 
 INSTANTIATE_TEST_SUITE_P(BothTypes, ChosenPlan, ::testing::Values(0, 1));
@@ -169,7 +185,7 @@ TEST(TorqueGate, RoverCellV4Fails) {
   EXPECT_NEAR(m->ratio, 1.29, 0.01);
   const Gate gate = TorqueGate(*arms);
   EXPECT_FALSE(gate.pass);
-  EXPECT_NE(gate.basis.find("module_arm_a j1"), std::string::npos) << gate.basis;
+  EXPECT_NE(gate.basis.find("pin_arm_b j1"), std::string::npos) << gate.basis;
 }
 
 // R2: the chosen plan with every move of module_arm_a at speed scale 1.
@@ -192,9 +208,10 @@ TEST(TorqueGate, APlanAboveItsArmsLimitIsRefusedAsChosen) {
   ASSERT_TRUE(arms.has_value()) << error;
   const Gate gate = TorqueGate(*arms);
   EXPECT_FALSE(gate.pass) << gate.basis;
-  EXPECT_GT(gate.figure, 1.0);
-  EXPECT_NE(gate.basis.find("module_arm_a j"), std::string::npos) << gate.basis;
-  EXPECT_LE(ArmOf(*arms, "module_arm")->ratio, 1.0);
+  const ArmTorque* raised_arm = ArmOf(*arms, "module_arm_a");
+  ASSERT_NE(raised_arm, nullptr);
+  EXPECT_GT(raised_arm->ratio, raised_arm->limit);
+  EXPECT_LE(ArmOf(*arms, "module_arm")->exact, ArmOf(*arms, "module_arm")->limit);
 
   // A scratch tree of the version as add.sh would see it, with the failing
   // plan and its card (the committed card with the gate made afresh).
@@ -217,9 +234,20 @@ TEST(TorqueGate, APlanAboveItsArmsLimitIsRefusedAsChosen) {
   const std::string check = "python3 -I -B -c 'import sys; sys.path.insert(0, sys.argv[1]); "
                             "import bay_types; bay_types.check(sys.argv[2], sys.argv[3])' "
                             "tools/evolution " + root.string() + " " + kChosen;
-  // The committed files pass.
+  // The committed files: refused since task 220 when the committed card
+  // fails the gate (the pin arms), accepted when it passes.
   auto [code, out] = Shell(check);
-  EXPECT_EQ(code, 0) << out;
+  const std::optional<Scorecard> committed_card = CommittedCard(kChosen);
+  ASSERT_TRUE(committed_card.has_value());
+  const Gate* committed_gate = TorqueGateOf(*committed_card);
+  ASSERT_NE(committed_gate, nullptr);
+  if (committed_gate->pass) {
+    EXPECT_EQ(code, 0) << out;
+  } else {
+    EXPECT_NE(code, 0) << out;
+    EXPECT_NE(out.find("fails a gate: " + std::string(kTorqueGateName)), std::string::npos)
+        << out;
+  }
 
   const fs::path plan_path = root / "rover_cell/plans" / (std::string(kChosen) + ".json");
   const fs::path card_path = root / "rover_cell/scores" / (std::string(kChosen) + ".json");
@@ -243,8 +271,9 @@ TEST(TorqueGate, APlanAboveItsArmsLimitIsRefusedAsChosen) {
   std::tie(code, out) = Shell(check);
   EXPECT_NE(code, 0) << out;
   EXPECT_NE(out.find("fails a gate: " + std::string(kTorqueGateName)), std::string::npos) << out;
-  std::printf("made to fail (%d moves at scale 1): %s\nbay_types: exit %d: %s\n", raised,
-              gate.basis.c_str(), code, out.substr(out.rfind("ValueError")).c_str());
+  std::printf("made to fail (%d moves at scale 1): module_arm_a %.4f; %s\nbay_types: exit %d: %s\n",
+              raised, raised_arm->ratio, gate.basis.c_str(), code,
+              out.substr(out.rfind("ValueError")).c_str());
 
   // A card without the gate (one made before it) is refused too.
   card = CommittedCard(kChosen);
@@ -258,6 +287,69 @@ TEST(TorqueGate, APlanAboveItsArmsLimitIsRefusedAsChosen) {
   EXPECT_NE(out.find("no " + std::string(kTorqueGateName) + " gate"), std::string::npos) << out;
   fs::remove_all(root);
 }
+
+// Task 220: a pin arm's (KR 20) and the bolt arm's (KR 10) move, alone in the
+// plan (every other segment of every arm left out), within the gate's limit
+// as planned, and above it played at speed scale 2.5 (6.25 times the
+// accelerations).
+class SmallArmMove : public ::testing::TestWithParam<const char*> {};
+
+TEST_P(SmallArmMove, SpedUpFailsTheGate) {
+  const std::string arm = GetParam();
+  const std::optional<Inputs> in = Read(kChosen);
+  ASSERT_TRUE(in.has_value());
+  // Of the arm's first 15 moves, the most demanding one within the limit.
+  auto alone = [&](const Segment& only) {
+    Plan p = in->plan;
+    for (ArmPlan& ap : p.arms) {
+      ap.segments.clear();
+      if (ap.name == arm) ap.segments.push_back(only);
+    }
+    return p;
+  };
+  auto gate_of = [&](const Plan& p, std::vector<ArmTorque>* arms) {
+    std::string why;
+    const std::optional<std::vector<ArmTorque>> a =
+        ComputeArmTorque(in->layout, p, ModelPaths::FromEnvironment(), &why);
+    EXPECT_TRUE(a.has_value()) << why;
+    if (a) *arms = *a;
+    return a ? TorqueGate(*a) : Gate{};
+  };
+  const Segment* chosen = nullptr;
+  double best = 0.0;
+  Gate planned;
+  for (const ArmPlan& ap : in->plan.arms) {
+    if (ap.name != arm) continue;
+    int tried = 0;
+    for (const Segment& s : ap.segments) {
+      if (s.kind != "move" || s.path.size() < 2 || tried >= 15) continue;
+      ++tried;
+      std::vector<ArmTorque> arms;
+      const Gate g = gate_of(alone(s), &arms);
+      if (g.pass && g.figure > best && g.figure > 0.3) {
+        best = g.figure;
+        chosen = &s;
+        planned = g;
+      }
+    }
+  }
+  ASSERT_NE(chosen, nullptr) << arm << " has no move within the limit";
+  EXPECT_TRUE(planned.pass) << planned.basis;
+  Segment fast = *chosen;
+  fast.speed_scale = 2.5;
+  std::vector<ArmTorque> arms;
+  const Gate g = gate_of(alone(fast), &arms);
+  EXPECT_FALSE(g.pass) << g.basis;
+  ASSERT_NE(ArmOf(arms, arm), nullptr);
+  EXPECT_GT(ArmOf(arms, arm)->ratio, ArmOf(arms, arm)->limit);
+  EXPECT_NE(g.basis.find(arm + " j"), std::string::npos) << g.basis;
+  std::printf("%s, step %d %s -> %s: planned %.4f (pass), at speed scale 2.5 %.4f (%s)\n",
+              arm.c_str(), chosen->step, chosen->from.c_str(), chosen->to.c_str(), planned.figure,
+              g.figure, g.pass ? "pass" : "FAIL");
+}
+
+INSTANTIATE_TEST_SUITE_P(PinAndBoltArms, SmallArmMove,
+                         ::testing::Values("pin_arm_a", "bolt_arm"));
 
 }  // namespace
 }  // namespace cell::layout

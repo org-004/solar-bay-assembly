@@ -37,7 +37,7 @@ The chosen version is v39, "v35 with each KR 210 move timed from its own torque"
 | least_clearance_m | 0.05 m | >= 0.05 m | pass |
 | least_work_clearance_m | 0.0187 m | >= 0.015 m | pass |
 | mass_in_transit_kg | 6260.0 kg | <= 13608.0 kg | pass |
-| motor_torque_ratio | 0.9 1 | <= 1 1 | pass |
+| motor_torque_ratio | 1.4499 1 | <= 0.87 1 | FAIL |
 
 The measures and gates are defined in [the scorecard](../layout/scorecard.md).
 
@@ -105,7 +105,7 @@ A filled circle is a cycle time that is planned, a square one that is measured, 
 | least_clearance_m | 0.05 m | >= 0.05 m | pass |
 | least_work_clearance_m | 0.0187 m | >= 0.015 m | pass |
 | mass_in_transit_kg | 6260.0 kg | <= 13608.0 kg | pass |
-| motor_torque_ratio | 0.9 1 | <= 1 1 | pass |
+| motor_torque_ratio | 1.4499 1 | <= 0.87 1 | FAIL |
 
 The measures and gates are defined in [the scorecard](../layout/scorecard.md).
 
@@ -169,7 +169,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | least_clearance_m | 0.05 m | >= 0.05 m | pass |
 | least_work_clearance_m | 0.0187 m | >= 0.015 m | pass |
 | mass_in_transit_kg | 6260.0 kg | <= 13608.0 kg | pass |
-| motor_torque_ratio | 0.9573 1 | <= 1 1 | pass |
+| motor_torque_ratio | 1.4499 1 | <= 0.87 1 | FAIL |
 
 The measures and gates are defined in [the scorecard](../layout/scorecard.md).
 
@@ -237,7 +237,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | least_clearance_m | 0.05 m | >= 0.05 m | pass |
 | least_work_clearance_m | 0.0187 m | >= 0.015 m | pass |
 | mass_in_transit_kg | 6260.0 kg | <= 13608.0 kg | pass |
-| motor_torque_ratio | 0.9573 1 | <= 1 1 | pass |
+| motor_torque_ratio | 1.4499 1 | <= 0.87 1 | FAIL |
 
 The measures and gates are defined in [the scorecard](../layout/scorecard.md).
 
@@ -293,7 +293,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | least_clearance_m | 0.05 m | >= 0.05 m | pass |
 | least_work_clearance_m | 0.0187 m | >= 0.015 m | pass |
 | mass_in_transit_kg | 6260.0 kg | <= 13608.0 kg | pass |
-| motor_torque_ratio | 0.8319 1 | <= 1 1 | pass |
+| motor_torque_ratio | 1.3548 1 | <= 0.87 1 | FAIL |
 
 The measures and gates are defined in [the scorecard](../layout/scorecard.md).
 
@@ -349,7 +349,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | least_clearance_m | 0.05 m | >= 0.05 m | pass |
 | least_work_clearance_m | 0.0187 m | >= 0.015 m | pass |
 | mass_in_transit_kg | 6260.0 kg | <= 13608.0 kg | pass |
-| motor_torque_ratio | 0.8319 1 | <= 1 1 | pass |
+| motor_torque_ratio | 1.347 1 | <= 0.87 1 | FAIL |
 
 The measures and gates are defined in [the scorecard](../layout/scorecard.md).
 
@@ -412,7 +412,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | check_rows_failed | 0 rows | <= 0 rows | pass |
 | least_clearance_m | 0.0179 m | >= 0.015 m | pass |
 | mass_in_transit_kg | 6260.0 kg | <= 13608.0 kg | pass |
-| motor_torque_ratio | 0.8831 1 | <= 1 1 | pass |
+| motor_torque_ratio | 1.7774 1 | <= 0.87 1 | FAIL |
 
 The measures and gates are defined in [the scorecard](../layout/scorecard.md).
 
@@ -472,7 +472,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | check_rows_failed | 0 rows | <= 0 rows | pass |
 | least_clearance_m | 0.0179 m | >= 0.015 m | pass |
 | mass_in_transit_kg | 6260.0 kg | <= 13608.0 kg | pass |
-| motor_torque_ratio | 1.4238 1 | <= 1 1 | FAIL |
+| motor_torque_ratio | 1.4882 1 | <= 0.87 1 | FAIL |
 
 The measures and gates are defined in [the scorecard](../layout/scorecard.md).
 
@@ -527,7 +527,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | check_rows_failed | 0 rows | <= 0 rows | pass |
 | least_clearance_m | 0.0178 m | >= 0.015 m | pass |
 | mass_in_transit_kg | 3547.0 kg | <= 13608.0 kg | pass |
-| motor_torque_ratio | 1.5055 1 | <= 1 1 | FAIL |
+| motor_torque_ratio | 1.5415 1 | <= 0.86 1 | FAIL |
 
 The measures and gates are defined in [the scorecard](../layout/scorecard.md).
 
@@ -582,7 +582,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | check_rows_failed | 0 rows | <= 0 rows | pass |
 | least_clearance_m | 0.018 m | >= 0.015 m | pass |
 | mass_in_transit_kg | 3547.0 kg | <= 13608.0 kg | pass |
-| motor_torque_ratio | 1.4627 1 | <= 1 1 | FAIL |
+| motor_torque_ratio | 1.5415 1 | <= 0.86 1 | FAIL |
 
 The measures and gates are defined in [the scorecard](../layout/scorecard.md).
 

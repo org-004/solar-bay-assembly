@@ -8,7 +8,10 @@ On a scratch copy of the registry, the chosen layout and its 8-module twin
   2. `add-m8` of the chosen version is refused when the twin's scorecard fails a
      gate, and when the twin has a station moved (not one cell);
   3. `add-m8` of the chosen version with the committed files passes and writes
-     the "m8" entry the committed registry holds;
+     the "m8" entry the committed registry holds; when a committed card fails
+     its motor_torque_ratio gate (since task 220: the chosen version's pin and
+     bolt arms are gated and above the limit), it is refused for that gate,
+     and accepted with that gate marked passing in the scratch copy;
   4. `add --status candidate` of the copy is not refused for the missing type.
 Exit 0 when all hold.
 """
@@ -112,8 +115,31 @@ def main():
         check(code == 2 and want in out, "add-m8 with the twin's %s was not refused: %d %s" % (what, code, out))
         shutil.rmtree(root)
 
-    # 3. The committed files: accepted, the committed entry.
+    # 3. The committed files: accepted, the committed entry; refused for the
+    # torque gate when a committed card fails it (task 220), then accepted
+    # with that gate marked passing.
     root = scratch(bare, name)
+    torque_fails = []
+    for n in (name, name + "_m8"):
+        p = os.path.join(root, "rover_cell", "scores", n + ".json")
+        card = load(p)
+        for g in card["gates"]:
+            if g["name"] == "motor_torque_ratio" and not g["pass"]:
+                torque_fails.append(n)
+    if torque_fails:
+        code, out = pages(root, "add-m8", chosen["id"])
+        print("3. committed files, %s failing the torque gate: exit %d: %s" % (
+            ", ".join(torque_fails), code, out.strip()[:200]))
+        check(code == 2 and "fails a gate: motor_torque_ratio" in out,
+              "add-m8 with a failing torque gate was not refused: %d %s" % (code, out))
+        for n in torque_fails:
+            p = os.path.join(root, "rover_cell", "scores", n + ".json")
+            card = load(p)
+            for g in card["gates"]:
+                if g["name"] == "motor_torque_ratio":
+                    g["pass"] = True
+            card.get("mix", {}).get("torque_m8", {})["pass"] = True
+            dump(p, card)
     code, out = pages(root, "add-m8", chosen["id"])
     print("3. committed files: exit %d: %s" % (code, out.strip()[:200]))
     check(code == 0, "add-m8 refused the committed files: %s" % out)

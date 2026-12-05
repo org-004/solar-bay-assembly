@@ -74,7 +74,7 @@
       "unit": "1",
       "better": "lower",
       "tier": "P1",
-      "description": "Beside s_per_module (P1, the owner, 2026-12-04; task 199): the scorecard's gate motor_torque_ratio of each type of bay of the chosen rover-cell version, the worst demand of torque over a joint motor's limit by inverse dynamics (mj_inverse along each segment as the committed plan times it, the held part rigid) over every gated arm (the KR 210s; arms whose models carry no torque limits are named on the card as not gated), joint and segment of the three-bay plan. A version above 1.0 in either type is not chosen. Physics reads up to about 0.07 above this figure (runs 045, 209). Series m9 and m8 are the 9-module layout and its 8-module twin.",
+      "description": "Beside s_per_module (P1, the owner, 2026-12-04; task 199): the scorecard's gate motor_torque_ratio of each type of bay of the chosen rover-cell version, the worst demand of torque over a joint motor's limit by inverse dynamics (mj_inverse along each segment as the committed plan times it, the held part rigid) over every arm (since task 220 the KR 20 pin arms and the KR 10 bolt arm too, at the vendor's URDF torque limits), joint and segment of the three-bay plan, for the arm with the least margin to its limit. Each model's limit is physics-safe (task 220): 1.0 less physics' largest measured excess over inverse dynamics, KR 210 0.92, KR 20 0.87, KR 10 0.86; a version above it in either type is not chosen. Since task 220 v39 reads 1.4499 against 0.87 (pin_arm_b j2) in both types: it fails. Series m9 and m8 are the 9-module layout and its 8-module twin.",
       "series": [
         {"id": "m9", "name": "9-module bays"},
         {"id": "m8", "name": "8-module bays"}

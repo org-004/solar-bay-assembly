@@ -213,7 +213,7 @@ std::string MixText(const Mix& mix) {
   if (mix.torque_m8) {
     const Gate& g = *mix.torque_m8;
     out += "the twin's " + g.name + " (its card): " + Fixed(g.figure, 4) + " " + g.holds + " " +
-           Fixed(g.limit, 1) + " " + (g.pass ? "pass" : "FAIL") + ": " + g.basis + "\n";
+           Fixed(g.limit, 2) + " " + (g.pass ? "pass" : "FAIL") + ": " + g.basis + "\n";
   } else {
     out += "the twin's " + std::string(kTorqueGateName) + ": none (its card holds none for its plan)\n";
   }
