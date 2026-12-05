@@ -1,3 +1,6 @@
+load("//bazel:check_reports.bzl", "no_weekly_report_on_push", "report_files")
+load("//bazel:test_of.bzl", "cc_test_of")
+load("@sba_weekly//:weekly.bzl", "WEEKLY_TAGS")
 load("//bazel:cpus.bzl", "TAKES_2_CPUS")
 load("@rules_cc//cc:cc_binary.bzl", "cc_binary")
 load("@rules_cc//cc:cc_library.bzl", "cc_library")
@@ -54,26 +57,6 @@ LAYOUT_ENV = {
     "VERSIONS_JSON": "rover_cell/versions.json",
     "UR10E_XML": "$(rootpath %s)" % UR10E,
 }
-
-# The layouts with "one_posture_per_module": their checker reports take 125
-# to 180 s each (run 039, R1), so each is made once per layout and checker
-# build by a check_report rule (bazel/check_report.bzl), whose action's inputs
-# are the layout's file, the model files and check_layout alone; the disk and
-# remote caches keep it across commits that change neither. The tests that
-# need them take CHECK_REPORT_FILES as data and read them
-# (layout/layout_report_file.h). A layout with the field and no rule here fails
-# CheckReportFile.EveryOnePostureLayoutHasItsFile.
-ONE_POSTURE_LAYOUTS = [
-    "rover_cell_v1",
-    "rover_cell_v2",
-    "rover_cell_v3",
-    "rover_cell_v4",
-]
-# (Run 177: the layouts kept for comparison, v2_ma2*, v4_m8 and v4_m10, are
-# left out: physics_record_test reads v4's report, and their reports are made
-# only in the weekly run, layout/BUILD.bazel's WEEKLY_ONE_POSTURE_LAYOUTS.)
-
-CHECK_REPORT_FILES = ["//layout:check_report_" + n for n in ONE_POSTURE_LAYOUTS]
 
 CHECK_REPORT_ENV = {"CHECK_REPORT_DIR": "layout/check_reports"}
 
@@ -137,24 +120,16 @@ cc_binary(
 #   bazel test --config=opt //physics:physics_run_test --test_output=all
 # A shard a test and eternal's timeout since run 154: one take of
 # rover_cell_v5 runs about 7 min in physics (bay 0, 9 takes: 62 min).
-cc_test(
-    name = "physics_run_test",
-    tags = TAKES_2_CPUS,
+# The chosen layout's checker report is read from its check_report rule's
+# file (run 177), not computed again in every shard. Run 225: the take while
+# another arm holds a rail, run on rover_cell_v8 when the chosen layout has
+# none (ATakeWhileAnotherArmHoldsARailOnV8), reads v8's report, made in the
+# weekly run only (bazel/check_reports.bzl): it runs in
+# physics_run_weekly_test.
+PHYSICS_RUN_TEST = dict(
     size = "large",
     timeout = "eternal",
-    shard_count = 2,
     srcs = ["physics_run_test.cc"],
-    # The chosen layout's checker report is read from its check_report rule's
-    # file (run 177), not computed again in every shard.
-    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + PHYSICS_FILES + [
-        "//layout:check_report_rover_cell_v5",
-        "//layout:check_report_rover_cell_v6",
-        "//layout:check_report_rover_cell_v7",
-        "//layout:check_report_rover_cell_v8",
-        "//layout:check_report_rover_cell_v8_ta",
-        "//layout:check_report_rover_cell_v11",
-        "//layout:check_report_rover_cell_v12",
-    ],
     env = LAYOUT_ENV | CHECK_REPORT_ENV | {
         "PLAN_DIR": "rover_cell/plans",
         "PHYSICS_DIR": "rover_cell/physics",
@@ -168,6 +143,30 @@ cc_test(
         ":physics_run",
         "@googletest//:gtest_main",
     ],
+)
+
+PHYSICS_RUN_WEEKLY = "PhysicsRun.ATakeWhileAnotherArmHoldsARailOnV8"
+
+cc_test_of(
+    name = "physics_run_test",
+    args = ["--gtest_filter=-" + PHYSICS_RUN_WEEKLY],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + PHYSICS_FILES + [
+        "//layout:check_report_rover_cell_v12",
+    ],
+    shard_count = 2,
+    tags = TAKES_2_CPUS,
+    common = PHYSICS_RUN_TEST,
+)
+
+#   bazel test --config=opt //physics:physics_run_weekly_test
+cc_test_of(
+    name = "physics_run_weekly_test",
+    args = ["--gtest_filter=" + PHYSICS_RUN_WEEKLY],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + PHYSICS_FILES + report_files([
+        "rover_cell_v8",
+    ]),
+    tags = WEEKLY_TAGS + TAKES_2_CPUS,
+    common = PHYSICS_RUN_TEST,
 )
 
 # The committed record of a run in physics, rover_cell/physics/<layout>.json, and the
@@ -194,11 +193,12 @@ cc_library(
 # can cut this test off from layout_replay.cc and layout_plan.cc. Its 1 s of
 # its own is all it costs; physics_run_test, 90 s, is the one that was cut.
 # Size large: 125 s on the engineer's machine (run 022), about 229 s on CI at 1.84x, more than two thirds of medium's 300 s.
-cc_test(
-    name = "physics_record_test",
+# Run 225: ThePhysicsShareOfTheScorecard reads rover_cell_v4's checker
+# report, made in the weekly run only, and runs in physics_record_weekly_test;
+# no other case reads a report, so the push's target takes none.
+PHYSICS_RECORD_TEST = dict(
     size = "large",
     srcs = ["physics_record_test.cc"],
-    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + SCORE_FILES + PHYSICS_FILES + CHECK_REPORT_FILES,
     env = LAYOUT_ENV | CHECK_REPORT_ENV | {
         "PLAN_DIR": "rover_cell/plans",
         "SCORES_DIR": "rover_cell/scores",
@@ -231,3 +231,26 @@ cc_test(
         "@googletest//:gtest_main",
     ],
 )
+
+PHYSICS_RECORD_WEEKLY = "PhysicsRecord.ThePhysicsShareOfTheScorecard"
+
+cc_test_of(
+    name = "physics_record_test",
+    args = ["--gtest_filter=-" + PHYSICS_RECORD_WEEKLY],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + SCORE_FILES + PHYSICS_FILES,
+    common = PHYSICS_RECORD_TEST,
+)
+
+#   bazel test --config=opt //physics:physics_record_weekly_test
+cc_test_of(
+    name = "physics_record_weekly_test",
+    args = ["--gtest_filter=" + PHYSICS_RECORD_WEEKLY],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + SCORE_FILES + PHYSICS_FILES + report_files([
+        "rover_cell_v4",
+    ]),
+    tags = WEEKLY_TAGS,
+    common = PHYSICS_RECORD_TEST,
+)
+
+# Run 225 R4: fails if a target a push builds here takes a weekly-only report.
+no_weekly_report_on_push(name = "weekly_report_test")

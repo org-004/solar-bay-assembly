@@ -1,2 +1,4 @@
 # Holds .bzl files only. A directory needs a BUILD file before Bazel can load
 # anything from it.
+
+exports_files(["no_weekly_report_test.py"])

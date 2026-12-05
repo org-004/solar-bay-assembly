@@ -17,8 +17,9 @@ and False otherwise (a push, a pull request, tools/check.sh). Either way the
 weekly targets can be named on the command line, e.g.
   bazel test --config=opt //layout:scorecard_weekly_test
 
-WEEKLY_TAGS is the tags a weekly-only target takes: none in the weekly run,
-"manual" otherwise.
+WEEKLY_TAGS is the tags a weekly-only target takes: "weekly" in the weekly
+run, "manual" and "weekly" otherwise. "weekly" marks the target as such in
+either run (bazel/check_reports.bzl, no_weekly_report_on_push, run 225).
 """
 
 def _weekly_repo_impl(rctx):
@@ -29,7 +30,7 @@ def _weekly_repo_impl(rctx):
     rctx.file("weekly.bzl", "\n".join([
         "# Made by //bazel:weekly.bzl from GITHUB_EVENT_NAME=%r, SBA_WEEKLY=%r." % (event, forced),
         "WEEKLY = %s" % weekly,
-        "WEEKLY_TAGS = %s" % ([] if weekly else ["manual"]),
+        "WEEKLY_TAGS = %s" % (["weekly"] if weekly else ["manual", "weekly"]),
         "",
     ]))
 
