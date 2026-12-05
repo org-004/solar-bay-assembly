@@ -87,7 +87,10 @@ py3_test(
     data = [
         "layouts/rover_cell_v8.json",
         "layouts/rover_cell_v8_m8.json",
+        "layouts/rover_cell_v8_ta.json",
+        "layouts/rover_cell_v8_ta_m8.json",
         "plans/rover_cell_v8_m8.json",
+        "plans/rover_cell_v8_ta_m8.json",
         "versions.json",
     ],
     main = "bay_count/m8_test.py",
