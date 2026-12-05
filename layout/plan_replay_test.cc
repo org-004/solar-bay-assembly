@@ -632,13 +632,13 @@ TEST(Ordered, ASetBeforeItsRailsBoltsIsFoundUnderTakeAhead) {
   EXPECT_FALSE(AnyFault(r, {"(take module", "strap bolt is driven"})) << Faults(r);
 }
 
-// rover_cell_v6_two_ta_sw (run 192), modules_start "take_ahead": as the
+// rover_cell_v8_ta (run 192), modules_start "take_ahead": as the
 // planner scheduled it, in every bay each module set starts its motion after
 // the strap bolts of its two rails, at least one take a stage starts before
 // them, module_arm_a waits holding a module for a named bolt, and the plan
 // passes the verifier; the same plan under "after_their_rails" does not.
 TEST(TakeAhead, EarlyTakesPassAndEachSetWaitsForItsRailsBolts) {
-  const OrderedPlan o = NamedPlan("rover_cell_v6_two_ta_sw");
+  const OrderedPlan o = NamedPlan("rover_cell_v8_ta");
   ASSERT_TRUE(o.error.empty()) << o.error;
   ASSERT_EQ(o.layout.order.modules_start, "take_ahead");
   ASSERT_EQ(o.plan.bays, 3);

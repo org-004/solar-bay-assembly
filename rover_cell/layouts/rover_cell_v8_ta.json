@@ -1,7 +1,7 @@
 {
-  "name": "rover_cell_v6_two_ta_sw",
-  "title": "The rover cell, version 6 with two rovers (v6_two), a module taken before its rails are bolted and set after them and run 188's swage split between the pin arms (run 192)",
-  "summary": "rover_cell_v6_two (v32, run 173) with modules_start take_ahead (the take not gated by bolts, the set after its two rails' bolts) and run 188's swage split (points 6-7 and 19 to pin_arm_a, 29 to pin_arm_b); nothing else changed. rover_cell_r1h (run 163 re-based v4 on the owner's rover beneath the modules: no portal, lane 1.75 m, pin and bolt arms on the platforms' decks; run 166 widened the lane to 1.841 m for the rover's heading error of 1.0 deg) carried onto main by run 173: C16's margins (0.050 m, 0.015 m in a working zone), run 154's speed_scale on the KR 210s that carry modules (module_arm 0.80, module_arm_a 0.75) and its 90 deg bound on the pin arms' wrist turn between a module's holes. Module order, stages and arms are r1h's. Two rovers: the next tube, gripped at the feeder while the bay is built, follows the finished bay in on the drive-through lane (rover.rovers). Moves for C16: the pin arms' locate, pin and swage legs 0.12 -> 0.14 m; the bolt arm's strap_bolt legs 0.10 -> 0.12 m; the pin arms wait folded in their work poses' family (joint 3 -110, not +160).",
+  "name": "rover_cell_v8_ta",
+  "title": "rover_cell_v8, a module taken before its rails are bolted and set after them (run 192)",
+  "summary": "rover_cell_v8 with modules_start take_ahead (the take not gated by bolts, the set after its two rails' bolts); nothing else changed. rover_cell_v7 (run 142's order of module sets) with two changes. (1) A second rover: the next tube, gripped at the feeder while the bay is built, follows the finished bay in on the drive-through lane (rover.rovers, as rover_cell_v6_two, v32; the program's two-rover form). (2) Run 193's legs: approaches at 1.0 m/s and 6 m/s^2, retreats at 2.0 m/s and 10 m/s^2 of the working point (were 0.5 and 3.0 both), each leg also held to its arm's joint speeds and accelerations, so the KR 210s' legs stay at what their joints give at their speed_scale (docs/legs/README.md). Stations, arms, stocks, process times, C16 margins, leg lengths and the order of module sets are v7's. rover_cell_v6 (run 173) with one change, its order of module sets (run 142): stage 1 sets 0, 2, 1 (was 0, 1, 2), stage 2 sets 3, 5, 4 (was 3, 4, 5), stage 3 sets 7, 6, 8 (was 7, 8, 6). Stations, arms, stocks, process times, margins and the one rover are v6's. rover_cell_r1h (run 163 re-based v4 on the owner's rover beneath the modules: no portal, lane 1.75 m, pin and bolt arms on the platforms' decks; run 166 widened the lane to 1.841 m for the rover's heading error of 1.0 deg) carried onto main by run 173: C16's margins (0.050 m, 0.015 m in a working zone), run 154's speed_scale on the KR 210s that carry modules (module_arm 0.80, module_arm_a 0.75) and its 90 deg bound on the pin arms' wrist turn between a module's holes. Module order, stages and arms are r1h's. One rover: it carries the bay out and drives back for the next tube. Moves for C16: the pin arms' locate, pin and swage legs 0.12 -> 0.14 m; the bolt arm's strap_bolt legs 0.10 -> 0.12 m; the pin arms wait folded in their work poses' family (joint 3 -110, not +160).",
   "small_arms_stand": "below",
   "base": "rover_lane",
   "rover_lane": {
@@ -1066,18 +1066,18 @@
       "kind": "swage",
       "arm": "pin_arm_a",
       "tool": "pin_tool",
-      "points": "0-7,12-17,19,24-28",
+      "points": "0-5,12-17,24-29",
       "process_s": 3.0,
-      "note": "Collar on, swaged; the swages of modules 1 and 4 on rail 1 and 4 and of module 7 on rail 7 (run 118). Run 192 (run 188's split): swage points 6-7 and 19 by pin_arm_a, 29 by pin_arm_b.",
+      "note": "Collar on, swaged; the swages of modules 1 and 4 on rail 1 and 4 and of module 7 on rail 7 (run 118).",
       "basis": "ours"
     },
     {
       "kind": "swage",
       "arm": "pin_arm_b",
       "tool": "pin_tool",
-      "points": "8-11,18,20-23,29-35",
+      "points": "6-11,18-23,30-35",
       "process_s": 3.0,
-      "note": "Collar on, swaged; with the swages of modules 1 and 4 on rails 2 and 5 (run 118). Run 192 (run 188's split): swage points 6-7 and 19 by pin_arm_a, 29 by pin_arm_b.",
+      "note": "Collar on, swaged; with the swages of modules 1 and 4 on rails 2 and 5 (run 118).",
       "basis": "ours"
     },
     {
@@ -1103,18 +1103,18 @@
   "order": {
     "modules": [
       0,
-      1,
       2,
+      1,
       3,
-      4,
       5,
+      4,
       7,
-      8,
-      6
+      6,
+      8
     ],
     "modules_start": "take_ahead",
     "pin_tools": "just_in_time",
-    "note": "Run 192: modules_start take_ahead. module_arm_a takes each module as soon as it is free (no bolt gates the take) and holds it where the take's retreat left it, above its pallet, until the strap bolts of the module's two rails are driven; then it sets it. Run 188 found only the set needs the bolts. The order of modules is v6_two's (run 032's): Run 032 (tools/time/account.py): every stage ends with the pin arm that has two of its three modules, and the chain to it ran through the stage's last strap bolt and, at the third stage, through pin arm A's module 6, set before pin arm B's 7 and 8. Here a module is taken once the bolts of its own two rails are driven (the module arm is still setting the stage's last rail then), and the third stage sets 7, 8 and then 6, so pin arm B starts its two modules one set earlier. Stages 1 and 2 keep their order: pin arm A's two modules are set first there already.",
+    "note": "Run 192: modules_start take_ahead. module_arm_a takes each module as soon as it is free (no bolt gates the take) and holds it where the take's retreat left it, above its pallet, until the strap bolts of the module's two rails are driven; then it sets it. Run 188 found only the set needs the bolts. The order of modules is rover_cell_v8's: Run 142 (tools/time/account.py on rover_cell_v6's plan): on v6 the pin arm whose module was set last in a stage waited for all three of the stage's module sets (about 59-62 s of module_arm_a) and then worked alone to the stage's end, so the pin arms waited about 485 s a bay on module_arm_a. Here each stage first sets a module of the pin arm that has two of the stage's modules (0 for pin_arm_a, 3 for pin_arm_a, 7 for pin_arm_b), as soon as its two rails are bolted, then the other pin arm's one module (2, 5, 6), then the first arm's second (1, 4, 8), which that arm needs only after its first. Screened on one bay (v6 572.38 s): this order 519.65 s; run 130's proposal, the single module first (2,0,1, 5,3,4, 6,7,8), 629.01 s; stage 3 as 6,7,8, 534.96 s; this order with rail_order each_rail_then_its_bolt, 519.65 s (no change). Run 043/v17's 0,1,2,3,4,5,7,8,6 was chosen for one module arm.",
     "basis": "ours"
   },
   "items": [
@@ -1553,14 +1553,14 @@
   "swage_after_pins": true,
   "borrowed_last": true,
   "retreat_legs": {
-    "speed": 0.5,
-    "accel": 3.0,
-    "basis": "ours: run 036's retreat figures (src/layout.h kMaxRetreatSpeed, kMaxRetreatAccel); the leg's law ends at rest at the work point"
+    "speed": 2.0,
+    "accel": 10.0,
+    "basis": "derived (run 193, docs/legs/README.md; layout/layout.h kMaxRetreatSpeed, kMaxRetreatAccel): a retreat needs nothing sensed and leaves the work, so the arm binds it: joint speeds from the datasheets reached in 0.3 s (KR 210 legs 3.5-6.2 m/s^2 at their speed_scale, KR 10 7.7, KR 20 5.3-10.5) and the held part's torque (physics); 2 m/s, the KR C4's default straight-motion ceiling."
   },
   "approach_legs": {
-    "speed": 0.5,
-    "accel": 3.0,
-    "basis": "ours: run 036's retreat figures (src/layout.h kMaxRetreatSpeed, kMaxRetreatAccel); the leg's law ends at rest at the work point"
+    "speed": 1.0,
+    "accel": 6.0,
+    "basis": "derived (run 193, docs/legs/README.md; layout/layout.h kMaxApproachSpeed, kMaxApproachAccel): the camera looks at rest before the leg; a contact it missed, up to 2 mm before the leg's end, must be stopped within the tool's 2 mm float in one 12 ms RSI cycle (0.167 m/s, so 6.9 m/s^2, taken as 6); a stop in 12 ms within the 15 mm working zone bounds the speed to 1.25 m/s (taken as 1). Each leg is also held to its arm's joint speeds and accelerations."
   },
   "path_tries": 8
 }
