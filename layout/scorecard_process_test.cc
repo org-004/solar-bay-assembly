@@ -193,13 +193,16 @@ std::optional<Plan> PlanOf(const std::string& name) {
   return plan;
 }
 
-// Run 198's count by hand on rover_cell_v8 at 27bbd50 (task 205 R3).
-TEST(ProcessSeconds, OfTheChosenLayoutAre198s) {
+// Run 198's count by hand on rover_cell_v8 (v34) at 27bbd50 (task 205 R3), and
+// v35's (rover_cell_v8_ta, take_ahead, run 192): the same process seconds, and 6 s
+// fewer on the path at either size, three module takes taken ahead of the path.
+TEST(ProcessSeconds, OfV34Are198sAndOfV35) {
   struct Case {
     const char* name;
     double all_s, critical_s;
   };
-  for (const Case& c : {Case{"rover_cell_v8", 456.0, 213.073}, Case{"rover_cell_v8_m8", 408.0, 196.035}}) {
+  for (const Case& c : {Case{"rover_cell_v8", 456.0, 213.073}, Case{"rover_cell_v8_m8", 408.0, 196.035},
+                      Case{"rover_cell_v8_ta", 456.0, 207.094}, Case{"rover_cell_v8_ta_m8", 408.0, 190.035}}) {
     std::string error;
     const auto layout = Load(c.name, &error);
     ASSERT_TRUE(layout.has_value()) << error;

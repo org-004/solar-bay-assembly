@@ -42,7 +42,7 @@
       "unit": "s",
       "better": "lower",
       "tier": "P1",
-      "description": "Of the seconds on bay 0's critical path of the chosen rover-cell version's committed plan, those that rest on a process time with no source but our own estimate (P1, the owner, 2026-12-04). A process second is a second of a work segment of a step, or of the rover's clamp; it is backed when the layout's work row (the rover's align_s for the clamp) has basis measured or vendor_fed, and assumed when ours. The critical path is walked back from the next bay's tube in by run 198's rule (layout/scorecard.md, Process seconds). Series m9 and m8 are the 9-module layout and its 8-module twin, from each scores file's process block; rover_cell_v8 has 213.07 s assumed at 9 and 196.04 s at 8, every process time being ours.",
+      "description": "Of the seconds on bay 0's critical path of the chosen rover-cell version's committed plan, those that rest on a process time with no source but our own estimate (P1, the owner, 2026-12-04). A process second is a second of a work segment of a step, or of the rover's clamp; it is backed when the layout's work row (the rover's align_s for the clamp) has basis measured or vendor_fed, and assumed when ours. The critical path is walked back from the next bay's tube in by run 198's rule (layout/scorecard.md, Process seconds). Series m9 and m8 are the 9-module layout and its 8-module twin, from each scores file's process block; every process time is ours today, so all of them are assumed: rover_cell_v8_ta (v35) 207.09 s at 9 and 190.04 s at 8 (v34, rover_cell_v8: 213.07 and 196.04).",
       "series": [
         {"id": "m9", "name": "9-module bays"},
         {"id": "m8", "name": "8-module bays"}
