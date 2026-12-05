@@ -1,0 +1,27 @@
+the record: 9 takes of one bay, each module once (clearance against 0.050 m, set-down against 3.0 mm and 0.15 deg)
+ take module  step  step   planned_s     take_m      set_m offset_mm   yaw_deg  counts
+    0      0    15    16   15.924954   0.061674   0.054913    0.9730   -0.0076  both
+    1      1    30    31   18.431335   0.053119   0.053769    0.9804   -0.0080  both
+    2      2    42    43   19.411104   0.053058   0.053274    0.9728   -0.0057  both
+    3      3    74    75   16.907918   0.054605   0.057993 3432.9841   -0.0055  none
+    4      4    88    89   18.832880   0.060077   0.065238 3431.0041   -0.0051  none
+    5      5   100   101   18.868503   0.054571   0.059777 3430.9945   -0.0053  none
+    6      7   131   132   16.418314   0.064713   0.059138 5721.0303   -0.0065  none
+    7      8   143   144   18.302915   0.061080   0.054957 5718.9783   -0.0058  none
+    8      6   157   158   18.572388   0.053651   0.060426 5721.0184   -0.0074  none
+the rail sets: 10 (clearance against 0.050 m, motors below their limits, the rail within its play: across 0.9280 mm, along 2.6060 mm, round 0.8576 deg, yaw 0.8251 deg)
+rail  step  planned_s    clear_m  across_mm   along_mm round_deg   yaw_deg   joint    j_no   track  counts least pair
+   0     4   8.702845   0.097989     0.0418     0.0011    0.0198   -0.0000  0.5553       2  0.5731  yes    module_arm_tool_combined_gripper_cups to bay_tube (in a working zone, with its relief)
+   1     6   7.940178   0.097971     0.0418     0.0011    0.0190   -0.0000  0.5553       2  0.5936  yes    module_arm_tool_combined_gripper_cups to bay_tube (in a working zone, with its relief)
+   2     8   7.177511   0.097977     0.0418     0.0011    0.0172   -0.0000  0.5552       2  0.6336  yes    module_arm_tool_combined_gripper_cups to bay_tube (in a working zone, with its relief)
+   3    10   6.414584   0.097984     0.0419     0.0011    0.0595   -0.0000  0.5629       1  0.7472  yes    module_arm_tool_combined_gripper_cups to bay_tube (in a working zone, with its relief)
+   4    66   7.940179   0.037186     2.7523 -3431.9990    0.0000   -0.0000  1.0000       2  0.5936  no     module_arm_tool_combined_gripper_cups to bay_tube (in a working zone, with its relief)
+   5    68   7.177512   0.037261     2.7551 -3431.9990    0.0000   -0.0000  1.0000       2  0.6336  no     module_arm_tool_combined_gripper_cups to bay_tube (in a working zone, with its relief)
+   6    70   6.414584   0.037301     2.7540 -3431.9990    0.0000   -0.0000  1.0000       2  0.7472  no     module_arm_tool_combined_gripper_cups to bay_tube (in a working zone, with its relief)
+   7   123   7.177511   0.037262     2.7552 -5719.9990    0.0000   -0.0000  1.0000       2  0.6336  no     module_arm_tool_combined_gripper_cups to bay_tube (in a working zone, with its relief)
+   8   125   6.414584   0.037302     2.7539 -5719.9990    0.0000   -0.0000  1.0000       2  0.7472  no     module_arm_tool_combined_gripper_cups to bay_tube (in a working zone, with its relief)
+   9   127   6.081840   0.035568     3.2947 -5720.1725    0.0000    0.0042  1.0000       2  0.7588  no     module_arm_tool_combined_gripper_cups to bay_tube (in a working zone, with its relief)
+peak torque over its limit of each arm (joints 1-6, track): the steps that count and every move; then every segment run
+  module_arm     0.951 0.717 0.373 0.100 0.118 0.036 0.759   all: 0.951 1.000 1.000 0.100 0.957 0.036 0.759
+  module_arm_a   0.964 0.826 0.425 0.333 0.567 0.419 0.930   all: 0.964 0.826 0.425 0.333 0.567 0.419 0.930
+counted 71.700682 s of one_bay_s 520.721555 s: physics_share 0.137695

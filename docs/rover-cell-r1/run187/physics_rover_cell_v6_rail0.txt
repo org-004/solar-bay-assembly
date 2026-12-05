@@ -1,0 +1,20 @@
+layout rover_cell_v6, arm module_arm: rail 0, step 4 (set rail 0), 27.604389 to 37.362901 s, planned 9.758512 s
+plan 3f770cdb40e6, layout 9ba56d786269
+
+segments (plan time; errors against the plan; clearance in physics and in the plan)
+kind            t0_s       t1_s joint_mrad  track_mm  frame_mm frame_deg     phys_m     plan_m  least pair in physics
+move          27.604     33.183    0.0088    0.0082    0.0356    0.0018   0.110001   0.110001  module_arm_carriage to stock_rails_rack [rail frame]
+approach      33.183     33.815    0.0153    0.0000    0.0329    0.0018   0.097974   0.097986  module_arm_tool_combined_gripper_cups to bay_tube (in a working zone, with its relief) [rail frame]
+work          33.815     36.815    0.0084    0.0000    0.0151    0.0006   0.097994   0.097985  module_arm_tool_combined_gripper_cups to bay_tube (in a working zone, with its relief) [rail frame]
+retreat       36.815     37.363    0.0128    0.0000    0.0135    0.0003   0.098128   0.098122  module_arm_tool_combined_gripper_cups to bay_tube (in a working zone, with its relief)
+settle        37.363     37.363    0.0130    0.0000    0.0123    0.0002   0.150664   0.150984  module_arm_tool_combined_gripper_cups to bay_rail_0_top
+
+peak torque over its limit (joints 1-6, track), the settling included: 0.1513 0.5552 0.2525 0.0169 0.0809 0.0025 0.3668
+least clearance in physics 0.097974 m at 33.814 s (module_arm_tool_combined_gripper_cups to bay_tube (in a working zone, with its relief)); the plan's 0.097985 m; against 0.050 m
+
+the rail after release and settling, at its tab: across 0.0418 mm, along 0.0011 mm; round the tube 0.0196 deg, yaw -0.0000 deg; height -0.0005 mm
+at rest on the tube: 4 contacts with it, speed 0.1053 mm/s
+the rail sets: 1 (clearance against 0.050 m, motors below their limits, the rail within its play: across 0.9280 mm, along 2.6060 mm, round 0.8576 deg, yaw 0.8251 deg)
+rail  step  planned_s    clear_m  across_mm   along_mm round_deg   yaw_deg   joint    j_no   track  counts least pair
+   0     4   9.758512   0.097974     0.0418     0.0011    0.0196   -0.0000  0.5552       2  0.3668  yes    module_arm_tool_combined_gripper_cups to bay_tube (in a working zone, with its relief)
+counted 9.758512 s of one_bay_s 572.384378 s: physics_share 0.017049
