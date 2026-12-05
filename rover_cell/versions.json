@@ -156,7 +156,7 @@
       "commit": "this",
       "title": "The rover cell, version 7: v6's module sets reordered so the pin arms start sooner",
       "direction": "rover-cell",
-      "status": "chosen",
+      "status": "superseded",
       "changed": "rover_cell_v6 with its order of module sets changed (order.modules 0,1,2,3,4,5,7,8,6 -> 0,2,1,3,5,4,7,6,8): each stage first sets a module of the pin arm with two of the stage's modules, then the other pin arm's one, then the first arm's second; stations, arms, stocks, process times, margins and the one rover unchanged; cycle_s 569.64 -> 516.92 s (seed 2: 570.03 -> 516.85)",
       "why": "On v6 the pin arm whose module was set last in a stage waited for all three of the stage's module sets and then worked alone (pin arms waiting about 485 s a bay on module_arm_a); this order lets both pin arms start after one or two sets, about 53 s a bay sooner on two seeds (run 142)",
       "recording": "docs/evolution/v33.gif",
@@ -169,6 +169,26 @@
         "sha256": "f11f9ae73224066f66aaa5c3aaafd8f74274a001a16685c48613c650700e529b"
       },
       "scores": "rover_cell/scores/rover_cell_v7.json"
+    },
+    {
+      "id": "v34",
+      "date": "2026-12-05",
+      "commit": "this",
+      "title": "The rover cell, version 8: two rovers and approach and retreat legs at the speeds the arms and sensing allow",
+      "direction": "rover-cell",
+      "status": "chosen",
+      "changed": "rover_cell_v7 with a second rover following the bay out (rover.rovers, as v32) and run 193's legs: approaches 1.0 m/s and 6 m/s^2, retreats 2.0 m/s and 10 m/s^2 (were 0.5 and 3.0), each leg held to its arm's joint speeds and accelerations.",
+      "why": "The legs' caps had no source; run 193 derived them (docs/legs/README.md): a retreat is bound by the arm's joints, an approach by stopping a contact the camera missed within the tool's float in one RSI cycle. Legs took 130.1 s a bay, now 88.5 s; cycle_s 498.70 s (v7, two rovers, old legs) to 480.63 s; v32 551.42 s.",
+      "recording": "docs/evolution/v34.gif",
+      "layout": {
+        "path": "rover_cell/layouts/rover_cell_v8.json",
+        "sha256": "3c0b786465e3106558c248e31806a922dfb415e6879bc861ff557c6b3012caec"
+      },
+      "plan": {
+        "path": "rover_cell/plans/rover_cell_v8.json",
+        "sha256": "3966285ed1cbbc62d1e56af7656cfb5ffc8d00fc8fc41f17336efe56ee57f601"
+      },
+      "scores": "rover_cell/scores/rover_cell_v8.json"
     }
   ]
 }
