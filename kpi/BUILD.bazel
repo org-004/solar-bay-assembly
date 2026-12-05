@@ -1,6 +1,7 @@
 # The KPI commands of the repository (kpi/README.md): what org runs at each
 # commit of main to draw each program's KPIs. Python with python3, as under
 # tools/; the test is a py3_test (tools/py3_test.bzl) the suite runs.
+load("//bazel:cpus.bzl", "TAKES_2_CPUS")
 load("//tools:py3_test.bzl", "py3_test")
 
 # rover_cell.py on the current tree (the chosen rover-cell version's scores
@@ -28,6 +29,7 @@ py3_test(
 # on the fixtures testdata/fp_record and testdata/none.
 py3_test(
     name = "field_placement_test",
+    tags = TAKES_2_CPUS,
     size = "medium",
     srcs = [
         "field_placement.py",

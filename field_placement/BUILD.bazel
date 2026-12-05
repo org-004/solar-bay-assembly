@@ -5,6 +5,7 @@ load("@rules_cc//cc:cc_binary.bzl", "cc_binary")
 load("@rules_cc//cc:cc_library.bzl", "cc_library")
 load("@rules_cc//cc:cc_test.bzl", "cc_test")
 load("@sba_weekly//:weekly.bzl", "WEEKLY_TAGS")
+load("//bazel:cpus.bzl", "TAKES_2_CPUS")
 load("//tools:py3_test.bzl", "py3_test")
 
 # The time to drive a row's stations, leg by leg.
@@ -21,6 +22,7 @@ cc_library(
 # (task 178: on 150, 300 and 500 kN/m tyres and three draws).
 cc_test(
     name = "field_placement_test",
+    tags = TAKES_2_CPUS,
     # Run 119: medium (300 s); about 35 s alone, small's 60 s timed out beside a sweep.
     # Task 178: large (900 s); six placements on threads, 174 s beside a 4-thread sweep.
     size = "large",
