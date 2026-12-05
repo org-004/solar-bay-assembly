@@ -62,6 +62,15 @@ inline constexpr double kUnladenPitchHz[3] = {2.470, 3.335, 4.065};
 // kN/m, piecewise linear in the sensed pitch between the model's figures,
 // clamped to [0, 2] (the design range).
 double SiteIndex(const SiteSense& sense);
+// Task 224: the same place, unclamped (below 0 softer than 150 kN/m, above 2
+// stiffer than 500).
+double SitePlace(const SiteSense& sense);
+// Task 224: a release fit the rover trusts: found, and its place within
+// kPlaceBand of the design range [0, 2]. A fit outside it (185's 1.505 Hz on
+// 200 kN/m tyres, at the search band's floor: place -1.12) is a failed fit,
+// and the next bay is shaped as a site's first (DesignShaperModes).
+bool SiteTrusted(const SiteSense& sense);
+inline constexpr double kPlaceBand = 0.25;
 
 }  // namespace cell::field_placement
 
