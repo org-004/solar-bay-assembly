@@ -470,6 +470,26 @@ cc_test(
     ],
 )
 
+# The rover cell's layouts against the envelope's bays (run 194): each rover-
+# beneath layout grips the holds the envelope gives its bay of bay_modules,
+# and those holds are where the envelope's cradles are.
+cc_test(
+    name = "envelope_bays_test",
+    size = "small",
+    srcs = ["envelope_bays_test.cc"],
+    data = LAYOUT_FILES + ["//interfaces:rover_envelope.json"],
+    env = {
+        "LAYOUT_DIR": "rover_cell/layouts",
+        "ENVELOPE_PATH": "$(rootpath //interfaces:rover_envelope.json)",
+    },
+    deps = [
+        "//bay:bay_hardware",
+        "//interfaces:rover_envelope",
+        "@googletest//:gtest_main",
+        "@nlohmann_json//:json",
+    ],
+)
+
 # Each arm's tool at its wait pose against its own links (run 173): v4's
 # pin tool inside its arm is seen, v5 and v6 keep clear by clearance_m.
 cc_test(

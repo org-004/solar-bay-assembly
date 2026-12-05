@@ -35,10 +35,10 @@ depends on no program's code: `interfaces/BUILD.bazel` lists no dep on either.
 
 | File | What |
 |---|---|
-| `interfaces/rover_envelope.json` | The rover's envelope: width, length, height, ground clearance, mass, payload, speeds, tube axis height range, rotation range, end height difference, axial travel, grip, alignment error; (run 105) inner clear width, track, the field's acceleration, the cell floor's speed and acceleration; (run 145) wheelbase, steering lock, turning radius, the cradles' side-shift range, the masts' positions along the bay, the pile-free span. Each field has a unit, a value and its basis; `status` is `"set"`. The form, since run 145 the rover beneath the modules (run 140's machine), is in `form`, the last change in `set`, the record it replaced in `replaces`. |
+| `interfaces/rover_envelope.json` | The rover's envelope: width, length, height, ground clearance, mass, payload, speeds, tube axis height range, rotation range, end height difference, axial travel, grip, alignment error; (run 105) inner clear width, track, the field's acceleration, the cell floor's speed and acceleration; (run 145) wheelbase, steering lock, turning radius, the cradles' side-shift range, the masts' positions along the bay, the pile-free span; (run 194) the steering rate and its units' mass and power, pitch, the roll drive's added mass and the masts' speed and acceleration (these three open), and `bays`: the 9- and 8-module bays the rover carries, each a design case, asked for by module count. Each field has a unit, a value and its basis; `status` is `"set"`. The form, since run 145 the rover beneath the modules (run 140's machine), is in `form`, the last change in `set`, the record it replaced in `replaces`. |
 | `interfaces/rover_envelope_105_portal.json` | Run 105's straddle portal, form (b'), as run 105 set it, `status` `"superseded"` (run 145; `superseded` says by what and why). Kept, figures unchanged and readable, for the work landed on the portal: the portal cells (`rover_cell/layouts/rover_cell_v2*.json`, `rover_cell_v3.json`) read their figures here (`layout/layout_rover.h`, `RoverEnvelopePath`), and field placement's model of runs 104-127 is the portal's. Nothing new is built on it; it goes when no landed work reads it. |
 | `interfaces/rover_envelope.h` | Its reader, `cell::interfaces::RoverEnvelope`: hands out a figure only when the document's status is `"set"` (or `"superseded"`, a replaced record) and the value is a number, and throws `NotSet` otherwise. |
-| `interfaces/rover_envelope_test.cc` | The committed envelope is set, has every field with its unit, a value for each but the three left open, each of run 145's fields with run 140's figure, figures that hold together; the portal's record is superseded and still hands out its figures; and the reader refuses what is not set. |
+| `interfaces/rover_envelope_test.cc` | The committed envelope is set, has every field with its unit, a value for each but the six left open, both bays of the mix at their holds (run 194), each of run 145's fields with run 140's figure, figures that hold together; the portal's record is superseded and still hands out its figures; and the reader refuses what is not set. |
 
 What it will hold, as the programs come to agree on it: the parts as all programs see
 them (the tube, the module, the rails, their tolerances), the form of a row of the
@@ -51,6 +51,44 @@ interfaces between the rover and the cell. Each arrives by a task, as above.
 metres, kilograms, seconds, radians, newtons.
 
 ## Changes
+
+### 2026-12-05, run 194 (`194-the-8-module-bay-at-hold-2`): the 8-module bay at hold_2/hold_6 beside the 9-module bay, and the entry's figures
+
+**What.** `interfaces/rover_envelope.json` gains `bays`, the bays the rover carries, asked for by
+module count (`RoverEnvelope::bay(modules)`, `bay_value(modules, name)`, `cradle_y_near/far(modules)`):
+the **9-module bay** (10.616 m, 410.3 kg, CoG 5.308 m from the plain end) gripped at
+`hold_3`/`hold_7`, cradles -2.288 / +2.288 m from its centre, and the **8-module bay** (9.472 m,
+365.3 kg, CoG 4.736 m) gripped at `hold_2`/`hold_6`, cradles -2.860 / +1.716 m, its centre 0.572 m
+off the masts' midpoint. Both are design cases of the mix, basis "the owner, 2026-12-04", each with
+the programs' findings, length, mass, CoG, `masts_midpoint_y` (0 / -0.572 m) and its pile-top range
+(1.21-1.47 m at 9, run 169 option B; 1.21-1.66 m at 8, run 174). The masts' spacing (4.576 m) is
+the rover's and stays only in `mast_y_min`/`mast_y_max`; a bay says where along it they grip. The
+127.0 x 4.78 tube (Atlas HSS, run 176) is named as an open choice, not made; every figure is on
+124 x 3.0. Nine fields added: `steering_rate` 1.5708 rad/s (90 °/s, runs 161/162; 180 °/s
+buildable, rejected), `steering_added_mass_min/max` 72 / 91 kg and `steering_power_peak` 3,500 W
+(162; not counted in `mass`, which is unchanged), `pitch_min/max` ±0.0733 rad (±4.2°, 169 option B),
+and left `null` with the reason: `roll_added_mass` (not known), `mast_speed` and `mast_accel` (0.20
+m/s and 1 m/s² today, 0.40 m/s and 2 m/s² proposed by 179; 184 has landed only as work in progress,
+`fb8e724`, no limits shown held). **Widened** (169 option B): `rotation_min/max` ±0.1745 -> ±0.2531
+rad (±10° -> ±14.5°) and `end_height_difference` 0.556 -> 0.780 m (pitch ±3° -> ±4.2° over
+10.616 m). No other value changes; every field keeps its name.
+
+**Why.** Since 2026-12-04 the owner's measure for the cell and the field is over a mix of bays of 8
+and of 9 modules, one rover carrying both, and the envelope described only the 9-module bay.
+Replacing its values with the 8-module bay's (run 176's branch) would break every landed rover-cell
+layout (C13); so the bay is added beside it. The entry's figures are what field placement already
+assumes (its 12.567 s and 11.746 s a bay include 161/162's 5.60 s entry at 90 °/s) and run 169's
+option B is the field's design case (pile tops 1.21-1.47 m).
+
+**Gains and losses.**
+
+| Program | Gains | Loses | Moves |
+|---|---|---|---|
+| Rover cell | Its 8-module layouts are on the shared record: `rover_cell_v8_m8` (196) and `rover_cell_v8_ta_m8` (192) grip `hold_2`/`hold_6`, as the 8-module entry says, and `bay::Holds(8)` puts them at its -2.860 / +1.716 m (`//layout:envelope_bays_test`, every rover-beneath layout). cycle_s (196, 192): v8 480.63 s at 9 (53.40 s a module), v8_m8 446.32 s at 8 (55.79), mix 54.53; v8_ta 456.17 s (50.69), v8_ta_m8 419.77 s (52.47). | Nothing. Its layouts carry `rotation_max_deg` 10.0 copied from 145's field: narrower than ±14.5°, which only reads it. | No layout, plan, score or check report. |
+| Field placement | The 8-module bay's grips and cradles come from the envelope (`field_placement/bay_figures.h` `EightModuleBay()`, `rover_machine.h` `EnvelopeBayGrip`), checked against the holds; pitch, roll and pile tops per bay, the steering rate behind the entry. 12.567 -> 11.746 s a bay with the entry (178 -> 181), 1.396 -> 1.468 s a module; pile-top cap 1.47 -> 1.66 m at 8 modules. | The roll limit (`rotation_max`, read as `RoverMachine::roll_max`) is ±14.5°, not ±10°: `placement_sweep` prints the wider limit and its margins, `placement_test` checks against it; no stroke reaches 10°. `end_height_difference` is read into `RoverMachine`, which nothing uses. The masts' speed is its own constant (0.20 m/s) until the envelope sets it. | No placement: `placement_sweep --baseline` at 9 and 8 modules prints the same seconds before and after (run 194's report). |
+
+The repair queued: none (nothing fails). Rover-cell may copy ±14.5° into its layouts' `rotation_max_deg`
+when it next re-reads the envelope; field placement may read `mast_speed` once a task sets it.
 
 ### 2026-12-03, run 145 (`145-the-rover-beneath-the`): the rover beneath the modules replaces the portal
 

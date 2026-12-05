@@ -22,6 +22,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <stdexcept>
 #include <string>
 #include <thread>
 #include <vector>
@@ -188,6 +189,17 @@ TEST(EightModuleBay, FiguresAndSceneMatchRun176) {
   EXPECT_NEAR(b.NearOverhang(), 1.876, 1e-6);
   EXPECT_NEAR(b.FarOverhang(), 3.020, 1e-6);
   EXPECT_NEAR(b.FarShare(), 0.625, 0.01 * 0.625);
+  // Run 194: its grips and cradles are the envelope's 8-module entry, the
+  // same to the micrometre as the holds give them.
+  EXPECT_EQ(b.near_hold, EnvelopeBayGrip(8).near_hold);
+  EXPECT_EQ(b.far_hold, EnvelopeBayGrip(8).far_hold);
+  EXPECT_NEAR(EnvelopeBayGrip(8).cradle_near, -2.860, 1e-9);
+  EXPECT_NEAR(EnvelopeBayGrip(8).cradle_far, 1.716, 1e-9);
+  EXPECT_EQ(b.CgOffset(), MakeBay(8, 2, 6).CgOffset());
+  EXPECT_NO_THROW(b.Check());
+  BayFigures moved = b;
+  moved.envelope_cg_offset = 0.600;
+  EXPECT_THROW(moved.Check(), std::runtime_error);
   const BayFigures nine = NineModuleBay();
   EXPECT_EQ(nine.length, 10.616);
   EXPECT_EQ(nine.mass, 410.3);

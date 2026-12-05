@@ -25,6 +25,7 @@
 #define FIELD_PLACEMENT_BAY_FIGURES_H_
 
 #include <cmath>
+#include <optional>
 #include <stdexcept>
 #include <string>
 
@@ -47,6 +48,10 @@ struct BayFigures {
   double ei = 4.18e5;               // N m^2, 124 x 3.0 (run 099)
   double cg_height = 0.103;         // m over the axis (run 100)
   double roll_inertia_per_m = 13.0; // kg m^2 / m about the axis (modules 2.382 wide, ours)
+  // The CoG from the masts' midpoint as the envelope gives it (run 194: minus
+  // the bay's masts_midpoint_y, read from its cradles), for a bay made from
+  // the envelope's entry; empty for one made from holds alone.
+  std::optional<double> envelope_cg_offset;
 
   static double HoldY(int k) { return kModulePitch * k - 0.412; }
   double MassPerMetre() const { return mass / length; }
@@ -54,6 +59,7 @@ struct BayFigures {
   // micrometre, so that the 9-module bay's is exactly 0 and its scene
   // computes as before task 181).
   double CgOffset() const {
+    if (envelope_cg_offset) return *envelope_cg_offset;
     const double mid = (HoldY(near_hold) + HoldY(far_hold)) / 2.0;
     return std::round((length / 2.0 - mid) * 1e6) / 1e6;
   }
@@ -69,12 +75,17 @@ struct BayFigures {
   double FarShare() const { return 1.0 - NearShare(); }
   std::string NearName() const { return std::to_string(near_hold); }
   std::string FarName() const { return std::to_string(far_hold); }
-  // Throws when the bay's holds are not the masts' spacing apart.
+  // Throws when the bay's holds are not the masts' spacing apart, or when
+  // the envelope's cradles (envelope_cg_offset) are not at its holds.
   void Check() const {
     const double spacing = HoldY(far_hold) - HoldY(near_hold);
     if (std::abs(spacing - 2.0 * HoldHalfSpan()) > 0.001)
       throw std::runtime_error("bay: hold_" + NearName() + "/hold_" + FarName() +
                                " not the masts' spacing apart");
+    const double mid = (HoldY(near_hold) + HoldY(far_hold)) / 2.0;
+    if (envelope_cg_offset && std::abs(*envelope_cg_offset - (length / 2.0 - mid)) > 0.001)
+      throw std::runtime_error("bay: the envelope's cradles are not at hold_" + NearName() + "/hold_" +
+                               FarName() + " of a bay of " + std::to_string(modules) + " modules");
   }
 };
 
@@ -92,9 +103,17 @@ inline BayFigures MakeBay(int modules, int near_hold, int far_hold) {
   b.mass = std::round((kTubeKgPerMetre * tube + kNeckKg + (modules + 1) * kRailKg + modules * kModuleKg) * 10) / 10;
   return b;
 }
-// The bay on main (410.3 kg over 10.616 m, centred) and run 174/176's.
+// The bay on main (410.3 kg over 10.616 m, centred) and run 174/176's. The
+// 8-module bay's grips and cradles are the envelope's (run 194, "bays": hold_2
+// /hold_6, cradles -2.860 / +1.716 m from its centre, so its CoG 0.572 m off
+// the masts' midpoint), to the micrometre as before.
 inline BayFigures NineModuleBay() { return MakeBay(9, 3, 7); }
-inline BayFigures EightModuleBay() { return MakeBay(8, 2, 6); }
+inline BayFigures EightModuleBay() {
+  const BayGrip& g = EnvelopeBayGrip(8);
+  BayFigures b = MakeBay(8, g.near_hold, g.far_hold);
+  b.envelope_cg_offset = std::round(-(g.cradle_near + g.cradle_far) / 2.0 * 1e6) / 1e6 + 0.0;
+  return b;
+}
 
 }  // namespace cell::field_placement
 
