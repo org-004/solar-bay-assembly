@@ -9,6 +9,9 @@ rigid, ask at most 0.90 of every motor's limit. 0.90 as run 045: inverse dynamic
 below physics on v6's takes (run 187; servo feedback on joint 1), so physics stays below 1.0.
 `--rovers 2` writes rover_cell_v7_two.json from rover_cell_v6_two.json.
 Standard library only:  python3 -I docs/rover-cell-r1/make_v7.py [--rovers 2]
+Run 187's evidence is in docs/rover-cell-r1/run187/: plan_layout --summary of both layouts at seeds
+1 and 2 (v7_s1.txt ...; the committed plans are seed 1's), //layout:torque_moves of v6 (with
+--limit 0.9), v7 and v7_two, and the end of run_physics --bay 0 of v7 and v7_two (phys_*.txt).
 """
 import json
 import os
