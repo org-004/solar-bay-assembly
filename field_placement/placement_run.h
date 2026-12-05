@@ -171,11 +171,14 @@ struct RunSettings {
   double seat_gap = 0.0001, seat_band = 0.00005, gap_gain = 5.0, seat_gap_max = 0.00025;
   double seat_hold = 0.0;
   bool window_average = true;
-  // Task 185 (ControlSettings::fit_window, quiet_share; each 0: off): P3
-  // and P5 end on a 0.2 s fit at the sensed roll's frequency when its
-  // amplitude and the height's range are within half the settle tolerance,
-  // and a mode a move could not ring by a tenth of it is left unshaped.
-  double fit_window = 0.2, fit_rms = 0.0001, fit_amp = 0.5, quiet_share = 0.1;
+  // Task 185 (ControlSettings::fit_window, quiet_share; both off): two
+  // levers on P3 that the sensed modes allow, each cut P3 at zero errors
+  // (300 kN/m: 0.996 -> 0.656 s with both) but neither landed:
+  // --fit-window 0.2 --fit-amp 0.5 took draw 82's axial joint force on 150
+  // kN/m in P7.2 from 1,051 to 1,528 N (P3 0.85 s, then P6 2.13 s), and
+  // --quiet-share 0.1 slowed the 8-module bay's P6 (zero errors, 300 kN/m:
+  // 6.146 -> 6.336 s).
+  double fit_window = 0, fit_rms = 0.0001, fit_amp = 0.5, quiet_share = 0;
   bool grouped_moves = false;
   double settle_window_z = -1;  // s; < 0: half a period of the slower of the along and the overhangs' modes
   bool trace = false;  // print a line of state every 50 ms to stderr

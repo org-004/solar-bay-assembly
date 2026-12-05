@@ -44,21 +44,19 @@
 namespace cell::field_placement {
 namespace {
 
-// Task 178: the baseline's bounds at 150, 300 and 500 kN/m (s; task 185, on
-// the modes sensed at the site's first bay: 6.956, 6.678 and 6.791 s; task
-// 178: 7.358, 6.967, 6.831; task 146: 8.057, 7.457, 7.225), and the median
-// of draws 0 to 2 (seed 1) on 300 kN/m (task 178: 7.953 s).
-constexpr double kBaselineBound[3] = {7.05, 6.78, 6.90};
+// Task 178: the baseline's bounds at 150, 300 and 500 kN/m (s; this run:
+// 7.358, 6.967 and 6.831 s; task 146: 8.057, 7.457, 7.225), and the median of
+// draws 0 to 2 (seed 1) on 300 kN/m (this run: 7.953 s; task 146's 200-draw
+// median 7.565 s). Task 185: the same on the modes the rover sensed.
+constexpr double kBaselineBound[3] = {7.45, 7.05, 6.95};
 constexpr int kTestDraws = 3;
 constexpr double kDrawsMedianBound = 8.05;
-// Task 181: the 8-module bay's baseline at 150, 300 and 500 kN/m (s; task
-// 185: 6.204, 6.213, 5.921; task 181: 6.603, 6.146, 6.108).
-constexpr double kBaselineBound8[3] = {6.30, 6.31, 6.02};
+// Task 181: the 8-module bay's baseline at 150, 300 and 500 kN/m (s; this run: 6.603, 6.146, 6.108).
+constexpr double kBaselineBound8[3] = {6.70, 6.25, 6.20};
 // Task 184: at 0.40 m/s and 2 m/s^2 on 300 kN/m, the baselines of the 9- and
-// 8-module bays and the draws' median (s; task 185: 6.357, 6.087; task 184,
-// P7 braking 0.3 m/s^2: 6.646, 6.020 and 7.724; at run 158's masts 6.967,
-// 6.146 and 7.953).
-constexpr double kFastBaselineBound[2] = {6.45, 6.19};
+// 8-module bays and the draws' median (s; this run, P7 braking 0.3 m/s^2:
+// 6.646, 6.020 and 7.724; at run 158's masts 6.967, 6.146 and 7.953).
+constexpr double kFastBaselineBound[2] = {6.72, 6.10};
 constexpr double kFastDrawsMedianBound = 7.80;
 
 TEST(JointCapture, BareAndLeadInAgreeWithTheGeometry) {
