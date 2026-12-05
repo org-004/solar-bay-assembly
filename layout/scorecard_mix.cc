@@ -105,6 +105,19 @@ std::optional<Mix> ComputeMix(const Scorecard& card, int bay_modules, std::strin
   const CycleFigures figures = CycleFiguresOf(*plan);
   mix.layout_m8_sha256 = Sha256OfFile(layout_path);
   mix.plan_m8_sha256 = Sha256OfFile(plan_path);
+  // The twin's torque gate from its committed card, when that card is of the
+  // twin's plan as it is (task 199).
+  const std::string twin_card = ReadFile(Dir("SCORES_DIR", "rover_cell/scores") + "/" + mix.layout_m8 + ".json");
+  if (!twin_card.empty()) {
+    const std::optional<Scorecard> c = ScorecardFromJson(twin_card, error);
+    if (!c) {
+      *error = mix.layout_m8 + "'s card: " + *error;
+      return std::nullopt;
+    }
+    for (const Gate& g : c->gates) {
+      if (g.name == kTorqueGateName && c->plan_sha256 == mix.plan_m8_sha256) mix.torque_m8 = g;
+    }
+  }
   mix.cycle_s_m9 = *cycle->value;
   mix.cycle_s_m8 = Round6(figures.bays > 0 ? figures.cycle_s : plan->bay_planned_s);
   const std::string bound_dir = Dir("BOUND_DIR", "rover_cell/bound");
@@ -196,6 +209,13 @@ std::string MixText(const Mix& mix) {
   for (const Measure& m : mix.measures) {
     out += m.name + std::string(width - m.name.size() + 2, ' ') +
            (m.value ? Fixed(*m.value, 6) : std::string("none")) + "  " + m.basis + "\n";
+  }
+  if (mix.torque_m8) {
+    const Gate& g = *mix.torque_m8;
+    out += "the twin's " + g.name + " (its card): " + Fixed(g.figure, 4) + " " + g.holds + " " +
+           Fixed(g.limit, 1) + " " + (g.pass ? "pass" : "FAIL") + ": " + g.basis + "\n";
+  } else {
+    out += "the twin's " + std::string(kTorqueGateName) + ": none (its card holds none for its plan)\n";
   }
   return out;
 }

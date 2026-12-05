@@ -68,6 +68,22 @@
       "timeout_s": 60
     },
     {
+      "program": "rover-cell",
+      "id": "torque_ratio",
+      "name": "Worst motor torque demand over its limit in the chosen layout's plans, per type",
+      "unit": "1",
+      "better": "lower",
+      "tier": "P1",
+      "description": "Beside s_per_module (P1, the owner, 2026-12-04; task 199): the scorecard's gate motor_torque_ratio of each type of bay of the chosen rover-cell version, the worst demand of torque over a joint motor's limit by inverse dynamics (mj_inverse along each segment as the committed plan times it, the held part rigid) over every gated arm (the KR 210s; arms whose models carry no torque limits are named on the card as not gated), joint and segment of the three-bay plan. A version above 1.0 in either type is not chosen. Physics reads up to about 0.07 above this figure (runs 045, 209). Series m9 and m8 are the 9-module layout and its 8-module twin.",
+      "series": [
+        {"id": "m9", "name": "9-module bays"},
+        {"id": "m8", "name": "8-module bays"}
+      ],
+      "command": ["python3", "kpi/rover_cell.py", "--kpi", "torque_ratio"],
+      "paths": ["rover_cell/versions.json", "rover_cell/scores", "kpi/rover_cell.py"],
+      "timeout_s": 60
+    },
+    {
       "program": "field-placement",
       "id": "placed_s",
       "name": "Seconds per bay placed over the mix of 8 and 9 module bays, from the aisle to release",

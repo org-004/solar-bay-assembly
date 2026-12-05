@@ -766,6 +766,33 @@ cc_test(
     ],
 )
 
+# The motor torque gate of the scorecard (layout/scorecard_torque.h, task 199):
+# the chosen version's two plans pass and their cards hold the figure,
+# rover_cell_v4 fails, and a plan made to fail (module_arm_a's moves at speed
+# scale 1) is refused as chosen by tools/evolution/bay_types.py.
+#   bazel test --config=opt //layout:torque_gate_test
+cc_test(
+    name = "torque_gate_test",
+    size = "medium",
+    srcs = ["torque_gate_test.cc"],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + SCORE_FILES + [
+        "//rover_cell:bay_count/make_m8.py",
+        "//rover_cell:bay_count/m8_test.py",
+        "//tools:evolution/bay_types.py",
+    ],
+    env = LAYOUT_ENV | {
+        "PLAN_DIR": "rover_cell/plans",
+        "SCORES_DIR": "rover_cell/scores",
+    },
+    deps = [
+        ":layout",
+        ":layout_model",
+        ":layout_plan",
+        ":scorecard",
+        "@googletest//:gtest_main",
+    ],
+)
+
 # A move's extra path tries on several threads give what they give on one.
 cc_test(
     name = "layout_plan_tries_test",
@@ -1054,12 +1081,15 @@ cc_library(
         "scorecard_file.cc",
         "scorecard_mix.cc",
         "scorecard_process.cc",
+        "scorecard_torque.cc",
     ],
     hdrs = [
         "scorecard.h",
         "scorecard_process.h",
+        "scorecard_torque.h",
     ],
     deps = [
+        "//arm:arm_catalog",
         "//bay:flat_rack",
         ":layout",
         ":layout_check",

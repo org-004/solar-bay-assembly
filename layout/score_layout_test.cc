@@ -27,6 +27,14 @@ Result Score(const std::vector<std::string>& args) {
   return run;
 }
 
+// The line of the output that starts with `name` ("" if none).
+std::string LineFrom(const std::string& out, const std::string& name) {
+  const std::size_t at = out.find("\n" + name + " ");
+  if (at == std::string::npos) return "";
+  const std::size_t end = out.find('\n', at + 1);
+  return out.substr(at + 1, end == std::string::npos ? std::string::npos : end - at - 1);
+}
+
 // The first line of the output with `name` as a word of it.
 std::string RowOf(const std::string& out, const std::string& name) {
   std::size_t at = 0;
@@ -44,7 +52,7 @@ std::string RowOf(const std::string& out, const std::string& name) {
 }
 
 TEST(ScoreLayout, PrintsEveryMeasureAndGateOfTheChosenLayout) {
-  const Result run = Score({"rover_cell_v4"});
+  const Result run = Score({"rover_cell_v11"});
   EXPECT_EQ(run.exit_code, 0) << run.out;
   for (const char* name :
        {"cycle_s", "failures_per_bay", "physics_share", "part_count", "arms",
@@ -57,11 +65,30 @@ TEST(ScoreLayout, PrintsEveryMeasureAndGateOfTheChosenLayout) {
     EXPECT_FALSE(RowOf(run.out, name).empty()) << name << " in\n" << run.out;
   }
   for (const char* name :
-       {"check_rows_failed", "least_clearance_m", "mass_in_transit_kg"}) {
+       {"check_rows_failed", "least_clearance_m", "mass_in_transit_kg", "motor_torque_ratio"}) {
     EXPECT_NE(run.out.find(std::string("\n") + name), std::string::npos) << name;
   }
   EXPECT_NE(run.out.find(" pass "), std::string::npos);
   EXPECT_EQ(run.out.find("FAIL"), std::string::npos) << run.out;
+  // The torque gate names the arm, joint, step and ratio, and the arms not gated.
+  const std::string torque = LineFrom(run.out, "motor_torque_ratio");
+  for (const char* part : {"module_arm_a j1, step ", "0.9000", "not gated", "pin_arm_a"}) {
+    EXPECT_NE(torque.find(part), std::string::npos) << part << " in " << torque;
+  }
+  // So does the twin's, on the card of the 9-module layout.
+  EXPECT_NE(run.out.find("the twin's motor_torque_ratio (its card): 0.8999 <= 1.0 pass"),
+            std::string::npos)
+      << run.out;
+}
+
+TEST(ScoreLayout, ATorqueInfeasibleVersionFails) {
+  // rover_cell_v4, chosen on 2026-12-03 at 536.72 s with its KR 210s at up to
+  // 1.42 of a motor's limit: the motor torque gate fails it (task 199).
+  const Result run = Score({"rover_cell_v4"});
+  EXPECT_EQ(run.exit_code, 1) << run.out;
+  const std::string torque = LineFrom(run.out, "motor_torque_ratio");
+  EXPECT_NE(torque.find("FAIL"), std::string::npos) << torque;
+  EXPECT_NE(torque.find("module_arm_a j1"), std::string::npos) << torque;
 }
 
 TEST(ScoreLayout, NoPlanNoScorecard) {
@@ -72,7 +99,11 @@ TEST(ScoreLayout, NoPlanNoScorecard) {
 
 TEST(ScoreLayout, AllListsEveryScoredLayout) {
   const Result run = Score({"--all"});
-  EXPECT_EQ(run.exit_code, 0) << run.out;
+  // v1 to v4 (and v4's twin) fail the motor torque gate (task 199).
+  EXPECT_EQ(run.exit_code, 1) << run.out;
+  EXPECT_NE(RowOf(run.out, "rover_cell_v4").find("FAIL: motor_torque_ratio"), std::string::npos)
+      << run.out;
+  EXPECT_EQ(RowOf(run.out, "rover_cell_v11").find("FAIL"), std::string::npos) << run.out;
   for (const char* name : {"rover_cell_v1", "rover_cell_v2", "rover_cell_v3", "rover_cell_v4"}) {
     EXPECT_FALSE(RowOf(run.out, name).empty()) << name << " in\n" << run.out;
   }
@@ -83,7 +114,7 @@ TEST(ScoreLayout, AllListsEveryScoredLayout) {
 
 TEST(ScoreLayout, JsonReadsBack) {
   const Result run = Score({"rover_cell_v4", "--json"});
-  EXPECT_EQ(run.exit_code, 0);
+  EXPECT_EQ(run.exit_code, 1);
   std::string error;
   const std::optional<Scorecard> card = ScorecardFromJson(run.out, &error);
   ASSERT_TRUE(card.has_value()) << error;

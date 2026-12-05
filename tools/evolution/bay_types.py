@@ -10,7 +10,10 @@ naming every reason, when
   - the twin's layout, plan or scores file is missing;
   - NAME is not of 9 modules or NAME_m8 not of 8;
   - a scores file is not of its layout and plan as they are (write it again);
-  - a gate of either scorecard fails;
+  - a gate of either scorecard fails, or either has no motor_torque_ratio gate
+    (task 199: every joint of every gated arm within its motor's torque over
+    the bays of each plan; a card written before the gate: score_layout
+    NAME --refresh);
   - the two layouts are not one cell (rover_cell/bay_count/m8_test.py, task
     196: the twin is make_m8.py's output, and differs only where the bay's
     count decides);
@@ -24,6 +27,8 @@ import hashlib
 import importlib.util
 import json
 import os
+
+TORQUE_GATE = "motor_torque_ratio"  # layout/scorecard_torque.h (task 199).
 
 
 def _sha(path):
@@ -79,6 +84,9 @@ def check(root, name):
         bad = [g["name"] for g in card.get("gates", []) if not g.get("pass")]
         if bad or not card.get("gates"):
             faults.append("%s fails a gate: %s" % (n, ", ".join(bad) or "no gates"))
+        if TORQUE_GATE not in [g.get("name") for g in card.get("gates", [])]:
+            faults.append("%s has no %s gate: bazel run //layout:score_layout -- %s --refresh"
+                          % (n, TORQUE_GATE, n))
     m8 = _m8_test(root)
     mk = m8.make_m8.make_m8(l9)
     if mk != l8:
