@@ -2,7 +2,7 @@
 # never another program's directory. Its targets are private to it.
 load("@rules_cc//cc:cc_library.bzl", "cc_library")
 load("@rules_cc//cc:cc_test.bzl", "cc_test")
-load("//layout_gen:bench/py3_test.bzl", "py3_test")
+load("//tools:py3_test.bzl", "py3_test")
 
 # Whether the rover holds a tube at a height, from the shared envelope.
 # Include as "rover_cell/tube_reach.h".

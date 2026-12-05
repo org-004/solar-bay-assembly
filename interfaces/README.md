@@ -1,8 +1,7 @@
 # interfaces/
 
-What the three programs of this repository agree on: the rover cell (`rover_cell/`),
-the layout generator (`layout_gen/`) and tube placement in the field
-(`field_placement/`). One home for each shared figure, so that no program keeps its own
+What the two programs of this repository agree on: the rover cell (`rover_cell/`)
+and tube placement in the field (`field_placement/`). One home for each shared figure, so that no program keeps its own
 copy.
 
 ## The rule: a change by a task that states its effect (C15)
@@ -13,7 +12,6 @@ conditions:
 
 - the task says what each program that reads it gains and loses:
   - **rover cell:** which of its pieces, layouts and tests read the field, and what they do now;
-  - **layout generator:** which layouts or generated rows move, or that none do;
   - **tube placement in the field:** which placements, times or margins move, or that none do;
 - the change is recorded below, under "Changes", with its date, run and reason;
 - each field says its basis: decided (by the owner), derived (with the run), or ours;
@@ -44,7 +42,7 @@ depends on no program's code: `interfaces/BUILD.bazel` lists no dep on either.
 
 What it will hold, as the programs come to agree on it: the parts as all programs see
 them (the tube, the module, the rails, their tolerances), the form of a row of the
-field that the layout generator writes and the field placement reads, and the
+field that the field placement reads, and the
 interfaces between the rover and the cell. Each arrives by a task, as above.
 
 ## Build and test
@@ -99,14 +97,8 @@ against the portal's record. `rover_cell/tube_reach_test.cc` checks the new rang
 modules (lane 1.5 to ≥ 1.68 m, the pin arms working from below either side of the body, the
 layout form's rover read from this envelope), then drop the portal record.
 
-**Layout generator.** No bench row or generated layout moves: no file of `layout_gen/` reads
-the envelope; constraint-set/1's rover is the portal of the checker's commit, whose figures
-`check_layout` now reads from the portal's record, unchanged; so does run 137's generator
-(`layout_gen/rover/`, its templates the portal cells `rover_cell_v2`/`v2_ma2`), whose results
-rest on the same checker. Its texts (`layout_gen/bench/schema_1.json`, `layout_gen/bench/harness.py`,
-`layout_gen/bench/draw_1.py`, `layout_gen/bench/README.md`, `layout_gen/rover/templates/`) still name
-`interfaces/rover_envelope.json` for that portal; the repair, queued for layout-gen after 137:
-name the portal's record there, and a constraint set on the new rover once the cell is re-laid.
+**Layout generator.** Retired by the owner on 2026-12-04; its code left `main` in run 201
+(it stays in git history). Its paragraph here, and the one under run 105 below, went with it.
 
 **Tube placement in the field.** Gains: the machine it is to be rebuilt on (task 146): track
 1.10 m, wheelbase 4.60 m, steering and turning radius for the parallel-park entry, the masts at
@@ -153,9 +145,6 @@ and rail rack 0.40 m further out; the arms stowed below the cradles while the po
 moves; and the layout form extended so that an arm may stand on the lane floor (today
 every arm stands on a platform). `rover_cell/tube_reach_test.cc` now checks the committed
 envelope's answer (1.85 m is held) instead of its refusal.
-
-**Layout generator.** No layout or generated row moves: no file of `layout_gen/` reads
-the envelope. Its future rover-cell layouts take their rover from here.
 
 **Tube placement in the field.** Gains: the figures it designs its attachments within,
 and the portal run 100 recommended and run 104 simulated (track 3.15 m, 2.60 s floor,

@@ -1,6 +1,6 @@
 # The repository's own checks that Bazel runs. tools/check.sh runs them with
 # the rest before landing.
-load("//layout_gen:bench/py3_test.bzl", "py3_test")
+load("//tools:py3_test.bzl", "py3_test")
 
 # Every tracked .cc at most 1,000 lines, every .h at most 600 and opening with
 # a comment, but for file_size_exceptions.txt. It reads the whole checkout, so
