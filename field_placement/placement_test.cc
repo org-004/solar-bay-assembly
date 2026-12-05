@@ -49,9 +49,10 @@ constexpr double kDrawsMedianBound = 8.05;
 // Task 181: the 8-module bay's baseline at 150, 300 and 500 kN/m (s; this run: 6.603, 6.146, 6.108).
 constexpr double kBaselineBound8[3] = {6.70, 6.25, 6.20};
 // Task 184: at 0.40 m/s and 2 m/s^2 on 300 kN/m, the baselines of the 9- and
-// 8-module bays and the draws' median (s; this run: FILL).
+// 8-module bays and the draws' median (s; this run: 6.387, 5.807 and 7.463;
+// at run 158's masts 6.967, 6.146 and 7.953).
 constexpr double kFastBaselineBound[2] = {6.45, 5.90};
-constexpr double kFastDrawsMedianBound = 9.99;
+constexpr double kFastDrawsMedianBound = 7.55;
 
 TEST(JointCapture, BareAndLeadInAgreeWithTheGeometry) {
   for (double w : {0.0, 0.003}) {
