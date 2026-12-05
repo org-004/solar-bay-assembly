@@ -16,37 +16,46 @@
 <text x="66" y="48.00" text-anchor="end" fill="#444444">1000</text>
 <line x1="72" y1="244" x2="616" y2="244" stroke="#444444"/>
 <text transform="translate(16 144.00) rotate(-90)" text-anchor="middle" fill="#444444">cycle time (s per bay)</text>
-<text x="99.20" y="260" text-anchor="middle" fill="#444444">v26</text>
-<text x="153.60" y="260" text-anchor="middle" fill="#444444">v27</text>
-<text x="208.00" y="260" text-anchor="middle" fill="#444444">v28</text>
-<text x="262.40" y="260" text-anchor="middle" fill="#444444">v29</text>
-<text x="316.80" y="260" text-anchor="middle" fill="#444444">v30</text>
-<text x="371.20" y="260" text-anchor="middle" fill="#444444">v31</text>
-<text x="425.60" y="260" text-anchor="middle" fill="#444444">v32</text>
-<text x="480.00" y="260" text-anchor="middle" fill="#444444">v33</text>
-<text x="534.40" y="260" text-anchor="middle" fill="#444444">v34</text>
-<text x="588.80" y="260" text-anchor="middle" fill="#444444">v35</text>
-<polyline fill="none" stroke="#1f5fa8" stroke-width="1.5" points="153.60,114.48 208.00,132.67 262.40,136.66 316.80,133.20 371.20,130.07 480.00,140.62 534.40,147.87 588.80,152.77"/>
-<circle cx="99.20" cy="113.78" r="5" fill="#9aa5b1" stroke="#9aa5b1" stroke-width="2"/>
-<text x="99.20" y="103.78" text-anchor="middle" fill="#222222">651.09</text>
-<circle cx="153.60" cy="114.48" r="5" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="2"/>
-<text x="153.60" y="104.48" text-anchor="middle" fill="#222222">647.58</text>
-<circle cx="208.00" cy="132.67" r="5" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="2"/>
-<text x="208.00" y="122.67" text-anchor="middle" fill="#222222">556.67</text>
-<circle cx="262.40" cy="136.66" r="5" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="2"/>
-<text x="262.40" y="126.66" text-anchor="middle" fill="#222222">536.72</text>
-<circle cx="316.80" cy="133.20" r="5" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="2"/>
-<text x="316.80" y="123.20" text-anchor="middle" fill="#222222">553.98</text>
-<circle cx="371.20" cy="130.07" r="5" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="2"/>
-<text x="371.20" y="120.07" text-anchor="middle" fill="#222222">569.64</text>
-<circle cx="425.60" cy="133.72" r="5" fill="#9aa5b1" stroke="#9aa5b1" stroke-width="2"/>
-<text x="425.60" y="123.72" text-anchor="middle" fill="#222222">551.42</text>
-<circle cx="480.00" cy="140.62" r="5" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="2"/>
-<text x="480.00" y="130.62" text-anchor="middle" fill="#222222">516.92</text>
-<circle cx="534.40" cy="147.87" r="5" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="2"/>
-<text x="534.40" y="137.87" text-anchor="middle" fill="#222222">480.63</text>
-<circle cx="588.80" cy="152.77" r="5" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="2"/>
-<text x="588.80" y="142.77" text-anchor="middle" fill="#222222">456.17</text>
+<text x="92.92" y="260" text-anchor="middle" fill="#444444">v26</text>
+<text x="134.77" y="260" text-anchor="middle" fill="#444444">v27</text>
+<text x="176.62" y="260" text-anchor="middle" fill="#444444">v28</text>
+<text x="218.46" y="260" text-anchor="middle" fill="#444444">v29</text>
+<text x="260.31" y="260" text-anchor="middle" fill="#444444">v30</text>
+<text x="302.15" y="260" text-anchor="middle" fill="#444444">v31</text>
+<text x="344.00" y="260" text-anchor="middle" fill="#444444">v32</text>
+<text x="385.85" y="260" text-anchor="middle" fill="#444444">v33</text>
+<text x="427.69" y="260" text-anchor="middle" fill="#444444">v34</text>
+<text x="469.54" y="260" text-anchor="middle" fill="#444444">v35</text>
+<text x="511.38" y="260" text-anchor="middle" fill="#444444">v36</text>
+<text x="553.23" y="260" text-anchor="middle" fill="#444444">v37</text>
+<text x="595.08" y="260" text-anchor="middle" fill="#444444">v38</text>
+<polyline fill="none" stroke="#1f5fa8" stroke-width="1.5" points="134.77,114.48 176.62,132.67 218.46,136.66 260.31,133.20 302.15,130.07 385.85,140.62 427.69,147.87 469.54,152.77"/>
+<circle cx="92.92" cy="113.78" r="5" fill="#9aa5b1" stroke="#9aa5b1" stroke-width="2"/>
+<text x="92.92" y="103.78" text-anchor="middle" fill="#222222">651.09</text>
+<circle cx="134.77" cy="114.48" r="5" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="2"/>
+<text x="134.77" y="104.48" text-anchor="middle" fill="#222222">647.58</text>
+<circle cx="176.62" cy="132.67" r="5" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="2"/>
+<text x="176.62" y="122.67" text-anchor="middle" fill="#222222">556.67</text>
+<circle cx="218.46" cy="136.66" r="5" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="2"/>
+<text x="218.46" y="126.66" text-anchor="middle" fill="#222222">536.72</text>
+<circle cx="260.31" cy="133.20" r="5" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="2"/>
+<text x="260.31" y="123.20" text-anchor="middle" fill="#222222">553.98</text>
+<circle cx="302.15" cy="130.07" r="5" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="2"/>
+<text x="302.15" y="120.07" text-anchor="middle" fill="#222222">569.64</text>
+<circle cx="344.00" cy="133.72" r="5" fill="#9aa5b1" stroke="#9aa5b1" stroke-width="2"/>
+<text x="344.00" y="123.72" text-anchor="middle" fill="#222222">551.42</text>
+<circle cx="385.85" cy="140.62" r="5" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="2"/>
+<text x="385.85" y="130.62" text-anchor="middle" fill="#222222">516.92</text>
+<circle cx="427.69" cy="147.87" r="5" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="2"/>
+<text x="427.69" y="137.87" text-anchor="middle" fill="#222222">480.63</text>
+<circle cx="469.54" cy="152.77" r="5" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="2"/>
+<text x="469.54" y="142.77" text-anchor="middle" fill="#222222">456.17</text>
+<circle cx="511.38" cy="136.93" r="5" fill="#9aa5b1" stroke="#9aa5b1" stroke-width="2"/>
+<text x="511.38" y="126.93" text-anchor="middle" fill="#222222">535.33</text>
+<circle cx="553.23" cy="140.67" r="5" fill="#9aa5b1" stroke="#9aa5b1" stroke-width="2"/>
+<text x="553.23" y="130.67" text-anchor="middle" fill="#222222">516.66</text>
+<circle cx="595.08" cy="149.84" r="5" fill="#9aa5b1" stroke="#9aa5b1" stroke-width="2"/>
+<text x="595.08" y="139.84" text-anchor="middle" fill="#222222">470.81</text>
 <circle cx="72" cy="284" r="4" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="2"/>
 <text x="82" y="288" fill="#444444">planned</text>
 <rect x="158" y="280" width="8" height="8" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="2"/>
