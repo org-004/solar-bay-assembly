@@ -154,9 +154,10 @@ StagePlace StagePlaceAt(const Layout& layout, const std::vector<BayEvent>& event
 
 std::vector<PhaseTime> StagedPhases(const Layout& layout, const CheckReport& report, int bay,
                                     const std::map<int, StepTime>& times,
-                                    const std::vector<BayEvent>& events, double bay_end) {
+                                    const std::vector<BayEvent>& events, double bay_end,
+                                    int stride) {
   const int stages = StageCount(layout);
-  const int n = static_cast<int>(report.steps.size());
+  const int n = stride > 0 ? stride : static_cast<int>(report.steps.size());
   const BayEvent* tube = EventOf(events, bay, "tube_in");
   const BayEvent* clamp = EventOf(events, bay, "clamp");
   const std::vector<const BayEvent*> transfers = TransfersOf(events, bay);
@@ -238,10 +239,14 @@ void WaitsThroughTransfers(const Layout& layout, const std::vector<BayEvent>& ev
 
 std::vector<std::string> StagedFaults(const LayoutScene& scene, const CheckReport& report,
                                       const Plan& plan, const VerifyOptions& options) {
+  return StagedFaults(scene, SameBays(scene.layout(), report, plan.bays), plan, options);
+}
+
+std::vector<std::string> StagedFaults(const LayoutScene& scene, const BayRun& run,
+                                      const Plan& plan, const VerifyOptions& options) {
   std::vector<std::string> out;
-  const Layout& L = scene.layout();
   const double tol = options.time_tolerance_s;
-  if (!L.staging) {
+  if (!scene.layout().staging) {
     for (const BayEvent& e : plan.events) {
       if (e.kind == "transfer") {
         out.push_back(Fmt("bay %d: a transfer from %.3f s, and the layout has no staging", e.bay,
@@ -250,16 +255,10 @@ std::vector<std::string> StagedFaults(const LayoutScene& scene, const CheckRepor
     }
     return out;
   }
-  const std::vector<Stage> stages = StagesOf(L);
+  const std::vector<Stage> stages = StagesOf(scene.layout());
   const int count = static_cast<int>(stages.size());
-  const int n = static_cast<int>(report.steps.size());
-  const int bays = std::max(1, plan.bays);
-  std::map<int, int> stage_of;  // A step of one bay to its stage.
-  std::vector<const BayStep*> transfer_steps;
-  for (const BayStep& s : report.steps) {
-    stage_of[s.number] = StageIndexOf(L, s);
-    if (s.kind == "transfer") transfer_steps.push_back(&s);
-  }
+  const int n = run.stride;
+  const int bays = std::min(std::max(1, plan.bays), run.Bays());
   std::map<int, const StepTime*> times;
   for (const StepTime& t : plan.steps) times[t.number] = &t;
   auto start_of = [&](int number) {
@@ -281,6 +280,14 @@ std::vector<std::string> StagedFaults(const LayoutScene& scene, const CheckRepor
   };
   for (int b = 0; b < bays; ++b) {
     const std::string of = bays > 1 ? Fmt("bay %d: ", b) : "";
+    const Layout& L = *run.layouts[b];
+    const CheckReport& report = *run.reports[b];
+    std::map<int, int> stage_of;  // A step of the bay to its stage.
+    std::vector<const BayStep*> transfer_steps;
+    for (const BayStep& s : report.steps) {
+      stage_of[s.number] = StageIndexOf(L, s);
+      if (s.kind == "transfer") transfer_steps.push_back(&s);
+    }
     const std::vector<const BayEvent*> transfers = TransfersOf(plan.events, b);
     if (static_cast<int>(transfers.size()) != count - 1) {
       out.push_back(of + Fmt("the plan has %zu transfers, the layout's %d stages need %d",

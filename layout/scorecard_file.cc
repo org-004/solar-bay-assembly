@@ -127,6 +127,7 @@ std::string ScorecardToJson(const Scorecard& card) {
     mix["plan_m8_sha256"] = x.plan_m8_sha256;
     mix["bound_sha256"] = x.bound_sha256;
     mix["bound_m8_sha256"] = x.bound_m8_sha256;
+    if (!x.plan_mix_sha256.empty()) mix["plan_mix_sha256"] = x.plan_mix_sha256;
     mix["cycle_s_m9"] = x.cycle_s_m9;
     mix["cycle_s_m8"] = x.cycle_s_m8;
     mix["bound_s_m9"] = x.bound_s_m9 ? OJson(*x.bound_s_m9) : OJson(nullptr);
@@ -228,6 +229,9 @@ std::optional<Scorecard> ScorecardFromJson(const std::string& text,
       mix.plan_m8_sha256 = x.at("plan_m8_sha256").get<std::string>();
       mix.bound_sha256 = x.at("bound_sha256").get<std::string>();
       mix.bound_m8_sha256 = x.at("bound_m8_sha256").get<std::string>();
+      if (x.contains("plan_mix_sha256")) {
+        mix.plan_mix_sha256 = x.at("plan_mix_sha256").get<std::string>();
+      }
       mix.cycle_s_m9 = x.at("cycle_s_m9").get<double>();
       mix.cycle_s_m8 = x.at("cycle_s_m8").get<double>();
       if (!x.at("bound_s_m9").is_null()) mix.bound_s_m9 = x.at("bound_s_m9").get<double>();

@@ -3,9 +3,11 @@
 #include "layout/layout_bays.h"
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <cstdarg>
 #include <cstdio>
+#include <cstdlib>
 #include <map>
 #include <memory>
 #include <set>
@@ -86,8 +88,52 @@ std::vector<StepInBay> StepsOfBays(const CheckReport& report, int bays) {
 }
 
 Built BuiltInBay(Built bay0, int bay, int modules_per_bay) {
-  bay0.on_pallets = std::max(0, bay0.on_pallets - bay * modules_per_bay);
+  return BuiltAfter(std::move(bay0), bay * modules_per_bay);
+}
+
+int PointIndexAfter(const BayStep& step, int taken) {
+  return step.kind == "module_take" ? step.index + taken : step.index;
+}
+
+Built BuiltAfter(Built bay0, int taken) {
+  bay0.on_pallets = std::max(0, bay0.on_pallets - taken);
   return bay0;
+}
+
+BayRun SameBays(const Layout& layout, const CheckReport& report, int bays) {
+  const size_t n = static_cast<size_t>(std::max(1, bays));
+  return BaysOf(std::vector<const Layout*>(n, &layout),
+                std::vector<const CheckReport*>(n, &report));
+}
+
+BayRun BaysOf(const std::vector<const Layout*>& layouts,
+              const std::vector<const CheckReport*>& reports) {
+  BayRun run;
+  run.layouts = layouts;
+  run.reports = reports;
+  int taken = 0;
+  for (size_t b = 0; b < reports.size(); ++b) {
+    run.stride = std::max(run.stride, static_cast<int>(reports[b]->steps.size()));
+    const int takes = ModulesPerBay(*reports[b]);
+    // Fewer modules left than the bay takes: a full set of pallets.
+    if (b > 0 && taken + takes > PointCount(*layouts[b], "module_take")) taken = 0;
+    run.taken.push_back(taken);
+    taken += takes;
+  }
+  return run;
+}
+
+std::vector<StepInBay> StepsOfBays(const BayRun& run) {
+  std::vector<StepInBay> out;
+  for (int b = 0; b < run.Bays(); ++b) {
+    for (const BayStep& s : run.reports[b]->steps) {
+      StepInBay x{b, s};
+      x.step.number = StepNumberInBay(s.number, b, run.stride);
+      x.step.index = PointIndexAfter(s, run.taken[b]);
+      out.push_back(std::move(x));
+    }
+  }
+  return out;
 }
 
 // ---------------------------------------------------------------- the ways
@@ -297,6 +343,41 @@ CycleFigures CycleFiguresOf(const Plan& plan) {
   return c;
 }
 
+Changeover ChangeoverOf(const Layout& layout, const Plan& plan, int upto) {
+  Changeover c;
+  const int bays = std::max(1, plan.bays);
+  std::vector<const BayEvent*> in(bays, nullptr), out(bays, nullptr);
+  for (const BayEvent& e : plan.events) {
+    if (e.bay < 0 || e.bay >= bays) continue;
+    if (e.kind == "tube_in") in[e.bay] = &e;
+    if (e.kind == "bay_out") out[e.bay] = &e;
+  }
+  for (int b = 0; b < bays; ++b) {
+    if (in[b] == nullptr || out[b] == nullptr) return Changeover{};
+    c.modules.push_back(plan.bay_modules.empty() ? BayModules(layout) : plan.bay_modules[b]);
+    const double next = b + 1 < bays ? in[b + 1]->t0 : NextTubeStart(layout, *out[b]);
+    c.interval_s.push_back(next - in[b]->t0);
+  }
+  std::map<int, std::pair<double, int>> sum;  // By count: steady intervals and how many.
+  for (int b = 1; b < bays; ++b) {
+    if (c.modules[b] != c.modules[b - 1]) continue;
+    sum[c.modules[b]].first += c.interval_s[b];
+    sum[c.modules[b]].second += 1;
+  }
+  for (const auto& [m, s] : sum) c.steady_s[m] = s.first / s.second;
+  for (int b = 1; b < bays; ++b) {
+    const std::pair<int, int> key{c.modules[b - 1], c.modules[b]};
+    if (key.first == key.second || c.changeover_s.count(key) || !c.steady_s.count(key.second)) {
+      continue;
+    }
+    c.changeover_s[key] = c.interval_s[b] - c.steady_s[key.second];
+  }
+  const int last = upto < 0 || upto >= bays ? bays - 1 : upto;
+  c.span_s = out[last]->t1 - in[0]->t0;
+  for (int b = 0; b <= last; ++b) c.span_modules += c.modules[b];
+  return c;
+}
+
 // ------------------------------------------------------------ early steps
 
 bool TouchesTheBay(const std::string& kind) {
@@ -325,14 +406,25 @@ Nearest AgainstTheTubeComingIn(const LayoutScene& scene, mjData* d,
 std::vector<std::string> BetweenBays(const LayoutScene& scene, const Plan& plan,
                                      const CheckReport& report, double tolerance_s,
                                      double tolerance_m) {
+  return BetweenBays(scene, plan, SameBays(scene.layout(), report, plan.bays), tolerance_s,
+                     tolerance_m);
+}
+
+std::vector<std::string> BetweenBays(const LayoutScene& scene, const Plan& plan,
+                                     const BayRun& run, double tolerance_s,
+                                     double tolerance_m) {
   std::vector<std::string> out;
   if (plan.bays <= 1) return out;
-  const int steps_per_bay = static_cast<int>(report.steps.size());
-  std::map<int, std::string> kind_of;  // A step of one bay, by number.
-  for (const BayStep& s : report.steps) kind_of[s.number] = s.kind;
+  const int steps_per_bay = run.stride;
+  std::vector<std::map<int, std::string>> kind_of(run.reports.size());  // By bay, by number.
+  for (size_t b = 0; b < run.reports.size(); ++b) {
+    for (const BayStep& s : run.reports[b]->steps) kind_of[b][s.number] = s.kind;
+  }
   auto touches = [&](int number) {
-    auto it = kind_of.find(StepOfBay(number, steps_per_bay));
-    return it == kind_of.end() || TouchesTheBay(it->second);
+    const size_t b = static_cast<size_t>(BayOfStep(number, steps_per_bay));
+    if (b >= kind_of.size()) return true;
+    auto it = kind_of[b].find(StepOfBay(number, steps_per_bay));
+    return it == kind_of[b].end() || TouchesTheBay(it->second);
   };
   auto event = [&](int bay, const char* kind) -> const BayEvent* {
     for (const BayEvent& e : plan.events) {
@@ -395,24 +487,49 @@ std::vector<std::string> BetweenBays(const LayoutScene& scene, const Plan& plan,
 
 // ------------------------------------------------------------ planning
 
-PlanResult PlanBays(const Layout& layout, const ModelPaths& paths,
-                    const PlanOptions& options, const PlanOneBayFn& plan_bay) {
-  const CheckReport report = CheckLayout(layout, paths);
-  if (!report.error.empty() || !report.pass) return plan_bay(0, report, BayClock{});
-  std::string error;
-  const std::unique_ptr<LayoutScene> scene =
-      LayoutScene::Load(LayoutOfStage(layout, 0), paths, report.joint_margin_deg, &error);
+PlanResult PlanBays(const Layout& layout, const Layout* twin, const ModelPaths& paths,
+                    const PlanOptions& options, const PlanOneBayFn& plan_bay,
+                    std::vector<CheckReport>* reports) {
+  if (reports->empty()) reports->push_back(CheckLayout(layout, paths));
+  if (!reports->front().error.empty() || !reports->front().pass) {
+    return plan_bay(0, layout, reports->front(), BayClock{});
+  }
   PlanResult out;
+  const std::vector<int>& counts = options.bay_modules;
+  const int bays = counts.empty() ? std::max(1, options.bays) : static_cast<int>(counts.size());
+  std::vector<const Layout*> layouts;
+  for (int b = 0; b < bays; ++b) {
+    const bool own = counts.empty() || counts[b] == BayModules(layout);
+    if (!own && (twin == nullptr || BayModules(*twin) != counts[b])) {
+      out.faults.push_back(Fmt("bay %d: no layout of %d modules: the layout's bay has %d%s", b,
+                               counts[b], BayModules(layout),
+                               twin == nullptr ? " and there is no twin" : ", its twin's another"));
+      return out;
+    }
+    layouts.push_back(own ? &layout : twin);
+  }
+  if (std::find(layouts.begin(), layouts.end(), twin) != layouts.end()) {
+    if (reports->size() < 2) reports->push_back(CheckLayout(*twin, paths));
+    if (!reports->back().error.empty() || !reports->back().pass) {
+      return plan_bay(0, *twin, reports->back(), BayClock{});
+    }
+  }
+  std::vector<const CheckReport*> of;
+  for (const Layout* l : layouts) of.push_back(l == &layout ? &reports->front() : &reports->back());
+  const BayRun run = BaysOf(layouts, of);
+  std::string error;
+  const std::unique_ptr<LayoutScene> scene = LayoutScene::Load(
+      LayoutOfStage(layout, 0), paths, reports->front().joint_margin_deg, &error);
   if (!scene) {
     out.faults.push_back("the scene could not be loaded: " + error);
     return out;
   }
-  const int n = static_cast<int>(report.steps.size());
+  const int n = run.stride;
   const double clamp_end = layout.tube_in.time_s + layout.holder.clamp_s;
   std::vector<Plan> plans;
   std::vector<double> starts;  // Each bay's tube_in on the joint clock.
   BayEvent last_out;
-  for (int b = 0; b < std::max(1, options.bays); ++b) {
+  for (int b = 0; b < bays; ++b) {
     // Where the bay's arms start on the joint clock, so that its schedule
     // is sampled at the instants the verifier samples.
     double start = 0.0;
@@ -426,8 +543,9 @@ PlanResult PlanBays(const Layout& layout, const ModelPaths& paths,
       clock.early = options.early_steps;
       clock.early_from = std::max(start, last_out.t1) - clock.shift;
     }
+    clock.taken = run.taken[b];
     const double shift = clock.shift;
-    PlanResult r = plan_bay(b, report, clock);
+    PlanResult r = plan_bay(b, *run.layouts[b], *run.reports[b], clock);
     for (MoveRow row : r.rows) {
       row.step = StepNumberInBay(row.step, b, n);
       out.rows.push_back(std::move(row));
@@ -450,6 +568,41 @@ PlanResult PlanBays(const Layout& layout, const ModelPaths& paths,
   size_t next = 1;
   out.plan = JoinBays(plans, n, [&](const BayEvent&) { return starts[next++]; });
   return out;
+}
+
+PlanResult PlanRun(const Layout& layout, const Layout* twin, const ModelPaths& paths,
+                   const std::string& layout_sha256, const std::string& twin_sha256,
+                   const PlanOptions& options) {
+  const auto t0 = std::chrono::steady_clock::now();
+  std::vector<CheckReport> reports;
+  PlanResult r = PlanBays(
+      layout, twin, paths, options,
+      [&](int bay, const Layout& l, const CheckReport& report, const BayClock& clock) {
+        return PlanOneBay(l, paths, layout_sha256, options, bay, report, clock);
+      },
+      &reports);
+  r.seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+  if (!options.bay_modules.empty()) {
+    // A mixed run is the layout's plan, whatever its first bay, and names its twin.
+    r.plan.layout = layout.name;
+    r.plan.layout_sha256 = layout_sha256;
+    r.plan.bays = static_cast<int>(options.bay_modules.size());
+    r.plan.bay_modules = options.bay_modules;
+    r.plan.twin = twin != nullptr ? twin->name : "";
+    r.plan.twin_sha256 = twin != nullptr ? twin_sha256 : "";
+  }
+  if (!r.plan.complete) return r;
+  const char* skip = std::getenv("PLAN_SKIP_VERIFY");
+  if (skip != nullptr && std::string(skip) == "1") {
+    r.faults.push_back("not verified (PLAN_SKIP_VERIFY=1)");
+    r.plan.complete = false;
+    return r;
+  }
+  r.verify = VerifyRunWithReports(layout, twin, paths, r.plan, layout_sha256, twin_sha256,
+                                  reports.front(), reports.size() > 1 ? &reports.back() : nullptr);
+  for (const std::string& v : r.verify.faults) r.faults.push_back("verify: " + v);
+  r.plan.complete = r.verify.ok && r.verify.faults.empty();
+  return r;
 }
 
 }  // namespace cell::layout

@@ -165,6 +165,11 @@ struct Plan {
   std::vector<StepTime> steps; // Every step of each bay, in the steps' order.
   std::vector<PhaseTime> phases;
   int bays = 1;                // Bays planned back to back (layout/layout_bays.h).
+  // A mixed run (run 206): each bay's count of modules, bay by bay; empty
+  // when every bay is the layout's. The bays of another count than the
+  // layout's are its twin's (`twin`, e.g. <layout>_m8; one cell).
+  std::vector<int> bay_modules;
+  std::string twin, twin_sha256;
   double bay_planned_s = 0.0;  // Bay 0, from its tube_in to its bay_out.
   double bay_model_s = 0.0;
   bool complete = false;       // Every move found and the schedule exists.

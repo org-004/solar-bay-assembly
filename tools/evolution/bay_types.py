@@ -89,6 +89,10 @@ def check(root, name):
             or mix.get("plan_m8_sha256") != _sha(os.path.join(root, f8["plans"]))):
         faults.append("%s does not state the mix with %s as it is: bazel run //layout:score_layout -- %s "
                       "--write" % (f9["scores"], n8, name))
+    run = "rover_cell/plans/%s_mix.json" % name  # The mixed run of the changeover (run 206).
+    if "plan_mix_sha256" in mix and mix["plan_mix_sha256"] != _sha(os.path.join(root, run)):
+        faults.append("%s does not state the changeover of %s as it is: bazel run "
+                      "//layout:score_layout -- %s --write" % (f9["scores"], run, name))
     if faults:
         raise ValueError("; ".join(faults))
     return {"layout": {"path": f8["layouts"], "sha256": _sha(os.path.join(root, f8["layouts"]))},

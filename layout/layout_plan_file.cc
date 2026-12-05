@@ -171,6 +171,14 @@ std::string PlanToJson(const Plan& plan) {
   s += "\"bay_planned_s\": " + F6(plan.bay_planned_s) + ",\n";
   s += "\"bay_model_s\": " + F6(plan.bay_model_s) + ",\n";
   if (bays) s += "\"bays\": " + std::to_string(plan.bays) + ",\n";
+  if (!plan.bay_modules.empty()) {
+    // A mixed run (run 206): each bay's count and the twin of the other count.
+    std::string counts;
+    for (int m : plan.bay_modules) counts += (counts.empty() ? "" : ",") + std::to_string(m);
+    s += "\"bay_modules\": [" + counts + "],\n";
+    s += "\"twin\": " + Q(plan.twin) + ",\n";
+    s += "\"twin_sha256\": " + Q(plan.twin_sha256) + ",\n";
+  }
   s += "\"figures\": " + FiguresText(plan.figures) + ",\n";
   std::vector<std::string> lines;
   for (const BayEvent& e : plan.events) {
@@ -219,6 +227,11 @@ std::optional<Plan> PlanFromJson(const std::string& text, std::string* error) {
     p.bay_model_s = Get<double>(j, "bay_model_s");
     // A plan without bays is one bay, bay 0.
     p.bays = j.contains("bays") ? Get<int>(j, "bays") : 1;
+    if (j.contains("bay_modules")) {
+      for (const json& m : j.at("bay_modules")) p.bay_modules.push_back(m.get<int>());
+      p.twin = Get<std::string>(j, "twin");
+      p.twin_sha256 = Get<std::string>(j, "twin_sha256");
+    }
     auto bay = [](const json& e) { return e.contains("bay") ? Get<int>(e, "bay") : 0; };
     const json& f = j.at("figures");
     p.figures.clearance_m = Get<double>(f, "clearance_m");

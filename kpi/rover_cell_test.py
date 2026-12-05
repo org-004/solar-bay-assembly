@@ -82,12 +82,14 @@ def by_series(lines):
 
 def main():
     kpis = manifest()
-    check(set(kpis) == {"s_per_module", "failures_per_bay", "assumed_s"},
+    check(set(kpis) == {"s_per_module", "failures_per_bay", "assumed_s", "changeover_s"},
           "rover-cell's KPIs: %s" % sorted(kpis))
     asm = kpis.get("assumed_s", {})
     check([s["id"] for s in asm.get("series", [])] == ["m9", "m8"], "assumed_s's series: %r" % asm.get("series"))
     check(asm.get("tier") == "P1" and asm.get("unit") == "s" and asm.get("better") == "lower",
           "assumed_s: P1, s, lower")
+    co = kpis.get("changeover_s", {})
+    check([x["id"] for x in co.get("series", [])] == ["9to8", "8to9"], "changeover_s's series")
     check("cycle_s" not in kpis, "cycle_s is still in the manifest")
     spm = kpis.get("s_per_module", {})
     check([s["id"] for s in spm.get("series", [])] == ["mix", "m8", "m9", "bound"],
@@ -157,6 +159,10 @@ def main():
                   "assumed_s %s %r, the scores file's %r" % (t, got.get(("assumed_s", t)), want_s))
             check(0 < got.get(("assumed_s", t), 0) <= cards[t]["process"]["span_s"],
                   "assumed_s %s within the bay's span" % t)
+        for series in ("9to8", "8to9"):
+            check(near(got.get(("changeover_s", series)), card_mix.get("changeover_s_" + series)),
+                  "changeover_s %s %r, the scorecard's %r" % (series, got.get(("changeover_s", series)),
+                                                              card_mix.get("changeover_s_" + series)))
         again, _ = run(kpis, ROOT, None, extra)
         check(by_series(again) == got, "the same tree gave other values: %r" % by_series(again))
 
@@ -175,6 +181,11 @@ def main():
     check(by_series(lines) == {("assumed_s", "m9"): 150.5, ("assumed_s", "m8"): 190.25},
           "fixture both: %r" % by_series(lines))
     check([o["series"] for o in lines] == ["m9", "m8"], "fixture both: assumed_s's order %r" % lines)
+    lines, _ = run(kpis, os.path.join(KPI, "testdata", "both"), "changeover_s")
+    check(by_series(lines) == {("changeover_s", "9to8"): -2.5, ("changeover_s", "8to9"): 4.25},
+          "fixture both: %r" % by_series(lines))
+    lines, _ = run(kpis, os.path.join(KPI, "testdata", "chosen"), "changeover_s")
+    check(lines == [], "a version without a mixed run printed %r" % lines)
 
     # A fixture of a version that lacks the 8-module type (every version before task 197),
     # a measure without a value and a bound file holding its value: no mix, no bound, and

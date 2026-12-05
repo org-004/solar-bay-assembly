@@ -376,7 +376,7 @@ bool Planner::Assemble() {
     now[a].tool = scene_->arm(a).use->first_tool;
   }
   const int pallet_total = PointCount(layout_, "module_take");
-  const int per_bay = ModulesPerBay(report_);
+  const int taken = clock_.taken;  // Modules the bays before took (BayRun::taken).
   bool ok = true;
   // The bay after the arm's previous step, for a tool change or a return.
   // modules_while_bolting: an arm that sets or bolts rails and sets no
@@ -417,7 +417,7 @@ bool Planner::Assemble() {
                                   scene_->arm(a).use->name) != leaders.end();
     if (!leader) Lead(stage, phase, &b);
     beside(a, si, &b);
-    return BuiltInBay(b, bay_, per_bay);
+    return BuiltAfter(b, taken);
   };
   auto add_move = [&](int a, Block& block, int block_index, const Config& to,
                       const std::string& to_label, const Built& built,
@@ -574,7 +574,7 @@ bool Planner::Assemble() {
       continue;
     }
     // A working step: its poses at the bay's point, its bay as bay 0's.
-    const int point = PointIndexInBay(st, bay_, per_bay);
+    const int point = PointIndexAfter(st, taken);
     const SolvedPoint* p = FindPoint(report_, st.kind, point);
     const WorkPoint* wp = work_point(st.kind, st.index);
     const Work* work = FindWork(layout_, st.kind, point);
@@ -654,11 +654,11 @@ bool Planner::Assemble() {
       }
       const size_t before = moves_.size();
       add_move(a, block, bi, approach.front(), p->item + " approach",
-               BuiltInBay(built, bay_, per_bay), t);
+               BuiltAfter(built, taken), t);
       if (moves_.size() > before && staged_ && !leader && IsHoleKind(st.kind) &&
           narrow.modules != built.modules) {
         moves_.back().narrowable = true;
-        moves_.back().narrow = BuiltInBay(narrow, bay_, per_bay);
+        moves_.back().narrow = BuiltAfter(narrow, taken);
       }
       push("approach", p->tool, p->held_approach, approach, ta);
     }
@@ -1812,6 +1812,13 @@ std::vector<std::string> WhyMoves(const Layout& layout, const ModelPaths& paths,
   return planner.Why(steps);
 }
 
+PlanResult PlanOneBay(const Layout& layout, const ModelPaths& paths, const std::string& sha,
+                      const PlanOptions& options, int bay, const CheckReport& report,
+                      const BayClock& clock) {
+  Planner planner(layout, paths, sha, options, bay, &report, clock);
+  return planner.Run(true, false);
+}
+
 PlanResult PlanLayout(const Layout& layout, const ModelPaths& paths,
                       const std::string& layout_sha256,
                       const PlanOptions& options) {
@@ -1819,28 +1826,13 @@ PlanResult PlanLayout(const Layout& layout, const ModelPaths& paths,
     Planner planner(layout, paths, layout_sha256, options, 0, nullptr, BayClock{});
     return planner.Run();
   }
-  const auto t0 = std::chrono::steady_clock::now();
-  CheckReport checked;  // PlanBays' one report of the layout, for the verifier.
-  PlanResult r = PlanBays(layout, paths, options,
-                          [&](int bay, const CheckReport& report, const BayClock& clock) {
-                            if (bay == 0) checked = report;
-                            Planner planner(layout, paths, layout_sha256,
-                                            options, bay, &report, clock);
-                            return planner.Run(true, false);
-                          });
-  r.seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0)
-                  .count();
-  if (!r.plan.complete) return r;
-  const char* skip = std::getenv("PLAN_SKIP_VERIFY");
-  if (skip != nullptr && std::string(skip) == "1") {
-    r.faults.push_back("not verified (PLAN_SKIP_VERIFY=1)");
-    r.plan.complete = false;
-    return r;
-  }
-  r.verify = VerifyPlanWithReport(layout, paths, r.plan, layout_sha256, checked);
-  for (const std::string& v : r.verify.faults) r.faults.push_back("verify: " + v);
-  r.plan.complete = r.verify.ok && r.verify.faults.empty();
-  return r;
+  return PlanRun(layout, nullptr, paths, layout_sha256, "", options);
+}
+
+PlanResult PlanMixed(const Layout& layout, const Layout& twin, const ModelPaths& paths,
+                     const std::string& layout_sha256, const std::string& twin_sha256,
+                     const PlanOptions& options) {
+  return PlanRun(layout, &twin, paths, layout_sha256, twin_sha256, options);
 }
 
 }  // namespace cell::layout

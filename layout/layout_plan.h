@@ -241,6 +241,9 @@ struct PlanOptions {
   std::vector<int> budgets;
   // Bays planned back to back (layout/layout_bays.h); a part is one bay.
   int bays = 1;
+  // A mixed run (run 206): each bay's count of modules in turn (bays is
+  // their number); a bay of another count than the layout's is its twin's.
+  std::vector<int> bay_modules;
   // R10: in bays after the first, steps that touch neither the tube nor the
   // bay may start before the clamp has ended (layout/layout_bays.h).
   bool early_steps = true;
@@ -291,6 +294,27 @@ struct WorldAt {
   int magazines_taken = 0;
 };
 
+// The bays of a plan, each with its layout and the checker's report of it
+// (layout/layout_bays.cc): every bay of one layout (SameBays), or, in a
+// mixed run (run 206), each bay of the layout of its count, a layout and
+// its twin of one cell (rover_cell/bay_count/). Step n of bay b is numbered
+// n + b * stride in the plan; stride is the most steps of a bay, so a plan
+// of one layout is numbered as it always was. Bay b takes the pallet points
+// from taken[b] on: the modules the bays before took, or 0 when fewer are
+// left than the bay takes (a full set of pallets comes in between the bays;
+// its exchange is not planned). The pointers are the caller's.
+struct BayRun {
+  std::vector<const Layout*> layouts;
+  std::vector<const CheckReport*> reports;
+  std::vector<int> taken;
+  int stride = 0;
+  int Bays() const { return static_cast<int>(reports.size()); }
+};
+BayRun SameBays(const Layout& layout, const CheckReport& report, int bays);
+// One bay of each layout in turn, with its report (layouts[b], reports[b]).
+BayRun BaysOf(const std::vector<const Layout*>& layouts,
+              const std::vector<const CheckReport*>& reports);
+
 // Plays a plan: where everything is at an instant.
 class PlanPlayer {
  public:
@@ -298,6 +322,9 @@ class PlanPlayer {
   // one bay); a plan of several bays is played with StepsOfBays.
   PlanPlayer(const LayoutScene& scene, const CheckReport& report,
              const Plan& plan);
+  // A plan of the bays of `run` (a mixed run), in `scene` (a scene of one
+  // of its layouts: the arms are one cell's).
+  PlanPlayer(const LayoutScene& scene, const BayRun& run, const Plan& plan);
   double duration() const;
   // A step of the plan by its number in the plan, nullptr if none.
   const BayStep* Step(int number) const;
@@ -310,7 +337,6 @@ class PlanPlayer {
 
  private:
   const LayoutScene& scene_;
-  const CheckReport& report_;
   const Plan& plan_;
   std::vector<ArmMotion> motions_;
   // What the constructor works out once: one trajectory per move, the
@@ -408,6 +434,12 @@ struct VerifyReport {
 VerifyReport VerifyPlan(const Layout& layout, const ModelPaths& paths,
                         const Plan& plan, const std::string& layout_sha256,
                         const VerifyOptions& options = {});
+// VerifyPlan of a mixed run (Plan::bay_modules, run 206): each bay against
+// the layout of its count, `twin` (with its file's `twin_sha256`) for the
+// bays of the twin's count, the bays on one clock as in any plan.
+VerifyReport VerifyMixedPlan(const Layout& layout, const Layout& twin, const ModelPaths& paths,
+                             const Plan& plan, const std::string& layout_sha256,
+                             const std::string& twin_sha256, const VerifyOptions& options = {});
 
 // --------------------------------------------------------------- planning
 // (layout/layout_plan.cc)
@@ -428,6 +460,12 @@ struct PlanResult {
 PlanResult PlanLayout(const Layout& layout, const ModelPaths& paths,
                       const std::string& layout_sha256,
                       const PlanOptions& options = {});
+// A mixed run (options.bay_modules, run 206): the bays of the layout's count
+// are the layout's, the others `twin`'s (one cell, another count; its file's
+// sha256 `twin_sha256`). The plan is the layout's and names its twin.
+PlanResult PlanMixed(const Layout& layout, const Layout& twin, const ModelPaths& paths,
+                     const std::string& layout_sha256, const std::string& twin_sha256,
+                     const PlanOptions& options);
 
 // Why the moves that lead to the given steps are (or are not) found, as
 // plain lines (//layout:plan_layout --why): for each move its arm, tool and held
