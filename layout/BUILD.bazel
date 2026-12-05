@@ -85,6 +85,7 @@ ONE_POSTURE_LAYOUTS = [
     "rover_cell_v6_two",
     "rover_cell_v7",
     "rover_cell_v8",
+    "rover_cell_v8_m8",
 ]
 
 # Run 177: the reports a push's tests read are v1 to v7's (run 173: v6 and

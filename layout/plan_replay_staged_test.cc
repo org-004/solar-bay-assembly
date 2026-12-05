@@ -45,12 +45,13 @@ namespace {
 // pin work shared and its legs quicker (run 118), and that schedule on the
 // cell with a second module arm (run 130), the rover beneath the modules
 // (run 173, one and two rovers), its module sets reordered (run 142) and that
-// cell with two rovers and run 193's legs.
+// cell with two rovers and run 193's legs, and that cell building a bay of
+// 8 modules (task 196).
 const std::vector<std::string>& StagedNames() {
   static const std::vector<std::string> names = {
       "rover_cell_v1", "rover_cell_v2", "rover_cell_v3",    "rover_cell_v4",
       "rover_cell_v5", "rover_cell_v6", "rover_cell_v6_two", "rover_cell_v7",
-      "rover_cell_v8"};
+      "rover_cell_v8",  "rover_cell_v8_m8"};
   return names;
 }
 
@@ -141,7 +142,7 @@ const Committed& TheCommitted(const std::string& name) {
 std::string Short(int index) {
   static const char* const names[] = {"RoverCellV1", "RoverCellV2", "RoverCellV3", "RoverCellV4",
                                         "RoverCellV5", "RoverCellV6", "RoverCellV6Two",
-                                        "RoverCellV7", "RoverCellV8"};
+                                        "RoverCellV7", "RoverCellV8", "RoverCellV8M8"};
   return names[index];
 }
 
