@@ -4,8 +4,10 @@
 // the run itself.
 
 #include <algorithm>
+#include <array>
 #include <cstdarg>
 #include <cstdio>
+#include <map>
 #include <optional>
 #include <string>
 #include <vector>
@@ -104,6 +106,10 @@ std::vector<int> BayRails(const CheckReport& report, std::string* error) {
   for (const BayStep& s : report.steps) {
     if (s.kind == "rail_set" && s.arm == arm) rails.push_back(s.index);
   }
+  if (!rails.empty()) return rails;
+  for (const BayStep& s : report.steps) {  // Another arm sets the rails (run 187).
+    if (s.kind == "rail_set") rails.push_back(s.index);
+  }
   return rails;
 }
 
@@ -177,6 +183,22 @@ std::string PhysicsBayText(const PhysicsBayResult& r) {
              a.counted && b.counted ? "both" : a.counted || b.counted ? "one" : "none");
   }
   if (!rec.rails.empty()) t += RailTable(rec);
+  // Each arm's peak torque over its limit, over every run (run 187).
+  std::map<std::string, std::array<double, 7>> peak;
+  for (const PhysicsResult& run : r.runs) {
+    std::array<double, 7>& p = peak[run.arm];
+    auto widen = [&p](const std::array<double, 7>& x) {
+      for (int j = 0; j < 7; ++j) p[j] = std::max(p[j], x[j]);
+    };
+    for (const PhysicsFigures& f : run.steps) widen(f.torque_ratio);
+    for (const PhysicsRailSet& set : run.record.rails) widen(set.torque_ratio);
+  }
+  t += "peak torque over its limit of each arm in these runs (joints 1-6, track)\n";
+  for (const auto& [arm, p] : peak) {
+    t += Fmt("  %-14s", arm.c_str());
+    for (int j = 0; j < 7; ++j) t += Fmt(" %.3f", p[j]);
+    t += "\n";
+  }
   t += Fmt("counted %.6f s of one_bay_s %.6f s: physics_share %.6f\n", rec.counted_s,
            r.one_bay_s, r.one_bay_s > 0.0 ? rec.counted_s / r.one_bay_s : 0.0);
   return t;

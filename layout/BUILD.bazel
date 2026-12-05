@@ -544,6 +544,21 @@ cc_binary(
     ],
 )
 
+# What each move of a layout's KR 210s asks of its motors by inverse dynamics,
+# at the committed plan's timing, at full speed and at a torque limit (run 187).
+#   bazel run --config=opt //layout:torque_moves -- rover_cell_v6 --bay 0 --limit 0.9
+cc_binary(
+    name = "torque_moves",
+    srcs = ["torque_moves.cc"],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES,
+    env = LAYOUT_ENV | {"PLAN_DIR": "rover_cell/plans"},
+    deps = [
+        ":layout",
+        ":layout_model",
+        ":layout_plan",
+    ],
+)
+
 # The planner's pieces on small cases; no whole bay is planned.
 #   bazel test --config=opt //layout:layout_plan_test
 cc_test(

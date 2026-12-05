@@ -419,7 +419,8 @@ ArmUse ReadArm(const Json& j, const std::string& path) {
          {"name", "model", "does", "base_pos", "base_rpy_deg", "tools",
           "first_tool", "stops", "wait_joints_deg", "wait_track",
           "stow_joints_deg", "stow_track", "stow_tool", "tool_change_s"},
-         {"track", "rack", "one_posture_per_module", "wrist_turn_deg", "speed_scale"});
+         {"track", "rack", "one_posture_per_module", "wrist_turn_deg", "speed_scale",
+          "move_torque_limit"});
   ArmUse a;
   a.name = String(FIELD(j, path, "name"));
   a.model = String(FIELD(j, path, "model"));
@@ -484,6 +485,16 @@ ArmUse ReadArm(const Json& j, const std::string& path) {
     a.speed_scale = Number(FIELD(j, path, "speed_scale"));
     if (!(a.speed_scale > 0.0 && a.speed_scale <= 1.0)) {
       throw LayoutError(Sub(path, "speed_scale"), "must be in (0, 1]");
+    }
+  }
+  if (j.contains("move_torque_limit")) {  // layout/layout_parts.h, run 187.
+    a.move_torque_limit = Number(FIELD(j, path, "move_torque_limit"));
+    if (!(a.move_torque_limit >= 0.5 && a.move_torque_limit <= 1.0)) {
+      throw LayoutError(Sub(path, "move_torque_limit"), "must be in [0.5, 1]");
+    }
+    if (j.contains("speed_scale") || a.model != "kr210_r2700_2" || !a.track) {
+      throw LayoutError(Sub(path, "move_torque_limit"),
+                        "is for a KR 210 on a track without speed_scale");
     }
   }
   return a;
