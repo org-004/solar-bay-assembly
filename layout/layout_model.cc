@@ -444,9 +444,10 @@ bool ArmPartXml(const Layout& layout, const ArmUse& arm, const ArmModel& model,
     return fail("no way to build the model \"" + model.source + "\"");
   }
   // A physics arm keeps its motors (layout/layout_model.h, Physics); only the
-  // KUKA's are a controller's to drive (models/arm.xml).
-  if (motors && model.source != "kuka") {
-    return fail("only the KUKA can be the physics arm");
+  // KUKAs' are a controller's to drive (models/arm.xml, and since run 204
+  // kr10_r1100_2.xml and kr20_r1810_2.xml).
+  if (motors && kuka == nullptr) {
+    return fail("only a KUKA can be the physics arm");
   }
   if (!motors) RemoveElement(text, "actuator");
   RemoveElement(text, "keyframe");
@@ -739,6 +740,13 @@ std::string BuildLayoutXml(const Layout& layout, const LayoutState& state,
     rail.insert(rail.find('>') + 1, "\n<freejoint name=\"carried_rail_free\"/>");
     t += rail;
   }
+  // A carried part without geoms (a pin magazine): a small free sphere of
+  // its mass that touches nothing, at the origin until it is welded.
+  if (physics && state.carried_box_kg > 0.0) {
+    t += "    <body name=\"carried_box\">\n      <freejoint name=\"carried_box_free\"/>\n"
+         "      <geom name=\"carried_box\" type=\"sphere\" size=\"0.03\" contype=\"0\" "
+         "conaffinity=\"0\" mass=\"" + Num(state.carried_box_kg) + "\"/>\n    </body>\n";
+  }
 
   // The probe for the free spaces of the fastenings.
   if (state.everything) {
@@ -769,6 +777,10 @@ std::string BuildLayoutXml(const Layout& layout, const LayoutState& state,
       t += "    <weld name=\"rail_grip\" body1=\"" + state.physics_arm +
            "_tool_mount\" body2=\"carried_rail\" active=\"false\" " + weld + "/>\n";
     }
+    if (state.carried_box_kg > 0.0) {
+      t += "    <weld name=\"box_grip\" body1=\"" + state.physics_arm +
+           "_tool_mount\" body2=\"carried_box\" active=\"false\" " + weld + "/>\n";
+    }
     t += "  </equality>\n";
     for (const ArmUse& arm : layout.arms) {
       if (arm.name != state.physics_arm || !arm.track) continue;
@@ -789,6 +801,9 @@ std::string BuildLayoutXml(const Layout& layout, const LayoutState& state,
     qpos.push_back(carried_quat.z());
     if (state.carried_rail >= 0) {
       for (const double v : {rail_pos.x(), rail_pos.y(), rail_pos.z(), 1.0, 0.0, 0.0, 0.0}) qpos.push_back(v);
+    }
+    if (state.carried_box_kg > 0.0) {
+      for (const double v : {0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0}) qpos.push_back(v);
     }
   }
   if (!qpos.empty()) {

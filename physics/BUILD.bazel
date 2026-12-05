@@ -86,12 +86,15 @@ cc_library(
         "//layout:__pkg__",
     ],
     srcs = [
+        "physics_arm.cc",
+        "physics_arm_text.cc",
         "physics_bay.cc",
         "physics_frames.cc",
         "physics_run.cc",
         "physics_text.cc",
     ],
     hdrs = [
+        "physics_arm.h",
         "physics_frames.h",
         "physics_run.h",
     ],

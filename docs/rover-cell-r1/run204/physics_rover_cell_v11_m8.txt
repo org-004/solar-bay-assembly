@@ -1,0 +1,312 @@
+the record: 8 takes of one bay, each module once (clearance against 0.050 m, set-down against 3.0 mm and 0.15 deg)
+ take module  step  step   planned_s     take_m      set_m offset_mm   yaw_deg  counts
+    0      0    15    16   14.904354   0.061674   0.054915    0.9761   -0.0079  both
+    1      2    30    31   18.689673   0.053119   0.052701    0.9564   -0.0079  both
+    2      1    45    46   17.938691   0.053908   0.056395    0.9611   -0.0087  both
+    3      3    74    75   15.882785   0.054605   0.057990    0.9718   -0.0062  both
+    4      5    88    89   17.921478   0.060077   0.054465    1.0301   -0.0046  both
+    5      4   102   103   17.507253   0.058763   0.055345    1.0334   -0.0053  both
+    6      6   128   129   16.247852   0.064719   0.056247    1.0198   -0.0096  both
+    7      7   142   143   17.186469   0.060301   0.052892    1.0430   -0.0055  both
+the rail sets: 9 (clearance against 0.050 m, motors below their limits, the rail within its play: across 0.9280 mm, along 2.6060 mm, round 0.8576 deg, yaw 0.8251 deg)
+rail  step  planned_s    clear_m  across_mm   along_mm round_deg   yaw_deg   joint    j_no   track  counts least pair
+   0     4   8.279697   0.097982     0.0418     0.0011    0.0022   -0.0000  0.7785       2  0.5731  yes    module_arm_tool_combined_gripper_cups to bay_tube (in a working zone, with its relief)
+   1     6   7.517031   0.097982     0.0419     0.0011    0.0757   -0.0000  0.7785       2  0.5936  yes    module_arm_tool_combined_gripper_cups to bay_tube (in a working zone, with its relief)
+   2     8   6.754364   0.097958     0.0418     0.0011    0.0020   -0.0000  0.7785       2  0.6336  yes    module_arm_tool_combined_gripper_cups to bay_tube (in a working zone, with its relief)
+   3    10   5.991436   0.097981     0.0418     0.0011    0.0025   -0.0000  0.7785       2  0.7472  yes    module_arm_tool_combined_gripper_cups to bay_tube (in a working zone, with its relief)
+   4    66   7.517031   0.097962     0.0419     0.0011    0.0018   -0.0000  0.7785       2  0.5936  yes    module_arm_tool_combined_gripper_cups to bay_tube (in a working zone, with its relief)
+   5    68   6.754364   0.097958     0.0418     0.0011    0.0020   -0.0000  0.7785       2  0.6336  yes    module_arm_tool_combined_gripper_cups to bay_tube (in a working zone, with its relief)
+   6    70   5.991436   0.097981     0.0418     0.0011    0.0026   -0.0000  0.7785       2  0.7472  yes    module_arm_tool_combined_gripper_cups to bay_tube (in a working zone, with its relief)
+   7   123   6.754364   0.097958     0.0418     0.0011    0.0082   -0.0000  0.7785       2  0.6336  yes    module_arm_tool_combined_gripper_cups to bay_tube (in a working zone, with its relief)
+   8   125   5.991436   0.097981     0.0418     0.0011    0.0031   -0.0000  0.7785       2  0.7472  yes    module_arm_tool_combined_gripper_cups to bay_tube (in a working zone, with its relief)
+peak torque over its limit of each arm (joints 1-6, track): the steps that count and every move; then every segment run
+  module_arm     0.563 0.779 0.520 0.064 0.216 0.015 0.747   all: 0.563 0.864 0.520 0.064 0.270 0.015 0.747
+  module_arm_a   0.964 0.967 0.508 0.271 0.348 0.467 0.919   all: 0.964 0.967 0.508 0.271 0.348 0.467 0.919
+counted 222.941644 s of one_bay_s 413.446996 s: physics_share 0.539227
+
+the chains of the other steps (physics/physics_arm.h): 26
+arm            stage     start_s       end_s  segments     steps
+module_arm         1   64.390620   67.301287         1         1
+module_arm         2  204.336940  207.247607         1         1
+module_arm         3  335.154311  338.064978         1         1
+pin_arm_a          1    8.416667   93.983164        31        11
+pin_arm_a          1   97.983164  154.227923        34        13
+pin_arm_a          2  196.632314  232.413575        21         9
+pin_arm_a          2  238.913575  298.585990        38        14
+pin_arm_a          3  341.311730  410.030329        44        15
+pin_arm_b          1    8.416667  126.803949        35        12
+pin_arm_b          1  133.553949  139.104549         4         1
+pin_arm_b          1  143.246767  156.900783         9         3
+pin_arm_b          2  222.337627  275.562587        29        11
+pin_arm_b          2  278.812587  302.100541        14         4
+pin_arm_b          3  362.498200  408.559776        29        11
+bolt_arm           1   22.221903   33.236683         4         1
+bolt_arm           1   38.866957   47.438319         4         1
+bolt_arm           1   52.236677   61.017419         4         1
+bolt_arm           1   64.080803   74.723498         5         2
+bolt_arm           2  177.563277  187.815390         4         1
+bolt_arm           2  192.182997  200.754359         4         1
+bolt_arm           2  204.027123  214.989572         5         2
+bolt_arm           3  322.000368  331.489814         4         1
+bolt_arm           3  334.844494  345.487189         5         2
+module_arm_a       1  100.524522  102.254999         1         1
+module_arm_a       2  240.163086  241.965125         1         1
+module_arm_a       3  359.566406  361.379359         1         1
+
+the arm steps: 131 (clearance against 0.050 m, every motor below its limit; counted seconds are the step's spans)
+ step arm           what                   stage     start_s  planned_s    spans_s     joint  frame_mm    clear_m   motor    of  counts least pair
+    3 module_arm    take rail 0                1    8.416667   5.835356   5.835356    0.0488    0.2222   0.110000  0.8641    j2  yes    module_arm_carriage to stock_rails_rack
+    5 module_arm    take rail 1                1   24.281720   7.378023   7.378023    0.0491    0.2199   0.068528  0.8642    j2  yes    module_arm_tool_combined_gripper_cups to bolt_arm_tool_nutrunner_socket
+    7 module_arm    take rail 2                1   39.176774   6.615356   6.615356    0.0488    0.2222   0.110000  0.8641    j2  yes    module_arm_carriage to stock_rails_rack
+    9 module_arm    take rail 3                1   52.546494   5.852690   5.852690    0.0489    0.2247   0.110000  0.8641    j2  yes    module_arm_carriage to stock_rails_rack
+   11 bolt_arm      bolt rail 0                1   22.221903  11.014780   5.014780    3.0002    2.1157   0.068569  1.0000    j2  no     module_arm_tool_combined_gripper_cups to bolt_arm_tool_nutrunner_socket
+   12 bolt_arm      bolt rail 1                1   38.866957   8.571362   2.571362    3.0036    2.0960   0.070846  1.0000    j2  no     bolt_arm_tool_nutrunner_socket to bay_rail_1_strap_pos
+   13 bolt_arm      bolt rail 2                1   52.236677   8.780742   2.780742    2.9624    2.0747   0.053746  1.0000    j2  no     bolt_arm_tool_nutrunner_socket to holder_rover_saddle_2
+   14 bolt_arm      bolt rail 3                1   64.080803   8.571362   2.571362    3.0036    2.0960   0.070846  1.0000    j2  no     bolt_arm_tool_nutrunner_socket to bay_rail_3_strap_pos
+   17 pin_arm_a     take a pin magazine        1    8.416667   6.369809   6.369809    0.0467    0.0360   0.049988  1.0000    j2  no     pin_arm_a_tool_pin_tool_nose to item_pin_lane_nest_0
+   18 pin_arm_a     locate 0/0                 1   14.786476  46.607000  43.607000    1.2595    1.5528   0.053215  1.0000    j1  no     pin_arm_a_tool_pin_tool_nose to bay_rail_0_foot_b_neg
+   19 pin_arm_a     pin 0/0                    1   61.393476   2.294108   0.294108    0.9425    1.1483   0.056001  1.0000    j2  no     pin_arm_a_tool_pin_tool_body to bay_rail_0_web_b_neg (in a working zone, with its relief)
+   20 pin_arm_a     locate 0/2                 1   63.687584   5.668328   2.668328    1.2888    1.7312   0.054440  1.0000    j2  no     pin_arm_a_tool_pin_tool_nose to bay_tube
+   21 pin_arm_a     pin 0/2                    1   69.355912   2.307773   0.307773    0.3533    0.1629   0.056000  1.0000    j2  no     pin_arm_a_tool_pin_tool_body to bay_rail_1_foot_a_neg (in a working zone, with its relief)
+   22 pin_arm_a     locate 0/3                 1   71.663685   5.324326   2.324326    0.4311    0.4744   0.054973  1.0000    j2  no     pin_arm_a_tool_pin_tool_nose to bay_tube
+   23 pin_arm_a     pin 0/3                    1   76.988011   2.289827   0.289827    1.7857    2.4211   0.056000  1.0000    j2  no     pin_arm_a_tool_pin_tool_body to bay_rail_1_foot_a_pos (in a working zone, with its relief)
+   24 pin_arm_a     locate 0/1                 1   79.277838   4.562836   1.562836    2.6311    4.0790   0.055979  1.0000    j2  no     pin_arm_a_tool_pin_tool_body to bay_rail_0_web_b_pos (in a working zone, with its relief)
+   25 pin_arm_a     pin 0/1                    1   83.840674   2.000000   0.000000    0.0000    0.0000   0.056000  0.4976    j2  yes    pin_arm_a_tool_pin_tool_body to bay_rail_0_web_b_pos (in a working zone, with its relief)
+   26 pin_arm_a     swage 0/1                  1   85.840674   3.289827   0.289827    2.0808    2.5416   0.056000  1.0000    j2  no     pin_arm_a_tool_pin_tool_body to bay_rail_0_web_b_pos (in a working zone, with its relief)
+   27 pin_arm_a     swage 0/3                  1   89.130501   4.852663   1.852663    3.1909    5.0221   0.055977  1.0000    j2  no     pin_arm_a_tool_pin_tool_body to bay_rail_1_foot_a_pos (in a working zone, with its relief)
+   28 pin_arm_a     swage 0/2                  1   97.983164   5.770315   2.770315    0.3477    0.3783   0.053083  1.0000    j2  no     pin_arm_a_tool_pin_tool_nose to bay_tube
+   29 pin_arm_a     swage 0/0                  1  103.753479   5.864431   2.864431    9.7055   12.0997   0.052322  1.0000    j1  no     pin_arm_a_tool_pin_tool_nose to bay_tube
+   32 pin_arm_b     take a pin magazine        1    8.416667   7.120393   7.120393   12.7538    2.9908   0.050022  1.0000    j1  no     pin_arm_b_tool_pin_tool_nose to item_pin_lane_nest_1
+   33 pin_arm_b     locate 2/0                 1   15.537060  72.208038  69.208038    0.0849    0.1778   0.054003  1.0000    j1  no     pin_arm_b_tool_pin_tool_nose to bay_rail_2_foot_b_neg
+   34 pin_arm_b     pin 2/0                    1   87.745098   2.289828   0.289828    2.2692    2.1949   0.056001  1.0000    j2  no     pin_arm_b_tool_pin_tool_body to bay_rail_2_foot_b_neg (in a working zone, with its relief)
+   35 pin_arm_b     locate 2/2                 1   90.034926   5.260772   2.260772    3.5246    5.7093   0.055979  1.0000    j2  no     pin_arm_b_tool_pin_tool_body to bay_rail_3_web_a_neg (in a working zone, with its relief)
+   36 pin_arm_b     pin 2/2                    1   95.295698   2.289828   0.289828    2.2725    2.1338   0.056002  1.0000    j2  no     pin_arm_b_tool_pin_tool_body to bay_rail_3_web_a_neg (in a working zone, with its relief)
+   37 pin_arm_b     locate 2/3                 1   97.585526   5.481737   2.481737    3.5354    5.7287   0.053408  1.0000    j2  no     pin_arm_b_tool_pin_tool_nose to bay_rail_3_strap_neg
+   38 pin_arm_b     pin 2/3                    1  103.067263   2.289827   0.289827    1.8900    2.7667   0.056001  1.0000    j2  no     pin_arm_b_tool_pin_tool_body to bay_rail_3_web_a_pos (in a working zone, with its relief)
+   39 pin_arm_b     locate 2/1                 1  105.357090   4.939498   1.939498    3.1677    5.4797   0.054038  1.0000    j2  no     pin_arm_b_tool_pin_tool_nose to bay_module_1_flange_long_b (in a working zone, with its relief)
+   40 pin_arm_b     pin 2/1                    1  110.296588   2.000000   0.000000    0.0000    0.0000   0.054044  0.5307    j2  yes    pin_arm_b_tool_pin_tool_nose to bay_module_1_flange_long_b (in a working zone, with its relief)
+   41 pin_arm_b     swage 2/1                  1  112.296588   3.316375   0.316375    3.5410    4.3980   0.054044  1.0000    j2  no     pin_arm_b_tool_pin_tool_nose to bay_module_1_flange_long_b (in a working zone, with its relief)
+   42 pin_arm_b     swage 2/3                  1  115.612963   5.229326   2.229326    6.0239   10.4708   0.055979  1.0000    j2  no     pin_arm_b_tool_pin_tool_body to bay_rail_3_web_a_pos (in a working zone, with its relief)
+   43 pin_arm_b     swage 2/2                  1  120.842289   5.961660   2.961660    2.8582    4.4549   0.053005  1.0000    j2  no     pin_arm_b_tool_pin_tool_nose to bay_tube
+   44 pin_arm_b     swage 2/0                  1  133.553949   5.550600   2.550600    2.2740    3.3388   0.055265  1.0000    j2  no     pin_arm_b_tool_pin_tool_nose to bay_module_1_flange_long_b (in a working zone, with its relief)
+   47 pin_arm_a     locate 1/0                 1  109.617910   4.962211   1.962211    7.7877   10.0471   0.053773  1.0000    j1  no     pin_arm_a_tool_pin_tool_nose to bay_module_0_flange_long_b (in a working zone, with its relief)
+   48 pin_arm_a     pin 1/0                    1  114.580121   2.310101   0.310101    0.2839    0.1129   0.053780  1.0000    j2  no     pin_arm_a_tool_pin_tool_nose to bay_module_0_flange_long_b (in a working zone, with its relief)
+   49 pin_arm_a     locate 1/2                 1  116.890222   6.157336   3.157336    0.3458    0.3723   0.053033  1.0000    j1  no     pin_arm_a_arm_link_3_collision to holder_rover_body
+   50 pin_arm_a     pin 1/2                    1  123.047558   2.289827   0.289827    2.2138    2.6666   0.053784  1.0000    j2  no     pin_arm_a_tool_pin_tool_nose to bay_module_2_flange_long_a (in a working zone, with its relief)
+   51 pin_arm_a     locate 1/3                 1  125.337385   5.635891   2.635891    4.8583    8.8686   0.053593  1.0000    j1  no     pin_arm_a_tool_pin_tool_nose to bay_tube
+   52 pin_arm_a     pin 1/3                    1  130.973276   2.294283   0.294283    3.0867    4.0201   0.054860  1.0000    j2  no     pin_arm_a_tool_pin_tool_nose to bay_module_2_flange_long_a (in a working zone, with its relief)
+   53 pin_arm_a     locate 1/1                 1  133.267559   7.979208   4.979208    5.1680    8.6366   0.053371  1.0000    j1  no     pin_arm_a_tool_pin_tool_nose to holder_rover_saddle_2
+   54 pin_arm_a     pin 1/1                    1  141.246767   2.000000   0.000000    0.0000    0.0000   0.056003  0.4839    j2  yes    pin_arm_a_tool_pin_tool_body to bay_rail_1_web_b_pos (in a working zone, with its relief)
+   55 pin_arm_a     swage 1/1                  1  143.246767   3.289828   0.289828    1.7242    2.0644   0.056003  1.0000    j2  no     pin_arm_a_tool_pin_tool_body to bay_rail_1_web_b_pos (in a working zone, with its relief)
+   56 pin_arm_a     swage 1/0                  1  146.536595   5.417871   2.417871    2.5472    3.9131   0.053775  1.0000    j2  no     pin_arm_a_tool_pin_tool_nose to bay_module_0_flange_long_b (in a working zone, with its relief)
+   57 pin_arm_b     swage 1/3                  1  143.246767   5.724561   2.724561    3.3892    4.4237   0.053133  1.0000    j2  no     pin_arm_b_tool_pin_tool_nose to bay_tube
+   58 pin_arm_b     swage 1/2                  1  148.971328   5.597853   2.597853    5.6128    9.5639   0.053008  1.0000    j2  no     pin_arm_b_tool_pin_tool_nose to bay_tube
+   59 module_arm    back to wait               1   64.390620   2.910667   2.910667    0.0560    0.1174   0.150986  0.9746    j1  yes    module_arm_tool_combined_gripper_cups to bay_rail_3_top
+   60 pin_arm_a     back to wait               1  151.954466   2.273457   2.273457    0.3527    0.3838   0.053854  1.0000    j2  no     pin_arm_a_tool_pin_tool_nose to bay_rail_1_web_b_neg
+   61 pin_arm_b     back to wait               1  154.569181   2.331602   2.331602    2.9088    4.5787   0.054331  1.0000    j2  no     pin_arm_b_tool_pin_tool_nose to bay_rail_2_foot_b_neg
+   62 bolt_arm      back to wait               1   72.652165   2.071333   2.071333    0.0820    0.2696   0.061802  0.7747    j3  yes    bolt_arm_tool_nutrunner_body to bay_rail_3_foot_b_pos
+   63 module_arm_a  back to wait               1  100.524522   1.730477   1.730477    0.0472    0.0813   0.149786  0.9030    j2  yes    module_arm_a_tool_module_gripper_plate to bay_module_1_frame_short_a
+   65 module_arm    take rail 4                2  164.520707   5.835356   5.835356    0.0488    0.2222   0.110000  0.8641    j2  yes    module_arm_carriage to stock_rails_rack
+   67 module_arm    take rail 5                2  179.123094   6.615356   6.615356    0.0488    0.2222   0.059987  0.8641    j2  yes    module_arm_tool_combined_gripper_cups to bolt_arm_tool_nutrunner_socket
+   69 module_arm    take rail 6                2  192.492814   5.852690   5.852690    0.0489    0.2247   0.110000  0.8641    j2  yes    module_arm_carriage to stock_rails_rack
+   71 bolt_arm      bolt rail 4                2  177.563277  10.252113   4.252113    2.9911    2.0865   0.059809  1.0000    j2  no     module_arm_tool_combined_gripper_cups to bolt_arm_tool_nutrunner_socket
+   72 bolt_arm      bolt rail 5                2  192.182997   8.571362   2.571362    3.0036    2.0960   0.070846  1.0000    j2  no     bolt_arm_tool_nutrunner_socket to bay_rail_5_strap_pos
+   73 bolt_arm      bolt rail 6                2  204.027123   8.891116   2.891116    2.9906    2.0899   0.053669  1.0000    j2  no     bolt_arm_tool_nutrunner_socket to holder_rover_saddle_6
+   76 pin_arm_a     locate 3/0                 2  196.632314   7.151565   4.151565    0.0620    0.0805   0.053874  1.0000    j2  no     pin_arm_a_tool_pin_tool_nose to bay_module_2_frame_long_b (in a working zone, with its relief)
+   77 pin_arm_a     pin 3/0                    2  203.783879   2.289827   0.289827    2.4933    3.6130   0.053880  1.0000    j2  no     pin_arm_a_tool_pin_tool_nose to bay_module_2_frame_long_b (in a working zone, with its relief)
+   78 pin_arm_a     locate 3/2                 2  206.073706   6.512629   3.512629    4.0081    6.5465   0.053623  1.0000    j2  no     pin_arm_a_tool_pin_tool_nose to bay_tube
+   79 pin_arm_a     pin 3/2                    2  212.586335   2.289828   0.289828    1.9656    2.3668   0.055061  1.0000    j2  no     pin_arm_a_arm_link_3_collision to holder_rover_body
+   80 pin_arm_a     locate 3/3                 2  214.876163   5.663645   2.663645    2.9904    4.6261   0.053189  1.0000    j1  no     pin_arm_a_tool_pin_tool_nose to bay_tube
+   81 pin_arm_a     pin 3/3                    2  220.539808   2.289827   0.289827    2.4262    2.5238   0.056002  1.0000    j2  no     pin_arm_a_tool_pin_tool_body to bay_rail_4_web_a_pos (in a working zone, with its relief)
+   82 pin_arm_a     locate 3/1                 2  222.829635   4.294112   1.294112  233.2961  374.3552  -0.037085  1.0000    j1  no     pin_arm_a_tool_pin_tool_nose to bay_tube
+   83 pin_arm_a     pin 3/1                    2  227.123747   2.000000   0.000000    0.0000    0.0000   0.054082  0.5056    j2  yes    pin_arm_a_tool_pin_tool_nose to bay_module_2_frame_long_b (in a working zone, with its relief)
+   84 pin_arm_a     swage 3/1                  2  229.123747   3.289828   0.289828    2.4692    3.4688   0.054082  1.0000    j2  no     pin_arm_a_tool_pin_tool_nose to bay_module_2_frame_long_b (in a working zone, with its relief)
+   85 pin_arm_a     swage 3/3                  2  238.913575   4.583940   1.583940  232.7936  374.5619  -0.037679  1.0000    j1  no     pin_arm_a_tool_pin_tool_nose to bay_tube
+   86 pin_arm_a     swage 3/2                  2  243.497515   5.983755   2.983755    3.8534    6.2942   0.053135  1.0000    j2  no     pin_arm_a_tool_pin_tool_nose to bay_tube
+   87 pin_arm_a     swage 3/0                  2  249.481270   6.941375   3.941375    2.9710    4.6898   0.053872  1.0000    j2  no     pin_arm_a_tool_pin_tool_nose to bay_module_2_frame_long_b (in a working zone, with its relief)
+   90 pin_arm_b     locate 5/0                 2  222.337627   6.185162   3.185162    0.0363    0.0514   0.053585  1.0000    j2  no     pin_arm_b_tool_pin_tool_nose to bay_module_5_flange_long_b
+   91 pin_arm_b     pin 5/0                    2  228.522789   2.289828   0.289828    2.2183    2.6161   0.056008  1.0000    j2  no     pin_arm_b_tool_pin_tool_body to bay_rail_5_foot_b_neg (in a working zone, with its relief)
+   92 pin_arm_b     locate 5/2                 2  230.812617   5.870421   2.870421    3.4896    5.6575   0.053421  1.0000    j1  no     pin_arm_b_arm_link_3_collision to holder_rover_body
+   93 pin_arm_b     pin 5/2                    2  236.683038   2.310040   0.310040    0.2469    0.1260   0.053934  1.0000    j2  no     pin_arm_b_arm_link_3_collision to holder_rover_body
+   94 pin_arm_b     locate 5/3                 2  238.993078   5.967594   2.967594    0.3139    0.3478   0.053390  1.0000    j2  no     pin_arm_b_arm_link_2_collision to holder_rover_body
+   95 pin_arm_b     pin 5/3                    2  244.960672   2.289827   0.289827    1.5393    1.8527   0.056000  1.0000    j2  no     pin_arm_b_tool_pin_tool_body to bay_rail_6_web_a_pos (in a working zone, with its relief)
+   96 pin_arm_b     locate 5/1                 2  247.250499   8.325363   5.325363    2.2394    3.3912   0.053397  1.0000    j2  no     pin_arm_b_tool_pin_tool_nose to holder_rover_mast_6
+   97 pin_arm_b     pin 5/1                    2  255.575862   2.000000   0.000000    0.0000    0.0000   0.053907  0.5219    j2  yes    pin_arm_b_tool_pin_tool_nose to bay_module_4_frame_long_b (in a working zone, with its relief)
+   98 pin_arm_b     swage 5/1                  2  257.575862   3.294192   0.294192    3.1680    4.5724   0.053907  1.0000    j2  no     pin_arm_b_tool_pin_tool_nose to bay_module_4_frame_long_b (in a working zone, with its relief)
+   99 pin_arm_b     swage 5/3                  2  260.870054   8.582225   5.582225    5.3987    9.0593   0.055978  1.0000    j1  no     pin_arm_b_tool_pin_tool_body to bay_rail_6_web_a_pos (in a working zone, with its relief)
+  100 pin_arm_b     swage 5/2                  2  269.452279   6.110308   3.110308    2.2223    3.3539   0.053094  1.0000    j2  no     pin_arm_b_arm_link_2_collision to holder_rover_body
+  101 pin_arm_b     swage 5/0                  2  278.812587   6.161889   3.161889    2.2330    3.1074   0.053288  1.0000    j1  no     pin_arm_b_arm_link_3_collision to holder_rover_body
+  104 pin_arm_a     locate 4/0                 2  256.422645   6.585887   3.585887    3.9638    6.4368   0.053732  1.0000    j2  no     pin_arm_a_tool_pin_tool_nose to bay_rail_3_strap_ears
+  105 pin_arm_a     pin 4/0                    2  263.008532   2.289827   0.289827    2.2532    2.6512   0.053753  1.0000    j2  no     pin_arm_a_tool_pin_tool_nose to bay_module_3_frame_long_b (in a working zone, with its relief)
+  106 pin_arm_a     locate 4/2                 2  265.298359   5.119529   2.119529    5.1835    9.0265   0.053698  1.0000    j2  no     pin_arm_a_tool_pin_tool_nose to bay_module_5_frame_long_a (in a working zone, with its relief)
+  107 pin_arm_a     pin 4/2                    2  270.417888   2.328642   0.328642    3.5985    5.3030   0.053702  1.0000    j2  no     pin_arm_a_tool_pin_tool_nose to bay_module_5_frame_long_a (in a working zone, with its relief)
+  108 pin_arm_a     locate 4/3                 2  272.746530   5.421752   2.421752    6.1096   10.6397   0.054116  1.0000    j2  no     pin_arm_a_tool_pin_tool_nose to bay_rail_5_strap_neg
+  109 pin_arm_a     pin 4/3                    2  278.168282   2.312314   0.312314    3.4806    4.0888   0.054589  1.0000    j2  no     pin_arm_a_tool_pin_tool_nose to bay_module_5_frame_long_a (in a working zone, with its relief)
+  110 pin_arm_a     locate 4/1                 2  280.480596   5.191911   2.191911    5.8466   10.1261   0.054811  1.0000    j2  no     pin_arm_a_tool_pin_tool_nose to bay_module_3_frame_long_b (in a working zone, with its relief)
+  111 pin_arm_a     pin 4/1                    2  285.672507   2.000000   0.000000    0.0000    0.0000   0.054817  0.5205    j2  yes    pin_arm_a_tool_pin_tool_nose to bay_module_3_frame_long_b (in a working zone, with its relief)
+  112 pin_arm_a     swage 4/1                  2  287.672507   3.294700   0.294700    3.1504    4.2196   0.054817  1.0000    j2  no     pin_arm_a_tool_pin_tool_nose to bay_module_3_frame_long_b (in a working zone, with its relief)
+  113 pin_arm_a     swage 4/0                  2  290.967207   5.834856   2.834856    5.2106    8.7414   0.053746  1.0000    j2  no     pin_arm_a_tool_pin_tool_nose to bay_module_3_frame_long_b (in a working zone, with its relief)
+  114 pin_arm_b     swage 4/3                  2  287.672507   5.652454   2.652454   10.6968   18.7644   0.052751  1.0000    j2  no     pin_arm_b_arm_link_3_collision to holder_rover_mast_6
+  115 pin_arm_b     swage 4/2                  2  293.324961   5.673114   2.673114    6.5628   11.5290   0.053154  1.0000    j2  no     pin_arm_b_tool_pin_tool_nose to bay_tube
+  116 module_arm    back to wait               2  204.336940   2.910667   2.910667    0.0560    0.1174   0.150986  0.9746    j1  yes    module_arm_tool_combined_gripper_cups to bay_rail_6_top
+  117 pin_arm_a     back to wait               2  296.802063   1.783927   1.783927    3.4926    5.6280   0.056711  1.0000    j2  no     pin_arm_a_tool_pin_tool_nose to bay_module_3_laminate
+  118 pin_arm_b     back to wait               2  298.998075   3.102466   3.102466    5.7568    9.9090   0.054405  1.0000    j2  no     pin_arm_b_tool_pin_tool_nose to bay_module_5_flange_long_b
+  119 bolt_arm      back to wait               2  212.918239   2.071333   2.071333    0.0819    0.2700   0.061812  0.5552    j3  yes    bolt_arm_tool_nutrunner_body to bay_rail_6_foot_b_pos
+  120 module_arm_a  back to wait               2  240.163086   1.802039   1.802039    0.0482    0.1056   0.094599  0.9353    j2  yes    module_arm_a_tool_module_gripper_plate to bay_module_4_laminate
+  122 module_arm    take rail 7                3  309.720465   5.835356   5.835356    0.0488    0.2222   0.110000  0.8641    j2  yes    module_arm_carriage to stock_rails_rack
+  124 module_arm    take rail 8                3  323.310185   5.852690   5.852690    0.0489    0.2247   0.106233  0.8641    j2  yes    module_arm_tool_combined_gripper_cups to bolt_arm_tool_nutrunner_socket
+  126 bolt_arm      bolt rail 7                3  322.000368   9.489446   3.489446    3.0036    2.1130   0.065226  1.0000    j2  no     bolt_arm_tool_nutrunner_body to bay_rail_7_foot_b_pos
+  127 bolt_arm      bolt rail 8                3  334.844494   8.571362   2.571362    3.0036    2.0960   0.070846  1.0000    j2  no     bolt_arm_tool_nutrunner_socket to bay_rail_8_strap_pos
+  130 pin_arm_a     locate 6/0                 3  341.311730   5.118827   2.118827    0.3989    0.6047   0.053689  1.0000    j1  no     pin_arm_a_tool_pin_tool_nose to bay_rail_6_web_b_neg
+  131 pin_arm_a     pin 6/0                    3  346.430557   2.289828   0.289828    2.2427    2.0817   0.054178  1.0000    j2  no     pin_arm_a_tool_pin_tool_nose to bay_module_5_frame_long_b (in a working zone, with its relief)
+  132 pin_arm_a     locate 6/2                 3  348.720385   5.119528   2.119528    5.1902    9.0425   0.055981  1.0000    j2  no     pin_arm_a_tool_pin_tool_body to bay_rail_7_web_a_neg (in a working zone, with its relief)
+  133 pin_arm_a     pin 6/2                    3  353.839913   2.328669   0.328669    3.6080    4.4302   0.056000  1.0000    j2  no     pin_arm_a_tool_pin_tool_body to bay_rail_7_foot_a_neg (in a working zone, with its relief)
+  134 pin_arm_a     locate 6/3                 3  356.668582   5.743991   2.743991    6.1601   10.7564   0.054472  1.0000    j2  no     pin_arm_a_tool_pin_tool_nose to bay_rail_7_strap_neg
+  135 pin_arm_a     pin 6/3                    3  362.412573   2.312314   0.312314    3.4737    4.9338   0.055651  1.0000    j2  no     pin_arm_a_tool_pin_tool_nose to bay_module_7_frame_long_a (in a working zone, with its relief)
+  136 pin_arm_a     locate 6/1                 3  364.724887   5.191911   2.191911    5.8659   10.1215   0.055967  1.0000    j2  no     pin_arm_a_tool_pin_tool_nose to bay_module_5_frame_long_b (in a working zone, with its relief)
+  137 pin_arm_a     pin 6/1                    3  369.916798   2.000000   0.000000    0.0000    0.0000   0.055973  0.5205    j2  yes    pin_arm_a_tool_pin_tool_nose to bay_module_5_frame_long_b (in a working zone, with its relief)
+  138 pin_arm_a     swage 6/1                  3  371.916798   3.294700   0.294700    3.1230    3.0651   0.055973  1.0000    j2  no     pin_arm_a_tool_pin_tool_nose to bay_module_5_frame_long_b (in a working zone, with its relief)
+  139 pin_arm_a     swage 6/3                  3  375.211498   5.504225   2.504225    5.2219    8.8302   0.055647  1.0000    j2  no     pin_arm_a_tool_pin_tool_nose to bay_module_7_frame_long_a (in a working zone, with its relief)
+  140 pin_arm_a     swage 6/2                  3  380.715723   5.601501   2.601501    5.8395   10.0894   0.052423  1.0000    j2  no     pin_arm_a_tool_pin_tool_nose to bay_rail_7_strap_neg
+  141 pin_arm_a     swage 6/0                  3  386.317224   5.409356   2.409356    6.1509   10.7556   0.054171  1.0000    j2  no     pin_arm_a_tool_pin_tool_nose to bay_module_5_frame_long_b (in a working zone, with its relief)
+  144 pin_arm_b     locate 7/0                 3  362.498200   6.408542   3.408542   10.6241   18.6140   0.054742  1.0000    j2  no     pin_arm_b_tool_pin_tool_body to bay_module_7_flange_long_b
+  145 pin_arm_b     pin 7/0                    3  368.906742   2.352950   0.352950    3.8220    6.0788   0.055738  1.0000    j2  no     pin_arm_b_tool_pin_tool_nose to bay_module_6_frame_long_b (in a working zone, with its relief)
+  146 pin_arm_b     locate 7/2                 3  371.259692   6.188791   3.188791    6.2775   11.0224   0.054280  1.0000    j2  no     pin_arm_b_tool_pin_tool_nose to bay_tube_neck
+  147 pin_arm_b     pin 7/2                    3  377.448483   2.306655   0.306655    0.3521    0.1772   0.056000  1.0000    j2  no     pin_arm_b_tool_pin_tool_body to bay_rail_8_web_a_neg (in a working zone, with its relief)
+  148 pin_arm_b     locate 7/3                 3  379.755138   5.540342   2.540342    0.4467    0.4950   0.053579  1.0000    j2  no     pin_arm_b_tool_pin_tool_nose to bay_tube_neck
+  149 pin_arm_b     pin 7/3                    3  385.295480   2.289827   0.289827    1.5541    1.3948   0.056000  1.0000    j2  no     pin_arm_b_tool_pin_tool_body to bay_rail_8_web_a_pos (in a working zone, with its relief)
+  150 pin_arm_b     locate 7/1                 3  387.585307   4.450923   1.450923    3.1836    5.4943   0.054030  1.0000    j2  no     pin_arm_b_tool_pin_tool_nose to bay_module_6_frame_long_b (in a working zone, with its relief)
+  151 pin_arm_b     pin 7/1                    3  392.036230   2.316389   0.316389    3.5313    4.8171   0.054036  1.0000    j2  no     pin_arm_b_tool_pin_tool_nose to bay_module_6_frame_long_b (in a working zone, with its relief)
+  152 pin_arm_b     swage 7/3                  3  394.352619   4.740750   1.740750    5.9618   10.3358   0.055978  1.0000    j2  no     pin_arm_b_tool_pin_tool_body to bay_rail_8_web_a_pos (in a working zone, with its relief)
+  153 pin_arm_b     swage 7/2                  3  399.093369   5.867923   2.867923    2.2208    3.3436   0.055977  1.0000    j2  no     pin_arm_b_tool_pin_tool_body to bay_rail_8_foot_a_neg (in a working zone, with its relief)
+  154 pin_arm_a     swage 7/1                  3  394.352619   6.456751   3.456751    6.8040   11.8835   0.053953  1.0000    j2  no     pin_arm_a_tool_pin_tool_nose to bay_tube
+  155 pin_arm_a     swage 7/0                  3  400.809370   5.875073   2.875073    6.2676   10.9695   0.053070  1.0000    j2  no     pin_arm_a_tool_pin_tool_nose to bay_tube
+  158 module_arm    back to wait               3  335.154311   2.910667   2.910667    0.0560    0.1174   0.150986  0.9746    j1  yes    module_arm_tool_combined_gripper_cups to bay_rail_8_top
+  159 pin_arm_a     back to wait               3  406.684443   3.345886   3.345886    5.4518    9.2991   0.053279  1.0000    j2  no     pin_arm_a_tool_pin_tool_nose to bay_rail_7_foot_a_neg
+  160 pin_arm_b     back to wait               3  404.961292   3.598484   3.598484    0.4392    0.5095   0.058263  1.0000    j2  no     pin_arm_b_arm_link_3_collision to pin_arm_b_beam
+  161 bolt_arm      back to wait               3  343.415856   2.071333   2.071333    0.0820    0.2696   0.061802  0.7747    j3  yes    bolt_arm_tool_nutrunner_body to bay_rail_8_foot_b_pos
+  162 module_arm_a  back to wait               3  359.566406   1.812953   1.812953    0.0499    0.1321   0.094603  0.9462    j1  yes    module_arm_a_tool_module_gripper_plate to bay_module_7_laminate
+
+each arm's worst over the steps run: joint tracking error, Cartesian error (part or tool point), least clearance, motor force over its limit
+arm            steps stages  joint_mrad  step  frame_mm  step    clear_m  step   motor  axis  step  least pair
+bolt_arm          12 1,2,3       3.0036    12    2.1157    11   0.053669    73  1.0000    j2    11  bolt_arm_tool_nutrunner_socket to holder_rover_saddle_6
+module_arm        21 1,2,3       0.0560    59    0.2278     6   0.059987    67  0.9746    j1    59  module_arm_tool_combined_gripper_cups to bolt_arm_tool_nutrunner_socket
+module_arm_a      19 1,2,3       2.3916   129    2.0365   103   0.052701    31  0.9670    j2   102  module_arm_a_held_module_frame_long_a to pallet_module_2_frame_long_b
+pin_arm_a         62 1,2,3     233.2961    82  374.5619    85  -0.037679    85  1.0000    j2    17  pin_arm_a_tool_pin_tool_nose to bay_tube
+pin_arm_b         42 1,2,3      12.7538    32   18.7644   114   0.050022    32  1.0000    j1    32  pin_arm_b_tool_pin_tool_nose to item_pin_lane_nest_1
+
+steps run that physics finds infeasible: 106 of 156
+  step 11 (bolt rail 0, bolt_arm, stage 1), plan 22.221903 to 33.236683 s: joint 2's motor at its limit (1.0000); joint 3's motor at its limit (1.0000)
+  step 12 (bolt rail 1, bolt_arm, stage 1), plan 38.866957 to 47.438319 s: joint 2's motor at its limit (1.0000); joint 3's motor at its limit (1.0000)
+  step 13 (bolt rail 2, bolt_arm, stage 1), plan 52.236677 to 61.017419 s: joint 2's motor at its limit (1.0000); joint 3's motor at its limit (1.0000)
+  step 14 (bolt rail 3, bolt_arm, stage 1), plan 64.080803 to 72.652165 s: joint 2's motor at its limit (1.0000); joint 3's motor at its limit (1.0000)
+  step 17 (take a pin magazine, pin_arm_a, stage 1), plan 8.416667 to 14.786476 s: clearance 0.049988 m under 0.050 m at 10.377 s (pin_arm_a_tool_pin_tool_nose to item_pin_lane_nest_0); joint 2's motor at its limit (1.0000)
+  step 18 (locate 0/0, pin_arm_a, stage 1), plan 14.786476 to 61.393476 s: joint 1's motor at its limit (1.0000)
+  step 19 (pin 0/0, pin_arm_a, stage 1), plan 61.393476 to 63.687584 s: joint 2's motor at its limit (1.0000)
+  step 20 (locate 0/2, pin_arm_a, stage 1), plan 63.687584 to 69.355912 s: joint 2's motor at its limit (1.0000)
+  step 21 (pin 0/2, pin_arm_a, stage 1), plan 69.355912 to 71.663685 s: joint 2's motor at its limit (1.0000)
+  step 22 (locate 0/3, pin_arm_a, stage 1), plan 71.663685 to 76.988011 s: joint 2's motor at its limit (1.0000)
+  step 23 (pin 0/3, pin_arm_a, stage 1), plan 76.988011 to 79.277838 s: joint 2's motor at its limit (1.0000)
+  step 24 (locate 0/1, pin_arm_a, stage 1), plan 79.277838 to 83.840674 s: joint 2's motor at its limit (1.0000)
+  step 26 (swage 0/1, pin_arm_a, stage 1), plan 85.840674 to 89.130501 s: joint 2's motor at its limit (1.0000)
+  step 27 (swage 0/3, pin_arm_a, stage 1), plan 89.130501 to 93.983164 s: joint 2's motor at its limit (1.0000)
+  step 28 (swage 0/2, pin_arm_a, stage 1), plan 97.983164 to 103.753479 s: joint 2's motor at its limit (1.0000)
+  step 29 (swage 0/0, pin_arm_a, stage 1), plan 103.753479 to 109.617910 s: joint 1's motor at its limit (1.0000); joint 2's motor at its limit (1.0000)
+  step 32 (take a pin magazine, pin_arm_b, stage 1), plan 8.416667 to 15.537060 s: joint 1's motor at its limit (1.0000); joint 2's motor at its limit (1.0000)
+  step 33 (locate 2/0, pin_arm_b, stage 1), plan 15.537060 to 87.745098 s: joint 1's motor at its limit (1.0000); joint 2's motor at its limit (1.0000)
+  step 34 (pin 2/0, pin_arm_b, stage 1), plan 87.745098 to 90.034926 s: joint 2's motor at its limit (1.0000)
+  step 35 (locate 2/2, pin_arm_b, stage 1), plan 90.034926 to 95.295698 s: joint 2's motor at its limit (1.0000)
+  step 36 (pin 2/2, pin_arm_b, stage 1), plan 95.295698 to 97.585526 s: joint 2's motor at its limit (1.0000)
+  step 37 (locate 2/3, pin_arm_b, stage 1), plan 97.585526 to 103.067263 s: joint 2's motor at its limit (1.0000)
+  step 38 (pin 2/3, pin_arm_b, stage 1), plan 103.067263 to 105.357090 s: joint 2's motor at its limit (1.0000)
+  step 39 (locate 2/1, pin_arm_b, stage 1), plan 105.357090 to 110.296588 s: joint 2's motor at its limit (1.0000)
+  step 41 (swage 2/1, pin_arm_b, stage 1), plan 112.296588 to 115.612963 s: joint 2's motor at its limit (1.0000)
+  step 42 (swage 2/3, pin_arm_b, stage 1), plan 115.612963 to 120.842289 s: joint 2's motor at its limit (1.0000)
+  step 43 (swage 2/2, pin_arm_b, stage 1), plan 120.842289 to 126.803949 s: joint 2's motor at its limit (1.0000)
+  step 44 (swage 2/0, pin_arm_b, stage 1), plan 133.553949 to 139.104549 s: joint 2's motor at its limit (1.0000)
+  step 47 (locate 1/0, pin_arm_a, stage 1), plan 109.617910 to 114.580121 s: joint 1's motor at its limit (1.0000); joint 2's motor at its limit (1.0000)
+  step 48 (pin 1/0, pin_arm_a, stage 1), plan 114.580121 to 116.890222 s: joint 2's motor at its limit (1.0000)
+  step 49 (locate 1/2, pin_arm_a, stage 1), plan 116.890222 to 123.047558 s: joint 1's motor at its limit (1.0000); joint 2's motor at its limit (1.0000)
+  step 50 (pin 1/2, pin_arm_a, stage 1), plan 123.047558 to 125.337385 s: joint 2's motor at its limit (1.0000)
+  step 51 (locate 1/3, pin_arm_a, stage 1), plan 125.337385 to 130.973276 s: joint 1's motor at its limit (1.0000); joint 2's motor at its limit (1.0000)
+  step 52 (pin 1/3, pin_arm_a, stage 1), plan 130.973276 to 133.267559 s: joint 2's motor at its limit (1.0000)
+  step 53 (locate 1/1, pin_arm_a, stage 1), plan 133.267559 to 141.246767 s: joint 1's motor at its limit (1.0000); joint 2's motor at its limit (1.0000)
+  step 55 (swage 1/1, pin_arm_a, stage 1), plan 143.246767 to 146.536595 s: joint 2's motor at its limit (1.0000)
+  step 56 (swage 1/0, pin_arm_a, stage 1), plan 146.536595 to 151.954466 s: joint 2's motor at its limit (1.0000)
+  step 57 (swage 1/3, pin_arm_b, stage 1), plan 143.246767 to 148.971328 s: joint 2's motor at its limit (1.0000)
+  step 58 (swage 1/2, pin_arm_b, stage 1), plan 148.971328 to 154.569181 s: joint 2's motor at its limit (1.0000)
+  step 60 (back to wait, pin_arm_a, stage 1), plan 151.954466 to 154.227923 s: joint 2's motor at its limit (1.0000)
+  step 61 (back to wait, pin_arm_b, stage 1), plan 154.569181 to 156.900783 s: joint 2's motor at its limit (1.0000)
+  step 71 (bolt rail 4, bolt_arm, stage 2), plan 177.563277 to 187.815390 s: joint 2's motor at its limit (1.0000); joint 3's motor at its limit (1.0000)
+  step 72 (bolt rail 5, bolt_arm, stage 2), plan 192.182997 to 200.754359 s: joint 2's motor at its limit (1.0000); joint 3's motor at its limit (1.0000)
+  step 73 (bolt rail 6, bolt_arm, stage 2), plan 204.027123 to 212.918239 s: joint 2's motor at its limit (1.0000); joint 3's motor at its limit (1.0000)
+  step 76 (locate 3/0, pin_arm_a, stage 2), plan 196.632314 to 203.783879 s: joint 2's motor at its limit (1.0000)
+  step 77 (pin 3/0, pin_arm_a, stage 2), plan 203.783879 to 206.073706 s: joint 2's motor at its limit (1.0000)
+  step 78 (locate 3/2, pin_arm_a, stage 2), plan 206.073706 to 212.586335 s: joint 2's motor at its limit (1.0000)
+  step 79 (pin 3/2, pin_arm_a, stage 2), plan 212.586335 to 214.876163 s: joint 2's motor at its limit (1.0000)
+  step 80 (locate 3/3, pin_arm_a, stage 2), plan 214.876163 to 220.539808 s: joint 1's motor at its limit (1.0000); joint 2's motor at its limit (1.0000)
+  step 81 (pin 3/3, pin_arm_a, stage 2), plan 220.539808 to 222.829635 s: joint 2's motor at its limit (1.0000)
+  step 82 (locate 3/1, pin_arm_a, stage 2), plan 222.829635 to 227.123747 s: clearance -0.037085 m under 0.050 m at 223.532 s (pin_arm_a_tool_pin_tool_nose to bay_tube); joint 1's motor at its limit (1.0000); joint 2's motor at its limit (1.0000)
+  step 84 (swage 3/1, pin_arm_a, stage 2), plan 229.123747 to 232.413575 s: joint 2's motor at its limit (1.0000)
+  step 85 (swage 3/3, pin_arm_a, stage 2), plan 238.913575 to 243.497515 s: clearance -0.037679 m under 0.050 m at 239.624 s (pin_arm_a_tool_pin_tool_nose to bay_tube); joint 1's motor at its limit (1.0000); joint 2's motor at its limit (1.0000)
+  step 86 (swage 3/2, pin_arm_a, stage 2), plan 243.497515 to 249.481270 s: joint 2's motor at its limit (1.0000)
+  step 87 (swage 3/0, pin_arm_a, stage 2), plan 249.481270 to 256.422645 s: joint 2's motor at its limit (1.0000)
+  step 90 (locate 5/0, pin_arm_b, stage 2), plan 222.337627 to 228.522789 s: joint 2's motor at its limit (1.0000)
+  step 91 (pin 5/0, pin_arm_b, stage 2), plan 228.522789 to 230.812617 s: joint 2's motor at its limit (1.0000)
+  step 92 (locate 5/2, pin_arm_b, stage 2), plan 230.812617 to 236.683038 s: joint 1's motor at its limit (1.0000); joint 2's motor at its limit (1.0000)
+  step 93 (pin 5/2, pin_arm_b, stage 2), plan 236.683038 to 238.993078 s: joint 2's motor at its limit (1.0000)
+  step 94 (locate 5/3, pin_arm_b, stage 2), plan 238.993078 to 244.960672 s: joint 2's motor at its limit (1.0000)
+  step 95 (pin 5/3, pin_arm_b, stage 2), plan 244.960672 to 247.250499 s: joint 2's motor at its limit (1.0000)
+  step 96 (locate 5/1, pin_arm_b, stage 2), plan 247.250499 to 255.575862 s: joint 2's motor at its limit (1.0000)
+  step 98 (swage 5/1, pin_arm_b, stage 2), plan 257.575862 to 260.870054 s: joint 2's motor at its limit (1.0000)
+  step 99 (swage 5/3, pin_arm_b, stage 2), plan 260.870054 to 269.452279 s: joint 1's motor at its limit (1.0000); joint 2's motor at its limit (1.0000)
+  step 100 (swage 5/2, pin_arm_b, stage 2), plan 269.452279 to 275.562587 s: joint 2's motor at its limit (1.0000)
+  step 101 (swage 5/0, pin_arm_b, stage 2), plan 278.812587 to 284.974476 s: joint 1's motor at its limit (1.0000); joint 2's motor at its limit (1.0000)
+  step 104 (locate 4/0, pin_arm_a, stage 2), plan 256.422645 to 263.008532 s: joint 2's motor at its limit (1.0000)
+  step 105 (pin 4/0, pin_arm_a, stage 2), plan 263.008532 to 265.298359 s: joint 2's motor at its limit (1.0000)
+  step 106 (locate 4/2, pin_arm_a, stage 2), plan 265.298359 to 270.417888 s: joint 2's motor at its limit (1.0000)
+  step 107 (pin 4/2, pin_arm_a, stage 2), plan 270.417888 to 272.746530 s: joint 2's motor at its limit (1.0000)
+  step 108 (locate 4/3, pin_arm_a, stage 2), plan 272.746530 to 278.168282 s: joint 2's motor at its limit (1.0000)
+  step 109 (pin 4/3, pin_arm_a, stage 2), plan 278.168282 to 280.480596 s: joint 2's motor at its limit (1.0000)
+  step 110 (locate 4/1, pin_arm_a, stage 2), plan 280.480596 to 285.672507 s: joint 2's motor at its limit (1.0000)
+  step 112 (swage 4/1, pin_arm_a, stage 2), plan 287.672507 to 290.967207 s: joint 2's motor at its limit (1.0000)
+  step 113 (swage 4/0, pin_arm_a, stage 2), plan 290.967207 to 296.802063 s: joint 2's motor at its limit (1.0000)
+  step 114 (swage 4/3, pin_arm_b, stage 2), plan 287.672507 to 293.324961 s: joint 2's motor at its limit (1.0000)
+  step 115 (swage 4/2, pin_arm_b, stage 2), plan 293.324961 to 298.998075 s: joint 2's motor at its limit (1.0000)
+  step 117 (back to wait, pin_arm_a, stage 2), plan 296.802063 to 298.585990 s: joint 2's motor at its limit (1.0000)
+  step 118 (back to wait, pin_arm_b, stage 2), plan 298.998075 to 302.100541 s: joint 2's motor at its limit (1.0000)
+  step 126 (bolt rail 7, bolt_arm, stage 3), plan 322.000368 to 331.489814 s: joint 2's motor at its limit (1.0000); joint 3's motor at its limit (1.0000)
+  step 127 (bolt rail 8, bolt_arm, stage 3), plan 334.844494 to 343.415856 s: joint 2's motor at its limit (1.0000); joint 3's motor at its limit (1.0000)
+  step 130 (locate 6/0, pin_arm_a, stage 3), plan 341.311730 to 346.430557 s: joint 1's motor at its limit (1.0000); joint 2's motor at its limit (1.0000)
+  step 131 (pin 6/0, pin_arm_a, stage 3), plan 346.430557 to 348.720385 s: joint 2's motor at its limit (1.0000)
+  step 132 (locate 6/2, pin_arm_a, stage 3), plan 348.720385 to 353.839913 s: joint 2's motor at its limit (1.0000)
+  step 133 (pin 6/2, pin_arm_a, stage 3), plan 353.839913 to 356.168582 s: joint 2's motor at its limit (1.0000)
+  step 134 (locate 6/3, pin_arm_a, stage 3), plan 356.668582 to 362.412573 s: joint 2's motor at its limit (1.0000)
+  step 135 (pin 6/3, pin_arm_a, stage 3), plan 362.412573 to 364.724887 s: joint 2's motor at its limit (1.0000)
+  step 136 (locate 6/1, pin_arm_a, stage 3), plan 364.724887 to 369.916798 s: joint 2's motor at its limit (1.0000)
+  step 138 (swage 6/1, pin_arm_a, stage 3), plan 371.916798 to 375.211498 s: joint 2's motor at its limit (1.0000)
+  step 139 (swage 6/3, pin_arm_a, stage 3), plan 375.211498 to 380.715723 s: joint 2's motor at its limit (1.0000)
+  step 140 (swage 6/2, pin_arm_a, stage 3), plan 380.715723 to 386.317224 s: joint 2's motor at its limit (1.0000)
+  step 141 (swage 6/0, pin_arm_a, stage 3), plan 386.317224 to 391.726580 s: joint 2's motor at its limit (1.0000)
+  step 144 (locate 7/0, pin_arm_b, stage 3), plan 362.498200 to 368.906742 s: joint 2's motor at its limit (1.0000)
+  step 145 (pin 7/0, pin_arm_b, stage 3), plan 368.906742 to 371.259692 s: joint 2's motor at its limit (1.0000)
+  step 146 (locate 7/2, pin_arm_b, stage 3), plan 371.259692 to 377.448483 s: joint 2's motor at its limit (1.0000)
+  step 147 (pin 7/2, pin_arm_b, stage 3), plan 377.448483 to 379.755138 s: joint 2's motor at its limit (1.0000)
+  step 148 (locate 7/3, pin_arm_b, stage 3), plan 379.755138 to 385.295480 s: joint 2's motor at its limit (1.0000)
+  step 149 (pin 7/3, pin_arm_b, stage 3), plan 385.295480 to 387.585307 s: joint 2's motor at its limit (1.0000)
+  step 150 (locate 7/1, pin_arm_b, stage 3), plan 387.585307 to 392.036230 s: joint 2's motor at its limit (1.0000)
+  step 151 (pin 7/1, pin_arm_b, stage 3), plan 392.036230 to 394.352619 s: joint 2's motor at its limit (1.0000)
+  step 152 (swage 7/3, pin_arm_b, stage 3), plan 394.352619 to 399.093369 s: joint 2's motor at its limit (1.0000)
+  step 153 (swage 7/2, pin_arm_b, stage 3), plan 399.093369 to 404.961292 s: joint 2's motor at its limit (1.0000)
+  step 154 (swage 7/1, pin_arm_a, stage 3), plan 394.352619 to 400.809370 s: joint 2's motor at its limit (1.0000)
+  step 155 (swage 7/0, pin_arm_a, stage 3), plan 400.809370 to 406.684443 s: joint 2's motor at its limit (1.0000)
+  step 159 (back to wait, pin_arm_a, stage 3), plan 406.684443 to 410.030329 s: joint 2's motor at its limit (1.0000)
+  step 160 (back to wait, pin_arm_b, stage 3), plan 404.961292 to 408.559776 s: joint 2's motor at its limit (1.0000)
+
+bay 0's 413.446996 s: 222.941644 s counted, the rest by kind
+    5.000000 s  other (clamp, release, every arm waiting)
+   54.797395 s  process dwell (locate, pin, swage, strap bolt)
+    6.833334 s  rover drive (tube in, bay out)
+  108.634775 s  steps run that do not count
+   15.239848 s  transfers (the tube and the rover between stages)
+counted 222.941644 s of one_bay_s 413.446996 s: physics_share 0.539227

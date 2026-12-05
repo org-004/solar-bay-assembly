@@ -15,6 +15,7 @@
 #include <fstream>
 #include <iterator>
 #include <optional>
+#include <map>
 #include <set>
 #include <string>
 #include <utility>
@@ -350,6 +351,29 @@ Measure PhysicsShare(const std::string& name, const Plan& plan, double one_bay_s
   std::string steps;
   for (const int n : CountedSteps(*physics)) {
     steps += (steps.empty() ? "" : ", ") + std::to_string(n);
+  }
+  if (!physics->arm_steps.empty()) {
+    // Every arm's steps (run 204): how many count of each arm's, not their
+    // numbers (the record lists them).
+    std::map<std::string, std::pair<int, int>> by_arm;  // counted, run
+    const std::vector<int> counted = CountedSteps(*physics);
+    const std::set<int> in(counted.begin(), counted.end());
+    auto add = [&](const PhysicsStep& s) {
+      std::pair<int, int>& c = by_arm[s.arm];
+      c.first += in.count(s.number) ? 1 : 0;
+      ++c.second;
+    };
+    for (const PhysicsTake& take : physics->takes) {
+      for (const PhysicsStep& s : take.steps) add(s);
+    }
+    for (const PhysicsRailSet& set : physics->rails) add(set.step);
+    for (const PhysicsStep& s : physics->arm_steps) add(s);
+    steps.clear();
+    for (const auto& [arm, c] : by_arm) {
+      steps += (steps.empty() ? "" : ", ") + arm + " " + std::to_string(c.first) + " of " +
+               std::to_string(c.second);
+    }
+    steps = std::to_string(counted.size()) + " (" + steps + ")";
   }
   // One take: the basis as it was before records held several.
   std::string modules;

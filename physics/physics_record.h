@@ -40,6 +40,21 @@
 // CountedSeconds sums over every take, each step judged against its own
 // take's set-down.
 //
+// Every arm and every stage (run 204). A step may hold "spans", the parts of
+// it that count, and "torque_ratio"; a step with torque_ratio also needs
+// every motor below its limit to count, and a counted step with spans covers
+// its spans, not its whole start_s..end_s. The record's "arm_steps" (after
+// the rail sets) hold the steps of the arms that carry no module or whose
+// part is not set by the step: the rails' takes, the pin arms' locate, pin,
+// swage and magazine takes, the bolt arm's strap bolts and every arm's way
+// back to its wait pose; each counts by ArmStepCounts. The spans' rule: a
+// step's move, approach and retreat segments; its waits while the arm holds
+// a part; its work where physics carries out what the work does (a part
+// gripped or set and let go: module, rail and pin magazine takes and sets);
+// never a fastening's dwell (locate, pin, swage, strap bolt: the arm stands
+// at its work pose while a process whose force is not modelled runs) nor a
+// wait with nothing held.
+//
 // Rail sets (run 074). A record may also hold rail sets of the same bay
 // (PhysicsRailSet): each with its rail, its one step (the module arm's
 // `set rail k`, from the step's start to its end, the rail held at the
@@ -93,6 +108,7 @@
 #define PHYSICS_PHYSICS_RECORD_H_
 
 #include <array>
+#include <utility>
 #include <optional>
 #include <string>
 #include <vector>
@@ -116,6 +132,15 @@ struct PhysicsStep {
   double least_clearance_t = 0.0;     // Plan time of the least distance.
   double plan_least_clearance_m = 0.0;  // The plan's, same instants.
   bool counted = false;         // StepCounts when the record was written.
+  // Since run 204 (absent from older records, which count as they did):
+  // the plan's seconds of the step that may count, within its segments
+  // (which may start before start_s: a take-ahead set holds its module in a
+  // wait of its own before it starts; SpansOfStep in physics/physics_arm.h: its motion and the work physics
+  // carries out, not a fastening's dwell nor a wait with nothing held); and
+  // the peak torque of each motor over its limit (joints 1-6, then the
+  // track), whose every value must be below 1 for the step to count.
+  std::optional<std::vector<std::pair<double, double>>> spans;
+  std::optional<std::array<double, 7>> torque_ratio;
 };
 
 // The module's pose on its rails after release and settling, against its
@@ -178,9 +203,16 @@ struct PhysicsRecord {
   std::vector<PhysicsTake> takes;  // In the plan's order; one or more.
   RailGate rail_gate;           // The rail's play; with rail sets only.
   std::vector<PhysicsRailSet> rails;  // In the plan's order; may be empty.
+  // Run 204: every other step of an arm run in physics (a rail's take, the
+  // pin arms' and the bolt arm's steps, each arm's way back to its wait
+  // pose), with spans and torque_ratio, in the plan's order; may be empty.
+  std::vector<PhysicsStep> arm_steps;
   double counted_s = 0.0;       // CountedSeconds when it was written.
 };
 
+// The rule of an arm step (run 204): its least clearance in physics at least
+// clearance_m, and every motor below its limit.
+bool ArmStepCounts(const PhysicsRecord& record, const PhysicsStep& step);
 // The rail gate's play, from bay/bay_hardware.h, to the record's precision.
 RailGate RailPlay();
 

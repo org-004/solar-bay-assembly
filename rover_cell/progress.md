@@ -14,7 +14,7 @@ The chosen version is v39, "v35 with each KR 210 move timed from its own torque"
 | not ranked | one_bay_s | 462.62 | s | - | planned | bay 0 of the committed plan alone, from the start of its tube_in to the end of its bay_out |
 | not ranked | interval_s | 442.87 | s | - | planned | from the end of bay 1's bay_out to the end of bay 2's |
 | P0 | failures_per_bay | 0.382 | - | lower | modelled | count of operations by kind x rates of scores/rates.json; 100% of it on rates of basis ours |
-| P0 | physics_share | 0.148 | - | higher | measured | physics/rover_cell_v11.json: steps 4, 6, 8, 10, 15, 16, 30, 31, 45, 46 of modules 0, 2, 1 (3 of the record's 9 takes of one bay) and rails 0, 1, 2, 3 (4 of the record's 10 rail sets) carried out in physics, 68.519725 s of one bay's 462.616136 s counted |
+| P0 | physics_share | 0.546 | - | higher | measured | physics/rover_cell_v11.json: steps 55 (bolt_arm 2 of 13, module_arm 23 of 23, module_arm_a 21 of 21, pin_arm_a 6 of 62, pin_arm_b 3 of 54) of modules 0, 2, 1, 3, 5, 4, 7, 6, 8 (9 of the record's 9 takes of one bay) and rails 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 (10 of the record's 10 rail sets) carried out in physics, 252.686134 s of one bay's 462.616136 s counted |
 | P1 | part_count | 26 | - | lower | counted | pieces of equipment by the rule of layout/scorecard.md |
 | P1 | arms | 5 | arms | lower | counted | arms of the layout |
 | P1 | driven_axes | 43 | - | lower | counted | arm joints, tracks, driven tools and grips by the rule of layout/scorecard.md |
@@ -82,7 +82,7 @@ A filled circle is a cycle time that is planned, a square one that is measured, 
 | not ranked | one_bay_s | 462.62 | s | - | planned | bay 0 of the committed plan alone, from the start of its tube_in to the end of its bay_out |
 | not ranked | interval_s | 442.87 | s | - | planned | from the end of bay 1's bay_out to the end of bay 2's |
 | P0 | failures_per_bay | 0.382 | - | lower | modelled | count of operations by kind x rates of scores/rates.json; 100% of it on rates of basis ours |
-| P0 | physics_share | 0.148 | - | higher | measured | physics/rover_cell_v11.json: steps 4, 6, 8, 10, 15, 16, 30, 31, 45, 46 of modules 0, 2, 1 (3 of the record's 9 takes of one bay) and rails 0, 1, 2, 3 (4 of the record's 10 rail sets) carried out in physics, 68.519725 s of one bay's 462.616136 s counted |
+| P0 | physics_share | 0.546 | - | higher | measured | physics/rover_cell_v11.json: steps 55 (bolt_arm 2 of 13, module_arm 23 of 23, module_arm_a 21 of 21, pin_arm_a 6 of 62, pin_arm_b 3 of 54) of modules 0, 2, 1, 3, 5, 4, 7, 6, 8 (9 of the record's 9 takes of one bay) and rails 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 (10 of the record's 10 rail sets) carried out in physics, 252.686134 s of one bay's 462.616136 s counted |
 | P1 | part_count | 26 | - | lower | counted | pieces of equipment by the rule of layout/scorecard.md |
 | P1 | arms | 5 | arms | lower | counted | arms of the layout |
 | P1 | driven_axes | 43 | - | lower | counted | arm joints, tracks, driven tools and grips by the rule of layout/scorecard.md |
@@ -124,7 +124,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | mass_in_transit_kg | 6260.0 kg | 6260.0 kg | 0.0 kg |
 | one_bay_s | 458.01 s | 462.62 s | +4.60 s |
 | part_count | 26 | 26 | 0 |
-| physics_share | 0.125 | 0.148 | +0.0229 |
+| physics_share | 0.125 | 0.546 | +0.421 |
 | placement_mm | none | none | not comparable: not known |
 | plan_s | none | none | not comparable: not known |
 

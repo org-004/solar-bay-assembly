@@ -37,15 +37,32 @@ double Round(double v, int decimals) {
 double Seconds(double v) { return Round(v, 6); }
 double Fine(double v) { return Round(v, 4); }
 
+// A step without torque figures (records before run 204) passes this part.
+bool MotorsBelow(const PhysicsStep& step);
+
 constexpr double kSecondsTolerance = 1e-6;
 
 }  // namespace
 
+namespace {
+bool MotorsBelow(const PhysicsStep& step) {
+  if (!step.torque_ratio) return true;
+  for (const double r : *step.torque_ratio) {
+    if (!(r < 1.0)) return false;
+  }
+  return true;
+}
+}  // namespace
+
 bool StepCounts(const PhysicsRecord& record, const PhysicsTake& take,
                 const PhysicsStep& step) {
-  return step.least_clearance_m >= record.clearance_m &&
+  return step.least_clearance_m >= record.clearance_m && MotorsBelow(step) &&
          take.set_down.offset_mm <= record.gate_offset_mm &&
          std::abs(take.set_down.yaw_deg) <= record.gate_yaw_deg;
+}
+
+bool ArmStepCounts(const PhysicsRecord& record, const PhysicsStep& step) {
+  return step.least_clearance_m >= record.clearance_m && MotorsBelow(step);
 }
 
 RailGate RailPlay() {
@@ -63,7 +80,7 @@ bool RailSetCounts(const PhysicsRecord& record, const PhysicsRailSet& set) {
   for (const double r : set.torque_ratio) motors = motors && r < 1.0;
   const RailGate& g = record.rail_gate;
   const RailSetPose& p = set.pose;
-  return set.step.least_clearance_m >= record.clearance_m && motors &&
+  return set.step.least_clearance_m >= record.clearance_m && motors && MotorsBelow(set.step) &&
          std::abs(p.across_mm) <= g.across_mm && std::abs(p.along_mm) <= g.along_mm &&
          std::abs(p.round_deg) <= g.round_deg && std::abs(p.yaw_deg) <= g.yaw_deg;
 }
@@ -72,13 +89,23 @@ double CountedSeconds(const PhysicsRecord& record) {
   // The union of the counted steps' spans: steps of two arms at once (a
   // rail set beside a module's take) cover the bay's time once.
   std::vector<std::pair<double, double>> spans;
+  auto add = [&](const PhysicsStep& step) {
+    if (step.spans) {
+      spans.insert(spans.end(), step.spans->begin(), step.spans->end());
+    } else {
+      spans.emplace_back(step.start_s, step.end_s);
+    }
+  };
   for (const PhysicsTake& take : record.takes) {
     for (const PhysicsStep& step : take.steps) {
-      if (StepCounts(record, take, step)) spans.emplace_back(step.start_s, step.end_s);
+      if (StepCounts(record, take, step)) add(step);
     }
   }
   for (const PhysicsRailSet& set : record.rails) {
-    if (RailSetCounts(record, set)) spans.emplace_back(set.step.start_s, set.step.end_s);
+    if (RailSetCounts(record, set)) add(set.step);
+  }
+  for (const PhysicsStep& step : record.arm_steps) {
+    if (ArmStepCounts(record, step)) add(step);
   }
   std::sort(spans.begin(), spans.end());
   double sum = 0.0, from = 0.0, to = -1.0;
@@ -120,9 +147,12 @@ std::vector<int> CountedSteps(const PhysicsRecord& record) {
       if (StepCounts(record, take, s)) steps.push_back(s.number);
     }
   }
-  if (record.rails.empty()) return steps;
+  if (record.rails.empty() && record.arm_steps.empty()) return steps;
   for (const PhysicsRailSet& set : record.rails) {
     if (RailSetCounts(record, set)) steps.push_back(set.step.number);
+  }
+  for (const PhysicsStep& s : record.arm_steps) {
+    if (ArmStepCounts(record, s)) steps.push_back(s.number);
   }
   std::sort(steps.begin(), steps.end());
   return steps;
@@ -151,6 +181,7 @@ std::optional<PhysicsRecord> JoinPhysicsRecords(
   joined.command = command;
   joined.takes.clear();
   joined.rails.clear();
+  joined.arm_steps.clear();
   for (const PhysicsRecord& r : records) {
     if (r.rails.empty()) continue;
     const RailGate& a = r.rail_gate;
@@ -172,6 +203,7 @@ std::optional<PhysicsRecord> JoinPhysicsRecords(
       return std::nullopt;
     }
     joined.takes.insert(joined.takes.end(), r.takes.begin(), r.takes.end());
+    joined.arm_steps.insert(joined.arm_steps.end(), r.arm_steps.begin(), r.arm_steps.end());
   }
   auto first_step = [](const PhysicsTake& t) {
     return t.steps.empty() ? 0 : t.steps.front().number;
@@ -187,7 +219,10 @@ std::optional<PhysicsRecord> JoinPhysicsRecords(
   for (PhysicsTake& take : joined.takes) {
     for (PhysicsStep& s : take.steps) s.counted = StepCounts(joined, take, s);
   }
+  std::stable_sort(joined.arm_steps.begin(), joined.arm_steps.end(),
+                   [](const PhysicsStep& x, const PhysicsStep& y) { return x.number < y.number; });
   for (PhysicsRailSet& set : joined.rails) set.step.counted = RailSetCounts(joined, set);
+  for (PhysicsStep& s : joined.arm_steps) s.counted = ArmStepCounts(joined, s);
   joined.counted_s = CountedSeconds(joined);
   return joined;
 }
@@ -209,6 +244,16 @@ OJson StepToJson(const PhysicsStep& s) {
     e["least_clearance_pair"] = s.least_clearance_pair;
     e["least_clearance_t"] = Seconds(s.least_clearance_t);
     e["plan_least_clearance_m"] = Seconds(s.plan_least_clearance_m);
+    if (s.torque_ratio) {
+      OJson torque = OJson::array();
+      for (const double v : *s.torque_ratio) torque.push_back(Fine(v));
+      e["torque_ratio"] = torque;
+    }
+    if (s.spans) {
+      OJson spans = OJson::array();
+      for (const auto& [a, b] : *s.spans) spans.push_back(OJson::array({Seconds(a), Seconds(b)}));
+      e["spans"] = spans;
+    }
     e["counted"] = s.counted;
     return e;
 }
@@ -265,6 +310,20 @@ PhysicsStep StepFromJson(const nlohmann::json& e) {
   s.least_clearance_pair = e.at("least_clearance_pair").get<std::string>();
   s.least_clearance_t = e.at("least_clearance_t").get<double>();
   s.plan_least_clearance_m = e.at("plan_least_clearance_m").get<double>();
+  if (e.contains("torque_ratio")) {
+    const nlohmann::json& torque = e.at("torque_ratio");
+    std::array<double, 7> v{};
+    if (torque.size() != v.size()) throw std::runtime_error("a step's torque_ratio needs 7 values");
+    for (size_t i = 0; i < v.size(); ++i) v[i] = torque.at(i).get<double>();
+    s.torque_ratio = v;
+  }
+  if (e.contains("spans")) {
+    s.spans.emplace();
+    for (const nlohmann::json& p : e.at("spans")) {
+      if (p.size() != 2) throw std::runtime_error("a step's span needs 2 values");
+      s.spans->emplace_back(p.at(0).get<double>(), p.at(1).get<double>());
+    }
+  }
   s.counted = e.at("counted").get<bool>();
   return s;
 }
@@ -344,6 +403,7 @@ std::string PhysicsRecordToJson(const PhysicsRecord& record) {
     j["rail_gate"] = g;
     j["rails"] = RailsToJson(record.rails);
   }
+  if (!record.arm_steps.empty()) j["arm_steps"] = StepsToJson(record.arm_steps);
   j["counted_s"] = Seconds(record.counted_s);
   return j.dump(2) + "\n";
 }
@@ -373,6 +433,9 @@ std::optional<PhysicsRecord> PhysicsRecordFromJson(const std::string& text,
       r.rail_gate.yaw_deg = g.at("yaw_deg").get<double>();
       for (const nlohmann::json& e : j.at("rails")) r.rails.push_back(RailFromJson(e));
     }
+    if (j.contains("arm_steps")) {
+      for (const nlohmann::json& e : j.at("arm_steps")) r.arm_steps.push_back(StepFromJson(e));
+    }
     r.counted_s = j.at("counted_s").get<double>();
     return r;
   } catch (const nlohmann::json::exception& e) {
@@ -400,7 +463,9 @@ std::vector<std::string> CheckPhysicsRecord(const PhysicsRecord& record,
     return std::abs(a - b) > kSecondsTolerance;
   };
   // One bay, counted once.
-  if (record.takes.empty() && record.rails.empty()) faults.push_back("the record holds no take");
+  if (record.takes.empty() && record.rails.empty() && record.arm_steps.empty()) {
+    faults.push_back("the record holds no take");
+  }
   std::set<int> modules;
   std::set<int> bays;
   for (const PhysicsTake& take : record.takes) {
@@ -432,6 +497,23 @@ std::vector<std::string> CheckPhysicsRecord(const PhysicsRecord& record,
       if (t.number == set.step.number) bays.insert(t.bay);
     }
   }
+  for (const PhysicsStep& s : record.arm_steps) {
+    for (const StepTime& t : plan.steps) {
+      if (t.number == s.number) bays.insert(t.bay);
+    }
+  }
+  // One bay counts each step once (run 204).
+  std::set<int> numbers;
+  auto once = [&](const PhysicsStep& s) {
+    if (!numbers.insert(s.number).second) {
+      faults.push_back("step " + std::to_string(s.number) + " is held twice: one bay counts each step once");
+    }
+  };
+  for (const PhysicsTake& take : record.takes) {
+    for (const PhysicsStep& s : take.steps) once(s);
+  }
+  for (const PhysicsRailSet& set : record.rails) once(set.step);
+  for (const PhysicsStep& s : record.arm_steps) once(s);
   if (bays.size() > 1) {
     faults.push_back("the record holds steps of " + std::to_string(bays.size()) +
                      " bays: it counts one bay");
@@ -473,6 +555,23 @@ std::vector<std::string> CheckPhysicsRecord(const PhysicsRecord& record,
                          std::to_string(found->end - found->start) + " s");
       }
     }
+    if (s.spans) {
+      // Within the step's segments (a take-ahead set's step holds the wait
+      // with the module before its start: run 192), else its start to end.
+      double lo = s.start_s, hi = s.end_s;
+      for (const ArmPlan& arm : plan.arms) {
+        for (const Segment& g : arm.segments) {
+          if (g.step != s.number) continue;
+          lo = std::min(lo, g.t0);
+          hi = std::max(hi, g.t1);
+        }
+      }
+      for (const auto& [a, b] : *s.spans) {
+        if (b < a || a < lo - kSecondsTolerance || b > hi + kSecondsTolerance) {
+          faults.push_back(name + " has a span outside the step's segments");
+        }
+      }
+    }
     if (s.counted != counts) {
       faults.push_back(name + " is stored as " +
                        (s.counted ? "counted" : "not counted") +
@@ -483,6 +582,7 @@ std::vector<std::string> CheckPhysicsRecord(const PhysicsRecord& record,
     for (const PhysicsStep& s : take.steps) check_step(s, StepCounts(record, take, s));
   }
   for (const PhysicsRailSet& set : record.rails) check_step(set.step, RailSetCounts(record, set));
+  for (const PhysicsStep& s : record.arm_steps) check_step(s, ArmStepCounts(record, s));
   if (differs(record.counted_s, CountedSeconds(record))) {
     faults.push_back("counted_s is " + std::to_string(record.counted_s) +
                      " s, the steps that count add up to " +

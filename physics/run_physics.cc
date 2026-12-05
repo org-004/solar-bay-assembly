@@ -13,7 +13,12 @@
 // --bay 0 also runs every rail set of the module arm in bay 0, or of the arms
 // that set the rails when the module arm sets none (run 187) (rail_set k,
 // the rail carried at the gripper and set on the tube) and the record holds
-// them beside the takes. --rail K runs the set of rail K alone. It prints the figures of every segment and step, the
+// them beside the takes; since run 204 every rail set starts at its rail's take, every step
+// runs in the model of its stage (the tube and the bay at that stage's place), and every
+// other step of every arm of bay 0 runs too, in chains (physics/physics_arm.h), the record's
+// arm_steps. The text then ends with each arm's worst figures, the steps that do not count
+// and why, and bay 0's seconds that do not count by kind. --rail K runs the set of rail K
+// (with its take) alone. It prints the figures of every segment and step, the
 // set-down and which steps count by the rule of layout/scorecard.md. --json
 // prints the record instead; --write also writes it as rover_cell/physics/<name>.json
 // into the source tree (BUILD_WORKSPACE_DIRECTORY), where //layout:score_layout
@@ -37,6 +42,7 @@
 #include "layout/layout.h"
 #include "layout/layout_model.h"
 #include "layout/layout_plan.h"
+#include "physics/physics_arm.h"
 #include "physics/physics_record.h"
 #include "physics/physics_run.h"
 
@@ -149,6 +155,7 @@ int main(int argc, char** argv) {
   if (options.rail >= 0 && (bay || !takes.empty())) return Usage();
   if (takes.size() == 1) options.take = takes.front();
   std::vector<int> rails;
+  std::vector<ArmChain> chains;
   // The checker runs once, here, whatever the number of runs.
   const std::unique_ptr<PhysicsWorld> world =
       LoadPhysicsWorld(*layout, ModelPaths::FromEnvironment(), &error);
@@ -159,6 +166,7 @@ int main(int argc, char** argv) {
   if (bay) {
     takes = BayTakes(world->report, &error);
     if (!takes.empty()) rails = BayRails(world->report, &error);
+    if (error.empty()) chains = BayChains(*layout, *plan, world->report, &error);
     if (takes.empty() || !error.empty()) {
       std::fprintf(stderr, "run_physics: %s\n", error.c_str());
       return 1;
@@ -173,16 +181,16 @@ int main(int argc, char** argv) {
       for (const int k : takes) command += " --take " + std::to_string(k);
     }
     command += " --write";
-    const PhysicsBayResult result =
-        RunPhysicsTakes(*layout, *plan, *world, ModelPaths::FromEnvironment(), options, takes, rails,
-                        command,
-                        layout_sha, Sha256OfFile(plan_path));
-    if (!result.ok) {
-      std::fputs(PhysicsBayText(result).c_str(), stderr);
+    const PhysicsAllResult result =
+        RunPhysicsAll(*layout, *plan, *world, ModelPaths::FromEnvironment(), options, takes, rails,
+                      chains, command, layout_sha, Sha256OfFile(plan_path));
+    const std::string text = PhysicsAllText(result, *layout, *plan, world->report);
+    if (!result.bay.ok) {
+      std::fputs(text.c_str(), stderr);
       return 1;
     }
-    record = PhysicsRecordToJson(result.record);
-    std::fputs(json ? record.c_str() : PhysicsBayText(result).c_str(), stdout);
+    record = PhysicsRecordToJson(result.bay.record);
+    std::fputs(json ? record.c_str() : text.c_str(), stdout);
     return write ? WriteRecord(name, record) : 0;
   }
   const PhysicsResult result = RunPhysics(*layout, *plan, *world, ModelPaths::FromEnvironment(),

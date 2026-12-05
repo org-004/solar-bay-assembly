@@ -54,12 +54,13 @@
 // physics_arm empty, the default, the text is what it has always been, so
 // that every check, plan and scorecard figure stays as it is (the test of
 // the model holds both). With physics_arm set:
-//   - that arm keeps its model file's motors: for the KUKA the six position
-//     servos of models/arm.xml with their gains, damping ratio and torque
-//     limits, and the joints keep that file's armature and damping (the
-//     notes in models/arm.xml give the reasons). Only the KUKA can be the
-//     physics arm. Its links keep the vendor's masses and inertias
-//     (models/arm.xml copies them from KUKA's URDF); its tools' boxes carry
+//   - that arm keeps its model file's motors: for a KUKA the six position
+//     servos of its model file (models/arm.xml, kr20_r1810_2.xml,
+//     kr10_r1100_2.xml) with their gains, damping ratio and torque limits,
+//     and the joints keep that file's armature and damping (the notes in
+//     each file give the reasons). Only a KUKA can be the physics arm. Its
+//     links keep the vendor's masses and inertias (each file copies them
+//     from KUKA's URDF); its tools' boxes carry
 //     the tool's mass_kg of the layout file, shared by volume, as always.
 //   - its track, if it has one, gets a position servo "<arm>_track_motor"
 //     (kTrackKp, kTrackKv, kTrackForce below; ours, argued there).
@@ -128,6 +129,11 @@ struct LayoutState {
   // place, with a weld "rail_grip", off, from "<arm>_tool_mount" to it, and
   // its pose after the carried module's in the keyframe (run 074). -1: none.
   int carried_rail = -1;
+  // With physics_arm set and carried_box_kg > 0 (run 204: a pin magazine,
+  // which has no geoms), a free body "carried_box" of that mass, a sphere
+  // that touches nothing, with a weld "box_grip", off, from
+  // "<arm>_tool_mount" to it; its pose (at the origin) last in the keyframe.
+  double carried_box_kg = 0.0;
 };
 
 // The track servo of a physics arm (ours). The moving mass on the track is
