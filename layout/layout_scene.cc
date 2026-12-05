@@ -18,6 +18,7 @@
 
 #include "bay/bay_hardware.h"
 #include "layout/layout_check.h"
+#include "layout/layout_least.h"
 
 namespace cell::layout {
 namespace {
@@ -26,14 +27,12 @@ using Vec = Eigen::Vector3d;
 
 constexpr double kDeg = std::numbers::pi / 180.0;
 
-struct Aabb {
-  Vec c = Vec::Zero();
-  Vec h = Vec::Zero();
-  bool plane = false;
-};
+}  // namespace
 
-// Not inlined: LeastDistance and PairQuery run the very same code, so their
-// boxes and gaps agree to the bit.
+// Not inlined: LeastDistance, PairQuery and LeastQuery run the very same
+// code, so their boxes and gaps agree to the bit.
+namespace least {
+
 [[gnu::noinline]] Aabb WorldAabb(const mjModel& m, const mjData& d, int g) {
   Aabb box;
   if (m.geom_type[g] == mjGEOM_PLANE) {
@@ -55,6 +54,14 @@ struct Aabb {
   const Vec gap = ((a.c - b.c).cwiseAbs() - a.h - b.h).cwiseMax(0.0);
   return gap.norm();
 }
+
+}  // namespace least
+
+namespace {
+
+using least::Aabb;
+using least::AabbGap;
+using least::WorldAabb;
 
 std::vector<int> Range(int n) {
   std::vector<int> v;
@@ -601,27 +608,17 @@ std::vector<Obstacle> LayoutScene::WayObstacles(WayKind way) const {
   return out;
 }
 
-namespace {
+namespace least {
 
-struct Pair {
-  double gap;
-  int i, j;
-};
-
-// The relief of a pair: its obstacle's when the moving geom's group is in
-// the obstacle's working zone.
 double Relief(const MovingGeom& g, const Obstacle& o) {
   return (o.zone & g.group) ? o.relief : 0.0;
 }
 
-// LeastDistance's measuring, given its pairs (box gap below `far`) and the
-// pairs near by design whose boxes touch, in the order they were found.
-Nearest Measure(const mjModel& m, mjData* d,
-                const std::vector<MovingGeom>& moving,
-                const std::vector<Obstacle>& obstacles, std::vector<Pair>& pairs,
-                const std::vector<Pair>& near, double far) {
-  // The pairs in order of (gap, i, j), a strict order: popped from a heap,
-  // the order a sort gives, without sorting the pairs never measured.
+// The pairs in order of (gap, i, j), a strict order: popped from a heap,
+// the order a sort gives, without sorting the pairs never measured.
+Nearest MeasurePairs(const mjModel& m, mjData* d, const std::vector<MovingGeom>& moving,
+                     const std::vector<Obstacle>& obstacles, std::vector<Pair>& pairs,
+                     double far) {
   auto after = [](const Pair& a, const Pair& b) {
     if (a.gap != b.gap) return a.gap > b.gap;
     if (a.i != b.i) return a.i > b.i;
@@ -646,6 +643,12 @@ Nearest Measure(const mjModel& m, mjData* d,
       best.relief = relief;
     }
   }
+  return best;
+}
+
+Nearest MeasureNear(const mjModel& m, mjData* d, const std::vector<MovingGeom>& moving,
+                    const std::vector<Obstacle>& obstacles, const std::vector<Pair>& near,
+                    Nearest best) {
   // Pairs near by design: only going into each other counts.
   for (const Pair& p : near) {
     const int g = moving[p.i].geom;
@@ -660,6 +663,23 @@ Nearest Measure(const mjModel& m, mjData* d,
     }
   }
   return best;
+}
+
+}  // namespace least
+
+namespace {
+
+using least::Pair;
+using least::Relief;
+
+// LeastDistance's measuring, given its pairs (box gap below `far`) and the
+// pairs near by design whose boxes touch, in the order they were found.
+Nearest Measure(const mjModel& m, mjData* d,
+                const std::vector<MovingGeom>& moving,
+                const std::vector<Obstacle>& obstacles, std::vector<Pair>& pairs,
+                const std::vector<Pair>& near, double far) {
+  return least::MeasureNear(m, d, moving, obstacles, near,
+                            least::MeasurePairs(m, d, moving, obstacles, pairs, far));
 }
 
 }  // namespace

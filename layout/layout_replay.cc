@@ -17,6 +17,7 @@
 #include <utility>
 
 #include "layout/layout_bays.h"
+#include "layout/layout_least.h"
 #include "layout/layout_plan_stages.h"
 #include "layout/layout_rover.h"
 #include "arm/path_timing.h"
@@ -458,6 +459,10 @@ class Measurer {
         for (Obstacle& o : c.plain) o.near = 0;
         c.as_obstacle.clear();
         for (const MovingGeom& g : c.moving) c.as_obstacle.push_back({g.geom, 0u, 0u});
+        c.q_obstacles = LeastQuery(c.moving, c.obstacles);
+        c.q_plain = LeastQuery(c.moving, c.plain);
+        c.q_zone = LeastQuery(c.moving, c.zone);
+        ++c.generation;
       }
     }
     // The tube and the bay at their stage's place, and on their way.
@@ -477,22 +482,29 @@ class Measurer {
     }
     for (int i = 0; i < n; ++i) {
       ArmCache& c = arms_[i];
-      Nearest nearest = scene_.LeastDistance(d, c.moving, c.obstacles);
+      const mjModel& m = scene_.model();
+      Nearest nearest = c.q_obstacles.Least(m, d);
       ++*queries;
       if (nearest.near) {
         out.push_back(ClosestOf(nearest, w, i, -1, true));
-        nearest = scene_.LeastDistance(d, c.moving, c.plain);
+        nearest = c.q_plain.Least(m, d);
         ++*queries;
       }
       out.push_back(ClosestOf(nearest, w, i, -1, false));
       if (!c.zone.empty()) {  // C16: the zone's pairs on their own.
-        out.push_back(ClosestOf(scene_.LeastDistance(d, c.moving, c.zone), w, i, -1, false, true));
+        out.push_back(ClosestOf(c.q_zone.Least(m, d), w, i, -1, false, true));
         ++*queries;
       }
     }
+    if (between_.size() != static_cast<size_t>(n * n)) between_.resize(n * n);
     for (int i = 0; i < n; ++i) {
       for (int k = i + 1; k < n; ++k) {
-        const Nearest nearest = scene_.LeastDistance(d, arms_[i].moving, arms_[k].as_obstacle);
+        Between& b = between_[i * n + k];
+        if (b.of != std::pair{arms_[i].generation, arms_[k].generation}) {
+          b.of = {arms_[i].generation, arms_[k].generation};
+          b.query = LeastQuery(arms_[i].moving, arms_[k].as_obstacle);
+        }
+        const Nearest nearest = b.query.Least(scene_.model(), d);
         ++*queries;
         out.push_back(ClosestOf(nearest, w, i, k, false));
       }
@@ -505,6 +517,16 @@ class Measurer {
     std::string key = "none";
     std::vector<MovingGeom> moving;
     std::vector<Obstacle> obstacles, plain, as_obstacle, zone;
+    // LeastDistance of moving against obstacles, plain and zone, kept from
+    // instant to instant (layout/layout_least.h); generation counts keys.
+    LeastQuery q_obstacles, q_plain, q_zone;
+    std::int64_t generation = 0;
+  };
+  // Arm i's moving geoms against arm k's, per i * n + k, for the
+  // generations of the two arms it was made for.
+  struct Between {
+    std::pair<std::int64_t, std::int64_t> of{-1, -1};
+    LeastQuery query;
   };
 
   Closest ClosestOf(const Nearest& nearest, const WorldAt& w, int arm, int other,
@@ -561,6 +583,7 @@ class Measurer {
   const LayoutScene& scene_;
   const PlanPlayer& player_;
   std::vector<ArmCache> arms_;
+  std::vector<Between> between_;
   std::map<std::string, std::vector<WorkPoint>> points_;
   std::set<int> way_geoms_;
 };
