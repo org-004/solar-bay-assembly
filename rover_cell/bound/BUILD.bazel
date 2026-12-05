@@ -42,6 +42,7 @@ cc_test(
         "rover_cell_v5.json",
         "rover_cell_v6.json",
         "rover_cell_v6_two.json",
+        "rover_cell_v7.json",
         "rover_provisional.json",
         "v25.json",
     ],
