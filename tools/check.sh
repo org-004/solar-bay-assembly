@@ -1,7 +1,9 @@
 #!/bin/sh
 # What an engineer runs before landing:
 #
-#   tools/check.sh [-- BAZEL_TEST_OPTIONS...]     e.g. tools/check.sh -- --config=agent
+#   tools/check.sh [--all] [-- BAZEL_TEST_OPTIONS...]     e.g. tools/check.sh -- --config=agent
+#
+# --all: clang-tidy over every unit, not only those the change reaches.
 #
 # 1. bazel test //... with the options given (Bazel's cache skips what the
 #    change does not touch); 2. clang-tidy over the units the change against
@@ -10,6 +12,8 @@
 #    match versions.json (tools/evolution/pages.py check). Every step runs; the last
 #    line is "check.sh: ok" or names the steps that failed.
 cd "$(dirname "$0")/.." || exit 2
+scope="--base origin/main"
+if [ "$1" = "--all" ]; then scope="--all"; shift; fi
 [ "$1" = "--" ] && shift
 configs=""
 for a in "$@"; do
@@ -18,7 +22,7 @@ done
 failed=""
 bazel test "$@" //... || failed="$failed bazel-test"
 # shellcheck disable=SC2086
-python3 -B tools/tidy.py --base origin/main $configs || failed="$failed tidy"
+python3 -B tools/tidy.py $scope $configs || failed="$failed tidy"
 python3 -B tools/links.py || failed="$failed links"
 python3 -B tools/evolution/pages.py check || failed="$failed pages"
 if [ -n "$failed" ]; then
