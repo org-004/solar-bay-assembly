@@ -216,6 +216,45 @@ def main(argv):
         print("| %d | " % b + " | ".join(fmt(c - o) for o, c, _, _ in acc[b]) + " |")
     print("| floor w_s | " + " | ".join(fmt(s["window"]) for s in st) + " |")
 
+    # Re-timed lever sizes: what the path spends on a piece a lever would take off it, the mean
+    # over the bays (cycle_s) and bay 0 (one_bay_s). Each is an upper bound on that lever's gain
+    # with the rest of the plan held (the next-longest chain may take over).
+    print("\n## Pieces of the path a lever would remove (s; re-timed from the plan's step "
+          "durations)\n")
+    print("| piece | bay 0 | bay 1 | bay 2 | mean (cycle_s) |")
+    print("|---|---:|---:|---:|---:|")
+    pieces = collections.OrderedDict()
+    for b in range(bays):
+        got = collections.defaultdict(float)
+        for k, (o, c, t, chain) in enumerate(acc[b]):
+            first_take = True
+            for arm, kind, t0, t1, w, seg in chain:
+                d = t1 - t0
+                if w.startswith("take rail") and arm == "module_arm" and first_take:
+                    got["first rail take of a stage on the path (module_arm)"] += d
+                if w.startswith("set rail") or w.startswith("bolt rail"):
+                    first_take = False
+                if w == "back to wait":
+                    got["pin arm back to its wait pose at a stage's end (transfer, bay_out wait)"] += d
+                if w.startswith("bolt rail"):
+                    got["strap bolt on the path (the set waits for its rails' bolts)"] += d
+                if kind == "wait" and seg is not None and pp.wait_on(seg["reason"]).endswith(
+                        "(passing)") and arm in pp.PIN_ARMS:
+                    got["pin arm waiting for another arm to pass"] += d
+                if kind == "wait" and seg is not None and arm in pp.PIN_ARMS and not pp.wait_on(
+                        seg["reason"]).endswith("(passing)"):
+                    got["pin arm waiting on another arm's step"] += d
+                if arm in pp.PIN_ARMS and kind == "move" and seg is not None:
+                    full = seg["t1"] - seg["t0"]
+                    got["pin moves slower than the time model"] += d - seg["model_s"] * (
+                        d / full if full > 0 else 1.0)
+                if arm == "module_arm_a" and w.startswith("take module"):
+                    got["module take on the path (module_arm_a)"] += d
+        for key, v in got.items():
+            pieces.setdefault(key, [0.0] * bays)[b] = v
+    for key, vals in pieces.items():
+        print("| %s | " % key + " | ".join(fmt(v) for v in vals) + " | %s |" % fmt(sum(vals) / bays))
+
     if chains:
         print("\n## Bay 0: each stage's critical path (arm: what, from - to, s from the stage's "
               "opening)\n")

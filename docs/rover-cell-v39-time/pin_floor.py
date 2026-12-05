@@ -328,6 +328,8 @@ def solve_stage(plan, layout, arms, modules, release, assign=None, time_limit=12
     st = sol.Solve(md)
     if st == cp_model.INFEASIBLE and cap is not None:
         return None
+    if st == cp_model.UNKNOWN and cap is not None:
+        return (cap + 0.001, sol.BestObjectiveBound() / MS, False, [])
     if st not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
         raise SystemExit("no solution (status %s)" % sol.StatusName(st))
     sched = []
@@ -380,11 +382,45 @@ def tour_bound(arm, nodes, merge_ok, app, ret, leg, wait, slots):
     return tour + sum(x[3] for x in nodes)
 
 
-def floor_stage(plan, layout, arms, modules, release, workers=2, log=None):
-    """The least span over every assignment of the shared hole steps to the two arms: each
-    assignment's own schedule is solved to optimality by CP-SAT (fixed arms prove fast), in
-    the order of a Held-Karp bound, and an assignment whose bound reaches the best span found
-    is not solved. Returns (span, schedule, assignments solved, assignments in all)."""
+def release_bound(arm, nodes, release, app, ret, leg, wait, slots):
+    """A floor for one arm with the modules' sets: for each threshold r (a module's set), r +
+    the process of the arm's visits on modules set at r or later + each such visit's least
+    way in (from any other of its visits, or its wait pose) + its least way back to wait."""
+    an, A = arm.name, arm
+    if not nodes:
+        return 0.0
+    w = wait[an]
+    qa = [pose(app, slots, an, m, h, k)[0] for m, h, k, _ in nodes]
+    qr = [pose(ret, slots, an, m, h, k)[0] for m, h, k, _ in nodes]
+    lin = [leg[(an, k, "approach")] for _, _, k, _ in nodes]
+    lout = [leg[(an, k, "retreat")] for _, _, k, _ in nodes]
+    best = 0.0
+    for r in sorted({release.get(m, 0.0) for m, _, _, _ in nodes}):
+        idx = [i for i, x in enumerate(nodes) if release.get(x[0], 0.0) >= r - 1e-9]
+        work = 0.0
+        for j in idx:
+            way = A.move(w, qa[j]) + lin[j]
+            for i in range(len(nodes)):
+                if i != j:
+                    if nodes[i][:2] == nodes[j][:2] and nodes[i][2] == "lp" and nodes[j][2] == "swage":
+                        way = 0.0
+                        break
+                    way = min(way, lout[i] + A.move(qr[i], qa[j]) + lin[j])
+            work += nodes[j][3] + way
+        back = min(lout[i] + A.move(qr[i], w) for i in idx)
+        best = max(best, r + work + back)
+    return best
+
+
+def floor_stage(plan, layout, arms, modules, release, workers=2, per_solve_s=30.0, log=None):
+    """The least span over every assignment of the shared hole steps to the two arms. Each
+    assignment gets a bound (Held-Karp per arm, the arm's work after each module's set, each
+    module's own chain) and, in the order of that bound, its own schedule from CP-SAT with a
+    time limit per assignment; an assignment whose bound reaches the best span found is not
+    solved. Returns (best span found, a proven floor, schedule, assignments solved, in all):
+    the floor is the least over the assignments of what each is proved to need (its optimum
+    when CP-SAT proved it, else the larger of its bound and CP-SAT's bound), so the stage's
+    true least span lies between the two figures, and equals both when they meet."""
     import itertools
     slots, app, ret, leg, wait = gather(plan, layout)
     ops = [(m, h, kind) for m in modules for h in range(4) for kind in ("lp", "swage")]
@@ -405,30 +441,31 @@ def floor_stage(plan, layout, arms, modules, release, workers=2, log=None):
                      for (m, h, k), x in assign.items() if x == an]
             other_pins_last = lambda m, h, an=an: h == last or assign[(m, last, "lp")] != an
             if len(nodes) <= 16:
-                b = tour_bound(arms[an], nodes, other_pins_last, app, ret, leg, wait, slots)
-            else:
-                b = sum(x[3] for x in nodes)
-            lb = max(lb, b)
-        for m in modules:  # a module's chain: its four locate-pins after its set
+                lb = max(lb, tour_bound(arms[an], nodes, other_pins_last, app, ret, leg, wait,
+                                        slots))
+            lb = max(lb, release_bound(arms[an], nodes, release, app, ret, leg, wait, slots))
+        for m in modules:  # a module's chain: its four locate-pins after its set, a swage
             lb = max(lb, release.get(m, 0.0) + 4 * P_LOCATE_PIN + P_SWAGE)
         cands.append((lb, choice, assign))
     cands.sort(key=lambda c: c[0])
-    best, best_sched, solved = None, None, 0
+    best, best_sched, solved, proven = None, None, 0, []
     for lb, choice, assign in cands:
         if best is not None and lb >= best - 1e-3:
-            break
-        r = solve_stage(plan, layout, arms, modules, release, assign, time_limit=600.0,
+            proven.append(lb)
+            continue
+        r = solve_stage(plan, layout, arms, modules, release, assign, time_limit=per_solve_s,
                         cap=None if best is None else best - 0.001, workers=workers)
         solved += 1
-        if r is None:
+        if r is None:  # proved to need at least the best found
+            proven.append(best)
             continue
-        if not r[2]:
-            raise SystemExit("an assignment's schedule was not proved optimal")
+        proven.append(r[0] if r[2] else max(lb, r[1]))
         if best is None or r[0] < best:
             best, best_sched = r[0], r[3]
             if log:
                 log("  best %.3f after %d solved (bound %.3f)" % (best, solved, lb))
-    return best, best_sched, solved, len(cands)
+    floor = min(min(proven), best)
+    return best, floor, best_sched, solved, len(cands)
 
 
 def main(argv):
@@ -438,11 +475,9 @@ def main(argv):
     plan = pp.load(argv[1])
     layout = pp.load(argv[2])
     bay = int(argv[argv.index("--bay") + 1]) if "--bay" in argv else 0
-    show = "--schedule" in argv
     arms = {a["name"]: Arm(a, plan["figures"]) for a in layout["arms"] if a["name"] in pp.PIN_ARMS}
     mods = stage_modules(layout, plan)
     slots, app, ret, leg, wait = gather(plan, layout)
-    nb = len(layout_modules(plan))
     holes = pp.hole_steps(plan, bay)
     windows = pp.stage_windows(plan, bay)
     sets = {}
@@ -450,16 +485,14 @@ def main(argv):
         m = re.match(r"set module (\d+)$", s["what"])
         if m and s.get("bay", 0) == bay:
             sets[int(m.group(1))] = s["end"]
+    log = lambda text: print(text, file=sys.stderr, flush=True)
     print("# %s, bay %d: the pin side's floor per stage (s)\n" % (plan["layout"], bay))
-    print("legs (plan, least): " + ", ".join("%s %s %s %.3f" % (k[0], k[1], k[2], v)
-                                              for k, v in sorted(leg.items())))
-    print("joint speeds (rad/s) %s; track %.2f m/s, %.2f m/s^2\n" % (
-        ", ".join("%.3f" % v for v in arms["pin_arm_a"].v), arms["pin_arm_a"].tv,
-        arms["pin_arm_a"].ta))
-    print("| stage | modules (slot) | plan span | pin work starts (plan) | free | as set | "
-          "v39 split as set | plan - as set | borrowed poses |")
-    print("|---|---|---:|---:|---:|---:|---:|---:|---|")
-    details = []
+    print("Legs (the plan's, least): " + ", ".join(
+        "%s %s %s %.3f" % (k[0], k[1], k[2], v) for k, v in sorted(leg.items())))
+    print("\nJoint speeds (rad/s) %s, acceleration speed / 0.3 s; track %.2f m/s, %.2f m/s^2; "
+          "settle %.1f s.\n" % (", ".join("%.3f" % v for v in arms["pin_arm_a"].v),
+                                arms["pin_arm_a"].tv, arms["pin_arm_a"].ta, SETTLE))
+    rows, details = [], []
     for k, ms in enumerate(mods):
         if not ms:
             continue
@@ -470,32 +503,47 @@ def main(argv):
             if m in ms:
                 assign[(m, h, "lp")] = d["locate"]
                 assign[(m, h, "swage")] = d["swage"]
-        free = solve_stage(plan, layout, arms, ms, {})
-        asset = solve_stage(plan, layout, arms, ms, rel)
-        v39 = solve_stage(plan, layout, arms, ms, rel, assign)
+        log("stage %d: free" % (k + 1))
+        free = floor_stage(plan, layout, arms, ms, {}, log=log)
+        log("stage %d: as set" % (k + 1))
+        asset = floor_stage(plan, layout, arms, ms, rel, log=log)
+        v39f = solve_stage(plan, layout, arms, ms, {}, assign, time_limit=120.0, workers=2)
+        v39s = solve_stage(plan, layout, arms, ms, rel, assign, time_limit=120.0, workers=2)
         borrowed = []
         for m in ms:
             for h in range(4):
                 for an in pp.PIN_ARMS:
-                    for kind in ("lp", "swage"):
-                        q, src = pose(app, slots, an, m, h, kind)
-                        if q is not None and src != "own" and kind == "swage":
-                            borrowed.append("%s %d/%d from %s" % (an[-1], m, h, src))
-        first = min(rel.values())
-        print("| %d | %s | %.2f | %.2f | %.2f%s | %.2f%s | %.2f%s | %.2f | %s |" % (
-            k + 1, ", ".join("%d (%d)" % (m, slots[m]) for m in ms), c - o, first,
-            free[0], "" if free[2] else " (lb %.2f)" % free[1],
-            asset[0], "" if asset[2] else " (lb %.2f)" % asset[1],
-            v39[0], "" if v39[2] else " (lb %.2f)" % v39[1],
-            (c - o) - asset[0], "; ".join(borrowed) or "-"))
-        details.append((k + 1, rel, free, asset, v39))
-    if show:
-        for k, rel, free, asset, v39 in details:
-            for label, r in (("free", free), ("as set", asset), ("v39 split as set", v39)):
-                print("\n## Stage %d, %s: %.2f s (module sets at %s)\n" % (
-                    k, label, r[0], ", ".join("%d %.2f" % kv for kv in sorted(rel.items()))))
-                for t0, t1, an, op in r[3]:
-                    print("- %7.2f - %7.2f %s %s" % (t0, t1, an, op))
+                    q, src = pose(app, slots, an, m, h, "swage")
+                    if q is not None and src != "own":
+                        borrowed.append("%s %d/%d from module %s" % (an[-1], m, h,
+                                                                     src.split()[-1]))
+        rows.append((k + 1, ms, c - o, rel, free, asset, v39f, v39s, borrowed))
+        log("stage %d: free %.3f (floor %.3f), as set %.3f (floor %.3f)" % (
+            k + 1, free[0], free[1], asset[0], asset[1]))
+        details.append((k + 1, rel, free, asset))
+    print("| stage | modules (slot) | plan span | module sets end (plan, from the stage's "
+          "opening) | free: best / proven floor | as set: best / proven floor | v39's split, "
+          "free | v39's split, as set | plan - best as set | assignments solved (free; as set) "
+          "| poses from another stage |")
+    print("|---|---|---:|---|---:|---:|---:|---:|---:|---|---|")
+    for k, ms, span, rel, free, asset, v39f, v39s, borrowed in rows:
+        print("| %d | %s | %.2f | %s | %.2f / %.2f | %.2f / %.2f | %.2f%s | %.2f%s | %.2f | "
+              "%d of %d; %d of %d | %s |"
+              % (k, ", ".join("%d (%d)" % (m, slots[m]) for m in ms), span,
+                 ", ".join("%d: %.2f" % kv for kv in sorted(rel.items())), free[0], free[1],
+                 asset[0], asset[1], v39f[0], "" if v39f[2] else " (>= %.2f)" % v39f[1],
+                 v39s[0], "" if v39s[2] else " (>= %.2f)" % v39s[1], span - asset[0],
+                 free[3], free[4], asset[3], asset[4], "; ".join(borrowed) or "-"))
+    print("\nSum over the stages: plan %.2f, floor free %.2f, floor as set %.2f, v39's split as "
+          "set %.2f s; proven floors free %.2f, as set %.2f s." % (
+              sum(r[2] for r in rows), sum(r[4][0] for r in rows), sum(r[5][0] for r in rows),
+              sum(r[7][0] for r in rows), sum(r[4][1] for r in rows), sum(r[5][1] for r in rows)))
+    for k, rel, free, asset in details:
+        for label, r in (("free", free), ("as set", asset)):
+            print("\n## Stage %d, %s: %.2f s\n" % (k, label, r[0]))
+            print("Each step's process (s from the stage's opening; lp = locate and pin):\n")
+            for t0, t1, an, op in r[2]:
+                print("- %7.2f - %7.2f %s %s" % (t0, t1, an, op))
     return 0
 
 
