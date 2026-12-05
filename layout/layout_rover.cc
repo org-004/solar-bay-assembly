@@ -82,6 +82,17 @@ std::string RoverEnvelopePath() {
 
 bool IsPortal(const Rover& rover) { return rover.form == "portal"; }
 
+bool HeadingChecked(const Layout& layout) {
+  if (!OnRoverLane(layout) || !layout.rover || IsPortal(*layout.rover)) return false;
+  const auto it = layout.rover->figures.find("heading_error_deg");
+  return layout.margins.work_clearance_m > 0.0 && it != layout.rover->figures.end() &&
+         it->second.value > 0.0;
+}
+
+bool TwoRovers(const Layout& layout) {
+  return OnRoverLane(layout) && layout.rover && layout.rover->rovers == 2;
+}
+
 double RoverValue(const Rover& rover, const std::string& name) {
   const auto it = rover.figures.find(name);
   if (it == rover.figures.end()) {
@@ -128,13 +139,17 @@ RoverMoves RoverMovesOf(const Rover& rover, const std::vector<double>& offsets) 
     const Point& out = rover.bay_out_path.back();
     m.back_m = std::hypot(in[0] - out[0], (in[1] + first) - (out[1] + last));
   }
+  // Two rovers (layout/layout_rover.h): none drives back, the next tube is
+  // gripped before its way and the bay is not let go in the cell.
+  const bool two = rover.rovers == 2;
+  if (two) m.back_m = 0.0;
   m.back_s = DriveSeconds(m.back_m, v("speed_unladen_m_s"), accel);
   const auto in = PathOf(rover.tube_in_path, v("speed_tube_m_s"), lift, accel);
   m.tube_in_m = in.first;
-  m.tube_in_s = m.back_s + v("grip_close_s") + in.second;
+  m.tube_in_s = m.back_s + (two ? 0.0 : v("grip_close_s")) + in.second;
   const auto out = PathOf(rover.bay_out_path, v("speed_bay_m_s"), lift, accel);
   m.bay_out_m = out.first;
-  m.bay_out_s = out.second + v("grip_release_s");
+  m.bay_out_s = out.second + (two ? 0.0 : v("grip_release_s"));
   for (size_t i = 1; i < offsets.size(); ++i) {
     const double t =
         DriveSeconds(std::abs(offsets[i] - offsets[i - 1]), v("speed_bay_m_s"),
@@ -286,7 +301,7 @@ std::vector<Box> RoverBoxes(const Rover& rover, const TubePlace& tube,
   return out;
 }
 
-Layout MovedRover(const Layout& layout, double dx, double dy) {
+Layout MovedRover(const Layout& layout, double dx, double dy, double yaw_rad) {
   Layout l = layout;
   if (!OnRoverLane(l)) return l;
   l.tube.axis_x += dx;
@@ -294,7 +309,9 @@ Layout MovedRover(const Layout& layout, double dx, double dy) {
   for (Box& b : l.holder.boxes) {
     b.pos[0] += dx;
     b.pos[1] += dy;
+    if (b.name == "rover_body") l.tube.yaw_centre_y = b.pos[1] - l.tube.plain_end_y;
   }
+  l.tube.yaw_rad = yaw_rad;
   return l;
 }
 

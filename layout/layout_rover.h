@@ -58,8 +58,26 @@
 // across the lane and position_error_along_m along it of its place; the
 // checker reruns reach, clearance, ways, port and approach with the rover and
 // the tube moved to the ends of it (MovedRover; layout/layout_rover_rows.h).
-// heading_error_deg is a figure of the form, not checked: the tube's frame
-// has no yaw (layout/layout.h, "The bay in a layout").
+// The heading (runs 166, 173): on a layout of the body form under C16
+// (margins.work_clearance_m set; HeadingChecked) the checker also turns the
+// rover and what it carries by +/-heading_error_deg about the centre of its
+// body (MovedRover's yaw_rad), in the lane row "lane, heading" and in the
+// heading variants (layout/layout_rover_rows.h). Elsewhere heading_error_deg
+// is a figure of the form, not checked.
+//
+// Two rovers (field "rovers": {"count": 2, "basis"}, run 173; absent: one).
+// A second rover grips the next tube at the feeder while the bay is built
+// and follows the first in on the drive-through lane: the next tube_in
+// starts with the bay_out (NextTubeStart, layout/layout_bays.h) and both
+// run on the same path profile. The rover that carries the bay out keeps it
+// (it takes it to the field), so the bay out has no release, and no rover
+// drives back, so the tube in has neither the drive back nor the grip:
+// tube_in_s is tube_in_path's time and bay_out_s bay_out_path's. The
+// exchange from the bay out's start to the next clamp's end is then
+// tube_in_path + align_s, against bay_out_path + grip_release_s + the drive
+// back + grip_close_s + tube_in_path + align_s with one rover (run 163's
+// derivation, docs/rover-cell-r1/bound_r1.py, case (b)). The checker's row
+// "second rover" holds the two loads and bodies apart along the lane.
 //
 // The portal (rover "form": "portal", run 115). The shared rover of run 105,
 // form (b'), now interfaces/rover_envelope_105_portal.json (superseded by
@@ -151,6 +169,13 @@ std::string RoverEnvelopePath();
 // Whether the rover is the portal.
 bool IsPortal(const Rover& rover);
 
+// Whether the checker turns the rover by its heading error (above): the
+// body form, margins.work_clearance_m set and heading_error_deg above 0.
+bool HeadingChecked(const Layout& layout);
+
+// Whether a second rover follows the first in (above).
+bool TwoRovers(const Layout& layout);
+
 // A figure's value; throws std::out_of_range for a name the rover lacks.
 double RoverValue(const Rover& rover, const std::string& name);
 
@@ -182,7 +207,9 @@ Layout InTransit(const Layout& layout);
 
 // The layout with the rover and the tube it holds moved (dx, dy) from their
 // place: the tube's place and the holder's boxes. Only for "rover_lane".
-Layout MovedRover(const Layout& layout, double dx, double dy);
+// With yaw_rad, also turned by it about +Z through the centre of the
+// rover's body box: the tube's yaw_rad and yaw_centre_y (runs 166, 173).
+Layout MovedRover(const Layout& layout, double dx, double dy, double yaw_rad = 0.0);
 
 }  // namespace cell::layout
 

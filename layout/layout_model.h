@@ -224,6 +224,8 @@ LayoutHandles FindHandles(const mjModel& model, const Layout& layout);
 
 // The bay's frame in the layout: where a point of bay/bay_hardware.h is.
 Eigen::Vector3d BayPoint(const Layout& layout, const Eigen::Vector3d& in_bay);
+// A direction in the bay's frame in the layout's frame (the tube's yaw_rad).
+Eigen::Vector3d BayDirection(const Layout& layout, const Eigen::Vector3d& in_bay);
 
 }  // namespace cell::layout
 

@@ -3,7 +3,7 @@
 //
 //   plan_layout <name> [--bays N] [--no-early-steps] [--summary] [--out PATH] [--threads N]
 //               [--first-step A --last-step B] [--pretty]
-//               [--budgets A,B,C] [--why STEP]... [--why all-failed]
+//               [--budgets A,B,C] [--seed N] [--why STEP]... [--why all-failed]
 //   plan_layout <name> --margins [--pretty]
 //
 // The default output is CSV: a header and one row per move
@@ -21,7 +21,9 @@
 // later bay after its clamp (without R10, layout/layout_bays.h, TouchesTheBay).
 // --out PATH writes the plan as JSON
 // (PlanToJson). --budgets sets the RRT iteration budgets (default
-// the figures' 5000,40000,160000). --why STEP explains the moves that lead
+// the figures' 5000,40000,160000). --seed N (default 1) draws every move's
+// seed from N: another draw of the same plan (planner-quirks: seed variance).
+// --why STEP explains the moves that lead
 // to a step and plans nothing else; --why all-failed plans as usual and then
 // explains every move not found. Layouts are read from LAYOUT_DIR.
 //
@@ -100,7 +102,7 @@ int Usage() {
   std::fprintf(stderr,
                "usage: plan_layout <name> [--bays N] [--no-early-steps] [--summary] [--out PATH] "
                "[--threads N] [--first-step A --last-step B] [--pretty] "
-               "[--budgets A,B,C] [--why STEP|all-failed]... "
+               "[--budgets A,B,C] [--seed N] [--why STEP|all-failed]... "
                "| plan_layout <name> --margins [--pretty]\n");
   return 2;
 }
@@ -442,6 +444,12 @@ int main(int argc, char** argv) {
         if (comma == std::string::npos) break;
         at = comma + 1;
       }
+    } else if (a == "--seed") {
+      if (!value(&v)) return Usage();
+      char* end = nullptr;
+      const long seed = std::strtol(v.c_str(), &end, 10);
+      if (end == v.c_str() || *end != '\0' || seed < 1 || seed > 0x7fffffffL) return Usage();
+      options.seed = static_cast<std::uint32_t>(seed);
     } else if (a == "--margins") {
       margins = true;
     } else if (!a.empty() && a[0] == '-') {

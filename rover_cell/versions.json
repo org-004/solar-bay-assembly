@@ -95,7 +95,7 @@
       "commit": "this",
       "title": "The rover cell, version 5: v4 within its motors, its waits apart",
       "direction": "rover-cell",
-      "status": "chosen",
+      "status": "superseded",
       "changed": "rover_cell_v4 with the same arms, stations and order; the two KR 210s run slower (speed_scale, new, run 154: module_arm 0.8, module_arm_a 0.75 of the datasheet's speeds, acceleration and jerk by its square and cube); the pin arms wait at a folded pose clear of the bay and turn their wrists at most 90 degrees between a module's holes (wrist_turn_deg, new, run 154); planned without early steps; cycle_s 536.72 -> 553.98 s",
       "why": "v4 was not torque- or overlap-feasible: module_arm_a demanded up to 1.42 times joint 1's motor limit and module_arm 1.29 times in every bay, the pin tool lay inside pin arms A and B's base and link 1 at the wait pose (0.034-0.138 m), and pin_arm_a turned its wrist 191.5 degrees within a module (bound 90). v5 keeps v4's arms, stations and order and fixes those three: worst torque 0.88 of a limit, nothing overlapping at the wait and stowed poses, wrist turns within 90 degrees; +17.26 s a bay.",
       "recording": "docs/evolution/v30.gif",
@@ -108,6 +108,47 @@
         "sha256": "9b2174e34fd975034135edd478c1f666ab5a0e4d6fa14cb9471c385a1bf350ea"
       },
       "scores": "rover_cell/scores/rover_cell_v5.json"
+    },
+    {
+      "id": "v31",
+      "date": "2026-12-04",
+      "commit": "this",
+      "title": "The rover cell, version 6: the rover beneath the modules, planned under C16",
+      "direction": "rover-cell",
+      "status": "chosen",
+      "changed": "The straddle portal is gone: rover_cell_r1h (runs 163 and 166; v4's five arms and schedule re-based on the owner's rover beneath the modules, a 1.841 m lane counting the rover's 1.0 degree heading error, pin and bolt arms on the platforms' decks) carried onto main under C16 (0.050 m, 0.015 m in working zones) with v5's speed_scale (module_arm 0.8, module_arm_a 0.75) and wrist_turn_deg 90; the pin arms' locate, pin and swage legs 0.14 m and the bolt arm's strap_bolt legs 0.12 m; the pin arms wait folded in their work poses' family; one rover; early steps on; cycle_s 553.98 -> 569.64 s",
+      "why": "The owner changed the rover on 2026-12-03: it drives beneath the modules and between the piles, so the straddle portal of every planned layout (v27-v30) is retired with it, and under C16 the portal could not be planned at all (run 149). v6 is the first cell planned on the owner's rover and the first chosen figure planned under C16; it is chosen whatever its cycle_s against the portal's 15 mm figure (+15.66 s a bay). Seeds 1 and 2 plan 569.64 and 570.03 s.",
+      "recording": "docs/evolution/v31.gif",
+      "layout": {
+        "path": "rover_cell/layouts/rover_cell_v6.json",
+        "sha256": "9ba56d7862699d8169e6b7affbcc551bb20789e3c903212036a8e119c29d5961"
+      },
+      "plan": {
+        "path": "rover_cell/plans/rover_cell_v6.json",
+        "sha256": "3f770cdb40e6f58606a56f3be724b78579c26f6243188180812645feb74be6d9"
+      },
+      "scores": "rover_cell/scores/rover_cell_v6.json"
+    },
+    {
+      "id": "v32",
+      "date": "2026-12-04",
+      "commit": "this",
+      "title": "The rover cell, version 6 with a second rover following the first in",
+      "direction": "rover-cell",
+      "status": "candidate",
+      "changed": "rover_cell_v6 with a second rover (rover.rovers, new, run 173): the next tube, gripped at the feeder while the bay is built, follows the finished bay in on the drive-through lane, the rover that carries the bay out keeps it, and none drives back; the exchange from the bay out's start to the next clamp's end falls from 29.07 to 8.42 s (run 163's case (b)); cycle_s 569.64 -> 551.42 s",
+      "why": "A candidate, not chosen: a second rover is a second machine of the owner's envelope (C13), and whether the cell gets one is the owner's choice; the time model and the verifier now carry it, so the figure is planned and verified rather than a bound. Seeds 1 and 2 plan 551.42 and 551.73 s.",
+      "recording": "docs/evolution/v32.gif",
+      "competed_with": "v31",
+      "layout": {
+        "path": "rover_cell/layouts/rover_cell_v6_two.json",
+        "sha256": "ab4b8fbfe9b78ed7fc0808a43273260ef1521dc78e0abffcc326c84356b4d489"
+      },
+      "plan": {
+        "path": "rover_cell/plans/rover_cell_v6_two.json",
+        "sha256": "a391e82e448fff93dd3f2af488c93688b159a3a7d4fcb45c47304b2835ee3e1e"
+      },
+      "scores": "rover_cell/scores/rover_cell_v6_two.json"
     }
   ]
 }

@@ -818,18 +818,18 @@ std::string TouchesByDesign(const mjModel* m, const Layout& layout, const Thing&
     const char* n = mj_id2name(m, mjOBJ_GEOM, g);
     return std::string(n != nullptr ? n : "");
   };
-  // Beams and stands on a platform's deck ("flat_rack_a_deck",
-  // "flat_rack_b_deck").
-  if (either("beam", "base") || either("holder", "base")) {
+  // Beams, stands and items on a platform's deck ("flat_rack_a_deck",
+  // "flat_rack_b_deck"; rover_cell_v6's pin lane stands on platform a's).
+  if (either("beam", "base") || either("holder", "base") || either("item", "base")) {
     const std::string n = name(is(a, "base") ? ga : gb);
     if (n == "flat_rack_a_deck" || n == "flat_rack_b_deck") {
       return "beams and stands stand on the deck";
     }
     // The deck's side rails and end sills are flush with its top (the lane's
-    // platforms are base geoms since the rewrite): a beam across them too.
-    if (either("beam", "base") && (n.find("_side_rail_") != std::string::npos ||
-                                   n.find("_end_sill_") != std::string::npos)) {
-      return "a beam stands on the deck's side rail or end sill";
+    // platforms are base geoms since the rewrite): a beam or item across them too.
+    if ((either("beam", "base") || either("item", "base")) &&
+        (n.find("_side_rail_") != std::string::npos || n.find("_end_sill_") != std::string::npos)) {
+      return "a beam or item stands on the deck's side rail or end sill";
     }
   }
   // A carriage on its beam.

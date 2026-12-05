@@ -1,0 +1,112 @@
+place | across m | heading deg | kind | least clearance m | least approach m | least joint margin deg | failed rows
+nominal | +0.000 | +0.00 | locate | 0.0187 | 0.0187 | 24.60 | 0
+nominal | +0.000 | +0.00 | module_set | 0.0620 | 0.0620 | 40.67 | 0
+nominal | +0.000 | +0.00 | module_take | 0.0300 | 0.0300 | 12.32 | 0
+nominal | +0.000 | +0.00 | pin | 0.0187 | 0.0187 | 24.60 | 0
+nominal | +0.000 | +0.00 | pins_take | 0.0500 | 0.0500 | 9.30 | 0
+nominal | +0.000 | +0.00 | rail_set | 0.0630 | 0.0630 | 39.52 | 0
+nominal | +0.000 | +0.00 | rail_take | 0.1100 | 0.1100 | 21.90 | 0
+nominal | +0.000 | +0.00 | stage | 0.0102 | 1000000000.0000 | 1000000000.00 | 0
+nominal | +0.000 | +0.00 | strap_bolt | 0.0555 | 0.0509 | 12.45 | 0
+nominal | +0.000 | +0.00 | swage | 0.0187 | 0.0187 | 24.60 | 0
+uncorrected | +0.100 | +1.00 | locate | 0.0151 | 0.0151 | 12.12 | 0
+uncorrected | +0.100 | +1.00 | module_set | 0.0620 | 0.0521 | 26.91 | 0
+uncorrected | +0.100 | +1.00 | module_take | 0.0299 | 0.0299 | 12.32 | 0
+uncorrected | +0.100 | +1.00 | pin | 0.0151 | 0.0151 | 12.12 | 0
+uncorrected | +0.100 | +1.00 | pins_take | 0.0500 | 0.0500 | 9.30 | 0
+uncorrected | +0.100 | +1.00 | rail_set | 0.0630 | 0.0630 | 40.15 | 0
+uncorrected | +0.100 | +1.00 | rail_take | 0.1100 | 0.1100 | 21.90 | 0
+uncorrected | +0.100 | +1.00 | stage | 0.0102 | 1000000000.0000 | 1000000000.00 | 0
+uncorrected | +0.100 | +1.00 | strap_bolt | 0.0555 | 0.0507 | 53.53 | 0
+uncorrected | +0.100 | +1.00 | swage | 0.0151 | 0.0151 | 12.12 | 0
+uncorrected | +0.100 | -1.00 | locate | 0.0165 | 0.0165 | 11.96 | 0
+uncorrected | +0.100 | -1.00 | module_set | 0.0620 | 0.0488 | 26.91 | 0
+uncorrected | +0.100 | -1.00 | module_take | 0.0300 | 0.0300 | 12.32 | 0
+uncorrected | +0.100 | -1.00 | pin | 0.0165 | 0.0165 | 11.96 | 0
+uncorrected | +0.100 | -1.00 | pins_take | 0.0500 | 0.0500 | 9.30 | 0
+uncorrected | +0.100 | -1.00 | rail_set | 0.0630 | 0.0630 | 41.04 | 0
+uncorrected | +0.100 | -1.00 | rail_take | 0.1100 | 0.1100 | 21.90 | 0
+uncorrected | +0.100 | -1.00 | stage | 0.0102 | 1000000000.0000 | 1000000000.00 | 0
+uncorrected | +0.100 | -1.00 | strap_bolt | 0.0555 | 0.0507 | 10.94 | 0
+uncorrected | +0.100 | -1.00 | swage | 0.0165 | 0.0165 | 11.96 | 0
+uncorrected | +0.000 | +1.00 | locate | 0.0187 | 0.0187 | 22.07 | 0
+uncorrected | +0.000 | +1.00 | module_set | 0.0620 | 0.0620 | 35.35 | 0
+uncorrected | +0.000 | +1.00 | module_take | 0.0300 | 0.0300 | 12.32 | 0
+uncorrected | +0.000 | +1.00 | pin | 0.0187 | 0.0187 | 22.07 | 0
+uncorrected | +0.000 | +1.00 | pins_take | 0.0500 | 0.0500 | 9.30 | 0
+uncorrected | +0.000 | +1.00 | rail_set | 0.0630 | 0.0630 | 33.46 | 0
+uncorrected | +0.000 | +1.00 | rail_take | 0.1100 | 0.1100 | 21.90 | 0
+uncorrected | +0.000 | +1.00 | stage | 0.0102 | 1000000000.0000 | 1000000000.00 | 0
+uncorrected | +0.000 | +1.00 | strap_bolt | 0.0555 | 0.0507 | 12.17 | 0
+uncorrected | +0.000 | +1.00 | swage | 0.0187 | 0.0187 | 22.07 | 0
+uncorrected | +0.000 | -1.00 | locate | 0.0187 | 0.0187 | 24.71 | 0
+uncorrected | +0.000 | -1.00 | module_set | 0.0620 | 0.0620 | 35.35 | 0
+uncorrected | +0.000 | -1.00 | module_take | 0.0300 | 0.0300 | 12.32 | 0
+uncorrected | +0.000 | -1.00 | pin | 0.0187 | 0.0187 | 24.71 | 0
+uncorrected | +0.000 | -1.00 | pins_take | 0.0500 | 0.0500 | 9.30 | 0
+uncorrected | +0.000 | -1.00 | rail_set | 0.0630 | 0.0630 | 34.49 | 0
+uncorrected | +0.000 | -1.00 | rail_take | 0.1100 | 0.1100 | 21.90 | 0
+uncorrected | +0.000 | -1.00 | stage | 0.0102 | 1000000000.0000 | 1000000000.00 | 0
+uncorrected | +0.000 | -1.00 | strap_bolt | 0.0555 | 0.0507 | 11.67 | 0
+uncorrected | +0.000 | -1.00 | swage | 0.0187 | 0.0187 | 24.71 | 0
+uncorrected | -0.100 | +1.00 | locate | 0.0187 | 0.0187 | 23.86 | 0
+uncorrected | -0.100 | +1.00 | module_set | 0.0620 | 0.0620 | 41.91 | 0
+uncorrected | -0.100 | +1.00 | module_take | 0.0299 | 0.0299 | 12.32 | 0
+uncorrected | -0.100 | +1.00 | pin | 0.0187 | 0.0187 | 23.86 | 0
+uncorrected | -0.100 | +1.00 | pins_take | 0.0500 | 0.0500 | 9.30 | 0
+uncorrected | -0.100 | +1.00 | rail_set | 0.0630 | 0.0000 | 24.57 | 1
+uncorrected | -0.100 | +1.00 | rail_take | 0.1100 | 0.1100 | 21.90 | 0
+uncorrected | -0.100 | +1.00 | stage | 0.0102 | 1000000000.0000 | 1000000000.00 | 0
+uncorrected | -0.100 | +1.00 | strap_bolt | 0.0555 | 0.0509 | 12.76 | 0
+uncorrected | -0.100 | +1.00 | swage | 0.0181 | 0.0181 | 23.86 | 0
+  fail at -0.100, +1.00: approach stage 3: rail_set 9 approach: 0.0000 m (not reached at 195.0 of 200.0 mm: 0.45 mm and 0.050 deg off)
+uncorrected | -0.100 | -1.00 | locate | 0.0169 | 0.0169 | 22.60 | 0
+uncorrected | -0.100 | -1.00 | module_set | 0.0620 | 0.0620 | 41.91 | 0
+uncorrected | -0.100 | -1.00 | module_take | 0.0300 | 0.0300 | 12.32 | 0
+uncorrected | -0.100 | -1.00 | pin | 0.0169 | 0.0169 | 22.60 | 0
+uncorrected | -0.100 | -1.00 | pins_take | 0.0500 | 0.0500 | 9.30 | 0
+uncorrected | -0.100 | -1.00 | rail_set | 0.0630 | 0.0630 | 26.02 | 0
+uncorrected | -0.100 | -1.00 | rail_take | 0.1100 | 0.1100 | 21.90 | 0
+uncorrected | -0.100 | -1.00 | stage | 0.0102 | 1000000000.0000 | 1000000000.00 | 0
+uncorrected | -0.100 | -1.00 | strap_bolt | 0.0555 | 0.0509 | 12.76 | 0
+uncorrected | -0.100 | -1.00 | swage | 0.0169 | 0.0169 | 22.60 | 0
+after masts | +0.010 | +0.25 | locate | 0.0182 | 0.0182 | 24.29 | 0
+after masts | +0.010 | +0.25 | module_set | 0.0620 | 0.0620 | 38.76 | 0
+after masts | +0.010 | +0.25 | module_take | 0.0300 | 0.0300 | 12.32 | 0
+after masts | +0.010 | +0.25 | pin | 0.0182 | 0.0182 | 24.29 | 0
+after masts | +0.010 | +0.25 | pins_take | 0.0500 | 0.0500 | 9.30 | 0
+after masts | +0.010 | +0.25 | rail_set | 0.0630 | 0.0630 | 38.74 | 0
+after masts | +0.010 | +0.25 | rail_take | 0.1100 | 0.1100 | 21.90 | 0
+after masts | +0.010 | +0.25 | stage | 0.0102 | 1000000000.0000 | 1000000000.00 | 0
+after masts | +0.010 | +0.25 | strap_bolt | 0.0555 | 0.0509 | 11.61 | 0
+after masts | +0.010 | +0.25 | swage | 0.0182 | 0.0182 | 24.29 | 0
+after masts | +0.010 | -0.25 | locate | 0.0172 | 0.0160 | 13.32 | 0
+after masts | +0.010 | -0.25 | module_set | 0.0620 | 0.0620 | 38.76 | 0
+after masts | +0.010 | -0.25 | module_take | 0.0300 | 0.0300 | 12.32 | 0
+after masts | +0.010 | -0.25 | pin | 0.0172 | 0.0160 | 13.32 | 0
+after masts | +0.010 | -0.25 | pins_take | 0.0500 | 0.0500 | 9.30 | 0
+after masts | +0.010 | -0.25 | rail_set | 0.0630 | 0.0630 | 39.66 | 0
+after masts | +0.010 | -0.25 | rail_take | 0.1100 | 0.1100 | 21.90 | 0
+after masts | +0.010 | -0.25 | stage | 0.0102 | 1000000000.0000 | 1000000000.00 | 0
+after masts | +0.010 | -0.25 | strap_bolt | 0.0555 | 0.0509 | 11.61 | 0
+after masts | +0.010 | -0.25 | swage | 0.0172 | 0.0160 | 13.32 | 0
+after masts | -0.010 | +0.25 | locate | 0.0187 | 0.0187 | 23.20 | 0
+after masts | -0.010 | +0.25 | module_set | 0.0620 | 0.0620 | 40.04 | 0
+after masts | -0.010 | +0.25 | module_take | 0.0300 | 0.0300 | 12.32 | 0
+after masts | -0.010 | +0.25 | pin | 0.0187 | 0.0187 | 23.20 | 0
+after masts | -0.010 | +0.25 | pins_take | 0.0500 | 0.0500 | 9.30 | 0
+after masts | -0.010 | +0.25 | rail_set | 0.0630 | 0.0630 | 37.45 | 0
+after masts | -0.010 | +0.25 | rail_take | 0.1100 | 0.1100 | 21.90 | 0
+after masts | -0.010 | +0.25 | stage | 0.0102 | 1000000000.0000 | 1000000000.00 | 0
+after masts | -0.010 | +0.25 | strap_bolt | 0.0555 | 0.0509 | 12.10 | 0
+after masts | -0.010 | +0.25 | swage | 0.0187 | 0.0187 | 22.98 | 0
+after masts | -0.010 | -0.25 | locate | 0.0187 | 0.0183 | 24.93 | 0
+after masts | -0.010 | -0.25 | module_set | 0.0620 | 0.0620 | 40.05 | 0
+after masts | -0.010 | -0.25 | module_take | 0.0300 | 0.0300 | 12.32 | 0
+after masts | -0.010 | -0.25 | pin | 0.0187 | 0.0183 | 24.93 | 0
+after masts | -0.010 | -0.25 | pins_take | 0.0500 | 0.0500 | 9.30 | 0
+after masts | -0.010 | -0.25 | rail_set | 0.0630 | 0.0630 | 38.39 | 0
+after masts | -0.010 | -0.25 | rail_take | 0.1100 | 0.1100 | 21.90 | 0
+after masts | -0.010 | -0.25 | stage | 0.0102 | 1000000000.0000 | 1000000000.00 | 0
+after masts | -0.010 | -0.25 | strap_bolt | 0.0555 | 0.0509 | 12.10 | 0
+after masts | -0.010 | -0.25 | swage | 0.0187 | 0.0183 | 24.93 | 0

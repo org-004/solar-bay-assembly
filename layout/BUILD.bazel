@@ -79,11 +79,15 @@ ONE_POSTURE_LAYOUTS = [
     "rover_cell_v4_m10",
     "rover_cell_v5",
     "rover_cell_v5_c16",
+    "rover_cell_r1",
+    "rover_cell_r1h",
+    "rover_cell_v6",
+    "rover_cell_v6_two",
 ]
 
-# Run 177: the reports a push's tests read are v1 to v5's. The others are of
-# layouts kept for comparison (two module arms, a bay of 8 or 10 modules,
-# v5 moved for C16):
+# Run 177: the reports a push's tests read are v1 to v6's (run 173: v6 and
+# v6_two). The others are of layouts kept for comparison (two module arms, a
+# bay of 8 or 10 modules, v5 moved for C16, runs 163 and 166's r1 and r1h):
 # their rules are tagged "manual" on a push (WEEKLY_TAGS, bazel/weekly.bzl),
 # so a change to the checker does not remake them there (about 1200 s of
 # CPU), and the weekly targets read them: scorecard_weekly_test and
@@ -95,6 +99,8 @@ WEEKLY_ONE_POSTURE_LAYOUTS = [
     "rover_cell_v4_m8",
     "rover_cell_v4_m10",
     "rover_cell_v5_c16",
+    "rover_cell_r1",
+    "rover_cell_r1h",
 ]
 
 CHECK_REPORT_FILES = [
@@ -296,6 +302,7 @@ LAYOUT_CHECK_TEST = dict(
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES + [
         ":check_report_rover_cell_v1",
         ":check_report_rover_cell_v5",
+        ":check_report_rover_cell_v6",
     ],
     env = LAYOUT_ENV | CHECK_REPORT_ENV,
     deps = [
@@ -384,13 +391,52 @@ cc_test(
     name = "work_zone_test",
     size = "large",
     srcs = ["work_zone_test.cc"],
-    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + [":check_report_rover_cell_v5"],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + [
+        ":check_report_rover_cell_v5",
+        ":check_report_rover_cell_v6",
+    ],
     env = LAYOUT_ENV | CHECK_REPORT_ENV | {"PLAN_DIR": "rover_cell/plans"},
     deps = [
         ":layout",
         ":layout_check",
         ":layout_model",
         ":layout_plan",
+        "//core:mj_handles",
+        "@googletest//:gtest_main",
+        "@mujoco",
+    ],
+)
+
+# The rover beneath the modules (run 173): the heading in the checker's rover
+# rows and variants, and a second rover in the time model, on rover_cell_v6.
+cc_test(
+    name = "rover_beneath_test",
+    size = "small",
+    srcs = ["rover_beneath_test.cc"],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES,
+    env = LAYOUT_ENV,
+    deps = [
+        ":layout",
+        ":layout_check",
+        ":layout_model",
+        ":layout_plan",
+        "@eigen",
+        "@googletest//:gtest_main",
+    ],
+)
+
+# Each arm's tool at its wait pose against its own links (run 173): v4's
+# pin tool inside its arm is seen, v5 and v6 keep clear by clearance_m.
+cc_test(
+    name = "wait_pose_test",
+    size = "small",
+    srcs = ["wait_pose_test.cc"],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES,
+    env = LAYOUT_ENV,
+    deps = [
+        ":layout",
+        ":layout_check",
+        ":layout_model",
         "//core:mj_handles",
         "@googletest//:gtest_main",
         "@mujoco",
@@ -548,6 +594,8 @@ PLAN_REPLAY_TEST = dict(
         ":check_report_rover_cell_v3",
         ":check_report_rover_cell_v4",
         ":check_report_rover_cell_v5",
+        ":check_report_rover_cell_v6",
+        ":check_report_rover_cell_v6_two",
     ],
     env = LAYOUT_ENV | {
         "CHECK_REPORT_DIR": "layout/check_reports",
@@ -675,8 +723,9 @@ cc_test_of(
 # 160.3 s after, the shard that computes v12's report once to compare it with
 # its file (about 295 s on CI at 1.84x), so the size is large again, 900 s.
 #   bazel test --config=opt //layout:plan_replay_staged_test
-# Run 177: the schedule's four pieces are verified for the chosen layout,
-# rover_cell_v5, on every push, and for v2, v3 and v4 (about 180 s) in the
+# Run 177: the schedule's four pieces are verified for the chosen layout on
+# every push (run 173: rover_cell_v6, and v6_two, whose second rover the
+# verifier's rules between bays read), and for v2 to v5 (about 240 s) in the
 # weekly plan_replay_staged_weekly_test, which also reads the weekly-only
 # layouts' report files (EveryOnePostureLayoutHasItsFile; a push's target
 # leaves out the ones WEEKLY_CHECK_REPORTS names).
@@ -697,14 +746,14 @@ PLAN_REPLAY_STAGED_TEST = dict(
 
 PLAN_REPLAY_STAGED_WEEKLY = ":".join([
     "Pieces/Schedule.PassesTheVerifier/RoverCell%s_*" % v
-    for v in ["V2", "V3", "V4"]
+    for v in ["V2", "V3", "V4", "V5"]
 ] + ["CheckReportFile.EveryOnePostureLayoutHasItsFile"])
 
 cc_test_of(
     name = "plan_replay_staged_test",
     args = ["--gtest_filter=-" + ":".join([
         "Pieces/Schedule.PassesTheVerifier/RoverCell%s_*" % v
-        for v in ["V2", "V3", "V4"]
+        for v in ["V2", "V3", "V4", "V5"]
     ])],
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + CHECK_REPORT_FILES,
     env = LAYOUT_ENV | CHECK_REPORT_ENV | {

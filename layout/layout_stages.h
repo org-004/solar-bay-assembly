@@ -91,6 +91,9 @@ struct GapVariant {
   // rover's position error (layout/layout_rover_rows.h), whose arguments are
   // MovedRover's.
   std::string check = "gap";
+  double yaw = 0.0;  // MovedRover's yaw_rad (the heading variants, run 173).
+  // The kinds the variant makes again; empty: every kind of GapKinds().
+  std::vector<std::string> kinds;
 };
 
 // The four variants of a layout on two racks, in the order of the rows:

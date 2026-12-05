@@ -1634,8 +1634,8 @@ VerifyReport VerifyPlanWithReport(const Layout& layout, const ModelPaths& paths,
                            report.clearance_m, report.joint_margin_deg));
   }
   if (!plan.complete) r.faults.push_back("the plan is not complete");
-  // Every figure but the margins and the budgets is ours and fixed: a plan
-  // that brings its own cannot loosen what is checked.
+  // Every figure but the margins, the budgets and the seed (--seed, run 173)
+  // is ours and fixed: a plan that brings its own cannot loosen what is checked.
   {
     const PlanFigures d;
     const PlanFigures& f = plan.figures;
@@ -1669,8 +1669,8 @@ VerifyReport VerifyPlanWithReport(const Layout& layout, const ModelPaths& paths,
       r.faults.push_back(Fmt("the plan's figure path_tries is %d, not ours, %d",
                              f.path_tries, tries));
     }
-    if (f.seed != d.seed) {
-      r.faults.push_back(Fmt("the plan's figure seed is %u, not ours, %u", f.seed, d.seed));
+    if (f.seed < 1) {
+      r.faults.push_back(Fmt("the plan's figure seed is %u, not one of ours, 1 or more", f.seed));
     }
   }
   if (plan.layout != layout.name) {

@@ -136,14 +136,14 @@ double PartOf(double u, double total, double from, double to) {
 double TubeInPathFraction(const Layout& layout, double u) {
   if (!OnRoverLane(layout) || !layout.rover) return u;
   const RoverMoves m = MovesOfTheRover(layout);
-  const double grip = RoverValue(*layout.rover, "grip_close_s");
+  const double grip = TwoRovers(layout) ? 0.0 : RoverValue(*layout.rover, "grip_close_s");
   return PartOf(u, m.tube_in_s, m.back_s + grip, m.tube_in_s);
 }
 
 double BayOutPathFraction(const Layout& layout, double u) {
   if (!OnRoverLane(layout) || !layout.rover) return u;
   const RoverMoves m = MovesOfTheRover(layout);
-  const double release = RoverValue(*layout.rover, "grip_release_s");
+  const double release = TwoRovers(layout) ? 0.0 : RoverValue(*layout.rover, "grip_release_s");
   return PartOf(u, m.bay_out_s, 0.0, m.bay_out_s - release);
 }
 
@@ -158,6 +158,10 @@ Eigen::Vector3d RoverOffsetInTubeIn(const Layout& layout, double u) {
     return drop_off + (feeder - drop_off) * std::clamp(v, 0.0, 1.0);
   }
   return WayOffsetAt(layout.tube_in.path, TubeInPathFraction(layout, u));
+}
+
+double NextTubeStart(const Layout& layout, const BayEvent& bay_out) {
+  return TwoRovers(layout) ? bay_out.t0 : bay_out.t1;
 }
 
 double HolderEmptyAt(const Layout& layout, const BayEvent& bay_out) {
@@ -342,13 +346,22 @@ std::vector<std::string> BetweenBays(const LayoutScene& scene, const Plan& plan,
     const BayEvent* in = event(b, "tube_in");
     const BayEvent* clamp = event(b, "clamp");
     if (last == nullptr || in == nullptr || clamp == nullptr) continue;  // The verifier says so.
+    if (TwoRovers(L)) {
+      // A second rover brings the tube: it follows the bay out, never
+      // ahead of it (layout/layout_rover.h, "Two rovers").
+      if (in->t0 < last->t0 - tolerance_s) {
+        out.push_back(Fmt("bay %d: tube_in starts at %.3f s, before bay %d's bay_out starts at "
+                          "%.3f s (the second rover follows the first in)",
+                          b, in->t0, b - 1, last->t0));
+      }
+    }
     const double empty = HolderEmptyAt(L, *last);
-    if (in->t0 < empty - tolerance_s) {
+    if (!TwoRovers(L) && in->t0 < empty - tolerance_s) {
       out.push_back(Fmt("bay %d: tube_in starts at %.3f s, before the holder is empty at %.3f s "
                         "(bay %d lifted out of the saddles)",
                         b, in->t0, empty, b - 1));
     }
-    if (in->t0 < last->t1 - tolerance_s) {
+    if (!TwoRovers(L) && in->t0 < last->t1 - tolerance_s) {
       out.push_back(Fmt("bay %d: tube_in starts at %.3f s, before bay %d's bay_out ends at "
                         "%.3f s, and the ways share their zone or unit",
                         b, in->t0, b - 1, last->t1));
@@ -405,8 +418,9 @@ PlanResult PlanBays(const Layout& layout, const ModelPaths& paths,
     double start = 0.0;
     BayClock clock;
     if (b > 0) {
-      // The next tube once the bay before is out: one rover takes both ways.
-      start = last_out.t1;
+      // The next tube once the bay before is out (one rover takes both
+      // ways), or with it when a second rover follows the first in.
+      start = NextTubeStart(layout, last_out);
       clock.shift = ArmShift(start, clamp_end, last_out);
       clock.tube_start = start - clock.shift;
       clock.early = options.early_steps;

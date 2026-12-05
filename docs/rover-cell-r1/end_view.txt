@@ -1,0 +1,32 @@
+End view of rover_cell_r1 at hold_3 (x across, -3.4 .. 3.4 m; z up, 0 .. 2.6 m; 0.1 m a character)
+ 2.6 
+ 2.5 
+ 2.4 
+ 2.3 
+ 2.2 
+ 2.1 
+ 2.0                        _______________________
+ 1.9                                   O
+ 1.8                                   O
+ 1.7                                   I
+ 1.6                                   I
+ 1.5                                   I
+ 1.4                                   I
+ 1.3           mm                      I                      rr
+ 1.2           mm                      I                      rr
+ 1.1        MMMMMMMM                   I                   RRRRRRRR
+ 1.0        MMMMMMMM                   I                   RRRRRRRR
+ 0.9        MMMMMMMM                   I         bb        RRRRRRRR
+ 0.8        MMMMMMMM                   I         BB        RRRRRRRR
+ 0.7        MMMMMMMM      pp   :#######I#######: BB        RRRRRRRR
+ 0.6        MMMMMMMM     PPPP  :###############: BB        RRRRRRRR
+ 0.5        MMMMMMMM     PPPP  :###############: BB        RRRRRRRR
+ 0.4        MMMMMMMM     PPPPl :###############: BB        RRRRRRRR
+ 0.3  =========================:###############:=========================
+ 0.2                           :#oo#########oo#:
+ 0.1                           : oo         oo :
+ 0.0                           : oo         oo :
+         |         |         |         |         |         |         |       (| every metre, x = -3 .. 3)
+R/M module arms' beams (platform b / a), r/m their bases; P pin arms' beams, p bases; B bolt arm's beam, b base;
+l pin lane; # rover body 1.40 m wide, o wheels (track 1.10), : position error +-0.10, I mast, O tube at 1.85, _ modules 2.382 m across;
+= platforms' decks at 0.37 m, lane 1.750 m between their long sides.

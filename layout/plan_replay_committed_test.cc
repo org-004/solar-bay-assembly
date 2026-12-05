@@ -156,14 +156,16 @@ TEST(Committed, PassesTheVerifier) {
 // reference interval much finer than its sample_s, the probe of
 // //:clearance_dips (docs/layout.md, sample_s), with every distance the
 // verifier measures at every sample looked at. No sample of a pair not near
-// by design may be below the plan's clearance (0.015 m): the test above holds
+// by design may be below the plan's clearance (clearance_m; a pair in a
+// working zone, Closest::zone, below work_clearance_m, run 173): the test above holds
 // the plan at its own samples, this one between them, from `from_s` to
 // `to_s` (to_s < 0: to the end).
 void HoldsItsClearanceBetweenItsSamples(const Committed& c, double from_s, double to_s) {
   constexpr double kReferenceS = 0.002;
   ASSERT_LT(kReferenceS, c.plan.figures.sample_s);
   const double clearance = c.plan.figures.clearance_m;
-  Closest least;
+  const double work = c.layout.margins.work_clearance_m;  // 0: no zones.
+  Closest least, least_zone;
   long samples = 0, below = 0;
   VerifyOptions o;
   o.edges = false;
@@ -175,10 +177,11 @@ void HoldsItsClearanceBetweenItsSamples(const Committed& c, double from_s, doubl
     bool any = false;
     for (const Closest& m : measured) {
       if (m.by_design) continue;
-      any = any || m.distance < clearance;
-      if (m.distance < least.distance) {
-        least = m;
-        least.t = t;
+      Closest& l = m.zone ? least_zone : least;
+      any = any || m.distance < (m.zone ? work : clearance);
+      if (m.distance < l.distance) {
+        l = m;
+        l.t = t;
       }
     }
     if (any) ++below;
@@ -191,8 +194,14 @@ void HoldsItsClearanceBetweenItsSamples(const Committed& c, double from_s, doubl
               least.t, least.a.c_str(), least.b.c_str());
   const double span = to_s < 0.0 ? c.plan.bay_planned_s : to_s - from_s;
   EXPECT_GT(samples, static_cast<long>(span / kReferenceS) - 2);
+  if (least_zone.distance < kSceneFar) {
+    std::printf("in working zones: least %.6f m at step %d, t %.3f: %s to %s\n",
+                least_zone.distance, least_zone.step, least_zone.t, least_zone.a.c_str(),
+                least_zone.b.c_str());
+  }
   EXPECT_EQ(below, 0);
   EXPECT_GE(least.distance, clearance);
+  EXPECT_GE(least_zone.distance, work);
 }
 
 // On every push, the middle bay: from the first start to the last end of its

@@ -92,6 +92,23 @@ std::string V3(const Eigen::Vector3d& v) {
   return Num(v.x()) + " " + Num(v.y()) + " " + Num(v.z());
 }
 std::string V3(const Vec3& v) { return V3(Eigen::Vector3d(v[0], v[1], v[2])); }
+
+// Run 166's heading variant: a body's quat attribute for a turn about +Z
+// (empty when there is none), and the holder's pos and quat (its boxes are in
+// the layout's frame) for the turn about the tube's yaw centre.
+std::string YawQuat(double yaw) {
+  if (yaw == 0.0) return "";
+  return " quat=\"" + Num(std::cos(yaw / 2.0)) + " 0 0 " + Num(std::sin(yaw / 2.0)) + "\"";
+}
+
+std::string HolderTurn(const Layout& layout) {
+  const double yaw = layout.tube.yaw_rad;
+  if (yaw == 0.0) return "";
+  const Eigen::Vector3d c(layout.tube.axis_x,
+                          layout.tube.plain_end_y + layout.tube.yaw_centre_y, 0.0);
+  const Eigen::Vector3d pos = c - Eigen::AngleAxisd(yaw, Eigen::Vector3d::UnitZ()) * c;
+  return " pos=\"" + V3(pos) + "\"" + YawQuat(yaw);
+}
 std::string Half(const Vec3& v) {
   return V3(Eigen::Vector3d(v[0] / 2.0, v[1] / 2.0, v[2] / 2.0));
 }
@@ -552,7 +569,7 @@ std::string BuildLayoutXml(const Layout& layout, const LayoutState& state,
 
   // The holder.
   if (!inside_only) {  // The rover travels on neither platform.
-    t += "    <body name=\"holder\">\n";
+    t += "    <body name=\"holder\"" + HolderTurn(layout) + ">\n";
     t += BoxGeoms(layout.holder.boxes, "holder_", "layout_holder",
                   layout.holder.mass_kg);
     t += "    </body>\n";
@@ -561,9 +578,8 @@ std::string BuildLayoutXml(const Layout& layout, const LayoutState& state,
   // The bay as far as it is built.
   if (HasTube(state)) {
     t += "    <body name=\"bay_frame\" pos=\"" +
-         V3(Eigen::Vector3d(layout.tube.axis_x, layout.tube.plain_end_y,
-                            layout.tube.axis_z)) +
-         "\">\n";
+         V3(BayPoint(layout, Eigen::Vector3d::Zero())) + "\"" +
+         YawQuat(layout.tube.yaw_rad) + ">\n";
     t += bay::TubeBodyXml(BayModules(layout));
     for (int k = 0; k < rails; ++k) {
       const Eigen::Vector3d at = bay::RailPose(k).translation();

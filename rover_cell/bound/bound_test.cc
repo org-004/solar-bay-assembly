@@ -372,6 +372,22 @@ void TestV5() {
   Check(r.stages.size() == 3, "v5: three stages");
 }
 
+void TestV6() {
+  // Run 173: the rover beneath the modules (rover_cell_r1h under C16). Its stations and stages
+  // give v5's terms (the same arms, process times and stages; the bound reads no geometry but
+  // reach and moves); one rover's exchange is the plan's, as v5's: the floor is v5's. With a
+  // second rover following in (run 163's case (b)) the exchange share falls 29.073 -> 9.556 s.
+  const bound::Result one = bound::Compute(bound::ReadParams("rover_cell/bound/rover_cell_v6.json"));
+  Near(one.bound_s, 234.873, "v6: the bound");
+  Check(one.bound_s <= 569.64, "v6: the bound exceeds 569.64 s");
+  Check(one.binding == "stages", "v6: binding is stages, got " + one.binding);
+  const bound::Result two =
+      bound::Compute(bound::ReadParams("rover_cell/bound/rover_cell_v6_two.json"));
+  Near(two.bound_s, 215.355, "v6_two: the bound");
+  Check(two.bound_s <= 551.42, "v6_two: the bound exceeds 551.42 s");
+  Near(one.bound_s - two.bound_s, 29.073 - 9.556, "v6: the second rover's share of the floor");
+}
+
 void TestV4ModuleCounts() {
   // Run 141: v4 with a bay of 8 and of 10 modules (rover_cell/layouts/rover_cell_v4_m8.json, _m10.json):
   // the third stage has one module fewer or more, and so does the pin arms' window there.
@@ -444,6 +460,7 @@ int main() {
   TestPinLevers();
   TestV4();
   TestV5();
+  TestV6();
   TestV4ModuleCounts();
   TestRefusals();
   if (failures == 0) std::printf("bound_test: ok\n");
