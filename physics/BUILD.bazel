@@ -146,6 +146,7 @@ cc_test(
         "//layout:check_report_rover_cell_v6",
         "//layout:check_report_rover_cell_v7",
         "//layout:check_report_rover_cell_v8",
+        "//layout:check_report_rover_cell_v10",
     ],
     env = LAYOUT_ENV | CHECK_REPORT_ENV | {
         "PLAN_DIR": "rover_cell/plans",

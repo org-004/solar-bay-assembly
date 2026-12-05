@@ -51,11 +51,21 @@ ArmMotion MotionOf(const LayoutScene& scene, int arm, const PlanFigures& f) {
   m.lower[6] = track ? a.use->track->lo : 0.0;
   m.upper[6] = track ? a.use->track->hi : 0.0;
   // The arm's speed_scale (layout/layout_parts.h): the same paths played slower.
-  const double s = a.use ? a.use->speed_scale : 1.0;
+  return ScaledMotion(m, a.use ? a.use->speed_scale : 1.0);
+}
+
+ArmMotion ScaledMotion(const ArmMotion& motion, double s) {
+  ArmMotion m = motion;
+  if (s == 1.0) return m;
   m.limits.velocity *= s;
   m.limits.acceleration *= s * s;
   m.limits.jerk *= s * s * s;
   return m;
+}
+
+ArmMotion SegmentMotion(const ArmMotion& motion, const Segment& segment) {
+  const bool moving = segment.kind == "move" || segment.kind == "approach" || segment.kind == "retreat";
+  return ScaledMotion(motion, moving ? segment.speed_scale : 1.0);
 }
 
 }  // namespace cell::layout

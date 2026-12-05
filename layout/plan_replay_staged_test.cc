@@ -46,12 +46,14 @@ namespace {
 // cell with a second module arm (run 130), the rover beneath the modules
 // (run 173, one and two rovers), its module sets reordered (run 142) and that
 // cell with two rovers and run 193's legs, and that cell building a bay of
-// 8 modules (task 196).
+// 8 modules (task 196); v6, v6_two and v8 with each KR 210 move timed from
+// its own torque (run 187: v9, v9_two, v10).
 const std::vector<std::string>& StagedNames() {
   static const std::vector<std::string> names = {
       "rover_cell_v1", "rover_cell_v2", "rover_cell_v3",    "rover_cell_v4",
       "rover_cell_v5", "rover_cell_v6", "rover_cell_v6_two", "rover_cell_v7",
-      "rover_cell_v8",  "rover_cell_v8_m8"};
+      "rover_cell_v8",  "rover_cell_v8_m8", "rover_cell_v9", "rover_cell_v9_two",
+      "rover_cell_v10"};
   return names;
 }
 
@@ -142,7 +144,8 @@ const Committed& TheCommitted(const std::string& name) {
 std::string Short(int index) {
   static const char* const names[] = {"RoverCellV1", "RoverCellV2", "RoverCellV3", "RoverCellV4",
                                         "RoverCellV5", "RoverCellV6", "RoverCellV6Two",
-                                        "RoverCellV7", "RoverCellV8", "RoverCellV8M8"};
+                                        "RoverCellV7", "RoverCellV8", "RoverCellV8M8",
+                                        "RoverCellV9", "RoverCellV9Two", "RoverCellV10"};
   return names[index];
 }
 
