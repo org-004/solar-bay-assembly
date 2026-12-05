@@ -67,10 +67,11 @@ class LeastQuery {
   std::vector<std::array<mjtNum, 12>> pose_;  // Of each obstacle when boxed.
   // Obstacles whose pose can change from call to call: every one without
   // `by_hand`; with it, those of a body with a joint or a mocap body on its
-  // way to the world and those marked. The rest stand where mj_kinematics
-  // puts them from the model alone (not edited while a plan is verified):
-  // boxed once.
-  std::vector<int> watch_;
+  // way to the world (watch_), and those marked among the rest (shifted_:
+  // the caller only moves their position). The rest stand where
+  // mj_kinematics puts them from the model alone (not edited while a plan is
+  // verified): boxed once.
+  std::vector<int> watch_, shifted_;
   bool started_ = false;
   std::vector<char> dirty_;  // Runs boxed again in this call.
   std::vector<Box> mb_, ob_;

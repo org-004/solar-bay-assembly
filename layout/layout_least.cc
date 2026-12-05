@@ -174,11 +174,15 @@ void LeastQuery::MakeBoxes(const mjModel& m, const mjData& d,
   if (!started_) {
     for (size_t j = 0; j < n; ++j) {
       const int g = obstacles_[j].geom;
-      bool fixed = by_hand != nullptr && !(*by_hand)[g];
-      for (int b = m.geom_bodyid[obstacles_[j].geom]; b > 0; b = m.body_parentid[b]) {
-        if (m.body_jntnum[b] > 0 || m.body_mocapid[b] >= 0) fixed = false;
+      bool chain = by_hand != nullptr;  // Fixed to the world.
+      for (int b = m.geom_bodyid[g]; b > 0; b = m.body_parentid[b]) {
+        if (m.body_jntnum[b] > 0 || m.body_mocapid[b] >= 0) chain = false;
       }
-      if (!fixed) watch_.push_back(static_cast<int>(j));
+      if (!chain) {
+        watch_.push_back(static_cast<int>(j));
+      } else if ((*by_hand)[g]) {
+        shifted_.push_back(static_cast<int>(j));
+      }
     }
   }
   std::vector<char>& changed = dirty_;
@@ -190,6 +194,13 @@ void LeastQuery::MakeBoxes(const mjModel& m, const mjData& d,
     const std::array<mjtNum, 12> p = Pose(d, obstacles_[j].geom);
     if (started_ && std::memcmp(p.data(), pose_[j].data(), sizeof(p)) == 0) continue;
     pose_[j] = p;
+    ob_[j] = WorldAabb(m, d, obstacles_[j].geom);
+    changed[j / kRun] = true;
+  }
+  for (int j : shifted_) {  // Their orientation is the model's.
+    const mjtNum* x = d.geom_xpos + 3 * obstacles_[j].geom;
+    if (started_ && std::memcmp(x, pose_[j].data(), 3 * sizeof(mjtNum)) == 0) continue;
+    std::memcpy(pose_[j].data(), x, 3 * sizeof(mjtNum));
     ob_[j] = WorldAabb(m, d, obstacles_[j].geom);
     changed[j / kRun] = true;
   }
