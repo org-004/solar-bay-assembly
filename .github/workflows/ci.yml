@@ -28,15 +28,9 @@ jobs:
   # On 64-bit ARM, the platform the code is developed and proved on.
   check:
     runs-on: ubuntu-24.04-arm
-    # A full clang-tidy pass (weekly, by hand, or a change to .clang-tidy or
-    # a widely included header) is about 20 minutes on top of the tests.
     timeout-minutes: 90
     steps:
-      # The whole history: clang-tidy reads the units the change reaches,
-      # which needs the revision it is compared with.
       - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
 
       # Installs Bazelisk, which reads .bazelversion, and keeps Bazel's
       # caches between runs so MuJoCo is compiled once, not on every push.
@@ -54,6 +48,36 @@ jobs:
         env:
           RERUN: ${{ inputs.rerun_tests && '--nocache_test_results' || '' }}
         run: bazel test --config=opt $RERUN //...
+
+      - name: Links of the READMEs
+        if: ${{ !cancelled() }}
+        run: python3 -B tools/links.py
+
+      - name: Generated pages match versions.json
+        run: python3 -B tools/evolution/pages.py check
+
+  # clang-tidy on a runner of its own, beside the tests rather than after
+  # them: the tests keep all four cores busy (run 213), and a pass over a
+  # widely included header's units took 11.5 minutes after a 46-minute test
+  # step (585ddb1). A full pass (weekly, by hand, or a change to .clang-tidy)
+  # is about 20 minutes.
+  tidy:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 90
+    steps:
+      # The whole history: clang-tidy reads the units the change reaches,
+      # which needs the revision it is compared with.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # The same caches as the tests: the compile database and the generated
+      # headers come from Bazel.
+      - uses: bazel-contrib/setup-bazel@0.19.2
+        with:
+          bazelisk-cache: true
+          disk-cache: ${{ github.workflow }}-arm64
+          repository-cache: true
 
       - name: Install clang-tidy 18
         run: command -v clang-tidy-18 || { sudo apt-get update -q && sudo apt-get install -y -q clang-tidy-18; }
@@ -75,10 +99,3 @@ jobs:
               fi ;;
           esac
           exec python3 -B tools/tidy.py --all
-
-      - name: Links of the READMEs
-        if: ${{ !cancelled() }}
-        run: python3 -B tools/links.py
-
-      - name: Generated pages match versions.json
-        run: python3 -B tools/evolution/pages.py check
