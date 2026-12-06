@@ -524,7 +524,7 @@ fp::SiteSense FirstBay(const fp::RunSettings& given, unsigned seed) {
 }
 
 int Sweep(int n, unsigned seed, const fp::RunSettings& rs, int threads, bool each,
-          std::vector<fp::Placement>* keep = nullptr) {
+          std::vector<fp::Placement>* keep = nullptr, int first = 0) {
   PrintBay(rs.model.bay, nullptr);
   const bool shaped = rs.shaped, stabilised = rs.stabilised;
   const double lead_in = rs.model.lead_in, clearance = rs.model.clearance;
@@ -533,7 +533,7 @@ int Sweep(int n, unsigned seed, const fp::RunSettings& rs, int threads, bool eac
   std::vector<std::thread> pool;
   for (int k = 0; k < threads; ++k)
     pool.emplace_back([&] {
-      for (int i = next++; i < n; i = next++) out[i] = fp::RunPlacement(fp::SampleDraw(seed, i), rs);
+      for (int i = next++; i < n; i = next++) out[i] = fp::RunPlacement(fp::SampleDraw(seed, first + i), rs);
     });
   for (auto& t : pool) t.join();
 
@@ -757,7 +757,7 @@ void PrintTypeValues(const fp::RunSettings& a, const fp::RunSettings& b) {
 // placement of `draw` (n = 0) or its sweep of n draws, and the "measure"
 // lines kpi/field_placement.py reads.
 int Mix(const fp::RunSettings& rs, const fp::Draw& draw, int shapers_of, int n, unsigned seed, int threads,
-        bool each) {
+        bool each, int first) {
   const int types[2] = {9, 8};
   fp::RunSettings set[2] = {ForBay(rs, 9, shapers_of), ForBay(rs, 8, shapers_of)};
   std::printf("mix: bays of 9 and 8 modules, tyres %.0f kN/m, zeta %.2f, pile top %.2f m%s\n",
@@ -770,13 +770,15 @@ int Mix(const fp::RunSettings& rs, const fp::Draw& draw, int shapers_of, int n, 
     for (int t = 0; t < 2; ++t) {
       g_bay = set[t].model.bay;
       std::printf("\n== bay %d: sweep ==\n", types[t]);
-      Sweep(n, seed, set[t], threads, each, &out[t]);
+      Sweep(n, seed, set[t], threads, each, &out[t], first);
     }
     std::printf("\n");
     for (int t = 0; t < 2; ++t) {
       std::vector<double> sec;
       for (const fp::Placement& p : out[t])
         if (p.counts) sec.push_back(p.seconds);
+      for (size_t i = 0; each && i < out[t].size(); ++i)  // run 245: a line a draw, for the weekly twin's shards
+        std::printf("measure draw bay %d i %zu counts %d within %d s %.4f\n", types[t], first + i, out[t][i].counts, WithinLimits(out[t][i]), out[t][i].seconds);
       std::printf("measure sweep bay %d draws %d seed %u counted %d within %d median_s %.4f p95_s %.4f\n", types[t],
                   n, seed, static_cast<int>(sec.size()),
                   static_cast<int>(std::count_if(out[t].begin(), out[t].end(), WithinLimits)), Quantile(sec, 0.5),
@@ -851,7 +853,7 @@ double RealArg(const std::string& s) {
 
 int main(int argc, char** argv) {
   std::vector<std::string> args(argv + 1, argv + argc);
-  int n = -1, threads = 4, draw = -1;
+  int n = -1, threads = 4, draw = -1, first = 0;
   unsigned seed = 1;
   bool each = false, mix = false, first_bay = false;
   double site_place = -1e9;
@@ -871,6 +873,7 @@ int main(int argc, char** argv) {
     else if (a == "--site-place" && more) site_place = RealArg(args[++i]);  // task 224: screening, a sensed place forced
     else if (a == "--first-bay") first_bay = true;  // task 185: the site's first bay, on the robust table
     else if (a == "--seed" && more) seed = static_cast<unsigned>(IntegerArg(args[++i]));
+    else if (a == "--first" && more) first = static_cast<int>(IntegerArg(args[++i]));  // run 245: draws first.. of the seed
     else if (a == "--threads" && more) threads = static_cast<int>(std::max(1L, IntegerArg(args[++i])));
     else if (a == "--lead-in" && more) rs.model.lead_in = RealArg(args[++i]) / 1e3;
     else if (a == "--clearance" && more) rs.model.clearance = RealArg(args[++i]) / 1e3;
@@ -985,7 +988,7 @@ int main(int argc, char** argv) {
   }
   if (mix)
     return Mix(rs, draw < 0 ? fp::Draw{} : fp::SampleDraw(seed, draw), shapers_of, mode == "--sweep" ? n : 0, seed,
-               threads, each);
+               threads, each, first);
   if (shapers_of) rs = ForBay(rs, rs.model.bay.modules, shapers_of);
   if (mode == "--seat-scan") return SeatScan(rs, draw < 0 ? fp::Draw{} : fp::SampleDraw(seed, draw));
   if (mode == "--r1") return R1();
