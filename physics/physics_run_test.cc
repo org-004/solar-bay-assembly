@@ -65,6 +65,24 @@ std::unique_ptr<PhysicsWorld> WorldOf(const Layout& layout, const std::string& l
   return world;
 }
 
+// Bay 0's takes in order (their module_take index): the first that starts
+// while another arm holds a rail, and that arm in *holder; -1 if none does.
+int RailHeldTake(const Plan& p, std::string* holder) {
+  int k = 0;
+  for (const StepTime& s : p.steps) {
+    if (s.bay != 0 || s.what.rfind("take module ", 0) != 0) continue;
+    for (const ArmPlan& a : p.arms) {
+      if (a.name == s.arm) continue;
+      for (const Segment& g : a.segments) {
+        if (g.held == "rail" && g.t0 <= s.start && s.start < g.t1) *holder = a.name;
+      }
+    }
+    if (!holder->empty()) return k;
+    ++k;
+  }
+  return -1;
+}
+
 // LoadPhysicsWorld is CheckLayout's report and the scene built with its
 // joint margin (rover_cell_first: no one-posture arm, seconds).
 TEST(PhysicsRun, TheWorldIsTheCheckersReportAndItsScene) {
@@ -121,51 +139,22 @@ TEST(PhysicsRun, TheChosenLayoutsModuleIsCarriedAndSetAsRecorded) {
   // With modules_start "take_ahead" (run 192, rover_cell_v8_ta) every take
   // of bay 0 starts as the set before it ends, when module_arm holds no
   // rail; the case is then run on rover_cell_v8's plan (v34), the same cell
-  // with its takes after their rails' bolts.
+  // with its takes after their rails' bolts, in
+  // ATakeWhileAnotherArmHoldsARailOnV8, which reads v8's checker report and
+  // so runs in the weekly physics_run_weekly_test (run 225).
   {
-    auto rail_held = [](const Plan& p, std::string* holder) {
-      int k = 0;
-      for (const StepTime& s : p.steps) {
-        if (s.bay != 0 || s.what.rfind("take module ", 0) != 0) continue;
-        for (const ArmPlan& a : p.arms) {
-          if (a.name == s.arm) continue;
-          for (const Segment& g : a.segments) {
-            if (g.held == "rail" && g.t0 <= s.start && s.start < g.t1) *holder = a.name;
-          }
-        }
-        if (!holder->empty()) return k;
-        ++k;
-      }
-      return -1;
-    };
-    std::string holder, held_path = layout_path, held_plan_path = plan_path;
-    Layout held_layout = *layout;
-    Plan held_plan = *plan;
-    std::unique_ptr<PhysicsWorld> held_world;
-    int take = rail_held(*plan, &holder);
-    if (take < 0) {
-      held_path = Env("LAYOUT_DIR", "rover_cell/layouts") + "/rover_cell_v8.json";
-      held_plan_path = Env("PLAN_DIR", "rover_cell/plans") + "/rover_cell_v8.json";
-      const std::optional<Layout> v8 = LoadLayout(held_path, &error);
-      ASSERT_TRUE(v8.has_value()) << error;
-      const std::optional<Plan> v8_plan = PlanFromJson(ReadText(held_plan_path), &error);
-      ASSERT_TRUE(v8_plan.has_value()) << error;
-      held_layout = *v8;
-      held_plan = *v8_plan;
-      held_world = WorldOf(held_layout, held_path, &error);
-      ASSERT_TRUE(held_world != nullptr) << error;
-      take = rail_held(held_plan, &holder);
+    std::string holder;
+    const int take = RailHeldTake(*plan, &holder);
+    if (take >= 0) {
+      std::printf("%s: take %d starts while %s holds a rail\n", layout->name.c_str(), take,
+                  holder.c_str());
     }
-    ASSERT_GE(take, 0) << "no take starts while another arm holds a rail";
-    std::printf("%s: take %d starts while %s holds a rail\n", held_layout.name.c_str(), take,
-                holder.c_str());
-    if (take != run.take || held_world != nullptr) {
+    if (take >= 0 && take != run.take) {
       PhysicsOptions options;
       options.take = take;
       const PhysicsResult held =
-          RunPhysics(held_layout, held_plan, held_world ? *held_world : *world,
-                     ModelPaths::FromEnvironment(), options, Sha256OfFile(held_path),
-                     Sha256OfFile(held_plan_path));
+          RunPhysics(*layout, *plan, *world, ModelPaths::FromEnvironment(), options,
+                     Sha256OfFile(layout_path), Sha256OfFile(plan_path));
       ASSERT_TRUE(held.ok) << held.error;
       std::printf("take %d, a rail held by %s:\n%s", take, holder.c_str(), PhysicsText(held).c_str());
       ASSERT_EQ(held.record.takes.size(), 1u);
@@ -210,6 +199,48 @@ TEST(PhysicsRun, TheChosenLayoutsModuleIsCarriedAndSetAsRecorded) {
   EXPECT_NEAR(kept->set_down.yaw_deg, run.set_down.yaw_deg, 0.005);
   if (committed->takes.size() == 1) {
     EXPECT_NEAR(committed->counted_s, r.record.counted_s, 1e-6);
+  }
+}
+
+// The chosen layout's case of a take while another arm holds a rail
+// (TheChosenLayoutsModuleIsCarriedAndSetAsRecorded), when the chosen layout
+// has no such take (modules_start "take_ahead", run 192): run on
+// rover_cell_v8's plan (v34), the same cell with its takes after their rails'
+// bolts. v8 is superseded, so its checker report is made in the weekly run
+// only and this case runs in physics_run_weekly_test (run 225).
+TEST(PhysicsRun, ATakeWhileAnotherArmHoldsARailOnV8) {
+  std::string error;
+  const std::optional<std::string> name = ChosenLayout(VersionsPath(), &error);
+  ASSERT_TRUE(name.has_value()) << error;
+  const std::optional<Plan> chosen_plan = PlanFromJson(
+      ReadText(Env("PLAN_DIR", "rover_cell/plans") + "/" + *name + ".json"), &error);
+  ASSERT_TRUE(chosen_plan.has_value()) << error;
+  std::string chosen_holder;
+  if (RailHeldTake(*chosen_plan, &chosen_holder) >= 0) {
+    GTEST_SKIP() << *name << " has such a take: TheChosenLayoutsModuleIsCarriedAndSetAsRecorded runs it";
+  }
+  const std::string held_path = Env("LAYOUT_DIR", "rover_cell/layouts") + "/rover_cell_v8.json";
+  const std::string held_plan_path = Env("PLAN_DIR", "rover_cell/plans") + "/rover_cell_v8.json";
+  const std::optional<Layout> v8 = LoadLayout(held_path, &error);
+  ASSERT_TRUE(v8.has_value()) << error;
+  const std::optional<Plan> v8_plan = PlanFromJson(ReadText(held_plan_path), &error);
+  ASSERT_TRUE(v8_plan.has_value()) << error;
+  const std::unique_ptr<PhysicsWorld> held_world = WorldOf(*v8, held_path, &error);
+  ASSERT_TRUE(held_world != nullptr) << error;
+  std::string holder;
+  const int take = RailHeldTake(*v8_plan, &holder);
+  ASSERT_GE(take, 0) << "no take starts while another arm holds a rail";
+  std::printf("%s: take %d starts while %s holds a rail\n", v8->name.c_str(), take,
+              holder.c_str());
+  PhysicsOptions options;
+  options.take = take;
+  const PhysicsResult held = RunPhysics(*v8, *v8_plan, *held_world, ModelPaths::FromEnvironment(),
+                                        options, Sha256OfFile(held_path), Sha256OfFile(held_plan_path));
+  ASSERT_TRUE(held.ok) << held.error;
+  std::printf("take %d, a rail held by %s:\n%s", take, holder.c_str(), PhysicsText(held).c_str());
+  ASSERT_EQ(held.record.takes.size(), 1u);
+  for (const PhysicsStep& s : held.record.takes.front().steps) {
+    EXPECT_TRUE(s.counted) << "step " << s.number << ": least clearance " << s.least_clearance_m;
   }
 }
 

@@ -2,6 +2,15 @@ load("@rules_cc//cc:cc_binary.bzl", "cc_binary")
 load("@rules_cc//cc:cc_library.bzl", "cc_library")
 load("@rules_cc//cc:cc_test.bzl", "cc_test")
 load("//bazel:check_report.bzl", "check_report")
+load(
+    "//bazel:check_reports.bzl",
+    "ONE_POSTURE_LAYOUTS",
+    "PER_PUSH_ONE_POSTURE_LAYOUTS",
+    "WEEKLY_ONE_POSTURE_LAYOUTS",
+    "gtest_name",
+    "no_weekly_report_on_push",
+    "report_files",
+)
 load("//bazel:cpus.bzl", "TAKES_2_CPUS")
 load("@sba_weekly//:weekly.bzl", "WEEKLY_TAGS")
 load("//bazel:test_of.bzl", "cc_test_of")
@@ -64,68 +73,29 @@ LAYOUT_ENV = {
 }
 
 # The layouts with "one_posture_per_module": their checker reports take 125
-# to 180 s each (run 039, R1), so each is made once per layout and checker
+# to 310 s each (run 039, R1), so each is made once per layout and checker
 # build by a check_report rule (bazel/check_report.bzl), whose action's inputs
 # are the layout's file, the model files and check_layout alone; the disk and
 # remote caches keep it across commits that change neither. The tests that
 # need them take CHECK_REPORT_FILES as data and read them
-# (layout/layout_report_file.h). A layout with the field and no rule here fails
-# CheckReportFile.EveryOnePostureLayoutHasItsFile.
-ONE_POSTURE_LAYOUTS = [
-    "rover_cell_v1",
-    "rover_cell_v2",
-    "rover_cell_v2_ma2",
-    "rover_cell_v3",
-    "rover_cell_v2_ma2_follow",
-    "rover_cell_v2_ma2_pin3",
-    "rover_cell_v4",
-    "rover_cell_v4_m8",
-    "rover_cell_v4_m10",
-    "rover_cell_v5",
-    "rover_cell_v5_c16",
-    "rover_cell_r1",
-    "rover_cell_r1h",
-    "rover_cell_v6",
-    "rover_cell_v6_two",
-    "rover_cell_v7",
-    "rover_cell_v8",
-    "rover_cell_v8_m8",
-    "rover_cell_v8_ta",
-    "rover_cell_v8_ta_m8",
-    "rover_cell_v9",
-    "rover_cell_v9_two",
-    "rover_cell_v10",
-    "rover_cell_v11",
-    "rover_cell_v11_m8",
-    "rover_cell_v12",
-    "rover_cell_v12_m8",
-]
+# (layout/layout_report_file.h). The lists are in bazel/check_reports.bzl:
+# ONE_POSTURE_LAYOUTS (every such layout has a rule below; one without fails
+# CheckReportFile.EveryOnePostureLayoutHasItsFile) and
+# PER_PUSH_ONE_POSTURE_LAYOUTS, the layouts in play.
+#
+# Run 225: a push makes the reports of the layouts in play only, those of the
+# versions "chosen" or "candidate" in rover_cell/versions.json. Every other
+# layout is weekly-only by default (WEEKLY_ONE_POSTURE_LAYOUTS, derived): its
+# rule is tagged "manual" on a push (WEEKLY_TAGS, bazel/weekly.bzl), and the
+# test cases that read its report run in the weekly twins below
+# (*_weekly_test, filters built from WEEKLY_ONE_POSTURE_LAYOUTS where a test
+# is parameterized by layout). To put a layout in play, add it to
+# PER_PUSH_ONE_POSTURE_LAYOUTS in bazel/check_reports.bzl; nothing here needs
+# to change for a new layout to stay weekly. weekly_report_test (at the end
+# of this file) fails if a target a push builds takes a weekly-only report.
+CHECK_REPORT_FILES = report_files(PER_PUSH_ONE_POSTURE_LAYOUTS)
 
-# Run 177: the reports a push's tests read are v1 to v7's (run 173: v6 and
-# v6_two; run 142: v7). The others are of layouts kept for comparison (two module arms, a
-# bay of 8 or 10 modules, v5 moved for C16, runs 163 and 166's r1 and r1h):
-# their rules are tagged "manual" on a push (WEEKLY_TAGS, bazel/weekly.bzl),
-# so a change to the checker does not remake them there (about 1200 s of
-# CPU), and the weekly targets read them: scorecard_weekly_test and
-# check_report_file_weekly_test.
-WEEKLY_ONE_POSTURE_LAYOUTS = [
-    "rover_cell_v2_ma2",
-    "rover_cell_v2_ma2_follow",
-    "rover_cell_v2_ma2_pin3",
-    "rover_cell_v4_m8",
-    "rover_cell_v4_m10",
-    "rover_cell_v5_c16",
-    "rover_cell_r1",
-    "rover_cell_r1h",
-]
-
-CHECK_REPORT_FILES = [
-    ":check_report_" + n
-    for n in ONE_POSTURE_LAYOUTS
-    if n not in WEEKLY_ONE_POSTURE_LAYOUTS
-]
-
-ALL_CHECK_REPORT_FILES = [":check_report_" + n for n in ONE_POSTURE_LAYOUTS]
+ALL_CHECK_REPORT_FILES = report_files(ONE_POSTURE_LAYOUTS)
 
 CHECK_REPORT_ENV = {"CHECK_REPORT_DIR": "layout/check_reports"}
 
@@ -435,18 +405,14 @@ cc_test(
 # holds the file to the checker), and the checker on bays of 8 and 10 modules
 # (BayCount.CheckerPointsAndSteps/0 and /2, 27 s each) runs in the weekly
 # layout_check_weekly_test; 9 modules is checked on every push.
+# Run 225: v1's and the chosen layout's reports are the only ones its cases
+# read, so it takes those two and starts once they are made.
 LAYOUT_CHECK_TEST = dict(
     size = "large",
     timeout = "eternal",
     srcs = ["layout_check_test.cc"],
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES + [
         ":check_report_rover_cell_v1",
-        ":check_report_rover_cell_v5",
-        ":check_report_rover_cell_v6",
-        ":check_report_rover_cell_v7",
-        ":check_report_rover_cell_v8",
-        ":check_report_rover_cell_v8_ta",
-        ":check_report_rover_cell_v11",
         ":check_report_rover_cell_v12",
     ],
     env = LAYOUT_ENV | CHECK_REPORT_ENV,
@@ -534,20 +500,12 @@ cc_test(
 # C16's working zone (layout/layout_parts.h, Margins): in a zone a pair passes
 # at 15 to 50 mm, outside it the same pair fails, and a layout without
 # work_clearance_m has no zone. It runs the checker at one kind's points twice.
-cc_test(
-    name = "work_zone_test",
-    tags = TAKES_2_CPUS,
+# Run 225: the verifier's measuring of a zone (TheVerifierMeasuresAZonesPairOnItsOwn)
+# plays rover_cell_v5's plan with v5's report, made in the weekly run only:
+# it runs in work_zone_weekly_test, and no other case reads a report.
+WORK_ZONE_TEST = dict(
     size = "large",
     srcs = ["work_zone_test.cc"],
-    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + [
-        ":check_report_rover_cell_v5",
-        ":check_report_rover_cell_v6",
-        ":check_report_rover_cell_v7",
-        ":check_report_rover_cell_v8",
-        ":check_report_rover_cell_v8_ta",
-        ":check_report_rover_cell_v11",
-        ":check_report_rover_cell_v12",
-    ],
     env = LAYOUT_ENV | CHECK_REPORT_ENV | {"PLAN_DIR": "rover_cell/plans"},
     deps = [
         ":layout",
@@ -558,6 +516,25 @@ cc_test(
         "@googletest//:gtest_main",
         "@mujoco",
     ],
+)
+
+WORK_ZONE_WEEKLY = "WorkZone.TheVerifierMeasuresAZonesPairOnItsOwn"
+
+cc_test_of(
+    name = "work_zone_test",
+    args = ["--gtest_filter=-" + WORK_ZONE_WEEKLY],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES,
+    tags = TAKES_2_CPUS,
+    common = WORK_ZONE_TEST,
+)
+
+#   bazel test --config=opt //layout:work_zone_weekly_test
+cc_test_of(
+    name = "work_zone_weekly_test",
+    args = ["--gtest_filter=" + WORK_ZONE_WEEKLY],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + report_files(["rover_cell_v5"]),
+    tags = WEEKLY_TAGS + TAKES_2_CPUS,
+    common = WORK_ZONE_TEST,
 )
 
 # The rover beneath the modules (run 173): the heading in the checker's rover
@@ -932,24 +909,13 @@ cc_test(
 PLAN_REPLAY_TEST = dict(
     size = "large",
     # The rover layouts' checker reports, made once by their check_report
-    # rules below (one_posture_per_module: minutes each).
-    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + [
-        ":check_report_rover_cell_v1",
-        ":check_report_rover_cell_v2",
-        ":check_report_rover_cell_v3",
-        ":check_report_rover_cell_v4",
-        ":check_report_rover_cell_v5",
-        ":check_report_rover_cell_v6",
-        ":check_report_rover_cell_v6_two",
-        ":check_report_rover_cell_v7",
-        ":check_report_rover_cell_v8",
-        ":check_report_rover_cell_v8_ta",
-        ":check_report_rover_cell_v11",
-        ":check_report_rover_cell_v12",
-        ":check_report_rover_cell_v9",
-        ":check_report_rover_cell_v9_two",
-        ":check_report_rover_cell_v10",
-    ],
+    # rules below (one_posture_per_module: minutes each). Run 225: on a push
+    # its cases read v1's and the chosen layout's only; the weekly twins take
+    # every report.
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + report_files([
+        "rover_cell_v1",
+        "rover_cell_v12",
+    ]),
     env = LAYOUT_ENV | {
         "CHECK_REPORT_DIR": "layout/check_reports",
         "PLAN_DIR": "rover_cell/plans",
@@ -969,7 +935,29 @@ PLAN_REPLAY_TEST = dict(
 # Run 177: the verifier over rover_cell_v2's three bays (40 s) is a repeat of
 # ThreeBaysOfRoverCellV5PassTheVerifier on a superseded layout and runs in
 # the weekly plan_replay_weekly_test.
-PLAN_REPLAY_WEEKLY = "Rover.ThreeBaysOfRoverCellV2PassTheVerifier"
+# Run 225: the cases that read a superseded layout's report (made in the
+# weekly run only) run there too: v3's borrowed swages and its plan, v4's
+# margins (v29, the chosen layout until run 154), v5's three bays and
+# v8_ta's early takes.
+PLAN_REPLAY_WEEKLY = ":".join([
+    "Rover.ThreeBaysOfRoverCellV2PassTheVerifier",
+    "BorrowedLast.TheStepListPutsBorrowedSwagesAfterTheArmsOwnModules",
+    "LayoutMargins.PinArmsOfTheSharedBeamAreOnOneLine",
+    "LayoutMargins.TrackEndsAndCarriageGapsOfV19",
+    "LayoutMargins.TorqueByBayOfV19",
+    "Rover.ThreeBaysOfRoverCellV5PassTheVerifier",
+    "Superseded.RoverCellV3PassesTheVerifierWithoutTheSchedule",
+    "TakeAhead.EarlyTakesPassAndEachSetWaitsForItsRailsBolts",
+])
+
+PLAN_REPLAY_SRCS = [
+    "borrowed_last_test.cc",
+    "layout_margins_test.cc",
+    "path_tries_test.cc",
+    "plan_replay_test.cc",
+    "retreat_legs_test.cc",
+    "swage_after_pins_test.cc",
+]
 
 cc_test_of(
     name = "plan_replay_test",
@@ -981,14 +969,7 @@ cc_test_of(
     # (swage_after_pins, run 070);
     # layout/borrowed_last_test.cc: an arm's borrowed hole steps after its own
     # modules (borrowed_last, run 072); its verify left in run 177.
-    srcs = [
-        "borrowed_last_test.cc",
-        "layout_margins_test.cc",
-        "path_tries_test.cc",
-        "plan_replay_test.cc",
-        "retreat_legs_test.cc",
-        "swage_after_pins_test.cc",
-    ],
+    srcs = PLAN_REPLAY_SRCS,
     args = ["--gtest_filter=-" + PLAN_REPLAY_WEEKLY],
     shard_count = 3,
     common = PLAN_REPLAY_TEST,
@@ -997,8 +978,9 @@ cc_test_of(
 #   bazel test --config=opt //layout:plan_replay_weekly_test
 cc_test_of(
     name = "plan_replay_weekly_test",
-    srcs = ["plan_replay_test.cc"],
+    srcs = PLAN_REPLAY_SRCS,
     args = ["--gtest_filter=" + PLAN_REPLAY_WEEKLY],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + ALL_CHECK_REPORT_FILES,
     tags = WEEKLY_TAGS,
     common = PLAN_REPLAY_TEST,
 )
@@ -1007,8 +989,7 @@ cc_test_of(
 # the chosen layout's (run 055), out of plan_replay_test since run 177 and
 # one shard, so that its cases plan the chosen layout once (about 190 s when
 # they were spread over plan_replay_test's four shards).
-cc_test_of(
-    name = "layout_critical_test",
+LAYOUT_CRITICAL_TEST = dict(
     srcs = ["layout_critical_test.cc"],
     # Not the planner (run 214): it plays the committed plan and plans nothing,
     # so an edit to layout_replay.cc or layout_plan.cc leaves its 170 to 250 s
@@ -1024,7 +1005,38 @@ cc_test_of(
         "@googletest//:gtest_main",
         "@nlohmann_json//:json",
     ],
-    common = PLAN_REPLAY_TEST,
+    size = "large",
+    env = PLAN_REPLAY_TEST["env"],
+)
+
+# Run 225: the chains of rover_cell_v4's plan (Chosen() here, v29) and of
+# v8_ta's read their reports, made in the weekly run only: those cases run in
+# layout_critical_weekly_test; the small plan's (rover_cell_v1) on every push.
+LAYOUT_CRITICAL_WEEKLY = ":".join([
+    "LayoutCritical.AgreesWithTheSchedulersNeeds",
+    "LayoutCritical.ChosenLayoutsLaterBaysSpanTheTimeBetweenReleases",
+    "LayoutCritical.StagedChainsRunThroughTheTransfers",
+    "LayoutCritical.TakeAheadSetsNeedTheirRailsBolts",
+])
+
+cc_test_of(
+    name = "layout_critical_test",
+    args = ["--gtest_filter=-" + LAYOUT_CRITICAL_WEEKLY],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + report_files(["rover_cell_v1"]),
+    common = LAYOUT_CRITICAL_TEST,
+)
+
+#   bazel test --config=opt //layout:layout_critical_weekly_test
+cc_test_of(
+    name = "layout_critical_weekly_test",
+    args = ["--gtest_filter=" + LAYOUT_CRITICAL_WEEKLY],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + report_files([
+        "rover_cell_v1",
+        "rover_cell_v4",
+        "rover_cell_v8_ta",
+    ]),
+    tags = WEEKLY_TAGS,
+    common = LAYOUT_CRITICAL_TEST,
 )
 
 [check_report(
@@ -1049,10 +1061,12 @@ cc_test_of(
 # Run 177: the clearance between the samples is probed over the middle bay
 # on every push and over the whole plan (348.5 s) in the weekly
 # plan_replay_committed_weekly_test.
+# Run 225: it reads the chosen layout's report alone, so it takes that one
+# and starts once it is made (the chosen layout is v40's rover_cell_v12).
 PLAN_REPLAY_COMMITTED_TEST = dict(
     size = "large",
     srcs = ["plan_replay_committed_test.cc"],
-    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + CHECK_REPORT_FILES,
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + report_files(["rover_cell_v12"]),
     env = LAYOUT_ENV | CHECK_REPORT_ENV | {"PLAN_DIR": "rover_cell/plans"},
     deps = [
         ":layout",
@@ -1090,13 +1104,12 @@ cc_test_of(
 # 160.3 s after, the shard that computes v12's report once to compare it with
 # its file (about 295 s on CI at 1.84x), so the size is large again, 900 s.
 #   bazel test --config=opt //layout:plan_replay_staged_test
-# Run 177: the schedule's four pieces are verified for the chosen layout on
-# every push (task 223: rover_cell_v12 and its m8; v11 and its m8 go weekly; run 192:
-# rover_cell_v8_ta; run 173: v6_two,
-# whose second rover the verifier's rules between bays read), and for v2 to v10 in the
-# weekly plan_replay_staged_weekly_test, which also reads the weekly-only
-# layouts' report files (EveryOnePostureLayoutHasItsFile; a push's target
-# leaves out the ones WEEKLY_CHECK_REPORTS names).
+# Run 177 and 225: the schedule's four pieces are verified on every push for
+# the layouts in play but v9, v9_two and v10 (task 223: rover_cell_v12 and its
+# m8; run 173: v6_two, whose second rover the verifier's rules between bays
+# read), and for the others in the weekly plan_replay_staged_weekly_test,
+# which also reads the weekly-only layouts' report files
+# (EveryOnePostureLayoutHasItsFile).
 PLAN_REPLAY_STAGED_TEST = dict(
     size = "large",
     srcs = [
@@ -1109,25 +1122,39 @@ PLAN_REPLAY_STAGED_TEST = dict(
         ":layout_model",
         ":layout_plan",
         "@googletest//:gtest_main",
+        "@nlohmann_json//:json",
     ],
 )
 
-PLAN_REPLAY_STAGED_WEEKLY = ":".join([
+# Run 225: every case parameterized by a weekly-only layout (its committed
+# plan whole, its schedule's pieces, the tampering on copies of it) runs in the
+# weekly twin, the filter made from WEEKLY_ONE_POSTURE_LAYOUTS, so a layout
+# that is not in play costs a push nothing here. The schedule's pieces of
+# v9, v9_two and v10, in play, stay weekly as run 177 left them.
+PLAN_REPLAY_STAGED_SCHEDULE_WEEKLY = [
     "Pieces/Schedule.PassesTheVerifier/RoverCell%s_*" % v
-    for v in ["V2", "V3", "V4", "V5", "V6", "V7", "V8", "V8M8", "V9", "V9Two", "V10", "V11", "V11M8"]
-] + ["CheckReportFile.EveryOnePostureLayoutHasItsFile"])
+    for v in ["V9", "V9Two", "V10"]
+]
+
+PLAN_REPLAY_STAGED_OF_WEEKLY_LAYOUTS = [
+    pattern % gtest_name(n)
+    for n in WEEKLY_ONE_POSTURE_LAYOUTS
+    for pattern in ["Pieces/*/%s", "Pieces/*/%s_*"]
+]
+
+PLAN_REPLAY_STAGED_WEEKLY = ":".join(
+    PLAN_REPLAY_STAGED_SCHEDULE_WEEKLY + PLAN_REPLAY_STAGED_OF_WEEKLY_LAYOUTS +
+    ["CheckReportFile.EveryOnePostureLayoutHasItsFile"],
+)
 
 cc_test_of(
     name = "plan_replay_staged_test",
     tags = TAKES_2_CPUS,
-    args = ["--gtest_filter=-" + ":".join([
-        "Pieces/Schedule.PassesTheVerifier/RoverCell%s_*" % v
-        for v in ["V2", "V3", "V4", "V5", "V6", "V7", "V8", "V8M8", "V9", "V9Two", "V10", "V11", "V11M8"]
-    ])],
+    args = ["--gtest_filter=-" + PLAN_REPLAY_STAGED_WEEKLY],
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + CHECK_REPORT_FILES,
     env = LAYOUT_ENV | CHECK_REPORT_ENV | {
+        "PER_PUSH_CHECK_REPORTS": " ".join(PER_PUSH_ONE_POSTURE_LAYOUTS),
         "PLAN_DIR": "rover_cell/plans",
-        "WEEKLY_CHECK_REPORTS": " ".join(WEEKLY_ONE_POSTURE_LAYOUTS),
     },
     shard_count = 3,
     common = PLAN_REPLAY_STAGED_TEST,
@@ -1166,12 +1193,11 @@ cc_test(
 # Every committed mixed run (rover_cell/plans/mixed/*.json, run 206) verifies,
 # each bay against the layout of its count:
 #   bazel test --config=opt //layout:plan_replay_mixed_test
-cc_test(
-    name = "plan_replay_mixed_test",
+# Run 225: a run whose layout or twin is weekly-only (v8_ta's, v11's) is
+# verified in plan_replay_mixed_weekly_test (MIXED_RUNS, WEEKLY_CHECK_REPORTS).
+PLAN_REPLAY_MIXED_TEST = dict(
     size = "large",
     srcs = ["plan_replay_mixed_test.cc"],
-    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + CHECK_REPORT_FILES,
-    env = LAYOUT_ENV | CHECK_REPORT_ENV | {"PLAN_DIR": "rover_cell/plans"},
     deps = [
         ":layout",
         ":layout_check",
@@ -1179,6 +1205,30 @@ cc_test(
         ":layout_plan",
         "@googletest//:gtest_main",
     ],
+)
+
+cc_test_of(
+    name = "plan_replay_mixed_test",
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + CHECK_REPORT_FILES,
+    env = LAYOUT_ENV | CHECK_REPORT_ENV | {
+        "MIXED_RUNS": "push",
+        "PLAN_DIR": "rover_cell/plans",
+        "WEEKLY_CHECK_REPORTS": " ".join(WEEKLY_ONE_POSTURE_LAYOUTS),
+    },
+    common = PLAN_REPLAY_MIXED_TEST,
+)
+
+#   bazel test --config=opt //layout:plan_replay_mixed_weekly_test
+cc_test_of(
+    name = "plan_replay_mixed_weekly_test",
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + ALL_CHECK_REPORT_FILES,
+    env = LAYOUT_ENV | CHECK_REPORT_ENV | {
+        "MIXED_RUNS": "weekly",
+        "PLAN_DIR": "rover_cell/plans",
+        "WEEKLY_CHECK_REPORTS": " ".join(WEEKLY_ONE_POSTURE_LAYOUTS),
+    },
+    tags = WEEKLY_TAGS,
+    common = PLAN_REPLAY_MIXED_TEST,
 )
 
 # A mixed run of bays of 9 and 8 modules (run 206, layout/layout_bays.h,
@@ -1299,9 +1349,18 @@ SCORECARD_TEST = dict(
     ],
 )
 
+# Run 225: the committed cards of every weekly-only layout (the filter made
+# from WEEKLY_ONE_POSTURE_LAYOUTS: v3 to v8_ta_m8 joined v2 and v4_m8) and the
+# cases on v3 and v4 (the chosen layout's card until run 154, the fewer arms,
+# the text round trip) read reports made in the weekly run only and run in
+# scorecard_weekly_test; the cards of the layouts in play on every push.
 SCORECARD_WEEKLY = ":".join([
     "EveryPlan/CommittedFile.IsWhatTheProgramComputes/" + n
-    for n in ["rover_cell_v1", "rover_cell_v2", "rover_cell_v4_m8"]
+    for n in ["rover_cell_v1"] + WEEKLY_ONE_POSTURE_LAYOUTS
+] + [
+    "Scorecard.TheChosenLayoutsCard",
+    "Scorecard.FewerArmsLessEverything",
+    "Scorecard.JsonRoundTrips",
 ])
 
 cc_test_of(
@@ -1401,3 +1460,4 @@ cc_test(
     ],
 )
 
+no_weekly_report_on_push(name = "weekly_report_test")

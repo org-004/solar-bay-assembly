@@ -5,7 +5,14 @@
 // rails and modules taken, set and bolted); and the run has both directions
 // of the changeover. The checker's reports are read as the committed plans'
 // test reads them (layout/layout_report_file.h).
+//
+// Run 225: WEEKLY_CHECK_REPORTS names, space-separated, the layouts whose
+// reports are made only in the weekly run (bazel/check_reports.bzl). With
+// MIXED_RUNS=push (the push's target) a run whose layout or twin is one of
+// them is left out; with MIXED_RUNS=weekly (plan_replay_mixed_weekly_test)
+// only those runs are verified; unset, every run.
 
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
@@ -13,6 +20,7 @@
 #include <iterator>
 #include <map>
 #include <optional>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -50,6 +58,24 @@ std::vector<std::string> MixedRuns() {
   return out;
 }
 
+std::vector<std::string> Words(const char* variable) {
+  std::vector<std::string> out;
+  std::istringstream words(Dir(variable, ""));
+  for (std::string w; words >> w;) out.push_back(w);
+  return out;
+}
+
+// Whether this target verifies a run of `layout` and `twin`.
+bool Verified(const std::string& layout, const std::string& twin) {
+  const std::vector<std::string> weekly = Words("WEEKLY_CHECK_REPORTS");
+  const bool is_weekly = std::find(weekly.begin(), weekly.end(), layout) != weekly.end() ||
+                         std::find(weekly.begin(), weekly.end(), twin) != weekly.end();
+  const std::string which = Dir("MIXED_RUNS", "");
+  if (which == "push") return !is_weekly;
+  if (which == "weekly") return is_weekly;
+  return true;
+}
+
 int Count(const Plan& plan, int bay, const std::string& prefix) {
   int n = 0;
   for (const StepTime& s : plan.steps) n += s.bay == bay && s.what.rfind(prefix, 0) == 0 ? 1 : 0;
@@ -66,6 +92,10 @@ TEST(MixedRun, EveryCommittedRunVerifiesAndEachBayHoldsItsCount) {
     ASSERT_TRUE(plan.has_value()) << error;
     ASSERT_FALSE(plan->bay_modules.empty()) << "a mixed run names each bay's count";
     ASSERT_EQ(static_cast<int>(plan->bay_modules.size()), plan->bays);
+    if (!Verified(plan->layout, plan->twin)) {
+      std::printf("%s: left out here (MIXED_RUNS=%s)\n", path.c_str(), Dir("MIXED_RUNS", "").c_str());
+      continue;
+    }
     const std::string dir = Dir("LAYOUT_DIR", "rover_cell/layouts");
     const std::optional<Layout> layout = LoadLayout(dir + "/" + plan->layout + ".json", &error);
     ASSERT_TRUE(layout.has_value()) << error;

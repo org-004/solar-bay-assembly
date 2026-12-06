@@ -11,6 +11,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstdio>
 #include <cstdlib>
 #include <fstream>
 #include <limits>
@@ -20,6 +21,7 @@
 #include <vector>
 
 #include <gtest/gtest.h>
+#include <nlohmann/json.hpp>
 
 #include "layout/layout.h"
 #include "layout/layout_check.h"
@@ -240,7 +242,7 @@ TEST(CheckReportFile, AReportOfAnotherVersionOrLayoutIsRefused) {
 }
 
 // WEEKLY_CHECK_REPORTS names, space-separated, the layouts whose reports are
-// made only in the weekly run (layout/BUILD.bazel, WEEKLY_ONE_POSTURE_LAYOUTS;
+// made only in the weekly run (bazel/check_reports.bzl, WEEKLY_ONE_POSTURE_LAYOUTS;
 // run 177): a push's target does not have their files, so it leaves them out
 // here, and the weekly target, without the variable, reads every file.
 TEST(CheckReportFile, EveryOnePostureLayoutHasItsFile) {
@@ -261,9 +263,64 @@ TEST(CheckReportFile, EveryOnePostureLayoutHasItsFile) {
     const std::optional<CheckReport> r = ReadCheckReportFile(
         ReportDir() + "/" + name + ".json", name, Sha256OfFile(PathOf(name)), &why);
     EXPECT_TRUE(r.has_value()) << name << ": " << why
-                               << " (add the layout to ONE_POSTURE_LAYOUTS in BUILD.bazel)";
+                               << " (add the layout to ONE_POSTURE_LAYOUTS in bazel/check_reports.bzl)";
   }
   EXPECT_GE(one_posture, 3);
+}
+
+// Run 225: PER_PUSH_CHECK_REPORTS names, space-separated, the layouts whose
+// reports a push makes (bazel/check_reports.bzl, PER_PUSH_ONE_POSTURE_LAYOUTS).
+// Every one-posture layout of a version in play (status "chosen" or
+// "candidate" in rover_cell/versions.json, its bay of 8 included) is among
+// them, so a version put in play is checked on every push. A layout named
+// there whose versions are all superseded is printed: take it out of the
+// list, and its cases into the weekly filters, to save a push its report.
+TEST(CheckReportFile, EveryInPlayLayoutIsPerPush) {
+  const char* env = std::getenv("PER_PUSH_CHECK_REPORTS");
+  ASSERT_NE(env, nullptr) << "PER_PUSH_CHECK_REPORTS is not set";
+  std::vector<std::string> per_push;
+  {
+    std::istringstream words(env);
+    for (std::string w; words >> w;) per_push.push_back(w);
+  }
+  const char* versions_env = std::getenv("VERSIONS_JSON");
+  const std::string versions_path =
+      versions_env != nullptr ? versions_env : "rover_cell/versions.json";
+  const nlohmann::json versions = nlohmann::json::parse(ReadText(versions_path), nullptr, false);
+  ASSERT_FALSE(versions.is_discarded()) << versions_path;
+  auto stem = [](const std::string& path) {
+    const size_t slash = path.rfind('/');
+    std::string name = slash == std::string::npos ? path : path.substr(slash + 1);
+    return name.substr(0, name.rfind(".json"));
+  };
+  std::vector<std::string> in_play;
+  int checked = 0;
+  for (const nlohmann::json& v : versions.at("versions")) {
+    const std::string status = v.value("status", "");
+    std::vector<std::string> names;
+    if (v.contains("layout")) names.push_back(stem(v["layout"].at("path").get<std::string>()));
+    if (v.contains("m8") && v["m8"].is_object() && v["m8"].contains("layout")) {
+      names.push_back(stem(v["m8"]["layout"].at("path").get<std::string>()));
+    }
+    if (status != "chosen" && status != "candidate") continue;
+    for (const std::string& name : names) {
+      in_play.push_back(name);
+      std::string why;
+      const std::optional<Layout> layout = LoadLayout(PathOf(name), &why);
+      ASSERT_TRUE(layout.has_value()) << name << ": " << why;
+      if (!HasOnePosturePerModule(*layout)) continue;
+      ++checked;
+      EXPECT_NE(std::find(per_push.begin(), per_push.end(), name), per_push.end())
+          << v.value("id", "") << " (" << status << ") has " << name
+          << ": add it to PER_PUSH_ONE_POSTURE_LAYOUTS in bazel/check_reports.bzl";
+    }
+  }
+  EXPECT_GT(checked, 0);
+  for (const std::string& name : per_push) {
+    if (std::find(in_play.begin(), in_play.end(), name) == in_play.end()) {
+      std::printf("%s is made on every push but no version in play has it\n", name.c_str());
+    }
+  }
 }
 
 }  // namespace
