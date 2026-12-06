@@ -1070,6 +1070,12 @@ cc_test_of(
     common = PLAN_REPLAY_TEST,
 )
 
+# Run 245: physics_run_weekly_test runs this plan's take on its layout.
+exports_files(
+    ["testdata/rover_cell_v13_r12.json"],
+    visibility = ["//physics:__pkg__"],
+)
+
 [check_report(
     name = "check_report_" + n,
     visibility = [

@@ -138,10 +138,10 @@ TEST(PhysicsRun, TheChosenLayoutsModuleIsCarriedAndSetAsRecorded) {
   // AModuleIsTakenWhileAnotherArmHoldsARail, which ran the same take again.)
   // With modules_start "take_ahead" (run 192, rover_cell_v8_ta) every take
   // of bay 0 starts as the set before it ends, when module_arm holds no
-  // rail; the case is then run on rover_cell_v8's plan (v34), the same cell
-  // with its takes after their rails' bolts, in
-  // ATakeWhileAnotherArmHoldsARailOnV8, which reads v8's checker report and
-  // so runs in the weekly physics_run_weekly_test (run 225).
+  // rail; the case is then run on rover_cell_v13_r12's plan (v13 with its
+  // first rails a stage early; v8's until run 245), in
+  // ATakeWhileAnotherArmHoldsARailOnV8, which reads that layout's checker
+  // report and so runs in the weekly physics_run_weekly_test (run 225).
   {
     std::string holder;
     const int take = RailHeldTake(*plan, &holder);
@@ -205,9 +205,21 @@ TEST(PhysicsRun, TheChosenLayoutsModuleIsCarriedAndSetAsRecorded) {
 // The chosen layout's case of a take while another arm holds a rail
 // (TheChosenLayoutsModuleIsCarriedAndSetAsRecorded), when the chosen layout
 // has no such take (modules_start "take_ahead", run 192): run on
-// rover_cell_v8's plan (v34), the same cell with its takes after their rails'
-// bolts. v8 is superseded, so its checker report is made in the weekly run
-// only and this case runs in physics_run_weekly_test (run 225).
+// rover_cell_v13_r12 (run 222's candidate: v13 with its first rails set a
+// stage early) and its plan (layout/testdata, three bays; bay 0's take 0
+// starts while module_arm holds a rail). Run 245: it was rover_cell_v8 (v34,
+// the same cell with its takes after their rails' bolts) until run 227's
+// KUKA motor data (3bb4d61: armature and torque limits) changed the KR 210's: v8's module arm
+// asks 1.00 of joint 1's limit in steps 15 and 16, and the rule counts a step
+// only below 1.0 (MotorsBelow, run 204), so the take counted 0 s although its
+// least clearance was 0.0617 m and 0.0549 m and the set-down 0.98 mm. v10
+// (v8 with move_torque_limit 0.90 of the old motors) asks 1.00 of every joint
+// in step 16, so it is no better; v13_r12 was timed on the new motors, and
+// every step of its take counts. The take is the same case: the rail held
+// while the module is taken, carried and set, and every step counts by the
+// rule. v13_r12 is a candidate, not registered, so its checker report is made
+// in the weekly run only and this case runs in physics_run_weekly_test (run
+// 225).
 TEST(PhysicsRun, ATakeWhileAnotherArmHoldsARailOnV8) {
   std::string error;
   const std::optional<std::string> name = ChosenLayout(VersionsPath(), &error);
@@ -219,22 +231,22 @@ TEST(PhysicsRun, ATakeWhileAnotherArmHoldsARailOnV8) {
   if (RailHeldTake(*chosen_plan, &chosen_holder) >= 0) {
     GTEST_SKIP() << *name << " has such a take: TheChosenLayoutsModuleIsCarriedAndSetAsRecorded runs it";
   }
-  const std::string held_path = Env("LAYOUT_DIR", "rover_cell/layouts") + "/rover_cell_v8.json";
-  const std::string held_plan_path = Env("PLAN_DIR", "rover_cell/plans") + "/rover_cell_v8.json";
-  const std::optional<Layout> v8 = LoadLayout(held_path, &error);
-  ASSERT_TRUE(v8.has_value()) << error;
-  const std::optional<Plan> v8_plan = PlanFromJson(ReadText(held_plan_path), &error);
-  ASSERT_TRUE(v8_plan.has_value()) << error;
-  const std::unique_ptr<PhysicsWorld> held_world = WorldOf(*v8, held_path, &error);
+  const std::string held_path = Env("LAYOUT_DIR", "rover_cell/layouts") + "/rover_cell_v13_r12.json";
+  const std::string held_plan_path = "layout/testdata/rover_cell_v13_r12.json";
+  const std::optional<Layout> held_layout = LoadLayout(held_path, &error);
+  ASSERT_TRUE(held_layout.has_value()) << error;
+  const std::optional<Plan> held_plan = PlanFromJson(ReadText(held_plan_path), &error);
+  ASSERT_TRUE(held_plan.has_value()) << error;
+  const std::unique_ptr<PhysicsWorld> held_world = WorldOf(*held_layout, held_path, &error);
   ASSERT_TRUE(held_world != nullptr) << error;
   std::string holder;
-  const int take = RailHeldTake(*v8_plan, &holder);
+  const int take = RailHeldTake(*held_plan, &holder);
   ASSERT_GE(take, 0) << "no take starts while another arm holds a rail";
-  std::printf("%s: take %d starts while %s holds a rail\n", v8->name.c_str(), take,
+  std::printf("%s: take %d starts while %s holds a rail\n", held_layout->name.c_str(), take,
               holder.c_str());
   PhysicsOptions options;
   options.take = take;
-  const PhysicsResult held = RunPhysics(*v8, *v8_plan, *held_world, ModelPaths::FromEnvironment(),
+  const PhysicsResult held = RunPhysics(*held_layout, *held_plan, *held_world, ModelPaths::FromEnvironment(),
                                         options, Sha256OfFile(held_path), Sha256OfFile(held_plan_path));
   ASSERT_TRUE(held.ok) << held.error;
   std::printf("take %d, a rail held by %s:\n%s", take, holder.c_str(), PhysicsText(held).c_str());

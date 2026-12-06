@@ -123,8 +123,8 @@ cc_binary(
 # rover_cell_v5 runs about 7 min in physics (bay 0, 9 takes: 62 min).
 # The chosen layout's checker report is read from its check_report rule's
 # file (run 177), not computed again in every shard. Run 225: the take while
-# another arm holds a rail, run on rover_cell_v8 when the chosen layout has
-# none (ATakeWhileAnotherArmHoldsARailOnV8), reads v8's report, made in the
+# another arm holds a rail, run on rover_cell_v13_r12 when the chosen layout has
+# none (ATakeWhileAnotherArmHoldsARailOnV8), reads its report, made in the
 # weekly run only (bazel/check_reports.bzl): it runs in
 # physics_run_weekly_test.
 PHYSICS_RUN_TEST = dict(
@@ -164,8 +164,8 @@ cc_test_of(
     name = "physics_run_weekly_test",
     args = ["--gtest_filter=" + PHYSICS_RUN_WEEKLY],
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + PHYSICS_FILES + report_files([
-        "rover_cell_v8",
-    ]),
+        "rover_cell_v13_r12",
+    ]) + ["//layout:testdata/rover_cell_v13_r12.json"],
     tags = WEEKLY_TAGS + TAKES_2_CPUS + takes_mib(1400),
     common = PHYSICS_RUN_TEST,
 )
