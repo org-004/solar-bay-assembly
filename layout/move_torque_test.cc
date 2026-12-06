@@ -185,11 +185,12 @@ TEST(MoveTorque, TheLargestScaleOfAMoveOverItsLimit) {
 // The committed plans of the layouts with move_torque_limit: every move and
 // leg of such an arm asks at most the limit at its own scale, in every bay;
 // each such arm keeps some at full speed, and each layout slows some (an arm
-// whose moves all ask little, rover_cell_v12_m8's module_arm, slows none);
+// whose moves all ask little slows none);
 // no other arm's segment is scaled.
 TEST(MoveTorque, CommittedPlansKeepEachMoveWithinItsLimit) {
-  for (const std::string name : {"rover_cell_v9", "rover_cell_v9_two", "rover_cell_v10",
-                                 "rover_cell_v12", "rover_cell_v12_m8"}) {
+  // Since task 227 the models carry KUKA's motors: only plans timed on them are held here (the
+  // older plans were timed on the old armature and torque limits).
+  for (const std::string name : {"rover_cell_v13", "rover_cell_v13_m8"}) {
     SCOPED_TRACE(name);
     std::string error;
     const std::optional<Layout> layout = LoadLayout(LayoutPath(name), &error);
