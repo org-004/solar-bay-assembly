@@ -321,7 +321,7 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
   mjData* d = data.get();
   // Task 215: settled at the entry's start (stopped in the aisle, bay
   // raised) when it is driven, else at the hand-over pose.
-  const EntryPlan entry_plan(DesignEntryFigures());
+  const EntryPlan entry_plan(DesignEntryFigures(), draw.heading);
   if (settings.drive_entry) {
     const std::vector<double> start = SetEntryStart(m, d, entry_plan);
     PreRoll(m, d, kPreRoll, &start);
@@ -462,7 +462,7 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
     const double* q = d->qpos;
     const double l = HoldHalfSpan();
     const double force[6] = {(f[1] + f[3] / l) / 2, (f[1] - f[3] / l) / 2,
-                             (f[2] - f[4] / l) / 2, (f[2] + f[4] / l) / 2, f[0], f[5]};
+                             (f[2] - f[4] / l) / 2, (f[2] + f[4] / l) / 2, travel ? f[0] : 0.0, f[5]};
     const double qx = q[q_axis[1]], qz = q[q_axis[2]], qa = q[q_axis[3]], qb = q[q_axis[4]];
     // Task 146: the side-shifts from their centres, the masts' cradles as
     // heights over the ground (the cradle's top, the tube's axis less its
@@ -487,6 +487,8 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
   // placement's clock starts there (t = 0) with whatever the entry left.
   if (settings.drive_entry) {
     out.entry = DriveEntry(m, d, entry_plan, bay, settings.entry_settle, [&] { truth(0, false); });
+    // The drive's force in the entry is its traction along the heading (a0 is along the row).
+    if (out.entry.traction_n > out.peak_force[4]) out.peak_force[4] = out.entry.traction_n, out.peak_stage[4] = 0;
     d->time = 0;
     joint_height = SitePos(d, s_end).z;
   }

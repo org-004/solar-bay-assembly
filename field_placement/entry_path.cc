@@ -66,7 +66,7 @@ EntryFigures DesignEntryFigures() {
   return f;
 }
 
-EntryPlan::EntryPlan(const EntryFigures& figures) : f_(figures) {
+EntryPlan::EntryPlan(const EntryFigures& figures, double heading) : f_(figures), heading_(heading) {
   // 162's R2 at 90 deg/s: the peak steer at the lock, the ramps driven at the field speed.
   delta_p_ = f_.steering_lock;
   const double k = f_.steering_rate / f_.speed;  // rad of steer per m on a ramp
@@ -116,9 +116,11 @@ EntryPlan::EntryPlan(const EntryFigures& figures) : f_(figures) {
   kappa_.push_back(0);
   slope.push_back(0);
   const double xe = x, ye = y;
+  const double c = std::cos(heading_), sn = std::sin(heading_);
   for (size_t i = 0; i < s_.size(); ++i) {
-    x_.push_back(x162[i] - xe);
-    y_.push_back(-(y162[i] - ye));
+    const double x_row = x162[i] - xe, y_row = -(y162[i] - ye);
+    x_.push_back(c * x_row + sn * y_row);  // the row's frame turned back by the heading error
+    y_.push_back(-sn * x_row + c * y_row);
     yaw_.push_back(-psi162[i]);
   }
   // time_param: the field speed, the steering rate on the ramps, tip's
@@ -169,9 +171,10 @@ EntryPose EntryPlan::PoseAt(double s) const {
   p.x = x_[a] + u * (x_[b] - x_[a]);
   p.y = y_[a] + u * (y_[b] - y_[a]);
   p.yaw = yaw_[a] + u * (yaw_[b] - yaw_[a]);
-  // 162: dx = -sin(psi) ds, dy = cos(psi) ds; scene x = x, y = -y, yaw = -psi.
-  p.dx = std::sin(p.yaw);
-  p.dy = -std::cos(p.yaw);
+  // 162: dx = -sin(psi) ds, dy = cos(psi) ds; scene x = x, y = -y, yaw = -psi;
+  // the positions turned back by the heading error.
+  p.dx = std::sin(p.yaw - heading_);
+  p.dy = -std::cos(p.yaw - heading_);
   p.curvature = kappa_[a];
   p.dyaw = -p.curvature;
   return p;

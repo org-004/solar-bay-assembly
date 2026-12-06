@@ -46,7 +46,6 @@ Vec3 Unit(Vec3 v) {
   const double n = std::sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
   return n > 0 ? (1.0 / n) * v : v;
 }
-double Dot(Vec3 a, Vec3 b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
 
 // A plan rectangle from `from` along the unit plan direction (ux, uy) for
 // `length` (or centred on it when centred), `half` either side.
@@ -83,18 +82,6 @@ double QuadDistance(const Quad& p, const Quad& q) {
       best = std::min(best, PointSegment(q[i], p[j], p[(j + 1) % 4]));
     }
   return best;
-}
-
-// The least distance between segments p0-p1 and q0-q1 in 3D.
-double SegmentDistance(Vec3 p0, Vec3 p1, Vec3 q0, Vec3 q1) {
-  const Vec3 u = p1 - p0, v = q1 - q0, w = p0 - q0;
-  const double a = Dot(u, u), b = Dot(u, v), c = Dot(v, v), dd = Dot(u, w), e = Dot(v, w);
-  const double den = a * c - b * b;
-  double s = den > 1e-12 ? std::clamp((b * e - c * dd) / den, 0.0, 1.0) : 0.0;
-  double t = c > 0 ? std::clamp((b * s + e) / c, 0.0, 1.0) : 0.0;
-  s = a > 0 ? std::clamp((b * t - dd) / a, 0.0, 1.0) : 0.0;
-  const Vec3 r = w + s * u - t * v;
-  return std::sqrt(Dot(r, r));
 }
 
 struct Ids {
@@ -134,9 +121,17 @@ void Clearances(const mjData* d, const Ids& id, const BayFigures& bay, EntryRepo
   // The placed bay: its neck (shoulder to tip) and its tube's last metre.
   const Vec3 sh = Site(d, id.shoulder), tip = Site(d, id.neck_tip);
   const Vec3 placed_axis = Unit(tip - sh);
-  const Vec3 near_end = end + 1.0 * axis;
-  placed(1e3 * (SegmentDistance(end, near_end, sh, tip) - kTubeRadius - kBoreRadius), "tube to neck");
-  placed(1e3 * (SegmentDistance(end, near_end, sh, sh - 1.0 * placed_axis) - 2 * kTubeRadius), "tube to placed tube");
+  const double qx = placed_axis.x / std::hypot(placed_axis.x, placed_axis.y);
+  const double qy = placed_axis.y / std::hypot(placed_axis.x, placed_axis.y);
+  // 162's form: in plan, or the tube's bottom over the neck's (or the placed tube's) top.
+  {
+    const Quad tube = Rect(end.x, end.y, ux, uy, 0, 1.0, kTubeRadius);
+    const double neck_plan = QuadDistance(tube, Rect(sh.x, sh.y, qx, qy, 0, kNeckLength, kBoreRadius));
+    const double neck_top = std::max(sh.z, tip.z) + kBoreRadius;
+    placed(1e3 * std::max(neck_plan, end.z - kTubeRadius - neck_top), "tube to neck");
+    const double tube_plan = QuadDistance(tube, Rect(sh.x, sh.y, qx, qy, 1.0, 0, kTubeRadius));
+    placed(1e3 * std::max(tube_plan, end.z - kTubeRadius - (sh.z + kTubeRadius)), "tube to placed tube");
+  }
   {  // The modules: in plan, or the carried underside over the placed top.
     const double qh = std::hypot(placed_axis.x, placed_axis.y);
     const Quad mine = Rect(end.x, end.y, ux, uy, 0, reach, kBayHalfWidth);
@@ -189,6 +184,7 @@ EntryReport DriveEntry(const mjModel* m, mjData* d, const EntryPlan& plan, const
   const double mass_y = ServoOf(0, bay).inertia / ServoOf(0, bay).kp, mass_z = ServoOf(2, bay).inertia / ServoOf(2, bay).kp;
   const int substeps = std::max(1, static_cast<int>(std::lround(kControlStep / m->opt.timestep)));
   const int check_every = static_cast<int>(std::lround(kClearanceStep / kControlStep));
+  double* range = const_cast<mjModel*>(m)->actuator_forcerange;  // a0's, restored after the motion
   const double end = plan.seconds();
   for (long step = 0; d->time < end - 1e-9; ++step) {
     for (int k = 0; k < substeps; ++k) {
@@ -211,6 +207,15 @@ EntryReport DriveEntry(const mjModel* m, mjData* d, const EntryPlan& plan, const
       const double z0 = plan.RiseAt(t), z_p = plan.RiseAt(t + h), z_m = plan.RiseAt(t - h);
       d->ctrl[2] = z0 + lead_z * (z_p - z_m) / (2 * h) + mass_z * (z_p - 2 * z0 + z_m) / (h * h);
       d->ctrl[1] = d->ctrl[3] = d->ctrl[4] = d->ctrl[5] = 0;
+      // The drive's 2.5 kN is its traction along the heading: a0 (along the
+      // row) is let carry the share of the cornering force the steering's a6
+      // (across the row) does not, at a6's force of the step before.
+      {
+        const double yaw = d->qpos[q_w], c = std::cos(yaw), sn = std::sin(yaw);
+        const double share = d->actuator_force[6] * sn;
+        range[0] = (share - kDriveForce) / c;
+        range[1] = (share + kDriveForce) / c;
+      }
       mj_step(m, d);
       each_step();
       const double* f = d->actuator_force;
@@ -222,6 +227,8 @@ EntryReport DriveEntry(const mjModel* m, mjData* d, const EntryPlan& plan, const
     }
     if (step % check_every == 0) Clearances(d, id, bay, &r);
   }
+  range[0] = -kDriveForce;
+  range[1] = kDriveForce;
   Clearances(d, id, bay, &r);
   r.pose_x_mm = 1e3 * d->qpos[q_x];
   r.pose_y_mm = 1e3 * d->qpos[q_y];

@@ -67,9 +67,16 @@ struct EntryPose {
   double curvature = 0;            // 1/m
 };
 
+// The stop error a draw sets (placement_model.h's Draw: rover_x, rover_y,
+// heading at the hand-over pose, the frame the scene's joints are in) is the
+// rover's error all along the path (run 166's design error, driving and
+// stopped): the path's positions are the row's, moved by the position error,
+// and the rover's heading is the path's plus the heading error (it crabs by
+// that much). So the plan gives its poses in the hand-over pose's frame,
+// turned by `heading` (rad) from the row: the positions turned back by it.
 class EntryPlan {
  public:
-  explicit EntryPlan(const EntryFigures& figures);
+  explicit EntryPlan(const EntryFigures& figures, double heading = 0);
   const EntryFigures& figures() const { return f_; }
   double length() const { return s_.back(); }   // m along the path
   double drive_seconds() const { return t_drive_; }  // unshaped drive
@@ -95,6 +102,7 @@ class EntryPlan {
   std::vector<double> s_, x_, y_, yaw_, kappa_;  // samples along the path
   std::vector<double> ts_, vs_;                  // time and speed at the samples
   double t_drive_ = 0, t_end_ = 0, t_lower_ = 0, lower_s_ = 0, zv_delay_ = 0, zv_a1_ = 1;
+  double heading_ = 0;
 };
 
 }  // namespace cell::field_placement
