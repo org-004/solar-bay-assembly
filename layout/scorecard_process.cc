@@ -176,6 +176,21 @@ std::optional<std::vector<PathLink>> CriticalPath(const Plan& plan, int bay, std
     for (const Activity& a : acts) {
       if (!a.wait && a.resource == x && a.t0 < t - kEps && a.t1 > t + kEps) take = &a;
     }
+    // ways_when_clear (layout/layout_ways.h, task 248): a way of the rover
+    // that starts here started once the arms still going back to wait were
+    // clear of it; as the planner's chain (layout_critical.cc), the one of
+    // them that ends last.
+    bool way = false;
+    for (const Activity& a : acts) way = way || (a.resource == kRover && std::abs(a.t0 - t) < kEps);
+    const Activity* back = nullptr;
+    for (const Activity& a : acts) {
+      if (!way || a.wait || a.t0 >= t - kEps || a.t1 <= t + kEps) continue;
+      for (const StepTime& s : plan.steps) {
+        if (s.number != a.step || s.what != "back to wait") continue;
+        if (back == nullptr || a.t1 > back->t1) back = &a;
+      }
+    }
+    if (take == nullptr) take = back;
     if (take == nullptr) {
       *error = "the critical path of bay " + std::to_string(bay) + " stops at " + Fixed(t, 6) +
                " s: nothing of " + (res.empty() ? std::string("any arm") : res) +

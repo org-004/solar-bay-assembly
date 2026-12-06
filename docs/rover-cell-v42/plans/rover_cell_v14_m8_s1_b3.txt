@@ -92,7 +92,7 @@ ways_least: held none; holding nothing 0.0535 m, bay 2, transfer at 971.100 s, a
 least_joint_margin_deg: 6.00
 waits: 191
 wait_s: 3928.94
-planning_s: 704.1
+planning_s: 600.1
 planning_queries: 173242321
 complete: true
-rc 0 wall 717
+rc 0 wall 612
