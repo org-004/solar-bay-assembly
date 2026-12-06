@@ -1248,9 +1248,7 @@ TEST(LayoutForm, DividedWorkAndTheLookups) {
   // each pin arm (since task 227 the chosen layout has run 216's pin_arm_c).
   EXPECT_EQ(PointCount(*l, "pins_take"), 3);
   ASSERT_EQ(PinStocks(*l).size(), 3u);
-  EXPECT_EQ(PinStocks(*l)[0]->name, "pins");
-  EXPECT_EQ(PinStocks(*l)[1]->name, "pins_1");
-  EXPECT_EQ(PinStocks(*l)[2]->name, "pins_2");
+  for (int i = 0; i < 3; ++i) EXPECT_EQ(PinStocks(*l)[i]->name, i ? "pins_" + std::to_string(i) : "pins");
   EXPECT_EQ(PointsOf(*l, l->work[0]), (std::vector<int>{0, 1, 2, 3, 4, 5, 9}));
   EXPECT_EQ(PointsOf(*l, l->work.back()), (std::vector<int>{6, 7, 8}));
   EXPECT_EQ(FindWork(*l, "rail_take", 9)->arm, "module_arm");
@@ -1486,10 +1484,10 @@ TEST(LayoutForm, RefusesWhatThePlatformsAndStagesForbid) {
   }
   {
     nlohmann::json j = good;
-    ASSERT_EQ(j["staging"]["stages"][0]["rails"], "0-3");
-    j["staging"]["stages"][1]["rails"] = "3-6";  // Rail 3 is also in stage 1.
+    ASSERT_EQ(j["staging"]["stages"][0]["rails"], "0-4");  // Rail 4 a stage early (task 227).
+    j["staging"]["stages"][1]["rails"] = "4-7";  // Rail 4 is also in stage 1.
     const std::string e = LoadBroken(j, name, "rail_twice");
-    EXPECT_NE(e.find("rail 3"), std::string::npos) << e;
+    EXPECT_NE(e.find("rail 4"), std::string::npos) << e;
     EXPECT_NE(e.find("two stages"), std::string::npos) << e;
   }
   {
@@ -1497,7 +1495,7 @@ TEST(LayoutForm, RefusesWhatThePlatformsAndStagesForbid) {
     // its rail.
     nlohmann::json j = good;
     j["staging"]["stages"][0]["rails"] = "0";
-    j["staging"]["stages"][1]["rails"] = "1-6";
+    j["staging"]["stages"][1]["rails"] = "1-7";
     const std::string e = LoadBroken(j, name, "module_before_rail");
     EXPECT_NE(e.find("module"), std::string::npos) << e;
   }
