@@ -87,7 +87,7 @@ TEST(ScoreLayout, PrintsEveryMeasureAndGateOfTheChosenLayout) {
   const std::size_t at = run.out.find(twin_line);
   ASSERT_NE(at, std::string::npos) << run.out;
   const std::string twin = run.out.substr(at, run.out.find('\n', at) - at);
-  EXPECT_NE(twin.find(" <= 0.9 pass"), std::string::npos) << twin;
+  EXPECT_NE(twin.find(" <= 0.90 pass"), std::string::npos) << twin;
   EXPECT_EQ(twin.find("FAIL"), std::string::npos) << twin;
 }
 
@@ -98,7 +98,8 @@ TEST(ScoreLayout, ATorqueInfeasibleVersionFails) {
   EXPECT_EQ(run.exit_code, 1) << run.out;
   const std::string torque = LineFrom(run.out, "motor_torque_ratio");
   EXPECT_NE(torque.find("FAIL"), std::string::npos) << torque;
-  EXPECT_NE(torque.find("pin_arm_b j1"), std::string::npos) << torque;
+  // On KUKA's motors (task 227) the KR 210 module_arm_a asks 1.89 and names it.
+  EXPECT_NE(torque.find("module_arm_a j1"), std::string::npos) << torque;
 }
 
 TEST(ScoreLayout, NoPlanNoScorecard) {

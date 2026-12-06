@@ -181,11 +181,13 @@ TEST(TorqueGate, RoverCellV4Fails) {
   const ArmTorque* a = ArmOf(*arms, "module_arm_a");
   const ArmTorque* m = ArmOf(*arms, "module_arm");
   ASSERT_TRUE(a != nullptr && m != nullptr);
-  EXPECT_NEAR(a->ratio, 1.42, 0.01);
-  EXPECT_NEAR(m->ratio, 1.29, 0.01);
+  // 1.42 and 1.29 on our armature; on KUKA's motors (task 227) 1.89 and 1.74,
+  // and module_arm_a now names the gate.
+  EXPECT_NEAR(a->ratio, 1.89, 0.01);
+  EXPECT_NEAR(m->ratio, 1.74, 0.01);
   const Gate gate = TorqueGate(*arms);
   EXPECT_FALSE(gate.pass);
-  EXPECT_NE(gate.basis.find("pin_arm_b j1"), std::string::npos) << gate.basis;
+  EXPECT_NE(gate.basis.find("module_arm_a j1"), std::string::npos) << gate.basis;
 }
 
 // R2: the chosen plan with every move of module_arm_a at speed scale 1.

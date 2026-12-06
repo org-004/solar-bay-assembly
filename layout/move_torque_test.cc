@@ -130,7 +130,8 @@ TEST(MoveTorque, ASegmentsScaleStretchesItsMoveAndIsWrittenOnlyWhenNotOne) {
 
 // rover_cell_v6's step 43, module_arm_a carrying module 2 from its take:
 // 1.400 of joint 1's limit at full speed (run 187, //layout:torque_moves);
-// the largest scale under 0.90 is 0.80, and 0.81 asks more.
+// the largest scale under 0.90 was 0.80 on our armature; on KUKA's (task 227,
+// 2.2 times the KR 210's j1 armature) it is 0.69, and 0.70 asks more.
 TEST(MoveTorque, TheLargestScaleOfAMoveOverItsLimit) {
   std::string error;
   const std::optional<Layout> layout = LoadLayout(LayoutPath("rover_cell_v6"), &error);
@@ -167,12 +168,12 @@ TEST(MoveTorque, TheLargestScaleOfAMoveOverItsLimit) {
       << error;
   std::printf("step 43: largest scale %.2f under 1.0, %.2f under 0.9 (worst %.4f, axis %d)\n",
               at_one, scale, at.Worst(), at.WorstAxis() + 1);
-  EXPECT_DOUBLE_EQ(scale, 0.80);
+  EXPECT_DOUBLE_EQ(scale, 0.69);
   EXPECT_LE(at.Worst(), 0.9);
   EXPECT_EQ(at.WorstAxis(), 0);
   EXPECT_GT(at_one, scale);
   const std::optional<Trajectory> faster =
-      MoveTrajectory(move->path, ScaledMotion(full, 0.81), plan->figures);
+      MoveTrajectory(move->path, ScaledMotion(full, 0.70), plan->figures);
   ASSERT_TRUE(faster.has_value());
   TorqueDemand over;
   ASSERT_TRUE(dynamics->AlongMove(*faster, move->tool, move->held, &over, &error)) << error;
@@ -238,10 +239,12 @@ TEST(MoveTorque, CommittedPlansKeepEachMoveWithinItsLimit) {
 // The small arms (task 223): rover_cell_v12 is rover_cell_v11 with
 // move_torque_limit 0.86 on the KR 20 pin arms and 0.85 on the KR 10 bolt
 // arm. v11's pin_arm_b retreat of step 294 (bay 1) asks 1.4499 of joint 2
-// (task 220's worst); v12 plays the same leg slower and within 0.86. A KR 20
-// move over its limit at full speed (pin_arm_a, step 20) is played at the
-// largest scale under 0.86, which LargestScale finds again from the
-// datasheet's motion.
+// (task 220's worst; 1.3668 on KUKA's motors, task 227); v12 plays the same
+// leg slower and within 0.86. A KR 20 move over its limit at full speed is
+// played at the largest scale under the arm's move_torque_limit, which
+// LargestScale finds again from the datasheet's motion: since task 227 on
+// rover_cell_v13 (0.89), the chosen plan timed on the models as they are
+// (v12's was timed on the old armature).
 const Segment* SegmentOf(const Plan& plan, const std::string& arm, int step,
                          const std::string& kind) {
   for (const ArmPlan& a : plan.arms) {
@@ -287,33 +290,54 @@ TEST(MoveTorque, TheSmallArmsLegsAndMovesAreTimedFromTheirTorque) {
               d_fast.Worst(), d_fast.WorstAxis() + 1, fast->t1 - fast->t0, slow->speed_scale,
               d_slow.Worst(), d_slow.WorstAxis() + 1, slow->t1 - slow->t0);
   EXPECT_EQ(fast->speed_scale, 1.0);
-  EXPECT_GT(d_fast.Worst(), 1.4);
+  EXPECT_GT(d_fast.Worst(), 1.3);
   EXPECT_EQ(d_fast.WorstAxis(), 1);
   EXPECT_LT(slow->speed_scale, 1.0);
   EXPECT_LE(d_slow.Worst(), 0.86);
   EXPECT_GT(slow->t1 - slow->t0, fast->t1 - fast->t0);
 
   const std::string pin_a = "pin_arm_a";
-  dynamics = ArmDynamics::Create(*v12, paths, pin_a, &error);
+  const std::optional<Layout> v13 = LoadLayout(LayoutPath("rover_cell_v13"), &error);
+  ASSERT_TRUE(v13.has_value()) << error;
+  const std::optional<Plan> v13_plan = PlanOf("rover_cell_v13");
+  ASSERT_TRUE(v13_plan.has_value());
+  const std::unique_ptr<LayoutScene> v13_scene =
+      LayoutScene::Load(*v13, paths, v13_plan->figures.joint_margin_deg, &error);
+  ASSERT_TRUE(v13_scene) << error;
+  double limit = 0.0;
+  for (const ArmUse& a : v13->arms) {
+    if (a.name == pin_a) limit = a.move_torque_limit;
+  }
+  EXPECT_EQ(limit, 0.89);
+  dynamics = ArmDynamics::Create(*v13, paths, pin_a, &error);
   ASSERT_TRUE(dynamics) << error;
-  const ArmMotion full = MotionOf(*scene, scene->ArmIndex(pin_a), after->figures);
-  const Segment* move = SegmentOf(*after, pin_a, 20, "move");
+  const ArmMotion full = MotionOf(*v13_scene, v13_scene->ArmIndex(pin_a), v13_plan->figures);
+  const Segment* move = nullptr;  // The first slowed move of pin_arm_a.
+  for (const ArmPlan& a : v13_plan->arms) {
+    if (a.name != pin_a) continue;
+    for (const Segment& s : a.segments) {
+      if (move == nullptr && s.kind == "move" && s.path.size() >= 2 && s.speed_scale < 1.0) {
+        move = &s;
+      }
+    }
+  }
   ASSERT_NE(move, nullptr);
   TorqueDemand at_full;
   Segment one = *move;
   one.speed_scale = 1.0;
-  ASSERT_TRUE(dynamics->AlongSegment(one, full, after->figures, &at_full, &error)) << error;
+  ASSERT_TRUE(dynamics->AlongSegment(one, full, v13_plan->figures, &at_full, &error)) << error;
   double scale = 0.0;
   TorqueDemand at;
-  ASSERT_TRUE(dynamics->LargestScale(move->path, move->tool, move->held, full, after->figures,
-                                     0.86, &scale, &at, &error))
+  ASSERT_TRUE(dynamics->LargestScale(move->path, move->tool, move->held, full, v13_plan->figures,
+                                     limit, &scale, &at, &error))
       << error;
-  std::printf("pin_arm_a step 20 move: full speed %.4f (axis %d); largest scale under 0.86 %.2f "
-              "(%.4f), the plan's %.2f\n",
-              at_full.Worst(), at_full.WorstAxis() + 1, scale, at.Worst(), move->speed_scale);
-  EXPECT_GT(at_full.Worst(), 1.0);
+  std::printf("v13 pin_arm_a step %d move: full speed %.4f (axis %d); largest scale under %.2f "
+              "%.2f (%.4f), the plan's %.2f\n",
+              move->step, at_full.Worst(), at_full.WorstAxis() + 1, limit, scale, at.Worst(),
+              move->speed_scale);
+  EXPECT_GT(at_full.Worst(), limit);
   EXPECT_LT(scale, 1.0);
-  EXPECT_LE(at.Worst(), 0.86);
+  EXPECT_LE(at.Worst(), limit);
   EXPECT_DOUBLE_EQ(move->speed_scale, scale);
 }
 
