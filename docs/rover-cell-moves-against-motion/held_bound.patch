@@ -1,0 +1,29 @@
+diff --git a/layout/layout_plan.cc b/layout/layout_plan.cc
+index fa76813..882eafa 100644
+--- a/layout/layout_plan.cc
++++ b/layout/layout_plan.cc
+@@ -265,6 +265,7 @@ class Planner {
+   bool scheduled_ = false;
+   bool prepared_ = false;
+   std::int64_t schedule_queries_ = 0;
++  bool skip_moves_ = false;
+ };
+ 
+ const SolvedPoint* FindPoint(const CheckReport& r, const std::string& kind, int index) {
+@@ -997,6 +998,7 @@ Planner::Conflict Planner::Check(int a, const Block& b, double s, mjData* d) {
+     mj_kinematics(&scene_->model(), d);
+     const std::vector<MovingGeom>& set = ArmSet(a, tool, held);
+     // An early step (R10) against the tube on its way in.
++    if (skip_moves_ && kind == "move") continue;
+     const double u = (t - clock_.tube_start) / layout_.tube_in.time_s;
+     if (clock_.early && u >= 0.0 && u < 1.0) {
+       const double apart = f_.clearance_m + f_.plan_pad_m;
+@@ -1082,6 +1084,8 @@ void Planner::Place(int a, Block& b, double s, double ready,
+ // moves_against_motion (layout/layout_timed.h), a block held 1 s or more: from the earliest start after
+ // which it meets another arm only on its moves, its moves planned against the others over their windows.
+ bool Planner::AgainstMotion(int a, Block& b, double ready, double* s, mjData* d) {
++  { skip_moves_ = true; double t = ready; Conflict q; for (; t < *s && (q = Check(a, b, t, d)).any; t += kShiftS) {} skip_moves_ = false;
++    std::fprintf(stderr, "LB step %d arm %s ready %.2f held %.2f moves-free start %.2f bound gain %.2f\n", b.number, scene_->arm(a).use->name.c_str(), ready, *s - ready, t, *s - t); }
+   double from = *s;
+   for (Conflict q; from - kShiftS > ready - 1e-9 && (q = Check(a, b, from - kShiftS, d)).any && q.my_kind == "move";) from -= kShiftS;
+   for (int attempt = 0; attempt < 3 && from < *s - 1e-9; ++attempt, from = ready + kShiftS * std::ceil(((from + *s) / 2 - ready) / kShiftS - 1e-9)) {

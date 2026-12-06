@@ -1,0 +1,12 @@
+LB step 60 arm pin_arm_c ready 8.42 held 26.75 moves-free start 33.42 bound gain 1.75
+LB step 7 arm module_arm ready 34.97 held 5.25 moves-free start 38.97 bound gain 1.25
+LB step 52 arm pin_arm_a ready 112.24 held 10.50 moves-free start 122.24 bound gain 0.50
+LB step 72 arm module_arm ready 178.70 held 1.00 moves-free start 178.70 bound gain 1.00
+LB step 111 arm pin_arm_a ready 243.08 held 2.00 moves-free start 244.83 bound gain 0.25
+LB step 106 arm pin_arm_b ready 257.68 held 2.25 moves-free start 259.43 bound gain 0.50
+LB step 148 arm pin_arm_b ready 320.37 held 4.75 moves-free start 324.62 bound gain 0.50
+LB step 150 arm pin_arm_b ready 334.00 held 2.25 moves-free start 336.25 bound gain 0.00
+LB step 170 arm pin_arm_c ready 342.98 held 16.00 moves-free start 358.23 bound gain 0.75
+LB step 171 arm pin_arm_a ready 359.72 held 3.50 moves-free start 362.47 bound gain 0.75
+LB step 172 arm pin_arm_c ready 364.77 held 28.25 moves-free start 392.27 bound gain 0.75
+LB step 171 arm pin_arm_a ready 359.72 held 31.75 moves-free start 390.72 bound gain 0.75
