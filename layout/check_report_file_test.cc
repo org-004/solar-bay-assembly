@@ -242,7 +242,7 @@ TEST(CheckReportFile, AReportOfAnotherVersionOrLayoutIsRefused) {
 }
 
 // WEEKLY_CHECK_REPORTS names, space-separated, the layouts whose reports are
-// made only in the weekly run (layout/BUILD.bazel, WEEKLY_ONE_POSTURE_LAYOUTS;
+// made only in the weekly run (bazel/check_reports.bzl, WEEKLY_ONE_POSTURE_LAYOUTS;
 // run 177): a push's target does not have their files, so it leaves them out
 // here, and the weekly target, without the variable, reads every file.
 TEST(CheckReportFile, EveryOnePostureLayoutHasItsFile) {
@@ -263,7 +263,7 @@ TEST(CheckReportFile, EveryOnePostureLayoutHasItsFile) {
     const std::optional<CheckReport> r = ReadCheckReportFile(
         ReportDir() + "/" + name + ".json", name, Sha256OfFile(PathOf(name)), &why);
     EXPECT_TRUE(r.has_value()) << name << ": " << why
-                               << " (add the layout to ONE_POSTURE_LAYOUTS in BUILD.bazel)";
+                               << " (add the layout to ONE_POSTURE_LAYOUTS in bazel/check_reports.bzl)";
   }
   EXPECT_GE(one_posture, 3);
 }
