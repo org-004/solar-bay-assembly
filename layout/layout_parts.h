@@ -268,6 +268,14 @@ struct ArmUse {
   // and retreat legs are timed the same way (their law with the arm's limits
   // at the scale, layout/layout_torque.h, MoveTorqueTimer::Leg).
   double move_torque_limit = 0.0;
+  // "move_time_optimal" (optional, 0 when absent: none; in [0.5, 1]; only
+  // with move_torque_limit, which still times the legs; task 240): each of
+  // the arm's moves is timed time-optimally along its own path (TOPP-RA,
+  // layout/layout_topp.h), with every motor within this fraction of its limit
+  // by the same inverse dynamics and every axis within its datasheet speed,
+  // no acceleration or jerk cap: the profile (Segment::path_speed) instead of
+  // one scale of a fixed profile.
+  double move_time_optimal = 0.0;
   std::optional<LaneFloor> lane_floor;  // On base "rover_lane" only.
 };
 

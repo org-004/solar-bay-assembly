@@ -20,6 +20,7 @@
 #include <Eigen/Core>
 #include <mujoco/mujoco.h>
 
+#include "arm/path_timing.h"
 #include "core/joint_move.h"
 #include "layout/layout.h"
 #include "layout/layout_check.h"
@@ -31,6 +32,16 @@ namespace cell::layout {
 
 // ----------------------------------------------------------------- replay
 // (layout/layout_player.cc, layout/layout_measure.cc)
+
+// A move segment's trajectory as the plan plays it: Trajectory::Plan through
+// its path with the arm's motion at its speed_scale and, for a time-optimal
+// move (Segment::path_speed, task 240), that path at its path speeds on the
+// knots Trajectory::Knots(kToppLineStep, kToppBlendIntervals) gives.
+// Nothing if it cannot be timed or the speeds do not fit the knots.
+inline constexpr double kToppLineStep = 0.004;  // rad (m on the track)
+inline constexpr int kToppBlendIntervals = 16;
+std::optional<Trajectory> SegmentTrajectory(const Segment& segment, const ArmMotion& motion,
+                                            const PlanFigures& f);
 
 // Where one arm is at an instant.
 struct ArmAt {
