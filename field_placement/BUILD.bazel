@@ -154,18 +154,23 @@ filegroup(
 )
 
 # Task 200: records/mix_sweep.txt (placement_sweep --mix --sweep 100, read by
-# the KPI placed_ok) equal to a fresh run: about 22 min on 4 cores, so weekly
-# (bazel/weekly.bzl), or by hand:
+# the KPI placed_ok) equal to a fresh run, weekly (bazel/weekly.bzl), or by hand:
 #   bazel test --config=opt //field_placement:mix_sweep_weekly_test
+# Run 245: the whole sweep is about 8,200 CPU s (200 placements at 41 CPU s), more
+# than the 3600 s of one test on 4 vCPUs (it timed out in run 47645978568), so it
+# is 10 Bazel shards of 10 draws, one thread each (about 14 min, and 4 shards at a
+# time on 4 cores): every draw is compared with its line of records/mix_sweep_draws.txt.
 py3_test(
     name = "mix_sweep_weekly_test",
     size = "enormous",
     data = [
         "records/mix_sweep.txt",
+        "records/mix_sweep_draws.txt",
         ":placement_sweep",
         "//interfaces:rover_envelope.json",
     ],
     main = "mix_sweep_weekly_test.py",
+    shard_count = 10,
     tags = WEEKLY_TAGS,
 )
 
