@@ -29,8 +29,10 @@
 //     time: from the take step's start (its move from where the arm last
 //     was) to the set step's end (its retreat). ArmFollower (src/
 //     arm_follower.h) follows a TimedPath whose angles are the plan's
-//     (PlanPlayer::At, the very function the verifier and the viewer play)
-//     and whose speeds and accelerations are central differences of them
+//     (PlanPlayer::At, the very function the verifier and the viewer play;
+//     on an approach or a retreat the same waypoints at the same instants
+//     through a cubic spline since task 228, layout/layout_leg_spline.h,
+//     SmoothReference) and whose speeds and accelerations are central differences of them
 //     over kDifference; its lag compensation and model feedforward are on.
 //     The track's servo is driven the same way here: planned position, plus
 //     lag times planned speed, plus the force the model says the planned

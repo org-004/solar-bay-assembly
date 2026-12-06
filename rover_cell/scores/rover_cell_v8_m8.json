@@ -234,11 +234,11 @@
     {
       "name": "motor_torque_ratio",
       "figure": 1.4499,
-      "limit": 0.87,
+      "limit": 0.89,
       "unit": "1",
       "holds": "<=",
       "pass": false,
-      "basis": "worst |torque| over the motor's limit against the arm's limit, inverse dynamics along every segment of the plan's bays: pin_arm_b j2, step 115 (bay 0, retreat), 1.4499 against its limit 0.87; every arm gated; limits physics-safe (task 220): 1.0 less physics' largest excess over inverse dynamics, servos unclipped, rover_cell_v11 and _m8 bay 0: KR 210 0.92 (+0.0781, module_arm j1), KR 20 0.87 (+0.1281, pin_arm_b j2), KR 10 0.86 (+0.1388, bolt_arm j1)"
+      "basis": "worst |torque| over the motor's limit against the arm's limit, inverse dynamics along every segment of the plan's bays: pin_arm_b j2, step 115 (bay 0, retreat), 1.4499 against its limit 0.89; every arm gated; limits physics-safe (task 220, measured again by task 228): 1.0 less physics' largest excess over inverse dynamics, servos unclipped, legs on a smooth reference, rover_cell_v12 and _m8 bay 0: KR 210 0.92 (+0.0783, module_arm j1), KR 20 0.89 (+0.1029, pin_arm_b j2), KR 10 0.90 (+0.0914, bolt_arm j1)"
     }
   ],
   "torque": [
@@ -259,7 +259,7 @@
       "model": "kr20_r1810_2",
       "gated": true,
       "ratio": 1.4414,
-      "limit": 0.87,
+      "limit": 0.89,
       "axis": "j2",
       "step": 155,
       "bay": 0,
@@ -271,7 +271,7 @@
       "model": "kr20_r1810_2",
       "gated": true,
       "ratio": 1.4499,
-      "limit": 0.87,
+      "limit": 0.89,
       "axis": "j2",
       "step": 115,
       "bay": 0,
@@ -283,7 +283,7 @@
       "model": "kr10_r1100_2",
       "gated": true,
       "ratio": 1.1948,
-      "limit": 0.86,
+      "limit": 0.9,
       "axis": "j3",
       "step": 72,
       "bay": 0,

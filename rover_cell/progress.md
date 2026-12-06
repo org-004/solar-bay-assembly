@@ -14,7 +14,7 @@ The chosen version is v40, "Correction of v39: the pin and bolt arms timed withi
 | not ranked | one_bay_s | 472.75 | s | - | planned | bay 0 of the committed plan alone, from the start of its tube_in to the end of its bay_out |
 | not ranked | interval_s | 466.14 | s | - | planned | from the end of bay 1's bay_out to the end of bay 2's |
 | P0 | failures_per_bay | 0.382 | - | lower | modelled | count of operations by kind x rates of scores/rates.json; 100% of it on rates of basis ours |
-| P0 | physics_share | 0.804 | - | higher | measured | physics/rover_cell_v12.json: steps 164 (bolt_arm 5 of 13, module_arm 23 of 23, module_arm_a 21 of 21, pin_arm_a 61 of 62, pin_arm_b 54 of 54) of modules 0, 2, 1, 3, 5, 4, 7, 6, 8 (9 of the record's 9 takes of one bay) and rails 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 (10 of the record's 10 rail sets) carried out in physics, 380.297773 s of one bay's 472.747338 s counted |
+| P0 | physics_share | 0.804 | - | higher | measured | physics/rover_cell_v12.json: steps 172 (bolt_arm 13 of 13, module_arm 23 of 23, module_arm_a 21 of 21, pin_arm_a 61 of 62, pin_arm_b 54 of 54) of modules 0, 2, 1, 3, 5, 4, 7, 6, 8 (9 of the record's 9 takes of one bay) and rails 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 (10 of the record's 10 rail sets) carried out in physics, 380.297773 s of one bay's 472.747338 s counted |
 | P1 | part_count | 26 | - | lower | counted | pieces of equipment by the rule of layout/scorecard.md |
 | P1 | arms | 5 | arms | lower | counted | arms of the layout |
 | P1 | driven_axes | 43 | - | lower | counted | arm joints, tracks, driven tools and grips by the rule of layout/scorecard.md |
@@ -37,7 +37,7 @@ The chosen version is v40, "Correction of v39: the pin and bolt arms timed withi
 | least_clearance_m | 0.05 m | >= 0.05 m | pass |
 | least_work_clearance_m | 0.0187 m | >= 0.015 m | pass |
 | mass_in_transit_kg | 6260.0 kg | <= 13608.0 kg | pass |
-| motor_torque_ratio | 0.8597 1 | <= 0.87 1 | pass |
+| motor_torque_ratio | 0.9 1 | <= 0.92 1 | pass |
 
 The measures and gates are defined in [the scorecard](../layout/scorecard.md).
 
@@ -83,7 +83,7 @@ A filled circle is a cycle time that is planned, a square one that is measured, 
 | not ranked | one_bay_s | 472.75 | s | - | planned | bay 0 of the committed plan alone, from the start of its tube_in to the end of its bay_out |
 | not ranked | interval_s | 466.14 | s | - | planned | from the end of bay 1's bay_out to the end of bay 2's |
 | P0 | failures_per_bay | 0.382 | - | lower | modelled | count of operations by kind x rates of scores/rates.json; 100% of it on rates of basis ours |
-| P0 | physics_share | 0.804 | - | higher | measured | physics/rover_cell_v12.json: steps 164 (bolt_arm 5 of 13, module_arm 23 of 23, module_arm_a 21 of 21, pin_arm_a 61 of 62, pin_arm_b 54 of 54) of modules 0, 2, 1, 3, 5, 4, 7, 6, 8 (9 of the record's 9 takes of one bay) and rails 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 (10 of the record's 10 rail sets) carried out in physics, 380.297773 s of one bay's 472.747338 s counted |
+| P0 | physics_share | 0.804 | - | higher | measured | physics/rover_cell_v12.json: steps 172 (bolt_arm 13 of 13, module_arm 23 of 23, module_arm_a 21 of 21, pin_arm_a 61 of 62, pin_arm_b 54 of 54) of modules 0, 2, 1, 3, 5, 4, 7, 6, 8 (9 of the record's 9 takes of one bay) and rails 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 (10 of the record's 10 rail sets) carried out in physics, 380.297773 s of one bay's 472.747338 s counted |
 | P1 | part_count | 26 | - | lower | counted | pieces of equipment by the rule of layout/scorecard.md |
 | P1 | arms | 5 | arms | lower | counted | arms of the layout |
 | P1 | driven_axes | 43 | - | lower | counted | arm joints, tracks, driven tools and grips by the rule of layout/scorecard.md |
@@ -106,7 +106,7 @@ A filled circle is a cycle time that is planned, a square one that is measured, 
 | least_clearance_m | 0.05 m | >= 0.05 m | pass |
 | least_work_clearance_m | 0.0187 m | >= 0.015 m | pass |
 | mass_in_transit_kg | 6260.0 kg | <= 13608.0 kg | pass |
-| motor_torque_ratio | 0.8597 1 | <= 0.87 1 | pass |
+| motor_torque_ratio | 0.9 1 | <= 0.92 1 | pass |
 
 The measures and gates are defined in [the scorecard](../layout/scorecard.md).
 
@@ -170,7 +170,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | least_clearance_m | 0.05 m | >= 0.05 m | pass |
 | least_work_clearance_m | 0.0187 m | >= 0.015 m | pass |
 | mass_in_transit_kg | 6260.0 kg | <= 13608.0 kg | pass |
-| motor_torque_ratio | 1.4499 1 | <= 0.87 1 | FAIL |
+| motor_torque_ratio | 1.4499 1 | <= 0.89 1 | FAIL |
 
 The measures and gates are defined in [the scorecard](../layout/scorecard.md).
 
@@ -234,7 +234,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | least_clearance_m | 0.05 m | >= 0.05 m | pass |
 | least_work_clearance_m | 0.0187 m | >= 0.015 m | pass |
 | mass_in_transit_kg | 6260.0 kg | <= 13608.0 kg | pass |
-| motor_torque_ratio | 1.4499 1 | <= 0.87 1 | FAIL |
+| motor_torque_ratio | 1.4499 1 | <= 0.89 1 | FAIL |
 
 The measures and gates are defined in [the scorecard](../layout/scorecard.md).
 
@@ -302,7 +302,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | least_clearance_m | 0.05 m | >= 0.05 m | pass |
 | least_work_clearance_m | 0.0187 m | >= 0.015 m | pass |
 | mass_in_transit_kg | 6260.0 kg | <= 13608.0 kg | pass |
-| motor_torque_ratio | 1.4499 1 | <= 0.87 1 | FAIL |
+| motor_torque_ratio | 1.4499 1 | <= 0.89 1 | FAIL |
 
 The measures and gates are defined in [the scorecard](../layout/scorecard.md).
 
@@ -358,7 +358,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | least_clearance_m | 0.05 m | >= 0.05 m | pass |
 | least_work_clearance_m | 0.0187 m | >= 0.015 m | pass |
 | mass_in_transit_kg | 6260.0 kg | <= 13608.0 kg | pass |
-| motor_torque_ratio | 1.3548 1 | <= 0.87 1 | FAIL |
+| motor_torque_ratio | 1.3548 1 | <= 0.89 1 | FAIL |
 
 The measures and gates are defined in [the scorecard](../layout/scorecard.md).
 
@@ -414,7 +414,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | least_clearance_m | 0.05 m | >= 0.05 m | pass |
 | least_work_clearance_m | 0.0187 m | >= 0.015 m | pass |
 | mass_in_transit_kg | 6260.0 kg | <= 13608.0 kg | pass |
-| motor_torque_ratio | 1.347 1 | <= 0.87 1 | FAIL |
+| motor_torque_ratio | 1.347 1 | <= 0.89 1 | FAIL |
 
 The measures and gates are defined in [the scorecard](../layout/scorecard.md).
 
@@ -477,7 +477,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | check_rows_failed | 0 rows | <= 0 rows | pass |
 | least_clearance_m | 0.0179 m | >= 0.015 m | pass |
 | mass_in_transit_kg | 6260.0 kg | <= 13608.0 kg | pass |
-| motor_torque_ratio | 1.7774 1 | <= 0.87 1 | FAIL |
+| motor_torque_ratio | 1.7774 1 | <= 0.89 1 | FAIL |
 
 The measures and gates are defined in [the scorecard](../layout/scorecard.md).
 
@@ -537,7 +537,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | check_rows_failed | 0 rows | <= 0 rows | pass |
 | least_clearance_m | 0.0179 m | >= 0.015 m | pass |
 | mass_in_transit_kg | 6260.0 kg | <= 13608.0 kg | pass |
-| motor_torque_ratio | 1.4882 1 | <= 0.87 1 | FAIL |
+| motor_torque_ratio | 1.4882 1 | <= 0.89 1 | FAIL |
 
 The measures and gates are defined in [the scorecard](../layout/scorecard.md).
 
@@ -592,7 +592,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | check_rows_failed | 0 rows | <= 0 rows | pass |
 | least_clearance_m | 0.0178 m | >= 0.015 m | pass |
 | mass_in_transit_kg | 3547.0 kg | <= 13608.0 kg | pass |
-| motor_torque_ratio | 1.5415 1 | <= 0.86 1 | FAIL |
+| motor_torque_ratio | 1.5415 1 | <= 0.9 1 | FAIL |
 
 The measures and gates are defined in [the scorecard](../layout/scorecard.md).
 
@@ -647,7 +647,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | check_rows_failed | 0 rows | <= 0 rows | pass |
 | least_clearance_m | 0.018 m | >= 0.015 m | pass |
 | mass_in_transit_kg | 3547.0 kg | <= 13608.0 kg | pass |
-| motor_torque_ratio | 1.5415 1 | <= 0.86 1 | FAIL |
+| motor_torque_ratio | 1.5415 1 | <= 0.9 1 | FAIL |
 
 The measures and gates are defined in [the scorecard](../layout/scorecard.md).
 
