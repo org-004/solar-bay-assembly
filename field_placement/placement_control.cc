@@ -616,9 +616,16 @@ double PlacementController::InsertSpeedCap() const {
 
 std::array<double, kAxes> PlacementController::Step(double t, const std::vector<CameraFrame>& frames,
                                                     const AxisReading& axes) {
-  for (const CameraFrame& f : frames) frames_.push_back(f);
+  for (const CameraFrame& f : frames) {
+    if (f.coarse) {
+      coarse_ = f;
+      coarse_seen_ = true;
+    } else {
+      frames_.push_back(f);
+    }
+  }
   if (release_) sense_.Add(t - release_t_, axes.rover_roll, axes.rover_pitch);  // task 185
-  while (frames_.size() > 400) frames_.pop_front();
+  while (static_cast<long>(frames_.size()) > std::lround(4.0 / settings_.frame_period)) frames_.pop_front();
   if (!hold_set_) {
     hold_.fill(0.0);  // the arrival's command
     hold_set_ = true;
@@ -642,7 +649,8 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
   if (!failed() && !release_) {
     switch (phase_) {
       case 1:
-        if (Average(0.0, 5, &sense)) {
+        if (settings_.coarse_capture ? coarse_seen_ : Average(0.0, 5, &sense)) {
+          if (settings_.coarse_capture) sense = coarse_;
           Enter(2, t);
           coarse_to_ = AlignTarget(sense, hold_, settings_.standoff);
           // Two moves when the end arrives close to the neck's tip (the axis
@@ -772,9 +780,10 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
         double cap = touched_ ? std::min(settings_.seat_speed, InsertSpeedCap()) : InsertSpeedCap();
         if (cam) {
           // Task 178: the gap the camera saw, less the way made since (its
-          // latency and half a frame), braking at slide_decel to seat_speed
-          // at seat_gap.
-          const double ahead = std::max(0.0, cam_gap - ins_v_ * 0.025 - settings_.seat_gap);
+          // latency and half a frame; task 219: of the sensor's settings),
+          // braking at slide_decel to seat_speed at seat_gap.
+          const double lead = settings_.latency + settings_.frame_period / 2;
+          const double ahead = std::max(0.0, cam_gap - ins_v_ * lead - settings_.seat_gap);
           cap = std::min(cap, std::sqrt(settings_.seat_speed * settings_.seat_speed +
                                         2 * settings_.slide_decel * ahead));
         }

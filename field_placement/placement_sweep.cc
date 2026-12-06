@@ -33,6 +33,11 @@
 // came from; run 117's --seat-scan: P6's peak against the seat speed for run
 // 108's lumped axial springs and for the axial chain at three refinements.
 //
+// Task 219: the sensors (placement_run.h, SensorSettings; run 210's bought
+// set by default): --frame-hz HZ --latency MS --neck-sigma MM --angle-sigma
+// DEG --saddle-sigma MM --pin-sigma MM; P1's snapshot --p1-capture S (0: five
+// frames) --coarse-sigma MM --coarse-angle DEG; --camera (first) is the
+// scene's camera to task 219 (100 Hz, 20 ms, 0.05 mm / 0.01 deg, P1 five frames).
 //   bazel run --config=opt //field_placement:placement_sweep -- --r1
 //   bazel run --config=opt //field_placement:placement_sweep -- --modes
 //   bazel run --config=opt //field_placement:placement_sweep -- --baseline [--trace]
@@ -342,6 +347,17 @@ void PrintMargins(const std::vector<fp::Placement>& out) {
 
 // Task 181: the bay held, its figures (bay_figures.h) and as the scene has
 // it at the hand-over (settled, before the clock starts) when p is given.
+// Task 219: the sensors of the run (RunSettings::sensor).
+void PrintSensor(const fp::SensorSettings& s) {
+  std::printf("sensor: frames %.0f Hz, latency %.0f ms, sigma neck %.3f mm, %.3f deg, saddle %.2f mm, pin %.3f mm; "
+              "P1 %s\n",
+              1.0 / s.frame_period, s.latency * 1e3, s.neck_sigma * 1e3, s.angle_sigma_deg, s.saddle_sigma * 1e3,
+              s.pin_sigma * 1e3, s.coarse_capture > 0 ? "a coarse snapshot" : "five frames");
+  if (s.coarse_capture > 0)
+    std::printf("  P1 snapshot: held still %.2f s, one frame of sigma %.3f mm, %.3f deg\n", s.coarse_capture,
+                s.coarse_sigma * 1e3, s.coarse_angle_deg);
+}
+
 void PrintBay(const fp::BayFigures& b, const fp::HeldBay* p) {
   const double l = fp::HoldHalfSpan(), w = b.mass * 9.81;
   std::printf("bay: %d modules gripped at hold_%s/hold_%s, %.3f m, %.1f kg; CoG %.3f m from the plain end, %+.3f m "
@@ -369,6 +385,7 @@ int Baseline(const fp::RunSettings& rs, const fp::Draw& draw) {
   std::printf("tyres %.0f kN/m per wheel, zeta %.2f; pile top %.2f m; masts %.2f m/s, %.2f m/s^2, P7 braking %.2f m/s^2\n",
               rs.model.tyre_stiffness / 1e3, rs.model.tyre_zeta, rs.model.pile_top, rs.mast_speed, rs.mast_accel,
               rs.lower_accel);
+  PrintSensor(rs.sensor);
   const fp::HeldBay held = fp::HeldBayStatics(rs.model);
   PrintBay(rs.model.bay, &held);
   PrintPlacement(rs.latch ? "R3 baseline on the rover (zero errors, c 1 mm, 3 mm lead-in, shaped, latch)"
@@ -586,6 +603,7 @@ int Sweep(int n, unsigned seed, const fp::RunSettings& rs, int threads, bool eac
   std::printf("tyres %.0f kN/m, bay %s; masts %.2f m/s, %.2f m/s^2, P7 braking %.2f m/s^2\n",
               rs.model.tyre_stiffness / 1e3, g_bay.NearName() == "2" ? "8 modules" : "9 modules", rs.mast_speed,
               rs.mast_accel, rs.lower_accel);
+  PrintSensor(rs.sensor);
   std::printf("counted %zu of %d: success %.1f %%\n", sec.size(), n, 100.0 * sec.size() / n);
   std::printf("seconds per bay placed (arrival to release; %s): median %.3f p95 %.3f max %.3f\n",
               rs.latch ? "the latch fastens, simulated" : "+2.0 s rivet not simulated",
@@ -759,6 +777,7 @@ int Mix(const fp::RunSettings& rs, const fp::Draw& draw, int shapers_of, int n, 
               rs.model.tyre_stiffness / 1e3, rs.model.tyre_zeta, rs.model.pile_top,
               shapers_of ? (", every bay on the shapers' table of " + std::to_string(shapers_of)).c_str() : "");
   PrintTypeValues(set[0], set[1]);
+  PrintSensor(rs.sensor);
   if (n > 0) {
     std::vector<fp::Placement> out[2];
     for (int t = 0; t < 2; ++t) {
@@ -917,6 +936,18 @@ int main(int argc, char** argv) {
     else if (a == "--preload" && more) rs.latch_design.preload = RealArg(args[++i]);
     else if (a == "--projection" && more) rs.latch_design.projection = RealArg(args[++i]) / 1e3;
     else if (a == "--trace") rs.trace = true;
+    // Task 219: the sensors (RunSettings::sensor); --camera, first, is the
+    // scene's camera to task 219, the other flags then change it.
+    else if (a == "--camera") rs.sensor = fp::CameraSensor();
+    else if (a == "--frame-hz" && more) rs.sensor.frame_period = 1.0 / RealArg(args[++i]);
+    else if (a == "--latency" && more) rs.sensor.latency = RealArg(args[++i]) / 1e3;  // ms
+    else if (a == "--neck-sigma" && more) rs.sensor.neck_sigma = RealArg(args[++i]) / 1e3;  // mm
+    else if (a == "--angle-sigma" && more) rs.sensor.angle_sigma_deg = RealArg(args[++i]);  // deg
+    else if (a == "--saddle-sigma" && more) rs.sensor.saddle_sigma = RealArg(args[++i]) / 1e3;  // mm
+    else if (a == "--pin-sigma" && more) rs.sensor.pin_sigma = RealArg(args[++i]) / 1e3;  // mm
+    else if (a == "--p1-capture" && more) rs.sensor.coarse_capture = RealArg(args[++i]);  // s; 0: five frames
+    else if (a == "--coarse-sigma" && more) rs.sensor.coarse_sigma = RealArg(args[++i]) / 1e3;  // mm
+    else if (a == "--coarse-angle" && more) rs.sensor.coarse_angle_deg = RealArg(args[++i]);  // deg
     else if (a == "--standoff" && more) rs.standoff = RealArg(args[++i]) / 1e3;
     else if (a == "--settle-window" && more) rs.settle_window = RealArg(args[++i]);
     else if (a == "--slide-accel" && more) rs.slide_accel = RealArg(args[++i]);

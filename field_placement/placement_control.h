@@ -54,7 +54,8 @@
 // at the bay's end, and P2's and P5's moves are also shaped for the portal.
 //
 // Phases (seconds per phase are what it reports):
-//   P1 sense: five camera frames, averaged.
+//   P1 sense: five camera frames, averaged; task 219 (coarse_capture): one
+//      frame of the coarse sensor, the rover holding still for its capture.
 //   P2 coarse: one move of all six axes at once, each rest-to-rest with its
 //      acceleration limit (2 m/s^2 at the bay's ends, ours), that aligns the
 //      bay's end with the neck's axis and roll, kStandoff short of its tip.
@@ -208,6 +209,7 @@ struct CameraFrame {
   Mat3 neck_rot = Identity();
   Vec3 saddle;       // seat in the far point's frame
   double pin = 0;    // run 119: the latch pin's distance from its stop (its knob), m
+  bool coarse = false;  // task 219: P1's snapshot (RunSettings::sensor), not a profiler's frame
 };
 
 struct AxisReading {
@@ -329,6 +331,13 @@ struct ControlSettings {
   // it ringing by more than quiet_share of the settle tolerance (Audible); 0:
   // every mode of the axis's mask, as before.
   double quiet_share = 0;
+  // Task 219: the frames' period and their latency (s; the scene's camera
+  // by default, RunSettings::sensor gives the bought set's): P6's gap lead
+  // is latency + period / 2 of the slide's speed, and the controller keeps
+  // the last 4 s of frames. coarse_capture: P1 waits for one coarse frame
+  // (CameraFrame::coarse) instead of averaging five.
+  double frame_period = 0.010, latency = 0.020;
+  bool coarse_capture = false;
 };
 
 class PlacementController {
@@ -431,6 +440,8 @@ class PlacementController {
   std::array<std::vector<std::array<double, 2>>, kModeMasks> shapers_;  // per kMode* mask
   double tol_settle_ = 0, tol_fine_ = 0;
   std::deque<CameraFrame> frames_;
+  CameraFrame coarse_;         // task 219: P1's snapshot
+  bool coarse_seen_ = false;
   int phase_ = 1;
   double phase_start_ = 0;
   std::array<double, kPhases> seconds_{};
