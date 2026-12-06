@@ -100,10 +100,13 @@ struct StepTorque {
 
 // Every gated arm's demand step by step, in the layout's arm order and each
 // arm's segment order (layout/torque_steps.cc prints it beside a physics
-// record's torque_ratio: how R3's offset of task 220 was measured).
+// record's torque_ratio: how R3's offset of task 220 was measured). With
+// smooth_legs, legs on physics' smooth reference (ArmDynamics::set_smooth_legs;
+// task 228, R5); the gate does not use it.
 std::optional<std::vector<StepTorque>> ComputeStepTorque(const Layout& layout, const Plan& plan,
                                                          const ModelPaths& paths,
-                                                         std::string* error);
+                                                         std::string* error,
+                                                         bool smooth_legs = false);
 
 // The card's section: one line per arm.
 std::string TorqueText(const std::vector<ArmTorque>& arms);

@@ -91,6 +91,11 @@ class ArmDynamics {
   bool AlongMove(const Trajectory& trajectory, const std::string& tool,
                  const std::string& held, TorqueDemand* demand, std::string* error);
   // Along any segment of a plan (a move at its own speed_scale).
+  // With smooth legs (opt-in, off by default: the gate and the planner's
+  // move_torque_limit read ConfigAt, so that no plan changes) a leg is read
+  // on the reference a physics run plays since task 228
+  // (layout/layout_leg_spline.h, SmoothLegAt).
+  void set_smooth_legs(bool on) { smooth_legs_ = on; }
   bool AlongSegment(const Segment& segment, const ArmMotion& motion, const PlanFigures& f,
                     TorqueDemand* demand, std::string* error);
   // The largest speed scale k / kTorqueScaleSteps, k from kMinTorqueScaleK up,
@@ -117,6 +122,7 @@ class ArmDynamics {
   std::string arm_;
   std::array<double, 7> limits_{};
   std::map<std::pair<std::string, std::string>, Model> models_;
+  bool smooth_legs_ = false;
 };
 
 // The largest k from kMinTorqueScaleK to kTorqueScaleSteps for which

@@ -2,13 +2,15 @@
 // inverse dynamics along the committed plan (layout/scorecard_torque.h,
 // ComputeStepTorque): the figures the motor torque gate takes its worst of.
 //
-//   torque_steps <name> [--bay B]
+//   torque_steps <name> [--bay B] [--smooth-legs]
 //
 // One JSON object a line: {"arm", "step", "bay", "segments", "ratio": [j1..j6,
 // track]}, unrounded to 6 decimals. Task 220 set the gate's limit from these
 // beside a physics record's torque_ratio of the same steps
 // (docs/rover-cell-r1/run220/offset.py). Exit 0 made, 1 could not, 2 wrong
 // argument. The files come from LAYOUT_DIR and PLAN_DIR (set by BUILD.bazel).
+// --smooth-legs: legs on the reference physics plays since task 228
+// (layout/layout_leg_spline.h); without it, as the gate reads them.
 
 #include <cstdio>
 #include <cstdlib>
@@ -35,19 +37,22 @@ std::string Dir(const char* env, const char* fallback) {
 int main(int argc, char** argv) {
   std::string name;
   int bay = -1;
+  bool smooth_legs = false;
   for (int i = 1; i < argc; ++i) {
     const std::string a = argv[i];
     if (a == "--bay" && i + 1 < argc) {
       bay = std::atoi(argv[++i]);
+    } else if (a == "--smooth-legs") {
+      smooth_legs = true;
     } else if (!a.empty() && a[0] != '-' && name.empty()) {
       name = a;
     } else {
-      std::fprintf(stderr, "usage: torque_steps <name> [--bay B]\n");
+      std::fprintf(stderr, "usage: torque_steps <name> [--bay B] [--smooth-legs]\n");
       return 2;
     }
   }
   if (name.empty()) {
-    std::fprintf(stderr, "usage: torque_steps <name> [--bay B]\n");
+    std::fprintf(stderr, "usage: torque_steps <name> [--bay B] [--smooth-legs]\n");
     return 2;
   }
   std::string error;
@@ -69,7 +74,7 @@ int main(int argc, char** argv) {
   }
   const std::optional<std::vector<cell::layout::StepTorque>> steps =
       cell::layout::ComputeStepTorque(*layout, *plan, cell::layout::ModelPaths::FromEnvironment(),
-                                      &error);
+                                      &error, smooth_legs);
   if (!steps) {
     std::fprintf(stderr, "torque_steps: %s\n", error.c_str());
     return 1;

@@ -4,10 +4,13 @@
 
 #include <algorithm>
 #include <cmath>
+#include <optional>
 
 #include <Eigen/Core>
 #include <Eigen/Eigenvalues>
 #include <Eigen/Geometry>
+
+#include "layout/layout_leg_spline.h"
 
 namespace cell::layout {
 
@@ -251,13 +254,18 @@ bool ArmDynamics::AlongSegment(const Segment& segment, const ArmMotion& motion,
   }
   // A leg: central differences of the plan's own law, as the physics run.
   const double h = kTorqueDifference;
+  std::optional<LegSpline> spline;
+  if (smooth_legs_) spline.emplace(segment.path);
+  auto at = [&](double t) {
+    return spline ? SmoothLegAt(segment, *spline, t) : ConfigAt(segment, motion, f, t);
+  };
   const double span = segment.t1 - segment.t0;
   const int n = std::max(1, static_cast<int>(std::ceil(span / kTorqueSampleS)));
   for (int i = 0; i <= n; ++i) {
     const double t = segment.t0 + std::min(span, static_cast<double>(i) * kTorqueSampleS);
-    const Config c0 = ConfigAt(segment, motion, f, t - h);
-    const Config c1 = ConfigAt(segment, motion, f, t);
-    const Config c2 = ConfigAt(segment, motion, f, t + h);
+    const Config c0 = at(t - h);
+    const Config c1 = at(t);
+    const Config c2 = at(t + h);
     Config v{}, a{};
     for (int j = 0; j < 7; ++j) {
       v[j] = (c2[j] - c0[j]) / (2.0 * h);

@@ -25,6 +25,7 @@
 #include "arm/arm_follower.h"
 #include "bay/bay_hardware.h"
 #include "layout/layout_check.h"
+#include "layout/layout_leg_spline.h"
 #include "layout/layout_plan_stages.h"
 #include "layout/layout_scene.h"
 #include "core/mj_handles.h"
@@ -170,10 +171,10 @@ struct PhysicsRun::Impl {
   }
 
   // The plan's configuration of the module arm at plan time t, clamped to
-  // the two steps.
-  Config ConfigOf(double t) const {
-    return player->At(Clamp(t, start, end)).arms[arm].config;
-  }
+  // the two steps, its legs on the smooth reference (task 228,
+  // layout/layout_leg_spline.h).
+  std::unique_ptr<SmoothReference> reference;
+  Config ConfigOf(double t) const { return reference->At(Clamp(t, start, end)); }
 
   // Angles, speeds and accelerations of the seven axes at plan time t.
   void Sample(double t, Eigen::VectorXd* q, Eigen::VectorXd* v, Eigen::VectorXd* a) const {
@@ -545,6 +546,7 @@ std::unique_ptr<PhysicsRun> PhysicsRun::Create(const Layout& layout, const Plan&
   }
   r.arm = r.scene->ArmIndex(take->arm);
   if (r.arm < 0) return fail("no arm " + take->arm);
+  r.reference = std::make_unique<SmoothReference>(*r.player, r.arm, take->arm);
   if (!times.count(take->number) || !times.count(set->number)) {
     return fail("the plan has no times for the take and the set");
   }
