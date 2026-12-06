@@ -164,7 +164,8 @@ struct RunSettings {
   // motion ends.
   bool entry_settle = true;
   // Task 236: the swivel's damping of the entry's sway and the gyro it reads
-  // (entry_sway.h); damp false holds the swivel at zero as 215 did.
+  // (entry_sway.h); damp false holds the swivel at zero as 215 did (no flag:
+  // placement_sweep is at its 1,000 lines).
   SwayDamperSettings entry_damping;
   // Task 236: the entry's lowering ends this long before its drive (s;
   // entry_path.h): the masts' ring has decayed by the hand-over (the bound's
