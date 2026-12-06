@@ -59,7 +59,7 @@ const std::vector<std::string>& StagedNames() {
       "rover_cell_v8",  "rover_cell_v8_m8", "rover_cell_v8_ta", "rover_cell_v8_ta_m8",
       "rover_cell_v9", "rover_cell_v9_two", "rover_cell_v10", "rover_cell_v11",
       "rover_cell_v11_m8", "rover_cell_v12", "rover_cell_v12_m8", "rover_cell_v13",
-      "rover_cell_v13_m8"};
+      "rover_cell_v13_m8", "rover_cell_v14", "rover_cell_v14_m8"};
   return names;
 }
 

@@ -1,7 +1,7 @@
 """Write rover_cell/layouts/rover_cell_v14.json (task 248): rover_cell_v13 (v41) with the
 levers of tasks 222 and 240 that pay on v41: ways_when_clear (layout) and move_time_optimal
 (each arm, 240's values). Run from the repository's root; then make_m8.py rover_cell_v14.
-Arguments: [name] [dir=OUT] [notopp] [nowwc] [nest1mm] (R4: pin_arm_a's magazine pick 1 mm higher)."""
+Arguments: [name] [dir=OUT] [notopp] [nowwc] [nonest] (nonest: without R4, pin_arm_a's magazine pick 1 mm higher)."""
 import json
 import sys
 
@@ -11,7 +11,7 @@ TOPP = {"module_arm": 0.87, "module_arm_a": 0.87, "pin_arm_a": 0.86, "pin_arm_b"
 
 
 def main(argv):
-    args = [a for a in argv[1:] if "=" not in a and a not in ("notopp", "nowwc", "nest1mm")]
+    args = [a for a in argv[1:] if "=" not in a and a not in ("notopp", "nowwc", "nonest")]
     name = args[0] if args else "rover_cell_v14"
     out = [a.split("=", 1)[1] for a in argv[1:] if a.startswith("dir=")]
     d = out[0] + "/" if out else D
@@ -28,7 +28,8 @@ def main(argv):
                     "held to its acceleration, at most 0.87 (KR 210), 0.86 (KR 20), 0.89 (KR 10) of "
                     "every motor; legs keep move_torque_limit) and ways_when_clear (task 222: a "
                     "transfer and the bay_out start once every arm going back to wait is clear of "
-                    "the bay and the rover). first_rail_early (0.00 s on v41, run 234) and "
+                    "the bay and the rover). pin_arm_a's magazine pick point 0.051 m above its nest "
+                    "(was 0.050: physics found the tool nose 0.049984 m from it on v41). first_rail_early (0.00 s on v41, run 234) and "
                     "moves_against_motion (task 230, not on main) are not carried. " + L["summary"])
     seen = set()
     for a in L["arms"]:
@@ -38,7 +39,7 @@ def main(argv):
     assert not topp or seen == set(TOPP), seen
     if wwc:
         L["ways_when_clear"] = True
-    if "nest1mm" in argv:  # R4: pin_arm_a's magazine pick point 1 mm higher above its nest
+    if "nonest" not in argv:  # R4: pin_arm_a's magazine pick point 1 mm higher above its nest
         st = [s for s in L["stocks"] if s["name"] == "pins"]
         assert len(st) == 1 and abs(st[0]["pick_pos"][2] - 0.57) < 1e-9, st
         st[0]["pick_pos"][2] = 0.571

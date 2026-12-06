@@ -65,13 +65,15 @@ ONE_POSTURE_LAYOUTS = [
     "rover_cell_v13_m8_r12",  # run 222, candidate, not registered
     "rover_cell_v13_topp",  # run 240, candidate, not registered
     "rover_cell_v13_m8_topp",  # run 240, candidate, not registered
+    "rover_cell_v14",
+    "rover_cell_v14_m8",
 ]
 
 # The chosen version's layouts (rover_cell/versions.json, 12-06): their
 # reports are made on every push. Nothing else is (the candidates' are weekly).
 PER_PUSH_ONE_POSTURE_LAYOUTS = [
-    "rover_cell_v13",  # v41, chosen
-    "rover_cell_v13_m8",  # v41, chosen (its bay of 8 modules)
+    "rover_cell_v14",  # v42, chosen
+    "rover_cell_v14_m8",  # v42, chosen (its bay of 8 modules)
 ]
 
 WEEKLY_ONE_POSTURE_LAYOUTS = [n for n in ONE_POSTURE_LAYOUTS if n not in PER_PUSH_ONE_POSTURE_LAYOUTS]

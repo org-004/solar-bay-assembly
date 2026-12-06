@@ -1082,7 +1082,7 @@
       "pick_pos": [
         -1.0355,
         -2.3,
-        0.5700000000000001
+        0.571
       ],
       "pick_axis": [
         0,
@@ -1094,7 +1094,7 @@
       "boxes": [],
       "outside": false,
       "basis": "ours",
-      "source": "Designed here: the pick point is 0.05 m above the nest's top; the lane and its nests are the item pin_lane.",
+      "source": "Designed here: the pick point is 0.051 m above the nest's top (task 248: 0.05 m until v41, where physics found pin_arm_a's tool nose 0.049984 m from the nest in its servo lag); the lane and its nests are the item pin_lane.",
       "rack": "a"
     },
     {
