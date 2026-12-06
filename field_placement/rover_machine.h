@@ -59,10 +59,17 @@ const BayGrip& EnvelopeBayGrip(int modules);
 // The masts (task 217, the default since; interfaces/rover_envelope.json
 // mast_speed and mast_accel): run 179's LL30 reeved 2:1 in the 4-stage guide
 // (pub/der), 0.40 m/s and 2 m/s^2 at the cradle, 5 kN, simulated by task 184;
-// the tip's lateral stiffness 52 kN/m per mast (run 158, der, pad stiffness ours).
+// The tip's lateral stiffness per mast (task 236 puts run 235's central
+// values in the scene): 640 kN/m at the hand-over (L 1.48 m from the mast's
+// base; der: plate and pad formulae over the guide's sections, which are
+// ours; bracket 206-2,167 kN/m), ratio 0.031 of critical (pub: a loaded
+// forklift mast's measured decay; bracket 0.005-0.05). One value over the
+// stroke (235 finds k falling to 85 kN/m at the entry's raised 2.0 m: not
+// modelled). Run 158's 52 kN/m and ratio 0.05 (ours) before task 236.
 inline constexpr double kMastSpeed = 0.40;
 inline constexpr double kMastAccel = 2.0;
-inline constexpr double kMastLateralK = 52e3;
+inline constexpr double kMastLateralK = 640e3;
+inline constexpr double kMastLateralZeta = 0.031;
 // Task 217: P7's turn brakes at the masts at kLowerAccel (m/s^2; it
 // accelerates at the full kMastAccel) and aims kLowerOvershoot (m) below the
 // far saddle's seat as the camera senses it, so that the far end lands while

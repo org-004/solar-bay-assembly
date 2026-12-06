@@ -133,6 +133,10 @@ double CrossingHz(const std::vector<double>& x, double dt) {
 }  // namespace
 
 ShaperModes ShaperModesFor(double k, const BayFigures& bay) {
+  // Task 236: the across mode re-fitted with run 235's masts (640 kN/m,
+  // placement_sweep --modes; it was 0.983 / 1.289 / 1.508 and 1.009 / 1.320 /
+  // 1.510 at 52 kN/m); along, bounce and the overhangs did not move; the yaw
+  // on the masts is kept (its ring-down fit scatters 3.0-7.3 Hz).
   // placement_sweep --modes at each tyre (task 146): the rover's roll
   // (tyre_roll), surge (tyre_y), bounce (tyre_z), the bay's yaw on the masts
   // (mast_yaw), the overhangs opposite in the world and the bay's bending.
@@ -144,25 +148,25 @@ ShaperModes ShaperModesFor(double k, const BayFigures& bay) {
     // bay's: the ring-down of the longer tip alone mixes in the bay's pitch on
     // the masts (3.8-4.8 Hz), so the 9-module bay's figure is kept for it.
     if (k < 225e3) {
-      s.across_hz = 1.009, s.along_hz = 2.142, s.bounce_hz = 2.734, s.yaw_hz = 1.627;
+      s.across_hz = 1.061, s.along_hz = 2.142, s.bounce_hz = 2.734, s.yaw_hz = 1.627;
       s.overhang_hz = 3.132, s.bay_hz = 6.438;
     } else if (k < 400e3) {
-      s.across_hz = 1.320, s.along_hz = 2.823, s.bounce_hz = 3.556, s.yaw_hz = 1.733;
+      s.across_hz = 1.562, s.along_hz = 2.823, s.bounce_hz = 3.556, s.yaw_hz = 1.733;
       s.overhang_hz = 3.351, s.bay_hz = 6.502;
     } else {
-      s.across_hz = 1.510, s.along_hz = 3.298, s.bounce_hz = 5.031, s.yaw_hz = 1.858;
+      s.across_hz = 1.978, s.along_hz = 3.298, s.bounce_hz = 5.031, s.yaw_hz = 1.858;
       s.overhang_hz = 3.438, s.bay_hz = 6.780;
     }
     return s;
   }
   if (k < 225e3) {
-    s.across_hz = 0.983, s.along_hz = 2.288, s.bounce_hz = 2.737, s.yaw_hz = 1.516;
+    s.across_hz = 1.032, s.along_hz = 2.288, s.bounce_hz = 2.737, s.yaw_hz = 1.516;
     s.overhang_hz = 2.547, s.bay_hz = 6.438;
   } else if (k < 400e3) {
-    s.across_hz = 1.289, s.along_hz = 2.918, s.bounce_hz = 3.712, s.yaw_hz = 1.549;
+    s.across_hz = 1.524, s.along_hz = 2.918, s.bounce_hz = 3.712, s.yaw_hz = 1.549;
     s.overhang_hz = 2.731, s.bay_hz = 6.502;
   } else {
-    s.across_hz = 1.508, s.along_hz = 3.443, s.bounce_hz = 4.640, s.yaw_hz = 1.366;
+    s.across_hz = 1.931, s.along_hz = 3.443, s.bounce_hz = 4.640, s.yaw_hz = 1.366;
     s.overhang_hz = 2.937, s.bay_hz = 6.780;
   }
   return s;
@@ -338,7 +342,9 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
   mjData* d = data.get();
   // Task 215: settled at the entry's start (stopped in the aisle, bay
   // raised) when it is driven, else at the hand-over pose.
-  const EntryPlan entry_plan(DesignEntryFigures(), draw.heading);
+  EntryFigures entry_figures = DesignEntryFigures();
+  entry_figures.lower_lead = settings.entry_lower_lead;
+  const EntryPlan entry_plan(entry_figures, draw.heading);
   if (settings.drive_entry) {
     const std::vector<double> start = SetEntryStart(m, d, entry_plan);
     PreRoll(m, d, kPreRoll, &start);
@@ -509,7 +515,14 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
   // Task 215: the entry, driven from the aisle to the hand-over; the
   // placement's clock starts there (t = 0) with whatever the entry left.
   if (settings.drive_entry) {
-    out.entry = DriveEntry(m, d, entry_plan, bay, settings.entry_settle, [&] { truth(0, false); });
+    // Task 236: the hand-over's bound on the rover's own modes as the site's shapers take them (entry_sway.h).
+    SwayDamperSettings damping = settings.entry_damping;
+    if (damping.from_site) {
+      damping.across_hz = kSiteModeShare * cs.shaper_modes.SlowestAcross();
+      damping.slow_hz = kSiteModeShare * cs.shaper_modes.SlowestAlong();
+    }
+    out.entry = DriveEntry(m, d, entry_plan, bay, settings.entry_settle, damping,
+                           0x6e70 + static_cast<std::uint32_t>(std::abs(draw.rover_x) * 1e7), [&] { truth(0, false); });
     // The drive's force in the entry is its traction along the heading (a0 is along the row).
     if (out.entry.traction_n > out.peak_force[4]) out.peak_force[4] = out.entry.traction_n, out.peak_stage[4] = 0;
     d->time = 0;

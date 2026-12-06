@@ -46,10 +46,10 @@ struct EntryFigures {
   // 0.10 + 50 mm), the lateral acceleration tip allows (run 100's split
   // criterion, 1.33, as 162 computes it), the bay's raise over its seated
   // height while it drives (140: 0.319 m) and at the hand-over
-  // (placement_model.h kArrivalRise, 0.180 m).
+  // (placement_model.h kArrivalRise, 0.190 m since task 236; 162's 0.180 m).
   double start_offset = 1.075;  // m
   double lateral_accel = 0.578;  // m/s^2
-  double raise = 0.319, handover_rise = 0.180;  // m over the seated axis
+  double raise = 0.319, handover_rise = 0.190;  // m over the seated axis
   // The masts as 162 lowered (run 158's 0.20 m/s, 1 m/s^2: rover_machine.h
   // kSlowMastSpeed/kSlowMastAccel). The envelope's masts since task 217
   // (0.40 m/s, 2 m/s^2) end the lowering no sooner (it ends with the drive)
@@ -60,6 +60,8 @@ struct EntryFigures {
   // 3.05 Hz, 128's zeta 0.10), the design's, not the scene's (the rover is
   // not told its tyres, task 185).
   double along_hz = 3.05, along_zeta = 0.10;
+  // Task 236: the lowering ends this long before the unshaped drive (s; 162: 0).
+  double lower_lead = 0.0;
 };
 
 // The envelope's figures with 162's.

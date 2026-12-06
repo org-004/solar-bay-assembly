@@ -22,12 +22,15 @@
 // (its stop errors as before): the whole S moves with the stop error.
 //
 // The entry ends as 162's does, once the bay's sway is within 1 mm
-// (kHandOverSway): the scene holds every command after the motion and hands
-// over at the start of the first kSwayWindow in which the bay's ends move
-// within it (the harness judges it from the scene's truth, as 162's settle
-// was its model's; the rover's camera sees the end against the neck from the
-// hand-over pose). RunSettings::entry_settle false hands over at the end of
-// the motion instead.
+// (kHandOverSway). Task 236: judged from what the rover senses, not the
+// scene's truth: the swivel damps the yaw sway from a gyro at the grip,
+// during the motion and after it, and the entry hands over at the first
+// control step after the motion in which an inertial unit's bounds on the
+// ends' motion over one period of the slowest across mode are within their
+// limits (entry_sway.h). 215
+// held every command and judged the bay's ends from the scene's truth over
+// kSwayWindow. RunSettings::entry_settle false hands over at the end of the
+// motion instead.
 //
 // Reported (EntryReport): the entry's seconds, the drive's traction and the
 // wheels' cornering force, the pose at the hand-over against the hand-over
@@ -35,6 +38,7 @@
 #ifndef FIELD_PLACEMENT_ENTRY_DRIVE_H_
 #define FIELD_PLACEMENT_ENTRY_DRIVE_H_
 
+#include <cstdint>
 #include <functional>
 #include <string>
 #include <vector>
@@ -43,6 +47,7 @@
 
 #include "field_placement/bay_figures.h"
 #include "field_placement/entry_path.h"
+#include "field_placement/entry_sway.h"
 
 namespace cell::field_placement {
 
@@ -62,7 +67,12 @@ struct EntryReport {
   double seconds = 0;         // start to the hand-over, as driven
   double motion_s = 0;        // start to the end of every command (the plan's end)
   double settle_s = 0;        // the end of the motion to the hand-over
-  bool settled = false;       // the hand-over's sway within kHandOverSway
+  bool settled = false;       // the sensed bounds within their limits at the hand-over (task 236)
+  double sensed_sway_mm = 0;  // the gyro's bound on the ends' sway at the hand-over (entry_sway.h)
+  double swivel_deg = 0;      // the swivel's command at the hand-over
+  // The sensed bound's parts at the end of the motion (mm): across + yaw,
+  // vertical + pitch, along, yaw alone (entry_sway.h).
+  double motion_parts_mm[4] = {0, 0, 0, 0};
   double planned_s = 0;       // the plan's end of commands (entry_path.h)
   double path_m = 0, peak_steer_deg = 0;
   double traction_n = 0;      // the drive's force along the heading, peak
@@ -71,10 +81,11 @@ struct EntryReport {
   // At the hand-over, against the hand-over pose: the wheels across and
   // along (mm), the heading (deg), the carriage's height (mm).
   double pose_x_mm = 0, pose_y_mm = 0, pose_yaw_deg = 0, pose_z_mm = 0;
-  // The bay's ends' (the plain end's face and the far point over pile B)
-  // largest half-range over kSwayWindow from the end of the motion, every
-  // command held (mm), the end and direction it is on; and over the
-  // kSwayWindow from the hand-over (the settled one).
+  // The report's truth (task 236: never the decision's): the bay's ends'
+  // (the plain end's face and the far point over pile B) largest half-range
+  // over one period of the slowest yaw mode (entry_sway.h) after the end of
+  // the motion, the swivel damping (mm), the end and direction it is on; and
+  // over the same window before the hand-over.
   double sway_mm = 0, handover_sway_mm = 0;
   std::string sway_where;
   // C16 while driving: the least clearance (mm) to the piles (the body to
@@ -90,12 +101,13 @@ struct EntryReport {
 std::vector<double> SetEntryStart(const mjModel* m, mjData* d, const EntryPlan& plan);
 
 // Drives the entry from the scene's state (settled at its start) to the
-// hand-over: the plan's motion, then (settle) the wait until the bay's sway
-// is within kHandOverSway, as 162's entry ends; `each_step` is called after
-// every physics step (the harness's truth: forces and strokes). d->time runs
-// from 0 to the entry's seconds.
+// hand-over: the plan's motion, then (settle) the wait until the sensed
+// bounds are within their limits, as 162's entry ends, the swivel damping it
+// throughout (`damping`; `seed` the gyro's noise); `each_step` is called
+// after every physics step (the harness's truth: forces and strokes).
+// d->time runs from 0 to the entry's seconds.
 EntryReport DriveEntry(const mjModel* m, mjData* d, const EntryPlan& plan, const BayFigures& bay, bool settle,
-                       const std::function<void()>& each_step);
+                       const SwayDamperSettings& damping, std::uint32_t seed, const std::function<void()>& each_step);
 
 // The report as lines of text for placement_sweep (each line indented by `indent`).
 std::string EntryText(const EntryReport& r, const char* indent = "");

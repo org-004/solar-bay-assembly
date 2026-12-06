@@ -110,12 +110,14 @@ cc_library(
     srcs = [
         "entry_drive.cc",
         "entry_path.cc",
+        "entry_sway.cc",
         "joint_capture.cc",
         "placement_run.cc",
     ],
     hdrs = [
         "entry_drive.h",
         "entry_path.h",
+        "entry_sway.h",
         "joint_capture.h",
         "placement_run.h",
     ],

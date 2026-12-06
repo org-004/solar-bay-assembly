@@ -158,7 +158,7 @@ EntryPlan::EntryPlan(const EntryFigures& figures, double heading) : f_(figures),
   if (f_.mast_accel * ta * ta >= travel) ta = std::sqrt(travel / f_.mast_accel);
   else tc = (travel - f_.mast_accel * ta * ta) / f_.mast_speed;
   lower_s_ = 2 * ta + tc;
-  t_lower_ = std::max(0.0, t_drive_ - lower_s_);
+  t_lower_ = std::max(0.0, t_drive_ - lower_s_ - f_.lower_lead);
   t_end_ = std::max(t_drive_ + zv_delay_, t_lower_ + lower_s_);
 }
 
