@@ -98,6 +98,39 @@ work; "work" is the physical one).
 refuses that twin as another cell, so the registered twin is `make_m8.py`'s of the 9-module layout
 (pin_arm_c swages 7, 19, 25, 27, 31 at 8).
 
+## R5, R6: the registered version on the new motors
+
+`score_layout` (both cards): every gate passes. Torque: pin_arm_b j2 **0.8900** against 0.90
+(the gate's arm at both types); module_arm 0.8700 / module_arm_a 0.8699 against 0.88; pin_arm_a
+0.8899, pin_arm_c 0.8898 / 0.8878 against 0.90; bolt_arm 0.8879 against 0.93. Clearance 0.0500 m
+(limit 0.050), work clearance 0.0187 m (0.015), 1,056 / 983 check rows, transit 6,693 kg
+(13,608). Mixed run 9,9,9,8,8,8,9 (`rover_cell/plans/mixed/rover_cell_v13_mix.json`):
+changeover 9 -> 8 -4.58 s, 8 -> 9 -1.63 s. Bound files: pin_arms counts pin_arm_c, which swages
+only, as a full station (optimistic, so still a lower bound): 171.66 / 162.28 s.
+
+`run_physics --bay 0 --write` (`physics_rover_cell_v13{,_m8}.txt`):
+
+| | 9 modules | 8 modules |
+|---|---|---|
+| physics_share | 0.8036 (v40 0.8044) | 0.8342 (v40 0.8086) |
+| infeasible steps | 1 of 177: step 20, pin_arm_a takes a pin magazine, clearance 0.049984 m under 0.050 (servo lag at the nest; the plan is at 0.0500, as v40's step 17) | 1 of 160: the same step 20 |
+| peak physics torque / limit, KR 210 | module_arm 0.9450 (j2), module_arm_a 0.9323 (j1) | 0.9450, 0.9323 |
+| KR 20 | pin_arm_a **0.9874** (j1), pin_arm_b 0.9671 (j2), pin_arm_c 0.9658 (j1) | 0.9800, **0.9813** (j1), 0.9658 |
+| KR 10 | bolt_arm 0.9244 (j2) | 0.9244 |
+
+No step of any arm is clipped (none at 0.999). Tightest margins (`margins_*.txt`, cards,
+physics), the same three at both types:
+
+1. least clearance 0.0500 m against 0.050 (each pin tool's nose at its own magazine nest, steps
+   20, 35, 60; physics 0.049984 at step 20);
+2. torque gate pin_arm_b j2 0.8900 against 0.90 (0.0100); the KR 210s 0.8700 against 0.88;
+3. arm to arm 0.0538 m against 0.050 (bolt_arm link 1 to pin_arm_c link 3); joint margin 6.00 deg
+   against 5.0 (bolt_arm j3 at wait). In physics pin_arm_a reads 0.9874 of its motor at 9.
+
+Not done (R8, a SHOULD): stage 3's hole split under `o6`. 221's 8.6 s was measured on two pin
+arms; with pin_arm_c taking five of stage 3's swages the split is a new search (`pin_floor.py`
+with three arms), not a re-run.
+
 ## Reproduce
 
 ```
