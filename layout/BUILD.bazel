@@ -1220,10 +1220,21 @@ CHECK_REPORT_FILE_TEST = dict(
     ],
 )
 
+# Run 243: the read-back case, which computes v1's report again in the
+# process (121 s of the test's 121 s wall, 190 CPU-s, after a
+# layout_check.cc edit, while check_report_rover_cell_v1 makes the same
+# report beside it), is held weekly in check_report_file_weekly_test; a push
+# keeps the round trip of every kind of number, the refusals and the
+# in-play guard, about 1 s.
+CHECK_REPORT_FILE_WEEKLY = ":".join([
+    "CheckReportFile.EveryOnePostureLayoutHasItsFile",
+    "CheckReportFile.ReadBackEqualsWhatTheCheckerComputes",
+])
+
 cc_test_of(
     name = "check_report_file_test",
-    tags = TAKES_2_CPUS + takes_mib(1300),
-    args = ["--gtest_filter=-CheckReportFile.EveryOnePostureLayoutHasItsFile"],
+    tags = takes_mib(1300),
+    args = ["--gtest_filter=-" + CHECK_REPORT_FILE_WEEKLY],
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES + CHECK_REPORT_FILES,
     env = LAYOUT_ENV | CHECK_REPORT_ENV | {
         "PER_PUSH_CHECK_REPORTS": " ".join(PER_PUSH_ONE_POSTURE_LAYOUTS),
@@ -1232,14 +1243,15 @@ cc_test_of(
 )
 
 # Every one-posture layout has its report file, weekly-only ones included
-# (it was in plan_replay_staged_weekly_test's filter until run 226).
+# (it was in plan_replay_staged_weekly_test's filter until run 226), and v1's
+# file read back equals the report computed here (run 243).
 #   bazel test --config=agent //layout:check_report_file_weekly_test
 cc_test_of(
     name = "check_report_file_weekly_test",
-    args = ["--gtest_filter=CheckReportFile.EveryOnePostureLayoutHasItsFile"],
+    args = ["--gtest_filter=" + CHECK_REPORT_FILE_WEEKLY],
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES + ALL_CHECK_REPORT_FILES,
     env = LAYOUT_ENV | CHECK_REPORT_ENV,
-    tags = WEEKLY_TAGS + takes_mib(1300),
+    tags = WEEKLY_TAGS + TAKES_2_CPUS + takes_mib(1300),
     common = CHECK_REPORT_FILE_TEST,
 )
 
@@ -1425,6 +1437,19 @@ SCORECARD_TEST = dict(
     ],
 )
 
+# Run 243: the cards of the candidate versions' layouts (v32's v6_two, v36's
+# v9, v37's v9_two, v38's v10) are held to the program weekly too; a push
+# keeps the chosen version's (v41's v13 and v13_m8). The six in-play cards
+# were 122 of the test's 122 CPU-s after a layout_motion.cc edit and again
+# after a layout_check.cc edit (each card verifies its plan, 62% of a card,
+# and computes its arms' torque, 33%), the largest consumer of both edits.
+SCORECARD_CANDIDATE_LAYOUTS = [
+    "rover_cell_v6_two",
+    "rover_cell_v9",
+    "rover_cell_v9_two",
+    "rover_cell_v10",
+]
+
 # Run 225: the committed cards of every weekly-only layout (the filter made
 # from WEEKLY_ONE_POSTURE_LAYOUTS: v3 to v8_ta_m8 joined v2 and v4_m8) and the
 # cases on v3 and v4 (the chosen layout's card until run 154, the fewer arms,
@@ -1432,7 +1457,7 @@ SCORECARD_TEST = dict(
 # scorecard_weekly_test; the cards of the layouts in play on every push.
 SCORECARD_WEEKLY = ":".join([
     "EveryPlan/CommittedFile.IsWhatTheProgramComputes/" + n
-    for n in ["rover_cell_v1"] + WEEKLY_ONE_POSTURE_LAYOUTS
+    for n in ["rover_cell_v1"] + WEEKLY_ONE_POSTURE_LAYOUTS + SCORECARD_CANDIDATE_LAYOUTS
 ] + [
     "Scorecard.TheChosenLayoutsCard",
     "Scorecard.FewerArmsLessEverything",
