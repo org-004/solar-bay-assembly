@@ -56,22 +56,30 @@ const BayGrip& EnvelopeBayGrip(int modules);
 
 // What the envelope leaves open, as the placement model takes it (each with
 // its source; der derived, pub published, ours assumed).
-// The masts (run 158, makers' data and der): Z 0.20 m/s and 1 m/s^2 (the
-// envelope's mast_speed and mast_accel are open since run 194: 179 proposes
-// 0.40 m/s and 2 m/s^2, task 184 simulates them); the tip's lateral stiffness 52 kN/m per mast (der, pad stiffness ours).
-inline constexpr double kMastSpeed = 0.20;
-inline constexpr double kMastAccel = 1.0;
+// The masts (task 217, the default since; interfaces/rover_envelope.json
+// mast_speed and mast_accel): run 179's LL30 reeved 2:1 in the 4-stage guide
+// (pub/der), 0.40 m/s and 2 m/s^2 at the cradle, 5 kN, simulated by task 184;
+// the tip's lateral stiffness 52 kN/m per mast (run 158, der, pad stiffness ours).
+inline constexpr double kMastSpeed = 0.40;
+inline constexpr double kMastAccel = 2.0;
 inline constexpr double kMastLateralK = 52e3;
-// Task 184: the faster masts (run 179, pub/der: a SERAPID LL30 reeved 2:1 in
-// the 4-stage guide, 0.40 m/s and 2 m/s^2 at the cradle, 5 kN), simulated
-// behind placement_sweep's --fast-masts (the default stays run 158's), and
-// P7's braking at the masts with them (m/s^2; task 184: not raised but
-// lowered from 0.4: with the turn accelerating at 2 m/s^2 the axial joint
-// force in P7.2 reached 1,531 N at 0.4 and 1,717 N at 0.5 in draw 79 of the
-// 8-module bay on 150 kN/m tyres, 1,341 N at 0.3).
-inline constexpr double kFastMastSpeed = 0.40;
-inline constexpr double kFastMastAccel = 2.0;
-inline constexpr double kFastLowerAccel = 0.3;
+// Task 217: P7's turn brakes at the masts at kLowerAccel (m/s^2; it
+// accelerates at the full kMastAccel) and aims kLowerOvershoot (m) below the
+// far saddle's seat as the camera senses it, so that the far end lands while
+// the turn still brakes instead of under P7.2's admittance at up to 0.1 m/s.
+// Task 184 had to brake at 0.3 with no overshoot: the landing's axial joint
+// force reached 1,531 N in draw 79 of the 8-module bay at 150 kN/m at 0.4.
+// With the overshoot: 914 N at 1.0, 938 N at 2.0 (draw 79). Above 1.0 the
+// heavy cradle binds in P7.1: Z6 2,757 N at 1.0, 2,872 N at 1.25, 3,020 N
+// (> 3,000) at 1.5 in draw 25 of the 8-module bay at 150 kN/m.
+inline constexpr double kLowerAccel = 1.0;
+inline constexpr double kLowerOvershoot = 0.003;
+// Run 158's masts (makers' data, SERAPID LinkLift LL30 unreeved), the
+// default until task 217: 0.20 m/s and 1 m/s^2, P7 braking 0.4 m/s^2 and no
+// overshoot (placement_sweep --slow-masts).
+inline constexpr double kSlowMastSpeed = 0.20;
+inline constexpr double kSlowMastAccel = 1.0;
+inline constexpr double kSlowLowerAccel = 0.4;
 // Along the row the two masts and the clamped tube act as one frame: run 160
 // found the bay's along mode at 6.96 Hz with the rover held rigid; with the
 // 450 kg at the grips that is k = 450 (2 pi 6.96)^2 = 861 kN/m (der from 160).

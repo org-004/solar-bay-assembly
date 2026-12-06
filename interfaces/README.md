@@ -52,6 +52,27 @@ metres, kilograms, seconds, radians, newtons.
 
 ## Changes
 
+### 2026-12-06, task 217 (`217-the-fast-masts-as-the`): the masts' speed and acceleration set
+
+**What.** `mast_speed` 0.40 m/s and `mast_accel` 2 m/s² (were `null` since 194): run 179's
+SERAPID LinkLift LL30 reeved 2:1 in the 4-stage guide (makers' data and derived, ~+10 kg a mast,
+~3.3 kW both; `mass` keeps its 1,500 kg, which is ours), simulated by run 184. No other field
+changes. `RoverEnvelope::value("mast_speed")` now returns the number; `rover_envelope_test` checks it.
+
+**Why.** Field placement makes these masts its default (`field_placement/rover_machine.h`
+`kMastSpeed`, `kMastAccel`, checked equal to the envelope by `field_placement_test`): with P7's
+turn braking at 1.0 m/s² and aiming 3 mm below the sensed seat, every limit held over ten
+100-draw sweeps (both bays, 150-500 kN/m; task 217's report).
+
+**Gains and losses.**
+
+| Program | Gains | Loses | Moves |
+|---|---|---|---|
+| Rover cell (Program 1) | Nothing. | Nothing. | Nothing reads `mast_speed` or `mast_accel`: its layouts carry their own `lift_speed_m_s` (0.1 m/s, ours) and its paths have no lift (`layout/layout_rover.cc`). No layout, plan, score or check report changes. The cell hands the bay over at the masts' hold pose; the speed of the masts does not enter it. |
+| Field placement (Program 3) | The measure: 12.156 -> 11.473 s a bay placed over the mix (9 modules 12.567 -> 11.792 s, 8 modules 11.746 -> 11.155 s, with the entry; 300 kN/m, `placement_sweep --mix`). P7 and P9 shorter at every stiffness. | The masts' margin: the heavy cradle's force in P7.1 binds above 1.0 m/s² braking. | `placement_sweep --mix`, `field_placement/records/mix_sweep.txt` and the KPIs `placed_s`/`placed_ok`; run 158's masts stay behind `--slow-masts`. |
+
+The repair queued: none (nothing fails).
+
 ### 2026-12-05, run 194 (`194-the-8-module-bay-at-hold-2`): the 8-module bay at hold_2/hold_6 beside the 9-module bay, and the entry's figures
 
 **What.** `interfaces/rover_envelope.json` gains `bays`, the bays the rover carries, asked for by

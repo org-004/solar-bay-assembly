@@ -19,10 +19,12 @@
 // and limit; --shapers-of 8|9 puts every bay on that bay's shapers' table.
 //   bazel run --config=opt //field_placement:placement_sweep -- --mix [--sweep N]
 // Task 184: --mast-speed M/S --mast-accel A set the masts' speed and
-// acceleration at the cradle (run 158's 0.20 and 1 by default; run 179's
-// LL30 reeved 2:1: 0.40 and 2); --lower-accel A is P7's braking at the
-// masts in m/s^2 (0.4 by default); --fast-masts is run 179's 0.40 m/s and
-// 2 m/s^2 with task 184's P7 braking (kFastLowerAccel, rover_machine.h).
+// acceleration at the cradle (task 217: run 179's LL30 reeved 2:1, 0.40 and
+// 2, by default; run 158's 0.20 and 1); --lower-accel A is P7's braking at
+// the masts in m/s^2 (1.0 by default, task 217) and --lower-overshoot MM its
+// aim below the sensed seat (3 by default, task 217); --slow-masts is run
+// 158's masts with their P7 (0.4 m/s^2, no overshoot), --fast-masts the
+// default's (rover_machine.h).
 // Run 104's placement figures, as changed by runs 108 and 117: R1 (the joint
 // alone), R2 (the model's modes), R4 (the baseline placement, its seconds per
 // phase beside run 108's baseline and run 100's floor) and the sweeps over
@@ -874,10 +876,12 @@ int main(int argc, char** argv) {
     else if (a == "--pre-seat" && more) rs.pre_seat_speed = RealArg(args[++i]) / 1e3;
     else if (a == "--junction" && more) rs.junction_speed = RealArg(args[++i]) / 1e3;
     else if (a == "--lower-accel" && more) rs.lower_accel = RealArg(args[++i]);
-    else if (a == "--fast-masts") {  // task 184: run 179's masts and P7's braking with them
-      rs.mast_speed = fp::kFastMastSpeed;
-      rs.mast_accel = fp::kFastMastAccel;
-      rs.lower_accel = fp::kFastLowerAccel;
+    else if (a == "--fast-masts" || a == "--slow-masts") {  // task 184; task 217: fast is the default
+      const bool fast = a == "--fast-masts";
+      rs.mast_speed = fast ? fp::kMastSpeed : fp::kSlowMastSpeed;
+      rs.mast_accel = fast ? fp::kMastAccel : fp::kSlowMastAccel;
+      rs.lower_accel = fast ? fp::kLowerAccel : fp::kSlowLowerAccel;
+      rs.lower_overshoot = fast ? fp::kLowerOvershoot : 0.0;
     }
     else if (a == "--mast-speed" && more) rs.mast_speed = RealArg(args[++i]);  // task 184: m/s
     else if (a == "--mast-accel" && more) rs.mast_accel = RealArg(args[++i]);  // task 184: m/s^2
