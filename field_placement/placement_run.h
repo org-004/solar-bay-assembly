@@ -163,6 +163,13 @@ struct RunSettings {
   // the hand-over (162's entry did); false: the placement starts as the
   // motion ends.
   bool entry_settle = true;
+  // Task 236: the swivel's damping of the entry's sway and the gyro it reads
+  // (entry_sway.h); damp false holds the swivel at zero as 215 did.
+  SwayDamperSettings entry_damping;
+  // Task 236: the entry's lowering ends this long before its drive (s;
+  // entry_path.h): the masts' ring has decayed by the hand-over (the bound's
+  // vertical part at the end of the motion 4.3 -> 1.7 mm, 9 modules).
+  double entry_lower_lead = 1.0;
   bool shaped = true;
   bool stabilised = false;  // the inclinometer in every phase (run 108's R5)
   double entry_speed = 0.03, cruise_speed = 0.15, seat_speed = 0.002;  // P6 (ours; task 146: 30, 150, 2 mm/s)

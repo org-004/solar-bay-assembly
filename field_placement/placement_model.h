@@ -80,9 +80,12 @@ inline constexpr double kSaddleBeforeEnd = 0.5;  // pile to the shoulder
 inline constexpr double kSeatAboveTop = 0.0877;  // V-block, axis over pile top
 // The hand-over pose of run 161's entry (der 161/162, entry162.py): the plain
 // end 0.26 m behind the placed neck's shoulder (0.16 m from its tip) and the
-// tube's axis 0.180 m over seated.
+// tube's axis 0.180 m over seated. Task 236: 0.190 m (C16 at the hand-over:
+// saddle B's top came to 48.1 mm under the far end, right after the
+// lowering, in 100 draws of the 8-module bay at 300 kN/m with the pile 18 mm
+// high; ours). The gap counts the rover's pitch (PlacementXml).
 inline constexpr double kArrivalGap = 0.16;      // end face to neck tip, nominal
-inline constexpr double kArrivalRise = 0.180;    // axis over the seat at arrival
+inline constexpr double kArrivalRise = 0.190;    // axis over the seat at arrival
 inline constexpr int kOverhangLinks = 4;
 inline constexpr int kPlacedLinks = 8;
 // The rover's tyres (run 128, pub): 300 kN/m per wheel by default.
@@ -156,6 +159,14 @@ struct ModelSettings {
   // the entry is driven in the scene (entry_drive.h); false: run 146's drive,
   // along the row only, the scene as before.
   bool entry_joints = false;
+  // Task 236: the masts' lateral stiffness per mast tip (N/m) and damping
+  // ratio (rover_machine.h: run 235's central values) and the clamp weld's
+  // time constant (s; 0.002 as since 146, 235's "stiff" 0.0002), so that a
+  // controller can be run over 235's bracket (placement_sweep --mast-k,
+  // --mast-zeta, --clamp-solref).
+  double mast_lateral_k = kMastLateralK;
+  double mast_lateral_zeta = kMastLateralZeta;
+  double clamp_solref = 0.002;
 };
 
 // Task 215 (ours): the steered wheels' hold on the path across and in yaw,

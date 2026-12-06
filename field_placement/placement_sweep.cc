@@ -582,6 +582,12 @@ int Sweep(int n, unsigned seed, const fp::RunSettings& rs, int threads, bool eac
       std::printf("; lead %.0f N at %.1f mm, catch %.0f N at %.1f mm, tip clear %.2f mm %.2f mm off; seat %.0f N\n",
                   p.peak_lead_n, p.peak_lead_gap_mm, p.peak_catch_n, p.peak_catch_gap_mm, p.tip_clear_mm,
                   p.tip_clear_offset_mm, p.peak_seat_n);
+      if (p.entry.driven)  // task 236: the entry's C16, settle and sway
+        std::printf("draw %d entry: %.3f s, settle %.3f s, sensed %.2f mm, truth %.2f mm; C16 piles %.1f mm (%s), "
+                    "placed %.1f mm (%s, t %.2f s)\n",
+                    i, p.entry.seconds, p.entry.settle_s, p.entry.sensed_sway_mm, p.entry.handover_sway_mm,
+                    p.entry.pile_mm, p.entry.pile_what.c_str(), p.entry.placed_mm, p.entry.placed_what.c_str(),
+                    p.entry.placed_t);
     }
   }
   std::printf("sweep: seed %u, draws %d, c %.1f mm, lead-in %.1f mm, %s moves, %s\n", seed, n,
@@ -973,6 +979,19 @@ int main(int argc, char** argv) {
     else if (a == "--entry-sway" && more) rs.entry_sway = RealArg(args[++i]) / 1e3;
     else if (a == "--entry-replayed") rs.drive_entry = false;  // task 215: the old replayed entry
     else if (a == "--entry-no-settle") rs.entry_settle = false;  // task 215: hand over as the motion ends
+    else if (a == "--mast-k" && more) rs.model.mast_lateral_k = RealArg(args[++i]) * 1e3;  // task 236: kN/m per mast
+    else if (a == "--mast-zeta" && more) rs.model.mast_lateral_zeta = RealArg(args[++i]);  // task 236
+    else if (a == "--clamp-solref" && more) rs.model.clamp_solref = RealArg(args[++i]);  // task 236: s
+    else if (a == "--entry-undamped") rs.entry_damping.damp = false;  // task 236: the swivel held at zero (215's)
+    else if (a == "--entry-across-hz" && more) rs.entry_damping.across_hz = RealArg(args[++i]), rs.entry_damping.from_site = false;  // task 236: screening
+    else if (a == "--entry-slow-hz" && more) rs.entry_damping.slow_hz = RealArg(args[++i]), rs.entry_damping.from_site = false;  // task 236: screening
+    else if (a == "--entry-across-mm" && more) rs.entry_damping.across_limit = RealArg(args[++i]) / 1e3;  // task 236: screening
+    else if (a == "--entry-vertical-mm" && more) rs.entry_damping.vertical_limit = RealArg(args[++i]) / 1e3;  // task 236: screening
+    else if (a == "--entry-along-mm" && more) rs.entry_damping.along_limit = RealArg(args[++i]) / 1e3;  // task 236: screening
+    else if (a == "--entry-drive-mm" && more) rs.entry_damping.drive_limit = RealArg(args[++i]) / 1e3;  // task 236: screening
+    else if (a == "--entry-lower-lead" && more) rs.entry_lower_lead = RealArg(args[++i]);  // task 236: s
+    else if (a == "--entry-lowpass" && more) rs.entry_damping.lowpass_hz = RealArg(args[++i]);  // task 236: Hz
+    else if (a == "--entry-damping" && more) rs.entry_damping.gain_s = RealArg(args[++i]);  // task 236: c (s)
     else {
       std::fprintf(stderr, "placement_sweep: unknown argument %s\n", a.c_str());
       return 2;

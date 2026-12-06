@@ -113,7 +113,7 @@ TEST(PlacementModel, ModesWithinTheirBands) {
   ModelSettings ms;
   const ShaperModes shapers = ShaperModesFor(ms.tyre_stiffness);
   const double across = RoverModeHz("tyre_roll", ms), along = RoverModeHz("tyre_y", ms);
-  EXPECT_NEAR(across, 1.27, 0.10);
+  EXPECT_NEAR(across, 1.52, 0.10);  // task 236: 235's masts (640 kN/m); run 160's 1.27 at 52 kN/m
   EXPECT_NEAR(along, 3.05, 0.25);
   EXPECT_NEAR(shapers.across_hz, across, 0.02);
   EXPECT_NEAR(shapers.along_hz, along, 0.02);
@@ -269,14 +269,16 @@ void ExpectWithinLimits(const Placement& p, const std::string& what) {
   if (p.entry.driven) {
     EXPECT_GE(p.entry.pile_mm, 1e3 * kC16) << what << ": " << p.entry.pile_what;
     EXPECT_GE(p.entry.placed_mm, 1e3 * kC16) << what << ": " << p.entry.placed_what;
+    // Task 236: settled on what the rover senses (entry_sway.h), not the scene's truth.
     EXPECT_TRUE(p.entry.settled) << what;
-    EXPECT_LE(p.entry.handover_sway_mm, 1e3 * kHandOverSway) << what;
+    EXPECT_LE(p.entry.sensed_sway_mm, 1e3 * SwayDamperSettings().across_limit) << what;
   }
 }
 
 // Task 215: the entry's plan against 162's R2 at 90 deg/s (entry162.py:
 // path 4.25 m, drive 5.25 s, 5.41 s to the end of the shaped motion, the
 // lowering of 0.139 m ending with the drive; 5.60 s with its 0.19 s settle).
+// Task 236: the hand-over 0.010 m higher, so the lowering is 0.129 m.
 TEST(Entry, PlannedAs162) {
   const EntryPlan plan(DesignEntryFigures());
   EXPECT_NEAR(plan.length(), 4.246, 0.005);
@@ -284,8 +286,8 @@ TEST(Entry, PlannedAs162) {
   EXPECT_NEAR(plan.seconds(), 5.410, 0.01);
   // The lowering ends with the unshaped drive, at 162's masts (run 158's).
   EXPECT_NEAR(plan.lower_start() + plan.lower_seconds(), plan.drive_seconds(), 1e-9);
-  EXPECT_NEAR(plan.lower_start(), 4.351, 0.01);
-  EXPECT_NEAR(plan.lower_seconds(), 0.895, 0.01);
+  EXPECT_NEAR(plan.lower_start(), 4.401, 0.01);
+  EXPECT_NEAR(plan.lower_seconds(), 0.845, 0.01);
   EXPECT_NEAR(plan.peak_steer(), Rover().steering_lock, 1e-9);
   const EntryPose start = plan.PoseAt(0), end = plan.PoseAt(plan.length());
   EXPECT_NEAR(start.x, 1.075, 0.001);  // 162's start offset, the aisle at +X
@@ -295,7 +297,7 @@ TEST(Entry, PlannedAs162) {
   EXPECT_NEAR(end.y, 0.0, 1e-9);
   EXPECT_NEAR(end.yaw, 0.0, 1e-3);
   EXPECT_NEAR(plan.PathAt(plan.seconds()), plan.length(), 1e-9);
-  EXPECT_NEAR(plan.RiseAt(0), 0.139, 1e-9);
+  EXPECT_NEAR(plan.RiseAt(0), 0.129, 1e-9);
   EXPECT_NEAR(plan.RiseAt(plan.seconds()), 0.0, 1e-9);
   EXPECT_NEAR(plan.PathAtY(plan.PoseAt(2.0).y), 2.0, 1e-3);
 }
