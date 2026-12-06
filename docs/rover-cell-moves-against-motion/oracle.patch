@@ -1,0 +1,22 @@
+diff --git a/layout/layout_plan.cc b/layout/layout_plan.cc
+index fa76813..7ed50cb 100644
+--- a/layout/layout_plan.cc
++++ b/layout/layout_plan.cc
+@@ -997,6 +997,9 @@ Planner::Conflict Planner::Check(int a, const Block& b, double s, mjData* d) {
+     mj_kinematics(&scene_->model(), d);
+     const std::vector<MovingGeom>& set = ArmSet(a, tool, held);
+     // An early step (R10) against the tube on its way in.
++    static const char* oracle_env = std::getenv("PLAN_ORACLE");
++    static const bool oracle = oracle_env != nullptr, oracle_all = oracle && std::string(oracle_env) != "self";
++    if (oracle && kind == "move") continue;
+     const double u = (t - clock_.tube_start) / layout_.tube_in.time_s;
+     if (clock_.early && u >= 0.0 && u < 1.0) {
+       const double apart = f_.clearance_m + f_.plan_pad_m;
+@@ -1009,6 +1012,7 @@ Planner::Conflict Planner::Check(int a, const Block& b, double s, mjData* d) {
+     const Nearest nw = AgainstWays(*scene_, d, set, ways, t, f_.clearance_m + f_.plan_pad_m);
+     if (nw.distance < f_.clearance_m + f_.plan_pad_m) return Conflict{true, a, t, nw, false, true, mine, mine, -1, kind};
+     for (const Other& x : others) {
++      if (oracle_all && x.segment >= 0 && x.segment < static_cast<int>(rows_[x.arm].segments.size()) && t < state_[x.arm].free && rows_[x.arm].segments[x.segment].kind == "move") continue;
+       ++schedule_queries_;
+       const double apart = f_.clearance_m + f_.plan_pad_m;
+       const Nearest nn = scene_->LeastDistance(d, set, ArmObstacles(x.arm, x.tool, x.held), apart);
