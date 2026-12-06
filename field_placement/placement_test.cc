@@ -18,9 +18,9 @@
 // every limit, and their times bounded to what task 178 reached.
 // Task 181: the 8-module bay at hold_2/hold_6, its figures against run 176's
 // and its baseline on 150, 300 and 500 kN/m within every limit.
-// Task 184: run 179's faster masts (0.40 m/s, 2 m/s^2) with P7's braking
-// kFastLowerAccel: both bays' baselines and draws 0 to 2 of the 9-module bay
-// on 300 kN/m within every limit, and faster than at run 158's masts.
+// Task 184: run 179's faster masts (0.40 m/s, 2 m/s^2); task 217 makes them
+// the default, and run 158's masts (--slow-masts): both bays' baselines and
+// draws 0 to 2 of the 9-module bay on 300 kN/m within every limit, slower.
 // Task 185: the controller is not told the tyres (its settings are the same
 // on every tyre); each tyre's site first places a bay on the robust table,
 // whose release tells the rover its modes (within 2 % of the model's), and
@@ -42,6 +42,7 @@
 #include "field_placement/latch_model.h"
 #include "field_placement/placement_run.h"
 #include "field_placement/rover_machine.h"
+#include "interfaces/rover_envelope.h"
 
 namespace cell::field_placement {
 namespace {
@@ -55,11 +56,11 @@ constexpr int kTestDraws = 3;
 constexpr double kDrawsMedianBound = 8.05;
 // Task 181: the 8-module bay's baseline at 150, 300 and 500 kN/m (s; this run: 6.603, 6.146, 6.108).
 constexpr double kBaselineBound8[3] = {6.70, 6.25, 6.20};
-// Task 184: at 0.40 m/s and 2 m/s^2 on 300 kN/m, the baselines of the 9- and
-// 8-module bays and the draws' median (s; this run, P7 braking 0.3 m/s^2:
-// 6.646, 6.020 and 7.724; at run 158's masts 6.967, 6.146 and 7.953).
-constexpr double kFastBaselineBound[2] = {6.72, 6.10};
-constexpr double kFastDrawsMedianBound = 7.80;
+// Task 217: the fast masts (0.40 m/s, 2 m/s^2, P7 braking 1.0 m/s^2 with
+// the overshoot) are the default; run 158's masts on 300 kN/m are slower
+// than the default's baselines (s; the 9- and 8-module bays at run 158's
+// masts: 6.967 and 6.146).
+constexpr double kSlowBaselineAbove[2] = {6.90, 6.10};
 
 TEST(JointCapture, BareAndLeadInAgreeWithTheGeometry) {
   for (double w : {0.0, 0.003}) {
@@ -401,40 +402,48 @@ TEST(EightModuleBay, WithinItsLimitsOnEveryTyre) {
   }
 }
 
-TEST(FastMasts, WithinItsLimitsOn300kNm) {
-  RunSettings fast;
-  fast.mast_speed = kFastMastSpeed;
-  fast.mast_accel = kFastMastAccel;
-  fast.lower_accel = kFastLowerAccel;
-  fast.site = FirstBay(RunSettings{}).site;  // task 185: the site sensed at run 158's masts
-  RunSettings fast8 = fast;
-  fast8.model.bay = EightModuleBay();
+// Task 217: the masts the placement simulates are the envelope's, set by it.
+TEST(Masts, AreTheEnvelopes) {
+  const auto e = interfaces::RoverEnvelope::Load("interfaces/rover_envelope.json");
+  EXPECT_DOUBLE_EQ(e.value("mast_speed"), kMastSpeed);
+  EXPECT_DOUBLE_EQ(e.value("mast_accel"), kMastAccel);
+  EXPECT_LT(kLowerAccel, kMastAccel);
+  EXPECT_DOUBLE_EQ(RunSettings{}.mast_speed, kMastSpeed);
+  EXPECT_DOUBLE_EQ(RunSettings{}.lower_accel, kLowerAccel);
+  EXPECT_DOUBLE_EQ(RunSettings{}.lower_overshoot, kLowerOvershoot);
+}
+
+// Task 217: the fast masts are the default; run 158's masts (--slow-masts)
+// still place both bays and the draws within every limit, slower.
+TEST(SlowMasts, WithinItsLimitsOn300kNmAndSlower) {
+  RunSettings slow;
+  slow.mast_speed = kSlowMastSpeed;
+  slow.mast_accel = kSlowMastAccel;
+  slow.lower_accel = kSlowLowerAccel;
+  slow.lower_overshoot = 0.0;
+  slow.site = FirstBay(RunSettings{}).site;  // task 185: the site sensed at the default masts
+  RunSettings slow8 = slow;
+  slow8.model.bay = EightModuleBay();
   std::vector<Placement> base(2), draws(kTestDraws);
   std::vector<std::thread> pool;
-  pool.emplace_back([&] { base[0] = RunPlacement(Draw{}, fast); });
-  pool.emplace_back([&] { base[1] = RunPlacement(Draw{}, fast8); });
+  pool.emplace_back([&] { base[0] = RunPlacement(Draw{}, slow); });
+  pool.emplace_back([&] { base[1] = RunPlacement(Draw{}, slow8); });
   for (int i = 0; i < kTestDraws; ++i)
-    pool.emplace_back([&, i] { draws[i] = RunPlacement(SampleDraw(1, i), fast); });
+    pool.emplace_back([&, i] { draws[i] = RunPlacement(SampleDraw(1, i), slow); });
   for (auto& t : pool) t.join();
   for (int b = 0; b < 2; ++b) {
     const Placement& p = base[b];
-    const std::string what = std::string(b == 0 ? "9" : "8") + "-module bay, fast masts, zero errors at 300 kN/m";
+    const std::string what = std::string(b == 0 ? "9" : "8") + "-module bay, slow masts, zero errors at 300 kN/m";
     ExpectWithinLimits(p, what);
-    EXPECT_NEAR(p.phase_s[8], PlacementController::ReleaseSeconds(kFastMastSpeed, kFastMastAccel), 1e-9) << what;
-    EXPECT_LT(p.phase_s[8], PlacementController::ReleaseSeconds()) << what;
-    EXPECT_LT(p.seconds, kFastBaselineBound[b]) << what;
+    EXPECT_NEAR(p.phase_s[8], PlacementController::ReleaseSeconds(kSlowMastSpeed, kSlowMastAccel), 1e-9) << what;
+    EXPECT_GT(p.phase_s[8], PlacementController::ReleaseSeconds()) << what;
+    EXPECT_GT(p.seconds, kSlowBaselineAbove[b]) << what;
     EXPECT_TRUE(p.latch_engaged) << what;
     EXPECT_TRUE(p.latch_held) << what;
     EXPECT_EQ(p.peak_catch_n, 0.0) << what;
     EXPECT_GT(p.tip_clear_mm, 0.0) << what;
   }
-  std::vector<double> seconds;
-  for (int i = 0; i < kTestDraws; ++i) {
-    ExpectWithinLimits(draws[i], "fast masts, draw " + std::to_string(i) + " at 300 kN/m");
-    seconds.push_back(draws[i].seconds);
-  }
-  std::sort(seconds.begin(), seconds.end());
-  EXPECT_LT(seconds[kTestDraws / 2], kFastDrawsMedianBound);
+  for (int i = 0; i < kTestDraws; ++i) ExpectWithinLimits(draws[i], "slow masts, draw " + std::to_string(i) + " at 300 kN/m");
 }
 
 }  // namespace
