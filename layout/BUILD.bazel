@@ -367,6 +367,16 @@ genquery(
     ],
 )
 
+# Run 226: the checker's report as a file is checked apart from the planner too.
+genquery(
+    name = "check_report_file_test_reaches_plan",
+    expression = "somepath(//layout:check_report_file_test, //layout:layout_plan)",
+    scope = [
+        ":check_report_file_test",
+        ":layout_plan",
+    ],
+)
+
 genquery(
     name = "layout_critical_test_reaches_player",
     expression = "somepath(//layout:layout_critical_test, //layout:layout_player)",
@@ -381,6 +391,7 @@ cc_test(
     size = "small",
     srcs = ["layout_player_deps_test.cc"],
     data = [
+        ":check_report_file_test_reaches_plan",
         ":layout_critical_test_reaches_plan",
         ":layout_critical_test_reaches_player",
         ":physics_run_test_reaches_plan",
@@ -1096,33 +1107,31 @@ cc_test_of(
 # The committed plans of the two-rack cell, v11's, the balanced
 # layout's (v12) and the balanced layout's with its order of work (v13), a
 # bay built in stages (layout/layout_plan_stages.h): verified
-# in pieces, and tampered with between its stages; and the checker's
-# report as a file (layout/check_report_file_test.cc). The one-posture
+# in pieces, and tampered with between its stages. The one-posture
 # layouts' reports are read from CHECK_REPORT_FILES, made once above, not in
 # every shard: the slowest of four shards took 616.6 s here before (run 039,
 # R1, with scorecard_test beside it at three jobs, the timeout eternal's) and
 # 160.3 s after, the shard that computes v12's report once to compare it with
 # its file (about 295 s on CI at 1.84x), so the size is large again, 900 s.
 #   bazel test --config=opt //layout:plan_replay_staged_test
+# Run 226: the checker's report as a file (check_report_file_test.cc) moved to
+# check_report_file_test, apart from :layout_plan: its
+# ReadBackEqualsWhatTheCheckerComputes, which computes v1's report again (86 s
+# of this test's 170 s summed wall, about 190 of its 274 CPU-seconds), reran
+# here on every edit of layout_replay.cc or layout_plan.cc.
 # Run 177 and 225: the schedule's four pieces are verified on every push for
 # the layouts in play but v9, v9_two and v10 (task 223: rover_cell_v12 and its
 # m8; run 173: v6_two, whose second rover the verifier's rules between bays
-# read), and for the others in the weekly plan_replay_staged_weekly_test,
-# which also reads the weekly-only layouts' report files
-# (EveryOnePostureLayoutHasItsFile).
+# read), and for the others in the weekly plan_replay_staged_weekly_test.
 PLAN_REPLAY_STAGED_TEST = dict(
     size = "large",
-    srcs = [
-        "check_report_file_test.cc",
-        "plan_replay_staged_test.cc",
-    ],
+    srcs = ["plan_replay_staged_test.cc"],
     deps = [
         ":layout",
         ":layout_check",
         ":layout_model",
         ":layout_plan",
         "@googletest//:gtest_main",
-        "@nlohmann_json//:json",
     ],
 )
 
@@ -1143,8 +1152,7 @@ PLAN_REPLAY_STAGED_OF_WEEKLY_LAYOUTS = [
 ]
 
 PLAN_REPLAY_STAGED_WEEKLY = ":".join(
-    PLAN_REPLAY_STAGED_SCHEDULE_WEEKLY + PLAN_REPLAY_STAGED_OF_WEEKLY_LAYOUTS +
-    ["CheckReportFile.EveryOnePostureLayoutHasItsFile"],
+    PLAN_REPLAY_STAGED_SCHEDULE_WEEKLY + PLAN_REPLAY_STAGED_OF_WEEKLY_LAYOUTS,
 )
 
 cc_test_of(
@@ -1152,10 +1160,7 @@ cc_test_of(
     tags = TAKES_2_CPUS,
     args = ["--gtest_filter=-" + PLAN_REPLAY_STAGED_WEEKLY],
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + CHECK_REPORT_FILES,
-    env = LAYOUT_ENV | CHECK_REPORT_ENV | {
-        "PER_PUSH_CHECK_REPORTS": " ".join(PER_PUSH_ONE_POSTURE_LAYOUTS),
-        "PLAN_DIR": "rover_cell/plans",
-    },
+    env = LAYOUT_ENV | CHECK_REPORT_ENV | {"PLAN_DIR": "rover_cell/plans"},
     shard_count = 3,
     common = PLAN_REPLAY_STAGED_TEST,
 )
@@ -1168,6 +1173,53 @@ cc_test_of(
     env = LAYOUT_ENV | CHECK_REPORT_ENV | {"PLAN_DIR": "rover_cell/plans"},
     tags = WEEKLY_TAGS + TAKES_2_CPUS,
     common = PLAN_REPLAY_STAGED_TEST,
+)
+
+# The checker's report as a file (layout/check_report_file_test.cc): v1's
+# report as its check_report rule wrote it equals the one CheckLayout computes
+# here, a report of another version or layout is refused, and every layout in
+# play has its file on a push. Run 226: a test of its own on :layout_report and
+# not on :layout_plan (check_report_file_test_reaches_plan, read by
+# layout_player_deps_test), so it reruns when the checker or a report changes,
+# not on an edit of the planner or the verifier; it was compiled into
+# plan_replay_staged_test, where computing v1's report again was 86 s of
+# that test's 170 s summed wall after a layout_replay.cc edit.
+# Size large: about 90 s on two threads here, the timeout eternal's under load.
+#   bazel test --config=agent //layout:check_report_file_test
+CHECK_REPORT_FILE_TEST = dict(
+    size = "large",
+    srcs = ["check_report_file_test.cc"],
+    deps = [
+        ":layout",
+        ":layout_check",
+        ":layout_model",
+        ":layout_report",
+        "@googletest//:gtest_main",
+        "@nlohmann_json//:json",
+    ],
+)
+
+cc_test_of(
+    name = "check_report_file_test",
+    tags = TAKES_2_CPUS,
+    args = ["--gtest_filter=-CheckReportFile.EveryOnePostureLayoutHasItsFile"],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + CHECK_REPORT_FILES,
+    env = LAYOUT_ENV | CHECK_REPORT_ENV | {
+        "PER_PUSH_CHECK_REPORTS": " ".join(PER_PUSH_ONE_POSTURE_LAYOUTS),
+    },
+    common = CHECK_REPORT_FILE_TEST,
+)
+
+# Every one-posture layout has its report file, weekly-only ones included
+# (it was in plan_replay_staged_weekly_test's filter until run 226).
+#   bazel test --config=agent //layout:check_report_file_weekly_test
+cc_test_of(
+    name = "check_report_file_weekly_test",
+    args = ["--gtest_filter=CheckReportFile.EveryOnePostureLayoutHasItsFile"],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + ALL_CHECK_REPORT_FILES,
+    env = LAYOUT_ENV | CHECK_REPORT_ENV,
+    tags = WEEKLY_TAGS,
+    common = CHECK_REPORT_FILE_TEST,
 )
 
 # Bays planned back to back (layout/layout_bays.h, in //layout:layout_plan): the

@@ -28,7 +28,7 @@ load("//tools:py3_test.bzl", "py3_test")
 
 # The layouts with "one_posture_per_module", each with its check_report rule
 # (layout/BUILD.bazel). A layout with the field and no rule fails
-# CheckReportFile.EveryOnePostureLayoutHasItsFile (weekly).
+# CheckReportFile.EveryOnePostureLayoutHasItsFile (check_report_file_weekly_test).
 ONE_POSTURE_LAYOUTS = [
     "rover_cell_v1",
     "rover_cell_v2",

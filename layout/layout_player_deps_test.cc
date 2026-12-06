@@ -37,6 +37,14 @@ TEST(LayoutPlayerDeps, PhysicsRunTestDoesNotDependOnThePlanner) {
   EXPECT_TRUE(path.empty()) << "physics_run_test reaches //layout:layout_plan again:\n" << path;
 }
 
+// Run 226: the checker's report as a file is checked apart from the planner and
+// the verifier: a path to :layout_plan would rerun its 86 s on each replay edit.
+TEST(LayoutPlayerDeps, CheckReportFileTestDoesNotDependOnThePlanner) {
+  const std::string path = ReadFile("layout/check_report_file_test_reaches_plan");
+  EXPECT_TRUE(path.empty()) << "check_report_file_test reaches //layout:layout_plan again:\n"
+                            << path;
+}
+
 TEST(LayoutPlayerDeps, TheQueryFindsAPathThatExists) {
   const std::string path = ReadFile("layout/layout_critical_test_reaches_player");
   EXPECT_NE(path.find("//layout:layout_player"), std::string::npos) << path;
