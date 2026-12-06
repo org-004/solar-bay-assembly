@@ -214,8 +214,14 @@ std::string PlacementXml(const Draw& draw, const ModelSettings& settings) {
   // Task 181: the rover's centre (the masts' midpoint) over the bay's span
   // centre, SpanCentre() from its plain end.
   const double centre_y = kNeckLength + kArrivalGap + bay.SpanCentre();
-  const Vec3 rover_pos{draw.rover_x, centre_y + draw.rover_y, 0.0};
   const double grip_h = ArrivalGripHeight(draw, settings);
+  // Task 236: the stop counts the rover's pitch (its inclinometer's): a pitch
+  // p leans the grip, grip_h up, by grip_h sin p along the row (toward the
+  // placed neck when p > 0: up to 34 mm at 1.1 deg, which 162's gap budget,
+  // 0.16 m less the 0.10 m stop error, did not count); the rover stops that
+  // much farther back, so that the bay's end is where the stop error puts it.
+  const Vec3 rover_pos{draw.rover_x,
+                       centre_y + draw.rover_y + grip_h * std::sin(draw.pitch) * std::cos(draw.heading), 0.0};
   const double above = AboveTyres(bay);
   const double k_tyre = settings.tyre_stiffness, zeta = settings.tyre_zeta;
   const double half_track = rover.track / 2.0, half_base = rover.wheelbase / 2.0;
@@ -270,15 +276,15 @@ std::string PlacementXml(const Draw& draw, const ModelSettings& settings) {
              m_body, box_pitch, box_roll, box_yaw);
   if (settings.visual) xml += RoverBodyXml();
   // The masts' compliance at the cradles' height (158, 160), then the axes.
-  const double k_mast_x = 2 * kMastLateralK, k_mast_yaw = 2 * kMastLateralK * l * l;
+  const double k_mast_x = 2 * settings.mast_lateral_k, k_mast_yaw = 2 * settings.mast_lateral_k * l * l;
   xml += Fmt("<body name=\"mast\" pos=\"0 0 %.6f\">\n", grip_h);
   xml += Fmt("<joint name=\"mast_x\" type=\"slide\" axis=\"1 0 0\" stiffness=\"%.1f\" damping=\"%.1f\"/>\n"
              "<joint name=\"mast_y\" type=\"slide\" axis=\"0 1 0\" stiffness=\"%.1f\" damping=\"%.1f\"/>\n"
              "<joint name=\"mast_yaw\" type=\"hinge\" axis=\"0 0 1\" stiffness=\"%.1f\" damping=\"%.1f\"/>\n"
              "<inertial pos=\"0 0 0\" mass=\"%.1f\" diaginertia=\"1 1 1\"/>\n",
-             k_mast_x, 2 * kMastZeta * std::sqrt(k_mast_x * held), kMastAlongK,
+             k_mast_x, 2 * settings.mast_lateral_zeta * std::sqrt(k_mast_x * held), kMastAlongK,
              2 * kMastZeta * std::sqrt(kMastAlongK * held), k_mast_yaw,
-             2 * kMastZeta * std::sqrt(k_mast_yaw * bay_turn), kMastTopMass);
+             2 * settings.mast_lateral_zeta * std::sqrt(k_mast_yaw * bay_turn), kMastTopMass);
   const char* names[kAxes] = {"car_y", "car_x", "car_z", "car_yaw", "car_pitch", "car_roll"};
   const char* types[kAxes] = {"slide", "slide", "slide", "hinge", "hinge", "hinge"};
   const char* axes[kAxes] = {"0 1 0", "1 0 0", "0 0 1", "0 0 1", "1 0 0", "0 1 0"};
@@ -304,6 +310,8 @@ std::string PlacementXml(const Draw& draw, const ModelSettings& settings) {
          "<joint name=\"bay_pitch\" type=\"hinge\" axis=\"1 0 0\"/>\n"
          "<joint name=\"bay_roll\" type=\"hinge\" axis=\"0 1 0\"/>\n";
   xml += LinkInertial(bay, 0.0, 2.0 * l);
+  // Task 236: the entry's rate gyro at the grip (entry_sway.h), the masts' midpoint.
+  if (settings.entry_joints) xml += "<site name=\"grip_imu\" pos=\"0 0 0\" size=\"0.005\"/>\n";
   // The new bay's tube ends at its shoulder, its neck 0.1 m beyond.
   const double span_centre = bay.SpanCentre(), tube_end = bay_length - kNeckLength;
   xml += shown(tube_end, true, span_centre, span_centre - l, span_centre + l);
@@ -368,8 +376,8 @@ std::string PlacementXml(const Draw& draw, const ModelSettings& settings) {
   }
   xml += "</body>\n</worldbody>\n";
 
-  xml += "<equality>\n<weld name=\"clamp\" body1=\"car_roll\" body2=\"bay\" "
-         "solref=\"0.002 1\"/>\n"
+  xml += Fmt("<equality>\n<weld name=\"clamp\" body1=\"car_roll\" body2=\"bay\" "
+             "solref=\"%g 1\"/>\n", settings.clamp_solref) +
          "<joint name=\"roll_lock\" joint1=\"bay_roll\" active=\"false\"/>\n</equality>\n";
   xml += "<actuator>\n";
   for (int a = 0; a < kAxes; ++a) {
@@ -402,6 +410,8 @@ std::string PlacementXml(const Draw& draw, const ModelSettings& settings) {
          "<jointvel name=\"mast_y_v\" joint=\"mast_y\"/>\n"
          "<framelinacc name=\"car_acc\" objtype=\"site\" objname=\"car_site\"/>\n";
   for (int a = 0; a < kAxes; ++a) xml += Fmt("<actuatorfrc name=\"f%d\" actuator=\"a%d\"/>\n", a, a);
+  if (settings.entry_joints)
+    xml += "<gyro name=\"grip_gyro\" site=\"grip_imu\"/>\n<accelerometer name=\"grip_acc\" site=\"grip_imu\"/>\n";
   xml += "</sensor>\n</mujoco>\n";
   return xml;
 }

@@ -6,6 +6,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <deque>
 #include <string>
 #include <vector>
 
@@ -13,6 +14,7 @@
 #include "field_placement/joint_model.h"
 #include "field_placement/placement_math.h"
 #include "field_placement/placement_model.h"
+#include "field_placement/entry_sway.h"
 #include "field_placement/rover_machine.h"
 
 namespace cell::field_placement {
@@ -141,6 +143,30 @@ void Clearances(const mjData* d, const Ids& id, const BayFigures& bay, EntryRepo
   }
 }
 
+// Task 236, the report only: the bay's ends (plain end's face, far point)
+// over the last `window` control steps, and their largest half-range (mm).
+using Ends = std::array<double, 6>;
+void TruthWindow(const mjData* d, const Ids& id, int window, std::deque<Ends>* w) {
+  Ends e;
+  for (int c = 0; c < 3; ++c) e[c] = d->site_xpos[3 * id.end_face + c], e[3 + c] = d->site_xpos[3 * id.far_point + c];
+  w->push_back(e);
+  while (static_cast<int>(w->size()) > window) w->pop_front();
+}
+double HalfRange(const std::deque<Ends>& w, std::string* where) {
+  static const char* names[6] = {"plain end across", "plain end along", "plain end vertical",
+                                 "far point across", "far point along", "far point vertical"};
+  double half = 0;
+  for (int c = 0; c < 6; ++c) {
+    double lo = 1e9, hi = -1e9;
+    for (const Ends& v : w) lo = std::min(lo, v[c]), hi = std::max(hi, v[c]);
+    if (500 * (hi - lo) > half) {
+      half = 500 * (hi - lo);
+      if (where != nullptr) *where = names[c];
+    }
+  }
+  return half;
+}
+
 }  // namespace
 
 std::vector<double> SetEntryStart(const mjModel* m, mjData* d, const EntryPlan& plan) {
@@ -166,7 +192,7 @@ std::vector<double> SetEntryStart(const mjModel* m, mjData* d, const EntryPlan& 
 }
 
 EntryReport DriveEntry(const mjModel* m, mjData* d, const EntryPlan& plan, const BayFigures& bay, bool settle,
-                       const std::function<void()>& each_step) {
+                       const SwayDamperSettings& damping, std::uint32_t seed, const std::function<void()>& each_step) {
   EntryReport r;
   r.driven = true;
   r.planned_s = plan.seconds();
@@ -185,9 +211,25 @@ EntryReport DriveEntry(const mjModel* m, mjData* d, const EntryPlan& plan, const
   const double mass_y = ServoOf(0, bay).inertia / ServoOf(0, bay).kp, mass_z = ServoOf(2, bay).inertia / ServoOf(2, bay).kp;
   const int substeps = std::max(1, static_cast<int>(std::lround(kControlStep / m->opt.timestep)));
   const int check_every = static_cast<int>(std::lround(kClearanceStep / kControlStep));
+  // Task 236: the swivel damps the yaw sway from the grip's gyro (entry_sway.h).
+  const int gyro = m->sensor_adr[Id(m, mjOBJ_SENSOR, "grip_gyro")];
+  const int acc = m->sensor_adr[Id(m, mjOBJ_SENSOR, "grip_acc")];
+  auto Rates = [&](const mjData* dd) {
+    return std::array<double, 3>{dd->sensordata[gyro], dd->sensordata[gyro + 1], dd->sensordata[gyro + 2]};
+  };
+  auto Forces = [&](const mjData* dd) {
+    return std::array<double, 3>{dd->sensordata[acc], dd->sensordata[acc + 1], dd->sensordata[acc + 2]};
+  };
+  SwayDamper damper(damping, bay.length / 2 + std::abs(bay.CgOffset()), kControlStep, seed);
+  const int window = static_cast<int>(std::lround(1.0 / (damping.across_hz * kControlStep)));
+  std::deque<Ends> truth;  // the report's
   double* range = const_cast<mjModel*>(m)->actuator_forcerange;  // a0's, restored after the motion
   const double end = plan.seconds();
   for (long step = 0; d->time < end - 1e-9; ++step) {
+    {  // The planned heading rate where the drive is (its odometry), then the swivel's command.
+      const EntryPose at = plan.PoseAt(plan.PathAtY(d->qpos[q_y]));
+      d->ctrl[3] = damper.Step(Rates(d), Forces(d), at.dyaw * d->qvel[v_y] / at.dy);
+    }
     for (int k = 0; k < substeps; ++k) {
       // Every physics step (the drive's and the steering's own loops, ours):
       // a command held over the controller's 0.5 ms would lag the path by
@@ -207,7 +249,7 @@ EntryReport DriveEntry(const mjModel* m, mjData* d, const EntryPlan& plan, const
       // The masts: 162's lowering.
       const double z0 = plan.RiseAt(t), z_p = plan.RiseAt(t + h), z_m = plan.RiseAt(t - h);
       d->ctrl[2] = z0 + lead_z * (z_p - z_m) / (2 * h) + mass_z * (z_p - 2 * z0 + z_m) / (h * h);
-      d->ctrl[1] = d->ctrl[3] = d->ctrl[4] = d->ctrl[5] = 0;
+      d->ctrl[1] = d->ctrl[4] = d->ctrl[5] = 0;  // ctrl[3]: the swivel, above
       // The drive's 2.5 kN is its traction along the heading: a0 (along the
       // row) is let carry the share of the cornering force the steering's a6
       // (across the row) does not, at a6's force in this step (its servo's
@@ -217,7 +259,10 @@ EntryReport DriveEntry(const mjModel* m, mjData* d, const EntryPlan& plan, const
         const double f6 = m->actuator_gainprm[6 * mjNGAIN] * d->ctrl[6] +
                           m->actuator_biasprm[6 * mjNBIAS + 1] * d->qpos[q_x] +
                           m->actuator_biasprm[6 * mjNBIAS + 2] * d->qvel[v_x];
-        const double share = f6 * sn, limit = kDriveForce - 1e-3;  // 1 mN under it: rounding
+        // 1 N under it (task 236; 215 had 1 mN): the cap is set on the state the
+        // step starts from, and the swivel's damping moved the step's traction
+        // to 2,500.01 N in a fifth of the draws.
+        const double share = f6 * sn, limit = kDriveForce - 1.0;
         range[0] = (share - limit) / c;
         range[1] = (share + limit) / c;
       }
@@ -231,6 +276,7 @@ EntryReport DriveEntry(const mjModel* m, mjData* d, const EntryPlan& plan, const
       r.drive_n = std::max(r.drive_n, std::abs(f[0]));
     }
     if (step % check_every == 0) Clearances(d, id, bay, &r);
+    TruthWindow(d, id, window, &truth);
   }
   range[0] = -kDriveForce;
   range[1] = kDriveForce;
@@ -240,49 +286,50 @@ EntryReport DriveEntry(const mjModel* m, mjData* d, const EntryPlan& plan, const
   r.pose_yaw_deg = d->qpos[q_w] * 180 / 3.14159265358979323846;
   r.pose_z_mm = 1e3 * d->qpos[q_z];
   r.motion_s = d->time;
-  // The sway the motion leaves and its settle (162's entry ends when the
-  // residual is within kHandOverSway): every command held, the bay's ends'
-  // largest half-range over the last kSwayWindow, the state kept every
-  // control step; the hand-over is the start of the first window within
-  // kHandOverSway (the scene goes back to it), or kSettleMax after the
-  // motion when none is (or at once when settle is false).
-  const int sites[2] = {id.end_face, id.far_point};
-  const char* where[6] = {"plain end across", "plain end along", "plain end vertical",
-                          "far point across", "far point along", "far point vertical"};
-  const int window = static_cast<int>(std::lround(kSwayWindow / kControlStep));
-  const int state_size = mj_stateSize(m, mjSTATE_INTEGRATION);
-  std::vector<std::vector<double>> states(window + 1, std::vector<double>(state_size));
-  std::vector<std::array<double, 6>> ends(window + 1);
-  const long most = std::lround((kSwayWindow + (settle ? kSettleMax : 0.0)) / kControlStep);
-  bool found = false;
-  for (long k = 0; k <= most && !found; ++k) {
-    const int slot = static_cast<int>(k % (window + 1));
-    mj_getState(m, d, states[slot].data(), mjSTATE_INTEGRATION);
-    for (int e = 0; e < 2; ++e)
-      for (int c = 0; c < 3; ++c) ends[slot][3 * e + c] = d->site_xpos[3 * sites[e] + c];
-    if (k >= window) {
-      double half = 0;
+  {
+    const std::array<double, 5> parts = damper.SwayParts();
+    for (int i = 0; i < 4; ++i) r.motion_parts_mm[i] = 1e3 * parts[i];
+  }
+  // Task 236: after the motion the swivel keeps damping the sway and the
+  // entry hands over at the first control step whose sensed bound over the
+  // last window (entry_sway.h) is within its limits, or kSettleMax after
+  // the motion when none is, or at once when settle is false. Nothing of the
+  // scene's truth decides it. For the report only (never for the decision):
+  // the bay's ends' largest half-range over the window after the motion and
+  // over the window before the hand-over, as 215 measured it.
+  const long most = settle ? std::lround(kSettleMax / kControlStep) : 0;
+  for (long k = 0;; ++k) {
+    TruthWindow(d, id, window, &truth);
+    if (k == window) r.sway_mm = HalfRange(truth, &r.sway_where);
+    const bool met = damper.Within();  // the grip's inertial unit only (entry_sway.h)
+    if (!settle || met || k >= most) {
+      r.settled = met;
+      r.sensed_sway_mm = 1e3 * damper.SwayBound();
+      // The report's truth at the hand-over, as 215 measured it: the window
+      // after it with every command held, then the scene put back.
+      std::vector<double> state(mj_stateSize(m, mjSTATE_INTEGRATION));
+      mj_getState(m, d, state.data(), mjSTATE_INTEGRATION);
+      std::deque<Ends> after;
+      for (int j = 0; j <= window; ++j) {
+        TruthWindow(d, id, window + 1, &after);
+        for (int sub = 0; sub < substeps; ++sub) mj_step(m, d);
+      }
+      mj_setState(m, d, state.data(), mjSTATE_INTEGRATION);
+      mj_forward(m, d);
       std::string at;
-      for (int c = 0; c < 6; ++c) {
-        double lo = 1e9, hi = -1e9;
-        for (const auto& v : ends) lo = std::min(lo, v[c]), hi = std::max(hi, v[c]);
-        if (500 * (hi - lo) > half) half = 500 * (hi - lo), at = where[c];
-      }
-      if (k == window) r.sway_mm = half, r.sway_where = at;
-      if (half <= 1e3 * kHandOverSway || !settle || k == most) {
-        found = true;
-        r.settled = half <= 1e3 * kHandOverSway;
-        r.handover_sway_mm = half;
-        mj_setState(m, d, states[(k + 1) % (window + 1)].data(), mjSTATE_INTEGRATION);  // the window's start
-        mj_forward(m, d);
-        break;
-      }
+      r.handover_sway_mm = HalfRange(after, &at);
+      if (k < window) r.sway_mm = r.handover_sway_mm, r.sway_where = at;
+      break;
     }
+    d->ctrl[3] = damper.Step(Rates(d), Forces(d), 0.0);
     for (int sub = 0; sub < substeps; ++sub) {
       mj_step(m, d);
       each_step();
     }
+    if (k % check_every == 0) Clearances(d, id, bay, &r);
   }
+  Clearances(d, id, bay, &r);
+  r.swivel_deg = damper.swivel() * 180 / 3.14159265358979323846;
   r.seconds = d->time;
   r.settle_s = r.seconds - r.motion_s;
   return r;
@@ -290,25 +337,29 @@ EntryReport DriveEntry(const mjModel* m, mjData* d, const EntryPlan& plan, const
 
 std::string EntryText(const EntryReport& r, const char* in) {
   if (!r.driven) return std::string(in) + "entry: not driven (replayed)\n";
-  char text[1200];
+  char text[1600];
   std::snprintf(text, sizeof text,
                 "%sentry driven in the scene: %.3f s (plan %.3f s; 162's 5.60 s counted its settle to 1 mm), path %.3f m, "
                 "steer to %.1f deg at %.0f deg/s\n"
                 "%s  drive force (along the row) %.0f N of %.0f; traction along the heading %.0f N, cornering %.0f N\n"
-                "%s  motion %.3f s, then settle %.3f s to the hand-over (sway %s %.0f mm: %.2f mm); the motion left %.2f mm (%s)\n"
+                "%s  motion %.3f s, then settle %.3f s to the hand-over (sensed bound %s its limits: %.2f mm, swivel %+.3f deg); "
+                "truth (report only): %.2f mm the window after the hand-over, commands held; %.2f mm (%s) after the motion\n"
+                "%s  sensed at the end of the motion (mm): across + yaw %.2f, vertical + pitch %.2f, along %.2f, yaw %.2f\n"
                 "%s  at the end of the motion against the hand-over pose: wheels %+.1f mm across, %+.1f mm along, heading %+.3f deg; "
                 "carriage %+.1f mm\n"
                 "%s  C16 while driving (>= %.0f mm): piles %.1f mm (%s, t %.2f s), placed bay %.1f mm (%s, t %.2f s)\n",
                 in, r.seconds, r.planned_s, r.path_m, r.peak_steer_deg, Rover().steering_rate * 57.29577951308232, in,
                 r.drive_n, kDriveForce, r.traction_n, r.cornering_n, in, r.motion_s, r.settle_s,
-                r.settled ? "within" : "NOT within", 1e3 * kHandOverSway, r.handover_sway_mm, r.sway_mm, r.sway_where.c_str(), in,
+                r.settled ? "within" : "NOT within", r.sensed_sway_mm, r.swivel_deg, r.handover_sway_mm,
+                r.sway_mm, r.sway_where.c_str(), in, r.motion_parts_mm[0], r.motion_parts_mm[1], r.motion_parts_mm[2],
+                r.motion_parts_mm[3], in,
                 r.pose_x_mm, r.pose_y_mm, r.pose_yaw_deg, r.pose_z_mm, in, 1e3 * kC16, r.pile_mm,
                 r.pile_what.c_str(), r.pile_t, r.placed_mm, r.placed_what.c_str(), r.placed_t);
   return text;
 }
 
 std::string EntrySweepText(const std::vector<EntryReport>& draws) {
-  std::vector<double> sec, settle, sway, left;
+  std::vector<double> sec, settle, sway, left, sensed;
   double traction = 0, drive = 0, pile = 1e9, placed = 1e9;
   int pile_draw = 0, placed_draw = 0, unsettled = 0;
   std::string pile_what, placed_what;
@@ -319,6 +370,7 @@ std::string EntrySweepText(const std::vector<EntryReport>& draws) {
     settle.push_back(r.settle_s);
     sway.push_back(r.sway_mm);
     left.push_back(r.handover_sway_mm);
+    sensed.push_back(r.sensed_sway_mm);
     if (!r.settled) ++unsettled;
     traction = std::max(traction, r.traction_n);
     drive = std::max(drive, r.drive_n);
@@ -333,11 +385,11 @@ std::string EntrySweepText(const std::vector<EntryReport>& draws) {
   char text[1000];
   std::snprintf(text, sizeof text,
                 "entry driven (all draws): seconds median %.3f p95 %.3f max %.3f; settle median %.3f max %.3f s; sway the "
-                "motion left median %.2f max %.2f mm, at the hand-over max %.2f mm (%d not within %.0f mm)\n"
+                "motion left median %.2f max %.2f mm, at the hand-over max %.2f mm (truth); sensed bound max %.2f mm (%d not within its limits)\n"
                 "entry: drive force max %.0f N, traction along the heading max %.0f N (of %.0f); C16 (>= %.0f mm) least "
                 "to the piles %.1f mm (%s, draw %d), to the placed bay %.1f mm (%s, draw %d)\n",
                 q(sec, 0.5), q(sec, 0.95), q(sec, 1.0), q(settle, 0.5), q(settle, 1.0), q(sway, 0.5), q(sway, 1.0),
-                q(left, 1.0), unsettled, 1e3 * kHandOverSway, drive, traction, kDriveForce, 1e3 * kC16, pile,
+                q(left, 1.0), q(sensed, 1.0), unsettled, drive, traction, kDriveForce, 1e3 * kC16, pile,
                 pile_what.c_str(), pile_draw, placed, placed_what.c_str(), placed_draw);
   return text;
 }
