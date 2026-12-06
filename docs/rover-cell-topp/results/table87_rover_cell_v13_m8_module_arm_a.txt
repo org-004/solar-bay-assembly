@@ -1,0 +1,25 @@
+module_arm_a (kr210_r2700_2), bay 0, gate 0.87 of every motor's limit, datasheet speeds
+
+| step | held | from -> to | scale | plan peak | planned s | floor s | TOPP s | gain s | binds (share of TOPP time) |
+|---|---|---|---|---|---|---|---|---|---|
+| 18 | - | wait -> module_take 0 approach | 0.80 | 0.850 j1 | 2.889 | 0.999 | 2.226 | 0.663 | torque j2 (46%) |
+| 19 | module | module_take 0 retreat -> module_set 0 approach | 0.73 | 0.855 j1 | 6.090 | 1.991 | 3.522 | 2.569 | torque j1 (72%) |
+| 33 | - | module_set 0 retreat -> module_take 1 approach | 0.71 | 0.859 j1 | 5.868 | 1.723 | 3.673 | 2.195 | torque j1 (77%) |
+| 34 | module | module_take 1 retreat -> module_set 2 approach | 0.76 | 0.854 j6 | 5.714 | 1.885 | 3.590 | 2.124 | torque j6 (45%) |
+| 48 | - | module_set 2 retreat -> module_take 2 approach | 0.74 | 0.866 j1 | 5.302 | 1.724 | 3.668 | 1.634 | torque j1 (77%) |
+| 49 | module | module_take 2 retreat -> module_set 1 approach | 0.71 | 0.851 j1 | 4.399 | 1.669 | 2.995 | 1.405 | torque j1 (70%) |
+| 67 | - | module_set 1 retreat -> wait | 0.76 | 0.868 j1 | 2.559 | 1.006 | 1.796 | 0.763 | torque j1 (28%) |
+| 79 | - | wait -> module_take 3 approach | 0.89 | 0.870 j2 | 2.176 | 0.875 | 1.771 | 0.405 | torque j2 (59%) |
+| 80 | module | module_take 3 retreat -> module_set 3 approach | 0.75 | 0.863 j1 | 5.505 | 1.864 | 3.596 | 1.909 | torque j1 (58%) |
+| 93 | - | module_set 3 retreat -> module_take 4 approach | 0.73 | 0.864 j1 | 7.047 | 1.600 | 4.204 | 2.843 | torque j1 (95%) |
+| 94 | module | module_take 4 retreat -> module_set 5 approach | 0.79 | 0.852 j1 | 6.839 | 1.951 | 4.822 | 2.017 | torque j1 (64%) |
+| 107 | - | module_set 5 retreat -> module_take 5 approach | 0.71 | 0.859 j1 | 6.097 | 1.680 | 3.625 | 2.473 | torque j1 (74%) |
+| 108 | module | module_take 5 retreat -> module_set 4 approach | 0.70 | 0.849 j1 | 6.860 | 1.647 | 4.393 | 2.467 | torque j1 (78%) |
+| 125 | - | module_set 4 retreat -> wait | 0.88 | 0.859 j2 | 1.707 | 1.006 | 1.394 | 0.312 | speed j4 (43%) |
+| 131 | - | wait -> module_take 6 approach | 0.80 | 0.863 j2 | 2.702 | 0.843 | 1.778 | 0.923 | torque j2 (68%) |
+| 132 | module | module_take 6 retreat -> module_set 6 approach | 0.70 | 0.855 j1 | 6.238 | 1.978 | 4.117 | 2.122 | torque j1 (82%) |
+| 143 | - | module_set 6 retreat -> module_take 7 approach | 0.69 | 0.851 j1 | 5.070 | 1.511 | 3.543 | 1.527 | torque j1 (100%) |
+| 144 | module | module_take 7 retreat -> module_set 7 approach | 0.75 | 0.855 j1 | 5.759 | 1.670 | 3.743 | 2.015 | torque j1 (87%) |
+| 165 | - | module_set 7 retreat -> wait | 0.86 | 0.863 j1 | 1.706 | 1.006 | 1.382 | 0.324 | speed j4 (46%) |
+
+sum over 19 moves: planned 90.53 s (96.23 with settle), joint-speed floor 28.63 s, time-optimal 59.84 s, gain 30.69 s (33.9%); time-optimal / floor 2.09

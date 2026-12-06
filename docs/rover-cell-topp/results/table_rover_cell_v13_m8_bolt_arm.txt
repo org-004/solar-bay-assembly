@@ -1,0 +1,18 @@
+bolt_arm (kr10_r1100_2), bay 0, gate 0.93 of every motor's limit, datasheet speeds
+
+| step | held | from -> to | scale | plan peak | planned s | floor s | TOPP s | gain s | binds (share of TOPP time) |
+|---|---|---|---|---|---|---|---|---|---|
+| 13 | - | wait -> strap_bolt 0 approach | 1.00 | 0.439 j3 | 4.059 | 3.209 | 3.252 | 0.807 | speed track (97%) |
+| 14 | - | strap_bolt 0 retreat -> strap_bolt 1 approach | 1.00 | 0.437 j3 | 1.616 | 0.763 | 0.805 | 0.811 | speed track (90%) |
+| 15 | - | strap_bolt 1 retreat -> strap_bolt 2 approach | 1.00 | 0.445 j3 | 2.342 | 0.763 | 0.812 | 1.530 | speed track (87%) |
+| 16 | - | strap_bolt 2 retreat -> strap_bolt 3 approach | 1.00 | 0.437 j3 | 1.616 | 0.763 | 0.805 | 0.811 | speed track (90%) |
+| 17 | - | strap_bolt 3 retreat -> strap_bolt 4 approach | 1.00 | 0.437 j3 | 1.616 | 0.763 | 0.805 | 0.811 | speed track (90%) |
+| 66 | - | strap_bolt 4 retreat -> wait | 1.00 | 0.834 j2 | 0.797 | 0.383 | 0.628 | 0.169 | torque j2 (77%) |
+| 76 | - | wait -> strap_bolt 5 approach | 1.00 | 0.477 j2 | 2.534 | 1.684 | 1.759 | 0.775 | speed track (92%) |
+| 77 | - | strap_bolt 5 retreat -> strap_bolt 6 approach | 1.00 | 0.474 j2 | 1.726 | 0.763 | 0.836 | 0.890 | speed track (83%) |
+| 78 | - | strap_bolt 6 retreat -> strap_bolt 7 approach | 1.00 | 0.457 j2 | 1.616 | 0.763 | 0.836 | 0.780 | speed track (83%) |
+| 124 | - | strap_bolt 7 retreat -> wait | 1.00 | 0.754 j3 | 0.998 | 0.409 | 0.694 | 0.304 | torque j3 (42%) |
+| 130 | - | wait -> strap_bolt 8 approach | 1.00 | 0.493 j2 | 1.771 | 0.921 | 1.026 | 0.745 | speed track (80%) |
+| 164 | - | strap_bolt 8 retreat -> wait | 1.00 | 0.493 j2 | 1.771 | 0.921 | 1.027 | 0.744 | speed track (80%) |
+
+sum over 12 moves: planned 22.46 s (26.06 with settle), joint-speed floor 12.10 s, time-optimal 13.28 s, gain 9.18 s (40.9%); time-optimal / floor 1.10
