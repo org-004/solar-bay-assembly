@@ -11,6 +11,8 @@
 
 #include <mujoco/mujoco.h>
 
+#include "field_placement/entry_drive.h"
+#include "field_placement/entry_path.h"
 #include "field_placement/joint_model.h"
 #include "field_placement/placement_math.h"
 #include "core/mj_handles.h"
@@ -78,11 +80,12 @@ Mat3 BodyRot(const mjData* d, int body) {
 
 // Settles the scene before the arrival with the servos at their arrival
 // command and the damping raised.
-void PreRoll(const mjModel* cm, mjData* d, double seconds = kPreRoll) {
+// Task 215: at `ctrl` when given (the entry's start), else at zero.
+void PreRoll(const mjModel* cm, mjData* d, double seconds = kPreRoll, const std::vector<double>* ctrl = nullptr) {
   mjModel* m = const_cast<mjModel*>(cm);
   std::vector<double> damping(m->dof_damping, m->dof_damping + m->nv);
   for (int i = 0; i < m->nv; ++i) m->dof_damping[i] = 20 * damping[i] + 50;
-  for (int i = 0; i < m->nu; ++i) d->ctrl[i] = 0;
+  for (int i = 0; i < m->nu; ++i) d->ctrl[i] = ctrl != nullptr ? (*ctrl)[i] : 0;
   const int steps = static_cast<int>(seconds / m->opt.timestep);
   for (int i = 0; i < steps; ++i) mj_step(m, d);
   std::copy(damping.begin(), damping.end(), m->dof_damping);
@@ -305,7 +308,10 @@ ControlSettings ControllerSettings(const Draw& draw, const RunSettings& settings
 
 Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
   Placement out;
-  ModelPtr model = Compile(PlacementXml(draw, settings.model));
+  // Task 215: the scene with the entry's joints when the entry is driven.
+  ModelSettings scene = settings.model;
+  scene.entry_joints = settings.drive_entry;
+  ModelPtr model = Compile(PlacementXml(draw, scene));
   if (!model) {
     out.gate = "model";
     return out;
@@ -313,12 +319,20 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
   const mjModel* m = model.get();
   DataPtr data = MakeData(*m);
   mjData* d = data.get();
-  PreRoll(m, d);
+  // Task 215: settled at the entry's start (stopped in the aisle, bay
+  // raised) when it is driven, else at the hand-over pose.
+  const EntryPlan entry_plan(DesignEntryFigures());
+  if (settings.drive_entry) {
+    const std::vector<double> start = SetEntryStart(m, d, entry_plan);
+    PreRoll(m, d, kPreRoll, &start);
+  } else {
+    PreRoll(m, d);
+  }
   // Task 146: the entry's residual sway at the hand-over: the overhangs swing
   // across together (the bay's first bending, 6.40 Hz) at entry_sway at
   // their ends, from their roots' yaw hinges.
   const BayFigures& bay = settings.model.bay;
-  if (settings.entry_sway > 0) {
+  if (settings.entry_sway > 0 && !settings.drive_entry) {
     // Task 181: each overhang its own length, both ends at entry_sway.
     d->qvel[m->jnt_dofadr[Id(m, mjOBJ_JOINT, "near0_w")]] = 2 * kPi * 6.40 * settings.entry_sway / bay.NearOverhang();
     d->qvel[m->jnt_dofadr[Id(m, mjOBJ_JOINT, "far0_w")]] = -(2 * kPi * 6.40 * settings.entry_sway / bay.FarOverhang());
@@ -379,7 +393,7 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
   double lo_bay[2] = {1e9, 1e9}, hi_bay[2] = {-1e9, -1e9}, lo_roll = 1e9, hi_roll = -1e9;
   double lo_pitch = 1e9, hi_pitch = -1e9;
   const int j_pitch = Id(m, mjOBJ_JOINT, "tyre_pitch");
-  const double joint_height = SitePos(d, s_end).z;
+  double joint_height = SitePos(d, s_end).z;
   bool released_unloaded = true;
   double trace_axial = 0;  // the last net axial joint force, for the trace
   JointState at_fastening;
@@ -439,6 +453,42 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
       std::fputs(PlacementXml(draw, shown).c_str(), xml);
       std::fclose(xml);
     }
+  }
+
+  // Truth: forces and strokes per cradle axis (task 215: in the entry too,
+  // stage 0, but for the drive's travel, which counts from the hand-over).
+  auto truth = [&](int stage, bool travel) {
+    const double* f = d->actuator_force;
+    const double* q = d->qpos;
+    const double l = HoldHalfSpan();
+    const double force[6] = {(f[1] + f[3] / l) / 2, (f[1] - f[3] / l) / 2,
+                             (f[2] - f[4] / l) / 2, (f[2] + f[4] / l) / 2, f[0], f[5]};
+    const double qx = q[q_axis[1]], qz = q[q_axis[2]], qa = q[q_axis[3]], qb = q[q_axis[4]];
+    // Task 146: the side-shifts from their centres, the masts' cradles as
+    // heights over the ground (the cradle's top, the tube's axis less its
+    // radius, on the rover's frame), the drive's travel, the roll.
+    const double stroke[6] = {qx + l * std::cos(qb) * std::sin(qa),
+                              qx - l * std::cos(qb) * std::sin(qa),
+                              grip_height + qz - l * std::sin(qb) - kTubeRadius,
+                              grip_height + qz + l * std::sin(qb) - kTubeRadius, q[q_axis[0]],
+                              q[q_axis[5]]};
+    out.cradle_low[0] = std::min(out.cradle_low[0], stroke[2]);
+    out.cradle_low[1] = std::min(out.cradle_low[1], stroke[3]);
+    out.swivel = std::max(out.swivel, std::abs(qa));
+    for (int k = 0; k < 6; ++k) {
+      if (std::abs(force[k]) > out.peak_force[k]) {
+        out.peak_force[k] = std::abs(force[k]);
+        out.peak_stage[k] = stage;
+      }
+      if (k != 4 || travel) out.stroke[k] = std::max(out.stroke[k], std::abs(stroke[k]));
+    }
+  };
+  // Task 215: the entry, driven from the aisle to the hand-over; the
+  // placement's clock starts there (t = 0) with whatever the entry left.
+  if (settings.drive_entry) {
+    out.entry = DriveEntry(m, d, entry_plan, bay, settings.entry_settle, [&] { truth(0, false); });
+    d->time = 0;
+    joint_height = SitePos(d, s_end).z;
   }
 
   for (long step = 0;; ++step) {
@@ -578,32 +628,7 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
     mj_step(m, d);
 
     // Truth: forces and strokes per cradle axis.
-    if (t_release < 0) {
-      const double* f = d->actuator_force;
-      const double* q = d->qpos;
-      const double l = HoldHalfSpan();
-      const double force[6] = {(f[1] + f[3] / l) / 2, (f[1] - f[3] / l) / 2,
-                               (f[2] - f[4] / l) / 2, (f[2] + f[4] / l) / 2, f[0], f[5]};
-      const double qx = q[q_axis[1]], qz = q[q_axis[2]], qa = q[q_axis[3]], qb = q[q_axis[4]];
-      // Task 146: the side-shifts from their centres, the masts' cradles as
-      // heights over the ground (the cradle's top, the tube's axis less its
-      // radius, on the rover's frame), the drive's travel, the roll.
-      const double stroke[6] = {qx + l * std::cos(qb) * std::sin(qa),
-                                qx - l * std::cos(qb) * std::sin(qa),
-                                grip_height + qz - l * std::sin(qb) - kTubeRadius,
-                                grip_height + qz + l * std::sin(qb) - kTubeRadius, q[q_axis[0]],
-                                q[q_axis[5]]};
-      out.cradle_low[0] = std::min(out.cradle_low[0], stroke[2]);
-      out.cradle_low[1] = std::min(out.cradle_low[1], stroke[3]);
-      out.swivel = std::max(out.swivel, std::abs(qa));
-      for (int k = 0; k < 6; ++k) {
-        if (std::abs(force[k]) > out.peak_force[k]) {
-          out.peak_force[k] = std::abs(force[k]);
-          out.peak_stage[k] = controller.stage();
-        }
-        out.stroke[k] = std::max(out.stroke[k], std::abs(stroke[k]));
-      }
-    }
+    if (t_release < 0) truth(controller.stage(), true);
     // Truth: the joint's contacts (and the latch's force, run 119).
     double net_axial = t_release < 0 ? latch_axial : 0.0;
     for (int c = 0; c < d->ncon; ++c) {

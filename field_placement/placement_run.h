@@ -60,6 +60,7 @@
 #include <cstdint>
 #include <string>
 
+#include "field_placement/entry_drive.h"
 #include "field_placement/latch_model.h"
 #include "field_placement/placement_control.h"
 #include "field_placement/placement_model.h"
@@ -106,15 +107,26 @@ ShaperModes SiteShaperModes(const SiteSense& site, const BayFigures& bay = NineM
 // Task 146: the entry, run 161's path at 90 deg/s with the lowering
 // overlapped (run 162's entry162.py at STEER_RATE 90, R2; der): from the
 // rover stopped in the aisle beside the bay's position, bay raised, to the
-// hand-over pose where the scene starts, its settle to 1 mm included. The
-// entry is replayed (its time and its end state), not driven in the scene.
+// hand-over pose, its settle to 1 mm included. Task 215: the entry is driven
+// in the scene (RunSettings::drive_entry, entry_drive.h); this replayed
+// figure is only the old comparison that placement_sweep prints beside the
+// simulated one, labelled as replayed, with RunSettings::drive_entry false.
 inline constexpr double kEntrySeconds = 5.60;
-// The residual sway the entry leaves at the hand-over (161's R_ACC, 1 mm at
-// the bay; der 162: set by the bay's 6.40 Hz bending), imposed at t = 0.
+// The residual sway the replayed entry leaves at the hand-over (161's R_ACC,
+// 1 mm at the bay; der 162: set by the bay's 6.40 Hz bending), imposed at
+// t = 0 when the entry is not driven.
 inline constexpr double kEntrySway = 0.001;
 
 struct RunSettings {
   ModelSettings model;
+  // Task 215: the entry driven in the scene before the placement (from the
+  // aisle, bay raised; entry_drive.h); false: the scene starts at the
+  // hand-over pose with kEntrySway imposed (the replayed comparison).
+  bool drive_entry = true;
+  // Task 215: the driven entry waits for its sway to settle to 1 mm before
+  // the hand-over (162's entry did); false: the placement starts as the
+  // motion ends.
+  bool entry_settle = true;
   bool shaped = true;
   bool stabilised = false;  // the inclinometer in every phase (run 108's R5)
   double entry_speed = 0.03, cruise_speed = 0.15, seat_speed = 0.002;  // P6 (ours; task 146: 30, 150, 2 mm/s)
@@ -210,7 +222,12 @@ struct Placement {
   std::array<double, kPhases> phase_s{};
   // R7 (task 146): the floor per phase in run 123's form (see Floor in placement_run.cc).
   std::array<double, kPhases> floor_s{};
-  double seconds = 0;           // arrival to release
+  double seconds = 0;           // hand-over to release
+  // Task 215: the entry as driven (entry.driven false: replayed).
+  EntryReport entry;
+  // Seconds per bay placed, arrival (stopped in the aisle) to release: the
+  // entry as driven, or kEntrySeconds when it was not.
+  double PlacedSeconds() const { return seconds + (entry.driven ? entry.seconds : kEntrySeconds); }
   double face_gap_mm = 0;      // nearest rim point to the shoulder, worse of P8 and after
   double hole_spread_mm = 0;   // the rim's gap 90 deg from the contact, at P8
   double joint_tilt_deg = 0;   // the bays' axes at the joint, at P8

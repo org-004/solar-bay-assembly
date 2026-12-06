@@ -250,8 +250,12 @@ std::string PlacementXml(const Draw& draw, const ModelSettings& settings) {
       {"tyre_pitch", "hinge", "1 0 0", 4 * k_tyre * half_base * half_base, i_pitch}};
   xml += Fmt("<body name=\"drive\" pos=\"%.6f %.6f 0\" quat=\"%s\">\n", rover_pos.x, rover_pos.y,
              QuatText(rover_rot).c_str());
-  xml += Fmt("<joint name=\"car_y\" type=\"slide\" axis=\"0 1 0\"/>\n"
-             "<inertial pos=\"0 0 0.3\" mass=\"%.1f\" diaginertia=\"10 10 10\"/>\n"
+  // Task 215: the entry's joints about the drive (applied in order: across,
+  // along, then the turn about the moved centre).
+  if (settings.entry_joints) xml += "<joint name=\"entry_x\" type=\"slide\" axis=\"1 0 0\"/>\n";
+  xml += "<joint name=\"car_y\" type=\"slide\" axis=\"0 1 0\"/>\n";
+  if (settings.entry_joints) xml += "<joint name=\"entry_yaw\" type=\"hinge\" axis=\"0 0 1\"/>\n";
+  xml += Fmt("<inertial pos=\"0 0 0.3\" mass=\"%.1f\" diaginertia=\"10 10 10\"/>\n"
              "<body name=\"rover\">\n",
              kWheelMass);
   if (settings.visual) xml += RoverWheelsXml();
@@ -373,6 +377,15 @@ std::string PlacementXml(const Draw& draw, const ModelSettings& settings) {
     xml += Fmt("<general name=\"a%d\" joint=\"%s\" gainprm=\"%.1f\" biastype=\"affine\" "
                "biasprm=\"0 %.1f %.1f\" forcerange=\"%.1f %.1f\"/>\n",
                a, names[a], s.kp, -s.kp, -s.kv, -s.force_limit, s.force_limit);
+  }
+  if (settings.entry_joints) {
+    // Task 215: a6 across, a7 yaw (the drive's inertia about its centre is 10 kg m^2).
+    xml += Fmt("<general name=\"a6\" joint=\"entry_x\" gainprm=\"%.1f\" biastype=\"affine\" "
+               "biasprm=\"0 %.1f %.1f\"/>\n"
+               "<general name=\"a7\" joint=\"entry_yaw\" gainprm=\"%.1f\" biastype=\"affine\" "
+               "biasprm=\"0 %.1f %.1f\"/>\n",
+               kEntryWheelK, -kEntryWheelK, -2 * std::sqrt(kEntryWheelK * kWheelMass), kEntryWheelK,
+               -kEntryWheelK, -2 * std::sqrt(kEntryWheelK * 10.0));
   }
   xml += "</actuator>\n<sensor>\n"
          "<framepos name=\"neck_pos\" objtype=\"site\" objname=\"neck_tip\" reftype=\"site\" "
