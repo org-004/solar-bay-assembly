@@ -135,7 +135,9 @@ const Committed& TheCommitted(const std::string& name) {
 #define NEED_LAYOUT_OF(name)                   \
   const Committed& c = TheCommitted(name);     \
   if (!c.error.empty()) FAIL() << c.error;
-#define NEED_LAYOUT() NEED_LAYOUT_OF(StagedNames()[0])
+// The cases on a made-up bay read the chosen version's layout (rover_cell_v13,
+// whose report a push makes), run 246; they read rover_cell_v1's before.
+#define NEED_LAYOUT() NEED_LAYOUT_OF("rover_cell_v13")
 
 // And the committed plan, skipped while there is none.
 #define NEED_COMMITTED_OF(name) \

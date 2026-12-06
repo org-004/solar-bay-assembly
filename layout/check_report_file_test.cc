@@ -35,6 +35,9 @@ namespace {
 // The first one-posture layout of the rover cell (v26), whose report is
 // computed here once more.
 constexpr char kSmallest[] = "rover_cell_v1";
+// The chosen version's layout, whose report a push makes (run 246: the
+// per-push cases read it, the smallest layout's report is weekly).
+constexpr char kChosen[] = "rover_cell_v13";
 
 std::string LayoutDir() {
   const char* dir = std::getenv("LAYOUT_DIR");
@@ -209,15 +212,15 @@ TEST(CheckReportFile, ATextRoundTripKeepsEveryNumberAndTheNonFiniteOnes) {
 }
 
 TEST(CheckReportFile, AReportOfAnotherVersionOrLayoutIsRefused) {
-  const std::string sha = Sha256OfFile(PathOf(kSmallest));
-  const std::string text = ReadText(ReportDir() + "/" + kSmallest + ".json");
+  const std::string sha = Sha256OfFile(PathOf(kChosen));
+  const std::string text = ReadText(ReportDir() + "/" + kChosen + ".json");
   ASSERT_FALSE(text.empty());
   std::string why;
-  ASSERT_TRUE(CheckReportFromJson(text, kSmallest, sha, &why).has_value()) << why;
+  ASSERT_TRUE(CheckReportFromJson(text, kChosen, sha, &why).has_value()) << why;
   // The layout file changed since the report was made.
   const std::string other(64, '0');
   why.clear();
-  EXPECT_FALSE(CheckReportFromJson(text, kSmallest, other, &why).has_value());
+  EXPECT_FALSE(CheckReportFromJson(text, kChosen, other, &why).has_value());
   EXPECT_NE(why.find("another version"), std::string::npos) << why;
   // The file claims another version than the layout as it is.
   std::string tampered = text;
@@ -225,7 +228,7 @@ TEST(CheckReportFile, AReportOfAnotherVersionOrLayoutIsRefused) {
   ASSERT_NE(at, std::string::npos);
   tampered.replace(at, sha.size(), other);
   why.clear();
-  EXPECT_FALSE(CheckReportFromJson(tampered, kSmallest, sha, &why).has_value());
+  EXPECT_FALSE(CheckReportFromJson(tampered, kChosen, sha, &why).has_value());
   EXPECT_NE(why.find("another version"), std::string::npos) << why;
   // Another layout's report under this name.
   why.clear();
@@ -233,7 +236,7 @@ TEST(CheckReportFile, AReportOfAnotherVersionOrLayoutIsRefused) {
   EXPECT_NE(why.find("not rover_cell_v2"), std::string::npos) << why;
   // What the tests call refuses it too, and a layout whose file changed gets
   // no report, not a stale one.
-  const std::optional<Layout> layout = LoadLayout(PathOf(kSmallest), &why);
+  const std::optional<Layout> layout = LoadLayout(PathOf(kChosen), &why);
   ASSERT_TRUE(layout.has_value()) << why;
   why.clear();
   EXPECT_FALSE(
@@ -268,13 +271,13 @@ TEST(CheckReportFile, EveryOnePostureLayoutHasItsFile) {
   EXPECT_GE(one_posture, 3);
 }
 
-// Run 225: PER_PUSH_CHECK_REPORTS names, space-separated, the layouts whose
-// reports a push makes (bazel/check_reports.bzl, PER_PUSH_ONE_POSTURE_LAYOUTS).
-// Every one-posture layout of a version in play (status "chosen" or
-// "candidate" in rover_cell/versions.json, its bay of 8 included) is among
-// them, so a version put in play is checked on every push. A layout named
-// there whose versions are all superseded is printed: take it out of the
-// list, and its cases into the weekly filters, to save a push its report.
+// Runs 225 and 246: PER_PUSH_CHECK_REPORTS names, space-separated, the layouts
+// whose reports a push makes (bazel/check_reports.bzl,
+// PER_PUSH_ONE_POSTURE_LAYOUTS). Every one-posture layout of the chosen
+// version (status "chosen" in rover_cell/versions.json, its bay of 8 included)
+// is among them, so the chosen version is checked on every push, and nothing
+// else is: a candidate's report is made in the weekly run, so a candidate
+// added to versions.json costs a push nothing.
 TEST(CheckReportFile, EveryInPlayLayoutIsPerPush) {
   const char* env = std::getenv("PER_PUSH_CHECK_REPORTS");
   ASSERT_NE(env, nullptr) << "PER_PUSH_CHECK_REPORTS is not set";
@@ -302,7 +305,7 @@ TEST(CheckReportFile, EveryInPlayLayoutIsPerPush) {
     if (v.contains("m8") && v["m8"].is_object() && v["m8"].contains("layout")) {
       names.push_back(stem(v["m8"]["layout"].at("path").get<std::string>()));
     }
-    if (status != "chosen" && status != "candidate") continue;
+    if (status != "chosen") continue;
     for (const std::string& name : names) {
       in_play.push_back(name);
       std::string why;
@@ -317,9 +320,10 @@ TEST(CheckReportFile, EveryInPlayLayoutIsPerPush) {
   }
   EXPECT_GT(checked, 0);
   for (const std::string& name : per_push) {
-    if (std::find(in_play.begin(), in_play.end(), name) == in_play.end()) {
-      std::printf("%s is made on every push but no version in play has it\n", name.c_str());
-    }
+    EXPECT_NE(std::find(in_play.begin(), in_play.end(), name), in_play.end())
+        << name << " is made on every push but is not the chosen version's: take it out of "
+        << "PER_PUSH_ONE_POSTURE_LAYOUTS in bazel/check_reports.bzl, and its cases into "
+        << "the weekly filters";
   }
 }
 
