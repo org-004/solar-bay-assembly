@@ -32,15 +32,29 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # Installs Bazelisk, which reads .bazelversion, and keeps Bazel's
-      # caches between runs so MuJoCo is compiled once, not on every push.
-      # The disk cache also holds test results, so a test none of whose
-      # inputs changed is not run again.
+      # Installs Bazelisk, which reads .bazelversion, and keeps its download
+      # and the repository cache between runs.
       - uses: bazel-contrib/setup-bazel@0.19.2
         with:
           bazelisk-cache: true
-          disk-cache: ${{ github.workflow }}-arm64
           repository-cache: true
+          bazelrc: build --disk_cache=/home/runner/.cache/bazel-disk
+
+      # Bazel's disk cache holds compiled objects and test results, so MuJoCo
+      # is compiled once and a test none of whose inputs changed is not run
+      # again. It is saved under a key of its own after every run and the
+      # newest is restored, so each push starts from the one before it.
+      # (setup-bazel keyed it on the BUILD files' hash: an exact hit saved
+      # nothing, and the tidy job saved first under the same key, so the
+      # tests' results were never kept and a push touching one package
+      # reran 39 of 57 tests, 23 minutes on f97d86f.)
+      - uses: actions/cache/restore@v6
+        with:
+          path: /home/runner/.cache/bazel-disk
+          key: bazel-disk-arm64-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            bazel-disk-arm64-
+            setup-bazel-1-linux-arm64-disk-CI-arm64-
 
       # Optimized: the tests that run whole cycles take many times longer
       # unoptimized.
@@ -48,6 +62,14 @@ jobs:
         env:
           RERUN: ${{ inputs.rerun_tests && '--nocache_test_results' || '' }}
         run: bazel test --config=opt $RERUN //...
+
+      # Kept even when a test fails: Bazel does not cache a failed result,
+      # and what did pass need not run again on the fix.
+      - uses: actions/cache/save@v6
+        if: ${{ !cancelled() }}
+        with:
+          path: /home/runner/.cache/bazel-disk
+          key: bazel-disk-arm64-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Links of the READMEs
         if: ${{ !cancelled() }}
@@ -71,13 +93,23 @@ jobs:
         with:
           fetch-depth: 0
 
-      # The same caches as the tests: the compile database and the generated
-      # headers come from Bazel.
+      # The same caches as the tests, read and never written: the compile
+      # database and the generated headers come from Bazel, and the check
+      # job alone saves the disk cache.
       - uses: bazel-contrib/setup-bazel@0.19.2
         with:
           bazelisk-cache: true
-          disk-cache: ${{ github.workflow }}-arm64
           repository-cache: true
+          cache-save: false
+          bazelrc: build --disk_cache=/home/runner/.cache/bazel-disk
+
+      - uses: actions/cache/restore@v6
+        with:
+          path: /home/runner/.cache/bazel-disk
+          key: bazel-disk-arm64-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            bazel-disk-arm64-
+            setup-bazel-1-linux-arm64-disk-CI-arm64-
 
       - name: Install clang-tidy 18
         run: command -v clang-tidy-18 || { sudo apt-get update -q && sudo apt-get install -y -q clang-tidy-18; }
