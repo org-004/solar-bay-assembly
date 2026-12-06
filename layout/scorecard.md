@@ -268,7 +268,7 @@ A layout passes when all four hold (five with `margins.work_clearance_m`).
 | `least_clearance_m` | the least distance over the plan's schedule, from `VerifyPlan`; with `work_clearance_m`, of the pairs outside working zones, its pair, step and instant in the basis | at least the layout's `margins.clearance_m` |
 | `least_work_clearance_m` | only with `work_clearance_m` (C16, run 149): the least distance of the pairs inside working zones (a tool and its held part at a still workpiece and the parts directly beside it, on the approach leg, at work and on the retreat leg; `layout/layout_parts.h`, `Margins`), its pair, step and instant in the basis | at least the layout's `margins.work_clearance_m` |
 | `mass_in_transit_kg` | the measure of the same name | at most 13,608 kg (30,000 lb, the owner's limit for one container) |
-| `motor_torque_ratio` | task 199: the worst demand of torque over a motor's limit, by inverse dynamics over every gated arm (every arm since task 220), joint (1 to 6 and the track) and segment of the committed plan's bays; the basis names the arm with the least margin to its limit, its joint, step, bay and segment, any arm not gated, and the limits' measure | at most the arm's model's limit (task 220): KR 210 0.92, KR 20 0.87, KR 10 0.86 |
+| `motor_torque_ratio` | task 199: the worst demand of torque over a motor's limit, by inverse dynamics over every gated arm (every arm since task 220), joint (1 to 6 and the track) and segment of the committed plan's bays; the basis names the arm with the least margin to its limit, its joint, step, bay and segment, any arm not gated, and the limits' measure | at most the arm's model's limit (task 220; since task 227 on KUKA's motors): KR 210 0.88, KR 20 0.90, KR 10 0.93 |
 
 ### The motor torque gate (task 199)
 
@@ -317,6 +317,14 @@ card's `torque` block holds each arm's worst ratio with its joint, step, bay and
   least margin pin_arm_a j2 against 0.87 (pin_arm_b 0.8594; the bolt arm 0.8414 against 0.86;
   module_arm_a 0.9000 against 0.92); its twin at 0.8598. The mix rose 50.46 -> 52.05 s a module: v39's
   figure was not achievable within the motors, and v40 is its correction.
+- **KUKA's motors (task 227, 2026-12-06).** The models' armature and torque limits are KUKA's
+  own (reflected inertia and gear torque from KR C4 controller backups, tasks 229 and 231; the
+  lower of effort and gear torque), servo gains scaled with each joint's inertia. Measured again
+  as task 228 did (`docs/rover-cell-v41/`): KR 210 **0.88** (+0.1184, module_arm_a j4), KR 20
+  **0.90** (+0.0912, pin_arm_b j2), KR 10 **0.93** (+0.0655, bolt_arm j1). v40 fails on the new
+  motors (its KR 210 moves ask up to 1.30 by inverse dynamics); v40 re-timed one hundredth under
+  each limit is the correction (mix 52.05 -> 51.41 s a module), and v41 `rover_cell_v13` (with
+  runs 216, 218 and 221's levers) passes at 0.8900, pin_arm_b j2 against 0.90, twin 0.8900.
 
 ## The rule of the part count
 

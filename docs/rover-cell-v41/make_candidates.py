@@ -11,7 +11,9 @@ KR210, KR20, KR10: each model's move_torque_limit (one hundredth under its gate 
         lists and stage membership; timing is v40c's.
   ms47  221's r47+o6 alone (rails 4 and 7 a stage early, stage 3 sets 6, 7, 8).
   c     run 216's third KR 20 pin arm pin_arm_c on platform b's deck
-        (docs/rover-cell-pin-geometry/winner.json, t17: its hole rows at 9 and at 8).
+        (docs/rover-cell-pin-geometry/winner.json, t17's hole rows at 9; the twin is make_m8.py's
+        of the 9-module layout; --t17 gives the twin t17's own rows at 8 instead, as the screen
+        and the finalists' first plans at 8 had them, which the registry refuses).
   pt16  path_tries 16 (run 218, docs/rover-cell-v39-time/make_pt16.py).
 Writes OUT_DIR/rover_cell_v12c[_<levers>].json and its _m8 twin (make_m8.py, or 221's twin rule
 under ms). Files go to OUT_DIR. --as NAME names the one SPEC's pair NAME and NAME_m8 with a
@@ -71,7 +73,7 @@ def third_pin_arm(lay, at8):
     note(lay, "Run 216's third KR 20 pin arm pin_arm_c on platform b's deck (winner.json, t17).")
 
 
-def make(spec, limits, as_name=None):
+def make(spec, limits, as_name=None, winner_rows_at_8=False):
     levers = [] if spec == "base" else spec.split("+")
     base9, base8 = load(BASE), load(BASE + "_m8")
     if "ms" in levers or "ms47" in levers:
@@ -100,6 +102,11 @@ def make(spec, limits, as_name=None):
                           "KUKA's data, each arm timed under its re-measured limit%s (task 227)" % (
                               as_name.split("_v")[-1], ", 8 modules" if at8 else "",
                               "".join(", with " + LEVER_TEXT[x] for x in levers)))
+    if "c" in levers and not winner_rows_at_8:
+        # One cell at both types (tools/evolution/bay_types.py): the twin is make_m8.py's output
+        # of the 9-module layout, so pin_arm_c keeps its 9-module holes less the bay's last, not
+        # run 216's t17 rows at 8 (which the registry refuses as another cell).
+        twin = make_m8.make_m8(lay)  # its title is make_m8.py's, as the registry checks
     return lay, twin
 
 
@@ -108,6 +115,8 @@ def main(argv):
         sys.stderr.write(__doc__)
         return 2
     as_name = None
+    t17 = "--t17" in argv
+    argv = [x for x in argv if x != "--t17"]
     if "--as" in argv:
         i = argv.index("--as")
         as_name = argv[i + 1]
@@ -117,7 +126,7 @@ def main(argv):
               "kr10_r1100_2": float(argv[4])}
     os.makedirs(out, exist_ok=True)
     for spec in argv[5:]:
-        for d in make(spec, limits, as_name):
+        for d in make(spec, limits, as_name, t17):
             with open(os.path.join(out, d["name"] + ".json"), "w") as f:
                 json.dump(d, f, indent=2)
                 f.write("\n")

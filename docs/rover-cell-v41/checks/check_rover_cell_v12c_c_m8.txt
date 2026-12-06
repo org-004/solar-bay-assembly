@@ -1,0 +1,24 @@
+check,rows,passed,failed,worst
+transport,32,32,0,rack b mass 3274.0000 kg
+hold,27,27,0,stage 1: grip bay_hold_2 0.3000 m
+load,6,6,0,bolt_arm nutrunner 3.0000 kg
+reach,182,182,0,wait track pin_arm_a 0.0000 m
+clearance,269,269,0,stage 1: pins_take 0 0.0500 m
+ways,11,11,0,stage 1 to 2 0.1538 m
+time,28,28,0,bay 395.9905 s
+allowed,8,8,0,module arm module_arm_a 210.0000 kg
+port,52,52,0,frame tubes_in on the outline 0.0000 m
+approach,340,340,0,stage 1: pins_take 0 approach 0.0500 m
+gap,8,8,0,gap 1816 mm 0.0500 m
+rover,20,20,0,payload 365.2504 kg
+# bay time 396.0 s; pass
+# margins: clearance 0.050 m, joint margin 5.0 deg
+# posture module_arm: largest change 2.17 s between stage 2: rail_set 6 and stage 2: wait; 3 changes above 2.0 s
+# posture pin_arm_a: largest change 0.84 s between stage 1: pins_take 0 and stage 1: locate 0/0; 0 changes above 2.0 s
+# posture pin_arm_b: largest change 1.59 s between stage 1: wait and stage 1: pins_take 1; 0 changes above 2.0 s
+# posture bolt_arm: largest change 0.44 s between stage 1: wait and stage 1: strap_bolt 0; 0 changes above 2.0 s
+# posture module_arm_a: largest change 1.07 s between stage 1: module_take 0 and stage 1: module_set 0; 0 changes above 2.0 s
+# posture pin_arm_c: largest change 0.89 s between stage 2: wait and stage 2: swage 4/3; 0 changes above 2.0 s
+# stage 1: tube moved +0.000 m along Y; rails 0-3; modules 0-2; grips bay_hold_2, bay_hold_6; 155.2 s
+# stage 2: tube moved -3.432 m along Y; rails 4-6; modules 3-5; grips bay_hold_2, bay_hold_6; 130.9 s
+# stage 3: tube moved -5.720 m along Y; rails 7-8; modules 6-7; grips bay_hold_2, bay_hold_6; 94.6 s

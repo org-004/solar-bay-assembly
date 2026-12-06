@@ -20,20 +20,20 @@ Two programs work here:
 
 ### The rover cell: two 20 ft platforms and a rover in the lane
 
-Seconds a module over the owner's mix: three bays back to back of 8 modules and three of 9, all the seconds over all 51 modules, (cycle time at 8 + cycle time at 9) / 17. One layout builds both: `rover_cell_v12` and its 8-module twin `rover_cell_v12_m8`.
+Seconds a module over the owner's mix: three bays back to back of 8 modules and three of 9, all the seconds over all 51 modules, (cycle time at 8 + cycle time at 9) / 17. One layout builds both: `rover_cell_v13` and its 8-module twin `rover_cell_v13_m8`.
 
 | Version | Seconds a module, mix | Bay of 8 modules | Bay of 9 modules | Worse type | Lower bound, mix |
 |---|---|---|---|---|---|
-| v40 | **52.05 s** (planned) | 52.07 s | 52.04 s | 8 modules, 52.07 s | 24.24 s |
+| v41 | **46.57 s** (planned) | 47.14 s | 46.06 s | 8 modules, 47.14 s | 19.64 s |
 
-![v40  2026-12-05  Correction of v39: the pin and bolt arms timed within their torque; cycle 468.32 s per bay (planned), 5 arms](docs/evolution/v40.gif)
+![v41  2026-12-06  The motors from KUKA's data, and runs 216, 218 and 221's levers on the corrected v40; cycle 414.51 s per bay (planned), 6 arms](docs/evolution/v41.gif)
 
-The recording shows a bay of 9 modules (`rover_cell_v12`).
+The recording shows a bay of 9 modules (`rover_cell_v13`).
 
 | Version | Cycle time | One bay | Failures per bay | Arms | Part count | Placement error | Mass in transit | Gates |
 |---|---|---|---|---|---|---|---|---|
-| v40, 9 modules | 468.32 s per bay (planned) | 472.75 s | 0.382 | 5 | 26 | none | 6260.0 kg | all 5 pass |
-| v40, 8 modules | 416.55 s per bay (planned) | 422.90 s | 0.342 | 5 | 26 | none | 6260.0 kg | all 5 pass |
+| v41, 9 modules | 414.51 s per bay (planned) | 418.53 s | 0.384 | 6 | 33 | none | 6693.0 kg | all 5 pass |
+| v41, 8 modules | 377.11 s per bay (planned) | 384.75 s | 0.343 | 6 | 33 | none | 6693.0 kg | all 5 pass |
 
 [The rover cell: two 20 ft platforms and a rover in the lane: progress and versions](rover_cell/progress.md)
 

@@ -6,38 +6,35 @@ Program 1 since 2026-12-02 (layouts on base rover_lane, run 093): two 20 ft plat
 
 ## Where it stands
 
-The chosen version is v40, "Correction of v39: the pin and bolt arms timed within their torque".
+The chosen version is v41, "The motors from KUKA's data, and runs 216, 218 and 221's levers on the corrected v40".
 
 | Rank | Measure | Value | Unit | Better | How known | Basis |
 |---|---|---|---|---|---|---|
-| P0 | cycle_s | 468.32 | s per bay | lower | planned | the committed plan's 3 bays back to back: (end of bay 2's bay_out - start of bay 0's tube_in) / 3; kinematic, on assumed speeds and process times |
-| not ranked | one_bay_s | 472.75 | s | - | planned | bay 0 of the committed plan alone, from the start of its tube_in to the end of its bay_out |
-| not ranked | interval_s | 466.14 | s | - | planned | from the end of bay 1's bay_out to the end of bay 2's |
-| P0 | failures_per_bay | 0.382 | - | lower | modelled | count of operations by kind x rates of scores/rates.json; 100% of it on rates of basis ours |
-| P0 | physics_share | 0.804 | - | higher | measured | physics/rover_cell_v12.json: steps 172 (bolt_arm 13 of 13, module_arm 23 of 23, module_arm_a 21 of 21, pin_arm_a 61 of 62, pin_arm_b 54 of 54) of modules 0, 2, 1, 3, 5, 4, 7, 6, 8 (9 of the record's 9 takes of one bay) and rails 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 (10 of the record's 10 rail sets) carried out in physics, 380.297773 s of one bay's 472.747338 s counted |
-| P1 | part_count | 26 | - | lower | counted | pieces of equipment by the rule of layout/scorecard.md |
-| P1 | arms | 5 | arms | lower | counted | arms of the layout |
-| P1 | driven_axes | 43 | - | lower | counted | arm joints, tracks, driven tools and grips by the rule of layout/scorecard.md |
+| P0 | cycle_s | 414.51 | s per bay | lower | planned | the committed plan's 3 bays back to back: (end of bay 2's bay_out - start of bay 0's tube_in) / 3; kinematic, on assumed speeds and process times |
+| not ranked | one_bay_s | 418.53 | s | - | planned | bay 0 of the committed plan alone, from the start of its tube_in to the end of its bay_out |
+| not ranked | interval_s | 410.62 | s | - | planned | from the end of bay 1's bay_out to the end of bay 2's |
+| P0 | failures_per_bay | 0.384 | - | lower | modelled | count of operations by kind x rates of scores/rates.json; 100% of it on rates of basis ours |
+| P0 | physics_share | 0.804 | - | higher | measured | physics/rover_cell_v13.json: steps 176 (bolt_arm 13 of 13, module_arm 23 of 23, module_arm_a 21 of 21, pin_arm_a 59 of 60, pin_arm_b 49 of 49, pin_arm_c 11 of 11) of modules 0, 2, 1, 3, 5, 4, 6, 7, 8 (9 of the record's 9 takes of one bay) and rails 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 (10 of the record's 10 rail sets) carried out in physics, 336.328814 s of one bay's 418.527349 s counted |
+| P1 | part_count | 33 | - | lower | counted | pieces of equipment by the rule of layout/scorecard.md |
+| P1 | arms | 6 | arms | lower | counted | arms of the layout |
+| P1 | driven_axes | 51 | - | lower | counted | arm joints, tracks, driven tools and grips by the rule of layout/scorecard.md |
 | P1 | placement_mm | none | mm | lower | none | nothing is held or sensed in this cell; the stand-in cell's figure is another cell's |
-| P2 | mass_in_transit_kg | 6260.0 | kg | lower | counted | the transport row's parts less infed parts (owner's definition) |
+| P2 | mass_in_transit_kg | 6693.0 | kg | lower | counted | the transport row's parts less infed parts (owner's definition) |
 | P2 | input_tolerance | none | mm | higher | none | nothing is sensed in this cell, so no error of the infed parts is measured or corrected |
 | P2 | plan_s | none | s | lower | none | the committed plan does not hold the time plan_layout took |
-| P0 | s_per_module | 52.05 | s per module | lower | planned | three bays of 8 modules and three of 9 back to back, all the seconds over all 51 modules: (cycle_s at 8 + cycle_s at 9) / 17; cycle_s at 9 (rover_cell_v12) 468.32 s, at 8 (rover_cell_v12_m8) 416.55 s |
-| mix | s_per_module_m9 | 52.04 | s per module | lower | planned | cycle_s at 9 / 9, rover_cell_v12 |
-| mix | s_per_module_m8 | 52.07 | s per module | lower | planned | cycle_s at 8 / 8, rover_cell_v12_m8's committed plan |
-| mix | s_per_module_worse | 52.07 | s per module | lower | planned | the larger of the two types' seconds a module: 8 modules |
-| mix | s_per_module_bound | 24.24 | s per module | lower | counted | (bound at 8 + bound at 9) / 17, each cycle_bound's bound_s of rover_cell/bound/<layout>.json: 196.70 and 215.36 s |
-| mix | changeover_s_9to8 | -0.43 | s | lower | planned | the interval (tube_in to the next tube_in) of the first bay of 8 after one of 9 less the mean interval of the bays of 8 after one of 8 in rover_cell_v12_mix (bays 9,9,9,8,8,8,9): 413.05 - 413.48 s |
-| mix | changeover_s_8to9 | -0.98 | s | lower | planned | the interval (tube_in to the next tube_in) of the first bay of 9 after one of 8 less the mean interval of the bays of 9 after one of 9 in rover_cell_v12_mix (bays 9,9,9,8,8,8,9): 465.12 - 466.10 s |
-| mix | s_per_module_six | 51.86 | s per module | lower | planned | three bays of 9 then three of 8 in one run, bay 0's tube_in to bay 5's bay_out end over 51 modules in rover_cell_v12_mix (bays 9,9,9,8,8,8,9): 2644.97 s |
+| P0 | s_per_module | 46.57 | s per module | lower | planned | three bays of 8 modules and three of 9 back to back, all the seconds over all 51 modules: (cycle_s at 8 + cycle_s at 9) / 17; cycle_s at 9 (rover_cell_v13) 414.51 s, at 8 (rover_cell_v13_m8) 377.11 s |
+| mix | s_per_module_m9 | 46.06 | s per module | lower | planned | cycle_s at 9 / 9, rover_cell_v13 |
+| mix | s_per_module_m8 | 47.14 | s per module | lower | planned | cycle_s at 8 / 8, rover_cell_v13_m8's committed plan |
+| mix | s_per_module_worse | 47.14 | s per module | lower | planned | the larger of the two types' seconds a module: 8 modules |
+| mix | s_per_module_bound | 19.64 | s per module | lower | counted | (bound at 8 + bound at 9) / 17, each cycle_bound's bound_s of rover_cell/bound/<layout>.json: 162.28 and 171.66 s |
 
 | Gate | Figure | Limit | Result |
 |---|---|---|---|
 | check_rows_failed | 0 rows | <= 0 rows | pass |
 | least_clearance_m | 0.05 m | >= 0.05 m | pass |
 | least_work_clearance_m | 0.0187 m | >= 0.015 m | pass |
-| mass_in_transit_kg | 6260.0 kg | <= 13608.0 kg | pass |
-| motor_torque_ratio | 0.9 1 | <= 0.92 1 | pass |
+| mass_in_transit_kg | 6693.0 kg | <= 13608.0 kg | pass |
+| motor_torque_ratio | 0.89 1 | <= 0.9 1 | pass |
 
 The measures and gates are defined in [the scorecard](../layout/scorecard.md).
 
@@ -60,6 +57,7 @@ The measures and gates are defined in [the scorecard](../layout/scorecard.md).
 | v38 | 2026-12-05 | rover_cell_v8 with each KR 210 move as fast as its torque allows (candidate) | 470.81 s per bay | 479.76 s | 5 | 26 | 6260.0 kg | planned |
 | v39 | 2026-12-05 | v35 with each KR 210 move timed from its own torque | 451.72 s per bay | 462.62 s | 5 | 26 | 6260.0 kg | planned |
 | v40 | 2026-12-05 | Correction of v39: the pin and bolt arms timed within their torque | 468.32 s per bay | 472.75 s | 5 | 26 | 6260.0 kg | planned |
+| v41 | 2026-12-06 | The motors from KUKA's data, and runs 216, 218 and 221's levers on the corrected v40 | 414.51 s per bay | 418.53 s | 6 | 33 | 6693.0 kg | planned |
 
 The cycle time of a version with a plan is the average bay of three bays planned back to back, (end of bay 2's bay out − start of bay 0's tube in) / 3; "One bay" is its bay 0 alone, from tube in to bay out. A version without a plan has the time of one bay, marked so ([the scorecard](../layout/scorecard.md)).
 
@@ -67,11 +65,72 @@ The cycle time of a version with a plan is the average bay of three bays planned
 
 A filled circle is a cycle time that is planned, a square one that is measured, a hollow circle one that is modelled; a lighter marker is a candidate that was not chosen. A value marked "1 bay" is one bay's; the others are the average of three bays back to back.
 
+## v41 The motors from KUKA's data, and runs 216, 218 and 221's levers on the corrected v40
+
+![v41  2026-12-06  The motors from KUKA's data, and runs 216, 218 and 221's levers on the corrected v40; cycle 414.51 s per bay (planned), 6 arms](../docs/evolution/v41.gif)
+
+2026-12-06, chosen, commit the commit that added v41: `git log --format=%h -S '"id": "v41"' -- rover_cell/versions.json | tail -1`
+
+**What changed.** rover_cell_v12 (v40) on the motors from KUKA's own data (models/*.xml, task 227: reflected inertia and gear torque from KR C4 controller backups, tasks 229 and 231; servo gains scaled with each joint's inertia), every arm timed one hundredth under its re-measured gate limit (move_torque_limit KR 210 0.87, KR 20 0.89, KR 10 0.92), with run 221's module side (rails 4 and 7 a stage early, stage 3 sets 6, 7, 8, the rail rack beyond platform b's -Y end, module_arm_a's pallet beside platform a), run 216's third KR 20 pin arm pin_arm_c on platform b's deck, and path_tries 16 (run 218); docs/rover-cell-v41/make_candidates.py ms+c+pt16 --as rover_cell_v13.
+
+**Why.** First a correction: v40 was timed on our own armature and the URDF's efforts; on KUKA's data (KR 210 armature 1.3-3.7x the inertia at the zero pose, the small arms' 2-3x lower armature, four limits lowered) v40 re-timed (v40c) plans at 455.38 / 418.51 s (seed 2 453.13 / 414.86), mix 52.05 -> 51.41 s a module (seed 2 51.49 -> 51.06). Then the levers on it, screened on bay 0 and planned in full at both types: 414.51 s at 9, 377.11 s at 8, mix 46.57 (seed 2 414.75 / 377.86, 46.62): -4.84 / -4.43 s a module against v40c. Every gate passes at both types on the new motors (torque 0.8900 against 0.90, pin_arm_b j2).
+
+| Rank | Measure | Value | Unit | Better | How known | Basis |
+|---|---|---|---|---|---|---|
+| P0 | cycle_s | 414.51 | s per bay | lower | planned | the committed plan's 3 bays back to back: (end of bay 2's bay_out - start of bay 0's tube_in) / 3; kinematic, on assumed speeds and process times |
+| not ranked | one_bay_s | 418.53 | s | - | planned | bay 0 of the committed plan alone, from the start of its tube_in to the end of its bay_out |
+| not ranked | interval_s | 410.62 | s | - | planned | from the end of bay 1's bay_out to the end of bay 2's |
+| P0 | failures_per_bay | 0.384 | - | lower | modelled | count of operations by kind x rates of scores/rates.json; 100% of it on rates of basis ours |
+| P0 | physics_share | 0.804 | - | higher | measured | physics/rover_cell_v13.json: steps 176 (bolt_arm 13 of 13, module_arm 23 of 23, module_arm_a 21 of 21, pin_arm_a 59 of 60, pin_arm_b 49 of 49, pin_arm_c 11 of 11) of modules 0, 2, 1, 3, 5, 4, 6, 7, 8 (9 of the record's 9 takes of one bay) and rails 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 (10 of the record's 10 rail sets) carried out in physics, 336.328814 s of one bay's 418.527349 s counted |
+| P1 | part_count | 33 | - | lower | counted | pieces of equipment by the rule of layout/scorecard.md |
+| P1 | arms | 6 | arms | lower | counted | arms of the layout |
+| P1 | driven_axes | 51 | - | lower | counted | arm joints, tracks, driven tools and grips by the rule of layout/scorecard.md |
+| P1 | placement_mm | none | mm | lower | none | nothing is held or sensed in this cell; the stand-in cell's figure is another cell's |
+| P2 | mass_in_transit_kg | 6693.0 | kg | lower | counted | the transport row's parts less infed parts (owner's definition) |
+| P2 | input_tolerance | none | mm | higher | none | nothing is sensed in this cell, so no error of the infed parts is measured or corrected |
+| P2 | plan_s | none | s | lower | none | the committed plan does not hold the time plan_layout took |
+| P0 | s_per_module | 46.57 | s per module | lower | planned | three bays of 8 modules and three of 9 back to back, all the seconds over all 51 modules: (cycle_s at 8 + cycle_s at 9) / 17; cycle_s at 9 (rover_cell_v13) 414.51 s, at 8 (rover_cell_v13_m8) 377.11 s |
+| mix | s_per_module_m9 | 46.06 | s per module | lower | planned | cycle_s at 9 / 9, rover_cell_v13 |
+| mix | s_per_module_m8 | 47.14 | s per module | lower | planned | cycle_s at 8 / 8, rover_cell_v13_m8's committed plan |
+| mix | s_per_module_worse | 47.14 | s per module | lower | planned | the larger of the two types' seconds a module: 8 modules |
+| mix | s_per_module_bound | 19.64 | s per module | lower | counted | (bound at 8 + bound at 9) / 17, each cycle_bound's bound_s of rover_cell/bound/<layout>.json: 162.28 and 171.66 s |
+
+| Gate | Figure | Limit | Result |
+|---|---|---|---|
+| check_rows_failed | 0 rows | <= 0 rows | pass |
+| least_clearance_m | 0.05 m | >= 0.05 m | pass |
+| least_work_clearance_m | 0.0187 m | >= 0.015 m | pass |
+| mass_in_transit_kg | 6693.0 kg | <= 13608.0 kg | pass |
+| motor_torque_ratio | 0.89 1 | <= 0.9 1 | pass |
+
+The measures and gates are defined in [the scorecard](../layout/scorecard.md).
+
+**Against v40.**
+
+Each figure as the two versions' own sources report it; the conditions of a run may differ between them (see each figure's source).
+
+| Measure | Before (v40) | Now (v41) | Difference |
+|---|---|---|---|
+| arms | 5 arms | 6 arms | +1 arms |
+| cycle_s | 468.32 s per bay | 414.51 s per bay | -53.81 s per bay |
+| driven_axes | 43 | 51 | +8 |
+| failures_per_bay | 0.382 | 0.384 | +0.0014 |
+| input_tolerance | none | none | not comparable: not known |
+| interval_s | 466.14 s | 410.62 s | -55.52 s |
+| mass_in_transit_kg | 6260.0 kg | 6693.0 kg | +433.0 kg |
+| one_bay_s | 472.75 s | 418.53 s | -54.22 s |
+| part_count | 26 | 33 | +7 |
+| physics_share | 0.804 | 0.804 | -0.000841 |
+| placement_mm | none | none | not comparable: not known |
+| plan_s | none | none | not comparable: not known |
+
+**Files.** [layout](../rover_cell/layouts/rover_cell_v13.json), [plan](../rover_cell/plans/rover_cell_v13.json), [scorecard](../rover_cell/scores/rover_cell_v13.json)
+
 ## v40 Correction of v39: the pin and bolt arms timed within their torque
 
 ![v40  2026-12-05  Correction of v39: the pin and bolt arms timed within their torque; cycle 468.32 s per bay (planned), 5 arms](../docs/evolution/v40.gif)
 
-2026-12-05, chosen, commit the commit that added v40: `git log --format=%h -S '"id": "v40"' -- rover_cell/versions.json | tail -1`
+2026-12-05, superseded, commit the commit that added v40: `git log --format=%h -S '"id": "v40"' -- rover_cell/versions.json | tail -1`
 
 **What changed.** rover_cell_v11 (v39) with move_torque_limit 0.86 on the KR 20 pin arms (pin_arm_a, pin_arm_b) and 0.85 on the KR 10 bolt arm (docs/rover-cell-r1/make_small_torque.py): each of their moves and legs at the largest speed scale at which inverse dynamics ask at most that fraction of every motor, one hundredth under task 220's gate (0.87, 0.86); the KR 210s keep 0.90. Its 8-module twin rover_cell_v12_m8 (make_m8.py). Nothing else changed.
 
@@ -106,7 +165,7 @@ A filled circle is a cycle time that is planned, a square one that is measured, 
 | least_clearance_m | 0.05 m | >= 0.05 m | pass |
 | least_work_clearance_m | 0.0187 m | >= 0.015 m | pass |
 | mass_in_transit_kg | 6260.0 kg | <= 13608.0 kg | pass |
-| motor_torque_ratio | 0.9 1 | <= 0.92 1 | pass |
+| motor_torque_ratio | 1.2956 1 | <= 0.88 1 | FAIL |
 
 The measures and gates are defined in [the scorecard](../layout/scorecard.md).
 
@@ -170,7 +229,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | least_clearance_m | 0.05 m | >= 0.05 m | pass |
 | least_work_clearance_m | 0.0187 m | >= 0.015 m | pass |
 | mass_in_transit_kg | 6260.0 kg | <= 13608.0 kg | pass |
-| motor_torque_ratio | 1.4499 1 | <= 0.89 1 | FAIL |
+| motor_torque_ratio | 1.3668 1 | <= 0.9 1 | FAIL |
 
 The measures and gates are defined in [the scorecard](../layout/scorecard.md).
 
@@ -234,7 +293,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | least_clearance_m | 0.05 m | >= 0.05 m | pass |
 | least_work_clearance_m | 0.0187 m | >= 0.015 m | pass |
 | mass_in_transit_kg | 6260.0 kg | <= 13608.0 kg | pass |
-| motor_torque_ratio | 1.4499 1 | <= 0.89 1 | FAIL |
+| motor_torque_ratio | 1.3668 1 | <= 0.9 1 | FAIL |
 
 The measures and gates are defined in [the scorecard](../layout/scorecard.md).
 
@@ -302,7 +361,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | least_clearance_m | 0.05 m | >= 0.05 m | pass |
 | least_work_clearance_m | 0.0187 m | >= 0.015 m | pass |
 | mass_in_transit_kg | 6260.0 kg | <= 13608.0 kg | pass |
-| motor_torque_ratio | 1.4499 1 | <= 0.89 1 | FAIL |
+| motor_torque_ratio | 1.3668 1 | <= 0.9 1 | FAIL |
 
 The measures and gates are defined in [the scorecard](../layout/scorecard.md).
 
@@ -358,7 +417,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | least_clearance_m | 0.05 m | >= 0.05 m | pass |
 | least_work_clearance_m | 0.0187 m | >= 0.015 m | pass |
 | mass_in_transit_kg | 6260.0 kg | <= 13608.0 kg | pass |
-| motor_torque_ratio | 1.3548 1 | <= 0.89 1 | FAIL |
+| motor_torque_ratio | 1.2001 1 | <= 0.9 1 | FAIL |
 
 The measures and gates are defined in [the scorecard](../layout/scorecard.md).
 
@@ -414,7 +473,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | least_clearance_m | 0.05 m | >= 0.05 m | pass |
 | least_work_clearance_m | 0.0187 m | >= 0.015 m | pass |
 | mass_in_transit_kg | 6260.0 kg | <= 13608.0 kg | pass |
-| motor_torque_ratio | 1.347 1 | <= 0.89 1 | FAIL |
+| motor_torque_ratio | 1.1895 1 | <= 0.9 1 | FAIL |
 
 The measures and gates are defined in [the scorecard](../layout/scorecard.md).
 
@@ -477,7 +536,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | check_rows_failed | 0 rows | <= 0 rows | pass |
 | least_clearance_m | 0.0179 m | >= 0.015 m | pass |
 | mass_in_transit_kg | 6260.0 kg | <= 13608.0 kg | pass |
-| motor_torque_ratio | 1.7774 1 | <= 0.89 1 | FAIL |
+| motor_torque_ratio | 1.6905 1 | <= 0.9 1 | FAIL |
 
 The measures and gates are defined in [the scorecard](../layout/scorecard.md).
 
@@ -537,7 +596,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | check_rows_failed | 0 rows | <= 0 rows | pass |
 | least_clearance_m | 0.0179 m | >= 0.015 m | pass |
 | mass_in_transit_kg | 6260.0 kg | <= 13608.0 kg | pass |
-| motor_torque_ratio | 1.4882 1 | <= 0.89 1 | FAIL |
+| motor_torque_ratio | 1.8916 1 | <= 0.88 1 | FAIL |
 
 The measures and gates are defined in [the scorecard](../layout/scorecard.md).
 
@@ -592,7 +651,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | check_rows_failed | 0 rows | <= 0 rows | pass |
 | least_clearance_m | 0.0178 m | >= 0.015 m | pass |
 | mass_in_transit_kg | 3547.0 kg | <= 13608.0 kg | pass |
-| motor_torque_ratio | 1.5415 1 | <= 0.9 1 | FAIL |
+| motor_torque_ratio | 1.971 1 | <= 0.88 1 | FAIL |
 
 The measures and gates are defined in [the scorecard](../layout/scorecard.md).
 
@@ -647,7 +706,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | check_rows_failed | 0 rows | <= 0 rows | pass |
 | least_clearance_m | 0.018 m | >= 0.015 m | pass |
 | mass_in_transit_kg | 3547.0 kg | <= 13608.0 kg | pass |
-| motor_torque_ratio | 1.5415 1 | <= 0.9 1 | FAIL |
+| motor_torque_ratio | 1.9328 1 | <= 0.88 1 | FAIL |
 
 The measures and gates are defined in [the scorecard](../layout/scorecard.md).
 
