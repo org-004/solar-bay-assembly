@@ -13,7 +13,7 @@
 #    line is "check.sh: ok" or names the steps that failed.
 #
 # Memory (run 232): inside a container with a memory limit, Bazel is given
-# that limit less 1,536 MiB (its server, client and this shell) as its RAM
+# that limit less 2,048 MiB (its server, client and this shell) as its RAM
 # budget; it otherwise sizes itself by the node's 16 GiB. The heavy actions
 # declare what they take (bazel/memory.bzl), so a checker edit's reports and
 # tests start side by side only while they fit. No limit (memory.max "max"
@@ -27,7 +27,7 @@ configs=""
 for a in "$@"; do
   case "$a" in --config=*) configs="$configs --config ${a#--config=}" ;; esac
 done
-reserve_mib=1536
+reserve_mib=2048
 memory=""
 limit=$(cat /sys/fs/cgroup/memory.max 2>/dev/null)
 case "$limit" in

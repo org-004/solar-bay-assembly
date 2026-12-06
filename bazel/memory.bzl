@@ -13,9 +13,10 @@ Two halves:
     tags (Bazel's "resources:memory:N"), a checker report by CHECK_REPORT_MIB
     (bazel/check_report.bzl's resource_set);
   - tools/check.sh gives Bazel a budget read from the container's limit,
-    /sys/fs/cgroup/memory.max less 1,536 MiB: the Bazel server (VmHWM 916
-    MiB over a checker edit's check.sh), its client, the shell and the
-    engineer's agent (about 250 MiB). With no limit (CI, a plain machine)
+    /sys/fs/cgroup/memory.max less 2,048 MiB: the Bazel server (816 to
+    1,545 MiB resident over a checker edit's check.sh in run 232; its heap
+    grows with its age), its client, the shell and the engineer's agent
+    (about 250 MiB). With no limit (CI, a plain machine)
     Bazel keeps its default budget.
 
 N is the peak resident memory measured for the target in run 232
