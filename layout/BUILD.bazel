@@ -1061,10 +1061,12 @@ cc_test_of(
 # Run 177: the clearance between the samples is probed over the middle bay
 # on every push and over the whole plan (348.5 s) in the weekly
 # plan_replay_committed_weekly_test.
+# Run 225: it reads the chosen layout's report alone, so it takes that one
+# and starts once it is made (the chosen layout is v40's rover_cell_v12).
 PLAN_REPLAY_COMMITTED_TEST = dict(
     size = "large",
     srcs = ["plan_replay_committed_test.cc"],
-    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + CHECK_REPORT_FILES,
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + report_files(["rover_cell_v12"]),
     env = LAYOUT_ENV | CHECK_REPORT_ENV | {"PLAN_DIR": "rover_cell/plans"},
     deps = [
         ":layout",
