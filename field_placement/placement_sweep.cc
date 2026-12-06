@@ -426,7 +426,8 @@ int Baseline(const fp::RunSettings& rs, const fp::Draw& draw) {
 }
 
 // Run 119: the latch over the draws.
-void LatchSummary(const std::vector<fp::Placement>& out, const fp::LatchDesign& design) {
+void LatchSummary(const std::vector<fp::Placement>& out, const fp::LatchDesign& design,
+                  const fp::SensorSettings& sensor) {
   const int n = static_cast<int>(out.size());
   int engaged = 0, held = 0, chamfer = 0, released = 0, stubbed = 0;
   int cam_draw = 0, margin_draw = -1, depth_draw = -1, p7_draw = 0, rel_draw = 0;
@@ -477,7 +478,7 @@ void LatchSummary(const std::vector<fp::Placement>& out, const fp::LatchDesign& 
   }
   if (lead_draw >= 0)
     std::printf("latch: snap to release least %.3f s (draw %d; the camera needs %.3f s)\n",
-                out[lead_draw].seconds - out[lead_draw].latch_snap_s, lead_draw, 0.020 + 0.010 * fp::kLatchFrames);
+                out[lead_draw].seconds - out[lead_draw].latch_snap_s, lead_draw, sensor.latency + sensor.frame_period * fp::kLatchFrames);
   std::printf("latch: pin load P7-P8 max %.0f N (draw %d); release to %.1f s after max %.0f N (draw %d), on the"
               " chamfer in %d draws; allowable %.0f N in bearing, cam-out on the chamfer %.0f N\n",
               out[p7_draw].latch_pin_p7_n, p7_draw, 2.0, out[rel_draw].latch_pin_release_n, rel_draw, chamfer,
@@ -686,7 +687,7 @@ int Sweep(int n, unsigned seed, const fp::RunSettings& rs, int threads, bool eac
   PrintMargins(out);
   std::printf("within every gate and every limit: %d of %d\n",
               static_cast<int>(std::count_if(out.begin(), out.end(), WithinLimits)), n);
-  if (rs.latch) LatchSummary(out, rs.latch_design);
+  if (rs.latch) LatchSummary(out, rs.latch_design, rs.sensor);
   for (const auto& [gate, count] : gates) std::printf("failed at '%s': %d\n", gate.c_str(), count);
   if (!gates.empty()) {
     std::printf("failures:");
