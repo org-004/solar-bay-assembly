@@ -42,7 +42,7 @@
 // between the plain end's last body and the neck's every physics step and
 // counts in the net axial joint force before release; the camera also reads
 // the latch's knob (the pin's distance from its stop, sigma 0.05 mm, with the
-// frames' 10 ms and 20 ms latency, ours), and P8 releases only once it sees
+// frames' period and latency, SensorSettings), and P8 releases only once it sees
 // the pin at its stop ("latch: not engaged" when it does not within 0.5 s).
 // No roll lock engages at release: the pin holds the bays. The run goes on
 // to 2.0 s after release (the rover's drive-off, ours; the grips have let go,
