@@ -3,14 +3,14 @@
     python3 kpi/field_placement.py [--kpi placed_s|placed_ok] TREE
 
 placed_s (P0): seconds per bay placed, from the rover stopped in the aisle beside the
-bay's position (the entry, replayed) to its release of the bay, simulated at TREE by
+bay's position (the entry, driven in the scene since task 215) to its release of the bay, simulated at TREE by
 `placement_sweep --mix`: the bays of 8 and 9 modules placed by one controller on the
 baseline draw (zero errors, 300 kN/m tyres). Series mix (the mean of the two types),
 m8 and m9; the notes give the seconds without the entry, the worse type and
 (s8 + s9) / 17, the seconds a module. A type whose placement fails a gate or a limit
 prints no line, and then there is no mix. TREE's placement_sweep is built with Bazel
 (about 15 s with the shared build cache) and both placements take about 30 s on two
-cores. A tree from before task 200 (no --mix) is measured with `--baseline` and
+cores (task 215: about 130 s on four, the entries driven and the replayed comparison beside them). A tree from before task 200 (no --mix) is measured with `--baseline` and
 `--baseline --bay 8` (task 181 on; before it the 9-module bay alone), counted by
 the gates alone.
 

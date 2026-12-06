@@ -106,11 +106,16 @@ cc_library(
 
 cc_library(
     name = "placement_sim",
+    # Task 215: entry_* is the parallel-park entry planned (162) and driven in the scene.
     srcs = [
+        "entry_drive.cc",
+        "entry_path.cc",
         "joint_capture.cc",
         "placement_run.cc",
     ],
     hdrs = [
+        "entry_drive.h",
+        "entry_path.h",
         "joint_capture.h",
         "placement_run.h",
     ],
@@ -119,6 +124,7 @@ cc_library(
         ":latch_model",
         ":placement_control",
         ":placement_model",
+        ":rover_machine",
         "//core:mj_handles",
         "//core:portable_random",
         "@mujoco",

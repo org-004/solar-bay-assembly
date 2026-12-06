@@ -1,0 +1,345 @@
+// The entry driven in the scene; see entry_drive.h.
+#include "field_placement/entry_drive.h"
+
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <string>
+#include <vector>
+
+#include "core/mj_handles.h"
+#include "field_placement/joint_model.h"
+#include "field_placement/placement_math.h"
+#include "field_placement/placement_model.h"
+#include "field_placement/rover_machine.h"
+
+namespace cell::field_placement {
+namespace {
+
+constexpr double kControlStep = 0.0005;  // s, as the placement's controller
+constexpr double kClearanceStep = 0.010;  // s between C16's checks
+// C16's geometry (162's figures, der 140 unless said): the body's plan
+// swept with its wheels at lock (1.60 m wide; the envelope's 1.40 m body),
+// a pile's section (0.150 m square), saddle B's plan (0.250 m square, ours
+// in 162) and its top 0.038 m over the seated axis, the modules' underside
+// 0.124 m and top 0.154 m over the tube's axis, the bay 2.382 m wide
+// (parts.md), the neck's radius at most the bore's.
+constexpr double kSweptWidth = 1.60;
+constexpr double kPileHalf = 0.075;
+constexpr double kSaddleHalf = 0.125;
+constexpr double kSaddleTop = 0.038;
+constexpr double kModuleUnder = 0.124, kModuleTop = 0.154;
+constexpr double kBayHalfWidth = 1.191;
+
+using P2 = std::array<double, 2>;
+using Quad = std::array<P2, 4>;
+
+int Id(const mjModel* m, mjtObj type, const char* name) {
+  const int id = mj_name2id(m, type, name);
+  if (id < 0) std::fprintf(stderr, "entry: no %s\n", name);
+  return id;
+}
+Vec3 Site(const mjData* d, int s) { return {d->site_xpos[3 * s], d->site_xpos[3 * s + 1], d->site_xpos[3 * s + 2]}; }
+Vec3 Unit(Vec3 v) {
+  const double n = std::sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
+  return n > 0 ? (1.0 / n) * v : v;
+}
+
+// A plan rectangle from `from` along the unit plan direction (ux, uy) for
+// `length` (or centred on it when centred), `half` either side.
+Quad Rect(double cx, double cy, double ux, double uy, double back, double ahead, double half) {
+  const double nx = -uy, ny = ux;
+  return {P2{cx - back * ux - half * nx, cy - back * uy - half * ny}, P2{cx + ahead * ux - half * nx, cy + ahead * uy - half * ny},
+          P2{cx + ahead * ux + half * nx, cy + ahead * uy + half * ny}, P2{cx - back * ux + half * nx, cy - back * uy + half * ny}};
+}
+Quad Square(double cx, double cy, double half) { return Rect(cx, cy, 1, 0, half, half, half); }
+
+double PointSegment(P2 p, P2 a, P2 b) {
+  const double dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy;
+  const double t = l == 0 ? 0 : std::clamp(((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l, 0.0, 1.0);
+  return std::hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy);
+}
+// 162's pdist: the least distance between two convex quads in plan, -1 when they overlap.
+double QuadDistance(const Quad& p, const Quad& q) {
+  bool apart = false;
+  for (const Quad* poly : {&p, &q}) {
+    for (int i = 0; i < 4 && !apart; ++i) {
+      const P2 a = (*poly)[i], b = (*poly)[(i + 1) % 4];
+      const double nx = a[1] - b[1], ny = b[0] - a[0];
+      double lo1 = 1e18, hi1 = -1e18, lo2 = 1e18, hi2 = -1e18;
+      for (const P2& v : p) lo1 = std::min(lo1, nx * v[0] + ny * v[1]), hi1 = std::max(hi1, nx * v[0] + ny * v[1]);
+      for (const P2& v : q) lo2 = std::min(lo2, nx * v[0] + ny * v[1]), hi2 = std::max(hi2, nx * v[0] + ny * v[1]);
+      if (hi1 < lo2 || hi2 < lo1) apart = true;
+    }
+  }
+  if (!apart) return -1;
+  double best = 1e18;
+  for (int i = 0; i < 4; ++i)
+    for (int j = 0; j < 4; ++j) {
+      best = std::min(best, PointSegment(p[i], q[j], q[(j + 1) % 4]));
+      best = std::min(best, PointSegment(q[i], p[j], p[(j + 1) % 4]));
+    }
+  return best;
+}
+
+struct Ids {
+  int end_face, far_point, shoulder, neck_tip, saddle_a, saddle_b, rover;
+};
+
+void Clearances(const mjData* d, const Ids& id, const BayFigures& bay, EntryReport* r) {
+  const double t = d->time;
+  auto pile = [&](double c, const char* what) {
+    if (c < r->pile_mm) r->pile_mm = c, r->pile_what = what, r->pile_t = t;
+  };
+  auto placed = [&](double c, const char* what) {
+    if (c < r->placed_mm) r->placed_mm = c, r->placed_what = what, r->placed_t = t;
+  };
+  // The body in plan (its heading the rover body's Y column) to the piles.
+  const double* rm = d->xmat + 9 * id.rover;
+  const double hx = rm[1], hy = rm[4], hn = std::hypot(hx, hy);
+  const double cx = d->xpos[3 * id.rover], cy = d->xpos[3 * id.rover + 1];
+  const double half_l = Rover().length / 2;
+  const Quad body = Rect(cx, cy, hx / hn, hy / hn, half_l, half_l, kSweptWidth / 2);
+  const Vec3 sa = Site(d, id.saddle_a), sb = Site(d, id.saddle_b);
+  pile(1e3 * QuadDistance(body, Square(sa.x, sa.y, kPileHalf)), "body to pile A");
+  pile(1e3 * QuadDistance(body, Square(sb.x, sb.y, kPileHalf)), "body to pile B");
+  // The carried tube: its plain end and its axis toward the far point.
+  const Vec3 end = Site(d, id.end_face), far = Site(d, id.far_point);
+  const Vec3 axis = Unit(far - end);
+  const double ph = std::hypot(axis.x, axis.y), ux = axis.x / ph, uy = axis.y / ph;
+  const double reach = bay.length - kNeckLength;  // the tube's length, plain end to shoulder
+  // Saddle B: plan to the tube, or its top under the tube's bottom there.
+  {
+    const double plan = QuadDistance(Rect(end.x, end.y, ux, uy, 0, reach, kTubeRadius), Square(sb.x, sb.y, kSaddleHalf));
+    const double u = (sb.x - end.x) * ux + (sb.y - end.y) * uy;
+    const Vec3 over = end + (u / ph) * axis;
+    const double vertical = over.z - kTubeRadius - (sb.z + kSaddleTop);
+    pile(1e3 * std::max(plan, vertical), "tube to saddle B");
+  }
+  // The placed bay: its neck (shoulder to tip) and its tube's last metre.
+  const Vec3 sh = Site(d, id.shoulder), tip = Site(d, id.neck_tip);
+  const Vec3 placed_axis = Unit(tip - sh);
+  const double qx = placed_axis.x / std::hypot(placed_axis.x, placed_axis.y);
+  const double qy = placed_axis.y / std::hypot(placed_axis.x, placed_axis.y);
+  // 162's form: in plan, or the tube's bottom over the neck's (or the placed tube's) top.
+  {
+    const Quad tube = Rect(end.x, end.y, ux, uy, 0, 1.0, kTubeRadius);
+    const double neck_plan = QuadDistance(tube, Rect(sh.x, sh.y, qx, qy, 0, kNeckLength, kBoreRadius));
+    const double neck_top = std::max(sh.z, tip.z) + kBoreRadius;
+    placed(1e3 * std::max(neck_plan, end.z - kTubeRadius - neck_top), "tube to neck");
+    const double tube_plan = QuadDistance(tube, Rect(sh.x, sh.y, qx, qy, 1.0, 0, kTubeRadius));
+    placed(1e3 * std::max(tube_plan, end.z - kTubeRadius - (sh.z + kTubeRadius)), "tube to placed tube");
+  }
+  {  // The modules: in plan, or the carried underside over the placed top.
+    const double qh = std::hypot(placed_axis.x, placed_axis.y);
+    const Quad mine = Rect(end.x, end.y, ux, uy, 0, reach, kBayHalfWidth);
+    const Quad theirs = Rect(sh.x, sh.y, placed_axis.x / qh, placed_axis.y / qh, bay.length, 0, kBayHalfWidth);
+    const double vertical = (end.z + kModuleUnder) - (sh.z + kModuleTop);
+    placed(1e3 * std::max(QuadDistance(mine, theirs), vertical), "modules to placed modules");
+  }
+}
+
+}  // namespace
+
+std::vector<double> SetEntryStart(const mjModel* m, mjData* d, const EntryPlan& plan) {
+  const EntryPose p = plan.PoseAt(0);
+  const double rise = plan.RiseAt(0);
+  auto set = [&](const char* joint, double v) { d->qpos[m->jnt_qposadr[Id(m, mjOBJ_JOINT, joint)]] = v; };
+  set("entry_x", p.x);
+  set("car_y", p.y);
+  set("entry_yaw", p.yaw);
+  set("car_z", rise);
+  // The bay's joints (slides in the hand-over frame, then its yaw) as the carriage's.
+  set("bay_x", p.x);
+  set("bay_y", p.y);
+  set("bay_z", rise);
+  set("bay_yaw", p.yaw);
+  mj_forward(m, d);
+  std::vector<double> ctrl(m->nu, 0.0);
+  ctrl[0] = p.y;
+  ctrl[2] = rise;
+  ctrl[6] = p.x;
+  ctrl[7] = p.yaw;
+  return ctrl;
+}
+
+EntryReport DriveEntry(const mjModel* m, mjData* d, const EntryPlan& plan, const BayFigures& bay, bool settle,
+                       const std::function<void()>& each_step) {
+  EntryReport r;
+  r.driven = true;
+  r.planned_s = plan.seconds();
+  r.path_m = plan.length();
+  r.peak_steer_deg = plan.peak_steer() * 180 / 3.14159265358979323846;
+  const int q_x = m->jnt_qposadr[Id(m, mjOBJ_JOINT, "entry_x")], q_y = m->jnt_qposadr[Id(m, mjOBJ_JOINT, "car_y")];
+  const int q_w = m->jnt_qposadr[Id(m, mjOBJ_JOINT, "entry_yaw")], q_z = m->jnt_qposadr[Id(m, mjOBJ_JOINT, "car_z")];
+  const int v_y = m->jnt_dofadr[Id(m, mjOBJ_JOINT, "car_y")];
+  const int v_x = m->jnt_dofadr[Id(m, mjOBJ_JOINT, "entry_x")];
+  const Ids id{Id(m, mjOBJ_SITE, "end_face"), Id(m, mjOBJ_SITE, "far_point"), Id(m, mjOBJ_SITE, "shoulder"),
+               Id(m, mjOBJ_SITE, "neck_tip"),  Id(m, mjOBJ_SITE, "saddle_a"),  Id(m, mjOBJ_SITE, "saddle_b"),
+               Id(m, mjOBJ_BODY, "rover")};
+  // Each servo's kv / kp: its command leads by the speed times it.
+  auto lead = [&](int a) { return -m->actuator_biasprm[a * mjNBIAS + 2] / m->actuator_gainprm[a * mjNGAIN]; };
+  const double lead_y = lead(0), lead_z = lead(2), lead_x = lead(6), lead_w = lead(7);
+  const double mass_y = ServoOf(0, bay).inertia / ServoOf(0, bay).kp, mass_z = ServoOf(2, bay).inertia / ServoOf(2, bay).kp;
+  const int substeps = std::max(1, static_cast<int>(std::lround(kControlStep / m->opt.timestep)));
+  const int check_every = static_cast<int>(std::lround(kClearanceStep / kControlStep));
+  double* range = const_cast<mjModel*>(m)->actuator_forcerange;  // a0's, restored after the motion
+  const double end = plan.seconds();
+  for (long step = 0; d->time < end - 1e-9; ++step) {
+    for (int k = 0; k < substeps; ++k) {
+      // Every physics step (the drive's and the steering's own loops, ours):
+      // a command held over the controller's 0.5 ms would lag the path by
+      // the speed times it, 50 kN of sawtooth in the 4e8 N/m steering.
+      const double t = d->time + 0.5 * m->opt.timestep;
+      // The drive: the shaped position along the path, in time, with the
+      // controller's feedforward (placement_control.cc: kv v + inertia a, over kp).
+      auto y_at = [&](double u) { return plan.PoseAt(plan.PathAt(u)).y; };
+      const double h = 1e-3, y0 = y_at(t), y_p = y_at(t + h), y_m = y_at(t - h);
+      d->ctrl[0] = y0 + lead_y * (y_p - y_m) / (2 * h) + mass_y * (y_p - 2 * y0 + y_m) / (h * h);
+      // The steering: the path's geometry where the drive is.
+      const double s_now = plan.PathAtY(d->qpos[q_y]);
+      const EntryPose at = plan.PoseAt(s_now);
+      const double s_dot = d->qvel[v_y] / at.dy;
+      d->ctrl[6] = at.x + lead_x * at.dx * s_dot;
+      d->ctrl[7] = at.yaw + lead_w * at.dyaw * s_dot;
+      // The masts: 162's lowering.
+      const double z0 = plan.RiseAt(t), z_p = plan.RiseAt(t + h), z_m = plan.RiseAt(t - h);
+      d->ctrl[2] = z0 + lead_z * (z_p - z_m) / (2 * h) + mass_z * (z_p - 2 * z0 + z_m) / (h * h);
+      d->ctrl[1] = d->ctrl[3] = d->ctrl[4] = d->ctrl[5] = 0;
+      // The drive's 2.5 kN is its traction along the heading: a0 (along the
+      // row) is let carry the share of the cornering force the steering's a6
+      // (across the row) does not, at a6's force in this step (its servo's
+      // law on the state the step starts from).
+      {
+        const double yaw = d->qpos[q_w], c = std::cos(yaw), sn = std::sin(yaw);
+        const double f6 = m->actuator_gainprm[6 * mjNGAIN] * d->ctrl[6] +
+                          m->actuator_biasprm[6 * mjNBIAS + 1] * d->qpos[q_x] +
+                          m->actuator_biasprm[6 * mjNBIAS + 2] * d->qvel[v_x];
+        const double share = f6 * sn, limit = kDriveForce - 1e-3;  // 1 mN under it: rounding
+        range[0] = (share - limit) / c;
+        range[1] = (share + limit) / c;
+      }
+      mj_step(m, d);
+      each_step();
+      const double* f = d->actuator_force;
+      const double yaw = d->qpos[q_w];
+      // Forward is (sin yaw, -cos yaw) (entry_path.h); across is its normal.
+      r.traction_n = std::max(r.traction_n, std::abs(f[6] * std::sin(yaw) - f[0] * std::cos(yaw)));
+      r.cornering_n = std::max(r.cornering_n, std::abs(f[6] * std::cos(yaw) + f[0] * std::sin(yaw)));
+      r.drive_n = std::max(r.drive_n, std::abs(f[0]));
+    }
+    if (step % check_every == 0) Clearances(d, id, bay, &r);
+  }
+  range[0] = -kDriveForce;
+  range[1] = kDriveForce;
+  Clearances(d, id, bay, &r);
+  r.pose_x_mm = 1e3 * d->qpos[q_x];
+  r.pose_y_mm = 1e3 * d->qpos[q_y];
+  r.pose_yaw_deg = d->qpos[q_w] * 180 / 3.14159265358979323846;
+  r.pose_z_mm = 1e3 * d->qpos[q_z];
+  r.motion_s = d->time;
+  // The sway the motion leaves and its settle (162's entry ends when the
+  // residual is within kHandOverSway): every command held, the bay's ends'
+  // largest half-range over the last kSwayWindow, the state kept every
+  // control step; the hand-over is the start of the first window within
+  // kHandOverSway (the scene goes back to it), or kSettleMax after the
+  // motion when none is (or at once when settle is false).
+  const int sites[2] = {id.end_face, id.far_point};
+  const char* where[6] = {"plain end across", "plain end along", "plain end vertical",
+                          "far point across", "far point along", "far point vertical"};
+  const int window = static_cast<int>(std::lround(kSwayWindow / kControlStep));
+  const int state_size = mj_stateSize(m, mjSTATE_INTEGRATION);
+  std::vector<std::vector<double>> states(window + 1, std::vector<double>(state_size));
+  std::vector<std::array<double, 6>> ends(window + 1);
+  const long most = std::lround((kSwayWindow + (settle ? kSettleMax : 0.0)) / kControlStep);
+  bool found = false;
+  for (long k = 0; k <= most && !found; ++k) {
+    const int slot = static_cast<int>(k % (window + 1));
+    mj_getState(m, d, states[slot].data(), mjSTATE_INTEGRATION);
+    for (int e = 0; e < 2; ++e)
+      for (int c = 0; c < 3; ++c) ends[slot][3 * e + c] = d->site_xpos[3 * sites[e] + c];
+    if (k >= window) {
+      double half = 0;
+      std::string at;
+      for (int c = 0; c < 6; ++c) {
+        double lo = 1e9, hi = -1e9;
+        for (const auto& v : ends) lo = std::min(lo, v[c]), hi = std::max(hi, v[c]);
+        if (500 * (hi - lo) > half) half = 500 * (hi - lo), at = where[c];
+      }
+      if (k == window) r.sway_mm = half, r.sway_where = at;
+      if (half <= 1e3 * kHandOverSway || !settle || k == most) {
+        found = true;
+        r.settled = half <= 1e3 * kHandOverSway;
+        r.handover_sway_mm = half;
+        mj_setState(m, d, states[(k + 1) % (window + 1)].data(), mjSTATE_INTEGRATION);  // the window's start
+        mj_forward(m, d);
+        break;
+      }
+    }
+    for (int sub = 0; sub < substeps; ++sub) {
+      mj_step(m, d);
+      each_step();
+    }
+  }
+  r.seconds = d->time;
+  r.settle_s = r.seconds - r.motion_s;
+  return r;
+}
+
+std::string EntryText(const EntryReport& r, const char* in) {
+  if (!r.driven) return std::string(in) + "entry: not driven (replayed)\n";
+  char text[1200];
+  std::snprintf(text, sizeof text,
+                "%sentry driven in the scene: %.3f s (plan %.3f s; 162's 5.60 s counted its settle to 1 mm), path %.3f m, "
+                "steer to %.1f deg at %.0f deg/s\n"
+                "%s  drive force (along the row) %.0f N of %.0f; traction along the heading %.0f N, cornering %.0f N\n"
+                "%s  motion %.3f s, then settle %.3f s to the hand-over (sway %s %.0f mm: %.2f mm); the motion left %.2f mm (%s)\n"
+                "%s  at the end of the motion against the hand-over pose: wheels %+.1f mm across, %+.1f mm along, heading %+.3f deg; "
+                "carriage %+.1f mm\n"
+                "%s  C16 while driving (>= %.0f mm): piles %.1f mm (%s, t %.2f s), placed bay %.1f mm (%s, t %.2f s)\n",
+                in, r.seconds, r.planned_s, r.path_m, r.peak_steer_deg, Rover().steering_rate * 57.29577951308232, in,
+                r.drive_n, kDriveForce, r.traction_n, r.cornering_n, in, r.motion_s, r.settle_s,
+                r.settled ? "within" : "NOT within", 1e3 * kHandOverSway, r.handover_sway_mm, r.sway_mm, r.sway_where.c_str(), in,
+                r.pose_x_mm, r.pose_y_mm, r.pose_yaw_deg, r.pose_z_mm, in, 1e3 * kC16, r.pile_mm,
+                r.pile_what.c_str(), r.pile_t, r.placed_mm, r.placed_what.c_str(), r.placed_t);
+  return text;
+}
+
+std::string EntrySweepText(const std::vector<EntryReport>& draws) {
+  std::vector<double> sec, settle, sway, left;
+  double traction = 0, drive = 0, pile = 1e9, placed = 1e9;
+  int pile_draw = 0, placed_draw = 0, unsettled = 0;
+  std::string pile_what, placed_what;
+  for (size_t i = 0; i < draws.size(); ++i) {
+    const EntryReport& r = draws[i];
+    if (!r.driven) continue;
+    sec.push_back(r.seconds);
+    settle.push_back(r.settle_s);
+    sway.push_back(r.sway_mm);
+    left.push_back(r.handover_sway_mm);
+    if (!r.settled) ++unsettled;
+    traction = std::max(traction, r.traction_n);
+    drive = std::max(drive, r.drive_n);
+    if (r.pile_mm < pile) pile = r.pile_mm, pile_draw = static_cast<int>(i), pile_what = r.pile_what;
+    if (r.placed_mm < placed) placed = r.placed_mm, placed_draw = static_cast<int>(i), placed_what = r.placed_what;
+  }
+  if (sec.empty()) return "entry: not driven (replayed)\n";
+  auto q = [](std::vector<double> v, double f) {
+    std::sort(v.begin(), v.end());
+    return v[static_cast<size_t>(std::lround(f * static_cast<double>(v.size() - 1)))];
+  };
+  char text[1000];
+  std::snprintf(text, sizeof text,
+                "entry driven (all draws): seconds median %.3f p95 %.3f max %.3f; settle median %.3f max %.3f s; sway the "
+                "motion left median %.2f max %.2f mm, at the hand-over max %.2f mm (%d not within %.0f mm)\n"
+                "entry: drive force max %.0f N, traction along the heading max %.0f N (of %.0f); C16 (>= %.0f mm) least "
+                "to the piles %.1f mm (%s, draw %d), to the placed bay %.1f mm (%s, draw %d)\n",
+                q(sec, 0.5), q(sec, 0.95), q(sec, 1.0), q(settle, 0.5), q(settle, 1.0), q(sway, 0.5), q(sway, 1.0),
+                q(left, 1.0), unsettled, 1e3 * kHandOverSway, drive, traction, kDriveForce, 1e3 * kC16, pile,
+                pile_what.c_str(), pile_draw, placed, placed_what.c_str(), placed_draw);
+  return text;
+}
+
+}  // namespace cell::field_placement

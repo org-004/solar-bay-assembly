@@ -76,13 +76,14 @@ def main():
     if len(got) == 3:
         s8, s9, mix = got["m8"]["value"], got["m9"]["value"], got["mix"]["value"]
         check(abs(mix - (s8 + s9) / 2) <= 1e-4, "mix %r, (m8 + m9) / 2 = %r" % (mix, (s8 + s9) / 2))
-        check(5.60 < s8 < 30 and 5.60 < s9 < 30, "seconds a bay %r %r" % (s8, s9))
+        check(5.60 < s8 < 60 and 5.60 < s9 < 60, "seconds a bay %r %r" % (s8, s9))
         worse = "m9" if s9 >= s8 else "m8"
         check("worse %s %.3f s" % (worse, max(s8, s9)) in got["mix"]["note"], "worse: %r" % got["mix"]["note"])
         check("%.4f s a module" % ((s8 + s9) / 17) in got["mix"]["note"], "a module: %r" % got["mix"]["note"])
         for m, s in (("m8", s8), ("m9", s9)):
             r = float(re.match(r"([0-9.]+) s without the entry", got[m]["note"]).group(1))
-            check(abs(s - r - 5.60) < 0.0011, "%s: %r with, %r without the entry" % (m, s, r))
+            # Task 215: the entry driven in the scene, at least its planned motion (5.41 s).
+            check(5.40 < s - r < 40, "%s: %r with, %r without the entry" % (m, s, r))
 
     # The committed record: each type's share within every limit, as its lines say.
     with open(os.path.join(ROOT, "field_placement", "records", "mix_sweep.txt"), encoding="utf-8") as f:

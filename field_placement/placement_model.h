@@ -150,7 +150,19 @@ struct ModelSettings {
   // the piles and the ground, each without contact or mass. Off in every run;
   // the scene's bodies and joints are the same either way.
   bool visual = false;
+  // Task 215: the drive's body also slides across and turns about its centre
+  // (joints entry_x before car_y and entry_yaw after it, servos a6 and a7:
+  // the steered wheels holding the entry's path, kEntryWheelK below) so that
+  // the entry is driven in the scene (entry_drive.h); false: run 146's drive,
+  // along the row only, the scene as before.
+  bool entry_joints = false;
 };
+
+// Task 215 (ours): the steered wheels' hold on the path across and in yaw,
+// as servos 100 times stiffer than the drive's (a0) so that the tyres' side
+// and yaw springs, not the steering, set the rover's modes (the across mode
+// moves under 0.1 %); damped critically on the wheels' mass and inertia.
+inline constexpr double kEntryWheelK = 4e8;  // N/m across; N m/rad in yaw
 
 std::string PlacementXml(const Draw& draw, const ModelSettings& settings);
 

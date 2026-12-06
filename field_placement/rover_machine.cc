@@ -42,6 +42,8 @@ RoverMachine Load() {
   r.accel_travel = env.value("accel_travel");
   r.speed_travel = env.value("speed_travel");
   r.grip_force = env.value("grip_force");
+  r.steering_lock = env.value("steering_lock");
+  r.steering_rate = env.value("steering_rate");
   return r;
 }
 

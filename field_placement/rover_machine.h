@@ -30,6 +30,9 @@ struct RoverMachine {
   double accel_travel;      // m/s^2, the drive's acceleration limit, laden
   double speed_travel;      // m/s, the drive's top speed, laden
   double grip_force;        // N per cradle
+  // Task 215: the parallel-park entry's steering (runs 140, 161, 162).
+  double steering_lock;     // rad, each wheel either way (counter-phase four-wheel steer)
+  double steering_rate;     // rad/s, the entry's design rate (90 deg/s)
 };
 
 // The envelope's figures (read once; throws when the file or a figure is missing).

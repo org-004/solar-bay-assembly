@@ -2,6 +2,10 @@
 // 150|300|500 (kN/m per wheel; run 128's zeta and the shapers' table follow),
 // --tyre-zeta Z, --pile-top M, --entry-sway MM; --baseline and --sweep print
 // the measure with and without the entry and the limits as % used.
+// Task 215: the entry is driven in the scene (entry_drive.h) and printed with
+// its time, forces, sway and C16; --baseline and --mix print the old replayed
+// figure (5.60 s + 1 mm imposed) beside it; --entry-replayed runs that old
+// form alone, --entry-no-settle hands over as the entry's motion ends.
 // Task 181: --bay 8 places the 8-module bay gripped at hold_2/hold_6 (its
 // shapers' table follows), --bay 9 (the default) the 9-module bay at
 // hold_3/hold_7; X3/Z3 and X7/Z7 read X2/Z2 and X6/Z6 for the 8-module bay,
@@ -268,6 +272,8 @@ struct LimitRow {
   std::function<double(const fp::Placement&)> get;
 };
 
+double EntryUse(double least_mm) { return least_mm >= 1e8 ? 0.0 : least_mm <= 0 ? 1e9 : 100.0 * 50.0 / least_mm; }
+
 std::vector<LimitRow> LimitRows() {
   const fp::RoverMachine& r = fp::Rover();
   const double deg = 57.29577951308232;
@@ -292,6 +298,9 @@ std::vector<LimitRow> LimitRows() {
       {"drive travel (m)", r.axial_travel, [](P p) { return std::abs(p.stroke[4]); }},
       {"roll (deg)", r.roll_max * deg, [deg](P p) { return p.stroke[5] * deg; }},
       {"swivel (deg)", fp::kSwivelMax * deg, [deg](P p) { return p.swivel * deg; }},
+      // Task 215: C16 while the entry drives, as a use of it: 50 mm / least (100 % at 50 mm).
+      {"C16 entry to piles, 50 mm / least (%)", 100.0, [](P p) { return EntryUse(p.entry.pile_mm); }},
+      {"C16 entry to placed bay, 50 mm / least (%)", 100.0, [](P p) { return EntryUse(p.entry.placed_mm); }},
   };
 }
 
@@ -350,7 +359,13 @@ void PrintBay(const fp::BayFigures& b, const fp::HeldBay* p) {
 }
 
 int Baseline(const fp::RunSettings& rs, const fp::Draw& draw) {
+  // Task 215: the old replayed entry beside the driven one, for comparison.
+  fp::RunSettings old = rs;
+  old.drive_entry = false;
+  fp::Placement replayed;
+  std::thread other([&] { replayed = fp::RunPlacement(draw, old); });
   const fp::Placement p = fp::RunPlacement(draw, rs);
+  other.join();
   std::printf("tyres %.0f kN/m per wheel, zeta %.2f; pile top %.2f m; masts %.2f m/s, %.2f m/s^2, P7 braking %.2f m/s^2\n",
               rs.model.tyre_stiffness / 1e3, rs.model.tyre_zeta, rs.model.pile_top, rs.mast_speed, rs.mast_accel,
               rs.lower_accel);
@@ -375,10 +390,18 @@ int Baseline(const fp::RunSettings& rs, const fp::Draw& draw) {
   }
   std::printf("%-6s %-10.3f %-9.3f %-12.3f %s\n", "total", p.seconds, floor, run146[tyre][9],
               "hand-over to release");
-  std::printf("%-6s %-10.3f %-9.3f %-12s %s\n", "entry", fp::kEntrySeconds, fp::kEntrySeconds, "",
-              "run 161's path at 90 deg/s, lowering overlapped (162), replayed");
-  std::printf("%-6s %-10.3f %-9.3f %-12s %s\n", "TOTAL", fp::kEntrySeconds + p.seconds, fp::kEntrySeconds + floor, "",
+  const double e = p.PlacedSeconds() - p.seconds;
+  std::printf("%-6s %-10.3f %-9.3f %-12s %s\n", "entry", e, e, "",
+              p.entry.driven ? "run 162's path at 90 deg/s, lowering overlapped, driven in the scene"
+                             : "run 161's path at 90 deg/s, lowering overlapped (162), replayed");
+  std::printf("%-6s %-10.3f %-9.3f %-12s %s\n", "TOTAL", p.PlacedSeconds(), e + floor, "",
               "seconds per bay placed: stopped in the aisle to release");
+  std::printf("%s", fp::EntryText(p.entry).c_str());
+  if (p.entry.driven)
+    std::printf("replayed, for comparison (the entry not driven: %.2f s and %.0f mm of sway imposed at the hand-over): "
+                "hand-over to release %.3f s, TOTAL %.3f s%s; driven - replayed %+.3f s\n",
+                fp::kEntrySeconds, 1e3 * old.entry_sway, replayed.seconds, replayed.PlacedSeconds(),
+                replayed.counts ? "" : (" (" + replayed.gate + ")").c_str(), p.PlacedSeconds() - replayed.PlacedSeconds());
   std::printf("(floor_s: run 123's form, each phase's moves at the actuators' full limits, unshaped and unsettled; "
               "see placement_run.cc)\n");
   PrintMargins({p});
@@ -476,6 +499,7 @@ void PrintSensed(const std::vector<fp::Placement>& out, const fp::RunSettings& r
 fp::SiteSense FirstBay(const fp::RunSettings& given, unsigned seed) {
   fp::RunSettings rs = given;
   rs.site = {};
+  rs.drive_entry = false;  // task 215: what it senses comes from its release; the entry is not driven
   const fp::Placement p = fp::RunPlacement(fp::SampleDraw(seed + 1000, 0), rs);
   const fp::ShaperModes m = fp::SiteShaperModes(p.site, rs.model.bay);
   const fp::ShaperModes model = fp::ShaperModesFor(rs.model.tyre_stiffness, rs.model.bay);
@@ -566,10 +590,16 @@ int Sweep(int n, unsigned seed, const fp::RunSettings& rs, int threads, bool eac
   std::printf("seconds per bay placed (arrival to release; %s): median %.3f p95 %.3f max %.3f\n",
               rs.latch ? "the latch fastens, simulated" : "+2.0 s rivet not simulated",
               Quantile(sec, 0.5), Quantile(sec, 0.95), sec.empty() ? 0 : *std::max_element(sec.begin(), sec.end()));
-  std::printf("seconds per bay placed with the entry (+%.2f s, stopped in the aisle to release): median %.3f "
-              "p95 %.3f max %.3f\n",
-              fp::kEntrySeconds, Quantile(sec, 0.5) + fp::kEntrySeconds, Quantile(sec, 0.95) + fp::kEntrySeconds,
-              sec.empty() ? 0 : *std::max_element(sec.begin(), sec.end()) + fp::kEntrySeconds);
+  std::vector<double> placed;  // task 215: the entry as driven in each draw
+  std::vector<fp::EntryReport> entries;
+  for (const fp::Placement& p : out) {
+    entries.push_back(p.entry);
+    if (p.counts) placed.push_back(p.PlacedSeconds());
+  }
+  std::printf("seconds per bay placed with the entry (%s, stopped in the aisle to release): median %.3f p95 %.3f max %.3f\n",
+              rs.drive_entry ? "driven in the scene" : "+5.60 s replayed", Quantile(placed, 0.5), Quantile(placed, 0.95),
+              placed.empty() ? 0 : *std::max_element(placed.begin(), placed.end()));
+  std::printf("%s", fp::EntrySweepText(entries).c_str());
   std::printf("settle P3 of counted: median %.3f p95 %.3f s\n", Quantile(p3, 0.5), Quantile(p3, 0.95));
   PrintSensed(out, rs);
   {  // Task 181: the placed bay's neck rise at arrival as the scene gives it (its plain end's fixity drawn 0-0.95).
@@ -757,6 +787,7 @@ int Mix(const fp::RunSettings& rs, const fp::Draw& draw, int shapers_of, int n, 
     std::printf("\n== bay %d ==\n", types[t]);
     PrintBay(set[t].model.bay, nullptr);
     PrintPlacement("placement", p[t]);
+    std::printf("%s", fp::EntryText(p[t].entry).c_str());
     std::printf("%-6s", "phase");
     for (int k = 0; k < fp::kPhases; ++k) std::printf(" P%-5d", k + 1);
     std::printf("\n%-6s", "s");
@@ -764,25 +795,28 @@ int Mix(const fp::RunSettings& rs, const fp::Draw& draw, int shapers_of, int n, 
     std::printf("\n");
     PrintMargins({p[t]});
   }
-  std::printf("\n%-4s %-7s %-7s %-11s %-11s %s\n", "bay", "counts", "within", "release_s", "placed_s",
-              "(placed: + the entry, replayed)");
+  std::printf("\n%-4s %-7s %-7s %-11s %-11s %-11s %s\n", "bay", "counts", "within", "release_s", "entry_s", "placed_s",
+              "(placed: the entry as run + release_s; --baseline prints the old replayed figure beside)");
   for (int t = 0; t < 2; ++t)
-    std::printf("%-4d %-7s %-7s %-11.3f %-11.3f\n", types[t], p[t].counts ? "yes" : "no",
-                WithinLimits(p[t]) ? "yes" : "no", p[t].seconds, p[t].seconds + fp::kEntrySeconds);
+    std::printf("%-4d %-7s %-7s %-11.3f %-11.3f %-11.3f\n", types[t], p[t].counts ? "yes" : "no",
+                WithinLimits(p[t]) ? "yes" : "no", p[t].seconds, p[t].PlacedSeconds() - p[t].seconds,
+                p[t].PlacedSeconds());
   for (int t = 0; t < 2; ++t)
-    std::printf("measure bay %d counts %d within %d release_s %.4f placed_s %.4f\n", types[t], p[t].counts ? 1 : 0,
-                WithinLimits(p[t]) ? 1 : 0, p[t].seconds, p[t].seconds + fp::kEntrySeconds);
+    std::printf("measure bay %d counts %d within %d release_s %.4f placed_s %.4f entry_s %.4f\n", types[t],
+                p[t].counts ? 1 : 0, WithinLimits(p[t]) ? 1 : 0, p[t].seconds, p[t].PlacedSeconds(),
+                p[t].PlacedSeconds() - p[t].seconds);
   if (!WithinLimits(p[0]) || !WithinLimits(p[1])) {
     std::printf("mix: a type was not placed within every limit: no mix figure\n");
     return 1;
   }
-  const double r = (p[0].seconds + p[1].seconds) / 2, e = fp::kEntrySeconds;
-  const int worse = p[0].seconds >= p[1].seconds ? 0 : 1;
+  const double r = (p[0].seconds + p[1].seconds) / 2;
+  const double e = (p[0].PlacedSeconds() + p[1].PlacedSeconds()) / 2 - r;  // task 215: the entries as driven
+  const int worse = p[0].PlacedSeconds() >= p[1].PlacedSeconds() ? 0 : 1;
   std::printf("mix: mean %.3f s a bay placed (%.3f without the entry), worse bay %d %.3f s, %.4f s a module "
               "((s8 + s9) / 17)\n",
-              r + e, r, types[worse], p[worse].seconds + e, 2 * (r + e) / 17);
+              r + e, r, types[worse], p[worse].PlacedSeconds(), 2 * (r + e) / 17);
   std::printf("measure mix release_s %.4f placed_s %.4f worse_bay %d worse_s %.4f per_module_s %.4f\n", r, r + e,
-              types[worse], p[worse].seconds + e, 2 * (r + e) / 17);
+              types[worse], p[worse].PlacedSeconds(), 2 * (r + e) / 17);
   return 0;
 }
 
@@ -917,6 +951,8 @@ int main(int argc, char** argv) {
     else if (a == "--tyre-zeta" && more) rs.model.tyre_zeta = RealArg(args[++i]);
     else if (a == "--pile-top" && more) rs.model.pile_top = RealArg(args[++i]);
     else if (a == "--entry-sway" && more) rs.entry_sway = RealArg(args[++i]) / 1e3;
+    else if (a == "--entry-replayed") rs.drive_entry = false;  // task 215: the old replayed entry
+    else if (a == "--entry-no-settle") rs.entry_settle = false;  // task 215: hand over as the motion ends
     else {
       std::fprintf(stderr, "placement_sweep: unknown argument %s\n", a.c_str());
       return 2;
