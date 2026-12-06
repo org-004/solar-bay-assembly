@@ -61,6 +61,8 @@ ONE_POSTURE_LAYOUTS = [
     "rover_cell_v13_m8",
     "rover_cell_v13_r12",  # run 222, candidate, not registered
     "rover_cell_v13_m8_r12",  # run 222, candidate, not registered
+    "rover_cell_v13_topp",  # run 240, candidate, not registered
+    "rover_cell_v13_m8_topp",  # run 240, candidate, not registered
 ]
 
 # The layouts in play (rover_cell/versions.json, 12-06): their reports are
