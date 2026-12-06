@@ -1,15 +1,51 @@
 # A stage's first rail during the transfer, and the transfer once the pin arms are clear (run 222)
 
 Two opt-in layout fields (absent or false: every plan as before), planned, verified and walked
-by the critical chain (`layout/layout_ways.h`), priced on v39 (`rover_cell_v11` at 9 modules,
-`rover_cell_v11_m8` at 8) at seeds 1 and 2. No layout under `rover_cell/layouts/`, no version.
+by the critical chain (`layout/layout_ways.h`). Priced by 222-r1 on v39 and by 222-r2 on v41
+(`rover_cell_v13` at 9 modules, `rover_cell_v13_m8` at 8), the chosen version when it landed.
+The candidates `rover_cell/layouts/rover_cell_v13_r12.json` and `rover_cell_v13_m8_r12.json`
+(both fields; `make_candidates.py`) are not registered.
 
 | Field | What it does |
 |---|---|
 | `first_rail_early` | Each stage's first rail take may start with the transfer to its stage (the first stage's: with the tube_in, from its start); the arm holds the rail through the rest of the way and sets it once the stage opens. Planner: arm and rail `clearance_m + plan_pad_m` from the tube, its parts and the rover where they are; verifier: `clearance_m`. |
 | `ways_when_clear` | A transfer, and the bay_out, start once every arm still on a "back to wait" step is clear of the bay and the rover (and, out, of the next tube coming in) by `clearance_m + plan_pad_m` through the way, rather than once it is home; every arm is home by the bay_out's end. |
 
-## Price (s; mix = (cycle_s at 8 + cycle_s at 9) / 17; gain against v39 at the same seed)
+## Price on v41 (run 222-r2; s; mix = (cycle_s at 8 + cycle_s at 9) / 17)
+
+v41's seed-1 plans are `rover_cell/plans/`'s; the candidates' are this run's. The torque gate
+is `torque.sh` (`//layout:torque_steps`, worst ratio of every joint of every arm over every bay
+as the gate reads it), with task 227's limits (KR 210 0.88, KR 20 0.90, KR 10 0.93); it
+reproduces v41's cards (pin_arm_b 0.8900 at both types).
+
+| layouts | seed | cycle_s at 9 | cycle_s at 8 | mix s/module | change s/module | bay 0 stages at 9 (s) | bay 0 stages at 8 (s) | verifier 9 and 8 | motor_torque_ratio 9 / 8 |
+|---|---:|---:|---:|---:|---:|---|---|---|---|
+| v41 (rover_cell_v13, _m8) | 1 | 414.51 | 377.11 | 46.57 | | 149.84 / 114.04 / 127.58 | 149.11 / 118.03 / 90.53 | complete, no fault | 0.8900 pin_arm_b (pass) / 0.8900 pin_arm_b (pass) |
+| both (rover_cell_v13_r12, _m8_r12) | 1 | 404.96 | 366.55 | 45.38 | -1.18 | 140.99 / 113.09 / 124.16 | 140.26 / 113.33 / 87.43 | complete, no fault | 0.8900 pin_arm_b (pass) / 0.8900 pin_arm_b (pass) |
+| both | 2 | not planned (run 222-r2 reached its time cap) | | | | | | | |
+
+- At 9 -9.55 s a bay, at 8 -10.56; -1.18 s a module (2.5 %), against -2.40 on v40 and -2.41 on
+  v39: run 221 already takes rails 4 and 7 a stage early on v41, and no critical chain of the
+  v41 plan passes through a first-rail-early wait (`layout_ways_test`, `Chain`); the chains
+  name the clear ways (each stage 2 waits on pin_arm_a's way back, each bay_out 1.37 s).
+- Stages open with rails 0, 5 and 8; bay 0's stage 1 shrinks 8.85 s at 9 and at 8.
+- Tightest margins, both plans: least clearance 0.0500 m against `clearance_m` 0.050 (as v41's
+  own); torque 0.8900 (pin_arm_b j2) against 0.90; an arm going back to wait under the moving
+  bay 0.0536 m (pin_arm_a's tool nose, bay 2's transfer) against 0.050; the held rail 0.6953 m;
+  least joint margin 6.00 degrees against 5.0.
+- A v41 planner peaks at 3.0 GB: two side by side with anything else were killed for memory
+  three times on this 6,450 MiB slot; one at a time, 705-1,127 s a plan on 2 cores.
+
+## On v40 with its own motors (run 222-r2, before task 227 landed)
+
+| layouts | seed | cycle_s at 9 | cycle_s at 8 | mix s/module | change s/module | motor_torque_ratio 9 / 8 (limits of task 228) |
+|---|---:|---:|---:|---:|---:|---|
+| v40 (rover_cell_v12, _m8) | 1 | 468.32 | 416.55 | 52.05 | | 0.9000 module_arm_a / 0.8999 (pass, 0.92) |
+| both | 1 | 449.10 | 394.99 | 49.65 | -2.40 | 0.9000 module_arm_a / 0.8999 (pass, 0.92) |
+
+Both verified complete. Task 227's motors fail v40 itself (KR 210 up to 1.30), so this is history.
+
+## On v39 (run 222-r1)
 
 | layouts | seed | cycle_s at 9 | cycle_s at 8 | mix s/module | gain s/module | bay 0 stages at 9 (s) | bay 0 stages at 8 (s) |
 |---|---:|---:|---:|---:|---:|---|---|
@@ -37,7 +73,7 @@ and 404.92 (mix 50.12).
   `module_arm_a`, seed 1, both types, equal to v39's within 2e-5 s): the take is the same
   moves earlier, and the rail is held only while the arm stands.
 
-## Tightest clearance through a way (R6; `ways_least` of the verifier)
+## Tightest clearance through a way on v39 (R6; `ways_least` of the verifier)
 
 | plan | held rail (module_arm) | arm off its wait pose holding nothing |
 |---|---|---|
@@ -50,13 +86,16 @@ and 404.92 (mix 50.12).
 ## Reproduce
 
 ```
-python3 -B docs/rover-cell-transfer-rules/make_candidates.py /tmp/cand
-bazel build --config=agent //layout:plan_layout
+python3 -B docs/rover-cell-transfer-rules/make_candidates.py /tmp/cand [rover_cell_v13]
+cp rover_cell/layouts/*.json /tmp/cand/                  # the planner looks for the base too
+bazel build --config=agent //layout:plan_layout //layout:torque_steps
 cd bazel-bin/layout/plan_layout.runfiles/_main
-LAYOUT_DIR=/tmp/cand taskset -c 0,1 ../../plan_layout rover_cell_v11_r12 --seed 1 --threads 2 \
-    --summary --out /tmp/plans/rover_cell_v11_r12_s1.json    # each of _r1 _r2 _r12, _m8_*, seeds 1 2
-python3 -B docs/rover-cell-transfer-rules/table.py /tmp/plans   # with v39's plans as rover_cell_v11[_m8]_s<seed>.json
+LAYOUT_DIR=/tmp/cand taskset -c 0,1 ../../plan_layout rover_cell_v13_r12 --seed 1 --threads 2 \
+    --summary --out /tmp/plans/rover_cell_v13_r12_s1.json    # each of _r1 _r2 _r12, _m8_*; one at a time
+cd -; docs/rover-cell-transfer-rules/torque.sh /tmp/cand /tmp/plans rover_cell_v13_r12_s1 ...
+python3 -B docs/rover-cell-transfer-rules/table.py /tmp/plans [rover_cell_v13]   # v41's plans as rover_cell_v13[_m8]_s1.json
 ```
 
-A plan takes 6-13 min on 2 cores, two side by side. The plan of both fields at 9, seed 1, is
-`layout/testdata/rover_cell_v11_r12.json` (`layout/layout_ways_test.cc`).
+A v39 plan takes 6-13 min on 2 cores, two side by side; a v41 plan 12-19 min, one at a time.
+The plan of both fields on v41 at 9, seed 1, is `layout/testdata/rover_cell_v13_r12.json`
+(`layout/layout_ways_test.cc`).
