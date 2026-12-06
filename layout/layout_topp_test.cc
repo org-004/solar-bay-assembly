@@ -116,7 +116,9 @@ TEST(Topp, APathSpeedPlaysTheSamePath) {
   for (size_t k = 0; k + 1 < knots.size(); ++k) {
     Eigen::VectorXd q, d1, d2;
     t->PathAt(knots[k], &q, &d1, &d2);
-    if (k > 0) EXPECT_LT((timed->At(time).position - q).norm(), 1e-9) << k;
+    if (k > 0) {
+      EXPECT_LT((timed->At(time).position - q).norm(), 1e-9) << k;
+    }
     time += 2.0 * (knots[k + 1] - knots[k]) / (speed[k] + speed[k + 1]);
   }
   EXPECT_NEAR(timed->duration(), time, 1e-9);
