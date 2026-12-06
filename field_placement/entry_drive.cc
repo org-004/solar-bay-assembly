@@ -328,7 +328,7 @@ std::string EntrySweepText(const std::vector<EntryReport>& draws) {
   if (sec.empty()) return "entry: not driven (replayed)\n";
   auto q = [](std::vector<double> v, double f) {
     std::sort(v.begin(), v.end());
-    return v[static_cast<size_t>(f * (v.size() - 1) + 0.5)];
+    return v[static_cast<size_t>(std::lround(f * static_cast<double>(v.size() - 1)))];
   };
   char text[1000];
   std::snprintf(text, sizeof text,
