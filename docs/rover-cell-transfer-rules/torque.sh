@@ -6,7 +6,7 @@
 #   docs/rover-cell-transfer-rules/torque.sh LAYOUT_DIR PLAN_DIR <layout>_s<seed>...
 set -e
 ld=$(realpath "$1"); pd=$(realpath "$2"); shift 2
-cd "$(dirname "$0")/../../bazel-bin/layout/torque_steps.runfiles/_main"
+cd "${TORQUE_BIN:-$(dirname "$0")/../../bazel-bin/layout}/torque_steps.runfiles/_main"
 for p in "$@"; do
   n=${p%_s*}; tmp=$(mktemp -d)
   ln -s "$pd/$p.json" "$tmp/$n.json"
