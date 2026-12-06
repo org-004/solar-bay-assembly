@@ -107,8 +107,9 @@ TEST(Physics, AddsTheServosTheWeldsAndTheFreeModuleAndNothingElse) {
   ASSERT_EQ(mb->nu, 7);
   ASSERT_EQ(mb->neq, 2);
   const std::string arm = layout->arms[0].name;
-  // models/arm.xml's gains, motor by motor, and the track's.
-  const double kp[6] = {5e6, 1e7, 5e6, 3e5, 3e5, 1e5};
+  // models/arm.xml's gains, motor by motor (task 227: scaled with each
+  // joint's inertia on KUKA's armature), and the track's.
+  const double kp[6] = {6.66e6, 1.25e7, 8.9e6, 7.15e5, 8.62e5, 3.73e5};
   for (int k = 0; k < 6; ++k) {
     const std::string name = arm + "_arm_motor_" + std::to_string(k + 1);
     const int id = mj_name2id(mb, mjOBJ_ACTUATOR, name.c_str());

@@ -69,8 +69,9 @@ constexpr double kLimitAllowance = 0.02;
 constexpr double kTrackingTolerance = 3e-4;
 
 // The largest torque allowed at the default speed, as a fraction of the
-// limit. The worst seen is 0.91, on joint 2 (see FullSpeedCanSaturate...).
-constexpr double kTorqueCeiling = 0.95;
+// limit. The worst seen is 0.953, on joint 2 (see FullSpeedCanSaturate...), on
+// KUKA's armature (task 227; 0.91 on the estimate before it).
+constexpr double kTorqueCeiling = 0.96;
 
 const VectorXd kHome{{0, -kHalfPi, kHalfPi, 0, kHalfPi, 0}};
 

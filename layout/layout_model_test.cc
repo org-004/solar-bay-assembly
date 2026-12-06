@@ -1244,11 +1244,13 @@ TEST(LayoutForm, DividedWorkAndTheLookups) {
   EXPECT_EQ(PointCount(*l, "module_set"), 9);
   EXPECT_EQ(PointCount(*l, "pin"), 36);
   EXPECT_EQ(PointCount(*l, "module_take"), 36);
-  // Two stocks of pins, "pins" and "pins_1": one magazine for each pin arm.
-  EXPECT_EQ(PointCount(*l, "pins_take"), 2);
-  ASSERT_EQ(PinStocks(*l).size(), 2u);
+  // Three stocks of pins, "pins", "pins_1" and "pins_2": one magazine for
+  // each pin arm (since task 227 the chosen layout has run 216's pin_arm_c).
+  EXPECT_EQ(PointCount(*l, "pins_take"), 3);
+  ASSERT_EQ(PinStocks(*l).size(), 3u);
   EXPECT_EQ(PinStocks(*l)[0]->name, "pins");
   EXPECT_EQ(PinStocks(*l)[1]->name, "pins_1");
+  EXPECT_EQ(PinStocks(*l)[2]->name, "pins_2");
   EXPECT_EQ(PointsOf(*l, l->work[0]), (std::vector<int>{0, 1, 2, 3, 4, 5, 9}));
   EXPECT_EQ(PointsOf(*l, l->work.back()), (std::vector<int>{6, 7, 8}));
   EXPECT_EQ(FindWork(*l, "rail_take", 9)->arm, "module_arm");
