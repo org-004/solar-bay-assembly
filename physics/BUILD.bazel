@@ -213,3 +213,21 @@ cc_test(
         "@googletest//:gtest_main",
     ],
 )
+
+# The reference a physics run plays on a leg (task 228,
+# layout/layout_leg_spline.h): through the plan's waypoints at the plan's
+# instants, its acceleration without a jump from one tick to the next, on
+# every leg of the chosen version's committed plans.
+#   bazel test --config=agent //physics:physics_reference_test --test_output=all
+cc_test(
+    name = "physics_reference_test",
+    srcs = ["physics_reference_test.cc"],
+    data = PLAN_FILES,
+    env = {"PLAN_DIR": "rover_cell/plans"},
+    deps = [
+        "//layout:layout_plan_data",
+        "//layout:layout_player",
+        ":physics_run",
+        "@googletest//:gtest_main",
+    ],
+)

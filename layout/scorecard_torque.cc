@@ -41,7 +41,8 @@ double TorqueLimitOf(const std::string& key) {
 
 std::optional<std::vector<StepTorque>> ComputeStepTorque(const Layout& layout, const Plan& plan,
                                                          const ModelPaths& paths,
-                                                         std::string* error) {
+                                                         std::string* error,
+                                                         bool smooth_legs) {
   std::map<int, int> bay_of;
   for (const StepTime& s : plan.steps) bay_of[s.number] = s.bay;
   std::unique_ptr<LayoutScene> scene;
@@ -62,6 +63,7 @@ std::optional<std::vector<StepTorque>> ComputeStepTorque(const Layout& layout, c
       *error = "the torque gate: " + arm.name + ": " + why;
       return std::nullopt;
     }
+    dynamics->set_smooth_legs(smooth_legs);
     const ArmMotion motion = MotionOf(*scene, scene->ArmIndex(arm.name), plan.figures);
     std::map<int, size_t> index;  // step -> out's entry
     for (const ArmPlan& ap : plan.arms) {

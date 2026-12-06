@@ -54,7 +54,8 @@ std::string RowOf(const std::string& out, const std::string& name) {
 TEST(ScoreLayout, PrintsEveryMeasureAndGateOfTheChosenLayout) {
   // The chosen layout since task 223 (v40, a correction of v39): every arm's
   // moves timed within its torque, so every gate passes, the torque gate on
-  // every arm at its physics-safe limit (task 220).
+  // every arm at its physics-safe limit (task 220, measured again by task
+  // 228: the KR 210s now name the gate, 0.9000 against 0.92).
   const Result run = Score({"rover_cell_v12"});
   EXPECT_EQ(run.exit_code, 0) << run.out;
   for (const char* name :
@@ -77,7 +78,7 @@ TEST(ScoreLayout, PrintsEveryMeasureAndGateOfTheChosenLayout) {
   // gated, and the limits' basis.
   const std::string torque = LineFrom(run.out, "motor_torque_ratio");
   for (const char* part : {" pass", " j", ", step ", "against its limit", "every arm gated",
-                           "KR 210 0.92", "KR 20 0.87", "KR 10 0.86"}) {
+                           "KR 210 0.92", "KR 20 0.89", "KR 10 0.90"}) {
     EXPECT_NE(torque.find(part), std::string::npos) << part << " in " << torque;
   }
   EXPECT_EQ(run.out.find("not gated"), std::string::npos) << run.out;
@@ -86,7 +87,7 @@ TEST(ScoreLayout, PrintsEveryMeasureAndGateOfTheChosenLayout) {
   const std::size_t at = run.out.find(twin_line);
   ASSERT_NE(at, std::string::npos) << run.out;
   const std::string twin = run.out.substr(at, run.out.find('\n', at) - at);
-  EXPECT_NE(twin.find(" <= 0.87 pass"), std::string::npos) << twin;
+  EXPECT_NE(twin.find(" <= 0.92 pass"), std::string::npos) << twin;
   EXPECT_EQ(twin.find("FAIL"), std::string::npos) << twin;
 }
 

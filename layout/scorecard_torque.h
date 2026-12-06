@@ -27,7 +27,7 @@
 // so a plan at 0.99 here could clip a motor in physics. Each model's limit is
 // 1.0 less the largest excess of physics over inverse dynamics measured on
 // any of its arms and joints run unclipped (TorqueLimitOf, kTorqueLimitBasis;
-// the measurement in docs/rover-cell-r1/run220/): an arm passes when its
+// the measurements in docs/rover-cell-r1/run220/ and run228/): an arm passes when its
 // worst demand is at most its model's limit, and the gate names the arm with
 // the least margin. One limit for all three models would hold the KR 210s
 // to the KR 10's excess, which physics does not show on them.
@@ -48,21 +48,25 @@ namespace cell::layout {
 
 inline constexpr char kTorqueGateName[] = "motor_torque_ratio";
 
-// The gate's limit of a catalogue model (task 220): 1.0 less physics' largest
-// excess over inverse dynamics on that model's arms, measured on
-// rover_cell_v11 and rover_cell_v11_m8, bay 0, every arm and stage, with the
-// KR 20 and KR 10 servos' force limits lifted so that none clips
-// (docs/rover-cell-r1/run220/README.md), rounded down to 0.01. 1.0 for a
-// model without a measurement (none is gated today).
+// The gate's limit of a catalogue model (task 220, measured again by task
+// 228): 1.0 less physics' largest excess over inverse dynamics on that
+// model's arms, rounded down to 0.01. Task 228 measured it on rover_cell_v12
+// and rover_cell_v12_m8 (v40), bay 0, every arm and stage, with every servo's
+// force limit lifted four times so that none clips, physics playing legs on
+// the smooth reference (layout/layout_leg_spline.h;
+// docs/rover-cell-r1/run228/README.md). Task 220's figures on v11 (0.92,
+// 0.87, 0.86) included the piecewise-linear legs' artefact. 1.0 for a model
+// without a measurement (none is gated today).
 inline constexpr double kTorqueLimitKr210 = 0.92;
-inline constexpr double kTorqueLimitKr20 = 0.87;
-inline constexpr double kTorqueLimitKr10 = 0.86;
+inline constexpr double kTorqueLimitKr20 = 0.89;
+inline constexpr double kTorqueLimitKr10 = 0.90;
 double TorqueLimitOf(const std::string& key);
 // The limits and their measure, as the gate's basis states them.
 inline constexpr char kTorqueLimitBasis[] =
-    "limits physics-safe (task 220): 1.0 less physics' largest excess over inverse dynamics, "
-    "servos unclipped, rover_cell_v11 and _m8 bay 0: KR 210 0.92 (+0.0781, module_arm j1), "
-    "KR 20 0.87 (+0.1281, pin_arm_b j2), KR 10 0.86 (+0.1388, bolt_arm j1)";
+    "limits physics-safe (task 220, measured again by task 228): 1.0 less physics' largest "
+    "excess over inverse dynamics, servos unclipped, legs on a smooth reference, "
+    "rover_cell_v12 and _m8 bay 0: KR 210 0.92 (+0.0783, module_arm j1), "
+    "KR 20 0.89 (+0.1029, pin_arm_b j2), KR 10 0.90 (+0.0914, bolt_arm j1)";
 
 // One arm's worst demand over the plan.
 struct ArmTorque {
@@ -100,10 +104,13 @@ struct StepTorque {
 
 // Every gated arm's demand step by step, in the layout's arm order and each
 // arm's segment order (layout/torque_steps.cc prints it beside a physics
-// record's torque_ratio: how R3's offset of task 220 was measured).
+// record's torque_ratio: how R3's offset of task 220 was measured). With
+// smooth_legs, legs on physics' smooth reference (ArmDynamics::set_smooth_legs;
+// task 228, R5); the gate does not use it.
 std::optional<std::vector<StepTorque>> ComputeStepTorque(const Layout& layout, const Plan& plan,
                                                          const ModelPaths& paths,
-                                                         std::string* error);
+                                                         std::string* error,
+                                                         bool smooth_legs = false);
 
 // The card's section: one line per arm.
 std::string TorqueText(const std::vector<ArmTorque>& arms);

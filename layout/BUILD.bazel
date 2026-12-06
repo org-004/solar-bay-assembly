@@ -697,6 +697,7 @@ cc_library(
     srcs = [
         "layout_bays.cc",
         "layout_least.cc",
+        "layout_leg_spline.cc",
         "layout_measure.cc",
         "layout_motion.cc",
         "layout_player.cc",
@@ -706,6 +707,7 @@ cc_library(
     hdrs = [
         "layout_bays.h",
         "layout_least.h",
+        "layout_leg_spline.h",
         "layout_measure.h",
         "layout_player.h",
         "layout_plan_stages.h",

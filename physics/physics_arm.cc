@@ -21,6 +21,7 @@
 #include "arm/arm.h"
 #include "arm/arm_follower.h"
 #include "core/mj_handles.h"
+#include "layout/layout_leg_spline.h"
 #include "layout/layout_plan_stages.h"
 #include "physics/physics_frames.h"
 
@@ -291,7 +292,10 @@ ArmChainResult RunArmChain(const Layout& layout, const Plan& plan, const Physics
   auto plan_at = [&](long k) {
     return Clamp(start + (static_cast<double>(k - hold_ticks)) * options.timestep, start, end);
   };
-  auto config_of = [&](double t) { return player.At(Clamp(t, start, end)).arms[arm].config; };
+  // The plan's angles, its legs on the smooth reference (task 228,
+  // layout/layout_leg_spline.h).
+  const SmoothReference reference(player, arm, chain.name);
+  auto config_of = [&](double t) { return reference.At(Clamp(t, start, end)); };
   auto sample = [&](double t, Eigen::VectorXd* q, Eigen::VectorXd* v, Eigen::VectorXd* a) {
     const Config c0 = config_of(t - kDifference);
     const Config c1 = config_of(t);

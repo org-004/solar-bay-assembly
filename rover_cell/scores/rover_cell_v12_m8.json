@@ -3,7 +3,7 @@
   "layout_sha256": "f26fe51bc9d99c80d260e471f18fa7a38d1d5b238f25de880e97ec070e218078",
   "plan_sha256": "277ee6ba14e6ef087d43767c90ccfe8edf6c6c4b2f923266c0df5bd79f6354ca",
   "rates_sha256": "92ab60e5a186cfa526dc292ba67cf3583391499d692475f143aaa1287ab63614",
-  "physics_sha256": "45ed78675dfb16718b91f6dab606cd6b58c6e17b92b6d46279bd9e2cb37a22a0",
+  "physics_sha256": "4794cbc1e0443deca4542155f862ac41b91e6d80fafe3a42fd052108bb7b42f7",
   "measures": [
     {
       "name": "cycle_s",
@@ -30,7 +30,7 @@
       "unit": "1",
       "better": "higher",
       "known": "measured",
-      "basis": "physics/rover_cell_v12_m8.json: steps 148 (bolt_arm 5 of 12, module_arm 21 of 21, module_arm_a 19 of 19, pin_arm_a 61 of 62, pin_arm_b 42 of 42) of modules 0, 2, 1, 3, 5, 4, 6, 7 (8 of the record's 8 takes of one bay) and rails 0, 1, 2, 3, 4, 5, 6, 7, 8 (9 of the record's 9 rail sets) carried out in physics, 341.974985 s of one bay's 422.901840 s counted"
+      "basis": "physics/rover_cell_v12_m8.json: steps 155 (bolt_arm 12 of 12, module_arm 21 of 21, module_arm_a 19 of 19, pin_arm_a 61 of 62, pin_arm_b 42 of 42) of modules 0, 2, 1, 3, 5, 4, 6, 7 (8 of the record's 8 takes of one bay) and rails 0, 1, 2, 3, 4, 5, 6, 7, 8 (9 of the record's 9 rail sets) carried out in physics, 341.974985 s of one bay's 422.901840 s counted"
     },
     {
       "name": "part_count",
@@ -234,12 +234,12 @@
     },
     {
       "name": "motor_torque_ratio",
-      "figure": 0.8598,
-      "limit": 0.87,
+      "figure": 0.8999,
+      "limit": 0.92,
       "unit": "1",
       "holds": "<=",
       "pass": true,
-      "basis": "worst |torque| over the motor's limit against the arm's limit, inverse dynamics along every segment of the plan's bays: pin_arm_a j2, step 316 (bay 1, retreat), 0.8598 against its limit 0.87; every arm gated; limits physics-safe (task 220): 1.0 less physics' largest excess over inverse dynamics, servos unclipped, rover_cell_v11 and _m8 bay 0: KR 210 0.92 (+0.0781, module_arm j1), KR 20 0.87 (+0.1281, pin_arm_b j2), KR 10 0.86 (+0.1388, bolt_arm j1)"
+      "basis": "worst |torque| over the motor's limit against the arm's limit, inverse dynamics along every segment of the plan's bays: module_arm_a j2, step 177 (bay 1, retreat), 0.8999 against its limit 0.92; every arm gated; limits physics-safe (task 220, measured again by task 228): 1.0 less physics' largest excess over inverse dynamics, servos unclipped, legs on a smooth reference, rover_cell_v12 and _m8 bay 0: KR 210 0.92 (+0.0783, module_arm j1), KR 20 0.89 (+0.1029, pin_arm_b j2), KR 10 0.90 (+0.0914, bolt_arm j1)"
     }
   ],
   "torque": [
@@ -260,7 +260,7 @@
       "model": "kr20_r1810_2",
       "gated": true,
       "ratio": 0.8598,
-      "limit": 0.87,
+      "limit": 0.89,
       "axis": "j2",
       "step": 316,
       "bay": 1,
@@ -272,7 +272,7 @@
       "model": "kr20_r1810_2",
       "gated": true,
       "ratio": 0.8594,
-      "limit": 0.87,
+      "limit": 0.89,
       "axis": "j1",
       "step": 101,
       "bay": 0,
@@ -284,7 +284,7 @@
       "model": "kr10_r1100_2",
       "gated": true,
       "ratio": 0.7779,
-      "limit": 0.86,
+      "limit": 0.9,
       "axis": "j3",
       "step": 12,
       "bay": 0,

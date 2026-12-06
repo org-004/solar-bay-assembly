@@ -23,7 +23,8 @@
 //     free body, welded at the tool's working point at the end of the take's
 //     work and let go when the plan's arm stops holding it;
 //   - hold_s at the chain's first pose, the plan's clock stopped, then the
-//     plan's own angles through ArmFollower, its track driven as PhysicsRun
+//     plan's own angles through ArmFollower (its legs on the smooth
+//     reference of layout/layout_leg_spline.h since task 228), its track driven as PhysicsRun
 //     drives the module arm's;
 //   - every tick the joint and track errors and each motor's force over its
 //     limit; every sample_s the tool's working point against the plan and
