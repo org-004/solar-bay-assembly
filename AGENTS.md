@@ -8,6 +8,8 @@ to work. Tell a subagent you brief to read it first.
 - `bazel test //...` builds and tests everything; builds are optimized by default.
 - While iterating, test the package you change: `bazel test //layout/...`.
 - Beside other agents on one machine, add `--config=agent` (three cores, three jobs).
+- In a slot, every `bazel build`/`test` gets the slot's memory budget (`tools/bazel`, run by
+  Bazelisk; the limit less 2,048 MiB): nothing to add. CI and a machine with no limit are unchanged.
 - One Bazel command at a time per checkout; a git worktree has a lock of its own.
 - The large tests (`bazel query 'attr(size, large, tests(//...))'`) replay and score the
   committed plans and take minutes each. Run them when your change can move a plan, a score

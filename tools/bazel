@@ -1,0 +1,32 @@
+#!/bin/sh
+# Bazelisk runs this in place of Bazel (task 233), with the real binary in
+# $BAZEL_REAL. Before every command it writes bazel-memory.bazelrc at the
+# workspace root, which .bazelrc try-imports (git ignores it, /bazel-*):
+#
+#   build --local_resources=memory=<budget>
+#
+# the budget of tools/memory_budget.sh, the value tools/check.sh passes too. So
+# every build, test, coverage, run and cquery an engineer types in a container
+# with a memory limit counts the memory the heavy actions declare
+# (bazel/memory.bzl) against the slot, not the node's 16 GiB; `--announce_rc`
+# prints the line. query, info and the rest do not read `build` lines. With no
+# budget (no limit, CI) the file is removed and nothing is added. A
+# --local_resources=memory on the command line wins. Run Bazel without Bazelisk
+# and the file is not refreshed.
+real=${BAZEL_REAL:-}
+if [ -z "$real" ]; then
+  echo "tools/bazel: run it through Bazelisk (BAZEL_REAL is not set)" >&2
+  exit 2
+fi
+root=$(cd "$(dirname "$0")/.." && pwd)
+rc="$root/bazel-memory.bazelrc"
+budget=$("$root/tools/memory_budget.sh")
+if [ -z "$budget" ]; then
+  rm -f "$rc"
+else
+  want="build --local_resources=memory=$budget"
+  # Rewritten only when it changes: an untouched file keeps Bazel's caches.
+  [ "$(cat "$rc" 2>/dev/null)" = "$want" ] ||
+    { echo "$want" >"$rc.$$" && mv -f "$rc.$$" "$rc"; }
+fi
+exec "$real" "$@"

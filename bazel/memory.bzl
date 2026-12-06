@@ -12,12 +12,14 @@ Two halves:
   - each heavy action declares its peak: a test by takes_mib(N) among its
     tags (Bazel's "resources:memory:N"), a checker report by CHECK_REPORT_MIB
     (bazel/check_report.bzl's resource_set);
-  - tools/check.sh gives Bazel a budget read from the container's limit,
-    /sys/fs/cgroup/memory.max less 2,048 MiB: the Bazel server (813 to
+  - tools/bazel (which Bazelisk runs in place of Bazel, so every build, test,
+    coverage and run an engineer types) and tools/check.sh give Bazel a budget
+    from tools/memory_budget.sh, read from the container's limit,
+    /sys/fs/cgroup/memory.max less 2,048 MiB (at least 1,024): the Bazel server (813 to
     1,545 MiB resident over a checker edit's check.sh in run 232; its heap
     grows with its age), its client, the shell and the engineer's agent
-    (about 250 MiB). With no limit (CI, a plain machine)
-    Bazel keeps its default budget.
+    (about 250 MiB). With no limit (a plain machine) or
+    GITHUB_ACTIONS=true (CI) Bazel keeps its default budget.
 
 N is the peak resident memory measured for the target in run 232
 (/proc/<pid>/status VmRSS sampled every 0.5 s over a whole check.sh after a

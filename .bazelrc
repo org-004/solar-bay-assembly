@@ -67,3 +67,7 @@ test:asan --test_env=ASAN_OPTIONS=detect_leaks=0:abort_on_error=1
 build:ubsan --per_file_copt=^(core|arm|bay|layout|physics|viewer|interfaces|rover_cell|field_placement)/.*\.cc$@-fsanitize=undefined,-fno-omit-frame-pointer
 build:ubsan --linkopt=-fsanitize=undefined
 test:ubsan --test_env=UBSAN_OPTIONS=print_stacktrace=1:halt_on_error=1
+
+# The slot's memory budget, written by tools/bazel (run by Bazelisk) before each
+# command and absent on CI and where there is no memory limit (task 233).
+try-import %workspace%/bazel-memory.bazelrc
