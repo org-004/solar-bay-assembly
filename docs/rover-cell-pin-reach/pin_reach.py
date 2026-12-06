@@ -30,8 +30,9 @@ Only reach, the poses that come with it and the number of arms change:
                    the tube's place shared by the arms left out.
   --no-moves       Every pin-arm move 0 s, its settle included (legs and process kept).
 
-CP-SAT on the whole stage (242's per-arm circuits with each step's arm free), 2 workers,
-interleaved, a deterministic limit, seed 1: the same command prints the same file. A figure is
+CP-SAT on the whole stage (242's per-arm circuits with each step's arm free), one worker, a
+deterministic limit, seed 1: the same command prints the same file (with 242's 2 interleaved
+workers an open stage's bound moved by 0.1 s between runs). A figure is
 "proven" when the solver proves optimality, else the best span and the solver's bound are both
 printed and their difference is the gap.
 """
@@ -122,7 +123,7 @@ class Model:
         return [an for an in self.names if (an, m, h, kind) in self.at]
 
 
-def solve(M, modules, release, index_s=0.0, limit=60.0, workers=2):
+def solve(M, modules, release, index_s=0.0, limit=60.0, workers=1):
     from ortools.sat.python import cp_model
     ops = fc.ops_of(modules)
     able = {i: M.able(m, h, kind) for i, (_, m, h, kind, _) in enumerate(ops)}
@@ -287,8 +288,8 @@ def main(argv):
           % (plan["layout"], bay, what, n_arms, " (pin_arm_d = pin_arm_c's twin, unplaced)"
              if n_arms == 4 else "", "index %.1f s" % index_s if reach == "any" else "no index",
              "every pin-arm move 0 s" if no_moves else "moves as 242"))
-    print("Every arm locates, pins and swages (242's R1 tools). Solver: CP-SAT, 2 workers, "
-          "interleaved, deterministic limit %.0f.\n" % limit)
+    print("Every arm locates, pins and swages (242's R1 tools). Solver: CP-SAT, 1 worker, "
+          "deterministic limit %.0f.\n" % limit)
     rows = []
     for k, ms in enumerate(mods):
         if not ms:
