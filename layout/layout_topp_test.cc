@@ -63,12 +63,12 @@ TEST(Topp, AConstantInertiaIsBangBang) {
   for (int k = 0; k <= n; ++k) {
     p.s.push_back(length * k / n);
     p.dq.push_back({1, 0, 0, 0, 0, 0, 0});
-    p.a.push_back({m, 0, 0, 0, 0, 0, 0});
+    p.a.push_back({m, 0, 0, 0, 0, 0, 0, 0});
     p.b.push_back({});
     p.d.push_back({});
     p.c.push_back({});
   }
-  const std::array<double, 7> limit = {force, 1, 1, 1, 1, 1, 1};
+  const ToppRow limit = {force, 1, 1, 1, 1, 1, 1, 1};
   for (double speed : {100.0, 1.0}) {
     std::vector<double> x;
     std::string error;
