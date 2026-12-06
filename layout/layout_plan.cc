@@ -27,6 +27,7 @@
 #include "layout/layout_plan_stages.h"
 #include "layout/layout_plan_tries.h"
 #include "layout/layout_stages.h"
+#include "layout/layout_timed.h"
 #include "layout/layout_ways.h"
 #include "core/portable_random.h"
 #include "arm/rrt.h"
@@ -146,42 +147,7 @@ struct ArmEnd {
 
 }  // namespace
 
-// ------------------------------------------------------------- MoveWorld
-
-namespace {
-
-PairQuery MoveQuery(const LayoutScene& scene, int arm, const std::string& tool,
-                    const std::string& held, const Built& built) {
-  // The other arms where the data has them (at their wait poses, with
-  // their first tools), so that no move passes through an arm that stands
-  // at its wait pose.
-  ObstacleOptions options;
-  options.other_arms = true;
-  return PairQuery(scene, arm, scene.Moving(arm, tool, held),
-                   scene.Obstacles(arm, tool, built, DesignPairs{}, options));
-}
-
-}  // namespace
-
-MoveWorld::MoveWorld(const LayoutScene& scene, int arm, const std::string& tool,
-                     const std::string& held, const Built& built,
-                     double clearance_m)
-    : scene_(scene),
-      arm_(arm),
-      clearance_m_(clearance_m),
-      query_(MoveQuery(scene, arm, tool, held, built)) {}
-
-Nearest MoveWorld::Least(mjData* d, const Config& c, double far) const {
-  scene_.SetPose(d, arm_, ToPose(c));
-  query_.Place(d);
-  return query_.Least(d, far);
-}
-
-bool MoveWorld::Free(mjData* d, const Config& c) const {
-  scene_.SetPose(d, arm_, ToPose(c));
-  query_.Place(d);
-  return !query_.Closer(d, clearance_m_);
-}
+// MoveWorld: layout/layout_timed.cc.
 
 // ------------------------------------------------------------ PlanLayout
 
@@ -240,6 +206,7 @@ class Planner {
   void StateAt(int a, double t, Config* c, std::string* tool,
                std::string* held, int* segment) const;
   Conflict Check(int a, const Block& b, double s, mjData* d);
+  bool AgainstMotion(int a, Block& b, double ready, double* s, mjData* d);  // layout/layout_timed.h
   const std::vector<MovingGeom>& ArmSet(int a, const std::string& tool, const std::string& held);
   const std::vector<Obstacle>& ArmObstacles(int a, const std::string& tool,
                                             const std::string& held);
@@ -1112,6 +1079,38 @@ void Planner::Place(int a, Block& b, double s, double ready,
   if (step.kind == "tool_change" && !b.parking) st.end.tool = step.tool_after;
 }
 
+// moves_against_motion (layout/layout_timed.h), a block held 1 s or more: from the earliest start after
+// which it meets another arm only on its moves, its moves planned against the others over their windows.
+bool Planner::AgainstMotion(int a, Block& b, double ready, double* s, mjData* d) {
+  double from = *s;
+  for (Conflict q; from - kShiftS > ready - 1e-9 && (q = Check(a, b, from - kShiftS, d)).any && q.my_kind == "move";) from -= kShiftS;
+  for (int attempt = 0; attempt < 3 && from < *s - 1e-9; ++attempt, from = ready + kShiftS * std::ceil(((from + *s) / 2 - ready) / kShiftS - 1e-9)) {
+    Block nb = b;
+    bool found = true;
+    for (size_t k = 0; k < b.moves.size() && found; ++k) {
+      const MoveJob& job = moves_[b.moves[k]]; Segment& x = nb.segs[job.segment];
+      std::vector<ArmsAt> at;
+      for (double t = from + x.t0; t <= *s + x.t1 + kShiftS; t += kShiftS) {
+        ArmsAt now{std::vector<Config>(scene_->ArmCount()), std::vector<std::string>(scene_->ArmCount()), std::vector<std::string>(scene_->ArmCount())};
+        for (int o = 0, seg = 0; o < scene_->ArmCount(); ++o) if (o != a) StateAt(o, t, &now.poses[o], &now.tools[o], &now.held[o], &seg);
+        if (at.empty() || !(at.back() == now)) at.push_back(now);
+      }
+      MotionMove mm{a, x.tool, x.held, x.built, job.from, job.to, job.seed, job.step};
+      const std::vector<int> budgets(f_.budgets.begin(), f_.budgets.begin() + std::min<size_t>(2, f_.budgets.size()));
+      found = job.found && PlanAgainstMotion(*scenes_[job.stage], motions_[a], f_, budgets, options_.threads, at, &mm);
+      result_.queries += mm.queries; std::string why;
+      found = found && timer_.Time(scene_->arm(a).use->name, mm.path, x.tool, x.held, motions_[a], f_, &x.speed_scale, &x.planned_s, &why);
+      const double shift = x.t0 + x.planned_s + f_.settle_s - x.t1;
+      x.path = mm.path, x.budget = mm.budget, x.queries += mm.queries;
+      for (size_t n = job.segment; n < nb.segs.size(); ++n) nb.segs[n].t1 += shift, nb.segs[n].t0 += n > static_cast<size_t>(job.segment) ? shift : 0.0;
+    }
+    double ns = from; Conflict c{true};
+    for (; found && ns < *s && (c = Check(a, nb, ns, d)).any && !c.standing; ns += kShiftS) {}
+    if (found && !c.any && ns + nb.segs.back().t1 < *s + b.segs.back().t1 - 1e-9) { b = nb; *s = ns; return true; }
+  }
+  return false;
+}
+
 bool Planner::Schedule() {
   const int n = scene_->ArmCount();
   if (layout_.ways_when_clear) ways_ = std::make_unique<ClearWays>(layout_, *scene_, f_, shift_);
@@ -1369,6 +1368,7 @@ bool Planner::Schedule() {
         }
         s += kShiftS;
       }
+      if (!conflict.any && layout_.moves_against_motion && s >= c.ready + 1.0) AgainstMotion(c.arm, b, c.ready, &s, d.get());
       const std::string me = scene_->arm(c.arm).use->name;
       const BayStep& st = report_.steps[b.step_index];
       if (!conflict.any) {

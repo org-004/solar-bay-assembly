@@ -306,6 +306,13 @@ struct Layout {
   // instead of once every arm is home (layout/layout_ways.h). Without it, or
   // false, every arm is home first.
   bool ways_when_clear = false;
+  // "moves_against_motion" (optional, any base; run 230): a block that the
+  // schedule holds 1 s or more for another arm to pass has its moves planned
+  // again against the other arms where the schedule has them over the move's
+  // window (and at their wait poses, as every move), and is placed so when it
+  // then ends sooner (layout/layout_timed.h). Without it, or false, every move
+  // is planned with the other arms at their wait poses only.
+  bool moves_against_motion = false;
   // "sample_s" (optional, flat rack bases only; run 077): PlanFigures::sample_s,
   // in (0, kMaxSampleS] s. The scheduler checks the schedule's clearance every
   // sample_s and the verifier replays it at the plan's figure, so a smaller

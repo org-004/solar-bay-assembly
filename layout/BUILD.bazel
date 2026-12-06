@@ -738,10 +738,12 @@ cc_library(
         "layout_plan.cc",
         "layout_plan_tries.cc",
         "layout_replay.cc",
+        "layout_timed.cc",
     ],
     hdrs = [
         "layout_plan.h",
         "layout_plan_tries.h",
+        "layout_timed.h",
     ],
     deps = [
         "//bay:bay_hardware",

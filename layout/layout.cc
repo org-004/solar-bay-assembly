@@ -54,7 +54,8 @@ Layout ReadOnPlatforms(const Json& j) {
             "arms", "pallets", "stocks", "strap_bolts_from", "tube_in", "bay_out", "work", "rail_order", "items"},
            {"order", "staging", "retreat_legs", "approach_legs", "path_tries",
             "swage_after_pins", "borrowed_last", "sample_s", "stowed_apart",
-            "modules_while_bolting", "bay_modules", "first_rail_early", "ways_when_clear"});
+            "modules_while_bolting", "bay_modules", "first_rail_early", "ways_when_clear",
+            "moves_against_motion"});
   }
   l.bay_modules = BayModulesOf(j);
   l.name = String(FIELD(j, path, "name"));
@@ -216,6 +217,9 @@ Layout ReadOnPlatforms(const Json& j) {
   }
   if (j.contains("ways_when_clear")) {  // layout/layout.h
     l.ways_when_clear = Bool(j.at("ways_when_clear"), "ways_when_clear");
+  }
+  if (j.contains("moves_against_motion")) {  // layout/layout.h
+    l.moves_against_motion = Bool(j.at("moves_against_motion"), "moves_against_motion");
   }
   if (j.contains("modules_while_bolting")) {  // layout/layout.h
     l.modules_while_bolting = Bool(j.at("modules_while_bolting"), "modules_while_bolting");
