@@ -169,6 +169,11 @@ struct ModelSettings {
   double clamp_solref = 0.002;
 };
 
+// Task 236: the masts' lateral stiffness (N/m per tip), ratio and the clamp's solref (s).
+inline void SetMasts(double k, double zeta, double solref, ModelSettings* s) {
+  s->mast_lateral_k = k, s->mast_lateral_zeta = zeta, s->clamp_solref = solref;
+}
+
 // Task 215 (ours): the steered wheels' hold on the path across and in yaw,
 // as servos 100 times stiffer than the drive's (a0) so that the tyres' side
 // and yaw springs, not the steering, set the rover's modes (the across mode

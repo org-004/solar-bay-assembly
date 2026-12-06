@@ -298,7 +298,7 @@ EntryReport DriveEntry(const mjModel* m, mjData* d, const EntryPlan& plan, const
   for (long k = 0;; ++k) {
     TruthWindow(d, id, window, &truth);
     if (k == window) r.sway_mm = HalfRange(truth, &r.sway_where);
-    const bool met = damper.Within() && std::abs(d->qpos[q_y] - plan.PoseAt(plan.length()).y) <= damping.drive_limit;
+    const bool met = damper.Within();  // the grip's inertial unit only (entry_sway.h)
     if (!settle || met || k >= most) {
       r.settled = met;
       r.sensed_sway_mm = 1e3 * damper.SwayBound();
@@ -352,6 +352,16 @@ std::string EntryText(const EntryReport& r, const char* in) {
                 r.motion_parts_mm[3], in,
                 r.pose_x_mm, r.pose_y_mm, r.pose_yaw_deg, r.pose_z_mm, in, 1e3 * kC16, r.pile_mm,
                 r.pile_what.c_str(), r.pile_t, r.placed_mm, r.placed_what.c_str(), r.placed_t);
+  return text;
+}
+
+std::string EntryDrawText(int draw, const EntryReport& r) {
+  char text[400];
+  std::snprintf(text, sizeof text,
+                "draw %d entry: %.3f s, settle %.3f s, sensed %.2f mm, truth %.2f mm; C16 piles %.1f mm (%s), "
+                "placed %.1f mm (%s, t %.2f s)\n",
+                draw, r.seconds, r.settle_s, r.sensed_sway_mm, r.handover_sway_mm, r.pile_mm, r.pile_what.c_str(),
+                r.placed_mm, r.placed_what.c_str(), r.placed_t);
   return text;
 }
 

@@ -81,10 +81,8 @@ struct SwayDamperSettings {
   double force_noise = 1.3e-4;  // m/s^2/sqrt(Hz)
   // The hand-over's limits on the bound's parts (m): across + yaw, vertical +
   // pitch, along (2 mm: the bound reads 2-7 times the ends' motion the scene
-  // then shows, task 236's screening; the sweeps report that truth); and on
-  // the drive's following error at its end (m, its odometry against the
-  // plan's end; off).
-  double across_limit = 0.002, vertical_limit = 0.002, along_limit = 0.002, drive_limit = 1e9;
+  // then shows, task 236's screening; the sweeps report that truth).
+  double across_limit = 0.002, vertical_limit = 0.002, along_limit = 0.002;
 };
 
 class SwayDamper {
