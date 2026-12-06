@@ -155,7 +155,7 @@ cc_test_of(
         "//layout:check_report_rover_cell_v12",
     ],
     shard_count = 2,
-    tags = TAKES_2_CPUS + takes_mib(1300),
+    tags = TAKES_2_CPUS + takes_mib(1400),
     common = PHYSICS_RUN_TEST,
 )
 
@@ -166,7 +166,7 @@ cc_test_of(
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + PHYSICS_FILES + report_files([
         "rover_cell_v8",
     ]),
-    tags = WEEKLY_TAGS + TAKES_2_CPUS + takes_mib(1300),
+    tags = WEEKLY_TAGS + TAKES_2_CPUS + takes_mib(1400),
     common = PHYSICS_RUN_TEST,
 )
 

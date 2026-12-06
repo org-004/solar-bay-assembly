@@ -448,7 +448,7 @@ LAYOUT_CHECK_WEEKLY = "EightNineTen/BayCount.CheckerPointsAndSteps/0:EightNineTe
 
 cc_test_of(
     name = "layout_check_test",
-    tags = TAKES_2_CPUS + takes_mib(1400),
+    tags = TAKES_2_CPUS + takes_mib(1600),
     args = ["--gtest_filter=-" + LAYOUT_CHECK_WEEKLY],
     shard_count = 4,
     common = LAYOUT_CHECK_TEST,
@@ -458,7 +458,7 @@ cc_test_of(
 cc_test_of(
     name = "layout_check_weekly_test",
     args = ["--gtest_filter=" + LAYOUT_CHECK_WEEKLY],
-    tags = WEEKLY_TAGS + TAKES_2_CPUS + takes_mib(1400),
+    tags = WEEKLY_TAGS + TAKES_2_CPUS + takes_mib(1600),
     common = LAYOUT_CHECK_TEST,
 )
 
@@ -592,7 +592,7 @@ cc_test(
 # pin tool inside its arm is seen, v5 and v6 keep clear by clearance_m.
 cc_test(
     name = "wait_pose_test",
-    tags = takes_mib(700),
+    tags = takes_mib(800),
     size = "small",
     srcs = ["wait_pose_test.cc"],
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES,
@@ -611,7 +611,7 @@ cc_test(
 # code is part of the library layout_check.
 cc_test(
     name = "layout_rows_test",
-    tags = takes_mib(1200),
+    tags = takes_mib(1300),
     size = "small",
     srcs = ["layout_rows_test.cc"],
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES,
@@ -1237,7 +1237,7 @@ cc_test_of(
 #   bazel test --config=opt //layout:layout_bays_test
 cc_test(
     name = "layout_bays_test",
-    tags = takes_mib(700),
+    tags = takes_mib(900),
     size = "small",
     srcs = ["layout_bays_test.cc"],
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES,
