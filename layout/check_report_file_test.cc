@@ -4,9 +4,9 @@
 // field by field, every field of CheckReport (the verifier's and the
 // scorecard's among them); a report of another version of the layout, or of
 // another layout, is refused, not used; and every layout with
-// one_posture_per_module has its file. Compiled into
-// //layout:plan_replay_staged_test, whose data has the files (a cc_test of its own
-// would add targets that list googletest).
+// one_posture_per_module has its file. //layout:check_report_file_test and its
+// weekly twin, apart from :layout_plan since run 226 (they were compiled into
+// plan_replay_staged_test, which reran this file's 86 s on every replay edit).
 
 #include <algorithm>
 #include <array>
@@ -26,8 +26,8 @@
 #include "layout/layout.h"
 #include "layout/layout_check.h"
 #include "layout/layout_model.h"
-#include "layout/layout_plan.h"
 #include "layout/layout_report_file.h"
+#include "layout/layout_sha256.h"
 
 namespace cell::layout {
 namespace {
