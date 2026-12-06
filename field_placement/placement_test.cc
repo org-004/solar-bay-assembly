@@ -282,10 +282,10 @@ TEST(Entry, PlannedAs162) {
   EXPECT_NEAR(plan.length(), 4.246, 0.005);
   EXPECT_NEAR(plan.drive_seconds(), 5.246, 0.01);
   EXPECT_NEAR(plan.seconds(), 5.410, 0.01);
-  // The lowering ends with the unshaped drive (162: 0.89 s at run 158's
-  // 0.20 m/s; task 217's masts, the envelope's 0.40 m/s and 2 m/s^2: 0.55 s).
+  // The lowering ends with the unshaped drive, at 162's masts (run 158's).
   EXPECT_NEAR(plan.lower_start() + plan.lower_seconds(), plan.drive_seconds(), 1e-9);
-  EXPECT_NEAR(plan.lower_seconds(), 2 * 0.2 + (0.139 - 2.0 * 0.2 * 0.2) / 0.40, 1e-6);
+  EXPECT_NEAR(plan.lower_start(), 4.351, 0.01);
+  EXPECT_NEAR(plan.lower_seconds(), 0.895, 0.01);
   EXPECT_NEAR(plan.peak_steer(), Rover().steering_lock, 1e-9);
   const EntryPose start = plan.PoseAt(0), end = plan.PoseAt(plan.length());
   EXPECT_NEAR(start.x, 1.075, 0.001);  // 162's start offset, the aisle at +X

@@ -16,7 +16,7 @@
 // for this task): delta_p at the lock, the ramps at the field speed, no
 // steering at rest before the start, no straight at the end, the path's
 // position shaped by a ZV on the rover's along mode, and the lowering ending
-// when the unshaped drive ends ("overlapped", at the rover's masts): 4.246 m, 5.246 s of drive,
+// when the unshaped drive ends ("overlapped"): 4.246 m, 5.246 s of drive,
 // 5.410 s to the end of the shaped motion, 5.60 s with 162's settle to 1 mm
 // (which the scene does not wait for: the placement's own phases start at the
 // hand-over and meet whatever sway the entry leaves).
@@ -50,10 +50,12 @@ struct EntryFigures {
   double start_offset = 1.075;  // m
   double lateral_accel = 0.578;  // m/s^2
   double raise = 0.319, handover_rise = 0.180;  // m over the seated axis
-  // The masts (rover_machine.h kMastSpeed/kMastAccel, the envelope's since
-  // task 217: 0.40 m/s, 2 m/s^2; 162 lowered at run 158's 0.20 m/s, 1 m/s^2,
-  // ending with the drive either way).
-  double mast_speed = 0.40, mast_accel = 2.0;
+  // The masts as 162 lowered (run 158's 0.20 m/s, 1 m/s^2: rover_machine.h
+  // kSlowMastSpeed/kSlowMastAccel). The envelope's masts since task 217
+  // (0.40 m/s, 2 m/s^2) end the lowering no sooner (it ends with the drive)
+  // and took the 8-module bay's hold_6 cradle to 3,023 N (limit 3,000) at
+  // 300 kN/m in task 215's screening.
+  double mast_speed = 0.20, mast_accel = 1.0;
   // The ZV's mode: 162's along mode of the rover at 300 kN/m (der 158/160:
   // 3.05 Hz, 128's zeta 0.10), the design's, not the scene's (the rover is
   // not told its tyres, task 185).

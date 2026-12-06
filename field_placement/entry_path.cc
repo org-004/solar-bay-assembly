@@ -61,8 +61,8 @@ EntryFigures DesignEntryFigures() {
   f.steering_rate = r.steering_rate;
   f.speed = r.speed_travel;
   f.accel = r.accel_travel;
-  f.mast_speed = kMastSpeed;
-  f.mast_accel = kMastAccel;
+  f.mast_speed = kSlowMastSpeed;
+  f.mast_accel = kSlowMastAccel;
   return f;
 }
 
