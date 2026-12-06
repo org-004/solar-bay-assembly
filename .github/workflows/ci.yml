@@ -28,9 +28,15 @@ concurrency:
 
 jobs:
   # On 64-bit ARM, the platform the code is developed and proved on.
+  # A push or pull request is held to 90 minutes. The weekly run (schedule or
+  # by hand) also runs the weekly targets: on 7eb3628 (run 47691689189) the
+  # other weekly tests took 35 minutes before the mix sweep's ten shards
+  # (about 1,040 s each on this runner, four at a time) and the job was
+  # cancelled at 90 minutes with the last shard 8 minutes from its end, so
+  # it is given 150.
   check:
     runs-on: ubuntu-24.04-arm
-    timeout-minutes: 90
+    timeout-minutes: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 150 || 90 }}
     steps:
       - uses: actions/checkout@v7
 
