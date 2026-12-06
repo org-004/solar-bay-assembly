@@ -425,6 +425,7 @@ class PlacementController {
   // (task 178: see window_average); false until there are frames enough.
   bool Sense(double fresh_since, CameraFrame* sense, bool* off) const;
   bool Average(double since, int count, CameraFrame* out) const;
+  int FramesIn(double seconds) const;  // task 219: the frames the sensor gives in `seconds`
   bool NeedsFine(const CameraFrame& sense) const;
   // Task 178: the end face's nearest rim point to the shoulder along the
   // neck's axis (m), from the mean of the last `count` frames (false: none).
