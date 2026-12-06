@@ -128,10 +128,14 @@ TEST(LayoutMargins, TrackEndsAndCarriageGapsOfV19) {
 }
 
 // The module arm's torque by bay. On v4 ModuleArm is module_arm_a; its plan
-// was not made under a torque bound (torque_limit_scale is retired), and 8, 5
-// and 6 of each bay's 21 moves are over the motors' limits (worst 1.38, 1.42,
-// 1.34 of the limit, joint 1): v4 is not torque-feasible, which is why
+// was not made under a torque bound (torque_limit_scale is retired), and 12,
+// 10 and 10 of each bay's 21 moves are over the motors' limits (worst 1.85,
+// 1.89, 1.81 of the limit, joint 1): v4 is not torque-feasible, which is why
 // rover_cell_v5 replaced it (ChosenLayoutsKukasStayWithinTheirMotors below).
+// Run 245: the counts were 8, 5, 6 (worst 1.38, 1.42, 1.34) until 3bb4d61
+// (run 227) gave the KUKA arms their own motor data (armature and torque
+// limits in models/arm.xml): the same plan asks the same joint at the same
+// steps, a third more of a lower limit.
 TEST(LayoutMargins, TorqueByBayOfV19) {
   const V19& v = TheV19();
   ASSERT_TRUE(v.scene) << v.error;
@@ -146,8 +150,8 @@ TEST(LayoutMargins, TorqueByBayOfV19) {
   ASSERT_TRUE(TorqueByBay(v.plan, dynamics.get(), motion, arm, 1.0, &bays, &error)) << error;
   ASSERT_EQ(bays.size(), 3u);
   const int worst_step[] = {158, 337, 447};
-  const int over_one[] = {8, 5, 6};
-  const double worst[] = {1.380772677, 1.423780613, 1.337419658};
+  const int over_one[] = {12, 10, 10};
+  const double worst[] = {1.847059978, 1.891645285, 1.805797755};
   for (int b = 0; b < 3; ++b) {
     SCOPED_TRACE("bay " + std::to_string(b));
     std::printf("bay %d moves %d over_one %d over_scale %d worst %.9f axis %d step %d\n", b,
