@@ -1,7 +1,7 @@
 // first_rail_early and ways_when_clear (layout/layout_ways.h, run 222): the
 // fields read and refused, the rules' steps, ClearWays refusing a way while an
-// arm stands in it, and a plan the planner made with both fields on v39's
-// rover_cell_v11 (layout/testdata/rover_cell_v11_r12.json, seed 1, three bays
+// arm stands in it, and a plan the planner made with both fields on v40's
+// rover_cell_v12 (layout/testdata/rover_cell_v12_r12.json, seed 1, three bays
 // of 9; docs/rover-cell-transfer-rules/) verified with them, refused without
 // each, refused tampered, and walked by the critical chain.
 
@@ -47,19 +47,19 @@ std::string LayoutPath(const std::string& name) {
   return Env("LAYOUT_DIR", "rover_cell/layouts") + "/" + name + ".json";
 }
 
-// v39's layout at 9, its checker's report, and the plan made with both
+// v40's layout at 9, its checker's report, and the plan made with both
 // fields; loaded once.
 struct Loaded {
   std::string error;
-  Layout layout;  // rover_cell_v11 as committed.
+  Layout layout;  // rover_cell_v12 as committed.
   CheckReport report;
-  Plan plan;      // Of rover_cell_v11_r12.
+  Plan plan;      // Of rover_cell_v12_r12.
 };
 
 const Loaded& TheLoaded() {
   static const Loaded* loaded = [] {
     auto* l = new Loaded;
-    const std::string path = LayoutPath("rover_cell_v11");
+    const std::string path = LayoutPath("rover_cell_v12");
     std::optional<Layout> layout = LoadLayout(path, &l->error);
     if (!layout) return l;
     l->layout = *layout;
@@ -68,7 +68,7 @@ const Loaded& TheLoaded() {
     if (!report) return l;
     l->report = *report;
     std::optional<Plan> plan =
-        PlanFromJson(ReadFile("layout/testdata/rover_cell_v11_r12.json"), &l->error);
+        PlanFromJson(ReadFile("layout/testdata/rover_cell_v12_r12.json"), &l->error);
     if (!plan) return l;
     l->plan = *plan;
     return l;
@@ -80,10 +80,10 @@ const Loaded& TheLoaded() {
   const Loaded& c = TheLoaded();           \
   if (!c.error.empty()) FAIL() << c.error;
 
-// rover_cell_v11 with the fields, named as the plan's layout.
+// rover_cell_v12 with the fields, named as the plan's layout.
 Layout With(const Layout& base, bool rail, bool clear) {
   Layout l = base;
-  l.name = "rover_cell_v11_r12";
+  l.name = "rover_cell_v12_r12";
   l.first_rail_early = rail;
   l.ways_when_clear = clear;
   return l;
@@ -109,10 +109,10 @@ bool AnyFault(const VerifyReport& r, const std::string& part) {
 
 TEST(Fields, ReadAndRefused) {
   const std::string dir = Env("TEST_TMPDIR", "/tmp");
-  nlohmann::json j = nlohmann::json::parse(ReadFile(LayoutPath("rover_cell_v11")));
+  nlohmann::json j = nlohmann::json::parse(ReadFile(LayoutPath("rover_cell_v12")));
   std::string error;
   {
-    const std::optional<Layout> plain = LoadLayout(LayoutPath("rover_cell_v11"), &error);
+    const std::optional<Layout> plain = LoadLayout(LayoutPath("rover_cell_v12"), &error);
     ASSERT_TRUE(plain) << error;
     EXPECT_FALSE(plain->first_rail_early);
     EXPECT_FALSE(plain->ways_when_clear);
@@ -145,7 +145,7 @@ TEST(Rules, TheFirstRailOfEachStageAndTheWayBack) {
     back += BackThroughWay(on, s) ? 1 : 0;
     EXPECT_EQ(BackThroughWay(on, s), s.kind == "to_wait") << s.what;
   }
-  // Stages 1, 2 and 3 of v11 open with rails 0, 4 and 7.
+  // Stages 1, 2 and 3 of v12 open with rails 0, 4 and 7.
   EXPECT_EQ(early, (std::vector<std::string>{"take rail 0", "take rail 4", "take rail 7"}));
   EXPECT_GT(back, 5);
 }

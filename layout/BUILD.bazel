@@ -1061,12 +1061,12 @@ cc_test_of(
 )
 
 # first_rail_early and ways_when_clear (layout/layout_ways.h, run 222): the
-# fields, ClearWays, and a plan of rover_cell_v11 with both verified, refused
+# fields, ClearWays, and a plan of rover_cell_v12 with both verified, refused
 # and walked by the critical chain.
 cc_test_of(
     name = "layout_ways_test",
     srcs = ["layout_ways_test.cc"],
-    data = PLAN_REPLAY_TEST["data"] + ["testdata/rover_cell_v11_r12.json"],
+    data = PLAN_REPLAY_TEST["data"] + ["testdata/rover_cell_v12_r12.json"],
     common = PLAN_REPLAY_TEST,
 )
 
