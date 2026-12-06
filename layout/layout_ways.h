@@ -1,0 +1,163 @@
+// The two rules of run 222 at a way (a stage's transfer, the bay's going out
+// and, for the first stage, its coming in), each an opt-in field of the
+// layout (layout/layout.h), and pieces the planner keeps here because
+// layout/layout_plan.cc is at its size cap.
+//
+//   first_rail_early (R1): the first rail_take of each stage may start
+//     before the stage opens: from the start of the transfer to it, or for
+//     the first stage of bay 0 from the tube_in's start (later bays may
+//     already, by R10). Its arm takes the rail and holds it through the rest
+//     of the transfer (or the tube_in and the clamp); its next step, the
+//     rail's set, waits for the stage to open as before. While the tube
+//     moves, the planner keeps the arm and its rail clearance_m + plan_pad_m
+//     from the tube, the rails and modules on it and the rover, where they
+//     are at each of its instants (AgainstWays); the verifier holds
+//     clearance_m at its own (WaysFaults).
+//   ways_when_clear (R2): a transfer, and the bay_out, start once every arm
+//     still on a "back to wait" step (kind to_wait) of the stages before is
+//     clear of the bay and the rover by clearance_m + plan_pad_m where they
+//     are through the way, instead of once it is home; at the bay_out also of
+//     the next tube and its rover coming in (with two rovers from the
+//     bay_out's start), and every arm has its wait pose by the bay_out's end,
+//     so that the next bay starts as before (layout/layout_bays.h). Every
+//     other step of the stages before still ends before the way starts. The
+//     planner finds the earliest such start (ClearWays); the verifier holds
+//     each arm off its wait pose through a way at clearance_m (WaysFaults)
+//     and lets the to_wait step run into the way (OffWaitInWay,
+//     StagedFaults).
+// Without either field nothing here is called and every plan is as before.
+
+#ifndef LAYOUT_LAYOUT_WAYS_H_
+#define LAYOUT_LAYOUT_WAYS_H_
+
+#include <functional>
+#include <map>
+#include <string>
+#include <utility>
+#include <vector>
+
+#include <Eigen/Core>
+
+#include "layout/layout.h"
+#include "layout/layout_check.h"
+#include "layout/layout_player.h"
+#include "layout/layout_scene.h"
+
+namespace cell::layout {
+
+// ------------------------------------------------ the planner's own pieces
+
+// The union of a work point's one or two states of the bay.
+Built UnionOfBuilt(const std::vector<Built>& states);
+// modules_while_bolting (layout/layout.h, run 130): the latest step of each
+// arm that the take of module m waits for: the bolts of rails m and m + 1
+// (modules_start "after_their_rails"; with "take_ahead" the set), and, as an
+// arm bolts in its order and each bolt waits for its rail's set, the set of
+// every rail that arm bolts up to them. Places in `steps`.
+std::map<std::string, size_t> BesideModuleLatest(const std::vector<BayStep>& steps, int m);
+
+// ------------------------------------------------------------- the rules
+
+// R1: whether `step` (one of a bay's `steps`) is the first rail_take of its
+// stage and the layout has first_rail_early.
+bool FirstRailEarly(const Layout& layout, const std::vector<BayStep>& steps,
+                    const BayStep& step);
+// R2: whether an arm may still be on `step` while a way runs: a "back to
+// wait" step (kind to_wait) under ways_when_clear.
+bool BackThroughWay(const Layout& layout, const BayStep& step);
+
+// The bay where it is on a way, in the first stage's scene: the tube, the
+// rails and modules of `built` moved by `bay`, the rover (on "rover_lane")
+// by `rover`; as the verifier's PlanPlayer::At places them.
+struct BayWhere {
+  Built built;
+  Eigen::Vector3d bay = Eigen::Vector3d::Zero();
+  Eigen::Vector3d rover = Eigen::Vector3d::Zero();
+};
+// At fraction u (0 .. 1) of the transfer from stage `from` (0-based).
+BayWhere InTransfer(const Layout& layout, int from, double u, const Built& built);
+// At fraction u of the bay_out, from the last stage's place.
+BayWhere GoingOut(const Layout& layout, double u, const Built& built);
+// The bare tube at fraction u of its tube_in, with its rover.
+BayWhere ComingIn(const Layout& layout, double u);
+// The least distance from `moving` (posed in d, kinematics done) to the bay
+// at `w`, out to `far`; the geoms are put back.
+Nearest AgainstTheBay(const LayoutScene& scene, mjData* d, const std::vector<MovingGeom>& moving,
+                      const BayWhere& w, double far);
+
+// ------------------------------------------------------------ planning
+
+// R1: a way on one bay's clock that a block may overlap: [t0, t1), and the
+// transfer's stage before (0-based), or -1 for the tube coming in; the
+// parts on the tube.
+struct WayWindow {
+  double t0 = 0.0, t1 = 0.0;
+  int from = -1;
+  Built built;
+};
+// The bay at instant t where a window says it is; kSceneFar when t is in
+// none.
+Nearest AgainstWays(const LayoutScene& scene, mjData* d, const std::vector<MovingGeom>& moving,
+                    const std::vector<WayWindow>& ways, double t, double far);
+// The end of the window an instant `end` lies in, or `end`: a block that
+// ends during a way stands there until the way has ended.
+double WaysHorizon(const std::vector<WayWindow>& ways, double end);
+
+// R2: an arm's to_wait block on the planner's clock.
+struct ArmBack {
+  int arm = -1;
+  double t0 = 0.0, t1 = 0.0;
+};
+// Poses arm `arm` as it is at instant t of the schedule in d (no
+// kinematics) and gives its moving set.
+using PoseAtFn = std::function<const std::vector<MovingGeom>&(int arm, double t, mjData* d)>;
+
+class ClearWays {
+ public:
+  // `shift`: the joint clock's time of the bay's 0 (BayClock::shift), whose
+  // instants k sample_s the verifier samples.
+  ClearWays(const Layout& layout, const LayoutScene& scene, const PlanFigures& f, double shift);
+  // The earliest start T >= ready of the transfer from stage `from`
+  // (0-based), or with from < 0 of the bay_out (then T >= home - its time),
+  // at which every arm of `back` is clear of the bay (and, out, of the next
+  // tube) by clearance_m + plan_pad_m at every instant of [T, T + the way's
+  // time] that its block still runs; `home`, when every block has ended,
+  // needs no check. `built` is on the tube.
+  double Start(int from, const Built& built, double ready, double home,
+               const std::vector<ArmBack>& back, const PoseAtFn& pose);
+
+ private:
+  bool Clear(int from, const Built& built, double T, double home,
+             const std::vector<ArmBack>& back, const PoseAtFn& pose);
+  const Layout& layout_;
+  const LayoutScene& scene_;
+  const double apart_, step_, shift_;
+  DataPtr data_;
+  std::map<std::vector<double>, double> cache_;
+};
+
+// ------------------------------------------------------------ verifying
+
+// Whether segment `s` of an arm (`segs` its row) may be off its wait pose,
+// or have another tool, during event `e` (tube_in, clamp or bay_out) of the
+// run's plan: R10 (a later bay's steps that touch neither tube nor bay, and
+// waits), R1 (in bay 0, before its clamp ends, from the start of the first
+// rail take of its first stage on) or R2 (a bay_out: a to_wait step).
+bool OffWaitInWay(const BayRun& run, const Plan& plan, const BayEvent& e,
+                  const std::vector<Segment>& segs, const Segment& s);
+
+// The verifier's check of R1 and R2 for a plan of the run: at every instant
+// k sample_s of each way that a field opens (bay 0's tube_in and clamp and
+// each transfer under first_rail_early; each transfer and bay_out under
+// ways_when_clear), each arm off its wait pose stays clearance_m (less
+// tolerance_m) from the bay and the rover where they are, and during a
+// bay_out from the next bay's tube coming in. The faults, and in *least the
+// tightest of the arms holding a part (R1's rail) and of those holding
+// nothing (R2's on their way back, R1's on its way to the take), for the
+// record (run 222, R6).
+std::vector<std::string> WaysFaults(const LayoutScene& scene, const BayRun& run, const Plan& plan,
+                                    const VerifyOptions& options, std::string* least);
+
+}  // namespace cell::layout
+
+#endif  // LAYOUT_LAYOUT_WAYS_H_

@@ -67,6 +67,11 @@
 // the bay's), and a module set needs the stage's magazine parks (an arm's
 // park after its pin magazine take, a block of its next step). The magazine
 // take itself is not put just in time in staged work.
+// Under first_rail_early (layout/layout_ways.h) a stage's first rail take
+// may start at its transfer's start (bay 0's first at the tube_in's start),
+// and the rail's set then waits for the transfer's end; under
+// ways_when_clear a transfer whose start falls inside an arm's "back to
+// wait" block links to that block, handed over when it is clear of the way.
 
 #ifndef LAYOUT_LAYOUT_CRITICAL_H_
 #define LAYOUT_LAYOUT_CRITICAL_H_

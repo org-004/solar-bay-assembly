@@ -103,6 +103,8 @@ int Main(int argc, char** argv) {
   }
   std::printf("plan %s\nok %d\n", name.c_str(), r.ok ? 1 : 0);
   for (const std::string& f : r.faults) std::printf("fault %s\n", f.c_str());
+  // first_rail_early / ways_when_clear (layout/layout_ways.h): none on a plan without them.
+  if (!r.ways_least.empty()) std::printf("ways_least %s\n", r.ways_least.c_str());
   for (const Closest& c : r.least) Print("least", c);
   for (const Closest& c : r.arm_pairs) Print("arm_pair", c);
   for (const Closest& c : r.least_zone) Print("least_zone", c);
