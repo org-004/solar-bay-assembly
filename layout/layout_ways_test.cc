@@ -119,12 +119,14 @@ TEST(Fields, ReadAndRefused) {
   }
   j["first_rail_early"] = true;
   j["ways_when_clear"] = true;
+  j["name"] = "both";
   std::ofstream(dir + "/both.json") << j.dump();
   const std::optional<Layout> both = LoadLayout(dir + "/both.json", &error);
   ASSERT_TRUE(both) << error;
   EXPECT_TRUE(both->first_rail_early);
   EXPECT_TRUE(both->ways_when_clear);
   j["ways_when_clear"] = "yes";
+  j["name"] = "bad";
   std::ofstream(dir + "/bad.json") << j.dump();
   error.clear();
   EXPECT_FALSE(LoadLayout(dir + "/bad.json", &error));
@@ -149,7 +151,8 @@ TEST(Rules, TheFirstRailOfEachStageAndTheWayBack) {
 }
 
 // ClearWays never starts a way while an arm of `back` stands where a
-// swage puts it, and starts it at once when no arm is on its way.
+// swage puts it (its tool at a hole of a module on the tube), and starts it
+// at once when no arm is on its way.
 TEST(ClearWays, RefusesAWayWhileAnArmIsAtTheBay) {
   NEED_LOADED();
   const Layout on = With(c.layout, true, true);
@@ -162,10 +165,14 @@ TEST(ClearWays, RefusesAWayWhileAnArmIsAtTheBay) {
   // pin_arm_b's pose in the middle of its first swage of the plan.
   const PlanPlayer player(*scene, c.report, c.plan);
   double at = -1.0;
+  const int n = static_cast<int>(c.report.steps.size());
   for (const ArmPlan& ap : c.plan.arms) {
     if (ap.name != "pin_arm_b") continue;
     for (const Segment& s : ap.segments) {
-      if (s.kind == "work" && at < 0.0) at = 0.5 * (s.t0 + s.t1);
+      if (s.kind != "work" || at >= 0.0 || BayOfStep(s.step, n) != 0) continue;
+      for (const BayStep& st : c.report.steps) {
+        if (st.number == s.step && st.kind == "swage") at = 0.5 * (s.t0 + s.t1);
+      }
     }
   }
   ASSERT_GT(at, 0.0);
