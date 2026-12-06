@@ -322,8 +322,18 @@ TEST(Placement, WithinItsLimitsOnEveryTyre) {
   replayed.drive_entry = false;  // task 215: the draws from the hand-over (the test's time)
   for (int i = 0; i < kTestDraws; ++i)
     pool.emplace_back([&, i] { draws[i] = RunPlacement(SampleDraw(1, i), replayed); });
+  // Task 215: the 8-module bay's entry driven at 300 kN/m too, then its placement.
+  RunSettings eight_set = set[1];
+  eight_set.model.bay = EightModuleBay();
+  Placement eight;
+  pool.emplace_back([&] { eight = RunPlacement(Draw{}, eight_set); });
   for (auto& t : pool) t.join();
-  EXPECT_TRUE(base[1].entry.driven);
+  for (const Placement* p : {&base[1], &eight}) {
+    EXPECT_TRUE(p->entry.driven);
+    EXPECT_GT(p->entry.seconds, EntryPlan(DesignEntryFigures()).seconds() - 1e-3);
+  }
+  ExpectWithinLimits(eight, "8-module bay, entry driven, zero errors at 300 kN/m");
+  EXPECT_LT(eight.seconds, kBaselineBound8[1]);
   for (int i = 0; i < 3; ++i) {
     const Placement& p = base[i];
     const std::string what = "zero errors at " + std::to_string(static_cast<int>(tyres[i] / 1e3)) + " kN/m";
@@ -421,7 +431,7 @@ TEST(EightModuleBay, WithinItsLimitsOnEveryTyre) {
   for (int i = 0; i < 3; ++i)
     pool.emplace_back([&, i] {
       RunSettings rs;
-      rs.drive_entry = false;  // task 215: from the hand-over (EntryDriven drives it at 300 kN/m)
+      rs.drive_entry = false;  // task 215: from the hand-over (WithinItsLimitsOnEveryTyre drives it at 300 kN/m)
       rs.model.bay = EightModuleBay();
       rs.model.tyre_stiffness = tyres[i];
       rs.model.tyre_zeta = TyreZetaFor(tyres[i]);
@@ -442,19 +452,6 @@ TEST(EightModuleBay, WithinItsLimitsOnEveryTyre) {
     EXPECT_EQ(p.peak_catch_n, 0.0) << what;
     EXPECT_GT(p.tip_clear_mm, 0.0) << what;
   }
-}
-
-// Task 215: the 8-module bay's entry driven at 300 kN/m, then its placement,
-// within every limit (as WithinItsLimitsOnEveryTyre's 9-module bay's).
-TEST(EightModuleBay, EntryDriven) {
-  RunSettings rs;
-  rs.model.bay = EightModuleBay();
-  rs.site = FirstBay(RunSettings{}).site;
-  const Placement p = RunPlacement(Draw{}, rs);
-  ExpectWithinLimits(p, "8-module bay, entry driven, zero errors at 300 kN/m");
-  EXPECT_TRUE(p.entry.driven);
-  EXPECT_GT(p.entry.seconds, EntryPlan(DesignEntryFigures()).seconds() - 1e-3);
-  EXPECT_LT(p.seconds, kBaselineBound8[1]);
 }
 
 TEST(FastMasts, WithinItsLimitsOn300kNm) {
