@@ -3,9 +3,10 @@
 A change to the checker (layout/layout_check*.cc, anything check_layout links)
 remakes the report of every one-posture layout whose check_report rule a
 build reaches, 125 to 310 s of CPU each (bazel/check_report.bzl). Run 225: a
-push makes the reports of the layouts still in play only, those of the
-versions whose status in rover_cell/versions.json is "chosen" or "candidate"
-(their bay of 8 modules included); every other one-posture layout's rule is
+push makes the reports of the chosen version's layouts only, those of the
+version whose status in rover_cell/versions.json is "chosen" (its bay of 8
+modules included); run 246: the candidates' reports are weekly too, so a
+candidate added to versions.json costs a push nothing. Every other one-posture layout's rule is
 tagged "manual" on a push (WEEKLY_TAGS, bazel/weekly.bzl) and its report, and
 every test case that reads it, runs in the weekly run.
 
@@ -13,12 +14,13 @@ The default is weekly: a layout is made on a push only when it is named in
 PER_PUSH_ONE_POSTURE_LAYOUTS, so a layout added to ONE_POSTURE_LAYOUTS alone
 costs a push nothing.
 
-To put a layout in play: add it to PER_PUSH_ONE_POSTURE_LAYOUTS below (with
-its version and status), and drop from the tests' weekly filters any case of
-it that should run on every push. CheckReportFile.EveryInPlayLayoutIsPerPush
-fails while a chosen or candidate version's one-posture layout is missing
-here, and while a layout named here is no longer in play. When a version is
-superseded, take its layouts out of the list: the cases that read their
+When a version becomes the chosen one: add its layouts to
+PER_PUSH_ONE_POSTURE_LAYOUTS below (with its version), and drop from the
+tests' weekly filters any case of it that should run on every push.
+CheckReportFile.EveryInPlayLayoutIsPerPush fails while the chosen version's
+one-posture layout is missing here, and while a layout named here is not a
+chosen version's. When a version is no longer chosen, take its layouts out of
+the list: the cases that read their
 reports must then be in a weekly filter (the push's test fails with "no
 report" otherwise), and no_weekly_report_on_push's test fails if a target a
 push builds still takes a weekly-only report as data.
@@ -65,14 +67,9 @@ ONE_POSTURE_LAYOUTS = [
     "rover_cell_v13_m8_topp",  # run 240, candidate, not registered
 ]
 
-# The layouts in play (rover_cell/versions.json, 12-06): their reports are
-# made on every push. Nothing else is.
+# The chosen version's layouts (rover_cell/versions.json, 12-06): their
+# reports are made on every push. Nothing else is (the candidates' are weekly).
 PER_PUSH_ONE_POSTURE_LAYOUTS = [
-    "rover_cell_v1",  # v26, candidate
-    "rover_cell_v6_two",  # v32, candidate
-    "rover_cell_v9",  # v36, candidate
-    "rover_cell_v9_two",  # v37, candidate
-    "rover_cell_v10",  # v38, candidate
     "rover_cell_v13",  # v41, chosen
     "rover_cell_v13_m8",  # v41, chosen (its bay of 8 modules)
 ]
