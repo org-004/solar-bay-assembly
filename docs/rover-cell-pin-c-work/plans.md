@@ -36,7 +36,7 @@ rover_cell_v13_g_b1_s1.log:fault: step 109 pin_arm_a: move from swage 3/0 retrea
 rover_cell_v13_g_b1_s1.log:fault: the schedule was not built: not every move was found
 ```
 
-Checks (check_layout, C16) and planner wall times:
+Checks (check_layout, C16) and planner wall times, in the order run (one at a time):
 
 ```
 rover_cell_v13_nb bays=1 seed=1 rc=0 wall=456s
@@ -65,4 +65,18 @@ check rover_cell_v13_g_m8 rc=0 pass=985 fail=0
 rover_cell_v13_g bays=1 seed=1 rc=1 wall=470s
 rover_cell_v13_g2 bays=1 seed=1 rc=1 wall=915s
 rover_cell_v13_g3 bays=1 seed=1 rc=1 wall=898s
+check rover_cell_v13_nb rc=0 pass=1056 fail=0
+check rover_cell_v13_nb_m8 rc=0 pass=983 fail=0
+check rover_cell_v13_c3 rc=0 pass=1058 fail=0
+check rover_cell_v13_c3_m8 rc=0 pass=985 fail=0
+check rover_cell_v13_c31_m8 rc=0 pass=985 fail=0
+check rover_cell_v13_d1 rc=0 pass=1058 fail=0
+check rover_cell_v13_d1_m8 rc=0 pass=985 fail=0
+check rover_cell_v13_d2 rc=0 pass=1058 fail=0
+check rover_cell_v13_d2_m8 rc=0 pass=985 fail=0
+check rover_cell_v13_g2 rc=0 pass=1058 fail=0
+check rover_cell_v13_g2_m8 rc=0 pass=985 fail=0
+check rover_cell_v13_g3 rc=0 pass=1058 fail=0
+check rover_cell_v13_g3_m8 rc=0 pass=985 fail=0
+check rover_cell_v13_c31 rc=0 pass=1058 fail=0 (run by hand before the queue)
 ```
