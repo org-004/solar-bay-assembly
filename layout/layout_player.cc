@@ -171,10 +171,23 @@ double RetreatDuration(const std::vector<Config>& path, double length_m,
   return LegAt(path, length_m, motion, f.retreat_speed, f.retreat_accel);
 }
 
+std::optional<Trajectory> SegmentTrajectory(const Segment& segment, const ArmMotion& motion,
+                                            const PlanFigures& f) {
+  std::optional<Trajectory> t = TrajectoryOf(segment.path, SegmentMotion(motion, segment), f);
+  if (!t || segment.path_speed.empty()) return t;
+  return t->WithPathSpeed(t->Knots(kToppLineStep, kToppBlendIntervals, nullptr), segment.path_speed);
+}
+
+double SegmentMoveDuration(const Segment& segment, const ArmMotion& motion, const PlanFigures& f) {
+  if (segment.path_speed.empty()) return MoveDuration(segment.path, SegmentMotion(motion, segment), f);
+  const std::optional<Trajectory> t = SegmentTrajectory(segment, motion, f);
+  return t ? t->duration() : -1.0;
+}
+
 Config ConfigAt(const Segment& segment, const ArmMotion& motion, const PlanFigures& f, double t) {
   if (segment.path.empty()) return {};
   if (segment.kind == "move") {
-    const std::optional<Trajectory> traj = TrajectoryOf(segment.path, SegmentMotion(motion, segment), f);
+    const std::optional<Trajectory> traj = SegmentTrajectory(segment, motion, f);
     if (!traj) return t >= segment.t1 ? segment.path.back() : segment.path.front();
     return ToConfig(traj->At(std::max(0.0, t - segment.t0)).position);
   }
@@ -256,7 +269,7 @@ PlanPlayer::PlanPlayer(const LayoutScene& scene, const BayRun& run, const Plan& 
       const Segment& seg = ap.segments[g];
       cache->duration = std::max(cache->duration, seg.t1);
       if (seg.kind == "move" && arm >= 0) {
-        list[g] = TrajectoryOf(seg.path, SegmentMotion(motions_[arm], seg), plan.figures);
+        list[g] = SegmentTrajectory(seg, motions_[arm], plan.figures);
       }
       if (seg.kind != "work") continue;
       auto it = cache->steps.find(seg.step);

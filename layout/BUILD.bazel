@@ -694,6 +694,7 @@ cc_library(
         "layout_motion.cc",
         "layout_player.cc",
         "layout_plan_stages.cc",
+        "layout_topp.cc",
         "layout_torque.cc",
         "layout_ways.cc",
     ],
@@ -704,6 +705,7 @@ cc_library(
         "layout_measure.h",
         "layout_player.h",
         "layout_plan_stages.h",
+        "layout_topp.h",
         "layout_torque.h",
         "layout_ways.h",
     ],
@@ -1569,3 +1571,24 @@ cc_test(
 )
 
 no_weekly_report_on_push(name = "weekly_report_test")
+
+# An arm's move_time_optimal (layout/layout_topp.h, task 240): the solver, the
+# profile's round trip, the field, and v41's committed module moves re-timed.
+#   bazel test --config=opt //layout:layout_topp_test
+cc_test(
+    name = "layout_topp_test",
+    tags = takes_mib(1500),
+    size = "medium",
+    srcs = ["layout_topp_test.cc"],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES,
+    env = LAYOUT_ENV | {"PLAN_DIR": "rover_cell/plans"},
+    deps = [
+        ":layout",
+        ":layout_model",
+        ":layout_plan",
+        ":layout_player",
+        "//arm:path_timing",
+        "@eigen",
+        "@googletest//:gtest_main",
+    ],
+)

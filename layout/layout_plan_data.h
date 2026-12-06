@@ -130,6 +130,10 @@ struct Segment {
   // its motors within that fraction of their limits (run 187). 1 otherwise;
   // the plan file names it only when it is not 1.
   double speed_scale = 1.0;
+  // A move of an arm with move_time_optimal (layout/layout_parts.h, task
+  // 240): its path speed at each of its trajectory's knots (SegmentTrajectory,
+  // layout/layout_player.h); empty otherwise, and then not in the plan file.
+  std::vector<double> path_speed;
   // A wait only.
   std::string reason;
 };
@@ -210,6 +214,9 @@ double LegDuration(const std::vector<Config>& path, double length_m,
 // leg_accel: the duration of a retreat.
 double RetreatDuration(const std::vector<Config>& path, double length_m,
                        const ArmMotion& motion, const PlanFigures& f);
+// A move segment's duration without the settle: MoveDuration at its speed_scale,
+// or its time-optimal timing's (Segment::path_speed; SegmentTrajectory, layout/layout_player.h).
+double SegmentMoveDuration(const Segment& segment, const ArmMotion& motion, const PlanFigures& f);
 // Where the arm is at time t of a segment (t0 <= t <= t1; clamped).
 Config ConfigAt(const Segment& segment, const ArmMotion& motion,
                 const PlanFigures& f, double t);

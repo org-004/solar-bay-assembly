@@ -111,6 +111,7 @@ struct MoveJob {
   std::int64_t queries = 0;
   std::vector<Config> path;
   double planned_s = 0.0, speed_scale = 1.0;  // Segment::speed_scale.
+  std::vector<double> path_speed;              // Segment::path_speed (move_time_optimal, task 240).
   double model_s = 0.0;
   std::string note;
   std::vector<std::string> log;  // Each budget's RRT report.
@@ -874,7 +875,7 @@ void Planner::PlanMoves() {
     result_.queries += job.queries;
     std::string why;
     if (job.found && !timer_.Time(scene_->arm(job.arm).use->name, job.path, job.tool, job.held,
-                                 motions_[job.arm], f_, &job.speed_scale, &job.planned_s, &why)) {
+                                 motions_[job.arm], f_, &job.speed_scale, &job.planned_s, &why, &job.path_speed)) {
       Fault(Fmt("step %d: its move cannot be timed within its motors: %s", job.step, why.c_str()));
     }
     MoveRow row;
@@ -897,11 +898,10 @@ void Planner::PlanMoves() {
     }
     Block& b = blocks_[job.block];
     Segment& s = b.segs[job.segment];
-    s.found = job.found;
-    s.budget = job.budget;
-    s.queries = job.queries;
+    std::tie(s.found, s.budget, s.queries) = std::make_tuple(job.found, job.budget, job.queries);
     s.planned_s = job.planned_s;
     s.speed_scale = job.speed_scale;
+    s.path_speed = job.path_speed;
     s.model_s = job.model_s;
     s.seed = job.seed;
     s.built = job.built;

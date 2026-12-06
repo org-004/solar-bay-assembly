@@ -11,6 +11,7 @@
 #include <Eigen/Geometry>
 
 #include "layout/layout_leg_spline.h"
+#include "layout/layout_topp.h"
 
 namespace cell::layout {
 
@@ -191,6 +192,25 @@ ArmDynamics::Model* ArmDynamics::Get(const std::string& tool, const std::string&
   return &models_.emplace(key, std::move(m)).first->second;
 }
 
+bool ArmDynamics::Inverse(const std::string& tool, const std::string& held, const Config& q,
+                          const Config& v, const Config& a, std::array<double, 7>* force,
+                          std::string* error) {
+  Model* m = Get(tool, held, error);
+  if (m == nullptr) return false;
+  const mjModel* model = m->model.get();
+  mjData* d = m->data.get();
+  mju_zero(d->qvel, model->nv);
+  mju_zero(d->qacc, model->nv);
+  for (int j = 0; j < 7; ++j) {
+    d->qpos[m->qpos[j]] = q[j];
+    d->qvel[m->dof[j]] = v[j];
+    d->qacc[m->dof[j]] = a[j];
+  }
+  mj_inverse(model, d);
+  for (int j = 0; j < 7; ++j) (*force)[j] = d->qfrc_inverse[m->dof[j]];
+  return true;
+}
+
 bool ArmDynamics::Ratio(const std::string& tool, const std::string& held, const Config& q,
                         const Config& v, const Config& a, std::array<double, 7>* ratio,
                         std::string* error) {
@@ -235,8 +255,7 @@ bool ArmDynamics::AlongSegment(const Segment& segment, const ArmMotion& motion,
   *demand = TorqueDemand{};
   if (segment.path.empty()) return true;
   if (segment.kind == "move") {
-    const std::optional<Trajectory> t =
-        MoveTrajectory(segment.path, SegmentMotion(motion, segment), f);
+    const std::optional<Trajectory> t = SegmentTrajectory(segment, motion, f);
     if (!t) {
       if (error != nullptr) *error = "a move that cannot be timed";
       return false;
@@ -344,6 +363,17 @@ bool ArmDynamics::LargestScale(const std::vector<Config>& path, const std::strin
   return Found(k, *demand, scale, error);
 }
 
+namespace {
+
+const ArmUse* UseOf(const Layout& layout, const std::string& arm) {
+  for (const ArmUse& a : layout.arms) {
+    if (a.name == arm) return &a;
+  }
+  return nullptr;
+}
+
+}  // namespace
+
 ArmDynamics* MoveTorqueTimer::Of(const std::string& arm, double* limit, std::string* error) {
   const ArmUse* use = nullptr;
   for (const ArmUse& a : layout_.arms) {
@@ -366,7 +396,8 @@ ArmDynamics* MoveTorqueTimer::Of(const std::string& arm, double* limit, std::str
 bool MoveTorqueTimer::Time(const std::string& arm, const std::vector<Config>& path,
                            const std::string& tool, const std::string& held,
                            const ArmMotion& motion, const PlanFigures& f, double* scale,
-                           double* duration, std::string* error) {
+                           double* duration, std::string* error,
+                           std::vector<double>* path_speed) {
   double limit = 0.0;
   std::string why;
   ArmDynamics* dynamics = Of(arm, &limit, &why);
@@ -375,6 +406,16 @@ bool MoveTorqueTimer::Time(const std::string& arm, const std::vector<Config>& pa
     return why.empty();
   }
   if (!(MoveDuration(path, motion, f) > 0.0)) return true;  // Stands still, or the planner's fault.
+  const double optimal = UseOf(layout_, arm)->move_time_optimal;
+  if (optimal > 0.0 && path_speed != nullptr) {
+    std::string not_optimal;
+    if (ToppTime(*dynamics, path, tool, held, motion, f, optimal, path_speed, duration, &not_optimal)) {
+      *scale = 1.0;
+      return true;
+    }
+    // Where it cannot (a lowered limit leaves gravity over it), one scale as below.
+    path_speed->clear();
+  }
   TorqueDemand demand;
   if (!dynamics->LargestScale(path, tool, held, motion, f, limit, scale, &demand, error)) {
     return false;

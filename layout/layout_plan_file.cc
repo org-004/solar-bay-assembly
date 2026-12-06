@@ -85,7 +85,13 @@ std::string SegmentText(const Segment& g) {
     if (i > 0) s += ",";
     s += ConfigText(g.path[i]);
   }
-  return s + "]}";
+  s += "]";
+  if (!g.path_speed.empty()) {  // A time-optimal move's (task 240); absent otherwise.
+    s += ",\"path_speed\":[";
+    for (size_t i = 0; i < g.path_speed.size(); ++i) s += (i > 0 ? "," : "") + F6(g.path_speed[i]);
+    s += "]";
+  }
+  return s + "}";
 }
 
 // A plan's retreat figures, only when they are not the approach's: a plan of
@@ -162,6 +168,7 @@ Segment SegmentFrom(const json& j) {
   g.built.on_pallets = Get<int>(b, "on_pallets");
   g.reason = Get<std::string>(j, "reason");
   for (const json& c : j.at("path")) g.path.push_back(ConfigFrom(c));
+  if (j.contains("path_speed")) g.path_speed = Get<std::vector<double>>(j, "path_speed");
   return g;
 }
 

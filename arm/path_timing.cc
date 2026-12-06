@@ -763,6 +763,94 @@ std::optional<Trajectory> Trajectory::Plan(
   return trajectory;
 }
 
+void Trajectory::PathOn(double s, Eigen::VectorXd* q, Eigen::VectorXd* d1, Eigen::VectorXd* d2,
+                        Eigen::VectorXd* d3) const {
+  s = std::clamp(s, 0.0, length_);
+  // The last piece that starts at or before s.
+  auto piece = std::upper_bound(
+      pieces_.begin(), pieces_.end(), s,
+      [](double x, const Piece& p) { return x < p.start; });
+  if (piece != pieces_.begin()) --piece;
+
+  // The path's position and its first three derivatives with respect to s
+  // (see FromPiece).
+  if (piece->blend) {
+    const double l = piece->half;
+    const double x = std::clamp((s - piece->start) / (2.0 * l), 0.0, 1.0);
+    const double y = 1.0 - x;
+    const double back = l * (1.0 - 2.0 * x + 2.0 * x * x * x - x * x * x * x);
+    const double on = l * (1.0 - 2.0 * y + 2.0 * y * y * y - y * y * y * y);
+    const double g = x * x * (3.0 - 2.0 * x);
+    const Eigen::VectorXd turn = piece->out - piece->in;
+    *q = piece->point - back * piece->in + on * piece->out;
+    *d1 = (1.0 - g) * piece->in + g * piece->out;
+    *d2 = (6.0 * x * y / (2.0 * l)) * turn;
+    *d3 = ((6.0 - 12.0 * x) / (4.0 * l * l)) * turn;
+  } else {
+    *q = piece->point + (s - piece->start) * piece->in;
+    *d1 = piece->in;
+    *d2 = Eigen::VectorXd::Zero(piece->in.size());
+    *d3 = Eigen::VectorXd::Zero(piece->in.size());
+  }
+}
+
+void Trajectory::PathAt(double s, Eigen::VectorXd* q, Eigen::VectorXd* d1, Eigen::VectorXd* d2) const {
+  Eigen::VectorXd d3;
+  PathOn(s, q, d1, d2, &d3);
+}
+
+std::vector<double> Trajectory::Knots(double line_step, int blend_intervals,
+                                      std::vector<bool>* rest) const {
+  std::vector<double> knots;
+  std::vector<bool> stop;
+  const Piece* before = nullptr;
+  for (const Piece& p : pieces_) {
+    if (!(p.length > 0.0)) continue;
+    const bool jump = before != nullptr && ((before->blend ? before->out : before->in) - p.in).norm() > 1e-9;
+    const int n = p.blend ? std::max(1, blend_intervals)
+                          : std::max(2, static_cast<int>(std::ceil(p.length / line_step - 1e-6)));
+    for (int i = 0; i <= n; ++i) {
+      const double v = i == n ? p.start + p.length : p.start + p.length * i / n;
+      if (!knots.empty() && v <= knots.back() + 1e-12) {
+        if (i == 0 && jump) stop.back() = true;
+        continue;
+      }
+      knots.push_back(v);
+      stop.push_back(i == 0 && jump);
+    }
+    before = &p;
+  }
+  if (!stop.empty()) stop.front() = stop.back() = true;
+  if (rest != nullptr) *rest = stop;
+  return knots;
+}
+
+std::optional<Trajectory> Trajectory::WithPathSpeed(const std::vector<double>& knots,
+                                                    const std::vector<double>& speed) const {
+  const size_t n = knots.size();
+  if (n < 2 || speed.size() != n || speed.front() != 0.0 || speed.back() != 0.0) return std::nullopt;
+  if (std::abs(knots.front()) > 1e-9 || std::abs(knots.back() - length_) > 1e-9) return std::nullopt;
+  Trajectory t = *this;
+  t.segments_.clear();
+  double time = 0.0;
+  for (size_t k = 0; k + 1 < n; ++k) {
+    const double ds = knots[k + 1] - knots[k], a = speed[k], b = speed[k + 1];
+    if (!(ds > 0.0) || !(a >= 0.0) || !(b >= 0.0) || !std::isfinite(a + b) || !(a + b > 0.0)) {
+      return std::nullopt;
+    }
+    Segment segment;
+    segment.start_time = time;
+    segment.duration = 2.0 * ds / (a + b);
+    segment.state.position = knots[k];
+    segment.state.velocity = a;
+    segment.state.acceleration = (b * b - a * a) / (2.0 * ds);
+    t.segments_.push_back(segment);
+    time += segment.duration;
+  }
+  t.duration_ = time;
+  return t;
+}
+
 JointSample Trajectory::At(double t) const {
   const Eigen::Index n = waypoints_.front().size();
   const Eigen::VectorXd zero = Eigen::VectorXd::Zero(n);
@@ -779,33 +867,10 @@ JointSample Trajectory::At(double t) const {
   const double s = std::clamp(path.position, 0.0, length_);
   const double v = path.velocity, a = path.acceleration, j = path.jerk;
 
-  // The last piece that starts at or before s.
-  auto piece = std::upper_bound(
-      pieces_.begin(), pieces_.end(), s,
-      [](double x, const Piece& p) { return x < p.start; });
-  if (piece != pieces_.begin()) --piece;
-
-  // The path's position and its first three derivatives with respect to s
-  // (see FromPiece), then the chain rule for time.
+  // The path's position and its first three derivatives with respect to s,
+  // then the chain rule for time.
   Eigen::VectorXd q, d1, d2, d3;
-  if (piece->blend) {
-    const double l = piece->half;
-    const double x = std::clamp((s - piece->start) / (2.0 * l), 0.0, 1.0);
-    const double y = 1.0 - x;
-    const double back = l * (1.0 - 2.0 * x + 2.0 * x * x * x - x * x * x * x);
-    const double on = l * (1.0 - 2.0 * y + 2.0 * y * y * y - y * y * y * y);
-    const double g = x * x * (3.0 - 2.0 * x);
-    const Eigen::VectorXd turn = piece->out - piece->in;
-    q = piece->point - back * piece->in + on * piece->out;
-    d1 = (1.0 - g) * piece->in + g * piece->out;
-    d2 = (6.0 * x * y / (2.0 * l)) * turn;
-    d3 = ((6.0 - 12.0 * x) / (4.0 * l * l)) * turn;
-  } else {
-    q = piece->point + (s - piece->start) * piece->in;
-    d1 = piece->in;
-    d2 = zero;
-    d3 = zero;
-  }
+  PathOn(s, &q, &d1, &d2, &d3);
 
   JointSample sample;
   sample.position = std::move(q);
