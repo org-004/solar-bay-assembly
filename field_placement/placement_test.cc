@@ -27,6 +27,11 @@
 // the baselines and draws are shaped for what it sensed.
 // Task 224: on a sensed site, a table only at its own tyre; between two,
 // both robustly; a failed fit, the design table (SensedChoiceBetweenTables).
+// Task 215: the entry is driven in the scene: its plan is 162's (path,
+// times, lowering), and both bays' baselines at 300 kN/m drive it within
+// every limit, settle to 1 mm and keep C16's 50 mm; the other placements
+// (other tyres, draws, first bays, fast masts) start at the hand-over pose,
+// the entry replayed, from which they test the controller (the test's time).
 #include <gtest/gtest.h>
 
 #include <algorithm>
@@ -37,6 +42,7 @@
 #include <vector>
 
 #include "field_placement/bay_figures.h"
+#include "field_placement/entry_path.h"
 #include "field_placement/joint_capture.h"
 #include "field_placement/joint_model.h"
 #include "field_placement/latch_model.h"
@@ -234,6 +240,7 @@ TEST(Placement, SensedChoiceBetweenTables) {
 // its release the rover senses the modes the later bays are shaped for.
 Placement FirstBay(RunSettings rs) {
   rs.site = {};
+  rs.drive_entry = false;  // task 215: what it senses comes from its release
   return RunPlacement(SampleDraw(1001, 0), rs);
 }
 
@@ -257,6 +264,37 @@ void ExpectWithinLimits(const Placement& p, const std::string& what) {
   EXPECT_LE(std::abs(p.stroke[4]), r.axial_travel) << what;
   EXPECT_LE(p.stroke[5], r.roll_max) << what;
   EXPECT_LE(p.swivel, kSwivelMax) << what;
+  // Task 215: C16 while the entry drives, and its sway settled at the hand-over.
+  if (p.entry.driven) {
+    EXPECT_GE(p.entry.pile_mm, 1e3 * kC16) << what << ": " << p.entry.pile_what;
+    EXPECT_GE(p.entry.placed_mm, 1e3 * kC16) << what << ": " << p.entry.placed_what;
+    EXPECT_TRUE(p.entry.settled) << what;
+    EXPECT_LE(p.entry.handover_sway_mm, 1e3 * kHandOverSway) << what;
+  }
+}
+
+// Task 215: the entry's plan against 162's R2 at 90 deg/s (entry162.py:
+// path 4.25 m, drive 5.25 s, 5.41 s to the end of the shaped motion, the
+// lowering 0.139 m from 4.35 s over 0.89 s; 5.60 s with its 0.19 s settle).
+TEST(Entry, PlannedAs162) {
+  const EntryPlan plan(DesignEntryFigures());
+  EXPECT_NEAR(plan.length(), 4.246, 0.005);
+  EXPECT_NEAR(plan.drive_seconds(), 5.246, 0.01);
+  EXPECT_NEAR(plan.seconds(), 5.410, 0.01);
+  EXPECT_NEAR(plan.lower_start(), 4.351, 0.01);
+  EXPECT_NEAR(plan.lower_seconds(), 0.895, 0.01);
+  EXPECT_NEAR(plan.peak_steer(), Rover().steering_lock, 1e-9);
+  const EntryPose start = plan.PoseAt(0), end = plan.PoseAt(plan.length());
+  EXPECT_NEAR(start.x, 1.075, 0.001);  // 162's start offset, the aisle at +X
+  EXPECT_NEAR(start.y, 4.041, 0.01);
+  EXPECT_NEAR(start.yaw, 0.0, 1e-9);
+  EXPECT_NEAR(end.x, 0.0, 1e-9);
+  EXPECT_NEAR(end.y, 0.0, 1e-9);
+  EXPECT_NEAR(end.yaw, 0.0, 1e-3);
+  EXPECT_NEAR(plan.PathAt(plan.seconds()), plan.length(), 1e-9);
+  EXPECT_NEAR(plan.RiseAt(0), 0.139, 1e-9);
+  EXPECT_NEAR(plan.RiseAt(plan.seconds()), 0.0, 1e-9);
+  EXPECT_NEAR(plan.PathAtY(plan.PoseAt(2.0).y), 2.0, 1e-3);
 }
 
 // Task 178: the placement at zero errors on 150, 300 and 500 kN/m tyres
@@ -271,6 +309,7 @@ TEST(Placement, WithinItsLimitsOnEveryTyre) {
   for (int i = 0; i < 3; ++i) {
     set[i].model.tyre_stiffness = tyres[i];
     set[i].model.tyre_zeta = TyreZetaFor(tyres[i]);
+    set[i].drive_entry = i == 1;  // task 215: the entry driven at 300 kN/m (the test's time)
     pool.emplace_back([&, i] { first[i] = FirstBay(set[i]); });
   }
   for (auto& t : pool) t.join();
@@ -279,9 +318,12 @@ TEST(Placement, WithinItsLimitsOnEveryTyre) {
     set[i].site = first[i].site;
     pool.emplace_back([&, i] { base[i] = RunPlacement(Draw{}, set[i]); });
   }
+  RunSettings replayed = set[1];
+  replayed.drive_entry = false;  // task 215: the draws from the hand-over (the test's time)
   for (int i = 0; i < kTestDraws; ++i)
-    pool.emplace_back([&, i] { draws[i] = RunPlacement(SampleDraw(1, i), set[1]); });
+    pool.emplace_back([&, i] { draws[i] = RunPlacement(SampleDraw(1, i), replayed); });
   for (auto& t : pool) t.join();
+  EXPECT_TRUE(base[1].entry.driven);
   for (int i = 0; i < 3; ++i) {
     const Placement& p = base[i];
     const std::string what = "zero errors at " + std::to_string(static_cast<int>(tyres[i] / 1e3)) + " kN/m";
@@ -379,6 +421,7 @@ TEST(EightModuleBay, WithinItsLimitsOnEveryTyre) {
   for (int i = 0; i < 3; ++i)
     pool.emplace_back([&, i] {
       RunSettings rs;
+      rs.drive_entry = false;  // task 215: from the hand-over (EntryDriven drives it at 300 kN/m)
       rs.model.bay = EightModuleBay();
       rs.model.tyre_stiffness = tyres[i];
       rs.model.tyre_zeta = TyreZetaFor(tyres[i]);
@@ -401,8 +444,22 @@ TEST(EightModuleBay, WithinItsLimitsOnEveryTyre) {
   }
 }
 
+// Task 215: the 8-module bay's entry driven at 300 kN/m, then its placement,
+// within every limit (as WithinItsLimitsOnEveryTyre's 9-module bay's).
+TEST(EightModuleBay, EntryDriven) {
+  RunSettings rs;
+  rs.model.bay = EightModuleBay();
+  rs.site = FirstBay(RunSettings{}).site;
+  const Placement p = RunPlacement(Draw{}, rs);
+  ExpectWithinLimits(p, "8-module bay, entry driven, zero errors at 300 kN/m");
+  EXPECT_TRUE(p.entry.driven);
+  EXPECT_GT(p.entry.seconds, EntryPlan(DesignEntryFigures()).seconds() - 1e-3);
+  EXPECT_LT(p.seconds, kBaselineBound8[1]);
+}
+
 TEST(FastMasts, WithinItsLimitsOn300kNm) {
   RunSettings fast;
+  fast.drive_entry = false;  // task 215: from the hand-over
   fast.mast_speed = kFastMastSpeed;
   fast.mast_accel = kFastMastAccel;
   fast.lower_accel = kFastLowerAccel;

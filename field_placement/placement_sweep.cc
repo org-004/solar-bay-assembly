@@ -497,6 +497,7 @@ void PrintSensed(const std::vector<fp::Placement>& out, const fp::RunSettings& r
 fp::SiteSense FirstBay(const fp::RunSettings& given, unsigned seed) {
   fp::RunSettings rs = given;
   rs.site = {};
+  rs.drive_entry = false;  // task 215: what it senses comes from its release; the entry is not driven
   const fp::Placement p = fp::RunPlacement(fp::SampleDraw(seed + 1000, 0), rs);
   const fp::ShaperModes m = fp::SiteShaperModes(p.site, rs.model.bay);
   const fp::ShaperModes model = fp::ShaperModesFor(rs.model.tyre_stiffness, rs.model.bay);
@@ -775,15 +776,10 @@ int Mix(const fp::RunSettings& rs, const fp::Draw& draw, int shapers_of, int n, 
     }
     return 0;
   }
-  fp::Placement p[2], old[2];  // task 215: old, the entry replayed (comparison)
-  std::vector<std::thread> runs;
-  for (int k = 0; k < 4; ++k)
-    runs.emplace_back([&, k] {
-      fp::RunSettings r = set[k % 2];
-      r.drive_entry = k < 2;
-      (k < 2 ? p : old)[k % 2] = fp::RunPlacement(draw, r);
-    });
-  for (std::thread& t : runs) t.join();
+  fp::Placement p[2];
+  std::thread other([&] { p[1] = fp::RunPlacement(draw, set[1]); });
+  p[0] = fp::RunPlacement(draw, set[0]);
+  other.join();
   for (int t = 0; t < 2; ++t) {
     g_bay = set[t].model.bay;
     std::printf("\n== bay %d ==\n", types[t]);
@@ -798,11 +794,11 @@ int Mix(const fp::RunSettings& rs, const fp::Draw& draw, int shapers_of, int n, 
     PrintMargins({p[t]});
   }
   std::printf("\n%-4s %-7s %-7s %-11s %-11s %-11s %s\n", "bay", "counts", "within", "release_s", "entry_s", "placed_s",
-              "(placed: the entry driven in the scene + release_s; replayed_s: release + 5.60 replayed, old)");
+              "(placed: the entry as run + release_s; --baseline prints the old replayed figure beside)");
   for (int t = 0; t < 2; ++t)
-    std::printf("%-4d %-7s %-7s %-11.3f %-11.3f %-11.3f replayed_s %.3f\n", types[t], p[t].counts ? "yes" : "no",
+    std::printf("%-4d %-7s %-7s %-11.3f %-11.3f %-11.3f\n", types[t], p[t].counts ? "yes" : "no",
                 WithinLimits(p[t]) ? "yes" : "no", p[t].seconds, p[t].PlacedSeconds() - p[t].seconds,
-                p[t].PlacedSeconds(), old[t].PlacedSeconds());
+                p[t].PlacedSeconds());
   for (int t = 0; t < 2; ++t)
     std::printf("measure bay %d counts %d within %d release_s %.4f placed_s %.4f entry_s %.4f\n", types[t],
                 p[t].counts ? 1 : 0, WithinLimits(p[t]) ? 1 : 0, p[t].seconds, p[t].PlacedSeconds(),
@@ -817,7 +813,6 @@ int Mix(const fp::RunSettings& rs, const fp::Draw& draw, int shapers_of, int n, 
   std::printf("mix: mean %.3f s a bay placed (%.3f without the entry), worse bay %d %.3f s, %.4f s a module "
               "((s8 + s9) / 17)\n",
               r + e, r, types[worse], p[worse].PlacedSeconds(), 2 * (r + e) / 17);
-  std::printf("mix with the entry replayed (old, for comparison): %.3f s\n", (old[0].PlacedSeconds() + old[1].PlacedSeconds()) / 2);
   std::printf("measure mix release_s %.4f placed_s %.4f worse_bay %d worse_s %.4f per_module_s %.4f\n", r, r + e,
               types[worse], p[worse].PlacedSeconds(), 2 * (r + e) / 17);
   return 0;
