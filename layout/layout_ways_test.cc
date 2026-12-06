@@ -145,8 +145,8 @@ TEST(Rules, TheFirstRailOfEachStageAndTheWayBack) {
     back += BackThroughWay(on, s) ? 1 : 0;
     EXPECT_EQ(BackThroughWay(on, s), s.kind == "to_wait") << s.what;
   }
-  // Stages 1, 2 and 3 of v13 open with rails 0, 4 and 7.
-  EXPECT_EQ(early, (std::vector<std::string>{"take rail 0", "take rail 4", "take rail 7"}));
+  // Stages 1, 2 and 3 of v13 open with rails 0, 5 and 8 (run 221 sets 4 and 7 a stage early).
+  EXPECT_EQ(early, (std::vector<std::string>{"take rail 0", "take rail 5", "take rail 8"}));
   EXPECT_GT(back, 5);
 }
 
@@ -278,7 +278,8 @@ TEST(Chain, NamesTheNewWaits) {
     }
     EXPECT_NEAR(at, ch.to_s, 1e-6);
   }
-  EXPECT_NE(all.find("(first_rail_early)"), std::string::npos) << all;
+  // On v13 the chains run through the clear ways, not the early rail takes.
+  EXPECT_NE(all.find("(ways_when_clear)"), std::string::npos) << all;
 }
 
 }  // namespace
