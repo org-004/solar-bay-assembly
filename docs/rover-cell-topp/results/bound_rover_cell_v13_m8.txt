@@ -1,0 +1,5 @@
+rover_cell_v13_m8: span 1131.33 s, cycle_s 377.11
+bay 0: span 384.75 s, 41 moves on the critical path, their TOPP gain 48.35 s; module_arm_a 8 moves 36.43 -> gain 12.10, pin_arm_a 27 moves 50.84 -> gain 26.61, pin_arm_b 6 moves 19.60 -> gain 9.64
+bay 1: span 377.34 s, 41 moves on the critical path, their TOPP gain 48.37 s; module_arm_a 8 moves 35.24 -> gain 12.12, pin_arm_a 27 moves 50.84 -> gain 26.61, pin_arm_b 6 moves 19.60 -> gain 9.64
+bay 2: span 376.08 s, 41 moves on the critical path, their TOPP gain 47.41 s; module_arm_a 8 moves 31.86 -> gain 11.16, pin_arm_a 27 moves 50.84 -> gain 26.61, pin_arm_b 6 moves 19.60 -> gain 9.64
+bound: cycle_s >= 377.11 - 144.14 / 3 = 329.07 s (re-time of the critical path, a bound)

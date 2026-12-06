@@ -1,0 +1,7 @@
+physics: peak |actuator force| / limit j1..j6 track (0.5 s hold after)
+step 93 plan    7.047 s | 0.926 0.615 0.479 0.252 0.468 0.525 0.445 | 0.926 j1 | joint err 0.04 mrad | tool from planned path 0.32 mm | from reference 0.08 mm
+step 93 topp    4.321 s | 0.934 0.763 0.910 0.759 0.583 0.899 0.888 | 0.934 j1 | joint err 0.06 mrad | tool from planned path 0.33 mm | from reference 0.11 mm
+step 19 plan    6.090 s | 0.919 0.553 0.600 0.293 0.428 0.292 0.311 | 0.919 j1 | joint err 0.04 mrad | tool from planned path 0.39 mm | from reference 0.08 mm
+step 19 topp    3.542 s | 0.955 0.740 0.606 0.795 0.759 0.727 0.960 | 0.960 tr | joint err 0.07 mrad | tool from planned path 0.40 mm | from reference 0.10 mm
+step 108 plan    6.860 s | 0.912 0.840 0.644 0.326 0.592 0.494 0.315 | 0.912 j1 | joint err 0.03 mrad | tool from planned path 0.44 mm | from reference 0.08 mm
+step 108 topp    4.357 s | 0.986 0.906 0.763 0.409 0.708 0.598 0.928 | 0.986 j1 | joint err 0.05 mrad | tool from planned path 0.48 mm | from reference 0.10 mm

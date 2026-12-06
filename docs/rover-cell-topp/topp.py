@@ -147,11 +147,17 @@ def path_speed_floor(rows, s, vel):
     return float(np.sum(np.diff(s) * 0.5 * (rate[1:] + rate[:-1])))
 
 
-def solve(d, limits, passes, verbose=True):
-    """TOPP of every move at its own torque limit; (rows of the table, profile lines)."""
+def solve(d, limits, passes, only=None, prev=None):
+    """TOPP of every move (or those in `only`, the others from `prev`) at its own torque
+    limit; (rows of the table, profile lines by move)."""
     lim_abs, vel = np.array(d["limit"]), np.array(d["velocity"])
     out, prof = [], []
     for m, mv in enumerate(d["moves"]):
+        if only is not None and m not in only:
+            out.append(prev[0][m])
+            prof.append(prev[1][m])
+            continue
+        lines = []
         t, bind, pfl = 0.0, {}, 0.0
         for k, pc in enumerate(mv["pieces"]):
             rows = pc["rows"]
@@ -162,14 +168,15 @@ def solve(d, limits, passes, verbose=True):
             pfl += path_speed_floor(rows, s, vel)
             for key, v in binding(rows, s, x, lim_abs, vel, limits[m]).items():
                 bind[key] = bind.get(key, 0.0) + v
-            prof.append("move %d piece %d" % (m, k))
-            prof.extend("%.9g %.9g" % (a, b) for a, b in zip(s, x))
+            lines.append("move %d piece %d" % (m, k))
+            lines.extend("%.9g %.9g" % (a, b) for a, b in zip(s, x))
         top = sorted(bind.items(), key=lambda kv: -kv[1])
         btxt = ", ".join("%s %.0f%%" % (kk, 100 * v / t) for kk, v in top[:2]) or "-"
         out.append({"move": m, "step": mv["step"], "held": mv["held"], "scale": mv["scale"],
                     "planned_s": mv["planned_s"], "span_s": mv["span_s"], "floor_s": mv["floor_s"],
                     "path_floor_s": pfl, "topp_s": t, "solve_limit": limits[m],
                     "binding": top[0][0] if top else "-", "binding_text": btxt})
+        prof.append("\n".join(lines))
     return out, prof
 
 
@@ -211,7 +218,7 @@ def main():
             break
         for m in over:
             limits[m] *= o.limit / peaks[m][0]
-        out, prof = solve(d, limits, o.passes)
+        out, prof = solve(d, limits, o.passes, set(over), (out, prof))
     if o.probe:
         with open(o.profiles, "w") as f:
             f.write("\n".join(prof) + "\n")

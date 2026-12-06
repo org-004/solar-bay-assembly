@@ -1,0 +1,26 @@
+module_arm bay 0, torque <= 0.88 of each motor's limit
+move step held     scale planned_s  floor_s pathfl_s   topp_s  gain_s solved  exact  binding (share of the TOPP time)
+   0    3 -         1.00     2.680    1.580    1.580    2.145   0.535  0.880  0.880  track force 53%, track speed 47%
+   1    4 rail      0.74     3.245    2.002    2.002    2.439   0.807  0.876  0.880  j1 speed 65%, j1 torque 35%
+   2    5 -         0.73     3.290    2.002    2.002    2.444   0.846  0.877  0.880  j1 speed 64%, j1 torque 36%
+   3    6 rail      0.89     2.810    2.002    2.002    2.419   0.391  0.876  0.880  j1 speed 66%, j1 torque 34%
+   4    7 -         0.88     2.842    2.002    2.002    2.424   0.418  0.877  0.880  j1 speed 65%, j1 torque 35%
+   5    8 rail      1.00     2.882    2.002    2.002    2.439   0.443  0.877  0.880  j1 speed 63%, track force 20%
+   6    9 -         1.00     2.882    2.002    2.002    2.456   0.427  0.877  0.880  j1 speed 62%, track force 20%
+   7   10 rail      1.00     3.425    2.325    2.325    2.789   0.636  0.880  0.880  track speed 65%, track force 35%
+   8   11 -         1.00     3.425    2.325    2.325    2.793   0.632  0.880  0.881  track speed 65%, track force 35%
+   9   12 rail      1.00     4.188    3.088    3.088    3.568   0.620  0.880  0.880  track speed 72%, track force 28%
+  10   63 -         1.00     2.963    2.167    2.167    2.563   0.400  0.877  0.880  j1 speed 69%, j1 torque 20%
+  11   70 -         1.00     2.680    1.580    1.580    2.145   0.535  0.880  0.880  track force 53%, track speed 47%
+  12   71 rail      1.00     2.882    2.002    2.002    2.439   0.443  0.877  0.880  j1 speed 63%, track force 20%
+  13   72 -         1.00     2.882    2.002    2.002    2.456   0.427  0.877  0.880  j1 speed 62%, track force 20%
+  14   73 rail      1.00     3.425    2.325    2.325    2.789   0.636  0.880  0.880  track speed 65%, track force 35%
+  15   74 -         1.00     3.425    2.325    2.325    2.793   0.632  0.880  0.881  track speed 65%, track force 35%
+  16   75 rail      1.00     4.188    3.088    3.088    3.568   0.620  0.880  0.880  track speed 72%, track force 28%
+  17  121 -         1.00     2.963    2.167    2.167    2.563   0.400  0.877  0.880  j1 speed 69%, j1 torque 20%
+  18  128 -         1.00     2.680    1.580    1.580    2.145   0.535  0.880  0.880  track force 53%, track speed 47%
+  19  129 rail      1.00     3.425    2.325    2.325    2.789   0.636  0.880  0.880  track speed 65%, track force 35%
+  20  130 -         1.00     3.425    2.325    2.325    2.793   0.632  0.880  0.881  track speed 65%, track force 35%
+  21  131 rail      1.00     4.013    2.913    2.913    3.394   0.620  0.880  0.880  track speed 71%, track force 29%
+  22  178 -         1.00     2.844    2.114    2.114    2.512   0.333  0.877  0.880  j1 speed 69%, j1 torque 29%
+sum 23 moves: planned 73.47 s (80.37 with the 0.3 s settles), polyline floor 50.24, path floor 50.24, TOPP 60.87 (60.85 before the exact check), gain 12.60 s (17.2 %)

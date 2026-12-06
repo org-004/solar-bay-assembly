@@ -1,0 +1,15 @@
+pin_arm_c bay 0, torque <= 0.90 of each motor's limit
+move step held     scale planned_s  floor_s pathfl_s   topp_s  gain_s solved  exact  binding (share of the TOPP time)
+   0   60 -         1.00     1.792    0.604    0.604    0.974   0.819  0.898  0.900  j2 torque 57%, track speed 35%
+   1   61 pin magazine   1.00     1.690    0.541    0.541    0.902   0.789  0.897  0.901  j2 torque 67%, track speed 32%
+   2   61 pin magazine   1.00     3.713    1.565    1.565    2.285   1.428  0.864  0.885  track speed 36%, j1 torque 24%
+   3   68 -         0.92     3.630    1.700    1.700    2.373   1.257  0.897  0.900  track speed 38%, j1 torque 24%
+   4  119 -         1.00     2.824    1.090    1.090    1.742   1.083  0.897  0.900  track speed 34%, j1 torque 34%
+   5  126 -         0.98     2.997    1.099    1.099    1.882   1.116  0.897  0.900  j1 torque 43%, track speed 30%
+   6  169 -         1.00     2.599    0.994    0.994    1.696   0.903  0.897  0.900  j1 torque 41%, track speed 23%
+   7  170 -         1.00     1.563    0.667    0.667    0.765   0.798  0.900  0.900  track speed 74%, j1 torque 14%
+   8  172 -         1.00     1.587    0.733    0.733    0.839   0.747  0.900  0.901  track speed 75%, j2 torque 15%
+   9  174 -         1.00     1.091    0.417    0.417    0.761   0.330  0.897  0.900  j2 torque 33%, j3 speed 25%
+  10  175 -         1.00     1.518    0.667    0.667    0.759   0.758  0.900  0.900  track speed 76%, j1 torque 24%
+  11  183 -         1.00     4.486    2.600    2.600    3.095   1.391  0.897  0.900  track speed 71%, j1 torque 17%
+sum 12 moves: planned 29.49 s (33.09 with the 0.3 s settles), polyline floor 12.68, path floor 12.68, TOPP 18.07 (18.01 before the exact check), gain 11.42 s (38.7 %)

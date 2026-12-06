@@ -1,0 +1,22 @@
+module_arm_a bay 1, torque <= 0.88 of each motor's limit
+move step held     scale planned_s  floor_s pathfl_s   topp_s  gain_s solved  exact  binding (share of the TOPP time)
+   0  184 -         0.75     2.636    1.045    1.045    1.932   0.704  0.878  0.880  j2 torque 44%, j1 torque 35%
+   1  185 module    0.70     5.791    1.558    1.558    3.054   2.737  0.841  0.874  j1 torque 84%, j6 torque 13%
+   2  199 -         0.71     5.529    1.534    1.533    3.159   2.370  0.857  0.879  j1 torque 81%, track force 14%
+   3  200 module    0.77     4.991    1.641    1.641    3.661   1.330  0.877  0.880  j1 torque 90%, track force 9%
+   4  214 -         0.73     5.009    1.653    1.652    3.334   1.676  0.856  0.878  j1 torque 89%, j6 speed 11%
+   5  215 module    0.73     5.260    2.115    2.115    3.476   1.784  0.860  0.881  j1 torque 57%, j4 speed 20%
+   6  233 -         0.76     2.559    1.006    1.006    1.789   0.770  0.878  0.880  j1 torque 28%, j2 torque 26%
+   7  245 -         0.76     2.554    1.045    1.045    1.852   0.702  0.877  0.880  j2 torque 47%, j4 speed 27%
+   8  246 module    0.75     5.015    2.065    2.065    3.296   1.719  0.878  0.880  j1 torque 43%, j4 speed 32%
+   9  259 -         0.74     5.331    2.050    2.050    3.376   1.954  0.836  0.869  j1 torque 72%, j4 speed 22%
+  10  260 module    0.78     5.239    2.051    2.051    3.464   1.775  0.875  0.881  j1 torque 83%, j4 speed 16%
+  11  273 -         0.71     5.570    2.092    2.091    3.537   2.033  0.871  0.879  j1 torque 68%, j4 speed 31%
+  12  274 module    0.70     5.500    2.258    2.258    3.485   2.015  0.877  0.881  j1 torque 48%, j4 torque 22%
+  13  291 -         0.88     1.707    1.006    1.006    1.389   0.318  0.878  0.880  j4 speed 43%, j2 torque 30%
+  14  297 -         0.88     2.169    1.008    1.008    1.554   0.614  0.878  0.880  j2 torque 58%, j4 speed 34%
+  15  298 module    0.64     6.053    1.550    1.550    4.379   1.674  0.877  0.880  j1 torque 100%
+  16  309 -         0.70     5.204    1.516    1.516    3.738   1.465  0.877  0.880  j1 torque 99%, j1 speed 1%
+  17  310 module    0.76     5.817    1.655    1.655    3.314   2.503  0.844  0.878  j1 torque 82%, j5 torque 10%
+  18  331 -         0.86     1.706    1.006    1.006    1.378   0.328  0.878  0.881  j4 speed 46%, j1 torque 38%
+sum 19 moves: planned 83.64 s (89.34 with the 0.3 s settles), polyline floor 29.85, path floor 29.85, TOPP 55.17 (54.79 before the exact check), gain 28.47 s (34.0 %)
