@@ -24,6 +24,18 @@ py3_test(
     main = "links_test.py",
 )
 
+# tools/memory_budget.sh's rule and tools/bazel's use of it, with a fake
+# memory.max and a fake Bazel (task 233).
+py3_test(
+    name = "memory_budget_test",
+    size = "small",
+    data = [
+        "bazel",
+        "memory_budget.sh",
+    ],
+    main = "memory_budget_test.py",
+)
+
 # The registry's tools, for //rover_cell:bay_count_register_test (task 197).
 exports_files([
     "evolution/bay_types.py",

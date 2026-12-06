@@ -12,13 +12,14 @@
 #    match versions.json (tools/evolution/pages.py check). Every step runs; the last
 #    line is "check.sh: ok" or names the steps that failed.
 #
-# Memory (run 232): inside a container with a memory limit, Bazel is given
+# Memory (run 232, 233): inside a container with a memory limit, Bazel is given
 # that limit less 2,048 MiB (its server, client and this shell) as its RAM
-# budget; it otherwise sizes itself by the node's 16 GiB. The heavy actions
-# declare what they take (bazel/memory.bzl), so a checker edit's reports and
-# tests start side by side only while they fit. No limit (memory.max "max"
-# or absent): Bazel's own default. A --local_resources=memory=... given after
-# -- wins.
+# budget, by tools/memory_budget.sh, the rule shared with tools/bazel (which
+# gives it to every build and test); it otherwise sizes itself by the node's
+# 16 GiB. The heavy actions declare what they take (bazel/memory.bzl), so a
+# checker edit's reports and tests start side by side only while they fit. No
+# limit (memory.max "max" or absent) or GITHUB_ACTIONS=true: Bazel's own
+# default. A --local_resources=memory=... given after -- wins.
 cd "$(dirname "$0")/.." || exit 2
 scope="--base origin/main"
 if [ "$1" = "--all" ]; then scope="--all"; shift; fi
@@ -27,18 +28,12 @@ configs=""
 for a in "$@"; do
   case "$a" in --config=*) configs="$configs --config ${a#--config=}" ;; esac
 done
-reserve_mib=2048
 memory=""
-limit=$(cat /sys/fs/cgroup/memory.max 2>/dev/null)
-case "$limit" in
-  "" | *[!0-9]*) ;;
-  *)
-    budget=$((limit / 1048576 - reserve_mib))
-    [ "$budget" -lt 1024 ] && budget=1024
-    memory="--local_resources=memory=$budget"
-    echo "check.sh: Bazel's memory budget $budget MiB (the limit $((limit / 1048576)) MiB less $reserve_mib)"
-    ;;
-esac
+budget=$(tools/memory_budget.sh)
+if [ -n "$budget" ]; then
+  memory="--local_resources=memory=$budget"
+  echo "check.sh: Bazel's memory budget $budget MiB (tools/memory_budget.sh: the limit less 2,048)"
+fi
 failed=""
 # shellcheck disable=SC2086
 bazel test $memory "$@" //... || failed="$failed bazel-test"
