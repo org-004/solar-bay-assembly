@@ -17,6 +17,7 @@ namespace {
 
 constexpr double kInf = std::numeric_limits<double>::infinity();
 using Axes = std::array<double, 7>;
+using Rows = ToppRow;
 
 struct Range {
   double lo = -kInf, hi = kInf;
@@ -27,10 +28,10 @@ constexpr Range kNone{kInf, -kInf};
 
 // The path accelerations u that keep every axis within its limit at knot k
 // with x = sd^2 there.
-Range Here(const ToppPart& p, size_t k, const Axes& limit, double x) {
+Range Here(const ToppPart& p, size_t k, const Rows& limit, double x) {
   Range r;
   const double sd = std::sqrt(std::max(x, 0.0));
-  for (int j = 0; j < 7; ++j) {
+  for (int j = 0; j < kToppRows; ++j) {
     const double a = p.a[k][j];
     const double rest = p.b[k][j] * x + p.d[k][j] * sd + p.c[k][j];
     if (std::abs(a) <= 1e-9 * limit[j]) {
@@ -47,10 +48,10 @@ Range Here(const ToppPart& p, size_t k, const Axes& limit, double x) {
 // The same at the interval's far knot k, reached from x with u over delta
 // (x + 2 delta u there, sdd = u: TOPP-RA's interpolation). The damping term
 // d sqrt(x + 2 delta u) by a few fixed-point steps (it is small).
-Range There(const ToppPart& p, size_t k, const Axes& limit, double x, double delta) {
+Range There(const ToppPart& p, size_t k, const Rows& limit, double x, double delta) {
   Range r;
   const double sd = std::sqrt(std::max(x, 0.0));
-  for (int j = 0; j < 7; ++j) {
+  for (int j = 0; j < kToppRows; ++j) {
     const double a = p.a[k][j] + 2.0 * delta * p.b[k][j];
     const double rest = p.b[k][j] * x + p.c[k][j], d = p.d[k][j];
     if (std::abs(a) <= 1e-9 * limit[j]) {
@@ -70,7 +71,7 @@ Range There(const ToppPart& p, size_t k, const Axes& limit, double x, double del
   return r;
 }
 
-Range Both(const ToppPart& p, size_t i, const Axes& limit, double x, double delta) {
+Range Both(const ToppPart& p, size_t i, const Rows& limit, double x, double delta) {
   const Range a = Here(p, i, limit, x), b = There(p, i + 1, limit, x, delta);
   return {std::max(a.lo, b.lo), std::min(a.hi, b.hi)};
 }
@@ -101,26 +102,110 @@ bool PartOf(ArmDynamics& dynamics, const Trajectory& base, const std::vector<dou
         !dynamics.Inverse(tool, held, cq, c2, FromVector(d2, 4.0), &t2, error)) {
       return false;
     }
-    Axes a{}, b{}, d{};
+    Rows a{}, b{}, d{}, g{};
     for (int j = 0; j < 7; ++j) {
       a[j] = ta[j] - c[j];
       b[j] = 0.5 * (t2[j] - 2.0 * t1[j] + c[j]);
       d[j] = t1[j] - b[j] - c[j];
+      g[j] = c[j];
     }
+    a[7] = d1[6];  // The track's acceleration: q'_7 sdd + q''_7 sd^2.
+    b[7] = d2[6];
     part->s.push_back(knots[m]);
     part->dq.push_back(c1);
     part->a.push_back(a);
     part->b.push_back(b);
     part->d.push_back(d);
-    part->c.push_back(c);
+    part->c.push_back(g);
   }
   return true;
 }
 
 }  // namespace
 
-bool ToppSolve(const ToppPart& p, const Axes& limit, const Axes& speed, std::vector<double>* x,
-               std::string* error) {
+bool ToppSmoothPart(const ToppPart& p, const Rows& limit, const Axes& speed, double rise,
+                    std::vector<double>* v, std::string* error) {
+  const size_t n = p.s.size();
+  std::vector<double> cap(n, kInf), x;
+  for (int it = 0; it < 30; ++it) {
+    if (!ToppSolve(p, limit, speed, &x, error, &cap)) return false;
+    *v = ToppSmoothed(p.s, x, rise);
+    const std::vector<double>& w = *v;
+    bool clean = true;
+    for (size_t k = 1; k + 1 < n; ++k) {
+      double worst = 0.0, fast = 0.0;
+      for (size_t i = k - 1; i <= k; ++i) {  // The intervals on both sides.
+        const double u = (w[i + 1] * w[i + 1] - w[i] * w[i]) / (2.0 * (p.s[i + 1] - p.s[i]));
+        for (int j = 0; j < kToppRows; ++j) {
+          const double tau = p.a[k][j] * u + p.b[k][j] * w[k] * w[k] + p.d[k][j] * w[k] + p.c[k][j];
+          worst = std::max(worst, std::abs(tau) / limit[j]);
+        }
+      }
+      for (int j = 0; j < 7; ++j) fast = std::max(fast, std::abs(p.dq[k][j]) * w[k] / speed[j]);
+      if (worst <= 1.0 + 1e-3 && fast <= 1.0 + 1e-6) continue;
+      // Held lower over the stretch the average reaches (rise at this speed, each side).
+      clean = false;
+      const double f = 0.97 * std::min(worst > 1.0 ? 1.0 / worst : 1.0, fast > 1.0 ? 1.0 / fast : 1.0);
+      const double held = (w[k] * f) * (w[k] * f), reach = w[k] * rise;
+      for (size_t m = 0; m < n; ++m) {
+        if (std::abs(p.s[m] - p.s[k]) <= reach) cap[m] = std::min(cap[m], held);
+      }
+    }
+    if (clean) return true;
+  }
+  return true;  // ToppTime's reading decides.
+}
+
+std::vector<double> ToppSmoothed(const std::vector<double>& s, const std::vector<double>& x,
+                                 double rise) {
+  const size_t n = s.size();
+  std::vector<double> v(n, 0.0), t(n, 0.0);
+  for (size_t k = 0; k < n; ++k) v[k] = std::sqrt(std::max(0.0, x[k]));
+  for (size_t k = 0; k + 1 < n; ++k) t[k + 1] = t[k] + 2.0 * (s[k + 1] - s[k]) / std::max(v[k] + v[k + 1], 1e-300);
+  if (!(rise > 0.0) || n < 3) return v;
+  // s(t) of the profile: speed v[k] at t[k], acceleration constant between.
+  size_t at = 0;
+  auto pos = [&](double tt) {
+    if (tt <= 0.0) return s.front();
+    if (tt >= t.back()) return s.back();
+    while (at > 0 && t[at] > tt) --at;
+    while (at + 2 < n && t[at + 1] <= tt) ++at;
+    const double d = tt - t[at], dt = t[at + 1] - t[at];
+    const double u = dt > 0.0 ? (v[at + 1] - v[at]) / dt : 0.0;
+    return std::min(s[at + 1], s[at] + v[at] * d + 0.5 * u * d * d);
+  };
+  // The box average of s(t) over the last `rise` seconds: speed (s(t) - s(t - rise)) / rise,
+  // position its running integral (trapezoids of kSmoothStep), rest to rest, rise longer.
+  constexpr double kSmoothStep = 2e-4;  // s
+  const int lag = std::max(1, static_cast<int>(std::lround(rise / kSmoothStep)));
+  const double h = rise / lag;
+  const int steps = static_cast<int>(std::ceil(t.back() / h)) + lag;
+  std::vector<double> raw(static_cast<size_t>(steps) + 1), sf(raw.size()), vf(raw.size());
+  for (int i = 0; i <= steps; ++i) raw[i] = pos(i * h);
+  double integral = 0.0;  // of s over [i h - rise, i h]
+  for (int i = 0; i <= steps; ++i) {
+    const double back = i >= lag ? raw[i - lag] : s.front();
+    if (i > 0) {
+      const double back0 = i - 1 >= lag ? raw[i - 1 - lag] : s.front();
+      integral += 0.5 * h * ((raw[i] + raw[i - 1]) - (back + back0));
+    }
+    sf[i] = s.front() + integral / rise;
+    vf[i] = (raw[i] - back) / rise;
+  }
+  // The smoothed profile's speed where it passes each knot.
+  std::vector<double> out(n, 0.0);
+  int i = 0;
+  for (size_t k = 1; k + 1 < n; ++k) {
+    while (i + 1 < steps && sf[i + 1] < s[k]) ++i;
+    const double span = sf[i + 1] - sf[i];
+    const double a = span > 0.0 ? std::clamp((s[k] - sf[i]) / span, 0.0, 1.0) : 0.0;
+    out[k] = vf[i] + a * (vf[i + 1] - vf[i]);
+  }
+  return out;
+}
+
+bool ToppSolve(const ToppPart& p, const Rows& limit, const Axes& speed, std::vector<double>* x,
+               std::string* error, const std::vector<double>* cap) {
   const size_t n = p.s.size();
   if (n < 2) {
     if (error != nullptr) *error = "a part of fewer than two knots";
@@ -132,6 +217,7 @@ bool ToppSolve(const ToppPart& p, const Axes& limit, const Axes& speed, std::vec
       const double q = std::abs(p.dq[k][j]);
       if (q > 1e-12) top[k] = std::min(top[k], (speed[j] / q) * (speed[j] / q));
     }
+    if (cap != nullptr) top[k] = std::min(top[k], (*cap)[k]);
   }
   // Backward: the largest x at each knot from which the rest can still come to rest.
   for (size_t i = n - 1; i-- > 0;) {
@@ -198,14 +284,16 @@ bool ToppTime(ArmDynamics& dynamics, const std::vector<Config>& path, const std:
   for (int j = 0; j < 7; ++j) speed[j] = motion.limits.velocity[j];
   double target = limit;
   for (int round = 0; round < 12 && target > 0.3 * limit; ++round) {
-    Axes force{};
+    Rows force{};
     for (int j = 0; j < 7; ++j) force[j] = target * dynamics.limits()[j];
-    std::vector<double> sd(n, 0.0), x;
+    force[7] = motion.limits.acceleration[6];
+    std::vector<double> sd(n, 0.0);
     for (size_t p = 0; p < parts.size(); ++p) {
-      if (!ToppSolve(parts[p], force, speed, &x, error)) return false;
-      for (size_t m = 0; m < x.size(); ++m) {
+      std::vector<double> smooth;
+      if (!ToppSmoothPart(parts[p], force, speed, f.jerk_rise_s, &smooth, error)) return false;
+      for (size_t m = 0; m < smooth.size(); ++m) {
         const size_t k = starts[p] + m;
-        double v = std::floor(std::sqrt(x[m]) * 1e6) / 1e6;  // As the plan file writes it.
+        double v = std::floor(smooth[m] * 1e6) / 1e6;  // As the plan file writes it.
         if (rest[k]) v = 0.0;
         else if (v < 1e-6) v = 1e-6;
         sd[k] = v;
