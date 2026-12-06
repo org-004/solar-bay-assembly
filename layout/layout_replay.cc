@@ -663,7 +663,7 @@ class Verifier {
       if (!s.path.empty()) {
         CheckPose(i, s, s.path.front(), *at, "starts");
         CheckPose(i, s, s.path.back(), WaitPose(i), "ends");
-        const double d = MoveDuration(s.path, SegmentMotion(motion, s), f_);
+        const double d = SegmentMoveDuration(s, motion, f_);
         Timing(i, s, d < 0.0 ? d : d + f_.settle_s, "its path and settle_s");
         if (d >= 0.0 && std::abs(s.planned_s - d) > o_.time_tolerance_s) {
           Fault(Fmt("arm %s, %s: its move from %.3f s says planned_s %.4f s, its path gives %.4f s",
@@ -724,16 +724,16 @@ class Verifier {
                             : step.kind == "tool_change"      ? work
                                                               : approach;
         CheckPose(i, s, s.path.back(), to, "ends");
-        const double d = MoveDuration(s.path, SegmentMotion(motion, s), f_);
+        const double d = SegmentMoveDuration(s, motion, f_);
         Timing(i, s, d < 0.0 ? d : d + f_.settle_s, "its path and settle_s");
         if (d >= 0.0 && std::abs(s.planned_s - d) > o_.time_tolerance_s) {
           Fault(Fmt("arm %s, %s: its move from %.3f s says planned_s %.4f s, its path gives %.4f s",
                     name.c_str(), label.c_str(), s.t0, s.planned_s, d));
         }
-        if (s.speed_scale != 1.0 && !(s.speed_scale > 0.0 && s.speed_scale < 1.0 &&
-                                      scene_.arm(i).use->move_torque_limit > 0.0)) {
-          Fault(Fmt("arm %s, %s: its move from %.3f s has speed_scale %.4f without move_torque_limit",
-                    name.c_str(), label.c_str(), s.t0, s.speed_scale));
+        if ((s.speed_scale != 1.0 && !(s.speed_scale > 0.0 && s.speed_scale < 1.0 && scene_.arm(i).use->move_torque_limit > 0.0)) ||
+            (!s.path_speed.empty() && !(scene_.arm(i).use->move_time_optimal > 0.0))) {
+          Fault(Fmt("arm %s, %s: its move from %.3f s has speed_scale %.4f without move_torque_limit%s", name.c_str(), label.c_str(),
+                    s.t0, s.speed_scale, s.path_speed.empty() ? "" : " (or path speeds without move_time_optimal)"));
         }
         *at = to;
       } else if (s.kind == "approach") {

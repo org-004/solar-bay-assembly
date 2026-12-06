@@ -87,6 +87,10 @@ class ArmDynamics {
   bool Ratio(const std::string& tool, const std::string& held, const Config& q,
              const Config& v, const Config& a, std::array<double, 7>* ratio,
              std::string* error);
+  // The signed force of each axis at one instant (qfrc_inverse: N m, then N).
+  bool Inverse(const std::string& tool, const std::string& held, const Config& q,
+               const Config& v, const Config& a, std::array<double, 7>* force,
+               std::string* error);
   // Along a move's trajectory.
   bool AlongMove(const Trajectory& trajectory, const std::string& tool,
                  const std::string& held, TorqueDemand* demand, std::string* error);
@@ -142,9 +146,13 @@ class MoveTorqueTimer {
   // For a found move of arm `arm` timed with the arm's `motion`: *scale, and
   // *duration (MoveDuration, without the settle) at it. An arm without
   // move_torque_limit leaves both. False with *error on a fault.
+  // An arm with move_time_optimal (layout/layout_parts.h, task 240) has the
+  // move timed time-optimally (layout/layout_topp.h, ToppTime): *scale 1 and
+  // its path speeds in *path_speed.
   bool Time(const std::string& arm, const std::vector<Config>& path, const std::string& tool,
             const std::string& held, const ArmMotion& motion, const PlanFigures& f,
-            double* scale, double* duration, std::string* error);
+            double* scale, double* duration, std::string* error,
+            std::vector<double>* path_speed = nullptr);
   // The same for a leg (an approach, or with `retreat` a retreat) of
   // length_m: its law (LegDuration, RetreatDuration) with the arm's motion
   // at the scale, whose joint terms grow as the scale falls (run 193 holds

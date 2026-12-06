@@ -203,6 +203,26 @@ class Trajectory {
   // At most options.max_deviation.
   double deviation() const { return deviation_; }
 
+  // The path's length along s, and its point and first two derivatives
+  // with respect to s at path position s (clamped to [0, length()]); at a
+  // piece's start, the piece that starts there.
+  double length() const { return length_; }
+  void PathAt(double s, Eigen::VectorXd* q, Eigen::VectorXd* d1, Eigen::VectorXd* d2) const;
+
+  // Another timing of the same path (task 240, layout/layout_topp.h).
+  // Knots: path positions cutting every piece into equal intervals, a
+  // line's at most line_step long (at least 2), a blend's blend_intervals;
+  // *rest (if given) is true at the knots where the path must be at rest:
+  // its ends and the corners it stops at (where its direction jumps).
+  std::vector<double> Knots(double line_step, int blend_intervals, std::vector<bool>* rest) const;
+  // The same path with path speed speed[k] at knots[k] and the path
+  // acceleration constant between knots (speed squared linear in s), from
+  // rest to rest. Nothing if the sizes differ or are under 2, the knots do
+  // not rise from 0 to length(), a speed is negative or not finite, the
+  // ends are not at rest, or two neighbouring speeds are both zero.
+  std::optional<Trajectory> WithPathSpeed(const std::vector<double>& knots,
+                                          const std::vector<double>& speed) const;
+
   // A piece of the path: the straight part of a segment, or a blend. It
   // begins at path position `start` and is `length` long. On a line,
   // s = start + x is at point + x * in. A blend is 2 l long, from
@@ -234,6 +254,8 @@ class Trajectory {
   };
 
   Trajectory() = default;
+  void PathOn(double s, Eigen::VectorXd* q, Eigen::VectorXd* d1, Eigen::VectorXd* d2,
+              Eigen::VectorXd* d3) const;
 
   std::vector<Eigen::VectorXd> waypoints_;
   std::vector<Piece> pieces_;      // in path order
