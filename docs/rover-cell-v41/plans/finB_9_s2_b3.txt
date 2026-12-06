@@ -1,0 +1,7 @@
+layout: rover_cell_v13
+bay_0_stage_1: 8.42 to 163.41 s (154.99 s)
+bay_0_stage_2: 171.03 to 286.38 s (115.35 s)
+bay_0_stage_3: 294.00 to 424.56 s (130.56 s)
+one_bay_s: 427.97
+cycle_s: 420.74
+complete: true

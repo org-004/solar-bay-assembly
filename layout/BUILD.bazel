@@ -425,7 +425,7 @@ LAYOUT_CHECK_TEST = dict(
     srcs = ["layout_check_test.cc"],
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES + [
         ":check_report_rover_cell_v1",
-        ":check_report_rover_cell_v12",
+        ":check_report_rover_cell_v13",
     ],
     env = LAYOUT_ENV | CHECK_REPORT_ENV,
     deps = [
@@ -931,7 +931,7 @@ PLAN_REPLAY_TEST = dict(
     # every report.
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + report_files([
         "rover_cell_v1",
-        "rover_cell_v12",
+        "rover_cell_v13",
     ]),
     env = LAYOUT_ENV | {
         "CHECK_REPORT_DIR": "layout/check_reports",
@@ -1081,11 +1081,11 @@ cc_test_of(
 # on every push and over the whole plan (348.5 s) in the weekly
 # plan_replay_committed_weekly_test.
 # Run 225: it reads the chosen layout's report alone, so it takes that one
-# and starts once it is made (the chosen layout is v40's rover_cell_v12).
+# and starts once it is made (the chosen layout is v41's rover_cell_v13).
 PLAN_REPLAY_COMMITTED_TEST = dict(
     size = "large",
     srcs = ["plan_replay_committed_test.cc"],
-    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + report_files(["rover_cell_v12"]),
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + report_files(["rover_cell_v13"]),
     env = LAYOUT_ENV | CHECK_REPORT_ENV | {"PLAN_DIR": "rover_cell/plans"},
     deps = [
         ":layout",
@@ -1129,7 +1129,7 @@ cc_test_of(
 # of this test's 170 s summed wall, about 190 of its 274 CPU-seconds), reran
 # here on every edit of layout_replay.cc or layout_plan.cc.
 # Run 177 and 225: the schedule's four pieces are verified on every push for
-# the layouts in play but v9, v9_two and v10 (task 223: rover_cell_v12 and its
+# the layouts in play but v9, v9_two and v10 (task 227: rover_cell_v13 and its
 # m8; run 173: v6_two, whose second rover the verifier's rules between bays
 # read), and for the others in the weekly plan_replay_staged_weekly_test.
 PLAN_REPLAY_STAGED_TEST = dict(

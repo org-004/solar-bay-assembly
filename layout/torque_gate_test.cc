@@ -1,7 +1,7 @@
 // The motor torque gate of the scorecard (layout/scorecard_torque.h, task 199).
 //
-//   1. The chosen version's two committed plans (rover_cell_v12 and its twin
-//      rover_cell_v12_m8, task 223): every arm is gated (task 220: the KR 20 pin arms and
+//   1. The chosen version's two committed plans (rover_cell_v13 and its twin
+//      rover_cell_v13_m8, task 227): every arm is gated (task 220: the KR 20 pin arms and
 //      the KR 10 bolt arm too), each held to its model's physics-safe limit
 //      (TorqueLimitOf), the KR 210s within theirs, and the committed cards
 //      hold the figure, the limit, the basis and the verdict the program
@@ -45,7 +45,7 @@ namespace {
 
 namespace fs = std::filesystem;
 
-constexpr char kChosen[] = "rover_cell_v12";
+constexpr char kChosen[] = "rover_cell_v13";
 
 std::string Env(const char* name, const char* fallback) {
   const char* v = std::getenv(name);
@@ -181,11 +181,13 @@ TEST(TorqueGate, RoverCellV4Fails) {
   const ArmTorque* a = ArmOf(*arms, "module_arm_a");
   const ArmTorque* m = ArmOf(*arms, "module_arm");
   ASSERT_TRUE(a != nullptr && m != nullptr);
-  EXPECT_NEAR(a->ratio, 1.42, 0.01);
-  EXPECT_NEAR(m->ratio, 1.29, 0.01);
+  // 1.42 and 1.29 on our armature; on KUKA's motors (task 227) 1.89 and 1.74,
+  // and module_arm_a now names the gate.
+  EXPECT_NEAR(a->ratio, 1.89, 0.01);
+  EXPECT_NEAR(m->ratio, 1.74, 0.01);
   const Gate gate = TorqueGate(*arms);
   EXPECT_FALSE(gate.pass);
-  EXPECT_NE(gate.basis.find("pin_arm_b j1"), std::string::npos) << gate.basis;
+  EXPECT_NE(gate.basis.find("module_arm_a j1"), std::string::npos) << gate.basis;
 }
 
 // R2: the chosen plan with every move of module_arm_a at speed scale 1.

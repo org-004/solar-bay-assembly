@@ -253,12 +253,12 @@
     },
     "torque_m8": {
       "name": "motor_torque_ratio",
-      "figure": 1.4875,
-      "limit": 0.89,
+      "figure": 1.9288,
+      "limit": 0.88,
       "unit": "1",
       "holds": "<=",
       "pass": false,
-      "basis": "worst |torque| over the motor's limit against the arm's limit, inverse dynamics along every segment of the plan's bays: pin_arm_b j2, step 102 (bay 0, move wait -> locate 5/0 approach), 1.4875 against its limit 0.89; every arm gated; limits physics-safe (task 220, measured again by task 228): 1.0 less physics' largest excess over inverse dynamics, servos unclipped, legs on a smooth reference, rover_cell_v12 and _m8 bay 0: KR 210 0.92 (+0.0783, module_arm j1), KR 20 0.89 (+0.1029, pin_arm_b j2), KR 10 0.90 (+0.0914, bolt_arm j1)"
+      "basis": "worst |torque| over the motor's limit against the arm's limit, inverse dynamics along every segment of the plan's bays: module_arm_a j1, step 465 (bay 2, move module_take 23 retreat -> module_set 6 approach), 1.9288 against its limit 0.88; every arm gated; limits physics-safe (task 220, measured again by tasks 228 and 227): 1.0 less physics' largest excess over inverse dynamics, servos unclipped, legs on a smooth reference, motors from KUKA's data (task 227), rover_cell_v12 and _m8 bay 0: KR 210 0.88 (+0.1184, module_arm_a j4), KR 20 0.90 (+0.0912, pin_arm_b j2), KR 10 0.93 (+0.0655, bolt_arm j1)"
     }
   },
   "process": {
@@ -374,12 +374,12 @@
     },
     {
       "name": "motor_torque_ratio",
-      "figure": 1.4882,
-      "limit": 0.89,
+      "figure": 1.8916,
+      "limit": 0.88,
       "unit": "1",
       "holds": "<=",
       "pass": false,
-      "basis": "worst |torque| over the motor's limit against the arm's limit, inverse dynamics along every segment of the plan's bays: pin_arm_b j1, step 177 (bay 0, move swage 8/0 retreat -> wait), 1.4882 against its limit 0.89; every arm gated; limits physics-safe (task 220, measured again by task 228): 1.0 less physics' largest excess over inverse dynamics, servos unclipped, legs on a smooth reference, rover_cell_v12 and _m8 bay 0: KR 210 0.92 (+0.0783, module_arm j1), KR 20 0.89 (+0.1029, pin_arm_b j2), KR 10 0.90 (+0.0914, bolt_arm j1)"
+      "basis": "worst |torque| over the motor's limit against the arm's limit, inverse dynamics along every segment of the plan's bays: module_arm_a j1, step 337 (bay 1, move module_take 17 retreat -> module_set 6 approach), 1.8916 against its limit 0.88; every arm gated; limits physics-safe (task 220, measured again by tasks 228 and 227): 1.0 less physics' largest excess over inverse dynamics, servos unclipped, legs on a smooth reference, motors from KUKA's data (task 227), rover_cell_v12 and _m8 bay 0: KR 210 0.88 (+0.1184, module_arm_a j4), KR 20 0.90 (+0.0912, pin_arm_b j2), KR 10 0.93 (+0.0655, bolt_arm j1)"
     }
   ],
   "torque": [
@@ -387,8 +387,8 @@
       "arm": "module_arm",
       "model": "kr210_r2700_2",
       "gated": true,
-      "ratio": 1.2908,
-      "limit": 0.92,
+      "ratio": 1.7415,
+      "limit": 0.88,
       "axis": "j1",
       "step": 123,
       "bay": 0,
@@ -399,8 +399,8 @@
       "arm": "pin_arm_a",
       "model": "kr20_r1810_2",
       "gated": true,
-      "ratio": 1.2883,
-      "limit": 0.89,
+      "ratio": 1.1564,
+      "limit": 0.9,
       "axis": "j1",
       "step": 85,
       "bay": 0,
@@ -411,32 +411,32 @@
       "arm": "pin_arm_b",
       "model": "kr20_r1810_2",
       "gated": true,
-      "ratio": 1.4882,
-      "limit": 0.89,
-      "axis": "j1",
-      "step": 177,
+      "ratio": 1.4268,
+      "limit": 0.9,
+      "axis": "j2",
+      "step": 102,
       "bay": 0,
-      "segment": "move swage 8/0 retreat -> wait",
+      "segment": "move wait -> locate 5/0 approach",
       "segments": 453
     },
     {
       "arm": "bolt_arm",
       "model": "kr10_r1100_2",
       "gated": true,
-      "ratio": 1.0904,
-      "limit": 0.9,
-      "axis": "j1",
-      "step": 178,
+      "ratio": 0.8237,
+      "limit": 0.93,
+      "axis": "j2",
+      "step": 119,
       "bay": 0,
-      "segment": "move strap_bolt 9 retreat -> wait",
+      "segment": "move strap_bolt 6 retreat -> wait",
       "segments": 129
     },
     {
       "arm": "module_arm_a",
       "model": "kr210_r2700_2",
       "gated": true,
-      "ratio": 1.4238,
-      "limit": 0.92,
+      "ratio": 1.8916,
+      "limit": 0.88,
       "axis": "j1",
       "step": 337,
       "bay": 1,

@@ -27,30 +27,31 @@
   Motors (run 204, for physics: layout/layout_model.h, "Physics"). Each joint
   has a position servo, as models/arm.xml's, whose force limit is the
   vendor's torque limit: the URDF's <limit effort> of each joint in the same
-  xacro (N m). The gains (kp), the joints' armature and damping are ours: the
-  KR 210's of models/arm.xml, each scaled by this joint's torque limit over
-  the KR 210's of the same joint, so that sqrt(kp / armature), the servo's
-  speed at the 0.5 ms timestep, stays the KR 210's (a smaller motor has a
-  smaller rotor and gear friction). Without physics, actuators are removed
+  xacro (N m), lowered where KUKA's own data is lower (below, task 227).
+  The gains (kp) and damping are ours (run 204, scaled by task 227's rule
+  below). Without physics, actuators are removed
   (layout/layout_model.cc) and armature and damping are not read: a layout
   sets joint angles and reads positions.
 
-  The armature's basis (task 223): ours, with no published figure behind it.
-  The reflected rotor inertia of a joint is the motor's rotor inertia times
-  the square of its gear ratio; KUKA publishes neither for the KR 20 R1810-2
-  (its data sheet gives ranges, speeds and payloads, no main-axis torques),
-  the vendor description has no armature or rotor terms (kroshu
-  kuka_robot_descriptions d2fa437), and no identified dynamic model of this
-  arm was found. So run 204's values stay as they are here (100, 70, 34, 4.4, 6.8 and 1.3 kg m^2), marked
-  ours: the KR 210's (models/arm.xml, also ours) scaled by the ratio of
-  torque limits. They are about half of what inverse dynamics asks of
-  joint 2 on a fast leg (pin_arm_a, 680 of 1,410 N m, run 204), so task 223
-  reports its plans also with the armature at zero, as the lower end. The
-  planner times this arm's moves from them (move_torque_limit,
-  layout/layout_parts.h). A max_acceleration of joint 2 in the same
-  repository's config/*_joint_limits.yaml (2.18 rad/s^2 on the KR 20) is a
-  MoveIt planning limit with no stated derivation, not a vendor dynamic
-  figure, and is not used.
+  The armature and torque limits (task 227, from tasks 229 and 231: KUKA KR C4
+  controller backups on GitHub, $robcor.dat $DYN_DAT[31..36] reflected
+  inertia in kg m^2 and [37..42] gear torque in N m). KUKA's data has no
+  KR 20 of this family; its relative is the KR 16 (16 kg, 1.611 m), scaled
+  by payload moment (20 x 1.813) / (16 x 1.611) = 1.407. Armature: the KR 16
+  family's upper end x 1.40, 57.1, 57.1, 20.0, 3.61, 3.82 and 0.73 kg m^2 at
+  j1 to j6 (was ours: 100, 70, 34, 4.4, 6.8, 1.3). Torque limit of each
+  joint: the lower of the URDF's effort and the scaled KR 16 gear torque,
+  so the figure is never overstated: j1 1618 (effort 1809.6), j4 175
+  (249.07), j5 175 (238.87), j6 94 (104.64) N m; j2 and j3 the effort.
+  The planner times this arm's moves from them (move_torque_limit,
+  layout/layout_parts.h).
+
+  Servo rule (task 227): kp and joint damping scale with the joint's
+  inertia at the zero pose (links, tool and armature, MuJoCo's dof_M0)
+  from main's to this armature's, so each servo's bandwidth sqrt(kp / M0)
+  and its passive damping per unit inertia hold; dampratio 1 keeps kv
+  critical. Worst tracking error on v40's bay 0 (rover_cell_v12, physics,
+  unclipped steps): no model worse than before (docs/rover-cell-v41).
 
   The meshes are not stored in this repository. Bazel downloads them at the
   pinned commit and copies them next to this file, into
@@ -153,7 +154,7 @@
           vendor's.
         -->
         <inertial pos="0.0504706 -0.0223649 -0.1312335" mass="84.207" diaginertia="1.77178839 1.77178839 1.77178839"/>
-        <joint name="arm_joint_1" axis="0 0 1" range="-3.2288591125 3.2288591125" armature="100" damping="50"/>
+        <joint name="arm_joint_1" axis="0 0 1" range="-3.2288591125 3.2288591125" armature="57.1" damping="42.5"/>
         <geom name="arm_link_1_visual" class="arm_visual" mesh="arm_link_1_mesh" pos="0 0 0.3127" axisangle="-1 0 0 3.141592653589793"/>
         <geom name="arm_link_1_collision" class="arm_collision" mesh="arm_link_1_mesh" pos="0 0 0.3127" axisangle="-1 0 0 3.141592653589793"/>
         <!--
@@ -163,7 +164,7 @@
         <body name="arm_link_2" pos="0.16 0 -0.2073" axisangle="1 0 0 1.570796326794897">
           <inertial pos="0.30122779613 0 -0.0649578" quat="0.5 -0.5 -0.5 -0.5"
                     mass="55.407" diaginertia="5.74334669 0.58035914 6.00461795"/>
-          <joint name="arm_joint_2" axis="0 0 1" range="-3.2288591125 1.1344640125" armature="70" damping="35"/>
+          <joint name="arm_joint_2" axis="0 0 1" range="-3.2288591125 1.1344640125" armature="57.1" damping="32.9"/>
           <geom name="arm_link_2_visual" class="arm_visual" mesh="arm_link_2_mesh" pos="-0.52 -0.16 0" quat="0.5 0.5 0.5 0.5"/>
           <geom name="arm_link_2_collision" class="arm_collision" mesh="arm_link_2_mesh" pos="-0.52 -0.16 0" quat="0.5 0.5 0.5 0.5"/>
           <!--
@@ -173,7 +174,7 @@
           <body name="arm_link_3" pos="0.78 0 0">
             <inertial pos="0.10935396937 0 0.0450303"
                       mass="35.648" diaginertia="0.34836069 1.0268737 1.13887402"/>
-            <joint name="arm_joint_3" axis="0 0 1" range="-2.408554365 3.0543261875" armature="34" damping="23"/>
+            <joint name="arm_joint_3" axis="0 0 1" range="-2.408554365 3.0543261875" armature="20" damping="18"/>
             <geom name="arm_link_3_visual" class="arm_visual" mesh="arm_link_3_mesh" pos="-0.16 1.3 0" axisangle="1 0 0 1.570796326794897"/>
             <geom name="arm_link_3_collision" class="arm_collision" mesh="arm_link_3_mesh" pos="-0.16 1.3 0" axisangle="1 0 0 1.570796326794897"/>
             <!--
@@ -182,7 +183,7 @@
             <body name="arm_link_4" pos="0.427 -0.15 0" quat="0.5 0.5 -0.5 -0.5">
               <inertial pos="0 0 -0.32342865478" quat="0.5 0.5 0.5 0.5"
                         mass="16.4280001" diaginertia="0.64549911 0.04236472 0.6665241"/>
-              <joint name="arm_joint_4" axis="0 0 1" range="-6.108652375 6.108652375" armature="4.4" damping="2.2"/>
+              <joint name="arm_joint_4" axis="0 0 1" range="-6.108652375 6.108652375" armature="3.61" damping="1.96"/>
               <geom name="arm_link_4_visual" class="arm_visual" mesh="arm_link_4_mesh" pos="-1.45 0 0.587" axisangle="0 1 0 1.570796326794897"/>
               <geom name="arm_link_4_collision" class="arm_collision" mesh="arm_link_4_mesh" pos="-1.45 0 0.587" axisangle="0 1 0 1.570796326794897"/>
               <!--
@@ -195,7 +196,7 @@
                   mass is in link 4).
                 -->
                 <inertial pos="0 0 0" mass="1e-06" diaginertia="1e-12 1e-12 1e-12"/>
-                <joint name="arm_joint_5" axis="0 0 1" range="-2.268928025 2.268928025" armature="6.8" damping="3.4"/>
+                <joint name="arm_joint_5" axis="0 0 1" range="-2.268928025 2.268928025" armature="3.82" damping="2.31"/>
                 <geom name="arm_link_5_visual" class="arm_visual" mesh="arm_link_5_mesh" pos="-1.02 1.45 0" axisangle="1 0 0 1.570796326794897"/>
                 <geom name="arm_link_5_collision" class="arm_collision" mesh="arm_link_5_mesh" pos="-1.02 1.45 0" axisangle="1 0 0 1.570796326794897"/>
                 <!--
@@ -207,7 +208,7 @@
                     Ours: as link 5.
                   -->
                   <inertial pos="0 0 0" mass="1e-06" diaginertia="1e-12 1e-12 1e-12"/>
-                  <joint name="arm_joint_6" axis="0 0 1" range="-6.108652375 6.108652375" armature="1.3" damping="1.3"/>
+                  <joint name="arm_joint_6" axis="0 0 1" range="-6.108652375 6.108652375" armature="0.73" damping="1.12"/>
                   <geom name="arm_link_6_visual" class="arm_visual" mesh="arm_link_6_mesh" pos="-1.45 0 1.173" axisangle="0 1 0 1.570796326794897" material="arm_dark"/>
                   <geom name="arm_link_6_collision" class="arm_collision" mesh="arm_link_6_mesh" pos="-1.45 0 1.173" axisangle="0 1 0 1.570796326794897"/>
                   <!--
@@ -228,8 +229,8 @@
   </worldbody>
   <actuator>
     <!--
-      Position servos: kp and armature ours (above); forcerange the vendor's
-      torque limit, which the motor torque gate of the scorecard also holds
+      Position servos: kp ours (above); forcerange the lower of the vendor's
+      URDF effort and KUKA's gear torque (above, task 227), the torque limit which the motor torque gate of the scorecard also holds
       each axis to (layout/scorecard_torque.h, task 220). Source of each
       limit: the <limit effort> (N m) of joint_1 to joint_6 in
       github.com/kroshu/kuka_robot_descriptions, kuka_cybertech_support/urdf/kr20_r1810_2_macro.xacro,
@@ -239,16 +240,16 @@
       torques, so this is the published figure, not a derived stand-in.
     -->
     <position name="arm_motor_1" class="arm" joint="arm_joint_1" inheritrange="1"
-              kp="1.2e6" dampratio="1" forcerange="-1809.6 1809.6"/>
+              kp="1.02e6" dampratio="1" forcerange="-1618 1618"/>
     <position name="arm_motor_2" class="arm" joint="arm_joint_2" inheritrange="1"
-              kp="1.8e6" dampratio="1" forcerange="-1569.10108031 1569.10108031"/>
+              kp="1.69e6" dampratio="1" forcerange="-1569.10108031 1569.10108031"/>
     <position name="arm_motor_3" class="arm" joint="arm_joint_3" inheritrange="1"
-              kp="5.7e5" dampratio="1" forcerange="-792.65293994 792.65293994"/>
+              kp="4.46e5" dampratio="1" forcerange="-792.65293994 792.65293994"/>
     <position name="arm_motor_4" class="arm" joint="arm_joint_4" inheritrange="1"
-              kp="3.3e4" dampratio="1" forcerange="-249.07279191 249.07279191"/>
+              kp="2.94e4" dampratio="1" forcerange="-175 175"/>
     <position name="arm_motor_5" class="arm" joint="arm_joint_5" inheritrange="1"
-              kp="5.1e4" dampratio="1" forcerange="-238.86712523 238.86712523"/>
+              kp="3.47e4" dampratio="1" forcerange="-175 175"/>
     <position name="arm_motor_6" class="arm" joint="arm_joint_6" inheritrange="1"
-              kp="1.3e4" dampratio="1" forcerange="-104.6412 104.6412"/>
+              kp="1.12e4" dampratio="1" forcerange="-94 94"/>
   </actuator>
 </mujoco>

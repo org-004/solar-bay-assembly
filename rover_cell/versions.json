@@ -332,7 +332,7 @@
       "commit": "this",
       "title": "Correction of v39: the pin and bolt arms timed within their torque",
       "direction": "rover-cell",
-      "status": "chosen",
+      "status": "superseded",
       "changed": "rover_cell_v11 (v39) with move_torque_limit 0.86 on the KR 20 pin arms (pin_arm_a, pin_arm_b) and 0.85 on the KR 10 bolt arm (docs/rover-cell-r1/make_small_torque.py): each of their moves and legs at the largest speed scale at which inverse dynamics ask at most that fraction of every motor, one hundredth under task 220's gate (0.87, 0.86); the KR 210s keep 0.90. Its 8-module twin rover_cell_v12_m8 (make_m8.py). Nothing else changed.",
       "why": "A correction, not an improvement (task 223): v39 timed the small arms from datasheet joint speeds only and asked up to 1.4499 of pin_arm_b's j2 by inverse dynamics (task 220's gate fails it); physics found 118 of 173 steps of bay 0 infeasible. Timed within their torque, cycle_s 451.72 -> 468.32 s at 9 modules and 406.10 -> 416.55 s at 8 (seed 1; seed 2 461.85 / 413.54), the mix 50.46 -> 52.05 s a module (50.58 with the small arms' armature, ours, at zero). Every gate passes at both types, torque 0.9000 (module_arm_a) and 0.8597 / 0.87 (pin_arm_a). Physics bay 0: 9 of 173 steps infeasible (was 118), physics_share 0.5462 -> 0.8044 (m8 0.5392 -> 0.8086); the bolt arm's strap-bolt steps still touch j2's limit for single ticks (docs/rover-cell-r1/run223/).",
       "recording": "docs/evolution/v40.gif",
@@ -355,6 +355,37 @@
           "sha256": "277ee6ba14e6ef087d43767c90ccfe8edf6c6c4b2f923266c0df5bd79f6354ca"
         },
         "scores": "rover_cell/scores/rover_cell_v12_m8.json"
+      }
+    },
+    {
+      "id": "v41",
+      "date": "2026-12-06",
+      "commit": "this",
+      "title": "The motors from KUKA's data, and runs 216, 218 and 221's levers on the corrected v40",
+      "direction": "rover-cell",
+      "status": "chosen",
+      "changed": "rover_cell_v12 (v40) on the motors from KUKA's own data (models/*.xml, task 227: reflected inertia and gear torque from KR C4 controller backups, tasks 229 and 231; servo gains scaled with each joint's inertia), every arm timed one hundredth under its re-measured gate limit (move_torque_limit KR 210 0.87, KR 20 0.89, KR 10 0.92), with run 221's module side (rails 4 and 7 a stage early, stage 3 sets 6, 7, 8, the rail rack beyond platform b's -Y end, module_arm_a's pallet beside platform a), run 216's third KR 20 pin arm pin_arm_c on platform b's deck, and path_tries 16 (run 218); docs/rover-cell-v41/make_candidates.py ms+c+pt16 --as rover_cell_v13.",
+      "why": "First a correction: v40 was timed on our own armature and the URDF's efforts; on KUKA's data (KR 210 armature 1.3-3.7x the inertia at the zero pose, the small arms' 2-3x lower armature, four limits lowered) v40 re-timed (v40c) plans at 455.38 / 418.51 s (seed 2 453.13 / 414.86), mix 52.05 -> 51.41 s a module (seed 2 51.49 -> 51.06). Then the levers on it, screened on bay 0 and planned in full at both types: 414.51 s at 9, 377.11 s at 8, mix 46.57 (seed 2 414.75 / 377.86, 46.62): -4.84 / -4.43 s a module against v40c. Every gate passes at both types on the new motors (torque 0.8900 against 0.90, pin_arm_b j2).",
+      "recording": "docs/evolution/v41.gif",
+      "layout": {
+        "path": "rover_cell/layouts/rover_cell_v13.json",
+        "sha256": "22444995af90a5a65fb174c1017f6bae2dffcc2148106f4f0d372576d7d50b6b"
+      },
+      "plan": {
+        "path": "rover_cell/plans/rover_cell_v13.json",
+        "sha256": "c108ae54835dff74609c383bca7f6e82f1fd9a7f7f26b4b1417be281c05946b0"
+      },
+      "scores": "rover_cell/scores/rover_cell_v13.json",
+      "m8": {
+        "layout": {
+          "path": "rover_cell/layouts/rover_cell_v13_m8.json",
+          "sha256": "eec3ce3dd19f484ed2626f3a173385b74c3a97b42298af95192eec0409a18b73"
+        },
+        "plan": {
+          "path": "rover_cell/plans/rover_cell_v13_m8.json",
+          "sha256": "8578956a477f3d7614b29f16f8ccda6cc5349f846c831cfb29d05897cd88630f"
+        },
+        "scores": "rover_cell/scores/rover_cell_v13_m8.json"
       }
     }
   ]

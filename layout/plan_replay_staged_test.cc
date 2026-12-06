@@ -49,14 +49,17 @@ namespace {
 // 8 modules (task 196), and its modules taken ahead of their rails' bolts
 // (run 192); v6, v6_two and v8 with each KR 210 move timed from
 // its own torque (run 187: v9, v9_two, v10), and v8_ta so timed at 9 and at
-// 8 modules (task 209: v11, v11_m8).
+// 8 modules (task 209: v11, v11_m8); v11 with its small arms so timed (task 223: v12,
+// v12_m8); v12 on the motors from KUKA's data with runs 216, 218 and 221's levers (task 227:
+// v13, v13_m8).
 const std::vector<std::string>& StagedNames() {
   static const std::vector<std::string> names = {
       "rover_cell_v1", "rover_cell_v2", "rover_cell_v3",    "rover_cell_v4",
       "rover_cell_v5", "rover_cell_v6", "rover_cell_v6_two", "rover_cell_v7",
       "rover_cell_v8",  "rover_cell_v8_m8", "rover_cell_v8_ta", "rover_cell_v8_ta_m8",
       "rover_cell_v9", "rover_cell_v9_two", "rover_cell_v10", "rover_cell_v11",
-      "rover_cell_v11_m8", "rover_cell_v12", "rover_cell_v12_m8"};
+      "rover_cell_v11_m8", "rover_cell_v12", "rover_cell_v12_m8", "rover_cell_v13",
+      "rover_cell_v13_m8"};
   return names;
 }
 
@@ -150,7 +153,8 @@ std::string Short(int index) {
                                         "RoverCellV7", "RoverCellV8", "RoverCellV8M8",
                                         "RoverCellV8Ta", "RoverCellV8TaM8", "RoverCellV9",
                                         "RoverCellV9Two", "RoverCellV10", "RoverCellV11",
-                                        "RoverCellV11M8", "RoverCellV12", "RoverCellV12M8"};
+                                        "RoverCellV11M8", "RoverCellV12", "RoverCellV12M8",
+                                        "RoverCellV13", "RoverCellV13M8"};
   return names[index];
 }
 

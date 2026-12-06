@@ -271,6 +271,9 @@ TEST(PortRows, ShareNamedByOneOnly) {
 // it is off the outline.
 TEST(PortRows, FrameOffTheOutline) {
   Layout l = Chosen();
+  // Off the outline whichever edge it is on (since task 227 the modules port
+  // is on platform a's -X edge, along Y; before, at the -Y end, along X).
+  PortOf(l, "modules").frame_pos[0] += 0.1;
   PortOf(l, "modules").frame_pos[1] += 0.1;
   ExpectFails(PortRows(l, Paths()), "frame modules on the outline");
 }
@@ -352,6 +355,8 @@ TEST(PortRows, ZonesStackedOverTheSameGround) {
 TEST(PortRows, FrameFacesAwayFromItsZone) {
   Layout l = Chosen();
   Port& p = PortOf(l, "modules");
+  // The zone mirrored through the frame, whichever edge the frame is on.
+  p.zone.pos[0] = 2.0 * p.frame_pos[0] - p.zone.pos[0];
   p.zone.pos[1] = 2.0 * p.frame_pos[1] - p.zone.pos[1];
   ExpectFails(PortRows(l, Paths()), "frame modules faces its zone");
 }

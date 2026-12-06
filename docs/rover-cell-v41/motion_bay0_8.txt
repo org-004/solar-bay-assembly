@@ -1,0 +1,12 @@
+rover_cell/plans/rover_cell_v12_m8.json
+  module_arm    moves    66.44 s  legs    14.51 s
+  pin_arm_a     moves    85.24 s  legs    31.43 s
+  pin_arm_b     moves    71.61 s  legs    22.99 s
+  bolt_arm      moves    29.03 s  legs     8.22 s
+  module_arm_a  moves    87.03 s  legs    14.60 s
+/root/scratch/plans/rover_cell_v12c_m8_s1_b3.json
+  module_arm    moves    68.28 s  legs    14.95 s   change moves   +1.84  legs   +0.44
+  pin_arm_a     moves    83.26 s  legs    28.80 s   change moves   -1.98  legs   -2.63
+  pin_arm_b     moves    70.33 s  legs    21.09 s   change moves   -1.28  legs   -1.89
+  bolt_arm      moves    29.03 s  legs     5.93 s   change moves   -0.00  legs   -2.29
+  module_arm_a  moves    98.19 s  legs    15.65 s   change moves  +11.17  legs   +1.05
