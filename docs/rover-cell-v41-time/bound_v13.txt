@@ -1,0 +1,28 @@
+# lower bound on cycle_s: rover_cell_v13, 3 bays
+work floor a bay, per kind (s): rail_take 35.977 rail_set 44.802 strap_bolt 71.944 module_take 36.430 module_set 39.559 locate 154.073 pin 72.000 swage 108.000 pins_take 10.791
+exchange share (first_in 8.417 + last_out 3.417 + 2 x between 8.417) / 3 = 9.556 s
+term                   window_s    cycle_s  made of
+critical_path            29.000     38.556  rail_set > module_set > (locate > pin) x 4 > swage, process times only
+group:bolt_arm           76.340     85.896  head 2.253 (path) + (strap_bolt and takes 71.944 + moves 2.143) / 1 + tail 0.000 (path)
+group:module_arm        100.951    110.506  head 0.000 (takes) + (module_set and takes 71.941 + moves 6.558) / 1 + tail 22.452 (path)
+group:pin_arms          122.173    131.729  head 10.288 (rail_arm) + (locate+pin+swage and takes 334.073 + moves 1.583) / 3 + tail 0.000 (path)
+group:rail_arm          109.495    119.050  head 0.000 (takes) + (rail_set and takes 77.181 + moves 6.861) / 1 + tail 25.452 (path)
+kind:rail_set            72.600     82.156  head 0.000 (path) + (rail_set 44.802 + moves 2.346) / 1 + tail 25.452 (path)
+kind:strap_bolt          76.340     85.896  head 2.253 (path) + (strap_bolt 71.944 + moves 2.143) / 1 + tail 0.000 (path)
+kind:module_set          74.326     83.882  head 10.230 (rail_arm) + (module_set 39.559 + moves 2.085) / 1 + tail 22.452 (path)
+kind:locate              66.683     76.239  head 10.288 (rail_arm) + (locate 154.073 + moves 1.583) / 3 + tail 4.510 (path)
+kind:pin                 38.078     47.633  head 11.078 (rail_arm) + (pin 72.000 + moves 0.000) / 3 + tail 3.000 (path)
+kind:swage               62.000     71.556  head 26.000 (path) + (swage 108.000 + moves 0.000) / 3 + tail 0.000 (path)
+stages                  162.102    171.657  stage 1 47.551 (group:pin_arms) + stage 2 49.655 (group:module_arm) + stage 3 49.655 (group:module_arm) + transfers 15.240
+span:bolt_arm                 -     71.944  all its work 71.944 / 1
+span:module_arm               -     75.989  all its work 75.989 / 1
+span:pin_arms                 -    114.955  all its work 344.864 / 3
+span:rail_arm                 -     80.779  all its work 80.779 / 1
+stage 1   window   47.551  group:pin_arms     head 10.288 (rail_arm) + work 37.119 + moves 0.144 + tail 0.000 (path)
+stage 2   window   49.655  group:module_arm   head 0.000 (takes) + work 25.330 + moves 1.874 + tail 22.452 (path)
+stage 3   window   49.655  group:module_arm   head 0.000 (takes) + work 25.330 + moves 1.874 + tail 22.452 (path)
+split of the stage term (s): [after, by path 44.905] [before, by rail_arm 10.288] [moves of module_arm 3.747] [moves of pin_arms 0.144] [rover: exchange share 9.556] [rover: transfers 15.240] [work of module_arm 50.659] [work of pin_arms 37.119] = 171.657
+steady interval (bays -> infinity) 170.518 s
+bound_s 171.657
+binding stages
+beside: planned cycle_s 414.510, the plan less the bound 242.853
