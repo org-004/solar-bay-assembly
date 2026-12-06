@@ -135,10 +135,10 @@ struct RunSettings {
   // the design's robust table. Known: SiteShaperModes.
   SiteSense site;
   int approach_modes = kModeOverhang;                       // P6 (run 117)
-  double lower_overshoot = 0.0, admittance_scale = 3.0;  // P7 (run 117 0.75; task 146: 2, a slower unload; task 178: 3)
-  double lower_accel = 0.4;  // P7, the masts' braking in m/s^2 (ours; task 184: m/s^2, was a scale of 1 m/s^2)
-  // Task 184: the masts' speed and acceleration at the cradle (run 158's
-  // 0.20 m/s and 1 m/s^2 by default; run 179's LL30 reeved 2:1: 0.40 and 2).
+  double lower_overshoot = kLowerOvershoot, admittance_scale = 3.0;  // P7 (run 117 0.75; task 146: 2, a slower unload; task 178: 3)
+  double lower_accel = kLowerAccel;  // P7, the masts' braking in m/s^2 (task 184: m/s^2; task 217: 1.0 with the overshoot)
+  // Task 184: the masts' speed and acceleration at the cradle (task 217: run
+  // 179's LL30 reeved 2:1, 0.40 m/s and 2 m/s^2, by default; run 158's 0.20 and 1).
   double mast_speed = kMastSpeed, mast_accel = kMastAccel;
   // Run 119: the spring latch of latch_model.h fastens the bays (P8 checks
   // it); false: run 117's ideal roll lock at release.

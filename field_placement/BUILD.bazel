@@ -36,6 +36,7 @@ cc_test(
         ":latch_model",
         ":placement_sim",
         ":row_travel",
+        "//interfaces:rover_envelope",
         "@googletest//:gtest_main",
     ],
 )

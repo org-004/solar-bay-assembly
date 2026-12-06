@@ -263,14 +263,15 @@ struct ControlSettings {
   // 108's; run 117 0.75, 0.5 took the axial joint force to 1,511 N).
   int lower_modes = kModeOverhang;
   int approach_modes = kModeOverhang;  // P6's approach (run 108: bay and overhang)
-  double lower_overshoot = 0.0;
+  double lower_overshoot = kLowerOvershoot;  // task 217: m below the sensed seat (rover_machine.h)
   double admittance_scale = 0.75;
   // P7's turn slows at lower_accel of the acceleration limits (ours; run 108
   // 0.5, run 117 0.4: with the shorter shaper, 0.5 took Z7 to 3,080 N in one
   // of 200 draws, 0.4 to 2,732 N). Task 184: lower_accel is the masts'
   // braking in m/s^2 (the scale lower_accel / mast_accel on every actuator's
-  // limit), the same as before at the masts' 1 m/s^2.
-  double lower_accel = 0.4;
+  // limit), the same as before at the masts' 1 m/s^2. Task 217: kLowerAccel
+  // with the overshoot at the masts' 2 m/s^2 (rover_machine.h).
+  double lower_accel = kLowerAccel;
   double clearance = 0.001;
   double lead_in = 0.003;
   // Run 119: the latch is fastened before release; P8 waits until the camera

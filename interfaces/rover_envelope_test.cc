@@ -78,8 +78,8 @@ const std::vector<std::pair<std::string, std::string>> kFields = {
 constexpr std::size_t kPortalFields = 21;
 
 // The fields the form leaves open (null, with the reason in "basis").
-const std::vector<std::string> kOpen = {"speed_working", "alignment_error", "inner_clear_width",
-                                        "roll_added_mass", "mast_speed",    "mast_accel"};
+// Task 217 set mast_speed and mast_accel.
+const std::vector<std::string> kOpen = {"speed_working", "alignment_error", "inner_clear_width", "roll_added_mass"};
 const std::vector<std::string> kPortalOpen = {"speed_working", "grip_force", "alignment_error"};
 
 bool In(const std::vector<std::string>& names, const std::string& name) {
@@ -181,9 +181,10 @@ TEST(RoverEnvelope, HandsOutTheEntrysFigures) {
   EXPECT_DOUBLE_EQ(e.value("rotation_min"), -e.value("rotation_max"));
   EXPECT_NEAR(e.value("end_height_difference"), 10.616 * std::tan(e.value("pitch_max")), 0.001);
   EXPECT_LT(e.value("steering_added_mass_min"), e.value("steering_added_mass_max"));
-  for (const char* open : {"roll_added_mass", "mast_speed", "mast_accel"}) {
-    EXPECT_THROW(e.value(open), NotSet) << open;
-  }
+  EXPECT_THROW(e.value("roll_added_mass"), NotSet);
+  // Task 217: run 179's masts reeved 2:1, as field placement simulates them.
+  EXPECT_DOUBLE_EQ(e.value("mast_speed"), 0.40);
+  EXPECT_DOUBLE_EQ(e.value("mast_accel"), 2.0);
 }
 
 // Run 194: both bays of the mix are design cases (the owner, 2026-12-04),
