@@ -111,8 +111,6 @@ EntryReport DriveEntry(const mjModel* m, mjData* d, const EntryPlan& plan, const
 
 // The report as lines of text for placement_sweep (each line indented by `indent`).
 std::string EntryText(const EntryReport& r, const char* indent = "");
-// Task 236: one draw's entry in a line (placement_sweep --each).
-std::string EntryDrawText(int draw, const EntryReport& r);
 // Over a sweep's draws: the entry's seconds, settle and sway, its forces and
 // C16's least clearances with the draw they came from.
 std::string EntrySweepText(const std::vector<EntryReport>& draws);

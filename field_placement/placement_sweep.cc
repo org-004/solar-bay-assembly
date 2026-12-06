@@ -582,7 +582,6 @@ int Sweep(int n, unsigned seed, const fp::RunSettings& rs, int threads, bool eac
       std::printf("; lead %.0f N at %.1f mm, catch %.0f N at %.1f mm, tip clear %.2f mm %.2f mm off; seat %.0f N\n",
                   p.peak_lead_n, p.peak_lead_gap_mm, p.peak_catch_n, p.peak_catch_gap_mm, p.tip_clear_mm,
                   p.tip_clear_offset_mm, p.peak_seat_n);
-      if (p.entry.driven) std::printf("%s", fp::EntryDrawText(i, p.entry).c_str());  // task 236
     }
   }
   std::printf("sweep: seed %u, draws %d, c %.1f mm, lead-in %.1f mm, %s moves, %s\n", seed, n,
@@ -974,8 +973,6 @@ int main(int argc, char** argv) {
     else if (a == "--entry-sway" && more) rs.entry_sway = RealArg(args[++i]) / 1e3;
     else if (a == "--entry-replayed") rs.drive_entry = false;  // task 215: the old replayed entry
     else if (a == "--entry-no-settle") rs.entry_settle = false;  // task 215: hand over as the motion ends
-    else if (a == "--masts" && i + 3 < args.size())  // task 236: kN/m per mast, ratio, the clamp's solref (s)
-      fp::SetMasts(RealArg(args[i + 1]) * 1e3, RealArg(args[i + 2]), RealArg(args[i + 3]), &rs.model), i += 3;
     else {
       std::fprintf(stderr, "placement_sweep: unknown argument %s\n", a.c_str());
       return 2;

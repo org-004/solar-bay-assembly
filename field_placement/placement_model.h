@@ -162,17 +162,12 @@ struct ModelSettings {
   // Task 236: the masts' lateral stiffness per mast tip (N/m) and damping
   // ratio (rover_machine.h: run 235's central values) and the clamp weld's
   // time constant (s; 0.002 as since 146, 235's "stiff" 0.0002), so that a
-  // controller can be run over 235's bracket (placement_sweep --mast-k,
-  // --mast-zeta, --clamp-solref).
+  // controller can be run over 235's bracket (no placement_sweep flag: it is
+  // at its 1,000 lines; task 236 screened with one).
   double mast_lateral_k = kMastLateralK;
   double mast_lateral_zeta = kMastLateralZeta;
   double clamp_solref = 0.002;
 };
-
-// Task 236: the masts' lateral stiffness (N/m per tip), ratio and the clamp's solref (s).
-inline void SetMasts(double k, double zeta, double solref, ModelSettings* s) {
-  s->mast_lateral_k = k, s->mast_lateral_zeta = zeta, s->clamp_solref = solref;
-}
 
 // Task 215 (ours): the steered wheels' hold on the path across and in yaw,
 // as servos 100 times stiffer than the drive's (a0) so that the tyres' side

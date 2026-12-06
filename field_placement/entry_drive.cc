@@ -358,16 +358,6 @@ std::string EntryText(const EntryReport& r, const char* in) {
   return text;
 }
 
-std::string EntryDrawText(int draw, const EntryReport& r) {
-  char text[400];
-  std::snprintf(text, sizeof text,
-                "draw %d entry: %.3f s, settle %.3f s, sensed %.2f mm, truth %.2f mm; C16 piles %.1f mm (%s), "
-                "placed %.1f mm (%s, t %.2f s)\n",
-                draw, r.seconds, r.settle_s, r.sensed_sway_mm, r.handover_sway_mm, r.pile_mm, r.pile_what.c_str(),
-                r.placed_mm, r.placed_what.c_str(), r.placed_t);
-  return text;
-}
-
 std::string EntrySweepText(const std::vector<EntryReport>& draws) {
   std::vector<double> sec, settle, sway, left, sensed;
   double traction = 0, drive = 0, pile = 1e9, placed = 1e9;
