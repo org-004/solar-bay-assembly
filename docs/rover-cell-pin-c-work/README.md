@@ -5,7 +5,8 @@ module** on the mix (seed 2 46.62). Run 242 (`docs/rover-cell-pin-floor/`) bound
 locating and pinning could take behind v41's module sets: −13.72 s at 9 and −10.57 s at 8 at bay 0, at
 most **−1.43 s a module**. This directory gives pin_arm_c locate and pin work in the layout's `work`
 rows (layout data only) and re-plans on main (f0e815b; no planner change since 3bb4d61, and v41's seed-1
-plans re-plan byte-identical to the committed ones). Nothing was registered and no file outside this
+plans re-plan byte-identical to the committed ones; f's seed-1 plan at 9 re-plans step-identical on b18f425,
+after 222's opt-in planner fields landed). Nothing was registered and no file outside this
 directory changed.
 
 **Result.** The best candidate, **`rover_cell_v13_f`** (pin_arm_c locates and pins 4/3, 8/1 and 8/3,
