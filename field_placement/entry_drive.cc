@@ -175,6 +175,7 @@ EntryReport DriveEntry(const mjModel* m, mjData* d, const EntryPlan& plan, const
   const int q_x = m->jnt_qposadr[Id(m, mjOBJ_JOINT, "entry_x")], q_y = m->jnt_qposadr[Id(m, mjOBJ_JOINT, "car_y")];
   const int q_w = m->jnt_qposadr[Id(m, mjOBJ_JOINT, "entry_yaw")], q_z = m->jnt_qposadr[Id(m, mjOBJ_JOINT, "car_z")];
   const int v_y = m->jnt_dofadr[Id(m, mjOBJ_JOINT, "car_y")];
+  const int v_x = m->jnt_dofadr[Id(m, mjOBJ_JOINT, "entry_x")];
   const Ids id{Id(m, mjOBJ_SITE, "end_face"), Id(m, mjOBJ_SITE, "far_point"), Id(m, mjOBJ_SITE, "shoulder"),
                Id(m, mjOBJ_SITE, "neck_tip"),  Id(m, mjOBJ_SITE, "saddle_a"),  Id(m, mjOBJ_SITE, "saddle_b"),
                Id(m, mjOBJ_BODY, "rover")};
@@ -209,12 +210,16 @@ EntryReport DriveEntry(const mjModel* m, mjData* d, const EntryPlan& plan, const
       d->ctrl[1] = d->ctrl[3] = d->ctrl[4] = d->ctrl[5] = 0;
       // The drive's 2.5 kN is its traction along the heading: a0 (along the
       // row) is let carry the share of the cornering force the steering's a6
-      // (across the row) does not, at a6's force of the step before.
+      // (across the row) does not, at a6's force in this step (its servo's
+      // law on the state the step starts from).
       {
         const double yaw = d->qpos[q_w], c = std::cos(yaw), sn = std::sin(yaw);
-        const double share = d->actuator_force[6] * sn;
-        range[0] = (share - kDriveForce) / c;
-        range[1] = (share + kDriveForce) / c;
+        const double f6 = m->actuator_gainprm[6 * mjNGAIN] * d->ctrl[6] +
+                          m->actuator_biasprm[6 * mjNBIAS + 1] * d->qpos[q_x] +
+                          m->actuator_biasprm[6 * mjNBIAS + 2] * d->qvel[v_x];
+        const double share = f6 * sn, limit = kDriveForce - 1e-3;  // 1 mN under it: rounding
+        range[0] = (share - limit) / c;
+        range[1] = (share + limit) / c;
       }
       mj_step(m, d);
       each_step();
