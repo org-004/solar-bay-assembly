@@ -259,7 +259,10 @@ EntryReport DriveEntry(const mjModel* m, mjData* d, const EntryPlan& plan, const
         const double f6 = m->actuator_gainprm[6 * mjNGAIN] * d->ctrl[6] +
                           m->actuator_biasprm[6 * mjNBIAS + 1] * d->qpos[q_x] +
                           m->actuator_biasprm[6 * mjNBIAS + 2] * d->qvel[v_x];
-        const double share = f6 * sn, limit = kDriveForce - 1e-3;  // 1 mN under it: rounding
+        // 1 N under it (task 236; 215 had 1 mN): the cap is set on the state the
+        // step starts from, and the swivel's damping moved the step's traction
+        // to 2,500.01 N in a fifth of the draws.
+        const double share = f6 * sn, limit = kDriveForce - 1.0;
         range[0] = (share - limit) / c;
         range[1] = (share + limit) / c;
       }
