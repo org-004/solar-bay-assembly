@@ -22,7 +22,17 @@ The model files are linked into a tree laid out as the program's runfiles
 would be (<tree>/_main/models/..., <tree>/<repo>/... for an outside file such
 as Menagerie's UR10e), because MuJoCo finds a model's meshes relative to the
 scene: the generated meshes and the committed scenes must sit in one directory.
+
+Each report declares CHECK_REPORT_MIB of memory (bazel/memory.bzl, run 232),
+so that where Bazel's budget is the container's (tools/check.sh) no more
+reports and heavy tests start together than the limit holds.
 """
+
+load("//bazel:memory.bzl", "CHECK_REPORT_MIB")
+
+def _check_report_resources(_os, _inputs_size):
+    """One CPU, as before; the memory a report was measured to take."""
+    return {"cpu": 1, "memory": CHECK_REPORT_MIB}
 
 def _check_report_impl(ctx):
     out = ctx.actions.declare_file("check_reports/%s.json" % ctx.attr.layout_name)
@@ -56,6 +66,7 @@ def _check_report_impl(ctx):
         outputs = [out],
         command = "\n".join(lines),
         mnemonic = "CheckReport",
+        resource_set = _check_report_resources,
         progress_message = "Checking layout %s once for its report" % ctx.attr.layout_name,
     )
     return [DefaultInfo(files = depset([out]), runfiles = ctx.runfiles(files = [out]))]

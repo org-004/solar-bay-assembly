@@ -12,6 +12,7 @@ load(
     "report_files",
 )
 load("//bazel:cpus.bzl", "TAKES_2_CPUS")
+load("//bazel:memory.bzl", "takes_mib")
 load("@sba_weekly//:weekly.bzl", "WEEKLY_TAGS")
 load("//bazel:test_of.bzl", "cc_test_of")
 
@@ -447,7 +448,7 @@ LAYOUT_CHECK_WEEKLY = "EightNineTen/BayCount.CheckerPointsAndSteps/0:EightNineTe
 
 cc_test_of(
     name = "layout_check_test",
-    tags = TAKES_2_CPUS,
+    tags = TAKES_2_CPUS + takes_mib(1400),
     args = ["--gtest_filter=-" + LAYOUT_CHECK_WEEKLY],
     shard_count = 4,
     common = LAYOUT_CHECK_TEST,
@@ -457,7 +458,7 @@ cc_test_of(
 cc_test_of(
     name = "layout_check_weekly_test",
     args = ["--gtest_filter=" + LAYOUT_CHECK_WEEKLY],
-    tags = WEEKLY_TAGS + TAKES_2_CPUS,
+    tags = WEEKLY_TAGS + TAKES_2_CPUS + takes_mib(1400),
     common = LAYOUT_CHECK_TEST,
 )
 
@@ -468,7 +469,7 @@ cc_test_of(
 #   bazel test --config=opt //layout:layout_stage_rows_test
 cc_test(
     name = "layout_stage_rows_test",
-    tags = TAKES_2_CPUS,
+    tags = TAKES_2_CPUS + takes_mib(1500),
     size = "medium",
     shard_count = 2,
     srcs = [
@@ -493,6 +494,7 @@ cc_test(
 #   bazel test --config=opt //layout:layout_scene_test
 cc_test(
     name = "layout_scene_test",
+    tags = takes_mib(900),
     size = "small",
     srcs = ["layout_scene_test.cc"],
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES,
@@ -535,7 +537,7 @@ cc_test_of(
     name = "work_zone_test",
     args = ["--gtest_filter=-" + WORK_ZONE_WEEKLY],
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES,
-    tags = TAKES_2_CPUS,
+    tags = TAKES_2_CPUS + takes_mib(1700),
     common = WORK_ZONE_TEST,
 )
 
@@ -544,7 +546,7 @@ cc_test_of(
     name = "work_zone_weekly_test",
     args = ["--gtest_filter=" + WORK_ZONE_WEEKLY],
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + report_files(["rover_cell_v5"]),
-    tags = WEEKLY_TAGS + TAKES_2_CPUS,
+    tags = WEEKLY_TAGS + TAKES_2_CPUS + takes_mib(1700),
     common = WORK_ZONE_TEST,
 )
 
@@ -590,6 +592,7 @@ cc_test(
 # pin tool inside its arm is seen, v5 and v6 keep clear by clearance_m.
 cc_test(
     name = "wait_pose_test",
+    tags = takes_mib(700),
     size = "small",
     srcs = ["wait_pose_test.cc"],
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES,
@@ -608,6 +611,7 @@ cc_test(
 # code is part of the library layout_check.
 cc_test(
     name = "layout_rows_test",
+    tags = takes_mib(1200),
     size = "small",
     srcs = ["layout_rows_test.cc"],
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES,
@@ -835,7 +839,7 @@ cc_binary(
 #   bazel test --config=opt //layout:layout_plan_test
 cc_test(
     name = "layout_plan_test",
-    tags = TAKES_2_CPUS,
+    tags = TAKES_2_CPUS + takes_mib(1500),
     size = "medium",
     srcs = ["layout_plan_test.cc"],
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES,
@@ -855,6 +859,7 @@ cc_test(
 #   bazel test --config=opt //layout:move_torque_test
 cc_test(
     name = "move_torque_test",
+    tags = takes_mib(1500),
     size = "medium",
     srcs = ["move_torque_test.cc"],
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES,
@@ -874,6 +879,7 @@ cc_test(
 #   bazel test --config=opt //layout:torque_gate_test
 cc_test(
     name = "torque_gate_test",
+    tags = takes_mib(1500),
     size = "medium",
     srcs = ["torque_gate_test.cc"],
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + SCORE_FILES + [
@@ -972,6 +978,7 @@ PLAN_REPLAY_SRCS = [
 
 cc_test_of(
     name = "plan_replay_test",
+    tags = takes_mib(1300),
     # layout/retreat_legs_test.cc: a layout's retreat_legs (run 036);
     # layout/path_tries_test.cc: a layout's path_tries (run 042);
     # layout/layout_margins_test.cc: v19's track ends, carriage gaps and
@@ -992,7 +999,7 @@ cc_test_of(
     srcs = PLAN_REPLAY_SRCS,
     args = ["--gtest_filter=" + PLAN_REPLAY_WEEKLY],
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + ALL_CHECK_REPORT_FILES,
-    tags = WEEKLY_TAGS,
+    tags = WEEKLY_TAGS + takes_mib(1300),
     common = PLAN_REPLAY_TEST,
 )
 
@@ -1032,6 +1039,7 @@ LAYOUT_CRITICAL_WEEKLY = ":".join([
 
 cc_test_of(
     name = "layout_critical_test",
+    tags = takes_mib(500),
     args = ["--gtest_filter=-" + LAYOUT_CRITICAL_WEEKLY],
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + report_files(["rover_cell_v1"]),
     common = LAYOUT_CRITICAL_TEST,
@@ -1046,7 +1054,7 @@ cc_test_of(
         "rover_cell_v4",
         "rover_cell_v8_ta",
     ]),
-    tags = WEEKLY_TAGS,
+    tags = WEEKLY_TAGS + takes_mib(500),
     common = LAYOUT_CRITICAL_TEST,
 )
 
@@ -1092,6 +1100,7 @@ PLAN_REPLAY_COMMITTED_WEEKLY = "Committed.HoldsItsClearanceBetweenItsSamples"
 
 cc_test_of(
     name = "plan_replay_committed_test",
+    tags = takes_mib(1500),
     args = ["--gtest_filter=-" + PLAN_REPLAY_COMMITTED_WEEKLY],
     common = PLAN_REPLAY_COMMITTED_TEST,
 )
@@ -1100,7 +1109,7 @@ cc_test_of(
 cc_test_of(
     name = "plan_replay_committed_weekly_test",
     args = ["--gtest_filter=" + PLAN_REPLAY_COMMITTED_WEEKLY],
-    tags = WEEKLY_TAGS,
+    tags = WEEKLY_TAGS + takes_mib(1500),
     common = PLAN_REPLAY_COMMITTED_TEST,
 )
 
@@ -1157,7 +1166,7 @@ PLAN_REPLAY_STAGED_WEEKLY = ":".join(
 
 cc_test_of(
     name = "plan_replay_staged_test",
-    tags = TAKES_2_CPUS,
+    tags = TAKES_2_CPUS + takes_mib(1400),
     args = ["--gtest_filter=-" + PLAN_REPLAY_STAGED_WEEKLY],
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + CHECK_REPORT_FILES,
     env = LAYOUT_ENV | CHECK_REPORT_ENV | {"PLAN_DIR": "rover_cell/plans"},
@@ -1171,7 +1180,7 @@ cc_test_of(
     args = ["--gtest_filter=" + PLAN_REPLAY_STAGED_WEEKLY],
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + ALL_CHECK_REPORT_FILES,
     env = LAYOUT_ENV | CHECK_REPORT_ENV | {"PLAN_DIR": "rover_cell/plans"},
-    tags = WEEKLY_TAGS + TAKES_2_CPUS,
+    tags = WEEKLY_TAGS + TAKES_2_CPUS + takes_mib(1400),
     common = PLAN_REPLAY_STAGED_TEST,
 )
 
@@ -1201,7 +1210,7 @@ CHECK_REPORT_FILE_TEST = dict(
 
 cc_test_of(
     name = "check_report_file_test",
-    tags = TAKES_2_CPUS,
+    tags = TAKES_2_CPUS + takes_mib(1300),
     args = ["--gtest_filter=-CheckReportFile.EveryOnePostureLayoutHasItsFile"],
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES + CHECK_REPORT_FILES,
     env = LAYOUT_ENV | CHECK_REPORT_ENV | {
@@ -1218,7 +1227,7 @@ cc_test_of(
     args = ["--gtest_filter=CheckReportFile.EveryOnePostureLayoutHasItsFile"],
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES + ALL_CHECK_REPORT_FILES,
     env = LAYOUT_ENV | CHECK_REPORT_ENV,
-    tags = WEEKLY_TAGS,
+    tags = WEEKLY_TAGS + takes_mib(1300),
     common = CHECK_REPORT_FILE_TEST,
 )
 
@@ -1228,6 +1237,7 @@ cc_test_of(
 #   bazel test --config=opt //layout:layout_bays_test
 cc_test(
     name = "layout_bays_test",
+    tags = takes_mib(700),
     size = "small",
     srcs = ["layout_bays_test.cc"],
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES,
@@ -1261,6 +1271,7 @@ PLAN_REPLAY_MIXED_TEST = dict(
 
 cc_test_of(
     name = "plan_replay_mixed_test",
+    tags = takes_mib(1700),
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + CHECK_REPORT_FILES,
     env = LAYOUT_ENV | CHECK_REPORT_ENV | {
         "MIXED_RUNS": "push",
@@ -1288,6 +1299,7 @@ cc_test_of(
 #   bazel test --config=opt //layout:layout_mixed_test
 cc_test(
     name = "layout_mixed_test",
+    tags = takes_mib(400),
     size = "small",
     srcs = ["layout_mixed_test.cc"],
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES,
@@ -1417,6 +1429,7 @@ SCORECARD_WEEKLY = ":".join([
 
 cc_test_of(
     name = "scorecard_test",
+    tags = takes_mib(1500),
     args = ["--gtest_filter=-" + SCORECARD_WEEKLY],
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + SCORE_FILES + PHYSICS_FILES + BOUND_FILES + CHECK_REPORT_FILES,
     common = SCORECARD_TEST,
@@ -1427,7 +1440,7 @@ cc_test_of(
     name = "scorecard_weekly_test",
     args = ["--gtest_filter=" + SCORECARD_WEEKLY],
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + SCORE_FILES + PHYSICS_FILES + BOUND_FILES + ALL_CHECK_REPORT_FILES,
-    tags = WEEKLY_TAGS,
+    tags = WEEKLY_TAGS + takes_mib(1500),
     common = SCORECARD_TEST,
 )
 
