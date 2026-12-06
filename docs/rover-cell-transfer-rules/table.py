@@ -5,7 +5,7 @@ same seed, bay 0's stage spans and, where torque.sh has run, the torque gate.
 
     python3 -B docs/rover-cell-transfer-rules/table.py PLAN_DIR [BASE]
 
-BASE: rover_cell_v12 (v40, default) or rover_cell_v11 (v39, 222-r1). PLAN_DIR
+BASE: rover_cell_v13 (v41, default), rover_cell_v12 (v40) or rover_cell_v11 (v39, 222-r1). PLAN_DIR
 holds <layout>_s<seed>.json for BASE, BASE_m8 and the candidates
 (make_candidates.py), and <layout>_s<seed>.log, plan_layout --summary's output
 (its last line holds the verdict). Seed 1 of BASE may be rover_cell/plans/'s
@@ -18,7 +18,8 @@ import json
 import os
 import sys
 
-LIMIT = {"kr210_r2700_2": 0.92, "kr20_r1810_2": 0.89, "kr10_r1100_2": 0.90}
+# The gate's limits since task 227 (TorqueLimitOf, layout/scorecard_torque.cc).
+LIMIT = {"kr210_r2700_2": 0.88, "kr20_r1810_2": 0.90, "kr10_r1100_2": 0.93}
 
 
 def figures(path):
@@ -48,7 +49,7 @@ def torque(path):
 
 def main():
     d = sys.argv[1]
-    b = sys.argv[2] if len(sys.argv) > 2 else "rover_cell_v12"
+    b = sys.argv[2] if len(sys.argv) > 2 else "rover_cell_v13"
     rows, base = [], {}
     for tag, label in (("", b), ("_r1", "first_rail_early"),
                        ("_r2", "ways_when_clear"), ("_r12", "both")):
