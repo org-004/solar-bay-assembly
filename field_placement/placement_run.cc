@@ -253,6 +253,17 @@ SensorSettings CameraSensor() {
   return s;
 }
 
+std::string SensorLine(const SensorSettings& s) {
+  char line[400];
+  std::snprintf(line, sizeof(line),
+                "sensor: frames %.0f Hz, latency %.0f ms (est.), sigma neck %.3f mm, %.3f deg, saddle %.2f mm, pin "
+                "%.3f mm; P1 %s %.2f s, sigma %.3f mm, %.3f deg",
+                1.0 / s.frame_period, s.latency * 1e3, s.neck_sigma * 1e3, s.angle_sigma_deg, s.saddle_sigma * 1e3,
+                s.pin_sigma * 1e3, s.coarse_capture > 0 ? "a snapshot, held still" : "five frames, no snapshot",
+                s.coarse_capture, s.coarse_sigma * 1e3, s.coarse_angle_deg);
+  return line;
+}
+
 ControlSettings ControllerSettings(const Draw& draw, const RunSettings& settings) {
   ControlSettings cs;
   cs.bay = settings.model.bay;

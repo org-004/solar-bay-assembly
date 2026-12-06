@@ -149,6 +149,8 @@ struct SensorSettings {
 // The scene's camera to task 219 (ours, one camera for every phase): 100 Hz,
 // 20 ms, sigma 0.05 mm / 0.01 deg, saddle 0.5 mm, pin 0.05 mm, P1 five frames.
 SensorSettings CameraSensor();
+// The sensors in one line ("sensor: ..."), for placement_sweep's outputs.
+std::string SensorLine(const SensorSettings& s);
 
 struct RunSettings {
   ModelSettings model;
