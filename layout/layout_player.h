@@ -160,6 +160,24 @@ std::vector<Closest> InstantDistances(
     const PlanPlayer& player, const WorldAt& w, mjData* d,
     const std::function<void(mjData*)>& adjust = {});
 
+// InstantDistances at many instants of one plan (run 252): keeps the moving
+// sets and the obstacle lists from one call to the next while nothing they
+// depend on changes, as the schedule's samples do, so a walk over many
+// instants (layout/layout_critical.cc) does not rebuild them at each.
+// Measures what InstantDistances does. `scene` and `player` outlive it.
+class InstantMeasurer {
+ public:
+  InstantMeasurer(const LayoutScene& scene, const PlanPlayer& player);
+  ~InstantMeasurer();
+  InstantMeasurer(const InstantMeasurer&) = delete;
+  InstantMeasurer& operator=(const InstantMeasurer&) = delete;
+  std::vector<Closest> Measure(const WorldAt& w, mjData* d);
+
+ private:
+  class Impl;
+  std::unique_ptr<Impl> impl_;
+};
+
 struct VerifyOptions {
   bool edges = true;       // Every edge of every move, by R16's test.
   bool schedule = true;    // R21 and R22 along the schedule.

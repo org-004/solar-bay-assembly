@@ -4,7 +4,9 @@
 #include <cmath>
 #include <cstdio>
 #include <map>
+#include <memory>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "layout/layout_bays.h"
@@ -265,7 +267,16 @@ class Walker {
   // The arm (or "the tube") in the way of the block put `back` seconds
   // earlier, at the scheduler's instants: the first that comes within
   // clearance_m + plan_pad_m of it; "" if none does.
+  // Memoized by block and `back` (run 252): the walks of the other arms'
+  // chains pass the same blocks as the release's chain, and each asks again.
   std::string InTheWay(const Blk& blk, double back) const {
+    const std::pair<long long, long long> key{&blk - blocks_.data(), std::llround(back / kShiftS)};
+    const auto known = in_the_way_.find(key);
+    if (known != in_the_way_.end()) return known->second;
+    return in_the_way_[key] = InTheWayAt(blk, back);
+  }
+
+  std::string InTheWayAt(const Blk& blk, double back) const {
     const double apart = plan_.figures.clearance_m + plan_.figures.plan_pad_m;
     const double sample = plan_.figures.sample_s;
     const double s0 = blk.s - back, s1 = blk.e - back;
@@ -275,13 +286,14 @@ class Walker {
       ts.push_back(static_cast<double>(k) * sample);
     }
     std::sort(ts.begin(), ts.end());
+    ts.erase(std::unique(ts.begin(), ts.end()), ts.end());
     const std::string me = ArmName(blk.arm);
     if (!data_) data_ = scene_.MakeData();
     bool tube = false;
     for (double t : ts) {
       WorldAt w = player_.At(t);
       w.arms[blk.arm] = player_.At(std::min(t + back, blk.e)).arms[blk.arm];
-      for (const Closest& c : InstantDistances(scene_, report_, player_, w, data_.get())) {
+      for (const Closest& c : measurer().Measure(w, data_.get())) {
         if (c.by_design || c.distance >= apart) continue;
         if (c.arm == me && !c.other_arm.empty()) return c.other_arm;
         if (c.other_arm == me) return c.arm;
@@ -594,7 +606,14 @@ class Walker {
   std::map<int, size_t> local_;
   std::vector<Blk> blocks_;
   std::map<int, int> block_of_step_;
+  InstantMeasurer& measurer() const {
+    if (!measurer_) measurer_ = std::make_unique<InstantMeasurer>(scene_, player_);
+    return *measurer_;
+  }
+
   mutable DataPtr data_;
+  mutable std::unique_ptr<InstantMeasurer> measurer_;
+  mutable std::map<std::pair<long long, long long>, std::string> in_the_way_;
 };
 
 std::vector<ChainArm> ArmsOf(const std::vector<ChainLink>& links) {

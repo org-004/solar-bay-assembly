@@ -228,6 +228,22 @@ class Measurer {
 
 }  // namespace
 
+class InstantMeasurer::Impl {
+ public:
+  Impl(const LayoutScene& scene, const PlanPlayer& player) : measurer_(scene, player) {}
+  Measurer measurer_;
+};
+
+InstantMeasurer::InstantMeasurer(const LayoutScene& scene, const PlanPlayer& player)
+    : impl_(std::make_unique<Impl>(scene, player)) {}
+
+InstantMeasurer::~InstantMeasurer() = default;
+
+std::vector<Closest> InstantMeasurer::Measure(const WorldAt& w, mjData* d) {
+  std::int64_t queries = 0;
+  return impl_->measurer_.Measure(w, d, &queries);
+}
+
 std::vector<Closest> InstantDistances(const LayoutScene& scene, const CheckReport& /*report*/,
                                       const PlanPlayer& player, const WorldAt& w, mjData* d,
                                       const std::function<void(mjData*)>& adjust) {
