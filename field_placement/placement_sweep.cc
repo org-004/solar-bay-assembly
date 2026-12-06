@@ -477,11 +477,18 @@ fp::SiteSense FirstBay(const fp::RunSettings& given, unsigned seed) {
   const fp::Placement p = fp::RunPlacement(fp::SampleDraw(seed + 1000, 0), rs);
   const fp::ShaperModes m = fp::SiteShaperModes(p.site, rs.model.bay);
   const fp::ShaperModes model = fp::ShaperModesFor(rs.model.tyre_stiffness, rs.model.bay);
+  // Task 224: which tables the later bays are shaped on.
+  const double i = fp::SiteIndex(p.site);
+  const long table = std::lround(i);
+  char choice[64];
+  if (!fp::SiteTrusted(p.site)) std::snprintf(choice, sizeof choice, "fit not trusted: the robust table");
+  else if (std::abs(fp::SitePlace(p.site) - table) <= fp::kOnTable) std::snprintf(choice, sizeof choice, "the %.0f kN/m table", fp::kTableTyres[table] / 1e3);
+  else std::snprintf(choice, sizeof choice, "robust over the %.0f-%.0f kN/m tables", fp::kTableTyres[i < 1 ? 0 : 1] / 1e3, fp::kTableTyres[i < 1 ? 1 : 2] / 1e3);
   std::printf("site: the first bay (seed + 1000, draw 0, robust table) %.3f s%s; at its release the rover sensed roll %.3f Hz "
-              "zeta %.2f, pitch %.3f Hz zeta %.2f (unladen): site index %.3f; later bays shaped for across %.3f "
+              "zeta %.2f, pitch %.3f Hz zeta %.2f (unladen): site index %.3f (place %.3f, %s); later bays shaped for across %.3f "
               "along %.3f yaw %.3f overhangs %.3f Hz zeta %.3f (the model's at %.0f kN/m: %.3f %.3f %.3f %.3f, %.2f)\n",
-              p.seconds, p.counts ? "" : (" (" + p.gate + ")").c_str(), p.site.roll.hz, p.site.roll.zeta, p.site.pitch.hz, p.site.pitch.zeta, fp::SiteIndex(p.site),
-              m.across_hz, m.along_hz, m.yaw_hz, m.overhang_hz, m.tyre_zeta, rs.model.tyre_stiffness / 1e3,
+              p.seconds, p.counts ? "" : (" (" + p.gate + ")").c_str(), p.site.roll.hz, p.site.roll.zeta, p.site.pitch.hz, p.site.pitch.zeta, i,
+              fp::SitePlace(p.site), choice, m.across_hz, m.along_hz, m.yaw_hz, m.overhang_hz, m.tyre_zeta, rs.model.tyre_stiffness / 1e3,
               model.across_hz, model.along_hz, model.yaw_hz, model.overhang_hz, model.tyre_zeta);
   return p.site;
 }
@@ -805,6 +812,7 @@ int main(int argc, char** argv) {
   int n = -1, threads = 4, draw = -1;
   unsigned seed = 1;
   bool each = false, mix = false, first_bay = false;
+  double site_place = -1e9;
   int shapers_of = 0;
   fp::RunSettings rs;
   std::string mode;
@@ -818,6 +826,7 @@ int main(int argc, char** argv) {
     else if (a == "--quiet-share" && more) rs.quiet_share = RealArg(args[++i]);
     else if (a == "--fit-amp" && more) rs.fit_amp = RealArg(args[++i]);
     else if (a == "--fit-rms" && more) rs.fit_rms = RealArg(args[++i]) / 1e3;
+    else if (a == "--site-place" && more) site_place = RealArg(args[++i]);  // task 224: screening, a sensed place forced
     else if (a == "--first-bay") first_bay = true;  // task 185: the site's first bay, on the robust table
     else if (a == "--seed" && more) seed = static_cast<unsigned>(IntegerArg(args[++i]));
     else if (a == "--threads" && more) threads = static_cast<int>(std::max(1L, IntegerArg(args[++i])));
@@ -911,6 +920,12 @@ int main(int argc, char** argv) {
   }
   g_bay = rs.model.bay;
   if (!first_bay && mode != "--r1" && mode != "--modes") rs.site = FirstBay(rs, seed);
+  if (site_place > -1e8) {  // task 224: as if the release had sensed this place among the tables
+    const double* f = fp::kUnladenPitchHz;
+    rs.site.known = rs.site.pitch.found = true;
+    rs.site.pitch.hz = site_place <= 1 ? f[0] + site_place * (f[1] - f[0]) : f[1] + (site_place - 1) * (f[2] - f[1]);
+    std::printf("site: forced to place %.3f (pitch %.3f Hz)\n", fp::SitePlace(rs.site), rs.site.pitch.hz);
+  }
   if (mix)
     return Mix(rs, draw < 0 ? fp::Draw{} : fp::SampleDraw(seed, draw), shapers_of, mode == "--sweep" ? n : 0, seed,
                threads, each);

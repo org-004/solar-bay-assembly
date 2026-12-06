@@ -115,4 +115,11 @@ double SiteIndex(const SiteSense& sense) {
   return std::clamp(Place(sense.pitch.hz, kUnladenPitchHz), 0.0, 2.0);
 }
 
+double SitePlace(const SiteSense& sense) { return Place(sense.pitch.hz, kUnladenPitchHz); }
+
+bool SiteTrusted(const SiteSense& sense) {
+  const double place = SitePlace(sense);
+  return sense.known && sense.pitch.found && place >= -kPlaceBand && place <= 2.0 + kPlaceBand;
+}
+
 }  // namespace cell::field_placement

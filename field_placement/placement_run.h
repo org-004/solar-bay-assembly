@@ -84,9 +84,23 @@ ShaperModes ShaperModesFor(double tyre_stiffness, const BayFigures& bay = NineMo
 // windows and the slide's period follow its slowest end.
 inline constexpr double kDesignTyreStiffness = 300e3;
 ShaperModes DesignShaperModes(const BayFigures& bay = NineModuleBay());
+// Task 224: the tyres the model's tables were built at (SiteIndex 0, 1, 2).
+inline constexpr double kTableTyres[3] = {150e3, 300e3, 500e3};
+// Task 224: each tyre-borne mode shaped over its range on the tables of
+// tyres lo_k and hi_k (two ZVs), as DesignShaperModes does over all three.
+ShaperModes RobustShaperModes(double lo_k, double hi_k, const BayFigures& bay = NineModuleBay());
 // Task 185: the modes for the next bay on a site from what the rover sensed
-// at its last release there (mode_sense.h): the model's three tables
-// interpolated at SiteIndex, one ZV a mode.
+// at its last release there (mode_sense.h). Task 224: a sensed index within
+// kOnTable of a table's (0, 1, 2) gets that table, one ZV a mode; one
+// between two tables gets both, robustly (RobustShaperModes): 185's
+// interpolation at the index left 400 kN/m's across mode ringing (its zeta
+// 0.05 shaped for 0.073: ~4 % of the move, 1.5 mm at the neck), P3's
+// half-period window passed it, P4's mean sat in a trough and P6.1 met the
+// neck 3.3 mm off axis at 5,679 N (9-module, draw 18). A fit the rover does
+// not trust (SiteTrusted) gets the site's first-bay table (DesignShaperModes).
+// So the settings change only at the tables and the band's edges, never
+// inside a bracket: an index of 1.45 and one of 1.55 shape alike.
+inline constexpr double kOnTable = 0.05;
 ShaperModes SiteShaperModes(const SiteSense& site, const BayFigures& bay = NineModuleBay());
 
 // Task 146: the entry, run 161's path at 90 deg/s with the lowering

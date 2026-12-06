@@ -171,42 +171,51 @@ ShaperModes ShaperModesFor(double k, const BayFigures& bay) {
   return s;
 }
 
-ShaperModes DesignShaperModes(const BayFigures& bay) {
-  // Each tyre-borne mode's range over the model's three tables (yaw is not
-  // monotonic in the stiffness): a ZV at each end of it, at the softest and
-  // the stiffest tyre's zeta; the bay's bending (6.44-6.78 Hz) one ZV at its
-  // middle.
-  const ShaperModes a = ShaperModesFor(150e3, bay), b = ShaperModesFor(300e3, bay), c = ShaperModesFor(500e3, bay);
-  ShaperModes s = b;
-  auto range = [](double x, double y, double z, double* lo, double* hi) {
-    *lo = std::min({x, y, z});
-    *hi = std::max({x, y, z});
+namespace {
+
+// Each tyre-borne mode's range over the given tables (yaw is not monotonic
+// in the stiffness): a ZV at each end of it, at the softest and the stiffest
+// tyre's zeta; the bay's bending one ZV at the middle of its range.
+ShaperModes RobustOver(const std::vector<ShaperModes>& t) {
+  ShaperModes s = t.size() > 2 ? t[1] : t.front();
+  auto range = [&](double ShaperModes::*f, double* lo, double* hi) {
+    *lo = *hi = t.front().*f;
+    for (const ShaperModes& m : t) {
+      *lo = std::min(*lo, m.*f);
+      *hi = std::max(*hi, m.*f);
+    }
   };
-  range(a.across_hz, b.across_hz, c.across_hz, &s.across_lo_hz, &s.across_hz);
-  range(a.along_hz, b.along_hz, c.along_hz, &s.along_lo_hz, &s.along_hz);
-  range(a.bounce_hz, b.bounce_hz, c.bounce_hz, &s.bounce_lo_hz, &s.bounce_hz);
-  range(a.yaw_hz, b.yaw_hz, c.yaw_hz, &s.yaw_lo_hz, &s.yaw_hz);
-  range(a.overhang_hz, b.overhang_hz, c.overhang_hz, &s.overhang_lo_hz, &s.overhang_hz);
-  s.bay_hz = 0.5 * (std::min({a.bay_hz, b.bay_hz, c.bay_hz}) + std::max({a.bay_hz, b.bay_hz, c.bay_hz}));
-  s.lo_zeta = a.tyre_zeta;
-  s.tyre_zeta = c.tyre_zeta;
+  range(&ShaperModes::across_hz, &s.across_lo_hz, &s.across_hz);
+  range(&ShaperModes::along_hz, &s.along_lo_hz, &s.along_hz);
+  range(&ShaperModes::bounce_hz, &s.bounce_lo_hz, &s.bounce_hz);
+  range(&ShaperModes::yaw_hz, &s.yaw_lo_hz, &s.yaw_hz);
+  range(&ShaperModes::overhang_hz, &s.overhang_lo_hz, &s.overhang_hz);
+  double lo = 0, hi = 0;
+  range(&ShaperModes::bay_hz, &lo, &hi);
+  s.bay_hz = 0.5 * (lo + hi);
+  s.lo_zeta = t.front().tyre_zeta;
+  s.tyre_zeta = t.back().tyre_zeta;
   return s;
 }
 
+}  // namespace
+
+ShaperModes DesignShaperModes(const BayFigures& bay) {
+  return RobustOver({ShaperModesFor(kTableTyres[0], bay), ShaperModesFor(kTableTyres[1], bay),
+                     ShaperModesFor(kTableTyres[2], bay)});
+}
+
+ShaperModes RobustShaperModes(double lo_k, double hi_k, const BayFigures& bay) {
+  return RobustOver({ShaperModesFor(lo_k, bay), ShaperModesFor(hi_k, bay)});
+}
+
 ShaperModes SiteShaperModes(const SiteSense& site, const BayFigures& bay) {
+  if (!SiteTrusted(site)) return DesignShaperModes(bay);
   const double i = SiteIndex(site);
-  const ShaperModes a = ShaperModesFor(i <= 1.0 ? 150e3 : 300e3, bay), b = ShaperModesFor(i <= 1.0 ? 300e3 : 500e3, bay);
-  const double f = i <= 1.0 ? i : i - 1.0;
-  auto mix = [f](double x, double y) { return x + f * (y - x); };
-  ShaperModes s = a;
-  s.bay_hz = mix(a.bay_hz, b.bay_hz);
-  s.overhang_hz = mix(a.overhang_hz, b.overhang_hz);
-  s.across_hz = mix(a.across_hz, b.across_hz);
-  s.along_hz = mix(a.along_hz, b.along_hz);
-  s.yaw_hz = mix(a.yaw_hz, b.yaw_hz);
-  s.bounce_hz = mix(a.bounce_hz, b.bounce_hz);
-  s.tyre_zeta = mix(a.tyre_zeta, b.tyre_zeta);
-  return s;
+  const int table = static_cast<int>(std::lround(i));
+  if (std::abs(SitePlace(site) - table) <= kOnTable) return ShaperModesFor(kTableTyres[table], bay);
+  const int lo = i < 1.0 ? 0 : 1;
+  return RobustShaperModes(kTableTyres[lo], kTableTyres[lo + 1], bay);
 }
 
 Draw SampleDraw(std::uint32_t seed, int index) {
