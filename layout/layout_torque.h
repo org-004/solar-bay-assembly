@@ -148,7 +148,8 @@ class MoveTorqueTimer {
   // move_torque_limit leaves both. False with *error on a fault.
   // An arm with move_time_optimal (layout/layout_parts.h, task 240) has the
   // move timed time-optimally (layout/layout_topp.h, ToppTime): *scale 1 and
-  // its path speeds in *path_speed.
+  // its path speeds in *path_speed; a move it cannot so time (ToppTime fails)
+  // is timed by one scale as without it.
   bool Time(const std::string& arm, const std::vector<Config>& path, const std::string& tool,
             const std::string& held, const ArmMotion& motion, const PlanFigures& f,
             double* scale, double* duration, std::string* error,

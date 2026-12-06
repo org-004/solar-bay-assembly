@@ -408,8 +408,13 @@ bool MoveTorqueTimer::Time(const std::string& arm, const std::vector<Config>& pa
   if (!(MoveDuration(path, motion, f) > 0.0)) return true;  // Stands still, or the planner's fault.
   const double optimal = UseOf(layout_, arm)->move_time_optimal;
   if (optimal > 0.0 && path_speed != nullptr) {
-    *scale = 1.0;
-    return ToppTime(*dynamics, path, tool, held, motion, f, optimal, path_speed, duration, error);
+    std::string not_optimal;
+    if (ToppTime(*dynamics, path, tool, held, motion, f, optimal, path_speed, duration, &not_optimal)) {
+      *scale = 1.0;
+      return true;
+    }
+    // Where it cannot (a lowered limit leaves gravity over it), one scale as below.
+    path_speed->clear();
   }
   TorqueDemand demand;
   if (!dynamics->LargestScale(path, tool, held, motion, f, limit, scale, &demand, error)) {

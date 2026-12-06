@@ -274,7 +274,8 @@ struct ArmUse {
   // layout/layout_topp.h), with every motor within this fraction of its limit
   // by the same inverse dynamics and every axis within its datasheet speed,
   // no acceleration or jerk cap: the profile (Segment::path_speed) instead of
-  // one scale of a fixed profile.
+  // one scale of a fixed profile. A move it cannot time so is timed as
+  // move_torque_limit times it.
   double move_time_optimal = 0.0;
   std::optional<LaneFloor> lane_floor;  // On base "rover_lane" only.
 };
