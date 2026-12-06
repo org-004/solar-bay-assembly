@@ -22,16 +22,17 @@ reproduces v41's cards (pin_arm_b 0.8900 at both types).
 |---|---:|---:|---:|---:|---:|---|---|---|---|
 | v41 (rover_cell_v13, _m8) | 1 | 414.51 | 377.11 | 46.57 | | 149.84 / 114.04 / 127.58 | 149.11 / 118.03 / 90.53 | complete, no fault | 0.8900 pin_arm_b (pass) / 0.8900 pin_arm_b (pass) |
 | both (rover_cell_v13_r12, _m8_r12) | 1 | 404.96 | 366.55 | 45.38 | -1.18 | 140.99 / 113.09 / 124.16 | 140.26 / 113.33 / 87.43 | complete, no fault | 0.8900 pin_arm_b (pass) / 0.8900 pin_arm_b (pass) |
-| both | 2 | not planned (run 222-r2 reached its time cap) | | | | | | | |
+| v41 (task 227's seed 2, not replanned here) | 2 | 414.75 | 377.86 | 46.62 | | | | | |
+| both | 2 | 404.32 | 366.39 | 45.34 | -1.29 | 141.64 / 113.35 / 126.25 | 140.49 / 113.60 / 87.82 | complete, no fault | 0.8900 pin_arm_b (pass) / 0.8900 pin_arm_b (pass) |
 
-- At 9 -9.55 s a bay, at 8 -10.56; -1.18 s a module (2.5 %), against -2.40 on v40 and -2.41 on
+- At 9 -9.55 s a bay, at 8 -10.56; -1.18 s a module at seed 1 (2.5 %), -1.29 at seed 2, against -2.40 on v40 and -2.41 on
   v39: run 221 already takes rails 4 and 7 a stage early on v41, and no critical chain of the
   v41 plan passes through a first-rail-early wait (`layout_ways_test`, `Chain`); the chains
   name the clear ways (each stage 2 waits on pin_arm_a's way back, each bay_out 1.37 s).
 - Stages open with rails 0, 5 and 8; bay 0's stage 1 shrinks 8.85 s at 9 and at 8.
 - Tightest margins, both plans: least clearance 0.0500 m against `clearance_m` 0.050 (as v41's
   own); torque 0.8900 (pin_arm_b j2) against 0.90; an arm going back to wait under the moving
-  bay 0.0536 m (pin_arm_a's tool nose, bay 2's transfer) against 0.050; the held rail 0.6953 m;
+  bay 0.0536 m at seed 1, 0.0537 at seed 2 (pin_arm_a's tool nose, bay 2's transfer) against 0.050; the held rail 0.6953 m;
   least joint margin 6.00 degrees against 5.0.
 - A v41 planner peaks at 3.0 GB: two side by side with anything else were killed for memory
   three times on this 6,450 MiB slot; one at a time, 705-1,127 s a plan on 2 cores.
