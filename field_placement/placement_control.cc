@@ -332,16 +332,26 @@ bool PlacementController::NeedsFine(const CameraFrame& sense) const {
          std::abs(ang[2]) > 0.15 * kDeg;
 }
 
+int PlacementController::FramesIn(double seconds) const {
+  return std::max(1, static_cast<int>(std::lround(seconds / settings_.frame_period)));
+}
+
 bool PlacementController::RimGap(int count, double* gap) const {
   if (static_cast<int>(frames_.size()) < count) return false;
-  double g = 0;
+  // Task 219: the rim's reach (radius x the axes' tilt) from the frames'
+  // mean axis, not each frame's: |tilt| of a noisy axis is biased up by
+  // about 1.25 sigma (0.07 mm of gap at 0.05 deg when the axes are aligned,
+  // 5x the camera's), which ended P6 and held P7 off the seat and took the
+  // 9-module bay's P7.1 axial to 1,548 N (150 kN/m, draw 64; 1,189 N so).
+  double g = 0, ax = 0, az = 0;
   for (int k = 0; k < count; ++k) {
     const CameraFrame& f = frames_[frames_.size() - 1 - k];
     const Vec3 a{f.neck_rot[0][1], f.neck_rot[1][1], f.neck_rot[2][1]};
-    g += kNeckLength - (a.x * f.neck.x + a.y * f.neck.y + a.z * f.neck.z) -
-         kTubeRadius * std::sqrt(a.x * a.x + a.z * a.z);
+    g += kNeckLength - (a.x * f.neck.x + a.y * f.neck.y + a.z * f.neck.z);
+    ax += a.x / count;
+    az += a.z / count;
   }
-  *gap = g / count;
+  *gap = g / count - kTubeRadius * std::sqrt(ax * ax + az * az);
   return true;
 }
 
@@ -616,9 +626,16 @@ double PlacementController::InsertSpeedCap() const {
 
 std::array<double, kAxes> PlacementController::Step(double t, const std::vector<CameraFrame>& frames,
                                                     const AxisReading& axes) {
-  for (const CameraFrame& f : frames) frames_.push_back(f);
+  for (const CameraFrame& f : frames) {
+    if (f.coarse) {
+      coarse_ = f;
+      coarse_seen_ = true;
+    } else {
+      frames_.push_back(f);
+    }
+  }
   if (release_) sense_.Add(t - release_t_, axes.rover_roll, axes.rover_pitch);  // task 185
-  while (frames_.size() > 400) frames_.pop_front();
+  while (static_cast<long>(frames_.size()) > std::lround(4.0 / settings_.frame_period)) frames_.pop_front();
   if (!hold_set_) {
     hold_.fill(0.0);  // the arrival's command
     hold_set_ = true;
@@ -642,7 +659,8 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
   if (!failed() && !release_) {
     switch (phase_) {
       case 1:
-        if (Average(0.0, 5, &sense)) {
+        if (settings_.coarse_capture ? coarse_seen_ : Average(0.0, 5, &sense)) {
+          if (settings_.coarse_capture) sense = coarse_;
           Enter(2, t);
           coarse_to_ = AlignTarget(sense, hold_, settings_.standoff);
           // Two moves when the end arrives close to the neck's tip (the axis
@@ -768,13 +786,15 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
         // run 108's seat speed (task 146: at seat_speed, 2 mm/s on the rover).
         if (force > kTouchForce && ins_s_ > ins_end_ - kTouchZone) touched_ = true;
         double cam_gap = 1.0;
-        const bool cam = settings_.seat_gap > 0 && RimGap(2, &cam_gap);
+        // Task 219: the gap over 20 ms of frames (two at 100 Hz).
+        const bool cam = settings_.seat_gap > 0 && RimGap(FramesIn(0.020), &cam_gap);
         double cap = touched_ ? std::min(settings_.seat_speed, InsertSpeedCap()) : InsertSpeedCap();
         if (cam) {
           // Task 178: the gap the camera saw, less the way made since (its
-          // latency and half a frame), braking at slide_decel to seat_speed
-          // at seat_gap.
-          const double ahead = std::max(0.0, cam_gap - ins_v_ * 0.025 - settings_.seat_gap);
+          // latency and half a frame; task 219: of the sensor's settings),
+          // braking at slide_decel to seat_speed at seat_gap.
+          const double lead = settings_.latency + settings_.frame_period / 2;
+          const double ahead = std::max(0.0, cam_gap - ins_v_ * lead - settings_.seat_gap);
           cap = std::min(cap, std::sqrt(settings_.seat_speed * settings_.seat_speed +
                                         2 * settings_.slide_decel * ahead));
         }
@@ -879,7 +899,7 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
   if (phase_ >= 7 && !release_) {
     double v = std::clamp((settings_.seat_hold - insert_force()) / kSeatAdmittance, -kSeatAdmitSpeed, kSeatAdmitSpeed);
     double gap = 0;
-    if (settings_.seat_gap > 0 && RimGap(3, &gap)) {
+    if (settings_.seat_gap > 0 && RimGap(FramesIn(0.030), &gap)) {  // task 219: 30 ms of frames
       // Task 178: hold the camera's gap at seat_gap; back off on the load
       // cell over kSeatHold.
       v = std::min(std::clamp(settings_.gap_gain * (gap - settings_.seat_gap), -kSeatAdmitSpeed, kSeatAdmitSpeed),

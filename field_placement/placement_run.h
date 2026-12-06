@@ -5,10 +5,11 @@
 // the scorer: it reads the simulation's truth to make sensor data and to judge
 // the gates; the controller never sees it (principle P3).
 //
-// Sensors (ours): the camera gives a frame every 10 ms, delivered 20 ms after
-// it is taken, with noise sigma 0.05 mm on the neck tip's position, 0.01 deg
-// on each of its angles and 0.5 mm on the saddle's seat; encoders exact; axis
-// forces with sigma 5 N.
+// Sensors: SensorSettings (task 219: a bought set by default, run 210; the
+// scene's own camera of 100 Hz, 20 ms, sigma 0.05 mm / 0.01 deg before it,
+// CameraSensor) give the neck's, the saddle's and the latch knob's frames;
+// P1 reads one frame of a coarse snapshot sensor; encoders exact; axis
+// forces with sigma 5 N (load cells, ours).
 //
 // The controller steps every 0.5 ms; the physics in steps of the model's time
 // step between (run 117: 0.05 ms for the bays' axial chain, ten per control
@@ -41,7 +42,7 @@
 // between the plain end's last body and the neck's every physics step and
 // counts in the net axial joint force before release; the camera also reads
 // the latch's knob (the pin's distance from its stop, sigma 0.05 mm, with the
-// frames' 10 ms and 20 ms latency, ours), and P8 releases only once it sees
+// frames' period and latency, SensorSettings), and P8 releases only once it sees
 // the pin at its stop ("latch: not engaged" when it does not within 0.5 s).
 // No roll lock engages at release: the pin holds the bays. The run goes on
 // to 2.0 s after release (the rover's drive-off, ours; the grips have let go,
@@ -117,8 +118,43 @@ inline constexpr double kEntrySeconds = 5.60;
 // t = 0 when the entry is not driven.
 inline constexpr double kEntrySway = 0.001;
 
+// Task 219: the sensors that see the joint, as fields of the run (flags on
+// placement_sweep). The defaults are run 210's bought set:
+//   P3-P8, laser line profilers, an LMI Gocator 2350 at the joint (or a
+//   Keyence LJ-X8400) and a Gocator 2380 at the far saddle: frames at 200 Hz
+//   (both makers publish 170 Hz-5 kHz); latency 10 ms ESTIMATED (no maker
+//   publishes it; 210's estimate from exposure, frame and transfer; 50 ms is
+//   its pessimistic bracket, task 219's R5); noise sigma 0.05 mm on the
+//   neck tip's position and on the latch knob, 0.05 deg on each of the
+//   neck's angles (ours, over the profilers' 2-5 um repeatability, for the
+//   fit of a profile to the tube), 0.5 mm on the saddle's seat (2380's wider
+//   field).
+//   P1, a Zivid 2+ M60 snapshot (3D, 60-80 um point precision at its range):
+//   the rover holds still for coarse_capture (0.30 s with HDR on galvanised
+//   steel, 210) and the controller reads one frame of it, sigma 80 um and
+//   0.05 deg, taken at the capture's midpoint and delivered at its end, in
+//   place of five averaged frames. coarse_capture 0: P1 averages five
+//   profiler frames, as the scene's camera did.
+struct SensorSettings {
+  double frame_period = 0.005;    // s
+  double latency = 0.010;         // s, estimated
+  double neck_sigma = 0.00005;    // m
+  double angle_sigma_deg = 0.05;  // deg
+  double saddle_sigma = 0.0005;   // m
+  double pin_sigma = 0.00005;     // m
+  double coarse_capture = 0.30;   // s
+  double coarse_sigma = 0.00008;  // m
+  double coarse_angle_deg = 0.05;  // deg
+};
+// The scene's camera to task 219 (ours, one camera for every phase): 100 Hz,
+// 20 ms, sigma 0.05 mm / 0.01 deg, saddle 0.5 mm, pin 0.05 mm, P1 five frames.
+SensorSettings CameraSensor();
+// The sensors in one line ("sensor: ..."), for placement_sweep's outputs.
+std::string SensorLine(const SensorSettings& s);
+
 struct RunSettings {
   ModelSettings model;
+  SensorSettings sensor;  // task 219
   // Task 215: the entry driven in the scene before the placement (from the
   // aisle, bay raised; entry_drive.h); false: the scene starts at the
   // hand-over pose with kEntrySway imposed (the replayed comparison).

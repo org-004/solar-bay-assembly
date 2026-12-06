@@ -23,12 +23,7 @@ namespace {
 
 constexpr double kPi = 3.14159265358979323846;
 constexpr double kDeg = kPi / 180.0;
-constexpr double kFramePeriod = 0.010;
 constexpr double kControlStep = 0.0005;  // s, the controller's step
-constexpr double kLatency = 0.020;
-constexpr double kNeckSigma = 0.00005;
-constexpr double kAngleSigma = 0.01 * kDeg;
-constexpr double kSaddleSigma = 0.0005;
 constexpr double kForceSigma = 5.0;
 constexpr double kPreRoll = 1.0;
 constexpr double kAfterRelease = 0.5;
@@ -42,8 +37,7 @@ constexpr double kLatchHoleMin = 0.546 * 0.0254, kLatchHoleMax = 0.581 * 0.0254;
 constexpr double kLatchHoleAlong = 0.0005;
 constexpr double kLatchHoleAngle = 0.25 * kDeg;
 constexpr double kLatchPinPlace = 0.0001;
-// Run 119: the sensor and the hold after release (ours).
-constexpr double kPinSigma = 0.00005;  // the camera's reading of the knob, m
+// Run 119: the hold after release (ours; the knob's sigma is SensorSettings').
 constexpr double kLatchHold = 2.0;     // s after release the latch is watched
 
 ModelPtr Compile(const std::string& xml) {
@@ -250,6 +244,26 @@ Draw SampleDraw(std::uint32_t seed, int index) {
   return d;
 }
 
+SensorSettings CameraSensor() {
+  SensorSettings s;
+  s.frame_period = 0.010;
+  s.latency = 0.020;
+  s.angle_sigma_deg = 0.01;
+  s.coarse_capture = 0;
+  return s;
+}
+
+std::string SensorLine(const SensorSettings& s) {
+  char line[400];
+  std::snprintf(line, sizeof(line),
+                "sensor: frames %.0f Hz, latency %.0f ms (est.), sigma neck %.3f mm, %.3f deg, saddle %.2f mm, pin "
+                "%.3f mm; P1 %s %.2f s, sigma %.3f mm, %.3f deg",
+                1.0 / s.frame_period, s.latency * 1e3, s.neck_sigma * 1e3, s.angle_sigma_deg, s.saddle_sigma * 1e3,
+                s.pin_sigma * 1e3, s.coarse_capture > 0 ? "a snapshot, held still" : "five frames, no snapshot",
+                s.coarse_capture, s.coarse_sigma * 1e3, s.coarse_angle_deg);
+  return line;
+}
+
 ControlSettings ControllerSettings(const Draw& draw, const RunSettings& settings) {
   ControlSettings cs;
   cs.bay = settings.model.bay;
@@ -291,6 +305,9 @@ ControlSettings ControllerSettings(const Draw& draw, const RunSettings& settings
   cs.seat_gap_max = settings.seat_gap_max;
   cs.seat_hold = settings.seat_hold;
   cs.window_average = settings.window_average;
+  cs.frame_period = settings.sensor.frame_period;  // task 219
+  cs.latency = settings.sensor.latency;
+  cs.coarse_capture = settings.sensor.coarse_capture > 0;
   cs.fit_window = settings.fit_window;
   cs.fit_rms = settings.fit_rms;
   cs.fit_amp = settings.fit_amp;
@@ -388,7 +405,13 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
   // The controller steps every kControlStep; the physics in `substeps` steps
   // of the model's time step between (run 117: 0.05 ms for the axial chain).
   const int substeps = std::max(1, static_cast<int>(std::lround(kControlStep / m->opt.timestep)));
-  const int frame_steps = static_cast<int>(std::lround(kFramePeriod / kControlStep));
+  const SensorSettings& sensor = settings.sensor;
+  const int frame_steps = std::max(1, static_cast<int>(std::lround(sensor.frame_period / kControlStep)));
+  const double angle_sigma = sensor.angle_sigma_deg * kDeg;
+  // Task 219: P1's snapshot, its own noise so that the frames read as without it.
+  std::mt19937 coarse_noise(0xc0a5 + static_cast<std::uint32_t>(std::abs(draw.rover_x) * 1e7));
+  CameraFrame coarse;
+  bool coarse_taken = sensor.coarse_capture <= 0, coarse_sent = coarse_taken;
   double t_release = -1;
   double lo_bay[2] = {1e9, 1e9}, hi_bay[2] = {-1e9, -1e9}, lo_roll = 1e9, hi_roll = -1e9;
   double lo_pitch = 1e9, hi_pitch = -1e9;
@@ -515,21 +538,39 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
       CameraFrame f;
       f.stamp = t;
       const double* p = d->sensordata + a_neck;
-      f.neck = {p[0] + kNeckSigma * normal(noise), p[1] + kNeckSigma * normal(noise),
-                p[2] + kNeckSigma * normal(noise)};
+      const double sn = sensor.neck_sigma, ss = sensor.saddle_sigma;
+      f.neck = {p[0] + sn * normal(noise), p[1] + sn * normal(noise), p[2] + sn * normal(noise)};
       const double* q = d->sensordata + a_quat;
-      f.neck_rot = Rz(kAngleSigma * normal(noise)) * Rx(kAngleSigma * normal(noise)) *
-                   Ry(kAngleSigma * normal(noise)) * FromQuat({q[0], q[1], q[2], q[3]});
+      f.neck_rot = Rz(angle_sigma * normal(noise)) * Rx(angle_sigma * normal(noise)) *
+                   Ry(angle_sigma * normal(noise)) * FromQuat({q[0], q[1], q[2], q[3]});
       const double* s = d->sensordata + a_seat;
-      f.saddle = {s[0] + kSaddleSigma * normal(noise), s[1] + kSaddleSigma * normal(noise),
-                  s[2] + kSaddleSigma * normal(noise)};
-      if (settings.latch) f.pin = latch.depression() + kPinSigma * pin_normal(pin_noise);
-      pending.push_back({t + kLatency, f});
+      f.saddle = {s[0] + ss * normal(noise), s[1] + ss * normal(noise), s[2] + ss * normal(noise)};
+      if (settings.latch) f.pin = latch.depression() + sensor.pin_sigma * pin_normal(pin_noise);
+      pending.push_back({t + sensor.latency, f});
+    }
+    if (!coarse_taken && t >= sensor.coarse_capture / 2 - 1e-9) {  // task 219: P1's snapshot
+      coarse_taken = true;
+      coarse.stamp = t;
+      coarse.coarse = true;
+      const double sc = sensor.coarse_sigma, sa = sensor.coarse_angle_deg * kDeg;
+      const double* p = d->sensordata + a_neck;
+      coarse.neck = {p[0] + sc * normal(coarse_noise), p[1] + sc * normal(coarse_noise),
+                     p[2] + sc * normal(coarse_noise)};
+      const double* q = d->sensordata + a_quat;
+      coarse.neck_rot = Rz(sa * normal(coarse_noise)) * Rx(sa * normal(coarse_noise)) *
+                        Ry(sa * normal(coarse_noise)) * FromQuat({q[0], q[1], q[2], q[3]});
+      const double* s = d->sensordata + a_seat;
+      coarse.saddle = {s[0] + sc * normal(coarse_noise), s[1] + sc * normal(coarse_noise),
+                       s[2] + sc * normal(coarse_noise)};
     }
     std::vector<CameraFrame> delivered;
     while (!pending.empty() && pending.front().first <= t + 1e-9) {
       delivered.push_back(pending.front().second);
       pending.pop_front();
+    }
+    if (!coarse_sent && t >= sensor.coarse_capture - 1e-9) {
+      coarse_sent = true;
+      delivered.push_back(coarse);
     }
     AxisReading reading;
     for (int a = 0; a < kAxes; ++a) {
@@ -754,13 +795,15 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
     std::fclose(poses);
   }
   // R7 (task 146), run 123's form: P1 and P4 the camera's five frames
-  // (0.05 s) and its latency; P2, P5, P7's turn and P6's slide at the
+  // and its latency (task 219: of the sensor's settings; P1 the coarse
+  // snapshot's capture when it has one); P2, P5, P7's turn and P6's slide at the
   // actuators' full limits (the controller's floor_seconds); P3 0 (123);
   // P6's seat band at the axial limit, 0.012 s (123, der); P7's unload,
   // 0.066 s at the seated pair's 2.53 Hz (123, der); P8 0 (the latch); P9
   // as run (a clamp's time and a kinematic drop).
   out.floor_s = controller.floor_seconds();
-  out.floor_s[0] = out.floor_s[3] = 0.05 + 0.020;
+  out.floor_s[0] = out.floor_s[3] = 5 * settings.sensor.frame_period + settings.sensor.latency;
+  if (settings.sensor.coarse_capture > 0) out.floor_s[0] = settings.sensor.coarse_capture;
   out.floor_s[2] = 0;
   out.floor_s[5] += 0.012;
   out.floor_s[6] += 0.066;
