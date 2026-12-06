@@ -1,0 +1,43 @@
+pin_arm_a (kr20_r1810_2), bay 0, gate 0.90 of every motor's limit, datasheet speeds
+
+| step | held | from -> to | scale | plan peak | planned s | floor s | TOPP s | gain s | binds (share of TOPP time) |
+|---|---|---|---|---|---|---|---|---|---|
+| 20 | - | wait -> pins_take 0 approach | 1.00 | 0.832 j2 | 1.235 | 0.716 | 1.009 | 0.226 | torque j2 (57%) |
+| 21 | pin magazine | pins_take 0 retreat -> wait | 1.00 | 0.814 j2 | 1.235 | 0.716 | 1.004 | 0.231 | torque j2 (56%) |
+| 21 | pin magazine | wait -> locate 0/0 approach | 1.00 | 0.491 j2 | 2.493 | 0.733 | 1.156 | 1.337 | torque j1 (52%) |
+| 23 | - | pin 0/0 retreat -> locate 0/2 approach | 0.93 | 0.882 j1 | 1.895 | 0.430 | 1.104 | 0.791 | torque j1 (67%) |
+| 25 | - | pin 0/2 retreat -> locate 0/3 approach | 1.00 | 0.611 j2 | 1.357 | 0.179 | 0.533 | 0.824 | torque j1 (42%) |
+| 27 | - | pin 0/3 retreat -> locate 0/1 approach | 1.00 | 0.496 j2 | 0.889 | 0.204 | 0.561 | 0.328 | torque j1 (100%) |
+| 30 | - | swage 0/1 retreat -> swage 0/3 approach | 1.00 | 0.491 j2 | 0.889 | 0.204 | 0.560 | 0.328 | torque j1 (100%) |
+| 31 | - | swage 0/3 retreat -> swage 0/2 approach | 1.00 | 0.716 j2 | 1.262 | 0.174 | 0.543 | 0.719 | torque j3 (40%) |
+| 32 | - | swage 0/2 retreat -> swage 0/0 approach | 0.95 | 0.887 j1 | 2.041 | 0.303 | 1.168 | 0.873 | torque j1 (100%) |
+| 50 | - | swage 0/0 retreat -> locate 1/0 approach | 0.89 | 0.878 j1 | 2.037 | 0.414 | 1.153 | 0.884 | torque j1 (60%) |
+| 52 | - | pin 1/0 retreat -> locate 1/2 approach | 1.00 | 0.527 j2 | 1.000 | 0.267 | 0.504 | 0.496 | torque j1 (95%) |
+| 54 | - | pin 1/2 retreat -> locate 1/3 approach | 1.00 | 0.655 j2 | 1.434 | 0.200 | 0.518 | 0.916 | torque j1 (43%) |
+| 56 | - | pin 1/3 retreat -> locate 1/1 approach | 1.00 | 0.546 j2 | 1.105 | 0.333 | 0.556 | 0.549 | torque j1 (80%) |
+| 59 | - | swage 1/1 retreat -> swage 1/0 approach | 1.00 | 0.681 j3 | 1.537 | 0.202 | 0.537 | 1.000 | torque j3 (64%) |
+| 64 | - | swage 1/0 retreat -> wait | 1.00 | 0.435 j2 | 2.118 | 0.667 | 0.825 | 1.293 | speed track (55%) |
+| 81 | - | wait -> locate 3/0 approach | 1.00 | 0.852 j1 | 3.013 | 1.064 | 1.655 | 1.358 | torque j1 (41%) |
+| 83 | - | pin 3/0 retreat -> locate 3/2 approach | 1.00 | 0.763 j3 | 2.670 | 0.842 | 1.412 | 1.257 | torque j1 (57%) |
+| 85 | - | pin 3/2 retreat -> locate 3/3 approach | 1.00 | 0.531 j2 | 1.915 | 0.349 | 0.574 | 1.342 | torque j3 (38%) |
+| 87 | - | pin 3/3 retreat -> locate 3/1 approach | 0.86 | 0.885 j1 | 0.721 | 0.217 | 0.575 | 0.145 | torque j1 (100%) |
+| 90 | - | swage 3/1 retreat -> swage 3/3 approach | 0.86 | 0.885 j1 | 0.721 | 0.217 | 0.576 | 0.145 | torque j1 (100%) |
+| 91 | - | swage 3/3 retreat -> swage 3/2 approach | 1.00 | 0.542 j2 | 1.698 | 0.337 | 0.509 | 1.189 | torque j1 (49%) |
+| 92 | - | swage 3/2 retreat -> swage 3/0 approach | 1.00 | 0.623 j4 | 2.717 | 0.984 | 1.533 | 1.185 | torque j1 (40%) |
+| 109 | - | swage 3/0 retreat -> locate 4/0 approach | 1.00 | 0.548 j2 | 2.841 | 0.832 | 1.422 | 1.420 | torque j1 (48%) |
+| 111 | - | pin 4/0 retreat -> locate 4/2 approach | 1.00 | 0.547 j2 | 1.445 | 0.600 | 0.687 | 0.759 | speed track (75%) |
+| 113 | - | pin 4/2 retreat -> locate 4/3 approach | 1.00 | 0.578 j2 | 1.688 | 0.333 | 0.527 | 1.162 | torque j1 (51%) |
+| 115 | - | pin 4/3 retreat -> locate 4/1 approach | 1.00 | 0.526 j2 | 1.518 | 0.667 | 0.772 | 0.746 | speed track (73%) |
+| 118 | - | swage 4/1 retreat -> swage 4/0 approach | 1.00 | 0.575 j2 | 1.659 | 0.267 | 0.476 | 1.183 | torque j3 (38%) |
+| 122 | - | swage 4/0 retreat -> wait | 0.88 | 0.885 j1 | 1.627 | 0.384 | 0.929 | 0.698 | torque j3 (51%) |
+| 136 | - | wait -> locate 6/0 approach | 1.00 | 0.786 j3 | 1.326 | 0.331 | 0.811 | 0.515 | torque j3 (65%) |
+| 138 | - | pin 6/0 retreat -> locate 6/2 approach | 1.00 | 0.515 j2 | 1.563 | 0.667 | 0.757 | 0.806 | speed track (76%) |
+| 140 | - | pin 6/2 retreat -> locate 6/3 approach | 1.00 | 0.576 j2 | 1.638 | 0.333 | 0.478 | 1.160 | torque j1 (36%) |
+| 142 | - | pin 6/3 retreat -> locate 6/1 approach | 0.87 | 0.885 j2 | 4.046 | 1.470 | 2.155 | 1.892 | speed track (29%) |
+| 144 | - | pin 6/1 retreat -> swage 6/2 approach | 0.99 | 0.882 j1 | 3.080 | 1.202 | 1.866 | 1.214 | speed j3 (41%) |
+| 145 | - | swage 6/2 retreat -> swage 6/0 approach | 1.00 | 0.517 j2 | 1.701 | 0.667 | 0.756 | 0.945 | speed track (77%) |
+| 171 | - | swage 6/0 retreat -> swage 7/1 approach | 1.00 | 0.572 j2 | 2.793 | 0.945 | 1.332 | 1.461 | speed track (53%) |
+| 173 | - | swage 7/1 retreat -> swage 7/0 approach | 1.00 | 0.594 j2 | 1.399 | 0.267 | 0.455 | 0.944 | torque j1 (36%) |
+| 179 | - | swage 7/0 retreat -> wait | 0.81 | 0.883 j1 | 3.440 | 1.000 | 1.573 | 1.868 | speed track (38%) |
+
+sum over 37 moves: planned 67.75 s (78.85 with settle), joint-speed floor 19.72 s, time-optimal 33.56 s, gain 34.19 s (50.5%); time-optimal / floor 1.70

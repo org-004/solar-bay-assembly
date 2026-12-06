@@ -1,0 +1,24 @@
+# Task 238's helper (README.md): the planner's move paths, their inverse
+# dynamics coefficients and a physics player for re-timed moves. It reads
+# libraries private to //layout and //physics' users, so it builds only with
+# --nocheck_visibility and is tagged manual: `bazel test //...` skips it.
+#   bazel build --config=agent --config=opt --nocheck_visibility //docs/rover-cell-topp:topp_tool
+load("@rules_cc//cc:cc_binary.bzl", "cc_binary")
+
+cc_binary(
+    name = "topp_tool",
+    srcs = ["topp_tool.cc"],
+    tags = ["manual"],
+    deps = [
+        "//arm:arm",
+        "//arm:arm_follower",
+        "//arm:path_timing",
+        "//core:mj_handles",
+        "//layout:layout",
+        "//layout:layout_model",
+        "//layout:layout_plan",
+        "@eigen",
+        "@mujoco",
+        "@nlohmann_json//:json",
+    ],
+)
