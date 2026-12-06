@@ -24,7 +24,10 @@ constexpr int kJoints = 6;
 constexpr double kHalfPi = 1.5707963267948966;
 
 // From the vendor URDF (kuka_quantec_support, kr210_r2700_2_macro.xacro):
-// joint ranges in radians and torque limits ("effort") in N m.
+// joint ranges in radians and torque limits ("effort") in N m, each the lower
+// of the URDF's effort and KUKA's gear torque of the KR 210 R2700 prime
+// ($DYN_DAT[37..42], task 227): j3 6843.01 (effort 6988.84717) and j4 2173.09
+// (effort 2274.29199).
 struct VendorJoint {
   double lower;
   double upper;
@@ -33,8 +36,8 @@ struct VendorJoint {
 constexpr std::array<VendorJoint, kJoints> kVendor = {{
     {-3.2288591161895095, 3.2288591161895095, 7290.0},
     {-2.443460952792061, -0.08726646259971647, 8910.0},
-    {-2.0943951023931953, 2.9321531433504737, 6988.84717},
-    {-6.1086523819801535, 6.1086523819801535, 2274.29199},
+    {-2.0943951023931953, 2.9321531433504737, 6843.01},
+    {-6.1086523819801535, 6.1086523819801535, 2173.09},
     {-2.181661564992912, 2.181661564992912, 1398.30298},
     {-6.1086523819801535, 6.1086523819801535, 781.554626},
 }};

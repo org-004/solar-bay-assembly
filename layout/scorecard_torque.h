@@ -48,25 +48,26 @@ namespace cell::layout {
 
 inline constexpr char kTorqueGateName[] = "motor_torque_ratio";
 
-// The gate's limit of a catalogue model (task 220, measured again by task
-// 228): 1.0 less physics' largest excess over inverse dynamics on that
-// model's arms, rounded down to 0.01. Task 228 measured it on rover_cell_v12
-// and rover_cell_v12_m8 (v40), bay 0, every arm and stage, with every servo's
-// force limit lifted four times so that none clips, physics playing legs on
-// the smooth reference (layout/layout_leg_spline.h;
-// docs/rover-cell-r1/run228/README.md). Task 220's figures on v11 (0.92,
-// 0.87, 0.86) included the piecewise-linear legs' artefact. 1.0 for a model
-// without a measurement (none is gated today).
-inline constexpr double kTorqueLimitKr210 = 0.92;
-inline constexpr double kTorqueLimitKr20 = 0.89;
-inline constexpr double kTorqueLimitKr10 = 0.90;
+// The gate's limit of a catalogue model (task 220, measured again by tasks
+// 228 and 227): 1.0 less physics' largest excess over inverse dynamics on that
+// model's arms, rounded down to 0.01. Task 227 measured it on the motors from
+// KUKA's data (models/*.xml: armature and torque limits, task 227) on
+// rover_cell_v12 and rover_cell_v12_m8 (v40), bay 0, every arm and stage,
+// with every servo's force limit lifted four times so that none clips,
+// physics playing legs on the smooth reference (layout/layout_leg_spline.h;
+// docs/rover-cell-v41/README.md). Task 228's figures on the old motors were
+// KR 210 0.92, KR 20 0.89, KR 10 0.90. 1.0 for a model without a measurement
+// (none is gated today).
+inline constexpr double kTorqueLimitKr210 = 0.88;
+inline constexpr double kTorqueLimitKr20 = 0.90;
+inline constexpr double kTorqueLimitKr10 = 0.93;
 double TorqueLimitOf(const std::string& key);
 // The limits and their measure, as the gate's basis states them.
 inline constexpr char kTorqueLimitBasis[] =
-    "limits physics-safe (task 220, measured again by task 228): 1.0 less physics' largest "
-    "excess over inverse dynamics, servos unclipped, legs on a smooth reference, "
-    "rover_cell_v12 and _m8 bay 0: KR 210 0.92 (+0.0783, module_arm j1), "
-    "KR 20 0.89 (+0.1029, pin_arm_b j2), KR 10 0.90 (+0.0914, bolt_arm j1)";
+    "limits physics-safe (task 220, measured again by tasks 228 and 227): 1.0 less physics' "
+    "largest excess over inverse dynamics, servos unclipped, legs on a smooth reference, motors "
+    "from KUKA's data (task 227), rover_cell_v12 and _m8 bay 0: KR 210 0.88 (+0.1184, "
+    "module_arm_a j4), KR 20 0.90 (+0.0912, pin_arm_b j2), KR 10 0.93 (+0.0655, bolt_arm j1)";
 
 // One arm's worst demand over the plan.
 struct ArmTorque {

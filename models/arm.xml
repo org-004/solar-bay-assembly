@@ -8,8 +8,9 @@
   config/kr210_r2700_2_joint_limits.yaml, at the commit pinned in
   MODULE.bazel. The xacro was expanded to plain URDF once and every number
   below was copied from that URDF: link frames, masses, inertias, joint
-  ranges and torque limits. Only the motor gains, damping and armature are
-  ours; each is explained where it is set.
+  ranges and torque limits (j3 and j4 lowered to KUKA's gear torque, task
+  227). Only the motor gains and damping are ours; each is explained where
+  it is set.
 
   The meshes are not stored in this repository. Bazel downloads them at the
   pinned commit and copies them next to this file, into
@@ -110,17 +111,17 @@
                   mass="363.07" diaginertia="13.208859 31.494985 33.883891"/>
         <!--
           Armature is the inertia of the motor's rotor seen through the
-          gearbox (rotor inertia times gear ratio squared). The vendor data
-          has none, so these are estimates for motors of this size: about
-          0.008 kg m^2 through a ratio of about 220 for the main axes. It is
-          part of the real robot, and it also keeps the joint's inertia from
-          getting small in folded poses, which keeps the stiff motors stable
-          at the 2 ms timestep.
+          gearbox (rotor inertia times gear ratio squared). Since task 227 it
+          is KUKA's own figure for the KR 210 R2700 prime ($robcor.dat
+          $DYN_DAT[31..36] of a KR C4 controller backup on GitHub, tasks 229
+          and 231): 874.18, 658.12, 559.99, 99.95, 120.70 and 45.12 kg m^2 at
+          j1 to j6 (were our estimates 400, 400, 300, 40, 40, 10). It also
+          keeps the joint's inertia from getting small in folded poses.
           Damping stands in for gearbox friction. The motors do most of the
           damping (see the actuators).
         -->
         <joint name="arm_joint_1" axis="0 0 1" range="-3.22885912 3.22885912"
-               armature="400" damping="200"/>
+               armature="874.18" damping="267"/>
         <geom name="arm_link_1_visual" class="arm_visual" mesh="arm_link_1_visual"/>
         <geom name="arm_link_1_collision" class="arm_collision" mesh="arm_link_1_collision"/>
 
@@ -129,7 +130,7 @@
           <inertial pos="0.486871 -0.001903 -0.117637" quat="0.442012 -0.595428 -0.556184 -0.375167"
                     mass="232.06" diaginertia="57.79571 5.63273 58.559846"/>
           <joint name="arm_joint_2" axis="0 0 1" range="-2.44346095 -0.08726646"
-                 armature="400" damping="200"/>
+                 armature="658.12" damping="251"/>
           <geom name="arm_link_2_visual" class="arm_visual" mesh="arm_link_2_visual"/>
           <geom name="arm_link_2_collision" class="arm_collision" mesh="arm_link_2_collision"/>
 
@@ -138,7 +139,7 @@
             <inertial pos="0.173772 -0.075963 0.136185" quat="0.461847 0.885951 -0.038844 0.016751"
                       mass="190.33" diaginertia="3.469954 21.171301 22.206775"/>
             <joint name="arm_joint_3" axis="0 0 1" range="-2.09439510 2.93215314"
-                   armature="300" damping="200"/>
+                   armature="559.99" damping="356"/>
             <geom name="arm_link_3_visual" class="arm_visual" mesh="arm_link_3_visual"/>
             <geom name="arm_link_3_collision" class="arm_collision" mesh="arm_link_3_collision"/>
 
@@ -151,7 +152,7 @@
                         mass="42.4118" diaginertia="0.161324 1.364514 1.391581"/>
               <!-- Wrist motors are smaller: about 0.0015 kg m^2 through about 160. -->
               <joint name="arm_joint_4" axis="0 0 1" range="-6.10865238 6.10865238"
-                     armature="40" damping="20"/>
+                     armature="99.95" damping="47.7"/>
               <geom name="arm_link_4_visual" class="arm_visual" mesh="arm_link_4_visual"/>
               <geom name="arm_link_4_collision" class="arm_collision" mesh="arm_link_4_collision"/>
 
@@ -163,7 +164,7 @@
                 <inertial pos="0.062236 0.000303 -0.065753" quat="0.640763 0.639874 -0.300764 0.299208"
                           mass="16.9917" diaginertia="0.200112 0.120554 0.220956"/>
                 <joint name="arm_joint_5" axis="0 0 1" range="-2.18166156 2.18166156"
-                       armature="40" damping="20"/>
+                       armature="120.7" damping="57.5"/>
                 <geom name="arm_link_5_visual" class="arm_visual" mesh="arm_link_5_visual"/>
                 <geom name="arm_link_5_collision" class="arm_collision" mesh="arm_link_5_collision"/>
 
@@ -171,7 +172,7 @@
                 <body name="arm_link_6" axisangle="1 0 0 1.5707963267948966">
                   <inertial pos="0 0 -0.0065" mass="6.6" diaginertia="0.0114565 0.0114565 0.014535"/>
                   <joint name="arm_joint_6" axis="0 0 1" range="-6.10865238 6.10865238"
-                         armature="10" damping="10"/>
+                         armature="45.12" damping="37.3"/>
                   <geom name="arm_link_6_visual" class="arm_visual" mesh="arm_link_6_visual"
                         material="arm_dark"/>
                   <geom name="arm_link_6_collision" class="arm_collision" mesh="arm_link_6_collision"/>
@@ -209,16 +210,25 @@
     within the joint's range (inheritrange copies it). The motor pushes with
     kp times the angle error minus kv times the joint's speed, and never
     more than the vendor's torque limit for that joint (the URDF's effort,
-    in N m). dampratio="1" sets kv for critical damping at the inertia of
-    the zero pose, the largest the arm has; folded poses have less inertia
+    in N m, or KUKA's gear torque where lower: j3 6843.01 (effort 6988.85)
+    and j4 2173.09 (2274.29), $DYN_DAT[37..42] of the KR 210 R2700 prime,
+    task 227, so the figure is never overstated). dampratio="1" sets kv
+    for critical damping at the inertia of the zero pose, the largest the arm has; folded poses have less inertia
     and are damped more than critically, so the arm never rings.
 
     kp is chosen so that the arm sags very little under gravity. Holding the
     tool and a 30 kg module at full reach, joint 2 carries about 5700 N m
-    and bends by 5700 / 1e7 = 0.57 mrad; the tool tip ends up about 2.5 mm
+    and bends by 5700 / 1.25e7 = 0.46 mrad; the tool tip ends up about 2 mm
     low. Stiffness is only stable at the 2 ms timestep while
     sqrt(kp / inertia) * timestep stays well under 1; with the armature
     above, the worst pose gives about 0.23.
+
+    Servo rule (task 227): kp and joint damping scale with the joint's
+    inertia at the zero pose (links, tool and armature, MuJoCo's dof_M0)
+    from main's to this armature's, so each servo's bandwidth sqrt(kp / M0)
+    and its passive damping per unit inertia hold; dampratio 1 keeps kv
+    critical. Worst tracking error on v40's bay 0 (rover_cell_v12, physics,
+    unclipped steps): no model worse than before (docs/rover-cell-v41).
 
     Two things a controller has to know:
     - The damping acts on the joint's speed, not on the speed error, so a
@@ -232,17 +242,17 @@
   -->
   <actuator>
     <position name="arm_motor_1" class="arm" joint="arm_joint_1" inheritrange="1"
-              kp="5e6" dampratio="1" forcerange="-7290 7290"/>
+              kp="6.66e6" dampratio="1" forcerange="-7290 7290"/>
     <position name="arm_motor_2" class="arm" joint="arm_joint_2" inheritrange="1"
-              kp="1e7" dampratio="1" forcerange="-8910 8910"/>
+              kp="1.25e7" dampratio="1" forcerange="-8910 8910"/>
     <position name="arm_motor_3" class="arm" joint="arm_joint_3" inheritrange="1"
-              kp="5e6" dampratio="1" forcerange="-6988.84717 6988.84717"/>
+              kp="8.9e6" dampratio="1" forcerange="-6843.01 6843.01"/>
     <position name="arm_motor_4" class="arm" joint="arm_joint_4" inheritrange="1"
-              kp="3e5" dampratio="1" forcerange="-2274.29199 2274.29199"/>
+              kp="7.15e5" dampratio="1" forcerange="-2173.09 2173.09"/>
     <position name="arm_motor_5" class="arm" joint="arm_joint_5" inheritrange="1"
-              kp="3e5" dampratio="1" forcerange="-1398.30298 1398.30298"/>
+              kp="8.62e5" dampratio="1" forcerange="-1398.30298 1398.30298"/>
     <position name="arm_motor_6" class="arm" joint="arm_joint_6" inheritrange="1"
-              kp="1e5" dampratio="1" forcerange="-781.554626 781.554626"/>
+              kp="3.73e5" dampratio="1" forcerange="-781.554626 781.554626"/>
   </actuator>
 
   <!--
