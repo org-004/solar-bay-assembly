@@ -582,6 +582,8 @@ int Sweep(int n, unsigned seed, const fp::RunSettings& rs, int threads, bool eac
                   p.rover_residual_mm, p.peak_axial_n, p.peak_axial_stage, p.peak_axial_gap_mm,
                   p.peak_force[2], p.peak_force[3]);
       for (int k = 0; k < 7; ++k) std::printf(" %.3f", p.phase_s[k]);
+      std::printf("; p6parts");
+      for (double v : p.p6_parts) std::printf(" %.4f", v);
       std::printf("; lead %.0f N at %.1f mm, catch %.0f N at %.1f mm, tip clear %.2f mm %.2f mm off; seat %.0f N\n",
                   p.peak_lead_n, p.peak_lead_gap_mm, p.peak_catch_n, p.peak_catch_gap_mm, p.tip_clear_mm,
                   p.tip_clear_offset_mm, p.peak_seat_n);
@@ -803,6 +805,8 @@ int Mix(const fp::RunSettings& rs, const fp::Draw& draw, int shapers_of, int n, 
     for (int k = 0; k < fp::kPhases; ++k) std::printf(" P%-5d", k + 1);
     std::printf("\n%-6s", "s");
     for (int k = 0; k < fp::kPhases; ++k) std::printf(" %-6.3f", p[t].phase_s[k]);
+    std::printf("\np6parts bay %d", set[t].model.bay.modules);  // task 276
+    for (int k = 0; k < fp::kP6Parts; ++k) std::printf(" %s %.4f", fp::kP6PartNames[k], p[t].p6_parts[k]);
     std::printf("\n");
     PrintMargins({p[t]});
   }
