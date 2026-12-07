@@ -48,23 +48,46 @@ Built UnionOfBuilt(const std::vector<Built>& states) {
   return b;
 }
 
-std::map<std::string, size_t> BesideModuleLatest(const std::vector<BayStep>& steps, int m) {
+std::map<std::string, size_t> BesideModuleLatest(const std::vector<BayStep>& steps, int m,
+                                                 const std::string& gate) {
   std::map<std::string, size_t> latest;
   auto note = [&](size_t k) {
     auto [it, fresh] = latest.emplace(steps[k].arm, k);
     if (!fresh) it->second = std::max(it->second, k);
   };
   for (size_t k = 0; k < steps.size(); ++k) {
-    if (steps[k].kind != "strap_bolt" || (steps[k].index != m && steps[k].index != m + 1)) continue;
+    if (steps[k].kind != gate || (steps[k].index != m && steps[k].index != m + 1)) continue;
     note(k);
     for (size_t q = 0; q <= k; ++q) {
-      if (steps[q].arm != steps[k].arm || steps[q].kind != "strap_bolt") continue;
+      if (steps[q].arm != steps[k].arm || steps[q].kind != gate) continue;
       for (size_t r = 0; r < steps.size(); ++r) {
         if (steps[r].kind == "rail_set" && steps[r].index == steps[q].index) note(r);
       }
     }
   }
   return latest;
+}
+
+std::vector<int> ModulesBeside(const Layout& layout, const std::vector<BayStep>& steps,
+                               const std::string& arm, size_t si) {
+  const std::string gate = RailStepBefore(layout);
+  const bool sets = gate == "rail_set";
+  const int stage = sets && si < steps.size() ? StageIndexOf(layout, steps[si]) : 0;
+  auto stage_of_module = [&](int m) {
+    for (const BayStep& s : steps) {
+      if (s.kind == "module_set" && s.index == m) return StageIndexOf(layout, s);
+    }
+    return 0;
+  };
+  std::vector<int> out;
+  for (int m : ModuleOrder(layout)) {
+    const std::map<std::string, size_t> latest = BesideModuleLatest(steps, m, gate);
+    auto it = latest.find(arm);
+    if (it != latest.end() && it->second >= si) break;
+    if (sets && stage_of_module(m) > stage) continue;
+    out.push_back(m);
+  }
+  return out;
 }
 
 // ------------------------------------------------------------- the rules

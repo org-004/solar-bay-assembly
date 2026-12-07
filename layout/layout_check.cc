@@ -35,6 +35,7 @@
 #include "layout/layout_scene.h"
 #include "layout/layout_stage_rows.h"
 #include "layout/layout_stages.h"
+#include "layout/pair_query_cache.h"
 #include "core/mj_handles.h"
 #include "core/portable_random.h"
 
@@ -69,42 +70,6 @@ Vec V(const Vec3& a) { return {a[0], a[1], a[2]}; }
 bool Wanted(const std::vector<std::string>& list, const std::string& what) {
   return list.empty() ||
          std::find(list.begin(), list.end(), what) != list.end();
-}
-
-// The exact extent of a geom in the world, for transport.
-void ExactExtent(const mjModel& m, const mjData& d, int g, Vec* lo, Vec* hi) {
-  Eigen::Map<const Eigen::Matrix<mjtNum, 3, 3, Eigen::RowMajor>> r(
-      d.geom_xmat + 9 * g);
-  const Vec p(d.geom_xpos[3 * g], d.geom_xpos[3 * g + 1],
-              d.geom_xpos[3 * g + 2]);
-  *lo = Vec::Constant(std::numeric_limits<double>::infinity());
-  *hi = -*lo;
-  auto add = [&](const Vec& local) {
-    const Vec w = p + r * local;
-    *lo = lo->cwiseMin(w);
-    *hi = hi->cwiseMax(w);
-  };
-  if (m.geom_type[g] == mjGEOM_MESH && m.geom_dataid[g] >= 0) {
-    const int mesh = m.geom_dataid[g];
-    const int adr = m.mesh_vertadr[mesh];
-    for (int v = 0; v < m.mesh_vertnum[mesh]; ++v) {
-      const float* x = m.mesh_vert + 3 * (adr + v);
-      add(Vec(x[0], x[1], x[2]));
-    }
-    return;
-  }
-  Vec c = Vec::Zero(), h;
-  if (m.geom_type[g] == mjGEOM_BOX) {
-    h = Vec(m.geom_size[3 * g], m.geom_size[3 * g + 1], m.geom_size[3 * g + 2]);
-  } else {
-    const mjtNum* a = m.geom_aabb + 6 * g;
-    c = Vec(a[0], a[1], a[2]);
-    h = Vec(a[3], a[4], a[5]);
-  }
-  for (int i = 0; i < 8; ++i) {
-    add(c + Vec(i & 1 ? h.x() : -h.x(), i & 2 ? h.y() : -h.y(),
-                i & 4 ? h.z() : -h.z()));
-  }
 }
 
 // ------------------------------------------------------------ the arms
@@ -285,6 +250,7 @@ class Checker {
   CheckOptions opt_;
   std::unique_ptr<LayoutScene> scene_;
   DataPtr data_;
+  std::unique_ptr<PairQueryCache> queries_;  // WalkLeg's and PoseClearance's.
   std::vector<ArmCtx> arms_;
   // Solved points by kind, in index order.
   std::map<std::string, std::vector<Job>> jobs_;
@@ -312,6 +278,7 @@ bool Checker::Init(const ModelPaths& paths, std::string* error) {
   scene_ = LayoutScene::Load(L_, paths, opt_.joint_margin_deg, error);
   if (!scene_) return false;
   data_ = scene_->MakeData();
+  queries_ = std::make_unique<PairQueryCache>(*scene_);
   std::mt19937 rng(20261124u);
   for (int i = 0; i < scene_->ArmCount(); ++i) {
     ArmCtx a;
@@ -351,17 +318,23 @@ IkResult Checker::Solve(int arm, int site, const Target& t, double track,
     rd.col(2) = t.z;
     rd.col(1) = t.z.cross(t.x);
   }
+  SiteCom com(m, site);  // mj_comPos for this site's Jacobian alone.
+  // A step places the arm's bodies and this site alone; the last eval (jac
+  // null) places all of the arm and leaves the data at the result.
   auto eval = [&](const Q6& qq, Eigen::Matrix<double, 6, 1>* e,
-                  Eigen::Matrix<double, 6, 6>* jac, double* perr,
-                  double* aerr) {
+      Eigen::Matrix<double, 6, 6>* jac, double* perr, double* aerr) {
     for (int j = 0; j < 6; ++j) d->qpos[a.h->qpos[j]] = qq[j];
     if (placed && arms_[arm].placer.CanPlace(m, d)) {
-      arms_[arm].placer.Place(m, d);
+      if (jac) {
+        arms_[arm].placer.PlaceForSite(m, d, site);
+      } else {
+        arms_[arm].placer.Place(m, d);
+      }
     } else {
       mj_kinematics(&m, d);
     }
     placed = true;
-    mj_comPos(&m, d);
+    if (jac) com.Update(m, d);
     const Vec p(d->site_xpos[3 * site], d->site_xpos[3 * site + 1],
                 d->site_xpos[3 * site + 2]);
     Eigen::Map<const Eigen::Matrix<mjtNum, 3, 3, Eigen::RowMajor>> rc(
@@ -389,6 +362,7 @@ IkResult Checker::Solve(int arm, int site, const Target& t, double track,
     *perr = ep.norm();
     e->head<3>() = ep;
     e->tail<3>() = kOrientWeight * er;
+    if (!jac) return;
     mj_jacSite(&m, d, jacp.data(), jacr.data(), site);
     for (int j = 0; j < 6; ++j) {
       const int c = a.h->dof[j];
@@ -438,8 +412,7 @@ IkResult Checker::Solve(int arm, int site, const Target& t, double track,
       mark = it;
     }
   }
-  // Leave the data at the result.
-  eval(q, &e, &jac, &perr, &aerr);
+  eval(q, &e, nullptr, &perr, &aerr);
   out.q = q;
   out.perr = perr;
   out.aerr = aerr;
@@ -529,9 +502,11 @@ Nearest Checker::PoseClearance(Job& job) {
   worst.distance = kFar + 1.0;
   int which = 0;
   for (size_t s = 0; s < sc.built.size(); ++s) {
-    const auto obstacles =
-        scene_->Obstacles(sc.arm, sc.tool, sc.built[s], sc.pairs);
-    const Nearest n = scene_->LeastDistance(data_.get(), moving, obstacles);
+    // LeastDistance by a PairQuery kept while the fixed bodies stay.
+    PairQuery& q = queries_->Get(100 + static_cast<int>(s), data_.get(), sc.arm, moving,
+                                 scene_->Obstacles(sc.arm, sc.tool, sc.built[s], sc.pairs));
+    q.Place(data_.get());
+    const Nearest n = q.Least(data_.get(), kSceneFar);
     if (n.distance < worst.distance) {
       worst = n;
       which = static_cast<int>(s);
@@ -1269,19 +1244,20 @@ void Checker::WalkLeg(Job& job, int leg, const Approach& rule) {
   // At the work pose (sample 0) the pairs that touch there by design are
   // not counted: the held part on what it is set on or taken from, and the
   // tool on the part it is about to take or has just let go.
-  // One PairQuery per obstacle set: LeastDistance's answers, only the
-  // arm's poses placed again between samples.
-  std::vector<std::unique_ptr<PairQuery>> at_work, on_way, at_far;
-  for (const Built& b : sc.built) {
-    on_way.push_back(std::make_unique<PairQuery>(*scene_, ai, moving,
-                                                 scene_->Obstacles(ai, sc.tool, b, along)));
-    std::vector<Obstacle> work = scene_->Obstacles(ai, sc.tool, b, sc.pairs);
+  // One PairQuery per obstacle set, only the arm placed again per sample,
+  // kept for the next walk with the same fixed bodies (pair_query_cache.h).
+  std::vector<PairQuery*> at_work, on_way, at_far;
+  for (size_t b = 0; b < sc.built.size(); ++b) {
+    const int slot = 6 * static_cast<int>(b) + 3 * leg;
+    on_way.push_back(&queries_->Get(slot, d, ai, moving,
+                                    scene_->Obstacles(ai, sc.tool, sc.built[b], along)));
+    std::vector<Obstacle> work = scene_->Obstacles(ai, sc.tool, sc.built[b], sc.pairs);
     for (Obstacle& o : work) {
       if (sc.pairs.tool_near.count(o.geom)) o.near &= ~(kToolBody | kToolLast);
     }
-    at_work.push_back(std::make_unique<PairQuery>(*scene_, ai, moving, std::move(work)));
-    at_far.push_back(std::make_unique<PairQuery>(*scene_, ai, moving,
-                                                 scene_->Obstacles(ai, sc.tool, b, DesignPairs())));
+    at_work.push_back(&queries_->Get(slot + 1, d, ai, moving, std::move(work)));
+    at_far.push_back(&queries_->Get(slot + 2, d, ai, moving,
+                                    scene_->Obstacles(ai, sc.tool, sc.built[b], DesignPairs())));
   }
   Target t;
   t.has_x = true;
@@ -1344,12 +1320,14 @@ void Checker::WalkLeg(Job& job, int leg, const Approach& rule) {
       r.margin_deg = margin;
       r.margin_joint = joint;
     }
-    // The data is at the sample: Solve leaves it there.
+    // Solve (or the kinematics above, at sample 0) left all of the data at
+    // the sample; only distances under r.figure count.
     const bool far = i == n;
     for (size_t b = 0; b < sc.built.size(); ++b) {
       PairQuery& query = far ? *at_far[b] : i == 0 ? *at_work[b] : *on_way[b];
-      query.Place(d);
-      const Nearest nd = query.Least(d, kSceneFar);
+      query.Place(d, true);
+      const Nearest nd = query.Least(d, r.nearest.moving < 0 || !(r.figure > 0.0)
+                                            ? kSceneFar : std::min(kSceneFar, r.figure));
       if (nd.distance < r.figure || r.nearest.moving < 0) {
         r.figure = nd.distance;
         r.nearest = nd;

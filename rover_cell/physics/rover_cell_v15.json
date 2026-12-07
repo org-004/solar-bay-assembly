@@ -1,0 +1,5946 @@
+{
+  "layout": "rover_cell_v15",
+  "layout_sha256": "8dffbdfd13ca91d3a9ab050f40caef84e5149d74057a9ec5b50015d86d14c395",
+  "plan_sha256": "adf261a4bd88a26e5dea091bcc4fd35e52ca32ce083bbea9b42219fc0eff4a81",
+  "command": "bazel run --config=opt //physics:run_physics -- rover_cell_v15 --bay 0 --write",
+  "clearance_m": 0.05,
+  "gate_offset_mm": 3.0,
+  "gate_yaw_deg": 0.15,
+  "takes": [
+    {
+      "module": 0,
+      "take": 0,
+      "steps": [
+        {
+          "number": 18,
+          "what": "take module 0",
+          "arm": "module_arm_a",
+          "start_s": 8.416667,
+          "end_s": 14.350191,
+          "planned_s": 5.933524,
+          "max_joint_error_mrad": 0.2373,
+          "max_frame_error_mm": 0.7775,
+          "max_frame_error_deg": 0.0242,
+          "least_clearance_m": 0.054086,
+          "least_clearance_pair": "module_arm_a_tool_module_gripper_plate to pallet_module_0_laminate",
+          "least_clearance_t": 9.436667,
+          "plan_least_clearance_m": 0.054088,
+          "torque_ratio": [
+            0.9457,
+            0.9382,
+            0.4694,
+            0.1321,
+            0.6962,
+            0.4113,
+            0.8124
+          ],
+          "spans": [
+            [
+              8.416667,
+              14.350191
+            ]
+          ],
+          "counted": true
+        },
+        {
+          "number": 19,
+          "what": "set module 0",
+          "arm": "module_arm_a",
+          "start_s": 42.125033,
+          "end_s": 50.532256,
+          "planned_s": 8.407223,
+          "max_joint_error_mrad": 0.4674,
+          "max_frame_error_mm": 0.9991,
+          "max_frame_error_deg": 0.0437,
+          "least_clearance_m": 0.064045,
+          "least_clearance_pair": "module_arm_a_held_module_frame_long_a to flat_rack_a_side_rail_0",
+          "least_clearance_t": 43.526667,
+          "plan_least_clearance_m": 0.064584,
+          "torque_ratio": [
+            0.9592,
+            0.7717,
+            0.7483,
+            0.4909,
+            0.6362,
+            0.4003,
+            0.5863
+          ],
+          "spans": [
+            [
+              14.350191,
+              50.532256
+            ]
+          ],
+          "counted": true
+        }
+      ],
+      "set_down": {
+        "offset_mm": 0.5638,
+        "across_mm": -0.0707,
+        "along_mm": 0.5593,
+        "yaw_deg": 0.0019,
+        "height_mm": -0.0001
+      }
+    },
+    {
+      "module": 2,
+      "take": 1,
+      "steps": [
+        {
+          "number": 33,
+          "what": "take module 2",
+          "arm": "module_arm_a",
+          "start_s": 50.532256,
+          "end_s": 58.30876,
+          "planned_s": 7.776504,
+          "max_joint_error_mrad": 0.2381,
+          "max_frame_error_mm": 0.8652,
+          "max_frame_error_deg": 0.0254,
+          "least_clearance_m": 0.056103,
+          "least_clearance_pair": "module_arm_a_tool_module_gripper_cups to pallet_module_1_laminate",
+          "least_clearance_t": 53.952256,
+          "plan_least_clearance_m": 0.056102,
+          "torque_ratio": [
+            0.9417,
+            0.8729,
+            0.482,
+            0.3699,
+            0.6647,
+            0.8523,
+            0.6973
+          ],
+          "spans": [
+            [
+              50.532256,
+              58.30876
+            ]
+          ],
+          "counted": true
+        },
+        {
+          "number": 34,
+          "what": "set module 2",
+          "arm": "module_arm_a",
+          "start_s": 64.572851,
+          "end_s": 72.77042,
+          "planned_s": 8.197569,
+          "max_joint_error_mrad": 0.8109,
+          "max_frame_error_mm": 1.1476,
+          "max_frame_error_deg": 0.0633,
+          "least_clearance_m": 0.052593,
+          "least_clearance_pair": "module_arm_a_held_module_frame_long_a to bay_module_0_laminate",
+          "least_clearance_t": 67.102256,
+          "plan_least_clearance_m": 0.05364,
+          "torque_ratio": [
+            0.9573,
+            0.814,
+            0.8171,
+            0.6063,
+            0.6453,
+            0.9412,
+            0.7613
+          ],
+          "spans": [
+            [
+              58.30876,
+              72.77042
+            ]
+          ],
+          "counted": true
+        }
+      ],
+      "set_down": {
+        "offset_mm": 0.6341,
+        "across_mm": -0.0983,
+        "along_mm": 0.6264,
+        "yaw_deg": 0.0066,
+        "height_mm": -0.0001
+      }
+    },
+    {
+      "module": 1,
+      "take": 2,
+      "steps": [
+        {
+          "number": 48,
+          "what": "take module 1",
+          "arm": "module_arm_a",
+          "start_s": 72.77042,
+          "end_s": 80.361824,
+          "planned_s": 7.591404,
+          "max_joint_error_mrad": 0.2378,
+          "max_frame_error_mm": 0.8277,
+          "max_frame_error_deg": 0.025,
+          "least_clearance_m": 0.056775,
+          "least_clearance_pair": "module_arm_a_tool_module_gripper_plate to pallet_module_2_laminate",
+          "least_clearance_t": 75.55042,
+          "plan_least_clearance_m": 0.056783,
+          "torque_ratio": [
+            0.9456,
+            0.8796,
+            0.5287,
+            0.5035,
+            0.6481,
+            0.2721,
+            0.7869
+          ],
+          "spans": [
+            [
+              72.77042,
+              80.361824
+            ]
+          ],
+          "counted": true
+        },
+        {
+          "number": 49,
+          "what": "set module 1",
+          "arm": "module_arm_a",
+          "start_s": 80.361824,
+          "end_s": 87.592959,
+          "planned_s": 7.231135,
+          "max_joint_error_mrad": 0.3657,
+          "max_frame_error_mm": 1.2118,
+          "max_frame_error_deg": 0.0337,
+          "least_clearance_m": 0.069029,
+          "least_clearance_pair": "module_arm_a_held_module_frame_long_a to bay_module_0_frame_short_a",
+          "least_clearance_t": 82.55042,
+          "plan_least_clearance_m": 0.069289,
+          "torque_ratio": [
+            0.953,
+            0.9053,
+            0.7484,
+            0.7957,
+            0.6356,
+            0.1997,
+            0.475
+          ],
+          "spans": [
+            [
+              80.361824,
+              87.592959
+            ]
+          ],
+          "counted": true
+        }
+      ],
+      "set_down": {
+        "offset_mm": 0.6077,
+        "across_mm": -0.1006,
+        "along_mm": 0.5993,
+        "yaw_deg": 0.0037,
+        "height_mm": -0.0001
+      }
+    },
+    {
+      "module": 3,
+      "take": 3,
+      "steps": [
+        {
+          "number": 79,
+          "what": "take module 3",
+          "arm": "module_arm_a",
+          "start_s": 147.675876,
+          "end_s": 153.098288,
+          "planned_s": 5.422412,
+          "max_joint_error_mrad": 0.2375,
+          "max_frame_error_mm": 0.8551,
+          "max_frame_error_deg": 0.0253,
+          "least_clearance_m": 0.058685,
+          "least_clearance_pair": "module_arm_a_tool_module_gripper_plate to pallet_module_3_laminate",
+          "least_clearance_t": 148.595876,
+          "plan_least_clearance_m": 0.058685,
+          "torque_ratio": [
+            0.9412,
+            0.9352,
+            0.5088,
+            0.1619,
+            0.6843,
+            0.4988,
+            0.8549
+          ],
+          "spans": [
+            [
+              147.675876,
+              153.098288
+            ]
+          ],
+          "counted": true
+        },
+        {
+          "number": 80,
+          "what": "set module 3",
+          "arm": "module_arm_a",
+          "start_s": 153.098288,
+          "end_s": 161.480337,
+          "planned_s": 8.382049,
+          "max_joint_error_mrad": 0.2696,
+          "max_frame_error_mm": 1.1358,
+          "max_frame_error_deg": 0.0355,
+          "least_clearance_m": 0.062114,
+          "least_clearance_pair": "pin_arm_a_tool_pin_tool_body to module_arm_a_held_module_flange_long_a",
+          "least_clearance_t": 155.495876,
+          "plan_least_clearance_m": 0.062354,
+          "torque_ratio": [
+            0.9496,
+            0.771,
+            0.7485,
+            0.4246,
+            0.6354,
+            0.2398,
+            0.6212
+          ],
+          "spans": [
+            [
+              153.098288,
+              161.480337
+            ]
+          ],
+          "counted": true
+        }
+      ],
+      "set_down": {
+        "offset_mm": 0.6329,
+        "across_mm": -0.1155,
+        "along_mm": 0.6223,
+        "yaw_deg": 0.0045,
+        "height_mm": -0.0001
+      }
+    },
+    {
+      "module": 5,
+      "take": 4,
+      "steps": [
+        {
+          "number": 93,
+          "what": "take module 5",
+          "arm": "module_arm_a",
+          "start_s": 161.480337,
+          "end_s": 170.378863,
+          "planned_s": 8.898526,
+          "max_joint_error_mrad": 0.2373,
+          "max_frame_error_mm": 0.8244,
+          "max_frame_error_deg": 0.025,
+          "least_clearance_m": 0.053392,
+          "least_clearance_pair": "module_arm_a_tool_module_gripper_plate to pallet_base",
+          "least_clearance_t": 165.460337,
+          "plan_least_clearance_m": 0.053396,
+          "torque_ratio": [
+            0.9385,
+            0.8911,
+            0.5706,
+            0.3173,
+            0.6083,
+            0.6666,
+            0.5716
+          ],
+          "spans": [
+            [
+              161.480337,
+              170.378863
+            ]
+          ],
+          "counted": true
+        },
+        {
+          "number": 94,
+          "what": "set module 5",
+          "arm": "module_arm_a",
+          "start_s": 174.31731,
+          "end_s": 184.000467,
+          "planned_s": 9.683157,
+          "max_joint_error_mrad": 0.6859,
+          "max_frame_error_mm": 1.0424,
+          "max_frame_error_deg": 0.0448,
+          "least_clearance_m": 0.053933,
+          "least_clearance_pair": "module_arm_a_held_module_frame_long_b to bay_module_3_frame_long_b",
+          "least_clearance_t": 178.920337,
+          "plan_least_clearance_m": 0.054159,
+          "torque_ratio": [
+            0.958,
+            0.7716,
+            0.8901,
+            0.6564,
+            0.6357,
+            0.9602,
+            0.6853
+          ],
+          "spans": [
+            [
+              170.378863,
+              184.000467
+            ]
+          ],
+          "counted": true
+        }
+      ],
+      "set_down": {
+        "offset_mm": 0.6148,
+        "across_mm": -0.1484,
+        "along_mm": -0.5966,
+        "yaw_deg": 0.0014,
+        "height_mm": -0.0001
+      }
+    },
+    {
+      "module": 4,
+      "take": 5,
+      "steps": [
+        {
+          "number": 107,
+          "what": "take module 4",
+          "arm": "module_arm_a",
+          "start_s": 184.000467,
+          "end_s": 191.764269,
+          "planned_s": 7.763802,
+          "max_joint_error_mrad": 0.2384,
+          "max_frame_error_mm": 0.8484,
+          "max_frame_error_deg": 0.0252,
+          "least_clearance_m": 0.054736,
+          "least_clearance_pair": "module_arm_a_tool_module_gripper_plate to bay_module_3_laminate",
+          "least_clearance_t": 185.390467,
+          "plan_least_clearance_m": 0.054734,
+          "torque_ratio": [
+            0.9446,
+            0.9078,
+            0.535,
+            0.217,
+            0.6596,
+            0.3724,
+            0.8145
+          ],
+          "spans": [
+            [
+              184.000467,
+              191.764269
+            ]
+          ],
+          "counted": true
+        },
+        {
+          "number": 108,
+          "what": "set module 4",
+          "arm": "module_arm_a",
+          "start_s": 191.764269,
+          "end_s": 200.88262,
+          "planned_s": 9.118351,
+          "max_joint_error_mrad": 0.5421,
+          "max_frame_error_mm": 1.1319,
+          "max_frame_error_deg": 0.0503,
+          "least_clearance_m": 0.053255,
+          "least_clearance_pair": "module_arm_a_held_module_flange_long_a to flat_rack_a_side_rail_0",
+          "least_clearance_t": 193.360467,
+          "plan_least_clearance_m": 0.053697,
+          "torque_ratio": [
+            0.9558,
+            0.8961,
+            0.7516,
+            0.4092,
+            0.6748,
+            0.5795,
+            0.6478
+          ],
+          "spans": [
+            [
+              191.764269,
+              200.88262
+            ]
+          ],
+          "counted": true
+        }
+      ],
+      "set_down": {
+        "offset_mm": 0.6316,
+        "across_mm": -0.1376,
+        "along_mm": -0.6165,
+        "yaw_deg": 0.0016,
+        "height_mm": -0.0001
+      }
+    },
+    {
+      "module": 6,
+      "take": 6,
+      "steps": [
+        {
+          "number": 134,
+          "what": "take module 6",
+          "arm": "module_arm_a",
+          "start_s": 264.870437,
+          "end_s": 270.437856,
+          "planned_s": 5.567419,
+          "max_joint_error_mrad": 0.2336,
+          "max_frame_error_mm": 0.8456,
+          "max_frame_error_deg": 0.0252,
+          "least_clearance_m": 0.055018,
+          "least_clearance_pair": "module_arm_a_tool_module_gripper_cups to pallet_module_6_laminate",
+          "least_clearance_t": 266.370437,
+          "plan_least_clearance_m": 0.055018,
+          "torque_ratio": [
+            0.9437,
+            0.9353,
+            0.5447,
+            0.1662,
+            0.707,
+            0.3635,
+            0.87
+          ],
+          "spans": [
+            [
+              264.870437,
+              270.437856
+            ]
+          ],
+          "counted": true
+        },
+        {
+          "number": 135,
+          "what": "set module 6",
+          "arm": "module_arm_a",
+          "start_s": 270.437856,
+          "end_s": 278.739563,
+          "planned_s": 8.301707,
+          "max_joint_error_mrad": 0.5533,
+          "max_frame_error_mm": 1.241,
+          "max_frame_error_deg": 0.0444,
+          "least_clearance_m": 0.055891,
+          "least_clearance_pair": "module_arm_a_held_module_frame_long_b to bay_module_5_frame_long_b",
+          "least_clearance_t": 274.050437,
+          "plan_least_clearance_m": 0.055807,
+          "torque_ratio": [
+            0.956,
+            0.7716,
+            0.9432,
+            0.9437,
+            0.6357,
+            0.6132,
+            0.6251
+          ],
+          "spans": [
+            [
+              270.437856,
+              278.739563
+            ]
+          ],
+          "counted": true
+        }
+      ],
+      "set_down": {
+        "offset_mm": 0.6156,
+        "across_mm": -0.092,
+        "along_mm": 0.6087,
+        "yaw_deg": 0.0023,
+        "height_mm": -0.0001
+      }
+    },
+    {
+      "module": 7,
+      "take": 7,
+      "steps": [
+        {
+          "number": 146,
+          "what": "take module 7",
+          "arm": "module_arm_a",
+          "start_s": 278.739563,
+          "end_s": 286.384686,
+          "planned_s": 7.645123,
+          "max_joint_error_mrad": 0.2336,
+          "max_frame_error_mm": 0.8576,
+          "max_frame_error_deg": 0.0254,
+          "least_clearance_m": 0.053294,
+          "least_clearance_pair": "module_arm_a_tool_module_gripper_plate to pallet_module_7_laminate",
+          "least_clearance_t": 281.979563,
+          "plan_least_clearance_m": 0.05328,
+          "torque_ratio": [
+            0.9433,
+            0.8769,
+            0.5574,
+            0.399,
+            0.6482,
+            0.2635,
+            0.4046
+          ],
+          "spans": [
+            [
+              278.739563,
+              286.384686
+            ]
+          ],
+          "counted": true
+        },
+        {
+          "number": 147,
+          "what": "set module 7",
+          "arm": "module_arm_a",
+          "start_s": 288.384686,
+          "end_s": 296.572652,
+          "planned_s": 8.187966,
+          "max_joint_error_mrad": 0.4305,
+          "max_frame_error_mm": 1.1352,
+          "max_frame_error_deg": 0.0416,
+          "least_clearance_m": 0.05386,
+          "least_clearance_pair": "module_arm_a_held_module_frame_long_a to bay_module_4_frame_short_a",
+          "least_clearance_t": 290.639563,
+          "plan_least_clearance_m": 0.054771,
+          "torque_ratio": [
+            0.9512,
+            0.7873,
+            0.7481,
+            0.7076,
+            0.8088,
+            0.4806,
+            0.7692
+          ],
+          "spans": [
+            [
+              286.384686,
+              296.572652
+            ]
+          ],
+          "counted": true
+        }
+      ],
+      "set_down": {
+        "offset_mm": 0.639,
+        "across_mm": -0.1493,
+        "along_mm": -0.6213,
+        "yaw_deg": 0.0013,
+        "height_mm": -0.0001
+      }
+    },
+    {
+      "module": 8,
+      "take": 8,
+      "steps": [
+        {
+          "number": 157,
+          "what": "take module 8",
+          "arm": "module_arm_a",
+          "start_s": 296.572652,
+          "end_s": 304.293699,
+          "planned_s": 7.721047,
+          "max_joint_error_mrad": 0.2358,
+          "max_frame_error_mm": 0.9335,
+          "max_frame_error_deg": 0.0255,
+          "least_clearance_m": 0.054308,
+          "least_clearance_pair": "module_arm_a_tool_module_gripper_plate to bay_module_6_laminate",
+          "least_clearance_t": 297.832652,
+          "plan_least_clearance_m": 0.054311,
+          "torque_ratio": [
+            0.945,
+            0.9033,
+            0.5693,
+            0.2685,
+            0.5625,
+            0.3026,
+            0.8477
+          ],
+          "spans": [
+            [
+              296.572652,
+              304.293699
+            ]
+          ],
+          "counted": true
+        },
+        {
+          "number": 158,
+          "what": "set module 8",
+          "arm": "module_arm_a",
+          "start_s": 304.293699,
+          "end_s": 313.150924,
+          "planned_s": 8.857225,
+          "max_joint_error_mrad": 0.3529,
+          "max_frame_error_mm": 1.1238,
+          "max_frame_error_deg": 0.0368,
+          "least_clearance_m": 0.059634,
+          "least_clearance_pair": "module_arm_a_held_module_frame_long_a to bay_module_7_frame_long_b",
+          "least_clearance_t": 307.992652,
+          "plan_least_clearance_m": 0.06053,
+          "torque_ratio": [
+            0.79,
+            0.7713,
+            0.7491,
+            0.4229,
+            0.6355,
+            0.6308,
+            0.8429
+          ],
+          "spans": [
+            [
+              304.293699,
+              313.150924
+            ]
+          ],
+          "counted": true
+        }
+      ],
+      "set_down": {
+        "offset_mm": 0.6983,
+        "across_mm": -0.1059,
+        "along_mm": -0.6902,
+        "yaw_deg": 0.002,
+        "height_mm": -0.0001
+      }
+    }
+  ],
+  "rail_gate": {
+    "across_mm": 0.928,
+    "along_mm": 2.606,
+    "round_deg": 0.8576,
+    "yaw_deg": 0.8251
+  },
+  "rails": [
+    {
+      "rail": 0,
+      "step": {
+        "number": 4,
+        "what": "set rail 0",
+        "arm": "module_arm",
+        "start_s": 14.22696,
+        "end_s": 20.778608,
+        "planned_s": 6.551648,
+        "max_joint_error_mrad": 0.0556,
+        "max_frame_error_mm": 0.1815,
+        "max_frame_error_deg": 0.0091,
+        "least_clearance_m": 0.079779,
+        "least_clearance_pair": "module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision",
+        "least_clearance_t": 16.806667,
+        "plan_least_clearance_m": 0.079779,
+        "torque_ratio": [
+          0.9693,
+          0.8305,
+          0.766,
+          0.0761,
+          0.6443,
+          0.3063,
+          0.3836
+        ],
+        "spans": [
+          [
+            14.22696,
+            20.778608
+          ]
+        ],
+        "counted": true
+      },
+      "torque_ratio": [
+        0.9693,
+        0.8305,
+        0.766,
+        0.0761,
+        0.6443,
+        0.3063,
+        0.3836
+      ],
+      "pose": {
+        "across_mm": 0.089,
+        "along_mm": -0.0275,
+        "round_deg": 0.0136,
+        "yaw_deg": 0.0094,
+        "height_mm": -0.0006
+      }
+    },
+    {
+      "rail": 1,
+      "step": {
+        "number": 6,
+        "what": "set rail 1",
+        "arm": "module_arm",
+        "start_s": 26.483204,
+        "end_s": 33.032478,
+        "planned_s": 6.549274,
+        "max_joint_error_mrad": 0.0511,
+        "max_frame_error_mm": 0.1937,
+        "max_frame_error_deg": 0.0093,
+        "least_clearance_m": 0.0639,
+        "least_clearance_pair": "module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision",
+        "least_clearance_t": 27.468608,
+        "plan_least_clearance_m": 0.0639,
+        "torque_ratio": [
+          0.9539,
+          0.8305,
+          0.7661,
+          0.0739,
+          0.6443,
+          0.2968,
+          0.7227
+        ],
+        "spans": [
+          [
+            26.483204,
+            33.032478
+          ]
+        ],
+        "counted": true
+      },
+      "torque_ratio": [
+        0.9539,
+        0.8305,
+        0.7661,
+        0.0739,
+        0.6443,
+        0.2968,
+        0.7227
+      ],
+      "pose": {
+        "across_mm": 0.0891,
+        "along_mm": -0.0276,
+        "round_deg": 0.0142,
+        "yaw_deg": 0.0094,
+        "height_mm": -0.0006
+      }
+    },
+    {
+      "rail": 2,
+      "step": {
+        "number": 8,
+        "what": "set rail 2",
+        "arm": "module_arm",
+        "start_s": 44.241711,
+        "end_s": 51.123909,
+        "planned_s": 6.882198,
+        "max_joint_error_mrad": 0.0419,
+        "max_frame_error_mm": 0.2003,
+        "max_frame_error_deg": 0.0091,
+        "least_clearance_m": 0.0639,
+        "least_clearance_pair": "module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision",
+        "least_clearance_t": 45.042478,
+        "plan_least_clearance_m": 0.0639,
+        "torque_ratio": [
+          0.6249,
+          0.8305,
+          0.766,
+          0.0511,
+          0.6443,
+          0.1931,
+          0.7788
+        ],
+        "spans": [
+          [
+            44.241711,
+            51.123909
+          ]
+        ],
+        "counted": true
+      },
+      "torque_ratio": [
+        0.6249,
+        0.8305,
+        0.766,
+        0.0511,
+        0.6443,
+        0.1931,
+        0.7788
+      ],
+      "pose": {
+        "across_mm": 0.0891,
+        "along_mm": -0.0275,
+        "round_deg": 0.0139,
+        "yaw_deg": 0.0094,
+        "height_mm": -0.0006
+      }
+    },
+    {
+      "rail": 3,
+      "step": {
+        "number": 10,
+        "what": "set rail 3",
+        "arm": "module_arm",
+        "start_s": 57.153645,
+        "end_s": 64.572851,
+        "planned_s": 7.419206,
+        "max_joint_error_mrad": 0.0419,
+        "max_frame_error_mm": 0.2002,
+        "max_frame_error_deg": 0.0087,
+        "least_clearance_m": 0.0639,
+        "least_clearance_pair": "module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision",
+        "least_clearance_t": 57.953909,
+        "plan_least_clearance_m": 0.0639,
+        "torque_ratio": [
+          0.4637,
+          0.8305,
+          0.766,
+          0.0399,
+          0.6443,
+          0.1439,
+          0.7083
+        ],
+        "spans": [
+          [
+            57.153645,
+            64.572851
+          ]
+        ],
+        "counted": true
+      },
+      "torque_ratio": [
+        0.4637,
+        0.8305,
+        0.766,
+        0.0399,
+        0.6443,
+        0.1439,
+        0.7083
+      ],
+      "pose": {
+        "across_mm": 0.089,
+        "along_mm": -0.0275,
+        "round_deg": 0.1352,
+        "yaw_deg": 0.0094,
+        "height_mm": -0.0004
+      }
+    },
+    {
+      "rail": 4,
+      "step": {
+        "number": 12,
+        "what": "set rail 4",
+        "arm": "module_arm",
+        "start_s": 71.139584,
+        "end_s": 79.317471,
+        "planned_s": 8.177887,
+        "max_joint_error_mrad": 0.0419,
+        "max_frame_error_mm": 0.198,
+        "max_frame_error_deg": 0.0103,
+        "least_clearance_m": 0.0639,
+        "least_clearance_pair": "module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision",
+        "least_clearance_t": 71.932851,
+        "plan_least_clearance_m": 0.0639,
+        "torque_ratio": [
+          0.3386,
+          0.8305,
+          0.7659,
+          0.0277,
+          0.6443,
+          0.1083,
+          0.6283
+        ],
+        "spans": [
+          [
+            71.139584,
+            79.317471
+          ]
+        ],
+        "counted": true
+      },
+      "torque_ratio": [
+        0.3386,
+        0.8305,
+        0.7659,
+        0.0277,
+        0.6443,
+        0.1083,
+        0.6283
+      ],
+      "pose": {
+        "across_mm": 0.089,
+        "along_mm": -0.0274,
+        "round_deg": 0.0275,
+        "yaw_deg": 0.0094,
+        "height_mm": -0.0006
+      }
+    },
+    {
+      "rail": 5,
+      "step": {
+        "number": 71,
+        "what": "set rail 5",
+        "arm": "module_arm",
+        "start_s": 153.486169,
+        "end_s": 160.368367,
+        "planned_s": 6.882198,
+        "max_joint_error_mrad": 0.0419,
+        "max_frame_error_mm": 0.1793,
+        "max_frame_error_deg": 0.009,
+        "least_clearance_m": 0.0639,
+        "least_clearance_pair": "module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision",
+        "least_clearance_t": 154.285876,
+        "plan_least_clearance_m": 0.0639,
+        "torque_ratio": [
+          0.6249,
+          0.8304,
+          0.766,
+          0.0511,
+          0.6443,
+          0.1931,
+          0.7788
+        ],
+        "spans": [
+          [
+            153.486169,
+            160.368367
+          ]
+        ],
+        "counted": true
+      },
+      "torque_ratio": [
+        0.6249,
+        0.8304,
+        0.766,
+        0.0511,
+        0.6443,
+        0.1931,
+        0.7788
+      ],
+      "pose": {
+        "across_mm": 0.0891,
+        "along_mm": -0.0274,
+        "round_deg": 0.1706,
+        "yaw_deg": 0.0094,
+        "height_mm": -0.0002
+      }
+    },
+    {
+      "rail": 6,
+      "step": {
+        "number": 73,
+        "what": "set rail 6",
+        "arm": "module_arm",
+        "start_s": 166.898103,
+        "end_s": 174.31731,
+        "planned_s": 7.419207,
+        "max_joint_error_mrad": 0.0419,
+        "max_frame_error_mm": 0.2002,
+        "max_frame_error_deg": 0.0087,
+        "least_clearance_m": 0.0639,
+        "least_clearance_pair": "module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision",
+        "least_clearance_t": 167.698367,
+        "plan_least_clearance_m": 0.0639,
+        "torque_ratio": [
+          0.4637,
+          0.8305,
+          0.766,
+          0.0399,
+          0.6443,
+          0.1439,
+          0.7083
+        ],
+        "spans": [
+          [
+            166.898103,
+            174.31731
+          ]
+        ],
+        "counted": true
+      },
+      "torque_ratio": [
+        0.4637,
+        0.8305,
+        0.766,
+        0.0399,
+        0.6443,
+        0.1439,
+        0.7083
+      ],
+      "pose": {
+        "across_mm": 0.0891,
+        "along_mm": -0.0275,
+        "round_deg": 0.0156,
+        "yaw_deg": 0.0094,
+        "height_mm": -0.0006
+      }
+    },
+    {
+      "rail": 7,
+      "step": {
+        "number": 75,
+        "what": "set rail 7",
+        "arm": "module_arm",
+        "start_s": 180.884042,
+        "end_s": 189.061929,
+        "planned_s": 8.177887,
+        "max_joint_error_mrad": 0.0419,
+        "max_frame_error_mm": 0.198,
+        "max_frame_error_deg": 0.0102,
+        "least_clearance_m": 0.0639,
+        "least_clearance_pair": "module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision",
+        "least_clearance_t": 181.67731,
+        "plan_least_clearance_m": 0.0639,
+        "torque_ratio": [
+          0.3386,
+          0.8304,
+          0.7659,
+          0.0277,
+          0.6443,
+          0.1083,
+          0.6283
+        ],
+        "spans": [
+          [
+            180.884042,
+            189.061929
+          ]
+        ],
+        "counted": true
+      },
+      "torque_ratio": [
+        0.3386,
+        0.8304,
+        0.7659,
+        0.0277,
+        0.6443,
+        0.1083,
+        0.6283
+      ],
+      "pose": {
+        "across_mm": 0.0891,
+        "along_mm": -0.0274,
+        "round_deg": 0.0136,
+        "yaw_deg": 0.0094,
+        "height_mm": -0.0006
+      }
+    },
+    {
+      "rail": 8,
+      "step": {
+        "number": 129,
+        "what": "set rail 8",
+        "arm": "module_arm",
+        "start_s": 270.68073,
+        "end_s": 278.099936,
+        "planned_s": 7.419206,
+        "max_joint_error_mrad": 0.0419,
+        "max_frame_error_mm": 0.1791,
+        "max_frame_error_deg": 0.0087,
+        "least_clearance_m": 0.0639,
+        "least_clearance_pair": "module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision",
+        "least_clearance_t": 271.480437,
+        "plan_least_clearance_m": 0.0639,
+        "torque_ratio": [
+          0.4637,
+          0.8304,
+          0.7659,
+          0.0399,
+          0.6443,
+          0.1439,
+          0.7083
+        ],
+        "spans": [
+          [
+            270.68073,
+            278.099936
+          ]
+        ],
+        "counted": true
+      },
+      "torque_ratio": [
+        0.4637,
+        0.8304,
+        0.7659,
+        0.0399,
+        0.6443,
+        0.1439,
+        0.7083
+      ],
+      "pose": {
+        "across_mm": 0.089,
+        "along_mm": -0.0274,
+        "round_deg": 0.0141,
+        "yaw_deg": 0.0094,
+        "height_mm": -0.0006
+      }
+    },
+    {
+      "rail": 9,
+      "step": {
+        "number": 131,
+        "what": "set rail 9",
+        "arm": "module_arm",
+        "start_s": 284.666669,
+        "end_s": 292.673787,
+        "planned_s": 8.007118,
+        "max_joint_error_mrad": 0.0419,
+        "max_frame_error_mm": 0.198,
+        "max_frame_error_deg": 0.0035,
+        "least_clearance_m": 0.0639,
+        "least_clearance_pair": "module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision",
+        "least_clearance_t": 285.459936,
+        "plan_least_clearance_m": 0.0639,
+        "torque_ratio": [
+          0.3533,
+          0.8199,
+          0.7651,
+          0.0293,
+          0.6357,
+          0.1108,
+          0.6393
+        ],
+        "spans": [
+          [
+            284.666669,
+            292.673787
+          ]
+        ],
+        "counted": true
+      },
+      "torque_ratio": [
+        0.3533,
+        0.8199,
+        0.7651,
+        0.0293,
+        0.6357,
+        0.1108,
+        0.6393
+      ],
+      "pose": {
+        "across_mm": 0.0001,
+        "along_mm": 0.0,
+        "round_deg": 0.0002,
+        "yaw_deg": 0.0,
+        "height_mm": -0.0005
+      }
+    }
+  ],
+  "arm_steps": [
+    {
+      "number": 3,
+      "what": "take rail 0",
+      "arm": "module_arm",
+      "start_s": 8.416667,
+      "end_s": 14.22696,
+      "planned_s": 5.810293,
+      "max_joint_error_mrad": 0.0412,
+      "max_frame_error_mm": 0.1998,
+      "max_frame_error_deg": 0.0006,
+      "least_clearance_m": 0.0639,
+      "least_clearance_pair": "module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision",
+      "least_clearance_t": 10.226667,
+      "plan_least_clearance_m": 0.0639,
+      "torque_ratio": [
+        0.0393,
+        0.9452,
+        0.3117,
+        0.0033,
+        0.6967,
+        0.003,
+        0.58
+      ],
+      "spans": [
+        [
+          8.416667,
+          14.22696
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 5,
+      "what": "take rail 1",
+      "arm": "module_arm",
+      "start_s": 20.778608,
+      "end_s": 26.483204,
+      "planned_s": 5.7045959999999996,
+      "max_joint_error_mrad": 0.056,
+      "max_frame_error_mm": 0.1966,
+      "max_frame_error_deg": 0.0017,
+      "least_clearance_m": 0.079779,
+      "least_clearance_pair": "module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision",
+      "least_clearance_t": 20.788608,
+      "plan_least_clearance_m": 0.079779,
+      "torque_ratio": [
+        0.9709,
+        0.9438,
+        0.3559,
+        0.0679,
+        0.6973,
+        0.2695,
+        0.3804
+      ],
+      "spans": [
+        [
+          20.778608,
+          26.483204
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 7,
+      "what": "take rail 2",
+      "arm": "module_arm",
+      "start_s": 38.532478,
+      "end_s": 44.241711,
+      "planned_s": 5.709233,
+      "max_joint_error_mrad": 0.0475,
+      "max_frame_error_mm": 0.1935,
+      "max_frame_error_deg": 0.0014,
+      "least_clearance_m": 0.062037,
+      "least_clearance_pair": "module_arm_carriage to pin_arm_c_arm_link_5_collision",
+      "least_clearance_t": 40.252478,
+      "plan_least_clearance_m": 0.062037,
+      "torque_ratio": [
+        0.9415,
+        0.9439,
+        0.3154,
+        0.066,
+        0.6969,
+        0.2682,
+        0.7689
+      ],
+      "spans": [
+        [
+          38.532478,
+          44.241711
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 9,
+      "what": "take rail 3",
+      "arm": "module_arm",
+      "start_s": 51.123909,
+      "end_s": 57.153645,
+      "planned_s": 6.029736,
+      "max_joint_error_mrad": 0.0412,
+      "max_frame_error_mm": 0.1931,
+      "max_frame_error_deg": 0.0007,
+      "least_clearance_m": 0.0639,
+      "least_clearance_pair": "module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision",
+      "least_clearance_t": 53.143909,
+      "plan_least_clearance_m": 0.0639,
+      "torque_ratio": [
+        0.5573,
+        0.9441,
+        0.3118,
+        0.0435,
+        0.6969,
+        0.1932,
+        0.7868
+      ],
+      "spans": [
+        [
+          51.123909,
+          57.153645
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 11,
+      "what": "take rail 4",
+      "arm": "module_arm",
+      "start_s": 64.572851,
+      "end_s": 71.139584,
+      "planned_s": 6.566733,
+      "max_joint_error_mrad": 0.0412,
+      "max_frame_error_mm": 0.1951,
+      "max_frame_error_deg": 0.0006,
+      "least_clearance_m": 0.0639,
+      "least_clearance_pair": "module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision",
+      "least_clearance_t": 67.132851,
+      "plan_least_clearance_m": 0.0639,
+      "torque_ratio": [
+        0.3504,
+        0.9439,
+        0.3118,
+        0.0341,
+        0.6969,
+        0.1439,
+        0.7113
+      ],
+      "spans": [
+        [
+          64.572851,
+          71.139584
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 13,
+      "what": "bolt rail 0",
+      "arm": "bolt_arm",
+      "start_s": 20.468819,
+      "end_s": 31.433172,
+      "planned_s": 10.964353,
+      "max_joint_error_mrad": 0.0467,
+      "max_frame_error_mm": 0.0231,
+      "max_frame_error_deg": 0.0002,
+      "least_clearance_m": 0.054657,
+      "least_clearance_pair": "bolt_arm_arm_link_1_collision to pin_arm_c_arm_link_3_collision",
+      "least_clearance_t": 23.878819,
+      "plan_least_clearance_m": 0.054658,
+      "torque_ratio": [
+        0.0417,
+        0.8755,
+        0.7366,
+        0.0221,
+        0.1581,
+        0.0044,
+        0.0736
+      ],
+      "spans": [
+        [
+          20.468819,
+          25.107086
+        ],
+        [
+          31.107086,
+          31.433172
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 14,
+      "what": "bolt rail 1",
+      "arm": "bolt_arm",
+      "start_s": 32.722689,
+      "end_s": 41.237476,
+      "planned_s": 8.514787,
+      "max_joint_error_mrad": 0.0478,
+      "max_frame_error_mm": 0.0222,
+      "max_frame_error_deg": 0.0001,
+      "least_clearance_m": 0.054831,
+      "least_clearance_pair": "bolt_arm_arm_link_1_collision to pin_arm_c_arm_link_3_collision",
+      "least_clearance_t": 33.288819,
+      "plan_least_clearance_m": 0.05483,
+      "torque_ratio": [
+        0.0526,
+        0.8755,
+        0.7371,
+        0.0229,
+        0.1581,
+        0.0001,
+        0.0727
+      ],
+      "spans": [
+        [
+          32.722689,
+          34.911389
+        ],
+        [
+          40.911389,
+          41.237476
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 15,
+      "what": "bolt rail 2",
+      "arm": "bolt_arm",
+      "start_s": 50.81412,
+      "end_s": 59.328907,
+      "planned_s": 8.514787,
+      "max_joint_error_mrad": 0.0476,
+      "max_frame_error_mm": 0.0231,
+      "max_frame_error_deg": 0.0001,
+      "least_clearance_m": 0.070625,
+      "least_clearance_pair": "bolt_arm_tool_nutrunner_socket to bay_rail_2_strap_pos",
+      "least_clearance_t": 52.37412,
+      "plan_least_clearance_m": 0.070625,
+      "torque_ratio": [
+        0.0526,
+        0.8755,
+        0.7368,
+        0.0229,
+        0.1581,
+        0.0001,
+        0.0727
+      ],
+      "spans": [
+        [
+          50.81412,
+          53.002821
+        ],
+        [
+          59.002821,
+          59.328907
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 16,
+      "what": "bolt rail 3",
+      "arm": "bolt_arm",
+      "start_s": 64.263063,
+      "end_s": 73.444502,
+      "planned_s": 9.181439,
+      "max_joint_error_mrad": 0.0474,
+      "max_frame_error_mm": 0.0234,
+      "max_frame_error_deg": 0.0005,
+      "least_clearance_m": 0.055322,
+      "least_clearance_pair": "bolt_arm_tool_nutrunner_socket to holder_rover_saddle_3",
+      "least_clearance_t": 65.123063,
+      "plan_least_clearance_m": 0.055322,
+      "torque_ratio": [
+        0.0732,
+        0.8755,
+        0.737,
+        0.0296,
+        0.1581,
+        0.0076,
+        0.0733
+      ],
+      "spans": [
+        [
+          64.263063,
+          67.118416
+        ],
+        [
+          73.118416,
+          73.444502
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 17,
+      "what": "bolt rail 4",
+      "arm": "bolt_arm",
+      "start_s": 79.007682,
+      "end_s": 87.522469,
+      "planned_s": 8.514787,
+      "max_joint_error_mrad": 0.0468,
+      "max_frame_error_mm": 0.0231,
+      "max_frame_error_deg": 0.0001,
+      "least_clearance_m": 0.070625,
+      "least_clearance_pair": "bolt_arm_tool_nutrunner_socket to bay_rail_4_strap_pos",
+      "least_clearance_t": 80.567682,
+      "plan_least_clearance_m": 0.070625,
+      "torque_ratio": [
+        0.0526,
+        0.8755,
+        0.7368,
+        0.0229,
+        0.1581,
+        0.0003,
+        0.0727
+      ],
+      "spans": [
+        [
+          79.007682,
+          81.196382
+        ],
+        [
+          87.196382,
+          87.522469
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 20,
+      "what": "take a pin magazine",
+      "arm": "pin_arm_a",
+      "start_s": 8.416667,
+      "end_s": 14.747541,
+      "planned_s": 6.330874,
+      "max_joint_error_mrad": 0.0437,
+      "max_frame_error_mm": 0.0349,
+      "max_frame_error_deg": 0.0032,
+      "least_clearance_m": 0.050983,
+      "least_clearance_pair": "pin_arm_a_tool_pin_tool_nose to item_pin_lane_nest_0",
+      "least_clearance_t": 10.336667,
+      "plan_least_clearance_m": 0.051,
+      "torque_ratio": [
+        0.1965,
+        0.9381,
+        0.2821,
+        0.0481,
+        0.2329,
+        0.1197,
+        0.1306
+      ],
+      "spans": [
+        [
+          8.416667,
+          14.747541
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 21,
+      "what": "locate 0/0",
+      "arm": "pin_arm_a",
+      "start_s": 14.747541,
+      "end_s": 56.141202,
+      "planned_s": 41.393661,
+      "max_joint_error_mrad": 0.1069,
+      "max_frame_error_mm": 0.3098,
+      "max_frame_error_deg": 0.0053,
+      "least_clearance_m": 0.053053,
+      "least_clearance_pair": "pin_arm_a_tool_pin_tool_nose to bay_rail_0_web_a_neg",
+      "least_clearance_t": 52.216667,
+      "plan_least_clearance_m": 0.053052,
+      "torque_ratio": [
+        0.4153,
+        0.9319,
+        0.3329,
+        0.4262,
+        0.2416,
+        0.1196,
+        0.1661
+      ],
+      "spans": [
+        [
+          14.747541,
+          53.141202
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 22,
+      "what": "pin 0/0",
+      "arm": "pin_arm_a",
+      "start_s": 56.141202,
+      "end_s": 58.518264,
+      "planned_s": 2.377062,
+      "max_joint_error_mrad": 0.0239,
+      "max_frame_error_mm": 0.0234,
+      "max_frame_error_deg": 0.0002,
+      "least_clearance_m": 0.056001,
+      "least_clearance_pair": "pin_arm_a_tool_pin_tool_body to bay_rail_0_web_b_neg (in a working zone, with its relief)",
+      "least_clearance_t": 56.146667,
+      "plan_least_clearance_m": 0.056001,
+      "torque_ratio": [
+        0.0033,
+        0.94,
+        0.2146,
+        0.0119,
+        0.0916,
+        0.0043,
+        0.0141
+      ],
+      "spans": [
+        [
+          58.141202,
+          58.518264
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 23,
+      "what": "locate 0/2",
+      "arm": "pin_arm_a",
+      "start_s": 58.518264,
+      "end_s": 63.637969,
+      "planned_s": 5.119705,
+      "max_joint_error_mrad": 0.1003,
+      "max_frame_error_mm": 0.0986,
+      "max_frame_error_deg": 0.0092,
+      "least_clearance_m": 0.053352,
+      "least_clearance_pair": "pin_arm_a_tool_pin_tool_nose to bay_rail_0_strap_ears",
+      "least_clearance_t": 58.986667,
+      "plan_least_clearance_m": 0.053352,
+      "torque_ratio": [
+        0.9577,
+        0.9081,
+        0.9193,
+        0.4686,
+        0.3341,
+        0.1779,
+        0.2537
+      ],
+      "spans": [
+        [
+          58.518264,
+          60.637969
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 24,
+      "what": "pin 0/2",
+      "arm": "pin_arm_a",
+      "start_s": 63.637969,
+      "end_s": 66.004365,
+      "planned_s": 2.366396,
+      "max_joint_error_mrad": 0.0274,
+      "max_frame_error_mm": 0.024,
+      "max_frame_error_deg": 0.0002,
+      "least_clearance_m": 0.056,
+      "least_clearance_pair": "pin_arm_a_tool_pin_tool_body to bay_rail_1_foot_a_neg (in a working zone, with its relief)",
+      "least_clearance_t": 63.646667,
+      "plan_least_clearance_m": 0.056,
+      "torque_ratio": [
+        0.0078,
+        0.9488,
+        0.1678,
+        0.0001,
+        0.111,
+        0.0023,
+        0.0163
+      ],
+      "spans": [
+        [
+          65.637969,
+          66.004365
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 25,
+      "what": "locate 0/3",
+      "arm": "pin_arm_a",
+      "start_s": 66.004365,
+      "end_s": 70.693432,
+      "planned_s": 4.689067,
+      "max_joint_error_mrad": 0.0607,
+      "max_frame_error_mm": 0.0705,
+      "max_frame_error_deg": 0.0058,
+      "least_clearance_m": 0.053395,
+      "least_clearance_pair": "pin_arm_a_tool_pin_tool_nose to bay_tube",
+      "least_clearance_t": 66.276667,
+      "plan_least_clearance_m": 0.053386,
+      "torque_ratio": [
+        0.6536,
+        0.9281,
+        0.5474,
+        0.0294,
+        0.1692,
+        0.1475,
+        0.2096
+      ],
+      "spans": [
+        [
+          66.004365,
+          67.693432
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 26,
+      "what": "pin 0/3",
+      "arm": "pin_arm_a",
+      "start_s": 70.693432,
+      "end_s": 73.089022,
+      "planned_s": 2.39559,
+      "max_joint_error_mrad": 0.0205,
+      "max_frame_error_mm": 0.023,
+      "max_frame_error_deg": 0.0001,
+      "least_clearance_m": 0.056,
+      "least_clearance_pair": "pin_arm_a_tool_pin_tool_body to bay_rail_1_foot_a_pos (in a working zone, with its relief)",
+      "least_clearance_t": 70.696667,
+      "plan_least_clearance_m": 0.056,
+      "torque_ratio": [
+        0.0033,
+        0.9426,
+        0.2676,
+        0.0004,
+        0.0698,
+        0.0,
+        0.0031
+      ],
+      "spans": [
+        [
+          72.693432,
+          73.089022
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 27,
+      "what": "locate 0/1",
+      "arm": "pin_arm_a",
+      "start_s": 73.089022,
+      "end_s": 77.621796,
+      "planned_s": 4.532774,
+      "max_joint_error_mrad": 0.0236,
+      "max_frame_error_mm": 0.0525,
+      "max_frame_error_deg": 0.0013,
+      "least_clearance_m": 0.055982,
+      "least_clearance_pair": "pin_arm_a_tool_pin_tool_body to bay_rail_0_web_b_pos (in a working zone, with its relief)",
+      "least_clearance_t": 74.626667,
+      "plan_least_clearance_m": 0.056,
+      "torque_ratio": [
+        0.5311,
+        0.9237,
+        0.294,
+        0.0679,
+        0.0602,
+        0.0004,
+        0.1968
+      ],
+      "spans": [
+        [
+          73.089022,
+          74.621796
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 28,
+      "what": "pin 0/1",
+      "arm": "pin_arm_a",
+      "start_s": 77.621796,
+      "end_s": 79.621796,
+      "planned_s": 2.0,
+      "max_joint_error_mrad": 0.0,
+      "max_frame_error_mm": 0.0,
+      "max_frame_error_deg": 0.0,
+      "least_clearance_m": 0.056,
+      "least_clearance_pair": "pin_arm_a_tool_pin_tool_body to bay_rail_0_web_b_pos (in a working zone, with its relief)",
+      "least_clearance_t": 77.626667,
+      "plan_least_clearance_m": 0.056,
+      "torque_ratio": [
+        0.0,
+        0.4976,
+        0.2202,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "spans": [],
+      "counted": true
+    },
+    {
+      "number": 29,
+      "what": "swage 0/1",
+      "arm": "pin_arm_a",
+      "start_s": 79.621796,
+      "end_s": 83.034575,
+      "planned_s": 3.412779,
+      "max_joint_error_mrad": 0.0192,
+      "max_frame_error_mm": 0.0217,
+      "max_frame_error_deg": 0.0001,
+      "least_clearance_m": 0.056,
+      "least_clearance_pair": "pin_arm_a_tool_pin_tool_body to bay_rail_0_web_b_pos (in a working zone, with its relief)",
+      "least_clearance_t": 79.626667,
+      "plan_least_clearance_m": 0.056,
+      "torque_ratio": [
+        0.0001,
+        0.9245,
+        0.2771,
+        0.0,
+        0.0606,
+        0.0,
+        0.0039
+      ],
+      "spans": [
+        [
+          82.621796,
+          83.034575
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 30,
+      "what": "swage 0/3",
+      "arm": "pin_arm_a",
+      "start_s": 86.034575,
+      "end_s": 90.951647,
+      "planned_s": 4.917072,
+      "max_joint_error_mrad": 0.0235,
+      "max_frame_error_mm": 0.0524,
+      "max_frame_error_deg": 0.0013,
+      "least_clearance_m": 0.055984,
+      "least_clearance_pair": "pin_arm_a_tool_pin_tool_body to bay_rail_1_foot_a_pos (in a working zone, with its relief)",
+      "least_clearance_t": 87.564575,
+      "plan_least_clearance_m": 0.056,
+      "torque_ratio": [
+        0.5169,
+        0.9433,
+        0.3051,
+        0.068,
+        0.07,
+        0.0034,
+        0.1974
+      ],
+      "spans": [
+        [
+          86.034575,
+          87.556057
+        ],
+        [
+          90.556057,
+          90.951647
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 31,
+      "what": "swage 0/2",
+      "arm": "pin_arm_a",
+      "start_s": 90.951647,
+      "end_s": 95.959777,
+      "planned_s": 5.00813,
+      "max_joint_error_mrad": 0.0419,
+      "max_frame_error_mm": 0.0618,
+      "max_frame_error_deg": 0.002,
+      "least_clearance_m": 0.053232,
+      "least_clearance_pair": "pin_arm_a_tool_pin_tool_nose to bay_tube",
+      "least_clearance_t": 91.334575,
+      "plan_least_clearance_m": 0.053232,
+      "torque_ratio": [
+        0.7048,
+        0.9488,
+        0.5016,
+        0.1285,
+        0.111,
+        0.1074,
+        0.1625
+      ],
+      "spans": [
+        [
+          90.951647,
+          92.59338
+        ],
+        [
+          95.59338,
+          95.959777
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 32,
+      "what": "swage 0/0",
+      "arm": "pin_arm_a",
+      "start_s": 95.959777,
+      "end_s": 101.893004,
+      "planned_s": 5.933227,
+      "max_joint_error_mrad": 0.0624,
+      "max_frame_error_mm": 0.086,
+      "max_frame_error_deg": 0.0042,
+      "least_clearance_m": 0.05322,
+      "least_clearance_pair": "pin_arm_a_tool_pin_tool_body to bay_tube",
+      "least_clearance_t": 97.164575,
+      "plan_least_clearance_m": 0.053224,
+      "torque_ratio": [
+        0.9478,
+        0.939,
+        0.3238,
+        0.2833,
+        0.1173,
+        0.1331,
+        0.1883
+      ],
+      "spans": [
+        [
+          95.959777,
+          98.515942
+        ],
+        [
+          101.515942,
+          101.893004
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 35,
+      "what": "take a pin magazine",
+      "arm": "pin_arm_b",
+      "start_s": 8.416667,
+      "end_s": 15.490378,
+      "planned_s": 7.073711,
+      "max_joint_error_mrad": 0.1278,
+      "max_frame_error_mm": 0.0761,
+      "max_frame_error_deg": 0.0067,
+      "least_clearance_m": 0.050014,
+      "least_clearance_pair": "pin_arm_b_tool_pin_tool_nose to item_pin_lane_nest_1",
+      "least_clearance_t": 11.076667,
+      "plan_least_clearance_m": 0.050034,
+      "torque_ratio": [
+        0.9644,
+        0.9423,
+        0.291,
+        0.2778,
+        0.255,
+        0.0653,
+        0.1312
+      ],
+      "spans": [
+        [
+          8.416667,
+          15.490378
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 36,
+      "what": "locate 2/0",
+      "arm": "pin_arm_b",
+      "start_s": 15.490378,
+      "end_s": 78.112103,
+      "planned_s": 62.621725,
+      "max_joint_error_mrad": 0.1305,
+      "max_frame_error_mm": 0.2026,
+      "max_frame_error_deg": 0.0089,
+      "least_clearance_m": 0.055986,
+      "least_clearance_pair": "pin_arm_b_tool_pin_tool_body to bay_rail_2_web_b_neg (in a working zone, with its relief)",
+      "least_clearance_t": 75.116667,
+      "plan_least_clearance_m": 0.056001,
+      "torque_ratio": [
+        0.981,
+        0.9268,
+        0.5224,
+        0.3709,
+        0.2704,
+        0.2502,
+        0.1504
+      ],
+      "spans": [
+        [
+          15.490378,
+          75.112103
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 37,
+      "what": "pin 2/0",
+      "arm": "pin_arm_b",
+      "start_s": 78.112103,
+      "end_s": 80.556301,
+      "planned_s": 2.444198,
+      "max_joint_error_mrad": 0.0176,
+      "max_frame_error_mm": 0.0232,
+      "max_frame_error_deg": 0.0001,
+      "least_clearance_m": 0.056001,
+      "least_clearance_pair": "pin_arm_b_tool_pin_tool_body to bay_rail_2_foot_b_neg (in a working zone, with its relief)",
+      "least_clearance_t": 78.116667,
+      "plan_least_clearance_m": 0.056001,
+      "torque_ratio": [
+        0.0039,
+        0.9247,
+        0.2964,
+        0.0002,
+        0.0451,
+        0.0005,
+        0.0057
+      ],
+      "spans": [
+        [
+          80.112103,
+          80.556301
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 38,
+      "what": "locate 2/2",
+      "arm": "pin_arm_b",
+      "start_s": 80.556301,
+      "end_s": 85.780366,
+      "planned_s": 5.224065,
+      "max_joint_error_mrad": 0.0188,
+      "max_frame_error_mm": 0.0222,
+      "max_frame_error_deg": 0.0014,
+      "least_clearance_m": 0.054122,
+      "least_clearance_pair": "pin_arm_b_arm_link_5_collision to holder_rover_mast_3",
+      "least_clearance_t": 81.266667,
+      "plan_least_clearance_m": 0.054122,
+      "torque_ratio": [
+        0.1583,
+        0.9245,
+        0.3086,
+        0.1081,
+        0.0775,
+        0.0196,
+        0.1416
+      ],
+      "spans": [
+        [
+          80.556301,
+          82.780366
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 39,
+      "what": "pin 2/2",
+      "arm": "pin_arm_b",
+      "start_s": 85.780366,
+      "end_s": 88.198635,
+      "planned_s": 2.418269,
+      "max_joint_error_mrad": 0.0184,
+      "max_frame_error_mm": 0.0219,
+      "max_frame_error_deg": 0.0001,
+      "least_clearance_m": 0.056003,
+      "least_clearance_pair": "pin_arm_b_tool_pin_tool_body to bay_rail_3_foot_a_neg (in a working zone, with its relief)",
+      "least_clearance_t": 85.786667,
+      "plan_least_clearance_m": 0.056003,
+      "torque_ratio": [
+        0.0001,
+        0.9257,
+        0.2881,
+        0.0,
+        0.0577,
+        0.0,
+        0.0083
+      ],
+      "spans": [
+        [
+          87.780366,
+          88.198635
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 40,
+      "what": "locate 2/3",
+      "arm": "pin_arm_b",
+      "start_s": 88.198635,
+      "end_s": 93.552404,
+      "planned_s": 5.353769,
+      "max_joint_error_mrad": 0.0216,
+      "max_frame_error_mm": 0.04,
+      "max_frame_error_deg": 0.0021,
+      "least_clearance_m": 0.053279,
+      "least_clearance_pair": "pin_arm_b_tool_pin_tool_nose to bay_tube",
+      "least_clearance_t": 88.956667,
+      "plan_least_clearance_m": 0.053278,
+      "torque_ratio": [
+        0.1121,
+        0.9184,
+        0.5718,
+        0.0118,
+        0.1351,
+        0.0326,
+        0.1291
+      ],
+      "spans": [
+        [
+          88.198635,
+          90.552404
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 41,
+      "what": "pin 2/3",
+      "arm": "pin_arm_b",
+      "start_s": 93.552404,
+      "end_s": 95.957114,
+      "planned_s": 2.40471,
+      "max_joint_error_mrad": 0.0194,
+      "max_frame_error_mm": 0.0224,
+      "max_frame_error_deg": 0.0001,
+      "least_clearance_m": 0.056006,
+      "least_clearance_pair": "pin_arm_b_tool_pin_tool_body to bay_rail_3_foot_a_pos (in a working zone, with its relief)",
+      "least_clearance_t": 93.556667,
+      "plan_least_clearance_m": 0.056006,
+      "torque_ratio": [
+        0.0001,
+        0.9325,
+        0.2797,
+        0.0,
+        0.0653,
+        0.0001,
+        0.0039
+      ],
+      "spans": [
+        [
+          95.552404,
+          95.957114
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 42,
+      "what": "locate 2/1",
+      "arm": "pin_arm_b",
+      "start_s": 95.957114,
+      "end_s": 103.475247,
+      "planned_s": 7.518133,
+      "max_joint_error_mrad": 0.0538,
+      "max_frame_error_mm": 0.0995,
+      "max_frame_error_deg": 0.0044,
+      "least_clearance_m": 0.053925,
+      "least_clearance_pair": "pin_arm_b_tool_pin_tool_nose to bay_module_1_flange_long_b (in a working zone, with its relief)",
+      "least_clearance_t": 100.476667,
+      "plan_least_clearance_m": 0.053929,
+      "torque_ratio": [
+        0.9308,
+        0.9258,
+        0.6695,
+        0.2196,
+        0.2437,
+        0.1988,
+        0.1349
+      ],
+      "spans": [
+        [
+          95.957114,
+          100.475247
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 43,
+      "what": "pin 2/1",
+      "arm": "pin_arm_b",
+      "start_s": 103.475247,
+      "end_s": 105.475247,
+      "planned_s": 2.0,
+      "max_joint_error_mrad": 0.0,
+      "max_frame_error_mm": 0.0,
+      "max_frame_error_deg": 0.0,
+      "least_clearance_m": 0.053929,
+      "least_clearance_pair": "pin_arm_b_tool_pin_tool_nose to bay_module_1_flange_long_b (in a working zone, with its relief)",
+      "least_clearance_t": 103.476667,
+      "plan_least_clearance_m": 0.053929,
+      "torque_ratio": [
+        0.0,
+        0.5219,
+        0.2497,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "spans": [],
+      "counted": true
+    },
+    {
+      "number": 44,
+      "what": "swage 2/1",
+      "arm": "pin_arm_b",
+      "start_s": 105.475247,
+      "end_s": 108.920973,
+      "planned_s": 3.445726,
+      "max_joint_error_mrad": 0.0175,
+      "max_frame_error_mm": 0.022,
+      "max_frame_error_deg": 0.0001,
+      "least_clearance_m": 0.053929,
+      "least_clearance_pair": "pin_arm_b_tool_pin_tool_nose to bay_module_1_flange_long_b (in a working zone, with its relief)",
+      "least_clearance_t": 105.476667,
+      "plan_least_clearance_m": 0.053929,
+      "torque_ratio": [
+        0.0001,
+        0.9256,
+        0.2967,
+        0.0017,
+        0.0443,
+        0.0003,
+        0.0033
+      ],
+      "spans": [
+        [
+          108.475247,
+          108.920973
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 45,
+      "what": "swage 2/3",
+      "arm": "pin_arm_b",
+      "start_s": 108.920973,
+      "end_s": 117.046688,
+      "planned_s": 8.125715,
+      "max_joint_error_mrad": 0.0579,
+      "max_frame_error_mm": 0.0541,
+      "max_frame_error_deg": 0.0039,
+      "least_clearance_m": 0.055356,
+      "least_clearance_pair": "pin_arm_b_tool_pin_tool_nose to holder_rover_mast_3",
+      "least_clearance_t": 111.786667,
+      "plan_least_clearance_m": 0.055354,
+      "torque_ratio": [
+        0.3453,
+        0.9329,
+        0.5047,
+        0.3861,
+        0.2836,
+        0.0658,
+        0.1742
+      ],
+      "spans": [
+        [
+          108.920973,
+          113.641977
+        ],
+        [
+          116.641977,
+          117.046688
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 46,
+      "what": "swage 2/2",
+      "arm": "pin_arm_b",
+      "start_s": 117.046688,
+      "end_s": 122.888435,
+      "planned_s": 5.841747,
+      "max_joint_error_mrad": 0.1153,
+      "max_frame_error_mm": 0.0731,
+      "max_frame_error_deg": 0.0075,
+      "least_clearance_m": 0.053183,
+      "least_clearance_pair": "pin_arm_b_tool_pin_tool_nose to bay_tube",
+      "least_clearance_t": 117.946667,
+      "plan_least_clearance_m": 0.053183,
+      "torque_ratio": [
+        0.1,
+        0.9253,
+        0.7687,
+        0.622,
+        0.3244,
+        0.0531,
+        0.1347
+      ],
+      "spans": [
+        [
+          117.046688,
+          119.470166
+        ],
+        [
+          122.470166,
+          122.888435
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 47,
+      "what": "swage 2/0",
+      "arm": "pin_arm_b",
+      "start_s": 122.888435,
+      "end_s": 128.518239,
+      "planned_s": 5.629804,
+      "max_joint_error_mrad": 0.0388,
+      "max_frame_error_mm": 0.0267,
+      "max_frame_error_deg": 0.0035,
+      "least_clearance_m": 0.053684,
+      "least_clearance_pair": "pin_arm_b_tool_pin_tool_nose to bay_module_1_flange_long_b (in a working zone, with its relief)",
+      "least_clearance_t": 125.076667,
+      "plan_least_clearance_m": 0.053689,
+      "torque_ratio": [
+        0.5779,
+        0.9248,
+        0.3018,
+        0.1596,
+        0.1943,
+        0.0251,
+        0.1426
+      ],
+      "spans": [
+        [
+          122.888435,
+          125.074041
+        ],
+        [
+          128.074041,
+          128.518239
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 50,
+      "what": "locate 1/0",
+      "arm": "pin_arm_a",
+      "start_s": 101.893004,
+      "end_s": 107.122994,
+      "planned_s": 5.22999,
+      "max_joint_error_mrad": 0.1138,
+      "max_frame_error_mm": 0.1011,
+      "max_frame_error_deg": 0.0072,
+      "least_clearance_m": 0.053239,
+      "least_clearance_pair": "pin_arm_a_tool_pin_tool_nose to bay_rail_0_strap_ears",
+      "least_clearance_t": 102.344575,
+      "plan_least_clearance_m": 0.05323,
+      "torque_ratio": [
+        0.9512,
+        0.9061,
+        0.9223,
+        0.5455,
+        0.1474,
+        0.089,
+        0.2085
+      ],
+      "spans": [
+        [
+          101.893004,
+          104.122994
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 51,
+      "what": "pin 1/0",
+      "arm": "pin_arm_a",
+      "start_s": 107.122994,
+      "end_s": 109.483577,
+      "planned_s": 2.360583,
+      "max_joint_error_mrad": 0.0288,
+      "max_frame_error_mm": 0.0244,
+      "max_frame_error_deg": 0.0002,
+      "least_clearance_m": 0.05378,
+      "least_clearance_pair": "pin_arm_a_tool_pin_tool_nose to bay_module_0_flange_long_b (in a working zone, with its relief)",
+      "least_clearance_t": 107.124575,
+      "plan_least_clearance_m": 0.05378,
+      "torque_ratio": [
+        0.018,
+        0.9661,
+        0.1677,
+        0.0019,
+        0.1171,
+        0.0026,
+        0.0227
+      ],
+      "spans": [
+        [
+          109.122994,
+          109.483577
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 52,
+      "what": "locate 1/2",
+      "arm": "pin_arm_a",
+      "start_s": 109.483577,
+      "end_s": 114.144442,
+      "planned_s": 4.660865,
+      "max_joint_error_mrad": 0.0291,
+      "max_frame_error_mm": 0.0381,
+      "max_frame_error_deg": 0.0019,
+      "least_clearance_m": 0.053778,
+      "least_clearance_pair": "pin_arm_a_tool_pin_tool_nose to bay_module_2_flange_long_a (in a working zone, with its relief)",
+      "least_clearance_t": 111.144575,
+      "plan_least_clearance_m": 0.053784,
+      "torque_ratio": [
+        0.365,
+        0.9172,
+        0.3988,
+        0.0468,
+        0.0573,
+        0.0607,
+        0.1777
+      ],
+      "spans": [
+        [
+          109.483577,
+          111.144442
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 53,
+      "what": "pin 1/2",
+      "arm": "pin_arm_a",
+      "start_s": 114.144442,
+      "end_s": 116.557797,
+      "planned_s": 2.413355,
+      "max_joint_error_mrad": 0.019,
+      "max_frame_error_mm": 0.0226,
+      "max_frame_error_deg": 0.0001,
+      "least_clearance_m": 0.053784,
+      "least_clearance_pair": "pin_arm_a_tool_pin_tool_nose to bay_module_2_flange_long_a (in a working zone, with its relief)",
+      "least_clearance_t": 114.144575,
+      "plan_least_clearance_m": 0.053784,
+      "torque_ratio": [
+        0.0013,
+        0.9307,
+        0.2807,
+        0.0004,
+        0.0593,
+        0.0002,
+        0.0117
+      ],
+      "spans": [
+        [
+          116.144442,
+          116.557797
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 54,
+      "what": "locate 1/3",
+      "arm": "pin_arm_a",
+      "start_s": 116.557797,
+      "end_s": 121.317799,
+      "planned_s": 4.760002,
+      "max_joint_error_mrad": 0.0326,
+      "max_frame_error_mm": 0.055,
+      "max_frame_error_deg": 0.0029,
+      "least_clearance_m": 0.053146,
+      "least_clearance_pair": "pin_arm_a_tool_pin_tool_nose to bay_tube",
+      "least_clearance_t": 117.074575,
+      "plan_least_clearance_m": 0.053136,
+      "torque_ratio": [
+        0.7424,
+        0.9213,
+        0.5862,
+        0.0248,
+        0.1865,
+        0.028,
+        0.1442
+      ],
+      "spans": [
+        [
+          116.557797,
+          118.317799
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 55,
+      "what": "pin 1/3",
+      "arm": "pin_arm_a",
+      "start_s": 121.317799,
+      "end_s": 123.790948,
+      "planned_s": 2.473149,
+      "max_joint_error_mrad": 0.0176,
+      "max_frame_error_mm": 0.0248,
+      "max_frame_error_deg": 0.0001,
+      "least_clearance_m": 0.054616,
+      "least_clearance_pair": "pin_arm_a_tool_pin_tool_nose to bay_module_2_flange_long_a (in a working zone, with its relief)",
+      "least_clearance_t": 121.324575,
+      "plan_least_clearance_m": 0.054616,
+      "torque_ratio": [
+        0.0015,
+        0.9323,
+        0.2997,
+        0.0002,
+        0.0333,
+        0.0,
+        0.0024
+      ],
+      "spans": [
+        [
+          123.317799,
+          123.790948
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 56,
+      "what": "locate 1/1",
+      "arm": "pin_arm_a",
+      "start_s": 123.790948,
+      "end_s": 128.52895,
+      "planned_s": 4.738002,
+      "max_joint_error_mrad": 0.0207,
+      "max_frame_error_mm": 0.032,
+      "max_frame_error_deg": 0.0006,
+      "least_clearance_m": 0.055984,
+      "least_clearance_pair": "pin_arm_a_tool_pin_tool_body to bay_rail_1_web_b_pos (in a working zone, with its relief)",
+      "least_clearance_t": 125.534575,
+      "plan_least_clearance_m": 0.056003,
+      "torque_ratio": [
+        0.2906,
+        0.9245,
+        0.3785,
+        0.0445,
+        0.068,
+        0.0002,
+        0.1647
+      ],
+      "spans": [
+        [
+          123.790948,
+          125.52895
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 57,
+      "what": "pin 1/1",
+      "arm": "pin_arm_a",
+      "start_s": 128.52895,
+      "end_s": 130.52895,
+      "planned_s": 2.0,
+      "max_joint_error_mrad": 0.0,
+      "max_frame_error_mm": 0.0,
+      "max_frame_error_deg": 0.0,
+      "least_clearance_m": 0.056003,
+      "least_clearance_pair": "pin_arm_a_tool_pin_tool_body to bay_rail_1_web_b_pos (in a working zone, with its relief)",
+      "least_clearance_t": 128.534575,
+      "plan_least_clearance_m": 0.056003,
+      "torque_ratio": [
+        0.0,
+        0.4839,
+        0.2058,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "spans": [],
+      "counted": true
+    },
+    {
+      "number": 58,
+      "what": "swage 1/1",
+      "arm": "pin_arm_a",
+      "start_s": 130.52895,
+      "end_s": 133.924769,
+      "planned_s": 3.395819,
+      "max_joint_error_mrad": 0.0206,
+      "max_frame_error_mm": 0.0232,
+      "max_frame_error_deg": 0.0001,
+      "least_clearance_m": 0.056003,
+      "least_clearance_pair": "pin_arm_a_tool_pin_tool_body to bay_rail_1_web_b_pos (in a working zone, with its relief)",
+      "least_clearance_t": 130.534575,
+      "plan_least_clearance_m": 0.056003,
+      "torque_ratio": [
+        0.003,
+        0.9393,
+        0.2654,
+        0.0008,
+        0.0705,
+        0.0015,
+        0.0026
+      ],
+      "spans": [
+        [
+          133.52895,
+          133.924769
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 59,
+      "what": "swage 1/0",
+      "arm": "pin_arm_a",
+      "start_s": 133.924769,
+      "end_s": 139.121429,
+      "planned_s": 5.19666,
+      "max_joint_error_mrad": 0.0535,
+      "max_frame_error_mm": 0.0707,
+      "max_frame_error_deg": 0.0039,
+      "least_clearance_m": 0.053001,
+      "least_clearance_pair": "pin_arm_a_tool_pin_tool_nose to bay_tube",
+      "least_clearance_t": 134.674575,
+      "plan_least_clearance_m": 0.052999,
+      "torque_ratio": [
+        0.1838,
+        0.9649,
+        0.9207,
+        0.1617,
+        0.1842,
+        0.0908,
+        0.1098
+      ],
+      "spans": [
+        [
+          133.924769,
+          135.760846
+        ],
+        [
+          138.760846,
+          139.121429
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 60,
+      "what": "take a pin magazine",
+      "arm": "pin_arm_c",
+      "start_s": 33.416667,
+      "end_s": 40.255145,
+      "planned_s": 6.838478,
+      "max_joint_error_mrad": 0.0638,
+      "max_frame_error_mm": 0.0732,
+      "max_frame_error_deg": 0.0073,
+      "least_clearance_m": 0.050027,
+      "least_clearance_pair": "pin_arm_c_tool_pin_tool_nose to item_pin_lane_b_nest_0",
+      "least_clearance_t": 35.836667,
+      "plan_least_clearance_m": 0.050045,
+      "torque_ratio": [
+        0.4186,
+        0.9678,
+        0.3175,
+        0.2522,
+        0.3684,
+        0.0845,
+        0.1318
+      ],
+      "spans": [
+        [
+          33.416667,
+          40.255145
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 61,
+      "what": "swage 1/3",
+      "arm": "pin_arm_c",
+      "start_s": 40.255145,
+      "end_s": 138.631791,
+      "planned_s": 98.376646,
+      "max_joint_error_mrad": 0.272,
+      "max_frame_error_mm": 0.3162,
+      "max_frame_error_deg": 0.0197,
+      "least_clearance_m": 0.053729,
+      "least_clearance_pair": "pin_arm_c_tool_pin_tool_body to module_arm_beam",
+      "least_clearance_t": 40.776667,
+      "plan_least_clearance_m": 0.053724,
+      "torque_ratio": [
+        0.9279,
+        0.9676,
+        0.5013,
+        0.8112,
+        0.5469,
+        0.0635,
+        0.1892
+      ],
+      "spans": [
+        [
+          40.255145,
+          135.168555
+        ],
+        [
+          138.168555,
+          138.631791
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 62,
+      "what": "swage 1/2",
+      "arm": "pin_arm_b",
+      "start_s": 130.52895,
+      "end_s": 140.055952,
+      "planned_s": 9.527002,
+      "max_joint_error_mrad": 0.068,
+      "max_frame_error_mm": 0.0889,
+      "max_frame_error_deg": 0.0045,
+      "least_clearance_m": 0.053716,
+      "least_clearance_pair": "pin_arm_b_tool_pin_tool_nose to bay_module_2_flange_long_b",
+      "least_clearance_t": 132.516667,
+      "plan_least_clearance_m": 0.053718,
+      "torque_ratio": [
+        0.9531,
+        0.9136,
+        0.8272,
+        0.309,
+        0.2539,
+        0.1301,
+        0.2118
+      ],
+      "spans": [
+        [
+          130.52895,
+          136.729376
+        ],
+        [
+          139.729376,
+          140.055952
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 63,
+      "what": "back to wait",
+      "arm": "module_arm",
+      "start_s": 79.317471,
+      "end_s": 82.524883,
+      "planned_s": 3.207412,
+      "max_joint_error_mrad": 0.0271,
+      "max_frame_error_mm": 0.0515,
+      "max_frame_error_deg": 0.0013,
+      "least_clearance_m": 0.150957,
+      "least_clearance_pair": "module_arm_tool_combined_gripper_cups to bay_rail_4_top",
+      "least_clearance_t": 79.327471,
+      "plan_least_clearance_m": 0.150957,
+      "torque_ratio": [
+        0.6337,
+        0.7141,
+        0.2469,
+        0.0437,
+        0.1019,
+        0.1915,
+        0.6587
+      ],
+      "spans": [
+        [
+          79.317471,
+          82.524883
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 64,
+      "what": "back to wait",
+      "arm": "pin_arm_a",
+      "start_s": 139.121429,
+      "end_s": 141.703464,
+      "planned_s": 2.582035,
+      "max_joint_error_mrad": 0.0291,
+      "max_frame_error_mm": 0.3576,
+      "max_frame_error_deg": 0.0017,
+      "least_clearance_m": 0.053118,
+      "least_clearance_pair": "pin_arm_a_arm_link_3_collision to pin_arm_a_beam",
+      "least_clearance_t": 140.664575,
+      "plan_least_clearance_m": 0.053118,
+      "torque_ratio": [
+        0.1949,
+        0.8536,
+        0.225,
+        0.1074,
+        0.1578,
+        0.0359,
+        0.1791
+      ],
+      "spans": [
+        [
+          139.121429,
+          141.703464
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 65,
+      "what": "back to wait",
+      "arm": "pin_arm_b",
+      "start_s": 140.055952,
+      "end_s": 143.071275,
+      "planned_s": 3.015323,
+      "max_joint_error_mrad": 0.051,
+      "max_frame_error_mm": 0.3057,
+      "max_frame_error_deg": 0.0044,
+      "least_clearance_m": 0.065021,
+      "least_clearance_pair": "pin_arm_b_arm_link_3_collision to pin_arm_b_beam",
+      "least_clearance_t": 142.776667,
+      "plan_least_clearance_m": 0.065024,
+      "torque_ratio": [
+        0.3919,
+        0.8334,
+        0.6868,
+        0.3182,
+        0.2416,
+        0.1027,
+        0.1958
+      ],
+      "spans": [
+        [
+          140.055952,
+          143.071275
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 66,
+      "what": "back to wait",
+      "arm": "bolt_arm",
+      "start_s": 87.522469,
+      "end_s": 88.5848,
+      "planned_s": 1.062331,
+      "max_joint_error_mrad": 0.0773,
+      "max_frame_error_mm": 0.2797,
+      "max_frame_error_deg": 0.0046,
+      "least_clearance_m": 0.070677,
+      "least_clearance_pair": "bolt_arm_tool_nutrunner_socket to bay_rail_4_strap_pos",
+      "least_clearance_t": 87.527682,
+      "plan_least_clearance_m": 0.070658,
+      "torque_ratio": [
+        0.4455,
+        0.9244,
+        0.7211,
+        0.1,
+        0.2624,
+        0.0556,
+        0.1213
+      ],
+      "spans": [
+        [
+          87.522469,
+          88.5848
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 67,
+      "what": "back to wait",
+      "arm": "module_arm_a",
+      "start_s": 87.592959,
+      "end_s": 90.035833,
+      "planned_s": 2.442874,
+      "max_joint_error_mrad": 0.0432,
+      "max_frame_error_mm": 0.1032,
+      "max_frame_error_deg": 0.0043,
+      "least_clearance_m": 0.072229,
+      "least_clearance_pair": "module_arm_a_tool_module_gripper_plate to bay_module_1_laminate",
+      "least_clearance_t": 88.172959,
+      "plan_least_clearance_m": 0.072228,
+      "torque_ratio": [
+        0.9415,
+        0.9117,
+        0.5738,
+        0.4747,
+        0.5237,
+        0.5683,
+        0.8103
+      ],
+      "spans": [
+        [
+          87.592959,
+          90.035833
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 68,
+      "what": "back to wait",
+      "arm": "pin_arm_c",
+      "start_s": 138.631791,
+      "end_s": 142.130846,
+      "planned_s": 3.499055,
+      "max_joint_error_mrad": 0.2257,
+      "max_frame_error_mm": 0.3583,
+      "max_frame_error_deg": 0.0123,
+      "least_clearance_m": 0.057508,
+      "least_clearance_pair": "pin_arm_c_arm_link_3_collision to bay_module_1_flange_short_b",
+      "least_clearance_t": 139.756667,
+      "plan_least_clearance_m": 0.057498,
+      "torque_ratio": [
+        0.935,
+        0.9094,
+        0.5823,
+        0.8855,
+        0.1914,
+        0.0477,
+        0.2121
+      ],
+      "spans": [
+        [
+          138.631791,
+          142.130846
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 70,
+      "what": "take rail 5",
+      "arm": "module_arm",
+      "start_s": 147.675876,
+      "end_s": 153.486169,
+      "planned_s": 5.810293,
+      "max_joint_error_mrad": 0.0412,
+      "max_frame_error_mm": 0.1998,
+      "max_frame_error_deg": 0.0006,
+      "least_clearance_m": 0.0639,
+      "least_clearance_pair": "module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision",
+      "least_clearance_t": 149.485876,
+      "plan_least_clearance_m": 0.0639,
+      "torque_ratio": [
+        0.0393,
+        0.9452,
+        0.3117,
+        0.0033,
+        0.6967,
+        0.0017,
+        0.58
+      ],
+      "spans": [
+        [
+          147.675876,
+          153.486169
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 72,
+      "what": "take rail 6",
+      "arm": "module_arm",
+      "start_s": 160.868367,
+      "end_s": 166.898103,
+      "planned_s": 6.029736,
+      "max_joint_error_mrad": 0.0412,
+      "max_frame_error_mm": 0.1931,
+      "max_frame_error_deg": 0.0007,
+      "least_clearance_m": 0.0639,
+      "least_clearance_pair": "module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision",
+      "least_clearance_t": 162.888367,
+      "plan_least_clearance_m": 0.0639,
+      "torque_ratio": [
+        0.5573,
+        0.9441,
+        0.3118,
+        0.0435,
+        0.6969,
+        0.1932,
+        0.7868
+      ],
+      "spans": [
+        [
+          160.868367,
+          166.898103
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 74,
+      "what": "take rail 7",
+      "arm": "module_arm",
+      "start_s": 174.31731,
+      "end_s": 180.884042,
+      "planned_s": 6.566732,
+      "max_joint_error_mrad": 0.0412,
+      "max_frame_error_mm": 0.1951,
+      "max_frame_error_deg": 0.0006,
+      "least_clearance_m": 0.0639,
+      "least_clearance_pair": "module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision",
+      "least_clearance_t": 176.87731,
+      "plan_least_clearance_m": 0.0639,
+      "torque_ratio": [
+        0.3504,
+        0.9439,
+        0.3118,
+        0.0341,
+        0.6969,
+        0.1439,
+        0.7113
+      ],
+      "spans": [
+        [
+          174.31731,
+          180.884042
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 76,
+      "what": "bolt rail 5",
+      "arm": "bolt_arm",
+      "start_s": 160.058578,
+      "end_s": 170.172671,
+      "planned_s": 10.114093,
+      "max_joint_error_mrad": 0.0569,
+      "max_frame_error_mm": 0.0515,
+      "max_frame_error_deg": 0.0026,
+      "least_clearance_m": 0.05719,
+      "least_clearance_pair": "bolt_arm_tool_nutrunner_socket to bay_tube",
+      "least_clearance_t": 162.908578,
+      "plan_least_clearance_m": 0.057193,
+      "torque_ratio": [
+        0.4186,
+        0.6015,
+        0.7535,
+        0.1492,
+        0.2303,
+        0.064,
+        0.0911
+      ],
+      "spans": [
+        [
+          160.058578,
+          163.860514
+        ],
+        [
+          169.860514,
+          170.172671
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 77,
+      "what": "bolt rail 6",
+      "arm": "bolt_arm",
+      "start_s": 174.007521,
+      "end_s": 182.508379,
+      "planned_s": 8.500858,
+      "max_joint_error_mrad": 0.0574,
+      "max_frame_error_mm": 0.0255,
+      "max_frame_error_deg": 0.0003,
+      "least_clearance_m": 0.070846,
+      "least_clearance_pair": "bolt_arm_tool_nutrunner_socket to bay_rail_6_strap_pos",
+      "least_clearance_t": 175.557521,
+      "plan_least_clearance_m": 0.070846,
+      "torque_ratio": [
+        0.091,
+        0.5263,
+        0.7535,
+        0.029,
+        0.2301,
+        0.0,
+        0.0727
+      ],
+      "spans": [
+        [
+          174.007521,
+          176.196221
+        ],
+        [
+          182.196221,
+          182.508379
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 78,
+      "what": "bolt rail 7",
+      "arm": "bolt_arm",
+      "start_s": 188.75214,
+      "end_s": 197.505713,
+      "planned_s": 8.753573,
+      "max_joint_error_mrad": 0.0569,
+      "max_frame_error_mm": 0.0258,
+      "max_frame_error_deg": 0.0015,
+      "least_clearance_m": 0.05412,
+      "least_clearance_pair": "bolt_arm_tool_nutrunner_socket to holder_rover_saddle_7",
+      "least_clearance_t": 189.44214,
+      "plan_least_clearance_m": 0.054116,
+      "torque_ratio": [
+        0.095,
+        0.5263,
+        0.7535,
+        0.0296,
+        0.2303,
+        0.031,
+        0.0727
+      ],
+      "spans": [
+        [
+          188.75214,
+          191.193555
+        ],
+        [
+          197.193555,
+          197.505713
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 81,
+      "what": "locate 3/0",
+      "arm": "pin_arm_a",
+      "start_s": 161.162124,
+      "end_s": 167.830979,
+      "planned_s": 6.668855,
+      "max_joint_error_mrad": 0.0979,
+      "max_frame_error_mm": 0.0424,
+      "max_frame_error_deg": 0.0054,
+      "least_clearance_m": 0.053874,
+      "least_clearance_pair": "pin_arm_a_tool_pin_tool_nose to bay_module_2_frame_long_b (in a working zone, with its relief)",
+      "least_clearance_t": 164.832124,
+      "plan_least_clearance_m": 0.05388,
+      "torque_ratio": [
+        0.811,
+        0.9159,
+        0.4548,
+        0.3807,
+        0.1863,
+        0.1244,
+        0.1647
+      ],
+      "spans": [
+        [
+          161.162124,
+          164.830979
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 82,
+      "what": "pin 3/0",
+      "arm": "pin_arm_a",
+      "start_s": 167.830979,
+      "end_s": 170.246638,
+      "planned_s": 2.415659,
+      "max_joint_error_mrad": 0.0192,
+      "max_frame_error_mm": 0.0231,
+      "max_frame_error_deg": 0.0001,
+      "least_clearance_m": 0.05388,
+      "least_clearance_pair": "pin_arm_a_tool_pin_tool_nose to bay_module_2_frame_long_b (in a working zone, with its relief)",
+      "least_clearance_t": 167.832124,
+      "plan_least_clearance_m": 0.05388,
+      "torque_ratio": [
+        0.0073,
+        0.9421,
+        0.2872,
+        0.0197,
+        0.0563,
+        0.0026,
+        0.0129
+      ],
+      "spans": [
+        [
+          169.830979,
+          170.246638
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 83,
+      "what": "locate 3/2",
+      "arm": "pin_arm_a",
+      "start_s": 170.246638,
+      "end_s": 176.404731,
+      "planned_s": 6.158093,
+      "max_joint_error_mrad": 0.0863,
+      "max_frame_error_mm": 0.0677,
+      "max_frame_error_deg": 0.0048,
+      "least_clearance_m": 0.053343,
+      "least_clearance_pair": "pin_arm_a_tool_pin_tool_nose to bay_tube",
+      "least_clearance_t": 171.762124,
+      "plan_least_clearance_m": 0.053343,
+      "torque_ratio": [
+        0.3672,
+        0.9291,
+        0.9182,
+        0.4161,
+        0.1098,
+        0.0574,
+        0.1549
+      ],
+      "spans": [
+        [
+          170.246638,
+          173.404731
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 84,
+      "what": "pin 3/2",
+      "arm": "pin_arm_a",
+      "start_s": 176.404731,
+      "end_s": 178.811319,
+      "planned_s": 2.406588,
+      "max_joint_error_mrad": 0.0195,
+      "max_frame_error_mm": 0.0228,
+      "max_frame_error_deg": 0.0001,
+      "least_clearance_m": 0.056001,
+      "least_clearance_pair": "pin_arm_a_tool_pin_tool_body to bay_rail_4_web_a_neg (in a working zone, with its relief)",
+      "least_clearance_t": 176.412124,
+      "plan_least_clearance_m": 0.056001,
+      "torque_ratio": [
+        0.0016,
+        0.9307,
+        0.274,
+        0.0013,
+        0.066,
+        0.0003,
+        0.0122
+      ],
+      "spans": [
+        [
+          178.404731,
+          178.811319
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 85,
+      "what": "locate 3/3",
+      "arm": "pin_arm_a",
+      "start_s": 178.811319,
+      "end_s": 184.252383,
+      "planned_s": 5.441064,
+      "max_joint_error_mrad": 0.023,
+      "max_frame_error_mm": 0.0356,
+      "max_frame_error_deg": 0.0024,
+      "least_clearance_m": 0.053078,
+      "least_clearance_pair": "pin_arm_a_tool_pin_tool_nose to bay_tube",
+      "least_clearance_t": 179.632124,
+      "plan_least_clearance_m": 0.053078,
+      "torque_ratio": [
+        0.0978,
+        0.9259,
+        0.3741,
+        0.0466,
+        0.1769,
+        0.012,
+        0.1201
+      ],
+      "spans": [
+        [
+          178.811319,
+          181.252383
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 86,
+      "what": "pin 3/3",
+      "arm": "pin_arm_a",
+      "start_s": 184.252383,
+      "end_s": 186.667424,
+      "planned_s": 2.415041,
+      "max_joint_error_mrad": 0.019,
+      "max_frame_error_mm": 0.0231,
+      "max_frame_error_deg": 0.0001,
+      "least_clearance_m": 0.056002,
+      "least_clearance_pair": "pin_arm_a_tool_pin_tool_body to bay_rail_4_web_a_pos (in a working zone, with its relief)",
+      "least_clearance_t": 184.262124,
+      "plan_least_clearance_m": 0.056002,
+      "torque_ratio": [
+        0.0091,
+        0.9392,
+        0.2859,
+        0.0012,
+        0.0569,
+        0.0,
+        0.0041
+      ],
+      "spans": [
+        [
+          186.252383,
+          186.667424
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 87,
+      "what": "locate 3/1",
+      "arm": "pin_arm_a",
+      "start_s": 186.667424,
+      "end_s": 191.027367,
+      "planned_s": 4.359943,
+      "max_joint_error_mrad": 0.0636,
+      "max_frame_error_mm": 0.0941,
+      "max_frame_error_deg": 0.0036,
+      "least_clearance_m": 0.054076,
+      "least_clearance_pair": "pin_arm_a_tool_pin_tool_nose to bay_module_2_frame_long_b (in a working zone, with its relief)",
+      "least_clearance_t": 188.032124,
+      "plan_least_clearance_m": 0.054082,
+      "torque_ratio": [
+        0.9449,
+        0.9245,
+        0.4009,
+        0.1323,
+        0.0949,
+        0.0011,
+        0.0871
+      ],
+      "spans": [
+        [
+          186.667424,
+          188.027367
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 88,
+      "what": "pin 3/1",
+      "arm": "pin_arm_a",
+      "start_s": 191.027367,
+      "end_s": 193.027367,
+      "planned_s": 2.0,
+      "max_joint_error_mrad": 0.0,
+      "max_frame_error_mm": 0.0,
+      "max_frame_error_deg": 0.0,
+      "least_clearance_m": 0.054082,
+      "least_clearance_pair": "pin_arm_a_tool_pin_tool_nose to bay_module_2_frame_long_b (in a working zone, with its relief)",
+      "least_clearance_t": 191.032124,
+      "plan_least_clearance_m": 0.054082,
+      "torque_ratio": [
+        0.0,
+        0.5056,
+        0.229,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "spans": [],
+      "counted": true
+    },
+    {
+      "number": 89,
+      "what": "swage 3/1",
+      "arm": "pin_arm_a",
+      "start_s": 193.027367,
+      "end_s": 196.442059,
+      "planned_s": 3.414692,
+      "max_joint_error_mrad": 0.0192,
+      "max_frame_error_mm": 0.0217,
+      "max_frame_error_deg": 0.0001,
+      "least_clearance_m": 0.054082,
+      "least_clearance_pair": "pin_arm_a_tool_pin_tool_nose to bay_module_2_frame_long_b (in a working zone, with its relief)",
+      "least_clearance_t": 193.032124,
+      "plan_least_clearance_m": 0.054082,
+      "torque_ratio": [
+        0.0001,
+        0.9377,
+        0.2851,
+        0.0,
+        0.0574,
+        0.0,
+        0.0041
+      ],
+      "spans": [
+        [
+          196.027367,
+          196.442059
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 90,
+      "what": "swage 3/3",
+      "arm": "pin_arm_a",
+      "start_s": 199.442059,
+      "end_s": 204.217418,
+      "planned_s": 4.775359,
+      "max_joint_error_mrad": 0.0636,
+      "max_frame_error_mm": 0.0944,
+      "max_frame_error_deg": 0.0036,
+      "least_clearance_m": 0.055265,
+      "least_clearance_pair": "pin_arm_a_tool_pin_tool_nose to bay_module_4_frame_long_a (in a working zone, with its relief)",
+      "least_clearance_t": 200.802059,
+      "plan_least_clearance_m": 0.05527,
+      "torque_ratio": [
+        0.9451,
+        0.9391,
+        0.3995,
+        0.132,
+        0.0953,
+        0.0011,
+        0.0871
+      ],
+      "spans": [
+        [
+          199.442059,
+          200.802377
+        ],
+        [
+          203.802377,
+          204.217418
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 91,
+      "what": "swage 3/2",
+      "arm": "pin_arm_a",
+      "start_s": 204.217418,
+      "end_s": 209.557402,
+      "planned_s": 5.339984,
+      "max_joint_error_mrad": 0.0257,
+      "max_frame_error_mm": 0.0522,
+      "max_frame_error_deg": 0.002,
+      "least_clearance_m": 0.053102,
+      "least_clearance_pair": "pin_arm_a_tool_pin_tool_nose to bay_tube",
+      "least_clearance_t": 205.002059,
+      "plan_least_clearance_m": 0.053092,
+      "torque_ratio": [
+        0.5603,
+        0.9304,
+        0.5549,
+        0.1026,
+        0.1364,
+        0.0288,
+        0.1617
+      ],
+      "spans": [
+        [
+          204.217418,
+          206.150814
+        ],
+        [
+          209.150814,
+          209.557402
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 92,
+      "what": "swage 3/0",
+      "arm": "pin_arm_a",
+      "start_s": 209.557402,
+      "end_s": 216.239223,
+      "planned_s": 6.681821,
+      "max_joint_error_mrad": 0.1516,
+      "max_frame_error_mm": 0.0535,
+      "max_frame_error_deg": 0.0096,
+      "least_clearance_m": 0.053876,
+      "least_clearance_pair": "pin_arm_a_tool_pin_tool_nose to bay_module_2_frame_long_b (in a working zone, with its relief)",
+      "least_clearance_t": 212.822059,
+      "plan_least_clearance_m": 0.05388,
+      "torque_ratio": [
+        0.5734,
+        0.9418,
+        0.4843,
+        0.718,
+        0.1096,
+        0.026,
+        0.1826
+      ],
+      "spans": [
+        [
+          209.557402,
+          212.823563
+        ],
+        [
+          215.823563,
+          216.239223
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 95,
+      "what": "locate 5/0",
+      "arm": "pin_arm_b",
+      "start_s": 183.682262,
+      "end_s": 189.809929,
+      "planned_s": 6.127667,
+      "max_joint_error_mrad": 0.0179,
+      "max_frame_error_mm": 0.0397,
+      "max_frame_error_deg": 0.0017,
+      "least_clearance_m": 0.053197,
+      "least_clearance_pair": "pin_arm_b_tool_pin_tool_nose to bay_rail_5_foot_b_neg",
+      "least_clearance_t": 185.752262,
+      "plan_least_clearance_m": 0.053198,
+      "torque_ratio": [
+        0.2099,
+        0.9244,
+        0.3973,
+        0.0667,
+        0.1313,
+        0.0375,
+        0.1593
+      ],
+      "spans": [
+        [
+          183.682262,
+          186.809929
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 96,
+      "what": "pin 5/0",
+      "arm": "pin_arm_b",
+      "start_s": 189.809929,
+      "end_s": 192.344701,
+      "planned_s": 2.534772,
+      "max_joint_error_mrad": 0.0177,
+      "max_frame_error_mm": 0.0434,
+      "max_frame_error_deg": 0.0003,
+      "least_clearance_m": 0.056001,
+      "least_clearance_pair": "pin_arm_b_tool_pin_tool_body to bay_rail_5_foot_b_neg (in a working zone, with its relief)",
+      "least_clearance_t": 189.812262,
+      "plan_least_clearance_m": 0.056001,
+      "torque_ratio": [
+        0.0001,
+        0.9341,
+        0.3524,
+        0.0,
+        0.0231,
+        0.0,
+        0.0022
+      ],
+      "spans": [
+        [
+          191.809929,
+          192.344701
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 97,
+      "what": "locate 5/2",
+      "arm": "pin_arm_b",
+      "start_s": 192.344701,
+      "end_s": 197.432454,
+      "planned_s": 5.087753,
+      "max_joint_error_mrad": 0.0188,
+      "max_frame_error_mm": 0.0198,
+      "max_frame_error_deg": 0.0001,
+      "least_clearance_m": 0.055985,
+      "least_clearance_pair": "pin_arm_b_tool_pin_tool_body to bay_rail_6_foot_a_neg (in a working zone, with its relief)",
+      "least_clearance_t": 194.432262,
+      "plan_least_clearance_m": 0.056003,
+      "torque_ratio": [
+        0.107,
+        0.9245,
+        0.3404,
+        0.0166,
+        0.0573,
+        0.0,
+        0.1441
+      ],
+      "spans": [
+        [
+          192.344701,
+          194.432454
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 98,
+      "what": "pin 5/2",
+      "arm": "pin_arm_b",
+      "start_s": 197.432454,
+      "end_s": 199.850723,
+      "planned_s": 2.418269,
+      "max_joint_error_mrad": 0.0184,
+      "max_frame_error_mm": 0.0226,
+      "max_frame_error_deg": 0.0001,
+      "least_clearance_m": 0.056003,
+      "least_clearance_pair": "pin_arm_b_tool_pin_tool_body to bay_rail_6_foot_a_neg (in a working zone, with its relief)",
+      "least_clearance_t": 197.442262,
+      "plan_least_clearance_m": 0.056003,
+      "torque_ratio": [
+        0.0001,
+        0.9256,
+        0.2881,
+        0.0,
+        0.0577,
+        0.0,
+        0.0083
+      ],
+      "spans": [
+        [
+          199.432454,
+          199.850723
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 99,
+      "what": "locate 5/3",
+      "arm": "pin_arm_b",
+      "start_s": 199.850723,
+      "end_s": 205.233496,
+      "planned_s": 5.382773,
+      "max_joint_error_mrad": 0.0195,
+      "max_frame_error_mm": 0.0353,
+      "max_frame_error_deg": 0.0018,
+      "least_clearance_m": 0.055444,
+      "least_clearance_pair": "pin_arm_b_tool_pin_tool_nose to bay_tube",
+      "least_clearance_t": 200.122262,
+      "plan_least_clearance_m": 0.055445,
+      "torque_ratio": [
+        0.1556,
+        0.9184,
+        0.4982,
+        0.0118,
+        0.1367,
+        0.0462,
+        0.1229
+      ],
+      "spans": [
+        [
+          199.850723,
+          202.233496
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 100,
+      "what": "pin 5/3",
+      "arm": "pin_arm_b",
+      "start_s": 205.233496,
+      "end_s": 207.638207,
+      "planned_s": 2.404711,
+      "max_joint_error_mrad": 0.0194,
+      "max_frame_error_mm": 0.0228,
+      "max_frame_error_deg": 0.0001,
+      "least_clearance_m": 0.056006,
+      "least_clearance_pair": "pin_arm_b_tool_pin_tool_body to bay_rail_6_foot_a_pos (in a working zone, with its relief)",
+      "least_clearance_t": 205.242262,
+      "plan_least_clearance_m": 0.056006,
+      "torque_ratio": [
+        0.0003,
+        0.9324,
+        0.2797,
+        0.0,
+        0.0652,
+        0.0,
+        0.0041
+      ],
+      "spans": [
+        [
+          207.233496,
+          207.638207
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 101,
+      "what": "locate 5/1",
+      "arm": "pin_arm_b",
+      "start_s": 207.638207,
+      "end_s": 212.615516,
+      "planned_s": 4.977309,
+      "max_joint_error_mrad": 0.0198,
+      "max_frame_error_mm": 0.0259,
+      "max_frame_error_deg": 0.0003,
+      "least_clearance_m": 0.054033,
+      "least_clearance_pair": "pin_arm_b_tool_pin_tool_nose to bay_module_4_frame_long_b (in a working zone, with its relief)",
+      "least_clearance_t": 209.622262,
+      "plan_least_clearance_m": 0.054036,
+      "torque_ratio": [
+        0.2168,
+        0.924,
+        0.3276,
+        0.0314,
+        0.0548,
+        0.0001,
+        0.153
+      ],
+      "spans": [
+        [
+          207.638207,
+          209.615516
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 102,
+      "what": "pin 5/1",
+      "arm": "pin_arm_b",
+      "start_s": 212.615516,
+      "end_s": 214.615516,
+      "planned_s": 2.0,
+      "max_joint_error_mrad": 0.0,
+      "max_frame_error_mm": 0.0,
+      "max_frame_error_deg": 0.0,
+      "least_clearance_m": 0.054036,
+      "least_clearance_pair": "pin_arm_b_tool_pin_tool_nose to bay_module_4_frame_long_b (in a working zone, with its relief)",
+      "least_clearance_t": 212.622262,
+      "plan_least_clearance_m": 0.054036,
+      "torque_ratio": [
+        0.0,
+        0.5307,
+        0.2643,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "spans": [],
+      "counted": true
+    },
+    {
+      "number": 103,
+      "what": "swage 5/1",
+      "arm": "pin_arm_b",
+      "start_s": 214.615516,
+      "end_s": 218.094892,
+      "planned_s": 3.479376,
+      "max_joint_error_mrad": 0.0177,
+      "max_frame_error_mm": 0.0273,
+      "max_frame_error_deg": 0.0001,
+      "least_clearance_m": 0.054036,
+      "least_clearance_pair": "pin_arm_b_tool_pin_tool_nose to bay_module_4_frame_long_b (in a working zone, with its relief)",
+      "least_clearance_t": 214.622262,
+      "plan_least_clearance_m": 0.054036,
+      "torque_ratio": [
+        0.0097,
+        0.9354,
+        0.308,
+        0.0015,
+        0.032,
+        0.0,
+        0.0053
+      ],
+      "spans": [
+        [
+          217.615516,
+          218.094892
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 104,
+      "what": "swage 5/3",
+      "arm": "pin_arm_b",
+      "start_s": 218.094892,
+      "end_s": 223.402247,
+      "planned_s": 5.307355,
+      "max_joint_error_mrad": 0.0195,
+      "max_frame_error_mm": 0.024,
+      "max_frame_error_deg": 0.0003,
+      "least_clearance_m": 0.055988,
+      "least_clearance_pair": "pin_arm_b_tool_pin_tool_body to bay_rail_6_foot_a_pos (in a working zone, with its relief)",
+      "least_clearance_t": 220.002262,
+      "plan_least_clearance_m": 0.056006,
+      "torque_ratio": [
+        0.2051,
+        0.9329,
+        0.3435,
+        0.0314,
+        0.0653,
+        0.0001,
+        0.1524
+      ],
+      "spans": [
+        [
+          218.094892,
+          219.997536
+        ],
+        [
+          222.997536,
+          223.402247
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 105,
+      "what": "swage 5/2",
+      "arm": "pin_arm_b",
+      "start_s": 223.402247,
+      "end_s": 229.229705,
+      "planned_s": 5.827458,
+      "max_joint_error_mrad": 0.049,
+      "max_frame_error_mm": 0.0409,
+      "max_frame_error_deg": 0.0029,
+      "least_clearance_m": 0.053063,
+      "least_clearance_pair": "pin_arm_b_tool_pin_tool_nose to bay_tube",
+      "least_clearance_t": 224.362262,
+      "plan_least_clearance_m": 0.053063,
+      "torque_ratio": [
+        0.3465,
+        0.9253,
+        0.6262,
+        0.2065,
+        0.0576,
+        0.0939,
+        0.1199
+      ],
+      "spans": [
+        [
+          223.402247,
+          225.811436
+        ],
+        [
+          228.811436,
+          229.229705
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 106,
+      "what": "swage 5/0",
+      "arm": "pin_arm_b",
+      "start_s": 239.479705,
+      "end_s": 245.224795,
+      "planned_s": 5.74509,
+      "max_joint_error_mrad": 0.0179,
+      "max_frame_error_mm": 0.0421,
+      "max_frame_error_deg": 0.0003,
+      "least_clearance_m": 0.055736,
+      "least_clearance_pair": "pin_arm_b_tool_pin_tool_nose to bay_module_4_frame_long_b (in a working zone, with its relief)",
+      "least_clearance_t": 241.689705,
+      "plan_least_clearance_m": 0.055738,
+      "torque_ratio": [
+        0.11,
+        0.9347,
+        0.3524,
+        0.0165,
+        0.0236,
+        0.0,
+        0.1446
+      ],
+      "spans": [
+        [
+          239.479705,
+          241.690022
+        ],
+        [
+          244.690022,
+          245.224795
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 109,
+      "what": "locate 4/0",
+      "arm": "pin_arm_a",
+      "start_s": 216.239223,
+      "end_s": 222.634355,
+      "planned_s": 6.395132,
+      "max_joint_error_mrad": 0.0795,
+      "max_frame_error_mm": 0.0453,
+      "max_frame_error_deg": 0.0045,
+      "least_clearance_m": 0.05318,
+      "least_clearance_pair": "pin_arm_a_tool_pin_tool_nose to bay_tube",
+      "least_clearance_t": 217.882059,
+      "plan_least_clearance_m": 0.053182,
+      "torque_ratio": [
+        0.4353,
+        0.9183,
+        0.4173,
+        0.3812,
+        0.1821,
+        0.1108,
+        0.1454
+      ],
+      "spans": [
+        [
+          216.239223,
+          219.634355
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 110,
+      "what": "pin 4/0",
+      "arm": "pin_arm_a",
+      "start_s": 222.634355,
+      "end_s": 225.04787,
+      "planned_s": 2.413515,
+      "max_joint_error_mrad": 0.019,
+      "max_frame_error_mm": 0.0227,
+      "max_frame_error_deg": 0.0001,
+      "least_clearance_m": 0.053753,
+      "least_clearance_pair": "pin_arm_a_tool_pin_tool_nose to bay_module_3_frame_long_b (in a working zone, with its relief)",
+      "least_clearance_t": 222.642059,
+      "plan_least_clearance_m": 0.053753,
+      "torque_ratio": [
+        0.0014,
+        0.9316,
+        0.2814,
+        0.0002,
+        0.059,
+        0.0,
+        0.0104
+      ],
+      "spans": [
+        [
+          224.634355,
+          225.04787
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 111,
+      "what": "locate 4/2",
+      "arm": "pin_arm_a",
+      "start_s": 225.04787,
+      "end_s": 230.220793,
+      "planned_s": 5.172923,
+      "max_joint_error_mrad": 0.0193,
+      "max_frame_error_mm": 0.0293,
+      "max_frame_error_deg": 0.0001,
+      "least_clearance_m": 0.053699,
+      "least_clearance_pair": "pin_arm_a_tool_pin_tool_nose to bay_module_5_frame_long_a (in a working zone, with its relief)",
+      "least_clearance_t": 227.222059,
+      "plan_least_clearance_m": 0.053702,
+      "torque_ratio": [
+        0.1107,
+        0.9231,
+        0.3226,
+        0.0165,
+        0.0466,
+        0.0,
+        0.1444
+      ],
+      "spans": [
+        [
+          225.04787,
+          227.220793
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 112,
+      "what": "pin 4/2",
+      "arm": "pin_arm_a",
+      "start_s": 230.220793,
+      "end_s": 232.718736,
+      "planned_s": 2.497943,
+      "max_joint_error_mrad": 0.0177,
+      "max_frame_error_mm": 0.0305,
+      "max_frame_error_deg": 0.0002,
+      "least_clearance_m": 0.053702,
+      "least_clearance_pair": "pin_arm_a_tool_pin_tool_nose to bay_module_5_frame_long_a (in a working zone, with its relief)",
+      "least_clearance_t": 230.222059,
+      "plan_least_clearance_m": 0.053702,
+      "torque_ratio": [
+        0.0001,
+        0.934,
+        0.3237,
+        0.0002,
+        0.0266,
+        0.0,
+        0.008
+      ],
+      "spans": [
+        [
+          232.220793,
+          232.718736
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 113,
+      "what": "locate 4/3",
+      "arm": "pin_arm_a",
+      "start_s": 232.718736,
+      "end_s": 237.942636,
+      "planned_s": 5.2239,
+      "max_joint_error_mrad": 0.0221,
+      "max_frame_error_mm": 0.0262,
+      "max_frame_error_deg": 0.0013,
+      "least_clearance_m": 0.053172,
+      "least_clearance_pair": "pin_arm_a_tool_pin_tool_nose to bay_tube",
+      "least_clearance_t": 233.412059,
+      "plan_least_clearance_m": 0.053173,
+      "torque_ratio": [
+        0.2751,
+        0.9213,
+        0.3849,
+        0.0464,
+        0.0407,
+        0.0015,
+        0.133
+      ],
+      "spans": [
+        [
+          232.718736,
+          234.942636
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 114,
+      "what": "pin 4/3",
+      "arm": "pin_arm_a",
+      "start_s": 237.942636,
+      "end_s": 240.41584,
+      "planned_s": 2.473204,
+      "max_joint_error_mrad": 0.0176,
+      "max_frame_error_mm": 0.0251,
+      "max_frame_error_deg": 0.0001,
+      "least_clearance_m": 0.054589,
+      "least_clearance_pair": "pin_arm_a_tool_pin_tool_nose to bay_module_5_frame_long_a (in a working zone, with its relief)",
+      "least_clearance_t": 237.952059,
+      "plan_least_clearance_m": 0.054589,
+      "torque_ratio": [
+        0.0024,
+        0.9325,
+        0.2997,
+        0.0004,
+        0.0333,
+        0.0,
+        0.0024
+      ],
+      "spans": [
+        [
+          239.942636,
+          240.41584
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 115,
+      "what": "locate 4/1",
+      "arm": "pin_arm_a",
+      "start_s": 240.41584,
+      "end_s": 245.599975,
+      "planned_s": 5.184135,
+      "max_joint_error_mrad": 0.0179,
+      "max_frame_error_mm": 0.0204,
+      "max_frame_error_deg": 0.0001,
+      "least_clearance_m": 0.054813,
+      "least_clearance_pair": "pin_arm_a_tool_pin_tool_nose to bay_module_3_frame_long_b (in a working zone, with its relief)",
+      "least_clearance_t": 242.602059,
+      "plan_least_clearance_m": 0.054817,
+      "torque_ratio": [
+        0.129,
+        0.9227,
+        0.2976,
+        0.0197,
+        0.0436,
+        0.0,
+        0.1415
+      ],
+      "spans": [
+        [
+          240.41584,
+          242.599975
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 116,
+      "what": "pin 4/1",
+      "arm": "pin_arm_a",
+      "start_s": 245.599975,
+      "end_s": 247.599975,
+      "planned_s": 2.0,
+      "max_joint_error_mrad": 0.0,
+      "max_frame_error_mm": 0.0,
+      "max_frame_error_deg": 0.0,
+      "least_clearance_m": 0.054817,
+      "least_clearance_pair": "pin_arm_a_tool_pin_tool_nose to bay_module_3_frame_long_b (in a working zone, with its relief)",
+      "least_clearance_t": 245.602059,
+      "plan_least_clearance_m": 0.054817,
+      "torque_ratio": [
+        0.0,
+        0.5205,
+        0.2472,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "spans": [],
+      "counted": true
+    },
+    {
+      "number": 117,
+      "what": "swage 4/1",
+      "arm": "pin_arm_a",
+      "start_s": 247.599975,
+      "end_s": 251.039826,
+      "planned_s": 3.439851,
+      "max_joint_error_mrad": 0.018,
+      "max_frame_error_mm": 0.023,
+      "max_frame_error_deg": 0.0001,
+      "least_clearance_m": 0.054817,
+      "least_clearance_pair": "pin_arm_a_tool_pin_tool_nose to bay_module_3_frame_long_b (in a working zone, with its relief)",
+      "least_clearance_t": 247.602059,
+      "plan_least_clearance_m": 0.054817,
+      "torque_ratio": [
+        0.0021,
+        0.935,
+        0.2927,
+        0.0001,
+        0.0451,
+        0.0001,
+        0.0034
+      ],
+      "spans": [
+        [
+          250.599975,
+          251.039826
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 118,
+      "what": "swage 4/0",
+      "arm": "pin_arm_a",
+      "start_s": 251.039826,
+      "end_s": 256.510514,
+      "planned_s": 5.470688,
+      "max_joint_error_mrad": 0.019,
+      "max_frame_error_mm": 0.024,
+      "max_frame_error_deg": 0.0021,
+      "least_clearance_m": 0.053425,
+      "least_clearance_pair": "pin_arm_a_tool_pin_tool_nose to bay_tube",
+      "least_clearance_t": 251.952059,
+      "plan_least_clearance_m": 0.053419,
+      "torque_ratio": [
+        0.1664,
+        0.932,
+        0.4396,
+        0.0732,
+        0.059,
+        0.0158,
+        0.1323
+      ],
+      "spans": [
+        [
+          251.039826,
+          253.096998
+        ],
+        [
+          256.096998,
+          256.510514
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 119,
+      "what": "swage 4/3",
+      "arm": "pin_arm_c",
+      "start_s": 247.599975,
+      "end_s": 254.237692,
+      "planned_s": 6.637717,
+      "max_joint_error_mrad": 0.0432,
+      "max_frame_error_mm": 0.0624,
+      "max_frame_error_deg": 0.0017,
+      "least_clearance_m": 0.055983,
+      "least_clearance_pair": "pin_arm_c_tool_pin_tool_body to bay_rail_5_foot_a_pos (in a working zone, with its relief)",
+      "least_clearance_t": 250.929975,
+      "plan_least_clearance_m": 0.056,
+      "torque_ratio": [
+        0.6321,
+        0.9276,
+        0.7316,
+        0.1317,
+        0.219,
+        0.0216,
+        0.1724
+      ],
+      "spans": [
+        [
+          247.599975,
+          250.922333
+        ],
+        [
+          253.922333,
+          254.237692
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 120,
+      "what": "swage 4/2",
+      "arm": "pin_arm_b",
+      "start_s": 247.599975,
+      "end_s": 252.228153,
+      "planned_s": 4.628178,
+      "max_joint_error_mrad": 0.2473,
+      "max_frame_error_mm": 0.0368,
+      "max_frame_error_deg": 0.0143,
+      "least_clearance_m": 0.055981,
+      "least_clearance_pair": "pin_arm_b_tool_pin_tool_body to bay_rail_5_web_a_neg (in a working zone, with its relief)",
+      "least_clearance_t": 248.909705,
+      "plan_least_clearance_m": 0.056,
+      "torque_ratio": [
+        0.0353,
+        0.925,
+        0.8851,
+        0.0052,
+        0.2611,
+        0.4984,
+        0.1092
+      ],
+      "spans": [
+        [
+          247.599975,
+          248.908395
+        ],
+        [
+          251.908395,
+          252.228153
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 121,
+      "what": "back to wait",
+      "arm": "module_arm",
+      "start_s": 189.061929,
+      "end_s": 192.269341,
+      "planned_s": 3.207412,
+      "max_joint_error_mrad": 0.0271,
+      "max_frame_error_mm": 0.0515,
+      "max_frame_error_deg": 0.0013,
+      "least_clearance_m": 0.150957,
+      "least_clearance_pair": "module_arm_tool_combined_gripper_cups to bay_rail_7_top",
+      "least_clearance_t": 189.071929,
+      "plan_least_clearance_m": 0.150957,
+      "torque_ratio": [
+        0.6337,
+        0.7141,
+        0.2469,
+        0.0437,
+        0.1019,
+        0.1915,
+        0.6587
+      ],
+      "spans": [
+        [
+          189.061929,
+          192.269341
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 122,
+      "what": "back to wait",
+      "arm": "pin_arm_a",
+      "start_s": 256.510514,
+      "end_s": 258.287502,
+      "planned_s": 1.776988,
+      "max_joint_error_mrad": 0.0635,
+      "max_frame_error_mm": 0.2931,
+      "max_frame_error_deg": 0.0053,
+      "least_clearance_m": 0.053524,
+      "least_clearance_pair": "pin_arm_a_tool_pin_tool_nose to bay_module_3_flange_long_b",
+      "least_clearance_t": 257.262059,
+      "plan_least_clearance_m": 0.053528,
+      "torque_ratio": [
+        0.9429,
+        0.8723,
+        0.6365,
+        0.0839,
+        0.2474,
+        0.0142,
+        0.1951
+      ],
+      "spans": [
+        [
+          256.510514,
+          258.287502
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 123,
+      "what": "back to wait",
+      "arm": "pin_arm_b",
+      "start_s": 252.228153,
+      "end_s": 256.221303,
+      "planned_s": 3.99315,
+      "max_joint_error_mrad": 0.0769,
+      "max_frame_error_mm": 0.3189,
+      "max_frame_error_deg": 0.0067,
+      "least_clearance_m": 0.053749,
+      "least_clearance_pair": "pin_arm_b_tool_pin_tool_body to bay_module_5_flange_long_b",
+      "least_clearance_t": 254.999705,
+      "plan_least_clearance_m": 0.053749,
+      "torque_ratio": [
+        0.585,
+        0.8687,
+        0.6644,
+        0.5193,
+        0.1882,
+        0.2048,
+        0.189
+      ],
+      "spans": [
+        [
+          252.228153,
+          256.221303
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 124,
+      "what": "back to wait",
+      "arm": "bolt_arm",
+      "start_s": 197.505713,
+      "end_s": 198.786558,
+      "planned_s": 1.280845,
+      "max_joint_error_mrad": 0.0814,
+      "max_frame_error_mm": 0.2758,
+      "max_frame_error_deg": 0.0083,
+      "least_clearance_m": 0.053227,
+      "least_clearance_pair": "bolt_arm_tool_nutrunner_socket to bay_rail_7_foot_b_pos",
+      "least_clearance_t": 197.67214,
+      "plan_least_clearance_m": 0.053221,
+      "torque_ratio": [
+        0.7693,
+        0.7908,
+        0.7928,
+        0.1793,
+        0.3937,
+        0.1033,
+        0.0965
+      ],
+      "spans": [
+        [
+          197.505713,
+          198.786558
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 125,
+      "what": "back to wait",
+      "arm": "module_arm_a",
+      "start_s": 200.88262,
+      "end_s": 202.68838,
+      "planned_s": 1.80576,
+      "max_joint_error_mrad": 0.0479,
+      "max_frame_error_mm": 0.0938,
+      "max_frame_error_deg": 0.0033,
+      "least_clearance_m": 0.094588,
+      "least_clearance_pair": "module_arm_a_tool_module_gripper_plate to bay_module_4_laminate",
+      "least_clearance_t": 201.27262,
+      "plan_least_clearance_m": 0.094589,
+      "torque_ratio": [
+        0.92,
+        0.9186,
+        0.588,
+        0.4644,
+        0.6073,
+        0.0574,
+        0.776
+      ],
+      "spans": [
+        [
+          200.88262,
+          202.68838
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 126,
+      "what": "back to wait",
+      "arm": "pin_arm_c",
+      "start_s": 254.237692,
+      "end_s": 257.368677,
+      "planned_s": 3.130985,
+      "max_joint_error_mrad": 0.0554,
+      "max_frame_error_mm": 0.346,
+      "max_frame_error_deg": 0.0035,
+      "least_clearance_m": 0.056758,
+      "least_clearance_pair": "pin_arm_c_tool_pin_tool_nose to bay_module_5_flange_short_b",
+      "least_clearance_t": 255.269975,
+      "plan_least_clearance_m": 0.056755,
+      "torque_ratio": [
+        0.9277,
+        0.7722,
+        0.6232,
+        0.189,
+        0.3256,
+        0.114,
+        0.2023
+      ],
+      "spans": [
+        [
+          254.237692,
+          257.368677
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 128,
+      "what": "take rail 8",
+      "arm": "module_arm",
+      "start_s": 264.870437,
+      "end_s": 270.68073,
+      "planned_s": 5.810293,
+      "max_joint_error_mrad": 0.0412,
+      "max_frame_error_mm": 0.1998,
+      "max_frame_error_deg": 0.0006,
+      "least_clearance_m": 0.0639,
+      "least_clearance_pair": "module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision",
+      "least_clearance_t": 266.680437,
+      "plan_least_clearance_m": 0.0639,
+      "torque_ratio": [
+        0.0393,
+        0.9452,
+        0.3117,
+        0.0033,
+        0.6967,
+        0.0017,
+        0.58
+      ],
+      "spans": [
+        [
+          264.870437,
+          270.68073
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 130,
+      "what": "take rail 9",
+      "arm": "module_arm",
+      "start_s": 278.099936,
+      "end_s": 284.666669,
+      "planned_s": 6.566733,
+      "max_joint_error_mrad": 0.0412,
+      "max_frame_error_mm": 0.1951,
+      "max_frame_error_deg": 0.0006,
+      "least_clearance_m": 0.0639,
+      "least_clearance_pair": "module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision",
+      "least_clearance_t": 280.659936,
+      "plan_least_clearance_m": 0.0639,
+      "torque_ratio": [
+        0.3504,
+        0.9439,
+        0.3118,
+        0.0341,
+        0.6969,
+        0.1439,
+        0.7113
+      ],
+      "spans": [
+        [
+          278.099936,
+          284.666669
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 132,
+      "what": "bolt rail 8",
+      "arm": "bolt_arm",
+      "start_s": 277.790148,
+      "end_s": 288.856189,
+      "planned_s": 11.066041,
+      "max_joint_error_mrad": 0.0726,
+      "max_frame_error_mm": 0.0456,
+      "max_frame_error_deg": 0.0045,
+      "least_clearance_m": 0.053262,
+      "least_clearance_pair": "bolt_arm_tool_nutrunner_socket to bay_rail_8_web_b_pos",
+      "least_clearance_t": 281.420148,
+      "plan_least_clearance_m": 0.053251,
+      "torque_ratio": [
+        0.4414,
+        0.599,
+        0.7535,
+        0.1816,
+        0.2304,
+        0.1814,
+        0.0869
+      ],
+      "spans": [
+        [
+          277.790148,
+          282.544031
+        ],
+        [
+          288.544031,
+          288.856189
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 133,
+      "what": "bolt rail 9",
+      "arm": "bolt_arm",
+      "start_s": 292.360553,
+      "end_s": 300.86141,
+      "planned_s": 8.500857,
+      "max_joint_error_mrad": 0.0564,
+      "max_frame_error_mm": 0.0255,
+      "max_frame_error_deg": 0.0003,
+      "least_clearance_m": 0.070846,
+      "least_clearance_pair": "bolt_arm_tool_nutrunner_socket to bay_rail_9_strap_bottom",
+      "least_clearance_t": 293.910553,
+      "plan_least_clearance_m": 0.070846,
+      "torque_ratio": [
+        0.091,
+        0.5263,
+        0.7535,
+        0.029,
+        0.2301,
+        0.0004,
+        0.0727
+      ],
+      "spans": [
+        [
+          292.360553,
+          294.549253
+        ],
+        [
+          300.549253,
+          300.86141
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 136,
+      "what": "locate 6/0",
+      "arm": "pin_arm_a",
+      "start_s": 278.421357,
+      "end_s": 283.351916,
+      "planned_s": 4.930559,
+      "max_joint_error_mrad": 0.1583,
+      "max_frame_error_mm": 0.1158,
+      "max_frame_error_deg": 0.0085,
+      "least_clearance_m": 0.054172,
+      "least_clearance_pair": "pin_arm_a_tool_pin_tool_nose to bay_module_5_frame_long_b (in a working zone, with its relief)",
+      "least_clearance_t": 280.361357,
+      "plan_least_clearance_m": 0.054178,
+      "torque_ratio": [
+        0.9434,
+        0.9183,
+        0.9203,
+        0.1029,
+        0.3994,
+        0.3767,
+        0.1651
+      ],
+      "spans": [
+        [
+          278.421357,
+          280.351916
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 137,
+      "what": "pin 6/0",
+      "arm": "pin_arm_a",
+      "start_s": 283.351916,
+      "end_s": 285.765423,
+      "planned_s": 2.413507,
+      "max_joint_error_mrad": 0.0191,
+      "max_frame_error_mm": 0.0228,
+      "max_frame_error_deg": 0.0001,
+      "least_clearance_m": 0.054178,
+      "least_clearance_pair": "pin_arm_a_tool_pin_tool_nose to bay_module_5_frame_long_b (in a working zone, with its relief)",
+      "least_clearance_t": 283.361357,
+      "plan_least_clearance_m": 0.054178,
+      "torque_ratio": [
+        0.0088,
+        0.9321,
+        0.2814,
+        0.0009,
+        0.0591,
+        0.0,
+        0.0184
+      ],
+      "spans": [
+        [
+          285.351916,
+          285.765423
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 138,
+      "what": "locate 6/2",
+      "arm": "pin_arm_a",
+      "start_s": 285.765423,
+      "end_s": 290.980908,
+      "planned_s": 5.215485,
+      "max_joint_error_mrad": 0.0193,
+      "max_frame_error_mm": 0.0198,
+      "max_frame_error_deg": 0.001,
+      "least_clearance_m": 0.05314,
+      "least_clearance_pair": "pin_arm_a_arm_link_5_collision to holder_rover_mast_7",
+      "least_clearance_t": 286.551357,
+      "plan_least_clearance_m": 0.053132,
+      "torque_ratio": [
+        0.1629,
+        0.9189,
+        0.2963,
+        0.0223,
+        0.0456,
+        0.0038,
+        0.1438
+      ],
+      "spans": [
+        [
+          285.765423,
+          287.980908
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 139,
+      "what": "pin 6/2",
+      "arm": "pin_arm_a",
+      "start_s": 290.980908,
+      "end_s": 293.416943,
+      "planned_s": 2.436035,
+      "max_joint_error_mrad": 0.0181,
+      "max_frame_error_mm": 0.0224,
+      "max_frame_error_deg": 0.0001,
+      "least_clearance_m": 0.056,
+      "least_clearance_pair": "pin_arm_a_tool_pin_tool_body to bay_rail_7_foot_a_neg (in a working zone, with its relief)",
+      "least_clearance_t": 290.981357,
+      "plan_least_clearance_m": 0.056,
+      "torque_ratio": [
+        0.0,
+        0.9316,
+        0.2917,
+        0.0,
+        0.0472,
+        0.0,
+        0.0062
+      ],
+      "spans": [
+        [
+          292.980908,
+          293.416943
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 140,
+      "what": "locate 6/3",
+      "arm": "pin_arm_a",
+      "start_s": 294.666943,
+      "end_s": 299.561576,
+      "planned_s": 4.894633,
+      "max_joint_error_mrad": 0.0349,
+      "max_frame_error_mm": 0.0612,
+      "max_frame_error_deg": 0.0037,
+      "least_clearance_m": 0.053861,
+      "least_clearance_pair": "pin_arm_a_tool_pin_tool_nose to bay_tube",
+      "least_clearance_t": 295.061357,
+      "plan_least_clearance_m": 0.053853,
+      "torque_ratio": [
+        0.5507,
+        0.9222,
+        0.6525,
+        0.0157,
+        0.3034,
+        0.0005,
+        0.1883
+      ],
+      "spans": [
+        [
+          294.666943,
+          296.561576
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 141,
+      "what": "pin 6/3",
+      "arm": "pin_arm_a",
+      "start_s": 299.561576,
+      "end_s": 302.000828,
+      "planned_s": 2.439252,
+      "max_joint_error_mrad": 0.018,
+      "max_frame_error_mm": 0.0218,
+      "max_frame_error_deg": 0.0001,
+      "least_clearance_m": 0.055988,
+      "least_clearance_pair": "pin_arm_a_tool_pin_tool_nose to bay_module_7_frame_long_a (in a working zone, with its relief)",
+      "least_clearance_t": 299.571357,
+      "plan_least_clearance_m": 0.055988,
+      "torque_ratio": [
+        0.0,
+        0.9349,
+        0.2926,
+        0.0,
+        0.0455,
+        0.0,
+        0.0035
+      ],
+      "spans": [
+        [
+          301.561576,
+          302.000828
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 142,
+      "what": "locate 6/1",
+      "arm": "pin_arm_a",
+      "start_s": 302.000828,
+      "end_s": 308.945524,
+      "planned_s": 6.944696,
+      "max_joint_error_mrad": 0.1866,
+      "max_frame_error_mm": 0.1569,
+      "max_frame_error_deg": 0.0151,
+      "least_clearance_m": 0.054,
+      "least_clearance_pair": "pin_arm_a_tool_pin_tool_nose to holder_rover_body",
+      "least_clearance_t": 304.601357,
+      "plan_least_clearance_m": 0.053992,
+      "torque_ratio": [
+        0.9366,
+        0.9211,
+        0.9377,
+        0.5776,
+        0.9267,
+        0.4521,
+        0.1511
+      ],
+      "spans": [
+        [
+          302.000828,
+          305.945524
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 143,
+      "what": "pin 6/1",
+      "arm": "pin_arm_a",
+      "start_s": 308.945524,
+      "end_s": 311.369185,
+      "planned_s": 2.423661,
+      "max_joint_error_mrad": 0.0185,
+      "max_frame_error_mm": 0.0216,
+      "max_frame_error_deg": 0.0001,
+      "least_clearance_m": 0.05601,
+      "least_clearance_pair": "pin_arm_a_tool_pin_tool_body to bay_rail_6_web_b_pos (in a working zone, with its relief)",
+      "least_clearance_t": 308.951357,
+      "plan_least_clearance_m": 0.05601,
+      "torque_ratio": [
+        0.0007,
+        0.9339,
+        0.2886,
+        0.0006,
+        0.054,
+        0.0001,
+        0.004
+      ],
+      "spans": [
+        [
+          310.945524,
+          311.369185
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 144,
+      "what": "swage 6/2",
+      "arm": "pin_arm_a",
+      "start_s": 311.369185,
+      "end_s": 318.347782,
+      "planned_s": 6.978597,
+      "max_joint_error_mrad": 0.0523,
+      "max_frame_error_mm": 0.1016,
+      "max_frame_error_deg": 0.0048,
+      "least_clearance_m": 0.054092,
+      "least_clearance_pair": "pin_arm_a_tool_pin_tool_nose to bay_module_7_frame_long_a (in a working zone, with its relief)",
+      "least_clearance_t": 314.911357,
+      "plan_least_clearance_m": 0.054097,
+      "torque_ratio": [
+        0.9256,
+        0.9309,
+        0.765,
+        0.1198,
+        0.344,
+        0.0477,
+        0.2178
+      ],
+      "spans": [
+        [
+          311.369185,
+          314.911747
+        ],
+        [
+          317.911747,
+          318.347782
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 145,
+      "what": "swage 6/0",
+      "arm": "pin_arm_a",
+      "start_s": 318.347782,
+      "end_s": 324.003499,
+      "planned_s": 5.655717,
+      "max_joint_error_mrad": 0.0191,
+      "max_frame_error_mm": 0.0251,
+      "max_frame_error_deg": 0.0004,
+      "least_clearance_m": 0.052782,
+      "least_clearance_pair": "pin_arm_a_arm_link_5_collision to holder_rover_mast_7",
+      "least_clearance_t": 319.201357,
+      "plan_least_clearance_m": 0.052776000000000003,
+      "torque_ratio": [
+        0.2655,
+        0.932,
+        0.305,
+        0.0728,
+        0.0591,
+        0.0284,
+        0.1438
+      ],
+      "spans": [
+        [
+          318.347782,
+          320.589992
+        ],
+        [
+          323.589992,
+          324.003499
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 148,
+      "what": "locate 7/0",
+      "arm": "pin_arm_b",
+      "start_s": 301.004447,
+      "end_s": 307.186566,
+      "planned_s": 6.182119,
+      "max_joint_error_mrad": 0.0225,
+      "max_frame_error_mm": 0.0429,
+      "max_frame_error_deg": 0.0026,
+      "least_clearance_m": 0.053777,
+      "least_clearance_pair": "pin_arm_b_tool_pin_tool_nose to bay_rail_7_foot_b_neg",
+      "least_clearance_t": 303.144447,
+      "plan_least_clearance_m": 0.053779,
+      "torque_ratio": [
+        0.338,
+        0.9244,
+        0.3791,
+        0.1151,
+        0.1351,
+        0.037,
+        0.1631
+      ],
+      "spans": [
+        [
+          301.004447,
+          304.186566
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 149,
+      "what": "pin 7/0",
+      "arm": "pin_arm_b",
+      "start_s": 307.186566,
+      "end_s": 309.721338,
+      "planned_s": 2.534772,
+      "max_joint_error_mrad": 0.0177,
+      "max_frame_error_mm": 0.04,
+      "max_frame_error_deg": 0.0003,
+      "least_clearance_m": 0.055738,
+      "least_clearance_pair": "pin_arm_b_tool_pin_tool_nose to bay_module_6_frame_long_b (in a working zone, with its relief)",
+      "least_clearance_t": 307.194447,
+      "plan_least_clearance_m": 0.055738,
+      "torque_ratio": [
+        0.0,
+        0.9342,
+        0.3524,
+        0.0,
+        0.0231,
+        0.0,
+        0.0022
+      ],
+      "spans": [
+        [
+          309.186566,
+          309.721338
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 150,
+      "what": "locate 7/2",
+      "arm": "pin_arm_b",
+      "start_s": 310.471338,
+      "end_s": 316.208182,
+      "planned_s": 5.736844,
+      "max_joint_error_mrad": 0.0889,
+      "max_frame_error_mm": 0.0492,
+      "max_frame_error_deg": 0.0058,
+      "least_clearance_m": 0.053394,
+      "least_clearance_pair": "pin_arm_b_tool_pin_tool_nose to bay_rail_7_strap_ears",
+      "least_clearance_t": 311.054447,
+      "plan_least_clearance_m": 0.053394,
+      "torque_ratio": [
+        0.4204,
+        0.9051,
+        0.5453,
+        0.3642,
+        0.1974,
+        0.1431,
+        0.1333
+      ],
+      "spans": [
+        [
+          310.471338,
+          313.208182
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 151,
+      "what": "pin 7/2",
+      "arm": "pin_arm_b",
+      "start_s": 316.208182,
+      "end_s": 318.568952,
+      "planned_s": 2.36077,
+      "max_joint_error_mrad": 0.0281,
+      "max_frame_error_mm": 0.0246,
+      "max_frame_error_deg": 0.0002,
+      "least_clearance_m": 0.056,
+      "least_clearance_pair": "pin_arm_b_tool_pin_tool_body to bay_rail_8_web_a_neg (in a working zone, with its relief)",
+      "least_clearance_t": 316.214447,
+      "plan_least_clearance_m": 0.056,
+      "torque_ratio": [
+        0.0139,
+        0.9638,
+        0.1709,
+        0.0033,
+        0.1154,
+        0.0023,
+        0.0238
+      ],
+      "spans": [
+        [
+          318.208182,
+          318.568952
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 152,
+      "what": "locate 7/3",
+      "arm": "pin_arm_b",
+      "start_s": 318.568952,
+      "end_s": 324.001127,
+      "planned_s": 5.432175,
+      "max_joint_error_mrad": 0.0292,
+      "max_frame_error_mm": 0.032,
+      "max_frame_error_deg": 0.0011,
+      "least_clearance_m": 0.053637,
+      "least_clearance_pair": "pin_arm_b_tool_pin_tool_nose to bay_tube",
+      "least_clearance_t": 319.744447,
+      "plan_least_clearance_m": 0.053639,
+      "torque_ratio": [
+        0.3734,
+        0.9264,
+        0.3385,
+        0.0631,
+        0.0968,
+        0.042,
+        0.1586
+      ],
+      "spans": [
+        [
+          318.568952,
+          321.001127
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 153,
+      "what": "pin 7/3",
+      "arm": "pin_arm_b",
+      "start_s": 324.001127,
+      "end_s": 326.390942,
+      "planned_s": 2.389815,
+      "max_joint_error_mrad": 0.021,
+      "max_frame_error_mm": 0.0234,
+      "max_frame_error_deg": 0.0002,
+      "least_clearance_m": 0.054062,
+      "least_clearance_pair": "pin_arm_b_tool_pin_tool_nose to bay_module_8_frame_long_a (in a working zone, with its relief)",
+      "least_clearance_t": 324.004447,
+      "plan_least_clearance_m": 0.054062,
+      "torque_ratio": [
+        0.0001,
+        0.9422,
+        0.2643,
+        0.0,
+        0.0756,
+        0.0,
+        0.0
+      ],
+      "spans": [
+        [
+          326.001127,
+          326.390942
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 154,
+      "what": "locate 7/1",
+      "arm": "pin_arm_b",
+      "start_s": 326.390942,
+      "end_s": 330.896181,
+      "planned_s": 4.505239,
+      "max_joint_error_mrad": 0.0333,
+      "max_frame_error_mm": 0.0719,
+      "max_frame_error_deg": 0.0019,
+      "least_clearance_m": 0.054033,
+      "least_clearance_pair": "pin_arm_b_tool_pin_tool_nose to bay_module_6_frame_long_b (in a working zone, with its relief)",
+      "least_clearance_t": 327.904447,
+      "plan_least_clearance_m": 0.054036,
+      "torque_ratio": [
+        0.754,
+        0.924,
+        0.4876,
+        0.1069,
+        0.0954,
+        0.0005,
+        0.2263
+      ],
+      "spans": [
+        [
+          326.390942,
+          327.896181
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 155,
+      "what": "pin 7/1",
+      "arm": "pin_arm_b",
+      "start_s": 330.896181,
+      "end_s": 333.375557,
+      "planned_s": 2.479376,
+      "max_joint_error_mrad": 0.0177,
+      "max_frame_error_mm": 0.0265,
+      "max_frame_error_deg": 0.0001,
+      "least_clearance_m": 0.054036,
+      "least_clearance_pair": "pin_arm_b_tool_pin_tool_nose to bay_module_6_frame_long_b (in a working zone, with its relief)",
+      "least_clearance_t": 330.904447,
+      "plan_least_clearance_m": 0.054036,
+      "torque_ratio": [
+        0.0303,
+        0.9355,
+        0.308,
+        0.0011,
+        0.0325,
+        0.0004,
+        0.0022
+      ],
+      "spans": [
+        [
+          332.896181,
+          333.375557
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 156,
+      "what": "swage 7/2",
+      "arm": "pin_arm_b",
+      "start_s": 333.375557,
+      "end_s": 339.010503,
+      "planned_s": 5.634946,
+      "max_joint_error_mrad": 0.1224,
+      "max_frame_error_mm": 0.0794,
+      "max_frame_error_deg": 0.0111,
+      "least_clearance_m": 0.05403,
+      "least_clearance_pair": "pin_arm_b_tool_pin_tool_nose to bay_tube",
+      "least_clearance_t": 334.244447,
+      "plan_least_clearance_m": 0.054031,
+      "torque_ratio": [
+        0.9412,
+        0.9636,
+        0.6817,
+        0.4959,
+        0.1866,
+        0.0678,
+        0.2771
+      ],
+      "spans": [
+        [
+          333.375557,
+          335.649732
+        ],
+        [
+          338.649732,
+          339.010503
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 159,
+      "what": "locate 8/0",
+      "arm": "pin_arm_b",
+      "start_s": 339.010503,
+      "end_s": 342.973435,
+      "planned_s": 3.962932,
+      "max_joint_error_mrad": 0.0284,
+      "max_frame_error_mm": 0.0246,
+      "max_frame_error_deg": 0.0014,
+      "least_clearance_m": 0.055981,
+      "least_clearance_pair": "pin_arm_b_tool_pin_tool_body to bay_rail_8_web_b_neg (in a working zone, with its relief)",
+      "least_clearance_t": 339.974447,
+      "plan_least_clearance_m": 0.056005,
+      "torque_ratio": [
+        0.267,
+        0.9093,
+        0.309,
+        0.0214,
+        0.1,
+        0.0004,
+        0.0816
+      ],
+      "spans": [
+        [
+          339.010503,
+          339.973435
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 160,
+      "what": "pin 8/0",
+      "arm": "pin_arm_b",
+      "start_s": 342.973435,
+      "end_s": 345.334108,
+      "planned_s": 2.360673,
+      "max_joint_error_mrad": 0.0274,
+      "max_frame_error_mm": 0.0247,
+      "max_frame_error_deg": 0.0002,
+      "least_clearance_m": 0.056005,
+      "least_clearance_pair": "pin_arm_b_tool_pin_tool_body to bay_rail_8_web_b_neg (in a working zone, with its relief)",
+      "least_clearance_t": 342.974447,
+      "plan_least_clearance_m": 0.056005,
+      "torque_ratio": [
+        0.0073,
+        0.9672,
+        0.1845,
+        0.0009,
+        0.1116,
+        0.0,
+        0.02
+      ],
+      "spans": [
+        [
+          344.973435,
+          345.334108
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 161,
+      "what": "locate 8/2",
+      "arm": "pin_arm_b",
+      "start_s": 345.334108,
+      "end_s": 350.116856,
+      "planned_s": 4.782748,
+      "max_joint_error_mrad": 0.0278,
+      "max_frame_error_mm": 0.0288,
+      "max_frame_error_deg": 0.0005,
+      "least_clearance_m": 0.055997,
+      "least_clearance_pair": "pin_arm_b_tool_pin_tool_body to bay_rail_9_foot_a_neg (in a working zone, with its relief)",
+      "least_clearance_t": 347.124447,
+      "plan_least_clearance_m": 0.056013,
+      "torque_ratio": [
+        0.2513,
+        0.9222,
+        0.3576,
+        0.0334,
+        0.0721,
+        0.0001,
+        0.1627
+      ],
+      "spans": [
+        [
+          345.334108,
+          347.116856
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 162,
+      "what": "pin 8/2",
+      "arm": "pin_arm_b",
+      "start_s": 350.116856,
+      "end_s": 352.534712,
+      "planned_s": 2.417856,
+      "max_joint_error_mrad": 0.0185,
+      "max_frame_error_mm": 0.0223,
+      "max_frame_error_deg": 0.0001,
+      "least_clearance_m": 0.056013,
+      "least_clearance_pair": "pin_arm_b_tool_pin_tool_body to bay_rail_9_foot_a_neg (in a working zone, with its relief)",
+      "least_clearance_t": 350.124447,
+      "plan_least_clearance_m": 0.056013,
+      "torque_ratio": [
+        0.0001,
+        0.9231,
+        0.2868,
+        0.0007,
+        0.0582,
+        0.0004,
+        0.0103
+      ],
+      "spans": [
+        [
+          352.116856,
+          352.534712
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 163,
+      "what": "locate 8/3",
+      "arm": "pin_arm_b",
+      "start_s": 352.534712,
+      "end_s": 357.465776,
+      "planned_s": 4.931064,
+      "max_joint_error_mrad": 0.034,
+      "max_frame_error_mm": 0.0621,
+      "max_frame_error_deg": 0.004,
+      "least_clearance_m": 0.053243,
+      "least_clearance_pair": "pin_arm_b_tool_pin_tool_nose to bay_tube_neck",
+      "least_clearance_t": 353.254447,
+      "plan_least_clearance_m": 0.053244,
+      "torque_ratio": [
+        0.5613,
+        0.9238,
+        0.67,
+        0.2512,
+        0.1874,
+        0.089,
+        0.1386
+      ],
+      "spans": [
+        [
+          352.534712,
+          354.465776
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 164,
+      "what": "pin 8/3",
+      "arm": "pin_arm_b",
+      "start_s": 357.465776,
+      "end_s": 359.950008,
+      "planned_s": 2.484232,
+      "max_joint_error_mrad": 0.0172,
+      "max_frame_error_mm": 0.0259,
+      "max_frame_error_deg": 0.0001,
+      "least_clearance_m": 0.056003,
+      "least_clearance_pair": "pin_arm_b_tool_pin_tool_body to bay_rail_9_foot_a_pos (in a working zone, with its relief)",
+      "least_clearance_t": 357.474447,
+      "plan_least_clearance_m": 0.056003,
+      "torque_ratio": [
+        0.0168,
+        0.9231,
+        0.3043,
+        0.0025,
+        0.0318,
+        0.0,
+        0.0081
+      ],
+      "spans": [
+        [
+          359.465776,
+          359.950008
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 165,
+      "what": "locate 8/1",
+      "arm": "pin_arm_b",
+      "start_s": 359.950008,
+      "end_s": 364.713265,
+      "planned_s": 4.763257,
+      "max_joint_error_mrad": 0.0207,
+      "max_frame_error_mm": 0.0303,
+      "max_frame_error_deg": 0.0005,
+      "least_clearance_m": 0.05482,
+      "least_clearance_pair": "pin_arm_b_tool_pin_tool_nose to bay_module_7_frame_long_b (in a working zone, with its relief)",
+      "least_clearance_t": 361.714447,
+      "plan_least_clearance_m": 0.054826,
+      "torque_ratio": [
+        0.2723,
+        0.9274,
+        0.377,
+        0.042,
+        0.0691,
+        0.0001,
+        0.1622
+      ],
+      "spans": [
+        [
+          359.950008,
+          361.713265
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 166,
+      "what": "pin 8/1",
+      "arm": "pin_arm_b",
+      "start_s": 364.713265,
+      "end_s": 367.107258,
+      "planned_s": 2.393993,
+      "max_joint_error_mrad": 0.0205,
+      "max_frame_error_mm": 0.0225,
+      "max_frame_error_deg": 0.0001,
+      "least_clearance_m": 0.054826,
+      "least_clearance_pair": "pin_arm_b_tool_pin_tool_nose to bay_module_7_frame_long_b (in a working zone, with its relief)",
+      "least_clearance_t": 364.714447,
+      "plan_least_clearance_m": 0.054826,
+      "torque_ratio": [
+        0.0068,
+        0.942,
+        0.2721,
+        0.0008,
+        0.0716,
+        0.0001,
+        0.0053
+      ],
+      "spans": [
+        [
+          366.713265,
+          367.107258
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 167,
+      "what": "swage 8/2",
+      "arm": "pin_arm_b",
+      "start_s": 367.107258,
+      "end_s": 372.32615,
+      "planned_s": 5.218892,
+      "max_joint_error_mrad": 0.0385,
+      "max_frame_error_mm": 0.0761,
+      "max_frame_error_deg": 0.0041,
+      "least_clearance_m": 0.053151,
+      "least_clearance_pair": "pin_arm_b_tool_pin_tool_nose to bay_tube",
+      "least_clearance_t": 367.714447,
+      "plan_least_clearance_m": 0.053152,
+      "torque_ratio": [
+        0.7654,
+        0.9232,
+        0.4846,
+        0.1216,
+        0.0937,
+        0.0773,
+        0.2289
+      ],
+      "spans": [
+        [
+          367.107258,
+          368.908294
+        ],
+        [
+          371.908294,
+          372.32615
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 168,
+      "what": "swage 8/0",
+      "arm": "pin_arm_b",
+      "start_s": 372.32615,
+      "end_s": 377.431936,
+      "planned_s": 5.105786,
+      "max_joint_error_mrad": 0.0272,
+      "max_frame_error_mm": 0.0286,
+      "max_frame_error_deg": 0.0005,
+      "least_clearance_m": 0.055982,
+      "least_clearance_pair": "pin_arm_b_tool_pin_tool_body to bay_rail_8_web_b_neg (in a working zone, with its relief)",
+      "least_clearance_t": 374.074447,
+      "plan_least_clearance_m": 0.056005,
+      "torque_ratio": [
+        0.2249,
+        0.9678,
+        0.3874,
+        0.0334,
+        0.1117,
+        0.0001,
+        0.1621
+      ],
+      "spans": [
+        [
+          372.32615,
+          374.071264
+        ],
+        [
+          377.071264,
+          377.431936
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 169,
+      "what": "swage 6/1",
+      "arm": "pin_arm_c",
+      "start_s": 311.369185,
+      "end_s": 318.019238,
+      "planned_s": 6.650053,
+      "max_joint_error_mrad": 0.0264,
+      "max_frame_error_mm": 0.0576,
+      "max_frame_error_deg": 0.0018,
+      "least_clearance_m": 0.053858,
+      "least_clearance_pair": "pin_arm_c_tool_pin_tool_nose to bay_module_5_frame_long_b (in a working zone, with its relief)",
+      "least_clearance_t": 314.589185,
+      "plan_least_clearance_m": 0.053863,
+      "torque_ratio": [
+        0.5412,
+        0.9273,
+        0.5575,
+        0.0755,
+        0.1463,
+        0.0476,
+        0.2236
+      ],
+      "spans": [
+        [
+          311.369185,
+          314.586465
+        ],
+        [
+          317.586465,
+          318.019238
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 170,
+      "what": "swage 6/3",
+      "arm": "pin_arm_c",
+      "start_s": 332.519238,
+      "end_s": 338.220085,
+      "planned_s": 5.700847,
+      "max_joint_error_mrad": 0.0178,
+      "max_frame_error_mm": 0.0245,
+      "max_frame_error_deg": 0.0003,
+      "least_clearance_m": 0.05421,
+      "least_clearance_pair": "pin_arm_c_tool_pin_tool_nose to bay_module_7_frame_long_a (in a working zone, with its relief)",
+      "least_clearance_t": 334.759238,
+      "plan_least_clearance_m": 0.054213,
+      "torque_ratio": [
+        0.1399,
+        0.9304,
+        0.2963,
+        0.0306,
+        0.0366,
+        0.0021,
+        0.1518
+      ],
+      "spans": [
+        [
+          332.519238,
+          334.75689
+        ],
+        [
+          337.75689,
+          338.220085
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 171,
+      "what": "swage 7/1",
+      "arm": "pin_arm_a",
+      "start_s": 364.875557,
+      "end_s": 371.593192,
+      "planned_s": 6.717635,
+      "max_joint_error_mrad": 0.0517,
+      "max_frame_error_mm": 0.0655,
+      "max_frame_error_deg": 0.0033,
+      "least_clearance_m": 0.05486,
+      "least_clearance_pair": "pin_arm_a_arm_link_3_collision to holder_rover_mast_7",
+      "least_clearance_t": 367.835557,
+      "plan_least_clearance_m": 0.054859,
+      "torque_ratio": [
+        0.7621,
+        0.9339,
+        0.3938,
+        0.4233,
+        0.1375,
+        0.0496,
+        0.1485
+      ],
+      "spans": [
+        [
+          364.875557,
+          368.082834
+        ],
+        [
+          371.082834,
+          371.593192
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 172,
+      "what": "swage 7/3",
+      "arm": "pin_arm_c",
+      "start_s": 366.220085,
+      "end_s": 371.74743,
+      "planned_s": 5.527345,
+      "max_joint_error_mrad": 0.0478,
+      "max_frame_error_mm": 0.0425,
+      "max_frame_error_deg": 0.0011,
+      "least_clearance_m": 0.055983,
+      "least_clearance_pair": "pin_arm_c_tool_pin_tool_body to bay_rail_8_foot_a_pos (in a working zone, with its relief)",
+      "least_clearance_t": 368.430085,
+      "plan_least_clearance_m": 0.056,
+      "torque_ratio": [
+        0.1073,
+        0.9154,
+        0.7973,
+        0.0169,
+        0.2431,
+        0.0841,
+        0.1528
+      ],
+      "spans": [
+        [
+          366.220085,
+          368.427757
+        ],
+        [
+          371.427757,
+          371.74743
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 173,
+      "what": "swage 7/0",
+      "arm": "pin_arm_a",
+      "start_s": 371.593192,
+      "end_s": 376.938889,
+      "planned_s": 5.345697,
+      "max_joint_error_mrad": 0.0186,
+      "max_frame_error_mm": 0.0326,
+      "max_frame_error_deg": 0.0013,
+      "least_clearance_m": 0.053266,
+      "least_clearance_pair": "pin_arm_a_tool_pin_tool_nose to bay_tube",
+      "least_clearance_t": 372.045557,
+      "plan_least_clearance_m": 0.053261,
+      "torque_ratio": [
+        0.3249,
+        0.9284,
+        0.4779,
+        0.1035,
+        0.0392,
+        0.0078,
+        0.132
+      ],
+      "spans": [
+        [
+          371.593192,
+          373.481929
+        ],
+        [
+          376.481929,
+          376.938889
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 174,
+      "what": "swage 8/1",
+      "arm": "pin_arm_c",
+      "start_s": 371.74743,
+      "end_s": 376.870395,
+      "planned_s": 5.122965,
+      "max_joint_error_mrad": 0.1042,
+      "max_frame_error_mm": 0.0771,
+      "max_frame_error_deg": 0.0064,
+      "least_clearance_m": 0.053118,
+      "least_clearance_pair": "pin_arm_c_tool_pin_tool_nose to bay_rail_8_foot_b_pos",
+      "least_clearance_t": 372.450085,
+      "plan_least_clearance_m": 0.053118,
+      "torque_ratio": [
+        0.8387,
+        0.9369,
+        0.7275,
+        0.1422,
+        0.3319,
+        0.2843,
+        0.1718
+      ],
+      "spans": [
+        [
+          371.74743,
+          373.445346
+        ],
+        [
+          376.445346,
+          376.870395
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 175,
+      "what": "swage 8/3",
+      "arm": "pin_arm_c",
+      "start_s": 376.870395,
+      "end_s": 382.531304,
+      "planned_s": 5.660909,
+      "max_joint_error_mrad": 0.0188,
+      "max_frame_error_mm": 0.0241,
+      "max_frame_error_deg": 0.0001,
+      "least_clearance_m": 0.055994,
+      "least_clearance_pair": "pin_arm_c_tool_pin_tool_body to bay_rail_9_web_a_pos (in a working zone, with its relief)",
+      "least_clearance_t": 379.080085,
+      "plan_least_clearance_m": 0.056007,
+      "torque_ratio": [
+        0.114,
+        0.9291,
+        0.2964,
+        0.0172,
+        0.0415,
+        0.0038,
+        0.1499
+      ],
+      "spans": [
+        [
+          376.870395,
+          379.073105
+        ],
+        [
+          382.073105,
+          382.531304
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 178,
+      "what": "back to wait",
+      "arm": "module_arm",
+      "start_s": 292.673787,
+      "end_s": 295.764642,
+      "planned_s": 3.090855,
+      "max_joint_error_mrad": 0.03,
+      "max_frame_error_mm": 0.0586,
+      "max_frame_error_deg": 0.0015,
+      "least_clearance_m": 0.151014,
+      "least_clearance_pair": "module_arm_tool_combined_gripper_cups to bay_rail_9_top",
+      "least_clearance_t": 292.683787,
+      "plan_least_clearance_m": 0.151014,
+      "torque_ratio": [
+        0.7166,
+        0.7484,
+        0.2639,
+        0.0498,
+        0.1019,
+        0.2016,
+        0.6559
+      ],
+      "spans": [
+        [
+          292.673787,
+          295.764642
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 179,
+      "what": "back to wait",
+      "arm": "pin_arm_a",
+      "start_s": 376.938889,
+      "end_s": 379.762186,
+      "planned_s": 2.823297,
+      "max_joint_error_mrad": 0.0541,
+      "max_frame_error_mm": 0.3504,
+      "max_frame_error_deg": 0.0027,
+      "least_clearance_m": 0.056153,
+      "least_clearance_pair": "pin_arm_a_tool_pin_tool_body to bay_module_7_flange_short_a",
+      "least_clearance_t": 378.095557,
+      "plan_least_clearance_m": 0.056153,
+      "torque_ratio": [
+        0.9289,
+        0.859,
+        0.4535,
+        0.1277,
+        0.1575,
+        0.1341,
+        0.1864
+      ],
+      "spans": [
+        [
+          376.938889,
+          379.762186
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 180,
+      "what": "back to wait",
+      "arm": "pin_arm_b",
+      "start_s": 377.431936,
+      "end_s": 380.583524,
+      "planned_s": 3.151588,
+      "max_joint_error_mrad": 0.0442,
+      "max_frame_error_mm": 0.4108,
+      "max_frame_error_deg": 0.0037,
+      "least_clearance_m": 0.05325,
+      "least_clearance_pair": "pin_arm_b_arm_link_3_collision to pin_arm_b_beam",
+      "least_clearance_t": 379.794447,
+      "plan_least_clearance_m": 0.05325,
+      "torque_ratio": [
+        0.7206,
+        0.8901,
+        0.3778,
+        0.0289,
+        0.1235,
+        0.0384,
+        0.1757
+      ],
+      "spans": [
+        [
+          377.431936,
+          380.583524
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 181,
+      "what": "back to wait",
+      "arm": "bolt_arm",
+      "start_s": 300.86141,
+      "end_s": 302.085404,
+      "planned_s": 1.223994,
+      "max_joint_error_mrad": 0.0828,
+      "max_frame_error_mm": 0.2754,
+      "max_frame_error_deg": 0.0084,
+      "least_clearance_m": 0.059005,
+      "least_clearance_pair": "bolt_arm_tool_nutrunner_body to bay_rail_9_foot_b_pos",
+      "least_clearance_t": 301.140553,
+      "plan_least_clearance_m": 0.059001,
+      "torque_ratio": [
+        0.7465,
+        0.6853,
+        0.8017,
+        0.1729,
+        0.4141,
+        0.0949,
+        0.0992
+      ],
+      "spans": [
+        [
+          300.86141,
+          302.085404
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 182,
+      "what": "back to wait",
+      "arm": "module_arm_a",
+      "start_s": 313.150924,
+      "end_s": 315.622507,
+      "planned_s": 2.471583,
+      "max_joint_error_mrad": 0.0171,
+      "max_frame_error_mm": 0.0408,
+      "max_frame_error_deg": 0.0017,
+      "least_clearance_m": 0.094568,
+      "least_clearance_pair": "module_arm_a_tool_module_gripper_plate to bay_module_7_laminate",
+      "least_clearance_t": 313.740924,
+      "plan_least_clearance_m": 0.094568,
+      "torque_ratio": [
+        0.4836,
+        0.6112,
+        0.2977,
+        0.2325,
+        0.2689,
+        0.0322,
+        0.6664
+      ],
+      "spans": [
+        [
+          313.150924,
+          315.622507
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 183,
+      "what": "back to wait",
+      "arm": "pin_arm_c",
+      "start_s": 382.531304,
+      "end_s": 387.15403,
+      "planned_s": 4.622726,
+      "max_joint_error_mrad": 0.0321,
+      "max_frame_error_mm": 0.4319,
+      "max_frame_error_deg": 0.0027,
+      "least_clearance_m": 0.05461,
+      "least_clearance_pair": "pin_arm_c_tool_pin_tool_nose to bay_rail_9_web_a_pos",
+      "least_clearance_t": 382.760085,
+      "plan_least_clearance_m": 0.054614,
+      "torque_ratio": [
+        0.4771,
+        0.8719,
+        0.4073,
+        0.1689,
+        0.0916,
+        0.0421,
+        0.1907
+      ],
+      "spans": [
+        [
+          382.531304,
+          387.15403
+        ]
+      ],
+      "counted": true
+    }
+  ],
+  "counted_s": 306.419134
+}

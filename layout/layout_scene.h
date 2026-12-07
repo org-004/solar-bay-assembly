@@ -404,8 +404,9 @@ class PairQuery {
   PairQuery(PairQuery&&) = delete;
   PairQuery& operator=(PairQuery&&) = delete;
   // Forward kinematics after SetPose of the arm: geom poses as
-  // mj_kinematics leaves them.
-  void Place(mjData* d);
+  // mj_kinematics leaves them. `current`: the caller has left every pose in
+  // `d` as mj_kinematics would already; only the boxes are taken.
+  void Place(mjData* d, bool current = false);
   // LeastDistance(d, moving, obstacles, far), after Place.
   Nearest Least(mjData* d, double far);
   // LeastDistance(d, moving, obstacles, far).distance < far, after Place.

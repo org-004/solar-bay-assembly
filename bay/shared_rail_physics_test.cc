@@ -31,11 +31,25 @@
 // R6 with the hole's tolerance; module 1 from each of 260's five placements
 // and from the mirror of the worst, -3.5 across, -0.15 degrees, the one that
 // drives the shared rail the other way round the tube from module 0's.
+//
+// Task 263 holds the tube turned round its axis (the holder's angle, as
+// gravity turned the other way in the tube's frame; rails on at the tube's
+// angle, noses rising along the holes' axis) and adds a blind setter, which
+// sets each module level in the world over the axis whatever the rails'
+// roll; RunTurned prints one row a run.
+//
+// Task 265 tightens the straps (bay/strap_clamp.h) in the plan's order, rail
+// 0, 1, 2, each bolt's force ramped from 0 to its preload in 0.4 s and held
+// 0.2 s, once both modules are located (their noses in), or once module 0 is
+// pinned (noses out, its four pins as stiff point joints to its rails) and
+// module 1 located; RunClamped prints one row a run (weekly twin
+// //bay:strap_clamp_physics_weekly_test).
 
 #include <algorithm>
 #include <array>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <string>
 #include <utility>
 #include <vector>
@@ -48,6 +62,7 @@
 #include "bay/bay_hardware.h"
 #include "bay/bay_model.h"
 #include "bay/locate_scene.h"
+#include "bay/strap_clamp.h"
 #include "core/mj_handles.h"
 
 namespace {
@@ -67,7 +82,7 @@ std::string Nose(int m, int h) {
   return "nose_" + std::to_string(m) + "_" + std::to_string(h);
 }
 
-std::string TwoModuleSceneXml() {
+std::string TwoModuleSceneXml(bool pins) {
   std::string xml = ScenePreamble() + "<frame pos=\"0 " +
                     Num(-(bay::kFirstRailY + bay::kModulePitch)) + " 0\">\n";
   xml += bay::TubeBodyXml();
@@ -117,7 +132,17 @@ std::string TwoModuleSceneXml() {
       const Eigen::Vector2d p = bay::HolePlace(h);
       xml += NoseBodyXml(Nose(m, h), p.x(), ModuleY(m) + p.y());
     }
-  xml += "</worldbody>\n<actuator>\n";
+  xml += "</worldbody>\n";
+  // Task 265: module 0's pins, off until it is pinned.
+  if (pins) {
+    xml += "<equality>\n";
+    for (int h = 0; h < 4; ++h)
+      xml += "<connect name=\"pin_0_" + std::to_string(h) +
+             "\" body1=\"module_0\" body2=\"rail_" + std::to_string(h / 2) +
+             "\" anchor=\"0 0 0\" active=\"false\" solref=\"0.001 1\"/>\n";
+    xml += "</equality>\n";
+  }
+  xml += "<actuator>\n";
   for (int m = 0; m < kModules; ++m)
     for (int h = 0; h < 4; ++h) xml += NoseActuatorXml(Nose(m, h));
   xml += "</actuator>\n</mujoco>\n";
@@ -173,6 +198,7 @@ struct TwoRun {
   std::array<double, 4> m0_peak_late{};  // from module 1's set on
   std::array<double, kRails> tab_depth{1.0, 1.0, 1.0}, tab_shift{};
   std::array<double, kRails> peak_roll{};  // largest |roll| at any step
+  bool aim_short = false;  // a hole left the tip less than it needs (263)
   bool TabOut(int r) const {
     return tab_depth[r] <= 0.0 ||
            tab_shift[r] > bay::kLocatingHoleDiameter / 2.0;
@@ -187,7 +213,7 @@ struct TwoRun {
 class SharedRailTest : public ::testing::Test {
  protected:
   void SetUp() override {
-    const std::string xml = TwoModuleSceneXml();
+    const std::string xml = TwoModuleSceneXml(with_pins_);
     char error[1000] = "";
     mjSpec* spec =
         mj_parseXMLString(xml.c_str(), nullptr, error, sizeof(error));
@@ -196,6 +222,7 @@ class SharedRailTest : public ::testing::Test {
     if (!model_) std::printf("%s\n", mjs_getError(spec));
     mj_deleteSpec(spec);
     ASSERT_TRUE(model_);
+    gravity_ = model_->opt.gravity[2];
     data_ = cell::MakeData(*model_);
     saved_ = cell::MakeData(*model_);
     for (int r = 0; r < kRails; ++r) {
@@ -204,6 +231,9 @@ class SharedRailTest : public ::testing::Test {
       ASSERT_GE(rail_body_[r], 0);
       rail_qpos_[r] = model_->jnt_qposadr[model_->body_jntadr[rail_body_[r]]];
     }
+    for (int h = 0; h < 4 && with_pins_; ++h)
+      pin_eq_[h] = mj_name2id(model_.get(), mjOBJ_EQUALITY,
+                              ("pin_0_" + std::to_string(h)).c_str());
     for (int m = 0; m < kModules; ++m) {
       module_body_[m] = mj_name2id(model_.get(), mjOBJ_BODY,
                                    ("module_" + std::to_string(m)).c_str());
@@ -266,7 +296,8 @@ class SharedRailTest : public ::testing::Test {
   // Lets module m go from `start`: level along the tube, turned round it by
   // its rails' mean roll, 0.2 mm above the highest corner of their tops.
   void SetModule(int m, const Start& start) {
-    const double t = (RailRoll(m) + RailRoll(m + 1)) / 2.0;
+    const double t = blind_ ? -tube_turn_
+                            : (RailRoll(m) + RailRoll(m + 1)) / 2.0;
     const Eigen::Matrix3d turn =
         Eigen::AngleAxisd(t, Eigen::Vector3d::UnitY()).toRotationMatrix();
     const Eigen::Vector3d n = turn.col(2);
@@ -304,6 +335,7 @@ class SharedRailTest : public ::testing::Test {
   // way (module 1 parked before kM1Set).
   void Step(Stage stage, TwoRun& run) {
     if (stage < kM1Set) ParkModuleOne();
+    if (clamping_) ApplyClamps();
     mj_step(model_.get(), data_.get());
     if (stage < kM1Set) ParkModuleOne();
     const double r0 = RailRoll(0), r1 = RailRoll(1), r2 = RailRoll(2);
@@ -365,8 +397,13 @@ class SharedRailTest : public ::testing::Test {
                                   e.y() - bay::kModuleSlotAlongTube / 2.0);
       const double ay1 = std::min(bay::kRailSlotAlongTube / 2.0,
                                   e.y() + bay::kModuleSlotAlongTube / 2.0);
-      EXPECT_GT(ax1 - ax0, bay::TipNeeds()) << "module " << m << " hole " << h;
-      EXPECT_GT(ay1 - ay0, bay::TipNeeds()) << "module " << m << " hole " << h;
+      if (!strict_) {
+        run.aim_short |= ax1 - ax0 <= bay::TipNeeds() ||
+                         ay1 - ay0 <= bay::TipNeeds();
+      } else {
+        EXPECT_GT(ax1 - ax0, bay::TipNeeds()) << "module " << m << " hole " << h;
+        EXPECT_GT(ay1 - ay0, bay::TipNeeds()) << "module " << m << " hole " << h;
+      }
       Pose rp;
       const Eigen::Vector3d c = RailSlot(m, h, &rp);
       const Eigen::Vector3d o =
@@ -380,7 +417,8 @@ class SharedRailTest : public ::testing::Test {
     mj_forward(model_.get(), data_.get());
     const Stage located = set == kM0Set ? kM0Located : kM1Located;
     for (int k = 0; k < 4; ++k) {
-      const int h = bay::kLocateOrder[k];
+      // Task 263's R4: module 1's holes on +X first, the order mirrored.
+      const int h = bay::kLocateOrder[k] ^ (m == 1 && plus_x_first_ ? 1 : 0);
       for (int i = 0; i < kPhaseSteps; ++i) {
         data_->ctrl[nose_act_[m][h]] =
             kRise * std::min(1.0, static_cast<double>(i) / kRiseSteps);
@@ -395,6 +433,10 @@ class SharedRailTest : public ::testing::Test {
   void RunModuleZero(const Start& start0, bool withdraw) {
     base_ = TwoRun{};
     mj_resetData(model_.get(), data_.get());
+    // Task 263: the tube turned by tube_turn_ round its axis (Y), the scene
+    // in the tube's frame, so the world's gravity turned by -tube_turn_.
+    model_->opt.gravity[0] = -gravity_ * std::sin(tube_turn_);
+    model_->opt.gravity[2] = gravity_ * std::cos(tube_turn_);
     const double drop = bay::kSaddleRadius - bay::kTubeRadius;
     for (int r = 0; r < kRails; ++r) {
       double* q = data_->qpos + rail_qpos_[r];
@@ -424,6 +466,7 @@ class SharedRailTest : public ::testing::Test {
       }
       Record(kM0Withdrawn, base_);
     }
+    if (pin_m0_) PinModuleZero();
     mj_copyData(saved_.get(), model_.get(), data_.get());
     for (int h = 0; h < 4; ++h)
       for (int i = 0; i < 3; ++i)
@@ -538,6 +581,245 @@ class SharedRailTest : public ::testing::Test {
                 Deg(largest_turn));
   }
 
+  // Task 263: 261's verdict as a value: every hole of both modules within
+  // the pins' play (module 0's at every step from module 1's set on), each
+  // module's two rails within 1 degree of each other from its set on, the
+  // tabs in, every nose fully in (its 300 N enough). The tip's aim (an
+  // opening of at least tip and clearance at each hole once the module has
+  // settled, which 261 expected) is printed, not counted: the noses enter
+  // regardless.
+  static bool Passes(const TwoRun& run) {
+    bool ok = run.diff01 < kPi / 180.0 && run.diff12 < kPi / 180.0 &&
+              !run.m0_left_play;
+    for (int r = 0; r < kRails; ++r)
+      ok = ok && !run.TabOut(r) &&
+           std::abs(run.yaw[kM1Located][r]) < bay::kRailPlayYaw;
+    for (int m = 0; m < kModules; ++m)
+      for (int h = 0; h < 4; ++h)
+        ok = ok && run.nose_z[m][h] > kRise - 0.0005 &&
+             bay::InsidePinPlay(run.err_end[m][h].x(), run.err_end[m][h].y());
+    return ok;
+  }
+  // The rails' common turn at the end, relative to the tube: their mean roll.
+  static double CommonTurn(const TwoRun& run) {
+    double t = 0.0;
+    for (int r = 0; r < kRails; ++r) t += run.roll[kM1Located][r] / kRails;
+    return t;
+  }
+  // One row: tube, setter, starts, common turn (tube / world), worst hole,
+  // the roll difference under each module, tabs, nose peak, verdict.
+  void PrintRow(const Start& s0, const Start& s1, const TwoRun& run,
+                bool pass) const {
+    double across = run.m0_across, along = run.m0_along, nose = 0.0;
+    double depth = 1.0, shift = 0.0, lo = 1.0, hi = -1.0;
+    for (int m = 0; m < kModules; ++m)
+      for (int h = 0; h < 4; ++h) {
+        across = std::max(across, std::abs(run.err_end[m][h].x()));
+        along = std::max(along, std::abs(run.err_end[m][h].y()));
+        nose = std::max(nose, run.peak[m][h]);
+      }
+    for (int r = 0; r < kRails; ++r) {
+      depth = std::min(depth, run.tab_depth[r]);
+      shift = std::max(shift, run.tab_shift[r]);
+      lo = std::min(lo, run.roll[kM1Located][r]);
+      hi = std::max(hi, run.roll[kM1Located][r]);
+    }
+    bool tabs = true;
+    for (int r = 0; r < kRails; ++r) tabs = tabs && !run.TabOut(r);
+    std::printf(
+        "tube %+.1f deg  %-10s  module 0 %-22s  module 1 %-32s  common turn "
+        "%+.3f tube %+.3f world (spread %.3f)  worst hole %.3f across %.3f "
+        "along mm  roll diff %.3f / %.3f deg  tabs %s (depth >= %.2f, off "
+        "axis <= %.2f mm)  nose peak %.0f N%s  %s\n",
+        Deg(tube_turn_), blind_ ? "blind" : "sees rails", s0.name, s1.name,
+        Deg(CommonTurn(run)), Deg(CommonTurn(run) + tube_turn_), Deg(hi - lo),
+        1e3 * across, 1e3 * along, Deg(run.diff01), Deg(run.diff12),
+        tabs ? "in" : "OUT", 1e3 * depth, 1e3 * shift, nose,
+        run.aim_short ? "  AIM SHORT" : "", pass ? "PASS" : "FAIL");
+  }
+  // Every run of `plan` with the tube turned `deg` and the given setter,
+  // module 0's pins in; one PASS/FAIL per run in the plan's order.
+  std::vector<bool> RunTurned(double deg, bool blind, const Plan& plan) {
+    tube_turn_ = deg * kPi / 180.0;
+    blind_ = blind;
+    strict_ = false;
+    std::vector<bool> out;
+    for (const auto& [start0, starts1] : plan) {
+      RunModuleZero(start0, false);
+      for (const Start& s1 : starts1) {
+        const TwoRun run = RunModuleOne(s1);
+        out.push_back(Passes(run));
+        PrintRow(start0, s1, run, out.back());
+      }
+    }
+    return out;
+  }
+
+  // Task 265. Module 0's pins in where its holes lie now: each pin a point
+  // joint between the frame's hole and the rail's, at no strain.
+  void PinModuleZero() {
+    for (int h = 0; h < 4; ++h) {
+      const Pose mp = BodyPose(module_body_[0]), rp = BodyPose(rail_body_[h / 2]);
+      const Eigen::Vector2d place = bay::HolePlace(h);
+      const Eigen::Vector3d a(place.x(), place.y(),
+                              -bay::kModuleThickness / 2.0);
+      const Eigen::Vector3d b =
+          rp.rot.transpose() * (mp.pos + mp.rot * a - rp.pos);
+      double* e = model_->eq_data + mjNEQDATA * pin_eq_[h];
+      for (int i = 0; i < 3; ++i) e[i] = a[i], e[3 + i] = b[i];
+      data_->eq_active[pin_eq_[h]] = 1;
+    }
+    mj_forward(model_.get(), data_.get());
+  }
+  // Each strap's pull on its rail at the bolt force clamp_f_[r].
+  void ApplyClamps() {
+    for (int r = 0; r < kRails; ++r) {
+      double* x = data_->xfrc_applied + 6 * rail_body_[r];
+      for (int i = 0; i < 6; ++i) x[i] = 0.0;
+      if (clamp_f_[r] <= 0.0) continue;
+      const Pose p = BodyPose(rail_body_[r]);
+      const auto load = bay::strap_clamp::PinLoads(
+          p.pos, p.rot, clamp_f_[r], clamp_offset_, clamp_mu_);
+      const Eigen::Vector3d c(data_->xipos + 3 * rail_body_[r]);
+      for (int i = 0; i < 2; ++i) {
+        const Eigen::Vector3d t = (load.point[i] - c).cross(load.force[i]);
+        for (int k = 0; k < 3; ++k) x[k] += load.force[i][k], x[3 + k] += t[k];
+      }
+    }
+  }
+  // The largest shear (in the rail's top plane) on module 0's pins now.
+  double PinShear() const {
+    std::array<Eigen::Vector3d, 4> f;
+    f.fill(Eigen::Vector3d::Zero());
+    std::array<int, 4> n{};
+    for (int i = 0; i < data_->nefc; ++i) {
+      if (data_->efc_type[i] != mjCNSTR_EQUALITY) continue;
+      for (int h = 0; h < 4; ++h)
+        if (data_->efc_id[i] == pin_eq_[h] && n[h] < 3)
+          f[h][n[h]++] = data_->efc_force[i];
+    }
+    double s = 0.0;
+    for (int h = 0; h < 4; ++h) {
+      const Eigen::Vector3d z = BodyPose(rail_body_[h / 2]).rot.col(2);
+      s = std::max(s, (f[h] - f[h].dot(z) * z).norm());
+    }
+    return s;
+  }
+  struct Clamped {
+    TwoRun during;  // the clamp alone (Step's figures from its start)
+    std::array<double, kRails> droll{}, dyaw{}, droll_peak{};
+    std::array<Eigen::Vector3d, kRails> dpos;
+    std::array<double, 2> tension{};  // rail 1's, -X and +X, at the end
+    double across = 0.0, along = 0.0, shear = 0.0;
+    double across0 = 0.0, along0 = 0.0;  // before the clamp
+    bool left_play = false, noses_in = true, pass = false;
+  };
+  // Module 0 from `s0`, pinned if `pinned` (else its noses stay in), module
+  // 1 from `s1` located, then the straps tightened, rail 0, 1, 2.
+  Clamped RunClamped(const Start& s0, const Start& s1, bool pinned) {
+    pin_m0_ = pinned;
+    RunModuleZero(s0, pinned);
+    pin_m0_ = false;
+    RunModuleOne(s1);
+    Clamped c;
+    std::array<Pose, kRails> before;
+    std::array<double, kRails> roll0{}, yaw0{};
+    for (int r = 0; r < kRails; ++r)
+      before[r] = BodyPose(rail_body_[r]), roll0[r] = RailRoll(r),
+      yaw0[r] = RailYaw(r);
+    for (int k = 0; k < 4 * kModules; ++k)
+      c.across0 = std::max(c.across0, std::abs(HoleErr(k / 4, k % 4).x())),
+      c.along0 = std::max(c.along0, std::abs(HoleErr(k / 4, k % 4).y()));
+    const int ramp = static_cast<int>(0.4 / kTimestep);
+    const int hold = static_cast<int>(0.2 / kTimestep);
+    clamping_ = true;
+    for (int r = 0; r < kRails; ++r)
+      for (int i = 1; i <= ramp + hold; ++i) {
+        clamp_f_[r] = clamp_scale_ * bay::strap_clamp::kPreload *
+                      std::min(1.0, static_cast<double>(i) / ramp);
+        Step(kM1Located, c.during);
+        for (int m = 0; m < kModules; ++m)
+          for (int h = 0; h < 4; ++h) {
+            const Eigen::Vector2d e = HoleErr(m, h);
+            c.across = std::max(c.across, std::abs(e.x()));
+            c.along = std::max(c.along, std::abs(e.y()));
+            c.left_play |= !bay::InsidePinPlay(e.x(), e.y());
+          }
+        for (int k = 0; k < kRails; ++k)
+          c.droll_peak[k] =
+              std::max(c.droll_peak[k], std::abs(RailRoll(k) - roll0[k]));
+        if (pinned) c.shear = std::max(c.shear, PinShear());
+      }
+    const Pose p1 = BodyPose(rail_body_[1]);
+    c.tension = bay::strap_clamp::PinLoads(p1.pos, p1.rot, clamp_f_[1],
+                                           clamp_offset_, clamp_mu_).tension;
+    clamping_ = false;
+    clamp_f_.fill(0.0);
+    for (int r = 0; r < kRails; ++r) {
+      for (int i = 0; i < 6; ++i) data_->xfrc_applied[6 * rail_body_[r] + i] = 0.0;
+      c.droll[r] = RailRoll(r) - roll0[r];
+      c.dyaw[r] = RailYaw(r) - yaw0[r];
+      c.dpos[r] = BodyPose(rail_body_[r]).pos - before[r].pos;
+    }
+    for (int k = pinned ? 4 : 0; k < 4 * kModules; ++k)
+      c.noses_in &= data_->qpos[nose_z_qpos_[k / 4][k % 4]] > kRise - 0.0005;
+    bool ok = !c.left_play && c.noses_in && c.during.diff01 < kPi / 180.0 &&
+              c.during.diff12 < kPi / 180.0 &&
+              c.shear < bay::strap_clamp::kPinShearRating;
+    for (int r = 0; r < kRails; ++r)
+      ok = ok && !c.during.TabOut(r) &&
+           std::abs(RailYaw(r)) < bay::kRailPlayYaw;
+    c.pass = ok;
+    return c;
+  }
+  void PrintClamped(const Start& s0, const Start& s1, bool pinned,
+                    const Clamped& c) const {
+    double nose = 0.0, depth = 1.0, shift = 0.0;
+    for (int k = 0; k < 4 * kModules; ++k)
+      nose = std::max(nose, c.during.peak[k / 4][k % 4]);
+    for (int r = 0; r < kRails; ++r)
+      depth = std::min(depth, c.during.tab_depth[r]),
+      shift = std::max(shift, c.during.tab_shift[r]);
+    std::printf("clamp  tube %+.1f deg  %s  module 0 %-22s module 1 %-32s "
+                "bolt x%.2f offset %+.1f mm mu %.2f\n",
+                Deg(tube_turn_), pinned ? "(b) m0 pinned" : "(a) located  ",
+                s0.name, s1.name, clamp_scale_, 1e3 * clamp_offset_,
+                clamp_mu_);
+    for (int r = 0; r < kRails; ++r)
+      std::printf("  rail %d  droll %+.4f deg (peak %.4f)  dyaw %+.4f deg  "
+                  "dpos x %+.4f y %+.4f z %+.4f mm\n",
+                  r, Deg(c.droll[r]), Deg(c.droll_peak[r]), Deg(c.dyaw[r]),
+                  1e3 * c.dpos[r].x(), 1e3 * c.dpos[r].y(),
+                  1e3 * c.dpos[r].z());
+    std::printf("  worst hole %.3f across %.3f along mm (play 2.200 / 3.650; "
+                "%.3f / %.3f before) %s  roll diff m0 %.3f m1 %.3f deg  tabs %s (depth >= %.2f, "
+                "off axis <= %.2f mm)  nose peak %.0f N %s  pin shear %.0f N "
+                "(rating %.0f)  rail 1 tension %.0f / %.0f N  %s\n",
+                1e3 * c.across, 1e3 * c.along, 1e3 * c.across0, 1e3 * c.along0,
+                c.left_play ? "OUTSIDE" : "inside", Deg(c.during.diff01),
+                Deg(c.during.diff12),
+                c.during.TabOut(0) || c.during.TabOut(1) || c.during.TabOut(2)
+                    ? "OUT" : "in",
+                1e3 * depth, 1e3 * shift, nose,
+                c.noses_in ? "in" : "NOT IN", c.shear,
+                bay::strap_clamp::kPinShearRating, c.tension[0],
+                c.tension[1], c.pass ? "PASS" : "FAIL");
+  }
+
+  // Task 265: the clamp; module 0's pins (with_pins_ builds them).
+  bool with_pins_ = false, pin_m0_ = false, clamping_ = false;
+  std::array<double, kRails> clamp_f_{};
+  double clamp_scale_ = 1.0, clamp_offset_ = 0.0,
+         clamp_mu_ = bay::kLocateFriction;
+  std::array<int, 4> pin_eq_{-1, -1, -1, -1};
+
+  // Task 263: the tube's turn round its axis (radians, + turns the holes
+  // towards +X), the blind setter (a module set level in the world, centred
+  // over the axis, whatever the rails' roll), the aim's shortfall recorded
+  // rather than expected, and module 1 located +X first.
+  double tube_turn_ = 0.0, gravity_ = 0.0;
+  bool blind_ = false, strict_ = true, plus_x_first_ = false;
+
   cell::ModelPtr model_;
   cell::DataPtr data_, saved_;
   TwoRun base_;
@@ -548,7 +830,133 @@ class SharedRailTest : public ::testing::Test {
       nose_z_qpos_{};
 };
 
-#ifdef SBA_SHARED_RAIL_WEEKLY
+// Task 263's grid: module 0 centred and from the worst, module 1 centred,
+// from the worst and from its mirror after each, module 0's pins in.
+const Plan& TurnPlan() {
+  const Start& mirror = ModuleOneStarts().back();
+  static const Plan plan = {{kCentred, {kCentred, kWorst, mirror}},
+                            {kWorst, {kCentred, kWorst, mirror}}};
+  return plan;
+}
+
+// By hand: the grid at each tube angle of SBA_TUBE_TURN_DEG (degrees, comma
+// separated), with the setter SBA_SETTER ("sees", "blind"; both if unset),
+// module 1 located +X first if SBA_PLUS_X_FIRST is set:
+//   bazel-bin/bay/locate_physics_test --gtest_also_run_disabled_tests \
+//     --gtest_filter='*TubeTurnSweep'
+TEST_F(SharedRailTest, DISABLED_TubeTurnSweep) {
+  const char* degs = std::getenv("SBA_TUBE_TURN_DEG");
+  const char* setter = std::getenv("SBA_SETTER");
+  plus_x_first_ = std::getenv("SBA_PLUS_X_FIRST") != nullptr;
+  std::string list = degs ? degs : "0.8,-0.8";
+  for (size_t at = 0; at < list.size();) {
+    size_t end = list.find(',', at);
+    if (end == std::string::npos) end = list.size();
+    const double deg = std::atof(list.substr(at, end - at).c_str());
+    for (const bool blind : {false, true}) {
+      if (setter && std::string(setter) != (blind ? "blind" : "sees")) continue;
+      const std::vector<bool> pass = RunTurned(deg, blind, TurnPlan());
+      std::printf("tube %+.1f deg %s: %d of %zu pass\n", deg,
+                  blind ? "blind" : "sees rails",
+                  static_cast<int>(std::count(pass.begin(), pass.end(), true)),
+                  pass.size());
+    }
+    at = end + 1;
+  }
+}
+
+#if defined(SBA_TUBE_TURN_WEEKLY)
+// Task 263's weekly twin (//bay:tube_turn_physics_weekly_test): the grid with
+// the tube held turned +0.8 and -0.8 degrees (the holder's limit), rails on
+// at the tube's angle, for each setter; then R4 on a level tube.
+TEST_F(SharedRailTest, TubeAtTheHoldersLimitSetterSeesTheRails) {
+  for (const double deg : {0.8, -0.8}) {
+    const std::vector<bool> pass = RunTurned(deg, false, TurnPlan());
+    EXPECT_EQ(std::count(pass.begin(), pass.end(), false), 0) << deg;
+  }
+}
+
+// The blind setter fails at the holder's limit: module 1 lands on rails
+// that module 0 left apart and turns them more than 1 degree apart, and at
+// +0.8 its holes leave the pins' play from the mirror start.
+TEST_F(SharedRailTest, TubeAtTheHoldersLimitBlindSetter) {
+  EXPECT_EQ(RunTurned(0.8, true, TurnPlan()),
+            std::vector<bool>({true, true, false, false, false, false}));
+  EXPECT_EQ(RunTurned(-0.8, true, TurnPlan()),
+            std::vector<bool>({true, true, true, false, false, false}));
+}
+
+// R4: on a level tube, module 1 located +X first (the order mirrored, so
+// the two modules alternate). The order sets the sign: after module 0
+// centred, module 1 turns the rails - instead of +; after module 0 from the
+// worst (rails turned +), module 1 from the worst turns them back against
+// it, 1.52 degrees apart, and a hole leaves the pins' play.
+TEST_F(SharedRailTest, LevelTubeModuleOneLocatedPlusXFirst) {
+  plus_x_first_ = true;
+  EXPECT_EQ(RunTurned(0.0, false, TurnPlan()),
+            std::vector<bool>({true, true, true, true, false, true}));
+}
+#elif defined(SBA_STRAP_CLAMP_WEEKLY)
+// Task 265 (//bay:strap_clamp_physics_weekly_test): the scene with module 0's
+// pins built in.
+class StrapClampTest : public SharedRailTest {
+ protected:
+  void SetUp() override {
+    with_pins_ = true;
+    SharedRailTest::SetUp();
+  }
+  // 263's two tightest starts at `deg`, clamped at (a) and (b).
+  std::vector<bool> Grid(double deg) {
+    tube_turn_ = deg * kPi / 180.0;
+    blind_ = false;
+    strict_ = false;
+    const Start& mirror = ModuleOneStarts().back();
+    std::vector<bool> out;
+    for (const bool pinned : {false, true})
+      for (const auto& [s0, s1] : {std::pair{kWorst, kWorst},
+                                   std::pair{kCentred, mirror}}) {
+        const Clamped c = RunClamped(s0, s1, pinned);
+        PrintClamped(s0, s1, pinned, c);
+        out.push_back(c.pass);
+      }
+    return out;
+  }
+};
+
+// R2: the straps tightened after both modules are located and after module 0
+// is pinned, the tube level and at the holder's +/-0.8 degrees.
+TEST_F(StrapClampTest, StrapsTightenedUnderTheModules) {
+  for (const double deg : {0.0, 0.8, -0.8})
+    EXPECT_EQ(Grid(deg), std::vector<bool>(4, true)) << deg;
+}
+
+// By hand (R4): the grid at each SBA_CLAMP_TUBE_DEG (comma separated,
+// default 0) with the bolt's offset in its hole SBA_CLAMP_OFFSET_MM, its
+// torque scaled by SBA_CLAMP_TORQUE and the band's friction SBA_CLAMP_MU:
+//   bazel-bin/bay/strap_clamp_physics_weekly_test \
+//     --gtest_also_run_disabled_tests --gtest_filter='*ClampSweep'
+TEST_F(StrapClampTest, DISABLED_ClampSweep) {
+  const auto env = [](const char* n, double d) {
+    const char* v = std::getenv(n);
+    return v ? std::atof(v) : d;
+  };
+  clamp_offset_ = env("SBA_CLAMP_OFFSET_MM", 0.0) / 1e3;
+  clamp_scale_ = env("SBA_CLAMP_TORQUE", 1.0);
+  clamp_mu_ = env("SBA_CLAMP_MU", bay::kLocateFriction);
+  const char* degs = std::getenv("SBA_CLAMP_TUBE_DEG");
+  const std::string list = degs ? degs : "0";
+  for (size_t at = 0; at < list.size();) {
+    size_t end = list.find(',', at);
+    if (end == std::string::npos) end = list.size();
+    const std::vector<bool> pass =
+        Grid(std::atof(list.substr(at, end - at).c_str()));
+    std::printf("%d of %zu pass\n",
+                static_cast<int>(std::count(pass.begin(), pass.end(), true)),
+                pass.size());
+    at = end + 1;
+  }
+}
+#elif defined(SBA_SHARED_RAIL_WEEKLY)
 // The weekly twin (//bay:shared_rail_physics_weekly_test, 260 s): module 0
 // centred and from the worst, module 1 from each of the six after each.
 const Plan& Full() {
@@ -574,6 +982,18 @@ TEST_F(SharedRailTest, SecondModuleOnTheSharedRailWithTheFirstUnpinned) {
 TEST_F(SharedRailTest, SecondModuleOnTheSharedRailWithTheFirstPinned) {
   const Start& mirror = ModuleOneStarts().back();
   RunAll({{kWorst, {kWorst, mirror}}, {kCentred, {mirror}}}, false);
+}
+
+// Task 263 on a push: the two runs of the tube at the holder's limit with
+// the tightest margins, setter that sees the rails: the largest difference
+// between module 1's rails (+0.8, both from the worst) and the largest hole
+// error across (-0.8, module 0 centred, module 1 from the mirror).
+TEST_F(SharedRailTest, TubeAtTheHoldersLimitTightestRuns) {
+  const Start& mirror = ModuleOneStarts().back();
+  EXPECT_EQ(RunTurned(0.8, false, {{kWorst, {kWorst}}}),
+            std::vector<bool>({true}));
+  EXPECT_EQ(RunTurned(-0.8, false, {{kCentred, {mirror}}}),
+            std::vector<bool>({true}));
 }
 #endif
 

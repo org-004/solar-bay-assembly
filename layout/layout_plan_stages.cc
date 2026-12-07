@@ -83,6 +83,10 @@ std::vector<int> RailsBoltedBefore(const Layout& layout, const BayStep& step) {
   return {};
 }
 
+std::string RailStepBefore(const Layout& layout) {
+  return layout.order.module_set_after == "rail_sets" ? "rail_set" : "strap_bolt";
+}
+
 bool FirstTakeAfterAllBolts(const Layout& layout) {
   return layout.order.modules_start == "after_all_bolts";
 }
