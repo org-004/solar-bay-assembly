@@ -135,9 +135,9 @@ const Committed& TheCommitted(const std::string& name) {
 #define NEED_LAYOUT_OF(name)                   \
   const Committed& c = TheCommitted(name);     \
   if (!c.error.empty()) FAIL() << c.error;
-// The cases on a made-up bay read the chosen version's layout (rover_cell_v13,
+// The cases on a made-up bay read the chosen version's layout (rover_cell_v14,
 // whose report a push makes), run 246; they read rover_cell_v1's before.
-#define NEED_LAYOUT() NEED_LAYOUT_OF("rover_cell_v13")
+#define NEED_LAYOUT() NEED_LAYOUT_OF("rover_cell_v14")
 
 // And the committed plan, skipped while there is none.
 #define NEED_COMMITTED_OF(name) \
@@ -156,7 +156,8 @@ std::string Short(int index) {
                                         "RoverCellV8Ta", "RoverCellV8TaM8", "RoverCellV9",
                                         "RoverCellV9Two", "RoverCellV10", "RoverCellV11",
                                         "RoverCellV11M8", "RoverCellV12", "RoverCellV12M8",
-                                        "RoverCellV13", "RoverCellV13M8"};
+                                        "RoverCellV13", "RoverCellV13M8", "RoverCellV14",
+                                        "RoverCellV14M8"};
   return names[index];
 }
 

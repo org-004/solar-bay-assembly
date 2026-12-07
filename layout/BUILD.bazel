@@ -1076,11 +1076,18 @@ cc_test_of(
 
 # first_rail_early and ways_when_clear (layout/layout_ways.h, run 222): the
 # fields, ClearWays, and a plan of rover_cell_v13 with both verified, refused
-# and walked by the critical chain.
+# and walked by the critical chain. Task 248: v13 is no longer chosen and its
+# report is weekly (bazel/check_reports.bzl), so this test is too; on a push
+# the chosen v42 (rover_cell_v14, ways_when_clear) is verified by
+# plan_replay_committed_test and plan_replay_staged_test.
+#   SBA_WEEKLY=1 bazel test --config=opt //layout:layout_ways_weekly_test
 cc_test_of(
-    name = "layout_ways_test",
+    name = "layout_ways_weekly_test",
     srcs = ["layout_ways_test.cc"],
-    data = PLAN_REPLAY_TEST["data"] + ["testdata/rover_cell_v13_r12.json"],
+    data = PLAN_REPLAY_TEST["data"] + report_files(["rover_cell_v13"]) + [
+        "testdata/rover_cell_v13_r12.json",
+    ],
+    tags = WEEKLY_TAGS,
     common = PLAN_REPLAY_TEST,
 )
 

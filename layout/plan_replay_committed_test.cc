@@ -617,15 +617,21 @@ TEST(Bays, AnArmOffItsWaitPoseDuringABayOutIsFound) {
   ASSERT_NE(out, nullptr);
   ASSERT_NE(release, nullptr);
   const double mid = 0.5 * (out->t0 + out->t1);
-  ArmPlan& a = p.arms.back();
-  bool moved = false;
-  for (Segment& g : a.segments) {
-    if (g.kind == "wait" && g.t0 < mid && mid < g.t1 && !g.path.empty()) {
-      g.path[0][0] += 0.2;
-      moved = true;
+  // The last arm that waits through it (task 248: under ways_when_clear an
+  // arm may still be on its way back to wait while the bay goes out).
+  ArmPlan* arm = nullptr;
+  Segment* held = nullptr;
+  for (ArmPlan& b : p.arms) {
+    for (Segment& g : b.segments) {
+      if (g.kind == "wait" && g.t0 < mid && mid < g.t1 && !g.path.empty()) {
+        arm = &b;
+        held = &g;
+      }
     }
   }
-  ASSERT_TRUE(moved);
+  ASSERT_NE(held, nullptr);
+  held->path[0][0] += 0.2;
+  const ArmPlan& a = *arm;
   const VerifyReport r = Verify(c, p, Quick(false));
   EXPECT_TRUE(AnyFault(r, {"bay 0: arm " + a.name, "is not at its wait pose", "during bay_out"}))
       << Faults(r);
