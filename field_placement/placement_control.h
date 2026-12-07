@@ -34,7 +34,7 @@
 // tyres' force damps the rover's surge; the load cell's admittance of 146
 // rang on 500 kN/m tyres, zeta 0.05, up to 1.85 kN axial in P7.2); the seat by
 // the camera (seat_gap: P6 brakes on the gap the camera sees between the end
-// face's nearest rim point and the shoulder and ends with it 0.10-0.15 mm
+// face's nearest rim point and the shoulder and ends with it 0.10-0.20 mm
 // short, without the 2 mm/s creep to 300 N of task 146, and the drive then
 // holds that gap, backing off on the load cell over seat_hold: on 150 kN/m
 // tyres the drive's command ran 1-2 mm ahead of the end and met the
@@ -234,9 +234,13 @@ struct ShaperModes {
   double bay_zeta = 0.02, overhang_zeta = 0.02, tyre_zeta = 0.05;
   double overhang_lo_hz = 0, across_lo_hz = 0, along_lo_hz = 0, yaw_lo_hz = 0, bounce_lo_hz = 0;
   double lo_zeta = 0.05;
+  // Task 279: the surge P6's slide steps on (its period is one ramp's or one
+  // brake's length; RunSettings::slide_period); 0: along_hz.
+  double slide_hz = 0, slide_lo_hz = 0;
   double SlowestAcross() const { return across_lo_hz > 0 ? across_lo_hz : across_hz; }
   double SlowestAlong() const { return along_lo_hz > 0 ? along_lo_hz : along_hz; }
   double SlowestOverhang() const { return overhang_lo_hz > 0 ? overhang_lo_hz : overhang_hz; }
+  double SlowestSlide() const { return slide_lo_hz > 0 ? slide_lo_hz : slide_hz > 0 ? slide_hz : SlowestAlong(); }
 };
 
 struct ControlSettings {
@@ -309,7 +313,7 @@ struct ControlSettings {
   // gap is within seat_gap + seat_band; from P7 on, the drive holds that gap
   // at seat_gap (gap_gain, 1/s) instead of kSeatHold on the load cell, and
   // backs off whenever the load cell reads over kSeatHold.
-  double seat_gap = 0, seat_band = 0.00005, gap_gain = 5.0;
+  double seat_gap = 0, seat_band = 0.0001, gap_gain = 5.0;  // task 279: band 0.10 mm
   double seat_gap_max = 0.00025;  // m: from P7 the load cell's back-off stops at this rim gap
   double seat_hold = kSeatHold;  // N, from P7 on (task 178: a setting)
   // Task 178: P4 and P5 sense from the settle window's frames (AverageSettled)
@@ -517,6 +521,7 @@ class PlacementController {
   std::array<double, kP6Parts> p6_parts_{};  // task 276
   double p6_last_t_ = -1;
   std::FILE* p6_trace_ = nullptr;  // task 276: env P6_TRACE, a line a step in P6
+  const char* p6_trace_path_ = nullptr;  // task 279: read once, at construction
 };
 
 // The shaper's impulses (time, amplitude) the controller uses: ZV shapers for
