@@ -683,10 +683,19 @@ TEST_P(TamperedPlan, AnArmOffItsWaitPoseDuringATransferIsFound) {
   const BayEvent* e = Transfer(p, 0, 2);
   ASSERT_NE(e, nullptr);
   const double mid = 0.5 * (e->t0 + e->t1);
-  ArmPlan& a = p.arms.back();
+  // The last arm waiting at the transfer's middle: under ways_when_clear an arm
+  // may still be going back to wait then (v16_legs_m8's pin_arm_c, task 278).
+  const auto waits = [mid](const Segment& g) {
+    return g.kind == "wait" && g.t0 < mid && mid < g.t1 && !g.path.empty();
+  };
+  auto it = std::find_if(p.arms.rbegin(), p.arms.rend(), [&waits](const ArmPlan& arm) {
+    return std::any_of(arm.segments.begin(), arm.segments.end(), waits);
+  });
+  ASSERT_NE(it, p.arms.rend());
+  ArmPlan& a = *it;
   bool moved = false;
   for (Segment& g : a.segments) {
-    if (g.kind == "wait" && g.t0 < mid && mid < g.t1 && !g.path.empty()) {
+    if (waits(g)) {
       g.path[0][0] += 0.2;
       moved = true;
     }
