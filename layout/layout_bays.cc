@@ -2,6 +2,8 @@
 
 #include "layout/layout_bays.h"
 
+#include "layout/layout_line.h"
+
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -229,8 +231,35 @@ double ArmShift(double tube_start, double clamp_end, const BayEvent& last_out) {
   return tube_start + std::max(0.0, last_out.t1 - (tube_start + clamp_end));
 }
 
+double LastTransferEnd(const Plan& plan, int bay) {
+  double end = -1.0;
+  for (const BayEvent& e : plan.events) {
+    if (e.kind == "transfer" && (bay < 0 || e.bay == bay)) end = std::max(end, e.t1);
+  }
+  return end;
+}
+
+double LineShift(const Plan& bay, double start, const std::vector<double>& busy_until,
+                 const BayEvent& last_out, double sample_s) {
+  double need = 0.0;  // Beyond start.
+  for (size_t a = 0; a < bay.arms.size() && a < busy_until.size(); ++a) {
+    for (const Segment& g : bay.arms[a].segments) {
+      if (g.kind == "wait") continue;
+      need = std::max(need, busy_until[a] - (start + g.t0));
+      break;
+    }
+  }
+  double first_transfer = -1.0;
+  for (const BayEvent& e : bay.events) {
+    if (e.kind == "transfer" && (first_transfer < 0.0 || e.t0 < first_transfer)) first_transfer = e.t0;
+  }
+  if (first_transfer >= 0.0) need = std::max(need, last_out.t1 - (start + first_transfer));
+  const double step = sample_s > 0.0 ? sample_s : 0.01;
+  return start + std::ceil(need / step - 1e-9) * step;
+}
+
 Plan JoinBays(const std::vector<Plan>& bays, int steps_per_bay,
-              const NextTubeStartFn& next_start) {
+              const NextTubeStartFn& next_start, const std::vector<double>* shifts) {
   if (bays.size() <= 1) return bays.empty() ? Plan{} : bays.front();
   Plan out = bays.front();
   out.bays = static_cast<int>(bays.size());
@@ -250,6 +279,7 @@ Plan JoinBays(const std::vector<Plan>& bays, int steps_per_bay,
       start = next_start(last_out);
       const BayEvent* clamp = FindEvent(p.events, "clamp");
       shift = ArmShift(start, clamp != nullptr ? clamp->t1 : 0.0, last_out);
+      if (shifts != nullptr && bi < shifts->size()) shift = (*shifts)[bi];
     }
     std::set<int> early;  // The steps of tube_in and clamp.
     for (BayEvent e : p.events) {
@@ -284,6 +314,36 @@ Plan JoinBays(const std::vector<Plan>& bays, int steps_per_bay,
         g.t0 += shift;
         g.t1 += shift;
         g.step = StepNumberInBay(g.step, b, steps_per_bay);
+        if (shifts != nullptr && b > 0 && !row.empty()) {
+          // A line's bays overlap: bay b's waits before the arm's row of bay
+          // b-1 ends are dropped, the one across it cut; LineShift keeps its
+          // work after that row's (else the row's trailing waits give way).
+          if (g.t0 < row.back().t1 - kJoinEps) {
+            if (g.kind == "wait" && g.t1 <= row.back().t1 + kJoinEps) continue;
+            if (g.kind == "wait") {
+              g.t0 = row.back().t1;
+            } else {
+              while (row.size() > 1 && row.back().kind == "wait" && row.back().t0 >= g.t0 - kJoinEps) row.pop_back();
+              if (row.back().kind == "wait") row.back().t1 = std::max(row.back().t0, g.t0);
+            }
+          }
+          if (g.t0 > row.back().t1 + kJoinEps && row.back().kind == "wait") row.back().t1 = g.t0;
+          if (g.t0 > row.back().t1 + kJoinEps) {
+            Segment w;
+            w.kind = "wait";
+            w.step = g.step;
+            w.t0 = row.back().t1;
+            w.t1 = g.t0;
+            w.tool = row.back().tool;
+            w.held = row.back().held;
+            w.path = {row.back().path.back()};
+            w.reason = "for the next bay";
+            row.push_back(w);
+          }
+          if (std::abs(row.back().t1 - g.t0) <= kJoinEps) g.t0 = row.back().t1;
+          row.push_back(std::move(g));
+          continue;
+        }
         if (k == 0 && !row.empty() && g.t0 < row.back().t1 - kJoinEps &&
             (g.kind != "wait" || g.t1 < row.back().t1 - kJoinEps)) {
           // The arm starts bay b before its row of bay b-1 ends; that row's
@@ -355,7 +415,10 @@ Changeover ChangeoverOf(const Layout& layout, const Plan& plan, int upto) {
   for (int b = 0; b < bays; ++b) {
     if (in[b] == nullptr || out[b] == nullptr) return Changeover{};
     c.modules.push_back(plan.bay_modules.empty() ? BayModules(layout) : plan.bay_modules[b]);
-    const double next = b + 1 < bays ? in[b + 1]->t0 : NextTubeStart(layout, *out[b]);
+    double next = b + 1 < bays ? in[b + 1]->t0 : NextTubeStart(layout, *out[b]);
+    if (b + 1 == bays && BackToBack(layout) && LastTransferEnd(plan, b) >= 0.0) {
+      next = LastTransferEnd(plan, b);  // The next rover comes up then (layout_line.h).
+    }
     c.interval_s.push_back(next - in[b]->t0);
   }
   std::map<int, std::pair<double, int>> sum;  // By count: steady intervals and how many.
@@ -438,6 +501,49 @@ std::vector<std::string> BetweenBays(const LayoutScene& scene, const Plan& plan,
     const BayEvent* in = event(b, "tube_in");
     const BayEvent* clamp = event(b, "clamp");
     if (last == nullptr || in == nullptr || clamp == nullptr) continue;  // The verifier says so.
+    if (BackToBack(L)) {
+      // A line's rovers back to back (layout/layout_line.h): the tube comes
+      // in once the bay before is at its last stage; each arm starts bay b
+      // once it has ended bay b-1; bay b's first transfer once b-1 is out.
+      const double last_stage = LastTransferEnd(plan, b - 1);
+      if (in->t0 < last_stage - tolerance_s) {
+        out.push_back(Fmt("bay %d: tube_in starts at %.3f s, before bay %d reaches its last stage "
+                          "at %.3f s", b, in->t0, b - 1, last_stage));
+      }
+      for (const BayEvent& e : plan.events) {
+        if (e.bay == b && e.kind == "transfer" && e.t0 < last->t1 - tolerance_s) {
+          out.push_back(Fmt("bay %d: a transfer starts at %.3f s, before bay %d's bay_out ends "
+                            "at %.3f s", b, e.t0, b - 1, last->t1));
+          break;
+        }
+      }
+      for (const ArmPlan& a : plan.arms) {
+        double busy = -1e300;
+        for (const Segment& g : a.segments) {
+          if (g.kind != "wait" && BayOfStep(g.step, steps_per_bay) == b - 1) busy = std::max(busy, g.t1);
+        }
+        for (const Segment& g : a.segments) {
+          if (g.kind == "wait" || BayOfStep(g.step, steps_per_bay) != b) continue;
+          if (g.t0 < busy - tolerance_s) {
+            out.push_back(Fmt("bay %d: arm %s starts its %s of step %d at %.3f s, before it ends "
+                              "bay %d's work at %.3f s", b, a.name.c_str(), g.kind.c_str(), g.step,
+                              g.t0, b - 1, busy));
+          }
+          break;
+        }
+        for (const Segment& g : a.segments) {
+          if (g.kind == "wait" || BayOfStep(g.step, steps_per_bay) != b ||
+              g.t0 >= clamp->t1 - tolerance_s || !touches(g.step)) {
+            continue;
+          }
+          out.push_back(Fmt("bay %d: arm %s starts its %s of step %d at %.3f s, before the "
+                            "bay's clamp ends at %.3f s",
+                            b, a.name.c_str(), g.kind.c_str(), g.step, g.t0, clamp->t1));
+          break;
+        }
+      }
+      continue;
+    }
     if (TwoRovers(L)) {
       // A second rover brings the tube: it follows the bay out, never
       // ahead of it (layout/layout_rover.h, "Two rovers").

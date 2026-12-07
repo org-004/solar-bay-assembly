@@ -28,6 +28,7 @@
 #include <nlohmann/json.hpp>
 
 #include "arm/arm_catalog.h"
+#include "layout/layout_line.h"
 #include "layout/layout_racks.h"
 #include "layout/layout_read.h"
 #include "layout/layout_rover.h"
@@ -54,9 +55,11 @@ Layout ReadOnPlatforms(const Json& j) {
             "arms", "pallets", "stocks", "strap_bolts_from", "tube_in", "bay_out", "work", "rail_order", "items"},
            {"order", "staging", "retreat_legs", "approach_legs", "path_tries",
             "swage_after_pins", "borrowed_last", "sample_s", "stowed_apart",
-            "modules_while_bolting", "bay_modules", "first_rail_early", "ways_when_clear"});
+            "modules_while_bolting", "bay_modules", "first_rail_early", "ways_when_clear",
+            "line"});
   }
   l.bay_modules = BayModulesOf(j);
+  ReadLine(j, &l);  // Before the work: a line has no hole points (layout/layout_line.h).
   l.name = String(FIELD(j, path, "name"));
   l.title = String(FIELD(j, path, "title"));
   l.summary = String(FIELD(j, path, "summary"));
@@ -304,6 +307,7 @@ Layout ReadOnPlatforms(const Json& j) {
     }
   }
   ReadRacksAndStages(j, &l);
+  ApplyLine(&l);
   return l;
 }
 

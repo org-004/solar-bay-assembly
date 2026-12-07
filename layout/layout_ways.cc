@@ -9,6 +9,7 @@
 #include <set>
 
 #include "layout/layout_bays.h"
+#include "layout/layout_line.h"
 #include "layout/layout_plan_stages.h"
 #include "layout/layout_rover.h"
 #include "layout/layout_stages.h"
@@ -258,6 +259,10 @@ bool OffWaitInWay(const BayRun& run, const Plan& plan, const BayEvent& e,
   int bay = 0;
   const BayStep* own = StepOf(run, s.step, &bay);
   if (own == nullptr || e.bay < 0 || e.bay >= run.Bays()) return false;
+  // A line's rovers back to back (layout/layout_line.h): an arm that works
+  // the other bay in the lane is not held to this bay's ways; the verifier
+  // measures it against both bays.
+  if (BackToBack(*run.layouts[e.bay]) && bay != e.bay) return true;
   // R2: a to_wait step of the bay going out, through its bay_out and the
   // next bay's tube_in beside it (two rovers).
   if ((e.kind == "bay_out" && bay == e.bay) || (e.kind == "tube_in" && bay == e.bay - 1)) {

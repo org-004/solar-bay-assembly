@@ -6,6 +6,8 @@
 
 #include "layout/layout_player.h"
 
+#include "layout/layout_line.h"
+
 #include <algorithm>
 #include <cmath>
 #include <cstdarg>
@@ -356,8 +358,11 @@ PlanPlayer::PlanPlayer(const LayoutScene& scene, const BayRun& run, const Plan& 
 
 double PlanPlayer::duration() const { return cache_->duration; }
 
-WorldAt PlanPlayer::At(double t) const {
+WorldAt PlanPlayer::At(double t) const { return At(t, -1); }
+
+WorldAt PlanPlayer::At(double t, int forced) const {
   const Cache& c = *cache_;
+  if (!BackToBack(scene_.layout())) forced = -1;
   WorldAt w;
   w.t = t;
   for (int i = 0; i < scene_.ArmCount(); ++i) {
@@ -388,7 +393,8 @@ WorldAt PlanPlayer::At(double t) const {
   }
   // The bay in the holder or going out.
   const int bays = static_cast<int>(c.bay_out.size());
-  while (w.bay + 1 < bays && c.bay_out[w.bay] != nullptr && t >= c.bay_out[w.bay]->t1) ++w.bay;
+  while (forced < 0 && w.bay + 1 < bays && c.bay_out[w.bay] != nullptr && t >= c.bay_out[w.bay]->t1) ++w.bay;
+  if (forced >= 0) w.bay = std::min(forced, std::max(0, bays - 1));
   const BayEvent* in = w.bay < static_cast<int>(c.tube_in.size()) ? c.tube_in[w.bay] : nullptr;
   const BayEvent* out = w.bay < bays ? c.bay_out[w.bay] : nullptr;
   for (const Cache::Part& p : c.rail_set) {

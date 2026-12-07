@@ -3,6 +3,8 @@
 
 #include "layout/layout_scene.h"
 
+#include "layout/layout_line.h"
+
 #include <algorithm>
 #include <cctype>
 #include <cmath>
@@ -417,7 +419,7 @@ StepScene LayoutScene::AtWorkPoint(const WorkPoint& p, Leg leg) const {
         pi < static_cast<int>(layout_.pallets.size()) ? &layout_.pallets[pi]
                                                       : nullptr;
     const int n = p.pallet_modules;  // On its pallet, j included.
-    if (n > 1) Insert(&d.held_skip, pallet_module(p.index + 1));
+    if (n > 1) Insert(&d.held_skip, pallet_module(NextOnPallet(layout_, p.index)));
     if (pallet == nullptr || pallet->stands != "flat" || n == 1) {
       if (H.pallet_base_geoms.size() == layout_.pallets.size()) {
         Insert(&d.held_skip, {H.pallet_base_geoms[pi]});

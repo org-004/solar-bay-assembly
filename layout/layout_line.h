@@ -1,0 +1,72 @@
+// A line of fixed stations (run 284): the optional block "line" of a staged
+// rover_lane layout, and what it changes.
+//
+// The line (docs/rover-cell-line/README.md): the rover indexes the tube past
+// fixed stations, one stage a stop. Upstream rail places, where an arm sets
+// each rail, a hold-down from above holds it (the arm leaves) and a
+// nutrunner below drives its strap's bolt; downstream module places, where a
+// fixed arm sets each module and holds it while rivet units below, whose
+// heads stand at the module's span and its two rails, set every rivet from
+// below. The block's fields (layout/layout_parts.h, Line):
+//   pitch_m, pitches_a_stop   each stage's tube_offset_m is the first's less
+//                             pitch_m * pitches_a_stop per stage: the tube
+//                             moves toward -Y by one index a stop;
+//   index_settle_s            the index (the transfer between two stages)
+//                             is the rover's drive over that distance plus
+//                             this settling and sensing, in place of the
+//                             rover's align_s (layout/layout_rover.cc);
+//   rivets_a_module, rivet_heads, rivet_set_s, heads_clear_s
+//                             a module_set's process seconds are its work
+//                             row's (the set) plus ceil(rivets / heads) sets
+//                             of rivet_set_s and the heads' drop out of the
+//                             rails' hats: the arm holds the module through
+//                             them (RivetSeconds);
+//   hold_down_s               a rail_set's and a strap_bolt's process seconds
+//                             each gain one hold-down move (engage, lift);
+//   back_to_back              the next bay's tube comes in once the bay
+//                             before has reached its last stage, and its
+//                             first stage runs during that stage
+//                             (layout/layout_bays.h, NextTubeStart);
+//   head_span_m, heads_park_x_m, head_size, heads_drop_m, hold_down_lift_m
+//                             the geometry the line's rows hold
+//                             (layout/layout_line_rows.h).
+// With a line the bay has no hole kinds (locate, pin, swage) and no pin
+// magazines: a module is fastened while it is set (PointCount 0).
+// A pallet's "points" (layout/layout_parts.h, Pallet) let each module arm
+// take from its own pallet.
+
+#ifndef LAYOUT_LAYOUT_LINE_H_
+#define LAYOUT_LAYOUT_LINE_H_
+
+#include <nlohmann/json.hpp>
+
+#include "layout/layout.h"
+
+namespace cell::layout {
+
+// Reads "line" of `j` into l->line, if it is there; refused off rover_lane.
+void ReadLine(const nlohmann::json& j, Layout* l);
+// After the work, the pallets and the stages are read: checks the stages'
+// offsets and the pallets' points and adds the line's seconds to the work
+// rows' process_s.
+void ApplyLine(Layout* l);
+
+inline bool IsLine(const Layout& l) { return l.line.has_value(); }
+inline bool BackToBack(const Layout& l) { return l.line && l.line->back_to_back; }
+
+// The seconds a module_set adds to its work row's: the rivet sets and the
+// heads' drop.
+double RivetSeconds(const Line& line);
+// The rover's index between two stops.
+double IndexDistance(const Line& line);
+
+// The module_take point `index` of the layout: its pallet and its place on
+// it (0 taken first). Without points the pallets follow in order.
+void PalletPlaceOf(const Layout& l, int index, int* pallet, int* slot);
+// The module_take point behind `index` on its pallet (index + 1 without
+// points); -1 when it is the pallet's last.
+int NextOnPallet(const Layout& l, int index);
+
+}  // namespace cell::layout
+
+#endif  // LAYOUT_LAYOUT_LINE_H_

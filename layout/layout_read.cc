@@ -542,8 +542,14 @@ ArmUse ReadArm(const Json& j, const std::string& path) {
 Pallet ReadPallet(const Json& j, const std::string& path) {
   Fields(j, path,
          {"pos", "yaw_deg", "modules", "stands", "how", "base_height", "pitch",
-          "outside", "basis", "source"});
+          "outside", "basis", "source"},
+         {"points"});
   Pallet p;
+  if (j.contains("points")) {  // Checked against the other pallets by LoadLayout.
+    p.points = ParsePoints(String(j.at("points"), Sub(path, "points")), 1 << 20,
+                           Sub(path, "points"));
+    std::sort(p.points.begin(), p.points.end());
+  }
   p.pos = Numbers<3>(FIELD(j, path, "pos"));
   p.yaw_deg = Number(FIELD(j, path, "yaw_deg"));
   p.modules = Integer(FIELD(j, path, "modules"));

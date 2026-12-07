@@ -334,6 +334,10 @@ struct Pallet {
   std::string how;             // How the modules stand on it, in words.
   double base_height = 0.0;    // Top of the pallet's deck above pos.
   double pitch = 0.0;          // From one module to the next in the stack.
+  // "points" (optional; run 284): the module_take points of its modules,
+  // top of the stack first, so that two arms' pallets interleave in the order
+  // the bay takes them. Without it the pallets' points follow in order.
+  std::vector<int> points;
   bool outside = true;
   std::string basis;
   std::string source;
@@ -420,6 +424,27 @@ struct Port {
   std::string shares_zone_with;
   std::string presents;        // In which pose a part is presented, in words.
   double per_bay = 0.0;        // How many parts cross it for one bay.
+  std::string basis;
+};
+
+// A line of fixed stations (optional block "line"; run 284;
+// layout/layout_line.h says what it changes).
+struct Line {
+  double pitch_m = 0.0;         // The bay's pitch, 1.144 m.
+  int pitches_a_stop = 0;       // The tube is indexed by this many pitches a stop.
+  double index_settle_s = 0.0;  // Settling and sensing after each index's drive.
+  int rivets_a_module = 0;      // Blind rivets a module, set from below.
+  int rivet_heads = 0;          // Heads that set one rivet each at once, a module place.
+  double rivet_set_s = 0.0;     // One set of all heads, start to start.
+  double heads_clear_s = 0.0;   // The heads dropping out of the rails' hats.
+  double hold_down_s = 0.0;     // A rail's hold-down engaging (and again lifting).
+  bool back_to_back = false;    // The next tube comes up during the last stop.
+  double head_span_m = 0.0;     // Heads across the tube: the module's span (X).
+  double heads_park_x_m = 0.0;  // Where the heads wait across the tube while it indexes.
+  Vec3 head_size{};             // One head's box (x across, y along, z up).
+  double heads_drop_m = 0.0;    // How far the heads drop below their set pose.
+  double hold_down_lift_m = 0.0;  // The hold-down's pad above a rail's top, lifted.
+  std::string note;
   std::string basis;
 };
 

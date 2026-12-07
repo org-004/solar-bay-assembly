@@ -785,6 +785,22 @@ std::vector<CheckRow> FlatRackTransportRows(const Layout& working,
     if (!a.track) {
       gap = std::abs(a.base_pos[2] - deck);
       detail = Fmt("base %.3f m from the deck", gap);
+      // A fixed arm on a pedestal (run 284): an item of its rack that stands
+      // on the deck under the base, its top at most 0.06 m below it.
+      for (const Item& it : layout.items) {
+        std::string none;
+        if (it.rack != a.rack || NotCarried(it.boxes, deck, RackFoot(layout, it.rack), &none)) continue;
+        for (const Box& x : it.boxes) {
+          const BoxLoHi b = LayoutBox(x);
+          const double below = a.base_pos[2] - b.hi.z();
+          if (below < -1e-9 || below > 0.06 + 1e-9 || a.base_pos[0] < b.lo.x() ||
+              a.base_pos[0] > b.hi.x() || a.base_pos[1] < b.lo.y() || a.base_pos[1] > b.hi.y()) {
+            continue;
+          }
+          gap = 0.0;
+          detail = Fmt("base on the pedestal %s, %.3f m above its top", it.name.c_str(), below);
+        }
+      }
     } else {
       const Track& t = *a.track;
       const double yaw = a.base_rpy_deg[2] * std::numbers::pi / 180.0;

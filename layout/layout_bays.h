@@ -130,8 +130,22 @@ using NextTubeStartFn = std::function<double(const BayEvent& bay_out)>;
 // that row's trailing waits end where the block starts.
 // The joint plan is complete when every bay's is. A wait's reason names
 // steps and instants on its own bay's clock. One plan is returned as it is.
+// A line's rovers back to back (layout/layout_line.h) give each bay's arm
+// shift in `shifts` (PlanBays, LineShift): then the arm's row of bay b
+// starts where its row of bay b-1 ends, waits of bay b before it dropped.
 Plan JoinBays(const std::vector<Plan>& bays, int steps_per_bay,
-              const NextTubeStartFn& next_start);
+              const NextTubeStartFn& next_start,
+              const std::vector<double>* shifts = nullptr);
+
+// A line's rovers back to back: bay b's tube_in starts when bay b-1 has
+// reached its last stage (the end of its last transfer, `start`), and its
+// arms are put off from there, by whole samples, so that each arm starts
+// bay b's work once it has ended bay b-1's (`busy_until`, by arm, on the
+// joint clock) and bay b's first transfer starts once bay b-1 is out.
+double LineShift(const Plan& bay, double start, const std::vector<double>& busy_until,
+                 const BayEvent& last_out, double sample_s);
+// The end of a bay's last transfer in `plan` (its own clock); -1 if none.
+double LastTransferEnd(const Plan& plan, int bay);
 
 // Where bay b's arms start on the joint clock: its tube's start, put off so
 // that no arm starts (at the clamp's end, `clamp_end` after the tube's

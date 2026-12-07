@@ -139,7 +139,16 @@ LayoutHandles FindHandles(const mjModel& model, const Layout& layout) {
             geoms_of_body(body_id(prefix + "_module_" + std::to_string(j)));
         any_module = any_module || !g.empty();
         place.insert(place.end(), g.begin(), g.end());
-        modules.push_back(std::move(g));
+        // A pallet with points (layout/layout_line.h) holds those module_take points.
+        const std::vector<int>& pts = layout.pallets[pi].points;
+        if (!pts.empty() && pts[static_cast<size_t>(j)] >= static_cast<int>(modules.size())) {
+          modules.resize(static_cast<size_t>(pts[static_cast<size_t>(j)]) + 1);
+        }
+        if (!pts.empty()) {
+          modules[static_cast<size_t>(pts[static_cast<size_t>(j)])] = std::move(g);
+        } else {
+          modules.push_back(std::move(g));
+        }
       }
       places.push_back(std::move(place));
     }

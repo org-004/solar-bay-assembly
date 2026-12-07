@@ -158,14 +158,15 @@ int PointCount(const Layout& layout, const std::string& kind) {
   }
   if (kind == "module_set") return BayModules(layout);
   if (kind == "locate" || kind == "pin" || kind == "swage") {
-    return bay::kPinsPerModule * BayModules(layout);
+    // A line fastens each module as it is set (layout/layout_line.h).
+    return layout.line ? 0 : bay::kPinsPerModule * BayModules(layout);
   }
   if (kind == "module_take") {
     int n = 0;
     for (const Pallet& p : layout.pallets) n += p.modules;
     return n;
   }
-  if (kind == "pins_take") return static_cast<int>(PinStocks(layout).size());
+  if (kind == "pins_take") return layout.line ? 0 : static_cast<int>(PinStocks(layout).size());
   return 0;
 }
 

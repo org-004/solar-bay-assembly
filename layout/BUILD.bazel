@@ -107,6 +107,7 @@ cc_library(
     ],
     srcs = [
         "layout.cc",
+        "layout_line.cc",
         "layout_lookup.cc",
         "layout_racks.cc",
         "layout_read.cc",
@@ -115,6 +116,7 @@ cc_library(
     ],
     hdrs = [
         "layout.h",
+        "layout_line.h",
         "layout_parts.h",
         "layout_racks.h",
         "layout_read.h",

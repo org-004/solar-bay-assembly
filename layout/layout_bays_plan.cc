@@ -2,6 +2,7 @@
 // split out of layout_bays.cc (run 214) because they call the planner and the
 // verifier, which the rest of layout_bays.cc, the player's, must not.
 
+#include <algorithm>
 #include <chrono>
 #include <cstdarg>
 #include <cstdio>
@@ -9,6 +10,7 @@
 #include <memory>
 #include <utility>
 
+#include "layout/layout_line.h"
 #include "layout/layout_plan.h"
 #include "layout/layout_plan_stages.h"
 #include "layout/layout_rover.h"
@@ -78,13 +80,25 @@ PlanResult PlanBays(const Layout& layout, const Layout* twin, const ModelPaths& 
   const double clamp_end = layout.tube_in.time_s + layout.holder.clamp_s;
   std::vector<Plan> plans;
   std::vector<double> starts;  // Each bay's tube_in on the joint clock.
+  std::vector<double> shifts;  // Each bay's arms' (a line's rovers back to back).
+  std::vector<double> busy(layout.arms.size(), 0.0);  // Each arm's work's end, joint clock.
+  double last_stage = 0.0;     // When the bay before reached its last stage.
+  const bool line = BackToBack(layout);
   BayEvent last_out;
   for (int b = 0; b < bays; ++b) {
     // Where the bay's arms start on the joint clock, so that its schedule
     // is sampled at the instants the verifier samples.
     double start = 0.0;
     BayClock clock;
-    if (b > 0) {
+    if (b > 0 && line) {
+      // A line (layout/layout_line.h): the next tube comes up once the bay
+      // before is at its last stage; its arms are put off once it is
+      // planned (LineShift), by whole samples, so the grid holds.
+      start = last_stage;
+      clock.shift = start;
+      clock.tube_start = 0.0;
+      clock.early = false;
+    } else if (b > 0) {
       // The next tube once the bay before is out (one rover takes both
       // ways), or with it when a second rover follows the first in.
       start = NextTubeStart(layout, last_out);
@@ -94,8 +108,20 @@ PlanResult PlanBays(const Layout& layout, const Layout* twin, const ModelPaths& 
       clock.early_from = std::max(start, last_out.t1) - clock.shift;
     }
     clock.taken = run.taken[b];
-    const double shift = clock.shift;
+    double shift = clock.shift;
     PlanResult r = plan_bay(b, *run.layouts[b], *run.reports[b], clock);
+    if (b > 0 && line && r.plan.complete) {
+      shift = LineShift(r.plan, start, busy, last_out, layout.sample_s.value_or(0.05));
+    }
+    shifts.push_back(shift);
+    if (line && r.plan.complete) {
+      last_stage = LastTransferEnd(r.plan, -1) + shift;
+      for (size_t a = 0; a < r.plan.arms.size() && a < busy.size(); ++a) {
+        for (const Segment& g : r.plan.arms[a].segments) {
+          if (g.kind != "wait") busy[a] = std::max(busy[a], g.t1 + shift);
+        }
+      }
+    }
     for (MoveRow row : r.rows) {
       row.step = StepNumberInBay(row.step, b, n);
       out.rows.push_back(std::move(row));
@@ -116,7 +142,8 @@ PlanResult PlanBays(const Layout& layout, const Layout* twin, const ModelPaths& 
     plans.push_back(std::move(r.plan));
   }
   size_t next = 1;
-  out.plan = JoinBays(plans, n, [&](const BayEvent&) { return starts[next++]; });
+  out.plan = JoinBays(plans, n, [&](const BayEvent&) { return starts[next++]; },
+                     line ? &shifts : nullptr);
   return out;
 }
 

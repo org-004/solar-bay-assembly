@@ -16,6 +16,7 @@
 
 #include "layout/layout_bays.h"
 #include "layout/layout_least.h"
+#include "layout/layout_line.h"
 #include "layout/layout_plan_stages.h"
 #include "layout/layout_rover.h"
 
@@ -295,7 +296,20 @@ void ScheduleDistances(const std::vector<const LayoutScene*>& scene_of, const Ba
       }
     }
     Kind& kind = kinds[scene_of[std::clamp(w.bay, 0, static_cast<int>(scene_of.size()) - 1)]];
-    const std::vector<Closest> measured = kind.measurer->Measure(w, kind.data.get(), &r->queries);
+    std::vector<Closest> measured = kind.measurer->Measure(w, kind.data.get(), &r->queries);
+    // A line's rovers back to back (layout/layout_line.h): the next bay is in
+    // the lane from its tube_in on; every arm is measured against it too.
+    const int next = w.bay + 1;
+    if (BackToBack(scene.layout()) && next < static_cast<int>(scene_of.size())) {
+      const BayEvent* in = nullptr;
+      for (const BayEvent& e : plan.events) in = e.bay == next && e.kind == "tube_in" ? &e : in;
+      if (in != nullptr && t >= in->t0) {
+        const WorldAt w2 = player.At(t, next);
+        Kind& k2 = kinds[scene_of[static_cast<size_t>(next)]];
+        const std::vector<Closest> more = k2.measurer->Measure(w2, k2.data.get(), &r->queries);
+        measured.insert(measured.end(), more.begin(), more.end());
+      }
+    }
     if (o.on_sample) o.on_sample(t, measured);
     for (const Closest& c : measured) {
       const double limit = c.by_design ? 0.0 : c.zone ? work_clearance : clearance;

@@ -265,6 +265,7 @@ struct Layout {
   std::vector<Port> ports;            // Only with base "flat_rack".
   std::vector<Approach> approaches;   // Only with base "flat_rack"; one a kind.
   std::optional<Staging> staging;  // Optional (flat rack); without it one stage, the bay at "tube".
+  std::optional<Line> line;  // Optional, staged rover_lane only (layout/layout_line.h).
   std::optional<RetreatLegs> retreat_legs;  // Optional on a flat rack base.
   std::optional<RetreatLegs> approach_legs;  // Optional on a flat rack base (run 118).
   std::optional<int> path_tries;  // Optional on a flat rack base.

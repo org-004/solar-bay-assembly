@@ -114,6 +114,10 @@ class PlanPlayer {
   // A step of the plan by its number in the plan, nullptr if none.
   const BayStep* Step(int number) const;
   WorldAt At(double t) const;
+  // At(t) with the bay in the holder taken to be `bay` when the layout is a
+  // line whose rovers come back to back (layout/layout_line.h): two bays are
+  // in the lane at once; elsewhere, or with bay < 0, At(t).
+  WorldAt At(double t, int bay) const;
   // Puts every arm's pose of `w` into the data (no kinematics).
   void SetPoses(const WorldAt& w, mjData* d) const;
   // The bay as built at the instant, for LayoutScene::Obstacles.
