@@ -292,6 +292,26 @@ degree, and the strap's bolt then clamps it by friction. A cell that puts rails 
 modules on a loose tube has to supply what the bearings and the installer's level
 supply.
 
+The reference does not say whether a module may rest on a rail before the rail's strap is
+bolted. In simulation it may (task 260, `UnclampedRailsTest` in `bay/locate_physics_test.cc`):
+with each rail held only by its tab in the 14 mm hole and its saddle on a tube held still, a
+module set from each of the five placements the locating test runs, the worst of R6 among
+them, and located 0, 2, 3, 1 ends with every hole within the pins' play (at worst 1.912
+across of 2.20, 3.396 along of 3.65), both tabs in their holes (at least 6.18 deep, at most
+0.87 off the hole's axis) and the two rails within 0.015 degrees of each other, against the
+reference's 1. The module does not leave the rails where the setter left them: a nose that
+pushes it across carries both rails round the tube together, on their saddles, until their
+tabs stop them (0.81 to 0.92 degrees in the three placements that start off across), and
+only then does it slide on them. A rail left at either end of its play (0.86 degrees) is
+levelled with its partner by the module's weight as the module is set: the two differ by
+under 0.03 degrees from the set on. So the 1 degree between a module's two rails is kept by
+the module lying on both, and the levelling need not come first: once the module is located
+or pinned the straps may clamp each rail where it sits, since the bolt joins the strap's ears
+and not the rail to the tube (Tolerances). What the clamp then holds is rails turned up to
+0.92 degrees round the tube from straight up, together. Not modelled: the strap's tightening
+(taken as fixing the rail where it sits), a rail shared with the next module, which that
+module's locating may push the other way, and a holder's own turn of the tube.
+
 | Figure | Value | Source, computation or reason | Basis |
 |---|---|---|---|
 | How the reference fixes a rail round the tube | 1 tab in 1 hole, then levelled within 1 degree, then clamped | Manual, task H.2 [S7] | published |
