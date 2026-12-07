@@ -8,9 +8,11 @@
 #include <cstdarg>
 #include <cstdint>
 #include <cstdio>
+#include <cstdlib>
 #include <functional>
 #include <limits>
 #include <map>
+#include <mutex>
 #include <numbers>
 #include <optional>
 #include <set>
@@ -103,6 +105,19 @@ void Widen(PhysicsFigures* into, const PhysicsFigures& f) {
 }
 
 }  // namespace
+
+void AppendSegmentTorque(const std::string& arm, const PhysicsFigures& f) {
+  const char* path = std::getenv("SBA_SEGMENT_TORQUE");
+  if (path == nullptr || path[0] == '\0') return;
+  static std::mutex mutex;
+  const std::lock_guard<std::mutex> lock(mutex);
+  FILE* out = std::fopen(path, "a");
+  if (out == nullptr) return;
+  std::fprintf(out, "{\"arm\": \"%s\", \"step\": %d, \"kind\": \"%s\", \"t0\": %.6f, \"ratio\": [", arm.c_str(), f.step, f.kind.c_str(), f.t0);
+  for (int j = 0; j < 7; ++j) std::fprintf(out, "%s%.6f", j == 0 ? "" : ", ", f.torque_ratio[j]);
+  std::fprintf(out, "]}\n");
+  std::fclose(out);
+}
 
 struct PhysicsRun::Impl {
   const Layout* layout = nullptr;
@@ -781,6 +796,7 @@ PhysicsResult PhysicsRun::Finish() {
   take.kind = set.kind = "step";
   for (const auto& [index, f] : r.by_segment) {
     out.segments.push_back(f);
+    AppendSegmentTorque(r.plan->arms[r.arm].name, f);
     PhysicsFigures& into = out.take_step != 0 && f.step == out.take_step ? take : set;
     Widen(&into, f);
   }

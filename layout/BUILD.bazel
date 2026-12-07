@@ -1626,6 +1626,24 @@ cc_test(
 
 no_weekly_report_on_push(name = "weekly_report_test")
 
+# An arm's leg_time_optimal (layout/layout_topp.h, LegToppTime, task 268): the
+# profile, the field, and v43's committed legs re-timed within limit and caps.
+cc_test(
+    name = "layout_leg_topp_test",
+    tags = takes_mib(1500),
+    size = "medium",
+    srcs = ["layout_leg_topp_test.cc"],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES,
+    env = LAYOUT_ENV | {"PLAN_DIR": "rover_cell/plans"},
+    deps = [
+        ":layout",
+        ":layout_model",
+        ":layout_plan",
+        ":layout_player",
+        "@googletest//:gtest_main",
+    ],
+)
+
 # An arm's move_time_optimal (layout/layout_topp.h, task 240): the solver, the
 # profile's round trip, the field, and v41's committed module moves re-timed.
 #   bazel test --config=opt //layout:layout_topp_test

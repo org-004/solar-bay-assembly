@@ -43,8 +43,10 @@ namespace cell::layout {
 // tau above for the six joints and the track, and the track's acceleration
 // q'_7 sdd + q''_7 sd^2 (its layout figure, ArmMotion's, as the plan's own
 // profile keeps: without it the track ran at up to 9 times it and its
-// servo met its 6 kN in physics, docs/rover-cell-topp-plan/).
-inline constexpr int kToppRows = 8;
+// servo met its 6 kN in physics, docs/rover-cell-topp-plan/). A ninth row
+// holds a leg's working point to its acceleration cap (task 268, LegToppTime);
+// a move's is zero, within a limit of 1, and binds nothing.
+inline constexpr int kToppRows = 9;
 using ToppRow = std::array<double, kToppRows>;
 struct ToppPart {
   std::vector<double> s;
@@ -75,9 +77,10 @@ std::vector<double> ToppSmoothed(const std::vector<double>& s, const std::vector
 // through a narrow dip of the fastest profile (a tight blend), so where the
 // smoothed profile asks too much the fastest one is capped over the stretch
 // the average reaches and solved again (at most 30 times).
+// With `top`, x is also at most top[k] at knot k (a leg's speed cap).
 bool ToppSmoothPart(const ToppPart& part, const ToppRow& limit,
                     const std::array<double, 7>& speed, double rise, std::vector<double>* v,
-                    std::string* error);
+                    std::string* error, const std::vector<double>* top = nullptr);
 
 // The move along `path` (MoveTrajectory's path with `motion`) timed
 // time-optimally at `limit` of every motor's limit (layout/layout_parts.h,
@@ -88,6 +91,33 @@ bool ToppTime(ArmDynamics& dynamics, const std::vector<Config>& path, const std:
               const std::string& held, const ArmMotion& motion, const PlanFigures& f,
               double limit, std::vector<double>* path_speed, double* duration,
               std::string* error);
+
+// A leg's torque ramp (ToppSmoothed's rise): none. On legs of 0.3-0.45 s the
+// moves' 0.1 s ramp costs more than the time-optimal profile gains (task 268:
+// bay 0 at 8, -0.57 s with it, -5.34 s without), and physics' excess over
+// inverse dynamics on legs so timed (KR 20 +0.126, KR 210 +0.055, KR 10 none;
+// docs/rover-cell-v43-legs/) is that of the moves smoothed over 0.1 s.
+inline constexpr double kLegToppRiseS = 0.0;
+
+// A leg (approach or retreat) of length_m timed time-optimally (task 268,
+// arm field leg_time_optimal): the same solver on the leg's own path as
+// physics plays it (LegSpline, layout/layout_leg_spline.h: s the fraction of
+// its joint-space length), on kLegToppIntervals equal intervals of s, every
+// motor within `limit` of its limit, every axis within its datasheet speed,
+// the track within its acceleration, and the working point within the leg's
+// Cartesian caps `cap_speed` and `cap_accel` (m/s, m/s^2) held as the leg's
+// law holds them: the working point travels length_m times the fraction
+// (layout/layout_plan_data.h, LegDuration). Not smoothed (kLegToppRiseS): bang-bang
+// in torque, as the law steps its acceleration at both ends; read by
+// ArmDynamics::AlongSegment (the gate's reading, ConfigAt) and solved again
+// lower until it holds `limit`.
+// Its path speeds (fraction/s at the knots, 0 at both ends, rounded down to
+// 1e-6) and its duration (LegToppDuration). False with *error on a fault.
+bool LegToppTime(ArmDynamics& dynamics, const std::vector<Config>& path, double length_m,
+                 double cap_speed, double cap_accel, bool retreat, const std::string& tool,
+                 const std::string& held, const ArmMotion& motion, const PlanFigures& f,
+                 double limit, std::vector<double>* path_speed, double* duration,
+                 std::string* error);
 
 }  // namespace cell::layout
 

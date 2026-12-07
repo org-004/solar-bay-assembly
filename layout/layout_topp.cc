@@ -9,6 +9,7 @@
 
 #include <Eigen/Core>
 
+#include "layout/layout_leg_spline.h"
 #include "layout/layout_player.h"
 
 namespace cell::layout {
@@ -82,41 +83,58 @@ Config FromVector(const Eigen::VectorXd& v, double factor) {
   return c;
 }
 
+Config c2x(const Config& c) {
+  Config out{};
+  for (int j = 0; j < 7; ++j) out[j] = c[j] * 2.0;
+  return out;
+}
+
+// The coefficients of one knot at path position s: q, q'(s) and q''(s) of the
+// path there (seven axes), read by inverse dynamics.
+bool KnotOf(ArmDynamics& dynamics, double s, const Config& cq, const Config& c1, const Config& c2,
+            const Config& c4, const std::string& tool, const std::string& held, ToppPart* part,
+            std::string* error) {
+  const Config zero{};
+  Axes c{}, ta{}, t1{}, t2{};
+  if (!dynamics.Inverse(tool, held, cq, zero, zero, &c, error) ||
+      !dynamics.Inverse(tool, held, cq, zero, c1, &ta, error) ||
+      !dynamics.Inverse(tool, held, cq, c1, c2, &t1, error) ||
+      !dynamics.Inverse(tool, held, cq, c2x(c1), c4, &t2, error)) {
+    return false;
+  }
+  Rows a{}, b{}, d{}, g{};
+  for (int j = 0; j < 7; ++j) {
+    a[j] = ta[j] - c[j];
+    b[j] = 0.5 * (t2[j] - 2.0 * t1[j] + c[j]);
+    d[j] = t1[j] - b[j] - c[j];
+    g[j] = c[j];
+  }
+  a[7] = c1[6];  // The track's acceleration: q'_7 sdd + q''_7 sd^2.
+  b[7] = c2[6];
+  part->s.push_back(s);
+  part->dq.push_back(c1);
+  part->a.push_back(a);
+  part->b.push_back(b);
+  part->d.push_back(d);
+  part->c.push_back(g);
+  return true;
+}
+
 // Part [first, last] of the knots: q'(s) and the coefficients, each end
 // read on its own side of a corner the path stops at.
 bool PartOf(ArmDynamics& dynamics, const Trajectory& base, const std::vector<double>& knots,
             size_t first, size_t last, const std::string& tool, const std::string& held,
             ToppPart* part, std::string* error) {
-  const Config zero{};
   for (size_t m = first; m <= last; ++m) {
     double s = knots[m];
     if (m == first && m > 0) s += 1e-10;
     if (m == last && m + 1 < knots.size()) s -= 1e-10;
     Eigen::VectorXd q, d1, d2;
     base.PathAt(s, &q, &d1, &d2);
-    const Config cq = FromVector(q, 1.0), c1 = FromVector(d1, 1.0), c2 = FromVector(d1, 2.0);
-    Axes c{}, ta{}, t1{}, t2{};
-    if (!dynamics.Inverse(tool, held, cq, zero, zero, &c, error) ||
-        !dynamics.Inverse(tool, held, cq, zero, c1, &ta, error) ||
-        !dynamics.Inverse(tool, held, cq, c1, FromVector(d2, 1.0), &t1, error) ||
-        !dynamics.Inverse(tool, held, cq, c2, FromVector(d2, 4.0), &t2, error)) {
+    if (!KnotOf(dynamics, knots[m], FromVector(q, 1.0), FromVector(d1, 1.0), FromVector(d2, 1.0),
+                FromVector(d2, 4.0), tool, held, part, error)) {
       return false;
     }
-    Rows a{}, b{}, d{}, g{};
-    for (int j = 0; j < 7; ++j) {
-      a[j] = ta[j] - c[j];
-      b[j] = 0.5 * (t2[j] - 2.0 * t1[j] + c[j]);
-      d[j] = t1[j] - b[j] - c[j];
-      g[j] = c[j];
-    }
-    a[7] = d1[6];  // The track's acceleration: q'_7 sdd + q''_7 sd^2.
-    b[7] = d2[6];
-    part->s.push_back(knots[m]);
-    part->dq.push_back(c1);
-    part->a.push_back(a);
-    part->b.push_back(b);
-    part->d.push_back(d);
-    part->c.push_back(g);
   }
   return true;
 }
@@ -124,9 +142,9 @@ bool PartOf(ArmDynamics& dynamics, const Trajectory& base, const std::vector<dou
 }  // namespace
 
 bool ToppSmoothPart(const ToppPart& p, const Rows& limit, const Axes& speed, double rise,
-                    std::vector<double>* v, std::string* error) {
+                    std::vector<double>* v, std::string* error, const std::vector<double>* top) {
   const size_t n = p.s.size();
-  std::vector<double> cap(n, kInf), x;
+  std::vector<double> cap = top != nullptr ? *top : std::vector<double>(n, kInf), x;
   for (int it = 0; it < 30; ++it) {
     if (!ToppSolve(p, limit, speed, &x, error, &cap)) return false;
     *v = ToppSmoothed(p.s, x, rise);
@@ -287,6 +305,7 @@ bool ToppTime(ArmDynamics& dynamics, const std::vector<Config>& path, const std:
     Rows force{};
     for (int j = 0; j < 7; ++j) force[j] = target * dynamics.limits()[j];
     force[7] = motion.limits.acceleration[6];
+    force[8] = 1.0;  // A leg's row; zero on a move.
     std::vector<double> sd(n, 0.0);
     for (size_t p = 0; p < parts.size(); ++p) {
       std::vector<double> smooth;
@@ -314,6 +333,67 @@ bool ToppTime(ArmDynamics& dynamics, const std::vector<Config>& path, const std:
     target -= demand.Worst() - limit + 0.001;
   }
   if (error != nullptr) *error = "no time-optimal profile within " + std::to_string(limit);
+  return false;
+}
+
+bool LegToppTime(ArmDynamics& dynamics, const std::vector<Config>& path, double length_m,
+                 double cap_speed, double cap_accel, bool retreat, const std::string& tool,
+                 const std::string& held, const ArmMotion& motion, const PlanFigures& f,
+                 double limit, std::vector<double>* path_speed, double* duration,
+                 std::string* error) {
+  const LegSpline spline(path);
+  if (!(length_m > 0.0) || spline.knots().size() < 2 || !(cap_speed > 0.0) || !(cap_accel > 0.0)) {
+    if (error != nullptr) *error = "a leg of no length";
+    return false;
+  }
+  const int n = kLegToppIntervals;
+  ToppPart part;
+  for (int k = 0; k <= n; ++k) {
+    const double s = static_cast<double>(k) / n;
+    Config q{}, d1{}, d2{}, d4{};
+    spline.Derivatives(s, &q, &d1, &d2);
+    for (int j = 0; j < 7; ++j) d4[j] = 4.0 * d2[j];
+    if (!KnotOf(dynamics, s, q, d1, d2, d4, tool, held, &part, error)) return false;
+    part.a.back()[8] = length_m;  // The working point's acceleration: length_m sdd.
+  }
+  const std::vector<double> top(static_cast<size_t>(n) + 1,
+                                (cap_speed / length_m) * (cap_speed / length_m));
+  Axes speed{};
+  for (int j = 0; j < 7; ++j) speed[j] = motion.limits.velocity[j];
+  Segment leg;
+  leg.kind = retreat ? "retreat" : "approach";
+  leg.tool = tool;
+  leg.held = held;
+  leg.path = path;
+  double target = limit;
+  for (int round = 0; round < 12 && target > 0.3 * limit; ++round) {
+    Rows force{};
+    for (int j = 0; j < 7; ++j) force[j] = target * dynamics.limits()[j];
+    force[7] = motion.limits.acceleration[6];
+    force[8] = cap_accel;
+    std::vector<double> smooth;
+    if (!ToppSmoothPart(part, force, speed, kLegToppRiseS, &smooth, error, &top)) return false;
+    std::vector<double> sd(smooth.size(), 0.0);
+    for (size_t k = 1; k + 1 < smooth.size(); ++k) {
+      sd[k] = std::max(1e-6, std::floor(smooth[k] * 1e6) / 1e6);  // As the plan file writes it.
+    }
+    leg.path_speed = sd;
+    leg.t0 = 0.0;
+    leg.t1 = LegToppDuration(sd);
+    if (!(leg.t1 > 0.0)) {
+      if (error != nullptr) *error = "a time-optimal leg that cannot be played";
+      return false;
+    }
+    TorqueDemand demand;
+    if (!dynamics.AlongSegment(leg, motion, f, &demand, error)) return false;
+    if (demand.Worst() <= limit) {
+      *path_speed = std::move(sd);
+      *duration = leg.t1;
+      return true;
+    }
+    target -= demand.Worst() - limit + 0.001;
+  }
+  if (error != nullptr) *error = "no time-optimal leg within " + std::to_string(limit);
   return false;
 }
 

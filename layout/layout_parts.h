@@ -302,6 +302,16 @@ struct ArmUse {
   // reads that much below physics (a TMF-1 track at 8 m/s^2 +0.23 of its
   // 4,350 N; a KR 20's joint 1 at 22.6 rad/s^2 +0.20 of its 1,618 N m).
   bool move_servo_inertia = false;
+  // "leg_time_optimal" (optional, 0 when absent: none; in [0.5, 1]; only with
+  // move_torque_limit; task 268): each approach and retreat leg of the arm is
+  // also timed time-optimally along its own path (layout/layout_topp.h,
+  // LegToppTime), every motor within this fraction of its limit, every axis
+  // within its datasheet speed, the working point within the leg's caps
+  // (approach_legs, retreat_legs), and played so (Segment::path_speed on the
+  // leg) wherever that is quicker than its law at move_torque_limit's scale.
+  // The torque gate holds such legs to their own measured limits
+  // (layout/scorecard_torque.h, LegToppLimitOf).
+  double leg_time_optimal = 0.0;
   std::optional<LaneFloor> lane_floor;  // On base "rover_lane" only.
 };
 

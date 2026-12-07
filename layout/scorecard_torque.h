@@ -69,6 +69,25 @@ inline constexpr char kTorqueLimitBasis[] =
     "from KUKA's data (task 227), rover_cell_v12 and _m8 bay 0: KR 210 0.88 (+0.1184, "
     "module_arm_a j4), KR 20 0.90 (+0.0912, pin_arm_b j2), KR 10 0.93 (+0.0655, bolt_arm j1)";
 
+// The gate's limit of a catalogue model for a leg timed time-optimally
+// (Segment::path_speed on an approach or a retreat, arm field
+// leg_time_optimal, task 268): 1.0 less physics' largest excess over inverse
+// dynamics on such legs, measured as the limits above (servos lifted four
+// times, legs on the smooth reference) but segment by segment (a leg's own
+// peak against the larger of its and the segment before it's inverse
+// dynamics; docs/rover-cell-v43-legs/segments.py), on rover_cell_v15_legs_m8
+// bay 0 (seed 1): KR 210 +0.0549 (0.94), KR 20 +0.1257 (0.87), KR 10 none
+// over 5 legs (1.00); each held at most at its model's gate above, which is
+// not loosened: KR 210 0.88, KR 20 0.87, KR 10 0.93.
+inline constexpr double kLegToppLimitKr210 = 0.88;
+inline constexpr double kLegToppLimitKr20 = 0.87;
+inline constexpr double kLegToppLimitKr10 = 0.93;
+double LegToppLimitOf(const std::string& key);
+inline constexpr char kLegToppLimitBasis[] =
+    "time-optimal legs (task 268) against their own physics-safe limits, measured segment by "
+    "segment on rover_cell_v15_legs_m8 bay 0, servos unclipped, each at most its model's: "
+    "KR 210 0.88 (+0.0549, module_arm_a j4), KR 20 0.87 (+0.1257, pin_arm_c j2), KR 10 0.93 (none)";
+
 // One arm's worst demand over the plan.
 struct ArmTorque {
   std::string arm;
@@ -82,6 +101,13 @@ struct ArmTorque {
   std::string segment;        // "move wait -> tools", "approach", "work", ...
   int segments = 0;           // Segments run through the dynamics.
   double exact = 0.0;         // The worst unrounded (not in the file): the gate holds it.
+  // Its legs timed time-optimally (task 268), held apart to LegToppLimitOf:
+  // the same figures over them; leg_segments 0 (and nothing in the file)
+  // without such legs, whose segments are in the figures above.
+  int leg_segments = 0;
+  double leg_ratio = 0.0, leg_limit = 0.0, leg_exact = 0.0;
+  std::string leg_axis;
+  int leg_step = -1, leg_bay = -1;
 };
 
 // True when the catalogue model `key` carries motor torque limits.
@@ -108,10 +134,21 @@ struct StepTorque {
 // record's torque_ratio: how R3's offset of task 220 was measured). With
 // smooth_legs, legs on physics' smooth reference (ArmDynamics::set_smooth_legs;
 // task 228, R5); the gate does not use it.
+// With `segments`, each segment's own demand too (torque_steps --segments,
+// task 268): the arm, step, its kind and start, whether it is a leg with path
+// speeds, and the worst of each axis over it.
+struct SegmentTorque {
+  std::string arm, kind;
+  int step = -1, bay = -1;
+  double t0 = 0.0;
+  bool topp_leg = false;
+  std::array<double, 7> ratio{};
+};
 std::optional<std::vector<StepTorque>> ComputeStepTorque(const Layout& layout, const Plan& plan,
                                                          const ModelPaths& paths,
                                                          std::string* error,
-                                                         bool smooth_legs = false);
+                                                         bool smooth_legs = false,
+                                                         std::vector<SegmentTorque>* segments = nullptr);
 
 // The card's section: one line per arm.
 std::string TorqueText(const std::vector<ArmTorque>& arms);

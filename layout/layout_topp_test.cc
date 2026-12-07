@@ -68,7 +68,7 @@ TEST(Topp, AConstantInertiaIsBangBang) {
     p.d.push_back({});
     p.c.push_back({});
   }
-  const ToppRow limit = {force, 1, 1, 1, 1, 1, 1, 1};
+  const ToppRow limit = {force, 1, 1, 1, 1, 1, 1, 1, 1};
   for (double speed : {100.0, 1.0}) {
     std::vector<double> x;
     std::string error;

@@ -76,11 +76,35 @@ Config LegSpline::At(double s) const {
   return out;
 }
 
+void LegSpline::Derivatives(double s, Config* q, Config* d1, Config* d2) const {
+  *q = Config{};
+  *d1 = Config{};
+  *d2 = Config{};
+  if (q_.empty()) return;
+  if (q_.size() == 1) {
+    *q = q_.front();
+    return;
+  }
+  s = std::clamp(s, 0.0, 1.0);
+  const size_t i = std::min<size_t>(
+      q_.size() - 2, static_cast<size_t>(std::upper_bound(s_.begin(), s_.end(), s) - s_.begin()) - 1);
+  const double h = s_[i + 1] - s_[i];
+  const double a = (s_[i + 1] - s) / h, b = (s - s_[i]) / h;
+  for (int j = 0; j < 7; ++j) {
+    (*q)[j] = a * q_[i][j] + b * q_[i + 1][j] +
+              ((a * a * a - a) * m_[i][j] + (b * b * b - b) * m_[i + 1][j]) * h * h / 6.0;
+    (*d1)[j] = (q_[i + 1][j] - q_[i][j]) / h +
+               ((1.0 - 3.0 * a * a) * m_[i][j] + (3.0 * b * b - 1.0) * m_[i + 1][j]) * h / 6.0;
+    (*d2)[j] = a * m_[i][j] + b * m_[i + 1][j];
+  }
+}
+
 Config SmoothLegAt(const Segment& segment, const LegSpline& spline, double t) {
   if (segment.path.empty()) return {};
   const double span = segment.t1 - segment.t0;
   if (t >= segment.t1) return segment.path.back();
   if (span <= 0.0 || t <= segment.t0) return segment.path.front();
+  if (!segment.path_speed.empty()) return spline.At(LegToppFraction(segment.path_speed, t - segment.t0));
   return spline.At(LegLaw((t - segment.t0) / span));
 }
 

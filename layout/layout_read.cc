@@ -436,7 +436,7 @@ ArmUse ReadArm(const Json& j, const std::string& path) {
           "first_tool", "stops", "wait_joints_deg", "wait_track",
           "stow_joints_deg", "stow_track", "stow_tool", "tool_change_s"},
          {"track", "rack", "one_posture_per_module", "wrist_turn_deg", "speed_scale",
-          "move_torque_limit", "move_time_optimal", "move_servo_inertia"});
+          "move_torque_limit", "move_time_optimal", "move_servo_inertia", "leg_time_optimal"});
   ArmUse a;
   a.name = String(FIELD(j, path, "name"));
   a.model = String(FIELD(j, path, "model"));
@@ -525,6 +525,15 @@ ArmUse ReadArm(const Json& j, const std::string& path) {
     a.move_servo_inertia = Bool(FIELD(j, path, "move_servo_inertia"));
     if (a.move_servo_inertia && !(a.move_torque_limit > 0.0)) {
       throw LayoutError(Sub(path, "move_servo_inertia"), "needs move_torque_limit");
+    }
+  }
+  if (j.contains("leg_time_optimal")) {  // layout/layout_parts.h, task 268.
+    a.leg_time_optimal = Number(FIELD(j, path, "leg_time_optimal"));
+    if (!(a.leg_time_optimal >= 0.5 && a.leg_time_optimal <= 1.0)) {
+      throw LayoutError(Sub(path, "leg_time_optimal"), "must be in [0.5, 1]");
+    }
+    if (!(a.move_torque_limit > 0.0)) {
+      throw LayoutError(Sub(path, "leg_time_optimal"), "needs move_torque_limit");
     }
   }
   return a;

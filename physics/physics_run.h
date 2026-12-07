@@ -144,6 +144,12 @@ struct PhysicsFigures {
   std::array<double, 7> torque_ratio{};  // Six joints, then the track.
 };
 
+// With SBA_SEGMENT_TORQUE set to a file, each segment's peak torque_ratio is
+// appended to it as a JSON line {"arm", "step", "kind", "t0", "ratio"} (task
+// 268: a leg's own physics excess over its inverse dynamics, beside
+// torque_steps --segments; docs/rover-cell-v43-legs/). Nothing without it.
+void AppendSegmentTorque(const std::string& arm, const PhysicsFigures& f);
+
 struct PhysicsResult {
   bool ok = false;
   std::string error;
