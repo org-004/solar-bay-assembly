@@ -71,6 +71,8 @@ ONE_POSTURE_LAYOUTS = [
     "rover_cell_v15_m8",
     "rover_cell_v15_legs",
     "rover_cell_v15_legs_m8",
+    "rover_cell_v15_legs_pin_d",  # task 272 candidate, not chosen
+    "rover_cell_v15_legs_pin_d_m8",
 ]
 
 # The chosen version's layouts (rover_cell/versions.json, 12-06): their
