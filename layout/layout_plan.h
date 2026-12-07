@@ -288,6 +288,17 @@ struct PlanResult {
   VerifyReport verify;         // VerifyPlan's report on the plan, when run.
 };
 
+// plan_layout's exit status (task 255): 1 when the plan is not complete or
+// any move or leg "cannot be timed" (such a fault leaves the plan complete,
+// run 240), else 0.
+inline int PlanExitStatus(const PlanResult& r) {
+  if (!r.plan.complete) return 1;
+  for (const std::string& f : r.faults) {
+    if (f.find("cannot be timed") != std::string::npos) return 1;
+  }
+  return 0;
+}
+
 // Plans and schedules one bay, or options.bays back to back. `layout_sha256`
 // goes into the plan. The figures' margins are the checker's for the layout.
 // The plan is complete when every move is found, every bay is scheduled
