@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 r"""rover_cell.py: rover-cell's P0 KPIs at a commit (kpi/README.md).
 
-    python3 kpi/rover_cell.py [--kpi s_per_module|failures_per_bay|assumed_s|changeover_s|torque_ratio] TREE
+    python3 kpi/rover_cell.py [--kpi s_per_module|failures_per_bay|assumed_s|torque_ratio] TREE
 
 TREE is a checkout of the commit to measure. Reads TREE's rover_cell/versions.json,
 takes the chosen version of direction rover-cell (the newest with status
@@ -17,12 +17,6 @@ prints JSON lines {"kpi", "series", "value", "note"}:
     series m8:    cycle_s at 8 / 8
     series m9:    cycle_s at 9 / 9
     series bound: (bound at 8 + bound at 9) / 17
-  changeover_s      what the cell does by itself to change from one type of bay
-                    to the other, in seconds (run 206): the 9-module layout's
-                    card's mix measures changeover_s_9to8 and changeover_s_8to9,
-                    from the committed mixed run plans/mixed/<layout>_mix
-    series 9to8, 8to9: the interval of the first bay of the new type less
-                    that type's steady interval (layout/scorecard.md)
   failures_per_bay  the scorecard's failures_per_bay
     series mix:   the mean of the two types' (a bay over the six bays)
     series m8, m9: each type's
@@ -62,7 +56,7 @@ import sys
 import time
 
 DIRECTION = "rover-cell"
-KPIS = ("s_per_module", "failures_per_bay", "assumed_s", "changeover_s", "torque_ratio")
+KPIS = ("s_per_module", "failures_per_bay", "assumed_s", "torque_ratio")
 TORQUE_GATE = "motor_torque_ratio"
 BOUND_TARGET = "//rover_cell/bound:cycle_bound"
 MODULES = {"m8": 8, "m9": 9}
@@ -180,14 +174,6 @@ def lines(tree, want, bazel, prog=None):
                 how = "cycle_bound of TREE" if bounds.computed else "the bound files"
                 out.append(("s_per_module", "bound", round((b["m8"] + b["m9"]) / 17.0, 6),
                             "%s: (bound %.2f at 8 + %.2f at 9) / 17, by %s" % (vid, b["m8"], b["m9"], how)))
-    if "changeover_s" in want and "m8" in have:
-        card = load(os.path.join(tree, version["scores"]))
-        mix = {m["name"]: m for m in (card.get("mix") or {}).get("measures", [])}
-        for series in ("9to8", "8to9"):
-            v = value(mix, "changeover_s_" + series)
-            if v is not None:
-                out.append(("changeover_s", series, round(v, 6), "%s %s_mix: %.2f s, %s" % (
-                    vid, have["m9"][0], v, "first bay of the new type less its steady interval")))
     if "failures_per_bay" in want:
         f = {t: value(ms, "failures_per_bay") for t, (_, ms, _) in have.items()}
         f = {t: x for t, x in f.items() if x is not None}
