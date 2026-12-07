@@ -84,7 +84,7 @@
 //   P5 fine: while the residual is over the fine tolerance (0.4 of the capture
 //      laterally, 0.2 deg in pitch and yaw, 0.15 deg in roll; ours), a
 //      correction move, its settle and a new P4, at most three moves (task
-//      253: one move, then P6, unless verify_fine).
+//      253: verify_fine false: one move, then P6; off).
 //   P6 insert (run 108): along the bay's end axis, first a move to kEntryGap
 //      short of the neck's tip, shaped for the bay's modes (unshaped, its
 //      2 m/s^2 rang the overhangs by +-1 mm at the joint), then one
@@ -321,8 +321,9 @@ struct ControlSettings {
   // tail included), without P5's settle window and second look (236: one
   // move in nearly every draw, p95 1.135 s against a median of 1.050); P6's
   // check at the neck's tip (kClearOffset) still reads the frames. True:
-  // the settle window and the look after every fine move, up to three.
-  bool verify_fine = false;
+  // the settle window and the look after every fine move, up to three (the
+  // default: false let P6 start on a ringing end, placement_run.h p1_in_settle).
+  bool verify_fine = true;
   double settle_window_z = 0.2;  // s
   // Task 185: with fit_window > 0 (s) and one across mode known (a site's
   // sensed modes, not the robust table), P3 and P5 also end once the frames
