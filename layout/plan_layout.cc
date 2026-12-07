@@ -49,8 +49,8 @@
 // exits 0 when the plan verifies and every checker row passes.
 //
 // Exit status: 0 when the plan is complete; 1 when a move was not found,
-// the schedule is blocked or the verifier found a fault; 2 on a usage or
-// loading error.
+// a move or leg cannot be timed (task 255), the schedule is blocked or the
+// verifier found a fault; 2 on a usage or loading error.
 
 #include <cstdio>
 #include <cstdlib>
@@ -735,5 +735,5 @@ int main(int argc, char** argv) {
       }
     }
   }
-  return plan.complete ? 0 : 1;
+  return PlanExitStatus(r);
 }

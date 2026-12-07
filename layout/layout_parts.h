@@ -205,6 +205,13 @@ struct Track {
   double speed = 0.0;          // m/s
   double accel = 0.0;          // m/s^2
   double mass_kg = 0.0;        // Beam and carriage together.
+  // Optional (task 255): the carriage's own mass, kg, of mass_kg (the rest is
+  // the beam's); absent (< 0), half of mass_kg, as before.
+  double carriage_kg = -1.0;
+  // Optional (task 255): the drive's force limit, N: the physics servo's
+  // force range and the track row of the torque and TOPP limits. Absent
+  // (0), kTrackForce (layout/layout_model.h), 6,000 N.
+  double force_n = 0.0;
   Box beam;                    // Fixed, in the layout's frame.
   Box carriage;                // Moves with the base, in the base's frame.
   // Optional: the arm whose beam this carriage also rides ("" when it rides

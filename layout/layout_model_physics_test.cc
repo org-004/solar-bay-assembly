@@ -119,7 +119,7 @@ TEST(Physics, AddsTheServosTheWeldsAndTheFreeModuleAndNothingElse) {
   const int track = mj_name2id(mb, mjOBJ_ACTUATOR, (arm + "_track_motor").c_str());
   ASSERT_GE(track, 0);
   EXPECT_EQ(mb->actuator_gainprm[mjNGAIN * track], kTrackKp);
-  EXPECT_EQ(mb->actuator_forcerange[2 * track + 1], kTrackForce);
+  EXPECT_EQ(mb->actuator_forcerange[2 * track + 1], TrackForce(*layout->arms[0].track));
   EXPECT_GE(mj_name2id(mb, mjOBJ_EQUALITY, "pallet_hold"), 0);
   EXPECT_GE(mj_name2id(mb, mjOBJ_EQUALITY, "suction"), 0);
   // The free module stands where the plain state's pallet module 2 stands,
@@ -168,6 +168,56 @@ TEST(Physics, AddsTheServosTheWeldsAndTheFreeModuleAndNothingElse) {
     ASSERT_GE(j, 0) << n;
     EXPECT_EQ(ma->body_mass[i], mb->body_mass[j]) << n;
   }
+}
+
+// A track's optional force_n and carriage_kg (task 255): absent, the servo's
+// force range is kTrackForce and beam and carriage each carry half of
+// mass_kg, as before; present, the servo's range is force_n and the carriage
+// carries carriage_kg, the beam the rest. Nothing else changes.
+TEST(Physics, ATracksForceAndCarriageMassAreItsOwn) {
+  std::string error;
+  std::optional<Layout> layout = LoadLayout(LayoutPath("rover_cell_v13"), &error);
+  ASSERT_TRUE(layout.has_value()) << error;
+  Track& t = *layout->arms[0].track;
+  ASSERT_EQ(t.force_n, 0.0);
+  ASSERT_LT(t.carriage_kg, 0.0);
+  LayoutState physics = Bay(10, 2);
+  physics.pallet_modules = layout->pallets[0].modules - 2;
+  physics.physics_arm = layout->arms[0].name;
+  physics.carried_take = 2;
+  const std::string arm = layout->arms[0].name;
+  auto figures = [&](const Layout& l, double* force, double* carriage, double* beam) {
+    const Built b = Build(l, physics);
+    ASSERT_TRUE(b.model);
+    const int motor = mj_name2id(b.model.get(), mjOBJ_ACTUATOR, (arm + "_track_motor").c_str());
+    const int c = mj_name2id(b.model.get(), mjOBJ_BODY, (arm + "_carriage").c_str());
+    const int w = mj_name2id(b.model.get(), mjOBJ_BODY, (arm + "_beam").c_str());
+    ASSERT_GE(motor, 0);
+    ASSERT_GE(c, 0);
+    ASSERT_GE(w, 0);
+    *force = b.model->actuator_forcerange[2 * motor + 1];
+    EXPECT_EQ(b.model->actuator_forcerange[2 * motor], -*force);
+    *carriage = b.model->body_mass[c];  // The carriage's own geom only (its arm is a child).
+    *beam = b.model->body_mass[w];
+  };
+  const std::string before = BuildLayoutXml(*layout, physics, ModelPaths::FromEnvironment(), &error);
+  double f0 = 0, c0 = 0, b0 = 0;
+  figures(*layout, &f0, &c0, &b0);
+  EXPECT_EQ(f0, kTrackForce);
+  EXPECT_EQ(c0, t.mass_kg / 2.0);
+  EXPECT_EQ(b0, t.mass_kg / 2.0);
+  t.force_n = 10545.0;
+  t.carriage_kg = 380.0;
+  double f1 = 0, c1 = 0, b1 = 0;
+  figures(*layout, &f1, &c1, &b1);
+  EXPECT_EQ(f1, 10545.0);
+  EXPECT_EQ(c1, 380.0);
+  EXPECT_EQ(b1, t.mass_kg - 380.0);
+  const std::string after = BuildLayoutXml(*layout, physics, ModelPaths::FromEnvironment(), &error);
+  EXPECT_NE(before, after);
+  t.force_n = 0.0;
+  t.carriage_kg = -1.0;
+  EXPECT_EQ(BuildLayoutXml(*layout, physics, ModelPaths::FromEnvironment(), &error), before);
 }
 
 }  // namespace

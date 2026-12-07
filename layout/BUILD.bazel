@@ -795,6 +795,17 @@ cc_library(
 # Plans bays of a layout back to back (three unless --bays N says) and prints
 # one row per move.
 #   bazel run --config=opt //layout:plan_layout -- flat_rack_3_pin_arms [--summary]
+# plan_layout's exit status on a fault that leaves the plan complete (task 255).
+cc_test(
+    name = "plan_exit_test",
+    size = "small",
+    srcs = ["plan_exit_test.cc"],
+    deps = [
+        ":layout_plan",
+        "@googletest//:gtest_main",
+    ],
+)
+
 #   bazel run --config=opt //layout:plan_layout -- flat_rack_3_pin_arms --bays 1 --out /tmp/a.json
 cc_binary(
     name = "plan_layout",

@@ -698,7 +698,7 @@ std::string BuildLayoutXml(const Layout& layout, const LayoutState& state,
       t += "    <body name=\"" + arm.name + "_beam\">\n";
       t += "      <geom name=\"" + arm.name + "_beam\" class=\"layout_beam\" pos=\"" +
            V3(track.beam.pos) + "\" size=\"" + Half(track.beam.size) +
-           "\" mass=\"" + Num(track.mass_kg / 2.0) + "\"/>\n";
+           "\" mass=\"" + Num(track.mass_kg - CarriageKg(track)) + "\"/>\n";
       t += "    </body>\n";
     }
     const std::string body = arm.name + (arm.track ? "_carriage" : "_mount");
@@ -714,7 +714,7 @@ std::string BuildLayoutXml(const Layout& layout, const LayoutState& state,
            Num(track.lo) + " " + Num(track.hi) + "\"/>\n";
       t += "      <geom name=\"" + arm.name + "_carriage\" class=\"layout_carriage\" pos=\"" +
            V3(track.carriage.pos) + "\" size=\"" + Half(track.carriage.size) +
-           "\" mass=\"" + Num(track.mass_kg / 2.0) + "\"/>\n";
+           "\" mass=\"" + Num(CarriageKg(track)) + "\"/>\n";
       qpos.push_back(setup.track);
     }
     for (const std::string& name : setup.waiting) {
@@ -786,7 +786,8 @@ std::string BuildLayoutXml(const Layout& layout, const LayoutState& state,
       if (arm.name != state.physics_arm || !arm.track) continue;
       t += "  <actuator>\n    <position name=\"" + arm.name + "_track_motor\" joint=\"" +
            arm.name + "_track\" inheritrange=\"1\" kp=\"" + Num(kTrackKp) + "\" kv=\"" +
-           Num(kTrackKv) + "\" forcerange=\"" + Num(-kTrackForce) + " " + Num(kTrackForce) +
+           Num(kTrackKv) + "\" forcerange=\"" + Num(-TrackForce(*arm.track)) + " " +
+           Num(TrackForce(*arm.track)) +
            "\"/>\n  </actuator>\n";
     }
   }

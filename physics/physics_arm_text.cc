@@ -12,9 +12,11 @@
 #include <utility>
 #include <vector>
 
+#include "layout/layout_model.h"
 #include "layout/layout_plan_stages.h"
 #include "physics/physics_arm.h"
 #include "physics/physics_record.h"
+#include "physics/physics_run.h"
 
 namespace cell::layout {
 namespace {
@@ -251,6 +253,44 @@ std::string PhysicsAllText(const PhysicsAllResult& r, const Layout& layout, cons
     t += Fmt("%-14s %5d %-7s %10.4f %5d %9.4f %5d %10.6f %5d %7.4f %5s %5d  %s\n", arm.c_str(),
              w.steps, stages.c_str(), w.joint, w.joint_step, w.frame, w.frame_step, w.clearance,
              w.clearance_step, w.torque, w.axis.c_str(), w.torque_step, w.pair.c_str());
+  }
+
+  // Each track's peak following error and force over every segment run, the
+  // takes', sets' (their settling included) and chains' (task 255).
+  struct TrackPeak {
+    double error_mm = 0.0, ratio = 0.0;
+    int error_step = 0, ratio_step = 0;
+  };
+  std::map<std::string, TrackPeak> peaks;
+  auto widen = [&](const std::string& arm, const PhysicsFigures& f) {
+    TrackPeak& p = peaks[arm];
+    if (f.track_error_mm > p.error_mm) {
+      p.error_mm = f.track_error_mm;
+      p.error_step = f.step;
+    }
+    if (f.torque_ratio[6] > p.ratio) {
+      p.ratio = f.torque_ratio[6];
+      p.ratio_step = f.step;
+    }
+  };
+  for (const PhysicsResult& run : r.bay.runs) {
+    for (const PhysicsFigures& f : run.segments) widen(run.arm, f);
+    widen(run.arm, run.settle);
+  }
+  for (const ArmChainResult& c : r.chains) {
+    for (const PhysicsFigures& f : c.segments) widen(c.chain.name, f);
+  }
+  t += "\neach track's peak following error and servo force over the segments run (its limit "
+       "track.force_n, else 6,000 N)\n";
+  t += Fmt("%-14s %9s %5s %9s %9s %7s %5s\n", "arm", "track_mm", "step", "force_n", "limit_n",
+           "ratio", "step");
+  for (const ArmUse& a : layout.arms) {
+    auto it = peaks.find(a.name);
+    if (!a.track || it == peaks.end()) continue;
+    const TrackPeak& p = it->second;
+    const double limit = TrackForce(*a.track);
+    t += Fmt("%-14s %9.4f %5d %9.1f %9.1f %7.4f %5d\n", a.name.c_str(), p.error_mm, p.error_step,
+             p.ratio * limit, limit, p.ratio, p.ratio_step);
   }
 
   // The steps physics finds infeasible.

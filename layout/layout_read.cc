@@ -215,7 +215,7 @@ Track ReadTrack(const Json& j, const std::string& path) {
   Fields(j, path,
          {"direction", "lo", "hi", "speed", "accel", "mass_kg", "beam",
           "carriage", "basis", "source"},
-         {"shares_beam_with"});
+         {"shares_beam_with", "carriage_kg", "force_n"});
   Track t;
   t.direction = Numbers<3>(FIELD(j, path, "direction"));
   const double norm2 = t.direction[0] * t.direction[0] +
@@ -236,6 +236,16 @@ Track ReadTrack(const Json& j, const std::string& path) {
   t.source = String(FIELD(j, path, "source"));
   if (j.contains("shares_beam_with")) {
     t.shares_beam_with = String(FIELD(j, path, "shares_beam_with"));
+  }
+  if (j.contains("carriage_kg")) {  // layout/layout_parts.h, task 255.
+    t.carriage_kg = Number(FIELD(j, path, "carriage_kg"));
+    if (!(t.carriage_kg > 0.0 && t.carriage_kg < t.mass_kg)) {
+      throw LayoutError(Sub(path, "carriage_kg"), "must be above 0 and below mass_kg");
+    }
+  }
+  if (j.contains("force_n")) {  // layout/layout_parts.h, task 255.
+    t.force_n = Number(FIELD(j, path, "force_n"));
+    if (!(t.force_n > 0.0)) throw LayoutError(Sub(path, "force_n"), "must be above 0");
   }
   return t;
 }

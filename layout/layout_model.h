@@ -153,6 +153,14 @@ inline constexpr double kTrackKp = 7.7e6;     // N/m
 inline constexpr double kTrackKv = 2.45e5;    // N s/m
 inline constexpr double kTrackForce = 6000.0; // N
 
+// A track's force limit, N: its optional force_n (task 255; a maker's drive
+// force), else kTrackForce. Its carriage's mass, kg: its optional
+// carriage_kg, else half its mass_kg (the rest is the beam's).
+inline double TrackForce(const Track& t) { return t.force_n > 0.0 ? t.force_n : kTrackForce; }
+inline double CarriageKg(const Track& t) {
+  return t.carriage_kg > 0.0 ? t.carriage_kg : t.mass_kg / 2.0;
+}
+
 // The model's text, or an empty string with *error set.
 std::string BuildLayoutXml(const Layout& layout, const LayoutState& state,
                            const ModelPaths& paths, std::string* error);

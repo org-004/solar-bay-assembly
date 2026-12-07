@@ -1,0 +1,181 @@
+the arm steps: 149 (clearance against 0.050 m, every motor below its limit; counted seconds are the step's spans)
+ step arm           what                   stage     start_s  planned_s    spans_s     joint  frame_mm    clear_m   motor    of  counts least pair
+    3 module_arm    take rail 0                1    8.416667   5.025075   5.025075    0.0414    0.3641   0.063900  0.9439    j2  yes    module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision
+    5 module_arm    take rail 1                1   19.993390   5.704596   5.704596    0.0560    0.1973   0.079779  0.9709    j1  yes    module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision
+    7 module_arm    take rail 2                1   37.481160   5.685328   5.685328    0.0544    0.1967   0.062036  0.9680    j1  yes    module_arm_carriage to pin_arm_c_arm_link_5_collision
+    9 module_arm    take rail 3                1   49.690649   5.681353   5.681353    0.0486    0.2564   0.063900  0.9485    j1  yes    module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision
+   11 module_arm    take rail 4                1   62.061021   5.836548   5.836548    0.0414    0.2887   0.063900  0.9440    j2  yes    module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision
+   13 bolt_arm      bolt rail 0                1   19.683601  10.086992   4.086992    0.0467    0.0248   0.054706  0.8755    j2  yes    bolt_arm_arm_link_1_collision to pin_arm_c_arm_link_3_collision
+   14 bolt_arm      bolt rail 1                1   31.921371   8.245566   2.245566    0.0478    0.0239   0.054841  0.8755    j2  yes    bolt_arm_arm_link_1_collision to pin_arm_c_arm_link_3_collision
+   15 bolt_arm      bolt rail 2                1   49.380860   8.245566   2.245566    0.0471    0.0239   0.070625  0.8755    j2  yes    bolt_arm_tool_nutrunner_socket to bay_rail_2_strap_pos
+   16 bolt_arm      bolt rail 3                1   61.751233   8.773706   2.773706    0.0469    0.0288   0.055244  0.8755    j2  yes    bolt_arm_tool_nutrunner_socket to holder_rover_saddle_3
+   17 bolt_arm      bolt rail 4                1   74.464113   8.245565   2.245565    0.0472    0.0239   0.070625  0.8755    j2  yes    bolt_arm_tool_nutrunner_socket to bay_rail_4_strap_pos
+   20 pin_arm_a     take a pin magazine        1    8.416667   6.249939   6.249939    0.0554    0.0525   0.050983  0.9379    j2  yes    pin_arm_a_tool_pin_tool_nose to item_pin_lane_nest_0
+   21 pin_arm_a     locate 0/0                 1   14.666606  39.234869  36.234869    0.1512    0.3223   0.053095  0.9435    j2  yes    pin_arm_a_tool_pin_tool_nose to bay_rail_0_web_a_neg
+   22 pin_arm_a     pin 0/0                    1   53.901475   2.377063   0.377063    0.0238    0.0234   0.056001  0.9392    j2  yes    pin_arm_a_tool_pin_tool_body to bay_rail_0_web_b_neg (in a working zone, with its relief)
+   23 pin_arm_a     locate 0/2                 1   56.278538   5.070918   2.070918    0.1166    0.1094   0.054196  0.9575    j1  yes    pin_arm_a_tool_pin_tool_nose to bay_tube
+   24 pin_arm_a     pin 0/2                    1   61.349456   2.366400   0.366400    0.0274    0.0238   0.056028  0.9488    j2  yes    pin_arm_a_tool_pin_tool_body to bay_rail_1_web_a_neg (in a working zone, with its relief)
+   25 pin_arm_a     locate 0/3                 1   63.715856   5.085376   2.085376    0.0700    0.0926   0.053585  0.9507    j1  yes    pin_arm_a_tool_pin_tool_nose to bay_tube
+   26 pin_arm_a     pin 0/3                    1   68.801232   2.396317   0.396317    0.0205    0.0230   0.056000  0.9327    j2  yes    pin_arm_a_tool_pin_tool_body to bay_rail_1_foot_a_pos (in a working zone, with its relief)
+   27 pin_arm_a     locate 0/1                 1   71.197549   4.603530   1.603530    0.0209    0.0443   0.055982  0.9244    j2  yes    pin_arm_a_tool_pin_tool_body to bay_rail_0_web_b_pos (in a working zone, with its relief)
+   28 pin_arm_a     pin 0/1                    1   75.801079   2.000000   0.000000    0.0000    0.0000   0.056000  0.4908    j2  yes    pin_arm_a_tool_pin_tool_body to bay_rail_0_web_b_pos (in a working zone, with its relief)
+   29 pin_arm_a     swage 0/1                  1   77.801079   3.400857   0.400857    0.0200    0.0230   0.056000  0.9387    j2  yes    pin_arm_a_tool_pin_tool_body to bay_rail_0_web_b_pos (in a working zone, with its relief)
+   30 pin_arm_a     swage 0/3                  1   81.201936   4.989878   1.989878    0.0213    0.0443   0.055979  0.9332    j2  yes    pin_arm_a_tool_pin_tool_body to bay_rail_1_foot_a_pos (in a working zone, with its relief)
+   31 pin_arm_a     swage 0/2                  1   91.441814   5.012875   2.012875    0.0378    0.0591   0.053995  0.9482    j2  yes    pin_arm_a_tool_pin_tool_nose to bay_tube
+   32 pin_arm_a     swage 0/0                  1   96.454689   5.600744   2.600744    0.0665    0.0954   0.053233  0.9610    j1  yes    pin_arm_a_tool_pin_tool_body to bay_tube
+   35 pin_arm_b     take a pin magazine        1    8.416667   7.059019   7.059019    0.1070    0.0734   0.050019  1.0000    j1  no     pin_arm_b_tool_pin_tool_nose to item_pin_lane_nest_1
+   36 pin_arm_b     locate 2/0                 1   15.475686  68.516600  65.516600    0.1142    0.2003   0.053410  1.0000    j1  no     pin_arm_b_tool_pin_tool_nose to bay_module_2_flange_long_b
+   37 pin_arm_b     pin 2/0                    1   83.992286   2.418047   0.418047    0.0185    0.0213   0.056014  0.9244    j2  yes    pin_arm_b_tool_pin_tool_body to bay_rail_2_foot_b_neg (in a working zone, with its relief)
+   38 pin_arm_b     locate 2/2                 1   86.410333   4.993972   1.993972    0.0188    0.0246   0.053711  0.9245    j2  yes    pin_arm_b_arm_link_5_collision to holder_rover_mast_3
+   39 pin_arm_b     pin 2/2                    1   91.404305   2.418269   0.418269    0.0184    0.0222   0.056003  0.9250    j2  yes    pin_arm_b_tool_pin_tool_body to bay_rail_3_foot_a_neg (in a working zone, with its relief)
+   40 pin_arm_b     locate 2/3                 1   93.822574   5.207673   2.207673    0.0818    0.0570   0.055989  0.9184    j2  yes    pin_arm_b_tool_pin_tool_body to bay_rail_3_foot_a_pos (in a working zone, with its relief)
+   41 pin_arm_b     pin 2/3                    1   99.030247   2.404711   0.404711    0.0195    0.0229   0.056006  0.9323    j2  yes    pin_arm_b_tool_pin_tool_body to bay_rail_3_foot_a_pos (in a working zone, with its relief)
+   42 pin_arm_b     locate 2/1                 1  101.434958   6.569721   3.569721    0.1752    0.1015   0.053925  0.9258    j2  yes    pin_arm_b_tool_pin_tool_nose to bay_module_1_flange_long_b (in a working zone, with its relief)
+   43 pin_arm_b     pin 2/1                    1  108.004679   2.000000   0.000000    0.0000    0.0000   0.053929  0.5219    j2  yes    pin_arm_b_tool_pin_tool_nose to bay_module_1_flange_long_b (in a working zone, with its relief)
+   44 pin_arm_b     swage 2/1                  1  110.004679   3.445726   0.445726    0.0175    0.0223   0.053929  0.9257    j2  yes    pin_arm_b_tool_pin_tool_nose to bay_module_1_flange_long_b (in a working zone, with its relief)
+   45 pin_arm_b     swage 2/3                  1  113.450405   7.819267   4.819267    0.2164    0.0844   0.054439  0.9525    j1  yes    pin_arm_b_tool_pin_tool_nose to holder_rover_mast_3
+   46 pin_arm_b     swage 2/2                  1  121.269672   5.619632   2.619632    0.0198    0.0355   0.053658  0.9256    j2  yes    pin_arm_b_tool_pin_tool_nose to bay_tube
+   47 pin_arm_b     swage 2/0                  1  127.389304   5.609691   2.609691    0.0357    0.0268   0.053251  0.9240    j2  yes    pin_arm_b_tool_pin_tool_body to holder_rover_saddle_3
+   50 pin_arm_a     locate 1/0                 1  102.055433   5.200103   2.200103    0.1161    0.1011   0.053302  0.9512    j1  yes    pin_arm_a_tool_pin_tool_nose to bay_tube
+   51 pin_arm_a     pin 1/0                    1  107.255536   2.360583   0.360583    0.0290    0.0246   0.053780  0.9651    j2  yes    pin_arm_a_tool_pin_tool_nose to bay_module_0_flange_long_b (in a working zone, with its relief)
+   52 pin_arm_a     locate 1/2                 1  113.616119   4.622970   1.622970    0.0226    0.0396   0.054844  0.9318    j2  yes    pin_arm_a_tool_pin_tool_nose to bay_module_2_flange_long_a (in a working zone, with its relief)
+   53 pin_arm_a     pin 1/2                    1  118.239089   2.388541   0.388541    0.0217    0.0227   0.054849  0.9352    j2  yes    pin_arm_a_tool_pin_tool_nose to bay_module_2_flange_long_a (in a working zone, with its relief)
+   54 pin_arm_a     locate 1/3                 1  120.627630   5.066135   2.066135    0.1577    0.0784   0.054718  0.9259    j2  yes    pin_arm_a_tool_pin_tool_nose to bay_tube
+   55 pin_arm_a     pin 1/3                    1  125.693765   2.415042   0.415042    0.0191    0.0226   0.055267  0.9395    j2  yes    pin_arm_a_tool_pin_tool_nose to bay_module_2_flange_long_a (in a working zone, with its relief)
+   56 pin_arm_a     locate 1/1                 1  128.108807   4.663258   1.663258    0.0213    0.0380   0.055980  0.9310    j2  yes    pin_arm_a_tool_pin_tool_body to bay_rail_1_web_b_pos (in a working zone, with its relief)
+   57 pin_arm_a     pin 1/1                    1  132.772065   2.000000   0.000000    0.0000    0.0000   0.056000  0.4806    j2  yes    pin_arm_a_tool_pin_tool_body to bay_rail_1_foot_b_pos (in a working zone, with its relief)
+   58 pin_arm_a     swage 1/1                  1  134.772065   3.396300   0.396300    0.0206    0.0229   0.056000  0.9332    j2  yes    pin_arm_a_tool_pin_tool_body to bay_rail_1_foot_b_pos (in a working zone, with its relief)
+   59 pin_arm_a     swage 1/0                  1  138.168365   5.167911   2.167911    0.0570    0.0757   0.053773  0.9656    j2  yes    pin_arm_a_tool_pin_tool_nose to bay_module_0_flange_long_b (in a working zone, with its relief)
+   60 pin_arm_c     take a pin magazine        1   32.416667   6.616979   6.616979    0.0657    0.0728   0.050023  0.9678    j2  yes    pin_arm_c_tool_pin_tool_nose to item_pin_lane_b_nest_0
+   61 pin_arm_c     swage 1/3                  1   39.033646 103.192232 100.192232    0.2720    0.4439   0.053732  0.9676    j2  yes    pin_arm_c_tool_pin_tool_body to module_arm_beam
+   62 pin_arm_b     swage 1/2                  1  134.772065   8.888480   5.888480    0.1645    0.0849   0.054672  0.9910    j2  yes    pin_arm_b_tool_pin_tool_nose to bay_module_2_flange_long_a (in a working zone, with its relief)
+   63 module_arm    back to wait               1   74.773902   2.923739   2.923739    0.0543    0.0821   0.150961  0.9507    j1  yes    module_arm_tool_combined_gripper_cups to bay_rail_4_top
+   64 pin_arm_a     back to wait               1  143.336276   1.966404   1.966404    0.0325    0.4443   0.053280  0.7788    j2  yes    pin_arm_a_arm_link_3_collision to pin_arm_a_beam
+   65 pin_arm_b     back to wait               1  143.660545   2.958253   2.958253    0.0622    0.4197   0.056865  0.9168    j2  yes    pin_arm_b_tool_pin_tool_nose to bay_rail_2_foot_b_neg
+   66 bolt_arm      back to wait               1   82.709678   1.112188   1.112188    0.0999    0.3492   0.070671  1.0000    j2  no     bolt_arm_tool_nutrunner_socket to bay_rail_4_strap_bottom
+   67 module_arm_a  back to wait               1   93.252167   1.999370   1.999370    0.0697    0.0992   0.059110  0.9475    j2  yes    module_arm_a_tool_module_gripper_plate to bay_module_1_laminate
+   68 pin_arm_c     back to wait               1  142.225878   3.141250   3.141250    0.2257    0.4822   0.057522  0.9351    j1  yes    pin_arm_c_arm_link_3_collision to bay_module_1_flange_short_b
+   70 module_arm    take rail 5                2  151.280469   5.025075   5.025075    0.0414    0.3641   0.063900  0.9439    j2  yes    module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision
+   72 module_arm    take rail 6                2  163.579705   5.681353   5.681353    0.0486    0.2564   0.063900  0.9485    j1  yes    module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision
+   74 module_arm    take rail 7                2  175.950077   5.836548   5.836548    0.0414    0.2887   0.063900  0.9440    j2  yes    module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision
+   76 bolt_arm      bolt rail 5                2  162.519916   8.936128   2.936128    0.0568    0.0347   0.065181  0.7535    j3  yes    bolt_arm_tool_nutrunner_body to bay_rail_5_foot_b_pos
+   77 bolt_arm      bolt rail 6                2  175.640289   8.231636   2.231636    0.0568    0.0256   0.070846  0.7535    j3  yes    bolt_arm_tool_nutrunner_socket to bay_rail_6_strap_pos
+   78 bolt_arm      bolt rail 7                2  188.353169   8.472129   2.472129    0.0568    0.0258   0.054130  0.7535    j3  yes    bolt_arm_tool_nutrunner_socket to holder_rover_saddle_7
+   81 pin_arm_a     locate 3/0                 2  163.940598   6.232550   3.232550    0.0979    0.0609   0.053876  0.9159    j2  yes    pin_arm_a_tool_pin_tool_nose to bay_module_2_frame_long_b (in a working zone, with its relief)
+   82 pin_arm_a     pin 3/0                    2  170.173148   2.415659   0.415659    0.0190    0.0229   0.053880  0.9417    j2  yes    pin_arm_a_tool_pin_tool_nose to bay_module_2_frame_long_b (in a working zone, with its relief)
+   83 pin_arm_a     locate 3/2                 2  172.588807   5.791503   2.791503    0.0633    0.0429   0.055390  0.9291    j2  yes    pin_arm_a_tool_pin_tool_nose to bay_tube
+   84 pin_arm_a     pin 3/2                    2  178.380310   2.406586   0.406586    0.0195    0.0223   0.056009  0.9305    j2  yes    pin_arm_a_tool_pin_tool_body to bay_rail_4_web_a_neg (in a working zone, with its relief)
+   85 pin_arm_a     locate 3/3                 2  180.786896   5.287585   2.287585    0.0415    0.0597   0.053268  0.9188    j2  yes    pin_arm_a_tool_pin_tool_nose to bay_tube
+   86 pin_arm_a     pin 3/3                    2  186.074481   2.406642   0.406642    0.0196    0.0227   0.056038  0.9332    j2  yes    pin_arm_a_tool_pin_tool_body to bay_rail_4_web_a_pos (in a working zone, with its relief)
+   87 pin_arm_a     locate 3/1                 2  188.481123   4.353041   1.353041    0.0571    0.0968   0.054077  0.9357    j1  yes    pin_arm_a_tool_pin_tool_nose to bay_module_2_frame_long_b (in a working zone, with its relief)
+   88 pin_arm_a     pin 3/1                    2  192.834164   2.000000   0.000000    0.0000    0.0000   0.054082  0.5056    j2  yes    pin_arm_a_tool_pin_tool_nose to bay_module_2_frame_long_b (in a working zone, with its relief)
+   89 pin_arm_a     swage 3/1                  2  194.834164   3.414692   0.414692    0.0190    0.0225   0.054082  0.9379    j2  yes    pin_arm_a_tool_pin_tool_nose to bay_module_2_frame_long_b (in a working zone, with its relief)
+   90 pin_arm_a     swage 3/3                  2  198.248856   4.751357   1.751357    0.0569    0.0943   0.056021  0.9340    j1  yes    pin_arm_a_tool_pin_tool_body to bay_rail_4_web_a_pos (in a working zone, with its relief)
+   91 pin_arm_a     swage 3/2                  2  207.250213   5.481774   2.481774    0.0200    0.0327   0.053637  0.9305    j2  yes    pin_arm_a_tool_pin_tool_nose to bay_tube
+   92 pin_arm_a     swage 3/0                  2  212.731987   6.272365   3.272365    0.1895    0.0727   0.053874  0.9418    j2  yes    pin_arm_a_tool_pin_tool_nose to bay_module_2_frame_long_b (in a working zone, with its relief)
+   95 pin_arm_b     locate 5/0                 2  192.944056   5.643418   2.643418    0.0514    0.0950   0.055795  0.9234    j2  yes    pin_arm_b_tool_pin_tool_nose to bay_module_5_flange_short_a
+   96 pin_arm_b     pin 5/0                    2  198.587474   2.418054   0.418054    0.0184    0.0220   0.056008  0.9247    j2  yes    pin_arm_b_tool_pin_tool_body to bay_rail_5_foot_b_neg (in a working zone, with its relief)
+   97 pin_arm_b     locate 5/2                 2  201.005528   4.961362   1.961362    0.0188    0.0238   0.055990  0.9245    j2  yes    pin_arm_b_tool_pin_tool_body to bay_rail_6_web_a_neg (in a working zone, with its relief)
+   98 pin_arm_b     pin 5/2                    2  205.966890   2.418266   0.418266    0.0186    0.0222   0.056006  0.9257    j2  yes    pin_arm_b_tool_pin_tool_body to bay_rail_6_web_a_neg (in a working zone, with its relief)
+   99 pin_arm_b     locate 5/3                 2  208.385156   5.112807   2.112807    0.0275    0.0526   0.055411  0.9184    j2  yes    pin_arm_b_tool_pin_tool_nose to bay_tube
+  100 pin_arm_b     pin 5/3                    2  213.497963   2.404710   0.404710    0.0196    0.0228   0.056000  0.9327    j2  yes    pin_arm_b_tool_pin_tool_body to bay_rail_6_web_a_pos (in a working zone, with its relief)
+  101 pin_arm_b     locate 5/1                 2  215.902673   4.771880   1.771880    0.0198    0.0361   0.054057  0.9240    j2  yes    pin_arm_b_tool_pin_tool_nose to bay_module_4_frame_long_b (in a working zone, with its relief)
+  102 pin_arm_b     pin 5/1                    2  220.674553   2.000000   0.000000    0.0000    0.0000   0.054061  0.5307    j2  yes    pin_arm_b_tool_pin_tool_nose to bay_module_4_frame_long_b (in a working zone, with its relief)
+  103 pin_arm_b     swage 5/1                  2  222.674553   3.479313   0.479313    0.0176    0.0255   0.054061  0.9351    j2  yes    pin_arm_b_tool_pin_tool_nose to bay_module_4_frame_long_b (in a working zone, with its relief)
+  104 pin_arm_b     swage 5/3                  2  226.153866   5.101986   2.101986    0.0195    0.0360   0.055981  0.9322    j2  yes    pin_arm_b_tool_pin_tool_body to bay_rail_6_web_a_pos (in a working zone, with its relief)
+  105 pin_arm_b     swage 5/2                  2  231.255852   5.558233   2.558233    0.0695    0.0581   0.053057  0.9258    j2  yes    pin_arm_b_tool_pin_tool_nose to bay_tube
+  106 pin_arm_b     swage 5/0                  2  241.314085   5.379205   2.379205    0.0188    0.0238   0.055295  0.9243    j2  yes    pin_arm_b_tool_pin_tool_nose to bay_module_4_frame_long_b (in a working zone, with its relief)
+  109 pin_arm_a     locate 4/0                 2  219.004352   5.949992   2.949992    0.1191    0.0679   0.053199  0.9183    j2  yes    pin_arm_a_tool_pin_tool_nose to bay_tube
+  110 pin_arm_a     pin 4/0                    2  224.954344   2.413515   0.413515    0.0191    0.0222   0.053753  0.9320    j2  yes    pin_arm_a_tool_pin_tool_nose to bay_module_3_frame_long_b (in a working zone, with its relief)
+  111 pin_arm_a     locate 4/2                 2  227.367859   4.934921   1.934921    0.0193    0.0288   0.053700  0.9231    j2  yes    pin_arm_a_tool_pin_tool_nose to bay_module_5_frame_long_a (in a working zone, with its relief)
+  112 pin_arm_a     pin 4/2                    2  232.302780   2.497943   0.497943    0.0178    0.0299   0.053702  0.9343    j2  yes    pin_arm_a_tool_pin_tool_nose to bay_module_5_frame_long_a (in a working zone, with its relief)
+  113 pin_arm_a     locate 4/3                 2  234.800723   4.902503   1.902503    0.0322    0.0414   0.053177  0.9213    j2  yes    pin_arm_a_tool_pin_tool_nose to bay_tube
+  114 pin_arm_a     pin 4/3                    2  239.703226   2.473203   0.473203    0.0176    0.0247   0.054589  0.9326    j2  yes    pin_arm_a_tool_pin_tool_nose to bay_module_5_frame_long_a (in a working zone, with its relief)
+  115 pin_arm_a     locate 4/1                 2  242.176429   4.933047   1.933047    0.0179    0.0256   0.054813  0.9227    j2  yes    pin_arm_a_tool_pin_tool_nose to bay_module_3_frame_long_b (in a working zone, with its relief)
+  116 pin_arm_a     pin 4/1                    2  247.109476   2.000000   0.000000    0.0000    0.0000   0.054817  0.5205    j2  yes    pin_arm_a_tool_pin_tool_nose to bay_module_3_frame_long_b (in a working zone, with its relief)
+  117 pin_arm_a     swage 4/1                  2  249.109476   3.439851   0.439851    0.0181    0.0224   0.054817  0.9353    j2  yes    pin_arm_a_tool_pin_tool_nose to bay_module_3_frame_long_b (in a working zone, with its relief)
+  118 pin_arm_a     swage 4/0                  2  252.549327   5.160114   2.160114    0.0226    0.0346   0.053446  0.9318    j2  yes    pin_arm_a_tool_pin_tool_nose to bay_tube
+  119 pin_arm_c     swage 4/3                  2  249.109476   6.952297   3.952297    0.0648    0.1052   0.053961  0.9305    j2  yes    pin_arm_c_tool_pin_tool_nose to bay_module_5_frame_long_a (in a working zone, with its relief)
+  120 pin_arm_b     swage 4/2                  2  249.109476   4.654151   1.654151    0.0432    0.0243   0.055610  0.9335    j2  yes    pin_arm_b_tool_pin_tool_nose to bay_module_5_frame_long_a (in a working zone, with its relief)
+  121 module_arm    back to wait               2  188.662958   2.923739   2.923739    0.0543    0.0821   0.150961  0.9507    j1  yes    module_arm_tool_combined_gripper_cups to bay_rail_7_top
+  122 pin_arm_a     back to wait               2  257.709441   1.656148   1.656148    0.0635    0.4004   0.053337  0.9429    j1  yes    pin_arm_a_tool_pin_tool_nose to bay_module_3_flange_long_b
+  123 pin_arm_b     back to wait               2  253.763627   2.514868   2.514868    0.0489    0.4510   0.056177  0.7592    j2  yes    pin_arm_b_tool_pin_tool_nose to bay_module_5_flange_long_b
+  124 bolt_arm      back to wait               2  196.825298   1.371509   1.371509    0.1100    0.3694   0.053900  0.9368    j3  yes    bolt_arm_tool_nutrunner_socket to bay_rail_7_foot_b_pos
+  125 module_arm_a  back to wait               2  209.297538   1.754533   1.754533    0.0670    0.0971   0.094588  0.9478    j2  yes    module_arm_a_tool_module_gripper_plate to bay_module_4_laminate
+  126 pin_arm_c     back to wait               2  256.061773   2.427687   2.427687    0.0407    0.4801   0.057320  0.8406    j2  yes    pin_arm_c_tool_pin_tool_body to bay_module_5_flange_short_b
+  128 module_arm    take rail 8                3  266.049364   5.025076   5.025076    0.0414    0.3641   0.063900  0.9439    j2  yes    module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision
+  130 module_arm    take rail 9                3  278.013459   5.836547   5.836547    0.0414    0.2887   0.063900  0.9440    j2  yes    module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision
+  132 bolt_arm      bolt rail 8                3  277.453670   8.371535   2.371535    0.0570    0.0442   0.061758  0.7535    j3  yes    bolt_arm_tool_nutrunner_body to bay_rail_8_foot_b_pos
+  133 bolt_arm      bolt rail 9                3  290.340082   8.231637   2.231637    0.0567    0.0256   0.070846  0.7535    j3  yes    bolt_arm_tool_nutrunner_socket to bay_rail_9_strap_pos
+  136 pin_arm_a     locate 6/0                 3  279.809302   4.808251   1.808251    0.1583    0.1158   0.054172  0.9434    j1  yes    pin_arm_a_tool_pin_tool_nose to bay_module_5_frame_long_b (in a working zone, with its relief)
+  137 pin_arm_a     pin 6/0                    3  284.617553   2.413508   0.413508    0.0190    0.0223   0.054178  0.9317    j2  yes    pin_arm_a_tool_pin_tool_nose to bay_module_5_frame_long_b (in a working zone, with its relief)
+  138 pin_arm_a     locate 6/2                 3  287.031061   4.963885   1.963885    0.0193    0.0277   0.053002  0.9189    j2  yes    pin_arm_a_arm_link_5_collision to holder_rover_mast_7
+  139 pin_arm_a     pin 6/2                    3  291.994946   2.436036   0.436036    0.0180    0.0232   0.056000  0.9314    j2  yes    pin_arm_a_tool_pin_tool_body to bay_rail_7_foot_a_neg (in a working zone, with its relief)
+  140 pin_arm_a     locate 6/3                 3  295.930982   4.758513   1.758513    0.0377    0.0655   0.053865  0.9222    j2  yes    pin_arm_a_tool_pin_tool_nose to bay_tube
+  141 pin_arm_a     pin 6/3                    3  300.689495   2.439253   0.439253    0.0180    0.0218   0.055988  0.9345    j2  yes    pin_arm_a_tool_pin_tool_nose to bay_module_7_frame_long_a (in a working zone, with its relief)
+  142 pin_arm_a     locate 6/1                 3  303.128748   6.596564   3.596564    0.0490    0.0994   0.055178  0.9211    j1  yes    pin_arm_a_tool_pin_tool_nose to holder_rover_mast_7
+  143 pin_arm_a     pin 6/1                    3  309.725312   2.423661   0.423661    0.0185    0.0225   0.056010  0.9343    j2  yes    pin_arm_a_tool_pin_tool_body to bay_rail_6_web_b_pos (in a working zone, with its relief)
+  144 pin_arm_a     swage 6/2                  3  312.148973   6.646742   3.646742    0.0764    0.1024   0.054092  0.9393    j3  yes    pin_arm_a_tool_pin_tool_nose to bay_module_7_frame_long_a (in a working zone, with its relief)
+  145 pin_arm_a     swage 6/0                  3  318.795715   5.407919   2.407919    0.0193    0.0318   0.052824  0.9315    j2  yes    pin_arm_a_arm_link_5_collision to holder_rover_mast_7
+  148 pin_arm_b     locate 7/0                 3  301.876480   5.792235   2.792235    0.0338    0.0536   0.053800  0.9244    j2  yes    pin_arm_b_tool_pin_tool_nose to bay_rail_7_foot_b_neg
+  149 pin_arm_b     pin 7/0                    3  307.668715   2.534772   0.534772    0.0179    0.0401   0.055738  0.9348    j2  yes    pin_arm_b_tool_pin_tool_nose to bay_module_6_frame_long_b (in a working zone, with its relief)
+  150 pin_arm_b     locate 7/2                 3  310.953487   5.433288   2.433288    0.1108    0.0637   0.053635  0.9051    j2  yes    pin_arm_b_tool_pin_tool_nose to bay_rail_7_strap_ears
+  151 pin_arm_b     pin 7/2                    3  316.386775   2.360771   0.360771    0.0281    0.0252   0.056000  0.9636    j2  yes    pin_arm_b_tool_pin_tool_body to bay_rail_8_web_a_neg (in a working zone, with its relief)
+  152 pin_arm_b     locate 7/3                 3  318.747546   5.148973   2.148973    0.0437    0.0477   0.053652  0.9264    j2  yes    pin_arm_b_tool_pin_tool_nose to bay_tube
+  153 pin_arm_b     pin 7/3                    3  323.896519   2.389816   0.389816    0.0210    0.0224   0.054062  0.9413    j2  yes    pin_arm_b_tool_pin_tool_nose to bay_module_8_frame_long_a (in a working zone, with its relief)
+  154 pin_arm_b     locate 7/1                 3  326.286335   4.450618   1.450618    0.0311    0.0747   0.053925  0.9258    j2  yes    pin_arm_b_tool_pin_tool_nose to bay_module_6_frame_long_b (in a working zone, with its relief)
+  155 pin_arm_b     pin 7/1                    3  330.736953   2.445726   0.445726    0.0176    0.0224   0.053929  0.9258    j2  yes    pin_arm_b_tool_pin_tool_nose to bay_module_6_frame_long_b (in a working zone, with its relief)
+  156 pin_arm_b     swage 7/2                  3  333.182679   5.691823   2.691823    0.0905    0.1061   0.054099  0.9637    j2  yes    pin_arm_b_tool_pin_tool_nose to bay_tube
+  159 pin_arm_b     locate 8/0                 3  338.874502   3.925546   0.925546    0.0317    0.0256   0.055983  0.9093    j2  yes    pin_arm_b_tool_pin_tool_body to bay_rail_8_web_b_neg (in a working zone, with its relief)
+  160 pin_arm_b     pin 8/0                    3  342.800048   2.360671   0.360671    0.0273    0.0247   0.056003  0.9670    j2  yes    pin_arm_b_tool_pin_tool_body to bay_rail_8_web_b_neg (in a working zone, with its relief)
+  161 pin_arm_b     locate 8/2                 3  345.160719   4.654390   1.654390    0.0278    0.0373   0.055979  0.9294    j2  yes    pin_arm_b_tool_pin_tool_body to bay_rail_9_foot_a_neg (in a working zone, with its relief)
+  162 pin_arm_b     pin 8/2                    3  349.815109   2.399408   0.399408    0.0201    0.0217   0.056000  0.9318    j2  yes    pin_arm_b_tool_pin_tool_body to bay_rail_9_web_a_neg (in a working zone, with its relief)
+  163 pin_arm_b     locate 8/3                 3  352.214517   4.613265   1.613265    0.0342    0.0613   0.053042  0.9253    j2  yes    pin_arm_b_tool_pin_tool_nose to bay_tube_neck
+  164 pin_arm_b     pin 8/3                    3  356.827782   2.445063   0.445063    0.0175    0.0227   0.056003  0.9250    j2  yes    pin_arm_b_tool_pin_tool_body to bay_rail_9_foot_a_pos (in a working zone, with its relief)
+  165 pin_arm_b     locate 8/1                 3  359.272845   4.652838   1.652838    0.0207    0.0389   0.054820  0.9274    j2  yes    pin_arm_b_tool_pin_tool_nose to bay_module_7_frame_long_b (in a working zone, with its relief)
+  166 pin_arm_b     pin 8/1                    3  363.925683   2.393993   0.393993    0.0206    0.0223   0.054826  0.9423    j2  yes    pin_arm_b_tool_pin_tool_nose to bay_module_7_frame_long_b (in a working zone, with its relief)
+  167 pin_arm_b     swage 8/2                  3  366.319676   5.331076   2.331076    0.0611    0.1021   0.053091  0.9313    j2  yes    pin_arm_b_tool_pin_tool_nose to bay_rail_9_strap_ears
+  168 pin_arm_b     swage 8/0                  3  371.650752   4.995365   1.995365    0.0274    0.0371   0.055980  0.9673    j2  yes    pin_arm_b_tool_pin_tool_body to bay_rail_8_web_b_neg (in a working zone, with its relief)
+  169 pin_arm_c     swage 6/1                  3  312.148973   6.235227   3.235227    0.0396    0.0864   0.053858  0.9269    j2  yes    pin_arm_c_tool_pin_tool_nose to bay_module_5_frame_long_b (in a working zone, with its relief)
+  170 pin_arm_c     swage 6/3                  3  332.634200   5.451320   2.451320    0.0178    0.0281   0.054209  0.9305    j2  yes    pin_arm_c_tool_pin_tool_nose to bay_module_7_frame_long_a (in a working zone, with its relief)
+  171 pin_arm_a     swage 7/1                  3  364.432679   6.377975   3.377975    0.0556    0.0700   0.054860  0.9340    j2  yes    pin_arm_a_arm_link_3_collision to holder_rover_mast_7
+  172 pin_arm_c     swage 7/3                  3  365.585520   5.261394   2.261394    0.0478    0.0406   0.055986  0.9153    j2  yes    pin_arm_c_tool_pin_tool_body to bay_rail_8_foot_a_pos (in a working zone, with its relief)
+  173 pin_arm_a     swage 7/0                  3  370.810654   5.044763   2.044763    0.0337    0.0697   0.053342  0.9286    j2  yes    pin_arm_a_tool_pin_tool_nose to bay_tube
+  174 pin_arm_c     swage 8/1                  3  370.846914   5.083846   2.083846    0.1563    0.0778   0.053134  0.9371    j2  yes    pin_arm_c_tool_pin_tool_nose to bay_rail_8_foot_b_pos
+  175 pin_arm_c     swage 8/3                  3  375.930760   5.409824   2.409824    0.0188    0.0255   0.055993  0.9294    j2  yes    pin_arm_c_tool_pin_tool_body to bay_rail_9_foot_a_pos (in a working zone, with its relief)
+  178 module_arm    back to wait               3  290.653316   2.869688   2.869688    0.0577    0.0831   0.151017  0.9778    j1  yes    module_arm_tool_combined_gripper_cups to bay_rail_9_top
+  179 pin_arm_a     back to wait               3  375.855417   2.559765   2.559765    0.0915    0.4725   0.054830  0.8165    j2  yes    pin_arm_a_tool_pin_tool_nose to bay_module_6_flange_short_a
+  180 pin_arm_b     back to wait               3  376.646117   2.580188   2.580188    0.0442    0.5395   0.053246  0.7486    j2  yes    pin_arm_b_arm_link_3_collision to pin_arm_b_beam
+  181 bolt_arm      back to wait               3  298.571719   1.371312   1.371312    0.1096    0.3593   0.058711  0.9366    j3  yes    bolt_arm_tool_nutrunner_body to bay_rail_9_foot_b_pos
+  182 module_arm_a  back to wait               3  313.358125   1.928670   1.928670    0.0341    0.0775   0.094616  0.9191    j1  yes    module_arm_a_tool_module_gripper_plate to bay_module_7_laminate
+  183 pin_arm_c     back to wait               3  381.340584   3.840445   3.840445    0.0481    0.5577   0.054639  0.8859    j2  yes    pin_arm_c_tool_pin_tool_nose to bay_rail_9_web_a_pos
+
+each arm's worst over the steps run: joint tracking error, Cartesian error (part or tool point), least clearance, motor force over its limit
+arm            steps stages  joint_mrad  step  frame_mm  step    clear_m  step   motor  axis  step  least pair
+bolt_arm          13 1,2,3       0.1100   124    0.3694   124   0.053900   124  1.0000    j2    66  bolt_arm_tool_nutrunner_socket to bay_rail_7_foot_b_pos
+module_arm        23 1,2,3       0.0577   178    0.3641     3   0.062036     7  0.9778    j1   178  module_arm_carriage to pin_arm_c_arm_link_5_collision
+module_arm_a      21 1,2,3       0.8116    34    1.3347   135   0.052579    34  0.9647    j1   108  module_arm_a_held_module_frame_long_a to bay_module_0_laminate
+pin_arm_a         60 1,2,3       0.1895    92    0.4725   179   0.050983    20  0.9656    j2    59  pin_arm_a_tool_pin_tool_nose to item_pin_lane_nest_0
+pin_arm_b         49 1,2,3       0.2164    45    0.5395   180   0.050019    35  1.0000    j1    35  pin_arm_b_tool_pin_tool_nose to item_pin_lane_nest_1
+pin_arm_c         11 1,2,3       0.2720    61    0.5577   183   0.050023    60  0.9678    j2    60  pin_arm_c_tool_pin_tool_nose to item_pin_lane_b_nest_0
+
+each track's peak following error and servo force over the segments run (its limit track.force_n, else 6,000 N)
+arm             track_mm  step   force_n   limit_n   ratio  step
+module_arm        0.3592   128    6530.5   10545.0  0.6193    11
+pin_arm_a         0.4654   179    1939.8    4350.0  0.4459    50
+pin_arm_b         0.5226   180    2246.6    4350.0  0.5165    62
+bolt_arm          0.3734   124     959.1    4350.0  0.2205    66
+module_arm_a      0.0677   108    6173.4   10545.0  0.5854   182
+pin_arm_c         0.5587   183    2052.4    4350.0  0.4718   169
+
+steps run that physics finds infeasible: 3 of 177
+  step 35 (take a pin magazine, pin_arm_b, stage 1), plan 8.416667 to 15.475686 s: joint 1's motor at its limit (1.0000)
+  step 36 (locate 2/0, pin_arm_b, stage 1), plan 15.475686 to 83.992286 s: joint 1's motor at its limit (1.0000)
+  step 66 (back to wait, bolt_arm, stage 1), plan 82.709678 to 83.821866 s: joint 2's motor at its limit (1.0000)
+
+bay 0's 385.181029 s: 307.609467 s counted, the rest by kind
+    5.000000 s  other (clamp, release, every arm waiting)
+   57.809449 s  process dwell (locate, pin, swage, strap bolt)
+    3.416667 s  rover drive (tube in, bay out)
+   11.345446 s  transfers (the tube and the rover between stages)
+counted 307.609467 s of one_bay_s 385.181029 s: physics_share 0.798610
