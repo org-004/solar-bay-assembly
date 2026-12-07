@@ -707,7 +707,9 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
         }
         break;
       case 5:
-        if (sub_ == 1 && t >= motion_.end && (settings_.grouped_moves ? SettledSplit() : Settled(motion_.end))) {
+        if (sub_ == 1 && t >= motion_.end && !settings_.verify_fine) {
+          sub_ = 3;  // task 253: P6 from the fine move's end (verify_fine false; off)
+        } else if (sub_ == 1 && t >= motion_.end && (settings_.grouped_moves ? SettledSplit() : Settled(motion_.end))) {
           sub_ = 2;
           settle_from_ = t;
           fit_used_ = false;

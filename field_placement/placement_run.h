@@ -167,6 +167,18 @@ struct RunSettings {
   // (entry_sway.h); damp false holds the swivel at zero as 215 did (no flag:
   // placement_sweep is at its 1,000 lines).
   SwayDamperSettings entry_damping;
+  // Task 253: P1's snapshot (SensorSettings::coarse_capture) taken in the
+  // driven entry's settle: the camera captures back to back from the end of
+  // the motion (the commands held but the swivel's damping) and P2 starts at
+  // the hand-over from the latest capture over by then, or from the one under
+  // way as it ends. The hand-over's sensed bound covers the capture (its
+  // window, one period of 0.9 of the slowest across mode, 0.62 s or more, is
+  // longer than two captures). False: the capture starts at the hand-over.
+  // Off (task 253): P1 0.30 -> 0 s, but P2 then starts on the entry's
+  // ringing that P1's wait let decay: P5 3.27 s, three fine moves, in draw 37
+  // of the 9-module bay at 500 kN/m, and with verify_fine false its P6
+  // caught the neck's tip at 6,049 N axial (2 of 100 draws over a limit).
+  bool p1_in_settle = false;
   // Task 236: the entry's lowering ends this long before its drive (s;
   // entry_path.h): the masts' ring has decayed by the hand-over (the bound's
   // vertical part at the end of the motion 4.3 -> 1.7 mm, 9 modules).
@@ -250,6 +262,7 @@ struct RunSettings {
   // 6.146 -> 6.336 s).
   double fit_window = 0, fit_rms = 0.0001, fit_amp = 0.5, quiet_share = 0;
   bool grouped_moves = false;
+  bool verify_fine = true;  // task 253: ControlSettings::verify_fine (false broke axial, p1_in_settle)
   double settle_window_z = -1;  // s; < 0: half a period of the slower of the along and the overhangs' modes
   bool trace = false;  // print a line of state every 50 ms to stderr
   std::string frames;  // when set, a CSV of points in the side view every 40 ms to this file

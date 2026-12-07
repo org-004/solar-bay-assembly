@@ -317,6 +317,7 @@ ControlSettings ControllerSettings(const Draw& draw, const RunSettings& settings
   cs.fit_amp = settings.fit_amp;
   cs.quiet_share = settings.quiet_share;
   cs.grouped_moves = settings.grouped_moves;
+  cs.verify_fine = settings.verify_fine;
   cs.settle_window_z = settings.settle_window_z < 0
                            ? 0.5 / std::min(cs.shaper_modes.SlowestAlong(), cs.shaper_modes.SlowestOverhang())
                            : settings.settle_window_z;
@@ -418,6 +419,43 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
   std::mt19937 coarse_noise(0xc0a5 + static_cast<std::uint32_t>(std::abs(draw.rover_x) * 1e7));
   CameraFrame coarse;
   bool coarse_taken = sensor.coarse_capture <= 0, coarse_sent = coarse_taken;
+  // P1's snapshot from the scene's neck, its rotation and the saddle's seat
+  // (truth at the capture's middle, its own noise), stamped `at`.
+  auto snapshot = [&](const double* p, const double* q, const double* s, double at) {
+    coarse_taken = true;
+    coarse.stamp = at;
+    coarse.coarse = true;
+    const double sc = sensor.coarse_sigma, sa = sensor.coarse_angle_deg * kDeg;
+    coarse.neck = {p[0] + sc * normal(coarse_noise), p[1] + sc * normal(coarse_noise),
+                   p[2] + sc * normal(coarse_noise)};
+    coarse.neck_rot = Rz(sa * normal(coarse_noise)) * Rx(sa * normal(coarse_noise)) *
+                      Ry(sa * normal(coarse_noise)) * FromQuat({q[0], q[1], q[2], q[3]});
+    coarse.saddle = {s[0] + sc * normal(coarse_noise), s[1] + sc * normal(coarse_noise),
+                     s[2] + sc * normal(coarse_noise)};
+  };
+  // Task 253: the snapshot's capture on the placement's clock (from the
+  // hand-over): taken at its middle, sent at its end; in the entry's settle
+  // when RunSettings::p1_in_settle (placement_run.h), the captures back to
+  // back from the end of the motion recorded here at their middles.
+  double coarse_take = sensor.coarse_capture / 2, coarse_send = sensor.coarse_capture;
+  struct Capture {
+    double mid = 0, end = 0;
+    double neck[3] = {}, quat[4] = {}, seat[3] = {};
+  };
+  std::vector<Capture> captures;
+  const bool in_settle = settings.drive_entry && settings.p1_in_settle && sensor.coarse_capture > 0;
+  const double motion_end = entry_plan.seconds();
+  auto capture_step = [&] {
+    const double mid = motion_end + sensor.coarse_capture * (static_cast<double>(captures.size()) + 0.5);
+    if (!in_settle || d->time < mid - 1e-9) return;
+    Capture c;
+    c.mid = d->time;
+    c.end = mid + sensor.coarse_capture / 2;
+    std::copy_n(d->sensordata + a_neck, 3, c.neck);
+    std::copy_n(d->sensordata + a_quat, 4, c.quat);
+    std::copy_n(d->sensordata + a_seat, 3, c.seat);
+    captures.push_back(c);
+  };
   double t_release = -1;
   double lo_bay[2] = {1e9, 1e9}, hi_bay[2] = {-1e9, -1e9}, lo_roll = 1e9, hi_roll = -1e9;
   double lo_pitch = 1e9, hi_pitch = -1e9;
@@ -522,9 +560,25 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
       damping.slow_hz = kSiteModeShare * cs.shaper_modes.SlowestAlong();
     }
     out.entry = DriveEntry(m, d, entry_plan, bay, settings.entry_settle, damping,
-                           0x6e70 + static_cast<std::uint32_t>(std::abs(draw.rover_x) * 1e7), [&] { truth(0, false); });
+                           0x6e70 + static_cast<std::uint32_t>(std::abs(draw.rover_x) * 1e7), [&] {
+                             truth(0, false);
+                             capture_step();
+                           });
     // The drive's force in the entry is its traction along the heading (a0 is along the row).
     if (out.entry.traction_n > out.peak_force[4]) out.peak_force[4] = out.entry.traction_n, out.peak_stage[4] = 0;
+    if (in_settle) {  // task 253: the latest capture over by the hand-over, else the one under way
+      const double at = d->time;
+      const Capture* use = nullptr;
+      for (const Capture& c : captures)
+        if (use == nullptr || c.end <= at + 1e-9) use = &c;
+      if (use != nullptr) {
+        snapshot(use->neck, use->quat, use->seat, use->mid - at);
+        coarse_send = std::max(0.0, use->end - at);
+      } else {
+        coarse_take = motion_end + sensor.coarse_capture / 2 - at;
+        coarse_send = motion_end + sensor.coarse_capture - at;
+      }
+    }
     d->time = 0;
     joint_height = SitePos(d, s_end).z;
   }
@@ -561,27 +615,14 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
       if (settings.latch) f.pin = latch.depression() + sensor.pin_sigma * pin_normal(pin_noise);
       pending.push_back({t + sensor.latency, f});
     }
-    if (!coarse_taken && t >= sensor.coarse_capture / 2 - 1e-9) {  // task 219: P1's snapshot
-      coarse_taken = true;
-      coarse.stamp = t;
-      coarse.coarse = true;
-      const double sc = sensor.coarse_sigma, sa = sensor.coarse_angle_deg * kDeg;
-      const double* p = d->sensordata + a_neck;
-      coarse.neck = {p[0] + sc * normal(coarse_noise), p[1] + sc * normal(coarse_noise),
-                     p[2] + sc * normal(coarse_noise)};
-      const double* q = d->sensordata + a_quat;
-      coarse.neck_rot = Rz(sa * normal(coarse_noise)) * Rx(sa * normal(coarse_noise)) *
-                        Ry(sa * normal(coarse_noise)) * FromQuat({q[0], q[1], q[2], q[3]});
-      const double* s = d->sensordata + a_seat;
-      coarse.saddle = {s[0] + sc * normal(coarse_noise), s[1] + sc * normal(coarse_noise),
-                       s[2] + sc * normal(coarse_noise)};
-    }
+    if (!coarse_taken && t >= coarse_take - 1e-9)  // task 219: P1's snapshot
+      snapshot(d->sensordata + a_neck, d->sensordata + a_quat, d->sensordata + a_seat, t);
     std::vector<CameraFrame> delivered;
     while (!pending.empty() && pending.front().first <= t + 1e-9) {
       delivered.push_back(pending.front().second);
       pending.pop_front();
     }
-    if (!coarse_sent && t >= sensor.coarse_capture - 1e-9) {
+    if (!coarse_sent && t >= coarse_send - 1e-9) {
       coarse_sent = true;
       delivered.push_back(coarse);
     }
@@ -816,7 +857,7 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
   // as run (a clamp's time and a kinematic drop).
   out.floor_s = controller.floor_seconds();
   out.floor_s[0] = out.floor_s[3] = 5 * settings.sensor.frame_period + settings.sensor.latency;
-  if (settings.sensor.coarse_capture > 0) out.floor_s[0] = settings.sensor.coarse_capture;
+  if (settings.sensor.coarse_capture > 0) out.floor_s[0] = coarse_send;  // task 253: what is left at the hand-over
   out.floor_s[2] = 0;
   out.floor_s[5] += 0.012;
   out.floor_s[6] += 0.066;
