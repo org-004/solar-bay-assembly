@@ -40,8 +40,12 @@ class ArmPlacer {
   // before children. Only after CanPlace, and only on data whose other
   // poses are current.
   void Place(const mjModel& m, mjData* d) const;
+  // Place's bodies and inertial frames and the one site, not the geoms or
+  // other sites (the IK's steps between whole placements, run 266).
+  void PlaceForSite(const mjModel& m, mjData* d, int site) const;
 
  private:
+  void PlaceBodies(const mjModel& m, mjData* d) const;  // And inertial frames.
   std::vector<int> bodies_;  // Moving with the arm, in order.
   std::vector<int> geoms_;   // Their geoms.
   std::vector<int> sites_;   // Their sites.

@@ -812,13 +812,13 @@ PairQuery::PairQuery(const LayoutScene& scene, int arm,
 
 PairQuery::~PairQuery() = default;
 
-void PairQuery::Place(mjData* d) {
+void PairQuery::Place(mjData* d, bool current) {
   const mjModel& m = scene_.model();
   const bool all = d != placed_ || !placer_.CanPlace(m, d);
   if (all) {
-    mj_kinematics(&m, d);
+    if (!current) mj_kinematics(&m, d);
     placed_ = d;
-  } else {
+  } else if (!current) {
     placer_.Place(m, d);
   }
   for (size_t i = 0; i < moving_.size(); ++i) {

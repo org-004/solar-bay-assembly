@@ -226,6 +226,7 @@ cc_library(
         "layout_stages.cc",
         "layout_stowed.cc",
         "layout_sweep.cc",
+        "pair_query_cache.cc",
     ],
     hdrs = [
         "layout_check.h",
@@ -237,6 +238,7 @@ cc_library(
         "layout_stages.h",
         "layout_stowed.h",
         "layout_sweep.h",
+        "pair_query_cache.h",
     ],
     deps = [
         "//bay:bay_hardware",
