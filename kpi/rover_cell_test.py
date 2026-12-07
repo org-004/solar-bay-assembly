@@ -12,6 +12,7 @@ repository's root: python3 kpi/rover_cell_test.py.
 import json
 import math
 import os
+import re
 import subprocess
 import sys
 
@@ -21,6 +22,11 @@ FIELDS = {"program": str, "id": str, "name": str, "unit": str, "better": str, "t
           "description": str, "series": list, "command": list, "paths": list,
           "timeout_s": (int, float)}
 failures = []
+# What a dashboard reader should never meet in a KPI's name or description: a path, a file,
+# a code identifier, a task or a run (the owner, 2026-12-07: written for someone outside the
+# implementation; the definition for engineers is kpi/README.md and the scripts).
+PLUMBING = re.compile(r"/|\.(?:json|py|cc|h|txt|md)\b|\w_\w|\b(?:task|run|turn)s? \d+|\b[0-9a-f]{7,40}\b",
+                      re.IGNORECASE)
 
 
 def check(ok, what):
@@ -44,6 +50,12 @@ def manifest():
             check(isinstance(s.get("id"), str) and isinstance(s.get("name"), str)
                   and isinstance(s.get("dashed", False), bool), "%s: series %r" % (k["id"], s))
         check(all(isinstance(a, str) for a in k["command"]), "%s: command" % k["id"])
+        for field, most in (("name", 60), ("description", 600)):
+            words = k.get(field) if isinstance(k.get(field), str) else ""
+            check(len(words) <= most and not PLUMBING.search(words),
+                  "%s: the %s is for a reader outside the code (the owner, 2026-12-07): at most %d "
+                  "characters, no file, identifier, task or run: %r" % (k["id"], field, most,
+                                                                        PLUMBING.findall(words)[:3] or len(words)))
         check(k["timeout_s"] > 0, "%s: timeout_s" % k["id"])
     return {k["id"]: k for k in kpis if k["program"] == "rover-cell"}
 

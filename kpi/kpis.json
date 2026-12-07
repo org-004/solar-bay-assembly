@@ -3,11 +3,11 @@
     {
       "program": "rover-cell",
       "id": "s_per_module",
-      "name": "Seconds per module of the chosen layout",
+      "name": "Seconds per module",
       "unit": "s",
       "better": "lower",
       "tier": "P0",
-      "description": "All the seconds over all the modules of the test set: three bays back to back of each bay size the design must build, today 8 and 9 modules (6 bays, 51 modules). Building every size with one design and nothing changed by hand is a requirement of the design, not a figure (the owner, 2026-12-07); a design that cannot build one has no value. From the chosen version of direction rover-cell in rover_cell/versions.json and each bay size's committed three-bay plan: the sum of each size's scorecard cycle_s ((end of bay 2's bay_out - start of bay 0's tube_in) / 3, kinematic, on assumed speeds and process times) over the sum of their modules. The lower bound stays in the scorecard (mix measure s_per_module_bound) and the program's plan.",
+      "description": "How long the cell takes to build a bay, per solar module. The cell is timed building six bays back to back, three of each bay size it must handle, and the total time is divided by the number of modules. Lower is better. The times come from simulated plans with estimated machine speeds and process times, not from hardware.",
       "series": [
         {"id": "mix", "name": "chosen layout"}
       ],
@@ -18,11 +18,11 @@
     {
       "program": "rover-cell",
       "id": "failures_per_bay",
-      "name": "Modelled failures a bay of the chosen layout",
+      "name": "Expected failures per bay",
       "unit": "1",
       "better": "lower",
       "tier": "P0",
-      "description": "Expected failures a bay of the chosen rover-cell layout, the mean a bay over the test set: three bays back to back of each bay size the design must build, today 8 and 9 modules (6 bays, 51 modules). Building every size with one design and nothing changed by hand is a requirement of the design, not a figure (the owner, 2026-12-07); a design that cannot build one has no value. Each bay's figure is the scorecard's: bay 0's count of each kind of operation in the committed plan times that kind's rate in rover_cell/scores/rates.json, summed. Every rate is an order-of-magnitude judgement (basis ours), so the figure ranks layouts under the same rates and predicts nothing on its own.",
+      "description": "How many operations in a bay we expect to go wrong, such as a dropped part or a missed fastener, from the number of operations a bay needs and a rough failure rate for each kind. Good for comparing layouts with each other; not a prediction of real failure rates. Lower is better.",
       "series": [
         {"id": "mix", "name": "chosen layout"}
       ],
@@ -33,11 +33,11 @@
     {
       "program": "rover-cell",
       "id": "assumed_s",
-      "name": "Assumed seconds per module of the chosen layout",
+      "name": "Unverified seconds per module",
       "unit": "s",
       "better": "lower",
       "tier": "P1",
-      "description": "P1 (the owner, 2026-12-04): of the seconds on bay 0's critical path of the chosen rover-cell version's committed plans, those that rest on a process time with no source but our own estimate, counted a module as s_per_module counts its seconds, over the test set: three bays back to back of each bay size the design must build, today 8 and 9 modules (6 bays, 51 modules). Building every size with one design and nothing changed by hand is a requirement of the design, not a figure (the owner, 2026-12-07); a design that cannot build one has no value. A process second is a second of a work segment of a step, or of the rover's clamp; it is backed when the layout's work row (the rover's align_s for the clamp) has basis measured or vendor_fed, and assumed when ours. The critical path is walked back from the next bay's tube in by run 198's rule (layout/scorecard.md, Process seconds). Every process time is ours today, so all of them are assumed. Before 2026-12-07 this KPI was seconds a bay, per bay size.",
+      "description": "How much of the seconds-per-module figure rests on our own guesses of how long a process takes (for example fastening a module), rather than on a vendor's figure or a measurement. Today every process time is our estimate, so this is the part of the figure still to be confirmed. Lower means more of the figure is backed.",
       "series": [
         {"id": "mix", "name": "chosen layout"}
       ],
@@ -48,11 +48,11 @@
     {
       "program": "rover-cell",
       "id": "torque_ratio",
-      "name": "Worst motor torque demand over its limit in the chosen layout's plans",
+      "name": "Robot motor load, worst case",
       "unit": "1",
       "better": "lower",
       "tier": "P1",
-      "description": "P1 (the owner, 2026-12-04; task 199): the scorecard's gate motor_torque_ratio, the worst demand of torque over a joint motor's limit by inverse dynamics (mj_inverse along each segment as the committed plan times it, the held part rigid) over every arm, joint and segment of the plans of the test set: three bays back to back of each bay size the design must build, today 8 and 9 modules (6 bays, 51 modules). Building every size with one design and nothing changed by hand is a requirement of the design, not a figure (the owner, 2026-12-07); a design that cannot build one has no value. Each model's limit is physics-safe (task 220): 1.0 less physics' largest measured excess over inverse dynamics. A version above its limit is not chosen; the note names the arm, joint and step.",
+      "description": "The heaviest load any robot joint motor carries while building, as a share of what that motor can deliver. Each robot model has a safety limit just under 1.0; a layout that goes over it is not used. Lower means more margin.",
       "series": [
         {"id": "mix", "name": "chosen layout"}
       ],
@@ -63,11 +63,11 @@
     {
       "program": "field-placement",
       "id": "placed_s",
-      "name": "Seconds per bay placed, from the aisle to release",
+      "name": "Seconds to place a bay in the field",
       "unit": "s",
       "better": "lower",
       "tier": "P0",
-      "description": "Mean seconds per bay placed (the owner, 2026-12-04), from the rover stopped in the aisle beside the bay's position, bay raised, to its release of the bay, by one rover and one controller with nothing changed by hand between bays, over one bay of each size the design must place, today 8 and 9 modules. Placing every size is a requirement of the design, not a figure (the owner, 2026-12-07): a size that fails a gate or a limit leaves no value. Simulated in MuJoCo at the commit by field_placement's placement_sweep --mix on the baseline draw (zero errors, 300 kN/m tyres) with one set of controller settings; the entry is driven in the scene (task 215).",
+      "description": "How long the field rover takes to set one finished bay onto its row of piles, from stopping in the aisle beside the spot to letting go, averaged over the bay sizes it must handle. Simulated with physics, with one controller for every size. Lower is better.",
       "series": [
         {"id": "mix", "name": "chosen controller"}
       ],
@@ -78,11 +78,11 @@
     {
       "program": "field-placement",
       "id": "placed_ok",
-      "name": "Share of draws placed within every limit",
+      "name": "Placements within limits",
       "unit": "1",
       "better": "higher",
       "tier": "P0",
-      "description": "Beside placed_s: the share of sampled error draws (rover stop, piles, the placed neck, the latch's holes; 100 draws a bay size, seed 1, 300 kN/m tyres) placed within every gate of the placement and every force and stroke limit of the rover, over all the draws of every bay size the design must place, today 8 and 9 modules. From the committed sweep record field_placement/records/mix_sweep.txt (placement_sweep --mix --sweep 100; the weekly test field_placement:mix_sweep_weekly_test holds it equal to a fresh run). Read from the file, no build.",
+      "description": "The share of simulated placements that finish without breaking any safety, force or clearance limit, when the rover's stopping point and the piles are off by realistic amounts. 1.0 means every trial succeeded. Higher is better.",
       "series": [
         {"id": "mix", "name": "chosen controller"}
       ],

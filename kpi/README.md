@@ -50,8 +50,9 @@ python3 kpi/rover_cell_test.py               # or bazel test //kpi:rover_cell_te
 
 - `kpi/kpis.json` at the repository's root: `{"kpis": [ ... ]}`, each entry with `program`,
   `id` (unique within its program), `name`, `unit`, `better` (`lower` or `higher`), `tier`
-  (`P0`, `P1` or `P2`), `description` (what is measured and how, for the owner, a few
-  sentences), `series` (a list of `{"id", "name"}`, optionally `"dashed": true`), `command` (an
+  (`P0`, `P1` or `P2`), `description` (what the number means and which way is better, for a reader
+  outside the code: plain words, no file, identifier, formula, task or run; the details go in
+  this README; `//kpi:rover_cell_test` checks it, and that `name` is short), `series` (a list of `{"id", "name"}`, optionally `"dashed": true`), `command` (an
   argv list), `paths` (repository paths or fnmatch patterns; a commit that touches none of
   them leaves the KPI unchanged; a change to `kpi/kpis.json` makes every KPI due) and
   `timeout_s` (over 900 s makes a KPI long: `org` measures only the newest commit due).
