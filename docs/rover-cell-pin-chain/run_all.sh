@@ -14,3 +14,4 @@ for n in v13 v13_m8; do
 done
 }
 jobs | xargs -P 2 -I{} sh -c "python3 -I $D/pin_chain.py {} 2>/dev/null"
+# OR-tools 9.15 aborts now and then ("free(): invalid next size", not reproducible): re-run any file left empty.

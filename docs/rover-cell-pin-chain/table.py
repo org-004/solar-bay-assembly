@@ -135,6 +135,13 @@ def main():
     table(rows, rows[0][1], "Chain")
     per_stage([(n, p) for n, p in ROWS])
     binding(rows)
+    c16 = [(name, os.path.join(HERE, "floor_%%s_%s_c16.md" % p)) for name, p in ROWS]
+    if all(os.path.exists(f % t) and os.path.getsize(f % t) for _, f in c16 for t, _ in TYPES):
+        print("\n### R5: every variant re-solved with the pairs under C16's 50 mm kept apart "
+              "(exclude_50mm.json), against V0 so re-solved")
+        table(c16, c16[0][1], "C16")
+        per_stage([(n, p + "_c16") for n, p in ROWS])
+        binding(c16)
     print("\n### R6: a fourth KR 20 once the chain is relaxed (V1), against V0 with three arms")
     table([rows[0], rows[1]] + R6, rows[0][1], "Fourth arm")
     binding(R6[1:])

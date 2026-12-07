@@ -19,8 +19,13 @@ deterministic limit, seed 1, the output) is 247's. lp = locate and pin, one visi
 
 With --chain V0 the model is built constraint for constraint as 247's, so the output below the
 first two lines is byte-identical to 247's file of the same flags.
+
+  --exclude PATH  R5: pairs of steps of one module (arm, step; arm, step) that may not run at
+                  the same time, because the two arms are under C16's 50 mm at the checker's
+                  work poses (`gap_pairs.py --exclude`, `exclude_50mm.json`).
 """
 
+import json
 import os
 import sys
 
@@ -30,6 +35,7 @@ import pin_reach as pr  # noqa: E402  (247's, unchanged)
 
 fc, pf, pp, MS = pr.fc, pr.pf, pr.pp, pr.MS
 CHAIN = "V0"
+EXCLUDE = []  # (arm, kind, m, h, arm, kind, m, h): --exclude, R5
 TEXT = {
     "V0": "V0: the serial chain, lp h0, h2, h3, h1 in turn, swages after lp h1 (247)",
     "V1": "V1: lp h0 then h2 in series, then h3 and h1 in any order and at once; swages after "
@@ -91,6 +97,13 @@ def solve(M, modules, release, index_s=0.0, limit=60.0, workers=1):
     idx = {(op[1], op[2], op[3]): i for i, op in enumerate(ops)}
     for m in modules:
         chain(md, start, end, idx, m, int(round(release.get(m, 0.0) * MS)), CHAIN)
+    for an, x, m, h, bn, y, m2, h2 in EXCLUDE:  # R5: two arms too near to work these together
+        i, j = idx.get((m, h, x)), idx.get((m2, h2, y))
+        if i is None or j is None or (i, an) not in pres or (j, bn) not in pres:
+            continue
+        before = md.NewBoolVar("")
+        md.Add(end[i] <= start[j]).OnlyEnforceIf([pres[(i, an)], pres[(j, bn)], before])
+        md.Add(end[j] <= start[i]).OnlyEnforceIf([pres[(i, an)], pres[(j, bn)], before.Not()])
     work = md.NewIntVar(0, horizon, "work")
     # Indexes: one per distinct offset used, one more back when any is used.
     offs = sorted({M.at[(an, op[1], op[2], op[3])][3] for i, op in enumerate(ops)
@@ -196,7 +209,16 @@ def main(argv):
     if CHAIN not in TEXT:
         raise SystemExit("--chain V0|V1|V2|V3")
     argv = argv[:i] + argv[i + 2:]
-    print("Chain (task 251): %s.\n" % TEXT[CHAIN])
+    note = ""
+    if "--exclude" in argv:
+        i = argv.index("--exclude")
+        ex = json.load(open(argv[i + 1]))
+        EXCLUDE.extend(tuple(e[:8]) for e in ex["pairs"])
+        note = (" R5: %d pairs of steps of one module by two arms whose least distance at the "
+                "checker's work poses is under %.3f m may not overlap in time (%s)."
+                % (len(EXCLUDE), ex["limit_m"], os.path.basename(argv[i + 1])))
+        argv = argv[:i] + argv[i + 2:]
+    print("Chain (task 251): %s.%s\n" % (TEXT[CHAIN], note))
     pr.solve = solve
     return pr.main(argv)
 
