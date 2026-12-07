@@ -369,7 +369,11 @@ class PlacementController {
   int stage() const { return 10 * phase_ + sub_; }
   // P6's force estimate along the axis (also for the trace).
   double insert_force() const {
-    return push_sign_ * (f_y_lp_ - f_ref_ - HeldAlongMass(settings_.bay) * accel_lp_);
+    // Task 254: the accelerometer is tared with the load cell (at rest it
+    // reads gravity's share along the rover, which f_ref_ holds already: on
+    // a 15 % grade 1.45 m/s^2, about 870 N of the held mass's weight counted
+    // twice, past kInsertSet, so P6 backed away from the joint for ever).
+    return push_sign_ * (f_y_lp_ - f_ref_ - HeldAlongMass(settings_.bay) * (accel_lp_ - accel_ref_));
   }
   // Task 146: P9, the clamp's opening and the masts' drop clear of the tube
   // after the release instant (s).
@@ -464,7 +468,7 @@ class PlacementController {
   std::array<double, kAxes> comp_{};      // the inclinometer's correction
   // P6: distance along the axis, its speed, the profile's marks, Y's force.
   double cruise_ = 0.25;  // run 127: P6's speed along the neck, m/s
-  double ins_s_ = 0, ins_v_ = 0, ins_tip_ = 0, ins_end_ = 0, f_ref_ = 0, f_y_lp_ = 0;
+  double ins_s_ = 0, ins_v_ = 0, ins_tip_ = 0, ins_end_ = 0, f_ref_ = 0, f_y_lp_ = 0, accel_ref_ = 0;
   bool ins_checked_ = false, ins_clear_ = false;  // the end on the neck's axis at the tip
   double accel_lp_ = 0;
   double seat_offset_y_ = 0;

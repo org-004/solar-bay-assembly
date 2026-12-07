@@ -90,7 +90,9 @@ struct Ids {
   int end_face, far_point, shoulder, neck_tip, saddle_a, saddle_b, rover;
 };
 
-void Clearances(const mjData* d, const Ids& id, const BayFigures& bay, EntryReport* r) {
+// Task 254: `lean` the plumb piles' offset in plan per metre down (gravity's
+// plan part over its normal part; zero on flat ground).
+void Clearances(const mjData* d, const Ids& id, const BayFigures& bay, P2 lean, EntryReport* r) {
   const double t = d->time;
   auto pile = [&](double c, const char* what) {
     if (c < r->pile_mm) r->pile_mm = c, r->pile_what = what, r->pile_t = t;
@@ -105,8 +107,13 @@ void Clearances(const mjData* d, const Ids& id, const BayFigures& bay, EntryRepo
   const double half_l = Rover().length / 2;
   const Quad body = Rect(cx, cy, hx / hn, hy / hn, half_l, half_l, kSweptWidth / 2);
   const Vec3 sa = Site(d, id.saddle_a), sb = Site(d, id.saddle_b);
-  pile(1e3 * QuadDistance(body, Square(sa.x, sa.y, kPileHalf)), "body to pile A");
-  pile(1e3 * QuadDistance(body, Square(sb.x, sb.y, kPileHalf)), "body to pile B");
+  // Task 254: a plumb pile on sloped ground leans in the ground's frame:
+  // its section at the body's bottom and at its top.
+  for (const double z : {Rover().ground_clearance, Rover().height}) {
+    const double da = sa.z - z, db = sb.z - z;
+    pile(1e3 * QuadDistance(body, Square(sa.x + da * lean[0], sa.y + da * lean[1], kPileHalf)), "body to pile A");
+    pile(1e3 * QuadDistance(body, Square(sb.x + db * lean[0], sb.y + db * lean[1], kPileHalf)), "body to pile B");
+  }
   // The carried tube: its plain end and its axis toward the far point.
   const Vec3 end = Site(d, id.end_face), far = Site(d, id.far_point);
   const Vec3 axis = Unit(far - end);
@@ -224,6 +231,11 @@ EntryReport DriveEntry(const mjModel* m, mjData* d, const EntryPlan& plan, const
   const int window = static_cast<int>(std::lround(1.0 / (damping.across_hz * kControlStep)));
   std::deque<Ends> truth;  // the report's
   double* range = const_cast<mjModel*>(m)->actuator_forcerange;  // a0's, restored after the motion
+  // Task 254: a0's range is centred on the grade's static load (DriveGradeForce);
+  // the traction counts net of it, the piles lean with gravity.
+  const double grade_n = (range[0] + range[1]) / 2, range_lo = range[0], range_hi = range[1];
+  const double* g = m->opt.gravity;
+  const P2 lean{g[0] / -g[2], g[1] / -g[2]};
   const double end = plan.seconds();
   for (long step = 0; d->time < end - 1e-9; ++step) {
     {  // The planned heading rate where the drive is (its odometry), then the swivel's command.
@@ -263,24 +275,25 @@ EntryReport DriveEntry(const mjModel* m, mjData* d, const EntryPlan& plan, const
         // step starts from, and the swivel's damping moved the step's traction
         // to 2,500.01 N in a fifth of the draws.
         const double share = f6 * sn, limit = kDriveForce - 1.0;
-        range[0] = (share - limit) / c;
-        range[1] = (share + limit) / c;
+        range[0] = (share - limit) / c + grade_n;
+        range[1] = (share + limit) / c + grade_n;
       }
       mj_step(m, d);
       each_step();
       const double* f = d->actuator_force;
       const double yaw = d->qpos[q_w];
       // Forward is (sin yaw, -cos yaw) (entry_path.h); across is its normal.
-      r.traction_n = std::max(r.traction_n, std::abs(f[6] * std::sin(yaw) - f[0] * std::cos(yaw)));
-      r.cornering_n = std::max(r.cornering_n, std::abs(f[6] * std::cos(yaw) + f[0] * std::sin(yaw)));
-      r.drive_n = std::max(r.drive_n, std::abs(f[0]));
+      const double f0 = f[0] - grade_n;
+      r.traction_n = std::max(r.traction_n, std::abs(f[6] * std::sin(yaw) - f0 * std::cos(yaw)));
+      r.cornering_n = std::max(r.cornering_n, std::abs(f[6] * std::cos(yaw) + f0 * std::sin(yaw)));
+      r.drive_n = std::max(r.drive_n, std::abs(f0));
     }
-    if (step % check_every == 0) Clearances(d, id, bay, &r);
+    if (step % check_every == 0) Clearances(d, id, bay, lean, &r);
     TruthWindow(d, id, window, &truth);
   }
-  range[0] = -kDriveForce;
-  range[1] = kDriveForce;
-  Clearances(d, id, bay, &r);
+  range[0] = range_lo;
+  range[1] = range_hi;
+  Clearances(d, id, bay, lean, &r);
   r.pose_x_mm = 1e3 * d->qpos[q_x];
   r.pose_y_mm = 1e3 * d->qpos[q_y];
   r.pose_yaw_deg = d->qpos[q_w] * 180 / 3.14159265358979323846;
@@ -326,9 +339,9 @@ EntryReport DriveEntry(const mjModel* m, mjData* d, const EntryPlan& plan, const
       mj_step(m, d);
       each_step();
     }
-    if (k % check_every == 0) Clearances(d, id, bay, &r);
+    if (k % check_every == 0) Clearances(d, id, bay, lean, &r);
   }
-  Clearances(d, id, bay, &r);
+  Clearances(d, id, bay, lean, &r);
   r.swivel_deg = damper.swivel() * 180 / 3.14159265358979323846;
   r.seconds = d->time;
   r.settle_s = r.seconds - r.motion_s;

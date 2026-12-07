@@ -743,6 +743,7 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
           }
           creep_from_ = hold_;
           f_ref_ = f_y_lp_;  // at rest
+          accel_ref_ = accel_lp_;  // task 254: gravity's share along the rover
           Enter(6, t);
           sub_ = 0;
           unloaded_steps_ = 0;
@@ -828,6 +829,11 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
           // Hold where the axes are, less the held correction added to them.
           for (int i = 0; i < 3; ++i) hold_[i] = axes.q[i] - comp_[i];
           hold_[0] += settings_.surge_gain * surge_e_;  // task 178: less the damper's share
+          // Task 254: and the drive's own force (its servo's offset under it):
+          // on a 15 % grade it holds 3.2 kN, 0.8 mm of offset, which a hold at
+          // the encoder's place let go: the rover lurched and the latch took it
+          // (2.0 kN axial in P7.1).
+          hold_[0] += force_lp_[0] / ServoOf(0, settings_.bay).kp;
           seat_offset_y_ = 0;
           Enter(7, t);
           sub_ = 0;

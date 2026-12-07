@@ -138,7 +138,11 @@ cc_library(
 # which kpi/field_placement.py runs (//kpi:field_placement_test).
 cc_binary(
     name = "placement_sweep",
-    srcs = ["placement_sweep.cc"],
+    srcs = [
+        "placement_sweep.cc",
+        "sweep_args.cc",
+        "sweep_args.h",
+    ],
     data = ["//interfaces:rover_envelope.json"],
     visibility = ["//kpi:__pkg__"],
     deps = [":placement_sim"],

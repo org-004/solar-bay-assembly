@@ -1,3 +1,5 @@
+// Task 254 (sweep_args.h; --help): --grade PCT --cross PCT --crest DEG stand
+// the row and the rover on sloped ground (ModelSettings::grade, cross, crest).
 // Task 146: on the rover beneath the modules (placement_model.h); --tyre-k
 // 150|300|500 (kN/m per wheel; run 128's zeta and the shapers' table follow),
 // --tyre-zeta Z, --pile-top M, --entry-sway MM; --baseline and --sweep print
@@ -90,6 +92,7 @@
 #include "field_placement/joint_model.h"
 #include "field_placement/placement_run.h"
 #include "field_placement/rover_machine.h"
+#include "field_placement/sweep_args.h"
 
 namespace fp = cell::field_placement;
 
@@ -828,27 +831,6 @@ int Mix(const fp::RunSettings& rs, const fp::Draw& draw, int shapers_of, int n, 
   return 0;
 }
 
-// The number an option names, or exit 2 when its argument is not one.
-long IntegerArg(const std::string& s) {
-  char* end = nullptr;
-  const long v = std::strtol(s.c_str(), &end, 10);
-  if (s.empty() || *end != '\0') {
-    std::fprintf(stderr, "placement_sweep: not an integer: %s\n", s.c_str());
-    std::exit(2);
-  }
-  return v;
-}
-
-double RealArg(const std::string& s) {
-  char* end = nullptr;
-  const double v = std::strtod(s.c_str(), &end);
-  if (s.empty() || *end != '\0') {
-    std::fprintf(stderr, "placement_sweep: not a number: %s\n", s.c_str());
-    std::exit(2);
-  }
-  return v;
-}
-
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -863,28 +845,36 @@ int main(int argc, char** argv) {
   for (size_t i = 0; i < args.size(); ++i) {
     const std::string& a = args[i];
     const bool more = i + 1 < args.size();
+    if (const int site = fp::SceneFlag(args, &i, &rs.model); site != 0) {  // task 254: sweep_args.h
+      if (site < 0) return 2;
+      continue;
+    }
+    if (a == "--help") {
+      std::fputs(fp::SweepUsage(), stdout);
+      return 0;
+    }
     if (a == "--r1" || a == "--modes" || a == "--baseline" || a == "--seat-scan") mode = a;
-    else if (a == "--sweep" && more) { mode = a; n = static_cast<int>(IntegerArg(args[++i])); }
-    else if (a == "--draw" && more) { mode = "--baseline"; draw = static_cast<int>(IntegerArg(args[++i])); }
-    else if (a == "--fit-window" && more) rs.fit_window = RealArg(args[++i]);
-    else if (a == "--quiet-share" && more) rs.quiet_share = RealArg(args[++i]);
-    else if (a == "--fit-amp" && more) rs.fit_amp = RealArg(args[++i]);
-    else if (a == "--fit-rms" && more) rs.fit_rms = RealArg(args[++i]) / 1e3;
-    else if (a == "--site-place" && more) site_place = RealArg(args[++i]);  // task 224: screening, a sensed place forced
+    else if (a == "--sweep" && more) { mode = a; n = static_cast<int>(fp::IntegerArg(args[++i])); }
+    else if (a == "--draw" && more) { mode = "--baseline"; draw = static_cast<int>(fp::IntegerArg(args[++i])); }
+    else if (a == "--fit-window" && more) rs.fit_window = fp::RealArg(args[++i]);
+    else if (a == "--quiet-share" && more) rs.quiet_share = fp::RealArg(args[++i]);
+    else if (a == "--fit-amp" && more) rs.fit_amp = fp::RealArg(args[++i]);
+    else if (a == "--fit-rms" && more) rs.fit_rms = fp::RealArg(args[++i]) / 1e3;
+    else if (a == "--site-place" && more) site_place = fp::RealArg(args[++i]);  // task 224: screening, a sensed place forced
     else if (a == "--first-bay") first_bay = true;  // task 185: the site's first bay, on the robust table
-    else if (a == "--seed" && more) seed = static_cast<unsigned>(IntegerArg(args[++i]));
-    else if (a == "--first" && more) first = static_cast<int>(IntegerArg(args[++i]));  // run 245: draws first.. of the seed
-    else if (a == "--threads" && more) threads = static_cast<int>(std::max(1L, IntegerArg(args[++i])));
-    else if (a == "--lead-in" && more) rs.model.lead_in = RealArg(args[++i]) / 1e3;
-    else if (a == "--clearance" && more) rs.model.clearance = RealArg(args[++i]) / 1e3;
-    else if (a == "--entry" && more) rs.entry_speed = RealArg(args[++i]) / 1e3;
-    else if (a == "--cruise" && more) rs.cruise_speed = RealArg(args[++i]) / 1e3;
-    else if (a == "--seat" && more) rs.seat_speed = RealArg(args[++i]) / 1e3;
-    else if (a == "--seat-zone" && more) rs.seat_zone = RealArg(args[++i]) / 1e3;
-    else if (a == "--pre-seat-zone" && more) rs.pre_seat_zone = RealArg(args[++i]) / 1e3;
-    else if (a == "--pre-seat" && more) rs.pre_seat_speed = RealArg(args[++i]) / 1e3;
-    else if (a == "--junction" && more) rs.junction_speed = RealArg(args[++i]) / 1e3;
-    else if (a == "--lower-accel" && more) rs.lower_accel = RealArg(args[++i]);
+    else if (a == "--seed" && more) seed = static_cast<unsigned>(fp::IntegerArg(args[++i]));
+    else if (a == "--first" && more) first = static_cast<int>(fp::IntegerArg(args[++i]));  // run 245: draws first.. of the seed
+    else if (a == "--threads" && more) threads = static_cast<int>(std::max(1L, fp::IntegerArg(args[++i])));
+    else if (a == "--lead-in" && more) rs.model.lead_in = fp::RealArg(args[++i]) / 1e3;
+    else if (a == "--clearance" && more) rs.model.clearance = fp::RealArg(args[++i]) / 1e3;
+    else if (a == "--entry" && more) rs.entry_speed = fp::RealArg(args[++i]) / 1e3;
+    else if (a == "--cruise" && more) rs.cruise_speed = fp::RealArg(args[++i]) / 1e3;
+    else if (a == "--seat" && more) rs.seat_speed = fp::RealArg(args[++i]) / 1e3;
+    else if (a == "--seat-zone" && more) rs.seat_zone = fp::RealArg(args[++i]) / 1e3;
+    else if (a == "--pre-seat-zone" && more) rs.pre_seat_zone = fp::RealArg(args[++i]) / 1e3;
+    else if (a == "--pre-seat" && more) rs.pre_seat_speed = fp::RealArg(args[++i]) / 1e3;
+    else if (a == "--junction" && more) rs.junction_speed = fp::RealArg(args[++i]) / 1e3;
+    else if (a == "--lower-accel" && more) rs.lower_accel = fp::RealArg(args[++i]);
     else if (a == "--fast-masts" || a == "--slow-masts") {  // task 184; task 217: fast is the default
       const bool fast = a == "--fast-masts";
       rs.mast_speed = fast ? fp::kMastSpeed : fp::kSlowMastSpeed;
@@ -892,8 +882,8 @@ int main(int argc, char** argv) {
       rs.lower_accel = fast ? fp::kLowerAccel : fp::kSlowLowerAccel;
       rs.lower_overshoot = fast ? fp::kLowerOvershoot : 0.0;
     }
-    else if (a == "--mast-speed" && more) rs.mast_speed = RealArg(args[++i]);  // task 184: m/s
-    else if (a == "--mast-accel" && more) rs.mast_accel = RealArg(args[++i]);  // task 184: m/s^2
+    else if (a == "--mast-speed" && more) rs.mast_speed = fp::RealArg(args[++i]);  // task 184: m/s
+    else if (a == "--mast-accel" && more) rs.mast_accel = fp::RealArg(args[++i]);  // task 184: m/s^2
     else if (a == "--unshaped") rs.shaped = false;
     else if (a == "--lumped") rs.model.axial_chain = false;
     else if (a == "--no-pitch-y") rs.pitch_to_y = false;
@@ -902,75 +892,61 @@ int main(int argc, char** argv) {
       const std::string m = args[++i];
       for (int k = 0; k < 6; ++k) rs.axis_modes[k] = static_cast<int>(std::strtol(m.substr(2 * k, 2).c_str(), nullptr, 10));
     }
-    else if (a == "--lower-modes" && more) rs.lower_modes = static_cast<int>(IntegerArg(args[++i]));
-    else if (a == "--approach-modes" && more) rs.approach_modes = static_cast<int>(IntegerArg(args[++i]));
-    else if (a == "--lower-overshoot" && more) rs.lower_overshoot = RealArg(args[++i]) / 1e3;
-    else if (a == "--admittance" && more) rs.admittance_scale = RealArg(args[++i]);
-    else if (a == "--split" && more) rs.model.axial_split = static_cast<int>(IntegerArg(args[++i]));
-    else if (a == "--dt" && more) rs.model.timestep = RealArg(args[++i]) / 1e3;
+    else if (a == "--lower-modes" && more) rs.lower_modes = static_cast<int>(fp::IntegerArg(args[++i]));
+    else if (a == "--approach-modes" && more) rs.approach_modes = static_cast<int>(fp::IntegerArg(args[++i]));
+    else if (a == "--lower-overshoot" && more) rs.lower_overshoot = fp::RealArg(args[++i]) / 1e3;
+    else if (a == "--admittance" && more) rs.admittance_scale = fp::RealArg(args[++i]);
+    else if (a == "--split" && more) rs.model.axial_split = static_cast<int>(fp::IntegerArg(args[++i]));
+    else if (a == "--dt" && more) rs.model.timestep = fp::RealArg(args[++i]) / 1e3;
     else if (a == "--stabilised") rs.stabilised = true;
     else if (a == "--each") each = true;
     else if (a == "--mix") mix = true;  // task 200
     else if (a == "--shapers-of" && more) {  // task 200: 8 or 9, every bay on that bay's shapers' table
-      shapers_of = static_cast<int>(IntegerArg(args[++i]));
+      shapers_of = static_cast<int>(fp::IntegerArg(args[++i]));
       if (shapers_of != 8 && shapers_of != 9) {
         std::fprintf(stderr, "placement_sweep: --shapers-of 8 or 9\n");
         return 2;
       }
     }
     else if (a == "--no-latch") rs.latch = false;
-    else if (a == "--hold-pull" && more) rs.hold_pull = RealArg(args[++i]);
-    else if (a == "--hold-moment" && more) rs.hold_moment = RealArg(args[++i]);
-    else if (a == "--chamfer" && more) rs.latch_design.chamfer = RealArg(args[++i]) * 0.017453292519943295;
-    else if (a == "--tip" && more) rs.latch_design.tip_d = RealArg(args[++i]) / 1e3;
-    else if (a == "--preload" && more) rs.latch_design.preload = RealArg(args[++i]);
-    else if (a == "--projection" && more) rs.latch_design.projection = RealArg(args[++i]) / 1e3;
+    else if (a == "--hold-pull" && more) rs.hold_pull = fp::RealArg(args[++i]);
+    else if (a == "--hold-moment" && more) rs.hold_moment = fp::RealArg(args[++i]);
+    else if (a == "--chamfer" && more) rs.latch_design.chamfer = fp::RealArg(args[++i]) * 0.017453292519943295;
+    else if (a == "--tip" && more) rs.latch_design.tip_d = fp::RealArg(args[++i]) / 1e3;
+    else if (a == "--preload" && more) rs.latch_design.preload = fp::RealArg(args[++i]);
+    else if (a == "--projection" && more) rs.latch_design.projection = fp::RealArg(args[++i]) / 1e3;
     else if (a == "--trace") rs.trace = true;
     // Task 219: the sensors (RunSettings::sensor); --camera first, then the others change it.
     else if (a == "--camera") rs.sensor = fp::CameraSensor();
-    else if (a == "--frame-hz" && more) rs.sensor.frame_period = 1.0 / RealArg(args[++i]);
-    else if (a == "--latency" && more) rs.sensor.latency = RealArg(args[++i]) / 1e3;  // ms
-    else if (a == "--neck-sigma" && more) rs.sensor.neck_sigma = RealArg(args[++i]) / 1e3;  // mm
-    else if (a == "--angle-sigma" && more) rs.sensor.angle_sigma_deg = RealArg(args[++i]);  // deg
-    else if (a == "--saddle-sigma" && more) rs.sensor.saddle_sigma = RealArg(args[++i]) / 1e3;  // mm
-    else if (a == "--pin-sigma" && more) rs.sensor.pin_sigma = RealArg(args[++i]) / 1e3;  // mm
-    else if (a == "--p1-capture" && more) rs.sensor.coarse_capture = RealArg(args[++i]);  // s; 0: five frames
-    else if (a == "--coarse-sigma" && more) rs.sensor.coarse_sigma = RealArg(args[++i]) / 1e3;  // mm
-    else if (a == "--coarse-angle" && more) rs.sensor.coarse_angle_deg = RealArg(args[++i]);  // deg
-    else if (a == "--standoff" && more) rs.standoff = RealArg(args[++i]) / 1e3;
-    else if (a == "--settle-window" && more) rs.settle_window = RealArg(args[++i]);
-    else if (a == "--slide-accel" && more) rs.slide_accel = RealArg(args[++i]);
-    else if (a == "--slide-decel" && more) rs.slide_decel = RealArg(args[++i]);
-    else if (a == "--slide-period" && more) rs.slide_period = RealArg(args[++i]);
+    else if (a == "--frame-hz" && more) rs.sensor.frame_period = 1.0 / fp::RealArg(args[++i]);
+    else if (a == "--latency" && more) rs.sensor.latency = fp::RealArg(args[++i]) / 1e3;  // ms
+    else if (a == "--neck-sigma" && more) rs.sensor.neck_sigma = fp::RealArg(args[++i]) / 1e3;  // mm
+    else if (a == "--angle-sigma" && more) rs.sensor.angle_sigma_deg = fp::RealArg(args[++i]);  // deg
+    else if (a == "--saddle-sigma" && more) rs.sensor.saddle_sigma = fp::RealArg(args[++i]) / 1e3;  // mm
+    else if (a == "--pin-sigma" && more) rs.sensor.pin_sigma = fp::RealArg(args[++i]) / 1e3;  // mm
+    else if (a == "--p1-capture" && more) rs.sensor.coarse_capture = fp::RealArg(args[++i]);  // s; 0: five frames
+    else if (a == "--coarse-sigma" && more) rs.sensor.coarse_sigma = fp::RealArg(args[++i]) / 1e3;  // mm
+    else if (a == "--coarse-angle" && more) rs.sensor.coarse_angle_deg = fp::RealArg(args[++i]);  // deg
+    else if (a == "--standoff" && more) rs.standoff = fp::RealArg(args[++i]) / 1e3;
+    else if (a == "--settle-window" && more) rs.settle_window = fp::RealArg(args[++i]);
+    else if (a == "--slide-accel" && more) rs.slide_accel = fp::RealArg(args[++i]);
+    else if (a == "--slide-decel" && more) rs.slide_decel = fp::RealArg(args[++i]);
+    else if (a == "--slide-period" && more) rs.slide_period = fp::RealArg(args[++i]);
     else if (a == "--frames" && more) rs.frames = args[++i];
     else if (a == "--poses" && more) rs.poses = args[++i];
-    else if (a == "--surge-gain" && more) rs.surge_gain = RealArg(args[++i]);
-    else if (a == "--surge-hp" && more) rs.surge_hp = RealArg(args[++i]);
-    else if (a == "--surge-lp" && more) rs.surge_lp = RealArg(args[++i]);
+    else if (a == "--surge-gain" && more) rs.surge_gain = fp::RealArg(args[++i]);
+    else if (a == "--surge-hp" && more) rs.surge_hp = fp::RealArg(args[++i]);
+    else if (a == "--surge-lp" && more) rs.surge_lp = fp::RealArg(args[++i]);
     else if (a == "--window-average") rs.window_average = true;
     else if (a == "--no-window-average") rs.window_average = false;
     else if (a == "--grouped") rs.grouped_moves = true;
-    else if (a == "--settle-window-z" && more) rs.settle_window_z = RealArg(args[++i]);
-    else if (a == "--seat-hold" && more) rs.seat_hold = RealArg(args[++i]);
-    else if (a == "--seat-gap" && more) rs.seat_gap = RealArg(args[++i]) / 1e3;
-    else if (a == "--seat-gap-max" && more) rs.seat_gap_max = RealArg(args[++i]) / 1e3;
-    else if (a == "--seat-band" && more) rs.seat_band = RealArg(args[++i]) / 1e3;
-    else if (a == "--gap-gain" && more) rs.gap_gain = RealArg(args[++i]);
-    else if (a == "--tyre-k" && more) {  // task 146: kN/m per wheel; zeta and shapers follow (128)
-      rs.model.tyre_stiffness = RealArg(args[++i]) * 1e3;
-      rs.model.tyre_zeta = fp::TyreZetaFor(rs.model.tyre_stiffness);
-    }
-    else if (a == "--bay" && more) {  // task 181: 9 (hold_3/hold_7, the default) or 8 (hold_2/hold_6)
-      const long modules = IntegerArg(args[++i]);
-      if (modules != 8 && modules != 9) {
-        std::fprintf(stderr, "placement_sweep: --bay 8 or 9\n");
-        return 2;
-      }
-      rs.model.bay = modules == 8 ? fp::EightModuleBay() : fp::NineModuleBay();
-    }
-    else if (a == "--tyre-zeta" && more) rs.model.tyre_zeta = RealArg(args[++i]);
-    else if (a == "--pile-top" && more) rs.model.pile_top = RealArg(args[++i]);
-    else if (a == "--entry-sway" && more) rs.entry_sway = RealArg(args[++i]) / 1e3;
+    else if (a == "--settle-window-z" && more) rs.settle_window_z = fp::RealArg(args[++i]);
+    else if (a == "--seat-hold" && more) rs.seat_hold = fp::RealArg(args[++i]);
+    else if (a == "--seat-gap" && more) rs.seat_gap = fp::RealArg(args[++i]) / 1e3;
+    else if (a == "--seat-gap-max" && more) rs.seat_gap_max = fp::RealArg(args[++i]) / 1e3;
+    else if (a == "--seat-band" && more) rs.seat_band = fp::RealArg(args[++i]) / 1e3;
+    else if (a == "--gap-gain" && more) rs.gap_gain = fp::RealArg(args[++i]);
+    else if (a == "--entry-sway" && more) rs.entry_sway = fp::RealArg(args[++i]) / 1e3;
     else if (a == "--entry-replayed") rs.drive_entry = false;  // task 215: the old replayed entry
     else if (a == "--entry-no-settle") rs.entry_settle = false;  // task 215: hand over as the motion ends
     else {
@@ -979,6 +955,10 @@ int main(int argc, char** argv) {
     }
   }
   g_bay = rs.model.bay;
+  if (const fp::ModelSettings& g = rs.model; g.grade != 0 || g.cross != 0 || g.crest_deg != 0 || g.pile_top != 1.47)
+    std::printf("site (task 254): pile top %.2f m, grade %+.1f %% (+: the placed bay uphill), cross %+.1f %% (the aisle "
+                "up), crest %+.2f deg, tyres %.0f kN/m\n",
+                g.pile_top, 100 * g.grade, 100 * g.cross, g.crest_deg, g.tyre_stiffness / 1e3);
   if (!first_bay && mode != "--r1" && mode != "--modes") rs.site = FirstBay(rs, seed);
   if (site_place > -1e8) {  // task 224: as if the release had sensed this place among the tables
     const double* f = fp::kUnladenPitchHz;
@@ -995,6 +975,6 @@ int main(int argc, char** argv) {
   if (mode == "--modes") return Modes(rs.model.bay);
   if (mode == "--baseline") return Baseline(rs, draw < 0 ? fp::Draw{} : fp::SampleDraw(seed, draw));
   if (mode == "--sweep" && n > 0) return Sweep(n, seed, rs, threads, each);
-  std::fprintf(stderr, "placement_sweep: --r1 | --modes | --baseline | --sweep N [options]\n");
+  std::fputs(fp::SweepUsage(), stderr);
   return 2;
 }

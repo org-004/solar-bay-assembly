@@ -70,6 +70,7 @@
 #include <string>
 
 #include "field_placement/bay_figures.h"
+#include "field_placement/placement_math.h"
 #include "field_placement/rover_machine.h"
 
 namespace cell::field_placement {
@@ -170,7 +171,31 @@ struct ModelSettings {
   double mast_lateral_k = kMastLateralK;
   double mast_lateral_zeta = kMastLateralZeta;
   double clamp_solref = 0.002;
+  // Task 254: the ground's slope (field.md "Slopes and undulation", the
+  // design case: grade up to 15 % along the row, cross up to 5 %). The scene
+  // stands on the ground: Z is the ground's normal, and gravity is tilted
+  // (GroundGravity). grade: rise per metre toward the placed bay (-Y; > 0 the
+  // placed bay uphill, the new bay pulled away from the joint); cross: rise
+  // per metre toward the aisle at +X (the field rule, 169 R5: the rover
+  // enters from the uphill aisle). The piles stand plumb: a pile top's
+  // height counts along gravity, so its seat stands pile_top x cos(tilt)
+  // over the ground, and C16's piles lean with gravity (entry_drive.cc).
+  // crest_deg: the ground's change of grade at pile A, the pile behind the
+  // joint (169: crests 0.30-1.42 deg, dips 3 deg; > 0 a crest, < 0 a dip):
+  // the placed bay's segment falls away behind pile A by that angle, so its
+  // plain end stands (its length - 0.5 m) x tan(crest_deg) lower.
+  double grade = 0, cross = 0, crest_deg = 0;
 };
+
+// Task 254: gravity (m/s^2) in the ground's frame (ModelSettings::grade,
+// cross); {0, 0, -9.81} on flat ground.
+Vec3 GroundGravity(const ModelSettings& settings);
+// Task 254: the drive's force that holds the rover still on the grade (N,
+// + toward +Y): the whole rover and the bay's weight along the row, reversed. The drive holds it beyond
+// its kDriveForce (a rover that climbs the design case's 15 % needs about
+// 3.2 kN of it), so a0's force range is centred on it; the scorer counts the
+// drive's force net of it.
+double DriveGradeForce(const ModelSettings& settings);
 
 // Task 215 (ours): the steered wheels' hold on the path across and in yaw,
 // as servos 100 times stiffer than the drive's (a0) so that the tyres' side
