@@ -19,6 +19,8 @@ for n in v15_legs v15_legs_m8; do
   echo "$D/floor_${n}_v1_placed_c16.md python3 -I $D/placed.py floor $P --chain V1 $X"
   echo "$D/floor_${n}_v0_placed_c16.md python3 -I $D/placed.py floor $P --chain V0 $X"
   echo "$D/floor_${n}_v1_split_a_c16.md python3 -I $D/placed.py floor $P --chain V1 --split-a $X"
+  echo "$D/floor_${n}_v1_placed_c16_ccap.md python3 -I $D/placed.py floor $P --chain V1 $X --c-cap 0.4"
+  echo "$D/floor_${n}_v0_placed_c16_ccap.md python3 -I $D/placed.py floor $P --chain V0 $X --c-cap 0.4"
   echo "$D/floor_${n}_v0_plan_split_c16.md python3 -I $D/placed.py floor $P --chain V0 --plan-split $X"
 done
 }

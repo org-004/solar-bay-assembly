@@ -37,6 +37,11 @@ R3C0 = [
     ("V0, three pin arms, 251's C16 pairs apart (257's base)", F("v0_c16")),
     ("V1 + pin_arm_d placed, C16 pairs apart", F("v1_placed_c16")),
 ]
+CCAP = [
+    ("V0, three pin arms, 251's C16 pairs apart (257's base)", F("v0_c16")),
+    ("V0 + pin_arm_d placed, C16, pin_arm_c's track at most 0.4", F("v0_placed_c16_ccap")),
+    ("V1 + pin_arm_d placed, C16, pin_arm_c's track at most 0.4", F("v1_placed_c16_ccap")),
+]
 SPLIT = [
     ("V0 at the plan's split (every step on v44's arm)", F("v0_plan_split")),
     ("V1 alone split between pin_arm_a and pin_arm_d", F("v1_split_a")),
@@ -77,6 +82,8 @@ def main():
                               "50 mm apart in time), against V0 with three arms so re-solved"),
             (R3C, "R3, C16, against V0 with the placed arm", "R3 under C16: V1's own gain once "
                                                              "the arm is placed"),
+            (CCAP, "R3, C16, pin_arm_c capped", "R3 under C16 with pin_arm_c kept off pin_arm_d's "
+                                                "waiting place (track at most 0.4)"),
             (SPLIT, "R3 split", "R3: V1 alone split between pin_arm_a and the placed arm"),
             (SPLITC, "R3 split, C16", "R3: the same split under C16")):
         if not have(rows):

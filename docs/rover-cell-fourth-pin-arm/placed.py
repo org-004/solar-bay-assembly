@@ -18,6 +18,8 @@ are summary rows and are listed apart.
 gives it (v44's work rows), except that at pin_arm_a's modules lp h1 and lp h3 may also go to
 pin_arm_d where it reaches them, so that the two can run at once. pin_arm_b and pin_arm_c keep
 their own rows. --plan-split: the same with nothing on pin_arm_d (the base it is measured from).
+--c-cap Y: pin_arm_c's poses only at track <= Y (a sensitivity: pin_arm_d waits at 1.0, and the
+checker found pin_arm_c's base 0.051 m into pin_arm_d's at module 8's h1, h3, track 1.1-1.25).
 """
 import json
 import math
@@ -92,6 +94,11 @@ def plan_owner(layout):
 def floor(argv):
     plan_p, lay_p, cand_p, reach_p = argv[:4]
     rest = argv[4:]
+    cap = None
+    if "--c-cap" in rest:  # pin_arm_c's track at most this (out of pin_arm_d's waiting place)
+        i = rest.index("--c-cap")
+        cap = float(rest[i + 1])
+        rest = rest[:i] + rest[i + 2:]
     split_a = "--split-a" in rest or "--plan-split" in rest
     plan_split = "--plan-split" in rest
     rest = [x for x in rest if x not in ("--split-a", "--plan-split")]
@@ -115,6 +122,15 @@ def floor(argv):
                         if (s, h, kind) in poses and (m, h, kind) in mine_d:
                             qa, qr = poses[(s, h, kind)]
                             self.at[(D, m, h, kind)] = (qa, qr, "placed", 0)
+            # Every arm only where the candidate's track lets it stand (pin_arm_c's is cut to
+            # -2.75..1.60 there: 247's probe posed it at module 8's h1, h2 from 2.15 and 1.85).
+            lim = {a["name"]: (a["track"]["lo"], a["track"]["hi"]) for a in cand["arms"]}
+            if cap is not None:
+                lim["pin_arm_c"] = (lim["pin_arm_c"][0], cap)
+            for k in [k for k, v in self.at.items()
+                      if not lim[k[0]][0] - 1e-9 <= v[0][6] <= lim[k[0]][1] + 1e-9
+                      or not lim[k[0]][0] - 1e-9 <= v[1][6] <= lim[k[0]][1] + 1e-9]:
+                del self.at[k]
             self.arms[D] = pf.Arm(darm, plan["figures"])
             self.wait[D] = [math.radians(x) for x in darm["wait_joints_deg"]] + [darm["wait_track"]]
             if split_a:
@@ -129,8 +145,10 @@ def floor(argv):
                         del self.at[k]
 
     pr.Model = Placed
-    note = (" pin_arm_d placed as %s (its own poses from %s, wait pose and track)%s."
+    note = (" pin_arm_d placed as %s (its own poses from %s, wait pose and track; every arm's "
+            "poses within its track there%s)%s."
             % (cand["name"], os.path.basename(reach_p),
+               "; pin_arm_c's track at most %.2f" % cap if cap is not None else "",
                ("; the plan's split: every step on the arm v44's rows give it, none on pin_arm_d"
                 if plan_split else "; V1 alone split between pin_arm_a and pin_arm_d: every step on "
                 "the plan's arm, lp h1 and h3 of pin_arm_a's modules also on pin_arm_d")
@@ -143,8 +161,9 @@ def floor(argv):
         return real_print(*a, **k)
 
     pc.print = tagged
-    return pc.main(["pin_chain.py", plan_p, lay_p] + rest + ["--reach", "checker", "--arms", "4",
-                                                            "--poses", reach_p])
+    # The other three arms keep 247's reach_poses.json (pin_reach.py's default --poses);
+    # pin_arm_d's come from reach_p above.
+    return pc.main(["pin_chain.py", plan_p, lay_p] + rest + ["--reach", "checker", "--arms", "4"])
 
 
 def main(argv):
