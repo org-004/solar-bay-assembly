@@ -632,6 +632,27 @@ TEST(Ordered, ASetBeforeItsRailsBoltsIsFoundUnderTakeAhead) {
   EXPECT_FALSE(AnyFault(r, {"(take module", "strap bolt is driven"})) << Faults(r);
 }
 
+// order.module_set_after (task 262; RailStepBefore, layout/layout_plan_stages.h):
+// absent, a gate waits for the rails' strap bolts; "rail_sets", for their sets.
+// The chosen v43's plan (rover_cell_v15, "rail_sets") sets modules before
+// their rails' bolts are driven: it passes the order check as it is, and read
+// with the field at "rail_bolts" the verifier names a set before a strap bolt.
+// Removing RailStepBefore from the verifier fails this test.
+TEST(SetsAfterRails, TheChosenPlanPassesOnlyUnderRailSets) {
+  const OrderedPlan o = NamedPlan("rover_cell_v15");
+  ASSERT_TRUE(o.error.empty()) << o.error;
+  ASSERT_EQ(RailStepBefore(o.layout), "rail_set");
+  VerifyReport r =
+      VerifyPlanWithReport(o.layout, ModelPaths::FromEnvironment(), o.plan, o.sha256, o.report, Quick(false));
+  EXPECT_FALSE(AnyFault(r, {"(set module", "before rail"})) << Faults(r);
+  Layout l = o.layout;
+  l.order.module_set_after = "rail_bolts";
+  EXPECT_EQ(RailStepBefore(l), "strap_bolt");
+  r = VerifyPlanWithReport(l, ModelPaths::FromEnvironment(), o.plan, o.sha256, o.report, Quick(false));
+  EXPECT_TRUE(AnyFault(r, {"(set module", "strap bolt is driven"})) << Faults(r);
+  EXPECT_FALSE(AnyFault(r, {"(set module", "is set"})) << Faults(r);
+}
+
 // rover_cell_v8_ta (run 192), modules_start "take_ahead": as the
 // planner scheduled it, in every bay each module set starts its motion after
 // the strap bolts of its two rails, at least one take a stage starts before

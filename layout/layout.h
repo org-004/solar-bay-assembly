@@ -160,6 +160,13 @@ struct WorkOrder {
   // rails, the arm holding the module where the take's retreat left it.
   // The rule in one place: layout/layout_plan_stages.h, RailsBoltedBefore.
   std::string modules_start = "after_all_bolts";
+  // What of a module's two rails the step that modules_start gates waits
+  // for (task 262): "rail_bolts" (absent: their strap bolts, as above) or
+  // "rail_sets" (only their sets: the module goes onto rails not yet
+  // strapped, which tasks 260 and 261 found holds in physics, bay/sources.md,
+  // "Holding the tube"; the bolts still come before the stage's transfer and
+  // the release). The rule in one place: RailStepBefore.
+  std::string module_set_after = "rail_bolts";
   // When an arm with holes changes to its pin tool and takes its magazine:
   // "just_in_time" (for its first hole, once that hole's module is set) or
   // "early" (as soon as its work before is done; it then waits for the

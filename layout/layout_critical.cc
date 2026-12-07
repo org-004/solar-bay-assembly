@@ -224,9 +224,10 @@ class Walker {
       }
     } else if (!RailsBoltedBefore(layout_, *st).empty()) {
       // modules_start (layout/layout_plan_stages.h): a take, or with
-      // "take_ahead" a set, after the bolts of its module's two rails.
+      // "take_ahead" a set, after the bolts (or the sets, RailStepBefore) of
+      // its module's two rails.
       for (int rail : RailsBoltedBefore(layout_, *st)) {
-        const int k = find("strap_bolt", rail);
+        const int k = find(RailStepBefore(layout_), rail);
         if (k >= 0) needs.emplace_back(base + k, false);
       }
     } else if (st->kind == "module_take" && FirstTakeAfterAllBolts(layout_)) {

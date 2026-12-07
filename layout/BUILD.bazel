@@ -426,7 +426,7 @@ LAYOUT_CHECK_TEST = dict(
     timeout = "eternal",
     srcs = ["layout_check_test.cc"],
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES + [
-        ":check_report_rover_cell_v14",
+        ":check_report_rover_cell_v15",
     ],
     env = LAYOUT_ENV | CHECK_REPORT_ENV,
     deps = [
@@ -950,7 +950,7 @@ PLAN_REPLAY_TEST = dict(
     # rules below (one_posture_per_module: minutes each). Run 246: on a push
     # its cases read the chosen layout's only; the weekly twins take every
     # report.
-    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + report_files(["rover_cell_v14"]),
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + report_files(["rover_cell_v15"]),
     env = LAYOUT_ENV | {
         "CHECK_REPORT_DIR": "layout/check_reports",
         "PLAN_DIR": "rover_cell/plans",
@@ -1131,11 +1131,11 @@ exports_files(
 # on every push and over the whole plan (348.5 s) in the weekly
 # plan_replay_committed_weekly_test.
 # Run 225: it reads the chosen layout's report alone, so it takes that one
-# and starts once it is made (the chosen layout is v42's rover_cell_v14).
+# and starts once it is made (the chosen layout is v43's rover_cell_v15).
 PLAN_REPLAY_COMMITTED_TEST = dict(
     size = "large",
     srcs = ["plan_replay_committed_test.cc"],
-    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + report_files(["rover_cell_v14"]),
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + report_files(["rover_cell_v15"]),
     env = LAYOUT_ENV | CHECK_REPORT_ENV | {"PLAN_DIR": "rover_cell/plans"},
     deps = [
         ":layout",

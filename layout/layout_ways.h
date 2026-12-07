@@ -54,7 +54,17 @@ Built UnionOfBuilt(const std::vector<Built>& states);
 // (modules_start "after_their_rails"; with "take_ahead" the set), and, as an
 // arm bolts in its order and each bolt waits for its rail's set, the set of
 // every rail that arm bolts up to them. Places in `steps`.
-std::map<std::string, size_t> BesideModuleLatest(const std::vector<BayStep>& steps, int m);
+// `gate` is the kind the set (or take) waits for (RailStepBefore,
+// layout/layout_plan_stages.h): "strap_bolt", or "rail_set" (task 262).
+std::map<std::string, size_t> BesideModuleLatest(const std::vector<BayStep>& steps, int m,
+                                                 const std::string& gate = "strap_bolt");
+// The modules arm `arm` plans its moves of step `si` (of `steps`) beside:
+// in ModuleOrder, those before the first whose BesideModuleLatest of the
+// layout's gate names this arm at si or later; with module_set_after
+// "rail_sets" (task 262) none of a stage after si's, since an arm no set
+// waits for would otherwise take every module.
+std::vector<int> ModulesBeside(const Layout& layout, const std::vector<BayStep>& steps,
+                               const std::string& arm, size_t si);
 
 // ------------------------------------------------------------- the rules
 
