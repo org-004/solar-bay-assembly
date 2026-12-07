@@ -140,20 +140,14 @@ class Window {
     double work = 0, moves = 0;
   };
   double Visit(const std::string& kind) const {
-    const Kind& k = p_.kinds.at(kind);
-    return LegS(k.approach_m, p_.leg_speed, p_.leg_accel) +
-           LegS(k.retreat_m, p_.retreat_speed, p_.retreat_accel) + p_.settle_s;
+    return ApproachS(p_, kind) + RetreatS(p_, kind) + p_.settle_s;
   }
   bool HasVisit(const std::string& kind) const { return kind != "pin" && kind != "swage"; }
   double Pre(const std::string& kind) const {
-    return HasVisit(kind) ? p_.settle_s + LegS(p_.kinds.at(kind).approach_m, p_.leg_speed,
-                                               p_.leg_accel)
-                          : 0.0;
+    return HasVisit(kind) ? p_.settle_s + ApproachS(p_, kind) : 0.0;
   }
   double Post(const std::string& kind) const {
-    return HasVisit(kind)
-               ? LegS(p_.kinds.at(kind).retreat_m, p_.retreat_speed, p_.retreat_accel)
-               : 0.0;
+    return HasVisit(kind) ? RetreatS(p_, kind) : 0.0;
   }
   double Full(const std::string& kind) const {
     return p_.kinds.at(kind).process_s + (HasVisit(kind) ? Visit(kind) : 0.0);
@@ -409,6 +403,31 @@ double LegS(double length_m, double speed, double accel) {
   return std::max(1.5 * length_m / speed, std::sqrt(6.0 * length_m / accel));
 }
 
+double LegToppS(double length_m, double speed, double accel) {
+  if (length_m <= 0) return 0;
+  if (std::sqrt(length_m * accel) <= speed) return 2.0 * std::sqrt(length_m / accel);
+  return length_m / speed + speed / accel;
+}
+
+namespace {
+bool LegTopp(const Params& p, const std::string& kind) {
+  const auto it = p.leg_time_optimal.find(p.kinds.at(kind).station);
+  return it != p.leg_time_optimal.end() && it->second;
+}
+}  // namespace
+
+double ApproachS(const Params& p, const std::string& kind) {
+  const double l = p.kinds.at(kind).approach_m;
+  return LegTopp(p, kind) ? LegToppS(l, p.leg_speed, p.leg_accel)
+                          : LegS(l, p.leg_speed, p.leg_accel);
+}
+
+double RetreatS(const Params& p, const std::string& kind) {
+  const double l = p.kinds.at(kind).retreat_m;
+  return LegTopp(p, kind) ? LegToppS(l, p.retreat_speed, p.retreat_accel)
+                          : LegS(l, p.retreat_speed, p.retreat_accel);
+}
+
 double MoveS(double distance_m, const Motion& m) {
   if (!m.set || distance_m <= 0) return 0.0;
   auto g = [](double t, double rise) {
@@ -460,6 +479,9 @@ Params ParseParams(const std::string& json_text) {
   for (const auto& [name, s] : j.at("stations").items()) {
     const std::string w = "stations." + name;
     p.stations[name] = Count(s, "count", w);
+    if (s.contains("leg_time_optimal")) {
+      p.leg_time_optimal[name] = NonNegative(s, "leg_time_optimal", w) > 0;
+    }
     if (s.contains("motion")) {
       const json& mj = s.at("motion");
       Motion m;
@@ -571,9 +593,7 @@ Result Compute(const Params& p) {
   Result res;
   const int holes = p.modules * p.pins_per_module;
   auto visit_s = [&](const std::string& kind) {
-    const Kind& k = p.kinds.at(kind);
-    return LegS(k.approach_m, p.leg_speed, p.leg_accel) +
-           LegS(k.retreat_m, p.retreat_speed, p.retreat_accel) + p.settle_s;
+    return ApproachS(p, kind) + RetreatS(p, kind) + p.settle_s;
   };
   // Parts and visits a bay, per kind. pins_take: magazines over the run of
   // bays, rounded up, shared out per bay.

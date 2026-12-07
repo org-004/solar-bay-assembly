@@ -26,7 +26,7 @@ The chosen version is v44, "v43 with its legs timed by TOPP".
 | mix | s_per_module_m9 | 41.51 | s per module | lower | planned | cycle_s at 9 / 9, rover_cell_v15_legs |
 | mix | s_per_module_m8 | 42.74 | s per module | lower | planned | cycle_s at 8 / 8, rover_cell_v15_legs_m8's committed plan |
 | mix | s_per_module_worse | 42.74 | s per module | lower | planned | the larger of the two types' seconds a module: 8 modules |
-| mix | s_per_module_bound | 19.64 | s per module | lower | counted | (bound at 8 + bound at 9) / 17, each cycle_bound's bound_s of rover_cell/bound/<layout>.json: 162.28 and 171.66 s |
+| mix | s_per_module_bound | 19.25 | s per module | lower | counted | (bound at 8 + bound at 9) / 17, each cycle_bound's bound_s of rover_cell/bound/<layout>.json: 159.16 and 168.07 s |
 | mix | changeover_s_9to8 | -4.26 | s | lower | planned | the interval (tube_in to the next tube_in) of the first bay of 8 after one of 9 less the mean interval of the bays of 8 after one of 8 in rover_cell_v15_legs_mix (bays 9,9,9,8,8,8,9): 335.99 - 340.26 s |
 | mix | changeover_s_8to9 | -1.50 | s | lower | planned | the interval (tube_in to the next tube_in) of the first bay of 9 after one of 8 less the mean interval of the bays of 9 after one of 9 in rover_cell_v15_legs_mix (bays 9,9,9,8,8,8,9): 368.25 - 369.75 s |
 | mix | s_per_module_six | 41.90 | s per module | lower | planned | three bays of 9 then three of 8 in one run, bay 0's tube_in to bay 5's bay_out end over 51 modules in rover_cell_v15_legs_mix (bays 9,9,9,8,8,8,9): 2137.15 s |
@@ -99,7 +99,7 @@ A filled circle is a cycle time that is planned, a square one that is measured, 
 | mix | s_per_module_m9 | 41.51 | s per module | lower | planned | cycle_s at 9 / 9, rover_cell_v15_legs |
 | mix | s_per_module_m8 | 42.74 | s per module | lower | planned | cycle_s at 8 / 8, rover_cell_v15_legs_m8's committed plan |
 | mix | s_per_module_worse | 42.74 | s per module | lower | planned | the larger of the two types' seconds a module: 8 modules |
-| mix | s_per_module_bound | 19.64 | s per module | lower | counted | (bound at 8 + bound at 9) / 17, each cycle_bound's bound_s of rover_cell/bound/<layout>.json: 162.28 and 171.66 s |
+| mix | s_per_module_bound | 19.25 | s per module | lower | counted | (bound at 8 + bound at 9) / 17, each cycle_bound's bound_s of rover_cell/bound/<layout>.json: 159.16 and 168.07 s |
 | mix | changeover_s_9to8 | -4.26 | s | lower | planned | the interval (tube_in to the next tube_in) of the first bay of 8 after one of 9 less the mean interval of the bays of 8 after one of 8 in rover_cell_v15_legs_mix (bays 9,9,9,8,8,8,9): 335.99 - 340.26 s |
 | mix | changeover_s_8to9 | -1.50 | s | lower | planned | the interval (tube_in to the next tube_in) of the first bay of 9 after one of 8 less the mean interval of the bays of 9 after one of 9 in rover_cell_v15_legs_mix (bays 9,9,9,8,8,8,9): 368.25 - 369.75 s |
 | mix | s_per_module_six | 41.90 | s per module | lower | planned | three bays of 9 then three of 8 in one run, bay 0's tube_in to bay 5's bay_out end over 51 modules in rover_cell_v15_legs_mix (bays 9,9,9,8,8,8,9): 2137.15 s |

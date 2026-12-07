@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Reads a layout (and its committed plan) for the staged and move terms of
 rover_cell/bound/bound.md and prints them as the parameter file's blocks
-"staging" and stations.<group>.motion, every value with its basis.
+"staging" and stations.<group>.motion, every value with its basis, and
+stations.<group>.leg_time_optimal for a group with an arm that sets it.
 Standard library only.
 
   python3 -I rover_cell/bound/layout_terms.py rover_cell/bound/rover_cell_v1.json \
@@ -280,15 +281,32 @@ def main(argv):
                             if sb > 0 else "layout_terms.py: the group takes nothing"},
         }
 
+    # leg_time_optimal (task 268): a group with one arm that sets it has its
+    # legs floored bang-bang within the legs' caps (bound.h LegToppS, task 273).
+    topp = {}
+    for g, arms in groups.items():
+        on = [(a["name"], a["leg_time_optimal"]) for a in arms if a.get("leg_time_optimal", 0) > 0]
+        if on:
+            topp[g] = {"value": max(v for _, v in on),
+                       "basis": "layout: leg_time_optimal of " + ", ".join(
+                           "arms[%s] %s" % (n, v) for n, v in on) + "; its legs may be timed by "
+                       "TOPP within approach_legs and retreat_legs, floored bang-bang (task 273)"}
+
     out = {"staging": {"transfer_s": {"value": round(min(transfers), 6),
                                       "basis": "plan: the least of the %d transfer events (%s)" %
                                       (len(transfers), lname)},
                        "stages": stages},
            "motion": motion}
+    if topp:
+        out["leg_time_optimal"] = topp
     if len(argv) > 4 and argv[4] == "--write":
         params["staging"] = out["staging"]
         for g, m in motion.items():
             params["stations"][g]["motion"] = m
+        for g in groups:
+            params["stations"][g].pop("leg_time_optimal", None)
+            if g in topp:
+                params["stations"][g]["leg_time_optimal"] = topp[g]
         with open(params_path, "w") as f:
             json.dump(params, f, indent=2)
             f.write("\n")

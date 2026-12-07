@@ -24,7 +24,7 @@ Seconds a module over the owner's mix: three bays back to back of 8 modules and 
 
 | Version | Seconds a module, mix | Bay of 8 modules | Bay of 9 modules | Worse type | Lower bound, mix |
 |---|---|---|---|---|---|
-| v44 | **42.08 s** (planned) | 42.74 s | 41.51 s | 8 modules, 42.74 s | 19.64 s |
+| v44 | **42.08 s** (planned) | 42.74 s | 41.51 s | 8 modules, 42.74 s | 19.25 s |
 
 ![v44  2026-12-07  v43 with its legs timed by TOPP; cycle 373.55 s per bay (planned), 6 arms](docs/evolution/v44.gif)
 
