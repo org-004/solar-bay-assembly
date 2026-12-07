@@ -124,7 +124,8 @@ jobs:
 
       # A pull request against its base, a push against the commit it
       # replaced; every unit on the schedule, by hand, or when there is no
-      # such commit.
+      # such commit. One clang-tidy per core: this runner does nothing else,
+      # and tidy.py's default of 3 is for the engineers' 6.5 GB slots.
       - name: clang-tidy
         env:
           EVENT: ${{ github.event_name }}
@@ -132,10 +133,10 @@ jobs:
           BEFORE: ${{ github.event.before }}
         run: |
           case "$EVENT" in
-            pull_request) exec python3 -B tools/tidy.py --base "origin/$BASE_REF" ;;
+            pull_request) exec python3 -B tools/tidy.py --jobs "$(nproc)" --base "origin/$BASE_REF" ;;
             push)
               if [ -n "$BEFORE" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
-                exec python3 -B tools/tidy.py --base "$BEFORE"
+                exec python3 -B tools/tidy.py --jobs "$(nproc)" --base "$BEFORE"
               fi ;;
           esac
-          exec python3 -B tools/tidy.py --all
+          exec python3 -B tools/tidy.py --jobs "$(nproc)" --all
