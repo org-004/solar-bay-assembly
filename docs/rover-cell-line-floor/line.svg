@@ -1,0 +1,150 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="1290" font-family="sans-serif" font-size="11">
+<rect width="100%" height="100%" fill="white"/>
+<text x="10" y="18" font-size="14" font-weight="bold">Line F, plan to scale (1 px = 20 mm): two rails and two modules a stop, index two pitches (2.288 m)</text>
+<rect x="500.0" y="122.1" width="302.9" height="121.9" fill="#eeeeee" fill-opacity="1.00" stroke="black"/>
+<text x="797.9" y="129.6" text-anchor="end" font-size="11">platform b</text>
+<rect x="500.0" y="336.0" width="302.9" height="121.9" fill="#eeeeee" fill-opacity="1.00" stroke="black"/>
+<text x="797.9" y="440.4" text-anchor="end" font-size="11">platform a</text>
+<rect x="651.4" y="286.9" width="530.8" height="6.2" fill="#999999" fill-opacity="1.00" stroke="black"/>
+<rect x="786.8" y="255.0" width="260.0" height="70.0" fill="#ffd27f" fill-opacity="0.35" stroke="black" stroke-dasharray="5,4"/>
+<rect x="1023.7" y="284.0" width="15.0" height="12.0" fill="#cc7a00" fill-opacity="1.00" stroke="black"/>
+<rect x="794.9" y="284.0" width="15.0" height="12.0" fill="#cc7a00" fill-opacity="1.00" stroke="black"/>
+<rect x="1171.7" y="278.5" width="5.0" height="23.0" fill="#4a7bd0" fill-opacity="1.00" stroke="black"/>
+<rect x="1114.5" y="278.5" width="5.0" height="23.0" fill="#4a7bd0" fill-opacity="1.00" stroke="black"/>
+<rect x="1057.3" y="278.5" width="5.0" height="23.0" fill="#4a7bd0" fill-opacity="1.00" stroke="black"/>
+<rect x="1000.1" y="278.5" width="5.0" height="23.0" fill="#4a7bd0" fill-opacity="1.00" stroke="black"/>
+<rect x="942.9" y="278.5" width="5.0" height="23.0" fill="#4a7bd0" fill-opacity="1.00" stroke="black"/>
+<rect x="885.7" y="278.5" width="5.0" height="23.0" fill="#4a7bd0" fill-opacity="1.00" stroke="black"/>
+<rect x="828.5" y="278.5" width="5.0" height="23.0" fill="#4a7bd0" fill-opacity="1.00" stroke="black"/>
+<rect x="771.3" y="278.5" width="5.0" height="23.0" fill="#4a7bd0" fill-opacity="1.00" stroke="black"/>
+<rect x="714.1" y="278.5" width="5.0" height="23.0" fill="#4a7bd0" fill-opacity="1.00" stroke="black"/>
+<rect x="656.9" y="278.5" width="5.0" height="23.0" fill="#4a7bd0" fill-opacity="1.00" stroke="black"/>
+<rect x="1117.3" y="230.4" width="56.7" height="119.1" fill="#3a3" fill-opacity="0.18" stroke="black"/>
+<rect x="1060.0" y="230.4" width="56.7" height="119.1" fill="#3a3" fill-opacity="0.18" stroke="black"/>
+<rect x="1002.8" y="230.4" width="56.7" height="119.1" fill="#3a3" fill-opacity="0.18" stroke="black"/>
+<rect x="945.7" y="230.4" width="56.7" height="119.1" fill="#3a3" fill-opacity="0.18" stroke="black"/>
+<rect x="888.5" y="230.4" width="56.7" height="119.1" fill="#3a3" fill-opacity="0.18" stroke="black"/>
+<rect x="831.2" y="230.4" width="56.7" height="119.1" fill="#3a3" fill-opacity="0.18" stroke="black"/>
+<rect x="774.1" y="230.4" width="56.7" height="119.1" fill="#3a3" fill-opacity="0.18" stroke="black"/>
+<rect x="716.9" y="230.4" width="56.7" height="119.1" fill="#3a3" fill-opacity="0.18" stroke="black"/>
+<rect x="659.7" y="230.4" width="56.7" height="119.1" fill="#3a3" fill-opacity="0.18" stroke="black"/>
+<text x="916.8" y="337.5" text-anchor="middle" font-size="11">rover: leader, bay b, last stop (body 5.20 x 1.40, masts orange)</text>
+<rect x="79.4" y="286.9" width="530.8" height="6.2" fill="#999999" fill-opacity="1.00" stroke="black"/>
+<rect x="214.8" y="255.0" width="260.0" height="70.0" fill="#ffd27f" fill-opacity="0.35" stroke="black" stroke-dasharray="5,4"/>
+<rect x="451.7" y="284.0" width="15.0" height="12.0" fill="#cc7a00" fill-opacity="1.00" stroke="black"/>
+<rect x="222.9" y="284.0" width="15.0" height="12.0" fill="#cc7a00" fill-opacity="1.00" stroke="black"/>
+<rect x="599.7" y="278.5" width="5.0" height="23.0" fill="#4a7bd0" fill-opacity="1.00" stroke="black"/>
+<rect x="542.5" y="278.5" width="5.0" height="23.0" fill="#4a7bd0" fill-opacity="1.00" stroke="black"/>
+<rect x="485.3" y="278.5" width="5.0" height="23.0" fill="#4a7bd0" fill-opacity="1.00" stroke="black"/>
+<rect x="428.1" y="278.5" width="5.0" height="23.0" fill="#4a7bd0" fill-opacity="1.00" stroke="black"/>
+<rect x="370.9" y="278.5" width="5.0" height="23.0" fill="#4a7bd0" fill-opacity="1.00" stroke="black"/>
+<rect x="313.7" y="278.5" width="5.0" height="23.0" fill="#4a7bd0" fill-opacity="1.00" stroke="black"/>
+<rect x="256.5" y="278.5" width="5.0" height="23.0" fill="#4a7bd0" fill-opacity="1.00" stroke="black"/>
+<rect x="199.3" y="278.5" width="5.0" height="23.0" fill="#4a7bd0" fill-opacity="1.00" stroke="black"/>
+<rect x="142.1" y="278.5" width="5.0" height="23.0" fill="#4a7bd0" fill-opacity="1.00" stroke="black"/>
+<rect x="84.9" y="278.5" width="5.0" height="23.0" fill="#4a7bd0" fill-opacity="1.00" stroke="black"/>
+<text x="344.8" y="337.5" text-anchor="middle" font-size="11">rover: follower, bay b+1, stop 0 (body 5.20 x 1.40, masts orange)</text>
+<text x="648.9" y="277.5" text-anchor="end" font-size="10">gap 0.824 m (needs 0.462)</text>
+<rect x="527.5" y="239.0" width="92.2" height="102.0" fill="none" fill-opacity="1.00" stroke="#a00" stroke-dasharray="5,4"/>
+<text x="495.0" y="215.0" text-anchor="end" font-size="10">hold-down arch (ours, dashed red) over both rail places</text>
+<rect x="589.7" y="355.0" width="25.0" height="25.0" fill="#7fb3ff" fill-opacity="1.00" stroke="black"/>
+<circle cx="602.2" cy="367.5" r="90.6" fill="none" stroke="#4a7bd0" stroke-dasharray="6,4"/>
+<rect x="587.2" y="405.0" width="30.0" height="45.0" fill="#cfe0ff" fill-opacity="1.00" stroke="black"/>
+<text x="602.2" y="427.5" text-anchor="middle" font-size="9">rails 0</text>
+<rect x="592.2" y="220.0" width="20.0" height="20.0" fill="#ffb3b3" fill-opacity="1.00" stroke="black"/>
+<text x="602.2" y="212.5" text-anchor="middle" font-size="9">nut 0</text>
+<rect x="532.5" y="355.0" width="25.0" height="25.0" fill="#7fb3ff" fill-opacity="1.00" stroke="black"/>
+<circle cx="545.0" cy="367.5" r="90.6" fill="none" stroke="#4a7bd0" stroke-dasharray="6,4"/>
+<rect x="530.0" y="405.0" width="30.0" height="45.0" fill="#cfe0ff" fill-opacity="1.00" stroke="black"/>
+<text x="545.0" y="427.5" text-anchor="middle" font-size="9">rails 1</text>
+<rect x="535.0" y="220.0" width="20.0" height="20.0" fill="#ffb3b3" fill-opacity="1.00" stroke="black"/>
+<text x="545.0" y="212.5" text-anchor="middle" font-size="9">nut 1</text>
+<text x="530.0" y="462.5" text-anchor="start" font-size="10">rail arms (KR 20 class) + magazines; strap nutrunners below (KR 10 class, from +X)</text>
+<rect x="665.5" y="367.5" width="45.0" height="45.0" fill="#9be59b" fill-opacity="1.00" stroke="black"/>
+<circle cx="688.0" cy="390.0" r="135.1" fill="none" stroke="#2a2" stroke-dasharray="6,4"/>
+<text x="688.0" y="390.0" text-anchor="middle" font-size="10">KR 210 0</text>
+<rect x="628.5" y="465.4" width="119.1" height="60.0" fill="#d9f2d9" fill-opacity="1.00" stroke="black"/>
+<text x="688.0" y="497.9" text-anchor="middle" font-size="10">pallet 0 (36 on edge)</text>
+<rect x="657.0" y="336.0" width="62.0" height="26.5" fill="#f2c0f2" fill-opacity="1.00" stroke="black"/>
+<rect x="659.1" y="298.5" width="3.0" height="39.0" fill="#b0b" fill-opacity="1.00" stroke="black"/>
+<circle cx="660.6" cy="300.0" r="1.5" fill="#b0b" stroke="#b0b"/>
+<rect x="713.9" y="298.5" width="3.0" height="39.0" fill="#b0b" fill-opacity="1.00" stroke="black"/>
+<circle cx="715.4" cy="300.0" r="1.5" fill="#b0b" stroke="#b0b"/>
+<rect x="657.0" y="217.5" width="62.0" height="26.5" fill="#f2c0f2" fill-opacity="1.00" stroke="black"/>
+<rect x="659.1" y="242.5" width="3.0" height="39.0" fill="#b0b" fill-opacity="1.00" stroke="black"/>
+<circle cx="660.6" cy="280.0" r="1.5" fill="#b0b" stroke="#b0b"/>
+<rect x="713.9" y="242.5" width="3.0" height="39.0" fill="#b0b" fill-opacity="1.00" stroke="black"/>
+<circle cx="715.4" cy="280.0" r="1.5" fill="#b0b" stroke="#b0b"/>
+<rect x="659.6" y="230.4" width="56.7" height="119.1" fill="none" fill-opacity="1.00" stroke="#080" stroke-dasharray="5,4"/>
+<text x="688.0" y="227.5" text-anchor="middle" font-size="10">module place 0</text>
+<rect x="722.7" y="167.5" width="45.0" height="45.0" fill="#9be59b" fill-opacity="1.00" stroke="black"/>
+<circle cx="745.2" cy="190.0" r="135.1" fill="none" stroke="#2a2" stroke-dasharray="6,4"/>
+<text x="745.2" y="190.0" text-anchor="middle" font-size="10">KR 210 1</text>
+<rect x="685.7" y="54.6" width="119.1" height="60.0" fill="#d9f2d9" fill-opacity="1.00" stroke="black"/>
+<text x="745.2" y="82.1" text-anchor="middle" font-size="10">pallet 1 (36 on edge)</text>
+<rect x="714.2" y="336.0" width="62.0" height="26.5" fill="#f2c0f2" fill-opacity="1.00" stroke="black"/>
+<rect x="716.3" y="298.5" width="3.0" height="39.0" fill="#b0b" fill-opacity="1.00" stroke="black"/>
+<circle cx="717.8" cy="300.0" r="1.5" fill="#b0b" stroke="#b0b"/>
+<rect x="771.1" y="298.5" width="3.0" height="39.0" fill="#b0b" fill-opacity="1.00" stroke="black"/>
+<circle cx="772.6" cy="300.0" r="1.5" fill="#b0b" stroke="#b0b"/>
+<rect x="714.2" y="217.5" width="62.0" height="26.5" fill="#f2c0f2" fill-opacity="1.00" stroke="black"/>
+<rect x="716.3" y="242.5" width="3.0" height="39.0" fill="#b0b" fill-opacity="1.00" stroke="black"/>
+<circle cx="717.8" cy="280.0" r="1.5" fill="#b0b" stroke="#b0b"/>
+<rect x="771.1" y="242.5" width="3.0" height="39.0" fill="#b0b" fill-opacity="1.00" stroke="black"/>
+<circle cx="772.6" cy="280.0" r="1.5" fill="#b0b" stroke="#b0b"/>
+<rect x="716.9" y="230.4" width="56.7" height="119.1" fill="none" fill-opacity="1.00" stroke="#080" stroke-dasharray="5,4"/>
+<text x="745.2" y="357.5" text-anchor="middle" font-size="10">module place 1</text>
+<text x="658.0" y="102.5" text-anchor="start" font-size="10">rivet units (magenta): two 2-head units a module place, one from each platform, heads at X = +/-0.200 m, rows 1.096 m apart</text>
+<line x1="50.0" y1="540.0" x2="50.0" y2="544.0" stroke="black"/>
+<line x1="100.0" y1="540.0" x2="100.0" y2="544.0" stroke="black"/>
+<line x1="150.0" y1="540.0" x2="150.0" y2="544.0" stroke="black"/>
+<line x1="200.0" y1="540.0" x2="200.0" y2="544.0" stroke="black"/>
+<line x1="250.0" y1="540.0" x2="250.0" y2="548.0" stroke="black"/>
+<text x="250.0" y="560.0" text-anchor="middle">-5 m</text>
+<line x1="300.0" y1="540.0" x2="300.0" y2="544.0" stroke="black"/>
+<line x1="350.0" y1="540.0" x2="350.0" y2="544.0" stroke="black"/>
+<line x1="400.0" y1="540.0" x2="400.0" y2="544.0" stroke="black"/>
+<line x1="450.0" y1="540.0" x2="450.0" y2="544.0" stroke="black"/>
+<line x1="500.0" y1="540.0" x2="500.0" y2="548.0" stroke="black"/>
+<text x="500.0" y="560.0" text-anchor="middle">0 m</text>
+<line x1="550.0" y1="540.0" x2="550.0" y2="544.0" stroke="black"/>
+<line x1="600.0" y1="540.0" x2="600.0" y2="544.0" stroke="black"/>
+<line x1="650.0" y1="540.0" x2="650.0" y2="544.0" stroke="black"/>
+<line x1="700.0" y1="540.0" x2="700.0" y2="544.0" stroke="black"/>
+<line x1="750.0" y1="540.0" x2="750.0" y2="548.0" stroke="black"/>
+<text x="750.0" y="560.0" text-anchor="middle">5 m</text>
+<line x1="800.0" y1="540.0" x2="800.0" y2="544.0" stroke="black"/>
+<line x1="850.0" y1="540.0" x2="850.0" y2="544.0" stroke="black"/>
+<line x1="900.0" y1="540.0" x2="900.0" y2="544.0" stroke="black"/>
+<line x1="950.0" y1="540.0" x2="950.0" y2="544.0" stroke="black"/>
+<line x1="1000.0" y1="540.0" x2="1000.0" y2="548.0" stroke="black"/>
+<text x="1000.0" y="560.0" text-anchor="middle">10 m</text>
+<line x1="1050.0" y1="540.0" x2="1050.0" y2="544.0" stroke="black"/>
+<line x1="1100.0" y1="540.0" x2="1100.0" y2="544.0" stroke="black"/>
+<line x1="1150.0" y1="540.0" x2="1150.0" y2="544.0" stroke="black"/>
+<line x1="1200.0" y1="540.0" x2="1200.0" y2="544.0" stroke="black"/>
+<text x="20.0" y="510.0" text-anchor="start" font-size="11">flow (+Y) &#8594;  feeder side &#8592; | &#8594; field side</text>
+<text x="10" y="750" font-size="14" font-weight="bold">Section at module place 0, looking downstream (1 px = 6 mm)</text>
+<line x1="0" y1="1250.0" x2="1300" y2="1250.0" stroke="black"/>
+<rect x="90.2" y="1188.3" width="406.3" height="61.7" fill="#eeeeee" stroke="black"/>
+<rect x="803.4" y="1188.3" width="406.3" height="61.7" fill="#eeeeee" stroke="black"/>
+<rect x="533.3" y="1100.0" width="233.3" height="116.7" fill="#ffd27f" stroke="black"/>
+<text x="650.0" y="1175.0" text-anchor="middle">rover body 1.40 wide, top 0.90</text>
+<rect x="630.0" y="952.0" width="40.0" height="148.0" fill="none" stroke="#cc7a00" stroke-dasharray="5,4"/>
+<text x="673.3" y="1066.7" text-anchor="start">mast (ours 0.24 wide), passes in an index</text>
+<circle cx="650.0" cy="941.7" r="10.3" fill="#999" stroke="black"/>
+<rect x="611.7" y="918.0" width="76.7" height="16.7" fill="#4a7bd0" stroke="black"/>
+<rect x="451.5" y="913.0" width="397.0" height="5.0" fill="#3a3" stroke="black"/>
+<text x="650.0" y="908.3" text-anchor="middle">module 2.382 across, on the rail's top (rail 0.46 across, hat 0.08 deep)</text>
+<rect x="496.7" y="966.7" width="125.0" height="13.3" fill="#f2c0f2" stroke="black"/>
+<rect x="611.7" y="931.7" width="10.0" height="35.0" fill="#b0b" stroke="black"/>
+<rect x="488.2" y="966.7" width="8.4" height="221.7" fill="#f2c0f2" stroke="black"/>
+<rect x="678.3" y="966.7" width="125.0" height="13.3" fill="#f2c0f2" stroke="black"/>
+<rect x="678.3" y="931.7" width="10.0" height="35.0" fill="#b0b" stroke="black"/>
+<rect x="803.3" y="966.7" width="8.4" height="221.7" fill="#f2c0f2" stroke="black"/>
+<text x="500.0" y="996.7" text-anchor="start">rivet unit, head at X = -0.200 inside the hat</text>
+<rect x="241.7" y="1080.8" width="150.0" height="107.5" fill="#9be59b" stroke="black"/>
+<line x1="316.7" y1="1080.8" x2="650.0" y2="838.0" stroke="#2a2" stroke-width="3"/>
+<text x="283.3" y="791.7" text-anchor="start">KR 210 0: A2 to wrist over the set 2.22 m (limit 2.375 m: 1.150 + 1.225, the arm model)</text>
+<text x="816.7" y="1158.3" text-anchor="start">platform b deck 0.370</text>
+</svg>
