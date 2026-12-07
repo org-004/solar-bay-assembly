@@ -181,6 +181,33 @@ TEST(CriticalPath, StopsWhereNothingEndsAndNamesThePoint) {
   EXPECT_NE(error.find("stops at 9.500000 s"), std::string::npos) << error;
 }
 
+// ways_when_clear (task 248): the bay goes out, and the next tube comes in, at
+// 12.4 while b is still going back to wait (12-12.8): the path runs through
+// b's way back to 12.4, then b's locate, then a's take as before.
+TEST(CriticalPath, WalksAWayStartedWhileAnArmGoesBackToWait) {
+  Plan p = HandPlan();
+  for (BayEvent& e : p.events) {
+    if (e.t0 == 13) e.t0 = 12.4;
+    if (e.kind == "release") e.t1 = 12.4;
+  }
+  std::string error;
+  const auto path = CriticalPath(p, 0, &error);
+  ASSERT_TRUE(path.has_value()) << error;
+  ASSERT_EQ(path->size(), 9u);
+  EXPECT_EQ(path->back().resource, "b");
+  EXPECT_EQ(path->back().kind, "move");
+  EXPECT_DOUBLE_EQ(path->back().t0, 12.0);
+  EXPECT_DOUBLE_EQ(path->back().t1, 12.4);
+  EXPECT_TRUE(path->back().pass);
+  EXPECT_EQ((*path)[7].kind, "retreat");
+  EXPECT_EQ((*path)[5].resource, "b");
+  EXPECT_DOUBLE_EQ((*path)[5].t0, 7.0);
+  // Without the back-to-wait step there is nothing to walk to.
+  p.steps[5].what = "move away";
+  EXPECT_FALSE(CriticalPath(p, 0, &error).has_value());
+  EXPECT_NE(error.find("stops at 12.400000 s"), std::string::npos) << error;
+}
+
 std::optional<Layout> Load(const std::string& name, std::string* error) {
   return LoadLayout(Dir("LAYOUT_DIR", "rover_cell/layouts") + "/" + name + ".json", error);
 }

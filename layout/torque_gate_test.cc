@@ -1,7 +1,8 @@
 // The motor torque gate of the scorecard (layout/scorecard_torque.h, task 199).
 //
-//   1. The chosen version's two committed plans (rover_cell_v13 and its twin
-//      rover_cell_v13_m8, task 227): every arm is gated (task 220: the KR 20 pin arms and
+//   1. v41's two committed plans (rover_cell_v13 and its twin rover_cell_v13_m8,
+//      task 227; chosen until task 248, whose v42 plans carry path speeds that
+//      cases 3 and 4 do not re-time): every arm is gated (task 220: the KR 20 pin arms and
 //      the KR 10 bolt arm too), each held to its model's physics-safe limit
 //      (TorqueLimitOf), the KR 210s within theirs, and the committed cards
 //      hold the figure, the limit, the basis and the verdict the program
