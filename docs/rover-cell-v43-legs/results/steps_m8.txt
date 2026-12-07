@@ -1,0 +1,34 @@
+== steps with a time-optimal leg ==
+arm           model   steps clipped  largest excess, inverse dynamics <= 1.0   largest excess, all
+bolt_arm      KR 10       5       0  +0.0411 (step 16 track: 0.0727 - 0.0316)   +0.0411 (step 16 track: 0.0727 - 0.0316)
+              physics peak over the vendor's limit, unclipped: 0.8756 (step 13 j2)
+pin_arm_a     KR 20      53       0  +0.1055 (step 23 j1: 0.9652 - 0.8597)      +0.1055 (step 23 j1: 0.9652 - 0.8597)
+              physics peak over the vendor's limit, unclipped: 0.9652 (step 23 j1)
+pin_arm_b     KR 20      32       0  +0.1221 (step 36 j1: 0.9812 - 0.8591)      +0.1221 (step 36 j1: 0.9812 - 0.8591)
+              physics peak over the vendor's limit, unclipped: 0.9812 (step 36 j1)
+pin_arm_c     KR 20       6       0  +0.1082 (step 60 j2: 0.9680 - 0.8598)      +0.1082 (step 60 j2: 0.9680 - 0.8598)
+              physics peak over the vendor's limit, unclipped: 0.9680 (step 60 j2)
+module_arm    KR 210     18       0  +0.1017 (step 5 j1: 0.9708 - 0.8691)       +0.1017 (step 5 j1: 0.9708 - 0.8691)
+              physics peak over the vendor's limit, unclipped: 0.9708 (step 5 j1)
+module_arm_a  KR 210     16       0  +0.0918 (step 94 j6: 0.9604 - 0.8686)      +0.0918 (step 94 j6: 0.9604 - 0.8686)
+              physics peak over the vendor's limit, unclipped: 0.9604 (step 94 j6)
+KR 10: largest excess +0.0411, limit 0.95
+KR 20: largest excess +0.1221, limit 0.87
+KR 210: largest excess +0.1017, limit 0.89
+== other steps ==
+arm           model   steps clipped  largest excess, inverse dynamics <= 1.0   largest excess, all
+bolt_arm      KR 10       7       0  +0.0940 (step 124 j1: 0.7692 - 0.6752)     +0.0940 (step 124 j1: 0.7692 - 0.6752)
+              physics peak over the vendor's limit, unclipped: 0.9244 (step 66 j2)
+pin_arm_a     KR 20       7       0  +0.0841 (step 122 j1: 0.9428 - 0.8587)     +0.0841 (step 122 j1: 0.9428 - 0.8587)
+              physics peak over the vendor's limit, unclipped: 0.9428 (step 122 j1)
+pin_arm_b     KR 20       7       0  +0.0590 (step 123 j2: 0.9180 - 0.8590)     +0.0590 (step 123 j2: 0.9180 - 0.8590)
+              physics peak over the vendor's limit, unclipped: 0.9348 (step 146 j2)
+pin_arm_c     KR 20       3       0  +0.0769 (step 68 j1: 0.9352 - 0.8583)      +0.0769 (step 68 j1: 0.9352 - 0.8583)
+              physics peak over the vendor's limit, unclipped: 0.9352 (step 68 j1)
+module_arm    KR 210      3       0  +0.0874 (step 161 j1: 0.9564 - 0.8690)     +0.0874 (step 161 j1: 0.9564 - 0.8690)
+              physics peak over the vendor's limit, unclipped: 0.9564 (step 161 j1)
+module_arm_a  KR 210      3       0  +0.0724 (step 67 j1: 0.9416 - 0.8692)      +0.0724 (step 67 j1: 0.9416 - 0.8692)
+              physics peak over the vendor's limit, unclipped: 0.9416 (step 67 j1)
+KR 10: largest excess +0.0940, limit 0.90
+KR 20: largest excess +0.0841, limit 0.91
+KR 210: largest excess +0.0874, limit 0.91

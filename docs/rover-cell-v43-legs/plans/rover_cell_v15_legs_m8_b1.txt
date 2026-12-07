@@ -1,0 +1,46 @@
+layout: rover_cell_v15_legs_m8
+base: rover_lane
+module_arms: 2
+pin_arms: 3
+arms: 6
+clearance_m: 0.0500
+plan_pad_m: 0.0030
+joint_margin_deg: 5.0
+moves: 125
+moves_found: 125
+bay_planned_s: 349.74
+bay_model_s: 392.32
+bays: 1
+bay_0_tube_in: 0.00 to 3.42 s
+bay_0_clamp: 3.42 to 8.42 s
+bay_0_transfer_1_to_2: 141.18 to 148.80 s
+bay_0_transfer_2_to_3: 256.51 to 264.13 s
+bay_0_release: 346.32 to 346.32 s
+bay_0_bay_out: 346.32 to 349.74 s
+bay_0_stage_1: 8.42 to 141.18 s (132.76 s)
+bay_0_stage_2: 148.80 to 256.51 s (107.71 s)
+bay_0_stage_3: 264.13 to 346.32 s (82.19 s)
+one_bay_s: 349.74
+cycle_s: 349.74
+interval_s: 0.00
+phase_tube_in_planned_s: 3.42
+phase_tube_in_model_s: 3.42
+phase_clamp_planned_s: 5.00
+phase_clamp_model_s: 5.00
+phase_rails_planned_s: 149.44
+phase_rails_model_s: 130.56
+phase_modules_planned_s: 172.49
+phase_modules_model_s: 227.45
+phase_end_planned_s: 4.16
+phase_end_model_s: 10.65
+phase_transfer_planned_s: 15.24
+phase_transfer_model_s: 15.24
+least_clearance_m: 0.0500
+least_arm_to_arm_m: 0.0546
+ways_least: held none; holding nothing 0.0536 m, bay 0, transfer at 256.530 s, arm pin_arm_a holding nothing, pin_arm_a_tool_pin_tool_nose to bay_module_3_flange_long_b
+least_joint_margin_deg: 6.00
+waits: 67
+wait_s: 1285.38
+planning_s: 247.7
+planning_queries: 59914427
+complete: true

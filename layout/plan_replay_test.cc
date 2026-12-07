@@ -653,6 +653,28 @@ TEST(SetsAfterRails, TheChosenPlanPassesOnlyUnderRailSets) {
   EXPECT_FALSE(AnyFault(r, {"(set module", "is set"})) << Faults(r);
 }
 
+// leg_time_optimal (task 268; LegToppFault, layout/layout_plan_data.h): the
+// chosen v44's plan (rover_cell_v15_legs) times many legs by their path speeds;
+// it passes as it is, and read without the field the verifier names each
+// such leg. Removing LegToppFault from the verifier fails this test.
+TEST(LegsTimeOptimal, TheChosenPlanPassesOnlyWithTheField) {
+  const OrderedPlan o = NamedPlan("rover_cell_v15_legs");
+  ASSERT_TRUE(o.error.empty()) << o.error;
+  int legs = 0;
+  for (const ArmPlan& a : o.plan.arms) {
+    for (const Segment& s : a.segments) legs += s.kind != "move" && !s.path_speed.empty();
+  }
+  EXPECT_GT(legs, 300);
+  VerifyReport r =
+      VerifyPlanWithReport(o.layout, ModelPaths::FromEnvironment(), o.plan, o.sha256, o.report, Quick(false));
+  EXPECT_FALSE(AnyFault(r, {"path speeds"})) << Faults(r);
+  EXPECT_TRUE(r.ok) << Faults(r);
+  Layout l = o.layout;
+  for (ArmUse& a : l.arms) a.leg_time_optimal = 0.0;
+  r = VerifyPlanWithReport(l, ModelPaths::FromEnvironment(), o.plan, o.sha256, o.report, Quick(false));
+  EXPECT_TRUE(AnyFault(r, {"path speeds without leg_time_optimal"})) << Faults(r);
+}
+
 // rover_cell_v8_ta (run 192), modules_start "take_ahead": as the
 // planner scheduled it, in every bay each module set starts its motion after
 // the strap bolts of its two rails, at least one take a stage starts before
