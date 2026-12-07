@@ -1,0 +1,40 @@
+layout: rover_cell_v15_legs_v1d
+base: rover_lane
+module_arms: 2
+pin_arms: 3
+arms: 7
+clearance_m: 0.0500
+plan_pad_m: 0.0030
+joint_margin_deg: 5.0
+moves: 135
+moves_found: 135
+bay_planned_s: 0.00
+bay_model_s: 437.08
+bays: 1
+bay_0_tube_in: 0.00 to 3.42 s
+bay_0_clamp: 3.42 to 8.42 s
+one_bay_s: 0.00
+cycle_s: 0.00
+interval_s: 0.00
+phase_tube_in_planned_s: 0.00
+phase_tube_in_model_s: 3.42
+phase_clamp_planned_s: 0.00
+phase_clamp_model_s: 5.00
+phase_rails_planned_s: 0.00
+phase_rails_model_s: 143.24
+phase_modules_planned_s: 0.00
+phase_modules_model_s: 257.89
+phase_end_planned_s: 0.00
+phase_end_model_s: 12.29
+phase_transfer_planned_s: 0.00
+phase_transfer_model_s: 15.24
+least_clearance_m: none
+least_arm_to_arm_m: none
+least_joint_margin_deg: none
+waits: 44
+wait_s: 1251.72
+planning_s: 1028.4
+planning_queries: 76550185
+complete: false
+fault: the schedule is blocked: pin_arm_d cannot start step 170 (locate 6/3): pin_arm_b stands at the end of its work of step 150 (locate 7/2), from 362.38 s on at (64.4, 30.8, -84.8, 180.0, 36.0, -60.4 deg; track 0.570 m); pin_arm_d_arm_link_5_collision to pin_arm_b_arm_link_4_collision at 0.0110 m at 362.58 s, pin_arm_d at (-88.6, -26.8, 47.2, 96.3, 77.6, -16.3 deg; track 1.137 m) (move)
+rc=1 wall=1029

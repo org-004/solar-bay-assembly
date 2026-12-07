@@ -1,0 +1,57 @@
+rover_cell_v15_legs_v1d_s1_b1.json (complete: False)
+  stage 1: ends 167.70, last set 82.24, tail 85.46; last: pin_arm_b back to wait 164.9-167.7; pin_arm_b swage 2/0 159.3-164.9; pin_arm_a back to wait 161.1-163.6; pin_arm_a swage 1/0 156.3-161.1
+  stage 2: ends 306.03, last set 224.75, tail 81.27; last: pin_arm_b back to wait 302.9-306.0; pin_arm_a back to wait 302.5-304.3; pin_arm_b swage 5/0 297.2-302.9; pin_arm_a swage 4/0 297.2-302.5
+  stage 3: ends 362.38, last set 359.32, tail 3.06; last: pin_arm_b locate 7/2 356.7-362.4; module_arm_a back to wait 359.3-361.8; module_arm_a set module 8 349.8-359.3; bolt_arm back to wait 347.0-352.4
+  wait pin_arm_a 63.3-93.5 (30.2 s) before swage 0/1: for step 58 (pin 0/3) by pin_arm_d
+  wait pin_arm_a 138.7-146.0 (7.2 s) before swage 1/3: for pin_arm_b to pass
+  wait pin_arm_a 210.6-232.4 (21.9 s) before swage 3/1: for step 116 (pin 3/3) by pin_arm_d
+  wait pin_arm_a 279.3-285.5 (6.2 s) before swage 4/3: for pin_arm_b to pass
+  wait pin_arm_b 82.6-133.6 (51.0 s) before locate 2/1: for pin_arm_d to pass
+  wait pin_arm_b 223.4-275.4 (52.0 s) before locate 5/1: for pin_arm_d to pass
+  wait pin_arm_b 351.0-356.7 (5.8 s) before locate 7/2: for module_arm_a to pass
+  wait pin_arm_d 56.3-82.5 (26.2 s) before locate 0/3: for bolt_arm to pass
+  wait pin_arm_d 203.3-222.8 (19.5 s) before locate 3/3: for bolt_arm to pass
+rover_cell_v15_legs_v1d_m8_s1_b1.json (complete: False)
+  stage 1: ends 167.83, last set 82.24, tail 85.58; last: pin_arm_b back to wait 164.6-167.8; pin_arm_a back to wait 165.2-167.2; pin_arm_a swage 1/0 158.6-165.2; pin_arm_b swage 2/0 159.2-164.6
+  stage 2: ends 309.90, last set 225.30, tail 84.60; last: pin_arm_b back to wait 307.2-309.9; pin_arm_b swage 5/0 301.2-307.2; pin_arm_a back to wait 304.4-306.2; pin_arm_a swage 4/0 299.1-304.4
+  stage 3: ends 362.87, last set 347.61, tail 15.26; last: pin_arm_b locate 7/2 356.9-362.9; pin_arm_b pin 7/0 354.4-356.9; pin_arm_b locate 7/0 347.4-354.4; pin_arm_a pin 6/1 349.7-351.7
+  wait pin_arm_a 62.9-92.9 (30.0 s) before swage 0/1: for step 58 (pin 0/3) by pin_arm_d
+  wait pin_arm_a 96.2-99.0 (2.8 s) before swage 0/3: for pin_arm_d to pass
+  wait pin_arm_a 142.4-146.1 (3.8 s) before swage 1/3: for pin_arm_b to pass
+  wait pin_arm_a 211.1-233.7 (22.6 s) before swage 3/1: for step 116 (pin 3/3) by pin_arm_d
+  wait pin_arm_a 280.6-287.6 (7.0 s) before swage 4/3: for pin_arm_b to pass
+  wait pin_arm_b 66.4-81.6 (15.2 s) before locate 2/0: for pin_arm_d to pass
+  wait pin_arm_b 99.2-136.9 (37.7 s) before locate 2/1: for pin_arm_d to pass
+  wait pin_arm_b 224.5-276.0 (51.5 s) before locate 5/1: for pin_arm_d to pass
+  wait pin_arm_d 55.9-82.4 (26.5 s) before locate 0/3: for bolt_arm to pass
+  wait pin_arm_d 203.9-223.1 (19.2 s) before locate 3/3: for bolt_arm to pass
+rover_cell_v15_legs_v1d_s2_b1.json (complete: False)
+  stage 1: ends 166.07, last set 82.96, tail 83.11; last: pin_arm_b back to wait 163.5-166.1; pin_arm_b swage 2/0 158.0-163.5; pin_arm_a back to wait 160.0-162.4; pin_arm_a swage 1/0 155.3-160.0
+  stage 2: ends 309.20, last set 222.44, tail 86.76; last: pin_arm_b back to wait 306.3-309.2; pin_arm_a back to wait 305.7-307.0; pin_arm_b swage 5/0 300.6-306.3; pin_arm_a swage 4/0 300.3-305.7
+  stage 3: ends 365.09, last set 362.62, tail 2.47; last: module_arm_a back to wait 362.6-365.1; module_arm_a set module 8 353.8-362.6; pin_arm_b pin 7/0 358.9-361.5; pin_arm_b locate 7/0 352.7-358.9
+  wait pin_arm_a 63.6-93.4 (29.8 s) before swage 0/1: for step 58 (pin 0/3) by pin_arm_d
+  wait pin_arm_a 137.3-144.8 (7.5 s) before swage 1/3: for pin_arm_b to pass
+  wait pin_arm_a 209.1-231.1 (22.0 s) before swage 3/1: for step 116 (pin 3/3) by pin_arm_d
+  wait pin_arm_a 234.4-239.2 (4.8 s) before swage 3/3: for pin_arm_d to pass
+  wait pin_arm_a 282.4-288.7 (6.2 s) before swage 4/3: for pin_arm_b to pass
+  wait pin_arm_b 83.2-132.7 (49.5 s) before locate 2/1: for pin_arm_d to pass
+  wait pin_arm_b 205.4-223.1 (17.8 s) before locate 5/0: for pin_arm_d to pass
+  wait pin_arm_b 239.3-278.5 (39.2 s) before locate 5/1: for pin_arm_d to pass
+  wait pin_arm_b 345.7-352.7 (7.0 s) before locate 7/0: for pin_arm_d to pass
+  wait pin_arm_d 56.6-82.9 (26.2 s) before locate 0/3: for bolt_arm to pass
+  wait pin_arm_d 201.8-221.3 (19.5 s) before locate 3/3: for bolt_arm to pass
+  wait pin_arm_d 343.0-349.7 (6.8 s) before locate 6/3: for bolt_arm to pass
+rover_cell_v15_legs_v1d_m8_s2_b1.json (complete: False)
+  stage 1: ends 168.84, last set 82.98, tail 85.86; last: pin_arm_b back to wait 164.1-168.8; pin_arm_a back to wait 165.1-167.4; pin_arm_a swage 1/0 158.3-165.1; pin_arm_b swage 2/0 158.7-164.1
+  stage 2: ends 308.67, last set 224.34, tail 84.34; last: pin_arm_b back to wait 306.2-308.7; pin_arm_b swage 5/0 299.9-306.2; pin_arm_a back to wait 303.2-304.5; pin_arm_a swage 4/0 297.9-303.2
+  stage 3: ends 361.85, last set 346.57, tail 15.28; last: pin_arm_b locate 7/2 355.8-361.8; pin_arm_b pin 7/0 353.3-355.8; pin_arm_b locate 7/0 346.3-353.3; pin_arm_a pin 6/1 348.5-350.5
+  wait pin_arm_a 62.7-92.6 (30.0 s) before swage 0/1: for step 58 (pin 0/3) by pin_arm_d
+  wait pin_arm_a 96.0-99.0 (3.0 s) before swage 0/3: for pin_arm_d to pass
+  wait pin_arm_a 141.8-145.6 (3.8 s) before swage 1/3: for pin_arm_b to pass
+  wait pin_arm_a 211.0-233.5 (22.5 s) before swage 3/1: for step 116 (pin 3/3) by pin_arm_d
+  wait pin_arm_a 280.2-286.2 (6.0 s) before swage 4/3: for pin_arm_b to pass
+  wait pin_arm_b 67.1-83.3 (16.2 s) before locate 2/0: for pin_arm_d to pass
+  wait pin_arm_b 99.3-136.8 (37.5 s) before locate 2/1: for pin_arm_d to pass
+  wait pin_arm_b 223.5-275.3 (51.7 s) before locate 5/1: for pin_arm_d to pass
+  wait pin_arm_d 55.6-82.6 (27.0 s) before locate 0/3: for bolt_arm to pass
+  wait pin_arm_d 203.7-223.0 (19.2 s) before locate 3/3: for bolt_arm to pass
