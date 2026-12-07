@@ -315,6 +315,12 @@ struct ControlSettings {
   // Task 178: P2's and P5's moves on one trapezoid per group of actuators
   // (StartMotion), P3 with its two windows (SettledSplit).
   bool grouped_moves = false;
+  // Task 253: false: P6 starts as P5's first fine move ends (its shapers'
+  // tail included), without P5's settle window and second look (236: one
+  // move in nearly every draw, p95 1.135 s against a median of 1.050); P6's
+  // check at the neck's tip (kClearOffset) still reads the frames. True:
+  // the settle window and the look after every fine move, up to three.
+  bool verify_fine = false;
   double settle_window_z = 0.2;  // s
   // Task 185: with fit_window > 0 (s) and one across mode known (a site's
   // sensed modes, not the robust table), P3 and P5 also end once the frames

@@ -83,8 +83,11 @@ inline constexpr double kSeatAboveTop = 0.0877;  // V-block, axis over pile top
 // tube's axis 0.180 m over seated. Task 236: 0.190 m (C16 at the hand-over:
 // saddle B's top came to 48.1 mm under the far end, right after the
 // lowering, in 100 draws of the 8-module bay at 300 kN/m with the pile 18 mm
-// high; ours). The gap counts the rover's pitch (PlacementXml).
-inline constexpr double kArrivalGap = 0.16;      // end face to neck tip, nominal
+// high; ours). The gap counts the rover's pitch (PlacementXml). Task 253:
+// 0.170 m (162's 0.16): C16 to the placed bay came to 45.8-47.6 mm (tube to
+// neck, the motion's last 0.08 s) in 4 of 100 draws of the 9-module bay at
+// 150 kN/m; the stop 10 mm farther back adds 10 mm to P2's drive move.
+inline constexpr double kArrivalGap = 0.170;     // end face to neck tip, nominal
 inline constexpr double kArrivalRise = 0.190;    // axis over the seat at arrival
 inline constexpr int kOverhangLinks = 4;
 inline constexpr int kPlacedLinks = 8;
