@@ -100,6 +100,14 @@ ALL_CHECK_REPORT_FILES = report_files(ONE_POSTURE_LAYOUTS)
 
 CHECK_REPORT_ENV = {"CHECK_REPORT_DIR": "layout/check_reports"}
 
+# A module's pin chain (layout/pin_chain.h, task 277): the rule alone, header
+# only, for the layout's readers and the lower bound (rover_cell/bound).
+cc_library(
+    name = "pin_chain",
+    visibility = ["//rover_cell/bound:__pkg__"],
+    hdrs = ["pin_chain.h"],
+)
+
 cc_library(
     name = "layout",
     visibility = [
@@ -123,6 +131,7 @@ cc_library(
         "layout_rover_read.h",
     ],
     deps = [
+        ":pin_chain",
         "//arm:arm_catalog",
         "//bay:bay_hardware",
         "//interfaces:rover_envelope",
@@ -154,6 +163,44 @@ cc_library(
 # Every layout loads; the chosen one's model agrees with its file and
 # nothing in it overlaps.
 #   bazel test --config=opt //layout:layout_model_test --test_output=all
+# The module's pin chain (layout/pin_chain.h, task 277): the rule, the layout's
+# field order.pin_chain and the hole steps' needs.
+cc_test(
+    name = "pin_chain_test",
+    size = "small",
+    srcs = ["pin_chain_test.cc"],
+    data = LAYOUT_FILES,
+    env = {"LAYOUT_DIR": "rover_cell/layouts"},
+    deps = [
+        "//bay:bay_hardware",
+        ":layout",
+        ":layout_check",
+        ":layout_player",
+        ":pin_chain",
+        "@googletest//:gtest_main",
+    ],
+)
+
+# The verifier refuses a V1 order on a layout without order.pin_chain (task
+# 277): stage 1 of the candidate's plan; the checker's report made here (~70 s).
+cc_test(
+    name = "pin_chain_verify_test",
+    size = "large",
+    srcs = ["pin_chain_verify_test.cc"],
+    data = LAYOUT_MODEL_FILES + ["//docs/rover-cell-v1-planned:testdata"],
+    env = LAYOUT_ENV,
+    tags = takes_mib(1900),
+    deps = [
+        ":layout",
+        ":layout_check",
+        ":layout_model",
+        ":layout_plan",
+        ":layout_player",
+        ":pin_chain",
+        "@googletest//:gtest_main",
+    ],
+)
+
 cc_test(
     name = "layout_model_test",
     size = "small",
@@ -700,6 +747,7 @@ cc_library(
         "layout_leg_spline.cc",
         "layout_measure.cc",
         "layout_motion.cc",
+        "layout_pin_chain.cc",
         "layout_player.cc",
         "layout_plan_stages.cc",
         "layout_topp.cc",
@@ -711,6 +759,7 @@ cc_library(
         "layout_least.h",
         "layout_leg_spline.h",
         "layout_measure.h",
+        "layout_pin_chain.h",
         "layout_player.h",
         "layout_plan_stages.h",
         "layout_topp.h",

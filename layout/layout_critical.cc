@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "layout/layout_bays.h"
+#include "layout/layout_pin_chain.h"
 #include "layout/layout_plan_stages.h"
 #include "layout/layout_ways.h"
 
@@ -213,15 +214,9 @@ class Walker {
       const int m = st->index / 4;
       const int k = find("module_set", m);
       if (k >= 0) needs.emplace_back(base + k, true);
-      // swage_after_pins (layout/layout.h): a swage needs the module's last pin.
-      const bool after_pins = layout_.swage_after_pins && st->kind == "swage";
-      for (int j = idx - 1; j >= 0; --j) {
-        const BayStep& q = report_.steps[j];
-        if (q.index / 4 == m && (after_pins ? q.kind == "pin" : IsHole(q.kind))) {
-          needs.emplace_back(base + q.number, false);
-          break;
-        }
-      }
+      // The module's hole steps before it: its pin chain (layout/layout_pin_chain.h;
+      // swage_after_pins: a swage needs the module's last pin).
+      for (int q : HoleStepNeeds(layout_, report_.steps, idx)) needs.emplace_back(base + q, false);
     } else if (!RailsBoltedBefore(layout_, *st).empty()) {
       // modules_start (layout/layout_plan_stages.h): a take, or with
       // "take_ahead" a set, after the bolts (or the sets, RailStepBefore) of

@@ -32,6 +32,7 @@
 #include "layout/layout_read.h"
 #include "layout/layout_rover.h"
 #include "layout/layout_rover_read.h"
+#include "layout/pin_chain.h"
 
 namespace cell::layout {
 namespace {
@@ -223,7 +224,7 @@ Layout ReadOnPlatforms(const Json& j) {
   if (j.contains("order")) {
     const Json& o = j.at("order");
     const std::string op = "order";
-    Fields(o, op, {"modules", "modules_start", "pin_tools", "note", "basis"}, {"module_set_after"});
+    Fields(o, op, {"modules", "modules_start", "pin_tools", "note", "basis"}, {"module_set_after", "pin_chain"});
     const Json& mods = o.at("modules");
     Array(mods, Sub(op, "modules"));
     const int n = PointCount(l, "module_set");
@@ -262,6 +263,16 @@ Layout ReadOnPlatforms(const Json& j) {
       throw LayoutError(Sub(op, "pin_tools"),
                         "is \"just_in_time\" or \"early\", not \"" +
                             l.order.pin_tools + "\"");
+    }
+    if (o.contains("pin_chain")) {  // Task 277: absent = "serial" (layout/pin_chain.h).
+      l.order.pin_chain = String(o.at("pin_chain"), Sub(op, "pin_chain"));
+      if (l.order.pin_chain != kPinChainSerial && l.order.pin_chain != kPinChainV1) {
+        throw LayoutError(Sub(op, "pin_chain"), "is \"serial\" or \"h0_h2_then_h3_h1\", not \"" +
+                                                    l.order.pin_chain + "\"");
+      }
+      if (l.order.pin_chain == kPinChainV1 && !l.swage_after_pins) {
+        throw LayoutError(Sub(op, "pin_chain"), "is \"h0_h2_then_h3_h1\" without swage_after_pins");
+      }
     }
     l.order.note = String(FIELD(o, op, "note"));
     l.order.basis = String(FIELD(o, op, "basis"));

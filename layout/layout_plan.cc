@@ -24,6 +24,7 @@
 #include <tuple>
 
 #include "layout/layout_bays.h"
+#include "layout/layout_pin_chain.h"
 #include "layout/layout_plan_stages.h"
 #include "layout/layout_plan_tries.h"
 #include "layout/layout_stages.h"
@@ -80,8 +81,7 @@ bool SameConfig(const Config& a, const Config& b) {
 
 std::string ConfigText(const Config& c) {
   return Fmt("(%.1f, %.1f, %.1f, %.1f, %.1f, %.1f deg; track %.3f m)",
-             c[0] / kDeg, c[1] / kDeg, c[2] / kDeg, c[3] / kDeg, c[4] / kDeg,
-             c[5] / kDeg, c[6]);
+             c[0] / kDeg, c[1] / kDeg, c[2] / kDeg, c[3] / kDeg, c[4] / kDeg, c[5] / kDeg, c[6]);
 }
 
 bool IsHoleKind(const std::string& kind) {
@@ -165,8 +165,7 @@ PairQuery MoveQuery(const LayoutScene& scene, int arm, const std::string& tool,
 }  // namespace
 
 MoveWorld::MoveWorld(const LayoutScene& scene, int arm, const std::string& tool,
-                     const std::string& held, const Built& built,
-                     double clearance_m)
+                     const std::string& held, const Built& built, double clearance_m)
     : scene_(scene),
       arm_(arm),
       clearance_m_(clearance_m),
@@ -429,8 +428,7 @@ bool Planner::Assemble() {
       ok = false;
       continue;
     }
-    const bool leader =
-        std::find(leaders.begin(), leaders.end(), st.arm) != leaders.end();
+    const bool leader = std::find(leaders.begin(), leaders.end(), st.arm) != leaders.end();
     // Parking: after its last step of the rail phase an arm that follows
     // another goes to its wait pose. The move belongs to the arm's next
     // step and is a block of its own, which starts as soon as the arm is
@@ -548,8 +546,7 @@ bool Planner::Assemble() {
     }
     if (p->tool != now[a].tool) {
       Fault(Fmt("step %d (%s): %s has %s on its flange, the point needs %s",
-                st.number, st.what.c_str(), st.arm.c_str(),
-                now[a].tool.c_str(), p->tool.c_str()));
+                st.number, st.what.c_str(), st.arm.c_str(), now[a].tool.c_str(), p->tool.c_str()));
       ok = false;
     }
     const Config work_c = ToConfig(p->work_deg, p->track);
@@ -617,8 +614,7 @@ bool Planner::Assemble() {
         }
       }
       const size_t before = moves_.size();
-      add_move(a, block, bi, approach.front(), p->item + " approach",
-               BuiltAfter(built, taken), t);
+      add_move(a, block, bi, approach.front(), p->item + " approach", BuiltAfter(built, taken), t);
       if (moves_.size() > before && staged_ && !leader && IsHoleKind(st.kind) &&
           narrow.modules != built.modules) {
         moves_.back().narrowable = true;
@@ -700,8 +696,7 @@ void Planner::PlanOne(MoveJob& job, mjData* d, const std::vector<int>& budgets) 
   }
   if (!job.note.empty()) {
     job.queries = queries;
-    job.model_s =
-        ModelMoveSeconds(sc, job.arm, ToPose(job.from), ToPose(job.to));
+    job.model_s = ModelMoveSeconds(sc, job.arm, ToPose(job.from), ToPose(job.to));
     return;
   }
   const bool fixed = std::abs(job.from[6] - job.to[6]) <= 1e-12;
@@ -760,8 +755,7 @@ void Planner::PlanOne(MoveJob& job, mjData* d, const std::vector<int>& budgets) 
     }
     job.note = Fmt("not found within %d iterations", budget);
   }
-  job.model_s =
-      ModelMoveSeconds(sc, job.arm, ToPose(job.from), ToPose(job.to));
+  job.model_s = ModelMoveSeconds(sc, job.arm, ToPose(job.from), ToPose(job.to));
   if (!path) {
     job.queries = queries;
     return;
@@ -1065,8 +1059,7 @@ std::string Planner::SegmentText(int a, int segment) const {
   if (segment < 0 || segment >= static_cast<int>(segs.size())) return "its start";
   const Segment& s = segs[segment];
   auto it = index_of_step_.find(s.step);
-  const std::string what =
-      it != index_of_step_.end() ? report_.steps[it->second].what : "";
+  const std::string what = it != index_of_step_.end() ? report_.steps[it->second].what : "";
   return Fmt("the end of its %s of step %d (%s), from %.2f s on", s.kind.c_str(),
              s.step, what.c_str(), s.t1);
 }
@@ -1208,16 +1201,9 @@ bool Planner::Schedule() {
       const int m = st.index / 4;
       auto it = module_set_step.find(m);
       if (it != module_set_step.end()) needs.push_back({it->second, true});
-      // With swage_after_pins (layout/layout.h) a swage needs the module's last
-      // pin, whichever arm sets it, not the swage before it.
-      const bool after_pins = layout_.swage_after_pins && st.kind == "swage";
-      for (int k = b.step_index - 1; k >= 0; --k) {
-        const BayStep& q = report_.steps[k];
-        if (q.index / 4 == m && (after_pins ? q.kind == "pin" : IsHoleKind(q.kind))) {
-          needs.push_back({q.number, false});
-          break;
-        }
-      }
+      // The module's hole steps before it, whichever arm does them: its pin chain
+      // (layout/layout_pin_chain.h; swage_after_pins: a swage needs the last pin).
+      for (int q : HoleStepNeeds(layout_, report_.steps, b.step_index)) needs.push_back({q, false});
     } else if (!RailsBoltedBefore(layout_, st).empty()) {
       // modules_start (layout/layout_plan_stages.h): a take, or with "take_ahead" a set,
       // after the strap bolts (or, module_set_after "rail_sets", the sets) of its two rails.
@@ -1231,6 +1217,19 @@ bool Planner::Schedule() {
       for (int k : bolts[stage_of_step_[st.number]]) needs.push_back({k, false});
     }
     return needs;
+  };
+  int give = -1;  // The block that would give way; the walk below stops at placed blocks but it.
+  auto deps = [&](int k) {  // What block k waits for: needs, an earlier give, its arm's block before.
+    std::vector<int> out;
+    for (const Need& need : needs_of(blocks_[k])) {
+      if (block_of_step_.count(need.step) != 0) out.push_back(block_of_step_.at(need.step));
+    }
+    if (blocks_[k].after >= 0) out.push_back(blocks_[k].after);
+    const std::vector<int>& own = arm_blocks_[blocks_[k].arm];
+    auto at = std::find(own.begin(), own.end(), k);
+    if (at != own.begin() && at != own.end()) out.push_back(*(at - 1));
+    std::erase_if(out, [&](int x) { return x != give && blocks_[x].placed; });
+    return out;
   };
   DataPtr d = scene_->MakeData();
   for (;;) {
@@ -1404,9 +1403,17 @@ bool Planner::Schedule() {
                     conflict.nearest.distance, conflict.t, other.c_str(),
                     ConfigText(conflict.theirs).c_str());
       if (first_block.empty()) first_block = text;
-      if (standing && yield_to < 0) {
-        yield_to = c.block;
-        yield_arm = conflict.other;
+      // V1 (layout/layout_pin_chain.h, DependsOn): never give way to a block that waits for the
+      // giver; the blocked arm's last block then gives way to the stander's next block instead.
+      const int so = conflict.other;
+      auto last_of = [&](int a) { return state_[a].next > 0 ? arm_blocks_[a][state_[a].next - 1] : -1; };
+      give = last_of(so);
+      if (standing && yield_to < 0 && PinChainV1(layout_) && give >= 0 && DependsOn(c.block, give, deps)) {
+        give = last_of(c.arm);
+        const int next = state_[so].next < arm_blocks_[so].size() ? arm_blocks_[so][state_[so].next] : -1;
+        if (give >= 0 && next >= 0 && !DependsOn(next, give, deps)) std::tie(yield_to, yield_arm) = std::tie(next, c.arm);
+      } else if (standing && yield_to < 0) {
+        std::tie(yield_to, yield_arm) = std::tie(c.block, so);
       }
     }
     // Giving way: when nothing can be placed, the schedule is taken back to
@@ -1450,8 +1457,7 @@ bool Planner::Schedule() {
     events_.push_back(move);
   }
   if (!Partial()) {
-    BayEvent release{"release", 0, modules_end,
-                     modules_end + layout_.holder.release_s};
+    BayEvent release{"release", 0, modules_end, modules_end + layout_.holder.release_s};
     BayEvent out{"bay_out", 0, 0.0, 0.0};
     for (const BayStep& st : report_.steps) {
       if (st.kind == "release") release.step = st.number;
@@ -1603,8 +1609,7 @@ void Planner::FillPlan() {
 PlanResult Planner::Run(bool plan, bool verify) {
   const auto t0 = std::chrono::steady_clock::now();
   auto done = [&]() {
-    result_.seconds = std::chrono::duration<double>(
-                          std::chrono::steady_clock::now() - t0)
+    result_.seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0)
                           .count();
     return result_;
   };
@@ -1675,8 +1680,7 @@ PlanResult Planner::Run(bool plan, bool verify) {
   }
   FillPlan();
   // How long planning took, without the verifier.
-  result_.seconds =
-      std::chrono::duration<double>(std::chrono::steady_clock::now() - t0)
+  result_.seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0)
           .count();
   if (!all_found_ || !scheduled_) return result_;
   if (Partial()) {
@@ -1700,8 +1704,7 @@ PlanResult Planner::Run(bool plan, bool verify) {
   for (const std::string& v : result_.verify.faults) {
     Fault("verify: " + v);
   }
-  result_.plan.complete =
-      result_.verify.ok && result_.verify.faults.empty();
+  result_.plan.complete = result_.verify.ok && result_.verify.faults.empty();
   return result_;
 }
 
@@ -1729,10 +1732,7 @@ std::vector<std::string> Planner::Why(const std::vector<int>& steps) {
       out.push_back("  goal  " + ConfigText(job.to));
       out.push_back(Fmt("  change (%.1f, %.1f, %.1f, %.1f, %.1f, %.1f deg; "
                         "track %.3f m)",
-                        (job.to[0] - job.from[0]) / kDeg,
-                        (job.to[1] - job.from[1]) / kDeg,
-                        (job.to[2] - job.from[2]) / kDeg,
-                        (job.to[3] - job.from[3]) / kDeg,
+                        (job.to[0] - job.from[0]) / kDeg, (job.to[1] - job.from[1]) / kDeg, (job.to[2] - job.from[2]) / kDeg, (job.to[3] - job.from[3]) / kDeg,
                         (job.to[4] - job.from[4]) / kDeg,
                         (job.to[5] - job.from[5]) / kDeg, job.to[6] - job.from[6]));
       std::string bay = "  bay: rails";

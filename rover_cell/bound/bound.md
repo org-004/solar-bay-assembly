@@ -296,6 +296,15 @@ by load left their figures as they were (207.052 s and 229.326 s). Without stage
 whole-window terms rose from 225.315 to 235.312 s (the module arm's tail by load) and
 244.122 s with its moves.
 
+
+**V1 (task 277).** A file's optional `bay.pin_chain` `{"value": "h0_h2_then_h3_h1", "basis": ...}`
+(written by `layout_terms.py --write` from the layout's `order.pin_chain`; absent, "serial")
+relaxes the chain by `layout/pin_chain.h`, the rule the planner, the verifier and the
+critical path read: the locates of the last two holes of `kLocateOrder` (h3, h1) each wait for
+the pin of h2, not for each other, and every swage waits for both their pins. On v44's files
+it takes one locate and pin (5 s) off the path tail of stages 2 and 3: 168.067 -> 158.067 s at
+9 and 159.163 -> 149.163 s at 8 (`bound_test`, TestPinChainV1); a fourth pin station adds
+nothing more there (`--stations pin_arms=4`). No registered file carries it.
 ### v1's gap, split as run 107 split the plan
 
 | Where | Plan (107, mean of the three bays' critical paths) | Bound before (225.3) | Bound with stages and moves (291.4) |

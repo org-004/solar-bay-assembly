@@ -303,6 +303,11 @@ def main(argv):
         params["staging"] = out["staging"]
         for g, m in motion.items():
             params["stations"][g]["motion"] = m
+        # order.pin_chain (task 277, layout/pin_chain.h): the bound's bay.pin_chain.
+        params["bay"].pop("pin_chain", None)
+        chain = layout.get("order", {}).get("pin_chain", "serial")
+        if chain != "serial":
+            params["bay"]["pin_chain"] = {"value": chain, "basis": "layout: order.pin_chain"}
         for g in groups:
             params["stations"][g].pop("leg_time_optimal", None)
             if g in topp:

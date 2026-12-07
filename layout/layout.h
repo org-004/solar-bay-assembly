@@ -172,6 +172,11 @@ struct WorkOrder {
   // "early" (as soon as its work before is done; it then waits for the
   // module where the magazine take's retreat left it).
   std::string pin_tools = "just_in_time";
+  // Optional (task 277): the module's pin chain, layout/pin_chain.h: "serial"
+  // (absent: each hole located and pinned before the next is located) or
+  // "h0_h2_then_h3_h1" (V1: h3 and h1 located and pinned at once, by two arms,
+  // after h2; every swage after both). V1 needs swage_after_pins.
+  std::string pin_chain = "serial";
   std::string note;
   std::string basis;
 };

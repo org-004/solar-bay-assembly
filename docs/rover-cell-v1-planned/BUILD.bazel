@@ -1,0 +1,11 @@
+# Task 277: the V1 candidate and stage 1 of its plan, read by
+# //layout:pin_chain_verify_test (the verifier refuses a V1 order without the
+# layout's order.pin_chain).
+filegroup(
+    name = "testdata",
+    srcs = [
+        "candidates/rover_cell_v15_legs_v1d.json",
+        "plans/stage1_v1d_s1.json",
+    ],
+    visibility = ["//layout:__pkg__"],
+)

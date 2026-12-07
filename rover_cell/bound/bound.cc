@@ -12,6 +12,8 @@
 
 #include <nlohmann/json.hpp>
 
+#include "layout/pin_chain.h"
+
 namespace bound {
 
 namespace {
@@ -98,13 +100,27 @@ std::vector<Node> WindowGraph(const Params& p, const std::vector<int>& rails,
   // the module's hole step before it, a swage under swage_after_pins for the
   // module's last pin), whichever station works each step. The order of the
   // swages among themselves is not held under swage_after_pins: none here.
+  // Under the pin chain V1 (Params::pin_chain, layout/pin_chain.h) the
+  // locates wait for the pins V1LocateAfter names and the swages for those
+  // V1SwageAfter names, as the planner's and the verifier's.
+  const bool v1 = p.pin_chain == cell::layout::kPinChainV1;
   auto add_holes = [&](int m, const std::vector<int>& after) {
     std::vector<int> before = after;
+    std::vector<int> pins;  // Node of the pin at each position of the locate order.
     for (int k = 0; k < p.pins_per_module; ++k) {
       const int locate = static_cast<int>(g.size());
+      if (v1 && k > 0) {
+        before.clear();
+        for (int q : cell::layout::V1LocateAfter(k, p.pins_per_module)) before.push_back(pins[q]);
+      }
       g.push_back({"locate", before, m});
       g.push_back({"pin", {locate}, m});
+      pins.push_back(locate + 1);
       before = {locate + 1};
+    }
+    if (v1) {
+      before.clear();
+      for (int q : cell::layout::V1SwageAfter(p.pins_per_module)) before.push_back(pins[q]);
     }
     for (int k = 0; k < p.pins_per_module; ++k) g.push_back({"swage", before, m});
   };
@@ -466,6 +482,17 @@ Params ParseParams(const std::string& json_text) {
   p.rails_held = Count(bay, "rails_held", "bay");
   p.modules_held = Count(bay, "modules_held", "bay");
   p.pins_per_magazine = Count(bay, "pins_per_magazine", "bay");
+  if (bay.contains("pin_chain")) {  // Task 277: {"value": "serial" | V1, "basis": ...}.
+    const json& c = bay.at("pin_chain");
+    if (!c.is_object() || !c.contains("value") || !c.at("value").is_string() ||
+        !c.contains("basis") || !c.at("basis").is_string()) {
+      throw std::runtime_error("bay.pin_chain: not {\"value\": \"...\", \"basis\": ...}");
+    }
+    p.pin_chain = c.at("value").get<std::string>();
+    if (p.pin_chain != cell::layout::kPinChainSerial && p.pin_chain != cell::layout::kPinChainV1) {
+      throw std::runtime_error("bay.pin_chain: not \"serial\" or \"h0_h2_then_h3_h1\"");
+    }
+  }
   const json& t = j.at("time_model");
   p.settle_s = NonNegative(t, "settle_s", "time_model");
   p.leg_speed = Positive(t, "leg_speed", "time_model");

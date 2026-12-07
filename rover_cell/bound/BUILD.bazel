@@ -9,7 +9,10 @@ cc_library(
     visibility = ["//layout:__pkg__"],
     srcs = ["bound.cc"],
     hdrs = ["bound.h"],
-    deps = ["@nlohmann_json//:json"],
+    deps = [
+        "//layout:pin_chain",
+        "@nlohmann_json//:json",
+    ],
 )
 
 cc_binary(

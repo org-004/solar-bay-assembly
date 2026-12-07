@@ -20,6 +20,7 @@
 #include "layout/layout_bays.h"
 #include "layout/layout_least.h"
 #include "layout/layout_measure.h"
+#include "layout/layout_pin_chain.h"
 #include "layout/layout_plan_stages.h"
 #include "layout/layout_ways.h"
 #include "layout/layout_rover.h"
@@ -123,8 +124,7 @@ class Verifier {
       if (e.bay >= 0 && e.bay < bays_) {
         events_[e.bay][e.kind] = &e;
       } else {
-        Fault(Fmt("the event %s is of bay %d; the plan has %d bays", e.kind.c_str(), e.bay,
-                  bays_));
+        Fault(Fmt("the event %s is of bay %d; the plan has %d bays", e.kind.c_str(), e.bay, bays_));
       }
     }
   }
@@ -145,8 +145,7 @@ class Verifier {
     for (int i = 0; i < scene_.ArmCount(); ++i) CheckArm(i);
     StepsAndPhases();
     for (int b = 0; b < bays_; ++b) Order(b);
-    for (const std::string& f : BetweenBays(scene_, plan_, run_, o_.time_tolerance_s,
-                                            o_.tolerance_m)) {
+    for (const std::string& f : BetweenBays(scene_, plan_, run_, o_.time_tolerance_s, o_.tolerance_m)) {
       Fault(f);
     }
     for (const std::string& f : StagedFaults(scene_, run_, plan_, o_)) Fault(f);
@@ -380,8 +379,7 @@ class Verifier {
       if (s.kind == "approach" || s.kind == "retreat") Leg(i, s, where);
     }
     if (std::abs(segs.back().t1 - bay_end_) > tol) {
-      Fault(Fmt("arm %s ends at %.3f s, the bay at %.3f s", name.c_str(), segs.back().t1,
-                bay_end_));
+      Fault(Fmt("arm %s ends at %.3f s, the bay at %.3f s", name.c_str(), segs.back().t1, bay_end_));
     }
     // The arm at its wait pose during each bay's tube_in, clamp and bay_out,
     // with its first tool during tube_in and bay_out.
@@ -917,15 +915,18 @@ class Verifier {
       if (s.kind == "locate" || s.kind == "pin" || s.kind == "swage") {
         const int m = s.index / 4;
         before(end_of_work("module_set", m), Fmt("module %d's set has ended", m));
-        // swage_after_pins (layout/layout.h): a swage after the module's last
-        // pin, not after the swage before it.
+        // swage_after_pins (layout/layout.h): a swage after the module's last pin, not after the
+        // swage before it; under order.pin_chain V1, layout/layout_pin_chain.h's rule.
         const bool after_pins = L.swage_after_pins && s.kind == "swage";
         auto it = after_pins ? last_pin.find(m) : last_hole.find(m);
-        if (it != (after_pins ? last_pin.end() : last_hole.end())) {
-          auto t = times_.find(it->second);
-          if (t != times_.end()) {
-            before(t->second.end, StepName(Step(it->second), it->second) + " has ended");
-          }
+        std::vector<int> needs;
+        if (!PinChainV1(L) && it != (after_pins ? last_pin.end() : last_hole.end())) needs = {it->second};
+        for (int q : HoleStepNeeds(L, run_.reports[b]->steps, static_cast<int>(&s - &run_.reports[b]->steps[0]))) {
+          if (PinChainV1(L)) needs.push_back(in_plan(q));
+        }
+        for (int q : needs) {
+          auto t = times_.find(q);
+          if (t != times_.end()) before(t->second.end, StepName(Step(q), q) + " has ended");
         }
         last_hole[m] = n;
         if (s.kind == "pin") last_pin[m] = n;
@@ -980,8 +981,7 @@ VerifyReport VerifyPlan(const Layout& layout, const ModelPaths& paths, const Pla
   if (layout_sha256 != plan.layout_sha256) {
     return VerifyPlanWithReport(layout, paths, plan, layout_sha256, {}, options);
   }
-  return VerifyPlanWithReport(layout, paths, plan, layout_sha256, CheckLayout(layout, paths),
-                              options);
+  return VerifyPlanWithReport(layout, paths, plan, layout_sha256, CheckLayout(layout, paths), options);
 }
 
 VerifyReport VerifyMixedPlan(const Layout& layout, const Layout& twin, const ModelPaths& paths,

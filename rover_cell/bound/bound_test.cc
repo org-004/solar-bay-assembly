@@ -334,6 +334,33 @@ std::string ReadFile(const std::string& path) {
   return text.str();
 }
 
+void TestPinChainV1() {
+  // Task 277: bay.pin_chain "h0_h2_then_h3_h1" (layout/pin_chain.h). On v44's
+  // file the module's chain loses one locate and pin (3 + 2 s) from the path
+  // tail of stages 2 and 3 at both types; absent, the file's bound is v44's.
+  for (const std::string t : {"", "_m8"}) {
+    const std::string text = ReadFile("rover_cell/bound/rover_cell_v15_legs" + t + ".json");
+    const bound::Params serial = bound::ParseParams(text);
+    Check(serial.pin_chain == "serial", "v44" + t + ": the chain is serial without the field");
+    std::string v1 = text;
+    const std::string at = "\"bay\": {";
+    v1.replace(v1.find(at), at.size(),
+               at + "\"pin_chain\": {\"value\": \"h0_h2_then_h3_h1\", \"basis\": \"test\"}, ");
+    const bound::Params p = bound::ParseParams(v1);
+    Check(p.pin_chain == "h0_h2_then_h3_h1", "v44" + t + ": V1 read");
+    Near(bound::Compute(serial).bound_s - bound::Compute(p).bound_s, 10.0, "v44" + t + ": V1's gain");
+    std::string bad = text;
+    bad.replace(bad.find(at), at.size(), at + "\"pin_chain\": {\"value\": \"h3_first\", \"basis\": \"t\"}, ");
+    bool threw = false;
+    try {
+      bound::ParseParams(bad);
+    } catch (const std::runtime_error&) {
+      threw = true;
+    }
+    Check(threw, "v44" + t + ": an unknown pin_chain is refused");
+  }
+}
+
 void TestPinLevers() {
   // Run 131: the two pin-arm levers on v2_ma2. Pin arms that follow the
   // tube work module 2's holes in stage 2 and module 5's in stage 3
@@ -511,6 +538,7 @@ int main() {
   TestV2Ma2();
   TestV3();
   TestPinLevers();
+  TestPinChainV1();
   TestV4();
   TestV5();
   TestV6();

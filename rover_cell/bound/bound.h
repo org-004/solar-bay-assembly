@@ -93,6 +93,10 @@ struct Params {
   int rails_held = 1;          // Rails one station carries at once.
   int modules_held = 1;        // Modules one station carries at once.
   int pins_per_magazine = 36;  // Pins one pins_take brings.
+  // The module's pin chain (layout/pin_chain.h, task 277): the file's optional
+  // bay.pin_chain, written by layout_terms.py from the layout's order.pin_chain.
+  // "serial" (absent) or "h0_h2_then_h3_h1" (V1: the last two holes at once).
+  std::string pin_chain = "serial";
   double settle_s = 0;         // Floor of the move into a visit.
   double leg_speed = 0, leg_accel = 0;          // Approach legs.
   double retreat_speed = 0, retreat_accel = 0;  // Retreat legs.
