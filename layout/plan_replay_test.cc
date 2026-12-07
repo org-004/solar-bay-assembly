@@ -634,12 +634,12 @@ TEST(Ordered, ASetBeforeItsRailsBoltsIsFoundUnderTakeAhead) {
 
 // order.module_set_after (task 262; RailStepBefore, layout/layout_plan_stages.h):
 // absent, a gate waits for the rails' strap bolts; "rail_sets", for their sets.
-// The chosen v43's plan (rover_cell_v15, "rail_sets") sets modules before
+// The chosen v44's plan (rover_cell_v16, "rail_sets", as v43's) sets modules before
 // their rails' bolts are driven: it passes the order check as it is, and read
 // with the field at "rail_bolts" the verifier names a set before a strap bolt.
 // Removing RailStepBefore from the verifier fails this test.
 TEST(SetsAfterRails, TheChosenPlanPassesOnlyUnderRailSets) {
-  const OrderedPlan o = NamedPlan("rover_cell_v15");
+  const OrderedPlan o = NamedPlan("rover_cell_v16");
   ASSERT_TRUE(o.error.empty()) << o.error;
   ASSERT_EQ(RailStepBefore(o.layout), "rail_set");
   VerifyReport r =

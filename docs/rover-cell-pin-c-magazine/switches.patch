@@ -1,0 +1,83 @@
+diff --git a/layout/layout_plan.cc b/layout/layout_plan.cc
+index 266ad2b..92aa24e 100644
+--- a/layout/layout_plan.cc
++++ b/layout/layout_plan.cc
+@@ -455,7 +455,7 @@ bool Planner::Assemble() {
+       }
+       double tp = 0.0;
+       const int pi = static_cast<int>(blocks_.size());
+-      add_move(a, park, pi, w, "wait", bay_after(a, magazine ? "rails" : st.phase, stage, si), tp);
++      add_move(a, park, pi, w, "wait", bay_after(a, magazine && !getenv("MAG_WORLD") ? "rails" : st.phase, stage, si), tp);
+       if (!park.segs.empty()) {
+         blocks_.push_back(park);
+         arm_blocks_[a].push_back(pi);
+@@ -607,7 +607,7 @@ bool Planner::Assemble() {
+       StepScene at = scenes_[stage]->AtWorkPoint(*wp, Leg::kApproach);
+       if (staged_) BuiltInStage(scopes_[stage], pallet_total, &at);
+       Built built = UnionOfBuilt(at.built);
+-      if (!leader) Lead(stage, staged_ && st.kind == "pins_take" ? "rails" : st.phase, &built);
++      if (!leader) Lead(stage, staged_ && st.kind == "pins_take" && !getenv("MAG_WORLD") ? "rails" : st.phase, &built);
+       beside(a, si, &built);
+       Built narrow = built;  // Without the modules set after the hole's.
+       narrow.modules.clear();
+@@ -1039,7 +1039,15 @@ Planner::Conflict Planner::Check(int a, const Block& b, double s, mjData* d) {
+     }
+     const Nearest nw = AgainstWays(*scene_, d, set, ways, t, f_.clearance_m + f_.plan_pad_m);
+     if (nw.distance < f_.clearance_m + f_.plan_pad_m) return Conflict{true, a, t, nw, false, true, mine, mine, -1, kind};
++    const bool ghost_me = getenv("MAG_GHOST") && (report_.steps[b.step_index].kind == "pins_take" || b.magazine);
+     for (const Other& x : others) {
++      if (ghost_me) break;
++      if (getenv("MAG_GHOST") && x.segment >= 0) {
++        const Segment& xs = rows_[x.arm].segments[x.segment];
++        bool skip = xs.from.rfind("pins_take", 0) == 0 || xs.to.rfind("pins_take", 0) == 0;
++        for (const BayStep& q : report_.steps) if (q.number == xs.step && q.kind == "pins_take") skip = true;
++        if (skip) continue;
++      }
+       ++schedule_queries_;
+       const double apart = f_.clearance_m + f_.plan_pad_m;
+       const Nearest nn = scene_->LeastDistance(d, set, ArmObstacles(x.arm, x.tool, x.held), apart);
+@@ -1316,7 +1324,7 @@ bool Planner::Schedule() {
+         }
+       }
+       for (const Block& pb : blocks_) {
+-        if (!pb.magazine || pb.stage != b.stage || !pb.in_range ||
++        if (!pb.magazine || pb.stage != b.stage || !pb.in_range || getenv("MAG_NO_GATE") ||
+             report_.steps[b.step_index].kind != "module_set") {
+           continue;
+         }
+@@ -1370,6 +1378,7 @@ bool Planner::Schedule() {
+       }
+       const std::string me = scene_->arm(c.arm).use->name;
+       const BayStep& st = report_.steps[b.step_index];
++      if (getenv("PLAN_SCHED_DEBUG")) fprintf(stderr, "SCHED %s step %d park %d ready %.2f s %.2f any %d other %s t %.2f standing %d\n", me.c_str(), st.number, (int)b.parking, c.ready, s, (int)conflict.any, conflict.any ? scene_->arm(conflict.other).use->name.c_str() : "-", conflict.t, (int)standing);
+       if (!conflict.any) {
+         std::string wait_reason;
+         if (s > c.ready) {
+@@ -1425,6 +1434,7 @@ bool Planner::Schedule() {
+           blocks_[k].placed = false;
+         }
+         blocks_[last].after = yield_to;
++        if (getenv("PLAN_SCHED_DEBUG")) fprintf(stderr, "SCHED yield block %d after %d\n", last, yield_to);
+         continue;
+       }
+     }
+diff --git a/layout/layout_plan_stages.cc b/layout/layout_plan_stages.cc
+index 6cc9507..6dbf5f7 100644
+--- a/layout/layout_plan_stages.cc
++++ b/layout/layout_plan_stages.cc
+@@ -1,5 +1,6 @@
+ // See layout/layout_plan_stages.h: staged work in the plan.
+ 
++#include <cstdlib>
+ #include "layout/layout_plan_stages.h"
+ 
+ #include <algorithm>
+@@ -422,7 +423,7 @@ std::vector<std::string> StagedFaults(const LayoutScene& scene, const BayRun& ru
+                                  s.arm.c_str(), number, s.what.c_str(), start, last_bolt[k]));
+         }
+       }
+-      if (s.kind != "pins_take") continue;
++      if (s.kind != "pins_take" || getenv("MAG_NO_GATE")) continue;
+       const ArmPlan* ap = nullptr;
+       for (const ArmPlan& a : plan.arms) {
+         if (a.name == s.arm) ap = &a;

@@ -52,7 +52,8 @@ namespace {
 // 8 modules (task 209: v11, v11_m8); v11 with its small arms so timed (task 223: v12,
 // v12_m8); v12 on the motors from KUKA's data with runs 216, 218 and 221's levers (task 227:
 // v13, v13_m8); v13 with task 240's and 222's levers (task 248: v14, v14_m8); v14 with
-// a module's set after its rails' sets (task 262: v15, v15_m8).
+// a module's set after its rails' sets (task 262: v15, v15_m8); v15 with pin_arm_c's magazine
+// at platform b's +Y end (task 267: v16, v16_m8).
 const std::vector<std::string>& StagedNames() {
   static const std::vector<std::string> names = {
       "rover_cell_v1", "rover_cell_v2", "rover_cell_v3",    "rover_cell_v4",
@@ -61,7 +62,7 @@ const std::vector<std::string>& StagedNames() {
       "rover_cell_v9", "rover_cell_v9_two", "rover_cell_v10", "rover_cell_v11",
       "rover_cell_v11_m8", "rover_cell_v12", "rover_cell_v12_m8", "rover_cell_v13",
       "rover_cell_v13_m8", "rover_cell_v14", "rover_cell_v14_m8", "rover_cell_v15",
-      "rover_cell_v15_m8"};
+      "rover_cell_v15_m8", "rover_cell_v16", "rover_cell_v16_m8"};
   return names;
 }
 
@@ -137,9 +138,9 @@ const Committed& TheCommitted(const std::string& name) {
 #define NEED_LAYOUT_OF(name)                   \
   const Committed& c = TheCommitted(name);     \
   if (!c.error.empty()) FAIL() << c.error;
-// The cases on a made-up bay read the chosen version's layout (rover_cell_v15,
+// The cases on a made-up bay read the chosen version's layout (rover_cell_v16,
 // whose report a push makes), run 246; they read rover_cell_v1's before.
-#define NEED_LAYOUT() NEED_LAYOUT_OF("rover_cell_v15")
+#define NEED_LAYOUT() NEED_LAYOUT_OF("rover_cell_v16")
 
 // And the committed plan, skipped while there is none.
 #define NEED_COMMITTED_OF(name) \
@@ -159,7 +160,8 @@ std::string Short(int index) {
                                         "RoverCellV9Two", "RoverCellV10", "RoverCellV11",
                                         "RoverCellV11M8", "RoverCellV12", "RoverCellV12M8",
                                         "RoverCellV13", "RoverCellV13M8", "RoverCellV14",
-                                        "RoverCellV14M8", "RoverCellV15", "RoverCellV15M8"};
+                                        "RoverCellV14M8", "RoverCellV15", "RoverCellV15M8",
+                                        "RoverCellV16", "RoverCellV16M8"};
   return names[index];
 }
 
