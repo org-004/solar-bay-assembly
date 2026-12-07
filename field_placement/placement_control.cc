@@ -35,6 +35,7 @@ constexpr double kTouchZone = 0.0015;    // m, the touch counts within this of t
 // 0.1 s on the 467 kN/m of the tyres and masts in series) and its speed cap.
 constexpr double kSeatAdmittance = 4.7e4;
 constexpr double kSeatAdmitSpeed = 0.005;
+constexpr double kEdgeTurn = 2.4 * kDeg, kEdgeRamp = 0.5 * kDeg;  // task 285: P7's turn, rad
 
 struct Sample {
   double q, v, a;
@@ -849,7 +850,12 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
           const double pitch = std::atan2(sense.saddle.z - settings_.lower_overshoot, reach);
           const double yaw = -std::atan2(sense.saddle.x, reach);
           const Mat3 turn = Rz(yaw) * Rx(pitch);
-          const Vec3 end{0, EndY(settings_.bay), 0};
+          // Task 285: a turn past kEdgeTurn (a crest at pile A) pivots toward the
+          // face's rim that it presses into the seated shoulder (below for a
+          // turn down): about the centre 3.4 deg drove it r sin 3.4 deg = 3.7 mm
+          // in, 1.6 kN axial. Below kEdgeTurn (flat ground's 2.3 deg) as before.
+          const double edge = std::clamp((std::abs(pitch) - kEdgeTurn) / kEdgeRamp, 0.0, 1.0);
+          const Vec3 end{0, EndY(settings_.bay), std::copysign(kTubeRadius * edge, pitch)};
           // Task 146: Y (the drive) takes its share of the turn about the end
           // (the centre comes L/2 (1 - cos) toward it); the seat's admittance
           // acts on top (Step's end).
