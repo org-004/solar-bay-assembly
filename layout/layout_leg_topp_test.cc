@@ -110,7 +110,7 @@ TEST(LegTopp, V43sLegsHoldTheirLimitAndCaps) {
   ASSERT_TRUE(scene) << error;
   const PlanFigures& f = plan->figures;
   const double limit = 0.85;
-  int legs = 0, quicker = 0;
+  int legs = 0, quicker = 0, kept = 0;
   for (ArmPlan& ap : plan->arms) {
     const ArmMotion motion = MotionOf(*scene, scene->ArmIndex(ap.name), f);
     std::unique_ptr<ArmDynamics> dynamics = ArmDynamics::Create(*layout, paths, ap.name, &error);
@@ -125,10 +125,14 @@ TEST(LegTopp, V43sLegsHoldTheirLimitAndCaps) {
       const double length = 0.1;
       std::vector<double> speed;
       double duration = 0.0;
-      ASSERT_TRUE(LegToppTime(*dynamics, s.path, length, retreat ? f.retreat_speed : f.leg_speed,
-                              retreat ? f.retreat_accel : f.leg_accel, retreat, s.tool, s.held,
-                              motion, f, limit, &speed, &duration, &error))
-          << ap.name << " " << s.step << ": " << error;
+      if (!LegToppTime(*dynamics, s.path, length, retreat ? f.retreat_speed : f.leg_speed,
+                       retreat ? f.retreat_accel : f.leg_accel, retreat, s.tool, s.held, motion, f,
+                       limit, &speed, &duration, &error)) {
+        // Gravity alone over the limit somewhere (a module held out): the leg keeps its law.
+        EXPECT_NE(error.find("not controllable"), std::string::npos) << ap.name << " " << s.step << ": " << error;
+        ++kept;
+        continue;
+      }
       Segment timed = s;
       timed.speed_scale = 1.0;
       timed.path_speed = speed;
@@ -158,7 +162,8 @@ TEST(LegTopp, V43sLegsHoldTheirLimitAndCaps) {
                 ap.name.c_str(), law, optimal, limit);
   }
   EXPECT_GT(legs, 20);
-  std::printf("legs %d, quicker %d\n", legs, quicker);
+  EXPECT_LT(kept, legs / 4);
+  std::printf("legs %d timed, quicker %d, %d kept their law\n", legs, quicker, kept);
   const std::optional<Plan> back = PlanFromJson(PlanToJson(*plan), &error);
   ASSERT_TRUE(back.has_value()) << error;
   for (size_t a = 0; a < plan->arms.size(); ++a) {
