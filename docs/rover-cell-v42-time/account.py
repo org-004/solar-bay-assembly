@@ -315,6 +315,13 @@ def main(argv):
                     got["module_arm_a moves on the path"] += d
                 if arm == "module_arm_a" and w.startswith("take module"):
                     got["module take on the path (module_arm_a)"] += d
+                    if k > 0 and seg is not None and all(
+                            not x[4].startswith("take module") or x[0] != "module_arm_a"
+                            or x[2] >= t0 - 1e-9 or x[4] == w for x in chain):
+                        got["first module take of stages 2 and 3 on the path"] += d
+                if kind in ("approach", "retreat") and seg is not None:
+                    got["legs on the path above the leg law at full speed (d x (1 - scale))"] += \
+                        d * (1.0 - seg.get("speed_scale", 1.0))
         for key, v in got.items():
             pieces.setdefault(key, [0.0] * bays)[b] = v
     for key, vals in pieces.items():

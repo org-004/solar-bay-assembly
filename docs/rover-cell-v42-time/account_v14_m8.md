@@ -63,8 +63,10 @@ cycle_s: plan 354.8581, terms 354.8576, difference -0.0006 s
 | pin arm waiting for another arm to pass | 45.00 | 39.75 | 39.50 | 41.42 |
 | pin moves against the time model (track lifted) | 4.18 | 4.18 | 4.18 | 4.18 |
 | track-limited seconds, every arm's moves | 17.15 | 16.66 | 20.12 | 17.98 |
+| legs on the path above the leg law at full speed (d x (1 - scale)) | 7.32 | 7.39 | 6.94 | 7.21 |
 | module_arm_a moves on the path | 27.93 | 26.52 | 14.29 | 22.91 |
 | module take on the path (module_arm_a) | 18.64 | 18.69 | 5.42 | 14.25 |
+| first module take of stages 2 and 3 on the path | 11.10 | 11.01 | 5.42 | 9.18 |
 | pin arm back to its wait pose at a stage's end (transfer, bay_out wait) | 0.74 | 0.74 | 0.74 | 0.74 |
 | first rail take of a stage on the path (module_arm) | 0.00 | 0.00 | 5.81 | 1.94 |
 | strap bolt on the path (the set waits for its rails' bolts) | 0.00 | 0.00 | 8.68 | 2.89 |
