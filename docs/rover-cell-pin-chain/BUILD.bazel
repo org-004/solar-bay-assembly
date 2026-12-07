@@ -1,0 +1,16 @@
+# Task 251, R5 only: the least distance between two pin arms at given poses.
+# bazel build --config=agent --check_visibility=false //docs/rover-cell-pin-chain:arm_gap
+load("@rules_cc//cc:cc_binary.bzl", "cc_binary")
+
+cc_binary(
+    name = "arm_gap",
+    srcs = ["arm_gap.cc"],
+    # Not in //...: it needs --check_visibility=false (layout_check is visible to //physics only).
+    tags = ["manual"],
+    deps = [
+        "//layout",
+        "//layout:layout_check",
+        "//layout:layout_model",
+        "@mujoco",
+    ],
+)
