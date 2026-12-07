@@ -57,7 +57,8 @@ python3 -I $D/table.py > $D/tables.md                         # R1, R2 and R3's 
 ```
 
 `track_time` re-times each move with `ToppTime` as the planner does (the replay matches `planned_s`
-within 3e-5 s on all 791 moves). It times them again with the track's acceleration lifted, and
+within 3e-5 s on all 791 moves). One move (module_arm_a step 400, bay 2 at 9, off the path) cannot be
+timed with the track lifted ("rest is not controllable"), so its track term is counted as 0. It times them again with the track's acceleration lifted, and
 again with the track's acceleration, speed and servo force all lifted. The account's track term
 is the plan's time less that last figure, on the path.
 
@@ -101,8 +102,8 @@ The rows sum to the plan's events within **0.0020 s**: one_bay_s 398.6520 / 398.
 362.0776 / 362.0786 (8); cycle_s 390.8058 / 390.8073 and 354.8576 / 354.8581. The difference is
 `cycle_bound`'s rounding of the exchange. The track term, over all moves of the
 three bays (on the path or not), is 52.75 s for module_arm, 61.59 for pin_arm_b, 46.68 for pin_arm_a,
-36.13 for bolt_arm, 27.13 for pin_arm_c and 16.29 for module_arm_a at 9 (`track_v14.txt`). The acceleration alone
-is 75-94 % of it at the pin arms and module_arm_a, and about half at module_arm and bolt_arm. The
+36.13 for bolt_arm, 27.13 for pin_arm_c and 11.39 for module_arm_a at 9 (`track_v14.txt`). The acceleration alone
+is 67-94 % of it at the pin arms and module_arm_a, and about half at module_arm and bolt_arm. The
 rest is the track's speed and servo force.
 Per stage and per bay: `account_v14.md`, `account_v14_m8.md`.
 
