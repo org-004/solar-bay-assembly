@@ -1,5 +1,6 @@
 #include "layout/layout_critical.h"
 
+#include <cstdlib>
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
@@ -226,7 +227,7 @@ class Walker {
       // modules_start (layout/layout_plan_stages.h): a take, or with
       // "take_ahead" a set, after the bolts of its module's two rails.
       for (int rail : RailsBoltedBefore(layout_, *st)) {
-        const int k = find("strap_bolt", rail);
+        const int k = find(std::getenv("SBA_SETS_AFTER_RAILS") != nullptr ? "rail_set" : "strap_bolt", rail);
         if (k >= 0) needs.emplace_back(base + k, false);
       }
     } else if (st->kind == "module_take" && FirstTakeAfterAllBolts(layout_)) {

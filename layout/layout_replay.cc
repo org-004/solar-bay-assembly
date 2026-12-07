@@ -6,6 +6,7 @@
 
 #include "layout/layout_plan.h"
 
+#include <cstdlib>
 #include <algorithm>
 #include <cmath>
 #include <cstdarg>
@@ -934,7 +935,7 @@ class Verifier {
       // RailsBoltedBefore): a take, or with "take_ahead" a set, of module m
       // after the bolts of rails m and m+1.
       for (int rail : RailsBoltedBefore(L, s)) {
-        auto it = number.find({"strap_bolt", rail});
+        auto it = number.find({std::getenv("SBA_SETS_AFTER_RAILS") != nullptr ? "rail_set" : "strap_bolt", rail});
         auto t = it == number.end() ? times_.end() : times_.find(it->second);
         if (t != times_.end()) before(t->second.end, Fmt("rail %d's strap bolt is driven", rail));
       }

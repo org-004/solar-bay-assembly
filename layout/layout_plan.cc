@@ -1249,8 +1249,11 @@ bool Planner::Schedule() {
       // modules_start (layout/layout_plan_stages.h): a take, or with
       // "take_ahead" a set, after the strap bolts of its module's two rails.
       for (int rail : RailsBoltedBefore(layout_, st)) {
-        auto it = bolt_step.find(rail);
-        if (it != bolt_step.end()) needs.push_back({it->second, false});
+        // Task 257 (analysis branch, SBA_SETS_AFTER_RAILS): after the rails' sets, not their bolts.
+        const std::map<int, int>& by =
+            std::getenv("SBA_SETS_AFTER_RAILS") != nullptr ? rail_set_step : bolt_step;
+        auto it = by.find(rail);
+        if (it != by.end()) needs.push_back({it->second, false});
       }
     } else if (FirstTakeAfterAllBolts(layout_) &&
                first_take[stage_of_step_[st.number]] == st.number) {
