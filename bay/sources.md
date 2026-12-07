@@ -323,7 +323,7 @@ tube from straight up (1.06 with module 0's pins withdrawn; 260's single module 
 beyond the tab's own 0.86 (the saddle's 0.5 mm of play adds to it) and level with the 1.02 at
 which pins miss when the tube itself turns, so a holder's angle and this turn are one budget.
 In motion a rail turns further and comes back: up to 1.37 degrees while module 0 is located
-from the worst. Not modelled: the strap's tightening (taken as fixing the rail where it sits),
+from the worst. The strap's tightening keeps the rails where they sit (task 265, below). Not modelled:
 a tube that moves while modules are set (the rover's drive), the rails' spread on a bay of 8 or 9 (two modules on three
 rails is the smallest scene with a shared rail; each further module sees the same pattern:
 a located neighbour on one rail, a free rail on the other).
@@ -353,10 +353,46 @@ the turn's sign: on a level tube, module 1 located +X first turns the rails - (-
 3.5 across after module 0 centred, against +0.968 in the plan's order), and after module 0
 from the worst (rails turned +) it turns them back against module 0: 1.52 degrees apart, a
 hole 2.238 across, outside the play (1 of 6 fails). Every module is to be located in the same
-order. Not modelled: the strap's clamp (the remaining unmodelled step).
+order.
+
+**The strap's clamp under the modules (task 265).** 263's scene with each strap's bolt
+tightened, rail 0, 1, 2 (the plan's order), its force ramped from 0 to the preload in 0.4 s
+and held 0.2 s (`bay/strap_clamp.h`; `StrapClampTest` in `bay/shared_rail_physics_test.cc`,
+weekly twin `//bay:strap_clamp_physics_weekly_test`). The preload is T / (K d) = 17.6 /
+(0.20 x 0.008) = 11.0 kN, K the nut factor of a zinc-plated steel bolt [S68], 52% of the
+M8 8.8's 21.2 kN proof load [S70]. The strap is a band of no stiffness: tension 11.0 kN at the
+ears, less the capstan's loss to the tube as the band slides towards them (friction 0.61, about
+90 degrees each side: 4.22 kN at each pin), pulling each pin in the webs' notches along the
+line to where the band leaves the tube, all computed from the rail's pose at each step, so the
+rail's roll and its 0.5 mm on the saddle change the lines, the wraps and the two tensions; the
+bolt's play in its 9.0 hole moves the ears along the band and the clamp's line along the tube.
+Clamped (a) after both modules are located (noses in) and (b) after module 0 is pinned (noses
+out, its four pins stiff point joints to its rails) and module 1 located, from 263's tightest
+starts (3.5 across / 3.5 across, centred / mirror), the tube at 0 and +/-0.8 degrees, setter
+that sees the rails: all 12 runs pass. The clamp turns all three rails together back towards
+upright by 0.025 to 0.101 degrees (peak 0.113 during it), moves each by at most 0.125 mm
+(down 0.007 to 0.034, the saddle seating), leaves each module's two rails within 0.002 degrees
+of each other, the tabs at least 6.46 deep and at most 0.86 off axis, needs at most 73 N of a
+nose, and puts at most 409 N of shear on a set pin, 3% of a 1/4 in steel lockbolt's
+13.6 kN (3,050 lbf, the lowest published [S69]). The tightest is the hole across: the rails'
+turn moves the slots under a module held by its noses, from 1.917 to 2.074 of 2.200 (+0.8,
+both from 3.5 across, clamped before pinning); clamped after module 0's pins at most 1.951
+(1.947 before). Bounded at +0.8 by the bolt's +/-0.5 mm in its hole and its torque at 0.9 and
+1.1 (16 runs): all pass, the two pins' tensions differ by at most 1.0% (4,619 / 4,664 N), the
+largest clamp-induced roll is 0.116 degrees (peak; 0.095 at the end), the worst hole 2.076
+across, the largest pin shear 445 N. With the band's friction at the kinetic 0.47 [S65] or at
+0.3 (pin tensions 5.8 and 7.6 kN; +0.5 mm, 1.1) all 8 runs pass too: roll at most 0.109
+degrees, hole 2.072 across, pin shear 707 N, module 1's rails 0.020 degrees apart.
+So the clamp may follow the modules' sets as task 262 assumes, with no condition on when the
+bolt is tightened; the margin it spends is the hole across, 0.13 mm of the pins' play. Not
+modelled: the strap's stretch, the ears' bending, thread friction and the tool's reaction
+(the tensions are as the capstan leaves them, and held), a strap pressed on the tube above its
+equator, a tube that moves.
 
 | Figure | Value | Source, computation or reason | Basis |
 |---|---|---|---|
+| Strap bolt's preload | 11.0 kN (9.9 to 12.1 at the torque's +/-10%) | 17.6 N m / (0.20 x 8 mm); nut factor 0.20 for zinc-plated steel [S68] | derived |
+| Shear rating of a 1/4 in steel lockbolt | 13.6 kN (3,050 lbf) | The lowest single shear of a 1/4 in carbon steel HuckBolt [S69] | published |
 | How the reference fixes a rail round the tube | 1 tab in 1 hole, then levelled within 1 degree, then clamped | Manual, task H.2 [S7] | published |
 | Moment about the axis from a module resting on one side only | 73 N m | 32.4 kg x 9.81 x 0.230 m: the whole module on one end of its rails | derived |
 | Moment from a rail resting on one side only | 5.3 N m | 2.35 kg x 9.81 x 0.230 m | derived |
@@ -812,3 +848,9 @@ or a public filing that attaches the document.
 [S66] 20' Flatrack. Hapag-Lloyd. <https://www.hapag-lloyd.com/en/services-information/cargo-fleet/container/20-flatrack.html>. Read 2026-11-26. Taken: height bottom 370 mm, tare 2,900 kg, max gross 45,000 kg, max payload 42,100 kg, inside height 2,233 mm.
 
 [S67] 20-foot flat rack dimensions. Senate Freight. <https://senatefreight.com/container-types/20-flat-rack>. Read 2026-11-26. Taken: tare 2,900 kg, max gross 45,000 kg (no base height given).
+
+[S68] Shigley's Mechanical Engineering Design (Budynas and Nisbett), table 8-15, torque factor K by bolt condition. Not read online in task 265; the table's values as widely reproduced. Taken: K = 0.20 for zinc-plated and for plain dry steel bolts.
+
+[S69] HuckBolt C6L rivet lockbolt, carbon steel, 1/4 in. Lawson Products listing. <https://www.lawsonproducts.com/products/huckbolt%c2%ae-c6l%c2%ae-rivet-lockbolt-carbon-steel-1-4-1504936>. Found 2026-12-07 (search result). Taken: shear strength 3,050 lb; a Huck BobTail small-diameter catalogue's 1/4 in rows list 3,050 to 4,300 lb for steel.
+
+[S70] ISO 898-1, mechanical properties of carbon steel bolts. Not read online in task 265. Taken: proof stress of class 8.8 (d <= 16 mm) 580 MPa; M8's stress area 36.6 mm2 (ISO 898-1 table): proof load 21.2 kN.
