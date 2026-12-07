@@ -124,6 +124,8 @@ cc_test(
 cc_test(
     name = "locate_physics_test",
     size = "medium",
+    # 177 s alone, over 300 s under a full check.sh beside other slots (task 264).
+    timeout = "long",
     srcs = [
         "locate_physics_test.cc",
         "locate_scene.h",
