@@ -51,7 +51,7 @@ namespace {
 // its own torque (run 187: v9, v9_two, v10), and v8_ta so timed at 9 and at
 // 8 modules (task 209: v11, v11_m8); v11 with its small arms so timed (task 223: v12,
 // v12_m8); v12 on the motors from KUKA's data with runs 216, 218 and 221's levers (task 227:
-// v13, v13_m8).
+// v13, v13_m8); v13 with task 240's and 222's levers (task 248: v14, v14_m8).
 const std::vector<std::string>& StagedNames() {
   static const std::vector<std::string> names = {
       "rover_cell_v1", "rover_cell_v2", "rover_cell_v3",    "rover_cell_v4",
