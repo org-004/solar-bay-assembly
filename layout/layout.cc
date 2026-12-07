@@ -223,7 +223,7 @@ Layout ReadOnPlatforms(const Json& j) {
   if (j.contains("order")) {
     const Json& o = j.at("order");
     const std::string op = "order";
-    Fields(o, op, {"modules", "modules_start", "pin_tools", "note", "basis"});
+    Fields(o, op, {"modules", "modules_start", "module_set_after", "pin_tools", "note", "basis"});
     const Json& mods = o.at("modules");
     Array(mods, Sub(op, "modules"));
     const int n = PointCount(l, "module_set");
@@ -249,6 +249,13 @@ Layout ReadOnPlatforms(const Json& j) {
       throw LayoutError(Sub(op, "modules_start"),
                         "is \"after_all_bolts\", \"after_their_rails\" or \"take_ahead\", not \"" +
                             l.order.modules_start + "\"");
+    }
+    if (o.contains("module_set_after")) {  // Task 262: absent = "rail_bolts".
+      l.order.module_set_after = String(o.at("module_set_after"), Sub(op, "module_set_after"));
+      if (l.order.module_set_after != "rail_bolts" && l.order.module_set_after != "rail_sets") {
+        throw LayoutError(Sub(op, "module_set_after"), "is \"rail_bolts\" or \"rail_sets\", not \"" +
+                                                           l.order.module_set_after + "\"");
+      }
     }
     l.order.pin_tools = String(FIELD(o, op, "pin_tools"));
     if (l.order.pin_tools != "just_in_time" && l.order.pin_tools != "early") {

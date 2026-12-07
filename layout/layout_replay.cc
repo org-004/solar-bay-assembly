@@ -930,13 +930,13 @@ class Verifier {
         last_hole[m] = n;
         if (s.kind == "pin") last_pin[m] = n;
       }
-      // modules_start (layout/layout.h, WorkOrder; layout/layout_plan_stages.h,
-      // RailsBoltedBefore): a take, or with "take_ahead" a set, of module m
-      // after the bolts of rails m and m+1.
+      // modules_start (layout/layout.h, WorkOrder; layout_plan_stages.h): a take, or with
+      // "take_ahead" a set, of module m after the bolts (or sets, 262) of rails m and m+1.
+      const bool sets = RailStepBefore(L) == "rail_set";
       for (int rail : RailsBoltedBefore(L, s)) {
-        auto it = number.find({"strap_bolt", rail});
+        auto it = number.find({RailStepBefore(L), rail});
         auto t = it == number.end() ? times_.end() : times_.find(it->second);
-        if (t != times_.end()) before(t->second.end, Fmt("rail %d's strap bolt is driven", rail));
+        if (t != times_.end()) before(t->second.end, Fmt(sets ? "rail %d is set" : "rail %d's strap bolt is driven", rail));
       }
       if (s.kind == "module_take" && first_take && !L.staging && FirstTakeAfterAllBolts(L)) {
         first_take = false;

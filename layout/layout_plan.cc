@@ -358,15 +358,13 @@ bool Planner::Assemble() {
         std::find(module_setters.begin(), module_setters.end(), arm) != module_setters.end()) {
       return;
     }
-    for (int m : ModuleOrder(layout_)) {
-      const std::map<std::string, size_t> latest = BesideModuleLatest(report_.steps, m);
-      auto it = latest.find(arm);
-      if (it != latest.end() && it->second >= si) break;
+    for (int m : ModulesBeside(layout_, report_.steps, arm, si)) {
       if (std::find(b->modules.begin(), b->modules.end(), m) == b->modules.end()) {
         b->modules.push_back(m);
       }
     }
     std::sort(b->modules.begin(), b->modules.end());
+    // ModulesBeside (layout/layout_ways.h): with "rail_sets" (262) none of a later stage either.
   };
   auto bay_after = [&](int a, const std::string& phase, int stage, size_t si) {
     Built b;
@@ -1221,11 +1219,12 @@ bool Planner::Schedule() {
         }
       }
     } else if (!RailsBoltedBefore(layout_, st).empty()) {
-      // modules_start (layout/layout_plan_stages.h): a take, or with
-      // "take_ahead" a set, after the strap bolts of its module's two rails.
+      // modules_start (layout/layout_plan_stages.h): a take, or with "take_ahead" a set,
+      // after the strap bolts (or, module_set_after "rail_sets", the sets) of its two rails.
+      const std::map<int, int>& gate = RailStepBefore(layout_) == "rail_set" ? rail_set_step : bolt_step;
       for (int rail : RailsBoltedBefore(layout_, st)) {
-        auto it = bolt_step.find(rail);
-        if (it != bolt_step.end()) needs.push_back({it->second, false});
+        auto it = gate.find(rail);
+        if (it != gate.end()) needs.push_back({it->second, false});
       }
     } else if (FirstTakeAfterAllBolts(layout_) &&
                first_take[stage_of_step_[st.number]] == st.number) {

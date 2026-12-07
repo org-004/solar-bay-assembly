@@ -109,6 +109,10 @@ int StageIndexOf(const Layout& layout, const BayStep& step);
 // rails of the module it takes (ModuleOrder(layout)[k] and the next);
 // "take_ahead": a module_set m, rails m and m + 1; otherwise none.
 std::vector<int> RailsBoltedBefore(const Layout& layout, const BayStep& step);
+// order.module_set_after (layout/layout.h, task 262): the kind of step of
+// each of those rails that must end first: "strap_bolt", or with
+// "rail_sets" "rail_set".
+std::string RailStepBefore(const Layout& layout);
 // Whether the first module take (of the bay, or of each stage) waits for
 // every strap bolt: modules_start "after_all_bolts", the plain rule.
 bool FirstTakeAfterAllBolts(const Layout& layout);
