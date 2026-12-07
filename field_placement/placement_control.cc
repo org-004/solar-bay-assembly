@@ -6,6 +6,8 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
+#include <string>
 
 namespace cell::field_placement {
 namespace {
@@ -580,7 +582,7 @@ double PlacementController::CruiseSpeedRun127() const {
   return (lo + hi) / 2;
 }
 
-double PlacementController::InsertSpeedCap() const {
+double PlacementController::InsertSpeedCap(int* zone) const {
   // Each zone (start, speed) from the standoff; the cap is the least over the
   // zones ahead of sqrt(v^2 + 2 a d), d the distance to the zone's start.
   const double a = settings_.slide_decel;
@@ -601,7 +603,9 @@ double PlacementController::InsertSpeedCap() const {
     if (end <= ins_s_) continue;  // behind
     const double d = std::max(0.0, zones[i][0] - ins_s_);
     if (settings_.slide_period <= 0) {
-      cap = std::min(cap, std::sqrt(zones[i][1] * zones[i][1] + 2 * a * d));
+      const double c = std::sqrt(zones[i][1] * zones[i][1] + 2 * a * d);
+      if (c < cap && zone != nullptr) *zone = static_cast<int>(i) + (d > 0 ? 10 : 0);
+      cap = std::min(cap, c);
       continue;
     }
     // Task 146 (slide_period > 0): braking from each zone's speed into the
@@ -619,6 +623,7 @@ double PlacementController::InsertSpeedCap() const {
       v = before;
     }
     if (here < 0) here = std::sqrt(v * v + 2 * a * std::max(0.0, left));
+    if (here < cap && zone != nullptr) *zone = static_cast<int>(i) + (d > 0 ? 10 : 0);  // task 276
     cap = std::min(cap, here);
   }
   return cap;
@@ -766,7 +771,10 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
         }
         break;
       case 6: {
+        const double p6_dt = p6_last_t_ < 0 ? 0.0 : t - p6_last_t_;  // task 276
+        p6_last_t_ = t;
         if (sub_ == 0) {
+          p6_parts_[0] += p6_dt;
           if (t >= motion_.end) {
             moving_ = false;
             sub_ = 1;
@@ -790,15 +798,18 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
         double cam_gap = 1.0;
         // Task 219: the gap over 20 ms of frames (two at 100 Hz).
         const bool cam = settings_.seat_gap > 0 && RimGap(FramesIn(0.020), &cam_gap);
-        double cap = touched_ ? std::min(settings_.seat_speed, InsertSpeedCap()) : InsertSpeedCap();
+        int zone = -1;  // task 276
+        const double zone_cap = InsertSpeedCap(&zone);
+        double cap = touched_ ? std::min(settings_.seat_speed, zone_cap) : zone_cap;
+        double cam_cap = 1e9;
         if (cam) {
           // Task 178: the gap the camera saw, less the way made since (its
           // latency and half a frame; task 219: of the sensor's settings),
           // braking at slide_decel to seat_speed at seat_gap.
           const double lead = settings_.latency + settings_.frame_period / 2;
           const double ahead = std::max(0.0, cam_gap - ins_v_ * lead - settings_.seat_gap);
-          cap = std::min(cap, std::sqrt(settings_.seat_speed * settings_.seat_speed +
-                                        2 * settings_.slide_decel * ahead));
+          cam_cap = std::sqrt(settings_.seat_speed * settings_.seat_speed + 2 * settings_.slide_decel * ahead);
+          cap = std::min(cap, cam_cap);
         }
         const double scale = std::clamp((kInsertSet - force) / (0.7 * kInsertSet), -1.0, 1.0);
         // Task 146 (slide_period > 0): accelerating to the cruise takes one
@@ -806,7 +817,8 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
         const double accel = settings_.slide_period > 0
                                  ? std::max(0.05, (cruise_ - settings_.entry_speed) / settings_.slide_period)
                                  : settings_.slide_accel;
-        ins_v_ = std::min(ins_v_ + accel * kStep, cap * scale);
+        const double v_ramp = ins_v_ + accel * kStep;
+        ins_v_ = std::min(v_ramp, cap * scale);
         ins_s_ += ins_v_ * kStep;
         const Mat3 base = Rz(creep_from_[3]) * Rx(creep_from_[4]) * Ry(creep_from_[5]);
         const Vec3 dir = base * ((-1.0) * insert_dir_);
@@ -821,6 +833,28 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
         unloaded_steps_ = stalled ? unloaded_steps_ + 1 : 0;
         const bool seated_cam = settings_.seat_gap > 0 && cam_gap < settings_.seat_gap + settings_.seat_band;
         if (seated_cam) unloaded_steps_ = 20;
+        {  // task 276: what bounded this step's command
+          int part = 0;
+          if (unloaded_steps_ > 0) part = 14;
+          else if (touched_) part = 13;
+          else if (v_ramp <= cap * scale) part = 1;
+          else if (scale < 1.0) part = 12;
+          else if (cam_cap <= zone_cap) part = 11;
+          else if (zone >= 10) part = zone == 14 ? 9 : zone == 15 ? 10 : 8;
+          else part = 2 + std::max(0, zone);
+          p6_parts_[part] += p6_dt;
+          if (p6_trace_ == nullptr && std::getenv("P6_TRACE") != nullptr) {
+            const std::string path = std::string(std::getenv("P6_TRACE")) + "_" + std::to_string(settings_.bay.modules);
+            p6_trace_ = std::fopen(path.c_str(), "w");
+            if (p6_trace_ != nullptr)
+              std::fprintf(p6_trace_, "t part s v zone_cap cam_cap scale force cam_gap q0 v0 unl tip end touched pitch along_acc surge_e\n");
+          }
+          if (p6_trace_ != nullptr)
+            std::fprintf(p6_trace_, "%.4f %d %.6f %.5f %.5f %.5f %.3f %.1f %.6f %.6f %.5f %d %.5f %.5f %d %.7f %.4f %.6f\n", t, part,
+                         ins_s_, ins_v_, zone_cap, std::min(cam_cap, 9.0), scale, force, std::min(cam_gap, 9.0),
+                         axes.q[0], axes.v[0], unloaded_steps_, ins_tip_, ins_end_, touched_ ? 1 : 0, axes.rover_pitch,
+                         axes.along_accel, surge_e_);
+        }
         if (unloaded_steps_ >= 20 && !seated_cam && !frames_.empty() &&
             frames_.back().neck.y < kNeckLength - 0.003) {
           failure_ = "insert: jammed on the neck";
@@ -829,6 +863,8 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
           for (int i = 0; i < 3; ++i) hold_[i] = axes.q[i] - comp_[i];
           hold_[0] += settings_.surge_gain * surge_e_;  // task 178: less the damper's share
           seat_offset_y_ = 0;
+          if (p6_trace_ != nullptr) std::fclose(p6_trace_);
+          p6_trace_ = nullptr;
           Enter(7, t);
           sub_ = 0;
         } else if (ins_s_ > ins_end_ + 0.004) {

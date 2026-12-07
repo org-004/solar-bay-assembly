@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
 #include <cstdio>
 #include <deque>
 #include <random>
@@ -325,6 +326,16 @@ ControlSettings ControllerSettings(const Draw& draw, const RunSettings& settings
   cs.gap_gain = settings.gap_gain;
   cs.slide_decel = settings.slide_decel < 0 ? DriveAccel(bay) : settings.slide_decel;
   cs.slide_period = settings.slide_period < 0 ? 1.0 / cs.shaper_modes.SlowestAlong() : settings.slide_period;
+  // Task 276 (lever L4, scene test only): env P6_SP_FROM9 set: P6's slide
+  // period from the 9-module bay's table for every bay (the scene's surge,
+  // 2.29 / 2.92 / 3.44 Hz, is the 9's; the 8's table gives 3-7 % longer).
+  if (settings.slide_period < 0 && std::getenv("P6_SP_FROM9") != nullptr) {
+    const ShaperModes nine =
+        settings.site.known ? SiteShaperModes(settings.site, NineModuleBay()) : DesignShaperModes(NineModuleBay());
+    cs.slide_period = 1.0 / nine.SlowestAlong();
+  }
+  // Task 276: env P6_SP_SCALE: the slide period times this (scene test only).
+  if (std::getenv("P6_SP_SCALE") != nullptr) cs.slide_period *= std::atof(std::getenv("P6_SP_SCALE"));
   return cs;
 }
 
@@ -840,6 +851,7 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
   }
   if (frames != nullptr) std::fclose(frames);
   out.phase_s = controller.phase_seconds();
+  out.p6_parts = controller.p6_parts();
   // Task 146: the clock stops with the cradles clear of the tube: P9, the
   // clamp's opening and the masts' drop, after the release instant.
   if (t_release >= 0) out.phase_s[8] = PlacementController::ReleaseSeconds(settings.mast_speed, settings.mast_accel);

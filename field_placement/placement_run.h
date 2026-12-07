@@ -277,6 +277,7 @@ struct Placement {
   bool counts = false;
   std::string gate;  // the first gate that failed, or ""
   std::array<double, kPhases> phase_s{};
+  std::array<double, kP6Parts> p6_parts{};  // task 276: P6 by what bounded it
   // R7 (task 146): the floor per phase in run 123's form (see Floor in placement_run.cc).
   std::array<double, kPhases> floor_s{};
   double seconds = 0;           // hand-over to release
