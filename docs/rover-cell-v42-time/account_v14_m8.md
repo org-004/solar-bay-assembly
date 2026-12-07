@@ -95,7 +95,7 @@ cycle_s: plan 354.8581, terms 354.8576, difference -0.0006 s
 
 ### Stage 1: 8.42 -> 146.70 (138.28 s)
 
--    0.00 -   25.00 ( 25.00) pin_arm_c: wait on bolt_arm (passing)
+-    0.00 -   25.00 ( 25.00) pin_arm_c: wait on bolt_arm (passing) at its wait pose (pin_arm_c_arm_link_3_collision to bolt_arm_arm_link_1_collision)
 -   25.00 -   31.84 (  6.84) pin_arm_c: take a pin magazine
 -   31.84 -   33.71 (  1.87) pin_arm_c: swage 1/3
 -   33.71 -   41.80 (  8.09) module_arm_a: set module 0
@@ -113,7 +113,7 @@ cycle_s: plan 354.8581, terms 354.8576, difference -0.0006 s
 -   84.87 -   90.29 (  5.42) pin_arm_a: swage 0/0
 -   90.29 -   95.27 (  4.98) pin_arm_a: locate 1/0
 -   95.27 -   97.63 (  2.36) pin_arm_a: pin 1/0
--   97.63 -  104.38 (  6.75) pin_arm_a: wait on pin_arm_b (passing)
+-   97.63 -  104.38 (  6.75) pin_arm_a: wait on pin_arm_b (passing) at retreat of pin 1/0 (pin_arm_a_arm_link_5_collision to pin_arm_b_arm_link_3_collision)
 -  104.38 -  110.15 (  5.77) pin_arm_a: locate 1/2
 -  110.15 -  112.57 (  2.41) pin_arm_a: pin 1/2
 -  112.57 -  117.73 (  5.16) pin_arm_a: locate 1/3
@@ -136,7 +136,7 @@ cycle_s: plan 354.8581, terms 354.8576, difference -0.0006 s
 -   43.35 -   45.35 (  2.00) pin_arm_a: pin 3/1
 -   45.35 -   48.77 (  3.41) pin_arm_a: swage 3/1
 -   48.77 -   53.54 (  4.78) pin_arm_a: swage 3/3
--   53.54 -   60.04 (  6.50) pin_arm_a: wait on module_arm_a (passing)
+-   53.54 -   60.04 (  6.50) pin_arm_a: wait on module_arm_a (passing) at retreat of swage 3/3 (pin_arm_a_tool_pin_tool_nose to module_arm_a_held_module_flange_long_a)
 -   60.04 -   65.38 (  5.34) pin_arm_a: swage 3/2
 -   65.38 -   72.06 (  6.68) pin_arm_a: swage 3/0
 -   72.06 -   78.35 (  6.28) pin_arm_a: locate 4/0
@@ -156,9 +156,9 @@ cycle_s: plan 354.8581, terms 354.8576, difference -0.0006 s
 -    0.00 -    5.67 (  5.67) module_arm_a: take module 6
 -    5.67 -   14.30 (  8.62) module_arm_a: set module 6
 -   14.30 -   21.84 (  7.54) module_arm_a: take module 7
--   21.84 -   23.84 (  2.00) module_arm_a: wait on pin_arm_a (passing)
+-   21.84 -   23.84 (  2.00) module_arm_a: wait on pin_arm_a (passing) at retreat of take module 7 (module_arm_a_held_module_flange_long_a to pin_arm_a_tool_pin_tool_nose)
 -   23.84 -   31.98 (  8.14) module_arm_a: set module 7
--   31.98 -   35.23 (  3.25) pin_arm_b: wait on pin_arm_a (passing)
+-   31.98 -   35.23 (  3.25) pin_arm_b: wait on pin_arm_a (passing) at wait (pin_arm_b_tool_pin_tool_body to pin_arm_a_arm_link_3_collision)
 -   35.23 -   42.27 (  7.04) pin_arm_b: locate 7/0
 -   42.27 -   44.80 (  2.53) pin_arm_b: pin 7/0
 -   44.80 -   50.81 (  6.01) pin_arm_b: locate 7/2
@@ -167,7 +167,7 @@ cycle_s: plan 354.8581, terms 354.8576, difference -0.0006 s
 -   58.49 -   60.88 (  2.39) pin_arm_b: pin 7/3
 -   60.88 -   65.38 (  4.51) pin_arm_b: locate 7/1
 -   65.38 -   67.86 (  2.48) pin_arm_b: pin 7/1
--   67.86 -   71.36 (  3.50) pin_arm_a: wait on pin_arm_c (passing)
+-   67.86 -   71.36 (  3.50) pin_arm_a: wait on pin_arm_c (passing) at retreat of swage 6/0 (pin_arm_a_tool_pin_tool_body to pin_arm_c_arm_link_5_collision)
 -   71.36 -   78.03 (  6.66) pin_arm_a: swage 7/1
 -   78.03 -   83.76 (  5.73) pin_arm_a: swage 7/0
 

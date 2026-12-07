@@ -148,6 +148,22 @@ def stage_account(plan, steps, o, c, fl, holes_n, proc_per_hole):
     return t, chain
 
 
+def pose_of(plan, steps, arm, wait):
+    """Where an arm waits: the end of its segment before the wait (task 257)."""
+    segs = [g for a in plan["arms"] if a["name"] == arm for g in a["segments"]]
+    prev = None
+    for g in segs:
+        if g is wait:
+            break
+        if g["kind"] != "wait":
+            prev = g
+    if prev is None:
+        return "its wait pose"
+    if prev["kind"] == "move":
+        return prev.get("to", "") or "?"
+    return "%s of %s" % (prev["kind"], steps.get(prev["step"], {}).get("what", "?"))
+
+
 def bay_account(plan, bound_text, params, bay):
     st, ex, _, _ = bound_stages(bound_text)
     steps = pp.steps_of(plan)
@@ -348,6 +364,11 @@ def main(argv):
             for arm, kind, t0, t1, w, s in chain:
                 label = w if kind not in ("wait", "gap") else (
                     "wait on " + pp.wait_on(s["reason"]) if s else kind)
+                if kind == "wait" and s is not None:  # task 257: where it waits, and why
+                    label += " at " + pose_of(plan, pp.steps_of(plan), arm, s)
+                    m = re.match(r"for \w+ to pass: (\S+) to (\S+)", s["reason"])
+                    if m:
+                        label += " (%s to %s)" % (m.group(1), m.group(2))
                 if kind in ("approach", "retreat", "move", "work") and w:
                     label = w
                 if runs and runs[-1][0] == arm and (runs[-1][3] == label or kind in (
