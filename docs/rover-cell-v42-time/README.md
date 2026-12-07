@@ -45,6 +45,7 @@ R=$PWD; for n in v14 v14_m8; do
       rover_cell/bound/rover_cell_$n.json --track $D/track_$n.txt --chains > $D/account_$n.md
 done
 grep -h "difference" $D/account_v14.md $D/account_v14_m8.md   # R1's sums against the plans
+grep -h "^| \*\*cycle_s" $D/account_v14.md $D/account_v14_m8.md  # R1's totals: 390.81, 354.86
 # R2: the floors (OR-tools: python3 -m pip install ortools; ~38 min, two solvers side by side)
 sh $D/run_floors.sh
 for n in v14 v14_m8; do
@@ -179,7 +180,7 @@ plan complete with no `fault:` line (`replan/`).
 | # | lever | 9 | 8 | mix | method | note |
 |---|---|---:|---:|---:|---|---|
 | 1 | **Rails and bolts ahead of the sets** (new): a module's set after its two rails' sets, not their strap bolts | **−10.84** | **−7.47** | **−1.08** | **re-plan** (re-time, stage 1 of bay 0: −14.70 / −15.88) | seed 1 only. Its basis is open: no source says a module may or may not be set on a rail before its strap is bolted (`bay/sources.md` has none; `modules_start` is run 192's planner rule) |
-| 2 | Path chosen by TOPP time (of the path tries, the quickest by the arm's TOPP timer) | TOPP9 | TOPP8 | TOPPMIX | re-plan (no re-time) | TOPPNOTE |
+| 2 | Path chosen by TOPP time (of the path tries, the quickest by the arm's TOPP timer) | −1.43 | −1.54 | −0.17 | re-plan (no re-time: the other tries' TOPP times are not in the plan) | the tries within 1.3 × the quickest by the datasheet profile, each TOPP-timed. A plan takes about twice as long |
 | 3 | A stage's first module taken during the transfer | −3.86 | −2.15 | −0.35 | re-plan (re-time 10.75 / 9.18) | 222's `first_rail_early` rule applied to `module_take`. Stage 2 is then held by rails 5-6 and rail 6's bolt. At 8, stage 3's rails and bolts come onto the path (cycle_s terms: module_arm −6.82 → 11.58 s, bolt_arm 2.63 → 11.54) |
 | 4 | Legs timed by TOPP | ≤ 7.84 | ≤ 7.21 | ≤ 0.89 | re-time (ceiling: each leg on the path at the leg law's full speed, d × (1 − scale)) | not re-planned (the six-plan cap: below). The branch has `SBA_LEGS_UNSCALED` for it |
 | 5 | V1 realized (from R2) | 0.00 | 0.00 | 0.00 | re-time, bay 0, the plan's arms | with 242's pin_arm_c locating as well: −3.39 / −5.75 (bay 0, stages 1-2), ≤ 0.54. Bound V1 − V0 (`--exclude`): 14.53 / 15.00, ≤ 1.74 |
@@ -190,7 +191,7 @@ plan complete with no `fault:` line (`replan/`).
 | - | Track-limited seconds (255's lever, not priced here) | 17.93 | 17.98 | 2.11 | the account's term | the share a track at its maker's figures would remove is 255's |
 
 Lever 1 nets 18.31 s over the two types and counts at seed 1; it was not planned at seed 2. Levers
-2-7 are each under the 0.5 bar, or bound to be under it. **Re-plans:** the task allows six. They went
+2, 3, 5 (re-timed with the plan's arms), 6 and 7 are under the 0.5 bar; lever 4 is bounded at 0.89. **Re-plans:** the task allows six. They went
 to levers 1, 2 and 3 at both types. Lever 4's re-time ceiling (7.84 / 7.21 s a bay) is over 5 s and it
 was not re-planned: this is the "re-plans beyond the largest lever" that the task allows to be
 dropped. The two umbrellas are not levers with a mechanism of their own. A re-time bound of the
@@ -199,7 +200,21 @@ parts of the sets umbrella.
 
 ## R5: seed 2 at 9
 
-SEED2
+Planned here: cycle_s **390.09** (248's seed-2 figure: 390.09), `replan/account_seed2_v14.md`. The
+terms that move with the seed (cycle_s, s):
+
+| term | seed 1 | seed 2 | Δ |
+|---|---:|---:|---:|
+| exchange, transfers, floor, module_arm, pin process | 236.47 | 236.47 | 0.00 |
+| module_arm_a on the path, less the floor | −20.61 | −20.02 | +0.59 |
+| pin legs and settles; pin moves at the model | 33.34; 42.17 | 33.21; 41.77 | −0.13; −0.40 |
+| pin moves against the model (track lifted) | 0.43 | 1.93 | +1.50 |
+| track-limited seconds on the path | 17.93 | 18.49 | +0.56 |
+| pin waits on the path | 81.08 | 78.25 | −2.83 |
+| stage spans, mean (1 / 2 / 3) | 135.92 / 111.44 / 118.66 | 136.93 / 109.55 / 118.82 | +1.01 / −1.89 / +0.16 |
+
+Only the paths, the track's share of them and the waits move with the seed. The track term holds to
+0.6 s, so 255's term is not a seed artefact. The sums hold to 0.0020 s (`difference` lines).
 
 ## Reading the task
 
