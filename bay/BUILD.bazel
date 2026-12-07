@@ -128,7 +128,32 @@ cc_test(
         "locate_physics_test.cc",
         "locate_scene.h",
         "shared_rail_physics_test.cc",
+        "strap_clamp.h",
     ],
+    deps = [
+        ":bay_hardware",
+        ":bay_model",
+        "//core:mj_handles",
+        "@eigen",
+        "@googletest//:gtest_main",
+        "@mujoco",
+    ],
+)
+
+# Task 265's weekly twin: the straps tightened under two modules, the tube at
+# 0 and +/-0.8 degrees, clamped after both are located and after module 0 is
+# pinned (bay/shared_rail_physics_test.cc, bay/strap_clamp.h).
+#   bazel test --config=agent //bay:strap_clamp_physics_weekly_test
+cc_test(
+    name = "strap_clamp_physics_weekly_test",
+    size = "large",
+    srcs = [
+        "locate_scene.h",
+        "shared_rail_physics_test.cc",
+        "strap_clamp.h",
+    ],
+    local_defines = ["SBA_STRAP_CLAMP_WEEKLY"],
+    tags = WEEKLY_TAGS,
     deps = [
         ":bay_hardware",
         ":bay_model",
@@ -149,6 +174,7 @@ cc_test(
     srcs = [
         "locate_scene.h",
         "shared_rail_physics_test.cc",
+        "strap_clamp.h",
     ],
     local_defines = ["SBA_SHARED_RAIL_WEEKLY"],
     tags = WEEKLY_TAGS,
@@ -173,6 +199,7 @@ cc_test(
     srcs = [
         "locate_scene.h",
         "shared_rail_physics_test.cc",
+        "strap_clamp.h",
     ],
     local_defines = ["SBA_TUBE_TURN_WEEKLY"],
     tags = WEEKLY_TAGS,
