@@ -1,0 +1,12 @@
+step 66 bolt_arm back to wait: j1 0.5792/0.4697(prev 0.2096) j2 1.0032/0.8888(prev 0.8023) j3 0.8180/0.7759(prev 0.6827) j4 0.1036/0.1032(prev 0.0334) j5 0.3112/0.2982(prev 0.1539) j6 0.0596/0.0537(prev 0.0001) track 0.1992/0.1309(prev 0.2533)
+step 64 pin_arm_a back to wait: j1 0.8936/0.7938(prev 0.5440) j2 0.8820/0.5876(prev 0.8843) j3 0.7240/0.6888(prev 0.7870) j4 0.4304/0.4063(prev 0.1699) j5 0.4172/0.3905(prev 0.1034) j6 0.1048/0.0946(prev 0.0597) track 0.8848/0.6583(prev 0.4793)
+step 35 pin_arm_b take a pin magazine: j1 1.0584/0.8591(prev 0.0000) j2 0.9432/0.8449(prev 0.0000) j3 0.3224/0.3144(prev 0.0000) j4 0.3412/0.3166(prev 0.0000) j5 0.2960/0.2753(prev 0.0000) j6 0.0780/0.0685(prev 0.0000) track 0.2232/0.1810(prev 0.0000)
+step 36 pin_arm_b locate 2/0: j1 1.0416/0.8599(prev 0.8591) j2 0.9256/0.8858(prev 0.8449) j3 0.9180/0.8598(prev 0.3144) j4 0.3332/0.3112(prev 0.3166) j5 0.4328/0.4035(prev 0.2753) j6 0.2120/0.1943(prev 0.0685) track 0.8588/0.6302(prev 0.1810)
+step 123 pin_arm_b back to wait: j1 0.7004/0.6193(prev 0.1628) j2 0.8200/0.5880(prev 0.8876) j3 0.9000/0.8513(prev 0.4416) j4 0.7132/0.6742(prev 0.0255) j5 0.2452/0.2345(prev 0.1389) j6 0.1420/0.1281(prev 0.0002) track 0.9000/0.6743(prev 0.5815)
+step 68 pin_arm_c back to wait: j1 0.9772/0.8588(prev 0.8590) j2 0.9456/0.8593(prev 0.8854) j3 0.5700/0.4996(prev 0.6305) j4 0.6012/0.5593(prev 0.6964) j5 0.3976/0.3766(prev 0.7120) j6 0.2068/0.1871(prev 0.1318) track 0.8284/0.6031(prev 0.6522)
+KR 10   joints excess +0.1144 step 66 bolt_arm j2: physics 1.0032 ID 0.8888  limit 0.88
+KR 10   track  excess +0.2271 step 14 bolt_arm track: physics 0.4804 ID 0.2533  limit 0.77
+KR 20   joints excess +0.1993 step 35 pin_arm_b j1: physics 1.0584 ID 0.8591  limit 0.80
+KR 20   track  excess +0.2288 step 101 pin_arm_b track: physics 0.9320 ID 0.7032  limit 0.77
+KR 210  joints excess +0.1087 step 178 module_arm j1: physics 0.9776 ID 0.8689  limit 0.89
+KR 210  track  excess +0.0361 step 11 module_arm track: physics 0.6192 ID 0.5831  limit 0.96

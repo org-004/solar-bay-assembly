@@ -1,0 +1,12 @@
+step 66 bolt_arm back to wait: j1 0.5244/0.4697(prev 0.2096) j2 0.9448/0.8888(prev 0.8023) j3 0.7968/0.7759(prev 0.6827) j4 0.1036/0.1032(prev 0.0334) j5 0.3048/0.2982(prev 0.1539) j6 0.0568/0.0537(prev 0.0001) track 0.1652/0.1309(prev 0.2533)
+step 64 pin_arm_a back to wait: j1 0.8436/0.7938(prev 0.5440) j2 0.7660/0.5876(prev 0.8843) j3 0.7068/0.6888(prev 0.7870) j4 0.4184/0.4063(prev 0.1699) j5 0.4040/0.3905(prev 0.1034) j6 0.1000/0.0946(prev 0.0597) track 0.7716/0.6583(prev 0.4793)
+step 35 pin_arm_b take a pin magazine: j1 0.9576/0.8591(prev 0.0000) j2 0.8964/0.8449(prev 0.0000) j3 0.3192/0.3144(prev 0.0000) j4 0.3292/0.3166(prev 0.0000) j5 0.2860/0.2753(prev 0.0000) j6 0.0736/0.0685(prev 0.0000) track 0.1884/0.1810(prev 0.0000)
+step 36 pin_arm_b locate 2/0: j1 0.9500/0.8599(prev 0.8591) j2 0.9088/0.8858(prev 0.8449) j3 0.8892/0.8598(prev 0.3144) j4 0.3228/0.3112(prev 0.3166) j5 0.4212/0.4035(prev 0.2753) j6 0.2008/0.1943(prev 0.0685) track 0.7444/0.6302(prev 0.1810)
+step 123 pin_arm_b back to wait: j1 0.6596/0.6193(prev 0.1628) j2 0.7080/0.5880(prev 0.8876) j3 0.8756/0.8513(prev 0.4416) j4 0.6936/0.6742(prev 0.0255) j5 0.2400/0.2345(prev 0.1389) j6 0.1352/0.1281(prev 0.0002) track 0.7872/0.6743(prev 0.5815)
+step 68 pin_arm_c back to wait: j1 0.9180/0.8588(prev 0.8590) j2 0.9024/0.8593(prev 0.8854) j3 0.5080/0.4996(prev 0.6305) j4 0.5804/0.5593(prev 0.6964) j5 0.3872/0.3766(prev 0.7120) j6 0.1964/0.1871(prev 0.1318) track 0.7156/0.6031(prev 0.6522)
+KR 10   joints excess +0.0561 step 181 bolt_arm j1: physics 0.7512 ID 0.6951  limit 0.94
+KR 10   track  excess +0.1135 step 14 bolt_arm track: physics 0.3668 ID 0.2533  limit 0.88
+KR 20   joints excess +0.0985 step 35 pin_arm_b j1: physics 0.9576 ID 0.8591  limit 0.90
+KR 20   track  excess +0.1146 step 179 pin_arm_a track: physics 0.7908 ID 0.6762  limit 0.88
+KR 210  joints excess +0.0615 step 94 module_arm_a j6: physics 0.9300 ID 0.8686  limit 0.93
+KR 210  track  excess +0.0185 step 11 module_arm track: physics 0.6016 ID 0.5831  limit 0.98
