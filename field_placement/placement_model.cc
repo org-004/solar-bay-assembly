@@ -122,6 +122,27 @@ double DriveAccel(const BayFigures& bay) {
 
 double HeldAlongMass(const BayFigures& bay) { return AboveTyres(bay) - Rover().mass; }
 
+Vec3 GroundGravity(const ModelSettings& settings) {
+  // The ground z = a x + b y in a level frame (a the cross slope, rising to
+  // +X; b the grade, rising to +Y, so -grade): its normal n, the row's
+  // direction ey on it, ex = ey x n; up (0, 0, 1) in that frame.
+  if (settings.cross == 0 && settings.grade == 0) return {0, 0, -kGravity};  // flat: as before, bit for bit
+  const double a = settings.cross, b = -settings.grade;
+  const double nn = std::sqrt(1 + a * a + b * b), yn = std::sqrt(1 + b * b);
+  const Vec3 n{-a / nn, -b / nn, 1 / nn}, ey{0, 1 / yn, b / yn};
+  const Vec3 ex{ey.y * n.z - ey.z * n.y, ey.z * n.x - ey.x * n.z, ey.x * n.y - ey.y * n.x};
+  return {-kGravity * ex.z, -kGravity * ey.z, -kGravity * n.z};
+}
+
+double DriveGradeForce(const ModelSettings& settings) {
+  // The mass that gravity loads: the drive's whole mass but the cradles'
+  // carriages, which the scene compensates (gravcomp; 130 kg, 187 N on 15 %:
+  // counted, it left the entry's braking short and the rover 41 mm past its
+  // stop, 9 modules, draw 47).
+  const double mass = Rover().mass + kMastTopMass + settings.bay.mass + kWheelMass;
+  return -mass * GroundGravity(settings).y;  // what holds it still
+}
+
 double ArrivalGripHeight(const Draw& draw, const ModelSettings& settings) {
   // Task 181: the far (neck) end's reach from the masts' midpoint.
   const BayFigures& bay = settings.bay;
@@ -134,13 +155,15 @@ std::string PlacementXml(const Draw& draw, const ModelSettings& settings) {
   bay.Check();
   const double bay_length = bay.length;
   const double mass_per_metre = bay.MassPerMetre();
-  const double seat_z = settings.pile_top + kSeatAboveTop;
+  // Task 254: plumb piles on sloped ground (ModelSettings::grade, cross).
+  const Vec3 gravity = GroundGravity(settings);
+  const double seat_z = (settings.pile_top + kSeatAboveTop) * -gravity.z / kGravity;
   const double c = settings.clearance;
   const double w = settings.lead_in;
   std::string xml =
       "<mujoco model=\"placement\">\n" +
-      Fmt("<option timestep=\"%.6f\" integrator=\"implicitfast\" cone=\"elliptic\"/>\n",
-          settings.axial_chain ? settings.timestep : 0.0005) +
+      Fmt("<option timestep=\"%.6f\" integrator=\"implicitfast\" cone=\"elliptic\" gravity=\"%.9f %.9f %.9f\"/>\n",
+          settings.axial_chain ? settings.timestep : 0.0005, gravity.x, gravity.y, gravity.z) +
       "<compiler angle=\"radian\" autolimits=\"true\"/>\n"
       "<size memory=\"20M\"/>\n" + (settings.visual ? VisualHeadXml() : "") + "<asset>" +
       NeckAssetXml("leadin", c, w) + (settings.visual ? VisualAssetXml() : "") +
@@ -160,7 +183,9 @@ std::string PlacementXml(const Draw& draw, const ModelSettings& settings) {
   if (settings.visual) xml += WorldVisualXml(seat_a, seat_b, kSeatAboveTop);
 
   // The placed bay: straight from its plain end through saddle A's seat.
-  const Vec3 plain{draw.prev_x, -bay_length, seat_z + draw.prev_z};
+  // Task 254: a crest (or a dip) at pile A drops (raises) the plain end.
+  const double crest = std::tan(settings.crest_deg * 3.14159265358979 / 180.0) * (bay_length - kSaddleBeforeEnd);
+  const Vec3 plain{draw.prev_x, -bay_length, seat_z + draw.prev_z - crest};
   const Vec3 line = seat_a - plain;
   const double yaw = -std::atan2(line.x, line.y);
   const double pitch = std::atan2(line.z, std::hypot(line.x, line.y));
@@ -269,7 +294,7 @@ std::string PlacementXml(const Draw& draw, const ModelSettings& settings) {
     const bool z = std::string(sp.name) == "tyre_z";
     xml += Fmt("<joint name=\"%s\" type=\"%s\" axis=\"%s\" stiffness=\"%.1f\"%s damping=\"%.1f\"/>\n",
                sp.name, sp.type, sp.axis, sp.k,
-               z ? Fmt(" springref=\"%.6f\"", above * kGravity / sp.k).c_str() : "",
+               z ? Fmt(" springref=\"%.6f\"", above * -gravity.z / sp.k).c_str() : "",
                2 * zeta * std::sqrt(sp.k * sp.inertia));
   }
   xml += Fmt("<inertial pos=\"0 0 %.3f\" mass=\"%.1f\" diaginertia=\"%.0f %.0f %.0f\"/>\n", body_cg,
@@ -382,9 +407,11 @@ std::string PlacementXml(const Draw& draw, const ModelSettings& settings) {
   xml += "<actuator>\n";
   for (int a = 0; a < kAxes; ++a) {
     const AxisServo s = ServoOf(a, bay);
+    // Task 254: the drive holds the grade beyond its kDriveForce (DriveGradeForce).
+    const double centre = a == 0 ? DriveGradeForce(settings) : 0.0;
     xml += Fmt("<general name=\"a%d\" joint=\"%s\" gainprm=\"%.1f\" biastype=\"affine\" "
                "biasprm=\"0 %.1f %.1f\" forcerange=\"%.1f %.1f\"/>\n",
-               a, names[a], s.kp, -s.kp, -s.kv, -s.force_limit, s.force_limit);
+               a, names[a], s.kp, -s.kp, -s.kv, centre - s.force_limit, centre + s.force_limit);
   }
   if (settings.entry_joints) {
     // Task 215: a6 across, a7 yaw (the drive's inertia about its centre is 10 kg m^2).

@@ -1,0 +1,29 @@
+# Task 254: the design range's corners, placement_sweep --bay B --pile-top M --grade G --cross C [--tyre-k K | --crest D] --sweep N (seed 1).
+# within: every gate and every limit (C16 included); s: seconds per bay placed with the driven entry, median / p95;
+# C16: least to the piles / to the placed bay (mm, draw); tightest: the limit nearest its cap (the drive's force, at its cap by design in the entry, left out).
+# sweep | within | s median / p95 | C16 piles / placed | tightest | failed
+b9_p1.21_g-15_c0 | 50/50 | 13.418 / 15.513 | 83.0 (3) / 71.6 (12) | drive travel (m) 0.3651/0.4 (91.3 %, draw 20) | -
+b9_p1.21_g-15_c5 | 50/50 | 13.510 / 16.208 | 84.6 (3) / 67.5 (47) | net axial joint force (N) 1383/1500 (92.2 %, draw 34) | -
+b9_p1.21_g0_c0 | 20/20 | 13.102 / 16.378 | 66.6 (3) / 76.4 (12) | drive travel (m) 0.3514/0.4 (87.8 %, draw 2) | -
+b9_p1.21_g0_c5 | 50/50 | 13.280 / 16.824 | 68.3 (3) / 71.0 (47) | net axial joint force (N) 1409/1500 (93.9 %, draw 34) | -
+b9_p1.21_g15_c0 | 50/50 | 13.267 / 15.559 | 79.2 (3) / 81.1 (12) | drive travel (m) 0.3732/0.4 (93.3 %, draw 20) | -
+b9_p1.21_g15_c5 | 50/50 | 13.094 / 16.792 | 80.8 (3) / 76.1 (47) | drive travel (m) 0.3733/0.4 (93.3 %, draw 20) | -
+b9_p1.47_g-15_c0 | 50/50 | 13.511 / 16.287 | 85.8 (3) / 71.2 (12) | drive travel (m) 0.3649/0.4 (91.2 %, draw 20) | -
+b9_p1.47_g-15_c5 | 50/50 | 13.616 / 16.200 | 87.7 (3) / 66.5 (47) | drive travel (m) 0.3651/0.4 (91.3 %, draw 20) | -
+b9_p1.47_g0_c5 | 50/50 | 13.481 / 17.201 | 68.5 (3) / 70.2 (47) | net axial joint force (N) 1397/1500 (93.1 %, draw 34) | -
+b9_p1.47_g15_c0 | 50/50 | 13.274 / 16.291 | 81.8 (3) / 81.1 (12) | drive travel (m) 0.3733/0.4 (93.3 %, draw 20) | -
+b9_p1.47_g15_c5 | 50/50 | 13.226 / 16.807 | 83.7 (3) / 75.4 (47) | drive travel (m) 0.3734/0.4 (93.4 %, draw 20) | -
+b8_p1.21_g-15_c0 | 50/50 | 12.892 / 14.257 | 76.5 (3) / 70.1 (12) | drive travel (m) 0.3621/0.4 (90.5 %, draw 20) | -
+b8_p1.21_g-15_c5 | 50/50 | 12.407 / 13.326 | 78.0 (3) / 70.1 (12) | cradle Z6 force (N) 2761/3000 (92.0 %, draw 2) | -
+b8_p1.21_g0_c0 | 20/20 | 12.324 / 13.354 | 60.3 (3) / 74.8 (12) | cradle Z6 force (N) 2820/3000 (94.0 %, draw 16) | -
+b8_p1.21_g0_c5 | 50/50 | 12.441 / 13.215 | 61.9 (3) / 74.8 (12) | cradle Z6 force (N) 2801/3000 (93.4 %, draw 2) | -
+b8_p1.21_g15_c0 | 50/50 | 12.442 / 13.241 | 73.0 (3) / 79.5 (12) | cradle Z6 force (N) 2794/3000 (93.1 %, draw 28) | -
+b8_p1.21_g15_c5 | 50/50 | 12.450 / 13.408 | 74.6 (3) / 79.4 (12) | cradle Z6 force (N) 2787/3000 (92.9 %, draw 16) | -
+b8_p1.47_g-15_c0 | 50/50 | 12.212 / 13.158 | 79.5 (3) / 70.0 (12) | cradle Z6 force (N) 2775/3000 (92.5 %, draw 16) | -
+b8_p1.47_g-15_c5 | 50/50 | 12.413 / 13.229 | 81.3 (3) / 70.1 (12) | cradle Z6 force (N) 2765/3000 (92.2 %, draw 28) | -
+b8_p1.47_g0_c5 | 50/50 | 12.362 / 13.240 | 62.2 (3) / 75.0 (12) | cradle Z6 force (N) 2796/3000 (93.2 %, draw 40) | -
+b8_p1.47_g15_c0 | 50/50 | 12.343 / 13.260 | 75.8 (3) / 79.6 (12) | cradle Z6 force (N) 2779/3000 (92.6 %, draw 16) | -
+b8_p1.47_g15_c5 | 50/50 | 12.337 / 13.209 | 77.6 (3) / 79.7 (12) | cradle Z6 force (N) 2783/3000 (92.8 %, draw 28) | -
+b9_p1.47_g0_c0 (--mix --sweep 100, records/mix_sweep.txt) | 100/100 | 13.456 / 16.291 | 65.6 (99) / 73.0 (53) | drive travel (m) 0.3716/0.4 (92.9 %, draw 94) | -
+b8_p1.47_g0_c0 (--mix --sweep 100, records/mix_sweep.txt) | 100/100 | 12.358 / 13.268 | 59.6 (99) / 72.4 (53) | cradle Z6 force (N) 2827/3000 (94.2 %, draw 72) | -
+# b?_p1.21_g0_c0: 20 draws (time: the host's load); the 150 / 500 kN/m repeats of the worst corners were dropped for time.
