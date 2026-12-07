@@ -573,7 +573,7 @@ bool Planner::Assemble() {
     // of legs timed by TOPP.
     const bool unscaled = std::getenv("SBA_LEGS_UNSCALED") != nullptr;
     if (ta < 0.0 || tr < 0.0 ||
-        (!unscaled && !timer_.Leg(st.arm, approach, p->approach_length_m, false, p->tool, p->held_approach, m,
+        (!unscaled && (!timer_.Leg(st.arm, approach, p->approach_length_m, false, p->tool, p->held_approach, m,
                     f_, &sa, &ta, &why) ||
         !timer_.Leg(st.arm, retreat, p->retreat_length_m, true, p->tool, p->held_retreat, m, f_,
                     &sr, &tr, &why)))) {
