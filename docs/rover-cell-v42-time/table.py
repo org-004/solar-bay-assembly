@@ -148,7 +148,39 @@ def r3():
             mix, mix - base, c9[1], c8[1], "yes" if c9[2] and c8[2] else "NO"))
 
 
+def account_totals(path):
+    """[(term, source, bay 0 total)], [(term, source, cycle_s total)] from an account file."""
+    secs, cur = {}, None
+    for line in open(path):
+        if line.startswith("## "):
+            cur = line[3:].strip()
+            secs[cur] = []
+        elif cur and line.startswith("| ") and not line.startswith("| term") and \
+                line.count("|") >= 4 and cur.startswith(("Bay 0 (", "Three bays")):
+            cells = [c.strip() for c in line.strip().strip("|").split("|")]
+            secs[cur].append((cells[0], cells[1], cells[-1]))
+    return [secs[k] for k in secs if k.startswith(("Bay 0 (", "Three bays"))]
+
+
+def r1():
+    print("## R1: from the floor to the plan (s; account_v14*.md, `total` columns)\n")
+    a9, c9 = account_totals(D + "/account_v14.md")
+    a8, c8 = account_totals(D + "/account_v14_m8.md")
+    keys = []
+    for rows in (a9, c9, a8, c8):
+        for t, src, _ in rows:
+            if t not in [k[0] for k in keys]:
+                keys.append((t, src))
+    print("| term | source | 9, bay 0 | 9, cycle_s | 8, bay 0 | 8, cycle_s |")
+    print("|---|---|---:|---:|---:|---:|")
+    for t, src in keys:
+        vals = [dict((r[0], r[2]) for r in rows).get(t, "") for rows in (a9, c9, a8, c8)]
+        print("| %s | %s | %s |" % (t, src, " | ".join(vals)))
+    print()
+
+
 def main():
+    r1()
     print("## R2: each stage of bay 0, held where, and the pin side's floors")
     for t in ("v14", "v14_m8"):
         r2(t)
