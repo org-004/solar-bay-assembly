@@ -3,33 +3,28 @@
     {
       "program": "rover-cell",
       "id": "s_per_module",
-      "name": "Seconds per module of the chosen layout over the mix of 8 and 9 module bays, and its floor",
+      "name": "Seconds per module of the chosen layout",
       "unit": "s",
       "better": "lower",
       "tier": "P0",
-      "description": "Seconds per module of the chosen layout over a mix of bays (the owner, 2026-12-04): three bays back to back of 8 modules and three of 9, all the seconds over all 51 modules, that is (cycle_s at 8 + cycle_s at 9) / 17. One layout builds both: the chosen version of direction rover-cell in rover_cell/versions.json names its 9-module layout and its 8-module twin (m8), each with its committed three-bay plan, and cycle_s is the scorecard's (end of bay 2's bay_out - start of bay 0's tube_in) / 3, kinematic, on assumed speeds and process times. Beside it each type's seconds per module (m8: cycle_s at 8 / 8, m9: cycle_s at 9 / 9; the worse of the two is the higher line) and, dashed, the lower bound for the same mix, (bound at 8 + bound at 9) / 17, from rover_cell/bound's cycle_bound on each layout's bound file at the same commit. A version that cannot build one of the two types has no mix figure and no bound; the type it has is still drawn.",
+      "description": "All the seconds over all the modules of the test set: three bays back to back of each bay size the design must build, today 8 and 9 modules (6 bays, 51 modules). Building every size with one design and nothing changed by hand is a requirement of the design, not a figure (the owner, 2026-12-07); a design that cannot build one has no value. From the chosen version of direction rover-cell in rover_cell/versions.json and each bay size's committed three-bay plan: the sum of each size's scorecard cycle_s ((end of bay 2's bay_out - start of bay 0's tube_in) / 3, kinematic, on assumed speeds and process times) over the sum of their modules. The lower bound stays in the scorecard (mix measure s_per_module_bound) and the program's plan.",
       "series": [
-        {"id": "mix", "name": "mix of 3 bays of 8 and 3 of 9"},
-        {"id": "m8", "name": "8-module bays"},
-        {"id": "m9", "name": "9-module bays"},
-        {"id": "bound", "name": "lower bound of the mix", "dashed": true}
+        {"id": "mix", "name": "chosen layout"}
       ],
       "command": ["python3", "kpi/rover_cell.py", "--kpi", "s_per_module"],
-      "paths": ["rover_cell/versions.json", "rover_cell/scores", "rover_cell/bound", "kpi/rover_cell.py"],
-      "timeout_s": 300
+      "paths": ["rover_cell/versions.json", "rover_cell/scores", "kpi/rover_cell.py"],
+      "timeout_s": 60
     },
     {
       "program": "rover-cell",
       "id": "failures_per_bay",
-      "name": "Modelled failures a bay of the chosen layout, over the mix and per type",
+      "name": "Modelled failures a bay of the chosen layout",
       "unit": "1",
       "better": "lower",
       "tier": "P0",
-      "description": "Expected failures a bay of the chosen rover-cell layout, as the scorecard writes it for each type of bay: bay 0's count of each kind of operation in the committed plan times that kind's rate in rover_cell/scores/rates.json, summed. Series m8 and m9 are the 8-module and 9-module layouts of the chosen version; mix is their mean, a bay over three bays of each. Every rate is an order-of-magnitude judgement (basis ours), so the figure ranks layouts under the same rates and predicts nothing on its own.",
+      "description": "Expected failures a bay of the chosen rover-cell layout, the mean a bay over the test set: three bays back to back of each bay size the design must build, today 8 and 9 modules (6 bays, 51 modules). Building every size with one design and nothing changed by hand is a requirement of the design, not a figure (the owner, 2026-12-07); a design that cannot build one has no value. Each bay's figure is the scorecard's: bay 0's count of each kind of operation in the committed plan times that kind's rate in rover_cell/scores/rates.json, summed. Every rate is an order-of-magnitude judgement (basis ours), so the figure ranks layouts under the same rates and predicts nothing on its own.",
       "series": [
-        {"id": "mix", "name": "mean over the mix"},
-        {"id": "m8", "name": "8-module bays"},
-        {"id": "m9", "name": "9-module bays"}
+        {"id": "mix", "name": "chosen layout"}
       ],
       "command": ["python3", "kpi/rover_cell.py", "--kpi", "failures_per_bay"],
       "paths": ["rover_cell/versions.json", "rover_cell/scores", "kpi/rover_cell.py"],
@@ -38,14 +33,13 @@
     {
       "program": "rover-cell",
       "id": "assumed_s",
-      "name": "Assumed seconds on the critical path of a bay of the chosen layout, per type",
+      "name": "Assumed seconds per module of the chosen layout",
       "unit": "s",
       "better": "lower",
       "tier": "P1",
-      "description": "Of the seconds on bay 0's critical path of the chosen rover-cell version's committed plan, those that rest on a process time with no source but our own estimate (P1, the owner, 2026-12-04). A process second is a second of a work segment of a step, or of the rover's clamp; it is backed when the layout's work row (the rover's align_s for the clamp) has basis measured or vendor_fed, and assumed when ours. The critical path is walked back from the next bay's tube in by run 198's rule (layout/scorecard.md, Process seconds). Series m9 and m8 are the 9-module layout and its 8-module twin, from each scores file's process block; every process time is ours today, so all of them are assumed: rover_cell_v8_ta (v35) 207.09 s at 9 and 190.04 s at 8 (v34, rover_cell_v8: 213.07 and 196.04).",
+      "description": "P1 (the owner, 2026-12-04): of the seconds on bay 0's critical path of the chosen rover-cell version's committed plans, those that rest on a process time with no source but our own estimate, counted a module as s_per_module counts its seconds, over the test set: three bays back to back of each bay size the design must build, today 8 and 9 modules (6 bays, 51 modules). Building every size with one design and nothing changed by hand is a requirement of the design, not a figure (the owner, 2026-12-07); a design that cannot build one has no value. A process second is a second of a work segment of a step, or of the rover's clamp; it is backed when the layout's work row (the rover's align_s for the clamp) has basis measured or vendor_fed, and assumed when ours. The critical path is walked back from the next bay's tube in by run 198's rule (layout/scorecard.md, Process seconds). Every process time is ours today, so all of them are assumed. Before 2026-12-07 this KPI was seconds a bay, per bay size.",
       "series": [
-        {"id": "m9", "name": "9-module bays"},
-        {"id": "m8", "name": "8-module bays"}
+        {"id": "mix", "name": "chosen layout"}
       ],
       "command": ["python3", "kpi/rover_cell.py", "--kpi", "assumed_s"],
       "paths": ["rover_cell/versions.json", "rover_cell/scores", "kpi/rover_cell.py"],
@@ -54,14 +48,13 @@
     {
       "program": "rover-cell",
       "id": "torque_ratio",
-      "name": "Worst motor torque demand over its limit in the chosen layout's plans, per type",
+      "name": "Worst motor torque demand over its limit in the chosen layout's plans",
       "unit": "1",
       "better": "lower",
       "tier": "P1",
-      "description": "Beside s_per_module (P1, the owner, 2026-12-04; task 199): the scorecard's gate motor_torque_ratio of each type of bay of the chosen rover-cell version, the worst demand of torque over a joint motor's limit by inverse dynamics (mj_inverse along each segment as the committed plan times it, the held part rigid) over every arm (since task 220 the KR 20 pin arms and the KR 10 bolt arm too, at the vendor's URDF torque limits), joint and segment of the three-bay plan, for the arm with the least margin to its limit. Each model's limit is physics-safe (task 220): 1.0 less physics' largest measured excess over inverse dynamics, KR 210 0.92, KR 20 0.87, KR 10 0.86; a version above it in either type is not chosen. Since task 220 v39 reads 1.4499 against 0.87 (pin_arm_b j2) in both types: it fails. Series m9 and m8 are the 9-module layout and its 8-module twin.",
+      "description": "P1 (the owner, 2026-12-04; task 199): the scorecard's gate motor_torque_ratio, the worst demand of torque over a joint motor's limit by inverse dynamics (mj_inverse along each segment as the committed plan times it, the held part rigid) over every arm, joint and segment of the plans of the test set: three bays back to back of each bay size the design must build, today 8 and 9 modules (6 bays, 51 modules). Building every size with one design and nothing changed by hand is a requirement of the design, not a figure (the owner, 2026-12-07); a design that cannot build one has no value. Each model's limit is physics-safe (task 220): 1.0 less physics' largest measured excess over inverse dynamics. A version above its limit is not chosen; the note names the arm, joint and step.",
       "series": [
-        {"id": "m9", "name": "9-module bays"},
-        {"id": "m8", "name": "8-module bays"}
+        {"id": "mix", "name": "chosen layout"}
       ],
       "command": ["python3", "kpi/rover_cell.py", "--kpi", "torque_ratio"],
       "paths": ["rover_cell/versions.json", "rover_cell/scores", "kpi/rover_cell.py"],
@@ -70,15 +63,13 @@
     {
       "program": "field-placement",
       "id": "placed_s",
-      "name": "Seconds per bay placed over the mix of 8 and 9 module bays, from the aisle to release",
+      "name": "Seconds per bay placed, from the aisle to release",
       "unit": "s",
       "better": "lower",
       "tier": "P0",
-      "description": "Mean seconds per bay placed over a mix of bays of 8 and 9 modules (the owner, 2026-12-04): for each type, from the rover stopped in the aisle beside the bay's position, bay raised, to its release of the bay, by one rover and one controller with nothing changed by hand between types. Simulated in MuJoCo at the commit by field_placement's placement_sweep --mix: both bays placed on the baseline draw (zero errors, 300 kN/m tyres) with one set of controller settings, the bay the rover is told it carries (module count, length, grips) and the shapers' table it selects being all that differs; the entry is driven in the scene (task 215: run 162's parallel park, then its settle to 1 mm of sway; before it the entry's 5.60 s was replayed). Series mix is (s8 + s9) / 2, m8 and m9 each type's seconds (the worse is the higher line); the notes give the seconds without the entry and (s8 + s9) / 17 a module. A type not placed within every gate and limit has no line, and then there is no mix.",
+      "description": "Mean seconds per bay placed (the owner, 2026-12-04), from the rover stopped in the aisle beside the bay's position, bay raised, to its release of the bay, by one rover and one controller with nothing changed by hand between bays, over one bay of each size the design must place, today 8 and 9 modules. Placing every size is a requirement of the design, not a figure (the owner, 2026-12-07): a size that fails a gate or a limit leaves no value. Simulated in MuJoCo at the commit by field_placement's placement_sweep --mix on the baseline draw (zero errors, 300 kN/m tyres) with one set of controller settings; the entry is driven in the scene (task 215).",
       "series": [
-        {"id": "mix", "name": "mean over the mix"},
-        {"id": "m8", "name": "8-module bays"},
-        {"id": "m9", "name": "9-module bays"}
+        {"id": "mix", "name": "chosen controller"}
       ],
       "command": ["python3", "kpi/field_placement.py", "--kpi", "placed_s"],
       "paths": ["field_placement/*", "interfaces/rover_envelope.json", "interfaces/*.cc", "interfaces/*.h", "core/*", "MODULE.bazel", "kpi/field_placement.py"],
@@ -87,15 +78,13 @@
     {
       "program": "field-placement",
       "id": "placed_ok",
-      "name": "Share of draws placed within every limit, per type of bay",
+      "name": "Share of draws placed within every limit",
       "unit": "1",
       "better": "higher",
       "tier": "P0",
-      "description": "Beside placed_s: the share of sampled error draws (rover stop, piles, the placed neck, the latch's holes; 100 draws, seed 1, 300 kN/m tyres) that each type of bay is placed within every gate of the placement and every force and stroke limit of the rover, from the committed sweep record field_placement/records/mix_sweep.txt (placement_sweep --mix --sweep 100; the weekly test field_placement:mix_sweep_weekly_test holds it equal to a fresh run). Series m8 and m9 per type, mix their mean. Read from the file, no build.",
+      "description": "Beside placed_s: the share of sampled error draws (rover stop, piles, the placed neck, the latch's holes; 100 draws a bay size, seed 1, 300 kN/m tyres) placed within every gate of the placement and every force and stroke limit of the rover, over all the draws of every bay size the design must place, today 8 and 9 modules. From the committed sweep record field_placement/records/mix_sweep.txt (placement_sweep --mix --sweep 100; the weekly test field_placement:mix_sweep_weekly_test holds it equal to a fresh run). Read from the file, no build.",
       "series": [
-        {"id": "mix", "name": "mean over the mix"},
-        {"id": "m8", "name": "8-module bays"},
-        {"id": "m9", "name": "9-module bays"}
+        {"id": "mix", "name": "chosen controller"}
       ],
       "command": ["python3", "kpi/field_placement.py", "--kpi", "placed_ok"],
       "paths": ["field_placement/records/mix_sweep.txt", "kpi/field_placement.py"],

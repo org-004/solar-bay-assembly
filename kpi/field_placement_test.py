@@ -1,7 +1,8 @@
 """kpi/field_placement.py on the current tree and on fixtures (task 200): every line it
-prints keeps the interface of kpi/README.md and the manifest's ids and series; placed_s's
-mix is the mean of m8 and m9 and its notes the seconds a module and the worse type;
-placed_ok is the committed sweep record's share within every limit.
+prints keeps the interface of kpi/README.md and the manifest's ids and series; each KPI
+is one number (the owner, 2026-12-07): placed_s the mean seconds of the bays of every
+size placed, placed_ok the committed sweep record's share within every limit over all
+its draws.
 
 Run by Bazel (//kpi:field_placement_test) in the runfiles tree, which holds
 placement_sweep built from this tree, its source, the envelope and the record; or by
@@ -59,7 +60,7 @@ def main():
     check(set(kpis) == {"placed_s", "placed_ok"}, "field-placement's KPIs: %s" % sorted(kpis))
     for k in kpis.values():
         check(k["tier"] == "P0", "%s: tier %r" % (k["id"], k["tier"]))
-        check([s["id"] for s in k["series"]] == ["mix", "m8", "m9"], "%s: series %r" % (k["id"], k["series"]))
+        check([s["id"] for s in k["series"]] == ["mix"], "%s: one series, %r" % (k["id"], k["series"]))
     check(kpis["placed_s"]["unit"] == "s" and kpis["placed_s"]["better"] == "lower", "placed_s: s, lower")
     check(kpis["placed_ok"]["unit"] == "1" and kpis["placed_ok"]["better"] == "higher", "placed_ok: 1, higher")
     check(sum(k["timeout_s"] for k in kpis.values()) <= 600, "field-placement's job is no longer cheap")
@@ -69,40 +70,31 @@ def main():
     if os.environ.get("TEST_SRCDIR") and os.access(prog, os.X_OK):
         extra = ["--placement-sweep", prog]   # built by Bazel from this tree (no Bazel in a test)
 
-    # The current tree: both types placed by one controller, the mix their mean.
+    # The current tree: every size placed by one controller, one number, their mean.
     lines = run(kpis, ROOT, "placed_s", extra)
-    got = {o["series"]: o for o in lines}
-    check([o["series"] for o in lines] == ["mix", "m8", "m9"], "placed_s: series %r" % lines)
-    if len(got) == 3:
-        s8, s9, mix = got["m8"]["value"], got["m9"]["value"], got["mix"]["value"]
-        check(abs(mix - (s8 + s9) / 2) <= 1e-4, "mix %r, (m8 + m9) / 2 = %r" % (mix, (s8 + s9) / 2))
-        check(5.60 < s8 < 60 and 5.60 < s9 < 60, "seconds a bay %r %r" % (s8, s9))
-        worse = "m9" if s9 >= s8 else "m8"
-        check("worse %s %.3f s" % (worse, max(s8, s9)) in got["mix"]["note"], "worse: %r" % got["mix"]["note"])
-        check("%.4f s a module" % ((s8 + s9) / 17) in got["mix"]["note"], "a module: %r" % got["mix"]["note"])
-        for m, s in (("m8", s8), ("m9", s9)):
-            r = float(re.match(r"([0-9.]+) s without the entry", got[m]["note"]).group(1))
-            # Task 215: the entry driven in the scene, at least its planned motion (5.41 s).
-            check(5.40 < s - r < 40, "%s: %r with, %r without the entry" % (m, s, r))
+    check([o["series"] for o in lines] == ["mix"], "placed_s: one line, %r" % lines)
+    if len(lines) == 1:
+        s = lines[0]["value"]
+        check(5.60 < s < 60, "seconds a bay %r" % s)
+        r = float(re.match(r"([0-9.]+) s without the entry", lines[0]["note"]).group(1))
+        # Task 215: the entry driven in the scene, at least its planned motion (5.41 s).
+        check(5.40 < s - r < 40, "placed_s: %r with, %r without the entry" % (s, r))
 
     # The committed record: each type's share within every limit, as its lines say.
     with open(os.path.join(ROOT, "field_placement", "records", "mix_sweep.txt"), encoding="utf-8") as f:
         rec = dict((m, (int(w), int(d))) for m, d, w in re.findall(
             r"^measure sweep bay (\d) draws (\d+) seed \d+ counted \d+ within (\d+)", f.read(), re.M))
-    check(set(rec) == {"8", "9"}, "the record's types: %r" % rec)
+    check(set(rec) == {"8", "9"}, "the record's sizes: %r" % rec)
     lines = run(kpis, ROOT, "placed_ok")
     got = {o["series"]: o["value"] for o in lines}
-    for m, (w, d) in rec.items():
-        check(abs(got.get("m" + m, -1) - w / d) < 1e-6, "placed_ok m%s %r, record %d of %d" % (m, got, w, d))
-    if len(rec) == 2:
-        check(abs(got.get("mix", -1) - (rec["8"][0] / rec["8"][1] + rec["9"][0] / rec["9"][1]) / 2) < 1e-6,
-              "placed_ok mix %r" % got)
+    w, d = sum(x[0] for x in rec.values()), sum(x[1] for x in rec.values())
+    check(set(got) == {"mix"} and abs(got["mix"] - w / d) < 1e-6, "placed_ok %r, record %d of %d" % (got, w, d))
 
     # A fixture with a record and no placement_sweep: placed_ok alone.
     tree = os.path.join(KPI, "testdata", "fp_record")
     check(run(kpis, tree, "placed_s") == [], "placed_s on a tree without placement_sweep")
     got = {o["series"]: o["value"] for o in run(kpis, tree, "placed_ok")}
-    check(got == {"mix": 0.985, "m8": 1.0, "m9": 0.97}, "fixture fp_record: %r" % got)
+    check(got == {"mix": 0.985}, "fixture fp_record: %r" % got)
 
     # A tree with neither: nothing.
     for kpi in kpis:

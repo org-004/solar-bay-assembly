@@ -1,65 +1,47 @@
 #!/usr/bin/env python3
-r"""rover_cell.py: rover-cell's P0 KPIs at a commit (kpi/README.md).
+r"""rover_cell.py: rover-cell's KPIs at a commit (kpi/README.md).
 
     python3 kpi/rover_cell.py [--kpi s_per_module|failures_per_bay|assumed_s|torque_ratio] TREE
 
 TREE is a checkout of the commit to measure. Reads TREE's rover_cell/versions.json,
 takes the chosen version of direction rover-cell (the newest with status
-"chosen", as ChosenLayout does) and its two types of bay: the 9-module layout
-(the version's "layout" and "scores") and, from task 197 on, the 8-module one
-(its "m8": {"layout", "plan", "scores"}). Reads the `measures` of each scores
-file and the lower bound of each layout, rover_cell/bound/<layout>.json, and
-prints JSON lines {"kpi", "series", "value", "note"}:
+"chosen", as ChosenLayout does) and the bays of the test set it is measured on:
+three bays back to back of each bay type of TEST_SET, today 8 and 9 modules (the
+9-module layout is the version's "layout" and "scores"; the 8-module one, from
+task 197 on, its "m8": {"layout", "plan", "scores"}). Every KPI is one number over
+the whole test set (the owner, 2026-12-07): building every type is a requirement
+of the design, not a figure. A version that lacks a type of the test set has no
+value. Prints JSON lines {"kpi", "series": "mix", "value", "note"}:
 
-  s_per_module      the owner's mix (2026-12-04): three bays of 8 modules and three
-                    of 9 back to back, all the seconds over all 51 modules
-    series mix:   (cycle_s at 8 + cycle_s at 9) / 17
-    series m8:    cycle_s at 8 / 8
-    series m9:    cycle_s at 9 / 9
-    series bound: (bound at 8 + bound at 9) / 17
-  failures_per_bay  the scorecard's failures_per_bay
-    series mix:   the mean of the two types' (a bay over the six bays)
-    series m8, m9: each type's
+  s_per_module      all the seconds over all the modules of the test set:
+                    sum of cycle_s over the types / sum of their modules
+  failures_per_bay  the scorecard's failures_per_bay, the mean over the bays
   assumed_s         P1 (task 205): seconds of bay 0's critical path that rest on a
                     process time with no source but our estimate, the scores file's
-                    process.critical_assumed_s (layout/scorecard.md, "Process seconds")
-    series m9, m8: each type's (a scores file without a process block: nothing)
-  torque_ratio      P1 (task 199), beside s_per_module: the scores file's gate
-                    motor_torque_ratio, the worst demand of torque over a motor's
-                    limit by inverse dynamics over every gated arm (every arm since
-                    task 220), joint and segment of the plan (layout/scorecard.md,
-                    "The motor torque gate"); a chosen version holds at most the
-                    gate's limit (1.0 less physics' measured excess since task 220)
-    series m9, m8: each type's (a scores file without the gate: nothing)
+                    process.critical_assumed_s (layout/scorecard.md, "Process
+                    seconds"), a module as s_per_module counts it: their sum over
+                    the types / the sum of the modules
+  torque_ratio      P1 (task 199): the scores file's gate motor_torque_ratio, the
+                    worst demand of torque over a motor's limit by inverse dynamics
+                    over every gated arm, joint and segment (layout/scorecard.md,
+                    "The motor torque gate"), the worst over the types
 
-A version without one of the two types (every version before task 197) has no
-mix: nothing for series mix and bound, and the type it has is still printed.
-
-A bound file holds the bound's inputs, not its value (true of every file up to
-run 148). Then the bound is computed by the bound's own program, cycle_bound,
-built from TREE with Bazel (about a minute on a cold container with the shared
-cache; under a second for the rest), and the note says so. A file with a
-top-level "bound_s" (a number, or {"value": number}) is read as it stands.
-
-Nothing is printed when TREE has no chosen rover-cell version, and nothing for a
-series without a value (a measure with value null, no bound file). Exit 0 also
-then; 1 only when something it needs fails (a file it names is missing or bad,
-the bound's program does not build or run).
+Read from the files alone, no build. Nothing is printed when TREE has no chosen
+rover-cell version, or for a KPI one of whose types has no value. Exit 0 also
+then; 1 only when a file it names is missing or bad.
 """
 
 import argparse
 import json
 import os
 import re
-import subprocess
 import sys
-import time
 
 DIRECTION = "rover-cell"
 KPIS = ("s_per_module", "failures_per_bay", "assumed_s", "torque_ratio")
 TORQUE_GATE = "motor_torque_ratio"
-BOUND_TARGET = "//rover_cell/bound:cycle_bound"
-MODULES = {"m8": 8, "m9": 9}
+# The bay types of the test set and their modules; "m9" is the version itself.
+TEST_SET = {"m9": 9, "m8": 8}
 
 
 def load(path):
@@ -108,118 +90,63 @@ def value(ms, name):
     return float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) else None
 
 
-def committed_bound(params):
-    b = params.get("bound_s")
-    if isinstance(b, dict):
-        b = b.get("value")
-    return float(b) if isinstance(b, (int, float)) and not isinstance(b, bool) else None
+def number(x):
+    return float(x) if isinstance(x, (int, float)) and not isinstance(x, bool) else None
 
 
-class Bounds:
-    """bound_s of a layout's bound file: as the file holds it, or as cycle_bound
-    prints it, built from TREE with Bazel once (or the program given, a
-    cycle_bound already built from TREE, as the test has)."""
-
-    def __init__(self, tree, bazel, prog=None):
-        self.tree, self.bazel, self.prog = tree, bazel, prog
-        self.computed = False
-
-    def of(self, name):
-        path = os.path.join(self.tree, "rover_cell", "bound", name + ".json")
-        if not os.path.isfile(path):
-            return None
-        held = committed_bound(load(path))
-        if held is not None:
-            return held
-        self.computed = True
-        t0 = time.monotonic()
-        if self.prog is None:
-            subprocess.run([self.bazel, "--max_idle_secs=60", "build", "--config=opt", "--config=agent",
-                            BOUND_TARGET], cwd=self.tree, check=True, stdout=sys.stderr,
-                           stderr=sys.stderr, stdin=subprocess.DEVNULL)
-            self.prog = os.path.join(self.tree, "bazel-bin", "rover_cell", "bound", "cycle_bound")
-        p = subprocess.run([self.prog, path], cwd=self.tree, check=True, stdout=subprocess.PIPE,
-                           text=True, stdin=subprocess.DEVNULL)
-        m = re.search(r"^bound_s ([0-9.eE+-]+)$", p.stdout, re.M)
-        if not m:
-            raise SystemExit("rover_cell.py: cycle_bound printed no bound_s line")
-        print("rover_cell.py: bound_s of %s %s by cycle_bound in %.1f s" % (
-            name, m.group(1), time.monotonic() - t0), file=sys.stderr)
-        return float(m.group(1))
+def over_types(have, get):
+    """{type: value} of every type of the test set, or None when one lacks it."""
+    got = {t: number(get(*have[t])) if t in have else None for t in TEST_SET}
+    return None if None in got.values() else got
 
 
-def lines(tree, want, bazel, prog=None):
+def lines(tree, want):
     """The (kpi, series, value, note) of TREE, of the KPIs in want."""
     version = chosen_version(tree)
     if version is None:
         return []
     vid = version.get("id")
     have = types(tree, version)
+    modules = sum(TEST_SET.values())
+    bays = "%d bays, %d modules" % (3 * len(TEST_SET), 3 * modules)
     out = []
     if "s_per_module" in want:
-        cycle = {t: value(ms, "cycle_s") for t, (_, ms, _) in have.items()}
-        cycle = {t: c for t, c in cycle.items() if c is not None}
-        if len(cycle) == 2:
-            out.append(("s_per_module", "mix", round((cycle["m8"] + cycle["m9"]) / 17.0, 6),
-                        "%s: (cycle_s %.2f at 8 + %.2f at 9) / 17, three bays of each" % (
-                            vid, cycle["m8"], cycle["m9"])))
-        for t in ("m8", "m9"):
-            if t in cycle:
-                out.append(("s_per_module", t, round(cycle[t] / MODULES[t], 6),
-                            "%s %s: cycle_s %.2f / %d" % (vid, have[t][0], cycle[t], MODULES[t])))
-        if len(cycle) == 2:
-            bounds = Bounds(tree, bazel, prog)
-            b = {t: bounds.of(have[t][0]) for t in ("m8", "m9")}
-            if None not in b.values():
-                how = "cycle_bound of TREE" if bounds.computed else "the bound files"
-                out.append(("s_per_module", "bound", round((b["m8"] + b["m9"]) / 17.0, 6),
-                            "%s: (bound %.2f at 8 + %.2f at 9) / 17, by %s" % (vid, b["m8"], b["m9"], how)))
+        got = over_types(have, lambda _, ms, __: value(ms, "cycle_s"))
+        if got:
+            out.append(("s_per_module", "mix", round(sum(got.values()) / modules, 6),
+                        "%s: all the seconds over all the modules, %s" % (vid, bays)))
     if "failures_per_bay" in want:
-        f = {t: value(ms, "failures_per_bay") for t, (_, ms, _) in have.items()}
-        f = {t: x for t, x in f.items() if x is not None}
-        if len(f) == 2:
-            out.append(("failures_per_bay", "mix", round((f["m8"] + f["m9"]) / 2.0, 6),
-                        "%s: the mean a bay over three bays of 8 and three of 9, modelled" % vid))
-        for t in ("m8", "m9"):
-            if t in f:
-                out.append(("failures_per_bay", t, f[t], "%s %s, scores modelled" % (vid, have[t][0])))
+        got = over_types(have, lambda _, ms, __: value(ms, "failures_per_bay"))
+        if got:
+            out.append(("failures_per_bay", "mix", round(sum(got.values()) / len(got), 6),
+                        "%s: modelled, the mean a bay over %s" % (vid, bays)))
     if "assumed_s" in want:
-        for t in ("m9", "m8"):
-            if t not in have:
-                continue
-            p = have[t][2].get("process")
-            v = p.get("critical_assumed_s") if isinstance(p, dict) else None
-            if isinstance(v, (int, float)) and not isinstance(v, bool):
-                out.append(("assumed_s", t, round(float(v), 6),
-                            "%s %s: bay 0's critical %.2f s, %.2f assumed; all %.2f, %.2f assumed" % (
-                                vid, have[t][0], p["critical_s"], v, p["all_s"], p["all_assumed_s"])))
+        got = over_types(have, lambda _, __, c: (c.get("process") or {}).get("critical_assumed_s"))
+        if got:
+            out.append(("assumed_s", "mix", round(sum(got.values()) / modules, 6),
+                        "%s: critical path seconds assumed, %s" % (vid, bays)))
     if "torque_ratio" in want:
-        for t in ("m9", "m8"):
-            if t not in have:
-                continue
-            g = [g for g in have[t][2].get("gates", []) if g.get("name") == TORQUE_GATE]
-            v = g[0].get("figure") if g else None
-            if isinstance(v, (int, float)) and not isinstance(v, bool):
-                where = re.search(r"bays: (\S+ \S+), step (\d+)", g[0].get("basis", ""))
-                out.append(("torque_ratio", t, round(float(v), 6), "%s %s: %s%s, %s" % (
-                    vid, have[t][0], "%s step %s" % where.groups() if where else "worst",
-                    "" if g[0].get("pass") else " FAIL",
-                    "inverse dynamics, limit %g" % g[0].get("limit", 1.0))))
+        gate = lambda c: ([g for g in c.get("gates", []) if g.get("name") == TORQUE_GATE] or [{}])[0]
+        got = over_types(have, lambda _, __, c: gate(c).get("figure"))
+        if got:
+            worst = max(TEST_SET, key=lambda t: got[t])
+            g = gate(have[worst][2])
+            where = re.search(r"bays: (\S+ \S+), step (\d+)", g.get("basis", ""))
+            out.append(("torque_ratio", "mix", round(got[worst], 6), "%s: %s%s, limit %g" % (
+                vid, "%s step %s" % where.groups() if where else "worst",
+                "" if g.get("pass") else " FAIL", g.get("limit", 1.0))))
     return out
 
 
 def main(argv):
     ap = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
     ap.add_argument("--kpi", choices=KPIS, default=None, help="print this KPI's lines alone")
-    ap.add_argument("--bazel", default=os.environ.get("BAZEL", "bazel"))
-    ap.add_argument("--cycle-bound", default=None,
-                    help="a cycle_bound built from TREE, in place of building it")
     ap.add_argument("tree")
     a = ap.parse_args(argv)
     want = [a.kpi] if a.kpi else list(KPIS)
     try:
-        got = lines(os.path.abspath(a.tree), want, a.bazel, a.cycle_bound)
-    except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as e:
+        got = lines(os.path.abspath(a.tree), want)
+    except (OSError, ValueError, KeyError) as e:
         print("rover_cell.py: %s" % e, file=sys.stderr)
         return 1
     for kpi, series, val, note in got:

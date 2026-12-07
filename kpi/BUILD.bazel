@@ -5,11 +5,9 @@ load("//bazel:cpus.bzl", "TAKES_2_CPUS")
 load("//tools:py3_test.bzl", "py3_test")
 
 # rover_cell.py on the current tree (the chosen rover-cell version's scores
-# file and bound file, cycle_bound built from this tree) and on the fixtures
-# of testdata/: the lines keep the interface and the manifest's ids. The
-# scores and bound files come by glob (rover_cell/scores/rover_cell_*.json,
-# rover_cell/bound/rover_cell_*.json): a chosen layout of another name needs
-# its files added to //rover_cell:kpi_rover_cell_files and //rover_cell/bound:kpi_chosen_bound.
+# files) and on the fixtures of testdata/: the lines keep the interface and the
+# manifest's ids. The scores files come by glob (rover_cell/scores/rover_cell_*.json):
+# a chosen layout of another name needs its files added to //rover_cell:kpi_rover_cell_files.
 py3_test(
     name = "rover_cell_test",
     size = "small",
@@ -19,7 +17,6 @@ py3_test(
     ],
     data = glob(["testdata/**"]) + [
         "//rover_cell:kpi_rover_cell_files",
-        "//rover_cell/bound:kpi_chosen_bound",
     ],
     main = "rover_cell_test.py",
 )

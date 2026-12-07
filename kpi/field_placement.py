@@ -4,21 +4,21 @@
 
 placed_s (P0): seconds per bay placed, from the rover stopped in the aisle beside the
 bay's position (the entry, driven in the scene since task 215) to its release of the bay, simulated at TREE by
-`placement_sweep --mix`: the bays of 8 and 9 modules placed by one controller on the
-baseline draw (zero errors, 300 kN/m tyres). Series mix (the mean of the two types),
-m8 and m9; the notes give the seconds without the entry, the worse type and
-(s8 + s9) / 17, the seconds a module. A type whose placement fails a gate or a limit
-prints no line, and then there is no mix. TREE's placement_sweep is built with Bazel
+`placement_sweep --mix`: one bay of each size of SIZES (today 8 and 9 modules) placed
+by one controller on the baseline draw (zero errors, 300 kN/m tyres), the mean of
+their seconds; the note gives it without the entry. Every KPI is one number (the
+owner, 2026-12-07): placing every size is a requirement, not a figure, so a size
+whose placement fails a gate or a limit leaves no line. TREE's placement_sweep is built with Bazel
 (about 15 s with the shared build cache) and both placements take about 30 s on two
 cores (task 215: about 130 s on four, the entries driven and the replayed comparison beside them). A tree from before task 200 (no --mix) is measured with `--baseline` and
 `--baseline --bay 8` (task 181 on; before it the 9-module bay alone), counted by
 the gates alone.
 
 placed_ok (P0, beside it): the share of draws placed within every gate and every
-limit, for each type, from the committed sweep record
+limit, over all the draws of every size, from the committed sweep record
 field_placement/records/mix_sweep.txt (`placement_sweep --mix --sweep 100` at
 300 kN/m, seed 1; the weekly //field_placement:mix_sweep_weekly_test holds it equal
-to a fresh run). Series mix (the mean of the two shares), m8, m9.
+to a fresh run). A size missing from the record leaves no line.
 
 Prints one JSON object a line ({"kpi", "series", "value", "note"}, kpi/README.md);
 nothing for a KPI TREE has no value for. Exit 0, or 1 when a command failed.
@@ -34,6 +34,7 @@ import sys
 KPIS = ("placed_s", "placed_ok")
 RECORD = os.path.join("field_placement", "records", "mix_sweep.txt")
 SOURCE = os.path.join("field_placement", "placement_sweep.cc")
+SIZES = ("9", "8")  # the bay sizes the controller must place, in modules
 ENTRY_S = 5.60  # only to read a tree from before task 200, whose --baseline prints it too
 
 
@@ -106,20 +107,11 @@ def placements(tree, bazel, prog):
 
 def placed_s(tree, bazel, prog):
     got = placements(tree, bazel, prog)
-    if not got:
+    if not got or any(m not in got for m in SIZES):
         return []
-    lines = []
-    if "8" in got and "9" in got:
-        s8, s9 = got["8"][0], got["9"][0]
-        mix = round((s8 + s9) / 2, 4)
-        worse = "9" if s9 >= s8 else "8"
-        lines.append(("placed_s", "mix", mix, "%.3f s without the entry; worse m%s %.3f s; %.4f s a module"
-                      % ((got["8"][1] + got["9"][1]) / 2, worse, got[worse][0], (s8 + s9) / 17)))
-    for m in ("8", "9"):
-        if m in got:
-            lines.append(("placed_s", "m" + m, round(got[m][0], 4),
-                          "%.3f s without the entry, %.4f s a module" % (got[m][1], got[m][0] / int(m))))
-    return lines
+    n = len(SIZES)
+    return [("placed_s", "mix", round(sum(got[m][0] for m in SIZES) / n, 4),
+             "%.3f s without the entry; %d bays" % (sum(got[m][1] for m in SIZES) / n, n))]
 
 
 def placed_ok(tree):
@@ -128,22 +120,12 @@ def placed_ok(tree):
         return []
     with open(path, encoding="utf-8") as f:
         got = measure_lines(f.read())
-    share = {}
-    for m in ("8", "9"):
-        s = got.get(("sweep", m))
-        if s and s.get("draws", 0) > 0:
-            share[m] = (s["within"] / s["draws"], s)
-    lines = []
-    if len(share) == 2:
-        lines.append(("placed_ok", "mix", round((share["8"][0] + share["9"][0]) / 2, 6),
-                      "mean of the two types' shares"))
-    for m in ("8", "9"):
-        if m in share:
-            s = share[m][1]
-            lines.append(("placed_ok", "m" + m, round(share[m][0], 6),
-                          "%d of %d draws (seed %d); median %.3f s, p95 %.3f s without the entry"
-                          % (s["within"], s["draws"], s["seed"], s["median_s"], s["p95_s"])))
-    return lines
+    sweeps = [got.get(("sweep", m)) for m in SIZES]
+    if not all(s and s.get("draws", 0) > 0 for s in sweeps):
+        return []
+    within, draws = sum(s["within"] for s in sweeps), sum(s["draws"] for s in sweeps)
+    return [("placed_ok", "mix", round(within / draws, 6),
+             "%d of %d draws (seed %d)" % (within, draws, sweeps[0]["seed"]))]
 
 
 def main(argv):

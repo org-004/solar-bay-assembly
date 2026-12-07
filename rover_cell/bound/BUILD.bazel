@@ -18,20 +18,12 @@ cc_binary(
     deps = [":bound"],
 )
 
-# cycle_bound and the rover-cell layouts' bound files (whichever is chosen),
-# for kpi/rover_cell_test (kpi/README.md).
 # The bound files the scorecard reads for the mix of 8 and 9 module bays
 # (layout/scorecard.h, Mix): rover_cell/bound/<layout>.json and <layout>_m8.json.
 filegroup(
     name = "bound_files",
     srcs = glob(["rover_cell_*.json"]),
     visibility = ["//layout:__pkg__"],
-)
-
-filegroup(
-    name = "kpi_chosen_bound",
-    srcs = glob(["rover_cell_*.json"]) + [":cycle_bound"],
-    visibility = ["//kpi:__pkg__"],
 )
 
 cc_test(
