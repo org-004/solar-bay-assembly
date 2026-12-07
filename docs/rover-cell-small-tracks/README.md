@@ -114,6 +114,11 @@ overshoot), and a limit as low as 4,350 N.
 
 ## R3: priced on v42 (`rover_cell_v15`, not registered; three bays, `--threads 4`)
 
+The name is the task's. While this ran, task 262 registered v43 under the same name
+`rover_cell_v15` on main (`e8435eb`). The layout here is v42 with the remedy; it lives only in
+`layouts/`, and it is not main's v43. A later task that registers the remedy on v43 needs a new
+name (`make_small.py <name> dir=<D> remedy` takes one, but builds on v42).
+
 | layout | seed | cycle_s at 9 | cycle_s at 8 | mix (s a module) | Δ mix vs v42 | s/module 9 / 8 |
 |---|---|---|---|---|---|---|
 | v42 | 1 | 390.81 | 354.86 | 43.86 | — | 43.42 / 44.36 |

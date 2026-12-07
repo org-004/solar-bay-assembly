@@ -1,6 +1,7 @@
-"""Write rover_cell_v15 (task 264): task 255's layouts (docs/rover-cell-tracks/make_tracks.py) with
+"""Write rover_cell_v15 into docs/rover-cell-small-tracks/layouts/ (task 264): task 255's layouts (docs/rover-cell-tracks/make_tracks.py) with
 task 264's remedy for the small arms' tracks, or the separating variants of its R1.
-Run from the repository's root; then make_m8.py rover_cell_v15.
+Run from the repository's root; then make_m8.py rover_cell_v15 in a tree whose rover_cell/layouts is
+that directory. Not into rover_cell/layouts: main's rover_cell_v15 is v43 (task 262), another layout.
 Arguments: [name] [dir=OUT] VARIANT, VARIANT one of
   remedy   Guedel everywhere (TMF-3 under the KR 210s, TMF-1 under the KR 20s and the KR 10), and
            on the four small arms move_servo_inertia and on their tracks overtravel_m 0.01;
@@ -14,6 +15,7 @@ import subprocess
 import sys
 
 D = "rover_cell/layouts/"
+OUT = "docs/rover-cell-small-tracks/layouts/"
 SMALL = ("pin_arm_a", "pin_arm_b", "pin_arm_c", "bolt_arm")
 OVERTRAVEL = 0.01
 REMEDY = (" Task 264: on the KR 20s and the KR 10, move_servo_inertia (their moves and legs timed, "
@@ -26,7 +28,7 @@ def main(argv):
     variant = args[-1]
     name = args[0] if len(args) > 1 else "rover_cell_v15"
     out = [a.split("=", 1)[1] for a in argv[1:] if a.startswith("dir=")]
-    d = out[0] + "/" if out else D
+    d = out[0] + "/" if out else OUT
     base = {"remedy": [], "small": [], "a": None, "b": None}[variant]
     if base is not None:
         subprocess.run([sys.executable, "-I", "docs/rover-cell-tracks/make_tracks.py", name,
