@@ -117,8 +117,8 @@ Every plan is complete with 0 faults, clearance 0.0500 m and joint margin 6.00°
 |---|---|---|
 | s a module at 9 | 42.16 | 41.90 |
 | s a module at 8 (the worse type) | 43.39 | 42.21 |
-| changeover 9→8 / 8→9 | −4.36 / −1.88 | CHANGEOVER |
-| `assumed_s` at 9 / 8 | 180.88 / 160.41 | ASSUMED |
+| changeover 9→8 / 8→9 | −4.36 / −1.88 | −3.98 / −1.38 |
+| `assumed_s` at 9 / 8 | 180.88 / 160.41 | 182.34 / 161.04 |
 | `physics_share` at 9 / 8 | 0.7915 / 0.8339 | 0.7884 / 0.8321 |
 | physics infeasible steps, bay 0, at 9 / 8 | 0 of 177 / 0 of 160 | 0 of 177 / 0 of 160 |
 | `torque_ratio` (pin_arm_b j2) | 0.8900 of 0.90 | 0.8900 of 0.90 |

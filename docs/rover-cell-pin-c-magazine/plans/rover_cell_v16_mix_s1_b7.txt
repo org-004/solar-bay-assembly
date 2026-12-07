@@ -187,14 +187,11 @@ phase_bay_6_transfer_planned_s: 15.24
 phase_bay_6_transfer_model_s: 15.24
 least_clearance_m: 0.0500
 least_arm_to_arm_m: 0.0530
-ways_least: held none; holding nothing -0.0820 m, bay 3, transfer at 1256.790 s, arm pin_arm_c holding nothing, pin_arm_c_arm_link_3_collision to holder_rover_mast_3
+ways_least: held none; holding nothing 0.0535 m, bay 4, transfer at 1705.780 s, arm pin_arm_a holding nothing, pin_arm_a_tool_pin_tool_nose to bay_module_3_flange_long_b
 least_joint_margin_deg: 6.00
 waits: 445
 wait_s: 8858.91
-planning_s: 1672.0
+planning_s: 1686.7
 planning_queries: 474875676
-complete: false
-fault: verify: arm pin_arm_c, off its wait pose during transfer of bay 3 (1255.913 to 1263.532 s), comes within 0.0434 m of the bay at 1256.620 s (pin_arm_c_arm_link_4_collision to holder_rover_mast_3), under clearance_m
-fault: verify: arm pin_arm_c, off its wait pose during transfer of bay 4 (1588.433 to 1596.053 s), comes within 0.0446 m of the bay at 1589.140 s (pin_arm_c_arm_link_4_collision to holder_rover_mast_3), under clearance_m
-fault: verify: arm pin_arm_c, off its wait pose during transfer of bay 5 (1925.711 to 1933.330 s), comes within 0.0410 m of the bay at 1926.420 s (pin_arm_c_arm_link_4_collision to holder_rover_mast_3), under clearance_m
-exit 1
+complete: true
+exit 0

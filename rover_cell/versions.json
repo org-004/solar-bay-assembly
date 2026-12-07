@@ -425,7 +425,7 @@
       "commit": "this",
       "title": "v42 with a module's set after its rails' sets",
       "direction": "rover-cell",
-      "status": "chosen",
+      "status": "superseded",
       "changed": "rover_cell_v14 (v42) with order.module_set_after \"rail_sets\" (task 262): module_arm_a sets a module once its two rails are set, not once their strap bolts are driven; every strap bolt still ends before its stage's transfer and the release. Nothing else changed. Twin rover_cell_v15_m8 by make_m8.py. Not carried: legs timed by TOPP (task 262 R3, not built: legs have no path-speed timing).",
       "why": "Run 257's largest lever left, given its physics basis by tasks 260 and 261 (bay/sources.md, Holding the tube: modules set module after module on unclamped rails locate within the pins' play). Planned at both types on two seeds: 379.47 s at 9, 347.14 s at 8, mix 43.86 -> 42.74 s a module (-1.12); seed 2 382.01 / 350.31, 43.84 -> 43.08 (-0.76). Physics on bay 0: 0 of 177 steps infeasible at 9, 0 of 160 at 8 (v42 0 / 0); physics_share 0.7915 / 0.8339. Every gate passes at both types (torque pin_arm_b j2 0.8900 against 0.90; clearance 0.0500 m, work clearance 0.0187 m). Changeover 9->8 -4.36 s, 8->9 -1.88 s. Evidence: docs/rover-cell-v43/ (task 262).",
       "recording": "docs/evolution/v43.gif",
@@ -448,6 +448,37 @@
           "sha256": "dde7f381c075ad5b39a0e4dc54a1864c0a5b499b710a676f07104afa8a61579a"
         },
         "scores": "rover_cell/scores/rover_cell_v15_m8.json"
+      }
+    },
+    {
+      "id": "v44",
+      "date": "2026-12-07",
+      "commit": "this",
+      "title": "v43 with pin_arm_c's magazine at platform b's +Y end",
+      "direction": "rover-cell",
+      "status": "chosen",
+      "changed": "rover_cell_v15 (v43) with pin_arm_c's pin magazine nest (stock pins_2, pin_lane_b nest_0) moved from y -2.3 to y +2.3 (platform b's +Y end, the mirror of pins_1), its pick point 0.051 m above the nest (as pins' since task 248), and pin_arm_c's pins_take stop -2.0 -> +2.0 (task 267). Nothing else changed in the layout. Twin rover_cell_v16_m8 by make_m8.py. The verifier's ways check (WaysFaults) now measures each bay of a mixed run in its own layout's scene; one-layout plans verify byte-identically.",
+      "why": "Task 267: stage 1's first module set waited 27.77 s for pin_arm_c's magazine take and park (the staged magazine rule), and the take waited 25.0 s because at -2.3 it met module_arm's rail 0/1 takes and sets and bolt_arm's bolts. Bound on v43 seed 1: the set's gate alone -0.33 s a module, the take taking no room -0.98. Planned at both types on two seeds: 377.06 s at 9, 337.65 s at 8, mix 42.74 -> 42.04 s a module (-0.70); seed 2 377.87 / 341.34, 43.08 -> 42.31 (-0.77). Physics on bay 0: 0 of 177 / 0 of 160 infeasible; physics_share 0.7884 / 0.8321. Every gate passes at both types (torque pin_arm_b j2 0.8900 of 0.90; clearance 0.0500 m, work clearance 0.0187 m). Changeover 9->8 -3.98 s, 8->9 -1.38 s. Evidence: docs/rover-cell-pin-c-magazine/ (task 267).",
+      "recording": "docs/evolution/v44.gif",
+      "layout": {
+        "path": "rover_cell/layouts/rover_cell_v16.json",
+        "sha256": "af3442621968feb69f2ba4c680cbfb9f24391b65d63b67964d59a97421dbec62"
+      },
+      "plan": {
+        "path": "rover_cell/plans/rover_cell_v16.json",
+        "sha256": "8509f7395b11278cfb0044d5144441cfdcb2f9a3d8373a2acc3e28929b6bc24d"
+      },
+      "scores": "rover_cell/scores/rover_cell_v16.json",
+      "m8": {
+        "layout": {
+          "path": "rover_cell/layouts/rover_cell_v16_m8.json",
+          "sha256": "29cb915917157f2980b71ce27efde4fb3972bde1c3f6e5cfb4f7d255f2fdbe7e"
+        },
+        "plan": {
+          "path": "rover_cell/plans/rover_cell_v16_m8.json",
+          "sha256": "0f250c78d2b951212e8c97d6e6ce554a1858fae4e1f4777222e0c02ed0be797d"
+        },
+        "scores": "rover_cell/scores/rover_cell_v16_m8.json"
       }
     }
   ]
