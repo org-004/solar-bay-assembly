@@ -55,7 +55,8 @@
 //
 // Phases (seconds per phase are what it reports):
 //   P1 sense: five camera frames, averaged; task 219 (coarse_capture): one
-//      frame of the coarse sensor, the rover holding still for its capture.
+//      frame of the coarse sensor, the rover holding still for its capture
+//      (task 253: captured in the driven entry's settle, placement_run.h).
 //   P2 coarse: one move of all six axes at once, each rest-to-rest with its
 //      acceleration limit (2 m/s^2 at the bay's ends, ours), that aligns the
 //      bay's end with the neck's axis and roll, kStandoff short of its tip.
@@ -82,7 +83,8 @@
 //   P4 verify: five fresh frames, averaged.
 //   P5 fine: while the residual is over the fine tolerance (0.4 of the capture
 //      laterally, 0.2 deg in pitch and yaw, 0.15 deg in roll; ours), a
-//      correction move, its settle and a new P4, at most three moves.
+//      correction move, its settle and a new P4, at most three moves (task
+//      253: one move, then P6, unless verify_fine).
 //   P6 insert (run 108): along the bay's end axis, first a move to kEntryGap
 //      short of the neck's tip, shaped for the bay's modes (unshaped, its
 //      2 m/s^2 rang the overhangs by +-1 mm at the joint), then one
