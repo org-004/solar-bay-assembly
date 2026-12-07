@@ -634,12 +634,12 @@ TEST(Ordered, ASetBeforeItsRailsBoltsIsFoundUnderTakeAhead) {
 
 // order.module_set_after (task 262; RailStepBefore, layout/layout_plan_stages.h):
 // absent, a gate waits for the rails' strap bolts; "rail_sets", for their sets.
-// The chosen v44's plan (rover_cell_v15_legs, v43's "rail_sets") sets modules before
+// The chosen v45's plan (rover_cell_v16_legs, v43's "rail_sets") sets modules before
 // their rails' bolts are driven: it passes the order check as it is, and read
 // with the field at "rail_bolts" the verifier names a set before a strap bolt.
 // Removing RailStepBefore from the verifier fails this test.
 TEST(SetsAfterRails, TheChosenPlanPassesOnlyUnderRailSets) {
-  const OrderedPlan o = NamedPlan("rover_cell_v15_legs");
+  const OrderedPlan o = NamedPlan("rover_cell_v16_legs");
   ASSERT_TRUE(o.error.empty()) << o.error;
   ASSERT_EQ(RailStepBefore(o.layout), "rail_set");
   VerifyReport r =
@@ -654,11 +654,11 @@ TEST(SetsAfterRails, TheChosenPlanPassesOnlyUnderRailSets) {
 }
 
 // leg_time_optimal (task 268; LegToppFault, layout/layout_plan_data.h): the
-// chosen v44's plan (rover_cell_v15_legs) times many legs by their path speeds;
+// chosen v45's plan (rover_cell_v16_legs) times many legs by their path speeds;
 // it passes as it is, and read without the field the verifier names each
 // such leg. Removing LegToppFault from the verifier fails this test.
 TEST(LegsTimeOptimal, TheChosenPlanPassesOnlyWithTheField) {
-  const OrderedPlan o = NamedPlan("rover_cell_v15_legs");
+  const OrderedPlan o = NamedPlan("rover_cell_v16_legs");
   ASSERT_TRUE(o.error.empty()) << o.error;
   int legs = 0;
   for (const ArmPlan& a : o.plan.arms) {
