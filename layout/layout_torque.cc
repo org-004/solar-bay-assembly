@@ -454,7 +454,8 @@ bool MoveTorqueTimer::Leg(const std::string& arm, const std::vector<Config>& pat
                           double length_m, bool retreat, const std::string& tool,
                           const std::string& held, const ArmMotion& motion,
                           const PlanFigures& f, double* scale, double* duration,
-                          std::string* error) {
+                          std::string* error, std::vector<double>* path_speed) {
+  if (path_speed != nullptr) path_speed->clear();
   double limit = 0.0;
   std::string why;
   ArmDynamics* dynamics = Of(arm, &limit, &why);
@@ -482,6 +483,20 @@ bool MoveTorqueTimer::Leg(const std::string& arm, const std::vector<Config>& pat
       &demand);
   if (!Found(k, demand, scale, error)) return false;
   *duration = law(*scale);
+  const double optimal = UseOf(layout_, arm)->leg_time_optimal;
+  if (optimal > 0.0 && path_speed != nullptr) {
+    std::vector<double> speeds;
+    double topp = 0.0;
+    std::string not_optimal;
+    if (LegToppTime(*dynamics, path, length_m, retreat ? f.retreat_speed : f.leg_speed,
+                    retreat ? f.retreat_accel : f.leg_accel, retreat, tool, held, motion, f,
+                    optimal, &speeds, &topp, &not_optimal) &&
+        topp < *duration) {
+      *scale = 1.0;
+      *duration = topp;
+      *path_speed = std::move(speeds);
+    }
+  }
   return true;
 }
 

@@ -565,17 +565,17 @@ bool Planner::Assemble() {
     const ArmMotion& m = motions_[a];
     double ta = LegDuration(approach, p->approach_length_m, m, f_), sa = 1.0, sr = 1.0;
     double tr = RetreatDuration(retreat, p->retreat_length_m, m, f_);
-    std::string why;  // An arm's move_torque_limit times its legs too (layout/layout_torque.h).
+    std::string why;  // move_torque_limit times legs too (layout_torque.h); pa, pr: leg_time_optimal's (268).
+    std::vector<double> pa, pr;
     if (ta < 0.0 || tr < 0.0 ||
         !timer_.Leg(st.arm, approach, p->approach_length_m, false, p->tool, p->held_approach, m,
-                    f_, &sa, &ta, &why) ||
+                    f_, &sa, &ta, &why, &pa) ||
         !timer_.Leg(st.arm, retreat, p->retreat_length_m, true, p->tool, p->held_retreat, m, f_,
-                    &sr, &tr, &why)) {
+                    &sr, &tr, &why, &pr)) {
       Fault(Fmt("step %d (%s): a leg cannot be timed %s", st.number, st.what.c_str(), why.c_str()));
       ok = false;
     }
-    // Two steps at the same work pose: the previous block loses its
-    // retreat and this one has no move or approach.
+    // Two steps at the same work pose: the previous block loses its retreat and this one has no move or approach.
     if (now[a].last_block >= 0 && now[a].last_retreat &&
         now[a].last_point != nullptr &&
         SameConfig(ToConfig(now[a].last_point->work_deg,
@@ -625,11 +625,11 @@ bool Planner::Assemble() {
         moves_.back().narrow = BuiltAfter(narrow, taken);
       }
       push("approach", p->tool, p->held_approach, approach, ta);
-      block.segs.back().speed_scale = sa;
+      std::tie(block.segs.back().speed_scale, block.segs.back().path_speed) = std::tie(sa, pa);
     }
     push("work", p->tool, p->held_approach, {work_c}, work->process_s);
     push("retreat", p->tool, p->held_retreat, retreat, tr);
-    block.segs.back().speed_scale = sr;
+    std::tie(block.segs.back().speed_scale, block.segs.back().path_speed) = std::tie(sr, pr);
     now[a].at = retreat.back();
     now[a].held = p->held_retreat;
     now[a].label = p->item + " retreat";

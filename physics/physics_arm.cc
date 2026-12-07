@@ -427,6 +427,7 @@ ArmChainResult RunArmChain(const Layout& layout, const Plan& plan, const Physics
   }
   for (const auto& [index, f] : by_segment) {
     out.segments.push_back(f);
+    AppendSegmentTorque(chain.name, f);
     auto st = out.steps.find(f.step);
     if (st == out.steps.end()) {
       PhysicsFigures s;

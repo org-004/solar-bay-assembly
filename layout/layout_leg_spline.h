@@ -51,6 +51,9 @@ class LegSpline {
   // The point at fraction s of the path's joint-space length (clamped to
   // [0, 1]); at a waypoint's fraction, the waypoint.
   Config At(double s) const;
+  // The point, its first and its second derivative in s at fraction s
+  // (clamped to [0, 1]): a time-optimal leg's path (task 268, LegToppTime).
+  void Derivatives(double s, Config* q, Config* d1, Config* d2) const;
   // The knots' fractions, one per waypoint kept (the first 0, the last 1).
   const std::vector<double>& knots() const { return s_; }
 
@@ -61,7 +64,8 @@ class LegSpline {
 };
 
 // Where the arm is at plan time t of a leg segment on the smooth reference:
-// spline.At(LegLaw((t - t0) / (t1 - t0))), the path's ends outside [t0, t1].
+// spline.At(LegLaw((t - t0) / (t1 - t0))), the path's ends outside [t0, t1];
+// a leg with path speeds (task 268) at LegToppFraction(path_speed, t - t0).
 // `spline` is LegSpline(segment.path).
 Config SmoothLegAt(const Segment& segment, const LegSpline& spline, double t);
 

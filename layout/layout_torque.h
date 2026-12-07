@@ -170,10 +170,14 @@ class MoveTorqueTimer {
   // at the scale, whose joint terms grow as the scale falls (run 193 holds
   // a leg to the arm's joint speeds and accelerations), the largest scale
   // at which the leg as the plan plays it asks at most the limit.
+  // An arm with leg_time_optimal (layout/layout_parts.h, task 268) has the
+  // leg also timed time-optimally (layout/layout_topp.h, LegToppTime) and,
+  // where that is quicker than the law at its scale, *scale 1 and its path
+  // speeds in *path_speed (else *path_speed is left empty).
   bool Leg(const std::string& arm, const std::vector<Config>& path, double length_m,
            bool retreat, const std::string& tool, const std::string& held,
            const ArmMotion& motion, const PlanFigures& f, double* scale, double* duration,
-           std::string* error);
+           std::string* error, std::vector<double>* path_speed = nullptr);
 
  private:
   // The arm's dynamics and limit; nullptr (no error) for an arm without one.

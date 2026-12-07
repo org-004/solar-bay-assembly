@@ -428,7 +428,7 @@ LAYOUT_CHECK_TEST = dict(
     timeout = "eternal",
     srcs = ["layout_check_test.cc"],
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES + [
-        ":check_report_rover_cell_v15",
+        ":check_report_rover_cell_v15_legs",
     ],
     env = LAYOUT_ENV | CHECK_REPORT_ENV,
     deps = [
@@ -972,7 +972,7 @@ PLAN_REPLAY_TEST = dict(
     # rules below (one_posture_per_module: minutes each). Run 246: on a push
     # its cases read the chosen layout's only; the weekly twins take every
     # report.
-    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + report_files(["rover_cell_v15"]),
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + report_files(["rover_cell_v15_legs"]),
     env = LAYOUT_ENV | {
         "CHECK_REPORT_DIR": "layout/check_reports",
         "PLAN_DIR": "rover_cell/plans",
@@ -1153,11 +1153,11 @@ exports_files(
 # on every push and over the whole plan (348.5 s) in the weekly
 # plan_replay_committed_weekly_test.
 # Run 225: it reads the chosen layout's report alone, so it takes that one
-# and starts once it is made (the chosen layout is v43's rover_cell_v15).
+# and starts once it is made (the chosen layout is v44's rover_cell_v15_legs).
 PLAN_REPLAY_COMMITTED_TEST = dict(
     size = "large",
     srcs = ["plan_replay_committed_test.cc"],
-    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + report_files(["rover_cell_v15"]),
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + report_files(["rover_cell_v15_legs"]),
     env = LAYOUT_ENV | CHECK_REPORT_ENV | {"PLAN_DIR": "rover_cell/plans"},
     deps = [
         ":layout",
@@ -1625,6 +1625,24 @@ cc_test(
 )
 
 no_weekly_report_on_push(name = "weekly_report_test")
+
+# An arm's leg_time_optimal (layout/layout_topp.h, LegToppTime, task 268): the
+# profile, the field, and v43's committed legs re-timed within limit and caps.
+cc_test(
+    name = "layout_leg_topp_test",
+    tags = takes_mib(1500),
+    size = "medium",
+    srcs = ["layout_leg_topp_test.cc"],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES,
+    env = LAYOUT_ENV | {"PLAN_DIR": "rover_cell/plans"},
+    deps = [
+        ":layout",
+        ":layout_model",
+        ":layout_plan",
+        ":layout_player",
+        "@googletest//:gtest_main",
+    ],
+)
 
 # An arm's move_time_optimal (layout/layout_topp.h, task 240): the solver, the
 # profile's round trip, the field, and v41's committed module moves re-timed.

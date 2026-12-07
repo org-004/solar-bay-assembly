@@ -425,7 +425,7 @@
       "commit": "this",
       "title": "v42 with a module's set after its rails' sets",
       "direction": "rover-cell",
-      "status": "chosen",
+      "status": "superseded",
       "changed": "rover_cell_v14 (v42) with order.module_set_after \"rail_sets\" (task 262): module_arm_a sets a module once its two rails are set, not once their strap bolts are driven; every strap bolt still ends before its stage's transfer and the release. Nothing else changed. Twin rover_cell_v15_m8 by make_m8.py. Not carried: legs timed by TOPP (task 262 R3, not built: legs have no path-speed timing).",
       "why": "Run 257's largest lever left, given its physics basis by tasks 260 and 261 (bay/sources.md, Holding the tube: modules set module after module on unclamped rails locate within the pins' play). Planned at both types on two seeds: 379.47 s at 9, 347.14 s at 8, mix 43.86 -> 42.74 s a module (-1.12); seed 2 382.01 / 350.31, 43.84 -> 43.08 (-0.76). Physics on bay 0: 0 of 177 steps infeasible at 9, 0 of 160 at 8 (v42 0 / 0); physics_share 0.7915 / 0.8339. Every gate passes at both types (torque pin_arm_b j2 0.8900 against 0.90; clearance 0.0500 m, work clearance 0.0187 m). Changeover 9->8 -4.36 s, 8->9 -1.88 s. Evidence: docs/rover-cell-v43/ (task 262).",
       "recording": "docs/evolution/v43.gif",
@@ -448,6 +448,37 @@
           "sha256": "dde7f381c075ad5b39a0e4dc54a1864c0a5b499b710a676f07104afa8a61579a"
         },
         "scores": "rover_cell/scores/rover_cell_v15_m8.json"
+      }
+    },
+    {
+      "id": "v44",
+      "date": "2026-12-07",
+      "commit": "this",
+      "title": "v43 with its legs timed by TOPP",
+      "direction": "rover-cell",
+      "status": "chosen",
+      "changed": "rover_cell_v15 (v43) with leg_time_optimal on every arm (task 268): each approach and retreat leg is timed by TOPP-RA along its own path, bang-bang in torque within 0.87 (KR 210), 0.86 (KR 20), 0.89 (KR 10) of every motor and within the legs' Cartesian caps, and played so where that is quicker than its law; the gate holds such legs to their own measured limits (KR 210 0.88, KR 20 0.87, KR 10 0.93). Nothing else changed. Twin rover_cell_v15_legs_m8 by make_m8.py. ",
+      "why": "Run 257's ceiling for legs timed by TOPP (0.89 s a module), built behind an opt-in field with its physics-safe limits measured segment by segment. Planned at both types on two seeds: 373.55 s at 9, 341.89 s at 8, mix 42.74 -> 42.08 s a module (-0.66); seed 2 42.19 (-0.89); see docs/rover-cell-v43-legs/.",
+      "recording": "docs/evolution/v44.gif",
+      "layout": {
+        "path": "rover_cell/layouts/rover_cell_v15_legs.json",
+        "sha256": "fe6c0247c17051b0f33366d5c15a005f91ceaee0f3f9eeb77e36faec965407d2"
+      },
+      "plan": {
+        "path": "rover_cell/plans/rover_cell_v15_legs.json",
+        "sha256": "b897f81d2545e9940beb7bb99dc2a52936f930d2caa5b607f1de0154743e6c0f"
+      },
+      "scores": "rover_cell/scores/rover_cell_v15_legs.json",
+      "m8": {
+        "layout": {
+          "path": "rover_cell/layouts/rover_cell_v15_legs_m8.json",
+          "sha256": "def3658a4e9f758eea379335b445da952a280adf0c6b057e98a9d1c08817e652"
+        },
+        "plan": {
+          "path": "rover_cell/plans/rover_cell_v15_legs_m8.json",
+          "sha256": "7708dfe4b8aa17da9f6aca8238658497333a98f2d1e7031639ffb9266b0eaa11"
+        },
+        "scores": "rover_cell/scores/rover_cell_v15_legs_m8.json"
       }
     }
   ]
