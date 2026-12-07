@@ -48,6 +48,27 @@ class ArmPlacer {
   bool partial_ = false;     // Every body placeable.
 };
 
+// mj_comPos's work for what mj_jacSite reads of one site (run 258): the
+// subtree_com of the site's tree (the bodies under its root) and the cdof of
+// the dofs on the site's chain, by MuJoCo 4.0.0's steps in its order, so
+// that mj_jacSite then gives the Jacobian mj_comPos would have, to the bit,
+// without the inertias (cinert) and the other trees. Other entries of
+// subtree_com, cinert and cdof are left as they were. Falls back to the whole
+// mj_comPos where the site's chain has a ball or free joint, the site is on
+// the world body, or sleeping is on.
+class SiteCom {
+ public:
+  SiteCom(const mjModel& m, int site);
+  void Update(const mjModel& m, mjData* d) const;
+  void Whole() { whole_ = true; }  // The whole mj_comPos from now on.
+
+ private:
+  bool whole_ = false;
+  int root_ = 0;
+  std::vector<int> bodies_;  // The root's tree, descending.
+  std::vector<int> joints_;  // The chain's joints (hinges and slides).
+};
+
 }  // namespace cell::layout
 
 #endif  // LAYOUT_LAYOUT_PLACE_H_
