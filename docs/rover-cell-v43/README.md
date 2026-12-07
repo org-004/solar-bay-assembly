@@ -47,6 +47,13 @@ New code, `plan_layout <name> --bays 3 --seed 1`:
 The cards were recomputed with `score_layout rover_cell_v14{,_m8} --write`, and
 `git diff rover_cell/scores` is empty. Summaries: `plans/rover_cell_v14*_s1_b3.txt`.
 
+Task 263 (on main after this task was written; `bay/sources.md`, "Holding the tube") adds two
+conditions to the rule. The setter must see the rails' roll, and every module must be located in
+one order. v15 locates every module of every bay in the order 0, 2, 3, 1, the order 260 to 263
+tested (`order_check.py` does not test it; the count is in the report). The setter's sensing is not
+in the plan or in physics: a module is planned at its nominal pose, and the arm physics holds the
+rails where the plan puts them.
+
 ## Plans (three bays, `--threads 3`)
 
 | layout | seed | cycle_s at 9 | cycle_s at 8 | mix (s a module) | Δ mix vs v42 |
