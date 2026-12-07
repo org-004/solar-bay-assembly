@@ -108,15 +108,25 @@ bool ArmPlacer::CanPlace(const mjModel& m, const mjData* d) const {
   return partial_ && !(m.opt.enableflags & mjENBL_SLEEP) && d->ntree_awake >= m.ntree;
 }
 
-void ArmPlacer::Place(const mjModel& m, mjData* d) const {
-  // mj_kinematics: the bodies' pass (mj_kinematics1), then (mj_kinematics2)
-  // the inertial frames, geoms and sites, here only of the bodies that
-  // move, parents before children.
+void ArmPlacer::PlaceBodies(const mjModel& m, mjData* d) const {
   for (int b : bodies_) PlaceBody(m, d, b);
   for (int b : bodies_) {
     PlaceFrame(d, d->xipos + 3 * b, d->xiquat + 4 * b, d->ximat + 9 * b, m.body_ipos + 3 * b,
                m.body_iquat + 4 * b, b, m.body_sameframe[b]);
   }
+}
+
+void ArmPlacer::PlaceForSite(const mjModel& m, mjData* d, int i) const {
+  PlaceBodies(m, d);
+  PlaceFrame(d, d->site_xpos + 3 * i, d->site_xquat + 4 * i, d->site_xmat + 9 * i,
+             m.site_pos + 3 * i, m.site_quat + 4 * i, m.site_bodyid[i], m.site_sameframe[i]);
+}
+
+void ArmPlacer::Place(const mjModel& m, mjData* d) const {
+  // mj_kinematics: the bodies' pass (mj_kinematics1), then (mj_kinematics2)
+  // the inertial frames, geoms and sites, here only of the bodies that
+  // move, parents before children.
+  PlaceBodies(m, d);
   for (int g : geoms_) {
     PlaceFrame(d, d->geom_xpos + 3 * g, d->geom_xquat + 4 * g, d->geom_xmat + 9 * g,
                m.geom_pos + 3 * g, m.geom_quat + 4 * g, m.geom_bodyid[g], m.geom_sameframe[g]);
