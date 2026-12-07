@@ -6,6 +6,8 @@
 #include <cmath>
 #include <cstdarg>
 #include <cstdio>
+#include <cstdlib>
+#include <string>
 #include <set>
 
 #include "layout/layout_bays.h"
@@ -71,10 +73,14 @@ std::map<std::string, size_t> BesideModuleLatest(const std::vector<BayStep>& ste
 
 bool FirstRailEarly(const Layout& layout, const std::vector<BayStep>& steps,
                     const BayStep& step) {
-  if (!layout.first_rail_early || step.kind != "rail_take") return false;
+  // Task 257 (analysis branch): SBA_EARLY_KIND=module_take makes the rule a stage's first
+  // module take instead of its first rail take.
+  const char* env = std::getenv("SBA_EARLY_KIND");
+  const std::string kind = env != nullptr ? env : "rail_take";
+  if (!layout.first_rail_early || step.kind != kind) return false;
   const int stage = StageIndexOf(layout, step);
   for (const BayStep& s : steps) {
-    if (s.kind == "rail_take" && StageIndexOf(layout, s) == stage) return s.number == step.number;
+    if (s.kind == kind && StageIndexOf(layout, s) == stage) return s.number == step.number;
   }
   return false;
 }

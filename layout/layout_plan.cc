@@ -112,6 +112,7 @@ struct MoveJob {
   std::vector<Config> path;
   double planned_s = 0.0, speed_scale = 1.0;  // Segment::speed_scale.
   std::vector<double> path_speed;              // Segment::path_speed (move_time_optimal, task 240).
+  std::vector<std::vector<Config>> tries;      // Task 257 SBA_PATH_BY_TOPP: every path try.
   double model_s = 0.0;
   std::string note;
   std::vector<std::string> log;  // Each budget's RRT report.
@@ -568,11 +569,14 @@ bool Planner::Assemble() {
     double ta = LegDuration(approach, p->approach_length_m, m, f_), sa = 1.0, sr = 1.0;
     double tr = RetreatDuration(retreat, p->retreat_length_m, m, f_);
     std::string why;  // An arm's move_torque_limit times its legs too (layout/layout_torque.h).
+    // Task 257 (analysis branch, SBA_LEGS_UNSCALED): legs at the law's full speed, the ceiling
+    // of legs timed by TOPP.
+    const bool unscaled = std::getenv("SBA_LEGS_UNSCALED") != nullptr;
     if (ta < 0.0 || tr < 0.0 ||
-        !timer_.Leg(st.arm, approach, p->approach_length_m, false, p->tool, p->held_approach, m,
+        (!unscaled && !timer_.Leg(st.arm, approach, p->approach_length_m, false, p->tool, p->held_approach, m,
                     f_, &sa, &ta, &why) ||
         !timer_.Leg(st.arm, retreat, p->retreat_length_m, true, p->tool, p->held_retreat, m, f_,
-                    &sr, &tr, &why)) {
+                    &sr, &tr, &why)))) {
       Fault(Fmt("step %d (%s): a leg cannot be timed %s", st.number, st.what.c_str(), why.c_str()));
       ok = false;
     }
@@ -808,6 +812,7 @@ void Planner::PlanOne(MoveJob& job, mjData* d, const std::vector<int>& budgets) 
       paths.push_back(configs(*t.path));
       found_by.push_back(t.found_by);
     }
+    if (std::getenv("SBA_PATH_BY_TOPP") != nullptr) job.tries = paths;  // Task 257.
     const int best = QuickestPath(paths, m, f_);
     if (best > 0) {
       job.path = paths[best];
@@ -874,6 +879,26 @@ void Planner::PlanMoves() {
     if (!job.in_range) continue;
     result_.queries += job.queries;
     std::string why;
+    // Task 257 (analysis branch, SBA_PATH_BY_TOPP): of the path tries within 1.3 x the
+    // quickest by the datasheet profile, keep the quickest as the arm's own timer times it.
+    if (job.found && job.tries.size() > 1) {
+      double best_s = 1e300, base = 1e300;
+      for (const auto& p : job.tries) base = std::min(base, MoveDuration(p, motions_[job.arm], f_));
+      size_t best = 0;
+      for (size_t k = 0; k < job.tries.size(); ++k) {
+        if (MoveDuration(job.tries[k], motions_[job.arm], f_) > 1.3 * base) continue;
+        double sc = 1.0, d = -1.0;
+        std::vector<double> ps;
+        std::string w;
+        if (timer_.Time(scene_->arm(job.arm).use->name, job.tries[k], job.tool, job.held,
+                        motions_[job.arm], f_, &sc, &d, &w, &ps) && d >= 0.0 && d < best_s) {
+          best_s = d;
+          best = k;
+        }
+      }
+      job.path = job.tries[best];
+      job.tries.clear();
+    }
     if (job.found && !timer_.Time(scene_->arm(job.arm).use->name, job.path, job.tool, job.held,
                                  motions_[job.arm], f_, &job.speed_scale, &job.planned_s, &why, &job.path_speed)) {
       Fault(Fmt("step %d: its move cannot be timed within its motors: %s", job.step, why.c_str()));
