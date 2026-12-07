@@ -4,7 +4,9 @@
 // nose that rises from below through a rail's slot into the frame's slot and
 // slides the module until a pin can go in, hole by hole in the order 0, 2, 3,
 // 1. This test builds that scene in MuJoCo and runs it from several
-// placements the gate accepts, the worst of R6 among them.
+// placements the gate accepts, the worst of R6 among them. A second case
+// (task 256) locates holes 0 and 2 the same way and then holes 3 and 1 at
+// once, and with 0.2 s between them either way, beside the sequence.
 //
 // The scene, made as text here:
 //   - the tube and the two rails of one module from bay/bay_model.h's
@@ -257,6 +259,57 @@ struct Start {
   double dx, dy, yaw_deg;
 };
 
+// The placements the gate accepts that both cases run, the worst of R6 among
+// them.
+const std::vector<Start>& Starts() {
+  static const std::vector<Start> starts = {
+      {"centred", 0.0, 0.0, 0.0},
+      {"3.0 across, +0.15 deg (R6 worst, nominal holes)", 0.003, 0.0, 0.15},
+      {"3.5 across, +0.15 deg (worst with hole tolerance)", 0.0035, 0.0, 0.15},
+      {"3.0 along, +0.15 deg", 0.0, 0.003, 0.15},
+      {"3.0 at 45 deg, -0.15 deg", 0.003 / std::sqrt(2.0),
+       0.003 / std::sqrt(2.0), -0.15},
+  };
+  return starts;
+}
+
+// The move's timing: each nose rises at 20 mm/s and then holds for 0.15 s,
+// one phase of `phase_steps`; a nose that is in stays in.
+constexpr double kRiseSpeed = 0.020;  // m/s
+constexpr double kRise = kNoseInZ - kNoseStartZ;
+const int kRiseSteps = static_cast<int>(kRise / kRiseSpeed / kTimestep);
+const int kHoldSteps = static_cast<int>(0.15 / kTimestep);
+const int kPhaseSteps = kRiseSteps + kHoldSteps + 1;
+
+// When each nose starts to rise, in steps from the end of the settle.
+using Schedule = std::array<int, 4>;
+// 0, 2, 3, 1, one after another (bay::kLocateOrder).
+Schedule Sequential() {
+  Schedule s{};
+  for (int k = 0; k < 4; ++k) s[bay::kLocateOrder[k]] = k * kPhaseSteps;
+  return s;
+}
+// 0 then 2 as in sequence, then 3 and 1 together, hole 1 `skew_s` after
+// hole 3 (negative: before).
+Schedule H3AndH1Together(double skew_s) {
+  const int skew = static_cast<int>(std::lround(skew_s / kTimestep));
+  Schedule s{};
+  s[bay::kLocateOrder[0]] = 0;
+  s[bay::kLocateOrder[1]] = kPhaseSteps;
+  s[3] = 2 * kPhaseSteps + std::max(0, -skew);
+  s[1] = 2 * kPhaseSteps + std::max(0, skew);
+  return s;
+}
+
+// What a run from one placement leaves.
+struct LocateRun {
+  std::array<Eigen::Vector2d, 4> err_before, err_after;
+  std::array<double, 4> peak_force{};  // N, each nose's largest
+  std::array<double, 4> nose_z{};      // at the end of its own phase
+  double max_force = 0.0, max_lift = 0.0, dz = 0.0;
+  double yaw_before = 0.0, yaw_after = 0.0;
+};
+
 struct Pose {
   Eigen::Vector3d pos;
   Eigen::Matrix3d rot;
@@ -315,31 +368,10 @@ class LocatePhysicsTest : public ::testing::Test {
     return std::atan2(p.rot(1, 0), p.rot(0, 0));
   }
 
-  cell::ModelPtr model_;
-  cell::DataPtr data_;
-  int module_body_ = -1;
-  std::array<int, 4> nose_body_{};
-  std::array<int, 4> nose_act_{};
-  std::array<int, 4> nose_z_qpos_{};
-};
-
-TEST_F(LocatePhysicsTest, NosesBringEveryHoleIntoThePinsPlay) {
-  const std::vector<Start> starts = {
-      {"centred", 0.0, 0.0, 0.0},
-      {"3.0 across, +0.15 deg (R6 worst, nominal holes)", 0.003, 0.0, 0.15},
-      {"3.5 across, +0.15 deg (worst with hole tolerance)", 0.0035, 0.0, 0.15},
-      {"3.0 along, +0.15 deg", 0.0, 0.003, 0.15},
-      {"3.0 at 45 deg, -0.15 deg", 0.003 / std::sqrt(2.0),
-       0.003 / std::sqrt(2.0), -0.15},
-  };
-  const int settle_steps = static_cast<int>(0.3 / kTimestep);
-  const double rise_speed = 0.020;  // m/s
-  const double rise = kNoseInZ - kNoseStartZ;
-  const int rise_steps = static_cast<int>(rise / rise_speed / kTimestep);
-  const int hold_steps = static_cast<int>(0.15 / kTimestep);
-
-  for (const Start& start : starts) {
-    SCOPED_TRACE(start.name);
+  // Settles the module at `start`, aims each float under its opening and
+  // raises the noses on `schedule`.
+  LocateRun RunFrom(const Start& start, const Schedule& schedule) {
+    LocateRun run;
     mj_resetData(model_.get(), data_.get());
     // Put the noses back under their rail slots before the module settles.
     for (int h = 0; h < 4; ++h) {
@@ -356,17 +388,17 @@ TEST_F(LocatePhysicsTest, NosesBringEveryHoleIntoThePinsPlay) {
     data_->qpos[4] = 0.0;
     data_->qpos[5] = 0.0;
     data_->qpos[6] = std::sin(yaw / 2.0);
+    const int settle_steps = static_cast<int>(0.3 / kTimestep);
     for (int i = 0; i < settle_steps; ++i) mj_step(model_.get(), data_.get());
 
     const Pose before = ModulePose();
-    std::array<Eigen::Vector2d, 4> err_before;
-    for (int h = 0; h < 4; ++h) err_before[h] = HoleErr(before, h);
+    for (int h = 0; h < 4; ++h) run.err_before[h] = HoleErr(before, h);
     // Aim each float under the opening the two slots leave at the settled
     // pose (the true pose: this stands for the tip's search loop). Both
     // slots taken as rectangles; the opening is their overlap.
     for (int h = 0; h < 4; ++h) {
       const Eigen::Vector2d place = bay::HolePlace(h);
-      const Eigen::Vector2d e = err_before[h];
+      const Eigen::Vector2d e = run.err_before[h];
       const double ax0 = std::max(-bay::kRailSlotAcrossTube / 2.0,
                                   e.x() - bay::kModuleSlotAcrossTube / 2.0);
       const double ax1 = std::min(bay::kRailSlotAcrossTube / 2.0,
@@ -375,55 +407,128 @@ TEST_F(LocatePhysicsTest, NosesBringEveryHoleIntoThePinsPlay) {
                                   e.y() - bay::kModuleSlotAlongTube / 2.0);
       const double ay1 = std::min(bay::kRailSlotAlongTube / 2.0,
                                   e.y() + bay::kModuleSlotAlongTube / 2.0);
-      ASSERT_GT(ax1 - ax0, bay::TipNeeds()) << "hole " << h;
-      ASSERT_GT(ay1 - ay0, bay::TipNeeds()) << "hole " << h;
+      EXPECT_GT(ax1 - ax0, bay::TipNeeds()) << "hole " << h;
+      EXPECT_GT(ay1 - ay0, bay::TipNeeds()) << "hole " << h;
       model_->body_pos[3 * nose_body_[h] + 0] = place.x() + (ax0 + ax1) / 2.0;
       model_->body_pos[3 * nose_body_[h] + 1] = place.y() + (ay0 + ay1) / 2.0;
     }
     mj_forward(model_.get(), data_.get());
 
-    const double z_rest = before.pos.z();
-    double max_force = 0.0;
-    double max_lift = 0.0;
     std::array<double, 4> hole_z0;
     for (int h = 0; h < 4; ++h) hole_z0[h] = HoleZ(before, h);
-    for (int h : bay::kLocateOrder) {
-      for (int i = 0; i <= rise_steps + hold_steps; ++i) {
+    const int total = *std::max_element(schedule.begin(), schedule.end()) +
+                      kPhaseSteps;
+    for (int g = 0; g < total; ++g) {
+      for (int h = 0; h < 4; ++h) {
+        const int i = g - schedule[h];
         data_->ctrl[nose_act_[h]] =
-            rise * std::min(1.0, static_cast<double>(i) / rise_steps);
-        mj_step(model_.get(), data_.get());
-        for (int k = 0; k < 4; ++k)
-          max_force =
-              std::max(max_force, std::abs(data_->actuator_force[nose_act_[k]]));
-        const Pose p = ModulePose();
-        for (int k = 0; k < 4; ++k)
-          max_lift = std::max(max_lift, HoleZ(p, k) - hole_z0[k]);
+            i < 0 ? 0.0
+                  : kRise * std::min(1.0, static_cast<double>(i) / kRiseSteps);
       }
-      EXPECT_GT(data_->qpos[nose_z_qpos_[h]], rise - 0.0005)
-          << "nose " << h << " did not get fully in";
+      mj_step(model_.get(), data_.get());
+      for (int k = 0; k < 4; ++k)
+        run.peak_force[k] = std::max(
+            run.peak_force[k], std::abs(data_->actuator_force[nose_act_[k]]));
+      const Pose p = ModulePose();
+      for (int k = 0; k < 4; ++k)
+        run.max_lift = std::max(run.max_lift, HoleZ(p, k) - hole_z0[k]);
+      for (int h = 0; h < 4; ++h)
+        if (g == schedule[h] + kPhaseSteps - 1)
+          run.nose_z[h] = data_->qpos[nose_z_qpos_[h]];
     }
-
+    run.max_force =
+        *std::max_element(run.peak_force.begin(), run.peak_force.end());
     const Pose after = ModulePose();
-    std::printf("%s\n  hole  before (across, along) mm   after mm\n",
-                start.name);
+    for (int h = 0; h < 4; ++h) run.err_after[h] = HoleErr(after, h);
+    run.dz = after.pos.z() - before.pos.z();
+    run.yaw_before = Yaw(before);
+    run.yaw_after = Yaw(after);
+    return run;
+  }
+
+  // What the sequential case asserts, for any run.
+  static void ExpectLocated(const LocateRun& run) {
     for (int h = 0; h < 4; ++h) {
-      const Eigen::Vector2d e = HoleErr(after, h);
-      std::printf("  %d    %7.3f %7.3f            %7.3f %7.3f  %s\n", h,
-                  1e3 * err_before[h].x(), 1e3 * err_before[h].y(),
-                  1e3 * e.x(), 1e3 * e.y(),
-                  bay::InsidePinPlay(e.x(), e.y()) ? "inside" : "OUTSIDE");
+      EXPECT_GT(run.nose_z[h], kRise - 0.0005)
+          << "nose " << h << " did not get fully in";
+      const Eigen::Vector2d e = run.err_after[h];
       EXPECT_TRUE(bay::InsidePinPlay(e.x(), e.y()))
           << "hole " << h << " at " << 1e3 * e.x() << ", " << 1e3 * e.y();
     }
-    const double dz = after.pos.z() - z_rest;
+    EXPECT_LT(std::abs(run.dz), 0.0003);
+    EXPECT_LT(run.max_lift, 0.0003);
+    EXPECT_LT(std::abs(run.yaw_after), 0.25 * kPi / 180.0);
+  }
+
+  cell::ModelPtr model_;
+  cell::DataPtr data_;
+  int module_body_ = -1;
+  std::array<int, 4> nose_body_{};
+  std::array<int, 4> nose_act_{};
+  std::array<int, 4> nose_z_qpos_{};
+};
+
+TEST_F(LocatePhysicsTest, NosesBringEveryHoleIntoThePinsPlay) {
+  for (const Start& start : Starts()) {
+    SCOPED_TRACE(start.name);
+    const LocateRun run = RunFrom(start, Sequential());
+    std::printf("%s\n  hole  before (across, along) mm   after mm\n",
+                start.name);
+    for (int h = 0; h < 4; ++h) {
+      const Eigen::Vector2d b = run.err_before[h];
+      const Eigen::Vector2d e = run.err_after[h];
+      std::printf("  %d    %7.3f %7.3f            %7.3f %7.3f  %s\n", h,
+                  1e3 * b.x(), 1e3 * b.y(), 1e3 * e.x(), 1e3 * e.y(),
+                  bay::InsidePinPlay(e.x(), e.y()) ? "inside" : "OUTSIDE");
+    }
     std::printf(
         "  yaw %.4f -> %.4f deg, centre dz %.4f mm, largest rise of a hole "
         "%.4f mm, largest nose force %.1f N (document: 248 N)\n",
-        Yaw(before) * 180.0 / kPi, Yaw(after) * 180.0 / kPi, 1e3 * dz,
-        1e3 * max_lift, max_force);
-    EXPECT_LT(std::abs(dz), 0.0003);
-    EXPECT_LT(max_lift, 0.0003);
-    EXPECT_LT(std::abs(Yaw(after)), 0.25 * kPi / 180.0);
+        run.yaw_before * 180.0 / kPi, run.yaw_after * 180.0 / kPi,
+        1e3 * run.dz, 1e3 * run.max_lift, run.max_force);
+    ExpectLocated(run);
+  }
+}
+
+// Task 256: holes 3 and 1 located at the same time once 0 and 2 have
+// located the module (run 251's V1). Noses 0 and 2 rise in sequence as above,
+// then noses 3 and 1 are commanded in the same step; and again with nose 1
+// 0.2 s after nose 3 and 0.2 s before it (two arms are not synchronised).
+// Each run is held to what the sequential case asserts, and its figures are
+// printed beside the sequential run's from the same placement.
+TEST_F(LocatePhysicsTest, NosesAtHoles3And1TogetherBringEveryHoleIntoPlay) {
+  struct Variant {
+    const char* name;
+    Schedule schedule;
+  };
+  const std::vector<Variant> variants = {
+      {"sequential 0,2,3,1", Sequential()},
+      {"3 and 1 together", H3AndH1Together(0.0)},
+      {"1 0.2 s after 3", H3AndH1Together(0.2)},
+      {"1 0.2 s before 3", H3AndH1Together(-0.2)},
+  };
+  for (const Start& start : Starts()) {
+    SCOPED_TRACE(start.name);
+    std::printf(
+        "%s\n  %-20s hole  after across, along mm  nose peak N\n",
+        start.name, "run");
+    for (const Variant& v : variants) {
+      SCOPED_TRACE(v.name);
+      const LocateRun run = RunFrom(start, v.schedule);
+      for (int h = 0; h < 4; ++h) {
+        const Eigen::Vector2d e = run.err_after[h];
+        std::printf("  %-20s %d     %7.3f %7.3f  %-7s  %6.1f\n", v.name, h,
+                    1e3 * e.x(), 1e3 * e.y(),
+                    bay::InsidePinPlay(e.x(), e.y()) ? "inside" : "OUTSIDE",
+                    run.peak_force[h]);
+      }
+      std::printf(
+          "  %-20s yaw %.4f -> %.4f deg, centre dz %.4f mm, largest rise of "
+          "a hole %.4f mm\n",
+          v.name, run.yaw_before * 180.0 / kPi, run.yaw_after * 180.0 / kPi,
+          1e3 * run.dz, 1e3 * run.max_lift);
+      ExpectLocated(run);
+    }
   }
 }
 

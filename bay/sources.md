@@ -562,16 +562,30 @@ for the tools:
 What is taken as given: that a nose which has entered both slots does pull the module
 over, as the owner has decided. Whether it does on the real parts depends on the slots'
 edges, the nose's finish and the mount's give, and no test of that was made on parts.
-Holes 3 and 1, located after holes 0 and 2, are argued here and not computed: the
-arithmetic of `print_bay` computes only the state after hole 0. The physics test below
-locates all four holes in sequence, 0, 2, 3, 1, for five starts in simulation.
+Holes 3 and 1, located after holes 0 and 2, are not computed by the arithmetic of
+`print_bay`, which computes only the state after hole 0; the physics test below locates
+them, one after the other and also both at once.
 
 In simulation the move does what this section says. `bay/locate_physics_test.cc` lays
 one module on two rails of the bay's model, with the slots cut as rectangles of the
 slots' sizes and nominal holes, and drives four noses of the shape above up through
-them in the order 0, 2, 3, 1, each on a mount that floats on springs, with no arm; a
-nose that is in stays in and stands for the loose pin. The search loop is left out:
-each tip starts under its opening. Friction is 0.61 on every face.
+them, each on a mount that floats on springs, with no arm; a nose that is in stays in
+and stands for the loose pin. The search loop is left out: each tip starts under its
+opening. Friction is 0.61 on every face. Its first case drives the noses in the order
+0, 2, 3, 1 (the table below). Its second (task 256) drives 0 and 2 the same way and then
+3 and 1 **together**, commanded in the same step, and again with nose 1 0.2 s after
+nose 3 and 0.2 s before it (a rise takes 0.77 s), from the same five starts. **Two
+noses at once works** from every start: every hole ends inside the pin's play, no nose
+stops short of its land, no hole rises more than 0.0051 off its rail (the sequence's figure), and the largest
+force on a nose is 222.2 N, 0.4 N over the sequence's. From four starts holes 3 and 1 are already inside their
+openings once 0 and 2 are in, so noses 3 and 1 go in without pushing (at most 24.7 N)
+and every figure is the sequential run's. Only the start 3.0 along makes them work
+(holes 3 and 1 at 3.535 and 3.539 along before): one after the other, nose 3 pushes
+221.8 N and nose 1 then goes in freely; together, each takes part of the push, 128.8 and
+126.1 N, and holes 1 and 3 end at 3.404 and 3.400 along against the pin's 3.650, where
+in sequence they end at 3.390 and 3.386. With the 0.2 s skew the first nose does the
+push alone (221.8 or 222.2 N) as in sequence. The two noses share the slide; neither
+jams the module against the other, and neither reaches the tool's 300 N.
 
 | Start | Hole 0 before, across and along | Hole 0 after | Farthest hole after | Yaw before and after | Largest force on a nose | Basis |
 |---|---|---|---|---|---|---|
