@@ -40,7 +40,7 @@ seconds per bay placed with the entry (driven in the scene, stopped in the aisle
 entry driven (all draws): seconds median 6.246 p95 9.833 max 10.581; settle median 0.836 max 5.171 s; sway the motion left median 2.58 max 14.32 mm, at the hand-over max 2.13 mm (truth); sensed bound max 2.00 mm (0 not within its limits)
 entry: drive force max 2635 N, traction along the heading max 2499 N (of 2500); C16 (>= 50 mm) least to the piles 65.5 mm (tube to saddle B, draw 99), to the placed bay 63.0 mm (tube to neck, draw 53)
 settle P3 of counted: median 0.926 p95 1.158 s
-sensed after release, min / median / max over 100 draws: roll unladen 1.955 / 2.110 / 2.160 Hz zeta 0.030 / 0.100 / 0.130; pitch unladen 3.275 / 3.330 / 3.430 Hz zeta 0.090 / 0.100 / 0.110
+sensed after release, min / median / max over 100 draws: roll unladen 1.950 / 2.110 / 2.160 Hz zeta 0.030 / 0.100 / 0.130; pitch unladen 3.275 / 3.330 / 3.430 Hz zeta 0.090 / 0.100 / 0.110
   the next bay's modes from them: across 1.524 / 1.524 / 1.931 Hz (model 1.524), along 2.918 / 2.918 / 3.443 Hz (model 2.918)
 placed neck's rise at arrival (all draws): min 0.88 median 1.61 max 2.15 deg
 phase  median_s  p95_s     max_s    
@@ -149,7 +149,7 @@ side-shift X2 (m)                           0.139      0.245    56.7 60
 cradle X2 force (N)                          1696       3000    56.5 60
 swivel (deg)                                1.107          2    55.4 14
 roll (deg)                                  5.015       14.5    34.6 32
-roll bearing torque (N m)                   175.8       1500    11.7 43
+roll bearing torque (N m)                   175.9       1500    11.7 43
 within every gate and every limit: 100 of 100
 latch: engaged at release (truth) 100 of 100 (100.0 %); released 100, held 2.0 s after release 100; stubbed on the neck's end 0
 latch: check P8 of counted median 0.000 max 0.000 s; largest axial force in P6 median 91 max 295 N (draw 0, face 0.3 mm from the shoulder)

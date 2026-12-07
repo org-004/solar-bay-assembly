@@ -7,7 +7,7 @@ measure draw bay 9 i 5 counts 1 within 1 s 6.0315
 measure draw bay 9 i 6 counts 1 within 1 s 5.9775
 measure draw bay 9 i 7 counts 1 within 1 s 6.3870
 measure draw bay 9 i 8 counts 1 within 1 s 6.8280
-measure draw bay 9 i 9 counts 1 within 1 s 7.2015
+measure draw bay 9 i 9 counts 1 within 1 s 7.2020
 measure draw bay 9 i 10 counts 1 within 1 s 6.6890
 measure draw bay 9 i 11 counts 1 within 1 s 7.5495
 measure draw bay 9 i 12 counts 1 within 1 s 7.0700

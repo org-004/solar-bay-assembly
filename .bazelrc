@@ -18,6 +18,19 @@ build --output_filter=^//
 # options of the dependencies would compile MuJoCo again.
 build --per_file_copt=^(core|arm|bay|layout|physics|viewer|interfaces|rover_cell|field_placement)/.*\.cc$@-Wno-psabi
 
+# No fused multiply-add in field_placement's code (task 250). In C++ GCC
+# contracts a * b + c into one fused instruction wherever its optimizer
+# chooses (-ffp-contract=fast, even under -std=c++20), and GCC 13.3 (CI's
+# ubuntu-24.04-arm) and GCC 14.2 (the slots) choose differently: in
+# PlacementController::RimGap, `g / count - kTubeRadius * sqrt(...)` is one
+# fmsub under 14.2 and fmul then fsub under 13.3, the camera's gap differed
+# by an ulp at 5.13 s of the site's first bay, and the mix sweep's draw bay 9
+# i 40 came out 5.9920 s in a slot and 5.9915 s on CI (run 47691689189).
+# Unfused, each operation rounds once as written and both compilers agree.
+# Scoped to the package whose records failed: MuJoCo's state was bit for bit
+# the same under both, and a wider scope moves other packages' records.
+build --per_file_copt=^field_placement/.*\.cc$@-ffp-contract=off
+
 # An optimized build is the default: unoptimized tests take 5 to 70 times longer.
 # With optimization on, GCC warns that a variable in one of MuJoCo's files may
 # be used before it is set, and MuJoCo's build turns warnings into errors, so
