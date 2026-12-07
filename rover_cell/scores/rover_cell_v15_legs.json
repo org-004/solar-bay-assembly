@@ -116,13 +116,13 @@
     "layout_m8": "rover_cell_v15_legs_m8",
     "layout_m8_sha256": "def3658a4e9f758eea379335b445da952a280adf0c6b057e98a9d1c08817e652",
     "plan_m8_sha256": "7708dfe4b8aa17da9f6aca8238658497333a98f2d1e7031639ffb9266b0eaa11",
-    "bound_sha256": "c8d905ae0c958b75e21df7f6ee7f6d08b6d316fc83ed75a416efb697719988ae",
-    "bound_m8_sha256": "26901610935be79372b391380fc0d5ef6e3a9fb4fb8cee42d1ee0da28260b3eb",
+    "bound_sha256": "3f0f3761c75fe02e2b4ca453abe6c1948671d791583e14201eeea0eeae79bf4c",
+    "bound_m8_sha256": "e7d88b05aa47aef756f4b6fcf5adad05fe52dd1d4c54d33b64060e2ef2952b80",
     "plan_mix_sha256": "b4880621d9c487c54c6ee16d3ae7a238cb4a6b6981858927e5a9bcf507771336",
     "cycle_s_m9": 373.54876,
     "cycle_s_m8": 341.887327,
-    "bound_s_m9": 171.657335,
-    "bound_s_m8": 162.277357,
+    "bound_s_m9": 168.066588,
+    "bound_s_m8": 159.163111,
     "measures": [
       {
         "name": "s_per_module",
@@ -163,11 +163,11 @@
       {
         "name": "s_per_module_bound",
         "rank": "beside",
-        "value": 19.643217,
+        "value": 19.248806,
         "unit": "s",
         "better": "lower",
         "known": "counted",
-        "basis": "(bound at 8 + bound at 9) / 17, each cycle_bound's bound_s of rover_cell/bound/<layout>.json: 162.28 and 171.66 s"
+        "basis": "(bound at 8 + bound at 9) / 17, each cycle_bound's bound_s of rover_cell/bound/<layout>.json: 159.16 and 168.07 s"
       },
       {
         "name": "changeover_s_9to8",
