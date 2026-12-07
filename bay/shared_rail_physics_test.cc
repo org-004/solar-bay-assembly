@@ -1,0 +1,580 @@
+// Task 261: a bay's shared rail under two modules set on unclamped rails.
+//
+// Task 260 (UnclampedRailsTest in bay/locate_physics_test.cc) set one module
+// on two rails held only by their tabs and saddles and located it. In a bay
+// neighbours share a rail: module k and module k+1 both lie on rail k+1. This
+// test builds the smallest scene with a shared rail, two modules on three
+// free rails, and runs the plan's order: module 0 set and located 0, 2, 3, 1,
+// its four noses left in as its pins, then module 1 set onto the shared rail
+// and the third and located the same way. A second case withdraws module 0's
+// noses before module 1 is set (a pin arm that leaves before the neighbour's
+// set).
+//
+// The scene is 260's, part for part (bay/locate_scene.h): the tube fixed, each
+// rail a free body with its saddle on the tube's capsule and its tab in the
+// ring of the 14 mm hole, the modules' flanges and the rails' tops slotted,
+// eight noses on floating mounts each driven to the tool's 300 N; contacts,
+// timestep and friction unchanged. New here:
+//   - the shared rail's top carries two rows of slots, one for each module,
+//     the top split along the tube halfway between them.
+//   - the world's origin is on the shared rail: rails at Y = -1.144, 0,
+//     +1.144, module 0's centre at -0.572 and module 1's at +0.572.
+//   - module 1 waits 0.6 m above its place, held still, until it is set.
+//   - a module is set level along the tube, turned round the tube by the
+//     mean roll of its two rails as they lie (a setter that sees the rails),
+//     and let go 0.2 mm above the highest corner of their tops; on rails at
+//     rest that is 260's start exactly.
+//   - module 0's noses stay at full lift while module 1 is set and located
+//     (as its pins), or are lowered at 20 mm/s and held 0.15 s before module
+//     1 is set (the second case).
+// Module 0 starts centred and from 3.5 across, +0.15 degrees, the worst of
+// R6 with the hole's tolerance; module 1 from each of 260's five placements
+// and from the mirror of the worst, -3.5 across, -0.15 degrees, the one that
+// drives the shared rail the other way round the tube from module 0's.
+
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <cstdio>
+#include <string>
+#include <utility>
+#include <vector>
+
+#include <Eigen/Core>
+#include <Eigen/Geometry>
+#include <gtest/gtest.h>
+#include <mujoco/mujoco.h>
+
+#include "bay/bay_hardware.h"
+#include "bay/bay_model.h"
+#include "bay/locate_scene.h"
+#include "core/mj_handles.h"
+
+namespace {
+
+namespace bay = cell::bay;
+using namespace cell::bay::locate_scene;  // NOLINT(google-build-using-namespace)
+
+constexpr int kRails = 3;
+constexpr int kModules = 2;
+constexpr double kParkZ = 0.6;
+
+// Nominal Y in the world of rail r and of module m's centre.
+double RailY(int r) { return (r - 1) * bay::kModulePitch; }
+double ModuleY(int m) { return (m - 0.5) * bay::kModulePitch; }
+
+std::string Nose(int m, int h) {
+  return "nose_" + std::to_string(m) + "_" + std::to_string(h);
+}
+
+std::string TwoModuleSceneXml() {
+  std::string xml = ScenePreamble() + "<frame pos=\"0 " +
+                    Num(-(bay::kFirstRailY + bay::kModulePitch)) + " 0\">\n";
+  xml += bay::TubeBodyXml();
+  const double hy = bay::HolePlace(2).y();
+  for (int r = 0; r < kRails; ++r) {
+    const std::string name = "rail_" + std::to_string(r);
+    // The rows of slots in the rail's frame: module r-1's holes 2 and 3,
+    // module r's holes 0 and 1.
+    std::vector<double> rows;
+    if (r > 0) rows.push_back(ModuleY(r - 1) + hy - RailY(r));
+    if (r < kModules) rows.push_back(ModuleY(r) - hy - RailY(r));
+    std::string rail = bay::RailBodyXml(
+        name, {0.0, bay::kFirstRailY + r * bay::kModulePitch, 0.0});
+    rail.insert(rail.find('\n') + 1,
+                "<freejoint name=\"" + name + "_free\"/>\n");
+    rail.insert(rail.rfind("</body>"), FreeRailContacts(name, rows));
+    xml += rail;
+  }
+  const double half_w = bay::kModuleWidth / 2.0;
+  const double fz0 = -bay::kModuleThickness / 2.0;
+  const double fz1 = fz0 + bay::kFlangeThickness;
+  for (int m = 0; m < kModules; ++m) {
+    const std::string name = "module_" + std::to_string(m);
+    std::string module = bay::ModuleBodyXml(
+        name, {0.0, bay::kFirstRailY + (m + 0.5) * bay::kModulePitch,
+               kModuleZ});
+    module.insert(module.find('\n') + 1,
+                  "<freejoint name=\"" + name + "_free\"/>\n");
+    std::string flanges;
+    for (int side = 0; side < 2; ++side) {
+      const double s = side == 0 ? -1.0 : 1.0;
+      const double e0 = s * half_w;
+      const double e1 = s * (half_w - bay::kFlangeWidthLongSide);
+      flanges += SlottedPlate(
+          name + "_flange_" + (side == 0 ? "a" : "b"), -0.26, 0.26,
+          std::min(e0, e1), std::max(e0, e1), fz0, fz1, {-0.2, 0.2}, s * hy,
+          bay::kModuleSlotAcrossTube / 2.0, bay::kModuleSlotAlongTube / 2.0,
+          kModuleContact, true);
+    }
+    module.insert(module.rfind("</body>"), flanges);
+    xml += module;
+  }
+  xml += "</frame>\n";
+  for (int r = 0; r < kRails; ++r) xml += TubeContacts(RailY(r));
+  for (int m = 0; m < kModules; ++m)
+    for (int h = 0; h < 4; ++h) {
+      const Eigen::Vector2d p = bay::HolePlace(h);
+      xml += NoseBodyXml(Nose(m, h), p.x(), ModuleY(m) + p.y());
+    }
+  xml += "</worldbody>\n<actuator>\n";
+  for (int m = 0; m < kModules; ++m)
+    for (int h = 0; h < 4; ++h) xml += NoseActuatorXml(Nose(m, h));
+  xml += "</actuator>\n</mujoco>\n";
+  return xml;
+}
+
+struct Start {
+  const char* name;
+  double dx, dy, yaw_deg;
+};
+const Start kCentred = {"centred", 0.0, 0.0, 0.0};
+const Start kWorst = {"3.5 across, +0.15 deg", 0.0035, 0.0, 0.15};
+const std::vector<Start>& ModuleOneStarts() {
+  static const std::vector<Start> starts = {
+      kCentred,
+      {"3.0 across, +0.15 deg", 0.003, 0.0, 0.15},
+      kWorst,
+      {"3.0 along, +0.15 deg", 0.0, 0.003, 0.15},
+      {"3.0 at 45 deg, -0.15 deg", 0.003 / std::sqrt(2.0),
+       0.003 / std::sqrt(2.0), -0.15},
+      {"-3.5 across, -0.15 deg (mirror)", -0.0035, 0.0, -0.15},
+  };
+  return starts;
+}
+
+// Module 0's starts, each with module 1's starts after it.
+using Plan = std::vector<std::pair<Start, std::vector<Start>>>;
+
+// Stages at whose end the rails are read.
+enum Stage { kM0Set, kM0Located, kM0Withdrawn, kM1Set, kM1Located, kStages };
+const char* const kStageName[kStages] = {
+    "module 0 set", "module 0 located", "module 0's noses out",
+    "module 1 set", "module 1 located"};
+
+struct Pose {
+  Eigen::Vector3d pos;
+  Eigen::Matrix3d rot;
+};
+
+// What a run leaves. Rolls and yaws in radians, lengths in metres.
+struct TwoRun {
+  std::array<std::array<double, kRails>, kStages> roll{}, yaw{};
+  // The largest roll difference of rails 0-1 from module 0's set on, of
+  // rails 1-2 from module 1's set on, and of rails 1-2 before that.
+  double diff01 = 0.0, diff12 = 0.0, diff12_before = 0.0;
+  std::array<std::array<Eigen::Vector2d, 4>, kModules> err_end;
+  std::array<Eigen::Vector2d, 4> err_m0_located;
+  // Module 0's holes from module 1's set on: largest |across|, |along|, and
+  // whether any left the pins' play at any step.
+  double m0_across = 0.0, m0_along = 0.0;
+  bool m0_left_play = false;
+  std::array<std::array<double, 4>, kModules> peak{}, nose_z{};
+  std::array<double, 4> m0_peak_late{};  // from module 1's set on
+  std::array<double, kRails> tab_depth{1.0, 1.0, 1.0}, tab_shift{};
+  std::array<double, kRails> peak_roll{};  // largest |roll| at any step
+  bool TabOut(int r) const {
+    return tab_depth[r] <= 0.0 ||
+           tab_shift[r] > bay::kLocatingHoleDiameter / 2.0;
+  }
+  double MaxEndRoll() const {
+    double a = 0.0;
+    for (double v : roll[kM1Located]) a = std::max(a, std::abs(v));
+    return a;
+  }
+};
+
+class SharedRailTest : public ::testing::Test {
+ protected:
+  void SetUp() override {
+    const std::string xml = TwoModuleSceneXml();
+    char error[1000] = "";
+    mjSpec* spec =
+        mj_parseXMLString(xml.c_str(), nullptr, error, sizeof(error));
+    ASSERT_NE(spec, nullptr) << error;
+    model_.reset(mj_compile(spec, nullptr));
+    if (!model_) std::printf("%s\n", mjs_getError(spec));
+    mj_deleteSpec(spec);
+    ASSERT_TRUE(model_);
+    data_ = cell::MakeData(*model_);
+    saved_ = cell::MakeData(*model_);
+    for (int r = 0; r < kRails; ++r) {
+      rail_body_[r] = mj_name2id(model_.get(), mjOBJ_BODY,
+                                 ("rail_" + std::to_string(r)).c_str());
+      ASSERT_GE(rail_body_[r], 0);
+      rail_qpos_[r] = model_->jnt_qposadr[model_->body_jntadr[rail_body_[r]]];
+    }
+    for (int m = 0; m < kModules; ++m) {
+      module_body_[m] = mj_name2id(model_.get(), mjOBJ_BODY,
+                                   ("module_" + std::to_string(m)).c_str());
+      ASSERT_GE(module_body_[m], 0);
+      const int j = model_->body_jntadr[module_body_[m]];
+      module_qpos_[m] = model_->jnt_qposadr[j];
+      module_dof_[m] = model_->jnt_dofadr[j];
+      for (int h = 0; h < 4; ++h) {
+        nose_body_[m][h] =
+            mj_name2id(model_.get(), mjOBJ_BODY, Nose(m, h).c_str());
+        nose_act_[m][h] = mj_name2id(model_.get(), mjOBJ_ACTUATOR,
+                                     (Nose(m, h) + "_lift").c_str());
+        const int jz = mj_name2id(model_.get(), mjOBJ_JOINT,
+                                  (Nose(m, h) + "_z").c_str());
+        ASSERT_GE(jz, 0);
+        nose_z_qpos_[m][h] = model_->jnt_qposadr[jz];
+      }
+    }
+  }
+
+  Pose BodyPose(int body) const {
+    Pose p;
+    for (int i = 0; i < 3; ++i) p.pos[i] = data_->xpos[3 * body + i];
+    for (int r = 0; r < 3; ++r)
+      for (int c = 0; c < 3; ++c)
+        p.rot(r, c) = data_->xmat[9 * body + 3 * r + c];
+    return p;
+  }
+  double RailRoll(int r) const {
+    const Pose p = BodyPose(rail_body_[r]);
+    return std::atan2(p.rot(0, 2), p.rot(2, 2));
+  }
+  double RailYaw(int r) const {
+    const Pose p = BodyPose(rail_body_[r]);
+    return std::atan2(p.rot(1, 0), p.rot(0, 0));
+  }
+  // The centre of module m's hole h's rail slot on its rail's top, in the
+  // world, and the rail's pose.
+  Eigen::Vector3d RailSlot(int m, int h, Pose* rail) const {
+    *rail = BodyPose(rail_body_[m + h / 2]);
+    const Eigen::Vector2d place = bay::HolePlace(h);
+    return rail->pos +
+           rail->rot * Eigen::Vector3d(
+                           place.x(), ModuleY(m) + place.y() - RailY(m + h / 2),
+                           kRailTop);
+  }
+  // Module m's hole h: its frame slot's centre less the rail slot's, in the
+  // rail's frame.
+  Eigen::Vector2d HoleErr(int m, int h) const {
+    const Pose mp = BodyPose(module_body_[m]);
+    const Eigen::Vector2d place = bay::HolePlace(h);
+    const Eigen::Vector3d w =
+        mp.pos + mp.rot * Eigen::Vector3d(place.x(), place.y(),
+                                          -bay::kModuleThickness / 2.0);
+    Pose rp;
+    const Eigen::Vector3d slot = RailSlot(m, h, &rp);
+    return (rp.rot.transpose() * (w - slot)).head<2>();
+  }
+
+  // Lets module m go from `start`: level along the tube, turned round it by
+  // its rails' mean roll, 0.2 mm above the highest corner of their tops.
+  void SetModule(int m, const Start& start) {
+    const double t = (RailRoll(m) + RailRoll(m + 1)) / 2.0;
+    const Eigen::Matrix3d turn =
+        Eigen::AngleAxisd(t, Eigen::Vector3d::UnitY()).toRotationMatrix();
+    const Eigen::Vector3d n = turn.col(2);
+    double top = -1.0;
+    for (int r = m; r <= m + 1; ++r) {
+      const Pose p = BodyPose(rail_body_[r]);
+      for (const double sx : {-1.0, 1.0})
+        for (const double sy : {-1.0, 1.0})
+          top = std::max(top, n.dot(p.pos + p.rot * Eigen::Vector3d(
+                                                    sx * bay::kRailLength / 2,
+                                                    sy * bay::kRailTopWidth / 2,
+                                                    kRailTop)));
+    }
+    const Eigen::Vector3d c =
+        turn * Eigen::Vector3d(start.dx, ModuleY(m) + start.dy, 0.0) +
+        n * (top + 0.0002 + bay::kModuleThickness / 2.0);
+    const Eigen::Quaterniond q =
+        Eigen::Quaterniond(turn) *
+        Eigen::Quaterniond(Eigen::AngleAxisd(start.yaw_deg * kPi / 180.0,
+                                             Eigen::Vector3d::UnitZ()));
+    double* a = data_->qpos + module_qpos_[m];
+    a[0] = c.x(); a[1] = c.y(); a[2] = c.z();
+    a[3] = q.w(); a[4] = q.x(); a[5] = q.y(); a[6] = q.z();
+    for (int i = 0; i < 6; ++i) data_->qvel[module_dof_[m] + i] = 0.0;
+    mj_forward(model_.get(), data_.get());
+  }
+  void ParkModuleOne() {
+    double* a = data_->qpos + module_qpos_[1];
+    a[0] = 0.0; a[1] = ModuleY(1); a[2] = kParkZ;
+    a[3] = 1.0; a[4] = a[5] = a[6] = 0.0;
+    for (int i = 0; i < 6; ++i) data_->qvel[module_dof_[1] + i] = 0.0;
+  }
+
+  // One step, with the run's figures updated; `stage` is the stage under
+  // way (module 1 parked before kM1Set).
+  void Step(Stage stage, TwoRun& run) {
+    if (stage < kM1Set) ParkModuleOne();
+    mj_step(model_.get(), data_.get());
+    if (stage < kM1Set) ParkModuleOne();
+    const double r0 = RailRoll(0), r1 = RailRoll(1), r2 = RailRoll(2);
+    for (int r = 0; r < kRails; ++r)
+      run.peak_roll[r] = std::max(run.peak_roll[r], std::abs(RailRoll(r)));
+    run.diff01 = std::max(run.diff01, std::abs(r0 - r1));
+    if (stage >= kM1Set) {
+      run.diff12 = std::max(run.diff12, std::abs(r1 - r2));
+      for (int h = 0; h < 4; ++h) {
+        const Eigen::Vector2d e = HoleErr(0, h);
+        run.m0_across = std::max(run.m0_across, std::abs(e.x()));
+        run.m0_along = std::max(run.m0_along, std::abs(e.y()));
+        if (!bay::InsidePinPlay(e.x(), e.y())) run.m0_left_play = true;
+        run.m0_peak_late[h] =
+            std::max(run.m0_peak_late[h],
+                     std::abs(data_->actuator_force[nose_act_[0][h]]));
+      }
+    } else {
+      run.diff12_before = std::max(run.diff12_before, std::abs(r1 - r2));
+    }
+    for (int m = 0; m < kModules; ++m)
+      for (int h = 0; h < 4; ++h)
+        run.peak[m][h] =
+            std::max(run.peak[m][h],
+                     std::abs(data_->actuator_force[nose_act_[m][h]]));
+    for (int r = 0; r < kRails; ++r) {
+      const Pose p = BodyPose(rail_body_[r]);
+      const Eigen::Vector3d bottom =
+          p.pos + p.rot * Eigen::Vector3d(0.0, bay::kTabOffsetY,
+                                          bay::kTubeRadius - bay::kTabLength);
+      const double surface = std::sqrt(
+          bay::kTubeRadius * bay::kTubeRadius - bottom.x() * bottom.x());
+      run.tab_depth[r] = std::min(run.tab_depth[r], surface - bottom.z());
+      run.tab_shift[r] = std::max(
+          run.tab_shift[r],
+          std::hypot(bottom.x(), bottom.y() - RailY(r) - bay::kTabOffsetY));
+    }
+  }
+  void Record(Stage s, TwoRun& run) const {
+    for (int r = 0; r < kRails; ++r) {
+      run.roll[s][r] = RailRoll(r);
+      run.yaw[s][r] = RailYaw(r);
+    }
+  }
+
+  // Lets module m settle 0.3 s, aims its floats under the openings its
+  // settled pose leaves (260's aim) and raises its noses 0, 2, 3, 1.
+  void SettleAndLocate(int m, Stage set, TwoRun& run) {
+    for (int i = 0; i < static_cast<int>(0.3 / kTimestep); ++i)
+      Step(set, run);
+    Record(set, run);
+    for (int h = 0; h < 4; ++h) {
+      const Eigen::Vector2d e = HoleErr(m, h);
+      const double ax0 = std::max(-bay::kRailSlotAcrossTube / 2.0,
+                                  e.x() - bay::kModuleSlotAcrossTube / 2.0);
+      const double ax1 = std::min(bay::kRailSlotAcrossTube / 2.0,
+                                  e.x() + bay::kModuleSlotAcrossTube / 2.0);
+      const double ay0 = std::max(-bay::kRailSlotAlongTube / 2.0,
+                                  e.y() - bay::kModuleSlotAlongTube / 2.0);
+      const double ay1 = std::min(bay::kRailSlotAlongTube / 2.0,
+                                  e.y() + bay::kModuleSlotAlongTube / 2.0);
+      EXPECT_GT(ax1 - ax0, bay::TipNeeds()) << "module " << m << " hole " << h;
+      EXPECT_GT(ay1 - ay0, bay::TipNeeds()) << "module " << m << " hole " << h;
+      Pose rp;
+      const Eigen::Vector3d c = RailSlot(m, h, &rp);
+      const Eigen::Vector3d o =
+          c + rp.rot * Eigen::Vector3d((ax0 + ax1) / 2.0, (ay0 + ay1) / 2.0,
+                                       0.0);
+      double* bp = model_->body_pos + 3 * nose_body_[m][h];
+      bp[0] = o.x();
+      bp[1] = o.y();
+      bp[2] = kNoseStartZ + c.z() - kRailTop;
+    }
+    mj_forward(model_.get(), data_.get());
+    const Stage located = set == kM0Set ? kM0Located : kM1Located;
+    for (int k = 0; k < 4; ++k) {
+      const int h = bay::kLocateOrder[k];
+      for (int i = 0; i < kPhaseSteps; ++i) {
+        data_->ctrl[nose_act_[m][h]] =
+            kRise * std::min(1.0, static_cast<double>(i) / kRiseSteps);
+        Step(located, run);
+      }
+      run.nose_z[m][h] = data_->qpos[nose_z_qpos_[m][h]];
+    }
+    Record(located, run);
+  }
+
+  // Module 0 from `start0`, set and located; its state kept in saved_.
+  void RunModuleZero(const Start& start0, bool withdraw) {
+    base_ = TwoRun{};
+    mj_resetData(model_.get(), data_.get());
+    const double drop = bay::kSaddleRadius - bay::kTubeRadius;
+    for (int r = 0; r < kRails; ++r) {
+      double* q = data_->qpos + rail_qpos_[r];
+      q[0] = 0.0; q[1] = RailY(r); q[2] = -drop;
+      q[3] = 1.0; q[4] = q[5] = q[6] = 0.0;
+    }
+    for (int m = 0; m < kModules; ++m)
+      for (int h = 0; h < 4; ++h) {
+        const Eigen::Vector2d p = bay::HolePlace(h);
+        double* bp = model_->body_pos + 3 * nose_body_[m][h];
+        bp[0] = p.x();
+        bp[1] = ModuleY(m) + p.y();
+        bp[2] = kNoseStartZ - 0.006;
+        data_->ctrl[nose_act_[m][h]] = 0.0;
+      }
+    ParkModuleOne();
+    mj_forward(model_.get(), data_.get());
+    SetModule(0, start0);
+    SettleAndLocate(0, kM0Set, base_);
+    for (int h = 0; h < 4; ++h) base_.err_m0_located[h] = HoleErr(0, h);
+    if (withdraw) {
+      for (int i = 0; i < kRiseSteps + kHoldSteps; ++i) {
+        const double f =
+            std::max(0.0, 1.0 - static_cast<double>(i) / kRiseSteps);
+        for (int h = 0; h < 4; ++h) data_->ctrl[nose_act_[0][h]] = kRise * f;
+        Step(kM0Withdrawn, base_);
+      }
+      Record(kM0Withdrawn, base_);
+    }
+    mj_copyData(saved_.get(), model_.get(), data_.get());
+    for (int h = 0; h < 4; ++h)
+      for (int i = 0; i < 3; ++i)
+        saved_nose_pos_[h][i] = model_->body_pos[3 * nose_body_[0][h] + i];
+  }
+  // Module 1 from `start1` after RunModuleZero.
+  TwoRun RunModuleOne(const Start& start1) {
+    TwoRun run = base_;
+    mj_copyData(data_.get(), model_.get(), saved_.get());
+    for (int h = 0; h < 4; ++h) {
+      for (int i = 0; i < 3; ++i)
+        model_->body_pos[3 * nose_body_[0][h] + i] = saved_nose_pos_[h][i];
+      const Eigen::Vector2d p = bay::HolePlace(h);
+      double* bp = model_->body_pos + 3 * nose_body_[1][h];
+      bp[0] = p.x();
+      bp[1] = ModuleY(1) + p.y();
+      bp[2] = kNoseStartZ - 0.006;
+    }
+    mj_forward(model_.get(), data_.get());
+    SetModule(1, start1);
+    SettleAndLocate(1, kM1Set, run);
+    for (int m = 0; m < kModules; ++m)
+      for (int h = 0; h < 4; ++h) run.err_end[m][h] = HoleErr(m, h);
+    return run;
+  }
+
+  static double Deg(double rad) { return rad * 180.0 / kPi; }
+  static void Print(const std::string& name, const TwoRun& run,
+                    bool withdrawn) {
+    std::printf("%s\n  rail roll / yaw deg:", name.c_str());
+    for (int s = 0; s < kStages; ++s) {
+      if (s == kM0Withdrawn && !withdrawn) continue;
+      std::printf("\n    %-22s", kStageName[s]);
+      for (int r = 0; r < kRails; ++r)
+        std::printf("  rail %d %+.4f / %+.4f", r, Deg(run.roll[s][r]),
+                    Deg(run.yaw[s][r]));
+    }
+    std::printf(
+        "\n  largest roll difference (reference 1 deg): rails 0-1 %.4f from "
+        "module 0's set on, rails 1-2 %.4f from module 1's set on (%.4f "
+        "before it)\n",
+        Deg(run.diff01), Deg(run.diff12), Deg(run.diff12_before));
+    for (int r = 0; r < kRails; ++r)
+      std::printf("  rail %d tab depth least %.3f mm, off axis at most %.3f "
+                  "mm  %s; |roll| at most %.4f deg\n",
+                  r, 1e3 * run.tab_depth[r], 1e3 * run.tab_shift[r],
+                  run.TabOut(r) ? "TAB OUT" : "tab in",
+                  Deg(run.peak_roll[r]));
+    for (int m = 0; m < kModules; ++m)
+      for (int h = 0; h < 4; ++h) {
+        const Eigen::Vector2d e = run.err_end[m][h];
+        std::printf(
+            "  module %d hole %d  end across %7.3f along %7.3f mm (play "
+            "2.200 / 3.650)  %-7s  nose peak %6.1f N",
+            m, h, 1e3 * e.x(), 1e3 * e.y(),
+            bay::InsidePinPlay(e.x(), e.y()) ? "inside" : "OUTSIDE",
+            run.peak[m][h]);
+        if (m == 0)
+          std::printf("  (located %7.3f %7.3f; after module 1's set %6.1f N)",
+                      1e3 * run.err_m0_located[h].x(),
+                      1e3 * run.err_m0_located[h].y(), run.m0_peak_late[h]);
+        std::printf("\n");
+      }
+    std::printf(
+        "  module 0's holes from module 1's set on: |across| <= %.3f, "
+        "|along| <= %.3f mm, %s; rails' largest end roll %.4f deg\n",
+        1e3 * run.m0_across, 1e3 * run.m0_along,
+        run.m0_left_play ? "LEFT THE PLAY" : "always in play",
+        Deg(run.MaxEndRoll()));
+  }
+
+  // 260's "works", for both modules and all three rails.
+  static void ExpectWorks(const TwoRun& run) {
+    EXPECT_LT(run.diff01, kPi / 180.0);
+    EXPECT_LT(run.diff12, kPi / 180.0);
+    EXPECT_FALSE(run.m0_left_play);
+    for (int r = 0; r < kRails; ++r) {
+      EXPECT_FALSE(run.TabOut(r)) << "rail " << r;
+      EXPECT_LT(std::abs(run.yaw[kM1Located][r]), bay::kRailPlayYaw)
+          << "rail " << r;
+    }
+    for (int m = 0; m < kModules; ++m)
+      for (int h = 0; h < 4; ++h) {
+        EXPECT_GT(run.nose_z[m][h], kRise - 0.0005)
+            << "module " << m << " nose " << h;
+        const Eigen::Vector2d e = run.err_end[m][h];
+        EXPECT_TRUE(bay::InsidePinPlay(e.x(), e.y()))
+            << "module " << m << " hole " << h << " at " << 1e3 * e.x()
+            << ", " << 1e3 * e.y();
+      }
+  }
+
+  // Module 0 from each of `plan`'s firsts, module 1 from each of its
+  // seconds after it.
+  void RunAll(const Plan& plan, bool withdraw) {
+    double largest_turn = 0.0;
+    for (const auto& [start0, starts1] : plan) {
+      const Start* s0 = &start0;
+      RunModuleZero(*s0, withdraw);
+      for (const Start& s1 : starts1) {
+        const std::string name = std::string("module 0 ") + s0->name +
+                                 ", module 1 " + s1.name +
+                                 (withdraw ? ", module 0's noses out" : "");
+        SCOPED_TRACE(name);
+        const TwoRun run = RunModuleOne(s1);
+        Print(name, run, withdraw);
+        ExpectWorks(run);
+        largest_turn = std::max(largest_turn, run.MaxEndRoll());
+      }
+    }
+    std::printf("largest common turn of the rails at the end: %.4f deg\n",
+                Deg(largest_turn));
+  }
+
+  cell::ModelPtr model_;
+  cell::DataPtr data_, saved_;
+  TwoRun base_;
+  std::array<std::array<double, 3>, 4> saved_nose_pos_{};
+  std::array<int, kRails> rail_body_{}, rail_qpos_{};
+  std::array<int, kModules> module_body_{}, module_qpos_{}, module_dof_{};
+  std::array<std::array<int, 4>, kModules> nose_body_{}, nose_act_{},
+      nose_z_qpos_{};
+};
+
+#ifdef SBA_SHARED_RAIL_WEEKLY
+// The weekly twin (//bay:shared_rail_physics_weekly_test, 260 s): module 0
+// centred and from the worst, module 1 from each of the six after each.
+const Plan& Full() {
+  static const Plan plan = {{kCentred, ModuleOneStarts()},
+                            {kWorst, ModuleOneStarts()}};
+  return plan;
+}
+
+TEST_F(SharedRailTest, SecondModuleOnTheSharedRailWithTheFirstPinned) {
+  RunAll(Full(), false);
+}
+
+// R3: module 0's noses withdrawn before module 1 is set.
+TEST_F(SharedRailTest, SecondModuleOnTheSharedRailWithTheFirstUnpinned) {
+  RunAll(Full(), true);
+}
+#else
+// On a push (in //bay:locate_physics_test), the three runs that set the
+// weekly twin's tightest margins, module 0's pins in: the shared rail's
+// largest difference from the third and the largest common turn (module 0
+// from the worst, module 1 from 3.5 across and its mirror) and the largest
+// hole error across (module 0 centred, module 1 from the mirror).
+TEST_F(SharedRailTest, SecondModuleOnTheSharedRailWithTheFirstPinned) {
+  const Start& mirror = ModuleOneStarts().back();
+  RunAll({{kWorst, {kWorst, mirror}}, {kCentred, {mirror}}}, false);
+}
+#endif
+
+}  // namespace
