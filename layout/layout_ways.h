@@ -32,6 +32,7 @@
 
 #include <functional>
 #include <map>
+#include <memory>
 #include <string>
 #include <utility>
 #include <vector>
@@ -164,9 +165,14 @@ bool OffWaitInWay(const BayRun& run, const Plan& plan, const BayEvent& e,
 // bay_out from the next bay's tube coming in. The faults, and in *least the
 // tightest of the arms holding a part (R1's rail) and of those holding
 // nothing (R2's on their way back, R1's on its way to the take), for the
-// record (run 222, R6).
-std::vector<std::string> WaysFaults(const LayoutScene& scene, const BayRun& run, const Plan& plan,
-                                    const VerifyOptions& options, std::string* least);
+// record (run 222, R6). Each bay is measured in its own layout's first stage
+// scene, bay_scenes[b]->front() (task 267: a mixed run's bays of the twin hold
+// the tube where its rover grips it, at other masts); where that is `scene`
+// itself, as in every plan of one layout, nothing changes.
+std::vector<std::string> WaysFaults(const LayoutScene& scene,
+                                    const std::vector<const std::vector<std::unique_ptr<LayoutScene>>*>& bay_scenes,
+                                    const BayRun& run, const Plan& plan, const VerifyOptions& options,
+                                    std::string* least);
 
 }  // namespace cell::layout
 

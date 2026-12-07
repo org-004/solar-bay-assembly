@@ -150,7 +150,7 @@ class Verifier {
       Fault(f);
     }
     for (const std::string& f : StagedFaults(scene_, run_, plan_, o_)) Fault(f);
-    for (const std::string& f : WaysFaults(scene_, run_, plan_, o_, &r_->ways_least)) Fault(f);
+    for (const std::string& f : WaysFaults(scene_, scenes_, run_, plan_, o_, &r_->ways_least)) Fault(f);
   }
 
   double bay_end() const { return bay_end_; }

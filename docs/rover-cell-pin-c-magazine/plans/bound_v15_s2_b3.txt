@@ -1,0 +1,105 @@
+layout: rover_cell_v15
+base: rover_lane
+module_arms: 2
+pin_arms: 3
+arms: 6
+clearance_m: 0.0500
+plan_pad_m: 0.0030
+joint_margin_deg: 5.0
+moves: 414
+moves_found: 414
+bay_planned_s: 388.18
+bay_model_s: 434.76
+bays: 3
+bay_0_tube_in: 0.00 to 3.42 s
+bay_0_clamp: 3.42 to 8.42 s
+bay_0_transfer_1_to_2: 140.79 to 148.41 s
+bay_0_transfer_2_to_3: 257.33 to 264.95 s
+bay_0_release: 383.70 to 383.70 s
+bay_0_bay_out: 384.76 to 388.18 s
+bay_1_tube_in: 384.76 to 388.18 s
+bay_1_clamp: 388.18 to 393.18 s
+bay_1_transfer_1_to_2: 519.91 to 527.53 s
+bay_1_transfer_2_to_3: 634.04 to 641.66 s
+bay_1_release: 758.70 to 758.70 s
+bay_1_bay_out: 759.76 to 763.18 s
+bay_2_tube_in: 759.76 to 763.18 s
+bay_2_clamp: 763.18 to 768.18 s
+bay_2_transfer_1_to_2: 894.43 to 902.05 s
+bay_2_transfer_2_to_3: 1009.26 to 1016.88 s
+bay_2_release: 1137.86 to 1137.86 s
+bay_2_bay_out: 1138.92 to 1142.34 s
+bay_0_stage_1: 8.42 to 140.79 s (132.37 s)
+bay_0_stage_2: 148.41 to 257.33 s (108.92 s)
+bay_0_stage_3: 264.95 to 384.76 s (119.81 s)
+bay_1_stage_1: 393.18 to 519.91 s (126.73 s)
+bay_1_stage_2: 527.53 to 634.04 s (106.52 s)
+bay_1_stage_3: 641.66 to 759.76 s (118.10 s)
+bay_2_stage_1: 768.18 to 894.43 s (126.25 s)
+bay_2_stage_2: 902.05 to 1009.26 s (107.20 s)
+bay_2_stage_3: 1016.88 to 1138.92 s (122.05 s)
+bay_0_out_bay_1_in_overlap_s: 3.42
+bay_1_out_bay_2_in_overlap_s: 3.42
+bay_0_modules: 9
+bay_0_interval_s: 384.76
+bay_1_modules: 9
+bay_1_interval_s: 375.00
+bay_2_modules: 9
+bay_2_interval_s: 379.16
+steady_s_m9: 377.08
+one_bay_s: 388.18
+cycle_s: 380.78
+interval_s: 379.16
+phase_bay_0_tube_in_planned_s: 3.42
+phase_bay_0_tube_in_model_s: 3.42
+phase_bay_0_clamp_planned_s: 5.00
+phase_bay_0_clamp_model_s: 5.00
+phase_bay_0_rails_planned_s: 165.10
+phase_bay_0_rails_model_s: 143.24
+phase_bay_0_modules_planned_s: 194.86
+phase_bay_0_modules_model_s: 257.12
+phase_bay_0_end_planned_s: 4.56
+phase_bay_0_end_model_s: 10.75
+phase_bay_0_transfer_planned_s: 15.24
+phase_bay_0_transfer_model_s: 15.24
+phase_bay_1_tube_in_planned_s: 3.42
+phase_bay_1_tube_in_model_s: 3.42
+phase_bay_1_clamp_planned_s: 5.00
+phase_bay_1_clamp_model_s: 5.00
+phase_bay_1_rails_planned_s: 160.10
+phase_bay_1_rails_model_s: 143.24
+phase_bay_1_modules_planned_s: 190.09
+phase_bay_1_modules_model_s: 257.12
+phase_bay_1_end_planned_s: 4.56
+phase_bay_1_end_model_s: 10.75
+phase_bay_1_transfer_planned_s: 15.24
+phase_bay_1_transfer_model_s: 15.24
+phase_bay_2_tube_in_planned_s: 3.42
+phase_bay_2_tube_in_model_s: 3.42
+phase_bay_2_clamp_planned_s: 5.00
+phase_bay_2_clamp_model_s: 5.00
+phase_bay_2_rails_planned_s: 160.10
+phase_bay_2_rails_model_s: 143.24
+phase_bay_2_modules_planned_s: 194.26
+phase_bay_2_modules_model_s: 257.12
+phase_bay_2_end_planned_s: 4.56
+phase_bay_2_end_model_s: 10.75
+phase_bay_2_transfer_planned_s: 15.24
+phase_bay_2_transfer_model_s: 15.24
+least_clearance_m: -0.0143
+least_arm_to_arm_m: 0.0537
+ways_least: held none; holding nothing 0.0539 m, bay 0, transfer at 257.370 s, arm pin_arm_a holding nothing, pin_arm_a_tool_pin_tool_nose to bay_rail_4_web_b_neg
+least_joint_margin_deg: 6.00
+waits: 200
+wait_s: 4118.40
+planning_s: 864.6
+planning_queries: 211170489
+complete: false
+fault: verify: arm pin_arm_c, step 61 (swage 1/3), its move from 43.407 s was planned in a bay without what is there while it runs: module 0
+fault: verify: arm pin_arm_c, step 244 (swage 1/3), its move from 423.172 s was planned in a bay without what is there while it runs: module 0
+fault: verify: arm pin_arm_c, step 427 (swage 1/3), its move from 798.170 s was planned in a bay without what is there while it runs: module 0
+fault: verify: at 43.79 s (step 61) arm pin_arm_c: pin_arm_c_arm_link_3_collision to bay_module_0_flange_short_b at 0.0495 m, below 0.0500 m
+fault: verify: at 43.80 s (step 61) arm pin_arm_c: pin_arm_c_arm_link_3_collision to bay_module_0_flange_short_b at 0.0489 m, below 0.0500 m
+fault: verify: at 43.81 s (step 61) arm pin_arm_c: pin_arm_c_arm_link_3_collision to bay_module_0_flange_short_b at 0.0482 m, below 0.0500 m
+fault: verify: and 149 more samples below the clearance for pin_arm_c
+exit 1

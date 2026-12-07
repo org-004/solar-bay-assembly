@@ -284,15 +284,17 @@ bool OffWaitInWay(const BayRun& run, const Plan& plan, const BayEvent& e,
   return false;
 }
 
-std::vector<std::string> WaysFaults(const LayoutScene& scene, const BayRun& run, const Plan& plan,
-                                    const VerifyOptions& options, std::string* least) {
+std::vector<std::string> WaysFaults(const LayoutScene& scene,
+                                    const std::vector<const std::vector<std::unique_ptr<LayoutScene>>*>& bay_scenes,
+                                    const BayRun& run, const Plan& plan, const VerifyOptions& options,
+                                    std::string* least) {
   std::vector<std::string> out;
   bool any = false;
   for (const Layout* L : run.layouts) any = any || L->first_rail_early || L->ways_when_clear;
   if (!any || plan.figures.sample_s <= 0.0) return out;
   const PlanPlayer player(scene, run, plan);
   DataPtr data = scene.MakeData();
-  mjData* d = data.get();
+  std::map<const LayoutScene*, DataPtr> twin_data;  // A mixed run's other layout (task 267).
   const double floor = plan.figures.clearance_m - options.tolerance_m;
   struct Least {
     double m = 1e300;
@@ -311,41 +313,55 @@ std::vector<std::string> WaysFaults(const LayoutScene& scene, const BayRun& run,
       if (e.kind == "bay_out" && x.kind == "tube_in" && x.bay == e.bay + 1) next_in = &x;
     }
     std::set<std::string> said;
+    const bool own = e.bay < static_cast<int>(bay_scenes.size()) && bay_scenes[e.bay] != nullptr &&
+                     !bay_scenes[e.bay]->empty();
+    const LayoutScene& sc = own ? *bay_scenes[e.bay]->front() : scene;
+    if (&sc != &scene && !twin_data.count(&sc)) twin_data[&sc] = sc.MakeData();
+    mjData* d = &sc != &scene ? twin_data[&sc].get() : data.get();
     for (long k = static_cast<long>(std::ceil(e.t0 / dt)); static_cast<double>(k) * dt < e.t1; ++k) {
       const double t = static_cast<double>(k) * dt;
       const WorldAt w = player.At(t);
-      player.SetPoses(w, d);
-      mj_kinematics(&scene.model(), d);
+      if (&sc == &scene) {
+        player.SetPoses(w, d);
+      } else {
+        for (int i = 0; i < sc.ArmCount() && i < static_cast<int>(w.arms.size()); ++i) {
+          ArmPose p;
+          for (int j = 0; j < 6; ++j) p.q[j] = w.arms[i].config[j];
+          p.track = w.arms[i].config[6];
+          sc.SetPose(d, i, p);
+        }
+      }
+      mj_kinematics(&sc.model(), d);
       BayWhere where;
       where.built = player.BuiltAt(w);
       where.bay = w.stage_offset + w.way_offset;
       where.rover = w.rover_offset;
-      for (int i = 0; i < scene.ArmCount(); ++i) {
+      for (int i = 0; i < sc.ArmCount(); ++i) {
         const ArmAt& a = w.arms[i];
-        const SceneArm& sa = scene.arm(i);
+        const SceneArm& sa = sc.arm(i);
         bool at_wait = a.kind == "wait" && std::abs(a.config[6] - sa.wait_track) <= 1e-6;
         for (int j = 0; j < 6; ++j) at_wait = at_wait && std::abs(a.config[j] - sa.wait[j]) <= 1e-6;
         if (at_wait) continue;
-        const std::vector<MovingGeom> set = scene.Moving(i, a.tool, a.held);
+        const std::vector<MovingGeom> set = sc.Moving(i, a.tool, a.held);
         std::vector<std::pair<Nearest, std::string>> found;
-        if (w.tube) found.push_back({AgainstTheBay(scene, d, set, where, 5.0), "the bay"});
+        if (w.tube) found.push_back({AgainstTheBay(sc, d, set, where, 5.0), "the bay"});
         if (next_in != nullptr && t >= next_in->t0 && t < next_in->t1) {
           const double u = WayFraction(next_in->t0, next_in->t1 - next_in->t0, t);
-          found.push_back({AgainstTheBay(scene, d, set, ComingIn(L, u), 5.0),
+          found.push_back({AgainstTheBay(sc, d, set, ComingIn(L, u), 5.0),
                            "the next tube coming in"});
         }
         for (const auto& [n, what] : found) {
           const std::string at = Fmt("%.4f m, bay %d, %s at %.3f s, arm %s %s, %s", n.distance,
                                      e.bay, e.kind.c_str(), t, sa.use->name.c_str(),
                                      a.held.empty() ? "holding nothing" : ("holding " + a.held).c_str(),
-                                     scene.PairText(n).c_str());
+                                     sc.PairText(n).c_str());
           Least& l = a.held.empty() ? back : held;
           if (n.distance < l.m) l = {n.distance, at};
           if (n.distance < floor && said.insert(sa.use->name).second) {
             out.push_back(Fmt("arm %s, off its wait pose during %s of bay %d (%.3f to %.3f s), "
                               "comes within %.4f m of %s at %.3f s (%s), under clearance_m",
                               sa.use->name.c_str(), e.kind.c_str(), e.bay, e.t0, e.t1, n.distance,
-                              what.c_str(), t, scene.PairText(n).c_str()));
+                              what.c_str(), t, sc.PairText(n).c_str()));
           }
         }
       }
