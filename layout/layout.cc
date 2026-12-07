@@ -223,7 +223,7 @@ Layout ReadOnPlatforms(const Json& j) {
   if (j.contains("order")) {
     const Json& o = j.at("order");
     const std::string op = "order";
-    Fields(o, op, {"modules", "modules_start", "module_set_after", "pin_tools", "note", "basis"});
+    Fields(o, op, {"modules", "modules_start", "pin_tools", "note", "basis"}, {"module_set_after"});
     const Json& mods = o.at("modules");
     Array(mods, Sub(op, "modules"));
     const int n = PointCount(l, "module_set");

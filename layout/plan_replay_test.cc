@@ -632,6 +632,32 @@ TEST(Ordered, ASetBeforeItsRailsBoltsIsFoundUnderTakeAhead) {
   EXPECT_FALSE(AnyFault(r, {"(take module", "strap bolt is driven"})) << Faults(r);
 }
 
+// order.module_set_after (task 262; RailStepBefore, layout/layout_plan_stages.h):
+// absent, a gate waits for the rails' strap bolts; "rail_sets", for their sets.
+// The plan above with the bolts of rails 1 and 9 swapped then passes the
+// order check (a set no longer waits for a bolt), and with the sets of rails
+// 1 and 9 swapped instead the verifier names the set and rail 1's set.
+TEST(Ordered, UnderRailSetsASetWaitsForItsRailsSetsNotTheirBolts) {
+  const OrderedPlan& o = TheOrdered();
+  ASSERT_TRUE(o.error.empty()) << o.error;
+  Layout l = o.layout;
+  EXPECT_EQ(RailStepBefore(l), "strap_bolt");
+  l.order.modules_start = "take_ahead";
+  l.order.module_set_after = "rail_sets";
+  EXPECT_EQ(RailStepBefore(l), "rail_set");
+  for (const char* kind : {"strap_bolt", "rail_set"}) {
+    CheckReport swapped = o.report;
+    for (BayStep& s : swapped.steps) {
+      if (s.kind == kind && (s.index == 1 || s.index == 9)) s.index = 10 - s.index;
+    }
+    const VerifyReport r =
+        VerifyPlanWithReport(l, ModelPaths::FromEnvironment(), o.plan, o.sha256, swapped, Quick(false));
+    EXPECT_FALSE(AnyFault(r, {"(set module 0)", "strap bolt is driven"})) << kind << Faults(r);
+    EXPECT_EQ(AnyFault(r, {"(set module 0)", "before rail 1 is set"}), std::string(kind) == "rail_set")
+        << kind << Faults(r);
+  }
+}
+
 // rover_cell_v8_ta (run 192), modules_start "take_ahead": as the
 // planner scheduled it, in every bay each module set starts its motion after
 // the strap bolts of its two rails, at least one take a stage starts before
