@@ -9,9 +9,10 @@
 // once, and with 0.2 s between them either way, beside the sequence.
 // Task 260 sets the module on rails that are not clamped (UnclampedRailsTest
 // at the end of this file says what it models) and locates it in the same
-// sequence.
+// sequence. Task 261 sets two modules on three such rails, the middle one
+// shared (bay/shared_rail_physics_test.cc, built into this test).
 //
-// The scene, made as text here:
+// The scene, made as text here from the parts in bay/locate_scene.h:
 //   - the tube and the two rails of one module from bay/bay_model.h's
 //     emitters, at the bay's spacing (rails 1.144 m apart), fixed to the
 //     world. Their geoms are drawn and carry no contacts: the emitted rail
@@ -65,196 +66,23 @@
 
 #include "bay/bay_hardware.h"
 #include "bay/bay_model.h"
+#include "bay/locate_scene.h"
 #include "core/mj_handles.h"
 
 namespace {
 
 namespace bay = cell::bay;
-
-constexpr double kPi = 3.14159265358979323846;
-constexpr double kTimestep = 0.00025;
+using namespace cell::bay::locate_scene;  // NOLINT(google-build-using-namespace)
 
 // The world is the tube's frame shifted along Y so that the module's centre
 // is at the origin: rails at Y = -/+0.572, rail tops at Z = 0.124.
 constexpr double kFrameY = -(bay::kFirstRailY + bay::kModulePitch / 2.0);
-constexpr double kRailTop = bay::kRailTopHeight;
-constexpr double kModuleZ = kRailTop + bay::kModuleThickness / 2.0;
-
-// Contact bits: rails 1, module 2, noses 4.
-constexpr char kRailContact[] = "contype=\"1\" conaffinity=\"6\"";
-constexpr char kModuleContact[] = "contype=\"2\" conaffinity=\"5\"";
-constexpr char kNoseContact[] = "contype=\"4\" conaffinity=\"0\"";
-// Task 260's free rails add: tube 8 against saddle 16, hole 32 against tab
-// 64. The rail's top keeps the rails' bits.
-constexpr char kTubeContact[] = "contype=\"8\" conaffinity=\"16\"";
-constexpr char kSaddleContact[] = "contype=\"16\" conaffinity=\"8\"";
-constexpr char kHoleContact[] = "contype=\"32\" conaffinity=\"64\"";
-constexpr char kTabContact[] = "contype=\"64\" conaffinity=\"32\"";
-
-// Z of the nose body's origin (the land's upper end) at the start, with the
-// tip's top 1 mm under the rail sheet, and fully in, the land 1 mm above the
-// flange's top face.
-constexpr double kNoseTipAboveOrigin =
-    bay::kNoseTaperLength + bay::kNoseTipDiameter / 2.0;
-constexpr double kNoseStartZ =
-    kRailTop - bay::kRailSheet - 0.001 - kNoseTipAboveOrigin;
-constexpr double kNoseInZ =
-    kRailTop + bay::kFlangeThickness + bay::kNoseOverTravel;
-
-std::string Num(double v) {
-  char b[32];
-  std::snprintf(b, sizeof(b), "%.6g", v);
-  return b;
-}
-
-// A box from its extents.
-std::string Box(const std::string& name, double x0, double x1, double y0,
-                double y1, double z0, double z1, const char* contact,
-                bool massless) {
-  return "<geom name=\"" + name + "\" type=\"box\" " + contact +
-         " pos=\"" + Num((x0 + x1) / 2) + " " + Num((y0 + y1) / 2) + " " +
-         Num((z0 + z1) / 2) + "\" size=\"" + Num((x1 - x0) / 2) + " " +
-         Num((y1 - y0) / 2) + " " + Num((z1 - z0) / 2) + "\"" +
-         (massless ? " mass=\"0\"" : "") + " rgba=\"0.9 0.6 0.2 1\"/>\n";
-}
-
-// A plate over [x0, x1] x [y0, y1] x [z0, z1] with rectangular openings of
-// half sizes (hx, hy) at (holes_x[i], hole_y), the holes sorted by X.
-std::string SlottedPlate(const std::string& name, double x0, double x1,
-                         double y0, double y1, double z0, double z1,
-                         const std::vector<double>& holes_x, double hole_y,
-                         double hx, double hy, const char* contact,
-                         bool massless) {
-  std::string out;
-  double x = x0;
-  int k = 0;
-  for (double hxc : holes_x) {
-    out += Box(name + "_" + std::to_string(k++), x, hxc - hx, y0, y1, z0, z1,
-               contact, massless);
-    out += Box(name + "_" + std::to_string(k++), hxc - hx, hxc + hx, y0,
-               hole_y - hy, z0, z1, contact, massless);
-    out += Box(name + "_" + std::to_string(k++), hxc - hx, hxc + hx,
-               hole_y + hy, y1, z0, z1, contact, massless);
-    x = hxc + hx;
-  }
-  out += Box(name + "_" + std::to_string(k++), x, x1, y0, y1, z0, z1, contact,
-             massless);
-  return out;
-}
-
-// The nose as a convex mesh: the land (two rings of 6.6) and the taper to a
-// ring of the tip's 2.0, the origin at the land's upper end.
-std::string NoseMesh() {
-  std::string v;
-  const int n = 24;
-  const double r_full = bay::kNoseDiameter / 2.0;
-  const double r_tip = bay::kNoseTipDiameter / 2.0;
-  const std::array<std::pair<double, double>, 3> rings = {
-      std::pair{-bay::kNoseLandLength, r_full}, std::pair{0.0, r_full},
-      std::pair{bay::kNoseTaperLength, r_tip}};
-  for (const auto& [z, r] : rings) {
-    for (int i = 0; i < n; ++i) {
-      const double a = 2.0 * kPi * i / n;
-      v += Num(r * std::cos(a)) + " " + Num(r * std::sin(a)) + " " + Num(z) +
-           "  ";
-    }
-  }
-  return "<mesh name=\"nose\" vertex=\"" + v + "\"/>\n";
-}
-
-// Task 260: the parts a rail that is not clamped needs, in the rail's frame
-// (origin on the tube's axis): its top with the slots, its saddle and its
-// tab. The saddle is each web's arc of kSaddleRadius as 61 flat pieces 1.5
-// degrees apart, each face tangent to the arc, 2 deep and the web's 2.0
-// along the tube. The tab is a box 12 x 2 x 6 hanging from web a's
-// middle piece.
-std::string FreeRailContacts(const std::string& name, double s) {
-  const double yr = s * bay::kModulePitch / 2.0;
-  std::string out = SlottedPlate(
-      name + "_top", -bay::kRailLength / 2.0, bay::kRailLength / 2.0,
-      -bay::kRailTopWidth / 2.0, bay::kRailTopWidth / 2.0,
-      kRailTop - bay::kRailSheet, kRailTop, {-0.2, 0.2},
-      s * bay::HolePlace(2).y() - yr, bay::kRailSlotAcrossTube / 2.0,
-      bay::kRailSlotAlongTube / 2.0, kRailContact, true);
-  const double web_y = (bay::kRailTopWidth - bay::kRailSheet) / 2.0;
-  const double half_arc = std::asin(0.0445 / bay::kSaddleRadius);
-  const int pieces = 61;
-  const double step = 2.0 * half_arc / (pieces - 1);
-  const double half_t = bay::kSaddleRadius * std::tan(step / 2.0) * 1.05;
-  for (const double wy : {-web_y, web_y}) {
-    for (int i = 0; i < pieces; ++i) {
-      const double a = -half_arc + i * step;  // from +Z towards +X
-      const double rc = bay::kSaddleRadius + 0.001;
-      out += "<geom name=\"" + name + "_saddle_" + (wy < 0 ? "a" : "b") +
-             std::to_string(i) + "\" type=\"box\" " + kSaddleContact +
-             " pos=\"" + Num(rc * std::sin(a)) + " " + Num(wy) + " " +
-             Num(rc * std::cos(a)) + "\" euler=\"0 " + Num(a * 180.0 / kPi) +
-             " 0\" size=\"" + Num(half_t) + " " + Num(bay::kRailSheet / 2.0) +
-             " 0.001\" mass=\"0\" rgba=\"0.9 0.6 0.2 1\"/>\n";
-    }
-  }
-  out += Box(name + "_tab", -bay::kTabWidth / 2.0, bay::kTabWidth / 2.0,
-             bay::kTabOffsetY - bay::kTabThickness / 2.0,
-             bay::kTabOffsetY + bay::kTabThickness / 2.0,
-             bay::kTubeRadius - bay::kTabLength, bay::kTubeRadius,
-             kTabContact, true);
-  return out;
-}
-
-// What the tube offers a rail that is not clamped, in the world: the tube
-// under the rail as a capsule of its radius (the saddle's contact), and the
-// edge of the 14 mm hole as a ring of 48 capsules 3 across, the wall's
-// thickness, centred in the wall; the ring's inside is 7.000 mm from the
-// hole's axis at each capsule's middle and 7.018 at its ends.
-std::string TubeContacts(double yr) {
-  std::string out = "<geom name=\"tube_at_" + Num(yr) +
-                    "\" type=\"capsule\" " + kTubeContact + " size=\"" +
-                    Num(bay::kTubeRadius) + "\" fromto=\"0 " +
-                    Num(yr - 0.06) + " 0 0 " + Num(yr + 0.06) +
-                    " 0\" rgba=\"0.6 0.6 0.6 0.2\"/>\n";
-  const int n = 48;
-  const double rho = bay::kTubeWall / 2.0;
-  const double rv =
-      (bay::kLocatingHoleDiameter / 2.0 + rho) / std::cos(kPi / n);
-  const double hy = yr + bay::kTabOffsetY;
-  const double z = bay::kTubeRadius - rho;
-  for (int i = 0; i < n; ++i) {
-    const double a0 = 2.0 * kPi * i / n, a1 = 2.0 * kPi * (i + 1) / n;
-    out += "<geom type=\"capsule\" " + std::string(kHoleContact) +
-           " size=\"" + Num(rho) + "\" fromto=\"" + Num(rv * std::cos(a0)) +
-           " " + Num(hy + rv * std::sin(a0)) + " " + Num(z) + " " +
-           Num(rv * std::cos(a1)) + " " + Num(hy + rv * std::sin(a1)) + " " +
-           Num(z) + "\" rgba=\"0.3 0.3 0.3 1\"/>\n";
-  }
-  return out;
-}
 
 // The scene. With `free_rails` (task 260) each rail is a free body on the
 // tube, held only by its tab in the tube's hole and its saddle under
 // gravity; the tube stays fixed, as the rover holds it.
 std::string SceneXml(bool free_rails) {
-  std::string xml =
-      "<mujoco model=\"locate\">\n"
-      "<option timestep=\"" + Num(kTimestep) +
-      "\" cone=\"elliptic\" integrator=\"implicitfast\"/>\n"
-      "<default>\n"
-      "  <geom condim=\"3\" friction=\"" + Num(bay::kLocateFriction) +
-      " 0.005 0.0001\" solref=\"0.001 1\" solimp=\"0.95 0.99 0.0005\""
-      " margin=\"0\" gap=\"0\"/>\n"
-      "  <default class=\"bay_steel\"><geom type=\"box\" contype=\"0\""
-      " conaffinity=\"0\" rgba=\"0.62 0.64 0.66 0.3\"/></default>\n"
-      "  <default class=\"bay_aluminium\"><geom type=\"box\" contype=\"0\""
-      " conaffinity=\"0\" rgba=\"0.8 0.82 0.85 0.3\"/></default>\n"
-      "  <default class=\"bay_laminate\"><geom type=\"box\" contype=\"0\""
-      " conaffinity=\"0\" rgba=\"0.08 0.12 0.32 0.3\"/></default>\n"
-      "  <default class=\"bay_site_a\"><site size=\"0.004\"/></default>\n"
-      "  <default class=\"bay_site_b\"><site size=\"0.004\"/></default>\n"
-      "  <default class=\"bay_site_locate\"><site size=\"0.004\"/></default>\n"
-      "  <default class=\"bay_site_hold\"><site type=\"cylinder\""
-      " group=\"3\"/></default>\n"
-      "</default>\n"
-      "<asset>\n" + NoseMesh() + "</asset>\n"
-      "<worldbody>\n"
+  std::string xml = ScenePreamble() +
       "<frame pos=\"0 " + Num(kFrameY) + " 0\">\n";
   xml += bay::TubeBodyXml();
   const double rail_y0 = bay::kFirstRailY;
@@ -266,7 +94,9 @@ std::string SceneXml(bool free_rails) {
     rail.insert(rail.find('\n') + 1,
                 "<freejoint name=\"" + name + "_free\"/>\n");
     rail.insert(rail.rfind("</body>"),
-                FreeRailContacts(name, side == 0 ? -1.0 : 1.0));
+                FreeRailContacts(
+                    name, {(side == 0 ? -1.0 : 1.0) *
+                           (bay::HolePlace(2).y() - bay::kModulePitch / 2.0)}));
     xml += rail;
   }
   if (!free_rails) {
@@ -315,33 +145,12 @@ std::string SceneXml(bool free_rails) {
   for (int h = 0; h < 4; ++h) {
     const std::string n = "nose_" + std::to_string(h);
     const Eigen::Vector2d p = bay::HolePlace(h);
-    xml += "<body name=\"" + n + "\" pos=\"" + Num(p.x()) + " " + Num(p.y()) +
-           " " + Num(kNoseStartZ) + "\">\n"
-           "  <inertial pos=\"0 0 0\" mass=\"0.5\" diaginertia=\"1e-4 1e-4 "
-           "1e-4\"/>\n"
-           "  <joint name=\"" + n + "_x\" type=\"slide\" axis=\"1 0 0\""
-           " stiffness=\"300\" damping=\"20\" limited=\"true\""
-           " range=\"-0.006 0.006\"/>\n"
-           "  <joint name=\"" + n + "_y\" type=\"slide\" axis=\"0 1 0\""
-           " stiffness=\"300\" damping=\"20\" limited=\"true\""
-           " range=\"-0.008 0.008\"/>\n"
-           "  <joint name=\"" + n + "_z\" type=\"slide\" axis=\"0 0 1\""
-           " damping=\"500\" limited=\"true\" range=\"-0.005 0.03\"/>\n"
-           "  <geom name=\"" + n + "_body\" type=\"mesh\" mesh=\"nose\" " +
-           kNoseContact + " rgba=\"0.2 0.2 0.2 1\"/>\n"
-           "  <geom name=\"" + n + "_tip\" type=\"sphere\" size=\"" +
-           Num(bay::kNoseTipDiameter / 2.0) + "\" pos=\"0 0 " +
-           Num(bay::kNoseTaperLength) + "\" " + kNoseContact +
-           " rgba=\"0.2 0.2 0.2 1\"/>\n"
-           "</body>\n";
+    xml += NoseBodyXml(n, p.x(), p.y());
   }
   xml += "</worldbody>\n<actuator>\n";
   for (int h = 0; h < 4; ++h) {
     const std::string n = "nose_" + std::to_string(h);
-    xml += "<position name=\"" + n + "_lift\" joint=\"" + n +
-           "_z\" kp=\"300000\" forcelimited=\"true\" forcerange=\"-" +
-           Num(bay::kNoseToolThrust) + " " + Num(bay::kNoseToolThrust) +
-           "\"/>\n";
+    xml += NoseActuatorXml(n);
   }
   xml += "</actuator>\n</mujoco>\n";
   return xml;
@@ -365,14 +174,6 @@ const std::vector<Start>& Starts() {
   };
   return starts;
 }
-
-// The move's timing: each nose rises at 20 mm/s and then holds for 0.15 s,
-// one phase of `phase_steps`; a nose that is in stays in.
-constexpr double kRiseSpeed = 0.020;  // m/s
-constexpr double kRise = kNoseInZ - kNoseStartZ;
-const int kRiseSteps = static_cast<int>(kRise / kRiseSpeed / kTimestep);
-const int kHoldSteps = static_cast<int>(0.15 / kTimestep);
-const int kPhaseSteps = kRiseSteps + kHoldSteps + 1;
 
 // When each nose starts to rise, in steps from the end of the settle.
 using Schedule = std::array<int, 4>;

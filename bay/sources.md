@@ -293,24 +293,40 @@ modules on a loose tube has to supply what the bearings and the installer's leve
 supply.
 
 The reference does not say whether a module may rest on a rail before the rail's strap is
-bolted. In simulation it may (task 260, `UnclampedRailsTest` in `bay/locate_physics_test.cc`):
-with each rail held only by its tab in the 14 mm hole and its saddle on a tube held still, a
-module set from each of the five placements the locating test runs, the worst of R6 among
-them, and located 0, 2, 3, 1 ends with every hole within the pins' play (at worst 1.912
-across of 2.20, 3.396 along of 3.65), both tabs in their holes (at least 6.18 deep, at most
-0.87 off the hole's axis) and the two rails within 0.015 degrees of each other, against the
-reference's 1. The module does not leave the rails where the setter left them: a nose that
-pushes it across carries both rails round the tube together, on their saddles, until their
-tabs stop them (0.81 to 0.92 degrees in the three placements that start off across), and
-only then does it slide on them. A rail left at either end of its play (0.86 degrees) is
-levelled with its partner by the module's weight as the module is set: the two differ by
-under 0.03 degrees from the set on. So the 1 degree between a module's two rails is kept by
-the module lying on both, and the levelling need not come first: once the module is located
-or pinned the straps may clamp each rail where it sits, since the bolt joins the strap's ears
-and not the rail to the tube (Tolerances). What the clamp then holds is rails turned up to
-0.92 degrees round the tube from straight up, together. Not modelled: the strap's tightening
-(taken as fixing the rail where it sits), a rail shared with the next module, which that
-module's locating may push the other way, and a holder's own turn of the tube.
+bolted. In simulation a bay's modules may, **module after module** (tasks 260 and 261;
+`UnclampedRailsTest` in `bay/locate_physics_test.cc`, `SharedRailTest` in
+`bay/shared_rail_physics_test.cc`): each rail held only by its tab in the 14 mm hole and its
+saddle on a tube held still. 260 set one module on two such rails from each of the locating
+test's five placements, the worst of R6 among them, and located it 0, 2, 3, 1. 261 set two
+modules on three rails, the middle one shared, in the plan's order: module 0 set and located
+(centred, and from 3.5 across, +0.15 degrees, the worst of R6 with the hole's tolerance), then
+module 1 set onto the shared rail and the third (from each of the five and from the mirror of
+the worst, -3.5 across, -0.15 degrees) and located, 24 runs, with module 0's four noses left
+in as its pins and with them withdrawn first. In every run every hole of both modules ends
+within the pins' play (at worst 1.948 across of 2.20, 3.397 along of 3.65), module 0's holes
+stay within it while module 1 is set and located (at worst 1.940 across), all three tabs stay
+in their holes (at least 6.18 deep, at most 0.87 off the hole's axis), no nose needs more than
+195 N of its 300, and the two rails under a module stay within 0.80 degrees of each other
+from its set on, against the reference's 1 (0.28 under module 0; module 1 lands on rails up
+to 0.80 apart and levels them). Module 0's pins are not needed for this: withdrawn, the worst
+figures are 1.948 across, 3.397 along, 0.70 degrees between rails. The rails do not stay where the
+setter left them: a module that its noses move across carries its rails round the tube on
+their saddles to their tabs' stop, and since the pinned module and the shared rail tie them,
+all three rails turn together, by the same angle to 0.001 degrees at the end of every run,
+and the same way (+) in every run that turned them, the mirror start included: locating the next module never
+turned the shared rail against the first. The next module is set onto rails that differ by
+what the first left (up to 0.80 degrees, rail 1 turned, rail 2 not); its weight levels them
+as it lands. So once a module is located or pinned the straps may clamp each rail where it
+sits, since the bolt joins the strap's ears and not the rail to the tube (Tolerances), and
+what the clamps then hold is the whole row of rails turned up to **1.03 degrees** round the
+tube from straight up (1.06 with module 0's pins withdrawn; 260's single module 0.92). That is
+beyond the tab's own 0.86 (the saddle's 0.5 mm of play adds to it) and level with the 1.02 at
+which pins miss when the tube itself turns, so a holder's angle and this turn are one budget.
+In motion a rail turns further and comes back: up to 1.37 degrees while module 0 is located
+from the worst. Not modelled: the strap's tightening (taken as fixing the rail where it sits),
+a holder's own turn of the tube, the rails' spread on a bay of 8 or 9 (two modules on three
+rails is the smallest scene with a shared rail; each further module sees the same pattern:
+a located neighbour on one rail, a free rail on the other).
 
 | Figure | Value | Source, computation or reason | Basis |
 |---|---|---|---|

@@ -1,6 +1,7 @@
 load("@rules_cc//cc:cc_binary.bzl", "cc_binary")
 load("@rules_cc//cc:cc_library.bzl", "cc_library")
 load("@rules_cc//cc:cc_test.bzl", "cc_test")
+load("@sba_weekly//:weekly.bzl", "WEEKLY_TAGS")
 
 # Model files live in models/. A scene includes common.xml and then its parts.
 MODELS_COMMON = ["//models:common.xml"]
@@ -118,11 +119,39 @@ cc_test(
     ],
 )
 
-# R8: the locating move on one module in physics (bay/locate_physics_test.cc).
+# R8: the locating move on one module in physics (bay/locate_physics_test.cc);
+# task 261: two modules on a shared rail (bay/shared_rail_physics_test.cc).
 cc_test(
     name = "locate_physics_test",
     size = "medium",
-    srcs = ["locate_physics_test.cc"],
+    srcs = [
+        "locate_physics_test.cc",
+        "locate_scene.h",
+        "shared_rail_physics_test.cc",
+    ],
+    deps = [
+        ":bay_hardware",
+        ":bay_model",
+        "//core:mj_handles",
+        "@eigen",
+        "@googletest//:gtest_main",
+        "@mujoco",
+    ],
+)
+
+# Task 261's weekly twin: two modules on a shared rail from every placement,
+# module 0's pins in and withdrawn (bay/shared_rail_physics_test.cc, 260 s);
+# a push runs its three tightest runs in locate_physics_test.
+#   bazel test --config=agent //bay:shared_rail_physics_weekly_test
+cc_test(
+    name = "shared_rail_physics_weekly_test",
+    size = "large",
+    srcs = [
+        "locate_scene.h",
+        "shared_rail_physics_test.cc",
+    ],
+    local_defines = ["SBA_SHARED_RAIL_WEEKLY"],
+    tags = WEEKLY_TAGS,
     deps = [
         ":bay_hardware",
         ":bay_model",
