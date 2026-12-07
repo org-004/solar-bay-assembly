@@ -1,0 +1,14 @@
+# Task 257, R1: each time-optimal move timed again with the track's limits lifted.
+# bazel build --config=agent --check_visibility=false //docs/rover-cell-v42-time:track_time
+load("@rules_cc//cc:cc_binary.bzl", "cc_binary")
+
+cc_binary(
+    name = "track_time",
+    srcs = ["track_time.cc"],
+    tags = ["manual"],
+    deps = [
+        "//layout",
+        "//layout:layout_model",
+        "//layout:layout_plan",
+    ],
+)
