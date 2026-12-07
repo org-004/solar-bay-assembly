@@ -30,10 +30,10 @@ Seconds a module over the owner's mix: three bays back to back of 8 modules and 
 
 The recording shows a bay of 9 modules (`rover_cell_v14`).
 
-| Version | Cycle time | One bay | Failures per bay | Arms | Part count | Placement error | Mass in transit | Gates |
-|---|---|---|---|---|---|---|---|---|
-| v42, 9 modules | 390.81 s per bay (planned) | 398.65 s | 0.384 | 6 | 33 | none | 6693.0 kg | all 5 pass |
-| v42, 8 modules | 354.86 s per bay (planned) | 362.08 s | 0.343 | 6 | 33 | none | 6693.0 kg | all 5 pass |
+| Version | Cycle time | One bay | Failures per bay | Physics share | Arms | Part count | Placement error | Mass in transit | Gates |
+|---|---|---|---|---|---|---|---|---|---|
+| v42, 9 modules | 390.81 s per bay (planned) | 398.65 s | 0.384 | 0.808 | 6 | 33 | none | 6693.0 kg | all 5 pass |
+| v42, 8 modules | 354.86 s per bay (planned) | 362.08 s | 0.343 | 0.84 | 6 | 33 | none | 6693.0 kg | all 5 pass |
 
 [The rover cell: two 20 ft platforms and a rover in the lane: progress and versions](rover_cell/progress.md)
 

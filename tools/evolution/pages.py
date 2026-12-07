@@ -639,10 +639,11 @@ def results_block(reg):
             c = reg.card(v)
             rows.append([label, cycle_cell(reg, v) + ("" if cycle_known(reg, v) == "none"
                          else " (%s)" % cycle_known(reg, v))] + ([one_bay(reg, v)] if bay else []) + [
-                         plain(reg, v, "failures_per_bay"), plain(reg, v, "arms"), plain(reg, v, "part_count"),
+                         plain(reg, v, "failures_per_bay"), plain(reg, v, "physics_share"),
+                         plain(reg, v, "arms"), plain(reg, v, "part_count"),
                          known_cell(reg, v, "placement_mm"), cell(reg, v, "mass_in_transit_kg"),
                          gate_status(c) if c else "none"])
-        L += table(["Version", "Cycle time"] + (["One bay"] if bay else []) + ["Failures per bay", "Arms",
+        L += table(["Version", "Cycle time"] + (["One bay"] if bay else []) + ["Failures per bay", "Physics share", "Arms",
                     "Part count", "Placement error",
                     "Mass in transit", "Gates"], rows) + ["", link, ""]
     return "\n".join(L)
