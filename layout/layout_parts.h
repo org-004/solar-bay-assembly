@@ -212,6 +212,14 @@ struct Track {
   // force range and the track row of the torque and TOPP limits. Absent
   // (0), kTrackForce (layout/layout_model.h), 6,000 N.
   double force_n = 0.0;
+  // Optional (task 264): the mechanical stops' distance beyond each end of
+  // the stroke [lo, hi], m, in [0, 0.1]. Only a physics model (a state with a
+  // physics_arm, layout/layout_model.h) widens the slide's range by it; the
+  // checker and the planner keep the stroke. Absent (0), the stops are at the
+  // stroke's ends, as before: an arm that waits at an end of its stroke then
+  // presses its servo against the stop (task 264: a TMF-1 at 8 m/s^2 met
+  // its 4,350 N there).
+  double overtravel_m = 0.0;
   Box beam;                    // Fixed, in the layout's frame.
   Box carriage;                // Moves with the base, in the base's frame.
   // Optional: the arm whose beam this carriage also rides ("" when it rides
@@ -284,6 +292,26 @@ struct ArmUse {
   // one scale of a fixed profile. A move it cannot time so is timed as
   // move_torque_limit times it.
   double move_time_optimal = 0.0;
+  // "move_servo_inertia" (optional, false when absent; only with
+  // move_torque_limit; task 264): the inverse dynamics that time the arm's
+  // moves and legs and that its torque gate reads (layout/layout_torque.h,
+  // ArmDynamics) count, on each of its seven axes, what the physics run's
+  // servo asks besides: h (kv + damping) qdd, the velocity gain and damping
+  // that MuJoCo's implicitfast integrator takes implicitly at the run's
+  // timestep h (kServoTimestep). Without it a plan whose axes accelerate hard
+  // reads that much below physics (a TMF-1 track at 8 m/s^2 +0.23 of its
+  // 4,350 N; a KR 20's joint 1 at 22.6 rad/s^2 +0.20 of its 1,618 N m).
+  bool move_servo_inertia = false;
+  // "leg_time_optimal" (optional, 0 when absent: none; in [0.5, 1]; only with
+  // move_torque_limit; task 268): each approach and retreat leg of the arm is
+  // also timed time-optimally along its own path (layout/layout_topp.h,
+  // LegToppTime), every motor within this fraction of its limit, every axis
+  // within its datasheet speed, the working point within the leg's caps
+  // (approach_legs, retreat_legs), and played so (Segment::path_speed on the
+  // leg) wherever that is quicker than its law at move_torque_limit's scale.
+  // The torque gate holds such legs to their own measured limits
+  // (layout/scorecard_torque.h, LegToppLimitOf).
+  double leg_time_optimal = 0.0;
   std::optional<LaneFloor> lane_floor;  // On base "rover_lane" only.
 };
 

@@ -23,7 +23,7 @@ python3 -I rover_cell/bound/layout_terms.py rover_cell/bound/rover_cell_v1.json 
 | `bound.h`, `bound.cc` | The bound: parameter file, precedence graph, terms. |
 | `cycle_bound.cc` | The program: each term, the bound, the binding term, each stage and the split of the stage term; a sweep of stations; halving each parameter; the levers. |
 | `bound_test.cc` | v25's figure (and that it is at most 375.27 s), a small bay, a staged bay and a bay whose module's chain binds (run 138) by hand, every file's figure, the leg and move laws, v1 at most its plan, refusals. |
-| `layout_terms.py` | Reads a layout, its plan, the arm models and the catalogue and writes a parameter file's `staging` and `stations.<group>.motion` (run 116). |
+| `layout_terms.py` | Reads a layout, its plan, the arm models and the catalogue and writes a parameter file's `staging`, `stations.<group>.motion` (run 116) and `stations.<group>.leg_time_optimal` (task 273). |
 | `v25.json` | The retired cell's v25, every value from its layout, plan figures and scorecard, with its basis. |
 | `rover_provisional.json` | The rover cell, every value `assumed: <reason>`. |
 | `rover_cell_v1.json` | The rover cell's first planned layout (run 107), every value from its layout, plan and scorecard; its stages and moves from `layout_terms.py` (run 116). |
@@ -72,6 +72,13 @@ bay (its length depends on where the pallet stands).
   `retreat_m`. Every planned move ends with `settle_s` at rest (`layout/layout_plan_data.h`), and
   every visit is entered by a move (two visits are at different poses). A visit's floor is
   approach + retreat + `settle_s`.
+- **Legs timed by TOPP** (task 273): an arm whose layout sets `leg_time_optimal` (task 268) may
+  time a leg time-optimally within the same caps v, a, which can be quicker than the law. Its
+  group (the file's `stations.<group>.leg_time_optimal`, written by `layout_terms.py` when one
+  of the group's arms sets it) has each leg floored rest to rest, bang-bang: 2 sqrt(L / a) when
+  sqrt(L a) ≤ v, else L / v + v / a (`LegToppS`), up to 18 % below the law. Groups without the
+  field keep the law. v44 (`rover_cell_v15_legs`): 171.657 → 168.067 s at 9, 162.277 →
+  159.163 s at 8.
 - **Visits a bay**: one per `rail_set`, `strap_bolt`, `module_set`, `locate`; `pin` and `swage`
   share the `locate`'s visit at their hole (the time model allows locate, pin and swage at one
   pose with no leg between them); `rail_take` ⌈R / rails held⌉ (one per magazine fill);

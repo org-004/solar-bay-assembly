@@ -102,6 +102,11 @@ struct Params {
   std::map<std::string, int> stations;  // Group name -> number of stations.
   std::map<std::string, Kind> kinds;    // Every one of KindNames().
   std::map<std::string, Motion> motion;  // Groups with a floor on their moves.
+  // Groups with an arm whose layout sets leg_time_optimal (task 268): its
+  // legs may be timed by TOPP within the same caps, so the bound floors them
+  // by LegToppS, not LegS (task 273). The file's optional
+  // stations.<group>.leg_time_optimal, written by layout_terms.py.
+  std::map<std::string, bool> leg_time_optimal;
   std::vector<Stage> stages;  // Empty: the bay is built in one place.
   double transfer_s = 0;      // Each transfer between two stages.
   // Groups whose steps on a stage's parts may happen in that stage's window
@@ -123,6 +128,17 @@ Params ReadParams(const std::string& path);
 // (layout/layout_replay.cc, LegDuration): max(1.5 L / v, sqrt(6 L / a)); 0 for
 // L = 0. Joint speed limits can only make a planned leg longer.
 double LegS(double length_m, double speed, double accel);
+
+// The least time a leg of length_m can take from rest to rest with its speed
+// at most `speed` and its acceleration at most `accel` (bang-bang, the floor
+// of a leg timed by TOPP within the law's caps): 2 sqrt(L / a) when
+// sqrt(L a) <= v, else L / v + v / a; 0 for L = 0. Never more than LegS.
+double LegToppS(double length_m, double speed, double accel);
+
+// The floor of the approach (retreat) leg of a kind's visit: LegToppS when
+// its group has leg_time_optimal, else LegS, at the time model's caps.
+double ApproachS(const Params& p, const std::string& kind);
+double RetreatS(const Params& p, const std::string& kind);
 
 // The least time a move of the tool over distance_m can take under the
 // group's motion: the least T with

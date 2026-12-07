@@ -1,0 +1,124 @@
+diff --git a/layout/layout_model.cc b/layout/layout_model.cc
+index c71fcf3..cdfae35 100644
+--- a/layout/layout_model.cc
++++ b/layout/layout_model.cc
+@@ -73,6 +73,11 @@
+ #include "layout/layout_rover.h"
+ 
+ namespace cell::layout {
++static double DiagEnv(const char* n, double d) { const char* e = std::getenv(n); return e ? std::atof(e) : d; }
++static double DiagLift() { return DiagEnv("SBA_DIAG_TRACK_LIFT", 1.0); }
++static double DiagForce(const Track& t) { return t.mass_kg < 400 ? DiagEnv("SBA_DIAG_SMALL_FORCE", TrackForce(t)) : TrackForce(t); }
++static double DiagCarriage(const Track& t) { return t.mass_kg < 400 ? DiagEnv("SBA_DIAG_SMALL_CARRIAGE", CarriageKg(t)) : CarriageKg(t); }
++
+ namespace {
+ 
+ constexpr double kPi = 3.14159265358979323846;
+@@ -711,10 +716,11 @@ std::string BuildLayoutXml(const Layout& layout, const LayoutState& state,
+               .normalized();
+       t += "      <joint name=\"" + arm.name + "_track\" type=\"slide\" axis=\"" +
+            V3(Eigen::Vector3d(rotation.transpose() * d)) + "\" range=\"" +
+-           Num(track.lo) + " " + Num(track.hi) + "\"/>\n";
++           Num(track.lo - (state.physics_arm.empty() ? 0.0 : DiagEnv("SBA_DIAG_OVERTRAVEL", 0.0))) + " " +
++           Num(track.hi + (state.physics_arm.empty() ? 0.0 : DiagEnv("SBA_DIAG_OVERTRAVEL", 0.0))) + "\"/>\n";
+       t += "      <geom name=\"" + arm.name + "_carriage\" class=\"layout_carriage\" pos=\"" +
+            V3(track.carriage.pos) + "\" size=\"" + Half(track.carriage.size) +
+-           "\" mass=\"" + Num(CarriageKg(track)) + "\"/>\n";
++           "\" mass=\"" + Num(DiagCarriage(track)) + "\"/>\n";
+       qpos.push_back(setup.track);
+     }
+     for (const std::string& name : setup.waiting) {
+@@ -786,8 +792,8 @@ std::string BuildLayoutXml(const Layout& layout, const LayoutState& state,
+       if (arm.name != state.physics_arm || !arm.track) continue;
+       t += "  <actuator>\n    <position name=\"" + arm.name + "_track_motor\" joint=\"" +
+            arm.name + "_track\" inheritrange=\"1\" kp=\"" + Num(kTrackKp) + "\" kv=\"" +
+-           Num(kTrackKv) + "\" forcerange=\"" + Num(-TrackForce(*arm.track)) + " " +
+-           Num(TrackForce(*arm.track)) +
++           Num(kTrackKv) + "\" forcerange=\"" + Num(-DiagForce(*arm.track) * DiagLift()) + " " +
++           Num(DiagForce(*arm.track) * DiagLift()) +
+            "\"/>\n  </actuator>\n";
+     }
+   }
+diff --git a/physics/physics_arm.cc b/physics/physics_arm.cc
+index c1867b3..3be0787 100644
+--- a/physics/physics_arm.cc
++++ b/physics/physics_arm.cc
+@@ -1,3 +1,5 @@
++#include <cstdlib>
++#include <cstdio>
+ // Every arm's other steps of bay 0 in physics (run 204). See
+ // physics/physics_arm.h.
+ 
+@@ -424,6 +426,51 @@ ArmChainResult RunArmChain(const Layout& layout, const Plan& plan, const Physics
+       it = by_segment.emplace(cursor, s).first;
+     }
+     Widen(&it->second, f);
++    if (const char* tr = std::getenv("SBA_DIAG_TRACE"); tr != nullptr && (tick % 10) == 0) {
++      const std::string want(tr);
++      const std::string me = chain.name + ":" + std::to_string(segs[cursor].step);
++      if (want.find("," + me + ",") != std::string::npos) {
++        Eigen::VectorXd tq, tv, ta;
++        sample(t, &tq, &tv, &ta);
++        const double ff = track_motor >= 0 ? (data->ctrl[track_motor] - tq[6] - track_lag * tv[6]) *
++                                                 m->actuator_gainprm[mjNGAIN * track_motor] : 0.0;
++        static mjModel* idm = nullptr;
++        static mjData* idd = nullptr;
++        if (idm == nullptr || idm->nq != m->nq) {
++          idm = mj_copyModel(nullptr, m);
++          idm->opt.disableflags |= mjDSBL_CONSTRAINT | mjDSBL_CONTACT;
++          idd = mj_makeData(idm);
++        }
++        mju_copy(idd->qpos, data->qpos, m->nq);
++        mju_zero(idd->qvel, m->nv);
++        mju_zero(idd->qacc, m->nv);
++        for (int j = 0; j < 6; ++j) {
++          idd->qpos[h.qpos[j]] = tq[j];
++          idd->qvel[h.dof[j]] = tv[j];
++          idd->qacc[h.dof[j]] = ta[j];
++        }
++        if (h.track_qpos >= 0) {
++          idd->qpos[h.track_qpos] = tq[6];
++          idd->qvel[h.track_dof] = tv[6];
++          idd->qacc[h.track_dof] = ta[6];
++        }
++        mj_inverse(idm, idd);
++        static std::string kv_printed;
++        if (kv_printed != me) {
++          kv_printed = me;
++          std::fprintf(stderr, "KV %s h=%g track_kv=%g", me.c_str(), m->opt.timestep,
++                       track_motor >= 0 ? -m->actuator_biasprm[mjNBIAS * track_motor + 2] : 0.0);
++          for (int j = 0; j < 6; ++j) std::fprintf(stderr, " j%d_kv=%g", j + 1, -m->actuator_biasprm[mjNBIAS * follower_arm->motor[j] + 2]);
++          std::fprintf(stderr, "\n");
++        }
++        std::fprintf(stderr, "TRACE %s %s idj1=%.4f idj2=%.4f idtr=%.1f t=%.4f a1=%.3f a2=%.3f a3=%.3f at=%.3f vt=%.3f j1=%.4f j2=%.4f j3=%.4f tr=%.4f ff=%.1f fmeas=%.1f err=%.4f\n",
++                     me.c_str(), segs[cursor].kind.c_str(), std::abs(idd->qfrc_inverse[h.dof[0]]) / limit[0],
++                     std::abs(idd->qfrc_inverse[h.dof[1]]) / limit[1],
++                     h.track_dof >= 0 ? idd->qfrc_inverse[h.track_dof] : 0.0, t, ta[0], ta[1], ta[2], ta[6], tv[6],
++                     f.torque_ratio[0], f.torque_ratio[1], f.torque_ratio[2], f.torque_ratio[6], ff,
++                     track_motor >= 0 ? data->actuator_force[track_motor] : 0.0, f.track_error_mm);
++      }
++    }
+   }
+   for (const auto& [index, f] : by_segment) {
+     out.segments.push_back(f);
+diff --git a/physics/physics_run.h b/physics/physics_run.h
+index caac5eb..0385d22 100644
+--- a/physics/physics_run.h
++++ b/physics/physics_run.h
+@@ -92,6 +92,7 @@
+ #include <array>
+ #include <memory>
+ #include <optional>
++#include <cstdlib>
+ #include <string>
+ #include <vector>
+ 
+@@ -118,7 +119,7 @@ struct PhysicsOptions {
+   // tube, with contacts against the tube, the holder, the base and the
+   // rails already on it.
+   int rail = -1;
+-  double timestep = 0.0005;  // s
++  double timestep = std::getenv("SBA_DIAG_TIMESTEP") ? std::atof(std::getenv("SBA_DIAG_TIMESTEP")) : 0.0005;  // s
+   double hold_s = 1.0;       // Before the plan's clock starts.
+   double settle_s = 2.0;     // After the set's retreat.
+   double sample_s = 0.01;    // Clearance and frame error, in plan time.

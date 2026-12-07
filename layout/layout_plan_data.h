@@ -133,6 +133,8 @@ struct Segment {
   // A move of an arm with move_time_optimal (layout/layout_parts.h, task
   // 240): its path speed at each of its trajectory's knots (SegmentTrajectory,
   // layout/layout_player.h); empty otherwise, and then not in the plan file.
+  // A leg of an arm with leg_time_optimal (task 268) that is quicker so: the
+  // speed of its fraction s (1/s) at s = k / kLegToppIntervals (LegToppFraction).
   std::vector<double> path_speed;
   // A wait only.
   std::string reason;
@@ -214,6 +216,27 @@ double LegDuration(const std::vector<Config>& path, double length_m,
 // leg_accel: the duration of a retreat.
 double RetreatDuration(const std::vector<Config>& path, double length_m,
                        const ArmMotion& motion, const PlanFigures& f);
+// A leg timed time-optimally (task 268, Segment::path_speed on an approach
+// or a retreat, layout/layout_topp.h, LegToppTime): its fraction s of the
+// path's joint-space length (as the law's) has the speed path_speed[k] at
+// s = k / kLegToppIntervals and a constant acceleration between knots.
+inline constexpr int kLegToppIntervals = 64;
+// Its duration: the sum of 2 ds / (v_k + v_k+1); negative when the speeds
+// are not kLegToppIntervals + 1 or an interval cannot be passed.
+double LegToppDuration(const std::vector<double>& path_speed);
+// Its fraction at time tau from its start, clamped to [0, 1].
+double LegToppFraction(const std::vector<double>& path_speed, double tau);
+// A leg segment's duration as the plan plays it: LegToppDuration of its path
+// speeds, or else its law (LegDuration; RetreatDuration with `retreat`) at
+// its speed_scale (SegmentMotion).
+double LegSegmentDuration(const Segment& segment, double length_m, bool retreat,
+                          const ArmMotion& motion, const PlanFigures& f);
+// What is wrong with a leg's path speeds (task 268), "" if nothing or it has
+// none: the arm has leg_time_optimal (`field`), its speed_scale is 1, and its
+// working point (length_m times the fraction) keeps the leg's speed and
+// acceleration caps (the plan's figures) within 1e-3 of them at every knot.
+std::string LegToppFault(const Segment& segment, double length_m, bool retreat, bool field,
+                         const PlanFigures& f);
 // A move segment's duration without the settle: MoveDuration at its speed_scale,
 // or its time-optimal timing's (Segment::path_speed; SegmentTrajectory, layout/layout_player.h).
 double SegmentMoveDuration(const Segment& segment, const ArmMotion& motion, const PlanFigures& f);

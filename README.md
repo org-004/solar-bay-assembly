@@ -20,20 +20,20 @@ Two programs work here:
 
 ### The rover cell: two 20 ft platforms and a rover in the lane
 
-Seconds a module over the owner's mix: three bays back to back of 8 modules and three of 9, all the seconds over all 51 modules, (cycle time at 8 + cycle time at 9) / 17. One layout builds both: `rover_cell_v15` and its 8-module twin `rover_cell_v15_m8`.
+Seconds a module over the owner's mix: three bays back to back of 8 modules and three of 9, all the seconds over all 51 modules, (cycle time at 8 + cycle time at 9) / 17. One layout builds both: `rover_cell_v15_legs` and its 8-module twin `rover_cell_v15_legs_m8`.
 
 | Version | Seconds a module, mix | Bay of 8 modules | Bay of 9 modules | Worse type | Lower bound, mix |
 |---|---|---|---|---|---|
-| v43 | **42.74 s** (planned) | 43.39 s | 42.16 s | 8 modules, 43.39 s | 19.64 s |
+| v44 | **42.08 s** (planned) | 42.74 s | 41.51 s | 8 modules, 42.74 s | 19.25 s |
 
-![v43  2026-12-07  v42 with a module's set after its rails' sets; cycle 379.47 s per bay (planned), 6 arms](docs/evolution/v43.gif)
+![v44  2026-12-07  v43 with its legs timed by TOPP; cycle 373.55 s per bay (planned), 6 arms](docs/evolution/v44.gif)
 
-The recording shows a bay of 9 modules (`rover_cell_v15`).
+The recording shows a bay of 9 modules (`rover_cell_v15_legs`).
 
 | Version | Cycle time | One bay | Failures per bay | Physics share | Arms | Part count | Placement error | Mass in transit | Gates |
 |---|---|---|---|---|---|---|---|---|---|
-| v43, 9 modules | 379.47 s per bay (planned) | 387.15 s | 0.384 | 0.791 | 6 | 33 | none | 6693.0 kg | all 5 pass |
-| v43, 8 modules | 347.14 s per bay (planned) | 355.08 s | 0.343 | 0.834 | 6 | 33 | none | 6693.0 kg | all 5 pass |
+| v44, 9 modules | 373.55 s per bay (planned) | 381.15 s | 0.384 | 0.786 | 6 | 33 | none | 6693.0 kg | all 5 pass |
+| v44, 8 modules | 341.89 s per bay (planned) | 349.74 s | 0.343 | 0.829 | 6 | 33 | none | 6693.0 kg | all 5 pass |
 
 [The rover cell: two 20 ft platforms and a rover in the lane: progress and versions](rover_cell/progress.md)
 

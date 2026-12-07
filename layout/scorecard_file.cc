@@ -64,6 +64,14 @@ OJson TorqueJson(const ArmTorque& t) {
   e["bay"] = t.bay;
   e["segment"] = t.segment;
   e["segments"] = t.segments;
+  if (t.leg_segments > 0) {  // Time-optimal legs (task 268); absent otherwise.
+    e["leg_ratio"] = t.leg_ratio;
+    e["leg_limit"] = t.leg_limit;
+    e["leg_axis"] = t.leg_axis;
+    e["leg_step"] = t.leg_step;
+    e["leg_bay"] = t.leg_bay;
+    e["leg_segments"] = t.leg_segments;
+  }
   return e;
 }
 
@@ -83,6 +91,15 @@ ArmTorque TorqueOf(const nlohmann::json& e) {
   t.bay = e.at("bay").get<int>();
   t.segment = e.at("segment").get<std::string>();
   t.segments = e.at("segments").get<int>();
+  if (e.contains("leg_segments")) {
+    t.leg_ratio = e.at("leg_ratio").get<double>();
+    t.leg_exact = t.leg_ratio;
+    t.leg_limit = e.at("leg_limit").get<double>();
+    t.leg_axis = e.at("leg_axis").get<std::string>();
+    t.leg_step = e.at("leg_step").get<int>();
+    t.leg_bay = e.at("leg_bay").get<int>();
+    t.leg_segments = e.at("leg_segments").get<int>();
+  }
   return t;
 }
 

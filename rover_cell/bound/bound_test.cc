@@ -71,6 +71,47 @@ void TestLegLaw() {
   Near(bound::LegS(0.0, 0.5, 3.0), 0.0, "a leg of zero length");
 }
 
+void TestLegTopp() {
+  // Task 273: a leg timed by TOPP within the law's caps (leg_time_optimal, task 268) is floored
+  // bang-bang. Speed cap reached: sqrt(0.2 x 3) = 0.775 > 0.5, 0.2 / 0.5 + 0.5 / 3; the law
+  // gives sqrt(0.4) = 0.632. Not reached: sqrt(0.05 x 3) = 0.387 <= 0.5, 2 sqrt(0.05 / 3);
+  // the law sqrt(0.1) = 0.316.
+  Near(bound::LegToppS(0.2, 0.5, 3.0), 0.4 + 0.5 / 3.0, "TOPP leg, speed cap reached");
+  Near(bound::LegToppS(0.05, 0.5, 3.0), 2.0 * std::sqrt(0.05 / 3.0), "TOPP leg, cap not reached");
+  Near(bound::LegToppS(0.0, 0.5, 3.0), 0.0, "TOPP leg of zero length");
+  for (int i = 1; i <= 400; ++i) {
+    const double l = 0.005 * i;
+    Check(bound::LegToppS(l, 0.5, 3.0) < bound::LegS(l, 0.5, 3.0), "TOPP leg below the law");
+  }
+  // In a bound: the small bay's rail_set with a 0.2 m approach (caps 0.25 m/s, 1 m/s^2: the
+  // speed cap reached, 0.8 + 0.25 = 1.05 s, the law 1.2) and a 0.05 m retreat (caps 0.5, 3:
+  // not reached, 0.258 s, the law 0.316), two rails a bay, the settle 0.
+  std::string text = Small(1);
+  text.insert(text.find("}}, \"kinds\""),
+              ", \"leg_time_optimal\": {\"value\": 0.86, \"basis\": \"test\"}");
+  bound::Params on = bound::ParseParams(text);
+  Check(on.leg_time_optimal.at("all"), "leg_time_optimal read from stations.all");
+  bound::Params off = bound::ParseParams(Small(1));
+  Check(off.leg_time_optimal.empty(), "no leg_time_optimal without the field");
+  for (bound::Params* p : {&on, &off}) {
+    p->kinds["rail_set"].approach_m = 0.2;
+    p->kinds["rail_set"].retreat_m = 0.05;
+  }
+  Near(bound::Compute(on).work_s.at("rail_set"), 2.0 * (3.0 + 1.05 + 2.0 * std::sqrt(0.05 / 3.0)),
+       "rail_set, legs timed by TOPP");
+  Near(bound::Compute(off).work_s.at("rail_set"), 2.0 * (3.0 + 1.2 + std::sqrt(0.1)),
+       "rail_set, legs by the law");
+  // v44 (rover_cell_v15_legs, leg_time_optimal on every arm) and its twin: 171.657 and 162.277
+  // by the law, 168.067 and 159.163 floored bang-bang; v43 (rover_cell_v15) unchanged.
+  const auto b = [](const char* n) {
+    return bound::Compute(bound::ReadParams(std::string("rover_cell/bound/") + n + ".json")).bound_s;
+  };
+  Near(b("rover_cell_v15_legs"), 168.067, "v44: the bound");
+  Near(b("rover_cell_v15_legs_m8"), 159.163, "v44_m8: the bound");
+  Near(b("rover_cell_v15"), 171.657, "v43: the bound");
+  Near(b("rover_cell_v15_m8"), 162.277, "v43_m8: the bound");
+}
+
 void TestSmallByHand() {
   // One station. Work a bay: rail_take 2 x 2 (one visit, the magazine holds
   // both), rail_set 2 x 3, strap_bolt 2 x 6, module_take 2, module_set 3,
@@ -458,6 +499,7 @@ void TestRefusals() {
 
 int main() {
   TestLegLaw();
+  TestLegTopp();
   TestSmallByHand();
   TestStagedByHand();
   TestChainByHand();

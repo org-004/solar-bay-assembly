@@ -114,6 +114,9 @@ That makes it a change to the plan format and to five readers, plus a re-measure
 is not an opt-in field. Run 257's ceiling for it is ≤ 7.84 s at 9 and ≤ 7.21 s at 8,
 ≤ 0.89 s a module.
 
+Task 268 built it as the arm field `leg_time_optimal`, with the legs' limits measured again; registered
+as v44 (`docs/rover-cell-v43-legs/`).
+
 ## Files
 
 | file | what |

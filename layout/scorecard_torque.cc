@@ -39,10 +39,18 @@ double TorqueLimitOf(const std::string& key) {
   return 1.0;
 }
 
+double LegToppLimitOf(const std::string& key) {
+  if (key == "kr210_r2700_2") return kLegToppLimitKr210;
+  if (key == "kr20_r1810_2") return kLegToppLimitKr20;
+  if (key == "kr10_r1100_2") return kLegToppLimitKr10;
+  return 0.0;
+}
+
 std::optional<std::vector<StepTorque>> ComputeStepTorque(const Layout& layout, const Plan& plan,
                                                          const ModelPaths& paths,
                                                          std::string* error,
-                                                         bool smooth_legs) {
+                                                         bool smooth_legs,
+                                                         std::vector<SegmentTorque>* segments) {
   std::map<int, int> bay_of;
   for (const StepTime& s : plan.steps) bay_of[s.number] = s.bay;
   std::unique_ptr<LayoutScene> scene;
@@ -89,6 +97,11 @@ std::optional<std::vector<StepTorque>> ComputeStepTorque(const Layout& layout, c
         StepTorque& st = out[it->second];
         for (int j = 0; j < 7; ++j) st.ratio[j] = std::max(st.ratio[j], d.ratio[j]);
         ++st.segments;
+        if (segments != nullptr) {
+          segments->push_back({arm.name, s.kind, s.step, st.bay, s.t0,
+                               (s.kind == "approach" || s.kind == "retreat") && !s.path_speed.empty(),
+                               d.ratio});
+        }
       }
     }
   }
@@ -144,6 +157,17 @@ std::optional<std::vector<ArmTorque>> ComputeArmTorque(const Layout& layout, con
                    s.kind + ": " + why;
           return std::nullopt;
         }
+        if ((s.kind == "approach" || s.kind == "retreat") && !s.path_speed.empty()) {
+          ++t.leg_segments;  // A time-optimal leg (task 268): against its own limit.
+          t.leg_limit = LegToppLimitOf(arm.model);
+          if (t.leg_segments > 1 && d.Worst() <= t.leg_exact) continue;
+          t.leg_exact = d.Worst();
+          t.leg_axis = AxisName(d.WorstAxis());
+          t.leg_step = s.step;
+          const auto it = bay_of.find(s.step);
+          t.leg_bay = it == bay_of.end() ? -1 : it->second;
+          continue;
+        }
         ++t.segments;
         if (d.Worst() <= worst) continue;
         worst = d.Worst();
@@ -156,6 +180,7 @@ std::optional<std::vector<ArmTorque>> ComputeArmTorque(const Layout& layout, con
     }
     t.exact = std::max(worst, 0.0);
     t.ratio = std::round(t.exact * 1e4) / 1e4;
+    t.leg_ratio = std::round(t.leg_exact * 1e4) / 1e4;
     out.push_back(t);
   }
   return out;
@@ -169,12 +194,21 @@ Gate TorqueGate(const std::vector<ArmTorque>& arms) {
   g.holds = "<=";
   // The arm with the least margin to its limit, held unrounded.
   const ArmTorque* worst = nullptr;
-  bool pass = true;
-  std::string not_gated;
+  bool pass = true, legs = false;
+  std::string not_gated, leg_text;
   for (const ArmTorque& a : arms) {
     if (!a.gated) {
       not_gated += (not_gated.empty() ? "" : ", ") + a.arm + " (" + a.model + ")";
       continue;
+    }
+    if (a.leg_segments > 0) {
+      legs = true;
+      const bool holds = std::max(a.leg_exact, a.leg_ratio) <= a.leg_limit;
+      pass = pass && holds;
+      char b[160];
+      std::snprintf(b, sizeof(b), "%s%s %s %.4f %s %.2f (step %d, bay %d, %d legs)", leg_text.empty() ? "" : ", ",
+                    a.arm.c_str(), a.leg_axis.c_str(), a.leg_ratio, holds ? "<=" : ">", a.leg_limit, a.leg_step, a.leg_bay, a.leg_segments);
+      leg_text += b;
     }
     if (a.segments == 0) continue;
     pass = pass && std::max(a.exact, a.ratio) <= a.limit;
@@ -196,6 +230,7 @@ Gate TorqueGate(const std::vector<ArmTorque>& arms) {
                                : "; not gated (no motor torque limits in their models): " +
                                      not_gated;
   g.basis += std::string("; ") + kTorqueLimitBasis;
+  if (legs) g.basis += std::string("; ") + kLegToppLimitBasis + "; time-optimal legs: " + leg_text;
   g.pass = pass;
   return g;
 }
@@ -219,6 +254,12 @@ std::string TorqueText(const std::vector<ArmTorque>& arms) {
     out += std::string(buf) + " " + a.axis + ", step " + std::to_string(a.step) + " (bay " +
            std::to_string(a.bay) + ", " + a.segment + "), over " +
            std::to_string(a.segments) + " segments\n";
+    if (a.leg_segments == 0) continue;
+    std::snprintf(buf, sizeof(buf), "%.4f %s %.2f", a.leg_ratio,
+                  std::max(a.leg_exact, a.leg_ratio) <= a.leg_limit ? "<=" : "> ", a.leg_limit);
+    out += "  " + std::string(width + 2, ' ') + std::string(buf) + " " + a.leg_axis + ", step " +
+           std::to_string(a.leg_step) + " (bay " + std::to_string(a.leg_bay) + "), over " +
+           std::to_string(a.leg_segments) + " time-optimal legs (task 268)\n";
   }
   return out;
 }

@@ -739,8 +739,8 @@ class Verifier {
       } else if (s.kind == "approach") {
         CheckPose(i, s, s.path.front(), approach, "starts");
         CheckPose(i, s, s.path.back(), work, "ends");
-        Timing(i, s, LegDuration(s.path, p != nullptr ? p->approach_length_m : 0.0,
-                                 SegmentMotion(motion, s), f_), "the leg's law");
+        Timing(i, s, LegSegmentDuration(s, p != nullptr ? p->approach_length_m : 0.0, false, motion, f_), "the leg's law");
+        if (const std::string e = LegToppFault(s, p != nullptr ? p->approach_length_m : 0.0, false, scene_.arm(i).use->leg_time_optimal > 0.0, f_); !e.empty()) Fault("arm " + name + ", " + label + ": " + e);
         *at = work;
       } else if (s.kind == "work") {
         CheckPose(i, s, s.path.front(), work, "starts");
@@ -760,8 +760,8 @@ class Verifier {
       } else if (s.kind == "retreat") {
         CheckPose(i, s, s.path.front(), work, "starts");
         CheckPose(i, s, s.path.back(), retreat, "ends");
-        Timing(i, s, RetreatDuration(s.path, p != nullptr ? p->retreat_length_m : 0.0,
-                                     SegmentMotion(motion, s), f_), "the retreat's law");
+        Timing(i, s, LegSegmentDuration(s, p != nullptr ? p->retreat_length_m : 0.0, true, motion, f_), "the retreat's law");
+        if (const std::string e = LegToppFault(s, p != nullptr ? p->retreat_length_m : 0.0, true, scene_.arm(i).use->leg_time_optimal > 0.0, f_); !e.empty()) Fault("arm " + name + ", " + label + ": " + e);
         *at = retreat;
       }
     }

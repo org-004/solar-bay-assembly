@@ -1,0 +1,12 @@
+step 66 bolt_arm back to wait: j1 0.4456/0.3605(prev 0.0524) j2 0.9244/0.8337(prev 0.8023) j3 0.7212/0.6881(prev 0.6827) j4 0.1000/0.0998(prev 0.0229) j5 0.2624/0.2523(prev 0.1539) j6 0.0556/0.0505(prev 0.0001) track 0.4852/0.0806(prev 0.0316)
+step 64 pin_arm_a back to wait: j1 0.1948/0.1735(prev 0.1573) j2 0.8528/0.4348(prev 0.8843) j3 0.2252/0.2227(prev 0.8595) j4 0.1072/0.0992(prev 0.1506) j5 0.1580/0.1528(prev 0.1813) j6 0.0360/0.0330(prev 0.0829) track 0.7164/0.1032(prev 0.0689)
+step 35 pin_arm_b take a pin magazine: j1 0.9644/0.8591(prev 0.0000) j2 0.9424/0.8449(prev 0.0000) j3 0.2912/0.2856(prev 0.0000) j4 0.2776/0.2577(prev 0.0000) j5 0.2552/0.2440(prev 0.0000) j6 0.0652/0.0575(prev 0.0000) track 0.5248/0.1312(prev 0.0000)
+step 36 pin_arm_b locate 2/0: j1 0.9812/0.8585(prev 0.8591) j2 0.9268/0.8891(prev 0.8449) j3 0.5224/0.5114(prev 0.2856) j4 0.3708/0.3377(prev 0.2577) j5 0.2704/0.2555(prev 0.2440) j6 0.2500/0.2283(prev 0.0575) track 0.6016/0.1313(prev 0.1312)
+step 123 pin_arm_b back to wait: j1 0.5852/0.5340(prev 0.0386) j2 0.8688/0.8289(prev 0.8891) j3 0.6492/0.4360(prev 0.7860) j4 0.5192/0.4819(prev 0.0052) j5 0.1816/0.1199(prev 0.2397) j6 0.2048/0.1802(prev 0.4396) track 0.7556/0.1194(prev 0.0680)
+step 68 pin_arm_c back to wait: j1 0.9352/0.8583(prev 0.8584) j2 0.9092/0.8586(prev 0.8865) j3 0.5824/0.5379(prev 0.4961) j4 0.8856/0.8255(prev 0.7585) j5 0.1912/0.1815(prev 0.5086) j6 0.0476/0.0416(prev 0.0683) track 0.8484/0.1809(prev 0.1642)
+KR 10   joints excess +0.0913 step 124 bolt_arm j1: physics 0.7280 ID 0.6367  limit 0.90
+KR 10   track  excess +0.4046 step 66 bolt_arm track: physics 0.4852 ID 0.0806  limit 0.59
+KR 20   joints excess +0.1221 step 36 pin_arm_b j1: physics 0.9812 ID 0.8591  limit 0.87
+KR 20   track  excess +0.8728 step 156 pin_arm_b track: physics 1.1084 ID 0.2356  limit 0.12
+KR 210  joints excess +0.1017 step 5 module_arm j1: physics 0.9708 ID 0.8691  limit 0.89
+KR 210  track  excess +2.6412 step 134 module_arm_a track: physics 3.4800 ID 0.8388  limit -1.65

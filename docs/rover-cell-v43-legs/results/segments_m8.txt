@@ -1,0 +1,12 @@
+KR 10   legs on their law    13 segments (0 clipped): largest excess +0.0719 (bolt_arm step 15 retreat j2: 0.8755 - 0.8036), limit 0.92
+KR 10   moves                12 segments (0 clipped): largest excess +0.0942 (bolt_arm step 124 move j1: 0.7694 - 0.6752), limit 0.90
+KR 10   time-optimal legs     5 segments (0 clipped): largest excess -0.0002 (bolt_arm step 14 approach j6: 0.0001 - 0.0003), limit 1.00
+KR 10   works                 9 segments (0 clipped): largest excess +0.0000 (bolt_arm step 13 work track: 0.0000 - 0.0000), limit 0.99
+KR 20   legs on their law     4 segments (0 clipped): largest excess +0.0477 (pin_arm_a step 156 retreat j2: 0.9340 - 0.8863), limit 0.95
+KR 20   moves                73 segments (0 clipped): largest excess +0.1291 (pin_arm_c step 61 move j1: 0.7426 - 0.6135), limit 0.87
+KR 20   time-optimal legs   118 segments (0 clipped): largest excess +0.1257 (pin_arm_c step 60 retreat j2: 0.8733 - 0.7476), limit 0.87
+KR 20   works                99 segments (0 clipped): largest excess +0.0232 (pin_arm_a step 111 work j3: 0.3526 - 0.3294), limit 0.97
+KR 210  legs on their law    17 segments (0 clipped): largest excess +0.0722 (module_arm step 3 retreat j2: 0.9411 - 0.8689), limit 0.92
+KR 210  moves                40 segments (0 clipped): largest excess +0.1018 (module_arm step 5 move j1: 0.9709 - 0.8691), limit 0.89
+KR 210  time-optimal legs    51 segments (0 clipped): largest excess +0.0549 (module_arm_a step 34 retreat j4: 0.0600 - 0.0050), limit 0.94
+KR 210  works                34 segments (0 clipped): largest excess +0.0755 (module_arm_a step 34 work j4: 0.0792 - 0.0037), limit 0.92

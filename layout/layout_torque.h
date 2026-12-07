@@ -49,6 +49,12 @@
 namespace cell::layout {
 
 inline constexpr double kTorqueSampleS = 0.005;  // s of a move's own time.
+// The physics run's timestep (physics/physics_run.h, PhysicsOptions; a test
+// holds them equal): an arm's move_servo_inertia (layout/layout_parts.h)
+// counts h (kv + damping) qdd on each axis, what MuJoCo's implicitfast
+// integrator asks of a position servo with velocity gain kv besides the
+// inverse dynamics (task 264).
+inline constexpr double kServoTimestep = 0.0005;  // s
 inline constexpr double kTorqueDifference = 1e-3;  // s, as physics_run's kDifference.
 
 // The peak demand over limit of a stretch of motion: six joints, then the
@@ -118,7 +124,11 @@ class ArmDynamics {
     ModelPtr model;
     DataPtr data;
     std::array<int, 7> qpos{}, dof{};
+    // h (kv + damping) of each axis (kServoTimestep), N m s^2 or kg.
+    std::array<double, 7> servo{};
   };
+  // With move_servo_inertia, servo[j] a[j] added to each axis's force.
+  void AddServo(const Model& m, const Config& a, std::array<double, 7>* force) const;
   Model* Get(const std::string& tool, const std::string& held, std::string* error);
 
   const Layout* layout_ = nullptr;
@@ -127,6 +137,7 @@ class ArmDynamics {
   std::array<double, 7> limits_{};
   std::map<std::pair<std::string, std::string>, Model> models_;
   bool smooth_legs_ = false;
+  bool servo_inertia_ = false;  // The arm's move_servo_inertia.
 };
 
 // The largest k from kMinTorqueScaleK to kTorqueScaleSteps for which
@@ -159,10 +170,14 @@ class MoveTorqueTimer {
   // at the scale, whose joint terms grow as the scale falls (run 193 holds
   // a leg to the arm's joint speeds and accelerations), the largest scale
   // at which the leg as the plan plays it asks at most the limit.
+  // An arm with leg_time_optimal (layout/layout_parts.h, task 268) has the
+  // leg also timed time-optimally (layout/layout_topp.h, LegToppTime) and,
+  // where that is quicker than the law at its scale, *scale 1 and its path
+  // speeds in *path_speed (else *path_speed is left empty).
   bool Leg(const std::string& arm, const std::vector<Config>& path, double length_m,
            bool retreat, const std::string& tool, const std::string& held,
            const ArmMotion& motion, const PlanFigures& f, double* scale, double* duration,
-           std::string* error);
+           std::string* error, std::vector<double>* path_speed = nullptr);
 
  private:
   // The arm's dynamics and limit; nullptr (no error) for an arm without one.

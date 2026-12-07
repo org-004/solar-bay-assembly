@@ -7,6 +7,19 @@
 # nothing today and is an error. A check that still found something was left
 # out; it comes back once its findings are fixed. Nothing is silenced in
 # source: no NOLINT.
+#
+# One exception to "every check on every unit" (run 271, standard of the
+# platform program): the per-change runs (tools/check.sh, push CI, tidy.py
+# with FILE.cc) leave out clang-analyzer-* on test units, those the Bazel
+# compiles only for cc_test targets. Why: run 269 measured 62% of
+# clang-tidy's CPU on a 79-unit change in the analyzer, and the 34 test units'
+# analyzer work alone was 49% (800 of 1,648 CPU-s); nothing else cut reached
+# 0.75x. Test code is not what ships, and tidy.py --all (the weekly CI run,
+# check.sh --all, and any change to this file, which reaches every unit)
+# keeps every check on every unit, so an analyzer finding in test code
+# still fails within a week. To undo: set ANALYZER_OFF_ON_TESTS = False in
+# tools/tidy.py, or revert the commit of run 271. tools/tidy.py also keeps a
+# local cache of results (off with --no-cache); its docstring has the rules.
 Checks: >
   -*,
   bugprone-*,
