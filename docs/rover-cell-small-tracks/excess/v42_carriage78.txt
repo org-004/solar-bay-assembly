@@ -1,0 +1,12 @@
+step 66 bolt_arm back to wait: j1 0.4455/0.3605(prev 0.0524) j2 0.9244/0.8337(prev 0.8023) j3 0.7211/0.6881(prev 0.6827) j4 0.1000/0.0998(prev 0.0229) j5 0.2624/0.2523(prev 0.1539) j6 0.0556/0.0505(prev 0.0001) track 0.1356/0.0806(prev 0.0316)
+step 64 pin_arm_a back to wait: j1 0.1949/0.1735(prev 0.1573) j2 0.8530/0.4348(prev 0.8843) j3 0.2250/0.2227(prev 0.8595) j4 0.1074/0.0992(prev 0.1506) j5 0.1578/0.1528(prev 0.1813) j6 0.0359/0.0330(prev 0.0829) track 0.1967/0.1032(prev 0.0689)
+step 35 pin_arm_b take a pin magazine: j1 0.9644/0.8591(prev 0.0000) j2 0.9423/0.8449(prev 0.0000) j3 0.2910/0.2856(prev 0.0000) j4 0.2778/0.2577(prev 0.0000) j5 0.2550/0.2440(prev 0.0000) j6 0.0653/0.0575(prev 0.0000) track 0.1418/0.1312(prev 0.0000)
+step 36 pin_arm_b locate 2/0: j1 0.9810/0.8585(prev 0.8591) j2 0.9267/0.8891(prev 0.8449) j3 0.5224/0.5114(prev 0.2856) j4 0.3709/0.3377(prev 0.2577) j5 0.2704/0.2555(prev 0.2440) j6 0.2502/0.2283(prev 0.0575) track 0.1664/0.1313(prev 0.1312)
+step 123 pin_arm_b back to wait: j1 0.5851/0.5340(prev 0.0386) j2 0.8687/0.8289(prev 0.8891) j3 0.6491/0.4360(prev 0.7860) j4 0.5193/0.4819(prev 0.0052) j5 0.1814/0.1199(prev 0.2397) j6 0.2048/0.1802(prev 0.4396) track 0.2059/0.1194(prev 0.0680)
+step 68 pin_arm_c back to wait: j1 0.9350/0.8583(prev 0.8584) j2 0.9094/0.8586(prev 0.8865) j3 0.5823/0.5379(prev 0.4961) j4 0.8855/0.8255(prev 0.7585) j5 0.1914/0.1815(prev 0.5086) j6 0.0477/0.0416(prev 0.0683) track 0.2178/0.1809(prev 0.1642)
+KR 10   joints excess +0.0913 step 124 bolt_arm j1: physics 0.7280 ID 0.6367  limit 0.90
+KR 10   track  excess +0.0559 step 124 bolt_arm track: physics 0.1113 ID 0.0554  limit 0.94
+KR 20   joints excess +0.1219 step 36 pin_arm_b j1: physics 0.9810 ID 0.8591  limit 0.87
+KR 20   track  excess +0.0935 step 64 pin_arm_a track: physics 0.1967 ID 0.1032  limit 0.90
+KR 210  joints excess +0.1018 step 5 module_arm j1: physics 0.9709 ID 0.8691  limit 0.89
+KR 210  track  excess +0.0787 step 3 module_arm track: physics 0.5800 ID 0.5013  limit 0.92
