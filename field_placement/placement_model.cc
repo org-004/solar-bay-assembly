@@ -135,7 +135,12 @@ Vec3 GroundGravity(const ModelSettings& settings) {
 }
 
 double DriveGradeForce(const ModelSettings& settings) {
-  return -ServoOf(0, settings.bay).inertia * GroundGravity(settings).y;  // what holds it still
+  // The mass that gravity loads: the drive's whole mass but the cradles'
+  // carriages, which the scene compensates (gravcomp; 130 kg, 187 N on 15 %:
+  // counted, it left the entry's braking short and the rover 41 mm past its
+  // stop, 9 modules, draw 47).
+  const double mass = Rover().mass + kMastTopMass + settings.bay.mass + kWheelMass;
+  return -mass * GroundGravity(settings).y;  // what holds it still
 }
 
 double ArrivalGripHeight(const Draw& draw, const ModelSettings& settings) {

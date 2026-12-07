@@ -1,0 +1,1 @@
+# Task 254: the design range's corners, placement_sweep --bay B --pile-top M --grade G --cross C [--tyre-k K] --sweep 50 (seed 1)

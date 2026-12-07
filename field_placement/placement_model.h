@@ -191,7 +191,8 @@ struct ModelSettings {
 // cross); {0, 0, -9.81} on flat ground.
 Vec3 GroundGravity(const ModelSettings& settings);
 // Task 254: the drive's force that holds the rover still on the grade (N,
-// + toward +Y): the whole rover and the bay's weight along the row, reversed. The drive holds it beyond
+// + toward +Y): the rover's and the bay's weight along the row (but the
+// carriages', which the scene compensates), reversed. The drive holds it beyond
 // its kDriveForce (a rover that climbs the design case's 15 % needs about
 // 3.2 kN of it), so a0's force range is centred on it; the scorer counts the
 // drive's force net of it.
