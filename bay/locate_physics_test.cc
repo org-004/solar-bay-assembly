@@ -7,6 +7,9 @@
 // placements the gate accepts, the worst of R6 among them. A second case
 // (task 256) locates holes 0 and 2 the same way and then holes 3 and 1 at
 // once, and with 0.2 s between them either way, beside the sequence.
+// Task 260 sets the module on rails that are not clamped (UnclampedRailsTest
+// at the end of this file says what it models) and locates it in the same
+// sequence.
 //
 // The scene, made as text here:
 //   - the tube and the two rails of one module from bay/bay_model.h's
@@ -81,6 +84,12 @@ constexpr double kModuleZ = kRailTop + bay::kModuleThickness / 2.0;
 constexpr char kRailContact[] = "contype=\"1\" conaffinity=\"6\"";
 constexpr char kModuleContact[] = "contype=\"2\" conaffinity=\"5\"";
 constexpr char kNoseContact[] = "contype=\"4\" conaffinity=\"0\"";
+// Task 260's free rails add: tube 8 against saddle 16, hole 32 against tab
+// 64. The rail's top keeps the rails' bits.
+constexpr char kTubeContact[] = "contype=\"8\" conaffinity=\"16\"";
+constexpr char kSaddleContact[] = "contype=\"16\" conaffinity=\"8\"";
+constexpr char kHoleContact[] = "contype=\"32\" conaffinity=\"64\"";
+constexpr char kTabContact[] = "contype=\"64\" conaffinity=\"32\"";
 
 // Z of the nose body's origin (the land's upper end) at the start, with the
 // tip's top 1 mm under the rail sheet, and fully in, the land 1 mm above the
@@ -153,7 +162,77 @@ std::string NoseMesh() {
   return "<mesh name=\"nose\" vertex=\"" + v + "\"/>\n";
 }
 
-std::string SceneXml() {
+// Task 260: the parts a rail that is not clamped needs, in the rail's frame
+// (origin on the tube's axis): its top with the slots, its saddle and its
+// tab. The saddle is each web's arc of kSaddleRadius as 61 flat pieces 1.5
+// degrees apart, each face tangent to the arc, 2 deep and the web's 2.0
+// along the tube. The tab is a box 12 x 2 x 6 hanging from web a's
+// middle piece.
+std::string FreeRailContacts(const std::string& name, double s) {
+  const double yr = s * bay::kModulePitch / 2.0;
+  std::string out = SlottedPlate(
+      name + "_top", -bay::kRailLength / 2.0, bay::kRailLength / 2.0,
+      -bay::kRailTopWidth / 2.0, bay::kRailTopWidth / 2.0,
+      kRailTop - bay::kRailSheet, kRailTop, {-0.2, 0.2},
+      s * bay::HolePlace(2).y() - yr, bay::kRailSlotAcrossTube / 2.0,
+      bay::kRailSlotAlongTube / 2.0, kRailContact, true);
+  const double web_y = (bay::kRailTopWidth - bay::kRailSheet) / 2.0;
+  const double half_arc = std::asin(0.0445 / bay::kSaddleRadius);
+  const int pieces = 61;
+  const double step = 2.0 * half_arc / (pieces - 1);
+  const double half_t = bay::kSaddleRadius * std::tan(step / 2.0) * 1.05;
+  for (const double wy : {-web_y, web_y}) {
+    for (int i = 0; i < pieces; ++i) {
+      const double a = -half_arc + i * step;  // from +Z towards +X
+      const double rc = bay::kSaddleRadius + 0.001;
+      out += "<geom name=\"" + name + "_saddle_" + (wy < 0 ? "a" : "b") +
+             std::to_string(i) + "\" type=\"box\" " + kSaddleContact +
+             " pos=\"" + Num(rc * std::sin(a)) + " " + Num(wy) + " " +
+             Num(rc * std::cos(a)) + "\" euler=\"0 " + Num(a * 180.0 / kPi) +
+             " 0\" size=\"" + Num(half_t) + " " + Num(bay::kRailSheet / 2.0) +
+             " 0.001\" mass=\"0\" rgba=\"0.9 0.6 0.2 1\"/>\n";
+    }
+  }
+  out += Box(name + "_tab", -bay::kTabWidth / 2.0, bay::kTabWidth / 2.0,
+             bay::kTabOffsetY - bay::kTabThickness / 2.0,
+             bay::kTabOffsetY + bay::kTabThickness / 2.0,
+             bay::kTubeRadius - bay::kTabLength, bay::kTubeRadius,
+             kTabContact, true);
+  return out;
+}
+
+// What the tube offers a rail that is not clamped, in the world: the tube
+// under the rail as a capsule of its radius (the saddle's contact), and the
+// edge of the 14 mm hole as a ring of 48 capsules 3 across, the wall's
+// thickness, centred in the wall; the ring's inside is 7.000 mm from the
+// hole's axis at each capsule's middle and 7.018 at its ends.
+std::string TubeContacts(double yr) {
+  std::string out = "<geom name=\"tube_at_" + Num(yr) +
+                    "\" type=\"capsule\" " + kTubeContact + " size=\"" +
+                    Num(bay::kTubeRadius) + "\" fromto=\"0 " +
+                    Num(yr - 0.06) + " 0 0 " + Num(yr + 0.06) +
+                    " 0\" rgba=\"0.6 0.6 0.6 0.2\"/>\n";
+  const int n = 48;
+  const double rho = bay::kTubeWall / 2.0;
+  const double rv =
+      (bay::kLocatingHoleDiameter / 2.0 + rho) / std::cos(kPi / n);
+  const double hy = yr + bay::kTabOffsetY;
+  const double z = bay::kTubeRadius - rho;
+  for (int i = 0; i < n; ++i) {
+    const double a0 = 2.0 * kPi * i / n, a1 = 2.0 * kPi * (i + 1) / n;
+    out += "<geom type=\"capsule\" " + std::string(kHoleContact) +
+           " size=\"" + Num(rho) + "\" fromto=\"" + Num(rv * std::cos(a0)) +
+           " " + Num(hy + rv * std::sin(a0)) + " " + Num(z) + " " +
+           Num(rv * std::cos(a1)) + " " + Num(hy + rv * std::sin(a1)) + " " +
+           Num(z) + "\" rgba=\"0.3 0.3 0.3 1\"/>\n";
+  }
+  return out;
+}
+
+// The scene. With `free_rails` (task 260) each rail is a free body on the
+// tube, held only by its tab in the tube's hole and its saddle under
+// gravity; the tube stays fixed, as the rover holds it.
+std::string SceneXml(bool free_rails) {
   std::string xml =
       "<mujoco model=\"locate\">\n"
       "<option timestep=\"" + Num(kTimestep) +
@@ -180,8 +259,20 @@ std::string SceneXml() {
   xml += bay::TubeBodyXml();
   const double rail_y0 = bay::kFirstRailY;
   const double rail_y1 = bay::kFirstRailY + bay::kModulePitch;
-  xml += bay::RailBodyXml("rail_a", {0.0, rail_y0, 0.0});
-  xml += bay::RailBodyXml("rail_b", {0.0, rail_y1, 0.0});
+  for (int side = 0; side < 2 && free_rails; ++side) {
+    const std::string name = side == 0 ? "rail_a" : "rail_b";
+    std::string rail = bay::RailBodyXml(
+        name, {0.0, side == 0 ? rail_y0 : rail_y1, 0.0});
+    rail.insert(rail.find('\n') + 1,
+                "<freejoint name=\"" + name + "_free\"/>\n");
+    rail.insert(rail.rfind("</body>"),
+                FreeRailContacts(name, side == 0 ? -1.0 : 1.0));
+    xml += rail;
+  }
+  if (!free_rails) {
+    xml += bay::RailBodyXml("rail_a", {0.0, rail_y0, 0.0});
+    xml += bay::RailBodyXml("rail_b", {0.0, rail_y1, 0.0});
+  }
   std::string module = bay::ModuleBodyXml(
       "module", {0.0, rail_y0 + bay::kModulePitch / 2.0, kModuleZ});
   // The free joint goes after the body's opening line; the contact geoms of
@@ -207,7 +298,9 @@ std::string SceneXml() {
   xml += module;
   xml += "</frame>\n";
   // The rails' tops with their slots, in the world.
-  for (int side = 0; side < 2; ++side) {
+  for (int side = 0; side < 2 && free_rails; ++side)
+    xml += TubeContacts((side == 0 ? -1.0 : 1.0) * bay::kModulePitch / 2.0);
+  for (int side = 0; side < 2 && !free_rails; ++side) {
     const double s = side == 0 ? -1.0 : 1.0;
     const double yr = s * bay::kModulePitch / 2.0;
     xml += SlottedPlate(std::string("rail_top_") + (side == 0 ? "a" : "b"),
@@ -308,6 +401,19 @@ struct LocateRun {
   std::array<double, 4> nose_z{};      // at the end of its own phase
   double max_force = 0.0, max_lift = 0.0, dz = 0.0;
   double yaw_before = 0.0, yaw_after = 0.0;
+  // Free rails only (task 260): each rail's roll round the tube and yaw
+  // after the set and after locating, radians; the largest difference of
+  // the two rails' roll from the end of the set on; the least depth of each
+  // tab below the tube's surface and its largest distance from the hole's
+  // axis over the whole run, and the largest gap between the module's
+  // underside and its rail's top at a hole while locating, metres.
+  std::array<double, 2> roll_set{}, yaw_set{}, roll_end{}, yaw_end{};
+  double max_roll_diff = 0.0, max_gap = 0.0;
+  std::array<double, 2> tab_depth{1.0, 1.0}, tab_shift{};
+  bool TabOut(int r) const {
+    return tab_depth[r] <= 0.0 ||
+           tab_shift[r] > bay::kLocatingHoleDiameter / 2.0;
+  }
 };
 
 struct Pose {
@@ -317,8 +423,10 @@ struct Pose {
 
 class LocatePhysicsTest : public ::testing::Test {
  protected:
+  virtual bool FreeRails() const { return false; }
   void SetUp() override {
-    const std::string xml = SceneXml();
+    free_rails_ = FreeRails();
+    const std::string xml = SceneXml(free_rails_);
     char error[1000] = "";
     mjSpec* spec =
         mj_parseXMLString(xml.c_str(), nullptr, error, sizeof(error));
@@ -330,6 +438,14 @@ class LocatePhysicsTest : public ::testing::Test {
     data_ = cell::MakeData(*model_);
     module_body_ = mj_name2id(model_.get(), mjOBJ_BODY, "module");
     ASSERT_GE(module_body_, 0);
+    module_qpos_ = model_->jnt_qposadr[model_->body_jntadr[module_body_]];
+    for (int r = 0; r < 2; ++r) {
+      rail_body_[r] = mj_name2id(model_.get(), mjOBJ_BODY,
+                                 r == 0 ? "rail_a" : "rail_b");
+      ASSERT_GE(rail_body_[r], 0);
+      if (free_rails_)
+        rail_qpos_[r] = model_->jnt_qposadr[model_->body_jntadr[rail_body_[r]]];
+    }
     for (int h = 0; h < 4; ++h) {
       const std::string n = "nose_" + std::to_string(h);
       nose_body_[h] = mj_name2id(model_.get(), mjOBJ_BODY, n.c_str());
@@ -341,19 +457,78 @@ class LocatePhysicsTest : public ::testing::Test {
     }
   }
 
-  Pose ModulePose() const {
+  Pose BodyPose(int body) const {
     Pose p;
-    for (int i = 0; i < 3; ++i) p.pos[i] = data_->xpos[3 * module_body_ + i];
+    for (int i = 0; i < 3; ++i) p.pos[i] = data_->xpos[3 * body + i];
     for (int r = 0; r < 3; ++r)
       for (int c = 0; c < 3; ++c)
-        p.rot(r, c) = data_->xmat[9 * module_body_ + 3 * r + c];
+        p.rot(r, c) = data_->xmat[9 * body + 3 * r + c];
     return p;
+  }
+  Pose ModulePose() const { return BodyPose(module_body_); }
+
+  // Free rails: the rail under hole h (0 and 1 on rail a), its nominal Y
+  // in the world, and the centre of hole h's rail slot on the rail's top in
+  // the world.
+  static int RailOf(int h) { return h / 2; }
+  static double RailY(int r) {
+    return (r == 0 ? -1.0 : 1.0) * bay::kModulePitch / 2.0;
+  }
+  Eigen::Vector3d RailSlot(int h) const {
+    const Pose rp = BodyPose(rail_body_[RailOf(h)]);
+    const Eigen::Vector2d place = bay::HolePlace(h);
+    return rp.pos + rp.rot * Eigen::Vector3d(place.x(),
+                                             place.y() - RailY(RailOf(h)),
+                                             kRailTop);
+  }
+  // Roll round the tube (about +Y) and yaw (about +Z) of a rail.
+  double RailRoll(int r) const {
+    const Pose p = BodyPose(rail_body_[r]);
+    return std::atan2(p.rot(0, 2), p.rot(2, 2));
+  }
+  double RailYaw(int r) const { return Yaw(BodyPose(rail_body_[r])); }
+  // Updates the run's free-rail figures from the present state.
+  void TrackRails(LocateRun& run) const {
+    run.max_roll_diff =
+        std::max(run.max_roll_diff, std::abs(RailRoll(0) - RailRoll(1)));
+    const Pose mp = ModulePose();
+    for (int h = 0; h < 4; ++h) {
+      const Eigen::Vector2d place = bay::HolePlace(h);
+      const Eigen::Vector3d w =
+          mp.pos + mp.rot * Eigen::Vector3d(place.x(), place.y(),
+                                            -bay::kModuleThickness / 2.0);
+      const Pose rp = BodyPose(rail_body_[RailOf(h)]);
+      run.max_gap = std::max(run.max_gap,
+                             (rp.rot.transpose() * (w - RailSlot(h))).z());
+    }
+    for (int r = 0; r < 2; ++r) {
+      const Pose p = BodyPose(rail_body_[r]);
+      const Eigen::Vector3d bottom =
+          p.pos + p.rot * Eigen::Vector3d(0.0, bay::kTabOffsetY,
+                                          bay::kTubeRadius - bay::kTabLength);
+      const double surface =
+          std::sqrt(bay::kTubeRadius * bay::kTubeRadius -
+                    bottom.x() * bottom.x());
+      run.tab_depth[r] = std::min(run.tab_depth[r], surface - bottom.z());
+      run.tab_shift[r] = std::max(
+          run.tab_shift[r],
+          std::hypot(bottom.x(), bottom.y() - RailY(r) - bay::kTabOffsetY));
+    }
   }
 
   // Hole h's error: the frame slot's centre less the rail slot's, in the
   // rails' plane, metres.
+  // With free rails, the frame slot's centre less the rail slot's in the
+  // rail's frame.
   Eigen::Vector2d HoleErr(const Pose& p, int h) const {
     const Eigen::Vector2d place = bay::HolePlace(h);
+    if (free_rails_) {
+      const Eigen::Vector3d w =
+          p.pos + p.rot * Eigen::Vector3d(place.x(), place.y(),
+                                          -bay::kModuleThickness / 2.0);
+      const Pose rp = BodyPose(rail_body_[RailOf(h)]);
+      return (rp.rot.transpose() * (w - RailSlot(h))).head<2>();
+    }
     const Eigen::Vector3d w =
         p.pos + p.rot * Eigen::Vector3d(place.x(), place.y(), 0.0);
     return w.head<2>() - place;
@@ -370,26 +545,64 @@ class LocatePhysicsTest : public ::testing::Test {
 
   // Settles the module at `start`, aims each float under its opening and
   // raises the noses on `schedule`.
-  LocateRun RunFrom(const Start& start, const Schedule& schedule) {
+  // With free rails, rail a starts turned `rail_a_roll` round the tube; the
+  // rails start on their saddles at rest and the module 0.2 mm above the
+  // highest point of their tops.
+  LocateRun RunFrom(const Start& start, const Schedule& schedule,
+                    double rail_a_roll = 0.0) {
     LocateRun run;
     mj_resetData(model_.get(), data_.get());
-    // Put the noses back under their rail slots before the module settles.
+    // Put the noses back under their rail slots before the module settles;
+    // under free rails 6 mm lower, clear of a rail that is turned.
     for (int h = 0; h < 4; ++h) {
       const Eigen::Vector2d place = bay::HolePlace(h);
       model_->body_pos[3 * nose_body_[h] + 0] = place.x();
       model_->body_pos[3 * nose_body_[h] + 1] = place.y();
+      if (free_rails_)
+        model_->body_pos[3 * nose_body_[h] + 2] = kNoseStartZ - 0.006;
       data_->ctrl[nose_act_[h]] = 0.0;
     }
+    double module_z = kModuleZ + 0.0002;
+    if (free_rails_) {
+      // The saddle's arc is 0.5 mm larger than the tube: a rail at rest on
+      // the tube's top is 0.5 mm below the concentric place.
+      const double drop = bay::kSaddleRadius - bay::kTubeRadius;
+      for (int r = 0; r < 2; ++r) {
+        const double t = r == 0 ? rail_a_roll : 0.0;
+        double* q = data_->qpos + rail_qpos_[r];
+        q[0] = -drop * std::sin(t);
+        q[1] = RailY(r);
+        q[2] = -drop * std::cos(t);
+        q[3] = std::cos(t / 2.0);
+        q[4] = 0.0;
+        q[5] = std::sin(t / 2.0);
+        q[6] = 0.0;
+      }
+      module_z += -drop + kRailTop * (std::cos(rail_a_roll) - 1.0) +
+                  bay::kRailLength / 2.0 * std::abs(std::sin(rail_a_roll));
+    }
     const double yaw = start.yaw_deg * kPi / 180.0;
-    data_->qpos[0] = start.dx;
-    data_->qpos[1] = start.dy;
-    data_->qpos[2] = kModuleZ + 0.0002;
-    data_->qpos[3] = std::cos(yaw / 2.0);
-    data_->qpos[4] = 0.0;
-    data_->qpos[5] = 0.0;
-    data_->qpos[6] = std::sin(yaw / 2.0);
+    double* m = data_->qpos + module_qpos_;
+    m[0] = start.dx;
+    m[1] = start.dy;
+    m[2] = module_z;
+    m[3] = std::cos(yaw / 2.0);
+    m[4] = 0.0;
+    m[5] = 0.0;
+    m[6] = std::sin(yaw / 2.0);
     const int settle_steps = static_cast<int>(0.3 / kTimestep);
-    for (int i = 0; i < settle_steps; ++i) mj_step(model_.get(), data_.get());
+    for (int i = 0; i < settle_steps; ++i) {
+      mj_step(model_.get(), data_.get());
+      if (free_rails_) TrackRails(run);
+    }
+    if (free_rails_) {
+      for (int r = 0; r < 2; ++r) {
+        run.roll_set[r] = RailRoll(r);
+        run.yaw_set[r] = RailYaw(r);
+      }
+      run.max_roll_diff = std::abs(run.roll_set[0] - run.roll_set[1]);
+      run.max_gap = 0.0;
+    }
 
     const Pose before = ModulePose();
     for (int h = 0; h < 4; ++h) run.err_before[h] = HoleErr(before, h);
@@ -409,6 +622,19 @@ class LocatePhysicsTest : public ::testing::Test {
                                   e.y() + bay::kModuleSlotAlongTube / 2.0);
       EXPECT_GT(ax1 - ax0, bay::TipNeeds()) << "hole " << h;
       EXPECT_GT(ay1 - ay0, bay::TipNeeds()) << "hole " << h;
+      if (free_rails_) {
+        // The opening's centre, from the rail's frame to the world; the
+        // nose 1 mm under the rail's sheet there, as on fixed rails.
+        const Eigen::Vector3d c = RailSlot(h);
+        const Pose rp = BodyPose(rail_body_[RailOf(h)]);
+        const Eigen::Vector3d o =
+            c + rp.rot * Eigen::Vector3d((ax0 + ax1) / 2.0, (ay0 + ay1) / 2.0,
+                                         0.0);
+        model_->body_pos[3 * nose_body_[h] + 0] = o.x();
+        model_->body_pos[3 * nose_body_[h] + 1] = o.y();
+        model_->body_pos[3 * nose_body_[h] + 2] = kNoseStartZ + c.z() - kRailTop;
+        continue;
+      }
       model_->body_pos[3 * nose_body_[h] + 0] = place.x() + (ax0 + ax1) / 2.0;
       model_->body_pos[3 * nose_body_[h] + 1] = place.y() + (ay0 + ay1) / 2.0;
     }
@@ -426,6 +652,7 @@ class LocatePhysicsTest : public ::testing::Test {
                   : kRise * std::min(1.0, static_cast<double>(i) / kRiseSteps);
       }
       mj_step(model_.get(), data_.get());
+      if (free_rails_) TrackRails(run);
       for (int k = 0; k < 4; ++k)
         run.peak_force[k] = std::max(
             run.peak_force[k], std::abs(data_->actuator_force[nose_act_[k]]));
@@ -443,6 +670,12 @@ class LocatePhysicsTest : public ::testing::Test {
     run.dz = after.pos.z() - before.pos.z();
     run.yaw_before = Yaw(before);
     run.yaw_after = Yaw(after);
+    if (free_rails_) {
+      for (int r = 0; r < 2; ++r) {
+        run.roll_end[r] = RailRoll(r);
+        run.yaw_end[r] = RailYaw(r);
+      }
+    }
     return run;
   }
 
@@ -462,7 +695,10 @@ class LocatePhysicsTest : public ::testing::Test {
 
   cell::ModelPtr model_;
   cell::DataPtr data_;
+  bool free_rails_ = false;
   int module_body_ = -1;
+  int module_qpos_ = 0;
+  std::array<int, 2> rail_body_{}, rail_qpos_{};
   std::array<int, 4> nose_body_{};
   std::array<int, 4> nose_act_{};
   std::array<int, 4> nose_z_qpos_{};
@@ -528,6 +764,101 @@ TEST_F(LocatePhysicsTest, NosesAtHoles3And1TogetherBringEveryHoleIntoPlay) {
           v.name, run.yaw_before * 180.0 / kPi, run.yaw_after * 180.0 / kPi,
           1e3 * run.dz, 1e3 * run.max_lift);
       ExpectLocated(run);
+    }
+  }
+}
+
+// Task 260: the module set on rails that are not clamped, then located in
+// sequence as above. Each rail is a free body on the fixed tube, held only by
+// its tab in the 14 mm hole and its saddle under gravity, both as contacts
+// with the test's settings (FreeRailContacts, TubeContacts): contacts, not
+// joints with limits, because the rail's hold round the tube is friction on
+// its saddle, which grows with the load on it, and the tab's stop and the
+// saddle's yaw then come from bay/sources.md's geometry itself. The rail's
+// top carries the rails' contacts as before, now on the rail. The strap is
+// drawn closed and carries nothing: its bolt is not in. The rail starts as a
+// rail setter leaves it, nominal and at rest on the tube's top (0.5 mm below
+// the concentric place, the saddle's play on the radius); the module is let
+// go 0.2 mm above it, as on fixed rails. The noses are aimed and started
+// from the rails' settled pose, 1 mm under each rail's sheet as before. Printed for each placement: each rail's roll and yaw after
+// the set and after locating, the largest difference of the two rails' roll
+// (the reference's 1 degree), each hole's final offset against the pin's
+// play, each nose's peak force and whether a tab left its hole.
+class UnclampedRailsTest : public LocatePhysicsTest {
+ protected:
+  bool FreeRails() const override { return true; }
+
+  static double Deg(double rad) { return rad * 180.0 / kPi; }
+  static void Print(const char* name, const LocateRun& run) {
+    std::printf("%s\n", name);
+    for (int r = 0; r < 2; ++r)
+      std::printf(
+          "  rail %c  roll %+.4f -> %+.4f deg  yaw %+.4f -> %+.4f deg  tab "
+          "depth least %.3f mm, off the hole's axis at most %.3f mm  %s\n",
+          r == 0 ? 'a' : 'b', Deg(run.roll_set[r]), Deg(run.roll_end[r]),
+          Deg(run.yaw_set[r]), Deg(run.yaw_end[r]), 1e3 * run.tab_depth[r],
+          1e3 * run.tab_shift[r], run.TabOut(r) ? "TAB OUT" : "tab in");
+    std::printf(
+        "  rails' roll difference: after set %.4f, after locating %.4f, "
+        "largest from the set on %.4f deg (reference: 1)\n",
+        Deg(std::abs(run.roll_set[0] - run.roll_set[1])),
+        Deg(std::abs(run.roll_end[0] - run.roll_end[1])),
+        Deg(run.max_roll_diff));
+    for (int h = 0; h < 4; ++h) {
+      const Eigen::Vector2d e = run.err_after[h];
+      std::printf(
+          "  hole %d  after across %7.3f along %7.3f mm (play 2.200 / "
+          "3.650)  %-7s  nose peak %6.1f N\n",
+          h, 1e3 * e.x(), 1e3 * e.y(),
+          bay::InsidePinPlay(e.x(), e.y()) ? "inside" : "OUTSIDE",
+          run.peak_force[h]);
+    }
+    std::printf(
+        "  module yaw %.4f -> %.4f deg, centre dz %.4f mm, largest gap "
+        "between the module and a rail's top at a hole while locating %.4f "
+        "mm\n",
+        Deg(run.yaw_before), Deg(run.yaw_after), 1e3 * run.dz,
+        1e3 * run.max_gap);
+  }
+  // What "works" means (bay/sources.md, "Holding the tube"): the rails
+  // within 1 degree of each other throughout, each within its play round
+  // the tube, every nose in, every hole within the pin's play, no tab out.
+  static void ExpectWorks(const LocateRun& run) {
+    EXPECT_LT(run.max_roll_diff, kPi / 180.0);
+    for (int r = 0; r < 2; ++r) {
+      EXPECT_FALSE(run.TabOut(r)) << "rail " << r;
+      EXPECT_LT(std::abs(run.yaw_end[r]), bay::kRailPlayYaw) << "rail " << r;
+    }
+    for (int h = 0; h < 4; ++h) {
+      EXPECT_GT(run.nose_z[h], kRise - 0.0005) << "nose " << h;
+      const Eigen::Vector2d e = run.err_after[h];
+      EXPECT_TRUE(bay::InsidePinPlay(e.x(), e.y()))
+          << "hole " << h << " at " << 1e3 * e.x() << ", " << 1e3 * e.y();
+    }
+  }
+};
+
+TEST_F(UnclampedRailsTest, ModuleSetOnUnclampedRailsIsLocated) {
+  for (const Start& start : Starts()) {
+    SCOPED_TRACE(start.name);
+    const LocateRun run = RunFrom(start, Sequential());
+    Print(start.name, run);
+    ExpectWorks(run);
+  }
+}
+
+// R4: rail a starts turned round the tube to the end of its play, +0.86 and
+// then -0.86 degrees, as a rail setter could leave it.
+TEST_F(UnclampedRailsTest, RailAtTheEndOfItsPlay) {
+  for (const double sign : {1.0, -1.0}) {
+    for (const Start& start : Starts()) {
+      const std::string name = std::string(start.name) + ", rail a at " +
+                               (sign > 0 ? "+" : "-") + "0.86 deg";
+      SCOPED_TRACE(name);
+      const LocateRun run =
+          RunFrom(start, Sequential(), sign * bay::kRailPlayRound);
+      Print(name.c_str(), run);
+      ExpectWorks(run);
     }
   }
 }
