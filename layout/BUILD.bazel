@@ -895,6 +895,26 @@ cc_test(
     ],
 )
 
+# Task 264's opt-in fields: move_servo_inertia (ArmDynamics counts the physics
+# servo's h (kv + damping) qdd) and a track's overtravel_m (a physics model's
+# stops beyond the stroke); absent, nothing changes.
+cc_test(
+    name = "servo_inertia_test",
+    size = "small",
+    srcs = ["servo_inertia_test.cc"],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES,
+    env = LAYOUT_ENV,
+    deps = [
+        ":layout",
+        ":layout_model",
+        ":layout_player",
+        "//physics:physics_run",
+        "@googletest//:gtest_main",
+        "@mujoco",
+        "@nlohmann_json//:json",
+    ],
+)
+
 # The motor torque gate of the scorecard (layout/scorecard_torque.h, task 199):
 # the chosen version's two plans pass and their cards hold the figure,
 # rover_cell_v4 fails, and a plan made to fail (module_arm_a's moves at speed

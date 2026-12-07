@@ -49,6 +49,12 @@
 namespace cell::layout {
 
 inline constexpr double kTorqueSampleS = 0.005;  // s of a move's own time.
+// The physics run's timestep (physics/physics_run.h, PhysicsOptions; a test
+// holds them equal): an arm's move_servo_inertia (layout/layout_parts.h)
+// counts h (kv + damping) qdd on each axis, what MuJoCo's implicitfast
+// integrator asks of a position servo with velocity gain kv besides the
+// inverse dynamics (task 264).
+inline constexpr double kServoTimestep = 0.0005;  // s
 inline constexpr double kTorqueDifference = 1e-3;  // s, as physics_run's kDifference.
 
 // The peak demand over limit of a stretch of motion: six joints, then the
@@ -118,7 +124,11 @@ class ArmDynamics {
     ModelPtr model;
     DataPtr data;
     std::array<int, 7> qpos{}, dof{};
+    // h (kv + damping) of each axis (kServoTimestep), N m s^2 or kg.
+    std::array<double, 7> servo{};
   };
+  // With move_servo_inertia, servo[j] a[j] added to each axis's force.
+  void AddServo(const Model& m, const Config& a, std::array<double, 7>* force) const;
   Model* Get(const std::string& tool, const std::string& held, std::string* error);
 
   const Layout* layout_ = nullptr;
@@ -127,6 +137,7 @@ class ArmDynamics {
   std::array<double, 7> limits_{};
   std::map<std::pair<std::string, std::string>, Model> models_;
   bool smooth_legs_ = false;
+  bool servo_inertia_ = false;  // The arm's move_servo_inertia.
 };
 
 // The largest k from kMinTorqueScaleK to kTorqueScaleSteps for which

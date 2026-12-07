@@ -116,6 +116,7 @@ std::unique_ptr<ArmDynamics> ArmDynamics::Create(const Layout& layout, const Mod
     if (error != nullptr) *error = "arm " + arm + " has no track";
     return nullptr;
   }
+  d->servo_inertia_ = use->move_servo_inertia;
   // The limits from the model with the arm's first tool.
   Model* m = d->Get(use->first_tool, "", error);
   if (m == nullptr) return nullptr;
@@ -176,6 +177,20 @@ ArmDynamics::Model* ArmDynamics::Get(const std::string& tool, const std::string&
     if (error != nullptr) *error = "the physics model has no arm " + arm_ + " on a track";
     return nullptr;
   }
+  // What implicitfast takes implicitly of each axis at the run's timestep:
+  // its position servo's velocity gain (bias -kv qdot, times gear squared in
+  // joint space) and its damping (task 264).
+  const mjModel& mm = *m.model;
+  for (int j = 0; j < 7; ++j) {
+    double kv = 0.0;
+    for (int a = 0; a < mm.nu; ++a) {
+      if (mm.actuator_trntype[a] != mjTRN_JOINT) continue;
+      if (mm.jnt_dofadr[mm.actuator_trnid[2 * a]] != m.dof[j]) continue;
+      const double gear = mm.actuator_gear[6 * a];
+      kv += -mm.actuator_biasprm[mjNBIAS * a + 2] * gear * gear;
+    }
+    m.servo[j] = kServoTimestep * (kv + mm.dof_damping[m.dof[j]]);
+  }
   if (magazine) {
     int site = -1;
     for (const ArmHandle& a : h.arms) {
@@ -208,6 +223,7 @@ bool ArmDynamics::Inverse(const std::string& tool, const std::string& held, cons
   }
   mj_inverse(model, d);
   for (int j = 0; j < 7; ++j) (*force)[j] = d->qfrc_inverse[m->dof[j]];
+  AddServo(*m, a, force);
   return true;
 }
 
@@ -226,10 +242,16 @@ bool ArmDynamics::Ratio(const std::string& tool, const std::string& held, const 
     d->qacc[m->dof[j]] = a[j];
   }
   mj_inverse(model, d);
-  for (int j = 0; j < 7; ++j) {
-    (*ratio)[j] = std::abs(d->qfrc_inverse[m->dof[j]]) / limits_[j];
-  }
+  std::array<double, 7> force{};
+  for (int j = 0; j < 7; ++j) force[j] = d->qfrc_inverse[m->dof[j]];
+  AddServo(*m, a, &force);
+  for (int j = 0; j < 7; ++j) (*ratio)[j] = std::abs(force[j]) / limits_[j];
   return true;
+}
+
+void ArmDynamics::AddServo(const Model& m, const Config& a, std::array<double, 7>* force) const {
+  if (!servo_inertia_) return;
+  for (int j = 0; j < 7; ++j) (*force)[j] += m.servo[j] * a[j];
 }
 
 bool ArmDynamics::AlongMove(const Trajectory& trajectory, const std::string& tool, const std::string& held,

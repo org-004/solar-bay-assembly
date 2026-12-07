@@ -75,6 +75,12 @@
 namespace cell::layout {
 namespace {
 
+// A track's stops beyond its stroke, in a physics model only (task 264,
+// layout/layout_parts.h): the checker and the planner keep the stroke.
+double Overtravel(const Track& t, const LayoutState& state) {
+  return state.physics_arm.empty() ? 0.0 : t.overtravel_m;
+}
+
 constexpr double kPi = 3.14159265358979323846;
 
 // The pallet's deck reaches this far beyond the modules' footprint on every
@@ -711,7 +717,8 @@ std::string BuildLayoutXml(const Layout& layout, const LayoutState& state,
               .normalized();
       t += "      <joint name=\"" + arm.name + "_track\" type=\"slide\" axis=\"" +
            V3(Eigen::Vector3d(rotation.transpose() * d)) + "\" range=\"" +
-           Num(track.lo) + " " + Num(track.hi) + "\"/>\n";
+           Num(track.lo - Overtravel(track, state)) + " " +
+           Num(track.hi + Overtravel(track, state)) + "\"/>\n";
       t += "      <geom name=\"" + arm.name + "_carriage\" class=\"layout_carriage\" pos=\"" +
            V3(track.carriage.pos) + "\" size=\"" + Half(track.carriage.size) +
            "\" mass=\"" + Num(CarriageKg(track)) + "\"/>\n";
