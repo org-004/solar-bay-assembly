@@ -130,6 +130,8 @@ arms at 9 gives 6.0 s of bay.
 - The lower bound (`rover_cell/bound/`, `s_per_module_bound` 19.64) still floors a leg by the law,
   max(1.5 L/v, √(6 L/a)). A TOPP leg within the same caps can take 2√(L/a), 18 % less, so v44's bound
   files are no longer strictly a floor. Nothing in the plan comes near the bound.
+  Task 273 made it one again: such arms' legs are floored bang-bang (2√(L/a), or L/v + v/a at
+  the speed cap); v44's bound 168.07 s at 9, 159.16 at 8, mix 19.25 (`rover_cell/bound/bound.md`).
 - A ramp between 0 and 0.1 s was not screened.
 
 ## Files

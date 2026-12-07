@@ -38,6 +38,9 @@ int Usage() {
 
 void PrintFull(const bound::Params& p, const bound::Result& r) {
   std::printf("# lower bound on cycle_s: %s, %d bays\n", p.name.c_str(), p.bays);
+  std::string topp;
+  for (const auto& [group, on] : p.leg_time_optimal) topp += on ? " " + group : "";
+  if (!topp.empty()) std::printf("legs floored bang-bang (leg_time_optimal):%s\n", topp.c_str());
   std::printf("work floor a bay, per kind (s):");
   for (const std::string& k : bound::KindNames()) std::printf(" %s %.3f", k.c_str(), r.work_s.at(k));
   std::printf("\nexchange share (first_in %.3f + last_out %.3f + %d x between %.3f) / %d = %.3f s\n",
