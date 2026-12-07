@@ -31,11 +31,18 @@
 // R6 with the hole's tolerance; module 1 from each of 260's five placements
 // and from the mirror of the worst, -3.5 across, -0.15 degrees, the one that
 // drives the shared rail the other way round the tube from module 0's.
+//
+// Task 263 holds the tube turned round its axis (the holder's angle, as
+// gravity turned the other way in the tube's frame; rails on at the tube's
+// angle, noses rising along the holes' axis) and adds a blind setter, which
+// sets each module level in the world over the axis whatever the rails'
+// roll; RunTurned prints one row a run.
 
 #include <algorithm>
 #include <array>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <string>
 #include <utility>
 #include <vector>
@@ -173,6 +180,7 @@ struct TwoRun {
   std::array<double, 4> m0_peak_late{};  // from module 1's set on
   std::array<double, kRails> tab_depth{1.0, 1.0, 1.0}, tab_shift{};
   std::array<double, kRails> peak_roll{};  // largest |roll| at any step
+  bool aim_short = false;  // a hole left the tip less than it needs (263)
   bool TabOut(int r) const {
     return tab_depth[r] <= 0.0 ||
            tab_shift[r] > bay::kLocatingHoleDiameter / 2.0;
@@ -196,6 +204,7 @@ class SharedRailTest : public ::testing::Test {
     if (!model_) std::printf("%s\n", mjs_getError(spec));
     mj_deleteSpec(spec);
     ASSERT_TRUE(model_);
+    gravity_ = model_->opt.gravity[2];
     data_ = cell::MakeData(*model_);
     saved_ = cell::MakeData(*model_);
     for (int r = 0; r < kRails; ++r) {
@@ -266,7 +275,8 @@ class SharedRailTest : public ::testing::Test {
   // Lets module m go from `start`: level along the tube, turned round it by
   // its rails' mean roll, 0.2 mm above the highest corner of their tops.
   void SetModule(int m, const Start& start) {
-    const double t = (RailRoll(m) + RailRoll(m + 1)) / 2.0;
+    const double t = blind_ ? -tube_turn_
+                            : (RailRoll(m) + RailRoll(m + 1)) / 2.0;
     const Eigen::Matrix3d turn =
         Eigen::AngleAxisd(t, Eigen::Vector3d::UnitY()).toRotationMatrix();
     const Eigen::Vector3d n = turn.col(2);
@@ -365,8 +375,13 @@ class SharedRailTest : public ::testing::Test {
                                   e.y() - bay::kModuleSlotAlongTube / 2.0);
       const double ay1 = std::min(bay::kRailSlotAlongTube / 2.0,
                                   e.y() + bay::kModuleSlotAlongTube / 2.0);
-      EXPECT_GT(ax1 - ax0, bay::TipNeeds()) << "module " << m << " hole " << h;
-      EXPECT_GT(ay1 - ay0, bay::TipNeeds()) << "module " << m << " hole " << h;
+      if (!strict_) {
+        run.aim_short |= ax1 - ax0 <= bay::TipNeeds() ||
+                         ay1 - ay0 <= bay::TipNeeds();
+      } else {
+        EXPECT_GT(ax1 - ax0, bay::TipNeeds()) << "module " << m << " hole " << h;
+        EXPECT_GT(ay1 - ay0, bay::TipNeeds()) << "module " << m << " hole " << h;
+      }
       Pose rp;
       const Eigen::Vector3d c = RailSlot(m, h, &rp);
       const Eigen::Vector3d o =
@@ -380,7 +395,8 @@ class SharedRailTest : public ::testing::Test {
     mj_forward(model_.get(), data_.get());
     const Stage located = set == kM0Set ? kM0Located : kM1Located;
     for (int k = 0; k < 4; ++k) {
-      const int h = bay::kLocateOrder[k];
+      // Task 263's R4: module 1's holes on +X first, the order mirrored.
+      const int h = bay::kLocateOrder[k] ^ (m == 1 && plus_x_first_ ? 1 : 0);
       for (int i = 0; i < kPhaseSteps; ++i) {
         data_->ctrl[nose_act_[m][h]] =
             kRise * std::min(1.0, static_cast<double>(i) / kRiseSteps);
@@ -395,6 +411,10 @@ class SharedRailTest : public ::testing::Test {
   void RunModuleZero(const Start& start0, bool withdraw) {
     base_ = TwoRun{};
     mj_resetData(model_.get(), data_.get());
+    // Task 263: the tube turned by tube_turn_ round its axis (Y), the scene
+    // in the tube's frame, so the world's gravity turned by -tube_turn_.
+    model_->opt.gravity[0] = -gravity_ * std::sin(tube_turn_);
+    model_->opt.gravity[2] = gravity_ * std::cos(tube_turn_);
     const double drop = bay::kSaddleRadius - bay::kTubeRadius;
     for (int r = 0; r < kRails; ++r) {
       double* q = data_->qpos + rail_qpos_[r];
@@ -538,6 +558,87 @@ class SharedRailTest : public ::testing::Test {
                 Deg(largest_turn));
   }
 
+  // Task 263: 261's verdict as a value: every hole of both modules within
+  // the pins' play (module 0's at every step from module 1's set on), each
+  // module's two rails within 1 degree of each other from its set on, the
+  // tabs in, every nose fully in (its 300 N enough). The tip's aim (an
+  // opening of at least tip and clearance at each hole once the module has
+  // settled, which 261 expected) is printed, not counted: the noses enter
+  // regardless.
+  static bool Passes(const TwoRun& run) {
+    bool ok = run.diff01 < kPi / 180.0 && run.diff12 < kPi / 180.0 &&
+              !run.m0_left_play;
+    for (int r = 0; r < kRails; ++r)
+      ok = ok && !run.TabOut(r) &&
+           std::abs(run.yaw[kM1Located][r]) < bay::kRailPlayYaw;
+    for (int m = 0; m < kModules; ++m)
+      for (int h = 0; h < 4; ++h)
+        ok = ok && run.nose_z[m][h] > kRise - 0.0005 &&
+             bay::InsidePinPlay(run.err_end[m][h].x(), run.err_end[m][h].y());
+    return ok;
+  }
+  // The rails' common turn at the end, relative to the tube: their mean roll.
+  static double CommonTurn(const TwoRun& run) {
+    double t = 0.0;
+    for (int r = 0; r < kRails; ++r) t += run.roll[kM1Located][r] / kRails;
+    return t;
+  }
+  // One row: tube, setter, starts, common turn (tube / world), worst hole,
+  // the roll difference under each module, tabs, nose peak, verdict.
+  void PrintRow(const Start& s0, const Start& s1, const TwoRun& run,
+                bool pass) const {
+    double across = run.m0_across, along = run.m0_along, nose = 0.0;
+    double depth = 1.0, shift = 0.0, lo = 1.0, hi = -1.0;
+    for (int m = 0; m < kModules; ++m)
+      for (int h = 0; h < 4; ++h) {
+        across = std::max(across, std::abs(run.err_end[m][h].x()));
+        along = std::max(along, std::abs(run.err_end[m][h].y()));
+        nose = std::max(nose, run.peak[m][h]);
+      }
+    for (int r = 0; r < kRails; ++r) {
+      depth = std::min(depth, run.tab_depth[r]);
+      shift = std::max(shift, run.tab_shift[r]);
+      lo = std::min(lo, run.roll[kM1Located][r]);
+      hi = std::max(hi, run.roll[kM1Located][r]);
+    }
+    bool tabs = true;
+    for (int r = 0; r < kRails; ++r) tabs = tabs && !run.TabOut(r);
+    std::printf(
+        "tube %+.1f deg  %-10s  module 0 %-22s  module 1 %-32s  common turn "
+        "%+.3f tube %+.3f world (spread %.3f)  worst hole %.3f across %.3f "
+        "along mm  roll diff %.3f / %.3f deg  tabs %s (depth >= %.2f, off "
+        "axis <= %.2f mm)  nose peak %.0f N%s  %s\n",
+        Deg(tube_turn_), blind_ ? "blind" : "sees rails", s0.name, s1.name,
+        Deg(CommonTurn(run)), Deg(CommonTurn(run) + tube_turn_), Deg(hi - lo),
+        1e3 * across, 1e3 * along, Deg(run.diff01), Deg(run.diff12),
+        tabs ? "in" : "OUT", 1e3 * depth, 1e3 * shift, nose,
+        run.aim_short ? "  AIM SHORT" : "", pass ? "PASS" : "FAIL");
+  }
+  // Every run of `plan` with the tube turned `deg` and the given setter,
+  // module 0's pins in; one PASS/FAIL per run in the plan's order.
+  std::vector<bool> RunTurned(double deg, bool blind, const Plan& plan) {
+    tube_turn_ = deg * kPi / 180.0;
+    blind_ = blind;
+    strict_ = false;
+    std::vector<bool> out;
+    for (const auto& [start0, starts1] : plan) {
+      RunModuleZero(start0, false);
+      for (const Start& s1 : starts1) {
+        const TwoRun run = RunModuleOne(s1);
+        out.push_back(Passes(run));
+        PrintRow(start0, s1, run, out.back());
+      }
+    }
+    return out;
+  }
+
+  // Task 263: the tube's turn round its axis (radians, + turns the holes
+  // towards +X), the blind setter (a module set level in the world, centred
+  // over the axis, whatever the rails' roll), the aim's shortfall recorded
+  // rather than expected, and module 1 located +X first.
+  double tube_turn_ = 0.0, gravity_ = 0.0;
+  bool blind_ = false, strict_ = true, plus_x_first_ = false;
+
   cell::ModelPtr model_;
   cell::DataPtr data_, saved_;
   TwoRun base_;
@@ -548,7 +649,73 @@ class SharedRailTest : public ::testing::Test {
       nose_z_qpos_{};
 };
 
-#ifdef SBA_SHARED_RAIL_WEEKLY
+// Task 263's grid: module 0 centred and from the worst, module 1 centred,
+// from the worst and from its mirror after each, module 0's pins in.
+const Plan& TurnPlan() {
+  const Start& mirror = ModuleOneStarts().back();
+  static const Plan plan = {{kCentred, {kCentred, kWorst, mirror}},
+                            {kWorst, {kCentred, kWorst, mirror}}};
+  return plan;
+}
+
+// By hand: the grid at each tube angle of SBA_TUBE_TURN_DEG (degrees, comma
+// separated), with the setter SBA_SETTER ("sees", "blind"; both if unset),
+// module 1 located +X first if SBA_PLUS_X_FIRST is set:
+//   bazel-bin/bay/locate_physics_test --gtest_also_run_disabled_tests \
+//     --gtest_filter='*TubeTurnSweep'
+TEST_F(SharedRailTest, DISABLED_TubeTurnSweep) {
+  const char* degs = std::getenv("SBA_TUBE_TURN_DEG");
+  const char* setter = std::getenv("SBA_SETTER");
+  plus_x_first_ = std::getenv("SBA_PLUS_X_FIRST") != nullptr;
+  std::string list = degs ? degs : "0.8,-0.8";
+  for (size_t at = 0; at < list.size();) {
+    size_t end = list.find(',', at);
+    if (end == std::string::npos) end = list.size();
+    const double deg = std::atof(list.substr(at, end - at).c_str());
+    for (const bool blind : {false, true}) {
+      if (setter && std::string(setter) != (blind ? "blind" : "sees")) continue;
+      const std::vector<bool> pass = RunTurned(deg, blind, TurnPlan());
+      std::printf("tube %+.1f deg %s: %d of %zu pass\n", deg,
+                  blind ? "blind" : "sees rails",
+                  static_cast<int>(std::count(pass.begin(), pass.end(), true)),
+                  pass.size());
+    }
+    at = end + 1;
+  }
+}
+
+#if defined(SBA_TUBE_TURN_WEEKLY)
+// Task 263's weekly twin (//bay:tube_turn_physics_weekly_test): the grid with
+// the tube held turned +0.8 and -0.8 degrees (the holder's limit), rails on
+// at the tube's angle, for each setter; then R4 on a level tube.
+TEST_F(SharedRailTest, TubeAtTheHoldersLimitSetterSeesTheRails) {
+  for (const double deg : {0.8, -0.8}) {
+    const std::vector<bool> pass = RunTurned(deg, false, TurnPlan());
+    EXPECT_EQ(std::count(pass.begin(), pass.end(), false), 0) << deg;
+  }
+}
+
+// The blind setter fails at the holder's limit: module 1 lands on rails
+// that module 0 left apart and turns them more than 1 degree apart, and at
+// +0.8 its holes leave the pins' play from the mirror start.
+TEST_F(SharedRailTest, TubeAtTheHoldersLimitBlindSetter) {
+  EXPECT_EQ(RunTurned(0.8, true, TurnPlan()),
+            std::vector<bool>({true, true, false, false, false, false}));
+  EXPECT_EQ(RunTurned(-0.8, true, TurnPlan()),
+            std::vector<bool>({true, true, true, false, false, false}));
+}
+
+// R4: on a level tube, module 1 located +X first (the order mirrored, so
+// the two modules alternate). The order sets the sign: after module 0
+// centred, module 1 turns the rails - instead of +; after module 0 from the
+// worst (rails turned +), module 1 from the worst turns them back against
+// it, 1.52 degrees apart, and a hole leaves the pins' play.
+TEST_F(SharedRailTest, LevelTubeModuleOneLocatedPlusXFirst) {
+  plus_x_first_ = true;
+  EXPECT_EQ(RunTurned(0.0, false, TurnPlan()),
+            std::vector<bool>({true, true, true, true, false, true}));
+}
+#elif defined(SBA_SHARED_RAIL_WEEKLY)
 // The weekly twin (//bay:shared_rail_physics_weekly_test, 260 s): module 0
 // centred and from the worst, module 1 from each of the six after each.
 const Plan& Full() {
@@ -574,6 +741,18 @@ TEST_F(SharedRailTest, SecondModuleOnTheSharedRailWithTheFirstUnpinned) {
 TEST_F(SharedRailTest, SecondModuleOnTheSharedRailWithTheFirstPinned) {
   const Start& mirror = ModuleOneStarts().back();
   RunAll({{kWorst, {kWorst, mirror}}, {kCentred, {mirror}}}, false);
+}
+
+// Task 263 on a push: the two runs of the tube at the holder's limit with
+// the tightest margins, setter that sees the rails: the largest difference
+// between module 1's rails (+0.8, both from the worst) and the largest hole
+// error across (-0.8, module 0 centred, module 1 from the mirror).
+TEST_F(SharedRailTest, TubeAtTheHoldersLimitTightestRuns) {
+  const Start& mirror = ModuleOneStarts().back();
+  EXPECT_EQ(RunTurned(0.8, false, {{kWorst, {kWorst}}}),
+            std::vector<bool>({true}));
+  EXPECT_EQ(RunTurned(-0.8, false, {{kCentred, {mirror}}}),
+            std::vector<bool>({true}));
 }
 #endif
 

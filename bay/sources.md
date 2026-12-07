@@ -324,9 +324,36 @@ beyond the tab's own 0.86 (the saddle's 0.5 mm of play adds to it) and level wit
 which pins miss when the tube itself turns, so a holder's angle and this turn are one budget.
 In motion a rail turns further and comes back: up to 1.37 degrees while module 0 is located
 from the worst. Not modelled: the strap's tightening (taken as fixing the rail where it sits),
-a holder's own turn of the tube, the rails' spread on a bay of 8 or 9 (two modules on three
+a tube that moves while modules are set (the rover's drive), the rails' spread on a bay of 8 or 9 (two modules on three
 rails is the smallest scene with a shared rail; each further module sees the same pattern:
 a located neighbour on one rail, a free rail on the other).
+
+**The holder's angle and the rails' turn together (task 263).** The same scene with the tube
+held still but turned round its axis, the rails put on at the tube's angle (tabs in its
+holes), module 0 centred and from 3.5 across, module 1 centred, from 3.5 across and from the
+mirror after each, module 0's pins in (`TubeAtTheHoldersLimit*` and `DISABLED_TubeTurnSweep`
+in `bay/shared_rail_physics_test.cc`; weekly twin `//bay:tube_turn_physics_weekly_test`).
+With a setter that sees the rails (261's), all six runs pass at every tenth of a degree from
+-2.0 to +1.7 degrees (and at -2.5, -3.0); the first to fail is +1.8, where module 1's rails end
+1.031 degrees apart (+2.0 passes again, +2.5 and +3.0 fail the same way). At +/-0.8 the worst
+are 1.949 of 2.200 across, 0.926 of 3.650 along, 0.904 degrees between module 1's rails, tabs
+at least 6.14 deep, noses at most 188 N. The rails' common turn relative to the tube is what
+it was on a level tube (up to +1.037), so relative to the world it is the holder's angle plus
+that: up to 1.83 degrees at +0.8. A blind setter (each module set level in the world over the
+axis, whatever the rails' roll) passes only to +0.1 and -0.3 (and alone at -0.7), and at
+0, +/-0.1 and -0.2 only with a hole's opening short of the tip's aim, which 261 required, so by
+261's test it passes at no angle: module 0 set level in the world
+onto rails at the tube's angle turns them to the world's level, and module 1 lands on rails
+that differ by that and by module 0's locate, and turns them more than 1 degree apart (at
++/-0.8, 4 and 3 of 6 runs fail; at +0.8 a hole ends 2.575 across, outside the play). So the
+holder's 0.8 degrees stands, with 0.9 to spare, for a setter that sees the rails' roll, and
+the rule (a module set on its rails before their straps) needs that setter; with a blind
+setter the holder would have to keep the tube within 0.1 degrees. The order of locating sets
+the turn's sign: on a level tube, module 1 located +X first turns the rails - (-0.979 from
+3.5 across after module 0 centred, against +0.968 in the plan's order), and after module 0
+from the worst (rails turned +) it turns them back against module 0: 1.52 degrees apart, a
+hole 2.238 across, outside the play (1 of 6 fails). Every module is to be located in the same
+order. Not modelled: the strap's clamp (the remaining unmodelled step).
 
 | Figure | Value | Source, computation or reason | Basis |
 |---|---|---|---|
@@ -338,7 +365,7 @@ a located neighbour on one rail, a free rail on the other).
 | Moment a holder must resist | 150 N m | Twice the largest, for a module that is set down with a bump | ours |
 | How far the tube may be turned before a rail's tab misses its hole | 0.86 degrees (15 mrad) | The tab's play of 0.93 mm across (Tolerances) at the tube's radius of 62 | derived |
 | How far before a module's pins miss, with the rails already on | 1.02 degrees (17.7 mrad) | The pins' play of 2.20 mm across at the rail's top, 124 from the axis | derived |
-| Angle a holder must keep | within 0.8 degrees of the holes facing up | Just inside the smaller of the two | ours |
+| Angle a holder must keep | within 0.8 degrees of the holes facing up | Just inside the smaller of the two. Task 263: with rails on unclamped and modules set by a setter that sees the rails' roll, every run passes to 1.7; a blind setter passes only to 0.1 | ours |
 | Stretches a holder may grip: the plain end | Y = 0 to 100, full circle, with its 6 rivet holes | Bare until the row is joined; the holes take a pin, which fixes the angle without friction | ours |
 | Stretches a holder may grip: between rails | 9 stretches, Y = 210 + 1,144 k to 1,254 + 1,144 k for k = 0 to 8, lower half only | Each is 1,044 of bare tube between two straps; the modules are over the upper half | ours |
 | Stretches a holder may grip: the neck | Y = 10,516 to 10,616, diameter 118, with its 6 rivet holes | As the plain end | ours |
