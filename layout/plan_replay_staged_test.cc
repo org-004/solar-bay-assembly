@@ -53,7 +53,8 @@ namespace {
 // v12_m8); v12 on the motors from KUKA's data with runs 216, 218 and 221's levers (task 227:
 // v13, v13_m8); v13 with task 240's and 222's levers (task 248: v14, v14_m8); v14 with
 // a module's set after its rails' sets (task 262: v15, v15_m8); v15 with its legs timed
-// time-optimally (task 268: v15_legs, v15_legs_m8).
+// time-optimally (task 268: v15_legs, v15_legs_m8); v15_legs with pin_arm_c's magazine at
+// platform b's +Y end (tasks 267, 278: v16_legs, v16_legs_m8).
 const std::vector<std::string>& StagedNames() {
   static const std::vector<std::string> names = {
       "rover_cell_v1", "rover_cell_v2", "rover_cell_v3",    "rover_cell_v4",
@@ -62,7 +63,8 @@ const std::vector<std::string>& StagedNames() {
       "rover_cell_v9", "rover_cell_v9_two", "rover_cell_v10", "rover_cell_v11",
       "rover_cell_v11_m8", "rover_cell_v12", "rover_cell_v12_m8", "rover_cell_v13",
       "rover_cell_v13_m8", "rover_cell_v14", "rover_cell_v14_m8", "rover_cell_v15",
-      "rover_cell_v15_m8", "rover_cell_v15_legs", "rover_cell_v15_legs_m8"};
+      "rover_cell_v15_m8", "rover_cell_v15_legs", "rover_cell_v15_legs_m8",
+      "rover_cell_v16_legs", "rover_cell_v16_legs_m8"};
   return names;
 }
 
@@ -140,7 +142,7 @@ const Committed& TheCommitted(const std::string& name) {
   if (!c.error.empty()) FAIL() << c.error;
 // The cases on a made-up bay read the chosen version's layout (rover_cell_v15,
 // whose report a push makes), run 246; they read rover_cell_v1's before.
-#define NEED_LAYOUT() NEED_LAYOUT_OF("rover_cell_v15_legs")
+#define NEED_LAYOUT() NEED_LAYOUT_OF("rover_cell_v16_legs")
 
 // And the committed plan, skipped while there is none.
 #define NEED_COMMITTED_OF(name) \
@@ -161,7 +163,8 @@ std::string Short(int index) {
                                         "RoverCellV11M8", "RoverCellV12", "RoverCellV12M8",
                                         "RoverCellV13", "RoverCellV13M8", "RoverCellV14",
                                         "RoverCellV14M8", "RoverCellV15", "RoverCellV15M8",
-                                        "RoverCellV15Legs", "RoverCellV15LegsM8"};
+                                        "RoverCellV15Legs", "RoverCellV15LegsM8",
+                                        "RoverCellV16Legs", "RoverCellV16LegsM8"};
   return names[index];
 }
 
@@ -680,10 +683,19 @@ TEST_P(TamperedPlan, AnArmOffItsWaitPoseDuringATransferIsFound) {
   const BayEvent* e = Transfer(p, 0, 2);
   ASSERT_NE(e, nullptr);
   const double mid = 0.5 * (e->t0 + e->t1);
-  ArmPlan& a = p.arms.back();
+  // The last arm waiting at the transfer's middle: under ways_when_clear an arm
+  // may still be going back to wait then (v16_legs_m8's pin_arm_c, task 278).
+  const auto waits = [mid](const Segment& g) {
+    return g.kind == "wait" && g.t0 < mid && mid < g.t1 && !g.path.empty();
+  };
+  auto it = std::find_if(p.arms.rbegin(), p.arms.rend(), [&waits](const ArmPlan& arm) {
+    return std::any_of(arm.segments.begin(), arm.segments.end(), waits);
+  });
+  ASSERT_NE(it, p.arms.rend());
+  ArmPlan& a = *it;
   bool moved = false;
   for (Segment& g : a.segments) {
-    if (g.kind == "wait" && g.t0 < mid && mid < g.t1 && !g.path.empty()) {
+    if (waits(g)) {
       g.path[0][0] += 0.2;
       moved = true;
     }

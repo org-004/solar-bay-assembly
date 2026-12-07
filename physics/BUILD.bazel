@@ -152,7 +152,7 @@ cc_test_of(
     name = "physics_run_test",
     args = ["--gtest_filter=-" + PHYSICS_RUN_WEEKLY],
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + PHYSICS_FILES + [
-        "//layout:check_report_rover_cell_v15_legs",
+        "//layout:check_report_rover_cell_v16_legs",
     ],
     shard_count = 2,
     tags = TAKES_2_CPUS + takes_mib(1400),
