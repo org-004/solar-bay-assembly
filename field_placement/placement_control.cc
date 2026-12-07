@@ -798,6 +798,18 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
         double cam_gap = 1.0;
         // Task 219: the gap over 20 ms of frames (two at 100 Hz).
         const bool cam = settings_.seat_gap > 0 && RimGap(FramesIn(0.020), &cam_gap);
+        // Task 276 (lever L6, scene test only): env P6_ANCHOR_MM set: once
+        // cruising with the camera's gap under that many mm, the shoulder's
+        // place (ins_end_) is re-anchored on the gap (less the way made over
+        // the latency and half a frame) instead of P4/P5's frames.
+        if (!p6_anchored_ && std::getenv("P6_ANCHOR_MM") != nullptr && ins_v_ >= cruise_ - 1e-6 &&
+            settings_.seat_gap > 0) {
+          double g = 1.0;
+          if (RimGap(FramesIn(0.020), &g) && g < 1e-3 * std::atof(std::getenv("P6_ANCHOR_MM"))) {
+            ins_end_ = ins_s_ + g - ins_v_ * (settings_.latency + settings_.frame_period / 2);
+            p6_anchored_ = true;
+          }
+        }
         int zone = -1;  // task 276
         const double zone_cap = InsertSpeedCap(&zone);
         double cap = touched_ ? std::min(settings_.seat_speed, zone_cap) : zone_cap;

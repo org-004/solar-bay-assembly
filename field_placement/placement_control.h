@@ -512,6 +512,7 @@ class PlacementController {
   std::string failure_;
   std::array<double, kP6Parts> p6_parts_{};  // task 276
   double p6_last_t_ = -1;
+  bool p6_anchored_ = false;  // task 276, lever L6 (env P6_ANCHOR_MM)
   std::FILE* p6_trace_ = nullptr;  // task 276: env P6_TRACE, a line a step in P6
 };
 
