@@ -128,6 +128,27 @@ void PalletPlaceOf(const Layout& l, int index, int* pallet, int* slot) {
   *slot = -1;
 }
 
+int LineOnPallets(const Layout& l, const ArmUse& arm, int on_pallets, int total) {
+  if (!l.line || l.pallets.size() < 2) return on_pallets;
+  int own = 0;
+  double best = 1e18;
+  for (size_t i = 0; i < l.pallets.size(); ++i) {
+    const double dx = l.pallets[i].pos[0] - arm.base_pos[0];
+    const double dy = l.pallets[i].pos[1] - arm.base_pos[1];
+    if (dx * dx + dy * dy < best) {
+      best = dx * dx + dy * dy;
+      own = static_cast<int>(i);
+    }
+  }
+  while (on_pallets < total) {
+    int pallet = -1, slot = -1;
+    PalletPlaceOf(l, total - on_pallets - 1, &pallet, &slot);
+    if (pallet < 0 || pallet == own) break;
+    ++on_pallets;
+  }
+  return on_pallets;
+}
+
 int NextOnPallet(const Layout& l, int index) {
   int pallet = -1, slot = -1;
   PalletPlaceOf(l, index, &pallet, &slot);

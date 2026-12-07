@@ -41,6 +41,7 @@
 
 #include "layout/layout.h"
 #include "layout/layout_check.h"
+#include "layout/layout_line.h"  // LineOnPallets, used with ModulesBeside by the planner.
 #include "layout/layout_player.h"
 #include "layout/layout_scene.h"
 
@@ -66,6 +67,12 @@ std::map<std::string, size_t> BesideModuleLatest(const std::vector<BayStep>& ste
 // waits for would otherwise take every module.
 std::vector<int> ModulesBeside(const Layout& layout, const std::vector<BayStep>& steps,
                                const std::string& arm, size_t si);
+// A line (layout/layout_line.h, run 284): the two module arms set at once,
+// each from its own pallet, so `arm`'s move of step si is planned with the
+// modules the other arms set in steps before si and with the other pallet's
+// points LineOnPallets keeps. Nothing without a line.
+void LineBeside(const Layout& layout, const std::vector<BayStep>& steps, const ArmUse& arm,
+                size_t si, int pallet_total, Built* b);
 
 // ------------------------------------------------------------- the rules
 

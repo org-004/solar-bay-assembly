@@ -112,10 +112,8 @@ std::unique_ptr<ArmDynamics> ArmDynamics::Create(const Layout& layout, const Mod
     if (error != nullptr) *error = "no arm \"" + arm + "\"";
     return nullptr;
   }
-  if (!use->track) {
-    if (error != nullptr) *error = "arm " + arm + " has no track";
-    return nullptr;
-  }
+  // An arm on no track (a line's fixed arms, run 284) has six axes: the
+  // seventh is held at zero with no motor (limit 1, demand 0).
   d->servo_inertia_ = use->move_servo_inertia;
   // The limits from the model with the arm's first tool.
   Model* m = d->Get(use->first_tool, "", error);
@@ -123,6 +121,10 @@ std::unique_ptr<ArmDynamics> ArmDynamics::Create(const Layout& layout, const Mod
   const mjModel& model = *m->model;
   for (int j = 0; j < 7; ++j) {
     d->limits_[j] = 0.0;
+    if (m->dof[j] < 0) {
+      d->limits_[j] = 1.0;
+      continue;
+    }
     for (int a = 0; a < model.nu; ++a) {
       if (model.actuator_trntype[a] != mjTRN_JOINT) continue;
       const int joint = model.actuator_trnid[2 * a];
@@ -173,7 +175,8 @@ ArmDynamics::Model* ArmDynamics::Get(const std::string& tool, const std::string&
     m.qpos[6] = a.track_qpos;
     m.dof[6] = a.track_dof;
   }
-  if (!found || m.qpos[6] < 0) {
+  const ArmUse* use = FindArm(*layout_, arm_);
+  if (!found || (m.qpos[6] < 0 && use != nullptr && use->track)) {
     if (error != nullptr) *error = "the physics model has no arm " + arm_ + " on a track";
     return nullptr;
   }
@@ -183,6 +186,10 @@ ArmDynamics::Model* ArmDynamics::Get(const std::string& tool, const std::string&
   const mjModel& mm = *m.model;
   for (int j = 0; j < 7; ++j) {
     double kv = 0.0;
+    if (m.dof[j] < 0) {
+      m.servo[j] = 0.0;
+      continue;
+    }
     for (int a = 0; a < mm.nu; ++a) {
       if (mm.actuator_trntype[a] != mjTRN_JOINT) continue;
       if (mm.jnt_dofadr[mm.actuator_trnid[2 * a]] != m.dof[j]) continue;
@@ -217,12 +224,13 @@ bool ArmDynamics::Inverse(const std::string& tool, const std::string& held, cons
   mju_zero(d->qvel, model->nv);
   mju_zero(d->qacc, model->nv);
   for (int j = 0; j < 7; ++j) {
+    if (m->dof[j] < 0) continue;  // No track.
     d->qpos[m->qpos[j]] = q[j];
     d->qvel[m->dof[j]] = v[j];
     d->qacc[m->dof[j]] = a[j];
   }
   mj_inverse(model, d);
-  for (int j = 0; j < 7; ++j) (*force)[j] = d->qfrc_inverse[m->dof[j]];
+  for (int j = 0; j < 7; ++j) (*force)[j] = m->dof[j] < 0 ? 0.0 : d->qfrc_inverse[m->dof[j]];
   AddServo(*m, a, force);
   return true;
 }
@@ -237,13 +245,14 @@ bool ArmDynamics::Ratio(const std::string& tool, const std::string& held, const 
   mju_zero(d->qvel, model->nv);
   mju_zero(d->qacc, model->nv);
   for (int j = 0; j < 7; ++j) {
+    if (m->dof[j] < 0) continue;  // No track.
     d->qpos[m->qpos[j]] = q[j];
     d->qvel[m->dof[j]] = v[j];
     d->qacc[m->dof[j]] = a[j];
   }
   mj_inverse(model, d);
   std::array<double, 7> force{};
-  for (int j = 0; j < 7; ++j) force[j] = d->qfrc_inverse[m->dof[j]];
+  for (int j = 0; j < 7; ++j) force[j] = m->dof[j] < 0 ? 0.0 : d->qfrc_inverse[m->dof[j]];
   AddServo(*m, a, &force);
   for (int j = 0; j < 7; ++j) (*ratio)[j] = std::abs(force[j]) / limits_[j];
   return true;

@@ -64,8 +64,9 @@ def fmt(pts):
 
 
 def take_order(n):
-    """The order of module sets: stop by stop, place 0's module (module_arm_a)
-    first."""
+    """The order of the takes: stop by stop, place 0's module (module_arm_a)
+    first; it grips first. module_arm_b may set its module before, which the
+    planner allows for (LineBeside, layout/layout_ways.h)."""
     out = []
     for _, _, m in stages(n):
         out += sorted(m, key=lambda k: -k)
@@ -152,7 +153,7 @@ def pedestal(name, rack, x, y, half, top, mass, does):
     return {"name": name, "does": does, "travels_inside": True, "mass_kg": mass, "rack": rack,
             "boxes": [box("post", (x - half, y - half, DECK), (x + half, y + half, top))],
             "basis": "ours", "source": "Designed here as an envelope: a steel pedestal bolted to "
-            "the deck, its top 0.055 m below the arm's base."}
+            "the deck, its top 0.07 m below the arm's base."}
 
 
 def rivet_unit(place, side, ym, line):
@@ -308,17 +309,17 @@ def make(n, rivets, name, src):
          "note": "Set within the rivet noses' capture (3 s, the cell's; no separate locate); the "
                  "line adds the rivet sets and the heads' drop, the arm holding the module.",
          "basis": "ours"}]
-    items = [pedestal("pedestal_module_a", "a", -2.3, Y_MOD0, 0.5, 1.145, 900.0,
+    items = [pedestal("pedestal_module_a", "a", -2.3, Y_MOD0, 0.5, 1.13, 900.0,
                       "module_arm_a's pedestal."),
-             pedestal("pedestal_module_b", "b", 2.3, Y_MOD1, 0.5, 1.145, 900.0,
+             pedestal("pedestal_module_b", "b", 2.3, Y_MOD1, 0.5, 1.13, 900.0,
                       "module_arm_b's pedestal."),
-             pedestal("pedestal_rail_0", "a", -1.30, Y_RAIL0, 0.2, 1.045, 150.0,
+             pedestal("pedestal_rail_0", "a", -1.30, Y_RAIL0, 0.2, 1.03, 150.0,
                       "rail_arm_0's pedestal."),
-             pedestal("pedestal_rail_1", "a", -1.30, Y_RAIL1, 0.2, 1.045, 150.0,
+             pedestal("pedestal_rail_1", "a", -1.30, Y_RAIL1, 0.2, 1.03, 150.0,
                       "rail_arm_1's pedestal."),
-             pedestal("pedestal_nut_0", "b", 1.12, Y_RAIL0, 0.15, 0.795, 60.0,
+             pedestal("pedestal_nut_0", "b", 1.12, Y_RAIL0, 0.15, 0.78, 60.0,
                       "nut_arm_0's pedestal."),
-             pedestal("pedestal_nut_1", "b", 1.12, Y_RAIL1, 0.15, 0.795, 60.0,
+             pedestal("pedestal_nut_1", "b", 1.12, Y_RAIL1, 0.15, 0.78, 60.0,
                       "nut_arm_1's pedestal."),
              *rivet_unit(0, "a", Y_MOD0, line), *rivet_unit(0, "b", Y_MOD0, line),
              *rivet_unit(1, "a", Y_MOD1, line), *rivet_unit(1, "b", Y_MOD1, line),
@@ -390,10 +391,13 @@ def make(n, rivets, name, src):
         "rover": rover, "arms": arms, "pallets": pallets, "stocks": [stock],
         "strap_bolts_from": v16["strap_bolts_from"], "work": work,
         "rail_order": "each_rail_then_its_bolt",
-        "order": {"modules": order, "modules_start": "take_ahead", "pin_tools": "just_in_time",
+        "order": {"modules": order, "modules_start": "take_ahead", "module_set_after": "rail_sets",
+                  "pin_tools": "just_in_time",
                   "note": "Stop by stop, module place 0's module first; take_ahead: each module "
                           "arm takes its next module as soon as it is free and holds it above "
-                          "its pallet until its two rails are bolted.",
+                          "its pallet until its two rails are bolted; module_set_after rail_sets: in a line those rails "
+                          "were set and bolted at an earlier stop, and no module of a later stage is "
+                          "in the world of a rail arm's move (run 262's rule).",
                   "basis": "ours"},
         "items": items, "ports": ports, "approaches": approaches,
         "staging": {"why": "A line: one stage a stop of the index (line.pitches_a_stop pitches), "

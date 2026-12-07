@@ -66,6 +66,11 @@ void PalletPlaceOf(const Layout& l, int index, int* pallet, int* slot);
 // The module_take point behind `index` on its pallet (index + 1 without
 // points); -1 when it is the pallet's last.
 int NextOnPallet(const Layout& l, int index);
+// A move's world keeps the pallet points from `total - on_pallets` on. Two
+// arms take from their own pallets at once, so the points just before those
+// that are on another pallet than the one nearest `arm` may not have left
+// yet: they are kept too (far from the arm, they only make the world larger).
+int LineOnPallets(const Layout& l, const ArmUse& arm, int on_pallets, int total);
 
 }  // namespace cell::layout
 

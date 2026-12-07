@@ -786,14 +786,14 @@ std::vector<CheckRow> FlatRackTransportRows(const Layout& working,
       gap = std::abs(a.base_pos[2] - deck);
       detail = Fmt("base %.3f m from the deck", gap);
       // A fixed arm on a pedestal (run 284): an item of its rack that stands
-      // on the deck under the base, its top at most 0.06 m below it.
+      // on the deck under the base, its top at most 0.08 m below it.
       for (const Item& it : layout.items) {
         std::string none;
         if (it.rack != a.rack || NotCarried(it.boxes, deck, RackFoot(layout, it.rack), &none)) continue;
         for (const Box& x : it.boxes) {
           const BoxLoHi b = LayoutBox(x);
           const double below = a.base_pos[2] - b.hi.z();
-          if (below < -1e-9 || below > 0.06 + 1e-9 || a.base_pos[0] < b.lo.x() ||
+          if (below < -1e-9 || below > 0.08 + 1e-9 || a.base_pos[0] < b.lo.x() ||
               a.base_pos[0] > b.hi.x() || a.base_pos[1] < b.lo.y() || a.base_pos[1] > b.hi.y()) {
             continue;
           }

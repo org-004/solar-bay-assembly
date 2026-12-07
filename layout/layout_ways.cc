@@ -91,6 +91,20 @@ std::vector<int> ModulesBeside(const Layout& layout, const std::vector<BayStep>&
   return out;
 }
 
+void LineBeside(const Layout& layout, const std::vector<BayStep>& steps, const ArmUse& arm,
+                size_t si, int pallet_total, Built* b) {
+  if (!layout.line) return;
+  b->on_pallets = LineOnPallets(layout, arm, b->on_pallets, pallet_total);
+  for (size_t k = 0; k < std::min(si, steps.size()); ++k) {
+    const BayStep& s = steps[k];
+    if (s.kind != "module_set" || s.arm == arm.name) continue;
+    if (std::find(b->modules.begin(), b->modules.end(), s.index) == b->modules.end()) {
+      b->modules.push_back(s.index);
+    }
+  }
+  std::sort(b->modules.begin(), b->modules.end());
+}
+
 // ------------------------------------------------------------- the rules
 
 bool FirstRailEarly(const Layout& layout, const std::vector<BayStep>& steps,
