@@ -332,10 +332,12 @@ def main():
             p = os.path.realpath(path if os.path.isabs(path) else os.path.join(execroot, path))
             return p[len(ROOT) + 1:] if p.startswith(ROOT + "/") else None
 
-        findings, failed, hits = set(), [], 0
+        findings, failed, hits, reran = set(), [], 0, []
         with concurrent.futures.ThreadPoolExecutor(max(1, o.jobs)) as ex:
             for unit, rc, out, cached, key in ex.map(run, units):
                 hits += cached
+                if not cached:
+                    reran.append(unit)
                 seen, broken = False, False
                 for line in out.splitlines():
                     m = DIAG.match(line)
@@ -355,6 +357,9 @@ def main():
                     cache.put(key, rc, out)
         if cache.enabled:
             cache.prune()
+            if hits and reran:
+                print("tidy: run, not cached: %s%s" % (" ".join(reran[:20]),
+                                                       " ..." if len(reran) > 20 else ""))
     for line in sorted(findings) + failed:
         print(line)
     print("tidy: %d units (%d cached, %d test units without the analyzer), %d findings, "
