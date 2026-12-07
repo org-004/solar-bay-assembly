@@ -351,9 +351,9 @@ IkResult Checker::Solve(int arm, int site, const Target& t, double track,
     rd.col(2) = t.z;
     rd.col(1) = t.z.cross(t.x);
   }
+  SiteCom com(m, site);  // mj_comPos for this site's Jacobian alone.
   auto eval = [&](const Q6& qq, Eigen::Matrix<double, 6, 1>* e,
-                  Eigen::Matrix<double, 6, 6>* jac, double* perr,
-                  double* aerr) {
+      Eigen::Matrix<double, 6, 6>* jac, double* perr, double* aerr) {
     for (int j = 0; j < 6; ++j) d->qpos[a.h->qpos[j]] = qq[j];
     if (placed && arms_[arm].placer.CanPlace(m, d)) {
       arms_[arm].placer.Place(m, d);
@@ -361,7 +361,7 @@ IkResult Checker::Solve(int arm, int site, const Target& t, double track,
       mj_kinematics(&m, d);
     }
     placed = true;
-    mj_comPos(&m, d);
+    com.Update(m, d);
     const Vec p(d->site_xpos[3 * site], d->site_xpos[3 * site + 1],
                 d->site_xpos[3 * site + 2]);
     Eigen::Map<const Eigen::Matrix<mjtNum, 3, 3, Eigen::RowMajor>> rc(
@@ -438,7 +438,7 @@ IkResult Checker::Solve(int arm, int site, const Target& t, double track,
       mark = it;
     }
   }
-  // Leave the data at the result.
+  com.Whole();  // Leave the data at the result, all of it.
   eval(q, &e, &jac, &perr, &aerr);
   out.q = q;
   out.perr = perr;
@@ -1269,8 +1269,7 @@ void Checker::WalkLeg(Job& job, int leg, const Approach& rule) {
   // At the work pose (sample 0) the pairs that touch there by design are
   // not counted: the held part on what it is set on or taken from, and the
   // tool on the part it is about to take or has just let go.
-  // One PairQuery per obstacle set: LeastDistance's answers, only the
-  // arm's poses placed again between samples.
+  // One PairQuery per obstacle set, only the arm placed again per sample.
   std::vector<std::unique_ptr<PairQuery>> at_work, on_way, at_far;
   for (const Built& b : sc.built) {
     on_way.push_back(std::make_unique<PairQuery>(*scene_, ai, moving,
@@ -1344,12 +1343,13 @@ void Checker::WalkLeg(Job& job, int leg, const Approach& rule) {
       r.margin_deg = margin;
       r.margin_joint = joint;
     }
-    // The data is at the sample: Solve leaves it there.
+    // Solve left the data at the sample; only distances under r.figure count.
     const bool far = i == n;
     for (size_t b = 0; b < sc.built.size(); ++b) {
       PairQuery& query = far ? *at_far[b] : i == 0 ? *at_work[b] : *on_way[b];
       query.Place(d);
-      const Nearest nd = query.Least(d, kSceneFar);
+      const Nearest nd = query.Least(d, r.nearest.moving < 0 || !(r.figure > 0.0)
+                                            ? kSceneFar : std::min(kSceneFar, r.figure));
       if (nd.distance < r.figure || r.nearest.moving < 0) {
         r.figure = nd.distance;
         r.nearest = nd;
