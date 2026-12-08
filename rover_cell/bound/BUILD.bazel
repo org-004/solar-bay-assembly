@@ -7,8 +7,14 @@ load("@rules_cc//cc:cc_test.bzl", "cc_test")
 cc_library(
     name = "bound",
     visibility = ["//layout:__pkg__"],
-    srcs = ["bound.cc"],
-    hdrs = ["bound.h"],
+    srcs = [
+        "bound.cc",
+        "line_bound.cc",
+    ],
+    hdrs = [
+        "bound.h",
+        "line_bound.h",
+    ],
     deps = ["@nlohmann_json//:json"],
 )
 
@@ -66,6 +72,18 @@ cc_test(
         "rover_cell_v17_legs_m8.json",
         "rover_provisional.json",
         "v25.json",
+    ],
+    deps = [":bound"],
+)
+
+# The line's bound (line_bound.h, run 291): a small line by hand and line F's files.
+cc_test(
+    name = "line_bound_test",
+    size = "small",
+    srcs = ["line_bound_test.cc"],
+    data = [
+        "rover_cell_line_f.json",
+        "rover_cell_line_f_m8.json",
     ],
     deps = [":bound"],
 )

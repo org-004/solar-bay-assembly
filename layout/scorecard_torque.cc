@@ -56,7 +56,8 @@ std::optional<std::vector<StepTorque>> ComputeStepTorque(const Layout& layout, c
   std::unique_ptr<LayoutScene> scene;
   std::vector<StepTorque> out;
   for (const ArmUse& arm : layout.arms) {
-    if (!ModelHasTorqueLimits(arm.model) || !arm.track) continue;
+    // A line's arms stand fixed (run 291: physics beside them): taken without a track.
+    if (!ModelHasTorqueLimits(arm.model) || (!arm.track && !layout.line)) continue;
     std::string why;
     if (!scene) {
       scene = LayoutScene::Load(layout, paths, plan.figures.joint_margin_deg, &why);

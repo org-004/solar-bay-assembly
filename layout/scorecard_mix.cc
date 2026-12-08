@@ -19,6 +19,7 @@
 #include "layout/layout_plan.h"
 #include "layout/scorecard.h"
 #include "rover_cell/bound/bound.h"
+#include "rover_cell/bound/line_bound.h"
 
 namespace cell::layout {
 
@@ -61,7 +62,7 @@ std::optional<double> BoundOf(const std::string& path, std::string* sha, std::st
   if (!Exists(path)) return std::nullopt;
   *sha = Sha256OfFile(path);
   try {
-    return bound::Compute(bound::ReadParams(path)).bound_s;
+    return bound::BoundOfFile(path);  // Either form (line_bound.h).
   } catch (const std::exception& e) {
     *error = path + ": " + e.what();
     return std::nullopt;

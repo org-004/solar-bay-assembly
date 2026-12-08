@@ -19,13 +19,16 @@
 #include <cstdio>
 #include <cstdlib>
 #include <exception>
+#include <fstream>
 #include <functional>
 #include <map>
+#include <sstream>
 #include <string>
 #include <utility>
 #include <vector>
 
 #include "rover_cell/bound/bound.h"
+#include "rover_cell/bound/line_bound.h"
 
 namespace {
 
@@ -155,6 +158,57 @@ void PrintLevers(const bound::Params& p, const bound::Result& base) {
 
 }  // namespace
 
+// A line's floor (line_bound.h): its figures, bay 0's stops and the binding chain.
+void PrintLine(const bound::LineParams& p) {
+  const bound::LineResult r = bound::ComputeLine(p);
+  std::printf("# lower bound on cycle_s: %s, a line of %zu stops, %d bays\n", p.name.c_str(),
+              p.stops.size(), p.bays);
+  std::printf("visit floors (approach + process + retreat, s):");
+  for (const auto& [kind, v] : r.visit_s) std::printf(" %s %.3f", kind.c_str(), v);
+  std::printf("\nround trips (set's work end to the next approach, s):");
+  for (const auto& [arm, v] : r.round_trip_s) std::printf(" %s %.3f", arm.c_str(), v);
+  std::printf("\nbay 0's stops (arrival to departure, s):");
+  for (const double v : r.stop_s) std::printf(" %.3f", v);
+  std::printf("\nindex %.3f s; one bay %.3f s; interval %.3f s; span %.3f s\n", p.index_s,
+              r.one_bay_s, r.interval_s, r.span_s);
+  std::printf("binding chain by category (s):");
+  for (const auto& [cat, v] : r.by_category) std::printf(" %s %.3f", cat.c_str(), v);
+  // The chain, one line a stop (or an exchange): its seconds by category.
+  std::printf("\nbinding chain, by stop:\n");
+  std::string where;
+  std::map<std::string, double> sums;
+  auto flush = [&] {
+    if (where.empty()) return;
+    double total = 0;
+    std::string parts;
+    for (const auto& [cat, v] : sums) {
+      total += v;
+      char buf[64];
+      std::snprintf(buf, sizeof(buf), " %s %.3f", cat.c_str(), v);
+      if (v > 0) parts += buf;
+    }
+    std::printf("  %-18s %8.3f  %s\n", where.c_str(), total, parts.c_str());
+    sums.clear();
+  };
+  for (const bound::LinePiece& piece : r.chain) {
+    // "bay B stop S ..." or "bay B ...".
+    const size_t stop = piece.what.find(" stop ");
+    const std::string at = stop == std::string::npos
+                               ? piece.what.substr(0, piece.what.find(' ', 4))
+                               : piece.what.substr(0, piece.what.find(' ', stop + 6));
+    if (at != where) flush();
+    where = at;
+    sums[piece.category] += piece.s;
+  }
+  flush();
+  std::printf("bound_s %.3f (span / %d bays)", r.bound_s, p.bays);
+  if (p.reference_cycle_s > 0) {
+    std::printf("; planned cycle_s %.3f, %.3f above (x%.3f)", p.reference_cycle_s,
+                p.reference_cycle_s - r.bound_s, p.reference_cycle_s / r.bound_s);
+  }
+  std::printf("\n");
+}
+
 int main(int argc, char** argv) {
   if (argc < 2) return Usage();
   std::string path = argv[1];
@@ -175,6 +229,20 @@ int main(int argc, char** argv) {
   }
   const char* ws = std::getenv("BUILD_WORKSPACE_DIRECTORY");
   if (!path.empty() && path[0] != '/' && ws != nullptr) path = std::string(ws) + "/" + path;
+  try {
+    // A line's file (line_bound.h, run 291): its own floor; no sweeps.
+    std::ifstream in(path);
+    std::stringstream text;
+    text << in.rdbuf();
+    if (bound::IsLineFile(text.str())) {
+      if (sensitivity || levers || !sweep.empty()) return Usage();
+      PrintLine(bound::ParseLineParams(text.str()));
+      return 0;
+    }
+  } catch (const std::exception& e) {
+    std::fprintf(stderr, "cycle_bound: %s\n", e.what());
+    return 1;
+  }
   bound::Params p;
   try {
     p = bound::ReadParams(path);

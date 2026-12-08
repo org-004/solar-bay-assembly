@@ -232,6 +232,7 @@ struct PhysicsRun::Impl {
   // The track's command at plan time t, with the arm's planned
   // accelerations in the feedforward.
   void DriveTrack(double t, bool moving) {
+    if (track_motor < 0) return;  // A fixed base (a line's arm, run 291).
     const ArmHandle& h = handles.arms[arm];
     Eigen::VectorXd q, v, a;
     Sample(t, &q, &v, &a);
@@ -297,7 +298,7 @@ struct PhysicsRun::Impl {
     // module where the physics has it.
     const ArmHandle& h = handles.arms[arm];
     for (int j = 0; j < 6; ++j) w.arms[arm].config[j] = data->qpos[h.qpos[j]];
-    w.arms[arm].config[6] = data->qpos[h.track_qpos];
+    if (h.track_qpos >= 0) w.arms[arm].config[6] = data->qpos[h.track_qpos];
     const Frame module = BodyFrame(*data, carried_body);
     const Built built = player->BuiltAt(w);
     const std::vector<int>& on = rail_mode ? built.rails : built.modules;
@@ -426,11 +427,11 @@ bool PhysicsRun::Impl::StepOnce() {
   Eigen::VectorXd q, v, a;
   Sample(now, &q, &v, &a);
   const ArmHandle& h = handles.arms[arm];
-  f.track_error_mm = std::abs(data->qpos[h.track_qpos] - q[6]) * 1e3;
+  if (track_motor >= 0) f.track_error_mm = std::abs(data->qpos[h.track_qpos] - q[6]) * 1e3;
   for (int j = 0; j < 6; ++j) {
     f.torque_ratio[j] = std::abs(data->actuator_force[follower_arm->motor[j]]) / torque_limit[j];
   }
-  f.torque_ratio[6] = std::abs(data->actuator_force[track_motor]) / torque_limit[6];
+  if (track_motor >= 0) f.torque_ratio[6] = std::abs(data->actuator_force[track_motor]) / torque_limit[6];
   if ((tick - hold_ticks) % sample_every == 0) {
     // mj_step leaves the frames of the state before its integration; the
     // figures are of the state after it.
@@ -652,7 +653,6 @@ std::unique_ptr<PhysicsRun> PhysicsRun::Create(const Layout& layout, const Plan&
   mjModel* m = r.model.get();
   r.handles = FindHandles(*m, r.stage_layout);
   const ArmHandle& h = r.handles.arms[r.arm];
-  if (h.track_qpos < 0) return fail("the module arm has no track");
 
   // Timestep and contacts (physics/physics_run.h).
   m->opt.timestep = options.timestep;
@@ -707,12 +707,15 @@ std::unique_ptr<PhysicsRun> PhysicsRun::Create(const Layout& layout, const Plan&
                                         prefix + "work_" + r.tool});
   if (!r.follower_arm) return fail("the physics model's arm has no motors where expected");
   r.track_motor = mj_name2id(m, mjOBJ_ACTUATOR, (prefix + "track_motor").c_str());
-  if (r.track_motor < 0) return fail("no track motor");
-  r.track_lag = (-m->actuator_biasprm[mjNBIAS * r.track_motor + 2] + m->dof_damping[h.track_dof]) /
-                m->actuator_gainprm[mjNGAIN * r.track_motor];
+  // A line's arm stands on a fixed base (run 291): no track, its ratio and error 0.
+  if (h.track_qpos >= 0 && r.track_motor < 0) return fail("no track motor");
+  if (r.track_motor >= 0) {
+    r.track_lag = (-m->actuator_biasprm[mjNBIAS * r.track_motor + 2] + m->dof_damping[h.track_dof]) /
+                  m->actuator_gainprm[mjNGAIN * r.track_motor];
+  }
   r.work_site = r.follower_arm->tip_site;
   for (int j = 0; j < 6; ++j) r.torque_limit.push_back(r.follower_arm->torque_limit[j]);
-  r.torque_limit.push_back(m->actuator_forcerange[2 * r.track_motor + 1]);
+  r.torque_limit.push_back(r.track_motor < 0 ? 1.0 : m->actuator_forcerange[2 * r.track_motor + 1]);
   SuctionOptions so;
   so.tool_body = prefix + "tool_mount";
   so.tip_site = prefix + "work_" + r.tool;
@@ -745,12 +748,12 @@ std::unique_ptr<PhysicsRun> PhysicsRun::Create(const Layout& layout, const Plan&
   if (r.rail_mode) ZeroHeldRail(m, r.data.get(), prefix + "held_rail");
   mj_resetDataKeyframe(m, r.data.get(), 0);
   for (int j = 0; j < 6; ++j) r.data->ctrl[r.follower_arm->motor[j]] = r.data->qpos[h.qpos[j]];
-  r.data->ctrl[r.track_motor] = r.data->qpos[h.track_qpos];
+  if (r.track_motor >= 0) r.data->ctrl[r.track_motor] = r.data->qpos[h.track_qpos];
   mj_forward(m, r.data.get());
   // Exactly the plan's angles, not their round trip through degrees.
   const Config c0 = r.ConfigOf(r.start);
   for (int j = 0; j < 6; ++j) r.data->qpos[h.qpos[j]] = c0[j];
-  r.data->qpos[h.track_qpos] = c0[6];
+  if (h.track_qpos >= 0) r.data->qpos[h.track_qpos] = c0[6];
   mj_forward(m, r.data.get());
   if (r.rail_mode) {
     // The free rail where the arm's held rail is, and welded there; with
