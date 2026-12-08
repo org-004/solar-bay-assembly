@@ -35,6 +35,7 @@
 #include <gtest/gtest.h>
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <stdexcept>
 #include <string>
@@ -42,6 +43,7 @@
 #include <vector>
 
 #include "field_placement/bay_figures.h"
+#include "field_placement/engage_offset.h"
 #include "field_placement/entry_path.h"
 #include "field_placement/joint_capture.h"
 #include "field_placement/joint_model.h"
@@ -65,8 +67,9 @@ constexpr double kBaselineBound8[3] = {6.70, 6.25, 6.20};
 // Task 217: the fast masts (0.40 m/s, 2 m/s^2, P7 braking 1.0 m/s^2 with
 // the overshoot) are the default; run 158's masts on 300 kN/m are slower
 // than the default's baselines (s; the 9- and 8-module bays at run 158's
-// masts: 6.967 and 6.146).
-constexpr double kSlowBaselineAbove[2] = {6.90, 6.10};
+// masts: 6.967 and 6.146; task 305, the placed bay on the row's support:
+// the 9's 6.565 against the default's 6.343).
+constexpr double kSlowBaselineAbove[2] = {6.50, 6.10};
 
 TEST(JointCapture, BareAndLeadInAgreeWithTheGeometry) {
   for (double w : {0.0, 0.003}) {
@@ -506,4 +509,24 @@ TEST(SlowMasts, WithinItsLimitsOn300kNmAndSlower) {
 }
 
 }  // namespace
+
+// Task 305: 300's pitch offset at engage: atan((c - s) / L), s the bought
+// profiler's 3-sigma budget (0.41 mm); on only as far as the far point needs.
+TEST(EngageOffset, FromTheClearanceAndTheSensingBudget) {
+  const double deg = 3.14159265358979 / 180.0;
+  const SensorSettings s;
+  const double sigma = s.angle_sigma_deg * deg;
+  EXPECT_NEAR(EngageOffsetMax(0.0010, kNeckLength, s.neck_sigma, sigma) / deg, 0.337, 0.002);
+  EXPECT_NEAR(EngageOffsetMax(0.0015, kNeckLength, s.neck_sigma, sigma) / deg, 0.623, 0.002);
+  EXPECT_EQ(EngageOffsetMax(0.0004, kNeckLength, s.neck_sigma, sigma), 0.0);
+  const double max = EngageOffsetMax(0.0010, kNeckLength, s.neck_sigma, sigma);
+  const std::array<double, 6> hold{}, aligned{};
+  // The seat 60 mm under the far point: clear, no offset; 5 mm over it: the
+  // offset raises the far point (8.6 m from the end) by 15 mm; 60 mm over: capped.
+  EXPECT_EQ(EngagePitchOffset(hold, aligned, 4.4, -4.2, 0.0, -0.060, max), 0.0);
+  EXPECT_NEAR(EngagePitchOffset(hold, aligned, 4.4, -4.2, 0.0, 0.005, max) * 8.6, 0.015, 1e-9);
+  EXPECT_EQ(EngagePitchOffset(hold, aligned, 4.4, -4.2, 0.0, 0.060, max), max);
+  EXPECT_EQ(EngagePitchOffset(hold, aligned, 4.4, -4.2, 0.0, 0.060, 0.0), 0.0);
+}
+
 }  // namespace cell::field_placement
