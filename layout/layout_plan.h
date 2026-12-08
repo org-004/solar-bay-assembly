@@ -286,6 +286,12 @@ struct PlanResult {
   double seconds = 0.0;        // Wall time of planning (steady clock).
   std::vector<std::string> faults;  // Why the plan is not complete.
   VerifyReport verify;         // VerifyPlan's report on the plan, when run.
+  // A line back to back (run 290): the bays' plans, tube starts and arms'
+  // shifts that JoinBays joined, so that PlanRun may join them again with a
+  // bay put off (JoinLineAgain, layout/layout_bays_plan.cc).
+  std::vector<Plan> bay_plans;
+  std::vector<double> bay_starts, bay_shifts;
+  int bay_stride = 0;  // The steps a bay (BayRun::stride).
 };
 
 // plan_layout's exit status (task 255): 1 when the plan is not complete or

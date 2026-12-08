@@ -444,6 +444,17 @@ struct Line {
   Vec3 head_size{};             // One head's box (x across, y along, z up).
   double heads_drop_m = 0.0;    // How far the heads drop below their set pose.
   double hold_down_lift_m = 0.0;  // The hold-down's pad above a rail's top, lifted.
+  // Optional "rail" (run 290): the rail's shape where it is not today's
+  // (bay/bay_hardware.h); 0 is today's. RailMassOf, layout/layout_line.h.
+  double rail_length_m = 0.0;   // Across the tube.
+  double rail_sheet_m = 0.0;    // The hat's sheet.
+  double rail_mass_kg = 0.0;    // With its strap, pins and bolt.
+  double rail_strap_mass_kg = 0.0;  // Of which the strap, pins and bolt.
+  double rail_yaw_inertia = 0.0;  // kg m2 about its CoG, the design's (stated).
+  double rail_span_m = 0.0;     // Its rivet holes across the tube (stated).
+  // Optional "takes_early" (run 290): each arm's first take of a stage may
+  // start with the transfer to it and hold its part through it.
+  bool takes_early = false;
   std::string note;
   std::string basis;
 };

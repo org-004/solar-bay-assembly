@@ -29,7 +29,20 @@
 //                             (layout/layout_bays.h, NextTubeStart);
 //   head_span_m, heads_park_x_m, head_size, heads_drop_m, hold_down_lift_m
 //                             the geometry the line's rows hold
-//                             (layout/layout_line_rows.h).
+//                             (layout/layout_line_rows.h);
+//   rail (optional, run 290)  the rail's length, sheet and mass with its
+//                             strap where it is not today's: the model
+//                             draws every rail so (held, on the tube; the
+//                             strap's share of the mass on its boxes) and
+//                             the checker's load rows weigh it; its yaw
+//                             inertia and rivet span are the design's,
+//                             stated (layout_model_test holds the inertia);
+//   takes_early (optional, run 290)
+//                             each arm's first take (rail_take,
+//                             module_take) of each stage may start with the
+//                             transfer to the stage and hold its part through
+//                             it, as first_rail_early does for the stage's
+//                             first rail (layout/layout_ways.h).
 // With a line the bay has no hole kinds (locate, pin, swage) and no pin
 // magazines: a module is fastened while it is set (PointCount 0).
 // A pallet's "points" (layout/layout_parts.h, Pallet) let each module arm
@@ -40,6 +53,7 @@
 
 #include <nlohmann/json.hpp>
 
+#include "bay/bay_hardware.h"
 #include "layout/layout.h"
 
 namespace cell::layout {
@@ -53,6 +67,15 @@ void ApplyLine(Layout* l);
 
 inline bool IsLine(const Layout& l) { return l.line.has_value(); }
 inline bool BackToBack(const Layout& l) { return l.line && l.line->back_to_back; }
+// A line's "takes_early" (run 290).
+inline bool TakesEarly(const Layout& l) { return l.line && l.line->takes_early; }
+// Whether a take may start with its stage's transfer: first_rail_early or
+// takes_early (layout/layout_ways.h).
+inline bool AnyEarlyTake(const Layout& l) { return l.first_rail_early || TakesEarly(l); }
+// The mass of a rail with its strap: the line's "rail", else today's.
+inline double RailMassOf(const Layout& l) {
+  return l.line && l.line->rail_mass_kg > 0.0 ? l.line->rail_mass_kg : bay::kRailMass;
+}
 
 // The seconds a module_set adds to its work row's: the rivet sets and the
 // heads' drop.

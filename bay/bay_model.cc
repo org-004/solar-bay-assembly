@@ -104,13 +104,13 @@ constexpr double kStrapOpenThickness = 0.020;
 // The boxes of a rail with its strap, in the rail's frame (origin on the
 // tube's axis, the rail's long side along X), in the order of the file. With
 // `strap_open` the strap is drawn open (see RailBodyXml in the header).
-std::vector<Box> RailBoxes(bool strap_open) {
-  const double half_length = kRailLength / 2.0;
+std::vector<Box> RailBoxes(bool strap_open, const RailShape& shape) {
+  const double half_length = shape.length / 2.0;
   const double half_top = kRailTopWidth / 2.0;
-  const double half_sheet = kRailSheet / 2.0;
+  const double half_sheet = shape.sheet / 2.0;
   // The top face and the underside of the top sheet.
   const double top_centre = kRailTopHeight - half_sheet;
-  const double under_top = kRailTopHeight - kRailSheet;
+  const double under_top = kRailTopHeight - shape.sheet;
   const double bottom = kRailTopHeight - kRailDepth;
   // The webs stand just inside the top's edge; the feet reach out from them.
   const double web_y = half_top - half_sheet;
@@ -440,18 +440,24 @@ std::string TubeBodyXml(int bay_modules) {
 
 std::string RailBodyXml(const std::string& name,
                         const std::array<double, 3>& pos, int index,
-                        bool strap_open, int bay_modules) {
-  const std::vector<Box> boxes = RailBoxes(strap_open);
-  double volume = 0.0;
-  for (const Box& box : boxes) volume += box.Volume();
+                        bool strap_open, int bay_modules, const RailShape& shape) {
+  const std::vector<Box> boxes = RailBoxes(strap_open, shape);
+  // With a strap_mass the strap's boxes share it and the rail's the rest;
+  // without, every box its share of the volume (today's rail).
+  const bool split = shape.strap_mass >= 0.0;
+  auto strap = [](const Box& b) { return b.suffix.rfind("_strap", 0) == 0; };
+  double volume = 0.0, strap_volume = 0.0;
+  for (const Box& box : boxes) (split && strap(box) ? strap_volume : volume) += box.Volume();
   std::string text = BodyOpen(name, pos);
   // Each geom's mass is rounded to the six decimals it is written with, and
   // the last takes what is left, so that the printed masses add up to the
   // rail's.
   double rounded_sum = 0.0;
   for (size_t i = 0; i < boxes.size(); ++i) {
-    double mass = kRailMass * boxes[i].Volume() / volume;
-    mass = (i + 1 == boxes.size()) ? kRailMass - rounded_sum : RoundMass(mass);
+    double mass = !split ? shape.mass * boxes[i].Volume() / volume
+                  : strap(boxes[i]) ? shape.strap_mass * boxes[i].Volume() / strap_volume
+                                    : (shape.mass - shape.strap_mass) * boxes[i].Volume() / volume;
+    mass = (i + 1 == boxes.size()) ? shape.mass - rounded_sum : RoundMass(mass);
     rounded_sum += RoundMass(mass);
     text += GeomLine(name, kSteel, boxes[i], mass);
   }
@@ -524,7 +530,7 @@ std::string BayModelXml(const BayModelOptions& options) {
     const Eigen::Vector3d at = RailPose(rail).translation();
     text += "\n      <!-- Rail " + std::to_string(rail) + ". -->\n";
     text += RailBodyXml(RailName(rail), {at.x(), at.y(), at.z()}, rail, false,
-                        options.bay_modules);
+                        options.bay_modules, options.rail);
   }
   for (int module = 0; module < options.modules; ++module) {
     const Eigen::Vector3d at = ModulePose(module).translation();

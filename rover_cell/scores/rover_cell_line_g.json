@@ -1,0 +1,739 @@
+{
+  "layout": "rover_cell_line_g",
+  "layout_sha256": "c65e8f975e1b854d31b10b1953bbbe1d3cac026d12f231a8cdbc53bc641ea9d8",
+  "plan_sha256": "b5718146dce55380b7313c0d4350d8920668b760b53efd0f561c6fc62828f8dc",
+  "rates_sha256": "92ab60e5a186cfa526dc292ba67cf3583391499d692475f143aaa1287ab63614",
+  "measures": [
+    {
+      "name": "cycle_s",
+      "rank": "P0",
+      "value": 136.517423,
+      "unit": "s",
+      "better": "lower",
+      "known": "planned",
+      "basis": "the committed plan's 3 bays back to back: (end of bay 2's bay_out - start of bay 0's tube_in) / 3; kinematic, on assumed speeds and process times"
+    },
+    {
+      "name": "failures_per_bay",
+      "rank": "P0",
+      "value": 0.0887,
+      "unit": "1",
+      "better": "lower",
+      "known": "modelled",
+      "basis": "count of operations by kind x rates of scores/rates.json; 100% of it on rates of basis ours"
+    },
+    {
+      "name": "physics_share",
+      "rank": "P0",
+      "value": 0.0,
+      "unit": "1",
+      "better": "higher",
+      "known": "counted",
+      "basis": "no committed, repeatable run in physics of this layout's arms and parts"
+    },
+    {
+      "name": "part_count",
+      "rank": "P1",
+      "value": 33.0,
+      "unit": "1",
+      "better": "lower",
+      "known": "counted",
+      "basis": "pieces of equipment by the rule of layout/scorecard.md"
+    },
+    {
+      "name": "arms",
+      "rank": "P1",
+      "value": 6.0,
+      "unit": "1",
+      "better": "lower",
+      "known": "counted",
+      "basis": "arms of the layout"
+    },
+    {
+      "name": "driven_axes",
+      "rank": "P1",
+      "value": 45.0,
+      "unit": "1",
+      "better": "lower",
+      "known": "counted",
+      "basis": "arm joints, tracks, driven tools and grips by the rule of layout/scorecard.md"
+    },
+    {
+      "name": "placement_mm",
+      "rank": "P1",
+      "value": null,
+      "unit": "mm",
+      "better": "lower",
+      "known": "none",
+      "basis": "nothing is held or sensed in this cell; the stand-in cell's figure is another cell's"
+    },
+    {
+      "name": "mass_in_transit_kg",
+      "rank": "P2",
+      "value": 5812.0,
+      "unit": "kg",
+      "better": "lower",
+      "known": "counted",
+      "basis": "the transport row's parts less infed parts (owner's definition)"
+    },
+    {
+      "name": "input_tolerance",
+      "rank": "P2",
+      "value": null,
+      "unit": "mm",
+      "better": "higher",
+      "known": "none",
+      "basis": "nothing is sensed in this cell, so no error of the infed parts is measured or corrected"
+    },
+    {
+      "name": "plan_s",
+      "rank": "P2",
+      "value": null,
+      "unit": "s",
+      "better": "lower",
+      "known": "none",
+      "basis": "the committed plan does not hold the time plan_layout took"
+    }
+  ],
+  "figures": [
+    {
+      "name": "one_bay_s",
+      "value": 148.92548,
+      "unit": "s",
+      "known": "planned",
+      "basis": "bay 0 of the committed plan alone, from the start of its tube_in to the end of its bay_out"
+    },
+    {
+      "name": "interval_s",
+      "value": 130.973999,
+      "unit": "s",
+      "known": "planned",
+      "basis": "from the end of bay 1's bay_out to the end of bay 2's"
+    }
+  ],
+  "mix": {
+    "layout_m8": "rover_cell_line_g_m8",
+    "layout_m8_sha256": "b0f744e967c9877d42c9b28e178eb9e5dae9e181cd8ee2d000b3a934433a9f31",
+    "plan_m8_sha256": "e58a105802b8ee86516d6b2df6deff70bdf7d875cee7d33ed4a85fa48f5e86ab",
+    "bound_sha256": "",
+    "bound_m8_sha256": "",
+    "cycle_s_m9": 136.517423,
+    "cycle_s_m8": 136.366797,
+    "bound_s_m9": null,
+    "bound_s_m8": null,
+    "measures": [
+      {
+        "name": "s_per_module",
+        "rank": "P0",
+        "value": 16.052013,
+        "unit": "s",
+        "better": "lower",
+        "known": "planned",
+        "basis": "three bays of 8 modules and three of 9 back to back, all the seconds over all 51 modules: (cycle_s at 8 + cycle_s at 9) / 17; cycle_s at 9 (rover_cell_line_g) 136.52 s, at 8 (rover_cell_line_g_m8) 136.37 s"
+      },
+      {
+        "name": "s_per_module_m9",
+        "rank": "beside",
+        "value": 15.168603,
+        "unit": "s",
+        "better": "lower",
+        "known": "planned",
+        "basis": "cycle_s at 9 / 9, rover_cell_line_g"
+      },
+      {
+        "name": "s_per_module_m8",
+        "rank": "beside",
+        "value": 17.04585,
+        "unit": "s",
+        "better": "lower",
+        "known": "planned",
+        "basis": "cycle_s at 8 / 8, rover_cell_line_g_m8's committed plan"
+      },
+      {
+        "name": "s_per_module_worse",
+        "rank": "beside",
+        "value": 17.04585,
+        "unit": "s",
+        "better": "lower",
+        "known": "planned",
+        "basis": "the larger of the two types' seconds a module: 8 modules"
+      },
+      {
+        "name": "s_per_module_bound",
+        "rank": "beside",
+        "value": null,
+        "unit": "s",
+        "better": "lower",
+        "known": "none",
+        "basis": "a bound file of one of the two layouts is missing"
+      }
+    ],
+    "process_m8": {
+      "bay": 0,
+      "span_s": 127.480559,
+      "pass_links": 6,
+      "all_s": 175.52,
+      "all_assumed_s": 175.52,
+      "all_backed_s": 0.0,
+      "critical_s": 59.837899,
+      "critical_assumed_s": 59.837899,
+      "critical_backed_s": 0.0,
+      "kinds": [
+        {
+          "kind": "rail_take",
+          "basis": "ours",
+          "class": "assumed",
+          "all_s": 18.0,
+          "critical_s": 8.0
+        },
+        {
+          "kind": "rail_set",
+          "basis": "ours",
+          "class": "assumed",
+          "all_s": 29.7,
+          "critical_s": 13.712236
+        },
+        {
+          "kind": "strap_bolt",
+          "basis": "ours",
+          "class": "assumed",
+          "all_s": 56.7,
+          "critical_s": 25.2
+        },
+        {
+          "kind": "module_take",
+          "basis": "ours",
+          "class": "assumed",
+          "all_s": 16.0,
+          "critical_s": 0.0
+        },
+        {
+          "kind": "module_set",
+          "basis": "ours",
+          "class": "assumed",
+          "all_s": 50.12,
+          "critical_s": 7.925663
+        },
+        {
+          "kind": "clamp",
+          "basis": "ours",
+          "class": "assumed",
+          "all_s": 5.0,
+          "critical_s": 5.0
+        }
+      ]
+    },
+    "torque_m8": {
+      "name": "motor_torque_ratio",
+      "figure": 0.87,
+      "limit": 0.88,
+      "unit": "1",
+      "holds": "<=",
+      "pass": true,
+      "basis": "worst |torque| over the motor's limit against the arm's limit, inverse dynamics along every segment of the plan's bays: module_arm_a j2, step 53 (bay 0, move wait -> module_take 4 approach), 0.8700 against its limit 0.88; every arm gated; limits physics-safe (task 220, measured again by tasks 228 and 227): 1.0 less physics' largest excess over inverse dynamics, servos unclipped, legs on a smooth reference, motors from KUKA's data (task 227), rover_cell_v12 and _m8 bay 0: KR 210 0.88 (+0.1184, module_arm_a j4), KR 20 0.90 (+0.0912, pin_arm_b j2), KR 10 0.93 (+0.0655, bolt_arm j1); time-optimal legs (task 268) against their own physics-safe limits, measured segment by segment on rover_cell_v15_legs_m8 bay 0, servos unclipped, each at most its model's: KR 210 0.88 (+0.0549, module_arm_a j4), KR 20 0.87 (+0.1257, pin_arm_c j2), KR 10 0.93 (none); time-optimal legs: rail_arm_0 j3 0.8587 <= 0.87 (step 4, bay 0, 60 legs), rail_arm_1 j3 0.8587 <= 0.87 (step 18, bay 0, 48 legs), module_arm_a j3 0.7838 <= 0.88 (step 37, bay 0, 36 legs), module_arm_b j3 0.8537 <= 0.88 (step 21, bay 0, 36 legs)"
+    }
+  },
+  "process": {
+    "bay": 0,
+    "span_s": 126.356739,
+    "pass_links": 5,
+    "all_s": 195.385,
+    "all_assumed_s": 195.385,
+    "all_backed_s": 0.0,
+    "critical_s": 63.0,
+    "critical_assumed_s": 63.0,
+    "critical_backed_s": 0.0,
+    "kinds": [
+      {
+        "kind": "rail_take",
+        "basis": "ours",
+        "class": "assumed",
+        "all_s": 20.0,
+        "critical_s": 10.0
+      },
+      {
+        "kind": "rail_set",
+        "basis": "ours",
+        "class": "assumed",
+        "all_s": 33.0,
+        "critical_s": 16.5
+      },
+      {
+        "kind": "strap_bolt",
+        "basis": "ours",
+        "class": "assumed",
+        "all_s": 63.0,
+        "critical_s": 31.5
+      },
+      {
+        "kind": "module_take",
+        "basis": "ours",
+        "class": "assumed",
+        "all_s": 18.0,
+        "critical_s": 0.0
+      },
+      {
+        "kind": "module_set",
+        "basis": "ours",
+        "class": "assumed",
+        "all_s": 56.385,
+        "critical_s": 0.0
+      },
+      {
+        "kind": "clamp",
+        "basis": "ours",
+        "class": "assumed",
+        "all_s": 5.0,
+        "critical_s": 5.0
+      }
+    ]
+  },
+  "gates": [
+    {
+      "name": "check_rows_failed",
+      "figure": 0.0,
+      "limit": 0.0,
+      "unit": "rows",
+      "holds": "<=",
+      "pass": true,
+      "basis": "rows of check_layout that do not pass, of 737"
+    },
+    {
+      "name": "least_clearance_m",
+      "figure": 0.053,
+      "limit": 0.05,
+      "unit": "m",
+      "holds": ">=",
+      "pass": true,
+      "basis": "least distance outside working zones over the plan's schedule, from VerifyPlan; nut_arm_1_tool_nutrunner_body to bay_rail_9_web_a_pos (arm nut_arm_1), step 239 at 374.25 s"
+    },
+    {
+      "name": "least_work_clearance_m",
+      "figure": 0.03,
+      "limit": 0.015,
+      "unit": "m",
+      "holds": ">=",
+      "pass": true,
+      "basis": "least distance inside working zones (a tool and its part at a still workpiece) over the plan's schedule, from VerifyPlan; module_arm_b_held_module_flange_long_a to pallet1_module_6_frame_long_a (arm module_arm_b), step 79 at 125.75 s"
+    },
+    {
+      "name": "mass_in_transit_kg",
+      "figure": 5812.0,
+      "limit": 13608.0,
+      "unit": "kg",
+      "holds": "<=",
+      "pass": true,
+      "basis": "the owner's limit for one container, 30,000 lb"
+    },
+    {
+      "name": "motor_torque_ratio",
+      "figure": 0.87,
+      "limit": 0.88,
+      "unit": "1",
+      "holds": "<=",
+      "pass": true,
+      "basis": "worst |torque| over the motor's limit against the arm's limit, inverse dynamics along every segment of the plan's bays: module_arm_a j2, step 53 (bay 0, move wait -> module_take 4 approach), 0.8700 against its limit 0.88; every arm gated; limits physics-safe (task 220, measured again by tasks 228 and 227): 1.0 less physics' largest excess over inverse dynamics, servos unclipped, legs on a smooth reference, motors from KUKA's data (task 227), rover_cell_v12 and _m8 bay 0: KR 210 0.88 (+0.1184, module_arm_a j4), KR 20 0.90 (+0.0912, pin_arm_b j2), KR 10 0.93 (+0.0655, bolt_arm j1); time-optimal legs (task 268) against their own physics-safe limits, measured segment by segment on rover_cell_v15_legs_m8 bay 0, servos unclipped, each at most its model's: KR 210 0.88 (+0.0549, module_arm_a j4), KR 20 0.87 (+0.1257, pin_arm_c j2), KR 10 0.93 (none); time-optimal legs: rail_arm_0 j3 0.8587 <= 0.87 (step 4, bay 0, 60 legs), rail_arm_1 j3 0.8587 <= 0.87 (step 18, bay 0, 60 legs), module_arm_a j3 0.7838 <= 0.88 (step 37, bay 0, 36 legs), module_arm_b j3 0.8537 <= 0.88 (step 21, bay 0, 45 legs)"
+    }
+  ],
+  "torque": [
+    {
+      "arm": "rail_arm_0",
+      "model": "kr20_r1810_2",
+      "gated": true,
+      "ratio": 0.8598,
+      "limit": 0.9,
+      "axis": "j2",
+      "step": 46,
+      "bay": 0,
+      "segment": "move rail_take 6 retreat -> rail_set 6 approach",
+      "segments": 75,
+      "leg_ratio": 0.8587,
+      "leg_limit": 0.87,
+      "leg_axis": "j3",
+      "leg_step": 4,
+      "leg_bay": 0,
+      "leg_segments": 60
+    },
+    {
+      "arm": "rail_arm_1",
+      "model": "kr20_r1810_2",
+      "gated": true,
+      "ratio": 0.8599,
+      "limit": 0.9,
+      "axis": "j2",
+      "step": 48,
+      "bay": 0,
+      "segment": "move wait -> rail_take 7 approach",
+      "segments": 75,
+      "leg_ratio": 0.8587,
+      "leg_limit": 0.87,
+      "leg_axis": "j3",
+      "leg_step": 18,
+      "leg_bay": 0,
+      "leg_segments": 60
+    },
+    {
+      "arm": "nut_arm_0",
+      "model": "kr10_r1100_2",
+      "gated": true,
+      "ratio": 0.8896,
+      "limit": 0.93,
+      "axis": "j2",
+      "step": 64,
+      "bay": 0,
+      "segment": "move wait -> strap_bolt 8 approach",
+      "segments": 75
+    },
+    {
+      "arm": "nut_arm_1",
+      "model": "kr10_r1100_2",
+      "gated": true,
+      "ratio": 0.8896,
+      "limit": 0.93,
+      "axis": "j2",
+      "step": 19,
+      "bay": 0,
+      "segment": "move wait -> strap_bolt 3 approach",
+      "segments": 75
+    },
+    {
+      "arm": "module_arm_a",
+      "model": "kr210_r2700_2",
+      "gated": true,
+      "ratio": 0.87,
+      "limit": 0.88,
+      "axis": "j2",
+      "step": 53,
+      "bay": 0,
+      "segment": "move wait -> module_take 4 approach",
+      "segments": 72,
+      "leg_ratio": 0.7838,
+      "leg_limit": 0.88,
+      "leg_axis": "j3",
+      "leg_step": 37,
+      "leg_bay": 0,
+      "leg_segments": 36
+    },
+    {
+      "arm": "module_arm_b",
+      "model": "kr210_r2700_2",
+      "gated": true,
+      "ratio": 0.87,
+      "limit": 0.88,
+      "axis": "j2",
+      "step": 34,
+      "bay": 0,
+      "segment": "move wait -> module_take 1 approach",
+      "segments": 90,
+      "leg_ratio": 0.8537,
+      "leg_limit": 0.88,
+      "leg_axis": "j3",
+      "leg_step": 21,
+      "leg_bay": 0,
+      "leg_segments": 45
+    }
+  ],
+  "part_count": [
+    {
+      "kind": "arm",
+      "count": 6
+    },
+    {
+      "kind": "track",
+      "count": 0
+    },
+    {
+      "kind": "tool",
+      "count": 6
+    },
+    {
+      "kind": "tool_stand",
+      "count": 0
+    },
+    {
+      "kind": "holder_stand",
+      "count": 2
+    },
+    {
+      "kind": "holder_grip",
+      "count": 2
+    },
+    {
+      "kind": "holder_end_unit",
+      "count": 1
+    },
+    {
+      "kind": "item",
+      "count": 16
+    },
+    {
+      "kind": "pin_magazine",
+      "count": 0
+    }
+  ],
+  "driven_axes": [
+    {
+      "kind": "arm_joint",
+      "count": 36
+    },
+    {
+      "kind": "track",
+      "count": 0
+    },
+    {
+      "kind": "tool",
+      "count": 6
+    },
+    {
+      "kind": "holder_grip",
+      "count": 2
+    },
+    {
+      "kind": "holder_angle_pin",
+      "count": 1
+    }
+  ],
+  "mass_in_transit": [
+    {
+      "component": "arms",
+      "name": "rail_arm_0",
+      "mass_kg": 255.0
+    },
+    {
+      "component": "tools",
+      "name": "rail_arm_0 rail_gripper",
+      "mass_kg": 10.0
+    },
+    {
+      "component": "arms",
+      "name": "rail_arm_1",
+      "mass_kg": 255.0
+    },
+    {
+      "component": "tools",
+      "name": "rail_arm_1 rail_gripper",
+      "mass_kg": 10.0
+    },
+    {
+      "component": "arms",
+      "name": "nut_arm_0",
+      "mass_kg": 55.0
+    },
+    {
+      "component": "tools",
+      "name": "nut_arm_0 nutrunner",
+      "mass_kg": 3.0
+    },
+    {
+      "component": "arms",
+      "name": "nut_arm_1",
+      "mass_kg": 55.0
+    },
+    {
+      "component": "tools",
+      "name": "nut_arm_1 nutrunner",
+      "mass_kg": 3.0
+    },
+    {
+      "component": "arms",
+      "name": "module_arm_a",
+      "mass_kg": 1077.0
+    },
+    {
+      "component": "tools",
+      "name": "module_arm_a module_gripper",
+      "mass_kg": 36.0
+    },
+    {
+      "component": "arms",
+      "name": "module_arm_b",
+      "mass_kg": 1077.0
+    },
+    {
+      "component": "tools",
+      "name": "module_arm_b module_gripper",
+      "mass_kg": 36.0
+    },
+    {
+      "component": "items inside",
+      "name": "pedestal_module_a",
+      "mass_kg": 900.0
+    },
+    {
+      "component": "items inside",
+      "name": "pedestal_module_b",
+      "mass_kg": 900.0
+    },
+    {
+      "component": "items inside",
+      "name": "pedestal_rail_0",
+      "mass_kg": 150.0
+    },
+    {
+      "component": "items inside",
+      "name": "pedestal_rail_1",
+      "mass_kg": 150.0
+    },
+    {
+      "component": "items inside",
+      "name": "pedestal_nut_0",
+      "mass_kg": 60.0
+    },
+    {
+      "component": "items inside",
+      "name": "pedestal_nut_1",
+      "mass_kg": 60.0
+    },
+    {
+      "component": "items inside",
+      "name": "rivet_frame_0a",
+      "mass_kg": 90.0
+    },
+    {
+      "component": "items inside",
+      "name": "rivet_heads_0a",
+      "mass_kg": 60.0
+    },
+    {
+      "component": "items inside",
+      "name": "rivet_frame_0b",
+      "mass_kg": 90.0
+    },
+    {
+      "component": "items inside",
+      "name": "rivet_heads_0b",
+      "mass_kg": 60.0
+    },
+    {
+      "component": "items inside",
+      "name": "rivet_frame_1a",
+      "mass_kg": 90.0
+    },
+    {
+      "component": "items inside",
+      "name": "rivet_heads_1a",
+      "mass_kg": 60.0
+    },
+    {
+      "component": "items inside",
+      "name": "rivet_frame_1b",
+      "mass_kg": 90.0
+    },
+    {
+      "component": "items inside",
+      "name": "rivet_heads_1b",
+      "mass_kg": 60.0
+    },
+    {
+      "component": "items inside",
+      "name": "hold_down_0",
+      "mass_kg": 60.0
+    },
+    {
+      "component": "items inside",
+      "name": "hold_down_1",
+      "mass_kg": 60.0
+    }
+  ],
+  "mass_left_out": [
+    {
+      "component": "stocks inside",
+      "name": "rails",
+      "mass_kg": 250.0,
+      "why": "infed parts: pin magazines with their pins, which the owner's definition leaves out"
+    }
+  ],
+  "operations": [
+    {
+      "kind": "tube_in",
+      "count": 6,
+      "rate": 0.001,
+      "basis": "ours",
+      "expected": 0.006
+    },
+    {
+      "kind": "clamp",
+      "count": 6,
+      "rate": 0.0005,
+      "basis": "ours",
+      "expected": 0.003
+    },
+    {
+      "kind": "grip",
+      "count": 19,
+      "rate": 0.001,
+      "basis": "ours",
+      "expected": 0.019
+    },
+    {
+      "kind": "set_down",
+      "count": 19,
+      "rate": 0.001,
+      "basis": "ours",
+      "expected": 0.019
+    },
+    {
+      "kind": "bolt_run",
+      "count": 10,
+      "rate": 0.003,
+      "basis": "ours",
+      "expected": 0.03
+    },
+    {
+      "kind": "locate",
+      "count": 0,
+      "rate": 0.003,
+      "basis": "ours",
+      "expected": 0.0
+    },
+    {
+      "kind": "pin_set",
+      "count": 0,
+      "rate": 0.003,
+      "basis": "ours",
+      "expected": 0.0
+    },
+    {
+      "kind": "swage",
+      "count": 0,
+      "rate": 0.002,
+      "basis": "ours",
+      "expected": 0.0
+    },
+    {
+      "kind": "tool_change",
+      "count": 0,
+      "rate": 0.001,
+      "basis": "ours",
+      "expected": 0.0
+    },
+    {
+      "kind": "unclamp",
+      "count": 6,
+      "rate": 0.0005,
+      "basis": "ours",
+      "expected": 0.003
+    },
+    {
+      "kind": "bay_out",
+      "count": 1,
+      "rate": 0.001,
+      "basis": "ours",
+      "expected": 0.001
+    },
+    {
+      "kind": "arm_move",
+      "count": 77,
+      "rate": 0.0001,
+      "basis": "ours",
+      "expected": 0.0077
+    },
+    {
+      "kind": "hand_over",
+      "count": 0,
+      "rate": 0.005,
+      "basis": "ours",
+      "expected": 0.0
+    }
+  ]
+}

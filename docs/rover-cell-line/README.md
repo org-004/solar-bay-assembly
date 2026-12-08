@@ -2,7 +2,8 @@
 
 Run 281 drew a stop-and-go line on paper (`docs/rover-cell-line-floor/`); this task puts its
 recommended arrangement F into the layout form, the checker, the planner and the scorecard,
-and plans it at both bay types. It is v47, the chosen rover-cell version.
+and plans it at both bay types. It is v47, chosen until v48: line G (`docs/rover-cell-line-g/`, task 290) on its stations with
+the 850 mm rail and a shorter stop.
 
 ![Line F from above, to scale](line_f.svg)
 

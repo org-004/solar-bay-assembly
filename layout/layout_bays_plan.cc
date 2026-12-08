@@ -144,8 +144,43 @@ PlanResult PlanBays(const Layout& layout, const Layout* twin, const ModelPaths& 
   size_t next = 1;
   out.plan = JoinBays(plans, n, [&](const BayEvent&) { return starts[next++]; },
                      line ? &shifts : nullptr);
+  if (line) {
+    out.bay_plans = std::move(plans);
+    out.bay_starts = std::move(starts);
+    out.bay_shifts = std::move(shifts);
+    out.bay_stride = n;
+  }
   return out;
 }
+
+namespace {
+
+// A line back to back (run 290): LineShift puts each bay's arms off until
+// each arm's own work on the bay before has ended, not until the other arms'
+// work there is clear of them; a bay's first rails may then pass a module arm
+// still at the bay before's last stop. When the verifier finds two arms
+// closer than the clearance at an instant of a later bay's step, that bay and
+// every bay after it are put off by kLineDelayS and joined again (the bays'
+// plans hold: they move by whole samples), at most kLineDelayTries times.
+constexpr double kLineDelayS = 0.5;
+constexpr int kLineDelayTries = 40;
+
+// The bay (>= 1) of the first fault of two arms too close, or -1.
+int LineClashBay(const std::vector<std::string>& faults, int steps_per_bay) {
+  for (const std::string& f : faults) {
+    const size_t at = f.find("(step ");
+    if (at == std::string::npos || f.find(" and arm ") == std::string::npos ||
+        f.find("below") == std::string::npos) {
+      continue;
+    }
+    const int step = std::atoi(f.c_str() + at + 6);
+    const int bay = BayOfStep(step, steps_per_bay);
+    return std::max(bay, 1);
+  }
+  return -1;
+}
+
+}  // namespace
 
 PlanResult PlanRun(const Layout& layout, const Layout* twin, const ModelPaths& paths,
                    const std::string& layout_sha256, const std::string& twin_sha256,
@@ -177,6 +212,28 @@ PlanResult PlanRun(const Layout& layout, const Layout* twin, const ModelPaths& p
   }
   r.verify = VerifyRunWithReports(layout, twin, paths, r.plan, layout_sha256, twin_sha256,
                                   reports.front(), reports.size() > 1 ? &reports.back() : nullptr);
+  const int n = r.bay_stride;
+  for (int tries = 0; n > 0 && tries < kLineDelayTries; ++tries) {
+    const int bay = LineClashBay(r.verify.faults, n);
+    if (bay < 1 || bay >= static_cast<int>(r.bay_plans.size())) break;
+    for (size_t b = static_cast<size_t>(bay); b < r.bay_plans.size(); ++b) {
+      r.bay_shifts[b] += kLineDelayS;
+      if (b > static_cast<size_t>(bay)) r.bay_starts[b] += kLineDelayS;
+    }
+    size_t next = 1;
+    Plan again = JoinBays(r.bay_plans, n, [&](const BayEvent&) { return r.bay_starts[next++]; },
+                          &r.bay_shifts);
+    again.layout = r.plan.layout;
+    again.layout_sha256 = r.plan.layout_sha256;
+    again.bays = r.plan.bays;
+    again.bay_modules = r.plan.bay_modules;
+    again.twin = r.plan.twin;
+    again.twin_sha256 = r.plan.twin_sha256;
+    r.plan = std::move(again);
+    r.faults.push_back(Fmt("line: bay %d put off %.2f s more, its arms too close to the bay before's", bay, kLineDelayS));
+    r.verify = VerifyRunWithReports(layout, twin, paths, r.plan, layout_sha256, twin_sha256,
+                                    reports.front(), reports.size() > 1 ? &reports.back() : nullptr);
+  }
   for (const std::string& v : r.verify.faults) r.faults.push_back("verify: " + v);
   r.plan.complete = r.verify.ok && r.verify.faults.empty();
   return r;

@@ -137,7 +137,7 @@ struct Block {
 // What must have happened before a block may start.
 struct Need {
   int step = 0;          // The step's number.
-  bool work_end = false; // The end of its work segment, else of the step.
+  int work_end = 0;      // 1 the end of its work segment, 2 its start (LineSetBefore), else its end.
 };
 
 struct ArmEnd {
@@ -381,7 +381,7 @@ bool Planner::Assemble() {
                                   scene_->arm(a).use->name) != leaders.end();
     if (!leader) Lead(stage, phase, &b);
     beside(a, si, &b);
-    return BuiltAfter(b, taken);
+    return BuiltAfter(b, LineTaken(layout_, *scene_->arm(a).use, taken));
   };
   auto add_move = [&](int a, Block& block, int block_index, const Config& to,
                       const std::string& to_label, const Built& built, double& t) {
@@ -618,11 +618,11 @@ bool Planner::Assemble() {
       }
       const size_t before = moves_.size();
       add_move(a, block, bi, approach.front(), p->item + " approach",
-               BuiltAfter(built, taken), t);
+               BuiltAfter(built, LineTaken(layout_, *scene_->arm(a).use, taken)), t);
       if (moves_.size() > before && staged_ && !leader && IsHoleKind(st.kind) &&
           narrow.modules != built.modules) {
         moves_.back().narrowable = true;
-        moves_.back().narrow = BuiltAfter(narrow, taken);
+        moves_.back().narrow = BuiltAfter(narrow, LineTaken(layout_, *scene_->arm(a).use, taken));
       }
       push("approach", p->tool, p->held_approach, approach, ta);
       std::tie(block.segs.back().speed_scale, block.segs.back().path_speed) = std::tie(sa, pa);
@@ -969,11 +969,11 @@ Planner::Conflict Planner::Check(int a, const Block& b, double s, mjData* d) {
     if (o != a) horizon = std::max(horizon, state_[o].free);
   }
   std::vector<WayWindow> ways;  // first_rail_early (layout/layout_ways.h).
-  for (int k = 1; layout_.first_rail_early && staged_ && k < StageCount(layout_); ++k) {
+  for (int k = 1; AnyEarlyTake(layout_) && staged_ && k < StageCount(layout_); ++k) {
     const double moved = TransferEnd(k);
     if (moved >= 0.0) ways.push_back({moved - layout_.staging->transfer_s, moved, k - 1, BuiltAtStageStart(scopes_[k], 0)});
   }
-  if (layout_.first_rail_early && !clock_.early) ways.push_back({clock_.tube_start, clock_.tube_start + layout_.tube_in.time_s, -1, {}});
+  if (AnyEarlyTake(layout_) && !clock_.early) ways.push_back({clock_.tube_start, clock_.tube_start + layout_.tube_in.time_s, -1, {}});
   horizon = std::max(horizon, WaysHorizon(ways, end));
   const ArmMotion& m = motions_[a];
   std::vector<double> times;
@@ -1176,8 +1176,7 @@ bool Planner::Schedule() {
     if (st.kind == "rail_set") rail_set_step[st.index] = st.number;
     if (st.kind == "module_set") module_set_step[st.index] = st.number;
   }
-  // The order of work (layout/layout.h, WorkOrder).
-  const bool early_pin_tools = layout_.order.pin_tools == "early";
+  const bool early_pin_tools = layout_.order.pin_tools == "early";  // layout/layout.h, WorkOrder
   // Just in time: a step of phase "modules" of an arm that is neither a
   // take nor a set (a tool change, the take of a pin magazine) waits for
   // what that arm's next hole step waits for, so that the arm does not
@@ -1226,6 +1225,7 @@ bool Planner::Schedule() {
         auto it = gate.find(rail);
         if (it != gate.end()) needs.push_back({it->second, false});
       }
+      if (const int prev = LineSetBefore(layout_, report_.steps, st); prev > 0) needs.push_back({prev, 2});
     } else if (FirstTakeAfterAllBolts(layout_) &&
                first_take[stage_of_step_[st.number]] == st.number) {
       for (int k : bolts[stage_of_step_[st.number]]) needs.push_back({k, false});
@@ -1274,7 +1274,7 @@ bool Planner::Schedule() {
                     report_.steps[nb.step_index].what.c_str());
           break;
         }
-        const double when = need.work_end ? nb.work_end : nb.end;
+        const double when = need.work_end == 1 ? nb.work_end : need.work_end == 2 ? nb.start : nb.end;
         if (when > r) {
           r = when;
           const BayStep& q = report_.steps[nb.step_index];
