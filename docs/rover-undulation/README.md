@@ -14,3 +14,4 @@ Which crests and dips at pile A (the pile behind the joint) the rover places, an
 - `r5/`: run 254's dropped corners at 150 and 500 kN/m, 50 draws each at acad3f8.
 - `fix/`: the same points for the 9-module bay's crests with P7's turn pivoting toward the face's rim
   (task 285, `field_placement/placement_control.cc`), and `--mix --sweep 100` on it.
+- `296/`: task 296's landed tree (the pivot, P2's acceleration scale on long turns, the entry's ZV on soft sites): the twelve design-case points and the four just past the neck's rise (`und_*`, 20 draws, seed 1), 285's R5 corner at 150 kN/m (`r5_*`, 50 draws), and the ten standard sweeps (`mix100` for 300 kN/m; `b*_k150`, `b*_k200` here, `b*_k400`, `b*_k500` rerun after the entry's last change); the first line of each file is its command.
