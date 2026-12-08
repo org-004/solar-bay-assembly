@@ -70,6 +70,12 @@ struct SwayDamperSettings {
   bool damp = true;            // false: the swivel held at zero (215's entry)
   double gain_s = 0.068;       // c (s): the swivel's rad per rad/s of sway rate
   double lowpass_hz = 100.0;   // the rate's filter in the loop
+  // Task 311: the bay's pitch damped as its yaw, through the carriage's pitch
+  // (the masts' differential lift) from the same unit's pitch rate (off by default).
+  bool damp_pitch = false;
+  double pitch_gain_s = 0.068;  // s: the carriage's rad per rad/s of pitch rate
+  double pitch_max = 0.2 * 3.14159265358979 / 180.0;  // rad
+  double pitch_lowpass_hz = 20.0;  // the pitch rate's filter (100 Hz took the cradles' Z to 2,964 N on gyro noise)
   double swivel_max = 1.5 * 3.14159265358979 / 180.0;  // rad, within the swivel's +-2 deg
   double bound_hz = 10.0;      // the bound's filter
   double yaw_hz = 1.36, yaw_fastest_hz = 3.36;     // 235's bracket of the yaw mode
@@ -102,12 +108,13 @@ class SwayDamper {
   bool Within() const;
   bool WindowFull() const { return static_cast<int>(history_.size()) >= window_; }
   double swivel() const { return swivel_; }
+  double pitch() const { return pitch_; }  // task 311: the carriage's pitch command (rad)
   // The bound's parts (m): across + yaw, vertical + pitch, along; yaw, pitch.
   std::array<double, 5> SwayParts() const;
 
  private:
   SwayDamperSettings s_;
-  double reach_, dt_, alpha_, beta_, filtered_ = 0, swivel_ = 0, rate_sigma_ = 0, force_sigma_ = 0;
+  double reach_, dt_, alpha_, alpha_pitch_ = 1, beta_, filtered_ = 0, swivel_ = 0, pitch_filtered_ = 0, pitch_ = 0, rate_sigma_ = 0, force_sigma_ = 0;
   std::array<double, 3> bias_{}, slow_{};  // the bound's filters: yaw rate, pitch rate, unused
   std::array<double, 3> force_{};          // the bound's filters: across, along, vertical
   bool started_ = false;

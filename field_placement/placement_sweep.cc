@@ -954,6 +954,11 @@ int main(int argc, char** argv) {
     else if (a == "--entry-sway" && more) rs.entry_sway = fp::RealArg(args[++i]) / 1e3;
     else if (a == "--entry-replayed") rs.drive_entry = false;  // task 215: the old replayed entry
     else if (a == "--entry-no-settle") rs.entry_settle = false;  // task 215: hand over as the motion ends
+    else if (a == "--entry-pitch-damp") rs.entry_damping.damp_pitch = true;  // task 311: the bay's pitch damped in the entry
+    else if (a == "--entry-pitch-gain" && more) rs.entry_damping.pitch_gain_s = fp::RealArg(args[++i]);  // s
+    else if (a == "--p1-in-settle") rs.p1_in_settle = true;  // task 253's capture in the settle (off)
+    else if (a == "--entry-tail") rs.entry_damping.damp_pitch = rs.p1_in_settle = true;  // task 311's lever (off)
+    else if (a == "--entry-pitch-lp" && more) rs.entry_damping.pitch_lowpass_hz = fp::RealArg(args[++i]);  // Hz
     else {
       std::fprintf(stderr, "placement_sweep: unknown argument %s\n", a.c_str());
       return 2;

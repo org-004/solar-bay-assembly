@@ -15,6 +15,7 @@ double Gain(double f, double fc) { return 1.0 / std::sqrt(1.0 + (f / fc) * (f / 
 SwayDamper::SwayDamper(const SwayDamperSettings& s, double reach, double dt, std::uint32_t seed)
     : s_(s), reach_(reach), dt_(dt), rng_(seed) {
   alpha_ = dt_ / (1.0 / (kTwoPi * s_.lowpass_hz) + dt_);
+  alpha_pitch_ = dt_ / (1.0 / (kTwoPi * s_.pitch_lowpass_hz) + dt_);
   beta_ = dt_ / (1.0 / (kTwoPi * s_.bound_hz) + dt_);
   window_ = std::max(1, static_cast<int>(std::lround(1.0 / (s_.across_hz * dt_))));
   rate_sigma_ = s_.rate_noise / std::sqrt(2.0 * dt_);  // white noise sampled every dt
@@ -38,6 +39,8 @@ double SwayDamper::Step(const std::array<double, 3>& rate, const std::array<doub
   for (int i = 0; i < 3; ++i) force_[i] += beta_ * (f[i] - force_[i]);
   history_.push_back({slow_[0], slow_[1], force_[0], force_[1], force_[2]});
   while (static_cast<int>(history_.size()) > window_) history_.pop_front();
+  pitch_filtered_ += alpha_pitch_ * (w[0] - pitch_filtered_);
+  pitch_ = s_.damp_pitch ? std::clamp(-s_.pitch_gain_s * pitch_filtered_, -s_.pitch_max, s_.pitch_max) : 0.0;
   swivel_ = s_.damp ? std::clamp(-s_.gain_s * filtered_, -s_.swivel_max, s_.swivel_max) : 0.0;
   return swivel_;
 }
