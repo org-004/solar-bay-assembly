@@ -124,7 +124,8 @@ std::optional<std::vector<ArmTorque>> ComputeArmTorque(const Layout& layout, con
       out.push_back(t);
       continue;
     }
-    if (!arm.track) {
+    // A line's arms stand fixed (run 284): ArmDynamics takes them without a track.
+    if (!arm.track && !layout.line) {
       t.why = "the torque model is of an arm on a track";
       out.push_back(t);
       continue;
