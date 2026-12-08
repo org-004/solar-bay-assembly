@@ -74,6 +74,12 @@ std::vector<int> ModulesBeside(const Layout& layout, const std::vector<BayStep>&
 // LineOnPallets keeps. Nothing without a line.
 void LineBeside(const Layout& layout, const std::vector<BayStep>& steps, const ArmUse& arm,
                 size_t si, int pallet_total, Built* b);
+// takes_early (run 290): the modules the bays before took that `arm`'s
+// moves count as gone from the pallets (BuiltAfter). An arm that takes no
+// module keeps a bay's modules more: a later bay's first rail take may start
+// while the bay before's last module takes have not yet left (LineBeside
+// gives it full pallets before this). Else `taken`.
+int LineTaken(const Layout& layout, const ArmUse& arm, int taken);
 
 // ------------------------------------------------------------- the rules
 

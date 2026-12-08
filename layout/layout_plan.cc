@@ -381,7 +381,7 @@ bool Planner::Assemble() {
                                   scene_->arm(a).use->name) != leaders.end();
     if (!leader) Lead(stage, phase, &b);
     beside(a, si, &b);
-    return BuiltAfter(b, taken);
+    return BuiltAfter(b, LineTaken(layout_, *scene_->arm(a).use, taken));
   };
   auto add_move = [&](int a, Block& block, int block_index, const Config& to,
                       const std::string& to_label, const Built& built, double& t) {
@@ -618,11 +618,11 @@ bool Planner::Assemble() {
       }
       const size_t before = moves_.size();
       add_move(a, block, bi, approach.front(), p->item + " approach",
-               BuiltAfter(built, taken), t);
+               BuiltAfter(built, LineTaken(layout_, *scene_->arm(a).use, taken)), t);
       if (moves_.size() > before && staged_ && !leader && IsHoleKind(st.kind) &&
           narrow.modules != built.modules) {
         moves_.back().narrowable = true;
-        moves_.back().narrow = BuiltAfter(narrow, taken);
+        moves_.back().narrow = BuiltAfter(narrow, LineTaken(layout_, *scene_->arm(a).use, taken));
       }
       push("approach", p->tool, p->held_approach, approach, ta);
       std::tie(block.segs.back().speed_scale, block.segs.back().path_speed) = std::tie(sa, pa);

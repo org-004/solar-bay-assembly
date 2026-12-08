@@ -94,7 +94,10 @@ std::vector<int> ModulesBeside(const Layout& layout, const std::vector<BayStep>&
 void LineBeside(const Layout& layout, const std::vector<BayStep>& steps, const ArmUse& arm,
                 size_t si, int pallet_total, Built* b) {
   if (!layout.line) return;
-  b->on_pallets = LineOnPallets(layout, arm, b->on_pallets, pallet_total);
+  // takes_early (run 290): an arm that takes no module plans beside full
+  // pallets, less what LineTaken counts as gone.
+  b->on_pallets = LineTaken(layout, arm, 1) == 0 ? pallet_total
+                                                 : LineOnPallets(layout, arm, b->on_pallets, pallet_total);
   const int stage = si < steps.size() ? StageIndexOf(layout, steps[si]) : 1 << 20;
   for (size_t k = 0; k < steps.size(); ++k) {
     const BayStep& s = steps[k];
@@ -126,6 +129,14 @@ bool FirstRailEarly(const Layout& layout, const std::vector<BayStep>& steps,
     if (s.kind == "rail_take" && StageIndexOf(layout, s) == stage) return s.number == step.number;
   }
   return false;
+}
+
+int LineTaken(const Layout& layout, const ArmUse& arm, int taken) {
+  const bool takes = std::any_of(layout.work.begin(), layout.work.end(), [&](const Work& w) {
+    return w.arm == arm.name && w.kind == "module_take";
+  });
+  if (!TakesEarly(layout) || takes) return taken;
+  return std::max(0, taken - BayModules(layout));
 }
 
 int LineSetBefore(const Layout& layout, const std::vector<BayStep>& steps, const BayStep& step) {
