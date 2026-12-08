@@ -6,34 +6,34 @@ Program 1 since 2026-12-02 (layouts on base rover_lane, run 093): two 20 ft plat
 
 ## Where it stands
 
-The chosen version is v51, "Line J: line I with eight rivet arms in place of the rivet units, each module held until its rivets end".
+The chosen version is v52, "Line K: line J with four KR 20 rivet arms in place of eight, each module held for its two tack rivets".
 
 | Rank | Measure | Value | Unit | Better | How known | Basis |
 |---|---|---|---|---|---|---|
-| P0 | cycle_s | 136.17 | s per bay | lower | planned | the committed plan's 3 bays back to back: (end of bay 2's bay_out - start of bay 0's tube_in) / 3; kinematic, on assumed speeds and process times |
-| not ranked | one_bay_s | 147.40 | s | - | planned | bay 0 of the committed plan alone, from the start of its tube_in to the end of its bay_out |
-| not ranked | interval_s | 128.24 | s | - | planned | from the end of bay 1's bay_out to the end of bay 2's |
-| P0 | failures_per_bay | 0.168 | - | lower | modelled | count of operations by kind x rates of scores/rates.json; 100% of it on rates of basis ours |
-| P0 | physics_share | 0.918 | - | higher | measured | physics/rover_cell_line_j.json: steps 149 (module_arm_a 12 of 12, module_arm_b 15 of 15, nut_arm_0 10 of 10, nut_arm_1 10 of 10, rail_arm_0 15 of 15, rail_arm_1 15 of 15, rivet_arm_00 10 of 10, rivet_arm_01 10 of 10, rivet_arm_02 10 of 10, rivet_arm_03 10 of 10, rivet_arm_10 8 of 8, rivet_arm_11 8 of 8, rivet_arm_12 8 of 8, rivet_arm_13 8 of 8) of modules 0, 2, 1, 4, 3, 6, 5, 8, 7 (9 of the record's 9 takes of one bay) and rails 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 (10 of the record's 10 rail sets) carried out in physics, 135.366529 s of one bay's 147.403107 s counted |
-| P1 | part_count | 55 | - | lower | counted | pieces of equipment by the rule of layout/scorecard.md |
-| P1 | arms | 14 | arms | lower | counted | arms of the layout |
-| P1 | driven_axes | 101 | - | lower | counted | arm joints, tracks, driven tools and grips by the rule of layout/scorecard.md |
+| P0 | cycle_s | 136.16 | s per bay | lower | planned | the committed plan's 3 bays back to back: (end of bay 2's bay_out - start of bay 0's tube_in) / 3; kinematic, on assumed speeds and process times |
+| not ranked | one_bay_s | 146.95 | s | - | planned | bay 0 of the committed plan alone, from the start of its tube_in to the end of its bay_out |
+| not ranked | interval_s | 130.52 | s | - | planned | from the end of bay 1's bay_out to the end of bay 2's |
+| P0 | failures_per_bay | 0.166 | - | lower | modelled | count of operations by kind x rates of scores/rates.json; 100% of it on rates of basis ours |
+| P0 | physics_share | 0.902 | - | higher | measured | physics/rover_cell_line_k.json: steps 131 (module_arm_a 12 of 12, module_arm_b 15 of 15, nut_arm_0 10 of 10, nut_arm_1 10 of 10, rail_arm_0 15 of 15, rail_arm_1 15 of 15, rivet_arm_0a 15 of 15, rivet_arm_0b 15 of 15, rivet_arm_1a 12 of 12, rivet_arm_1b 12 of 12) of modules 0, 2, 1, 4, 3, 6, 5, 8, 7 (9 of the record's 9 takes of one bay) and rails 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 (10 of the record's 10 rail sets) carried out in physics, 132.494794 s of one bay's 146.953040 s counted |
+| P1 | part_count | 39 | - | lower | counted | pieces of equipment by the rule of layout/scorecard.md |
+| P1 | arms | 10 | arms | lower | counted | arms of the layout |
+| P1 | driven_axes | 73 | - | lower | counted | arm joints, tracks, driven tools and grips by the rule of layout/scorecard.md |
 | P1 | placement_mm | none | mm | lower | none | nothing is held or sensed in this cell; the stand-in cell's figure is another cell's |
-| P2 | mass_in_transit_kg | 10556.0 | kg | lower | counted | the transport row's parts less infed parts (owner's definition) |
+| P2 | mass_in_transit_kg | 7824.0 | kg | lower | counted | the transport row's parts less infed parts (owner's definition) |
 | P2 | input_tolerance | none | mm | higher | none | nothing is sensed in this cell, so no error of the infed parts is measured or corrected |
 | P2 | plan_s | none | s | lower | none | the committed plan does not hold the time plan_layout took |
-| P0 | s_per_module | 15.64 | s per module | lower | planned | three bays of 8 modules and three of 9 back to back, all the seconds over all 51 modules: (cycle_s at 8 + cycle_s at 9) / 17; cycle_s at 9 (rover_cell_line_j) 136.17 s, at 8 (rover_cell_line_j_m8) 129.71 s |
-| mix | s_per_module_m9 | 15.13 | s per module | lower | planned | cycle_s at 9 / 9, rover_cell_line_j |
-| mix | s_per_module_m8 | 16.21 | s per module | lower | planned | cycle_s at 8 / 8, rover_cell_line_j_m8's committed plan |
-| mix | s_per_module_worse | 16.21 | s per module | lower | planned | the larger of the two types' seconds a module: 8 modules |
+| P0 | s_per_module | 15.58 | s per module | lower | planned | three bays of 8 modules and three of 9 back to back, all the seconds over all 51 modules: (cycle_s at 8 + cycle_s at 9) / 17; cycle_s at 9 (rover_cell_line_k) 136.16 s, at 8 (rover_cell_line_k_m8) 128.71 s |
+| mix | s_per_module_m9 | 15.13 | s per module | lower | planned | cycle_s at 9 / 9, rover_cell_line_k |
+| mix | s_per_module_m8 | 16.09 | s per module | lower | planned | cycle_s at 8 / 8, rover_cell_line_k_m8's committed plan |
+| mix | s_per_module_worse | 16.09 | s per module | lower | planned | the larger of the two types' seconds a module: 8 modules |
 | mix | s_per_module_bound | 9.64 | s per module | lower | counted | (bound at 8 + bound at 9) / 17, each cycle_bound's bound_s of rover_cell/bound/<layout>.json: 81.91 and 81.91 s |
 
 | Gate | Figure | Limit | Result |
 |---|---|---|---|
 | check_rows_failed | 0 rows | <= 0 rows | pass |
-| least_clearance_m | 0.053 m | >= 0.05 m | pass |
-| least_work_clearance_m | 0.0188 m | >= 0.015 m | pass |
-| mass_in_transit_kg | 10556.0 kg | <= 13608.0 kg | pass |
+| least_clearance_m | 0.0531 m | >= 0.05 m | pass |
+| least_work_clearance_m | 0.0189 m | >= 0.015 m | pass |
+| mass_in_transit_kg | 7824.0 kg | <= 13608.0 kg | pass |
 | motor_torque_ratio | 0.87 1 | <= 0.88 1 | pass |
 
 The measures and gates are defined in [the scorecard](../layout/scorecard.md).
@@ -68,6 +68,7 @@ The measures and gates are defined in [the scorecard](../layout/scorecard.md).
 | v49 | 2026-12-08 | Line H: line G with its small arms timed as physics runs them | 137.03 s per bay | 149.41 s | 6 | 33 | 5812.0 kg | planned |
 | v50 | 2026-12-08 | Line I: line H without hold-downs, each rail held by its rail arm while its strap is bolted | 130.03 s per bay | 140.33 s | 6 | 31 | 5692.0 kg | planned |
 | v51 | 2026-12-08 | Line J: line I with eight rivet arms in place of the rivet units, each module held until its rivets end | 136.17 s per bay | 147.40 s | 14 | 55 | 10556.0 kg | planned |
+| v52 | 2026-12-08 | Line K: line J with four KR 20 rivet arms in place of eight, each module held for its two tack rivets | 136.16 s per bay | 146.95 s | 10 | 39 | 7824.0 kg | planned |
 
 The cycle time of a version with a plan is the average bay of three bays planned back to back, (end of bay 2's bay out − start of bay 0's tube in) / 3; "One bay" is its bay 0 alone, from tube in to bay out. A version without a plan has the time of one bay, marked so ([the scorecard](../layout/scorecard.md)).
 
@@ -75,11 +76,72 @@ The cycle time of a version with a plan is the average bay of three bays planned
 
 A filled circle is a cycle time that is planned, a square one that is measured, a hollow circle one that is modelled; a lighter marker is a candidate that was not chosen. A value marked "1 bay" is one bay's; the others are the average of three bays back to back.
 
+## v52 Line K: line J with four KR 20 rivet arms in place of eight, each module held for its two tack rivets
+
+![v52  2026-12-08  Line K: line J with four KR 20 rivet arms in place of eight, each module held for its two tack rivets; cycle 136.16 s per bay (planned), 10 arms](../docs/evolution/v52.gif)
+
+2026-12-08, chosen, commit the commit that added v52: `git log --format=%h -S '"id": "v52"' -- rover_cell/versions.json | tail -1`
+
+**What changed.** Line J (task 319) with its eight rivet arms replaced by four KUKA KR 20 rivet arms, one under each module place on each platform, each setting the two rivets of its side of every module (3.0 s each) at the 790 mm span from below. The module arm holds its module only until the two tack rivets on its outer rail are set (line.rivets_held, by module place), then lets go; the two rivets on the rail the places share are set while it fetches the next module. Each arm leans back over its base (base turned 180 deg from J's) and reaches both of its holes in one IK branch; the placement also passes the pose rows at the 400 and 1,400 mm spans unmoved.
+
+**Why.** Planned at both types: 136.16 s at 9, 128.71 s at 8, mix 15.64 -> 15.58 s a module, every gate passed; 10,556 -> 7,824 kg in transit, 14 -> 10 arms, 8 -> 4 rivet supply units. The rivet phase (module set down to release) is 4.10 s a module (J 7.12 at 9). A stop is now bound by place 1's set, tack and finish rivets in chain. Physics bay 0: 0 infeasible, no clip, share 0.902 / 0.873. Mixed runs verify (15.22 / 15.30). A KR 10 R1100-2 placement reaches and clears but its 8 kg rivet head is over the arm's 5 kg rated payload.
+
+| Rank | Measure | Value | Unit | Better | How known | Basis |
+|---|---|---|---|---|---|---|
+| P0 | cycle_s | 136.16 | s per bay | lower | planned | the committed plan's 3 bays back to back: (end of bay 2's bay_out - start of bay 0's tube_in) / 3; kinematic, on assumed speeds and process times |
+| not ranked | one_bay_s | 146.95 | s | - | planned | bay 0 of the committed plan alone, from the start of its tube_in to the end of its bay_out |
+| not ranked | interval_s | 130.52 | s | - | planned | from the end of bay 1's bay_out to the end of bay 2's |
+| P0 | failures_per_bay | 0.166 | - | lower | modelled | count of operations by kind x rates of scores/rates.json; 100% of it on rates of basis ours |
+| P0 | physics_share | 0.902 | - | higher | measured | physics/rover_cell_line_k.json: steps 131 (module_arm_a 12 of 12, module_arm_b 15 of 15, nut_arm_0 10 of 10, nut_arm_1 10 of 10, rail_arm_0 15 of 15, rail_arm_1 15 of 15, rivet_arm_0a 15 of 15, rivet_arm_0b 15 of 15, rivet_arm_1a 12 of 12, rivet_arm_1b 12 of 12) of modules 0, 2, 1, 4, 3, 6, 5, 8, 7 (9 of the record's 9 takes of one bay) and rails 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 (10 of the record's 10 rail sets) carried out in physics, 132.494794 s of one bay's 146.953040 s counted |
+| P1 | part_count | 39 | - | lower | counted | pieces of equipment by the rule of layout/scorecard.md |
+| P1 | arms | 10 | arms | lower | counted | arms of the layout |
+| P1 | driven_axes | 73 | - | lower | counted | arm joints, tracks, driven tools and grips by the rule of layout/scorecard.md |
+| P1 | placement_mm | none | mm | lower | none | nothing is held or sensed in this cell; the stand-in cell's figure is another cell's |
+| P2 | mass_in_transit_kg | 7824.0 | kg | lower | counted | the transport row's parts less infed parts (owner's definition) |
+| P2 | input_tolerance | none | mm | higher | none | nothing is sensed in this cell, so no error of the infed parts is measured or corrected |
+| P2 | plan_s | none | s | lower | none | the committed plan does not hold the time plan_layout took |
+| P0 | s_per_module | 15.58 | s per module | lower | planned | three bays of 8 modules and three of 9 back to back, all the seconds over all 51 modules: (cycle_s at 8 + cycle_s at 9) / 17; cycle_s at 9 (rover_cell_line_k) 136.16 s, at 8 (rover_cell_line_k_m8) 128.71 s |
+| mix | s_per_module_m9 | 15.13 | s per module | lower | planned | cycle_s at 9 / 9, rover_cell_line_k |
+| mix | s_per_module_m8 | 16.09 | s per module | lower | planned | cycle_s at 8 / 8, rover_cell_line_k_m8's committed plan |
+| mix | s_per_module_worse | 16.09 | s per module | lower | planned | the larger of the two types' seconds a module: 8 modules |
+| mix | s_per_module_bound | 9.64 | s per module | lower | counted | (bound at 8 + bound at 9) / 17, each cycle_bound's bound_s of rover_cell/bound/<layout>.json: 81.91 and 81.91 s |
+
+| Gate | Figure | Limit | Result |
+|---|---|---|---|
+| check_rows_failed | 0 rows | <= 0 rows | pass |
+| least_clearance_m | 0.0531 m | >= 0.05 m | pass |
+| least_work_clearance_m | 0.0189 m | >= 0.015 m | pass |
+| mass_in_transit_kg | 7824.0 kg | <= 13608.0 kg | pass |
+| motor_torque_ratio | 0.87 1 | <= 0.88 1 | pass |
+
+The measures and gates are defined in [the scorecard](../layout/scorecard.md).
+
+**Against v51.**
+
+Each figure as the two versions' own sources report it; the conditions of a run may differ between them (see each figure's source).
+
+| Measure | Before (v51) | Now (v52) | Difference |
+|---|---|---|---|
+| arms | 14 arms | 10 arms | -4 arms |
+| cycle_s | 136.17 s per bay | 136.16 s per bay | -0.01 s per bay |
+| driven_axes | 101 | 73 | -28 |
+| failures_per_bay | 0.168 | 0.166 | -0.0018 |
+| input_tolerance | none | none | not comparable: not known |
+| interval_s | 128.24 s | 130.52 s | +2.28 s |
+| mass_in_transit_kg | 10556.0 kg | 7824.0 kg | -2732.0 kg |
+| one_bay_s | 147.40 s | 146.95 s | -0.45 s |
+| part_count | 55 | 39 | -16 |
+| physics_share | 0.918 | 0.902 | -0.0167 |
+| placement_mm | none | none | not comparable: not known |
+| plan_s | none | none | not comparable: not known |
+
+**Files.** [layout](../rover_cell/layouts/rover_cell_line_k.json), [plan](../rover_cell/plans/rover_cell_line_k.json), [scorecard](../rover_cell/scores/rover_cell_line_k.json)
+
 ## v51 Line J: line I with eight rivet arms in place of the rivet units, each module held until its rivets end
 
 ![v51  2026-12-08  Line J: line I with eight rivet arms in place of the rivet units, each module held until its rivets end; cycle 136.17 s per bay (planned), 14 arms](../docs/evolution/v51.gif)
 
-2026-12-08, chosen, commit the commit that added v51: `git log --format=%h -S '"id": "v51"' -- rover_cell/versions.json | tail -1`
+2026-12-08, superseded, commit the commit that added v51: `git log --format=%h -S '"id": "v51"' -- rover_cell/versions.json | tail -1`
 
 **What changed.** Line I (task 304) without its four 2-head rivet units: eight KUKA KR 20 rivet arms, four under each module place, each setting one rivet of every module (3.0 s) at the 790 mm span from below while the module arm holds the module at its set pose (line.rivet_arms; the module set's release waits for its four rivets' work). Each arm waits in its work's IK branch, one short move from its hole. The planner frees its torque models before verifying (14 arms).
 

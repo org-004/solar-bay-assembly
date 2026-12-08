@@ -139,6 +139,19 @@ with a failing row, so the KR 10 line was not planned or scored. Its mass in tra
 6,664 kg (1,160 kg under K's). What would settle it: KUKA.Load for 8 kg at Lz 102 mm, or a rivet
 head of 5 kg or less (the GAV HF gun is ~7 kg; 282).
 
+## Close-up
+
+[`module.gif`](module.gif), shown in the top README: module 2 at stop 3 of bay 0, the committed plan
+played at real time (`viewer_layout --play`, not physics), from its take to the end of its finish
+rivets. With Xvfb on :7 (`library/pictures-and-recordings.md`):
+
+```
+tools/video/play_gif.sh rover_cell_line_k docs/rover-cell-line-k/module.gif 960x600 1 46.0 65.2 64 \
+    --lookat 0.0,-0.86,1.6 --distance 4.0 --azimuth 215 --elevation 2
+```
+
+10 frames a second, 64 colours, 720 px wide: 1,529,191 bytes.
+
 ## Not done
 
 - Place 1's finish rivets wait 1.0 s a stop for place 0's on the shared rail; letting place 1
