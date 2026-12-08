@@ -35,6 +35,18 @@ cc_library(
     hdrs = ["arm_catalog.h"],
 )
 
+# The catalogue's payload curves (task 332).
+#   bazel test //arm:arm_catalog_test
+cc_test(
+    name = "arm_catalog_test",
+    size = "small",
+    srcs = ["arm_catalog_test.cc"],
+    deps = [
+        ":arm_catalog",
+        "@googletest//:gtest_main",
+    ],
+)
+
 # The arm alone: names, vendor numbers, holding a pose, the flange's place.
 #   bazel test //arm:arm_test
 cc_test(
