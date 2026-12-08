@@ -1,0 +1,92 @@
+envelope: cradle 0.850-2.200 m, pitch +-4.20 deg (169 had +-3.00)
+bay 9: 10.616 m, holds 3.02/7.596 m from the plain end, neck rise 1.12-2.24 deg, droop 0.24 deg
+bay 8: 9.472 m, holds 1.876/6.452 m from the plain end, neck rise 0.78-1.56 deg, droop 0.06 deg
+
+== R1: crest / dip at pile A each pile top and bay can place (deg), worst / best end of the ranges; what binds just past it ==
+bay | pile top | crest worst | crest best | dip worst | dip best
+9 | 1.21 | 1.50 [pitch (engage, 4.21 deg)] | 2.63 [pitch (engage, 4.21 deg)] | 0.94 [saddle B at engage (far end -2 mm into it)] | 1.15 [saddle B at engage (far end -2 mm into it)]
+9 | 1.47 | 1.50 [pitch (engage, 4.21 deg)] | 2.63 [pitch (engage, 4.21 deg)] | 0.94 [saddle B at engage (far end -2 mm into it)] | 1.15 [saddle B at engage (far end -2 mm into it)]
+8 | 1.21 | 2.34 [pitch (engage, 4.21 deg)] | 3.12 [pitch (engage, 4.21 deg)] | 0.33 [saddle B at engage (far end -2 mm into it)] | 0.57 [saddle B at engage (far end -2 mm into it)]
+8 | 1.47 | 2.34 [pitch (engage, 4.21 deg)] | 3.12 [pitch (engage, 4.21 deg)] | 0.33 [saddle B at engage (far end -2 mm into it)] | 0.57 [saddle B at engage (far end -2 mm into it)]
+
+== The scene's points (task 254 flags): 169 at each crest / dip, both ends ==
+  bay 9 P 1.21 crest -3.00 worst: top 1.576 (hand-over), bottom 0.881 (engage), pitch 1.86, saddle B -383 mm -> saddle B at engage (far end -383 mm into it)
+  bay 9 P 1.21 crest -3.00 best : top 1.576 (hand-over), bottom 0.961 (engage), pitch 1.86, saddle B -343 mm -> saddle B at engage (far end -343 mm into it)
+  bay 9 P 1.21 crest -2.00 worst: top 1.571 (hand-over), bottom 0.946 (exit), pitch 1.16, saddle B -197 mm -> saddle B at engage (far end -197 mm into it)
+  bay 9 P 1.21 crest -2.00 best : top 1.571 (hand-over), bottom 1.088 (exit), pitch 1.16, saddle B -157 mm -> saddle B at engage (far end -157 mm into it)
+  bay 9 P 1.21 crest -1.50 worst: top 1.570 (hand-over), bottom 0.950 (exit), pitch 1.19, saddle B -104 mm -> saddle B at engage (far end -104 mm into it)
+  bay 9 P 1.21 crest -1.50 best : top 1.570 (hand-over), bottom 1.090 (exit), pitch 1.12, saddle B -64 mm -> saddle B at engage (far end -64 mm into it)
+  bay 9 P 1.21 crest -1.00 worst: top 1.581 (engage), bottom 0.953 (exit), pitch 1.69, saddle B -12 mm -> saddle B at engage (far end -12 mm into it)
+  bay 9 P 1.21 crest -1.00 best : top 1.567 (hand-over), bottom 1.091 (exit), pitch 1.06, saddle B +28 mm -> ok
+  bay 9 P 1.21 crest -0.50 worst: top 1.652 (engage), bottom 0.956 (exit), pitch 2.19, saddle B +81 mm -> ok
+  bay 9 P 1.21 crest -0.50 best : top 1.566 (hand-over), bottom 1.092 (exit), pitch 1.07, saddle B +121 mm -> ok
+  bay 9 P 1.21 crest +0.75 worst: top 1.828 (engage), bottom 0.964 (exit), pitch 3.44, saddle B +313 mm -> ok
+  bay 9 P 1.21 crest +0.75 best : top 1.590 (engage), bottom 1.095 (exit), pitch 2.32, saddle B +353 mm -> ok
+  bay 9 P 1.21 crest +1.00 worst: top 1.863 (engage), bottom 0.965 (exit), pitch 3.69, saddle B +359 mm -> ok
+  bay 9 P 1.21 crest +1.00 best : top 1.625 (engage), bottom 1.095 (exit), pitch 2.57, saddle B +399 mm -> ok
+  bay 9 P 1.21 crest +1.42 worst: top 1.922 (engage), bottom 0.968 (exit), pitch 4.11, saddle B +437 mm -> ok
+  bay 9 P 1.21 crest +1.42 best : top 1.684 (engage), bottom 1.096 (exit), pitch 2.99, saddle B +477 mm -> ok
+  bay 9 P 1.21 crest +1.50 worst: top 1.934 (engage), bottom 0.968 (exit), pitch 4.19, saddle B +452 mm -> ok
+  bay 9 P 1.21 crest +1.50 best : top 1.695 (engage), bottom 1.096 (exit), pitch 3.07, saddle B +492 mm -> ok
+  bay 9 P 1.21 crest +2.00 worst: top 2.004 (engage), bottom 0.971 (exit), pitch 4.69, saddle B +544 mm -> pitch (engage, 4.69 deg)
+  bay 9 P 1.21 crest +2.00 best : top 1.765 (engage), bottom 1.097 (exit), pitch 3.57, saddle B +584 mm -> ok
+  bay 9 P 1.47 crest -3.00 worst: top 1.774 (entry), bottom 1.141 (engage), pitch 1.86, saddle B -383 mm -> saddle B at engage (far end -383 mm into it)
+  bay 9 P 1.47 crest -3.00 best : top 1.767 (entry), bottom 1.220 (engage), pitch 1.86, saddle B -343 mm -> saddle B at engage (far end -343 mm into it)
+  bay 9 P 1.47 crest -2.00 worst: top 1.782 (entry), bottom 1.206 (exit), pitch 0.86, saddle B -197 mm -> saddle B at engage (far end -197 mm into it)
+  bay 9 P 1.47 crest -2.00 best : top 1.775 (entry), bottom 1.348 (exit), pitch 0.86, saddle B -157 mm -> saddle B at engage (far end -157 mm into it)
+  bay 9 P 1.47 crest -1.50 worst: top 1.785 (entry), bottom 1.210 (exit), pitch 1.19, saddle B -104 mm -> saddle B at engage (far end -104 mm into it)
+  bay 9 P 1.47 crest -1.50 best : top 1.778 (entry), bottom 1.350 (exit), pitch 0.36, saddle B -64 mm -> saddle B at engage (far end -64 mm into it)
+  bay 9 P 1.47 crest -1.00 worst: top 1.841 (engage), bottom 1.213 (exit), pitch 1.69, saddle B -12 mm -> saddle B at engage (far end -12 mm into it)
+  bay 9 P 1.47 crest -1.00 best : top 1.781 (entry), bottom 1.351 (exit), pitch 0.57, saddle B +28 mm -> ok
+  bay 9 P 1.47 crest -0.50 worst: top 1.912 (engage), bottom 1.216 (exit), pitch 2.19, saddle B +81 mm -> ok
+  bay 9 P 1.47 crest -0.50 best : top 1.784 (entry), bottom 1.352 (exit), pitch 1.07, saddle B +121 mm -> ok
+  bay 9 P 1.47 crest +0.75 worst: top 2.088 (engage), bottom 1.224 (exit), pitch 3.44, saddle B +313 mm -> ok
+  bay 9 P 1.47 crest +0.75 best : top 1.850 (engage), bottom 1.355 (exit), pitch 2.32, saddle B +353 mm -> ok
+  bay 9 P 1.47 crest +1.00 worst: top 2.123 (engage), bottom 1.225 (exit), pitch 3.69, saddle B +359 mm -> ok
+  bay 9 P 1.47 crest +1.00 best : top 1.885 (engage), bottom 1.355 (exit), pitch 2.57, saddle B +399 mm -> ok
+  bay 9 P 1.47 crest +1.42 worst: top 2.182 (engage), bottom 1.228 (exit), pitch 4.11, saddle B +437 mm -> ok
+  bay 9 P 1.47 crest +1.42 best : top 1.944 (engage), bottom 1.356 (exit), pitch 2.99, saddle B +477 mm -> ok
+  bay 9 P 1.47 crest +1.50 worst: top 2.193 (engage), bottom 1.228 (exit), pitch 4.19, saddle B +452 mm -> ok
+  bay 9 P 1.47 crest +1.50 best : top 1.955 (engage), bottom 1.356 (exit), pitch 3.07, saddle B +492 mm -> ok
+  bay 9 P 1.47 crest +2.00 worst: top 2.264 (engage), bottom 1.231 (exit), pitch 4.69, saddle B +544 mm -> stroke top (engage, 2.264 m); pitch (engage, 4.69 deg)
+  bay 9 P 1.47 crest +2.00 best : top 2.025 (engage), bottom 1.357 (exit), pitch 3.57, saddle B +584 mm -> ok
+  bay 8 P 1.21 crest -3.00 worst: top 1.595 (hand-over), bottom 0.845 (engage), pitch 2.40, saddle B -442 mm -> saddle B at engage (far end -442 mm into it); stroke bottom (engage, 0.845 m)
+  bay 8 P 1.21 crest -3.00 best : top 1.595 (hand-over), bottom 0.925 (engage), pitch 2.40, saddle B -402 mm -> saddle B at engage (far end -402 mm into it)
+  bay 8 P 1.21 crest -2.00 worst: top 1.590 (hand-over), bottom 0.968 (engage), pitch 1.64, saddle B -277 mm -> saddle B at engage (far end -277 mm into it)
+  bay 8 P 1.21 crest -2.00 best : top 1.590 (hand-over), bottom 1.048 (engage), pitch 1.64, saddle B -237 mm -> saddle B at engage (far end -237 mm into it)
+  bay 8 P 1.21 crest -1.50 worst: top 1.587 (hand-over), bottom 0.991 (exit), pitch 1.57, saddle B -194 mm -> saddle B at engage (far end -194 mm into it)
+  bay 8 P 1.21 crest -1.50 best : top 1.587 (hand-over), bottom 1.103 (exit), pitch 1.57, saddle B -154 mm -> saddle B at engage (far end -154 mm into it)
+  bay 8 P 1.21 crest -1.00 worst: top 1.585 (hand-over), bottom 0.993 (exit), pitch 1.51, saddle B -111 mm -> saddle B at engage (far end -111 mm into it)
+  bay 8 P 1.21 crest -1.00 best : top 1.585 (hand-over), bottom 1.104 (exit), pitch 1.51, saddle B -71 mm -> saddle B at engage (far end -71 mm into it)
+  bay 8 P 1.21 crest -0.50 worst: top 1.582 (hand-over), bottom 0.994 (exit), pitch 1.44, saddle B -29 mm -> saddle B at engage (far end -29 mm into it)
+  bay 8 P 1.21 crest -0.50 best : top 1.582 (hand-over), bottom 1.106 (exit), pitch 1.44, saddle B +11 mm -> ok
+  bay 8 P 1.21 crest +0.75 worst: top 1.651 (engage), bottom 0.997 (exit), pitch 2.61, saddle B +178 mm -> ok
+  bay 8 P 1.21 crest +0.75 best : top 1.577 (hand-over), bottom 1.109 (exit), pitch 1.83, saddle B +218 mm -> ok
+  bay 8 P 1.21 crest +1.00 worst: top 1.681 (engage), bottom 0.998 (exit), pitch 2.86, saddle B +219 mm -> ok
+  bay 8 P 1.21 crest +1.00 best : top 1.576 (hand-over), bottom 1.109 (exit), pitch 2.08, saddle B +259 mm -> ok
+  bay 8 P 1.21 crest +1.42 worst: top 1.732 (engage), bottom 0.998 (exit), pitch 3.28, saddle B +289 mm -> ok
+  bay 8 P 1.21 crest +1.42 best : top 1.573 (hand-over), bottom 1.110 (exit), pitch 2.50, saddle B +329 mm -> ok
+  bay 8 P 1.21 crest +1.50 worst: top 1.742 (engage), bottom 0.999 (exit), pitch 3.36, saddle B +302 mm -> ok
+  bay 8 P 1.21 crest +1.50 best : top 1.574 (hand-over), bottom 1.110 (exit), pitch 2.58, saddle B +342 mm -> ok
+  bay 8 P 1.21 crest +2.00 worst: top 1.802 (engage), bottom 1.000 (exit), pitch 3.86, saddle B +385 mm -> ok
+  bay 8 P 1.21 crest +2.00 best : top 1.627 (engage), bottom 1.111 (exit), pitch 3.08, saddle B +425 mm -> ok
+  bay 8 P 1.47 crest -3.00 worst: top 1.775 (entry), bottom 1.105 (engage), pitch 2.40, saddle B -442 mm -> saddle B at engage (far end -442 mm into it)
+  bay 8 P 1.47 crest -3.00 best : top 1.770 (entry), bottom 1.185 (engage), pitch 2.40, saddle B -402 mm -> saddle B at engage (far end -402 mm into it)
+  bay 8 P 1.47 crest -2.00 worst: top 1.784 (entry), bottom 1.227 (engage), pitch 1.40, saddle B -277 mm -> saddle B at engage (far end -277 mm into it)
+  bay 8 P 1.47 crest -2.00 best : top 1.778 (entry), bottom 1.307 (engage), pitch 1.40, saddle B -237 mm -> saddle B at engage (far end -237 mm into it)
+  bay 8 P 1.47 crest -1.50 worst: top 1.788 (entry), bottom 1.251 (exit), pitch 0.90, saddle B -194 mm -> saddle B at engage (far end -194 mm into it)
+  bay 8 P 1.47 crest -1.50 best : top 1.782 (entry), bottom 1.363 (exit), pitch 0.90, saddle B -154 mm -> saddle B at engage (far end -154 mm into it)
+  bay 8 P 1.47 crest -1.00 worst: top 1.791 (entry), bottom 1.253 (exit), pitch 0.86, saddle B -111 mm -> saddle B at engage (far end -111 mm into it)
+  bay 8 P 1.47 crest -1.00 best : top 1.786 (entry), bottom 1.364 (exit), pitch 0.40, saddle B -71 mm -> saddle B at engage (far end -71 mm into it)
+  bay 8 P 1.47 crest -0.50 worst: top 1.795 (entry), bottom 1.254 (exit), pitch 1.36, saddle B -29 mm -> saddle B at engage (far end -29 mm into it)
+  bay 8 P 1.47 crest -0.50 best : top 1.790 (entry), bottom 1.366 (exit), pitch 0.58, saddle B +11 mm -> ok
+  bay 8 P 1.47 crest +0.75 worst: top 1.911 (engage), bottom 1.257 (exit), pitch 2.61, saddle B +178 mm -> ok
+  bay 8 P 1.47 crest +0.75 best : top 1.798 (entry), bottom 1.369 (exit), pitch 1.83, saddle B +218 mm -> ok
+  bay 8 P 1.47 crest +1.00 worst: top 1.941 (engage), bottom 1.258 (exit), pitch 2.86, saddle B +219 mm -> ok
+  bay 8 P 1.47 crest +1.00 best : top 1.800 (entry), bottom 1.369 (exit), pitch 2.08, saddle B +259 mm -> ok
+  bay 8 P 1.47 crest +1.42 worst: top 1.992 (engage), bottom 1.258 (exit), pitch 3.28, saddle B +289 mm -> ok
+  bay 8 P 1.47 crest +1.42 best : top 1.817 (engage), bottom 1.370 (exit), pitch 2.50, saddle B +329 mm -> ok
+  bay 8 P 1.47 crest +1.50 worst: top 2.001 (engage), bottom 1.259 (exit), pitch 3.36, saddle B +302 mm -> ok
+  bay 8 P 1.47 crest +1.50 best : top 1.827 (engage), bottom 1.370 (exit), pitch 2.58, saddle B +342 mm -> ok
+  bay 8 P 1.47 crest +2.00 worst: top 2.062 (engage), bottom 1.259 (exit), pitch 3.86, saddle B +385 mm -> ok
+  bay 8 P 1.47 crest +2.00 best : top 1.887 (engage), bottom 1.371 (exit), pitch 3.08, saddle B +425 mm -> ok
