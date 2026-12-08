@@ -129,7 +129,32 @@ FIGURES
 
 ## Assumptions of ours
 
-SENSITIVITY
+Every value below is ours (`reference_site.json`). Modules a day at the reference case (3,570)
+with the value halved and doubled, the best move rule chosen again each time
+(`site_sensitivity.py`, task 333); the five the figure is most sensitive to first.
+
+| Assumption | Value | Basis | Halved | Doubled |
+|---|---|---|---|---|
+| Hours worked a day | 20 h, every day | two 10 h shifts; 4 h for shift changes, charging the fleet, daily checks | 10 h: 1,785 (-50.0 %) | 24 h (bound): 4,284 (+20.0 %) |
+| Uptime (cell and each rover) | 0.85 | a first machine below the 90 % availability of a world-class line (S7); faults drawn after each bay at the cell's own failures a bay, after each trip at 0.10 a rover | 0.425: 1,858 (-47.9 %) | 1.0 (bound): 4,097 (+14.8 %) |
+| Kits the cell's yard holds | 2 | room for the next load while one is used | 1: 2,740 (-23.3 %): the cell waits for every load | 4: 3,570 (0.0 %) |
+| A move of the cell | 8 h | stow, winch both skids onto tilt-bed trailers, drive, winch off to surveyed marks, align, reconnect, a test bay (run 325's method); no time is published | 4 h: 3,720 (+4.2 %) | 16 h: 3,303 (-7.5 %) |
+| Bays a row | 10 (85 modules) | published NX rows hold 78-89 modules; 10 keeps the owner's mix in every row | 5: 3,405 (-4.6 %) | 20: 3,682 (+3.1 %) |
+| Corridor width | 20 m | two lanes with headland for a laden turn, the cell's pad between | 10 m: 3,575 (+0.1 %) | 40 m: 3,468 (-2.8 %) |
+| Columns of blocks | 4 (x 11 bands) | a square field like Bomen's | 2: 3,598 (+0.8 %) | 8: 3,597 (+0.7 %) |
+| Gap kept between rovers | 1 m | beyond their half lengths | 0.5: 3,584 (+0.4 %) | 2: 3,551 (-0.5 %) |
+| Road width | 6 m | a 4 m track (S5) and the inverter stations' pads | 3: 3,569 (0.0 %) | 12: 3,564 (-0.2 %) |
+| Rover stops a trip | 0.10 | how often (not how long: the uptime) | 0.05: 3,571 (0.0 %) | 0.20: 3,571 (0.0 %) |
+| Lateral acceleration at a corner | 1.0 m/s² | about a tenth of the rover's tip limit | no change | no change |
+| A shuttle load | 48 bays | 12 pallets, 48 tubes, 456 rails, about 21 t on a 13.6 m flatbed | no change | no change |
+| Shuttle speed; loading; unloading | 4.2 m/s; 20 min; 20 min | a laden flatbed on site tracks; a telehandler | no change | no change |
+| Yard hand's seconds a bay | 45 s | a quarter pallet change, a tube, ten rails | no change (sets people only) | no change |
+| Module rating | 620 W | a mid bin of the published 610-635 W | MW a day only, in proportion | |
+| Unladen speed | the laden field speed | the step on the tyres binds it, not the load | not varied | |
+
+The fleet (10, the owner's) and the field speed (the envelope's) are not ours: the sweep below
+varies them. The working figure rests most on the hours and the uptime, both ours and neither
+measured: a cell that has not yet run has no uptime to cite.
 
 ## Left to people (library `field.md`)
 

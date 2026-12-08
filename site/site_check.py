@@ -1,6 +1,6 @@
 """site_check.py: checks a site record on its own terms (site/README.md, "Checks").
 
-    python3 site/site_check.py RECORD
+    python3 site/site_check.py RECORD      (gzipped if it ends .gz)
 
 Independent of the model's traffic rules, from the record alone:
   apart   no two rovers' footprints overlap while either drives (trips out, back and
@@ -13,6 +13,7 @@ Independent of the model's traffic rules, from the record alone:
 Prints one line a finding and a last line "site_check: ok" or "site_check: N findings".
 """
 
+import gzip
 import json
 import sys
 
@@ -144,7 +145,8 @@ def check(lines, rover_len=5.2, rover_w=1.4, limit=20):
 
 
 def main(argv):
-    with open(argv[0], encoding="utf-8") as f:
+    opener = gzip.open if argv[0].endswith(".gz") else open
+    with opener(argv[0], "rt", encoding="utf-8") as f:
         found = check(f)
     for s in found:
         print(s)

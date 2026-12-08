@@ -67,17 +67,27 @@ def zone_name(n):
     return "never moved" if n is None else "a station each %d rows" % n
 
 
+OUTSIDE = ("fleet", "moves", "deliveries")
+NAMES = {"fleet": "the fleet", "moves": "the cell's moves", "faults": "the cell's faults (uptime)",
+         "deliveries": "deliveries"}
+
+
+def limit(r):
+    """What limits the day: the cell (its cycle and its own faults) when what it waits for from
+    outside it (the fleet, its moves, deliveries) costs under 2 % of the working time together;
+    else the largest of those."""
+    outside = sum(r["wait_share"][c] for c in OUTSIDE)
+    if outside < 0.02:
+        return "the cell"
+    return NAMES[max(OUTSIDE, key=lambda c: (r["wait_share"][c], c))]
+
+
 def limit_line(r):
-    """What limits the day: the cell when it waits least, else its largest wait."""
     shares = r["wait_share"]
-    worst = max(shares, key=lambda c: (shares[c], c))
-    build = 1.0 - r["cell_idle"]
-    if shares[worst] < 0.05:
-        return "the cell: it builds %.1f %% of the working time; its largest wait, %s, %.1f %%" % (
-            100 * build, worst, 100 * shares[worst])
-    return "%s: the cell waits for it %.1f %% of the working time (%.0f modules a day); the cell builds %.1f %%" % (
-        {"fleet": "the fleet", "moves": "the cell's moves", "faults": "faults (uptime)",
-         "deliveries": "deliveries"}[worst], 100 * shares[worst], r["lost_per_day"][worst], 100 * build)
+    parts = sorted(shares, key=lambda c: (-shares[c], c))
+    return "%s -- the cell builds %.1f %% of the working time; it waits for %s" % (
+        limit(r), 100 * (1.0 - r["cell_idle"]), ", ".join(
+            "%s %.1f %% (%.0f modules a day)" % (NAMES[c], 100 * shares[c], r["lost_per_day"][c]) for c in parts))
 
 
 def figures(inp, r):
@@ -103,9 +113,6 @@ def figures(inp, r):
         r["days"], r["days_100mw"], r["days_1gw"], r["systems_1gw_90d"]))
     w("the cell alone (never waiting, same hours): %.0f a day" % r["cell_alone_per_day"])
     w("limit: %s" % limit_line(r))
-    w("the cell waits (share of working time, modules a day it costs): " + "; ".join(
-        "%s %.1f %% (%.0f)" % (c, 100 * r["wait_share"][c], r["lost_per_day"][c])
-        for c in ("fleet", "deliveries", "moves", "faults")))
     w("idle: the cell %.1f %%, the rovers %.1f %% (waiting at the cell for a bay)" % (
         100 * r["cell_idle"], 100 * r["rover_idle"]))
     w("rovers' time: in the cell %.1f %%, driving %.1f %%, placing and leaving %.1f %%, waiting for traffic %.2f %%, "
@@ -144,7 +151,7 @@ def sweep(inp, out=sys.stdout):
                     if rule != "best" and uptime == 1.0 and not (fleet == 10 and speed == v_env):
                         continue
                     r = run_case(inp, fleet, speed, uptime, rule)
-                    lim = limit_line(r).split(":")[0]
+                    lim = limit(r)
                     print("%-7s %5.2f %5d %5.1f %8.0f %7.3f %6.1f %8.1f %5d %8.1f %9.1f %6.1f %6.1f %7.1f %6.1f %9.0f %s" % (
                         rule, uptime, fleet, speed, r["modules_per_day"], r["mw_per_day"], r["days"],
                         r["days_1gw"], r["systems_1gw_90d"], 100 * r["cell_idle"], 100 * r["rover_idle"],
@@ -152,11 +159,11 @@ def sweep(inp, out=sys.stdout):
                         100 * r["wait_share"]["faults"], 100 * r["wait_share"]["deliveries"],
                         r["longest_drive_m"], lim), file=out)
                     out.flush()
-                    if r["wait_share"]["fleet"] < 0.01:
+                    if lim == "the cell":
                         key = (rule, uptime, speed)
                         cell_limit[key] = min(cell_limit.get(key, 99), fleet)
     print("", file=out)
-    print("the cell becomes the limit (the fleet costs it under 1 % of the time) at:", file=out)
+    print("the cell becomes the limit (the fleet, moves and deliveries cost it under 2 % of the time) from:", file=out)
     for (rule, uptime, speed), fleet in sorted(cell_limit.items()):
         print("  rule %s, uptime %.2f, %.1f m/s: fleet %d" % (rule, uptime, speed, fleet), file=out)
 

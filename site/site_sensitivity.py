@@ -80,13 +80,13 @@ def _fmt(v):
 
 
 def levers(inp, out=sys.stdout):
-    """The inputs of the other programs, moved one at a time."""
+    """The inputs of the other programs, moved one at a time. (The cell's failures a bay set only
+    how often it stops; how long it is down is the uptime, ours.)"""
     ref = case(inp)["modules_per_day"]
     print("reference: %.0f modules a day" % ref, file=out)
     tries = [
         ("rover-cell: cycle a bay -10 %", lambda i: [c.update(cycle_s=c["cycle_s"] * 0.9) for c in i["cell"].values()]),
         ("rover-cell: cycle a bay -20 %", lambda i: [c.update(cycle_s=c["cycle_s"] * 0.8) for c in i["cell"].values()]),
-        ("rover-cell: failures a bay halved", lambda i: [c.update(failures_per_bay=c["failures_per_bay"] * 0.5) for c in i["cell"].values()]),
         ("rover-cell: a rover's time in the cell -20 %", lambda i: [c.update(one_bay_s=c["one_bay_s"] * 0.8) for c in i["cell"].values()]),
         ("field-placement: placing halved", lambda i: [c.update(placed_s=c["placed_s"] * 0.5, entry_s=c["entry_s"] * 0.5) for c in i["placing"].values()]),
         ("rover: field speed 2.0 m/s", lambda i: i["rover"].update(speed_travel=2.0)),
