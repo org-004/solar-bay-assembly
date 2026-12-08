@@ -1672,6 +1672,7 @@ PlanResult Planner::Run(bool plan, bool verify) {
   // The verifier holds an incomplete plan as a fault: the plan is complete
   // as planned here, and is not if the verifier finds a fault.
   result_.plan.complete = true;  // The checker's report made above, not made again.
+  timer_.Release();  // Its models are not needed by the verifier (run 304: memory).
   result_.verify = VerifyPlanWithReport(layout_, paths_, result_.plan, sha_, report_);
   for (const std::string& v : result_.verify.faults) {
     Fault("verify: " + v);

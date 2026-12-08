@@ -178,6 +178,10 @@ class MoveTorqueTimer {
            bool retreat, const std::string& tool, const std::string& held,
            const ArmMotion& motion, const PlanFigures& f, double* scale, double* duration,
            std::string* error, std::vector<double>* path_speed = nullptr);
+  // Frees every arm's models (a whole layout's each, ~0.16 GB for line J's), as
+  // the planner does once its moves are timed (run 304: 14 arms ran out of memory
+  // in the verifier); a later Time or Leg makes them again.
+  void Release() { dynamics_.clear(); }
 
  private:
   // The arm's dynamics and limit; nullptr (no error) for an arm without one.
