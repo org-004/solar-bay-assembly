@@ -125,7 +125,110 @@ rover changes the figure; the 200 m rule holds; head-on traffic in an aisle is c
 
 ## The figures at this commit
 
-FIGURES
+`python3 site/site_run.py` on `main` after task 333 (cell v52, placing at 296's record, the
+envelope of 217):
+
+```
+site: Bomen Solar Farm, Wagga Wagga NSW (reference), rebuilt with 620 W modules; 194480 modules of 620 W in 22880 bays, 120.6 MWdc
+inputs at solar-bay-assembly: cell v52 (cycle 136.16 / 128.71 s a bay of 9 / 8, in the cell 146.95 / 143.66 s); placing 13.456 / 12.277 s with the entry; rover 1.00 m/s, 1.00 m/s^2
+case: fleet 10, field speed 1.0 m/s, uptime 0.85, 20 h a day, cell a station each 104 rows (rule best), 11 moves of 8 h
+
+modules placed a day (over the whole build): 3570
+MW a day: 2.213 MWdc
+days to build: the site 54.5, 100 MW 45.2, 1 GW 451.8; working systems for 1 GW in 90 days: 6
+the cell alone (never waiting, same hours): 4621 a day
+limit: the cell's moves -- the cell builds 77.3 % of the working time; it waits for the cell's faults (uptime) 13.5 % (559 modules a day), the cell's moves 8.1 % (314 modules a day), the fleet 1.1 % (40 modules a day), deliveries 0.0 % (0 modules a day)
+idle: the cell 22.7 %, the rovers 51.1 % (waiting at the cell for a bay)
+rovers' time: in the cell 8.5 %, driving 26.8 %, placing and leaving 1.1 %, waiting for traffic 6.44 %, for the bay ahead 0.00 %, faults 5.9 %
+longest laden drive 441 m
+to the cell a day: 99.2 pallets of 36 modules, 420 tubes, 3990 rails (8.7 shuttle loads of 48 bays)
+people a shift feeding the cell (ours): 3 -- shuttle driver busy 37 %, laydown telehandler busy 15 %, yard hand at the cell busy 41 %
+left to people (library field.md): row-end bays 9.9 % of the modules (each row's first bay joins no placed neck; published end spans 6.90-8.06 m are not enterable), dipped ground up to 0.4-1.0 % more (run 312's fleet bound); the figure counts them as placed
+move rules tried (working days): a station each 104 rows 54.5, a station each 208 rows 58.2, a station each 52 rows 58.7, a station each 26 rows 68.3, never moved 74.7, a station each 13 rows 87.4
+```
+
+`half_built.svg` is the reference case's record at the moment half the bays are set.
+
+**Over fleets, field speeds, move rules and uptimes** (`site_run.py --sweep`; "never" and
+"max200" at uptime 1.0 only for the reference fleet and speed). Columns: modules a day, MW a
+day, days for the site and for 1 GW, working systems for 1 GW in 90 days, the cell's and the
+rovers' idle shares, the cell's waits for the fleet, its moves, its faults and deliveries (%
+of the working time), the longest laden drive, and what limits the day:
+
+```
+rule    uptime fleet speed  mod/day  MW/day  days  1GW-days sys90 cell-idle rover-idle fleet% moves% faults% deliv% longest-m limit
+best     0.85     5   1.0     3235   2.005   60.1    498.6     6     30.0      41.9    2.4   15.3    12.2    0.0       280 the cell's moves
+best     0.85     5   2.0     3593   2.227   54.1    448.9     5     22.3      47.8    0.5    8.1    13.6    0.0       441 the cell's moves
+best     0.85     5   3.0     3722   2.307   52.3    433.4     5     19.5      41.4    1.4    3.8    14.2    0.0       763 the cell's moves
+best     0.85    10   1.0     3570   2.213   54.5    451.8     6     22.7      51.1    1.1    8.1    13.5    0.0       441 the cell's moves
+best     0.85    10   2.0     3823   2.370   50.9    421.9     5     17.3      32.9    2.7    0.0    14.6    0.0      1348 the fleet
+best     0.85    10   3.0     3908   2.423   49.8    412.7     5     15.4      48.9    0.5    0.0    14.9    0.0      1348 the cell
+best     0.85    15   1.0     3652   2.264   53.3    441.6     5     21.0      42.6    3.2    3.8    13.9    0.0       763 the cell's moves
+best     0.85    15   2.0     3925   2.433   49.6    411.0     5     15.1      53.1    0.1    0.0    14.9    0.0      1348 the cell
+best     0.85    15   3.0     3929   2.436   49.5    410.5     5     15.0      65.5    0.0    0.0    15.0    0.0      1348 the cell
+best     0.85    20   1.0     3743   2.321   52.0    430.9     5     19.0      54.7    0.8    3.9    14.3    0.0       763 the cell's moves
+best     0.85    20   2.0     3929   2.436   49.5    410.5     5     15.0      64.7    0.0    0.0    15.0    0.0      1348 the cell
+best     0.85    20   3.0     3929   2.436   49.5    410.5     5     15.0      74.1    0.0    0.0    15.0    0.0      1348 the cell
+best     1.00     5   1.0     3709   2.299   52.4    434.9     5     19.7      37.5    2.2   17.6     0.0    0.0       280 the cell's moves
+best     1.00     5   2.0     4180   2.591   46.5    385.9     5      9.6      44.9    0.1    9.5     0.0    0.0       441 the cell's moves
+best     1.00     5   3.0     4411   2.735   44.1    365.7     5      4.6      37.8    0.0    4.5     0.0    0.0       763 the cell's moves
+best     1.00    10   1.0     4097   2.540   47.5    393.7     5     11.3      44.4    2.0    9.3     0.0    0.0       441 the cell's moves
+best     1.00    10   2.0     4451   2.759   43.7    362.4     5      3.7      25.8    3.7    0.0     0.0    0.0      1348 the fleet
+best     1.00    10   3.0     4567   2.831   42.6    353.2     4      1.2      42.0    1.2    0.0     0.0    0.0      1348 the cell
+best     1.00    15   1.0     4207   2.609   46.2    383.3     5      9.0      38.5    4.6    4.3     0.0    0.0       763 the fleet
+best     1.00    15   2.0     4607   2.856   42.2    350.1     4      0.3      46.3    0.3    0.0     0.0    0.0      1348 the cell
+best     1.00    15   3.0     4620   2.865   42.1    349.1     4      0.0      60.0    0.0    0.0     0.0    0.0      1348 the cell
+best     1.00    20   1.0     4374   2.712   44.5    368.7     5      5.3      51.1    0.8    4.5     0.0    0.0       763 the cell's moves
+best     1.00    20   2.0     4619   2.864   42.1    349.2     4      0.0      59.1    0.0    0.0     0.0    0.0      1348 the cell
+best     1.00    20   3.0     4620   2.865   42.1    349.1     4      0.0      70.0    0.0    0.0     0.0    0.0      1348 the cell
+never    0.85     5   1.0     1639   1.016  118.6    984.0    11     64.5       1.9   58.3    0.0     6.2    0.0      1348 the fleet
+never    0.85     5   2.0     2806   1.740   69.3    574.8     7     39.3       8.5   28.6    0.0    10.7    0.0      1348 the fleet
+never    0.85     5   3.0     3412   2.115   57.0    472.8     6     26.2      17.6   13.2    0.0    13.0    0.0      1348 the fleet
+never    0.85    10   1.0     2604   1.614   74.7    619.4     7     43.7       6.5   33.7    0.0     9.9    0.0      1348 the fleet
+never    0.85    10   2.0     3823   2.370   50.9    421.9     5     17.3      32.9    2.7    0.0    14.6    0.0      1348 the fleet
+never    0.85    10   3.0     3908   2.423   49.8    412.7     5     15.4      48.9    0.5    0.0    14.9    0.0      1348 the cell
+never    0.85    15   1.0     3106   1.926   62.6    519.3     6     32.8      11.7   20.9    0.0    11.8    0.0      1348 the fleet
+never    0.85    15   2.0     3925   2.433   49.6    411.0     5     15.1      53.1    0.1    0.0    14.9    0.0      1348 the cell
+never    0.85    15   3.0     3929   2.436   49.5    410.5     5     15.0      65.5    0.0    0.0    15.0    0.0      1348 the cell
+never    0.85    20   1.0     3408   2.113   57.1    473.3     6     26.3      17.8   13.2    0.0    13.0    0.0      1348 the fleet
+never    0.85    20   2.0     3929   2.436   49.5    410.5     5     15.0      64.7    0.0    0.0    15.0    0.0      1348 the cell
+never    0.85    20   3.0     3929   2.436   49.5    410.5     5     15.0      74.1    0.0    0.0    15.0    0.0      1348 the cell
+never    1.00    10   1.0     2909   1.804   66.9    554.5     7     37.1       4.9   37.0    0.0     0.0    0.0      1348 the fleet
+max200   0.85     5   1.0     2222   1.378   87.5    725.8     9     51.9      69.9    0.1   43.4     8.4    0.0       162 the cell's moves
+max200   0.85     5   2.0     2224   1.379   87.4    725.2     9     51.9      79.0    0.0   43.5     8.4    0.0       162 the cell's moves
+max200   0.85     5   3.0     2224   1.379   87.4    725.2     9     51.9      81.6    0.0   43.5     8.4    0.0       162 the cell's moves
+max200   0.85    10   1.0     2224   1.379   87.4    725.2     9     51.9      83.7    0.0   43.5     8.4    0.0       162 the cell's moves
+max200   0.85    10   2.0     2224   1.379   87.4    725.2     9     51.9      88.4    0.0   43.5     8.4    0.0       162 the cell's moves
+max200   0.85    10   3.0     2224   1.379   87.4    725.2     9     51.9      89.7    0.0   43.5     8.4    0.0       162 the cell's moves
+max200   0.85    15   1.0     2224   1.379   87.4    725.2     9     51.9      87.8    0.0   43.5     8.4    0.0       162 the cell's moves
+max200   0.85    15   2.0     2224   1.379   87.4    725.2     9     51.9      91.0    0.0   43.5     8.4    0.0       162 the cell's moves
+max200   0.85    15   3.0     2224   1.379   87.4    725.2     9     51.9      91.8    0.0   43.5     8.4    0.0       162 the cell's moves
+max200   0.85    20   1.0     2224   1.379   87.4    725.2     9     51.9      89.3    0.0   43.5     8.4    0.0       162 the cell's moves
+max200   0.85    20   2.0     2224   1.379   87.4    725.2     9     51.9      91.9    0.0   43.5     8.4    0.0       162 the cell's moves
+max200   0.85    20   3.0     2224   1.379   87.4    725.2     9     51.9      92.5    0.0   43.5     8.4    0.0       162 the cell's moves
+max200   1.00    10   1.0     2428   1.505   80.1    664.4     8     47.5      82.6    0.0   47.5     0.0    0.0       162 the cell's moves
+
+the cell becomes the limit (the fleet, moves and deliveries cost it under 2 % of the time) from:
+  rule best, uptime 0.85, 2.0 m/s: fleet 15
+  rule best, uptime 0.85, 3.0 m/s: fleet 10
+  rule best, uptime 1.00, 2.0 m/s: fleet 15
+  rule best, uptime 1.00, 3.0 m/s: fleet 10
+  rule never, uptime 0.85, 2.0 m/s: fleet 15
+  rule never, uptime 0.85, 3.0 m/s: fleet 10
+```
+
+**The inputs of other programs** (`site_sensitivity.py --levers`; the cell's failures a bay set
+only how often it stops, so they are not a lever here):
+
+```
+reference: 3570 modules a day
+rover-cell: cycle a bay -10 %                    3854 (+7.9 %)
+rover-cell: cycle a bay -20 %                    4087 (+14.5 %)
+rover-cell: a rover's time in the cell -20 %     3574 (+0.1 %)
+field-placement: placing halved                  3562 (-0.2 %)
+rover: field speed 2.0 m/s                       3823 (+7.1 %)
+rover: field speed 2.0 m/s, 2.0 m/s^2            3826 (+7.2 %)
+```
 
 ## Assumptions of ours
 
