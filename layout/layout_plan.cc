@@ -342,7 +342,7 @@ bool Planner::Assemble() {
     now[a].tool = scene_->arm(a).use->first_tool;
   }
   const int pallet_total = PointCount(layout_, "module_take");
-  const int taken = clock_.taken, before = clock_.taken_before;  // BayRun::taken of b, b - 1.
+  const int taken = clock_.taken, prior = clock_.taken_before;  // BayRun::taken of b, b - 1.
   bool ok = true;
   // The bay after the arm's previous step, for a tool change or a return.
   // modules_while_bolting: an arm that sets or bolts rails and sets no
@@ -381,7 +381,7 @@ bool Planner::Assemble() {
                                   scene_->arm(a).use->name) != leaders.end();
     if (!leader) Lead(stage, phase, &b);
     beside(a, si, &b);
-    return BuiltAfter(b, LineTaken(layout_, *scene_->arm(a).use, taken, before));
+    return BuiltAfter(b, LineTaken(layout_, *scene_->arm(a).use, taken, prior));
   };
   auto add_move = [&](int a, Block& block, int block_index, const Config& to,
                       const std::string& to_label, const Built& built, double& t) {
@@ -618,11 +618,11 @@ bool Planner::Assemble() {
       }
       const size_t before = moves_.size();
       add_move(a, block, bi, approach.front(), p->item + " approach",
-               BuiltAfter(built, LineTaken(layout_, *scene_->arm(a).use, taken, before)), t);
+               BuiltAfter(built, LineTaken(layout_, *scene_->arm(a).use, taken, prior)), t);
       if (moves_.size() > before && staged_ && !leader && IsHoleKind(st.kind) &&
           narrow.modules != built.modules) {
         moves_.back().narrowable = true;
-        moves_.back().narrow = BuiltAfter(narrow, LineTaken(layout_, *scene_->arm(a).use, taken, before));
+        moves_.back().narrow = BuiltAfter(narrow, LineTaken(layout_, *scene_->arm(a).use, taken, prior));
       }
       push("approach", p->tool, p->held_approach, approach, ta);
       std::tie(block.segs.back().speed_scale, block.segs.back().path_speed) = std::tie(sa, pa);
