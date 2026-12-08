@@ -51,6 +51,16 @@ The baseline placement (`placement_sweep --baseline`) at [`ace200f`](https://git
 
 <!-- END results -->
 
+## Close-ups of the chosen line
+
+![Rails](docs/rover-cell-line-h/rails.gif)
+
+Rails at one stop of line H (v49, the chosen version): the rail arms set rails 4 and 5 on the tube, the hold-down beams (yellow) lower onto them, the nut arms below bolt the straps and the beams lift; the committed plan from 52.0 to 76.2 s played at real time, not physics. Not drawn: the strap closing (open while held, closed once the rail is set), the bolt turning and the beams' pads.
+
+![Module](docs/rover-cell-line-h/module.gif)
+
+One module at the same stop of line H (v49), seen low from under its edge: the module arm swings module 2 in from its pallet (the take is out of frame), sets it on its two rails and holds it while the rivet carriages (yellow) move to the rails' ends, rise, set and drop, then lets go; the committed plan from 52.0 to 67.0 s played at real time, not physics. Not drawn: the rivets themselves.
+
 ## Run it
 
 ```
