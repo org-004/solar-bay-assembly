@@ -178,11 +178,14 @@ int HeldRailSetAfter(const Layout& layout, const std::vector<BayStep>& steps, co
 
 std::vector<int> HeldUntil(const Layout& layout, const std::vector<BayStep>& steps, const BayStep& step) {
   std::vector<int> out;
-  if (!HeldAtWork(layout, step.kind)) return out;
+  if (!HeldAtWorkStep(layout, step.kind, step.index)) return out;
+  // A pair's second set holds both modules (layout/layout_pair.h, run 331).
+  const int other = step.kind == "module_set" ? PairPartner(layout, step.index) : -1;
   for (const BayStep& q : steps) {
+    const int qm = q.index / bay::kPinsPerModule;
     if (step.kind == "rail_set" ? q.kind == "strap_bolt" && q.index == step.index
-                                : q.kind == "rivet" && q.index / bay::kPinsPerModule == step.index &&
-                                      RivetHeld(layout, step.index, q.index % bay::kPinsPerModule)) {
+                                : q.kind == "rivet" && (qm == step.index || qm == other) &&
+                                      RivetHeld(layout, qm, q.index % bay::kPinsPerModule)) {
       out.push_back(q.number);
     }
   }

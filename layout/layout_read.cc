@@ -197,8 +197,20 @@ double Positive(const Json& j, const std::string& path) {
 Tool ReadTool(const Json& j, const std::string& path) {
   Fields(j, path,
          {"name", "does", "mass_kg", "length", "boxes", "waits_at",
-          "wait_size", "basis", "source"});
+          "wait_size", "basis", "source"},
+         {"pair"});
   Tool t;
+  if (j.contains("pair")) {  // Run 331 (layout/layout_pair.h).
+    const Json& pj = j.at("pair");
+    const std::string pp = Sub(path, "pair");
+    Fields(pj, pp, {"pitch_m", "open_m", "note"});
+    t.pair_pitch_m = Number(pj.at("pitch_m"), Sub(pp, "pitch_m"));
+    t.pair_open_m = Number(pj.at("open_m"), Sub(pp, "open_m"));
+    t.pair_note = String(pj.at("note"), Sub(pp, "note"));
+    if (t.pair_pitch_m <= 0.0 || t.pair_open_m < 0.0) {
+      throw LayoutError(pp, "pitch_m above 0 and open_m at least 0");
+    }
+  }
   t.name = String(FIELD(j, path, "name"));
   t.does = String(FIELD(j, path, "does"));
   t.mass_kg = Number(FIELD(j, path, "mass_kg"));
@@ -543,8 +555,12 @@ Pallet ReadPallet(const Json& j, const std::string& path) {
   Fields(j, path,
          {"pos", "yaw_deg", "modules", "stands", "how", "base_height", "pitch",
           "outside", "basis", "source"},
-         {"points"});
+         {"points", "frame"});
   Pallet p;
+  if (j.contains("frame")) {  // Run 331 (layout/layout_pair.h).
+    p.frame = Integer(j.at("frame"), Sub(path, "frame"));
+    if (p.frame != 1 && p.frame != 2) throw LayoutError(Sub(path, "frame"), "is 1 or 2");
+  }
   if (j.contains("points")) {  // Checked against the other pallets by LoadLayout.
     p.points = ParsePoints(String(j.at("points"), Sub(path, "points")), 1 << 20,
                            Sub(path, "points"));

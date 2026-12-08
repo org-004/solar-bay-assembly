@@ -500,7 +500,7 @@ bool Planner::Assemble() {
     }
     // A working step: its poses at the bay's point, its bay as bay 0's.
     const int point = PointIndexAfter(st, taken);
-    const SolvedPoint* p = FindPoint(report_, st.kind, point);
+    const SolvedPoint* p = FindPoint(report_, st.kind, PairSetPoint(layout_, st.kind, point));
     const WorkPoint* wp = work_point(st.kind, st.index);
     const Work* work = FindWork(layout_, st.kind, point);
     if (p == nullptr || wp == nullptr || work == nullptr || !p->work_reached ||
@@ -591,8 +591,8 @@ bool Planner::Assemble() {
       push("approach", p->tool, p->held_approach, approach, ta);
       std::tie(block.segs.back().speed_scale, block.segs.back().path_speed) = std::tie(sa, pa);
     }
-    push("work", p->tool, p->held_approach, {work_c}, work->process_s);
-    if (HeldAtWork(layout_, st.kind)) {
+    push("work", p->tool, p->held_approach, {work_c}, PairSecond(layout_, st.kind, st.index) ? 0.0 : work->process_s);
+    if (HeldAtWorkStep(layout_, st.kind, st.index)) {
       block.release = bi + 1;
       blocks_.push_back(block);
       arm_blocks_[a].push_back(bi);
@@ -604,7 +604,7 @@ bool Planner::Assemble() {
     push("retreat", p->tool, p->held_retreat, retreat, tr);
     std::tie(block.segs.back().speed_scale, block.segs.back().path_speed) = std::tie(sr, pr);
     now[a].at = retreat.back();
-    now[a].held = p->held_retreat;
+    now[a].held = HeldAfter(p->held_retreat);
     now[a].label = p->item + " retreat";
     now[a].last_point = p;
     now[a].last_wp = wp;

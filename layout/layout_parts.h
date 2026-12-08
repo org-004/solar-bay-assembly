@@ -193,6 +193,12 @@ struct Tool {
   // base (so it rides with a carriage), the centre of a box of wait_size.
   Vec3 waits_at{};
   Vec3 wait_size{};
+  // Optional "pair" (run 331, layout/layout_pair.h): a two-module gripper,
+  // its frames pair_pitch_m apart along the tool's y about the working
+  // point; frame 2 spreads by pair_open_m for its take. 0: one module.
+  double pair_pitch_m = 0.0;
+  double pair_open_m = 0.0;
+  std::string pair_note;
   std::string basis, source;
 };
 
@@ -339,6 +345,9 @@ struct Pallet {
   // the bay takes them. Without it the pallets' points follow in order.
   std::vector<int> points;
   bool outside = true;
+  // Optional "frame" (run 331): the frame of a pair gripper that takes its
+  // modules, 1 or 2 (layout/layout_pair.h).
+  int frame = 1;
   std::string basis;
   std::string source;
 };

@@ -545,7 +545,7 @@ std::vector<Target> TargetsOf(const WorkPoint& p) {
     t.x = (p.x - p.x.dot(t.z) * t.z).normalized();
     targets.push_back(t);
     t.x = -t.x;
-    targets.push_back(t);
+    if (!p.x_signed) targets.push_back(t);
   } else {
     targets.push_back(t);
   }
@@ -1748,7 +1748,7 @@ std::vector<CheckRow> Checker::LoadRows() {
         if (w.arm != a.name || w.tool != t.name) continue;
         const std::string held = HeldAtWork(w.kind);
         double mass = 0.0;
-        if (held == "module" || held == "rail") mass = held == "rail" ? RailMassOf(L_) : bay::kModuleMass;
+        if (held == "module" || held == "rail") mass = held == "rail" ? RailMassOf(L_) : bay::kModuleMass * (PairToolOf(L_, a.name) != nullptr ? 2 : 1);
         if (held == "pin magazine" || w.kind == "pin" || w.kind == "locate" ||
             w.kind == "swage") {
           mass = kPinMagazineMass;
@@ -2187,10 +2187,8 @@ std::vector<CheckRow> Checker::TimeRows(std::vector<BayStep>* steps,
     }
   }
   for (int u = 0; u < module_units; ++u) {
-    const int k = takes_here[u];
-    const int m = order[k];
-    piece(&module_pieces, "module_take", k, u, true, Fmt("take module %d", m),
-          Fmt("pallet module %d", k));
+    const int k = takes_here[u], m = order[k];  // A pair gripper takes a stop's two at once (run 331).
+    for (int t : PairTakes(L_, order, k)) piece(&module_pieces, "module_take", t, u, true, Fmt("take module %d", order[t]), Fmt("pallet module %d", t));
     piece(&module_pieces, "module_set", m, u, true, Fmt("set module %d", m),
           Fmt("module %d", m));
     // An arm that has a magazine but no hole takes it after the first set.
@@ -2797,6 +2795,7 @@ std::vector<WorkPoint> WorkPoints(const Layout& layout,
       }
     }
   }
+  PairPoints(layout, kind, &out);
   return out;
 }
 
