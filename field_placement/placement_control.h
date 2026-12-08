@@ -161,6 +161,7 @@
 #ifndef FIELD_PLACEMENT_PLACEMENT_CONTROL_H_
 #define FIELD_PLACEMENT_PLACEMENT_CONTROL_H_
 
+#include <algorithm>
 #include <array>
 #include <cstdio>
 #include <deque>
@@ -241,6 +242,10 @@ struct ShaperModes {
   double slide_hz = 0, slide_lo_hz = 0;
   double SlowestAcross() const { return across_lo_hz > 0 ? across_lo_hz : across_hz; }
   double SlowestAlong() const { return along_lo_hz > 0 ? along_lo_hz : along_hz; }
+  // Task 306: the slowest of the modes that move the end across, along or up (P3's windows).
+  double SlowestSettle() const {
+    return std::min({SlowestAcross(), SlowestAlong(), SlowestOverhang(), yaw_lo_hz > 0 ? yaw_lo_hz : yaw_hz});
+  }
   double SlowestOverhang() const { return overhang_lo_hz > 0 ? overhang_lo_hz : overhang_hz; }
   double SlowestSlide() const { return slide_lo_hz > 0 ? slide_lo_hz : slide_hz > 0 ? slide_hz : SlowestAlong(); }
 };

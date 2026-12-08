@@ -418,8 +418,7 @@ bool PlacementController::SettledSplit() const {
   if (frames_.empty()) return false;
   const double back = frames_.back().stamp, wx = settings_.settle_window, wz = settings_.settle_window_z;
   if (back - motion_.across_end < wx || back - motion_.other_end < wz) return false;
-  const ShaperModes& m = settings_.shaper_modes;  // task 306: the bound of a window (settle_bound.h)
-  const double slowest = std::min({m.SlowestAcross(), m.SlowestAlong(), m.SlowestOverhang()});
+  const double slowest = settings_.shaper_modes.SlowestSettle();  // task 306: the bound of a window (settle_bound.h)
   // The along position too, which P6's distances come from: its drift within along_drift (0: not checked).
   return RangesWithin(frames_, back - wx, back - wz, SettleRange(wx, slowest, tol_settle_), SettleRange(wz, slowest, tol_settle_)) &&
          (settings_.along_drift <= 0 || std::abs(AlongSlope(frames_, back - wz)) <= settings_.along_drift);

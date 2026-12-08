@@ -313,7 +313,7 @@ ControlSettings ControllerSettings(const Draw& draw, const RunSettings& settings
   cs.engage_offset_max = settings.engage_offset ? EngageOffsetMax(cs.clearance, kNeckLength, settings.sensor.neck_sigma, settings.sensor.angle_sigma_deg * kDeg) : 0;
   cs.latch = settings.latch;
   cs.standoff = settings.standoff;
-  cs.settle_window = settings.settle_window < 0 ? settings.settle_share / cs.shaper_modes.SlowestAcross() : settings.settle_window;
+  cs.settle_window = settings.settle_window < 0 ? settings.settle_share / cs.shaper_modes.SlowestSettle() : settings.settle_window;
   cs.slide_accel = settings.slide_accel < 0 ? DriveAccel(bay) : settings.slide_accel;
   cs.surge_gain = settings.surge_gain;
   cs.surge_hp = settings.surge_hp;
@@ -335,8 +335,7 @@ ControlSettings ControllerSettings(const Draw& draw, const RunSettings& settings
                   : settings.surge_hp > 0 ? settings.seat_gap / settings.surge_hp : 0.0;
   cs.verify_fine = settings.verify_fine;
   cs.settle_window_z = settings.settle_window_z < 0
-                           ? settings.settle_share / std::min({cs.shaper_modes.SlowestAcross(), cs.shaper_modes.SlowestAlong(),
-                                                               cs.shaper_modes.SlowestOverhang()})
+                           ? settings.settle_share / cs.shaper_modes.SlowestSettle()
                            : settings.settle_window_z;
   cs.seat_band = settings.seat_band;
   cs.gap_gain = settings.gap_gain;
