@@ -1,0 +1,95 @@
+lines,platform,category,item,qty,unit_kg,basis,source,url,sizing
+IJ,a,arms,KUKA KR 20 R1810-2: rail arms (rail_arm_0/1),2,255.0,published,"KUKA data sheet, weight approx. 255 kg",https://www.quicktimeonline.com/assets/images/pdf/KUKA/KR%2020%20R1810-2.pdf,one a station place (layout)
+IJ,a,pedestals,"pedestal, rail arms (rail_arm_0/1), base at 1.10 m",2,225.0,derived,pedestal:kr20_r1810_2@1.10,https://res.cloudinary.com/reshape-prod/image/upload/v1707151125/products/documents/sheoo7fuf9qfcj8otvid.pdf,"SHS 350x10.0, plates 25 mm; stiffness binds (pedestal.py)"
+IJ,a,controllers,"KR C4 smallsize-2 cabinet, rail arms (rail_arm_0/1)",2,60.0,published,"KUKA KR C4 brochure, KR C4 smallsize-2 weight 60 kg",https://cdn.sigmaequipment.com/files/attachment/KUKA_PB_CONTROLLERS_EN.pdf,one cabinet an arm: each KR C4 drives one 6-axis robot (6-9 axes max)
+IJ,a,controllers,"smartPAD teach pendant, rail arms (rail_arm_0/1)",2,1.1,published,"KUKA KR C4 brochure, smartPAD 1,100 g",https://cdn.sigmaequipment.com/files/attachment/KUKA_PB_CONTROLLERS_EN.pdf,one a controller
+IJ,a,cabling,"arm-to-cabinet cables (motor, data), rail arms (rail_arm_0/1)",2,15.0,ours,KUKA publishes no cable mass; ~10 m of motor and data cable a set,,one set an arm
+IJ,a,sensors,"3D camera (Zivid 2+ M60 class), rail arms (rail_arm_0/1)",2,1.0,published,"Zivid 2+ M60, 1,000 g",https://www.zivid.com/zivid-2-plus,one on each arm (the cell senses each take and set)
+IJ,a,sensors,"camera mount and cable, rail arms (rail_arm_0/1)",2,2.0,ours,bracket and 10 m cable,,one a camera
+IJ,a,arms,KUKA KR 210 R2700-2: module arm (module_arm_a),1,1077.0,published,"KUKA data sheet, weight approx. 1077 kg",https://teswel.ru/upload/iblock/25d/hi001104md7ig2a0ea13s3ke45u9ovd4.pdf,one a station place (layout)
+IJ,a,pedestals,"pedestal, module arm (module_arm_a), base at 1.20 m",1,730.0,derived,pedestal:kr210_r2700_2@1.20,https://res.cloudinary.com/reshape-prod/image/upload/v1707151125/products/documents/sheoo7fuf9qfcj8otvid.pdf,"SHS 550x20.0, plates 40 mm; stiffness binds (pedestal.py)"
+IJ,a,controllers,"KR C4 cabinet, module arm (module_arm_a)",1,150.0,published,"KUKA KR C4 brochure, KR C4 weight 150 kg",https://cdn.sigmaequipment.com/files/attachment/KUKA_PB_CONTROLLERS_EN.pdf,one cabinet an arm: each KR C4 drives one 6-axis robot (6-9 axes max)
+IJ,a,controllers,"smartPAD teach pendant, module arm (module_arm_a)",1,1.1,published,"KUKA KR C4 brochure, smartPAD 1,100 g",https://cdn.sigmaequipment.com/files/attachment/KUKA_PB_CONTROLLERS_EN.pdf,one a controller
+IJ,a,cabling,"arm-to-cabinet cables (motor, data), module arm (module_arm_a)",1,40.0,ours,KUKA publishes no cable mass; ~10 m of motor and data cable a set,,one set an arm
+IJ,a,sensors,"3D camera (Zivid 2+ M60 class), module arm (module_arm_a)",1,1.0,published,"Zivid 2+ M60, 1,000 g",https://www.zivid.com/zivid-2-plus,one on each arm (the cell senses each take and set)
+IJ,a,sensors,"camera mount and cable, module arm (module_arm_a)",1,2.0,ours,bracket and 10 m cable,,one a camera
+IJ,b,arms,KUKA KR 210 R2700-2: module arm (module_arm_b),1,1077.0,published,"KUKA data sheet, weight approx. 1077 kg",https://teswel.ru/upload/iblock/25d/hi001104md7ig2a0ea13s3ke45u9ovd4.pdf,one a station place (layout)
+IJ,b,pedestals,"pedestal, module arm (module_arm_b), base at 1.20 m",1,730.0,derived,pedestal:kr210_r2700_2@1.20,https://res.cloudinary.com/reshape-prod/image/upload/v1707151125/products/documents/sheoo7fuf9qfcj8otvid.pdf,"SHS 550x20.0, plates 40 mm; stiffness binds (pedestal.py)"
+IJ,b,controllers,"KR C4 cabinet, module arm (module_arm_b)",1,150.0,published,"KUKA KR C4 brochure, KR C4 weight 150 kg",https://cdn.sigmaequipment.com/files/attachment/KUKA_PB_CONTROLLERS_EN.pdf,one cabinet an arm: each KR C4 drives one 6-axis robot (6-9 axes max)
+IJ,b,controllers,"smartPAD teach pendant, module arm (module_arm_b)",1,1.1,published,"KUKA KR C4 brochure, smartPAD 1,100 g",https://cdn.sigmaequipment.com/files/attachment/KUKA_PB_CONTROLLERS_EN.pdf,one a controller
+IJ,b,cabling,"arm-to-cabinet cables (motor, data), module arm (module_arm_b)",1,40.0,ours,KUKA publishes no cable mass; ~10 m of motor and data cable a set,,one set an arm
+IJ,b,sensors,"3D camera (Zivid 2+ M60 class), module arm (module_arm_b)",1,1.0,published,"Zivid 2+ M60, 1,000 g",https://www.zivid.com/zivid-2-plus,one on each arm (the cell senses each take and set)
+IJ,b,sensors,"camera mount and cable, module arm (module_arm_b)",1,2.0,ours,bracket and 10 m cable,,one a camera
+IJ,b,arms,KUKA KR 10 R1100-2: nut arms (nut_arm_0/1),2,55.0,published,"KUKA data sheet, weight approx. 55 kg",https://hci.rwth-aachen.de/files/200311-KUKA-KR-10-R1100-2-Industrial-Robot-Specs-0000290003_EN.pdf,one a station place (layout)
+IJ,b,pedestals,"pedestal, nut arms (nut_arm_0/1), base at 0.85 m",2,75.0,derived,pedestal:kr10_r1100_2@0.85,https://res.cloudinary.com/reshape-prod/image/upload/v1707151125/products/documents/sheoo7fuf9qfcj8otvid.pdf,"SHS 180x6.0, plates 20 mm; stiffness binds (pedestal.py)"
+IJ,b,controllers,"KR C4 compact cabinet, nut arms (nut_arm_0/1)",2,33.0,published,"KUKA KR C4 brochure, KR C4 compact weight 33 kg",https://cdn.sigmaequipment.com/files/attachment/KUKA_PB_CONTROLLERS_EN.pdf,one cabinet an arm: each KR C4 drives one 6-axis robot (6-9 axes max)
+IJ,b,controllers,"smartPAD teach pendant, nut arms (nut_arm_0/1)",2,1.1,published,"KUKA KR C4 brochure, smartPAD 1,100 g",https://cdn.sigmaequipment.com/files/attachment/KUKA_PB_CONTROLLERS_EN.pdf,one a controller
+IJ,b,cabling,"arm-to-cabinet cables (motor, data), nut arms (nut_arm_0/1)",2,8.0,ours,KUKA publishes no cable mass; ~10 m of motor and data cable a set,,one set an arm
+IJ,b,sensors,"3D camera (Zivid 2+ M60 class), nut arms (nut_arm_0/1)",2,1.0,published,"Zivid 2+ M60, 1,000 g",https://www.zivid.com/zivid-2-plus,one on each arm (the cell senses each take and set)
+IJ,b,sensors,"camera mount and cable, nut arms (nut_arm_0/1)",2,2.0,ours,bracket and 10 m cable,,one a camera
+J,a,arms,KUKA KR 20 R1810-2: rivet arms (rivet_arm_00/02/10/12),4,255.0,published,"KUKA data sheet, weight approx. 255 kg",https://www.quicktimeonline.com/assets/images/pdf/KUKA/KR%2020%20R1810-2.pdf,one a station place (layout)
+J,a,pedestals,"pedestal, rivet arms (rivet_arm_00/02/10/12), base at 0.45 m",4,125.0,derived,pedestal:kr20_r1810_2@0.45,https://res.cloudinary.com/reshape-prod/image/upload/v1707151125/products/documents/sheoo7fuf9qfcj8otvid.pdf,"SHS 140x5.0, plates 25 mm; stiffness binds (pedestal.py)"
+J,a,controllers,"KR C4 smallsize-2 cabinet, rivet arms (rivet_arm_00/02/10/12)",4,60.0,published,"KUKA KR C4 brochure, KR C4 smallsize-2 weight 60 kg",https://cdn.sigmaequipment.com/files/attachment/KUKA_PB_CONTROLLERS_EN.pdf,one cabinet an arm: each KR C4 drives one 6-axis robot (6-9 axes max)
+J,a,controllers,"smartPAD teach pendant, rivet arms (rivet_arm_00/02/10/12)",4,1.1,published,"KUKA KR C4 brochure, smartPAD 1,100 g",https://cdn.sigmaequipment.com/files/attachment/KUKA_PB_CONTROLLERS_EN.pdf,one a controller
+J,a,cabling,"arm-to-cabinet cables (motor, data), rivet arms (rivet_arm_00/02/10/12)",4,15.0,ours,KUKA publishes no cable mass; ~10 m of motor and data cable a set,,one set an arm
+J,a,sensors,"3D camera (Zivid 2+ M60 class), rivet arms (rivet_arm_00/02/10/12)",4,1.0,published,"Zivid 2+ M60, 1,000 g",https://www.zivid.com/zivid-2-plus,one on each arm (the cell senses each take and set)
+J,a,sensors,"camera mount and cable, rivet arms (rivet_arm_00/02/10/12)",4,2.0,ours,bracket and 10 m cable,,one a camera
+J,b,arms,KUKA KR 20 R1810-2: rivet arms (rivet_arm_01/03/11),3,255.0,published,"KUKA data sheet, weight approx. 255 kg",https://www.quicktimeonline.com/assets/images/pdf/KUKA/KR%2020%20R1810-2.pdf,one a station place (layout)
+J,b,pedestals,"pedestal, rivet arms (rivet_arm_01/03/11), base at 0.45 m",3,125.0,derived,pedestal:kr20_r1810_2@0.45,https://res.cloudinary.com/reshape-prod/image/upload/v1707151125/products/documents/sheoo7fuf9qfcj8otvid.pdf,"SHS 140x5.0, plates 25 mm; stiffness binds (pedestal.py)"
+J,b,controllers,"KR C4 smallsize-2 cabinet, rivet arms (rivet_arm_01/03/11)",3,60.0,published,"KUKA KR C4 brochure, KR C4 smallsize-2 weight 60 kg",https://cdn.sigmaequipment.com/files/attachment/KUKA_PB_CONTROLLERS_EN.pdf,one cabinet an arm: each KR C4 drives one 6-axis robot (6-9 axes max)
+J,b,controllers,"smartPAD teach pendant, rivet arms (rivet_arm_01/03/11)",3,1.1,published,"KUKA KR C4 brochure, smartPAD 1,100 g",https://cdn.sigmaequipment.com/files/attachment/KUKA_PB_CONTROLLERS_EN.pdf,one a controller
+J,b,cabling,"arm-to-cabinet cables (motor, data), rivet arms (rivet_arm_01/03/11)",3,15.0,ours,KUKA publishes no cable mass; ~10 m of motor and data cable a set,,one set an arm
+J,b,sensors,"3D camera (Zivid 2+ M60 class), rivet arms (rivet_arm_01/03/11)",3,1.0,published,"Zivid 2+ M60, 1,000 g",https://www.zivid.com/zivid-2-plus,one on each arm (the cell senses each take and set)
+J,b,sensors,"camera mount and cable, rivet arms (rivet_arm_01/03/11)",3,2.0,ours,bracket and 10 m cable,,one a camera
+J,b,arms,KUKA KR 20 R1810-2: rivet arm (rivet_arm_13),1,255.0,published,"KUKA data sheet, weight approx. 255 kg",https://www.quicktimeonline.com/assets/images/pdf/KUKA/KR%2020%20R1810-2.pdf,one a station place (layout)
+J,b,pedestals,"pedestal, rivet arm (rivet_arm_13), base at 0.65 m",1,145.0,derived,pedestal:kr20_r1810_2@0.65,https://res.cloudinary.com/reshape-prod/image/upload/v1707151125/products/documents/sheoo7fuf9qfcj8otvid.pdf,"SHS 250x8.0, plates 25 mm; stiffness binds (pedestal.py)"
+J,b,controllers,"KR C4 smallsize-2 cabinet, rivet arm (rivet_arm_13)",1,60.0,published,"KUKA KR C4 brochure, KR C4 smallsize-2 weight 60 kg",https://cdn.sigmaequipment.com/files/attachment/KUKA_PB_CONTROLLERS_EN.pdf,one cabinet an arm: each KR C4 drives one 6-axis robot (6-9 axes max)
+J,b,controllers,"smartPAD teach pendant, rivet arm (rivet_arm_13)",1,1.1,published,"KUKA KR C4 brochure, smartPAD 1,100 g",https://cdn.sigmaequipment.com/files/attachment/KUKA_PB_CONTROLLERS_EN.pdf,one a controller
+J,b,cabling,"arm-to-cabinet cables (motor, data), rivet arm (rivet_arm_13)",1,15.0,ours,KUKA publishes no cable mass; ~10 m of motor and data cable a set,,one set an arm
+J,b,sensors,"3D camera (Zivid 2+ M60 class), rivet arm (rivet_arm_13)",1,1.0,published,"Zivid 2+ M60, 1,000 g",https://www.zivid.com/zivid-2-plus,one on each arm (the cell senses each take and set)
+J,b,sensors,"camera mount and cable, rivet arm (rivet_arm_13)",1,2.0,ours,bracket and 10 m cable,,one a camera
+IJ,a,tools,rail gripper (rail_arm_0/1),2,10.0,ours,scorecard figure (layout),,one an arm
+IJ,a,tools,module vacuum gripper (module_arm_a),1,36.0,ours,scorecard figure (layout),,one an arm
+IJ,b,tools,module vacuum gripper (module_arm_b),1,36.0,ours,scorecard figure (layout),,one an arm
+IJ,a,power,vacuum pump for module gripper a,1,25.0,ours,small electric vacuum pump; none chosen,,one a module gripper
+IJ,b,power,vacuum pump for module gripper b,1,25.0,ours,small electric vacuum pump; none chosen,,one a module gripper
+IJ,b,tools,nutrunner Atlas Copco QST42-20CT (nut_arm_0/1),2,3.4,published,"Atlas Copco QST42-20CT 3.4 kg (library mechanisms-and-fastening, run 198)",,one an arm
+IJ,b,controllers,nutrunner controller Atlas Copco Power Focus 6000,2,11.9,published,Power Focus 6000 (8436 1800 02) 11.92 kg,https://atlascopco.com/en-ca/itba/products/assembly-solutions/electric-assembly-systems/power-focus-6000-sku8436180002,one a tool (a PF6000 drives one tool)
+I,a,rivet units,rivet frame (rivet_frame_0a/1a),2,90.0,ours,scorecard envelope (task 284),,"one a unit, 2 units a platform"
+I,a,rivet units,"rivet heads, 2 GAV HF guns + carriage (rivet_heads_0a/1a)",2,60.0,ours,scorecard envelope; guns ~7 kg each published (GAV brochure),,one a unit
+I,a,feeders,"Gesipa GAV HF supply unit (I's rivet heads, not counted today)",4,270.0,published,"Gesipa GAV brochure 2023, GAV HF Versorgungseinheit 270 kg",https://irp.cdn-website.com/0587831a/files/uploaded/GAV_Broschuere_DE_2023.pdf,one a gun (unit and gun joined by one hose): 4 guns on each platform
+I,a,cabling,rivet feed and hydraulic hose package,4,12.0,ours,"feed hose, pressure hose, mandrel hose, ~5 m",,one a gun
+I,b,rivet units,rivet frame (rivet_frame_0b/1b),2,90.0,ours,scorecard envelope (task 284),,"one a unit, 2 units a platform"
+I,b,rivet units,"rivet heads, 2 GAV HF guns + carriage (rivet_heads_0b/1b)",2,60.0,ours,scorecard envelope; guns ~7 kg each published (GAV brochure),,one a unit
+I,b,feeders,"Gesipa GAV HF supply unit (I's rivet heads, not counted today)",4,270.0,published,"Gesipa GAV brochure 2023, GAV HF Versorgungseinheit 270 kg",https://irp.cdn-website.com/0587831a/files/uploaded/GAV_Broschuere_DE_2023.pdf,one a gun (unit and gun joined by one hose): 4 guns on each platform
+I,b,cabling,rivet feed and hydraulic hose package,4,12.0,ours,"feed hose, pressure hose, mandrel hose, ~5 m",,one a gun
+J,a,tools,rivet gun GAV HF + mount (rivet_arm_00/02/10/12),4,8.0,ours,scorecard 8 kg; gun ~7 kg published (GAV brochure),,one an arm
+J,b,tools,rivet gun GAV HF + mount (rivet_arm_01/03/11/13),4,8.0,ours,scorecard 8 kg; gun ~7 kg published (GAV brochure),,one an arm
+J,a,feeders,Gesipa GAV HF supply unit (rivet_feed_*),4,270.0,published,"Gesipa GAV brochure 2023, GAV HF Versorgungseinheit 270 kg",https://irp.cdn-website.com/0587831a/files/uploaded/GAV_Broschuere_DE_2023.pdf,one a gun
+J,a,cabling,rivet feed and hydraulic hose package,4,12.0,ours,"feed hose, pressure hose, mandrel hose, ~5 m",,one a gun
+J,b,feeders,Gesipa GAV HF supply unit (rivet_feed_*),4,270.0,published,"Gesipa GAV brochure 2023, GAV HF Versorgungseinheit 270 kg",https://irp.cdn-website.com/0587831a/files/uploaded/GAV_Broschuere_DE_2023.pdf,one a gun
+J,b,cabling,rivet feed and hydraulic hose package,4,12.0,ours,"feed hose, pressure hose, mandrel hose, ~5 m",,one a gun
+IJ,a,stands and magazines,"rail magazine, two lanes (stocks.rails), empty",1,120.0,ours,two 0.95 x 0.30 x 0.96 m steel lanes; rails (205 kg of 40) not counted,,one for both rail arms
+IJ,a,stands and magazines,"module pallet dock (pallet 0, beside platform a)",1,250.0,ours,"steel stand 0.752 m high under a 36-module pallet (~1.3 t), stowed on deck",,one a pallet
+IJ,b,stands and magazines,"module pallet dock (pallet 1, beside platform b)",1,250.0,ours,as pallet 0's,,one a pallet
+IJ,a,stands and magazines,"tube feed stand (+Y end), two trestles",1,300.0,ours,"two trestles for 10.6 m tubes, stowed on deck",,one a cell
+IJ,b,power,"air compressor, rotary screw ~3 m3/min at 7 bar",1,450.0,ours,"8 GAV HF x 340 NL/min mandrel suction + 30 NL a rivet (published, GAV brochure) = 2.8 m3/min; 18-22 kW class",https://irp.cdn-website.com/0587831a/files/uploaded/GAV_Broschuere_DE_2023.pdf,one a cell
+IJ,b,power,"air receiver 500 l, dryer, filters",1,200.0,ours,receiver and refrigerant dryer for the compressor,,one a cell
+IJ,b,power,"diesel generator Atlas Copco QAS 100 (100 kVA), ready to operate",1,1950.0,published,"QAS 100 basic unit, standard frame, 1,950 kg ready to operate",https://www.colle.eu/media/4120/atlas-copco-qas100-en.pdf,"one a cell; ~110 kVA connected (14 cabinets, 8 GAV HF <8 A, compressor), diversity 0.6 (ours)"
+IJ,a,power,"power distribution cabinet (main switch, breakers)",1,150.0,ours,"KR C4 takes 3 x 380-480 V without transformer (published), so no transformer",,one a platform
+IJ,a,cabling,cable trays and platform power/data cabling,1,100.0,ours,"trays along the deck, feeders to each cabinet",,one a platform
+IJ,a,sensors,lidar (Ouster OS1 class) for calibration,2,0.4,published,Ouster OS1 rev6 datasheet 396 g,https://autonomoustuff.com/-/media/Images/Hexagon/Hexagon-Core/autonomousstuff/pdf/ouster-os1-rev6-datasheet.ashx,two a platform: each platform sees the other and the rover
+IJ,a,sensors,"vision and cell computer, network switch",1,15.0,ours,industrial PC and switch,,one a platform
+IJ,a,sensors,"safety laser scanners, e-stops, light curtains",1,20.0,ours,4 scanners ~1.5 kg + stations,,one set a platform
+IJ,b,power,"power distribution cabinet (main switch, breakers)",1,150.0,ours,"KR C4 takes 3 x 380-480 V without transformer (published), so no transformer",,one a platform
+IJ,b,cabling,cable trays and platform power/data cabling,1,100.0,ours,"trays along the deck, feeders to each cabinet",,one a platform
+IJ,b,sensors,lidar (Ouster OS1 class) for calibration,2,0.4,published,Ouster OS1 rev6 datasheet 396 g,https://autonomoustuff.com/-/media/Images/Hexagon/Hexagon-Core/autonomousstuff/pdf/ouster-os1-rev6-datasheet.ashx,two a platform: each platform sees the other and the rover
+IJ,b,sensors,"vision and cell computer, network switch",1,15.0,ours,industrial PC and switch,,one a platform
+IJ,b,sensors,"safety laser scanners, e-stops, light curtains",1,20.0,ours,4 scanners ~1.5 kg + stations,,one set a platform
+IJ,a,controllers,cell PLC and safety controller cabinet,1,60.0,ours,"line sequencing, rover handshake",,one a cell
+IJ,a,platform,"20 ft flat rack (the modelled platform), tare",1,2890.0,published,"ZIM 20' flat rack tare 2,890 kg (DSV 2,360, ONE 3,050)",https://www.zim.com/help/zim-shipping-containers/flat-rack,one a platform
+IJ,a,skids,steel skids: two W10x33 runners 6.06 m + 4 cross ties,1,750.0,ours,2 x 6.06 m x 49.1 kg/m = 595 kg + 155 kg ties; to slide off a tilt bed and bear on the ground bed,,one set a platform
+IJ,a,skids,deck sub-frame under the pedestals,1,250.0,ours,plates and beams spreading pedestal moments to the rack's side rails,,one a platform
+IJ,b,platform,"20 ft flat rack (the modelled platform), tare",1,2890.0,published,"ZIM 20' flat rack tare 2,890 kg (DSV 2,360, ONE 3,050)",https://www.zim.com/help/zim-shipping-containers/flat-rack,one a platform
+IJ,b,skids,steel skids: two W10x33 runners 6.06 m + 4 cross ties,1,750.0,ours,2 x 6.06 m x 49.1 kg/m = 595 kg + 155 kg ties; to slide off a tilt bed and bear on the ground bed,,one set a platform
+IJ,b,skids,deck sub-frame under the pedestals,1,250.0,ours,plates and beams spreading pedestal moments to the rack's side rails,,one a platform
