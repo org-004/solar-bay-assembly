@@ -37,8 +37,8 @@ namespace {
 constexpr char kSmallest[] = "rover_cell_v1";
 // The chosen version's layout, whose report a push makes (run 246: the
 // per-push cases read it, the smallest layout's report is weekly). Run 284:
-// the chosen line has no one-posture report; v45's stays the reference.
-constexpr char kChosen[] = "rover_cell_v16_legs";
+// the chosen line has no one-posture report; v46's stays the reference.
+constexpr char kChosen[] = "rover_cell_v17_legs";
 
 std::string LayoutDir() {
   const char* dir = std::getenv("LAYOUT_DIR");

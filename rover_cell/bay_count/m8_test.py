@@ -32,6 +32,7 @@ PAIRS = [("rover_cell_v8", "rover_cell_v8_m8"), ("rover_cell_v8_ta", "rover_cell
          ("rover_cell_v14", "rover_cell_v14_m8"), ("rover_cell_v15", "rover_cell_v15_m8"),
          ("rover_cell_v15_legs", "rover_cell_v15_legs_m8"),
          ("rover_cell_v16_legs", "rover_cell_v16_legs_m8"),
+         ("rover_cell_v17_legs", "rover_cell_v17_legs_m8"),
          ("rover_cell_line_f", "rover_cell_line_f_m8")]
 LAYOUTS = os.environ.get("LAYOUT_DIR", "rover_cell/layouts")
 VERSIONS = os.environ.get("VERSIONS_JSON", "rover_cell/versions.json")

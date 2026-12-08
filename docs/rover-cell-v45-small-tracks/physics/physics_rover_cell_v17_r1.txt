@@ -1,0 +1,827 @@
+layout rover_cell_v17_r1, arm module_arm_a: module 0 (module_take 0), steps 18 and 19
+plan 18e5b9f16746, layout 751b8efdcfec
+grip: tool tip 0.1892 mm from the glass
+
+segments (plan time; errors against the plan; clearance in physics and in the plan)
+ step kind            t0_s       t1_s joint_mrad  track_mm  frame_mm frame_deg     phys_m     plan_m  least pair in physics
+   18 move           8.417     11.125    0.0384    0.0159    0.0462    0.0028   0.058366   0.058368  module_arm_a_tool_module_gripper_plate to pallet_module_0_laminate
+   18 approach      11.125     11.442    0.0380    0.0000    0.0316    0.0006   0.066055   0.066085  module_arm_a_tool_module_gripper_cups to pallet_module_1_laminate (in a working zone, with its relief)
+   18 work          11.442     13.442    0.0374    0.0000    0.0266    0.0006   0.065972   0.066000  module_arm_a_tool_module_gripper_cups to pallet_module_1_laminate (in a working zone, with its relief)
+   18 retreat       13.442     14.296    0.2373    0.0000    0.7773    0.0242   0.064751   0.065029  module_arm_a_held_module_frame_long_b to pallet_module_2_frame_long_b (in a working zone, with its relief) [module frame]
+   19 wait          14.296     31.958    0.1918    0.0000    0.7305    0.0213   0.229444   0.228903  module_arm_a_held_module_frame_long_b to module_arm_a_arm_link_3_collision [module frame]
+   19 move          31.958     36.260    0.6922    0.0578    1.0390    0.0557   0.062099   0.061746  module_arm_a_held_module_frame_short_b to pallet_module_1_frame_short_a [module frame]
+   19 approach      36.260     36.577    0.1230    0.0102    0.7420    0.0119   0.096979   0.096974  module_arm_a_held_module_flange_long_b to bay_tube (in a working zone, with its relief) [module frame]
+   19 work          36.577     39.577    0.1309    0.0116    0.5839    0.0018   0.086060   0.086063  bolt_arm_arm_link_3_collision to module_arm_a_held_module_flange_long_a [module frame]
+   19 retreat       39.577     39.827    0.1307    0.0074    0.1464    0.0059   0.128588   0.128467  module_arm_a_tool_module_gripper_cups to bay_tube (in a working zone, with its relief)
+   19 settle        39.827     39.827    0.0471    0.0000    0.0364    0.0008   0.150972   0.150972  module_arm_a_tool_module_gripper_cups to bay_module_0_laminate
+
+peak torque over its limit (joints 1-6, track)
+  step 18: 0.943 0.941 0.663 0.108 0.736 0.441 0.504
+  step 19: 0.957 0.816 0.859 0.768 0.734 0.751 0.495
+
+steps
+  step 18 (take module 0, module_arm_a): 8.416667 to 14.295858 s, planned 5.879191 s
+    largest joint tracking error 0.2373 mrad, track 0.0159 mm
+    largest Cartesian error 0.7773 mm, 0.0242 deg
+    least clearance in physics 0.058366 m at 9.397 s (module_arm_a_tool_module_gripper_plate to pallet_module_0_laminate); the plan's 0.058368 m; against 0.050 m
+  step 19 (set module 0, module_arm_a): 31.958163 to 39.827352 s, planned 7.869189 s
+    largest joint tracking error 0.6922 mrad, track 0.0578 mm
+    largest Cartesian error 1.0390 mm, 0.0557 deg
+    least clearance in physics 0.062099 m at 33.947 s (module_arm_a_held_module_frame_short_b to pallet_module_1_frame_short_a); the plan's 0.061746 m; against 0.050 m
+
+set-down after release and settling: offset 0.5639 mm (across -0.0707, along 0.5595), yaw 0.0019 deg, height -0.0001 mm; the gate 3.0 mm and 0.15 deg
+
+the rule: a step counts when its least clearance in physics is at least clearance_m and the module ends within the gate
+  step 18: counts
+  step 19: counts
+counted 31.410685 s of one_bay_s 355.036268 s: physics_share 0.088472
+
+layout rover_cell_v17_r1, arm module_arm_a: module 2 (module_take 1), steps 33 and 34
+plan 18e5b9f16746, layout 751b8efdcfec
+grip: tool tip 0.2270 mm from the glass
+
+segments (plan time; errors against the plan; clearance in physics and in the plan)
+ step kind            t0_s       t1_s joint_mrad  track_mm  frame_mm frame_deg     phys_m     plan_m  least pair in physics
+   33 move          39.827     44.011    0.0548    0.0241    0.0880    0.0053   0.053375   0.053371  module_arm_a_tool_module_gripper_plate to pallet_module_1_laminate
+   33 approach      44.011     44.327    0.0369    0.0000    0.0314    0.0006   0.066294   0.066321  module_arm_a_tool_module_gripper_cups to pallet_module_2_laminate (in a working zone, with its relief)
+   33 work          44.327     46.327    0.0362    0.0000    0.0287    0.0006   0.065999   0.066027  module_arm_a_tool_module_gripper_cups to pallet_module_2_laminate (in a working zone, with its relief)
+   33 retreat       46.327     47.170    0.2381    0.0000    0.8655    0.0254   0.064728   0.065013  module_arm_a_held_module_flange_long_b to pallet_module_3_frame_long_b (in a working zone, with its relief) [module frame]
+   34 wait          47.170     56.265    0.1918    0.0000    0.8177    0.0225   0.251212   0.250629  module_arm_a_held_module_frame_long_b to module_arm_a_arm_link_3_collision [module frame]
+   34 move          56.265     60.670    0.8116    0.0650    1.1476    0.0633   0.052635   0.053687  module_arm_a_held_module_frame_short_a to bay_module_0_laminate [module frame]
+   34 approach      60.670     60.986    0.1604    0.0132    0.8292    0.0127   0.096964   0.097239  module_arm_a_held_module_flange_long_b to bay_tube (in a working zone, with its relief) [module frame]
+   34 work          60.986     63.986    0.1742    0.0153    0.6642    0.0068   0.096999   0.096973  module_arm_a_held_module_flange_long_b to bay_tube (in a working zone, with its relief) [module frame]
+   34 retreat       63.986     64.237    0.1739    0.0085    0.2332    0.0099   0.128196   0.127993  module_arm_a_tool_module_gripper_cups to bay_tube (in a working zone, with its relief)
+   34 settle        64.237     64.237    0.0470    0.0000    0.0420    0.0008   0.150966   0.150966  module_arm_a_tool_module_gripper_cups to bay_module_2_laminate
+
+peak torque over its limit (joints 1-6, track)
+  step 33: 0.947 0.873 0.667 0.509 0.677 0.349 0.348
+  step 34: 0.957 0.817 0.859 0.638 0.739 0.941 0.385
+
+steps
+  step 33 (take module 2, module_arm_a): 39.827352 to 47.170285 s, planned 7.342933 s
+    largest joint tracking error 0.2381 mrad, track 0.0241 mm
+    largest Cartesian error 0.8655 mm, 0.0254 deg
+    least clearance in physics 0.053375 m at 41.997 s (module_arm_a_tool_module_gripper_plate to pallet_module_1_laminate); the plan's 0.053371 m; against 0.050 m
+  step 34 (set module 2, module_arm_a): 56.265028 to 64.237011 s, planned 7.971983 s
+    largest joint tracking error 0.8116 mrad, track 0.0650 mm
+    largest Cartesian error 1.1476 mm, 0.0633 deg
+    least clearance in physics 0.052635 m at 58.767 s (module_arm_a_held_module_frame_short_a to bay_module_0_laminate); the plan's 0.053687 m; against 0.050 m
+
+set-down after release and settling: offset 0.6347 mm (across -0.0982, along 0.6271), yaw 0.0066 deg, height -0.0001 mm; the gate 3.0 mm and 0.15 deg
+
+the rule: a step counts when its least clearance in physics is at least clearance_m and the module ends within the gate
+  step 33: counts
+  step 34: counts
+counted 24.409659 s of one_bay_s 355.036268 s: physics_share 0.068753
+
+layout rover_cell_v17_r1, arm module_arm_a: module 1 (module_take 2), steps 48 and 49
+plan 18e5b9f16746, layout 751b8efdcfec
+grip: tool tip 0.2064 mm from the glass
+
+segments (plan time; errors against the plan; clearance in physics and in the plan)
+ step kind            t0_s       t1_s joint_mrad  track_mm  frame_mm frame_deg     phys_m     plan_m  least pair in physics
+   48 move          64.237     68.448    0.0493    0.0172    0.1060    0.0041   0.056787   0.056795  module_arm_a_tool_module_gripper_plate to pallet_module_2_laminate
+   48 approach      68.448     68.764    0.0359    0.0000    0.0307    0.0006   0.066144   0.066173  module_arm_a_tool_module_gripper_cups to pallet_module_3_laminate (in a working zone, with its relief)
+   48 work          68.764     70.764    0.0350    0.0000    0.0276    0.0005   0.065983   0.066011  module_arm_a_tool_module_gripper_cups to pallet_module_3_laminate (in a working zone, with its relief)
+   48 retreat       70.764     71.608    0.2378    0.0000    0.8279    0.0249   0.064733   0.065016  module_arm_a_held_module_frame_short_b to pallet_module_4_frame_long_b (in a working zone, with its relief) [module frame]
+   49 wait          71.608     72.108    0.1918    0.0000    0.7795    0.0220   0.271196   0.270661  module_arm_a_held_module_frame_long_b to module_arm_a_arm_link_3_collision [module frame]
+   49 move          72.108     75.577    0.3657    0.0476    1.2122    0.0337   0.069032   0.069287  module_arm_a_held_module_frame_long_a to bay_module_0_frame_short_a [module frame]
+   49 approach      75.577     75.893    0.1271    0.0105    0.7874    0.0121   0.086106   0.086468  pin_arm_a_tool_pin_tool_nose to module_arm_a_held_module_frame_long_b [module frame]
+   49 work          75.893     78.893    0.1351    0.0119    0.6264    0.0040   0.097000   0.096974  module_arm_a_held_module_flange_long_b to bay_tube (in a working zone, with its relief) [module frame]
+   49 retreat       78.893     79.144    0.1350    0.0075    0.2146    0.0073   0.128228   0.128045  module_arm_a_tool_module_gripper_cups to bay_tube (in a working zone, with its relief)
+   49 settle        79.144     79.144    0.0488    0.0000    0.0449    0.0008   0.150972   0.150972  module_arm_a_tool_module_gripper_cups to bay_module_1_laminate
+
+peak torque over its limit (joints 1-6, track)
+  step 48: 0.946 0.879 0.670 0.504 0.663 0.337 0.531
+  step 49: 0.953 0.905 0.859 0.796 0.735 0.294 0.263
+
+steps
+  step 48 (take module 1, module_arm_a): 64.237011 to 71.607645 s, planned 7.370634 s
+    largest joint tracking error 0.2378 mrad, track 0.0172 mm
+    largest Cartesian error 0.8279 mm, 0.0249 deg
+    least clearance in physics 0.056787 m at 66.867 s (module_arm_a_tool_module_gripper_plate to pallet_module_2_laminate); the plan's 0.056795 m; against 0.050 m
+  step 49 (set module 1, module_arm_a): 72.107645 to 79.143902 s, planned 7.036257 s
+    largest joint tracking error 0.3657 mrad, track 0.0476 mm
+    largest Cartesian error 1.2122 mm, 0.0337 deg
+    least clearance in physics 0.069032 m at 74.237 s (module_arm_a_held_module_frame_long_a to bay_module_0_frame_short_a); the plan's 0.069287 m; against 0.050 m
+
+set-down after release and settling: offset 0.6085 mm (across -0.1006, along 0.6002), yaw 0.0037 deg, height -0.0001 mm; the gate 3.0 mm and 0.15 deg
+
+the rule: a step counts when its least clearance in physics is at least clearance_m and the module ends within the gate
+  step 48: counts
+  step 49: counts
+counted 14.906891 s of one_bay_s 355.036268 s: physics_share 0.041987
+
+layout rover_cell_v17_r1, arm module_arm_a: module 3 (module_take 3), steps 79 and 80
+plan 18e5b9f16746, layout 751b8efdcfec
+grip: tool tip 0.2155 mm from the glass
+
+segments (plan time; errors against the plan; clearance in physics and in the plan)
+ step kind            t0_s       t1_s joint_mrad  track_mm  frame_mm frame_deg     phys_m     plan_m  least pair in physics
+   79 move         134.063    136.270    0.0409    0.0122    0.0471    0.0026   0.058684   0.058685  module_arm_a_tool_module_gripper_plate to pallet_module_3_laminate
+   79 approach     136.270    136.586    0.0350    0.0000    0.0301    0.0006   0.066026   0.066054  module_arm_a_tool_module_gripper_cups to pallet_module_4_laminate (in a working zone, with its relief)
+   79 work         136.586    138.586    0.0340    0.0000    0.0240    0.0005   0.065993   0.066018  module_arm_a_tool_module_gripper_cups to pallet_module_4_laminate (in a working zone, with its relief)
+   79 retreat      138.586    139.429    0.2375    0.0000    0.8548    0.0253   0.064767   0.065067  module_arm_a_held_module_flange_short_b to pallet_module_5_frame_long_b (in a working zone, with its relief) [module frame]
+   80 move         139.429    143.265    0.3212    0.0355    1.1359    0.0382   0.061857   0.062359  pin_arm_a_tool_pin_tool_body to module_arm_a_held_module_flange_short_b [module frame]
+   80 approach     143.265    143.581    0.1265    0.0102    0.8113    0.0124   0.096983   0.097183  module_arm_a_held_module_flange_long_b to bay_tube (in a working zone, with its relief) [module frame]
+   80 work         143.581    146.581    0.1367    0.0119    0.6492    0.0046   0.097000   0.096974  module_arm_a_held_module_flange_long_b to bay_tube (in a working zone, with its relief) [module frame]
+   80 retreat      146.581    146.831    0.1367    0.0075    0.2343    0.0076   0.128196   0.127995  module_arm_a_tool_module_gripper_cups to bay_tube (in a working zone, with its relief)
+   80 settle       146.831    146.831    0.0469    0.0000    0.0426    0.0008   0.150972   0.150972  module_arm_a_tool_module_gripper_cups to bay_module_3_laminate
+
+peak torque over its limit (joints 1-6, track)
+  step 79: 0.944 0.939 0.673 0.163 0.715 0.500 0.436
+  step 80: 0.949 0.835 0.860 0.425 0.736 0.301 0.489
+
+steps
+  step 79 (take module 3, module_arm_a): 134.062779 to 139.429144 s, planned 5.366365 s
+    largest joint tracking error 0.2375 mrad, track 0.0122 mm
+    largest Cartesian error 0.8548 mm, 0.0253 deg
+    least clearance in physics 0.058684 m at 134.993 s (module_arm_a_tool_module_gripper_plate to pallet_module_3_laminate); the plan's 0.058685 m; against 0.050 m
+  step 80 (set module 3, module_arm_a): 139.429144 to 146.831419 s, planned 7.402275 s
+    largest joint tracking error 0.3212 mrad, track 0.0355 mm
+    largest Cartesian error 1.1359 mm, 0.0382 deg
+    least clearance in physics 0.061857 m at 141.503 s (pin_arm_a_tool_pin_tool_body to module_arm_a_held_module_flange_short_b); the plan's 0.062359 m; against 0.050 m
+
+set-down after release and settling: offset 0.6330 mm (across -0.1156, along 0.6224), yaw 0.0046 deg, height -0.0001 mm; the gate 3.0 mm and 0.15 deg
+
+the rule: a step counts when its least clearance in physics is at least clearance_m and the module ends within the gate
+  step 79: counts
+  step 80: counts
+counted 12.768640 s of one_bay_s 355.036268 s: physics_share 0.035964
+
+layout rover_cell_v17_r1, arm module_arm_a: module 5 (module_take 4), steps 93 and 94
+plan 18e5b9f16746, layout 751b8efdcfec
+grip: tool tip 0.1979 mm from the glass
+
+segments (plan time; errors against the plan; clearance in physics and in the plan)
+ step kind            t0_s       t1_s joint_mrad  track_mm  frame_mm frame_deg     phys_m     plan_m  least pair in physics
+   93 move         146.831    151.770    0.0769    0.0242    0.0965    0.0048   0.053230   0.053230  module_arm_a_tool_module_gripper_plate to bay_module_3_laminate
+   93 approach     151.770    152.086    0.0341    0.0000    0.0300    0.0005   0.066038   0.066067  module_arm_a_tool_module_gripper_cups to pallet_module_5_laminate (in a working zone, with its relief)
+   93 work         152.086    154.086    0.0331    0.0000    0.0249    0.0005   0.065976   0.066003  module_arm_a_tool_module_gripper_cups to pallet_module_5_laminate (in a working zone, with its relief)
+   93 retreat      154.086    154.928    0.2373    0.0000    0.8243    0.0250   0.064750   0.065040  module_arm_a_held_module_frame_long_b to pallet_module_6_frame_long_b (in a working zone, with its relief) [module frame]
+   94 wait         154.928    157.709    0.1918    0.0000    0.7748    0.0220   0.275600   0.275600  module_arm_a_arm_link_1_collision to module_arm_a_beam [module frame]
+   94 move         157.709    163.394    0.6859    0.0545    1.0427    0.0448   0.054079   0.054297  module_arm_a_held_module_frame_long_b to bay_module_3_frame_long_b [module frame]
+   94 approach     163.394    163.710    0.1248    0.0100    0.7773    0.0120   0.096974   0.097234  module_arm_a_held_module_frame_long_a to bay_tube (in a working zone, with its relief) [module frame]
+   94 work         163.710    166.710    0.1326    0.0118    0.6200    0.0035   0.097000   0.096967  module_arm_a_held_module_flange_long_b to bay_tube (in a working zone, with its relief) [module frame]
+   94 retreat      166.710    166.961    0.1324    0.0074    0.2267    0.0074   0.128167   0.127972  module_arm_a_tool_module_gripper_cups to bay_tube (in a working zone, with its relief)
+   94 settle       166.961    166.961    0.0471    0.0000    0.0420    0.0008   0.150964   0.150964  module_arm_a_tool_module_gripper_cups to bay_module_5_laminate
+
+peak torque over its limit (joints 1-6, track)
+  step 93: 0.948 0.891 0.678 0.247 0.749 0.939 0.502
+  step 94: 0.958 0.817 0.938 0.656 0.773 0.960 0.358
+
+steps
+  step 93 (take module 5, module_arm_a): 146.831419 to 154.927914 s, planned 8.096495 s
+    largest joint tracking error 0.2373 mrad, track 0.0242 mm
+    largest Cartesian error 0.8243 mm, 0.0250 deg
+    least clearance in physics 0.053230 m at 147.331 s (module_arm_a_tool_module_gripper_plate to bay_module_3_laminate); the plan's 0.053230 m; against 0.050 m
+  step 94 (set module 5, module_arm_a): 157.709391 to 166.961106 s, planned 9.251715 s
+    largest joint tracking error 0.6859 mrad, track 0.0545 mm
+    largest Cartesian error 1.0427 mm, 0.0448 deg
+    least clearance in physics 0.054079 m at 162.021 s (module_arm_a_held_module_frame_long_b to bay_module_3_frame_long_b); the plan's 0.054297 m; against 0.050 m
+
+set-down after release and settling: offset 0.6149 mm (across -0.1484, along -0.5967), yaw 0.0014 deg, height -0.0001 mm; the gate 3.0 mm and 0.15 deg
+
+the rule: a step counts when its least clearance in physics is at least clearance_m and the module ends within the gate
+  step 93: counts
+  step 94: counts
+counted 20.129687 s of one_bay_s 355.036268 s: physics_share 0.056698
+
+layout rover_cell_v17_r1, arm module_arm_a: module 4 (module_take 5), steps 107 and 108
+plan 18e5b9f16746, layout 751b8efdcfec
+grip: tool tip 0.2023 mm from the glass
+
+segments (plan time; errors against the plan; clearance in physics and in the plan)
+ step kind            t0_s       t1_s joint_mrad  track_mm  frame_mm frame_deg     phys_m     plan_m  least pair in physics
+  107 move         166.961    171.224    0.0620    0.0213    0.1032    0.0049   0.055209   0.055208  module_arm_a_tool_module_gripper_plate to bay_module_3_laminate
+  107 approach     171.224    171.540    0.0333    0.0000    0.0297    0.0005   0.066227   0.066256  module_arm_a_tool_module_gripper_cups to pallet_module_6_laminate (in a working zone, with its relief)
+  107 work         171.540    173.540    0.0322    0.0000    0.0277    0.0005   0.065976   0.066005  module_arm_a_tool_module_gripper_cups to pallet_module_6_laminate (in a working zone, with its relief)
+  107 retreat      173.540    174.369    0.2383    0.0000    0.8489    0.0252   0.064720   0.065006  module_arm_a_held_module_frame_short_b to pallet_module_7_frame_long_b (in a working zone, with its relief) [module frame]
+  108 move         174.369    179.220    0.4993    0.0677    1.1003    0.0504   0.053282   0.053698  module_arm_a_held_module_flange_long_a to flat_rack_a_side_rail_0 [module frame]
+  108 approach     179.220    179.536    0.1236    0.0097    0.7961    0.0121   0.097001   0.097047  module_arm_a_held_module_flange_long_a to bay_tube (in a working zone, with its relief) [module frame]
+  108 work         179.536    182.536    0.1327    0.0117    0.6392    0.0036   0.070292   0.070437  pin_arm_a_tool_pin_tool_nose to module_arm_a_held_module_frame_long_a [module frame]
+  108 retreat      182.536    182.787    0.1327    0.0074    0.2083    0.0070   0.128273   0.128095  module_arm_a_tool_module_gripper_cups to bay_tube (in a working zone, with its relief)
+  108 settle       182.787    182.787    0.0467    0.0000    0.0412    0.0008   0.150964   0.150964  module_arm_a_tool_module_gripper_cups to bay_module_4_laminate
+
+peak torque over its limit (joints 1-6, track)
+  step 107: 0.944 0.908 0.681 0.306 0.949 0.372 0.524
+  step 108: 0.965 0.902 0.860 0.409 0.735 0.631 0.554
+
+steps
+  step 107 (take module 4, module_arm_a): 166.961106 to 174.369142 s, planned 7.408036 s
+    largest joint tracking error 0.2383 mrad, track 0.0213 mm
+    largest Cartesian error 0.8489 mm, 0.0252 deg
+    least clearance in physics 0.055209 m at 168.151 s (module_arm_a_tool_module_gripper_plate to bay_module_3_laminate); the plan's 0.055208 m; against 0.050 m
+  step 108 (set module 4, module_arm_a): 174.369142 to 182.786690 s, planned 8.417548 s
+    largest joint tracking error 0.4993 mrad, track 0.0677 mm
+    largest Cartesian error 1.1003 mm, 0.0504 deg
+    least clearance in physics 0.053282 m at 175.821 s (module_arm_a_held_module_flange_long_a to flat_rack_a_side_rail_0); the plan's 0.053698 m; against 0.050 m
+
+set-down after release and settling: offset 0.6319 mm (across -0.1376, along -0.6167), yaw 0.0015 deg, height -0.0001 mm; the gate 3.0 mm and 0.15 deg
+
+the rule: a step counts when its least clearance in physics is at least clearance_m and the module ends within the gate
+  step 107: counts
+  step 108: counts
+counted 15.825584 s of one_bay_s 355.036268 s: physics_share 0.044575
+
+layout rover_cell_v17_r1, arm module_arm_a: module 6 (module_take 6), steps 134 and 135
+plan 18e5b9f16746, layout 751b8efdcfec
+grip: tool tip 0.2035 mm from the glass
+
+segments (plan time; errors against the plan; clearance in physics and in the plan)
+ step kind            t0_s       t1_s joint_mrad  track_mm  frame_mm frame_deg     phys_m     plan_m  least pair in physics
+  134 move         240.798    243.104    0.0396    0.0124    0.0492    0.0034   0.055008   0.055007  module_arm_a_tool_module_gripper_cups to pallet_module_6_laminate
+  134 approach     243.104    243.420    0.0325    0.0000    0.0290    0.0005   0.065989   0.066017  module_arm_a_tool_module_gripper_cups to pallet_module_7_laminate (in a working zone, with its relief)
+  134 work         243.420    245.420    0.0314    0.0000    0.0219    0.0005   0.065982   0.066005  module_arm_a_tool_module_gripper_cups to pallet_module_7_laminate (in a working zone, with its relief)
+  134 retreat      245.420    246.295    0.2336    0.0000    0.8458    0.0252   0.064776   0.065079  module_arm_a_held_module_flange_long_b to pallet_module_8_frame_short_b (in a working zone, with its relief) [module frame]
+  135 move         246.295    251.100    0.4817    0.0414    1.3349    0.0430   0.057989   0.058040  module_arm_a_held_module_flange_long_a to pallet_module_7_laminate [module frame]
+  135 approach     251.100    251.416    0.1286    0.0107    0.7920    0.0121   0.096988   0.097166  module_arm_a_held_module_flange_long_a to bay_tube (in a working zone, with its relief) [module frame]
+  135 work         251.416    254.416    0.1367    0.0120    0.6357    0.0032   0.097000   0.096967  module_arm_a_held_module_frame_long_b to bay_tube (in a working zone, with its relief) [module frame]
+  135 retreat      254.416    254.667    0.1366    0.0076    0.2275    0.0076   0.128187   0.127992  module_arm_a_tool_module_gripper_cups to bay_tube (in a working zone, with its relief)
+  135 settle       254.667    254.667    0.0495    0.0000    0.0444    0.0008   0.150964   0.150964  module_arm_a_tool_module_gripper_cups to bay_module_6_laminate
+
+peak torque over its limit (joints 1-6, track)
+  step 134: 0.944 0.943 0.682 0.166 0.760 0.393 0.449
+  step 135: 0.957 0.901 0.860 0.945 0.735 0.437 0.456
+
+steps
+  step 134 (take module 6, module_arm_a): 240.798169 to 246.295407 s, planned 5.497238 s
+    largest joint tracking error 0.2336 mrad, track 0.0124 mm
+    largest Cartesian error 0.8458 mm, 0.0252 deg
+    least clearance in physics 0.055008 m at 242.288 s (module_arm_a_tool_module_gripper_cups to pallet_module_6_laminate); the plan's 0.055007 m; against 0.050 m
+  step 135 (set module 6, module_arm_a): 246.295407 to 254.666620 s, planned 8.371213 s
+    largest joint tracking error 0.4817 mrad, track 0.0414 mm
+    largest Cartesian error 1.3349 mm, 0.0430 deg
+    least clearance in physics 0.057989 m at 247.818 s (module_arm_a_held_module_flange_long_a to pallet_module_7_laminate); the plan's 0.058040 m; against 0.050 m
+
+set-down after release and settling: offset 0.6158 mm (across -0.0921, along 0.6089), yaw 0.0023 deg, height -0.0001 mm; the gate 3.0 mm and 0.15 deg
+
+the rule: a step counts when its least clearance in physics is at least clearance_m and the module ends within the gate
+  step 134: counts
+  step 135: counts
+counted 13.868451 s of one_bay_s 355.036268 s: physics_share 0.039062
+
+layout rover_cell_v17_r1, arm module_arm_a: module 7 (module_take 7), steps 146 and 147
+plan 18e5b9f16746, layout 751b8efdcfec
+grip: tool tip 0.2030 mm from the glass
+
+segments (plan time; errors against the plan; clearance in physics and in the plan)
+ step kind            t0_s       t1_s joint_mrad  track_mm  frame_mm frame_deg     phys_m     plan_m  least pair in physics
+  146 move         254.667    258.976    0.0487    0.0183    0.1049    0.0042   0.053298   0.053283  module_arm_a_tool_module_gripper_plate to pallet_module_7_laminate
+  146 approach     258.976    259.292    0.0318    0.0000    0.0289    0.0005   0.066067   0.066095  module_arm_a_tool_module_gripper_cups to pallet_module_8_laminate (in a working zone, with its relief)
+  146 work         259.292    261.292    0.0307    0.0000    0.0252    0.0005   0.065977   0.066003  module_arm_a_tool_module_gripper_cups to pallet_module_8_laminate (in a working zone, with its relief)
+  146 retreat      261.292    262.165    0.2335    0.0000    0.8582    0.0254   0.064733   0.065027  module_arm_a_held_module_frame_long_b to pallet_module_9_frame_long_b (in a working zone, with its relief) [module frame]
+  147 wait         262.165    263.415    0.1918    0.0000    0.8088    0.0225   0.275600   0.275600  module_arm_a_arm_link_1_collision to module_arm_a_beam [module frame]
+  147 move         263.415    267.957    0.4305    0.0535    1.1354    0.0423   0.054230   0.055083  module_arm_a_held_module_flange_short_b to bay_module_4_frame_short_a [module frame]
+  147 approach     267.957    268.273    0.1279    0.0103    0.8016    0.0122   0.096994   0.097120  module_arm_a_held_module_frame_long_a to bay_tube (in a working zone, with its relief) [module frame]
+  147 work         268.273    271.273    0.1357    0.0121    0.6463    0.0038   0.097000   0.096967  module_arm_a_held_module_flange_long_b to bay_tube (in a working zone, with its relief) [module frame]
+  147 retreat      271.273    271.524    0.1357    0.0075    0.2219    0.0074   0.128207   0.128017  module_arm_a_tool_module_gripper_cups to bay_tube (in a working zone, with its relief)
+  147 settle       271.524    271.524    0.0500    0.0000    0.0458    0.0008   0.150964   0.150964  module_arm_a_tool_module_gripper_cups to bay_module_7_laminate
+
+peak torque over its limit (joints 1-6, track)
+  step 146: 0.952 0.877 0.688 0.408 0.648 0.358 0.238
+  step 147: 0.962 0.817 0.860 0.756 0.809 0.428 0.491
+
+steps
+  step 146 (take module 7, module_arm_a): 254.666620 to 262.165296 s, planned 7.498676 s
+    largest joint tracking error 0.2335 mrad, track 0.0183 mm
+    largest Cartesian error 0.8582 mm, 0.0254 deg
+    least clearance in physics 0.053298 m at 257.907 s (module_arm_a_tool_module_gripper_plate to pallet_module_7_laminate); the plan's 0.053283 m; against 0.050 m
+  step 147 (set module 7, module_arm_a): 263.415296 to 271.524106 s, planned 8.108810 s
+    largest joint tracking error 0.4305 mrad, track 0.0535 mm
+    largest Cartesian error 1.1354 mm, 0.0423 deg
+    least clearance in physics 0.054230 m at 265.817 s (module_arm_a_held_module_flange_short_b to bay_module_4_frame_short_a); the plan's 0.055083 m; against 0.050 m
+
+set-down after release and settling: offset 0.6393 mm (across -0.1493, along -0.6216), yaw 0.0013 deg, height -0.0001 mm; the gate 3.0 mm and 0.15 deg
+
+the rule: a step counts when its least clearance in physics is at least clearance_m and the module ends within the gate
+  step 146: counts
+  step 147: counts
+counted 16.857486 s of one_bay_s 355.036268 s: physics_share 0.047481
+
+layout rover_cell_v17_r1, arm module_arm_a: module 8 (module_take 8), steps 157 and 158
+plan 18e5b9f16746, layout 751b8efdcfec
+grip: tool tip 0.2208 mm from the glass
+
+segments (plan time; errors against the plan; clearance in physics and in the plan)
+ step kind            t0_s       t1_s joint_mrad  track_mm  frame_mm frame_deg     phys_m     plan_m  least pair in physics
+  157 move         271.524    275.916    0.0393    0.0175    0.1039    0.0037   0.054306   0.054309  module_arm_a_tool_module_gripper_plate to bay_module_6_laminate
+  157 approach     275.916    276.232    0.0312    0.0000    0.0283    0.0005   0.066202   0.066231  module_arm_a_tool_module_gripper_cups to pallet_module_9_laminate (in a working zone, with its relief)
+  157 work         276.232    278.232    0.0300    0.0000    0.0269    0.0005   0.065990   0.066019  module_arm_a_tool_module_gripper_cups to pallet_module_9_laminate (in a working zone, with its relief)
+  157 retreat      278.232    279.079    0.2358    0.0000    0.9337    0.0255   0.064715   0.065019  module_arm_a_held_module_frame_short_a to pallet_module_10_frame_short_a (in a working zone, with its relief) [module frame]
+  158 move         279.079    283.411    0.3974    0.0604    1.2710    0.0398   0.059645   0.060542  module_arm_a_held_module_flange_long_a to bay_module_7_frame_long_b [module frame]
+  158 approach     283.411    283.727    0.1239    0.0098    0.8639    0.0121   0.096966   0.096998  module_arm_a_held_module_frame_long_b to bay_tube (in a working zone, with its relief) [module frame]
+  158 work         283.727    286.727    0.1359    0.0117    0.7117    0.0036   0.075576   0.075728  pin_arm_b_tool_pin_tool_nose to module_arm_a_held_module_flange_long_a [module frame]
+  158 retreat      286.727    286.978    0.1358    0.0073    0.2067    0.0066   0.128381   0.128204  module_arm_a_tool_module_gripper_cups to bay_tube (in a working zone, with its relief)
+  158 settle       286.978    286.978    0.0475    0.0000    0.0413    0.0008   0.150964   0.150964  module_arm_a_tool_module_gripper_cups to bay_module_8_laminate
+
+peak torque over its limit (joints 1-6, track)
+  step 157: 0.944 0.904 0.691 0.155 0.587 0.294 0.461
+  step 158: 0.964 0.818 0.860 0.502 0.741 0.414 0.522
+
+steps
+  step 157 (take module 8, module_arm_a): 271.524106 to 279.078905 s, planned 7.554799 s
+    largest joint tracking error 0.2358 mrad, track 0.0175 mm
+    largest Cartesian error 0.9337 mm, 0.0255 deg
+    least clearance in physics 0.054306 m at 272.784 s (module_arm_a_tool_module_gripper_plate to bay_module_6_laminate); the plan's 0.054309 m; against 0.050 m
+  step 158 (set module 8, module_arm_a): 279.078905 to 286.977853 s, planned 7.898948 s
+    largest joint tracking error 0.3974 mrad, track 0.0604 mm
+    largest Cartesian error 1.2710 mm, 0.0398 deg
+    least clearance in physics 0.059645 m at 282.194 s (module_arm_a_held_module_flange_long_a to bay_module_7_frame_long_b); the plan's 0.060542 m; against 0.050 m
+
+set-down after release and settling: offset 0.6983 mm (across -0.1059, along -0.6902), yaw 0.0020 deg, height -0.0001 mm; the gate 3.0 mm and 0.15 deg
+
+the rule: a step counts when its least clearance in physics is at least clearance_m and the module ends within the gate
+  step 157: counts
+  step 158: counts
+counted 15.453747 s of one_bay_s 355.036268 s: physics_share 0.043527
+
+layout rover_cell_v17_r1, arm module_arm: rail 0, step 4 (set rail 0), 13.438519 to 19.856891 s, planned 6.418372 s
+plan 18e5b9f16746, layout 751b8efdcfec
+
+segments (plan time; errors against the plan; clearance in physics and in the plan)
+kind            t0_s       t1_s joint_mrad  track_mm  frame_mm frame_deg     phys_m     plan_m  least pair in physics
+move           8.417     10.537    0.0145    0.3592    0.3641    0.0006   0.074797   0.074798  module_arm_arm_link_1_collision to pin_arm_c_tool_pin_tool_body
+approach      10.537     10.935    0.0340    0.1885    0.1968    0.0003   0.110000   0.110000  module_arm_carriage to stock_rails_rack
+work          10.935     12.935    0.0249    0.0004    0.0163    0.0002   0.110000   0.110000  module_arm_carriage to stock_rails_rack
+retreat       12.935     13.439    0.0412    0.1902    0.1993    0.0006   0.110000   0.110000  module_arm_carriage to stock_rails_rack [rail frame]
+move          13.439     16.233    0.0556    0.1906    0.1841    0.0087   0.110085   0.110001  module_arm_carriage to stock_rails_rack [rail frame]
+approach      16.233     16.600    0.0297    0.0002    0.0385    0.0012   0.097932   0.097981  module_arm_tool_combined_gripper_cups to bay_tube (in a working zone, with its relief) [rail frame]
+work          16.600     19.600    0.0287    0.0008    0.0175    0.0093   0.080523   0.080523  module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision [rail frame]
+retreat       19.600     19.857    0.0456    0.0000    0.0526    0.0007   0.079779   0.079779  module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision
+settle        19.857     19.857    0.0466    0.0000    0.0371    0.0008   0.079779   0.079779  module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision
+
+peak torque over its limit (joints 1-6, track), the settling included: 0.9693 0.7741 0.8239 0.0761 0.7099 0.3063 0.2183
+least clearance in physics 0.079779 m at 19.627 s (module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision); the plan's 0.079779 m; against 0.050 m
+
+the rail after release and settling, at its tab: across 0.0890 mm, along -0.0274 mm; round the tube 0.0116 deg, yaw 0.0094 deg; height -0.0006 mm
+at rest on the tube: 4 contacts with it, speed 0.0250 mm/s
+the rail sets: 1 (clearance against 0.050 m, motors below their limits, the rail within its play: across 0.9280 mm, along 2.6060 mm, round 0.8576 deg, yaw 0.8251 deg)
+rail  step  planned_s    clear_m  across_mm   along_mm round_deg   yaw_deg   joint    j_no   track  counts least pair
+   0     4   6.418372   0.079779     0.0890    -0.0274    0.0116    0.0094  0.9693       1  0.2183  yes    module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision
+counted 11.440224 s of one_bay_s 355.036268 s: physics_share 0.032223
+
+layout rover_cell_v17_r1, arm module_arm: rail 1, step 6 (set rail 1), 25.558265 to 31.958163 s, planned 6.399898 s
+plan 18e5b9f16746, layout 751b8efdcfec
+
+segments (plan time; errors against the plan; clearance in physics and in the plan)
+kind            t0_s       t1_s joint_mrad  track_mm  frame_mm frame_deg     phys_m     plan_m  least pair in physics
+move          19.857     22.657    0.0560    0.0041    0.0801    0.0017   0.079779   0.079779  module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision
+approach      22.657     23.055    0.0340    0.1885    0.1969    0.0003   0.084037   0.084053  module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision
+work          23.055     25.055    0.0249    0.0004    0.0162    0.0002   0.084053   0.084053  module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision
+retreat       25.055     25.558    0.0412    0.1901    0.1996    0.0006   0.084036   0.084053  module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision [rail frame]
+move          25.558     28.334    0.0548    0.1905    0.1802    0.0087   0.063900   0.063900  module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision [rail frame]
+approach      28.334     28.701    0.0297    0.0002    0.0399    0.0007   0.097958   0.098008  module_arm_tool_combined_gripper_cups to bay_tube (in a working zone, with its relief) [rail frame]
+work          28.701     31.701    0.0287    0.0008    0.0174    0.0092   0.097930   0.097948  module_arm_tool_combined_gripper_cups to bay_tube (in a working zone, with its relief) [rail frame]
+retreat       31.701     31.958    0.0456    0.0000    0.0529    0.0007   0.098089   0.098087  module_arm_tool_combined_gripper_cups to bay_tube (in a working zone, with its relief)
+settle        31.958     31.958    0.0469    0.0000    0.0395    0.0008   0.150435   0.150944  module_arm_tool_combined_gripper_cups to bay_rail_1_top
+
+peak torque over its limit (joints 1-6, track), the settling included: 0.9674 0.7741 0.8239 0.0739 0.7099 0.2977 0.3521
+least clearance in physics 0.063900 m at 26.527 s (module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision); the plan's 0.063900 m; against 0.050 m
+
+the rail after release and settling, at its tab: across 0.0891 mm, along -0.0274 mm; round the tube 0.0118 deg, yaw 0.0094 deg; height -0.0006 mm
+at rest on the tube: 4 contacts with it, speed 0.0318 mm/s
+the rail sets: 1 (clearance against 0.050 m, motors below their limits, the rail within its play: across 0.9280 mm, along 2.6060 mm, round 0.8576 deg, yaw 0.8251 deg)
+rail  step  planned_s    clear_m  across_mm   along_mm round_deg   yaw_deg   joint    j_no   track  counts least pair
+   1     6   6.399898   0.063900     0.0891    -0.0274    0.0118    0.0094  0.9674       1  0.3521  yes    module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision
+counted 12.101272 s of one_bay_s 355.036268 s: physics_share 0.034085
+
+layout rover_cell_v17_r1, arm module_arm: rail 2, step 8 (set rail 2), 37.640268 to 44.031154 s, planned 6.390886 s
+plan 18e5b9f16746, layout 751b8efdcfec
+
+segments (plan time; errors against the plan; clearance in physics and in the plan)
+kind            t0_s       t1_s joint_mrad  track_mm  frame_mm frame_deg     phys_m     plan_m  least pair in physics
+move          31.958     34.739    0.0544    0.1493    0.1390    0.0016   0.063900   0.063900  module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision
+approach      34.739     35.137    0.0340    0.1885    0.1969    0.0003   0.084037   0.084053  module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision
+work          35.137     37.137    0.0248    0.0004    0.0163    0.0002   0.084053   0.084053  module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision
+retreat       37.137     37.640    0.0414    0.1903    0.1991    0.0006   0.084036   0.084053  module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision [rail frame]
+move          37.640     40.407    0.0542    0.1904    0.1821    0.0086   0.063900   0.063900  module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision [rail frame]
+approach      40.407     40.774    0.0297    0.0002    0.0396    0.0007   0.098016   0.098066  module_arm_tool_combined_gripper_cups to bay_tube (in a working zone, with its relief) [rail frame]
+work          40.774     43.774    0.0287    0.0009    0.0174    0.0104   0.097925   0.097948  module_arm_tool_combined_gripper_cups to bay_tube (in a working zone, with its relief) [rail frame]
+retreat       43.774     44.031    0.0456    0.0000    0.0524    0.0007   0.098020   0.098017  module_arm_tool_combined_gripper_cups to bay_tube (in a working zone, with its relief)
+settle        44.031     44.031    0.0492    0.0000    0.0459    0.0008   0.150435   0.150944  module_arm_tool_combined_gripper_cups to bay_rail_2_top
+
+peak torque over its limit (joints 1-6, track), the settling included: 0.9548 0.7741 0.8239 0.0712 0.7099 0.2897 0.5485
+least clearance in physics 0.063900 m at 38.258 s (module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision); the plan's 0.063900 m; against 0.050 m
+
+the rail after release and settling, at its tab: across 0.0891 mm, along -0.0274 mm; round the tube 0.0118 deg, yaw 0.0094 deg; height -0.0006 mm
+at rest on the tube: 4 contacts with it, speed 0.0304 mm/s
+the rail sets: 1 (clearance against 0.050 m, motors below their limits, the rail within its play: across 0.9280 mm, along 2.6060 mm, round 0.8576 deg, yaw 0.8251 deg)
+rail  step  planned_s    clear_m  across_mm   along_mm round_deg   yaw_deg   joint    j_no   track  counts least pair
+   2     8   6.390886   0.063900     0.0891    -0.0274    0.0118    0.0094  0.9548       1  0.5485  yes    module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision
+counted 12.072991 s of one_bay_s 355.036268 s: physics_share 0.034005
+
+layout rover_cell_v17_r1, arm module_arm: rail 3, step 10 (set rail 3), 49.709284 to 56.265028 s, planned 6.555744 s
+plan 18e5b9f16746, layout 751b8efdcfec
+
+segments (plan time; errors against the plan; clearance in physics and in the plan)
+kind            t0_s       t1_s joint_mrad  track_mm  frame_mm frame_deg     phys_m     plan_m  least pair in physics
+move          44.031     46.808    0.0486    0.2694    0.2564    0.0015   0.063900   0.063900  module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision
+approach      46.808     47.206    0.0340    0.1885    0.1969    0.0003   0.084037   0.084053  module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision
+work          47.206     49.206    0.0248    0.0003    0.0151    0.0002   0.084053   0.084053  module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision
+retreat       49.206     49.709    0.0413    0.1903    0.1948    0.0006   0.084037   0.084053  module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision [rail frame]
+move          49.709     52.641    0.0419    0.1904    0.1998    0.0076   0.063900   0.063900  module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision [rail frame]
+approach      52.641     53.008    0.0297    0.0002    0.0395    0.0007   0.098054   0.098104  module_arm_tool_combined_gripper_cups to bay_tube (in a working zone, with its relief) [rail frame]
+work          53.008     56.008    0.0286    0.0008    0.0174    0.0089   0.097923   0.097948  module_arm_tool_combined_gripper_cups to bay_tube (in a working zone, with its relief) [rail frame]
+retreat       56.008     56.265    0.0456    0.0000    0.0516    0.0007   0.097994   0.097990  module_arm_tool_combined_gripper_cups to bay_tube (in a working zone, with its relief)
+settle        56.265     56.265    0.0478    0.0000    0.0443    0.0008   0.150486   0.150944  module_arm_tool_combined_gripper_cups to bay_rail_3_top
+
+peak torque over its limit (joints 1-6, track), the settling included: 0.7880 0.7740 0.8239 0.0631 0.7099 0.2338 0.6099
+least clearance in physics 0.063900 m at 50.281 s (module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision); the plan's 0.063900 m; against 0.050 m
+
+the rail after release and settling, at its tab: across 0.0890 mm, along -0.0274 mm; round the tube 0.1348 deg, yaw 0.0094 deg; height -0.0004 mm
+at rest on the tube: 4 contacts with it, speed 0.0389 mm/s
+the rail sets: 1 (clearance against 0.050 m, motors below their limits, the rail within its play: across 0.9280 mm, along 2.6060 mm, round 0.8576 deg, yaw 0.8251 deg)
+rail  step  planned_s    clear_m  across_mm   along_mm round_deg   yaw_deg   joint    j_no   track  counts least pair
+   3    10   6.555744   0.063900     0.0890    -0.0274    0.1348    0.0094  0.8239       3  0.6099  yes    module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision
+counted 12.233874 s of one_bay_s 355.036268 s: physics_share 0.034458
+
+layout rover_cell_v17_r1, arm module_arm: rail 4, step 12 (set rail 4), 62.098352 to 68.841410 s, planned 6.743058 s
+plan 18e5b9f16746, layout 751b8efdcfec
+
+segments (plan time; errors against the plan; clearance in physics and in the plan)
+kind            t0_s       t1_s joint_mrad  track_mm  frame_mm frame_deg     phys_m     plan_m  least pair in physics
+move          56.265     59.197    0.0327    0.2990    0.2887    0.0010   0.063900   0.063900  module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision
+approach      59.197     59.595    0.0340    0.1885    0.1971    0.0003   0.084037   0.084053  module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision
+work          59.595     61.595    0.0249    0.0004    0.0126    0.0002   0.084053   0.084053  module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision
+retreat       61.595     62.098    0.0412    0.1902    0.1982    0.0006   0.084037   0.084053  module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision [rail frame]
+move          62.098     65.218    0.0419    0.1904    0.1870    0.0076   0.063900   0.063900  module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision [rail frame]
+approach      65.218     65.584    0.0297    0.0002    0.0391    0.0007   0.098191   0.098240  module_arm_tool_combined_gripper_cups to bay_tube (in a working zone, with its relief) [rail frame]
+work          65.584     68.584    0.0286    0.0008    0.0174    0.0087   0.097915   0.097948  module_arm_tool_combined_gripper_cups to bay_tube (in a working zone, with its relief) [rail frame]
+retreat       68.584     68.841    0.0456    0.0000    0.0509    0.0007   0.097955   0.097949  module_arm_tool_combined_gripper_cups to bay_tube (in a working zone, with its relief)
+settle        68.841     68.841    0.0479    0.0000    0.0456    0.0008   0.150591   0.150944  module_arm_tool_combined_gripper_cups to bay_rail_4_top
+
+peak torque over its limit (joints 1-6, track), the settling included: 0.6759 0.7740 0.8239 0.0608 0.7099 0.1945 0.6136
+least clearance in physics 0.063900 m at 62.675 s (module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision); the plan's 0.063900 m; against 0.050 m
+
+the rail after release and settling, at its tab: across 0.0890 mm, along -0.0274 mm; round the tube 0.0383 deg, yaw 0.0094 deg; height -0.0006 mm
+at rest on the tube: 4 contacts with it, speed 0.2421 mm/s
+the rail sets: 1 (clearance against 0.050 m, motors below their limits, the rail within its play: across 0.9280 mm, along 2.6060 mm, round 0.8576 deg, yaw 0.8251 deg)
+rail  step  planned_s    clear_m  across_mm   along_mm round_deg   yaw_deg   joint    j_no   track  counts least pair
+   4    12   6.743058   0.063900     0.0890    -0.0274    0.0383    0.0094  0.8239       3  0.6136  yes    module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision
+counted 12.576382 s of one_bay_s 355.036268 s: physics_share 0.035423
+
+layout rover_cell_v17_r1, arm module_arm: rail 5, step 71 (set rail 5), 139.084631 to 145.475517 s, planned 6.390886 s
+plan 18e5b9f16746, layout 751b8efdcfec
+
+segments (plan time; errors against the plan; clearance in physics and in the plan)
+kind            t0_s       t1_s joint_mrad  track_mm  frame_mm frame_deg     phys_m     plan_m  least pair in physics
+move         134.063    136.183    0.0145    0.3592    0.3641    0.0006   0.063900   0.063900  module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision
+approach     136.183    136.581    0.0340    0.1885    0.1968    0.0003   0.084037   0.084053  module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision
+work         136.581    138.581    0.0249    0.0004    0.0163    0.0002   0.084053   0.084053  module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision
+retreat      138.581    139.085    0.0412    0.1902    0.1993    0.0006   0.084036   0.084053  module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision [rail frame]
+move         139.085    141.852    0.0542    0.1904    0.1814    0.0086   0.063900   0.063900  module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision [rail frame]
+approach     141.852    142.218    0.0297    0.0002    0.0398    0.0007   0.098006   0.098056  module_arm_tool_combined_gripper_cups to bay_tube (in a working zone, with its relief) [rail frame]
+work         142.218    145.218    0.0287    0.0008    0.0175    0.0092   0.097926   0.097948  module_arm_tool_combined_gripper_cups to bay_tube (in a working zone, with its relief) [rail frame]
+retreat      145.218    145.476    0.0456    0.0000    0.0526    0.0007   0.098029   0.098025  module_arm_tool_combined_gripper_cups to bay_tube (in a working zone, with its relief)
+settle       145.476    145.476    0.0467    0.0000    0.0408    0.0008   0.150345   0.150944  module_arm_tool_combined_gripper_cups to bay_rail_5_top
+
+peak torque over its limit (joints 1-6, track), the settling included: 0.9549 0.7741 0.8239 0.0712 0.7099 0.2897 0.5485
+least clearance in physics 0.063900 m at 139.703 s (module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision); the plan's 0.063900 m; against 0.050 m
+
+the rail after release and settling, at its tab: across 0.0891 mm, along -0.0274 mm; round the tube 0.1695 deg, yaw 0.0094 deg; height -0.0003 mm
+at rest on the tube: 4 contacts with it, speed 0.0695 mm/s
+the rail sets: 1 (clearance against 0.050 m, motors below their limits, the rail within its play: across 0.9280 mm, along 2.6060 mm, round 0.8576 deg, yaw 0.8251 deg)
+rail  step  planned_s    clear_m  across_mm   along_mm round_deg   yaw_deg   joint    j_no   track  counts least pair
+   5    71   6.390886   0.063900     0.0891    -0.0274    0.1695    0.0094  0.9549       1  0.5485  yes    module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision
+counted 11.412738 s of one_bay_s 355.036268 s: physics_share 0.032145
+
+layout rover_cell_v17_r1, arm module_arm: rail 6, step 73 (set rail 6), 151.153646 to 157.709391 s, planned 6.555745 s
+plan 18e5b9f16746, layout 751b8efdcfec
+
+segments (plan time; errors against the plan; clearance in physics and in the plan)
+kind            t0_s       t1_s joint_mrad  track_mm  frame_mm frame_deg     phys_m     plan_m  least pair in physics
+move         145.476    148.252    0.0486    0.2694    0.2564    0.0015   0.063900   0.063900  module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision
+approach     148.252    148.650    0.0340    0.1885    0.1969    0.0003   0.084037   0.084053  module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision
+work         148.650    150.650    0.0248    0.0003    0.0151    0.0002   0.084053   0.084053  module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision
+retreat      150.650    151.154    0.0413    0.1903    0.1948    0.0006   0.084037   0.084053  module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision [rail frame]
+move         151.154    154.086    0.0419    0.1904    0.1998    0.0076   0.063900   0.063900  module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision [rail frame]
+approach     154.086    154.452    0.0297    0.0002    0.0395    0.0007   0.098054   0.098104  module_arm_tool_combined_gripper_cups to bay_tube (in a working zone, with its relief) [rail frame]
+work         154.452    157.452    0.0286    0.0008    0.0174    0.0089   0.097923   0.097948  module_arm_tool_combined_gripper_cups to bay_tube (in a working zone, with its relief) [rail frame]
+retreat      157.452    157.709    0.0456    0.0000    0.0516    0.0007   0.097994   0.097990  module_arm_tool_combined_gripper_cups to bay_tube (in a working zone, with its relief)
+settle       157.709    157.709    0.0478    0.0000    0.0443    0.0008   0.150431   0.150944  module_arm_tool_combined_gripper_cups to bay_rail_6_top
+
+peak torque over its limit (joints 1-6, track), the settling included: 0.7880 0.7740 0.8239 0.0631 0.7099 0.2338 0.6099
+least clearance in physics 0.063900 m at 151.726 s (module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision); the plan's 0.063900 m; against 0.050 m
+
+the rail after release and settling, at its tab: across 0.0891 mm, along -0.0274 mm; round the tube 0.0125 deg, yaw 0.0094 deg; height -0.0006 mm
+at rest on the tube: 4 contacts with it, speed 0.0558 mm/s
+the rail sets: 1 (clearance against 0.050 m, motors below their limits, the rail within its play: across 0.9280 mm, along 2.6060 mm, round 0.8576 deg, yaw 0.8251 deg)
+rail  step  planned_s    clear_m  across_mm   along_mm round_deg   yaw_deg   joint    j_no   track  counts least pair
+   6    73   6.555745   0.063900     0.0891    -0.0274    0.0125    0.0094  0.8239       3  0.6099  yes    module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision
+counted 12.233874 s of one_bay_s 355.036268 s: physics_share 0.034458
+
+layout rover_cell_v17_r1, arm module_arm: rail 7, step 75 (set rail 7), 163.542715 to 170.285773 s, planned 6.743058 s
+plan 18e5b9f16746, layout 751b8efdcfec
+
+segments (plan time; errors against the plan; clearance in physics and in the plan)
+kind            t0_s       t1_s joint_mrad  track_mm  frame_mm frame_deg     phys_m     plan_m  least pair in physics
+move         157.709    160.641    0.0327    0.2990    0.2887    0.0010   0.063900   0.063900  module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision
+approach     160.641    161.039    0.0340    0.1885    0.1971    0.0003   0.084037   0.084053  module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision
+work         161.039    163.039    0.0249    0.0004    0.0126    0.0002   0.084053   0.084053  module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision
+retreat      163.039    163.543    0.0412    0.1902    0.1982    0.0006   0.084037   0.084053  module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision [rail frame]
+move         163.543    166.662    0.0419    0.1904    0.1870    0.0076   0.063900   0.063900  module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision [rail frame]
+approach     166.662    167.029    0.0297    0.0002    0.0391    0.0007   0.098191   0.098240  module_arm_tool_combined_gripper_cups to bay_tube (in a working zone, with its relief) [rail frame]
+work         167.029    170.029    0.0286    0.0008    0.0174    0.0084   0.097915   0.097948  module_arm_tool_combined_gripper_cups to bay_tube (in a working zone, with its relief) [rail frame]
+retreat      170.029    170.286    0.0456    0.0000    0.0509    0.0007   0.097955   0.097949  module_arm_tool_combined_gripper_cups to bay_tube (in a working zone, with its relief)
+settle       170.286    170.286    0.0479    0.0000    0.0456    0.0008   0.150435   0.150944  module_arm_tool_combined_gripper_cups to bay_rail_7_top
+
+peak torque over its limit (joints 1-6, track), the settling included: 0.6759 0.7740 0.8239 0.0608 0.7099 0.1945 0.6136
+least clearance in physics 0.063900 m at 164.119 s (module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision); the plan's 0.063900 m; against 0.050 m
+
+the rail after release and settling, at its tab: across 0.0891 mm, along -0.0274 mm; round the tube 0.0116 deg, yaw 0.0094 deg; height -0.0006 mm
+at rest on the tube: 4 contacts with it, speed 0.0253 mm/s
+the rail sets: 1 (clearance against 0.050 m, motors below their limits, the rail within its play: across 0.9280 mm, along 2.6060 mm, round 0.8576 deg, yaw 0.8251 deg)
+rail  step  planned_s    clear_m  across_mm   along_mm round_deg   yaw_deg   joint    j_no   track  counts least pair
+   7    75   6.743058   0.063900     0.0891    -0.0274    0.0116    0.0094  0.8239       3  0.6136  yes    module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision
+counted 12.576382 s of one_bay_s 355.036268 s: physics_share 0.035423
+
+layout rover_cell_v17_r1, arm module_arm: rail 8, step 129 (set rail 8), 245.820021 to 252.375765 s, planned 6.555744 s
+plan 18e5b9f16746, layout 751b8efdcfec
+
+segments (plan time; errors against the plan; clearance in physics and in the plan)
+kind            t0_s       t1_s joint_mrad  track_mm  frame_mm frame_deg     phys_m     plan_m  least pair in physics
+move         240.798    242.919    0.0145    0.3592    0.3641    0.0006   0.063900   0.063900  module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision
+approach     242.919    243.317    0.0340    0.1885    0.1968    0.0003   0.084037   0.084053  module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision
+work         243.317    245.317    0.0249    0.0004    0.0163    0.0002   0.084053   0.084053  module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision
+retreat      245.317    245.820    0.0412    0.1902    0.1993    0.0006   0.084036   0.084053  module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision [rail frame]
+move         245.820    248.752    0.0419    0.1904    0.1812    0.0076   0.063900   0.063900  module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision [rail frame]
+approach     248.752    249.119    0.0297    0.0002    0.0390    0.0073   0.097910   0.097949  module_arm_tool_combined_gripper_cups to bay_tube (in a working zone, with its relief) [rail frame]
+work         249.119    252.119    0.0288    0.0008    0.0174    0.0093   0.097937   0.097948  module_arm_tool_combined_gripper_cups to bay_tube (in a working zone, with its relief) [rail frame]
+retreat      252.119    252.376    0.0456    0.0000    0.0518    0.0007   0.098318   0.098322  module_arm_tool_combined_gripper_cups to bay_tube (in a working zone, with its relief)
+settle       252.376    252.376    0.0460    0.0000    0.0432    0.0007   0.150435   0.150944  module_arm_tool_combined_gripper_cups to bay_rail_8_top
+
+peak torque over its limit (joints 1-6, track), the settling included: 0.7880 0.7742 0.8239 0.0631 0.7099 0.2338 0.6099
+least clearance in physics 0.063900 m at 246.398 s (module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision); the plan's 0.063900 m; against 0.050 m
+
+the rail after release and settling, at its tab: across 0.0891 mm, along -0.0275 mm; round the tube 0.0118 deg, yaw 0.0094 deg; height -0.0006 mm
+at rest on the tube: 4 contacts with it, speed 0.0299 mm/s
+the rail sets: 1 (clearance against 0.050 m, motors below their limits, the rail within its play: across 0.9280 mm, along 2.6060 mm, round 0.8576 deg, yaw 0.8251 deg)
+rail  step  planned_s    clear_m  across_mm   along_mm round_deg   yaw_deg   joint    j_no   track  counts least pair
+   8   129   6.555744   0.063900     0.0891    -0.0275    0.0118    0.0094  0.8239       3  0.6099  yes    module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision
+counted 11.577596 s of one_bay_s 355.036268 s: physics_share 0.032610
+
+layout rover_cell_v17_r1, arm module_arm: rail 9, step 131 (set rail 9), 258.209089 to 264.871440 s, planned 6.662351 s
+plan 18e5b9f16746, layout 751b8efdcfec
+
+segments (plan time; errors against the plan; clearance in physics and in the plan)
+kind            t0_s       t1_s joint_mrad  track_mm  frame_mm frame_deg     phys_m     plan_m  least pair in physics
+move         252.376    255.308    0.0327    0.2990    0.2887    0.0010   0.063900   0.063900  module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision
+approach     255.308    255.706    0.0340    0.1885    0.1971    0.0003   0.084037   0.084053  module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision
+work         255.706    257.706    0.0249    0.0004    0.0126    0.0002   0.084053   0.084053  module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision
+retreat      257.706    258.209    0.0412    0.1902    0.1982    0.0006   0.084037   0.084053  module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision [rail frame]
+move         258.209    261.252    0.0419    0.1904    0.1871    0.0078   0.063900   0.063900  module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision [rail frame]
+approach     261.252    261.619    0.0300    0.0001    0.0386    0.0007   0.097979   0.098028  module_arm_tool_combined_gripper_cups to bay_tube (in a working zone, with its relief) [rail frame]
+work         261.619    264.619    0.0290    0.0001    0.0060    0.0014   0.097984   0.098000  module_arm_tool_combined_gripper_cups to bay_tube (in a working zone, with its relief) [rail frame]
+retreat      264.619    264.871    0.0459    0.0000    0.0515    0.0007   0.098227   0.098232  module_arm_tool_combined_gripper_cups to bay_tube (in a working zone, with its relief)
+settle       264.871    264.871    0.0466    0.0001    0.0425    0.0008   0.150999   0.150999  module_arm_tool_combined_gripper_cups to bay_rail_9_top
+
+peak torque over its limit (joints 1-6, track), the settling included: 0.6924 0.7988 0.8517 0.0622 0.7168 0.1964 0.6180
+least clearance in physics 0.063900 m at 258.786 s (module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision); the plan's 0.063900 m; against 0.050 m
+
+the rail after release and settling, at its tab: across 0.0001 mm, along -0.0000 mm; round the tube 0.0001 deg, yaw -0.0000 deg; height -0.0005 mm
+at rest on the tube: 4 contacts with it, speed 0.0012 mm/s
+the rail sets: 1 (clearance against 0.050 m, motors below their limits, the rail within its play: across 0.9280 mm, along 2.6060 mm, round 0.8576 deg, yaw 0.8251 deg)
+rail  step  planned_s    clear_m  across_mm   along_mm round_deg   yaw_deg   joint    j_no   track  counts least pair
+   9   131   6.662351   0.063900     0.0001    -0.0000    0.0001   -0.0000  0.8517       3  0.6180  yes    module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision
+counted 12.495675 s of one_bay_s 355.036268 s: physics_share 0.035195
+
+the record: 9 takes of one bay, each module once (clearance against 0.050 m, set-down against 3.0 mm and 0.15 deg)
+ take module  step  step   planned_s     take_m      set_m offset_mm   yaw_deg  counts
+    0      0    18    19   13.748380   0.058366   0.062099    0.5639    0.0019  both
+    1      2    33    34   15.314916   0.053375   0.052635    0.6347    0.0066  both
+    2      1    48    49   14.406891   0.056787   0.069032    0.6085    0.0037  both
+    3      3    79    80   12.768640   0.058684   0.061857    0.6330    0.0046  both
+    4      5    93    94   17.348210   0.053230   0.054079    0.6149    0.0014  both
+    5      4   107   108   15.825584   0.055209   0.053282    0.6319    0.0015  both
+    6      6   134   135   13.868451   0.055008   0.057989    0.6158    0.0023  both
+    7      7   146   147   15.607486   0.053298   0.054230    0.6393    0.0013  both
+    8      8   157   158   15.453747   0.054306   0.059645    0.6983    0.0020  both
+the rail sets: 10 (clearance against 0.050 m, motors below their limits, the rail within its play: across 0.9280 mm, along 2.6060 mm, round 0.8576 deg, yaw 0.8251 deg)
+rail  step  planned_s    clear_m  across_mm   along_mm round_deg   yaw_deg   joint    j_no   track  counts least pair
+   0     4   6.418372   0.079779     0.0890    -0.0274    0.0116    0.0094  0.9693       1  0.2183  yes    module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision
+   1     6   6.399898   0.063900     0.0891    -0.0274    0.0118    0.0094  0.9674       1  0.3521  yes    module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision
+   2     8   6.390886   0.063900     0.0891    -0.0274    0.0118    0.0094  0.9548       1  0.5485  yes    module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision
+   3    10   6.555744   0.063900     0.0890    -0.0274    0.1348    0.0094  0.8239       3  0.6099  yes    module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision
+   4    12   6.743058   0.063900     0.0890    -0.0274    0.0383    0.0094  0.8239       3  0.6136  yes    module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision
+   5    71   6.390886   0.063900     0.0891    -0.0274    0.1695    0.0094  0.9549       1  0.5485  yes    module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision
+   6    73   6.555745   0.063900     0.0891    -0.0274    0.0125    0.0094  0.8239       3  0.6099  yes    module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision
+   7    75   6.743058   0.063900     0.0891    -0.0274    0.0116    0.0094  0.8239       3  0.6136  yes    module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision
+   8   129   6.555744   0.063900     0.0891    -0.0275    0.0118    0.0094  0.8239       3  0.6099  yes    module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision
+   9   131   6.662351   0.063900     0.0001    -0.0000    0.0001   -0.0000  0.8517       3  0.6180  yes    module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision
+peak torque over its limit of each arm (joints 1-6, track): the steps that count and every move; then every segment run
+  module_arm     0.971 0.799 0.852 0.076 0.717 0.306 0.619   all: 0.971 0.941 0.852 0.076 0.717 0.306 0.619
+  module_arm_a   0.965 0.943 0.938 0.945 0.949 0.960 0.554   all: 0.965 0.943 0.938 0.945 0.949 0.960 0.554
+counted 268.544163 s of one_bay_s 355.036268 s: physics_share 0.756385
+
+the chains of the other steps (physics/physics_arm.h): 29
+arm            stage     start_s       end_s  segments     steps
+module_arm         1   68.841410   71.765149         1         1
+module_arm         2  170.285773  173.209512         1         1
+module_arm         3  264.871440  267.741128         1         1
+pin_arm_a          1    8.416667  126.405070        67        24
+pin_arm_a          2  146.580768  234.173697        60        23
+pin_arm_a          3  254.415966  295.985715        29        10
+pin_arm_a          3  336.424226  348.895481         9         3
+pin_arm_b          1    8.416667  127.995987        46        15
+pin_arm_b          2  166.710451  207.302054        29        11
+pin_arm_b          2  217.552054  230.900719        10         3
+pin_arm_b          3  276.023451  349.274824        54        20
+bolt_arm           1   19.599844   28.609099         4         1
+bolt_arm           1   31.701116   39.484935         4         1
+bolt_arm           1   43.774106   51.557925         4         1
+bolt_arm           1   56.007980   64.287369         4         1
+bolt_arm           1   68.584363   77.539977         5         2
+bolt_arm           2  145.218469  154.054656         4         1
+bolt_arm           2  157.452343  165.291602         4         1
+bolt_arm           2  170.028725  179.490158         5         2
+bolt_arm           3  252.118717  261.279356         4         1
+bolt_arm           3  264.618631  273.876848         5         2
+module_arm_a       1   79.143902   81.143273         1         1
+module_arm_a       2  182.786690  184.541222         1         1
+module_arm_a       3  286.977853  288.906523         1         1
+pin_arm_c          1    8.666667  128.390964        12         3
+pin_arm_c          2  224.359083  233.048067         5         2
+pin_arm_c          3  284.972877  291.051281         4         1
+pin_arm_c          3  305.551281  310.405102         4         1
+pin_arm_c          3  337.155102  354.558207        13         4
+
+the arm steps: 149 (clearance against 0.050 m, every motor below its limit; counted seconds are the step's spans)
+ step arm           what                   stage     start_s  planned_s    spans_s     joint  frame_mm    clear_m   motor    of  counts least pair
+    3 module_arm    take rail 0                1    8.416667   5.021852   5.021852    0.0412    0.3641   0.074797  0.9411    j2  yes    module_arm_arm_link_1_collision to pin_arm_c_tool_pin_tool_body
+    5 module_arm    take rail 1                1   19.856891   5.701374   5.701374    0.0560    0.1996   0.079779  0.9709    j1  yes    module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision
+    7 module_arm    take rail 2                1   31.958163   5.682105   5.682105    0.0544    0.1991   0.063900  0.9680    j1  yes    module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision
+    9 module_arm    take rail 3                1   44.031154   5.678130   5.678130    0.0486    0.2564   0.063900  0.9485    j1  yes    module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision
+   11 module_arm    take rail 4                1   56.265028   5.833324   5.833324    0.0412    0.2887   0.063900  0.9411    j2  yes    module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision
+   13 bolt_arm      bolt rail 0                1   19.599844   9.009255   3.009255    0.0477    0.0661   0.054586  0.8755    j2  yes    bolt_arm_arm_link_1_collision to pin_arm_c_arm_link_3_collision
+   14 bolt_arm      bolt rail 1                1   31.701116   7.783819   1.783819    0.0476    0.0636   0.055049  0.8755    j2  yes    bolt_arm_arm_link_1_collision to pin_arm_c_arm_link_3_collision
+   15 bolt_arm      bolt rail 2                1   43.774106   7.783819   1.783819    0.0476    0.0636   0.070625  0.8755    j2  yes    bolt_arm_tool_nutrunner_socket to bay_rail_2_strap_pos
+   16 bolt_arm      bolt rail 3                1   56.007980   8.279389   2.279389    0.0475    0.0661   0.055287  0.8755    j2  yes    bolt_arm_tool_nutrunner_socket to holder_rover_saddle_3
+   17 bolt_arm      bolt rail 4                1   68.584363   7.783819   1.783819    0.0468    0.0636   0.070625  0.8755    j2  yes    bolt_arm_tool_nutrunner_socket to bay_rail_4_strap_pos
+   20 pin_arm_a     take a pin magazine        1    8.416667   6.147032   6.147032    0.0641    0.0558   0.050982  0.8596    j2  yes    pin_arm_a_tool_pin_tool_nose to item_pin_lane_nest_0
+   21 pin_arm_a     locate 0/0                 1   14.563699  30.295276  27.295276    0.2165    0.1067   0.053177  0.8607    j1  yes    pin_arm_a_tool_pin_tool_nose to bay_rail_0_web_a_neg
+   22 pin_arm_a     pin 0/0                    1   44.858975   2.293197   0.293197    0.0456    0.0454   0.056001  0.8546    j2  yes    pin_arm_a_tool_pin_tool_body to bay_rail_0_web_b_neg (in a working zone, with its relief)
+   23 pin_arm_a     locate 0/2                 1   47.152172   5.085597   2.085597    0.1116    0.1031   0.053359  0.8615    j3  yes    pin_arm_a_tool_pin_tool_nose to bay_rail_0_strap_ears
+   24 pin_arm_a     pin 0/2                    1   52.237769   2.384716   0.384716    0.0249    0.0217   0.056000  0.8960    j2  yes    pin_arm_a_tool_pin_tool_body to bay_rail_1_foot_a_neg (in a working zone, with its relief)
+   25 pin_arm_a     locate 0/3                 1   54.622485   4.769475   1.769475    0.0966    0.0810   0.053156  0.8485    j1  yes    pin_arm_a_tool_pin_tool_nose to bay_tube
+   26 pin_arm_a     pin 0/3                    1   59.391960   2.305739   0.305739    0.0428    0.0460   0.056008  0.8417    j2  yes    pin_arm_a_tool_pin_tool_body to bay_rail_1_web_a_pos (in a working zone, with its relief)
+   27 pin_arm_a     locate 0/1                 1   61.697699   4.343889   1.343889    0.0253    0.0800   0.055978  0.8624 track  yes    pin_arm_a_tool_pin_tool_body to bay_rail_0_web_b_pos (in a working zone, with its relief)
+   28 pin_arm_a     pin 0/1                    1   66.041588   2.000000   0.000000    0.0000    0.0000   0.056001  0.4855    j2  yes    pin_arm_a_tool_pin_tool_body to bay_rail_0_web_b_pos (in a working zone, with its relief)
+   29 pin_arm_a     swage 0/1                  1   68.041588   3.309280   0.309280    0.0428    0.0458   0.056001  0.8383    j2  yes    pin_arm_a_tool_pin_tool_body to bay_rail_0_web_b_pos (in a working zone, with its relief)
+   30 pin_arm_a     swage 0/3                  1   71.350868   4.646175   1.646175    0.0428    0.0800   0.055985  0.8623 track  yes    pin_arm_a_tool_pin_tool_body to bay_rail_1_web_a_pos (in a working zone, with its relief)
+   31 pin_arm_a     swage 0/2                  1   77.247043   5.227341   2.227341    0.0964    0.1181   0.053841  0.8963    j2  yes    pin_arm_a_tool_pin_tool_nose to bay_module_1_flange_long_a (in a working zone, with its relief)
+   32 pin_arm_a     swage 0/0                  1   82.474384   5.655687   2.655687    0.1090    0.0796   0.053226  0.8628    j1  yes    pin_arm_a_tool_pin_tool_body to bay_tube
+   35 pin_arm_b     take a pin magazine        1    8.416667   6.950726   6.950726    0.1261    0.0759   0.050018  0.8598    j1  yes    pin_arm_b_tool_pin_tool_nose to item_pin_lane_nest_1
+   36 pin_arm_b     locate 2/0                 1   15.367393  53.719006  50.719006    0.1485    0.1750   0.053408  0.8617    j3  yes    pin_arm_b_tool_pin_tool_nose to bay_module_2_flange_long_b
+   37 pin_arm_b     pin 2/0                    1   69.086399   2.322660   0.322660    0.0423    0.0477   0.056014  0.8235    j2  yes    pin_arm_b_tool_pin_tool_body to bay_rail_2_foot_b_neg (in a working zone, with its relief)
+   38 pin_arm_b     locate 2/2                 1   71.409059   4.507555   1.507555    0.0251    0.0643   0.053794  0.8613 track  yes    pin_arm_b_arm_link_5_collision to holder_rover_mast_3
+   39 pin_arm_b     pin 2/2                    1   75.916614   2.323373   0.323373    0.0422    0.0480   0.056003  0.8228    j2  yes    pin_arm_b_tool_pin_tool_body to bay_rail_3_foot_a_neg (in a working zone, with its relief)
+   40 pin_arm_b     locate 2/3                 1   78.239987   4.554292   1.554292    0.0598    0.0628   0.053115  0.8366    j2  yes    pin_arm_b_tool_pin_tool_nose to bay_tube
+   41 pin_arm_b     pin 2/3                    1   82.794279   2.314235   0.314235    0.0419    0.0467   0.056006  0.8321    j2  yes    pin_arm_b_tool_pin_tool_body to bay_rail_3_foot_a_pos (in a working zone, with its relief)
+   42 pin_arm_b     locate 2/1                 1   85.108514   6.213134   3.213134    0.1805    0.0991   0.053923  0.8602    j5  yes    pin_arm_b_tool_pin_tool_nose to bay_module_1_flange_long_b (in a working zone, with its relief)
+   43 pin_arm_b     pin 2/1                    1   91.321648   2.000000   0.000000    0.0000    0.0000   0.053929  0.5219    j2  yes    pin_arm_b_tool_pin_tool_nose to bay_module_1_flange_long_b (in a working zone, with its relief)
+   44 pin_arm_b     swage 2/1                  1   93.321648   3.351056   0.351056    0.0439    0.0502   0.053929  0.7944    j2  yes    pin_arm_b_tool_pin_tool_nose to bay_module_1_flange_long_b (in a working zone, with its relief)
+   45 pin_arm_b     swage 2/3                  1   96.672704   7.212117   4.212117    0.1735    0.0962   0.053781  0.8605    j1  yes    pin_arm_b_arm_link_3_collision to holder_rover_mast_3
+   46 pin_arm_b     swage 2/2                  1  103.884821   5.021989   2.021989    0.0425    0.0795   0.053669  0.8600    j3  yes    pin_arm_b_tool_pin_tool_nose to bay_tube
+   47 pin_arm_b     swage 2/0                  1  110.156810   4.986421   1.986421    0.0675    0.0706   0.053290  0.8606 track  yes    pin_arm_b_tool_pin_tool_body to holder_rover_saddle_3
+   50 pin_arm_a     locate 1/0                 1   88.130071   5.188588   2.188588    0.1107    0.0915   0.053147  0.8616    j3  yes    pin_arm_a_tool_pin_tool_nose to bay_rail_0_strap_ears
+   51 pin_arm_a     pin 1/0                    1   93.318659   2.286554   0.286554    0.0500    0.0450   0.053780  0.8613    j2  yes    pin_arm_a_tool_pin_tool_nose to bay_module_0_flange_long_b (in a working zone, with its relief)
+   52 pin_arm_a     locate 1/2                 1   96.855213   4.375456   1.375456    0.0302    0.0703   0.054652  0.8624 track  yes    pin_arm_a_tool_pin_tool_nose to bay_module_2_flange_long_a (in a working zone, with its relief)
+   53 pin_arm_a     pin 1/2                    1  101.230669   2.287664   0.287664    0.0479    0.0445   0.054659  0.8630    j2  yes    pin_arm_a_tool_pin_tool_nose to bay_module_2_flange_long_a (in a working zone, with its relief)
+   54 pin_arm_a     locate 1/3                 1  103.518333   4.642610   1.642610    0.0944    0.0639   0.053227  0.8619    j3  yes    pin_arm_a_tool_pin_tool_nose to bay_tube
+   55 pin_arm_a     pin 1/3                    1  108.160943   2.306642   0.306642    0.0428    0.0459   0.056002  0.8408    j2  yes    pin_arm_a_tool_pin_tool_body to bay_rail_2_foot_a_pos (in a working zone, with its relief)
+   56 pin_arm_a     locate 1/1                 1  110.467585   4.467285   1.467285    0.0303    0.0712   0.054001  0.8787    j2  yes    pin_arm_a_tool_pin_tool_nose to bay_module_0_flange_long_b (in a working zone, with its relief)
+   57 pin_arm_a     pin 1/1                    1  114.934870   2.000000   0.000000    0.0000    0.0000   0.054006  0.4786    j2  yes    pin_arm_a_tool_pin_tool_nose to bay_module_0_flange_long_b (in a working zone, with its relief)
+   58 pin_arm_a     swage 1/1                  1  116.934870   3.305733   0.305733    0.0428    0.0460   0.054006  0.8417    j2  yes    pin_arm_a_tool_pin_tool_nose to bay_module_0_flange_long_b (in a working zone, with its relief)
+   59 pin_arm_a     swage 1/0                  1  120.240603   4.773184   1.773184    0.0719    0.0687   0.053773  0.8613    j2  yes    pin_arm_a_tool_pin_tool_nose to bay_module_0_flange_long_b (in a working zone, with its relief)
+   60 pin_arm_c     take a pin magazine        1    8.666667   8.067488   8.067488    0.0641    0.0904   0.050995  0.8625 track  yes    pin_arm_c_tool_pin_tool_nose to item_pin_lane_b_nest_0
+   61 pin_arm_c     swage 1/3                  1   16.734155 107.692483 104.692483    0.1743    0.2196   0.054646  0.8624 track  yes    bolt_arm_arm_link_1_collision to pin_arm_c_arm_link_3_collision
+   62 pin_arm_b     swage 1/2                  1  116.934870   8.367985   5.367985    0.1907    0.1460   0.053715  0.8615    j2  yes    pin_arm_b_arm_link_3_collision to bay_module_2_flange_long_b
+   63 module_arm    back to wait               1   68.841410   2.923739   2.923739    0.0543    0.0821   0.150961  0.9507    j1  yes    module_arm_tool_combined_gripper_cups to bay_rail_4_top
+   64 pin_arm_a     back to wait               1  125.013787   1.391283   1.391283    0.0758    0.1186   0.053274  0.8616    j1  yes    pin_arm_a_arm_link_3_collision to pin_arm_a_beam
+   65 pin_arm_b     back to wait               1  125.302855   2.693132   2.693132    0.0824    0.1076   0.054057  0.8593    j2  yes    pin_arm_b_arm_link_3_collision to bay_module_2_flange_long_b
+   66 bolt_arm      back to wait               1   76.368182   1.171795   1.171795    0.0850    0.0551   0.070687  0.8906    j2  yes    bolt_arm_tool_nutrunner_socket to bay_rail_4_strap_pos
+   67 module_arm_a  back to wait               1   79.143902   1.999371   1.999371    0.0697    0.0992   0.059110  0.9475    j2  yes    module_arm_a_tool_module_gripper_plate to bay_module_1_laminate
+   68 pin_arm_c     back to wait               1  124.926638   3.464326   3.464326    0.1007    0.0997   0.056707  0.8611    j1  yes    pin_arm_c_tool_pin_tool_nose to holder_rover_mast_3
+   70 module_arm    take rail 5                2  134.062779   5.021852   5.021852    0.0412    0.3641   0.063900  0.9411    j2  yes    module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision
+   72 module_arm    take rail 6                2  145.475517   5.678129   5.678129    0.0486    0.2564   0.063900  0.9485    j1  yes    module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision
+   74 module_arm    take rail 7                2  157.709391   5.833324   5.833324    0.0412    0.2887   0.063900  0.9411    j2  yes    module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision
+   76 bolt_arm      bolt rail 5                2  145.218469   8.836187   2.836187    0.0633    0.1214   0.059404  0.8924    j1  yes    bolt_arm_tool_nutrunner_socket to bay_tube
+   77 bolt_arm      bolt rail 6                2  157.452343   7.839259   1.839259    0.0498    0.0636   0.070846  0.6637    j3  yes    bolt_arm_tool_nutrunner_socket to bay_rail_6_strap_pos
+   78 bolt_arm      bolt rail 7                2  170.028725   7.998515   1.998515    0.0498    0.0688   0.057237  0.6644    j3  yes    bolt_arm_tool_nutrunner_socket to holder_rover_saddle_7
+   81 pin_arm_a     locate 3/0                 2  146.580768   5.996267   2.996267    0.1156    0.1148   0.054715  0.8615    j1  yes    pin_arm_a_tool_pin_tool_nose to bay_module_2_frame_long_b (in a working zone, with its relief)
+   82 pin_arm_a     pin 3/0                    2  152.577035   2.327983   0.327983    0.0427    0.0479   0.054722  0.8180    j2  yes    pin_arm_a_tool_pin_tool_nose to bay_module_2_frame_long_b (in a working zone, with its relief)
+   83 pin_arm_a     locate 3/2                 2  154.905018   5.091462   2.091462    0.1654    0.1014   0.054155  0.8613    j1  yes    pin_arm_a_tool_pin_tool_nose to bay_tube
+   84 pin_arm_a     pin 3/2                    2  159.996480   2.315064   0.315064    0.0423    0.0459   0.056000  0.8310    j2  yes    pin_arm_a_tool_pin_tool_body to bay_rail_4_foot_a_neg (in a working zone, with its relief)
+   85 pin_arm_a     locate 3/3                 2  162.311544   4.892017   1.892017    0.0705    0.0745   0.053333  0.8604    j1  yes    pin_arm_a_tool_pin_tool_nose to bay_tube
+   86 pin_arm_a     pin 3/3                    2  167.203561   2.315921   0.315921    0.0424    0.0463   0.056012  0.8301    j2  yes    pin_arm_a_tool_pin_tool_body to bay_rail_4_foot_a_pos (in a working zone, with its relief)
+   87 pin_arm_a     locate 3/1                 2  169.519482   4.296072   1.296072    0.0471    0.0909   0.053810  0.8621    j1  yes    pin_arm_a_tool_pin_tool_nose to bay_module_2_frame_long_b (in a working zone, with its relief)
+   88 pin_arm_a     pin 3/1                    2  173.815554   2.000000   0.000000    0.0000    0.0000   0.053817  0.4947    j2  yes    pin_arm_a_tool_pin_tool_nose to bay_module_2_frame_long_b (in a working zone, with its relief)
+   89 pin_arm_a     swage 3/1                  2  175.815554   3.315915   0.315915    0.0424    0.0461   0.053817  0.8301    j2  yes    pin_arm_a_tool_pin_tool_nose to bay_module_2_frame_long_b (in a working zone, with its relief)
+   90 pin_arm_a     swage 3/3                  2  181.381469   4.611996   1.611996    0.0471    0.0909   0.055988  0.8621    j1  yes    pin_arm_a_tool_pin_tool_body to bay_rail_4_foot_a_pos (in a working zone, with its relief)
+   91 pin_arm_a     swage 3/2                  2  185.993465   5.004091   2.004091    0.0686    0.0667   0.053136  0.8618 track  yes    pin_arm_a_tool_pin_tool_nose to bay_tube
+   92 pin_arm_a     swage 3/0                  2  190.997556   5.417576   2.417576    0.1393    0.0988   0.054715  0.8613    j3  yes    pin_arm_a_tool_pin_tool_nose to bay_module_2_frame_long_b (in a working zone, with its relief)
+   95 pin_arm_b     locate 5/0                 2  166.710451   5.097839   2.097839    0.0449    0.0989   0.054328  0.8622    j3  yes    pin_arm_b_tool_pin_tool_nose to bay_rail_5_foot_b_neg
+   96 pin_arm_b     pin 5/0                    2  171.808290   2.348643   0.348643    0.0441    0.0484   0.056006  0.7968    j2  yes    pin_arm_b_tool_pin_tool_body to bay_rail_5_foot_b_neg (in a working zone, with its relief)
+   97 pin_arm_b     locate 5/2                 2  174.156933   4.416434   1.416434    0.0251    0.0671   0.055981  0.8625 track  yes    pin_arm_b_tool_pin_tool_body to bay_rail_6_web_a_neg (in a working zone, with its relief)
+   98 pin_arm_b     pin 5/2                    2  178.573367   2.323374   0.323374    0.0422    0.0471   0.056001  0.8228    j2  yes    pin_arm_b_tool_pin_tool_body to bay_rail_6_web_a_neg (in a working zone, with its relief)
+   99 pin_arm_b     locate 5/3                 2  180.896741   4.604948   1.604948    0.0521    0.0973   0.055516  0.8618    j3  yes    pin_arm_b_tool_pin_tool_nose to bay_tube
+  100 pin_arm_b     pin 5/3                    2  185.501689   2.314237   0.314237    0.0419    0.0473   0.056000  0.8321    j2  yes    pin_arm_b_tool_pin_tool_body to bay_rail_6_web_a_pos (in a working zone, with its relief)
+  101 pin_arm_b     locate 5/1                 2  187.815926   4.378077   1.378077    0.0287    0.0894   0.054038  0.8623 track  yes    pin_arm_b_tool_pin_tool_nose to bay_module_4_frame_long_b (in a working zone, with its relief)
+  102 pin_arm_b     pin 5/1                    2  192.194003   2.000000   0.000000    0.0000    0.0000   0.054043  0.5307    j2  yes    pin_arm_b_tool_pin_tool_nose to bay_module_4_frame_long_b (in a working zone, with its relief)
+  103 pin_arm_b     swage 5/1                  2  194.194003   3.510285   0.510285    0.0156    0.0254   0.054043  0.8874    j2  yes    pin_arm_b_tool_pin_tool_nose to bay_module_4_frame_long_b (in a working zone, with its relief)
+  104 pin_arm_b     swage 5/3                  2  197.704288   4.618648   1.618648    0.0419    0.0890   0.055976  0.8623 track  yes    pin_arm_b_tool_pin_tool_body to bay_rail_6_web_a_pos (in a working zone, with its relief)
+  105 pin_arm_b     swage 5/2                  2  202.322936   4.979118   1.979118    0.0849    0.0681   0.053073  0.8604    j3  yes    pin_arm_b_tool_pin_tool_nose to bay_tube
+  106 pin_arm_b     swage 5/0                  2  217.552054   4.786973   1.786973    0.0441    0.0670   0.055520  0.8625 track  yes    pin_arm_b_tool_pin_tool_nose to bay_module_4_frame_long_b (in a working zone, with its relief)
+  109 pin_arm_a     locate 4/0                 2  196.415132   5.301364   2.301364    0.1453    0.1083   0.053051  0.8624 track  yes    pin_arm_a_tool_pin_tool_nose to bay_tube
+  110 pin_arm_a     pin 4/0                    2  201.716496   2.321653   0.321653    0.0429    0.0468   0.054220  0.8245    j2  yes    pin_arm_a_tool_pin_tool_nose to bay_module_3_frame_long_b (in a working zone, with its relief)
+  111 pin_arm_a     locate 4/2                 2  204.038149   4.471734   1.471734    0.0317    0.0711   0.054017  0.8624 track  yes    pin_arm_a_tool_pin_tool_nose to bay_module_5_frame_long_a (in a working zone, with its relief)
+  112 pin_arm_a     pin 4/2                    2  208.509883   2.435889   0.435889    0.0503    0.0510   0.054022  0.7204    j2  yes    pin_arm_a_tool_pin_tool_nose to bay_module_5_frame_long_a (in a working zone, with its relief)
+  113 pin_arm_a     locate 4/3                 2  210.945772   4.586606   1.586606    0.0557    0.0676   0.053911  0.8351    j1  yes    pin_arm_a_tool_pin_tool_nose to bay_tube
+  114 pin_arm_a     pin 4/3                    2  215.532378   2.387713   0.387713    0.0473    0.0489   0.055653  0.7613    j2  yes    pin_arm_a_tool_pin_tool_nose to bay_module_5_frame_long_a (in a working zone, with its relief)
+  115 pin_arm_a     locate 4/1                 2  217.920091   4.438992   1.438992    0.0263    0.0678   0.055963  0.8624 track  yes    pin_arm_a_tool_pin_tool_nose to bay_module_3_frame_long_b (in a working zone, with its relief)
+  116 pin_arm_a     pin 4/1                    2  222.359083   2.000000   0.000000    0.0000    0.0000   0.055970  0.5205    j2  yes    pin_arm_a_tool_pin_tool_nose to bay_module_3_frame_long_b (in a working zone, with its relief)
+  117 pin_arm_a     swage 4/1                  2  224.359083   3.349573   0.349573    0.0443    0.0485   0.055970  0.7961    j2  yes    pin_arm_a_tool_pin_tool_nose to bay_module_3_frame_long_b (in a working zone, with its relief)
+  118 pin_arm_a     swage 4/0                  2  227.708656   4.749589   1.749589    0.0531    0.0545   0.053111  0.8366    j2  yes    pin_arm_a_tool_pin_tool_nose to bay_tube
+  119 pin_arm_c     swage 4/3                  2  224.359083   6.268508   3.268508    0.0695    0.1141   0.054086  0.8610    j1  yes    pin_arm_c_tool_pin_tool_nose to bay_module_5_frame_long_a (in a working zone, with its relief)
+  120 pin_arm_b     swage 4/2                  2  224.359083   4.278188   1.278188    0.0429    0.0479   0.055373  0.8200    j2  yes    pin_arm_b_tool_pin_tool_nose to bay_module_5_frame_long_a (in a working zone, with its relief)
+  121 module_arm    back to wait               2  170.285773   2.923739   2.923739    0.0543    0.0821   0.150961  0.9507    j1  yes    module_arm_tool_combined_gripper_cups to bay_rail_7_top
+  122 pin_arm_a     back to wait               2  232.458245   1.715452   1.715452    0.1147    0.0913   0.053101  0.8618    j3  yes    pin_arm_a_tool_pin_tool_nose to bay_module_3_flange_long_b
+  123 pin_arm_b     back to wait               2  228.637271   2.263448   2.263448    0.1105    0.1456   0.053736  0.8603 track  yes    pin_arm_b_tool_pin_tool_body to bay_module_5_flange_long_b
+  124 bolt_arm      back to wait               2  178.027240   1.462918   1.462918    0.0823    0.0798   0.053223  0.8890    j3  yes    bolt_arm_tool_nutrunner_socket to bay_rail_7_foot_b_pos
+  125 module_arm_a  back to wait               2  182.786690   1.754532   1.754532    0.0670    0.0971   0.094588  0.9478    j2  yes    module_arm_a_tool_module_gripper_plate to bay_module_4_laminate
+  126 pin_arm_c     back to wait               2  230.627591   2.420476   2.420476    0.0741    0.1075   0.055307  0.8602    j1  yes    pin_arm_c_tool_pin_tool_nose to bay_rail_5_foot_b_pos
+  128 module_arm    take rail 8                3  240.798169   5.021852   5.021852    0.0412    0.3641   0.063900  0.9411    j2  yes    module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision
+  130 module_arm    take rail 9                3  252.375765   5.833324   5.833324    0.0412    0.2887   0.063900  0.9411    j2  yes    module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision
+  132 bolt_arm      bolt rail 8                3  252.118717   9.160639   3.160639    0.1704    0.0772   0.053329  0.8842    j3  yes    bolt_arm_tool_nutrunner_socket to bay_rail_8_web_b_pos
+  133 bolt_arm      bolt rail 9                3  264.618631   7.839259   1.839259    0.0498    0.0636   0.070846  0.6637    j3  yes    bolt_arm_tool_nutrunner_socket to bay_rail_9_strap_pos
+  136 pin_arm_a     locate 6/0                 3  254.415966   4.796283   1.796283    0.1444    0.1062   0.054170  0.8618    j3  yes    pin_arm_a_tool_pin_tool_nose to bay_module_5_frame_long_b (in a working zone, with its relief)
+  137 pin_arm_a     pin 6/0                    3  259.212249   2.321636   0.321636    0.0429    0.0472   0.054178  0.8245    j2  yes    pin_arm_a_tool_pin_tool_nose to bay_module_5_frame_long_b (in a working zone, with its relief)
+  138 pin_arm_a     locate 6/2                 3  261.533885   4.464517   1.464517    0.0280    0.0720   0.053298  0.8606 track  yes    pin_arm_a_arm_link_5_collision to holder_rover_mast_7
+  139 pin_arm_a     pin 6/2                    3  265.998402   2.343373   0.343373    0.0438    0.0487   0.056000  0.8024    j2  yes    pin_arm_a_tool_pin_tool_body to bay_rail_7_foot_a_neg (in a working zone, with its relief)
+  140 pin_arm_a     locate 6/3                 3  270.091775   4.489973   1.489973    0.0558    0.0644   0.053869  0.8533    j2  yes    pin_arm_a_tool_pin_tool_nose to bay_tube
+  141 pin_arm_a     pin 6/3                    3  274.581748   2.348621   0.348621    0.0444    0.0503   0.055988  0.7971    j2  yes    pin_arm_a_tool_pin_tool_nose to bay_module_7_frame_long_a (in a working zone, with its relief)
+  142 pin_arm_a     locate 6/1                 3  276.930369   5.710238   2.710238    0.1301    0.1098   0.055844  0.8618    j1  yes    pin_arm_a_arm_link_3_collision to holder_rover_mast_7
+  143 pin_arm_a     pin 6/1                    3  282.640607   2.332270   0.332270    0.0432    0.0470   0.056010  0.8137    j2  yes    pin_arm_a_tool_pin_tool_body to bay_rail_6_web_b_pos (in a working zone, with its relief)
+  144 pin_arm_a     swage 6/2                  3  284.972877   6.175055   3.175055    0.2758    0.0977   0.054089  0.8620 track  yes    pin_arm_a_tool_pin_tool_nose to bay_module_7_frame_long_a (in a working zone, with its relief)
+  145 pin_arm_a     swage 6/0                  3  291.147932   4.837783   1.837783    0.0428    0.0749   0.053256  0.8603 track  yes    pin_arm_a_arm_link_5_collision to holder_rover_mast_7
+  148 pin_arm_b     locate 7/0                 3  276.023451   5.111821   2.111821    0.0599    0.1012   0.053861  0.8623 track  yes    pin_arm_b_tool_pin_tool_nose to bay_module_7_flange_long_b
+  149 pin_arm_b     pin 7/0                    3  281.135272   2.348658   0.348658    0.0441    0.0493   0.055506  0.7968    j2  yes    pin_arm_b_tool_pin_tool_nose to bay_module_6_frame_long_b (in a working zone, with its relief)
+  150 pin_arm_b     locate 7/2                 3  284.483930   5.390213   2.390213    0.0885    0.1065   0.053590  0.8617    j1  yes    pin_arm_b_tool_pin_tool_nose to bay_tube
+  151 pin_arm_b     pin 7/2                    3  289.874143   2.286548   0.286548    0.0488    0.0444   0.056000  0.8609    j2  yes    pin_arm_b_tool_pin_tool_body to bay_rail_8_web_a_neg (in a working zone, with its relief)
+  152 pin_arm_b     locate 7/3                 3  292.160691   4.853390   1.853390    0.0734    0.1076   0.053634  0.8616 track  yes    pin_arm_b_tool_pin_tool_nose to bay_tube
+  153 pin_arm_b     pin 7/3                    3  297.014081   2.304329   0.304329    0.0423    0.0459   0.054062  0.8435    j2  yes    pin_arm_b_tool_pin_tool_nose to bay_module_8_frame_long_a (in a working zone, with its relief)
+  154 pin_arm_b     locate 7/1                 3  299.318410   4.283850   1.283850    0.0319    0.0999   0.053719  0.8621    j1  yes    pin_arm_b_tool_pin_tool_nose to bay_module_6_frame_long_b (in a working zone, with its relief)
+  155 pin_arm_b     pin 7/1                    3  303.602260   2.321966   0.321966    0.0425    0.0467   0.053727  0.8242    j2  yes    pin_arm_b_tool_pin_tool_nose to bay_module_6_frame_long_b (in a working zone, with its relief)
+  156 pin_arm_b     swage 7/2                  3  305.924226   5.241653   2.241653    0.0670    0.0980   0.054338  0.8609    j2  yes    pin_arm_b_tool_pin_tool_nose to bay_tube
+  159 pin_arm_b     locate 8/0                 3  311.165879   3.900266   0.900266    0.0302    0.0307   0.055979  0.8544    j2  yes    pin_arm_b_tool_pin_tool_body to bay_rail_8_web_b_neg (in a working zone, with its relief)
+  160 pin_arm_b     pin 8/0                    3  315.066145   2.286353   0.286353    0.0496    0.0448   0.056000  0.8597    j2  yes    pin_arm_b_tool_pin_tool_body to bay_rail_8_foot_b_neg (in a working zone, with its relief)
+  161 pin_arm_b     locate 8/2                 3  317.352498   4.355762   1.355762    0.0283    0.0728   0.055976  0.8624 track  yes    pin_arm_b_tool_pin_tool_body to bay_rail_9_foot_a_neg (in a working zone, with its relief)
+  162 pin_arm_b     pin 8/2                    3  321.708260   2.288289   0.288289    0.0468    0.0446   0.056000  0.8615    j2  yes    pin_arm_b_tool_pin_tool_body to bay_rail_9_foot_a_neg (in a working zone, with its relief)
+  163 pin_arm_b     locate 8/3                 3  323.996549   4.596012   1.596012    0.0648    0.0921   0.053339  0.8613    j3  yes    pin_arm_b_tool_pin_tool_nose to bay_tube_neck
+  164 pin_arm_b     pin 8/3                    3  328.592561   2.308040   0.308040    0.0424    0.0458   0.056000  0.8398    j2  yes    pin_arm_b_tool_pin_tool_body to bay_rail_9_foot_a_pos (in a working zone, with its relief)
+  165 pin_arm_b     locate 8/1                 3  330.900601   4.335967   1.335967    0.0254    0.0807   0.054055  0.8623 track  yes    pin_arm_b_tool_pin_tool_nose to bay_module_7_frame_long_b (in a working zone, with its relief)
+  166 pin_arm_b     pin 8/1                    3  335.236568   2.304328   0.304328    0.0423    0.0456   0.054061  0.8435    j2  yes    pin_arm_b_tool_pin_tool_nose to bay_module_7_frame_long_b (in a working zone, with its relief)
+  167 pin_arm_b     swage 8/2                  3  337.540896   5.091945   2.091945    0.0554    0.1005   0.053439  0.8615    j2  yes    pin_arm_b_tool_pin_tool_nose to bay_rail_9_strap_ears
+  168 pin_arm_b     swage 8/0                  3  342.632841   4.640390   1.640390    0.0496    0.0727   0.055978  0.8624 track  yes    pin_arm_b_tool_pin_tool_body to bay_rail_8_web_b_neg (in a working zone, with its relief)
+  169 pin_arm_c     swage 6/1                  3  284.972877   6.078404   3.078404    0.0452    0.0958   0.053856  0.8603    j1  yes    pin_arm_c_tool_pin_tool_nose to bay_module_5_frame_long_b (in a working zone, with its relief)
+  170 pin_arm_c     swage 6/3                  3  305.551281   4.853821   1.853821    0.0461    0.0733   0.054208  0.8601 track  yes    pin_arm_c_tool_pin_tool_nose to bay_module_7_frame_long_a (in a working zone, with its relief)
+  171 pin_arm_a     swage 7/1                  3  336.424226   5.805043   2.805043    0.0536    0.0805   0.054329  0.8624 track  yes    pin_arm_a_tool_pin_tool_body to holder_rover_mast_7
+  172 pin_arm_c     swage 7/3                  3  337.155102   4.683615   1.683615    0.0806    0.0673   0.055982  0.8620 track  yes    pin_arm_c_tool_pin_tool_body to bay_rail_8_foot_a_pos (in a working zone, with its relief)
+  173 pin_arm_a     swage 7/0                  3  342.229269   4.759251   1.759251    0.0593    0.0746   0.053318  0.8321    j1  yes    pin_arm_a_tool_pin_tool_nose to bay_tube
+  174 pin_arm_c     swage 8/1                  3  341.838717   4.964543   1.964543    0.1435    0.0746   0.053119  0.8596    j2  yes    pin_arm_c_tool_pin_tool_nose to bay_rail_8_foot_b_pos
+  175 pin_arm_c     swage 8/3                  3  346.803260   4.816342   1.816342    0.0461    0.0674   0.055988  0.8624 track  yes    pin_arm_c_tool_pin_tool_body to bay_rail_9_foot_a_pos (in a working zone, with its relief)
+  178 module_arm    back to wait               3  264.871440   2.869688   2.869688    0.0577    0.0831   0.151017  0.9778    j1  yes    module_arm_tool_combined_gripper_cups to bay_rail_9_top
+  179 pin_arm_a     back to wait               3  346.988520   1.906961   1.906961    0.1249    0.1062   0.053570  0.8596 track  yes    pin_arm_a_tool_pin_tool_nose to bay_module_6_flange_long_a
+  180 pin_arm_b     back to wait               3  347.273231   2.001593   2.001593    0.0789    0.0726   0.053084  0.8540 track  yes    pin_arm_b_tool_pin_tool_nose to bay_rail_8_foot_b_neg
+  181 bolt_arm      back to wait               3  272.457890   1.418958   1.418958    0.0827    0.0844   0.058759  0.8890    j3  yes    bolt_arm_tool_nutrunner_body to bay_rail_9_foot_b_pos
+  182 module_arm_a  back to wait               3  286.977853   1.928670   1.928670    0.0341    0.0775   0.094616  0.9191    j1  yes    module_arm_a_tool_module_gripper_plate to bay_module_7_laminate
+  183 pin_arm_c     back to wait               3  351.619602   2.938605   2.938605    0.0894    0.0909   0.061997  0.8616    j1  yes    module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision
+
+each arm's worst over the steps run: joint tracking error, Cartesian error (part or tool point), least clearance, motor force over its limit
+arm            steps stages  joint_mrad  step  frame_mm  step    clear_m  step   motor  axis  step  least pair
+bolt_arm          13 1,2,3       0.1704   132    0.1214    76   0.053223   124  0.8924    j1    76  bolt_arm_tool_nutrunner_socket to bay_rail_7_foot_b_pos
+module_arm        23 1,2,3       0.0577   178    0.3641     3   0.063900     6  0.9778    j1   178  module_arm_arm_base_collision to pin_arm_c_arm_link_2_collision
+module_arm_a      21 1,2,3       0.8116    34    1.3349   135   0.052635    34  0.9647    j1   108  module_arm_a_held_module_frame_short_a to bay_module_0_laminate
+pin_arm_a         60 1,2,3       0.2758   144    0.1186    64   0.050982    20  0.8963    j2    31  pin_arm_a_tool_pin_tool_nose to item_pin_lane_nest_0
+pin_arm_b         49 1,2,3       0.1907    62    0.1750    36   0.050018    35  0.8874    j2   103  pin_arm_b_tool_pin_tool_nose to item_pin_lane_nest_1
+pin_arm_c         11 1,2,3       0.1743    61    0.2196    61   0.050995    60  0.8625 track    60  pin_arm_c_tool_pin_tool_nose to item_pin_lane_b_nest_0
+
+each track's peak following error wrote /root/work/phys/rover_cell_v17_r1_s1/ws/rover_cell/physics/rover_cell_v17_r1.json
+and servo force over the segments run (its limit track.force_n, else 6,000 N)
+arm             track_mm  step   force_n   limit_n   ratio  step
+module_arm        0.3592     3    6530.5   10545.0  0.6193    11
+pin_arm_a         0.0639    64    3751.6    4350.0  0.8624    52
+pin_arm_b         0.0641    36    3751.7    4350.0  0.8625    97
+bolt_arm          0.0636    76    2115.5    4350.0  0.4863   132
+module_arm_a      0.0677   108    6173.4   10545.0  0.5854   182
+pin_arm_c         0.0642    61    3752.1    4350.0  0.8625    60
+
+steps run that physics finds infeasible: 0 of 177
+
+bay 0's 355.036268 s: 268.544163 s counted, the rest by kind
+    5.000000 s  other (clamp, release, every arm waiting)
+   65.301090 s  process dwell (locate, pin, swage, strap bolt)
+    3.894728 s  rover drive (tube in, bay out)
+   12.296287 s  transfers (the tube and the rover between stages)
+counted 268.544163 s of one_bay_s 355.036268 s: physics_share 0.756385

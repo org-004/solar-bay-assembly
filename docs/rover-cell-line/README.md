@@ -2,7 +2,7 @@
 
 Run 281 drew a stop-and-go line on paper (`docs/rover-cell-line-floor/`); this task puts its
 recommended arrangement F into the layout form, the checker, the planner and the scorecard,
-and plans it at both bay types. It is v46, the chosen rover-cell version.
+and plans it at both bay types. It is v47, the chosen rover-cell version.
 
 ![Line F from above, to scale](line_f.svg)
 
@@ -36,7 +36,7 @@ rover_cell_line_f` its twin of 8 modules; `python3 -I docs/rover-cell-line/pictu
 | 8 rivets, two sets of four heads (`plans/*_r8*_b3.txt`, full replans) | 180.01 s | 168.84 s | 20.52 |
 | run 281's expected / floor for F | 98.2 / - s | 88.1 / - s | 10.96 / 9.89 |
 
-v45 (`rover_cell_v16_legs`): 41.38. Planned against 281: 18.08 / 10.96 = 1.65 of its expected,
+v46 (`rover_cell_v17_legs`, chosen before it): 39.44; v45: 41.38. Planned against 281: 18.08 / 10.96 = 1.65 of its expected,
 floor-to-planned 9.89 / 18.08 = 0.55 (281's floor-to-expected 0.90). One bay alone 176.03 s; the
 interval between tubes in steady state 150.4 s. What binds: each stop's chain, not one arm.
 In the steady interval module_arm_a moves or works 68% of the time (51.8 s moving, 41.3 s at
@@ -74,5 +74,5 @@ against 13,608 kg each); motor torque 0.8692 of 0.88 (the twin's 0.8692).
   point before it not yet taken is the one the other arm is taking from its own pallet, which no
   other arm comes near (`layout/layout_player.cc`).
 - With a line chosen, the tests that need tracks, pin work, one posture a module or a physics
-  record take v45 (`ReferenceLayout`, `layout/layout.h`). Line F has no physics record and no
+  record take v46, `rover_cell_v17_legs` (`ReferenceLayout`, `layout/layout.h`). Line F has no physics record and no
   bound file yet.

@@ -1,0 +1,6 @@
+KR 10   joints excess +0.0034 step 124 bolt_arm j5: physics 0.4212 ID 0.4178  limit 0.99
+KR 10   track  excess +1.4592 step 132 bolt_arm track: physics 1.9452 ID 0.4860  limit -0.46
+KR 20   joints excess +0.0252 step 44 pin_arm_b j4: physics 0.0252 ID 0.0000  limit 0.97
+KR 20   track  excess +2.5910 step 60 pin_arm_c track: physics 3.4500 ID 0.8590  limit -1.60
+KR 210  joints excess +0.1087 step 178 module_arm j1: physics 0.9776 ID 0.8689  limit 0.89
+KR 210  track  excess +1.8941 step 11 module_arm track: physics 2.4772 ID 0.5831  limit -0.90

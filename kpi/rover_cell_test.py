@@ -94,17 +94,17 @@ def by_series(lines):
 
 def main():
     kpis = manifest()
-    check(set(kpis) == {"s_per_module", "failures_per_bay", "assumed_s", "torque_ratio"},
+    check(set(kpis) == {"s_per_module", "assumed_s", "torque_ratio"},
           "rover-cell's KPIs: %s" % sorted(kpis))
     for k in kpis.values():
         # One number a KPI (the owner, 2026-12-07): no series a bay size, no bound beside it.
         check([s["id"] for s in k["series"]] == ["mix"], "%s: one series, %r" % (k["id"], k["series"]))
-    for kid, tier, unit in (("s_per_module", "P0", "s"), ("failures_per_bay", "P0", "1"),
-                            ("assumed_s", "P1", "s"), ("torque_ratio", "P1", "1")):
+    for kid, tier, unit in (("s_per_module", "P0", "s"), ("assumed_s", "P1", "s"),
+                            ("torque_ratio", "P1", "%")):
         k = kpis.get(kid, {})
         check(k.get("tier") == tier and k.get("unit") == unit and k.get("better") == "lower",
               "%s: %s, %s, lower" % (kid, tier, unit))
-    for gone in ("changeover_s", "cycle_s"):
+    for gone in ("changeover_s", "cycle_s", "failures_per_bay"):
         check(gone not in kpis, "%s is still in the manifest" % gone)
     check(sum(k["timeout_s"] for k in kpis.values()) <= 900, "rover-cell's job is no longer cheap")
 
@@ -138,8 +138,6 @@ def main():
         card_mix = {m["name"]: m["value"] for m in cards["m9"].get("mix", {}).get("measures", [])}
         check(near(spm, card_mix.get("s_per_module")), "s_per_module %r, the scorecard's %r" % (
             spm, card_mix.get("s_per_module")))
-        f8, f9 = want["m8"]["failures_per_bay"], want["m9"]["failures_per_bay"]
-        check(near(got.get("failures_per_bay"), (f8 + f9) / 2), "failures_per_bay %r" % got.get("failures_per_bay"))
         a8, a9 = (cards[t].get("process", {}).get("critical_assumed_s") for t in ("m8", "m9"))
         check(a8 is not None and a9 is not None and near(got.get("assumed_s"), (a8 + a9) / 17),
               "assumed_s %r, the scores files' %r %r over 17" % (got.get("assumed_s"), a8, a9))
@@ -154,7 +152,6 @@ def main():
     # A fixture with both sizes: one number a KPI over them.
     lines, _ = run(kpis, os.path.join(KPI, "testdata", "both"))
     check(by_series(lines) == {("s_per_module", "mix"): round(899 / 17, 6),
-                               ("failures_per_bay", "mix"): 0.29,
                                ("assumed_s", "mix"): round(340.75 / 17, 6)},
           "fixture both: %r" % by_series(lines))
 

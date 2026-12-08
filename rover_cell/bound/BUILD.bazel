@@ -62,6 +62,8 @@ cc_test(
         "rover_cell_v15_legs_m8.json",
         "rover_cell_v16_legs.json",
         "rover_cell_v16_legs_m8.json",
+        "rover_cell_v17_legs.json",
+        "rover_cell_v17_legs_m8.json",
         "rover_provisional.json",
         "v25.json",
     ],
