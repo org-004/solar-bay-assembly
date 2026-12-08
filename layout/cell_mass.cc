@@ -292,7 +292,7 @@ void ApplyCellMass(Scorecard* card, const std::vector<CellMassRow>& rows) {
     std::optional<double> seconds;
     if (card->mix) {
       for (const Measure& m : card->mix->measures) {
-        if (m.name == kSecondsGate && m.value) seconds = *m.value;
+        if (m.name == kSecondsGate && m.value) seconds = m.value;
       }
     }
     const bool over = seconds && *seconds >= kSecondsAModuleGate;
