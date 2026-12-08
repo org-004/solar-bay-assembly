@@ -73,7 +73,7 @@ TEST(Layouts, EveryFileLoads) {
     EXPECT_EQ(layout->name, name);
   }
   std::string error;
-  const std::optional<std::string> chosen = ChosenLayout(VersionsPath(), &error);
+  const std::optional<std::string> chosen = ReferenceLayout(VersionsPath(), &error);
   ASSERT_TRUE(chosen.has_value()) << error;
   EXPECT_NE(std::find(names.begin(), names.end(), *chosen), names.end())
       << "the chosen layout " << *chosen << " is not in " << LayoutDir();
@@ -83,7 +83,7 @@ TEST(Layouts, EveryFileLoads) {
 // here are written against.
 std::string ChosenName() {
   std::string error;
-  const std::optional<std::string> name = ChosenLayout(VersionsPath(), &error);
+  const std::optional<std::string> name = ReferenceLayout(VersionsPath(), &error);
   if (name) return *name;
   ADD_FAILURE() << "no chosen layout: " << error;
   return "";

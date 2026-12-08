@@ -222,6 +222,15 @@
           "critical_s": 5.0
         }
       ]
+    },
+    "torque_m8": {
+      "name": "motor_torque_ratio",
+      "figure": 0.8692,
+      "limit": 0.88,
+      "unit": "1",
+      "holds": "<=",
+      "pass": true,
+      "basis": "worst |torque| over the motor's limit against the arm's limit, inverse dynamics along every segment of the plan's bays: module_arm_b j2, step 152 (bay 1, retreat), 0.8692 against its limit 0.88; every arm gated; limits physics-safe (task 220, measured again by tasks 228 and 227): 1.0 less physics' largest excess over inverse dynamics, servos unclipped, legs on a smooth reference, motors from KUKA's data (task 227), rover_cell_v12 and _m8 bay 0: KR 210 0.88 (+0.1184, module_arm_a j4), KR 20 0.90 (+0.0912, pin_arm_b j2), KR 10 0.93 (+0.0655, bolt_arm j1); time-optimal legs (task 268) against their own physics-safe limits, measured segment by segment on rover_cell_v15_legs_m8 bay 0, servos unclipped, each at most its model's: KR 210 0.88 (+0.0549, module_arm_a j4), KR 20 0.87 (+0.1257, pin_arm_c j2), KR 10 0.93 (none); time-optimal legs: rail_arm_0 j3 0.8296 <= 0.87 (step 63, bay 0, 60 legs), rail_arm_1 j2 0.8535 <= 0.87 (step 6, bay 0, 48 legs), module_arm_a j3 0.7927 <= 0.88 (step 35, bay 0, 36 legs), module_arm_b j2 0.7817 <= 0.88 (step 75, bay 0, 36 legs)"
     }
   },
   "process": {

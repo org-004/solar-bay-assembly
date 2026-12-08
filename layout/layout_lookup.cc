@@ -69,6 +69,39 @@ std::optional<std::string> ChosenLayout(const std::string& versions_path,
   }
 }
 
+std::optional<std::string> ReferenceLayout(const std::string& versions_path,
+                                           std::string* error,
+                                           const std::string& direction) {
+  auto is_line = [](const std::string& path) {
+    std::ifstream in(path);
+    if (!in) return false;
+    try {
+      return Json::parse(in).contains("line");
+    } catch (const Json::exception&) {
+      return false;
+    }
+  };
+  try {
+    std::ifstream in(versions_path);
+    if (!in) return ChosenLayout(versions_path, error, direction);
+    const Json j = Json::parse(in);
+    std::optional<std::string> chosen, reference;
+    for (const Json& v : j.at("versions")) {
+      if (!v.contains("direction") || v.at("direction") != direction) continue;
+      if (!v.contains("layout") || !v.contains("status")) continue;
+      const std::string status = v.at("status").get<std::string>();
+      if (status != "chosen" && status != "superseded") continue;
+      const std::string path = v.at("layout").at("path").get<std::string>();
+      const std::string stem = std::filesystem::path(path).stem().string();
+      if (!is_line(path)) reference = stem;
+      if (status == "chosen") chosen = is_line(path) ? reference : stem;
+    }
+    if (chosen) return chosen;
+  } catch (const Json::exception&) {
+  }
+  return ChosenLayout(versions_path, error, direction);
+}
+
 std::vector<Stage> StagesOf(const Layout& layout) {
   if (layout.staging && !layout.staging->stages.empty()) {
     return layout.staging->stages;

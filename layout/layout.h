@@ -345,6 +345,15 @@ std::optional<std::string> ChosenLayout(
     const std::string& versions_path, std::string* error,
     const std::string& direction = kDefaultDirection);
 
+// The layout the tests that need a rover cell's tracks, pin work, one
+// posture a module or physics record take (run 284): the chosen layout, or,
+// when that is a line (its file has "line", layout/layout_line.h), the newest
+// version of the direction before it, chosen or superseded, whose layout is
+// not one. Returns nothing and sets *error as ChosenLayout.
+std::optional<std::string> ReferenceLayout(
+    const std::string& versions_path, std::string* error,
+    const std::string& direction = kDefaultDirection);
+
 // The stages of the layout's work: its staging's, or one stage named "1"
 // with offset 0, every rail and module and the holder's own grips and angle
 // pin, when it has none.

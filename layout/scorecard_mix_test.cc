@@ -42,7 +42,7 @@ double Value(const Mix& mix, const std::string& name) {
 
 TEST(Mix, TheChosenLayoutAndItsTwin) {
   std::string error;
-  const std::optional<std::string> chosen = ChosenLayout(VersionsPath(), &error);
+  const std::optional<std::string> chosen = ReferenceLayout(VersionsPath(), &error);
   ASSERT_TRUE(chosen.has_value()) << error;
   const std::optional<Scorecard> card = Committed(*chosen);
   const std::optional<Scorecard> twin = Committed(*chosen + "_m8");
