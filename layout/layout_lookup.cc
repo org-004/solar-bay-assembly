@@ -98,6 +98,7 @@ std::optional<std::string> ReferenceLayout(const std::string& versions_path,
     }
     if (chosen) return chosen;
   } catch (const Json::exception&) {
+    return ChosenLayout(versions_path, error, direction);  // Says what is wrong with the file.
   }
   return ChosenLayout(versions_path, error, direction);
 }
