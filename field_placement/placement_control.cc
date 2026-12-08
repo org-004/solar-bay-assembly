@@ -3,6 +3,7 @@
 
 #include "field_placement/joint_model.h"
 #include "field_placement/rover_machine.h"
+#include "field_placement/turn_limits.h"
 
 #include <algorithm>
 #include <cmath>
@@ -215,8 +216,7 @@ void PlacementController::StartMotion(double t, const std::array<double, kAxes>&
       }
     }
   }
-  // R7 (task 146): the same move at the actuators' full limits, unshaped:
-  // its share of the phase's floor.
+  // R7 (task 146): the same move at the actuators' full limits, unshaped: its share of the phase's floor.
   {
     double full = 0;
     for (size_t j = 0; j < strokes.size(); ++j) {
@@ -680,14 +680,17 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
             if (close) to[0] = coarse_to_[0];
             to[2] += raise;
           }
-          // Up off a saddle's arm at a quarter of the acceleration limit.
-          StartMotion(t, hold_, to, settings_.shaped, raise > 0 ? 0.25 : 1.0);
+          // Up off a saddle's arm at a quarter of the acceleration limit; task 296: else within the
+          // heavier cradle's sensed load (turn_limits.h), the second move's too.
+          p2_scale_ = PitchAccelScale(coarse_to_[2] - hold_[2], coarse_to_[4] - hold_[4], HoldHalfSpan(),
+                                      settings_.mast_accel, force_lp_[2], force_lp_[4]);
+          StartMotion(t, hold_, to, settings_.shaped, raise > 0 ? 0.25 : p2_scale_);
         }
         break;
       case 2:
         if (coarse_two_ && t >= motion_.end) {
           coarse_two_ = false;
-          StartMotion(t, hold_, coarse_to_, settings_.shaped);
+          StartMotion(t, hold_, coarse_to_, settings_.shaped, p2_scale_);
         } else if (!coarse_two_ && t >= motion_.unshaped_end) {
           coarse_end_ = motion_.end;
           Enter(3, t);
@@ -886,10 +889,9 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
           const double pitch = std::atan2(sense.saddle.z - settings_.lower_overshoot, reach);
           const double yaw = -std::atan2(sense.saddle.x, reach);
           const Mat3 turn = Rz(yaw) * Rx(pitch);
-          const Vec3 end{0, EndY(settings_.bay), 0};
-          // Task 146: Y (the drive) takes its share of the turn about the end
-          // (the centre comes L/2 (1 - cos) toward it); the seat's admittance
-          // acts on top (Step's end).
+          const Vec3 end{0, EndY(settings_.bay), EdgePivot(pitch, kTubeRadius)};  // task 285 (turn_limits.h)
+          // Task 146: Y (the drive) takes its share of the turn about the end (the centre comes
+          // L/2 (1 - cos) toward it); the seat's admittance acts on top (Step's end).
           auto to = PoseToAxes(turn, end - turn * end, hold_);
           StartMotion(t, hold_, to, settings_.lower_modes != 0, 1.0, true,
                       settings_.lower_accel / settings_.mast_accel,
