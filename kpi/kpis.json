@@ -74,6 +74,21 @@
       "command": ["python3", "kpi/field_placement.py", "--kpi", "placed_ok"],
       "paths": ["field_placement/records/mix_sweep.txt", "kpi/field_placement.py"],
       "timeout_s": 60
+    },
+    {
+      "program": "site",
+      "id": "modules_per_day",
+      "name": "Modules placed a day on a whole site",
+      "unit": "modules",
+      "better": "higher",
+      "tier": "P0",
+      "description": "How many solar modules one working system (the assembly cell and a fleet of ten rovers) sets in place a day, averaged over building a whole real solar farm of about 120 megawatts, counting the cell's moves across the site, waits for parts and for rovers, breakdowns and 20 working hours a day. Higher is better. It is a simulation built from the cell's planned build times, the rover's simulated placing time and its field speed, not a measurement.",
+      "series": [
+        {"id": "reference", "name": "reference site, ten rovers"}
+      ],
+      "command": ["python3", "kpi/site.py", "--kpi", "modules_per_day"],
+      "paths": ["site/*", "rover_cell/versions.json", "rover_cell/scores", "field_placement/records/mix_sweep.txt", "interfaces/rover_envelope.json", "kpi/site.py"],
+      "timeout_s": 300
     }
   ]
 }

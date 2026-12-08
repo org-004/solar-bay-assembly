@@ -157,7 +157,10 @@ filegroup(
         "placement_sweep.cc",
         "records/mix_sweep.txt",
     ],
-    visibility = ["//kpi:__pkg__"],
+    visibility = [
+        "//kpi:__pkg__",
+        "//site:__pkg__",
+    ],
 )
 
 # Task 200: records/mix_sweep.txt (placement_sweep --mix --sweep 100, read by

@@ -1,0 +1,256 @@
+{
+  "about": "The reference site of Program 5 (task 333): one real single-axis tracker site of about 100 MW, Bomen Solar Farm (NSW, Australia), rebuilt with today's 2,382 x 1,134 mm module in the owner's mix of bays. Every value carries its basis: published (a public source, URL in sources), derived (computed from other values, the arithmetic in 'how'), or ours (assumed here; listed with its basis and sensitivity in site/README.md). The site model (site/site_model.py) reads this file; the cell, the placement and the rover are read from their own programs' files at the tree, never from here.",
+  "why_typical": "Bomen is a utility single-axis tracker plant of the most common build: 100 MWac / 120 MWdc on about 250 ha of flat farmland, one module in portrait on Nextracker NX Horizon trackers (the reference tracker of library parts.md, about a quarter of the trackers sold in 2024), ground cover ratio 39.2 % inside the 25-45 % band trackers publish, central inverter stations in blocks, internal all-weather tracks. Sites of 50-200 MWac are the bulk of utility solar built in the US and Australia; one of 100 MWac sits in the middle of that range and its plans are public.",
+  "sources": {
+    "S1": {
+      "what": "Bomen Solar Farm, Response to Submissions (SSD-8835), NGH for Renew Estate, 2019: 120 MWdc, about 400,000 modules, about 4,500 trackers, up to 44 power conversion stations, internal all-weather access tracks, Nextracker NX Horizon, indicative layout GCR 39.2 %",
+      "url": "https://majorprojects.planningportal.nsw.gov.au/prweb/PRRestService/mp/01/getContent?AttachRef=SSD-8835%2120190226T085757.802+GMT"
+    },
+    "S2": {
+      "what": "Spark Renewables, Bomen Solar Farm: 120 MW DC / 100 MW AC, about 250 ha",
+      "url": "https://sparkrenewables.com/bomen-solar-farm/"
+    },
+    "S3": {
+      "what": "pv magazine, 2020-08-11: Bomen online; 310,576 bifacial Jinko modules, Nextracker trackers; construction June 2019, mechanical completion late January 2020",
+      "url": "https://www.pv-magazine.com/2020/08/11/ppa-linked-120-mw-solar-park-goes-online-in-australia"
+    },
+    "S4": {
+      "what": "JinkoSolar JKM610-635N-66HL4M-(V) datasheet: 2382 x 1134 x 35 mm, 610-635 Wp; 31 pcs a pallet, 620 a 40 ft HQ container",
+      "url": "https://www.jinkosolar.com/uploads/JKM610-635N-66HL4M-(V)-F2-EN.pdf"
+    },
+    "S5": {
+      "what": "Finley NSW solar farm DA drawings (Nextracker NX Horizon 1P): rows of 78 modules (3 strings of 26), 4 m wide internal roads, 10 m clearance fence to module, pitch 7 m at GCR 31.1 %",
+      "url": "https://apps.planningportal.nsw.gov.au/prweb/PRRestService/DocMgmt/v1/PublicDocuments/DATA-WORKATTACH-FILE%20PEC-DPE-EP-WORK%20PPSWES-34!20200724T004017.682%20GMT"
+    },
+    "S6": {
+      "what": "Library field.md (run 140, 171): NX GCR 25-45 % = row pitch 5.29-9.53 m for a 2.382 m module; aisle = pitch - 2.382; published NX spans 8 modules",
+      "url": "library/field.md (org-004/org)"
+    },
+    "S7": {
+      "what": "World-class OEE: availability 90 % (Nakajima's TPM benchmark)",
+      "url": "https://www.oee.com/world-class-oee/"
+    }
+  },
+  "site": {
+    "name": "Bomen Solar Farm, Wagga Wagga NSW (reference), rebuilt with 620 W modules",
+    "dc_mw_published": {
+      "value": 120.0,
+      "basis": "published",
+      "source": "S1, S2"
+    },
+    "ac_mw_published": {
+      "value": 100.0,
+      "basis": "published",
+      "source": "S2"
+    },
+    "land_ha_published": {
+      "value": 250.0,
+      "basis": "published",
+      "source": "S2"
+    },
+    "modules_as_built_published": {
+      "value": 310576,
+      "basis": "published",
+      "source": "S3",
+      "how": "Bomen's own modules (about 386 W each); the reference rebuilds the same DC size with today's module"
+    },
+    "trackers_published": {
+      "value": 4500,
+      "basis": "published",
+      "source": "S1"
+    },
+    "inverter_stations_published": {
+      "value": 44,
+      "basis": "published",
+      "source": "S1"
+    },
+    "build_months_published": {
+      "value": 7.5,
+      "basis": "published",
+      "source": "S3",
+      "how": "June 2019 to late January 2020, by hand, piles and wiring included"
+    }
+  },
+  "module": {
+    "length_m": {
+      "value": 2.382,
+      "basis": "published",
+      "source": "S4"
+    },
+    "width_m": {
+      "value": 1.134,
+      "basis": "published",
+      "source": "S4"
+    },
+    "rating_w": {
+      "value": 620.0,
+      "basis": "ours",
+      "source": "S4",
+      "how": "a mid bin of the published 610-635 Wp for a 2,382 x 1,134 module"
+    },
+    "per_pallet": {
+      "value": 36,
+      "basis": "published",
+      "source": "library parts.md [S18]; the cell's pallet holds 36 (rover_cell layouts). S4's maker packs 31: noted, not used"
+    }
+  },
+  "layout": {
+    "row_bays": {
+      "value": [
+        9,
+        8,
+        9,
+        8,
+        9,
+        8,
+        9,
+        8,
+        9,
+        8
+      ],
+      "basis": "ours",
+      "how": "85 modules a row, 10 bays alternating 9 and 8: the owner's mix (equal numbers of bays of 9 and 8) in every row; published NX rows hold 78 (S5) to about 89 (S1: 400,000 / 4,500) modules"
+    },
+    "joint_overlap_m": {
+      "value": 0.1,
+      "basis": "published",
+      "source": "library parts.md (swaged neck 100 long)",
+      "how": "each bay's neck sits 0.100 m inside the next bay's plain end"
+    },
+    "gcr": {
+      "value": 0.392,
+      "basis": "published",
+      "source": "S1"
+    },
+    "row_pitch_m": {
+      "value": 6.077,
+      "basis": "derived",
+      "how": "module length / GCR = 2.382 / 0.392; inside the 5.29-9.53 m of S6; aisle 3.695 m (>= 3.33 m the rover's entry needs)"
+    },
+    "rows_per_block": {
+      "value": 52,
+      "basis": "derived",
+      "how": "120 MWdc / 620 W / 85 modules = 2,277 rows over the 44 inverter stations of S1, rounded up to 52 a block (44 x 52 = 2,288 rows, 194,480 modules, 120.6 MWdc)"
+    },
+    "blocks_east_west": {
+      "value": 4,
+      "basis": "ours",
+      "how": "44 blocks as 4 columns x 11 bands: about 1.29 x 1.23 km, square like Bomen's main field"
+    },
+    "blocks_north_south": {
+      "value": 11,
+      "basis": "ours"
+    },
+    "rows_run": {
+      "value": "north-south",
+      "basis": "published",
+      "source": "S5 (single-axis trackers rotate east-west)"
+    },
+    "corridor_width_m": {
+      "value": 20.0,
+      "basis": "ours",
+      "how": "the east-west track between bands of rows: two one-way lanes 14 m apart, each 3 m in from the row ends (a 4 m track of S5 each, with headland for a laden rover to turn into an aisle: turning radius 3.29 m + half the 10.616 m bay = 8.6 m), and between them the cell's 7.2 m pad where it stands, wide enough that a laden rover standing across the corridor at the cell's door clears a laden rover passing on either lane"
+    },
+    "road_width_m": {
+      "value": 6.0,
+      "basis": "ours",
+      "how": "the north-south tracks between block columns, beside the inverter stations: 4 m (S5) plus 2 m for the stations' pads; two lanes"
+    },
+    "perimeter_m": {
+      "value": 10.0,
+      "basis": "published",
+      "source": "S5 (10 m fence to module)"
+    },
+    "laydown": {
+      "value": [
+        -10.0,
+        -10.0
+      ],
+      "basis": "ours",
+      "how": "the laydown yard outside the south-west corner of the array, by the site entrance"
+    }
+  },
+  "operations": {
+    "about": "How the working system is run on the site: every value ours unless marked; each is listed with its basis and what the figure does when it is halved or doubled in site/README.md.",
+    "fleet": {
+      "value": 10,
+      "basis": "ours",
+      "how": "the owner's reference fleet (programs/site/program.md)"
+    },
+    "hours_a_day": {
+      "value": 20.0,
+      "basis": "ours",
+      "how": "two 10 h shifts; 4 h a day for shift changes, the fleet's charging and daily checks; every day of the week"
+    },
+    "uptime": {
+      "value": 0.85,
+      "basis": "ours",
+      "source": "S7",
+      "how": "the share of working hours the cell and each rover are not stopped by a fault: a first machine, below the 90 % availability of a world-class line (S7); faults after a bay with the cell's own failures a bay (scorecard), after a trip with 0.10 a rover"
+    },
+    "rover_stops_a_trip": {
+      "value": 0.1,
+      "basis": "ours"
+    },
+    "move_hours": {
+      "value": 8.0,
+      "basis": "ours",
+      "how": "one move of the cell between stations: stow, winch both skids onto tilt-bed trailers, drive, winch off to surveyed marks, push-screw alignment, jacks and shims, reconnect, a test bay (library cell-mass-and-transport.md, run 325's method); no time is published"
+    },
+    "unladen_speed_factor": {
+      "value": 1.0,
+      "basis": "ours",
+      "how": "unladen rovers drive at the laden field speed: the step that binds it (library rover-speed.md) is the tyres', not the load's"
+    },
+    "corner_lateral_accel": {
+      "value": 1.0,
+      "basis": "ours",
+      "how": "m/s^2 at a 90 degree corner on the turning radius; a corner slows a rover to sqrt(a R)"
+    },
+    "gap_m": {
+      "value": 1.0,
+      "basis": "ours",
+      "how": "the least clear distance kept between two rovers on one lane or aisle, beyond their lengths"
+    },
+    "kit_bays": {
+      "value": 48,
+      "basis": "ours",
+      "how": "one shuttle load: the modules, tubes and rails of 48 bays (12 pallets, 48 tubes, 456 rails, about 21 t on a 13.6 m flatbed)"
+    },
+    "yard_kits": {
+      "value": 2,
+      "basis": "ours",
+      "how": "the cell's yard holds two loads"
+    },
+    "shuttle_speed": {
+      "value": 4.2,
+      "basis": "ours",
+      "how": "m/s (15 km/h) on the site's tracks, laden flatbed"
+    },
+    "shuttle_load_s": {
+      "value": 1200.0,
+      "basis": "ours",
+      "how": "telehandler loading a kit at the laydown"
+    },
+    "shuttle_unload_s": {
+      "value": 1200.0,
+      "basis": "ours",
+      "how": "telehandler unloading a kit into the cell's yard"
+    },
+    "yard_s_a_bay": {
+      "value": 45.0,
+      "basis": "ours",
+      "how": "a yard hand's seconds a bay at the cell: a quarter of a pallet change, a tube onto the tube rack, rails into the magazine"
+    },
+    "exit_s": {
+      "value": "the record's entry",
+      "basis": "ours",
+      "how": "a rover's unladen exit from under the placed bay to the other aisle takes the median driven entry of its bay type (field_placement/records/mix_sweep.txt), mirrored"
+    },
+    "seed": {
+      "value": 333,
+      "basis": "ours",
+      "how": "the faults are drawn from it (splitmix64): the same inputs give the same record"
+    }
+  }
+}

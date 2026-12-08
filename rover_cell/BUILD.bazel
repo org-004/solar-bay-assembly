@@ -76,7 +76,10 @@ filegroup(
 filegroup(
     name = "kpi_rover_cell_files",
     srcs = glob(["scores/rover_cell_*.json"]) + ["versions.json"],
-    visibility = ["//kpi:__pkg__"],
+    visibility = [
+        "//kpi:__pkg__",
+        "//site:__pkg__",
+    ],
 )
 
 # Task 196 R2: each 9-module layout and its _m8 variant (bay_count/make_m8.py)

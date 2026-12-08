@@ -40,3 +40,19 @@ py3_test(
     ],
     main = "field_placement_test.py",
 )
+
+# Task 333: site.py on the current tree (the site model builds the reference site at each
+# move rule and keeps the best, about 30 s) and on an empty tree.
+py3_test(
+    name = "site_test",
+    size = "medium",
+    srcs = [
+        "kpis.json",
+        "site.py",
+    ],
+    data = [
+        "//site:site_inputs",
+        "//site:site_model_files",
+    ],
+    main = "site_test.py",
+)

@@ -1,0 +1,36 @@
+# Program 5, site (task 333): the site model, one working system building the whole
+# reference site (site/README.md). Python with python3 and the standard library, as under
+# tools/ and kpi/; its test is a py3_test (tools/py3_test.bzl) the suite runs.
+load("//tools:py3_test.bzl", "py3_test")
+
+package(default_visibility = ["//visibility:private"])
+
+# The model and its data: what kpi/site.py runs at a tree.
+filegroup(
+    name = "site_model_files",
+    srcs = glob(["*.py"], exclude = ["*_test.py"]) + ["reference_site.json"],
+    visibility = ["//kpi:__pkg__"],
+)
+
+# The inputs the model reads at the current commit: the chosen rover-cell version's scores,
+# the field-placement sweep record and the rover envelope.
+filegroup(
+    name = "site_inputs",
+    srcs = [
+        "//field_placement:kpi_field_placement_files",
+        "//interfaces:rover_envelope.json",
+        "//rover_cell:kpi_rover_cell_files",
+    ],
+    visibility = ["//kpi:__pkg__"],
+)
+
+# The same inputs give the same record; every module of the site is placed; the record's
+# rovers keep apart and off the rows (site_check.py); the model reads its inputs at the tree;
+# the 200 m rule; the traffic rules; the picture. About 2 s.
+py3_test(
+    name = "site_test",
+    size = "small",
+    srcs = [":site_model_files"],
+    data = [":site_inputs"],
+    main = "site_test.py",
+)
