@@ -181,6 +181,26 @@ int LineClashBay(const std::vector<std::string>& faults, int steps_per_bay) {
   return -1;
 }
 
+// The later bay (>= 1) whose tube an arm of the bay before comes too near
+// once that tube has started in (run 303: module_arm_b swinging its last
+// module over the rail station, where the next tube lies), or -1. That bay is
+// put off whole, its tube and its arms, by kLineDelayS.
+int LineTubeBay(const std::vector<std::string>& faults, const Plan& plan, int steps_per_bay) {
+  for (const std::string& f : faults) {
+    const size_t at = f.find("(step ");
+    if (at == std::string::npos || f.find(" to bay_tube at ") == std::string::npos ||
+        f.find(" and arm ") != std::string::npos || f.rfind("at ", 0) != 0) {
+      continue;
+    }
+    const double t = std::atof(f.c_str() + 3);
+    const int later = BayOfStep(std::atoi(f.c_str() + at + 6), steps_per_bay) + 1;
+    for (const BayEvent& e : plan.events) {
+      if (e.kind == "tube_in" && e.bay == later && t >= e.t0) return later;
+    }
+  }
+  return -1;
+}
+
 }  // namespace
 
 PlanResult PlanRun(const Layout& layout, const Layout* twin, const ModelPaths& paths,
@@ -229,11 +249,13 @@ PlanResult PlanRun(const Layout& layout, const Layout* twin, const ModelPaths& p
                                   reports.front(), reports.size() > 1 ? &reports.back() : nullptr);
   const int n = r.bay_stride;
   for (int tries = 0; n > 0 && tries < kLineDelayTries; ++tries) {
-    const int bay = LineClashBay(r.verify.faults, n);
+    const int arms_bay = LineClashBay(r.verify.faults, n);
+    const int tube_bay = arms_bay < 1 ? LineTubeBay(r.verify.faults, r.plan, n) : -1;
+    const int bay = arms_bay >= 1 ? arms_bay : tube_bay;
     if (bay < 1 || bay >= static_cast<int>(r.bay_plans.size())) break;
     for (size_t b = static_cast<size_t>(bay); b < r.bay_plans.size(); ++b) {
       r.bay_shifts[b] += kLineDelayS;
-      if (b > static_cast<size_t>(bay)) r.bay_starts[b] += kLineDelayS;
+      if (b > static_cast<size_t>(bay) || tube_bay == bay) r.bay_starts[b] += kLineDelayS;
     }
     size_t next = 1;
     Plan again = JoinBays(r.bay_plans, n, [&](const BayEvent&) { return r.bay_starts[next++]; },
@@ -245,7 +267,9 @@ PlanResult PlanRun(const Layout& layout, const Layout* twin, const ModelPaths& p
     again.twin = r.plan.twin;
     again.twin_sha256 = r.plan.twin_sha256;
     r.plan = std::move(again);
-    r.faults.push_back(Fmt("line: bay %d put off %.2f s more, its arms too close to the bay before's", bay, kLineDelayS));
+    r.faults.push_back(Fmt(tube_bay == bay ? "line: bay %d put off %.2f s more, its tube too close to the bay before's arms"
+                                           : "line: bay %d put off %.2f s more, its arms too close to the bay before's",
+                           bay, kLineDelayS));
     r.verify = VerifyRunWithReports(layout, twin, paths, r.plan, layout_sha256, twin_sha256,
                                     reports.front(), reports.size() > 1 ? &reports.back() : nullptr);
   }
