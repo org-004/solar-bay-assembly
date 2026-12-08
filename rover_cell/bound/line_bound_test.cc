@@ -99,6 +99,18 @@ void TestLineH() {
   }
 }
 
+// Line J (task 304: rivet arms; each module's set carries one rivet's work, the
+// hold, as the bound's module term) at 9 and 8: below the committed plans' cycle_s.
+void TestLineJ() {
+  for (const char* n : {"rover_cell_line_j", "rover_cell_line_j_m8"}) {
+    const std::string path = std::string("rover_cell/bound/") + n + ".json";
+    const bound::LineParams p = bound::ReadLineParams(path);
+    const bound::LineResult r = bound::ComputeLine(p);
+    Check(r.bound_s < p.reference_cycle_s, std::string(n) + ": the bound is below the plan");
+    Near(bound::BoundOfFile(path), r.bound_s, std::string(n) + ": BoundOfFile reads a line");
+  }
+}
+
 void TestRefusals() {
   std::string s = Small(1);
   s.replace(s.find("[0, 1]"), 6, "[0, 0]");  // Arm r's rails: rail 0 twice, rail 1 never.
@@ -117,6 +129,7 @@ int main() {
   TestSmallByHand();
   TestLineF();
   TestLineH();
+  TestLineJ();
   TestRefusals();
   if (failures == 0) std::printf("line_bound_test: ok\n");
   return failures == 0 ? 0 : 1;

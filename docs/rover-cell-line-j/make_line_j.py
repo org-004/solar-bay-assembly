@@ -54,17 +54,18 @@ FEED_X = 3.05          # The supply units along each platform's outer edge.
 FEED_Y = {"a": (0.25, -0.20, -0.65, -1.10), "b": (-1.65, -2.05, -2.45, -2.82)}
 # Each arm waits in the branch its IK takes at its hole (turned from the lane, its upper
 # arm leaning back over the base toward the lane; rivet_arm_13, out at 1.9 m and 0.65 m
-# up, reaches forward), its forearm dropped 45-55 deg (A3) from the approach pose and its
-# turret and wrist then turned clear of its neighbours and the masts under the rover
-# rows, so that it reaches its hole in one short move. Screened with check_layout.
+# up, reaches forward), its forearm dropped 42-55 deg (A3; at most to 5.5 deg inside its
+# stop) from the approach pose and its turret and wrist then turned clear of its
+# neighbours and the masts under the rover rows, so that it reaches its hole in one short
+# move. Screened with check_layout.
 WAITS = {
     "rivet_arm_00": [-167.0, -127.5, -121.7, 0.0, 94.3, -1.3],
-    "rivet_arm_01": [157.0, -110.1, -133.0, 180.0, -102.1, -121.2],
-    "rivet_arm_02": [-180.0, -131.0, -116.3, -180.0, -112.3, 83.2],
-    "rivet_arm_03": [-180.0, -103.8, -133.0, -180.0, -103.9, -89.7],
-    "rivet_arm_10": [176.7, -103.9, -133.0, -180.0, -103.9, -117.9],
-    "rivet_arm_11": [180.0, -116.1, -128.8, 0.0, 99.9, 62.8],
-    "rivet_arm_12": [141.7, -105.3, -133.0, -180.0, -72.1, -158.4],
+    "rivet_arm_01": [157.0, -110.1, -132.5, 180.0, -102.1, -121.2],
+    "rivet_arm_02": [-179.5, -131.0, -116.3, -180.0, -112.3, 83.2],
+    "rivet_arm_03": [-179.5, -103.8, -132.5, -180.0, -103.9, -89.7],
+    "rivet_arm_10": [176.7, -103.9, -132.5, -180.0, -103.9, -117.9],
+    "rivet_arm_11": [179.5, -116.1, -128.8, 0.0, 99.9, 62.8],
+    "rivet_arm_12": [141.7, -105.3, -132.5, -180.0, -72.1, -158.4],
     "rivet_arm_13": [23.2, 29.3, -26.3, 90.0, 87.9, -123.7],
 }
 STOW = [180, -90, 150, 0, 90, 0]  # In transit: turned away from the lane, folded.
