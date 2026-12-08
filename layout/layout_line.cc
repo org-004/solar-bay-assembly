@@ -183,4 +183,81 @@ int NextOnPallet(const Layout& l, int index) {
   return slot + 1 < static_cast<int>(p.points.size()) ? p.points[static_cast<size_t>(slot) + 1] : -1;
 }
 
+bool NameLineRunPoints(const std::vector<int>& counts, Layout* layout, Layout* twin) {
+  if (!IsLine(*layout) || twin == nullptr || counts.empty()) return false;
+  const size_t np = layout->pallets.size();
+  if (np < 2 || twin->pallets.size() != np) return false;
+  int total = 0;
+  bool points = false;
+  for (size_t i = 0; i < np; ++i) {
+    if (layout->pallets[i].modules != twin->pallets[i].modules) return false;
+    total += layout->pallets[i].modules;
+    points = points || !layout->pallets[i].points.empty();
+  }
+  if (!points) return false;
+  // Each layout's takes of one bay: the pallet of each, in its own numbering;
+  // and the pallet of each of its module_take work entries.
+  struct Takes {
+    std::vector<int> pallet;
+    std::vector<int> work;  // By entry of layout.work; -1 another kind.
+  };
+  auto takes_of = [&](const Layout& l, Takes* t) {
+    for (int i = 0; i < BayModules(l); ++i) {
+      int pallet = -1, slot = -1;
+      PalletPlaceOf(l, i, &pallet, &slot);
+      if (pallet < 0) return false;
+      t->pallet.push_back(pallet);
+    }
+    std::vector<int> used(np, 0);
+    for (const Work& w : l.work) {
+      t->work.push_back(-1);
+      if (w.kind != "module_take") continue;
+      for (int n : PointsOf(l, w)) {
+        int pallet = -1, slot = -1;
+        PalletPlaceOf(l, n, &pallet, &slot);
+        if (pallet < 0 || (t->work.back() >= 0 && t->work.back() != pallet)) return false;
+        t->work.back() = pallet;
+      }
+      // One entry a pallet, so that its points are the pallet's.
+      if (t->work.back() >= 0 && used[static_cast<size_t>(t->work.back())]++) return false;
+    }
+    return true;
+  };
+  Takes own, other;
+  if (!takes_of(*layout, &own) || !takes_of(*twin, &other)) return false;
+  // The run's takes in turn, until a fresh set of pallets (BaysOf).
+  std::vector<std::vector<int>> names(np);
+  int next = 0;
+  for (size_t b = 0; b < counts.size(); ++b) {
+    const Takes& t = counts[b] == BayModules(*layout) ? own : other;
+    if (next + static_cast<int>(t.pallet.size()) > total) break;
+    for (int p : t.pallet) {
+      std::vector<int>& on = names[static_cast<size_t>(p)];
+      if (static_cast<int>(on.size()) >= layout->pallets[static_cast<size_t>(p)].modules) return false;
+      on.push_back(next++);
+    }
+  }
+  // The points no bay takes: each to the pallet with the most room.
+  for (; next < total; ++next) {
+    size_t best = 0;
+    for (size_t i = 1; i < np; ++i) {
+      const int room = layout->pallets[i].modules - static_cast<int>(names[i].size());
+      if (room > layout->pallets[best].modules - static_cast<int>(names[best].size())) best = i;
+    }
+    names[best].push_back(next);
+  }
+  auto text = [](const std::vector<int>& v) {
+    std::string s;
+    for (int n : v) s += (s.empty() ? "" : ",") + std::to_string(n);
+    return s;
+  };
+  for (auto [l, t] : {std::pair{layout, &own}, std::pair{twin, &other}}) {
+    for (size_t i = 0; i < np; ++i) l->pallets[i].points = names[i];
+    for (size_t k = 0; k < l->work.size(); ++k) {
+      if (t->work[k] >= 0) l->work[k].points = text(names[static_cast<size_t>(t->work[k])]);
+    }
+  }
+  return true;
+}
+
 }  // namespace cell::layout
