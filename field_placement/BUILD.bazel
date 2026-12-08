@@ -95,6 +95,7 @@ cc_library(
     ],
     hdrs = [
         "mode_sense.h",
+        "engage_offset.h",
         "placement_control.h",
         "turn_limits.h",
     ],

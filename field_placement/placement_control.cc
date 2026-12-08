@@ -1,6 +1,7 @@
 // The placement controller; see placement_control.h.
 #include "field_placement/placement_control.h"
 
+#include "field_placement/engage_offset.h"
 #include "field_placement/joint_model.h"
 #include "field_placement/rover_machine.h"
 #include "field_placement/turn_limits.h"
@@ -13,10 +14,8 @@
 namespace cell::field_placement {
 namespace {
 
-constexpr double kPi = 3.14159265358979323846;
-constexpr double kDeg = kPi / 180.0;
-// Task 181: the end face and the far point in the bay's frame (the masts'
-// midpoint): -L/2 and L/2 - 0.5 m for the centred 9-module bay.
+constexpr double kPi = 3.14159265358979323846, kDeg = kPi / 180.0;
+// Task 181: the end face and the far point in the bay's frame (the masts' midpoint): -L/2 and L/2 - 0.5 m, 9 modules.
 double EndY(const BayFigures& bay) { return -bay.SpanCentre(); }
 double FarY(const BayFigures& bay) { return bay.length / 2.0 + bay.CgOffset() - kSaddleBeforeEnd; }
 // The near overhang's static slope at its end, q L^3 / 6 EI (design, ours).
@@ -30,8 +29,7 @@ constexpr double kAdmitSpeed[kAxes] = {0, 0.3, 0.3, 0.3 / 5.3, 0.3 / 5.3, 0};
 constexpr double kStep = 0.0005;
 constexpr double kCreepSpeed = 0.02;
 constexpr double kCreepLength = 0.005;  // the slide stops this short (ours)
-constexpr double kCreepMax = 0.012;
-constexpr double kPhaseTimeout = 10.0;
+constexpr double kCreepMax = 0.012, kPhaseTimeout = 10.0;
 constexpr double kTouchForce = 150;      // N, the shoulder's touch (ours, run 117)
 constexpr double kTouchZone = 0.0015;    // m, the touch counts within this of the shoulder (ours)
 // Task 146: P7's admittance on the drive, N s/m (a time constant of about
@@ -39,9 +37,7 @@ constexpr double kTouchZone = 0.0015;    // m, the touch counts within this of t
 constexpr double kSeatAdmittance = 4.7e4;
 constexpr double kSeatAdmitSpeed = 0.005;
 
-struct Sample {
-  double q, v, a;
-};
+struct Sample { double q, v, a; };
 
 // Rest to rest in `duration`: accelerating for t1, at a constant speed, then
 // slowing for t2 (t1 + t2 = duration: the bang-bang; task 146 added the
@@ -321,17 +317,17 @@ std::array<double, kAxes> PlacementController::PoseToAxes(
 std::array<double, kAxes> PlacementController::AlignTarget(
     const CameraFrame& sense, const std::array<double, kAxes>& q, double standoff) const {
   const auto ang = AnglesOf(sense.neck_rot);
-  const Mat3 turn = Rz(ang[0]) * Rx(ang[1]) * Ry(ang[2]);
-  const Vec3 axis{sense.neck_rot[0][1], sense.neck_rot[1][1], sense.neck_rot[2][1]};
-  const Vec3 end{0, EndY(settings_.bay), 0};
-  const Vec3 end_target = end + sense.neck + standoff * axis;
+  const Mat3 turn = Rz(ang[0]) * Rx(ang[1] + pitch_offset_) * Ry(ang[2]);  // task 305: pitched up
+  const Vec3 axis{sense.neck_rot[0][1], sense.neck_rot[1][1], sense.neck_rot[2][1]}, up{turn[0][1], turn[1][1], turn[2][1]};
+  const Vec3 end{0, EndY(settings_.bay), 0};  // task 305: offset, the end's axis crosses the neck's mid-overlap
+  const Vec3 end_target = end + sense.neck + (pitch_offset_ > 0 ? (standoff + kNeckLength / 2) * up - kNeckLength / 2 * axis : standoff * axis);
   return PoseToAxes(turn, end_target - turn * end, q);
 }
 
 bool PlacementController::NeedsFine(const CameraFrame& sense) const {
   const auto ang = AnglesOf(sense.neck_rot);
-  return std::abs(sense.neck.x) > tol_fine_ || std::abs(sense.neck.z) > tol_fine_ ||
-         std::abs(ang[0]) > 0.2 * kDeg || std::abs(ang[1]) > 0.2 * kDeg ||
+  return std::abs(sense.neck.x) > tol_fine_ || std::abs(sense.neck.z + kNeckLength / 2 * std::sin(pitch_offset_)) > tol_fine_ ||
+         std::abs(ang[0]) > 0.2 * kDeg || std::abs(ang[1] + pitch_offset_) > 0.2 * kDeg ||
          std::abs(ang[2]) > 0.15 * kDeg;
 }
 
@@ -669,6 +665,9 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
           if (settings_.coarse_capture) sense = coarse_;
           Enter(2, t);
           coarse_to_ = AlignTarget(sense, hold_, settings_.standoff);
+          pitch_offset_ = EngagePitchOffset(hold_, coarse_to_, FarY(settings_.bay), EndY(settings_.bay), sense.saddle.x,
+                                            sense.saddle.z, settings_.engage_offset_max);  // task 305 (engage_offset.h)
+          if (pitch_offset_ > 0) coarse_to_ = AlignTarget(sense, hold_, settings_.standoff);
           // Two moves when the end arrives close to the neck's tip (the axis
           // first) or the far point low over its saddle (up first).
           const bool close = -sense.neck.y < settings_.standoff + 0.020;
@@ -794,7 +793,7 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
         // from 0.3 to 1.0 of the set point, and backwards above it.
         if (!ins_checked_ && ins_s_ >= ins_tip_ - 0.001 && !frames_.empty()) {
           ins_checked_ = true;
-          ins_clear_ = std::max(std::abs(frames_.back().neck.x), std::abs(frames_.back().neck.z)) <
+          ins_clear_ = std::max(std::abs(frames_.back().neck.x), std::abs(frames_.back().neck.z + kNeckLength / 2 * std::sin(pitch_offset_))) <
                        kClearOffset;
         }
         // Run 117: from the shoulder's first touch the force loop runs at

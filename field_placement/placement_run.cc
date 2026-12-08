@@ -11,6 +11,7 @@
 
 #include <mujoco/mujoco.h>
 
+#include "field_placement/engage_offset.h"
 #include "field_placement/entry_drive.h"
 #include "field_placement/entry_path.h"
 #include "field_placement/joint_model.h"
@@ -309,6 +310,7 @@ ControlSettings ControllerSettings(const Draw& draw, const RunSettings& settings
   cs.admittance_scale = settings.admittance_scale;
   cs.clearance = settings.model.clearance;
   cs.lead_in = settings.model.lead_in;
+  cs.engage_offset_max = settings.engage_offset ? EngageOffsetMax(cs.clearance, kNeckLength, settings.sensor.neck_sigma, settings.sensor.angle_sigma_deg * kDeg) : 0;
   cs.latch = settings.latch;
   cs.standoff = settings.standoff;
   cs.settle_window = settings.settle_window < 0 ? 0.5 / cs.shaper_modes.SlowestAcross() : settings.settle_window;
@@ -353,8 +355,7 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
   const mjModel* m = model.get();
   DataPtr data = MakeData(*m);
   mjData* d = data.get();
-  // Task 215: settled at the entry's start (stopped in the aisle, bay
-  // raised) when it is driven, else at the hand-over pose.
+  // Task 215: settled at the entry's start (stopped in the aisle, bay raised) when it is driven, else at the hand-over pose.
   EntryFigures entry_figures = DesignEntryFigures();
   entry_figures.lower_lead = settings.entry_lower_lead;
   // Task 296: the entry's ZV on 162's along mode scaled down by the site's shapers' slowest surge
@@ -420,6 +421,9 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
   {
     const Mat3 r = SiteRot(d, s_neck);
     out.neck_tilt_deg = std::atan2(r[2][1], std::hypot(r[0][1], r[1][1])) / kDeg;
+    const double run = settings.model.bay.length - (settings.model.row_support ? 0.0 : kSaddleBeforeEnd);
+    out.neck_rise_deg = out.neck_tilt_deg -  // task 305: the bay's own, less its supports' chord
+                        std::atan2(draw.pile_a_z - draw.prev_z + std::tan(settings.model.crest_deg * kDeg) * run, run) / kDeg;
   }
   std::mt19937 noise(0x5eed + static_cast<std::uint32_t>(std::abs(draw.rover_x) * 1e7));
   NormalDraw normal(0.0, 1.0);
