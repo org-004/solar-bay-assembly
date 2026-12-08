@@ -24,6 +24,7 @@
 #include <Eigen/Geometry>
 
 #include "arm/arm.h"
+#include "layout/layout_line.h"
 #include "arm/arm_follower.h"
 #include "bay/bay_hardware.h"
 #include "layout/layout_check.h"
@@ -39,6 +40,7 @@ namespace cell::layout {
 namespace {
 
 constexpr double kRadToDeg = 180.0 / std::numbers::pi;
+constexpr double kTouchM = 1e-6;  // A pair near by design closer than this is into each other.
 
 std::string Fmt(const char* format, ...) {
   char buffer[1024];
@@ -263,6 +265,9 @@ struct PhysicsRun::Impl {
       double best = kSceneFar;
       for (const Closest& c : all) {
         if (c.arm != name && c.other_arm != name) continue;
+        // A pair near by design touching within kTouchM is touching, not into each
+        // other: a released rail settling on its tube meets the open jaws by < 0.5 um (291, 303).
+        if (c.by_design && c.distance > -kTouchM) continue;
         const double d = c.zone ? c.distance + relief : c.distance;
         if (d < best) {
           best = d;
@@ -583,6 +588,14 @@ std::unique_ptr<PhysicsRun> PhysicsRun::Create(const Layout& layout, const Plan&
     if (g.step == set->number) set_work_t = g.t0;
   }
   if (r.rail_mode && !rail_take) r.grip_t = r.start;  // Held from the step's start.
+  // Line rails_held (run 303): the gripper keeps the rail through the wait
+  // after the set's work, until its bolt's work ends; it lets go at the retreat.
+  const std::vector<Segment>& segs = plan.arms[r.arm].segments;
+  for (size_t k = 0; RailsHeld(layout) && r.rail_mode && k + 1 < segs.size(); ++k) {
+    if (segs[k].kind == "work" && segs[k].step == set->number && segs[k + 1].kind == "wait") {
+      r.release_t = segs[k + 1].t1;
+    }
+  }
   if (!(r.grip_t >= r.start && r.release_t > r.grip_t && r.release_t < r.end) ||
       (!r.rail_mode && !(r.grip_t > r.start))) {
     return fail("the take's and the set's work segments are not where they should be");
