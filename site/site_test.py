@@ -1,0 +1,148 @@
+"""//site:site_test: the site model on the current tree and on small sites made from it.
+
+  - the same inputs give the same record, byte for byte;
+  - every module of the site is placed, each bay once and in its row's order;
+  - the record's rovers keep apart and keep off the rows (site_check.py), on a small site and
+    on crowded cases (a big fleet, fast, the cell never moved);
+  - the model reads the cell, the placing and the rover from the tree: changing them there
+    changes its figure (it holds no copy);
+  - the 200 m rule keeps every laden drive of the reference site within 200 m;
+  - the traffic rules catch two rovers meeting head on in an aisle;
+  - the picture is drawn from a record and says it is a simulation.
+
+Run by Bazel in the runfiles tree (the inputs at the current commit), or by hand from the
+repository's root: python3 site/site_test.py.
+"""
+
+import copy
+import io
+import json
+import os
+import shutil
+import sys
+import tempfile
+
+ROOT = os.getcwd()
+sys.path.insert(0, os.path.join(ROOT, "site"))
+
+import site_check  # noqa: E402
+import site_geometry  # noqa: E402
+import site_inputs  # noqa: E402
+import site_model  # noqa: E402
+import site_picture  # noqa: E402
+import site_traffic  # noqa: E402
+
+failures = []
+
+
+def check(ok, what):
+    if not ok:
+        failures.append(what)
+        print("FAIL: " + what)
+
+
+def small(inp, cols=2, bands=3, rows=6, bays=(9, 8, 9, 8)):
+    i2 = copy.deepcopy(inp)
+    lay = i2["site"]["layout"]
+    lay["blocks_east_west"]["value"] = cols
+    lay["blocks_north_south"]["value"] = bands
+    lay["rows_per_block"]["value"] = rows
+    lay["row_bays"]["value"] = list(bays)
+    return i2
+
+
+def record(inp, rows_per_zone, **kw):
+    p = site_model.params(inp, **kw)
+    f = io.StringIO()
+    res = site_model.run(inp, p, rows_per_zone, write=site_model.Writer(f), rule="test")
+    return res, f.getvalue()
+
+
+def copy_tree(dst):
+    for rel in site_inputs.read(ROOT)["files"]:
+        os.makedirs(os.path.join(dst, os.path.dirname(rel)), exist_ok=True)
+        shutil.copyfile(os.path.join(ROOT, rel), os.path.join(dst, rel))
+
+
+def main():
+    inp = site_inputs.read(ROOT)
+    check(inp["version"] is not None and set(inp["cell"]) == {8, 9}, "the chosen version and both bay types")
+
+    # Same inputs, same record; all modules placed; the record keeps its own rules.
+    s = small(inp)
+    site = site_geometry.Site(s["site"], s["rover"]["bay_length"])
+    a, rec_a = record(s, 6)
+    b, rec_b = record(s, 6)
+    check(rec_a == rec_b, "the same inputs give the same record")
+    check(a["modules"] == a["site_modules"] == site.modules(), "modules placed %d of the site's %d" % (
+        a["modules"], a["site_modules"]))
+    bays = [json.loads(x) for x in rec_a.splitlines() if '"type":"bay"' in x]
+    check(len(bays) == len(site.rows()) * len(site.row_bays), "a bay line for every bay of the site")
+    check(len({(tuple(x["row"]), x["k"]) for x in bays}) == len(bays), "each bay set once")
+    found = site_check.check(rec_a.splitlines())
+    check(not found, "site_check on the small site: %s" % found[:3])
+    check(a["moves"] == len(site_model.zones(site, 6)) - 1, "the cell moves between its stations")
+
+    # Crowded: twenty rovers at 3 m/s with the cell never moved, and five at 1 m/s.
+    for kw, n in (({"fleet": 20, "speed": 3.0}, None), ({"fleet": 5, "speed": 1.0, "uptime": 1.0}, 12)):
+        r, rec = record(s, n, **kw)
+        found = site_check.check(rec.splitlines())
+        check(not found and r["modules"] == r["site_modules"], "site_check %s: %s" % (kw, found[:3]))
+
+    # The 200 m rule on the reference site.
+    ref = site_geometry.Site(inp["site"], inp["rover"]["bay_length"])
+    n200 = site_model.max200_rows(ref)
+    longest, _ = site_model.drives(ref, site_model.zones(ref, n200))
+    check(longest <= 200.0, "the 200 m rule's longest drive %.1f m" % longest)
+
+    # Read, not copied: the figure moves with the tree's cell, placing and rover.
+    with tempfile.TemporaryDirectory() as d:
+        copy_tree(d)
+        base = site_model.run(small(site_inputs.read(d)), site_model.params(small(site_inputs.read(d))), 6)
+        check(abs(base["modules_per_day"] - a["modules_per_day"]) < 1e-6, "a copied tree gives the same figure")
+        v = site_inputs.chosen_version(d)
+        path = os.path.join(d, v["scores"])
+        card = json.load(open(path))
+        for m in card["measures"]:
+            if m["name"] == "cycle_s":
+                m["value"] *= 0.5
+        json.dump(card, open(path, "w"))
+        env_path = os.path.join(d, site_inputs.ENVELOPE)
+        env = json.load(open(env_path))
+        for fld in env["fields"]:
+            if fld["name"] == "speed_travel":
+                fld["value"] = 2.0
+        json.dump(env, open(env_path, "w"))
+        i3 = site_inputs.read(d)
+        check(i3["cell"][9]["cycle_s"] == inp["cell"][9]["cycle_s"] * 0.5 and i3["rover"]["speed_travel"] == 2.0,
+              "the tree's cell and rover are what the model reads")
+        moved = site_model.run(small(i3), site_model.params(small(i3)), 6)
+        check(moved["modules_per_day"] > base["modules_per_day"] * 1.05,
+              "a faster cell and rover at the tree raise the figure: %.0f -> %.0f" % (
+                  base["modules_per_day"], moved["modules_per_day"]))
+        os.remove(os.path.join(d, site_inputs.SWEEP))
+        try:
+            site_inputs.read(d)
+            check(False, "a tree without the placing record is refused")
+        except site_inputs.InputError:
+            pass
+
+    # Head on in an aisle: a conflict, cleared by waiting until the other has left.
+    t = site_traffic.Traffic(1.0)
+    w = ("A", 0, 0, 1)
+    t.commit([site_traffic.Usage(w, 20.0, 80.0, 0.0, 60.0, 5.3, 1)])
+    head_on = [site_traffic.Usage(w, 80.0, 20.0, 10.0, 70.0, 2.6, 2)]
+    check(t.needed(head_on) > 0, "two rovers head on in an aisle conflict")
+    behind = [site_traffic.Usage(w, 20.0, 80.0, 30.0, 90.0, 2.6, 2)]
+    check(t.needed(behind) == 0, "a rover following 30 m behind does not")
+
+    # The picture.
+    svg = site_picture.svg(rec_a.splitlines())
+    check(svg.startswith("<svg") and "Simulation, not a photograph" in svg, "the picture")
+
+    print("site_test: %s" % ("ok" if not failures else "%d failures" % len(failures)))
+    return 1 if failures else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

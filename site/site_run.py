@@ -1,0 +1,216 @@
+#!/usr/bin/env python3
+"""site_run.py: modules placed a day by one working system on the reference site.
+
+    python3 site/site_run.py [--tree TREE] [--record PATH] [--picture PATH]
+                             [--fleet N] [--speed V] [--uptime U] [--rule best|never|max200|ROWS]
+    python3 site/site_run.py --sweep [--tree TREE]
+    python3 site/site_run.py --figure [--tree TREE]
+
+Reads the cell, the placing and the rover from TREE (default: this checkout) and the
+reference site (site/reference_site.json), builds the whole site (site_model.py) and prints
+the figures of Program 5 (site/README.md, "The figures"). --record writes the run's record
+(JSON lines; PATH ending .gz is gzipped), --picture an SVG of the site half built drawn from
+that record. --sweep prints the same figures over fleets, field speeds, move rules and uptimes.
+--figure prints the reference case's modules a day and its case as one JSON line (the KPI).
+"""
+
+import argparse
+import gzip
+import json
+import math
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+
+import site_inputs  # noqa: E402
+import site_model  # noqa: E402
+
+RULES = ("best", "never", "max200")
+
+
+def rows_for(rule, inp, p):
+    """(rows_per_zone, all the candidates' results) of a move rule."""
+    from site_geometry import Site
+    site = Site(inp["site"], inp["rover"]["bay_length"])
+    if rule == "never":
+        return None, []
+    if rule == "max200":
+        return site_model.max200_rows(site), []
+    if rule == "best":
+        tried = []
+        for n in (None,) + site_model.RULE_ROWS:
+            res = site_model.run(inp, p, n, rule="best")
+            tried.append((res["working_s"], n is None, n or 0, n, res))
+        tried.sort(key=lambda x: x[:3])
+        return tried[0][3], tried
+    return int(rule), []
+
+
+def run_case(inp, fleet=None, speed=None, uptime=None, rule="best", record=None, overrides=None):
+    p = site_model.params(inp, fleet, speed, uptime, overrides)
+    n, tried = rows_for(rule, inp, p)
+    if tried and not record:
+        res = tried[0][4]
+    elif record:
+        opener = gzip.open if record.endswith(".gz") else open
+        with opener(record, "wt", encoding="utf-8") as f:
+            res = site_model.run(inp, p, n, write=site_model.Writer(f), rule=rule)
+    else:
+        res = site_model.run(inp, p, n, rule=rule)
+    res["tried"] = [(t[3], t[0]) for t in tried]
+    return res
+
+
+def zone_name(n):
+    return "never moved" if n is None else "a station each %d rows" % n
+
+
+OUTSIDE = ("fleet", "moves", "deliveries")
+NAMES = {"fleet": "the fleet", "moves": "the cell's moves", "faults": "the cell's faults (uptime)",
+         "deliveries": "deliveries"}
+
+
+def limit(r):
+    """What limits the day: the cell (its cycle and its own faults) when what it waits for from
+    outside it (the fleet, its moves, deliveries) costs under 2 % of the working time together;
+    else the largest of those."""
+    outside = sum(r["wait_share"][c] for c in OUTSIDE)
+    if outside < 0.02:
+        return "the cell"
+    return NAMES[max(OUTSIDE, key=lambda c: (r["wait_share"][c], c))]
+
+
+def limit_line(r):
+    shares = r["wait_share"]
+    parts = sorted(shares, key=lambda c: (-shares[c], c))
+    return "%s -- the cell builds %.1f %% of the working time; it waits for %s" % (
+        limit(r), 100 * (1.0 - r["cell_idle"]), ", ".join(
+            "%s %.1f %% (%.0f modules a day)" % (NAMES[c], 100 * shares[c], r["lost_per_day"][c]) for c in parts))
+
+
+def figures(inp, r):
+    rating = site_inputs.value(inp["site"]["module"], "rating_w")
+    ops = inp["site"]["operations"]
+    out = []
+    w = out.append
+    w("site: %s; %d modules of %.0f W in %d bays, %.1f MWdc" % (
+        inp["site"]["site"]["name"], r["site_modules"], rating, r["bays"], r["site_mw"]))
+    w("inputs at %s: cell %s (cycle %.2f / %.2f s a bay of 9 / 8, in the cell %.2f / %.2f s); placing %.3f / %.3f s "
+      "with the entry; rover %.2f m/s, %.2f m/s^2" % (
+          os.path.basename(inp["tree"]) or inp["tree"], inp["version"], inp["cell"][9]["cycle_s"],
+          inp["cell"][8]["cycle_s"], inp["cell"][9]["one_bay_s"], inp["cell"][8]["one_bay_s"],
+          inp["placing"][9]["placed_s"], inp["placing"][8]["placed_s"], inp["rover"]["speed_travel"],
+          inp["rover"]["accel_travel"]))
+    w("case: fleet %d, field speed %.1f m/s, uptime %.2f, %.0f h a day, cell %s (rule %s), %d moves of %.0f h" % (
+        r["fleet"], r["speed"], r["uptime"], r["hours_a_day"], zone_name(r["rows_per_zone"]), r["rule"],
+        r["moves"], site_inputs.value(ops, "move_hours")))
+    w("")
+    w("modules placed a day (over the whole build): %.0f" % r["modules_per_day"])
+    w("MW a day: %.3f MWdc" % r["mw_per_day"])
+    w("days to build: the site %.1f, 100 MW %.1f, 1 GW %.1f; working systems for 1 GW in 90 days: %d" % (
+        r["days"], r["days_100mw"], r["days_1gw"], r["systems_1gw_90d"]))
+    w("the cell alone (never waiting, same hours): %.0f a day" % r["cell_alone_per_day"])
+    w("limit: %s" % limit_line(r))
+    w("idle: the cell %.1f %%, the rovers %.1f %% (waiting at the cell for a bay)" % (
+        100 * r["cell_idle"], 100 * r["rover_idle"]))
+    w("rovers' time: in the cell %.1f %%, driving %.1f %%, placing and leaving %.1f %%, waiting for traffic %.2f %%, "
+      "for the bay ahead %.2f %%, faults %.1f %%" % tuple(100 * x for x in (
+          r["rover_busy"]["in cell"], r["rover_busy"]["driving"], r["rover_busy"]["placing"],
+          r["rover_waits"]["traffic"], r["rover_waits"]["row order"], r["rover_waits"]["faults"])))
+    w("longest laden drive %.0f m" % r["longest_drive_m"])
+    w("to the cell a day: %.1f pallets of %d modules, %.0f tubes, %.0f rails (%.1f shuttle loads of %d bays)" % (
+        r["pallets_per_day"], site_inputs.value(inp["site"]["module"], "per_pallet"), r["tubes_per_day"],
+        r["rails_per_day"], r["kits"] / r["days"], site_inputs.value(ops, "kit_bays")))
+    shares = (("shuttle driver", r["shuttle_share"]), ("laydown telehandler", r["loader_share"]),
+              ("yard hand at the cell", r["yard_share"]))
+    w("people a shift feeding the cell (ours): %d -- %s" % (
+        sum(max(1, math.ceil(s - 1e-9)) for _, s in shares),
+        ", ".join("%s busy %.0f %%" % (n, 100 * s) for n, s in shares)))
+    w("left to people (library field.md): row-end bays %.1f %% of the modules (each row's first bay joins no "
+      "placed neck; published end spans 6.90-8.06 m are not enterable), dipped ground up to 0.4-1.0 %% more "
+      "(run 312's fleet bound); the figure counts them as placed" % (100 * r["row_end_share"]))
+    if r.get("tried"):
+        w("move rules tried (working days): " + ", ".join(
+            "%s %.1f" % (zone_name(n), s / (r["hours_a_day"] * 3600)) for n, s in r["tried"]))
+    return "\n".join(out)
+
+
+def sweep(inp, out=sys.stdout):
+    ref = site_model.params(inp)
+    u_work = ref["uptime"]
+    v_env = inp["rover"]["speed_travel"]
+    head = "rule    uptime fleet speed  mod/day  MW/day  days  1GW-days sys90 cell-idle rover-idle fleet%% moves%% faults%% deliv%% longest-m limit"
+    print(head.replace("%%", "%"), file=out)
+    cell_limit = {}
+    for rule in RULES:
+        for uptime in (u_work, 1.0):
+            for fleet in (5, 10, 15, 20):
+                for speed in (1.0, 2.0, 3.0):
+                    if rule != "best" and uptime == 1.0 and not (fleet == 10 and speed == v_env):
+                        continue
+                    r = run_case(inp, fleet, speed, uptime, rule)
+                    lim = limit(r)
+                    print("%-7s %5.2f %5d %5.1f %8.0f %7.3f %6.1f %8.1f %5d %8.1f %9.1f %6.1f %6.1f %7.1f %6.1f %9.0f %s" % (
+                        rule, uptime, fleet, speed, r["modules_per_day"], r["mw_per_day"], r["days"],
+                        r["days_1gw"], r["systems_1gw_90d"], 100 * r["cell_idle"], 100 * r["rover_idle"],
+                        100 * r["wait_share"]["fleet"], 100 * r["wait_share"]["moves"],
+                        100 * r["wait_share"]["faults"], 100 * r["wait_share"]["deliveries"],
+                        r["longest_drive_m"], lim), file=out)
+                    out.flush()
+                    if lim == "the cell":
+                        key = (rule, uptime, speed)
+                        cell_limit[key] = min(cell_limit.get(key, 99), fleet)
+    print("", file=out)
+    print("the cell becomes the limit (the fleet, moves and deliveries cost it under 2 % of the time) from:", file=out)
+    for (rule, uptime, speed), fleet in sorted(cell_limit.items()):
+        print("  rule %s, uptime %.2f, %.1f m/s: fleet %d" % (rule, uptime, speed, fleet), file=out)
+
+
+def main(argv):
+    ap = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
+    ap.add_argument("--tree", default=os.path.dirname(HERE))
+    ap.add_argument("--record")
+    ap.add_argument("--picture")
+    ap.add_argument("--fleet", type=int)
+    ap.add_argument("--speed", type=float)
+    ap.add_argument("--uptime", type=float)
+    ap.add_argument("--rule", default="best")
+    ap.add_argument("--sweep", action="store_true")
+    ap.add_argument("--figure", action="store_true")
+    a = ap.parse_args(argv)
+    try:
+        inp = site_inputs.read(a.tree)
+    except site_inputs.InputError as e:
+        print("site_run.py: %s" % e, file=sys.stderr)
+        return 1
+    if a.sweep:
+        sweep(inp)
+        return 0
+    r = run_case(inp, a.fleet, a.speed, a.uptime, a.rule, a.record)
+    if r["modules"] != r["site_modules"]:
+        print("site_run.py: placed %d modules of the site's %d" % (r["modules"], r["site_modules"]), file=sys.stderr)
+        return 1
+    if a.figure:
+        print(json.dumps({"modules_per_day": round(r["modules_per_day"], 1), "fleet": r["fleet"],
+                          "speed": r["speed"], "uptime": r["uptime"], "hours_a_day": r["hours_a_day"],
+                          "rows_per_zone": r["rows_per_zone"], "version": inp["version"],
+                          "site_mw": round(r["site_mw"], 1)}, sort_keys=True))
+        return 0
+    print(figures(inp, r))
+    if a.record:
+        print("record: %s" % a.record)
+        if a.picture:
+            import site_picture
+            opener = gzip.open if a.record.endswith(".gz") else open
+            with opener(a.record, "rt", encoding="utf-8") as f:
+                text = site_picture.svg(f)
+            with open(a.picture, "w", encoding="utf-8") as f:
+                f.write(text)
+            print("picture: %s" % a.picture)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

@@ -1,0 +1,55 @@
+#!/usr/bin/env python3
+r"""site.py: the site program's KPI at a commit (kpi/README.md).
+
+    python3 kpi/site.py [--kpi modules_per_day] TREE
+
+modules_per_day (P0): modules placed a day by one working system (the cell and a fleet of
+10 rovers) building the whole reference site, averaged over the build, in the reference case:
+the fleet of 10, the rover envelope's field speed, the working uptime and the hours a day of
+TREE's site/reference_site.json, the cell moved by the best rule. Simulated at TREE by TREE's
+own site model (`python3 site/site_run.py --figure --tree TREE`, standard library, about 30 s),
+which reads the chosen rover-cell version's scores, the field-placement sweep record and the
+rover envelope at TREE. Prints one line {"kpi", "series": "reference", "value", "note"}.
+Nothing is printed when TREE has no site model (before task 333). Exit 0 also then; 1 when
+the model fails.
+"""
+
+import argparse
+import json
+import os
+import subprocess
+import sys
+
+KPIS = ("modules_per_day",)
+MODEL = os.path.join("site", "site_run.py")
+
+
+def lines(tree):
+    model = os.path.join(tree, MODEL)
+    if not os.path.isfile(model):
+        return []
+    out = subprocess.run([sys.executable, "-B", model, "--figure", "--tree", tree],
+                         stdout=subprocess.PIPE, check=True, text=True).stdout
+    got = json.loads(out.strip().splitlines()[-1])
+    note = "%s, fleet %d, %.1f m/s, uptime %.2f, %g h a day, %.1f MW" % (
+        got["version"], got["fleet"], got["speed"], got["uptime"], got["hours_a_day"], got["site_mw"])
+    return [("modules_per_day", "reference", got["modules_per_day"], note)]
+
+
+def main(argv):
+    ap = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
+    ap.add_argument("--kpi", choices=KPIS, default=None, help="print this KPI's lines alone")
+    ap.add_argument("tree")
+    a = ap.parse_args(argv)
+    try:
+        got = lines(os.path.abspath(a.tree))
+    except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as e:
+        print("site.py: %s" % e, file=sys.stderr)
+        return 1
+    for kpi, series, val, note in got:
+        print(json.dumps({"kpi": kpi, "series": series, "value": val, "note": note[:119]}))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

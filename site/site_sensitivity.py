@@ -1,0 +1,114 @@
+#!/usr/bin/env python3
+"""site_sensitivity.py: what modules a day does when each assumption of ours is halved or
+doubled, and when each input from another program moves (site/README.md, "Assumptions").
+
+    python3 site/site_sensitivity.py [--tree TREE] [--levers]
+
+Every case is the reference (fleet, field speed and working uptime of site/reference_site.json
+and the envelope) with the best move rule chosen again for it. A halved or doubled value that
+cannot be (an uptime over 1, more than 24 hours a day) is held at its bound, and the line says so.
+--levers: the inputs of the other programs instead (the cell's cycle, the placing, the rover).
+"""
+
+import argparse
+import copy
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+
+import site_inputs  # noqa: E402
+import site_run  # noqa: E402
+
+OPS = ("hours_a_day", "uptime", "move_hours", "rover_stops_a_trip", "corner_lateral_accel", "gap_m",
+       "kit_bays", "yard_kits", "shuttle_speed", "shuttle_load_s", "shuttle_unload_s", "yard_s_a_bay")
+LAYOUT = ("corridor_width_m", "road_width_m", "row_bays", "blocks_east_west")
+BOUNDS = {"uptime": (0.0, 1.0), "hours_a_day": (0.0, 24.0), "kit_bays": (1, 1e9), "yard_kits": (1, 1e9),
+          "blocks_east_west": (1, 44)}
+
+
+def scaled(name, v, f):
+    if name == "row_bays":
+        n = max(2, int(round(len(v) * f)))
+        return [v[i % 2] for i in range(n)], ""
+    x = v * f
+    if name in ("kit_bays", "yard_kits", "blocks_east_west"):
+        x = max(1, int(round(x)))
+    lo, hi = BOUNDS.get(name, (None, None))
+    note = ""
+    if hi is not None and x > hi:
+        x, note = hi, " (held at %g)" % hi
+    return x, note
+
+
+def case(inp, layout=None, ops=None):
+    i2 = copy.deepcopy(inp)
+    for k, v in (layout or {}).items():
+        i2["site"]["layout"][k]["value"] = v
+        if k == "blocks_east_west":   # keep the site's 44 blocks
+            i2["site"]["layout"]["blocks_north_south"]["value"] = -(-44 // v)
+    return site_run.run_case(i2, overrides=ops)
+
+
+def assumptions(inp, out=sys.stdout):
+    ref = case(inp)["modules_per_day"]
+    rows = []
+    for name in OPS + LAYOUT:
+        where = inp["site"]["operations"] if name in OPS else inp["site"]["layout"]
+        v = where[name]["value"]
+        got = []
+        for f in (0.5, 2.0):
+            x, note = scaled(name, v, f)
+            r = case(inp, ops={name: x}) if name in OPS else case(inp, layout={name: x})
+            got.append((x, note, r["modules_per_day"]))
+        worst = max(abs(g[2] - ref) for g in got) / ref
+        rows.append((worst, name, where[name].get("basis", ""), v, got))
+    rows.sort(key=lambda r: (-r[0], r[1]))
+    print("reference: %.0f modules a day" % ref, file=out)
+    print("%-22s %-8s %-28s %-34s %-34s" % ("assumption", "basis", "value", "halved", "doubled"), file=out)
+    for worst, name, basis, v, got in rows:
+        cells = ["%s%s: %.0f (%+.1f %%)" % (_fmt(x), note, m, 100 * (m - ref) / ref) for x, note, m in got]
+        print("%-22s %-8s %-28s %-34s %-34s" % (name, basis, _fmt(v), cells[0], cells[1]), file=out)
+        out.flush()
+
+
+def _fmt(v):
+    if isinstance(v, list):
+        return "%d bays a row" % len(v)
+    return "%g" % v
+
+
+def levers(inp, out=sys.stdout):
+    """The inputs of the other programs, moved one at a time. (The cell's failures a bay set only
+    how often it stops; how long it is down is the uptime, ours.)"""
+    ref = case(inp)["modules_per_day"]
+    print("reference: %.0f modules a day" % ref, file=out)
+    tries = [
+        ("rover-cell: cycle a bay -10 %", lambda i: [c.update(cycle_s=c["cycle_s"] * 0.9) for c in i["cell"].values()]),
+        ("rover-cell: cycle a bay -20 %", lambda i: [c.update(cycle_s=c["cycle_s"] * 0.8) for c in i["cell"].values()]),
+        ("rover-cell: a rover's time in the cell -20 %", lambda i: [c.update(one_bay_s=c["one_bay_s"] * 0.8) for c in i["cell"].values()]),
+        ("field-placement: placing halved", lambda i: [c.update(placed_s=c["placed_s"] * 0.5, entry_s=c["entry_s"] * 0.5) for c in i["placing"].values()]),
+        ("rover: field speed 2.0 m/s", lambda i: i["rover"].update(speed_travel=2.0)),
+        ("rover: field speed 2.0 m/s, 2.0 m/s^2", lambda i: i["rover"].update(speed_travel=2.0, accel_travel=2.0)),
+    ]
+    for name, f in tries:
+        i2 = copy.deepcopy(inp)
+        f(i2)
+        m = site_run.run_case(i2)["modules_per_day"]
+        print("%-46s %6.0f (%+.1f %%)" % (name, m, 100 * (m - ref) / ref), file=out)
+        out.flush()
+
+
+def main(argv):
+    ap = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
+    ap.add_argument("--tree", default=os.path.dirname(HERE))
+    ap.add_argument("--levers", action="store_true")
+    a = ap.parse_args(argv)
+    inp = site_inputs.read(a.tree)
+    (levers if a.levers else assumptions)(inp)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
