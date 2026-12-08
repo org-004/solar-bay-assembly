@@ -357,6 +357,15 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
   // raised) when it is driven, else at the hand-over pose.
   EntryFigures entry_figures = DesignEntryFigures();
   entry_figures.lower_lead = settings.entry_lower_lead;
+  // Task 296: the entry's ZV on 162's along mode scaled by the site's shapers' slowest surge over
+  // the 300 kN/m table's (1 there): 3.05 Hz at 150 kN/m left a surge at the stop that took the
+  // tube to 42.9 mm of the neck (9 modules, -15 %, 5 %, draw 47; 58.6 mm so). The first bay: 3.05.
+  if (settings.site.known) {
+    const int of = settings.shapers_of;
+    const BayFigures& t = of == 8 ? EightModuleBay() : of == 9 ? NineModuleBay() : settings.model.bay;
+    entry_figures.along_hz *= ControllerSettings(draw, settings).shaper_modes.SlowestAlong() /
+                              ShaperModesFor(kTableTyres[1], t).along_hz;
+  }
   const EntryPlan entry_plan(entry_figures, draw.heading);
   if (settings.drive_entry) {
     const std::vector<double> start = SetEntryStart(m, d, entry_plan);
