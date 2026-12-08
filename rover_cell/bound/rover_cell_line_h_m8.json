@@ -1,0 +1,420 @@
+{
+  "name": "rover_cell_line_h_m8",
+  "form": "line",
+  "about": "The line's lower bound (rover_cell/bound/line_bound.h, bound.md 'A line of fixed stations', run 291), written by line_terms.py from rover_cell_line_h_m8 and its plan.",
+  "reference_cycle_s": {
+    "value": 136.850795,
+    "basis": "plan: the last bay_out's end / 3 bays (cycle_s)"
+  },
+  "bay": {
+    "bays": {
+      "value": 3,
+      "basis": "plan: bays"
+    },
+    "modules": {
+      "value": 8,
+      "basis": "layout: staging, the modules of every stop"
+    }
+  },
+  "time_model": {
+    "settle_s": {
+      "value": 0.3,
+      "basis": "plan.figures.settle_s"
+    },
+    "leg_speed": {
+      "value": 1,
+      "basis": "plan.figures.leg_speed"
+    },
+    "leg_accel": {
+      "value": 6,
+      "basis": "plan.figures.leg_accel"
+    },
+    "retreat_speed": {
+      "value": 2,
+      "basis": "plan.figures.retreat_speed"
+    },
+    "retreat_accel": {
+      "value": 10,
+      "basis": "plan.figures.retreat_accel"
+    }
+  },
+  "exchange": {
+    "tube_in_s": {
+      "value": 3.416667,
+      "basis": "plan: bay 0's tube_in event"
+    },
+    "align_s": {
+      "value": 5.0,
+      "basis": "plan: bay 0's clamp event (the rover's align at the first stop)"
+    },
+    "index_s": {
+      "value": 3.626158,
+      "basis": "plan: the least of the 15 transfer events (the rover's drive over line.pitch_m x pitches_a_stop plus index_settle_s)"
+    },
+    "bay_out_s": {
+      "value": 3.416666,
+      "basis": "plan: bay 0's bay_out event"
+    }
+  },
+  "kinds": {
+    "rail_take": {
+      "process_s": {
+        "value": 2.0,
+        "basis": "layout: work[kind=rail_take].process_s 2.000  (the plan's least work segment of a take rail: 2.000)"
+      },
+      "approach_m": {
+        "value": 0.15,
+        "basis": "layout: approaches[kind=rail_take].approach_m"
+      },
+      "retreat_m": {
+        "value": 0.25,
+        "basis": "layout: approaches[kind=rail_take].retreat_m"
+      }
+    },
+    "rail_set": {
+      "process_s": {
+        "value": 3.3,
+        "basis": "layout: work[kind=rail_set].process_s 3.000 + line.hold_down_s 0.300 (the plan's least work segment of a set rail: 3.300)"
+      },
+      "approach_m": {
+        "value": 0.2,
+        "basis": "layout: approaches[kind=rail_set].approach_m"
+      },
+      "retreat_m": {
+        "value": 0.15,
+        "basis": "layout: approaches[kind=rail_set].retreat_m"
+      }
+    },
+    "strap_bolt": {
+      "process_s": {
+        "value": 6.3,
+        "basis": "layout: work[kind=strap_bolt].process_s 6.000 + line.hold_down_s 0.300 (the plan's least work segment of a bolt rail: 6.300)"
+      },
+      "approach_m": {
+        "value": 0.12,
+        "basis": "layout: approaches[kind=strap_bolt].approach_m"
+      },
+      "retreat_m": {
+        "value": 0.12,
+        "basis": "layout: approaches[kind=strap_bolt].retreat_m"
+      }
+    },
+    "module_take": {
+      "process_s": {
+        "value": 2.0,
+        "basis": "layout: work[kind=module_take].process_s 2.000  (the plan's least work segment of a take module: 2.000)"
+      },
+      "approach_m": {
+        "value": 0.15,
+        "basis": "layout: approaches[kind=module_take].approach_m"
+      },
+      "retreat_m": {
+        "value": 0.4,
+        "basis": "layout: approaches[kind=module_take].retreat_m"
+      }
+    },
+    "module_set": {
+      "process_s": {
+        "value": 6.265,
+        "basis": "layout: work[kind=module_set].process_s 3.000 + ceil(rivets_a_module / rivet_heads) x rivet_set_s + heads_clear_s = 3.265 (the plan's least work segment of a set module: 6.265)"
+      },
+      "approach_m": {
+        "value": 0.15,
+        "basis": "layout: approaches[kind=module_set].approach_m"
+      },
+      "retreat_m": {
+        "value": 0.15,
+        "basis": "layout: approaches[kind=module_set].retreat_m"
+      }
+    }
+  },
+  "arms": [
+    {
+      "name": "rail_arm_0",
+      "sets": "rail_set",
+      "parts": {
+        "value": [
+          0,
+          2,
+          4,
+          6,
+          8
+        ],
+        "basis": "layout: work[arm=rail_arm_0, kind=rail_set].points"
+      },
+      "leg_time_optimal": {
+        "value": 0.86,
+        "basis": "layout: arms[rail_arm_0].leg_time_optimal (legs floored bang-bang when > 0)"
+      },
+      "takes": "rail_take",
+      "motion": {
+        "tool_speed_m_s": {
+          "value": 21.1862,
+          "basis": "layout_terms.py's rule: rail_arm_0 (kr20_r1810_2), the sum of datasheet joint speed x lever, levers [2.0986, 1.9386, 1.1586, 0.273, 0.273, 0.0] m, speeds [200.0, 175.0, 190.0, 430.0, 430.0, 630.0] deg/s"
+        },
+        "to_full_speed_s": {
+          "value": 0.3,
+          "basis": "plan.figures.to_full_speed_s"
+        },
+        "stock_bay_m": {
+          "value": 2.1829,
+          "basis": "line_terms.py: least distance from the rail magazine's pick point to the arm's rail_set points at every stop, less 0.300 m of legs"
+        }
+      }
+    },
+    {
+      "name": "rail_arm_1",
+      "sets": "rail_set",
+      "parts": {
+        "value": [
+          1,
+          3,
+          5,
+          7
+        ],
+        "basis": "layout: work[arm=rail_arm_1, kind=rail_set].points"
+      },
+      "leg_time_optimal": {
+        "value": 0.86,
+        "basis": "layout: arms[rail_arm_1].leg_time_optimal (legs floored bang-bang when > 0)"
+      },
+      "takes": "rail_take",
+      "motion": {
+        "tool_speed_m_s": {
+          "value": 21.1862,
+          "basis": "layout_terms.py's rule: rail_arm_1 (kr20_r1810_2), the sum of datasheet joint speed x lever, levers [2.0986, 1.9386, 1.1586, 0.273, 0.273, 0.0] m, speeds [200.0, 175.0, 190.0, 430.0, 430.0, 630.0] deg/s"
+        },
+        "to_full_speed_s": {
+          "value": 0.3,
+          "basis": "plan.figures.to_full_speed_s"
+        },
+        "stock_bay_m": {
+          "value": 2.1829,
+          "basis": "line_terms.py: least distance from the rail magazine's pick point to the arm's rail_set points at every stop, less 0.300 m of legs"
+        }
+      }
+    },
+    {
+      "name": "nut_arm_0",
+      "sets": "strap_bolt",
+      "parts": {
+        "value": [
+          0,
+          2,
+          4,
+          6,
+          8
+        ],
+        "basis": "layout: work[arm=nut_arm_0, kind=strap_bolt].points"
+      },
+      "leg_time_optimal": {
+        "value": 0.89,
+        "basis": "layout: arms[nut_arm_0].leg_time_optimal (legs floored bang-bang when > 0)"
+      },
+      "motion": {
+        "tool_speed_m_s": {
+          "value": 23.6048,
+          "basis": "layout_terms.py's rule: nut_arm_0 (kr10_r1100_2), the sum of datasheet joint speed x lever, levers [1.5508, 1.4567, 0.8786, 0.4086, 0.34, 0.0] m, speeds [300.0, 225.0, 330.0, 360.0, 360.0, 433.0] deg/s"
+        },
+        "to_full_speed_s": {
+          "value": 0.3,
+          "basis": "plan.figures.to_full_speed_s"
+        },
+        "stock_bay_m": {
+          "value": 0.0,
+          "basis": "the arm takes nothing"
+        }
+      }
+    },
+    {
+      "name": "nut_arm_1",
+      "sets": "strap_bolt",
+      "parts": {
+        "value": [
+          1,
+          3,
+          5,
+          7
+        ],
+        "basis": "layout: work[arm=nut_arm_1, kind=strap_bolt].points"
+      },
+      "leg_time_optimal": {
+        "value": 0.89,
+        "basis": "layout: arms[nut_arm_1].leg_time_optimal (legs floored bang-bang when > 0)"
+      },
+      "motion": {
+        "tool_speed_m_s": {
+          "value": 23.6048,
+          "basis": "layout_terms.py's rule: nut_arm_1 (kr10_r1100_2), the sum of datasheet joint speed x lever, levers [1.5508, 1.4567, 0.8786, 0.4086, 0.34, 0.0] m, speeds [300.0, 225.0, 330.0, 360.0, 360.0, 433.0] deg/s"
+        },
+        "to_full_speed_s": {
+          "value": 0.3,
+          "basis": "plan.figures.to_full_speed_s"
+        },
+        "stock_bay_m": {
+          "value": 0.0,
+          "basis": "the arm takes nothing"
+        }
+      }
+    },
+    {
+      "name": "module_arm_a",
+      "sets": "module_set",
+      "parts": {
+        "value": [
+          1,
+          3,
+          5,
+          7
+        ],
+        "basis": "layout: work[arm=module_arm_a, kind=module_set].points"
+      },
+      "leg_time_optimal": {
+        "value": 0.87,
+        "basis": "layout: arms[module_arm_a].leg_time_optimal (legs floored bang-bang when > 0)"
+      },
+      "takes": "module_take",
+      "motion": {
+        "tool_speed_m_s": {
+          "value": 19.767,
+          "basis": "layout_terms.py's rule: module_arm_a (kr210_r2700_2), the sum of datasheet joint speed x lever, levers [3.33, 3.0, 1.85, 0.515, 0.515, 0.0] m, speeds [120.0, 115.0, 112.0, 179.0, 172.0, 220.0] deg/s"
+        },
+        "to_full_speed_s": {
+          "value": 0.3,
+          "basis": "plan.figures.to_full_speed_s"
+        },
+        "stock_bay_m": {
+          "value": 3.6668,
+          "basis": "line_terms.py: least distance from every place of its pallet (module centre, less half its thickness) to the arm's module_set points at every stop, less 0.300 m of legs"
+        }
+      }
+    },
+    {
+      "name": "module_arm_b",
+      "sets": "module_set",
+      "parts": {
+        "value": [
+          0,
+          2,
+          4,
+          6
+        ],
+        "basis": "layout: work[arm=module_arm_b, kind=module_set].points"
+      },
+      "leg_time_optimal": {
+        "value": 0.87,
+        "basis": "layout: arms[module_arm_b].leg_time_optimal (legs floored bang-bang when > 0)"
+      },
+      "takes": "module_take",
+      "motion": {
+        "tool_speed_m_s": {
+          "value": 19.767,
+          "basis": "layout_terms.py's rule: module_arm_b (kr210_r2700_2), the sum of datasheet joint speed x lever, levers [3.33, 3.0, 1.85, 0.515, 0.515, 0.0] m, speeds [120.0, 115.0, 112.0, 179.0, 172.0, 220.0] deg/s"
+        },
+        "to_full_speed_s": {
+          "value": 0.3,
+          "basis": "plan.figures.to_full_speed_s"
+        },
+        "stock_bay_m": {
+          "value": 3.6668,
+          "basis": "line_terms.py: least distance from every place of its pallet (module centre, less half its thickness) to the arm's module_set points at every stop, less 0.300 m of legs"
+        }
+      }
+    }
+  ],
+  "stops": [
+    {
+      "name": "1",
+      "rails": {
+        "value": [
+          0,
+          1
+        ],
+        "basis": "layout: staging.stages[1].rails"
+      },
+      "modules": {
+        "value": [],
+        "basis": "layout: staging.stages[1].modules"
+      }
+    },
+    {
+      "name": "2",
+      "rails": {
+        "value": [
+          2,
+          3
+        ],
+        "basis": "layout: staging.stages[2].rails"
+      },
+      "modules": {
+        "value": [
+          0
+        ],
+        "basis": "layout: staging.stages[2].modules"
+      }
+    },
+    {
+      "name": "3",
+      "rails": {
+        "value": [
+          4,
+          5
+        ],
+        "basis": "layout: staging.stages[3].rails"
+      },
+      "modules": {
+        "value": [
+          1,
+          2
+        ],
+        "basis": "layout: staging.stages[3].modules"
+      }
+    },
+    {
+      "name": "4",
+      "rails": {
+        "value": [
+          6,
+          7
+        ],
+        "basis": "layout: staging.stages[4].rails"
+      },
+      "modules": {
+        "value": [
+          3,
+          4
+        ],
+        "basis": "layout: staging.stages[4].modules"
+      }
+    },
+    {
+      "name": "5",
+      "rails": {
+        "value": [
+          8
+        ],
+        "basis": "layout: staging.stages[5].rails"
+      },
+      "modules": {
+        "value": [
+          5,
+          6
+        ],
+        "basis": "layout: staging.stages[5].modules"
+      }
+    },
+    {
+      "name": "6",
+      "rails": {
+        "value": [],
+        "basis": "layout: staging.stages[6].rails"
+      },
+      "modules": {
+        "value": [
+          7
+        ],
+        "basis": "layout: staging.stages[6].modules"
+      }
+    }
+  ]
+}
