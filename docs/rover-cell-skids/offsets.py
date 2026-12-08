@@ -264,7 +264,7 @@ def main():
 # The recommended window (README, R4), --window "inner,along,height,tilt": b's inner side 0 to
 # +inner mm outward of nominal at both ends (so heading within +/-asin(inner / 6.058 m)),
 # along +/-along mm, b's deck within +/-height mm of a's, each tilt within +/-tilt deg.
-WINDOW = "80,50,20,0.25"
+WINDOW = "100,50,20,0.25"
 
 
 def window_plan(spec):

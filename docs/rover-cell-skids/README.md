@@ -20,7 +20,7 @@ published inputs by a stated rule), *ours* (an estimate with its reasoning).
   lane row): across **−25 mm** inward (the lane row, the layout's own 25 mm band) to **+150 mm**
   outward (reach); along −153 / ≥ +300 mm; height **−34 / +64 mm**; heading **±0.47°** (the lane:
   b's end corner moves 3.03 m × sin h); tilt across −1.1 / ≥ +3°, along −2.8 / +1.4°. All at
-  once, the window **"b's inner side 0 to +80 mm outward of nominal at both ends, along ±50 mm,
+  once, the window **"b's inner side 0 to +100 mm outward of nominal at both ends, along ±50 mm,
   height ±20 mm, tilts ±0.25°"** passes every pose row at all 64 corners. The binding arm is
   `rivet_arm_13` (b, x 1.9, base 0.65 m) in every failing corner.
 - **Recommendation: the cell tolerates that window after this setup**: winch-off onto a pad
@@ -50,7 +50,7 @@ R3's offsets (about 4 min for the grid and edges, 90 s for the corners, at 4 cor
     git apply -R docs/rover-cell-skids/rack_pose.patch
     P="--checker /tmp/probe/check_layout --runfiles /tmp/probe/check_layout.runfiles/_main"
     python3 -I docs/rover-cell-skids/offsets.py $P --edges   # the grid, then each way's first failing offset
-    python3 -I docs/rover-cell-skids/offsets.py $P --corners --window 80,50,20,0.25
+    python3 -I docs/rover-cell-skids/offsets.py $P --corners --window 100,50,20,0.25
 
 `offsets.py` writes copies of J with every rack-"b" arm, item and the pallet dock beside b moved
 rigidly about the centre of b's deck top, and runs `check_layout --checks reach,clearance,approach`
@@ -132,7 +132,13 @@ ends, or its mid with the heading that puts one end at 0 and the other at the li
 ±height, ±tilt across, ±tilt along: 64 runs):
 
 <!-- windows -->
-WINDOWS_PLACEHOLDER
+| Window: inner side 0 to +mm at both ends, along ±mm, height ±mm, each tilt ±° | Corners with failing pose rows | First failing row |
+|---|---|---|
+| 80, 50, 20, 0.25 | 0 of 64 | |
+| **100, 50, 20, 0.25 (recommended)** | **0 of 64** | |
+| 80, 100, 20, 0.25 | 2 | `rivet_arm_13` link 3 to `rivet_arm_01` link 3, stage 3 rivet 1/3, 0.046 m (along −100 mm with 0.76° heading) |
+| 100, 100, 25, 0.25 | 14 | `rivet_arm_13` wait pose to the rover body, 0.046 m (height −25 mm with both tilts) |
+| 80, 50, 25, 0.4 | 8 | `rivet_arm_13` wait pose to the rover body, 0.037 m |
 
 ## R4: the recommended skid for line J
 
@@ -223,7 +229,7 @@ under the KR 210; at 0.2 mrad for the steel the skids weigh 2,504 / 2,376 kg (`-
 | kr10_r1100_2 | 0.70 | 0.006 | 0.017 |
 
 **Recommended tolerance and setup (X after Y).** The cell tolerates **X: b's inner side 0 to
-+80 mm outward of nominal at both ends of the skid (the lane 1.841-1.921 m at each end), along
++100 mm outward of nominal at both ends of the skid (the lane 1.841-1.941 m at each end), along
 ±50 mm, b's deck within ±20 mm of a's height, each tilt within ±0.25°** (64 corners pass; the
 25 mm lane band of the layout stays unused as a margin) **after Y**:
 
@@ -232,8 +238,8 @@ under the KR 210; at 0.2 mrad for the steel the skids weigh 2,504 / 2,376 kg (`-
    pile driver) 0.3 m beyond b's outer side near its two ends, as stops for b's push screws.
 2. Platform a first: back the tilt deck to a's marks, tilt, winch off (≈ 20-40 min). It is the
    reference: only its level is trimmed.
-3. Platform b: winch off to its marks, aiming its inner side at +40 mm outward (lane 1.881 m).
-4. Tape the lane at both ends of b. If an end is outside 1.851-1.911 m (the window less 10 mm for
+3. Platform b: winch off to its marks, aiming its inner side at +50 mm outward (lane 1.891 m).
+4. Tape the lane at both ends of b. If an end is outside 1.851-1.931 m (the window less 10 mm for
    the tape), trim that end: inward with the push screws against the posts (mm steps), outward
    with a screw strut across the empty lane from a's runner; a skid-steer bump for > 50 mm.
 5. Level each skid on its six jacks to ≤ 0.1° (digital level), b's deck to a's within ±10 mm
@@ -242,7 +248,7 @@ under the KR 210; at 0.2 mrad for the steel the skids weigh 2,504 / 2,376 kg (`-
    back the jacks off; re-check level and lane.
 7. Calibrate (the cell's own step): each system learns the others' world positions.
 
-Why this pair: the window is ±40 mm about its centre and ±0.38° of heading, so a careful
+Why this pair: the window is ±50 mm about its centre, or ±0.95° of heading when centred, so a careful
 winch-off often lands in it, and the push screws make up the rest without the tie frame's
 300 kg in transit or a skidding track. If a later line narrows the window (run 319 moves the
 rivet arms), the posts become precise stops (surveyed plates, ±3 mm) at no transit mass.
