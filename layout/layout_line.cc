@@ -18,26 +18,43 @@ void ReadLine(const Json& top, Layout* l) {
   const Json& j = top.at("line");
   const std::string p = "line";
   Fields(j, p,
-         {"pitch_m", "pitches_a_stop", "index_settle_s", "rivets_a_module", "rivet_heads",
-          "rivet_set_s", "heads_clear_s", "back_to_back", "head_span_m", "heads_park_x_m",
-          "head_size", "heads_drop_m", "note", "basis"},
-         {"rail", "takes_early", "hold_down_s", "hold_down_lift_m", "rails_held", "held_after_swing"});
+         {"pitch_m", "pitches_a_stop", "index_settle_s", "rivets_a_module", "back_to_back", "note",
+          "basis"},
+         {"rail", "takes_early", "hold_down_s", "hold_down_lift_m", "rails_held", "held_after_swing",
+          "rivet_arms", "rivet_heads", "rivet_set_s", "heads_clear_s", "head_span_m", "heads_park_x_m",
+          "head_size", "heads_drop_m"});
   Line line;
+  if (j.contains("rivet_arms")) line.rivet_arms = Bool(j.at("rivet_arms"), Sub(p, "rivet_arms"));
+  // The rivet units' fields: all of them without rivet_arms, none with them (run 304).
+  for (const char* k : {"rivet_heads", "rivet_set_s", "heads_clear_s", "head_span_m", "heads_park_x_m",
+                        "head_size", "heads_drop_m"}) {
+    if (j.contains(k) == line.rivet_arms) {
+      throw LayoutError(Sub(p, k), line.rivet_arms ? "the rivet arms have no heads" : "is missing");
+    }
+  }
+
   line.pitch_m = Number(j.at("pitch_m"), Sub(p, "pitch_m"));
   line.pitches_a_stop = Integer(j.at("pitches_a_stop"), Sub(p, "pitches_a_stop"));
   line.index_settle_s = Number(j.at("index_settle_s"), Sub(p, "index_settle_s"));
   line.rivets_a_module = Integer(j.at("rivets_a_module"), Sub(p, "rivets_a_module"));
-  line.rivet_heads = Integer(j.at("rivet_heads"), Sub(p, "rivet_heads"));
-  line.rivet_set_s = Number(j.at("rivet_set_s"), Sub(p, "rivet_set_s"));
-  line.heads_clear_s = Number(j.at("heads_clear_s"), Sub(p, "heads_clear_s"));
+  if (line.rivet_arms && line.rivets_a_module != bay::kPinsPerModule) {
+    throw LayoutError(Sub(p, "rivets_a_module"), "rivet arms set one rivet a hole: 4");
+  }
+  if (!line.rivet_arms) {
+    line.rivet_heads = Integer(j.at("rivet_heads"), Sub(p, "rivet_heads"));
+    line.rivet_set_s = Number(j.at("rivet_set_s"), Sub(p, "rivet_set_s"));
+    line.heads_clear_s = Number(j.at("heads_clear_s"), Sub(p, "heads_clear_s"));
+  }
   if (j.contains("hold_down_s")) line.hold_down_s = Number(j.at("hold_down_s"), Sub(p, "hold_down_s"));
   line.back_to_back = Bool(j.at("back_to_back"), Sub(p, "back_to_back"));
-  line.head_span_m = Number(j.at("head_span_m"), Sub(p, "head_span_m"));
-  line.heads_park_x_m = Number(j.at("heads_park_x_m"), Sub(p, "heads_park_x_m"));
-  const Json& size = Array(j.at("head_size"), Sub(p, "head_size"));
-  if (size.size() != 3) throw LayoutError(Sub(p, "head_size"), "expected 3 numbers");
-  for (int k = 0; k < 3; ++k) line.head_size[k] = Number(size[k], At(Sub(p, "head_size"), k));
-  line.heads_drop_m = Number(j.at("heads_drop_m"), Sub(p, "heads_drop_m"));
+  if (!line.rivet_arms) {
+    line.head_span_m = Number(j.at("head_span_m"), Sub(p, "head_span_m"));
+    line.heads_park_x_m = Number(j.at("heads_park_x_m"), Sub(p, "heads_park_x_m"));
+    const Json& size = Array(j.at("head_size"), Sub(p, "head_size"));
+    if (size.size() != 3) throw LayoutError(Sub(p, "head_size"), "expected 3 numbers");
+    for (int k = 0; k < 3; ++k) line.head_size[k] = Number(size[k], At(Sub(p, "head_size"), k));
+    line.heads_drop_m = Number(j.at("heads_drop_m"), Sub(p, "heads_drop_m"));
+  }
   if (j.contains("hold_down_lift_m")) {
     line.hold_down_lift_m = Number(j.at("hold_down_lift_m"), Sub(p, "hold_down_lift_m"));
   }
@@ -81,7 +98,7 @@ void ReadLine(const Json& top, Layout* l) {
   if (!(line.pitch_m > 0.0)) throw LayoutError(Sub(p, "pitch_m"), "is not positive");
   if (line.pitches_a_stop < 1) throw LayoutError(Sub(p, "pitches_a_stop"), "is below 1");
   if (line.rivets_a_module < 1) throw LayoutError(Sub(p, "rivets_a_module"), "is below 1");
-  if (line.rivet_heads < 1) throw LayoutError(Sub(p, "rivet_heads"), "is below 1");
+  if (!line.rivet_arms && line.rivet_heads < 1) throw LayoutError(Sub(p, "rivet_heads"), "is below 1");
   for (const char* k : {"index_settle_s", "rivet_set_s", "heads_clear_s", "hold_down_s",
                         "heads_drop_m", "hold_down_lift_m"}) {
     if (j.contains(k) && Number(j.at(k), Sub(p, k)) < 0.0) throw LayoutError(Sub(p, k), "is negative");
@@ -90,6 +107,7 @@ void ReadLine(const Json& top, Layout* l) {
 }
 
 double RivetSeconds(const Line& line) {
+  if (line.rivet_arms) return 0.0;  // The arms' rivets are work of their own.
   const int sets = (line.rivets_a_module + line.rivet_heads - 1) / line.rivet_heads;
   return sets * line.rivet_set_s + line.heads_clear_s;
 }

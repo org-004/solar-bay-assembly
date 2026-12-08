@@ -50,15 +50,25 @@
 //                             gripping it, until the end of its strap bolt's
 //                             work, then retreats (the planner splits the
 //                             rail_set; the wait between its work and its
-//                             retreat has the work's near pairs).
-// With a line the bay has no hole kinds (locate, pin, swage) and no pin
-// magazines: a module is fastened while it is set (PointCount 0).
+//                             retreat has the work's near pairs);
+//   rivet_arms (optional, run 304)
+//                             no rivet units (the heads' fields absent):
+//                             arms below set the rivets, work of kind
+//                             "rivet" at the module's four holes (x at the
+//                             rail's rivet span), each once its module's set
+//                             has ended its work; the module's setting arm
+//                             holds it at its work pose until its rivets'
+//                             work has ended, as rails_held does a rail.
+// With a line the bay has no locate, pin or swage and no pin magazines: a
+// module is fastened while it is set (PointCount 0), or with rivet_arms by
+// its "rivet" work.
 // A pallet's "points" (layout/layout_parts.h, Pallet) let each module arm
 // take from its own pallet.
 
 #ifndef LAYOUT_LAYOUT_LINE_H_
 #define LAYOUT_LAYOUT_LINE_H_
 
+#include <string>
 #include <vector>
 
 #include <nlohmann/json.hpp>
@@ -82,6 +92,12 @@ inline bool TakesEarly(const Layout& l) { return l.line && l.line->takes_early; 
 // Whether a take may start with its stage's transfer: first_rail_early or
 // takes_early (layout/layout_ways.h).
 inline bool RailsHeld(const Layout& l) { return l.line && l.line->rails_held; }
+inline bool ModulesHeld(const Layout& l) { return l.line && l.line->rivet_arms; }
+// Whether a step of `kind` ends at its work still holding its part (rails_held,
+// rivet_arms): its retreat waits for HeldUntil (layout/layout_ways.h).
+inline bool HeldAtWork(const Layout& l, const std::string& kind) {
+  return (RailsHeld(l) && kind == "rail_set") || (ModulesHeld(l) && kind == "module_set");
+}
 inline bool AnyEarlyTake(const Layout& l) { return l.first_rail_early || TakesEarly(l); }
 // The mass of a rail with its strap: the line's "rail", else today's.
 inline double RailMassOf(const Layout& l) {

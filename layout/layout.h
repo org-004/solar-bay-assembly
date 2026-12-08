@@ -413,8 +413,11 @@ std::vector<int> PointsOf(const Layout& layout, const Work& work);
 // How many points a kind of work has in this layout: rail_take, rail_set and
 // strap_bolt the bay's rails (10), module_set its modules (9), locate, pin and
 // swage four a module (36), module_take the
-// modules of all pallets, pins_take the number of stocks of pins.
+// modules of all pallets, pins_take the number of stocks of pins; rivet four a
+// module on a line with rivet_arms (layout/layout_line.h), else none.
 int PointCount(const Layout& layout, const std::string& kind);
+// The kinds worked at a module's holes: locate, pin, swage and rivet.
+bool IsHoleKind(const std::string& kind);
 // The bay's modules in the order they are set (WorkOrder::modules, or
 // 0..BayModules - 1 when the layout gives none), and the inverse: where module m comes.
 std::vector<int> ModuleOrder(const Layout& layout);

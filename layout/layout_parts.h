@@ -474,6 +474,11 @@ struct Line {
   // a module arm's swing; each of their rail sets waits for the start of its
   // stop's first module set (HeldRailSetAfter, layout/layout_ways.h).
   std::vector<std::string> held_after_swing;
+  // Optional "rivet_arms" (run 304): no rivet units; arms below set the
+  // rivets as work of kind "rivet" (four a module, the holes at the rail's
+  // span), and each module's setting arm holds it at its work pose until its
+  // rivets' work ends. The heads' fields are then absent and unused.
+  bool rivet_arms = false;
   std::string note;
   std::string basis;
 };

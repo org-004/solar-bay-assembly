@@ -388,7 +388,7 @@ StepScene LayoutScene::AtWorkPoint(const WorkPoint& p, Leg leg) const {
       Insert(&d.zone, H.pallet_base_geoms);
     } else if (kind == "module_set") {
       rails_modules(p.index, p.index + 1, p.index - 1, p.index + 1);
-    } else if (kind == "locate" || kind == "pin" || kind == "swage") {
+    } else if (IsHoleKind(kind)) {
       rails_modules(p.module, p.module + 1, p.module - 1, p.module + 1);
     }
   }
@@ -437,7 +437,7 @@ StepScene LayoutScene::AtWorkPoint(const WorkPoint& p, Leg leg) const {
     Insert(&d.held_near, module(p.index - 1));
     // Set out of order, a module may have its neighbour on either side.
     if (set_earlier(p.index + 1, p.index)) Insert(&d.held_near, module(p.index + 1));
-  } else if (kind == "locate" || kind == "pin" || kind == "swage") {
+  } else if (IsHoleKind(kind)) {
     const int k = p.module >= 0 && p.module < M ? pos[p.module] : p.module;
     b.rails = Range(R);
     b.modules = set_before(k + 1);

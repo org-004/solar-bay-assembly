@@ -11,7 +11,8 @@ Every value carries its basis. What is read from where:
     clamp = the first stop's align, the least transfer = the index, bay_out);
   - kinds: process_s of the layout's work rows plus the line's additions
     (layout/layout_line.h: the hold-down on rail_set and strap_bolt, the rivet sets and the
-    heads' drop on module_set), checked against the plan's least work segment of the kind;
+    heads' drop on module_set; with rivet_arms one rivet's work on module_set, the arms' own
+    rows otherwise left out), checked against the plan's least work segment of the kind;
     legs from the layout's approaches;
   - arms: each arm's set kind and parts (its work rows), whether it takes its part (a
     rail_take or module_take row), leg_time_optimal; its motion as layout_terms.py has it
@@ -56,20 +57,33 @@ def main(argv):
     last_out = max(e["t1"] for e in plan["events"] if e["kind"] == "bay_out")
 
     # The line's additions to the work rows' process seconds (layout/layout_line.h).
-    rivets = math.ceil(line["rivets_a_module"] / line["rivet_heads"]) * line["rivet_set_s"] + \
-        line["heads_clear_s"]
     hold = line.get("hold_down_s", 0.0)  # Absent under rails_held (run 303).
     extra = {"rail_set": (hold, "+ line.hold_down_s %.3f" % hold),
-             "strap_bolt": (hold, "+ line.hold_down_s %.3f" % hold),
-             "module_set": (rivets, "+ ceil(rivets_a_module / rivet_heads) x rivet_set_s + "
-                            "heads_clear_s = %.3f" % rivets)}
+             "strap_bolt": (hold, "+ line.hold_down_s %.3f" % hold)}
+    held = line.get("rivet_arms", False)  # Run 304: arms set the rivets; the module is held.
+    if held:
+        rivet = min(w["process_s"] for w in layout["work"] if w["kind"] == "rivet")
+        extra["module_set"] = (rivet, "+ one rivet's work %.3f (line.rivet_arms: the module "
+                               "arm holds the module until its rivets' work ends, each after "
+                               "the set's work)" % rivet)
+    else:
+        rivets = math.ceil(line["rivets_a_module"] / line["rivet_heads"]) * line["rivet_set_s"] + \
+            line["heads_clear_s"]
+        extra["module_set"] = (rivets, "+ ceil(rivets_a_module / rivet_heads) x rivet_set_s + "
+                               "heads_clear_s = %.3f" % rivets)
     works = {}
     for a in plan["arms"]:
         steps = {s["number"]: s for s in plan["steps"]}
-        for g in a["segments"]:
+        segs = a["segments"]
+        for i, g in enumerate(segs):
             if g["kind"] == "work":
                 what = " ".join(steps[g["step"]]["what"].split()[:2])
-                works.setdefault(what, []).append(g["t1"] - g["t0"])
+                t1 = g["t1"]
+                # Under rivet_arms a module set's work and its hold (the wait after it).
+                if held and what == "set module" and i + 1 < len(segs) and \
+                        segs[i + 1]["kind"] == "wait" and segs[i + 1]["step"] == g["step"]:
+                    t1 = segs[i + 1]["t1"]
+                works.setdefault(what, []).append(t1 - g["t0"])
     word = {"rail_take": "take rail", "module_take": "take module", "rail_set": "set rail",
             "module_set": "set module", "strap_bolt": "bolt rail"}
     kinds = {}
@@ -116,6 +130,8 @@ def main(argv):
     arms = []
     for arm in layout["arms"]:
         rows = [w for w in layout["work"] if w["arm"] == arm["name"]]
+        if rows and all(w["kind"] == "rivet" for w in rows):
+            continue  # A rivet arm (run 304): its work is in its module's set's process_s.
         sets = [w for w in rows if w["kind"] in ("rail_set", "strap_bolt", "module_set")]
         takes = [w for w in rows if w["kind"] in ("rail_take", "module_take")]
         if len(sets) != 1 or len(takes) > 1:

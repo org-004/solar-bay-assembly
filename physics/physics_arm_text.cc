@@ -333,7 +333,7 @@ std::string PhysicsAllText(const PhysicsAllResult& r, const Layout& layout, cons
       cuts.insert(g.t0);
       cuts.insert(g.t1);
       const std::string& k = it->second->kind;
-      if (g.kind == "work" && (k == "locate" || k == "pin" || k == "swage" || k == "strap_bolt")) {
+      if (g.kind == "work" && (IsHoleKind(k) || k == "strap_bolt")) {
         dwell.emplace_back(g.t0, g.t1);
       }
     }

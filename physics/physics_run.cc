@@ -588,10 +588,11 @@ std::unique_ptr<PhysicsRun> PhysicsRun::Create(const Layout& layout, const Plan&
     if (g.step == set->number) set_work_t = g.t0;
   }
   if (r.rail_mode && !rail_take) r.grip_t = r.start;  // Held from the step's start.
-  // Line rails_held (run 303): the gripper keeps the rail through the wait
-  // after the set's work, until its bolt's work ends; it lets go at the retreat.
+  // Line rails_held (run 303) or rivet_arms (304): the gripper keeps the rail (module)
+  // through the wait after the set's work, until its bolt's (rivets') work ends; it lets go
+  // at the retreat.
   const std::vector<Segment>& segs = plan.arms[r.arm].segments;
-  for (size_t k = 0; RailsHeld(layout) && r.rail_mode && k + 1 < segs.size(); ++k) {
+  for (size_t k = 0; HeldAtWork(layout, set->kind) && k + 1 < segs.size(); ++k) {
     if (segs[k].kind == "work" && segs[k].step == set->number && segs[k + 1].kind == "wait") {
       r.release_t = segs[k + 1].t1;
     }

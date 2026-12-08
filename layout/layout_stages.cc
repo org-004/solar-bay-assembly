@@ -373,16 +373,16 @@ StageScope ScopeOfStage(const Layout& layout, int s) {
   sc.points["module_take"] = takes;
   std::vector<int> holes;
   std::vector<int> hole_modules = StageHoles(stages.at(s), BayModules(layout));
-  if (PointCount(layout, "locate") == 0) hole_modules.clear();  // A line (layout_line.h).
+  const bool rivets = PointCount(layout, "rivet") > 0;  // A line with rivet_arms (layout_line.h).
+  if (PointCount(layout, "locate") == 0 && !rivets) hole_modules.clear();  // A line.
   std::sort(hole_modules.begin(), hole_modules.end());
   for (int m : hole_modules) {
     for (int h = 0; h < bay::kPinsPerModule; ++h) {
       holes.push_back(bay::kPinsPerModule * m + h);
     }
   }
-  sc.points["locate"] = holes;
-  sc.points["pin"] = holes;
-  sc.points["swage"] = holes;
+  for (const char* kind : {"locate", "pin", "swage"}) sc.points[kind] = rivets ? std::vector<int>{} : holes;
+  if (rivets) sc.points["rivet"] = holes;
   std::vector<int> magazines;
   for (int i = 0; i < PointCount(layout, "pins_take"); ++i) {
     if (MagazineStage(layout, i) == s) magazines.push_back(i);
@@ -414,7 +414,7 @@ int StageOfPoint(const Layout& layout, const std::string& kind, int index) {
                ? module_stage[order[index]]
                : last;
   }
-  if (kind == "locate" || kind == "pin" || kind == "swage") {
+  if (IsHoleKind(kind)) {
     const int m = index / bay::kPinsPerModule;
     return m >= 0 && m < BayModules(layout) ? HoleStages(stages, BayModules(layout))[m] : 0;
   }

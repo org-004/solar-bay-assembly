@@ -170,7 +170,7 @@ bool IsBackedBasis(const std::string& basis) {
 const std::vector<std::string>& WorkKinds() {
   static const std::vector<std::string> kinds = {
       "rail_take",  "rail_set", "strap_bolt", "module_take", "module_set",
-      "locate",     "pin",      "swage",      "pins_take"};
+      "locate",     "pin",      "swage",      "pins_take", "rivet"};
   return kinds;
 }
 
@@ -201,7 +201,14 @@ int PointCount(const Layout& layout, const std::string& kind) {
     return n;
   }
   if (kind == "pins_take") return layout.line ? 0 : static_cast<int>(PinStocks(layout).size());
+  if (kind == "rivet") {
+    return layout.line && layout.line->rivet_arms ? bay::kPinsPerModule * BayModules(layout) : 0;
+  }
   return 0;
+}
+
+bool IsHoleKind(const std::string& kind) {
+  return kind == "locate" || kind == "pin" || kind == "swage" || kind == "rivet";
 }
 
 std::vector<const Stock*> PinStocks(const Layout& layout) {

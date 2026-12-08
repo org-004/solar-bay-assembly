@@ -221,6 +221,7 @@ std::vector<std::string> OperationKinds(const StepTime& step) {
   if (head == "locate") return {"locate", "arm_move"};
   if (head == "pin") return {"pin_set", "arm_move"};
   if (head == "swage") return {"swage", "arm_move"};
+  if (head == "rivet") return {"swage", "arm_move"};  // A blind rivet pulled from below (run 304).
   // A staged layout's transfer: the holder lets the tube go, the infeed and
   // outfeed units move it by whole pitches and seat it, and the holder grips
   // it again.
