@@ -74,5 +74,5 @@ against 13,608 kg each); motor torque 0.8692 of 0.88 (the twin's 0.8692).
   point before it not yet taken is the one the other arm is taking from its own pallet, which no
   other arm comes near (`layout/layout_player.cc`).
 - With a line chosen, the tests that need tracks, pin work, one posture a module or a physics
-  record take v46, `rover_cell_v17_legs` (`ReferenceLayout`, `layout/layout.h`). Line F has no physics record and no
-  bound file yet.
+  record take v46, `rover_cell_v17_legs` (`ReferenceLayout`, `layout/layout.h`). Line F's physics
+  records and bound files came with run 291 (`docs/rover-cell-line-physics/README.md`).
