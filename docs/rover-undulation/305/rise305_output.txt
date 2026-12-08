@@ -1,0 +1,10 @@
+pile A a point (301)
+  row, joint hinge     rise 1.460 deg
+  row, joint k 5.79e4  rise 1.183 deg
+  row, joint rigid     rise 0.899 deg
+  plain end pinned (the scene's u = 0)  rise 1.540 deg
+pile A at the saddle's rear edge (scene)
+  row, joint hinge     rise 1.368 deg
+  row, joint k 5.79e4  rise 1.102 deg
+  row, joint rigid     rise 0.829 deg
+  plain end pinned (the scene's u = 0)  rise 1.449 deg
