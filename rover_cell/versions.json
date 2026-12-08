@@ -580,7 +580,7 @@
       "commit": "this",
       "title": "Line G: line F's stations with the 850 mm rail and a shorter stop",
       "direction": "rover-cell",
-      "status": "chosen",
+      "status": "superseded",
       "changed": "Line F's stations (task 290) with run 287's rail: 850 mm across the tube, 5.12 kg with its strap, rivets at the 790 mm span (clips fitted to the rails off the line, a set of four heads 3.0 s), a 0.95 m magazine and run 289's 10 kg compact gripper on the KR 20s. The stop is shortened by two overlaps: each arm's first take of a stop (module from its pallet, rail from the magazine) starts with the index (line.takes_early), and the module arms swap places (module_arm_b on platform b sets place 0 turning through +Y, module_arm_a place 1 turning through -Y), so neither swings its module over the other's place; place 0's set goes first. Twin rover_cell_line_g_m8 by make_m8.py.",
       "why": "Planned at both types: 136.52 s at 9, 136.37 s at 8, mix 18.08 -> 16.05 s a module, every gate passed (least clearance 0.053 m, work 0.030 m, torque 0.8700 of 0.88). Binding: module_arm_a's return, take, swing and set at place 1, waiting 3-5 s a stop for module_arm_b at the adjacent place. No physics record yet. See docs/rover-cell-line-g/.",
       "recording": "docs/evolution/v48.gif",
@@ -603,6 +603,37 @@
           "sha256": "e58a105802b8ee86516d6b2df6deff70bdf7d875cee7d33ed4a85fa48f5e86ab"
         },
         "scores": "rover_cell/scores/rover_cell_line_g_m8.json"
+      }
+    },
+    {
+      "id": "v49",
+      "date": "2026-12-08",
+      "commit": "this",
+      "title": "Line H: line G with its small arms timed as physics runs them",
+      "direction": "rover-cell",
+      "status": "chosen",
+      "changed": "Line G (task 293) with its two KR 20 rail arms and two KR 10 nut arms opted in to move_servo_inertia: their moves and legs are timed, and their torque gate read, with the h (kv + damping) qdd the physics run's servos ask besides inverse dynamics. On fixed bases those arms clipped at their motors in physics (run 291) though the gate passed them. The KR 210 module arms and the stations are G's. Twin rover_cell_line_h_m8 by make_m8.py.",
+      "why": "Planned at both types: 137.03 s at 9, 136.85 s at 8, mix 16.05 -> 16.11 s a module, every gate passed. In physics (bay 0 at 9 and 8) no KR 20 or KR 10 step clips: worst 0.8773 (KR 20) and 0.9042 (KR 10), inverse dynamics within 0.035 of physics; physics_share 0.950 / 0.949. See docs/rover-cell-line-h/.",
+      "recording": "docs/evolution/v49.gif",
+      "layout": {
+        "path": "rover_cell/layouts/rover_cell_line_h.json",
+        "sha256": "79a19b72368618c7a980c3f1d31896df0999eb09572319c0ae027d93d768c3f1"
+      },
+      "plan": {
+        "path": "rover_cell/plans/rover_cell_line_h.json",
+        "sha256": "8e70c41a4eab7744d7258e904521016ce6b1442d2171eb2ef8d90485df32b529"
+      },
+      "scores": "rover_cell/scores/rover_cell_line_h.json",
+      "m8": {
+        "layout": {
+          "path": "rover_cell/layouts/rover_cell_line_h_m8.json",
+          "sha256": "f84f8dc3ef895f39d6da7d0064a7f8f7c2b336b8bf6e28a32ddb86d6553e8d2f"
+        },
+        "plan": {
+          "path": "rover_cell/plans/rover_cell_line_h_m8.json",
+          "sha256": "5866ee50965365fec7a72a575a3dcb8d13a7241442c013fe7aed1feb1c63071f"
+        },
+        "scores": "rover_cell/scores/rover_cell_line_h_m8.json"
       }
     }
   ]

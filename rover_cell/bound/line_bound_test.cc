@@ -86,6 +86,19 @@ void TestLineF() {
   }
 }
 
+// Line H (run 293's v49, line G with its small arms timed by move_servo_inertia)
+// at 9 and 8: below the committed plans' cycle_s.
+void TestLineH() {
+  for (const char* n : {"rover_cell_line_h", "rover_cell_line_h_m8"}) {
+    const std::string path = std::string("rover_cell/bound/") + n + ".json";
+    const bound::LineParams p = bound::ReadLineParams(path);
+    const bound::LineResult r = bound::ComputeLine(p);
+    Check(r.bound_s < p.reference_cycle_s, std::string(n) + ": the bound is below the plan");
+    Near(bound::BoundOfFile(path), r.bound_s, std::string(n) + ": BoundOfFile reads a line");
+    Near(r.bound_s, 84.999424, std::string(n) + ": bound_s");
+  }
+}
+
 void TestRefusals() {
   std::string s = Small(1);
   s.replace(s.find("[0, 1]"), 6, "[0, 0]");  // Arm r's rails: rail 0 twice, rail 1 never.
@@ -103,6 +116,7 @@ void TestRefusals() {
 int main() {
   TestSmallByHand();
   TestLineF();
+  TestLineH();
   TestRefusals();
   if (failures == 0) std::printf("line_bound_test: ok\n");
   return failures == 0 ? 0 : 1;
