@@ -1179,6 +1179,7 @@ bool Planner::Schedule() {
     const BayStep& st = report_.steps[b.step_index];
     if (b.lets_go && bolt_step.count(st.index)) needs.push_back({bolt_step[st.index], 1});
     if (b.lets_go) return needs;
+    if (const int m = HeldRailSetAfter(layout_, report_.steps, st); m > 0) needs.push_back({m, 2});
     if (st.kind == "strap_bolt") {
       auto it = rail_set_step.find(st.index);
       if (it != rail_set_step.end()) needs.push_back({it->second, true});

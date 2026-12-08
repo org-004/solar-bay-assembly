@@ -470,6 +470,10 @@ struct Line {
   // Optional "rails_held" (run 303): no hold-downs; each rail's setting arm
   // keeps gripping it at its work pose until its strap bolt's work ends.
   bool rails_held = false;
+  // Optional "held_after_swing" (run 303): rail arms whose held rail stands in
+  // a module arm's swing; each of their rail sets waits for the start of its
+  // stop's first module set (HeldRailSetAfter, layout/layout_ways.h).
+  std::vector<std::string> held_after_swing;
   std::string note;
   std::string basis;
 };

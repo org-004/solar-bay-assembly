@@ -15,7 +15,10 @@ rover, as on H.
   lanes  two lanes, one behind each rail arm on its far side from the other
          arm (stocks[].pick_offsets: rail k is picked in lane k % 2), so both
          arms take at once and each turns away from the other (screen b).
-Both keep H's takes during the index (line.takes_early).
+Both keep H's takes during the index (line.takes_early). module_arm_b swings
+its module over the rail station (G's swap), so each rail set of a stop waits
+for the start of that swing (line.held_after_swing; --no-swing-first leaves
+it out).
 
   python3 -I docs/rover-cell-line-i/make_line_i.py [--name NAME] [--supply one|lanes]   (from the root)
 """
@@ -61,13 +64,19 @@ def lanes(L):
                     "for each rail arm (run 297's two-lane reading)." % LANE_W)
 
 
-def make(n, name, src, clip_s=3.0, supply="one"):
+def make(n, name, src, clip_s=3.0, supply="one", swing=True):
     L = H.make(n, name, src, clip_s)
     L["items"] = [it for it in L["items"] if not it["name"].startswith("hold_down")]
     line = L["line"]
     del line["hold_down_s"]
     del line["hold_down_lift_m"]
     line["rails_held"] = True
+    if swing:
+        # module_arm_b turns its module through +Y, over the rail station (G's swap): a rail
+        # held there, and its nut arm bolting under it, stand in that swing for ~11 s a stop,
+        # so each rail set of a stop waits for the swing to have passed (task 303's screens:
+        # rail_arm_0 alone 132.28 s a bay of 9 over three bays, both 130.03, neither 145.07).
+        line["held_after_swing"] = ["rail_arm_0", "rail_arm_1"]
     line["note"] = (
         "Line I (task 303): line H's stations without hold-downs; each rail arm grips its rail at "
         "its place until the strap bolt's work ends (rails_held). index_settle_s: run 139's "
@@ -110,11 +119,13 @@ def main(argv):
     ap.add_argument("--name", default="rover_cell_line_i")
     ap.add_argument("--clip-s", type=float, default=3.0)
     ap.add_argument("--supply", choices=("one", "lanes"), default="lanes")
+    ap.add_argument("--no-swing-first", action="store_true",
+                    help="rail_arm_0's sets do not wait for module_arm_b's swing (screens)")
     ap.add_argument("--dir", default=os.path.join("rover_cell", "layouts"))
     a = ap.parse_args(argv[1:])
     with open(os.path.join("rover_cell", "layouts", "rover_cell_v16_legs.json")) as f:
         src = json.load(f)
-    L = make(9, a.name, src, a.clip_s, a.supply)
+    L = make(9, a.name, src, a.clip_s, a.supply, not a.no_swing_first)
     path = os.path.join(a.dir, a.name + ".json")
     with open(path, "w") as f:
         json.dump(L, f, indent=2, ensure_ascii=False)

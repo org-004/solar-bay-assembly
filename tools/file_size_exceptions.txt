@@ -4,5 +4,5 @@
 2978 layout/layout_check.cc
 1684 layout/layout_check_test.cc
 1505 layout/layout_model_test.cc
-1837 layout/layout_plan.cc
+1817 layout/layout_plan.cc
 1139 layout/layout_replay.cc

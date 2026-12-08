@@ -21,7 +21,7 @@ void ReadLine(const Json& top, Layout* l) {
          {"pitch_m", "pitches_a_stop", "index_settle_s", "rivets_a_module", "rivet_heads",
           "rivet_set_s", "heads_clear_s", "back_to_back", "head_span_m", "heads_park_x_m",
           "head_size", "heads_drop_m", "note", "basis"},
-         {"rail", "takes_early", "hold_down_s", "hold_down_lift_m", "rails_held"});
+         {"rail", "takes_early", "hold_down_s", "hold_down_lift_m", "rails_held", "held_after_swing"});
   Line line;
   line.pitch_m = Number(j.at("pitch_m"), Sub(p, "pitch_m"));
   line.pitches_a_stop = Integer(j.at("pitches_a_stop"), Sub(p, "pitches_a_stop"));
@@ -42,6 +42,13 @@ void ReadLine(const Json& top, Layout* l) {
     line.hold_down_lift_m = Number(j.at("hold_down_lift_m"), Sub(p, "hold_down_lift_m"));
   }
   if (j.contains("rails_held")) line.rails_held = Bool(j.at("rails_held"), Sub(p, "rails_held"));
+  if (j.contains("held_after_swing")) {
+    const Json& arms = Array(j.at("held_after_swing"), Sub(p, "held_after_swing"));
+    for (size_t i = 0; i < arms.size(); ++i) {
+      line.held_after_swing.push_back(String(arms[i], At(Sub(p, "held_after_swing"), i)));
+    }
+    if (!line.rails_held) throw LayoutError(Sub(p, "held_after_swing"), "needs rails_held");
+  }
   if (line.rails_held && line.hold_down_s > 0.0) {
     throw LayoutError(Sub(p, "rails_held"), "the rail arms hold the rails: no hold_down_s");
   }

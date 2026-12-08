@@ -94,6 +94,11 @@ int LineTaken(const Layout& layout, const ArmUse& arm, int taken, int before);
 // modules in that order (line G: module_arm_a swings its module past module
 // place 1 before module_arm_b sets there); its step number, or -1.
 int LineSetBefore(const Layout& layout, const std::vector<BayStep>& steps, const BayStep& step);
+// A line with rails_held (run 303): for a rail_set of an arm named in
+// line.held_after_swing, the first module set of its stop in the layout's
+// order of modules, whose start its block waits for, so that the module arm
+// swings past the rail place before the rail is held there; or -1.
+int HeldRailSetAfter(const Layout& layout, const std::vector<BayStep>& steps, const BayStep& step);
 
 // R1: whether `step` (one of a bay's `steps`) is the first rail_take of its
 // stage and the layout has first_rail_early.

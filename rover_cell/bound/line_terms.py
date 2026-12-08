@@ -58,8 +58,9 @@ def main(argv):
     # The line's additions to the work rows' process seconds (layout/layout_line.h).
     rivets = math.ceil(line["rivets_a_module"] / line["rivet_heads"]) * line["rivet_set_s"] + \
         line["heads_clear_s"]
-    extra = {"rail_set": (line["hold_down_s"], "+ line.hold_down_s %.3f" % line["hold_down_s"]),
-             "strap_bolt": (line["hold_down_s"], "+ line.hold_down_s %.3f" % line["hold_down_s"]),
+    hold = line.get("hold_down_s", 0.0)  # Absent under rails_held (run 303).
+    extra = {"rail_set": (hold, "+ line.hold_down_s %.3f" % hold),
+             "strap_bolt": (hold, "+ line.hold_down_s %.3f" % hold),
              "module_set": (rivets, "+ ceil(rivets_a_module / rivet_heads) x rivet_set_s + "
                             "heads_clear_s = %.3f" % rivets)}
     works = {}

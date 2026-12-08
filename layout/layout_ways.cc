@@ -157,6 +157,25 @@ int LineSetBefore(const Layout& layout, const std::vector<BayStep>& steps, const
   return -1;
 }
 
+int HeldRailSetAfter(const Layout& layout, const std::vector<BayStep>& steps, const BayStep& step) {
+  if (!RailsHeld(layout) || step.kind != "rail_set") return -1;
+  const std::vector<std::string>& arms = layout.line->held_after_swing;
+  if (std::find(arms.begin(), arms.end(), step.arm) == arms.end()) return -1;
+  const int stage = StageIndexOf(layout, step);
+  int best = -1;
+  size_t first = layout.order.modules.size();
+  for (const BayStep& q : steps) {
+    if (q.kind != "module_set" || StageIndexOf(layout, q) != stage) continue;
+    const auto at = std::find(layout.order.modules.begin(), layout.order.modules.end(), q.index);
+    const size_t k = static_cast<size_t>(at - layout.order.modules.begin());
+    if (k < first) {
+      first = k;
+      best = q.number;
+    }
+  }
+  return best;
+}
+
 bool BackThroughWay(const Layout& layout, const BayStep& step) {
   return layout.ways_when_clear && step.kind == "to_wait";
 }
