@@ -51,6 +51,8 @@
 #ifndef LAYOUT_LAYOUT_LINE_H_
 #define LAYOUT_LAYOUT_LINE_H_
 
+#include <vector>
+
 #include <nlohmann/json.hpp>
 
 #include "bay/bay_hardware.h"
@@ -94,6 +96,19 @@ int NextOnPallet(const Layout& l, int index);
 // that are on another pallet than the one nearest `arm` may not have left
 // yet: they are kept too (far from the arm, they only make the world larger).
 int LineOnPallets(const Layout& l, const ArmUse& arm, int on_pallets, int total);
+
+// A mixed run of a line (run 295, `counts` each bay's modules): each arm
+// takes from its own pallet, so after bays of one count a pallet holds what
+// its own takes left, not what the other count's numbering of the points
+// assumes. The pallets' points and the module_take work's of both layouts
+// are named again in the order the run takes them: bay b's take i is the
+// point BayRun::taken[b] + i, on the pallet its own layout puts its take i
+// on, each pallet's takes in turn from the top of its stack; the points no
+// bay takes follow. Nothing in the cell changes, only the names of its
+// pallets' modules. Call it once, on the layouts as read. False, and
+// nothing changed, off a line, without points, when the layouts' pallets
+// differ, or a pallet would run out before the pallets' total does.
+bool NameLineRunPoints(const std::vector<int>& counts, Layout* layout, Layout* twin);
 
 }  // namespace cell::layout
 

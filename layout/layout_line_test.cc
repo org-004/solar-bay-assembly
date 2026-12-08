@@ -1,6 +1,7 @@
 // Line G's fields (run 290): the line's "rail" and "takes_early" read and
 // refused, RailMassOf, each arm's first take of a stop made early, and
-// LineSetBefore putting a stop's module sets in the layout's order.
+// LineSetBefore putting a stop's module sets in the layout's order; a mixed
+// run's pallet points named in the run's order (NameLineRunPoints, run 295).
 
 #include <cstdlib>
 #include <fstream>
@@ -98,6 +99,76 @@ TEST(LineG, EachArmsFirstTakeOfAStopIsEarly) {
   ASSERT_TRUE(f) << error;
   EXPECT_EQ(LineSetBefore(*f, steps, steps[5]), -1);
   EXPECT_FALSE(FirstRailEarly(*f, steps, steps[2]));
+}
+
+
+// Where a run's take `taken + i` lies, against where it must: on the pallet
+// its own layout puts take i on, below every module the run took from that
+// pallet before. Returns the takes that lie elsewhere.
+int TakesMisplaced(const Layout& g, const Layout& m8, const Layout& named_g,
+                   const Layout& named_m8, const std::vector<int>& counts) {
+  std::vector<int> from(g.pallets.size(), 0);
+  int taken = 0, wrong = 0;
+  for (int n : counts) {
+    const Layout& own = n == BayModules(g) ? g : m8;
+    const Layout& named = n == BayModules(g) ? named_g : named_m8;
+    for (int i = 0; i < n; ++i) {
+      int p0 = -1, s0 = -1, p = -1, s = -1;
+      PalletPlaceOf(own, i, &p0, &s0);
+      PalletPlaceOf(named, taken + i, &p, &s);
+      const Work* w0 = FindWork(own, "module_take", i);
+      const Work* w = FindWork(named, "module_take", taken + i);
+      const bool same_arm = w0 != nullptr && w != nullptr && w0->arm == w->arm;
+      wrong += p != p0 || p0 < 0 || s != from[static_cast<size_t>(p0)] || !same_arm ? 1 : 0;
+      if (p0 >= 0) ++from[static_cast<size_t>(p0)];
+    }
+    taken += n;
+  }
+  return wrong;
+}
+
+TEST(LineG, MixedRunTakesEachPalletInTurn) {
+  std::string error;
+  const std::optional<Layout> g = LoadLayout(LayoutPath("rover_cell_line_g"), &error);
+  ASSERT_TRUE(g) << error;
+  const std::optional<Layout> m8 = LoadLayout(LayoutPath("rover_cell_line_g_m8"), &error);
+  ASSERT_TRUE(m8) << error;
+  for (const std::vector<int>& counts :
+       {std::vector<int>{9, 9, 9, 8, 8, 8}, std::vector<int>{8, 8, 8, 9, 9, 9},
+        std::vector<int>{9, 8, 9, 8}}) {
+    // The points as read hold for bays of one count only: the twin's bays
+    // after the layout's take modules no longer on their pallets.
+    EXPECT_GT(TakesMisplaced(*g, *m8, *g, *m8, counts), 0) << counts.size();
+    Layout a = *g, b = *m8;
+    ASSERT_TRUE(NameLineRunPoints(counts, &a, &b));
+    EXPECT_EQ(TakesMisplaced(*g, *m8, a, b, counts), 0) << counts.front();
+    // Every point once, each pallet its own count.
+    std::vector<int> seen(72, 0);
+    for (const Layout* l : {&a, &b}) {
+      for (size_t k = 0; k < l->pallets.size(); ++k) {
+        EXPECT_EQ(static_cast<int>(l->pallets[k].points.size()), l->pallets[k].modules);
+        for (int n : l->pallets[k].points) ++seen.at(static_cast<size_t>(n));
+      }
+    }
+    for (int n : seen) EXPECT_EQ(n, 2);
+  }
+  // A run of one count names the points as they were read.
+  Layout a = *g, b = *m8;
+  ASSERT_TRUE(NameLineRunPoints({9, 9, 9}, &a, &b));
+  EXPECT_EQ(TakesMisplaced(*g, *m8, a, b, {9, 9, 9}), 0);
+  for (int i = 0; i < 27; ++i) {
+    int p = -1, s = -1, p0 = -1, s0 = -1;
+    PalletPlaceOf(a, i, &p, &s);
+    PalletPlaceOf(*g, i, &p0, &s0);
+    EXPECT_EQ(p, p0) << i;
+    EXPECT_EQ(s, s0) << i;
+  }
+  // Not a line: nothing named.
+  const std::optional<Layout> v13 = LoadLayout(LayoutPath("rover_cell_v13"), &error);
+  const std::optional<Layout> v13_m8 = LoadLayout(LayoutPath("rover_cell_v13_m8"), &error);
+  ASSERT_TRUE(v13 && v13_m8) << error;
+  Layout c = *v13, d = *v13_m8;
+  EXPECT_FALSE(NameLineRunPoints({9, 8}, &c, &d));
 }
 
 }  // namespace

@@ -201,7 +201,8 @@ struct BayClock {
   double tube_start = 0.0;  // Its tube_in's start (start - shift, at most 0).
   bool early = false;       // Steps that do not touch the bay may start early,
   double early_from = 0.0;  // from here.
-  int taken = 0;            // Modules taken from the pallets before the bay.
+  int taken = 0;            // Modules taken from the pallets before the bay,
+  int taken_before = 0;     // and before the bay before (0 after a fresh set).
 };
 
 // The least distance from `moving` (posed in d) to the tube at `u` (0 .. 1)

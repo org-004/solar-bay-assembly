@@ -108,6 +108,7 @@ PlanResult PlanBays(const Layout& layout, const Layout* twin, const ModelPaths& 
       clock.early_from = std::max(start, last_out.t1) - clock.shift;
     }
     clock.taken = run.taken[b];
+    clock.taken_before = b > 0 && run.taken[b] > 0 ? run.taken[b - 1] : 0;
     double shift = clock.shift;
     PlanResult r = plan_bay(b, *run.layouts[b], *run.reports[b], clock);
     if (b > 0 && line && r.plan.complete) {
@@ -187,8 +188,19 @@ PlanResult PlanRun(const Layout& layout, const Layout* twin, const ModelPaths& p
                    const PlanOptions& options) {
   const auto t0 = std::chrono::steady_clock::now();
   std::vector<CheckReport> reports;
+  // A line's mixed run (run 295): its bays are planned on the layouts with
+  // their pallets' points named in the run's order (NameLineRunPoints), with
+  // the checker's reports of the layouts as read; the verifier names them
+  // again from those.
+  Layout named = layout, named_twin = twin != nullptr ? *twin : Layout{};
+  const bool renamed = twin != nullptr && !options.bay_modules.empty() &&
+                       NameLineRunPoints(options.bay_modules, &named, &named_twin);
+  if (renamed) {
+    reports.push_back(CheckLayout(layout, paths));
+    reports.push_back(CheckLayout(*twin, paths));
+  }
   PlanResult r = PlanBays(
-      layout, twin, paths, options,
+      renamed ? named : layout, renamed ? &named_twin : twin, paths, options,
       [&](int bay, const Layout& l, const CheckReport& report, const BayClock& clock) {
         return PlanOneBay(l, paths, layout_sha256, options, bay, report, clock);
       },

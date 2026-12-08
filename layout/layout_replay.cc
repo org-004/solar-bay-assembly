@@ -1018,9 +1018,8 @@ VerifyReport VerifyRunWithReports(const Layout& layout, const Layout* twin,
   }
   if (mixed && (twin == nullptr || twin_report == nullptr || twin->name != plan.twin ||
                 twin_sha256 != plan.twin_sha256)) {
-    r.faults.push_back("the plan is a mixed run with twin " + plan.twin + " (sha256 " +
-                       plan.twin_sha256 + "), verified with " +
-                       (twin != nullptr ? twin->name + " (sha256 " + twin_sha256 + ")" : "none"));
+    r.faults.push_back("the plan is a mixed run with twin " + plan.twin + " (sha256 " + plan.twin_sha256 +
+                       "), verified with " + (twin ? twin->name + " (sha256 " + twin_sha256 + ")" : "none"));
     r.ok = false;
     return r;
   }
@@ -1094,8 +1093,9 @@ VerifyReport VerifyRunWithReports(const Layout& layout, const Layout* twin,
     r.faults.push_back("the plan is of layout " + plan.layout + ", not " + layout.name);
   }
   std::string error;
-  // One scene for each stage (layout/layout_plan_stages.h) of each layout;
-  // bay 0's first plays.
+  Layout named = layout, named_twin = mixed ? *twin : Layout{};  // NameLineRunPoints, run 295.
+  if (mixed) NameLineRunPoints(plan.bay_modules, &named, &named_twin);
+  // One scene for each stage (layout/layout_plan_stages.h) of each layout; bay 0's first plays.
   std::vector<const Layout*> layouts;
   std::vector<const CheckReport*> reports;
   for (int b = 0; b < (mixed ? static_cast<int>(plan.bay_modules.size()) : 0); ++b) {
@@ -1105,7 +1105,7 @@ VerifyReport VerifyRunWithReports(const Layout& layout, const Layout* twin,
                              plan.bay_modules[b]));
       return r;
     }
-    layouts.push_back(own ? &layout : twin);
+    layouts.push_back(own ? &named : &named_twin);
     reports.push_back(own ? &report : twin_report);
   }
   if (mixed && static_cast<int>(layouts.size()) != plan.bays) {
@@ -1113,7 +1113,7 @@ VerifyReport VerifyRunWithReports(const Layout& layout, const Layout* twin,
                            layouts.size()));
     return r;
   }
-  const BayRun run = mixed ? BaysOf(layouts, reports) : SameBays(layout, report, plan.bays);
+  const BayRun run = mixed ? BaysOf(layouts, reports) : SameBays(named, report, plan.bays);
   std::map<const Layout*, Scenes> scenes;
   std::vector<const Scenes*> scenes_of;
   std::vector<const LayoutScene*> first_of;
@@ -1129,7 +1129,7 @@ VerifyReport VerifyRunWithReports(const Layout& layout, const Layout* twin,
     first_of.push_back(scenes[l].front().get());
   }
   const PlanPlayer player(*first_of.front(), run, plan);
-  Verifier v(layout, plan, run, scenes_of, player, options, &r);
+  Verifier v(named, plan, run, scenes_of, player, options, &r);
   v.Run();
   if (options.schedule) ScheduleDistances(first_of, run, plan, options, v.bay_end(), &r);
   r.ok = r.faults.empty();
