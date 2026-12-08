@@ -267,6 +267,7 @@ cc_binary(
         ":layout_check",
         ":layout_model",
         ":layout_report",
+        "//core:heavy_lock",
     ],
 )
 
@@ -822,6 +823,7 @@ cc_binary(
         ":layout_margins",
         ":layout_model",
         ":layout_plan",
+        "//core:heavy_lock",
     ],
 )
 

@@ -42,6 +42,7 @@
 #include <string>
 #include <vector>
 
+#include "core/heavy_lock.h"
 #include "layout/layout.h"
 #include "layout/layout_check.h"
 #include "layout/layout_model.h"
@@ -195,6 +196,7 @@ const char kUsage[] =
 }  // namespace
 
 int main(int argc, char** argv) {
+  cell::WaitForHeavyLock("check_layout");
   std::string name, report_out;
   bool steps = false, summary = false, pretty = false, list = false;
   cell::layout::CheckOptions options;

@@ -11,6 +11,11 @@ to work. Tell a subagent you brief to read it first.
 - In a slot, every `bazel build`/`test` gets the slot's memory budget (`tools/bazel`, run by
   Bazelisk; the limit less 2,048 MiB): nothing to add. CI and a machine with no limit are unchanged.
 - One Bazel command at a time per checkout; a git worktree has a lock of its own.
+- One heavy process at a time per container: `plan_layout`, `check_layout` and `run_physics`
+  started by hand wait, with a line on stderr naming what they wait for, while another one or a
+  `tools/bazel` build, test or run is going, and a build or test waits for them (`core/heavy_lock.h`;
+  `query`, `info` and the like do not wait). `SBA_HEAVY_PARALLEL=1` skips it where two at once are
+  known to fit.
 - The large tests (`bazel query 'attr(size, large, tests(//...))'`) replay and score the
   committed plans and take minutes each. Run them when your change can move a plan, a score
   or a physics record.

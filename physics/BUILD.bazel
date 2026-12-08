@@ -109,6 +109,7 @@ cc_binary(
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES,
     env = LAYOUT_ENV | {"PLAN_DIR": "rover_cell/plans"},
     deps = [
+        "//core:heavy_lock",
         "//layout:layout",
         "//layout:layout_model",
         "//layout:layout_player",
