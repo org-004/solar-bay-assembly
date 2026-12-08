@@ -23,7 +23,6 @@ shaper yaw (Hz)                                               1.549      1.733  
 shaper overhangs (Hz)                                         2.731      3.351  sensed: the site's last release, the model's tables (first bay: robust)
 P3 settle window 0.5/across (s)                              0.3281     0.3201  sensed: the site's last release, the model's tables (first bay: robust)
 P3 Z window 0.5/min(along, overhangs) (s)                    0.1831     0.1771  sensed: the site's last release, the model's tables (first bay: robust)
-P6 slide period 1/along (s)                                  0.3427     0.3542  sensed: the site's last release, the model's tables (first bay: robust)
 scene: rover's stop, masts' midpoint from the joint (m)       5.308      4.164  told: the hand-over pose of the bay it carries
 scene: far pile's seat from the joint (m)                     10.12      8.972  measured: the camera's saddle seat
 scene: placed bay's length (m)                                10.62      9.472  the scene's (the same type as the new bay)

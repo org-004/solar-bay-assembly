@@ -744,7 +744,8 @@ void PrintTypeValues(const fp::RunSettings& a, const fp::RunSettings& b) {
       {"P3 settle window 0.5/across (s)", 0.5 / u.across_hz, 0.5 / v.across_hz, table},
       {"P3 Z window 0.5/min(along, overhangs) (s)", 0.5 / std::min(u.along_hz, u.overhang_hz),
        0.5 / std::min(v.along_hz, v.overhang_hz), table},
-      {"P6 slide period 1/along (s)", 1 / u.along_hz, 1 / v.along_hz, table},
+      {"P6 slide period, the controller's (s)", fp::ControllerSettings(fp::Draw{}, a).slide_period,
+       fp::ControllerSettings(fp::Draw{}, b).slide_period, table},  // task 279: 1/slide_hz
       {"scene: rover's stop, masts' midpoint from the joint (m)", x.SpanCentre(), y.SpanCentre(),
        "told: the hand-over pose of the bay it carries"},
       {"scene: far pile's seat from the joint (m)", x.length - fp::kSaddleBeforeEnd, y.length - fp::kSaddleBeforeEnd,
