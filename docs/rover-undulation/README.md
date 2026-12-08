@@ -11,5 +11,6 @@ Which crests and dips at pile A (the pile behind the joint) the rover places, an
   and P6 timeouts). Crests bind on the masts' pitch at engage (9 modules 1.50 deg worst case).
 - `sweeps/`: 20 draws a point (seed 1, 300 kN/m, `--each`) at acad3f8, both bays, pile tops 1.21 and
   1.47 m; the first line of each file is its command.
+- `r5/`: run 254's dropped corners at 150 and 500 kN/m, 50 draws each at acad3f8.
 - `fix/`: the same points for the 9-module bay's crests with P7's turn pivoting toward the face's rim
   (task 285, `field_placement/placement_control.cc`), and `--mix --sweep 100` on it.
