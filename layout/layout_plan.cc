@@ -24,6 +24,7 @@
 #include <tuple>
 
 #include "layout/layout_bays.h"
+#include "layout/layout_plan_cache.h"
 #include "layout/layout_plan_stages.h"
 #include "layout/layout_plan_tries.h"
 #include "layout/layout_stages.h"
@@ -246,10 +247,9 @@ class Planner {
   std::map<int, int> index_of_step_;           // Step number to report.steps index.
   std::vector<ArmPlan> rows_;
   std::vector<ArmState> state_;
-  std::map<std::tuple<int, std::string, std::string>, std::vector<MovingGeom>>
-      sets_;
-  std::map<std::tuple<int, std::string, std::string>, std::vector<Obstacle>>
-      obstacle_sets_;
+  std::map<std::tuple<int, std::string, std::string>, std::vector<MovingGeom>> sets_;
+  std::map<std::tuple<int, std::string, std::string>, std::vector<Obstacle>> obstacle_sets_;
+  mutable MoveTrajectoryCache trajectories_;  // Moves played by StateAt and Check (one thread: Schedule).
   std::vector<BayEvent> events_;
   std::unique_ptr<ClearWays> ways_;  // ways_when_clear.
   // The blocks in the order they were placed, for each its arm's row
@@ -928,7 +928,7 @@ void Planner::StateAt(int a, double t, Config* c, std::string* tool,
       [](double v, const Segment& s) { return v < s.t1; });
   if (it == segs.end()) it = segs.end() - 1;
   *segment = static_cast<int>(it - segs.begin());
-  *c = ConfigAt(*it, motions_[a], f_, t);
+  *c = trajectories_.At(a, *it, motions_[a], f_, t);
   *tool = it->tool;
   *held = it->held;
 }
@@ -977,7 +977,7 @@ Planner::Conflict Planner::Check(int a, const Block& b, double s, mjData* d) {
       const double rel = t - s;
       while (seg + 1 < b.segs.size() && rel >= b.segs[seg].t1) ++seg;
       const Segment& sg = b.segs[seg];
-      mine = ConfigAt(sg, m, f_, rel);
+      mine = trajectories_.At(a, sg, m, f_, rel);
       tool = sg.tool;
       held = sg.held;
       kind = sg.kind;
