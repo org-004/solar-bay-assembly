@@ -78,6 +78,9 @@ struct SwayDamperSettings {
   // Task 311: the bay's across sway (the rover's roll on its tyres) damped
   // through the side-shift from the unit's roll rate times tilt_height (off).
   bool damp_across = false;
+  // The hand-over waits until the damping's commands are this small (the placement's controller
+  // starts from zero on every axis: a larger step at the hand-over took Z3 to 3,228 N, task 311).
+  double pitch_handover = 0.005 * 3.14159265358979 / 180.0, across_handover = 0.0002;  // rad; m
   // 0.068 at 20 Hz went unstable (both signs, task 311); 0.02 through 5 Hz held at zero error.
   double across_gain_s = 0.02, across_max = 0.005, across_lowpass_hz = 5.0;  // s; m; Hz
   double pitch_lowpass_hz = 20.0;  // the pitch rate's filter (100 Hz took the cradles' Z to 2,964 N on gyro noise)
