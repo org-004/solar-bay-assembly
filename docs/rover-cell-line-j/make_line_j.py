@@ -39,23 +39,26 @@ F = I.H.load_g().F
 HOLE_ROW = F.HOLE_ROW  # 0.548: the hole rows, 1,096 mm apart.
 Y_PLACE = (F.Y_MOD0, F.Y_MOD1)
 BASE_Z = 0.45          # Each arm's base above the ground, on a low pedestal on the deck.
-# Each arm's base (|x| across the tube, y along it) and wait, by name; screened with
-# check_layout's reach, clearance and approach rows (docs/rover-cell-line-j/README.md).
-# Each reaches its hole elbow up, its upper arm leaning back and its forearm level under
-# the rails. Place 0's hole 0 and place 1's hole 2 (48 mm apart on the rail the two
-# modules share, never worked at once) stand 0.9 m apart; the arms beside a module arm's
-# pedestal stand in at 1.22 m, the others out at 1.6-1.9 m.
+# Each arm's base (|x| across the tube, y along it), wait and stow, by name; screened with
+# check_layout's reach, clearance, approach, transport and gap rows
+# (docs/rover-cell-line-j/README.md). Each reaches its hole elbow up, its upper arm
+# leaning back and its forearm level under the rails. Place 0's hole 0 and place 1's
+# hole 2 (48 mm apart on the rail the two modules share, never worked at once) stand
+# 0.8 m apart; the arms beside a module arm's pedestal stand in at 1.22-1.24 m (their
+# turrets 2 mm inside the lane's band in transit), the others out at 1.4-1.9 m.
 BASES = {"rivet_arm_02": (1.6, -0.312), "rivet_arm_00": (1.5, -1.05),
-         "rivet_arm_12": (1.22, -1.82), "rivet_arm_10": (1.22, -2.552),
-         "rivet_arm_03": (1.22, -0.312), "rivet_arm_01": (1.22, -1.05),
-         "rivet_arm_13": (1.9, -1.95), "rivet_arm_11": (1.6, -2.552)}
+         "rivet_arm_12": (1.24, -1.82), "rivet_arm_10": (1.22, -2.6),
+         "rivet_arm_03": (1.22, -0.312), "rivet_arm_01": (1.24, -1.05),
+         "rivet_arm_13": (1.9, -2.1), "rivet_arm_11": (1.4, -2.552)}
 FEED_X = 3.05          # The supply units along each platform's outer edge.
 FEED_Y = {"a": (0.25, -0.20, -0.65, -1.10), "b": (-1.65, -2.05, -2.45, -2.82)}
 WAIT = [0, -130, 150, 0, 0, 0]  # Upper arm leaning back, forearm level toward the lane.
-WAITS = {"rivet_arm_01": [40, -130, 150, 0, 0, 0],  # Turned off the module arm's base.
-         "rivet_arm_12": [40, -130, 150, 0, 0, 0]}
+WAITS = {"rivet_arm_01": [30, -130, 150, 0, 0, 0],  # Turned off the module arm's base.
+         "rivet_arm_12": [10, -125, 150, 0, 0, 0]}
 STOW = [180, -90, 150, 0, 90, 0]  # In transit: turned away from the lane, folded.
-STOWS = {}
+FOLD = [90, -150, 120, 0, 0, 0]   # In transit: turned along the tube, folded tight.
+STOWS = {"rivet_arm_00": FOLD, "rivet_arm_01": FOLD, "rivet_arm_12": FOLD,
+         "rivet_arm_13": [-90, -150, 120, 0, 0, 0], "rivet_arm_03": [150, -90, 150, 0, 90, 0]}
 BASE_ZS = {"rivet_arm_13": 0.65}  # By arm, where its base's height differs.
 
 RIVET_TOOL = {
