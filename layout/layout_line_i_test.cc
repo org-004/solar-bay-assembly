@@ -59,8 +59,12 @@ TEST(LineI, NoHoldDownsAndTwoLanes) {
   EXPECT_EQ(l->line->held_after_swing, (std::vector<std::string>{"rail_arm_0", "rail_arm_1"}));
   for (const Item& it : l->items) EXPECT_EQ(it.name.rfind("hold_down", 0), std::string::npos);
   for (const Work& w : l->work) {
-    if (w.kind == "rail_set") EXPECT_DOUBLE_EQ(w.process_s, 3.0) << w.arm;
-    if (w.kind == "strap_bolt") EXPECT_DOUBLE_EQ(w.process_s, 6.0) << w.arm;
+    if (w.kind == "rail_set") {
+      EXPECT_DOUBLE_EQ(w.process_s, 3.0) << w.arm;
+    }
+    if (w.kind == "strap_bolt") {
+      EXPECT_DOUBLE_EQ(w.process_s, 6.0) << w.arm;
+    }
   }
   // Rail k is picked in lane k % 2: the even rails 1.456 m toward -Y of the odd.
   const std::vector<WorkPoint> takes = WorkPoints(*l, "rail_take");
