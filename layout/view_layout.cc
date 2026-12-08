@@ -52,6 +52,14 @@
 //                time T is written, which tools/video/shot_viewer.sh turns
 //                into a picture. tools/video/play_gif.sh makes a GIF.
 //                Parts that are not there at the instant are not drawn.
+//                On a line (layout/layout_line.h) the hold-downs' beams and
+//                the rivet units' carriages, items drawn parked, move as the
+//                plan times them (layout/view_line_motion.h, run 302): a
+//                beam lowers onto its rail at the end of the rail's set and
+//                lifts at the end of its strap's bolt; the heads go across to
+//                the module's span, rise into the rails, set and drop in each
+//                module's rivet set, drawn opaque yellow. Drawing only: the plan is
+//                not changed.
 // Every other option is the plain viewer's (src/viewer.cc, viewer/viewer_lib.h):
 // the camera pose, --size, --record, --quit-at, --groups, ... --groups 3
 // shows the arms' collision geoms, --groups 4 the flange and work sites.
@@ -78,10 +86,12 @@
 
 #include "layout/layout.h"
 #include "layout/layout_check.h"
+#include "layout/layout_line.h"
 #include "layout/layout_model.h"
 #include "layout/layout_plan.h"
 #include "layout/layout_plan_stages.h"
 #include "layout/layout_scene.h"
+#include "layout/view_line_motion.h"
 #include "core/mj_handles.h"
 #include "physics/physics_run.h"
 #include "viewer/viewer_lib.h"
@@ -179,6 +189,9 @@ int Play(const cell::layout::Layout& layout, const std::string& name,
   cell::ModelPtr model(mj_copyModel(nullptr, &scene->model()));
   cell::DataPtr data = cell::MakeData(*model);
   const LayoutHandles& h = scene->handles();
+  const LineMotion line_motion(layout, player, *model);
+  line_motion.Highlight(model.get());
+  if (IsLine(layout)) std::fprintf(stderr, "%s\n", line_motion.Summary().c_str());
 
   // Every geom of the body of any geom in the list: a part is hidden wholly.
   auto whole = [&](const std::vector<int>& geoms) {
@@ -294,6 +307,7 @@ int Play(const cell::layout::Layout& layout, const std::string& name,
         for (int i = 0; i < 3; ++i) data->geom_xpos[3 * g + i] += w.rover_offset[i];
       }
     }
+    line_motion.Apply(t, data.get());
     lines.clear();
     char line[200];
     std::snprintf(line, sizeof(line), "t = %.2f s of %.2f s, x%g", t, end, play.speed);

@@ -71,3 +71,24 @@ up (0.15 m); the touch comes at its first instant. Left as reported (not fixed);
 rail 8's set lies under other counted steps, so physics_share does not move. A tolerance of a
 few micrometres for pairs near by design in the physics harness, or a 1 mm lift before the jaws
 open, would count it.
+
+## Close-ups (run 302)
+
+[`rails.gif`](rails.gif) and [`module.gif`](module.gif), shown in the top README, are the committed
+plan played at real time (`viewer_layout --play`, not physics) at stop 3 of bay 0. Since run 302 the
+viewer moves the line's hold-down beams and rivet carriages as the plan times them, drawn opaque
+yellow (`layout/view_line_motion.h`). To re-shoot them for the next chosen line, start Xvfb
+(`library/pictures-and-recordings.md`) and run, with that line's schedule times:
+
+```
+# rails 4 and 5: from the rail takes (52.2 s) to the second hold-down lifted (75.9 s)
+tools/video/play_gif.sh rover_cell_line_h docs/rover-cell-line-h/rails.gif 960x600 1 52.0 76.2 64 \
+    --lookat 0.2,1.43,1.95 --distance 2.8 --azimuth 160 --elevation -12
+# module 2: from its take (52.2 s) to the arm's release after the rivets (66.8 s); low angle
+tools/video/play_gif.sh rover_cell_line_h docs/rover-cell-line-h/module.gif 960x600 1 52.0 67.0 64 \
+    --lookat 0.6,-0.86,1.8 --distance 3.2 --azimuth 215 --elevation 3
+```
+
+The times are the plan's steps (`set rail 4` ... `bolt rail 5`, `take module 2`, `set module 2` in
+`rover_cell/plans/rover_cell_line_h.json`). 10 frames a second, 64 colours, 720 px wide:
+1,537,873 and 1,292,046 bytes.

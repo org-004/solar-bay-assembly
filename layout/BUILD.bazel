@@ -196,7 +196,11 @@ cc_test(
 #   bazel run --config=opt //layout:viewer_layout -- below --state finished
 cc_binary(
     name = "viewer_layout",
-    srcs = ["view_layout.cc"],
+    srcs = [
+        "view_layout.cc",
+        "view_line_motion.cc",
+        "view_line_motion.h",
+    ],
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES,
     env = LAYOUT_ENV | {"PLAN_DIR": "rover_cell/plans"},
     deps = [
