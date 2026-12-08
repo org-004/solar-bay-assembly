@@ -957,8 +957,8 @@ TEST(LayoutCheck, TransportMassIsTheOwnersLimit) {
     ASSERT_NE(m, nullptr) << item;
     EXPECT_DOUBLE_EQ(m->limit, 13608.0);
     std::printf("%s: %.4f kg\n", item, m->figure);
-    // From the run of this test at 7ecbed7; rack b since task 227 (its pin_arm_c).
-    EXPECT_NEAR(m->figure, std::string(item) == "rack a mass" ? 3419.0 : 3274.0, 0.05)
+    // Since task 270 (v46): the tracks' maker's carriages (TMF-3 380 kg, TMF-1 78 kg).
+    EXPECT_NEAR(m->figure, std::string(item) == "rack a mass" ? 3095.0 : 2920.0, 0.05)
         << m->detail;
     EXPECT_TRUE(m->pass) << m->detail;
   }
