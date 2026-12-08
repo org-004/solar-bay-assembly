@@ -748,7 +748,7 @@
       "model": "kr20_r1810_2",
       "does": "A fixed KUKA KR 20 R1810-2 on a pedestal on platform a under module place 0: sets the two rivets of each module there on its side (holes 0 and 2, x -0.395 m) from below with its robot-fed rivet head, hole 2 while the module arm holds the module (tack), hole 0 after it has let go (finish); folded beside the lane, clear of the rover's masts and the tube, while the tube indexes.",
       "base_pos": [
-        -1.5,
+        -1.4,
         -0.86,
         0.45
       ],
@@ -808,11 +808,11 @@
       "first_tool": "rivet_tool",
       "stops": {},
       "wait_joints_deg": [
-        -26.4,
-        -133.4,
-        -87.4,
+        -28.6,
+        -126.2,
+        -98.8,
         -180.0,
-        -90.8,
+        -95.0,
         70.1
       ],
       "wait_track": 0.0,
@@ -1510,7 +1510,7 @@
             0.01
           ],
           "pos": [
-            -1.5,
+            -1.4,
             -0.86,
             0.375
           ]

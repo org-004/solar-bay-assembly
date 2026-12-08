@@ -1612,6 +1612,22 @@ cc_test(
     ],
 )
 
+# Line K (run 319): four rivet arms, modules held for their tack rivets.
+cc_test(
+    name = "layout_line_k_test",
+    size = "small",
+    srcs = ["layout_line_k_test.cc"],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES,
+    env = LAYOUT_ENV,
+    deps = [
+        ":layout",
+        ":layout_check",
+        ":layout_player",
+        "@googletest//:gtest_main",
+        "@nlohmann_json//:json",
+    ],
+)
+
 # Line I (run 303): rails held through their bolts, two-lane rail magazine.
 cc_test(
     name = "layout_line_i_test",

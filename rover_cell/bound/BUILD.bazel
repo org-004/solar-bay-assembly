@@ -90,6 +90,8 @@ cc_test(
         "rover_cell_line_i_m8.json",
         "rover_cell_line_j.json",
         "rover_cell_line_j_m8.json",
+        "rover_cell_line_k.json",
+        "rover_cell_line_k_m8.json",
     ],
     deps = [":bound"],
 )

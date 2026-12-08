@@ -51,12 +51,13 @@ MODELS = {
 MODEL = "kr20"
 # Each arm's base (|x| across the tube, y along it, z of the base) by model and name,
 # screened with check_layout (docs/rover-cell-line-k/README.md). KR 20: at the place's
-# middle (y), 1.4-1.5 m out, its base turned so that it leans back over its base toward the
+# middle (y), 1.4 m out (1.5 m left rivet_arm_0a's forearm 29 mm from the laminate at the
+# 400 mm span), its base turned so that it leans back over its base toward the
 # lane and reaches both holes at A1 +-26-29 deg (one IK branch). KR 10 (screened for the
 # smaller-arm answer): 1.08 m out on a 0.53 m pedestal, reaching forward elbow-down at A1
 # +-38.7 deg.
 BASES = {
-    "kr20": {"rivet_arm_0a": (1.5, -0.86, 0.45), "rivet_arm_0b": (1.4, -0.86, 0.45),
+    "kr20": {"rivet_arm_0a": (1.4, -0.86, 0.45), "rivet_arm_0b": (1.4, -0.86, 0.45),
              "rivet_arm_1a": (1.4, -2.004, 0.45), "rivet_arm_1b": (1.4, -2.004, 0.45)},
     "kr10": {"rivet_arm_0a": (1.08, -0.86, 0.9), "rivet_arm_0b": (1.08, -0.86, 0.9),
              "rivet_arm_1a": (1.08, -2.004, 0.9), "rivet_arm_1b": (1.08, -2.004, 0.9)},
@@ -71,7 +72,7 @@ YAW = {"kr20": {"a": 180, "b": 0}, "kr10": {"a": 0, "b": 180}}
 # so that no arm waits under the rail the two places share while the other arm works there,
 # and the wrist stays clear of the rover's body with the rover 100 mm across.
 WAITS = {
-    "kr20": {"rivet_arm_0a": [-26.4, -133.4, -87.4, -180.0, -90.8, 70.1],
+    "kr20": {"rivet_arm_0a": [-28.6, -126.2, -98.8, -180.0, -95.0, 70.1],
              "rivet_arm_0b": [28.6, -126.2, -98.8, 180.0, -95.0, 153.0],
              "rivet_arm_1a": [28.6, -126.2, -98.8, 0.0, 95.0, 0.0],
              "rivet_arm_1b": [-28.6, -126.2, -98.8, 180.0, -95.0, 141.4]},
