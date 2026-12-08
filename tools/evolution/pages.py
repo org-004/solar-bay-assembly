@@ -236,6 +236,29 @@ def cell(reg, v, name):
     return with_unit(name, items(reg, v).get(name))
 
 
+def mass_cell(reg, v):
+    """mass_in_transit_kg, said whole (layout/cell_mass.h, task 329) or robotics only."""
+    it = items(reg, v)
+    text = cell(reg, v, "mass_in_transit_kg")
+    if it.get("mass_in_transit_kg") is None:
+        return text
+    return text + (" (whole cell)" if "transit_load_a_kg" in it else " (robotics only)")
+
+
+def mass_lines(reg, v):
+    """The README's lead on the whole cell's mass in transit, when the card counts it."""
+    it = items(reg, v)
+    if "transit_load_a_kg" not in it:
+        return []
+    kg = lambda name: "none" if (it.get(name) or {}).get("value") is None else "%.1f kg" % it[name]["value"]
+    return ["Mass in transit, the whole cell (`rover_cell/mass/rows.csv`): **%s**; platform a %s, "
+            "platform b %s, each at most 13608.0 kg; %s of it not on a published figure (derived %s, "
+            "ours %s); the robotics alone %s." % (
+                kg("mass_in_transit_kg"), kg("transit_load_a_kg"), kg("transit_load_b_kg"),
+                kg("assumed_kg"), kg("assumed_kg_derived"), kg("assumed_kg_ours"),
+                kg("robotics_in_transit_kg")), ""]
+
+
 def plain(reg, v, name):
     it = items(reg, v).get(name)
     return "none" if it is None else fmt(name, it["value"])
@@ -404,7 +427,7 @@ def competition_table(reg, v, cands):
     for w in [v] + cands:
         rows.append([w["id"] + (" (this version)" if w is v else ""),
                      cycle_cell(reg, w), one_bay(reg, w), plain(reg, w, "arms"), plain(reg, w, "part_count"),
-                     cell(reg, w, "mass_in_transit_kg"), plain(reg, w, "failures_per_bay"),
+                     mass_cell(reg, w), plain(reg, w, "failures_per_bay"),
                      cycle_known(reg, w), "[%s](../docs/evolution/%s)" % (recording_name(w), recording_name(w)),
                      "[%s](../%s)" % (os.path.basename(w["layout"]["path"]), w["layout"]["path"])
                      if w.get("layout") else "none",
@@ -458,7 +481,7 @@ def direction_page(reg, d):
         bay = [one_bay(reg, v)] if of_bays(reg, vs) else []
         rows.append([v["id"], v["date"], v["title"] + (" (candidate)" if v["status"] == "candidate" else ""),
                      cycle_cell(reg, v)] + bay + [plain(reg, v, "arms"), plain(reg, v, "part_count"),
-                     cell(reg, v, "mass_in_transit_kg"), cycle_known(reg, v)])
+                     mass_cell(reg, v), cycle_known(reg, v)])
     L += table(["Version", "Date", "Title", "Cycle time"] + (["One bay"] if of_bays(reg, vs) else [])
                + ["Arms", "Part count", "Mass in transit", "Cycle time is"], rows) + [""]
     if any(items(reg, v).get("one_bay_s") is not None for v in vs):
@@ -628,6 +651,7 @@ def results_block(reg):
             continue
         card = reg.card(best)
         L += mix_lines(reg, best)
+        L += mass_lines(reg, best)
         L += ["![%s](%s)" % (alt_text(reg, best), best["recording"]), ""]
         m8 = m8_of(best)
         if m8:
@@ -641,7 +665,7 @@ def results_block(reg):
                          else " (%s)" % cycle_known(reg, v))] + ([one_bay(reg, v)] if bay else []) + [
                          plain(reg, v, "failures_per_bay"), plain(reg, v, "physics_share"),
                          plain(reg, v, "arms"), plain(reg, v, "part_count"),
-                         known_cell(reg, v, "placement_mm"), cell(reg, v, "mass_in_transit_kg"),
+                         known_cell(reg, v, "placement_mm"), mass_cell(reg, v),
                          gate_status(c) if c else "none"])
         L += table(["Version", "Cycle time"] + (["One bay"] if bay else []) + ["Failures per bay", "Physics share", "Arms",
                     "Part count", "Placement error",

@@ -58,7 +58,8 @@ filegroup(
         "//layout:__pkg__",
         "//physics:__pkg__",
     ],
-    srcs = glob(["scores/*.json"], allow_empty = True),
+    # mass/rows.csv: the whole cell's mass in transit (layout/cell_mass.h, task 329).
+    srcs = glob(["scores/*.json"], allow_empty = True) + ["mass/rows.csv"],
 )
 
 filegroup(

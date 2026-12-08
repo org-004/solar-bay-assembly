@@ -1,0 +1,149 @@
+// The whole cell's mass in transit (layout/cell_mass.h, task 329): the rows,
+// the committed cards of the lines counted whole, the gates.
+#include "layout/cell_mass.h"
+
+#include <algorithm>
+#include <cstdio>
+#include <fstream>
+#include <iterator>
+#include <optional>
+#include <string>
+#include <vector>
+
+#include <gtest/gtest.h>
+
+#include "layout/scorecard.h"
+
+namespace cell::layout {
+namespace {
+
+std::string ReadFile(const std::string& path) {
+  std::ifstream file(path, std::ios::binary);
+  return std::string((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+}
+
+std::vector<CellMassRow> Rows() {
+  std::string error;
+  const std::optional<std::vector<CellMassRow>> rows = LoadCellMass(CellMassPath(), &error);
+  EXPECT_TRUE(rows.has_value()) << error;
+  return rows.value_or(std::vector<CellMassRow>{});
+}
+
+Scorecard Card(const std::string& name) {
+  std::string error;
+  const std::optional<Scorecard> card =
+      ScorecardFromJson(ReadFile("rover_cell/scores/" + name + ".json"), &error);
+  EXPECT_TRUE(card.has_value()) << name << ": " << error;
+  return card.value_or(Scorecard{});
+}
+
+double Sum(const std::vector<CellMassRow>& rows, const std::string& platform) {
+  double kg = 0.0;
+  for (const CellMassRow& r : rows) {
+    if (platform.empty() || r.platform == platform) kg += r.qty * r.unit_kg;
+  }
+  return kg;
+}
+
+const Gate* GateOf(const Scorecard& card, const std::string& name) {
+  for (const Gate& g : card.gates) {
+    if (g.name == name) return &g;
+  }
+  return nullptr;
+}
+
+// The owner (2026-12-08): the cell runs on the site's power, so no generator
+// (run 321 counted an Atlas Copco QAS 100) and no battery bank is carried.
+TEST(CellMass, NoGeneratorIsCarried) {
+  for (const CellMassRow& r : Rows()) {
+    std::string text = r.item + " " + r.category + " " + r.source + " " + r.sizing;
+    std::transform(text.begin(), text.end(), text.begin(), [](unsigned char c) { return std::tolower(c); });
+    EXPECT_EQ(text.find("generator"), std::string::npos) << r.item;
+    EXPECT_EQ(text.find("qas 100"), std::string::npos) << r.item;
+  }
+}
+
+// Line J on run 325's skids, without the generator: 19,995 kg (325's figure).
+TEST(CellMass, LineJIsRun325sFigure) {
+  const std::vector<CellMassRow> rows = CellMassOf(Rows(), "rover_cell_line_j");
+  EXPECT_NEAR(Sum(rows, ""), 19995.0, 1.0);
+  EXPECT_NEAR(Sum(rows, "a"), 10417.0, 1.0);
+  EXPECT_NEAR(Sum(rows, "b"), 9578.0, 1.0);
+  // The twin is the same cell.
+  EXPECT_EQ(CellMassOf(Rows(), "rover_cell_line_j_m8").size(), rows.size());
+  EXPECT_TRUE(CellMassOf(Rows(), "rover_cell_v13").empty());
+}
+
+// Each committed card of a line counted whole states its rows' sums, and its
+// gates as ApplyCellMass makes them.
+TEST(CellMass, CommittedCardsAreTheirRows) {
+  for (const char* name : {"rover_cell_line_i", "rover_cell_line_j", "rover_cell_line_k",
+                           "rover_cell_line_i_m8", "rover_cell_line_j_m8", "rover_cell_line_k_m8"}) {
+    const Scorecard card = Card(name);
+    const std::vector<CellMassRow> rows = CellMassOf(Rows(), name);
+    ASSERT_FALSE(rows.empty()) << name;
+    ASSERT_EQ(card.cell_mass.size(), rows.size()) << name;
+    const Measure* mass = FindMeasure(card, "mass_in_transit_kg");
+    ASSERT_NE(mass, nullptr);
+    ASSERT_TRUE(mass->value.has_value()) << name;
+    EXPECT_NEAR(*mass->value, Sum(rows, ""), 0.06) << name;
+    EXPECT_EQ(mass->rank, "P0");
+    for (const char* p : {"a", "b"}) {
+      const Gate* g = GateOf(card, std::string("transit_load_") + p + "_kg");
+      ASSERT_NE(g, nullptr) << name;
+      EXPECT_NEAR(g->figure, Sum(rows, p), 0.06) << name;
+      EXPECT_EQ(g->limit, 13608.0);
+    }
+    EXPECT_EQ(GateOf(card, "mass_in_transit_kg"), nullptr) << name;
+    const Measure* assumed = FindMeasure(card, "assumed_kg");
+    ASSERT_NE(assumed, nullptr);
+    double not_published = 0.0;
+    for (const CellMassRow& r : rows) not_published += r.basis == "published" ? 0.0 : r.qty * r.unit_kg;
+    EXPECT_NEAR(*assumed->value, not_published, 0.06) << name;
+    // The 9-module cards carry the seconds gate over the mix.
+    const bool nine = std::string(name).find("_m8") == std::string::npos;
+    EXPECT_EQ(GateOf(card, "s_per_module") != nullptr, nine) << name;
+    // Applying again changes nothing.
+    Scorecard again = card;
+    ApplyCellMass(&again, rows);
+    EXPECT_EQ(ScorecardToJson(again), ScorecardToJson(card)) << name;
+  }
+}
+
+// Over the seconds gate a card has no mass figure and fails; without rows it
+// is the robotics-only card again.
+TEST(CellMass, SecondsGateAndNoRows) {
+  const Scorecard k = Card("rover_cell_line_k");
+  ASSERT_TRUE(k.mix.has_value());
+  Scorecard slow = k;
+  for (Measure& m : slow.mix->measures) {
+    if (m.name == "s_per_module") m.value = 18.0;
+  }
+  ApplyCellMass(&slow, CellMassOf(Rows(), "rover_cell_line_k"));
+  EXPECT_FALSE(FindMeasure(slow, "mass_in_transit_kg")->value.has_value());
+  EXPECT_FALSE(GateOf(slow, "s_per_module")->pass);
+  EXPECT_FALSE(slow.pass);
+  Scorecard bare = k;
+  ApplyCellMass(&bare, {});
+  EXPECT_TRUE(bare.cell_mass.empty());
+  EXPECT_EQ(FindMeasure(bare, "transit_load_a_kg"), nullptr);
+  ASSERT_NE(GateOf(bare, "mass_in_transit_kg"), nullptr);
+  EXPECT_NEAR(*FindMeasure(bare, "mass_in_transit_kg")->value, 7824.0, 0.05);
+}
+
+TEST(CellMass, BadRowsAreRefused) {
+  const std::string head = "layouts,platform,category,item,qty,unit_kg,basis,source,url,sizing\n";
+  for (const std::string& body :
+       {std::string("x,c,arms,arm,1,10,ours,s,,\n"), std::string("x,a,arms,arm,0,10,ours,s,,\n"),
+        std::string("x,a,arms,arm,1,10,guess,s,,\n"), std::string("x,a,arms,\"arm,1,10,ours,s,,\n"),
+        std::string("x,a,arms,arm,1,10,ours,,,\n")}) {
+    const std::string path = std::string(std::getenv("TEST_TMPDIR")) + "/rows.csv";
+    std::ofstream(path) << head << body;
+    std::string error;
+    EXPECT_FALSE(LoadCellMass(path, &error).has_value()) << body;
+    EXPECT_FALSE(error.empty());
+  }
+}
+
+}  // namespace
+}  // namespace cell::layout

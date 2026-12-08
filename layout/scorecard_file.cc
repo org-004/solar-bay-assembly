@@ -258,6 +258,21 @@ std::string ScorecardToJson(const Scorecard& card) {
     left.push_back(e);
   }
   j["mass_left_out"] = left;
+  if (!card.cell_mass.empty()) {
+    OJson rows = OJson::array();
+    for (const CellMassPart& p : card.cell_mass) {
+      OJson e = OJson::object();
+      e["platform"] = p.platform;
+      e["category"] = p.category;
+      e["item"] = p.item;
+      e["qty"] = p.qty;
+      e["unit_kg"] = p.unit_kg;
+      e["kg"] = p.kg;
+      e["basis"] = p.basis;
+      rows.push_back(e);
+    }
+    j["cell_mass"] = rows;
+  }
   OJson ops = OJson::array();
   for (const OperationCount& o : card.operations) {
     OJson e = OJson::object();
@@ -344,6 +359,19 @@ std::optional<Scorecard> ScorecardFromJson(const std::string& text,
                 e.at("name").get<std::string>(), e.at("mass_kg").get<double>()};
       p.why = e.at("why").get<std::string>();
       card.mass_left_out.push_back(p);
+    }
+    if (j.contains("cell_mass")) {
+      for (const nlohmann::json& e : j.at("cell_mass")) {
+        CellMassPart p;
+        p.platform = e.at("platform").get<std::string>();
+        p.category = e.at("category").get<std::string>();
+        p.item = e.at("item").get<std::string>();
+        p.qty = e.at("qty").get<int>();
+        p.unit_kg = e.at("unit_kg").get<double>();
+        p.kg = e.at("kg").get<double>();
+        p.basis = e.at("basis").get<std::string>();
+        card.cell_mass.push_back(p);
+      }
     }
     for (const nlohmann::json& e : j.at("operations")) {
       OperationCount o;
