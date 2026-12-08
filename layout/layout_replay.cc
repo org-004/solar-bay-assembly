@@ -914,14 +914,14 @@ class Verifier {
       if (s.kind == "strap_bolt") {
         before(end_of_work("rail_set", s.index), Fmt("rail %d's set has ended", s.index));
       }
-      if (s.kind == "locate" || s.kind == "pin" || s.kind == "swage") {
+      if (IsHoleKind(s.kind)) {  // A rivet (run 304) waits for its module's set alone.
         const int m = s.index / 4;
         before(end_of_work("module_set", m), Fmt("module %d's set has ended", m));
         // swage_after_pins (layout/layout.h): a swage after the module's last
         // pin, not after the swage before it.
         const bool after_pins = L.swage_after_pins && s.kind == "swage";
         auto it = after_pins ? last_pin.find(m) : last_hole.find(m);
-        if (it != (after_pins ? last_pin.end() : last_hole.end())) {
+        if (s.kind != "rivet" && it != (after_pins ? last_pin.end() : last_hole.end())) {
           auto t = times_.find(it->second);
           if (t != times_.end()) {
             before(t->second.end, StepName(Step(it->second), it->second) + " has ended");

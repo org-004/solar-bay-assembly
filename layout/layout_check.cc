@@ -472,7 +472,7 @@ StepScene Checker::At(const WorkPoint& p, Leg leg) const {
     BuiltInStage(*opt_.stage, PointCount(L_, "module_take"), &sc);
     // A hole of an earlier stage's module (Stage::holes): this stage's
     // rails and modules may be on or not yet; both count.
-    const bool hole = p.kind == "locate" || p.kind == "pin" || p.kind == "swage";
+    const bool hole = IsHoleKind(p.kind);
     if (hole && !Has(opt_.stage->modules, p.index / bay::kPinsPerModule)) {
       sc.built = {StageStart(), StageEnd()};
     }
@@ -1388,6 +1388,7 @@ std::vector<std::pair<std::string, int>> Checker::StepOrder() const {
     }
     for (int i : bay::kSwageOrder) out.push_back({"swage", 4 * m + i});
   }
+  for (int i = 0; i < PointCount(L_, "rivet"); ++i) out.push_back({"rivet", i});  // A line's (run 304).
   const int takes = PointCount(L_, "module_take");
   for (int j = M; j < takes; ++j) out.push_back({"module_take", j});
   return out;
@@ -1406,7 +1407,7 @@ void Checker::SolveAll() {
       job.sc = At(p, Leg::kWork);
       list.push_back(job);
     }
-    if (list.empty() && !(L_.line && PointCount(L_, kind) == 0)) {  // layout_line.h
+    if (list.empty() && !((L_.line || kind == "rivet") && PointCount(L_, kind) == 0)) {  // layout_line.h
       kind_errors_[kind].push_back(
           kind == "rail_take" ? "the layout has no stock \"rails\""
                               : kind == "pins_take"
@@ -1625,11 +1626,9 @@ std::vector<CheckRow> Checker::ClearanceRows() {
             n.distance < 0.0 ? which : scene_->PairText(n);
         if (n.distance >= 0.0 && !which.empty()) detail += "; " + which;
         if (!job.result.reached) detail += "; the arm at its wait pose (no pose)";
-        const std::string name =
-            kind == "strap_bolt"
-                ? Fmt("free space bolt %d", job.point.index)
-                : Fmt("free space %s %d/%d", kind.c_str(), job.point.module,
-                      job.point.hole);
+        const std::string name = kind == "strap_bolt" ? Fmt("free space bolt %d", job.point.index)
+                                                      : Fmt("free space %s %d/%d", kind.c_str(),
+                                                            job.point.module, job.point.hole);
         rows.push_back(Row("clearance", name,
                            job.sc.arm >= 0 ? Use(job.sc.arm).name : "",
                            job.sc.tool, n.distance, "m", 0.0, n.distance > 0.0,
@@ -1638,8 +1637,7 @@ std::vector<CheckRow> Checker::ClearanceRows() {
     }
     // The tool's own boxes within the free space's radius: one row for each
     // arm and tool the kind is given to.
-    if (kind == "strap_bolt" || kind == "pin" || kind == "swage" ||
-        kind == "locate") {
+    if (kind == "strap_bolt" || IsHoleKind(kind)) {
       std::set<std::pair<std::string, std::string>> seen;
       for (const Work& w : L_.work) {
         if (w.kind != kind || !seen.insert({w.arm, w.tool}).second) continue;
@@ -2198,7 +2196,7 @@ std::vector<CheckRow> Checker::TimeRows(std::vector<BayStep>* steps,
     // An arm that has a magazine but no hole takes it after the first set.
     if (u == 0) {
       const std::vector<std::string> holers =
-          ArmsDoing(L_, {"locate", "pin", "swage"});
+          ArmsDoing(L_, {"locate", "pin", "swage", "rivet"});
       for (int ai = 0; ai < arm_count; ++ai) {
         if (std::find(holers.begin(), holers.end(), Use(ai).name) !=
             holers.end()) {
@@ -2240,6 +2238,7 @@ std::vector<CheckRow> Checker::TimeRows(std::vector<BayStep>* steps,
       own_hole("swage", i, Fmt("swage %d/%d", m, i),
                Fmt("collar %d/%d", m, i));
     }
+    for (int i = 0; i < bay::kPinsPerModule; ++i) own_hole("rivet", i, Fmt("rivet %d/%d", m, i), Fmt("rivet %d/%d", m, i));
   }
   for (const Borrowed& b : borrowed) hole(b.kind, b.m, b.unit, b.i, b.what, b.part);
   const Phase modules = PhaseTime(module_pieces, module_units, arm_count);
@@ -2778,7 +2777,7 @@ std::vector<WorkPoint> WorkPoints(const Layout& layout,
       p.module = m;
       out.push_back(p);
     }
-  } else if (kind == "locate" || kind == "pin" || kind == "swage") {
+  } else if (IsHoleKind(kind)) {
     for (int m = 0; m < PointCount(layout, kind) / bay::kPinsPerModule; ++m) {
       for (int i = 0; i < bay::kPinsPerModule; ++i) {
         const bay::Fastening& f =
@@ -2787,8 +2786,9 @@ std::vector<WorkPoint> WorkPoints(const Layout& layout,
         p.kind = kind;
         p.index = m * bay::kPinsPerModule + i;
         p.item = Fmt("%s %d/%d", kind.c_str(), m, i);
-        p.pos =
-            BayPoint(layout, f.pose_a.translation() - kShort * f.tool_axis);
+        Vec at = f.pose_a.translation();  // A line's rivet at its rail's span (run 304).
+        if (kind == "rivet" && layout.line->rail_span_m > 0.0) at.x() = std::copysign(layout.line->rail_span_m / 2.0, at.x());
+        p.pos = BayPoint(layout, at - kShort * f.tool_axis);
         p.z = BayDirection(layout, f.tool_axis);
         p.module = m;
         p.hole = i;

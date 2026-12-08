@@ -99,6 +99,11 @@ int LineSetBefore(const Layout& layout, const std::vector<BayStep>& steps, const
 // order of modules, whose start its block waits for, so that the module arm
 // swings past the rail place before the rail is held there; or -1.
 int HeldRailSetAfter(const Layout& layout, const std::vector<BayStep>& steps, const BayStep& step);
+// A step that ends at its work holding its part (HeldAtWork,
+// layout/layout_line.h): the steps whose work must have ended before it lets
+// go, its rail's strap_bolt (rails_held) or its module's rivets (rivet_arms,
+// run 304); else none.
+std::vector<int> HeldUntil(const Layout& layout, const std::vector<BayStep>& steps, const BayStep& step);
 
 // R1: whether `step` (one of a bay's `steps`) is the first rail_take of its
 // stage and the layout has first_rail_early.

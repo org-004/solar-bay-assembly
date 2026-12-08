@@ -20,20 +20,20 @@ Two programs work here:
 
 ### The rover cell: two 20 ft platforms and a rover in the lane
 
-Seconds a module over the owner's mix: three bays back to back of 8 modules and three of 9, all the seconds over all 51 modules, (cycle time at 8 + cycle time at 9) / 17. One layout builds both: `rover_cell_line_i` and its 8-module twin `rover_cell_line_i_m8`.
+Seconds a module over the owner's mix: three bays back to back of 8 modules and three of 9, all the seconds over all 51 modules, (cycle time at 8 + cycle time at 9) / 17. One layout builds both: `rover_cell_line_j` and its 8-module twin `rover_cell_line_j_m8`.
 
 | Version | Seconds a module, mix | Bay of 8 modules | Bay of 9 modules | Worse type | Lower bound, mix |
 |---|---|---|---|---|---|
-| v50 | **14.85 s** (planned) | 15.31 s | 14.45 s | 8 modules, 15.31 s | 9.65 s |
+| v51 | **15.64 s** (planned) | 16.21 s | 15.13 s | 8 modules, 16.21 s | 9.64 s |
 
-![v50  2026-12-08  Line I: line H without hold-downs, each rail held by its rail arm while its strap is bolted; cycle 130.03 s per bay (planned), 6 arms](docs/evolution/v50.gif)
+![v51  2026-12-08  Line J: line I with eight rivet arms in place of the rivet units, each module held until its rivets end; cycle 136.17 s per bay (planned), 14 arms](docs/evolution/v51.gif)
 
-The recording shows a bay of 9 modules (`rover_cell_line_i`).
+The recording shows a bay of 9 modules (`rover_cell_line_j`).
 
 | Version | Cycle time | One bay | Failures per bay | Physics share | Arms | Part count | Placement error | Mass in transit | Gates |
 |---|---|---|---|---|---|---|---|---|---|
-| v50, 9 modules | 130.03 s per bay (planned) | 140.33 s | 0.0887 | 0.94 | 6 | 31 | none | 5692.0 kg | all 5 pass |
-| v50, 8 modules | 122.47 s per bay (planned) | 138.22 s | 0.0809 | 0.939 | 6 | 31 | none | 5692.0 kg | all 5 pass |
+| v51, 9 modules | 136.17 s per bay (planned) | 147.40 s | 0.168 | 0.918 | 14 | 55 | none | 10556.0 kg | all 5 pass |
+| v51, 8 modules | 129.71 s per bay (planned) | 144.22 s | 0.151 | 0.907 | 14 | 55 | none | 10556.0 kg | all 5 pass |
 
 [The rover cell: two 20 ft platforms and a rover in the lane: progress and versions](rover_cell/progress.md)
 
@@ -55,11 +55,11 @@ The baseline placement (`placement_sweep --baseline`) at [`ace200f`](https://git
 
 ![Rails](docs/rover-cell-line-i/rails.gif)
 
-Rails at one stop of line I (v50, the chosen version, no hold-downs): the rail arms take rails 4 and 5 from their own lanes of the magazine during the index, set them on the tube and grip them while the nut arms below bolt the straps, then let go; the committed plan from 42.0 to 64.6 s played at real time, not physics. Not drawn: the strap closing (open while held, closed once the rail is set) and the bolt turning.
+Rails at one stop of line I (v50, no hold-downs; line J, v51 and now chosen, keeps this rail station): the rail arms take rails 4 and 5 from their own lanes of the magazine during the index, set them on the tube and grip them while the nut arms below bolt the straps, then let go; the committed plan from 42.0 to 64.6 s played at real time, not physics. Not drawn: the strap closing (open while held, closed once the rail is set) and the bolt turning.
 
 ![Module](docs/rover-cell-line-h/module.gif)
 
-One module at stop 3 of line H (v49; line I's module station is H's), seen low from under its edge: the module arm swings module 2 in from its pallet (the take is out of frame), sets it on its two rails and holds it while the rivet carriages (yellow) move to the rails' ends, rise, set and drop, then lets go; the committed plan from 52.0 to 67.0 s played at real time, not physics. Not drawn: the rivets themselves.
+One module at stop 3 of line H (v49; line I's module station is H's; line J, v51, sets the rivets with eight arms instead, `docs/rover-cell-line-j/`, and has no close-up yet), seen low from under its edge: the module arm swings module 2 in from its pallet (the take is out of frame), sets it on its two rails and holds it while the rivet carriages (yellow) move to the rails' ends, rise, set and drop, then lets go; the committed plan from 52.0 to 67.0 s played at real time, not physics. Not drawn: the rivets themselves.
 
 ## Run it
 

@@ -84,10 +84,6 @@ std::string ConfigText(const Config& c) {
              c[5] / kDeg, c[6]);
 }
 
-bool IsHoleKind(const std::string& kind) {
-  return kind == "locate" || kind == "pin" || kind == "swage";
-}
-
 // One move to plan.
 struct MoveJob {
   int arm = -1;
@@ -129,9 +125,9 @@ struct Block {
   bool magazine = false; // Staged: that move follows a magazine take.
   int stage = 0;         // Staged work: its step's stage.
   int after = -1;        // A block it gave way to, placed before it.
-  // Line rails_held (run 303): a rail_set ends at its work, still gripping the
-  // rail (`release` its block's index); its block that `lets_go` waits at the
-  // work pose for the rail's strap bolt, then retreats.
+  // Line rails_held (run 303) or rivet_arms (304): a rail_set (module_set) ends at its work,
+  // still gripping its part (`release` its block's index); its block that `lets_go` waits at
+  // the work pose for the rail's strap bolt (the module's rivets), then retreats.
   int release = -1;
   bool lets_go = false;
   // Placed.
@@ -596,7 +592,7 @@ bool Planner::Assemble() {
       std::tie(block.segs.back().speed_scale, block.segs.back().path_speed) = std::tie(sa, pa);
     }
     push("work", p->tool, p->held_approach, {work_c}, work->process_s);
-    if (RailsHeld(layout_) && st.kind == "rail_set") {
+    if (HeldAtWork(layout_, st.kind)) {
       block.release = bi + 1;
       blocks_.push_back(block);
       arm_blocks_[a].push_back(bi);
@@ -971,7 +967,7 @@ Planner::Conflict Planner::Check(int a, const Block& b, double s, mjData* d) {
       const Segment& last = b.segs.back();
       mine = last.path.back();
       tool = last.tool;
-      held = b.release >= 0 ? "" : last.held;  // The rail lies on the tube, gripped.
+      held = b.release >= 0 ? "" : last.held;  // The part lies in its place, gripped.
       // A tool change's work ends with the other tool on the flange.
       if (report_.steps[b.step_index].kind == "tool_change" && !b.parking) {
         tool = report_.steps[b.step_index].tool_after;
@@ -1177,7 +1173,7 @@ bool Planner::Schedule() {
     Block b = block;
     if (hole >= 0) b.step_index = hole;
     const BayStep& st = report_.steps[b.step_index];
-    if (b.lets_go && bolt_step.count(st.index)) needs.push_back({bolt_step[st.index], 1});
+    if (b.lets_go) for (int k : HeldUntil(layout_, report_.steps, st)) needs.push_back({k, 1});
     if (b.lets_go) return needs;
     if (const int m = HeldRailSetAfter(layout_, report_.steps, st); m > 0) needs.push_back({m, 2});
     if (st.kind == "strap_bolt") {
@@ -1190,7 +1186,7 @@ bool Planner::Schedule() {
       // With swage_after_pins (layout/layout.h) a swage needs the module's last
       // pin, whichever arm sets it, not the swage before it.
       const bool after_pins = layout_.swage_after_pins && st.kind == "swage";
-      for (int k = b.step_index - 1; k >= 0; --k) {
+      for (int k = b.step_index - 1; k >= 0 && st.kind != "rivet"; --k) {  // Rivets: in parallel.
         const BayStep& q = report_.steps[k];
         if (q.index / 4 == m && (after_pins ? q.kind == "pin" : IsHoleKind(q.kind))) {
           needs.push_back({q.number, false});
@@ -1676,6 +1672,7 @@ PlanResult Planner::Run(bool plan, bool verify) {
   // The verifier holds an incomplete plan as a fault: the plan is complete
   // as planned here, and is not if the verifier finds a fault.
   result_.plan.complete = true;  // The checker's report made above, not made again.
+  timer_.Release();  // Its models are not needed by the verifier (run 304: memory).
   result_.verify = VerifyPlanWithReport(layout_, paths_, result_.plan, sha_, report_);
   for (const std::string& v : result_.verify.faults) {
     Fault("verify: " + v);

@@ -76,7 +76,7 @@ cc_test(
     deps = [":bound"],
 )
 
-# The line's bound (line_bound.h, run 291): a small line by hand and lines F's, H's and I's files.
+# The line's bound (line_bound.h, run 291): a small line by hand and lines F's, H's, I's and J's files.
 cc_test(
     name = "line_bound_test",
     size = "small",
@@ -88,6 +88,8 @@ cc_test(
         "rover_cell_line_h_m8.json",
         "rover_cell_line_i.json",
         "rover_cell_line_i_m8.json",
+        "rover_cell_line_j.json",
+        "rover_cell_line_j_m8.json",
     ],
     deps = [":bound"],
 )

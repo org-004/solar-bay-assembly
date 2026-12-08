@@ -10,7 +10,7 @@ count changes:
     9.472 m tube and the 8-module bay's mass; library parts.md).
   - staging: the stage that holds module 8 and rail 9 drops them (rover_cell_v8:
     stage 3 rails 7-8, modules 6-7).
-  - work points of the hole kinds (locate, pin, swage): holes 32-35 (module 8)
+  - work points of the hole kinds (locate, pin, swage, rivet): holes 32-35 (module 8)
     are dropped; of rail or module kinds given as lists: rail 9, module 8.
   - an arm's stops given one per rail or one per module: the last one dropped
     (they are indexed by the part, so the others stay where they were).
@@ -39,7 +39,7 @@ import json
 import os
 import sys
 
-HOLE_KINDS = ("locate", "pin", "swage")
+HOLE_KINDS = ("locate", "pin", "swage", "rivet")  # rivet: a line's rivet arms (run 304)
 RAIL_KINDS = ("rail_take", "rail_set", "strap_bolt")
 MODULE_KINDS = ("module_take", "module_set")
 PIN_KIND = "locate"  # the kind whose points say which pin arm a module is

@@ -176,6 +176,18 @@ int HeldRailSetAfter(const Layout& layout, const std::vector<BayStep>& steps, co
   return best;
 }
 
+std::vector<int> HeldUntil(const Layout& layout, const std::vector<BayStep>& steps, const BayStep& step) {
+  std::vector<int> out;
+  if (!HeldAtWork(layout, step.kind)) return out;
+  for (const BayStep& q : steps) {
+    if (step.kind == "rail_set" ? q.kind == "strap_bolt" && q.index == step.index
+                                : q.kind == "rivet" && q.index / bay::kPinsPerModule == step.index) {
+      out.push_back(q.number);
+    }
+  }
+  return out;
+}
+
 bool BackThroughWay(const Layout& layout, const BayStep& step) {
   return layout.ways_when_clear && step.kind == "to_wait";
 }

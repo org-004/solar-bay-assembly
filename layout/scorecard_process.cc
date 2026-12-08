@@ -96,7 +96,7 @@ std::string KindOf(const std::string& what) {
       {"take rail ", "rail_take"},   {"set rail ", "rail_set"},     {"bolt rail ", "strap_bolt"},
       {"take module ", "module_take"}, {"set module ", "module_set"}, {"locate ", "locate"},
       {"pin ", "pin"},               {"swage ", "swage"},           {"take a pin magazine", "pins_take"},
-      {"tool change", "tool_change"}};
+      {"tool change", "tool_change"}, {"rivet ", "rivet"}};
   for (const auto& [head, kind] : heads) {
     if (what.rfind(head, 0) == 0) return kind;
   }

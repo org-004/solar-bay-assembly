@@ -690,7 +690,7 @@ TEST(LayoutCheck, NoApproachRulesFailOncePerKind) {
     EXPECT_TRUE(items.insert(r.item).second) << r.item;
     kinds.insert(Unstaged(r.item));
   }
-  EXPECT_EQ(kinds.size(), WorkKinds().size());
+  EXPECT_EQ(kinds.size(), WorkKinds().size() - 1);  // No rivet off a line with rivet_arms (run 304).
 }
 
 // Rules added in memory: two rows per point; a module set down from above

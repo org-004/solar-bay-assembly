@@ -28,9 +28,7 @@ std::string F2(double v) {
   return b;
 }
 
-bool IsHole(const std::string& kind) {
-  return kind == "locate" || kind == "pin" || kind == "swage";
-}
+bool IsHole(const std::string& kind) { return IsHoleKind(kind); }
 
 // One block: an arm's run of segments of one step between two waits.
 struct Blk {
@@ -215,7 +213,7 @@ class Walker {
       if (k >= 0) needs.emplace_back(base + k, true);
       // swage_after_pins (layout/layout.h): a swage needs the module's last pin.
       const bool after_pins = layout_.swage_after_pins && st->kind == "swage";
-      for (int j = idx - 1; j >= 0; --j) {
+      for (int j = idx - 1; j >= 0 && st->kind != "rivet"; --j) {  // Rivets: in parallel.
         const BayStep& q = report_.steps[j];
         if (q.index / 4 == m && (after_pins ? q.kind == "pin" : IsHole(q.kind))) {
           needs.emplace_back(base + q.number, false);
