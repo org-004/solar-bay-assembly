@@ -1749,8 +1749,7 @@ std::vector<CheckRow> Checker::LoadRows() {
         const std::string held = HeldAtWork(w.kind);
         double mass = 0.0;
         if (held == "module" || held == "rail") mass = held == "rail" ? RailMassOf(L_) : bay::kModuleMass;
-        if (held == "pin magazine" || w.kind == "pin" || w.kind == "locate" ||
-            w.kind == "swage") {
+        if (held == "pin magazine" || w.kind == "pin" || w.kind == "locate" || w.kind == "swage") {
           mass = kPinMagazineMass;
           if (part < mass) what = "a pin magazine (ours)";
         }
@@ -1761,11 +1760,10 @@ std::vector<CheckRow> Checker::LoadRows() {
         }
       }
       const double total = t.mass_kg + part;
-      const double payload = c != nullptr ? c->payload_kg : 0.0;
+      double payload = c != nullptr ? c->payload_kg : 0.0;
       bool pass = c != nullptr && total <= payload;
-      std::string detail = Fmt("tool %.2f + %s %.2f; rated payload of %s",
-                               t.mass_kg, what.c_str(), part,
-                               c != nullptr ? c->maker.c_str() : "?");
+      std::string detail = Fmt("tool %.2f + %s %.2f; rated payload of %s", t.mass_kg, what.c_str(),
+                               part, c != nullptr ? c->maker.c_str() : "?");
       if (c != nullptr) {
         // The load's centre of mass in the flange's frame: the tool's mass
         // at the volume-weighted centre of its boxes (ours: uniform
@@ -1778,22 +1776,23 @@ std::vector<CheckRow> Checker::LoadRows() {
           volume += v;
         }
         if (volume > 0.0) centre /= volume;
-        const Vec com =
-            total > 0.0
-                ? Vec((t.mass_kg * centre + part * Vec(0.0, 0.0, t.length)) /
-                      total)
-                : Vec::Zero();
+        const Vec com = total > 0.0 ? Vec((t.mass_kg * centre + part * Vec(0.0, 0.0, t.length)) / total)
+                                    : Vec::Zero();
         const double axial = std::abs(com.z());
         const double lateral = std::hypot(com.x(), com.y());
         const double ra = c->payload_centre_axial_m;
         const double rl = c->payload_centre_lateral_m;
         if (ra > 0.0) pass = pass && axial <= ra + 1e-12;
         if (rl > 0.0) pass = pass && lateral <= rl + 1e-12;
-        detail += Fmt("; centre of mass %.3f m along the flange's axis "
-                      "(rated to %s), %.3f m across (rated to %s)",
-                      axial, ra > 0.0 ? Fmt("%.3f", ra).c_str() : "none stated",
-                      lateral,
-                      rl > 0.0 ? Fmt("%.3f", rl).c_str() : "none stated");
+        detail += Fmt("; centre of mass %.3f m along the flange's axis (rated to %s), %.3f m "
+                      "across (rated to %s)", axial, ra > 0.0 ? Fmt("%.3f", ra).c_str() : "none stated",
+                      lateral, rl > 0.0 ? Fmt("%.3f", rl).c_str() : "none stated");
+        const PayloadCurve* curve = pass ? nullptr : CurveHolding(*c, total, axial, lateral);
+        if (curve != nullptr) {  // Above the rated payload, inside the diagram (332).
+          pass = true, payload = curve->kg;
+          detail += Fmt("; inside the payload diagram's %.1f kg curve (Lz to %.3f m on the axis, %.3f m "
+                        "at Lxy %.3f m)", curve->kg, curve->lz_axis_m, curve->lz_flat_m, curve->lxy_m);
+        }
       }
       rows.push_back(Row("load", a.name + " " + t.name, a.name, t.name, total,
                          "kg", payload, pass, detail));

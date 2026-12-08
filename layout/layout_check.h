@@ -196,7 +196,10 @@
 // (ArmModel::payload_centre_axial_m, payload_centre_lateral_m), within them
 // along the flange's axis and across it: inside the rectangle under the
 // rated payload's curve of the datasheet's payload diagram, whatever the
-// load's mass. That reading of a payload diagram is ours. The detail adds
+// load's mass. That reading of a payload diagram is ours. A load above the
+// rated payload passes where one of the catalogue's payload_curves (the
+// diagram's curves for heavier loads at shorter centres) holds it: the row's
+// limit is then that curve's mass (CurveHolding, task 332). The detail adds
 // "centre of mass <a> m along the flange's axis (rated to <A>|none
 // stated), <l> m across (rated to <L>|none stated)".
 //

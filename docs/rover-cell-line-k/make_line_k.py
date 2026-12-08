@@ -19,7 +19,7 @@ at +0.395, 2 on rail m+1 at -0.395, 3 on rail m+1 at +0.395. Place 0 (y -0.860,
 module_arm_b) has its holes 0/1 at y -1.408 and 2/3 at y -0.312; place 1 (y -2.004,
 module_arm_a) 0/1 at -2.552 and 2/3 at -1.456.
 
-  python3 -I docs/rover-cell-line-k/make_line_k.py [--name NAME] [--model kr10|kr20]
+  python3 -I docs/rover-cell-line-k/make_line_k.py [--name NAME] [--model kr10|kr20|ur10e]
       [--screen "PY"]   (from the root)
 
 --screen runs assignments to the script's globals (how placements were screened).
@@ -47,6 +47,10 @@ MODELS = {
              "limits": (0.89, 0.86, 0.86)},
     "kr10": {"model": "kr10_r1100_2", "maker": "KUKA KR 10 R1100-2", "pedestal_kg": 60.0,
              "limits": (0.92, 0.89, 0.89)},
+    # Task 332: the UR10e (no motor model, so no torque-timed moves or legs; pedestal by 321's
+    # rule at base 0.90 m, docs/rover-cell-rivet-arm/mass.py).
+    "ur10e": {"model": "ur10e", "maker": "Universal Robots UR10e", "pedestal_kg": 75.0,
+              "limits": None},
 }
 MODEL = "kr20"
 # Each arm's base (|x| across the tube, y along it, z of the base) by model and name,
@@ -61,12 +65,19 @@ BASES = {
              "rivet_arm_1a": (1.4, -2.004, 0.45), "rivet_arm_1b": (1.4, -2.004, 0.45)},
     "kr10": {"rivet_arm_0a": (1.08, -0.86, 0.9), "rivet_arm_0b": (1.08, -0.86, 0.9),
              "rivet_arm_1a": (1.08, -2.004, 0.9), "rivet_arm_1b": (1.08, -2.004, 0.9)},
+    # UR10e (task 332, docs/rover-cell-rivet-arm/): 1.20 m out on a 0.53 m pedestal (base 0.90 m),
+    # elbow outboard and up, reaching both holes by turning its base joint 69 deg. At 1.08 m out,
+    # base 0.60 m, its upper arm waited 0.126 m from the rover's body (0.007 m with the rover
+    # 100 mm across and turned 1 deg); at 1.20 m, base 0.60 m, it could not reach a hole with the
+    # rover 100 mm away from it.
+    "ur10e": {"rivet_arm_0a": (1.20, -0.86, 0.9), "rivet_arm_0b": (1.20, -0.86, 0.9),
+              "rivet_arm_1a": (1.20, -2.004, 0.9), "rivet_arm_1b": (1.20, -2.004, 0.9)},
 }
-PEDESTAL_HALF = {"kr20": 0.2, "kr10": 0.15}
+PEDESTAL_HALF = {"kr20": 0.2, "kr10": 0.15, "ur10e": 0.13}
 # Each arm's base yaw by model and side (deg): for the KR 20s 180 on platform a and 0 on b
 # turns A1 = 0 away from the lane, so that leaning back over its base it reaches both of its
 # holes at A1 within +-30 deg of 0 (one IK branch, no turn through A1's stop).
-YAW = {"kr20": {"a": 180, "b": 0}, "kr10": {"a": 0, "b": 180}}
+YAW = {"kr20": {"a": 180, "b": 0}, "kr10": {"a": 0, "b": 180}, "ur10e": {"a": 0, "b": 180}}
 # Waits (joint degrees): the approach pose of the arm's outer hole (the one on the rail no
 # other module shares: place 0's holes 2/3, place 1's 0/1) with A3 dropped 40 deg (KR 20),
 # so that no arm waits under the rail the two places share while the other arm works there,
@@ -78,6 +89,12 @@ WAITS = {
              "rivet_arm_1b": [-28.6, -126.2, -98.8, 180.0, -95.0, 141.4]},
     "kr10": {"rivet_arm_0a": [-38.7, 35, -74.5, 0, -39.6, 180], "rivet_arm_1a": [38.7, 35, -74.5, 0, -39.6, 180],
              "rivet_arm_0b": [38.7, 35, -74.5, 0, -39.6, 0], "rivet_arm_1b": [-38.7, 35, -74.5, 0, -39.6, 0]},
+    # UR10e: its outer hole's pose (by IK on Menagerie's model, docs/rover-cell-rivet-arm/ur_ik.py)
+    # with the tool 0.25 m down the hole's axis.
+    "ur10e": {"rivet_arm_0a": [204.0, -56.0, 85.8, -119.8, 90.0, 44.1],
+              "rivet_arm_0b": [135.5, -56.0, 85.8, -119.8, 90.0, 112.5],
+              "rivet_arm_1a": [135.5, -56.0, 85.8, -119.8, 90.0, 112.5],
+              "rivet_arm_1b": [204.0, -56.0, 85.8, -119.8, 90.0, 44.1]},
 }
 # In transit: turned along the platform away from the other place's arm and folded.
 STOWS = {
@@ -85,6 +102,9 @@ STOWS = {
              "rivet_arm_0b": [90, -150, 120, 0, 0, 0], "rivet_arm_1b": [-90, -150, 120, 0, 0, 0]},
     "kr10": {"rivet_arm_0a": [-90, -150, 140, 0, 60, 0], "rivet_arm_1a": [90, -150, 140, 0, 60, 0],
              "rivet_arm_0b": [90, -150, 140, 0, 60, 0], "rivet_arm_1b": [-90, -150, 140, 0, 60, 0]},
+    # UR10e: its shoulder's offset turned outboard (away from the band between the racks).
+    "ur10e": {"rivet_arm_0a": [-90, 0, -160, 160, 90, 0], "rivet_arm_1a": [-90, -180, 160, 20, 90, 0],
+              "rivet_arm_0b": [-90, -180, 160, 20, 90, 0], "rivet_arm_1b": [-90, 0, -160, 160, 90, 0]},
 }
 FEED_X = 3.05
 FEED_Y = {"a": (0.25, -0.20), "b": (-1.65, -2.05)}
@@ -118,9 +138,10 @@ def rivet_arms(n):
                 "tools": [copy.deepcopy(J.RIVET_TOOL)], "first_tool": "rivet_tool", "stops": {},
                 "wait_joints_deg": list(WAITS[MODEL][name]), "wait_track": 0.0,
                 "stow_joints_deg": list(STOWS[MODEL][name]), "stow_track": 0.0,
-                "stow_tool": "rivet_tool", "tool_change_s": 0.0, "rack": side,
-                "move_torque_limit": m["limits"][0], "move_time_optimal": m["limits"][1],
-                "leg_time_optimal": m["limits"][2], "move_servo_inertia": True})
+                "stow_tool": "rivet_tool", "tool_change_s": 0.0, "rack": side})
+            if m["limits"] is not None:
+                arms[-1].update({"move_torque_limit": m["limits"][0], "move_time_optimal": m["limits"][1],
+                                 "leg_time_optimal": m["limits"][2], "move_servo_inertia": True})
             items.append(F.pedestal("pedestal_%s" % name, side, x, by, PEDESTAL_HALF[MODEL], bz - 0.07,
                                     m["pedestal_kg"], "%s's pedestal." % name))
             fy = feed[side].pop(0)
