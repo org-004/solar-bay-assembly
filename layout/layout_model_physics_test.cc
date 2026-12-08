@@ -220,5 +220,34 @@ TEST(Physics, ATracksForceAndCarriageMassAreItsOwn) {
   EXPECT_EQ(BuildLayoutXml(*layout, physics, ModelPaths::FromEnvironment(), &error), before);
 }
 
+// A line's arm stands on a fixed base and takes from its own pallet (run
+// 291): on line F, module_arm_b's first take (module_take 2, the first point
+// of the second pallet) has six motors and no track motor, and the free
+// module stands where the second pallet's first place is.
+TEST(Physics, ALineArmHasNoTrackAndTakesFromItsOwnPallet) {
+  std::string error;
+  const std::optional<Layout> layout = LoadLayout(LayoutPath("rover_cell_line_f"), &error);
+  ASSERT_TRUE(layout.has_value()) << error;
+  ASSERT_EQ(layout->pallets.size(), 2u);
+  LayoutState physics = Bay(4, 1);
+  physics.pallet_modules = layout->pallets[0].modules - 2;
+  physics.physics_arm = "module_arm_b";
+  physics.carried_take = 2;
+  const Built b = Build(*layout, physics);
+  ASSERT_TRUE(b.model);
+  const mjModel* m = b.model.get();
+  EXPECT_EQ(m->nu, 6);
+  EXPECT_LT(mj_name2id(m, mjOBJ_ACTUATOR, "module_arm_b_track_motor"), 0);
+  const int module = mj_name2id(m, mjOBJ_BODY, "carried_module");
+  ASSERT_GE(module, 0);
+  const Pallet& p = layout->pallets[1];
+  const Eigen::Vector3d at = V(b.data->xpos + 3 * module);
+  // The pallet's first place: its stack runs along its own y, turned by yaw.
+  const double yaw = p.yaw_deg * 3.14159265358979 / 180.0;
+  const double ly = (0 - (p.modules - 1) / 2.0) * p.pitch;
+  EXPECT_NEAR(at.x(), p.pos[0] - ly * std::sin(yaw), 1e-6);
+  EXPECT_NEAR(at.y(), p.pos[1] + ly * std::cos(yaw), 1e-6);
+}
+
 }  // namespace
 }  // namespace cell::layout
