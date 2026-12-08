@@ -807,12 +807,12 @@
       "first_tool": "rivet_tool",
       "stops": {},
       "wait_joints_deg": [
-        0,
-        -130,
-        150,
-        0,
-        0,
-        0
+        -167.0,
+        -127.5,
+        -121.7,
+        0.0,
+        94.3,
+        -1.3
       ],
       "wait_track": 0.0,
       "stow_joints_deg": [
@@ -897,12 +897,12 @@
       "first_tool": "rivet_tool",
       "stops": {},
       "wait_joints_deg": [
-        30,
-        -130,
-        150,
-        0,
-        0,
-        0
+        157.0,
+        -110.1,
+        -133.0,
+        180.0,
+        -102.1,
+        -121.2
       ],
       "wait_track": 0.0,
       "stow_joints_deg": [
@@ -987,12 +987,12 @@
       "first_tool": "rivet_tool",
       "stops": {},
       "wait_joints_deg": [
-        0,
-        -130,
-        150,
-        0,
-        0,
-        0
+        -180.0,
+        -131.0,
+        -116.3,
+        -180.0,
+        -112.3,
+        83.2
       ],
       "wait_track": 0.0,
       "stow_joints_deg": [
@@ -1077,12 +1077,12 @@
       "first_tool": "rivet_tool",
       "stops": {},
       "wait_joints_deg": [
-        0,
-        -130,
-        150,
-        0,
-        0,
-        0
+        -180.0,
+        -103.8,
+        -133.0,
+        -180.0,
+        -103.9,
+        -89.7
       ],
       "wait_track": 0.0,
       "stow_joints_deg": [
@@ -1167,12 +1167,12 @@
       "first_tool": "rivet_tool",
       "stops": {},
       "wait_joints_deg": [
-        0,
-        -130,
-        150,
-        0,
-        0,
-        0
+        176.7,
+        -103.9,
+        -133.0,
+        -180.0,
+        -103.9,
+        -117.9
       ],
       "wait_track": 0.0,
       "stow_joints_deg": [
@@ -1257,12 +1257,12 @@
       "first_tool": "rivet_tool",
       "stops": {},
       "wait_joints_deg": [
-        0,
-        -130,
-        150,
-        0,
-        0,
-        0
+        180.0,
+        -116.1,
+        -128.8,
+        0.0,
+        99.9,
+        62.8
       ],
       "wait_track": 0.0,
       "stow_joints_deg": [
@@ -1347,12 +1347,12 @@
       "first_tool": "rivet_tool",
       "stops": {},
       "wait_joints_deg": [
-        10,
-        -125,
-        150,
-        0,
-        0,
-        0
+        141.7,
+        -105.3,
+        -133.0,
+        -180.0,
+        -72.1,
+        -158.4
       ],
       "wait_track": 0.0,
       "stow_joints_deg": [
@@ -1437,12 +1437,12 @@
       "first_tool": "rivet_tool",
       "stops": {},
       "wait_joints_deg": [
-        0,
-        -130,
-        150,
-        0,
-        0,
-        0
+        23.2,
+        29.3,
+        -26.3,
+        90.0,
+        87.9,
+        -123.7
       ],
       "wait_track": 0.0,
       "stow_joints_deg": [
