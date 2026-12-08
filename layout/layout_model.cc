@@ -70,6 +70,7 @@
 #include "arm/arm_catalog.h"
 #include "bay/bay_model.h"
 #include "bay/flat_rack.h"
+#include "layout/layout_line.h"
 #include "layout/layout_rover.h"
 
 namespace cell::layout {
@@ -532,6 +533,16 @@ std::string BuildLayoutXml(const Layout& layout, const LayoutState& state,
     return fail("pallet_modules out of 0.." + std::to_string(first_modules));
   }
   const bool physics = !state.physics_arm.empty();
+  // The carried module's pallet and place: by the pallets' points when they
+  // have them (a line's pallet each arm, run 291), else the first pallet's.
+  bool line_points = false;
+  for (const Pallet& p : layout.pallets) line_points = line_points || !p.points.empty();
+  int carried_pallet = 0, carried_slot = state.carried_take;
+  if (line_points) {
+    PalletPlaceOf(layout, state.carried_take, &carried_pallet, &carried_slot);
+  } else if (carried_slot < 0 || carried_slot >= first_modules) {
+    carried_pallet = -1;
+  }
   if (physics) {
     if (state.stowed || state.everything) {
       return fail("physics is for a working state, not stowed or everything");
@@ -539,8 +550,8 @@ std::string BuildLayoutXml(const Layout& layout, const LayoutState& state,
     bool found = false;
     for (const ArmUse& arm : layout.arms) found = found || arm.name == state.physics_arm;
     if (!found) return fail("no arm \"" + state.physics_arm + "\" for physics");
-    if (state.carried_take < first_modules - pallet_modules ||
-        state.carried_take >= first_modules) {
+    if (carried_pallet < 0 || (carried_pallet == 0 && !line_points &&
+                               state.carried_take < first_modules - pallet_modules)) {
       return fail("carried_take " + std::to_string(state.carried_take) +
                   " is not on the first pallet");
     }
@@ -624,9 +635,11 @@ std::string BuildLayoutXml(const Layout& layout, const LayoutState& state,
            Quat(Rpy({0.0, 0.0, p.yaw_deg})) + "\">\n";
       t += "      <geom name=\"" + prefix + "_base\" class=\"layout_pallet\" pos=\"0 0 " +
            Num(p.base_height / 2.0) + "\" size=\"" + V3(deck) + "\"/>\n";
-      for (int j = p.modules - left; j < p.modules; ++j) {
+      const bool carries = physics && static_cast<int>(pi) == carried_pallet;
+      const int from = carries ? std::min(p.modules - left, carried_slot) : p.modules - left;
+      for (int j = from; j < p.modules; ++j) {
         const std::string name = prefix + "_module_" + std::to_string(j);
-        if (physics && pi == 0 && j == state.carried_take) {
+        if (carries && j == carried_slot) {
           // Free, at the place it would have on the pallet, in the world.
           const Eigen::Matrix3d pallet = Rpy({0.0, 0.0, p.yaw_deg});
           const Eigen::Vector3d at =

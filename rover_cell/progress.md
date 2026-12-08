@@ -14,7 +14,7 @@ The chosen version is v47, "Line F: a stop-and-go line of fixed stations, the tu
 | not ranked | one_bay_s | 176.03 | s | - | planned | bay 0 of the committed plan alone, from the start of its tube_in to the end of its bay_out |
 | not ranked | interval_s | 144.94 | s | - | planned | from the end of bay 1's bay_out to the end of bay 2's |
 | P0 | failures_per_bay | 0.0887 | - | lower | modelled | count of operations by kind x rates of scores/rates.json; 100% of it on rates of basis ours |
-| P0 | physics_share | 0 | - | higher | counted | no committed, repeatable run in physics of this layout's arms and parts |
+| P0 | physics_share | 0.823 | - | higher | measured | physics/rover_cell_line_f.json: steps 43 (module_arm_a 15 of 15, module_arm_b 12 of 12, nut_arm_0 0 of 10, nut_arm_1 0 of 10, rail_arm_0 7 of 15, rail_arm_1 9 of 15) of modules 0, 2, 1, 4, 3, 6, 5, 8, 7 (9 of the record's 9 takes of one bay) and rails 1, 2, 5, 7, 9 (5 of the record's 10 rail sets) carried out in physics, 144.817427 s of one bay's 176.030400 s counted |
 | P1 | part_count | 33 | - | lower | counted | pieces of equipment by the rule of layout/scorecard.md |
 | P1 | arms | 6 | arms | lower | counted | arms of the layout |
 | P1 | driven_axes | 45 | - | lower | counted | arm joints, tracks, driven tools and grips by the rule of layout/scorecard.md |
@@ -26,7 +26,7 @@ The chosen version is v47, "Line F: a stop-and-go line of fixed stations, the tu
 | mix | s_per_module_m9 | 17.49 | s per module | lower | planned | cycle_s at 9 / 9, rover_cell_line_f |
 | mix | s_per_module_m8 | 18.73 | s per module | lower | planned | cycle_s at 8 / 8, rover_cell_line_f_m8's committed plan |
 | mix | s_per_module_worse | 18.73 | s per module | lower | planned | the larger of the two types' seconds a module: 8 modules |
-| mix | s_per_module_bound | none | s per module | lower | none | a bound file of one of the two layouts is missing |
+| mix | s_per_module_bound | 10.00 | s per module | lower | counted | (bound at 8 + bound at 9) / 17, each cycle_bound's bound_s of rover_cell/bound/<layout>.json: 84.99 and 84.99 s |
 
 | Gate | Figure | Limit | Result |
 |---|---|---|---|
@@ -87,7 +87,7 @@ A filled circle is a cycle time that is planned, a square one that is measured, 
 | not ranked | one_bay_s | 176.03 | s | - | planned | bay 0 of the committed plan alone, from the start of its tube_in to the end of its bay_out |
 | not ranked | interval_s | 144.94 | s | - | planned | from the end of bay 1's bay_out to the end of bay 2's |
 | P0 | failures_per_bay | 0.0887 | - | lower | modelled | count of operations by kind x rates of scores/rates.json; 100% of it on rates of basis ours |
-| P0 | physics_share | 0 | - | higher | counted | no committed, repeatable run in physics of this layout's arms and parts |
+| P0 | physics_share | 0.823 | - | higher | measured | physics/rover_cell_line_f.json: steps 43 (module_arm_a 15 of 15, module_arm_b 12 of 12, nut_arm_0 0 of 10, nut_arm_1 0 of 10, rail_arm_0 7 of 15, rail_arm_1 9 of 15) of modules 0, 2, 1, 4, 3, 6, 5, 8, 7 (9 of the record's 9 takes of one bay) and rails 1, 2, 5, 7, 9 (5 of the record's 10 rail sets) carried out in physics, 144.817427 s of one bay's 176.030400 s counted |
 | P1 | part_count | 33 | - | lower | counted | pieces of equipment by the rule of layout/scorecard.md |
 | P1 | arms | 6 | arms | lower | counted | arms of the layout |
 | P1 | driven_axes | 45 | - | lower | counted | arm joints, tracks, driven tools and grips by the rule of layout/scorecard.md |
@@ -99,7 +99,7 @@ A filled circle is a cycle time that is planned, a square one that is measured, 
 | mix | s_per_module_m9 | 17.49 | s per module | lower | planned | cycle_s at 9 / 9, rover_cell_line_f |
 | mix | s_per_module_m8 | 18.73 | s per module | lower | planned | cycle_s at 8 / 8, rover_cell_line_f_m8's committed plan |
 | mix | s_per_module_worse | 18.73 | s per module | lower | planned | the larger of the two types' seconds a module: 8 modules |
-| mix | s_per_module_bound | none | s per module | lower | none | a bound file of one of the two layouts is missing |
+| mix | s_per_module_bound | 10.00 | s per module | lower | counted | (bound at 8 + bound at 9) / 17, each cycle_bound's bound_s of rover_cell/bound/<layout>.json: 84.99 and 84.99 s |
 
 | Gate | Figure | Limit | Result |
 |---|---|---|---|
@@ -126,7 +126,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | mass_in_transit_kg | 6015.0 kg | 5802.0 kg | -213.0 kg |
 | one_bay_s | 355.04 s | 176.03 s | -179.01 s |
 | part_count | 33 | 33 | 0 |
-| physics_share | 0.756 | 0 | -0.756 (measured → counted) |
+| physics_share | 0.756 | 0.823 | +0.0663 |
 | placement_mm | none | none | not comparable: not known |
 | plan_s | none | none | not comparable: not known |
 

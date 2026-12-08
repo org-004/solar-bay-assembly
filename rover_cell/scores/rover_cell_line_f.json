@@ -3,6 +3,7 @@
   "layout_sha256": "3883ec7eff7c83a906661625451029e18ab98b05338a9957833ddc65748d7b50",
   "plan_sha256": "0763ce442d2fdb2ccbdba2c552f7d4d2589da537256b31d5002c4cdd233dbbb4",
   "rates_sha256": "92ab60e5a186cfa526dc292ba67cf3583391499d692475f143aaa1287ab63614",
+  "physics_sha256": "e6d5e2a06da278c18661cabfe6a69e25ed028d6c84e5cbe9191027debd13654e",
   "measures": [
     {
       "name": "cycle_s",
@@ -25,11 +26,11 @@
     {
       "name": "physics_share",
       "rank": "P0",
-      "value": 0.0,
+      "value": 0.822684,
       "unit": "1",
       "better": "higher",
-      "known": "counted",
-      "basis": "no committed, repeatable run in physics of this layout's arms and parts"
+      "known": "measured",
+      "basis": "physics/rover_cell_line_f.json: steps 43 (module_arm_a 15 of 15, module_arm_b 12 of 12, nut_arm_0 0 of 10, nut_arm_1 0 of 10, rail_arm_0 7 of 15, rail_arm_1 9 of 15) of modules 0, 2, 1, 4, 3, 6, 5, 8, 7 (9 of the record's 9 takes of one bay) and rails 1, 2, 5, 7, 9 (5 of the record's 10 rail sets) carried out in physics, 144.817427 s of one bay's 176.030400 s counted"
     },
     {
       "name": "part_count",
@@ -115,12 +116,12 @@
     "layout_m8": "rover_cell_line_f_m8",
     "layout_m8_sha256": "635c9c849ac859a51b5c02ae0afee96b78f6b4bb09304197d002a679a6879a1d",
     "plan_m8_sha256": "ba5b5e00ff47393b525c1352ff11eaa6a21e86fb1c09afe2be94922b2091077f",
-    "bound_sha256": "",
-    "bound_m8_sha256": "",
+    "bound_sha256": "45245ce4d2685959ece99d3568ad1518cc008951638356e33b8e0c29e782efd7",
+    "bound_m8_sha256": "075e0bf7e0aca090b45f78c40d9e3ad9d0d7d0aea9d5105c8a817cc7015daf8e",
     "cycle_s_m9": 157.438715,
     "cycle_s_m8": 149.850083,
-    "bound_s_m9": null,
-    "bound_s_m8": null,
+    "bound_s_m9": 84.992427,
+    "bound_s_m8": 84.992427,
     "measures": [
       {
         "name": "s_per_module",
@@ -161,11 +162,11 @@
       {
         "name": "s_per_module_bound",
         "rank": "beside",
-        "value": null,
+        "value": 9.999109,
         "unit": "s",
         "better": "lower",
-        "known": "none",
-        "basis": "a bound file of one of the two layouts is missing"
+        "known": "counted",
+        "basis": "(bound at 8 + bound at 9) / 17, each cycle_bound's bound_s of rover_cell/bound/<layout>.json: 84.99 and 84.99 s"
       }
     ],
     "process_m8": {

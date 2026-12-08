@@ -33,6 +33,9 @@ python3 -I rover_cell/bound/layout_terms.py rover_cell/bound/rover_cell_v1.json 
 | `rover_cell_v3.json` | v2's file with v3's legs (run 118: approach and retreat legs at 0.5 m/s and 3.0 m/s^2) and plan; stages and moves from `layout_terms.py`. |
 | `rover_cell_v4.json` | v2_ma2's file with v3's legs (run 130: rails by one KR 210, modules by the other, approach and retreat legs at 0.5 m/s and 3.0 m/s^2) and v4's plan; stages and moves from `layout_terms.py`. |
 | `rover_cell_v4_m8.json`, `rover_cell_v4_m10.json` | v4's file for v4 with a bay of 8 and of 10 modules (run 141, `tools/r1_141/mk_bounds.py`): the bay's counts, `pins_per_magazine` (two takes a bay) and the stages from the variant layouts; everything else v4's (the variants are not planned). 216.217 s and 253.528 s, binding `stages` (the third stage's pin arms' window 43.521 and 80.832 s against v4's 62.177). |
+| `line_bound.h`, `line_bound.cc`, `line_bound_test.cc` | The bound of a line of fixed stations (run 291, below): a file with `"form": "line"`; `cycle_bound` and the scorecard read either form (`BoundOfFile`). |
+| `line_terms.py` | Writes a line's bound file from its layout and committed plan (`> rover_cell/bound/<name>.json`). |
+| `rover_cell_line_f.json`, `rover_cell_line_f_m8.json` | Line F (v47) at 9 and 8 modules, from `line_terms.py`: 84.992 s a bay at both. |
 | `v25_gap.py` | Splits v25's committed plan (or the plan named) into the bound's categories (standard library only). |
 
 ## The bay and its precedence graph
@@ -391,3 +394,43 @@ module, so a third pin arm takes nothing off v3's floor, and levers that start a
 module earlier (a second module arm) or let its chain leave the stage (pin arms that follow the
 tube; the bound's lever, which lets the steps fall in the transfers too) rank first.
 
+## A line of fixed stations (run 291)
+
+The terms above bound a lane-and-tracks cell, a bay held in one window. A line
+(`layout/layout_line.h`, run 284) moves the tube past fixed stations one stop at a time and runs
+its rovers back to back, so its floor is a schedule, not a window: `line_bound.h` takes the
+earliest time of every event under constraints that every plan of the time model satisfies,
+each `x >= y + floor`, and the floor on `cycle_s` is the last bay_out's end over the bays.
+
+| Constraint | Floor | Where the plan has it |
+|---|---|---|
+| bay 0's first stop | tube_in + align (the plan's events) | `clamp` event |
+| a stop's departure | every visit of the stop retreated | the transfer starts at the last retreat's end |
+| the next stop | departure + index (the plan's least transfer: drive + `index_settle_s`) | transfer events |
+| a visit's approach | its stop has begun, its arm is free | |
+| a strap bolt | its rail's set has ended its work, + settle_s (the bolt's move) | the nutrunner's move starts at the set's work end |
+| a module set | its two rails bolted | |
+| an arm that takes its part | free after the set's retreat + MoveS + settle + the take's visit + MoveS + settle | rail arms (magazine), module arms (own pallet) |
+| any other arm | free after its retreat + settle_s | |
+| back to back | bay b+1's tube_in once bay b is at its last stop; its first index once bay b is out | `LineShift` (`layout/layout_bays.h`) |
+
+Legs by `LegS`, or `LegToppS` for an arm with `leg_time_optimal`; process seconds are the work
+rows' plus the line's (hold-down 0.3 s on a rail set and a bolt; the rivet set and the heads'
+drop, 3.265 s, on a module set); moves by `MoveS` over the least distance from the arm's stock to
+its set points less the legs (`line_terms.py`, the tool speed rule of `layout_terms.py`). Not
+assumed: that a module is taken after the index (the plan's order), any order of the arms other
+than their parts' stops. `cycle_bound <file>` prints the floors, bay 0's stops, and the binding
+chain one line a stop.
+
+**Line F (v47)**: 84.992 s a bay at 9 and at 8 (157.439 and 149.850 planned); the mix's
+`s_per_module_bound` (84.992 + 84.992) / 17 = **9.999 s a module** against 18.08 planned
+(+8.08 s, x1.81). The chain that sets it: the rail station's, at each of the five stops with
+rails, rail set (3.667 s with its approach) + the bolt's move 0.3 + the bolt (6.583) + its
+retreat (0.219) = 10.768 s, then the 3.626 s index: 14.395 s a stop; back to back, the next
+tube only comes in when the leader reaches its last stop, so each bay adds tube_in and align
+(8.417 s) and five such stops. The module arms' round trips (4.505 s from a set's work end to the
+next approach on the least moves) and the module set (6.826 s) do not bind on the floor; the
+plan's stops take 26-30 s each: its takes (both rail arms in turn from the one magazine, each
+module from its pallet) start only once the tube has stopped, and the module arms wait on each
+other at the module places; the floor lets a take fall in the index or the stop before. At 8 the last rail stop holds one rail, so
+the chain is the same and so is the bound.

@@ -24,7 +24,7 @@ Seconds a module over the owner's mix: three bays back to back of 8 modules and 
 
 | Version | Seconds a module, mix | Bay of 8 modules | Bay of 9 modules | Worse type | Lower bound, mix |
 |---|---|---|---|---|---|
-| v47 | **18.08 s** (planned) | 18.73 s | 17.49 s | 8 modules, 18.73 s | none |
+| v47 | **18.08 s** (planned) | 18.73 s | 17.49 s | 8 modules, 18.73 s | 10.00 s |
 
 ![v47  2026-12-08  Line F: a stop-and-go line of fixed stations, the tube indexed two pitches a stop; cycle 157.44 s per bay (planned), 6 arms](docs/evolution/v47.gif)
 
@@ -32,8 +32,8 @@ The recording shows a bay of 9 modules (`rover_cell_line_f`).
 
 | Version | Cycle time | One bay | Failures per bay | Physics share | Arms | Part count | Placement error | Mass in transit | Gates |
 |---|---|---|---|---|---|---|---|---|---|
-| v47, 9 modules | 157.44 s per bay (planned) | 176.03 s | 0.0887 | 0 | 6 | 33 | none | 5802.0 kg | all 5 pass |
-| v47, 8 modules | 149.85 s per bay (planned) | 170.29 s | 0.0809 | 0 | 6 | 33 | none | 5802.0 kg | all 5 pass |
+| v47, 9 modules | 157.44 s per bay (planned) | 176.03 s | 0.0887 | 0.823 | 6 | 33 | none | 5802.0 kg | all 5 pass |
+| v47, 8 modules | 149.85 s per bay (planned) | 170.29 s | 0.0809 | 0.818 | 6 | 33 | none | 5802.0 kg | all 5 pass |
 
 [The rover cell: two 20 ft platforms and a rover in the lane: progress and versions](rover_cell/progress.md)
 

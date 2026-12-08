@@ -3,6 +3,7 @@
   "layout_sha256": "635c9c849ac859a51b5c02ae0afee96b78f6b4bb09304197d002a679a6879a1d",
   "plan_sha256": "ba5b5e00ff47393b525c1352ff11eaa6a21e86fb1c09afe2be94922b2091077f",
   "rates_sha256": "92ab60e5a186cfa526dc292ba67cf3583391499d692475f143aaa1287ab63614",
+  "physics_sha256": "13b7f2908a25c96434db64e9fb6c9952d58c4ac162d3be94f6b00bd4a0f2021d",
   "measures": [
     {
       "name": "cycle_s",
@@ -25,11 +26,11 @@
     {
       "name": "physics_share",
       "rank": "P0",
-      "value": 0.0,
+      "value": 0.817688,
       "unit": "1",
       "better": "higher",
-      "known": "counted",
-      "basis": "no committed, repeatable run in physics of this layout's arms and parts"
+      "known": "measured",
+      "basis": "physics/rover_cell_line_f_m8.json: steps 38 (module_arm_a 12 of 12, module_arm_b 12 of 12, nut_arm_0 0 of 10, nut_arm_1 0 of 8, rail_arm_0 7 of 15, rail_arm_1 7 of 12) of modules 0, 2, 1, 4, 3, 6, 5, 7 (8 of the record's 8 takes of one bay) and rails 1, 2, 5, 7 (4 of the record's 9 rail sets) carried out in physics, 139.241491 s of one bay's 170.286865 s counted"
     },
     {
       "name": "part_count",
