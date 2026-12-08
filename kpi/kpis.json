@@ -17,21 +17,6 @@
     },
     {
       "program": "rover-cell",
-      "id": "failures_per_bay",
-      "name": "Expected failures per bay",
-      "unit": "1",
-      "better": "lower",
-      "tier": "P0",
-      "description": "How many operations in a bay we expect to go wrong, such as a dropped part or a missed fastener, from the number of operations a bay needs and a rough failure rate for each kind. Good for comparing layouts with each other; not a prediction of real failure rates. Lower is better.",
-      "series": [
-        {"id": "mix", "name": "chosen layout"}
-      ],
-      "command": ["python3", "kpi/rover_cell.py", "--kpi", "failures_per_bay"],
-      "paths": ["rover_cell/versions.json", "rover_cell/scores", "kpi/rover_cell.py"],
-      "timeout_s": 60
-    },
-    {
-      "program": "rover-cell",
       "id": "assumed_s",
       "name": "Unverified seconds per module",
       "unit": "s",

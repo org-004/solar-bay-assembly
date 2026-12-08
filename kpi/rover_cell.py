@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 r"""rover_cell.py: rover-cell's KPIs at a commit (kpi/README.md).
 
-    python3 kpi/rover_cell.py [--kpi s_per_module|failures_per_bay|assumed_s|torque_ratio] TREE
+    python3 kpi/rover_cell.py [--kpi s_per_module|assumed_s|torque_ratio] TREE
 
 TREE is a checkout of the commit to measure. Reads TREE's rover_cell/versions.json,
 takes the chosen version of direction rover-cell (the newest with status
@@ -15,7 +15,6 @@ value. Prints JSON lines {"kpi", "series": "mix", "value", "note"}:
 
   s_per_module      all the seconds over all the modules of the test set:
                     sum of cycle_s over the types / sum of their modules
-  failures_per_bay  the scorecard's failures_per_bay, the mean over the bays
   assumed_s         P1 (task 205): seconds of bay 0's critical path that rest on a
                     process time with no source but our estimate, the scores file's
                     process.critical_assumed_s (layout/scorecard.md, "Process
@@ -38,7 +37,7 @@ import re
 import sys
 
 DIRECTION = "rover-cell"
-KPIS = ("s_per_module", "failures_per_bay", "assumed_s", "torque_ratio")
+KPIS = ("s_per_module", "assumed_s", "torque_ratio")
 TORQUE_GATE = "motor_torque_ratio"
 # The bay types of the test set and their modules; "m9" is the version itself.
 TEST_SET = {"m9": 9, "m8": 8}
@@ -115,11 +114,6 @@ def lines(tree, want):
         if got:
             out.append(("s_per_module", "mix", round(sum(got.values()) / modules, 6),
                         "%s: all the seconds over all the modules, %s" % (vid, bays)))
-    if "failures_per_bay" in want:
-        got = over_types(have, lambda _, ms, __: value(ms, "failures_per_bay"))
-        if got:
-            out.append(("failures_per_bay", "mix", round(sum(got.values()) / len(got), 6),
-                        "%s: modelled, the mean a bay over %s" % (vid, bays)))
     if "assumed_s" in want:
         got = over_types(have, lambda _, __, c: (c.get("process") or {}).get("critical_assumed_s"))
         if got:

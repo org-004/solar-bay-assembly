@@ -9,7 +9,7 @@ numbers.
 | File | What |
 |---|---|
 | `kpis.json` | The manifest: every KPI, its series, its command and the paths that move it. |
-| `rover_cell.py` | rover-cell: `s_per_module`, `failures_per_bay`, the P1 `assumed_s` and the P1 `torque_ratio`, each one number (series `mix`). |
+| `rover_cell.py` | rover-cell: `s_per_module`, the P1 `assumed_s` and the P1 `torque_ratio`, each one number (series `mix`). |
 | `rover_cell_test.py`, `testdata/` | `//kpi:rover_cell_test`: `rover_cell.py` on the current tree and on fixtures, every line against the interface and the manifest. |
 | `field_placement.py` | field-placement (task 200): `placed_s` simulated at TREE by `placement_sweep --mix`, and `placed_ok` from the committed sweep record, each one number (series `mix`). |
 | `field_placement_test.py` | `//kpi:field_placement_test`: `field_placement.py` on the current tree (both bays placed, about 30 s) and on the fixtures `testdata/fp_record` and `testdata/none`. |
@@ -19,7 +19,6 @@ numbers.
 | Program | id | Unit | Better | What |
 |---|---|---|---|---|
 | rover-cell | `s_per_module` | s | lower | Seconds a module of the chosen version: all the seconds over all the modules of the test set, three bays back to back of each bay size the design must build (today 8 and 9 modules: (`cycle_s` at 8 + `cycle_s` at 9) / 17). Replaced `cycle_s` at task 197; its per-size series and its dashed bound were dropped on 2026-12-07 (the bound stays in the scorecard, mix measure `s_per_module_bound`). |
-| rover-cell | `failures_per_bay` | 1 | lower | The mean over the test set's bays of each scores file's `failures_per_bay`; modelled, ranks layouts, predicts nothing. |
 | rover-cell | `assumed_s` | s | lower | P1 (task 205): seconds of bay 0's critical path that rest on a process time with no source but our estimate (`process.critical_assumed_s`; `layout/scorecard.md`, "Process seconds"), a module as `s_per_module` counts it: their sum over the sizes over the sum of the modules. Read from the files, no build. Seconds a bay per size before 2026-12-07. |
 | rover-cell | `torque_ratio` | 1 | lower | P1 (task 199): the scorecard gate `motor_torque_ratio`, the worst demand of torque over a joint motor's limit by inverse dynamics over every gated arm, joint and segment of the committed plans, the worst over the sizes (`layout/scorecard.md`, "The motor torque gate"). A chosen version holds at most its limit. Read from the files. |
 | field-placement | `placed_s` | s | lower | Seconds per bay placed, from the rover stopped in the aisle (the entry driven in the scene since task 215) to its release of the bay, the mean over one bay of each size the controller must place (today 8 and 9 modules), one controller on the baseline draw at 300 kN/m; the note gives it without the entry. A size that fails leaves no value. Simulated at the commit by `bazel run //field_placement:placement_sweep -- --mix` (build about 15 s from the shared cache, the placements about 130 s). A commit before task 200 is measured with `--baseline` and `--baseline --bay 8`. |
