@@ -95,13 +95,15 @@ void LineBeside(const Layout& layout, const std::vector<BayStep>& steps, const A
                 size_t si, int pallet_total, Built* b) {
   if (!layout.line) return;
   b->on_pallets = LineOnPallets(layout, arm, b->on_pallets, pallet_total);
-  for (size_t k = 0; k < std::min(si, steps.size()); ++k) {
+  const int stage = si < steps.size() ? StageIndexOf(layout, steps[si]) : 1 << 20;
+  for (size_t k = 0; k < steps.size(); ++k) {
     const BayStep& s = steps[k];
-    if (s.kind != "module_set" || s.arm == arm.name) continue;
-    if (std::find(b->modules.begin(), b->modules.end(), s.index) == b->modules.end()) {
-      b->modules.push_back(s.index);
-    }
+    if ((s.kind != "module_set" && s.kind != "rail_set") || s.arm == arm.name) continue;
+    if (k >= si && StageIndexOf(layout, s) > stage) continue;
+    std::vector<int>& to = s.kind == "rail_set" ? b->rails : b->modules;
+    if (std::find(to.begin(), to.end(), s.index) == to.end()) to.push_back(s.index);
   }
+  std::sort(b->rails.begin(), b->rails.end());
   std::sort(b->modules.begin(), b->modules.end());
 }
 

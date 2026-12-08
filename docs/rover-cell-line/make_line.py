@@ -108,8 +108,8 @@ def kr20(name, x, y, z):
                    "waits_at": [0, 0, 0], "wait_size": [0, 0, 0], "basis": "ours",
                    "source": "Designed here: 5 kg, 0.24 m jaws along the rail."}],
         "first_tool": "rail_gripper", "stops": {},
-        "wait_joints_deg": [175, -90, 90, 0, 60, 0], "wait_track": 0.0,
-        "stow_joints_deg": [175, -90, 90, 0, 0, 0], "stow_track": 0.0,
+        "wait_joints_deg": [-175, -90, 90, 0, 60, 0], "wait_track": 0.0,
+        "stow_joints_deg": [-175, -90, 90, 0, 0, 0], "stow_track": 0.0,
         "stow_tool": "rail_gripper", "tool_change_s": 0.0, "rack": "a",
         "move_torque_limit": 0.89, "move_time_optimal": 0.86, "leg_time_optimal": 0.86}
 
@@ -143,8 +143,8 @@ def kr210(name, x, y, z, yaw, rack, src):
                 % (rack, "0" if rack == "a" else "1"),
         "base_pos": [x, y, z], "base_rpy_deg": [0, 0, yaw],
         "tools": [tool], "first_tool": tool["name"], "stops": {},
-        "wait_joints_deg": [-90 if rack == "a" else 90, -130, 150, 0, 15, 0], "wait_track": 0.0,
-        "stow_joints_deg": [0, -140, 150, 0, 15, 0], "stow_track": 0.0,
+        "wait_joints_deg": [90 if rack == "a" else -90, -130, 150, 0, 15, 0], "wait_track": 0.0,
+        "stow_joints_deg": [0 if rack == "a" else 180, -140, 150, 0, 15, 0], "stow_track": 0.0,
         "stow_tool": tool["name"], "tool_change_s": 0.0, "rack": rack,
         "move_torque_limit": 0.87, "move_time_optimal": 0.87, "leg_time_optimal": 0.87}
 
@@ -244,9 +244,9 @@ def make(n, rivets, name, src):
     v16 = src
     arms = [kr20("rail_arm_0", -1.30, Y_RAIL0, 1.10), kr20("rail_arm_1", -1.30, Y_RAIL1, 1.10),
             kr10("nut_arm_0", 1.12, Y_RAIL0, 0.85), kr10("nut_arm_1", 1.12, Y_RAIL1, 0.85),
-            kr210("module_arm_a", -2.3, Y_MOD0, 1.2, 90, "a",
+            kr210("module_arm_a", -2.3, Y_MOD0, 1.2, -90, "a",
                   next(a for a in v16["arms"] if a["name"] == "module_arm_a")),
-            kr210("module_arm_b", 2.3, Y_MOD1, 1.2, 90, "b",
+            kr210("module_arm_b", 2.3, Y_MOD1, 1.2, -90, "b",
                   next(a for a in v16["arms"] if a["name"] == "module_arm_a"))]
     pal0 = copy.deepcopy(v16["pallets"][0])
     pallets = []

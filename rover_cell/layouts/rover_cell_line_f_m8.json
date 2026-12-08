@@ -244,7 +244,7 @@
       "first_tool": "rail_gripper",
       "stops": {},
       "wait_joints_deg": [
-        175,
+        -175,
         -90,
         90,
         0,
@@ -253,7 +253,7 @@
       ],
       "wait_track": 0.0,
       "stow_joints_deg": [
-        175,
+        -175,
         -90,
         90,
         0,
@@ -333,7 +333,7 @@
       "first_tool": "rail_gripper",
       "stops": {},
       "wait_joints_deg": [
-        175,
+        -175,
         -90,
         90,
         0,
@@ -342,7 +342,7 @@
       ],
       "wait_track": 0.0,
       "stow_joints_deg": [
-        175,
+        -175,
         -90,
         90,
         0,
@@ -547,109 +547,7 @@
       "base_rpy_deg": [
         0,
         0,
-        90
-      ],
-      "tools": [
-        {
-          "name": "module_gripper",
-          "does": "Holds a module by its glass with suction cups (module_arm's combined gripper less the rail clamp, same envelope and mass).",
-          "mass_kg": 36.0,
-          "length": 0.3,
-          "boxes": [
-            {
-              "name": "standoff",
-              "size": [
-                0.12,
-                0.12,
-                0.24
-              ],
-              "pos": [
-                0,
-                0,
-                0.12
-              ]
-            },
-            {
-              "name": "plate",
-              "size": [
-                1.2,
-                0.6,
-                0.04
-              ],
-              "pos": [
-                0,
-                0,
-                0.26
-              ]
-            },
-            {
-              "name": "cups",
-              "size": [
-                1.0,
-                0.44,
-                0.02
-              ],
-              "pos": [
-                0,
-                0,
-                0.289
-              ]
-            }
-          ],
-          "waits_at": [
-            0,
-            0,
-            0
-          ],
-          "wait_size": [
-            0,
-            0,
-            0
-          ],
-          "basis": "ours",
-          "source": "Designed here: envelope and mass."
-        }
-      ],
-      "first_tool": "module_gripper",
-      "stops": {},
-      "wait_joints_deg": [
-        -90,
-        -130,
-        150,
-        0,
-        15,
-        0
-      ],
-      "wait_track": 0.0,
-      "stow_joints_deg": [
-        0,
-        -140,
-        150,
-        0,
-        15,
-        0
-      ],
-      "stow_track": 0.0,
-      "stow_tool": "module_gripper",
-      "tool_change_s": 0.0,
-      "rack": "a",
-      "move_torque_limit": 0.87,
-      "move_time_optimal": 0.87,
-      "leg_time_optimal": 0.87
-    },
-    {
-      "name": "module_arm_b",
-      "model": "kr210_r2700_2",
-      "does": "A fixed KUKA KR 210 R2700-2 on a pedestal on platform b at module place 1: takes each module of its place from its own pallet beside the platform, sets it on its two rails and holds it while the rivet units below set its rivets.",
-      "base_pos": [
-        2.3,
-        -2.004,
-        1.2
-      ],
-      "base_rpy_deg": [
-        0,
-        0,
-        90
+        -90
       ],
       "tools": [
         {
@@ -725,6 +623,108 @@
       "wait_track": 0.0,
       "stow_joints_deg": [
         0,
+        -140,
+        150,
+        0,
+        15,
+        0
+      ],
+      "stow_track": 0.0,
+      "stow_tool": "module_gripper",
+      "tool_change_s": 0.0,
+      "rack": "a",
+      "move_torque_limit": 0.87,
+      "move_time_optimal": 0.87,
+      "leg_time_optimal": 0.87
+    },
+    {
+      "name": "module_arm_b",
+      "model": "kr210_r2700_2",
+      "does": "A fixed KUKA KR 210 R2700-2 on a pedestal on platform b at module place 1: takes each module of its place from its own pallet beside the platform, sets it on its two rails and holds it while the rivet units below set its rivets.",
+      "base_pos": [
+        2.3,
+        -2.004,
+        1.2
+      ],
+      "base_rpy_deg": [
+        0,
+        0,
+        -90
+      ],
+      "tools": [
+        {
+          "name": "module_gripper",
+          "does": "Holds a module by its glass with suction cups (module_arm's combined gripper less the rail clamp, same envelope and mass).",
+          "mass_kg": 36.0,
+          "length": 0.3,
+          "boxes": [
+            {
+              "name": "standoff",
+              "size": [
+                0.12,
+                0.12,
+                0.24
+              ],
+              "pos": [
+                0,
+                0,
+                0.12
+              ]
+            },
+            {
+              "name": "plate",
+              "size": [
+                1.2,
+                0.6,
+                0.04
+              ],
+              "pos": [
+                0,
+                0,
+                0.26
+              ]
+            },
+            {
+              "name": "cups",
+              "size": [
+                1.0,
+                0.44,
+                0.02
+              ],
+              "pos": [
+                0,
+                0,
+                0.289
+              ]
+            }
+          ],
+          "waits_at": [
+            0,
+            0,
+            0
+          ],
+          "wait_size": [
+            0,
+            0,
+            0
+          ],
+          "basis": "ours",
+          "source": "Designed here: envelope and mass."
+        }
+      ],
+      "first_tool": "module_gripper",
+      "stops": {},
+      "wait_joints_deg": [
+        -90,
+        -130,
+        150,
+        0,
+        15,
+        0
+      ],
+      "wait_track": 0.0,
+      "stow_joints_deg": [
+        180,
         -140,
         150,
         0,
@@ -920,8 +920,9 @@
       7
     ],
     "modules_start": "take_ahead",
+    "module_set_after": "rail_sets",
     "pin_tools": "just_in_time",
-    "note": "rover_cell_line_f's order for a bay of 8 modules (rover_cell/bay_count/make_m8.py): module 8 dropped and each changed stage ordered by v7's rule (run 142: first a module of the pin arm that has more of the stage's locate, pin and swage steps, at 9 modules the one with two of the stage's modules, then the other pin arm's, then the first arm's second); with equal shares, rover_cell_line_f's order of what is left. rover_cell_line_f's note: Stop by stop, module place 0's module first; take_ahead: each module arm takes its next module as soon as it is free and holds it above its pallet until its two rails are bolted.",
+    "note": "rover_cell_line_f's order for a bay of 8 modules (rover_cell/bay_count/make_m8.py): module 8 dropped and each changed stage ordered by v7's rule (run 142: first a module of the pin arm that has more of the stage's locate, pin and swage steps, at 9 modules the one with two of the stage's modules, then the other pin arm's, then the first arm's second); with equal shares, rover_cell_line_f's order of what is left. rover_cell_line_f's note: Stop by stop, module place 0's module first; take_ahead: each module arm takes its next module as soon as it is free and holds it above its pallet until its two rails are bolted; module_set_after rail_sets: in a line those rails were set and bolted at an earlier stop, and no module of a later stage is in the world of a rail arm's move (run 262's rule).",
     "basis": "ours"
   },
   "items": [
@@ -937,17 +938,17 @@
           "size": [
             1.0,
             1.0,
-            0.775
+            0.76
           ],
           "pos": [
             -2.3,
             -0.86,
-            0.7575
+            0.75
           ]
         }
       ],
       "basis": "ours",
-      "source": "Designed here as an envelope: a steel pedestal bolted to the deck, its top 0.055 m below the arm's base."
+      "source": "Designed here as an envelope: a steel pedestal bolted to the deck, its top 0.07 m below the arm's base."
     },
     {
       "name": "pedestal_module_b",
@@ -961,17 +962,17 @@
           "size": [
             1.0,
             1.0,
-            0.775
+            0.76
           ],
           "pos": [
             2.3,
             -2.004,
-            0.7575
+            0.75
           ]
         }
       ],
       "basis": "ours",
-      "source": "Designed here as an envelope: a steel pedestal bolted to the deck, its top 0.055 m below the arm's base."
+      "source": "Designed here as an envelope: a steel pedestal bolted to the deck, its top 0.07 m below the arm's base."
     },
     {
       "name": "pedestal_rail_0",
@@ -985,17 +986,17 @@
           "size": [
             0.4,
             0.4,
-            0.675
+            0.66
           ],
           "pos": [
             -1.3,
             0.856,
-            0.7075
+            0.7
           ]
         }
       ],
       "basis": "ours",
-      "source": "Designed here as an envelope: a steel pedestal bolted to the deck, its top 0.055 m below the arm's base."
+      "source": "Designed here as an envelope: a steel pedestal bolted to the deck, its top 0.07 m below the arm's base."
     },
     {
       "name": "pedestal_rail_1",
@@ -1009,17 +1010,17 @@
           "size": [
             0.4,
             0.4,
-            0.675
+            0.66
           ],
           "pos": [
             -1.3,
             2.0,
-            0.7075
+            0.7
           ]
         }
       ],
       "basis": "ours",
-      "source": "Designed here as an envelope: a steel pedestal bolted to the deck, its top 0.055 m below the arm's base."
+      "source": "Designed here as an envelope: a steel pedestal bolted to the deck, its top 0.07 m below the arm's base."
     },
     {
       "name": "pedestal_nut_0",
@@ -1033,17 +1034,17 @@
           "size": [
             0.3,
             0.3,
-            0.425
+            0.41
           ],
           "pos": [
             1.12,
             0.856,
-            0.5825
+            0.575
           ]
         }
       ],
       "basis": "ours",
-      "source": "Designed here as an envelope: a steel pedestal bolted to the deck, its top 0.055 m below the arm's base."
+      "source": "Designed here as an envelope: a steel pedestal bolted to the deck, its top 0.07 m below the arm's base."
     },
     {
       "name": "pedestal_nut_1",
@@ -1057,17 +1058,17 @@
           "size": [
             0.3,
             0.3,
-            0.425
+            0.41
           ],
           "pos": [
             1.12,
             2.0,
-            0.5825
+            0.575
           ]
         }
       ],
       "basis": "ours",
-      "source": "Designed here as an envelope: a steel pedestal bolted to the deck, its top 0.055 m below the arm's base."
+      "source": "Designed here as an envelope: a steel pedestal bolted to the deck, its top 0.07 m below the arm's base."
     },
     {
       "name": "rivet_frame_0a",

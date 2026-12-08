@@ -459,6 +459,14 @@ Built PlanPlayer::BuiltAt(const WorldAt& w) const {
   b.rails = w.rails;
   b.modules = w.modules;
   b.on_pallets = std::max(0, cache_->takes - static_cast<int>(w.pallet_taken.size()));
+  // A line (layout/layout_line.h): two arms take from their own pallets at
+  // once and either may grip first, so the points taken need not be the
+  // first ones. The world is a count of the last points; it keeps those
+  // after the last taken: a point before it not yet taken is the module the
+  // other arm is taking from its own pallet, which no other arm comes near.
+  if (IsLine(scene_.layout()) && !w.pallet_taken.empty()) {
+    b.on_pallets = std::max(0, cache_->takes - (w.pallet_taken.back() + 1));
+  }
   return b;
 }
 

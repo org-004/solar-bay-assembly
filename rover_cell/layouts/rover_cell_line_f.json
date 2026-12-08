@@ -243,7 +243,7 @@
       "first_tool": "rail_gripper",
       "stops": {},
       "wait_joints_deg": [
-        175,
+        -175,
         -90,
         90,
         0,
@@ -252,7 +252,7 @@
       ],
       "wait_track": 0.0,
       "stow_joints_deg": [
-        175,
+        -175,
         -90,
         90,
         0,
@@ -332,7 +332,7 @@
       "first_tool": "rail_gripper",
       "stops": {},
       "wait_joints_deg": [
-        175,
+        -175,
         -90,
         90,
         0,
@@ -341,7 +341,7 @@
       ],
       "wait_track": 0.0,
       "stow_joints_deg": [
-        175,
+        -175,
         -90,
         90,
         0,
@@ -546,109 +546,7 @@
       "base_rpy_deg": [
         0,
         0,
-        90
-      ],
-      "tools": [
-        {
-          "name": "module_gripper",
-          "does": "Holds a module by its glass with suction cups (module_arm's combined gripper less the rail clamp, same envelope and mass).",
-          "mass_kg": 36.0,
-          "length": 0.3,
-          "boxes": [
-            {
-              "name": "standoff",
-              "size": [
-                0.12,
-                0.12,
-                0.24
-              ],
-              "pos": [
-                0,
-                0,
-                0.12
-              ]
-            },
-            {
-              "name": "plate",
-              "size": [
-                1.2,
-                0.6,
-                0.04
-              ],
-              "pos": [
-                0,
-                0,
-                0.26
-              ]
-            },
-            {
-              "name": "cups",
-              "size": [
-                1.0,
-                0.44,
-                0.02
-              ],
-              "pos": [
-                0,
-                0,
-                0.289
-              ]
-            }
-          ],
-          "waits_at": [
-            0,
-            0,
-            0
-          ],
-          "wait_size": [
-            0,
-            0,
-            0
-          ],
-          "basis": "ours",
-          "source": "Designed here: envelope and mass."
-        }
-      ],
-      "first_tool": "module_gripper",
-      "stops": {},
-      "wait_joints_deg": [
-        -90,
-        -130,
-        150,
-        0,
-        15,
-        0
-      ],
-      "wait_track": 0.0,
-      "stow_joints_deg": [
-        0,
-        -140,
-        150,
-        0,
-        15,
-        0
-      ],
-      "stow_track": 0.0,
-      "stow_tool": "module_gripper",
-      "tool_change_s": 0.0,
-      "rack": "a",
-      "move_torque_limit": 0.87,
-      "move_time_optimal": 0.87,
-      "leg_time_optimal": 0.87
-    },
-    {
-      "name": "module_arm_b",
-      "model": "kr210_r2700_2",
-      "does": "A fixed KUKA KR 210 R2700-2 on a pedestal on platform b at module place 1: takes each module of its place from its own pallet beside the platform, sets it on its two rails and holds it while the rivet units below set its rivets.",
-      "base_pos": [
-        2.3,
-        -2.004,
-        1.2
-      ],
-      "base_rpy_deg": [
-        0,
-        0,
-        90
+        -90
       ],
       "tools": [
         {
@@ -724,6 +622,108 @@
       "wait_track": 0.0,
       "stow_joints_deg": [
         0,
+        -140,
+        150,
+        0,
+        15,
+        0
+      ],
+      "stow_track": 0.0,
+      "stow_tool": "module_gripper",
+      "tool_change_s": 0.0,
+      "rack": "a",
+      "move_torque_limit": 0.87,
+      "move_time_optimal": 0.87,
+      "leg_time_optimal": 0.87
+    },
+    {
+      "name": "module_arm_b",
+      "model": "kr210_r2700_2",
+      "does": "A fixed KUKA KR 210 R2700-2 on a pedestal on platform b at module place 1: takes each module of its place from its own pallet beside the platform, sets it on its two rails and holds it while the rivet units below set its rivets.",
+      "base_pos": [
+        2.3,
+        -2.004,
+        1.2
+      ],
+      "base_rpy_deg": [
+        0,
+        0,
+        -90
+      ],
+      "tools": [
+        {
+          "name": "module_gripper",
+          "does": "Holds a module by its glass with suction cups (module_arm's combined gripper less the rail clamp, same envelope and mass).",
+          "mass_kg": 36.0,
+          "length": 0.3,
+          "boxes": [
+            {
+              "name": "standoff",
+              "size": [
+                0.12,
+                0.12,
+                0.24
+              ],
+              "pos": [
+                0,
+                0,
+                0.12
+              ]
+            },
+            {
+              "name": "plate",
+              "size": [
+                1.2,
+                0.6,
+                0.04
+              ],
+              "pos": [
+                0,
+                0,
+                0.26
+              ]
+            },
+            {
+              "name": "cups",
+              "size": [
+                1.0,
+                0.44,
+                0.02
+              ],
+              "pos": [
+                0,
+                0,
+                0.289
+              ]
+            }
+          ],
+          "waits_at": [
+            0,
+            0,
+            0
+          ],
+          "wait_size": [
+            0,
+            0,
+            0
+          ],
+          "basis": "ours",
+          "source": "Designed here: envelope and mass."
+        }
+      ],
+      "first_tool": "module_gripper",
+      "stops": {},
+      "wait_joints_deg": [
+        -90,
+        -130,
+        150,
+        0,
+        15,
+        0
+      ],
+      "wait_track": 0.0,
+      "stow_joints_deg": [
+        180,
         -140,
         150,
         0,
