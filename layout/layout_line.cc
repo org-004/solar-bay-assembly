@@ -19,9 +19,9 @@ void ReadLine(const Json& top, Layout* l) {
   const std::string p = "line";
   Fields(j, p,
          {"pitch_m", "pitches_a_stop", "index_settle_s", "rivets_a_module", "rivet_heads",
-          "rivet_set_s", "heads_clear_s", "hold_down_s", "back_to_back", "head_span_m", "heads_park_x_m",
-          "head_size", "heads_drop_m", "hold_down_lift_m", "note", "basis"},
-         {"rail", "takes_early"});
+          "rivet_set_s", "heads_clear_s", "back_to_back", "head_span_m", "heads_park_x_m",
+          "head_size", "heads_drop_m", "note", "basis"},
+         {"rail", "takes_early", "hold_down_s", "hold_down_lift_m", "rails_held"});
   Line line;
   line.pitch_m = Number(j.at("pitch_m"), Sub(p, "pitch_m"));
   line.pitches_a_stop = Integer(j.at("pitches_a_stop"), Sub(p, "pitches_a_stop"));
@@ -30,7 +30,7 @@ void ReadLine(const Json& top, Layout* l) {
   line.rivet_heads = Integer(j.at("rivet_heads"), Sub(p, "rivet_heads"));
   line.rivet_set_s = Number(j.at("rivet_set_s"), Sub(p, "rivet_set_s"));
   line.heads_clear_s = Number(j.at("heads_clear_s"), Sub(p, "heads_clear_s"));
-  line.hold_down_s = Number(j.at("hold_down_s"), Sub(p, "hold_down_s"));
+  if (j.contains("hold_down_s")) line.hold_down_s = Number(j.at("hold_down_s"), Sub(p, "hold_down_s"));
   line.back_to_back = Bool(j.at("back_to_back"), Sub(p, "back_to_back"));
   line.head_span_m = Number(j.at("head_span_m"), Sub(p, "head_span_m"));
   line.heads_park_x_m = Number(j.at("heads_park_x_m"), Sub(p, "heads_park_x_m"));
@@ -38,7 +38,13 @@ void ReadLine(const Json& top, Layout* l) {
   if (size.size() != 3) throw LayoutError(Sub(p, "head_size"), "expected 3 numbers");
   for (int k = 0; k < 3; ++k) line.head_size[k] = Number(size[k], At(Sub(p, "head_size"), k));
   line.heads_drop_m = Number(j.at("heads_drop_m"), Sub(p, "heads_drop_m"));
-  line.hold_down_lift_m = Number(j.at("hold_down_lift_m"), Sub(p, "hold_down_lift_m"));
+  if (j.contains("hold_down_lift_m")) {
+    line.hold_down_lift_m = Number(j.at("hold_down_lift_m"), Sub(p, "hold_down_lift_m"));
+  }
+  if (j.contains("rails_held")) line.rails_held = Bool(j.at("rails_held"), Sub(p, "rails_held"));
+  if (line.rails_held && line.hold_down_s > 0.0) {
+    throw LayoutError(Sub(p, "rails_held"), "the rail arms hold the rails: no hold_down_s");
+  }
   if (j.contains("takes_early")) line.takes_early = Bool(j.at("takes_early"), Sub(p, "takes_early"));
   if (j.contains("rail")) {
     const Json& r = j.at("rail");
@@ -71,7 +77,7 @@ void ReadLine(const Json& top, Layout* l) {
   if (line.rivet_heads < 1) throw LayoutError(Sub(p, "rivet_heads"), "is below 1");
   for (const char* k : {"index_settle_s", "rivet_set_s", "heads_clear_s", "hold_down_s",
                         "heads_drop_m", "hold_down_lift_m"}) {
-    if (Number(j.at(k), Sub(p, k)) < 0.0) throw LayoutError(Sub(p, k), "is negative");
+    if (j.contains(k) && Number(j.at(k), Sub(p, k)) < 0.0) throw LayoutError(Sub(p, k), "is negative");
   }
   l->line = line;
 }

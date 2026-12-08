@@ -752,6 +752,7 @@ cc_library(
     ],
     srcs = [
         "layout_bays_plan.cc",
+        "layout_move_world.cc",
         "layout_plan.cc",
         "layout_plan_tries.cc",
         "layout_replay.cc",
