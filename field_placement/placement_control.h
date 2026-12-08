@@ -187,10 +187,12 @@ inline constexpr int kPhases = 9;
 inline constexpr int kModeBay = 1, kModeOverhang = 2, kModeAcross = 4, kModeAlong = 8;
 inline constexpr int kModeYaw = 16, kModeBounce = 32;
 inline constexpr int kModeMasks = 64;
+// Task 306: the yaw's without the overhangs' (the bay's pitch on the masts, which
+// a turn about the vertical does not drive); its 0.15-0.18 s more set P3.
 inline constexpr int kAxisModes[6] = {kModeOverhang | kModeAlong,
                                       kModeBay | kModeAcross,
                                       kModeBay | kModeOverhang | kModeAlong,
-                                      kModeBay | kModeOverhang | kModeYaw,
+                                      kModeBay | kModeYaw,
                                       kModeBay | kModeOverhang | kModeAlong,
                                       kModeBay | kModeAcross};
 inline constexpr double kStandoff = 0.003;     // m, after P2 and P5 (ours; 30 mm to run 119)
@@ -322,6 +324,12 @@ struct ControlSettings {
   // Task 178: P2's and P5's moves on one trapezoid per group of actuators
   // (StartMotion), P3 with its two windows (SettledSplit).
   bool grouped_moves = false;
+  // Task 306: P3's and P5's check in SettledSplit's two windows (the across
+  // axes' from their own end, the others' from theirs) on one trapezoid, the
+  // windows' range limits the bound of settle_bound.h. False: one window from
+  // the last axis's end, ranges within 2 tol (Settled).
+  bool split_settle = true;
+  double along_drift = 0;  // m/s, task 306: see RunSettings
   // Task 253: false: P6 starts as P5's first fine move ends (its shapers'
   // tail included), without P5's settle window and second look (236: one
   // move in nearly every draw, p95 1.135 s against a median of 1.050); P6's
@@ -448,6 +456,7 @@ class PlacementController {
   // (settle_window) from the end of the axes that move the end across and
   // the height's (settle_window_z) from the others'.
   bool SettledSplit() const;
+  bool Split() const { return settings_.grouped_moves || settings_.split_settle; }
   // Task 185: the across fit over the frames since max(since, the last
   // frame - window): its centre, amplitude and residual (m); false: too few.
   bool FitAcross(double since, double window, double* centre, double* amp, double* rms) const;

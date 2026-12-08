@@ -265,8 +265,22 @@ struct RunSettings {
   // 6.146 -> 6.336 s).
   double fit_window = 0, fit_rms = 0.0001, fit_amp = 0.5, quiet_share = 0;
   bool grouped_moves = false;
+  // Task 306: ControlSettings::split_settle, and the settle windows (when
+  // settle_window and settle_window_z < 0) settle_share of a period of the
+  // slowest sensed mode, across for the lateral one, the slowest of across,
+  // along and the overhangs for the height (0.5 to task 305; the height's
+  // was half a period of along or the overhangs). --mix 12.370 -> see report.
+  bool split_settle = true;
+  double settle_share = 0.35;
+  // Task 306: P3's and P5's check also waits until the sensed along position's
+  // slope over the height's window is within along_drift (m/s; < 0: seat_gap /
+  // surge_hp, the drift the surge damper's high-pass still carries kept within
+  // the camera's seat gap): P6's distance to the shoulder is the along position
+  // P6 starts from, and a slide that starts while it still creeps after P2's move
+  // reaches its seat zone short of the shoulder and creeps on at seat_speed.
+  double along_drift = -1;
   bool verify_fine = true;  // task 253: ControlSettings::verify_fine (false broke axial, p1_in_settle)
-  double settle_window_z = -1;  // s; < 0: half a period of the slower of the along and the overhangs' modes
+  double settle_window_z = -1;  // s; < 0: settle_share of a period of the slowest of across, along and the overhangs
   bool trace = false;  // print a line of state every 50 ms to stderr
   std::string frames;  // when set, a CSV of points in the side view every 40 ms to this file
   // Task 189: when set, the whole state every 20 ms to this file ("t phase

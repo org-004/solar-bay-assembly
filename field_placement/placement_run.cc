@@ -311,7 +311,7 @@ ControlSettings ControllerSettings(const Draw& draw, const RunSettings& settings
   cs.lead_in = settings.model.lead_in;
   cs.latch = settings.latch;
   cs.standoff = settings.standoff;
-  cs.settle_window = settings.settle_window < 0 ? 0.5 / cs.shaper_modes.SlowestAcross() : settings.settle_window;
+  cs.settle_window = settings.settle_window < 0 ? settings.settle_share / cs.shaper_modes.SlowestAcross() : settings.settle_window;
   cs.slide_accel = settings.slide_accel < 0 ? DriveAccel(bay) : settings.slide_accel;
   cs.surge_gain = settings.surge_gain;
   cs.surge_hp = settings.surge_hp;
@@ -328,9 +328,13 @@ ControlSettings ControllerSettings(const Draw& draw, const RunSettings& settings
   cs.fit_amp = settings.fit_amp;
   cs.quiet_share = settings.quiet_share;
   cs.grouped_moves = settings.grouped_moves;
+  cs.split_settle = settings.split_settle;
+  cs.along_drift = settings.along_drift >= 0 ? settings.along_drift
+                  : settings.surge_hp > 0 ? settings.seat_gap / settings.surge_hp : 0.0;
   cs.verify_fine = settings.verify_fine;
   cs.settle_window_z = settings.settle_window_z < 0
-                           ? 0.5 / std::min(cs.shaper_modes.SlowestAlong(), cs.shaper_modes.SlowestOverhang())
+                           ? settings.settle_share / std::min({cs.shaper_modes.SlowestAcross(), cs.shaper_modes.SlowestAlong(),
+                                                               cs.shaper_modes.SlowestOverhang()})
                            : settings.settle_window_z;
   cs.seat_band = settings.seat_band;
   cs.gap_gain = settings.gap_gain;

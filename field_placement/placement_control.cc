@@ -3,6 +3,7 @@
 
 #include "field_placement/joint_model.h"
 #include "field_placement/rover_machine.h"
+#include "field_placement/settle_bound.h"
 #include "field_placement/turn_limits.h"
 
 #include <algorithm>
@@ -263,7 +264,7 @@ void PlacementController::StartMotion(double t, const std::array<double, kAxes>&
       end = std::max(end, t + motion_.axes[a].duration + own);
     }
   }
-  if (!grouped) motion_.across_end = motion_.other_end = motion_.unshaped_end + tail;
+  if (!grouped && !settings_.split_settle) motion_.across_end = motion_.other_end = motion_.unshaped_end + tail;
   motion_.end = std::max(motion_.across_end, motion_.other_end);
   moving_ = true;
   hold_ = to;
@@ -419,21 +420,13 @@ bool PlacementController::Sense(double fresh_since, CameraFrame* sense, bool* of
 
 bool PlacementController::SettledSplit() const {
   if (frames_.empty()) return false;
-  const double back = frames_.back().stamp;
-  if (back - motion_.across_end < settings_.settle_window || back - motion_.other_end < settings_.settle_window_z)
-    return false;
-  double lo[2] = {1e9, 1e9}, hi[2] = {-1e9, -1e9};
-  for (const CameraFrame& f : frames_) {
-    if (f.stamp >= back - settings_.settle_window) {
-      lo[0] = std::min(lo[0], f.neck.x);
-      hi[0] = std::max(hi[0], f.neck.x);
-    }
-    if (f.stamp >= back - settings_.settle_window_z) {
-      lo[1] = std::min(lo[1], f.neck.z);
-      hi[1] = std::max(hi[1], f.neck.z);
-    }
-  }
-  return hi[0] - lo[0] <= 2 * tol_settle_ && hi[1] - lo[1] <= 2 * tol_settle_;
+  const double back = frames_.back().stamp, wx = settings_.settle_window, wz = settings_.settle_window_z;
+  if (back - motion_.across_end < wx || back - motion_.other_end < wz) return false;
+  const ShaperModes& m = settings_.shaper_modes;  // task 306: the bound of a window (settle_bound.h)
+  const double slowest = std::min({m.SlowestAcross(), m.SlowestAlong(), m.SlowestOverhang()});
+  // The along position too, which P6's distances come from: its drift within along_drift (0: not checked).
+  return RangesWithin(frames_, back - wx, back - wz, SettleRange(wx, slowest, tol_settle_), SettleRange(wz, slowest, tol_settle_)) &&
+         (settings_.along_drift <= 0 || std::abs(AlongSlope(frames_, back - wz)) <= settings_.along_drift);
 }
 
 bool PlacementController::FitAcross(double since, double window, double* centre, double* amp, double* rms) const {
@@ -697,10 +690,10 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
         }
         break;
       case 3:
-        if (t >= motion_.end && (settings_.grouped_moves ? SettledSplit() : Settled(motion_.end))) {
+        if (t >= motion_.end && (Split() ? SettledSplit() : Settled(motion_.end))) {
           fit_used_ = false;
           Enter(4, t);
-        } else if (t >= motion_.end && !settings_.grouped_moves && FitSettled(motion_.end)) {
+        } else if (t >= motion_.end && !Split() && FitSettled(motion_.end)) {
           fit_used_ = true;  // task 185
           Enter(4, t);
         }
@@ -718,11 +711,11 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
       case 5:
         if (sub_ == 1 && t >= motion_.end && !settings_.verify_fine) {
           sub_ = 3;  // task 253: P6 from the fine move's end (verify_fine false; off)
-        } else if (sub_ == 1 && t >= motion_.end && (settings_.grouped_moves ? SettledSplit() : Settled(motion_.end))) {
+        } else if (sub_ == 1 && t >= motion_.end && (Split() ? SettledSplit() : Settled(motion_.end))) {
           sub_ = 2;
           settle_from_ = t;
           fit_used_ = false;
-        } else if (sub_ == 1 && t >= motion_.end && !settings_.grouped_moves && FitSettled(motion_.end)) {
+        } else if (sub_ == 1 && t >= motion_.end && !Split() && FitSettled(motion_.end)) {
           sub_ = 2;  // task 185
           settle_from_ = t;
           fit_used_ = true;
