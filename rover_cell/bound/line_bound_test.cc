@@ -100,9 +100,10 @@ void TestLineH() {
 }
 
 // Line J (task 304: rivet arms; each module's set carries one rivet's work, the
-// hold, as the bound's module term) at 9 and 8: below the committed plans' cycle_s.
+// hold, as the bound's module term) at 9 and 8, and line K (task 319: four rivet
+// arms, the hold one tack rivet's work): below the committed plans' cycle_s.
 void TestLineJ() {
-  for (const char* n : {"rover_cell_line_j", "rover_cell_line_j_m8"}) {
+  for (const char* n : {"rover_cell_line_j", "rover_cell_line_j_m8", "rover_cell_line_k", "rover_cell_line_k_m8"}) {
     const std::string path = std::string("rover_cell/bound/") + n + ".json";
     const bound::LineParams p = bound::ReadLineParams(path);
     const bound::LineResult r = bound::ComputeLine(p);

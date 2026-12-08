@@ -479,6 +479,14 @@ struct Line {
   // span), and each module's setting arm holds it at its work pose until its
   // rivets' work ends. The heads' fields are then absent and unused.
   bool rivet_arms = false;
+  // Optional "rivets_held" (run 319, with rivet_arms): the holes (0-3) whose
+  // rivets the module's setting arm holds it for (tack); the module's other
+  // rivets are set after it lets go (finish), the module then located by its
+  // tack rivets. Each arm sets a module's held rivets before its others.
+  // Either one list of holes for every module or one list a module place
+  // (module m at place m % pitches_a_stop); stored by place (one entry: all).
+  // Absent: all four (line J).
+  std::vector<std::vector<int>> rivets_held;
   std::string note;
   std::string basis;
 };

@@ -181,7 +181,8 @@ std::vector<int> HeldUntil(const Layout& layout, const std::vector<BayStep>& ste
   if (!HeldAtWork(layout, step.kind)) return out;
   for (const BayStep& q : steps) {
     if (step.kind == "rail_set" ? q.kind == "strap_bolt" && q.index == step.index
-                                : q.kind == "rivet" && q.index / bay::kPinsPerModule == step.index) {
+                                : q.kind == "rivet" && q.index / bay::kPinsPerModule == step.index &&
+                                      RivetHeld(layout, step.index, q.index % bay::kPinsPerModule)) {
       out.push_back(q.number);
     }
   }
