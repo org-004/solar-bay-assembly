@@ -20,20 +20,20 @@ Two programs work here:
 
 ### The rover cell: two 20 ft platforms and a rover in the lane
 
-Seconds a module over the owner's mix: three bays back to back of 8 modules and three of 9, all the seconds over all 51 modules, (cycle time at 8 + cycle time at 9) / 17. One layout builds both: `rover_cell_line_f` and its 8-module twin `rover_cell_line_f_m8`.
+Seconds a module over the owner's mix: three bays back to back of 8 modules and three of 9, all the seconds over all 51 modules, (cycle time at 8 + cycle time at 9) / 17. One layout builds both: `rover_cell_line_g` and its 8-module twin `rover_cell_line_g_m8`.
 
 | Version | Seconds a module, mix | Bay of 8 modules | Bay of 9 modules | Worse type | Lower bound, mix |
 |---|---|---|---|---|---|
-| v47 | **18.08 s** (planned) | 18.73 s | 17.49 s | 8 modules, 18.73 s | 10.00 s |
+| v48 | **16.05 s** (planned) | 17.05 s | 15.17 s | 8 modules, 17.05 s | none |
 
-![v47  2026-12-08  Line F: a stop-and-go line of fixed stations, the tube indexed two pitches a stop; cycle 157.44 s per bay (planned), 6 arms](docs/evolution/v47.gif)
+![v48  2026-12-08  Line G: line F's stations with the 850 mm rail and a shorter stop; cycle 136.52 s per bay (planned), 6 arms](docs/evolution/v48.gif)
 
-The recording shows a bay of 9 modules (`rover_cell_line_f`).
+The recording shows a bay of 9 modules (`rover_cell_line_g`).
 
 | Version | Cycle time | One bay | Failures per bay | Physics share | Arms | Part count | Placement error | Mass in transit | Gates |
 |---|---|---|---|---|---|---|---|---|---|
-| v47, 9 modules | 157.44 s per bay (planned) | 176.03 s | 0.0887 | 0.823 | 6 | 33 | none | 5802.0 kg | all 5 pass |
-| v47, 8 modules | 149.85 s per bay (planned) | 170.29 s | 0.0809 | 0.818 | 6 | 33 | none | 5802.0 kg | all 5 pass |
+| v48, 9 modules | 136.52 s per bay (planned) | 148.93 s | 0.0887 | 0 | 6 | 33 | none | 5812.0 kg | all 5 pass |
+| v48, 8 modules | 136.37 s per bay (planned) | 148.32 s | 0.0809 | 0 | 6 | 33 | none | 5812.0 kg | all 5 pass |
 
 [The rover cell: two 20 ft platforms and a rover in the lane: progress and versions](rover_cell/progress.md)
 
