@@ -71,9 +71,12 @@ std::vector<int> ModulesBeside(const Layout& layout, const std::vector<BayStep>&
 // work at once, each module arm from its own pallet, so `arm`'s move of step
 // si is planned with the rails and modules the other arms set in steps
 // before si or at si's stage, and with the other pallet's points
-// LineOnPallets keeps. Nothing without a line.
+// LineOnPallets keeps. Nothing without a line. b is bay 0's world; the bay
+// is `taken` (BayClock::taken) points on, and LineOnPallets reads the
+// points there: after a change of count (a mixed run, run 295) the pallets
+// no longer follow bay 0's pattern.
 void LineBeside(const Layout& layout, const std::vector<BayStep>& steps, const ArmUse& arm,
-                size_t si, int pallet_total, Built* b);
+                size_t si, int pallet_total, int taken, Built* b);
 // takes_early (run 290): the modules the bays before took that `arm`'s
 // moves count as gone from the pallets (BuiltAfter). An arm that takes no
 // module keeps the bay before's modules: a later bay's first rail take may

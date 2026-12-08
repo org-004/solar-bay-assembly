@@ -92,12 +92,15 @@ std::vector<int> ModulesBeside(const Layout& layout, const std::vector<BayStep>&
 }
 
 void LineBeside(const Layout& layout, const std::vector<BayStep>& steps, const ArmUse& arm,
-                size_t si, int pallet_total, Built* b) {
+                size_t si, int pallet_total, int taken, Built* b) {
   if (!layout.line) return;
   // takes_early (run 290): an arm that takes no module plans beside full
-  // pallets, less what LineTaken counts as gone.
-  b->on_pallets = LineTaken(layout, arm, 1, 0) == 0 ? pallet_total
-                                                 : LineOnPallets(layout, arm, b->on_pallets, pallet_total);
+  // pallets, less what LineTaken counts as gone. The points are read where
+  // the bay takes them, `taken` on (BuiltAfter takes `taken` off again).
+  const int on = std::max(0, b->on_pallets - taken);
+  b->on_pallets = LineTaken(layout, arm, 1, 0) == 0
+                      ? pallet_total
+                      : LineOnPallets(layout, arm, on, pallet_total) + b->on_pallets - on;
   const int stage = si < steps.size() ? StageIndexOf(layout, steps[si]) : 1 << 20;
   for (size_t k = 0; k < steps.size(); ++k) {
     const BayStep& s = steps[k];

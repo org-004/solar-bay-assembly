@@ -352,7 +352,7 @@ bool Planner::Assemble() {
   const std::vector<std::string> module_setters = ArmsDoing(layout_, {"module_take", "module_set"});
   const std::vector<std::string> rail_workers = ArmsDoing(layout_, {"rail_set", "strap_bolt"});
   auto beside = [&](int a, size_t si, Built* b) {
-    LineBeside(layout_, report_.steps, *scene_->arm(a).use, si, pallet_total, b);
+    LineBeside(layout_, report_.steps, *scene_->arm(a).use, si, pallet_total, taken, b);
     const std::string& arm = scene_->arm(a).use->name;
     if (!layout_.modules_while_bolting ||
         std::find(rail_workers.begin(), rail_workers.end(), arm) == rail_workers.end() ||
