@@ -76,7 +76,11 @@ par("index_today_s", 3.626, "der/ours: drive 2.139 (der) + index_settle_s 1.487 
 par("settle_today_s", 1.487, "ours: run 139's 3.0 s one-pitch guess less its drive")
 par("steady_stop_s", 23.90, "der: line I's steady stop (bay 2 at 9, stop 4; README)")
 par("indexes_a_bay", 5, "der: line I's six stages at 9 and at 8 = five indexes a bay")
-par("smod_line_i", 14.85, "der: line I's mix, s a module (v50)")
+par("smod_line_i", 14.853, "der: line I's mix, s a module (v50)")
+par("replanned", ((2.139, 14.830), (3.289, 14.845), (3.626, 14.853), (5.419, 15.116),
+                  (6.539, 15.397)), "der: line I (d1eed85) re-planned at 9 and 8 with "
+    "index_settle_s 0 / 1.15 / 1.487 / 3.28 / 4.4 (planned_effect.py; 1.487 reproduces the "
+    "committed plans to the microsecond): (index s, mix s a module)")
 
 LMH = ("low", "central", "high")  # low = slow end of each range, high = fast end
 
@@ -346,24 +350,43 @@ def print_r1(rows):
     print()
 
 
+def planned(index):
+    pts = v("replanned")
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        if index <= x1 or (x1, y1) == pts[-1]:
+            if index < pts[0][0]:
+                (x0, y0), (x1, y1) = pts[0], pts[1]
+            return y0 + (y1 - y0) * (index - x0) / (x1 - x0)
+
+
 def r3(rows):
     print("## R3: effect on line I (steady stop %.2f s, index %.2f s, %d indexes a bay at 9 and at 8)\n"
           % (v("steady_stop_s"), v("index_today_s"), v("indexes_a_bay")))
     print("Arithmetic if every index were paid in full (the task's premise): d(s a module) =")
-    print("d(index) x 5 x 2 bays / 17 modules = 0.588 x d(index) on the mix. Line I's plans show it")
-    print("is not paid in full: see the README's re-plans.\n")
-    print("| case (2.288 m, central, bay of 9) | index s | d index s | steady stop s | "
-          "d s a module (paid in full) | index_settle_s it implies |")
-    print("|---|---|---|---|---|---|")
+    print("d(index) x 5 x 2 bays / 17 modules = 0.588 x d(index) on the mix (the task's 5.4/9 = 0.60).")
+    print("Planned: line I re-planned with each index (the column 'planned').\n")
+    print("| case (2.288 m, central, bay of 9) | index s | d index s | steady stop s, paid in full "
+          "| d s a module, paid in full | d s a module, planned | index_settle_s it implies |")
+    print("|---|---|---|---|---|---|---|")
     k = 2 * v("indexes_a_bay") / 17.0
     for (bay, d, m, label, basis, r) in rows:
         if bay != 9 or abs(d - v("stop_m")) > 1e-9:
             continue
         c = r[1]
         di = c["index"] - v("index_today_s")
-        print("| %s | %.2f (%.2f-%.2f) | %+.2f | %.2f | %+.2f | %.2f |" % (
+        print("| %s | %.2f (%.2f-%.2f) | %+.2f | %.2f | %+.2f | %+.3f (%+.3f to %+.3f) | %.2f |" % (
             label, c["index"], r[2]["index"], r[0]["index"], di, v("steady_stop_s") + di, k * di,
+            planned(c["index"]) - planned(v("index_today_s")),
+            planned(r[2]["index"]) - planned(v("index_today_s")),
+            planned(r[0]["index"]) - planned(v("index_today_s")),
             c["index"] - drive_time(v("stop_m"), v("speed"), v("accel"))))
+    print("\nplanned = line I's mix re-planned at five index values, interpolated linearly "
+          "(extrapolated past 6.54 s on the last slope, 0.25 s a module per s of index).")
+    print("Re-plans: " + ", ".join("index %.3f s -> %.3f s a module" % p for p in v("replanned")))
+    print("The steady stop (index start to the next index start) stays 23.91 s at every value: "
+          "arms take during the index (takes_early) and first reach the bay 5.0 s after today's "
+          "index ends, so the stop absorbs the index; the mix moves only through the first and "
+          "last stops of a bay and the 8s' bay changes.")
     print()
 
 
@@ -453,7 +476,7 @@ def check_rk4():
     _, res = residual(trapezoid(d, v("speed"), v("accel")),
                       [(w, zi, phi[1], g) for (w, phi, g), zi in zip(md, z)])
     print("## R5: time-domain check, case (a), bay of 9, 2.288 m, central (along only)\n")
-    print("| | peak along after the stop, mm | last time |x_bay| > %.1f mm, s after the stop |"
+    print("| | peak along after the stop, mm | last time x_bay beyond +-%.1f mm, s after the stop |"
           % (tol * 1e3))
     print("|---|---|---|")
     print("| RK4 on the physical 2-DOF (h = 10 us) | %.2f | %.2f |" % (peak_after * 1e3,
