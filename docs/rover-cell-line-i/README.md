@@ -102,8 +102,29 @@ along the tube (limit 7.3 mm; tab play 2.606 mm), 0.0104 mm across (0.928) and 0
 
 ## Mixed runs (`docs/rover-cell-line-mixed/run_mixed.sh rover_cell_line_i`)
 
-MIXED
+`docs/rover-cell-line-mixed/run_mixed.sh rover_cell_line_i` exits 0: both runs planned and verified,
+0 verify faults (`docs/rover-cell-line-mixed/rover_cell_line_i_*.txt`, `six.py`).
+
+| | I | H |
+|---|---|---|
+| six bays 9,9,9,8,8,8, s a module | 14.38 (733.49 s) | 15.58 |
+| six bays 8,8,8,9,9,9, s a module | 14.59 (743.87 s) | 16.30 |
+| changeover 9 → 8 / 8 → 9 | +6.25 / −7.88 s | +5.58 / +1.11 s |
+
+The 8,8,8,9,9,9 run first failed to verify: bay 4's module_arm_b swung its last module over bay 5's
+tube, just in at the rail station (33.5 mm into it). The join now puts a later bay off whole when
+the bay before's arms meet its tube (`LineTubeBay`, `layout/layout_bays_plan.cc`; see
+`docs/rover-cell-line-mixed/README.md`).
 
 ## Close-up
 
-RAILS
+[`rails.gif`](rails.gif): rails 4 and 5 at stop 3 of bay 0, the committed plan played at real time
+(not physics), from the rail takes during the index to the rail arms back at their wait poses:
+
+```
+tools/video/play_gif.sh rover_cell_line_i docs/rover-cell-line-i/rails.gif 960x600 1 42.0 64.6 64 \
+    --lookat 0.2,1.43,1.95 --distance 2.8 --azimuth 160 --elevation -12
+```
+
+10 frames a second, 64 colours, 720 px wide: 2,100,796 bytes. The module station is H's: its
+close-up stays `docs/rover-cell-line-h/module.gif`.
