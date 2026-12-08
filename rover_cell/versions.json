@@ -518,7 +518,7 @@
       "commit": "this",
       "title": "v45 with every track at its maker's figures, followed in physics",
       "direction": "rover-cell",
-      "status": "chosen",
+      "status": "superseded",
       "changed": "rover_cell_v16_legs (v45) with every arm's track at Guedel's published figures (TMF-3 under the KR 210s: 2.5 m/s, 3 m/s^2, 380 kg carriage, 10,545 N; TMF-1 under the KR 20s and the KR 10: 3.0 m/s, 8 m/s^2, 78 kg, 4,350 N), task 264's remedy on the four small arms (move_servo_inertia; track.overtravel_m 0.01) and pin_arm_b's magazine pick 0.051 m above its nest as the other two pin nests (tasks 255, 264, 270). Twin rover_cell_v17_legs_m8 by make_m8.py.",
       "why": "Our own track figures (1.5 m/s, 1.5-2 m/s^2) held the arms' moves; at the makers' figures physics could not follow the small arms until 264's remedy counted the servos' h kv qdd in their timing and gate and put the stops beyond the stroke. Planned at both types on two seeds: 349.24 s at 9, 321.20 s at 8, mix 41.38 -> 39.44 s a module (-1.95); seed 2 41.42 -> 39.40 (-2.03). Every gate passes at both types on both seeds; physics bay 0 0 of 177 / 0 of 160 infeasible (seed 2 at 8: 0 of 160).",
       "recording": "docs/evolution/v46.gif",
@@ -541,6 +541,37 @@
           "sha256": "2fd86a007455da56f761cdc5c912d58b0420671d7ba15314117ef89640356dca"
         },
         "scores": "rover_cell/scores/rover_cell_v17_legs_m8.json"
+      }
+    },
+    {
+      "id": "v47",
+      "date": "2026-12-08",
+      "commit": "this",
+      "title": "Line F: a stop-and-go line of fixed stations, the tube indexed two pitches a stop",
+      "direction": "rover-cell",
+      "status": "chosen",
+      "changed": "A new cell on the two platforms (task 284, run 281's line F): six fixed arms on pedestals, no tracks: two KR 20 rail arms and two KR 10 nutrunners at two rail places, a hold-down from above over each, two KR 210 module arms at two module places with a 2-head rivet unit under each, each module arm taking from its own pallet beside its platform. The rover indexes the tube 2.288 m (two pitches) a stop through six stops, two rails and two modules a stop, and the next tube comes up behind the leader during its last stops (back to back). Rivets a module and the set time are layout fields (4 rivets, 3.0 s a set of four heads). Twin rover_cell_line_f_m8 by make_m8.py.",
+      "why": "Planned at both types: 157.44 s at 9, 149.85 s at 8, mix 39.44 -> 18.08 s a module, every gate passed (least clearance 0.053 m, work 0.030 m, torque 0.8692 of 0.88). With 8 rivets a module (two sets of four heads) 180.01 / 168.84 s, mix 20.52. No physics record yet. See docs/rover-cell-line/.",
+      "recording": "docs/evolution/v47.gif",
+      "layout": {
+        "path": "rover_cell/layouts/rover_cell_line_f.json",
+        "sha256": "3883ec7eff7c83a906661625451029e18ab98b05338a9957833ddc65748d7b50"
+      },
+      "plan": {
+        "path": "rover_cell/plans/rover_cell_line_f.json",
+        "sha256": "0763ce442d2fdb2ccbdba2c552f7d4d2589da537256b31d5002c4cdd233dbbb4"
+      },
+      "scores": "rover_cell/scores/rover_cell_line_f.json",
+      "m8": {
+        "layout": {
+          "path": "rover_cell/layouts/rover_cell_line_f_m8.json",
+          "sha256": "635c9c849ac859a51b5c02ae0afee96b78f6b4bb09304197d002a679a6879a1d"
+        },
+        "plan": {
+          "path": "rover_cell/plans/rover_cell_line_f_m8.json",
+          "sha256": "ba5b5e00ff47393b525c1352ff11eaa6a21e86fb1c09afe2be94922b2091077f"
+        },
+        "scores": "rover_cell/scores/rover_cell_line_f_m8.json"
       }
     }
   ]
