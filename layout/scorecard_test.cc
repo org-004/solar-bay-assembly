@@ -18,6 +18,7 @@
 
 #include <gtest/gtest.h>
 
+#include "layout/cell_mass.h"
 #include "layout/layout.h"
 #include "layout/layout_bays.h"
 #include "layout/layout_model.h"
@@ -98,6 +99,7 @@ std::optional<Scorecard> ComputeUncached(const std::string& name) {
     card->physics_sha256 = in->physics_sha;
     card->mix = ComputeMix(*card, BayModules(in->layout), &error);
     EXPECT_TRUE(error.empty()) << name << ": " << error;
+    EXPECT_TRUE(ApplyCellMassFile(&*card, &error)) << name << ": " << error;
   }
   return card;
 }

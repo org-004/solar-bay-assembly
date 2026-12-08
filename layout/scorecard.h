@@ -33,7 +33,10 @@
 //                                             tools and grips
 //   P1  placement_mm        lower   none      nothing is held or sensed
 //   P2  mass_in_transit_kg  lower   counted   the owner's definition, from
-//                                             the transport row's parts
+//                                             the transport row's parts; P0,
+//                                             the whole cell, for a layout with
+//                                             rows in rover_cell/mass/rows.csv
+//                                             (layout/cell_mass.h)
 //   P2  input_tolerance     higher  none      nothing is sensed
 //   P2  plan_s              lower   none      the plan file holds no time
 //
@@ -111,7 +114,10 @@
 //                          "count"}], "driven_axes": [{"kind", "count"}],
 //                          "mass_in_transit": [{"component", "name",
 //                          "mass_kg"}], "mass_left_out": [{"component",
-//                          "name", "mass_kg", "why"}], "operations":
+//                          "name", "mass_kg", "why"}], "cell_mass" (only
+//                          when the layout has rows, layout/cell_mass.h):
+//                          [{"platform", "category", "item", "qty",
+//                          "unit_kg", "kg", "basis"}], "operations":
 //                          [{"kind", "count", "rate", "basis",
 //                          "expected"}]}. Written by //layout:score_layout --write.
 //   rover_cell/versions.json {"about", "directions": [{"id", "title",
@@ -182,6 +188,15 @@ struct Gate {
 struct Count {
   std::string kind;              // "arm", "track", "tool", ...
   int count = 0;
+};
+
+// A row of the whole cell's mass in transit (layout/cell_mass.h): kg is qty x
+// unit_kg to the gram.
+struct CellMassPart {
+  std::string platform, category, item;
+  int qty = 0;
+  double unit_kg = 0.0, kg = 0.0;
+  std::string basis;  // published, derived or ours
 };
 
 struct MassLeftOut {
@@ -257,6 +272,9 @@ struct Scorecard {
   std::vector<Count> driven_axes;    // The breakdown of driven_axes.
   std::vector<MassPart> mass_in_transit;
   std::vector<MassLeftOut> mass_left_out;
+  // The whole cell's rows (layout/cell_mass.h, ApplyCellMass); empty for a
+  // layout without rows in rover_cell/mass/rows.csv.
+  std::vector<CellMassPart> cell_mass;
   std::vector<OperationCount> operations;  // In the order of rates.json.
   bool pass = false;                 // Every gate passes.
 };

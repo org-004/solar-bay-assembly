@@ -24,6 +24,7 @@
 #include <nlohmann/json.hpp>
 
 #include "bay/flat_rack.h"
+#include "layout/cell_mass.h"
 #include "layout/layout.h"
 #include "layout/layout_bays.h"
 #include "layout/layout_check.h"
@@ -628,7 +629,8 @@ std::string ScorecardText(const Scorecard& card) {
     table.push_back({p.part.component, p.part.name, Num(p.part.mass_kg),
                      "left out: " + p.why});
   }
-  out += "\n# mass_in_transit_kg by part\n" + Aligned(table);
+  out += "\n# mass_in_transit_kg by part" + std::string(card.cell_mass.empty() ? "" : " (robotics_in_transit_kg)") +
+         "\n" + Aligned(table) + CellMassText(card);
   table = {{"kind", "count", "rate", "basis", "expected"}};
   for (const OperationCount& o : card.operations) {
     table.push_back({o.kind, Num(o.count), Num(o.rate), o.basis, Num(o.expected)});
@@ -638,22 +640,29 @@ std::string ScorecardText(const Scorecard& card) {
 }
 
 std::string ScorecardsTable(const std::vector<Scorecard>& cards) {
+  // Columns: every measure of any card in first-seen order (a card counted
+  // whole has more, layout/cell_mass.h), the figures right after cycle_s.
+  std::vector<std::string> names;
+  for (const Scorecard& c : cards) {
+    for (const Measure& m : c.measures) {
+      if (std::find(names.begin(), names.end(), m.name) == names.end()) names.push_back(m.name);
+    }
+  }
   std::vector<std::vector<std::string>> table;
   std::vector<std::string> head = {"layout"};
-  if (!cards.empty()) {
-    for (const Measure& m : cards.front().measures) {
-      head.push_back(m.name);
-      if (m.name != "cycle_s") continue;
-      for (const Figure& f : cards.front().figures) head.push_back(f.name);
-    }
+  for (const std::string& n : names) {
+    head.push_back(n);
+    if (n != "cycle_s" || cards.empty()) continue;
+    for (const Figure& f : cards.front().figures) head.push_back(f.name);
   }
   head.push_back("gates");
   table.push_back(head);
   for (const Scorecard& c : cards) {
     std::vector<std::string> row = {c.layout};
-    for (const Measure& m : c.measures) {
-      row.push_back(m.value ? Num(*m.value) : "none");
-      if (m.name != "cycle_s") continue;
+    for (const std::string& n : names) {
+      const Measure* m = FindMeasure(c, n);
+      row.push_back(m == nullptr ? "-" : m->value ? Num(*m->value) : "none");
+      if (n != "cycle_s") continue;
       for (const Figure& f : c.figures) row.push_back(f.value ? Num(*f.value) : "none");
     }
     std::string failing;
@@ -746,6 +755,9 @@ bool WithMix(Scorecard* card) {
   }
   card->mix = ComputeMix(*card, BayModules(*layout), &error);
   if (!error.empty()) std::fprintf(stderr, "score_layout: the mix of %s: %s\n", card->layout.c_str(), error.c_str());
+  if (error.empty() && !ApplyCellMassFile(card, &error)) {
+    std::fprintf(stderr, "score_layout: the cell mass of %s: %s\n", card->layout.c_str(), error.c_str());
+  }
   return error.empty();
 }
 

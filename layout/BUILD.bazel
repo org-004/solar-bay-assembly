@@ -1418,6 +1418,7 @@ cc_library(
         "//physics:__pkg__",
     ],
     srcs = [
+        "cell_mass.cc",
         "scorecard.cc",
         "scorecard_file.cc",
         "scorecard_mix.cc",
@@ -1425,6 +1426,7 @@ cc_library(
         "scorecard_torque.cc",
     ],
     hdrs = [
+        "cell_mass.h",
         "scorecard.h",
         "scorecard_process.h",
         "scorecard_torque.h",
@@ -1736,6 +1738,20 @@ cc_test(
         ":layout_player",
         "//arm:path_timing",
         "@eigen",
+        "@googletest//:gtest_main",
+    ],
+)
+
+# The whole cell's mass in transit (task 329): rover_cell/mass/rows.csv, the
+# committed cards of the lines counted whole, the gates.
+#   bazel test --config=opt //layout:cell_mass_test
+cc_test(
+    name = "cell_mass_test",
+    size = "small",
+    srcs = ["cell_mass_test.cc"],
+    data = SCORE_FILES,
+    deps = [
+        ":scorecard",
         "@googletest//:gtest_main",
     ],
 )

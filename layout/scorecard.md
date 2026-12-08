@@ -59,7 +59,7 @@ Ranks are the owner's: P0 first. Within a rank the measures are not ordered.
 | P1 | `arms` | lower | counted | 1 |
 | P1 | `driven_axes` | lower | counted | 1 |
 | P1 | `placement_mm` | lower | none | mm |
-| P2 | `mass_in_transit_kg` | lower | counted | kg |
+| P2 (P0 counted whole) | `mass_in_transit_kg` | lower | counted | kg |
 | P2 | `input_tolerance` | higher | none | mm |
 | P2 | `plan_s` | lower | none | s |
 
@@ -249,7 +249,9 @@ modules held and sensed; it stays `none`. The stand-in cell has a figure
 (`docs/gate.md`), but it is another cell's and is not entered here.
 
 **`mass_in_transit_kg`** (P2, lower, counted). The mass the owner's definition counts, from
-the parts of the transport row. The rule is below.
+the parts of the transport row. The rule is below. Since task 329 a layout with rows in
+`rover_cell/mass/rows.csv` is counted whole instead (P0): see "The whole cell's mass in
+transit" below.
 
 **`input_tolerance`** (P2, higher, none). The largest error of the infed parts that the
 cell still places in tolerance. Nothing is sensed in the cell, so no error of the infed
@@ -267,7 +269,9 @@ A layout passes when all four hold (five with `margins.work_clearance_m`).
 | `check_rows_failed` | rows of `check_layout` that do not pass | at most 0 |
 | `least_clearance_m` | the least distance over the plan's schedule, from `VerifyPlan`; with `work_clearance_m`, of the pairs outside working zones, its pair, step and instant in the basis | at least the layout's `margins.clearance_m` |
 | `least_work_clearance_m` | only with `work_clearance_m` (C16, run 149): the least distance of the pairs inside working zones (a tool and its held part at a still workpiece and the parts directly beside it, on the approach leg, at work and on the retreat leg; `layout/layout_parts.h`, `Margins`), its pair, step and instant in the basis | at least the layout's `margins.work_clearance_m` |
-| `mass_in_transit_kg` | the measure of the same name | at most 13,608 kg (30,000 lb, the owner's limit for one container) |
+| `mass_in_transit_kg` | the measure of the same name, for a layout without rows in `rover_cell/mass/rows.csv` | at most 13,608 kg (30,000 lb, the owner's limit for one container) |
+| `transit_load_a_kg`, `transit_load_b_kg` | instead of `mass_in_transit_kg` for a layout counted whole (task 329): each platform's rows | each at most 13,608 kg (30,000 lb, one platform) |
+| `s_per_module` | a layout counted whole with the mix: seconds a module over three bays of 8 and three of 9 | less than 18.0 s (the owner, 2026-12-08); over it the card has no mass figure |
 | `motor_torque_ratio` | task 199: the worst demand of torque over a motor's limit, by inverse dynamics over every gated arm (every arm since task 220), joint (1 to 6 and the track) and segment of the committed plan's bays; the basis names the arm with the least margin to its limit, its joint, step, bay and segment, any arm not gated, and the limits' measure | at most the arm's model's limit (task 220; since task 227 on KUKA's motors): KR 210 0.88, KR 20 0.90, KR 10 0.93 |
 
 ### The motor torque gate (task 199)
@@ -373,7 +377,30 @@ The breakdown for `flat_rack_3_pin_arms`, as `score_layout` prints it (39 in all
 The driven axes of the same layout (40 in all): `arm_joint` 24, `track` 4, `tool` 7,
 `holder_grip` 4, `holder_angle_pin` 1.
 
-## What counts toward the mass in transit
+## The whole cell's mass in transit (task 329)
+
+The owner's P0 measure since 2026-12-08: the total mass in transit of the layout, lower is
+better, everything counted (skids, arms, pedestals, tools, feeders and supply units,
+controllers, cabling, sensors, power), each mass with its basis, under a gate of < 18.0 s a
+module over the mix. The masses are data: `rover_cell/mass/rows.csv`, one row an item
+(`rover_cell/mass/README.md`); the code is `layout/cell_mass.{h,cc}`. For a layout with rows
+(an 8-module twin `<name>_m8` takes `<name>`'s):
+
+| Name | Rank | What |
+|---|---|---|
+| `mass_in_transit_kg` | P0 | the sum of the layout's rows; none (not ranked) when `s_per_module` is 18.0 s or more |
+| `transit_load_a_kg`, `transit_load_b_kg` | beside | each platform's rows: its skid and everything on it; gated at 13,608 kg each |
+| `assumed_kg` | P1 | kilograms whose basis is not `published`: `derived` + `ours` |
+| `assumed_kg_derived`, `assumed_kg_ours` | beside | the two parts of `assumed_kg` |
+| `robotics_in_transit_kg` | beside | the figure counted before (the rule below) |
+
+The gate `mass_in_transit_kg` gives way to `transit_load_a_kg` and `transit_load_b_kg`, and
+a card with the mix gets the gate `s_per_module` < 18.0 s. The card's `cell_mass` lists the
+rows (platform, category, item, qty, unit kg, kg, basis). The rows are applied with the mix
+(no checker), so `score_layout <name> --refresh` writes a card again after a row changes.
+A layout without rows keeps the robotics-only figure and gate below.
+
+## What counts toward the mass in transit (robotics only)
 
 The owner's definition: the mass in transit is "the robotics assembly in transit (not
 including infed parts or the flat bed container itself)". The limit is 30,000 lb, which is
