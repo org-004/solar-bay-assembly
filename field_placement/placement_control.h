@@ -162,6 +162,7 @@
 #define FIELD_PLACEMENT_PLACEMENT_CONTROL_H_
 
 #include <array>
+#include <cstdio>
 #include <deque>
 #include <string>
 #include <vector>
@@ -233,9 +234,13 @@ struct ShaperModes {
   double bay_zeta = 0.02, overhang_zeta = 0.02, tyre_zeta = 0.05;
   double overhang_lo_hz = 0, across_lo_hz = 0, along_lo_hz = 0, yaw_lo_hz = 0, bounce_lo_hz = 0;
   double lo_zeta = 0.05;
+  // Task 279: the surge P6's slide steps on (its period is one ramp's or one
+  // brake's length; RunSettings::slide_period); 0: along_hz.
+  double slide_hz = 0, slide_lo_hz = 0;
   double SlowestAcross() const { return across_lo_hz > 0 ? across_lo_hz : across_hz; }
   double SlowestAlong() const { return along_lo_hz > 0 ? along_lo_hz : along_hz; }
   double SlowestOverhang() const { return overhang_lo_hz > 0 ? overhang_lo_hz : overhang_hz; }
+  double SlowestSlide() const { return slide_lo_hz > 0 ? slide_lo_hz : slide_hz > 0 ? slide_hz : SlowestAlong(); }
 };
 
 struct ControlSettings {
@@ -349,6 +354,16 @@ struct ControlSettings {
   bool coarse_capture = false;
 };
 
+// Task 276: P6's parts: the approach move; accelerating at the ramp (one
+// slide period); at the entry, junction, cruise, pre-seat, seat speeds;
+// braking toward the entry/junction, cruise, pre-seat and seat zones; braking on the
+// camera's gap; slowed by the force scale; the force loop after the touch;
+// the stall's confirmation (steps counted toward 20).
+inline constexpr int kP6Parts = 15;
+inline constexpr const char* kP6PartNames[kP6Parts] = {
+    "approach", "accel", "v_free", "v_entry", "v_junction", "v_cruise", "v_preseat", "v_seat",
+    "brake_entry", "brake_preseat", "brake_seat", "brake_cam", "force_scaled", "touched", "stall_confirm"};
+
 class PlacementController {
  public:
   explicit PlacementController(const ControlSettings& settings);
@@ -381,6 +396,9 @@ class PlacementController {
   static double ReleaseSeconds(double mast_speed = kMastSpeed, double mast_accel = kMastAccel);
   // Seconds per phase P1..P9 (P8 and P9 are 0: see the header).
   const std::array<double, kPhases>& phase_seconds() const { return seconds_; }
+  // Task 276: P6's seconds by what bounded the slide's command at each step
+  // (kP6Parts, kP6PartNames); output only, the run is the same.
+  const std::array<double, kP6Parts>& p6_parts() const { return p6_parts_; }
   // R7 (task 146): each phase's moves at the actuators' full limits,
   // unshaped and unsettled (P2, P5, P7's turn: the trapezoid of the
   // slowest actuator; P6: the slide bang-bang at kDriveForce on the moving
@@ -406,7 +424,7 @@ class PlacementController {
   };
 
   void Stabilise(const AxisReading& axes);
-  double InsertSpeedCap() const;
+  double InsertSpeedCap(int* zone = nullptr) const;
   double CruiseSpeed() const;  // run 127; task 146: cruise_speed
   double CruiseSpeedRun127() const;  // run 127's, kept for its record
   void StartMotion(double t, const std::array<double, kAxes>& from,
@@ -500,6 +518,10 @@ class PlacementController {
   double release_t_ = 0;
   ModeSense sense_;  // task 185
   std::string failure_;
+  std::array<double, kP6Parts> p6_parts_{};  // task 276
+  double p6_last_t_ = -1;
+  std::FILE* p6_trace_ = nullptr;  // task 276: env P6_TRACE, a line a step in P6
+  const char* p6_trace_path_ = nullptr;  // task 279: read once, at construction
 };
 
 // The shaper's impulses (time, amplitude) the controller uses: ZV shapers for

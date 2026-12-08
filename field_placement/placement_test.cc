@@ -150,7 +150,8 @@ TEST(Placement, ControllerNotToldTheStiffness) {
           for (auto f : {&ShaperModes::across_hz, &ShaperModes::along_hz, &ShaperModes::bounce_hz,
                          &ShaperModes::yaw_hz, &ShaperModes::overhang_hz, &ShaperModes::bay_hz,
                          &ShaperModes::tyre_zeta, &ShaperModes::across_lo_hz, &ShaperModes::along_lo_hz,
-                         &ShaperModes::yaw_lo_hz, &ShaperModes::overhang_lo_hz, &ShaperModes::lo_zeta})
+                         &ShaperModes::yaw_lo_hz, &ShaperModes::overhang_lo_hz, &ShaperModes::lo_zeta,
+                         &ShaperModes::slide_hz, &ShaperModes::slide_lo_hz})
             EXPECT_EQ(a.*f, b.*f) << what;
           EXPECT_EQ(got.settle_window, want.settle_window) << what;
           EXPECT_EQ(got.settle_window_z, want.settle_window_z) << what;

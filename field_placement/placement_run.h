@@ -250,6 +250,9 @@ struct RunSettings {
   // 150 kN/m (the masts' and the drive's moves after the side-shifts' end ring
   // the rover's roll, which no shaper of theirs cancels).
   double surge_gain = 0.02, surge_hp = 0.5, surge_lp = 0.01;
+  // Task 279: seat_band 0.10 mm (--seat-band 0.1) cut the 8-module bay's
+  // stalls but took draw 37 of the 9-module bay on 150 kN/m to 1,511 N axial
+  // in P7.1 (limit 1,500): not landed.
   double seat_gap = 0.0001, seat_band = 0.00005, gap_gain = 5.0, seat_gap_max = 0.00025;
   double seat_hold = 0.0;
   bool window_average = true;
@@ -277,6 +280,7 @@ struct Placement {
   bool counts = false;
   std::string gate;  // the first gate that failed, or ""
   std::array<double, kPhases> phase_s{};
+  std::array<double, kP6Parts> p6_parts{};  // task 276: P6 by what bounded it
   // R7 (task 146): the floor per phase in run 123's form (see Floor in placement_run.cc).
   std::array<double, kPhases> floor_s{};
   double seconds = 0;           // hand-over to release

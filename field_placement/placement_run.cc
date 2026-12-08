@@ -147,18 +147,27 @@ ShaperModes ShaperModesFor(double k, const BayFigures& bay) {
     // --bay 8). Its first bending is the 3.020 m overhang's, as the 9-module
     // bay's: the ring-down of the longer tip alone mixes in the bay's pitch on
     // the masts (3.8-4.8 Hz), so the 9-module bay's figure is kept for it.
+    // Task 279: its slide's period is not its surge's ring-down (2.142 /
+    // 2.823 / 3.298 Hz, joint pushed): on that the post-brake ring reopened
+    // P6's seat band and the bay crept at the seat speed for ~0.27 s (54 of
+    // 100 draws at 300 kN/m, task 276). The slide steps on 2.288 / 2.918 /
+    // 3.443 Hz, the surge the scene rings at in P6 (task 276's screen).
     if (k < 225e3) {
+      s.slide_hz = 2.288;
       s.across_hz = 1.061, s.along_hz = 2.142, s.bounce_hz = 2.734, s.yaw_hz = 1.627;
       s.overhang_hz = 3.132, s.bay_hz = 6.438;
     } else if (k < 400e3) {
+      s.slide_hz = 2.918;
       s.across_hz = 1.562, s.along_hz = 2.823, s.bounce_hz = 3.556, s.yaw_hz = 1.733;
       s.overhang_hz = 3.351, s.bay_hz = 6.502;
     } else {
+      s.slide_hz = 3.443;
       s.across_hz = 1.978, s.along_hz = 3.298, s.bounce_hz = 5.031, s.yaw_hz = 1.858;
       s.overhang_hz = 3.438, s.bay_hz = 6.780;
     }
     return s;
   }
+  // Task 279: the 9-module bay's slide steps on its surge's ring-down.
   if (k < 225e3) {
     s.across_hz = 1.032, s.along_hz = 2.288, s.bounce_hz = 2.737, s.yaw_hz = 1.516;
     s.overhang_hz = 2.547, s.bay_hz = 6.438;
@@ -169,6 +178,7 @@ ShaperModes ShaperModesFor(double k, const BayFigures& bay) {
     s.across_hz = 1.931, s.along_hz = 3.443, s.bounce_hz = 4.640, s.yaw_hz = 1.366;
     s.overhang_hz = 2.937, s.bay_hz = 6.780;
   }
+  s.slide_hz = s.along_hz;
   return s;
 }
 
@@ -191,6 +201,7 @@ ShaperModes RobustOver(const std::vector<ShaperModes>& t) {
   range(&ShaperModes::bounce_hz, &s.bounce_lo_hz, &s.bounce_hz);
   range(&ShaperModes::yaw_hz, &s.yaw_lo_hz, &s.yaw_hz);
   range(&ShaperModes::overhang_hz, &s.overhang_lo_hz, &s.overhang_hz);
+  range(&ShaperModes::slide_hz, &s.slide_lo_hz, &s.slide_hz);
   double lo = 0, hi = 0;
   range(&ShaperModes::bay_hz, &lo, &hi);
   s.bay_hz = 0.5 * (lo + hi);
@@ -324,7 +335,8 @@ ControlSettings ControllerSettings(const Draw& draw, const RunSettings& settings
   cs.seat_band = settings.seat_band;
   cs.gap_gain = settings.gap_gain;
   cs.slide_decel = settings.slide_decel < 0 ? DriveAccel(bay) : settings.slide_decel;
-  cs.slide_period = settings.slide_period < 0 ? 1.0 / cs.shaper_modes.SlowestAlong() : settings.slide_period;
+  // Task 279: the slide steps on the surge it rings (ShaperModes::slide_hz).
+  cs.slide_period = settings.slide_period < 0 ? 1.0 / cs.shaper_modes.SlowestSlide() : settings.slide_period;
   return cs;
 }
 
@@ -841,6 +853,7 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
   }
   if (frames != nullptr) std::fclose(frames);
   out.phase_s = controller.phase_seconds();
+  out.p6_parts = controller.p6_parts();
   // Task 146: the clock stops with the cradles clear of the tube: P9, the
   // clamp's opening and the masts' drop, after the release instant.
   if (t_release >= 0) out.phase_s[8] = PlacementController::ReleaseSeconds(settings.mast_speed, settings.mast_accel);

@@ -582,6 +582,8 @@ int Sweep(int n, unsigned seed, const fp::RunSettings& rs, int threads, bool eac
                   p.rover_residual_mm, p.peak_axial_n, p.peak_axial_stage, p.peak_axial_gap_mm,
                   p.peak_force[2], p.peak_force[3]);
       for (int k = 0; k < 7; ++k) std::printf(" %.3f", p.phase_s[k]);
+      std::printf("; p6parts");
+      for (double v : p.p6_parts) std::printf(" %.4f", v);
       std::printf("; lead %.0f N at %.1f mm, catch %.0f N at %.1f mm, tip clear %.2f mm %.2f mm off; seat %.0f N\n",
                   p.peak_lead_n, p.peak_lead_gap_mm, p.peak_catch_n, p.peak_catch_gap_mm, p.tip_clear_mm,
                   p.tip_clear_offset_mm, p.peak_seat_n);
@@ -742,7 +744,8 @@ void PrintTypeValues(const fp::RunSettings& a, const fp::RunSettings& b) {
       {"P3 settle window 0.5/across (s)", 0.5 / u.across_hz, 0.5 / v.across_hz, table},
       {"P3 Z window 0.5/min(along, overhangs) (s)", 0.5 / std::min(u.along_hz, u.overhang_hz),
        0.5 / std::min(v.along_hz, v.overhang_hz), table},
-      {"P6 slide period 1/along (s)", 1 / u.along_hz, 1 / v.along_hz, table},
+      {"P6 slide period, the controller's (s)", fp::ControllerSettings(fp::Draw{}, a).slide_period,
+       fp::ControllerSettings(fp::Draw{}, b).slide_period, table},  // task 279: 1/slide_hz
       {"scene: rover's stop, masts' midpoint from the joint (m)", x.SpanCentre(), y.SpanCentre(),
        "told: the hand-over pose of the bay it carries"},
       {"scene: far pile's seat from the joint (m)", x.length - fp::kSaddleBeforeEnd, y.length - fp::kSaddleBeforeEnd,
@@ -803,6 +806,8 @@ int Mix(const fp::RunSettings& rs, const fp::Draw& draw, int shapers_of, int n, 
     for (int k = 0; k < fp::kPhases; ++k) std::printf(" P%-5d", k + 1);
     std::printf("\n%-6s", "s");
     for (int k = 0; k < fp::kPhases; ++k) std::printf(" %-6.3f", p[t].phase_s[k]);
+    std::printf("\np6parts bay %d", set[t].model.bay.modules);  // task 276
+    for (int k = 0; k < fp::kP6Parts; ++k) std::printf(" %s %.4f", fp::kP6PartNames[k], p[t].p6_parts[k]);
     std::printf("\n");
     PrintMargins({p[t]});
   }
