@@ -129,6 +129,11 @@ struct Block {
   bool magazine = false; // Staged: that move follows a magazine take.
   int stage = 0;         // Staged work: its step's stage.
   int after = -1;        // A block it gave way to, placed before it.
+  // Line rails_held (run 303): a rail_set ends at its work, still gripping the
+  // rail (`release` its block's index); its block that `lets_go` waits at the
+  // work pose for the rail's strap bolt, then retreats.
+  int release = -1;
+  bool lets_go = false;
   // Placed.
   bool placed = false;
   double start = 0.0, end = 0.0, work_end = 0.0;
@@ -146,43 +151,6 @@ struct ArmEnd {
 };
 
 }  // namespace
-
-// ------------------------------------------------------------- MoveWorld
-
-namespace {
-
-PairQuery MoveQuery(const LayoutScene& scene, int arm, const std::string& tool,
-                    const std::string& held, const Built& built) {
-  // The other arms where the data has them (at their wait poses, with
-  // their first tools), so that no move passes through an arm that stands
-  // at its wait pose.
-  ObstacleOptions options;
-  options.other_arms = true;
-  return PairQuery(scene, arm, scene.Moving(arm, tool, held),
-                   scene.Obstacles(arm, tool, built, DesignPairs{}, options));
-}
-
-}  // namespace
-
-MoveWorld::MoveWorld(const LayoutScene& scene, int arm, const std::string& tool,
-                     const std::string& held, const Built& built,
-                     double clearance_m)
-    : scene_(scene),
-      arm_(arm),
-      clearance_m_(clearance_m),
-      query_(MoveQuery(scene, arm, tool, held, built)) {}
-
-Nearest MoveWorld::Least(mjData* d, const Config& c, double far) const {
-  scene_.SetPose(d, arm_, ToPose(c));
-  query_.Place(d);
-  return query_.Least(d, far);
-}
-
-bool MoveWorld::Free(mjData* d, const Config& c) const {
-  scene_.SetPose(d, arm_, ToPose(c));
-  query_.Place(d);
-  return !query_.Closer(d, clearance_m_);
-}
 
 // ------------------------------------------------------------ PlanLayout
 
@@ -628,6 +596,15 @@ bool Planner::Assemble() {
       std::tie(block.segs.back().speed_scale, block.segs.back().path_speed) = std::tie(sa, pa);
     }
     push("work", p->tool, p->held_approach, {work_c}, work->process_s);
+    if (RailsHeld(layout_) && st.kind == "rail_set") {
+      block.release = bi + 1;
+      blocks_.push_back(block);
+      arm_blocks_[a].push_back(bi);
+      block_of_step_[st.number] = bi;
+      block = Block{a, block.step_index, block.number, {}, {}, block.in_range, false, false, stage};
+      block.lets_go = true;
+      t = 0.0;
+    }
     push("retreat", p->tool, p->held_retreat, retreat, tr);
     std::tie(block.segs.back().speed_scale, block.segs.back().path_speed) = std::tie(sr, pr);
     now[a].at = retreat.back();
@@ -636,11 +613,11 @@ bool Planner::Assemble() {
     now[a].last_point = p;
     now[a].last_wp = wp;
     now[a].last_stage = stage;
-    now[a].last_block = bi;
+    now[a].last_block = static_cast<int>(blocks_.size());
     now[a].last_retreat = block.segs.back().kind == "retreat";
+    arm_blocks_[a].push_back(static_cast<int>(blocks_.size()));
+    if (!block.lets_go) block_of_step_[st.number] = bi;
     blocks_.push_back(block);
-    arm_blocks_[a].push_back(bi);
-    block_of_step_[st.number] = bi;
   }
   // Every arm ends at its wait pose with its first tool.
   for (int a = 0; a < n; ++a) {
@@ -994,7 +971,7 @@ Planner::Conflict Planner::Check(int a, const Block& b, double s, mjData* d) {
       const Segment& last = b.segs.back();
       mine = last.path.back();
       tool = last.tool;
-      held = last.held;
+      held = b.release >= 0 ? "" : last.held;  // The rail lies on the tube, gripped.
       // A tool change's work ends with the other tool on the flange.
       if (report_.steps[b.step_index].kind == "tool_change" && !b.parking) {
         tool = report_.steps[b.step_index].tool_after;
@@ -1105,7 +1082,7 @@ void Planner::Place(int a, Block& b, double s, double ready,
   const Segment& last = b.segs.back();
   st.end.config = last.path.back();
   st.end.tool = last.tool;
-  st.end.held = last.held;
+  st.end.held = b.release >= 0 ? "" : last.held;
   const BayStep& step = report_.steps[b.step_index];
   if (step.kind == "tool_change" && !b.parking) st.end.tool = step.tool_after;
 }
@@ -1200,6 +1177,9 @@ bool Planner::Schedule() {
     Block b = block;
     if (hole >= 0) b.step_index = hole;
     const BayStep& st = report_.steps[b.step_index];
+    if (b.lets_go && bolt_step.count(st.index)) needs.push_back({bolt_step[st.index], 1});
+    if (b.lets_go) return needs;
+    if (const int m = HeldRailSetAfter(layout_, report_.steps, st); m > 0) needs.push_back({m, 2});
     if (st.kind == "strap_bolt") {
       auto it = rail_set_step.find(st.index);
       if (it != rail_set_step.end()) needs.push_back({it->second, true});
@@ -1563,7 +1543,7 @@ void Planner::FillPlan() {
           s.start = std::min(s.start, pb.start);
         }
       }
-      s.end = blocks_[it->second].end;
+      s.end = blocks_[std::max(it->second, blocks_[it->second].release)].end;
       have = true;
       if (st.kind == "strap_bolt") last_bolt = std::max(last_bolt, s.end);
       if (st.phase == "modules") modules_end = std::max(modules_end, s.end);

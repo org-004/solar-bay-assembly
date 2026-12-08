@@ -29,6 +29,7 @@ namespace cell::layout {
 namespace {
 
 constexpr double kRadToDeg = 180.0 / std::numbers::pi;
+constexpr double kTouchM = 1e-6;  // A pair near by design closer than this is into each other.
 // A pin magazine's mass, as the checker's payload rows count it (ours,
 // layout/layout_check.cc, kPinMagazineMass).
 constexpr double kMagazineMass = 0.5;  // kg
@@ -314,6 +315,9 @@ ArmChainResult RunArmChain(const Layout& layout, const Plan& plan, const Physics
     double best = kSceneFar;
     for (const Closest& c : all) {
       if (c.arm != chain.name && c.other_arm != chain.name) continue;
+      // A pair near by design touching within kTouchM is touching, not into each
+      // other: a released rail settling on its tube meets the open jaws by < 0.5 um (291, 303).
+      if (c.by_design && c.distance > -kTouchM) continue;
       const double d = c.zone ? c.distance + relief : c.distance;
       if (d < best) {
         best = d;

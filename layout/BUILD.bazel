@@ -752,6 +752,7 @@ cc_library(
     ],
     srcs = [
         "layout_bays_plan.cc",
+        "layout_move_world.cc",
         "layout_plan.cc",
         "layout_plan_tries.cc",
         "layout_replay.cc",
@@ -1595,6 +1596,22 @@ cc_test(
 
 # The program itself: exit codes, the rows it prints, --json and --all.
 #   bazel test --config=opt //layout:score_layout_test
+# Line I (run 303): rails held through their bolts, two-lane rail magazine.
+cc_test(
+    name = "layout_line_i_test",
+    size = "small",
+    srcs = ["layout_line_i_test.cc"],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES,
+    env = LAYOUT_ENV,
+    deps = [
+        ":layout",
+        ":layout_check",
+        ":layout_player",
+        "@googletest//:gtest_main",
+        "@nlohmann_json//:json",
+    ],
+)
+
 cc_test(
     name = "layout_line_test",
     size = "small",

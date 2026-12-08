@@ -2696,7 +2696,7 @@ std::vector<WorkPoint> WorkPoints(const Layout& layout,
       p.kind = kind;
       p.index = static_cast<int>(k);
       p.item = Fmt("%s %d", kind.c_str(), p.index);
-      p.pos = V(s->pick_pos);
+      p.pos = V(PickOf(*s, static_cast<int>(k)));
       p.z = V(s->pick_axis).normalized();
       if (kind == "rail_take") p.rail = p.index;
       out.push_back(p);

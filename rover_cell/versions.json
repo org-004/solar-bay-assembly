@@ -611,7 +611,7 @@
       "commit": "this",
       "title": "Line H: line G with its small arms timed as physics runs them",
       "direction": "rover-cell",
-      "status": "chosen",
+      "status": "superseded",
       "changed": "Line G (task 293) with its two KR 20 rail arms and two KR 10 nut arms opted in to move_servo_inertia: their moves and legs are timed, and their torque gate read, with the h (kv + damping) qdd the physics run's servos ask besides inverse dynamics. On fixed bases those arms clipped at their motors in physics (run 291) though the gate passed them. The KR 210 module arms and the stations are G's. Twin rover_cell_line_h_m8 by make_m8.py.",
       "why": "Planned at both types: 137.03 s at 9, 136.85 s at 8, mix 16.05 -> 16.11 s a module, every gate passed. In physics (bay 0 at 9 and 8) no KR 20 or KR 10 step clips: worst 0.8773 (KR 20) and 0.9042 (KR 10), inverse dynamics within 0.035 of physics; physics_share 0.950 / 0.949. See docs/rover-cell-line-h/.",
       "recording": "docs/evolution/v49.gif",
@@ -634,6 +634,37 @@
           "sha256": "5866ee50965365fec7a72a575a3dcb8d13a7241442c013fe7aed1feb1c63071f"
         },
         "scores": "rover_cell/scores/rover_cell_line_h_m8.json"
+      }
+    },
+    {
+      "id": "v50",
+      "date": "2026-12-08",
+      "commit": "this",
+      "title": "Line I: line H without hold-downs, each rail held by its rail arm while its strap is bolted",
+      "direction": "rover-cell",
+      "status": "chosen",
+      "changed": "Line H (task 303) without its two hold-downs: each rail arm sets its rail and grips it at its place until the nut arm under the tube has bolted its strap, then lets go and clears before the index (line.rails_held: the planner waits the arm at its work pose until the bolt's work ends; no hold-down seconds in any step). A two-lane rail magazine, one lane behind each rail arm on its far side from the other (stocks pick_offsets), so both arms take at once and swing away from each other; each rail set of a stop waits for module_arm_b's swing over the rail station (line.held_after_swing).",
+      "why": "Planned at both types: 130.03 s at 9, 122.47 s at 8, mix 16.11 -> 14.85 s a module, every gate passed. Holding each rail through its bolt costs 5.28 s on one bay of 9 against the same two-lane supply (140.33 against 135.05 with hold-downs); with H's one magazine it cost 40.33 s (189.74). Physics bay 0 at 9 and 8: no step failing, no small-arm clip, physics_share 0.940 / 0.939. Mixed runs 9,9,9,8,8,8 and 8,8,8,9,9,9 verify (14.38 / 14.59 s a module). See docs/rover-cell-line-i/.",
+      "recording": "docs/evolution/v50.gif",
+      "layout": {
+        "path": "rover_cell/layouts/rover_cell_line_i.json",
+        "sha256": "de6333b0cf8861f55da557575564da7466ec7bbe924eb0806ff2949e8b2769e4"
+      },
+      "plan": {
+        "path": "rover_cell/plans/rover_cell_line_i.json",
+        "sha256": "e69260c79f6488cb12072a48daee21c2a318b39f8d780d85daadd6db46ef2565"
+      },
+      "scores": "rover_cell/scores/rover_cell_line_i.json",
+      "m8": {
+        "layout": {
+          "path": "rover_cell/layouts/rover_cell_line_i_m8.json",
+          "sha256": "3ca690b15562b2fc845ead8a51a2c990eeaac5710d95e536e03390bd13b959e2"
+        },
+        "plan": {
+          "path": "rover_cell/plans/rover_cell_line_i_m8.json",
+          "sha256": "a6d7923b4f3dae3eabccad268ade95272f47a67314de32ae887a5c52838f4794"
+        },
+        "scores": "rover_cell/scores/rover_cell_line_i_m8.json"
       }
     }
   ]

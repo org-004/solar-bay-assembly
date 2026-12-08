@@ -50,8 +50,9 @@ bool WaitAtItsWork(const std::vector<Segment>& segs, int g) {
   while (before >= 0 && segs[before].kind == "wait") --before;
   int after = g + 1;
   while (after < n && segs[after].kind == "wait") ++after;
+  // Or, line rails_held (run 303), between a set's work and its retreat.
   return before >= 0 && after < n && segs[before].kind == "work" &&
-         segs[after].kind == "work" && !segs[before].path.empty() &&
+         (segs[after].kind == "work" || segs[after].kind == "retreat") && !segs[before].path.empty() &&
          !segs[after].path.empty() && same(segs[before].path.back(), segs[g].path.front()) &&
          same(segs[after].path.front(), segs[g].path.back());
 }

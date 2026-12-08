@@ -37,15 +37,15 @@ bay of the new type less that type's steady interval in the same run. Every run 
 planned and verified, 0 verify faults (each logs four "bay 1 put off 0.50 s" retries of the
 bay join, as G's own plans do).
 
-| | G (v48) | H (v49) |
-|---|---|---|
-| changeover 9 → 8 (9,9,9,8,8,8) | **+5.26 s** (132.75 − 127.49) | +5.58 s (133.49 − 127.91) |
-| changeover 8 → 9 (8,8,8,9,9,9) | **+1.29 s** (139.37 − 138.08) | +1.11 s (139.67 − 138.56) |
-| six bays 9,9,9,8,8,8, s a module (span / 51) | **15.52** (791.55 s) | 15.58 (794.56 s) |
-| six bays 8,8,8,9,9,9, s a module | 16.25 (828.66 s) | 16.30 (831.38 s) |
-| two-plan figure (scored) | 16.05 | 16.11 |
-| least clearance / arm to arm | 0.0530 / 0.0531 m | 0.0530 / 0.0531 m |
-| least joint margin | 8.65 deg | 8.65 deg |
+| | G (v48) | H (v49) | I (v50, run 303) |
+|---|---|---|---|
+| changeover 9 → 8 (9,9,9,8,8,8) | **+5.26 s** (132.75 − 127.49) | +5.58 s (133.49 − 127.91) | +6.25 s (120.82 − 114.57) |
+| changeover 8 → 9 (8,8,8,9,9,9) | **+1.29 s** (139.37 − 138.08) | +1.11 s (139.67 − 138.56) | −7.88 s (118.64 − 126.52) |
+| six bays 9,9,9,8,8,8, s a module (span / 51) | **15.52** (791.55 s) | 15.58 (794.56 s) | **14.38** (733.49 s) |
+| six bays 8,8,8,9,9,9, s a module | 16.25 (828.66 s) | 16.30 (831.38 s) | **14.59** (743.87 s) |
+| two-plan figure (scored) | 16.05 | 16.11 | **14.85** |
+| least clearance / arm to arm | 0.0530 / 0.0531 m | 0.0530 / 0.0531 m | 0.0530 / 0.0532 m |
+| least joint margin | 8.65 deg | 8.65 deg | 8.65 deg |
 
 Bay intervals, G, 9,9,9,8,8,8: 126.36 129.30 130.00 132.75 131.13 123.84 s;
 8,8,8,9,9,9: 127.48 135.75 126.74 139.37 134.66 141.50 s. The steady intervals within one run
@@ -53,3 +53,11 @@ differ from the other run's by up to 8 s (9: 129.65 against 138.08), more than e
 changeover: seed and join variance (planner quirks), so a changeover is known to a few seconds.
 The six-bay figure 9,9,9,8,8,8 is 0.53 s a module under the two-plan figure; 8,8,8,9,9,9 is
 0.20 over.
+
+Line I (run 303) needed one more rule in the join (`PlanRun`, `layout/layout_bays_plan.cc`): in
+8,8,8,9,9,9, bay 4's module_arm_b swung its last module (module 8, 595.4-598.4 s) over the rail
+station after bay 5's tube had come in there (591.5-594.9 s): 33.5 mm into the tube. A verify fault
+of an arm of the bay before against the later bay's tube, after that tube has started in, now puts
+the later bay off whole (its tube and its arms) by 0.5 s and joins again (`LineTubeBay`; six
+retries there). Both of I's runs then exit 0 with 0 verify faults. I's changeovers (+6.25 s,
+−7.88 s) are within the seed and join variance named above.

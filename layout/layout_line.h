@@ -42,7 +42,15 @@
 //                             module_take) of each stage may start with the
 //                             transfer to the stage and hold its part through
 //                             it, as first_rail_early does for the stage's
-//                             first rail (layout/layout_ways.h).
+//                             first rail (layout/layout_ways.h);
+//   rails_held (optional, run 303)
+//                             no hold-downs (hold_down_s and
+//                             hold_down_lift_m then absent or 0): the arm
+//                             that sets a rail stays at its work pose,
+//                             gripping it, until the end of its strap bolt's
+//                             work, then retreats (the planner splits the
+//                             rail_set; the wait between its work and its
+//                             retreat has the work's near pairs).
 // With a line the bay has no hole kinds (locate, pin, swage) and no pin
 // magazines: a module is fastened while it is set (PointCount 0).
 // A pallet's "points" (layout/layout_parts.h, Pallet) let each module arm
@@ -73,6 +81,7 @@ inline bool BackToBack(const Layout& l) { return l.line && l.line->back_to_back;
 inline bool TakesEarly(const Layout& l) { return l.line && l.line->takes_early; }
 // Whether a take may start with its stage's transfer: first_rail_early or
 // takes_early (layout/layout_ways.h).
+inline bool RailsHeld(const Layout& l) { return l.line && l.line->rails_held; }
 inline bool AnyEarlyTake(const Layout& l) { return l.first_rail_early || TakesEarly(l); }
 // The mass of a rail with its strap: the line's "rail", else today's.
 inline double RailMassOf(const Layout& l) {

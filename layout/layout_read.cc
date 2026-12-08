@@ -572,7 +572,7 @@ Stock ReadStock(const Json& j, const std::string& path) {
   Fields(j, path,
          {"name", "part", "how", "pick_pos", "pick_axis", "holds", "mass_kg",
           "boxes", "outside", "basis", "source"},
-         {"rack"});
+         {"rack", "pick_offsets"});
   Stock s;
   s.name = String(FIELD(j, path, "name"));
   s.part = String(FIELD(j, path, "part"));
@@ -586,6 +586,11 @@ Stock ReadStock(const Json& j, const std::string& path) {
   s.basis = String(FIELD(j, path, "basis"));
   s.source = String(FIELD(j, path, "source"));
   if (j.contains("rack")) s.rack = String(FIELD(j, path, "rack"));
+  if (j.contains("pick_offsets")) {
+    const std::string op = Sub(path, "pick_offsets");
+    const Json& offs = Array(j.at("pick_offsets"), op);
+    for (size_t i = 0; i < offs.size(); ++i) s.pick_offsets.push_back(Numbers<3>(offs[i], At(op, i)));
+  }
   return s;
 }
 

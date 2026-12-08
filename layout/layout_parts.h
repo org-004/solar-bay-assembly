@@ -359,7 +359,19 @@ struct Stock {
   std::string basis;
   std::string source;
   std::optional<LaneFloor> lane_floor;  // On base "rover_lane" only.
+  // Optional "pick_offsets" (run 303): lanes; part k is picked at pick_pos
+  // plus pick_offsets[k % size] (PickOf), so two arms may take at once.
+  std::vector<Vec3> pick_offsets;
 };
+
+// Where part k of stock s is picked: pick_pos, plus its lane's offset.
+inline Vec3 PickOf(const Stock& s, int k) {
+  Vec3 p = s.pick_pos;
+  if (s.pick_offsets.empty()) return p;
+  const Vec3& o = s.pick_offsets[static_cast<size_t>(k) % s.pick_offsets.size()];
+  for (int i = 0; i < 3; ++i) p[i] += o[i];
+  return p;
+}
 
 // Where the strap bolts come from, if not from a stock: with their rails.
 // A way in or out: the thing moves through the offsets in order, each
@@ -455,6 +467,13 @@ struct Line {
   // Optional "takes_early" (run 290): each arm's first take of a stage may
   // start with the transfer to it and hold its part through it.
   bool takes_early = false;
+  // Optional "rails_held" (run 303): no hold-downs; each rail's setting arm
+  // keeps gripping it at its work pose until its strap bolt's work ends.
+  bool rails_held = false;
+  // Optional "held_after_swing" (run 303): rail arms whose held rail stands in
+  // a module arm's swing; each of their rail sets waits for the start of its
+  // stop's first module set (HeldRailSetAfter, layout/layout_ways.h).
+  std::vector<std::string> held_after_swing;
   std::string note;
   std::string basis;
 };
