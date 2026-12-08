@@ -55,7 +55,8 @@ double SwayDamper::SwayBound() const {
 
 bool SwayDamper::Within() const {
   const std::array<double, 5> p = SwayParts();
-  return WindowFull() && p[0] <= s_.across_limit && p[1] <= s_.vertical_limit && p[2] <= s_.along_limit;
+  return WindowFull() && p[0] <= s_.across_limit && p[1] <= s_.vertical_limit && p[2] <= s_.along_limit &&
+         std::abs(pitch_) <= s_.pitch_handover && std::abs(across_) <= s_.across_handover;
 }
 
 std::array<double, 5> SwayDamper::SwayParts() const {
