@@ -963,6 +963,7 @@ int main(int argc, char** argv) {
     else if (a == "--entry-pitch-gain" && more) rs.entry_damping.pitch_gain_s = fp::RealArg(args[++i]);  // s
     else if (a == "--p1-in-settle") rs.p1_in_settle = true;  // task 253's capture in the settle (off)
     else if (a == "--entry-tail") rs.entry_damping.damp_pitch = rs.p1_in_settle = true;  // task 311's lever (off)
+    else if (a == "--entry-across") rs.entry_damping.damp_across = true;  // task 311: the across sway damped by the side-shift
     else if (a == "--entry-pitch-lp" && more) rs.entry_damping.pitch_lowpass_hz = fp::RealArg(args[++i]);  // Hz
     else {
       std::fprintf(stderr, "placement_sweep: unknown argument %s\n", a.c_str());

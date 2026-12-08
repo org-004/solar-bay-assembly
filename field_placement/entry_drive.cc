@@ -275,7 +275,8 @@ EntryReport DriveEntry(const mjModel* m, mjData* d, const EntryPlan& plan, const
       // The masts: 162's lowering.
       const double z0 = plan.RiseAt(t), z_p = plan.RiseAt(t + h), z_m = plan.RiseAt(t - h);
       d->ctrl[2] = z0 + lead_z * (z_p - z_m) / (2 * h) + mass_z * (z_p - 2 * z0 + z_m) / (h * h);
-      d->ctrl[1] = d->ctrl[5] = 0;  // ctrl[3]: the swivel, above
+      d->ctrl[5] = 0;  // ctrl[3]: the swivel, above
+      d->ctrl[1] = damper.across();  // task 311: the side-shift (0 unless damp_across)
       d->ctrl[4] = damper.pitch();   // task 311: the carriage's pitch (0 unless damp_pitch)
       // The drive's 2.5 kN is its traction along the heading: a0 (along the
       // row) is let carry the share of the cornering force the steering's a6
@@ -326,10 +327,17 @@ EntryReport DriveEntry(const mjModel* m, mjData* d, const EntryPlan& plan, const
   // the bay's ends' largest half-range over the window after the motion and
   // over the window before the hand-over, as 215 measured it.
   const long most = settle ? std::lround(kSettleMax / kControlStep) : 0;
+  double last_over[3] = {-1, -1, -1}, yaw_share[3] = {0, 0, 0};
   for (long k = 0;; ++k) {
     TruthWindow(d, id, window, &truth);
     if (k == window) r.sway_mm = HalfRange(truth, &r.sway_where);
     trace_row(k, 1);
+    {  // task 311: the last step each part of the bound was over its limit (ENTRY_BIND, a probe)
+      const std::array<double, 5> p = damper.SwayParts();
+      const double lim[3] = {damping.across_limit, damping.vertical_limit, damping.along_limit};
+      for (int i = 0; i < 3; ++i)
+        if (!damper.WindowFull() || p[i] > lim[i]) last_over[i] = k * kControlStep, yaw_share[i] = p[i] > 0 ? p[3] / p[i] : 0;
+    }
     const bool met = fixed_settle >= 0 ? k * kControlStep >= fixed_settle - 1e-9 : damper.Within();
     if (!settle || met || k >= most) {
       if (trace != nullptr) std::fclose(trace);
@@ -353,6 +361,7 @@ EntryReport DriveEntry(const mjModel* m, mjData* d, const EntryPlan& plan, const
     }
     d->ctrl[3] = damper.Step(Rates(d), Forces(d), 0.0);
     d->ctrl[4] = damper.pitch();
+    d->ctrl[1] = damper.across();
     for (int sub = 0; sub < substeps; ++sub) {
       mj_step(m, d);
       each_step();
@@ -363,6 +372,9 @@ EntryReport DriveEntry(const mjModel* m, mjData* d, const EntryPlan& plan, const
   r.swivel_deg = damper.swivel() * 180 / 3.14159265358979323846;
   r.seconds = d->time;
   r.settle_s = r.seconds - r.motion_s;
+  if (std::getenv("ENTRY_BIND") != nullptr)
+    std::fprintf(stderr, "entry-bind modules %d seed %u settle %.4f last-over across+yaw %.4f (yaw share %.2f) vertical+pitch %.4f along %.4f\n",
+                 bay.modules, seed, r.settle_s, last_over[0], yaw_share[0], last_over[1], last_over[2]);
   return r;
 }
 
