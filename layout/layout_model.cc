@@ -76,6 +76,18 @@
 namespace cell::layout {
 namespace {
 
+// The rails' shape: a line's "rail" (layout/layout_line.h), else today's.
+bay::RailShape RailShapeOf(const Layout& l) {
+  bay::RailShape r;
+  if (l.line && l.line->rail_length_m > 0.0) {
+    r.length = l.line->rail_length_m;
+    r.sheet = l.line->rail_sheet_m;
+    r.mass = l.line->rail_mass_kg;
+    r.strap_mass = l.line->rail_strap_mass_kg;
+  }
+  return r;
+}
+
 // A track's stops beyond its stroke, in a physics model only (task 264,
 // layout/layout_parts.h): the checker and the planner keep the stroke.
 double Overtravel(const Track& t, const LayoutState& state) {
@@ -369,7 +381,7 @@ std::string ToolMountContents(const Layout& layout, const ArmUse& arm,
       // A held rail's strap hangs open (bay/bay_model.h, RailBodyXml):
       // closed, it cannot be lowered over the tube.
       body = bay::RailBodyXml("held_rail", {0.0, 0.0, -bay::kRailTopHeight},
-                              -1, /*strap_open=*/true);
+                              -1, /*strap_open=*/true, bay::kModuleCount, RailShapeOf(layout));
     }
     ReplaceAll(&body, "class=\"bay_", "class=\"" + cls + "bay_");
     t += body;
@@ -602,7 +614,7 @@ std::string BuildLayoutXml(const Layout& layout, const LayoutState& state,
     for (int k = 0; k < rails; ++k) {
       const Eigen::Vector3d at = bay::RailPose(k).translation();
       t += bay::RailBodyXml(bay::RailName(k), {at.x(), at.y(), at.z()}, k, false,
-                            BayModules(layout));
+                            BayModules(layout), RailShapeOf(layout));
     }
     for (int m = 0; m < modules; ++m) {
       const Eigen::Vector3d at = bay::ModulePose(m).translation();
@@ -756,7 +768,7 @@ std::string BuildLayoutXml(const Layout& layout, const LayoutState& state,
   const Eigen::Vector3d rail_pos = BayPoint(layout, bay::RailPose(std::max(0, state.carried_rail)).translation());
   if (physics && state.carried_rail >= 0) {
     std::string rail = bay::RailBodyXml("carried_rail", {rail_pos.x(), rail_pos.y(), rail_pos.z()}, -1,
-                                        /*strap_open=*/true);
+                                        /*strap_open=*/true, bay::kModuleCount, RailShapeOf(layout));
     rail.insert(rail.find('>') + 1, "\n<freejoint name=\"carried_rail_free\"/>");
     t += rail;
   }

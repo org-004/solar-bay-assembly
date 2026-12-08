@@ -29,6 +29,7 @@
 #include "arm/arm_catalog.h"
 #include "bay/bay_hardware.h"
 #include "bay/flat_rack.h"
+#include "layout/layout_line.h"
 #include "layout/layout_rover.h"
 #include "layout/layout_rover_rows.h"
 #include "layout/layout_rows.h"
@@ -1749,8 +1750,7 @@ std::vector<CheckRow> Checker::LoadRows() {
         if (w.arm != a.name || w.tool != t.name) continue;
         const std::string held = HeldAtWork(w.kind);
         double mass = 0.0;
-        if (held == "module") mass = bay::kModuleMass;
-        if (held == "rail") mass = bay::kRailMass;
+        if (held == "module" || held == "rail") mass = held == "rail" ? RailMassOf(L_) : bay::kModuleMass;
         if (held == "pin magazine" || w.kind == "pin" || w.kind == "locate" ||
             w.kind == "swage") {
           mass = kPinMagazineMass;

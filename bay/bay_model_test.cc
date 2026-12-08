@@ -16,6 +16,7 @@
 // The paths of models/bay.xml and models/common.xml come from the environment
 // variables BAY_XML and COMMON_XML, which BUILD.bazel sets for this test.
 
+#include <algorithm>
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
@@ -246,6 +247,36 @@ TEST(BayModelTest, PiecesTakeTheNameAndPositionGiven) {
   EXPECT_NEAR(model->body_mass[body], bay::kModuleMass, 1e-5);
   const int rail_body = mj_name2id(model.get(), mjOBJ_BODY, "stock_rail_2");
   EXPECT_NEAR(model->body_mass[rail_body], bay::kRailMass, 1e-5);
+}
+
+// Run 290: run 287's rail (850 mm, 2.5 mm sheet, 5.12 kg with its strap) as
+// a RailShape, the strap with its pins and bolt 0.45 kg of it: its mass is the shape's and its yaw inertia about its centre
+// of mass, strap closed, at least the design's 0.281 kg m2
+// (docs/rover-cell-rail-790/) and within 10 % of it: 0.301, since the boxes
+// draw no saddle plate and put the webs' mass toward the ends (held, its
+// strap open, 0.307); the torque gate sees the rail no lighter to turn.
+TEST(BayModel, RailShapeOf790) {
+  const bay::RailShape shape{0.85, 0.0025, 5.12, 0.45};
+  const std::string rail = bay::RailBodyXml("rail_790", {0.0, 0.0, 0.0}, -1, false,
+                                            bay::kModuleCount, shape);
+  bay::BayModelOptions none;
+  none.rails = 0;
+  none.modules = 0;
+  none.comment = false;
+  std::string text = bay::BayModelXml(none);
+  const std::string tail = "    </body>\n  </worldbody>\n</mujoco>\n";
+  text.insert(text.size() - tail.size(), rail);
+  std::string error;
+  const cell::ModelPtr model = LoadBay(text, "rail_790", &error);
+  ASSERT_TRUE(model) << error;
+  const int body = mj_name2id(model.get(), mjOBJ_BODY, "rail_790");
+  ASSERT_GE(body, 0);
+  EXPECT_NEAR(model->body_mass[body], 5.12, 1e-5);
+  // The largest principal moment is the yaw's (the rail's long side along X).
+  const double* inertia = model->body_inertia + 3 * body;
+  const double yaw = std::max({inertia[0], inertia[1], inertia[2]});
+  EXPECT_GE(yaw, 0.281);
+  EXPECT_LE(yaw, 1.10 * 0.281);
 }
 
 }  // namespace

@@ -20,7 +20,8 @@ void ReadLine(const Json& top, Layout* l) {
   Fields(j, p,
          {"pitch_m", "pitches_a_stop", "index_settle_s", "rivets_a_module", "rivet_heads",
           "rivet_set_s", "heads_clear_s", "hold_down_s", "back_to_back", "head_span_m", "heads_park_x_m",
-          "head_size", "heads_drop_m", "hold_down_lift_m", "note", "basis"});
+          "head_size", "heads_drop_m", "hold_down_lift_m", "note", "basis"},
+         {"rail", "takes_early"});
   Line line;
   line.pitch_m = Number(j.at("pitch_m"), Sub(p, "pitch_m"));
   line.pitches_a_stop = Integer(j.at("pitches_a_stop"), Sub(p, "pitches_a_stop"));
@@ -38,6 +39,30 @@ void ReadLine(const Json& top, Layout* l) {
   for (int k = 0; k < 3; ++k) line.head_size[k] = Number(size[k], At(Sub(p, "head_size"), k));
   line.heads_drop_m = Number(j.at("heads_drop_m"), Sub(p, "heads_drop_m"));
   line.hold_down_lift_m = Number(j.at("hold_down_lift_m"), Sub(p, "hold_down_lift_m"));
+  if (j.contains("takes_early")) line.takes_early = Bool(j.at("takes_early"), Sub(p, "takes_early"));
+  if (j.contains("rail")) {
+    const Json& r = j.at("rail");
+    const std::string rp = Sub(p, "rail");
+    Fields(r, rp, {"length_m", "sheet_m", "mass_kg", "strap_mass_kg", "yaw_inertia_kgm2", "rivet_span_m",
+                   "source", "basis"});
+    line.rail_length_m = Number(r.at("length_m"), Sub(rp, "length_m"));
+    line.rail_sheet_m = Number(r.at("sheet_m"), Sub(rp, "sheet_m"));
+    line.rail_mass_kg = Number(r.at("mass_kg"), Sub(rp, "mass_kg"));
+    line.rail_strap_mass_kg = Number(r.at("strap_mass_kg"), Sub(rp, "strap_mass_kg"));
+    line.rail_yaw_inertia = Number(r.at("yaw_inertia_kgm2"), Sub(rp, "yaw_inertia_kgm2"));
+    line.rail_span_m = Number(r.at("rivet_span_m"), Sub(rp, "rivet_span_m"));
+    String(r.at("source"), Sub(rp, "source"));
+    String(r.at("basis"), Sub(rp, "basis"));
+    for (const char* k : {"length_m", "sheet_m", "mass_kg", "yaw_inertia_kgm2", "rivet_span_m"}) {
+      if (!(Number(r.at(k), Sub(rp, k)) > 0.0)) throw LayoutError(Sub(rp, k), "is not positive");
+    }
+    if (line.rail_strap_mass_kg >= line.rail_mass_kg) {
+      throw LayoutError(Sub(rp, "strap_mass_kg"), "is not less than the rail's mass");
+    }
+    if (line.rail_span_m >= line.rail_length_m) {
+      throw LayoutError(Sub(rp, "rivet_span_m"), "is not within the rail's length");
+    }
+  }
   line.note = String(j.at("note"), Sub(p, "note"));
   line.basis = String(j.at("basis"), Sub(p, "basis"));
   if (!(line.pitch_m > 0.0)) throw LayoutError(Sub(p, "pitch_m"), "is not positive");

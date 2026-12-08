@@ -77,6 +77,13 @@ void LineBeside(const Layout& layout, const std::vector<BayStep>& steps, const A
 
 // ------------------------------------------------------------- the rules
 
+// A line (run 290): the module set that comes before `step` (a module_set)
+// in the layout's order of modules at the same stop when another arm makes
+// it, whose start `step`'s block waits for, so that the arms set a stop's
+// modules in that order (line G: module_arm_a swings its module past module
+// place 1 before module_arm_b sets there); its step number, or -1.
+int LineSetBefore(const Layout& layout, const std::vector<BayStep>& steps, const BayStep& step);
+
 // R1: whether `step` (one of a bay's `steps`) is the first rail_take of its
 // stage and the layout has first_rail_early.
 bool FirstRailEarly(const Layout& layout, const std::vector<BayStep>& steps,

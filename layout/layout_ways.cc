@@ -111,12 +111,36 @@ void LineBeside(const Layout& layout, const std::vector<BayStep>& steps, const A
 
 bool FirstRailEarly(const Layout& layout, const std::vector<BayStep>& steps,
                     const BayStep& step) {
-  if (!layout.first_rail_early || step.kind != "rail_take") return false;
   const int stage = StageIndexOf(layout, step);
+  // takes_early (run 290): each arm's first take of the stage, rail or module.
+  if (TakesEarly(layout) && (step.kind == "rail_take" || step.kind == "module_take")) {
+    for (const BayStep& s : steps) {
+      if (s.kind == step.kind && s.arm == step.arm && StageIndexOf(layout, s) == stage) {
+        return s.number == step.number;
+      }
+    }
+    return false;
+  }
+  if (!layout.first_rail_early || step.kind != "rail_take") return false;
   for (const BayStep& s : steps) {
     if (s.kind == "rail_take" && StageIndexOf(layout, s) == stage) return s.number == step.number;
   }
   return false;
+}
+
+int LineSetBefore(const Layout& layout, const std::vector<BayStep>& steps, const BayStep& step) {
+  if (!TakesEarly(layout) || step.kind != "module_set") return -1;
+  const std::vector<int>& order = layout.order.modules;
+  const auto at = std::find(order.begin(), order.end(), step.index);
+  if (at == order.end() || at == order.begin()) return -1;
+  const int stage = StageIndexOf(layout, step);
+  for (const BayStep& q : steps) {
+    if (q.kind == "module_set" && q.index == *(at - 1) && q.arm != step.arm &&
+        StageIndexOf(layout, q) == stage) {
+      return q.number;
+    }
+  }
+  return -1;
 }
 
 bool BackThroughWay(const Layout& layout, const BayStep& step) {
@@ -292,7 +316,7 @@ bool OffWaitInWay(const BayRun& run, const Plan& plan, const BayEvent& e,
     return true;
   }
   if (e.kind == "bay_out") return BackThroughWay(L, *own);
-  if (e.bay != 0 || !L.first_rail_early) return false;
+  if (e.bay != 0 || !AnyEarlyTake(L)) return false;
   // R1 in bay 0: from the start of the first stage's first rail take on.
   const std::vector<BayStep>& steps = run.reports[0]->steps;
   for (const BayStep& q : steps) {
@@ -311,7 +335,7 @@ std::vector<std::string> WaysFaults(const LayoutScene& scene,
                                     std::string* least) {
   std::vector<std::string> out;
   bool any = false;
-  for (const Layout* L : run.layouts) any = any || L->first_rail_early || L->ways_when_clear;
+  for (const Layout* L : run.layouts) any = any || AnyEarlyTake(*L) || L->ways_when_clear;
   if (!any || plan.figures.sample_s <= 0.0) return out;
   const PlanPlayer player(scene, run, plan);
   DataPtr data = scene.MakeData();
@@ -325,9 +349,9 @@ std::vector<std::string> WaysFaults(const LayoutScene& scene,
   for (const BayEvent& e : plan.events) {
     if (e.bay < 0 || e.bay >= run.Bays()) continue;
     const Layout& L = *run.layouts[e.bay];
-    const bool open = (e.kind == "transfer" && (L.first_rail_early || L.ways_when_clear)) ||
+    const bool open = (e.kind == "transfer" && (AnyEarlyTake(L) || L.ways_when_clear)) ||
                       (e.kind == "bay_out" && L.ways_when_clear) ||
-                      (e.bay == 0 && L.first_rail_early && (e.kind == "tube_in" || e.kind == "clamp"));
+                      (e.bay == 0 && AnyEarlyTake(L) && (e.kind == "tube_in" || e.kind == "clamp"));
     if (!open) continue;
     const BayEvent* next_in = nullptr;
     for (const BayEvent& x : plan.events) {

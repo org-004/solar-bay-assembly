@@ -63,6 +63,19 @@ namespace cell::bay {
 inline constexpr double kDefaultFrameX = -1.219;
 inline constexpr double kDefaultFrameHeight = 1.200;
 
+// A rail's shape where a layout's differs from today's (bay/bay_hardware.h):
+// its length across the tube, its sheet and its mass with the strap (run 290:
+// the 850 mm rail of docs/rover-cell-rail-790/). The default is today's rail,
+// and only a layout that names another shape draws one (layout/layout_line.h).
+struct RailShape {
+  double length = kRailLength;
+  double sheet = kRailSheet;
+  double mass = kRailMass;
+  // Of the mass, the strap's with its pins and bolt; negative: every box
+  // takes its share of the volume, as today's rail.
+  double strap_mass = -1.0;
+};
+
 struct BayModelOptions {
   // The origin of the tube's frame in the world. The section is centred along
   // Y on the world's origin.
@@ -79,6 +92,8 @@ struct BayModelOptions {
   int modules = kModuleCount;
   // Whether the long comment that opens the file is written.
   bool comment = true;
+  // The rails' shape (today's by default).
+  RailShape rail;
 };
 
 // The whole file. Throws std::invalid_argument if rails or modules is out of
@@ -112,7 +127,8 @@ std::string TubeBodyXml(int bay_modules = kModuleCount);
 std::string RailBodyXml(const std::string& name,
                         const std::array<double, 3>& pos, int index = -1,
                         bool strap_open = false,
-                        int bay_modules = kModuleCount);
+                        int bay_modules = kModuleCount,
+                        const RailShape& shape = {});
 
 // One module, as a body of the given name at `pos`: nine geoms, and with
 // `index` 0 .. bay_modules - 1 the _b site of each of that module's pins.
