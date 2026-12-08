@@ -32,7 +32,8 @@ PAIRS = [("rover_cell_v8", "rover_cell_v8_m8"), ("rover_cell_v8_ta", "rover_cell
          ("rover_cell_v14", "rover_cell_v14_m8"), ("rover_cell_v15", "rover_cell_v15_m8"),
          ("rover_cell_v15_legs", "rover_cell_v15_legs_m8"),
          ("rover_cell_v16_legs", "rover_cell_v16_legs_m8"),
-         ("rover_cell_v17_legs", "rover_cell_v17_legs_m8")]
+         ("rover_cell_v17_legs", "rover_cell_v17_legs_m8"),
+         ("rover_cell_line_f", "rover_cell_line_f_m8")]
 LAYOUTS = os.environ.get("LAYOUT_DIR", "rover_cell/layouts")
 VERSIONS = os.environ.get("VERSIONS_JSON", "rover_cell/versions.json")
 
@@ -70,12 +71,21 @@ def diffs(a, b, path=""):
 
 def faults(l9, l8):
     """What makes l8 more than l9 with a bay of 8 modules; empty when nothing."""
-    out = ["%s differs" % p for p in diffs(l9, l8) if not ALLOWED.match(p)]
+    line = "line" in l9
+    # A line (run 284): each arm takes from its own pallet in the bay's order
+    # of takes, so a bay of 8 deals the pallets' points anew (make_m8.py).
+    out = ["%s differs" % p for p in diffs(l9, l8)
+           if not ALLOWED.match(p) and not (line and re.match(r"pallets\[\d+\]\.points$", p))]
     if l8.get("bay_modules") != 8:
         out.append("bay_modules is %r, not 8" % l8.get("bay_modules"))
     pp = make_m8.parse_points
     for i, (w9, w8) in enumerate(zip(l9["work"], l8["work"])):
         if w9["points"] != w8["points"]:
+            if line and w9["kind"] == "module_take":
+                pallets = [set(pp(p.get("points", ""))) for p in l8["pallets"]]
+                if set(pp(w8["points"])) not in pallets:
+                    out.append("work[%d] (module_take) points are not one pallet's" % i)
+                continue
             if w9["kind"] in make_m8.HOLE_KINDS:
                 lim = 32
             elif w9["kind"] in make_m8.RAIL_KINDS:
@@ -164,8 +174,12 @@ def main():
         t["approach_legs"]["speed"] = 0.5
         tampers.append(("a leg's speed changed", t))
         t = copy.deepcopy(l8)
-        t["arms"][0]["stops"]["rail_set"][0] += 0.2
-        tampers.append(("a stop moved", t))
+        if "rail_set" in t["arms"][0].get("stops", {}):
+            t["arms"][0]["stops"]["rail_set"][0] += 0.2
+            tampers.append(("a stop moved", t))
+        else:  # A line's arms stand fixed (run 284): its index is the stop.
+            t["line"]["pitch_m"] += 0.1
+            tampers.append(("the line's index changed", t))
         for what, t in tampers:
             if not faults(l9, t):
                 fails.append("%s: the check misses %s" % (n8, what))

@@ -36,7 +36,8 @@ namespace {
 // computed here once more.
 constexpr char kSmallest[] = "rover_cell_v1";
 // The chosen version's layout, whose report a push makes (run 246: the
-// per-push cases read it, the smallest layout's report is weekly).
+// per-push cases read it, the smallest layout's report is weekly). Run 284:
+// the chosen line has no one-posture report; v46's stays the reference.
 constexpr char kChosen[] = "rover_cell_v17_legs";
 
 std::string LayoutDir() {
@@ -297,6 +298,9 @@ TEST(CheckReportFile, EveryInPlayLayoutIsPerPush) {
     return name.substr(0, name.rfind(".json"));
   };
   std::vector<std::string> in_play;
+  // Run 284: a chosen version with no one-posture layout (a line) keeps the
+  // newest version that has one per push, the reference of the push's cases.
+  std::vector<std::string> reference;
   int checked = 0;
   for (const nlohmann::json& v : versions.at("versions")) {
     const std::string status = v.value("status", "");
@@ -305,7 +309,16 @@ TEST(CheckReportFile, EveryInPlayLayoutIsPerPush) {
     if (v.contains("m8") && v["m8"].is_object() && v["m8"].contains("layout")) {
       names.push_back(stem(v["m8"]["layout"].at("path").get<std::string>()));
     }
-    if (status != "chosen") continue;
+    if (status != "chosen") {
+      bool one_posture = !names.empty();
+      for (const std::string& name : names) {
+        std::string why;
+        const std::optional<Layout> layout = LoadLayout(PathOf(name), &why);
+        one_posture = one_posture && layout.has_value() && HasOnePosturePerModule(*layout);
+      }
+      if (one_posture) reference = names;
+      continue;
+    }
     for (const std::string& name : names) {
       in_play.push_back(name);
       std::string why;
@@ -316,6 +329,14 @@ TEST(CheckReportFile, EveryInPlayLayoutIsPerPush) {
       EXPECT_NE(std::find(per_push.begin(), per_push.end(), name), per_push.end())
           << v.value("id", "") << " (" << status << ") has " << name
           << ": add it to PER_PUSH_ONE_POSTURE_LAYOUTS in bazel/check_reports.bzl";
+    }
+  }
+  if (checked == 0) {
+    for (const std::string& name : reference) {
+      in_play.push_back(name);
+      ++checked;
+      EXPECT_NE(std::find(per_push.begin(), per_push.end(), name), per_push.end())
+          << name << " is the reference of a chosen line: keep it in PER_PUSH_ONE_POSTURE_LAYOUTS";
     }
   }
   EXPECT_GT(checked, 0);

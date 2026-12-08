@@ -358,6 +358,19 @@ Layout ReadRoverLaneLayout(const Json& top, Layout (*read)(const Json&)) {
   }
   const RoverMoves moves = RoverMovesOf(rover, offsets);
   if (t.contains("staging")) t["staging"]["transfer_s"] = moves.transfer_s;
+  if (t.contains("staging") && t.contains("line") && t["line"].is_object() &&
+      t["line"].contains("index_settle_s") && offsets.size() > 1) {
+    // A line's index (layout/layout_line.h): the drive and its settling and
+    // sensing, not the rover's align_s.
+    double index = 0.0;
+    for (size_t i = 1; i < offsets.size(); ++i) {
+      index = std::max(index, DriveSeconds(std::abs(offsets[i] - offsets[i - 1]),
+                                           rover.figures.at("speed_bay_m_s").value,
+                                           rover.figures.at("accel_m_s2").value));
+    }
+    t["staging"]["transfer_s"] =
+        index + Number(t["line"]["index_settle_s"], "line.index_settle_s");
+  }
   auto fig = [&](const char* name) { return rover.figures.at(name).value; };
 
   Json boxes = Json::array();

@@ -63,7 +63,7 @@ const Committed& TheCommitted() {
   static const Committed* c = [] {
     auto* c = new Committed;
     std::string why;
-    const std::optional<std::string> chosen = ChosenLayout(VersionsPath(), &why);
+    const std::optional<std::string> chosen = ReferenceLayout(VersionsPath(), &why);
     if (!chosen) {
       c->error = "no layout is chosen: " + why;
       return c;

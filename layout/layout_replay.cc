@@ -418,8 +418,8 @@ class Verifier {
   // the move runs: every rail and module there at its end, and at least the
   // pallet modules there at its start.
   void MoveBuilt(const Segment& s, const std::string& where) {
-    const Built at_end = player_.BuiltAt(player_.At(s.t1));
-    const Built at_start = player_.BuiltAt(player_.At(s.t0));
+    const Built at_end = player_.BuiltAt(player_.At(s.t1, BayOf(s.step)));
+    const Built at_start = player_.BuiltAt(player_.At(s.t0, BayOf(s.step)));
     std::string missing;
     for (int k : at_end.rails) {
       if (std::find(s.built.rails.begin(), s.built.rails.end(), k) == s.built.rails.end()) {

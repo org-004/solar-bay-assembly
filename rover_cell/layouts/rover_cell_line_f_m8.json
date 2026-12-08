@@ -1,0 +1,1936 @@
+{
+  "name": "rover_cell_line_f_m8",
+  "title": "rover_cell_line_f with a bay of 8 modules: the same cell, its rover gripping at hold_2/hold_6 (task 196; made by rover_cell/bay_count/make_m8.py)",
+  "summary": "rover_cell_line_f unchanged but for the bay's count: bay_modules 8, so 9 rails, 32 pins and a 9.472 m tube; the stage that held module 8 and rail 9 drops them; the pin arms' points lose holes 32-35; the rail and module stops lose their last; the order of module sets is v7's rule (run 142) over what is left; the rover grips stretches 2 and 6 (masts 4.576 m apart as before, runs 176/181). Stations, arms, tools, stocks, margins, process times, speeds and legs are rover_cell_line_f's (rover_cell/bay_count/m8_test.py holds them equal). The 8-module half of the program's mix (the owner, 2026-12-04).",
+  "small_arms_stand": "below",
+  "base": "rover_lane",
+  "bay_modules": 8,
+  "rover_lane": {
+    "end_frames": "taken_off",
+    "width_m": 1.841,
+    "width_lo_m": 1.816,
+    "width_hi_m": 1.866,
+    "misalign_m": 0.025,
+    "note": "As r1's, set down 1.841 m apart (run 166: lane.py --heading, the body's corners at 1.0 deg heading counted), 1.816 to 1.866 m."
+  },
+  "margins": {
+    "clearance_m": 0.05,
+    "work_clearance_m": 0.015,
+    "joint_margin_deg": 5.0,
+    "reason": "C16 (the owner, 2026-12-03; run 149): 50 mm between any two objects, 15 mm only in a working zone (a tool and its part at a still workpiece and the parts beside it).",
+    "basis": "the owner's constraint C16"
+  },
+  "tube": {
+    "axis_x": 0.0,
+    "axis_z": 1.85,
+    "plain_end_y": 0.696
+  },
+  "rover": {
+    "does": "The owner's rover beneath the modules (interfaces/rover_envelope.json, run 145; run 140's machine): a body 5.20 x 1.40 x 0.70 m in the lane under the tube, two four-stage masts at hold_2/hold_6 whose cradles grip the tube from below at stretches 2 and 6; nothing of it beside or over the bay. It takes a bare tube at the feeder beyond the +Y end, holds it at 1.85 m (range 0.912-2.262 m) with its locating holes up while the bay is built on it, its roll locked at stretch 2, drives it from stage to stage, and carries the finished bay out beyond the -Y end and on to the field (the owner, 2026-12-02). The layout draws it in the body form (no \"form\": the reader takes \"portal\" or none, and the body form is this rover's shape: a body under the tube and a mast at each grip).",
+    "figures": {
+      "width_m": {
+        "value": 1.4,
+        "basis": "derived",
+        "source": "interfaces/rover_envelope.json (run 145, set 2026-12-03), field width (run 140): the body over its wheels"
+      },
+      "length_m": {
+        "value": 5.2,
+        "basis": "derived",
+        "source": "interfaces/rover_envelope.json (run 145, set 2026-12-03), field length (run 140): masts hold_3 to hold_7 + 0.312 m each end"
+      },
+      "height_m": {
+        "value": 0.7,
+        "basis": "derived",
+        "source": "interfaces/rover_envelope.json (run 145, set 2026-12-03), field height's basis: the body is 0.70 m tall (the envelope's 0.85 m is the lowered cradle, which the layout draws as the masts and cradles)"
+      },
+      "mass_kg": {
+        "value": 1500.0,
+        "basis": "ours",
+        "source": "interfaces/rover_envelope.json (run 145, set 2026-12-03), field mass (run 140, ours)"
+      },
+      "payload_kg": {
+        "value": 450.0,
+        "basis": "derived",
+        "source": "interfaces/rover_envelope.json (run 145, set 2026-12-03), field payload (the owner, 2026-12-02: the finished bay)"
+      },
+      "speed_unladen_m_s": {
+        "value": 3.0,
+        "basis": "derived",
+        "source": "interfaces/rover_envelope.json (run 145, set 2026-12-03), field speed_cell (run 099): 3.0 m/s on the cell's floor"
+      },
+      "speed_tube_m_s": {
+        "value": 3.0,
+        "basis": "derived",
+        "source": "interfaces/rover_envelope.json (run 145, set 2026-12-03), field speed_cell (run 099)"
+      },
+      "speed_bay_m_s": {
+        "value": 3.0,
+        "basis": "derived",
+        "source": "interfaces/rover_envelope.json (run 145, set 2026-12-03), field speed_cell (run 099)"
+      },
+      "accel_m_s2": {
+        "value": 2.0,
+        "basis": "derived",
+        "source": "interfaces/rover_envelope.json (run 145, set 2026-12-03), field accel_cell (run 099)"
+      },
+      "lift_speed_m_s": {
+        "value": 0.1,
+        "basis": "ours",
+        "source": "Run 088 proposes no lift speed; ours. The layout's paths have no lift."
+      },
+      "tube_axis_min_m": {
+        "value": 0.912,
+        "basis": "derived",
+        "source": "interfaces/rover_envelope.json (run 145, set 2026-12-03), field tube_axis_height_min (run 140)"
+      },
+      "tube_axis_max_m": {
+        "value": 2.262,
+        "basis": "derived",
+        "source": "interfaces/rover_envelope.json (run 145, set 2026-12-03), field tube_axis_height_max (run 140)"
+      },
+      "rotation_max_deg": {
+        "value": 10.0,
+        "basis": "derived",
+        "source": "interfaces/rover_envelope.json (run 145, set 2026-12-03), field rotation_max, 0.1745 rad = 10 deg (runs 088/089, kept by 140)"
+      },
+      "holds_within_deg": {
+        "value": 0.2,
+        "basis": "provisional: run 088's proposal, row 11, held",
+        "source": "Run 088's report 'A rover envelope proposed for the owner' (2026-12-03), row 11; not a field of interfaces/rover_envelope.json (set by run 105), so still the layout's"
+      },
+      "resists_nm": {
+        "value": 150.0,
+        "basis": "provisional: run 088's proposal, row 11",
+        "source": "Run 088's report 'A rover envelope proposed for the owner' (2026-12-03), row 11; not a field of interfaces/rover_envelope.json (set by run 105), so still the layout's"
+      },
+      "deck_below_axis_m": {
+        "value": 0.212,
+        "basis": "derived",
+        "source": "interfaces/rover_envelope.json (run 145, set 2026-12-03), field tube_axis_height_min 0.912 m less the body's 0.70 m: the masts hold the axis at least 0.212 m over the body's top"
+      },
+      "position_error_across_m": {
+        "value": 0.1,
+        "basis": "provisional: run 088's proposal, row 17",
+        "source": "Run 088's report 'A rover envelope proposed for the owner' (2026-12-03), row 17; not a field of interfaces/rover_envelope.json (set by run 105), so still the layout's"
+      },
+      "position_error_along_m": {
+        "value": 0.1,
+        "basis": "provisional: run 088's proposal, row 17",
+        "source": "Run 088's report 'A rover envelope proposed for the owner' (2026-12-03), row 17; not a field of interfaces/rover_envelope.json (set by run 105), so still the layout's"
+      },
+      "heading_error_deg": {
+        "value": 1.0,
+        "basis": "provisional: run 088's proposal, row 18",
+        "source": "Run 088's report 'A rover envelope proposed for the owner' (2026-12-03), row 18; not a field of interfaces/rover_envelope.json (set by run 105), so still the layout's"
+      },
+      "grip_close_s": {
+        "value": 5.0,
+        "basis": "ours",
+        "source": "As the holder stands' clamp_s on the two-rack layouts; run 088 gives no grip time."
+      },
+      "grip_release_s": {
+        "value": 5.0,
+        "basis": "ours",
+        "source": "As the holder stands' release_s on the two-rack layouts."
+      },
+      "align_s": {
+        "value": 5.0,
+        "basis": "ours",
+        "source": "Settling at a place and locking the roll, as the holder stands' clamp_s; run 088 gives none."
+      }
+    },
+    "grips": [
+      2,
+      6
+    ],
+    "grip_length_m": 0.3,
+    "angle_pin_hold": 2,
+    "tube_in_path": [
+      [
+        0.0,
+        5.75,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "bay_out_path": [
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        -5.75,
+        0.0
+      ]
+    ],
+    "feeder": "a tube stand beyond the +Y end of the lane, where the tube's plain end lies 0.25 m beyond the platforms' +Y end",
+    "drop_off": "beyond the -Y end of the lane, where the bay's neck end lies 0.30 m beyond the platforms' -Y end; the rover keeps the bay and drives on to the field (grip_release_s is v4's 5 s, kept for comparison)",
+    "basis": "derived: interfaces/rover_envelope.json (run 145) for size, mass, payload, speeds, axis range and roll; position errors, roll lock and grip times as rover_cell_v4 (ours/provisional)",
+    "source": "interfaces/rover_envelope.json and interfaces/rover_envelope.md (run 145; run 140's rover140.py); cradles as src/layout_rover.h",
+    "rovers": {
+      "count": 2,
+      "basis": "derived (run 163, docs/rover-cell-r1/bound_r1.py, case (b)): a second rover grips the next tube at the feeder while the bay is built and follows the first in on the same profile as it carries the bay out (drive-through lane); the first keeps the bay and leaves for the field (no release in the cell)."
+    }
+  },
+  "arms": [
+    {
+      "name": "rail_arm_0",
+      "model": "kr20_r1810_2",
+      "does": "A fixed KUKA KR 20 R1810-2 on a pedestal on platform a at a rail place: takes each rail of its place from the rail magazine beside it and sets it on the tube from above; the hold-down holds it and the arm leaves before its strap is bolted.",
+      "base_pos": [
+        -1.3,
+        0.856,
+        1.1
+      ],
+      "base_rpy_deg": [
+        0,
+        0,
+        0
+      ],
+      "tools": [
+        {
+          "name": "rail_gripper",
+          "does": "Grips a rail's top between two jaws.",
+          "mass_kg": 5.0,
+          "length": 0.2,
+          "boxes": [
+            {
+              "name": "body",
+              "size": [
+                0.09,
+                0.09,
+                0.14
+              ],
+              "pos": [
+                0,
+                0,
+                0.07
+              ]
+            },
+            {
+              "name": "jaws",
+              "size": [
+                0.24,
+                0.09,
+                0.06
+              ],
+              "pos": [
+                0,
+                0,
+                0.17
+              ]
+            }
+          ],
+          "waits_at": [
+            0,
+            0,
+            0
+          ],
+          "wait_size": [
+            0,
+            0,
+            0
+          ],
+          "basis": "ours",
+          "source": "Designed here: 5 kg, 0.24 m jaws along the rail."
+        }
+      ],
+      "first_tool": "rail_gripper",
+      "stops": {},
+      "wait_joints_deg": [
+        -175,
+        -90,
+        90,
+        0,
+        60,
+        0
+      ],
+      "wait_track": 0.0,
+      "stow_joints_deg": [
+        -175,
+        -90,
+        90,
+        0,
+        0,
+        0
+      ],
+      "stow_track": 0.0,
+      "stow_tool": "rail_gripper",
+      "tool_change_s": 0.0,
+      "rack": "a",
+      "move_torque_limit": 0.89,
+      "move_time_optimal": 0.86,
+      "leg_time_optimal": 0.86
+    },
+    {
+      "name": "rail_arm_1",
+      "model": "kr20_r1810_2",
+      "does": "A fixed KUKA KR 20 R1810-2 on a pedestal on platform a at a rail place: takes each rail of its place from the rail magazine beside it and sets it on the tube from above; the hold-down holds it and the arm leaves before its strap is bolted.",
+      "base_pos": [
+        -1.3,
+        2.0,
+        1.1
+      ],
+      "base_rpy_deg": [
+        0,
+        0,
+        0
+      ],
+      "tools": [
+        {
+          "name": "rail_gripper",
+          "does": "Grips a rail's top between two jaws.",
+          "mass_kg": 5.0,
+          "length": 0.2,
+          "boxes": [
+            {
+              "name": "body",
+              "size": [
+                0.09,
+                0.09,
+                0.14
+              ],
+              "pos": [
+                0,
+                0,
+                0.07
+              ]
+            },
+            {
+              "name": "jaws",
+              "size": [
+                0.24,
+                0.09,
+                0.06
+              ],
+              "pos": [
+                0,
+                0,
+                0.17
+              ]
+            }
+          ],
+          "waits_at": [
+            0,
+            0,
+            0
+          ],
+          "wait_size": [
+            0,
+            0,
+            0
+          ],
+          "basis": "ours",
+          "source": "Designed here: 5 kg, 0.24 m jaws along the rail."
+        }
+      ],
+      "first_tool": "rail_gripper",
+      "stops": {},
+      "wait_joints_deg": [
+        -175,
+        -90,
+        90,
+        0,
+        60,
+        0
+      ],
+      "wait_track": 0.0,
+      "stow_joints_deg": [
+        -175,
+        -90,
+        90,
+        0,
+        0,
+        0
+      ],
+      "stow_track": 0.0,
+      "stow_tool": "rail_gripper",
+      "tool_change_s": 0.0,
+      "rack": "a",
+      "move_torque_limit": 0.89,
+      "move_time_optimal": 0.86,
+      "leg_time_optimal": 0.86
+    },
+    {
+      "name": "nut_arm_0",
+      "model": "kr10_r1100_2",
+      "does": "A fixed KUKA KR 10 R1100-2 on a pedestal on platform b at a rail place: drives the strap's bolt of each rail of its place along -X under the tube.",
+      "base_pos": [
+        1.12,
+        0.856,
+        0.85
+      ],
+      "base_rpy_deg": [
+        0,
+        0,
+        180
+      ],
+      "tools": [
+        {
+          "name": "nutrunner",
+          "does": "A nutrunner with its socket on the bolt's axis.",
+          "mass_kg": 3.0,
+          "length": 0.25,
+          "boxes": [
+            {
+              "name": "body",
+              "size": [
+                0.07,
+                0.07,
+                0.145
+              ],
+              "pos": [
+                0,
+                0,
+                0.0725
+              ]
+            },
+            {
+              "name": "socket",
+              "size": [
+                0.016,
+                0.016,
+                0.105
+              ],
+              "pos": [
+                0,
+                0,
+                0.1975
+              ]
+            }
+          ],
+          "waits_at": [
+            0,
+            0,
+            0
+          ],
+          "wait_size": [
+            0,
+            0,
+            0
+          ],
+          "basis": "ours",
+          "source": "As rover_cell_v16_legs' nutrunner."
+        }
+      ],
+      "first_tool": "nutrunner",
+      "stops": {},
+      "wait_joints_deg": [
+        0,
+        -170,
+        150,
+        0,
+        60,
+        0
+      ],
+      "wait_track": 0.0,
+      "stow_joints_deg": [
+        0,
+        -150,
+        140,
+        0,
+        60,
+        0
+      ],
+      "stow_track": 0.0,
+      "stow_tool": "",
+      "tool_change_s": 0.0,
+      "rack": "b",
+      "move_torque_limit": 0.92,
+      "move_time_optimal": 0.89,
+      "leg_time_optimal": 0.89
+    },
+    {
+      "name": "nut_arm_1",
+      "model": "kr10_r1100_2",
+      "does": "A fixed KUKA KR 10 R1100-2 on a pedestal on platform b at a rail place: drives the strap's bolt of each rail of its place along -X under the tube.",
+      "base_pos": [
+        1.12,
+        2.0,
+        0.85
+      ],
+      "base_rpy_deg": [
+        0,
+        0,
+        180
+      ],
+      "tools": [
+        {
+          "name": "nutrunner",
+          "does": "A nutrunner with its socket on the bolt's axis.",
+          "mass_kg": 3.0,
+          "length": 0.25,
+          "boxes": [
+            {
+              "name": "body",
+              "size": [
+                0.07,
+                0.07,
+                0.145
+              ],
+              "pos": [
+                0,
+                0,
+                0.0725
+              ]
+            },
+            {
+              "name": "socket",
+              "size": [
+                0.016,
+                0.016,
+                0.105
+              ],
+              "pos": [
+                0,
+                0,
+                0.1975
+              ]
+            }
+          ],
+          "waits_at": [
+            0,
+            0,
+            0
+          ],
+          "wait_size": [
+            0,
+            0,
+            0
+          ],
+          "basis": "ours",
+          "source": "As rover_cell_v16_legs' nutrunner."
+        }
+      ],
+      "first_tool": "nutrunner",
+      "stops": {},
+      "wait_joints_deg": [
+        0,
+        -170,
+        150,
+        0,
+        60,
+        0
+      ],
+      "wait_track": 0.0,
+      "stow_joints_deg": [
+        0,
+        -150,
+        140,
+        0,
+        60,
+        0
+      ],
+      "stow_track": 0.0,
+      "stow_tool": "",
+      "tool_change_s": 0.0,
+      "rack": "b",
+      "move_torque_limit": 0.92,
+      "move_time_optimal": 0.89,
+      "leg_time_optimal": 0.89
+    },
+    {
+      "name": "module_arm_a",
+      "model": "kr210_r2700_2",
+      "does": "A fixed KUKA KR 210 R2700-2 on a pedestal on platform a at module place 0: takes each module of its place from its own pallet beside the platform, sets it on its two rails and holds it while the rivet units below set its rivets.",
+      "base_pos": [
+        -2.3,
+        -0.8599999999999998,
+        1.2
+      ],
+      "base_rpy_deg": [
+        0,
+        0,
+        -90
+      ],
+      "tools": [
+        {
+          "name": "module_gripper",
+          "does": "Holds a module by its glass with suction cups (module_arm's combined gripper less the rail clamp, same envelope and mass).",
+          "mass_kg": 36.0,
+          "length": 0.3,
+          "boxes": [
+            {
+              "name": "standoff",
+              "size": [
+                0.12,
+                0.12,
+                0.24
+              ],
+              "pos": [
+                0,
+                0,
+                0.12
+              ]
+            },
+            {
+              "name": "plate",
+              "size": [
+                1.2,
+                0.6,
+                0.04
+              ],
+              "pos": [
+                0,
+                0,
+                0.26
+              ]
+            },
+            {
+              "name": "cups",
+              "size": [
+                1.0,
+                0.44,
+                0.02
+              ],
+              "pos": [
+                0,
+                0,
+                0.289
+              ]
+            }
+          ],
+          "waits_at": [
+            0,
+            0,
+            0
+          ],
+          "wait_size": [
+            0,
+            0,
+            0
+          ],
+          "basis": "ours",
+          "source": "Designed here: envelope and mass."
+        }
+      ],
+      "first_tool": "module_gripper",
+      "stops": {},
+      "wait_joints_deg": [
+        90,
+        -130,
+        150,
+        0,
+        15,
+        0
+      ],
+      "wait_track": 0.0,
+      "stow_joints_deg": [
+        0,
+        -140,
+        150,
+        0,
+        15,
+        0
+      ],
+      "stow_track": 0.0,
+      "stow_tool": "module_gripper",
+      "tool_change_s": 0.0,
+      "rack": "a",
+      "move_torque_limit": 0.87,
+      "move_time_optimal": 0.87,
+      "leg_time_optimal": 0.87
+    },
+    {
+      "name": "module_arm_b",
+      "model": "kr210_r2700_2",
+      "does": "A fixed KUKA KR 210 R2700-2 on a pedestal on platform b at module place 1: takes each module of its place from its own pallet beside the platform, sets it on its two rails and holds it while the rivet units below set its rivets.",
+      "base_pos": [
+        2.3,
+        -2.004,
+        1.2
+      ],
+      "base_rpy_deg": [
+        0,
+        0,
+        -90
+      ],
+      "tools": [
+        {
+          "name": "module_gripper",
+          "does": "Holds a module by its glass with suction cups (module_arm's combined gripper less the rail clamp, same envelope and mass).",
+          "mass_kg": 36.0,
+          "length": 0.3,
+          "boxes": [
+            {
+              "name": "standoff",
+              "size": [
+                0.12,
+                0.12,
+                0.24
+              ],
+              "pos": [
+                0,
+                0,
+                0.12
+              ]
+            },
+            {
+              "name": "plate",
+              "size": [
+                1.2,
+                0.6,
+                0.04
+              ],
+              "pos": [
+                0,
+                0,
+                0.26
+              ]
+            },
+            {
+              "name": "cups",
+              "size": [
+                1.0,
+                0.44,
+                0.02
+              ],
+              "pos": [
+                0,
+                0,
+                0.289
+              ]
+            }
+          ],
+          "waits_at": [
+            0,
+            0,
+            0
+          ],
+          "wait_size": [
+            0,
+            0,
+            0
+          ],
+          "basis": "ours",
+          "source": "Designed here: envelope and mass."
+        }
+      ],
+      "first_tool": "module_gripper",
+      "stops": {},
+      "wait_joints_deg": [
+        -90,
+        -130,
+        150,
+        0,
+        15,
+        0
+      ],
+      "wait_track": 0.0,
+      "stow_joints_deg": [
+        180,
+        -140,
+        150,
+        0,
+        15,
+        0
+      ],
+      "stow_track": 0.0,
+      "stow_tool": "module_gripper",
+      "tool_change_s": 0.0,
+      "rack": "b",
+      "move_torque_limit": 0.87,
+      "move_time_optimal": 0.87,
+      "leg_time_optimal": 0.87
+    }
+  ],
+  "pallets": [
+    {
+      "pos": [
+        -4.45,
+        -0.86,
+        0.0
+      ],
+      "yaw_deg": 90.0,
+      "modules": 36,
+      "how": "Task 284: the maker's pallet of 36 modules on a dock beside platform a's -X side, opposite module place 0, standing on their long edge, the stack along X, the glass of each toward the cell; module_arm_a takes the nearest one. Its points are the takes of module_arm_a, bay after bay.",
+      "base_height": 0.752,
+      "pitch": 0.03,
+      "outside": true,
+      "basis": "ours",
+      "source": "36 to a pallet is the maker's figure (docs/bay-hardware.md, Module). That they stand on their long edge is read from the maker's unpacking manual and a sibling datasheet's pallet size; which way the glass faces, the deck's height and the pitch of one frame thickness are ours.",
+      "stands": "on_long_edge",
+      "points": "0-1,3,5,8-9,11,13,16-17,19,21,24-25,27,29,32-33,35,37,40-41,43,45,48-49,51,53,56-57,59,61,64-65,67,69"
+    },
+    {
+      "pos": [
+        4.45,
+        -2.004,
+        0.0
+      ],
+      "yaw_deg": -90.0,
+      "modules": 36,
+      "how": "Task 284: the maker's pallet of 36 modules on a dock beside platform b's +X side, opposite module place 1, standing on their long edge, the stack along X, the glass of each toward the cell; module_arm_b takes the nearest one. Its points are the takes of module_arm_b, bay after bay.",
+      "base_height": 0.752,
+      "pitch": 0.03,
+      "outside": true,
+      "basis": "ours",
+      "source": "36 to a pallet is the maker's figure (docs/bay-hardware.md, Module). That they stand on their long edge is read from the maker's unpacking manual and a sibling datasheet's pallet size; which way the glass faces, the deck's height and the pitch of one frame thickness are ours.",
+      "stands": "on_long_edge",
+      "points": "2,4,6-7,10,12,14-15,18,20,22-23,26,28,30-31,34,36,38-39,42,44,46-47,50,52,54-55,58,60,62-63,66,68,70-71"
+    }
+  ],
+  "stocks": [
+    {
+      "name": "rails",
+      "part": "rail",
+      "how": "A rail magazine on platform a between the two rail arms, presenting one rail at a time top up, long side along X, its strap hanging open, its top 1.53 m above the ground; refilled from the rails' port at platform a's -X side.",
+      "pick_pos": [
+        -2.3,
+        1.428,
+        1.53
+      ],
+      "pick_axis": [
+        0,
+        0,
+        -1
+      ],
+      "holds": 40,
+      "mass_kg": 150.0,
+      "boxes": [
+        {
+          "name": "magazine",
+          "size": [
+            0.6,
+            0.5,
+            0.96
+          ],
+          "pos": [
+            -2.3,
+            1.428,
+            0.85
+          ]
+        }
+      ],
+      "outside": false,
+      "rack": "a",
+      "basis": "ours",
+      "source": "Designed here."
+    }
+  ],
+  "strap_bolts_from": "Each strap bolt comes with its rail, held in the strap's +X ear with its nut in the other, as docs/bay-hardware.md counts the rail's mass.",
+  "work": [
+    {
+      "kind": "rail_take",
+      "arm": "rail_arm_0",
+      "tool": "rail_gripper",
+      "points": "0,2,4,6,8",
+      "process_s": 2.0,
+      "note": "Close on the rail's top.",
+      "basis": "ours"
+    },
+    {
+      "kind": "rail_take",
+      "arm": "rail_arm_1",
+      "tool": "rail_gripper",
+      "points": "1,3,5,7",
+      "process_s": 2.0,
+      "note": "Close on the rail's top.",
+      "basis": "ours"
+    },
+    {
+      "kind": "rail_set",
+      "arm": "rail_arm_0",
+      "tool": "rail_gripper",
+      "points": "0,2,4,6,8",
+      "process_s": 3.0,
+      "note": "Tab into its hole (3 s, the cell's); the line adds the hold-down's engage.",
+      "basis": "ours"
+    },
+    {
+      "kind": "rail_set",
+      "arm": "rail_arm_1",
+      "tool": "rail_gripper",
+      "points": "1,3,5,7",
+      "process_s": 3.0,
+      "note": "Tab into its hole (3 s, the cell's); the line adds the hold-down's engage.",
+      "basis": "ours"
+    },
+    {
+      "kind": "strap_bolt",
+      "arm": "nut_arm_0",
+      "tool": "nutrunner",
+      "points": "0,2,4,6,8",
+      "process_s": 6.0,
+      "note": "Run down and torque (6 s, the cell's); the line adds the hold-down's lift.",
+      "basis": "ours"
+    },
+    {
+      "kind": "strap_bolt",
+      "arm": "nut_arm_1",
+      "tool": "nutrunner",
+      "points": "1,3,5,7",
+      "process_s": 6.0,
+      "note": "Run down and torque (6 s, the cell's); the line adds the hold-down's lift.",
+      "basis": "ours"
+    },
+    {
+      "kind": "module_take",
+      "arm": "module_arm_a",
+      "tool": "module_gripper",
+      "points": "0-1,3,5,8-9,11,13,16-17,19,21,24-25,27,29,32-33,35,37,40-41,43,45,48-49,51,53,56-57,59,61,64-65,67,69",
+      "process_s": 2.0,
+      "note": "Close the cups on the glass.",
+      "basis": "ours"
+    },
+    {
+      "kind": "module_take",
+      "arm": "module_arm_b",
+      "tool": "module_gripper",
+      "points": "2,4,6-7,10,12,14-15,18,20,22-23,26,28,30-31,34,36,38-39,42,44,46-47,50,52,54-55,58,60,62-63,66,68,70-71",
+      "process_s": 2.0,
+      "note": "Close the cups on the glass.",
+      "basis": "ours"
+    },
+    {
+      "kind": "module_set",
+      "arm": "module_arm_a",
+      "tool": "module_gripper",
+      "points": "0,2,4,6",
+      "process_s": 3.0,
+      "note": "Set within the rivet noses' capture (3 s, the cell's; no separate locate); the line adds the rivet sets and the heads' drop, the arm holding the module.",
+      "basis": "ours"
+    },
+    {
+      "kind": "module_set",
+      "arm": "module_arm_b",
+      "tool": "module_gripper",
+      "points": "1,3,5,7",
+      "process_s": 3.0,
+      "note": "Set within the rivet noses' capture (3 s, the cell's; no separate locate); the line adds the rivet sets and the heads' drop, the arm holding the module.",
+      "basis": "ours"
+    }
+  ],
+  "rail_order": "each_rail_then_its_bolt",
+  "order": {
+    "modules": [
+      0,
+      2,
+      1,
+      4,
+      3,
+      6,
+      5,
+      7
+    ],
+    "modules_start": "take_ahead",
+    "module_set_after": "rail_sets",
+    "pin_tools": "just_in_time",
+    "note": "rover_cell_line_f's order for a bay of 8 modules (rover_cell/bay_count/make_m8.py): module 8 dropped and each changed stage ordered by v7's rule (run 142: first a module of the pin arm that has more of the stage's locate, pin and swage steps, at 9 modules the one with two of the stage's modules, then the other pin arm's, then the first arm's second); with equal shares, rover_cell_line_f's order of what is left. rover_cell_line_f's note: Stop by stop, module place 0's module first; take_ahead: each module arm takes its next module as soon as it is free and holds it above its pallet until its two rails are bolted; module_set_after rail_sets: in a line those rails were set and bolted at an earlier stop, and no module of a later stage is in the world of a rail arm's move (run 262's rule).",
+    "basis": "ours"
+  },
+  "items": [
+    {
+      "name": "pedestal_module_a",
+      "does": "module_arm_a's pedestal.",
+      "travels_inside": true,
+      "mass_kg": 900.0,
+      "rack": "a",
+      "boxes": [
+        {
+          "name": "post",
+          "size": [
+            1.0,
+            1.0,
+            0.76
+          ],
+          "pos": [
+            -2.3,
+            -0.86,
+            0.75
+          ]
+        }
+      ],
+      "basis": "ours",
+      "source": "Designed here as an envelope: a steel pedestal bolted to the deck, its top 0.07 m below the arm's base."
+    },
+    {
+      "name": "pedestal_module_b",
+      "does": "module_arm_b's pedestal.",
+      "travels_inside": true,
+      "mass_kg": 900.0,
+      "rack": "b",
+      "boxes": [
+        {
+          "name": "post",
+          "size": [
+            1.0,
+            1.0,
+            0.76
+          ],
+          "pos": [
+            2.3,
+            -2.004,
+            0.75
+          ]
+        }
+      ],
+      "basis": "ours",
+      "source": "Designed here as an envelope: a steel pedestal bolted to the deck, its top 0.07 m below the arm's base."
+    },
+    {
+      "name": "pedestal_rail_0",
+      "does": "rail_arm_0's pedestal.",
+      "travels_inside": true,
+      "mass_kg": 150.0,
+      "rack": "a",
+      "boxes": [
+        {
+          "name": "post",
+          "size": [
+            0.4,
+            0.4,
+            0.66
+          ],
+          "pos": [
+            -1.3,
+            0.856,
+            0.7
+          ]
+        }
+      ],
+      "basis": "ours",
+      "source": "Designed here as an envelope: a steel pedestal bolted to the deck, its top 0.07 m below the arm's base."
+    },
+    {
+      "name": "pedestal_rail_1",
+      "does": "rail_arm_1's pedestal.",
+      "travels_inside": true,
+      "mass_kg": 150.0,
+      "rack": "a",
+      "boxes": [
+        {
+          "name": "post",
+          "size": [
+            0.4,
+            0.4,
+            0.66
+          ],
+          "pos": [
+            -1.3,
+            2.0,
+            0.7
+          ]
+        }
+      ],
+      "basis": "ours",
+      "source": "Designed here as an envelope: a steel pedestal bolted to the deck, its top 0.07 m below the arm's base."
+    },
+    {
+      "name": "pedestal_nut_0",
+      "does": "nut_arm_0's pedestal.",
+      "travels_inside": true,
+      "mass_kg": 60.0,
+      "rack": "b",
+      "boxes": [
+        {
+          "name": "post",
+          "size": [
+            0.3,
+            0.3,
+            0.41
+          ],
+          "pos": [
+            1.12,
+            0.856,
+            0.575
+          ]
+        }
+      ],
+      "basis": "ours",
+      "source": "Designed here as an envelope: a steel pedestal bolted to the deck, its top 0.07 m below the arm's base."
+    },
+    {
+      "name": "pedestal_nut_1",
+      "does": "nut_arm_1's pedestal.",
+      "travels_inside": true,
+      "mass_kg": 60.0,
+      "rack": "b",
+      "boxes": [
+        {
+          "name": "post",
+          "size": [
+            0.3,
+            0.3,
+            0.41
+          ],
+          "pos": [
+            1.12,
+            2.0,
+            0.575
+          ]
+        }
+      ],
+      "basis": "ours",
+      "source": "Designed here as an envelope: a steel pedestal bolted to the deck, its top 0.07 m below the arm's base."
+    },
+    {
+      "name": "rivet_frame_0a",
+      "does": "The frame of the 2-head blind rivet unit under module place 0 from platform a: two posts and a rail that carry its carriage across the tube.",
+      "travels_inside": true,
+      "mass_kg": 90.0,
+      "rack": "a",
+      "boxes": [
+        {
+          "name": "post_0",
+          "size": [
+            0.3,
+            0.1,
+            1.38
+          ],
+          "pos": [
+            -1.1,
+            -1.57,
+            1.06
+          ]
+        },
+        {
+          "name": "post_1",
+          "size": [
+            0.3,
+            0.1,
+            1.38
+          ],
+          "pos": [
+            -1.1,
+            -0.15,
+            1.06
+          ]
+        },
+        {
+          "name": "rail",
+          "size": [
+            0.3,
+            1.52,
+            0.1
+          ],
+          "pos": [
+            -1.1,
+            -0.86,
+            1.8
+          ]
+        }
+      ],
+      "basis": "ours",
+      "source": "Designed here as an envelope (task 284): heads 0.040 x 0.040 x 0.100 m (a robot-fed rivet head's nose, Gesipa GAV HF class, 282) on a beam from the platform's edge."
+    },
+    {
+      "name": "rivet_heads_0a",
+      "does": "The carriage of the rivet unit under module place 0 from platform a: its two heads, under the module's two hole rows, move across the tube to the module's span (x = -0.200 m at 400 mm; 790 and 1,400 mm further out), rise 0.14 m into the rails' hats to set and drop out of them; drawn where they wait while the tube indexes over them: lowered and parked at x = -0.340 m, clear of a mast passing with the rover's stop error across. In transit the carriage lies on the deck.",
+      "travels_inside": true,
+      "mass_kg": 60.0,
+      "rack": "a",
+      "boxes": [
+        {
+          "name": "beam",
+          "size": [
+            0.59,
+            1.24,
+            0.1
+          ],
+          "pos": [
+            -0.655,
+            -0.86,
+            1.6
+          ]
+        },
+        {
+          "name": "head_0",
+          "size": [
+            0.04,
+            0.04,
+            0.182
+          ],
+          "pos": [
+            -0.34,
+            -1.408,
+            1.741
+          ]
+        },
+        {
+          "name": "head_1",
+          "size": [
+            0.04,
+            0.04,
+            0.182
+          ],
+          "pos": [
+            -0.34,
+            -0.312,
+            1.741
+          ]
+        }
+      ],
+      "lane_floor": {
+        "transit_shift_m": [
+          -0.75,
+          0.0,
+          -1.18
+        ],
+        "basis": "ours: drawn back off the lane and lowered onto the deck"
+      },
+      "basis": "ours",
+      "source": "Designed here as an envelope (task 284): heads 0.040 x 0.040 x 0.100 m (a robot-fed rivet head's nose, Gesipa GAV HF class, 282) on a beam from the platform's edge."
+    },
+    {
+      "name": "rivet_frame_0b",
+      "does": "The frame of the 2-head blind rivet unit under module place 0 from platform b: two posts and a rail that carry its carriage across the tube.",
+      "travels_inside": true,
+      "mass_kg": 90.0,
+      "rack": "b",
+      "boxes": [
+        {
+          "name": "post_0",
+          "size": [
+            0.3,
+            0.1,
+            1.38
+          ],
+          "pos": [
+            1.1,
+            -1.57,
+            1.06
+          ]
+        },
+        {
+          "name": "post_1",
+          "size": [
+            0.3,
+            0.1,
+            1.38
+          ],
+          "pos": [
+            1.1,
+            -0.15,
+            1.06
+          ]
+        },
+        {
+          "name": "rail",
+          "size": [
+            0.3,
+            1.52,
+            0.1
+          ],
+          "pos": [
+            1.1,
+            -0.86,
+            1.8
+          ]
+        }
+      ],
+      "basis": "ours",
+      "source": "Designed here as an envelope (task 284): heads 0.040 x 0.040 x 0.100 m (a robot-fed rivet head's nose, Gesipa GAV HF class, 282) on a beam from the platform's edge."
+    },
+    {
+      "name": "rivet_heads_0b",
+      "does": "The carriage of the rivet unit under module place 0 from platform b: its two heads, under the module's two hole rows, move across the tube to the module's span (x = +0.200 m at 400 mm; 790 and 1,400 mm further out), rise 0.14 m into the rails' hats to set and drop out of them; drawn where they wait while the tube indexes over them: lowered and parked at x = +0.340 m, clear of a mast passing with the rover's stop error across. In transit the carriage lies on the deck.",
+      "travels_inside": true,
+      "mass_kg": 60.0,
+      "rack": "b",
+      "boxes": [
+        {
+          "name": "beam",
+          "size": [
+            0.59,
+            1.24,
+            0.1
+          ],
+          "pos": [
+            0.655,
+            -0.86,
+            1.6
+          ]
+        },
+        {
+          "name": "head_0",
+          "size": [
+            0.04,
+            0.04,
+            0.182
+          ],
+          "pos": [
+            0.34,
+            -1.408,
+            1.741
+          ]
+        },
+        {
+          "name": "head_1",
+          "size": [
+            0.04,
+            0.04,
+            0.182
+          ],
+          "pos": [
+            0.34,
+            -0.312,
+            1.741
+          ]
+        }
+      ],
+      "lane_floor": {
+        "transit_shift_m": [
+          0.75,
+          0.0,
+          -1.18
+        ],
+        "basis": "ours: drawn back off the lane and lowered onto the deck"
+      },
+      "basis": "ours",
+      "source": "Designed here as an envelope (task 284): heads 0.040 x 0.040 x 0.100 m (a robot-fed rivet head's nose, Gesipa GAV HF class, 282) on a beam from the platform's edge."
+    },
+    {
+      "name": "rivet_frame_1a",
+      "does": "The frame of the 2-head blind rivet unit under module place 1 from platform a: two posts and a rail that carry its carriage across the tube.",
+      "travels_inside": true,
+      "mass_kg": 90.0,
+      "rack": "a",
+      "boxes": [
+        {
+          "name": "post_0",
+          "size": [
+            0.3,
+            0.1,
+            1.38
+          ],
+          "pos": [
+            -1.1,
+            -2.714,
+            1.06
+          ]
+        },
+        {
+          "name": "post_1",
+          "size": [
+            0.3,
+            0.1,
+            1.38
+          ],
+          "pos": [
+            -1.1,
+            -1.294,
+            1.06
+          ]
+        },
+        {
+          "name": "rail",
+          "size": [
+            0.3,
+            1.52,
+            0.1
+          ],
+          "pos": [
+            -1.1,
+            -2.004,
+            1.8
+          ]
+        }
+      ],
+      "basis": "ours",
+      "source": "Designed here as an envelope (task 284): heads 0.040 x 0.040 x 0.100 m (a robot-fed rivet head's nose, Gesipa GAV HF class, 282) on a beam from the platform's edge."
+    },
+    {
+      "name": "rivet_heads_1a",
+      "does": "The carriage of the rivet unit under module place 1 from platform a: its two heads, under the module's two hole rows, move across the tube to the module's span (x = -0.200 m at 400 mm; 790 and 1,400 mm further out), rise 0.14 m into the rails' hats to set and drop out of them; drawn where they wait while the tube indexes over them: lowered and parked at x = -0.340 m, clear of a mast passing with the rover's stop error across. In transit the carriage lies on the deck.",
+      "travels_inside": true,
+      "mass_kg": 60.0,
+      "rack": "a",
+      "boxes": [
+        {
+          "name": "beam",
+          "size": [
+            0.59,
+            1.24,
+            0.1
+          ],
+          "pos": [
+            -0.655,
+            -2.004,
+            1.6
+          ]
+        },
+        {
+          "name": "head_0",
+          "size": [
+            0.04,
+            0.04,
+            0.182
+          ],
+          "pos": [
+            -0.34,
+            -2.552,
+            1.741
+          ]
+        },
+        {
+          "name": "head_1",
+          "size": [
+            0.04,
+            0.04,
+            0.182
+          ],
+          "pos": [
+            -0.34,
+            -1.456,
+            1.741
+          ]
+        }
+      ],
+      "lane_floor": {
+        "transit_shift_m": [
+          -0.75,
+          0.0,
+          -1.18
+        ],
+        "basis": "ours: drawn back off the lane and lowered onto the deck"
+      },
+      "basis": "ours",
+      "source": "Designed here as an envelope (task 284): heads 0.040 x 0.040 x 0.100 m (a robot-fed rivet head's nose, Gesipa GAV HF class, 282) on a beam from the platform's edge."
+    },
+    {
+      "name": "rivet_frame_1b",
+      "does": "The frame of the 2-head blind rivet unit under module place 1 from platform b: two posts and a rail that carry its carriage across the tube.",
+      "travels_inside": true,
+      "mass_kg": 90.0,
+      "rack": "b",
+      "boxes": [
+        {
+          "name": "post_0",
+          "size": [
+            0.3,
+            0.1,
+            1.38
+          ],
+          "pos": [
+            1.1,
+            -2.714,
+            1.06
+          ]
+        },
+        {
+          "name": "post_1",
+          "size": [
+            0.3,
+            0.1,
+            1.38
+          ],
+          "pos": [
+            1.1,
+            -1.294,
+            1.06
+          ]
+        },
+        {
+          "name": "rail",
+          "size": [
+            0.3,
+            1.52,
+            0.1
+          ],
+          "pos": [
+            1.1,
+            -2.004,
+            1.8
+          ]
+        }
+      ],
+      "basis": "ours",
+      "source": "Designed here as an envelope (task 284): heads 0.040 x 0.040 x 0.100 m (a robot-fed rivet head's nose, Gesipa GAV HF class, 282) on a beam from the platform's edge."
+    },
+    {
+      "name": "rivet_heads_1b",
+      "does": "The carriage of the rivet unit under module place 1 from platform b: its two heads, under the module's two hole rows, move across the tube to the module's span (x = +0.200 m at 400 mm; 790 and 1,400 mm further out), rise 0.14 m into the rails' hats to set and drop out of them; drawn where they wait while the tube indexes over them: lowered and parked at x = +0.340 m, clear of a mast passing with the rover's stop error across. In transit the carriage lies on the deck.",
+      "travels_inside": true,
+      "mass_kg": 60.0,
+      "rack": "b",
+      "boxes": [
+        {
+          "name": "beam",
+          "size": [
+            0.59,
+            1.24,
+            0.1
+          ],
+          "pos": [
+            0.655,
+            -2.004,
+            1.6
+          ]
+        },
+        {
+          "name": "head_0",
+          "size": [
+            0.04,
+            0.04,
+            0.182
+          ],
+          "pos": [
+            0.34,
+            -2.552,
+            1.741
+          ]
+        },
+        {
+          "name": "head_1",
+          "size": [
+            0.04,
+            0.04,
+            0.182
+          ],
+          "pos": [
+            0.34,
+            -1.456,
+            1.741
+          ]
+        }
+      ],
+      "lane_floor": {
+        "transit_shift_m": [
+          0.75,
+          0.0,
+          -1.18
+        ],
+        "basis": "ours: drawn back off the lane and lowered onto the deck"
+      },
+      "basis": "ours",
+      "source": "Designed here as an envelope (task 284): heads 0.040 x 0.040 x 0.100 m (a robot-fed rivet head's nose, Gesipa GAV HF class, 282) on a beam from the platform's edge."
+    },
+    {
+      "name": "hold_down_0",
+      "does": "Holds rail place 0's rail from above while its strap is bolted: a beam from a post on platform b across the tube 0.25 m beside the rail place (the rover's stop error along, 0.10 m, the gripper and C16 clear), its pads reaching over to press the rail's top at x = +/-0.19 m; drawn lifted, its underside 0.06 m above a rail's top, so the bare tube and its rails pass under it. Modules never reach it (they are set downstream).",
+      "travels_inside": true,
+      "mass_kg": 60.0,
+      "rack": "b",
+      "boxes": [
+        {
+          "name": "post",
+          "size": [
+            0.2,
+            0.2,
+            1.734
+          ],
+          "pos": [
+            2.0,
+            1.106,
+            1.237
+          ]
+        },
+        {
+          "name": "beam",
+          "size": [
+            2.2,
+            0.04,
+            0.07
+          ],
+          "pos": [
+            0.8,
+            1.106,
+            2.069
+          ]
+        }
+      ],
+      "lane_floor": {
+        "transit_shift_m": [
+          1.23,
+          0.0,
+          0.0
+        ],
+        "basis": "ours: drawn back over platform b for transit"
+      },
+      "basis": "ours",
+      "source": "Designed here as an envelope (task 284; 281's reading: a hold-down from above so that the rail arm leaves before the strap)."
+    },
+    {
+      "name": "hold_down_1",
+      "does": "Holds rail place 1's rail from above while its strap is bolted: a beam from a post on platform b across the tube 0.25 m beside the rail place (the rover's stop error along, 0.10 m, the gripper and C16 clear), its pads reaching over to press the rail's top at x = +/-0.19 m; drawn lifted, its underside 0.06 m above a rail's top, so the bare tube and its rails pass under it. Modules never reach it (they are set downstream).",
+      "travels_inside": true,
+      "mass_kg": 60.0,
+      "rack": "b",
+      "boxes": [
+        {
+          "name": "post",
+          "size": [
+            0.2,
+            0.2,
+            1.734
+          ],
+          "pos": [
+            2.0,
+            2.25,
+            1.237
+          ]
+        },
+        {
+          "name": "beam",
+          "size": [
+            2.2,
+            0.04,
+            0.07
+          ],
+          "pos": [
+            0.8,
+            2.25,
+            2.069
+          ]
+        }
+      ],
+      "lane_floor": {
+        "transit_shift_m": [
+          1.23,
+          0.0,
+          0.0
+        ],
+        "basis": "ours: drawn back over platform b for transit"
+      },
+      "basis": "ours",
+      "source": "Designed here as an envelope (task 284; 281's reading: a hold-down from above so that the rail arm leaves before the strap)."
+    }
+  ],
+  "ports": [
+    {
+      "name": "tubes_in",
+      "crosses": "tubes",
+      "unit": "The rover: it takes one bare tube at a time at the feeder beyond the +Y end and drives it in along the lane.",
+      "frame_pos": [
+        0.0,
+        3.029,
+        0.37
+      ],
+      "frame_yaw_deg": 90.0,
+      "zone": {
+        "size": [
+          0.9,
+          16.0,
+          2.4
+        ],
+        "pos": [
+          0.0,
+          11.1,
+          1.2
+        ]
+      },
+      "hands_over": [
+        "way:tube_in"
+      ],
+      "shares_zone_with": "",
+      "presents": "The tube level and parallel to Y on the rover's cradles, its locating holes straight up, its plain end toward -Y, wholly beyond the +Y end at its working height.",
+      "per_bay": 1.0,
+      "basis": "ours"
+    },
+    {
+      "name": "bays_out",
+      "crosses": "bays",
+      "unit": "The rover: it carries the finished bay out along the lane beyond the -Y end and leaves it at the drop-off.",
+      "frame_pos": [
+        0.0,
+        -3.029,
+        0.37
+      ],
+      "frame_yaw_deg": -90.0,
+      "zone": {
+        "size": [
+          2.8,
+          16.0,
+          2.6
+        ],
+        "pos": [
+          0.0,
+          -11.1,
+          1.3
+        ]
+      },
+      "hands_over": [
+        "way:bay_out"
+      ],
+      "shares_zone_with": "",
+      "presents": "The finished bay on the rover's cradles, level, wholly beyond the -Y end.",
+      "per_bay": 1.0,
+      "basis": "ours"
+    },
+    {
+      "name": "modules_a",
+      "crosses": "modules",
+      "unit": "A pallet dock beside platform a's -X side: one maker's pallet of 36 modules standing on their long edge, exchanged when empty.",
+      "frame_pos": [
+        -3.3585,
+        -0.86,
+        0.37
+      ],
+      "frame_yaw_deg": 180.0,
+      "zone": {
+        "size": [
+          2.061,
+          2.6,
+          2.4
+        ],
+        "pos": [
+          -4.389,
+          -0.86,
+          1.2
+        ]
+      },
+      "hands_over": [
+        "pallet:0"
+      ],
+      "shares_zone_with": "",
+      "presents": "Modules upright on their long edge, glass toward the cell, the nearest one first; the pallet's deck 0.652 m above the ground.",
+      "per_bay": 5.0,
+      "basis": "ours"
+    },
+    {
+      "name": "modules_b",
+      "crosses": "modules",
+      "unit": "A pallet dock beside platform b's +X side: one maker's pallet of 36 modules standing on their long edge, exchanged when empty.",
+      "frame_pos": [
+        3.3585,
+        -2.004,
+        0.37
+      ],
+      "frame_yaw_deg": 0.0,
+      "zone": {
+        "size": [
+          2.061,
+          2.6,
+          2.4
+        ],
+        "pos": [
+          4.389,
+          -2.004,
+          1.2
+        ]
+      },
+      "hands_over": [
+        "pallet:1"
+      ],
+      "shares_zone_with": "",
+      "presents": "Modules upright on their long edge, glass toward the cell, the nearest one first; the pallet's deck 0.652 m above the ground.",
+      "per_bay": 4.0,
+      "basis": "ours"
+    },
+    {
+      "name": "rails",
+      "crosses": "rails",
+      "unit": "A rail feeder that refills the rail magazine on platform a from its -X side.",
+      "frame_pos": [
+        -3.3585,
+        1.428,
+        0.37
+      ],
+      "frame_yaw_deg": 180.0,
+      "zone": {
+        "size": [
+          0.9,
+          0.8,
+          2.4
+        ],
+        "pos": [
+          -3.8085,
+          1.428,
+          1.2
+        ]
+      },
+      "hands_over": [
+        "stock:rails"
+      ],
+      "shares_zone_with": "",
+      "presents": "Rails with their straps and bolts on, into the magazine.",
+      "per_bay": 10.0,
+      "basis": "ours"
+    }
+  ],
+  "approaches": [
+    {
+      "kind": "rail_take",
+      "approach_frame": "world",
+      "approach_dir": [
+        0,
+        0,
+        1
+      ],
+      "approach_m": 0.15,
+      "retreat_frame": "world",
+      "retreat_dir": [
+        0,
+        0,
+        1
+      ],
+      "retreat_m": 0.25,
+      "note": "Down onto the rail's top in the rack; the rail is lifted straight up out of it.",
+      "basis": "ours"
+    },
+    {
+      "kind": "rail_set",
+      "approach_frame": "world",
+      "approach_dir": [
+        0,
+        0,
+        1
+      ],
+      "approach_m": 0.2,
+      "retreat_frame": "world",
+      "retreat_dir": [
+        0,
+        0,
+        1
+      ],
+      "retreat_m": 0.15,
+      "note": "The rail is lowered straight over the tube until its tab is in its hole; the gripper leaves straight up.",
+      "basis": "ours"
+    },
+    {
+      "kind": "strap_bolt",
+      "approach_frame": "tool",
+      "approach_dir": [
+        0,
+        0,
+        -1
+      ],
+      "approach_m": 0.12,
+      "retreat_frame": "tool",
+      "retreat_dir": [
+        0,
+        0,
+        -1
+      ],
+      "retreat_m": 0.12,
+      "note": "Along the bolt's axis: the socket comes onto the head from +X and draws back the same way.",
+      "basis": "ours; run 173: 0.12 m for the planner's pad under C16 (0.10 m in r1h)"
+    },
+    {
+      "kind": "module_take",
+      "approach_frame": "tool",
+      "approach_dir": [
+        0,
+        0,
+        -1
+      ],
+      "approach_m": 0.15,
+      "retreat_frame": "tool",
+      "retreat_dir": [
+        0.0,
+        -0.7071067811865476,
+        -0.7071067811865476
+      ],
+      "retreat_m": 0.4,
+      "note": "Onto the glass along the tool's axis; the module is drawn out of the pack toward the cell and up at 45 degrees (the tool's -y is up at the take on either pallet).",
+      "basis": "ours"
+    },
+    {
+      "kind": "module_set",
+      "approach_frame": "world",
+      "approach_dir": [
+        0,
+        0,
+        1
+      ],
+      "approach_m": 0.15,
+      "retreat_frame": "world",
+      "retreat_dir": [
+        0,
+        0,
+        1
+      ],
+      "retreat_m": 0.15,
+      "note": "The module is lowered flat onto its two rails beside its neighbour; the gripper leaves straight up.",
+      "basis": "ours"
+    }
+  ],
+  "staging": {
+    "why": "A line: one stage a stop of the index (line.pitches_a_stop pitches), the stations fixed; the rover holds stretches 2 and 6 throughout. Bay of 8 modules (task 196): the stages keep their offsets; the last stage holds what is left of its rails and modules, and the tube's neck end lies 1.144 m nearer -Y.",
+    "stages": [
+      {
+        "name": "1",
+        "tube_offset_m": -0.0,
+        "rails": "0-1",
+        "modules": "",
+        "held_by": "The rover alone, on its cradles at stretches 2 and 6, its roll lock at stretch 2.",
+        "note": "Stop 1: the plain end at y = 0.696; rails 0-1 at the rail places, modules none at the module places."
+      },
+      {
+        "name": "2",
+        "tube_offset_m": -2.288,
+        "rails": "2-3",
+        "modules": "0",
+        "held_by": "The rover alone, on its cradles at stretches 2 and 6, its roll lock at stretch 2.",
+        "note": "Stop 2: the plain end at y = -1.592; rails 2-3 at the rail places, modules 0 at the module places."
+      },
+      {
+        "name": "3",
+        "tube_offset_m": -4.576,
+        "rails": "4-5",
+        "modules": "1-2",
+        "held_by": "The rover alone, on its cradles at stretches 2 and 6, its roll lock at stretch 2.",
+        "note": "Stop 3: the plain end at y = -3.880; rails 4-5 at the rail places, modules 1-2 at the module places."
+      },
+      {
+        "name": "4",
+        "tube_offset_m": -6.864,
+        "rails": "6-7",
+        "modules": "3-4",
+        "held_by": "The rover alone, on its cradles at stretches 2 and 6, its roll lock at stretch 2.",
+        "note": "Stop 4: the plain end at y = -6.168; rails 6-7 at the rail places, modules 3-4 at the module places."
+      },
+      {
+        "name": "5",
+        "tube_offset_m": -9.152,
+        "rails": "8",
+        "modules": "5-6",
+        "held_by": "The rover alone, on its cradles at stretches 2 and 6, its roll lock at stretch 2.",
+        "note": "Stop 5: the plain end at y = -8.456; rails 8-9 at the rail places, modules 5-6 at the module places. Bay of 8 modules: rails 8, modules 5-6; the neck end 1.144 m nearer -Y."
+      },
+      {
+        "name": "6",
+        "tube_offset_m": -11.44,
+        "rails": "",
+        "modules": "7",
+        "held_by": "The rover alone, on its cradles at stretches 2 and 6, its roll lock at stretch 2.",
+        "note": "Stop 6: the plain end at y = -10.744; rails none at the rail places, modules 7-8 at the module places. Bay of 8 modules: rails , modules 7; the neck end 1.144 m nearer -Y."
+      }
+    ],
+    "basis": "ours"
+  },
+  "line": {
+    "pitch_m": 1.144,
+    "pitches_a_stop": 2,
+    "index_settle_s": 1.487,
+    "rivets_a_module": 4,
+    "rivet_heads": 4,
+    "rivet_set_s": 3.0,
+    "heads_clear_s": 0.265,
+    "hold_down_s": 0.3,
+    "back_to_back": true,
+    "head_span_m": 0.4,
+    "heads_park_x_m": 0.34,
+    "head_size": [
+      0.04,
+      0.04,
+      0.1
+    ],
+    "heads_drop_m": 0.14,
+    "hold_down_lift_m": 0.06,
+    "note": "Line F of run 281 (docs/rover-cell-line-floor/): an index of two pitches a stop, two rails and two modules a stop. index_settle_s: run 139's expected index less its drive (settling of the along mode and re-sensing); rivet_set_s: 282's GAV HF start-to-start figure for one set of the four heads (range 2.5-4.5 s); heads_clear_s: the heads' 0.14 m drop on a Gudel FP-5 Z axis (281); hold_down_s: ours, a pneumatic hold-down, to engage and again to lift. rivets_a_module 4: four rivets at the 400 mm span (today's fastening).",
+    "basis": "ours: every process time (281's figures); derived: the index's drive (run 099)"
+  },
+  "sample_s": 0.01,
+  "stowed_apart": true,
+  "modules_while_bolting": true,
+  "retreat_legs": {
+    "speed": 2.0,
+    "accel": 10.0,
+    "basis": "derived (run 193, docs/legs/README.md; layout/layout.h kMaxRetreatSpeed, kMaxRetreatAccel): a retreat needs nothing sensed and leaves the work, so the arm binds it: joint speeds from the datasheets reached in 0.3 s (KR 210 legs 3.5-6.2 m/s^2 at their speed_scale, KR 10 7.7, KR 20 5.3-10.5) and the held part's torque (physics); 2 m/s, the KR C4's default straight-motion ceiling."
+  },
+  "approach_legs": {
+    "speed": 1.0,
+    "accel": 6.0,
+    "basis": "derived (run 193, docs/legs/README.md; layout/layout.h kMaxApproachSpeed, kMaxApproachAccel): the camera looks at rest before the leg; a contact it missed, up to 2 mm before the leg's end, must be stopped within the tool's 2 mm float in one 12 ms RSI cycle (0.167 m/s, so 6.9 m/s^2, taken as 6); a stop in 12 ms within the 15 mm working zone bounds the speed to 1.25 m/s (taken as 1). Each leg is also held to its arm's joint speeds and accelerations."
+  },
+  "path_tries": 8,
+  "ways_when_clear": true
+}

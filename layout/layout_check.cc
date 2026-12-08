@@ -215,8 +215,7 @@ class Checker {
   int Family(int arm) const;
   // One posture per module (ArmUse::one_posture_per_module): at the first of
   // an arm's holes of a module, the poses of all of them, chosen together in
-  // one family, into presets_; nothing when no family has a pose at every
-  // hole.
+  // one family, into presets_; nothing when no family has a pose at every hole.
   void PresetModule(const Job& first, int arm);
   struct Preset {
     Q6 q{};
@@ -1381,7 +1380,7 @@ std::vector<std::pair<std::string, int>> Checker::StepOrder() const {
   }
   const int magazines = PointCount(L_, "pins_take");
   for (int i = 0; i < magazines; ++i) out.push_back({"pins_take", i});
-  for (int m = 0; m < M; ++m) {
+  for (int m = 0; m < PointCount(L_, "locate") / bay::kPinsPerModule; ++m) {
     for (int i : bay::kLocateOrder) {
       out.push_back({"locate", 4 * m + i});
       out.push_back({"pin", 4 * m + i});
@@ -1406,7 +1405,7 @@ void Checker::SolveAll() {
       job.sc = At(p, Leg::kWork);
       list.push_back(job);
     }
-    if (list.empty()) {
+    if (list.empty() && !(L_.line && PointCount(L_, kind) == 0)) {  // layout_line.h
       kind_errors_[kind].push_back(
           kind == "rail_take" ? "the layout has no stock \"rails\""
                               : kind == "pins_take"
@@ -2742,8 +2741,8 @@ std::vector<WorkPoint> WorkPoints(const Layout& layout,
         const double deck = pallet.pos[2] + pallet.base_height;
         WorkPoint p;
         p.kind = kind;
-        p.index = index;
-        p.item = Fmt("module_take %d", index);
+        p.index = pallet.points.empty() ? index : pallet.points[j];  // layout_line.h
+        p.item = Fmt("module_take %d", p.index);
         if (pallet.stands == "flat") {
           p.pos = V(pallet.pos) + Vec(0.0, 0.0, -pallet.pos[2]);
           p.pos.z() = deck + (pallet.modules - 1 - j) * pallet.pitch +
@@ -2760,10 +2759,11 @@ std::vector<WorkPoint> WorkPoints(const Layout& layout,
         p.has_x = true;
         p.x = px;
         p.pallet = static_cast<int>(pi);
-        p.pallet_modules = n;
+        p.pallet_modules = pallet.points.empty() ? n : PointCount(layout, kind) - p.index;
         out.push_back(p);
       }
     }
+    std::sort(out.begin(), out.end(), [](const WorkPoint& a, const WorkPoint& b) { return a.index < b.index; });
   } else if (kind == "module_set") {
     for (int m = 0; m < modules; ++m) {
       WorkPoint p;
@@ -2779,7 +2779,7 @@ std::vector<WorkPoint> WorkPoints(const Layout& layout,
       out.push_back(p);
     }
   } else if (kind == "locate" || kind == "pin" || kind == "swage") {
-    for (int m = 0; m < modules; ++m) {
+    for (int m = 0; m < PointCount(layout, kind) / bay::kPinsPerModule; ++m) {
       for (int i = 0; i < bay::kPinsPerModule; ++i) {
         const bay::Fastening& f =
             all[rails + m * bay::kPinsPerModule + i];

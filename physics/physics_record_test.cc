@@ -616,7 +616,7 @@ TEST(PhysicsRecord, EveryCommittedRecordAgreesWithItsPlanAndItsCard) {
 // its physics_share is above 0 (R5 of run 019).
 TEST(PhysicsRecord, TheChosenLayoutHasARecordAndAShareAboveZero) {
   std::string error;
-  const std::optional<std::string> name = ChosenLayout(VersionsPath(), &error);
+  const std::optional<std::string> name = ReferenceLayout(VersionsPath(), &error);
   ASSERT_TRUE(name.has_value()) << error;
   const std::string path = Dir("PHYSICS_DIR", "rover_cell/physics") + "/" + *name + ".json";
   const std::optional<PhysicsRecord> record = PhysicsRecordFromJson(ReadFile(path), &error);

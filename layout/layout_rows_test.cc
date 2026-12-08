@@ -40,7 +40,7 @@ Layout Load(const std::string& name) {
 // pin arms and the bolt arm on platforms "a" and "b" and the lane's floor.
 Layout Chosen() {
   std::string error;
-  const std::optional<std::string> name = ChosenLayout(VersionsPath(), &error);
+  const std::optional<std::string> name = ReferenceLayout(VersionsPath(), &error);
   EXPECT_TRUE(name.has_value()) << error;
   return Load(name.value_or(""));
 }

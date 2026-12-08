@@ -83,7 +83,7 @@ LayoutState Bay(int rails, int modules) {
 // as run 019 runs it: rails on, two modules set, two taken from the pallet.
 TEST(Physics, AddsTheServosTheWeldsAndTheFreeModuleAndNothingElse) {
   std::string error;
-  const std::optional<std::string> chosen = ChosenLayout(VersionsPath(), &error);
+  const std::optional<std::string> chosen = ReferenceLayout(VersionsPath(), &error);
   ASSERT_TRUE(chosen.has_value()) << error;
   const std::optional<Layout> layout = LoadLayout(LayoutPath(*chosen), &error);
   ASSERT_TRUE(layout.has_value()) << error;

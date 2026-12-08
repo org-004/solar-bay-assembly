@@ -48,6 +48,8 @@ N9, N8 = 9, 8
 
 def parse_points(s):
     out = []
+    if s == "":
+        return out
     for part in s.split(","):
         if "-" in part:
             a, b = part.split("-")
@@ -90,6 +92,8 @@ def stage_order(layout, mods, order9):
     modules), then the other pin arm's module, then the first arm's second.
     With equal shares, the 9-module order of what is left."""
     keep = [m for m in order9 if m in mods]
+    if "line" in layout:  # A line fastens as it sets: no pin arms (task 284).
+        return keep
     by_arm = {}
     for m in keep:
         by_arm.setdefault(pin_arm_of(layout, m), []).append(m)
@@ -100,6 +104,39 @@ def stage_order(layout, mods, order9):
         return keep
     head = [ma[0], mb[0]]
     return head + [m for m in keep if m not in head]
+
+
+def retake_line_pallets(L, size=36):
+    """Each pallet's points and its arm's module_take points, for the bay's
+    order of module sets: the k-th take of the plan is point k, from the
+    pallet of the arm that sets the module."""
+    takes = {w["arm"]: w for w in L["work"] if w["kind"] == "module_take"}
+    setter = {}
+    for w in L["work"]:
+        if w["kind"] == "module_set":
+            for m in parse_points(w["points"]):
+                setter[m] = w["arm"]
+    arm_of_pallet = []
+    for p in L["pallets"]:
+        pts = parse_points(p["points"])
+        arm_of_pallet.append(next(a for a, w in takes.items() if parse_points(w["points"]) == pts))
+    order = L["order"]["modules"]
+    pts = {a: [] for a in arm_of_pallet}
+    k = 0
+    while True:
+        need = {a: sum(1 for m in order if setter[m] == a) for a in pts}
+        if any(len(pts[a]) + need[a] > size for a in pts):
+            break
+        for m in order:
+            pts[setter[m]].append(k)
+            k += 1
+    for a in arm_of_pallet:
+        while len(pts[a]) < size:
+            pts[a].append(k)
+            k += 1
+    for p, a in zip(L["pallets"], arm_of_pallet):
+        p["points"] = format_points(pts[a])
+        takes[a]["points"] = format_points(pts[a])
 
 
 def replace_text(s, pairs):
@@ -143,7 +180,7 @@ def make_m8(src):
         if N9 in rails or N8 in mods:
             rails = [r for r in rails if r != N9]
             mods = [m for m in mods if m != N8]
-            if not rails or not mods:
+            if (not rails or not mods) and ("line" not in L or (not rails and not mods)):
                 raise ValueError("%s: stage %s would be empty" % (name, st["name"]))
             st["rails"], st["modules"] = format_points(rails), format_points(mods)
             changed.append(st)
@@ -153,6 +190,8 @@ def make_m8(src):
     limits.update({k: N8 + 1 for k in RAIL_KINDS})
     limits.update({k: N8 for k in MODULE_KINDS})
     for w in L["work"]:
+        if w["kind"] == "module_take" and "line" in L:
+            continue  # A line's pallet points: retake_line_pallets below.
         if w["kind"] in limits and w["points"] != "all":
             pts = [p for p in parse_points(w["points"]) if p < limits[w["kind"]]]
             if not pts:
@@ -189,6 +228,11 @@ def make_m8(src):
             "of the stage's modules, then the other pin arm's, then the first arm's second); with "
             "equal shares, %s's order of what is left. %s's note: %s"
             % (name, name, name, src["order"].get("note", "")))
+
+    # A line's pallets (task 284): each module arm's pallet holds its takes,
+    # bay after bay, in the order of module sets at 8 (as make_line.py does).
+    if "line" in L:
+        retake_line_pallets(L)
 
     # The rover's grips.
     r = L["rover"]

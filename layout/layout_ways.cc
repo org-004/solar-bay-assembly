@@ -9,6 +9,7 @@
 #include <set>
 
 #include "layout/layout_bays.h"
+#include "layout/layout_line.h"
 #include "layout/layout_plan_stages.h"
 #include "layout/layout_rover.h"
 #include "layout/layout_stages.h"
@@ -88,6 +89,22 @@ std::vector<int> ModulesBeside(const Layout& layout, const std::vector<BayStep>&
     out.push_back(m);
   }
   return out;
+}
+
+void LineBeside(const Layout& layout, const std::vector<BayStep>& steps, const ArmUse& arm,
+                size_t si, int pallet_total, Built* b) {
+  if (!layout.line) return;
+  b->on_pallets = LineOnPallets(layout, arm, b->on_pallets, pallet_total);
+  const int stage = si < steps.size() ? StageIndexOf(layout, steps[si]) : 1 << 20;
+  for (size_t k = 0; k < steps.size(); ++k) {
+    const BayStep& s = steps[k];
+    if ((s.kind != "module_set" && s.kind != "rail_set") || s.arm == arm.name) continue;
+    if (k >= si && StageIndexOf(layout, s) > stage) continue;
+    std::vector<int>& to = s.kind == "rail_set" ? b->rails : b->modules;
+    if (std::find(to.begin(), to.end(), s.index) == to.end()) to.push_back(s.index);
+  }
+  std::sort(b->rails.begin(), b->rails.end());
+  std::sort(b->modules.begin(), b->modules.end());
 }
 
 // ------------------------------------------------------------- the rules
@@ -258,6 +275,10 @@ bool OffWaitInWay(const BayRun& run, const Plan& plan, const BayEvent& e,
   int bay = 0;
   const BayStep* own = StepOf(run, s.step, &bay);
   if (own == nullptr || e.bay < 0 || e.bay >= run.Bays()) return false;
+  // A line's rovers back to back (layout/layout_line.h): an arm that works
+  // the other bay in the lane is not held to this bay's ways; the verifier
+  // measures it against both bays.
+  if (BackToBack(*run.layouts[e.bay]) && bay != e.bay) return true;
   // R2: a to_wait step of the bay going out, through its bay_out and the
   // next bay's tube_in beside it (two rovers).
   if ((e.kind == "bay_out" && bay == e.bay) || (e.kind == "tube_in" && bay == e.bay - 1)) {

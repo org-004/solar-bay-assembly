@@ -102,7 +102,7 @@ TEST(PhysicsRun, TheWorldIsTheCheckersReportAndItsScene) {
 
 TEST(PhysicsRun, TheChosenLayoutsModuleIsCarriedAndSetAsRecorded) {
   std::string error;
-  const std::optional<std::string> name = ChosenLayout(VersionsPath(), &error);
+  const std::optional<std::string> name = ReferenceLayout(VersionsPath(), &error);
   ASSERT_TRUE(name.has_value()) << error;
   const std::string layout_path = Env("LAYOUT_DIR", "rover_cell/layouts") + "/" + *name + ".json";
   const std::string plan_path = Env("PLAN_DIR", "rover_cell/plans") + "/" + *name + ".json";
@@ -222,7 +222,7 @@ TEST(PhysicsRun, TheChosenLayoutsModuleIsCarriedAndSetAsRecorded) {
 // 225).
 TEST(PhysicsRun, ATakeWhileAnotherArmHoldsARailOnV8) {
   std::string error;
-  const std::optional<std::string> name = ChosenLayout(VersionsPath(), &error);
+  const std::optional<std::string> name = ReferenceLayout(VersionsPath(), &error);
   ASSERT_TRUE(name.has_value()) << error;
   const std::optional<Plan> chosen_plan = PlanFromJson(
       ReadText(Env("PLAN_DIR", "rover_cell/plans") + "/" + *name + ".json"), &error);
@@ -262,7 +262,7 @@ TEST(PhysicsRun, ATakeWhileAnotherArmHoldsARailOnV8) {
 // committed (rover_cell/physics/ holds none since the retired v25's).
 TEST(PhysicsRun, TheChosenLayoutsFirstRailIsCarriedAndSetAsRecorded) {
   std::string error;
-  const std::optional<std::string> name = ChosenLayout(VersionsPath(), &error);
+  const std::optional<std::string> name = ReferenceLayout(VersionsPath(), &error);
   ASSERT_TRUE(name.has_value()) << error;
   const std::string layout_path = Env("LAYOUT_DIR", "rover_cell/layouts") + "/" + *name + ".json";
   const std::string plan_path = Env("PLAN_DIR", "rover_cell/plans") + "/" + *name + ".json";

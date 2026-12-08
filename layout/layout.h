@@ -265,6 +265,7 @@ struct Layout {
   std::vector<Port> ports;            // Only with base "flat_rack".
   std::vector<Approach> approaches;   // Only with base "flat_rack"; one a kind.
   std::optional<Staging> staging;  // Optional (flat rack); without it one stage, the bay at "tube".
+  std::optional<Line> line;  // Optional, staged rover_lane only (layout/layout_line.h).
   std::optional<RetreatLegs> retreat_legs;  // Optional on a flat rack base.
   std::optional<RetreatLegs> approach_legs;  // Optional on a flat rack base (run 118).
   std::optional<int> path_tries;  // Optional on a flat rack base.
@@ -341,6 +342,15 @@ inline constexpr char kDefaultDirection[] = "rover-cell";
 // nothing and sets *error when the file cannot be read or parsed or the
 // direction has no such version.
 std::optional<std::string> ChosenLayout(
+    const std::string& versions_path, std::string* error,
+    const std::string& direction = kDefaultDirection);
+
+// The layout the tests that need a rover cell's tracks, pin work, one
+// posture a module or physics record take (run 284): the chosen layout, or,
+// when that is a line (its file has "line", layout/layout_line.h), the newest
+// version of the direction before it, chosen or superseded, whose layout is
+// not one. Returns nothing and sets *error as ChosenLayout.
+std::optional<std::string> ReferenceLayout(
     const std::string& versions_path, std::string* error,
     const std::string& direction = kDefaultDirection);
 

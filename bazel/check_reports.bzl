@@ -81,9 +81,13 @@ ONE_POSTURE_LAYOUTS = [
 
 # The chosen version's layouts (rover_cell/versions.json, 12-06): their
 # reports are made on every push. Nothing else is (the candidates' are weekly).
+#
+# Run 284: the chosen version is a line (rover_cell_line_f, no one-posture
+# layout, its report made by the tests themselves); the newest version with a
+# one-posture layout, v46, stays per push as the reference of the push's cases.
 PER_PUSH_ONE_POSTURE_LAYOUTS = [
-    "rover_cell_v17_legs",  # v46, chosen
-    "rover_cell_v17_legs_m8",  # v46, chosen (its bay of 8 modules)
+    "rover_cell_v17_legs",  # v46, the reference while a line is chosen
+    "rover_cell_v17_legs_m8",  # v46 (its bay of 8 modules)
 ]
 
 WEEKLY_ONE_POSTURE_LAYOUTS = [n for n in ONE_POSTURE_LAYOUTS if n not in PER_PUSH_ONE_POSTURE_LAYOUTS]

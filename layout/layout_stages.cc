@@ -373,6 +373,7 @@ StageScope ScopeOfStage(const Layout& layout, int s) {
   sc.points["module_take"] = takes;
   std::vector<int> holes;
   std::vector<int> hole_modules = StageHoles(stages.at(s), BayModules(layout));
+  if (PointCount(layout, "locate") == 0) hole_modules.clear();  // A line (layout_line.h).
   std::sort(hole_modules.begin(), hole_modules.end());
   for (int m : hole_modules) {
     for (int h = 0; h < bay::kPinsPerModule; ++h) {

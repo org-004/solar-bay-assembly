@@ -942,7 +942,7 @@ Layout FlatRackNamed(const std::string& name) {
 
 std::string ChosenName() {
   std::string error;
-  const std::optional<std::string> name = ChosenLayout(VersionsPath(), &error);
+  const std::optional<std::string> name = ReferenceLayout(VersionsPath(), &error);
   EXPECT_TRUE(name.has_value()) << error;
   return name.value_or("");
 }

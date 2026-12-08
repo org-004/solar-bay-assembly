@@ -6,6 +6,8 @@
 
 #include "layout/layout_player.h"
 
+#include "layout/layout_line.h"
+
 #include <algorithm>
 #include <cmath>
 #include <cstdarg>
@@ -356,8 +358,11 @@ PlanPlayer::PlanPlayer(const LayoutScene& scene, const BayRun& run, const Plan& 
 
 double PlanPlayer::duration() const { return cache_->duration; }
 
-WorldAt PlanPlayer::At(double t) const {
+WorldAt PlanPlayer::At(double t) const { return At(t, -1); }
+
+WorldAt PlanPlayer::At(double t, int forced) const {
   const Cache& c = *cache_;
+  if (!BackToBack(scene_.layout())) forced = -1;
   WorldAt w;
   w.t = t;
   for (int i = 0; i < scene_.ArmCount(); ++i) {
@@ -388,7 +393,8 @@ WorldAt PlanPlayer::At(double t) const {
   }
   // The bay in the holder or going out.
   const int bays = static_cast<int>(c.bay_out.size());
-  while (w.bay + 1 < bays && c.bay_out[w.bay] != nullptr && t >= c.bay_out[w.bay]->t1) ++w.bay;
+  while (forced < 0 && w.bay + 1 < bays && c.bay_out[w.bay] != nullptr && t >= c.bay_out[w.bay]->t1) ++w.bay;
+  if (forced >= 0) w.bay = std::min(forced, std::max(0, bays - 1));
   const BayEvent* in = w.bay < static_cast<int>(c.tube_in.size()) ? c.tube_in[w.bay] : nullptr;
   const BayEvent* out = w.bay < bays ? c.bay_out[w.bay] : nullptr;
   for (const Cache::Part& p : c.rail_set) {
@@ -453,6 +459,14 @@ Built PlanPlayer::BuiltAt(const WorldAt& w) const {
   b.rails = w.rails;
   b.modules = w.modules;
   b.on_pallets = std::max(0, cache_->takes - static_cast<int>(w.pallet_taken.size()));
+  // A line (layout/layout_line.h): two arms take from their own pallets at
+  // once and either may grip first, so the points taken need not be the
+  // first ones. The world is a count of the last points; it keeps those
+  // after the last taken: a point before it not yet taken is the module the
+  // other arm is taking from its own pallet, which no other arm comes near.
+  if (IsLine(scene_.layout()) && !w.pallet_taken.empty()) {
+    b.on_pallets = std::max(0, cache_->takes - (w.pallet_taken.back() + 1));
+  }
   return b;
 }
 

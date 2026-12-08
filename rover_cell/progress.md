@@ -6,38 +6,35 @@ Program 1 since 2026-12-02 (layouts on base rover_lane, run 093): two 20 ft plat
 
 ## Where it stands
 
-The chosen version is v46, "v45 with every track at its maker's figures, followed in physics".
+The chosen version is v47, "Line F: a stop-and-go line of fixed stations, the tube indexed two pitches a stop".
 
 | Rank | Measure | Value | Unit | Better | How known | Basis |
 |---|---|---|---|---|---|---|
-| P0 | cycle_s | 349.24 | s per bay | lower | planned | the committed plan's 3 bays back to back: (end of bay 2's bay_out - start of bay 0's tube_in) / 3; kinematic, on assumed speeds and process times |
-| not ranked | one_bay_s | 355.04 | s | - | planned | bay 0 of the committed plan alone, from the start of its tube_in to the end of its bay_out |
-| not ranked | interval_s | 343.76 | s | - | planned | from the end of bay 1's bay_out to the end of bay 2's |
-| P0 | failures_per_bay | 0.384 | - | lower | modelled | count of operations by kind x rates of scores/rates.json; 100% of it on rates of basis ours |
-| P0 | physics_share | 0.756 | - | higher | measured | physics/rover_cell_v17_legs.json: steps 177 (bolt_arm 13 of 13, module_arm 23 of 23, module_arm_a 21 of 21, pin_arm_a 60 of 60, pin_arm_b 49 of 49, pin_arm_c 11 of 11) of modules 0, 2, 1, 3, 5, 4, 6, 7, 8 (9 of the record's 9 takes of one bay) and rails 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 (10 of the record's 10 rail sets) carried out in physics, 268.544163 s of one bay's 355.036268 s counted |
+| P0 | cycle_s | 157.44 | s per bay | lower | planned | the committed plan's 3 bays back to back: (end of bay 2's bay_out - start of bay 0's tube_in) / 3; kinematic, on assumed speeds and process times |
+| not ranked | one_bay_s | 176.03 | s | - | planned | bay 0 of the committed plan alone, from the start of its tube_in to the end of its bay_out |
+| not ranked | interval_s | 144.94 | s | - | planned | from the end of bay 1's bay_out to the end of bay 2's |
+| P0 | failures_per_bay | 0.0887 | - | lower | modelled | count of operations by kind x rates of scores/rates.json; 100% of it on rates of basis ours |
+| P0 | physics_share | 0 | - | higher | counted | no committed, repeatable run in physics of this layout's arms and parts |
 | P1 | part_count | 33 | - | lower | counted | pieces of equipment by the rule of layout/scorecard.md |
 | P1 | arms | 6 | arms | lower | counted | arms of the layout |
-| P1 | driven_axes | 51 | - | lower | counted | arm joints, tracks, driven tools and grips by the rule of layout/scorecard.md |
+| P1 | driven_axes | 45 | - | lower | counted | arm joints, tracks, driven tools and grips by the rule of layout/scorecard.md |
 | P1 | placement_mm | none | mm | lower | none | nothing is held or sensed in this cell; the stand-in cell's figure is another cell's |
-| P2 | mass_in_transit_kg | 6015.0 | kg | lower | counted | the transport row's parts less infed parts (owner's definition) |
+| P2 | mass_in_transit_kg | 5802.0 | kg | lower | counted | the transport row's parts less infed parts (owner's definition) |
 | P2 | input_tolerance | none | mm | higher | none | nothing is sensed in this cell, so no error of the infed parts is measured or corrected |
 | P2 | plan_s | none | s | lower | none | the committed plan does not hold the time plan_layout took |
-| P0 | s_per_module | 39.44 | s per module | lower | planned | three bays of 8 modules and three of 9 back to back, all the seconds over all 51 modules: (cycle_s at 8 + cycle_s at 9) / 17; cycle_s at 9 (rover_cell_v17_legs) 349.24 s, at 8 (rover_cell_v17_legs_m8) 321.20 s |
-| mix | s_per_module_m9 | 38.80 | s per module | lower | planned | cycle_s at 9 / 9, rover_cell_v17_legs |
-| mix | s_per_module_m8 | 40.15 | s per module | lower | planned | cycle_s at 8 / 8, rover_cell_v17_legs_m8's committed plan |
-| mix | s_per_module_worse | 40.15 | s per module | lower | planned | the larger of the two types' seconds a module: 8 modules |
-| mix | s_per_module_bound | 19.24 | s per module | lower | counted | (bound at 8 + bound at 9) / 17, each cycle_bound's bound_s of rover_cell/bound/<layout>.json: 159.13 and 168.02 s |
-| mix | changeover_s_9to8 | -2.11 | s | lower | planned | the interval (tube_in to the next tube_in) of the first bay of 8 after one of 9 less the mean interval of the bays of 8 after one of 8 in rover_cell_v17_legs_mix (bays 9,9,9,8,8,8,9): 316.85 - 318.96 s |
-| mix | changeover_s_8to9 | -1.16 | s | lower | planned | the interval (tube_in to the next tube_in) of the first bay of 9 after one of 8 less the mean interval of the bays of 9 after one of 9 in rover_cell_v17_legs_mix (bays 9,9,9,8,8,8,9): 345.18 - 346.34 s |
-| mix | s_per_module_six | 39.26 | s per module | lower | planned | three bays of 9 then three of 8 in one run, bay 0's tube_in to bay 5's bay_out end over 51 modules in rover_cell_v17_legs_mix (bays 9,9,9,8,8,8,9): 2002.50 s |
+| P0 | s_per_module | 18.08 | s per module | lower | planned | three bays of 8 modules and three of 9 back to back, all the seconds over all 51 modules: (cycle_s at 8 + cycle_s at 9) / 17; cycle_s at 9 (rover_cell_line_f) 157.44 s, at 8 (rover_cell_line_f_m8) 149.85 s |
+| mix | s_per_module_m9 | 17.49 | s per module | lower | planned | cycle_s at 9 / 9, rover_cell_line_f |
+| mix | s_per_module_m8 | 18.73 | s per module | lower | planned | cycle_s at 8 / 8, rover_cell_line_f_m8's committed plan |
+| mix | s_per_module_worse | 18.73 | s per module | lower | planned | the larger of the two types' seconds a module: 8 modules |
+| mix | s_per_module_bound | none | s per module | lower | none | a bound file of one of the two layouts is missing |
 
 | Gate | Figure | Limit | Result |
 |---|---|---|---|
 | check_rows_failed | 0 rows | <= 0 rows | pass |
-| least_clearance_m | 0.051 m | >= 0.05 m | pass |
-| least_work_clearance_m | 0.0187 m | >= 0.015 m | pass |
-| mass_in_transit_kg | 6015.0 kg | <= 13608.0 kg | pass |
-| motor_torque_ratio | 0.8696 1 | <= 0.88 1 | pass |
+| least_clearance_m | 0.053 m | >= 0.05 m | pass |
+| least_work_clearance_m | 0.03 m | >= 0.015 m | pass |
+| mass_in_transit_kg | 5802.0 kg | <= 13608.0 kg | pass |
+| motor_torque_ratio | 0.8692 1 | <= 0.88 1 | pass |
 
 The measures and gates are defined in [the scorecard](../layout/scorecard.md).
 
@@ -66,6 +63,7 @@ The measures and gates are defined in [the scorecard](../layout/scorecard.md).
 | v44 | 2026-12-07 | v43 with its legs timed by TOPP | 373.55 s per bay | 381.15 s | 6 | 33 | 6693.0 kg | planned |
 | v45 | 2026-12-07 | v44 with pin_arm_c's magazine at platform b's +Y end | 371.25 s per bay | 379.01 s | 6 | 33 | 6693.0 kg | planned |
 | v46 | 2026-12-08 | v45 with every track at its maker's figures, followed in physics | 349.24 s per bay | 355.04 s | 6 | 33 | 6015.0 kg | planned |
+| v47 | 2026-12-08 | Line F: a stop-and-go line of fixed stations, the tube indexed two pitches a stop | 157.44 s per bay | 176.03 s | 6 | 33 | 5802.0 kg | planned |
 
 The cycle time of a version with a plan is the average bay of three bays planned back to back, (end of bay 2's bay out − start of bay 0's tube in) / 3; "One bay" is its bay 0 alone, from tube in to bay out. A version without a plan has the time of one bay, marked so ([the scorecard](../layout/scorecard.md)).
 
@@ -73,11 +71,72 @@ The cycle time of a version with a plan is the average bay of three bays planned
 
 A filled circle is a cycle time that is planned, a square one that is measured, a hollow circle one that is modelled; a lighter marker is a candidate that was not chosen. A value marked "1 bay" is one bay's; the others are the average of three bays back to back.
 
+## v47 Line F: a stop-and-go line of fixed stations, the tube indexed two pitches a stop
+
+![v47  2026-12-08  Line F: a stop-and-go line of fixed stations, the tube indexed two pitches a stop; cycle 157.44 s per bay (planned), 6 arms](../docs/evolution/v47.gif)
+
+2026-12-08, chosen, commit the commit that added v47: `git log --format=%h -S '"id": "v47"' -- rover_cell/versions.json | tail -1`
+
+**What changed.** A new cell on the two platforms (task 284, run 281's line F): six fixed arms on pedestals, no tracks: two KR 20 rail arms and two KR 10 nutrunners at two rail places, a hold-down from above over each, two KR 210 module arms at two module places with a 2-head rivet unit under each, each module arm taking from its own pallet beside its platform. The rover indexes the tube 2.288 m (two pitches) a stop through six stops, two rails and two modules a stop, and the next tube comes up behind the leader during its last stops (back to back). Rivets a module and the set time are layout fields (4 rivets, 3.0 s a set of four heads). Twin rover_cell_line_f_m8 by make_m8.py.
+
+**Why.** Planned at both types: 157.44 s at 9, 149.85 s at 8, mix 39.44 -> 18.08 s a module, every gate passed (least clearance 0.053 m, work 0.030 m, torque 0.8692 of 0.88). With 8 rivets a module (two sets of four heads) 180.01 / 168.84 s, mix 20.52. No physics record yet. See docs/rover-cell-line/.
+
+| Rank | Measure | Value | Unit | Better | How known | Basis |
+|---|---|---|---|---|---|---|
+| P0 | cycle_s | 157.44 | s per bay | lower | planned | the committed plan's 3 bays back to back: (end of bay 2's bay_out - start of bay 0's tube_in) / 3; kinematic, on assumed speeds and process times |
+| not ranked | one_bay_s | 176.03 | s | - | planned | bay 0 of the committed plan alone, from the start of its tube_in to the end of its bay_out |
+| not ranked | interval_s | 144.94 | s | - | planned | from the end of bay 1's bay_out to the end of bay 2's |
+| P0 | failures_per_bay | 0.0887 | - | lower | modelled | count of operations by kind x rates of scores/rates.json; 100% of it on rates of basis ours |
+| P0 | physics_share | 0 | - | higher | counted | no committed, repeatable run in physics of this layout's arms and parts |
+| P1 | part_count | 33 | - | lower | counted | pieces of equipment by the rule of layout/scorecard.md |
+| P1 | arms | 6 | arms | lower | counted | arms of the layout |
+| P1 | driven_axes | 45 | - | lower | counted | arm joints, tracks, driven tools and grips by the rule of layout/scorecard.md |
+| P1 | placement_mm | none | mm | lower | none | nothing is held or sensed in this cell; the stand-in cell's figure is another cell's |
+| P2 | mass_in_transit_kg | 5802.0 | kg | lower | counted | the transport row's parts less infed parts (owner's definition) |
+| P2 | input_tolerance | none | mm | higher | none | nothing is sensed in this cell, so no error of the infed parts is measured or corrected |
+| P2 | plan_s | none | s | lower | none | the committed plan does not hold the time plan_layout took |
+| P0 | s_per_module | 18.08 | s per module | lower | planned | three bays of 8 modules and three of 9 back to back, all the seconds over all 51 modules: (cycle_s at 8 + cycle_s at 9) / 17; cycle_s at 9 (rover_cell_line_f) 157.44 s, at 8 (rover_cell_line_f_m8) 149.85 s |
+| mix | s_per_module_m9 | 17.49 | s per module | lower | planned | cycle_s at 9 / 9, rover_cell_line_f |
+| mix | s_per_module_m8 | 18.73 | s per module | lower | planned | cycle_s at 8 / 8, rover_cell_line_f_m8's committed plan |
+| mix | s_per_module_worse | 18.73 | s per module | lower | planned | the larger of the two types' seconds a module: 8 modules |
+| mix | s_per_module_bound | none | s per module | lower | none | a bound file of one of the two layouts is missing |
+
+| Gate | Figure | Limit | Result |
+|---|---|---|---|
+| check_rows_failed | 0 rows | <= 0 rows | pass |
+| least_clearance_m | 0.053 m | >= 0.05 m | pass |
+| least_work_clearance_m | 0.03 m | >= 0.015 m | pass |
+| mass_in_transit_kg | 5802.0 kg | <= 13608.0 kg | pass |
+| motor_torque_ratio | 0.8692 1 | <= 0.88 1 | pass |
+
+The measures and gates are defined in [the scorecard](../layout/scorecard.md).
+
+**Against v46.**
+
+Each figure as the two versions' own sources report it; the conditions of a run may differ between them (see each figure's source).
+
+| Measure | Before (v46) | Now (v47) | Difference |
+|---|---|---|---|
+| arms | 6 arms | 6 arms | 0 arms |
+| cycle_s | 349.24 s per bay | 157.44 s per bay | -191.80 s per bay |
+| driven_axes | 51 | 45 | -6 |
+| failures_per_bay | 0.384 | 0.0887 | -0.295 |
+| input_tolerance | none | none | not comparable: not known |
+| interval_s | 343.76 s | 144.94 s | -198.82 s |
+| mass_in_transit_kg | 6015.0 kg | 5802.0 kg | -213.0 kg |
+| one_bay_s | 355.04 s | 176.03 s | -179.01 s |
+| part_count | 33 | 33 | 0 |
+| physics_share | 0.756 | 0 | -0.756 (measured → counted) |
+| placement_mm | none | none | not comparable: not known |
+| plan_s | none | none | not comparable: not known |
+
+**Files.** [layout](../rover_cell/layouts/rover_cell_line_f.json), [plan](../rover_cell/plans/rover_cell_line_f.json), [scorecard](../rover_cell/scores/rover_cell_line_f.json)
+
 ## v46 v45 with every track at its maker's figures, followed in physics
 
 ![v46  2026-12-08  v45 with every track at its maker's figures, followed in physics; cycle 349.24 s per bay (planned), 6 arms](../docs/evolution/v46.gif)
 
-2026-12-08, chosen, commit the commit that added v46: `git log --format=%h -S '"id": "v46"' -- rover_cell/versions.json | tail -1`
+2026-12-08, superseded, commit the commit that added v46: `git log --format=%h -S '"id": "v46"' -- rover_cell/versions.json | tail -1`
 
 **What changed.** rover_cell_v16_legs (v45) with every arm's track at Guedel's published figures (TMF-3 under the KR 210s: 2.5 m/s, 3 m/s^2, 380 kg carriage, 10,545 N; TMF-1 under the KR 20s and the KR 10: 3.0 m/s, 8 m/s^2, 78 kg, 4,350 N), task 264's remedy on the four small arms (move_servo_inertia; track.overtravel_m 0.01) and pin_arm_b's magazine pick 0.051 m above its nest as the other two pin nests (tasks 255, 264, 270). Twin rover_cell_v17_legs_m8 by make_m8.py.
 
