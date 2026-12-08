@@ -1,0 +1,7 @@
+arm           model   gate ID max (step axis)   physics unclipped max (step axis)   largest excess (step axis: physics - ID)   rule's limit
+bolt_arm      KR 10   0.8897 (66 j2)          0.8924 (76 j1)                  +0.0034 (124 j5: 0.4212 - 0.4178)          0.99
+module_arm    KR 210  0.8698 (7 j2)          0.9776 (178 j1)                  +0.1087 (178 j1: 0.9776 - 0.8689)          0.89
+module_arm_a  KR 210  0.8693 (79 j1)          0.9648 (108 j1)                  +0.0957 (108 j1: 0.9648 - 0.8691)          0.90
+pin_arm_a     KR 20   0.8865 (24 j2)          0.8964 (31 j2)                  +0.0147 (29 j1: 0.0148 - 0.0001)          0.98
+pin_arm_b     KR 20   0.8814 (103 j2)          0.8872 (103 j2)                  +0.0252 (44 j4: 0.0252 - 0.0000)          0.97
+pin_arm_c     KR 20   0.8591 (183 j1)          0.8616 (183 j1)                  +0.0113 (60 j2: 0.8288 - 0.8175)          0.98
