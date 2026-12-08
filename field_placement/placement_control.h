@@ -482,6 +482,7 @@ class PlacementController {
   std::array<double, kAxes> hold_{};
   bool hold_set_ = false;
   bool coarse_two_ = false;                // P2: the axis first, then the rest
+  double p2_scale_ = 1.0;                  // task 296: P2's acceleration scale (turn_limits.h)
   std::array<double, kAxes> coarse_to_{};
   std::array<double, kAxes> comp_{};      // the inclinometer's correction
   // P6: distance along the axis, its speed, the profile's marks, Y's force.

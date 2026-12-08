@@ -96,6 +96,7 @@ cc_library(
     hdrs = [
         "mode_sense.h",
         "placement_control.h",
+        "turn_limits.h",
     ],
     deps = [
         ":joint_model",
