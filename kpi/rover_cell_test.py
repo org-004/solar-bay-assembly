@@ -100,7 +100,7 @@ def main():
         # One number a KPI (the owner, 2026-12-07): no series a bay size, no bound beside it.
         check([s["id"] for s in k["series"]] == ["mix"], "%s: one series, %r" % (k["id"], k["series"]))
     for kid, tier, unit in (("s_per_module", "P0", "s"), ("assumed_s", "P1", "s"),
-                            ("torque_ratio", "P1", "1")):
+                            ("torque_ratio", "P1", "%")):
         k = kpis.get(kid, {})
         check(k.get("tier") == tier and k.get("unit") == unit and k.get("better") == "lower",
               "%s: %s, %s, lower" % (kid, tier, unit))

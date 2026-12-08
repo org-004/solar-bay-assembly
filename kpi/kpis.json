@@ -34,10 +34,10 @@
       "program": "rover-cell",
       "id": "torque_ratio",
       "name": "Robot motor load, worst case",
-      "unit": "1",
+      "unit": "%",
       "better": "lower",
       "tier": "P1",
-      "description": "The heaviest load any robot joint motor carries while building, as a share of what that motor can deliver. Each robot model has a safety limit just under 1.0; a layout that goes over it is not used. Lower means more margin.",
+      "description": "The heaviest load any robot joint motor carries while building, as a percentage of what that motor can deliver. Each robot model has a safety limit of about 90%; a layout that goes over it is not used. Lower means more margin.",
       "series": [
         {"id": "mix", "name": "chosen layout"}
       ],
@@ -64,10 +64,10 @@
       "program": "field-placement",
       "id": "placed_ok",
       "name": "Placements within limits",
-      "unit": "1",
+      "unit": "%",
       "better": "higher",
       "tier": "P0",
-      "description": "The share of simulated placements that finish without breaking any safety, force or clearance limit, when the rover's stopping point and the piles are off by realistic amounts. 1.0 means every trial succeeded. Higher is better.",
+      "description": "The share of simulated placements that finish without breaking any safety, force or clearance limit, when the rover's stopping point and the piles are off by realistic amounts. 100% means every trial succeeded. Higher is better.",
       "series": [
         {"id": "mix", "name": "chosen controller"}
       ],

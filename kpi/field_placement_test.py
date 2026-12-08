@@ -62,7 +62,7 @@ def main():
         check(k["tier"] == "P0", "%s: tier %r" % (k["id"], k["tier"]))
         check([s["id"] for s in k["series"]] == ["mix"], "%s: one series, %r" % (k["id"], k["series"]))
     check(kpis["placed_s"]["unit"] == "s" and kpis["placed_s"]["better"] == "lower", "placed_s: s, lower")
-    check(kpis["placed_ok"]["unit"] == "1" and kpis["placed_ok"]["better"] == "higher", "placed_ok: 1, higher")
+    check(kpis["placed_ok"]["unit"] == "%" and kpis["placed_ok"]["better"] == "higher", "placed_ok: %, higher")
     check(sum(k["timeout_s"] for k in kpis.values()) <= 600, "field-placement's job is no longer cheap")
 
     extra = []
