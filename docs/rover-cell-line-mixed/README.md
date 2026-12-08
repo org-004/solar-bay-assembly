@@ -1,0 +1,55 @@
+# Mixed runs of a line (run 295)
+
+The program counts a layout only if it builds bays of 9 and bays of 8 with nothing in the cell
+changed by hand between them. Line G (v48) and line H (v49) planned each bay type alone; the
+six-bay run 9,9,9,8,8,8 planned but did not verify (run 290): at the change of type the module
+arms' grippers ran into pallet modules.
+
+## The fault and the fix
+
+Each module arm takes from its own pallet (`layout/layout_line.h`). A pallet's `points` name the
+takes in the order a run of one bay type makes them, and a bay's take `i` is the point
+`BayRun::taken[b] + i` in its own layout's numbering. After three bays of 9 (module_arm_b 15
+takes, module_arm_a 12) the twin's numbering, which assumes 4 and 4 a bay from the first,
+put the 8-bay's takes at modules already gone and planned beside modules not there.
+
+- `NameLineRunPoints` (`layout/layout_line.cc`): for a line's mixed run, both layouts' pallet
+  points (and their module_take work) are named again in the order the run takes them, each
+  pallet counting its own takes. Only names change; the layout files and the cell do not.
+  `PlanRun` plans on the named layouts with the checker's steps of the layouts as read and the
+  work points solved on the named ones; `VerifyRunWithReports` names them again from the
+  files. Off a line, without pallet points, or for a run of one type nothing is named.
+- `LineBeside` reads the other pallet's not-yet-taken points where the bay takes them
+  (`taken` on), not at bay 0's indices, which after a change of type are the other type's.
+- Arms that take no module plan beside the bay before's takes (`BayClock::taken_before`), not
+  "taken less this bay's count", which undercounts after a 9.
+- Test: `//layout:layout_line_test` (`LineG.MixedRunTakesEachPalletInTurn`).
+
+Plans of one bay type are unchanged: their points are periodic over the first four bays, so
+the names and `LineOnPallets` give what they gave; `score_layout --all` is row-for-row the same.
+
+## Results
+
+`docs/rover-cell-line-mixed/run_mixed.sh [layout]` plans 9,9,9,8,8,8 and 8,8,8,9,9,9 and keeps
+each `plan_layout --summary` here; `python3 -I docs/rover-cell-line-mixed/six.py *.txt` reads
+them. Changeover by the lane cell's method (run 206, `ChangeoverOf`): the interval of the first
+bay of the new type less that type's steady interval in the same run. Every run exits 0:
+planned and verified, 0 verify faults (each logs four "bay 1 put off 0.50 s" retries of the
+bay join, as G's own plans do).
+
+| | G (v48) | H (v49) |
+|---|---|---|
+| changeover 9 → 8 (9,9,9,8,8,8) | **+5.26 s** (132.75 − 127.49) | +5.58 s (133.49 − 127.91) |
+| changeover 8 → 9 (8,8,8,9,9,9) | **+1.29 s** (139.37 − 138.08) | +1.11 s (139.67 − 138.56) |
+| six bays 9,9,9,8,8,8, s a module (span / 51) | **15.52** (791.55 s) | 15.58 (794.56 s) |
+| six bays 8,8,8,9,9,9, s a module | 16.25 (828.66 s) | 16.30 (831.38 s) |
+| two-plan figure (scored) | 16.05 | 16.11 |
+| least clearance / arm to arm | 0.0530 / 0.0531 m | 0.0530 / 0.0531 m |
+| least joint margin | 8.65 deg | 8.65 deg |
+
+Bay intervals, G, 9,9,9,8,8,8: 126.36 129.30 130.00 132.75 131.13 123.84 s;
+8,8,8,9,9,9: 127.48 135.75 126.74 139.37 134.66 141.50 s. The steady intervals within one run
+differ from the other run's by up to 8 s (9: 129.65 against 138.08), more than either
+changeover: seed and join variance (planner quirks), so a changeover is known to a few seconds.
+The six-bay figure 9,9,9,8,8,8 is 0.53 s a module under the two-plan figure; 8,8,8,9,9,9 is
+0.20 over.
