@@ -20,20 +20,20 @@ Two programs work here:
 
 ### The rover cell: two 20 ft platforms and a rover in the lane
 
-Seconds a module over the owner's mix: three bays back to back of 8 modules and three of 9, all the seconds over all 51 modules, (cycle time at 8 + cycle time at 9) / 17. One layout builds both: `rover_cell_line_f` and its 8-module twin `rover_cell_line_f_m8`.
+Seconds a module over the owner's mix: three bays back to back of 8 modules and three of 9, all the seconds over all 51 modules, (cycle time at 8 + cycle time at 9) / 17. One layout builds both: `rover_cell_v16_legs` and its 8-module twin `rover_cell_v16_legs_m8`.
 
 | Version | Seconds a module, mix | Bay of 8 modules | Bay of 9 modules | Worse type | Lower bound, mix |
 |---|---|---|---|---|---|
-| v46 | **18.08 s** (planned) | 18.73 s | 17.49 s | 8 modules, 18.73 s | none |
+| v45 | **41.38 s** (planned) | 41.53 s | 41.25 s | 8 modules, 41.53 s | 19.25 s |
 
-![v46  2026-12-08  Line F: a stop-and-go line of fixed stations, the tube indexed two pitches a stop; cycle 157.44 s per bay (planned), 6 arms](docs/evolution/v46.gif)
+![v45  2026-12-07  v44 with pin_arm_c's magazine at platform b's +Y end; cycle 371.25 s per bay (planned), 6 arms](docs/evolution/v45.gif)
 
-The recording shows a bay of 9 modules (`rover_cell_line_f`).
+The recording shows a bay of 9 modules (`rover_cell_v16_legs`).
 
 | Version | Cycle time | One bay | Failures per bay | Physics share | Arms | Part count | Placement error | Mass in transit | Gates |
 |---|---|---|---|---|---|---|---|---|---|
-| v46, 9 modules | 157.44 s per bay (planned) | 176.03 s | 0.0887 | 0 | 6 | 33 | none | 5802.0 kg | all 5 pass |
-| v46, 8 modules | 149.85 s per bay (planned) | 170.29 s | 0.0809 | 0 | 6 | 33 | none | 5802.0 kg | all 5 pass |
+| v45, 9 modules | 371.25 s per bay (planned) | 379.01 s | 0.384 | 0.783 | 6 | 33 | none | 6693.0 kg | all 5 pass |
+| v45, 8 modules | 332.26 s per bay (planned) | 340.20 s | 0.343 | 0.827 | 6 | 33 | none | 6693.0 kg | all 5 pass |
 
 [The rover cell: two 20 ft platforms and a rover in the lane: progress and versions](rover_cell/progress.md)
 

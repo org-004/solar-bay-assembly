@@ -487,7 +487,7 @@
       "commit": "this",
       "title": "v44 with pin_arm_c's magazine at platform b's +Y end",
       "direction": "rover-cell",
-      "status": "superseded",
+      "status": "chosen",
       "changed": "rover_cell_v15_legs (v44) with pin_arm_c's pin magazine nest (stock pins_2, pin_lane_b's nest_0) moved from y -2.3 to y +2.3 at platform b's +Y end, its pick point 0.051 m above the nest, and pin_arm_c's pins_take stop from -2.0 to +2.0 (tasks 267, 278). Nothing else changed. Twin rover_cell_v16_legs_m8 by make_m8.py.",
       "why": "At -2.3 pin_arm_c's take met module_arm's rails 0 and 1 and bolt_arm's bolts of them, and stage 1's first module set waited ~28 s for the take and its park (task 267). Planned at both types on two seeds: 371.25 s at 9, 332.26 s at 8, mix 42.08 -> 41.38 s a module (-0.70); seed 2 42.19 -> 41.42 (-0.77); physics bay 0 0 of 177 / 0 of 160 infeasible; see docs/rover-cell-v44-pin-c-magazine/.",
       "recording": "docs/evolution/v45.gif",
@@ -510,37 +510,6 @@
           "sha256": "711ad467cdf9e2e05d4381ac84e77f29caa0916891bfd57b20c79af07107a997"
         },
         "scores": "rover_cell/scores/rover_cell_v16_legs_m8.json"
-      }
-    },
-    {
-      "id": "v46",
-      "date": "2026-12-08",
-      "commit": "this",
-      "title": "Line F: a stop-and-go line of fixed stations, the tube indexed two pitches a stop",
-      "direction": "rover-cell",
-      "status": "chosen",
-      "changed": "A new cell on the two platforms (task 284, run 281's line F): six fixed arms on pedestals, no tracks: two KR 20 rail arms and two KR 10 nutrunners at two rail places, a hold-down from above over each, two KR 210 module arms at two module places with a 2-head rivet unit under each, each module arm taking from its own pallet beside its platform. The rover indexes the tube 2.288 m (two pitches) a stop through six stops, two rails and two modules a stop, and the next tube comes up behind the leader during its last stops (back to back). Rivets a module and the set time are layout fields (4 rivets, 3.0 s a set of four heads). Twin rover_cell_line_f_m8 by make_m8.py.",
-      "why": "Planned at both types: 157.44 s at 9, 149.85 s at 8, mix 41.38 -> 18.08 s a module, every gate passed (least clearance 0.053 m, work 0.030 m, torque 0.8692 of 0.88). With 8 rivets a module (two sets of four heads) 180.01 / 168.84 s, mix 20.52. See docs/rover-cell-line/.",
-      "recording": "docs/evolution/v46.gif",
-      "layout": {
-        "path": "rover_cell/layouts/rover_cell_line_f.json",
-        "sha256": "3883ec7eff7c83a906661625451029e18ab98b05338a9957833ddc65748d7b50"
-      },
-      "plan": {
-        "path": "rover_cell/plans/rover_cell_line_f.json",
-        "sha256": "0763ce442d2fdb2ccbdba2c552f7d4d2589da537256b31d5002c4cdd233dbbb4"
-      },
-      "scores": "rover_cell/scores/rover_cell_line_f.json",
-      "m8": {
-        "layout": {
-          "path": "rover_cell/layouts/rover_cell_line_f_m8.json",
-          "sha256": "635c9c849ac859a51b5c02ae0afee96b78f6b4bb09304197d002a679a6879a1d"
-        },
-        "plan": {
-          "path": "rover_cell/plans/rover_cell_line_f_m8.json",
-          "sha256": "ba5b5e00ff47393b525c1352ff11eaa6a21e86fb1c09afe2be94922b2091077f"
-        },
-        "scores": "rover_cell/scores/rover_cell_line_f_m8.json"
       }
     }
   ]
