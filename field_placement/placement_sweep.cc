@@ -62,7 +62,7 @@
 //       --entry 30 --junction 6 --settle-window 0.3 (with the joint model's lead-in ridge)
 //       task 178: [--surge-gain S] [--surge-hp S] [--surge-lp S] [--seat-gap MM]
 //       [--seat-band MM] [--gap-gain 1/S] [--seat-hold N] [--no-window-average] [--grouped]
-//       [--settle-window-z S]; task 146's controller: --surge-gain 0 --seat-gap 0
+//       [--settle-window-z S]; task 306: [--settle-share F] [--no-split-settle] [--along-drift MM/S]; task 146's controller: --surge-gain 0 --seat-gap 0
 //       --seat-hold 100 --no-window-average
 //
 // Defaults: c = 1 mm, 3 mm lead-in, shaped moves, the inclinometer in P6 only
@@ -745,9 +745,10 @@ void PrintTypeValues(const fp::RunSettings& a, const fp::RunSettings& b) {
       {"shaper yaw (Hz)", u.yaw_hz, v.yaw_hz, table},
       {"shaper overhangs (Hz)", u.overhang_hz, v.overhang_hz, table},
       {"shaper bay (Hz)", u.bay_hz, v.bay_hz, table},
-      {"P3 settle window 0.5/across (s)", 0.5 / u.across_hz, 0.5 / v.across_hz, table},
-      {"P3 Z window 0.5/min(along, overhangs) (s)", 0.5 / std::min(u.along_hz, u.overhang_hz),
-       0.5 / std::min(v.along_hz, v.overhang_hz), table},
+      {"P3 settle window, across (s)", fp::ControllerSettings(fp::Draw{}, a).settle_window,  // task 306
+       fp::ControllerSettings(fp::Draw{}, b).settle_window, table},
+      {"P3 settle window, height (s)", fp::ControllerSettings(fp::Draw{}, a).settle_window_z,
+       fp::ControllerSettings(fp::Draw{}, b).settle_window_z, table},
       {"P6 slide period, the controller's (s)", fp::ControllerSettings(fp::Draw{}, a).slide_period,
        fp::ControllerSettings(fp::Draw{}, b).slide_period, table},  // task 279: 1/slide_hz
       {"scene: rover's stop, masts' midpoint from the joint (m)", x.SpanCentre(), y.SpanCentre(),
@@ -950,6 +951,9 @@ int main(int argc, char** argv) {
     else if (a == "--window-average") rs.window_average = true;
     else if (a == "--no-window-average") rs.window_average = false;
     else if (a == "--grouped") rs.grouped_moves = true;
+    else if (a == "--no-split-settle") rs.split_settle = false;  // task 306: P3 as to 305 with --settle-share 0.5
+    else if (a == "--along-drift" && more) rs.along_drift = fp::RealArg(args[++i]) / 1e3;
+    else if (a == "--settle-share" && more) rs.settle_share = fp::RealArg(args[++i]);
     else if (a == "--settle-window-z" && more) rs.settle_window_z = fp::RealArg(args[++i]);
     else if (a == "--seat-hold" && more) rs.seat_hold = fp::RealArg(args[++i]);
     else if (a == "--seat-gap" && more) rs.seat_gap = fp::RealArg(args[++i]) / 1e3;

@@ -97,6 +97,7 @@ cc_library(
         "mode_sense.h",
         "engage_offset.h",
         "placement_control.h",
+        "settle_bound.h",
         "turn_limits.h",
     ],
     deps = [
