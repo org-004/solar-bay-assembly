@@ -804,7 +804,7 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
         const double zone_cap = InsertSpeedCap(&zone);
         double cap = touched_ ? std::min(settings_.seat_speed, zone_cap) : zone_cap;
         double cam_cap = 1e9;
-        if (cam) {
+        if (cam && !no_cam_cap_) {  // task 294: env P6_NO_CAM_CAP leaves it out
           // Task 178: the gap the camera saw, less the way made since (its
           // latency and half a frame; task 219: of the sensor's settings),
           // braking at slide_decel to seat_speed at seat_gap.
@@ -825,12 +825,11 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
         const Mat3 base = Rz(creep_from_[3]) * Rx(creep_from_[4]) * Ry(creep_from_[5]);
         const Vec3 dir = base * ((-1.0) * insert_dir_);
         hold_ = creep_from_;
-        hold_[0] += ins_s_ * dir.y;
-        hold_[1] += ins_s_ * dir.x;
-        hold_[2] += ins_s_ * dir.z;
-        feed[0] = ins_v_ * dir.y;
-        feed[1] = ins_v_ * dir.x;
-        feed[2] = ins_v_ * dir.z;
+        // Task 294 (env P6_FF, scene test): the command moved by the mode's deflection under its acceleration.
+        const double ff = ff_scale_ * (ins_v_ - ff_v_) / kStep * std::pow(settings_.slide_period / (2 * 3.14159265358979), 2);
+        ff_v_ = ins_v_;
+        hold_[0] += (ins_s_ + ff) * dir.y, hold_[1] += (ins_s_ + ff) * dir.x, hold_[2] += (ins_s_ + ff) * dir.z;
+        feed[0] = ins_v_ * dir.y, feed[1] = ins_v_ * dir.x, feed[2] = ins_v_ * dir.z;
         const bool stalled = force >= 0.5 * kInsertSet && std::abs(axes.v[0]) < 0.003;
         unloaded_steps_ = stalled ? unloaded_steps_ + 1 : 0;
         const bool seated_cam = settings_.seat_gap > 0 && cam_gap < settings_.seat_gap + settings_.seat_band;
@@ -845,6 +844,7 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
           else if (zone >= 10) part = zone == 14 ? 9 : zone == 15 ? 10 : 8;
           else part = 2 + std::max(0, zone);
           p6_parts_[part] += p6_dt;
+          p6_state_ = {part, ins_s_, ins_v_, ins_end_};  // task 294
           if (p6_trace_ == nullptr && p6_trace_path_ != nullptr) {
             const std::string path = std::string(p6_trace_path_) + "_" + std::to_string(settings_.bay.modules);
             p6_trace_ = std::fopen(path.c_str(), "w");

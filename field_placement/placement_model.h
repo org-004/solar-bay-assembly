@@ -131,6 +131,7 @@ struct Draw {
   // axis offset in the plain end (its hole's position plus the pin's place in it).
   double neck_hole_d = 0.014315, neck_hole_x = 0, neck_hole_y = 0;
   double pin_x = 0, pin_y = 0;
+  int index = -1;  // task 294: SampleDraw's index (-1: not sampled)
 };
 
 struct ModelSettings {

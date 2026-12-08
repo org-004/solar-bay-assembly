@@ -15,6 +15,7 @@
 #include "field_placement/entry_path.h"
 #include "field_placement/joint_model.h"
 #include "field_placement/placement_math.h"
+#include "field_placement/seat_trace.h"
 #include "core/mj_handles.h"
 #include "core/portable_random.h"
 
@@ -234,6 +235,7 @@ Draw SampleDraw(std::uint32_t seed, int index) {
   std::mt19937 rng(seed * 1000003u + static_cast<std::uint32_t>(index) * 7919u + 17u);
   auto u = [&](double half) { return UniformReal(rng, -half, half); };
   Draw d;
+  d.index = index;
   // Task 146: the rover's stop at the hand-over pose, run 166's design error
   // driving and stopped (+-0.10 m, +-1.0 deg; run 104's portal +-0.15 m across).
   d.rover_x = u(0.10);
@@ -419,6 +421,7 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
   const ControlSettings cs = ControllerSettings(draw, settings);
   const double grip_height = cs.carriage_height;
   PlacementController controller(cs);
+  SeatTrace seat_trace(m, settings.model.bay.modules, draw.index);  // task 294: env P6_EST
   Latch latch(settings.latch_design, draw, settings.model.clearance, settings.model.lead_in);
   std::deque<std::pair<double, CameraFrame>> pending;
   // The controller steps every kControlStep; the physics in `substeps` steps
@@ -658,6 +661,7 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
       reading.along_accel = acc[0] * r[1] + acc[1] * r[4] + acc[2] * r[7] + 0.01 * normal(noise);
     }
     const auto ctrl = controller.Step(t, delivered, reading);
+    seat_trace.Step(t, controller, delivered, reading, d);  // task 294
     if (controller.failed()) break;
     for (int a = 0; a < kAxes; ++a) d->ctrl[a] = ctrl[a];
     if (controller.release_requested() && t_release < 0) {

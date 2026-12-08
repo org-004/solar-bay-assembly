@@ -162,6 +162,7 @@
 #define FIELD_PLACEMENT_PLACEMENT_CONTROL_H_
 
 #include <array>
+#include <cstdlib>
 #include <cstdio>
 #include <deque>
 #include <string>
@@ -399,6 +400,16 @@ class PlacementController {
   // Task 276: P6's seconds by what bounded the slide's command at each step
   // (kP6Parts, kP6PartNames); output only, the run is the same.
   const std::array<double, kP6Parts>& p6_parts() const { return p6_parts_; }
+  // Task 294: P6's slide in its own coordinate (m from P6's start along the
+  // end's axis): the command, its speed, the shoulder's place (P5's frames),
+  // the step's part; and the axes' reading in it (less the held correction).
+  struct P6State { int part = -1; double s = 0, v = 0, end = 0; };
+  const P6State& p6_state() const { return p6_state_; }
+  double SlideOf(const std::array<double, kAxes>& q) const {
+    const Vec3 dir = Rz(creep_from_[3]) * Rx(creep_from_[4]) * Ry(creep_from_[5]) * ((-1.0) * insert_dir_);
+    return (q[0] - creep_from_[0] - comp_[0]) * dir.y + (q[1] - creep_from_[1] - comp_[1]) * dir.x +
+           (q[2] - creep_from_[2] - comp_[2]) * dir.z;
+  }
   // R7 (task 146): each phase's moves at the actuators' full limits,
   // unshaped and unsettled (P2, P5, P7's turn: the trapezoid of the
   // slowest actuator; P6: the slide bang-bang at kDriveForce on the moving
@@ -519,6 +530,10 @@ class PlacementController {
   ModeSense sense_;  // task 185
   std::string failure_;
   std::array<double, kP6Parts> p6_parts_{};  // task 276
+  P6State p6_state_;  // task 294
+  const double ff_scale_ = std::getenv("P6_FF") != nullptr ? std::atof(std::getenv("P6_FF")) : 0.0;  // task 294
+  double ff_v_ = 0;
+  const bool no_cam_cap_ = std::getenv("P6_NO_CAM_CAP") != nullptr;  // task 294 (scene test)
   double p6_last_t_ = -1;
   std::FILE* p6_trace_ = nullptr;  // task 276: env P6_TRACE, a line a step in P6
   const char* p6_trace_path_ = nullptr;  // task 279: read once, at construction

@@ -113,6 +113,7 @@ cc_library(
         "entry_sway.cc",
         "joint_capture.cc",
         "placement_run.cc",
+        "seat_trace.cc",
     ],
     hdrs = [
         "entry_drive.h",
@@ -120,6 +121,7 @@ cc_library(
         "entry_sway.h",
         "joint_capture.h",
         "placement_run.h",
+        "seat_trace.h",
     ],
     deps = [
         ":joint_model",
