@@ -234,7 +234,7 @@ struct RunSettings {
   // Task 178 (placement_control.h; each chosen over draws at 150, 300 and
   // 500 kN/m, none of them reads the tyres' stiffness): the surge damper on
   // the drive (surge_gain s; 0 is 146-r5's drive), the seat by the camera
-  // (seat_gap: P6 ends with the rim 0.10-0.20 mm (task 279) short of the shoulder, P7
+  // (seat_gap: P6 ends with the rim 0.10-0.15 mm short of the shoulder, P7
   // and P8 hold that gap; 0 is 146-r5's stall at 300 N and kSeatHold on the
   // load cell), the load cell's back-off from P7 at seat_hold (0 N: each
   // 100 N of hold added about 100 N to the axial peak in P7.2 at 500 kN/m),
@@ -250,9 +250,10 @@ struct RunSettings {
   // 150 kN/m (the masts' and the drive's moves after the side-shifts' end ring
   // the rover's roll, which no shaper of theirs cancels).
   double surge_gain = 0.02, surge_hp = 0.5, surge_lp = 0.01;
-  // Task 279: seat_band 0.10 mm (0.05 to 276): P6 ends with the rim within
-  // 0.10-0.20 mm of the shoulder; on 0.05 mm the slide's ring reopened it.
-  double seat_gap = 0.0001, seat_band = 0.0001, gap_gain = 5.0, seat_gap_max = 0.00025;
+  // Task 279: seat_band 0.10 mm (--seat-band 0.1) cut the 8-module bay's
+  // stalls but took draw 37 of the 9-module bay on 150 kN/m to 1,511 N axial
+  // in P7.1 (limit 1,500): not landed.
+  double seat_gap = 0.0001, seat_band = 0.00005, gap_gain = 5.0, seat_gap_max = 0.00025;
   double seat_hold = 0.0;
   bool window_average = true;
   // Task 185 (ControlSettings::fit_window, quiet_share; both off): two
