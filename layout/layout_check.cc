@@ -2238,7 +2238,7 @@ std::vector<CheckRow> Checker::TimeRows(std::vector<BayStep>* steps,
       own_hole("swage", i, Fmt("swage %d/%d", m, i),
                Fmt("collar %d/%d", m, i));
     }
-    for (int i = 0; i < bay::kPinsPerModule; ++i) own_hole("rivet", i, Fmt("rivet %d/%d", m, i), Fmt("rivet %d/%d", m, i));
+    for (int i : RivetOrder(L_, m)) own_hole("rivet", i, Fmt("rivet %d/%d", m, i), Fmt("rivet %d/%d", m, i));
   }
   for (const Borrowed& b : borrowed) hole(b.kind, b.m, b.unit, b.i, b.what, b.part);
   const Phase modules = PhaseTime(module_pieces, module_units, arm_count);

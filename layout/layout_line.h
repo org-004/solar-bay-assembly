@@ -59,6 +59,12 @@
 //                             has ended its work; the module's setting arm
 //                             holds it at its work pose until its rivets'
 //                             work has ended, as rails_held does a rail.
+//   rivets_held (optional, run 319; with rivet_arms)
+//                             the holes (0-3) whose rivets the hold waits
+//                             for (tack); the others are set after the
+//                             module arm lets go (finish). A list of holes,
+//                             or a list of them a module place (module m at
+//                             place m % pitches_a_stop). Absent: all four.
 // With a line the bay has no locate, pin or swage and no pin magazines: a
 // module is fastened while it is set (PointCount 0), or with rivet_arms by
 // its "rivet" work.
@@ -68,6 +74,7 @@
 #ifndef LAYOUT_LAYOUT_LINE_H_
 #define LAYOUT_LAYOUT_LINE_H_
 
+#include <algorithm>
 #include <string>
 #include <vector>
 
@@ -97,6 +104,24 @@ inline bool ModulesHeld(const Layout& l) { return l.line && l.line->rivet_arms; 
 // rivet_arms): its retreat waits for HeldUntil (layout/layout_ways.h).
 inline bool HeldAtWork(const Layout& l, const std::string& kind) {
   return (RailsHeld(l) && kind == "rail_set") || (ModulesHeld(l) && kind == "module_set");
+}
+// Whether module `module`'s hole `hole` (0-3) is one its setting arm holds
+// it for (line.rivets_held; all four when absent).
+inline bool RivetHeld(const Layout& l, int module, int hole) {
+  if (!l.line || l.line->rivets_held.empty()) return true;
+  const auto& by_place = l.line->rivets_held;
+  const std::vector<int>& h = by_place[by_place.size() == 1 ? 0 : module % by_place.size()];
+  return std::find(h.begin(), h.end(), hole) != h.end();
+}
+// A module's holes in the order their rivets are set: the held ones first.
+inline std::vector<int> RivetOrder(const Layout& l, int module) {
+  std::vector<int> out;
+  for (const bool held : {true, false}) {
+    for (int i = 0; i < bay::kPinsPerModule; ++i) {
+      if (RivetHeld(l, module, i) == held) out.push_back(i);
+    }
+  }
+  return out;
 }
 inline bool AnyEarlyTake(const Layout& l) { return l.first_rail_early || TakesEarly(l); }
 // The mass of a rail with its strap: the line's "rail", else today's.

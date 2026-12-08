@@ -102,7 +102,7 @@ int HeldRailSetAfter(const Layout& layout, const std::vector<BayStep>& steps, co
 // A step that ends at its work holding its part (HeldAtWork,
 // layout/layout_line.h): the steps whose work must have ended before it lets
 // go, its rail's strap_bolt (rails_held) or its module's rivets (rivet_arms,
-// run 304); else none.
+// run 304; with line.rivets_held only those holes', run 319); else none.
 std::vector<int> HeldUntil(const Layout& layout, const std::vector<BayStep>& steps, const BayStep& step);
 
 // R1: whether `step` (one of a bay's `steps`) is the first rail_take of its

@@ -21,7 +21,7 @@ void ReadLine(const Json& top, Layout* l) {
          {"pitch_m", "pitches_a_stop", "index_settle_s", "rivets_a_module", "back_to_back", "note",
           "basis"},
          {"rail", "takes_early", "hold_down_s", "hold_down_lift_m", "rails_held", "held_after_swing",
-          "rivet_arms", "rivet_heads", "rivet_set_s", "heads_clear_s", "head_span_m", "heads_park_x_m",
+          "rivet_arms", "rivets_held", "rivet_heads", "rivet_set_s", "heads_clear_s", "head_span_m", "heads_park_x_m",
           "head_size", "heads_drop_m"});
   Line line;
   if (j.contains("rivet_arms")) line.rivet_arms = Bool(j.at("rivet_arms"), Sub(p, "rivet_arms"));
@@ -57,6 +57,25 @@ void ReadLine(const Json& top, Layout* l) {
   }
   if (j.contains("hold_down_lift_m")) {
     line.hold_down_lift_m = Number(j.at("hold_down_lift_m"), Sub(p, "hold_down_lift_m"));
+  }
+  if (j.contains("rivets_held")) {
+    const std::string hp = Sub(p, "rivets_held");
+    if (!line.rivet_arms) throw LayoutError(hp, "needs rivet_arms");
+    const Json& all = Array(j.at("rivets_held"), hp);
+    const bool by_place = !all.empty() && all[0].is_array();
+    for (size_t k = 0; k < (by_place ? all.size() : 1); ++k) {
+      const std::string kp = by_place ? At(hp, k) : hp;
+      const Json& holes = by_place ? Array(all[k], kp) : all;
+      std::vector<int> held;
+      for (size_t i = 0; i < holes.size(); ++i) {
+        const int h = Integer(holes[i], At(kp, i));
+        if (h < 0 || h >= bay::kPinsPerModule) throw LayoutError(At(kp, i), "is not a hole 0-3");
+        if (std::find(held.begin(), held.end(), h) != held.end()) throw LayoutError(At(kp, i), "is listed twice");
+        held.push_back(h);
+      }
+      if (held.empty()) throw LayoutError(kp, "holds for no rivet");
+      line.rivets_held.push_back(held);
+    }
   }
   if (j.contains("rails_held")) line.rails_held = Bool(j.at("rails_held"), Sub(p, "rails_held"));
   if (j.contains("held_after_swing")) {
@@ -97,6 +116,9 @@ void ReadLine(const Json& top, Layout* l) {
   line.basis = String(j.at("basis"), Sub(p, "basis"));
   if (!(line.pitch_m > 0.0)) throw LayoutError(Sub(p, "pitch_m"), "is not positive");
   if (line.pitches_a_stop < 1) throw LayoutError(Sub(p, "pitches_a_stop"), "is below 1");
+  if (line.rivets_held.size() > 1 && static_cast<int>(line.rivets_held.size()) != line.pitches_a_stop) {
+    throw LayoutError(Sub(p, "rivets_held"), "is not one list of holes, nor one a module place");
+  }
   if (line.rivets_a_module < 1) throw LayoutError(Sub(p, "rivets_a_module"), "is below 1");
   if (!line.rivet_arms && line.rivet_heads < 1) throw LayoutError(Sub(p, "rivet_heads"), "is below 1");
   for (const char* k : {"index_settle_s", "rivet_set_s", "heads_clear_s", "hold_down_s",
