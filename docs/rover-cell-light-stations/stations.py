@@ -167,30 +167,30 @@ K4 = {"kr20_r1810_2": [("a", 1.50, 0.45, "rivet_arm_0a"), ("b", 1.40, 0.45, "riv
 CANDIDATES = [
     dict(id="J", ref=True, name="line J as chosen (v51): two KR 210 on pedestals, eight KR 20 rivet arms",
          rivet="J8", module=None, time=dict(form="J")),
-    dict(id="C1", name="J's module and rail stations, four KR 20 rivet arms (319's line K form)",
+    dict(id="C1", base="J", name="J's module and rail stations, four KR 20 rivet arms (319's line K form)",
          rivet="kr20_r1810_2", module=None, time=dict(form="K4")),
-    dict(id="C2", name="C1 with four KR 10 rivet arms (319's smaller-arm screen)",
+    dict(id="C2", base="C1", name="C1 with four KR 10 rivet arms (319's smaller-arm screen)",
          rivet="kr10_r1100_2", module=None, time=dict(form="K4")),
-    dict(id="C3", name="C2 with both KR 210 off their pedestals, on the skid near the lane",
+    dict(id="C3", base="C2", name="C2 with both KR 210 off their pedestals, on the skid near the lane",
          rivet="kr10_r1100_2",
-         module=[("a", "kr210_r2700_2", 1.80, 0.41, "module_arm_a"), ("b", "kr210_r2700_2", 1.80, 0.41, "module_arm_b")],
+         module=[("a", "kr210_r2700_2", 1.85, 0.41, "module_arm_a"), ("b", "kr210_r2700_2", 1.80, 0.41, "module_arm_b")],
          gripper=[("a", 36.0, "module vacuum gripper (module_arm_a)", "ours"),
                   ("b", 36.0, "module vacuum gripper (module_arm_b)", "ours")],
          time=dict(form="K4")),
-    dict(id="C4", name="C2 with two Yaskawa GP88 module arms on pedestals",
+    dict(id="C4", base="C2", name="C2 with two Yaskawa GP88 module arms on pedestals",
          rivet="kr10_r1100_2",
          module=[("a", "gp88", 1.90, 1.20, "module_arm_a"), ("b", "gp88", 1.90, 1.20, "module_arm_b")],
          gripper=[("a", 36.0, "module vacuum gripper (module_arm_a)", "ours"),
                   ("b", 36.0, "module vacuum gripper (module_arm_b)", "ours")],
          time=dict(form="K4", f_load=1.25, f_free=1.0)),
-    dict(id="C5", name="C2 with one KR 210 (J's pedestal and place) setting both modules at once with a two-module gripper",
+    dict(id="C5", base="C2", name="C2 with one KR 210 (J's pedestal and place) setting both modules at once with a two-module gripper",
          rivet="kr10_r1100_2",
          module=[("a", "kr210_r2700_2", 2.30, 1.20, "module_arm_a")],
          gripper=[("a", 90.0, "two-module vacuum gripper with a spreading axis (module_arm_a)", "ours")],
          drop_dock_b=True, time=dict(form="K4", one_arm=True, f_load=1.30, f_free=1.0)),
-    dict(id="C6", name="C5 with its KR 210 off the pedestal, on the skid near the lane",
+    dict(id="C6", base="C5", name="C5 with its KR 210 off the pedestal, on the skid near the lane",
          rivet="kr10_r1100_2",
-         module=[("a", "kr210_r2700_2", 1.80, 0.41, "module_arm_a")],
+         module=[("a", "kr210_r2700_2", 1.85, 0.41, "module_arm_a")],
          gripper=[("a", 90.0, "two-module vacuum gripper with a spreading axis (module_arm_a)", "ours")],
          drop_dock_b=True, time=dict(form="K4", one_arm=True, f_load=1.30, f_free=1.0)),
 ]
@@ -566,23 +566,47 @@ def tables():
             "-" if c.get("ref") else "%.2f / %s" % (fl, "%.2f" % be if be else "> 4"), a, x, mo, fe, m["ours"]))
     out["candidates"] = "\n".join(L)
     # mount steel lines
-    L = ["| Id | Skid | Arm | Model | abs x m | base z m | Members | Steel kg |", "|---|---|---|---|---|---|---|---|"]
-    for cid, (c, m, d, be) in res.items():
-        for (p, sgn, nm, model, x, z, mem, kg) in m["notes"]:
-            L.append("| %s | %s | %s %s | %s | %.2f | %.2f | %s | %+.1f |" % (cid, p, sgn, nm, model, x, z, mem, kg))
-        L.append("| %s | | **skid steel a / b** | | | | | **%.1f / %.1f** |" % (cid, m["skid"]["a"], m["skid"]["b"]))
-    out["steel"] = "\n".join(L)
-    # changed rows per candidate (against J)
-    jrows = {(r["platform"], r["item"]): r for r in j_rows()}
-    L = ["| Id | Platform | Item | Qty | kg each | Basis | Change kg |", "|---|---|---|---|---|---|---|"]
+    L = ["| Id (from) | Skid | Arm | Model | abs x m | base z m | Members | Steel kg |", "|---|---|---|---|---|---|---|---|"]
     for cid, (c, m, d, be) in res.items():
         if c.get("ref"):
             continue
+        prev = set(res[c["base"]][1]["notes"]) if c["base"] != "J" else set()
+        for (p, sgn, nm, model, x, z, mem, kg) in sorted(prev - set(m["notes"])):
+            L.append("| %s (%s) | %s | %s's %s %s withdrawn | %s | %.2f | %.2f | %s | %+.1f |" % (
+                cid, c["base"], p, c["base"], sgn, nm, model, x, z, mem, -kg))
+        for (p, sgn, nm, model, x, z, mem, kg) in m["notes"]:
+            if (p, sgn, nm, model, x, z, mem, kg) in prev:
+                continue
+            L.append("| %s (%s) | %s | %s %s | %s | %.2f | %.2f | %s | %+.1f |" % (cid, c["base"], p, sgn, nm, model, x, z, mem, kg))
+        L.append("| %s | | **skid steel a / b** | | | | | **%.1f / %.1f** |" % (cid, m["skid"]["a"], m["skid"]["b"]))
+    out["steel"] = "\n".join(L)
+    # changed rows per candidate (against J)
+    L = ["| Id (from) | Platform | Item | Qty | kg each | Basis | Change kg |", "|---|---|---|---|---|---|---|"]
+    for cid, (c, m, d, be) in res.items():
+        if c.get("ref"):
+            continue
+        jrows = {(r["platform"], r["item"]): r for r in res[c["base"]][1]["rows"]}
         crow = {(r["platform"], r["item"]): r for r in m["rows"]}
-        for k in sorted(set(jrows) - set(crow)):
-            r = jrows[k]
+        cid = "%s (%s)" % (cid, c["base"])
+        gone = [jrows[k] for k in sorted(set(jrows) - set(crow))]
+        new = [crow[k] for k in sorted(set(crow) - set(jrows))]
+        # an item renamed but unchanged (same platform, category, count and mass) is not listed
+        sig = lambda r: (r["platform"], r["category"], r["qty"], r["kg"], r["basis"])
+        pairs = {}
+        for r in gone:
+            pairs.setdefault(sig(r), [[], []])[0].append(r)
+        for r in new:
+            pairs.setdefault(sig(r), [[], []])[1].append(r)
+        gone, keep = [], []
+        for g, n_ in pairs.values():
+            k = min(len(g), len(n_))
+            gone += g[k:]
+            keep += n_[k:]
+        gone.sort(key=lambda r: (r["platform"], r["item"]))
+        new_keys = sorted((r["platform"], r["item"]) for r in keep)
+        for r in gone:
             L.append("| %s | %s | − %s | %g | %.1f | %s | %+.1f |" % (cid, r["platform"], r["item"], r["qty"], r["kg"], r["basis"], -r["qty"] * r["kg"]))
-        for k in sorted(set(crow) - set(jrows)):
+        for k in new_keys:
             r = crow[k]
             L.append("| %s | %s | + %s | %g | %.1f | %s | %+.1f |" % (cid, r["platform"], r["item"], r["qty"], r["kg"], r["basis"], r["qty"] * r["kg"]))
     out["rows"] = "\n".join(L)
