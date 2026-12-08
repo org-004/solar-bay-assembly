@@ -13,6 +13,15 @@
 # budget (no limit, CI) the file is removed and nothing is added. A
 # --local_resources=memory on the command line wins. Run Bazel without Bazelisk
 # and the file is not refreshed.
+#
+# One heavy process at a time (task 286, core/heavy_lock.h): in a container with
+# a memory limit, build, test, coverage and run take the heavy-process lock
+# shared for the whole command (flock -s -o: the Bazel server does not inherit
+# it), so they wait, with one line on stderr naming the holder, while a
+# plan_layout, check_layout or run_physics started by hand holds it, and those
+# wait for them. query, info, version, shutdown and the rest do not wait. The
+# processes Bazel then starts see SBA_HEAVY_HELD=1 and do not wait for their
+# parent. SBA_HEAVY_PARALLEL=1 skips all of it (two at once known to fit).
 real=${BAZEL_REAL:-}
 if [ -z "$real" ]; then
   echo "tools/bazel: run it through Bazelisk (BAZEL_REAL is not set)" >&2
@@ -29,4 +38,40 @@ else
   [ "$(cat "$rc" 2>/dev/null)" = "$want" ] ||
     { echo "$want" >"$rc.$$" && mv -f "$rc.$$" "$rc"; }
 fi
-exec "$real" "$@"
+
+# The command: the first word that is not an option.
+command=""
+for a in "$@"; do
+  case "$a" in -*) ;; *) command=$a; break ;; esac
+done
+case "$command" in
+  build | test | coverage | run | mobile-install) ;;
+  *) exec "$real" "$@" ;;
+esac
+lock=${SBA_HEAVY_LOCK_FILE:-/tmp/sba-heavy.lock}
+if [ -z "$budget" ] || [ -n "$SBA_HEAVY_PARALLEL" ] || [ -n "$SBA_HEAVY_HELD" ] ||
+  ! command -v flock >/dev/null 2>&1; then
+  exec "$real" "$@"
+fi
+[ -e "$lock" ] || { touch "$lock" && chmod 0666 "$lock"; } 2>/dev/null
+flock -s -n -E 75 "$lock" true 2>/dev/null
+case $? in
+  0) ;;
+  75)
+    who=""
+    # /proc/locks names a lock by major:minor:inode of its file.
+    dev=$((0x$(stat -c %D "$lock" 2>/dev/null || echo 0)))
+    id=$(printf '%02x:%02x:%s' $(((dev >> 8) & 4095)) $(((dev & 255) | ((dev >> 12) & 1048320))) \
+      "$(stat -c %i "$lock" 2>/dev/null)")
+    # An overlay file system names the lower file's device: then the inode alone.
+    for pat in "$id" ":${id##*:}"; do
+      for pid in $(awk -v pat="$pat" '$2 == "FLOCK" && $4 == "WRITE" && $6 ~ pat "$" { print $5 }' /proc/locks 2>/dev/null); do
+        [ -d "/proc/$pid" ] && [ "$pid" != "$$" ] && who="$who${who:+; }$pid ($(tr '\0' ' ' </proc/$pid/cmdline 2>/dev/null | cut -c1-120))"
+      done
+      [ -n "$who" ] && break
+    done
+    echo "tools/bazel: waiting for ${who:-another heavy process} to finish: one heavy process at a time in this container (SBA_HEAVY_PARALLEL=1 to run beside it where both fit)" >&2
+    ;;
+  *) exec "$real" "$@" ;;  # no lock file to be had: run
+esac
+SBA_HEAVY_HELD=1 exec flock -s -o "$lock" "$real" "$@"

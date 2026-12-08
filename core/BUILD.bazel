@@ -77,3 +77,26 @@ cc_library(
     ],
     hdrs = ["portable_random.h"],
 )
+
+# One heavy process at a time in a container (task 286): plan_layout,
+# check_layout and run_physics wait here for each other and for tools/bazel's
+# builds. Include as "core/heavy_lock.h".
+cc_library(
+    name = "heavy_lock",
+    visibility = [
+        "//layout:__pkg__",
+        "//physics:__pkg__",
+    ],
+    srcs = ["heavy_lock.cc"],
+    hdrs = ["heavy_lock.h"],
+)
+
+cc_test(
+    name = "heavy_lock_test",
+    size = "small",
+    srcs = ["heavy_lock_test.cc"],
+    deps = [
+        ":heavy_lock",
+        "@googletest//:gtest_main",
+    ],
+)

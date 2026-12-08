@@ -63,6 +63,7 @@
 #include <string>
 #include <vector>
 
+#include "core/heavy_lock.h"
 #include "layout/layout.h"
 #include "layout/layout_bays.h"
 #include "layout/layout_check.h"
@@ -382,6 +383,7 @@ int PrintMargins(const Layout& layout, const ModelPaths& paths,
 }  // namespace
 
 int main(int argc, char** argv) {
+  cell::WaitForHeavyLock("plan_layout");
   // Each line as it is printed, also into a file or a pipe, so that a long
   // probe shows its progress.
   std::setvbuf(stdout, nullptr, _IOLBF, 0);

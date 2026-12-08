@@ -41,3 +41,15 @@ exports_files([
     "evolution/bay_types.py",
     "evolution/pages.py",
 ])
+
+# The heavy-process lock of tools/bazel, with a fake Bazel and a fake holder
+# (task 286; core:heavy_lock_test is the C++ half).
+py3_test(
+    name = "heavy_lock_test",
+    size = "small",
+    data = [
+        "bazel",
+        "memory_budget.sh",
+    ],
+    main = "heavy_lock_test.py",
+)

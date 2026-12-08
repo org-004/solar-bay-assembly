@@ -39,6 +39,7 @@
 #include <string>
 #include <vector>
 
+#include "core/heavy_lock.h"
 #include "layout/layout.h"
 #include "layout/layout_model.h"
 #include "layout/layout_player.h"
@@ -80,6 +81,7 @@ int WriteRecord(const std::string& name, const std::string& record) {
 }  // namespace
 
 int main(int argc, char** argv) {
+  cell::WaitForHeavyLock("run_physics");
   using namespace cell::layout;
   const std::vector<std::string> args(argv + 1, argv + argc);
   std::string name;
