@@ -31,15 +31,17 @@ inline double EngageOffsetMax(double clearance, double overlap, double neck_sigm
   return std::atan(std::max(0.0, clearance - budget) / overlap);
 }
 
-// The offset (rad, up) for a move from `hold` to `aligned` (the axes: Z at
-// [2], pitch at [4]) given the seat in the far point's frame (saddle_x,
-// saddle_z), the far point and the end along the bay (far_y, end_y).
+// The offset (rad, up) for a move from `hold` to `aligned` (the axes: X at
+// [1], Z at [2], yaw at [3], pitch at [4]) given the seat in the far point's
+// frame (saddle_x, saddle_z), the far point and the end along the bay (far_y,
+// end_y): the move takes the far point across by far_x and up by far_z.
 inline double EngagePitchOffset(const std::array<double, 6>& hold, const std::array<double, 6>& aligned,
                                 double far_y, double end_y, double saddle_x, double saddle_z, double max_offset) {
   if (max_offset <= 0) return 0;
-  auto far = [&](const std::array<double, 6>& q) { return q[2] + far_y * std::sin(q[4]); };
-  const double h = far(aligned) - far(hold) - saddle_z;
-  return std::clamp((std::abs(saddle_x) + kEngageMargin - h) / (far_y - end_y), 0.0, max_offset);
+  auto far_x = [&](const std::array<double, 6>& q) { return q[1] - far_y * std::sin(q[3]) * std::cos(q[4]); };
+  auto far_z = [&](const std::array<double, 6>& q) { return q[2] + far_y * std::sin(q[4]); };
+  const double x = saddle_x - (far_x(aligned) - far_x(hold)), h = far_z(aligned) - far_z(hold) - saddle_z;
+  return std::clamp((std::abs(x) + kEngageMargin - h) / (far_y - end_y), 0.0, max_offset);
 }
 
 }  // namespace cell::field_placement
