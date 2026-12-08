@@ -1,7 +1,7 @@
 {
   "name": "rover_cell_line_l",
-  "title": "Line L (task 331): one KR 210 on skid a sets both modules of a stop at once with a two-module gripper; line K's four KR 20 rivet arms",
-  "summary": "Run 326's C6: line K (task 319) with its two module arms on pedestals replaced by one KUKA KR 210 R2700-2 bolted to skid a on an adapter plate between the module places, with a two-module gripper (two vacuum frames on a spreading axis, 90 kg, ours) that takes a stop's two modules from two pallets beside platform a and sets them together as one rigid load (layout/layout_pair.h); K's rivet station as it is (four KR 20 rivet arms, tack then finish). index_settle_s 1.15 (run 309). Made by docs/rover-cell-line-l/make_line_l.py.",
+  "title": "Line L (task 331): one KR 210 on line K's pedestal sets both modules of a stop at once with a two-module gripper; line K's four KR 20 rivet arms",
+  "summary": "Run 326's C5 (C6 with the arm on a pedestal: on the skid its links pass into the module it sets): line K (task 319) with its two module arms on pedestals replaced by one KUKA KR 210 R2700-2 on K's 1.2 m pedestal between the module places, with a two-module gripper (two vacuum frames on a spreading axis, 90 kg, ours) that takes a stop's two modules from two pallets beside platform a and sets them together as one rigid load (layout/layout_pair.h); K's rivet station as it is (four KR 20 rivet arms, tack then finish). index_settle_s 1.15 (run 309). Made by docs/rover-cell-line-l/make_line_l.py.",
   "small_arms_stand": "below",
   "base": "rover_lane",
   "rover_lane": {
@@ -901,7 +901,7 @@
     {
       "name": "module_arm",
       "model": "kr210_r2700_2",
-      "does": "A fixed KUKA KR 210 R2700-2 bolted to skid a on an adapter plate (no pedestal), between the two module places: takes a stop's two modules with its two-module gripper, frame 1's from pallet 0 and frame 2's from pallet 1 beside platform a, turning through -Y, sets both on their rails at once and holds them while the four rivet arms below set the four tack rivets.",
+      "does": "A fixed KUKA KR 210 R2700-2 on line K's 1.2 m pedestal on skid a, between the two module places: takes a stop's two modules with its two-module gripper, frame 1's from pallet 0 and frame 2's from pallet 1 beside platform a, turning through -Y, sets both on their rails at once and holds them while the four rivet arms below set the four tack rivets.",
       "base_pos": [
         -2.3,
         -1.432,

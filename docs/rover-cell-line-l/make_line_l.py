@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Writes line L (task 331, run 326's C6) or line M (326's C3) as a layout:
+"""Writes line L (task 331: run 326's C5, its C6 with the arm on a pedestal) or line M (326's C3)
+as a layout:
 rover_cell/layouts/<name>.json, a bay of 9. Its twin of 8 is made by
 docs/rover-cell-line/make_m8.py's rule (rover_cell/bay_count/make_m8.py).
 
 L is line K (docs/rover-cell-line-k/make_line_k.py, task 319, v52) with its two module
-arms on pedestals replaced by ONE KUKA KR 210 R2700-2 bolted to skid a on an adapter plate
-(no pedestal), between the two module places, with a two-module gripper (tool "pair",
+arms on pedestals replaced by ONE KUKA KR 210 R2700-2 on K's 1.2 m pedestal (PEDESTAL; False
+gives C6: bolted to skid a on an adapter plate, which fails C16, README), between the two
+module places, with a two-module gripper (tool "pair",
 layout/layout_pair.h): two vacuum frames 1.144 m apart (the bay's pitch) on a spreading axis
 across the tool. It takes a stop's two modules one after the other, frame 1's from pallet 0
 and frame 2's from pallet 1 (both beside platform a), and sets them together as one rigid load
@@ -92,8 +94,10 @@ def c6(L, n):
     arm = copy.deepcopy(src)
     arm.update({
         "name": "module_arm",
-        "does": ("A fixed KUKA KR 210 R2700-2 bolted to skid a on an adapter plate (no pedestal), "
-                 "between the two module places: takes a stop's two modules with its two-module "
+        "does": ("A fixed KUKA KR 210 R2700-2 " + ("on line K's 1.2 m pedestal on skid a"
+                                                    if PEDESTAL else
+                                                    "bolted to skid a on an adapter plate (no pedestal)") +
+                 ", between the two module places: takes a stop's two modules with its two-module "
                  "gripper, frame 1's from pallet 0 and frame 2's from pallet 1 beside platform a, "
                  "turning through -Y, sets both on their rails at once and holds them while the "
                  "four rivet arms below set the four tack rivets."),
@@ -220,11 +224,16 @@ def make(n, name, src, kind="c6"):
     L["line"]["index_settle_s"] = INDEX_SETTLE_S
     if kind == "c6":
         c6(L, n)
-        L["title"] = ("Line L (task 331): one KR 210 on skid a sets both modules of a stop at once "
-                      "with a two-module gripper; line K's four KR 20 rivet arms")
+        where = ("on line K's pedestal" if PEDESTAL else "bolted to skid a")
+        L["title"] = ("Line L (task 331): one KR 210 %s sets both modules of a stop at once "
+                      "with a two-module gripper; line K's four KR 20 rivet arms" % where)
         L["summary"] = (
-            "Run 326's C6: line K (task 319) with its two module arms on pedestals replaced by one "
-            "KUKA KR 210 R2700-2 bolted to skid a on an adapter plate between the module places, "
+            ("Run 326's C5 (C6 with the arm on a pedestal: on the skid its links pass into the "
+             "module it sets): " if PEDESTAL else "Run 326's C6: ") +
+            "line K (task 319) with its two module arms on pedestals replaced by one "
+            "KUKA KR 210 R2700-2 " + ("on K's 1.2 m pedestal" if PEDESTAL else
+                                      "bolted to skid a on an adapter plate") +
+            " between the module places, "
             "with a two-module gripper (two vacuum frames on a spreading axis, 90 kg, ours) that "
             "takes a stop's two modules from two pallets beside platform a and sets them together "
             "as one rigid load (layout/layout_pair.h); K's rivet station as it is (four KR 20 "

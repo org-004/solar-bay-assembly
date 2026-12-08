@@ -115,6 +115,11 @@ void LineBeside(const Layout& layout, const std::vector<BayStep>& steps, const A
 
 // ------------------------------------------------------------- the rules
 
+bool TakesAhead(const Layout& layout, const BayStep& step) {
+  return TakesEarly(layout) && step.kind == "module_take" && PairToolOf(layout, step.arm) != nullptr &&
+         StageIndexOf(layout, step) > 0;
+}
+
 bool FirstRailEarly(const Layout& layout, const std::vector<BayStep>& steps,
                     const BayStep& step) {
   const int stage = StageIndexOf(layout, step);
@@ -256,7 +261,7 @@ Nearest AgainstWays(const LayoutScene& scene, mjData* d, const std::vector<Movin
   const Layout& L = scene.layout();
   for (const WayWindow& w : ways) {
     if (t < w.t0 || t >= w.t1) continue;
-    const double u = (t - w.t0) / (w.t1 - w.t0);
+    const double u = w.still ? 0.0 : (t - w.t0) / (w.t1 - w.t0);
     return AgainstTheBay(scene, d, moving,
                          w.from < 0 ? ComingIn(L, u) : InTransfer(L, w.from, u, w.built), far);
   }
@@ -265,9 +270,14 @@ Nearest AgainstWays(const LayoutScene& scene, mjData* d, const std::vector<Movin
 
 double WaysHorizon(const std::vector<WayWindow>& ways, double end) {
   for (const WayWindow& w : ways) {
-    if (end >= w.t0 && end < w.t1) return w.t1;
+    if (!w.still && end >= w.t0 && end < w.t1) return w.t1;
   }
   return end;
+}
+
+WayWindow AheadWay(const Layout& layout, int stage, double from, double moved, const Built& built) {
+  const double to = moved >= 0.0 && layout.staging ? moved - layout.staging->transfer_s : 1e9;
+  return WayWindow{from, to, stage - 1, built, true};
 }
 
 ClearWays::ClearWays(const Layout& layout, const LayoutScene& scene, const PlanFigures& f,
@@ -395,10 +405,32 @@ std::vector<std::string> WaysFaults(const LayoutScene& scene,
     std::string at;
   } held, back;
   const double dt = plan.figures.sample_s;
+  // TakesAhead: each stage before a transfer, for the pair's takes of the stage after.
+  std::vector<BayEvent> events = plan.events;
   for (const BayEvent& e : plan.events) {
+    if (e.kind != "transfer" || e.bay < 0 || e.bay >= run.Bays()) continue;
+    const Layout& L = *run.layouts[e.bay];
+    if (!TakesEarly(L) || std::none_of(L.arms.begin(), L.arms.end(), [&](const ArmUse& a) {
+          return PairToolOf(L, a.name) != nullptr;
+        })) {
+      continue;
+    }
+    BayEvent x = e;
+    x.kind = "stage before its transfer";
+    x.t1 = e.t0;
+    for (const BayEvent& q : plan.events) {
+      if (q.bay == e.bay && ((q.kind == "transfer" && q.to_stage == e.from_stage) ||
+                             (q.kind == "clamp" && e.from_stage == 1))) {
+        x.t0 = q.t1;
+      }
+    }
+    events.push_back(x);
+  }
+  for (const BayEvent& e : events) {
     if (e.bay < 0 || e.bay >= run.Bays()) continue;
     const Layout& L = *run.layouts[e.bay];
-    const bool open = (e.kind == "transfer" && (AnyEarlyTake(L) || L.ways_when_clear)) ||
+    const bool ahead = e.kind == "stage before its transfer";
+    const bool open = ahead || (e.kind == "transfer" && (AnyEarlyTake(L) || L.ways_when_clear)) ||
                       (e.kind == "bay_out" && L.ways_when_clear) ||
                       (e.bay == 0 && AnyEarlyTake(L) && (e.kind == "tube_in" || e.kind == "clamp"));
     if (!open) continue;
@@ -436,6 +468,11 @@ std::vector<std::string> WaysFaults(const LayoutScene& scene,
         bool at_wait = a.kind == "wait" && std::abs(a.config[6] - sa.wait_track) <= 1e-6;
         for (int j = 0; j < 6; ++j) at_wait = at_wait && std::abs(a.config[j] - sa.wait[j]) <= 1e-6;
         if (at_wait) continue;
+        if (ahead) {  // Only a take of the stage after, ahead of its transfer.
+          int sb = 0;
+          const BayStep* q = StepOf(run, a.step, &sb);
+          if (q == nullptr || sb != e.bay || !TakesAhead(L, *q) || StageIndexOf(L, *q) != e.to_stage - 1) continue;
+        }
         const std::vector<MovingGeom> set = sc.Moving(i, a.tool, a.held);
         std::vector<std::pair<Nearest, std::string>> found;
         if (w.tube) found.push_back({AgainstTheBay(sc, d, set, where, 5.0), "the bay"});

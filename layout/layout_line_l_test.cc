@@ -23,7 +23,7 @@
 #include "layout/layout_check.h"
 #include "layout/layout_line.h"
 #include "layout/layout_pair.h"
-#include "layout/layout_ways.h"
+#include "layout/layout_ways.h"  // TakesAhead, AheadWay.
 
 namespace cell::layout {
 namespace {
@@ -91,6 +91,22 @@ TEST(LineL, PairPartnersFramesAndTakes) {
   EXPECT_EQ(PairSetPoint(*k, "module_set", 1), 1);
   EXPECT_EQ(PairTakes(*k, ModuleOrder(*k), 2), (std::vector<int>{2}));
   EXPECT_EQ(HeldAtWorkStep(*k, "module_set", 1), HeldAtWork(*k, "module_set"));
+  // Takes ahead: a pair arm's takes of a stage after the first; no other arm's.
+  BayStep take;
+  take.kind = "module_take";
+  take.arm = "module_arm";
+  take.index = 2;  // Module 1, stop 3.
+  take.number = 1;
+  EXPECT_TRUE(TakesAhead(*l, take));
+  take.arm = "module_arm_a";
+  EXPECT_FALSE(TakesAhead(*k, take));
+  // The still window: open for good while the transfer is unknown.
+  const WayWindow w = AheadWay(*l, 2, 30.0, -1.0, Built{});
+  EXPECT_TRUE(w.still);
+  EXPECT_EQ(w.from, 1);
+  EXPECT_GT(w.t1, 1e8);
+  EXPECT_NEAR(AheadWay(*l, 2, 30.0, 50.0, Built{}).t1, 50.0 - l->staging->transfer_s, 1e-12);
+  EXPECT_EQ(WaysHorizon({w}, 40.0), 40.0);  // A still window keeps no block standing.
 }
 
 TEST(LineL, PairAndFrameReadAndRefused) {
@@ -197,6 +213,34 @@ TEST(LineL, PlanSetsEachStopsModulesAsOneLoad) {
     }
     // Four pairs a bay at 9, three at 8 (its last stop sets module 7 alone).
     EXPECT_EQ(pairs, std::string(name).find("_m8") != std::string::npos ? 9 : 12) << name;
+    // Takes ahead: before each transfer to a stop of modules, the arm has
+    // started the takes of that stop's modules, set only after the transfer.
+    int ahead = 0, transfers = 0;
+    for (const auto& e : p.at("events")) {
+      if (e.at("kind") != "transfer") continue;
+      ++transfers;
+      for (const auto& a : p.at("arms")) {
+        if (a.at("name") != "module_arm") continue;
+        const auto& segs = a.at("segments");
+        for (size_t k = 0; k < segs.size(); ++k) {
+          const int n = segs[k].at("step").get<int>();
+          if (segs[k].at("kind") != "move" || what[n].rfind("take module ", 0) != 0 ||
+              segs[k].at("t0").get<double>() >= e.at("t0").get<double>()) {
+            continue;
+          }
+          size_t j = k;
+          while (j < segs.size() && !(segs[j].at("kind") == "work" &&
+                                      what[segs[j].at("step").get<int>()].rfind("set module ", 0) == 0)) {
+            ++j;
+          }
+          if (j < segs.size() && segs[j].at("t0").get<double>() >= e.at("t1").get<double>()) {
+            ++ahead;
+            break;
+          }
+        }
+      }
+    }
+    EXPECT_GE(ahead, 3) << name << ": " << transfers << " transfers";  // At least one a bay.
   }
 }
 

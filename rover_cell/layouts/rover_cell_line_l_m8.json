@@ -902,7 +902,7 @@
     {
       "name": "module_arm",
       "model": "kr210_r2700_2",
-      "does": "A fixed KUKA KR 210 R2700-2 bolted to skid a on an adapter plate (no pedestal), between the two module places: takes a stop's two modules with its two-module gripper, frame 1's from pallet 0 and frame 2's from pallet 1 beside platform a, turning through -Y, sets both on their rails at once and holds them while the four rivet arms below set the four tack rivets.",
+      "does": "A fixed KUKA KR 210 R2700-2 on line K's 1.2 m pedestal on skid a, between the two module places: takes a stop's two modules with its two-module gripper, frame 1's from pallet 0 and frame 2's from pallet 1 beside platform a, turning through -Y, sets both on their rails at once and holds them while the four rivet arms below set the four tack rivets.",
       "base_pos": [
         -2.3,
         -1.432,
