@@ -1,0 +1,11 @@
+# The landing page's videos and their record (films.json; tools/video/landing_films.sh), as data
+# for the page's test.
+filegroup(
+    name = "films",
+    srcs = glob(
+        ["*"],
+        allow_empty = True,
+        exclude = ["BUILD.bazel"],
+    ),
+    visibility = ["//tools/landing:__pkg__"],
+)

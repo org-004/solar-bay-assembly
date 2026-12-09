@@ -17,6 +17,8 @@ What it reads at TREE:
                                 a module, mass in transit, process seconds) and recording; the
                                 chart of seconds a module by version
   field_placement/recording.json  the rover's placement recording and its seconds
+  docs/landing/films.json       the videos shown in place of those recordings' GIFs while each
+                                is still a recording of the same version, plan or commit
   */landing.json                further pictures a later task adds (tools/landing/README.md)
 """
 
@@ -46,6 +48,7 @@ PLACEMENT_RECORD = "field_placement/recording.json"
 SITE_FILM = "docs/site/site.gif"
 RAIL_DESIGN = "docs/rover-cell-rail-790/rail.py"
 JOINT_FILM = "docs/rover-cell-line-k/module.gif"
+FILMS = "docs/landing/films.json"   # the page's videos and what each shows (tools/video/landing_films.sh)
 RIVET = "ABP-4U8-M6"     # the rivet whose grip range the joint's stack is held to (the rail design)
 
 # The gates of a chosen version shown on the page: scorecard name -> (words, unit shown, scale, places)
@@ -364,16 +367,30 @@ def not_shown(F, r, cm, card9):
     return "\n".join("<li><strong>%s</strong> %s</li>" % i for i in items)
 
 
-def moving(src, alt):
-    """A recording on the page."""
+def moving(src, alt, poster=None):
+    """A recording on the page: a video that plays by itself, silent and looping, or a picture."""
+    if src.endswith(".mp4"):
+        return '<video src="%s"%s autoplay muted loop playsinline preload="metadata" aria-label="%s"></video>' % (
+            esc(src), ' poster="%s"' % esc(poster) if poster else "", esc(alt))
     return '<img src="%s" alt="%s" loading="lazy">' % (esc(src), esc(alt))
 
 
-def step(title, words, tag, src=None, alt="", crop=""):
+def films(tree):
+    """docs/landing/films.json: the page's videos, each with what it was recorded of."""
+    path = os.path.join(tree, FILMS)
+    if not os.path.isfile(path):
+        return {}
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)["films"]
+
+
+def step(title, words, tag, src=None, alt="", crop="", poster=None):
     """One step of "How it works": its recording on a plate, its words beside it."""
     plate = ""
     if src:
-        plate = '<figure class="plate%s">%s</figure>' % ((" " + crop) if crop else "", moving(src, alt))
+        crop = "" if src.endswith(".mp4") else crop
+        plate = '<figure class="plate%s">%s</figure>' % ((" " + crop) if crop else "",
+                                                         moving(src, alt, poster))
     return ('<li class="step">%s<div class="words"><h3>%s</h3><p>%s</p>%s</div></li>'
             % (plate, title, words, tag))
 
@@ -456,6 +473,19 @@ def build(tree, out, commit_given=None):
         media.append(name)
         return name
 
+    film = films(tree)
+
+    def shown(key, fallback, holds):
+        """The film `key` and its poster when it is a recording of what the page says beside it
+        (holds: the fields of its record that must match), else the picture the tree records."""
+        f = film.get(key)
+        if f and all(f.get(k) == want for k, want in holds.items()):
+            return copy(f["video"]), copy(f["poster"])
+        return copy(fallback), None
+
+    cell_film = shown("cell", v["recording"], {"version": v["id"], "plan_sha256": v["plan"]["sha256"]})
+    place_film = shown("placement", place["recording"], {"recorded_at": place["recorded_at"]})
+    joint_film = shown("module", JOINT_FILM, {})
     how = []
     cyc9 = cm["cycle_s"]["value"]
     how.append(step(
@@ -467,8 +497,8 @@ def build(tree, out, commit_given=None):
             F.put("version", v["id"], v["id"], "site model: the cell's version"),
             F.put("cycle_s", round(cyc9, 2), grouped(cyc9, 2) + " s", "chosen version's scorecard"),
             F.put("arms", int(cm["arms"]["value"]), "%d" % cm["arms"]["value"], "chosen version's scorecard")),
-        F.tag("Simulation, planned motion"), copy(v["recording"]),
-        "The cell assembling a bay of nine modules, the committed plan played back", "untitled"))
+        F.tag("Simulation, planned motion"), cell_film[0],
+        "The cell assembling a bay of nine modules, the committed plan played back", "untitled", cell_film[1]))
     how.append(step(
         "A rover sets it on its piles",
         "The rover carries the bay beneath its modules along the aisle between rows, parks under its "
@@ -479,8 +509,8 @@ def build(tree, out, commit_given=None):
                   "field_placement/recording.json"),
             F.put("placement_with_entry_s", place["seconds_with_entry"],
                   grouped(place["seconds_with_entry"], 3) + " s", "field_placement/recording.json")),
-        F.tag("Simulation, physics"), copy(place["recording"]),
-        "The rover setting a finished bay on its piles, in a physics simulation"))
+        F.tag("Simulation, physics"), place_film[0],
+        "The rover setting a finished bay on its piles, in a physics simulation", "", place_film[1]))
     for d in extras(tree):
         how.append(step(esc(d["title"]), '<span class="quoted" data-src="%s">%s</span>' % (
             esc(d["file"]), esc(d["caption"])), F.tag(d.get("kind", "Simulation")), copy(d["picture"]), d["title"]))
@@ -516,8 +546,8 @@ def build(tree, out, commit_given=None):
         "joint": drawing.joint(rail),
         "joint_words": joint_words(F, rail),
         "joint_tag": F.tag("Design, calculated"),
-        "joint_film": moving(copy(JOINT_FILM), "A module set on its two rails and riveted from below, the "
-                             "committed plan played back"),
+        "joint_film": moving(joint_film[0], "Modules set on their rails and riveted from below, the "
+                             "committed plan played back", joint_film[1]),
         "joint_film_tag": F.tag("Simulation, planned motion"),
         "gates": gates(F, card9),
         "gates_tag": F.tag("Simulation, checked"),
