@@ -1,0 +1,113 @@
+<!-- table:limits -->
+| limit / carrier | figure | basis | source |
+|---|---|---|---|
+| legal width | 2.591 m (102 in) | pub | FHWA |
+| legal height (most states) | 4.115 m (13 ft 6 in; some 14 ft) | pub | FHWA |
+| gross | 36,287 kg (80,000 lb); axles 20,000 / 34,000 lb | pub | FHWA |
+| tractor tare | 8,000 kg | ours | library |
+| flatbed 48 ft | 14.63 x 2.591 m; deck 1.524 m, 2.591 m to 13 ft 6 in; payload 21,772 kg | pub | CHR |
+| flatbed 53 ft | 16.15 x 2.591 m; deck 1.524 m, 2.591 m to 13 ft 6 in; payload 20,865 kg | pub | CHR, OTRF |
+| step deck 53 ft (lower deck) | 12.19 x 2.591 m; deck 1.067 m, 3.048 m to 13 ft 6 in; payload 19,504 kg | pub | OTR, STEP |
+| tilt deck Landoll 440B-53 (lower deck) | 13.16 x 2.591 m; deck 0.940 m, 3.175 m to 13 ft 6 in; payload 19,392 kg | pub/der | LAND |
+| 40 ft high-cube container | 12.03 x 2.340 m; inside 2.597 m (door); payload 21,437 kg | pub/der | HL, ZIM |
+<!-- /table:limits -->
+
+<!-- table:per_load -->
+| id | form | carrier | places | rovers a load | binds | trucks for 10 | load min (ours) | without a crane | rover needs |
+|---|---|---|---|---|---|---|---|---|---|
+| F1 | single file, lifted on from the side | flatbed 48 ft | 2 | 2 | length/width | 5 | 24 (12/rover) | rough-terrain forklift >= 6,000 lb or telehandler, forks across the body | fork pockets across, 4 tie points |
+| F2 | single file, lifted on from the side | flatbed 53 ft | 3 | 3 | length/width | 4 | 36 (12/rover) | as F1 | fork pockets across, 4 tie points |
+| F3 | single file, drives itself up a 36 ft yard ramp | flatbed 53 ft | 3 | 3 | length/width | 4 | 33 (11/rover) | mobile yard ramp (pub 30-36 ft, 84 in wide), the rover's own drive | 4 tie points; breakover >= 9.5 deg |
+| F4 | single file, drives itself onto a tilt deck | tilt deck Landoll 440B-53 (lower deck) | 2 | 2 | length/width | 5 | 22 (11/rover) | none: deck tilts to 6.5 deg, the rover drives on | 4 tie points |
+| F5 | stacked in a frame, lifted in from the side | flatbed 53 ft | 6 | 6 | height | 2 | 90 (15/rover) | telehandler (JLG 1055 class) to ~2.6 m; frame set first | fork pockets, 4 tie points, masts down |
+| F6 | stacked in a frame, lifted in from the side | step deck 53 ft (lower deck) | 6 | 6 | height | 2 | 96 (16/rover) | telehandler to ~3.1 m | fork pockets, 4 tie points, masts down |
+| F7 | container, drives itself in over a yard ramp | 40 ft high-cube container | 2 | 2 | length/width | 5 | 30 (15/rover) | yard ramp to the box on its chassis, or a dock | 4 tie points; steer to 0.47 m a side in the door |
+<!-- /table:per_load -->
+
+<!-- table:thresholds -->
+| lever | threshold | basis | gain | cost or risk to placement and stability |
+|---|---|---|---|---|
+| width two abreast | <= 1.290 m (today 1.40) | der | F2/F3 3->6, F4 2->4, F5 6->12 places | track 1.10 + tyre 0.165 = 1.265 m fits (12 mm a side): tip 1.62 kept; lane 1.841 -> 1.731 m (gain); body volume -8 %, no fender room, side-shift +-0.245 and masts inside 1.29 m: open |
+| narrower track instead | >= 0.90 m for tip 1.33 | der (tip ~ track) | none (1.10 already fits 1.29) | run 140: 0.90 fails tip; not needed |
+| stowed height, 3rd tier on a flatbed | <= 0.714 m (today 0.85) | der | F5 6->9 places | cradles 0.14 m below today's lowest (0.85); placing needs >= 0.906; a 5-stage mast (option A 0.80-2.52) or demountable cradles; k at height of a 5-stage: open |
+| stowed height, 4th tier on a step deck | <= 0.599 m | der | F6 6->8 places | below the 0.70 m body: body and masts redesigned; not proposed |
+| mass, 9 a load (3 tiers) | <= 2,085 kg a rover (today 2,125) | der | F5 at 0.71 m: 9 | drive, steering and the 15 % drive already counted; -40 kg |
+| mass, 10 on one truck (two abreast x 2 tiers) | <= 1,911 kg a rover | der | the whole fleet on one 53 ft flatbed | -214 kg today, -389 kg with 2 m/s; open |
+| length, 3 on a 48 ft flatbed | <= 4.78 m (today 5.20) | der | F1 2->3 | the masts' 4.576 m spacing at hold_3/hold_7 (owner) + mast depth: not reachable; hold_4/hold_6 halves the bay's first mode (run 144) |
+| length, 3 on the tilt deck | <= 4.29 m | der | F4 2->3 | as above: not reachable |
+| breakover for a 60 in deck ramp | >= 9.5 deg (today 9.94) | der | F3 holds | margin 0.48 deg: clearance 0.20->0.25 m gives 12.4 deg, CoG +0.05 m (tip: open, small) |
+<!-- /table:thresholds -->
+
+<!-- table:fleet -->
+| distance m | J 1 m/s | J 2 m/s | J 3 m/s | gate 1 m/s | gate 2 m/s | gate 3 m/s |
+|---|---|---|---|---|---|---|
+| 0 | 2 / 2 | 2 / 2 | 2 / 2 | 2 / 2 | 2 / 2 | 2 / 2 |
+| 100 | 3 / 4 | 2 / 3 | 2 / 3 | 3 / 3 | 2 / 3 | 2 / 2 |
+| 200 | 5 / 5 | 3 / 4 | 3 / 3 | 4 / 5 | 3 / 3 | 3 / 3 |
+| 300 | 6 / 7 | 4 / 5 | 3 / 4 | 5 / 6 | 4 / 4 | 3 / 3 |
+| 500 | 9 / 11 | 5 / 6 | 4 / 5 | 8 / 9 | 5 / 6 | 4 / 4 |
+| 750 | 13 / 15 | 7 / 8 | 5 / 6 | 11 / 13 | 6 / 7 | 5 / 6 |
+| 1000 | 16 / 19 | 9 / 11 | 7 / 8 | 14 / 16 | 8 / 9 | 6 / 7 |
+| 1500 | 24 / 28 | 13 / 15 | 9 / 11 | 20 / 24 | 11 / 13 | 8 / 9 |
+| 2000 | 31 / 37 | 16 / 19 | 12 / 14 | 26 / 31 | 14 / 16 | 10 / 12 |
+<!-- /table:fleet -->
+
+<!-- table:reach -->
+| interval | speed m/s | 10 rovers reach m | at uptime 0.85 m | round trip at 0 m s |
+|---|---|---|---|---|
+| J (136.17 s a bay) | 1 | 597 | 495 | 166.0 |
+| J (136.17 s a bay) | 2 | 1,192 | 987 | 166.0 |
+| J (136.17 s a bay) | 3 | 1,784 | 1,478 | 166.0 |
+| gate (162.0 s a bay) | 1 | 712 | 590 | 194.0 |
+| gate (162.0 s a bay) | 2 | 1,422 | 1,179 | 194.0 |
+| gate (162.0 s a bay) | 3 | 2,130 | 1,765 | 194.0 |
+<!-- /table:reach -->
+
+<!-- table:mass -->
+| kg | basis | item |
+|---|---|---|
+| 1,500.0 | ours | body, run 140 (the mass tip was derived at) |
+| 60.0 | ours | mast tops (field-placement scene, placement_model.cc, as run 327 counts them) |
+| 130.0 | ours | cradle carriages (scene, as run 327) |
+| 100.0 | ours | wheels (scene, as run 327) |
+| 91.0 | der | four steering units, run 162 (72-91) |
+| 20.0 | der | masts reeved 2:1, run 179 (~10 a mast) |
+| 120.0 | ours | 15 % grade drive, run 327 (makers' data scaled) |
+| 3.6 | pub | placement sensors, run 327 |
+| 100.0 | ours | battery ~12 kWh at ~0.12 kWh/kg (derived below; may already lie in the 1,500) |
+| 0.0 | open | roll drive +-14.5 deg (roll_added_mass: not known) |
+| **2,124.6** |  | **one rover today, everything counted** |
+| +150.0 | ours | suspension 1.5 Hz, zeta 0.3, four corners with lock-out for placing (120-180) |
+| +25.0 | ours | drive motors for 2 m/s up 15 % (12.8 kW steady, 18.6 kW peak; +~6 kg a wheel) |
+| **2,299.6** |  | **one rover at 2 m/s** |
+| **21,246** | der | **fleet of 10 today** |
+| **22,996** | der | **fleet of 10 at 2 m/s** |
+<!-- /table:mass -->
+
+<!-- table:trucks -->
+| rover | kg | F5 stacked 2 tiers, 53 ft flatbed | F3 drive-on ramp, 53 ft flatbed | F4 drive-on tilt deck |
+|---|---|---|---|---|
+| today | 2,125 | 6 a load, 2 trucks (height) | 3 a load, 4 trucks (length/width) | 2 a load, 5 trucks (length/width) |
+| 2 m/s (R3 adds) | 2,300 | 6 a load, 2 trucks (height) | 3 a load, 4 trucks (length/width) | 2 a load, 5 trucks (length/width) |
+| 2 m/s, width <= 1.29 | 2,300 | 8 a load, 2 trucks (mass) | 6 a load, 2 trucks (length/width) | 4 a load, 3 trucks (length/width) |
+| 2 m/s, width <= 1.29, mass <= 1,911 | 1,911 | 10 a load, 1 truck (mass) | 6 a load, 2 trucks (length/width) | 4 a load, 3 trucks (length/width) |
+<!-- /table:trucks -->
+
+<!-- table:site -->
+| site | ha | side if square m | cell positions at 1 m/s | at 2 m/s | at 3 m/s |
+|---|---|---|---|---|---|
+| Bomen (library site.md, 120 MWdc) | 250 | 1,581 | 16 | 4 | 4 |
+| US tracker 100 MWdc at 0.24 MWdc/acre (LBNL) | 169 | 1,299 | 9 | 4 | 1 |
+| US tracker 300 MWdc (LBNL density) | 506 | 2,249 | 25 | 9 | 4 |
+| Gemini NV, 690 MWac on 7,100 acres | 2,873 | 5,360 | 121 | 36 | 16 |
+<!-- /table:site -->
+
+<!-- table:notes -->
+- rover today 5.20 x 1.40 x 0.85 m, track 1.10, wheelbase 4.60, clearance 0.20: breakover 9.94 deg; ramps: tilt deck 6.5 deg, 36 ft yard ramp to a 60 in deck 9.5 deg, to a 52 in rise 8.2 deg
+- tie-down (49 CFR 393.110/106): a 17.1 ft article needs >= 3 tiedowns, aggregate WLL >= 1,062 kg; 4 chains at 4 rated points (ours)
+- lifting from the side: load centre 0.70 m (27.6 in); a 10,000 lb at 24 in telehandler keeps ~8,709 lb (moment, der) against 4,684 lb; a 5,000 lb at 24 in forklift 4,354 lb: too small
+- drive at 2 m/s (der from run 327, 2,440 kg laden): flat 4.5 kW, 15 % steady 12.9 kW, start up 15 % at 1 m/s^2 18.6 kW; today's 9.3 kW holds 2 m/s up to a 8.5 % grade; wheel torque unchanged (552 N m), 68 rpm
+- suspension 1.5 Hz, zeta 0.3 (run 099's case; der): 54 kN/m and 3.45 kN s/m a corner laden, static sag 110 mm, travel >= +-100 mm for 100 mm steps; must lock for placing (the 1.27 Hz across mode on tyres would fall below ~1 Hz: settle time open)
+- battery (ours): drive 2.06 kW at 1 m/s x 26.8% driving + hotel 421 W over a 10 h shift = 9.7 kWh; at 80 % usable 12.2 kWh, ~101 kg at 0.12 kWh/kg; energy a km does not change with speed
+- fleet model: N = ceil((t_cell + 2 drive(d) + place 12.37 + exit 6.276) / interval); drive(d) = d/v + v/a, a = 1.0 m/s^2; t_cell J 147.4, at the gate 175.36 (ours: scaled with the cycle); unladen at the laden speed (site model)
+<!-- /table:notes -->
