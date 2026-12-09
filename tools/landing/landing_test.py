@@ -160,6 +160,20 @@ def sources(got):
     want["process_all_s"] = card["process"]["all_s"]
     want["process_assumed_s"] = card["process"]["all_assumed_s"]
 
+    for g in card["gates"]:
+        scale = 1000.0 if g["unit"] == "m" else 1.0
+        want["gate." + g["name"]] = (g["figure"], scale)
+        want["limit." + g["name"]] = (g["limit"], scale)
+
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("rail_design", os.path.join(TREE, "docs/rover-cell-rail-790/rail.py"))
+    rail = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(rail)
+    margins = [r[5] for r in rail.checks()]
+    want["joint_checks"] = len(margins)
+    want["joint_least_margin"] = min(margins)
+    want["joint_grip_left_mm"] = rail.GRIP["ABP-4U8-M6"][1] - rail.grip_rows()[2]
+
     rec = load("field_placement/recording.json")
     want["placement_s"] = rec["seconds_without_entry"]
     want["placement_with_entry_s"] = rec["seconds_with_entry"]

@@ -1,0 +1,6 @@
+# The module rail's design script, whose dimensions and checks the landing page (tools/landing/)
+# reads, as data for its test.
+exports_files(
+    ["rail.py"],
+    visibility = ["//tools/landing:__pkg__"],
+)

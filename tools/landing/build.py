@@ -25,6 +25,7 @@ import datetime
 import glob
 import gzip
 import html
+import importlib.util
 import json
 import math
 import os
@@ -43,6 +44,19 @@ ORG = "https://github.com/org-004"
 DASHBOARD = "https://org-004.github.io/org/"
 PLACEMENT_RECORD = "field_placement/recording.json"
 SITE_FILM = "docs/site/site.gif"
+RAIL_DESIGN = "docs/rover-cell-rail-790/rail.py"
+JOINT_FILM = "docs/rover-cell-line-k/module.gif"
+RIVET = "ABP-4U8-M6"     # the rivet whose grip range the joint's stack is held to (the rail design)
+
+# The gates of a chosen version shown on the page: scorecard name -> (words, unit shown, scale, places)
+GATES = (
+    ("check_rows_failed", "Checks of the layout that fail", "", 1, 0),
+    ("least_clearance_m", "Least clearance of anything in motion, away from its work", "mm", 1000, 1),
+    ("least_work_clearance_m", "Least clearance of a tool at its work", "mm", 1000, 1),
+    ("motor_torque_ratio", "Largest motor torque against its motor's limit, any joint of any arm", "", 1, 2),
+    ("transit_load_a_kg", "Load on the first platform in transit", "kg", 1, 0),
+    ("transit_load_b_kg", "Load on the second platform in transit", "kg", 1, 0),
+)
 EXTRA_ROOTS = ("site", "rover_cell", "field_placement", "docs")
 
 # The assumptions of the reference site shown on the page, in order: (section, key, label, unit).
@@ -289,6 +303,8 @@ def not_shown(F, r, cm, card9):
         "simulation of every bay and every rover trip.",
         "Cost is not reported: no price of the cell, the rovers or a built site is modelled.",
         "Hours, uptime, the cell's moves and the crew are our assumptions (above), not measurements.",
+        "The joint is calculated, not tested: the rivet's pull-out through the module frame's flange is "
+        "the first test to make, and the rail and rivet are not yet approved by any tracker or module maker.",
         "%s of the modules sit in each row's first bay, which the rover in the model cannot set (there "
         "is no placed bay for it to join); the modules a day still count them as placed." %
         F.put("row_end_share", round(r["row_end_share"], 4), grouped(100 * r["row_end_share"], 1) + " %",
@@ -327,6 +343,49 @@ def step(title, words, tag, src=None, alt="", crop=""):
             % (plate, title, words, tag))
 
 
+def rail_design(tree):
+    """The module rail's design (its dimensions and its checks), as its own script holds them."""
+    path = os.path.join(tree, RAIL_DESIGN)
+    if not os.path.isfile(path):
+        raise Error("the rail's design is missing: %s" % RAIL_DESIGN)
+    spec = importlib.util.spec_from_file_location("rail_design", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def joint_words(F, rail):
+    rows = rail.checks()
+    least = min(r[5] for r in rows)
+    _, _, hi, _ = rail.grip_rows()
+    left = rail.GRIP[RIVET][1] - hi
+    return ("%s checks of strength and seating at the test load, the least margin %s; %s left in the "
+            "rivet's grip range at the worst tolerances." % (
+                F.put("joint_checks", len(rows), "%d" % len(rows), "the rail design: its checks"),
+                F.put("joint_least_margin", round(least, 2), "%.2f" % least, "the rail design: its checks"),
+                F.put("joint_grip_left_mm", round(left, 2), "%.2f mm" % left, "the rail design: grip")))
+
+
+def gates(F, card):
+    """The chosen version's gates: each figure beside its limit."""
+    got = {g["name"]: g for g in card.get("gates", [])}
+    rows = []
+    for name, words, unit, scale, places in GATES:
+        g = got.get(name)
+        if g is None:
+            continue
+        if not g.get("pass"):
+            raise Error("the chosen version fails its gate %s" % name)
+
+        def shown(x):
+            return grouped(x * scale, places) + ((" " + unit) if unit else "")
+        rows.append('<tr><th scope="row">%s</th><td class="num">%s</td><td class="num">%s %s</td></tr>' % (
+            esc(words), F.put("gate." + name, g["figure"], shown(g["figure"]), "chosen version's scorecard: gates"),
+            "at most" if g["holds"] == "<=" else "at least",
+            F.put("limit." + name, g["limit"], shown(g["limit"]), "chosen version's scorecard: gates")))
+    return "\n".join(rows)
+
+
 # ---------------------------------------------------------------- the page
 
 def build(tree, out, commit_given=None):
@@ -346,6 +405,7 @@ def build(tree, out, commit_given=None):
     if "s_per_module" not in mix:
         raise Error("version %s's scorecard has no seconds a module over the mix" % v["id"])
     place = load(tree, PLACEMENT_RECORD)
+    rail = rail_design(tree)
 
     os.makedirs(os.path.join(out, "media"), exist_ok=True)
     media = []
@@ -418,6 +478,14 @@ def build(tree, out, commit_given=None):
         "lead_modules": F.put("modules_per_day", round(r["modules_per_day"], 1),
                               grouped(r["modules_per_day"], 0), "site model: reference case"),
         "hero_tag": F.tag(),
+        "joint": drawing.joint(rail),
+        "joint_words": joint_words(F, rail),
+        "joint_tag": F.tag("Design, calculated"),
+        "joint_film": '<img src="%s" alt="A module set on its two rails and riveted from below, the committed '
+                      'plan played back" loading="lazy">' % esc(copy(JOINT_FILM)),
+        "joint_film_tag": F.tag("Simulation, planned motion"),
+        "gates": gates(F, card9),
+        "gates_tag": F.tag("Simulation, checked"),
         "site_name": esc(site_name),
         "site_mw": F.put("site_mw", round(r["site_mw"], 1), grouped(r["site_mw"], 1), "site model: the reference site's size"),
         "headline": headline(F, r, inp, mix, cm, r["site_mw"]),
