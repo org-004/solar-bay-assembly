@@ -1,0 +1,58 @@
+{
+  "about": "Every input of site_cost.py that is not a price of an item. Each has a low and a high (or one value) and its basis: published (with URL and date), derived, or ours.",
+  "fx_usd": {"USD": 1.0, "EUR": 1.10, "GBP": 1.30, "basis": "ours: rounded rates for converting quoted prices; not looked up"},
+  "layout": {"value": "rover_cell_line_k", "basis": "the chosen line (v52, line K, 10 arms); its rows in rover_cell/mass/rows.csv"},
+  "fleet": {"value": 10, "basis": "the reference fleet (program 5)"},
+  "site": {"mw_per_day_source": "site/README.md, the sweep table at uptime 0.85, rule best, speed 1.0 m/s (run 333, main 7b60048)", "site_mwdc": 120.6, "basis": "derived by run 333: Bomen rebuilt at 620 W"},
+  "row_end_share": {"value": 0.099, "basis": "derived by run 333: each row's first bay (9.9 % of modules) is left to people but counted as placed"},
+  "lives_years": [3, 5, 10],
+  "utilisations": [0.5, 0.8],
+  "utilisation_basis": "the task: share of the year's days worked; relocation days between sites fall in the days not worked (ours)",
+  "capital_recovery": {"basis": "ours: straight line over the life, no salvage and no interest; an 8 %/yr capital charge is shown as a sensitivity", "interest_sensitivity": 0.08},
+  "people": {
+    "feeders_a_shift": {"source": "site/README.md 'people a shift feeding the cell (ours): 3' (run 333)"},
+    "others_a_shift": {"value": 2, "basis": "ours: one cell technician and one rover supervisor; run 335 put the crew at about 5 a shift, also ours"},
+    "hours_paid_per_worked_day": [20, 24], "hours_basis": "ours: the 20 h worked, up to 24 with hand-overs and the 4 h stop for upkeep",
+    "feeder_wage": {"value": 21.98, "basis": "published: BLS OEWS 53-7051 industrial truck and tractor operators, national mean hourly wage, current release (search summary; May 2024 or 2025)", "url": "https://www.bls.gov/oes/current/oes537051.htm", "date": "2026-12-09"},
+    "tech_wage": {"value": 30.62, "basis": "published: BLS OEWS 49-9041 industrial machinery mechanics, national mean hourly wage, current release (search summary)", "url": "https://www.bls.gov/oes/current/oes499041.htm", "date": "2026-12-09"},
+    "loaded_factor": [1.5, 2.0], "loaded_basis": "ours: burden, per diem and supervision; run 335 used 2.0 for the hand crew"
+  },
+  "power": {
+    "cell_kw_avg": [30, 60], "cell_basis": "ours: ten arms, a 11 kW compressor, four rivet supply units, vacuum, computers; averaged over the working hours",
+    "rover_kw_avg": [1.5, 3.0], "rover_basis": "ours: drive peak 9.3 kW (interfaces/rover_envelope.json drive_power_peak) for 27 % of the time driving (site/README.md), masts 3.3 kW peak, sensors 71 W",
+    "usd_per_kwh": [0.0862, 0.1341], "price_basis": "published: EIA 2025 average retail price, industrial 8.62 and commercial 13.41 cents/kWh",
+    "url": "https://www.eia.gov/energyexplained/electricity/prices-and-factors-affecting-prices.php", "date": "2026-12-09"
+  },
+  "wear": {
+    "share_of_hardware_a_year": [0.05, 0.10], "basis": "ours from guides: robotomated 5-15 % of purchase price a year, 6-axis arms 5-8 % or 7-12 % (search summary)",
+    "url": "https://robotomated.com/learn/cost/robot-maintenance-cost-annual", "date": "2026-12-09"
+  },
+  "transport": {
+    "miles_between_sites": [300, 1500], "miles_basis": "ours",
+    "heavy_loads": 2, "heavy_basis": "derived (library cell-mass-and-transport): one skid a truck; the pair is 1,328 lb over 80,000 lb on one",
+    "heavy_usd_per_mile": [3.40, 5.00], "heavy_basis_rate": "published: Freight Sidekick RGN/lowboy USD 3.40-4.25 over 500 miles, 4.25-5.00 under (search summary)",
+    "heavy_url": "https://freightsidekick.com/resources/cost-guides/specialized-heavy-haul-rates",
+    "rovers_a_load": 2, "rovers_load_basis": "derived: a 5.2 x 1.4 m rover; two fit along a 48 ft (14.6 m) deck, not two abreast on 2.59 m",
+    "other_loads": 1, "other_basis": "ours: stands, compressor, spares",
+    "flat_usd_per_mile": [2.85, 3.40], "flat_basis": "published: DAT step deck 2025 average as cited by a carrier guide (search summary)",
+    "flat_url": "https://freightsidekick.com/resources/cost-guides/step-deck-rates",
+    "per_load_fees": [500, 1500], "fees_basis": "ours: permits, loading, tarping",
+    "move_labour_usd": [15000, 40000], "move_labour_basis": "ours: crew to set the skids (library: winch-off, survey, jacks) and recommission",
+    "date": "2026-12-09"
+  },
+  "hand": {
+    "hours_per_mw": [118, 244], "hours_basis": "published via vendor: Eclipse-M time study for Nevados, mechanical tracker install by hand (run 335 [S3])",
+    "hours_url": "https://nevados.solar/?p=7894",
+    "modules_per_person_hour": [11, 15], "modules_basis": "published via press: 90-120 modules a person in an 8 h day (RenewEconomy) and about 12 an hour (Maximo via PV Tech), run 335 [S9][S11]",
+    "modules_url": "https://reneweconomy.com.au/chinese-robot-does-job-of-three-to-four-humans-installing-thousands-of-panels-at-australian-solar-project/",
+    "module_w": 620, "module_w_basis": "site/reference_site.json (run 333)",
+    "usd_per_hour": 50, "rate_basis": "run 335: BLS solar PV installer median USD 24.93 x 2 (the factor ours)",
+    "rate_url": "https://www.bls.gov/ooh/construction-and-extraction/solar-photovoltaic-installers.htm",
+    "source_doc": "docs/site-buyers/README.md on branch org/335-find-what-a-solar-builder (5981a13)"
+  },
+  "lighter_cell": {
+    "drop": "module_arm_b|module gripper b",
+    "two_module_gripper": {"low": 25000, "high": 60000, "basis": "ours: run 326's two-module gripper (90 kg, ours), designed here"},
+    "mw_per_day_basis": "ours from run 326: C5 (one KR 210, two-module gripper, four rivet arms) 16.74 s a module against 16.78 for four rivet arms with two KR 210s, so the same MW a day is used; the site model has not run it"
+  }
+}
