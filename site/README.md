@@ -724,7 +724,7 @@ installing modules at night.**
 
 Task 380. A second case at another site, **not the system's figure**: the reference stays Bomen by
 daylight (`reference_site.json`, the KPI, the figures above). Bomen may not be worked at night (task
-376). This case measures the night lever at one site: the same working system (cell v54, 10 rovers at
+376). This case measures the night lever at one site: the same working system (cell v55, 10 rovers at
 2 m/s, the 4.6-min reset, the cell's uptime 0.769) by daylight and through the night, so that the
 hours are not mixed with a change of site.
 
@@ -784,18 +784,18 @@ site (the reference counts it from its airport's reports); khamsin dust in sprin
 the gusts already counted. Every value and its basis: [`sites/benban_16_2.json`](sites/benban_16_2.json);
 the weather tables: [`sites/benban_16_2.weather.md`](sites/benban_16_2.weather.md).
 
-**The three cases** (`python3 site/site_windows.py` at this commit; cell v54, fleet 10, reset 4.6 min):
+**The three cases** (`python3 site/site_windows.py` at this commit; cell v55, fleet 10, reset 4.6 min):
 
 | Case at Benban 16-2 | Window | Window h a day | Lost to the weather a day (heat / gust) | Hours worked a day | Modules a day | Days for the site |
 |---|---|---|---|---|---|---|
-| Daylight (the reference's hours) | 07:00-18:00 every day | 11 | 4.21 (4.05 / 0.16), 38.3 % | 6.79 | **966** | 100.8 |
+| Daylight (the reference's hours) | 07:00-18:00 every day | 11 | 4.21 (4.05 / 0.16), 38.3 % | 6.79 | **967** | 100.8 |
 | **Night** | 18:00-14:00 every day | 20 | 3.23 (3.09 / 0.14), 16.2 % | 16.77 | **2,387** | 40.8 |
 | 06:00-02:00 | 06:00-02:00 every day | 20 | 5.20 (5.02 / 0.18), 26.0 % | 14.80 | **2,107** | 46.2 |
 
-Night against daylight at the same site: **+1,421 modules a day (+147 %)**, from +9.98 h worked a day.
+Night against daylight at the same site: **+1,420 modules a day (+147 %)**, from +9.98 h worked a day.
 The night window gains more than its hours: it leaves out 14:00-18:00, the hottest hours, and loses less
 to heat (3.09 h) than 06:00-02:00 does (5.02 h) or than daylight's 11 h do (4.05 h). Daylight at Benban
-is worse than at Bomen (966 against 1,299 a day, 6.79 h against 9.11): from April to October the
+is worse than at Bomen (967 against 1,299 a day, 6.79 h against 9.11): from April to October the
 afternoon is over 35 degC (B2: 9.3 h of 11 lost a day in August). The worst month for the night window
 is August, 8.52 of 20 h lost. Modules an hour worked are the same at both sites (142 against 143: the
 cell is the limit, and its rovers keep up on the longer, narrower site, longest laden drive 1.14 km).
