@@ -1,0 +1,54 @@
+# tools/landing/
+
+The project's public landing page, for solar builders and funders (task 341): what the system
+is, the headline figures of one working system on the reference site, how it works, how the
+cell improves version by version, and what is assumed and not yet shown. Every number on it is
+read from committed files or computed by the site model when the page is built; the page says at
+the top and beside each figure that it is a simulation and names the commit it was built from.
+
+```
+python3 tools/landing/build.py --out DIR      # about 45 s; prints the files and their sizes
+python3 tools/landing/landing_test.py         # or bazel test //tools/landing:landing_test
+```
+
+| File | What |
+|---|---|
+| `build.py` | Writes `index.html`, `style.css`, `figures.json` (every figure with its source) and `media/` to DIR from the tree it runs in |
+| `page.html` | The template: words only, each gap filled by `build.py`; a digit in it fails the test |
+| `style.css` | Light and dark, from a phone of 360 px up; no scripts, fonts or anything from outside |
+| `landing_test.py` | Builds the page beside `kpi/site.py` and `site/site_run.py` and holds each figure to its source |
+
+## What it reads
+
+- The site model (`site/site_run.py`'s reference case, run at build time): modules and MWdc a
+  day, days for the site and for a gigawatt, the fleet, hours, moves, the crew, the row-end
+  share, and the picture of the site half built, drawn from the run's record.
+- The cell's version the site model reads (`rover_cell/versions.json`), its scorecard (seconds
+  a module over the mix, mass in transit, process seconds, faults, physics share) and its
+  recording; seconds a module of every version that was chosen, for the chart.
+- `field_placement/recording.json`: the rover's placement recording and its seconds.
+- `site/reference_site.json`: the assumptions shown, with their basis and reason.
+
+A new chosen version, a new placement recording or a change of the site model reaches the page
+when it is rebuilt: the workflow does that on every push to `main`.
+
+## Adding a picture from a later task
+
+A task that records something for outsiders (an aerial timelapse of the site, the cell stowed on
+its trucks) commits, beside its recording, a `landing.json` under `site/`, `rover_cell/`,
+`field_placement/` or `docs/`:
+
+```
+{"picture": "site/timelapse.gif", "title": "The site from the air",
+ "caption": "written by the recording's own command", "kind": "Simulation", "order": 10}
+```
+
+`build.py` adds it to "How it works", in `order`, with its caption marked as quoted from that
+file; nothing in `tools/landing/` changes. Keep the whole site under 8 MB (the test's limit).
+
+## Publishing
+
+`.github/workflows/landing.yml` builds the site on every push to `main`, runs the test and
+deploys with the official Pages actions when the repository's Pages source is "GitHub Actions";
+otherwise it skips the deploy with a notice and stays green. A `CNAME` is written only when the
+repository variable `LANDING_DOMAIN` is set.

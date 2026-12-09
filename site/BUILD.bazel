@@ -9,7 +9,10 @@ package(default_visibility = ["//visibility:private"])
 filegroup(
     name = "site_model_files",
     srcs = glob(["*.py"], exclude = ["*_test.py"]) + ["reference_site.json"],
-    visibility = ["//kpi:__pkg__"],
+    visibility = [
+        "//kpi:__pkg__",
+        "//tools/landing:__pkg__",
+    ],
 )
 
 # The inputs the model reads at the current commit: the chosen rover-cell version's scores,
@@ -21,7 +24,10 @@ filegroup(
         "//interfaces:rover_envelope.json",
         "//rover_cell:kpi_rover_cell_files",
     ],
-    visibility = ["//kpi:__pkg__"],
+    visibility = [
+        "//kpi:__pkg__",
+        "//tools/landing:__pkg__",
+    ],
 )
 
 # The same inputs give the same record; every module of the site is placed; the record's

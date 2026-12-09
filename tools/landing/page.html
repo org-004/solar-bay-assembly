@@ -1,0 +1,74 @@
+<!doctype html>
+<!-- The landing page's template: words only. tools/landing/build.py fills each named gap from the
+     tree it runs in; a number typed here would not be held to its source, and landing_test.py
+     fails on one. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'">
+<title>Solar bay assembly: a robot cell and rovers that build tracker rows, in simulation</title>
+<meta name="description" content="A simulated robot cell that assembles solar-tracker bays and rovers that set them on their piles, with the simulation's own figures.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="banner" role="note"><strong>Simulation.</strong> Everything on this page is a simulation; no hardware has been built. Built from commit {{commit}}{{built_on}}.</div>
+<main>
+
+<section id="what">
+<h1>A robot cell assembles each tracker bay; rovers set it on its piles</h1>
+<p class="lead">A cell of robot arms on two skids assembles each bay of a single-axis tracker on site: a torque tube with its rails and its solar modules. Rovers carry each finished bay out along the rows and lower it onto its piles. No crane lifts a bay, and the cell runs on the site's own power. This project designs that system in simulation and measures what it would build on a real-sized site.</p>
+<figure class="hero">{{hero}}<figcaption>The reference site ({{site_name}}, rebuilt at {{site_mw}} MWdc) seen from above, half built: set bays filled, the cell in red, rovers as dots. Drawn from the simulation's own record. {{hero_tag}}</figcaption></figure>
+</section>
+
+<section id="figures">
+<h2>What one working system builds</h2>
+<p>One working system is the cell on its two skids and its fleet of rovers. The figures are those of a simulation of the whole reference site, every bay and every rover trip, and of the cell's planned motion. Each is computed when this page is built.</p>
+<div class="cards">
+{{headline}}
+</div>
+</section>
+
+<section id="how">
+<h2>How it works</h2>
+{{how}}
+</section>
+
+<!-- chart -->
+<section id="improves">
+<h2>How it improves itself</h2>
+<p>Each version of the cell is a layout that is planned, checked and scored by the project's programs; a better one replaces it. {{chart_words}}</p>
+<figure class="chartbox">{{chart}}<figcaption>Planned seconds a module over equal numbers of bays of eight and nine modules, each version that was chosen in its day. {{chart_tag}}</figcaption></figure>
+</section>
+<!-- /chart -->
+
+<section id="assumed">
+<h2>What is assumed, and what is not yet shown</h2>
+<p>The site simulation runs on assumptions of ours where nothing is published. These carry the figures above most:</p>
+<div class="scroll"><table>
+<thead><tr><th scope="col">Assumption</th><th scope="col">Value</th><th scope="col">Basis</th><th scope="col">Why</th></tr></thead>
+<tbody>
+{{assumed}}
+</tbody>
+</table></div>
+<p><a href="{{assumed_link}}">Every assumption of the site simulation, with its basis and source</a>.</p>
+<h3>Not yet shown</h3>
+<ul class="notshown">
+{{not_shown}}
+</ul>
+</section>
+
+<section id="more">
+<h2>More</h2>
+<ul class="links">
+<li><a href="{{repo}}">The repository</a>: the models, the plans and the commands that write every figure here.</li>
+<li><a href="{{dashboard}}">The live dashboard</a>: each program's measures, commit by commit.</li>
+<li><a href="{{org}}">The organization on GitHub</a>, to get in touch.</li>
+</ul>
+</section>
+</main>
+<footer>Simulation. Every figure on this page was computed from commit <a href="{{commit_link}}">{{commit}}</a> of the repository when the page was built; nothing on it is typed by hand. No hardware has been built and no cost is reported.</footer>
+</body>
+</html>

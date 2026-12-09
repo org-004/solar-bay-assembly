@@ -6,5 +6,8 @@ filegroup(
         allow_empty = True,
         exclude = ["BUILD.bazel"],
     ),
-    visibility = ["//layout:__pkg__"],
+    visibility = [
+        "//layout:__pkg__",
+        "//tools/landing:__pkg__",
+    ],
 )

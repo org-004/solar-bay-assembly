@@ -1,0 +1,470 @@
+#!/usr/bin/env python3
+"""build.py: the project's public landing page, written from the tree it runs in.
+
+    python3 tools/landing/build.py --out DIR [--tree TREE] [--commit TEXT]
+
+Writes a static site to DIR (index.html, style.css, the pictures under media/, figures.json):
+no server, no tracking, no scripts. Every number on the page is read from TREE's committed
+files or computed by TREE's site model at build time (site/site_run.py's reference case, about
+45 s); the template (page.html) holds words only, and tools/landing/landing_test.py holds each
+figure to its source. The page says at the top and beside each figure that it is a simulation
+and names the commit it was built from (git at TREE, else GITHUB_SHA, else --commit).
+
+What it reads at TREE:
+  site/                         the site model: modules a day, days, crew, the site half built
+  site/reference_site.json      the assumptions shown (values, basis and reasons)
+  rover_cell/versions.json      the cell's version the site model reads, its scorecards (seconds
+                                a module, mass in transit, process seconds) and recording; the
+                                chart of seconds a module by version
+  field_placement/recording.json  the rover's placement recording and its seconds
+  */landing.json                further pictures a later task adds (tools/landing/README.md)
+"""
+
+import argparse
+import datetime
+import glob
+import gzip
+import html
+import json
+import math
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = "https://github.com/org-004/solar-bay-assembly"
+ORG = "https://github.com/org-004"
+DASHBOARD = "https://org-004.github.io/org/"
+PLACEMENT_RECORD = "field_placement/recording.json"
+EXTRA_ROOTS = ("site", "rover_cell", "field_placement", "docs")
+
+# The assumptions of the reference site shown on the page, in order: (section, key, label, unit).
+SHOWN = (
+    ("operations", "hours_a_day", "Working hours a day", "h"),
+    ("operations", "uptime", "Share of working time the cell and each rover are not stopped by a fault", ""),
+    ("operations", "move_hours", "Hours to move the cell to its next station", "h"),
+    ("operations", "fleet", "Rovers in the working system", ""),
+    ("operations", "kit_bays", "Bays in one delivery of parts to the cell", ""),
+    ("module", "rating_w", "Module rating", "W"),
+)
+
+
+class Error(Exception):
+    pass
+
+
+# ---------------------------------------------------------------- formatting
+
+def grouped(x, nd):
+    return "{:,.{}f}".format(x, nd)
+
+
+def esc(s):
+    return html.escape(str(s), quote=True)
+
+
+def clean(text):
+    """A reason from an assumptions file in words for a reader outside the code: references to
+    files, runs, tasks and sources (in parentheses) left out."""
+    text = re.sub(r"\s*\([^()]*(\.md|\.json|\.txt|\.py|library|\brun \d|\btask \d|\bS\d+\b|scorecard|/)[^()]*\)",
+                  "", text)
+    return re.sub(r"\s+", " ", text).strip()
+
+
+class Figures:
+    """The figures the page shows: key -> (value, text). Each becomes a <data> element and a
+    line of figures.json; landing_test.py holds them to their sources."""
+
+    def __init__(self, commit):
+        self.commit = commit
+        self.items = {}
+
+    def put(self, key, value, text, source):
+        if key in self.items and self.items[key]["text"] != text:
+            raise Error("figure %s shown twice with different text" % key)
+        self.items[key] = {"key": key, "value": value, "text": text, "source": source}
+        return '<data value="%s" data-key="%s">%s</data>' % (esc(value), esc(key), esc(text))
+
+    def tag(self, how="Simulation"):
+        return '<span class="sim">%s &middot; <code class="commit">%s</code></span>' % (
+            esc(how), esc(self.commit))
+
+
+# ---------------------------------------------------------------- the tree
+
+def load(tree, rel):
+    try:
+        with open(os.path.join(tree, rel), encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError) as e:
+        raise Error("cannot read %s: %s" % (rel, e))
+
+
+def commit_of(tree, given):
+    if given:
+        return given, None
+    try:
+        h = subprocess.run(["git", "-C", tree, "rev-parse", "--short=7", "HEAD"], check=True,
+                           capture_output=True, text=True).stdout.strip()
+        day = subprocess.run(["git", "-C", tree, "log", "-1", "--format=%cs"], check=True,
+                             capture_output=True, text=True).stdout.strip()
+        dirty = subprocess.run(["git", "-C", tree, "status", "--porcelain", "--untracked-files=no"],
+                               check=True, capture_output=True, text=True).stdout.strip()
+        return (h + " with local changes" if dirty else h), day
+    except (OSError, subprocess.CalledProcessError):
+        sha = os.environ.get("GITHUB_SHA", "")
+        if sha:
+            return sha[:7], None
+        raise Error("no commit: TREE is not a git checkout and GITHUB_SHA is unset; give --commit")
+
+
+def site_run(tree, workdir):
+    """The site model's reference case at TREE, its record and the picture of the site half built."""
+    sys.path.insert(0, os.path.join(tree, "site"))
+    import site_inputs
+    import site_picture
+    import site_run as run
+    inp = site_inputs.read(tree)
+    record = os.path.join(workdir, "record.jsonl.gz")
+    r = run.run_case(inp, record=record)
+    if r["modules"] != r["site_modules"]:
+        raise Error("the site model placed %d modules of the site's %d" % (r["modules"], r["site_modules"]))
+    with gzip.open(record, "rt", encoding="utf-8") as f:
+        picture = site_picture.svg(f)
+    return inp, r, picture
+
+
+def scalable(svg):
+    """The model's SVG with a viewBox, so that it scales to the width of a phone."""
+    m = re.match(r'<svg ([^>]*)width="([\d.]+)" height="([\d.]+)"', svg)
+    if not m or "viewBox" in svg[:300]:
+        return svg
+    return svg.replace('<svg ', '<svg viewBox="0 0 %s %s" ' % (m.group(2), m.group(3)), 1)
+
+
+def registry(tree):
+    sys.path.insert(0, os.path.join(tree, "tools", "evolution"))
+    import pages
+    return pages, pages.Registry(tree)
+
+
+def card_measures(card):
+    out = {m["name"]: m for m in card.get("measures", [])}
+    out.update({f["name"]: f for f in card.get("figures", [])})
+    return out
+
+
+def mix_of(card):
+    return {m["name"]: m for m in (card or {}).get("mix", {}).get("measures", [])}
+
+
+def extras(tree):
+    """Pictures a later task adds by committing a landing.json beside its recording (README)."""
+    out = []
+    for root in EXTRA_ROOTS:
+        for path in sorted(glob.glob(os.path.join(tree, root, "**", "landing.json"), recursive=True)):
+            d = load(tree, os.path.relpath(path, tree))
+            for k in ("picture", "title", "caption"):
+                if not isinstance(d.get(k), str) or not d[k]:
+                    raise Error("%s lacks %s" % (os.path.relpath(path, tree), k))
+            d["order"] = d.get("order", 100)
+            d["file"] = os.path.relpath(path, tree)
+            out.append(d)
+    return sorted(out, key=lambda d: (d["order"], d["file"]))
+
+
+# ---------------------------------------------------------------- sections
+
+def headline(F, r, inp, mix, cm, site_mw):
+    ops = inp["site"]["operations"]
+    cards = []
+
+    def card(fig, label, sub, how="Simulation"):
+        cards.append('<div class="card"><div class="big">%s</div><div class="label">%s</div>'
+                     '<div class="sub">%s</div>%s</div>' % (fig, label, sub, F.tag(how)))
+
+    people = sum(max(1, math.ceil(s - 1e-9)) for s in (r["shuttle_share"], r["loader_share"], r["yard_share"]))
+    mw = F.put("site_mw", round(site_mw, 1), grouped(site_mw, 1), "site model: the reference site's size")
+    card(F.put("modules_per_day", round(r["modules_per_day"], 1), grouped(r["modules_per_day"], 0),
+               "site model: reference case"),
+         "modules placed a day",
+         "by one working system (the cell and %s rovers) over the whole build of the reference site, "
+         "%s working hours a day, faults and the cell's moves included" % (
+             F.put("fleet", r["fleet"], "%d" % r["fleet"], "site model: reference case"),
+             F.put("hours_a_day", r["hours_a_day"], "%g" % r["hours_a_day"], "site model: reference case")))
+    card(F.put("mw_per_day", round(r["mw_per_day"], 3), grouped(r["mw_per_day"], 2), "site model"),
+         "MWdc a day", "the same days, in the modules' rated power")
+    card(F.put("days_site", round(r["days"], 1), grouped(r["days"], 1), "site model"),
+         "days for the reference site",
+         "a site of %s MWdc: %s modules, built bay by bay" % (
+             mw, F.put("site_modules", r["site_modules"], grouped(r["site_modules"], 0), "site model")))
+    card(F.put("days_1gw", round(r["days_1gw"], 1), grouped(r["days_1gw"], 0), "site model"),
+         "days for a gigawatt", "by one working system; %s working systems for a gigawatt in %s days" % (
+             F.put("systems_1gw_90d", r["systems_1gw_90d"], "%d" % r["systems_1gw_90d"], "site model"),
+             F.put("days_target", 90, "90", "site model: systems_1gw_90d")))
+    s = mix["s_per_module"]["value"]
+    card(F.put("s_per_module", round(s, 2), grouped(s, 2) + " s", "chosen version's scorecard: mix"),
+         "a module, in the cell",
+         "the cell's planned seconds a module over equal numbers of bays of eight and nine modules",
+         "Simulation, planned motion")
+    kg = cm["mass_in_transit_kg"]["value"]
+    card(F.put("mass_in_transit_kg", kg, grouped(kg, 1) + " kg", "chosen version's scorecard"),
+         "the whole cell in transit",
+         "both skids and everything on them, counted part by part; the robots alone %s" %
+         F.put("robotics_in_transit_kg", cm["robotics_in_transit_kg"]["value"],
+               grouped(cm["robotics_in_transit_kg"]["value"], 1) + " kg", "chosen version's scorecard"),
+         "Model, counted")
+    card(F.put("crew", people, "%d" % people, "site model: people a shift feeding the cell"),
+         "people a shift feeding the cell",
+         "a shuttle driver, a telehandler at the laydown and a yard hand at the cell: our assumption",
+         "Simulation, crew assumed")
+    return "\n".join(cards)
+
+
+def chart(F, pages, reg):
+    """Seconds a module over the mix by version, every version that is not a candidate."""
+    pts = []
+    for v in reg.versions:
+        if v["status"] == "candidate":
+            continue
+        ms = mix_of(reg.card(v))
+        if ms.get("s_per_module", {}).get("value") is not None:
+            pts.append((v["id"], ms["s_per_module"]["value"]))
+    if len(pts) < 2:
+        return "", ""
+    W, H, ml, mr, mt, mb = 480, 260, 40, 12, 24, 40
+    top = pages.nice_max(max(p[1] for p in pts) * 1.05)
+    pw, ph = W - ml - mr, H - mt - mb
+
+    def X(i):
+        return ml + pw * (i + 0.5) / len(pts)
+
+    def Y(val):
+        return mt + ph * (1 - val / top)
+    S = ['<svg class="chart" viewBox="0 0 %d %d" role="img" aria-labelledby="chart-title">' % (W, H),
+         '<title id="chart-title">Seconds a module, each version of the cell</title>']
+    for k in range(5):
+        val = top * k / 4
+        S.append('<line class="grid" x1="%d" y1="%.1f" x2="%d" y2="%.1f"/>' % (ml, Y(val), W - mr, Y(val)))
+        S.append('<text x="%d" y="%.1f" text-anchor="end">%g</text>' % (ml - 6, Y(val) + 4, round(val, 3)))
+    step = max(1, int(math.ceil(len(pts) / 5.0)))
+    for i, (vid, _) in enumerate(pts):
+        if i % step == 0 or i == len(pts) - 1:
+            S.append('<text x="%.1f" y="%d" text-anchor="middle">%s</text>' % (X(i), H - mb + 18, esc(vid)))
+    S.append('<polyline class="line" points="%s"/>' % " ".join(
+        "%.1f,%.1f" % (X(i), Y(val)) for i, (_, val) in enumerate(pts)))
+    for i, (vid, val) in enumerate(pts):
+        S.append('<circle class="pt" cx="%.1f" cy="%.1f" r="4"><title>%s: %.2f s</title></circle>' % (
+            X(i), Y(val), esc(vid), val))
+    for i in (0, len(pts) - 1):
+        S.append('<text class="val" x="%.1f" y="%.1f" text-anchor="%s">%.2f s</text>' % (
+            X(i) + (6 if i == 0 else -6), Y(pts[i][1]) - 9, "start" if i == 0 else "end", pts[i][1]))
+    S.append('<text x="%d" y="%d" text-anchor="middle" class="axis">version</text>' % (ml + pw / 2, H - 4))
+    S.append("</svg>")
+    first, last = pts[0], pts[-1]
+    words = ("From %s to %s the cell's planned seconds a module went from %s to %s over %s versions. "
+             "Each point is a version's committed plan; where a version did worse, it is shown as it is." % (
+                 F.put("chart_first_version", first[0], first[0], "versions.json"),
+                 F.put("chart_last_version", last[0], last[0], "versions.json"),
+                 F.put("chart_first_s", round(first[1], 2), grouped(first[1], 2) + " s", "versions.json"),
+                 F.put("chart_last_s", round(last[1], 2), grouped(last[1], 2) + " s", "versions.json"),
+                 F.put("chart_versions", len(pts), "%d" % len(pts), "versions.json")))
+    return "\n".join(S), words
+
+
+def assumptions(F, inp):
+    rows = []
+    for section, key, label, unit in SHOWN:
+        it = inp["site"][section][key]
+        val = it["value"]
+        text = ("%g" % val if isinstance(val, (int, float)) else str(val)) + (" " + unit if unit else "")
+        rows.append('<tr><th scope="row">%s</th><td class="num">%s</td><td>%s</td>'
+                    '<td><span class="quoted" data-src="%s.%s">%s</span></td></tr>' % (
+                        esc(label), F.put("assumed." + key, val, text, "reference_site.json %s.%s" % (section, key)),
+                        esc(it.get("basis", "")), esc(section), esc(key), esc(clean(it.get("how", "")))))
+    return "\n".join(rows)
+
+
+def not_shown(F, r, cm, card9):
+    proc = card9.get("process") or {}
+    items = [
+        "No hardware has been built. Every figure on this page comes from the project's models: the "
+        "cell's motion planned and in part run in a physics simulation, the site built in a "
+        "simulation of every bay and every rover trip.",
+        "Cost is not reported: no price of the cell, the rovers or a built site is modelled.",
+        "Hours, uptime, the cell's moves and the crew are our assumptions (above), not measurements.",
+        "%s of the modules sit in each row's first bay, which the rover in the model cannot set (there "
+        "is no placed bay for it to join); the modules a day still count them as placed." %
+        F.put("row_end_share", round(r["row_end_share"], 4), grouped(100 * r["row_end_share"], 1) + " %",
+              "site model"),
+    ]
+    if proc.get("all_s"):
+        items.append("The tools' working times in a bay (taking and setting rails and modules, bolting, "
+                     "riveting) are assumed: %s of %s a bay of nine modules, none measured on a tool." % (
+                         F.put("process_assumed_s", proc["all_assumed_s"], grouped(proc["all_assumed_s"], 0) + " s",
+                               "chosen version's scorecard: process"),
+                         F.put("process_all_s", proc["all_s"], grouped(proc["all_s"], 0) + " s",
+                               "chosen version's scorecard: process")))
+    if cm.get("assumed_kg"):
+        items.append("%s of the cell's mass in transit is not from a maker's published figure (derived "
+                     "or assumed)." % F.put("assumed_kg", cm["assumed_kg"]["value"],
+                                            grouped(cm["assumed_kg"]["value"], 1) + " kg", "chosen version's scorecard"))
+    if cm.get("failures_per_bay"):
+        items.append("The cell's faults, %s a bay, are modelled from assumed rates, not counted on a "
+                     "machine." % F.put("failures_per_bay", cm["failures_per_bay"]["value"],
+                                       "%.3g" % cm["failures_per_bay"]["value"], "chosen version's scorecard"))
+    if cm.get("physics_share"):
+        items.append("%s of the cell's planned seconds for a bay are also run in a physics simulation; the "
+                     "rest is planned motion only." % F.put(
+                         "physics_share", round(cm["physics_share"]["value"], 3),
+                         grouped(100 * cm["physics_share"]["value"], 0) + " %", "chosen version's scorecard"))
+    return "\n".join("<li>%s</li>" % i for i in items)
+
+
+def figure(src, alt, caption, tag):
+    return ('<figure><img src="%s" alt="%s" loading="lazy"><figcaption>%s %s</figcaption></figure>'
+            % (esc(src), esc(alt), caption, tag))
+
+
+# ---------------------------------------------------------------- the page
+
+def build(tree, out, commit_given=None):
+    tree = os.path.abspath(tree)
+    commit, day = commit_of(tree, commit_given)
+    F = Figures(commit)
+    with tempfile.TemporaryDirectory() as work:
+        inp, r, picture = site_run(tree, work)
+    pages, reg = registry(tree)
+    v = [x for x in reg.versions if x["id"] == inp["version"]]
+    if not v:
+        raise Error("the site model's cell version %s is not in versions.json" % inp["version"])
+    v = v[0]
+    card9 = reg.card(v)
+    cm = card_measures(card9)
+    mix = mix_of(card9)
+    if "s_per_module" not in mix:
+        raise Error("version %s's scorecard has no seconds a module over the mix" % v["id"])
+    place = load(tree, PLACEMENT_RECORD)
+
+    os.makedirs(os.path.join(out, "media"), exist_ok=True)
+    media = []
+
+    def copy(rel):
+        src = os.path.join(tree, rel)
+        if not os.path.isfile(src):
+            raise Error("a picture the page shows is missing: %s" % rel)
+        name = "media/" + os.path.basename(rel)
+        if name in media:
+            raise Error("two pictures named %s" % os.path.basename(rel))
+        shutil.copyfile(src, os.path.join(out, name))
+        media.append(name)
+        return name
+
+    with open(os.path.join(out, "media", "site_half_built.svg"), "w", encoding="utf-8") as f:
+        f.write(scalable(picture))
+    media.append("media/site_half_built.svg")
+
+    how = []
+    cyc9 = cm["cycle_s"]["value"]
+    how.append(figure(
+        copy(v["recording"]), "The cell assembling a bay of nine modules, the committed plan played back",
+        "<strong>The cell.</strong> Two skids stand either side of a lane. A rover drives into the lane "
+        "with an empty torque tube; arms on the skids set its rails and modules and fasten them, and the "
+        "rover drives out with the finished bay. This is the committed plan of version %s played back: "
+        "a bay of nine modules every %s, %s arms." % (
+            F.put("version", v["id"], v["id"], "site model: the cell's version"),
+            F.put("cycle_s", round(cyc9, 2), grouped(cyc9, 2) + " s", "chosen version's scorecard"),
+            F.put("arms", int(cm["arms"]["value"]), "%d" % cm["arms"]["value"], "chosen version's scorecard")),
+        F.tag("Simulation, planned motion")))
+    how.append(figure(
+        copy(place["recording"]), "The rover setting a finished bay on its piles, in a physics simulation",
+        "<strong>The rover.</strong> It carries the bay beneath its modules along the aisle between rows, "
+        "parks under its place and lowers the bay's tube onto the piles, joining it to the bay before. "
+        "Simulated in physics from the hand-over to the release: %s; with the drive in under the row, "
+        "replayed, %s a bay." % (
+            F.put("placement_s", place["seconds_without_entry"], grouped(place["seconds_without_entry"], 3) + " s",
+                  "field_placement/recording.json"),
+            F.put("placement_with_entry_s", place["seconds_with_entry"],
+                  grouped(place["seconds_with_entry"], 3) + " s", "field_placement/recording.json")),
+        F.tag("Simulation, physics")))
+    for d in extras(tree):
+        how.append(figure(copy(d["picture"]), d["title"], "<strong>%s.</strong> <span class=\"quoted\" "
+                          "data-src=\"%s\">%s</span>" % (esc(d["title"]), esc(d["file"]), esc(d["caption"])),
+                          F.tag(d.get("kind", "Simulation"))))
+    how.append(
+        "<p><strong>The site.</strong> The cell stands on a pad in a corridor of the site and the rovers "
+        "drive the bays out to their rows, %s at a time. When the rows near it are built, the cell is "
+        "stowed and moved to its next station: %s moves on the reference site. Parts come to the cell "
+        "on a shuttle from the laydown. The picture at the top is this simulation, half way through.</p>" % (
+            F.put("fleet", r["fleet"], "%d" % r["fleet"], "site model: reference case"),
+            F.put("moves", r["moves"], "%d" % r["moves"], "site model")))
+
+    chart_svg, chart_words = chart(F, pages, reg)
+    site_name = inp["site"]["site"]["name"].split(",")[0]
+    blob = "%s/blob/%s/site/reference_site.json" % (REPO, commit.split()[0])
+    fill = {
+        "commit": '<code class="commit">%s</code>' % esc(commit),
+        "built_on": (' on <time>%s</time>' % esc(day)) if day else "",
+        "hero": '<img src="media/site_half_built.svg" alt="The reference site seen from above, half built, '
+                'drawn from the simulation\'s record">',
+        "hero_tag": F.tag(),
+        "site_name": esc(site_name),
+        "site_mw": F.put("site_mw", round(r["site_mw"], 1), grouped(r["site_mw"], 1), "site model: the reference site's size"),
+        "headline": headline(F, r, inp, mix, cm, r["site_mw"]),
+        "how": "\n".join(how),
+        "chart": chart_svg,
+        "chart_words": chart_words,
+        "chart_tag": F.tag("Simulation, planned motion"),
+        "assumed": assumptions(F, inp),
+        "assumed_link": esc(blob),
+        "not_shown": not_shown(F, r, cm, card9),
+        "repo": esc(REPO),
+        "commit_link": esc("%s/commit/%s" % (REPO, commit.split()[0])),
+        "dashboard": esc(DASHBOARD),
+        "org": esc(ORG),
+    }
+    with open(os.path.join(HERE, "page.html"), encoding="utf-8") as f:
+        page = f.read()
+    if not chart_svg:
+        page = re.sub(r"<!-- chart -->.*<!-- /chart -->", "", page, flags=re.S)
+
+    def sub(m):
+        if m.group(1) not in fill:
+            raise Error("page.html names {{%s}}, which build.py does not fill" % m.group(1))
+        return fill[m.group(1)]
+    page = re.sub(r"\{\{(\w+)\}\}", sub, page)
+    with open(os.path.join(out, "index.html"), "w", encoding="utf-8") as f:
+        f.write(page)
+    shutil.copyfile(os.path.join(HERE, "style.css"), os.path.join(out, "style.css"))
+    with open(os.path.join(out, "figures.json"), "w", encoding="utf-8") as f:
+        json.dump({"commit": commit, "built_from": "tools/landing/build.py",
+                   "figures": sorted(F.items.values(), key=lambda x: x["key"])}, f, indent=1)
+        f.write("\n")
+    return ["index.html", "style.css", "figures.json"] + media
+
+
+def main(argv):
+    ap = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
+    ap.add_argument("--out", required=True, help="the directory to write the site to")
+    ap.add_argument("--tree", default=os.path.dirname(os.path.dirname(HERE)), help="the checkout to read")
+    ap.add_argument("--commit", help="the commit to name when TREE is not a git checkout")
+    a = ap.parse_args(argv)
+    try:
+        files = build(a.tree, a.out, a.commit)
+    except Error as e:
+        print("build.py: %s" % e, file=sys.stderr)
+        return 1
+    total = 0
+    for name in files:
+        size = os.path.getsize(os.path.join(a.out, name))
+        total += size
+        print("%10d  %s" % (size, name))
+    print("%10d  total" % total)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

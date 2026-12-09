@@ -4,6 +4,12 @@
 load("//bazel:cpus.bzl", "TAKES_2_CPUS")
 load("//tools:py3_test.bzl", "py3_test")
 
+# Task 341: the landing page's test holds its modules a day to this KPI.
+exports_files(
+    ["site.py"],
+    visibility = ["//tools/landing:__pkg__"],
+)
+
 # rover_cell.py on the current tree (the chosen rover-cell version's scores
 # files) and on the fixtures of testdata/: the lines keep the interface and the
 # manifest's ids. The scores files come by glob (rover_cell/scores/rover_cell_*.json):
