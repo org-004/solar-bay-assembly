@@ -59,18 +59,28 @@ GATES = (
 )
 EXTRA_ROOTS = ("site", "rover_cell", "field_placement", "docs")
 
-# The assumptions of the reference site shown on the page, in order: (section, key, label, unit).
+# The assumptions of the reference site shown on the page: (section, key, label, unit, one line of
+# why). A summary: the ones that move the figure most when halved or doubled (site/README.md,
+# "Assumptions of ours"), the mud days and the first weeks' ramp (task 408), then the fleet and
+# the module. The line is written here for a reader in a hurry and holds no digit; the file's
+# full reason is one link away.
 SHOWN = (
-    ("operations", "hours_a_day", "Working hours a day after the weather, before mud days", "h"),
-    ("operations", "mud_days", "Share of those hours lost to ground too wet to drive after heavy rain", ""),
-    ("operations", "cell_reset_min", "Minutes a person takes to clear a stop of the cell", "min"),
-    ("operations", "ramp_start_rate", "Share of the full rate on a new site's first day", ""),
-    ("operations", "ramp_days", "Working days to reach the full rate", ""),
-    ("operations", "rover_uptime", "Share of working time each rover is not stopped by a fault", ""),
-    ("operations", "move_hours", "Hours to move the cell to its next station", "h"),
-    ("operations", "fleet", "Rovers in the reference system", ""),
-    ("operations", "kit_bays", "Bays in one delivery of parts to the cell", ""),
-    ("module", "rating_w", "Module rating", "W"),
+    ("operations", "hours_a_day", "Working hours a day", "h",
+     "Daytime only, every day of the week, less public holidays and ten years of local weather."),
+    ("operations", "mud_days", "Share of those hours lost to mud", "",
+     "After a day of heavy rain the unsealed site is too wet to drive on the next day."),
+    ("operations", "cell_reset_min", "Minutes to clear a stop of the cell", "min",
+     "An attendant at the cell tries first; the harder stops go to a technician based there."),
+    ("operations", "yard_kits", "Deliveries of parts the cell's yard holds", "",
+     "Room for the next load while one is being used."),
+    ("operations", "ramp_start_rate", "Share of the full rate on a site's first day", "",
+     "A new site starts slower, as a published piling crew did."),
+    ("operations", "ramp_days", "Working days to reach the full rate", "",
+     "The rate rises steadily from the first day."),
+    ("operations", "fleet", "Rovers in the reference system", "",
+     "The fleet the reference system is sized at."),
+    ("module", "rating_w", "Module rating", "W",
+     "A mid bin of the published range for a module of this size."),
 )
 
 
@@ -86,14 +96,6 @@ def grouped(x, nd):
 
 def esc(s):
     return html.escape(str(s), quote=True)
-
-
-def clean(text):
-    """A reason from an assumptions file in words for a reader outside the code: references to
-    files, runs, tasks and sources (in parentheses) left out."""
-    text = re.sub(r"\s*\([^()]*(\.md|\.json|\.txt|\.py|library|\brun \d|\btask \d|\bS\d+\b|scorecard|/)[^()]*\)",
-                  "", text)
-    return re.sub(r"\s+", " ", text).strip()
 
 
 class Figures:
@@ -307,53 +309,61 @@ def chart(F, pages, reg):
 
 def assumptions(F, inp):
     rows = []
-    for section, key, label, unit in SHOWN:
+    for section, key, label, unit, why in SHOWN:
         it = inp["site"][section][key]
         val = it["value"]
         text = ("%g" % val if isinstance(val, (int, float)) else str(val)) + (" " + unit if unit else "")
-        rows.append('<tr><th scope="row">%s</th><td class="num">%s</td><td>%s</td>'
-                    '<td><span class="quoted" data-src="%s.%s">%s</span></td></tr>' % (
-                        esc(label), F.put("assumed." + key, val, text, "reference_site.json %s.%s" % (section, key)),
-                        esc(it.get("basis", "")), esc(section), esc(key), esc(clean(it.get("how", "")))))
+        rows.append('<li><div class="what"><strong>%s</strong><span>%s</span></div>'
+                    '<div class="val">%s<span class="basis">%s</span></div></li>' % (
+                        esc(label), esc(why),
+                        F.put("assumed." + key, val, text, "reference_site.json %s.%s" % (section, key)),
+                        esc(it.get("basis", ""))))
     return "\n".join(rows)
 
 
 def not_shown(F, r, cm, card9):
+    """What the page's figures do not yet rest on: a few points, each a short statement and one
+    sentence. The fuller record is the scorecard's and the site model's."""
     proc = card9.get("process") or {}
-    items = [
-        "No hardware has been built. Every figure on this page comes from the project's models: the "
-        "cell's motion planned and in part run in a physics simulation, the site built in a "
-        "simulation of every bay and every rover trip.",
-        "Cost is not reported: no price of the cell, the rovers or a built site is modelled.",
-        "Hours, uptime, the cell's moves and the crew are our assumptions (above), not measurements.",
-        "The joint is calculated, not tested: the rivet's pull-out through the module frame's flange is "
-        "the first test to make, and the rail and rivet are not yet approved by any tracker or module maker.",
-        "%s of the modules sit in each row's first bay, which the rover in the model cannot set (there "
-        "is no placed bay for it to join): people set them, and the modules a day leave them out." %
-        F.put("row_end_share", round(r["row_end_share"], 4), grouped(100 * r["row_end_share"], 1) + " %",
-              "site model"),
-    ]
-    if proc.get("all_s"):
-        items.append("The tools' working times in a bay (taking and setting rails and modules, bolting, "
-                     "riveting) are assumed: %s of %s a bay of nine modules, none measured on a tool." % (
-                         F.put("process_assumed_s", proc["all_assumed_s"], grouped(proc["all_assumed_s"], 0) + " s",
-                               "chosen version's scorecard: process"),
-                         F.put("process_all_s", proc["all_s"], grouped(proc["all_s"], 0) + " s",
-                               "chosen version's scorecard: process")))
-    if cm.get("assumed_kg"):
-        items.append("%s of the cell's mass in transit is not from a maker's published figure (derived "
-                     "or assumed)." % F.put("assumed_kg", cm["assumed_kg"]["value"],
-                                            grouped(cm["assumed_kg"]["value"], 1) + " kg", "chosen version's scorecard"))
-    if cm.get("failures_per_bay"):
-        items.append("The cell's faults, %s a bay, are modelled from assumed rates, not counted on a "
-                     "machine." % F.put("failures_per_bay", cm["failures_per_bay"]["value"],
-                                       "%.3g" % cm["failures_per_bay"]["value"], "chosen version's scorecard"))
+    models = "Every figure on this page comes from the project's models."
     if cm.get("physics_share"):
-        items.append("%s of the cell's planned seconds for a bay are also run in a physics simulation; the "
-                     "rest is planned motion only." % F.put(
-                         "physics_share", round(cm["physics_share"]["value"], 3),
-                         grouped(100 * cm["physics_share"]["value"], 0) + " %", "chosen version's scorecard"))
-    return "\n".join("<li>%s</li>" % i for i in items)
+        models += (" %s of the cell's planned seconds for a bay are also run in a physics simulation; "
+                   "the rest is planned motion only." % F.put(
+                       "physics_share", round(cm["physics_share"]["value"], 3),
+                       grouped(100 * cm["physics_share"]["value"], 0) + " %", "chosen version's scorecard"))
+    items = [
+        ("No hardware has been built.", models),
+        ("The joint is calculated, not tested.",
+         "The rivet's pull-out through the module frame's flange is the first test to make, and the rail "
+         "and rivet are not yet approved by any tracker or module maker."),
+    ]
+    assumed = []
+    if proc.get("all_s"):
+        all_s = F.put("process_all_s", proc["all_s"], grouped(proc["all_s"], 0) + " s",
+                      "chosen version's scorecard: process")
+        if proc["all_assumed_s"] == proc["all_s"]:
+            assumed.append("All %s of the tools' work in a bay of nine modules is assumed, none of it "
+                           "measured on a tool." % all_s)
+        else:
+            assumed.append("%s of the tools' %s of work in a bay of nine modules is assumed, not measured "
+                           "on a tool." % (
+                               F.put("process_assumed_s", proc["all_assumed_s"],
+                                     grouped(proc["all_assumed_s"], 0) + " s",
+                                     "chosen version's scorecard: process"), all_s))
+    if cm.get("failures_per_bay"):
+        assumed.append("The cell's faults, %s a bay, come from assumed rates, not from a machine." % F.put(
+            "failures_per_bay", cm["failures_per_bay"]["value"], "%.3g" % cm["failures_per_bay"]["value"],
+            "chosen version's scorecard"))
+    if assumed:
+        items.append(("Working times and faults are assumed.", " ".join(assumed)))
+    items.append(("People set each row's first bay.",
+                  "The rover in the model cannot set it, with no placed bay to join: %s of the modules, "
+                  "left out of the modules a day." %
+                  F.put("row_end_share", round(r["row_end_share"], 4), grouped(100 * r["row_end_share"], 1) + " %",
+                        "site model")))
+    items.append(("Cost is not reported.",
+                  "This page gives no price for the cell, the rovers or a built site."))
+    return "\n".join("<li><strong>%s</strong> %s</li>" % i for i in items)
 
 
 def moving(src, alt):
