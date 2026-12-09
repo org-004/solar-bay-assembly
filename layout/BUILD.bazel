@@ -1651,6 +1651,25 @@ cc_test(
     ],
 )
 
+# R21: a wait before the retreat of a held step (a rail set on line I, a
+# module set on line K) verifies and one before any other step's is found
+# (task 343); the checker's report of each line is made here, a few seconds.
+cc_test(
+    name = "verify_held_wait_test",
+    size = "medium",
+    srcs = ["verify_held_wait_test.cc"],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES,
+    env = LAYOUT_ENV | {"PLAN_DIR": "rover_cell/plans"},
+    tags = takes_mib(1300),
+    deps = [
+        ":layout",
+        ":layout_check",
+        ":layout_model",
+        ":layout_plan",
+        "@googletest//:gtest_main",
+    ],
+)
+
 cc_test(
     name = "layout_line_test",
     size = "small",

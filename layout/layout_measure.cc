@@ -38,7 +38,7 @@ std::string Fmt(const char* format, ...) {
 
 }  // namespace
 
-bool WaitAtItsWork(const std::vector<Segment>& segs, int g) {
+bool WaitAtItsWork(const std::vector<Segment>& segs, int g, bool retreat_held) {
   auto same = [](const Config& a, const Config& b) {
     double d = 0.0;
     for (size_t j = 0; j < a.size(); ++j) d = std::max(d, std::abs(a[j] - b[j]));
@@ -50,9 +50,10 @@ bool WaitAtItsWork(const std::vector<Segment>& segs, int g) {
   while (before >= 0 && segs[before].kind == "wait") --before;
   int after = g + 1;
   while (after < n && segs[after].kind == "wait") ++after;
-  // Or, line rails_held (run 303), between a set's work and its retreat.
+  // Or, where the step holds its part at its work (HeldAtWork; runs 303, 304),
+  // between its work and its retreat: `retreat_held`.
   return before >= 0 && after < n && segs[before].kind == "work" &&
-         (segs[after].kind == "work" || segs[after].kind == "retreat") && !segs[before].path.empty() &&
+         (segs[after].kind == "work" || (retreat_held && segs[after].kind == "retreat")) && !segs[before].path.empty() &&
          !segs[after].path.empty() && same(segs[before].path.back(), segs[g].path.front()) &&
          same(segs[after].path.front(), segs[g].path.back());
 }
