@@ -60,7 +60,11 @@ STEEL_GRATING = ("steel 19-W-4 1 x 3/16 in", 7.3 * 4.8824)   # 35.6 kg/m2 (Russe
 # deflects 4.5 mm (NAAMM's 1/4 in = 6.4 mm limit) at 33 MPa (allowable ~104): derived, below.
 ALU_GRATING = ("aluminium 19-4 swaged 1-1/4 x 3/16 in", 3.20 * 4.8824)
 GRATING = ALU_GRATING
-K_PAD = 100e6  # N/m3, subgrade modulus of a compacted gravel pad (325, ours; 50-200 plausible)
+# N/m3, the bed's modulus over the runners' flanges in rocking (325's model). Sourced by run 386
+# (README "The pad's modulus"; pad.py): a crushed-aggregate bed accepted at Evd >= 40 MN/m2 (LWD,
+# TP BF-StB B 8.3; Ev2 >= 80 by ZTV E-StB's table) under 7 shim packs of 0.30 m a runner gives
+# >= 161 by elastic theory (DIN 18134's plate, Steinbrenner's layers); 100 kept as the design value.
+K_PAD = 100e6
 
 # AISC Shapes Database v16.0: name, lb/ft, d in, Ix in4, Sx in3, bf in.
 W = [
@@ -253,7 +257,7 @@ def class_of(name):
 
 def pad_compliance(r_in, r_out, bf):
     """rad per N m: the whole skid rocking about its long axis on its two runners' flanges, shimmed
-    their whole length (325's model; K_PAD ours)."""
+    their whole length (325's model; K_PAD the design value sourced by run 386, pad.py)."""
     k_strip = K_PAD * bf * L_SKID
     d = r_in + r_out
     return 1.0 / (2 * k_strip * (d / 2) ** 2)
@@ -845,7 +849,9 @@ def grating_check():
 def emit_rows(name, data):
     """Rows for rover_cell/mass/rows.csv: the layout's skid and pedestal rows (task 344)."""
     src = ("run 381, docs/rover-cell-skids/skid.py (main): 344's rule with 381's allowables (rivet arms: "
-           "the float's capture; KR 210: its set from the plans), lightest over the runner offsets")
+           "the float's capture; KR 210: its set from the plans), lightest over the runner offsets; pad " + (
+               "100 MN/m3: run 386's design value for a bed accepted at Evd >= 40 MN/m2 (README, pad.py)"
+               if K_PAD == 100e6 else "%g MN/m3 (--pad)" % (K_PAD / 1e6)))
     aisc = "https://www.aisc.org/publications/steel-construction-manual-resources/16th-ed-steel-construction-manual/aisc-shapes-database-v16.0/"
     w = csv.writer(sys.stdout, lineterminator="\n")
     for k in "ab":
@@ -1057,9 +1063,9 @@ def main():
                  "module": "[tolerance: 381 R2, 287's slots along the tube (derived); changing moment: the plans' look-to-set change (derived, 349's base_wrench)]"
                  if "module" in notes else "[tolerance: parts.md (derived); M(k): published KUKA (R3300-2 K), 321's static rule (ours)]"}.get(
                      cls["key"], "[tolerance: published/derived parts.md or ours; M(k): KUKA's scaled (ours, 321)]")
-        summary.append("allowable %s arm (%s): tolerance ±%.2f mm, base may change %.4f mrad (%.0f %%); pad %.4f; steel %.3f mrad under M(k max) %.1f kN m %s; share and pad modulus ours" % (
+        summary.append("allowable %s arm (%s): tolerance ±%.2f mm, base may change %.4f mrad (%.0f %%); pad %.4f; steel %.3f mrad under M(k max) %.1f kN m %s; share ours; pad %.0f MN/m3 (386: bed accepted at Evd >= 40, pad.py)" % (
             cls["key"], cls["model"], cls["tol"] * 1e3, al["th_tool"] * 1e3, SHARE * 100, al["th_pad"] * 1e3,
-            al["th_steel_max"] * 1e3, al["ld"]["mk"][1] / 1e3, basis))
+            al["th_steel_max"] * 1e3, al["ld"]["mk"][1] / 1e3, basis, K_PAD / 1e6))
     ft = sum(floor[k]["total"] + floor[k]["peds"] for k in "ab")
     nt = sum(new[k]["total"] + new[k]["peds"] for k in "ab")
     summary.append("R4 floor (transit, winch-off and handling only; stiffness not binding): skid a %.1f + pedestals %.0f, skid b %.1f + pedestals %.0f = %.1f kg; this skid %.1f kg, %+.1f above it" % (
