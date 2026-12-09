@@ -64,8 +64,10 @@ def rows_for(rule, inp, p, in_stop=None):
     site = Site(inp["site"], inp["rover"]["bay_length"])
     if rule == "never":
         return None, False, None, []
+    if in_stop and not p.get("move_in_stop", 0):
+        raise ValueError("--in-stop yes: the window allows no work outside it (move_in_stop 0)")
     if rule == "best":
-        stops = (False, True) if in_stop is None else (bool(in_stop),)
+        stops = ((False, True) if p.get("move_in_stop", 0) else (False,)) if in_stop is None else (bool(in_stop),)
         cands = [(inp, p, None, False)] + [(inp, p, n, st) for n in site_model.RULE_ROWS for st in stops]
         tried = []
         for n, st, sizes, res in _all(cands):
@@ -232,7 +234,8 @@ def main(argv):
     ap.add_argument("--reset", type=float, help="minutes to clear a stop of the cell (default cell_reset_min)")
     ap.add_argument("--rule", default="best")
     ap.add_argument("--in-stop", choices=("best", "yes", "no"), default="best",
-                    help="moves' unpowered steps through the daily stop (best: tried both, with --rule best)")
+                    help="moves' unpowered steps through the daily stop (best: tried both, with --rule best, where the "
+                         "window allows work outside it: move_in_stop 1; the reference allows none, task 375)")
     ap.add_argument("--sweep", action="store_true")
     ap.add_argument("--figure", action="store_true")
     a = ap.parse_args(argv)

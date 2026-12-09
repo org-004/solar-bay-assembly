@@ -8,13 +8,15 @@ Every case is the reference (fleet, field speed, the cell's reset time and the r
 and the envelope) with the best move rule chosen again for it. A halved or doubled value that
 cannot be (an uptime over 1, more than 24 hours a day) is held at its bound, and the line says so.
 The cell's hardware (cell_hardware_q, site/cell_parts.csv) is halved and doubled as a whole.
---reset: the figure at the cell's reset cases (task 361): the reference 3.6 min, an attendant with
-few escalations 1.0 min, no attendant (a roaming technician) 10 min, with the cell's derived uptime.
+--reset: the figure at the cell's reset cases (task 361): the reference 4.6 min (task 375), the 3.6 min
+before it, an attendant with few escalations 1.0 min, no attendant (a roaming technician) 10 min, with
+the cell's derived uptime.
 --levers: the inputs of the other programs instead (the cell's cycle, the placing, the rover).
 --move: the figure at the derived move's low and high cases (reference_site.json move_steps), each
 step at its low or high time, the move rule chosen again (task 339, R5).
---weather: the figure at the weather study's three limit sets (the working window less table A2's
-year loss at each, site/weather/tables.md), and the calendar days to build the site from the 1st
+--weather: the figure at the weather study's three limit sets (the reference window's hours less table A2's
+year loss at each, site/weather/tables.md), at each working window (table A4, task 375: the reference
+07:00-18:00 every day, the consent as written, and "if night work were approved", 06:00-02:00), and the calendar days to build the site from the 1st
 of each month at the proposed limits (the reference case's working hours banked as the weather of
 that month on allows, site/weather/start_month.csv; task 358, R2 and R4).
 """
@@ -125,8 +127,10 @@ def move(inp, out=sys.stdout):
         ref = ref or r["modules_per_day"]
         total = sum(st[c] for st in steps)
         free = sum(st[c] for st in steps if not st["powered"])
-        print("move %-5s %.2f h (%.2f h without cell power, %+.2f h against the %.2f h stop): %4.0f modules a day "
-              "(%+.1f %%), %s" % ("ref" if c == "hours" else c, total, free, stop_h - free, stop_h, r["modules_per_day"],
+        where = ("%+.2f h against the %.2f h stop" % (stop_h - free, stop_h) if inp["site"]["operations"]["move_in_stop"]["value"]
+                 else "all in working time: no work outside the window, move_in_stop 0")
+        print("move %-5s %.2f h (%.2f h without cell power, %s): %4.0f modules a day "
+              "(%+.1f %%), %s" % ("ref" if c == "hours" else c, total, free, where, r["modules_per_day"],
                                   100 * (r["modules_per_day"] - ref) / ref,
                                   site_run.zone_name(r["rows_per_zone"], r["in_stop"])), file=out)
         out.flush()
@@ -141,17 +145,37 @@ def weather(inp, tree, out=sys.stdout):
         r = site_run.run_case(inp, overrides={"hours_a_day": sets[s]})
         if ref is None:
             ref = r
-        print("weather %-8s %5.2f h a day (%.2f lost): %4.0f modules a day (%+.1f %%), site %.1f days" % (
-            s, sets[s], h["window_h"] - sets[s], r["modules_per_day"],
+        print("weather %-8s %5.2f h a day (%.2f lost to the weather): %4.0f modules a day (%+.1f %%), site %.1f days" % (
+            s, sets[s], site_weather.windows(tree)["reference"]["open_h"] - sets[s], r["modules_per_day"],
             100 * (r["modules_per_day"] - ref["modules_per_day"]) / ref["modules_per_day"], r["days"]), file=out)
         out.flush()
+    windows(inp, tree, out)
     need = ref["days"] * ref["hours_a_day"]
     days = site_weather.calendar_days(tree, need)
     print("start month (proposed limits; %.0f working hours, %.1f days at the year's %.2f h): %s" % (
         need, ref["days"], ref["hours_a_day"], ", ".join("%s %.1f" % (m, d) for m, d in days.items())), file=out)
 
 
-RESETS = (("reference: an attendant, 20 % escalated", None), ("an attendant, few escalations", 1.0),
+def windows(inp, tree, out=sys.stdout):
+    """Task 375: the figure at each working window of reference_site.json (hours_a_day windows), its hours a
+    day table A4's at the proposed limits, its clock start and move rule the window's own."""
+    rows = site_weather.windows(tree)
+    ref = None
+    for name, w in inp["site"]["operations"]["hours_a_day"]["windows"].items():
+        a4 = rows[name]
+        r = site_run.run_case(inp, overrides={"hours_a_day": a4["hours"], "work_starts_h": w["work_starts_h"],
+                                              "move_in_stop": w["move_in_stop"],
+                                              "window_h": max(s[1] - s[0] for s in w["days"] if s)})
+        ref = ref or r["modules_per_day"]
+        print("window %-9s %5.2f h a day (%g h a week, %.3f h a calendar day, %.2f %% lost to the weather): %4.0f modules "
+              "a day (%+.1f %%), site %.1f days -- %s" % (
+                  name, a4["hours"], a4["week_h"], a4["open_h"], 100 * a4["lost_share"], r["modules_per_day"],
+                  100 * (r["modules_per_day"] - ref) / ref, r["days"], w["label"]), file=out)
+        out.flush()
+
+
+RESETS = (("reference: an attendant tries first, 26 % escalated to a technician", None),
+          ("before task 375: an attendant, 20 % escalated, no try billed", 3.6), ("an attendant, few escalations", 1.0),
           ("no attendant, a roaming technician", 10.0))
 
 

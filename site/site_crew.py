@@ -4,7 +4,7 @@
 Reads the crew of site/reference_site.json ('crew') and a run's figures (site_model.run's result or
 the record's summary line: working_s, days, hours_a_day, moves, move_h, fleet, rover_modules,
 modules). Shift trades are paid every hour of the shift window, the weather's stops included up to the
-award's limit (crew 'paid', task 371): the working hours of the build times paid_h_a_day / hours_a_day;
+award's limit (crew 'paid', task 371) and the public holidays averaged into the window (task 375): the working hours of the build times paid_h_a_day / hours_a_day;
 the move crew works each move's hours and its prep. Standard library only; no wage or cost.
 """
 
@@ -26,17 +26,19 @@ def people(t, case="reference", fleet=10):
 
 
 def paid(inp, hours_a_day):
-    """Hours a shift position is paid a working day: the hours worked plus the weather's stop (the
-    window less the reference hours worked), the stop paid up to the award's limit (crew 'paid'):
-    {stop_h, stop_paid_h, limit_h_a_day, lost_h_per_period, paid_h_a_day}."""
+    """Hours a shift position is paid a working day: the hours worked, the weather's stop (the window
+    less the public holidays averaged in and the reference hours worked) paid up to the award's limit
+    (crew 'paid'), and the public holidays averaged in (paid, not worked; task 375):
+    {stop_h, stop_paid_h, holiday_h, limit_h_a_day, lost_h_per_period, paid_h_a_day}."""
     h = inp["site"]["operations"]["hours_a_day"]
     w = h["window_h"]
-    stop = max(0.0, w - h["value"])
+    hol = w * h.get("public_holidays_a_year", 0) / 365.25 if h["windows"]["reference"]["holidays_off"] else 0.0
+    stop = max(0.0, w - hol - h["value"])
     a = inp["site"]["crew"]["paid"]
     limit = w * a["limit_h_per_period"] / a["ordinary_h_per_period"]
     stop_paid = min(stop, limit)
-    return {"window_h": w, "stop_h": stop, "stop_paid_h": stop_paid, "limit_h_a_day": limit,
-            "lost_h_per_period": a["ordinary_h_per_period"] * stop / w, "paid_h_a_day": hours_a_day + stop_paid}
+    return {"window_h": w, "stop_h": stop, "stop_paid_h": stop_paid, "holiday_h": hol, "limit_h_a_day": limit,
+            "lost_h_per_period": a["ordinary_h_per_period"] * stop / w, "paid_h_a_day": hours_a_day + stop_paid + hol}
 
 
 def crew(inp, r, case="reference"):
@@ -90,10 +92,11 @@ def lines(inp, r):
           ", ".join("%s %d (%d moves of %.2f h)" % (x[1].replace("_", " "), x[4], r["moves"], r["move_h"]) for x in move_rows)))
     p = c["pay"]
     a = inp["site"]["crew"]["paid"]
-    w("paid hours a day (crew 'paid'): %.2f -- %g h worked and %.2f of the weather's %.2f h stop (%s: up to %g h in %g "
-      "ordinary hours, %.2f h a day of the %g h window; the stop takes %.1f h of them)" % (
+    w("paid hours a day (crew 'paid'): %.2f -- %g h worked, %.2f of the weather's %.2f h stop (%s: up to %g h in %g "
+      "ordinary hours, %.2f h a day of the %g h window; the stop takes %.1f h of them) and %.2f h of public holidays "
+      "averaged in (paid, not worked)" % (
           p["paid_h_a_day"], r["hours_a_day"], p["stop_paid_h"], p["stop_h"], a["clause"], a["limit_h_per_period"],
-          a["ordinary_h_per_period"], p["limit_h_a_day"], p["window_h"], p["lost_h_per_period"]))
+          a["ordinary_h_per_period"], p["limit_h_a_day"], p["window_h"], p["lost_h_per_period"], p["holiday_h"]))
     w("person-hours a day (paid): the system's %.1f, the site's %.1f (%d and %d people a shift over %.2f paid h a day; "
       "the move crew %.0f person-hours over the build's %.1f days)" % (
           c["per_day"]["system"], c["per_day"]["site"], c["shift"]["system"], c["shift"]["site"], p["paid_h_a_day"],
