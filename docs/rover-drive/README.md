@@ -18,3 +18,11 @@
   `--check` exits 0 only if the envelope holds those fields.
 - `drive327.py` sizes at 327's 2,440 kg and 1.0 m/s, so it now reports the drive fields as differing.
 - Entry in `interfaces/README.md`, "Changes", 2026-12-09 (task 362).
+
+# The laden rover on published soils (task 367)
+
+- `soil367.py` (stdlib, `python3 -I docs/rover-drive/soil367.py [--check]` from the repository's root;
+  output in `soil367_output.txt`): 327's Brixius start and climb at the envelope's laden 2,828.6 kg on
+  15 % along with 5 % across, over the soils of `soil367.md` (published sources), with R3's tyre and
+  drive options and the empty rover's braking downhill. `--check` exits 0 only if 327's own ratios
+  reproduce at 2,440 kg, 362's at 2,828.6 kg, and the output equals the committed file.

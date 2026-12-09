@@ -1,0 +1,47 @@
+masses (envelope, task 362): laden 2828.6 kg = drive_driven_wheel_load 27442 N / (g cos 15 %); empty 2418.3 kg
+
+R2: the laden rover (2828.6 kg) on 15 % along with 5 % across; Brixius at 20 % slip; mass centre 0.80 m (ours)
+| soil | CI MPa | Bn | gross traction | start needs (1 m/s^2) | start ratio | steady climb needs | climb ratio | 327's form: start / climb |
+|---|---|---|---|---|---|---|---|---|
+| firm (dry or trafficked aisle) | 1.5 | 22.6 | 0.648 | 0.359 | **1.80x** | 0.256 | **2.54x** | 1.93x / 2.78x |
+| medium (wet, trafficked; 'sufficient') | 0.7 | 10.5 | 0.481 | 0.420 | **1.15x** | 0.316 | **1.52x** | 1.25x / 1.70x |
+| soft end of design (traffic limit) | 0.5 | 7.5 | 0.397 | 0.464 | **0.86x** | 0.360 | **1.10x** | 0.94x / 1.24x |
+| 327's soft (below the traffic limit) | 0.3 | 4.5 | 0.284 | 0.565 | **0.50x** | 0.460 | **0.62x** | 0.56x / 0.70x |
+
+steepest along grade the laden rover starts on, with 5 % across (bisection on the ratio = 1)
+| soil | CI MPa | at 1 m/s^2 (327's start) | at 0.3 m/s^2 | creeping (0 m/s^2, steady climb) |
+|---|---|---|---|---|
+| firm (dry or trafficked aisle) | 1.5 | 44.0 % | 52.3 % | 56.1 % |
+| medium (wet, trafficked; 'sufficient') | 0.7 | 21.3 % | 29.2 % | 32.7 % |
+| soft end of design (traffic limit) | 0.5 | 8.2 % | 15.7 % | 19.0 % |
+| 327's soft (below the traffic limit) | 0.3 | 0.0 % | 0.0 % | 0.0 % |
+
+R3: options at the soft end of the design range (CI 0.5 MPa), laden, 15 % along + 5 % across
+| option | added mass | start ratio (1 m/s^2 unless the option says) | climb ratio | steepest start | what else it changes |
+|---|---|---|---|---|---|
+| as is: 6.50-10, b 0.165, deflection 0.20 (327, ours) | +0 kg | 0.86x | 1.10x | 8.2 % | - |
+| tyre as stiff as run 128's central 300 kN/m: deflection 0.14 (der) | +0 kg | 0.73x | 0.93x | 1.6 % | not a fix: what the start is if the tyres run hard |
+| full width allowed: 6.50-10 at b 0.179 (Camso 10PR) | +0 kg | 0.89x | 1.15x | 9.9 % | uses the 180 mm cap's 5.5 mm a side (352) |
+| lower inflation: run 128's soil tyre, 150 kN/m: deflection 0.28 (der) | +0 kg | 1.01x | 1.32x | 15.4 % | tyre k 150 kN/m: locked corners 148 kN/m (rover-speed.md); ride is task 365's |
+| larger tyre: 6.00-16 8PR (BKT Commander: 175 x 750 mm) | +25 kg | 1.20x | 1.61x | 23.7 % | +25 kg is ours; 707 kg a wheel vs 670 kg listed at 30 km/h; +27 % wheel torque (radius 0.357 m); wheel wells, steer sweep, transport fit unchecked |
+| start gently on soft ground: 0.3 m/s^2, not 1.0 | +0 kg | 1.02x | 1.10x | 15.7 % | a drive rule: ~2.3 s more per uphill start to 2 m/s (der), outside placed_s |
+| deflection 0.28 and start gently (0.3 m/s^2) | +0 kg | 1.21x | 1.32x | 23.1 % | both of the above |
+| 6.00-16 and deflection 0.25 | +25 kg | 1.31x | 1.77x | 27.9 % | both hardware changes |
+
+R4: the empty rover (2418.3 kg) going down 15 % with 5 % across, braking at 20 % skid (mass centre 0.55 m, ours)
+| soil | CI MPa | stop at 1 m/s^2: needs | brakes give | ratio | hold still: ratio | greatest deceleration |
+|---|---|---|---|---|---|---|
+| firm (dry or trafficked aisle) | 1.5 | 0.253 | 0.672 | **2.65x** | 4.48x | 5.02 m/s^2 |
+| medium (wet, trafficked; 'sufficient') | 0.7 | 0.253 | 0.521 | **2.06x** | 3.48x | 3.58 m/s^2 |
+| soft end of design (traffic limit) | 0.5 | 0.253 | 0.437 | **1.73x** | 2.91x | 2.77 m/s^2 |
+| 327's soft (below the traffic limit) | 0.3 | 0.253 | 0.316 | **1.25x** | 2.11x | 1.61 m/s^2 |
+
+sensitivity at the soft end (0.5 MPa), laden start ratio on 15 % + 5 %:
+- mass centre 0 / 0.80 / 1.20 m: 0.862 / 0.856 / 0.848
+- slip 0.15 / 0.20 / 0.30: 0.769 / 0.856 / 0.938
+- no cross slope: 0.865; 327's resistance (no slip term): 0.930
+- cone index that gives a start ratio of 1.00 as is: 0.59 MPa; with 6.00-16 + deflection 0.25: 0.35 MPa
+- deflection the published tyre k gives (run 128: 150 / 300 / 500 kN/m) at 6860 N a wheel: 0.28 / 0.14 / 0.08
+  start ratio at those deflections: 1.010 / 0.731 / 0.606 (327's 0.20: 0.856)
+- laden on 0 % along + 5 % across at 0.3 MPa: creep ratio 0.903 (it cannot move)
+- laden (not empty) going down 15 % + 5 % at 0.5 MPa: stop at 1 m/s^2 1.57x, greatest deceleration 2.39 m/s^2
