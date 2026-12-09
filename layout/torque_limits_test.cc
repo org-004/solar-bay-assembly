@@ -23,6 +23,7 @@
 #include <nlohmann/json.hpp>
 
 #include "layout/layout.h"
+#include "layout/scorecard.h"
 #include "layout/scorecard_torque.h"
 #include "layout/torque_limits.h"
 
