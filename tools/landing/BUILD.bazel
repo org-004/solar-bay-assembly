@@ -4,11 +4,15 @@
 load("//tools:py3_test.bzl", "py3_test")
 
 # Runs build.py on the tree beside the KPI (kpi/site.py) and the site model's printed figures
-# (three processes at once, about 50 s) and compares each figure on the page with its source;
-# no digit typed into the page or its template, no outside resource, under 8 MB.
+# (three processes at once, about 50 s alone) and compares each figure on the page with its
+# source; no digit typed into the page or its template, no outside resource, under 8 MB.
+# Under tools/check.sh beside the whole suite it took 161 s (task 339) and then 273 s (task 358)
+# of medium's 300 s; the timeout is long (900 s) so the machine's load cannot fail it. What it
+# checks is unchanged.
 py3_test(
     name = "landing_test",
     size = "medium",
+    timeout = "long",
     srcs = [
         "build.py",
         "drawing.py",
