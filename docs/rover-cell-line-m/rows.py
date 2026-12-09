@@ -27,6 +27,10 @@ _spec = importlib.util.spec_from_file_location(
     "rows_n", os.path.join(HERE, "..", "rover-cell-line-n", "rows_n.py"))
 ROWS_N = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(ROWS_N)
+_spec = importlib.util.spec_from_file_location(
+    "rows_o", os.path.join(HERE, "..", "rover-cell-line-o", "rows_o.py"))
+ROWS_O = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(ROWS_O)  # Line O (task 387): N's rows but the docks and a pedestal.
 
 # L's rows M does not keep: (category, start of the item's text).
 DROP = [("arms", "KUKA KR 20 R1810-2: rivet arms"),
@@ -148,7 +152,7 @@ def build():
         with open(ROWS, "w", newline="") as f:
             f.write(text)
     # Line N (task 385) is M's equipment: every M row counts N too (docs/rover-cell-line-n/rows_n.py).
-    return ROWS_N.build(out + skid)
+    return ROWS_O.build(ROWS_N.build(out + skid))
 
 
 def main(argv):

@@ -1,0 +1,20 @@
+diff --git a/layout/layout_check.cc b/layout/layout_check.cc
+index 7a753de..cb4b3d4 100644
+--- a/layout/layout_check.cc
++++ b/layout/layout_check.cc
+@@ -1223,6 +1223,15 @@ void Checker::WalkLeg(Job& job, int leg, const Approach& rule) {
+   Vec dir = V(dir3);
+   if (frame == "tool") {
+     dir = r0 * dir;
++  } else if (frame == "world" && job.point.kind == "module_take") {
++    // Probe (task 382): a world-frame take leg is written for a pallet at
++    // yaw 90 (glass toward +X); turn it with the pallet's own yaw.
++    int pallet = -1, slot = -1;
++    PalletPlaceOf(L_, job.point.index, &pallet, &slot);
++    if (pallet >= 0 && pallet < static_cast<int>(L_.pallets.size())) {
++      const double turn = (L_.pallets[pallet].yaw_deg - 90.0) * M_PI / 180.0;
++      dir = Eigen::AngleAxisd(turn, Eigen::Vector3d::UnitZ()).toRotationMatrix() * dir;
++    }
+   } else if (frame != "world") {
+     r.why = "the rule's frame \"" + frame + "\" is not \"tool\" or \"world\"";
+     return;

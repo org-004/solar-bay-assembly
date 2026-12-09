@@ -144,6 +144,15 @@ double IndexDistance(const Line& line);
 // The module_take point `index` of the layout: its pallet and its place on
 // it (0 taken first). Without points the pallets follow in order.
 void PalletPlaceOf(const Layout& l, int index, int* pallet, int* slot);
+// A take's leg given in its pallet's own frame (approach rule frame "pallet",
+// task 387): `dir` turned about z by the yaw_deg of the pallet module_take
+// point `index` is on, as the scene places the pallet (layout_model.cc). A
+// pallet of modules on edge stacks them along its +y, the glass of each
+// toward -y, so [0, -0.7071, 0.7071] draws the module out of the stack and
+// up at 45 degrees at any yaw; a "world" leg written for yaw 90 drags it
+// through the stack of a pallet at yaw 180 (task 382's probe). Zero when
+// `kind` is not "module_take" or the point is on no pallet.
+Vec3 PalletLegDirection(const Layout& l, const std::string& kind, int index, const Vec3& dir);
 // The module_take point behind `index` on its pallet (index + 1 without
 // points); -1 when it is the pallet's last.
 int NextOnPallet(const Layout& l, int index);

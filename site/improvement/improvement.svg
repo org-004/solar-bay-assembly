@@ -2,7 +2,7 @@
 <title>The rover cell's measure by chosen version, and the inference dollars of each step</title>
 <rect width="1240" height="902" fill="#ffffff"/>
 <text x="70" y="22" font-size="15" font-weight="bold" fill="#222">How the rover cell's design improved by itself: each step and the inference dollars it took</text>
-<text x="70" y="40" font-size="11" fill="#a33">Planned and simulated, not measured. Drawn by python3 site/improvement/improvement.py from the tree at 2a39d81 and the ledger export of ac2ec8d (runs to 2026-12-09 09:59 UTC).</text>
+<text x="70" y="40" font-size="11" fill="#a33">Planned and simulated, not measured. Drawn by python3 site/improvement/improvement.py from the tree at 77cdaf1 and the ledger export of ac2ec8d (runs to 2026-12-09 09:59 UTC).</text>
 <text x="70" y="56" font-size="10" fill="#555">A step is a chosen version or a re-scoring of the chosen card. Dashed red lines are changes of the measure's definition, not steps.</text>
 <text x="70" y="82" font-size="12" font-weight="bold" fill="#222">Seconds a module (lower is better): P0 until the owner's change, then a gate</text>
 <line x1="70" y1="292.0" x2="1180" y2="292.0" stroke="#e3e6ea"/>
@@ -18,70 +18,72 @@
 <line x1="70" y1="92.0" x2="1180" y2="92.0" stroke="#e3e6ea"/>
 <text x="65" y="95.0" text-anchor="end" fill="#444">80</text>
 <text transform="translate(14 192.0) rotate(-90)" text-anchor="middle" fill="#444">s a module</text>
-<line x1="642.9" y1="247.0" x2="1180" y2="247.0" stroke="#a33" stroke-dasharray="2,2"/>
-<text x="646.9" y="260.0" fill="#a33">gate: under 18 s a module, from the owner's change</text>
-<polyline fill="none" stroke="#7a8ea6" stroke-width="1.6" stroke-dasharray="4,3" points="87.9,112.1 123.7,137.4 159.5,142.9 195.3,138.1 231.1,133.8 266.9,148.4 302.7,158.5"/>
-<circle cx="87.9" cy="112.1" r="3.5" fill="#ffffff" stroke="#7a8ea6" stroke-width="1.5"/>
-<text x="87.9" y="105.1" text-anchor="middle" font-size="9" fill="#222">72.0</text>
-<circle cx="123.7" cy="137.4" r="3.5" fill="#ffffff" stroke="#7a8ea6" stroke-width="1.5"/>
-<text x="123.7" y="130.4" text-anchor="middle" font-size="9" fill="#222">61.9</text>
-<circle cx="159.5" cy="142.9" r="3.5" fill="#ffffff" stroke="#7a8ea6" stroke-width="1.5"/>
-<text x="159.5" y="135.9" text-anchor="middle" font-size="9" fill="#222">59.6</text>
-<circle cx="195.3" cy="138.1" r="3.5" fill="#ffffff" stroke="#7a8ea6" stroke-width="1.5"/>
-<text x="195.3" y="131.1" text-anchor="middle" font-size="9" fill="#222">61.6</text>
-<circle cx="231.1" cy="133.8" r="3.5" fill="#ffffff" stroke="#7a8ea6" stroke-width="1.5"/>
-<text x="231.1" y="126.8" text-anchor="middle" font-size="9" fill="#222">63.3</text>
-<circle cx="266.9" cy="148.4" r="3.5" fill="#ffffff" stroke="#7a8ea6" stroke-width="1.5"/>
-<text x="266.9" y="141.4" text-anchor="middle" font-size="9" fill="#222">57.4</text>
-<circle cx="302.7" cy="158.5" r="3.5" fill="#ffffff" stroke="#7a8ea6" stroke-width="1.5"/>
-<text x="302.7" y="151.5" text-anchor="middle" font-size="9" fill="#222">53.4</text>
-<polyline fill="none" stroke="#1f5fa8" stroke-width="1.6"  points="338.5,155.7 374.4,163.2 410.2,165.9 446.0,161.9 481.8,175.6 517.6,182.3 553.4,185.1 589.2,186.8 625.0,188.5 660.8,193.4 696.6,246.8 732.4,251.9 768.2,251.7 804.0,254.9 839.8,252.9 875.6,253.0 911.5,253.0 947.3,253.0 983.1,253.0 1018.9,247.3 1054.7,248.5 1090.5,248.5 1126.3,248.5"/>
-<circle cx="338.5" cy="155.7" r="3.5" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="1.5"/>
-<text x="338.5" y="148.7" text-anchor="middle" font-size="9" fill="#222">54.5</text>
-<circle cx="374.4" cy="163.2" r="3.5" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="1.5"/>
-<text x="374.4" y="156.2" text-anchor="middle" font-size="9" fill="#222">51.5</text>
-<circle cx="410.2" cy="165.9" r="3.5" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="1.5"/>
-<text x="410.2" y="158.9" text-anchor="middle" font-size="9" fill="#222">50.5</text>
-<circle cx="446.0" cy="161.9" r="3.5" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="1.5"/>
-<text x="446.0" y="154.9" text-anchor="middle" font-size="9" fill="#222">52.1</text>
-<circle cx="481.8" cy="175.6" r="3.5" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="1.5"/>
-<text x="481.8" y="168.6" text-anchor="middle" font-size="9" fill="#222">46.6</text>
-<circle cx="517.6" cy="182.3" r="3.5" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="1.5"/>
-<text x="517.6" y="175.3" text-anchor="middle" font-size="9" fill="#222">43.9</text>
-<circle cx="553.4" cy="185.1" r="3.5" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="1.5"/>
-<text x="553.4" y="178.1" text-anchor="middle" font-size="9" fill="#222">42.7</text>
-<circle cx="589.2" cy="186.8" r="3.5" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="1.5"/>
-<text x="589.2" y="179.8" text-anchor="middle" font-size="9" fill="#222">42.1</text>
-<circle cx="625.0" cy="188.5" r="3.5" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="1.5"/>
-<text x="625.0" y="181.5" text-anchor="middle" font-size="9" fill="#222">41.4</text>
-<circle cx="660.8" cy="193.4" r="3.5" fill="#ffffff" stroke="#1f5fa8" stroke-width="1.5"/>
-<text x="660.8" y="186.4" text-anchor="middle" font-size="9" fill="#222">39.4</text>
-<circle cx="696.6" cy="246.8" r="3.5" fill="#ffffff" stroke="#1f5fa8" stroke-width="1.5"/>
-<text x="696.6" y="239.8" text-anchor="middle" font-size="9" fill="#222">18.1</text>
-<circle cx="732.4" cy="251.9" r="3.5" fill="#ffffff" stroke="#1f5fa8" stroke-width="1.5"/>
-<text x="732.4" y="244.9" text-anchor="middle" font-size="9" fill="#222">16.1</text>
-<circle cx="768.2" cy="251.7" r="3.5" fill="#ffffff" stroke="#1f5fa8" stroke-width="1.5"/>
-<text x="768.2" y="244.7" text-anchor="middle" font-size="9" fill="#222">16.1</text>
-<circle cx="804.0" cy="254.9" r="3.5" fill="#ffffff" stroke="#1f5fa8" stroke-width="1.5"/>
-<text x="804.0" y="247.9" text-anchor="middle" font-size="9" fill="#222">14.9</text>
-<circle cx="839.8" cy="252.9" r="3.5" fill="#ffffff" stroke="#1f5fa8" stroke-width="1.5"/>
-<text x="839.8" y="245.9" text-anchor="middle" font-size="9" fill="#222">15.6</text>
-<circle cx="875.6" cy="253.0" r="3.5" fill="#ffffff" stroke="#1f5fa8" stroke-width="1.5"/>
-<text x="875.6" y="246.0" text-anchor="middle" font-size="9" fill="#222">15.6</text>
-<circle cx="911.5" cy="253.0" r="3.5" fill="#ffffff" stroke="#1f5fa8" stroke-width="1.5"/>
-<text x="911.5" y="246.0" text-anchor="middle" font-size="9" fill="#222">15.6</text>
-<circle cx="947.3" cy="253.0" r="3.5" fill="#ffffff" stroke="#1f5fa8" stroke-width="1.5"/>
-<text x="947.3" y="246.0" text-anchor="middle" font-size="9" fill="#222">15.6</text>
-<circle cx="983.1" cy="253.0" r="3.5" fill="#ffffff" stroke="#1f5fa8" stroke-width="1.5"/>
-<text x="983.1" y="246.0" text-anchor="middle" font-size="9" fill="#222">15.6</text>
-<circle cx="1018.9" cy="247.3" r="3.5" fill="#ffffff" stroke="#1f5fa8" stroke-width="1.5"/>
-<text x="1018.9" y="240.3" text-anchor="middle" font-size="9" fill="#222">17.9</text>
-<circle cx="1054.7" cy="248.5" r="3.5" fill="#ffffff" stroke="#1f5fa8" stroke-width="1.5"/>
-<text x="1054.7" y="241.5" text-anchor="middle" font-size="9" fill="#222">17.4</text>
-<circle cx="1090.5" cy="248.5" r="3.5" fill="#ffffff" stroke="#1f5fa8" stroke-width="1.5"/>
-<text x="1090.5" y="241.5" text-anchor="middle" font-size="9" fill="#222">17.4</text>
-<circle cx="1126.3" cy="248.5" r="3.5" fill="#ffffff" stroke="#1f5fa8" stroke-width="1.5"/>
-<text x="1126.3" y="241.5" text-anchor="middle" font-size="9" fill="#222">17.4</text>
+<line x1="625.0" y1="247.0" x2="1180" y2="247.0" stroke="#a33" stroke-dasharray="2,2"/>
+<text x="629.0" y="260.0" fill="#a33">gate: under 18 s a module, from the owner's change</text>
+<polyline fill="none" stroke="#7a8ea6" stroke-width="1.6" stroke-dasharray="4,3" points="87.3,112.1 122.0,137.4 156.7,142.9 191.4,138.1 226.1,133.8 260.8,148.4 295.5,158.5"/>
+<circle cx="87.3" cy="112.1" r="3.5" fill="#ffffff" stroke="#7a8ea6" stroke-width="1.5"/>
+<text x="87.3" y="105.1" text-anchor="middle" font-size="9" fill="#222">72.0</text>
+<circle cx="122.0" cy="137.4" r="3.5" fill="#ffffff" stroke="#7a8ea6" stroke-width="1.5"/>
+<text x="122.0" y="130.4" text-anchor="middle" font-size="9" fill="#222">61.9</text>
+<circle cx="156.7" cy="142.9" r="3.5" fill="#ffffff" stroke="#7a8ea6" stroke-width="1.5"/>
+<text x="156.7" y="135.9" text-anchor="middle" font-size="9" fill="#222">59.6</text>
+<circle cx="191.4" cy="138.1" r="3.5" fill="#ffffff" stroke="#7a8ea6" stroke-width="1.5"/>
+<text x="191.4" y="131.1" text-anchor="middle" font-size="9" fill="#222">61.6</text>
+<circle cx="226.1" cy="133.8" r="3.5" fill="#ffffff" stroke="#7a8ea6" stroke-width="1.5"/>
+<text x="226.1" y="126.8" text-anchor="middle" font-size="9" fill="#222">63.3</text>
+<circle cx="260.8" cy="148.4" r="3.5" fill="#ffffff" stroke="#7a8ea6" stroke-width="1.5"/>
+<text x="260.8" y="141.4" text-anchor="middle" font-size="9" fill="#222">57.4</text>
+<circle cx="295.5" cy="158.5" r="3.5" fill="#ffffff" stroke="#7a8ea6" stroke-width="1.5"/>
+<text x="295.5" y="151.5" text-anchor="middle" font-size="9" fill="#222">53.4</text>
+<polyline fill="none" stroke="#1f5fa8" stroke-width="1.6"  points="330.2,155.7 364.8,163.2 399.5,165.9 434.2,161.9 468.9,175.6 503.6,182.3 538.3,185.1 573.0,186.8 607.7,188.5 642.3,193.4 677.0,246.8 711.7,251.9 746.4,251.7 781.1,254.9 815.8,252.9 850.5,253.0 885.2,253.0 919.8,253.0 954.5,253.0 989.2,247.3 1023.9,248.5 1058.6,248.5 1093.3,248.5 1128.0,249.4"/>
+<circle cx="330.2" cy="155.7" r="3.5" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="330.2" y="148.7" text-anchor="middle" font-size="9" fill="#222">54.5</text>
+<circle cx="364.8" cy="163.2" r="3.5" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="364.8" y="156.2" text-anchor="middle" font-size="9" fill="#222">51.5</text>
+<circle cx="399.5" cy="165.9" r="3.5" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="399.5" y="158.9" text-anchor="middle" font-size="9" fill="#222">50.5</text>
+<circle cx="434.2" cy="161.9" r="3.5" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="434.2" y="154.9" text-anchor="middle" font-size="9" fill="#222">52.1</text>
+<circle cx="468.9" cy="175.6" r="3.5" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="468.9" y="168.6" text-anchor="middle" font-size="9" fill="#222">46.6</text>
+<circle cx="503.6" cy="182.3" r="3.5" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="503.6" y="175.3" text-anchor="middle" font-size="9" fill="#222">43.9</text>
+<circle cx="538.3" cy="185.1" r="3.5" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="538.3" y="178.1" text-anchor="middle" font-size="9" fill="#222">42.7</text>
+<circle cx="573.0" cy="186.8" r="3.5" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="573.0" y="179.8" text-anchor="middle" font-size="9" fill="#222">42.1</text>
+<circle cx="607.7" cy="188.5" r="3.5" fill="#1f5fa8" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="607.7" y="181.5" text-anchor="middle" font-size="9" fill="#222">41.4</text>
+<circle cx="642.3" cy="193.4" r="3.5" fill="#ffffff" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="642.3" y="186.4" text-anchor="middle" font-size="9" fill="#222">39.4</text>
+<circle cx="677.0" cy="246.8" r="3.5" fill="#ffffff" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="677.0" y="239.8" text-anchor="middle" font-size="9" fill="#222">18.1</text>
+<circle cx="711.7" cy="251.9" r="3.5" fill="#ffffff" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="711.7" y="244.9" text-anchor="middle" font-size="9" fill="#222">16.1</text>
+<circle cx="746.4" cy="251.7" r="3.5" fill="#ffffff" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="746.4" y="244.7" text-anchor="middle" font-size="9" fill="#222">16.1</text>
+<circle cx="781.1" cy="254.9" r="3.5" fill="#ffffff" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="781.1" y="247.9" text-anchor="middle" font-size="9" fill="#222">14.9</text>
+<circle cx="815.8" cy="252.9" r="3.5" fill="#ffffff" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="815.8" y="245.9" text-anchor="middle" font-size="9" fill="#222">15.6</text>
+<circle cx="850.5" cy="253.0" r="3.5" fill="#ffffff" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="850.5" y="246.0" text-anchor="middle" font-size="9" fill="#222">15.6</text>
+<circle cx="885.2" cy="253.0" r="3.5" fill="#ffffff" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="885.2" y="246.0" text-anchor="middle" font-size="9" fill="#222">15.6</text>
+<circle cx="919.8" cy="253.0" r="3.5" fill="#ffffff" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="919.8" y="246.0" text-anchor="middle" font-size="9" fill="#222">15.6</text>
+<circle cx="954.5" cy="253.0" r="3.5" fill="#ffffff" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="954.5" y="246.0" text-anchor="middle" font-size="9" fill="#222">15.6</text>
+<circle cx="989.2" cy="247.3" r="3.5" fill="#ffffff" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="989.2" y="240.3" text-anchor="middle" font-size="9" fill="#222">17.9</text>
+<circle cx="1023.9" cy="248.5" r="3.5" fill="#ffffff" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="1023.9" y="241.5" text-anchor="middle" font-size="9" fill="#222">17.4</text>
+<circle cx="1058.6" cy="248.5" r="3.5" fill="#ffffff" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="1058.6" y="241.5" text-anchor="middle" font-size="9" fill="#222">17.4</text>
+<circle cx="1093.3" cy="248.5" r="3.5" fill="#ffffff" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="1093.3" y="241.5" text-anchor="middle" font-size="9" fill="#222">17.4</text>
+<circle cx="1128.0" cy="249.4" r="3.5" fill="#ffffff" stroke="#1f5fa8" stroke-width="1.5"/>
+<text x="1128.0" y="242.4" text-anchor="middle" font-size="9" fill="#222">17.1</text>
 <text x="70" y="338" font-size="12" font-weight="bold" fill="#222">Mass in transit (lower is better): P0 from the owner's change</text>
 <line x1="70" y1="498.0" x2="1180" y2="498.0" stroke="#e3e6ea"/>
 <text x="65" y="501.0" text-anchor="end" fill="#444">0</text>
@@ -94,52 +96,56 @@
 <line x1="70" y1="348.0" x2="1180" y2="348.0" stroke="#e3e6ea"/>
 <text x="65" y="351.0" text-anchor="end" fill="#444">20,000</text>
 <text transform="translate(14 423.0) rotate(-90)" text-anchor="middle" fill="#444">kg</text>
-<polyline fill="none" stroke="#7a8ea6" stroke-width="1.6" points="660.8,452.9 696.6,454.5 732.4,454.4 768.2,454.4 804.0,455.3 839.8,418.8 875.6,439.3 911.5,439.3 947.3,439.3 983.1,439.3 1018.9,454.0 1054.7,469.9 1090.5,469.9 1126.3,469.9"/>
-<circle cx="660.8" cy="452.9" r="3.5" fill="#7a8ea6" stroke="#7a8ea6"/>
-<text x="660.8" y="445.9" text-anchor="middle" font-size="9" fill="#222">6,015</text>
-<circle cx="696.6" cy="454.5" r="3.5" fill="#7a8ea6" stroke="#7a8ea6"/>
-<text x="696.6" y="447.5" text-anchor="middle" font-size="9" fill="#222">5,802</text>
-<circle cx="732.4" cy="454.4" r="3.5" fill="#7a8ea6" stroke="#7a8ea6"/>
-<text x="732.4" y="447.4" text-anchor="middle" font-size="9" fill="#222">5,812</text>
-<circle cx="768.2" cy="454.4" r="3.5" fill="#7a8ea6" stroke="#7a8ea6"/>
-<text x="768.2" y="447.4" text-anchor="middle" font-size="9" fill="#222">5,812</text>
-<circle cx="804.0" cy="455.3" r="3.5" fill="#7a8ea6" stroke="#7a8ea6"/>
-<text x="804.0" y="448.3" text-anchor="middle" font-size="9" fill="#222">5,692</text>
-<circle cx="839.8" cy="418.8" r="3.5" fill="#7a8ea6" stroke="#7a8ea6"/>
-<text x="839.8" y="411.8" text-anchor="middle" font-size="9" fill="#222">10,556</text>
-<circle cx="875.6" cy="439.3" r="3.5" fill="#7a8ea6" stroke="#7a8ea6"/>
-<text x="875.6" y="432.3" text-anchor="middle" font-size="9" fill="#222">7,824</text>
-<circle cx="911.5" cy="439.3" r="3.5" fill="#7a8ea6" stroke="#7a8ea6"/>
-<text x="911.5" y="432.3" text-anchor="middle" font-size="9" fill="#222">7,824</text>
-<circle cx="947.3" cy="439.3" r="3.5" fill="#7a8ea6" stroke="#7a8ea6"/>
-<text x="947.3" y="432.3" text-anchor="middle" font-size="9" fill="#222">7,824</text>
-<circle cx="983.1" cy="439.3" r="3.5" fill="#7a8ea6" stroke="#7a8ea6"/>
-<text x="983.1" y="432.3" text-anchor="middle" font-size="9" fill="#222">7,824</text>
-<circle cx="1018.9" cy="454.0" r="3.5" fill="#7a8ea6" stroke="#7a8ea6"/>
-<text x="1018.9" y="447.0" text-anchor="middle" font-size="9" fill="#222">5,865</text>
-<circle cx="1054.7" cy="469.9" r="3.5" fill="#7a8ea6" stroke="#7a8ea6"/>
-<text x="1054.7" y="462.9" text-anchor="middle" font-size="9" fill="#222">3,749</text>
-<circle cx="1090.5" cy="469.9" r="3.5" fill="#7a8ea6" stroke="#7a8ea6"/>
-<text x="1090.5" y="462.9" text-anchor="middle" font-size="9" fill="#222">3,749</text>
-<circle cx="1126.3" cy="469.9" r="3.5" fill="#7a8ea6" stroke="#7a8ea6"/>
-<text x="1126.3" y="462.9" text-anchor="middle" font-size="9" fill="#222">3,749</text>
+<polyline fill="none" stroke="#7a8ea6" stroke-width="1.6" points="642.3,452.9 677.0,454.5 711.7,454.4 746.4,454.4 781.1,455.3 815.8,418.8 850.5,439.3 885.2,439.3 919.8,439.3 954.5,439.3 989.2,454.0 1023.9,469.9 1058.6,469.9 1093.3,469.9 1128.0,469.9"/>
+<circle cx="642.3" cy="452.9" r="3.5" fill="#7a8ea6" stroke="#7a8ea6"/>
+<text x="642.3" y="445.9" text-anchor="middle" font-size="9" fill="#222">6,015</text>
+<circle cx="677.0" cy="454.5" r="3.5" fill="#7a8ea6" stroke="#7a8ea6"/>
+<text x="677.0" y="447.5" text-anchor="middle" font-size="9" fill="#222">5,802</text>
+<circle cx="711.7" cy="454.4" r="3.5" fill="#7a8ea6" stroke="#7a8ea6"/>
+<text x="711.7" y="447.4" text-anchor="middle" font-size="9" fill="#222">5,812</text>
+<circle cx="746.4" cy="454.4" r="3.5" fill="#7a8ea6" stroke="#7a8ea6"/>
+<text x="746.4" y="447.4" text-anchor="middle" font-size="9" fill="#222">5,812</text>
+<circle cx="781.1" cy="455.3" r="3.5" fill="#7a8ea6" stroke="#7a8ea6"/>
+<text x="781.1" y="448.3" text-anchor="middle" font-size="9" fill="#222">5,692</text>
+<circle cx="815.8" cy="418.8" r="3.5" fill="#7a8ea6" stroke="#7a8ea6"/>
+<text x="815.8" y="411.8" text-anchor="middle" font-size="9" fill="#222">10,556</text>
+<circle cx="850.5" cy="439.3" r="3.5" fill="#7a8ea6" stroke="#7a8ea6"/>
+<text x="850.5" y="432.3" text-anchor="middle" font-size="9" fill="#222">7,824</text>
+<circle cx="885.2" cy="439.3" r="3.5" fill="#7a8ea6" stroke="#7a8ea6"/>
+<text x="885.2" y="432.3" text-anchor="middle" font-size="9" fill="#222">7,824</text>
+<circle cx="919.8" cy="439.3" r="3.5" fill="#7a8ea6" stroke="#7a8ea6"/>
+<text x="919.8" y="432.3" text-anchor="middle" font-size="9" fill="#222">7,824</text>
+<circle cx="954.5" cy="439.3" r="3.5" fill="#7a8ea6" stroke="#7a8ea6"/>
+<text x="954.5" y="432.3" text-anchor="middle" font-size="9" fill="#222">7,824</text>
+<circle cx="989.2" cy="454.0" r="3.5" fill="#7a8ea6" stroke="#7a8ea6"/>
+<text x="989.2" y="447.0" text-anchor="middle" font-size="9" fill="#222">5,865</text>
+<circle cx="1023.9" cy="469.9" r="3.5" fill="#7a8ea6" stroke="#7a8ea6"/>
+<text x="1023.9" y="462.9" text-anchor="middle" font-size="9" fill="#222">3,749</text>
+<circle cx="1058.6" cy="469.9" r="3.5" fill="#7a8ea6" stroke="#7a8ea6"/>
+<text x="1058.6" y="462.9" text-anchor="middle" font-size="9" fill="#222">3,749</text>
+<circle cx="1093.3" cy="469.9" r="3.5" fill="#7a8ea6" stroke="#7a8ea6"/>
+<text x="1093.3" y="462.9" text-anchor="middle" font-size="9" fill="#222">3,749</text>
+<circle cx="1128.0" cy="469.9" r="3.5" fill="#7a8ea6" stroke="#7a8ea6"/>
+<text x="1128.0" y="462.9" text-anchor="middle" font-size="9" fill="#222">3,749</text>
 <line x1="80" y1="376.0" x2="100" y2="376.0" stroke="#7a8ea6" stroke-width="1.6"/>
 <text x="106" y="380.0" fill="#444">robotics only (the count before task 329)</text>
-<polyline fill="none" stroke="#1f5fa8" stroke-width="1.6" points="911.5,370.7 947.3,388.1 983.1,399.0 1018.9,416.7 1054.7,435.9 1090.5,438.7 1126.3,438.7"/>
-<circle cx="911.5" cy="370.7" r="3.5" fill="#1f5fa8" stroke="#1f5fa8"/>
-<text x="911.5" y="363.7" text-anchor="middle" font-size="9" fill="#222">16,978</text>
-<circle cx="947.3" cy="388.1" r="3.5" fill="#1f5fa8" stroke="#1f5fa8"/>
-<text x="947.3" y="381.1" text-anchor="middle" font-size="9" fill="#222">14,648</text>
-<circle cx="983.1" cy="399.0" r="3.5" fill="#1f5fa8" stroke="#1f5fa8"/>
-<text x="983.1" y="392.0" text-anchor="middle" font-size="9" fill="#222">13,202</text>
-<circle cx="1018.9" cy="416.7" r="3.5" fill="#1f5fa8" stroke="#1f5fa8"/>
-<text x="1018.9" y="409.7" text-anchor="middle" font-size="9" fill="#222">10,846</text>
-<circle cx="1054.7" cy="435.9" r="3.5" fill="#1f5fa8" stroke="#1f5fa8"/>
-<text x="1054.7" y="428.9" text-anchor="middle" font-size="9" fill="#222">8,275</text>
-<circle cx="1090.5" cy="438.7" r="3.5" fill="#1f5fa8" stroke="#1f5fa8"/>
-<text x="1090.5" y="431.7" text-anchor="middle" font-size="9" fill="#222">7,908</text>
-<circle cx="1126.3" cy="438.7" r="3.5" fill="#1f5fa8" stroke="#1f5fa8"/>
-<text x="1126.3" y="431.7" text-anchor="middle" font-size="9" fill="#222">7,908</text>
+<polyline fill="none" stroke="#1f5fa8" stroke-width="1.6" points="885.2,370.7 919.8,388.1 954.5,399.0 989.2,416.7 1023.9,435.9 1058.6,438.7 1093.3,438.7 1128.0,440.6"/>
+<circle cx="885.2" cy="370.7" r="3.5" fill="#1f5fa8" stroke="#1f5fa8"/>
+<text x="885.2" y="363.7" text-anchor="middle" font-size="9" fill="#222">16,978</text>
+<circle cx="919.8" cy="388.1" r="3.5" fill="#1f5fa8" stroke="#1f5fa8"/>
+<text x="919.8" y="381.1" text-anchor="middle" font-size="9" fill="#222">14,648</text>
+<circle cx="954.5" cy="399.0" r="3.5" fill="#1f5fa8" stroke="#1f5fa8"/>
+<text x="954.5" y="392.0" text-anchor="middle" font-size="9" fill="#222">13,202</text>
+<circle cx="989.2" cy="416.7" r="3.5" fill="#1f5fa8" stroke="#1f5fa8"/>
+<text x="989.2" y="409.7" text-anchor="middle" font-size="9" fill="#222">10,846</text>
+<circle cx="1023.9" cy="435.9" r="3.5" fill="#1f5fa8" stroke="#1f5fa8"/>
+<text x="1023.9" y="428.9" text-anchor="middle" font-size="9" fill="#222">8,275</text>
+<circle cx="1058.6" cy="438.7" r="3.5" fill="#1f5fa8" stroke="#1f5fa8"/>
+<text x="1058.6" y="431.7" text-anchor="middle" font-size="9" fill="#222">7,908</text>
+<circle cx="1093.3" cy="438.7" r="3.5" fill="#1f5fa8" stroke="#1f5fa8"/>
+<text x="1093.3" y="431.7" text-anchor="middle" font-size="9" fill="#222">7,908</text>
+<circle cx="1128.0" cy="440.6" r="3.5" fill="#1f5fa8" stroke="#1f5fa8"/>
+<text x="1128.0" y="433.6" text-anchor="middle" font-size="9" fill="#222">7,655</text>
 <line x1="80" y1="362.0" x2="100" y2="362.0" stroke="#1f5fa8" stroke-width="1.6"/>
 <text x="106" y="366.0" fill="#444">whole cell (task 329 on)</text>
 <text x="70" y="552" font-size="12" font-weight="bold" fill="#222">Inference dollars since the step before (bars) and in all (above each bar), rover-cell runs and manager turns</text>
@@ -154,184 +160,187 @@
 <line x1="70" y1="562.0" x2="1180" y2="562.0" stroke="#e3e6ea"/>
 <text x="65" y="565.0" text-anchor="end" fill="#444">100</text>
 <text transform="translate(14 647.0) rotate(-90)" text-anchor="middle" fill="#444">US$ (inference)</text>
-<rect x="76.8" y="698.2" width="22.2" height="33.8" fill="#1f5fa8"/>
-<rect x="76.8" y="680.0" width="22.2" height="18.2" fill="#8fb3dc"/>
-<rect x="76.8" y="625.9" width="22.2" height="54.1" fill="#e08a2c"/>
-<rect x="76.8" y="610.8" width="22.2" height="15.2" fill="#b0b0b0"/>
-<text x="87.9" y="606.8" text-anchor="middle" font-size="8.5" fill="#222">$71</text>
-<rect x="112.6" y="716.1" width="22.2" height="15.9" fill="#1f5fa8"/>
-<rect x="112.6" y="706.6" width="22.2" height="9.5" fill="#e08a2c"/>
-<rect x="112.6" y="702.3" width="22.2" height="4.3" fill="#b0b0b0"/>
-<text x="123.7" y="698.3" text-anchor="middle" font-size="8.5" fill="#222">$89</text>
-<rect x="148.4" y="719.1" width="22.2" height="12.9" fill="#1f5fa8"/>
-<rect x="148.4" y="679.2" width="22.2" height="39.9" fill="#e08a2c"/>
-<rect x="148.4" y="674.6" width="22.2" height="4.6" fill="#b0b0b0"/>
-<text x="159.5" y="670.6" text-anchor="middle" font-size="8.5" fill="#222">$123</text>
-<rect x="184.2" y="700.4" width="22.2" height="31.6" fill="#1f5fa8"/>
-<rect x="184.2" y="663.0" width="22.2" height="37.5" fill="#e08a2c"/>
-<rect x="184.2" y="653.6" width="22.2" height="9.4" fill="#b0b0b0"/>
-<text x="195.3" y="649.6" text-anchor="middle" font-size="8.5" fill="#222">$169</text>
-<rect x="220.0" y="704.9" width="22.2" height="27.1" fill="#1f5fa8"/>
-<rect x="220.0" y="679.1" width="22.2" height="25.8" fill="#e08a2c"/>
-<rect x="220.0" y="673.0" width="22.2" height="6.0" fill="#b0b0b0"/>
-<text x="231.1" y="669.0" text-anchor="middle" font-size="8.5" fill="#222">$203</text>
-<rect x="255.8" y="725.2" width="22.2" height="6.8" fill="#1f5fa8"/>
-<rect x="255.8" y="713.9" width="22.2" height="11.3" fill="#e08a2c"/>
-<rect x="255.8" y="711.4" width="22.2" height="2.5" fill="#b0b0b0"/>
-<text x="266.9" y="707.4" text-anchor="middle" font-size="8.5" fill="#222">$215</text>
-<rect x="291.6" y="723.2" width="22.2" height="8.8" fill="#1f5fa8"/>
-<rect x="291.6" y="720.8" width="22.2" height="2.4" fill="#b0b0b0"/>
-<text x="302.7" y="716.8" text-anchor="middle" font-size="8.5" fill="#222">$222</text>
-<rect x="327.4" y="724.0" width="22.2" height="8.0" fill="#1f5fa8"/>
-<rect x="327.4" y="711.7" width="22.2" height="12.3" fill="#e08a2c"/>
-<rect x="327.4" y="708.2" width="22.2" height="3.5" fill="#b0b0b0"/>
-<text x="338.5" y="704.2" text-anchor="middle" font-size="8.5" fill="#222">$236</text>
-<rect x="363.3" y="714.5" width="22.2" height="17.5" fill="#1f5fa8"/>
-<rect x="363.3" y="711.3" width="22.2" height="3.2" fill="#b0b0b0"/>
-<text x="374.4" y="707.3" text-anchor="middle" font-size="8.5" fill="#222">$248</text>
-<rect x="399.1" y="726.0" width="22.2" height="6.0" fill="#1f5fa8"/>
-<rect x="399.1" y="662.3" width="22.2" height="63.7" fill="#e08a2c"/>
-<rect x="399.1" y="648.3" width="22.2" height="13.9" fill="#b0b0b0"/>
-<text x="410.2" y="644.3" text-anchor="middle" font-size="8.5" fill="#222">$297</text>
-<rect x="434.9" y="718.7" width="22.2" height="13.3" fill="#1f5fa8"/>
-<rect x="434.9" y="633.4" width="22.2" height="85.3" fill="#e08a2c"/>
-<rect x="434.9" y="619.2" width="22.2" height="14.2" fill="#b0b0b0"/>
-<text x="446.0" y="615.2" text-anchor="middle" font-size="8.5" fill="#222">$364</text>
-<rect x="470.7" y="707.4" width="22.2" height="24.6" fill="#1f5fa8"/>
-<rect x="470.7" y="672.3" width="22.2" height="35.1" fill="#e08a2c"/>
-<rect x="470.7" y="657.3" width="22.2" height="15.0" fill="#b0b0b0"/>
-<text x="481.8" y="653.3" text-anchor="middle" font-size="8.5" fill="#222">$408</text>
-<rect x="506.5" y="719.3" width="22.2" height="12.7" fill="#1f5fa8"/>
-<rect x="506.5" y="614.5" width="22.2" height="104.8" fill="#e08a2c"/>
-<rect x="506.5" y="590.0" width="22.2" height="24.5" fill="#b0b0b0"/>
-<text x="517.6" y="586.0" text-anchor="middle" font-size="8.5" fill="#222">$491</text>
-<rect x="542.3" y="718.5" width="22.2" height="13.5" fill="#1f5fa8"/>
-<rect x="542.3" y="673.9" width="22.2" height="44.6" fill="#e08a2c"/>
-<rect x="542.3" y="660.2" width="22.2" height="13.8" fill="#b0b0b0"/>
-<text x="553.4" y="656.2" text-anchor="middle" font-size="8.5" fill="#222">$534</text>
-<rect x="578.1" y="711.9" width="22.2" height="20.1" fill="#1f5fa8"/>
-<rect x="578.1" y="688.9" width="22.2" height="23.0" fill="#e08a2c"/>
-<rect x="578.1" y="682.9" width="22.2" height="5.9" fill="#b0b0b0"/>
-<text x="589.2" y="678.9" text-anchor="middle" font-size="8.5" fill="#222">$562</text>
-<rect x="613.9" y="725.7" width="22.2" height="6.3" fill="#1f5fa8"/>
-<rect x="613.9" y="688.6" width="22.2" height="37.1" fill="#e08a2c"/>
-<rect x="613.9" y="680.0" width="22.2" height="8.6" fill="#b0b0b0"/>
-<text x="625.0" y="676.0" text-anchor="middle" font-size="8.5" fill="#222">$593</text>
-<rect x="649.7" y="723.1" width="22.2" height="8.9" fill="#1f5fa8"/>
-<rect x="649.7" y="675.4" width="22.2" height="47.7" fill="#e08a2c"/>
-<rect x="649.7" y="664.8" width="22.2" height="10.6" fill="#b0b0b0"/>
-<text x="660.8" y="660.8" text-anchor="middle" font-size="8.5" fill="#222">$633</text>
-<rect x="685.5" y="697.7" width="22.2" height="34.3" fill="#1f5fa8"/>
-<rect x="685.5" y="691.3" width="22.2" height="6.4" fill="#e08a2c"/>
-<rect x="685.5" y="690.5" width="22.2" height="0.8" fill="#b0b0b0"/>
-<text x="696.6" y="686.5" text-anchor="middle" font-size="8.5" fill="#222">$657</text>
-<rect x="721.3" y="710.4" width="22.2" height="21.6" fill="#1f5fa8"/>
-<rect x="721.3" y="686.8" width="22.2" height="23.5" fill="#e08a2c"/>
-<rect x="721.3" y="684.1" width="22.2" height="2.7" fill="#b0b0b0"/>
-<text x="732.4" y="680.1" text-anchor="middle" font-size="8.5" fill="#222">$685</text>
-<rect x="757.1" y="727.7" width="22.2" height="4.3" fill="#1f5fa8"/>
-<rect x="757.1" y="727.0" width="22.2" height="0.7" fill="#b0b0b0"/>
-<text x="768.2" y="723.0" text-anchor="middle" font-size="8.5" fill="#222">$688</text>
-<rect x="792.9" y="713.9" width="22.2" height="18.1" fill="#1f5fa8"/>
-<rect x="792.9" y="693.6" width="22.2" height="20.3" fill="#e08a2c"/>
-<rect x="792.9" y="687.7" width="22.2" height="5.9" fill="#b0b0b0"/>
-<text x="804.0" y="683.7" text-anchor="middle" font-size="8.5" fill="#222">$714</text>
-<rect x="828.7" y="690.6" width="22.2" height="41.4" fill="#1f5fa8"/>
-<rect x="828.7" y="680.7" width="22.2" height="9.8" fill="#e08a2c"/>
-<rect x="828.7" y="669.2" width="22.2" height="11.5" fill="#b0b0b0"/>
-<text x="839.8" y="665.2" text-anchor="middle" font-size="8.5" fill="#222">$751</text>
-<rect x="864.5" y="712.5" width="22.2" height="19.5" fill="#1f5fa8"/>
-<rect x="864.5" y="682.3" width="22.2" height="30.2" fill="#e08a2c"/>
-<rect x="864.5" y="677.7" width="22.2" height="4.6" fill="#b0b0b0"/>
-<text x="875.6" y="673.7" text-anchor="middle" font-size="8.5" fill="#222">$783</text>
-<rect x="900.4" y="724.5" width="22.2" height="7.5" fill="#1f5fa8"/>
-<rect x="900.4" y="722.8" width="22.2" height="1.7" fill="#b0b0b0"/>
-<text x="911.5" y="718.8" text-anchor="middle" font-size="8.5" fill="#222">$788</text>
-<rect x="936.2" y="724.1" width="22.2" height="7.9" fill="#1f5fa8"/>
-<rect x="936.2" y="708.9" width="22.2" height="15.2" fill="#e08a2c"/>
-<rect x="936.2" y="702.2" width="22.2" height="6.7" fill="#b0b0b0"/>
-<text x="947.3" y="698.2" text-anchor="middle" font-size="8.5" fill="#222">$806</text>
-<rect x="972.0" y="723.1" width="22.2" height="8.9" fill="#1f5fa8"/>
-<rect x="972.0" y="722.4" width="22.2" height="0.6" fill="#b0b0b0"/>
-<text x="983.1" y="718.4" text-anchor="middle" font-size="8.5" fill="#222">$812</text>
-<rect x="1007.8" y="681.1" width="22.2" height="50.9" fill="#1f5fa8"/>
-<rect x="1007.8" y="663.9" width="22.2" height="17.2" fill="#e08a2c"/>
-<rect x="1007.8" y="656.7" width="22.2" height="7.2" fill="#b0b0b0"/>
-<text x="1018.9" y="652.7" text-anchor="middle" font-size="8.5" fill="#222">$856</text>
-<rect x="1043.6" y="712.7" width="22.2" height="19.3" fill="#e08a2c"/>
-<rect x="1043.6" y="703.9" width="22.2" height="8.8" fill="#b0b0b0"/>
-<text x="1054.7" y="699.9" text-anchor="middle" font-size="8.5" fill="#222">$872</text>
-<text x="1090.5" y="728.0" text-anchor="middle" font-size="8.5" fill="#222">$872</text>
-<text x="1126.3" y="728.0" text-anchor="middle" font-size="8.5" fill="#222">$872</text>
-<text x="1162.1" y="728.0" text-anchor="middle" font-size="8.5" fill="#222">$872</text>
-<text x="87.9" y="746" text-anchor="middle" font-size="9.5" fill="#222">v27</text>
-<text transform="translate(90.9 756) rotate(-60)" text-anchor="end" font-size="8.5" fill="#555">12-03 14:14</text>
-<text x="123.7" y="746" text-anchor="middle" font-size="9.5" fill="#222">v28</text>
-<text transform="translate(126.7 756) rotate(-60)" text-anchor="end" font-size="8.5" fill="#555">12-03 18:17</text>
-<text x="159.5" y="746" text-anchor="middle" font-size="9.5" fill="#222">v29</text>
-<text transform="translate(162.5 756) rotate(-60)" text-anchor="end" font-size="8.5" fill="#555">12-03 22:39</text>
-<text x="195.3" y="746" text-anchor="middle" font-size="9.5" fill="#222">v30</text>
-<text transform="translate(198.3 756) rotate(-60)" text-anchor="end" font-size="8.5" fill="#555">12-04 13:39</text>
-<text x="231.1" y="746" text-anchor="middle" font-size="9.5" fill="#222">v31</text>
-<text transform="translate(234.1 756) rotate(-60)" text-anchor="end" font-size="8.5" fill="#555">12-05 00:00</text>
-<text x="266.9" y="746" text-anchor="middle" font-size="9.5" fill="#222">v33</text>
-<text transform="translate(269.9 756) rotate(-60)" text-anchor="end" font-size="8.5" fill="#555">12-05 01:30</text>
-<text x="302.7" y="746" text-anchor="middle" font-size="9.5" fill="#222">v34</text>
-<text transform="translate(305.7 756) rotate(-60)" text-anchor="end" font-size="8.5" fill="#555">12-05 02:58</text>
-<text x="338.5" y="746" text-anchor="middle" font-size="9.5" fill="#222">v34*</text>
-<text transform="translate(341.5 756) rotate(-60)" text-anchor="end" font-size="8.5" fill="#555">12-05 05:05</text>
-<text x="374.4" y="746" text-anchor="middle" font-size="9.5" fill="#222">v35</text>
-<text transform="translate(377.4 756) rotate(-60)" text-anchor="end" font-size="8.5" fill="#555">12-05 07:00</text>
-<text x="410.2" y="746" text-anchor="middle" font-size="9.5" fill="#222">v39</text>
-<text transform="translate(413.2 756) rotate(-60)" text-anchor="end" font-size="8.5" fill="#555">12-05 15:21</text>
-<text x="446.0" y="746" text-anchor="middle" font-size="9.5" fill="#222">v40</text>
-<text transform="translate(449.0 756) rotate(-60)" text-anchor="end" font-size="8.5" fill="#555">12-05 23:50</text>
-<text x="481.8" y="746" text-anchor="middle" font-size="9.5" fill="#222">v41</text>
-<text transform="translate(484.8 756) rotate(-60)" text-anchor="end" font-size="8.5" fill="#555">12-06 09:12</text>
-<text x="517.6" y="746" text-anchor="middle" font-size="9.5" fill="#222">v42</text>
-<text transform="translate(520.6 756) rotate(-60)" text-anchor="end" font-size="8.5" fill="#555">12-07 00:33</text>
-<text x="553.4" y="746" text-anchor="middle" font-size="9.5" fill="#222">v43</text>
-<text transform="translate(556.4 756) rotate(-60)" text-anchor="end" font-size="8.5" fill="#555">12-07 09:16</text>
-<text x="589.2" y="746" text-anchor="middle" font-size="9.5" fill="#222">v44</text>
-<text transform="translate(592.2 756) rotate(-60)" text-anchor="end" font-size="8.5" fill="#555">12-07 13:01</text>
-<text x="625.0" y="746" text-anchor="middle" font-size="9.5" fill="#222">v45</text>
-<text transform="translate(628.0 756) rotate(-60)" text-anchor="end" font-size="8.5" fill="#555">12-07 18:28</text>
-<text x="660.8" y="746" text-anchor="middle" font-size="9.5" fill="#222">v46</text>
-<text transform="translate(663.8 756) rotate(-60)" text-anchor="end" font-size="8.5" fill="#555">12-08 01:18</text>
-<text x="696.6" y="746" text-anchor="middle" font-size="9.5" fill="#222">v47</text>
-<text transform="translate(699.6 756) rotate(-60)" text-anchor="end" font-size="8.5" fill="#555">12-08 01:52</text>
-<text x="732.4" y="746" text-anchor="middle" font-size="9.5" fill="#222">v48</text>
-<text transform="translate(735.4 756) rotate(-60)" text-anchor="end" font-size="8.5" fill="#555">12-08 03:46</text>
-<text x="768.2" y="746" text-anchor="middle" font-size="9.5" fill="#222">v49</text>
-<text transform="translate(771.2 756) rotate(-60)" text-anchor="end" font-size="8.5" fill="#555">12-08 04:15</text>
-<text x="804.0" y="746" text-anchor="middle" font-size="9.5" fill="#222">v50</text>
-<text transform="translate(807.0 756) rotate(-60)" text-anchor="end" font-size="8.5" fill="#555">12-08 08:23</text>
-<text x="839.8" y="746" text-anchor="middle" font-size="9.5" fill="#222">v51</text>
-<text transform="translate(842.8 756) rotate(-60)" text-anchor="end" font-size="8.5" fill="#555">12-08 16:33</text>
-<text x="875.6" y="746" text-anchor="middle" font-size="9.5" fill="#222">v52</text>
-<text transform="translate(878.6 756) rotate(-60)" text-anchor="end" font-size="8.5" fill="#555">12-08 19:50</text>
-<text x="911.5" y="746" text-anchor="middle" font-size="9.5" fill="#222">v52*</text>
-<text transform="translate(914.5 756) rotate(-60)" text-anchor="end" font-size="8.5" fill="#555">12-08 21:00</text>
-<text x="947.3" y="746" text-anchor="middle" font-size="9.5" fill="#222">v52*</text>
-<text transform="translate(950.3 756) rotate(-60)" text-anchor="end" font-size="8.5" fill="#555">12-09 01:18</text>
-<text x="983.1" y="746" text-anchor="middle" font-size="9.5" fill="#222">v52*</text>
-<text transform="translate(986.1 756) rotate(-60)" text-anchor="end" font-size="8.5" fill="#555">12-09 01:38</text>
-<text x="1018.9" y="746" text-anchor="middle" font-size="9.5" fill="#222">v53</text>
-<text transform="translate(1021.9 756) rotate(-60)" text-anchor="end" font-size="8.5" fill="#555">12-09 05:23</text>
-<text x="1054.7" y="746" text-anchor="middle" font-size="9.5" fill="#222">v54</text>
-<text transform="translate(1057.7 756) rotate(-60)" text-anchor="end" font-size="8.5" fill="#555">12-09 10:10</text>
-<text x="1090.5" y="746" text-anchor="middle" font-size="9.5" fill="#222">v54*</text>
-<text transform="translate(1093.5 756) rotate(-60)" text-anchor="end" font-size="8.5" fill="#555">12-09 10:37</text>
-<text x="1126.3" y="746" text-anchor="middle" font-size="9.5" fill="#222">v55</text>
-<text transform="translate(1129.3 756) rotate(-60)" text-anchor="end" font-size="8.5" fill="#555">12-09 12:46</text>
-<text x="1162.1" y="746" text-anchor="middle" font-size="9.5" fill="#222">since</text>
-<text transform="translate(1165.1 756) rotate(-60)" text-anchor="end" font-size="8.5" fill="#555">to 12-09</text>
-<line x1="320.6" y1="88" x2="320.6" y2="732" stroke="#c0392b" stroke-dasharray="5,3" stroke-width="1.2"/>
-<text x="320.6" y="84" font-size="10" font-weight="bold" fill="#c0392b" text-anchor="middle">1</text>
-<line x1="642.9" y1="88" x2="642.9" y2="732" stroke="#c0392b" stroke-dasharray="5,3" stroke-width="1.2"/>
-<text x="642.9" y="84" font-size="10" font-weight="bold" fill="#c0392b" text-anchor="middle">2</text>
-<line x1="897.5" y1="88" x2="897.5" y2="732" stroke="#c0392b" stroke-dasharray="5,3" stroke-width="1.2"/>
-<text x="897.5" y="84" font-size="10" font-weight="bold" fill="#c0392b" text-anchor="middle">3</text>
+<rect x="76.6" y="698.2" width="21.5" height="33.8" fill="#1f5fa8"/>
+<rect x="76.6" y="680.0" width="21.5" height="18.2" fill="#8fb3dc"/>
+<rect x="76.6" y="625.9" width="21.5" height="54.1" fill="#e08a2c"/>
+<rect x="76.6" y="610.8" width="21.5" height="15.2" fill="#b0b0b0"/>
+<text x="87.3" y="606.8" text-anchor="middle" font-size="8.5" fill="#222">$71</text>
+<rect x="111.3" y="716.1" width="21.5" height="15.9" fill="#1f5fa8"/>
+<rect x="111.3" y="706.6" width="21.5" height="9.5" fill="#e08a2c"/>
+<rect x="111.3" y="702.3" width="21.5" height="4.3" fill="#b0b0b0"/>
+<text x="122.0" y="698.3" text-anchor="middle" font-size="8.5" fill="#222">$89</text>
+<rect x="146.0" y="719.1" width="21.5" height="12.9" fill="#1f5fa8"/>
+<rect x="146.0" y="679.2" width="21.5" height="39.9" fill="#e08a2c"/>
+<rect x="146.0" y="674.6" width="21.5" height="4.6" fill="#b0b0b0"/>
+<text x="156.7" y="670.6" text-anchor="middle" font-size="8.5" fill="#222">$123</text>
+<rect x="180.7" y="700.4" width="21.5" height="31.6" fill="#1f5fa8"/>
+<rect x="180.7" y="663.0" width="21.5" height="37.5" fill="#e08a2c"/>
+<rect x="180.7" y="653.6" width="21.5" height="9.4" fill="#b0b0b0"/>
+<text x="191.4" y="649.6" text-anchor="middle" font-size="8.5" fill="#222">$169</text>
+<rect x="215.3" y="704.9" width="21.5" height="27.1" fill="#1f5fa8"/>
+<rect x="215.3" y="679.1" width="21.5" height="25.8" fill="#e08a2c"/>
+<rect x="215.3" y="673.0" width="21.5" height="6.0" fill="#b0b0b0"/>
+<text x="226.1" y="669.0" text-anchor="middle" font-size="8.5" fill="#222">$203</text>
+<rect x="250.0" y="725.2" width="21.5" height="6.8" fill="#1f5fa8"/>
+<rect x="250.0" y="713.9" width="21.5" height="11.3" fill="#e08a2c"/>
+<rect x="250.0" y="711.4" width="21.5" height="2.5" fill="#b0b0b0"/>
+<text x="260.8" y="707.4" text-anchor="middle" font-size="8.5" fill="#222">$215</text>
+<rect x="284.7" y="723.2" width="21.5" height="8.8" fill="#1f5fa8"/>
+<rect x="284.7" y="720.8" width="21.5" height="2.4" fill="#b0b0b0"/>
+<text x="295.5" y="716.8" text-anchor="middle" font-size="8.5" fill="#222">$222</text>
+<rect x="319.4" y="724.0" width="21.5" height="8.0" fill="#1f5fa8"/>
+<rect x="319.4" y="711.7" width="21.5" height="12.3" fill="#e08a2c"/>
+<rect x="319.4" y="708.2" width="21.5" height="3.5" fill="#b0b0b0"/>
+<text x="330.2" y="704.2" text-anchor="middle" font-size="8.5" fill="#222">$236</text>
+<rect x="354.1" y="714.5" width="21.5" height="17.5" fill="#1f5fa8"/>
+<rect x="354.1" y="711.3" width="21.5" height="3.2" fill="#b0b0b0"/>
+<text x="364.8" y="707.3" text-anchor="middle" font-size="8.5" fill="#222">$248</text>
+<rect x="388.8" y="726.0" width="21.5" height="6.0" fill="#1f5fa8"/>
+<rect x="388.8" y="662.3" width="21.5" height="63.7" fill="#e08a2c"/>
+<rect x="388.8" y="648.3" width="21.5" height="13.9" fill="#b0b0b0"/>
+<text x="399.5" y="644.3" text-anchor="middle" font-size="8.5" fill="#222">$297</text>
+<rect x="423.5" y="718.7" width="21.5" height="13.3" fill="#1f5fa8"/>
+<rect x="423.5" y="633.4" width="21.5" height="85.3" fill="#e08a2c"/>
+<rect x="423.5" y="619.2" width="21.5" height="14.2" fill="#b0b0b0"/>
+<text x="434.2" y="615.2" text-anchor="middle" font-size="8.5" fill="#222">$364</text>
+<rect x="458.2" y="707.4" width="21.5" height="24.6" fill="#1f5fa8"/>
+<rect x="458.2" y="672.3" width="21.5" height="35.1" fill="#e08a2c"/>
+<rect x="458.2" y="657.3" width="21.5" height="15.0" fill="#b0b0b0"/>
+<text x="468.9" y="653.3" text-anchor="middle" font-size="8.5" fill="#222">$408</text>
+<rect x="492.8" y="719.3" width="21.5" height="12.7" fill="#1f5fa8"/>
+<rect x="492.8" y="614.5" width="21.5" height="104.8" fill="#e08a2c"/>
+<rect x="492.8" y="590.0" width="21.5" height="24.5" fill="#b0b0b0"/>
+<text x="503.6" y="586.0" text-anchor="middle" font-size="8.5" fill="#222">$491</text>
+<rect x="527.5" y="718.5" width="21.5" height="13.5" fill="#1f5fa8"/>
+<rect x="527.5" y="673.9" width="21.5" height="44.6" fill="#e08a2c"/>
+<rect x="527.5" y="660.2" width="21.5" height="13.8" fill="#b0b0b0"/>
+<text x="538.3" y="656.2" text-anchor="middle" font-size="8.5" fill="#222">$534</text>
+<rect x="562.2" y="711.9" width="21.5" height="20.1" fill="#1f5fa8"/>
+<rect x="562.2" y="688.9" width="21.5" height="23.0" fill="#e08a2c"/>
+<rect x="562.2" y="682.9" width="21.5" height="5.9" fill="#b0b0b0"/>
+<text x="573.0" y="678.9" text-anchor="middle" font-size="8.5" fill="#222">$562</text>
+<rect x="596.9" y="725.7" width="21.5" height="6.3" fill="#1f5fa8"/>
+<rect x="596.9" y="688.6" width="21.5" height="37.1" fill="#e08a2c"/>
+<rect x="596.9" y="680.0" width="21.5" height="8.6" fill="#b0b0b0"/>
+<text x="607.7" y="676.0" text-anchor="middle" font-size="8.5" fill="#222">$593</text>
+<rect x="631.6" y="723.1" width="21.5" height="8.9" fill="#1f5fa8"/>
+<rect x="631.6" y="675.4" width="21.5" height="47.7" fill="#e08a2c"/>
+<rect x="631.6" y="664.8" width="21.5" height="10.6" fill="#b0b0b0"/>
+<text x="642.3" y="660.8" text-anchor="middle" font-size="8.5" fill="#222">$633</text>
+<rect x="666.3" y="697.7" width="21.5" height="34.3" fill="#1f5fa8"/>
+<rect x="666.3" y="691.3" width="21.5" height="6.4" fill="#e08a2c"/>
+<rect x="666.3" y="690.5" width="21.5" height="0.8" fill="#b0b0b0"/>
+<text x="677.0" y="686.5" text-anchor="middle" font-size="8.5" fill="#222">$657</text>
+<rect x="701.0" y="710.4" width="21.5" height="21.6" fill="#1f5fa8"/>
+<rect x="701.0" y="686.8" width="21.5" height="23.5" fill="#e08a2c"/>
+<rect x="701.0" y="684.1" width="21.5" height="2.7" fill="#b0b0b0"/>
+<text x="711.7" y="680.1" text-anchor="middle" font-size="8.5" fill="#222">$685</text>
+<rect x="735.7" y="727.7" width="21.5" height="4.3" fill="#1f5fa8"/>
+<rect x="735.7" y="727.0" width="21.5" height="0.7" fill="#b0b0b0"/>
+<text x="746.4" y="723.0" text-anchor="middle" font-size="8.5" fill="#222">$688</text>
+<rect x="770.3" y="713.9" width="21.5" height="18.1" fill="#1f5fa8"/>
+<rect x="770.3" y="693.6" width="21.5" height="20.3" fill="#e08a2c"/>
+<rect x="770.3" y="687.7" width="21.5" height="5.9" fill="#b0b0b0"/>
+<text x="781.1" y="683.7" text-anchor="middle" font-size="8.5" fill="#222">$714</text>
+<rect x="805.0" y="690.6" width="21.5" height="41.4" fill="#1f5fa8"/>
+<rect x="805.0" y="680.7" width="21.5" height="9.8" fill="#e08a2c"/>
+<rect x="805.0" y="669.2" width="21.5" height="11.5" fill="#b0b0b0"/>
+<text x="815.8" y="665.2" text-anchor="middle" font-size="8.5" fill="#222">$751</text>
+<rect x="839.7" y="712.5" width="21.5" height="19.5" fill="#1f5fa8"/>
+<rect x="839.7" y="682.3" width="21.5" height="30.2" fill="#e08a2c"/>
+<rect x="839.7" y="677.7" width="21.5" height="4.6" fill="#b0b0b0"/>
+<text x="850.5" y="673.7" text-anchor="middle" font-size="8.5" fill="#222">$783</text>
+<rect x="874.4" y="724.5" width="21.5" height="7.5" fill="#1f5fa8"/>
+<rect x="874.4" y="722.8" width="21.5" height="1.7" fill="#b0b0b0"/>
+<text x="885.2" y="718.8" text-anchor="middle" font-size="8.5" fill="#222">$788</text>
+<rect x="909.1" y="724.1" width="21.5" height="7.9" fill="#1f5fa8"/>
+<rect x="909.1" y="708.9" width="21.5" height="15.2" fill="#e08a2c"/>
+<rect x="909.1" y="702.2" width="21.5" height="6.7" fill="#b0b0b0"/>
+<text x="919.8" y="698.2" text-anchor="middle" font-size="8.5" fill="#222">$806</text>
+<rect x="943.8" y="723.1" width="21.5" height="8.9" fill="#1f5fa8"/>
+<rect x="943.8" y="722.4" width="21.5" height="0.6" fill="#b0b0b0"/>
+<text x="954.5" y="718.4" text-anchor="middle" font-size="8.5" fill="#222">$812</text>
+<rect x="978.5" y="681.1" width="21.5" height="50.9" fill="#1f5fa8"/>
+<rect x="978.5" y="663.9" width="21.5" height="17.2" fill="#e08a2c"/>
+<rect x="978.5" y="656.7" width="21.5" height="7.2" fill="#b0b0b0"/>
+<text x="989.2" y="652.7" text-anchor="middle" font-size="8.5" fill="#222">$856</text>
+<rect x="1013.2" y="712.7" width="21.5" height="19.3" fill="#e08a2c"/>
+<rect x="1013.2" y="703.9" width="21.5" height="8.8" fill="#b0b0b0"/>
+<text x="1023.9" y="699.9" text-anchor="middle" font-size="8.5" fill="#222">$872</text>
+<text x="1058.6" y="728.0" text-anchor="middle" font-size="8.5" fill="#222">$872</text>
+<text x="1093.3" y="728.0" text-anchor="middle" font-size="8.5" fill="#222">$872</text>
+<text x="1128.0" y="728.0" text-anchor="middle" font-size="8.5" fill="#222">$872</text>
+<text x="1162.7" y="728.0" text-anchor="middle" font-size="8.5" fill="#222">$872</text>
+<text x="87.3" y="746" text-anchor="middle" font-size="9.5" fill="#222">v27</text>
+<text transform="translate(90.3 756) rotate(-60)" text-anchor="end" font-size="8.5" fill="#555">12-03 14:14</text>
+<text x="122.0" y="746" text-anchor="middle" font-size="9.5" fill="#222">v28</text>
+<text transform="translate(125.0 756) rotate(-60)" text-anchor="end" font-size="8.5" fill="#555">12-03 18:17</text>
+<text x="156.7" y="746" text-anchor="middle" font-size="9.5" fill="#222">v29</text>
+<text transform="translate(159.7 756) rotate(-60)" text-anchor="end" font-size="8.5" fill="#555">12-03 22:39</text>
+<text x="191.4" y="746" text-anchor="middle" font-size="9.5" fill="#222">v30</text>
+<text transform="translate(194.4 756) rotate(-60)" text-anchor="end" font-size="8.5" fill="#555">12-04 13:39</text>
+<text x="226.1" y="746" text-anchor="middle" font-size="9.5" fill="#222">v31</text>
+<text transform="translate(229.1 756) rotate(-60)" text-anchor="end" font-size="8.5" fill="#555">12-05 00:00</text>
+<text x="260.8" y="746" text-anchor="middle" font-size="9.5" fill="#222">v33</text>
+<text transform="translate(263.8 756) rotate(-60)" text-anchor="end" font-size="8.5" fill="#555">12-05 01:30</text>
+<text x="295.5" y="746" text-anchor="middle" font-size="9.5" fill="#222">v34</text>
+<text transform="translate(298.5 756) rotate(-60)" text-anchor="end" font-size="8.5" fill="#555">12-05 02:58</text>
+<text x="330.2" y="746" text-anchor="middle" font-size="9.5" fill="#222">v34*</text>
+<text transform="translate(333.2 756) rotate(-60)" text-anchor="end" font-size="8.5" fill="#555">12-05 05:05</text>
+<text x="364.8" y="746" text-anchor="middle" font-size="9.5" fill="#222">v35</text>
+<text transform="translate(367.8 756) rotate(-60)" text-anchor="end" font-size="8.5" fill="#555">12-05 07:00</text>
+<text x="399.5" y="746" text-anchor="middle" font-size="9.5" fill="#222">v39</text>
+<text transform="translate(402.5 756) rotate(-60)" text-anchor="end" font-size="8.5" fill="#555">12-05 15:21</text>
+<text x="434.2" y="746" text-anchor="middle" font-size="9.5" fill="#222">v40</text>
+<text transform="translate(437.2 756) rotate(-60)" text-anchor="end" font-size="8.5" fill="#555">12-05 23:50</text>
+<text x="468.9" y="746" text-anchor="middle" font-size="9.5" fill="#222">v41</text>
+<text transform="translate(471.9 756) rotate(-60)" text-anchor="end" font-size="8.5" fill="#555">12-06 09:12</text>
+<text x="503.6" y="746" text-anchor="middle" font-size="9.5" fill="#222">v42</text>
+<text transform="translate(506.6 756) rotate(-60)" text-anchor="end" font-size="8.5" fill="#555">12-07 00:33</text>
+<text x="538.3" y="746" text-anchor="middle" font-size="9.5" fill="#222">v43</text>
+<text transform="translate(541.3 756) rotate(-60)" text-anchor="end" font-size="8.5" fill="#555">12-07 09:16</text>
+<text x="573.0" y="746" text-anchor="middle" font-size="9.5" fill="#222">v44</text>
+<text transform="translate(576.0 756) rotate(-60)" text-anchor="end" font-size="8.5" fill="#555">12-07 13:01</text>
+<text x="607.7" y="746" text-anchor="middle" font-size="9.5" fill="#222">v45</text>
+<text transform="translate(610.7 756) rotate(-60)" text-anchor="end" font-size="8.5" fill="#555">12-07 18:28</text>
+<text x="642.3" y="746" text-anchor="middle" font-size="9.5" fill="#222">v46</text>
+<text transform="translate(645.3 756) rotate(-60)" text-anchor="end" font-size="8.5" fill="#555">12-08 01:18</text>
+<text x="677.0" y="746" text-anchor="middle" font-size="9.5" fill="#222">v47</text>
+<text transform="translate(680.0 756) rotate(-60)" text-anchor="end" font-size="8.5" fill="#555">12-08 01:52</text>
+<text x="711.7" y="746" text-anchor="middle" font-size="9.5" fill="#222">v48</text>
+<text transform="translate(714.7 756) rotate(-60)" text-anchor="end" font-size="8.5" fill="#555">12-08 03:46</text>
+<text x="746.4" y="746" text-anchor="middle" font-size="9.5" fill="#222">v49</text>
+<text transform="translate(749.4 756) rotate(-60)" text-anchor="end" font-size="8.5" fill="#555">12-08 04:15</text>
+<text x="781.1" y="746" text-anchor="middle" font-size="9.5" fill="#222">v50</text>
+<text transform="translate(784.1 756) rotate(-60)" text-anchor="end" font-size="8.5" fill="#555">12-08 08:23</text>
+<text x="815.8" y="746" text-anchor="middle" font-size="9.5" fill="#222">v51</text>
+<text transform="translate(818.8 756) rotate(-60)" text-anchor="end" font-size="8.5" fill="#555">12-08 16:33</text>
+<text x="850.5" y="746" text-anchor="middle" font-size="9.5" fill="#222">v52</text>
+<text transform="translate(853.5 756) rotate(-60)" text-anchor="end" font-size="8.5" fill="#555">12-08 19:50</text>
+<text x="885.2" y="746" text-anchor="middle" font-size="9.5" fill="#222">v52*</text>
+<text transform="translate(888.2 756) rotate(-60)" text-anchor="end" font-size="8.5" fill="#555">12-08 21:00</text>
+<text x="919.8" y="746" text-anchor="middle" font-size="9.5" fill="#222">v52*</text>
+<text transform="translate(922.8 756) rotate(-60)" text-anchor="end" font-size="8.5" fill="#555">12-09 01:18</text>
+<text x="954.5" y="746" text-anchor="middle" font-size="9.5" fill="#222">v52*</text>
+<text transform="translate(957.5 756) rotate(-60)" text-anchor="end" font-size="8.5" fill="#555">12-09 01:38</text>
+<text x="989.2" y="746" text-anchor="middle" font-size="9.5" fill="#222">v53</text>
+<text transform="translate(992.2 756) rotate(-60)" text-anchor="end" font-size="8.5" fill="#555">12-09 05:23</text>
+<text x="1023.9" y="746" text-anchor="middle" font-size="9.5" fill="#222">v54</text>
+<text transform="translate(1026.9 756) rotate(-60)" text-anchor="end" font-size="8.5" fill="#555">12-09 10:10</text>
+<text x="1058.6" y="746" text-anchor="middle" font-size="9.5" fill="#222">v54*</text>
+<text transform="translate(1061.6 756) rotate(-60)" text-anchor="end" font-size="8.5" fill="#555">12-09 10:37</text>
+<text x="1093.3" y="746" text-anchor="middle" font-size="9.5" fill="#222">v55</text>
+<text transform="translate(1096.3 756) rotate(-60)" text-anchor="end" font-size="8.5" fill="#555">12-09 12:46</text>
+<text x="1128.0" y="746" text-anchor="middle" font-size="9.5" fill="#222">v56</text>
+<text transform="translate(1131.0 756) rotate(-60)" text-anchor="end" font-size="8.5" fill="#555">12-09 15:31</text>
+<text x="1162.7" y="746" text-anchor="middle" font-size="9.5" fill="#222">since</text>
+<text transform="translate(1165.7 756) rotate(-60)" text-anchor="end" font-size="8.5" fill="#555">to 12-09</text>
+<line x1="312.8" y1="88" x2="312.8" y2="732" stroke="#c0392b" stroke-dasharray="5,3" stroke-width="1.2"/>
+<text x="312.8" y="84" font-size="10" font-weight="bold" fill="#c0392b" text-anchor="middle">1</text>
+<line x1="625.0" y1="88" x2="625.0" y2="732" stroke="#c0392b" stroke-dasharray="5,3" stroke-width="1.2"/>
+<text x="625.0" y="84" font-size="10" font-weight="bold" fill="#c0392b" text-anchor="middle">2</text>
+<line x1="871.8" y1="88" x2="871.8" y2="732" stroke="#c0392b" stroke-dasharray="5,3" stroke-width="1.2"/>
+<text x="871.8" y="84" font-size="10" font-weight="bold" fill="#c0392b" text-anchor="middle">3</text>
 <text x="70" y="824" font-size="9.5" fill="#c0392b">1. 2026-12-05 05:05 (9968ce4): seconds a module over the mix of 8 and 9 module bays (task 197); before it, the cycle of one bay type over three bays, divided by its modules</text>
 <text x="70" y="837" font-size="9.5" fill="#c0392b">2. 2026-12-08 00:00 (f9056df): P0 becomes the mass in transit, under a gate on seconds a module (the owner); the hour is not in the tree, so the break is drawn at the start of the day</text>
 <text x="70" y="850" font-size="9.5" fill="#c0392b">3. 2026-12-08 21:00 (f9056df): mass counted for the whole cell from its rows (task 329); before it, robotics only</text>

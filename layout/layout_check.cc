@@ -1220,15 +1220,15 @@ void Checker::WalkLeg(Job& job, int leg, const Approach& rule) {
   for (int i = 0; i < 3; ++i) {
     for (int j = 0; j < 3; ++j) r0(i, j) = d->site_xmat[9 * site + 3 * i + j];
   }
-  Vec dir = V(dir3);
+  Vec dir = V(frame == "pallet" ? PalletLegDirection(L_, job.point.kind, job.point.index, dir3) : dir3);
   if (frame == "tool") {
     dir = r0 * dir;
-  } else if (frame != "world") {
-    r.why = "the rule's frame \"" + frame + "\" is not \"tool\" or \"world\"";
+  } else if (frame != "world" && frame != "pallet") {
+    r.why = "the rule's frame \"" + frame + "\" is not \"tool\", \"world\" or \"pallet\"";
     return;
   }
   if (dir.norm() < 1e-9) {
-    r.why = "the rule's direction is zero";
+    r.why = "the rule's direction is zero, or a \"pallet\" leg is not a take from a pallet";
     return;
   }
   dir.normalize();

@@ -12,8 +12,8 @@
 //      held by it; with off_axis_torque_limit the rest may be timed to 0.88.
 //   3. The gate: a pair arm at 0.869 (M's figure) fails, at 0.859 passes, and
 //      its basis states the pair's limit; one without a pair does not.
-//   4. The chosen card's module arm (rover_cell_line_n and _m8) is held to 0.86
-//      and within it.
+//   4. The chosen cards' module arm (rover_cell_line_n, line O of task 387,
+//      and their _m8) is held to 0.86 and within it.
 
 #include <cstdlib>
 #include <fstream>
@@ -98,7 +98,8 @@ TEST(TorqueLimits, ThePlannerRefusesAPairArmTimedOverIt) {
   const std::string why = TimingOverLimit(*ArmOf(m, "module_arm"));
   EXPECT_NE(why.find("move_torque_limit 0.8700 is over 0.86"), std::string::npos) << why;
   EXPECT_NE(why.find("0.86"), std::string::npos) << why;
-  for (const char* name : {"rover_cell_line_n", "rover_cell_line_n_m8", "rover_cell_v13"}) {
+  for (const char* name : {"rover_cell_line_n", "rover_cell_line_n_m8", "rover_cell_line_o",
+                           "rover_cell_line_o_m8", "rover_cell_v13"}) {
     for (const ArmUse& a : Load(name).arms) {
       EXPECT_EQ(TimingOverLimit(a), "") << name << " " << a.name;
     }
@@ -166,7 +167,8 @@ TEST(TorqueLimits, TheGateHoldsThePairArmToIt) {
 }
 
 TEST(TorqueLimits, TheChosenCardsModuleArmIsWithinIt) {
-  for (const char* name : {"rover_cell_line_n", "rover_cell_line_n_m8"}) {
+  for (const char* name : {"rover_cell_line_n", "rover_cell_line_n_m8", "rover_cell_line_o",
+                           "rover_cell_line_o_m8"}) {
     std::ifstream in(Dir("SCORES_DIR", "rover_cell/scores") + "/" + name + ".json");
     ASSERT_TRUE(in.good()) << name;
     std::stringstream s;

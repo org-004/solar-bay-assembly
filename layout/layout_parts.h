@@ -516,10 +516,10 @@ struct Line {
 // The approach and the retreat of one kind of work, by rule.
 struct Approach {
   std::string kind;
-  std::string approach_frame;  // "tool" or "world".
+  std::string approach_frame;  // "tool", "world" or "pallet" (layout/layout_line.h).
   Vec3 approach_dir{};         // From the work pose to the approach pose; unit length.
   double approach_m = 0.0;
-  std::string retreat_frame;   // "tool" or "world".
+  std::string retreat_frame;   // "tool", "world" or "pallet".
   Vec3 retreat_dir{};          // From the work pose to the retreat pose; unit length.
   double retreat_m = 0.0;
   std::string note;            // Why this direction and distance.
