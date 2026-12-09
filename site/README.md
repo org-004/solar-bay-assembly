@@ -792,7 +792,7 @@ the weather tables: [`sites/benban_16_2.weather.md`](sites/benban_16_2.weather.m
 | **Night** | 18:00-14:00 every day | 20 | 3.23 (3.09 / 0.14), 16.2 % | 16.77 | **2,387** | 40.8 |
 | 06:00-02:00 | 06:00-02:00 every day | 20 | 5.20 (5.02 / 0.18), 26.0 % | 14.80 | **2,107** | 46.2 |
 
-Night against daylight at the same site: **+1,420 modules a day (+147 %)**, from +9.98 h worked a day.
+Night against daylight at the same site: **+1,421 modules a day (+147 %)**, from +9.98 h worked a day.
 The night window gains more than its hours: it leaves out 14:00-18:00, the hottest hours, and loses less
 to heat (3.09 h) than 06:00-02:00 does (5.02 h) or than daylight's 11 h do (4.05 h). Daylight at Benban
 is worse than at Bomen (967 against 1,299 a day, 6.79 h against 9.11): from April to October the

@@ -1,9 +1,9 @@
 {
   "bays": 12740,
   "case": "second case: night 18:00-14:00",
-  "cell_alone_per_day": 3123.0,
+  "cell_alone_per_day": 3123.3,
   "command": "tools/video/site_film_second.sh site/sites/benban_16_2.json night docs/site-benban benban_night",
-  "commit": "677a8ec",
+  "commit": "0914485",
   "crew": {
     "bar": {
       "basis": "published (claimed by the makers or reported by the press), S13; modules a person-hour",
@@ -128,28 +128,28 @@
     ]
   },
   "days": 40.8,
-  "days_1gw": 607.8,
+  "days_1gw": 607.7,
   "films": {
     "gif": {
-      "bytes": 866876,
+      "bytes": 866063,
       "height": 432,
       "path": "docs/site-benban/benban_night.gif",
       "seconds": 24.0,
-      "speedup": 163018,
+      "speedup": 162997,
       "width": 720
     },
     "last_frame": {
       "bays": "12,740 bays of 12,740",
-      "day": "Day 41  07:35  day",
+      "day": "Day 41  07:27  day",
       "modules": "108,290",
       "mw": "67.1 of 67.1 MWdc"
     },
     "mp4": {
-      "bytes": 3706836,
+      "bytes": 3719287,
       "height": 1080,
       "path": "docs/site-benban/benban_night.mp4",
       "seconds": 36.0,
-      "speedup": 103085,
+      "speedup": 103072,
       "width": 1920
     }
   },
@@ -162,7 +162,7 @@
     "mw": "67.1 of 67.1 MWdc"
   },
   "modules": 108290,
-  "modules_per_day": 2387.0,
+  "modules_per_day": 2387.4,
   "moves": 0,
   "mw_per_day": 1.48,
   "others_per_day": 266.6,
@@ -177,8 +177,8 @@
     "modules": "108,290",
     "mw": "67.1 of 67.1 MWdc"
   },
-  "uptime": 0.7691045057847352,
-  "version": "v54",
+  "uptime": 0.769084367791921,
+  "version": "v55",
   "window": [
     "18:00",
     "14:00"
