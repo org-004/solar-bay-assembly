@@ -11,7 +11,8 @@
 #    3. the links of the READMEs (tools/links.py); 4. the generated pages
 #    match versions.json (tools/evolution/pages.py check); 5. the record of how the design
 #    improves by itself matches the tree and the ledger (site/improvement/improvement.py
-#    --check, task 354; it reads git's history). Every step runs; the last
+#    --check, task 354; it reads git's history); 6. after a change to the plan
+#    verifier, //layout:plan_replay_weekly_test (task 343). Every step runs; the last
 #    line is "check.sh: ok" or names the steps that failed.
 #
 # Memory (run 232, 233): inside a container with a memory limit, Bazel is given
@@ -41,6 +42,16 @@ failed=""
 bazel test $memory "$@" //... || failed="$failed bazel-test"
 # shellcheck disable=SC2086
 python3 -B tools/tidy.py $scope $configs || failed="$failed tidy"
+# A change to the plan verifier or the measures it reads (layout_replay,
+# layout_measure) also runs the weekly replay test: a push leaves it out, and
+# run 303 broke R21 there unseen until CI's weekly run (task 343). Its first
+# build makes every weekly check report (about 37 minutes in a fresh slot).
+if git diff --name-only "$(git merge-base origin/main HEAD 2>/dev/null || echo HEAD)" -- \
+    'layout/layout_replay.*' 'layout/layout_measure.*' | grep -q .; then
+  echo "check.sh: the change touches the plan verifier; running //layout:plan_replay_weekly_test"
+  # shellcheck disable=SC2086
+  bazel test $memory "$@" //layout:plan_replay_weekly_test || failed="$failed plan-replay-weekly"
+fi
 python3 -B tools/links.py || failed="$failed links"
 python3 -B tools/evolution/pages.py check || failed="$failed pages"
 python3 -B site/improvement/improvement.py --check || failed="$failed improvement"
