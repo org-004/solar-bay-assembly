@@ -750,6 +750,28 @@ Against the reference's 1,217: the cell's cycle -10 % gives 1,305 (+7.3 %), its 
 Figures of earlier commits, each at the tree its task names; they are the record of how the figure moved and are
 not rewritten by `site_figures.py`.
 
+**Before and after task 408** (the model counts post-rain mud days, the award's breaks staggered and covered,
+and the first weeks' slower start, study 406; before is `main` 324373f, after is the landed tree; both cell v55,
+fleet 10 at 2 m/s, 07:00-18:00 every day; `kpi/site.py`, `site_run.py`, `site_sensitivity.py`, `site_windows.py`,
+`site_cell_window.py` and `docs/site-cost/site_cost.py` at each tree; the before column's rows other than the
+first are task 400's, at 491456a, whose site inputs differ only in field placement's record):
+
+| | Before: none of the three | After: all three (mud 4.95 %, breaks covered, ramp 3.9 days) | Change |
+|---|---|---|---|
+| Modules the rovers set a day (`kpi/site.py`) | 1,332.3 | **1,217.0** | -115.3 (-8.7 %) |
+| Hours worked a day | 9.11 | 8.66 | -4.9 % |
+| The cell's uptime | 0.7893 | 0.7795 | -0.010 |
+| Set by the row-end crew beside it; the site's whole | 149; 1,481 | 136; 1,353 | -8.7 % |
+| MW a day | 0.826 | 0.755 | -8.6 % |
+| Days to build the site; 1 GW | 131.3; 1,089.0 | 143.7; 1,192.1 | +12.4 days |
+| Modules a paid person-hour, the system's own / the site's (simulated) | 17.3 / 13.5 | **15.8 / 12.3** | -1.5 / -1.2 |
+| The case "breaks uncovered" | none | 1,193 | -2.0 % against the reference |
+| The case "the consent as written" | 1,043 | 958 | -8.1 % |
+| The case "if night work were approved" | 2,590 | 2,319 | -10.5 % |
+| The case "If the Secretary agreed", 07-22 / 06-24 | 1,815 / 2,099 | 1,634 / 1,861 | -10.0 % / -11.3 % |
+| Benban 16-2, daylight / night (its own weather: no mud day; the ramp counted, no breaks) | 991 / 2,448 | 953 / 2,230 | -3.8 % / -8.9 % |
+| The system's cost a watt at 5 y, 80 % of days, mid (`docs/site-cost/`) | 1.18 ¢ | 1.29 ¢ | +0.11 |
+
 **Before and after task 400** (the technician based at the cell, study 395; before is `main` 7b88d5b, task
 399, the technician roaming the site; both cell v55, fleet 10 at 2 m/s, 07:00-18:00 every day, 9.11 h worked
 a day; `site_run.py` and `site_sensitivity.py` at each tree):
@@ -935,7 +957,7 @@ the weather tables: [`sites/benban_16_2.weather.md`](sites/benban_16_2.weather.m
 
 <!-- site_figures.py --write: begin benban (from docs/site-figures/; do not edit) -->
 
-`python3 site/site_windows.py` at `20e2177` (cell v55, fleet 10, reset 4.08 min), from `docs/site-benban/benban_cases.json`:
+`python3 site/site_windows.py` at `e121a69` (cell v55, fleet 10, reset 4.08 min), from `docs/site-benban/benban_cases.json`:
 
 | Case at Benban 16-2 | Window | Window h a day | Lost to the weather a day (heat / gust) | Hours worked a day | Modules a day | Days for the site |
 |---|---|---|---|---|---|---|

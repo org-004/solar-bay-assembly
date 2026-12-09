@@ -26,21 +26,21 @@ How the design improves by itself, each chosen version with the inference dollar
 
 ### The site: one working system builds a 120.6 MWdc solar farm
 
-One working system is the cell, which stands on its two skids beside the rows and builds each bay (a torque tube with its rails and 8 or 9 modules), and 10 rovers that carry each bay out and set it on its piles between 07:00 and 18:00 every day: 9.11 hours worked a day on average, the weather's stops and the public holidays taken out.
+One working system is the cell, which stands on its two skids beside the rows and builds each bay (a torque tube with its rails and 8 or 9 modules), and 10 rovers that carry each bay out and set it on its piles between 07:00 and 18:00 every day: 8.66 hours worked a day on average, the weather's stops, the mud days after heavy rain and the public holidays taken out.
 
-![Simulation: the site model's run at e93f8ba played back from above, 194,480 modules set in 131.3 days by one working system, 1,332 modules a day](docs/site/site.gif)
+![Simulation: the site model's run at 7113ba9 played back from above, 194,480 modules set in 143.7 days by one working system, 1,217 modules a day](docs/site/site.gif)
 
 | Modules a day | MWdc a day | Days for this site | Days for 1 GW | Systems for 1 GW in 90 days | The cell alone, modules a day |
 |---|---|---|---|---|---|
-| **1,332** | 0.83 | 131.3 | 1089 | 13 | 1,696 |
+| **1,217** | 0.76 | 143.7 | 1192 | 14 | 1,613 |
 
-The reference case: Bomen Solar Farm, 120.6 MWdc, 194,480 modules; 10 rovers at 2.0 m/s, uptime 0.79, 9.11 h a day, 0 moves of the cell. A simulation: the site model's record at [`e93f8ba`](https://github.com/org-004/solar-bay-assembly/commit/e93f8ba) played back, every rover where the model put it and every counter the record's own (x526,905 in this GIF, 720 px). The figure counts only the modules the rovers set: each row's first bay (10.1 % of the modules), which a rover cannot set, is set by a row-end crew, 149 modules a day beside it.
+The reference case: Bomen Solar Farm, 120.6 MWdc, 194,480 modules; 10 rovers at 2.0 m/s, uptime 0.78, 8.66 h a day, 0 moves of the cell. A simulation: the site model's record at [`7113ba9`](https://github.com/org-004/solar-bay-assembly/commit/7113ba9) played back, every rover where the model put it and every counter the record's own (x559,820 in this GIF, 720 px). The figure counts only the modules the rovers set: each row's first bay (10.1 % of the modules), which a rover cannot set, is set by a row-end crew, 136 modules a day beside it.
 
-The same at 1080p: [site.mp4](docs/site/site.mp4) (36 s). Closer: [a few rows over 2 hours](docs/site/site_close.gif) of day 54 from 07:10, x92. Remade from a fresh record by `tools/video/site_film.sh`.
+The same at 1080p: [site.mp4](docs/site/site.mp4) (36 s). Closer: [a few rows over 2 hours](docs/site/site_close.gif) of day 57 from 09:02, x92. Remade from a fresh record by `tools/video/site_film.sh`.
 
-![Simulation: the site model's run at e93f8ba, fleet 15, 1,342 modules a day](docs/site/site_best.gif)
+![Simulation: the site model's run at 7113ba9, fleet 15, 1,225 modules a day](docs/site/site_best.gif)
 
-The same for the case of the site model's table where the cell is the limit, fleet 15: **1,342** modules a day, the site in 130.4 days.
+The same for the case of the site model's table where the cell is the limit, fleet 15: **1,225** modules a day, the site in 142.8 days.
 
 The people the working system needs on the site, by trade, each number ours with its basis in [`site/reference_site.json`](site/reference_site.json) (`crew`):
 
@@ -57,8 +57,8 @@ The people the working system needs on the site, by trade, each number ours with
 
 | Modules a paid person-hour (the weather's stops paid, task 371) | Low crew | Reference | High crew |
 |---|---|---|---|
-| The system's own work (rover-set modules over the system's crew), simulated | 30.3 | **17.3** | 13.5 |
-| Everything the site gets from the system (all its modules over everyone above), simulated | 22.4 | **13.5** | 10.4 |
+| The system's own work (rover-set modules over the system's crew), simulated | 27.7 | **15.8** | 12.3 |
+| Everything the site gets from the system (all its modules over everyone above), simulated | 20.5 | **12.3** | 9.5 |
 | People a shift, the system's / everyone | 4 / 6 | 7 / 10 | 9 / 13 |
 
 The published bar, claimed by the makers or reported by the press (run 335's study of what a builder buys on): by hand 11-15 modules a person-hour; robot-assisted crews 24 (Maximo) and 37.5 (Luminous); Gritt claims 375-500 panels a person a day for an 8-person crew. Piles, wiring, the joints' fastening and commissioning are left to others and counted in no figure here.
@@ -73,11 +73,11 @@ The figure above is the reference: Bomen, by daylight. This is the same working 
 
 | At this site, the same system | Window | Hours worked a day (the weather's loss) | Modules a day |
 |---|---|---|---|
-| daylight | 07:00-18:00 every day | 6.79 (4.21 lost: heat 4.05, gust 0.16) | 991 |
-| night | 18:00-14:00 every day | 16.77 (3.23 lost: heat 3.09, gust 0.14) | **2,448** |
-| 06-02 | 06:00-02:00 every day | 14.80 (5.20 lost: heat 5.02, gust 0.18) | 2,160 |
+| daylight | 07:00-18:00 every day | 6.79 (4.21 lost: heat 4.05, gust 0.16) | 953 |
+| night | 18:00-14:00 every day | 16.77 (3.23 lost: heat 3.09, gust 0.14) | **2,230** |
+| 06-02 | 06:00-02:00 every day | 14.80 (5.20 lost: heat 5.02, gust 0.18) | 1,989 |
 
-The film plays the night case back from the site model's record at [`4b35913`](https://github.com/org-004/solar-bay-assembly/commit/4b35913) (x158,963 in this GIF; [1080p](docs/site-benban/benban_night.mp4), 36 s), its clock the window's, with the hottest hours' averaged stop at the end of each working day. Remade by `tools/video/site_film_second.sh site/sites/benban_16_2.json night docs/site-benban benban_night`; the cases by `python3 site/site_windows.py`. Its basis, and what is ours: [the site model's README](site/README.md#a-second-case-benban-plot-16-2-egypt-where-night-work-is-lawful).
+The film plays the night case back from the site model's record at [`e121a69`](https://github.com/org-004/solar-bay-assembly/commit/e121a69) (x158,963 in this GIF; [1080p](docs/site-benban/benban_night.mp4), 36 s), its clock the window's, with the hottest hours' averaged stop at the end of each working day. Remade by `tools/video/site_film_second.sh site/sites/benban_16_2.json night docs/site-benban benban_night`; the cases by `python3 site/site_windows.py`. Its basis, and what is ours: [the site model's README](site/README.md#a-second-case-benban-plot-16-2-egypt-where-night-work-is-lawful).
 
 #### A labelled case at the reference site, not the system's figure: if the Secretary agreed, the cell would build after hours
 
@@ -85,10 +85,10 @@ The film plays the night case back from the site model's record at [`4b35913`](h
 
 | If the Secretary agreed: the cell's hours (the rovers 07:00-18:00) | Stock of bays on stands | Modules a day, rover-set |
 |---|---|---|
-| 07:00-22:00 | not limited (at most 225 bays) | 1,814 |
-| 07:00-22:00 | limited to 80 bays | 1,804 |
-| 06:00-24:00 | not limited (at most 830 bays) | 2,098 |
-| 06:00-24:00 | limited to 130 bays | 2,052 |
+| 07:00-22:00 | not limited (at most 215 bays) | 1,644 |
+| 07:00-22:00 | limited to 70 bays | 1,634 |
+| 06:00-24:00 | not limited (at most 782 bays) | 1,892 |
+| 06:00-24:00 | limited to 130 bays | 1,861 |
 
 The cell alone after hours is about 25.1 dBA at the nearest residence (1,077 m). Written by `python3 site/site_cell_window.py --write` (its output `docs/site-cell-window/site_cell_window.txt`); its basis and what is ours: [the site model's README](site/README.md#if-the-secretary-agreed-the-cell-builds-after-hours).
 
