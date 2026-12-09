@@ -80,12 +80,14 @@ cc_library(
     srcs = [
         "placement_model.cc",
         "placement_visual.cc",
+        "row_drive.cc",
     ],
     hdrs = [
         "bay_figures.h",
         "placement_math.h",
         "placement_model.h",
         "placement_visual.h",
+        "row_drive.h",
     ],
     deps = [
         ":joint_model",

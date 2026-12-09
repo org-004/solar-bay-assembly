@@ -370,7 +370,7 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
     entry_figures.along_hz *= std::min(1.0, ControllerSettings(draw, settings).shaper_modes.SlowestAlong() /
                                                 ShaperModesFor(kTableTyres[1], t).along_hz);
   }
-  const EntryPlan entry_plan(entry_figures, draw.heading);
+  const EntryPlan entry_plan(entry_figures, draw.heading, EntryHeading(settings.model));  // task 418: its heading
   if (settings.drive_entry) {
     const std::vector<double> start = SetEntryStart(m, d, entry_plan);
     PreRoll(m, d, kPreRoll, &start);
@@ -389,9 +389,9 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
 
   const int s_neck = Id(m, mjOBJ_SITE, "neck_tip"), s_end = Id(m, mjOBJ_SITE, "end_face");
   const int s_far = Id(m, mjOBJ_SITE, "far_point"), s_seat = Id(m, mjOBJ_SITE, "saddle_b");
-  const int s_shoulder = Id(m, mjOBJ_SITE, "shoulder");
-  const int b_bay = Id(m, mjOBJ_BODY, "bay"), b_placed = Id(m, mjOBJ_BODY, "placed_end");
-  const int b_tip = m->geom_bodyid[Id(m, mjOBJ_GEOM, "bore_stave0")];  // the end's body
+  const int s_shoulder = Id(m, mjOBJ_SITE, "shoulder"), s_lead = Id(m, mjOBJ_SITE, "lead"), s_target = Id(m, mjOBJ_SITE, "target");
+  // Task 418: the joint by its parts (b_placed the neck's body, b_tip the plain end's), whichever bay each is on.
+  const int b_bay = Id(m, mjOBJ_BODY, "bay"), b_placed = m->site_bodyid[s_shoulder], b_tip = m->site_bodyid[s_end];
   const int g_far = Id(m, mjOBJ_GEOM, "far_tube");
   const int g_sl = Id(m, mjOBJ_GEOM, "saddle_b_l"), g_sr = Id(m, mjOBJ_GEOM, "saddle_b_r");
   const int e_clamp = Id(m, mjOBJ_EQUALITY, "clamp"), e_lock = Id(m, mjOBJ_EQUALITY, "roll_lock");
@@ -421,7 +421,7 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
     a_f[a] = m->sensor_adr[Id(m, mjOBJ_SENSOR, ("f" + std::to_string(a)).c_str())];
   }
   {
-    const Mat3 r = SiteRot(d, s_neck);
+    const Mat3 r = SiteRot(d, s_target);
     out.neck_tilt_deg = std::atan2(r[2][1], std::hypot(r[0][1], r[1][1])) / kDeg;
     const double run = settings.model.bay.length - (settings.model.row_support ? 0.0 : kSaddleBeforeEnd);
     out.neck_rise_deg = out.neck_tilt_deg -  // task 305: the bay's own, less its supports' chord
@@ -474,7 +474,7 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
   double lo_bay[2] = {1e9, 1e9}, hi_bay[2] = {-1e9, -1e9}, lo_roll = 1e9, hi_roll = -1e9;
   double lo_pitch = 1e9, hi_pitch = -1e9;
   const int j_pitch = Id(m, mjOBJ_JOINT, "tyre_pitch");
-  double joint_height = SitePos(d, s_end).z;
+  double joint_height = SitePos(d, s_lead).z;
   bool released_unloaded = true;
   double trace_axial = 0;  // the last net axial joint force, for the trace
   JointState at_fastening;
@@ -599,7 +599,7 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
     }
     if (imu_fix) controller.PresetSurgeBias(bias.Mean(), bias.Count());
     d->time = 0;
-    joint_height = SitePos(d, s_end).z;
+    joint_height = SitePos(d, s_lead).z;
   }
 
   for (long step = 0;; ++step) {
@@ -843,7 +843,7 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
     const double from = controller.coarse_command_end();
     if (from >= 0 && t >= from && t < from + kResidualWindow) {
       const Mat3 rb = BodyRot(d, b_bay);
-      const Vec3 rel = Transpose(rb) * (SitePos(d, s_end) - Vec3{d->xpos[3 * b_bay],
+      const Vec3 rel = Transpose(rb) * (SitePos(d, s_lead) - Vec3{d->xpos[3 * b_bay],
                                                                    d->xpos[3 * b_bay + 1],
                                                                    d->xpos[3 * b_bay + 2]});
       lo_bay[0] = std::min(lo_bay[0], rel.x);
