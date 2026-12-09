@@ -97,7 +97,11 @@ TEST(LineL, PairPartnersFramesAndTakes) {
   take.arm = "module_arm";
   take.index = 2;  // Module 1, stop 3.
   take.number = 1;
+  take.stage = "3";
   EXPECT_TRUE(TakesAhead(*l, take));
+  take.stage = "1";  // The first stage has none before it.
+  EXPECT_FALSE(TakesAhead(*l, take));
+  take.stage = "3";
   take.arm = "module_arm_a";
   EXPECT_FALSE(TakesAhead(*k, take));
   // The still window: open for good while the transfer is unknown.
@@ -107,6 +111,35 @@ TEST(LineL, PairPartnersFramesAndTakes) {
   EXPECT_GT(w.t1, 1e8);
   EXPECT_NEAR(AheadWay(*l, 2, 30.0, 50.0, Built{}).t1, 50.0 - l->staging->transfer_s, 1e-12);
   EXPECT_EQ(WaysHorizon({w}, 40.0), 40.0);  // A still window keeps no block standing.
+}
+
+// A mixed run (run 295): the pallets' points named in the run's order
+// (NameLineRunPoints) keep the pair's one take row over both pallets, and each
+// take of every bay finds its module on the pallet of its frame.
+TEST(LineL, MixedRunTakesEachFrameFromItsPallet) {
+  std::string error;
+  const std::optional<Layout> l9 = LoadLayout(LayoutPath("rover_cell_line_l"), &error);
+  const std::optional<Layout> l8 = LoadLayout(LayoutPath("rover_cell_line_l_m8"), &error);
+  ASSERT_TRUE(l9 && l8) << error;
+  for (const std::vector<int>& counts :
+       {std::vector<int>{9, 9, 9, 8, 8, 8}, std::vector<int>{8, 8, 8, 9, 9, 9}}) {
+    Layout a = *l9, b = *l8;
+    ASSERT_TRUE(NameLineRunPoints(counts, &a, &b));
+    int taken = 0;
+    for (int n : counts) {
+      const Layout& x = n == 9 ? a : b;
+      const std::vector<int> order = ModuleOrder(x);
+      for (int k = 0; k < n; ++k) {
+        EXPECT_EQ(PairFrameOfTake(x, taken + k), PairFirst(x, order[k]) ? 1 : 2) << n << " " << taken + k;
+      }
+      taken += n;
+    }
+    for (const Layout* x : {&a, &b}) {
+      for (const Work& w : x->work) {
+        if (w.kind == "module_take") EXPECT_EQ(PointsOf(*x, w).size(), 72u);
+      }
+    }
+  }
 }
 
 TEST(LineL, PairAndFrameReadAndRefused) {
@@ -156,6 +189,9 @@ TEST(LineL, PairAndFrameReadAndRefused) {
 TEST(LineL, PlanSetsEachStopsModulesAsOneLoad) {
   for (const char* name : {"rover_cell_line_l", "rover_cell_line_l_m8"}) {
     const nlohmann::json p = ReadJson(Dir("PLAN_DIR", "rover_cell/plans") + "/" + name + ".json");
+    std::string error;
+    const std::optional<Layout> l = LoadLayout(LayoutPath(name), &error);
+    ASSERT_TRUE(l) << error;
     std::map<int, std::string> what;
     std::map<int, int> bay;
     for (const auto& s : p.at("steps")) {
@@ -170,7 +206,7 @@ TEST(LineL, PlanSetsEachStopsModulesAsOneLoad) {
         const int m = std::stoi(what[n].substr(6));
         const int hole = std::stoi(what[n].substr(what[n].find('/') + 1));
         const std::pair<int, int> key{bay[n], m};
-        if (m % 2 == 0 ? hole >= 2 : hole < 2) {
+        if (RivetHeld(*l, m, hole)) {  // A tack (line.rivets_held).
           tack_end[key] = std::max(tack_end[key], g.at("t1").get<double>());
         } else {
           const double t0 = g.at("t0").get<double>();
