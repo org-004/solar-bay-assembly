@@ -311,23 +311,24 @@ By hand (run 335's sources): mechanical tracker labour 0.59-1.22 cents a watt (1
 REFERENCE 5 y, 80 % of days: the system 0.57-1.82 cents a watt (mid 1.18; people 61 % of it), the whole site 0.66-2.09 (mid 1.34); by hand 0.59-1.22
 AGAINST HAND (tracker labour 0.59-1.22): the system overlapping hand, the whole site overlapping hand; mids 1.18 and 1.34 against the hand's bottom 0.59: not below and not below. Against setting modules only (0.54-0.73): the system overlapping hand, the whole site overlapping hand
 
-## Sensitivity of the system's cost a watt at 5 y and 80 % of days, mid case 1.183 cents a watt
+## Sensitivity of the system's cost a watt at 5 y and 80 % of days, mid case 1.182 cents a watt
 
 | assumption swung (others at mid) | first | second | swing |
 |---|---|---|---|
 | the crew by trade at its low / high case (site_crew.py), at the mid hours and factor | 0.849 | 1.391 | 0.542 |
 | life 3 y / 10 y | 1.387 | 1.029 | 0.358 |
 | hours paid 15.43 / 17.43 h x loaded factor 1.5 / 2.0, the reference crew | 1.041 | 1.336 | 0.295 |
-| days worked 50 % / 80 % | 1.422 | 1.183 | 0.240 |
+| days worked 50 % / 80 % | 1.422 | 1.182 | 0.240 |
 | capital at its low / high | 1.063 | 1.302 | 0.239 |
 | the site model's MW a day -10 % / +10 % (0.743 / 0.909) | 1.308 | 1.080 | 0.229 |
 | one person a shift less / more (USD 29.69 an hour, the system's mean) | 1.079 | 1.286 | 0.207 |
-| capital charged at 8 %/yr / none | 1.260 | 1.183 | 0.077 |
+| capital charged at 8 %/yr / none | 1.260 | 1.182 | 0.077 |
 | wear 5 % / 10 % of hardware a year | 1.152 | 1.213 | 0.062 |
 | transport a site low / high | 1.153 | 1.212 | 0.059 |
 | power low / high | 1.179 | 1.188 | 0.009 |
 
 MOST SENSITIVE: the crew by trade at its low / high case (site_crew.py), at the mid hours and factor (0.849 / 1.391); life 3 y / 10 y (1.387 / 1.029); hours paid 15.43 / 17.43 h x loaded factor 1.5 / 2.0, the reference crew (1.041 / 1.336)
+
 ```
 <!-- end -->
 

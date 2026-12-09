@@ -28,6 +28,7 @@ cc_test(
     size = "large",
     data = ["//interfaces:rover_envelope.json"],
     srcs = [
+        "p1_imu_test.cc",
         "placement_test.cc",
         "row_travel_test.cc",
     ],
@@ -121,6 +122,7 @@ cc_library(
         "entry_path.h",
         "entry_sway.h",
         "joint_capture.h",
+        "p1_imu.h",
         "placement_run.h",
     ],
     deps = [

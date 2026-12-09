@@ -584,9 +584,9 @@ int Sweep(int n, unsigned seed, const fp::RunSettings& rs, int threads, bool eac
       for (int k = 0; k < 7; ++k) std::printf(" %.3f", p.phase_s[k]);
       std::printf("; p6parts");
       for (double v : p.p6_parts) std::printf(" %.4f", v);
-      std::printf("; lead %.0f N at %.1f mm, catch %.0f N at %.1f mm, tip clear %.2f mm %.2f mm off; seat %.0f N\n",
-                  p.peak_lead_n, p.peak_lead_gap_mm, p.peak_catch_n, p.peak_catch_gap_mm, p.tip_clear_mm,
-                  p.tip_clear_offset_mm, p.peak_seat_n);
+      std::printf("; lead %.0f N at %.1f mm, catch %.0f N at %.1f mm, tip clear %.2f mm %.2f mm off; seat %.0f N; "
+                  "P1 at P4 z %.3f mm pitch %.4f mrad x %.3f mm tip %.3f mm; settle %.3f\n", p.peak_lead_n, p.peak_lead_gap_mm, p.peak_catch_n,
+                  p.peak_catch_gap_mm, p.tip_clear_mm, p.tip_clear_offset_mm, p.peak_seat_n, p.aim[0], p.aim[1], p.aim[2], p.aim[3], p.entry.settle_s);
     }
   }
   std::printf("sweep: seed %u, draws %d, c %.1f mm, lead-in %.1f mm, %s moves, %s\n", seed, n,
@@ -962,6 +962,8 @@ int main(int argc, char** argv) {
     else if (a == "--entry-pitch-damp") rs.entry_damping.damp_pitch = true;  // task 311: the bay's pitch damped in the entry
     else if (a == "--entry-pitch-gain" && more) rs.entry_damping.pitch_gain_s = fp::RealArg(args[++i]);  // s
     else if (a == "--p1-in-settle") rs.p1_in_settle = true;  // task 253's capture in the settle (off)
+    else if (a == "--p1-imu" || a == "--no-p1-imu") rs.p1_imu = a == "--p1-imu";  // task 388 (on)
+    else if (a == "--bound-less-plan") rs.entry_damping.along_less_plan = true;  // task 388 (R5, off)
     else if (a == "--entry-tail") rs.entry_damping.damp_pitch = rs.entry_damping.damp_across = true;  // task 311 (default since 330)
     else if (a == "--no-entry-tail") rs.entry_damping.damp_pitch = rs.entry_damping.damp_across = false;  // task 330: main before it
     else if (a == "--entry-across") rs.entry_damping.damp_across = true;  // task 311: the across sway damped by the side-shift
@@ -991,7 +993,7 @@ int main(int argc, char** argv) {
   if (mode == "--r1") return R1();
   if (mode == "--modes") return Modes(rs.model.bay);
   if (mode == "--baseline") return Baseline(rs, draw < 0 ? fp::Draw{} : fp::SampleDraw(seed, draw));
-  if (mode == "--sweep" && n > 0) return Sweep(n, seed, rs, threads, each);
+  if (mode == "--sweep" && n > 0) return Sweep(n, seed, rs, threads, each, nullptr, first);
   std::fputs(fp::SweepUsage(), stderr);
   return 2;
 }

@@ -48,6 +48,7 @@
 #include "field_placement/bay_figures.h"
 #include "field_placement/entry_path.h"
 #include "field_placement/entry_sway.h"
+#include "field_placement/p1_imu.h"
 
 namespace cell::field_placement {
 
@@ -105,9 +106,11 @@ std::vector<double> SetEntryStart(const mjModel* m, mjData* d, const EntryPlan& 
 // bounds are within their limits, as 162's entry ends, the swivel damping it
 // throughout (`damping`; `seed` the gyro's noise); `each_step` is called
 // after every physics step (the harness's truth: forces and strokes).
-// d->time runs from 0 to the entry's seconds.
+// d->time runs from 0 to the entry's seconds. Task 388: `imu`, when given,
+// takes the unit's sensed rates every control step (p1_imu.h).
 EntryReport DriveEntry(const mjModel* m, mjData* d, const EntryPlan& plan, const BayFigures& bay, bool settle,
-                       const SwayDamperSettings& damping, std::uint32_t seed, const std::function<void()>& each_step);
+                       const SwayDamperSettings& damping, std::uint32_t seed, const std::function<void()>& each_step,
+                       ImuTrack* imu = nullptr);
 
 // The report as lines of text for placement_sweep (each line indented by `indent`).
 std::string EntryText(const EntryReport& r, const char* indent = "");

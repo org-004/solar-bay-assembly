@@ -15,6 +15,7 @@
 #include "field_placement/entry_drive.h"
 #include "field_placement/entry_path.h"
 #include "field_placement/joint_model.h"
+#include "field_placement/p1_imu.h"
 #include "field_placement/placement_math.h"
 #include "core/mj_handles.h"
 #include "core/portable_random.h"
@@ -459,29 +460,15 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
     coarse.saddle = {s[0] + sc * normal(coarse_noise), s[1] + sc * normal(coarse_noise),
                      s[2] + sc * normal(coarse_noise)};
   };
-  // Task 253: the snapshot's capture on the placement's clock (from the
-  // hand-over): taken at its middle, sent at its end; in the entry's settle
-  // when RunSettings::p1_in_settle (placement_run.h), the captures back to
-  // back from the end of the motion recorded here at their middles.
+  // Task 253: the snapshot's capture on the placement's clock (from the hand-over): taken at its middle, sent
+  // at its end; in the entry's settle (p1_in_settle, task 388's p1_imu: p1_imu.h) back to back from the motion's end.
   double coarse_take = sensor.coarse_capture / 2, coarse_send = sensor.coarse_capture;
-  struct Capture {
-    double mid = 0, end = 0;
-    double neck[3] = {}, quat[4] = {}, seat[3] = {};
-  };
-  std::vector<Capture> captures;
-  const bool in_settle = settings.drive_entry && settings.p1_in_settle && sensor.coarse_capture > 0;
-  const double motion_end = entry_plan.seconds();
-  auto capture_step = [&] {
-    const double mid = motion_end + sensor.coarse_capture * (static_cast<double>(captures.size()) + 0.5);
-    if (!in_settle || d->time < mid - 1e-9) return;
-    Capture c;
-    c.mid = d->time;
-    c.end = mid + sensor.coarse_capture / 2;
-    std::copy_n(d->sensordata + a_neck, 3, c.neck);
-    std::copy_n(d->sensordata + a_quat, 4, c.quat);
-    std::copy_n(d->sensordata + a_seat, 3, c.seat);
-    captures.push_back(c);
-  };
+  const bool imu_fix = settings.drive_entry && settings.p1_imu && sensor.coarse_capture > 0;
+  SettleCaptures captures(settings.drive_entry && (settings.p1_in_settle || imu_fix) && sensor.coarse_capture > 0,
+                          entry_plan.seconds(), sensor.coarse_capture);
+  ImuTrack imu;
+  SurgeBias bias(sensor.coarse_capture, kForceSigma, 0xb1a5 + static_cast<std::uint32_t>(std::abs(draw.rover_x) * 1e7));
+  long entry_steps = 0;
   double t_release = -1;
   double lo_bay[2] = {1e9, 1e9}, hi_bay[2] = {-1e9, -1e9}, lo_roll = 1e9, hi_roll = -1e9;
   double lo_pitch = 1e9, hi_pitch = -1e9;
@@ -589,23 +576,26 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
     out.entry = DriveEntry(m, d, entry_plan, bay, settings.entry_settle, damping,
                            0x6e70 + static_cast<std::uint32_t>(std::abs(draw.rover_x) * 1e7), [&] {
                              truth(0, false);
-                             capture_step();
-                           });
+                             captures.Step(d->time, d->sensordata + a_neck, d->sensordata + a_quat, d->sensordata + a_seat);
+                             if (imu_fix && ++entry_steps % substeps == 0 && d->time >= entry_plan.seconds())  // task 388: the surge damper's bias
+                               bias.Step(d->time, d->sensordata[a_f[0]], d->sensordata[a_v[0]], -(mast_k * d->sensordata[a_mast_q] + mast_c * d->sensordata[a_mast_v]), kWheelMass, kControlStep);
+                           }, imu_fix ? &imu : nullptr);
     // The drive's force in the entry is its traction along the heading (a0 is along the row).
     if (out.entry.traction_n > out.peak_force[4]) out.peak_force[4] = out.entry.traction_n, out.peak_stage[4] = 0;
-    if (in_settle) {  // task 253: the latest capture over by the hand-over, else the one under way
-      const double at = d->time;
-      const Capture* use = nullptr;
-      for (const Capture& c : captures)
-        if (use == nullptr || c.end <= at + 1e-9) use = &c;
-      if (use != nullptr) {
-        snapshot(use->neck, use->quat, use->seat, use->mid - at);
-        coarse_send = std::max(0.0, use->end - at);
-      } else {
-        coarse_take = motion_end + sensor.coarse_capture / 2 - at;
-        coarse_send = motion_end + sensor.coarse_capture - at;
+    if (const SettleCapture* use = captures.Pick(d->time); captures.on() && use != nullptr) {
+      snapshot(use->neck, use->quat, use->seat, use->mid - d->time);  // task 253: the latest over by the hand-over, else under way
+      if (imu_fix) {  // task 388: moved to the bay at rest along, as at the hand-over else (p1_imu.h)
+        const ShaperModes& u = cs.shaper_modes;
+        const double hz = u.slide_lo_hz > 0 ? std::sqrt(u.slide_lo_hz * u.slide_hz) : u.slide_hz > 0 ? u.slide_hz : u.along_hz;
+        MoveSnapshot(imu.TurnSince(use->mid), imu.AlongFromRest(use->mid, entry_plan.seconds(), hz), -bay.SpanCentre(),
+                     bay.length / 2.0 + bay.CgOffset() - kSaddleBeforeEnd, &coarse.neck, &coarse.neck_rot, &coarse.saddle);
       }
+      coarse_send = std::max(0.0, use->end - d->time);
+    } else if (captures.on()) {  // none under way by the hand-over: the next, on the placement's clock
+      coarse_take = entry_plan.seconds() + sensor.coarse_capture / 2 - d->time;
+      coarse_send = entry_plan.seconds() + sensor.coarse_capture - d->time;
     }
+    if (imu_fix) controller.PresetSurgeBias(bias.Mean(), bias.Count());
     d->time = 0;
     joint_height = SitePos(d, s_end).z;
   }
@@ -672,6 +662,8 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
       reading.along_accel = acc[0] * r[1] + acc[1] * r[4] + acc[2] * r[7] + 0.01 * normal(noise);
     }
     const auto ctrl = controller.Step(t, delivered, reading);
+    if (controller.phase() >= 4 && out.aim[0] > 1e8)  // task 388 (R2)
+      out.aim = AimError(d->sensordata + a_neck, d->sensordata + a_quat, controller.pitch_offset());
     if (controller.failed()) break;
     for (int a = 0; a < kAxes; ++a) d->ctrl[a] = ctrl[a];
     if (controller.release_requested() && t_release < 0) {
