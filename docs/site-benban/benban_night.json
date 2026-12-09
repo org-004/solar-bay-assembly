@@ -143,14 +143,6 @@
       "day": "Day 40  07:22  day",
       "modules": "108,290",
       "mw": "67.1 of 67.1 MWdc"
-    },
-    "mp4": {
-      "bytes": 3712420,
-      "height": 1080,
-      "path": "docs/site-benban/benban_night.mp4",
-      "seconds": 36.0,
-      "speedup": 100521,
-      "width": 1920
     }
   },
   "fleet": 10,

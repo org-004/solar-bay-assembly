@@ -34,9 +34,9 @@ One working system is the cell, which stands on its two skids beside the rows an
 |---|---|---|---|---|---|
 | **1,217** | 0.76 | 143.7 | 1192 | 14 | 1,613 |
 
-The reference case: Bomen Solar Farm, 120.6 MWdc, 194,480 modules; 10 rovers at 2.0 m/s, uptime 0.78, 8.66 h a day, 0 moves of the cell. A simulation: the site model's record at [`7113ba9`](https://github.com/org-004/solar-bay-assembly/commit/7113ba9) played back, every rover where the model put it and every counter the record's own (x559,820 in this GIF, 720 px). The figure counts only the modules the rovers set: each row's first bay (10.1 % of the modules), which a rover cannot set, is set by a row-end crew, 136 modules a day beside it.
+The reference case: Bomen Solar Farm, 120.6 MWdc, 194,480 modules; 10 rovers at 2.0 m/s, uptime 0.78, 8.66 h a day, 0 moves of the cell. A simulation: the site model's record at [`7113ba9`](https://github.com/org-004/solar-bay-assembly/commit/7113ba9) played back, every rover where the model put it and every counter the record's own (x559,820 in this GIF). The figure counts only the modules the rovers set: each row's first bay (10.1 % of the modules), which a rover cannot set, is set by a row-end crew, 136 modules a day beside it.
 
-The same at 1080p: [site.mp4](docs/site/site.mp4) (36 s). Closer: [a few rows over 2 hours](docs/site/site_close.gif) of day 57 from 09:02, x92. Remade from a fresh record by `tools/video/site_film.sh`.
+Closer: [a few rows over 2 hours](docs/site/site_close.gif) of day 57 from 09:02, x92. Remade from a fresh record by `tools/video/site_film.sh`.
 
 ![Simulation: the site model's run at 7113ba9, fleet 15, 1,225 modules a day](docs/site/site_best.gif)
 
@@ -77,7 +77,7 @@ The figure above is the reference: Bomen, by daylight. This is the same working 
 | night | 18:00-14:00 every day | 16.77 (3.23 lost: heat 3.09, gust 0.14) | **2,230** |
 | 06-02 | 06:00-02:00 every day | 14.80 (5.20 lost: heat 5.02, gust 0.18) | 1,989 |
 
-The film plays the night case back from the site model's record at [`e121a69`](https://github.com/org-004/solar-bay-assembly/commit/e121a69) (x158,963 in this GIF; [1080p](docs/site-benban/benban_night.mp4), 36 s), its clock the window's, with the hottest hours' averaged stop at the end of each working day. Remade by `tools/video/site_film_second.sh site/sites/benban_16_2.json night docs/site-benban benban_night`; the cases by `python3 site/site_windows.py`. Its basis, and what is ours: [the site model's README](site/README.md#a-second-case-benban-plot-16-2-egypt-where-night-work-is-lawful).
+The film plays the night case back from the site model's record at [`e121a69`](https://github.com/org-004/solar-bay-assembly/commit/e121a69) (x158,963 in this GIF), its clock the window's, with the hottest hours' averaged stop at the end of each working day. Remade by `tools/video/site_film_second.sh site/sites/benban_16_2.json night docs/site-benban benban_night`; the cases by `python3 site/site_windows.py`. Its basis, and what is ours: [the site model's README](site/README.md#a-second-case-benban-plot-16-2-egypt-where-night-work-is-lawful).
 
 #### A labelled case at the reference site, not the system's figure: if the Secretary agreed, the cell would build after hours
 

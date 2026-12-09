@@ -542,10 +542,10 @@ tools/video/site_film.sh
 makes a fresh record of the reference case at the commit checked out (refused while `site/` or an
 input has uncommitted changes) and one of the table's case where the cell is the limit (fleet 15 at
 2 m/s), checks the first with `site_check.py`, and writes, from the records alone
-(`site_film.py`): `docs/site/site.mp4` (the whole build from above, 1920x1080, 36 s),
-`docs/site/site.gif` (the same at 720 px, the README's), `docs/site/site_close.gif` (a few rows
-next to the cell over 2 h of working time, the window the record itself picks: the cell standing
-still, the bays set closest to it), `docs/site/site_best.gif` (the other case), the four frames
+(`site_film.py`): `docs/site/site.gif` (the whole build from above, 720 px, the README's),
+`docs/site/site_close.gif` (a few rows next to the cell over 2 h of working time, the window the
+record itself picks: the cell standing still, the bays set closest to it),
+`docs/site/site_best.gif` (the other case), the four frames
 `site_frames.png` beside them (for review; not committed, since `.gitignore` keeps
 `*.png` out of `docs/site/`) and `docs/site/site.json` (what they show and the last frame's
 counters), then the README's site section (`tools/evolution/pages.py write`; `pages.py check`
@@ -982,8 +982,8 @@ losing 3.28 and 5.30 h a day to the weather (it counted the gusts on their own; 
 to its first cause, heat first). The table above, at this site's layout and the current reset, replaces it.
 
 **The film.** `tools/video/site_film_second.sh` makes a fresh record of the night case at the commit
-checked out and writes, from it alone, `docs/site-benban/benban_night.mp4` (1920x1080, 36 s),
-`benban_night.gif` (720 px), `benban_night_frames.png` (four frames) and `benban_night.json`, then
+checked out and writes, from it alone, `docs/site-benban/benban_night.gif` (720 px),
+`benban_night_frames.png` (four frames) and `benban_night.json`, then
 `benban_cases.json` (`site_windows.py --json`) and the README's site section, where it appears
 below the reference under its own heading. Every frame carries the label above in a box beside the site
 (from the site file's `label`) and the case, "second case: night 18:00-14:00"; its clock runs from
@@ -991,8 +991,6 @@ below the reference under its own heading. Every frame carries the label above i
 heat falls), then "site closed 14:00-18:00 (working window)".
 
 ![Simulated: a desert site laid out like Benban plot 16-2 (Egypt), where national rules limit night work by a noise level and the nearest village is 12 km away. No public record shows anyone installing modules at night.](../docs/site-benban/benban_night.gif)
-
-The same at 1080p: [benban_night.mp4](../docs/site-benban/benban_night.mp4).
 
 ## If the Secretary agreed: the cell builds after hours
 

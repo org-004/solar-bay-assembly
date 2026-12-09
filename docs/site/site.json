@@ -162,14 +162,6 @@
       "day": "Day 140  14:22  day",
       "modules": "194,480",
       "mw": "120.6 of 120.6 MWdc"
-    },
-    "mp4": {
-      "bytes": 3478382,
-      "height": 1080,
-      "path": "docs/site/site.mp4",
-      "seconds": 36.0,
-      "speedup": 354004,
-      "width": 1920
     }
   },
   "fleet": 10,
