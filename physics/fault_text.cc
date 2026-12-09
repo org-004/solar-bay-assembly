@@ -129,6 +129,11 @@ std::string FaultRecordJson(const FaultCount& c, const FaultTables& tables) {
   J scale = J::object();
   for (const auto& [id, k] : c.scale) scale[id] = Round(k);
   j["scale"] = scale;
+  if (!c.fixed.empty()) {
+    J fixed = J::object();
+    for (const auto& [id, v] : c.fixed) fixed[id] = Round(v);
+    j["fixed"] = fixed;
+  }
   j["tables_sha256"] = c.tables_sha256;
   j["slots"] = c.slots;
   j["joint_capture_mm"] = Round(c.joint_capture_mm);
@@ -169,6 +174,18 @@ std::string FaultRecordJson(const FaultCount& c, const FaultTables& tables) {
   }
   j["sensitivity"] = sens;
   j["agreement"] = c.agreement;
+  if (!c.grips.empty()) {
+    // Each take's grip, the most friction needed first.
+    std::vector<FaultCount::GripRow> g = c.grips;
+    std::stable_sort(g.begin(), g.end(), [](const auto& a, const auto& b) { return a.friction > b.friction; });
+    J rows = J::array();
+    for (const auto& r : g) {
+      rows.push_back(J::array({r.bay, r.type, r.module, Round(r.friction), Round(r.peel), Round(r.gust), r.wet}));
+    }
+    j["grips"] = {{"columns", J::array({"bay", "layout", "module", "friction_needed", "peel", "gust_10m_mps",
+                                        "wet"})},
+                  {"takes", rows}};
+  }
   J ours = J::array(), left_rows = J::array(), left_kinds = J::array();
   for (const DisturbanceRow& r : tables.rows) {
     if (r.EntersKind() == "left_out") {

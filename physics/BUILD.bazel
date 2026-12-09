@@ -85,6 +85,7 @@ cc_library(
         "physics_held.cc",
         "physics_pair.cc",
         "physics_run.cc",
+        "physics_wind.cc",
         "physics_run_impl.h",
         "physics_text.cc",
     ],
