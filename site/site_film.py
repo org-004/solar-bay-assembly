@@ -811,7 +811,8 @@ def main(argv):
                "days": round(s["days"], 1), "days_1gw": round(s["days_1gw"], 1),
                "systems_1gw_90d": s["systems_1gw_90d"], "cell_alone_per_day": round(s["cell_alone_per_day"], 1),
                "row_end_share": round(s["row_end_share"], 6), "last_frame": got, "totals": want,
-               "films": shown, "command": a.command}
+               "films": shown, "command": a.command,
+               "window": [site_clock.label(0.0, rec.starts)[1], site_clock.label(rec.window * 3600.0, rec.starts)[1]]}
         if "rover_modules" in s:   # records since task 339: the figure counts the rovers' modules only
             out["others_per_day"] = round(s["others_modules"] / s["days"], 1)
             out["crew"] = crew_json(s)
