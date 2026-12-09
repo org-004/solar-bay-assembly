@@ -1,0 +1,104 @@
+<!-- table:profiles -->
+| profile (R1) | Gd(n0) 1e-6 m^3 | w | class | rms height mm (0.01-10 cycle/m) |
+|---|---|---|---|---|
+| class D random, both tracks (isotropic coherence), 6 x 100 m | 2,048 | 2 | D | 45.3 |
+| class E random, both tracks (isotropic coherence), 6 x 100 m | 4,096 | 2 | E | 64.1 |
+| pothole 50 mm deep, 0.6 m long, one track | - | - | TM 5-626: medium | wheel drops 50 mm |
+| pothole 75 mm deep, 0.6 m long, one track | - | - | TM 5-626: medium | wheel drops 75 mm |
+| pothole 100 mm deep, 0.6 m long, one track | - | - | TM 5-626: medium | wheel drops 100 mm |
+| pothole 100 mm deep, 0.6 m long, both tracks (a transverse dip) | - | - | TM 5-626: medium | wheel drops 100 mm |
+<!-- /table:profiles -->
+
+<!-- table:tyres -->
+| tyre a wheel kN/m | basis | static deflection mm at the laden wheel load | contact length mm |
+|---|---|---|---|
+| 150 | pub (128) | 46.2 | 317 |
+| 300 | pub (128) | 23.1 | 229 |
+| 600 | der (R2: makers' loaded radius) | 11.6 | 164 |
+| 1000 | der (R2: makers' loaded radius) | 6.9 | 127 |
+<!-- /table:tyres -->
+
+<!-- table:r3 -->
+| bay | suspension point | tyre kN/m | tube MPa (174) | travel mm / field | grip kN (5.0) | wheel min kN (lift-off < 0) | lockbolt N (810) | 2.0 m/s |
+|---|---|---|---|---|---|---|---|---|
+| 9 | design (2 Hz, 0.3) | 150 | 134.4 | 47.4 / 32 | 3.90 | -2.80 | 317 | **no**: lift-off, travel field |
+| 8 | design (2 Hz, 0.3) | 150 | 135.5 | 47.2 / 32 | 4.05 | -2.82 | 333 | **no**: lift-off, travel field |
+| 9 | design (2 Hz, 0.3) | 300 | 146.2 | 59.5 / 32 | 4.62 | -5.10 | 378 | **no**: lift-off, travel field |
+| 8 | design (2 Hz, 0.3) | 300 | 159.0 | 59.1 / 32 | 4.79 | -5.35 | 413 | **no**: lift-off, travel field |
+| 9 | design (2 Hz, 0.3) | 600 | 157.9 | 70.8 / 32 | 5.21 | -7.15 | 459 | **no**: grip, lift-off, tip, travel field |
+| 8 | design (2 Hz, 0.3) | 600 | 176.3 | 69.8 / 32 | 5.41 | -7.32 | 563 | **no**: grip, tube, lift-off, tip, travel field |
+| 9 | design (2 Hz, 0.3) | 1000 | 159.4 | 74.7 / 32 | 5.50 | -8.38 | 515 | **no**: grip, lift-off, tip, travel field |
+| 8 | design (2 Hz, 0.3) | 1000 | 177.3 | 73.4 / 32 | 5.69 | -8.46 | 622 | **no**: grip, tube, lift-off, tip, travel field |
+| 9 | least (2.5 Hz, 0.4) | 150 | 143.2 | 35.3 / 25 | 4.40 | -4.35 | 357 | **no**: lift-off, travel field |
+| 8 | least (2.5 Hz, 0.4) | 150 | 152.1 | 34.4 / 25 | 4.54 | -4.64 | 392 | **no**: lift-off, travel field |
+| 9 | least (2.5 Hz, 0.4) | 300 | 180.2 | 46.4 / 25 | 5.50 | -7.70 | 487 | **no**: grip, tube, lift-off, tip, travel field |
+| 8 | least (2.5 Hz, 0.4) | 300 | 197.0 | 45.5 / 25 | 5.68 | -7.78 | 527 | **no**: grip, tube, lift-off, tip, travel field |
+| 9 | least (2.5 Hz, 0.4) | 600 | 210.4 | 56.5 / 25 | 6.43 | -10.65 | 584 | **no**: grip, tube, lift-off, tip, travel field |
+| 8 | least (2.5 Hz, 0.4) | 600 | 232.1 | 56.1 / 25 | 6.63 | -10.65 | 694 | **no**: grip, tube, lift-off, tip, travel field |
+| 9 | least (2.5 Hz, 0.4) | 1000 | 211.1 | 61.4 / 25 | 6.88 | -12.61 | 662 | **no**: grip, tube, lift-off, tip, travel field |
+| 8 | least (2.5 Hz, 0.4) | 1000 | 232.0 | 60.9 / 25 | 7.02 | -12.54 | 820 | **no**: grip, tube, bolts, lift-off, tip, travel field |
+<!-- /table:r3 -->
+
+<!-- table:grounds -->
+| point | tyre kN/m | 352's 50 mm step | class D upper | class E mean | pothole 50 mm | pothole 75 mm | pothole 100 mm | pothole 100 mm both tracks | 100 mm step |
+|---|---|---|---|---|---|---|---|---|---|
+| design | 150 | 132 / 25 ok | 114 / 35 **travel field** | 139 / 50 **travel field** | 119 / 26 ok | 132 / 36 **lift-off, travel field** | 135 / 47 **lift-off, travel field** | 220 / 63 **grip, tube, lift-off, travel field** | 193 / 47 **tube, travel field** |
+| design | 300 | 153 / 31 ok | 139 / 38 **travel field** | 169 / 54 **travel field** | 133 / 32 **lift-off, travel field** | 146 / 46 **lift-off, travel field** | 159 / 59 **lift-off, travel field** | 268 / 78 **grip, tube, lift-off, travel field** | 229 / 58 **grip, tube, travel field** |
+| design | 600 | 170 / 36 **travel field** | 154 / 41 **travel field** | 194 / 57 **tube, lift-off, travel field** | 143 / 38 **lift-off, travel field** | 155 / 54 **lift-off, travel field** | 176 / 71 **grip, tube, lift-off, tip, travel field** | 302 / 86 **grip, tube, lift-off, travel field** | 257 / 65 **grip, tube, travel field** |
+| design | 1000 | 172 / 37 **travel field** | 153 / 42 **travel field** | 194 / 58 **tube, lift-off, travel field** | 142 / 40 **lift-off, travel field** | 154 / 58 **lift-off, travel field** | 177 / 75 **grip, tube, lift-off, tip, travel field** | 304 / 87 **grip, tube, lift-off, tip, travel field** | 260 / 67 **grip, tube, lift-off, travel field** |
+| least | 150 | 143 / 18 ok | 124 / 24 ok | 153 / 34 **travel field** | 125 / 19 ok | 138 / 27 **lift-off, travel field** | 152 / 35 **lift-off, travel field** | 254 / 47 **grip, tube, lift-off, travel field** | 213 / 35 **grip, tube, travel field** |
+| least | 300 | 172 / 25 ok | 163 / 29 **travel field** | 207 / 41 **tube, lift-off, travel field** | 138 / 26 **lift-off, travel field** | 153 / 37 **lift-off, travel field** | 197 / 46 **grip, tube, lift-off, tip, travel field** | 343 / 64 **grip, tube, lift-off, travel field** | 263 / 46 **grip, tube, lift-off, travel field** |
+| least | 600 | 199 / 30 **tube, travel field** | 192 / 34 **tube, lift-off, travel field** | 248 / 47 **grip, tube, lift-off, tip, travel field** | 155 / 30 **lift-off, travel field** | 190 / 44 **tube, lift-off, tip, travel field** | 232 / 57 **grip, tube, lift-off, tip, travel field** | 414 / 74 **grip, tube, bolts, lift-off, tip, travel field** | 308 / 55 **grip, tube, lift-off, travel field** |
+| least | 1000 | 206 / 32 **grip, tube, travel field** | 191 / 35 **tube, lift-off, travel field** | 248 / 49 **grip, tube, lift-off, tip, travel field** | 160 / 33 **lift-off, travel field** | 197 / 48 **tube, lift-off, tip, travel field** | 232 / 61 **grip, tube, bolts, lift-off, tip, travel field** | 413 / 76 **grip, tube, bolts, lift-off, tyre peak, tip, travel field** | 318 / 58 **grip, tube, bolts, lift-off, travel field** |
+<!-- /table:grounds -->
+
+<!-- table:speed -->
+| point | tyre kN/m | speed that holds, m/s (0.5-2.0), travel within its field | travel only within the stroke | binds next (travel field aside) | the same with the tyre's enveloping | tube MPa at 2.0: rigid wheel -> enveloping | wheel min kN | travel mm |
+|---|---|---|---|---|---|---|---|---|
+| design | 150 | < 0.5 | 1 | at 1.5: pothole lift-off | 2 | 135.5 -> 104.6 | -2.82 -> 2.98 | 47.4 -> 35.2 |
+| design | 300 | < 0.5 | 0.5 | at 1: pothole lift-off | 2 | 159.0 -> 135.5 | -5.35 -> 1.26 | 59.5 -> 45.9 |
+| design | 600 | < 0.5 | 0.5 | at 1: pothole lift-off | 1.5 | 176.3 -> 158.7 | -7.32 -> -0.95 | 70.8 -> 56.8 |
+| design | 1000 | < 0.5 | 0.5 | at 1: pothole lift-off | 1 | 177.3 -> 166.3 | -8.46 -> -2.66 | 74.7 -> 62.4 |
+| least | 150 | 0.5 | 0.5 | at 1: pothole lift-off | 2 | 152.1 -> 115.1 | -4.64 -> 2.04 | 35.3 -> 25.1 |
+| least | 300 | < 0.5 | 0.5 | at 1: pothole lift-off | 1.5 | 197.0 -> 160.1 | -7.78 -> -0.17 | 46.4 -> 37.6 |
+| least | 600 | < 0.5 | 0.5 | at 1: pothole lift-off | 1 | 232.1 -> 199.4 | -10.65 -> -3.05 | 56.5 -> 46.7 |
+| least | 1000 | < 0.5 | 0.5 | at 1: pothole lift-off | 1 | 232.0 -> 213.4 | -12.61 -> -5.45 | 61.4 -> 51.1 |
+<!-- /table:speed -->
+
+<!-- table:depth -->
+| point | tyre kN/m | deepest pothole that holds to 2.0 m/s, rigid wheel (of 20-100 mm) | with the tyre's enveloping |
+|---|---|---|---|
+| design | 150 | 50 mm (travel 26 mm) | 100 mm (travel 35 mm) |
+| design | 300 | 40 mm (travel 27 mm) | 100 mm (travel 46 mm) |
+| design | 600 | 30 mm (travel 24 mm) | 75 mm (travel 44 mm) |
+| design | 1000 | 30 mm (travel 25 mm) | 50 mm (travel 33 mm) |
+| least | 150 | 50 mm (travel 19 mm) | 100 mm (travel 25 mm) |
+| least | 300 | 30 mm (travel 16 mm) | 75 mm (travel 30 mm) |
+| least | 600 | 20 mm (travel 13 mm) | 50 mm (travel 25 mm) |
+| least | 1000 | 20 mm (travel 15 mm) | 40 mm (travel 22 mm) |
+<!-- /table:depth -->
+
+<!-- table:grid -->
+| f Hz \ zeta (tyres 300-1,000) | 0.15 | 0.2 | 0.3 | 0.4 |
+|---|---|---|---|---|
+| 1 | 99 MPa, 102 mm, -0.4 kN **lift-off, stroke** | 104 MPa, 97 mm, -0.7 kN **lift-off** | 115 MPa, 93 mm, -1.9 kN **lift-off** | 123 MPa, 90 mm, -3.0 kN **lift-off** |
+| 1.25 | 117 MPa, 99 mm, -1.9 kN **lift-off** | 122 MPa, 95 mm, -2.5 kN **lift-off** | 130 MPa, 89 mm, -3.7 kN **lift-off** | 137 MPa, 84 mm, -4.8 kN **lift-off** |
+| 1.5 | 134 MPa, 91 mm, -3.0 kN **lift-off** | 136 MPa, 88 mm, -3.8 kN **lift-off** | 142 MPa, 84 mm, -5.2 kN **lift-off** | 153 MPa, 79 mm, -6.4 kN **grip, lift-off** |
+| 2 | 163 MPa, 86 mm, -6.7 kN **lift-off, tip** | 164 MPa, 81 mm, -7.3 kN **grip, lift-off, tip** | 177 MPa, 75 mm, -8.5 kN **grip, lift-off, tip, tube** | 194 MPa, 70 mm, -9.6 kN **grip, lift-off, tip, tube** |
+| 2.5 | 213 MPa, 72 mm, -9.2 kN **grip, lift-off, tip, tube** | 214 MPa, 69 mm, -10.0 kN **grip, lift-off, tip, tube** | 221 MPa, 65 mm, -11.4 kN **grip, lift-off, tip, tube** | 232 MPa, 61 mm, -12.6 kN **bolts, grip, lift-off, tip, tube** |
+<!-- /table:grid -->
+
+<!-- table:least -->
+- no spring and damper in the grid restores 2.0 m/s on the design profile over tyres 300-1,000 kN/m
+<!-- /table:least -->
+
+<!-- table:tight -->
+| three tightest margins a point, design profile at 2.0 m/s, worst bay, tyres 300-1,000 | margin of its limit | point | tyre kN/m |
+|---|---|---|---|
+| travel 74.7 of 32 mm (field) | -134 % | design | 1000 |
+| wheel min -8.46 kN (static 6.94) | -122 % | design | 1000 |
+| travel 70.8 of 32 mm (field) | -121 % | design | 600 |
+| wheel min -12.61 kN (static 6.94) | -182 % | least | 1000 |
+| wheel min -10.65 kN (static 6.94) | -153 % | least | 600 |
+| travel 61.4 of 25 mm (field) | -146 % | least | 1000 |
+<!-- /table:tight -->
