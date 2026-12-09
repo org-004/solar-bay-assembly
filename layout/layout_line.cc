@@ -21,7 +21,7 @@ void ReadLine(const Json& top, Layout* l) {
          {"pitch_m", "pitches_a_stop", "index_settle_s", "rivets_a_module", "back_to_back", "note",
           "basis"},
          {"rail", "takes_early", "hold_down_s", "hold_down_lift_m", "rails_held", "held_after_swing",
-          "rivet_arms", "rivets_held", "rivet_heads", "rivet_set_s", "heads_clear_s", "head_span_m", "heads_park_x_m",
+          "rivet_arms", "rivets_held", "rivet_move_early", "rivet_heads", "rivet_set_s", "heads_clear_s", "head_span_m", "heads_park_x_m",
           "head_size", "heads_drop_m"});
   Line line;
   if (j.contains("rivet_arms")) line.rivet_arms = Bool(j.at("rivet_arms"), Sub(p, "rivet_arms"));
@@ -76,6 +76,10 @@ void ReadLine(const Json& top, Layout* l) {
       if (held.empty()) throw LayoutError(kp, "holds for no rivet");
       line.rivets_held.push_back(held);
     }
+  }
+  if (j.contains("rivet_move_early")) {
+    line.rivet_move_early = Bool(j.at("rivet_move_early"), Sub(p, "rivet_move_early"));
+    if (!line.rivet_arms) throw LayoutError(Sub(p, "rivet_move_early"), "needs rivet_arms");
   }
   if (j.contains("rails_held")) line.rails_held = Bool(j.at("rails_held"), Sub(p, "rails_held"));
   if (j.contains("held_after_swing")) {

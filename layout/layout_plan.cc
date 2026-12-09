@@ -139,7 +139,7 @@ struct Block {
 // What must have happened before a block may start.
 struct Need {
   int step = 0;          // The step's number.
-  int work_end = 0;      // 1 the end of its work segment, 2 its start (LineSetBefore), else its end.
+  int work_end = 0;  double lead = 0.0;  // work_end 1: its work's end, 2: its start (LineSetBefore), else its end; less lead.
 };
 
 struct ArmEnd {
@@ -1182,7 +1182,7 @@ bool Planner::Schedule() {
     } else if (IsHoleKind(st.kind)) {
       const int m = st.index / 4;
       auto it = module_set_step.find(m);
-      if (it != module_set_step.end()) needs.push_back({it->second, true});
+      if (it != module_set_step.end()) needs.push_back({it->second, 1, MovesEarly(layout_, st.kind) && !b.segs.empty() && b.segs.front().kind == "move" ? b.segs.front().t1 - b.segs.front().t0 : 0.0});
       // With swage_after_pins (layout/layout.h) a swage needs the module's last
       // pin, whichever arm sets it, not the swage before it.
       const bool after_pins = layout_.swage_after_pins && st.kind == "swage";
@@ -1249,7 +1249,7 @@ bool Planner::Schedule() {
                     report_.steps[nb.step_index].what.c_str());
           break;
         }
-        const double when = need.work_end == 1 ? nb.work_end : need.work_end == 2 ? nb.start : nb.end;
+        const double when = (need.work_end == 1 ? nb.work_end : need.work_end == 2 ? nb.start : nb.end) - need.lead;
         if (when > r) {
           r = when;
           const BayStep& q = report_.steps[nb.step_index];

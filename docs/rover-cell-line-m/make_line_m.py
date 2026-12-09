@@ -66,6 +66,7 @@ TWIN_HEAD = {
 PRESENTER = (1.25, 0.42, 0.87)
 PRESENTER_KG = 30.6
 PRESENTER_HALF = (0.15, 0.15)
+RIVET_MOVE_EARLY = True
 
 
 def presenters(L):
@@ -103,6 +104,9 @@ def make(n, name, src):
             a["does"] = a["does"].replace("with its robot-fed rivet head", "with its twin battery "
                                           "rivet head (tack by one tool, finish by the other)")
     presenters(L)
+    # The tack move during the set (task 368, R3): each rivet arm moves to its approach pose while
+    # the module arm brings the pair down, and rises into the hole when the set's work ends.
+    L["line"]["rivet_move_early"] = RIVET_MOVE_EARLY
     for w in L["work"]:
         if w["kind"] == "rivet":
             w["note"] = ("Blind rivets set from below, start to start (3.0 s, K's figure kept: no "

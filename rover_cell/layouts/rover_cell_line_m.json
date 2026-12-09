@@ -2019,7 +2019,8 @@
         2,
         3
       ]
-    ]
+    ],
+    "rivet_move_early": true
   },
   "sample_s": 0.01,
   "stowed_apart": true,
