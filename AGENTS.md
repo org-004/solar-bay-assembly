@@ -21,7 +21,11 @@ to work. Tell a subagent you brief to read it first.
   or a physics record.
 - Before landing: `tools/check.sh` (`-- --config=agent` beside others). It runs the tests,
   clang-tidy over what you changed, the README links and the generated pages, and ends with
-  `check.sh: ok`.
+  `check.sh: ok`. The steps that need no Bazel build run first: a stale record or page prints
+  `check.sh: failed: <steps> (before Bazel; ...)` within about two minutes, while the tests
+  still run. After a fix, `tools/check.sh --failed` (with the same `-- options`) reruns only
+  the steps the last call failed, as the failure lines say; it does not end `check.sh: ok`,
+  and a landing still needs a full `tools/check.sh` ending `check.sh: ok`.
 - Read a failing test's output in the terminal, not under Bazel's output directories.
 
 ## Where things go
