@@ -171,7 +171,35 @@ for name, w in WINDOWS.items():
     week = sum(s[1] - s[0] for s in w['days'] if s)
     win[name] = dict(open_h=open_h, share=share, hours=round(open_h * (1 - share), 2))
     P(f"| {name} | {w['label']} | {week:g} | {'yes' if w['holidays_off'] else 'no'} | {open_h:.3f} | {100 * share:.2f} % | **{win[name]['hours']:.2f}** |")
-json.dump({'tiers_year_h': res['yr'], 'tiers_month_h': {MON[m]: res[m] for m in range(12)}, 'r5': {MON[m]: r5[m] for m in range(12)}, 'wet_sens': wetl, 'windows': win}, open(os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), 'weather_summary.json'), 'w'), indent=1)
+# A5 (task 408): post-rain days the ground is too wet to drive (study 406). The day's rain is the sum of the same
+# ERA5 hourly rain over the local calendar day; a rule (mm, n) loses the window's hours of the n calendar days after
+# a day of at least mm, less the hours of them the proposed limits already stop (no hour counted twice).
+MUD_RULES = {'low': (20.0, 1), 'mid': (10.0, 1), 'high': (10.0, 2)}
+day_rain = defaultdict(float)
+for r in rows: day_rain[r['lt'].date()] += r['rain'] or 0.0
+def mud_day(d, mm, n): return any(day_rain.get(d - timedelta(days=k), 0.0) >= mm for k in range(1, n + 1))
+def stopped(r, T=TIERS['proposed']): return base_stop(r, T) or (r['cov'] and ts_stop(r, T))
+years = len({d.year for d in day_rain})
+P('\n## R7 post-rain days too wet to drive (task 408; ERA5 daily rain, the sum of its hours; proposed limits; 2015-2024)\n')
+P(f"Days a year with at least 10 mm: {sum(v >= 10 for v in day_rain.values()) / years:.1f}; at least 20 mm: "
+  f"{sum(v >= 20 for v in day_rain.values()) / years:.1f}; rain a year {sum(day_rain.values()) / years:.0f} mm.\n")
+P('| Window | rule | mud days a year in the window | their window hours already stopped by the weather | lost to mud, share of the window | lost to mud, share of the hours worked | hours worked a day after mud |')
+P('|---|---|---|---|---|---|---|')
+mud = {}
+for name, w in WINDOWS.items():
+    ww = [r for r in rows if in_window(w, r['lt'])[0]]
+    mud[name] = {}
+    for rule, (mm, n) in MUD_RULES.items():
+        md = [r for r in ww if mud_day(in_window(w, r['lt'])[1], mm, n)]
+        nd = len({in_window(w, r['lt'])[1] for r in md}) / years
+        already = sum(1 for r in md if stopped(r)) / max(1, len(md))
+        lost_w = sum(1 for r in md if not stopped(r)) / len(ww)
+        sh = lost_w / (1 - win[name]['share'])
+        mud[name][rule] = dict(days_a_year=round(nd, 1), already=round(already, 4), window_share=round(lost_w, 4),
+                               share=round(sh, 4), hours=round(win[name]['hours'] * (1 - round(sh, 4)), 2))
+        P(f"| {name} | {rule}: at least {mm:g} mm, the next {n} day{'s' if n > 1 else ''} | {nd:.1f} | {100 * already:.1f} % | "
+          f"{100 * lost_w:.2f} % | **{100 * round(sh, 4):.2f} %** | {mud[name][rule]['hours']:.2f} |")
+json.dump({'tiers_year_h': res['yr'], 'tiers_month_h': {MON[m]: res[m] for m in range(12)}, 'r5': {MON[m]: r5[m] for m in range(12)}, 'wet_sens': wetl, 'windows': win, 'mud': mud}, open(os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), 'weather_summary.json'), 'w'), indent=1)
 print('\n'.join(out))
 if len(sys.argv) > 2:   # task 358: the committed tables, and the hours banked by day from each start month
     with open(os.path.join(sys.argv[2], 'tables.md'), 'w') as f:
@@ -180,7 +208,7 @@ if len(sys.argv) > 2:   # task 358: the committed tables, and the hours banked b
                 'The working windows are read from `site/reference_site.json` (`operations.hours_a_day.windows`); '
                 'tables A2 and A3 are at the reference window. The site model\'s hours a day are table A4\'s '
                 'reference row (`hours_a_day`, held to it by `//site:weather_test`).\n\n')
-        f.write('\n'.join(out).replace('## R1 ', '## A1 ').replace('## R3 ', '## A2 ').replace('## R5 ', '## A3 ').replace('## R6 ', '## A4 ') + '\n')
+        f.write('\n'.join(out).replace('## R1 ', '## A1 ').replace('## R3 ', '## A2 ').replace('## R5 ', '## A3 ').replace('## R6 ', '## A4 ').replace('## R7 ', '## A5 ') + '\n')
     DAYS = 240
     cum = {}
     for m in range(12):

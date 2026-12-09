@@ -6,8 +6,8 @@ outputs in docs/site-figures/ (each the stdout of one command at a named commit)
   python3 site/site_figures.py --write            # rewrite the README's marked blocks from the committed outputs
   python3 site/site_figures.py --check            # exit 1 when a block or an output is stale (tools/check.sh)
 
-The outputs (SOURCES): site_run.py (the reference case), site_sensitivity.py --reset, --move, --weather and
---levers, site_run.py --reset 2.0 and 5.0, site_run.py --sweep and site_sensitivity.py (each assumption of ours halved
+The outputs (SOURCES): site_run.py (the reference case), site_sensitivity.py --reset, --move, --weather,
+--levers and --losses (task 408), site_run.py --reset 2.0 and 5.0, site_run.py --sweep and site_sensitivity.py (each assumption of ours halved
 and doubled, task 403); inputs.json is what the model read (the
 cell, the placing, the rover, table A2's losses). manifest.json records, for each, its command, the commit
 it ran at and a fingerprint of everything the model reads (site_inputs.read at the tree, the model's code,
@@ -53,6 +53,7 @@ SOURCES = (
     ("levers", "levers.txt", ["site/site_sensitivity.py", "--levers"]),
     ("sweep", "sweep.txt", ["site/site_run.py", "--sweep"]),
     ("assumptions", "assumptions.txt", ["site/site_sensitivity.py"]),   # task 403: 25-43 min on 4 cores
+    ("losses", "losses.txt", ["site/site_sensitivity.py", "--losses"]),  # task 408: about 3 min
 )
 FILE = {n: f for n, f, _ in SOURCES}
 CMD = {n: "python3 " + " ".join(c) for n, _, c in SOURCES}
@@ -328,7 +329,7 @@ def block_limits(got):
     out = [caption(got, "weather", "each limit set's hours, table A2's year at the reference window; the best move rule "
                                    "chosen again; the change against the proposed limits"), "",
            "| Limit set | Gust at 10 m | Rain | Thunder | Heat | Hours lost a day of the %g h window (worst month / best) "
-           "| Hours worked | Modules a day | Site, days |" % wh, "|---|---|---|---|---|---|---|---|---|"]
+           "| Hours a day after the weather (the model works them less the mud days) | Modules a day | Site, days |" % wh, "|---|---|---|---|---|---|---|---|---|"]
     for s in ("stricter", "proposed", "looser"):
         m, l = rows[s], w[s]
         cells = [s if s != "proposed" else "proposed (the reference)"] + list(LIMITS[s]) + [
@@ -350,7 +351,8 @@ WINDOWS = {"reference": ("07:00-18:00 every day, public holidays off (the refere
 def block_windows(got):
     out = [caption(got, "weather", "each working window of `reference_site.json` with its own hours from table A4, its "
                                    "clock and its move rule"), "",
-           "| Window | Basis | Hours a week | Hours a calendar day | Lost to the weather | Hours worked a day | Modules "
+           "| Window | Basis | Hours a week | Hours a calendar day | Lost to the weather | Hours a day after the weather "
+           "(the model works them less the reference's mud days) | Modules "
            "the rovers set a day | Site, days |", "|---|---|---|---|---|---|---|---|"]
     for m in re.finditer(r"^window (\w+)\s+([\d.]+) h a day \(([\d.]+) h a week, ([\d.]+) h a calendar day, ([\d.]+) % lost "
                          r"to the weather\): +(\d+) modules a day \(([+-][\d.]+) %\), site ([\d.]+) days -- (.*)$",
@@ -419,6 +421,41 @@ def block_reset(got):
         lo, hi = max(below), min(above)
         out += ["", "Each minute a stop takes costs about %s modules a day (%.0f %%) near the reference (%g to %g min)." % (
             th((lo[3] - hi[3]) / (hi[0] - lo[0])), 100.0 * (lo[3] - hi[3]) / (hi[0] - lo[0]) / ref[3], lo[0], hi[0])]
+    return out
+
+
+LOSS_NAMES = {"all three": "**All three (the reference)**", "none": "None of the three", "mud days": "Mud days",
+              "breaks": "The award's breaks", "ramp": "The first weeks"}
+
+
+def block_losses(got):
+    """Task 408: the figure at each loss's low and high, without it, and the uncovered breaks' case."""
+    rows = []
+    for m in re.finditer(r"^loss (.+?) +\| (.*?) \| mud ([\d.]+) %, ([\d.]+) h a day, stop \+([\d.]+) min, breaks ([\d.]+) % "
+                         r"of the hours, ramp ([\d.]+) days: +(\d+) modules a day \(([+-][\d.]+) %\), site ([\d.]+) days",
+                         got["losses"], re.M):
+        rows.append(m.groups())
+    if not rows or rows[0][0] != "all three":
+        raise ValueError("site_figures.py: no losses in the committed output")
+    ref = int(rows[0][7])
+    out = ["`%s` at `%s`, the reference case otherwise (cell %s, fleet %d at %s m/s), the best move rule chosen "
+           "again; each loss moved alone:" % (
+               CMD["losses"], got["manifest"]["outputs"]["losses"]["commit"], run_figures(got["run"])["version"],
+               run_figures(got["run"])["fleet"], run_figures(got["run"])["speed"]), "",
+           "| Loss | Case | Mud days, share of the hours worked | Hours worked a day | A stop's minutes added by the breaks "
+           "| The breaks' share of the hours | Days lost to the first weeks | Modules the rovers set a day | Against the "
+           "reference | Days for the site |",
+           "|---|---|---|---|---|---|---|---|---|---|"]
+    for loss, case, mud, hours, stop, brk, ramp, mod, pct, days in rows:
+        cells = [LOSS_NAMES.get(loss, loss), case, mud + " %", hours, stop, brk + " %", ramp, th(mod),
+                 "" if loss == "all three" else pct + " %", days]
+        if loss == "all three":
+            cells = ["**%s**" % c if not c.startswith("**") and c else c for c in cells]
+        out.append("| " + " | ".join(cells) + " |")
+    none = [r for r in rows if r[0] == "none"]
+    if none:
+        out += ["", "Together the three take %s modules a day (%.1f %%) from the figure without them (%s)." % (
+            th(int(none[0][7]) - ref), 100.0 * (int(none[0][7]) - ref) / int(none[0][7]), th(none[0][7]))]
     return out
 
 
@@ -519,7 +556,8 @@ def block_benban_prose(got):
 # What each assumption is (site_sensitivity.py's names): its label, its value's unit and its basis. Every value and
 # every figure comes from the committed output; what is typed here is what the assumption is and why it is ours.
 ASSUMPTIONS = {
-    "hours_a_day": ("Hours worked a day", "%s h, every day (derived; public holidays averaged in)",
+    "hours_a_day": ("Hours a day after the weather", "%s h, every day (derived; public holidays averaged in; the model "
+                    "works them less the mud days)",
                     "the window 07:00-18:00 every day but the NSW public holidays (Goulburn River's approvals, S20) less "
                     "the weather's loss at the proposed limits (\"Working hours and weather\": its limit sets and the "
                     "other windows there)", " h"),
@@ -590,7 +628,7 @@ def block_assumptions(got):
 
 
 BLOCKS = (("inputs", block_inputs), ("weather limits", block_limits), ("weather windows", block_windows),
-          ("start month", block_start), ("reset", block_reset), ("run", block_run), ("move", block_move),
+          ("start month", block_start), ("losses", block_losses), ("reset", block_reset), ("run", block_run), ("move", block_move),
           ("sweep", block_sweep), ("levers", block_levers), ("benban", block_benban), ("crew", block_crew),
           ("benban prose", block_benban_prose), ("assumptions", block_assumptions))
 

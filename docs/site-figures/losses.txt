@@ -1,0 +1,10 @@
+loss all three | the reference: mud mid, breaks staggered and covered, ramp mid | mud 4.95 %, 8.66 h a day, stop +0.25 min, breaks 0.00 % of the hours, ramp 3.9 days: 1217 modules a day (+0.0 %), site 143.7 days
+loss none      | none of the three (the figure before task 408) | mud 0.00 %, 9.11 h a day, stop +0.00 min, breaks 0.00 % of the hours, ramp 0.0 days: 1332 modules a day (+9.5 %), site 131.3 days
+loss mud days  | low: at least 20 mm of rain in a calendar day: the next day lost (1.36 %) | mud 1.36 %, 8.99 h a day, stop +0.25 min, breaks 0.00 % of the hours, ramp 3.9 days: 1262 modules a day (+3.7 %), site 138.6 days
+loss mud days  | high: at least 10 mm: the next two days lost (9.46 %) | mud 9.46 %, 8.25 h a day, stop +0.25 min, breaks 0.00 % of the hours, ramp 3.9 days: 1161 modules a day (-4.6 %), site 150.7 days
+loss mud days  | left out | mud 0.00 %, 9.11 h a day, stop +0.25 min, breaks 0.00 % of the hours, ramp 3.9 days: 1278 modules a day (+5.0 %), site 136.8 days
+loss breaks    | uncovered: both away together, nobody clears a stop (a case, not the reference) | mud 4.95 %, 8.38 h a day, stop +0.00 min, breaks 3.21 % of the hours, ramp 3.9 days: 1193 modules a day (-2.0 %), site 146.6 days
+loss breaks    | left out | mud 4.95 %, 8.66 h a day, stop +0.00 min, breaks 0.00 % of the hours, ramp 3.9 days: 1232 modules a day (+1.2 %), site 142.0 days
+loss ramp      | low: from 0.8 over 7 days | mud 4.95 %, 8.66 h a day, stop +0.25 min, breaks 0.00 % of the hours, ramp 0.7 days: 1245 modules a day (+2.3 %), site 140.6 days
+loss ramp      | high: from 0.5 over 42 days | mud 4.95 %, 8.66 h a day, stop +0.25 min, breaks 0.00 % of the hours, ramp 10.5 days: 1163 modules a day (-4.4 %), site 150.4 days
+loss ramp      | left out | mud 4.95 %, 8.66 h a day, stop +0.25 min, breaks 0.00 % of the hours, ramp 0.0 days: 1251 modules a day (+2.8 %), site 139.9 days

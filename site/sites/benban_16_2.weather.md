@@ -45,3 +45,19 @@ Written by `site/weather/era5_site.sh sites/benban_16_2.json` (do not edit) from
 | daylight | daylight: 07:00-18:00 every day (the reference's window) | 77 | 11.000 | 4.05 / 0.16 / 0.00 / 0.00 | 38.26 % | **6.79** |
 | night | night: 18:00-14:00 every day (20 h; lawful here by noise level, B3; ours) | 140 | 20.000 | 3.09 / 0.14 / 0.00 / 0.00 | 16.16 % | **16.77** |
 | 06-02 | 06:00-02:00 every day (20 h; the reference's old night-work window, ours) | 140 | 20.000 | 5.02 / 0.18 / 0.00 / 0.00 | 25.98 % | **14.80** |
+
+## B4 post-rain days too wet to drive (task 408; ERA5 daily rain; the reference's rules)
+
+Days a year with at least 10 mm: 0.0; at least 20 mm: 0.0; rain a year 1 mm.
+
+| Window | rule | lost to mud, share of the hours worked | hours worked a day after mud |
+|---|---|---|---|
+| daylight | low: at least 20 mm, the next 1 day | **0.00 %** | 6.79 |
+| daylight | mid: at least 10 mm, the next 1 day | **0.00 %** | 6.79 |
+| daylight | high: at least 10 mm, the next 2 days | **0.00 %** | 6.79 |
+| night | low: at least 20 mm, the next 1 day | **0.00 %** | 16.77 |
+| night | mid: at least 10 mm, the next 1 day | **0.00 %** | 16.77 |
+| night | high: at least 10 mm, the next 2 days | **0.00 %** | 16.77 |
+| 06-02 | low: at least 20 mm, the next 1 day | **0.00 %** | 14.80 |
+| 06-02 | mid: at least 10 mm, the next 1 day | **0.00 %** | 14.80 |
+| 06-02 | high: at least 10 mm, the next 2 days | **0.00 %** | 14.80 |

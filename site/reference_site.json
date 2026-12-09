@@ -89,6 +89,22 @@
     "S22": {
       "what": "Task 372's study (report only, d4ffb1f): the share of the cell's stops that need a technician, by failure mode from the makers' manuals (GAV 8000: jaws and nosepiece off only with the air off, pp. 59, 91; feed jams cleared by hand, MAN p. 93): 26 % central, 12.9-38.7 % across the modes' weights (the weights ours; the hinge is the rivet's 'mandrel stuck in jaws' mode)",
       "url": "site/README.md, 'Stops and uptime' (org-004/solar-bay-assembly)"
+    },
+    "S23": {
+      "what": "ARENA, AGL Nyngan Solar Plant, knowledge sharing report KS5 (construction): rain stopped work and caused 'delays until the saturated ground was able to dry out' (study 406's reading)",
+      "url": "https://arena.gov.au/knowledge-bank/ (ARENA's knowledge bank, AGL Nyngan and Broken Hill solar plants, report KS5)"
+    },
+    "S24": {
+      "what": "Teagasc (Ireland), soil trafficability: machinery kept off land 1-2 days after heavy rain, clay soils 2-5 days (study 406's reading)",
+      "url": "https://www.teagasc.ie/environment/soil/ (Teagasc soil and trafficability guidance)"
+    },
+    "S25": {
+      "what": "Building and Construction General On-site Award 2020 (MA000020): cl. 18.1 a 30 min meal break, unpaid, taken between 12:00 and 13:00 unless agreed otherwise (staggered breaks by agreement); cl. 18.3(a) a 10 min paid rest break between 09:00 and 11:00; cl. 16.11(b) washing time, 5 min before the meal break and 5 min before the end of the day",
+      "url": "https://awards.fairwork.gov.au/MA000020.html (clauses 16.11, 18; read by study 406, 2026-12-09)"
+    },
+    "S26": {
+      "what": "Kiewit, Yellowbud Solar (Ohio): pile driving rose from about 95 to 150 piles a crew-shift as the crews learned the site (study 406's reading); Thomas, Mathews and Ward 1986, 'Learning curve models of construction productivity', J. Constr. Eng. Manage. 112(2): learning on repetitive construction work",
+      "url": "https://doi.org/10.1061/(ASCE)0733-9364(1986)112:2(245)"
     }
   },
   "site": {
@@ -374,6 +390,65 @@
       "basis": "ours",
       "source": "S14, S16, S17, S22",
       "how": "minutes the cell stands after a bay that fails (the chosen version's failures_per_bay, each a stop that needs a person: rover_cell/scores/rates.json): an attendant within ~30 m of the cell tries first and clears a stop in 2 min (S16 Vorne: minor stops 'a minute or two'; S17 Chalmers 2025: micro-stops up to 2 min); 26 % of stops are escalated to the site's technician (task 372's share by failure mode, S22: 12.9-38.7 % across the modes' weights). Since task 400 the technician is based at the cell (study 395, the manager's decision C15, 2026-12-09; no added person: the crew's technician, whose daily checks, spares and rover repairs are already at the cell, where the rovers return every trip). A roaming technician's 10 min (7-12; S17 Chalmers 2025, Nyholm & Persson, 7-12 min; Alaka et al. 2025 7.9 min, both published stop times that include the response) splits as call and response 3.0 min (1.5-5.0, ours: a walk across the site at 1.27-1.46 m/s, Bohannon 1997), diagnosis 1.5, repair 4.0 and restart 1.5 (GAV 8000 manual pp. 54, 86-87). Based at the cell the response is 0.75 min (a 30 m walk and making the current job safe), so an escalation takes 7.75 min; the technician is away repairing a rover in the field 3.5 % of the working time (1.8-19.1 %, ours), and an escalation that finds them away waits 3.2 min more: 7.75 + 0.035 x 3.2 = 7.86, and the stop is billed the attendant's 2 min try plus that: 2 + 0.26 x 7.86 = 4.04 min (mid), landed 4.08 = 2 + 0.26 x 8.0, rounded to the conservative side because the response and the away share are ours (395's low / high 3.46 / 4.50). One operating rule: the cell's escalations come before a rover repair. Before task 400: a roaming technician, 2 + 0.26 x 10 = 4.6 min (task 375); before task 375: 0.8 x 2 + 0.2 x 10 = 3.6 (run 364). Staffed by one attendant and the technician at the cell every shift (crew 'cell attendant', 'technician'). 1.0 min (attendant, few escalations) and 10 min (no attendant, a roaming technician) are the README's cases. The cell's uptime is derived from it, the failures a bay, the cycle and the hardware (site/cell_parts.csv), not an input"
+    },
+    "mud_days": {
+      "value": 0.0495,
+      "basis": "derived",
+      "low": 0.0136,
+      "high": 0.0946,
+      "rule": {
+        "low": "at least 20 mm of rain in a calendar day: the next day lost",
+        "reference": "at least 10 mm: the next day lost",
+        "high": "at least 10 mm: the next two days lost"
+      },
+      "how": "task 408 (study 406, the manager's decision C15, 2026-12-09): the share of the hours worked lost to ground too wet to drive after heavy rain. The rovers and the shuttles drive on the site's unsealed aisles and corridors; after a day of at least 10 mm the next day's window is lost (the reference rule, ours from S23 and S24). Derived from the same record the weather's hours use (S15): ERA5 hourly rain at Wagga Wagga summed over the local calendar day (2015-2024: 20.2 days a year of at least 10 mm, 5.8 of at least 20 mm, 635 mm a year; probably wetter than the station); the window's hours of those days that the weather's limits already stop are not counted again (25 % of them). 4.23 % of the reference window's hours, 4.95 % of the hours worked: hours_a_day x (1 - mud_days) are worked, 9.11 -> 8.66 h. Low 1.36 % (at least 20 mm, the next day), high 9.46 % (at least 10 mm, the next two days). The model applies the reference window's share to every window (table A5 gives each: consent 4.74 %, night 5.13 %). Averaged into the hours as the weather is: the model has no calendar. The rover's own ground limit (cone index 0.5 MPa, library rover, run 367) is not used. Mud days are paid (ours: the crew is rostered and on site). Drainage or gravelled aisles are not modelled",
+      "source": "S15, S23, S24: site/weather/tables.md, table A5 (written by site/weather/weather.sh, held to it by //site:weather_test)"
+    },
+    "break_cover": {
+      "value": 1,
+      "basis": "ours",
+      "how": "task 408: who covers the cell while its people take the award's breaks (operations breaks). 1, the reference: staggered breaks, the technician based at the cell covers the attendant's and the attendant the technician's (MA000020 cl. 18.1 allows staggered meal breaks by agreement, S25; no added person). 0: the uncovered case, both away together, nobody clears a stop; shown beside the reference (site_sensitivity.py --losses), never the reference"
+    },
+    "breaks": {
+      "basis": "published",
+      "source": "S25",
+      "minutes": [
+        30,
+        10,
+        5,
+        5
+      ],
+      "what": "each person's breaks a day in the window (MA000020, S25): a 30 min meal break (cl. 18.1, 12:00-13:00), a 10 min paid rest break (cl. 18.3(a), 09:00-11:00), and two 5 min washing times (cl. 16.11(b)): 50 min of the 660 min window",
+      "reset_parts": {
+        "attendant_try_min": 2.0,
+        "escalated_share": 0.26,
+        "escalation_min": 8.0,
+        "technician_response_min": 0.75,
+        "how": "cell_reset_min's parts (task 400): the attendant's 2 min try, 26 % escalated, an escalation 8.0 min with the technician's 0.75 min response; 2 + 0.26 x 8.0 = 4.08"
+      },
+      "how": "task 408. Covered (break_cover 1): for 50 of the window's 660 min (7.6 %) one of the two is away. With the attendant away the technician makes the try (0.75 min to reach it, 2 min try, an escalation then 8.0 - 0.75 = 7.25 min): 4.64 min a stop instead of 4.08 (+0.56). With the technician away an escalation waits for the break's end, on average sum(b^2) / (2 sum(b)) = 10.5 min over breaks of 30, 10, 5 and 5 min: + 0.26 x 10.5 = +2.73 min a stop. Each stop of the cell lasts 50 / 660 x (0.56 + 2.73) = 0.25 min longer on average (site_model.break_reset_extra_min). Not counted: a stranded rover waiting for the technician's break to end (the fleet is not what limits the cell), and the technician away on a rover while the attendant is on a break. Uncovered (break_cover 0): nobody at the cell for each break, it builds until its first stop (its stops an hour from the chosen version's failures a bay and cycle, about 4 an hour) and stands to the break's end: lost b - (1 - exp(-lambda b)) / lambda a break, about 21 of the 660 min (3.2 %) of the hours worked"
+    },
+    "ramp_start_rate": {
+      "value": 0.63,
+      "basis": "ours",
+      "low": 0.8,
+      "high": 0.5,
+      "source": "S26",
+      "how": "task 408 (study 406): the first weeks of a new site are slower; the working system's rate rises linearly from ramp_start_rate of its full rate on the first working day to the full rate after ramp_days working days, and the build loses ramp_days x (1 - ramp_start_rate) / 2 working days: 21 x 0.37 / 2 = 3.9 days (low 0.8 over 7 days, 0.7; high 0.5 over 42 days, 10.5). Basis: Kiewit's piling crews at Yellowbud rose from about 95 to 150 piles a crew-shift (0.63 of the full rate, S26) and learning curves on repetitive construction work (Thomas et al. 1986, S26). No robotic installer publishes its ramp: the start rate and its length are ours. The figure stays the average over the whole build: the days lost are added to the build's days (site_model.run, ramp_days_lost), not shown in the recordings' clock"
+    },
+    "ramp_days": {
+      "value": 21,
+      "basis": "ours",
+      "low": 7,
+      "high": 42,
+      "source": "S26",
+      "how": "working days from ramp_start_rate to the full rate (operations ramp_start_rate)"
+    },
+    "piling_crews": {
+      "value": 2,
+      "basis": "ours",
+      "source": "S12, S26",
+      "how": "task 408: the piles are driven ahead of the working system by two piling crews and the model never waits for a pile. The site needs about 192 piles a day at the former figure of 1,332 modules a day (study 406; about 0.144 piles a module), about 175 at the figure now; a crew drives 95 (a new site) to 150 piles a shift (Kiewit, Yellowbud, S26; 150-200 a machine a day, S12), so two crews at 150 hold it (300 a day). With one crew at 150 a shift the piles would bind: the figure about 22 % lower (study 406, at 1,332 modules a day). Not in the model: a statement of what the figure assumes"
     },
     "rover_uptime": {
       "value": 0.9,

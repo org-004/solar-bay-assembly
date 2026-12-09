@@ -2,7 +2,7 @@
 """site_sensitivity.py: what modules a day does when each assumption of ours is halved or
 doubled, and when each input from another program moves (site/README.md, "Assumptions").
 
-    python3 site/site_sensitivity.py [--tree TREE] [--levers | --move | --weather | --reset]
+    python3 site/site_sensitivity.py [--tree TREE] [--levers | --move | --weather | --reset | --losses]
 
 Every case is the reference (fleet, field speed, the cell's reset time and the rovers' uptime of site/reference_site.json
 and the envelope) with the best move rule chosen again for it. A halved or doubled value that
@@ -15,6 +15,9 @@ the cell's derived uptime.
 --levers: the inputs of the other programs instead (the cell's cycle, the placing, the rover).
 --move: the figure at the derived move's low and high cases (reference_site.json move_steps), each
 step at its low or high time, the move rule chosen again (task 339, R5).
+--losses: the figure at task 408's losses, each at its low and high and left out (site/reference_site.json operations
+mud_days, breaks with break_cover, ramp_start_rate and ramp_days), the uncovered breaks' case, and none of the three
+(the figure before task 408).
 --weather: the figure at the weather study's three limit sets (the reference window's hours less table A2's
 year loss at each, site/weather/tables.md), at each working window (table A4, task 375: the reference
 07:00-18:00 every day, the consent as written, and "if night work were approved", 06:00-02:00), and the calendar days to build the site from the 1st
@@ -194,6 +197,40 @@ def resets(inp, out=sys.stdout):
         out.flush()
 
 
+def loss_cases(ops):
+    """Task 408: (loss, case, overrides) of each loss at its low and high and left out, the uncovered breaks, and
+    none of the three. The first is the reference."""
+    mud, r0, w = ops["mud_days"], ops["ramp_start_rate"], ops["ramp_days"]
+    rule = mud["rule"]
+    return [
+        ("all three", "the reference: mud mid, breaks staggered and covered, ramp mid", {}),
+        ("none", "none of the three (the figure before task 408)",
+         {"mud_days": 0.0, "break_reset_extra_min": 0.0, "ramp_days": 0}),
+        ("mud days", "low: %s (%.2f %%)" % (rule["low"], 100 * mud["low"]), {"mud_days": mud["low"]}),
+        ("mud days", "high: %s (%.2f %%)" % (rule["high"], 100 * mud["high"]), {"mud_days": mud["high"]}),
+        ("mud days", "left out", {"mud_days": 0.0}),
+        ("breaks", "uncovered: both away together, nobody clears a stop (a case, not the reference)", {"break_cover": 0}),
+        ("breaks", "left out", {"break_reset_extra_min": 0.0}),
+        ("ramp", "low: from %g over %g days" % (r0["low"], w["low"]), {"ramp_start_rate": r0["low"], "ramp_days": w["low"]}),
+        ("ramp", "high: from %g over %g days" % (r0["high"], w["high"]), {"ramp_start_rate": r0["high"], "ramp_days": w["high"]}),
+        ("ramp", "left out", {"ramp_days": 0}),
+    ]
+
+
+def losses(inp, out=sys.stdout):
+    """Task 408: the figure at each loss's low and high, without it, and at the uncovered breaks."""
+    ref = None
+    for loss, name, over in loss_cases(inp["site"]["operations"]):
+        r = site_run.run_case(inp, overrides=over or None)
+        ref = ref or r["modules_per_day"]
+        print("loss %-9s | %s | mud %.2f %%, %.2f h a day, stop +%.2f min, breaks %.2f %% of the hours, ramp %.1f days: "
+              "%4.0f modules a day (%+.1f %%), site %.1f days" % (
+                  loss, name, 100 * r["mud_days"], r["hours_a_day"], r["break_reset_extra_min"],
+                  100 * r["break_lost_share"], r["ramp_days_lost"], r["modules_per_day"],
+                  100 * (r["modules_per_day"] - ref) / ref, r["days"]), file=out)
+        out.flush()
+
+
 def main(argv):
     ap = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
     ap.add_argument("--tree", default=os.path.dirname(HERE))
@@ -201,8 +238,12 @@ def main(argv):
     ap.add_argument("--move", action="store_true")
     ap.add_argument("--weather", action="store_true")
     ap.add_argument("--reset", action="store_true")
+    ap.add_argument("--losses", action="store_true")
     a = ap.parse_args(argv)
     inp = site_inputs.read(a.tree)
+    if a.losses:
+        losses(inp)
+        return 0
     if a.reset:
         resets(inp)
         return 0

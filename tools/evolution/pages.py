@@ -704,8 +704,8 @@ def site_lines(root):
          "One working system is the cell, which stands on its two skids beside the rows and builds each "
          "bay (a torque tube with its rails and 8 or 9 modules), and %d rovers that carry each bay out "
          "and set it on its piles%s." % (r["fleet"], (
-             " between %s and %s every day: %g hours worked a day on average, the weather's stops and the public "
-             "holidays taken out" % (r["window"][0], r["window"][1], r["hours_a_day"])) if "window" in r else
+             " between %s and %s every day: %g hours worked a day on average, the weather's stops, the mud days after heavy "
+             "rain and the public holidays taken out" % (r["window"][0], r["window"][1], r["hours_a_day"])) if "window" in r else
              ", %g hours worked a day" % r["hours_a_day"]), "",
          "![%s](%s)" % (alt, g["path"]), "",
          "| Modules a day | MWdc a day | Days for this site | Days for 1 GW | Systems for 1 GW in 90 days "
