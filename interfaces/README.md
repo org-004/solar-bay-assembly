@@ -55,9 +55,9 @@ metres, kilograms, seconds, radians, newtons.
 ### 2026-12-09, task 374 (`374-put-the-soft-tyre`): the soft-tyre suspension that keeps 2 m/s over potholes, the design soils and the published charge voltage
 
 **What.** Thirteen values change and seven fields are added, from three runs field placement decided on
-(C15, journal 2026-12-08 and 2026-12-09): run 370 (`docs/rover-field-speed/README370.md` on branch
+(C15, journal 2026-12-08 and 2026-12-09): run 370 (docs/rover-field-speed/README370.md on branch
 `org/370-rover-pothole-speed`, `658d05e`; its tables are the basis, no ride is simulated here), run 367
-(`docs/rover-drive/soil367.md` on `org/367-find-whether-the-laden`, `c2203e0`) and run 365 (`org/365-aisle-roughness`,
+(docs/rover-drive/soil367.md on `org/367-find-whether-the-laden`, `c2203e0`) and run 365 (`org/365-aisle-roughness`,
 `7e751fd`). A new top-level text, `soils_about`, gives the ground and the tyre; `suspension_about`, `battery_about`
 and `set` say the same. `mass` stays 1,500 kg. Every figure is printed and checked by
 `docs/rover-drive/envelope374.py` (`--check`; output in `envelope374_output.txt`), which also checks task 362's
