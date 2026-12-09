@@ -34,6 +34,7 @@ Options: `--tree TREE` (another checkout's inputs), `--fleet N`, `--speed V` (fi
 | `site_clock.py` | Working seconds to the clock, and the hours of daylight the record's day lines carry. |
 | `site_sensitivity.py` | Each assumption halved and doubled; the other programs' inputs moved. |
 | `site_test.py` | `//site:site_test`. |
+| `improvement/` | How the rover cell's design improved by itself, each step with its inference dollars, from `versions.json`, the scorecards' history and `ledger/` (`improvement/improvement.py`, task 354). |
 | `half_built.svg` | The picture of the reference case at this commit (`--picture`). |
 
 ## Inputs (read at the tree, never copied)
