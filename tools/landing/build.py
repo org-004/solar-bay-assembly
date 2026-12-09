@@ -48,7 +48,8 @@ PLACEMENT_RECORD = "field_placement/recording.json"
 SITE_FILM = "docs/site/site.gif"
 RAIL_DESIGN = "docs/rover-cell-rail-790/rail.py"
 JOINT_FILM = "docs/rover-cell-line-k/module.gif"
-FILMS = "docs/landing/films.json"   # the page's videos and what each shows (tools/video/landing_films.sh)
+ICONS = ("favicon.svg", "favicon.png", "apple-touch-icon.png")   # the browser tab's sun, beside this file
+FILMS = "docs/landing/films.json"  # the page's videos and what each shows (tools/video/landing_films.sh)
 RIVET = "ABP-4U8-M6"     # the rivet whose grip range the joint's stack is held to (the rail design)
 
 # The gates of a chosen version shown on the page: scorecard name -> (words, unit shown, scale, places)
@@ -475,28 +476,59 @@ def build(tree, out, commit_given=None):
 
     film = films(tree)
 
-    def shown(key, fallback, holds):
-        """The film `key` and its poster when it is a recording of what the page says beside it
-        (holds: the fields of its record that must match), else the picture the tree records."""
+    def of_version(key):
+        """The film `key` and the registered version it is a recording of, when the page may show
+        it: its plan is that version's, and the version is the chosen one or the chosen one is the
+        version it was recorded to stand in for (shown_for). Else None."""
         f = film.get(key)
-        if f and all(f.get(k) == want for k, want in holds.items()):
-            return copy(f["video"]), copy(f["poster"])
-        return copy(fallback), None
+        fv = [x for x in reg.versions if f and x["id"] == f.get("version")]
+        if not fv or fv[0]["plan"]["sha256"] != f.get("plan_sha256"):
+            return None
+        if f["version"] != v["id"] and f.get("shown_for") != v["id"]:
+            return None
+        return f, fv[0]
 
-    cell_film = shown("cell", v["recording"], {"version": v["id"], "plan_sha256": v["plan"]["sha256"]})
-    place_film = shown("placement", place["recording"], {"recorded_at": place["recorded_at"]})
-    joint_film = shown("module", JOINT_FILM, {})
+    def named(key, fv):
+        """The version a film is of, as a figure: the chosen one's, or the film's own."""
+        if fv["id"] == v["id"]:
+            return F.put("version", v["id"], v["id"], "site model: the cell's version")
+        return F.put(key, fv["id"], fv["id"], "docs/landing/films.json: the version recorded")
+
+    cell = of_version("cell")
+    cell_film = (copy(cell[0]["video"]), copy(cell[0]["poster"])) if cell else (copy(v["recording"]), None)
+    cell_v = cell[1] if cell else v
+    cell_cm = cm if cell_v["id"] == v["id"] else card_measures(reg.card(cell_v))
+    stands_in = "" if cell_v["id"] == v["id"] else "film_"
+    pf = film.get("placement")
+    if pf and pf.get("recorded_at") == place["recorded_at"]:
+        place_film = (copy(pf["video"]), copy(pf["poster"]))
+    else:
+        place_film = (copy(place["recording"]), None)
+    joint = of_version("module")
+    if joint:
+        joint_film = (copy(joint[0]["video"]), copy(joint[0]["poster"]))
+        joint_film_words = "%s The committed plan of version %s, played back at its own speed." % (
+            esc(joint[0]["caption"]), named("joint_film_version", joint[1]))
+    else:
+        joint_film = (copy(JOINT_FILM), None)
+        joint_film_words = ("An arm sets a module on its two rails and holds it while two arms below set the "
+                            "first rivets, then lets go. The committed plan of an earlier version of the cell, "
+                            "played back at its own speed.")
     how = []
-    cyc9 = cm["cycle_s"]["value"]
+    cyc9 = cell_cm["cycle_s"]["value"]
     how.append(step(
         "The cell assembles a bay",
         "Two skids stand either side of a lane. A rover drives into the lane with an empty torque tube; "
         "arms on the skids set its rails and modules and fasten them, and the rover drives out with the "
         "finished bay. The recording is the committed plan of version %s played back: a bay of nine "
-        "modules every %s, by %s arms." % (
-            F.put("version", v["id"], v["id"], "site model: the cell's version"),
-            F.put("cycle_s", round(cyc9, 2), grouped(cyc9, 2) + " s", "chosen version's scorecard"),
-            F.put("arms", int(cm["arms"]["value"]), "%d" % cm["arms"]["value"], "chosen version's scorecard")),
+        "modules every %s, by %s arms.%s" % (
+            named("cell_film_version", cell_v),
+            F.put(stands_in + "cycle_s", round(cyc9, 2), grouped(cyc9, 2) + " s",
+                  "the recorded version's scorecard"),
+            F.put(stands_in + "arms", int(cell_cm["arms"]["value"]), "%d" % cell_cm["arms"]["value"],
+                  "the recorded version's scorecard"),
+            "" if not stands_in else " The figures on this page are those of version %s." %
+            F.put("version", v["id"], v["id"], "site model: the cell's version")),
         F.tag("Simulation, planned motion"), cell_film[0],
         "The cell assembling a bay of nine modules, the committed plan played back", "untitled", cell_film[1]))
     how.append(step(
@@ -548,6 +580,7 @@ def build(tree, out, commit_given=None):
         "joint_tag": F.tag("Design, calculated"),
         "joint_film": moving(joint_film[0], "Modules set on their rails and riveted from below, the "
                              "committed plan played back", joint_film[1]),
+        "joint_film_words": joint_film_words,
         "joint_film_tag": F.tag("Simulation, planned motion"),
         "gates": gates(F, card9),
         "gates_tag": F.tag("Simulation, checked"),
@@ -579,6 +612,9 @@ def build(tree, out, commit_given=None):
     with open(os.path.join(out, "index.html"), "w", encoding="utf-8") as f:
         f.write(page)
     shutil.copyfile(os.path.join(HERE, "style.css"), os.path.join(out, "style.css"))
+    for name in ICONS:
+        shutil.copyfile(os.path.join(HERE, name), os.path.join(out, name))
+        media.append(name)
     with open(os.path.join(out, "figures.json"), "w", encoding="utf-8") as f:
         json.dump({"commit": commit, "built_from": "tools/landing/build.py",
                    "figures": sorted(F.items.values(), key=lambda x: x["key"])}, f, indent=1)

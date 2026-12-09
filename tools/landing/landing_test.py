@@ -172,6 +172,19 @@ def sources(got):
     want["process_all_s"] = card["process"]["all_s"]
     want["process_assumed_s"] = card["process"]["all_assumed_s"]
 
+    # A film recorded of another registered version than the chosen one (docs/landing/films.json,
+    # shown_for): the page names that version and gives its own cycle and arms beside the film.
+    if os.path.isfile(os.path.join(TREE, "docs/landing/films.json")):
+        films = load("docs/landing/films.json")["films"]
+        for key, name in (("cell", "cell_film"), ("module", "joint_film")):
+            fv = [x for x in reg["versions"] if key in films and x["id"] == films[key].get("version")]
+            if not fv:
+                continue
+            want[name + "_version"] = fv[0]["id"]
+            if key == "cell":
+                fm = {m["name"]: m["value"] for m in load(fv[0]["scores"])["measures"]}
+                want["film_cycle_s"], want["film_arms"] = fm["cycle_s"], fm["arms"]
+
     for g in card["gates"]:
         scale = 1000.0 if g["unit"] == "m" else 1.0
         want["gate." + g["name"]] = (g["figure"], scale)
@@ -266,6 +279,15 @@ def check_figures(page, want, figures_json, commit):
               "mass_in_transit_kg", "crew", "row_end_share"):
         if k not in seen:
             fail("the page lacks the figure %s" % k)
+    # A video of a version that is not the chosen one must say which version it is of.
+    if os.path.isfile(os.path.join(TREE, "docs/landing/films.json")):
+        films = load("docs/landing/films.json")["films"]
+        shown = {os.path.basename(ref) for tag, ref in page.refs if tag == "video"}
+        for key, name in (("cell", "cell_film_version"), ("module", "joint_film_version")):
+            f = films.get(key)
+            if f and os.path.basename(f["video"]) in shown and f["version"] != want["version"] and name not in seen:
+                fail("the page shows %s, a recording of %s, beside version %s without naming it"
+                     % (f["video"], f["version"], want["version"]))
     fj = {x["key"]: x["text"] for x in figures_json["figures"]}
     if fj != seen:
         fail("figures.json and the page's figures differ")
