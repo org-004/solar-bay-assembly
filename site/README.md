@@ -696,6 +696,24 @@ Against the reference's 1,332: the cell's cycle -10 % gives 1,433 (+7.5 %), its 
 Figures of earlier commits, each at the tree its task names; they are the record of how the figure moved and are
 not rewritten by `site_figures.py`.
 
+**Before and after task 400** (the technician based at the cell, study 395; before is `main` 7b88d5b, task
+399, the technician roaming the site; both cell v55, fleet 10 at 2 m/s, 07:00-18:00 every day, 9.11 h worked
+a day; `site_run.py` and `site_sensitivity.py` at each tree):
+
+| | Before: the technician roaming (reset 4.6) | After: the technician at the cell (reset 4.08) | Change |
+|---|---|---|---|
+| Modules the rovers set a day (`kpi/site.py`) | 1,298.9 | **1,332.2** | +33.3 (+2.6 %) |
+| The cell's uptime | 0.7691 | 0.7893 | +0.020 |
+| Set by the row-end crew beside it; the site's whole | 145; 1,444 | 149; 1,481 | +2.6 % |
+| MW a day | 0.805 | 0.826 | +2.6 % |
+| Days to build the site; 1 GW | 134.7; 1,116.9 | 131.3; 1,089.0 | -3.4 days |
+| Paid person-hours a day, the system / the site | 77.0 / 110.0 | 77.0 / 110.0 | no added person |
+| Modules a paid person-hour, the system's own / the site's (simulated) | 16.9 / 13.1 | **17.3 / 13.5** | +0.4 / +0.4 |
+| The case "the consent as written" | 1,017 | 1,043 | +2.6 % |
+| The case "if night work were approved" | 2,525 | 2,590 | +2.6 % |
+| The case "If the Secretary agreed", 07-22 / 06-24 | 1,773 / 2,057 | 1,815 / 2,099 | +2.4 % / +2.0 % |
+| The system's cost a watt at 5 y, 80 % of days, mid (`docs/site-cost/`) | 1.21 ¢ | 1.18 ¢ | -0.03 |
+
 **Before and after task 375** (the window 07:00-18:00 every day, Goulburn River's approvals, and the
 4.6-min reset; before is `main` 76d8afd: cell v54 (task 368), the 20 h window and the 3.6-min reset of
 tasks 361-371; its tables here were not rerun at v54, so its figures are from `site_run.py` there):
