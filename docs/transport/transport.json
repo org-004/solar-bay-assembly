@@ -1,18 +1,18 @@
 {
  "about": "Written by tools/video/transport.sh (tools/video/transport.py); README's transport section is written from it by tools/evolution/pages.py. Masses from the chosen version's scorecard, the rover from interfaces/rover_envelope.json, the fleet from site/reference_site.json, trucks from docs/transport/vehicles.json.",
  "command": "tools/video/transport.sh",
- "commit": "bd71e83",
- "version": "v53",
- "layout": "rover_cell_line_l",
+ "commit": "accf198",
+ "version": "v52",
+ "layout": "rover_cell_line_k",
  "cell": {
-  "mass_kg": 10845.8,
+  "mass_kg": 13201.7,
   "loads_kg": {
-   "a": 6888.2,
-   "b": 3957.6
+   "a": 6842.1,
+   "b": 6359.6
   },
   "stowed_top_m": {
    "a": 2.8736,
-   "b": 2.1533
+   "b": 2.8736
   },
   "trucks": [
    {
@@ -21,15 +21,15 @@
      "a",
      "b"
     ],
-    "load_kg": 10845.8,
-    "gross_kg": 27740.7,
+    "load_kg": 13201.7,
+    "gross_kg": 30096.6,
     "height_m": 3.8134,
     "legal": true,
     "margins": {
      "gross": {
-      "figure": 27740.7464,
+      "figure": 30096.6464,
       "limit": 36287.3896,
-      "margin": 8546.6432,
+      "margin": 6190.7432,
       "unit": "kg"
      },
      "height": {
@@ -58,193 +58,37 @@
  },
  "rover": {
   "length_m": 5.2,
-  "width_m": 1.4,
+  "width_m": 1.29,
   "height_m": 0.85,
   "clearance_m": 0.2,
   "track_m": 1.1,
   "wheelbase_m": 4.6,
   "mast_y_m": 2.288,
-  "mass_kg": 1714.6
+  "mass_kg": 1823.7
  },
  "fleet": 10,
  "rovers_today": {
   "form": "F3",
-  "how": "single file, each rover drives itself up a 36 ft mobile yard ramp onto a 53 ft flatbed",
-  "body_width_m": 1.4,
-  "in_file": 3,
-  "abreast": 1,
-  "by_mass": 12,
-  "per_load": 3,
-  "trucks": [
-   {
-    "trailer": "53 ft flatbed",
-    "rovers": 3,
-    "abreast": 1,
-    "load_kg": 5143.8,
-    "gross_kg": 20565.9,
-    "height_m": 2.374,
-    "legal": true,
-    "margins": {
-     "gross": {
-      "figure": 20565.9406,
-      "limit": 36287.3896,
-      "margin": 15721.449,
-      "unit": "kg"
-     },
-     "height": {
-      "figure": 2.374,
-      "limit": 4.1148,
-      "margin": 1.7408,
-      "unit": "m"
-     },
-     "width": {
-      "figure": 1.4,
-      "limit": 2.5908,
-      "margin": 1.1908,
-      "unit": "m"
-     },
-     "deck length": {
-      "figure": 15.9,
-      "limit": 16.1544,
-      "margin": 0.2544,
-      "unit": "m"
-     }
-    },
-    "tightest": "deck length"
-   },
-   {
-    "trailer": "53 ft flatbed",
-    "rovers": 3,
-    "abreast": 1,
-    "load_kg": 5143.8,
-    "gross_kg": 20565.9,
-    "height_m": 2.374,
-    "legal": true,
-    "margins": {
-     "gross": {
-      "figure": 20565.9406,
-      "limit": 36287.3896,
-      "margin": 15721.449,
-      "unit": "kg"
-     },
-     "height": {
-      "figure": 2.374,
-      "limit": 4.1148,
-      "margin": 1.7408,
-      "unit": "m"
-     },
-     "width": {
-      "figure": 1.4,
-      "limit": 2.5908,
-      "margin": 1.1908,
-      "unit": "m"
-     },
-     "deck length": {
-      "figure": 15.9,
-      "limit": 16.1544,
-      "margin": 0.2544,
-      "unit": "m"
-     }
-    },
-    "tightest": "deck length"
-   },
-   {
-    "trailer": "53 ft flatbed",
-    "rovers": 3,
-    "abreast": 1,
-    "load_kg": 5143.8,
-    "gross_kg": 20565.9,
-    "height_m": 2.374,
-    "legal": true,
-    "margins": {
-     "gross": {
-      "figure": 20565.9406,
-      "limit": 36287.3896,
-      "margin": 15721.449,
-      "unit": "kg"
-     },
-     "height": {
-      "figure": 2.374,
-      "limit": 4.1148,
-      "margin": 1.7408,
-      "unit": "m"
-     },
-     "width": {
-      "figure": 1.4,
-      "limit": 2.5908,
-      "margin": 1.1908,
-      "unit": "m"
-     },
-     "deck length": {
-      "figure": 15.9,
-      "limit": 16.1544,
-      "margin": 0.2544,
-      "unit": "m"
-     }
-    },
-    "tightest": "deck length"
-   },
-   {
-    "trailer": "53 ft flatbed",
-    "rovers": 1,
-    "abreast": 1,
-    "load_kg": 1714.6,
-    "gross_kg": 17136.7,
-    "height_m": 2.374,
-    "legal": true,
-    "margins": {
-     "gross": {
-      "figure": 17136.7406,
-      "limit": 36287.3896,
-      "margin": 19150.649,
-      "unit": "kg"
-     },
-     "height": {
-      "figure": 2.374,
-      "limit": 4.1148,
-      "margin": 1.7408,
-      "unit": "m"
-     },
-     "width": {
-      "figure": 1.4,
-      "limit": 2.5908,
-      "margin": 1.1908,
-      "unit": "m"
-     },
-     "deck length": {
-      "figure": 5.2,
-      "limit": 16.1544,
-      "margin": 10.9544,
-      "unit": "m"
-     }
-    },
-    "tightest": "height"
-   }
-  ],
-  "count": 4
- },
- "rovers_proposed": {
-  "form": "F3, two abreast",
-  "how": "two abreast, driving up the same ramp, with a body 1.29 m wide (today 1.40)",
+  "how": "each rover drives itself up a 36 ft mobile yard ramp onto a 53 ft flatbed, as many abreast as the deck's width takes (the envelope's body: two at 1.29 m since task 355, single file at 1.40)",
   "body_width_m": 1.29,
   "in_file": 3,
   "abreast": 2,
-  "by_mass": 12,
+  "by_mass": 11,
   "per_load": 6,
   "trucks": [
    {
     "trailer": "53 ft flatbed",
     "rovers": 6,
     "abreast": 2,
-    "load_kg": 10287.6,
-    "gross_kg": 25709.7,
+    "load_kg": 10942.2,
+    "gross_kg": 26364.3,
     "height_m": 2.374,
     "legal": true,
     "margins": {
      "gross": {
-      "figure": 25709.7406,
+      "figure": 26364.3406,
       "limit": 36287.3896,
-      "margin": 10577.649,
+      "margin": 9923.049,
       "unit": "kg"
      },
      "height": {
@@ -272,15 +116,15 @@
     "trailer": "53 ft flatbed",
     "rovers": 4,
     "abreast": 2,
-    "load_kg": 6858.4,
-    "gross_kg": 22280.5,
+    "load_kg": 7294.8,
+    "gross_kg": 22716.9,
     "height_m": 2.374,
     "legal": true,
     "margins": {
      "gross": {
-      "figure": 22280.5406,
+      "figure": 22716.9406,
       "limit": 36287.3896,
-      "margin": 14006.849,
+      "margin": 13570.449,
       "unit": "kg"
      },
      "height": {
@@ -307,7 +151,91 @@
   ],
   "count": 2
  },
- "system_trucks": 5,
+ "rovers_proposed": {
+  "form": "F3, two abreast",
+  "how": "two abreast, driving up the same ramp, with a body 1.29 m wide (today 1.40)",
+  "body_width_m": 1.29,
+  "in_file": 3,
+  "abreast": 2,
+  "by_mass": 11,
+  "per_load": 6,
+  "trucks": [
+   {
+    "trailer": "53 ft flatbed",
+    "rovers": 6,
+    "abreast": 2,
+    "load_kg": 10942.2,
+    "gross_kg": 26364.3,
+    "height_m": 2.374,
+    "legal": true,
+    "margins": {
+     "gross": {
+      "figure": 26364.3406,
+      "limit": 36287.3896,
+      "margin": 9923.049,
+      "unit": "kg"
+     },
+     "height": {
+      "figure": 2.374,
+      "limit": 4.1148,
+      "margin": 1.7408,
+      "unit": "m"
+     },
+     "width": {
+      "figure": 2.59,
+      "limit": 2.5908,
+      "margin": 0.0008,
+      "unit": "m"
+     },
+     "deck length": {
+      "figure": 15.9,
+      "limit": 16.1544,
+      "margin": 0.2544,
+      "unit": "m"
+     }
+    },
+    "tightest": "width"
+   },
+   {
+    "trailer": "53 ft flatbed",
+    "rovers": 4,
+    "abreast": 2,
+    "load_kg": 7294.8,
+    "gross_kg": 22716.9,
+    "height_m": 2.374,
+    "legal": true,
+    "margins": {
+     "gross": {
+      "figure": 22716.9406,
+      "limit": 36287.3896,
+      "margin": 13570.449,
+      "unit": "kg"
+     },
+     "height": {
+      "figure": 2.374,
+      "limit": 4.1148,
+      "margin": 1.7408,
+      "unit": "m"
+     },
+     "width": {
+      "figure": 2.59,
+      "limit": 2.5908,
+      "margin": 0.0008,
+      "unit": "m"
+     },
+     "deck length": {
+      "figure": 10.55,
+      "limit": 16.1544,
+      "margin": 5.6044,
+      "unit": "m"
+     }
+    },
+    "tightest": "width"
+   }
+  ],
+  "count": 2
+ },
+ "system_trucks": 3,
  "system_trucks_proposed": 3,
  "limits": {
   "gross_kg": 36287.3896,
@@ -317,7 +245,7 @@
  "pictures": {
   "cell": {
    "path": "docs/transport/cell.png",
-   "bytes": 101871,
+   "bytes": 103582,
    "width": 1200,
    "camera": {
     "lookat": [
@@ -334,7 +262,7 @@
   },
   "working": {
    "path": "docs/transport/working.png",
-   "bytes": 104639,
+   "bytes": 99328,
    "width": 1200,
    "camera": {
     "lookat": [
@@ -352,15 +280,15 @@
   },
   "fleet": {
    "path": "docs/transport/fleet.png",
-   "bytes": 150787,
+   "bytes": 139564,
    "width": 1200,
    "camera": {
     "lookat": [
-     6.300000000000001,
+     2.1,
      -6.5,
      1.4
     ],
-    "distance": 30.080000000000002,
+    "distance": 23.36,
     "azimuth": 225.0,
     "elevation": -16.0
    },
@@ -386,15 +314,15 @@
   },
   "system": {
    "path": "docs/transport/system.png",
-   "bytes": 138437,
+   "bytes": 128142,
    "width": 1200,
    "camera": {
     "lookat": [
-     8.4,
+     4.2,
      -6.5,
      1.6
     ],
-    "distance": 30.28,
+    "distance": 23.14,
     "azimuth": 225.0,
     "elevation": -14.0
    },

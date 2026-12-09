@@ -12,6 +12,11 @@
 namespace cell::field_placement {
 namespace {
 
+// m/s: the entry's drive speed, the envelope's speed_travel before task 355.
+constexpr double kEntryDriveSpeed = 1.0;
+// m: the scene's body width, the envelope's width before task 355.
+constexpr double kSceneBodyWidth = 1.40;
+
 const interfaces::RoverEnvelope& Envelope() {
   static const interfaces::RoverEnvelope envelope = [] {
     const char* path = std::getenv("ENVELOPE_PATH");
@@ -25,7 +30,10 @@ RoverMachine Load() {
   RoverMachine r{};
   r.mass = env.value("mass");
   r.length = env.value("length");
-  r.width = env.value("width");
+  // Task 355: the envelope's width is 1.29 m (run 352's body); the scene's
+  // body keeps 1.40 m, since its roll and yaw inertia move placed_s (8
+  // modules +0.088 s) and the body in the scene is a placement question.
+  r.width = kSceneBodyWidth;
   r.height = env.value("height");
   r.ground_clearance = env.value("ground_clearance");
   r.track = env.value("track");
@@ -40,7 +48,11 @@ RoverMachine Load() {
   r.end_height_difference = env.value("end_height_difference");
   r.axial_travel = env.value("axial_travel");
   r.accel_travel = env.value("accel_travel");
-  r.speed_travel = env.value("speed_travel");
+  // Task 355: the envelope's speed_travel is 2.0 m/s with the suspension
+  // unlocked; the entry is driven locked, and its speed is a placement
+  // question, so the scene keeps today's 1.0 m/s (run 099) until a placement
+  // task sets it.
+  r.speed_travel = kEntryDriveSpeed;
   r.grip_force = env.value("grip_force");
   r.steering_lock = env.value("steering_lock");
   r.steering_rate = env.value("steering_rate");

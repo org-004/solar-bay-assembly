@@ -10,12 +10,14 @@ docs/rover-entry on branch `org/144-can-the-rover-enter-a-row` (578dc47).
 
 ## The rover beneath the modules (the envelope, run 145)
 
-A low body (5.20 x 1.40 x 0.70 m, 1,500 kg, track 1.10 m, wheelbase 4.60 m, four-wheel steer
+A low body (5.20 x 1.29 x 0.70 m since task 355, 1.40 m wide until then; 1,500 kg, track 1.10 m, wheelbase 4.60 m, four-wheel steer
 ±35°, least turning radius 3.29 m) under the bay, which it carries centred above it on two
 four-stage masts at `hold_3` and `hold_7` (Y 3.020 / 7.596 from the plain end, ±2.288 m from
 the bay's centre). Each mast ends in a cradle 0.30 m long that clamps the tube from below
 (≥ 4.4 kN), raises it 0.85-2.20 m (stroke 1.35 m), shifts it ±0.245 m across, swivels ±2°
-and rolls ±10°.
+and rolls ±10°. Since task 355 (run 352) each wheel stands on a passive hydropneumatic strut,
+locked for placing, which gives `speed_travel` 2.0 m/s laden (0.25 m/s locked), and the tyres'
+section is at most 0.180 m; the figures are the envelope's `suspension_*` fields.
 
 In the cell, looking along the lane, at a hold:
 
@@ -27,7 +29,7 @@ In the cell, looking along the lane, at a hold:
    [pin arm]    |                    #  mast + cradle      |   [bolt arm, module arm]
    pins from    |               _____#_____                |   strap bolts from
    below kept   |              |   body    | 0.70          |   above
- _______________|______________|_1.40 m____|_______________|______________
+ _______________|______________|_1.29 m____|_______________|______________
                               wheel  1.10  wheel
 ```
 
@@ -78,7 +80,7 @@ Heights on the least-gap path (run 140, R2; level ground, metres above it):
 
 | | rover beneath the modules (145) | straddle portal (105, superseded) |
 |---|---|---|
-| size, m | 5.20 x 1.40 x 0.85 at rest | 11.60 x 3.50 x 2.90 |
+| size, m | 5.20 x 1.29 x 0.85 at rest (1.40 wide until task 355) | 11.60 x 3.50 x 2.90 |
 | mass, kg | 1,500 | 2,500 |
 | track / wheelbase, m | 1.10 / 4.60 | 3.15 / about 11.2 |
 | where it stands | under the bay, nothing beside or over it | over and around the bay, crossbeams beyond its ends |

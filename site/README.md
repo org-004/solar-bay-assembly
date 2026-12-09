@@ -34,6 +34,7 @@ Options: `--tree TREE` (another checkout's inputs), `--fleet N`, `--speed V` (fi
 | `site_clock.py` | Working seconds to the clock, and the hours of daylight the record's day lines carry. |
 | `site_sensitivity.py` | Each assumption halved and doubled; the other programs' inputs moved. |
 | `site_test.py` | `//site:site_test`. |
+| `improvement/` | How the rover cell's design improved by itself, each step with its inference dollars, from `versions.json`, the scorecards' history and `ledger/` (`improvement/improvement.py`, task 354). |
 | `half_built.svg` | The picture of the reference case at this commit (`--picture`). |
 
 ## Inputs (read at the tree, never copied)
@@ -45,8 +46,8 @@ Options: `--tree TREE` (another checkout's inputs), `--fleet N`, `--speed V` (fi
 | The cell's faults a bay | the same: measure `failures_per_bay` | 0.166 (9), 0.150 (8) |
 | Placing a bay, stopped in the aisle to release | `field_placement/records/mix_sweep.txt`: each type's sweep median "with the entry" | 13.391 s (9), 12.173 s (8) (task 305) |
 | The rover's entry (and, mirrored, its exit) | the same: "entry driven" median | 6.246 s (9), 6.160 s (8) |
-| Field speed, acceleration | `interfaces/rover_envelope.json` fields `speed_travel`, `accel_travel` | 1.0 m/s, 1.0 m/s² |
-| Turning radius, body, bay lengths | the same: `turning_radius`, `length`, `width`, `bays[].length` | 3.29 m; 5.20 x 1.40 m; 10.616 / 9.472 m |
+| Field speed, acceleration | `interfaces/rover_envelope.json` fields `speed_travel`, `accel_travel` | 2.0 m/s (1.0 until task 355), 1.0 m/s² |
+| Turning radius, body, bay lengths | the same: `turning_radius`, `length`, `width`, `bays[].length` | 3.29 m; 5.20 x 1.29 m (1.40 until task 355); 10.616 / 9.472 m |
 
 The placing time is the 100-draw sweep's median, not `placed_s`'s zero-error draw (12.697 /
 12.044 s): the site places bays with real errors. A tree without one of these is refused.
@@ -161,7 +162,10 @@ rover changes the figure; the 200 m rule holds; head-on traffic in an aisle is c
 ## The figures at this commit
 
 `python3 site/site_run.py` on `main` after task 333 (cell v52, placing at 296's record, the
-envelope of 217):
+envelope of 217). Task 355 set the envelope's `speed_travel` to 2.0 m/s and `width` to 1.29 m: the
+reference case then gives 3,819 modules a day (2.368 MW, the site in 50.9 days, 1 GW in 422.3, 5
+working systems for 1 GW in 90 days; the fleet limits it, the cell never moves); the width alone
+moves nothing. The printout below is before it (`interfaces/README.md`, task 355):
 
 ```
 site: Bomen Solar Farm, Wagga Wagga NSW (reference), rebuilt with 620 W modules; 194480 modules of 620 W in 22880 bays, 120.6 MWdc

@@ -349,9 +349,8 @@ class Verifier {
       }
       if (s.kind == "wait") {
         if (s.reason.empty()) Fault(where + " is a wait with no reason");
-        // R21: an arm waits at its wait pose, where its last retreat ended,
-        // or at the tool-change pose where it has just changed its tool, or
-        // (run 029) at its work pose between two work steps there.
+        // R21: an arm waits at its wait pose, where its last retreat ended, at the tool-change pose,
+        // at its work pose between two work steps (run 029) or before a held step's retreat (303).
         int before = static_cast<int>(g) - 1;
         while (before >= 0 && segs[before].kind == "wait") --before;
         const bool after_retreat = before >= 0 && segs[before].kind == "retreat" &&
@@ -362,7 +361,8 @@ class Verifier {
                                        by != nullptr && by->kind == "tool_change" &&
                                        !segs[before].path.empty() &&
                                        MaxDiff(segs[before].path.back(), s.path.front()) <= kSameConfig;
-        if (!after_retreat && !after_tool_change && !WaitAtItsWork(segs, static_cast<int>(g)) &&
+        const bool held = by != nullptr && HeldAtWork(*run_.layouts[BayOf(segs[before].step)], by->kind);
+        if (!after_retreat && !after_tool_change && !WaitAtItsWork(segs, static_cast<int>(g), held) &&
             !Off(i, s.tool, s.path.front(), WaitPose(i)).empty()) {
           Fault(where + " stands neither at the arm's wait pose, where a retreat just before "
                         "it ended, nor where a tool change just before it ended");
