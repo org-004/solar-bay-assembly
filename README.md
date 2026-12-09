@@ -107,8 +107,8 @@ The recording shows a bay of 9 modules (`rover_cell_line_l`).
 
 | Version | Cycle time | One bay | Failures per bay | Physics share | Arms | Part count | Placement error | Mass in transit | Gates |
 |---|---|---|---|---|---|---|---|---|---|
-| v53, 9 modules | 153.35 s per bay (planned) | 163.54 s | 0.166 | 0 | 9 | 37 | none | 10845.8 kg (whole cell) | all 7 pass |
-| v53, 8 modules | 150.38 s per bay (planned) | 157.92 s | 0.149 | 0 | 9 | 37 | none | 10845.8 kg (whole cell) | all 6 pass |
+| v53, 9 modules | 153.35 s per bay (planned) | 163.54 s | 0.166 | 0.899 | 9 | 37 | none | 10845.8 kg (whole cell) | all 7 pass |
+| v53, 8 modules | 150.38 s per bay (planned) | 157.92 s | 0.149 | 0.906 | 9 | 37 | none | 10845.8 kg (whole cell) | all 6 pass |
 
 [The rover cell: two 20 ft platforms and a rover in the lane: progress and versions](rover_cell/progress.md)
 
