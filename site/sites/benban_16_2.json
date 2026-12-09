@@ -1,0 +1,647 @@
+{
+ "about": "A second case, never the reference (task 380): a desert site laid out like Benban plot 16-2 (\"Aswan PV\", Scatec, 67.0 MWdc as built), Benban solar park, Aswan, Egypt, rebuilt like the reference (site/reference_site.json) with today's 2,382 x 1,134 mm module in the owner's mix of bays. It is here because night work is lawful there (task 378): Egyptian law limits construction noise by a level only (B3) and the plot's ESIA sets no working hours (B1); the nearest village is 12-15 km away. It measures the night lever at one site: the same working system by daylight and through the night (operations.hours_a_day.windows). Every value carries its basis: published (a public source, in sources), derived (the arithmetic in 'how') or ours. The operations other than the working windows are the reference's values copied unchanged (the same working system and rules); the crew and its pay are the reference's (Australian award) and are not carried here. No public record shows anyone installing modules at night, here or anywhere (tasks 376, 378).",
+ "label": "Simulated: a desert site laid out like Benban plot 16-2 (Egypt), where national rules limit night work by a noise level and the nearest village is 12 km away. No public record shows anyone installing modules at night.",
+ "why_here": "Bomen, the reference, may not be worked at night (task 376: NSW allows night work mainly for public infrastructure, and its nearest home is 450 m away). Benban plot 16-2 is the one published site found (task 378) where a quiet robotic crew could lawfully build at night: Law 4/1994 Art. 42 and Annex 7 of its executive regulations (Decree 710/2012) limit night noise to 40 dBA at the strictest, and the worst-case quiet crew (about 101 dBA Lw, task 376) gives about 20 dBA at the village 12 km away, 19.8 dB under it.",
+ "sources": {
+  "S4": {
+   "what": "JinkoSolar JKM610-635N-66HL4M-(V) datasheet: 2382 x 1134 x 35 mm, 610-635 Wp; 31 pcs a pallet, 620 a 40 ft HQ container",
+   "url": "https://www.jinkosolar.com/uploads/JKM610-635N-66HL4M-(V)-F2-EN.pdf"
+  },
+  "S5": {
+   "what": "Finley NSW solar farm DA drawings (Nextracker NX Horizon 1P): rows of 78 modules (3 strings of 26), 4 m wide internal roads, 10 m clearance fence to module, pitch 7 m at GCR 31.1 %",
+   "url": "https://apps.planningportal.nsw.gov.au/prweb/PRRestService/DocMgmt/v1/PublicDocuments/DATA-WORKATTACH-FILE%20PEC-DPE-EP-WORK%20PPSWES-34!20200724T004017.682%20GMT"
+  },
+  "S6": {
+   "what": "Library field.md (run 140, 171): NX GCR 25-45 % = row pitch 5.29-9.53 m for a 2.382 m module; aisle = pitch - 2.382; published NX spans 8 modules",
+   "url": "library/field.md (org-004/org)"
+  },
+  "S7": {
+   "what": "World-class OEE: availability 90 % (Nakajima's TPM benchmark)",
+   "url": "https://www.oee.com/world-class-oee/"
+  },
+  "S8": {
+   "what": "BRADEN TR20 recovery winch (PACCAR Winch), sales sheet: 20,000 lb rated, first-layer line speed 28 fpm (8.5 m/min) at its rated pull, 34-49 fpm on outer layers",
+   "url": "https://pacificmarine.net/library-of-documents/braden-winch-hydraulic/braden-winch-recovery-tr-series/braden-recovery-winch-TR20-PMIAD.pdf"
+  },
+  "S9": {
+   "what": "Landoll 440/455 traveling-axle trailers, standard and optional equipment (10/2025): winch 12,000 lb worm gear standard, 20,000 lb worm gear or 20,000 lb planetary 2-speed optional, 85 ft of cable; library cell-mass-and-transport.md: 6.5 degree load angle, lower deck 518 in",
+   "url": "https://landoll.com/wp-content/uploads/2025/10/Printable-440-455-TravelingAxle-Landoll-Trailers-1025.pdf"
+  },
+  "S10": {
+   "what": "49 CFR 393.130(c)(1): heavy equipment or machinery restrained with a minimum of four tiedowns (393.110 asks three for a 20 ft article)",
+   "url": "https://www.law.cornell.edu/cfr/text/49/393.130"
+  },
+  "S11": {
+   "what": "Leica Geosystems, AP20 AutoPole: a median 14 s a staked point with it, 28 s without (robotic total station)",
+   "url": "https://leica-geosystems.com/products/total-stations/ap20-autopole/the-ap20-equipped-surveyor"
+  },
+  "S12": {
+   "what": "pv magazine USA, 2023-04-27: Built Robotics RPD 35 places a pile in 73 s on average; Vermeer (Solar Builder): contractors average 150-200 piles a day a machine",
+   "url": "https://www.pv-magazine.com/2023/04/27/robotic-pile-driver-faster-than-manual-versions-says-us-startup"
+  },
+  "S13": {
+   "what": "Run 335's study of what a solar builder buys on (docs/site-buyers/README.md): published crews and output per person. By hand 90-120 modules a person in an 8 h day (RenewEconomy, Leapting's framing), i.e. 11-15 a person-hour; a typical module-setting crew of 6 (pv magazine Australia) or 8 (Gritt's CEO, 800 panels a day); GameChange's team of 4 installers and 1 staging; AES Maximo up to 24 modules a shift-hour a person; Luminous 75 modules an hour with a crew of 2 in a trial (37.5 a person-hour); Gritt claims 3,000-4,000 panels a day for an 8-person crew",
+   "url": "docs/site-buyers/README.md (org-004/solar-bay-assembly, run 335)"
+  },
+  "S14": {
+   "what": "Library site.md, runs 357 and 364 (uptime): a stop at a cell is cleared in 1-2 min by an attendant standing at it (Vorne; Chalmers 2025), in 7-12 min by a roaming technician (Chalmers 2025); the cell stops about 4.4 times an hour (Line K, 0.166 a bay)",
+   "url": "library/site.md (org-004/org)"
+  },
+  "S15": {
+   "what": "the weather study of task 356 (docs/site-weather/report.md, 3c8e839): ten years (2015-2024) of hourly records at Wagga Wagga AMO, NOAA ISD 94910099999 and ERA5 gusts and rain (Open-Meteo archive), rerun by site/weather/weather.sh into site/weather/tables.md",
+   "url": "https://registry.opendata.aws/noaa-isd/"
+  },
+  "S16": {
+   "what": "Vorne, OEE: the Six Big Losses: minor stops (jams, misfeeds, blocked sensors) are typically cleared by the operator in a minute or two",
+   "url": "https://www.oee.com/oee-six-big-losses/"
+  },
+  "S17": {
+   "what": "Nyholm & Persson, Chalmers 2025 (master's thesis, micro-stops up to 2 min; sensor faults about 7 min, mechanical about 12 min to clear by a technician); Alaka et al. 2025 (a robotic weld cell, 70-72 % availability measured, about 8-10 min a fault); Tend.ai survey of over 400 factories (The Robot Report, 2019-06-03): 75 % of non-robot fixes take 12 min or less",
+   "url": "library/site.md (org-004/org), run 364's sources"
+  },
+  "S18": {
+   "what": "The Robot Report, 2019: industrial robot makers claim MTBF of 40,000 to 100,000 hours (as cited in layout/scorecard.md, arm_move); the cell's other parts' MTBFs are ours (site/cell_parts.csv)",
+   "url": "layout/scorecard.md (org-004/solar-bay-assembly)"
+  },
+  "S22": {
+   "what": "Task 372's study (report only, d4ffb1f): the share of the cell's stops that need a technician, by failure mode from the makers' manuals (GAV 8000: jaws and nosepiece off only with the air off, pp. 59, 91; feed jams cleared by hand, MAN p. 93): 26 % central, 12.9-38.7 % across the modes' weights (the weights ours; the hinge is the rivet's 'mandrel stuck in jaws' mode)",
+   "url": "site/README.md, 'Stops and uptime' (org-004/solar-bay-assembly)"
+  },
+  "B1": {
+   "what": "Environics for Scatec, ESIA for Aswan PV Power SAE in Benban (April 2016): Table 3-1 67.0 MWdc, 209,408 modules of 320 Wp in 6,544 strings of 32; 16 inverters of 3,333 kVA (3.3.3); single-axis horizontal trackers, about 3.5 m high at +-45 deg (3.3.2); Table 4-1 the plot's four corners; 3.5.1 the build: about 11 months of works from late July 2016; Table 2-2 the noise limits of Annex 7 of Law 4/1994's executive regulations; no working hours set; Benban village 17 km east",
+   "url": "https://www.miga.org/sites/default/files/2022-01/EIA%20report%20Aswan.pdf"
+  },
+  "B2": {
+   "what": "ERA5 hourly (ECMWF reanalysis) at 24.43 N, 32.73 E, 2015-2024, from the Open-Meteo archive API (no key): temperature_2m, precipitation, wind_gusts_10m, weather_code; fetched by site/weather/era5_site.sh",
+   "url": "https://archive-api.open-meteo.com/v1/archive"
+  },
+  "B3": {
+   "what": "Egypt, Law 4/1994 (environment) Art. 42 and Annex 7 of its executive regulations as modified by Decree 710/2012: construction noise limited by its level at the receiver, night 10 pm-7 am; the strictest night limit found 40 dBA (rural residential, per the EGAS copy of Annex 7 the ESIA cites, not the Arabic primary text); no limit on working hours (task 378)",
+   "url": "https://www.miga.org/sites/default/files/2022-01/EIA%20report%20Aswan.pdf"
+  },
+  "B4": {
+   "what": "Egypt, Labour Law No. 14 of 2025 (in force 1 September 2025), Andersen's English translation: Art. 117 a worker's 8 h a day or 48 h a week; Art. 118 rest after at most 5 h; Art. 120 a paid weekly rest of 24 h after at most 6 days; Art. 121 night (sunset to sunrise) overtime at 70 %; night work of adult men neither forbidden nor limited to hours of the day. These bind each worker's shift, not the hours a site is worked",
+   "url": "https://eg.andersen.com/wp-content/uploads/2025/05/Translation-of-Labor-law-No.-14-of-2025.pdf"
+  },
+  "B5": {
+   "what": "Tasks 376 and 378 (studies, reports only): no consent, permit or audit anywhere records modules installed at night; a quiet crew about 101 dBA Lw (96-105); Lp = Lw - 20 log r - 8; the village 12-15 km from plot 16-2 (SESA, ESIA)",
+   "url": "site/README.md, 'A second case: Benban plot 16-2' (org-004/solar-bay-assembly)"
+  }
+ },
+ "site": {
+  "name": "Benban plot 16-2 (Aswan PV), Benban solar park, Aswan, Egypt (a second case: night work lawful), rebuilt with 620 W modules",
+  "dc_mw_published": {
+   "value": 67.0,
+   "basis": "published",
+   "source": "B1, Table 3-1"
+  },
+  "modules_as_built_published": {
+   "value": 209408,
+   "basis": "published",
+   "source": "B1, Table 3-1",
+   "how": "320 Wp modules in 6,544 strings of 32, bifacial as built"
+  },
+  "module_w_as_built_published": {
+   "value": 320.0,
+   "basis": "published",
+   "source": "B1, Table 3-1"
+  },
+  "inverters_published": {
+   "value": 16,
+   "basis": "published",
+   "source": "B1, 3.3.3 (3,333 kVA each)"
+  },
+  "land_ha_published": {
+   "value": 97.0,
+   "basis": "published",
+   "source": "B1"
+  },
+  "plot_km": {
+   "value": [
+    0.59,
+    1.65
+   ],
+   "basis": "derived",
+   "source": "B1, Table 4-1",
+   "how": "east-west x north-south from the four corners: 32 deg 43' 55.2\"-44' 16.2\" E (20.95\" x 30.87 m x cos 24.43 deg = 589 m), 24 deg 25' 31.9\"-26' 25.4\" N (53.49\" x 30.87 m = 1,651 m); 589 x 1,651 m = 97.2 ha, the published 97 ha"
+  },
+  "trackers": {
+   "value": "single-axis horizontal, +-45 deg, about 3.5 m high",
+   "basis": "published",
+   "source": "B1, 3.3.2"
+  },
+  "build_months_published": {
+   "value": 11.0,
+   "basis": "published",
+   "source": "B1, 3.5.1",
+   "how": "sub-EPC works (civil, electrical, mechanical) about 11 months"
+  },
+  "nearest_village_km": {
+   "value": [
+    12.0,
+    15.0
+   ],
+   "basis": "published",
+   "source": "B1, B5",
+   "how": "the SESA and the ESIA; the ESIA names Benban village 17 km east of the plot"
+  },
+  "night_noise_margin_db": {
+   "value": 19.8,
+   "basis": "derived",
+   "source": "B3, B5",
+   "how": "the worst-case quiet crew, 101 dBA Lw plus its spread (task 376), at 12 km: Lp = Lw - 20 log r - 8, about 20 dBA, 19.8 dB under the strictest night limit found, 40 dBA (Annex 7, via the ESIA's EGAS copy)"
+  },
+  "latitude_deg": {
+   "value": 24.43,
+   "basis": "derived",
+   "source": "B1, Table 4-1",
+   "how": "the plot's centre, 24 deg 25' 58.7\" N; the recordings' sunrise and sunset only"
+  },
+  "start_date": {
+   "value": "2016-08-01",
+   "basis": "ours",
+   "source": "B1, 3.5.1",
+   "how": "the first day after the ESIA's planned start (late July 2016); only the hours of daylight in the recordings use it"
+  }
+ },
+ "module": {
+  "length_m": {
+   "value": 2.382,
+   "basis": "published",
+   "source": "S4"
+  },
+  "width_m": {
+   "value": 1.134,
+   "basis": "published",
+   "source": "S4"
+  },
+  "rating_w": {
+   "value": 620.0,
+   "basis": "ours",
+   "source": "S4",
+   "how": "a mid bin of the published 610-635 Wp for a 2,382 x 1,134 module"
+  },
+  "per_pallet": {
+   "value": 36,
+   "basis": "published",
+   "source": "library parts.md [S18]; the cell's pallet holds 36 (rover_cell layouts). S4's maker packs 31: noted, not used"
+  }
+ },
+ "layout": {
+  "row_bays": {
+   "value": [
+    9,
+    8,
+    9,
+    8,
+    9,
+    8,
+    9,
+    8,
+    9,
+    8
+   ],
+   "basis": "ours",
+   "how": "85 modules a row, 10 bays alternating 9 and 8: the owner's mix (equal numbers of bays of 9 and 8) in every row; published NX rows hold 78 (S5) to about 89 (S1: 400,000 / 4,500) modules"
+  },
+  "joint_overlap_m": {
+   "value": 0.1,
+   "basis": "published",
+   "source": "library parts.md (swaged neck 100 long)",
+   "how": "each bay's neck sits 0.100 m inside the next bay's plain end"
+  },
+  "gcr": {
+   "value": 0.392,
+   "basis": "ours",
+   "how": "no pitch or drawing of plot 16-2 is published: the reference's ground cover ratio (Bomen's, S6's band 25-45 %), so the rows, aisles and the rover's entry are the reference's (aisle 3.695 m; the rover needs 3.33 m, at most GCR 0.417). The as-built plant's 209,408 modules of about 2.0 x 1.0 m cover 41 % of the plot's land, denser than this rebuild can be"
+  },
+  "row_pitch_m": {
+   "value": 6.077,
+   "basis": "derived",
+   "how": "module length / GCR = 2.382 / 0.392, as the reference"
+  },
+  "rows_per_block": {
+   "value": 49,
+   "basis": "derived",
+   "how": "67.0 MWdc / 620 W / 85 modules = 1,271.4 rows over 26 blocks (2 x 13), rounded up to 49 a block: 1,274 rows, 108,290 modules, 67.14 MWdc"
+  },
+  "blocks_east_west": {
+   "value": 2,
+   "basis": "ours",
+   "how": "the plot is 0.59 km east-west and 1.65 km north-south (site plot_km): 2 columns of 49 rows (613.5 m with three 6 m roads, 634 m with the perimeter: 7.6 % wider than the plot) by 13 bands of rows (B1 publishes no row length; 85-module rows as the reference's), 1.62 km with the corridors and perimeter; 103 ha against the published 97. Fitting the plot's width would need a pitch of 5.63 m, an aisle (3.25 m) the rover cannot enter (3.33 m)"
+  },
+  "blocks_north_south": {
+   "value": 13,
+   "basis": "ours",
+   "how": "13 bands of 85-module rows with 14 corridors of 20 m fill the plot's 1.65 km north-south"
+  },
+  "rows_run": {
+   "value": "north-south",
+   "basis": "published",
+   "source": "S5 (single-axis trackers rotate east-west)"
+  },
+  "corridor_width_m": {
+   "value": 20.0,
+   "basis": "ours",
+   "how": "the east-west track between bands of rows: two one-way lanes 14 m apart, each 3 m in from the row ends (a 4 m track of S5 each, with headland for a laden rover to turn into an aisle: turning radius 3.29 m + half the 10.616 m bay = 8.6 m), and between them the cell's 7.2 m pad where it stands, wide enough that a laden rover standing across the corridor at the cell's door clears a laden rover passing on either lane"
+  },
+  "road_width_m": {
+   "value": 6.0,
+   "basis": "ours",
+   "how": "the north-south tracks between block columns, beside the inverter stations: 4 m (S5) plus 2 m for the stations' pads; two lanes"
+  },
+  "perimeter_m": {
+   "value": 10.0,
+   "basis": "published",
+   "source": "S5 (10 m fence to module)"
+  },
+  "laydown": {
+   "value": [
+    -10.0,
+    -10.0
+   ],
+   "basis": "ours",
+   "how": "the laydown yard outside the south-west corner of the array, by the site entrance"
+  }
+ },
+ "operations": {
+  "about": "How the working system is run on this site: the reference's operations (site/reference_site.json) copied unchanged and their bases with them (the same cell, fleet, uptimes, deliveries and rules), except the working windows and their hours a day (hours_a_day, work_starts_h, move_in_stop), which are this site's.",
+  "fleet": {
+   "value": 10,
+   "basis": "ours",
+   "how": "the owner's reference fleet (programs/site/program.md)"
+  },
+  "hours_a_day": {
+   "value": 6.79,
+   "basis": "derived",
+   "how": "the daylight window (the reference's hours: 07:00-18:00 every day, 11 h) less the weather's loss at the reference's proposed limits (a gust over 12 m/s at 10 m, rain over 1 mm/h, over 35 degC, thunder in the hour or the one before) from ten years of hourly ERA5 at the plot (2015-2024, local time Africa/Cairo); dust is not counted (no station). No public holiday is taken off: Egyptian law lets a site work on them (each worker paid extra, B4), and neither the law nor the ESIA sets site hours. The night cases are the windows below (site_run.py --site THIS --window NAME; site_windows.py prints all three)",
+   "source": "B2, B3, B4: site/sites/benban_16_2.weather.md, table B3 (written by site/weather/era5_site.sh), held to it by //site:sites_test",
+   "window_h": 11,
+   "default_window": "daylight",
+   "stop_label": "heat, wind (averaged)",
+   "windows": {
+    "daylight": {
+     "label": "daylight: 07:00-18:00 every day (the reference's window)",
+     "days": [
+      [
+       7,
+       18
+      ],
+      [
+       7,
+       18
+      ],
+      [
+       7,
+       18
+      ],
+      [
+       7,
+       18
+      ],
+      [
+       7,
+       18
+      ],
+      [
+       7,
+       18
+      ],
+      [
+       7,
+       18
+      ]
+     ],
+     "holidays_off": false,
+     "work_starts_h": 7,
+     "move_in_stop": 0,
+     "hours": {
+      "value": 6.79,
+      "basis": "derived",
+      "how": "table B3's daylight row: 11 h a day less the weather's"
+     }
+    },
+    "night": {
+     "label": "night: 18:00-14:00 every day (20 h; lawful here by noise level, B3; ours)",
+     "days": [
+      [
+       18,
+       38
+      ],
+      [
+       18,
+       38
+      ],
+      [
+       18,
+       38
+      ],
+      [
+       18,
+       38
+      ],
+      [
+       18,
+       38
+      ],
+      [
+       18,
+       38
+      ],
+      [
+       18,
+       38
+      ]
+     ],
+     "holidays_off": false,
+     "work_starts_h": 18,
+     "move_in_stop": 1,
+     "hours": {
+      "value": 16.77,
+      "basis": "derived",
+      "how": "table B3's night row: 20 h a day less the weather's; it leaves out 14:00-18:00, the day's hottest hours"
+     }
+    },
+    "06-02": {
+     "label": "06:00-02:00 every day (20 h; the reference's old night-work window, ours)",
+     "days": [
+      [
+       6,
+       26
+      ],
+      [
+       6,
+       26
+      ],
+      [
+       6,
+       26
+      ],
+      [
+       6,
+       26
+      ],
+      [
+       6,
+       26
+      ],
+      [
+       6,
+       26
+      ],
+      [
+       6,
+       26
+      ]
+     ],
+     "holidays_off": false,
+     "work_starts_h": 6,
+     "move_in_stop": 1,
+     "hours": {
+      "value": 14.8,
+      "basis": "derived",
+      "how": "table B3's 06-02 row: 20 h a day less the weather's; it keeps the hottest hours in"
+     }
+    }
+   }
+  },
+  "work_starts_h": {
+   "value": 7,
+   "basis": "derived",
+   "how": "the daylight window's start (hours_a_day windows daylight); the other windows set their own (--window); sets only the clock the recordings show"
+  },
+  "cell_reset_min": {
+   "value": 4.6,
+   "basis": "ours",
+   "source": "S14, S16, S17, S22",
+   "how": "minutes the cell stands after a bay that fails (the chosen version's failures_per_bay, each a stop that needs a person: rover_cell/scores/rates.json): an attendant within ~30 m of the cell tries first and clears a stop in 2 min (S16 Vorne: minor stops 'a minute or two'; S17 Chalmers 2025: micro-stops up to 2 min); 26 % of stops are escalated to a site technician (task 372's share by failure mode, S22: 12.9-38.7 % across the modes' weights), who takes 10 min (S17 Chalmers 2025 7-12 min, Alaka et al. 2025 8-10 min a fault); an escalated stop is billed the attendant's 2 min try plus the technician's 10 (the manager's decision, C15, 2026-12-09): 2 + 0.26 x 10 = 4.6 min (before task 375: 0.8 x 2 + 0.2 x 10 = 3.6, run 364). Staffed by one attendant at the cell every shift (crew 'cell attendant'). 1.0 min (attendant, few escalations) and 10 min (no attendant, a roaming technician) are the README's cases. The cell's uptime is derived from it, the failures a bay, the cycle and the hardware (site/cell_parts.csv), not an input"
+  },
+  "rover_uptime": {
+   "value": 0.9,
+   "basis": "ours",
+   "source": "S14",
+   "how": "the share of working hours each rover is not stopped by a fault, separate from the cell's: run 357, hardware q 0.00805 (masts dominate) and process stops 0.10 a trip (about 0.45 an hour at 2 m/s) with 15 min to reach and reset a rover (ours), A about 0.90; faults after a trip with rover_stops_a_trip"
+  },
+  "rover_stops_a_trip": {
+   "value": 0.1,
+   "basis": "ours"
+  },
+  "move_hours": {
+   "value": 4.17,
+   "basis": "derived",
+   "how": "one move of the cell between stations, the sum of move_steps (run 325's method, library cell-mass-and-transport.md): 4.17 h, low 2.61, high 8.12; 3.42 h of it needs no cell power (task 339). No maker publishes a time for the whole; each step's time and basis is in move_steps"
+  },
+  "move_steps": {
+   "basis": "derived",
+   "how": "run 325's method step by step, in order; hours ref / low / high; 'powered' steps need the cell's power, the others are hand and trailer work. Before the move, off its critical path and not counted: the new pad's marks staked out (an RTK base about 10 min, eight marks) and two posts a skid driven (73 s a pile, S12), by the move crew while the cell works. Low and high: site_sensitivity.py --move",
+   "crew": "the move crew (ours): two truck drivers with two tilt-bed trailers, two riggers, a surveyor with a total station; lighting towers only in the night-work case",
+   "steps": [
+    {
+     "step": "stow arms",
+     "what": "arms to their transport pose, tools parked, the cell de-energised and locked out",
+     "hours": 0.25,
+     "low": 0.15,
+     "high": 0.5,
+     "powered": true,
+     "basis": "ours",
+     "how": "the arms' own moves take seconds; the time is the checks and the lockout"
+    },
+    {
+     "step": "secure and disconnect",
+     "what": "transport locks on the arms, the magazines and racks emptied to the yard, site power, the cables between the skids and data disconnected and coiled",
+     "hours": 0.75,
+     "low": 0.5,
+     "high": 1.5,
+     "powered": false,
+     "basis": "ours",
+     "how": "two people; no figure published"
+    },
+    {
+     "step": "winch on",
+     "what": "each skid onto its own tilt-bed trailer, the two at once: back the trailer to the skid 10 min, tilt the deck 2 min, rig the winch line to the padeyes 5 min, pull about 13 m (the 6.1 m skid onto the 13.2 m deck and forward) at 8.5 m/min 1.5 min, level the deck and bring the axle forward 3 min",
+     "hours": 0.36,
+     "low": 0.21,
+     "high": 0.72,
+     "powered": false,
+     "basis": "derived",
+     "how": "pull: 13 m at the first-layer line speed of a 20,000 lb recovery winch, 28 fpm (S8; Landoll's options are 12,000-20,000 lb winches with 85 ft of cable, S9); the rest ours. Low 5+1+3+1.5+2 min, high 20+5+10+3+5 min"
+    },
+    {
+     "step": "chain down",
+     "what": "four chains and binders a skid, 3 min each, and a check",
+     "hours": 0.25,
+     "low": 0.15,
+     "high": 0.4,
+     "powered": false,
+     "basis": "derived",
+     "how": "four tiedowns (S10's minimum for heavy machinery, taken for a skid); 3 min a chain ours"
+    },
+    {
+     "step": "drive",
+     "what": "the longest move of the reference case, 658 m on the site's tracks at about 2 m/s (5.5 min), and backing the trailer onto the new pad's marks (10 min)",
+     "hours": 0.25,
+     "low": 0.15,
+     "high": 0.5,
+     "powered": false,
+     "basis": "derived",
+     "how": "distance from the model (the reference zones of 104 rows: moves 290-658 m); speed and backing ours"
+    },
+    {
+     "step": "winch off to the marks",
+     "what": "unchain (4 x 1.5 min), tilt, let the skid down the deck on the winch (13 m at 8.5 m/min), set its tail on the staked marks within about 100-150 mm (run 325), pull the trailer out",
+     "hours": 0.33,
+     "low": 0.2,
+     "high": 0.6,
+     "powered": false,
+     "basis": "derived",
+     "how": "line speed S8; the rest ours"
+    },
+    {
+     "step": "tape the lane",
+     "what": "the lane between the skids taped at both ends and across",
+     "hours": 0.15,
+     "low": 0.1,
+     "high": 0.3,
+     "powered": false,
+     "basis": "ours",
+     "how": "two people with a tape"
+    },
+    {
+     "step": "push screws to the posts",
+     "what": "each skid pushed against its two driven posts into 325's window (0 to +100 mm outward, +-50 mm along), the two skids at once",
+     "hours": 0.25,
+     "low": 0.15,
+     "high": 0.5,
+     "powered": false,
+     "basis": "ours",
+     "how": "travel at most about 150 mm a skid"
+    },
+    {
+     "step": "jacks then shims",
+     "what": "six jacks a skid raise it to height and level it to +-0.25 deg and +-20 mm (325's window), shims set and the jacks eased onto them, checked by total station: 12 points (six a skid) in three rounds at 28 s a point (17 min) and the jack work between",
+     "hours": 0.75,
+     "low": 0.5,
+     "high": 1.5,
+     "powered": false,
+     "basis": "derived",
+     "how": "survey time S11 (28 s a point without the AutoPole); rounds and jack work ours"
+    },
+    {
+     "step": "reconnect",
+     "what": "site power, the cables between the skids, data and the rivet supply",
+     "hours": 0.33,
+     "low": 0.2,
+     "high": 0.6,
+     "powered": false,
+     "basis": "ours",
+     "how": "the reverse of 'secure and disconnect' less the emptying"
+    },
+    {
+     "step": "power on",
+     "what": "energise, arms homed, controllers' self-tests, tool centre points checked",
+     "hours": 0.25,
+     "low": 0.15,
+     "high": 0.5,
+     "powered": true,
+     "basis": "ours",
+     "how": "needs the cell's power"
+    },
+    {
+     "step": "test bay",
+     "what": "one bay through the cell (a cycle of 136 s at today's version) and its check: rivets, module positions",
+     "hours": 0.25,
+     "low": 0.15,
+     "high": 0.5,
+     "powered": true,
+     "basis": "ours",
+     "how": "needs the cell's power"
+    }
+   ]
+  },
+  "move_in_stop": {
+   "value": 0,
+   "basis": "derived",
+   "how": "the daylight window's: no work of the model outside it; the 20 h windows let a move's unpowered steps go on through the 4 h stop (1), as the reference's night-work case"
+  },
+  "unladen_speed_factor": {
+   "value": 1.0,
+   "basis": "ours",
+   "how": "unladen rovers drive at the laden field speed: the step that binds it (library rover-speed.md) is the tyres', not the load's"
+  },
+  "corner_lateral_accel": {
+   "value": 1.0,
+   "basis": "ours",
+   "how": "m/s^2 at a 90 degree corner on the turning radius; a corner slows a rover to sqrt(a R)"
+  },
+  "gap_m": {
+   "value": 1.0,
+   "basis": "ours",
+   "how": "the least clear distance kept between two rovers on one lane or aisle, beyond their lengths"
+  },
+  "kit_bays": {
+   "value": 48,
+   "basis": "ours",
+   "how": "one shuttle load: the modules, tubes and rails of 48 bays (12 pallets, 48 tubes, 456 rails, about 21 t on a 13.6 m flatbed)"
+  },
+  "yard_kits": {
+   "value": 2,
+   "basis": "ours",
+   "how": "the cell's yard holds two loads"
+  },
+  "shuttle_speed": {
+   "value": 4.2,
+   "basis": "ours",
+   "how": "m/s (15 km/h) on the site's tracks, laden flatbed"
+  },
+  "shuttle_load_s": {
+   "value": 1200.0,
+   "basis": "ours",
+   "how": "telehandler loading a kit at the laydown"
+  },
+  "shuttle_unload_s": {
+   "value": 1200.0,
+   "basis": "ours",
+   "how": "telehandler unloading a kit into the cell's yard"
+  },
+  "yard_s_a_bay": {
+   "value": 45.0,
+   "basis": "ours",
+   "how": "a yard hand's seconds a bay at the cell: a quarter of a pallet change, a tube onto the tube rack, rails into the magazine"
+  },
+  "exit_s": {
+   "value": "the record's entry",
+   "basis": "ours",
+   "how": "a rover's unladen exit from under the placed bay to the other aisle takes the median driven entry of its bay type (field_placement/records/mix_sweep.txt), mirrored"
+  },
+  "row_end_set_s": {
+   "value": 600.0,
+   "basis": "ours",
+   "how": "each row's first bay is set by people, not the rovers (task 339; library rover.md, field.md): it joins no placed neck and published row-end spans of 6.90-8.06 m leave no pile-free 7.20 m for the rover's entry. The rover brings it to its stop in the aisle beside its place; a row-end crew (a telehandler with a spreader beam at the row's corridor end and two people) lifts the 410-450 kg bay off the cradles, seats it in its bearings and fastens them: 2 min to rig, 3 to lift and swing, 5 to seat, 10 min a bay; no published time. The rover then leaves unladen under the end span (its swept 6.80 m, without the laden 0.40 m drive home, fits 6.90 m)"
+  },
+  "seed": {
+   "value": 333,
+   "basis": "ours",
+   "how": "the faults are drawn from it (splitmix64): the same inputs give the same record"
+  }
+ },
+ "weather": {
+  "latitude_deg": {
+   "value": 24.43,
+   "basis": "derived",
+   "source": "B1, Table 4-1"
+  },
+  "longitude_deg": {
+   "value": 32.73,
+   "basis": "derived",
+   "source": "B1, Table 4-1",
+   "how": "the plot's centre, 32 deg 44' 05.7\" E"
+  },
+  "years": [
+   2015,
+   2024
+  ],
+  "timezone": "Africa/Cairo",
+  "source": "B2",
+  "how": "ERA5 hourly from the Open-Meteo archive at the plot (its grid cell 24.50 N, 32.75 E); the limits are the reference's proposed ones (tasks 356, 358, 376); written by site/weather/era5_site.sh"
+ }
+}

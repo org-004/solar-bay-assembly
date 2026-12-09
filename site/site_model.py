@@ -76,6 +76,19 @@ class Rng:
         return ((z ^ (z >> 31)) >> 11) / float(1 << 53)
 
 
+def site_case(data):
+    """Task 380: what a second site's record says of itself (nothing for the reference): its label, the window
+    worked and what the averaged stop at the end of a window is."""
+    out = {}
+    if data.get("label"):
+        out["label"] = data["label"]
+    if data.get("window"):
+        out["case"] = "a second case at another site, %s" % data["operations"]["hours_a_day"]["windows"][data["window"]]["label"]
+    if data["operations"]["hours_a_day"].get("stop_label"):
+        out["stop"] = data["operations"]["hours_a_day"]["stop_label"]
+    return out
+
+
 def params(inp, fleet=None, speed=None, uptime=None, overrides=None):
     ops = inp["site"]["operations"]
     p = {k: value(ops, k) for k in ops if k != "about" and isinstance(ops[k], dict)
@@ -297,7 +310,8 @@ def run(inp, p, rows_per_zone, write=None, rule="", stop_after_bays=None, in_sto
           "geometry": site.describe(), "commit": inp.get("commit", "unknown"),
           "site": {"name": inp["site"]["site"]["name"], "module_w": value(inp["site"]["module"], "rating_w"),
                    "latitude_deg": value(inp["site"]["site"], "latitude_deg"),
-                   "start_date": value(inp["site"]["site"], "start_date")},
+                   "start_date": value(inp["site"]["site"], "start_date"),
+                   **site_case(inp["site"])},
           "clock": "working day d starts at work_starts_h (params) of the date of its day line; the site stands "
                    "still for the 24 - hours_a_day h after it: the window_h - hours_a_day h of it the weather's and "
                    "the public holidays' stop (averaged), then outside the window",

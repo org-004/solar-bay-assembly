@@ -5,6 +5,7 @@
                              [--fleet N] [--speed V] [--uptime U] [--reset MIN] [--rule best|never|max200|ROWS]
     python3 site/site_run.py --sweep [--tree TREE]
     python3 site/site_run.py --figure [--tree TREE]
+    ... [--site FILE [--window NAME]]   (task 380: another site, e.g. site/sites/benban_16_2.json)
 
 Reads the cell, the placing and the rover from TREE (default: this checkout) and the
 reference site (site/reference_site.json), builds the whole site (site_model.py) and prints
@@ -16,6 +17,9 @@ cell_reset_min, and its hardware's downtime comes from site/cell_parts.csv; the 
 rover_uptime. --reset MIN sets the cell's reset time; --uptime U sets one uptime for the cell and
 each rover instead (the rule before 361, so that past commands still run).
 --figure prints the reference case's modules a day and its case as one JSON line (the KPI).
+--site FILE (task 380) builds another site from its own site file instead of the reference (the default,
+site/reference_site.json); --window NAME works it in one of the file's working windows (hours_a_day windows,
+each with its hours worked a day; default the file's default_window). A second case, never the reference figure.
 """
 
 import argparse
@@ -130,6 +134,10 @@ def figures(inp, r):
     ops = inp["site"]["operations"]
     out = []
     w = out.append
+    if inp["site"].get("label"):
+        w("A SECOND CASE, NOT THE REFERENCE: %s" % inp["site"]["label"])
+    if inp["site"].get("window"):
+        w("window: %s" % inp["site"]["operations"]["hours_a_day"]["windows"][inp["site"]["window"]]["label"])
     w("site: %s; %d modules of %.0f W in %d bays, %.1f MWdc" % (
         inp["site"]["site"]["name"], r["site_modules"], rating, r["bays"], r["site_mw"]))
     w("inputs at %s: cell %s (cycle %.2f / %.2f s a bay of 9 / 8, in the cell %.2f / %.2f s); placing %.3f / %.3f s "
@@ -238,9 +246,11 @@ def main(argv):
                          "window allows work outside it: move_in_stop 1; the reference allows none, task 375)")
     ap.add_argument("--sweep", action="store_true")
     ap.add_argument("--figure", action="store_true")
+    ap.add_argument("--site", help="another site file than site/reference_site.json (task 380)")
+    ap.add_argument("--window", help="one of the site file's working windows (hours_a_day windows)")
     a = ap.parse_args(argv)
     try:
-        inp = site_inputs.read(a.tree)
+        inp = site_inputs.read(a.tree, a.site, a.window)
     except site_inputs.InputError as e:
         print("site_run.py: %s" % e, file=sys.stderr)
         return 1
@@ -258,7 +268,9 @@ def main(argv):
                           "speed": r["speed"], "uptime": round(r["uptime"], 4),
                           "rover_uptime": r["rover_uptime"], "cell_reset_min": r["cell_reset_min"], "hours_a_day": r["hours_a_day"],
                           "rows_per_zone": r["rows_per_zone"], "version": inp["version"],
-                          "site_mw": round(r["site_mw"], 1)}, sort_keys=True))
+                          "site_mw": round(r["site_mw"], 1),
+                          **({"site": inp["files"][-2], "window": inp["site"].get("window")} if a.site else {})},
+                         sort_keys=True))
         return 0
     print(figures(inp, r))
     if a.record:
