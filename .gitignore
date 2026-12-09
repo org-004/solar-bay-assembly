@@ -8,6 +8,7 @@
 !docs/img/*.png
 !docs/evolution/*.png
 !docs/transport/*.png
+!docs/rover-look/*.png
 !tools/landing/*.png
 
 # Python
