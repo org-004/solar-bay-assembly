@@ -73,9 +73,8 @@
 // controller: --no-pitch-y --pre-seat-zone 3 --seat-zone 0.7 --all-axes-shaped
 // --lower-modes 3 --approach-modes 3. Mode masks: 1 the bay, 2 the overhangs,
 // 4 the rover's roll and sway across, 8 its pitch and surge along, 16 the
-// bay's yaw on the masts, 32 the rover's bounce. The draws are SampleDraw(seed, 0..N-1);
-// the output does not depend on the thread count (each draw is its own
-// simulation). Exit 0, or 2 on a wrong argument.
+// bay's yaw on the masts, 32 the rover's bounce. The draws are SampleDraw(seed, 0..N-1); the output
+// does not depend on the thread count (each draw is its own simulation). Exit 0, or 2 on a wrong argument.
 #include <algorithm>
 #include <array>
 #include <atomic>
