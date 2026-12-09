@@ -35,10 +35,10 @@ depends on no program's code: `interfaces/BUILD.bazel` lists no dep on either.
 
 | File | What |
 |---|---|
-| `interfaces/rover_envelope.json` | The rover's envelope: width, length, height, ground clearance, mass, payload, speeds, tube axis height range, rotation range, end height difference, axial travel, grip, alignment error; (run 105) inner clear width, track, the field's acceleration, the cell floor's speed and acceleration; (run 145) wheelbase, steering lock, turning radius, the cradles' side-shift range, the masts' positions along the bay, the pile-free span; (run 194) the steering rate and its units' mass and power, pitch, the roll drive's added mass and the masts' speed and acceleration (these three open), and `bays`: the 9- and 8-module bays the rover carries, each a design case, asked for by module count; (task 327) the drive for a 15 % grade laden (`drive_*`: force to hold and to start, rolling resistance, weight on the driven wheels, traction ratio, wheel torque, mass, added mass, peak and added power), the sensors' summed mass and power, and `sensors`: the grip IMU, the profilers and the snapshot camera the placement controller reads, each asked for by name; (task 355) run 352's suspension (`suspension_*`: design point, the least that passes, added mass, lock time, locked corner stiffness, power; its form in `suspension_about`), the locked field speed `speed_travel_locked` and the tyre's widest section `tyre_section_width_max`; (task 362) run 360's drive at 2.0 m/s (`drive_power_continuous`, the `drive_*` values re-derived) and the battery charged at the cell (`battery_*`: cells, energy, mass, charge power and time, energy a cycle and a shift, string voltage, contact current; its form in `battery_about`). (task 374) run 370's softer suspension (`suspension_rebound_ratio` added, the `suspension_*` values re-set), the working tyre on all ground (`tyre_vertical_stiffness`, `tyre_deflection_ratio`), run 367's design soils (`soil_*`, `accel_start_soft_ground`; their form in `soils_about`) and the published charge voltage (`battery_string_voltage_max` 56.7 V). Each field has a unit, a value and its basis; `status` is `"set"`. The form, since run 145 the rover beneath the modules (run 140's machine), is in `form`, the last change in `set`, the record it replaced in `replaces`. |
+| `interfaces/rover_envelope.json` | The rover's envelope: width, length, height, ground clearance, mass, payload, speeds, tube axis height range, rotation range, end height difference, axial travel, grip, alignment error; (run 105) inner clear width, track, the field's acceleration, the cell floor's speed and acceleration; (run 145) wheelbase, steering lock, turning radius, the cradles' side-shift range, the masts' positions along the bay, the pile-free span; (run 194) the steering rate and its units' mass and power, pitch, the roll drive's added mass and the masts' speed and acceleration (these three open), and `bays`: the 9- and 8-module bays the rover carries, each a design case, asked for by module count; (task 327) the drive for a 15 % grade laden (`drive_*`: force to hold and to start, rolling resistance, weight on the driven wheels, traction ratio, wheel torque, mass, added mass, peak and added power), the sensors' summed mass and power, and `sensors`: the grip IMU, the profilers and the snapshot camera the placement controller reads, each asked for by name; (task 355) run 352's suspension (`suspension_*`: design point, the least that passes, added mass, lock time, locked corner stiffness, power; its form in `suspension_about`), the locked field speed `speed_travel_locked` and the tyre's widest section `tyre_section_width_max`; (task 362) run 360's drive at 2.0 m/s (`drive_power_continuous`, the `drive_*` values re-derived) and the battery charged at the cell (`battery_*`: cells, energy, mass, charge power and time, energy a cycle and a shift, string voltage, contact current; its form in `battery_about`). (task 374) run 370's softer suspension (`suspension_rebound_ratio` added, the `suspension_*` values re-set), the working tyre on all ground (`tyre_vertical_stiffness`, `tyre_deflection_ratio`), run 367's design soils (`soil_*`, `accel_start_soft_ground`; their form in `soils_about`) and the published charge voltage (`battery_string_voltage_max` 56.7 V). (task 379) the Trelleborg 180/90-16 AF302 at 2.2 bar (`tyre_outside_diameter`, `tyre_rolling_radius`, `tyre_inflation_pressure`, `tyre_rated_load_driving` and `suspension_stroke_half` added; the `tyre_*`, `suspension_*`, `drive_*` and three `battery_energy*` values re-set). Each field has a unit, a value and its basis; `status` is `"set"`. The form, since run 145 the rover beneath the modules (run 140's machine), is in `form`, the last change in `set`, the record it replaced in `replaces`. |
 | `interfaces/rover_envelope_105_portal.json` | Run 105's straddle portal, form (b'), as run 105 set it, `status` `"superseded"` (run 145; `superseded` says by what and why). Kept, figures unchanged and readable, for the work landed on the portal: the portal cells (`rover_cell/layouts/rover_cell_v2*.json`, `rover_cell_v3.json`) read their figures here (`layout/layout_rover.h`, `RoverEnvelopePath`), and field placement's model of runs 104-127 is the portal's. Nothing new is built on it; it goes when no landed work reads it. |
 | `interfaces/rover_envelope.h` | Its reader, `cell::interfaces::RoverEnvelope`: hands out a figure only when the document's status is `"set"` (or `"superseded"`, a replaced record) and the value is a number, and throws `NotSet` otherwise; a bay's by `bay_value`, a sensor's by `sensor_value` (task 327). |
-| `interfaces/rover_envelope_test.cc` | The committed envelope is set, has every field with its unit, a value for each but the six left open, both bays of the mix at their holds (run 194), the drive's figures as its sizing derives them and the three sensors summed (task 327), the suspension and the 1.29 m body as run 352 derives them (task 355), the drive at 2.0 m/s and the battery as run 360 derives them (task 362), the soft suspension, the working tyre, the soils and the 2.7 V charge (task 374), each of run 145's fields with run 140's figure, figures that hold together; the portal's record is superseded and still hands out its figures; and the reader refuses what is not set. |
+| `interfaces/rover_envelope_test.cc` | The committed envelope is set, has every field with its unit, a value for each but the six left open, both bays of the mix at their holds (run 194), the drive's figures as its sizing derives them and the three sensors summed (task 327), the suspension and the 1.29 m body as run 352 derives them (task 355), the drive at 2.0 m/s and the battery as run 360 derives them (task 362), the soft suspension, the working tyre, the soils and the 2.7 V charge (task 374), the AF302 tyre, its damping and the drive for its radius (task 379), each of run 145's fields with run 140's figure, figures that hold together; the portal's record is superseded and still hands out its figures; and the reader refuses what is not set. |
 
 What it will hold, as the programs come to agree on it: the parts as all programs see
 them (the tube, the module, the rails, their tolerances), the form of a row of the
@@ -51,6 +51,48 @@ interfaces between the rover and the cell. Each arrives by a task, as above.
 metres, kilograms, seconds, radians, newtons.
 
 ## Changes
+
+### 2026-12-09, task 379 (`379-check-that-a-real-16-inch`): a real 16 in implement tyre, the damping that keeps 2 m/s on it and the drive for its radius
+
+**What.** The rover's tyre is now one a maker rates for the job: the **Trelleborg 180/90-16 AF302 at 2.2 bar**
+(pub: Trelleborg Agricultural Technical Manual pp. 180-181, via run 377), in place of the 6.50-10 at soil inflation,
+which no maker rates at that pressure. Task 379's ride model (`docs/rover-field-speed/pothole379.py` and
+`README379.md` on branch `org/379-check-that-a-real-16-inch`: run 370's model from git, unchanged, run with this
+wheel's radius, section and unsprung mass) and `docs/rover-drive/envelope379.py` (`--check`; output in
+`envelope379_output.txt`) print and check every figure. Five fields are added; `mass` stays 1,500 kg.
+
+| Field | Before | After | Basis |
+|---|---|---|---|
+| `tyre_vertical_stiffness` | 150,000 N/m | **215,000 N/m** (235,000 checked) | der (377: 146-215 kN/m at 2.2 bar) |
+| `tyre_deflection_ratio` | 0.28 | 0.203 | der: 32.6 mm laden of the 160.8 mm section height |
+| `tyre_outside_diameter`, `_rolling_radius` (new) | - | 0.728 m, 0.349 m | pub / der (377); was 0.28 m (ours) |
+| `tyre_inflation_pressure`, `_rated_load_driving` (new) | - | 2.2 bar (Pa), **765 kg** | pub: driving rating at 10 km/h, against 732 kg on the downhill wheel on 15 % |
+| `suspension_damping_ratio` | 0.2 | **0.25** | der (379 R2): the lightest change that holds, 0 kg (the block's orifices); 0.2 overruns by 0.2 / 1.4 mm at 215 / 235 kN/m |
+| `suspension_travel`, `suspension_stroke_half` (new) | 0.0971 m of 0.100 | **0.0994 m** of 0.100 | der: 85.2 dynamic + 14.2 lean at 235 kN/m (98.2 at 215) |
+| `suspension_least_travel` | 0.093 m | 0.0978 m | der: 1.25 Hz, 0.3 at 235 kN/m |
+| `suspension_locked_stiffness_min` / `_max` | 148,000 / 148,000 N/m | 210,000 / 229,000 N/m | der: oil column 9.0 MN/m in series with 215 / 235 kN/m |
+| `drive_*` | start 9,140 N, 640 N m, 167.2 kg, 21,507 / 14,851 W | **9,227 N, 805 N m, 193.5 kg, 21,710 / 14,991 W** | der: run 360's drive re-converged at r 0.349 m (gear 25.5 -> 32.1 kg a wheel), 2,855.4 kg laden |
+| `battery_energy_cycle`, `_shift`, `_shift_need` | 2.142, 56.629, 12.194 kWh | 2.162, 57.155, 12.750 kWh | der: the same 21s16p battery holds (margin 0.39 kWh) |
+
+The rover, everything counted: **2,418.7 -> 2,445.1 kg empty, 2,829.0 -> 2,855.4 kg laden** (+26.3 kg, the heavier
+wheel gear; the start up 15 % now holds exactly). On the design profile (365) at 2.0 m/s, both bays: least wheel load
+0.78 / 0.68 kN, peak tyre load 1,201 / 1,218 kg against 1,288 kg (ISO 7867-2's 0 km/h bound, by analogy), tube
+129.3 / 130.7 of 174 MPa (215 / 235 kN/m). Section 175 mm new (inside the 1.29 m body by 7.5 mm a side), 192 mm at
+its maximum in service (1.0 mm a side beyond it). The 728 mm wheel stands 64 mm beyond each end of the 5.20 m body
+and its top 0.795 m up at full compression (arches over the 0.70 m body); steering_lock and turning_radius unchanged
+(swept 1.661 m at full lock, was 1.585).
+
+**Why.** The fleet of 10 holds only at 2 m/s, and run 377 found no tyre <= 180 mm that a maker rates as a driving
+wheel at 150 kN/m. The AF302 is rated, and with 0.25 damping it keeps 2.0 m/s for 0 kg instead of the fallback's
+300 mm stroke (+12.4 kg a rover).
+
+**Gains and losses.**
+
+| Program | Gains | Loses | Moves |
+|---|---|---|---|
+| Rover cell (Program 1) | A tyre a maker rates for the laden rover. | +26.3 kg a rover (2,445.1 kg empty; the envelope's summed added masses 2,135.0 kg, `transport.json` re-made). | Nothing: no layout, plan or score reads a changed field; `mass` is unchanged. |
+| Field placement (Program 3) | 2.0 m/s holds on a rated tyre. | Travel margin 0.6 mm at the stiff check (1.8 at the design). | Nothing on `main`: the scene's tyre is its own (`kTyreStiffness` 300 kN/m); it should take **215 kN/m** (locked corner 210 kN/m), a later task. |
+| Site (Program 5) | The fleet of 10 at 2.0 m/s holds. | 24,451 kg empty for 10 (+263 kg). | Still 2 drive-on trucks (payload and footprint; tyre to tyre 22 mm between rovers in file). `site/` reads no changed field. |
 
 ### 2026-12-09, task 374 (`374-put-the-soft-tyre`): the soft-tyre suspension that keeps 2 m/s over potholes, the design soils and the published charge voltage
 
