@@ -633,22 +633,48 @@ def bed_statics(base_height=BED_DECK_M):
 # ---------------------------------------------------------------- planner probes (task 382)
 # cycle_s = (end of bay 2's bay_out - start of bay 0's tube_in) / 3 of a three-bay plan; one bay
 # where "1 bay". Plans made with layout/layout_check.cc patched (probe.patch: a world-frame
-# module_take leg turned with its pallet's yaw) from write_probes(); not committed.
+# module_take leg turned with its pallet's yaw) from write_probes(); not committed. Inverse
+# dynamics of placed 9's bay 0 (torque_steps): module_arm worst 0.870 (j2, step 20; gate 0.88),
+# step 41 worst 0.869, its j3 0.854.
 PROBES = {
     # name: (layout, seed, bays, cycle_s or one_bay_s, least clearance m)
     "L 9, committed": ("rover_cell_line_l", 1, 3, 153.35, 0.0531),
     "L 8, committed": ("rover_cell_line_l_m8", 1, 3, 150.38, 0.0529),
     "placed 9": ("probe_382", 1, 3, 151.87, 0.0530),
     "placed 8": ("probe_382_m8", 1, 3, 145.31, 0.0530),
-    "L 9, seed 2": ("rover_cell_line_l", 2, 3, None, None),
-    "L 8, seed 2": ("rover_cell_line_l_m8", 2, 3, None, None),
-    "placed 9, seed 2": ("probe_382", 2, 3, None, None),
-    "placed 8, seed 2": ("probe_382_m8", 2, 3, None, None),
+    "L 9, seed 2": ("rover_cell_line_l", 2, 3, 157.80, 0.0531),
+    "L 8, seed 2": ("rover_cell_line_l_m8", 2, 3, 149.96, 0.0526),
+    "placed 9, seed 2": ("probe_382", 2, 3, 152.54, 0.0531),
+    "placed 8, seed 2": ("probe_382_m8", 2, 3, 145.47, 0.0530),
+    "placed 9 on the bed": ("probe_382_bed", 1, 3, 160.35, 0.0531),
+    "placed 8 on the bed": ("probe_382_bed_m8", 1, 3, 151.95, 0.0531),
     "L 9, one bay": ("rover_cell_line_l", 1, 1, 163.54, 0.0531),
     "placed 9, one bay": ("probe_382", 1, 1, 164.82, 0.0531),
     "L 9 on the bed (0.10 m out, retreat 60), one bay": ("l_bed_r60_out10", 1, 1, 167.35, 0.0531),
     "placed 9 on the bed, one bay": ("probe_382_bed", 1, 1, 171.02, 0.0531),
 }
+
+
+# check_layout on the probe layouts (all with probe.patch): failing rows, or "0 failing".
+CHECKS = [
+    ("recommended, stands (all 36 slots of both pallets reached)", "0 failing of 727"),
+    ("recommended, pallets moved 35 slots back (reach beyond the last module)",
+     "slots up to 47 (pallet 0) and 42 (pallet 1) reached"),
+    ("L's placement on the bed, retreat 45", "approach 0.0370 m, retreat -0.0391 m to platform a's side rail (0.050)"),
+    ("L's placement on the bed, retreat 60", "approach 0.0370 m, retreat 0.0162 m to the side rail"),
+    ("L's placement on the bed, 0.10 m out, retreat 60", "0 failing"),
+    ("recommended on the bed, retreat 45", "pallet 1 retreat 0.0361 m to platform a's end sill"),
+    ("recommended on the bed, pallet 1 20 mm out", "pallet 1 slot 35 not reached, 0.010 m short"),
+    ("recommended on the bed, retreat 60", "0 failing (slot 35 of pallet 1 the last reached when moved back)"),
+]
+# Mean seconds of each move of a pair stop: L committed against placed (seed 1, both types).
+PROBE_MOVES = {"back": (4.74, 4.49, 240, 152), "swing": (5.40, 4.21, 125, 45),
+               "to_set": (4.09, 4.63, 113, 108), "pair stop period": (29.19, 28.63, None, None)}
+
+
+# The second take's work pose (frame 2 at the glass, frame 1 holding) from each plan, deg.
+TAKE2_POSES = [("L (committed, step 41)", [28.5, -69.4, 128.7, -65.0, -75.9, 117.6]),
+               ("placed (probe_382, step 41)", [16.4, -70.7, 130.7, -161.3, 61.3, 260.8])]
 
 
 def mix(c9, c8):
@@ -783,6 +809,9 @@ def main():
         figs["mix placed s2"] = mix(g("placed 9, seed 2"), g("placed 8, seed 2"))
         print("mix, seed 2: L %.3f s a module, placed %.3f (%+.3f)" % (figs["mix L s2"], figs["mix placed s2"],
                                                                         figs["mix placed s2"] - figs["mix L s2"]))
+    figs["mix bed"] = mix(g("placed 9 on the bed"), g("placed 8 on the bed"))
+    print("mix, seed 1: placed on the bed %.3f s a module (%+.3f against L, %+.3f against placed on stands)"
+          % (figs["mix bed"], figs["mix bed"] - figs["mix L"], figs["mix bed"] - figs["mix placed"]))
     for k, base in (("L 9 on the bed (0.10 m out, retreat 60), one bay", "L 9, one bay"),
                     ("placed 9 on the bed, one bay", "placed 9, one bay")):
         d = g(k) - g(base)
@@ -810,6 +839,19 @@ def main():
                                                      [round(v) for v in q]))
         figs["statics %d %s %d" % (step, tag, n)] = share
 
+    print("pair stop moves, L -> placed (seed 1): " + ", ".join(
+        "%s %.2f -> %.2f s (%+.2f)%s" % (k, v[0], v[1], v[1] - v[0],
+                                         " A1 %d -> %d" % (v[2], v[3]) if v[2] else "")
+        for k, v in PROBE_MOVES.items()))
+    print("checker screens:")
+    for k, v in CHECKS:
+        print("  %-75s %s" % (k, v))
+    chain = read_arm()
+    print("step-41 take (frame 2 takes, frame 1's module held 0.572 m off the axis), static share j1..j6:")
+    for tag, q in TAKE2_POSES:
+        sh = [abs(x) / p for x, p in zip(gravity(chain, [math.radians(v) for v in q], [-FRAME_Y])[0], PEAK_NM)]
+        print("  %-40s %s  q %s" % (tag, " ".join("%.3f" % x for x in sh), q))
+        figs["take2 " + tag] = sh
     print("\n== R4: arms lighter than the KR 210 R2700-2 for the pair (154.8 kg, %.1f kg m^2)" % LOAD_INERTIA)
     for arm, kg, pay, inertia, reach, src in R4:
         ok = pay >= 154.8 and inertia >= LOAD_INERTIA and reach >= 2700
@@ -825,4 +867,6 @@ if __name__ == "__main__":
         assert abs(figs["mix L"] - 17.866) < 0.002, figs["mix L"]
         assert abs(figs["r1 (a) Little Giant SPS-4048-AH-LR stationary pallet stand"] - 223.2) < 0.1
         assert figs["recommended margins"]["deck-keepout"] >= C16
+        assert abs(figs["mix placed"] - figs["mix L"] + 0.385) < 0.002
+        assert abs(figs["mix placed s2"] - figs["mix L s2"] + 0.572) < 0.002
         print("\ncheck: ok")
