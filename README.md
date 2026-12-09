@@ -77,7 +77,7 @@ The figure above is the reference: Bomen, by daylight. This is the same working 
 | night | 18:00-14:00 every day | 16.77 (3.23 lost: heat 3.09, gust 0.14) | **2,387** |
 | 06-02 | 06:00-02:00 every day | 14.80 (5.20 lost: heat 5.02, gust 0.18) | 2,107 |
 
-The film plays the night case back from the site model's record at [`eae5615`](https://github.com/org-004/solar-bay-assembly/commit/eae5615) (x163,018 in this GIF; [1080p](docs/site-benban/benban_night.mp4), 36 s), its clock the window's, with the hottest hours' averaged stop at the end of each working day. Remade by `tools/video/site_film_second.sh site/sites/benban_16_2.json night docs/site-benban benban_night`; the cases by `python3 site/site_windows.py`. Its basis, and what is ours: [the site model's README](site/README.md#a-second-case-benban-plot-16-2-egypt-where-night-work-is-lawful).
+The film plays the night case back from the site model's record at [`677a8ec`](https://github.com/org-004/solar-bay-assembly/commit/677a8ec) (x163,018 in this GIF; [1080p](docs/site-benban/benban_night.mp4), 36 s), its clock the window's, with the hottest hours' averaged stop at the end of each working day. Remade by `tools/video/site_film_second.sh site/sites/benban_16_2.json night docs/site-benban benban_night`; the cases by `python3 site/site_windows.py`. Its basis, and what is ours: [the site model's README](site/README.md#a-second-case-benban-plot-16-2-egypt-where-night-work-is-lawful).
 
 [The site model](site/README.md)
 

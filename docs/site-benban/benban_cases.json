@@ -1,7 +1,7 @@
 {
   "cases": [
     {
-      "commit": "eae5615+changes",
+      "commit": "677a8ec",
       "days": 100.8,
       "fleet": 10,
       "hours": 6.79,
@@ -30,7 +30,7 @@
       }
     },
     {
-      "commit": "eae5615+changes",
+      "commit": "677a8ec",
       "days": 40.8,
       "fleet": 10,
       "hours": 16.77,
@@ -59,7 +59,7 @@
       }
     },
     {
-      "commit": "eae5615+changes",
+      "commit": "677a8ec",
       "days": 46.2,
       "fleet": 10,
       "hours": 14.8,
