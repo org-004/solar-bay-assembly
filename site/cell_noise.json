@@ -1,0 +1,42 @@
+{
+  "about": "Task 389: the cell alone after hours (the chosen version's line M, cell v54: no rovers driving, no trucks, no telehandler), its sound power from its noise sources, and the share of its stands at Bomen where it meets the out-of-hours level. Each source: count, sound power LwA of one while working (low / central / high, dB), the share of the time it works (duty), basis. Lp at a receiver = Lw - 20 log10(r) - 8 (hemispherical spreading over hard ground, no air absorption, barrier or ground effect: conservative by about 3-6 dB at 1 km; task 376's rule, library site.md). site/site_cell_window.py reads it. Run 376's line-by-line derivation of the quiet crew (~101 dBA, 96-105, rivets dominant, for line L's pneumatic rivet tools) is not in this repository; this file re-derives the cell alone at v54 from makers' data.",
+  "sources": {
+    "N1": {"what": "Stanley Engineered Fastening NB08PT-18 battery blind-rivet-nut tool datasheet: sound pressure 73.6 dB(A), sound power 84.6 dB(A) (EN 62841)", "url": "https://stanleyengineeredfastening.com/-/media/Web/SEF/Resources/Docs/STANLEY-Assembly-Technologies/SAT_NB08PT-18-Datasheet-English.pdf"},
+    "N2": {"what": "Metabo NMP 18 LTX BL M10 battery rivet-nut tool data sheet: sound pressure 55 dB(A), sound power 63 dB(A), K 3 dB", "url": "https://aimsindustrial.com.au/cdn/shop/files/Metabo_601788840_Data_Sheet.pdf"},
+    "N3": {"what": "HSE noise case study, transfer of components using a bowl feeder: 96 dB at a bowl feeding metal tube fittings, 91 dB with the bowl lined with 3 mm rubber (-5 dB)", "url": "https://www.hse.gov.uk/NOISE/casestudies/bowl.htm"},
+    "N4": {"what": "Sound enclosures for vibratory bowl feeders: makers state 10-20 dB (TAD) to 25 dB or more; SAE 800496: 20-25 dBA by enclosure and lining", "url": "https://tad.group/en/sound-enclosures-vibratory-bowl-feeders/"},
+    "N5": {"what": "KUKA KR AGILUS sixx operating instructions (KR 10 R1100 family): sound level < 70 dB(A) outside the working envelope", "url": "https://ntnu.no/wiki/download/attachments/332336040/BA_KR_AGILUS_sixx_en.pdf?api=v2"},
+    "N6": {"what": "Run 350 (docs/rover-cell-rivet-feed/README.md): 3.0 s a rivet, a rivet tool's duty 0.193 of the cycle", "url": "docs/rover-cell-rivet-feed/README.md"},
+    "N7": {"what": "Library site.md (tasks 373, 376): the quiet crew ~101 dBA Lw (96-105), rivets dominant; Lp = Lw - 20 log r - 8; cheaper cuts: a riveter without an air feeder -6 dB, an enclosure -4 to -6 dB", "url": "library/site.md (org-004/org)"}
+  },
+  "items": [
+    {"id": "rivet_tools", "what": "rivet setting, 8 Huck BV4500-118 battery tools (two on each of the four KR 10 rivet arms), the mandrel's break impulsive", "count": 8, "lw": [78.0, 85.0, 90.0], "duty": 0.193, "basis": "published N1, N2 for battery blind-fastener tools (63-84.6 dB(A) LwA); central at the loudest published, high +5 for a blind bolt's mandrel break (ours); duty N6. Line M has no compressor and no air feeder: the library's 'riveter without an air feeder -6 dB' is already in v54 and is not counted again", "cut": "none"},
+    {"id": "bowl_feeders", "what": "4 RNA SRC-B 200-2 vibratory bowl feeders presenting rivets (line M's presenters)", "count": 4, "lw": [83.0, 88.0, 96.0], "duty": 0.5, "basis": "ours from N3: Lp at 1 m 75 / 80 / 88 dB(A) for small aluminium rivets (N3's 96 dB is steel tube fittings), Lw = Lp + 8 at 1 m; duty 0.5: a level sensor on the linear track switches the bowl (ours)", "cut": "bowl_hoods"},
+    {"id": "small_arms", "what": "8 KUKA KR 10 / KR 20 arms (rivet, nut and rail arms) moving", "count": 8, "lw": [70.0, 76.0, 81.5], "duty": 1.0, "basis": "N5: < 70 dB(A) outside the working envelope, taken at 1.5 m: Lw <= 70 + 3.5 + 8 = 81.5 (high); central and low 65 and 59 dB(A) at 1.5 m (ours)", "cut": "none"},
+    {"id": "module_arm", "what": "1 KUKA KR 210 R2700-2 module arm", "count": 1, "lw": [78.0, 84.0, 90.0], "duty": 1.0, "basis": "ours, the KR QUANTEC class < 75 dB(A) outside the envelope at about 2.5 m: Lw <= 75 + 8 + 8 = 91", "cut": "none"},
+    {"id": "nutrunners", "what": "2 electric nutrunners (Atlas Copco, Power Focus 6000) on the nut arms", "count": 2, "lw": [72.0, 78.0, 84.0], "duty": 0.3, "basis": "ours", "cut": "none"},
+    {"id": "vacuum_and_cabinets", "what": "4 Schmalz ECBPi vacuum pumps, cabinet fans, two battery chargers", "count": 1, "lw": [70.0, 75.0, 80.0], "duty": 1.0, "basis": "ours", "cut": "none"}
+  ],
+  "cuts": {
+    "bowl_hoods": {"db": -10.0, "on": "bowl_feeders", "basis": "N4: makers state 10-25 dB for a bowl's sound enclosure; the low end taken. A part of the cell (rover cell's, C13), named here as an assumption"},
+    "enclosure": {"db": -5.0, "on": "all", "basis": "N7: an enclosure of the cell -4 to -6 dB (the library's cheaper cut; the middle taken). Rover cell's machine (C13): an assumption with its basis, not a design"}
+  },
+  "not_counted": "the rovers (no rover drives after hours: the cell builds onto stands), the delivery trucks and the shuttle's telehandler (the night's kits are staged in the cell's yard by day), the move crew. The cell's power is taken from the site's construction supply: a diesel generator at the cell would add about 85-95 dB Lw and is not counted",
+  "receivers": {
+    "about": "Bomen's non-associated residences around the site, by the consent's assessment (DPIE 2019 assessment report of SSD 8835: 25 rural residences within 2 km; the nearest, Viewpoint 1, 450-650 m south; 8 at Viewpoint 2 about 1.5 km east; 2 at Viewpoint 3 about 2 km north-east; Viewpoints 4-6 1.5-3 km south-east, south-west and west; Viewpoint 7 industrial only) and the applicant's response to submissions (S1, Table 3: R08 469 m and R09 640 m from the solar farm, Appendix F of the EIS Table 2-1). The EIS's own receiver table (Appendix F) was not found online; the distances are to the site's boundary in the direction given, placed on the model's rectangle (site_geometry: x east, y north) as if each lay square off the nearest point of that side: the shortest distance it could be (conservative)",
+    "url": "https://majorprojects.planningportal.nsw.gov.au/prweb/PRRestService/mp/01/getContent?AttachRef=SSD-8835%2120190226T085814.645+GMT",
+    "list": [
+      {"id": "R08", "side": "south", "m": 469},
+      {"id": "R09", "side": "south", "m": 640},
+      {"id": "VP2 (8 residences)", "side": "east", "m": 1500},
+      {"id": "VP3 (2 residences)", "side": "north", "m": 2000},
+      {"id": "VP4 (south-east)", "side": "south", "m": 1500},
+      {"id": "VP5 (south-west)", "side": "south", "m": 1500},
+      {"id": "VP6 (west)", "side": "west", "m": 1500}
+    ]
+  },
+  "criteria": {
+    "secretary": {"db": 35.0, "label": "Bomen's route: the Secretary's agreement (C10), case by case, with an ICNG noise assessment; the out-of-hours noise management level RBL + 5 = 35 dBA LAeq(15 min) (ICNG 2009 Table 2, rural RBL 30; the level Bomen's own EIS commitment 5.1.8 used for evening and night work)"},
+    "inaudible": {"db": 25.0, "label": "the 'inaudible at non-associated receivers' clause of West Wyalong, Wollar and Sebastopol (not Bomen's): undefined in those consents and the ICNG; read as background (RBL 30) minus 5 dBA, as the task says"}
+  }
+}
