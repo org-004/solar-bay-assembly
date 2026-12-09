@@ -1,0 +1,70 @@
+<!-- table:rules -->
+| rule | figure | basis |
+|---|---|---|
+| tiedowns, a 5.20 m (17.1 ft) article not blocked forward | at least 3 | pub 49 CFR 393.110(b) |
+| tiedowns adopted, one near each corner, four directions | 4 | pub 49 CFR 393.130(c) (binding only at >= 10,000 lb; adopted, ours) |
+| aggregate WLL needed / given by 4 x 3/8 in grade 70 (direct ties count half) | 2695 / 13200 lb | pub 393.106(d), 393.108 |
+| chain tension at 0.435 g forward / 0.25 g side (two chains, 0.66 of the pull in line) | 1774 / 1020 lb of 6600 | pub 393.102(a)(2); geometry ours |
+| least clearance to the rover beside or ahead | 50 mm | C16, directives/objectives.md |
+| driving and stopping error | +-100 mm | pub-in-tree run 166 |
+| planned gap (C16 after the worst stop) and planned room to a deck side | 150 mm | ours |
+| clear width a person stands in (deck strip, between rovers) | 600 mm | pub ISO 14122-2:2016 5.8 (occasional use) |
+| hook point a person reaches: up / in from where they stand | 1.60 / 0.70 m | ours (no free anthropometric table found) |
+| rover's lashing eyes: 4 on the body sides inboard of each wheel, 0.35 m above the deck, WLL >= 6600 lb | none on today's body | ours; envelope has no tie-down field |
+| steepest deck the rover drives up unladen: by force / by grip | 18.0 / 22.8 deg | der (envelope drive_force_start; mu 0.5 ours) |
+| breakover at a crest: stock / level control up 0.10 m | 9.94 / 14.86 deg | der 2 atan(2h / wheelbase) |
+<!-- /table:rules -->
+
+<!-- table:ways -->
+| id | way | rovers a load | loads for 10 | on and off | least along mm (planned / worst stop) | to deck side mm | across mm | ramp crest margin | climb margin deg | gross margin lb | axle margin lb | min a truck (ours) | people (ours) | tie-down reach | verdict |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| W1-3 | 53 ft flatbed, in file, up a 36 ft yard ramp | 3 | 4 (+1 flatbed for the ramp, or rent one at each end) | drives up a Copperloy 36 ft yard ramp, level control up | 43 / -57 | 649 | - | 4.58 deg on 10.29 (stock -0.35) | 7.7 | 29828 | 8580 | 49 | 3 | from the deck strip (0.649 m of 0.60) | FAILED: along -57 mm |
+| W1-2 | 53 ft flatbed, in file, up a 36 ft yard ramp | 2 | 5 (+1 flatbed for the ramp, or rent one at each end) | as W1-3 | 1833 / 1733 | 649 | - | 4.58 deg on 10.29 (stock -0.35) | 7.7 | 35219 | 8718 | 37 | 3 | from the deck strip (0.649 m of 0.60) | meets R1 |
+| W2 | 40 ft full-tilt gooseneck behind an F-450 pickup | 2 | 5 | deck tilts to the ground; drives on; winch line as a safety | 512 / 412 | 649 | - | none (one plane, ground to deck) | 3.0 | 5669 | 1138 | 33 | 2 | from the ground (eye 1.32 m up, 0.65 m in) | meets R1 |
+| W3 | 26-30 ft LCG rollback (the platforms' truck) | 1 | 10 | deck tilts and slides to the ground; drives on | 1298 / 1198 | 649 | - | none (deck tilted to the ground) | 7.0 | 21639 | 6695 | 20 | 2 | from the ground (eye 1.55 m up, 0.65 m in) | meets R1 |
+| W4 | 53 ft Landoll 440B tilt deck, lower deck | 2 | 5 | deck tilts to 6.5 deg; drives on | 834 / 734 | 649 | - | none (deck tilted to the ground) | 11.5 | 31972 | 8567 | 35 | 2 | from the ground (eye 1.29 m up, 0.65 m in) | meets R1 |
+| W0 | README today: two abreast, 53 ft flatbed | 6 | 2 (ramp as W1) | as W1 | 43 / -57 | 0 | 6.8 | as W1 | 7.7 | - | - | - | - | inner sides: no (7 mm between) | FAILED: along -57 mm, across 6.8 mm, tie-down |
+<!-- /table:ways -->
+
+<!-- table:tip -->
+| case | figure |
+|---|---|
+| run 140's case re-run: 1,500 kg, track 1.10, tyre 100 kN/m | 1.62 (run 140 printed 1.62) |
+| today: 2,445.1 kg, track 1.10, locked corner 210 kN/m | 2.40 (criterion 1.33) |
+| today's mass at track 0.90 | 1.79 |
+| narrowest track passing 1.33 at 210 kN/m (100 kN/m) | 0.765 m (0.930 m) |
+| its width over the tyres | 0.957 m |
+| two abreast on 102 in at that track, 150 mm to each deck side: left between | 377 mm |
+| widest track with only C16 (50 mm) between two abreast | 0.928 m |
+| widest track with a person (0.60 m) between two abreast | 0.653 m: tip 0.93, fails |
+| longest over-wheels for 3 in file: 53 ft / 40 ft gooseneck / 13.16 m Landoll | 5.185 / 3.864 / 4.186 m (today 5.328) |
+| longest over-wheels for 2 on a 30 ft rollback | 4.347 m |
+| wheelbase for 3 on a 53 ft flatbed (728 mm wheel) | 4.457 m (today 4.60) |
+| shortest body that keeps the grips at hold_3/hold_7 | 4.876 m (today 5.20) |
+<!-- /table:tip -->
+
+<!-- table:rec -->
+| margin | value |
+|---|---|
+| 1. tie-down reach in from the deck side, 0.649 m of 0.70 (ours) | 0.051 m |
+| 2. F-450 payload (4,473 lb) against the 15 % pin and the crew | 1138 lb |
+| 3. climb: 18.0 deg the rover climbs against a 15 deg tilt (ours; angle unpublished) | 2.970 deg |
+| next: trailer GVWR 25,900 lb | 5669 lb |
+| next: least gap along after the worst stop, above C16 | 0.362 m |
+| next: tyre to deck side above the 150 mm planned | 0.499 m |
+<!-- /table:rec -->
+
+<!-- table:wide -->
+| way | to deck side mm at 1.29 / 1.40 | reach or strip at 1.40 |
+|---|---|---|
+| W1-2 | 649 / 595 | deck strip 0.595 m of 0.60: short by 5 mm |
+| W2 | 649 / 595 | from the ground, 0.595 m in of 0.70: ok |
+| W3 | 649 / 595 | from the ground, 0.595 m in of 0.70: ok |
+| W4 | 649 / 595 | from the ground, 0.595 m in of 0.70: ok |
+<!-- /table:wide -->
+
+ramp incline 10.29 deg; flatbed tare (der) 16363 lb; rollback tandem tare (der) 14686 lb; climb limit 18.0 deg
+trucks for 10: W1-2 5, W2 5, W3 10, W4 5
+load the fleet on the recommended way: 5 rigs x 33 min x 2 people = 5.5 person-hours; 2.75 h elapsed with one rover operator loading rig after rig; the same again to unload
+working system on the recommended way (W2 + 2 platform rollbacks): 7 vehicles
+check: OK
