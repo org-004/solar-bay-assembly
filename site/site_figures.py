@@ -329,8 +329,11 @@ def block_start(got):
 
 
 RESETS = {1.0: "An attendant at the cell, few escalations", 2.0: "An attendant at the cell, 2 min",
+          3.46: "Study 395's low: the technician at the cell, response and time away at their low",
           3.6: "Before task 375: an attendant, 20 % escalated, no try billed",
-          4.6: "Reference: an attendant tries first, 26 % escalated to a technician (2 + 10 min)",
+          4.08: "Reference: an attendant tries first, 26 % escalated to the technician based at the cell (2 + 0.26 x 8.0 min)",
+          4.5: "Study 395's high: the technician at the cell, response and time away at their high",
+          4.6: "Before task 400 (the former reference): the technician roaming the site (2 + 0.26 x 10 min)",
           5.0: "A person resets it (357's middle case, ours)", 10.0: "No attendant: a roaming technician"}
 
 
@@ -339,25 +342,26 @@ def block_reset(got):
     for m in re.finditer(r"^reset +([\d.]+) min \((.*?)\): the cell's uptime ([\d.]+), +(\d+) modules a day "
                          r"\(([+-][\d.]+) %\), site ([\d.]+) days", got["reset"], re.M):
         rows.append((float(m.group(1)), m.group(2), m.group(3), int(m.group(4)), m.group(6), m.group(5)))
-    ref = rows[0]
+    ref, nsens = rows[0], len(rows)
     for name in ("reset_2.0", "reset_5.0"):
         r = run_figures(got[name])
         rows.append((r["reset"], "", r["uptime"], r["modules"], r["days"], "%+.1f" % (100.0 * (r["modules"] - ref[3]) / ref[3])))
     out = ["`%s` (%s) and `%s` / `%s` at `%s`, the reference case otherwise (cell %s, fleet %d at %s m/s, %s h), "
            "the best move rule chosen again:" % (
-               CMD["reset"], ", ".join("%g" % r[0] for r in rows[:4]), CMD["reset_2.0"], CMD["reset_5.0"].split()[-1],
+               CMD["reset"], ", ".join("%g" % r[0] for r in rows[:nsens]), CMD["reset_2.0"], CMD["reset_5.0"].split()[-1],
                got["manifest"]["outputs"]["reset"]["commit"], run_figures(got["run"])["version"],
                run_figures(got["run"])["fleet"], run_figures(got["run"])["speed"], run_figures(got["run"])["hours"]), "",
            "| Who clears a stop | Reset | The cell's uptime | Modules the rovers set a day | Days for the site |",
            "|---|---|---|---|---|"]
     for mins, name, up, mod, days, pct in sorted(rows):
-        cells = [RESETS.get(mins, name), "%.1f min" % mins, up, th(mod) + ("" if mins == ref[0] else " (%s %%)" % pct), days]
+        cells = [RESETS.get(mins, name), ("%.1f min" if round(mins, 1) == mins else "%.2f min") % mins, up, th(mod) + ("" if mins == ref[0] else " (%s %%)" % pct), days]
         if mins == ref[0]:
             cells = ["**%s**" % c for c in cells]
         out.append("| " + " | ".join(cells) + " |")
-    per = [r for r in rows if abs(r[0] - ref[0] - 1.0) < 1e-9 or abs(r[0] - ref[0] + 1.0) < 1e-9]
-    if len(per) == 2:
-        lo, hi = sorted(per)
+    below = [r for r in rows if r[0] < ref[0]]
+    above = [r for r in rows if r[0] > ref[0]]
+    if below and above:
+        lo, hi = max(below), min(above)
         out += ["", "Each minute a stop takes costs about %s modules a day (%.0f %%) near the reference (%g to %g min)." % (
             th((lo[3] - hi[3]) / (hi[0] - lo[0])), 100.0 * (lo[3] - hi[3]) / (hi[0] - lo[0]) / ref[3], lo[0], hi[0])]
     return out

@@ -40,7 +40,7 @@ from site_geometry import Site  # noqa: E402
 
 UNLIMITED = 100000          # stands: the stock is not limited, to find what it needs
 AFTER_CREW = (("cell attendant", 1, "clears the cell's stops first (cell_reset_min's 2 min try): the reset rule needs one at the cell"),
-              ("technician", 1, "the 26 % of stops escalated (cell_reset_min's 10 min); and nobody works alone at night"),
+              ("technician", 1, "based at the cell: the 26 % of stops escalated (about 8 min each, cell_reset_min); and nobody works alone at night"),
               ("yard hand", 1, "a quarter pallet change, a tube and the rails a bay at the cell (yard_s_a_bay 45 s), from the kits staged by day"))
 STAND_M = (1.0, 1.0, 6.0)   # clear length beyond the bay, clear width beside it, a lane at the stands' ends (m, ours)
 

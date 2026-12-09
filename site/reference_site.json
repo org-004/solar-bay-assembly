@@ -370,10 +370,10 @@
       "how": "the clock hour a working day starts: 07:00, the reference window's start (hours_a_day windows reference); the site stands still from the window's end, 18:00, to 07:00, and the weather's averaged stop is shown at the end of each day's window; sets only the clock the recordings show"
     },
     "cell_reset_min": {
-      "value": 4.6,
+      "value": 4.08,
       "basis": "ours",
       "source": "S14, S16, S17, S22",
-      "how": "minutes the cell stands after a bay that fails (the chosen version's failures_per_bay, each a stop that needs a person: rover_cell/scores/rates.json): an attendant within ~30 m of the cell tries first and clears a stop in 2 min (S16 Vorne: minor stops 'a minute or two'; S17 Chalmers 2025: micro-stops up to 2 min); 26 % of stops are escalated to a site technician (task 372's share by failure mode, S22: 12.9-38.7 % across the modes' weights), who takes 10 min (S17 Chalmers 2025 7-12 min, Alaka et al. 2025 8-10 min a fault); an escalated stop is billed the attendant's 2 min try plus the technician's 10 (the manager's decision, C15, 2026-12-09): 2 + 0.26 x 10 = 4.6 min (before task 375: 0.8 x 2 + 0.2 x 10 = 3.6, run 364). Staffed by one attendant at the cell every shift (crew 'cell attendant'). 1.0 min (attendant, few escalations) and 10 min (no attendant, a roaming technician) are the README's cases. The cell's uptime is derived from it, the failures a bay, the cycle and the hardware (site/cell_parts.csv), not an input"
+      "how": "minutes the cell stands after a bay that fails (the chosen version's failures_per_bay, each a stop that needs a person: rover_cell/scores/rates.json): an attendant within ~30 m of the cell tries first and clears a stop in 2 min (S16 Vorne: minor stops 'a minute or two'; S17 Chalmers 2025: micro-stops up to 2 min); 26 % of stops are escalated to the site's technician (task 372's share by failure mode, S22: 12.9-38.7 % across the modes' weights). Since task 400 the technician is based at the cell (study 395, the manager's decision C15, 2026-12-09; no added person: the crew's technician, whose daily checks, spares and rover repairs are already at the cell, where the rovers return every trip). A roaming technician's 10 min (7-12; S17 Chalmers 2025, Nyholm & Persson, 7-12 min; Alaka et al. 2025 7.9 min, both published stop times that include the response) splits as call and response 3.0 min (1.5-5.0, ours: a walk across the site at 1.27-1.46 m/s, Bohannon 1997), diagnosis 1.5, repair 4.0 and restart 1.5 (GAV 8000 manual pp. 54, 86-87). Based at the cell the response is 0.75 min (a 30 m walk and making the current job safe), so an escalation takes 7.75 min; the technician is away repairing a rover in the field 3.5 % of the working time (1.8-19.1 %, ours), and an escalation that finds them away waits 3.2 min more: 7.75 + 0.035 x 3.2 = 7.86, and the stop is billed the attendant's 2 min try plus that: 2 + 0.26 x 7.86 = 4.04 min (mid), landed 4.08 = 2 + 0.26 x 8.0, rounded to the conservative side because the response and the away share are ours (395's low / high 3.46 / 4.50). One operating rule: the cell's escalations come before a rover repair. Before task 400: a roaming technician, 2 + 0.26 x 10 = 4.6 min (task 375); before task 375: 0.8 x 2 + 0.2 x 10 = 3.6 (run 364). Staffed by one attendant and the technician at the cell every shift (crew 'cell attendant', 'technician'). 1.0 min (attendant, few escalations) and 10 min (no attendant, a roaming technician) are the README's cases. The cell's uptime is derived from it, the failures a bay, the cycle and the hardware (site/cell_parts.csv), not an input"
     },
     "rover_uptime": {
       "value": 0.9,
@@ -688,8 +688,8 @@
         "low": 0,
         "high": 1,
         "basis": "ours",
-        "what": "a maintenance technician for the stops the attendant cannot clear (a tool, a gripper, a rover's drive or battery), the daily checks and the spares",
-        "how": "published resets escalate to a roaming technician at 7-12 min (S14). Low: none on the system, one shared with other systems or on call"
+        "what": "a maintenance technician based at the cell (task 400): the stops the attendant cannot clear (a tool, a gripper), the daily checks, the spares and the rovers' drives and batteries when they return to the cell; walks out to a rover stranded in the field, the cell's escalations first",
+        "how": "published resets escalate to a roaming technician at 7-12 min (S14); based at the cell the response falls from 3.0 to 0.75 min and the escalated stop from 10 to about 8 min (study 395; operations cell_reset_min). Low: none on the system, one shared with other systems or on call"
       },
       {
         "id": "shift_lead",
@@ -714,7 +714,7 @@
         "rovers_each": 10,
         "basis": "ours",
         "what": "watches the rovers from the fleet's screen, walks or drives to a rover that has stopped in the field (0.10 a trip, operations rover_stops_a_trip) and keeps people out of the aisles in use",
-        "how": "about 2.3 rover stops an hour at the reference case (0.10 a trip at the fleet's trip rate), anywhere on a field 1.3 km across: one person a shift for each 10 rovers (rounded up). High: two, one at the screen, one in the field"
+        "how": "about 1.7 rover stops an hour at the reference case (0.10 a trip at the model's 157 trips a day over 9.11 h: about 16 a day; task 400, was written 2.3), anywhere on a field 1.3 km across: one person a shift for each 10 rovers (rounded up). High: two, one at the screen, one in the field"
       },
       {
         "id": "row_end_crew",

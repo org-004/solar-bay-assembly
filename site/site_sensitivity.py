@@ -8,8 +8,9 @@ Every case is the reference (fleet, field speed, the cell's reset time and the r
 and the envelope) with the best move rule chosen again for it. A halved or doubled value that
 cannot be (an uptime over 1, more than 24 hours a day) is held at its bound, and the line says so.
 The cell's hardware (cell_hardware_q, site/cell_parts.csv) is halved and doubled as a whole.
---reset: the figure at the cell's reset cases (task 361): the reference 4.6 min (task 375), the 3.6 min
-before it, an attendant with few escalations 1.0 min, no attendant (a roaming technician) 10 min, with
+--reset: the figure at the cell's reset cases (task 361): the reference 4.08 min (task 400: the technician based
+at the cell), the 4.6 min before it (a roaming technician, task 375), study 395's low and high 3.46 and 4.50, the 3.6 min
+before task 375, an attendant with few escalations 1.0 min, no attendant (a roaming technician) 10 min, with
 the cell's derived uptime.
 --levers: the inputs of the other programs instead (the cell's cycle, the placing, the rover).
 --move: the figure at the derived move's low and high cases (reference_site.json move_steps), each
@@ -174,7 +175,9 @@ def windows(inp, tree, out=sys.stdout):
         out.flush()
 
 
-RESETS = (("reference: an attendant tries first, 26 % escalated to a technician", None),
+RESETS = (("reference: an attendant tries first, 26 % escalated to the technician based at the cell", None),
+          ("before task 400: the technician roaming the site, 2 + 0.26 x 10", 4.6),
+          ("study 395's low, the technician at the cell", 3.46), ("study 395's high, the technician at the cell", 4.5),
           ("before task 375: an attendant, 20 % escalated, no try billed", 3.6), ("an attendant, few escalations", 1.0),
           ("no attendant, a roaming technician", 10.0))
 
@@ -185,8 +188,8 @@ def resets(inp, out=sys.stdout):
     for name, m in RESETS:
         r = site_run.run_case(inp, reset=m)
         ref = ref or r["modules_per_day"]
-        print("reset %4.1f min (%s): the cell's uptime %.3f, %4.0f modules a day (%+.1f %%), site %.1f days" % (
-            r["cell_reset_min"], name, r["uptime"], r["modules_per_day"], 100 * (r["modules_per_day"] - ref) / ref,
+        print("reset %5s min (%s): the cell's uptime %.3f, %4.0f modules a day (%+.1f %%), site %.1f days" % (
+            "%g" % r["cell_reset_min"], name, r["uptime"], r["modules_per_day"], 100 * (r["modules_per_day"] - ref) / ref,
             r["days"]), file=out)
         out.flush()
 
