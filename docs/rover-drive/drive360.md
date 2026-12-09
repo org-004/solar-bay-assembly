@@ -171,6 +171,18 @@ charges at up to ~67 V; the contact count and voltage want a maker's check. C's 
 | mass at which 10 no longer fit 2 trucks | 4,173 |  | 5 a truck at 20,865 kg payload |
 <!-- /table:r4 -->
 
+## Margins closest to their limits
+
+<!-- table:margins -->
+| margin | value | limit | basis |
+|---|---|---|---|
+| B: LTO string's charge voltage (24 cells x 2.8 V) | 67.2 V | 60 V DC UL listing (designed to 150) | ours / pub ENDURO |
+| B: shortfall over a shift + a cycle's reserve | 12.2 kWh | 13.1 kWh usable (14 modules at 85 %) | der |
+| B: charge current | 805 A | 1,200 A (contact sets x 600) | der / pub ENDURO |
+| C: LFP packs' continuous discharge at 1 C | 15.4 kW | R1's peak 21.5 kW, climb 14.9 kW | pub W48 / der |
+| trucks: rover mass | 2,418.3 kg | 4,173 kg (5 a truck) | der (328) |
+<!-- /table:margins -->
+
 ## R5: the same at 1.5 m/s (10 rovers at their reach)
 
 <!-- table:r5 -->

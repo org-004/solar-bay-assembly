@@ -414,6 +414,16 @@ def main():
          "%d a load, %d trucks" % trucks(M_CORE + bill2['mass'] + opts2[0][1])[:2]),
         ("mass at which 10 no longer fit 2 trucks", f"{PAY_53 / 5:,.0f}", "", "5 a truck at 20,865 kg payload"),
     ])))
+    k, kwh, p_in = lto_for(en2["cycle"], en2["n"], LTO_C)
+    short = math.ceil(en2["n"]) * max(0.0, en2["cycle"] - p_in * (IN_CELL_J - T_DOCK) / 3600) + en2["cycle"]
+    k_c = math.ceil(SWAP_EVERY * en2["cycle"] / LFP_USE / LFP_KWH)
+    out.append(("margins", md(("margin", "value", "limit", "basis"), [
+        ("B: LTO string's charge voltage (24 cells x 2.8 V)", f"{24 * 2.8:.1f} V", f"{60:.0f} V DC UL listing (designed to 150)", "ours / pub ENDURO"),
+        ("B: shortfall over a shift + a cycle's reserve", f"{short:.1f} kWh", f"{LTO_USE * kwh:.1f} kWh usable ({k} modules at 85 %)", "der"),
+        ("B: charge current", f"{p_in * 1000 / CONTACT_V:,.0f} A", f"{math.ceil(p_in * 1000 / CONTACT_V / CONTACT_A) * CONTACT_A:,.0f} A (contact sets x 600)", "der / pub ENDURO"),
+        ("C: LFP packs' continuous discharge at 1 C", f"{k_c * LFP_KWH:.1f} kW", f"R1's peak {bill2['p_peak'] / 1000:.1f} kW, climb {bill2['p_cont'] / 1000:.1f} kW", "pub W48 / der"),
+        ("trucks: rover mass", f"{m2:,.1f} kg", f"{PAY_53 / 5:,.0f} kg (5 a truck)", "der (328)"),
+    ])))
     # R5: 1.5 m/s
     v5 = 1.5
     m5, bill5, en5, opts5, best5 = converge(v5)
