@@ -3,6 +3,7 @@
 
     python3 site/site_run.py [--tree TREE] [--record PATH] [--picture PATH]
                              [--fleet N] [--speed V] [--uptime U] [--reset MIN] [--rule best|never|max200|ROWS]
+                             [--hours H] [--breaks covered|uncovered]
     python3 site/site_run.py --sweep [--tree TREE]
     python3 site/site_run.py --figure [--tree TREE]
     ... [--site FILE [--window NAME]]   (task 380: another site, e.g. site/sites/benban_16_2.json)
@@ -16,6 +17,10 @@ The cell's uptime is derived (task 361): its stops (the scorecard's failures a b
 cell_reset_min, and its hardware's downtime comes from site/cell_parts.csv; the rovers have their own
 rover_uptime. --reset MIN sets the cell's reset time; --uptime U sets one uptime for the cell and
 each rover instead (the rule before 361, so that past commands still run).
+Task 408: the model counts post-rain mud days (operations mud_days), the award's breaks (staggered and covered at the
+reference; --breaks uncovered for the case without cover) and the first weeks' slower start (ramp_start_rate,
+ramp_days). --hours H runs a case with H hours worked a day after the weather (the site file's hours_a_day),
+without copying the site file.
 --figure prints the reference case's modules a day and its case as one JSON line (the KPI).
 --site FILE (task 380) builds another site from its own site file instead of the reference (the default,
 site/reference_site.json); --window NAME works it in one of the file's working windows (hours_a_day windows,
@@ -150,6 +155,7 @@ def figures(inp, r):
         r["fleet"], r["speed"], r["uptime"], r["hours_a_day"], zone_name(r["rows_per_zone"], r["in_stop"]), r["rule"],
         r["moves"], r["move_h"]))
     w(uptime_line(inp, r))
+    w(losses_line(r))
     w("")
     w("modules placed a day by the working system's rovers (over the whole build): %.0f" % r["modules_per_day"])
     w("beside it, set by others: %.0f modules a day, each row's first bay (%d bays, %.1f %% of the modules), set by "
@@ -186,6 +192,20 @@ def figures(inp, r):
         w("move rules tried (working days): " + ", ".join(
             "%s %.1f" % (zone_name(n, st), s / (r["hours_a_day"] * 3600)) for n, st, s in r["tried"]))
     return "\n".join(out)
+
+
+def losses_line(r):
+    """Task 408: what the site loses that the cell and the weather do not: post-rain mud days, the award's breaks
+    and the first weeks' slower start."""
+    if r["break_cover"]:
+        brk = "staggered, the attendant and the technician covering each other: each stop %.2f min longer" % (
+            r["break_reset_extra_min"])
+    else:
+        brk = "uncovered (a case): the cell stands through them after its first stop, %.2f %% of the hours" % (
+            100 * r["break_lost_share"])
+    return ("losses (task 408): mud days after heavy rain %.2f %% of the hours worked (%.2f -> %g h a day with the "
+            "breaks); the award's breaks %s; the first weeks' slower start %.1f days of the build's %.1f" % (
+                100 * r["mud_days"], r["hours_weather"], r["hours_a_day"], brk, r["ramp_days_lost"], r["days"]))
 
 
 def uptime_line(inp, r):
@@ -240,6 +260,10 @@ def main(argv):
     ap.add_argument("--speed", type=float)
     ap.add_argument("--uptime", type=float, help="one uptime for the cell and each rover (overrides the derived)")
     ap.add_argument("--reset", type=float, help="minutes to clear a stop of the cell (default cell_reset_min)")
+    ap.add_argument("--hours", type=float, help="hours worked a day after the weather (task 408; default hours_a_day); "
+                    "the mud days and the breaks are still taken from them")
+    ap.add_argument("--breaks", choices=("covered", "uncovered"),
+                    help="the award's breaks staggered and covered (the reference) or uncovered (a case; task 408)")
     ap.add_argument("--rule", default="best")
     ap.add_argument("--in-stop", choices=("best", "yes", "no"), default="best",
                     help="moves' unpowered steps through the daily stop (best: tried both, with --rule best, where the "
@@ -258,7 +282,12 @@ def main(argv):
         sweep(inp)
         return 0
     st = {"best": None, "yes": True, "no": False}[a.in_stop]
-    r = run_case(inp, a.fleet, a.speed, a.uptime, a.rule, a.record, in_stop=st, reset=a.reset)
+    over = {}
+    if a.hours is not None:
+        over["hours_a_day"] = a.hours
+    if a.breaks:
+        over["break_cover"] = 1 if a.breaks == "covered" else 0
+    r = run_case(inp, a.fleet, a.speed, a.uptime, a.rule, a.record, in_stop=st, reset=a.reset, overrides=over or None)
     if r["modules"] != r["site_modules"]:
         print("site_run.py: placed %d modules of the site's %d" % (r["modules"], r["site_modules"]), file=sys.stderr)
         return 1

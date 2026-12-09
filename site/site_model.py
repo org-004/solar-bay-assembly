@@ -109,7 +109,52 @@ def params(inp, fleet=None, speed=None, uptime=None, overrides=None):
     p["window_h"] = ops["hours_a_day"]["window_h"]   # the clock's window (task 375): the site stands still after it
     p.update(overrides or {})
     p["fleet"] = int(p["fleet"])
+    # Task 408: the hours a day the model works are the weather's (hours_a_day, the input) less the post-rain mud
+    # days and, uncovered (break_cover 0), the cell standing through its people's breaks; covered (1, the
+    # reference) the breaks lengthen each stop instead (cell_down_s). A site file without them loses nothing.
+    p["hours_weather"] = p["hours_a_day"]
+    if "break_reset_extra_min" not in (overrides or {}):      # an override of it: a case without the breaks
+        p["break_reset_extra_min"] = break_reset_extra_min(ops, p) if p.get("break_cover", 1) else 0.0
+    p["break_lost_share"] = 0.0 if p.get("break_cover", 1) else break_lost_share(ops, p, inp["cell"])
+    p["hours_a_day"] = round(p["hours_weather"] * (1.0 - p.get("mud_days", 0.0)) * (1.0 - p["break_lost_share"]), 2)
     return p
+
+
+def break_reset_extra_min(ops, p):
+    """Task 408: minutes a stop of the cell lasts longer on average with the award's breaks staggered (operations
+    breaks): for each break one of the attendant and the technician is away. The attendant away: the technician
+    reaches the stop and makes the try (+ response, and an escalation is then the technician's work less the
+    response). The technician away: an escalation waits for the break's end, sum(b^2) / (2 sum(b)) on average."""
+    b = ops.get("breaks")
+    if not b:
+        return 0.0
+    r = b["reset_parts"]
+    mins = b["minutes"]
+    away = sum(mins) / (p["window_h"] * 60.0)
+    attendant_away = r["technician_response_min"] - r["escalated_share"] * r["technician_response_min"]
+    technician_away = r["escalated_share"] * sum(x * x for x in mins) / (2.0 * sum(mins))
+    return away * (attendant_away + technician_away)
+
+
+def break_lost_share(ops, p, cell):
+    """Task 408, the uncovered case: nobody at the cell through each break; it builds until its first stop
+    (lambda an hour from the bay of 9's failures a bay and cycle) and stands to the break's end. The share of the
+    window's hours (so of the hours worked) lost: sum(b - (1 - exp(-lambda b)) / lambda) / window."""
+    b = ops.get("breaks")
+    if not b:
+        return 0.0
+    c9 = cell[9]
+    lam = min(1.0, c9["failures_per_bay"]) / c9["cycle_s"] * 60.0      # stops a minute of building
+    if lam <= 0.0:
+        return 0.0
+    lost = sum(x - (1.0 - math.exp(-lam * x)) / lam for x in b["minutes"])
+    return lost / (p["window_h"] * 60.0)
+
+
+def ramp_days_lost(p):
+    """Task 408: working days the build loses to its slower first weeks, the rate rising linearly from
+    ramp_start_rate to 1 over ramp_days: ramp_days x (1 - ramp_start_rate) / 2. 0 without a ramp."""
+    return p.get("ramp_days", 0.0) * (1.0 - p.get("ramp_start_rate", 1.0)) / 2.0
 
 
 def cell_down_s(p, c_m):
@@ -123,7 +168,7 @@ def cell_down_s(p, c_m):
     u = p.get("uptime")
     if u is not None:
         return c_m["cycle_s"] * (1 - u) / (u * pf) if u < 1.0 else 0.0
-    return p["cell_reset_min"] * 60.0 + p["cell_hardware_q"] * c_m["cycle_s"] / pf
+    return (p["cell_reset_min"] + p.get("break_reset_extra_min", 0.0)) * 60.0 + p["cell_hardware_q"] * c_m["cycle_s"] / pf
 
 
 def cell_uptime(p, c_m):
@@ -585,7 +630,8 @@ def run(inp, p, rows_per_zone, write=None, rule="", stop_after_bays=None, in_sto
             break
 
     T = t_end
-    days = T / H
+    ramp = ramp_days_lost(p)                 # task 408: the first weeks' slower start, added to the build's days
+    days = T / H + ramp
     rating = value(inp["site"]["module"], "rating_w")
     site_mw = site.modules() * rating / 1e6
     mpd = rover_modules / days               # the figure: modules the working system's rovers set
@@ -595,7 +641,7 @@ def run(inp, p, rows_per_zone, write=None, rule="", stop_after_bays=None, in_sto
     Tc = to_cell(T) if stock_cap > 0 else T  # the cell's own time over the build (T without a stock)
     lost = {}
     for cause, w in waits.items():
-        lost[cause] = rover_modules / ((T - (w if Tc == T else w * T / Tc)) / H) - mpd if w > 0 else 0.0
+        lost[cause] = rover_modules / ((T - (w if Tc == T else w * T / Tc)) / H + ramp) - mpd if w > 0 else 0.0
     per_pallet = value(inp["site"]["module"], "per_pallet")
     yard = (p["yard_s_a_bay"] * n_bays + p["shuttle_unload_s"] * kits) / T
     res = {
@@ -603,7 +649,9 @@ def run(inp, p, rows_per_zone, write=None, rule="", stop_after_bays=None, in_sto
         "uptime": cyc_sum / (cyc_sum + down_sum) if cyc_sum else 1.0, "rover_uptime": ur,
         "uptime_given": p["uptime"] is not None, "cell_reset_min": p["cell_reset_min"],
         "cell_hardware_q": p["cell_hardware_q"],
-        "hours_a_day": p["hours_a_day"], "modules": n_modules, "site_modules": site.modules(), "bays": n_bays,
+        "hours_a_day": p["hours_a_day"], "hours_weather": p["hours_weather"], "mud_days": p.get("mud_days", 0.0),
+        "break_cover": p.get("break_cover", 1), "break_reset_extra_min": p["break_reset_extra_min"],
+        "break_lost_share": p["break_lost_share"], "ramp_days_lost": ramp, "modules": n_modules, "site_modules": site.modules(), "bays": n_bays,
         "rover_modules": rover_modules, "others_modules": n_modules - rover_modules, "crew_bays": crew_bays,
         "working_s": T, "days": days, "modules_per_day": mpd, "mw_per_day": mpd * rating / 1e6,
         "others_per_day": others_pd, "site_modules_per_day": n_modules / days,

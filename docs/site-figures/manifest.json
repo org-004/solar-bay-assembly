@@ -21,6 +21,13 @@
    "fingerprint": "42a48346dc57e57e",
    "seconds": 87
   },
+  "losses": {
+   "command": "python3 site/site_sensitivity.py --losses",
+   "commit": "324373f+changes",
+   "file": "losses.txt",
+   "fingerprint": "18b0021ffe12f940",
+   "seconds": 158
+  },
   "move": {
    "command": "python3 site/site_sensitivity.py --move",
    "commit": "6d14e23",

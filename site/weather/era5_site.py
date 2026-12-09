@@ -141,6 +141,28 @@ def main(argv):
         P('| %s | %s | %g | %.3f | %s | %.2f %% | **%.2f** |' % (
             name, win['label'], week, open_h, ' / '.join('%.2f' % by[c] for c in CAUSES), 100 * lost / open_h,
             open_h - lost))
+    # B4 (task 408): post-rain days too wet to drive, as the reference's table A5 (site/weather/weather.py): the
+    # day's rain the sum of the ERA5 hours over the local calendar day; a rule (mm, n) loses the window's hours of
+    # the n days after a day of at least mm that the weather has not already stopped.
+    day_rain = {}
+    for r in rows:
+        day_rain[r['lt'].date()] = day_rain.get(r['lt'].date(), 0.0) + (r['rain'] or 0.0)
+    years = y1 - y0 + 1
+    P('\n## B4 post-rain days too wet to drive (task 408; ERA5 daily rain; the reference\'s rules)\n')
+    P('Days a year with at least 10 mm: %.1f; at least 20 mm: %.1f; rain a year %.0f mm.\n' % (
+        sum(v >= 10 for v in day_rain.values()) / years, sum(v >= 20 for v in day_rain.values()) / years,
+        sum(day_rain.values()) / years))
+    P('| Window | rule | lost to mud, share of the hours worked | hours worked a day after mud |')
+    P('|---|---|---|---|')
+    for name, ww in sel.items():
+        start = wins[name]['work_starts_h']
+        worked = sum(1 for r in ww if not r['cause'])
+        for rule, (mm, n) in (('low', (20.0, 1)), ('mid', (10.0, 1)), ('high', (10.0, 2))):
+            lost = sum(1 for r in ww if not r['cause'] and any(day_rain.get(
+                (r['lt'] - timedelta(hours=start)).date() - timedelta(days=k), 0.0) >= mm for k in range(1, n + 1)))
+            sh = round(lost / worked, 4)
+            P('| %s | %s: at least %g mm, the next %d day%s | **%.2f %%** | %.2f |' % (
+                name, rule, mm, n, 's' if n > 1 else '', 100 * sh, (worked / ndays) * (1 - sh)))
     with open(argv[2], 'w', encoding='utf-8', newline='\n') as f:
         f.write('\n'.join(out) + '\n')
     print('\n'.join(out))

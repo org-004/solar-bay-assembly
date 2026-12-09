@@ -6,8 +6,8 @@ outputs in docs/site-figures/ (each the stdout of one command at a named commit)
   python3 site/site_figures.py --write            # rewrite the README's marked blocks from the committed outputs
   python3 site/site_figures.py --check            # exit 1 when a block or an output is stale (tools/check.sh)
 
-The outputs (SOURCES): site_run.py (the reference case), site_sensitivity.py --reset, --move, --weather and
---levers, site_run.py --reset 2.0 and 5.0, site_run.py --sweep and site_sensitivity.py (each assumption of ours halved
+The outputs (SOURCES): site_run.py (the reference case), site_sensitivity.py --reset, --move, --weather,
+--levers and --losses (task 408), site_run.py --reset 2.0 and 5.0, site_run.py --sweep and site_sensitivity.py (each assumption of ours halved
 and doubled, task 403); inputs.json is what the model read (the
 cell, the placing, the rover, table A2's losses). manifest.json records, for each, its command, the commit
 it ran at and a fingerprint of everything the model reads (site_inputs.read at the tree, the model's code,
@@ -53,6 +53,7 @@ SOURCES = (
     ("levers", "levers.txt", ["site/site_sensitivity.py", "--levers"]),
     ("sweep", "sweep.txt", ["site/site_run.py", "--sweep"]),
     ("assumptions", "assumptions.txt", ["site/site_sensitivity.py"]),   # task 403: 25-43 min on 4 cores
+    ("losses", "losses.txt", ["site/site_sensitivity.py", "--losses"]),  # task 408: about 3 min
 )
 FILE = {n: f for n, f, _ in SOURCES}
 CMD = {n: "python3 " + " ".join(c) for n, _, c in SOURCES}
@@ -422,6 +423,41 @@ def block_reset(got):
     return out
 
 
+LOSS_NAMES = {"all three": "**All three (the reference)**", "none": "None of the three", "mud days": "Mud days",
+              "breaks": "The award's breaks", "ramp": "The first weeks"}
+
+
+def block_losses(got):
+    """Task 408: the figure at each loss's low and high, without it, and the uncovered breaks' case."""
+    rows = []
+    for m in re.finditer(r"^loss (.+?) +\| (.*?) \| mud ([\d.]+) %, ([\d.]+) h a day, stop \+([\d.]+) min, breaks ([\d.]+) % "
+                         r"of the hours, ramp ([\d.]+) days: +(\d+) modules a day \(([+-][\d.]+) %\), site ([\d.]+) days",
+                         got["losses"], re.M):
+        rows.append(m.groups())
+    if not rows or rows[0][0] != "all three":
+        raise ValueError("site_figures.py: no losses in the committed output")
+    ref = int(rows[0][7])
+    out = ["`%s` at `%s`, the reference case otherwise (cell %s, fleet %d at %s m/s), the best move rule chosen "
+           "again; each loss moved alone:" % (
+               CMD["losses"], got["manifest"]["outputs"]["losses"]["commit"], run_figures(got["run"])["version"],
+               run_figures(got["run"])["fleet"], run_figures(got["run"])["speed"]), "",
+           "| Loss | Case | Mud days, share of the hours worked | Hours worked a day | A stop's minutes added by the breaks "
+           "| The breaks' share of the hours | Days lost to the first weeks | Modules the rovers set a day | Against the "
+           "reference | Days for the site |",
+           "|---|---|---|---|---|---|---|---|---|---|"]
+    for loss, case, mud, hours, stop, brk, ramp, mod, pct, days in rows:
+        cells = [LOSS_NAMES.get(loss, loss), case, mud + " %", hours, stop, brk + " %", ramp, th(mod),
+                 "" if loss == "all three" else pct + " %", days]
+        if loss == "all three":
+            cells = ["**%s**" % c if not c.startswith("**") and c else c for c in cells]
+        out.append("| " + " | ".join(cells) + " |")
+    none = [r for r in rows if r[0] == "none"]
+    if none:
+        out += ["", "Together the three take %s modules a day (%.1f %%) from the figure without them (%s)." % (
+            th(int(none[0][7]) - ref), 100.0 * (int(none[0][7]) - ref) / int(none[0][7]), th(none[0][7]))]
+    return out
+
+
 BENBAN_NAMES = {"daylight": "Daylight (the reference's hours)", "night": "**Night**", "06-02": "06:00-02:00"}
 
 
@@ -590,7 +626,7 @@ def block_assumptions(got):
 
 
 BLOCKS = (("inputs", block_inputs), ("weather limits", block_limits), ("weather windows", block_windows),
-          ("start month", block_start), ("reset", block_reset), ("run", block_run), ("move", block_move),
+          ("start month", block_start), ("losses", block_losses), ("reset", block_reset), ("run", block_run), ("move", block_move),
           ("sweep", block_sweep), ("levers", block_levers), ("benban", block_benban), ("crew", block_crew),
           ("benban prose", block_benban_prose), ("assumptions", block_assumptions))
 

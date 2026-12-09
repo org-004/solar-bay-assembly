@@ -15,13 +15,14 @@ prints the figures of the reference case (below) and writes the run's record and
 the site half built, drawn from that record. About 60 s on 6 cores (the best move rule tries eleven
 candidates in parallel, five of them three passes each). Options: `--tree TREE` (another checkout's
 inputs), `--fleet N`, `--speed V` (field speed, m/s), `--reset MIN` (minutes to clear a stop of the cell),
-`--uptime U` (one uptime for the cell and each rover in place of the derived, the rule before task 361), `--rule best|never|max200|ROWS`,
+`--uptime U` (one uptime for the cell and each rover in place of the derived, the rule before task 361), `--hours H` (hours
+worked a day after the weather, without copying the site file; task 408), `--breaks covered|uncovered` (task 408), `--rule best|never|max200|ROWS`,
 `--in-stop best|yes|no` (moves timed to the daily stop; `best` tries both where the window allows work outside it, `move_in_stop` 1; at the reference it allows none and `yes` is refused, task 375). `--sweep` prints the same figures over fleets of
 5-20, field speeds 1-3 m/s, the three move rules, the derived uptime and 1.0 (about 15 min);
 `--figure` prints the reference case as one JSON line (`kpi/site.py`, KPI `modules_per_day`).
 `python3 site/site_sensitivity.py` halves and doubles each assumption of ours (about 25 min;
 `--levers`: the other programs' inputs; `--move`: the move's low and high cases; `--reset`: the
-cell's reset cases, "Stops and uptime"; `--weather`: the weather's limit sets, the working windows and the start months, "Working hours and weather"). `python3 site/site_check.py RECORD` checks a record.
+cell's reset cases, "Stops and uptime"; `--losses`: the mud days, the breaks and the first weeks, each at its low and high, "Mud days, the award's breaks and the first weeks"; `--weather`: the weather's limit sets, the working windows and the start months, "Working hours and weather"). `python3 site/site_check.py RECORD` checks a record.
 
 | File | What |
 |---|---|
@@ -304,6 +305,54 @@ A build now spans four to five months, so each start meets more of
 the year's weather than at the 20 h window. The days are interpolated between whole days (the
 study's A3, at 1,090 h, is the mean of each start year's whole days; `//site:weather_test` holds the
 two to within 1.5 days: at 11 h a day the two means part by up to 1.1 days, task 375).
+
+## Mud days, the award's breaks and the first weeks (task 408)
+
+Study 406 (report only) checked the site-level constraints against outside sources and found three that every real
+site loses and the model did not count; the manager decided to count them (C15, 2026-12-09). Each is an input of
+`reference_site.json` (`operations`) with its basis, sources and low and high:
+
+- **Mud days** (`mud_days`, derived): the ground is too wet to drive the day after a day of at least 10 mm of rain
+  (ours, from ARENA's Nyngan report and Teagasc's trafficability guidance, S23, S24). Derived by `weather/weather.sh`
+  from the same Wagga Wagga record the hours use (ERA5's hourly rain summed over each local day; table A5 of
+  `weather/tables.md`), not counting again the hours of those days the weather's limits already stop. Low: at least
+  20 mm, the next day; high: at least 10 mm, the next two days. The model works `hours_a_day x (1 - mud_days)`, and
+  the crew is paid on mud days. Benban's own weather (`sites/benban_16_2.weather.md`, table B4) gives it none.
+- **The award's breaks** (`breaks`, `break_cover`; MA000020 cl. 18.1, 18.3(a), 16.11(b), S25): a 30 min meal break,
+  a 10 min rest break and two 5 min washing times a person a day. At the reference they are staggered: the
+  technician based at the cell covers the attendant's breaks and the attendant the technician's, with no added
+  person (cl. 18.1 allows staggered meal breaks by agreement). The loss is what the model gives with one of them
+  away: each stop of the cell lasts longer on average (with the attendant away the technician walks to it and makes
+  the try; with the technician away an escalation waits for the break's end). Uncovered (`--breaks uncovered`, a
+  labelled case, never the reference): nobody at the cell, which builds until its first stop and stands to the
+  break's end.
+- **The first weeks** (`ramp_start_rate`, `ramp_days`, ours): the system's rate rises linearly from 0.63 of its full
+  rate to the full rate over 21 working days (Kiewit's piling crews at Yellowbud, 95 to 150 piles a crew-shift;
+  learning curves, Thomas et al. 1986; S26); no robotic installer publishes its ramp. The days lost are added to
+  the build's days, so the figure stays the average over the whole build; the films' clock does not show them.
+- **Piling runs ahead** (`piling_crews`, stated, not modelled): two piling crews drive the piles ahead of the system
+  and it never waits for a pile; with one crew at 150 piles a shift the piles would bind (study 406: about 22 % lower).
+
+<!-- site_figures.py --write: begin losses (from docs/site-figures/; do not edit) -->
+
+`python3 site/site_sensitivity.py --losses` at `324373f+changes`, the reference case otherwise (cell v55, fleet 10 at 2.0 m/s), the best move rule chosen again; each loss moved alone:
+
+| Loss | Case | Mud days, share of the hours worked | Hours worked a day | A stop's minutes added by the breaks | The breaks' share of the hours | Days lost to the first weeks | Modules the rovers set a day | Against the reference | Days for the site |
+|---|---|---|---|---|---|---|---|---|---|
+| **All three (the reference)** | **the reference: mud mid, breaks staggered and covered, ramp mid** | **4.95 %** | **8.66** | **0.25** | **0.00 %** | **3.9** | **1,217** |  | **143.7** |
+| None of the three | none of the three (the figure before task 408) | 0.00 % | 9.11 | 0.00 | 0.00 % | 0.0 | 1,332 | +9.5 % | 131.3 |
+| Mud days | low: at least 20 mm of rain in a calendar day: the next day lost (1.36 %) | 1.36 % | 8.99 | 0.25 | 0.00 % | 3.9 | 1,262 | +3.7 % | 138.6 |
+| Mud days | high: at least 10 mm: the next two days lost (9.46 %) | 9.46 % | 8.25 | 0.25 | 0.00 % | 3.9 | 1,161 | -4.6 % | 150.7 |
+| Mud days | left out | 0.00 % | 9.11 | 0.25 | 0.00 % | 3.9 | 1,278 | +5.0 % | 136.8 |
+| The award's breaks | uncovered: both away together, nobody clears a stop (a case, not the reference) | 4.95 % | 8.38 | 0.00 | 3.21 % | 3.9 | 1,193 | -2.0 % | 146.6 |
+| The award's breaks | left out | 4.95 % | 8.66 | 0.00 | 0.00 % | 3.9 | 1,232 | +1.2 % | 142.0 |
+| The first weeks | low: from 0.8 over 7 days | 4.95 % | 8.66 | 0.25 | 0.00 % | 0.7 | 1,245 | +2.3 % | 140.6 |
+| The first weeks | high: from 0.5 over 42 days | 4.95 % | 8.66 | 0.25 | 0.00 % | 10.5 | 1,163 | -4.4 % | 150.4 |
+| The first weeks | left out | 4.95 % | 8.66 | 0.25 | 0.00 % | 0.0 | 1,251 | +2.8 % | 139.9 |
+
+Together the three take 115 modules a day (8.6 %) from the figure without them (1,332).
+
+<!-- site_figures.py --write: end losses -->
 
 ## Stops and uptime (task 361)
 
@@ -1034,8 +1083,8 @@ worth 9.9 % of the modules (the crew's 357-372 modules a day) if the crew can be
 
 ## Not modelled
 
-Piles, the tubes' joints at a row's end, wiring (left to others); the cell's own pallet changes
+Piles (driven ahead by two crews, `piling_crews`, task 408), the tubes' joints at a row's end, wiring (left to others); the cell's own pallet changes
 (the layout's dock); charging the fleet (outside the window, 13 h a day); a calendar (the public holidays are averaged into the hours, task 375); the weather day by day
 and month by month (since task 358 its year average is counted, as hours not worked: "Working hours and weather"),
-and the wet ground that stops only the rovers (+0.38 h of the 11 h window a day: 1.99 lost against 1.61, the study's sensitivity at the reference window);
+and the ground day by day (since task 408 the post-rain mud days are counted as a share of the hours, `mud_days`; the weather study's older sensitivity, the rovers stopped while 10 mm fell in the past 24 h, is not used);
 slopes (the site is flat); the shuttle's own traffic (on the perimeter track).
