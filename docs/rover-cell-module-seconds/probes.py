@@ -17,7 +17,14 @@ Probes (README.md gives each one's reason and basis):
             instead of four; hole 3 becomes a finish set after the arm lets go
   tack2     lever 3b: each tack's set 2.0 s in place of 3.0 s (finishes stay 3.0 s); what a
             faster tack, or letting go 1.0 s into the tack, is worth
-  light_tack2  levers 1 and 3b together (the best combination, R3)
+  light_tack2  levers 1 and 3b together
+  light87   lever 1 re-timed: the light gripper clips in physics at 0.88 (bay of 8, step 95, the
+            pair's set, j6), so the module arm's closed-pair and empty moves at 0.87 (the
+            off-axis ones stay 0.86)
+  wait      lever 4: the module arm's wait pose lowered 60 % of the way toward pallet 0's take
+            approach (take 14's in N's plan, seed 1: j1 148, j2 -68, j3 130, j4 61; N's wait j1
+            150, j2 -65, j3 155, j4 62): j3 140; the stop's first take starts from it. The whole
+            way (j3 130) fails the checker (the beam 50 mm from pallet 0's module frame).
 """
 import copy
 import json
@@ -78,6 +85,16 @@ def tack2(L):
     L["work"] = out
 
 
+def limit87(L):
+    a = module_arm(L)
+    for k in ("move_torque_limit", "move_time_optimal", "leg_time_optimal"):
+        a[k] = 0.87
+
+
+def wait(L):
+    module_arm(L)["wait_joints_deg"] = [148.8, -66.8, 140, 61.4, -76, 246]
+
+
 PROBES = {
     "n": [],
     "light": [light],
@@ -85,6 +102,10 @@ PROBES = {
     "onetack": [onetack],
     "tack2": [tack2],
     "light_tack2": [light, tack2],
+    "wait": [wait],
+    "light_wait": [light, wait],
+    "light87": [light, limit87],
+    "light87_wait": [light, limit87, wait],
 }
 
 

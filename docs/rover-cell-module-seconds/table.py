@@ -16,7 +16,7 @@ sys.path.insert(0, HERE)
 import plans  # noqa: E402
 import gzip, json  # noqa: E401,E402
 
-SEEDS = (1, 2)
+SEEDS = (1, 2, 3)   # 1 and 2 for every probe; 3 where planned (a lever near the seed noise)
 CLOSED_S = 0.05      # the task: a lever that wins less a module is closed
 GATE_S = 18.0
 PROBES = [  # (probe, label, gate note: None when the torque decides it, else why it cannot be taken as is)
@@ -25,6 +25,8 @@ PROBES = [  # (probe, label, gate note: None when the torque decides it, else wh
     ("onetack", "3a. one tack a module (two a stop)", None),
     ("tack2", "3b. tacks 2.0 s (or let go 1.0 s into the tack)", "the 2.0 s tack is assumed (no maker publishes the tool's cycle, run 350): open only on a measured tack"),
     ("light_tack2", "1 + 3b", "as 3b"),
+    ("wait", "4. module arm's wait pose lowered (j3 155 -> 140 deg)", None),
+    ("light_wait", "1 + 4", None),
 ]
 
 
@@ -36,8 +38,12 @@ def path(probe, m8, seed, kind=""):
     return os.path.join(HERE, "plans", "%s.s%d%s.json.gz" % (name_of(probe, m8), seed, kind))
 
 
+def seeds(probe):
+    return [s for s in SEEDS if all(os.path.exists(path(p, m8, s)) for p in (probe, "n") for m8 in (False, True))]
+
+
 def have(probe):
-    return all(os.path.exists(path(probe, m8, s)) for m8 in (False, True) for s in SEEDS)
+    return len(seeds(probe)) >= 2
 
 
 def mix(probe, seed):
@@ -50,7 +56,7 @@ def torque(probe):
     """Worst module-arm ratio off the axis (limit 0.86) and otherwise (0.88), both types, both seeds."""
     worst = {True: (0.0, ""), False: (0.0, "")}
     for m8 in (False, True):
-        for s in SEEDS:
+        for s in seeds(probe):
             p = path(probe, m8, s, ".torque")
             if not os.path.exists(p):
                 return None
@@ -69,12 +75,51 @@ def fmt_torque(w):
     return "%.4f / 0.86 (%s); %.4f / 0.88 (%s)" % (w[True][0], w[True][1], w[False][0], w[False][1]), ok
 
 
+def record_steps(node):
+    if isinstance(node, dict):
+        if isinstance(node.get("torque_ratio"), list) and "number" in node:
+            yield node
+        for v in node.values():
+            yield from record_steps(v)
+    elif isinstance(node, list):
+        for v in node:
+            yield from record_steps(v)
+
+
+def physics_rows():
+    """R3: the physics records (run_physics --bay 0 --write on the seed-1 plans) in physics/:
+    the module arm's worst ratio and every clip (ratio 1.0, the servo's limit), as
+    docs/rover-cell-line-n/record.py reads them."""
+    d = os.path.join(HERE, "physics")
+    out = ["| physics, bay 0, seed 1 | steps | module arm worst: ratio, joint, step | clips (any arm) |",
+           "|---|---|---|---|"]
+    for f in sorted(os.listdir(d)) if os.path.isdir(d) else []:
+        with open(os.path.join(d, f)) as fh:
+            r = json.load(fh)
+        seen, worst, clips = set(), (0.0, "", 0, ""), []
+        for st in record_steps(r):
+            key = (st.get("arm"), st["number"])
+            if key in seen:
+                continue
+            seen.add(key)
+            tr = st["torque_ratio"][:6]
+            for j, x in enumerate(tr):
+                if x >= 1.0:
+                    clips.append("%s step %d j%d" % (st.get("arm"), st["number"], j + 1))
+            if st.get("arm") == "module_arm" and max(tr) > worst[0]:
+                j = max(range(6), key=lambda i: tr[i])
+                worst = (max(tr), "j%d" % (j + 1), st["number"], st.get("what", ""))
+        out.append("| %s | %d | %.4f %s, step %d (%s) | %s |" % (
+            f[:-5], len(seen), worst[0], worst[1], worst[2], worst[3], "; ".join(clips) or "0"))
+    return out
+
+
 def main(argv):
     out = []
-    base = {s: mix("n", s) for s in SEEDS}
+    base = {s: mix("n", s) for s in seeds("n")}
     out.append("| probe | seed | cycle 9 / 8, s | s a module (mix) | N same seed | change |")
     out.append("|---|---|---|---|---|---|")
-    for s in SEEDS:
+    for s in seeds("n"):
         c9, c8, m = base[s]
         out.append("| N (v55) | %d | %.2f / %.2f | %.3f | %.3f | +0.000 |" % (s, c9, c8, m, m))
     verdicts = []
@@ -82,19 +127,22 @@ def main(argv):
         if not have(probe):
             continue
         d = []
-        for s in SEEDS:
+        for s in seeds(probe):
             c9, c8, m = mix(probe, s)
             d.append(m - base[s][2])
             out.append("| %s | %d | %.2f / %.2f | %.3f | %.3f | %+.3f |" % (label, s, c9, c8, m, base[s][2], d[-1]))
         verdicts.append((probe, label, note, d))
     out.append("")
-    out.append("| lever | change on seeds 1 / 2, s a module | mean | KR 210 worst ratio: off the axis; otherwise | verdict |")
+    out.append("| lever | change on each seed (1 / 2 / 3), s a module | mean | KR 210 worst ratio: off the axis; otherwise | verdict |")
     out.append("|---|---|---|---|---|")
+    out.append("| N (v55), the base | 0 | 0 | %s | base |" % fmt_torque(torque("n"))[0])
     for probe, label, note, d in verdicts:
         tq, ok = fmt_torque(torque(probe))
         mean = sum(d) / len(d)
         if not ok and note is None:
             v = "closed: fails the torque gate"
+        elif not ok and max(d) > -CLOSED_S:
+            v = "closed: wins under %.2f s on a seed, and as planned it fails the 0.86 gate" % CLOSED_S
         elif max(d) > -CLOSED_S:
             v = "closed: wins under %.2f s on a seed" % CLOSED_S
         elif note is None:
@@ -103,14 +151,16 @@ def main(argv):
             v = "open with %.2f s a module, %s" % (-mean, note)
         out.append("| %s | %s | %+.3f | %s | %s |" % (label, " / ".join("%+.3f" % x for x in d), mean, tq, v))
     out.append("")
-    out.append("| probe (bay of 9, bay 1, stop 4, seed 1 / 2) | stop s | module arm busy / hold / idle, s |")
+    out.append("| probe (bay of 9, bay 1, stop 4, seed 1 / 2 / 3) | stop s | module arm busy / hold / idle, s |")
     out.append("|---|---|---|")
     for probe, label, _ in [("n", "N (v55)", None)] + PROBES:
         if not have(probe):
             continue
-        st = [plans.steady_stop(plans.load(path(probe, False, s))) for s in SEEDS]
+        st = [plans.steady_stop(plans.load(path(probe, False, s))) for s in seeds(probe)]
         out.append("| %s | %s | %s |" % (label, " / ".join("%.2f" % x[0] for x in st),
                                          " ; ".join("%.2f / %.2f / %.2f" % x[1:] for x in st)))
+    out.append("")
+    out += physics_rows()
     text = "\n".join(out)
     print(text)
     if len(argv) == 3 and argv[1] == "--check":
