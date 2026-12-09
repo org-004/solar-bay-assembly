@@ -207,7 +207,8 @@ def sources(got):
     for section in ("operations", "module"):
         for k, it in sitef[section].items():
             if isinstance(it, dict) and "value" in it:
-                want["assumed." + k] = it["value"]
+                # The shares the page shows as percentages are held to their source times a hundred.
+                want["assumed." + k] = (it["value"], 100.0) if k in ("mud_days", "ramp_start_rate") else it["value"]
 
     pts = []
     for x in sorted(reg["versions"], key=lambda x: x["id"]):

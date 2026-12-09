@@ -64,20 +64,20 @@ GATES = (
 EXTRA_ROOTS = ("site", "rover_cell", "field_placement", "docs")
 
 # The assumptions of the reference site shown on the page: (section, key, label, unit, one line of
-# why). A summary: the ones that move the figure most when halved or doubled (site/README.md,
+# why); the unit "%" shows a share as a percentage. A summary: the ones that move the figure most when halved or doubled (site/README.md,
 # "Assumptions of ours"), the mud days and the first weeks' ramp (task 408), then the fleet and
 # the module. The line is written here for a reader in a hurry and holds no digit; the file's
 # full reason is one link away.
 SHOWN = (
-    ("operations", "hours_a_day", "Working hours a day", "h",
+    ("operations", "hours_a_day", "Working hours a day, before mud", "h",
      "Daytime only, every day of the week, less public holidays and ten years of local weather."),
-    ("operations", "mud_days", "Share of those hours lost to mud", "",
+    ("operations", "mud_days", "Share of those hours lost to mud", "%",
      "After a day of heavy rain the unsealed site is too wet to drive on the next day."),
     ("operations", "cell_reset_min", "Minutes to clear a stop of the cell", "min",
      "An attendant at the cell tries first; the harder stops go to a technician based there."),
     ("operations", "yard_kits", "Deliveries of parts the cell's yard holds", "",
      "Room for the next load while one is being used."),
-    ("operations", "ramp_start_rate", "Share of the full rate on a site's first day", "",
+    ("operations", "ramp_start_rate", "Share of the full rate on a site's first day", "%",
      "A new site starts slower, as a published piling crew did."),
     ("operations", "ramp_days", "Working days to reach the full rate", "",
      "The rate rises steadily from the first day."),
@@ -210,9 +210,10 @@ def headline(F, r, inp, mix, cm, site_mw):
                "site model: reference case"),
          "modules placed a day",
          "by one reference system (the cell and %s rovers) over the whole build of the reference site, "
-         "%s working hours a day, faults and the cell's moves included" % (
+         "%s working hours a day, faults%s included" % (
              F.put("fleet", r["fleet"], "%d" % r["fleet"], "site model: reference case"),
-             F.put("hours_a_day", r["hours_a_day"], "%g" % r["hours_a_day"], "site model: reference case")))
+             F.put("hours_a_day", r["hours_a_day"], "%g" % r["hours_a_day"], "site model: reference case"),
+             " and the cell's moves" if r["moves"] else ""))
     card(F.put("mw_per_day", round(r["mw_per_day"], 3), grouped(r["mw_per_day"], 2), "site model"),
          "MWdc a day", "the same days, in the modules' rated power")
     card(F.put("days_site", round(r["days"], 1), grouped(r["days"], 1), "site model"),
@@ -314,7 +315,10 @@ def assumptions(F, inp):
     for section, key, label, unit, why in SHOWN:
         it = inp["site"][section][key]
         val = it["value"]
-        text = ("%g" % val if isinstance(val, (int, float)) else str(val)) + (" " + unit if unit else "")
+        if unit == "%":
+            text = "%g %%" % round(100 * val, 2)
+        else:
+            text = ("%g" % val if isinstance(val, (int, float)) else str(val)) + (" " + unit if unit else "")
         rows.append('<li><div class="what"><strong>%s</strong><span>%s</span></div>'
                     '<div class="val">%s<span class="basis">%s</span></div></li>' % (
                         esc(label), esc(why),
@@ -550,9 +554,11 @@ def build(tree, out, commit_given=None):
         "The cell moves on",
         "The cell stands on a pad in a corridor of the site and the rovers drive the bays out to their "
         "rows, %s at a time. When the rows near it are built, the cell is stowed and moved to its next "
-        "station: %s moves on the reference site. Parts come to the cell on a shuttle from the laydown. "
+        "station%s. Parts come to the cell on a shuttle from the laydown. "
         "The drawing at the top of this page is this simulation, half way through." % (
             F.put("fleet", r["fleet"], "%d" % r["fleet"], "site model: reference case"),
+            (": %s moves on the reference site" if r["moves"] else
+             "; the reference site is built from a single station, with %s moves") %
             F.put("moves", r["moves"], "%d" % r["moves"], "site model")),
         F.tag(), copy(SITE_FILM),
         "The reference site filling with bays from above, the site model's record played back"))
