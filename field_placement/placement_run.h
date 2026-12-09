@@ -186,13 +186,15 @@ struct RunSettings {
   bool shaped = true;
   bool stabilised = false;  // the inclinometer in every phase (run 108's R5)
   double entry_speed = 0.03, cruise_speed = 0.15, seat_speed = 0.002;  // P6 (ours; task 146: 30, 150, 2 mm/s)
-  // Task 363: the seat zone 0.55 mm (was run 108's 0.7). At 0.7 the command reached seat_speed
-  // with the rim 0.17-0.54 mm short of the shoulder while the end rang about its command (+-0.3
-  // mm, about 2.6 Hz) after the brake; from about 0.25 mm out (8 @ 300) the ring's swing back
-  // held the rim gap over seat_gap + seat_band at 2 mm/s for 0.24-0.33 s more (the creep, P6 >
-  // 1.75 s: 39 / 70 / 51 draws of 100 on the 8 at 300 / 400 / 500). At 0.4 the creep went but the
-  // slide ended at 3-4 mm/s and 8 @ 500's P7.1 took Z6 to 3,043 N in 10 draws. docs/seat-creep/.
-  double seat_zone = 0.00055;                                          // P6 (ours)
+  // Task 363 (docs/seat-creep/): at 0.7 the command reaches seat_speed with the rim 0.17-0.54 mm
+  // short of the shoulder while the end rings about its command (+-0.3 mm, about 2.6 Hz) after
+  // the brake; from about 0.25 mm out (8 @ 300) the ring's swing back holds the rim gap over
+  // seat_gap + seat_band at 2 mm/s for 0.24-0.33 s more: the creep (P6 > 1.75 s in 39 / 70 / 51 /
+  // 48 draws of 100, 8 @ 300 / 400 / 500 / 200). --seat-zone 0.55 or 0.4 removes it (0-4 draws),
+  // but on 500 kN/m with the 500 table the 8's P7 then broke Z6 and axial (93 of 100 within;
+  // the creep's wait let the ring decay), and 0.55 moved the 8's first sensed place on 500 to
+  // 1.945 (robust shapers, EightModuleBay.WithinItsLimitsOnEveryTyre): 0.7 kept.
+  double seat_zone = 0.0007;                                           // P6 (ours, run 108's)
   double pre_seat_zone = 0.003, pre_seat_speed = 0.02;                 // P6 (ours, run 108's 3 mm)
   double junction_speed = 0.03;                                        // P6 (ours, task 146)
   bool pitch_to_y = false;  // P6 (run 117; task 146: off, on the rover it feeds the surge to the drive)

@@ -68,9 +68,8 @@ constexpr double kBaselineBound8[3] = {6.70, 6.25, 6.20};
 // the overshoot) are the default; run 158's masts on 300 kN/m are slower
 // than the default's baselines (s; the 9- and 8-module bays at run 158's
 // masts: 6.967 and 6.146; task 305, the placed bay on the row's support:
-// the 9's 6.565 against the default's 6.343; task 363, P6's seat zone 0.4 mm:
-// 6.497 and 5.908 against the default's 6.026 and 5.559).
-constexpr double kSlowBaselineAbove[2] = {6.30, 5.75};
+// the 9's 6.565 against the default's 6.343).
+constexpr double kSlowBaselineAbove[2] = {6.50, 6.10};
 
 TEST(JointCapture, BareAndLeadInAgreeWithTheGeometry) {
   for (double w : {0.0, 0.003}) {
