@@ -289,6 +289,15 @@ def check_figures(page, want, figures_json, commit):
             if f and os.path.basename(f["video"]) in shown and f["version"] != want["version"] and name not in seen:
                 fail("the page shows %s, a recording of %s, beside version %s without naming it"
                      % (f["video"], f["version"], want["version"]))
+        # The site's film carries the model's figures burned in: shown, they are the page's.
+        f = films.get("site")
+        if f and os.path.basename(f["video"]) in shown:
+            for key, name in (("modules_per_day", "modules_per_day"), ("days", "days_site")):
+                exp = want[name][0] if isinstance(want[name], tuple) else want[name]
+                if abs(f[key] - exp) > 0.05:
+                    fail("the page shows %s, recorded at %s %s, beside the page's %s" % (f["video"], f[key], key, exp))
+            if f["version"] != want["version"]:
+                fail("the page shows %s, recorded of %s, beside version %s" % (f["video"], f["version"], want["version"]))
     fj = {x["key"]: x["text"] for x in figures_json["figures"]}
     if fj != seen:
         fail("figures.json and the page's figures differ")

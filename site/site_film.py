@@ -3,6 +3,7 @@
 
     python3 site/site_film.py RECORD [--gif OUT.gif] [--close OUT.gif] [--mp4 OUT.mp4]
                               [--stills OUT.png] [--json OUT.json] [--raw DIR]
+                              [--palette NAME] [--hold S]
 
 Draws every frame from the record alone (site_model.py's JSON lines): the rows, each bay when
 the record sets it, every rover where the record puts it (orange: carrying a bay), the cell and
@@ -13,13 +14,16 @@ film's. Nothing is typed in: what a frame says comes from the record or the film
 
   --gif    the whole build from above, 720 px wide, for the README
   --mp4    the same at 1920x1080, --seconds long (default 36), H.264; made on request only: the
-           film scripts no longer write it, and the README shows one resolution
+           README's film script no longer writes it, and the README shows one resolution (the
+           landing page's film is drawn with it and kept at 720 lines: landing_films.sh site)
   --close  a closer view of the same record: a few rows next to the cell over --close-hours of
            working time, chosen by the record (the window in which the cell stands still and the
            bays set lie closest to it)
   --stills four frames (start, a quarter, half, the end) drawn at 1920x1080, in one PNG
   --json   what the films show and their last frames' counters (pages.py writes the README's
            section from it)
+  --palette the colours by name (PALETTES): "blueprint" is the landing page's, light
+  --hold   seconds the last frame is held before the film loops (default: the MP4 2, the GIF 2.5)
 
 Python 3 standard library and ffmpeg (fonts: DejaVu Sans Mono). Raw frames go to --raw (default
 $HOME/video), never to a memory-backed /tmp.
@@ -55,6 +59,19 @@ LADEN = (255, 150, 25)
 EMPTY = (250, 250, 250)
 DARK = (10, 10, 10)
 NIGHT = (0.70, 0.62, 0.42)   # how much each of R, G, B falls at full night
+TRACK = (55, 62, 72)         # the bar the share of bays set fills
+# The other palettes, by name (--palette): each replaces colours above. "blueprint" is the
+# landing page's (tools/landing/style.css): its paper and sheet, navy ink, the blue of its bays
+# and the amber of its sun; night is a dusk on paper, not a dark field.
+PALETTES = {
+    "blueprint": {
+        "PANEL": (251, 253, 255), "INK": (12, 42, 77), "DIM": (77, 106, 140), "AMBER": (176, 100, 0),
+        "GROUND": (241, 246, 251), "GRAVEL": (222, 233, 245), "PILES": (168, 194, 226),
+        "MODULE": (29, 95, 174), "FRESH": (86, 160, 240), "CELL": (214, 108, 0), "LADEN": (240, 150, 20),
+        "EMPTY": (255, 255, 255), "DARK": (12, 42, 77), "NIGHT": (0.20, 0.15, 0.07),
+        "TRACK": (216, 229, 242),
+    },
+}
 
 
 def fmt_int(n):
@@ -312,7 +329,8 @@ class Fonts:
 
 
 class Canvas:
-    def __init__(self, W, H, fonts, bg=PANEL):
+    def __init__(self, W, H, fonts, bg=None):
+        bg = PANEL if bg is None else bg   # read when called: --palette sets it after this is defined
         self.W, self.H, self.fonts = W, H, fonts
         self.p = [bytearray(bytes([bg[c]]) * (W * H)) for c in range(3)]
 
@@ -335,8 +353,9 @@ class Canvas:
                 o = y * self.W + x0
                 p[o:o + n] = run
 
-    def text(self, x, y, s, size, fg=INK, bg=PANEL, bold=False):
+    def text(self, x, y, s, size, fg=None, bg=None, bold=False):
         """Draws s with its top at y; returns the x after it."""
+        fg, bg = INK if fg is None else fg, PANEL if bg is None else bg
         x = int(x)
         for ch in s:
             adv, rows = self.fonts.rows(ch, size, bold, fg, bg)
@@ -618,7 +637,7 @@ class Film:
         f.text(x, y, lab["bays"], s2, DIM)
         y += line
         bw, bh = self.W - x - int(28 * u), max(3, int(10 * u))
-        f.rect(x, y, x + bw, y + bh, (55, 62, 72))
+        f.rect(x, y, x + bw, y + bh, TRACK)
         f.rect(x, y, x + int(round(bw * lab["share"])), y + bh, FRESH)
         y += bh + int(14 * u)
         f.text(x, y, lab["cell"], s2)
@@ -637,7 +656,10 @@ class Film:
         sw = int(s2 * 0.8)
         for rgb, what in ((MODULE, "modules set"), (FRESH, "set this frame" if not self.close else "just set"),
                           (CELL, "the cell (its pad)"), (LADEN, "rover with a bay"), (EMPTY, "rover, empty")):
-            f.rect(x, y + int(s2 * 0.15), x + sw, y + int(s2 * 0.15) + sw, rgb)
+            top = y + int(s2 * 0.15)
+            if max(abs(rgb[c] - PANEL[c]) for c in range(3)) < 24:   # a swatch the panel would hide
+                f.rect(x - 1, top - 1, x + sw + 1, top + sw + 1, DARK)
+            f.rect(x, top, x + sw, top + sw, rgb)
             f.text(x + sw + int(10 * u), y, what, s2, DIM)
             y += line
         if not self.close:
@@ -704,16 +726,16 @@ def render(film, cs, hold, video_s_per_clock_s, sink, fresh_s):
     return lab
 
 
-def mp4_timing(rec, seconds, fps):
-    """(clock times, hold frames, film seconds a clock second): the whole build, then 2 s held."""
+def mp4_timing(rec, seconds, fps, hold_s=2.0):
+    """(clock times, hold frames, film seconds a clock second): the whole build, then hold_s held."""
     n = int(round(seconds * fps))
-    hold = int(round(2.0 * fps))
+    hold = int(round(hold_s * fps))
     cs = clocks(0.0, rec.c_last, n - hold)
     return cs, hold, (len(cs) / float(fps)) / rec.c_last
 
 
-def encode_mp4(film, path, seconds, fps, max_bytes):
-    cs, hold, vs = mp4_timing(film.rec, seconds, fps)
+def encode_mp4(film, path, seconds, fps, max_bytes, hold_s=2.0):
+    cs, hold, vs = mp4_timing(film.rec, seconds, fps, hold_s)
     kbps = int(max_bytes * 8 * 0.9 / seconds / 1000)
     p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "gbrp", "-s",
                           "%dx%d" % (film.W, film.H), "-r", str(fps), "-i", "-", "-c:v", "libx264",
@@ -803,7 +825,11 @@ def main(argv):
     ap.add_argument("--close-hours", type=float, default=2.0)
     ap.add_argument("--close-seconds", type=float, default=80.0)
     ap.add_argument("--raw", default=os.path.join(os.path.expanduser("~"), "video"))
+    ap.add_argument("--palette", choices=sorted(PALETTES), help="the colours by name (default: the dark film's)")
+    ap.add_argument("--hold", type=float, help="seconds the last frame is held (default: the MP4 2, the GIF 2.5)")
     a = ap.parse_args(argv)
+    if a.palette:
+        globals().update(PALETTES[a.palette])
     os.makedirs(a.raw, exist_ok=True)
     opener = gzip.open if a.record.endswith(".gz") else open
     with opener(a.record, "rt", encoding="utf-8") as f:
@@ -812,12 +838,12 @@ def main(argv):
     shown = {}
     if a.mp4:
         film = Film(rec, 1920, 1080, fonts, overview_box(rec))
-        lab, vs = encode_mp4(film, a.mp4, a.seconds, 30, 12_000_000)
+        lab, vs = encode_mp4(film, a.mp4, a.seconds, 30, 12_000_000, 2.0 if a.hold is None else a.hold)
         shown["mp4"] = dict(probe(a.mp4), speedup=round(1.0 / vs), path=a.mp4)
         print("site_film: %s %s" % (a.mp4, shown["mp4"]))
     if a.gif:
         film = Film(rec, 720, 432, fonts, overview_box(rec), night_levels=3)
-        hold = int(2.5 * a.gif_fps)
+        hold = int((2.5 if a.hold is None else a.hold) * a.gif_fps)
         n = int(a.gif_seconds * a.gif_fps) - hold
         cs = clocks(0.0, rec.c_last, n)
         vs = (n / float(a.gif_fps)) / rec.c_last

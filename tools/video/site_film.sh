@@ -11,8 +11,10 @@
 #    from above, 720 px, the README's), docs/site/site_close.gif (a few rows over 2 h),
 #    docs/site/site_frames.png (start, a quarter, half, the end) and docs/site/site.json; from the
 #    other, its figure only (no film of it: the owner, 2026-12-09), carried in site.json;
-# 4. the sizes against their limit (GIFs 4,000,000 bytes); 5. tools/evolution/pages.py write
-#    (the README's site section). No 1080p film is made (the owner, 2026-12-09).
+# 4. the sizes against their limit (GIFs 4,000,000 bytes); 5. tools/video/landing_films.sh site:
+#    the landing page's film of the same record in its own palette (docs/landing/site.mp4, 720
+#    lines); 6. tools/evolution/pages.py write (the README's site section). No 1080p film is
+#    kept (the owner, 2026-12-09).
 #
 # About 4 min (the two records 45 s each, the films 1 min). V is the directory for the records
 # and raw frames (default $HOME/video; never a memory-backed /tmp). Needs ffmpeg and DejaVu fonts.
@@ -46,4 +48,5 @@ if bad:
     sys.exit("site_film: over its limits: %s" % ", ".join(bad))
 PY
 stat -c "%n %s" docs/site/*
+SITE_RECORD="$ref" V="$V" tools/video/landing_films.sh site
 python3 -B tools/evolution/pages.py write
