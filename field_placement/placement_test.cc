@@ -233,7 +233,8 @@ TEST(Placement, SensedChoiceBetweenTables) {
                      &ShaperModes::across_lo_hz, &ShaperModes::along_lo_hz, &ShaperModes::bounce_lo_hz,
                      &ShaperModes::yaw_lo_hz, &ShaperModes::overhang_lo_hz, &ShaperModes::lo_zeta})
         EXPECT_EQ(a.*f, c.want.*f) << what;
-      EXPECT_EQ(got.settle_window, 0.5 / c.want.SlowestAcross()) << what;
+      EXPECT_EQ(got.settle_window, rs.settle_share / c.want.SlowestSettle()) << what;  // task 306
+      EXPECT_EQ(got.settle_window_z, got.settle_window) << what;
     }
   }
 }
