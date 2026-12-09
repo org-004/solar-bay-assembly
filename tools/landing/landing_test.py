@@ -55,7 +55,7 @@ class Page(html.parser.HTMLParser):
         cls = a.get("class", "")
         if tag == "script":
             self.scripts += 1
-        for k in ("src", "href"):
+        for k in ("src", "href", "poster"):
             if a.get(k):
                 self.refs.append((tag, a[k]))
         if tag == "data":
