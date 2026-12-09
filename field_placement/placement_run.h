@@ -179,6 +179,9 @@ struct RunSettings {
   // of the 9-module bay at 500 kN/m, and with verify_fine false its P6
   // caught the neck's tip at 6,049 N axial (2 of 100 draws over a limit).
   bool p1_in_settle = false;
+  // Task 388: the same captures, each moved to the hand-over by the bay's turn
+  // the grip's unit sensed since its middle (p1_imu.h). `--no-p1-imu`: off.
+  bool p1_imu = true;
   // Task 236: the entry's lowering ends this long before its drive (s;
   // entry_path.h): the masts' ring has decayed by the hand-over (the bound's
   // vertical part at the end of the motion 4.3 -> 1.7 mm, 9 modules).
@@ -299,6 +302,7 @@ struct Placement {
   double bay_residual_mm = 0;   // the near end's vibration about the bay's span after P2
   double rover_residual_mm = 0;  // the rover's roll at the joint's height after P2
   double pitch_residual_mm = 0;   // the rover's pitch at the joint (5.3 m out) after P2
+  std::array<double, 4> aim{1e9, 1e9, 1e9, 1e9};  // task 388 (R2): P1's error at P4 in truth, p1_imu.h's AimError
   double penetration_mm = 0;      // deepest joint contact
   int penetration_stage = 0;      // 10 * phase + step where it was deepest
   double peak_axial_n = 0;        // net joint contact force along the axis, arrival to release

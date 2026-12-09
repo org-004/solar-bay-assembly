@@ -119,6 +119,9 @@ class SwayDamper {
   double swivel() const { return swivel_; }
   double pitch() const { return pitch_; }  // task 311: the carriage's pitch command (rad)
   double across() const { return across_; }  // task 311: the side-shift's command (m)
+  // Task 388: the last rates and specific forces read, noise and bias in.
+  const std::array<double, 3>& rate_sensed() const { return rate_; }
+  const std::array<double, 3>& force_sensed() const { return force_read_; }
   // The bound's parts (m): across + yaw, vertical + pitch, along; yaw, pitch.
   std::array<double, 5> SwayParts() const;
 
@@ -127,6 +130,7 @@ class SwayDamper {
   double reach_, dt_, alpha_, alpha_pitch_ = 1, alpha_across_ = 1, beta_, filtered_ = 0, swivel_ = 0, pitch_filtered_ = 0, pitch_ = 0, roll_filtered_ = 0, across_ = 0, rate_sigma_ = 0, force_sigma_ = 0;
   std::array<double, 3> bias_{}, slow_{};  // the bound's filters: yaw rate, pitch rate, unused
   std::array<double, 3> force_{};          // the bound's filters: across, along, vertical
+  std::array<double, 3> rate_{}, force_read_{};
   bool started_ = false;
   int window_ = 1;
   std::deque<std::array<double, 5>> history_;  // yaw rate, pitch rate, across, along, vertical

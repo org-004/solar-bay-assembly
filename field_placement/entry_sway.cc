@@ -28,6 +28,8 @@ double SwayDamper::Step(const std::array<double, 3>& rate, const std::array<doub
   std::array<double, 3> w, f;
   for (int i = 0; i < 3; ++i) w[i] = rate[i] + bias_[i] + rate_sigma_ * unit_(rng_);
   for (int i = 0; i < 3; ++i) f[i] = force[i] + force_sigma_ * unit_(rng_);
+  rate_ = w;
+  force_read_ = f;
   if (!started_) {  // the filters start at the first reading
     started_ = true;
     slow_ = {w[2] - planned_rate, w[0], 0};

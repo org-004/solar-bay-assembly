@@ -199,7 +199,8 @@ std::vector<double> SetEntryStart(const mjModel* m, mjData* d, const EntryPlan& 
 }
 
 EntryReport DriveEntry(const mjModel* m, mjData* d, const EntryPlan& plan, const BayFigures& bay, bool settle,
-                       const SwayDamperSettings& damping, std::uint32_t seed, const std::function<void()>& each_step) {
+                       const SwayDamperSettings& damping, std::uint32_t seed, const std::function<void()>& each_step,
+                       ImuTrack* imu) {
   EntryReport r;
   r.driven = true;
   r.planned_s = plan.seconds();
@@ -257,6 +258,7 @@ EntryReport DriveEntry(const mjModel* m, mjData* d, const EntryPlan& plan, const
     {  // The planned heading rate where the drive is (its odometry), then the swivel's command.
       const EntryPose at = plan.PoseAt(plan.PathAtY(d->qpos[q_y]));
       d->ctrl[3] = damper.Step(Rates(d), Forces(d), at.dyaw * d->qvel[v_y] / at.dy);
+      if (imu != nullptr) imu->Step(d->time + kControlStep, damper.rate_sensed(), damper.force_sensed()[1], kControlStep);
     }
     for (int k = 0; k < substeps; ++k) {
       // Every physics step (the drive's and the steering's own loops, ours):
@@ -362,6 +364,7 @@ EntryReport DriveEntry(const mjModel* m, mjData* d, const EntryPlan& plan, const
       break;
     }
     d->ctrl[3] = damper.Step(Rates(d), Forces(d), 0.0);
+    if (imu != nullptr) imu->Step(d->time + kControlStep, damper.rate_sensed(), damper.force_sensed()[1], kControlStep);
     d->ctrl[4] = damper.pitch();
     d->ctrl[1] = damper.across();
     for (int sub = 0; sub < substeps; ++sub) {

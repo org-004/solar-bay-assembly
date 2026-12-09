@@ -121,6 +121,7 @@ cc_library(
         "entry_path.h",
         "entry_sway.h",
         "joint_capture.h",
+        "p1_imu.h",
         "placement_run.h",
     ],
     deps = [
