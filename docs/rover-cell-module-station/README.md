@@ -218,7 +218,7 @@ N (both plans, 3 bays each): 30 stops, 51 modules; module arm busy 22.80 s a sto
 
 - **The BX200L's speed bound is 17.8 % over the KR 210's** (227.0 against 192.7 s).
   - To hold the gate, the BX200L must plan within +6.3 % of today's moves. It would have to be
-    about 11 % less torque-bound than the KR 210, relative to its own speeds.
+    about 10 % less torque-bound than the KR 210, relative to its own speeds.
   - The BX200L has much more wrist headroom: JT6 0.61 of its inertia limit against the KR 210's
     0.91 rated. Its main axes' torques are unknown.
   - Result: **0 to +1.76 s a module, best estimate unknown.**
