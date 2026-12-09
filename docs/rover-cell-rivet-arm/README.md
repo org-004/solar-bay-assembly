@@ -32,8 +32,13 @@ Sources: [1] KUKA, KR 10 R1100-2 data sheet 0000-290-003 V17.1 (2019), page 1, "
 on manual page 98 (PDF page 95): 10 kg flat to 150 mm CoG offset, 8 kg at 350 mm; the 12.5 kg rating
 holds to about 100 mm. [4] Universal Robots, UR10e technical specification (2026): 12.5 kg, 1,300 mm,
 33.3 kg including cable, control box 12 kg, pendant 1.6 kg, joint speeds 120/120/180/180/180/180 °/s.
-Plans: `rover_cell/plans/rover_cell_line_k_{kr10,ur10e}{,_m8}.json`, scored by
-`bazel run //layout:score_layout -- <name>` (every gate passes; no scorecard file written).
+Plans: `docs/rover-cell-rivet-arm/plans/rover_cell_line_k_{kr10,ur10e}{,_m8}.json`, kept out of
+`rover_cell/plans/` (a plan there needs a committed score and adds ~55 s each to
+`//layout:scorecard_test`, which then passed its 900 s timeout). Scored from `score_layout`'s
+runfiles, every gate passing (`bazel run` fixes `PLAN_DIR`):
+
+    cd bazel-bin/layout/score_layout.runfiles/_main && PLAN_DIR=$ROOT/docs/rover-cell-rivet-arm/plans \
+        UR10E_XML=../+menagerie_model+menagerie_ur10e/ur10e.xml ../../score_layout rover_cell_line_k_kr10
 
 ## A: the KR 10 R1100-2 carries the head by KUKA's diagram
 
@@ -127,8 +132,8 @@ catalogue, and check its stiffness at the 25 kN head's reaction.
 
 ## Physics (R6)
 
-`bazel run //physics:run_physics -- rover_cell_line_k_kr10 --bay 0` (the KR 10 line's plan at 9,
-bay 0; not written to `rover_cell/physics/`): **131 steps run, 0 infeasible; the rivet arms' worst
+`bazel run //physics:run_physics -- rover_cell_line_k_kr10 --bay 0` (the KR 10 line's plan at 9 copied into
+`rover_cell/plans/`, bay 0; not committed): **131 steps run, 0 infeasible; the rivet arms' worst
 motor ratio 0.8920 (rivet_arm_0b, A1) against the KR 10's 0.93: a margin of 0.038**; joint tracking
 ≤ 0.15 mrad, tool point ≤ 0.08 mm; least clearance 0.0531 m; physics_share 0.8923 (K: 0.9016).
 The module arms' 0.9689 and nut arms' 0.9042 are K's. The UR10e has no motor model: no torque margin.
