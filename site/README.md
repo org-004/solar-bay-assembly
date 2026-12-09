@@ -159,7 +159,7 @@ total station; lighting towers at night. Both skids move at once.
 | 9 | **jacks then shims**: six jacks a skid raise it to height and level it to +-0.25 deg and +-20 mm (325's window), shims set and the jacks eased onto them, checked by total station: 12 points (six a skid) in three rounds at 28 s a point (17 min) and the jack work between | 0.75 | 0.50 | 1.50 | no | derived: survey time S11 (28 s a point without the AutoPole); rounds and jack work ours |
 | 10 | **reconnect**: site power, the cables between the skids, data and the rivet supply | 0.33 | 0.20 | 0.60 | no | ours: the reverse of 'secure and disconnect' less the emptying |
 | 11 | **power on**: energise, arms homed, controllers' self-tests, tool centre points checked | 0.25 | 0.15 | 0.50 | yes | ours: needs the cell's power |
-| 12 | **test bay**: one bay through the cell (a cycle of 153 s at v53; 136 s at v52 when task 339 timed it) and its check: rivets, module positions | 0.25 | 0.15 | 0.50 | yes | ours: needs the cell's power |
+| 12 | **test bay**: one bay through the cell (a cycle of 153 s at v53) and its check: rivets, module positions | 0.25 | 0.15 | 0.50 | yes | ours: needs the cell's power |
 | | **The move** | **4.17** | 2.61 | 8.12 | | the sum; without cell power 3.42 / 2.16 / 6.62 h |
 
 Published figures used: S8 (a 20,000 lb recovery winch's first-layer line speed, 28 fpm = 8.5 m/min),
@@ -195,40 +195,42 @@ limits are derived (no automated builder publishes one; the study's "Limits"):
 
 | Limit set | Gust at 10 m | Rain | Thunder | Heat | Hours lost a day (worst month / best) | Hours worked | Modules a day | Site, days |
 |---|---|---|---|---|---|---|---|---|
-| none (before task 358) | | | | | 0 | 20 | 3,042 | 57.5 |
-| stricter | 10 m/s | over 0.2 mm/h | the hour and the next | 35 degC | 4.84 (7.27 Jan / 2.96 Jun) | 15.16 | 2,306 (-24.2 %) | 75.9 |
-| **proposed** (the reference) | **12 m/s** | **over 1 mm/h** | **the hour and the next** | **35 degC** | **2.29 (4.12 Jan / 1.05 Jun)** | **17.71** | **2,693 (-11.5 %)** | **64.9** |
-| looser | 15 m/s | none | the hour only | 40 degC | 0.53 (0.94 Jan / 0.13 Jun) | 19.47 | 2,961 (-2.7 %) | 59.1 |
+| stricter | 10 m/s | over 0.2 mm/h | the hour and the next | 35 degC | 4.84 (7.27 Jan / 2.96 Jun) | 15.16 | 2,222 (-14.4 %) | 78.7 |
+| **proposed** (the reference) | **12 m/s** | **over 1 mm/h** | **the hour and the next** | **35 degC** | **2.29 (4.12 Jan / 1.05 Jun)** | **17.71** | **2,595** | **67.4** |
+| looser | 15 m/s | none | the hour only | 40 degC | 0.53 (0.94 Jan / 0.13 Jun) | 19.47 | 2,853 (+9.9 %) | 61.3 |
 
-Modules the rovers set a day at cell v53, the best move rule chosen again for each
-(`site_sensitivity.py --weather`; the change against 20 h). Dust stops every set. Gusts take most of it (1.69 h at 12 m/s), rain over 1 mm/h 0.41,
+Modules the rovers set a day, the best move rule chosen again for each (`site_sensitivity.py
+--weather`, task 371 at 646573c: the reference case, cell v53, the cell's uptime derived (3.6-min
+reset), fleet 10 at 2 m/s; the change against the proposed limits). Without the weather (the whole
+window worked) task 358 had 3,042 at an uptime of 0.85, before the stops were counted. Dust stops every set. Gusts take most of it (1.69 h at 12 m/s), rain over 1 mm/h 0.41,
 heat 0.28, thunder and dust 0.15 (each counted alone); each 1 m/s of gust limit near 12 m/s is
 about 1 h a day. The hours lost are spread evenly over the days of the year: the model has no
 calendar, and its longer daily stop (6.29 h) is where the cell's unpowered move steps may run.
 
 **The start month** (R4; the reference case's year average unchanged). The weather is not even
 over the year: January loses 4.12 h a day, June 1.05. Days to build the site from the 1st of each
-month at the proposed limits, banking the reference case's working hours (1,150 h: 64.9 days at
-17.71 h) as each start's weather allows (`site_sensitivity.py --weather`, from
+month at the proposed limits, banking the reference case's working hours (1,194 h: 67.4 days at
+17.71 h) as each start's weather allows (`site_sensitivity.py --weather`, task 371 at 646573c, the
+reference case; from
 `weather/start_month.csv`, the mean of the 2015-2023 starts):
 
-| Start (1st of) | Days to build the site | Against the year average (64.9) |
+| Start (1st of) | Days to build the site | Against the year average (67.4) |
 |---|---|---|
-| Jan | 69.5 | +4.6 (+7 %) |
-| Feb | 65.6 | +0.7 (+1 %) |
-| Mar | 63.4 | -1.5 (-2 %) |
-| Apr | 61.9 | -3.0 (-5 %) |
-| May | 61.6 | -3.3 (-5 %) |
-| Jun | 61.3 | -3.6 (-6 %) |
-| Jul | 62.4 | -2.5 (-4 %) |
-| Aug | 63.8 | -1.1 (-2 %) |
-| Sep | 65.7 | +0.8 (+1 %) |
-| Oct | 67.9 | +3.0 (+5 %) |
-| Nov | 69.5 | +4.6 (+7 %) |
-| Dec | 71.3 | +6.4 (+10 %) |
+| Jan | 71.9 | +4.5 (+7 %) |
+| Feb | 68.1 | +0.7 (+1 %) |
+| Mar | 65.8 | -1.6 (-2 %) |
+| Apr | 64.1 | -3.3 (-5 %) |
+| May | 63.8 | -3.6 (-5 %) |
+| Jun | 63.7 | -3.7 (-5 %) |
+| Jul | 64.9 | -2.5 (-4 %) |
+| Aug | 66.5 | -0.9 (-1 %) |
+| Sep | 68.4 | +1.0 (+1 %) |
+| Oct | 70.5 | +3.1 (+5 %) |
+| Nov | 72.1 | +4.7 (+7 %) |
+| Dec | 73.9 | +6.5 (+10 %) |
 
-A June start (Bomen's own, 2019) builds it in 61.3 days, a December start in 71.3: the start month
-moves the build by -6 % to +10 % of the year average. The days are interpolated between whole days
+A June start (Bomen's own, 2019) builds it in 63.7 days, a December start in 73.9: the start month
+moves the build by -5 % to +10 % of the year average. The days are interpolated between whole days
 (the study's A3, at 1,090 h, counts whole days: 0.3-0.8 days more; `//site:weather_test` holds the
 two to within a day).
 
@@ -264,12 +266,13 @@ a person takes to clear each. The model now counts the cell's downtime from thos
   0.10 a trip, `rover_stops_a_trip`, with 15 min to reach and reset a rover), separate from the cell's.
   Moving it moves the figure little: 0.85 2,586 (-0.4 %), 1.0 2,602 (+0.3 %).
 
-**The reset time is the lever** (`site_sensitivity.py --reset`, and `site_run.py --reset MIN`), at
-v53 and 17.71 h, the best move rule chosen again:
+**The reset time is the lever** (`site_sensitivity.py --reset` for 1.0, 3.6 and 10 min, and
+`site_run.py --reset MIN` for 2.0 and 5.0; task 371 at 646573c, the reference case: cell v53,
+17.71 h, fleet 10 at 2 m/s), the best move rule chosen again:
 
 | Who clears a stop | Reset | The cell's uptime | Modules the rovers set a day | Days for the site |
 |---|---|---|---|---|
-| An attendant at the cell, few escalations | 1.0 min | 0.936 | 2,954 (+13.9 %) | 59.2 |
+| An attendant at the cell, few escalations | 1.0 min | 0.936 | 2,954 (+13.8 %) | 59.2 |
 | An attendant at the cell, 2 min | 2.0 min | 0.885 | 2,808 (+8.2 %) | 62.3 |
 | **Reference: an attendant, 20 % escalated to a technician** | **3.6 min** | **0.813** | **2,595** | **67.4** |
 | A person resets it (357's middle case, ours) | 5.0 min | 0.759 | 2,429 (-6.4 %) | 72.0 |
@@ -329,22 +332,14 @@ of runs 357 and 364). `site_crew.py` does the arithmetic; `site_run.py` prints i
   24, Luminous 37.5; Gritt claims 3,000-4,000 panels a day for 8 people (375-500 a person a day; its
   hours are not published).
 
-Task 347's lines at the reference case, kept as history (`python3 site/site_run.py` at 55705b7, 20 h
-worked and cell v52, before the weather and v53; this commit's are in "The figures at this commit"):
+The lines `site_run.py` prints for the crew are in "The figures at this commit" below.
 
-```
-people a shift (reference_site.json 'crew', every number ours): 10 -- the system's 7 (yard hand 1, delivery 2, cell attendant 1, technician 1, shift lead 1, fleet supervisor 1), others' 3 (row end crew 3); a move: move crew 5 (5 moves of 4.17 h)
-person-hours a day: the system's 142.2, the site's 202.2 (7 and 10 people a shift over 20 h a day; the move crew 109 person-hours over the build's 50.5 days)
-modules a person-hour (simulated): the system's own work 24.4 (3469 rover-set modules a day over 142.2 person-hours); everything the site gets from the system 19.1 (3852 modules a day, rover-set and the row-end crew's, over 202.2)
-crew cases low / reference / high (each trade's in reference_site.json): people a shift, the system's 4 / 7 / 9, the site's 6 / 10 / 13; modules a person-hour (simulated), the system's 42.4 / 24.4 / 19.0, the site's 31.6 / 19.1 / 14.7
-the published bar (claimed, run 335's study, S13): by hand 11-15 modules a person-hour; robot-assisted crews 24 (Maximo) and 37.5 (Luminous); Gritt claims 375-500 panels a person a day (3,000-4,000 for an 8-person crew; hours not published)
-```
-
-**At this commit** (paid 20 h a day, cell v53, 2,595 a day): the system's own work gives **18.5**
+**At this commit** (paid over the 20 h window, cell v53, 2,595 a day): the system's own work gives **18.5**
 modules a paid person-hour, **below** the robot-assisted crews' claimed 24 (Maximo) and 37.5
 (Luminous), above the 11-15 by hand; the low crew (4 a shift) gives 32.4, the high (9) 14.4. Over
-everyone, **14.4** (11.1-24.0), inside the 11-15 by hand. (Task 347's 24.4, level with Maximo's 24, was
-at 3,469 a day, 20 h worked and v52; it stood at 20.9 at 17.71 h worked before task 371.) Run 335's
+everyone, **14.4** (11.1-24.0), inside the 11-15 by hand. (Counted over the 17.71 h worked, before task 371,
+it was 20.9; task 347's 24.4, level with Maximo's 24, was at 3,469 a day, before the weather and the
+cell's stops were counted.) Run 335's
 59.5 a feeder-hour counted the 3 feeders only.
 
 What this crew and the system cost, by trade, and their cost a watt beside the cost by hand (internal
@@ -422,13 +417,14 @@ bays, from the aisle beside them).
 
 ## The figures at this commit
 
-`python3 site/site_run.py` after task 361 (cell v53, placing at 305's record, the envelope of 355:
-2.0 m/s in the field; 17.71 h a day, the weather's year average; the cell's uptime derived from a
-3.6-min reset and its parts, the rovers' 0.90):
+`python3 site/site_run.py`, rerun by task 371 at 646573c (the site model and inputs as landed; the
+reference case: cell v53, placing at 305's record, the envelope of 355: 2.0 m/s in the field; 17.71 h
+worked a day of the 20 h window, the weather's year average; the cell's uptime derived from a
+3.6-min reset and its parts, the rovers' 0.90; the crew paid the whole window):
 
 ```
 site: Bomen Solar Farm, Wagga Wagga NSW (reference), rebuilt with 620 W modules; 194480 modules of 620 W in 22880 bays, 120.6 MWdc
-inputs at solar-bay-assembly: cell v53 (cycle 153.35 / 150.38 s a bay of 9 / 8, in the cell 163.54 / 157.92 s); placing 13.391 / 12.173 s with the entry; rover 2.00 m/s, 1.00 m/s^2
+inputs at sba: cell v53 (cycle 153.35 / 150.38 s a bay of 9 / 8, in the cell 163.54 / 157.92 s); placing 13.391 / 12.173 s with the entry; rover 2.00 m/s, 1.00 m/s^2
 case: fleet 10, field speed 2.0 m/s, uptime 0.81, 17.71 h a day, cell never moved (rule best), 0 moves of 4.17 h
 uptime: the cell's 0.813, derived -- stops 0.1657 / 0.1494 a bay of 9 / 8 (3.89 an hour at the bay of 9's cycle) each cleared in 3.6 min (cell_reset_min), and its hardware down 0.00603 h a working hour (site/cell_parts.csv, spares on site); each rover's 0.90 (rover_uptime, ours)
 
@@ -445,12 +441,28 @@ to the cell a day: 72.1 pallets of 36 modules, 339 tubes, 3225 rails (7.1 shuttl
 people a shift feeding the cell (ours): 3 -- shuttle driver busy 33 %, laydown telehandler busy 13 %, yard hand at the cell busy 37 %
 left to people (library field.md): row-end bays 10.1 % of the modules (each row's first bay joins no placed neck; published end spans 6.90-8.06 m are not enterable), set by the row-end crew and not counted in the figure; dipped ground up to 0.4-1.0 % more (run 312's fleet bound), still counted
 people a shift (reference_site.json 'crew', every number ours): 10 -- the system's 7 (yard hand 1, delivery 2, cell attendant 1, technician 1, shift lead 1, fleet supervisor 1), others' 3 (row end crew 3); a move: move crew 5 (0 moves of 4.17 h)
-person-hours a day: the system's 124.0, the site's 177.1 (7 and 10 people a shift over 17.71 h a day; the move crew 0 person-hours over the build's 67.4 days)
-modules a person-hour (simulated): the system's own work 20.9 (2595 rover-set modules a day over 124.0 person-hours); everything the site gets from the system 16.3 (2885 modules a day, rover-set and the row-end crew's, over 177.1)
-crew cases low / reference / high (each trade's in reference_site.json): people a shift, the system's 4 / 7 / 9, the site's 6 / 10 / 13; modules a person-hour (simulated), the system's 36.6 / 20.9 / 16.3, the site's 27.2 / 16.3 / 12.5
+paid hours a day (crew 'paid'): 20.00 -- 17.71 h worked and 2.29 of the weather's 2.29 h stop (MA000020 cl. 24.7: up to 32 h in 152 ordinary hours, 4.21 h a day of the 20 h window; the stop takes 17.4 h of them)
+person-hours a day (paid): the system's 140.0, the site's 200.0 (7 and 10 people a shift over 20.00 paid h a day; the move crew 0 person-hours over the build's 67.4 days)
+modules a person-hour (simulated): the system's own work 18.5 (2595 rover-set modules a day over 140.0 paid person-hours); everything the site gets from the system 14.4 (2885 modules a day, rover-set and the row-end crew's, over 200.0)
+crew cases low / reference / high (each trade's in reference_site.json): people a shift, the system's 4 / 7 / 9, the site's 6 / 10 / 13; modules a person-hour (simulated), the system's 32.4 / 18.5 / 14.4, the site's 24.0 / 14.4 / 11.1
 the published bar (claimed, run 335's study, S13): by hand 11-15 modules a person-hour; robot-assisted crews 24 (Maximo) and 37.5 (Luminous); Gritt claims 375-500 panels a person a day (3,000-4,000 for an 8-person crew; hours not published)
 move rules tried (working days): never moved 67.4, a station each 208 rows 68.1, a station each 208 rows, moves timed to the daily stop 68.1, a station each 104 rows, moves timed to the daily stop 69.0, a station each 104 rows 69.6, a station each 52 rows, moves timed to the daily stop 71.5, a station each 52 rows 72.4, a station each 26 rows, moves timed to the daily stop 77.0, a station each 26 rows 78.1, a station each 13 rows, moves timed to the daily stop 88.2, a station each 13 rows 89.4
 ```
+
+**Before and after task 371** (the crew paid through the weather's stops; before is `main` d4ffb1f,
+task 366; the modules are unchanged):
+
+| | Before (17.71 h worked counted) | After (20 h paid counted) | Change |
+|---|---|---|---|
+| Modules the rovers set a day; the site's whole | 2,595; 2,885 | 2,595; 2,885 | 0 |
+| Paid hours a shift position, a day | 17.71 | 20.00 (17.71 worked, 2.29 stopped) | +2.29 (+12.9 %) |
+| Person-hours a day, the system's / the site's | 124.0 / 177.1 | 140.0 / 200.0 | +12.9 % |
+| Modules a person-hour, the system's own work (simulated) | 20.9 | **18.5** | -2.4 (-11.4 %) |
+| The same, low / high crew | 36.6 / 16.3 | 32.4 / 14.4 | -11.4 % |
+| Modules a person-hour, everything the site gets (simulated) | 16.3 | **14.4** | -1.9 (-11.4 %) |
+| The same, low / high crew | 27.2 / 12.5 | 24.0 / 11.1 | -11.4 % |
+| Against the published robot crews (claimed: Maximo 24, Luminous 37.5) | below both | below both, by 23 % and 51 % | |
+| Against people by hand (claimed 11-15) | above (system), above (site) | above (system), inside (site) | |
 
 **Before and after task 361** (the cell's stops counted from their causes; before is `main` a78ca7b,
 task 358, one uptime 0.85 for the cell and each rover; `site_run.py --uptime 0.85` at this commit
@@ -470,36 +482,19 @@ still gives 2,693):
 | It waits for its moves | 0.0 % (never moved) | 0.0 % (never moved) | 0 |
 | It waits for deliveries | 0.0 % (0) | 0.0 % (0) | 0 |
 | The rovers' time in faults | 8.1 % | 4.9 % | -3.2 pt |
-| Modules a person-hour, the system's own work (simulated) | 21.7 | 20.9 | -0.8 |
+| Modules a person-hour, the system's own work (simulated; over the hours worked, until task 371) | 21.7 | 20.9 | -0.8 |
 
 The cell's stops alone (rovers kept at 0.85) give 2,586 (-4.0 %); the rovers' own 0.90 gives back
 0.4 %. The fall is smaller than the -7.5 % expected at line K (uptime 0.787) because v53's slower
 cycle makes 3.89 stops an hour, not 4.39 ("Stops and uptime").
 
-**Before and after task 358** (the weather counted: 20 h a day to 17.71; cell v53; the best rule
-chosen again; before is `main` b8fe2a3, after task 331 chose v53 and task 347 added the crew):
+**The path of the figure since task 339** (modules the rovers set a day, each change on the one
+before): task 339's 3,469 (its steps below); task 331's cell v53, a slower cycle, 3,042 (-12.3 %);
+task 358's weather, 17.71 working hours of the window, 2,693 (-11.5 %: every wait keeps its share of
+the working time, so the figure falls with the hours); task 361's stops, 2,595 (-3.6 %, above).
+Task 371 moves no modules: it pays the crew through the weather (modules a person-hour, "The crew").
 
-| | Before (20 h) | After (17.71 h) | Change |
-|---|---|---|---|
-| Modules the rovers set a day | 3,042 | **2,693** | -349 (-11.5 %) |
-| Set by the row-end crew beside it; the site's whole | 340; 3,382 | 301; 2,995 | -39; -387 |
-| Days to build the site | 57.5 | 64.9 | +7.4 |
-| The cell alone (never waiting, same hours) | 3,625 | 3,210 | -415 (-11.4 %) |
-| The cell builds (share of the working time) | 83.9 % | 83.9 % | 0 |
-| It waits for its faults (uptime) | 14.7 % (522 a day) | 14.7 % (463 a day) | 0 (-59 a day) |
-| It waits for the fleet | 1.4 % (44 a day) | 1.4 % (39 a day) | 0 (-5 a day) |
-| It waits for its moves | 0.0 % (never moved) | 0.0 % (never moved) | 0 |
-| It waits for deliveries | 0.0 % (0) | 0.0 % (0) | 0 |
-| Modules a person-hour, the system's own work (simulated) | 21.7 | 21.7 | 0 |
-
-Every wait keeps its share of the working time, so the figure falls with the hours (-11.45 %). The
-cell is never moved at v53 (its slower cycle leaves the fleet time to drive the whole site), so
-the longer daily stop (6.29 h) gains nothing here. At cell v52 before the merge the same change
-gave 3,469 -> 3,081 (-11.2 %), the moves' wait 2.1 % -> 1.8 % of the working time as their
-unpowered steps ended inside the longer stop. Person-hours then counted only the hours worked;
-since task 371 the crew is paid through the weather's stops ("The crew").
-
-**Task 339's steps, at 20 h a day and cell v52** (before the weather and v53; modules the rovers set a day; each step on top of the one before;
+**History: task 339's steps, at 20 h a day and cell v52, not rerun** (before the weather and v53; modules the rovers set a day; each step on top of the one before;
 the best rule chosen again each time; `main` before is task 355's tree):
 
 | | Modules a day | Change |
@@ -519,7 +514,11 @@ and at the old 8 h moves +9 a day (3,414). On task 333's tree (1.0 m/s) the same
 3,570 -> 3,206 -> 3,335 -> 3,359 (R3 +24, +0.7 %, at 104 rows).
 `site_sensitivity.py --move` at 20 h and v52: the move's low case (2.61 h) 3,496 (+0.8 %), its high case (8.12 h,
 6.62 h without power: 2.62 h more than the stop) 3,413 (-1.6 %), there with its moves timed to the stop.
-At 17.71 h and v52 (task 358 before the merge; the stop 6.29 h): low 3,095 (+0.5 %), high 3,037 (-1.4 %), 0.33 h more than the stop.
+
+**The move's cases at this tree** (`site_sensitivity.py --move`, task 371 at 646573c, the reference
+case: cell v53, 17.71 h, the stop 6.29 h): reference 4.17 h, low 2.61 h and high 8.12 h all give
+**2,595** (+0.0 %): the best rule never moves the cell at v53, so the move's time moves nothing. Its
+high case's 6.62 h without the cell's power would overrun the stop by 0.33 h, its low leave 4.13 h.
 
 `half_built.svg` is the reference case's record at the moment half the bays are set.
 
@@ -593,29 +592,32 @@ the cell becomes the limit (the fleet, moves and deliveries cost it under 2 % of
   rule never, uptime 0.85, 3.0 m/s: fleet 10
 ```
 
-**The inputs of other programs** (`site_sensitivity.py --levers`, task 358 at 17.71 h and cell v52, not rerun at v53; the field speed is the envelope's since
-task 355, so its lines repeat the reference). Since task 361 the cell's failures a bay are a lever:
-at v53, failures a bay -20 % gives 2,682 (+3.4 %), the cycle -10 % 2,801 (+7.9 %) from 2,595 (the
-lever lines run by task 361, `--levers` now prints both):
+**The inputs of other programs** (`site_sensitivity.py --levers`, task 371 at 6a42c61, the site model
+as landed; the reference case: cell v53, 17.71 h, the cell's uptime derived from a 3.6-min reset,
+fleet 10 at 2 m/s). The field speed is the envelope's since task 355, so its first line repeats the
+reference. The cell's cycle is the lever (-10 % gives +7.9 %), then its failures a bay (-20 % gives
++3.4 %); a rover's time in the cell, the placing and the rover's acceleration are noise:
 
 ```
-reference: 3081 modules a day
-rover-cell: cycle a bay -10 %                    3397 (+10.3 %)
-rover-cell: cycle a bay -20 %                    3758 (+22.0 %)
-rover-cell: a rover's time in the cell -20 %     3081 (+0.0 %)
-field-placement: placing halved                  3081 (+0.0 %)
-rover: field speed 2.0 m/s                       3081 (+0.0 %)
-rover: field speed 2.0 m/s, 2.0 m/s^2            3081 (+0.0 %)
+reference: 2595 modules a day
+rover-cell: cycle a bay -10 %                    2801 (+7.9 %)
+rover-cell: cycle a bay -20 %                    3065 (+18.1 %)
+rover-cell: failures a bay -20 %                 2682 (+3.4 %)
+rover-cell: a rover's time in the cell -20 %     2598 (+0.1 %)
+field-placement: placing halved                  2597 (+0.1 %)
+rover: field speed 2.0 m/s                       2595 (+0.0 %)
+rover: field speed 2.0 m/s, 2.0 m/s^2            2597 (+0.1 %)
 ```
 
 ## Assumptions of ours
 
 Every value below is ours (`reference_site.json`) but the move, derived from its steps (above), and
 the hours, derived from the weather (above, "Weather"; the 20 h window they come from is ours), and
-the cell's uptime, derived from its stops (above, "Stops and uptime"; the three task 361 rows are at v53).
-Modules the rovers set a day at the reference case (3,081) with the value halved and doubled, the
-best move rule chosen again each time (`site_sensitivity.py`, task 358: 17.71 h, cell v52, the
-envelope of 355; not rerun at v53, where the reference is 2,693); the five the figure is most sensitive to first.
+the cell's uptime, derived from its stops (above, "Stops and uptime").
+Modules the rovers set a day at the reference case (2,595) with the value halved and doubled, the
+best move rule chosen again each time (`site_sensitivity.py`, task 371 at 646573c, the reference
+case: cell v53, 17.71 h, the cell's uptime derived from a 3.6-min reset, fleet 10 at 2 m/s, the
+envelope of 355); the figure is most sensitive to the first rows.
 
 | Assumption | Value | Basis | Halved | Doubled |
 |---|---|---|---|---|
@@ -643,8 +645,8 @@ The fleet (10, the owner's) and the field speed (the envelope's) are not ours: t
 varies them. The working figure rests most on the hours and the cell's reset time: the hours are a
 window of ours less a measured weather loss at derived limits; the reset is published for an
 attended cell (S16, S17) but its escalated share is ours, and a cell that has not yet run has no
-stops of its own to time. Before task 361 the uptime 0.85 (cell and each rover, ours: S7, a first
-machine below a world-class line's 90 %) stood here: halved 1,548 (-49.8 %), 1.0 3,593 (+16.6 %) at v52.
+stops of its own to time. Before task 361 one uptime of 0.85 (cell and each rover, ours: S7, a first
+machine below a world-class line's 90 %) stood here.
 
 ## Left to people (library `field.md`)
 
