@@ -88,7 +88,11 @@ page itself (task 336). The wages were read from the BLS public API (below).
   weighted by its reference people: BLS OEWS May 2025, national, all industries, hourly mean
   (published; series `OEUN0000000000000<SOC>03`, read 2026-12-09). Which occupation stands for which
   trade is ours. Shift trades are paid 20-24 h a worked day: the two 10 h shifts whether the weather
-  stops the work or not, plus hand-overs (ours). The move crew is paid its own person-hours over the
+  stops the work or not, plus hand-overs. Task 371 based the 20 h on the award (Building and
+  Construction General On-site Award 2020, MA000020 cl. 24.7: weather stops paid up to 32 h in each
+  4 weeks of 152 ordinary hours; the 2.29 h a day take 17.4) and made `site_crew.py`'s person-hours
+  count the same paid 20 h: **no cost a watt moved** (0.36-1.23, mid 0.78), since this page already
+  paid the shift trades 20-24 h and reads no person-hour figure. The move crew is paid its own person-hours over the
   build (0 at the reference: the cell is never moved). Every pay is times a loaded factor of 1.5-2.0
   (ours). The low case takes each trade's low people, 20 h and 1.5; the high takes the high, 24 h and 2.0;
   the mid takes the reference crew at 22 h and 1.75. The row-end crew is counted only in the whole

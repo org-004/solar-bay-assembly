@@ -47,11 +47,11 @@ cell's reset cases, "Stops and uptime"). `python3 site/site_check.py RECORD` che
 
 ## Inputs (read at the tree, never copied)
 
-| What | From | Today (v52, `main`) |
+| What | From | Today (v53, `main`) |
 |---|---|---|
-| The cell's cycle a bay (seconds between bays back to back) | `rover_cell/versions.json`: the newest `chosen` of direction `rover-cell`; its `scores` (bay of 9) and its `m8` twin's: measure `cycle_s` | 136.16 s (9), 128.71 s (8) |
-| A rover's time in the cell (tube in to bay out) | the same scores files: figure `one_bay_s` | 146.95 s (9), 143.66 s (8) |
-| The cell's faults a bay | the same: measure `failures_per_bay` | 0.166 (9), 0.150 (8) |
+| The cell's cycle a bay (seconds between bays back to back) | `rover_cell/versions.json`: the newest `chosen` of direction `rover-cell`; its `scores` (bay of 9) and its `m8` twin's: measure `cycle_s` | 153.35 s (9), 150.38 s (8) |
+| A rover's time in the cell (tube in to bay out) | the same scores files: figure `one_bay_s` | 163.54 s (9), 157.92 s (8) |
+| The cell's faults a bay | the same: measure `failures_per_bay` | 0.1657 (9), 0.1494 (8) |
 | Placing a bay, stopped in the aisle to release | `field_placement/records/mix_sweep.txt`: each type's sweep median "with the entry" | 13.391 s (9), 12.173 s (8) (task 305) |
 | The rover's entry (and, mirrored, its exit) | the same: "entry driven" median | 6.246 s (9), 6.160 s (8) |
 | Field speed, acceleration | `interfaces/rover_envelope.json` fields `speed_travel`, `accel_travel` | 2.0 m/s (1.0 until task 355), 1.0 m/s² |
@@ -159,7 +159,7 @@ total station; lighting towers at night. Both skids move at once.
 | 9 | **jacks then shims**: six jacks a skid raise it to height and level it to +-0.25 deg and +-20 mm (325's window), shims set and the jacks eased onto them, checked by total station: 12 points (six a skid) in three rounds at 28 s a point (17 min) and the jack work between | 0.75 | 0.50 | 1.50 | no | derived: survey time S11 (28 s a point without the AutoPole); rounds and jack work ours |
 | 10 | **reconnect**: site power, the cables between the skids, data and the rivet supply | 0.33 | 0.20 | 0.60 | no | ours: the reverse of 'secure and disconnect' less the emptying |
 | 11 | **power on**: energise, arms homed, controllers' self-tests, tool centre points checked | 0.25 | 0.15 | 0.50 | yes | ours: needs the cell's power |
-| 12 | **test bay**: one bay through the cell (a cycle of 136 s at today's version) and its check: rivets, module positions | 0.25 | 0.15 | 0.50 | yes | ours: needs the cell's power |
+| 12 | **test bay**: one bay through the cell (a cycle of 153 s at v53; 136 s at v52 when task 339 timed it) and its check: rivets, module positions | 0.25 | 0.15 | 0.50 | yes | ours: needs the cell's power |
 | | **The move** | **4.17** | 2.61 | 8.12 | | the sum; without cell power 3.42 / 2.16 / 6.62 h |
 
 Published figures used: S8 (a 20,000 lb recovery winch's first-layer line speed, 28 fpm = 8.5 m/min),
@@ -301,9 +301,19 @@ of runs 357 and 364). `site_crew.py` does the arithmetic; `site_run.py` prints i
 | row-end bays (set by people, not the rovers) | row end crew | 3 a shift | 2 | 4 | shift | others' |
 | moving the cell | move crew | 5 a move | 4 | 6 | move | the system's |
 
-- **People a shift** work every working hour of the build: person-hours = people a shift x the
-  record's working hours (its `working_s`: days x `hours_a_day`, 17.71 h since task 358: the hours
-  the weather stops are not counted as anyone's). The **move crew** works each move's hours
+- **People a shift are paid the whole 20 h window, the weather's stops included** (task 371;
+  `reference_site.json` `crew` `paid`): person-hours = people a shift x the record's working hours
+  (its `working_s`: days x `hours_a_day`, 17.71 h) x paid / worked hours a day (20.00 / 17.71). Basis
+  (published): the Building and Construction General On-site Award 2020 (MA000020), clause 24.7, the
+  award for on-site construction workers in Australia (Bomen, NSW): a worker stood down by inclement
+  weather (24.2: rain, high wind, extreme heat, dust) is paid the ordinary rate for ordinary hours, up
+  to **32 hours in any 4 weeks**. A rostered worker has 152 ordinary hours in 4 weeks; the weather
+  takes 2.29 of each 20 h, 152 x 2.29 / 20 = **17.4 h** a period on the year's mean (January's 4.12 h
+  a day: 31.3 h), under the 32 h, so the whole stop is paid (the limit would bind above 32 / 152 x 20 =
+  4.21 h a day; `site_crew.py` pays the stop up to it). Ours: every shift hour is an ordinary hour of a
+  rostered worker (24.11 pays no stop in overtime) and nobody is sent home (24.13). Until task 371 the
+  person-hours counted the 17.71 h worked only (tasks 347, 358), which flattered modules a person-hour
+  by 12.9 %. The **move crew** works each move's hours
   (`move_hours`, 4.17 h) and 1 person-hour of prep a move (the new pad staked out, the skids' posts
   driven): person-hours = the record's `moves` x (people x `move_h` + prep). The cell's attendant runs
   the move's powered steps on shift. The daily stop (6.29 h since task 358, the weather's 2.29 h in it) is not crewed but for the move crew.
@@ -319,8 +329,8 @@ of runs 357 and 364). `site_crew.py` does the arithmetic; `site_run.py` prints i
   24, Luminous 37.5; Gritt claims 3,000-4,000 panels a day for 8 people (375-500 a person a day; its
   hours are not published).
 
-At the reference case (`python3 site/site_run.py`, task 347, at 20 h and cell v52; at 17.71 h and v53 since
-task 358, below in "The figures at this commit": 21.7 and 16.9 a person-hour, as at 20 h and v53):
+Task 347's lines at the reference case, kept as history (`python3 site/site_run.py` at 55705b7, 20 h
+worked and cell v52, before the weather and v53; this commit's are in "The figures at this commit"):
 
 ```
 people a shift (reference_site.json 'crew', every number ours): 10 -- the system's 7 (yard hand 1, delivery 2, cell attendant 1, technician 1, shift lead 1, fleet supervisor 1), others' 3 (row end crew 3); a move: move crew 5 (5 moves of 4.17 h)
@@ -330,9 +340,12 @@ crew cases low / reference / high (each trade's in reference_site.json): people 
 the published bar (claimed, run 335's study, S13): by hand 11-15 modules a person-hour; robot-assisted crews 24 (Maximo) and 37.5 (Luminous); Gritt claims 375-500 panels a person a day (3,000-4,000 for an 8-person crew; hours not published)
 ```
 
-The system's own work at 24.4 modules a person-hour sits at Maximo's claimed 24, below Luminous's
-37.5; run 335's 59.5 a feeder-hour counted the 3 feeders only. The low crew (4 a shift) gives 42.4,
-the high (9) 19.0. Over everyone, 19.1 (14.7-31.6), above the 11-15 by hand.
+**At this commit** (paid 20 h a day, cell v53, 2,595 a day): the system's own work gives **18.5**
+modules a paid person-hour, **below** the robot-assisted crews' claimed 24 (Maximo) and 37.5
+(Luminous), above the 11-15 by hand; the low crew (4 a shift) gives 32.4, the high (9) 14.4. Over
+everyone, **14.4** (11.1-24.0), inside the 11-15 by hand. (Task 347's 24.4, level with Maximo's 24, was
+at 3,469 a day, 20 h worked and v52; it stood at 20.9 at 17.71 h worked before task 371.) Run 335's
+59.5 a feeder-hour counted the 3 feeders only.
 
 What this crew and the system cost, by trade, and their cost a watt beside the cost by hand (internal
 only): [`docs/site-cost/README.md`](../docs/site-cost/README.md) (task 366), computed from this model's run.
@@ -400,7 +413,7 @@ rover changes the figure; the 200 m rule holds; head-on traffic in an aisle is c
 rover-set modules and the crew's together are the site's, the crew sets each row's first bay
 (task 339, R1); a move's unpowered steps run through the stop, timed zones build the site no later
 than plain ones and their record passes `site_check.py` (R3); the crew's trades sum to the crew a shift, its person-hours are the record's working hours
-and moves times the crews, its feeders cover the model's busy shares, the low crew gives the most
+(with the weather's stop paid, task 371) and moves times the crews, its feeders cover the model's busy shares, the low crew gives the most
 modules a person-hour (task 347); the cell's uptime is 1 / (1 + q + stops a second x reset), q is
 the parts table's, the rovers keep their own uptime, a shorter reset raises the figure and
 `--uptime` still sets one uptime for the cell and each rover (task 361). `site_check.py` on the reference
@@ -483,8 +496,8 @@ Every wait keeps its share of the working time, so the figure falls with the hou
 cell is never moved at v53 (its slower cycle leaves the fleet time to drive the whole site), so
 the longer daily stop (6.29 h) gains nothing here. At cell v52 before the merge the same change
 gave 3,469 -> 3,081 (-11.2 %), the moves' wait 2.1 % -> 1.8 % of the working time as their
-unpowered steps ended inside the longer stop. Person-hours count only the hours worked (the
-crew's hours in a weather stop are not counted: "The crew").
+unpowered steps ended inside the longer stop. Person-hours then counted only the hours worked;
+since task 371 the crew is paid through the weather's stops ("The crew").
 
 **Task 339's steps, at 20 h a day and cell v52** (before the weather and v53; modules the rovers set a day; each step on top of the one before;
 the best rule chosen again each time; `main` before is task 355's tree):
