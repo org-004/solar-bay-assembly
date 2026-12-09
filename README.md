@@ -85,10 +85,10 @@ The film plays the night case back from the site model's record at [`fccd6ca`](h
 
 | If the Secretary agreed: the cell's hours (the rovers 07:00-18:00) | Stock of bays on stands | Modules a day, rover-set |
 |---|---|---|
-| 07:00-22:00 | not limited (at most 223 bays) | 1,815 |
-| 07:00-22:00 | limited to 80 bays | 1,803 |
-| 06:00-24:00 | not limited (at most 824 bays) | 2,099 |
-| 06:00-24:00 | limited to 130 bays | 2,052 |
+| 07:00-22:00 | not limited (at most 249 bays) | 1,839 |
+| 07:00-22:00 | limited to 80 bays | 1,827 |
+| 06:00-24:00 | not limited (at most 932 bays) | 2,119 |
+| 06:00-24:00 | limited to 130 bays | 2,065 |
 
 The cell alone after hours is about 25.1 dBA at the nearest residence (1,077 m). Written by `python3 site/site_cell_window.py --write` (its output `docs/site-cell-window/site_cell_window.txt`); its basis and what is ours: [the site model's README](site/README.md#if-the-secretary-agreed-the-cell-builds-after-hours).
 

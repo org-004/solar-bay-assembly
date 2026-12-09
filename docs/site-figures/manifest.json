@@ -2,66 +2,66 @@
  "outputs": {
   "inputs": {
    "command": "site_inputs.read and site_weather (A2)",
-   "commit": "c0f23d2",
+   "commit": "6c6dd5c",
    "file": "inputs.json",
-   "fingerprint": "cec479a3640f1ab2",
+   "fingerprint": "bfc2dfbe29dbd3f7",
    "seconds": 0
   },
   "levers": {
    "command": "python3 site/site_sensitivity.py --levers",
-   "commit": "c0f23d2",
+   "commit": "6c6dd5c",
    "file": "levers.txt",
-   "fingerprint": "cec479a3640f1ab2",
-   "seconds": 120
+   "fingerprint": "bfc2dfbe29dbd3f7",
+   "seconds": 148
   },
   "move": {
    "command": "python3 site/site_sensitivity.py --move",
-   "commit": "c0f23d2",
+   "commit": "6c6dd5c",
    "file": "move.txt",
-   "fingerprint": "cec479a3640f1ab2",
-   "seconds": 45
+   "fingerprint": "bfc2dfbe29dbd3f7",
+   "seconds": 55
   },
   "reset": {
    "command": "python3 site/site_sensitivity.py --reset",
-   "commit": "c0f23d2",
+   "commit": "6c6dd5c",
    "file": "reset.txt",
-   "fingerprint": "cec479a3640f1ab2",
-   "seconds": 115
+   "fingerprint": "bfc2dfbe29dbd3f7",
+   "seconds": 149
   },
   "reset_2.0": {
    "command": "python3 site/site_run.py --reset 2.0",
-   "commit": "c0f23d2",
+   "commit": "6c6dd5c",
    "file": "reset_2.0.txt",
-   "fingerprint": "cec479a3640f1ab2",
-   "seconds": 54
+   "fingerprint": "bfc2dfbe29dbd3f7",
+   "seconds": 19
   },
   "reset_5.0": {
    "command": "python3 site/site_run.py --reset 5.0",
-   "commit": "c0f23d2",
+   "commit": "6c6dd5c",
    "file": "reset_5.0.txt",
-   "fingerprint": "cec479a3640f1ab2",
-   "seconds": 20
+   "fingerprint": "bfc2dfbe29dbd3f7",
+   "seconds": 18
   },
   "run": {
    "command": "python3 site/site_run.py",
-   "commit": "c0f23d2",
+   "commit": "6c6dd5c",
    "file": "site_run.txt",
-   "fingerprint": "cec479a3640f1ab2",
-   "seconds": 17
+   "fingerprint": "bfc2dfbe29dbd3f7",
+   "seconds": 36
   },
   "sweep": {
    "command": "python3 site/site_run.py --sweep",
-   "commit": "c0f23d2",
+   "commit": "6c6dd5c",
    "file": "sweep.txt",
-   "fingerprint": "cec479a3640f1ab2",
-   "seconds": 649
+   "fingerprint": "bfc2dfbe29dbd3f7",
+   "seconds": 759
   },
   "weather": {
    "command": "python3 site/site_sensitivity.py --weather",
-   "commit": "c0f23d2",
+   "commit": "6c6dd5c",
    "file": "weather.txt",
-   "fingerprint": "cec479a3640f1ab2",
-   "seconds": 149
+   "fingerprint": "bfc2dfbe29dbd3f7",
+   "seconds": 148
   }
  }
 }
