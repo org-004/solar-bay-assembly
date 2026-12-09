@@ -196,6 +196,8 @@ def main():
     ap.add_argument("--window", default=WINDOW, help="inner,along,height mm,tilt deg")
     a = ap.parse_args()
     base = json.load(open(a.layout))
+    global NAME
+    NAME = base.get("name", NAME)  # the copies keep the layout's own name (task 368: any line)
     out = a.out or tempfile.mkdtemp(prefix="skid_offsets_")
     nominal = run(base, os.path.join(out, "nominal"), a.checker, a.runfiles)
     nominal_fail = {(r["check"], r["item"], r["arm"]) for r in nominal if r["result"] != "pass"}
