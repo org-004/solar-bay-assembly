@@ -61,5 +61,10 @@ seat band; `DBGP7` prints the state as P7 begins. `placement_control.cc` is 1,01
 
 ## The pinned 100-draw sweep of the rate-gate variant
 
-`V_8_500_place1.993.txt` (S + rate gate holding + braking 0.8): see its last lines and
-`report.md` of task 383. Even if it holds, its `--mix` flips the 300 site place (12.540 s).
+`V_8_500_place1.993.txt`, summary in `sweep_summary.txt` (S + rate gate holding + braking 0.8):
+**99/100 within**; creep 41 -> 0 of 100, P6 median 1.739 -> 1.499 s, release median 5.533 ->
+5.328 s, placed 11.147 -> 10.954 s; d82 breaks axial, 1,596 / 1,500 N in P7.2 (main 1,349);
+next Z6 2,955 N (d34; main 2,997 d39). Without the hold, d82 screened at 881 N but the crawl
+then pushes the shoulder (1,168-1,217 N in the seat on `--mix`). Its `--mix` flips the 300 site
+place (12.540 s), so it fails the task's `--mix` requirement whatever the sweeps give: the next
+lever is the site's mode sensing (place 1.021, 0.029 inside its window on main), not P6.

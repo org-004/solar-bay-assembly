@@ -1,0 +1,3 @@
+for f in docs/seat-creep/383/b8_500_place1.993.txt docs/seat-creep/383/V_8_500_place1.993.txt; do docs/seat-creep/sweep_summary.sh $f; done
+b8_500_place1.993 creep 41 P6 1.739 release 5.533 placed 11.147 within 100 of 100 | cradle Z6 force (N)|2997|3000|99.9%|d39;drive travel (m)|0.3708|0.4|92.7%|d94;net axial joint force (N)|1349|1500|89.9%|d82; | C16 least to the piles 60.5 mm to the placed bay 73.8 mm 
+V_8_500_place1.993 creep 0 P6 1.499 release 5.328 placed 10.954 within 99 of 100 | net axial joint force (N)|1596|1500|106.4%|d82;cradle Z6 force (N)|2955|3000|98.5%|d34;drive travel (m)|0.3706|0.4|92.6%|d94; | C16 least to the piles 60.5 mm to the placed bay 73.8 mm 
