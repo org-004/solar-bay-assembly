@@ -241,7 +241,7 @@ struct PhysicsRun::Impl {
         if (c.arm != name && c.other_arm != name) continue;
         // A pair near by design touching within kTouchM is touching, not into each
         // other: a released rail settling on its tube meets the open jaws by < 0.5 um (291, 303).
-        if (c.by_design && c.distance > -kTouchM) continue;
+        if (c.by_design && c.distance > -std::max(kTouchM, options.touch_m)) continue;
         const double d = c.zone ? c.distance + relief : c.distance;
         if (d < best) {
           best = d;

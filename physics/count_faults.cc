@@ -2,7 +2,7 @@
 // with the world disturbed (task 410, physics/fault_count.h), and its record.
 //
 //   count_faults [<name>] [--seed S] [--modules N] [--zero] [--scale ROW=K]...
-//                [--slots AxB] [--threads N] [--sensitivity] [--write] [--json]
+//                [--slots AxB] [--threads N] [--reuse K] [--sensitivity] [--write] [--json]
 //                [--out PATH]
 //
 // <name>: a layout with a committed plan; without it, the chosen layout. Its
@@ -12,7 +12,10 @@
 // of each type gives the committed physics record's set-downs and rail poses.
 // --scale ROW=K: row ROW of rover_cell/faults/disturbances.csv at K times its
 // spread. --sensitivity: every drawn row at half and twice its spread, one at
-// a time (the rows that enter physics run their runs again). --threads: runs
+// a time (the rows that enter physics run their runs again). --reuse K: each
+// bay's runs in physics serve K bays of the other rows' draws (K times the
+// modules for the same machine time; sound as far as the rows that enter
+// physics move the count little: see the sensitivity). --threads: runs
 // at once (one model each; the record is the same with any number).
 // --write writes rover_cell/faults/<name>.json into the source tree
 // (BUILD_WORKSPACE_DIRECTORY), which kpi/rover_cell.py reads; --out PATH writes
@@ -38,7 +41,7 @@ namespace {
 int Usage() {
   std::fprintf(stderr,
                "usage: count_faults [<name>] [--seed S] [--modules N] [--zero] [--scale ROW=K]... "
-               "[--slots AxB] [--threads N] [--sensitivity] [--write] [--json] [--out PATH]\n");
+               "[--slots AxB] [--threads N] [--reuse K] [--sensitivity] [--write] [--json] [--out PATH]\n");
   return 2;
 }
 
@@ -100,6 +103,10 @@ int main(int argc, char** argv) {
     } else if (a == "--seed" && has) {
       if (!Int(args[++i], 0, &options.seed)) return Usage();
       command += " --seed " + args[i];
+      continue;
+    } else if (a == "--reuse" && has) {
+      if (!Int(args[++i], 1, &options.reuse)) return Usage();
+      command += " --reuse " + args[i];
       continue;
     } else if (a == "--modules" && has) {
       if (!Int(args[++i], 1, &options.modules)) return Usage();

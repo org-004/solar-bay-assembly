@@ -8,7 +8,7 @@
 // statistical bound of like confidence of run 398), `none` draws nothing.
 // `enters` says where a draw goes:
 //   physics:<what>   into the run in physics (PhysicsOptions' disturbance:
-//                    module_lean, pallet_tilt, platform_tilt);
+//                    module_lean, module_tilt, arm_tilt);
 //   outcome:<what>   added to a physics outcome before it is held against its
 //                    capture (a look's residual, a part's own error);
 //   corrected:<by>   taken out by a look or the calibration: listed with its

@@ -431,6 +431,36 @@ says 3,426.3 kg. The two limits differ because they answer different questions: 
 is what the flat rack leaves for the cell, and 13,608 kg is the owner's limit of the
 container.
 
+## Faults per 1,000 modules (task 410)
+
+The program's measure since 2026-12-09 (the owner): faults per 1,000 modules built, lower
+is better, toward zero. It is not a scorecard measure: the scorecard is computed in
+seconds, and the count runs the bays in physics for many minutes. It is counted by
+`bazel run --config=opt //physics:count_faults -- [<name>] --threads 6 --sensitivity --write`
+(`physics/fault_count.h`), which writes `rover_cell/faults/<name>.json`; the KPI
+`faults_per_1000` (`kpi/rover_cell.py`) reads that record for the chosen version and
+only when it was counted on the version's layout file. Count it again whenever the chosen
+layout, its plan or the tables change.
+
+- **What runs.** The layout and its `_m8` twin, bay after bay in turn, until at least 150
+  modules: each bay's module and rail runs in physics in a world drawn for it, and the other
+  arms' steps once a type. **Same seed, same bytes**, with any thread count.
+- **The world.** `rover_cell/faults/disturbances.csv`: one row a disturbance with its spread,
+  distribution (`uniform` within the bound, `normal` with the bound as 3 sigma) and basis
+  (published, derived, ours). The looks (3D cameras on every arm, run 398) take out every
+  place and tilt they see; those rows are `corrected` and listed, not drawn. What is left is
+  the looks' residual rows and the parts' own rows (hole rows, outline, tube holes, slots).
+- **The faults.** `rover_cell/faults/fault_kinds.csv`: each kind, what in physics shows it,
+  and what it means: `recovered` (the plan as written carries on and the bay is right),
+  `line_stops` or `spoilt` (the bay is wrong and nothing notices). The kinds physics does
+  not model yet are listed there as `left_out` with what it would take; they are not
+  estimated. A fault is never a rate.
+- **The figure.** Faults over modules run, times 1,000; with none, "fewer than 3 in N" (the
+  95 % bound of a count of zero). The line-stopping share is printed beside it, each fault
+  with the draw that made it, the causes ranked, and with `--sensitivity` each drawn row at
+  half and twice its spread.
+- **P1, `assumed_spreads`.** The drawn rows whose basis is ours, and what is left out.
+
 ## The rates
 
 A rate is the probability that one operation of the kind fails so that the bay stops or

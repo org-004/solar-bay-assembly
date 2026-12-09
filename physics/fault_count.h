@@ -8,21 +8,26 @@
 // modules), run as run_physics --bay 0 runs it (physics/physics_arm.h), in a
 // world drawn for that bay from the table (physics/fault_table.h):
 //   - every module take and set (PhysicsRun, a pair gripper's two modules in
-//     one run) with the module leaning on its pallet (module_lean, about its
-//     long side), its pallet's tilt (pallet_tilt) and the module arm's
-//     platform's tilt (platform_tilt, about the set's working point: the
-//     look before the set takes out the place, not the tilt);
-//   - every rail take and set with the rail arm's platform's tilt;
+//     one run) with the module turned on its pallet by the take look's
+//     residual tilt (physics:module_tilt, physics:module_lean) and the module
+//     arm's base turned by the set look's (physics:arm_tilt, about the set's
+//     working point, where the look holds the work's place);
+//   - every rail take and set with the rail arm's base turned the same way;
 //   - every other step of every arm (the chains: rivets, strap bolts, ways
 //     back) once a type, as planned: no row of the table enters them, so
 //     every bay shares that run (R6: only the phases a disturbance touches).
-// Every place a look takes out (the rover's stop, the platforms' and
-// pallets' places, where a module lies) is listed in the table as
-// corrected; what is left of it is each look's residual rows, which are
-// added to the outcome the look serves: the module's set-down (set_xy,
-// set_yaw), the rail's pose (rail_xy), the rivet's tip (rivet_xy) and the
-// nutrunner's socket (nut_xy), together with the parts' own rows (hole_rows,
-// hole_edge, outline, tube_hole_along/across, rail_slot).
+// The looks are 3D cameras (run 398: Zivid 2+ M60 on every arm) that see a
+// part's whole pose before the arm works it, so what they see is taken out:
+// the rover's stop, the platforms' place, settlement and tilt, the pallets'
+// place and tilt, where and how a module lies. Those rows are listed in the
+// table as corrected, with their spreads, and never drawn; what is left is
+// each look's residual rows. The residual in tilt enters physics (above);
+// the residual in place is added to the outcome the look serves: the
+// module's set-down (set_xy, set_yaw), the rail's pose (rail_xy), the
+// rivet's tip (rivet_xy) and the nutrunner's socket (nut_xy), with the
+// parts' own rows, which no look sees (hole_rows, hole_edge, outline,
+// tube_hole_along/across, rail_slot). The arms' change of posture to make a
+// correction is left out (fault_kinds.csv, correction_posture).
 //
 // The faults (rover_cell/faults/fault_kinds.csv), each at most once a step,
 // a joint, a hole, a rail or a module:
@@ -75,6 +80,10 @@ struct FaultCountOptions {
   std::string slots;       // "7.0x9.0"; "" reads the layout's.
   int threads = 1;
   bool sensitivity = false;  // Every drawn row at half and twice its spread.
+  // Each bay's runs in physics serve this many bays of outcome draws (bays
+  // b, b + B, b + 2B, ... of B run): the cheap way to many modules, sound
+  // only as far as the rows entering physics move the count little.
+  int reuse = 1;
   std::string tables_dir = "rover_cell/faults";
   std::string command;     // For the record.
 };
@@ -141,7 +150,7 @@ struct FaultCount {
   std::vector<std::string> layout_sha256, plan_sha256;
   std::string slots;
   double joint_capture_mm = 0.0;
-  int seed = 0, bays = 0, modules = 0;
+  int seed = 0, bays = 0, modules = 0, reuse = 1;
   bool zero = false;
   std::map<std::string, double> scale;
   std::vector<Fault> faults;

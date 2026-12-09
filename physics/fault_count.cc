@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <atomic>
+#include <chrono>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -27,6 +28,9 @@ namespace cell::layout {
 namespace {
 
 constexpr double kDeg = std::numbers::pi / 180.0;
+// A set part on its seat, by design, into it by less than the contact's
+// softness (the solimp width of physics/physics_run.cc's contacts) is resting.
+constexpr double kRestingContactM = 0.0005;
 
 std::string Env(const char* name, const char* fallback) {
   const char* value = std::getenv(name);
@@ -170,6 +174,7 @@ std::unique_ptr<BayType> LoadBayType(const std::string& name, const ModelPaths& 
 PhysicsOptions RunOptions(const BayType& type, const Draws& draws, int bay, int take, int rail,
                           std::vector<std::pair<std::string, double>>* used) {
   PhysicsOptions o;
+  o.touch_m = kRestingContactM;
   o.take = take;
   o.rail = rail;
   const BayStep* step = take >= 0 ? StepOf(type.world->report, "module_take", take)
@@ -177,7 +182,10 @@ PhysicsOptions RunOptions(const BayType& type, const Draws& draws, int bay, int 
   const std::string arm = step != nullptr ? step->arm : "";
   std::string rack;
   RackPlatform(type.layout, arm, &rack);
-  const std::map<std::string, std::string> inst = {{"module", "take" + std::to_string(take)},
+  const std::string op = take >= 0 ? "take" + std::to_string(take) : "rail" + std::to_string(rail);
+  const std::map<std::string, std::string> inst = {{"module", op},
+                                                   {"operation", op},
+                                                   {"arm_bay", arm},
                                                    {"pallet", "pallet:" + arm},
                                                    {"platform", "platform:" + rack}};
   auto terms = [&](const std::string& enters, int axis, const std::string& tag) {
@@ -189,11 +197,11 @@ PhysicsOptions RunOptions(const BayType& type, const Draws& draws, int bay, int 
   };
   if (take >= 0) {
     o.module_lean = terms("physics:module_lean", 0, "");
-    o.pallet_tilt = {terms("physics:pallet_tilt", 0, " (about x)"),
-                     terms("physics:pallet_tilt", 1, " (about y)"), 0.0};
+    o.pallet_tilt = {terms("physics:module_tilt", 0, " (about x)"),
+                     terms("physics:module_tilt", 1, " (about y)"), 0.0};
   }
-  o.arm_tilt = {terms("physics:platform_tilt", 0, " (about x)"),
-                terms("physics:platform_tilt", 1, " (about y)"), 0.0};
+  o.arm_tilt = {terms("physics:arm_tilt", 0, " (about x)"),
+                terms("physics:arm_tilt", 1, " (about y)"), 0.0};
   return o;
 }
 
@@ -649,7 +657,17 @@ std::string Agreement(const BayType& type, const std::vector<FaultRun>& runs) {
 
 }  // namespace
 
+namespace {
+
+// Wall seconds since the count began, for the machine time on stderr (never in the record).
+double Since(const std::chrono::steady_clock::time_point& t0) {
+  return std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count();
+}
+
+}  // namespace
+
 FaultCount CountFaults(const FaultCountOptions& options, const ModelPaths& paths) {
+  const auto t0 = std::chrono::steady_clock::now();
   FaultCount out;
   out.seed = options.seed;
   out.zero = options.zero;
@@ -706,6 +724,8 @@ FaultCount CountFaults(const FaultCountOptions& options, const ModelPaths& paths
       return out;
     }
     types.push_back(loaded.back().get());
+    std::fprintf(stderr, "count_faults: %s loaded, checked and its chains run at %.0f s\n", n.c_str(),
+                 Since(t0));
     out.types.emplace_back(n, loaded.back()->modules);
     out.layout_sha256.push_back(loaded.back()->layout_sha256);
     out.plan_sha256.push_back(loaded.back()->plan_sha256);
@@ -721,12 +741,20 @@ FaultCount CountFaults(const FaultCountOptions& options, const ModelPaths& paths
   out.modules = modules;
   const Draws draws(*tables, options.seed, options.scale, options.zero);
   const std::vector<std::vector<FaultRun>> runs = RunBays(types, bays, draws, paths, options.threads);
+  std::fprintf(stderr, "count_faults: %d bays' takes and rails run at %.0f s\n", out.bays, Since(t0));
+  const int reuse = std::max(1, options.reuse);
+  out.reuse = reuse;
+  out.bays *= reuse;
+  out.modules *= reuse;
   auto all_faults = [&](const Draws& d, const std::vector<std::vector<FaultRun>>& r) {
     std::vector<Fault> f;
-    for (size_t b = 0; b < bays.size(); ++b) {
-      const std::vector<Fault> one =
-          BayFaults(*types[bays[b].second], bays[b].first, r[b], d, out.joint_capture_mm);
-      f.insert(f.end(), one.begin(), one.end());
+    for (int j = 0; j < reuse; ++j) {
+      for (size_t b = 0; b < bays.size(); ++b) {
+        const int bay = bays[b].first + j * static_cast<int>(bays.size());
+        const std::vector<Fault> one =
+            BayFaults(*types[bays[b].second], bay, r[b], d, out.joint_capture_mm);
+        f.insert(f.end(), one.begin(), one.end());
+      }
     }
     return f;
   };
@@ -761,7 +789,7 @@ FaultCount CountFaults(const FaultCountOptions& options, const ModelPaths& paths
         (factor < 1.0 ? s.half : s.twice) = ByKind(f);
       }
       out.sensitivity.push_back(s);
-      std::fprintf(stderr, "count_faults: sensitivity of %s done\n", row.id.c_str());
+      std::fprintf(stderr, "count_faults: sensitivity of %s done at %.0f s\n", row.id.c_str(), Since(t0));
     }
   }
   out.ok = true;

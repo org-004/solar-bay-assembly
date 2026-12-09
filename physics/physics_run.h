@@ -131,6 +131,11 @@ struct PhysicsOptions {
   // until its grip. arm_tilt: the physics arm's base turned by this rotation
   // vector (world frame, rad) about the tool's working point at the run's
   // release, where the arm's look holds the work's place.
+  // A pair near by design (a set part on what it is set on) into each other
+  // by less than this is resting on it; at least the harness's 1 um. The
+  // fault count gives the contact's own softness (its solimp width, 0.5 mm):
+  // a part set a little tilted presses into its seat by microns.
+  double touch_m = 0.0;
   double module_lean = 0.0;
   std::array<double, 3> pallet_tilt{};
   std::array<double, 3> arm_tilt{};

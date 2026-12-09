@@ -132,6 +132,7 @@ std::string FaultRecordJson(const FaultCount& c, const FaultTables& tables) {
   j["tables_sha256"] = c.tables_sha256;
   j["slots"] = c.slots;
   j["joint_capture_mm"] = Round(c.joint_capture_mm);
+  j["reuse"] = c.reuse;
   j["bays"] = c.bays;
   j["modules"] = c.modules;
   j["faults_total"] = t.faults;
@@ -215,6 +216,7 @@ std::string FaultText(const FaultCount& c, const FaultTables& tables) {
   for (size_t i = 0; i < c.types.size(); ++i) {
     s += Fmt("%s%s, %d modules a bay", i ? "; " : "", c.types[i].first.c_str(), c.types[i].second);
   }
+  if (c.reuse > 1) s += Fmt("; each bay's physics serving %d bays of draws", c.reuse);
   s += Fmt("), seed %d%s; the rail's slots %s, the joint takes +/-%.2f mm\n", c.seed,
            c.zero ? ", every spread 0" : "", c.slots.c_str(), c.joint_capture_mm);
   s += Fmt("modules run %d, faults %d, faults per 1,000 modules %.1f%s\n", c.modules, t.faults,
