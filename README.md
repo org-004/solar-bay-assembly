@@ -67,13 +67,13 @@ The published bar, claimed by the makers or reported by the press (run 335's stu
 
 ### The working system on the road: 1 truck for the cell, 2 trucks for the rovers
 
-**A working system arrives on 3 trucks, with no crane:** the cell's skids are winched on and off a tilt-bed, and the rovers drive themselves up a yard ramp. Drawn from the model at [`7d49953`](https://github.com/org-004/solar-bay-assembly/commit/7d49953), version v54 (`rover_cell_line_m`); the trucks are counted from the scored mass and the road limits, not chosen for the picture.
+**A working system arrives on 3 trucks, with no crane:** the cell's skids are winched on and off a tilt-bed, and the rovers drive themselves up a yard ramp. Drawn from the model at f464485+, version v55 (`rover_cell_line_n`); the trucks are counted from the scored mass and the road limits, not chosen for the picture.
 
 ![The whole working system on the road: the cell on 1 truck and 10 rovers on 2 trucks, 3 trucks in all](docs/transport/system.png)
 
 The cell's 1 truck and the rovers' 2 trucks side by side: 7,908.0 kg of cell and 21,350.0 kg of rovers, every truck inside the legal gross, height and width; the tightest margin of all is the 53 ft flatbed's width 0.8 mm (2.5900 of 2.5908 m).
 
-![The chosen cell v54 stowed on 1 truck, a person beside it for scale](docs/transport/cell.png)
+![The chosen cell v55 stowed on 1 truck, a person beside it for scale](docs/transport/cell.png)
 
 The chosen cell as it travels, every arm at its stow pose: **7,908.0 kg** in transit (the scorecard) on 1 truck. Landoll 440B-53 with skids a and b: 7,908.1 kg on the deck, 54,681 lb gross of 80,000, 3.813 m high of 4.115, tightest margin width 0.153 m (2.438 of 2.591 m).
 

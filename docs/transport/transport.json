@@ -1,9 +1,9 @@
 {
  "about": "Written by tools/video/transport.sh (tools/video/transport.py); README's transport section is written from it by tools/evolution/pages.py. Masses from the chosen version's scorecard, the rover from interfaces/rover_envelope.json, the fleet from site/reference_site.json, trucks from docs/transport/vehicles.json.",
  "command": "tools/video/transport.sh",
- "commit": "7d49953",
- "version": "v54",
- "layout": "rover_cell_line_m",
+ "commit": "f464485+",
+ "version": "v55",
+ "layout": "rover_cell_line_n",
  "cell": {
   "mass_kg": 7908.0,
   "loads_kg": {
@@ -262,7 +262,7 @@
   },
   "working": {
    "path": "docs/transport/working.png",
-   "bytes": 96864,
+   "bytes": 96255,
    "width": 1200,
    "camera": {
     "lookat": [

@@ -104,7 +104,12 @@ TEST(TorqueLimits, ThePlannerRefusesAPairArmTimedOverIt) {
     }
   }
   // Each field alone, and no torque timing at all.
+  // At 0.86 throughout (no off_axis_torque_limit): each field alone over it.
   ArmUse a = *ArmOf(Load("rover_cell_line_n"), "module_arm");
+  ASSERT_EQ(TimingOverLimit(a), "");
+  EXPECT_EQ(a.off_axis_torque_limit, 0.86);
+  a.off_axis_torque_limit = 0.0;
+  a.move_torque_limit = a.move_time_optimal = a.leg_time_optimal = 0.86;
   ASSERT_EQ(TimingOverLimit(a), "");
   ArmUse b = a;
   b.leg_time_optimal = 0.87;
