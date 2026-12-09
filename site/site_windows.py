@@ -11,7 +11,9 @@ model: the fleet, the cell, the reset and the uptimes of the tree; each window's
 rule). The windows are run one after another (each run's move rules use up to 6 processes). The last lines
 compare each window with the first (the daylight window, the reference's hours): the night lever at one site.
 --json writes the cases as JSON too (tools/video/site_film_second.sh writes docs/site-benban/benban_cases.json,
-which tools/evolution/pages.py reads for the README). About 70 s.
+which tools/evolution/pages.py reads for the README; site/site_figures.py --run benban writes it too) with the
+commit and a fingerprint of what the cases read (site_figures.site_fingerprint, task 404: the model's code, the
+site file and its weather), which site_figures.py --check compares with the tree's. About 70 s.
 """
 
 import argparse
@@ -79,8 +81,11 @@ def main(argv):
             100 * (c["modules_per_day"] / c0["modules_per_day"] - 1), c["hours"] - c0["hours"]))
     if a.json:
         import json
+        import site_figures
+        fp, commit = site_figures.site_fingerprint(os.path.abspath(a.tree), a.site)
         with open(a.json, "w", encoding="utf-8", newline="\n") as f:
             f.write(json.dumps({"site_file": site_inputs.site_rel(a.tree, a.site), "command": "python3 site/site_windows.py",
+                                "fingerprint": fp, "commit": commit,
                                 "cases": [dict(c, modules_per_day=round(c["modules_per_day"], 1), days=round(c["days"], 1),
                                                mw=round(c["mw"], 1), uptime=round(c["uptime"], 4)) for c in cs]},
                                indent=2, sort_keys=True) + "\n")

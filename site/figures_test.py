@@ -3,7 +3,7 @@
 outputs in docs/site-figures/ (and the Benban table from docs/site-benban/benban_cases.json); every output was
 run at the same inputs; the section "The figures at this commit" carries no figure outside its marked blocks.
 Reads the committed outputs and runs no model (under 1 s); `site_figures.py --check` (tools/check.sh) ties the
-outputs to the tree."""
+outputs, the Benban cases among them (task 404), to the tree."""
 
 import os
 import re
@@ -36,6 +36,10 @@ def main():
     names = [n for n, _, _ in site_figures.SOURCES] + ["inputs"]
     check(sorted(man) == sorted(names), "the manifest lists every output: %s" % sorted(man))
     check(len({man[n]["fingerprint"] for n in man}) == 1, "every output was run at the same inputs (one fingerprint)")
+    cs = got["benban"]
+    check(bool(cs) and len(cs.get("fingerprint", "")) == 16 and bool(cs.get("commit"))
+          and all(c["commit"] == cs["commit"] for c in cs["cases"]),
+          "the Benban cases carry their commit and fingerprint (task 404; site_figures.py --check ties them to the tree)")
     head = "## The figures at this commit"
     check(readme.count(head) == 1, "the section's heading, once")
     sec = readme[readme.find(head):]
