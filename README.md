@@ -28,17 +28,17 @@ How the design improves by itself, each chosen version with the inference dollar
 
 One working system is the cell, which stands on its two skids beside the rows and builds each bay (a torque tube with its rails and 8 or 9 modules), and 10 rovers that carry each bay out and set it on its piles between 07:00 and 18:00 every day: 9.11 hours worked a day on average, the weather's stops and the public holidays taken out.
 
-![Simulation: the site model's run at 798b379 played back from above, 194,480 modules set in 134.7 days by one working system, 1,298 modules a day](docs/site/site.gif)
+![Simulation: the site model's run at 8a7800a played back from above, 194,480 modules set in 134.7 days by one working system, 1,299 modules a day](docs/site/site.gif)
 
 | Modules a day | MWdc a day | Days for this site | Days for 1 GW | Systems for 1 GW in 90 days | The cell alone, modules a day |
 |---|---|---|---|---|---|
-| **1,298** | 0.81 | 134.7 | 1118 | 13 | 1,696 |
+| **1,299** | 0.81 | 134.7 | 1117 | 13 | 1,696 |
 
-The reference case: Bomen Solar Farm, 120.6 MWdc, 194,480 modules; 10 rovers at 2.0 m/s, uptime 0.77, 9.11 h a day, 0 moves of the cell. A simulation: the site model's record at [`798b379`](https://github.com/org-004/solar-bay-assembly/commit/798b379) played back, every rover where the model put it and every counter the record's own (x539,631 in this GIF, 720 px). The figure counts only the modules the rovers set: each row's first bay (10.1 % of the modules), which a rover cannot set, is set by a row-end crew, 145 modules a day beside it.
+The reference case: Bomen Solar Farm, 120.6 MWdc, 194,480 modules; 10 rovers at 2.0 m/s, uptime 0.77, 9.11 h a day, 0 moves of the cell. A simulation: the site model's record at [`8a7800a`](https://github.com/org-004/solar-bay-assembly/commit/8a7800a) played back, every rover where the model put it and every counter the record's own (x539,509 in this GIF, 720 px). The figure counts only the modules the rovers set: each row's first bay (10.1 % of the modules), which a rover cannot set, is set by a row-end crew, 145 modules a day beside it.
 
-The same at 1080p: [site.mp4](docs/site/site.mp4) (36 s). Closer: [a few rows over 2 hours](docs/site/site_close.gif) of day 55 from 08:34, x92. Remade from a fresh record by `tools/video/site_film.sh`.
+The same at 1080p: [site.mp4](docs/site/site.mp4) (36 s). Closer: [a few rows over 2 hours](docs/site/site_close.gif) of day 55 from 08:04, x92. Remade from a fresh record by `tools/video/site_film.sh`.
 
-![Simulation: the site model's run at 798b379, fleet 15, 1,307 modules a day](docs/site/site_best.gif)
+![Simulation: the site model's run at 8a7800a, fleet 15, 1,307 modules a day](docs/site/site_best.gif)
 
 The same for the case of the site model's table where the cell is the limit, fleet 15: **1,307** modules a day, the site in 133.8 days.
 
