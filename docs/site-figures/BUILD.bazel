@@ -1,0 +1,7 @@
+# Task 399: the site model's committed outputs that site/README.md's figure tables are written from
+# (site/site_figures.py --run writes them, --write the tables); //site:figures_test reads them.
+filegroup(
+    name = "outputs",
+    srcs = glob(["*.txt", "*.json"]),
+    visibility = ["//site:__pkg__"],
+)

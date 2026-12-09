@@ -1,0 +1,6 @@
+# Task 380's second site's cases (site/site_windows.py --json, written by tools/video/site_film_second.sh): the
+# Benban table of site/README.md is written from it (site/site_figures.py, task 399; //site:figures_test).
+exports_files(
+    ["benban_cases.json"],
+    visibility = ["//site:__pkg__"],
+)
