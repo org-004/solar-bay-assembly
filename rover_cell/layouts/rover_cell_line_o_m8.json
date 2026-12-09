@@ -1093,10 +1093,9 @@
       "stow_tool": "",
       "tool_change_s": 0.0,
       "rack": "a",
-      "move_torque_limit": 0.88,
-      "move_time_optimal": 0.88,
-      "leg_time_optimal": 0.88,
-      "off_axis_torque_limit": 0.86
+      "move_torque_limit": 0.86,
+      "move_time_optimal": 0.86,
+      "leg_time_optimal": 0.86
     }
   ],
   "pallets": [

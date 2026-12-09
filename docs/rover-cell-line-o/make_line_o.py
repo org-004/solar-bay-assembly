@@ -20,7 +20,7 @@ The take height stays N's 0.752 m (the docks change, not the height: rows.csv). 
 pallets on the levelled bed (deck 0.14 m, ours) with a steeper retreat (--retreat-deg, 382: 60).
 
   python3 -I docs/rover-cell-line-o/make_line_o.py [--name NAME] [--bed] [--retreat-deg D]
-      [--wait A1,A2,A3,A4,A5,A6] [--dir DIR]          (from the repository's root)
+      [--wait A1,A2,A3,A4,A5,A6] [--limit X] [--off-axis Y] [--dir DIR]          (from the repository's root)
 """
 import argparse
 import importlib.util
@@ -75,8 +75,15 @@ def deck(p):
     return out
 
 
-def make(n, name, src, bed=False, retreat_deg=None, wait=WAIT):
-    L = LN.make(n, name, src)
+# The KR 210's timing (layout/torque_limits.h). N ran 0.86 holding one module off the axis and 0.88
+# otherwise; on O physics reads the closed pair's set +0.122 over inverse dynamics (step 120 of the
+# bay of 9 clipped at 0.88), so O runs 0.86 throughout (off_axis 0: no off_axis_torque_limit).
+LIMIT = 0.86
+OFF_AXIS = 0.0
+
+
+def make(n, name, src, bed=False, retreat_deg=None, wait=WAIT, limit=LIMIT, off_axis=OFF_AXIS):
+    L = LN.make(n, name, src, limit, off_axis)
     for i, (p, s) in enumerate(zip(L["pallets"], PLACED)):
         p["pos"], p["yaw_deg"] = list(s["pos"]), s["yaw_deg"]
         p["how"] = HOW[i]
@@ -111,13 +118,16 @@ def make(n, name, src, bed=False, retreat_deg=None, wait=WAIT):
              % round(math.degrees(up), 3)) if bed else "each on a fabricated steel dock"
     L["title"] = ("Line O (task 387): line N with its module pallets placed where the KR 210 "
                   "swings less" + (", on the bed" if bed else ", on lighter docks"))
+    timed = ("%.2f of its motors' torque holding one module off the flange's axis and %.2f "
+             "otherwise" % (off_axis, limit)) if off_axis > 0.0 else (
+                 "%.2f of its motors' torque throughout" % limit)
     L["summary"] = (
         "Line N (task 385, v55: line M with its KR 210 timed at 0.86 holding one module off the "
         "flange's axis, 0.88 otherwise) with its two module pallets placed as task 382 found: "
         "pallet 0 at (-4.55, -2.05) yaw 90 beside platform a's -X side, pallet 1 at (-2.70, "
         "-3.85) yaw 180 beyond its -Y end, %s; the module arm's wait pose over the new pallet "
-        "0 and the take's retreat in each pallet's own frame. Made by "
-        "docs/rover-cell-line-o/make_line_o.py." % where)
+        "0 and the take's retreat in each pallet's own frame; the KR 210 timed at %s (physics on "
+        "O's plans). Made by docs/rover-cell-line-o/make_line_o.py." % (where, timed))
     return L
 
 
@@ -128,11 +138,13 @@ def main(argv):
     ap.add_argument("--bed", action="store_true")
     ap.add_argument("--retreat-deg", type=float, default=None)
     ap.add_argument("--wait", default=None, help="module_arm's wait pose, six degrees")
+    ap.add_argument("--limit", type=float, default=LIMIT)
+    ap.add_argument("--off-axis", type=float, default=OFF_AXIS)
     a = ap.parse_args(argv[1:])
     wait = [float(x) for x in a.wait.split(",")] if a.wait else WAIT
     with open(os.path.join("rover_cell", "layouts", "rover_cell_v16_legs.json")) as f:
         src = json.load(f)
-    L = make(9, a.name, src, a.bed, a.retreat_deg, wait)
+    L = make(9, a.name, src, a.bed, a.retreat_deg, wait, a.limit, a.off_axis)
     path = os.path.join(a.dir, a.name + ".json")
     with open(path, "w") as f:
         json.dump(L, f, indent=2, ensure_ascii=False)

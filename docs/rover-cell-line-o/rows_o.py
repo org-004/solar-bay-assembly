@@ -5,8 +5,9 @@ rover_cell_line_o too, except:
 
   * N's two docks (two Uline H-2508 stands a pallet, 4 x 113.4 kg, published): O has one
     fabricated steel dock a pallet (DOCK_KG each, derived from task 382's steel_table());
-  * the skid and pedestal rows when docs/rover-cell-skids/skid.py --layout rover_cell_line_o
-    --rows sizes them differently on O's plans (SKID_ROWS below, empty when they equal N's).
+  * the skid and pedestal rows that docs/rover-cell-skids/skid.py --layout rover_cell_line_o
+    --rows sizes differently on O's plans (task 387: the module arm's pedestal, 665 kg against
+    N's 645).
 
 Run it again after N's rows change (idempotent).
 
@@ -55,12 +56,28 @@ def dock_rows():
     return out
 
 
-# Skid and pedestal rows of O where skid.py --layout rover_cell_line_o --rows differs from N's
-# (filled by task 387 after the run on O's plans; empty: N's rows hold).
-SKID_ROWS = []
+def skid_rows(text):
+    """O's skid and pedestal rows from docs/rover-cell-skids/skid.py --layout rover_cell_line_o
+    --rows (its plans' base wrench in docs/rover-cell-rivet-crosstalk/data/) that differ from N's
+    row of the same platform and item; N's rows hold for the rest."""
+    import subprocess
+    out = subprocess.run([sys.executable, "-I", os.path.join(REPO, "docs", "rover-cell-skids", "skid.py"),
+                          "--layout", O, "--rows"], capture_output=True, text=True, check=True,
+                         cwd=REPO).stdout
+    fields = csv.DictReader(io.StringIO(text)).fieldnames
+    n_rows = {(r["platform"], r["item"]): r for r in csv.DictReader(io.StringIO(text))
+              if N in r["layouts"].split()}
+    diff = []
+    for r in csv.DictReader(io.StringIO(out), fieldnames=fields):
+        n = n_rows.get((r["platform"], r["item"]))
+        if n is None or any(n[k] != r[k] for k in fields if k != "layouts"):
+            diff.append(dict(r, layouts=O))
+    return diff
 
 
 def build(text):
+    skid = skid_rows(text)
+    own = {(r["platform"], r["item"]) for r in skid}
     rd = csv.DictReader(io.StringIO(text))
     buf = io.StringIO()
     w = csv.DictWriter(buf, fieldnames=rd.fieldnames, lineterminator="\n")
@@ -70,13 +87,13 @@ def build(text):
         if not names:
             continue  # an O-only row: written again below
         keep_n = N in names and not r["item"].startswith(NOT_O)
-        if keep_n and r["category"] in ("skid", "pedestals") and SKID_ROWS:
+        if keep_n and (r["platform"], r["item"]) in own:
             keep_n = False
         if keep_n:
             names.insert(names.index(N) + 1, O)
         r["layouts"] = " ".join(names)
         w.writerow(r)
-    for r in dock_rows() + [dict(x, layouts=O) for x in SKID_ROWS]:
+    for r in dock_rows() + skid:
         w.writerow(r)
     return buf.getvalue()
 
