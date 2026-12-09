@@ -93,22 +93,22 @@ What is the model's own geometry: the cell (stowed, the checker's transport mode
 
 ### The rover cell: two 20 ft platforms and a rover in the lane
 
-Seconds a module over the owner's mix: three bays back to back of 8 modules and three of 9, all the seconds over all 51 modules, (cycle time at 8 + cycle time at 9) / 17. One layout builds both: `rover_cell_line_m` and its 8-module twin `rover_cell_line_m_m8`.
+Seconds a module over the owner's mix: three bays back to back of 8 modules and three of 9, all the seconds over all 51 modules, (cycle time at 8 + cycle time at 9) / 17. One layout builds both: `rover_cell_line_n` and its 8-module twin `rover_cell_line_n_m8`.
 
 | Version | Seconds a module, mix | Bay of 8 modules | Bay of 9 modules | Worse type | Lower bound, mix |
 |---|---|---|---|---|---|
-| v54 | **17.39 s** (planned) | 18.25 s | 16.63 s | 8 modules, 18.25 s | 10.14 s |
+| v55 | **17.39 s** (planned) | 18.25 s | 16.62 s | 8 modules, 18.25 s | 10.14 s |
 
 Mass in transit, the whole cell (`rover_cell/mass/rows.csv`): **7908.0 kg**; platform a 5500.2 kg, platform b 2407.9 kg, each at most 13608.0 kg; 5216.1 kg of it not on a published figure (derived 3989.9 kg, ours 1226.2 kg); the robotics alone 3748.6 kg.
 
-![v54  2026-12-09  Line M: line L with four KR 10 rivet arms, each with a twin battery rivet head on an XY float; no compressed air; cycle 149.64 s per bay (planned), 9 arms](docs/evolution/v54.gif)
+![v55  2026-12-09  Line N: line M with its KR 210 timed within the pair gripper's physics limits, and a physics record of both bay types; cycle 149.62 s per bay (planned), 9 arms](docs/evolution/v55.gif)
 
-The recording shows a bay of 9 modules (`rover_cell_line_m`).
+The recording shows a bay of 9 modules (`rover_cell_line_n`).
 
 | Version | Cycle time | One bay | Failures per bay | Physics share | Arms | Part count | Placement error | Mass in transit | Gates |
 |---|---|---|---|---|---|---|---|---|---|
-| v54, 9 modules | 149.64 s per bay (planned) | 160.32 s | 0.166 | 0 | 9 | 37 | none | 7908.0 kg (whole cell) | all 7 pass |
-| v54, 8 modules | 145.98 s per bay (planned) | 153.78 s | 0.149 | 0 | 9 | 37 | none | 7908.0 kg (whole cell) | all 6 pass |
+| v55, 9 modules | 149.62 s per bay (planned) | 160.24 s | 0.166 | 0.903 | 9 | 37 | none | 7908.0 kg (whole cell) | all 7 pass |
+| v55, 8 modules | 145.97 s per bay (planned) | 153.69 s | 0.149 | 0.906 | 9 | 37 | none | 7908.0 kg (whole cell) | all 6 pass |
 
 [The rover cell: two 20 ft platforms and a rover in the lane: progress and versions](rover_cell/progress.md)
 
