@@ -2,13 +2,14 @@
 
 Branch `org/389-find-whether-the-cell-may`. Report only: the reference on `main` is unchanged.
 The figures below come from `python3 site/site_cell_window.py` at this branch (about 2 min on 4 cores).
+Its output at the branch's merge of `main` cb4f71d (cell v55) is `site_cell_window.txt` here.
 The study's inputs are `site/cell_noise.json` and `reference_site.json` (`cell_window_h`,
 `cell_stand_share`, `stock_bays`, `stock_pick_s`).
 
 **Verdict: show it only as a labelled case. Do not land it as the reference.** If the Secretary
 agreed, the cell building bays alone 07:00-22:00 into a stock would give **1,773 modules a day**
-against the reference's 1,299 (+36.5 %). The cell would then build 06:00-24:00 for 2,056 a day
-(+58.3 %). Bomen's consent has no "inaudible" exemption. Its only route is "unless the Secretary
+against the reference's 1,299 (+36.5 %). The cell would then build 06:00-24:00 for 2,057 a day
+(+58.4 %). Bomen's consent has no "inaudible" exemption. Its only route is "unless the Secretary
 agrees otherwise", case by case. No record shows the Secretary agreeing to evening or night
 module work on an NSW solar farm. Bomen's own department set the standard hours after the
 applicant had proposed evening and night module work.
@@ -76,7 +77,7 @@ has never been used for evening or night module or tracker installation.
 
 ## R2. The cell's sound power after hours, and where it may work
 
-The cell alone at v54 (line M): no rovers driving, no trucks, no telehandler. The night's kits
+The cell alone at v55 (line N: line M with its KR 210 retimed by task 385; the same sources as line M): no rovers driving, no trucks, no telehandler. The night's kits
 are staged by day, and the bays are built onto stands (R3). Sources and their basis are in
 `site/cell_noise.json`; all levels are LwA.
 
@@ -91,8 +92,9 @@ are staged by day, and the bays are built onto stands (R3). Sources and their ba
 | with bowl hoods (-10 dB on the bowls) | 91.0 (84.8-96.7) | makers: 10-25 dB |
 | with bowl hoods and an enclosure (-5 dB) | 86.0 (79.8-91.7) | library: -4 to -6 dB |
 
-- **The air-feeder cut is already in v54.** Line M has battery rivet tools, with no compressor
-  and no air feeder, so the library's "riveter without air feeder -6 dB" is already in v54. The
+- **The air-feeder cut is already in the chosen cell.** Lines M and N (v54, v55) have battery
+  rivet tools, with no compressor and no air feeder, so the library's "riveter without air feeder
+  -6 dB" is already in. The
   rivets no longer dominate; the bowl feeders do.
 - **The 376 derivation is not in this repository.** Run 376's figure for the quiet crew (~101
   dBA, line L's pneumatic rivets) could not be checked line by line.
@@ -108,7 +110,7 @@ site:
 
 The EIS's own receiver table was not found online. Each receiver is placed square off the
 nearest point of its side of the model's site, which gives the shortest distance it could be.
-The cell never moves at v54. Its one stand is at the site's centre, 608 m from the south edge
+The cell never moves at v55. Its one stand is at the site's centre, 608 m from the south edge
 and **1,077 m from R08**. Lp = Lw - 20 log r - 8.
 
 | Reading of the rule | Level | Reference stand (never moved) | If the cell moved (stations of 104 / 52 rows) |
@@ -124,7 +126,7 @@ and **1,077 m from R08**. Lp = Lw - 20 log r - 8.
 ## R3, R4, R6. The cases
 
 The model now takes a cell window and a stock limit from `reference_site.json`. Both are off
-by default: `cell_window_h` 11 and `stock_bays` 0. The reference KPI is unchanged at **1,299**.
+by default: `cell_window_h` 11 and `stock_bays` 0. The reference KPI is unchanged: **1,298.9** on the branch and on `origin/main` (cb4f71d, v55).
 
 With a stock, every bay is built onto a stand, on the cell's own clock. Each placing day of 9.11
 h is followed by the cell's own hours: the hours beyond 18:00, lost to weather and holidays in
@@ -134,18 +136,18 @@ bays in order, by day, each taking the bay's whole time in the cell (no rover ti
 | Cell window | Stand share | Stock limit | Modules a day | vs ref | Limits | Stock needed (bays) | Ground (m2) |
 |---|---|---|---|---|---|---|---|
 | reference = placing window 07-18 | - | 0 | **1,299** | 0 | the cell (its stops) | 0 | 0 |
-| 07-22 | 1.00 (35 dBA; or 25 dBA with bowl hoods) | none | **1,773** | +36.5 % | the cell's hours | 199 | 12,600 |
-| 07-22 | 1.00 | 80 (one evening) | 1,763 | +35.7 % | the cell's hours | 80 | 5,100 |
-| 06-24 | 1.00 | none | **2,056** | +58.3 % | the cell's hours | 729 | 46,000 |
+| 07-22 | 1.00 (35 dBA; or 25 dBA with bowl hoods) | none | **1,773** | +36.5 % | the cell's hours | 204 | 12,900 |
+| 07-22 | 1.00 | 80 (one evening) | 1,764 | +35.8 % | the cell's hours | 80 | 5,100 |
+| 06-24 | 1.00 | none | **2,057** | +58.4 % | the cell's hours | 716 | 45,100 |
 | 06-24 | 1.00 | 130 (one night) | 2,020 | +55.5 % | the stock | 130 | 8,250 |
 | either | 0.00 (25 dBA, no cuts) | - | 1,299 | 0 | the cell | 0 | 0 |
-| the fleet alone (a bay always ready) | | none | 2,324 | +78.9 % | the fleet | | |
+| the fleet alone (a bay always ready) | | none | 2,326 | +79.1 % | the fleet | | |
 
 - **Stands and ground area.** One stand more than the stock is needed (the one in the cell).
   Each stand takes 63 m2 with its share of a rovers' lane (ours). The stand is not designed: it
   is a passive carrier taking the rover's place in the cell, and it is rover cell's machine
   (C13).
-- **The fleet has headroom.** The fleet alone places 2,324 a day, so it does not bind in any
+- **The fleet has headroom.** The fleet alone places 2,326 a day, so it does not bind in any
   case.
 
 **R4, people after hours** (ours): a cell attendant (the reset rule needs one at the cell), a
@@ -164,11 +166,11 @@ Evening and night penalty rates are dollars, not hours. They are not counted her
 
 **R6, deliveries.** Every truck can stay in the standard hours. At 07-22 the site takes:
 
-- 1,971 modules a day: 54.7 pallets, or 3.2 containers of 620;
+- 1,971 modules a day: 54.8 pallets, or 3.2 containers of 620;
 - 232 tubes and 2,203 rails a day.
 
-The longest stretch of the cell's own hours begins 75 bays. Their parts are staged at the cell
-by 18:00: 638 modules (17.7 pallets), 75 tubes and 712 rails. The cell's yard then needs 5 kit
+The longest stretch of the cell's own hours begins 74 bays. Their parts are staged at the cell
+by 18:00: 629 modules (17.5 pallets), 74 tubes and 703 rails. The cell's yard then needs 5 kit
 loads of 48 bays instead of 2. At 06-24 the stretch is 122 bays (28.8 pallets, 6 kit loads). The
 shuttle and its telehandler run by day only.
 
