@@ -8,7 +8,7 @@ the placement scene or the site model changes. Every figure is **pub** (publishe
 
 ```
 git fetch origin org/352-find-whether-the-laden          # the script takes 352's model from git at bae361f
-python3 -I docs/rover-field-speed/rough365.py           # prints every table below (~50 min on 8 cores)
+python3 -I docs/rover-field-speed/rough365.py           # prints every table below (~30 min on 8 cores)
 python3 -I docs/rover-field-speed/rough365.py --check   # and exits 0 only if this README holds them all
 ```
 
