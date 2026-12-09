@@ -334,6 +334,9 @@ The system's own work at 24.4 modules a person-hour sits at Maximo's claimed 24,
 37.5; run 335's 59.5 a feeder-hour counted the 3 feeders only. The low crew (4 a shift) gives 42.4,
 the high (9) 19.0. Over everyone, 19.1 (14.7-31.6), above the 11-15 by hand.
 
+What this crew and the system cost, by trade, and their cost a watt beside the cost by hand (internal
+only): [`docs/site-cost/README.md`](../docs/site-cost/README.md) (task 366), computed from this model's run.
+
 ## The record
 
 JSON lines (gzipped if the path ends `.gz`), one object a line, keys sorted. Times are working
