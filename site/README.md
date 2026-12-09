@@ -270,8 +270,8 @@ each with its own hours from table A4, its clock and its move rule:
 
 <!-- site_figures.py --write: end weather windows -->
 
-The night-work case is 2,590: 2,525 before task 400 (the roaming technician's 4.6-min reset), and
-2,651 at the 20 h window at v54 and the 3.6-min reset (`main` before task 375). Task 373 had 1,042 for the
+History, not rerun: the night-work case was 2,525 before task 400 (the roaming technician's 4.6-min reset),
+and 2,651 at the 20 h window at v54 and the 3.6-min reset (`main` before task 375). Task 373 had 1,042 for the
 consent as written and 1,336.5 for the reference, at v53 and the 3.6-min reset.
 
 **The start month** (the reference case's year average unchanged). The weather is not even over the
@@ -347,9 +347,10 @@ a person takes to clear each. The model now counts the cell's downtime from thos
   stops (each stop longer by q x cycle / failures a bay, about 5.6 s), so its expected downtime is
   counted without drawing rare long repairs. Without a spare reducer or motor an arm waits about two
   weeks (~6.7 % of hours, run 357): the spares are part of the reference.
-- **The cell's uptime, derived:** A = 1 / (1 + q + failures a bay x reset / cycle) = 0.783 (bay of 9),
-  0.796 (bay of 8), **0.789** over the site's bays at v55 and the 4.08-min reset (0.769 at 4.6 before
-  task 400, 0.809 at 3.6 before task 375); `site_run.py` prints it on its `uptime:` line.
+- **The cell's uptime, derived:** A = 1 / (1 + q + failures a bay x reset / cycle), for each bay type and
+  over the site's bays: `site_run.py` prints it on its `uptime:` line ("The figures at this commit", below;
+  the reset table above gives it at each reset). History, not rerun: 0.769 at 4.6 min before task 400, 0.809
+  at 3.6 before task 375.
 - **Rovers:** `rover_uptime` 0.90 (ours, run 357: hardware q 0.00805, masts dominate; process stops
   0.10 a trip, `rover_stops_a_trip`, with 15 min to reach and reset a rover), separate from the cell's.
   Moving it moves the figure little (the assumptions' table, below).
@@ -380,11 +381,11 @@ What staffs it:
 **one attendant at the cell every shift** (the crew's `cell_attendant`, "The crew"), standing within
 ~30 m so that a stop is cleared in about 2 min, with the shift's technician, based at the cell since task 400, for
 the escalations.
-Without the attendant the figure falls by a fifth. Every cut the rover cell makes to its failures a
-bay reaches the site figure by itself: failures a bay -20 % gives 1,381 (+3.7 %). The cheapest lever
-task 372 found is a spare rivet head swapped tool-free (-0.70 min, about +3.4 %, the rover cell's).
-The cell's hardware is small beside the stops: q halved 1,335 (+0.2 %), doubled 1,327 (-0.4 %)
-(`site_run.run_case` with `cell_hardware_q` overridden, task 400).
+Without the attendant the figure falls by about a fifth (the table's 10-min row). Every cut the rover cell
+makes to its failures a bay reaches the site figure by itself (the levers' table below, "rover-cell: failures a
+bay -20 %"). The cheapest lever task 372 found is a spare rivet head swapped tool-free (-0.70 min, about +3.4 %,
+the rover cell's study, not rerun). The cell's hardware is small beside the stops: its row "The cell's hardware
+downtime" in "Assumptions of ours" below, halved and doubled.
 
 ## The crew (task 347)
 
@@ -444,15 +445,16 @@ of runs 357 and 364). `site_crew.py` does the arithmetic; `site_run.py` prints i
 
 The lines `site_run.py` prints for the crew are in "The figures at this commit" below.
 
-**At this commit** (paid over the 11 h window, cell v55, the technician based at the cell, 1,332 a day): the
-system's own work gives **17.3** modules a paid person-hour, **below** the robot-assisted crews' claimed 24
-(Maximo) and 37.5 (Luminous), above the 11-15 by hand; the low crew (4 a shift) gives 30.3, the high (9) 13.5.
-Over everyone, **13.5** (10.4-22.4), inside the 11-15 by hand. Basing the technician at the cell adds no
-person: before task 400 (the technician roaming, 1,299 a day) it was 16.9 and 13.1. (At the 20 h window it was 18.9 and 14.7 at
-v54, 18.5 and 14.4 at v53 (task 371): the daylight window pays 11 h for 9.11 worked, 83 %, where the
-20 h window paid 20 for 17.71, 89 %, and the slower reset sets fewer modules an hour; task 347's 24.4
-was at 3,469 a day.) Run 335's
-59.5 a feeder-hour counted the 3 feeders only.
+<!-- site_figures.py --write: begin crew (from docs/site-figures/; do not edit) -->
+
+**At this commit** (`python3 site/site_run.py` at `c0f23d2`: paid over the 11 h window, cell v55, the cell's reset 4.08 min, 1,332 a day): the system's own work gives **17.3** modules a paid person-hour, **below** the robot-assisted crews' claimed 24 (Maximo) and 37.5 (Luminous), above the 11-15 by hand; the low crew (4 a shift) gives 30.3, the high (9) 13.5. Over everyone, **13.5** (10.4-22.4), inside the 11-15 by hand.
+
+<!-- site_figures.py --write: end crew -->
+
+History, not rerun: before task 400 (the technician roaming, 1,299 a day) the two rates were 16.9 and 13.1;
+at the 20 h window they were 18.9 and 14.7 at v54, 18.5 and 14.4 at v53 (task 371): the daylight window pays
+11 h for 9.11 worked, 83 %, where the 20 h window paid 20 for 17.71, 89 %; task 347's 24.4 was at 3,469 a day.
+Run 335's 59.5 a feeder-hour counted the 3 feeders only.
 
 What this crew and the system cost, by trade, and their cost a watt beside the cost by hand (internal
 only): [`docs/site-cost/README.md`](../docs/site-cost/README.md) (task 366; task 375 repriced it at the daylight window with the award's weights), computed from this model's run.
@@ -502,9 +504,9 @@ holds it to `site.json`). About 2 min; ffmpeg and DejaVu Sans Mono; raw frames u
 (default `~/video`).
 
 The films in `docs/site/` were remade by `tools/video/site_film.sh` at task 400 (commit e93f8ba on its
-branch, the site model as landed: the technician based at the cell, 1,332 modules a day, the rovers' only,
-cell v55, 9.11 h worked a day, the cell's uptime 0.789, 131.3 days; fleet 15, the other film, 1,342 a day; their counters count every module
-set, the row-end crew's included); they name their commit. Their clock shows work from 07:00, the
+branch, the site model as landed; the reference case and fleet 15, the other film). What each shows is in
+`docs/site/site.json`, written from its record, and in the root README's site section (`pages.py write`); their
+counters count every module set, the row-end crew's included; they name their commit. Their clock shows work from 07:00, the
 cell "stopped 16:07-18:00: weather, holidays (averaged)", then "site closed 18:00-07:00 (working
 window)". `docs/site/site.json` carries the crew (`site_crew.py`) and the window for the README's
 site section.
@@ -818,7 +820,7 @@ installing modules at night.**
 Task 380. A second case at another site, **not the system's figure**: the reference stays Bomen by
 daylight (`reference_site.json`, the KPI, the figures above). Bomen may not be worked at night (task
 376). This case measures the night lever at one site: the same working system (cell v55, 10 rovers at
-2 m/s, the 4.08-min reset with the technician based at the cell (task 400; 4.6 before it), the cell's uptime 0.789) by daylight and through the night, so that the
+2 m/s, the reference's reset with the technician based at the cell, as the table's caption below names it) by daylight and through the night, so that the
 hours are not mixed with a change of site.
 
 **No public record shows modules installed at night, here or anywhere.** No consent, permit,
@@ -893,15 +895,17 @@ Night against daylight at the same site: **+1,456 modules a day (+147 %)**, from
 
 <!-- site_figures.py --write: end benban -->
 
-The night window gains more than its hours: it leaves out 14:00-18:00, the hottest hours, and loses less
-to heat (3.09 h) than 06:00-02:00 does (5.02 h) or than daylight's 11 h do (4.05 h). Daylight at Benban
-is worse than at Bomen (991 against 1,332 a day, 6.79 h against 9.11): from April to October the
-afternoon is over 35 degC (B2: 9.3 h of 11 lost a day in August). The worst month for the night window
-is August, 8.52 of 20 h lost. Modules an hour worked are the same at both sites (146 against 146: the
-cell is the limit, and its rovers keep up on the longer, narrower site, longest laden drive 1.14 km).
-Task 378, with Bomen's layout and the 3.6-min reset, found 2,450 (18-14) and 2,154 (06-02); at the
-4.08-min reset that is about 2,390 and 2,100 (the uptimes' ratio). Its weather loss was 3.28 and 5.30 h (this task: 3.23 and
-5.20; 378 counted the gusts on their own, this task puts each hour to its first cause, heat first).
+<!-- site_figures.py --write: begin benban prose (from docs/site-figures/; do not edit) -->
+
+From `docs/site-benban/benban_cases.json` (above) and the reference's `python3 site/site_run.py` at `c0f23d2`: the night window gains more than its hours (+147 % modules for 20 h open a day against 11): it leaves out 14:00-18:00, the hottest hours, and loses less to heat (3.09 h) than 06:00-02:00 does (5.02 h), and less than daylight's 11 h do (4.05 h). Daylight at Benban is worse than at Bomen (991 against 1,332 a day, 6.79 h worked against 9.11). Modules an hour worked are the same at both sites (146 at Benban, 146 at Bomen): the cell is the limit, and its rovers keep up on the longer, narrower site.
+
+<!-- site_figures.py --write: end benban prose -->
+
+From April to October the afternoon is over 35 degC (the site's weather tables, `sites/benban_16_2.weather.md`, B2:
+9.3 h of 11 lost a day in August). The worst month for the night window is August, 8.52 of 20 h lost.
+History, not rerun: task 378, with Bomen's layout and the 3.6-min reset, found 2,450 (18-14) and 2,154 (06-02),
+losing 3.28 and 5.30 h a day to the weather (it counted the gusts on their own; the table above puts each hour
+to its first cause, heat first). The table above, at this site's layout and the current reset, replaces it.
 
 **The film.** `tools/video/site_film_second.sh` makes a fresh record of the night case at the commit
 checked out and writes, from it alone, `docs/site-benban/benban_night.mp4` (1920x1080, 36 s),
@@ -962,39 +966,45 @@ night pay rates (dollars, not hours).
 Every value below is ours (`reference_site.json`) but the move, derived from its steps (above), and
 the hours, derived from the window and the weather (above, "Working hours and weather"; the window is Goulburn River's approvals, task 375), and
 the cell's uptime, derived from its stops (above, "Stops and uptime").
-Modules the rovers set a day with the value halved and doubled, the best move rule chosen again each time,
-**not rerun since task 375**: `site_sensitivity.py` at 8a7800a, around the reference of that tree (1,299, the
-former roaming technician's 4.6-min reset; cell v54, 9.11 h, fleet 10 at 2 m/s, the envelope of 355). The
-reference is now 1,332 (the technician based at the cell, 4.08 min, task 400); the shares move little;
-the figure is most sensitive to the first rows. Halving the hours halves the figure and doubling them
+The figure is most sensitive to the first rows. Halving the hours halves the figure and doubling them
 doubles it: every wait keeps its share of the working time.
+
+<!-- site_figures.py --write: begin assumptions (from docs/site-figures/; do not edit) -->
+
+`python3 site/site_sensitivity.py` at `362fd4b` (each assumption of ours halved and doubled, the rest the reference's, the best move rule chosen again; a value held at its bound says so; rows by the larger move; cell v55, fleet 10 at 2.0 m/s, 9.11 h worked a day, the cell's reset 4.08 min, its uptime 0.789):
+
+Modules the rovers set a day against the reference's **1,332**:
 
 | Assumption | Value | Basis | Halved | Doubled |
 |---|---|---|---|---|
-| Hours worked a day | 9.11 h, every day (derived; public holidays averaged in) | the window 07:00-18:00 every day but the 11 NSW public holidays (Goulburn River's approvals, S20; 10.669 h a calendar day) less the weather's 14.60 % ("Working hours and weather": its limit sets and the other windows there) | 4.555: 649 (-50.0 %) | 18.22: 2,598 (+100.0 %) |
-| Kits the cell's yard holds | 2 | room for the next load while one is used | 1: 1,024 (-21.2 %): the cell waits for every load | 4: 1,299 (0.0 %) |
-| Minutes to clear a stop of the cell | 4.08 min (4.6 when this table was run) | an attendant tries first, 2 min (S16, S17); 26 % escalated to the technician, based at the cell since task 400 (task 372's share by failure mode, S22): 2 + 0.26 x 8.0 ("Stops and uptime"); when this table was run, a roaming technician at 10 min (time S17), 2 + 0.26 x 10, the cell's uptime 0.769 (now 0.789) | 2.3: 1,455 (+12.0 %) | 9.2: 1,064 (-18.1 %) |
-| Bays a row | 10 (85 modules) | published NX rows hold 78-89 modules; 10 keeps the owner's mix in every row | 5: 1,152 (-11.3 %): a row's first bay is a fifth of the modules | 20: 1,366 (+5.1 %) |
-| Each rover's uptime | 0.90 | run 357: hardware q 0.00805, 0.10 stops a trip, 15 min to reach and reset a rover (ours) | 0.45: 1,259 (-3.1 %) | 1 (bound): 1,300 (+0.1 %) |
-| Columns of blocks | 4 (x 11 bands) | a square field like Bomen's | 2: 1,264 (-2.7 %) | 8: 1,291 (-0.6 %) |
-| Corridor width | 20 m | two lanes with headland for a laden turn, the cell's pad between | 10 m: 1,300 (0.0 %) | 40 m: 1,288 (-0.9 %) |
-| Gap kept between rovers | 1 m | beyond their half lengths | 0.5: 1,298 (-0.1 %) | 2: 1,292 (-0.6 %) |
-| The cell's hardware downtime | 0.00603 h an hour (derived) | `cell_parts.csv`: each part's count x MTTR / MTBF, the arms' MTBF published (S18), the rest ours, spares on site | 0.00302: 1,302 (+0.2 %) | 0.01206: 1,292 (-0.5 %) |
-| The row-end crew's time a bay | 600 s | a telehandler and two people lift the bay off the rover and seat it ("Who sets a bay") | 300 s: 1,301 (+0.1 %) | 1,200 s: 1,295 (-0.3 %) |
-| Lateral acceleration at a corner | 1.0 m/s² | about a tenth of the rover's tip limit | 0.5: 1,299 (0.0 %) | 2: 1,299 (0.0 %) |
-| Road width | 6 m | a 4 m track (S5) and the inverter stations' pads | 3: 1,299 (0.0 %) | 12: 1,298 (-0.1 %) |
-| Rover stops a trip | 0.10 | how often (not how long: the rovers' uptime) | 0.05: 1,300 (0.0 %) | 0.2: 1,298 (-0.1 %) |
-| A shuttle load | 48 bays | 12 pallets, 48 tubes, 456 rails, about 21 t on a 13.6 m flatbed | no change | no change |
+| Hours worked a day | 9.11 h, every day (derived; public holidays averaged in) | the window 07:00-18:00 every day but the NSW public holidays (Goulburn River's approvals, S20) less the weather's loss at the proposed limits ("Working hours and weather": its limit sets and the other windows there) | 4.555 h: 666 (-50.0 %) | 18.22 h: 2,664 (+100.0 %) |
+| Kits the cell's yard holds | 2 | room for the next load while one is used | 1: 1,044 (-21.6 %) | 4: 1,332 (0.0 %) |
+| Minutes to clear a stop of the cell | 4.08 min | an attendant tries first (S16, S17), the escalated share (task 372's by failure mode, S22) to the technician based at the cell since task 400 ("Stops and uptime": its composition and its cases) | 2.04 min: 1,474 (+10.6 %) | 8.16 min: 1,110 (-16.7 %) |
+| Bays a row | 10 | published NX rows hold 78-89 modules; the owner's mix of 9 and 8 alternating in every row | 5: 1,181 (-11.3 %) | 20: 1,401 (+5.2 %) |
+| Each rover's uptime | 0.9 | run 357: hardware, stops a trip and the time to reach and reset a rover (ours) | 0.45: 1,291 (-3.1 %) | 1 (held at 1): 1,335 (+0.2 %) |
+| Columns of blocks | 4 (the site's blocks kept) | a square field like Bomen's | 2: 1,296 (-2.7 %) | 8: 1,324 (-0.6 %) |
+| Corridor width | 20 m | two lanes with headland for a laden turn, the cell's pad between | 10 m: 1,333 (+0.1 %) | 40 m: 1,321 (-0.9 %) |
+| Gap kept between rovers | 1 m | beyond their half lengths | 0.5 m: 1,331 (-0.1 %) | 2 m: 1,324 (-0.6 %) |
+| The cell's hardware downtime | 0.00603 h an hour (derived) | `cell_parts.csv`: each part's count x MTTR / MTBF, the arms' MTBF published (S18), the rest ours, spares on site | 0.003015: 1,335 (+0.2 %) | 0.01206: 1,326 (-0.4 %) |
+| The row-end crew's time a bay | 600 s | a telehandler and two people lift the bay off the rover and seat it ("Who sets a bay") | 300 s: 1,333 (+0.1 %) | 1200 s: 1,328 (-0.3 %) |
+| Rover stops a trip | 0.1 | how often (not how long: the rovers' uptime) | 0.05: 1,333 (0.0 %) | 0.2: 1,331 (-0.1 %) |
+| Lateral acceleration at a corner | 1 m/s² | about a tenth of the rover's tip limit | 0.5: 1,331 (-0.1 %) | 2: 1,332 (0.0 %) |
+| Road width | 6 m | a 4 m track (S5) and the inverter stations' pads | 3 m: 1,332 (0.0 %) | 12 m: 1,331 (-0.1 %) |
+| A shuttle load | 48 bays | pallets, tubes and rails for as many bays on a 13.6 m flatbed | no change | no change |
 | A move of the cell | 4.17 h (derived) | the sum of `move_steps` ("The cell's move"); every step scaled | no change | no change |
-| Yard hand's seconds a bay | 45 s | a quarter pallet change, a tube, ten rails | no change (sets people only) | no change |
-| Shuttle speed; loading; unloading | 4.2 m/s; 20 min; 20 min | a laden flatbed on site tracks; a telehandler | no change | no change |
+| Shuttle loading | 1200 s | a telehandler | no change | no change |
+| Shuttle speed | 4.2 m/s | a laden flatbed on site tracks | no change | no change |
+| Shuttle unloading | 1200 s | a telehandler | no change | no change |
+| Yard hand's seconds a bay | 45 s | a quarter pallet change, a tube, ten rails (sets people only) | no change | no change |
 | Module rating | 620 W | a mid bin of the published 610-635 W | MW a day only, in proportion | |
 | Unladen speed | the laden field speed | the step on the tyres binds it, not the load | not varied | |
 
+<!-- site_figures.py --write: end assumptions -->
+
 The fleet (10, the owner's) and the field speed (the envelope's) are not ours: the sweep above
 varies them. The working figure rests most on the hours and the cell's reset time: the hours are a
-window with a published precedent (Goulburn River's approvals; Bomen's consent as written gives 1,017,
-night work 2,525: "Working hours and weather") less a measured weather loss at derived limits; the
+window with a published precedent (Goulburn River's approvals; Bomen's consent as written and night work
+are in the windows' table of "Working hours and weather") less a measured weather loss at derived limits; the
 reset is published for an attended cell (S16, S17) and its escalated share is task 372's from the
 makers' manuals (12.9-38.7 %), but a cell that has not yet run has no stops of its own to time. Before task 361 one uptime of 0.85 (cell and each rover, ours: S7, a first
 machine below a world-class line's 90 %) stood here.
