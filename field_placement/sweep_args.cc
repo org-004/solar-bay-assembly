@@ -54,6 +54,14 @@ int SceneFlag(const std::vector<std::string>& args, std::size_t* i, ModelSetting
     model->cross = RealArg(v) / 100;
   } else if (a == "--crest") {
     model->crest_deg = RealArg(v);
+  } else if (a == "--support") {  // task 305: row (the default) or plain (run 146's hinge at the plain end)
+    if (v != "row" && v != "plain") {
+      std::fprintf(stderr, "placement_sweep: --support row or plain\n");
+      return -1;
+    }
+    model->row_support = v == "row";
+  } else if (a == "--joint-k") {  // task 305: the row's joint, N m/rad; 0 rigid
+    model->joint_k = RealArg(v);
   } else {
     return 0;
   }
@@ -69,6 +77,8 @@ const char* SweepUsage() {
          "    --grade PCT          ground's rise along the row toward the placed bay, % (0; design +-15)\n"
          "    --cross PCT          ground's rise across toward the entry's aisle, % (0; design 0-5, uphill aisle)\n"
          "    --crest DEG          change of grade at the pile behind the joint, > 0 crest, < 0 dip (0)\n"
+         "    --support row|plain  the placed bay on the row (previous bay's pile 0.5 m back) or hinged at its plain end\n"
+         "    --joint-k NM/RAD     the row's joint (0 rigid, the default; 5.79e4 the clearance's)\n"
          "    --tyre-k KN/M        tyres' vertical stiffness per wheel (300; design 150-500), --tyre-zeta Z\n"
          "  a sweep: --sweep N [--seed S] [--first K] [--threads T] [--each]; --mix --sweep N sweeps both types\n"
          "  the controller's, the sensors' and the latch's options: the header of placement_sweep.cc\n"

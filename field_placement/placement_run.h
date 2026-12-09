@@ -211,6 +211,7 @@ struct RunSettings {
   // Run 119: the spring latch of latch_model.h fastens the bays (P8 checks
   // it); false: run 117's ideal roll lock at release.
   bool latch = true;
+  bool engage_offset = true;  // task 305: the bay pitched up at engage over a dip (engage_offset.h)
   LatchDesign latch_design;
   // Run 119's hold test: from 0.1 s after release, ramped over 0.2 s, a pull
   // on the new bay away from the shoulder along the neck's axis (N; 109's
@@ -294,6 +295,7 @@ struct Placement {
   double joint_tilt_deg = 0;   // the bays' axes at the joint, at P8
   double roll_error_deg = 0, far_error_mm = 0, saddle_share = 0;
   double neck_tilt_deg = 0;     // the placed neck's pitch at arrival
+  double neck_rise_deg = 0;     // task 305: less its supports' chord (the bay's own rise)
   double bay_residual_mm = 0;   // the near end's vibration about the bay's span after P2
   double rover_residual_mm = 0;  // the rover's roll at the joint's height after P2
   double pitch_residual_mm = 0;   // the rover's pitch at the joint (5.3 m out) after P2

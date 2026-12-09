@@ -184,22 +184,52 @@ std::string PlacementXml(const Draw& draw, const ModelSettings& settings) {
 
   // The placed bay: straight from its plain end through saddle A's seat.
   // Task 254: a crest (or a dip) at pile A drops (raises) the plain end.
-  const double crest = std::tan(settings.crest_deg * 3.14159265358979 / 180.0) * (bay_length - kSaddleBeforeEnd);
-  const Vec3 plain{draw.prev_x, -bay_length, seat_z + draw.prev_z - crest};
-  const Vec3 line = seat_a - plain;
-  const double yaw = -std::atan2(line.x, line.y);
-  const double pitch = std::atan2(line.z, std::hypot(line.x, line.y));
-  const Mat3 placed_rot = Rz(yaw) * Rx(pitch) * Ry(draw.neck_roll);
-  // Pinned (k = 0) to clamped: k = u/(1-u) * 3EI/L (u = end_fixity < 1).
-  const double span = bay_length - kSaddleBeforeEnd;
-  const double u = std::fmin(draw.end_fixity, 0.98);
-  const double k_end = u / (1.0 - u) * 3.0 * bay.ei / span;
-  xml += Fmt("<body name=\"placed0\" pos=\"%.6f %.6f %.6f\" quat=\"%s\">\n", plain.x, plain.y,
-             plain.z, QuatText(placed_rot).c_str());
-  xml += Fmt("<joint name=\"placed_end_p\" type=\"hinge\" axis=\"1 0 0\" stiffness=\"%.1f\" "
-             "damping=\"2000\"/>\n<joint name=\"placed_end_w\" type=\"hinge\" axis=\"0 0 1\" "
-             "damping=\"2000\"/>\n",
-             k_end);
+  const double crest_slope = std::tan(settings.crest_deg * 3.14159265358979 / 180.0);
+  const double crest = crest_slope * (bay_length - kSaddleBeforeEnd);
+  if (settings.row_support) {
+    // Task 305: the row's support. The previous bay's neck end, 0.5 m from
+    // its own pile (prev_x, prev_z) to the joint, hinged on that pile; the
+    // rest of the previous bay (a span of the pile spacing, pinned at its far
+    // pile) is the hinge's spring, 3EI/S, whose zero is the span's end slope
+    // under its own weight, wS^3/(24EI) up, on the chord from its far pile
+    // (on the ground's line behind pile A, no error) to this one. The placed
+    // bay's plain end is joined to it at the joint (ModelSettings::joint_k).
+    const double s_prev = bay_length;  // pile spacing: one pile a bay
+    const Vec3 pile{draw.prev_x, -bay_length - kSaddleBeforeEnd, seat_z + draw.prev_z - crest_slope * bay_length};
+    const Vec3 line = seat_a - pile;
+    const double yaw = -std::atan2(line.x, line.y);
+    const double pitch = std::atan2(line.z, std::hypot(line.x, line.y));
+    const double prev_chord = std::atan2(draw.prev_z + crest_slope * s_prev, s_prev);
+    const double sag = bay.MassPerMetre() * -gravity.z * s_prev * s_prev * s_prev / (24.0 * bay.ei);
+    xml += Fmt("<body name=\"prev_end\" pos=\"%.6f %.6f %.6f\" quat=\"%s\">\n", pile.x, pile.y, pile.z,
+               QuatText(Rz(yaw) * Rx(pitch) * Ry(draw.neck_roll)).c_str());
+    xml += Fmt("<joint name=\"prev_pile_p\" type=\"hinge\" axis=\"1 0 0\" stiffness=\"%.1f\" springref=\"%.9f\" "
+               "damping=\"2000\"/>\n<joint name=\"prev_pile_w\" type=\"hinge\" axis=\"0 0 1\" damping=\"2000\"/>\n",
+               3.0 * bay.ei / s_prev, prev_chord - pitch + sag);
+    xml += LinkInertial(bay, kSaddleBeforeEnd / 2.0, kSaddleBeforeEnd);
+    // At the joint the chain's bending hinge (EI over half the neck end and
+    // half the first link, as BendHinges) in series with the joint's spring.
+    const double k_bend = bay.ei / ((kSaddleBeforeEnd + (bay_length - 1.0) / kPlacedLinks) / 2.0);
+    const double k_joint = settings.joint_k > 0 ? 1.0 / (1.0 / k_bend + 1.0 / settings.joint_k) : k_bend;
+    xml += Fmt("<body name=\"placed0\" pos=\"0 %.6f 0\">\n", kSaddleBeforeEnd);
+    xml += Fmt("<joint name=\"row_joint_p\" type=\"hinge\" axis=\"1 0 0\" stiffness=\"%.1f\" damping=\"2000\"/>\n",
+               k_joint);
+  } else {
+    const Vec3 plain{draw.prev_x, -bay_length, seat_z + draw.prev_z - crest};
+    const Vec3 line = seat_a - plain;
+    const double yaw = -std::atan2(line.x, line.y);
+    const double pitch = std::atan2(line.z, std::hypot(line.x, line.y));
+    const Mat3 placed_rot = Rz(yaw) * Rx(pitch) * Ry(draw.neck_roll);
+    // Pinned (k = 0) to clamped: k = u/(1-u) * 3EI/L (u = end_fixity < 1).
+    const double u = std::fmin(draw.end_fixity, 0.98);
+    const double k_end = u / (1.0 - u) * 3.0 * bay.ei / (bay_length - kSaddleBeforeEnd);
+    xml += Fmt("<body name=\"placed0\" pos=\"%.6f %.6f %.6f\" quat=\"%s\">\n", plain.x, plain.y,
+               plain.z, QuatText(placed_rot).c_str());
+    xml += Fmt("<joint name=\"placed_end_p\" type=\"hinge\" axis=\"1 0 0\" stiffness=\"%.1f\" "
+               "damping=\"2000\"/>\n<joint name=\"placed_end_w\" type=\"hinge\" axis=\"0 0 1\" "
+               "damping=\"2000\"/>\n",
+               k_end);
+  }
   const double first = (bay_length - 1.0) / kPlacedLinks;
   const bool chain = settings.axial_chain;
   for (int i = 0; i < kPlacedLinks; ++i) {
@@ -231,6 +261,7 @@ std::string PlacementXml(const Draw& draw, const ModelSettings& settings) {
   xml += Fmt("<site name=\"neck_tip\" pos=\"0 %.4f 0\" size=\"0.005\"/>\n", 1.0 + kNeckLength);
   xml += "</body>\n";
   for (int i = 0; i < kPlacedLinks; ++i) xml += "</body>\n";
+  if (settings.row_support) xml += "</body>\n";  // task 305: the previous bay's end
 
   // The rover (see the header): the bay's centre over its origin.
   const RoverMachine& rover = Rover();
