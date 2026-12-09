@@ -150,11 +150,23 @@ are set. K's rivet station is kept as it is: four KR 20 rivet arms, tack then fi
 
 ## Placement window (325's probe, `offsets.py --corners`, 64 corners)
 
-PROBE
+Platform b moved rigidly with 325's probe build (`rack_pose.patch`, applied to build the
+checker and reverted, never committed), at each corner of 325's window: 0..+100 mm out at both
+ends, ±50 mm along, ±20 mm height, ±0.25° tilt. Nominal: 667 rows, 0 fail; the lane row is
+0.0752 m (limit 0.050). **64 corners, 0 with failing pose rows.** Line L moves no rivet arm; the
+module arm stands on platform a, which the probe holds fixed.
 
 ## Mixed runs (`run_mixed.sh`, THREADS=1)
 
-MIXED
+- 9,9,9,8,8,8: 892.74 s, **17.50 s a module**, changeover 9 → 8 +4.00 s.
+- 8,8,8,9,9,9: 901.80 s, **17.68 s a module**, changeover 8 → 9 −8.33 s.
+- Both exit 0 with 0 verify faults. Least clearance 0.0525 m, arm to arm 0.0534 m, joint margin
+  10.00°.
+- Two fixes were needed:
+  - `NameLineRunPoints` names a take row that spans pallets. Each take then finds its module on
+    its frame's pallet.
+  - The verifier reads each bay's own layout for the pair: module 7 is alone at 8, and the
+    second of a pair at 9.
 
 ## Not done
 

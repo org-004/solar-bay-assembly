@@ -6,43 +6,43 @@ Program 1 since 2026-12-02 (layouts on base rover_lane, run 093): two 20 ft plat
 
 ## Where it stands
 
-The chosen version is v52, "Line K: line J with four KR 20 rivet arms in place of eight, each module held for its two tack rivets".
+The chosen version is v53, "Line L: one KR 210 on line K's pedestal sets both modules of a stop at once with a two-module gripper".
 
 | Rank | Measure | Value | Unit | Better | How known | Basis |
 |---|---|---|---|---|---|---|
-| P0 | cycle_s | 136.16 | s per bay | lower | planned | the committed plan's 3 bays back to back: (end of bay 2's bay_out - start of bay 0's tube_in) / 3; kinematic, on assumed speeds and process times |
-| not ranked | one_bay_s | 146.95 | s | - | planned | bay 0 of the committed plan alone, from the start of its tube_in to the end of its bay_out |
-| not ranked | interval_s | 130.52 | s | - | planned | from the end of bay 1's bay_out to the end of bay 2's |
+| P0 | cycle_s | 153.35 | s per bay | lower | planned | the committed plan's 3 bays back to back: (end of bay 2's bay_out - start of bay 0's tube_in) / 3; kinematic, on assumed speeds and process times |
+| not ranked | one_bay_s | 163.54 | s | - | planned | bay 0 of the committed plan alone, from the start of its tube_in to the end of its bay_out |
+| not ranked | interval_s | 147.89 | s | - | planned | from the end of bay 1's bay_out to the end of bay 2's |
 | P0 | failures_per_bay | 0.166 | - | lower | modelled | count of operations by kind x rates of scores/rates.json; 100% of it on rates of basis ours |
-| P0 | physics_share | 0.902 | - | higher | measured | physics/rover_cell_line_k.json: steps 131 (module_arm_a 12 of 12, module_arm_b 15 of 15, nut_arm_0 10 of 10, nut_arm_1 10 of 10, rail_arm_0 15 of 15, rail_arm_1 15 of 15, rivet_arm_0a 15 of 15, rivet_arm_0b 15 of 15, rivet_arm_1a 12 of 12, rivet_arm_1b 12 of 12) of modules 0, 2, 1, 4, 3, 6, 5, 8, 7 (9 of the record's 9 takes of one bay) and rails 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 (10 of the record's 10 rail sets) carried out in physics, 132.494794 s of one bay's 146.953040 s counted |
-| P1 | part_count | 39 | - | lower | counted | pieces of equipment by the rule of layout/scorecard.md |
-| P1 | arms | 10 | arms | lower | counted | arms of the layout |
-| P1 | driven_axes | 73 | - | lower | counted | arm joints, tracks, driven tools and grips by the rule of layout/scorecard.md |
+| P0 | physics_share | 0 | - | higher | counted | no committed, repeatable run in physics of this layout's arms and parts |
+| P1 | part_count | 37 | - | lower | counted | pieces of equipment by the rule of layout/scorecard.md |
+| P1 | arms | 9 | arms | lower | counted | arms of the layout |
+| P1 | driven_axes | 66 | - | lower | counted | arm joints, tracks, driven tools and grips by the rule of layout/scorecard.md |
 | P1 | placement_mm | none | mm | lower | none | nothing is held or sensed in this cell; the stand-in cell's figure is another cell's |
-| P0 | mass_in_transit_kg | 16978.5 | kg | lower | counted | the whole cell in transit, everything counted (owner, 2026-12-08): the sum of its 100 rows of rover_cell/mass/rows.csv; published 5653.2, derived 7915.1, ours 3410.2 kg; no generator (the cell runs on site power) |
-| beside | transit_load_a_kg | 8919.0 | kg | lower | counted | platform a's rows (its skid and all it carries) |
-| beside | transit_load_b_kg | 8059.5 | kg | lower | counted | platform b's rows (its skid and all it carries) |
-| P1 | assumed_kg | 11325.3 | kg | lower | counted | kilograms whose basis is not published: derived 7915.1 + ours 3410.2 |
-| beside | assumed_kg_derived | 7915.1 | kg | lower | counted | basis derived: computed from published inputs by our rule (pedestals, skid members) |
-| beside | assumed_kg_ours | 3410.2 | kg | lower | counted | basis ours: an estimate with its reasoning |
-| beside | robotics_in_transit_kg | 7824.0 | kg | lower | counted | the figure counted before task 329: the checker's transport row less infed parts (arms, tools, items), no skid, controller, cabling or power |
+| P0 | mass_in_transit_kg | 14109.4 | kg | lower | counted | the whole cell in transit, everything counted (owner, 2026-12-08): the sum of its 90 rows of rover_cell/mass/rows.csv; published 4424.1, derived 6368.4, ours 3316.9 kg; no generator (the cell runs on site power) |
+| beside | transit_load_a_kg | 9133.0 | kg | lower | counted | platform a's rows (its skid and all it carries) |
+| beside | transit_load_b_kg | 4976.4 | kg | lower | counted | platform b's rows (its skid and all it carries) |
+| P1 | assumed_kg | 9685.3 | kg | lower | counted | kilograms whose basis is not published: derived 6368.4 + ours 3316.9 |
+| beside | assumed_kg_derived | 6368.4 | kg | lower | counted | basis derived: computed from published inputs by our rule (pedestals, skid members) |
+| beside | assumed_kg_ours | 3316.9 | kg | lower | counted | basis ours: an estimate with its reasoning |
+| beside | robotics_in_transit_kg | 5865.0 | kg | lower | counted | the figure counted before task 329: the checker's transport row less infed parts (arms, tools, items), no skid, controller, cabling or power |
 | P2 | input_tolerance | none | mm | higher | none | nothing is sensed in this cell, so no error of the infed parts is measured or corrected |
 | P2 | plan_s | none | s | lower | none | the committed plan does not hold the time plan_layout took |
-| P0 | s_per_module | 15.58 | s per module | lower | planned | three bays of 8 modules and three of 9 back to back, all the seconds over all 51 modules: (cycle_s at 8 + cycle_s at 9) / 17; cycle_s at 9 (rover_cell_line_k) 136.16 s, at 8 (rover_cell_line_k_m8) 128.71 s |
-| mix | s_per_module_m9 | 15.13 | s per module | lower | planned | cycle_s at 9 / 9, rover_cell_line_k |
-| mix | s_per_module_m8 | 16.09 | s per module | lower | planned | cycle_s at 8 / 8, rover_cell_line_k_m8's committed plan |
-| mix | s_per_module_worse | 16.09 | s per module | lower | planned | the larger of the two types' seconds a module: 8 modules |
-| mix | s_per_module_bound | 9.64 | s per module | lower | counted | (bound at 8 + bound at 9) / 17, each cycle_bound's bound_s of rover_cell/bound/<layout>.json: 81.91 and 81.91 s |
+| P0 | s_per_module | 17.87 | s per module | lower | planned | three bays of 8 modules and three of 9 back to back, all the seconds over all 51 modules: (cycle_s at 8 + cycle_s at 9) / 17; cycle_s at 9 (rover_cell_line_l) 153.35 s, at 8 (rover_cell_line_l_m8) 150.38 s |
+| mix | s_per_module_m9 | 17.04 | s per module | lower | planned | cycle_s at 9 / 9, rover_cell_line_l |
+| mix | s_per_module_m8 | 18.80 | s per module | lower | planned | cycle_s at 8 / 8, rover_cell_line_l_m8's committed plan |
+| mix | s_per_module_worse | 18.80 | s per module | lower | planned | the larger of the two types' seconds a module: 8 modules |
+| mix | s_per_module_bound | 10.14 | s per module | lower | counted | (bound at 8 + bound at 9) / 17, each cycle_bound's bound_s of rover_cell/bound/<layout>.json: 84.90 and 87.49 s |
 
 | Gate | Figure | Limit | Result |
 |---|---|---|---|
 | check_rows_failed | 0 rows | <= 0 rows | pass |
 | least_clearance_m | 0.0531 m | >= 0.05 m | pass |
 | least_work_clearance_m | 0.0189 m | >= 0.015 m | pass |
-| transit_load_a_kg | 8919.0 kg | <= 13608.0 kg | pass |
-| transit_load_b_kg | 8059.5 kg | <= 13608.0 kg | pass |
+| transit_load_a_kg | 9133.0 kg | <= 13608.0 kg | pass |
+| transit_load_b_kg | 4976.4 kg | <= 13608.0 kg | pass |
 | motor_torque_ratio | 0.87 1 | <= 0.88 1 | pass |
-| s_per_module | 15.5807 s | < 18 s | pass |
+| s_per_module | 17.8665 s | < 18 s | pass |
 
 The measures and gates are defined in [the scorecard](../layout/scorecard.md).
 
@@ -77,6 +77,7 @@ The measures and gates are defined in [the scorecard](../layout/scorecard.md).
 | v50 | 2026-12-08 | Line I: line H without hold-downs, each rail held by its rail arm while its strap is bolted | 130.03 s per bay | 140.33 s | 6 | 31 | 16838.1 kg (whole cell) | planned |
 | v51 | 2026-12-08 | Line J: line I with eight rivet arms in place of the rivet units, each module held until its rivets end | 136.17 s per bay | 147.40 s | 14 | 55 | 19994.9 kg (whole cell) | planned |
 | v52 | 2026-12-08 | Line K: line J with four KR 20 rivet arms in place of eight, each module held for its two tack rivets | 136.16 s per bay | 146.95 s | 10 | 39 | 16978.5 kg (whole cell) | planned |
+| v53 | 2026-12-09 | Line L: one KR 210 on line K's pedestal sets both modules of a stop at once with a two-module gripper | 153.35 s per bay | 163.54 s | 9 | 37 | 14109.4 kg (whole cell) | planned |
 
 The cycle time of a version with a plan is the average bay of three bays planned back to back, (end of bay 2's bay out − start of bay 0's tube in) / 3; "One bay" is its bay 0 alone, from tube in to bay out. A version without a plan has the time of one bay, marked so ([the scorecard](../layout/scorecard.md)).
 
@@ -84,11 +85,86 @@ The cycle time of a version with a plan is the average bay of three bays planned
 
 A filled circle is a cycle time that is planned, a square one that is measured, a hollow circle one that is modelled; a lighter marker is a candidate that was not chosen. A value marked "1 bay" is one bay's; the others are the average of three bays back to back.
 
+## v53 Line L: one KR 210 on line K's pedestal sets both modules of a stop at once with a two-module gripper
+
+![v53  2026-12-09  Line L: one KR 210 on line K's pedestal sets both modules of a stop at once with a two-module gripper; cycle 153.35 s per bay (planned), 9 arms](../docs/evolution/v53.gif)
+
+2026-12-09, chosen, commit the commit that added v53: `git log --format=%h -S '"id": "v53"' -- rover_cell/versions.json | tail -1`
+
+**What changed.** Line K (task 331) with its two KR 210 module arms replaced by one KUKA KR 210 R2700-2 on K's 1.2 m pedestal between the module places, with a two-module gripper (two vacuum frames 1.144 m apart on a spreading axis, 90 kg, ours). It takes a stop's two modules from two pallets beside platform a (frame 1, then frame 2 spread 40 mm) and sets them as one rigid load, holding both until the four tack rivets are set. K's four KR 20 rivet arms tack holes 2/3 at both places, so the two places finish on different rails. New in the planner and verifier (layout/layout_pair.h): a tool's pair and a pallet's frame; a stop's two module sets at one work pose; the pair arm takes the next stop's modules while the stop before is finished (TakesAhead); its postures anchored at its wait pose over pallet 0.
+
+**Why.** The lightest layout passing every gate (329's rule): 16,978.5 -> 14,109.4 kg in transit (a 9,133.0, b 4,976.4 kg; one truck), 10 -> 9 arms. Planned at both types: 153.35 s at 9, 150.38 s at 8; mix 15.58 -> 17.87 s a module against the 18.0 gate; torque 0.87 of 0.88; 0 failing check rows; clearance 0.0529 m. The module arm binds (busy 24.3 s of a 28.7 s stop). Mixed runs verify (17.50 / 17.68 s a module). The gripper with two modules is 95.1 kg m2 against the KR 210's published 105. C6 (the arm bolted to the skid) and C3 fail C16 at the set.
+
+| Rank | Measure | Value | Unit | Better | How known | Basis |
+|---|---|---|---|---|---|---|
+| P0 | cycle_s | 153.35 | s per bay | lower | planned | the committed plan's 3 bays back to back: (end of bay 2's bay_out - start of bay 0's tube_in) / 3; kinematic, on assumed speeds and process times |
+| not ranked | one_bay_s | 163.54 | s | - | planned | bay 0 of the committed plan alone, from the start of its tube_in to the end of its bay_out |
+| not ranked | interval_s | 147.89 | s | - | planned | from the end of bay 1's bay_out to the end of bay 2's |
+| P0 | failures_per_bay | 0.166 | - | lower | modelled | count of operations by kind x rates of scores/rates.json; 100% of it on rates of basis ours |
+| P0 | physics_share | 0 | - | higher | counted | no committed, repeatable run in physics of this layout's arms and parts |
+| P1 | part_count | 37 | - | lower | counted | pieces of equipment by the rule of layout/scorecard.md |
+| P1 | arms | 9 | arms | lower | counted | arms of the layout |
+| P1 | driven_axes | 66 | - | lower | counted | arm joints, tracks, driven tools and grips by the rule of layout/scorecard.md |
+| P1 | placement_mm | none | mm | lower | none | nothing is held or sensed in this cell; the stand-in cell's figure is another cell's |
+| P0 | mass_in_transit_kg | 14109.4 | kg | lower | counted | the whole cell in transit, everything counted (owner, 2026-12-08): the sum of its 90 rows of rover_cell/mass/rows.csv; published 4424.1, derived 6368.4, ours 3316.9 kg; no generator (the cell runs on site power) |
+| beside | transit_load_a_kg | 9133.0 | kg | lower | counted | platform a's rows (its skid and all it carries) |
+| beside | transit_load_b_kg | 4976.4 | kg | lower | counted | platform b's rows (its skid and all it carries) |
+| P1 | assumed_kg | 9685.3 | kg | lower | counted | kilograms whose basis is not published: derived 6368.4 + ours 3316.9 |
+| beside | assumed_kg_derived | 6368.4 | kg | lower | counted | basis derived: computed from published inputs by our rule (pedestals, skid members) |
+| beside | assumed_kg_ours | 3316.9 | kg | lower | counted | basis ours: an estimate with its reasoning |
+| beside | robotics_in_transit_kg | 5865.0 | kg | lower | counted | the figure counted before task 329: the checker's transport row less infed parts (arms, tools, items), no skid, controller, cabling or power |
+| P2 | input_tolerance | none | mm | higher | none | nothing is sensed in this cell, so no error of the infed parts is measured or corrected |
+| P2 | plan_s | none | s | lower | none | the committed plan does not hold the time plan_layout took |
+| P0 | s_per_module | 17.87 | s per module | lower | planned | three bays of 8 modules and three of 9 back to back, all the seconds over all 51 modules: (cycle_s at 8 + cycle_s at 9) / 17; cycle_s at 9 (rover_cell_line_l) 153.35 s, at 8 (rover_cell_line_l_m8) 150.38 s |
+| mix | s_per_module_m9 | 17.04 | s per module | lower | planned | cycle_s at 9 / 9, rover_cell_line_l |
+| mix | s_per_module_m8 | 18.80 | s per module | lower | planned | cycle_s at 8 / 8, rover_cell_line_l_m8's committed plan |
+| mix | s_per_module_worse | 18.80 | s per module | lower | planned | the larger of the two types' seconds a module: 8 modules |
+| mix | s_per_module_bound | 10.14 | s per module | lower | counted | (bound at 8 + bound at 9) / 17, each cycle_bound's bound_s of rover_cell/bound/<layout>.json: 84.90 and 87.49 s |
+
+| Gate | Figure | Limit | Result |
+|---|---|---|---|
+| check_rows_failed | 0 rows | <= 0 rows | pass |
+| least_clearance_m | 0.0531 m | >= 0.05 m | pass |
+| least_work_clearance_m | 0.0189 m | >= 0.015 m | pass |
+| transit_load_a_kg | 9133.0 kg | <= 13608.0 kg | pass |
+| transit_load_b_kg | 4976.4 kg | <= 13608.0 kg | pass |
+| motor_torque_ratio | 0.87 1 | <= 0.88 1 | pass |
+| s_per_module | 17.8665 s | < 18 s | pass |
+
+The measures and gates are defined in [the scorecard](../layout/scorecard.md).
+
+**Against v52.**
+
+Each figure as the two versions' own sources report it; the conditions of a run may differ between them (see each figure's source).
+
+| Measure | Before (v52) | Now (v53) | Difference |
+|---|---|---|---|
+| arms | 10 arms | 9 arms | -1 arms |
+| assumed_kg | 11325.3 kg | 9685.3 kg | -1640.0 kg |
+| assumed_kg_derived | 7915.1 kg | 6368.4 kg | -1546.7 kg |
+| assumed_kg_ours | 3410.2 kg | 3316.9 kg | -93.3 kg |
+| cycle_s | 136.16 s per bay | 153.35 s per bay | +17.19 s per bay |
+| driven_axes | 73 | 66 | -7 |
+| failures_per_bay | 0.166 | 0.166 | -0.0004 |
+| input_tolerance | none | none | not comparable: not known |
+| interval_s | 130.52 s | 147.89 s | +17.37 s |
+| mass_in_transit_kg | 16978.5 kg | 14109.4 kg | -2869.1 kg |
+| one_bay_s | 146.95 s | 163.54 s | +16.59 s |
+| part_count | 39 | 37 | -2 |
+| physics_share | 0.902 | 0 | -0.902 (measured → counted) |
+| placement_mm | none | none | not comparable: not known |
+| plan_s | none | none | not comparable: not known |
+| robotics_in_transit_kg | 7824.0 kg | 5865.0 kg | -1959.0 kg |
+| transit_load_a_kg | 8919.0 kg | 9133.0 kg | +214.0 kg |
+| transit_load_b_kg | 8059.5 kg | 4976.4 kg | -3083.1 kg |
+
+**Files.** [layout](../rover_cell/layouts/rover_cell_line_l.json), [plan](../rover_cell/plans/rover_cell_line_l.json), [scorecard](../rover_cell/scores/rover_cell_line_l.json)
+
 ## v52 Line K: line J with four KR 20 rivet arms in place of eight, each module held for its two tack rivets
 
 ![v52  2026-12-08  Line K: line J with four KR 20 rivet arms in place of eight, each module held for its two tack rivets; cycle 136.16 s per bay (planned), 10 arms](../docs/evolution/v52.gif)
 
-2026-12-08, chosen, commit the commit that added v52: `git log --format=%h -S '"id": "v52"' -- rover_cell/versions.json | tail -1`
+2026-12-08, superseded, commit the commit that added v52: `git log --format=%h -S '"id": "v52"' -- rover_cell/versions.json | tail -1`
 
 **What changed.** Line J (task 319) with its eight rivet arms replaced by four KUKA KR 20 rivet arms, one under each module place on each platform, each setting the two rivets of its side of every module (3.0 s each) at the 790 mm span from below. The module arm holds its module only until the two tack rivets on its outer rail are set (line.rivets_held, by module place), then lets go; the two rivets on the rail the places share are set while it fetches the next module. Each arm leans back over its base (base turned 180 deg from J's) and reaches both of its holes in one IK branch; the placement also passes the pose rows at the 400 and 1,400 mm spans unmoved.
 
