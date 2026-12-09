@@ -1012,6 +1012,10 @@ def main():
         SHARE = a.share
     layout = json.load(open(os.path.join(REPO, "rover_cell", "layouts", a.layout + ".json")))
     notes = {} if a.rule344 else adopt_381(a.layout)
+    for c in CLASSES:  # a class's model as the layout has it (e.g. M's KR 10 rivet arms, task 368)
+        models = {x["model"] for x in layout["arms"] if x["name"].startswith(c["prefix"])}
+        if len(models) == 1:
+            c["model"] = models.pop()
     new = {k: best_design(layout, a.layout, k) for k in "ab"}
     if any(new[k] is None for k in "ab"):
         sys.exit("no skid meets R1's allowable (the pad alone exceeds an arm's)")
@@ -1020,6 +1024,9 @@ def main():
         return
     old = {k: best_design(layout, a.layout, k, True, STEEL_GRATING) for k in "ab"}
     floor = {k: best_design(layout, a.layout, k, floor=True) for k in "ab"}
+    for k in "ab":  # the floor's grating and members merge differently: never above the design
+        if new[k]["total"] + new[k]["peds"] < floor[k]["total"] + floor[k]["peds"]:
+            floor[k] = new[k]
     c_pad = pad_compliance(0.86, 0.86, shape("W14x26")["bf"])
     out = md_r1(c_pad) + [""] + md_cross(c_pad) + [""] + md_skid(new, "") + [""]
     if a.rule325:

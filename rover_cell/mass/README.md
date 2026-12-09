@@ -56,6 +56,11 @@ add rows of its own. Then write its cards again (`bazel run //layout:score_layou
   frame for the rail magazine; Cablofil trays. The GAV HF supply units stay (one gun a unit;
   the GAV 8000 sets stainless only to 5 mm, the GAV NEO publishes no mass): −1,446.7 kg,
   assumed −1,740.8 kg.
+- Task 381 (`docs/rover-cell-skids/skid.py` on main): M's and L's skid and pedestal rows sized
+  to 381's allowables: the rivet arms' ±1.4 mm (the float drawing the rivet's tapered tip in)
+  and the KR 210's set (±1.40 mm along the tube, its moment's change from the camera's look in
+  its plans); L's rivet heads get the XY float (4 x 0.78 kg). M 8,275.1 -> 7,908.0 kg in
+  transit, L 10,845.8 -> 10,370.4. M's rows are written by `docs/rover-cell-line-m/rows.py`.
 
 ## Totals
 

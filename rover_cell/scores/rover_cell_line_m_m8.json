@@ -70,16 +70,16 @@
     {
       "name": "mass_in_transit_kg",
       "rank": "P0",
-      "value": 8275.1,
+      "value": 7908.0,
       "unit": "kg",
       "better": "lower",
       "known": "counted",
-      "basis": "the whole cell in transit, everything counted (owner, 2026-12-08): the sum of its 108 rows of rover_cell/mass/rows.csv; published 2691.9, derived 4350.9, ours 1232.3 kg; no generator (the cell runs on site power)"
+      "basis": "the whole cell in transit, everything counted (owner, 2026-12-08): the sum of its 108 rows of rover_cell/mass/rows.csv; published 2691.9, derived 3989.9, ours 1226.2 kg; no generator (the cell runs on site power)"
     },
     {
       "name": "transit_load_a_kg",
       "rank": "beside",
-      "value": 5804.9,
+      "value": 5500.2,
       "unit": "kg",
       "better": "lower",
       "known": "counted",
@@ -88,7 +88,7 @@
     {
       "name": "transit_load_b_kg",
       "rank": "beside",
-      "value": 2470.2,
+      "value": 2407.9,
       "unit": "kg",
       "better": "lower",
       "known": "counted",
@@ -97,16 +97,16 @@
     {
       "name": "assumed_kg",
       "rank": "P1",
-      "value": 5583.2,
+      "value": 5216.1,
       "unit": "kg",
       "better": "lower",
       "known": "counted",
-      "basis": "kilograms whose basis is not published: derived 4350.9 + ours 1232.3"
+      "basis": "kilograms whose basis is not published: derived 3989.9 + ours 1226.2"
     },
     {
       "name": "assumed_kg_derived",
       "rank": "beside",
-      "value": 4350.9,
+      "value": 3989.9,
       "unit": "kg",
       "better": "lower",
       "known": "counted",
@@ -115,7 +115,7 @@
     {
       "name": "assumed_kg_ours",
       "rank": "beside",
-      "value": 1232.3,
+      "value": 1226.2,
       "unit": "kg",
       "better": "lower",
       "known": "counted",
@@ -257,7 +257,7 @@
     },
     {
       "name": "transit_load_a_kg",
-      "figure": 5804.9,
+      "figure": 5500.2,
       "limit": 13608.0,
       "unit": "kg",
       "holds": "<=",
@@ -266,7 +266,7 @@
     },
     {
       "name": "transit_load_b_kg",
-      "figure": 2470.2,
+      "figure": 2407.9,
       "limit": 13608.0,
       "unit": "kg",
       "holds": "<=",
@@ -1373,8 +1373,8 @@
       "category": "pedestals",
       "item": "pedestal, rivet arms (rivet_arm_0a/rivet_arm_1a), base at 0.90 m",
       "qty": 2,
-      "unit_kg": 90.0,
-      "kg": 180.0,
+      "unit_kg": 60.0,
+      "kg": 120.0,
       "basis": "derived"
     },
     {
@@ -1382,17 +1382,17 @@
       "category": "pedestals",
       "item": "pedestal, module arm (module_arm), base at 1.20 m",
       "qty": 1,
-      "unit_kg": 780.0,
-      "kg": 780.0,
+      "unit_kg": 645.0,
+      "kg": 645.0,
       "basis": "derived"
     },
     {
       "platform": "a",
       "category": "skid",
-      "item": "steel skid a: runners W14x26, 2 x 6.058 m",
+      "item": "steel skid a: runners W14x22, 2 x 6.058 m",
       "qty": 1,
-      "unit_kg": 468.8,
-      "kg": 468.8,
+      "unit_kg": 396.7,
+      "kg": 396.7,
       "basis": "derived"
     },
     {
@@ -1407,19 +1407,28 @@
     {
       "platform": "a",
       "category": "skid",
-      "item": "steel skid a: cross members under arms W14x26, 2 x 2.438 m",
+      "item": "steel skid a: cross members under arms W14x22, 2 x 2.438 m",
       "qty": 1,
-      "unit_kg": 188.7,
-      "kg": 188.7,
+      "unit_kg": 159.6,
+      "kg": 159.6,
       "basis": "derived"
     },
     {
       "platform": "a",
       "category": "skid",
-      "item": "steel skid a: cross members under arms W8x10, 6 x 2.438 m",
+      "item": "steel skid a: cross members under arms W8x10, 4 x 2.438 m",
       "qty": 1,
-      "unit_kg": 217.7,
-      "kg": 217.7,
+      "unit_kg": 145.1,
+      "kg": 145.1,
+      "basis": "derived"
+    },
+    {
+      "platform": "a",
+      "category": "skid",
+      "item": "steel skid a: cross members under arms W6x9, 2 x 2.438 m",
+      "qty": 1,
+      "unit_kg": 65.3,
+      "kg": 65.3,
       "basis": "derived"
     },
     {
@@ -1436,17 +1445,17 @@
       "category": "skid",
       "item": "steel skid a: stiffeners, cap plates, welds (5 % of members)",
       "qty": 1,
-      "unit_kg": 54.8,
-      "kg": 54.8,
+      "unit_kg": 49.4,
+      "kg": 49.4,
       "basis": "ours"
     },
     {
       "platform": "a",
       "category": "skid",
-      "item": "steel skid a: walkway grating aluminium 19-4 swaged 1-1/4 x 3/16 in, 12.9 m2",
+      "item": "steel skid a: walkway grating aluminium 19-4 swaged 1-1/4 x 3/16 in, 13.1 m2",
       "qty": 1,
-      "unit_kg": 200.8,
-      "kg": 200.8,
+      "unit_kg": 204.9,
+      "kg": 204.9,
       "basis": "derived"
     },
     {
@@ -1517,8 +1526,8 @@
       "category": "pedestals",
       "item": "pedestal, rivet arms (rivet_arm_0b/rivet_arm_1b), base at 0.90 m",
       "qty": 2,
-      "unit_kg": 85.0,
-      "kg": 170.0,
+      "unit_kg": 60.0,
+      "kg": 120.0,
       "basis": "derived"
     },
     {
@@ -1542,19 +1551,10 @@
     {
       "platform": "b",
       "category": "skid",
-      "item": "steel skid b: cross members under arms W8x10, 4 x 2.438 m",
+      "item": "steel skid b: cross members under arms W6x9, 8 x 2.438 m",
       "qty": 1,
-      "unit_kg": 145.1,
-      "kg": 145.1,
-      "basis": "derived"
-    },
-    {
-      "platform": "b",
-      "category": "skid",
-      "item": "steel skid b: cross members under arms W6x9, 4 x 2.438 m",
-      "qty": 1,
-      "unit_kg": 130.6,
-      "kg": 130.6,
+      "unit_kg": 261.2,
+      "kg": 261.2,
       "basis": "derived"
     },
     {
@@ -1571,17 +1571,17 @@
       "category": "skid",
       "item": "steel skid b: stiffeners, cap plates, welds (5 % of members)",
       "qty": 1,
-      "unit_kg": 44.7,
-      "kg": 44.7,
+      "unit_kg": 44.0,
+      "kg": 44.0,
       "basis": "ours"
     },
     {
       "platform": "b",
       "category": "skid",
-      "item": "steel skid b: walkway grating aluminium 19-4 swaged 1-1/4 x 3/16 in, 13.9 m2",
+      "item": "steel skid b: walkway grating aluminium 19-4 swaged 1-1/4 x 3/16 in, 14.1 m2",
       "qty": 1,
-      "unit_kg": 217.9,
-      "kg": 217.9,
+      "unit_kg": 220.8,
+      "kg": 220.8,
       "basis": "derived"
     },
     {
