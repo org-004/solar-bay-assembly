@@ -33,7 +33,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
-LAYOUT_NAME = "rover_cell_line_k"
+LAYOUT_NAME = "rover_cell_line_m"  # the chosen line (task 368); 344 sized K
 ROWS = os.path.join(REPO, "rover_cell", "mass", "rows.csv")
 
 G = 9.81
@@ -146,6 +146,104 @@ CLASSES = [
 ]
 
 
+# --- run 381: what each arm class needs now that each rivet head floats -----------------------------
+# R1. The rivet (Howmet Auto-Bulb brochure 2023, published): ABP-4U8 body <= 6.60 mm (A max 0.260 in),
+# hole 6.63-6.91 mm, "a tapered, hole-seeking tip" for "oversized, misaligned or slotted holes";
+# pin retention 1.33 kN (HFS flyer). The tip is drawn, not dimensioned: scaled from the brochure's
+# protruding-head drawing (p. 4; the body 122.5 px across at 400 dpi), its flat face is 3.2 mm across
+# and the taper 45 deg (derived; +-0.3 mm, one pixel of the drawing's 72 ppi raster).
+HOWMET_URL = "https://www.howmet.com/wp-content/uploads/sites/3/2023/05/Auto-Bulb_Brochure.pdf"
+RIVET = dict(body=6.60e-3, hole_min=6.63e-3, face=3.2e-3, face_err=0.3e-3, taper_deg=45.0, pin_kn=1.33)
+SLOT_W = 7.0e-3        # the rail's 7.0 x 9.0 and the frame's 10 x 7 slots: 7.0 both ways (parts.md, 287)
+# The float in each head's mount (run 349, adopted by 368): SCHUNK AGE-F-XY-063-1, published:
+# +-4 mm, return force 12 N (centre) to 25 N (at +-4) by its spring, 2.0 N/mm, repeat accuracy
+# +-0.01 mm, Fd (compression) 3,000 N, 0.78 kg.
+FLOAT = dict(name="SCHUNK AGE-F-XY-063-1", travel=4.0e-3, f0=12.0, f1=25.0, repeat=0.01e-3, fd=3000.0,
+             url="https://schunk.com/us/en/p/000000000000324940")
+MU_TIP = 0.3     # stainless tip on a galvanised or aluminium slot edge (ours)
+MU_FLOAT = 0.1   # the float's sliding friction, a share of the push through it (ours; SCHUNK publishes none)
+MODULE_KG = 32.4  # Jinko (parts.md, published): a module's weight on its four corners resists the push
+
+
+def rivet_capture():
+    """R1: how far off its passage the rivet's tip may arrive and still be drawn in by the float."""
+    bare = (SLOT_W - RIVET["body"]) / 2.0                       # centred slots, no lead-in
+    face_hi = RIVET["face"] + 2 * RIVET["face_err"]
+    nominal = (RIVET["hole_min"] - RIVET["face"]) / 2.0          # the face inside the least passage
+    low = (RIVET["hole_min"] - face_hi) / 2.0
+    allow = math.floor(low * 1e4) / 1e4                          # rounded down to 0.1 mm
+    a = math.radians(RIVET["taper_deg"])
+    ratio = (math.sin(a) - MU_TIP * math.cos(a)) / (math.cos(a) + MU_TIP * math.sin(a))
+    f_lat = FLOAT["f0"] + (FLOAT["f1"] - FLOAT["f0"]) * allow / FLOAT["travel"]
+    push = f_lat / (ratio - MU_FLOAT)
+    corner = MODULE_KG * G / 4.0
+    return dict(bare=bare, nominal=nominal, low=low, allow=allow, ratio=ratio, f_lat=f_lat, push=push,
+                corner=corner, lead=(RIVET["body"] - RIVET["face"]) / 2.0)
+
+
+# R2. The KR 210's set (287's 790 mm rail, parts.md): across the tube the rail's 7.0 slot and the
+# frame's 10 leave +-1.90 mm; along it the frame's 7.0 (+-0.20) and the rail's 9.0 (+-1.20) leave
+# +-1.40 a joint, shared with the rails' own placement (+-1.4 by sensing). The tighter, +-1.40,
+# applies whichever way the base tilts (derived). The camera looks at rest before every approach
+# leg (the layout's approach_legs, run 193): what moves the module against the rails is the change of
+# the KR 210's moment from that look to the set's end, which its plans give (349's base_wrench).
+SET_TOL = 1.40e-3
+CROSSTALK_DIR = os.path.join(REPO, "docs", "rover-cell-rivet-crosstalk")
+
+
+def set_change(name):
+    """The largest change of a module arm's tilting moment (N m, |dMx, dMy| at its base) from the
+    look at the start of an approach leg to the end of the leg and its work, over the layout's plan
+    and its _m8 twin (data/wrench_*.csv.gz), and the count of legs; None without data."""
+    import gzip
+    worst, legs = None, 0
+    for plan in (name, name + "_m8"):
+        path = os.path.join(CROSSTALK_DIR, "data", "wrench_%s.csv.gz" % plan)
+        if not os.path.exists(path):
+            continue
+        segs = {}
+        with gzip.open(path, "rt") as fh:
+            for r in csv.reader(fh):
+                if r[0] == "W" and r[1].startswith("module_arm") and r[3] in ("approach", "work"):
+                    segs.setdefault((r[1], int(r[2])), {}).setdefault(r[3], []).append(
+                        (float(r[9]), float(r[10])))
+        for legs_ in segs.values():
+            if "approach" not in legs_:
+                continue
+            legs += 1
+            m0 = legs_["approach"][0]
+            for mx, my in legs_["approach"] + legs_.get("work", []):
+                d = math.hypot(mx - m0[0], my - m0[1])
+                worst = d if worst is None or d > worst else worst
+    return (worst, legs) if worst is not None else None
+
+
+def has_float(name):
+    """Whether the layout's rows carry the XY float on its rivet heads."""
+    with open(ROWS) as fh:
+        return any(name in r["layouts"].split() and r["item"].startswith("XY float")
+                   for r in csv.DictReader(fh))
+
+
+def adopt_381(name):
+    """Set the classes to what run 381 finds for this layout: the rivet arms' capture with the float
+    (R1) and the KR 210's set tolerance and its changing moment from its plans (R2)."""
+    notes = {}
+    rivet = next(c for c in CLASSES if c["key"] == "rivet")
+    if has_float(name):
+        cap = rivet_capture()
+        rivet.update(tol=cap["allow"], what="rivet's tapered tip into the slots' 6.63 mm least passage, "
+                     "drawn in by the float: ±%.2f mm (Howmet drawing scaled, SCHUNK; derived)" % (cap["allow"] * 1e3))
+        notes["rivet"] = cap
+    module = next(c for c in CLASSES if c["key"] == "module")
+    sc = set_change(name)
+    if sc is not None:
+        module.update(tol=SET_TOL, dm=sc[0], what="module's frame slot over the rail's along the tube, ±1.40 mm "
+                      "(287's slots, derived); moment change from the look %.2f kN m (%d legs of its plans)" % (sc[0] / 1e3, sc[1]))
+        notes["module"] = sc
+    return notes
+
+
 def class_of(name):
     for c in CLASSES:
         if name.startswith(c["prefix"]):
@@ -166,7 +264,7 @@ def allowable(cls, c_pad):
     under M(k max), from the changing moment and the tolerance at reach."""
     ld = loads(cls["model"])
     reach = ARMS[cls["model"]]["reach"]
-    dm = ld["mk"][0] - ld["ms"]               # the dynamic part, normal operation (derived)
+    dm = cls.get("dm") or ld["mk"][0] - ld["ms"]  # what changes: the plans' (381 R2) or 344's rule
     th_tool = SHARE * cls["tol"] / reach       # the tilt the base may change by
     c_total = th_tool / dm
     c_steel = c_total - c_pad
@@ -429,13 +527,16 @@ FITTINGS = [  # 325 (ours unless said): kg each, count
 WELD_ALLOW = 0.05  # stiffeners, cap plates, welds: 5 % of the members (325, ours)
 
 
-def arm_mount(arm, r_in, r_out, c_pad, rule325):
-    """The lightest pedestal + cross members for one arm: (pedestal, members, pairs, figures)."""
+def arm_mount(arm, r_in, r_out, c_pad, rule325, floor=False):
+    """The lightest pedestal + cross members for one arm: (pedestal, members, pairs, figures).
+    floor (381 R4): stiffness not binding, the lightest strong enough."""
     cls = arm["cls"]
     ld = loads(arm["model"])
     mk_max = ld["mk"][1]
     best = None
-    if rule325:  # 321's pedestal at 0.1 mrad, the members at 0.1 mrad, both under M(k max)
+    if floor:
+        cands = [(p, float("inf")) for p in pedestals(arm["model"], arm["z"])]
+    elif rule325:  # 321's pedestal at 0.1 mrad, the members at 0.1 mrad, both under M(k max)
         cands = [(pedestal(arm["model"], arm["z"], 1e-4), 1e-4 / mk_max)]
     else:
         al = allowable(cls, c_pad)
@@ -461,14 +562,14 @@ def arm_mount(arm, r_in, r_out, c_pad, rule325):
     return dict(ped=p, sh=sh, pairs=pairs, c_mem=c_mem, vert=vert / (E * sh["I"]) / pairs)
 
 
-def design(layout, name, rack, r_in, r_out, rule325=False, grating=None):
+def design(layout, name, rack, r_in, r_out, rule325=False, grating=None, floor=False):
     grating = grating or GRATING
     arms = arms_on(layout, rack)
     items = point_items(layout, rack)
     bf = shape("W14x26")["bf"]
     c_pad = pad_compliance(r_in, r_out, bf)
     for a in arms:
-        a["mount"] = arm_mount(a, r_in, r_out, c_pad, rule325)
+        a["mount"] = arm_mount(a, r_in, r_out, c_pad, rule325, floor)
         if a["mount"] is None:
             return None
         a["kg"] = ARMS[a["model"]]["mass"] + a["mount"]["ped"]["kg"]
@@ -539,7 +640,7 @@ def design(layout, name, rack, r_in, r_out, rule325=False, grating=None):
             "c_pad": c_pad, "area": area}
 
 
-def best_design(layout, name, rack, rule325=False, grating=None):
+def best_design(layout, name, rack, rule325=False, grating=None, floor=False):
     """The lightest skid + pedestals over the runner offsets the rollers take (2 cm steps);
     325's rule keeps its runners at +/-0.86 m."""
     if rule325:
@@ -548,7 +649,7 @@ def best_design(layout, name, rack, rule325=False, grating=None):
     steps = [round(RUNNER_RANGE[0] + 0.02 * i, 2) for i in range(10)]
     for r_in in steps:
         for r_out in steps:
-            d = design(layout, name, rack, r_in, r_out, False, grating)
+            d = design(layout, name, rack, r_in, r_out, False, grating, floor)
             if d is not None and (best is None or d["total"] + d["peds"] < best["total"] + best["peds"] - 1e-6):
                 best = d
     return best
@@ -603,7 +704,7 @@ def md_skid(data, tag):
             p = m["ped"]
             ld = loads(arm["model"])
             mkx = ld["mk"][1]
-            dm = ld["mk"][0] - ld["ms"]
+            dm = arm["cls"].get("dm") or ld["mk"][0] - ld["ms"]
             th_ch = dm * (d["c_pad"] + p["c"] + m["c_mem"])
             reach = ARMS[arm["model"]]["reach"]
             dfv = ld["fv"][0] - ld["w"]
@@ -633,7 +734,19 @@ KINDS = (("runners", "runners"), ("cross members under arms", "arm"), ("end head
          ("grating supports", "grating support"), ("stiffeners", "welds"), ("walkway grating", "grating"))
 
 
-# K's skid and pedestal rows as scored before this run (rows.csv at f9056df, task 329: J's skid).
+# Skid and pedestal rows as scored before each run: K before 344 (rows.csv at f9056df, task 329:
+# J's skid); M (368) and L (344's rule) before 381.
+BEFORE_381 = {
+    "rover_cell_line_m": {
+        "a": {"peds": 1300.0, "runners": 468.8, "arm": 406.4, "end header": 188.7, "grating support": 32.7,
+              "welds": 54.8, "grating": 200.8, "fitting": 372.3},
+        "b": {"peds": 290.0, "runners": 396.7, "arm": 275.7, "end header": 188.7, "grating support": 32.7,
+              "welds": 44.7, "grating": 217.9, "fitting": 372.3}},
+    "rover_cell_line_l": {
+        "a": {"peds": 1380.0, "runners": 468.8, "arm": 471.7, "end header": 188.7, "grating support": 32.7,
+              "welds": 58.1, "grating": 199.2, "fitting": 372.3},
+        "b": {"peds": 370.0, "runners": 396.7, "arm": 406.3, "end header": 188.7, "grating support": 32.7,
+              "welds": 51.2, "grating": 217.0, "fitting": 372.3}}}
 BEFORE = {"rover_cell_line_k": {
     "a": {"peds": 1430.0, "runners": 468.8, "arm": 1618.2, "end header": 188.7, "welds": 113.8,
           "grating": 442.9, "fitting": 372.3},
@@ -644,6 +757,8 @@ BEFORE = {"rover_cell_line_k": {
 def rows_before(name):
     """The layout's skid rows by kind and its pedestals, per platform, before this run (BEFORE),
     else from rows.csv."""
+    if name in BEFORE_381:
+        return BEFORE_381[name]
     if name in BEFORE:
         return BEFORE[name]
     out = {k: {"peds": 0.0} for k in "ab"}
@@ -729,7 +844,8 @@ def grating_check():
 
 def emit_rows(name, data):
     """Rows for rover_cell/mass/rows.csv: the layout's skid and pedestal rows (task 344)."""
-    src = "run 344, docs/rover-cell-skids/skid.py (main): R1's allowable, lightest over the runner offsets"
+    src = ("run 381, docs/rover-cell-skids/skid.py (main): 344's rule with 381's allowables (rivet arms: "
+           "the float's capture; KR 210: its set from the plans), lightest over the runner offsets")
     aisc = "https://www.aisc.org/publications/steel-construction-manual-resources/16th-ed-steel-construction-manual/aisc-shapes-database-v16.0/"
     w = csv.writer(sys.stdout, lineterminator="\n")
     for k in "ab":
@@ -740,7 +856,7 @@ def emit_rows(name, data):
             ld = loads(arm["model"])
             w.writerow([name, k, "pedestals", "pedestal, %s (%s), base at %.2f m" % (arm["cls"]["key"] + " arm" + ("s" if n > 1 else ""), "/".join(names), arm["z"]),
                         n, "%.1f" % p["kg"], "derived", "pedestal:%s@%.2f, %s" % (arm["model"], arm["z"], src), KUKA_URL,
-                        "SHS %.0fx%.1f, plates %.0f mm; %.3f mrad under M(k max) %.1f kN m, within R1's steel allowable %.3f (skid.py)" % (
+                        "SHS %.0fx%.1f, plates %.0f mm; %.3f mrad under M(k max) %.1f kN m, within the steel allowable %.3f (381, skid.py)" % (
                             p["b"] * 1000, p["t"] * 1000, ARMS[arm["model"]]["plate"] * 1000, p["theta"] * 1e3,
                             ld["mk"][1] / 1e3, allowable(arm["cls"], d["c_pad"])["th_steel_max"] * 1e3)])
         for label, kg, kind in d["rows"]:
@@ -779,11 +895,112 @@ def _pedestal_groups(arms):
     return groups
 
 
+def crosstalk(name, new, masses, pads=(50, 100, 200)):
+    """381 R3: run 349's cross-talk tools (docs/rover-cell-rivet-crosstalk/crosstalk.py, its data
+    from base_wrench along the committed plans) with this skid's runners, flange and platform
+    masses: per class and pad, the worst tool offset against its hole during an insertion (mm),
+    the insertions overlapping the KR 210 moving, and the insertions; None without data."""
+    import importlib.util
+    path = os.path.join(CROSSTALK_DIR, "crosstalk.py")
+    plans = [p for p in (name, name + "_m8")
+             if os.path.exists(os.path.join(CROSSTALK_DIR, "data", "wrench_%s.csv.gz" % p))]
+    if not os.path.exists(path) or not plans:
+        return None
+    spec = importlib.util.spec_from_file_location("crosstalk_381", path)
+    x = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(x)
+    x.LAYOUTS[name] = dict(lane=2 * HALF_LANE, mass=dict(masses), mix=name + "_m8")
+    for c in CLASSES:
+        if c["key"] in x.TOL:
+            x.TOL[c["key"]] = c["tol"]
+    runners = {k: (new[k]["r_in"], new[k]["r_out"], shape("W14x26")["bf"]) for k in "ab"}
+    init = x.Skid.__init__
+
+    def skid_init(self, side, lane, mass, pad):
+        x.R_IN, x.R_OUT, x.BF = runners[side]
+        init(self, side, lane, mass, pad)
+    x.Skid.__init__ = skid_init
+    out = {}
+    for plan in plans:
+        for pad in pads:
+            for r in x.study(plan, pad * 1e6)["ins"]:
+                o = out.setdefault((r["cls"], pad), [0.0, 0, 0])
+                o[0] = max(o[0], r["err"])
+                o[1] += 1 if (r["moving"] or r["over"] > 0) else 0
+                o[2] += 1
+    return out
+
+
+def own_at_tool(data, key):
+    """The largest changing error at the tool (mm) an arm of the class makes on its own base."""
+    worst = 0.0
+    for k in "ab":
+        for arm in data[k]["arms"]:
+            if arm["cls"]["key"] != key:
+                continue
+            m, p = arm["mount"], arm["mount"]["ped"]
+            ld = loads(arm["model"])
+            dm = arm["cls"].get("dm") or ld["mk"][0] - ld["ms"]
+            worst = max(worst, dm * (data[k]["c_pad"] + p["c"] + m["c_mem"]) * ARMS[arm["model"]]["reach"] + p["dh"])
+    return worst
+
+
+def md_381(notes, xt, new, floor, name):
+    cap = notes.get("rivet")
+    out = ["<!-- r1-381 -->", "| R1 figure | Value | Basis |", "|---|---|---|"]
+    if cap:
+        out += [
+            "| rivet body (A max) / least hole | %.2f / %.2f mm | published (Howmet) |" % (RIVET["body"] * 1e3, RIVET["hole_min"] * 1e3),
+            "| slots, the narrow way (rail 7.0 x 9.0, frame 10 x 7, clip legs) | %.1f mm | published (frame), ours (rail, clip; 287) |" % (SLOT_W * 1e3),
+            "| bare clearance, slots centred (344) | ±%.2f mm | derived |" % (cap["bare"] * 1e3),
+            "| tip's flat face, taper | %.1f ± %.1f mm, %.0f° | derived: Howmet's drawing scaled |" % (RIVET["face"] * 1e3, RIVET["face_err"] * 1e3, RIVET["taper_deg"]),
+            "| lead-in a side (body less face) | %.2f mm | derived |" % (cap["lead"] * 1e3),
+            "| capture: the face inside the least passage (6.63) | ±%.2f nominal, ±%.2f with the drawing's error | derived |" % (cap["nominal"] * 1e3, cap["low"] * 1e3),
+            "| **allowable offset at the tool, used** | **±%.1f mm** | derived |" % (cap["allow"] * 1e3),
+            "| float's travel / repeat accuracy | ±%.1f / ±%.2f mm | published (SCHUNK) |" % (FLOAT["travel"] * 1e3, FLOAT["repeat"] * 1e3),
+            "| float's spring force at the allowable | %.1f N (%.0f N centred, %.0f N at ±4) | published, interpolated |" % (cap["f_lat"], FLOAT["f0"], FLOAT["f1"]),
+            "| side force a unit push makes on the 45° tip (μ %.1f) | %.3f | derived; μ ours |" % (MU_TIP, cap["ratio"]),
+            "| push the tip needs (float friction %.1f of it) | %.1f N | derived; friction ours |" % (MU_FLOAT, cap["push"]),
+            "| what resists it: a module corner's weight / float's Fd / pin retention | %.1f N / %.0f N / %.2f kN | published (Jinko, SCHUNK, Howmet) |" % (cap["corner"], FLOAT["fd"], RIVET["pin_kn"]),
+            "| margin: corner weight over the push | %.2f | derived |" % (cap["corner"] / cap["push"])]
+    sc = notes.get("module")
+    out += ["", "<!-- r2-381 -->", "| R2 figure | 344 | 381 | Basis |", "|---|---|---|---|"]
+    ld = loads("kr210_r2700_2")
+    if sc:
+        out += [
+            "| tolerance of the set | ±2.20 mm (400 mm span, across) | ±%.2f mm (790 rail, along the tube; across ±1.90) | derived (287's slots) |" % (SET_TOL * 1e3),
+            "| changing moment | %.2f kN m (KUKA normal less static) | %.2f kN m (look to set, %d legs of its plans) | derived (349's base_wrench) |" % ((ld["mk"][0] - ld["ms"]) / 1e3, sc[0] / 1e3, sc[1]),
+            "| seen and corrected by the look | none counted | %.0f %% of 344's changing moment, %.0f %% of KUKA's normal | derived |" % (
+                100 * (1 - sc[0] / (ld["mk"][0] - ld["ms"])), 100 * (1 - sc[0] / ld["mk"][0]))]
+    out += ["", "<!-- floor -->", "| Skid | Floor: skid kg | pedestals kg | skid + pedestals | This skid + pedestals | Above the floor |", "|---|---|---|---|---|---|"]
+    for k in "ab":
+        f, n = floor[k], new[k]
+        out.append("| %s | %.1f | %.0f | %.1f | %.1f | %+.1f |" % (k, f["total"], f["peds"], f["total"] + f["peds"],
+                                                         n["total"] + n["peds"], n["total"] + n["peds"] - f["total"] - f["peds"]))
+    ft = sum(floor[k]["total"] + floor[k]["peds"] for k in "ab")
+    nt = sum(new[k]["total"] + new[k]["peds"] for k in "ab")
+    out.append("| **both** | | | **%.1f** | **%.1f** | **%+.1f** |" % (ft, nt, nt - ft))
+    if xt:
+        out += ["", "<!-- crosstalk-381 -->",
+                "| Class | allowable mm | own base, changing, mm | cross-talk mm at 50 / 100 / 200 MN/m³ | overlapping / insertions | margin mm at 50 / 100 / 200 |",
+                "|---|---|---|---|---|---|"]
+        for c in CLASSES:
+            if (c["key"], 100) not in xt:
+                continue
+            own = own_at_tool(new, c["key"])
+            errs = [xt[(c["key"], p)][0] for p in (50, 100, 200)]
+            out.append("| %s | ±%.2f | %.3f | %s | %d / %d | %s |" % (
+                c["key"], c["tol"] * 1e3, own * 1e3, " / ".join("%.2f" % (e * 1e3) for e in errs),
+                xt[(c["key"], 100)][1], xt[(c["key"], 100)][2], " / ".join("%.2f" % ((c["tol"] - own - e) * 1e3) for e in errs)))
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--layout", default=LAYOUT_NAME, help="a layout name with rows in rows.csv")
     ap.add_argument("--check", default=None, help="README whose tables must match")
     ap.add_argument("--rule325", action="store_true", help="325's rule (0.1 + 0.1 mrad), steel grating")
+    ap.add_argument("--rule344", action="store_true", help="344's allowables (no float, KUKA's moment)")
     ap.add_argument("--rows", action="store_true", help="print the layout's skid and pedestal rows")
     ap.add_argument("--pad", type=float, default=None, help="the pad's subgrade modulus, MN/m3")
     ap.add_argument("--share", type=float, default=None, help="the base's share of a tolerance")
@@ -794,13 +1011,22 @@ def main():
     if a.share is not None:
         SHARE = a.share
     layout = json.load(open(os.path.join(REPO, "rover_cell", "layouts", a.layout + ".json")))
-    old = {k: best_design(layout, a.layout, k, True, STEEL_GRATING) for k in "ab"}
+    notes = {} if a.rule344 else adopt_381(a.layout)
+    for c in CLASSES:  # a class's model as the layout has it (e.g. M's KR 10 rivet arms, task 368)
+        models = {x["model"] for x in layout["arms"] if x["name"].startswith(c["prefix"])}
+        if len(models) == 1:
+            c["model"] = models.pop()
     new = {k: best_design(layout, a.layout, k) for k in "ab"}
     if any(new[k] is None for k in "ab"):
         sys.exit("no skid meets R1's allowable (the pad alone exceeds an arm's)")
     if a.rows:
         emit_rows(a.layout, new)
         return
+    old = {k: best_design(layout, a.layout, k, True, STEEL_GRATING) for k in "ab"}
+    floor = {k: best_design(layout, a.layout, k, floor=True) for k in "ab"}
+    for k in "ab":  # the floor's grating and members merge differently: never above the design
+        if new[k]["total"] + new[k]["peds"] < floor[k]["total"] + floor[k]["peds"]:
+            floor[k] = new[k]
     c_pad = pad_compliance(0.86, 0.86, shape("W14x26")["bf"])
     out = md_r1(c_pad) + [""] + md_cross(c_pad) + [""] + md_skid(new, "") + [""]
     if a.rule325:
@@ -809,6 +1035,8 @@ def main():
     c6 = c6_paper(c_pad)
     before = {k: sum(v for kk, v in rows_before(a.layout)[k].items()) + rows_load(a.layout, k) for k in "ab"}
     after = {k: new[k]["total"] + new[k]["peds"] + rows_load(a.layout, k) for k in "ab"}
+    xt = None if a.rule344 else crosstalk(a.layout, new, after)
+    out += [""] + md_381(notes, xt, new, floor, a.layout)
     out += ["", "<!-- c6 -->", "C6 on paper: the KR 210's members %d pairs %s -> %d pairs %s (%+.1f kg), grating %+.1f kg a skid." % (
         c6["old"][1], c6["old"][0]["name"], c6["new"][1], c6["new"][0]["name"], c6["d_mount"], c6["d_grating"])]
     out += [""] + md_road([("%s, rows before" % a.layout, before["a"], before["b"]),
@@ -824,10 +1052,18 @@ def main():
             k, new[k]["total"], ", ".join("%s %.1f" % (n.split(",")[0], kg) for n, kg, _ in new[k]["rows"]), new[k]["peds"]))
     for cls in CLASSES:
         al = allowable(cls, c_pad)
-        summary.append("R1 %s arm (%s): may change %.4f mrad at the base (%.0f %% of %s); pad %.4f; steel allowable %.3f mrad under M(k max) %.1f kN m "
-                       "[tolerance: published/derived parts.md; M(k) normal/max: published KUKA (KR 210 R3300-2 K), scaled for KR 20/KR 10 (ours, 321); static moment: 321's lever rule (ours); share and pad modulus: ours]" % (
-                           cls["key"], cls["model"], al["th_tool"] * 1e3, SHARE * 100, cls["what"], al["th_pad"] * 1e3,
-                           al["th_steel_max"] * 1e3, al["ld"]["mk"][1] / 1e3))
+        basis = {"rivet": "[tolerance: 381 R1, the float's capture of Howmet's tapered tip (drawing scaled, derived) in the slots (published/derived)]"
+                 if "rivet" in notes else "[tolerance: published/derived parts.md, no float]",
+                 "module": "[tolerance: 381 R2, 287's slots along the tube (derived); changing moment: the plans' look-to-set change (derived, 349's base_wrench)]"
+                 if "module" in notes else "[tolerance: parts.md (derived); M(k): published KUKA (R3300-2 K), 321's static rule (ours)]"}.get(
+                     cls["key"], "[tolerance: published/derived parts.md or ours; M(k): KUKA's scaled (ours, 321)]")
+        summary.append("allowable %s arm (%s): tolerance ±%.2f mm, base may change %.4f mrad (%.0f %%); pad %.4f; steel %.3f mrad under M(k max) %.1f kN m %s; share and pad modulus ours" % (
+            cls["key"], cls["model"], cls["tol"] * 1e3, al["th_tool"] * 1e3, SHARE * 100, al["th_pad"] * 1e3,
+            al["th_steel_max"] * 1e3, al["ld"]["mk"][1] / 1e3, basis))
+    ft = sum(floor[k]["total"] + floor[k]["peds"] for k in "ab")
+    nt = sum(new[k]["total"] + new[k]["peds"] for k in "ab")
+    summary.append("R4 floor (transit, winch-off and handling only; stiffness not binding): skid a %.1f + pedestals %.0f, skid b %.1f + pedestals %.0f = %.1f kg; this skid %.1f kg, %+.1f above it" % (
+        floor["a"]["total"], floor["a"]["peds"], floor["b"]["total"], floor["b"]["peds"], ft, nt, nt - ft))
     if a.check:
         readme = open(a.check).read()
         missing = [blk for blk in text.split("\n\n") if blk.strip() and blk.strip() not in readme]
