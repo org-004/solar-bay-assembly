@@ -18,3 +18,15 @@
   `--check` exits 0 only if the envelope holds those fields.
 - `drive327.py` sizes at 327's 2,440 kg and 1.0 m/s, so it now reports the drive fields as differing.
 - Entry in `interfaces/README.md`, "Changes", 2026-12-09 (task 362).
+
+# The soft-tyre suspension, the design soils and the published charge voltage (task 374)
+
+- `envelope374.py` (`python3 -I docs/rover-drive/envelope374.py [--check]` from the repository's root; numpy and
+  scipy; ~3 s; output in `envelope374_output.txt`): reads run 370's tables from git (`README370.md` at `658d05e`,
+  branch `org/370-rover-pothole-speed`; no ride is re-simulated), re-computes 370's cross-slope lean with run 352's
+  geometry (`speed352.py` at `bae361f`), re-reads the least point from 370's grid, and prints the `suspension_*`,
+  `tyre_*`, `soil_*` and `accel_start_soft_ground` fields `interfaces/rover_envelope.json` records, the battery
+  at 2.7 V a cell, the masses before and after, and what re-sizing the drive for +0.4 kg would move. `--check`
+  exits 0 only if the envelope holds those fields and task 362's `drive_*` and `battery_*` (via `envelope362.py`,
+  whose `V_CELL_MAX` this task set to SCiB's published 2.7 V; `envelope362_output.txt` re-made).
+- Entry in `interfaces/README.md`, "Changes", 2026-12-09 (task 374).

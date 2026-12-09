@@ -59,7 +59,9 @@ BATT_KG = BEST[1]                                    # modules x 14 kg x 1.15 + 
 CELLS = K_MOD * 24                                   # pub (SCIB_MOD): a 2p12s module holds 24 cells
 
 # ---------------------------------------------------------------- R2: the string at the contacts
-V_CELL_MAX, V_CELL_MEAN, V_CELL_LOW, V_CELL_NOM = 2.8, 2.4, 2.2, 2.3   # 360's 2.8 / 2.4 (ours); low ours; nom pub
+# task 374: the full charge is Toshiba SCiB's published maximum, 2.7 V a cell (pub, found by run 365); 360's 2.8
+# was ours. The mean 2.4 and the low 2.2 are ours, the nominal 2.3 pub; none of them rests on the full charge.
+V_CELL_MAX, V_CELL_MEAN, V_CELL_LOW, V_CELL_NOM = 2.7, 2.4, 2.2, 2.3
 CONTACT_V_LISTED, CONTACT_A = 60.0, D.CONTACT_A      # pub (ENDURO): UL 583 at 60 V DC; 600 A a set
 SETS = 2
 
@@ -213,7 +215,7 @@ def tables(full):
     out.append(("battery", md(("battery and charging (R2)", "value", "basis"), [
         ("chemistry, cells", f"LTO, Toshiba SCiB 20 Ah, {CHOSEN['cells']} cells = {K_MOD} module-equivalents of 2p12s", "pub (360: SCIB_MOD)"),
         ("string", f"{CHOSEN['series']}s{CHOSEN['par']}p: {CHOSEN['v_nom']:.1f} V nominal, {CHOSEN['v_max']:.1f} V at "
-                   f"{V_CELL_MAX} V a cell", "der / ours (2.8 V: 360)"),
+                   f"{V_CELL_MAX} V a cell", "der / pub (2.7 V: SCiB, 365; 360's 2.8 was ours)"),
         ("energy nominal / usable (85 %)", f"{CHOSEN['kwh']:.2f} / {CHOSEN['usable']:.2f} kWh", "pub (SCIB)"),
         ("mass", f"{CHOSEN['kg']:.1f} kg (cells as modules' 14 kg / 24 cells x 1.15 pack + 2 collectors x 6 kg)",
          "pub / ours (360)"),

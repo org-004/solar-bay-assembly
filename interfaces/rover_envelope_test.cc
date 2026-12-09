@@ -3,7 +3,9 @@
 // their units, in order; a value for every field but the six left open,
 // which the reader refuses; figures that hold together; the two bays of the
 // mix asked for by module count (run 194); task 355's suspension and 1.29 m
-// body (run 352); task 362's drive at 2.0 m/s and battery (run 360). The portal it
+// body (run 352); task 362's drive at 2.0 m/s and battery (run 360); task 374's
+// soft suspension and soil tyre (run 370), design soils (run 367) and the
+// published charge voltage (run 365). The portal it
 // replaced (run 105) stays readable, status "superseded", with the figures
 // the portal cells read. The reader refuses to hand out a figure that is not
 // set.
@@ -93,8 +95,12 @@ const std::vector<std::pair<std::string, std::string>> kFields = {
     // (run 352; interfaces/README.md).
     {"speed_travel_locked", "m/s"},
     {"tyre_section_width_max", "m"},
+    // Added by task 374: the working tyre on all ground (run 370).
+    {"tyre_vertical_stiffness", "N/m"},
+    {"tyre_deflection_ratio", "1"},
     {"suspension_frequency", "Hz"},
     {"suspension_damping_ratio", "1"},
+    {"suspension_rebound_ratio", "1"},  // task 374 (run 370)
     {"suspension_travel", "m"},
     {"suspension_least_frequency", "Hz"},
     {"suspension_least_damping_ratio", "1"},
@@ -119,6 +125,11 @@ const std::vector<std::pair<std::string, std::string>> kFields = {
     {"battery_string_voltage_nominal", "V"},
     {"battery_contact_current_max", "A"},
     {"battery_contact_current_rated", "A"},
+    // Added by task 374: the design soils and the start on soft ground (run 367).
+    {"soil_cone_index_min", "Pa"},
+    {"soil_cone_index_max", "Pa"},
+    {"soil_cone_index_gentle_start", "Pa"},
+    {"accel_start_soft_ground", "m/s^2"},
 };
 
 // The fields of run 105's portal, the first 21 of kFields.
@@ -375,8 +386,9 @@ TEST(RoverEnvelope, HandsOutTheDriveForTheGrade) {
   // The laden mass it was sized at is the rover everything counted with this
   // drive and the battery: mass 1,500 + mast tops, carriages and wheels 290
   // (the scene) + the steering + reeving 20 + the sensors + the suspension +
-  // the drive + the battery, and the 9-module bay.
-  EXPECT_NEAR(kMass, e.value("mass") + 290.0 + e.value("steering_added_mass_max") + 20.0 + e.value("sensors_mass") +
+  // the drive + the battery, and the 9-module bay. Task 374's 0.4 kg of
+  // rebound-soft valving is on top: the drive is not re-sized for it.
+  EXPECT_NEAR(kMass + 0.4, e.value("mass") + 290.0 + e.value("steering_added_mass_max") + 20.0 + e.value("sensors_mass") +
                          e.value("suspension_added_mass") + e.value("drive_mass") + e.value("battery_added_mass") +
                          e.bay_value(9, "mass"),
               0.1);
@@ -395,7 +407,8 @@ TEST(RoverEnvelope, HandsOutTheBatteryChargedAtTheCell) {
   EXPECT_NEAR(e.value("battery_energy_nominal"), series * parallel * 20.0 * 2.3 * 3600.0, 3600.0);
   EXPECT_NEAR(e.value("battery_energy_usable"), 0.85 * e.value("battery_energy_nominal"), 3600.0);
   EXPECT_NEAR(e.value("battery_string_voltage_nominal"), series * 2.3, 0.05);
-  EXPECT_NEAR(e.value("battery_string_voltage_max"), series * 2.8, 0.05);
+  // Toshiba SCiB's published full charge, 2.7 V a cell (run 365; task 374).
+  EXPECT_NEAR(e.value("battery_string_voltage_max"), series * 2.7, 0.05);
   EXPECT_LE(e.value("battery_string_voltage_max"), 60.0);  // Enduro+ UL 583 listing
   EXPECT_DOUBLE_EQ(e.value("battery_contact_current_rated"), 2 * 600.0);
   EXPECT_NEAR(e.value("battery_contact_current_max"), e.value("battery_charge_power") / (series * 2.2), 1.0);
@@ -444,11 +457,13 @@ TEST(RoverEnvelope, HandsOutThePlacementSensors) {
   EXPECT_TRUE(RoverEnvelope::Load(PortalPath()).sensors().empty());
 }
 
-// Task 355: run 352's suspension and body. Unlocked, the suspension gives
-// speed_travel 2.0 m/s on 50 mm steps (the design point 2.0 Hz, 0.3, 32 mm;
-// the least 2.5 Hz, 0.4, 25 mm); locked, the rover is unsprung on its tyres
-// (0.25 m/s at 300 kN/m) and each corner is the oil column (9.0 MN/m) in
-// series with the tyre (150-500 kN/m, run 128). The body is 1.29 m on the
+// Task 355: run 352's suspension and body, softened by task 374 (run 370).
+// Unlocked, on the soil tyre (150 kN/m on all ground), the suspension gives
+// speed_travel 2.0 m/s on run 365's ground with a 100 mm one-track pothole
+// (the design point 1.25 Hz, 0.2, rebound : compression 1 : 3, 97.1 of 100 mm
+// with the cross slope's lean; the least 1.25 Hz, 0.3, 93 mm); locked, the
+// rover is unsprung on its tyres (0.25 m/s at 300 kN/m) and each corner is the
+// oil column (9.0 MN/m) in series with the tyre. The body is 1.29 m on the
 // 1.10 m track with tyres of section <= 0.180 m (Camso's 179 mm fits, BKT's
 // 193 mm does not), inside the body by at least 5 mm a side.
 TEST(RoverEnvelope, HandsOutTheSuspensionAndTheNarrowBody) {
@@ -463,23 +478,39 @@ TEST(RoverEnvelope, HandsOutTheSuspensionAndTheNarrowBody) {
   EXPECT_GE(e.value("width") / 2.0 - outer_wall, 0.005 - 1e-9);
   EXPECT_LT(0.179, e.value("tyre_section_width_max"));  // Camso 6.50-10 10PR fits
   EXPECT_GT(0.193, e.value("tyre_section_width_max"));  // BKT Power Trax HD does not
-  EXPECT_DOUBLE_EQ(e.value("suspension_frequency"), 2.0);
-  EXPECT_DOUBLE_EQ(e.value("suspension_damping_ratio"), 0.3);
-  EXPECT_DOUBLE_EQ(e.value("suspension_travel"), 0.032);
-  EXPECT_DOUBLE_EQ(e.value("suspension_least_frequency"), 2.5);
-  EXPECT_DOUBLE_EQ(e.value("suspension_least_damping_ratio"), 0.4);
-  EXPECT_DOUBLE_EQ(e.value("suspension_least_travel"), 0.025);
-  // The design point is softer than the least, and uses more travel.
-  EXPECT_LT(e.value("suspension_frequency"), e.value("suspension_least_frequency"));
+  EXPECT_DOUBLE_EQ(e.value("suspension_frequency"), 1.25);
+  EXPECT_DOUBLE_EQ(e.value("suspension_damping_ratio"), 0.2);
+  EXPECT_NEAR(e.value("suspension_rebound_ratio"), 1.0 / 3.0, 0.001);
+  EXPECT_DOUBLE_EQ(e.value("suspension_travel"), 0.0971);
+  EXPECT_DOUBLE_EQ(e.value("suspension_least_frequency"), 1.25);
+  EXPECT_DOUBLE_EQ(e.value("suspension_least_damping_ratio"), 0.3);
+  EXPECT_DOUBLE_EQ(e.value("suspension_least_travel"), 0.093);
+  // The design point is no stiffer than the least, damps less and uses more
+  // travel; both stay inside the 200 mm stroke's 100 mm half.
+  EXPECT_LE(e.value("suspension_frequency"), e.value("suspension_least_frequency"));
+  EXPECT_LT(e.value("suspension_damping_ratio"), e.value("suspension_least_damping_ratio"));
   EXPECT_GT(e.value("suspension_travel"), e.value("suspension_least_travel"));
+  EXPECT_LT(e.value("suspension_travel"), 0.100);
   // The bill: 22.37 kg a corner x 4 + power pack 12.9 + oil 4.5 + valve block
-  // 1.67 + controller 0.5.
-  EXPECT_NEAR(e.value("suspension_added_mass"), 4 * 22.37 + 12.9 + 4.5 + 1.67 + 0.5, 0.05);
+  // 1.67 + controller 0.5 (run 352), + 4 x 0.1 kg rebound valving (run 370).
+  EXPECT_NEAR(e.value("suspension_added_mass"), 4 * 22.37 + 12.9 + 4.5 + 1.67 + 0.5 + 0.4, 0.05);
   EXPECT_DOUBLE_EQ(e.value("suspension_lock_time"), 0.046);
+  // One working tyre: run 128's soil point, on all ground.
+  EXPECT_DOUBLE_EQ(e.value("tyre_vertical_stiffness"), 150.0e3);
+  EXPECT_DOUBLE_EQ(e.value("tyre_deflection_ratio"), 0.28);
   const auto locked = [](double tyre) { return 1.0 / (1.0 / tyre + 1.0 / 9.0e6); };
-  EXPECT_NEAR(e.value("suspension_locked_stiffness_min"), locked(150.0e3), 1000.0);
-  EXPECT_NEAR(e.value("suspension_locked_stiffness_max"), locked(500.0e3), 1000.0);
-  EXPECT_LT(e.value("suspension_locked_stiffness_max"), 500.0e3);
+  EXPECT_NEAR(e.value("suspension_locked_stiffness_min"), locked(e.value("tyre_vertical_stiffness")), 1000.0);
+  EXPECT_DOUBLE_EQ(e.value("suspension_locked_stiffness_max"), e.value("suspension_locked_stiffness_min"));
+  EXPECT_LT(e.value("suspension_locked_stiffness_max"), e.value("tyre_vertical_stiffness"));
+  // The design soils (run 367): 0.5-1.5 MPa, a gentle start below 0.7 MPa,
+  // no work below 0.5 MPa.
+  EXPECT_DOUBLE_EQ(e.value("soil_cone_index_min"), 0.5e6);
+  EXPECT_DOUBLE_EQ(e.value("soil_cone_index_max"), 1.5e6);
+  EXPECT_DOUBLE_EQ(e.value("soil_cone_index_gentle_start"), 0.7e6);
+  EXPECT_LT(e.value("soil_cone_index_min"), e.value("soil_cone_index_gentle_start"));
+  EXPECT_LT(e.value("soil_cone_index_gentle_start"), e.value("soil_cone_index_max"));
+  EXPECT_DOUBLE_EQ(e.value("accel_start_soft_ground"), 0.3);
+  EXPECT_LT(e.value("accel_start_soft_ground"), e.value("accel_travel"));
   EXPECT_DOUBLE_EQ(e.value("suspension_power_driving"), 80.0);
   EXPECT_DOUBLE_EQ(e.value("suspension_level_power_peak"), 800.0);
   // mass stays run 140's, the mass tip was derived at; added masses are
