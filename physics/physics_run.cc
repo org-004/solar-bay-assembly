@@ -2,6 +2,7 @@
 // physics/physics_run.h.
 
 #include "physics/physics_run.h"
+#include "physics/physics_run_impl.h"
 
 #include <algorithm>
 #include <cmath>
@@ -37,10 +38,7 @@
 #include "arm/suction.h"
 
 namespace cell::layout {
-namespace {
-
-constexpr double kRadToDeg = 180.0 / std::numbers::pi;
-constexpr double kTouchM = 1e-6;  // A pair near by design closer than this is into each other.
+namespace run_internal {
 
 std::string Fmt(const char* format, ...) {
   char buffer[1024];
@@ -87,8 +85,6 @@ void PlaceAndWeld(mjModel* m, mjData* d, int body, int at, int tool, int tip, in
   mj_forward(m, d);
 }
 
-double Clamp(double v, double lo, double hi) { return std::max(lo, std::min(hi, v)); }
-
 void Widen(PhysicsFigures* into, const PhysicsFigures& f) {
   into->joint_error_mrad = std::max(into->joint_error_mrad, f.joint_error_mrad);
   into->track_error_mm = std::max(into->track_error_mm, f.track_error_mm);
@@ -106,7 +102,8 @@ void Widen(PhysicsFigures* into, const PhysicsFigures& f) {
   }
 }
 
-}  // namespace
+}  // namespace run_internal
+
 
 void AppendSegmentTorque(const std::string& arm, const PhysicsFigures& f) {
   const char* path = std::getenv("SBA_SEGMENT_TORQUE");
@@ -121,234 +118,6 @@ void AppendSegmentTorque(const std::string& arm, const PhysicsFigures& f) {
   std::fclose(out);
 }
 
-struct PhysicsRun::Impl {
-  const Layout* layout = nullptr;
-  const Plan* plan = nullptr;
-  // The layout of the steps' stage (run 204): the tube, the bay built so far
-  // and the rover at that stage's place, which the physics model is built
-  // from; and that place's offset from the first stage's, where the
-  // checker's scene (the first stage's) has them.
-  Layout stage_layout;
-  Eigen::Vector3d stage_offset = Eigen::Vector3d::Zero();
-  PhysicsOptions options;
-  PhysicsResult result;
-
-  // The checker's world: its report, scene, player and a data to measure in.
-  const CheckReport* report_ = nullptr;  // The world's (shared).
-  const LayoutScene* scene = nullptr;
-  std::unique_ptr<PlanPlayer> player;
-  DataPtr measure;
-  int arm = -1;            // Index of the module arm.
-  std::string tool;        // On its flange through the two steps.
-
-  // The physics world.
-  ModelPtr model;
-  DataPtr data;
-  LayoutHandles handles;   // Of the physics model.
-  std::optional<Arm> follower_arm;
-  std::unique_ptr<ArmFollower> follower;
-  std::optional<Suction> suction;
-  int track_motor = -1;
-  double track_lag = 0.0;
-  int module_body = -1;    // The free module, in the physics model.
-  // A rail set (options.rail >= 0): the free rail, its weld, and the part
-  // the arm carries ("module" or "rail") and the body that is it.
-  bool rail_mode = false;
-  int rail_body = -1;
-  int rail_weld = -1;
-  int held_rail_body = -1, tool_body = -1;  // The weld's ends at the rail's grip.
-  std::string part = "module";
-  int carried_body = -1;
-  int pallet_weld = -1;
-  int work_site = -1;      // The tool's working point, in the physics model.
-
-  // In the checker's model.
-  int scene_held_body = -1;     // The held module's body.
-  int scene_set_body = -1;      // The module's (or rail's) body in the bay.
-  std::vector<int> scene_set_geoms;  // Its geoms.
-  int scene_work_site = -1;
-
-  // Plan time.
-  double start = 0.0, end = 0.0, grip_t = 0.0, release_t = 0.0;
-  bool following = false, gripped = false, released = false;
-  bool ended = false, failed = false;
-  long tick = 0;
-  long sample_every = 1;
-  long settle_ticks = 0, hold_ticks = 0, run_ticks = 0;
-
-  // Figures by segment index of the module arm.
-  std::map<int, PhysicsFigures> by_segment;
-  std::vector<double> torque_limit;  // Six joints, then the track.
-  Eigen::VectorXd acceleration, torque;
-
-  double PlanAt(long k) const {
-    const double tau = static_cast<double>(k) * options.timestep;
-    const double hold = static_cast<double>(hold_ticks) * options.timestep;
-    return Clamp(start + (tau - hold), start, end);
-  }
-
-  // The plan's configuration of the module arm at plan time t, clamped to
-  // the two steps, its legs on the smooth reference (task 228,
-  // layout/layout_leg_spline.h).
-  std::unique_ptr<SmoothReference> reference;
-  Config ConfigOf(double t) const { return reference->At(Clamp(t, start, end)); }
-
-  // Angles, speeds and accelerations of the seven axes at plan time t.
-  void Sample(double t, Eigen::VectorXd* q, Eigen::VectorXd* v, Eigen::VectorXd* a) const {
-    const Config c0 = ConfigOf(t - kDifference);
-    const Config c1 = ConfigOf(t);
-    const Config c2 = ConfigOf(t + kDifference);
-    q->resize(7);
-    v->resize(7);
-    a->resize(7);
-    for (int j = 0; j < 7; ++j) {
-      (*q)[j] = c1[j];
-      (*v)[j] = (c2[j] - c0[j]) / (2.0 * kDifference);
-      (*a)[j] = (c2[j] - 2.0 * c1[j] + c0[j]) / (kDifference * kDifference);
-    }
-  }
-
-  void Fail(const std::string& why) {
-    if (!failed) result.error = why;
-    failed = true;
-    ended = true;
-  }
-
-  // Every other arm where the plan has it at plan time t, at rest.
-  void PoseOthers(double t) {
-    const WorldAt w = player->At(t);
-    for (int i = 0; i < static_cast<int>(handles.arms.size()); ++i) {
-      if (i == arm) continue;
-      const ArmHandle& h = handles.arms[i];
-      for (int j = 0; j < 6; ++j) {
-        data->qpos[h.qpos[j]] = w.arms[i].config[j];
-        data->qvel[h.dof[j]] = 0.0;
-      }
-      if (h.track_qpos >= 0) {
-        data->qpos[h.track_qpos] = w.arms[i].config[6];
-        data->qvel[h.track_dof] = 0.0;
-      }
-    }
-  }
-
-  // The track's command at plan time t, with the arm's planned
-  // accelerations in the feedforward.
-  void DriveTrack(double t, bool moving) {
-    if (track_motor < 0) return;  // A fixed base (a line's arm, run 291).
-    const ArmHandle& h = handles.arms[arm];
-    Eigen::VectorXd q, v, a;
-    Sample(t, &q, &v, &a);
-    if (!moving) {
-      v.setZero();
-      a.setZero();
-    }
-    acceleration.setZero(model->nv);
-    torque.setZero(model->nv);
-    for (int j = 0; j < 6; ++j) acceleration[h.dof[j]] = a[j];
-    acceleration[h.track_dof] = a[6];
-    mj_mulM(model.get(), data.get(), torque.data(), acceleration.data());
-    const double kp = model->actuator_gainprm[mjNGAIN * track_motor];
-    data->ctrl[track_motor] = q[6] + track_lag * v[6] +
-                              (torque[h.track_dof] + data->qfrc_bias[h.track_dof]) / kp;
-    follower->SetCarrier({{h.track_dof, a[6]}});
-  }
-
-  // The checker's figures at plan time t: in physics, then in the plan.
-  void Measure(double t, PhysicsFigures* f) {
-    WorldAt w = player->At(t);
-    const std::string name = layout->arms[arm].name;
-    // A pair in a working zone (C16, layout/layout_parts.h) counts with its
-    // relief, as the checker holds it: the figure is held against
-    // clearance_m. Without work_clearance_m there is none.
-    const double relief = ZoneRelief(layout->margins);
-    auto least = [&](const std::vector<Closest>& all, std::string* pair) {
-      double best = kSceneFar;
-      for (const Closest& c : all) {
-        if (c.arm != name && c.other_arm != name) continue;
-        // A pair near by design touching within kTouchM is touching, not into each
-        // other: a released rail settling on its tube meets the open jaws by < 0.5 um (291, 303).
-        if (c.by_design && c.distance > -kTouchM) continue;
-        const double d = c.zone ? c.distance + relief : c.distance;
-        if (d < best) {
-          best = d;
-          if (pair != nullptr) {
-            *pair = c.a + " to " + c.b + (c.by_design ? " (near by design, but into each other)" : "") +
-                    (c.zone ? " (in a working zone, with its relief)" : "");
-          }
-        }
-      }
-      return best;
-    };
-    // The plan's world; its kinematics stay in `measure` for the frames.
-    const std::vector<Closest> planned =
-        InstantDistances(*scene, *report_, *player, w, measure.get());
-    f->plan_clearance_m = least(planned, nullptr);
-    // After a rail set's release the plan's held rail is the magazine's
-    // next one, and the carried rail is on the tube.
-    const bool held = w.arms[arm].held == part && (!rail_mode || t < release_t);
-    Frame planned_frame, physics_frame;
-    if (held) {
-      planned_frame = BodyFrame(*measure, scene_held_body);
-      physics_frame = BodyFrame(*data, carried_body);
-    } else {
-      planned_frame = SiteFrame(*measure, scene_work_site);
-      physics_frame = SiteFrame(*data, work_site);
-    }
-    const auto [mm, deg] = held && !rail_mode ? ModuleError(planned_frame, physics_frame)
-                                              : FrameError(planned_frame, physics_frame);
-    f->frame_error_mm = mm;
-    f->frame_error_deg = deg;
-    f->frame_is_module = held;
-    // The physics world: the arm at its measured joints and track, the
-    // module where the physics has it.
-    const ArmHandle& h = handles.arms[arm];
-    for (int j = 0; j < 6; ++j) w.arms[arm].config[j] = data->qpos[h.qpos[j]];
-    if (h.track_qpos >= 0) w.arms[arm].config[6] = data->qpos[h.track_qpos];
-    const Frame module = BodyFrame(*data, carried_body);
-    const Built built = player->BuiltAt(w);
-    const std::vector<int>& on = rail_mode ? built.rails : built.modules;
-    const bool set =
-        std::find(on.begin(), on.end(), rail_mode ? result.rail : result.module) != on.end();
-    const LayoutHandles& H = scene->handles();
-    // The bay's geoms are then moved by the stage's offset
-    // (InstantDistances), so a set part goes where physics has it less that.
-    Frame module_in_scene = module;
-    module_in_scene.p -= w.stage_offset;
-    auto adjust = [&](mjData* d) {
-      if (held) {
-        MoveGeoms(d, H.arms[arm].held_geoms.at(part), BodyFrame(*d, scene_held_body), module);
-      } else if (set) {
-        MoveGeoms(d, scene_set_geoms, BodyFrame(*d, scene_set_body), module_in_scene);
-      }
-    };
-    std::string pair;
-    const std::vector<Closest> physics =
-        InstantDistances(*scene, *report_, *player, w, measure.get(), adjust);
-    f->clearance_m = least(physics, &pair);
-    f->clearance_pair = pair;
-    f->clearance_t = t;
-  }
-
-  PhysicsFigures& SegmentAt(double t) {
-    const WorldAt w = player->At(t);
-    const int index = w.arms[arm].segment;
-    auto it = by_segment.find(index);
-    if (it == by_segment.end()) {
-      PhysicsFigures f;
-      const Segment& s = plan->arms[arm].segments[index];
-      f.step = s.step;
-      f.kind = s.kind;
-      f.t0 = s.t0;
-      f.t1 = s.t1;
-      it = by_segment.emplace(index, f).first;
-    }
-    return it->second;
-  }
-
-  bool StepOnce();
-  PhysicsStep RecordStep(const PhysicsFigures& f) const;
-  PhysicsResult FinishRail();
-};
 
 bool PhysicsRun::Impl::StepOnce() {
   if (ended) return false;
@@ -389,7 +158,8 @@ bool PhysicsRun::Impl::StepOnce() {
     PlaceAndWeld(model.get(), data.get(), rail_body, held_rail_body, tool_body, work_site, rail_weld);
     gripped = true;
   }
-  if (in_steps && !gripped && t >= grip_t) {
+  if (in_steps && pair.tool != nullptr && !TickPair(t)) return false;
+  if (in_steps && !gripped && t >= grip_t && pair.tool == nullptr) {
     data->eq_active[pallet_weld] = 0;
     GripFailure failure;
     if (!suction->Grip(model.get(), data.get(), &failure)) {
@@ -406,6 +176,8 @@ bool PhysicsRun::Impl::StepOnce() {
   if (in_steps && gripped && !released && t >= release_t) {
     if (rail_mode) {
       data->eq_active[rail_weld] = 0;
+    } else if (pair.tool != nullptr) {
+      ReleasePair();
     } else {
       suction->Release(data.get());
     }
@@ -442,6 +214,7 @@ bool PhysicsRun::Impl::StepOnce() {
     // figures are of the state after it.
     mj_kinematics(model.get(), data.get());
     Measure(now, &f);
+    AppendBaseWrench(now);
   }
   if (tick > hold_ticks + run_ticks) {
     Widen(&result.settle, f);
@@ -568,7 +341,12 @@ std::unique_ptr<PhysicsRun> PhysicsRun::Create(const Layout& layout, const Plan&
   r.arm = r.scene->ArmIndex(take->arm);
   if (r.arm < 0) return fail("no arm " + take->arm);
   r.reference = std::make_unique<SmoothReference>(*r.player, r.arm, take->arm);
-  if (!times.count(take->number) || !times.count(set->number)) {
+  // A pair gripper's run ends with the pair's second set (physics/physics_pair.cc).
+  const BayStep* last = set;
+  if (!r.rail_mode) {
+    if (const std::string bad = r.PlanPair(layout, *take, *set, &last); !bad.empty()) return fail(bad);
+  }
+  if (!times.count(take->number) || !times.count(last->number)) {
     return fail("the plan has no times for the take and the set");
   }
   r.result.arm = take->arm;
@@ -579,12 +357,12 @@ std::unique_ptr<PhysicsRun> PhysicsRun::Create(const Layout& layout, const Plan&
   r.result.take_step = r.rail_mode && !rail_take ? 0 : take->number;
   r.result.set_step = set->number;
   r.start = times[take->number]->start;
-  r.end = times[set->number]->end;
+  r.end = times[last->number]->end;
   double set_work_t = r.start;  // When the set's work starts.
   for (const Segment& g : plan.arms[r.arm].segments) {
     if (g.kind != "work") continue;
     if (g.step == take->number) r.grip_t = g.t1;
-    if (g.step == set->number) r.release_t = g.t1;
+    if (g.step == last->number) r.release_t = g.t1;
     if (g.step == set->number) set_work_t = g.t0;
   }
   if (r.rail_mode && !rail_take) r.grip_t = r.start;  // Held from the step's start.
@@ -593,7 +371,7 @@ std::unique_ptr<PhysicsRun> PhysicsRun::Create(const Layout& layout, const Plan&
   // at the retreat.
   const std::vector<Segment>& segs = plan.arms[r.arm].segments;
   for (size_t k = 0; HeldAtWork(layout, set->kind) && k + 1 < segs.size(); ++k) {
-    if (segs[k].kind == "work" && segs[k].step == set->number && segs[k + 1].kind == "wait") {
+    if (segs[k].kind == "work" && segs[k].step == last->number && segs[k + 1].kind == "wait") {
       r.release_t = segs[k + 1].t1;
     }
   }
@@ -662,6 +440,7 @@ std::unique_ptr<PhysicsRun> PhysicsRun::Create(const Layout& layout, const Plan&
   state.physics_arm = take->arm;
   state.carried_take = r.rail_mode ? layout.pallets.at(0).modules - state.pallet_modules
                                    : take->index;
+  state.pair_take = r.pair.both ? r.pair.take->index : -1;
   r.model = LoadLayoutModel(r.stage_layout, state, paths, &why);
   if (!r.model) return fail(why);
   mjModel* m = r.model.get();
@@ -695,11 +474,13 @@ std::unique_ptr<PhysicsRun> PhysicsRun::Create(const Layout& layout, const Plan&
     for (int k : {r.result.module, r.result.module + 1}) {
       rails.insert(r.handles.rail_geoms[k].begin(), r.handles.rail_geoms[k].end());
     }
+    if (const std::string bad = r.ModelPair(m, &rails); !bad.empty()) return fail(bad);
   }
   for (int g = 0; g < m->ngeom; ++g) {
     m->geom_contype[g] = 0;
     m->geom_conaffinity[g] = 0;
-    const bool module = m->geom_bodyid[g] == r.carried_body;
+    const bool module = m->geom_bodyid[g] == r.carried_body ||
+                        (r.pair.body >= 0 && m->geom_bodyid[g] == r.pair.body);
     if (module) m->geom_contype[g] = 2;
     if (rails.count(g)) m->geom_conaffinity[g] = 2;
     if (module || rails.count(g)) {
@@ -806,6 +587,7 @@ PhysicsResult PhysicsRun::Finish() {
     out.error = "the run ended before the module was gripped and let go";
     return out;
   }
+  if (r.pair.both) return r.FinishPair();
   // The segments in time order, and the two steps.
   PhysicsFigures take, set;
   take.step = out.take_step;
