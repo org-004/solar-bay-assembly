@@ -12,19 +12,19 @@ fleet of 10 rovers and a spares kit for both.
 <!-- site_cost.py --write: begin summary (from the output below; do not edit) -->
 - **Capital: USD 2.26 M to 5.14 M (mid 3.70 M).** The spares kit is USD 0.11-0.23 M of it.
 - **80 % of the mid rests on prices that are ours.** Published list, dealer and used-market prices
-  carry 20 %. The 10 rovers are 57 % of the mid, and no part of a rover's price is known beyond its
+  carry 20 %. The 10 rovers are 58 % of the mid, and no part of a rover's price is known beyond its
   sensors and scanners.
-- **At 5 years and 80 % of days worked, the system costs 0.57-1.82 cents a watt installed (mid 1.18)**,
-  over the 1,332 modules a day (0.826 MW) the rovers set. **The whole site, with the row-end crew's
-  people and its 149 modules a day added, costs 0.66-2.09 (mid 1.34).** By hand, mechanical tracker
+- **At 5 years and 80 % of days worked, the system costs 0.56-1.80 cents a watt installed (mid 1.17)**,
+  over the 1,351 modules a day (0.837 MW) the rovers set. **The whole site, with the row-end crew's
+  people and its 151 modules a day added, costs 0.65-2.06 (mid 1.33).** By hand, mechanical tracker
   labour costs 0.59-1.22 cents a watt, and setting modules alone 0.54-0.73 (run 335's sources).
 - **At the reference the system's range overlaps the hand's, and so does the whole site's**
   (tracker labour 0.59-1.22).
-  The system's mid (1.18) lies inside the hand's range, the whole site's (1.34) above it.
+  The system's mid (1.17) lies inside the hand's range, the whole site's (1.33) above it.
 - **People are 61 % of the system's figure** (at the reference, low and high together): 7 a shift on
   the system and 3 at the row end (task 347's crew).
-- **The three assumptions it is most sensitive to** (the system at 5 y, 80 %, mid 1.18): the crew by trade at its low / high case (site_crew.py), at the mid hours and factor (0.849 / 1.391); life 3 y / 10 y (1.387 / 1.029); hours paid 15.43 / 17.43 h x loaded factor 1.5 / 2.0, the reference crew (1.041 / 1.336).
-  The site model's MW a day: ±10 % gives 1.308 / 1.080.
+- **The three assumptions it is most sensitive to** (the system at 5 y, 80 %, mid 1.17): the crew by trade at its low / high case (site_crew.py), at the mid hours and factor (0.838 / 1.373); life 3 y / 10 y (1.368 / 1.016); hours paid 15.43 / 17.43 h x loaded factor 1.5 / 2.0, the reference crew (1.028 / 1.318).
+  The site model's MW a day: ±10 % gives 1.291 / 1.065.
 <!-- site_cost.py --write: end summary -->
 
 The bullets above are written by `python3 -I docs/site-cost/site_cost.py --write` from the output at this commit
@@ -331,15 +331,15 @@ MOST SENSITIVE: the crew by trade at its low / high case (site_crew.py), at the 
 
 <!-- site_cost.py --write: begin what the figures say (from the output below; do not edit) -->
 - **People carry most of the figure.** 7 people a shift on the system, each trade at its own wage and
-  paid 16.43 h a worked day at the mid, cost USD 5,975 a worked day. Spread over 0.826 MW a day, people
-  alone are 0.72 cents a watt at the mid.
-- **Capital is 0.187-0.427 cents a watt at 5 y and 80 %** (history, not rerun: 0.09-0.21 at the 20 h window
+  paid 16.43 h a worked day at the mid, cost USD 5,975 a worked day. Spread over 0.837 MW a day, people
+  alone are 0.71 cents a watt at the mid.
+- **Capital is 0.184-0.421 cents a watt at 5 y and 80 %** (history, not rerun: 0.09-0.21 at the 20 h window
   before task 375, when the same system set about twice the watts a year).
-- **Below hand does not hold.** At the reference the system's range (0.57-1.82) overlaps the hand's
-  (0.59-1.22), and its mid (1.18) lies inside the hand's range. The low crew alone
-  (4 a shift, other inputs at mid) gives 0.849, inside the hand's range. Run 335 found this labour
+- **Below hand does not hold.** At the reference the system's range (0.56-1.80) overlaps the hand's
+  (0.59-1.22), and its mid (1.17) lies inside the hand's range. The low crew alone
+  (4 a shift, other inputs at mid) gives 0.838, inside the hand's range. Run 335 found this labour
   under 1 % of a plant's cost: the system's case is time kept and scarce people, not cents a watt.
-- **What would move it most:** fewer people on the system (the low crew of 4 a shift gives 0.849), more
+- **What would move it most:** fewer people on the system (the low crew of 4 a shift gives 0.838), more
   modules a day (an attendant clearing stops in 1 min, `site_sensitivity.py --reset`), and longer
   lawful hours (the case "if night work were approved", site/README.md).
 <!-- site_cost.py --write: end what the figures say -->

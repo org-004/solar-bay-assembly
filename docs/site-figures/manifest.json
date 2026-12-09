@@ -2,10 +2,10 @@
  "outputs": {
   "assumptions": {
    "command": "python3 site/site_sensitivity.py",
-   "commit": "362fd4b",
+   "commit": "9574068",
    "file": "assumptions.txt",
-   "fingerprint": "cec479a3640f1ab2",
-   "seconds": 622
+   "fingerprint": "bfc2dfbe29dbd3f7",
+   "seconds": 731
   },
   "inputs": {
    "command": "site_inputs.read and site_weather (A2)",
