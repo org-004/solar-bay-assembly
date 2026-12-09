@@ -29,6 +29,17 @@
 
 namespace cell::layout {
 
+// One curve of a payload diagram in KUKA's form: a load up to kg whose
+// centre of mass lies at most lxy_m from the flange's axis and, along the
+// axis, at most lz_flat_m at lxy_m, rising on a straight line to lz_axis_m on
+// the axis. Read from the datasheet's figure; the reading is ours.
+struct PayloadCurve {
+  double kg = 0.0;
+  double lxy_m = 0.0;
+  double lz_flat_m = 0.0;
+  double lz_axis_m = 0.0;
+};
+
 struct ArmModel {
   std::string key;    // What a layout writes in "model".
   std::string maker;  // The arm as its maker names it.
@@ -42,6 +53,9 @@ struct ArmModel {
   double payload_centre_axial_m = 0.0;
   double payload_centre_lateral_m = 0.0;
   std::string payload_conditions;
+  // The payload diagram's curves above the rated payload, where a datasheet
+  // allows more at shorter load centres; empty where none has been read.
+  std::vector<PayloadCurve> payload_curves;
   double reach_m = 0.0;
   double mass_kg = 0.0;
   std::array<double, 6> joint_lo_deg{};
@@ -107,6 +121,17 @@ inline const std::vector<ArmModel>& ArmCatalog() {
            "down to 75 mm. \"The specific "
            "load case must be verified using KUKA.Load.\" The diagram does "
            "not print what Lz is measured from; the flange is ours.",
+       // The data sheet's payload diagram (page 1, \"Payload diagram\"),
+       // rendered at 600 dpi and read by pixel against its axis ticks (task
+       // 332, docs/rover-cell-rivet-arm/): to about 3 mm. Each curve: kg, Lxy
+       // of its flat part, Lz where the flat part ends, Lz on the axis. The
+       // 10.9 kg label points at the flange (Lz 0); the maximum is 11.1 kg.
+       .payload_curves = {{6.0, 0.158, 0.197, 0.245},
+                          {7.0, 0.141, 0.161, 0.196},
+                          {8.0, 0.128, 0.126, 0.155},
+                          {9.0, 0.108, 0.104, 0.133},
+                          {10.0, 0.101, 0.084, 0.111},
+                          {10.5, 0.097, 0.044, 0.074}},
        .reach_m = 1.101,
        .mass_kg = 55.0,
        .joint_lo_deg = {-170.0, -190.0, -120.0, -185.0, -120.0, -350.0},
@@ -173,6 +198,21 @@ inline const std::vector<ArmModel>& ArmCatalog() {
        .flange_is_site = true},
   };
   return catalog;
+}
+
+// The lightest of the arm's payload curves that holds kg with its centre of
+// mass axial_m along the flange's axis and lateral_m across it, or nullptr.
+inline const PayloadCurve* CurveHolding(const ArmModel& arm, double kg,
+                                        double axial_m, double lateral_m) {
+  const PayloadCurve* best = nullptr;
+  for (const PayloadCurve& c : arm.payload_curves) {
+    if (kg > c.kg + 1e-12 || lateral_m > c.lxy_m + 1e-12) continue;
+    const double lz =
+        c.lz_axis_m + (c.lz_flat_m - c.lz_axis_m) * lateral_m / c.lxy_m;
+    if (axial_m > lz + 1e-12) continue;
+    if (best == nullptr || c.kg < best->kg) best = &c;
+  }
+  return best;
 }
 
 // The entry with this key, or nullptr.

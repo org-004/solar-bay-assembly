@@ -1,0 +1,19 @@
+# Task 349's helper (README.md): what each KR 210 pushes into its mount along
+# the committed plan, by inverse dynamics. It reads libraries private to
+# //layout, so it builds only with --nocheck_visibility and is tagged manual:
+# `bazel test //...` skips it.
+#   bazel build --config=agent --nocheck_visibility //docs/rover-cell-rivet-crosstalk:base_wrench
+load("@rules_cc//cc:cc_binary.bzl", "cc_binary")
+
+cc_binary(
+    name = "base_wrench",
+    srcs = ["base_wrench.cc"],
+    tags = ["manual"],
+    deps = [
+        "//core:mj_handles",
+        "//layout:layout",
+        "//layout:layout_model",
+        "//layout:layout_plan",
+        "@mujoco",
+    ],
+)

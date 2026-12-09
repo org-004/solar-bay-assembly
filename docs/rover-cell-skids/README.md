@@ -1,4 +1,4 @@
-# Skids for the rover cell: the stiffness the arms need, the lightest skid, setting it without a crane (tasks 325, 344)
+# Skids for the rover cell: the stiffness the arms need, the lightest skid, setting it without a crane (tasks 325, 344, 381)
 
 Two studies of the rover cell's P0 measure, **total mass in transit**. Run 325 (f2ddc8d, line J)
 designed the purpose-built skid, sized its cross members to a rule of ours (0.1 mrad of base tilt
@@ -9,6 +9,113 @@ steel skid and pedestals to it and to 325's transit cases (R2) and scores it in
 `rover_cell/mass/rows.csv` (R3). **Basis**: *published* (a maker's or a code's figure, linked),
 *derived* (computed here from published inputs by a stated rule), *ours* (an estimate with its
 reasoning).
+
+## Task 381: the rivet head floats, the KR 210 looks before it sets (line M, chosen v54; and L)
+
+Run 344 sized the skids to two binding allowables: the rivet arms' ±0.20 mm of slot clearance
+(0.050 of a 0.050 mm share used) and the KR 210's set (0.548 of 0.550 mm). Since run 349 each
+rivet head carries an XY float (SCHUNK AGE-F-XY-063-1; M has it since 368, L since this run,
++4 × 0.78 kg). This run re-derives both allowables, re-sizes M's and L's skids and pedestals to
+them with `skid.py` and lands the rows.
+
+### Headline (381)
+
+- **M (chosen v54): skids + pedestals 4,843.2 -> 4,475.9 kg (−367.3); in transit 8,275.1 ->
+  7,908.0 kg** (a 5,804.9 -> 5,500.2, b 2,470.2 -> 2,407.9). By item: pedestals −245 (KR 210
+  780 -> 645, KR 10 rivet arms 90/85 -> 60), runners −72 (skid a W14x26 -> W14x22), cross members
+  under arms −51, welds −6, grating +7. **L: 5,206.4 -> 4,727.8 (−478.6); in transit 10,845.8 ->
+  10,370.4** (a 6,888.2 -> 6,564.2, b 3,957.6 -> 3,806.2; the floats +3.1 kg included).
+- **R1, the rivet with the float: ±1.4 mm, not ±0.20.** Howmet publishes the ABP's blind end as
+  "a tapered, hole-seeking tip" for "oversized, misaligned or slotted holes" and draws it, but
+  gives no dimension. Scaled from its drawing (the body's 6.60 mm as the ruler), the tip's flat
+  face is 3.2 ± 0.3 mm across with a 45° taper: 1.7 mm of lead-in a side. The face lands inside
+  the least passage the rivet needs (its 6.63 mm minimum hole) if the tool is within ±1.71 mm,
+  ±1.41 at the drawing's worst; **±1.4 mm is used** (derived). The float lets the tip slide in:
+  its spring needs 16.6 N at 1.4 mm (SCHUNK, published), which a 37.7 N push makes on the 45° tip
+  (μ 0.3, float friction 0.1 of the push: ours); a module corner weighs 79.5 N (margin 2.1), the
+  float takes 3,000 N. No part of ours is needed. What would settle the scaled figure: Howmet's
+  tip dimension, or calipers on one rivet.
+- **R2, the KR 210's set: what it needs is tighter, what changes is smaller.** With 287's 790 mm
+  rail the module's slot over the rail's leaves ±1.90 mm across the tube and **±1.40 along it**
+  (frame 7.0 ±0.20 + rail 9.0 ±1.20, shared with the rails' own placement; derived), not 344's
+  ±2.20 of the 400 mm rail. But the camera looks at rest before every approach leg (the layout's
+  `approach_legs`, run 193), so only the change of the KR 210's moment from that look to the
+  set's end moves the module against the rails: **5.07 kN m at most over the 81 set legs of M's
+  and L's plans** (349's `base_wrench` data; derived), against 344's 10.96 (KUKA's normal less
+  static) and KUKA's 28.0. The look sees and corrects 54 % of 344's changing moment (82 % of the
+  normal). Net: the KR 210's steel may tilt 0.746 mrad under M(k max), not 0.436.
+- **What binds now** (M): the rivet arms at 0.347 of 0.350 mm (KR 10, own moment, 25 % of ±1.4),
+  the KR 210 at 0.342 of 0.350, the rail arms at 0.318 of 0.350. The cross-talk (349's tools,
+  re-run on M's plans with this skid's runners and masses) puts a rivet tool off its hole by
+  0.81 / 0.39 / 0.20 mm at 50 / 100 / 200 MN/m³; with the arm's own 0.347 that leaves **0.24 /
+  0.66 / 0.86 mm of the ±1.40** (L: 0.38 / 0.71 / 0.89). 368's table set it against the float's
+  ±4 mm travel; the capture (±1.4), not the travel, is the limit.
+- **R4, the floor** (transit, winch-off and handling cases alone, stiffness not binding): **M
+  4,157.3 kg** (a 2,401.1, b 1,756.3), **318.6 kg under this skid**, all on skid a: the KR 210's
+  mount (~230 kg: pedestal 645 -> 510, its W14x22 pair -> W6x9) and the rail arms' (~85 kg).
+  Skid b is at its floor. L's floor 4,409.7, 318.1 under. The rest of each skid (runners,
+  headers, fittings, grating: ~1.5 t a pair) is set by 325's transit and handling cases.
+- **R5.** Pad 50 / 200 MN/m³ (ours: 100): M −134.5 / −417.3 kg against the scored rows (344's
+  rule at those pads: +912.8 / −220.0); L −245.8 / −528.6. Share 15 % (ours: 25 %): M +80.1, L
+  −33.9 (344's rule: +938.9, +1,162.0). **One truck**: M's loaded skids 5,500.2 and 2,407.9 kg
+  (≤ 9,696 each; 7,908.0 on one Landoll 440B-53), L's 6,564.2 and 3,806.2. **Stowed height**:
+  the runners are W14x22 (13.7 in) on both skids, 5 mm shallower than W14x26; the deck stays at
+  0.37 m (325's skid b was W14x22 already), so the stowed top is unchanged, ~279 mm under 13 ft
+  6 in (`docs/transport/transport.json`: 3.813 m on the trailer, 0.301 m under).
+- **R6** does not apply: the float gives ±1.4 mm with no part of ours and the saving is over
+  200 kg on both lines.
+
+<!-- r1-381 -->
+| R1 figure | Value | Basis |
+|---|---|---|
+| rivet body (A max) / least hole | 6.60 / 6.63 mm | published (Howmet) |
+| slots, the narrow way (rail 7.0 x 9.0, frame 10 x 7, clip legs) | 7.0 mm | published (frame), ours (rail, clip; 287) |
+| bare clearance, slots centred (344) | ±0.20 mm | derived |
+| tip's flat face, taper | 3.2 ± 0.3 mm, 45° | derived: Howmet's drawing scaled |
+| lead-in a side (body less face) | 1.70 mm | derived |
+| capture: the face inside the least passage (6.63) | ±1.71 nominal, ±1.41 with the drawing's error | derived |
+| **allowable offset at the tool, used** | **±1.4 mm** | derived |
+| float's travel / repeat accuracy | ±4.0 / ±0.01 mm | published (SCHUNK) |
+| float's spring force at the allowable | 16.6 N (12 N centred, 25 N at ±4) | published, interpolated |
+| side force a unit push makes on the 45° tip (μ 0.3) | 0.538 | derived; μ ours |
+| push the tip needs (float friction 0.1 of it) | 37.7 N | derived; friction ours |
+| what resists it: a module corner's weight / float's Fd / pin retention | 79.5 N / 3000 N / 1.33 kN | published (Jinko, SCHUNK, Howmet) |
+| margin: corner weight over the push | 2.11 | derived |
+
+<!-- r2-381 -->
+| R2 figure | 344 | 381 | Basis |
+|---|---|---|---|
+| tolerance of the set | ±2.20 mm (400 mm span, across) | ±1.40 mm (790 rail, along the tube; across ±1.90) | derived (287's slots) |
+| changing moment | 10.96 kN m (KUKA normal less static) | 5.07 kN m (look to set, 81 legs of its plans) | derived (349's base_wrench) |
+| seen and corrected by the look | none counted | 54 % of 344's changing moment, 82 % of KUKA's normal | derived |
+
+**Readings.** The rivet and rail arms keep 344's rule (KUKA's normal moment less the static,
+scaled); only the KR 210's changing moment is taken from its plans, which hold for a re-plan
+too while the approach legs keep the layout's caps (1 m/s, 6 m/s²: ours). The ±1.40 along the
+tube is given to the KR 210 and to the rail arms each at 344's 25 % share (0.35 mm apiece of
+the joint's 1.40). The pedestal's translation keeps 344's moment (conservative). K has no float
+and keeps 344's figures and rows.
+
+**The floor** (`skid.py`, every mount the lightest strong enough at 1.5 M(k max), runners by
+325's cases):
+
+<!-- floor -->
+| Skid | Floor: skid kg | pedestals kg | skid + pedestals | This skid + pedestals | Above the floor |
+|---|---|---|---|---|---|
+| a | 1501.1 | 900 | 2401.1 | 2719.7 | +318.6 |
+| b | 1516.3 | 240 | 1756.3 | 1756.3 | +0.0 |
+| **both** | | | **4157.3** | **4475.9** | **+318.6** |
+
+**Cross-talk at the new stiffness** (349's `crosstalk.py` on the layout's plans and its `_m8`
+twin: each skid's own runner offsets, the W14 flange, the platform masses of these rows; the
+tool's own changing error added; margin = allowable − own − cross-talk):
+
+<!-- crosstalk-381 -->
+| Class | allowable mm | own base, changing, mm | cross-talk mm at 50 / 100 / 200 MN/m³ | overlapping / insertions | margin mm at 50 / 100 / 200 |
+|---|---|---|---|---|---|
+| rail | ±1.40 | 0.318 | 0.42 / 0.21 / 0.10 | 21 / 57 | 0.67 / 0.87 / 0.99 |
+| rivet | ±1.40 | 0.347 | 0.81 / 0.39 / 0.20 | 51 / 204 | 0.24 / 0.66 / 0.86 |
+| nut | ±1.00 | 0.239 | 0.00 / 0.00 / 0.00 | 0 / 57 | 0.76 / 0.76 / 0.76 |
 
 ## Headline (344)
 
@@ -46,15 +153,19 @@ reasoning).
 
 ## Run it
 
-    python3 -I docs/rover-cell-skids/skid.py                     # K: R1, the skids, saving, trucks
+    python3 -I docs/rover-cell-skids/skid.py                     # M (chosen): R1, the skids, saving, floor, cross-talk, trucks
     python3 -I docs/rover-cell-skids/skid.py --check docs/rover-cell-skids/README.md
-    python3 -I docs/rover-cell-skids/skid.py --rows              # K's rows for rover_cell/mass/rows.csv
+    python3 -I docs/rover-cell-skids/skid.py --rows              # M's rows (docs/rover-cell-line-m/rows.py runs it)
+    python3 -I docs/rover-cell-skids/skid.py --layout rover_cell_line_l --rows   # L's
+    python3 -I docs/rover-cell-skids/skid.py --rule344           # 344's allowables (no float, KUKA's moment)
     python3 -I docs/rover-cell-skids/skid.py --pad 50            # the pad's modulus, MN/m3
     python3 -I docs/rover-cell-skids/skid.py --share 0.5         # the base's share of a tolerance
     python3 -I docs/rover-cell-skids/skid.py --rule325           # also 325's rule on the same layout
 
-`--check` prints each skid's items and total and R1's allowable per arm class with its basis, and
-fails when a table below differs from what the model prints. About 5 s.
+`--check` prints each arm class's allowable with its basis, each skid's items and total and
+381's floor, and fails when a table below differs from what the model prints. About 10 s.
+**Since 381 every generated table below is the chosen line M's with 381's allowables**; 344's
+figures for K stand in its prose.
 
 ## R1 (344): the base stiffness the line needs
 
@@ -83,9 +194,9 @@ steel), the skid sliding on the pad (Fh normal 8.2 kN against ~35 kN of friction
 <!-- r1 -->
 | Arm class | Model, reach m | Tightest tolerance it serves | Tilt it may change, mrad (25 % at reach) | M(k) normal / static / changing, kN m | Pad alone, mrad | **Steel allowable, mrad under M(k max)** (M(k max) kN m) | 325+321's rule |
 |---|---|---|---|---|---|---|---|
-| module | kr210_r2700_2, 2.701 | module on its rails across the tube, ±2.20 mm (hole play; parts.md, derived) | 0.2036 | 28.00 / 17.04 / 10.96 | 0.0957 | **0.436** (44.30) | 0.1 + 0.1 |
+| module | kr210_r2700_2, 2.701 | module's frame slot over the rail's along the tube, ±1.40 mm (287's slots, derived); moment change from the look 5.07 kN m (81 legs of its plans) | 0.1296 | 28.00 / 17.04 / 5.07 | 0.0443 | **0.746** (44.30) | 0.1 + 0.1 |
 | rail | kr20_r1810_2, 1.813 | rail along the tube, ±1.4 mm by sensing (parts.md, 2.8 mm window) | 0.1931 | 2.56 / 1.56 / 1.00 | 0.0088 | **0.745** (4.05) | 0.1 + 0.1 |
-| rivet | kr20_r1810_2, 1.813 | rivet body 6.60 mm into a 7.0 mm slot, ±0.20 mm (parts.md, derived) | 0.0276 | 2.56 / 1.56 / 1.00 | 0.0088 | **0.076** (4.05) | 0.1 + 0.1 |
+| rivet | kr10_r1100_2, 1.101 | rivet's tapered tip into the slots' 6.63 mm least passage, drawn in by the float: ±1.40 mm (Howmet drawing scaled, SCHUNK; derived) | 0.3179 | 0.44 / 0.27 / 0.17 | 0.0015 | **1.279** (0.70) | 0.1 + 0.1 |
 | nut | kr10_r1100_2, 1.101 | socket onto the strap's M8 nut, ±1.0 mm (ours: a socket's chamfer) | 0.2271 | 0.44 / 0.27 / 0.17 | 0.0015 | **0.912** (0.70) | 0.1 + 0.1 |
 
 **Another arm on the same skid** (the pad rocks the whole skid; no member choice changes it):
@@ -94,7 +205,7 @@ steel), the skid sliding on the pad (Fh normal 8.2 kN against ~35 kN of friction
 | Arm class | KR 210 on its skid swinging through M(k normal): skid tilt mrad | at the tool mm | its share (25 %) mm | tolerance mm |
 |---|---|---|---|---|
 | rail | 0.245 | 0.44 | 0.35 | ±1.40 |
-| rivet | 0.245 | 0.44 | 0.05 | ±0.20 |
+| rivet | 0.245 | 0.27 | 0.35 | ±1.40 |
 | nut | 0.245 | 0.27 | 0.25 | ±1.00 |
 
 **Sensitivity** (`--pad`, `--share`): the K skids + pedestals saving is 479 kg at 50 MN/m³, 1,922
@@ -120,62 +231,61 @@ jacks, push-screw lugs, edge angles: 325's fittings unchanged). Candidates tried
 <!-- runner -->
 | Skid | Load kg (rows, less skid; new pedestals) | Runners at (inner, outer) m | Runner | Worst stress MPa (x1.5) | Case | Deflection mm (ends, L/300 = 20.2) | Pad rocking, mrad per 10 kN m |
 |---|---|---|---|---|---|---|---|
-| a | 5664.3 | -0.89, +0.83 | W14x26 (38.7 kg/m) | 61 of 207 | ends | 4.6 | 0.0873 |
-| b | 5156.9 | -0.89, +0.83 | W14x26 (38.7 kg/m) | 72 of 207 | ends | 4.6 | 0.0873 |
+| a | 3885.4 | -0.81, +0.77 | W14x22 (32.7 kg/m) | 61 of 207 | ends | 4.6 | 0.1035 |
+| b | 891.4 | -0.81, +0.77 | W14x22 (32.7 kg/m) | 21 of 207 | ends | 1.6 | 0.1035 |
 
 <!-- arms -->
 | Skid | Arm | Class | x m (+ away from lane) | Pedestal kg (column, plate m) | Members | Tilt under M(k max) mrad: pedestal + members | Changing tilt mrad: pad + steel | At the tool mm (share) | Base moves mm (horizontal, vertical) |
 |---|---|---|---|---|---|---|---|---|---|
-| a | rail_arm_0 | rail | -0.839 | 170 (SHS 250x8.0, 0.55) | W8x10 | 0.228 + 0.361 | 0.0088 + 0.1457 | 0.305 (0.350) | 0.025, 0.009 |
-| a | rail_arm_1 | rail | -0.839 | 170 (SHS 250x8.0, 0.55) | W8x10 | 0.228 + 0.361 | 0.0088 + 0.1457 | 0.305 (0.350) | 0.025, 0.009 |
-| a | module_arm_a | module | +0.160 | 780 (SHS 600x20.0, 0.90) | W14x26 | 0.071 + 0.351 | 0.0957 + 0.1045 | 0.548 (0.550) | 0.008, 0.051 |
-| a | rivet_arm_0a | rivet | -0.740 | 130 (SHS 250x10.0, 0.55) | W12x19 | 0.006 + 0.069 | 0.0088 + 0.0187 | 0.050 (0.050) | 0.000, 0.009 |
-| a | rivet_arm_1a | rivet | -0.740 | 130 (SHS 250x10.0, 0.55) | W12x19 | 0.006 + 0.069 | 0.0088 + 0.0187 | 0.050 (0.050) | 0.000, 0.009 |
-| b | nut_arm_0 | nut | -1.019 | 60 (SHS 100x6.0, 0.40) | W6x9 | 0.561 + 0.167 | 0.0015 + 0.1801 | 0.239 (0.250) | 0.039, 0.003 |
-| b | nut_arm_1 | nut | -1.019 | 60 (SHS 100x6.0, 0.40) | W6x9 | 0.561 + 0.167 | 0.0015 + 0.1801 | 0.239 (0.250) | 0.039, 0.003 |
-| b | module_arm_b | module | +0.160 | 780 (SHS 600x20.0, 0.90) | W14x26 | 0.071 + 0.351 | 0.0957 + 0.1045 | 0.548 (0.550) | 0.008, 0.051 |
-| b | rivet_arm_0b | rivet | -0.740 | 130 (SHS 250x10.0, 0.55) | W12x19 | 0.006 + 0.069 | 0.0088 + 0.0187 | 0.050 (0.050) | 0.000, 0.009 |
-| b | rivet_arm_1b | rivet | -0.740 | 130 (SHS 250x10.0, 0.55) | W12x19 | 0.006 + 0.069 | 0.0088 + 0.0187 | 0.050 (0.050) | 0.000, 0.009 |
+| a | rail_arm_0 | rail | -0.839 | 170 (SHS 250x8.0, 0.55) | W8x10 | 0.228 + 0.383 | 0.0104 + 0.1511 | 0.318 (0.350) | 0.025, 0.009 |
+| a | rail_arm_1 | rail | -0.839 | 170 (SHS 250x8.0, 0.55) | W8x10 | 0.228 + 0.383 | 0.0104 + 0.1511 | 0.318 (0.350) | 0.025, 0.009 |
+| a | rivet_arm_0a | rivet | -1.059 | 60 (SHS 100x6.0, 0.40) | W6x9 | 0.641 + 0.444 | 0.0018 + 0.2682 | 0.347 (0.350) | 0.050, 0.006 |
+| a | rivet_arm_1a | rivet | -1.059 | 60 (SHS 100x6.0, 0.40) | W6x9 | 0.641 + 0.444 | 0.0018 + 0.2682 | 0.347 (0.350) | 0.050, 0.006 |
+| a | module_arm | module | +0.160 | 645 (SHS 450x16.0, 0.85) | W14x22 | 0.212 + 0.362 | 0.0525 + 0.0656 | 0.342 (0.350) | 0.023, 0.050 |
+| b | nut_arm_0 | nut | -1.019 | 60 (SHS 100x8.0, 0.40) | W6x9 | 0.447 + 0.310 | 0.0018 + 0.1873 | 0.239 (0.250) | 0.031, 0.005 |
+| b | nut_arm_1 | nut | -1.019 | 60 (SHS 100x8.0, 0.40) | W6x9 | 0.447 + 0.310 | 0.0018 + 0.1873 | 0.239 (0.250) | 0.031, 0.005 |
+| b | rivet_arm_0b | rivet | -1.059 | 60 (SHS 100x6.0, 0.40) | W6x9 | 0.641 + 0.444 | 0.0018 + 0.2682 | 0.347 (0.350) | 0.050, 0.006 |
+| b | rivet_arm_1b | rivet | -1.059 | 60 (SHS 100x6.0, 0.40) | W6x9 | 0.641 + 0.444 | 0.0018 + 0.2682 | 0.347 (0.350) | 0.050, 0.006 |
 
 **Each skid, item by item** (members by `skid.py`; fittings 325's, ours):
 
 <!-- mass -->
 | Item | Skid a kg | Skid b kg |
 |---|---|---|
-| runners W14x26, 2 x 6.058 m | 468.8 | 468.8 |
+| runners W14x22, 2 x 6.058 m | 396.7 | 396.7 |
 | end headers W12x26, 2 x 2.438 m | 188.7 | 188.7 |
-| cross members under arms W14x26, 2 x 2.438 m | 188.7 | 188.7 |
-| cross members under arms W12x19, 4 x 2.438 m | 275.7 | 275.7 |
+| cross members under arms W14x22, 2 x 2.438 m | 159.6 | - |
 | cross members under arms W8x10, 4 x 2.438 m | 145.1 | - |
-| grating supports W6x9, 1 x 2.438 m | 32.7 | - |
-| stiffeners, cap plates, welds (5 % of members) | 65.0 | 62.6 |
-| walkway grating aluminium 19-4 swaged 1-1/4 x 3/16 in, 12.7 m2 | 199.2 | - |
+| cross members under arms W6x9, 2 x 2.438 m | 65.3 | - |
+| grating supports W6x9, 1 x 2.438 m | 32.7 | 32.7 |
+| stiffeners, cap plates, welds (5 % of members) | 49.4 | 44.0 |
+| walkway grating aluminium 19-4 swaged 1-1/4 x 3/16 in, 13.1 m2 | 204.9 | - |
 | winch/tow padeyes, both ends of each runner (89 kN winch line, x2), 4 | 60.0 | 60.0 |
 | runner nose plates (sled ends, 30 deg), 4 | 48.0 | 48.0 |
 | levelling screw jacks: M42 screw, welded nut block, 300 mm foot, 6 | 120.0 | 120.0 |
 | push-screw lugs for trimming (M36 screw against a stop), 4 | 32.0 | 32.0 |
 | transport tie-down rings, 8 | 24.0 | 24.0 |
 | edge angle L3x3x1/4, both long sides, 2 | 88.3 | 88.3 |
-| cross members under arms W6x9, 4 x 2.438 m | - | 130.6 |
-| walkway grating aluminium 19-4 swaged 1-1/4 x 3/16 in, 13.0 m2 | - | 203.6 |
-| **skid total** | **1936.1** | **1891.1** |
-| pedestals | 1380 | 1160 |
-| **skid + pedestals** | **3316.1** | **3051.1** |
+| cross members under arms W6x9, 8 x 2.438 m | - | 261.2 |
+| walkway grating aluminium 19-4 swaged 1-1/4 x 3/16 in, 14.1 m2 | - | 220.8 |
+| **skid total** | **1614.7** | **1516.3** |
+| pedestals | 1105 | 240 |
+| **skid + pedestals** | **2719.7** | **1756.3** |
 
 **Against the scored rows** (J's skid and 321's pedestals, rows.csv at f9056df):
 
 <!-- saving -->
 | Item | Rows before, a / b kg | This skid, a / b kg | Change kg |
 |---|---|---|---|
-| runners | 468.8 / 468.8 | 468.8 / 468.8 | -0.0 |
-| cross members under arms | 1618.2 / 1349.7 | 609.5 / 595.0 | -1763.4 |
+| runners | 468.8 / 396.7 | 396.7 / 396.7 | -72.2 |
+| cross members under arms | 406.4 / 275.7 | 370.1 / 261.2 | -50.8 |
 | end headers | 188.7 / 188.7 | 188.7 / 188.7 | -0.1 |
-| grating supports | 0.0 / 0.0 | 32.7 / 0.0 | +32.7 |
-| stiffeners | 113.8 / 100.4 | 65.0 / 62.6 | -86.6 |
-| walkway grating | 442.9 / 452.7 | 199.2 / 203.6 | -492.8 |
+| grating supports | 32.7 / 32.7 | 32.7 / 32.7 | -0.1 |
+| stiffeners | 54.8 / 44.7 | 49.4 / 44.0 | -6.1 |
+| walkway grating | 200.8 / 217.9 | 204.9 / 220.8 | +7.0 |
 | fittings and edge angles | 372.3 / 372.3 | 372.3 / 372.3 | +0.1 |
-| pedestals | 1430 / 1130 | 1380 / 1160 | -20 |
-| **skids + pedestals** | **8697.3** | **6367.2** | **-2330.1** |
+| pedestals | 1300 / 290 | 1105 / 240 | -245 |
+| **skids + pedestals** | **4843.2** | **4475.9** | **-367.3** |
 
 <!-- grating -->
 Aluminium grating bar at 1.2 m under 100 psf: 4.4 mm, 32 MPa.
@@ -189,15 +299,15 @@ members at R1's allowable; the aluminium grating); its other arms' members are l
 them, so it is high.
 
 <!-- c6 -->
-C6 on paper: the KR 210's members 2 pairs W14x48 -> 1 pairs W12x26 (-533.3 kg), grating -255.6 kg a skid.
+C6 on paper: the KR 210's members 2 pairs W14x48 -> 1 pairs W12x19 (-586.7 kg), grating -255.6 kg a skid.
 
 <!-- road -->
 | Case | kg | gross lb | vs 80,000 lb | each loaded skid ≤ 9696 kg |
 |---|---|---|---|---|
-| rover_cell_line_k, rows before: a 8919.0 + b 8059.5 on one Landoll 440-53' | 16978.5 | 74678 | -5322 | yes |
-| rover_cell_line_k, this skid: a 7600.4 + b 7048.0 on one Landoll 440-53' | 14648.4 | 69541 | -10459 | yes |
+| rover_cell_line_m, rows before: a 5804.9 + b 2470.1 on one Landoll 440-53' | 8275.1 | 55490 | -24510 | yes |
+| rover_cell_line_m, this skid: a 5500.1 + b 2407.7 on one Landoll 440-53' | 7907.8 | 54681 | -25319 | yes |
 | 326's C6 (paper): a 7215.0 + b 3744.0 on one Landoll 440-53' | 10959.0 | 61407 | -18593 | yes |
-| 326's C6 with this skid's changes (paper): a 6426.0 + b 3488.4 on one Landoll 440-53' | 9914.4 | 59105 | -20895 | yes |
+| 326's C6 with this skid's changes (paper): a 6372.7 + b 3488.4 on one Landoll 440-53' | 9861.1 | 58987 | -21013 | yes |
 
 ## Run 325's study (line J, f2ddc8d)
 

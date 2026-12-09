@@ -496,6 +496,11 @@ struct Line {
   // (module m at place m % pitches_a_stop); stored by place (one entry: all).
   // Absent: all four (line J).
   std::vector<std::vector<int>> rivets_held;
+  // Optional "rivet_move_early" (task 368, with rivet_arms): a rivet step's
+  // move to its approach pose may run while its module's set is under way, so
+  // that its approach starts when the set's work ends (the scheduler's Need
+  // lead; R21 then counts the step from its approach, layout_replay.cc).
+  bool rivet_move_early = false;
   std::string note;
   std::string basis;
 };

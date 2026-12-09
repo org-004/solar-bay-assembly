@@ -101,6 +101,11 @@ inline bool TakesEarly(const Layout& l) { return l.line && l.line->takes_early; 
 // takes_early (layout/layout_ways.h).
 inline bool RailsHeld(const Layout& l) { return l.line && l.line->rails_held; }
 inline bool ModulesHeld(const Layout& l) { return l.line && l.line->rivet_arms; }
+// Whether a step of `kind` may move to its approach pose while its module's
+// set is under way (line.rivet_move_early, task 368): rivets only.
+inline bool MovesEarly(const Layout& l, const std::string& kind) {
+  return kind == "rivet" && l.line && l.line->rivet_move_early;
+}
 // Whether a step of `kind` ends at its work still holding its part (rails_held,
 // rivet_arms): its retreat waits for HeldUntil (layout/layout_ways.h).
 inline bool HeldAtWork(const Layout& l, const std::string& kind) {
