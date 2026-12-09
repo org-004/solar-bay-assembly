@@ -118,7 +118,7 @@ def move(inp, out=sys.stdout):
         ref = ref or r["modules_per_day"]
         total = sum(st[c] for st in steps)
         free = sum(st[c] for st in steps if not st["powered"])
-        print("move %-5s %.2f h (%.2f h without cell power, %+.2f h against the %.0f h stop): %4.0f modules a day "
+        print("move %-5s %.2f h (%.2f h without cell power, %+.2f h against the %.2f h stop): %4.0f modules a day "
               "(%+.1f %%), %s" % ("ref" if c == "hours" else c, total, free, stop_h - free, stop_h, r["modules_per_day"],
                                   100 * (r["modules_per_day"] - ref) / ref,
                                   site_run.zone_name(r["rows_per_zone"], r["in_stop"])), file=out)

@@ -216,7 +216,7 @@
     "hours_a_day": {
       "value": 17.71,
       "basis": "derived",
-      "how": "a window of 20 h (06:00-02:00, ours: two 10 h shifts; 4 h a day for shift changes, the fleet's charging and daily checks; every day of the week) less the weather's 2.29 h a day over the year at the proposed limits (a gust over 12 m/s at 10 m, rain over 1 mm/h, a thunder hour and the next, dust, over 35 degC), from ten years of hourly records at Wagga Wagga AMO (2015-2024)",
+      "how": "a window of 20 h (06:00-02:00, ours: two 10 h shifts; 4 h a day for shift changes, the fleet's charging and daily checks; every day of the week) less the weather's 2.29 h a day over the year at the proposed limits (a gust over 12 m/s at 10 m, rain over 1 mm/h, a thunder hour and the next, dust, over 35 °C), from ten years of hourly records at Wagga Wagga AMO (2015-2024)",
       "source": "S13: the weather study of task 356 (docs/site-weather/report.md), rerun by site/weather/weather.sh: site/weather/tables.md, table A2, row Year, column proposed (stricter 4.84 h, looser 0.53 h: site_sensitivity.py --weather)",
       "window_h": 20.0
     },
