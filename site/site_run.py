@@ -30,41 +30,66 @@ import site_model  # noqa: E402
 RULES = ("best", "never", "max200")
 
 
-def rows_for(rule, inp, p):
-    """(rows_per_zone, all the candidates' results) of a move rule."""
+def _candidate(args):
+    """One candidate of a move rule: (inp, p, rows_per_zone, in_stop) -> (rows, in_stop, sizes, result).
+    In the stop rule the zones' cuts are timed to the daily stop (site_model.timed_sizes)."""
+    inp, p, n, st = args
+    if st and n is not None:
+        sizes, res = site_model.timed_sizes(inp, p, n)
+        return n, True, sizes, res
+    return n, False, None, site_model.run(inp, p, n, rule="best")
+
+
+def _all(cands):
+    if len(cands) == 1:
+        return [_candidate(cands[0])]
+    import concurrent.futures
+    try:
+        with concurrent.futures.ProcessPoolExecutor(max_workers=min(len(cands), os.cpu_count() or 1, 6)) as ex:
+            return list(ex.map(_candidate, cands))
+    except (OSError, NotImplementedError):
+        return [_candidate(c) for c in cands]
+
+
+def rows_for(rule, inp, p, in_stop=None):
+    """(rows_per_zone, moves in the stop, zone sizes, all the candidates' results) of a move rule. The
+    best rule tries every zoning plain and with its moves timed to the daily stop (in_stop None); the
+    others take in_stop as given (default plain)."""
     from site_geometry import Site
     site = Site(inp["site"], inp["rover"]["bay_length"])
     if rule == "never":
-        return None, []
-    if rule == "max200":
-        return site_model.max200_rows(site), []
+        return None, False, None, []
     if rule == "best":
+        stops = (False, True) if in_stop is None else (bool(in_stop),)
+        cands = [(inp, p, None, False)] + [(inp, p, n, st) for n in site_model.RULE_ROWS for st in stops]
         tried = []
-        for n in (None,) + site_model.RULE_ROWS:
-            res = site_model.run(inp, p, n, rule="best")
-            tried.append((res["working_s"], n is None, n or 0, n, res))
-        tried.sort(key=lambda x: x[:3])
-        return tried[0][3], tried
-    return int(rule), []
+        for n, st, sizes, res in _all(cands):
+            tried.append((res["working_s"], n is None, n or 0, st, n, sizes, res))
+        tried.sort(key=lambda x: x[:4])
+        return tried[0][4], tried[0][3], tried[0][5], tried
+    n = site_model.max200_rows(site) if rule == "max200" else int(rule)
+    if in_stop:
+        return n, True, site_model.timed_sizes(inp, p, n)[0], []
+    return n, False, None, []
 
 
-def run_case(inp, fleet=None, speed=None, uptime=None, rule="best", record=None, overrides=None):
+def run_case(inp, fleet=None, speed=None, uptime=None, rule="best", record=None, overrides=None, in_stop=None):
     p = site_model.params(inp, fleet, speed, uptime, overrides)
-    n, tried = rows_for(rule, inp, p)
+    n, st, sizes, tried = rows_for(rule, inp, p, in_stop)
     if tried and not record:
-        res = tried[0][4]
+        res = tried[0][6]
     elif record:
         opener = gzip.open if record.endswith(".gz") else open
         with opener(record, "wt", encoding="utf-8") as f:
-            res = site_model.run(inp, p, n, write=site_model.Writer(f), rule=rule)
+            res = site_model.run(inp, p, n, write=site_model.Writer(f), rule=rule, in_stop=st, sizes=sizes)
     else:
-        res = site_model.run(inp, p, n, rule=rule)
-    res["tried"] = [(t[3], t[0]) for t in tried]
+        res = site_model.run(inp, p, n, rule=rule, in_stop=st, sizes=sizes)
+    res["tried"] = [(t[4], t[3], t[0]) for t in tried]
     return res
 
 
-def zone_name(n):
-    return "never moved" if n is None else "a station each %d rows" % n
+def zone_name(n, in_stop=False):
+    return "never moved" if n is None else "a station each %d rows%s" % (n, ", moves timed to the daily stop" if in_stop else "")
 
 
 OUTSIDE = ("fleet", "moves", "deliveries")
@@ -103,11 +128,16 @@ def figures(inp, r):
           inp["cell"][8]["cycle_s"], inp["cell"][9]["one_bay_s"], inp["cell"][8]["one_bay_s"],
           inp["placing"][9]["placed_s"], inp["placing"][8]["placed_s"], inp["rover"]["speed_travel"],
           inp["rover"]["accel_travel"]))
-    w("case: fleet %d, field speed %.1f m/s, uptime %.2f, %.0f h a day, cell %s (rule %s), %d moves of %.0f h" % (
-        r["fleet"], r["speed"], r["uptime"], r["hours_a_day"], zone_name(r["rows_per_zone"]), r["rule"],
-        r["moves"], site_inputs.value(ops, "move_hours")))
+    w("case: fleet %d, field speed %.1f m/s, uptime %.2f, %.0f h a day, cell %s (rule %s), %d moves of %.2f h" % (
+        r["fleet"], r["speed"], r["uptime"], r["hours_a_day"], zone_name(r["rows_per_zone"], r["in_stop"]), r["rule"],
+        r["moves"], r["move_h"]))
     w("")
-    w("modules placed a day (over the whole build): %.0f" % r["modules_per_day"])
+    w("modules placed a day by the working system's rovers (over the whole build): %.0f" % r["modules_per_day"])
+    w("beside it, set by others: %.0f modules a day, each row's first bay (%d bays, %.1f %% of the modules), set by "
+      "the row-end crew (a telehandler and two people, ours: %.0f min a bay, busy %.0f %% of the working time); "
+      "the site's whole: %.0f modules a day" % (
+          r["others_per_day"], r["crew_bays"], 100.0 * r["others_modules"] / max(r["modules"], 1),
+          site_inputs.value(ops, "row_end_set_s") / 60.0, 100 * r["crew_share"], r["site_modules_per_day"]))
     w("MW a day: %.3f MWdc" % r["mw_per_day"])
     w("days to build: the site %.1f, 100 MW %.1f, 1 GW %.1f; working systems for 1 GW in 90 days: %d" % (
         r["days"], r["days_100mw"], r["days_1gw"], r["systems_1gw_90d"]))
@@ -129,11 +159,12 @@ def figures(inp, r):
         sum(max(1, math.ceil(s - 1e-9)) for _, s in shares),
         ", ".join("%s busy %.0f %%" % (n, 100 * s) for n, s in shares)))
     w("left to people (library field.md): row-end bays %.1f %% of the modules (each row's first bay joins no "
-      "placed neck; published end spans 6.90-8.06 m are not enterable), dipped ground up to 0.4-1.0 %% more "
-      "(run 312's fleet bound); the figure counts them as placed" % (100 * r["row_end_share"]))
+      "placed neck; published end spans 6.90-8.06 m are not enterable), set by the row-end crew and not counted in "
+      "the figure; dipped ground up to 0.4-1.0 %% more (run 312's fleet bound), still counted" % (
+          100 * r["row_end_share"]))
     if r.get("tried"):
         w("move rules tried (working days): " + ", ".join(
-            "%s %.1f" % (zone_name(n), s / (r["hours_a_day"] * 3600)) for n, s in r["tried"]))
+            "%s %.1f" % (zone_name(n, st), s / (r["hours_a_day"] * 3600)) for n, st, s in r["tried"]))
     return "\n".join(out)
 
 
@@ -177,6 +208,8 @@ def main(argv):
     ap.add_argument("--speed", type=float)
     ap.add_argument("--uptime", type=float)
     ap.add_argument("--rule", default="best")
+    ap.add_argument("--in-stop", choices=("best", "yes", "no"), default="best",
+                    help="moves' unpowered steps through the daily stop (best: tried both, with --rule best)")
     ap.add_argument("--sweep", action="store_true")
     ap.add_argument("--figure", action="store_true")
     a = ap.parse_args(argv)
@@ -188,12 +221,14 @@ def main(argv):
     if a.sweep:
         sweep(inp)
         return 0
-    r = run_case(inp, a.fleet, a.speed, a.uptime, a.rule, a.record)
+    st = {"best": None, "yes": True, "no": False}[a.in_stop]
+    r = run_case(inp, a.fleet, a.speed, a.uptime, a.rule, a.record, in_stop=st)
     if r["modules"] != r["site_modules"]:
         print("site_run.py: placed %d modules of the site's %d" % (r["modules"], r["site_modules"]), file=sys.stderr)
         return 1
     if a.figure:
         print(json.dumps({"modules_per_day": round(r["modules_per_day"], 1), "fleet": r["fleet"],
+                          "others_per_day": round(r["others_per_day"], 1), "in_stop": r["in_stop"],
                           "speed": r["speed"], "uptime": r["uptime"], "hours_a_day": r["hours_a_day"],
                           "rows_per_zone": r["rows_per_zone"], "version": inp["version"],
                           "site_mw": round(r["site_mw"], 1)}, sort_keys=True))
