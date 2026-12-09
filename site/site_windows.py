@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """site_windows.py: one site's working windows side by side, the same working system in each (task 380).
 
-    python3 site/site_windows.py [--site FILE] [--tree TREE]
+    python3 site/site_windows.py [--site FILE] [--tree TREE] [--json OUT]
     (default --site site/sites/benban_16_2.json: the second case, Benban plot 16-2, Egypt)
 
 For each working window of the site file (operations.hours_a_day.windows), prints its hours, the weather's
@@ -10,7 +10,8 @@ site), the hours worked a day and the modules the working system's rovers place 
 model: the fleet, the cell, the reset and the uptimes of the tree; each window's own clock start and move
 rule). The windows are run one after another (each run's move rules use up to 6 processes). The last lines
 compare each window with the first (the daylight window, the reference's hours): the night lever at one site.
-About 40 s.
+--json writes the cases as JSON too (tools/video/site_film_second.sh writes docs/site-benban/benban_cases.json,
+which tools/evolution/pages.py reads for the README). About 70 s.
 """
 
 import argparse
@@ -50,6 +51,7 @@ def main(argv):
     ap = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
     ap.add_argument("--tree", default=os.path.dirname(HERE))
     ap.add_argument("--site", default=DEFAULT)
+    ap.add_argument("--json")
     a = ap.parse_args(argv)
     try:
         cs = cases(a.tree, a.site)
@@ -75,6 +77,13 @@ def main(argv):
         print("%s against %s at the same site: %+.0f modules a day (%+.1f %%), %+.2f h worked a day" % (
             c["name"], c0["name"], c["modules_per_day"] - c0["modules_per_day"],
             100 * (c["modules_per_day"] / c0["modules_per_day"] - 1), c["hours"] - c0["hours"]))
+    if a.json:
+        import json
+        with open(a.json, "w", encoding="utf-8", newline="\n") as f:
+            f.write(json.dumps({"site_file": site_inputs.site_rel(a.tree, a.site), "command": "python3 site/site_windows.py",
+                                "cases": [dict(c, modules_per_day=round(c["modules_per_day"], 1), days=round(c["days"], 1),
+                                               mw=round(c["mw"], 1), uptime=round(c["uptime"], 4)) for c in cs]},
+                               indent=2, sort_keys=True) + "\n")
     return 0
 
 

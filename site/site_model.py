@@ -83,7 +83,8 @@ def site_case(data):
     if data.get("label"):
         out["label"] = data["label"]
     if data.get("window"):
-        out["case"] = "a second case at another site, %s" % data["operations"]["hours_a_day"]["windows"][data["window"]]["label"]
+        label = data["operations"]["hours_a_day"]["windows"][data["window"]]["label"]
+        out["case"] = "second case: %s" % label.split(" every")[0].split(" (")[0].replace(":", "", 1)
     if data["operations"]["hours_a_day"].get("stop_label"):
         out["stop"] = data["operations"]["hours_a_day"]["stop_label"]
     return out
