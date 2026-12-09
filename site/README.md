@@ -621,10 +621,10 @@ working time, nearly half a 9.11 h day.
 
 `half_built.svg` is the reference case's record at the moment half the bays are set.
 
-**Over fleets, field speeds, move rules and uptimes** (`site_run.py --sweep` at 65f165d, the
-site model and inputs as landed: cell v53, 9.11 h a day, no work outside the window, the reference
+**Over fleets, field speeds, move rules and uptimes** (`site_run.py --sweep` at 798b379, the
+site model and inputs as landed: cell v54, 9.11 h a day, no work outside the window, the reference
 case's every other input; "never" and "max200" at uptime 1.0 only for the reference fleet and speed;
-"max200" with plain moves). The uptime column is the cell's: 0.774 is the derived (4.6-min reset, the
+"max200" with plain moves). The uptime column is the cell's: 0.769 is the derived (4.6-min reset, the
 rovers at their own 0.90), 1.000 sets the cell and each rover to 1.0. Columns: modules the rovers set
 a day, MW a day, days for the site and for 1 GW, working systems for 1 GW in 90 days, the cell's and
 the rovers' idle shares, the cell's waits for the fleet, its moves, its faults and deliveries (% of
@@ -632,65 +632,65 @@ the working time), the longest laden drive, and what limits the day:
 
 ```
 rule    uptime fleet speed  mod/day  MW/day  days  1GW-days sys90 cell-idle rover-idle fleet% moves% faults% deliv% longest-m limit
-best    0.774     5   1.0     1172   0.727  149.4   1239.1    14     29.1      42.7    1.4    7.0    20.7    0.0       280 the cell's moves
-best    0.774     5   2.0     1232   0.764  142.2   1179.4    14     25.5      49.2    0.3    3.5    21.7    0.0       441 the cell's moves
-best    0.774     5   3.0     1251   0.775  140.0   1161.3    13     24.3      44.6    0.9    1.6    21.8    0.0       763 the cell's moves
-best    0.774    10   1.0     1233   0.765  142.0   1177.7    14     25.4      58.8    0.1    3.5    21.7    0.0       441 the cell's moves
-best    0.774    10   2.0     1273   0.789  137.4   1139.3    13     22.9      45.5    0.5    0.0    22.3    0.0      1348 the cell
-best    0.774    10   3.0     1280   0.794  136.7   1133.4    13     22.5      59.1    0.0    0.0    22.4    0.0      1348 the cell
-best    0.774    15   1.0     1254   0.778  139.6   1158.0    13     24.1      55.1    0.5    1.6    21.9    0.0       763 the cell's moves
-best    0.774    15   2.0     1280   0.794  136.6   1133.2    13     22.5      63.4    0.0    0.0    22.4    0.0      1348 the cell
-best    0.774    15   3.0     1280   0.794  136.6   1133.1    13     22.5      72.7    0.0    0.0    22.4    0.0      1348 the cell
-best    0.774    20   1.0     1261   0.782  138.9   1152.1    13     23.7      65.9    0.0    1.6    22.0    0.0       763 the cell
-best    0.774    20   2.0     1280   0.794  136.6   1133.2    13     22.5      72.5    0.0    0.0    22.4    0.0      1348 the cell
-best    0.774    20   3.0     1280   0.794  136.6   1133.1    13     22.5      79.5    0.0    0.0    22.4    0.0      1348 the cell
-best    1.000     5   1.0     1475   0.915  118.7    984.4    11     10.7      30.3    1.9    8.9     0.0    0.0       280 the cell's moves
-best    1.000     5   2.0     1575   0.976  111.2    922.2    11      4.7      38.0    0.2    4.5     0.0    0.0       441 the cell's moves
-best    1.000     5   3.0     1610   0.998  108.8    902.2    11      2.6      32.4    0.5    2.1     0.0    0.0       763 the cell's moves
-best    1.000    10   1.0     1559   0.967  112.3    931.6    11      5.7      45.2    1.2    4.5     0.0    0.0       441 the cell's moves
-best    1.000    10   2.0     1628   1.010  107.4    891.0    10      1.4      31.6    1.4    0.0     0.0    0.0      1348 the cell
-best    1.000    10   3.0     1648   1.022  106.1    880.1    10      0.2      47.8    0.1    0.0     0.0    0.0      1348 the cell
-best    1.000    15   1.0     1587   0.984  110.4    915.2    11      4.0      41.3    1.9    2.1     0.0    0.0       763 the cell's moves
-best    1.000    15   2.0     1650   1.023  106.0    879.0    10      0.0      53.1    0.0    0.0     0.0    0.0      1348 the cell
-best    1.000    15   3.0     1651   1.024  106.0    878.8    10      0.0      65.1    0.0    0.0     0.0    0.0      1348 the cell
-best    1.000    20   1.0     1609   0.997  108.9    902.9    11      2.7      53.3    0.5    2.1     0.0    0.0       763 the cell's moves
-best    1.000    20   2.0     1651   1.023  106.0    878.8    10      0.0      64.7    0.0    0.0     0.0    0.0      1348 the cell
-best    1.000    20   3.0     1651   1.024  106.0    878.8    10      0.0      73.8    0.0    0.0     0.0    0.0      1348 the cell
-never   0.774     5   1.0      663   0.411  264.0   2189.4    25     59.9       3.8   48.2    0.0    11.6    0.0      1348 the fleet
-never   0.774     5   2.0     1035   0.642  168.9   1401.1    16     37.3      15.0   19.1    0.0    18.2    0.0      1348 the fleet
-never   0.774     5   3.0     1185   0.735  147.6   1224.0    14     28.2      25.8    7.4    0.0    20.8    0.0      1348 the fleet
-never   0.774    10   1.0     1025   0.635  170.7   1415.6    16     37.9      13.8   19.9    0.0    18.0    0.0      1348 the fleet
-never   0.774    10   2.0     1273   0.789  137.4   1139.3    13     22.9      45.5    0.5    0.0    22.3    0.0      1348 the cell
-never   0.774    10   3.0     1280   0.794  136.7   1133.4    13     22.5      59.1    0.0    0.0    22.4    0.0      1348 the cell
-never   0.774    15   1.0     1170   0.725  149.5   1240.0    14     29.1      24.7    8.6    0.0    20.5    0.0      1348 the fleet
-never   0.774    15   2.0     1280   0.794  136.6   1133.2    13     22.5      63.4    0.0    0.0    22.4    0.0      1348 the cell
-never   0.774    15   3.0     1280   0.794  136.6   1133.1    13     22.5      72.7    0.0    0.0    22.4    0.0      1348 the cell
-never   0.774    20   1.0     1234   0.765  141.7   1175.5    14     25.3      35.2    3.6    0.0    21.6    0.0      1348 the fleet
-never   0.774    20   2.0     1280   0.794  136.6   1133.2    13     22.5      72.5    0.0    0.0    22.4    0.0      1348 the cell
-never   0.774    20   3.0     1280   0.794  136.6   1133.1    13     22.5      79.5    0.0    0.0    22.4    0.0      1348 the cell
-never   1.000    10   2.0     1628   1.010  107.4    891.0    10      1.4      31.6    1.4    0.0     0.0    0.0      1348 the cell
-max200  0.774     5   1.0      965   0.598  181.6   1505.9    17     41.7      60.7    0.6   24.0    17.1    0.0       162 the cell's moves
-max200  0.774     5   2.0      969   0.600  180.8   1499.6    17     41.4      69.6    0.2   24.1    17.1    0.0       162 the cell's moves
-max200  0.774     5   3.0      969   0.601  180.8   1499.0    17     41.4      71.8    0.2   24.1    17.1    0.0       162 the cell's moves
-max200  0.774    10   1.0      971   0.602  180.4   1496.4    17     41.3      78.6    0.0   24.1    17.2    0.0       162 the cell's moves
-max200  0.774    10   2.0      971   0.602  180.4   1496.4    17     41.3      83.3    0.0   24.1    17.2    0.0       162 the cell's moves
-max200  0.774    10   3.0      971   0.602  180.4   1496.4    17     41.3      84.4    0.0   24.1    17.2    0.0       162 the cell's moves
-max200  0.774    15   1.0      971   0.602  180.4   1496.4    17     41.3      84.0    0.0   24.1    17.2    0.0       162 the cell's moves
-max200  0.774    15   2.0      971   0.602  180.4   1496.4    17     41.3      87.2    0.0   24.1    17.2    0.0       162 the cell's moves
-max200  0.774    15   3.0      971   0.602  180.4   1496.4    17     41.3      87.9    0.0   24.1    17.2    0.0       162 the cell's moves
-max200  0.774    20   1.0      971   0.602  180.4   1496.4    17     41.3      86.1    0.0   24.1    17.2    0.0       162 the cell's moves
-max200  0.774    20   2.0      971   0.602  180.4   1496.4    17     41.3      88.7    0.0   24.1    17.2    0.0       162 the cell's moves
-max200  0.774    20   3.0      971   0.602  180.4   1496.4    17     41.3      89.2    0.0   24.1    17.2    0.0       162 the cell's moves
-max200  1.000    10   2.0     1172   0.727  149.5   1239.5    14     29.1      80.1    0.0   29.1     0.0    0.0       162 the cell's moves
+best    0.769     5   1.0     1194   0.740  146.7   1216.6    14     29.7      42.7    1.5    7.2    21.0    0.0       280 the cell's moves
+best    0.769     5   2.0     1256   0.779  139.4   1156.0    13     26.0      49.1    0.3    3.6    22.1    0.0       441 the cell's moves
+best    0.769     5   3.0     1276   0.791  137.3   1138.4    13     24.9      44.6    0.9    1.7    22.3    0.0       763 the cell's moves
+best    0.769    10   1.0     1259   0.781  139.1   1153.7    13     25.9      58.9    0.1    3.6    22.1    0.0       441 the cell's moves
+best    0.769    10   2.0     1298   0.805  134.7   1117.5    13     23.5      44.8    0.7    0.0    22.7    0.0      1348 the cell
+best    0.769    10   3.0     1307   0.810  133.8   1109.8    13     22.9      58.5    0.0    0.0    22.9    0.0      1348 the cell
+best    0.769    15   1.0     1280   0.794  136.8   1134.4    13     24.6      55.2    0.6    1.7    22.3    0.0       763 the cell's moves
+best    0.769    15   2.0     1307   0.811  133.8   1109.7    13     22.9      62.8    0.0    0.0    22.9    0.0      1348 the cell
+best    0.769    15   3.0     1308   0.811  133.8   1109.5    13     22.9      72.3    0.0    0.0    22.9    0.0      1348 the cell
+best    0.769    20   1.0     1287   0.798  136.1   1128.4    13     24.2      65.9    0.0    1.7    22.5    0.0       763 the cell
+best    0.769    20   2.0     1307   0.811  133.8   1109.6    13     22.9      72.1    0.0    0.0    22.9    0.0      1348 the cell
+best    0.769    20   3.0     1308   0.811  133.8   1109.5    13     22.9      79.2    0.0    0.0    22.9    0.0      1348 the cell
+best    1.000     5   1.0     1511   0.937  115.9    961.1    11     11.0      31.8    1.9    9.1     0.0    0.0       280 the cell's moves
+best    1.000     5   2.0     1615   1.002  108.4    899.2    10      4.9      39.0    0.2    4.6     0.0    0.0       441 the cell's moves
+best    1.000     5   3.0     1656   1.026  105.8    877.3    10      2.5      33.4    0.3    2.2     0.0    0.0       763 the cell's moves
+best    1.000    10   1.0     1603   0.994  109.2    905.9    11      5.6      47.5    1.0    4.6     0.0    0.0       441 the cell's moves
+best    1.000    10   2.0     1669   1.035  104.8    869.3    10      1.6      31.4    1.6    0.0     0.0    0.0      1348 the cell
+best    1.000    10   3.0     1692   1.049  103.4    857.2    10      0.2      47.4    0.2    0.0     0.0    0.0      1348 the cell
+best    1.000    15   1.0     1625   1.007  107.8    894.1    10      4.3      43.5    2.2    2.1     0.0    0.0       763 the fleet
+best    1.000    15   2.0     1695   1.051  103.2    855.7    10      0.1      52.6    0.0    0.0     0.0    0.0      1348 the cell
+best    1.000    15   3.0     1696   1.052  103.1    855.3    10      0.0      64.7    0.0    0.0     0.0    0.0      1348 the cell
+best    1.000    20   1.0     1649   1.022  106.2    881.0    10      2.9      54.9    0.7    2.2     0.0    0.0       763 the cell's moves
+best    1.000    20   2.0     1696   1.052  103.1    855.4    10      0.0      64.4    0.0    0.0     0.0    0.0      1348 the cell
+best    1.000    20   3.0     1696   1.052  103.1    855.3    10      0.0      73.5    0.0    0.0     0.0    0.0      1348 the cell
+never   0.769     5   1.0      666   0.413  262.5   2177.3    25     60.7       3.7   49.0    0.0    11.7    0.0      1348 the fleet
+never   0.769     5   2.0     1045   0.648  167.5   1388.8    16     38.4      14.5   20.1    0.0    18.3    0.0      1348 the fleet
+never   0.769     5   3.0     1203   0.746  145.4   1206.1    14     29.1      25.5    8.0    0.0    21.1    0.0      1348 the fleet
+never   0.769    10   1.0     1029   0.638  170.0   1410.1    16     39.4      13.2   21.3    0.0    18.0    0.0      1348 the fleet
+never   0.769    10   2.0     1298   0.805  134.7   1117.5    13     23.5      44.8    0.7    0.0    22.7    0.0      1348 the cell
+never   0.769    10   3.0     1307   0.810  133.8   1109.8    13     22.9      58.5    0.0    0.0    22.9    0.0      1348 the cell
+never   0.769    15   1.0     1182   0.733  148.0   1227.3    14     30.3      23.5    9.6    0.0    20.7    0.0      1348 the fleet
+never   0.769    15   2.0     1307   0.811  133.8   1109.7    13     22.9      62.8    0.0    0.0    22.9    0.0      1348 the cell
+never   0.769    15   3.0     1308   0.811  133.8   1109.5    13     22.9      72.3    0.0    0.0    22.9    0.0      1348 the cell
+never   0.769    20   1.0     1253   0.777  139.6   1158.0    13     26.1      33.8    4.2    0.0    22.0    0.0      1348 the fleet
+never   0.769    20   2.0     1307   0.811  133.8   1109.6    13     22.9      72.1    0.0    0.0    22.9    0.0      1348 the cell
+never   0.769    20   3.0     1308   0.811  133.8   1109.5    13     22.9      79.2    0.0    0.0    22.9    0.0      1348 the cell
+never   1.000    10   2.0     1669   1.035  104.8    869.3    10      1.6      31.4    1.6    0.0     0.0    0.0      1348 the cell
+max200  0.769     5   1.0      979   0.607  178.9   1483.5    17     42.4      60.7    0.7   24.3    17.3    0.0       162 the cell's moves
+max200  0.769     5   2.0      983   0.609  178.2   1477.6    17     42.1      69.6    0.3   24.4    17.4    0.0       162 the cell's moves
+max200  0.769     5   3.0      984   0.610  178.0   1476.3    17     42.1      72.1    0.2   24.4    17.4    0.0       162 the cell's moves
+max200  0.769    10   1.0      986   0.611  177.6   1472.8    17     41.9      78.4    0.0   24.5    17.4    0.0       162 the cell's moves
+max200  0.769    10   2.0      986   0.611  177.6   1472.8    17     41.9      83.3    0.0   24.5    17.4    0.0       162 the cell's moves
+max200  0.769    10   3.0      986   0.611  177.6   1472.8    17     41.9      84.5    0.0   24.5    17.4    0.0       162 the cell's moves
+max200  0.769    15   1.0      986   0.611  177.6   1472.8    17     41.9      83.9    0.0   24.5    17.4    0.0       162 the cell's moves
+max200  0.769    15   2.0      986   0.611  177.6   1472.8    17     41.9      87.2    0.0   24.5    17.4    0.0       162 the cell's moves
+max200  0.769    15   3.0      986   0.611  177.6   1472.8    17     41.9      88.0    0.0   24.5    17.4    0.0       162 the cell's moves
+max200  0.769    20   1.0      986   0.611  177.6   1472.8    17     41.9      86.0    0.0   24.5    17.4    0.0       162 the cell's moves
+max200  0.769    20   2.0      986   0.611  177.6   1472.8    17     41.9      88.7    0.0   24.5    17.4    0.0       162 the cell's moves
+max200  0.769    20   3.0      986   0.611  177.6   1472.8    17     41.9      89.3    0.0   24.5    17.4    0.0       162 the cell's moves
+max200  1.000    10   2.0     1194   0.741  146.6   1216.1    14     29.7      80.2    0.0   29.7     0.0    0.0       162 the cell's moves
 
 the cell becomes the limit (the fleet, moves and deliveries cost it under 2 % of the time) from:
-  rule best, uptime 0.774, 1.0 m/s: fleet 20
-  rule best, uptime 0.774, 2.0 m/s: fleet 10
-  rule best, uptime 0.774, 3.0 m/s: fleet 10
+  rule best, uptime 0.769, 2.0 m/s: fleet 10
+  rule best, uptime 0.769, 3.0 m/s: fleet 10
+  rule best, uptime 0.769, 1.0 m/s: fleet 20
   rule best, uptime 1.000, 2.0 m/s: fleet 10
   rule best, uptime 1.000, 3.0 m/s: fleet 10
-  rule never, uptime 0.774, 2.0 m/s: fleet 10
-  rule never, uptime 0.774, 3.0 m/s: fleet 10
+  rule never, uptime 0.769, 2.0 m/s: fleet 10
+  rule never, uptime 0.769, 3.0 m/s: fleet 10
   rule never, uptime 1.000, 2.0 m/s: fleet 10
 ```
 
