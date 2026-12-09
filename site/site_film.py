@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """site_film.py: the site filling with bays, played back from a record of the site model (task 334).
 
-    python3 site/site_film.py RECORD --mp4 OUT.mp4 [--gif OUT.gif] [--close OUT.gif]
+    python3 site/site_film.py RECORD [--gif OUT.gif] [--close OUT.gif] [--mp4 OUT.mp4]
                               [--stills OUT.png] [--json OUT.json] [--raw DIR]
 
 Draws every frame from the record alone (site_model.py's JSON lines): the rows, each bay when
@@ -11,12 +11,13 @@ put it, and counters of what the record has set by then. The figures in the pict
 MWdc, day and hour, the run's modules a day and days) are the record's own; the speed-up is the
 film's. Nothing is typed in: what a frame says comes from the record or the film's own timing.
 
-  --mp4    the whole build from above, 1920x1080, --seconds long (default 30), H.264
-  --gif    the same at 720 px wide, for the README
+  --gif    the whole build from above, 720 px wide, for the README
+  --mp4    the same at 1920x1080, --seconds long (default 36), H.264; made on request only: the
+           film scripts no longer write it, and the README shows one resolution
   --close  a closer view of the same record: a few rows next to the cell over --close-hours of
            working time, chosen by the record (the window in which the cell stands still and the
            bays set lie closest to it)
-  --stills four frames (start, a quarter, half, the end) of the 1080p film in one PNG
+  --stills four frames (start, a quarter, half, the end) drawn at 1920x1080, in one PNG
   --json   what the films show and their last frames' counters (pages.py writes the README's
            section from it)
 

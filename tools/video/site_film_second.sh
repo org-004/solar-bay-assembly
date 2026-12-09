@@ -7,7 +7,7 @@
 # As site_film.sh does for the reference (whose films it leaves alone): 1. python3 site/site_run.py --site
 # SITE_FILE --window WINDOW --record, a fresh record at the commit checked out (HEAD; the model, its inputs
 # and the site file must be committed, or it is refused); 2. site/site_check.py on it; 3. python3
-# site/site_film.py: OUT_DIR/NAME.mp4 (1920x1080, 36 s), OUT_DIR/NAME.gif (720 px, the READMEs'),
+# site/site_film.py: OUT_DIR/NAME.gif (the whole build from above, 720 px, the READMEs'),
 # OUT_DIR/NAME_frames.png (start, a quarter, half, the end) and OUT_DIR/NAME.json; then site/site_windows.py
 # --json OUT_DIR/<NAME up to its last _>_cases.json (every window of the site file, day against night). Every frame carries the
 # site file's label (its 'label': "Simulated: ...") beside the site, the window's clock and its averaged stop
@@ -32,17 +32,14 @@ python3 -B site/site_run.py --site "$site" --window "$window" --record "$rec" > 
 grep -E "^(A SECOND CASE|window|modules placed a day|days to build)" "$V/$name.txt"
 python3 -B site/site_check.py "$rec"
 mkdir -p "$out"
-python3 -B site/site_film.py "$rec" --mp4 "$out/$name.mp4" --gif "$out/$name.gif" --stills "$out/${name}_frames.png" \
+python3 -B site/site_film.py "$rec" --gif "$out/$name.gif" --stills "$out/${name}_frames.png" \
   --json "$out/$name.json" --raw "$V" --command "tools/video/site_film_second.sh $site $window $out $name"
 python3 -B site/site_windows.py --site "$site" --json "$out/${name%_*}_cases.json"
 python3 -I - "$out/$name.json" <<'PY'
 import json, sys
 r = json.load(open(sys.argv[1]))
 f = r["films"]
-bad = [k for k, cap in (("gif", 4000000), ("mp4", 12000000)) if f[k]["bytes"] > cap]
-m = f["mp4"]
-if (m["width"], m["height"]) != (1920, 1080) or not 20.0 <= m["seconds"] <= 40.0:
-    bad.append("mp4 %dx%d %.1f s" % (m["width"], m["height"], m["seconds"]))
+bad = [k for k, cap in (("gif", 4000000),) if f[k]["bytes"] > cap]
 if bad:
     sys.exit("site_film_second: over its limits: %s" % ", ".join(bad))
 PY
