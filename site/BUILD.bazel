@@ -93,3 +93,19 @@ py3_test(
     ],
     main = "cell_window_test.py",
 )
+
+# Task 399: every figure table of site/README.md is what site_figures.py writes from the committed outputs in
+# docs/site-figures/ (and docs/site-benban/benban_cases.json); the outputs share one fingerprint of the inputs;
+# "The figures at this commit" has no figure outside its marked blocks. Runs no model (under 1 s);
+# site_figures.py --check in tools/check.sh ties the outputs to the tree.
+py3_test(
+    name = "figures_test",
+    size = "small",
+    srcs = ["site_figures.py"],
+    data = [
+        "README.md",
+        "//docs/site-benban:benban_cases.json",
+        "//docs/site-figures:outputs",
+    ],
+    main = "figures_test.py",
+)

@@ -14,7 +14,8 @@
 #    --check, task 354; it reads git's history), and the estimate of a new module or tracker from
 #    analogous changes (site/improvement/new_part.py --check, task 384); the cost of one working system
 #    (docs/site-cost/site_cost.py --check, task 366); the after-hours case "If the Secretary agreed"
-#    (site/site_cell_window.py --check, task 393); 6. after a change to the plan
+#    (site/site_cell_window.py --check, task 393); the figure tables of site/README.md
+#    (site/site_figures.py --check, task 399); 6. after a change to the plan
 #    verifier, //layout:plan_replay_weekly_test (task 343). Every step runs; the last
 #    line is "check.sh: ok" or names the steps that failed.
 #
@@ -65,6 +66,9 @@ python3 -B -I docs/site-cost/site_cost.py --check > /dev/null || failed="$failed
 # The labelled after-hours case (task 389, landed by 393) runs its cases (about 90 s) and fails when its
 # output or site/README.md's section "If the Secretary agreed" is stale: rerun site_cell_window.py --write.
 python3 -B site/site_cell_window.py --check || failed="$failed site-cell-window"
+# The figure tables of site/README.md (task 399) fail when an output in docs/site-figures/ was run at other
+# inputs than the tree's (a fingerprint, a few seconds) or a table is not its output's: site_figures.py --run.
+python3 -B site/site_figures.py --check || failed="$failed site-figures"
 if [ -n "$failed" ]; then
   echo "check.sh: failed:$failed"
   exit 1

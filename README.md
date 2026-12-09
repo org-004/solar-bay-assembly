@@ -79,6 +79,19 @@ The figure above is the reference: Bomen, by daylight. This is the same working 
 
 The film plays the night case back from the site model's record at [`0914485`](https://github.com/org-004/solar-bay-assembly/commit/0914485) (x162,997 in this GIF; [1080p](docs/site-benban/benban_night.mp4), 36 s), its clock the window's, with the hottest hours' averaged stop at the end of each working day. Remade by `tools/video/site_film_second.sh site/sites/benban_16_2.json night docs/site-benban benban_night`; the cases by `python3 site/site_windows.py`. Its basis, and what is ours: [the site model's README](site/README.md#a-second-case-benban-plot-16-2-egypt-where-night-work-is-lawful).
 
+#### A labelled case at the reference site, not the system's figure: if the Secretary agreed, the cell would build after hours
+
+**Not the reference, and not lawful at Bomen as consented: condition 10 of its consent allows work outside its hours only if the Secretary agrees, and no record shows that agreement for module work.** The figure above stays the reference, everything worked 07:00-18:00. This case is the same working system at the same site with the cell alone building bays after hours onto stands, which the rovers set by day; no rover drives and no truck comes after hours.
+
+| If the Secretary agreed: the cell's hours (the rovers 07:00-18:00) | Stock of bays on stands | Modules a day, rover-set |
+|---|---|---|
+| 07:00-22:00 | not limited (at most 204 bays) | 1,773 |
+| 07:00-22:00 | limited to 80 bays | 1,764 |
+| 06:00-24:00 | not limited (at most 716 bays) | 2,057 |
+| 06:00-24:00 | limited to 130 bays | 2,020 |
+
+The cell alone after hours is about 25.1 dBA at the nearest residence (1,077 m). Written by `python3 site/site_cell_window.py --write` (its output `docs/site-cell-window/site_cell_window.txt`); its basis and what is ours: [the site model's README](site/README.md#if-the-secretary-agreed-the-cell-builds-after-hours).
+
 [The site model](site/README.md)
 
 ### The working system on the road: 1 truck for the cell, 2 trucks for the rovers
