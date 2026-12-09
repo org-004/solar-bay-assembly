@@ -62,8 +62,7 @@
 //       --entry 30 --junction 6 --settle-window 0.3 (with the joint model's lead-in ridge)
 //       task 178: [--surge-gain S] [--surge-hp S] [--surge-lp S] [--seat-gap MM]
 //       [--seat-band MM] [--gap-gain 1/S] [--seat-hold N] [--no-window-average] [--grouped]
-//       [--settle-window-z S]; task 146's controller: --surge-gain 0 --seat-gap 0
-//       --seat-hold 100 --no-window-average
+//       [--settle-window-z S]; task 146's controller: --surge-gain 0 --seat-gap 0 --seat-hold 100 --no-window-average
 //
 // Defaults: c = 1 mm, 3 mm lead-in, shaped moves, the inclinometer in P6 only
 // (--stabilised: in every phase, run 108's R5), P6's speeds and zones, P2's
