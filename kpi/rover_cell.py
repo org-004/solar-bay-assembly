@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 r"""rover_cell.py: rover-cell's KPIs at a commit (kpi/README.md).
 
-    python3 kpi/rover_cell.py [--kpi s_per_module|assumed_s|torque_ratio] TREE
+    python3 kpi/rover_cell.py [--kpi s_per_module|assumed_s|torque_ratio|faults_per_1000|assumed_spreads] TREE
 
 TREE is a checkout of the commit to measure. Reads TREE's rover_cell/versions.json,
 takes the chosen version of direction rover-cell (the newest with status
@@ -24,6 +24,14 @@ value. Prints JSON lines {"kpi", "series": "mix", "value", "note"}:
                     worst demand of torque over a motor's limit by inverse dynamics
                     over every gated arm, joint and segment (layout/scorecard.md,
                     "The motor torque gate"), the worst over the types
+  faults_per_1000   P0 (task 410): the committed fault count of the chosen
+                    layout, rover_cell/faults/<layout>.json (physics/fault_count.h:
+                    both types in physics with the world disturbed), its
+                    faults_per_1000 and, in the note, the modules it was counted
+                    over ("fewer than 3 in N" when it found none); nothing when
+                    the record is not of the chosen version's layout file
+  assumed_spreads   P1 (task 410): the same record's disturbance rows whose
+                    basis is ours, and in the note what physics leaves out
 
 Read from the files alone, no build. Nothing is printed when TREE has no chosen
 rover-cell version, or for a KPI one of whose types has no value. Exit 0 also
@@ -37,7 +45,7 @@ import re
 import sys
 
 DIRECTION = "rover-cell"
-KPIS = ("s_per_module", "assumed_s", "torque_ratio")
+KPIS = ("s_per_module", "assumed_s", "torque_ratio", "faults_per_1000", "assumed_spreads")
 TORQUE_GATE = "motor_torque_ratio"
 # The bay types of the test set and their modules; "m9" is the version itself.
 TEST_SET = {"m9": 9, "m8": 8}
@@ -129,7 +137,40 @@ def lines(tree, want):
             out.append(("torque_ratio", "mix", round(got[worst], 6), "%s: %s%s, limit %g" % (
                 vid, "%s step %s" % where.groups() if where else "worst",
                 "" if g.get("pass") else " FAIL", g.get("limit", 1.0))))
+    if "faults_per_1000" in want or "assumed_spreads" in want:
+        record = fault_record(tree, version)
+        if record is not None and "faults_per_1000" in want:
+            n = record.get("faults_total", 0)
+            none = record.get("if_none")
+            note = ("%s: %s, both bay types" % (vid, none) if none else
+                    "%s: %d faults over %d modules, both bay types; %d stop the line" % (
+                        vid, n, record.get("modules", 0), record.get("line_stops", 0)))
+            out.append(("faults_per_1000", "mix", number(record.get("faults_per_1000")), note))
+        if record is not None and "assumed_spreads" in want:
+            a = record.get("assumed_spreads", {})
+            out.append(("assumed_spreads", "mix", number(a.get("rows_ours")),
+                        "%s: %s of %s rows ours; left out: %s" % (
+                            vid, a.get("rows_ours"), a.get("rows"),
+                            ", ".join(a.get("left_out_rows", []) + a.get("left_out_kinds", [])))))
     return out
+
+
+def fault_record(tree, version):
+    """The committed fault count of the chosen version's layout, or None when there is none
+    or it was counted on another layout file."""
+    name = layout_name(version, version.get("id"))
+    path = os.path.join(tree, "rover_cell", "faults", name + ".json")
+    if not os.path.isfile(path):
+        return None
+    record = load(path)
+    lay = version.get("layout")
+    sha = lay.get("sha256") if isinstance(lay, dict) else None
+    types = record.get("types") or [{}]
+    if record.get("layout") != name or (sha and types[0].get("layout_sha256") != sha):
+        return None
+    if record.get("zero") or record.get("scale"):
+        return None
+    return record
 
 
 def main(argv):

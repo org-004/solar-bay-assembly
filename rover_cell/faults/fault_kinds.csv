@@ -1,0 +1,16 @@
+kind,what,shown_by,outcome,status,needs
+grip_failed,"The module's grip is not made: the tool's point more than 10 mm from the glass, off it, or more than 3 deg from square",physics: the grip at the end of the take's work (arm/suction.h; physics/physics_pair.cc GripAt),line_stops,counted,
+motor_clip,"A motor at its limit: the peak of a joint's (or track's) force over its limit reaches 1",physics: each step's torque_ratio,line_stops,counted,
+collision,"The moving arm, its tool or its part into something: least clearance in physics below 0",physics: each step's least clearance (InstantDistances on the measured pose),line_stops,counted,
+clearance_c16,"Clearance under C16 but nothing touched: least clearance in physics at least 0 and below clearance_m (a working zone's pairs with their relief)",physics: each step's least clearance,recovered,counted,
+module_gate,"A module set outside its gate (3 mm in the rails' plane, 0.15 deg yaw) while its rivets still go in",physics: the set-down after release and settling; plus the set's look residual,recovered,counted,
+joint_closed,"A module's hole row and its rail's slot apart along the tube by more than the joint takes: no passage for the rivet",physics: the module's and the rail's poses after settling; plus the parts' rows and the looks' residuals,line_stops,counted,
+rivet_nose_miss,"A rivet's tip outside the capture of the passage it is lifted into",physics: the rivet arm's work point against the plan (its chain); plus the rivet look's residual,line_stops,counted,
+nut_socket_miss,"The nutrunner's socket outside the capture of the strap's nut",physics: the nut arm's work point against the plan (its chain); plus the nut look's residual,line_stops,counted,
+rail_tab_unseated,"A rail set with its tab outside its hole's play: the tab on the tube, not in the hole",physics: the rail's pose after release and settling; plus the rail look's residual and the hole's place,spoilt,counted,
+modules_touching,"Two neighbour modules closer than 0 mm",physics: the modules' set-downs; plus their outlines,spoilt,counted,
+grip_slip,"A held module slipping in its cups",,line_stops,left_out,"the cups' published holding force and a weld limited to it: read the suction weld's force (efc_force) every tick against it"
+tab_contact,"The tab's own contact with its hole as the rail is lowered (a chamfer catching a near miss)",,recovered,left_out,"the tab and the hole as geoms in the rail set's contacts (bay/ tests model the seated rail only)"
+strap_clamp,"The strap's clamp and the bolt's torque turning a rail",,spoilt,left_out,"run 265's xfrc clamp in the arm's run (bay/ tests only)"
+rivet_set,"The rivet's pull and its set (a rivet that does not form)",,line_stops,left_out,"the rivet's process force and a published set quality; no process force is in physics"
+correction_posture,"An arm's change of posture to make a look's correction (up to 100 mm at a rover stop): reach, joint limits and torque of the corrected path",,line_stops,left_out,"re-solving the plan's work poses for each correction (IK) before the run; physics follows the plan's angles with the work moved by the residual only"

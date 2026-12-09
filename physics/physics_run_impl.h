@@ -179,6 +179,9 @@ struct PhysicsRun::Impl {
     }
   }
 
+  // Turns the module on its pallet and the arm's base by the options'
+  // disturbance (physics/physics_run.h); "" or why not.
+  std::string Disturb();
   void Fail(const std::string& why) {
     if (!failed) result.error = why;
     failed = true;

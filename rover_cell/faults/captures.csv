@@ -1,0 +1,5 @@
+id,value,unit,basis,source
+joint_along_7.0x9.0,1.40,mm,derived,"Runs 287 and 381: the frame's 7.0 slot +/-0.20 over the rail's 9.0 slot +/-1.20 (docs/rover-cell-rail-790/)"
+joint_along_7.1x13.5,3.65,mm,derived,"Run 292: the 7.1 x 13.5 slots, a 7.3 mm window (parts.md)"
+rivet_tip,1.40,mm,derived,"Run 381: the float's capture of Howmet's tapered tip (398, rivet table)"
+nut_socket,1.00,mm,ours,"Run 344: a socket's chamfer onto the strap's M8 nut (398, nut table)"

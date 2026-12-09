@@ -71,6 +71,29 @@ filegroup(
     srcs = glob(["physics/*.json"], allow_empty = True),
 )
 
+# The fault count's tables and records (physics/fault_count.h, task 410).
+filegroup(
+    name = "fault_tables",
+    visibility = [
+        "//kpi:__pkg__",
+        "//physics:__pkg__",
+    ],
+    srcs = [
+        "faults/captures.csv",
+        "faults/disturbances.csv",
+        "faults/fault_kinds.csv",
+    ],
+)
+
+filegroup(
+    name = "fault_records",
+    visibility = [
+        "//kpi:__pkg__",
+        "//physics:__pkg__",
+    ],
+    srcs = glob(["faults/*.json"], allow_empty = True),
+)
+
 # What kpi/rover_cell_test reads of the current tree (kpi/README.md): the
 # registry and the rover-cell layouts' scores files (whichever is chosen).
 filegroup(
