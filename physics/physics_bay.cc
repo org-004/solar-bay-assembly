@@ -14,6 +14,7 @@
 #include <vector>
 
 #include "layout/layout_check.h"
+#include "layout/layout_pair.h"
 #include "physics/physics_record.h"
 #include "physics/physics_run.h"
 
@@ -136,6 +137,8 @@ PhysicsBayResult RunPhysicsTakes(const Layout& layout, const Plan& plan,
   PhysicsBayResult out;
   std::vector<PhysicsRecord> records;
   for (const int k : takes) {
+    // A pair gripper's frame 2 take runs with its pair's first (run 369).
+    if (PairToolFor(layout, "module_take", k) != nullptr && PairFrameOfTake(layout, k) == 2) continue;
     PhysicsOptions one = options;
     one.take = k;
     out.runs.push_back(RunPhysics(layout, plan, world, paths, one, layout_sha256, plan_sha256));

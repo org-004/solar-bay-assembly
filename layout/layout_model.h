@@ -134,6 +134,13 @@ struct LayoutState {
   // that touches nothing, with a weld "box_grip", off, from
   // "<arm>_tool_mount" to it; its pose (at the origin) last in the keyframe.
   double carried_box_kg = 0.0;
+  // With physics_arm set and pair_take >= 0 (run 369, a pair gripper's
+  // frame 2, layout/layout_pair.h): that module_take's module is a second
+  // free body "pair_module" where it stands on its pallet, with welds
+  // "pair_hold", on, and "pair_suction", off, from "<arm>_tool_mount" to it,
+  // as the carried module's; its pose right after the carried module's in
+  // the keyframe.
+  int pair_take = -1;
 };
 
 // The track servo of a physics arm (ours). The moving mass on the track is

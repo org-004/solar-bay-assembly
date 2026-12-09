@@ -1,7 +1,7 @@
 {
  "about": "Written by tools/video/transport.sh (tools/video/transport.py); README's transport section is written from it by tools/evolution/pages.py. Masses from the chosen version's scorecard, the rover from interfaces/rover_envelope.json, the fleet from site/reference_site.json, trucks from docs/transport/vehicles.json.",
  "command": "tools/video/transport.sh",
- "commit": "d287b1a",
+ "commit": "9a02bc4",
  "version": "v53",
  "layout": "rover_cell_line_l",
  "cell": {
@@ -64,7 +64,7 @@
   "track_m": 1.1,
   "wheelbase_m": 4.6,
   "mast_y_m": 2.288,
-  "mass_kg": 2108.3
+  "mass_kg": 2135.0
  },
  "fleet": 10,
  "rovers_today": {
@@ -80,15 +80,15 @@
     "trailer": "53 ft flatbed",
     "rovers": 6,
     "abreast": 2,
-    "load_kg": 12649.8,
-    "gross_kg": 28071.9,
+    "load_kg": 12810.0,
+    "gross_kg": 28232.1,
     "height_m": 2.374,
     "legal": true,
     "margins": {
      "gross": {
-      "figure": 28071.9406,
+      "figure": 28232.1406,
       "limit": 36287.3896,
-      "margin": 8215.449,
+      "margin": 8055.249,
       "unit": "kg"
      },
      "height": {
@@ -116,15 +116,15 @@
     "trailer": "53 ft flatbed",
     "rovers": 4,
     "abreast": 2,
-    "load_kg": 8433.2,
-    "gross_kg": 23855.3,
+    "load_kg": 8540.0,
+    "gross_kg": 23962.1,
     "height_m": 2.374,
     "legal": true,
     "margins": {
      "gross": {
-      "figure": 23855.3406,
+      "figure": 23962.1406,
       "limit": 36287.3896,
-      "margin": 12432.049,
+      "margin": 12325.249,
       "unit": "kg"
      },
      "height": {
@@ -164,15 +164,15 @@
     "trailer": "53 ft flatbed",
     "rovers": 6,
     "abreast": 2,
-    "load_kg": 12649.8,
-    "gross_kg": 28071.9,
+    "load_kg": 12810.0,
+    "gross_kg": 28232.1,
     "height_m": 2.374,
     "legal": true,
     "margins": {
      "gross": {
-      "figure": 28071.9406,
+      "figure": 28232.1406,
       "limit": 36287.3896,
-      "margin": 8215.449,
+      "margin": 8055.249,
       "unit": "kg"
      },
      "height": {
@@ -200,15 +200,15 @@
     "trailer": "53 ft flatbed",
     "rovers": 4,
     "abreast": 2,
-    "load_kg": 8433.2,
-    "gross_kg": 23855.3,
+    "load_kg": 8540.0,
+    "gross_kg": 23962.1,
     "height_m": 2.374,
     "legal": true,
     "margins": {
      "gross": {
-      "figure": 23855.3406,
+      "figure": 23962.1406,
       "limit": 36287.3896,
-      "margin": 12432.049,
+      "margin": 12325.249,
       "unit": "kg"
      },
      "height": {

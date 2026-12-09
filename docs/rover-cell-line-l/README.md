@@ -96,7 +96,7 @@ are set. K's rivet station is kept as it is: four KR 20 rivet arms, tack then fi
 | Gate | Figure | Limit |
 |---|---|---|
 | s a module (mix) | 17.866 s | < 18.0 s (0.13 s) |
-| motor torque, module_arm j3 | 0.87 | 0.88 (the planner's move limit is 0.87) |
+| motor torque, module_arm j3 | 0.87 | 0.88 (the planner's move limit is 0.87). Physics (task 369, `docs/rover-cell-line-l-physics/`): step 41 clips at 1.000; the pair's excess +0.131 implies 0.86 |
 | least clearance | 0.0529 m (8), 0.0531 m (9) | 0.050 m |
 | work clearance (C16) | 0.0189 m | 0.015 m |
 | platform a, one truck | 6,888.2 kg | 9,696 kg a skid on one truck (325 R6); 13,608 kg gate |
