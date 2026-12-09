@@ -598,7 +598,7 @@ Stock ReadStock(const Json& j, const std::string& path) {
   Fields(j, path,
          {"name", "part", "how", "pick_pos", "pick_axis", "holds", "mass_kg",
           "boxes", "outside", "basis", "source"},
-         {"rack", "pick_offsets"});
+         {"rack", "pick_offsets", "pick_x"});
   Stock s;
   s.name = String(FIELD(j, path, "name"));
   s.part = String(FIELD(j, path, "part"));
@@ -616,6 +616,17 @@ Stock ReadStock(const Json& j, const std::string& path) {
     const std::string op = Sub(path, "pick_offsets");
     const Json& offs = Array(j.at("pick_offsets"), op);
     for (size_t i = 0; i < offs.size(); ++i) s.pick_offsets.push_back(Numbers<3>(offs[i], At(op, i)));
+  }
+  if (j.contains("pick_x")) {
+    const Vec3 x = Numbers<3>(FIELD(j, path, "pick_x"));
+    const double xx = x[0] * x[0] + x[1] * x[1] + x[2] * x[2];
+    const double aa = s.pick_axis[0] * s.pick_axis[0] + s.pick_axis[1] * s.pick_axis[1] +
+                      s.pick_axis[2] * s.pick_axis[2];
+    const double xa = x[0] * s.pick_axis[0] + x[1] * s.pick_axis[1] + x[2] * s.pick_axis[2];
+    if (!(xx > 0.0) || !(aa > 0.0) || xa * xa > 1e-12 * xx * aa) {
+      throw LayoutError(Sub(path, "pick_x"), "must be a direction square to pick_axis");
+    }
+    s.pick_x = x;
   }
   return s;
 }

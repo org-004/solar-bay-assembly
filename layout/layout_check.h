@@ -68,8 +68,10 @@
 //                  turn from upright to flat is part of the move from the
 //                  take pose to the set-down pose;
 //   rail_take k    the pick point of the stock "rails", z along its pick
-//                  axis, any spin;
-//   pins_take i    the pick point of the i-th stock of pins (PinStocks).
+//                  axis; any spin, or with the stock's "pick_x" (the rail's
+//                  long side as it lies there) x along it, either sign;
+//   pins_take i    the pick point of the i-th stock of pins (PinStocks),
+//                  with its stock's "pick_x" as rail_take.
 // Who does each point is the layout's division of the kind's points
 // (FindWork(layout, kind, index)).
 //

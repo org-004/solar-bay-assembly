@@ -379,6 +379,12 @@ struct Stock {
   // Optional "pick_offsets" (run 303): lanes; part k is picked at pick_pos
   // plus pick_offsets[k % size] (PickOf), so two arms may take at once.
   std::vector<Vec3> pick_offsets;
+  // Optional "pick_x": the part's long axis as it lies in the stock, level
+  // with the pick. The tool's x is along it at the take, either sign, as it
+  // is along the part where it is set: the jaws close on the part as it
+  // lies. Without it the take is at any spin, and a plan may show the part
+  // turned in the gripper between its take and its set.
+  std::optional<Vec3> pick_x;
 };
 
 // Where part k of stock s is picked: pick_pos, plus its lane's offset.

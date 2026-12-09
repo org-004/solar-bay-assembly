@@ -1806,6 +1806,27 @@ cc_test(
     ],
 )
 
+# A stock's pick_x in a plan: the candidate of docs/rover-cell-rail-take/
+# verifies and its two rail arms mirror each other, every move straight; line
+# K's own plan (any spin at the take) is found when read with pick_x. The
+# checker's report is made twice here and each plan verified once.
+cc_test(
+    name = "verify_rail_take_test",
+    size = "medium",
+    srcs = ["verify_rail_take_test.cc"],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES,
+    env = LAYOUT_ENV | {"PLAN_DIR": "rover_cell/plans"},
+    tags = takes_mib(1300),
+    deps = [
+        ":layout",
+        ":layout_check",
+        ":layout_model",
+        ":layout_plan",
+        ":layout_player",
+        "@googletest//:gtest_main",
+    ],
+)
+
 cc_test(
     name = "pallet_frame_test",
     size = "small",
