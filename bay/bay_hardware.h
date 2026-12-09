@@ -158,18 +158,9 @@ inline constexpr double kSaddleRadius = 0.0625;
 inline constexpr double kSaddleHalfWidth = 0.044;
 // Rail, strap, the strap's two pins and the bolt together.
 inline constexpr double kRailMass = 2.35;
-// The rail's slots: 7.1 mm across the tube, 13.5 mm along it, over a caged
-// 24x20x2.5 S700MC plate clinched in by the rail maker (run 292, adopted after
-// run 398; task 409). The 790 rail's 9 mm slots left the joint +/-1.40 mm,
-// which hole rows published at 1,096 +/- 2 mm do not close (run 398).
+// The rail's slots: 7.1 x 13.5 mm over a caged plate (run 292; bay/rivet.h).
 inline constexpr double kRailSlotAcrossTube = 0.0071;
 inline constexpr double kRailSlotAlongTube = 0.0135;
-// The module-to-rail fastener of run 292's rail: a Howmet Auto-Bulb blind
-// rivet ABP-4U8-M9, its body at most 6.60 mm across (published), set from
-// below. Through both slots it leaves the module +/-3.65 mm along the tube:
-// (13.5 - 6.6) / 2 + (7.0 - 6.6) / 2.
-inline constexpr char kModuleRivet[] = "ABP-4U8-M9";
-inline constexpr double kRivetBodyDiameter = 0.0066;
 // The strap, drawn as a square U under the tube with a block for its ears.
 inline constexpr double kStrapWidth = 0.040;  // along the tube
 inline constexpr double kStrapThickness = 0.0025;
@@ -228,10 +219,6 @@ inline constexpr double kModulePlayAcrossTube =
 inline constexpr double kModulePlayAlongTube =
     (kRailSlotAlongTube - kPinDiameter) / 2.0 +
     (kModuleSlotAlongTube - kPinDiameter) / 2.0;  // 3.90 mm
-// The module's joint along the tube with the rivet in both slots: 3.65 mm.
-inline constexpr double kModuleJointAlongTube =
-    (kRailSlotAlongTube - kRivetBodyDiameter) / 2.0 +
-    (kModuleSlotAlongTube - kRivetBodyDiameter) / 2.0;
 inline constexpr double kModulePlayYaw =
     kModulePlayAcrossTube /
     ((kModuleWidth - 2.0 * kHoleFromLongEdge) / 2.0);  // 4.0 mrad
@@ -689,8 +676,7 @@ inline double GapFor(double diameter, const LocatingDims& d = {}) {
 }
 // The largest hole error, across alone and along alone, that something of
 // `diameter` passes: the capture (6.05, 7.75) for the tip and its
-// clearance, what the nose leaves (1.95, 3.65; the rivet's joint), the pin's
-// play (2.20, 3.90).
+// clearance, what the nose leaves (1.95, 3.65), the pin's play (2.20, 3.90).
 inline Eigen::Vector2d ErrorLimitFor(double diameter,
                                      const LocatingDims& d = {}) {
   const Eigen::Vector2d h =

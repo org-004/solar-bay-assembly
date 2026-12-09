@@ -47,6 +47,7 @@
 #include <mujoco/mujoco.h>
 
 #include "bay/bay_hardware.h"
+#include "bay/rivet.h"
 #include "core/mj_handles.h"
 
 namespace {
