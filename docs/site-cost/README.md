@@ -28,7 +28,8 @@ fleet of 10 rovers and a spares kit for both.
 <!-- site_cost.py --write: end summary -->
 
 The bullets above are written by `python3 -I docs/site-cost/site_cost.py --write` from the output at this commit
-(below); `--check` and `//docs/site-cost:summary_test` fail when they differ (task 403).
+(below); `--check` and `//docs/site-cost:summary_test` fail when they differ (task 403). So are the award's
+figures in "Cost a watt: how it is counted" and the rovers' total in "What it does not settle" (task 404).
 
 History, not rerun: how the figure moved at each task.
 
@@ -120,16 +121,19 @@ page itself (task 336). The wages were read from the BLS public API (below).
   award (Building and Construction General On-site Award 2020, MA000020, `assumptions.json`
   `people.award`) pays ordinary hours up to 8 a shift on weekdays, then 150 % for 2 h and 200 %; on
   Saturday 150 % for 2 h then 200 %; on Sunday 200 %. `site_cost.py` weights each day of the window by
-  it and averages the week: **1.403** paid hours an hour worked, **15.43 h** paid a worked day
-  (ordinary-hour equivalents), and 17.43 h with a 1 h hand-over each day (ours). Covering 7 days
-  lawfully means rotating the crew: 77 h a week a position over 38 ordinary hours a person is 2.03
-  people on the payroll a position; the rotation changes the head count, not the hours paid. Before
-  task 375 the shift trades were paid 20-24 h a worked day unweighted, the two 10 h shifts of the 20 h
-  window; task 371 had found that The move crew is paid its own person-hours over the
-  build (0 at the reference: the cell is never moved). Every pay is times a loaded factor of 1.5-2.0
-  (ours). The low case takes each trade's low people, 15.43 h and 1.5; the high takes the high, 17.43 h and
-  2.0; the mid takes the reference crew at 16.43 h and 1.75. The row-end crew is counted only in the whole
+  it and averages the week (the figures in the bullet below). Before task 375 the shift trades were
+  paid 20-24 h a worked day unweighted, the two 10 h shifts of the 20 h window (history, not rerun).
+  The move crew is paid its own person-hours over the build (0 at the reference: the cell is never
+  moved). Every pay is times a loaded factor of 1.5-2.0 (ours). The row-end crew is counted only in the whole
   site's figure. Task 336's `others_a_shift` (2 people) is gone: every person is in one trade.
+<!-- site_cost.py --write: begin award (from the output below; do not edit) -->
+- **Hours paid, from the output below:** the award's rates over the window give **1.403** paid hours an hour
+  worked, **15.43 h** paid a worked day (ordinary-hour equivalents), and 17.43 h with a 1 h hand-over
+  each day (ours). Covering 7 days lawfully means rotating the crew: 77 h a week a position over 38
+  ordinary hours a person is 2.03 people on the payroll a position; the rotation changes the head count, not
+  the hours paid. The low case takes each trade's low people, 15.43 h and 1.5; the high takes the high,
+  17.43 h and 2.0; the mid takes the reference crew at 16.43 h and 1.75.
+<!-- site_cost.py --write: end award -->
 - **Spares kit** (capital, bought once): for the cell, the spares that `site/cell_parts.csv` puts on site
   (task 361's parts table, whose hardware downtime assumes them), each priced at its own line; for the
   fleet, one wheel drive, one steering actuator, two inverters, two tyres, a battery pack, a scanner,
@@ -272,7 +276,7 @@ The five together: 35.6 % of the mid.
 
 ## People by trade (site/reference_site.json 'crew'; wages BLS OEWS May 2025 means, which occupation is ours)
 
-Hours paid (task 375, the award MA000020 over the reference window, 07:00-18:00 every day): a paid-hour weight of 1.403 on the hours worked, 15.43 h paid a worked day (ordinary-hour equivalents), 17.43 with a 1 h hand-over; the 7 days covered by rotating the crew, 2.03 people on the payroll a position at 38 ordinary hours a week.
+Hours paid (task 375, the award MA000020 over the reference window, 07:00-18:00 every day): a paid-hour weight of 1.403 on the hours worked, 15.43 h paid a worked day (ordinary-hour equivalents), 17.43 with a 1 h hand-over; the 7 days covered by rotating the crew, 2.03 people on the payroll a position (77 h a week) at 38 ordinary hours a week.
 
 USD a worked day at the reference crew, 16.43 h paid a worked day and a loaded factor of 1.75 (the mids of 15.43-17.43 h and 1.5-2.0).
 
@@ -346,9 +350,11 @@ MOST SENSITIVE: the crew by trade at its low / high case (site_crew.py), at the 
 
 ## What it does not settle
 
-- **The rover has no maker's price for anything but its sensors and scanners.** The ten rovers are
+<!-- site_cost.py --write: begin rover total (from the output below; do not edit) -->
+- **The rover has no maker's price for anything but its sensors and scanners.** The 10 rovers are
   USD 1.36-2.90 M of the total. A costed rover design, or a builder's quote for one, would move the
   share of ours more than any other line.
+<!-- site_cost.py --write: end rover total -->
 - **Gesipa (GAV HF, gun) and Atlas Copco (Power Focus 6000, QST) publish no prices**, nor do KUKA's
   spare reducers and motors. Asking a vendor is outside this task.
 - **The arm sets assume the controller is in the arm's price.** The low KR 20 and KR 10 listings do

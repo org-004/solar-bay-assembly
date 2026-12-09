@@ -362,7 +362,8 @@ def report(a, prices, rows, fig):
     p(f"Hours paid (task 375, the award MA000020 over the reference window, 07:00-18:00 every day): a paid-hour weight of "
       f"{pp['award_weight']:.3f} on the hours worked, {hp[0]:g} h paid a worked day (ordinary-hour equivalents), {hp[1]:g} with a "
       f"{pp['award']['handover_h'][1]:g} h hand-over; the 7 days covered by rotating the crew, {pp['rota_people']:.2f} people on the "
-      f"payroll a position at {pp['award']['ordinary_h_a_week']} ordinary hours a week.")
+      f"payroll a position ({pp['rota_people'] * pp['award']['ordinary_h_a_week']:.0f} h a week) at {pp['award']['ordinary_h_a_week']} "
+      f"ordinary hours a week.")
     p("")
     p(f"USD a worked day at the reference crew, {sum(hp) / 2:g} h paid a worked day and a loaded factor of {sum(lf) / 2:g} (the mids of {hp[0]}-{hp[1]} h and {lf[0]}-{lf[1]}).")
     p("")
@@ -577,7 +578,26 @@ def summary(text):
          f"{low_crew}), more",
          "  modules a day (an attendant clearing stops in 1 min, `site_sensitivity.py --reset`), and longer",
          "  lawful hours (the case \"if night work were approved\", site/README.md)."]
-    return {"summary": s, "what the figures say": w}
+    # Task 404: the award's figures in "Cost a watt: how it is counted" and the rovers' total in "What it does not settle".
+    m = _one(r"^Hours paid \(task 375, [^)]*\): a paid-hour weight of ([\d.]+) on the hours worked, ([\d.]+) h paid a worked "
+             r"day \(ordinary-hour equivalents\), ([\d.]+) with a ([\d.]+) h hand-over; the 7 days covered by rotating the "
+             r"crew, ([\d.]+) people on the payroll a position \((\d+) h a week\) at (\d+) ordinary hours a week", text, "award")
+    weight, h_lo, h_hi, hand_over, rota, week, ordinary = m.groups()
+    m = _one(r"^USD a worked day at the reference crew, ([\d.]+) h paid a worked day and a loaded factor of ([\d.]+) \(the "
+             r"mids of [\d.]+-[\d.]+ h and ([\d.]+)-([\d.]+)\)", text, "loaded factor")
+    lf_mid, lf_lo, lf_hi = m.group(2), m.group(3), m.group(4)
+    award = [f"- **Hours paid, from the output below:** the award's rates over the window give **{weight}** paid hours an hour",
+             f"  worked, **{h_lo} h** paid a worked day (ordinary-hour equivalents), and {h_hi} h with a {hand_over} h hand-over",
+             f"  each day (ours). Covering 7 days lawfully means rotating the crew: {week} h a week a position over {ordinary}",
+             f"  ordinary hours a person is {rota} people on the payroll a position; the rotation changes the head count, not",
+             f"  the hours paid. The low case takes each trade's low people, {h_lo} h and {lf_lo}; the high takes the high,",
+             f"  {h_hi} h and {lf_hi}; the mid takes the reference crew at {hours_mid} h and {lf_mid}."]
+    rv = tot[f"{fleet} rovers"]
+    rover = ["- **The rover has no maker's price for anything but its sensors and scanners.** The %d rovers are" % fleet,
+             "  USD %.2f-%.2f M of the total. A costed rover design, or a builder's quote for one, would move the" % (
+                 rv[0] / 1e6, rv[1] / 1e6),
+             "  share of ours more than any other line."]
+    return {"summary": s, "what the figures say": w, "award": award, "rover total": rover}
 
 
 def with_summary(readme, text):

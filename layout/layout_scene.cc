@@ -853,7 +853,6 @@ void PairQuery::Place(mjData* d, bool current) {
     if (all || obstacle_moves_[j]) s_->ob[j] = WorldAabb(m, *d, obstacles_[j].geom);
   }
   if (!all) return;
-  ++s_->placed_all;
   // The runs' boxes, fixed from here on.
   for (size_t r = 0; r < s_->run_fixed.size(); ++r) {
     Vec lo = Vec::Constant(std::numeric_limits<double>::infinity());
