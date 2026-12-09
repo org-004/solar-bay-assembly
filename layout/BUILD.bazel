@@ -1638,6 +1638,21 @@ cc_test(
     ],
 )
 
+# Line M (task 368): KR 10 rivet arms with the twin battery head, the tack move during the set.
+cc_test(
+    name = "layout_line_m_test",
+    size = "small",
+    srcs = ["layout_line_m_test.cc"],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES,
+    env = LAYOUT_ENV,
+    deps = [
+        ":layout",
+        "//arm:arm_catalog",
+        "@googletest//:gtest_main",
+        "@nlohmann_json//:json",
+    ],
+)
+
 # Line L (run 331): one module arm setting a stop's two modules as one load.
 cc_test(
     name = "layout_line_l_test",
