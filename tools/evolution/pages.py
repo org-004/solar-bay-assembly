@@ -746,7 +746,15 @@ def transport_margin(t):
         return "%s %s lb (%s of %s lb gross)" % (t["tightest"], "{:,}".format(int(round(m["margin"] / LB))),
                                                  "{:,}".format(int(round(m["figure"] / LB))),
                                                  "{:,}".format(int(round(m["limit"] / LB))))
+    if m["margin"] < 0.01:
+        return "%s %.1f mm (%.4f of %.4f m)" % (t["tightest"], 1000 * m["margin"], m["figure"], m["limit"])
     return "%s %.3f m (%.3f of %.3f m)" % (t["tightest"], m["margin"], m["figure"], m["limit"])
+
+
+def tightest_of_all(trucks):
+    """The truck with the least margin as a share of its limit: (its trailer, the margin in words)."""
+    t = min(trucks, key=lambda t: min(m["margin"] / m["limit"] for m in t["margins"].values()))
+    return t["trailer"], transport_margin(t)
 
 
 def transport_lines(root):
@@ -795,12 +803,18 @@ def transport_lines(root):
             "picture." % (r["system_trucks"], link, r["version"], r["layout"]), "",
             "![The whole working system on the road: the cell on %s and %d rovers on %s, %d trucks in all](%s)" % (
                 trucks(n_cell), r["fleet"], trucks(n_today), r["system_trucks"], pics["system"]["path"]), "",
+            "The cell's %s and the rovers' %s side by side: %s kg of cell and %s kg of rovers, every truck "
+            "inside the legal gross, height and width%s; the tightest margin of all is the %s's %s." % (
+                trucks(n_cell), trucks(n_today), "{:,.1f}".format(cell["mass_kg"]),
+                "{:,.1f}".format(sum(t["load_kg"] for t in today["trucks"])),
+                "" if all(t["legal"] for t in cell["trucks"] + today["trucks"]) else " **except where marked**",
+                *tightest_of_all(cell["trucks"] + today["trucks"])), "",
             "![The chosen cell %s stowed on %s, a person beside it for scale](%s)" % (
                 r["version"], trucks(n_cell), pics["cell"]["path"]), "",
             "The chosen cell as it travels, every arm at its stow pose: **%s kg** in transit (the scorecard) "
             "on %s. %s." % ("{:,.1f}".format(cell["mass_kg"]), trucks(n_cell), cell_t), "",
             "![The same cell set down and working, from the same camera](%s)" % pics["working"]["path"], "",
-            "The same cell set down and working, from the same camera: its committed plan at %s s, a bay on "
+            "The same cell set down and working, from the same camera: its committed plan at %s s, a bay being built on "
             "the rover in the lane." % pics["working"]["at_s"], "",
             "![The reference fleet of %d rovers, masts down, on %s](%s)" % (
                 r["fleet"], trucks(n_today), pics["fleet"]["path"]), "",
@@ -812,8 +826,8 @@ def transport_lines(root):
                 trucks(prop["count"]), pics["fleet_proposed"]["path"]), "",
             "*Proposed, not decided* (run 328's lever): %s, on **%s**: %s." % (
                 prop["how"], trucks(prop["count"]), fleet_t(prop)), "",
-            "What is the model's own geometry: the cell in the first two pictures (the checker's stowed model; "
-            "working, the plan). Drawn from dimensions with their sources (`docs/transport/vehicles.json`): "
+            "What is the model's own geometry: the cell (stowed, the checker's transport model; working, the "
+            "layout and its plan). Drawn from dimensions with their sources (`docs/transport/vehicles.json`): "
             "the tractors, trailers, run 325's skids under the cell, the rovers (from "
             "`interfaces/rover_envelope.json`) and the person. Remade with this section's record by `%s`." % (
                 r["command"]), ""]
