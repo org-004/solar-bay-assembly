@@ -257,7 +257,9 @@ EntryReport DriveEntry(const mjModel* m, mjData* d, const EntryPlan& plan, const
     trace_row(step, 0);
     {  // The planned heading rate where the drive is (its odometry), then the swivel's command.
       const EntryPose at = plan.PoseAt(plan.PathAtY(d->qpos[q_y]));
-      d->ctrl[3] = damper.Step(Rates(d), Forces(d), at.dyaw * d->qvel[v_y] / at.dy);
+      auto y_plan = [&](double u) { return plan.PoseAt(plan.PathAt(u)).y; };  // task 388 (R5): its acceleration
+      const double h = 1e-3, a_plan = (y_plan(d->time + h) - 2 * y_plan(d->time) + y_plan(d->time - h)) / (h * h);
+      d->ctrl[3] = damper.Step(Rates(d), Forces(d), at.dyaw * d->qvel[v_y] / at.dy, a_plan);
       if (imu != nullptr) imu->Step(d->time + kControlStep, damper.rate_sensed(), damper.force_sensed()[1], kControlStep);
     }
     for (int k = 0; k < substeps; ++k) {
