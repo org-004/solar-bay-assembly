@@ -13,6 +13,7 @@ import math
 from site_geometry import Site, length, CELL_HALF
 from site_inputs import value
 import site_traffic as tr
+import site_clock
 
 RULE_ROWS = (208, 104, 52, 26, 13)   # zone widths tried by the "best" and "max200" rules, rows
 
@@ -136,7 +137,13 @@ def run(inp, p, rows_per_zone, write=None, rule="", stop_after_bays=None):
           "cell": {str(m): cell[m] for m in sorted(cell)}, "placing": {str(m): place[m] for m in sorted(place)},
           "rover": {k: inp["rover"][k] for k in ("speed_travel", "accel_travel", "turning_radius", "length", "width")},
           "time": "working seconds from the first bay; day d holds [d H, (d+1) H), H = hours_a_day x 3600",
-          "geometry": site.describe()})
+          "geometry": site.describe(), "commit": inp.get("commit", "unknown"),
+          "site": {"name": inp["site"]["site"]["name"], "module_w": value(inp["site"]["module"], "rating_w"),
+                   "latitude_deg": value(inp["site"]["site"], "latitude_deg"),
+                   "start_date": value(inp["site"]["site"], "start_date")},
+          "clock": "working day d starts at work_starts_h (params) of the date of its day line; the site stands "
+                   "still for the 24 - hours_a_day h after it",
+          "case": {k: p[k] for k in sorted(p) if p[k] != params(inp)[k]}})
     for st, rows in zs:
         for c, b, i in rows:
             emit({"type": "row", "row": [c, b, i], "x": _r(site.row_x(c, i)), "y0": _r(site.band_y0(b)),
@@ -350,6 +357,9 @@ def run(inp, p, rows_per_zone, write=None, rule="", stop_after_bays=None):
         "kits": kits, "row_end_share": first_bay_modules / max(n_modules, 1),
         "traffic_delays": traffic.delays,
     }
+    for line in site_clock.days(value(inp["site"]["site"], "latitude_deg"), value(inp["site"]["site"], "start_date"),
+                                int(math.ceil(days)) + 1):
+        emit(line)
     emit({"type": "summary", **{k: v2 for k, v2 in res.items() if not isinstance(v2, dict)},
           "waits": waits, "rover_waits": rwaits})
     return res

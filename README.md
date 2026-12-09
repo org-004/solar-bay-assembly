@@ -22,6 +22,26 @@ Two programs work here:
 
 <!-- BEGIN results: written by tools/evolution/pages.py; do not edit -->
 
+### The site: one working system builds a 120.6 MWdc solar farm
+
+One working system is the cell, which stands on its two skids beside the rows and builds each bay (a torque tube with its rails and 8 or 9 modules), and 10 rovers that carry each bay out and set it on its piles, day and night, 20 hours a day.
+
+![Simulation: the site model's run at 51cf919 played back from above, 194,480 modules set in 54.5 days by one working system, 3,570 modules a day](docs/site/site.gif)
+
+| Modules a day | MWdc a day | Days for this site | Days for 1 GW | Systems for 1 GW in 90 days | The cell alone, modules a day |
+|---|---|---|---|---|---|
+| **3,570** | 2.21 | 54.5 | 452 | 6 | 4,621 |
+
+The reference case: Bomen Solar Farm, 120.6 MWdc, 194,480 modules; 10 rovers at 1.0 m/s, uptime 0.85, 20 h a day, 11 moves of the cell. A simulation: the site model's record at [`51cf919`](https://github.com/org-004/solar-bay-assembly/commit/51cf919) played back, every rover where the model put it and every counter the record's own (x218,601 in this GIF, 720 px). The figure still counts each row's first bay (9.9 % of the modules), which a rover cannot set yet.
+
+The same at 1080p: [site.mp4](docs/site/site.mp4) (36 s). Closer: [a few rows over 2 hours](docs/site/site_close.gif) of day 41 from 15:30, x92. Remade from a fresh record by `tools/video/site_film.sh`.
+
+![Simulation: the site model's run at 51cf919, fleet 15, 2.0 m/s, 3,925 modules a day](docs/site/site_best.gif)
+
+The same for the case of the site model's table where the cell is the limit, fleet 15, 2.0 m/s: **3,925** modules a day, the site in 49.6 days.
+
+[The site model](site/README.md)
+
 ### The rover cell: two 20 ft platforms and a rover in the lane
 
 Seconds a module over the owner's mix: three bays back to back of 8 modules and three of 9, all the seconds over all 51 modules, (cycle time at 8 + cycle time at 9) / 17. One layout builds both: `rover_cell_line_k` and its 8-module twin `rover_cell_line_k_m8`.

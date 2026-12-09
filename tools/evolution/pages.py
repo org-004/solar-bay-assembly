@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Pages, captions and registry entries from rover_cell/versions.json and rover_cell/scores/*.json.
 
-The README's results block ends with the field placement's section, written from its own
+The README's results block opens with the site's section, written from docs/site/site.json
+(task 334; tools/video/site_film.sh makes it and the films from a record of the site model), and
+ends with the field placement's section, written from its own
 record, field_placement/recording.json (task 189; tools/video/placement_record.sh makes the
 record and its GIF from a placement_sweep --baseline run).
 
@@ -673,6 +675,64 @@ def results_block(reg):
     return "\n".join(L)
 
 
+SITE_RECORD = "docs/site/site.json"
+SITE_LIMITS = {"gif": 4_000_000, "close": 4_000_000, "mp4": 12_000_000}
+
+
+def site_lines(root):
+    """The README's site section from docs/site/site.json (task 334; tools/video/site_film.sh
+    writes it with the films from a record of the site model)."""
+    r = load_json(os.path.join(root, SITE_RECORD))
+    films = r.get("films", {})
+    for k in ("gif", "close", "mp4"):
+        f = films.get(k)
+        if not f or not os.path.exists(os.path.join(root, f.get("path", ""))):
+            raise Error("%s: no film %s, or its file is missing" % (SITE_RECORD, k))
+        if f["bytes"] > SITE_LIMITS[k]:
+            raise Error("%s: %s is %d bytes, over %d" % (SITE_RECORD, f["path"], f["bytes"], SITE_LIMITS[k]))
+    if r["last_frame"] != r["totals"]:
+        raise Error("%s: the last frame's counters %s are not the record's totals %s" % (
+            SITE_RECORD, r["last_frame"], r["totals"]))
+    commit = r["commit"]
+    link = commit if "+" in commit or commit == "unknown" else "[`%s`](%s%s)" % (commit, REPO_URL, commit)
+    g, c, m = films["gif"], films["close"], films["mp4"]
+    alt = ("Simulation: the site model's run at %s played back from above, %s modules set in %.1f days by one "
+           "working system, %s modules a day" % (commit, "{:,}".format(r["modules"]), r["days"],
+                                                "{:,}".format(int(round(r["modules_per_day"])))))
+    L = ["### The site: one working system builds a %.1f MWdc solar farm" % r["site_mw"], "",
+         "One working system is the cell, which stands on its two skids beside the rows and builds each "
+         "bay (a torque tube with its rails and 8 or 9 modules), and %d rovers that carry each bay out "
+         "and set it on its piles, day and night, %g hours a day." % (r["fleet"], r["hours_a_day"]), "",
+         "![%s](%s)" % (alt, g["path"]), "",
+         "| Modules a day | MWdc a day | Days for this site | Days for 1 GW | Systems for 1 GW in 90 days "
+         "| The cell alone, modules a day |",
+         "|---|---|---|---|---|---|",
+         "| **%s** | %.2f | %.1f | %.0f | %d | %s |" % (
+             "{:,}".format(int(round(r["modules_per_day"]))), r["mw_per_day"], r["days"], r["days_1gw"],
+             r["systems_1gw_90d"], "{:,}".format(int(round(r["cell_alone_per_day"])))), "",
+         "%s: %s, %.1f MWdc, %s modules; %d rovers at %.1f m/s, uptime %.2f, %g h a day, %d moves of the "
+         "cell. A simulation: the site model's record at %s played back, every rover where the model put it "
+         "and every counter the record's own (x%s in this GIF, 720 px). The figure still counts each row's "
+         "first bay (%.1f %% of the modules), which a rover cannot set yet." % (
+             r["case"][0].upper() + r["case"][1:], r["site"].split(",")[0], r["site_mw"],
+             "{:,}".format(r["modules"]), r["fleet"], r["speed"], r["uptime"], r["hours_a_day"], r["moves"],
+             link, "{:,}".format(g["speedup"]), 100.0 * r["row_end_share"]), "",
+         "The same at 1080p: [%s](%s) (%.0f s). Closer: [a few rows over %g hours](%s) of day %d from %s, "
+         "x%s. Remade from a fresh record by `%s`." % (
+             m["path"].split("/")[-1], m["path"], m["seconds"], c["hours"], c["path"], c["day"], c["starts"],
+             "{:,}".format(c["speedup"]), r["command"]), ""]
+    best = r.get("best")
+    if best:
+        case = best["case"].split(":")[0]
+        L += ["![Simulation: the site model's run at %s, %s, %s modules a day](%s)" % (
+                  best["commit"], case, "{:,}".format(int(round(best["modules_per_day"]))), best["gif"]), "",
+              "The same for the case of the site model's table where the cell is the limit, %s: **%s** "
+              "modules a day, the site in %.1f days." % (
+                  case, "{:,}".format(int(round(best["modules_per_day"]))), best["days"]), ""]
+    L += ["[The site model](site/README.md)", ""]
+    return L
+
+
 PLACEMENT_RECORD = "field_placement/recording.json"
 PLACEMENT_KEYS = ("recording", "recorded_at", "task", "command", "bay", "tyre_kn_per_m",
                   "seconds_without_entry", "entry_seconds", "seconds_with_entry")
@@ -714,7 +774,8 @@ def readme_text(reg):
         e = lines.index(END, b + 1)
     except ValueError:
         raise Error("README.md lacks the lines\n%s\n%s" % (BEGIN, END))
-    new = lines[:b + 1] + [""] + results_block(reg).split("\n") + placement_lines(reg.root) + lines[e:]
+    new = (lines[:b + 1] + [""] + site_lines(reg.root) + results_block(reg).split("\n") + placement_lines(reg.root)
+           + lines[e:])
     return "\n".join(new)
 
 

@@ -8,7 +8,11 @@
     changes its figure (it holds no copy);
   - the 200 m rule keeps every laden drive of the reference site within 200 m;
   - the traffic rules catch two rovers meeting head on in an aisle;
-  - the picture is drawn from a record and says it is a simulation.
+  - the picture is drawn from a record and says it is a simulation;
+  - the record carries its commit, its case, the clock and a day line (sunrise, sunset) for
+    every working day (task 334);
+  - the film's last frame shows the record's totals: its counters of modules, MWdc and bays,
+    and its day, are the summary's (task 334, R6).
 
 Run by Bazel in the runfiles tree (the inputs at the current commit), or by hand from the
 repository's root: python3 site/site_test.py.
@@ -26,6 +30,8 @@ ROOT = os.getcwd()
 sys.path.insert(0, os.path.join(ROOT, "site"))
 
 import site_check  # noqa: E402
+import site_clock  # noqa: E402
+import site_film  # noqa: E402
 import site_geometry  # noqa: E402
 import site_inputs  # noqa: E402
 import site_model  # noqa: E402
@@ -140,8 +146,61 @@ def main():
     svg = site_picture.svg(rec_a.splitlines())
     check(svg.startswith("<svg") and "Simulation, not a photograph" in svg, "the picture")
 
+    films(inp, rec_a)
+
     print("site_test: %s" % ("ok" if not failures else "%d failures" % len(failures)))
     return 1 if failures else 0
+
+
+def films(inp, text):
+    """The record's fields the films read, and the counters of the film's last frame."""
+    lines = text.splitlines()
+    head = json.loads(lines[0])
+    summary = json.loads(lines[-1])
+    check(head.get("commit") == inp["commit"], "the record names the tree's commit")
+    check(head.get("case") == {}, "the reference case is said to be one: %s" % head.get("case"))
+    days = [json.loads(x) for x in lines if '"type":"day"' in x]
+    check(len(days) >= summary["days"] and [d["day"] for d in days] == list(range(len(days))),
+          "a day line for every working day: %d for %.2f days" % (len(days), summary["days"]))
+    check(all(0.0 < d["sunrise_h"] < 12.0 < d["sunset_h"] < 24.0 for d in days), "sunrise before sunset")
+    H = summary["hours_a_day"] * 3600.0
+    for t in (0.0, 100.0, H - 1.0, H, H + 5.0, 3 * H + 7.0):
+        c = site_clock.clock_of(t, summary["hours_a_day"], 6.0)
+        check(abs(site_clock.working_of(c, summary["hours_a_day"]) - t) < 1e-6, "the clock of %.0f s maps back" % t)
+    check(site_clock.label(0.0, 6.0) == (1, "06:00") and site_clock.label(86400.0 - 1.0, 6.0)[0] == 1,
+          "day 1 starts at 06:00")
+
+    rec = site_film.Record(lines)
+    drawn = []
+
+    class Fonts:   # records what the frame writes instead of rasterising it (no ffmpeg here)
+        def rows(self, ch, size, bold, fg, bg):
+            return 1, []
+
+    real = site_film.Canvas.text
+
+    def text(canvas, x, y, s, size, *a, **kw):
+        drawn.append(s)
+        return real(canvas, x, y, s, size, *a, **kw)
+
+    site_film.Canvas.text = text
+    try:
+        film = site_film.Film(rec, 320, 180, Fonts(), site_film.overview_box(rec))
+        for c in site_film.clocks(0.0, rec.c_last, 5):
+            drawn.clear()
+            film.frame(c, 1e-4, 1.0)
+    finally:
+        site_film.Canvas.text = real
+    modules = sum(json.loads(x)["modules"] for x in lines if '"type":"bay"' in x)
+    mw = modules * head["site"]["module_w"] / 1e6
+    day = int(summary["working_s"] // H) + 1
+    for want in ("{:,}".format(summary["modules"]), "%.1f of %.1f MWdc" % (mw, summary["site_mw"]),
+                 "%s bays of %s" % ("{:,}".format(summary["bays"]), "{:,}".format(summary["bays"])),
+                 "Day %d  " % day):
+        check(modules == summary["modules"] and any(s.startswith(want) for s in drawn),
+              "the last frame shows %r: %s" % (want, drawn))
+    got, totals = site_film.last_counters(rec, 1e-4)
+    check(got == totals, "the last frame's counters %s are the record's totals %s" % (got, totals))
 
 
 if __name__ == "__main__":
