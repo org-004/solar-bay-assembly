@@ -59,9 +59,9 @@ Sample Trapezoid(double q0, double q1, double duration, double tau, double t1, d
 struct Limit {
   double accel, speed;
 };
-std::array<Limit, 6> ActuatorLimits(const ControlSettings& s) {
+std::array<Limit, 6> ActuatorLimits(const ControlSettings& s, double grade_n) {  // task 351: the drive's left over the grade
   const RoverMachine& r = Rover();
-  return {{{DriveAccel(s.bay), r.speed_travel},
+  return {{{DriveMoveAccel(s.bay, grade_n), r.speed_travel},
            {kSideShiftAccel, kSideShiftSpeed},
            {kSideShiftAccel, kSideShiftSpeed},
            {s.mast_accel, s.mast_speed},
@@ -187,7 +187,7 @@ void PlacementController::StartMotion(double t, const std::array<double, kAxes>&
   std::array<double, kAxes> delta{};
   for (int a = 0; a < kAxes; ++a) delta[a] = to[a] - from[a];
   const auto strokes = ActuatorStrokes(delta);
-  const auto limits = ActuatorLimits(settings_);
+  const auto limits = ActuatorLimits(settings_, grade_n_);
   constexpr int kActuatorGroup[6] = {0, 1, 1, 2, 2, 3};
   constexpr int kAxisGroup[kAxes] = {0, 1, 2, 1, 2, 3};
   const bool grouped = settings_.grouped_moves && !bay_only;
@@ -664,6 +664,7 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
         if (settings_.coarse_capture ? coarse_seen_ : Average(0.0, 5, &sense)) {
           if (settings_.coarse_capture) sense = coarse_;
           Enter(2, t);
+          grade_n_ = force_lp_[0];  // task 351: the drive's force holding the rover still, sensed
           coarse_to_ = AlignTarget(sense, hold_, settings_.standoff);
           pitch_offset_ = EngagePitchOffset(hold_, coarse_to_, FarY(settings_.bay), EndY(settings_.bay), sense.saddle.x,
                                             sense.saddle.z, settings_.engage_offset_max);  // task 305 (engage_offset.h)
@@ -679,8 +680,7 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
             if (close) to[0] = coarse_to_[0];
             to[2] += raise;
           }
-          // Up off a saddle's arm at a quarter of the acceleration limit; task 296: else within the
-          // heavier cradle's sensed load (turn_limits.h), the second move's too.
+          // Up off a saddle's arm at a quarter of the acceleration; task 296: else within the heavier cradle's (turn_limits.h).
           p2_scale_ = PitchAccelScale(coarse_to_[2] - hold_[2], coarse_to_[4] - hold_[4], HoldHalfSpan(),
                                       settings_.mast_accel, force_lp_[2], force_lp_[4]);
           StartMotion(t, hold_, to, settings_.shaped, raise > 0 ? 0.25 : p2_scale_);
@@ -746,7 +746,7 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
           ins_s_ = std::max(0.0, ins_tip_ - kEntryGap);
           cruise_ = CruiseSpeed();
           {  // R7 (task 146): the slide bang-bang at the drive's force limit.
-            const double a = kDriveForce / ServoOf(0, settings_.bay).inertia;
+            const double a = kSlideDriveForce / ServoOf(0, settings_.bay).inertia;
             floor_[5] = 2.0 * std::sqrt(std::max(0.0, ins_end_) / a);
           }
           creep_from_ = hold_;

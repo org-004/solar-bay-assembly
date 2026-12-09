@@ -259,7 +259,7 @@ void ExpectWithinLimits(const Placement& p, const std::string& what) {
   EXPECT_LT(p.penetration_mm, 0.25) << what;
   EXPECT_LE(p.peak_axial_n, kInsertForce) << what;
   for (int k = 0; k < 4; ++k) EXPECT_LE(p.peak_force[k], 3000.0) << what << ": cradle axis " << k;
-  EXPECT_LE(p.peak_force[4], kDriveForce) << what;
+  EXPECT_LE(p.peak_force[4], DriveForce()) << what;
   const RoverMachine& r = Rover();
   EXPECT_LE(p.stroke[0], r.side_shift) << what;
   EXPECT_LE(p.stroke[1], r.side_shift) << what;

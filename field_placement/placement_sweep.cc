@@ -290,7 +290,7 @@ std::vector<LimitRow> LimitRows() {
       {"cradle " + Ax('X', true) + " force (N)", 3000.0, [](P p) { return p.peak_force[1]; }},
       {"cradle " + Ax('Z', false) + " force (N)", 3000.0, [](P p) { return p.peak_force[2]; }},
       {"cradle " + Ax('Z', true) + " force (N)", 3000.0, [](P p) { return p.peak_force[3]; }},
-      {"drive force (N)", fp::kDriveForce, [](P p) { return p.peak_force[4]; }},
+      {"drive force (N)", fp::DriveForce(), [](P p) { return p.peak_force[4]; }},
       {"roll bearing torque (N m)", 1500.0, [](P p) { return p.peak_force[5]; }},
       {"side-shift " + Ax('X', false) + " (m)", r.side_shift, [](P p) { return p.stroke[0]; }},
       {"side-shift " + Ax('X', true) + " (m)", r.side_shift, [](P p) { return p.stroke[1]; }},

@@ -205,7 +205,7 @@ Vec3 GroundGravity(const ModelSettings& settings);
 // Task 254: the drive's force that holds the rover still on the grade (N,
 // + toward +Y): the rover's and the bay's weight along the row (but the
 // carriages', which the scene compensates), reversed. The drive holds it beyond
-// its kDriveForce (a rover that climbs the design case's 15 % needs about
+// run 140's 2.5 kN (a rover that climbs the design case's 15 % needs about
 // 3.2 kN of it), so a0's force range is centred on it; the scorer counts the
 // drive's force net of it.
 double DriveGradeForce(const ModelSettings& settings);
@@ -237,13 +237,23 @@ AxisServo ServoOf(int axis, const BayFigures& bay);
 // force less this mass times the carriage's acceleration.
 double HeldAlongMass(const BayFigures& bay);
 
-// The drive's force limit (N): run 140's 2.5 kN of traction (P6's floor by
-// driving, 0.559 s on 1,950 kg), as run 104's Y axis had.
-inline constexpr double kDriveForce = 2500;
-// The drive's acceleration in every move: half of kDriveForce on the mass it
-// moves (0.54 m/s^2; ours): a step of acceleration rings the rover's surge on
-// its tyres, and the tyres' force overshoots it up to 2x (1.7x at zeta 0.1).
+// Task 351: the drive's force limit (N) is the envelope's drive_force_start
+// (9,227 N since task 379), the force the rover's drive is sized for (to start
+// the laden rover up 15 % at accel_travel); was run 140's 2.5 kN. It holds the
+// grade within it: the scene's a0 has DriveForce() less the grade's hold
+// either way of it (|force| within DriveForce()).
+double DriveForce();
+// Task 351: P6's slide keeps the acceleration it is tuned to (279, 294): half
+// of run 140's 2.5 kN on the mass it moves, within what the drive has.
+inline constexpr double kSlideDriveForce = 2500;
+// P6's slide acceleration: half of kSlideDriveForce on the mass it moves
+// (0.57 m/s^2; ours): a step of acceleration rings the rover's surge on its
+// tyres, and the tyres' force overshoots it up to 2x (1.7x at zeta 0.1).
 double DriveAccel(const BayFigures& bay);
+// Task 351: the drive's acceleration in the other moves (P2, P5): half of the
+// force the drive has left over the grade's hold the controller senses at rest
+// (grade_n, N) on the mass it moves, capped at the envelope's accel_travel.
+double DriveMoveAccel(const BayFigures& bay, double grade_n);
 
 }  // namespace cell::field_placement
 

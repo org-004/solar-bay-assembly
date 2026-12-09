@@ -107,7 +107,7 @@ AxisServo ServoOf(int axis, const BayFigures& bay) {
   const double lever = 2.0 * l * l;  // two cradles at +-l
   const double bay_turn = bay.TurnInertia();  // task 181: about the masts' midpoint
   switch (axis) {
-    case 0: return {4e6, 6e4, kDriveForce, AboveTyres(bay) + kWheelMass};
+    case 0: return {4e6, 6e4, DriveForce(), AboveTyres(bay) + kWheelMass};
     case 1: return {4e6, 6e4, 6000, bay.mass + 130};
     case 2: return {4e6, 6e4, 6000, bay.mass + 80};
     case 3:
@@ -116,8 +116,15 @@ AxisServo ServoOf(int axis, const BayFigures& bay) {
   }
 }
 
+double DriveForce() { return Rover().drive_force_start; }
+
 double DriveAccel(const BayFigures& bay) {
-  return std::min(Rover().accel_travel, 0.5 * kDriveForce / ServoOf(0, bay).inertia);
+  return std::min(DriveMoveAccel(bay, 0.0), 0.5 * kSlideDriveForce / ServoOf(0, bay).inertia);
+}
+
+double DriveMoveAccel(const BayFigures& bay, double grade_n) {
+  const double left = std::max(0.0, DriveForce() - std::abs(grade_n));
+  return std::min(Rover().accel_travel, 0.5 * left / ServoOf(0, bay).inertia);
 }
 
 double HeldAlongMass(const BayFigures& bay) { return AboveTyres(bay) - Rover().mass; }
@@ -438,11 +445,13 @@ std::string PlacementXml(const Draw& draw, const ModelSettings& settings) {
   xml += "<actuator>\n";
   for (int a = 0; a < kAxes; ++a) {
     const AxisServo s = ServoOf(a, bay);
-    // Task 254: the drive holds the grade beyond its kDriveForce (DriveGradeForce).
+    // Task 254: a0's range is centred on the grade's hold (DriveGradeForce); task 351:
+    // within the drive's force, so |a0| <= DriveForce() (the hold counts in it).
     const double centre = a == 0 ? DriveGradeForce(settings) : 0.0;
+    const double reach = a == 0 ? std::max(0.0, s.force_limit - std::abs(centre)) : s.force_limit;
     xml += Fmt("<general name=\"a%d\" joint=\"%s\" gainprm=\"%.1f\" biastype=\"affine\" "
                "biasprm=\"0 %.1f %.1f\" forcerange=\"%.1f %.1f\"/>\n",
-               a, names[a], s.kp, -s.kp, -s.kv, centre - s.force_limit, centre + s.force_limit);
+               a, names[a], s.kp, -s.kp, -s.kv, centre - reach, centre + reach);
   }
   if (settings.entry_joints) {
     // Task 215: a6 across, a7 yaw (the drive's inertia about its centre is 10 kg m^2).

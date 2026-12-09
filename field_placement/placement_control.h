@@ -404,7 +404,7 @@ class PlacementController {
   const std::array<double, kP6Parts>& p6_parts() const { return p6_parts_; }
   // R7 (task 146): each phase's moves at the actuators' full limits,
   // unshaped and unsettled (P2, P5, P7's turn: the trapezoid of the
-  // slowest actuator; P6: the slide bang-bang at kDriveForce on the moving
+  // slowest actuator; P6: the slide bang-bang at kSlideDriveForce on the moving
   // mass); the harness adds the rest of run 123's form.
   const std::array<double, kPhases>& floor_seconds() const { return floor_; }
   // When P2's command ended and when the first fine move did (or -1).
@@ -486,6 +486,7 @@ class PlacementController {
   bool hold_set_ = false;
   bool coarse_two_ = false;                // P2: the axis first, then the rest
   double p2_scale_ = 1.0;                  // task 296: P2's acceleration scale (turn_limits.h)
+  double grade_n_ = 0.0;                   // task 351: the drive's sensed hold at P1 (N), the grade's load
   std::array<double, kAxes> coarse_to_{};
   std::array<double, kAxes> comp_{};      // the inclinometer's correction
   // P6: distance along the axis, its speed, the profile's marks, Y's force.

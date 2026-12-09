@@ -48,6 +48,7 @@ RoverMachine Load() {
   r.end_height_difference = env.value("end_height_difference");
   r.axial_travel = env.value("axial_travel");
   r.accel_travel = env.value("accel_travel");
+  r.drive_force_start = env.value("drive_force_start");  // task 351: the scene's drive
   // Task 355: the envelope's speed_travel is 2.0 m/s with the suspension
   // unlocked; the entry is driven locked, and its speed is a placement
   // question, so the scene keeps today's 1.0 m/s (run 099) until a placement

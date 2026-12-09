@@ -292,7 +292,7 @@ EntryReport DriveEntry(const mjModel* m, mjData* d, const EntryPlan& plan, const
         // 1 N under it (task 236; 215 had 1 mN): the cap is set on the state the
         // step starts from, and the swivel's damping moved the step's traction
         // to 2,500.01 N in a fifth of the draws.
-        const double share = f6 * sn, limit = kDriveForce - 1.0;
+        const double share = f6 * sn, limit = DriveForce() - std::abs(grade_n) - 1.0;  // task 351
         range[0] = (share - limit) / c + grade_n;
         range[1] = (share + limit) / c + grade_n;
       }
@@ -302,7 +302,7 @@ EntryReport DriveEntry(const mjModel* m, mjData* d, const EntryPlan& plan, const
       const double yaw = d->qpos[q_w];
       // Forward is (sin yaw, -cos yaw) (entry_path.h); across is its normal.
       const double f0 = f[0] - grade_n;
-      r.traction_n = std::max(r.traction_n, std::abs(f[6] * std::sin(yaw) - f0 * std::cos(yaw)));
+      r.traction_n = std::max(r.traction_n, std::abs(f[6] * std::sin(yaw) - f[0] * std::cos(yaw)));  // task 351: |a0| with the hold
       r.cornering_n = std::max(r.cornering_n, std::abs(f[6] * std::cos(yaw) + f0 * std::sin(yaw)));
       r.drive_n = std::max(r.drive_n, std::abs(f0));
     }
@@ -394,7 +394,7 @@ std::string EntryText(const EntryReport& r, const char* in) {
                 "carriage %+.1f mm\n"
                 "%s  C16 while driving (>= %.0f mm): piles %.1f mm (%s, t %.2f s), placed bay %.1f mm (%s, t %.2f s)\n",
                 in, r.seconds, r.planned_s, r.path_m, r.peak_steer_deg, Rover().steering_rate * 57.29577951308232, in,
-                r.drive_n, kDriveForce, r.traction_n, r.cornering_n, in, r.motion_s, r.settle_s,
+                r.drive_n, DriveForce(), r.traction_n, r.cornering_n, in, r.motion_s, r.settle_s,
                 r.settled ? "within" : "NOT within", r.sensed_sway_mm, r.swivel_deg, r.handover_sway_mm,
                 r.sway_mm, r.sway_where.c_str(), in, r.motion_parts_mm[0], r.motion_parts_mm[1], r.motion_parts_mm[2],
                 r.motion_parts_mm[3], in,
@@ -434,7 +434,7 @@ std::string EntrySweepText(const std::vector<EntryReport>& draws) {
                 "entry: drive force max %.0f N, traction along the heading max %.0f N (of %.0f); C16 (>= %.0f mm) least "
                 "to the piles %.1f mm (%s, draw %d), to the placed bay %.1f mm (%s, draw %d)\n",
                 q(sec, 0.5), q(sec, 0.95), q(sec, 1.0), q(settle, 0.5), q(settle, 1.0), q(sway, 0.5), q(sway, 1.0),
-                q(left, 1.0), q(sensed, 1.0), unsettled, drive, traction, kDriveForce, 1e3 * kC16, pile,
+                q(left, 1.0), q(sensed, 1.0), unsettled, drive, traction, DriveForce(), 1e3 * kC16, pile,
                 pile_what.c_str(), pile_draw, placed, placed_what.c_str(), placed_draw);
   return text;
 }

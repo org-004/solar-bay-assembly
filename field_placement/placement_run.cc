@@ -550,13 +550,12 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
 
   // Truth: forces and strokes per cradle axis (task 215: in the entry too,
   // stage 0, but for the drive's travel, which counts from the hand-over).
-  const double grade_n = DriveGradeForce(scene);  // task 254: the drive's force counts net of the grade
   auto truth = [&](int stage, bool travel) {
     const double* f = d->actuator_force;
     const double* q = d->qpos;
     const double l = HoldHalfSpan();
     const double force[6] = {(f[1] + f[3] / l) / 2, (f[1] - f[3] / l) / 2,
-                             (f[2] - f[4] / l) / 2, (f[2] + f[4] / l) / 2, travel ? f[0] - grade_n : 0.0, f[5]};
+                             (f[2] - f[4] / l) / 2, (f[2] + f[4] / l) / 2, travel ? f[0] : 0.0, f[5]};  // task 351: a0's whole force
     const double qx = q[q_axis[1]], qz = q[q_axis[2]], qa = q[q_axis[3]], qb = q[q_axis[4]];
     // Task 146: the side-shifts from their centres, the masts' cradles as
     // heights over the ground (the cradle's top, the tube's axis less its
