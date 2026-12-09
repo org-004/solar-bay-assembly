@@ -28,19 +28,40 @@ How the design improves by itself, each chosen version with the inference dollar
 
 One working system is the cell, which stands on its two skids beside the rows and builds each bay (a torque tube with its rails and 8 or 9 modules), and 10 rovers that carry each bay out and set it on its piles, day and night, 20 hours a day.
 
-![Simulation: the site model's run at 51cf919 played back from above, 194,480 modules set in 54.5 days by one working system, 3,570 modules a day](docs/site/site.gif)
+![Simulation: the site model's run at 55705b7 played back from above, 194,480 modules set in 50.5 days by one working system, 3,469 modules a day](docs/site/site.gif)
 
 | Modules a day | MWdc a day | Days for this site | Days for 1 GW | Systems for 1 GW in 90 days | The cell alone, modules a day |
 |---|---|---|---|---|---|
-| **3,570** | 2.21 | 54.5 | 452 | 6 | 4,621 |
+| **3,469** | 2.15 | 50.5 | 419 | 5 | 4,162 |
 
-The reference case: Bomen Solar Farm, 120.6 MWdc, 194,480 modules; 10 rovers at 1.0 m/s, uptime 0.85, 20 h a day, 11 moves of the cell. A simulation: the site model's record at [`51cf919`](https://github.com/org-004/solar-bay-assembly/commit/51cf919) played back, every rover where the model put it and every counter the record's own (x218,601 in this GIF, 720 px). The figure still counts each row's first bay (9.9 % of the modules), which a rover cannot set yet.
+The reference case: Bomen Solar Farm, 120.6 MWdc, 194,480 modules; 10 rovers at 2.0 m/s, uptime 0.85, 20 h a day, 5 moves of the cell. A simulation: the site model's record at [`55705b7`](https://github.com/org-004/solar-bay-assembly/commit/55705b7) played back, every rover where the model put it and every counter the record's own (x202,578 in this GIF, 720 px). The figure counts only the modules the rovers set: each row's first bay (9.9 % of the modules), which a rover cannot set, is set by a row-end crew, 383 modules a day beside it.
 
-The same at 1080p: [site.mp4](docs/site/site.mp4) (36 s). Closer: [a few rows over 2 hours](docs/site/site_close.gif) of day 41 from 15:30, x92. Remade from a fresh record by `tools/video/site_film.sh`.
+The same at 1080p: [site.mp4](docs/site/site.mp4) (36 s). Closer: [a few rows over 2 hours](docs/site/site_close.gif) of day 39 from 21:00, x92. Remade from a fresh record by `tools/video/site_film.sh`.
 
-![Simulation: the site model's run at 51cf919, fleet 15, 2.0 m/s, 3,925 modules a day](docs/site/site_best.gif)
+![Simulation: the site model's run at 55705b7, fleet 15, 3,529 modules a day](docs/site/site_best.gif)
 
-The same for the case of the site model's table where the cell is the limit, fleet 15, 2.0 m/s: **3,925** modules a day, the site in 49.6 days.
+The same for the case of the site model's table where the cell is the limit, fleet 15: **3,529** modules a day, the site in 49.6 days.
+
+The people the working system needs on the site, by trade, each number ours with its basis in [`site/reference_site.json`](site/reference_site.json) (`crew`):
+
+| Trade | People | Scales with | Counted in |
+|---|---|---|---|
+| Cell feeding (yard hand) | 1 a shift | shift | the system's work |
+| Pallet and feed delivery on site (delivery) | 2 a shift | shift | the system's work |
+| Cell supervision and recovery from faults (cell attendant) | 1 a shift | shift | the system's work |
+| Cell supervision and recovery from faults (technician) | 1 a shift | shift | the system's work |
+| Cell supervision and recovery from faults (shift lead) | 1 a shift | shift | the system's work |
+| Rover fleet supervision (fleet supervisor) | 1 a shift | fleet | the system's work |
+| Row-end bays (set by people, not the rovers) (row end crew) | 3 a shift | shift | the site's (others') |
+| Moving the cell (move crew) | 5 a move | move | the system's work |
+
+| Modules a person-hour | Low crew | Reference | High crew |
+|---|---|---|---|
+| The system's own work (rover-set modules over the system's crew), simulated | 42.4 | **24.4** | 19.0 |
+| Everything the site gets from the system (all its modules over everyone above), simulated | 31.6 | **19.1** | 14.7 |
+| People a shift, the system's / everyone | 4 / 6 | 7 / 10 | 9 / 13 |
+
+The published bar, claimed by the makers or reported by the press (run 335's study of what a builder buys on): by hand 11-15 modules a person-hour; robot-assisted crews 24 (Maximo) and 37.5 (Luminous); Gritt claims 375-500 panels a person a day for an 8-person crew. Piles, wiring, the joints' fastening and commissioning are left to others and counted in no figure here.
 
 [The site model](site/README.md)
 

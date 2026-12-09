@@ -248,8 +248,10 @@ counters), then the README's site section (`tools/evolution/pages.py write`; `pa
 holds it to `site.json`). About 2 min; ffmpeg and DejaVu Sans Mono; raw frames under `$V`
 (default `~/video`).
 
-The films in `docs/site/` were made at task 334's commit and show its figure (3,570, which still
-counted each row's first bay) until `tools/video/site_film.sh` is run again; they name their commit.
+The films in `docs/site/` were remade by `tools/video/site_film.sh` at task 347 (commit 55705b7:
+3,469 modules a day, the rovers' only; their counters count every module set, the row-end crew's
+included); they name their commit. `docs/site/site.json` carries the crew (`site_crew.py`) for the
+README's site section.
 
 Every frame is the record played back: each bay drawn when the record sets it (bright for that
 frame), each rover where its trip puts it (orange carrying a bay), the cell on its pad and along
