@@ -241,6 +241,7 @@ D, E = "D", "E"
 PROFILES = {D: PROFILES["D upper (design)"], E: PROFILES["E mean (unmaintained)"]}
 POTHOLE_D, POTHOLE_L = POTHOLE
 POTS = [("pot", d, False) for d in (0.050, 0.075, 0.100)] + [("pot", 0.100, True)]
+POT_DEPTHS = [0.020, 0.030, 0.040, 0.050, 0.075, 0.100]       # one track, for the depth that holds
 DESIGN_POT = ("pot", POTHOLE_D, False)
 V2 = 2.0
 STEP_V = [v for v in S.SPEEDS if v <= V2]
@@ -256,23 +257,26 @@ def jobs_design(point, fz, k, n, v_max, env=False, speeds_random=(V2,)):
     return j
 
 
-def compute():
+def compute(have=None):
     jr, js = [], []
     for p in POINTS:
         for k in TYRE_K:
             for n in (9, 8):
                 js += [(p, k, n, h, v) for h in (0.05, 0.10) for v in STEP_V]
                 jr += jobs_design(p, None, k, n, V2, speeds_random=V_SWEEP)
-                jr += jobs_design(p, None, k, n, V2, env=True)
+                jr += jobs_design(p, None, k, n, V2, env=True, speeds_random=V_SWEEP)
                 jr += [(p, None, k, n, E, s, V2, False) for s in range(SEEDS)]
                 jr += [(p, None, k, n, pk, 0, v, False) for pk in POTS for v in STEP_V]
+                jr += [(p, None, k, n, ("pot", d, False), 0, v, env) for d in POT_DEPTHS for v in STEP_V
+                       for env in (False, True)]
     for f in F_GRID:
         for z in Z_GRID:
             for k in TYRE_K:
                 for n in (9, 8):
                     jr += jobs_design("grid", (f, z), k, n, V2)
-    res = run(job, jr)
-    res.update(run(step_job, js))
+    res = dict(have or {})
+    res.update(run(job, [j for j in jr if j not in res]))
+    res.update(run(step_job, [j for j in js if j not in res]))
     return res
 
 
@@ -360,19 +364,38 @@ def tables(res):
     rows = []
     for p, (f, z, trf) in POINTS.items():
         for k in TYRE_K:
-            ok = [v for v in V_SWEEP if not fails(design(res, p, k, v=v), trf)]
-            ok_s = [v for v in V_SWEEP if not fails(design(res, p, k, v=v), None)]
-            hold = max([v for v in V_SWEEP if all(u in ok for u in V_SWEEP if u <= v)], default=None)
-            hold_s = max([v for v in V_SWEEP if all(u in ok_s for u in V_SWEEP if u <= v)], default=None)
-            first = next((v for v in V_SWEEP if v not in ok), None)
+            def hold(field, env=False):
+                ok = [v for v in V_SWEEP if not fails(design(res, p, k, v=v, env=env), field)]
+                return max([v for v in V_SWEEP if all(u in ok for u in V_SWEEP if u <= v)], default=None)
+            h0, h1, h2 = hold(trf), hold(None), hold(None, True)
+            nxt = next((v for v in V_SWEEP if h1 is None or v > h1), None)
+            why = "-"
+            if nxt:
+                why = f"at {nxt:g}: " + "; ".join(
+                    f"{g} {', '.join(fails(r, None))}" for g, r in
+                    (("class D", get(res, p, k, D, only_v=nxt)), ("pothole", get(res, p, k, DESIGN_POT, v_max=nxt)))
+                    if fails(r, None))
             r0, r1 = design(res, p, k), design(res, p, k, env=True)
-            rows.append((p, k, f"{hold:g}" if hold else "< 0.5",
-                         "; ".join(fails(design(res, p, k, v=first), trf)) if first else "-",
-                         f"{hold_s:g}" if hold_s else "< 0.5",
+            rows.append((p, k, f"{h0:g}" if h0 else "< 0.5", f"{h1:g}" if h1 else "< 0.5", why,
+                         f"{h2:g}" if h2 else "< 0.5",
                          f"{r0['sig'] / 1e6:.1f} -> {r1['sig'] / 1e6:.1f}", f"{r0['wmin'] / 1e3:.2f} -> {r1['wmin'] / 1e3:.2f}",
                          f"{r0['travel'] * 1e3:.1f} -> {r1['travel'] * 1e3:.1f}"))
-    out.append(("speed", md(("point", "tyre kN/m", "speed that holds, m/s (0.5-2.0)", "binds first", "holds if travel may exceed its field",
+    out.append(("speed", md(("point", "tyre kN/m", "speed that holds, m/s (0.5-2.0), travel within its field",
+                              "travel only within the stroke", "binds next (travel field aside)", "the same with the tyre's enveloping",
                               "tube MPa at 2.0: rigid wheel -> enveloping", "wheel min kN", "travel mm"), rows)))
+    # the deepest pothole (one track, 0.6 m) that holds at 2.0 m/s, travel field aside
+    rows = []
+    for p, (f, z, trf) in POINTS.items():
+        for k in TYRE_K:
+            cells = []
+            for env in (False, True):
+                ok = [d for d in POT_DEPTHS if not fails(get(res, p, k, ("pot", d, False), env=env), None)]
+                dd = max([d for d in POT_DEPTHS if all(u in ok for u in POT_DEPTHS if u <= d)], default=None)
+                tr = get(res, p, k, ("pot", dd, False), env=env)["travel"] if dd else None
+                cells.append(f"{dd * 1e3:.0f} mm (travel {tr * 1e3:.0f} mm)" if dd else "< 20 mm")
+            rows.append([p, k] + cells)
+    out.append(("depth", md(("point", "tyre kN/m", "deepest pothole that holds to 2.0 m/s, rigid wheel (of 20-100 mm)",
+                             "with the tyre's enveloping"), rows)))
     # the least change to the suspension that restores 2.0 m/s
     rows, passing = [], []
     ms = (M_ROVER - 4 * MU_CORNER + S.bay(9).mass) / 4
@@ -414,23 +437,24 @@ def tables(res):
                     (r["wmin"] / WHEEL_LOAD, f"wheel min {r['wmin'] / 1e3:.2f} kN (static {WHEEL_LOAD / 1e3:.2f})", p, k),
                     ((S.BOLT_ALLOW - r["bolt"]) / S.BOLT_ALLOW, f"lockbolt {r['bolt']:.0f} of {S.BOLT_ALLOW:.0f} N", p, k)]
     lim.sort(key=lambda m: m[0])
-    out.append(("tight", md(("tightest margins, design profile at 2.0 m/s, worst bay, tyres 300-1,000", "margin of its limit",
-                             "point", "tyre kN/m"), [(m[1], f"{100 * m[0]:+.0f} %", m[2], m[3]) for m in lim[:3]])))
+    top = [m for p in POINTS for m in [x for x in lim if x[2] == p][:3]]
+    out.append(("tight", md(("three tightest margins a point, design profile at 2.0 m/s, worst bay, tyres 300-1,000",
+                             "margin of its limit", "point", "tyre kN/m"), [(m[1], f"{100 * m[0]:+.0f} %", m[2], m[3]) for m in top])))
     return out
 
 
 def main():
-    cache = os.environ.get("ROUGH365_CACHE")          # a pickle of the runs, to re-print the tables only
+    cache = os.environ.get("ROUGH365_CACHE")          # a pickle of the runs: re-runs only what it lacks
+    res = {}
     if cache and os.path.exists(cache):
         import pickle
         with open(cache, "rb") as fh:
             res = pickle.load(fh)
-    else:
-        res = compute()
-        if cache:
-            import pickle
-            with open(cache, "wb") as fh:
-                pickle.dump(res, fh)
+    res = compute(res)
+    if cache:
+        import pickle
+        with open(cache, "wb") as fh:
+            pickle.dump(res, fh)
     parts = tables(res)
     text = "\n\n".join(f"<!-- table:{k} -->\n{v}\n<!-- /table:{k} -->" for k, v in parts)
     print(text)
