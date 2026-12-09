@@ -241,6 +241,8 @@ cc_library(
         "layout_stowed.cc",
         "layout_sweep.cc",
         "pair_query_cache.cc",
+        "pair_query_closer.cc",
+        "pair_query_state.h",
     ],
     hdrs = [
         "layout_check.h",
