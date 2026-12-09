@@ -71,13 +71,14 @@ struct SwayDamperSettings {
   double gain_s = 0.068;       // c (s): the swivel's rad per rad/s of sway rate
   double lowpass_hz = 100.0;   // the rate's filter in the loop
   // Task 311: the bay's pitch damped as its yaw, through the carriage's pitch
-  // (the masts' differential lift) from the same unit's pitch rate (off by default).
-  bool damp_pitch = false;
+  // (the masts' differential lift) from the same unit's pitch rate.
+  bool damp_pitch = true;
   double pitch_gain_s = 0.068;  // s: the carriage's rad per rad/s of pitch rate
   double pitch_max = 0.2 * 3.14159265358979 / 180.0;  // rad
   // Task 311: the bay's across sway (the rover's roll on its tyres) damped
-  // through the side-shift from the unit's roll rate times tilt_height (off).
-  bool damp_across = false;
+  // through the side-shift from the unit's roll rate times tilt_height.
+  // Both on by default since task 330 (--no-entry-tail turns them off).
+  bool damp_across = true;
   // The hand-over waits until the damping's commands are this small (the placement's controller
   // starts from zero on every axis: a larger step at the hand-over took Z3 to 3,228 N, task 311).
   double pitch_handover = 0.005 * 3.14159265358979 / 180.0, across_handover = 0.0002;  // rad; m
@@ -116,8 +117,8 @@ class SwayDamper {
   bool Within() const;
   bool WindowFull() const { return static_cast<int>(history_.size()) >= window_; }
   double swivel() const { return swivel_; }
-  double pitch() const { return pitch_; }
-  double across() const { return across_; }  // task 311: the side-shift's command (m)  // task 311: the carriage's pitch command (rad)
+  double pitch() const { return pitch_; }  // task 311: the carriage's pitch command (rad)
+  double across() const { return across_; }  // task 311: the side-shift's command (m)
   // The bound's parts (m): across + yaw, vertical + pitch, along; yaw, pitch.
   std::array<double, 5> SwayParts() const;
 
