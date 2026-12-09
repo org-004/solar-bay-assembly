@@ -136,7 +136,8 @@ input has uncommitted changes) and one of the table's case where the cell is the
 `docs/site/site.gif` (the same at 720 px, the README's), `docs/site/site_close.gif` (a few rows
 next to the cell over 2 h of working time, the window the record itself picks: the cell standing
 still, the bays set closest to it), `docs/site/site_best.gif` (the other case), the four frames
-`docs/site/site_frames.png` and `docs/site/site.json` (what they show and the last frame's
+`site_frames.png` beside them (for review; not committed, since `.gitignore` keeps
+`*.png` out of `docs/site/`) and `docs/site/site.json` (what they show and the last frame's
 counters), then the README's site section (`tools/evolution/pages.py write`; `pages.py check`
 holds it to `site.json`). About 2 min; ffmpeg and DejaVu Sans Mono; raw frames under `$V`
 (default `~/video`).
