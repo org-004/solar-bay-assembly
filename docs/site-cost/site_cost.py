@@ -12,9 +12,11 @@ Reads, does not copy:
   docs/site-cost/assumptions.json  every other input (wages by trade, hours paid, power, wear,
                          transport, the hand bar), with its basis
 
-Run from anywhere:  python3 -I docs/site-cost/site_cost.py [--check]   (about a minute: the site model)
---check fails if a row of the layout has no price, a trade of the crew has no wage, or README.md's
-copy of the output differs. tools/check.sh runs it. Standard library only.
+Run from anywhere:  python3 -I docs/site-cost/site_cost.py [--write | --check]   (about a minute: the site model)
+--write pastes the output into README.md and writes its summary blocks from it (task 403); --check fails if a
+row of the layout has no price, a trade of the crew has no wage, README.md's copy of the output differs, or its
+summary blocks are not what the output gives. tools/check.sh runs --check; //docs/site-cost:summary_test checks
+the summary blocks against the README's copy without running the model. Standard library only.
 """
 import csv
 import json
@@ -459,6 +461,148 @@ def operating_crew(a, fig, case):
     return sum(v[2] for v in by.values() if v[0] == "system")
 
 
+# ---------------------------------------------------------------- the summary (task 403)
+# The README's summary bullets and "What the figures say" repeat the output's figures: they are written from the
+# committed output block by summary(), never typed (site_cost.py --write; --check and //docs/site-cost:summary_test
+# fail when they differ).
+
+OUTPUT_RE = re.compile(r"<!-- site_cost output -->\n```\n(.*?)```\n<!-- end -->", re.S)
+
+
+def begin(name):
+    return f"<!-- site_cost.py --write: begin {name} (from the output below; do not edit) -->"
+
+
+def end(name):
+    return f"<!-- site_cost.py --write: end {name} -->"
+
+
+def _one(pattern, text, what):
+    m = re.search(pattern, text, re.M)
+    if not m:
+        raise ValueError(f"site_cost: no {what} in the output")
+    return m
+
+
+def _f(x):
+    return float(x.replace(",", ""))
+
+
+def _verdict(v):
+    return {"overlapping hand": "overlaps the hand's", "below hand": "lies below the hand's",
+            "above hand": "lies above the hand's"}.get(v, v)
+
+
+def _within(x, lo, hi):
+    return "below" if x < lo else ("above" if x > hi else "inside")
+
+
+def summary(text):
+    """The README's summary blocks, from an output of report()."""
+    m = _one(r"^TOTAL one working system: USD ([\d.]+) M to ([\d.]+) M \(mid ([\d.]+) M\); on prices that are ours: "
+             r"(\d+) % of the mid", text, "total")
+    cap = m.group(1, 2, 3)
+    ours = int(m.group(4))
+    tot = {k: (_f(a), _f(b)) for k, a, b in re.findall(r"^\| \**(.+?)\** \| \**([\d,]+)\** \| \**([\d,]+)\** \|$", text, re.M)}
+    fleet = int(_one(r"^cell \S+ \(\S+\), fleet (\d+),", text, "fleet").group(1))
+    mid = sum(tot["one working system"]) / 2
+    spares = [sum(tot[k][i] for k in tot if k.startswith("spares kit")) / 1e6 for i in (0, 1)]
+    rovers = 100 * sum(tot[f"{fleet} rovers"]) / 2 / mid
+    shares = {b: float(x) for b, x in re.findall(r"^\| (\w+) \| [\d.]+ % \| [\d.]+ % \| ([\d.]+) % \|$", text, re.M)}
+    published = 100 - shares["ours"]
+    m = _one(r"^rover-set: (\d+) modules a day, ([\d.]+) MW a day; the row-end crew's: (\d+) modules a day", text, "site")
+    mods, mw, rowend = int(m.group(1)), m.group(2), int(m.group(3))
+    m = _one(r"^REFERENCE 5 y, 80 % of days: the system ([\d.]+)-([\d.]+) cents a watt \(mid ([\d.]+); people (\d+) % of "
+             r"it\), the whole site ([\d.]+)-([\d.]+) \(mid ([\d.]+)\)", text, "reference")
+    sys_lo, sys_hi, sys_mid, people, w_lo, w_hi, w_mid = m.groups()
+    m = _one(r"^By hand \(run 335's sources\): mechanical tracker labour ([\d.]+)-([\d.]+) cents a watt .*setting modules "
+             r"only ([\d.]+)-([\d.]+)", text, "hand")
+    hb, hm = m.group(1, 2), m.group(3, 4)
+    m = _one(r"^AGAINST HAND \(tracker labour [\d.-]+\): the system ([\w ]+), the whole site ([\w ]+);", text, "verdict")
+    v_sys, v_site = m.group(1, 2)
+    m = _one(r"^people a shift low / reference / high: the system's (\d+) / (\d+) / (\d+), the row-end crew (\d+) / (\d+) / "
+             r"(\d+)", text, "people")
+    crew_low, crew_ref, row_ref = m.group(1), m.group(2), m.group(5)
+    most = _one(r"^MOST SENSITIVE: (.*)$", text, "most sensitive").group(1)
+    m = _one(r"^\| the site model's MW a day -10 % / \+10 % \([\d.]+ / [\d.]+\) \| ([\d.]+) \| ([\d.]+) \|", text, "MW swing")
+    mw_swing = m.group(1, 2)
+    low_crew = _one(r"^\| the crew by trade at its low / high case .*? \| ([\d.]+) \| ([\d.]+) \|", text, "crew swing").group(1)
+    m = _one(r"^USD a worked day at the reference crew, ([\d.]+) h paid a worked day", text, "hours paid")
+    hours_mid = m.group(1)
+    usd_sys = _one(r"^\| \*\*the system's\*\* \|.*\| \*\*([\d,]+)\*\* \|$", text, "the system's people").group(1)
+    row = _one(r"^\| 5 y \| 80 % \| ([\d.]+)-([\d.]+) \| ([\d.]+)-([\d.]+) \|", text, "5 y 80 % row")
+    capital, people_mid = row.group(1, 2), (_f(row.group(3)) + _f(row.group(4))) / 2
+    hlo, hhi = _f(hb[0]), _f(hb[1])
+
+    s = [f"- **Capital: USD {cap[0]} M to {cap[1]} M (mid {cap[2]} M).** The spares kit is USD {spares[0]:.2f}-"
+         f"{spares[1]:.2f} M of it.",
+         f"- **{ours} % of the mid rests on prices that are ours.** Published list, dealer and used-market prices",
+         f"  carry {published:.0f} %. The {fleet} rovers are {rovers:.0f} % of the mid, and no part of a rover's price is "
+         f"known beyond its",
+         "  sensors and scanners.",
+         f"- **At 5 years and 80 % of days worked, the system costs {sys_lo}-{sys_hi} cents a watt installed (mid "
+         f"{sys_mid})**,",
+         f"  over the {mods:,} modules a day ({mw} MW) the rovers set. **The whole site, with the row-end crew's",
+         f"  people and its {rowend:,} modules a day added, costs {w_lo}-{w_hi} (mid {w_mid}).** By hand, mechanical "
+         f"tracker",
+         f"  labour costs {hb[0]}-{hb[1]} cents a watt, and setting modules alone {hm[0]}-{hm[1]} (run 335's sources).",
+         f"- **At the reference the system's range {_verdict(v_sys)}, and so does the whole site's**" if v_sys == v_site else
+         f"- **At the reference the system's range {_verdict(v_sys)}, the whole site's {_verdict(v_site)}**",
+         f"  (tracker labour "
+         f"{hb[0]}-{hb[1]}).",
+         f"  The system's mid ({sys_mid}) lies {_within(_f(sys_mid), hlo, hhi)} the hand's range, the whole site's "
+         f"({w_mid}) {_within(_f(w_mid), hlo, hhi)} it.",
+         f"- **People are {people} % of the system's figure** (at the reference, low and high together): {crew_ref} a "
+         f"shift on",
+         f"  the system and {row_ref} at the row end (task 347's crew).",
+         f"- **The three assumptions it is most sensitive to** (the system at 5 y, 80 %, mid {sys_mid}): {most}.",
+         f"  The site model's MW a day: ±10 % gives {mw_swing[0]} / {mw_swing[1]}."]
+    holds = _f(sys_mid) < hlo
+    w = [f"- **People carry most of the figure.** {crew_ref} people a shift on the system, each trade at its own wage "
+         f"and",
+         f"  paid {hours_mid} h a worked day at the mid, cost USD {usd_sys} a worked day. Spread over {mw} MW a day, "
+         f"people",
+         f"  alone are {people_mid:.2f} cents a watt at the mid.",
+         f"- **Capital is {capital[0]}-{capital[1]} cents a watt at 5 y and 80 %** (history, not rerun: 0.09-0.21 at "
+         f"the 20 h window",
+         "  before task 375, when the same system set about twice the watts a year).",
+         f"- **Below hand {'holds at the mid' if holds else 'does not hold'}.** At the reference the system's range "
+         f"({sys_lo}-{sys_hi}) {_verdict(v_sys)}",
+         f"  ({hb[0]}-{hb[1]}), and its mid ({sys_mid}) lies {_within(_f(sys_mid), hlo, hhi)} the hand's range. The low "
+         f"crew alone",
+         f"  ({crew_low} a shift, other inputs at mid) gives {low_crew}, {_within(_f(low_crew), hlo, hhi)} the hand's "
+         f"range. Run 335 found this labour",
+         "  under 1 % of a plant's cost: the system's case is time kept and scarce people, not cents a watt.",
+         f"- **What would move it most:** fewer people on the system (the low crew of {crew_low} a shift gives "
+         f"{low_crew}), more",
+         "  modules a day (an attendant clearing stops in 1 min, `site_sensitivity.py --reset`), and longer",
+         "  lawful hours (the case \"if night work were approved\", site/README.md)."]
+    return {"summary": s, "what the figures say": w}
+
+
+def with_summary(readme, text):
+    """The README with its summary blocks written from the output text."""
+    for name, lines in summary(text).items():
+        i, j = readme.find(begin(name)), readme.find(end(name))
+        if i < 0 or j < i:
+            raise ValueError(f"site_cost: README.md has no markers for {name}")
+        readme = readme[:i] + "\n".join([begin(name)] + lines + [end(name)]) + readme[j + len(end(name)):]
+    return readme
+
+
+def stale(readme, text=None):
+    """What README.md does not show as the output gives it (text: a fresh output; None: the README's own copy)."""
+    m = OUTPUT_RE.search(readme)
+    if not m:
+        return ["README.md has no output block"]
+    out = []
+    if text is not None and m.group(1).rstrip("\n") != text.rstrip("\n"):
+        out.append("README.md's copy of the output differs from a run at this tree")
+    if with_summary(readme, m.group(1)) != readme:
+        out.append("README.md's summary blocks are not what its output gives")
+    return out
+
+
 def main(argv):
     fig = site_figures()
     a, prices, rows = load(fig["layout"])
@@ -469,14 +613,18 @@ def main(argv):
         raise SystemExit("site_cost: no row of rover_cell/mass/rows.csv names the layout %s" % fig["layout"])
     text = report(a, prices, rows, fig)
     print(text)
-    if "--check" in argv:
-        readme = (HERE / "README.md").read_text()
-        m = re.search(r"<!-- site_cost output -->\n```\n(.*?)```\n<!-- end -->", readme, re.S)
-        if not m or m.group(1).rstrip("\n") != text.rstrip("\n"):
-            raise SystemExit("site_cost --check: README.md's copy of the output differs; run "
-                             "python3 -I docs/site-cost/site_cost.py and paste its output again")
-        print("site_cost --check: ok (every row priced, every trade paid; README matches)")
-
+    path = HERE / "README.md"
+    readme = path.read_text()
+    if "--write" in argv:
+        m = OUTPUT_RE.search(readme)
+        readme = readme[:m.start(1)] + text.rstrip("\n") + "\n" + readme[m.end(1):]
+        path.write_text(with_summary(readme, text))
+        print("site_cost --write: README.md's output and summary written")
+    elif "--check" in argv:
+        bad = stale(readme, text)
+        if bad:
+            raise SystemExit("site_cost --check: " + "; ".join(bad) + "; run python3 -I docs/site-cost/site_cost.py --write")
+        print("site_cost --check: ok (every row priced, every trade paid; README's output and summary match)")
 
 if __name__ == "__main__":
     main(sys.argv[1:])

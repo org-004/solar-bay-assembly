@@ -6,17 +6,32 @@ KR 10 rivet arms with battery rivet tools, no compressed air; its new rows' pric
 `prices.csv`), and task 381 lightened its skids. Task 375 reprices it at the daylight window
 (07:00-18:00 every day, the site model's new reference) with the hours paid weighted by the award.
 Program 5 (site). **Internal only, not for outsiders: a rough figure, a range, and most of it rests on
-our own prices.** One working system is the chosen cell (v54, line M, on its two skids), the reference
+our own prices.** One working system is the chosen cell (the version the output below names, on its two skids), the reference
 fleet of 10 rovers and a spares kit for both.
 
+<!-- site_cost.py --write: begin summary (from the output below; do not edit) -->
 - **Capital: USD 2.26 M to 5.14 M (mid 3.70 M).** The spares kit is USD 0.11-0.23 M of it.
 - **80 % of the mid rests on prices that are ours.** Published list, dealer and used-market prices
-  carry 20 %. The ten rovers are 57 % of the mid, and no part of a rover's price is known beyond its
+  carry 20 %. The 10 rovers are 57 % of the mid, and no part of a rover's price is known beyond its
   sensors and scanners.
 - **At 5 years and 80 % of days worked, the system costs 0.57-1.82 cents a watt installed (mid 1.18)**,
   over the 1,332 modules a day (0.826 MW) the rovers set. **The whole site, with the row-end crew's
   people and its 149 modules a day added, costs 0.66-2.09 (mid 1.34).** By hand, mechanical tracker
   labour costs 0.59-1.22 cents a watt, and setting modules alone 0.54-0.73 (run 335's sources).
+- **At the reference the system's range overlaps the hand's, and so does the whole site's**
+  (tracker labour 0.59-1.22).
+  The system's mid (1.18) lies inside the hand's range, the whole site's (1.34) above it.
+- **People are 61 % of the system's figure** (at the reference, low and high together): 7 a shift on
+  the system and 3 at the row end (task 347's crew).
+- **The three assumptions it is most sensitive to** (the system at 5 y, 80 %, mid 1.18): the crew by trade at its low / high case (site_crew.py), at the mid hours and factor (0.849 / 1.391); life 3 y / 10 y (1.387 / 1.029); hours paid 15.43 / 17.43 h x loaded factor 1.5 / 2.0, the reference crew (1.041 / 1.336).
+  The site model's MW a day: ±10 % gives 1.308 / 1.080.
+<!-- site_cost.py --write: end summary -->
+
+The bullets above are written by `python3 -I docs/site-cost/site_cost.py --write` from the output at this commit
+(below); `--check` and `//docs/site-cost:summary_test` fail when they differ (task 403).
+
+History, not rerun: how the figure moved at each task.
+
 - **How it moved (task 400): the technician based at the cell (the cell's reset 4.08 min, was 4.6)
   sets 2.6 % more modules with the same people: the system's mid fell from 1.21 to 1.18, the whole
   site's from 1.38 to 1.34** (before: `main` 7b88d5b, task 399).
@@ -28,17 +43,10 @@ fleet of 10 rovers and a spares kit for both.
   1.403 for overtime past 8 h, Saturdays and Sundays under the award, MA000020; the crew rotated to
   cover 7 days): the people a day cost 26 % less, the watts are 51 % fewer. Capital and wear a watt
   double (0.15 to 0.32 and 0.05 to 0.11 at the mid), people rise half again (0.49 to 0.74).
-- **At the reference the system's range overlaps the hand's; it is not below it, and neither is the
-  whole site's.** The system's mid (1.18) lies near the hand's top (1.22).
-- **People are 61 % of the system's figure** (at the reference, low and high together): 7 a shift on
-  the system and 3 at the row end (task 347's crew).
-- **The three assumptions it is most sensitive to** (the system at 5 y, 80 %, mid 1.18): the crew's
-  low or high case by trade (0.849 / 1.391), the life (3 y 1.387, 10 y 1.029), and the hours paid and
-  the loaded factor (1.041 / 1.336). The site model's MW a day: ±10 % gives 1.308 / 1.080.
 
 Before and after (5 y, 80 % of days, US cents a watt):
 
-| | task 336 (branch, 808596e) | task 366 (d4ffb1f; 371 unchanged) | tasks 368, 381 (`main` 76d8afd) | task 375 (9e7912a) | task 400 (this) |
+| | task 336 (branch, 808596e) | task 366 (d4ffb1f; 371 unchanged) | tasks 368, 381 (`main` 76d8afd) | task 375 (9e7912a) | task 400 (362fd4b) |
 |---|---|---|---|---|---|
 | cell, fleet | v52 line K, 10 rovers | v53 line L, 10 rovers, spares kit | v54 line M, 10 rovers, spares kit | the same | v55 line N, the same |
 | capital, USD | 2.38-5.62 M (mid 4.00) | 2.48-5.75 M (mid 4.11) | 2.26-5.14 M (mid 3.70) | the same | the same |
@@ -58,11 +66,13 @@ first-of-a-kind engineering of the rover or the cell. The business model is out 
 
 ```
 python3 -I docs/site-cost/site_cost.py          # runs the site model and prints every table below (about a minute)
-python3 -I docs/site-cost/site_cost.py --check  # also fails if a row is unpriced, a trade unpaid, or this README's copy differs
+python3 -I docs/site-cost/site_cost.py --write  # also pastes the output below and writes the summary bullets from it
+python3 -I docs/site-cost/site_cost.py --check  # fails if a row is unpriced, a trade unpaid, or this README's output or summary differs
 ```
 
 `tools/check.sh` runs `--check`: a change to the site model, its crew, the cell's rows or the prices that
-moves a figure fails the build until the output below is pasted again.
+moves a figure fails until `--write` is run again (task 403: it writes the output and the bullets; nothing is
+pasted by hand). `//docs/site-cost:summary_test` checks the bullets against the output below without a run.
 
 The script copies no figure of the site model. It runs it at the tree and reads:
 
@@ -319,18 +329,20 @@ MOST SENSITIVE: the crew by trade at its low / high case (site_crew.py), at the 
 
 ## What the figures say
 
+<!-- site_cost.py --write: begin what the figures say (from the output below; do not edit) -->
 - **People carry most of the figure.** 7 people a shift on the system, each trade at its own wage and
   paid 16.43 h a worked day at the mid, cost USD 5,975 a worked day. Spread over 0.826 MW a day, people
   alone are 0.72 cents a watt at the mid.
-- **The daylight window doubles the machine's share.** Capital is 0.19-0.43 cents a watt at 5 y and
-  80 % (0.09-0.21 at the 20 h window): the same system sets half the watts a year.
-- **Below hand does not hold.** At the reference the system's range (0.57-1.82) and the hand's
-  (0.59-1.22) overlap, and the system's mid (1.18) lies near the hand's top. The low crew alone
+- **Capital is 0.187-0.427 cents a watt at 5 y and 80 %** (history, not rerun: 0.09-0.21 at the 20 h window
+  before task 375, when the same system set about twice the watts a year).
+- **Below hand does not hold.** At the reference the system's range (0.57-1.82) overlaps the hand's
+  (0.59-1.22), and its mid (1.18) lies inside the hand's range. The low crew alone
   (4 a shift, other inputs at mid) gives 0.849, inside the hand's range. Run 335 found this labour
   under 1 % of a plant's cost: the system's case is time kept and scarce people, not cents a watt.
 - **What would move it most:** fewer people on the system (the low crew of 4 a shift gives 0.849), more
   modules a day (an attendant clearing stops in 1 min, `site_sensitivity.py --reset`), and longer
   lawful hours (the case "if night work were approved", site/README.md).
+<!-- site_cost.py --write: end what the figures say -->
 
 ## What it does not settle
 

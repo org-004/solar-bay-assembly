@@ -2,12 +2,13 @@
 """site_figures.py (task 399): the figure tables of site/README.md, written from the site model's committed
 outputs in docs/site-figures/ (each the stdout of one command at a named commit), never typed by hand.
 
-  python3 site/site_figures.py --run [NAME ...]   # rerun the commands at the tree (all: about 35 min), then --write
+  python3 site/site_figures.py --run [NAME ...]   # rerun the commands at the tree (all: about 60-75 min), then --write
   python3 site/site_figures.py --write            # rewrite the README's marked blocks from the committed outputs
   python3 site/site_figures.py --check            # exit 1 when a block or an output is stale (tools/check.sh)
 
 The outputs (SOURCES): site_run.py (the reference case), site_sensitivity.py --reset, --move, --weather and
---levers, site_run.py --reset 2.0 and 5.0, and site_run.py --sweep; inputs.json is what the model read (the
+--levers, site_run.py --reset 2.0 and 5.0, site_run.py --sweep and site_sensitivity.py (each assumption of ours halved
+and doubled, task 403); inputs.json is what the model read (the
 cell, the placing, the rover, table A2's losses). manifest.json records, for each, its command, the commit
 it ran at and a fingerprint of everything the model reads (site_inputs.read at the tree, the model's code,
 the weather tables). --check fails when an output's fingerprint is not the tree's (a move of the cell, the
@@ -15,6 +16,11 @@ reset, the window ...: rerun --run, machine time only) or when a README block di
 committed outputs give. //site:figures_test checks the blocks against the committed outputs without
 running the model (under 1 s). The Benban table is read from docs/site-benban/benban_cases.json
 (site_windows.py --json, written by tools/video/site_film_second.sh).
+
+Task 403: the prose that repeats these figures is written the same way, each in its own marked block: the crew's
+modules a paid person-hour against the published bar ("The crew"), the Benban comparison with Bomen ("A second
+case"), and the assumptions table halved and doubled ("Assumptions of ours"). No sentence of site/README.md outside
+"History of the figure" and the dated studies should carry a figure that a run gives and no block writes.
 """
 
 import argparse
@@ -41,6 +47,7 @@ SOURCES = (
     ("weather", "weather.txt", ["site/site_sensitivity.py", "--weather"]),
     ("levers", "levers.txt", ["site/site_sensitivity.py", "--levers"]),
     ("sweep", "sweep.txt", ["site/site_run.py", "--sweep"]),
+    ("assumptions", "assumptions.txt", ["site/site_sensitivity.py"]),   # task 403: 25-43 min on 4 cores
 )
 FILE = {n: f for n, f, _ in SOURCES}
 CMD = {n: "python3 " + " ".join(c) for n, _, c in SOURCES}
@@ -392,16 +399,158 @@ def block_benban(got):
                 "day." % ("+" if dm >= 0 else "-", th(abs(dm)), 100.0 * dm / d["modules_per_day"], n["hours"] - d["hours"])]
     return out
 
+# ---------------------------------------------------------------- task 403: the prose that repeats the figures
+
+def crew_figures(text):
+    """The crew's lines of a site_run.py output."""
+    g = {}
+    m = one(r"^person-hours a day \(paid\): .*? over ([\d.]+) paid h a day", text, "paid hours")
+    g["paid_h"] = float(m.group(1))
+    m = one(r"^modules a person-hour \(simulated\): the system's own work ([\d.]+) .*everything the site gets from the "
+            r"system ([\d.]+) ", text, "modules a person-hour")
+    g["system"], g["site"] = m.group(1), m.group(2)
+    m = one(r"^crew cases low / reference / high .*: people a shift, the system's (\d+) / (\d+) / (\d+), the site's "
+            r"(\d+) / (\d+) / (\d+); modules a person-hour \(simulated\), the system's ([\d.]+) / ([\d.]+) / ([\d.]+), the "
+            r"site's ([\d.]+) / ([\d.]+) / ([\d.]+)", text, "crew cases")
+    g["people_system"], g["people_site"] = m.group(1, 2, 3), m.group(4, 5, 6)
+    g["rate_system"], g["rate_site"] = m.group(7, 8, 9), m.group(10, 11, 12)
+    m = one(r"^the published bar .*: by hand ([\d.]+)-([\d.]+) modules a person-hour; robot-assisted crews ([\d.]+) "
+            r"\((\w+)\) and ([\d.]+) \((\w+)\)", text, "the published bar")
+    g["hand"] = (m.group(1), m.group(2))
+    g["robots"] = ((m.group(3), m.group(4)), (m.group(5), m.group(6)))
+    return g
+
+
+def against(x, lo, hi, inside="inside"):
+    x, lo, hi = float(x), float(lo), float(hi)
+    return "below" if x < lo else ("above" if x > hi else inside)
+
+
+def block_crew(got):
+    r, c = run_figures(got["run"]), crew_figures(got["run"])
+    o = got["manifest"]["outputs"]["run"]
+    hand, (r1, r2) = c["hand"], c["robots"]
+    lo_s, hi_s = sorted(c["rate_site"][::2], key=float)
+    return ["**At this commit** (`%s` at `%s`: paid over the %g h window, cell %s, the cell's reset %g min, %s a day): "
+            "the system's own work gives **%s** modules a paid person-hour, **%s** the robot-assisted crews' claimed %s "
+            "(%s) and %s (%s), %s the %s-%s by hand; the low crew (%s a shift) gives %s, the high (%s) %s. Over everyone, "
+            "**%s** (%s-%s), %s the %s-%s by hand." % (
+                o["command"], o["commit"], c["paid_h"], r["version"], r["reset"], th(r["modules"]),
+                c["system"], against(c["system"], r1[0], r2[0], "between"), r1[0], r1[1], r2[0], r2[1],
+                against(c["system"], hand[0], hand[1]), hand[0], hand[1],
+                c["people_system"][0], c["rate_system"][0], c["people_system"][2], c["rate_system"][2],
+                c["site"], lo_s, hi_s, against(c["site"], hand[0], hand[1]), hand[0], hand[1])]
+
+
+def block_benban_prose(got):
+    by = {c["name"]: c for c in got["benban"]["cases"]}
+    r = run_figures(got["run"])
+    n, d, e = by["night"], by["daylight"], by["06-02"]
+    win = n["label"].split(": ", 1)[-1].split(" ")[0]
+    closed = "-".join(reversed(win.split("-")))
+    heat = lambda c: c["weather"]["lost_h"]["heat"]
+    gains = (n["modules_per_day"] / d["modules_per_day"]) > (n["weather"]["open_h"] / d["weather"]["open_h"])
+    rate_b, rate_r = d["modules_per_day"] / d["hours"], r["modules"] / float(r["hours"])
+    same = round(rate_b) == round(rate_r)
+    out = ["From `%s` (above) and the reference's `%s` at `%s`: the night window gains %s than its hours (%s for "
+           "%g h open a day against %g): it leaves out %s, the hottest hours, and loses %s to heat (%.2f h) than 06:00-02:00 does "
+           "(%.2f h), and %s than daylight's %g h do (%.2f h). Daylight at Benban is %s than at Bomen (%s against %s a "
+           "day, %.2f h worked against %s). Modules an hour worked are %s (%.0f at Benban, %.0f at Bomen)%s." % (
+               BENBAN.replace(os.sep, "/"), got["manifest"]["outputs"]["run"]["command"],
+               got["manifest"]["outputs"]["run"]["commit"], "more" if gains else "less",
+               "%+.0f %% modules" % (100.0 * (n["modules_per_day"] / d["modules_per_day"] - 1)),
+               n["weather"]["open_h"], d["weather"]["open_h"], closed,
+               "less" if heat(n) < heat(e) else "more", heat(n), heat(e),
+               "less" if heat(n) < heat(d) else "more", d["weather"]["open_h"], heat(d),
+               "worse" if d["modules_per_day"] < r["modules"] else "better", th(d["modules_per_day"]), th(r["modules"]),
+               d["hours"], r["hours"], "the same at both sites" if same else "not the same at both sites", rate_b, rate_r,
+               ": the cell is the limit, and its rovers keep up on the longer, narrower site" if same else "")]
+    return out
+
+
+# What each assumption is (site_sensitivity.py's names): its label, its value's unit and its basis. Every value and
+# every figure comes from the committed output; what is typed here is what the assumption is and why it is ours.
+ASSUMPTIONS = {
+    "hours_a_day": ("Hours worked a day", "%s h, every day (derived; public holidays averaged in)",
+                    "the window 07:00-18:00 every day but the NSW public holidays (Goulburn River's approvals, S20) less "
+                    "the weather's loss at the proposed limits (\"Working hours and weather\": its limit sets and the "
+                    "other windows there)", " h"),
+    "yard_kits": ("Kits the cell's yard holds", "%s", "room for the next load while one is used", ""),
+    "cell_reset_min": ("Minutes to clear a stop of the cell", "%s min", "an attendant tries first (S16, S17), the "
+                       "escalated share (task 372's by failure mode, S22) to the technician based at the cell since "
+                       "task 400 (\"Stops and uptime\": its composition and its cases)", " min"),
+    "row_bays": ("Bays a row", "%s", "published NX rows hold 78-89 modules; the owner's mix of 9 and 8 alternating "
+                 "in every row", ""),
+    "rover_uptime": ("Each rover's uptime", "%s", "run 357: hardware, stops a trip and the time to reach and reset a "
+                     "rover (ours)", ""),
+    "blocks_east_west": ("Columns of blocks", "%s (the site's blocks kept)", "a square field like Bomen's", ""),
+    "corridor_width_m": ("Corridor width", "%s m", "two lanes with headland for a laden turn, the cell's pad between",
+                         " m"),
+    "gap_m": ("Gap kept between rovers", "%s m", "beyond their half lengths", " m"),
+    "cell_hardware_q": ("The cell's hardware downtime", "%s h an hour (derived)", "`cell_parts.csv`: each part's count "
+                        "x MTTR / MTBF, the arms' MTBF published (S18), the rest ours, spares on site", ""),
+    "row_end_set_s": ("The row-end crew's time a bay", "%s s", "a telehandler and two people lift the bay off the "
+                      "rover and seat it (\"Who sets a bay\")", " s"),
+    "corner_lateral_accel": ("Lateral acceleration at a corner", "%s m/s²", "about a tenth of the rover's tip limit",
+                             ""),
+    "road_width_m": ("Road width", "%s m", "a 4 m track (S5) and the inverter stations' pads", " m"),
+    "rover_stops_a_trip": ("Rover stops a trip", "%s", "how often (not how long: the rovers' uptime)", ""),
+    "kit_bays": ("A shuttle load", "%s bays", "pallets, tubes and rails for as many bays on a 13.6 m flatbed", ""),
+    "move_hours": ("A move of the cell", "%s h (derived)", "the sum of `move_steps` (\"The cell's move\"); every step "
+                   "scaled", " h"),
+    "yard_s_a_bay": ("Yard hand's seconds a bay", "%s s", "a quarter pallet change, a tube, ten rails (sets people "
+                     "only)", " s"),
+    "shuttle_speed": ("Shuttle speed", "%s m/s", "a laden flatbed on site tracks", " m/s"),
+    "shuttle_load_s": ("Shuttle loading", "%s s", "a telehandler", " s"),
+    "shuttle_unload_s": ("Shuttle unloading", "%s s", "a telehandler", " s"),
+}
+
+
+def assumption_rows(text):
+    ref = int(one(r"^reference: (\d+) modules a day", text, "assumptions' reference").group(1))
+    rows = []
+    for line in text.splitlines()[2:]:
+        m = re.match(r"^(\S+)\s+(\S+)\s+(.*?)\s{2,}(.*)$", line)
+        if not m:
+            continue
+        cells = re.findall(r"\s*(.+?): (\d+) \(([+-][\d.]+) %\)", m.group(4))
+        if len(cells) != 2:
+            raise ValueError("site_figures.py: assumptions' line not understood: %s" % line)
+        rows.append((m.group(1), m.group(2), m.group(3).replace(" bays a row", ""), cells))
+    return ref, rows
+
+
+def block_assumptions(got):
+    ref, rows = assumption_rows(got["assumptions"])
+    out = [caption(got, "assumptions", "each assumption of ours halved and doubled, the rest the reference's, the best "
+                                       "move rule chosen again; a value held at its bound says so; rows by the larger "
+                                       "move"), "",
+           "Modules the rovers set a day against the reference's **%s**:" % th(ref), "",
+           "| Assumption | Value | Basis | Halved | Doubled |", "|---|---|---|---|---|"]
+    for name, basis, v, cells in rows:
+        label, fmt, why, unit = ASSUMPTIONS.get(name, (name, "%s", basis, ""))
+        if all(int(c[1]) == ref for c in cells):
+            hc = ["no change", "no change"]
+        else:
+            hc = ["%s%s: %s (%s %%)" % (x.replace(" bays a row", ""), unit if "held" not in x else "", th(mo),
+                                         "0.0" if float(pc) == 0 else pc) for x, mo, pc in cells]
+        out.append("| %s | %s | %s | %s | %s |" % (label, fmt % v, why, hc[0], hc[1]))
+    out += ["| Module rating | 620 W | a mid bin of the published 610-635 W | MW a day only, in proportion | |",
+            "| Unladen speed | the laden field speed | the step on the tyres binds it, not the load | not varied | |"]
+    return out
+
+
 
 BLOCKS = (("inputs", block_inputs), ("weather limits", block_limits), ("weather windows", block_windows),
           ("start month", block_start), ("reset", block_reset), ("run", block_run), ("move", block_move),
-          ("sweep", block_sweep), ("levers", block_levers), ("benban", block_benban))
+          ("sweep", block_sweep), ("levers", block_levers), ("benban", block_benban), ("crew", block_crew),
+          ("benban prose", block_benban_prose), ("assumptions", block_assumptions))
 
 
 def blocks(got):
     out = {}
     for name, f in BLOCKS:
-        if name == "benban" and got["benban"] is None:
+        if name in ("benban", "benban prose") and got["benban"] is None:
             continue
         out[name] = "\n".join([begin(name), ""] + f(got) + ["", end(name)])
     return out
