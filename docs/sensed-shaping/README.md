@@ -67,7 +67,7 @@ Z6 2,684 N (robust), after 10.917 / 10.912 s Z6 2,950 / 2,949 N (limit 3,000).
 Placed s is the median with the entry. The drive force reads 2,499 / 2,500 N in every sweep
 before and after (the entry's traction at its cap) and is left out of the margins. Every sweep
 here is 100 / 100 within every gate and limit, C16 included. 300: the `--mix` sweep
-(`after/sweep_mix_300.txt` is `field_placement/records/mix_sweep.txt`). At 150 and 500, shaped on
+(`after/sweep_mix_300.txt` is `field_placement/records/mix_sweep.txt`; the rest `after/sweep_B_K.txt`). At 150 and 500, shaped on
 their tables, the landed tree was not swept: the column gives main after 388's sweeps
 (`docs/p1-imu/sweeps/`), and prerebase shows the change leaves those sweeps as they were.
 
@@ -75,13 +75,13 @@ their tables, the landed tree was not swept: the column gives main after 388's s
 |---|---|---|---|---|---|
 | 9 @ 150 | 14.826 | 14.469 | (14.469) | 14.826 | (388) axial 1,372 / 1,500 N d42; Z7 2,651 / 3,000 N d47; drive travel 0.370 / 0.4 m d94 |
 | 8 @ 150 | 14.148 | 13.883 | (13.883) | 14.148 | (388) Z6 2,897 / 3,000 N d39; drive travel 0.371 / 0.4 m d94; Z2 height 1.909 / 2.2 m d34 |
-| 9 @ 200 | 15.206 | 14.834 | S9_200 | 13.645 | T9_200 |
-| 8 @ 200 | 14.451 | 14.191 | S8_200 | 12.722 | T8_200 |
+| 9 @ 200 | 15.206 | 14.834 | 13.461 | 13.645 | drive travel 0.370 / 0.4 m d94; Z3 height 1.910 / 2.2 m d34; Z7 height 1.909 / 2.2 m d34 |
+| 8 @ 200 | 14.451 | 14.191 | 12.393 | 12.722 | Z6 2,846 / 3,000 N d89; drive travel 0.371 / 0.4 m d94; Z2 height 1.909 / 2.2 m d34 |
 | 9 @ 215 | 15.069 | - | 13.337 | 13.607 | drive travel 0.370 / 0.4 m d94; Z3 height 1.910 / 2.2 m d34; Z7 height 1.909 / 2.2 m d34 |
 | 8 @ 215 | 14.391 | - | 12.120 | 12.640 | Z6 2,835 / 3,000 N d89; drive travel 0.371 / 0.4 m d94; Z2 height 1.909 / 2.2 m d34 |
-| 9 @ 300 | 13.045 | 12.731 | S9_300 | 13.045 | T9_300 |
-| 8 @ 300 | 11.855 | 11.560 | S8_300 | 11.855 | T8_300 |
-| 9 @ 400 | 12.883 | 12.535 | S9_400 | 11.977 | T9_400 |
+| 9 @ 300 | 13.045 | 12.731 | 12.731 | 13.045 | Z3 2,729 / 3,000 N d21; Z7 2,699 / 3,000 N d2; drive travel 0.371 / 0.4 m d94 |
+| 8 @ 300 | 11.855 | 11.560 | 11.560 | 11.855 | Z6 2,844 / 3,000 N d36; drive travel 0.371 / 0.4 m d94; Z2 height 1.909 / 2.2 m d34 |
+| 9 @ 400 | 12.883 | 12.535 | 12.192 | 11.977 | Z3 2,800 / 3,000 N d1; Z7 2,764 / 3,000 N d27; drive travel 0.371 / 0.4 m d94 |
 | 8 @ 400 | 13.010 | 12.711 | 11.663 | 11.967 | Z6 2,934 / 3,000 N d37; drive travel 0.371 / 0.4 m d94; Z2 height 1.909 / 2.2 m d34 |
 | 9 @ 500 | 12.166 | 11.565 | (11.565) | 12.166 | (388) Z3 2,822 / 3,000 N d47; Z7 2,705 / 3,000 N d82; drive travel 0.371 / 0.4 m d94 |
 | 8 @ 500 | 11.147 | 10.935 | (10.935) | 11.147 | (388) Z6 2,996 / 3,000 N d37; axial 1,426 / 1,500 N d82; drive travel 0.371 / 0.4 m d94 |
@@ -90,7 +90,7 @@ their tables, the landed tree was not swept: the column gives main after 388's s
 
 The record changes in one report line a type: the modes each draw's own release would shape a
 next bay for. Those single-draw fits scatter (at 300 kN/m the sensed pitch 3.07-4.53 Hz, roll zeta
-0.05-0.27 over 100 draws): a few would now place the site near 250-265 kN/m and shape it with one
+0.05-0.27 over 100 draws; the next bay's across mode from them 1.32-1.98 Hz where the site's is 1.52-1.56): a few would now place the site near 240-265 kN/m and shape it with one
 ZV for that, where main gave the bracket's robust pair. The sweeps shape every draw from the site's
 first bay, as before; a check of the roll's place against the pitch's, or a sense kept over several
 releases, is the next step. `docs/site-cost/site_cost.py` prints the same block (README unchanged).

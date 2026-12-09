@@ -40,7 +40,7 @@ entry driven (all draws): seconds median 6.026 p95 7.089 max 7.436; settle media
 entry: drive force max 2634 N, traction along the heading max 2499 N (of 2500); C16 (>= 50 mm) least to the piles 67.1 mm (tube to saddle B, draw 75), to the placed bay 71.7 mm (tube to neck, draw 53)
 settle P3 of counted: median 0.925 p95 0.928 s
 sensed after release, min / median / max over 100 draws: roll unladen 1.855 / 2.105 / 2.155 Hz zeta 0.010 / 0.100 / 0.110; pitch unladen 3.140 / 3.335 / 5.435 Hz zeta 0.070 / 0.100 / 0.300
-  the next bay's modes from them: across 1.524 / 1.524 / 1.931 Hz (model 1.524), along 2.918 / 2.918 / 3.443 Hz (model 2.918)
+  the next bay's modes from them: across 1.367 / 1.524 / 1.931 Hz (model 1.524), along 2.683 / 2.918 / 3.443 Hz (model 2.918)
 placed neck's rise at arrival (all draws): min 0.90 median 1.11 max 1.43 deg; less the chord min 1.062 median 1.135 max 1.253
 phase  median_s  p95_s     max_s    
 P1     0.000     0.000     0.000    
@@ -104,7 +104,7 @@ entry driven (all draws): seconds median 6.012 p95 6.086 max 6.825; settle media
 entry: drive force max 2499 N, traction along the heading max 2499 N (of 2500); C16 (>= 50 mm) least to the piles 60.4 mm (tube to saddle B, draw 99), to the placed bay 74.0 mm (tube to neck, draw 12)
 settle P3 of counted: median 0.849 p95 0.851 s
 sensed after release, min / median / max over 100 draws: roll unladen 2.065 / 2.105 / 2.125 Hz zeta 0.080 / 0.100 / 0.110; pitch unladen 2.070 / 3.330 / 5.105 Hz zeta 0.010 / 0.100 / 0.300
-  the next bay's modes from them: across 1.562 / 1.562 / 1.978 Hz (model 1.562), along 2.823 / 2.823 / 3.298 Hz (model 2.823)
+  the next bay's modes from them: across 1.321 / 1.562 / 1.978 Hz (model 1.562), along 2.496 / 2.823 / 3.298 Hz (model 2.823)
 placed neck's rise at arrival (all draws): min 0.54 median 0.76 max 1.12 deg; less the chord min 0.719 median 0.797 max 0.919
 phase  median_s  p95_s     max_s    
 P1     0.000     0.000     0.000    
