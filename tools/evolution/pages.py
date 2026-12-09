@@ -734,6 +734,7 @@ def site_lines(root):
                   case, "{:,}".format(int(round(best["modules_per_day"]))), best["days"]), ""]
     L += crew_lines(r)
     L += second_site_lines(root)
+    L += cell_window_lines(root)
     L += ["[The site model](site/README.md)", ""]
     return L
 
@@ -784,6 +785,52 @@ def second_site_lines(root):
             "the cases by `%s`. Its basis, and what is ours: [the site model's README](site/README.md#a-second-case-benban-plot-16-2-egypt-where-night-work-is-lawful)." % (
                 n["name"], link, "{:,}".format(r["films"]["gif"]["speedup"]), r["films"]["mp4"]["path"],
                 r["films"]["mp4"]["seconds"], r["command"], cs["command"]), ""]
+
+
+CELL_WINDOW = "docs/site-cell-window/site_cell_window.txt"
+CELL_WINDOW_HOURS = {"cell 07-22": "07:00-22:00", "cell 06-24": "06:00-24:00"}
+
+
+def cell_window_lines(root):
+    """Task 399: the labelled after-hours case at the reference site ("If the Secretary agreed", task 389, landed by
+    393), from site_cell_window.py's committed output read by its own parser, as the Benban case is shown: under
+    its own heading, below the reference, never in a column with the reference's figure. Nothing when the output
+    is absent."""
+    path = os.path.join(root, CELL_WINDOW)
+    if not os.path.exists(path):
+        return []
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("site_cell_window", os.path.join(root, "site", "site_cell_window.py"))
+    scw = importlib.util.module_from_spec(spec)
+    sys.path.insert(0, os.path.join(root, "site"))
+    try:
+        spec.loader.exec_module(scw)
+    finally:
+        sys.path.pop(0)
+    with open(path, encoding="utf-8") as f:
+        g = scw.parse(f.read())
+    fmt = lambda v: "{:,}".format(int(v))
+    rows = []
+    for c in g["cases"]:
+        stock = ("not limited (at most %s bays)" % fmt(c["stock_max"]) if c["stock"] == "any"
+                 else "limited to %s bays" % fmt(c["stock"]))
+        rows.append("| %s | %s | %s |" % (CELL_WINDOW_HOURS.get(c["case"], c["case"]), stock, fmt(c["a_day"])))
+    if not rows:
+        raise Error("%s: no after-hours case" % CELL_WINDOW)
+    return ["#### A labelled case at the reference site, not the system's figure: if the Secretary agreed, the cell "
+            "would build after hours", "",
+            "**Not the reference, and not lawful at Bomen as consented: condition 10 of its consent allows work outside "
+            "its hours only if the Secretary agrees, and no record shows that agreement for module work.** The figure "
+            "above stays the reference, everything worked 07:00-18:00. This case is the same working system at the "
+            "same site with the cell alone building bays after hours onto stands, which the rovers set by day; no "
+            "rover drives and no truck comes after hours.", "",
+            "| If the Secretary agreed: the cell's hours (the rovers 07:00-18:00) | Stock of bays on stands | Modules a "
+            "day, rover-set |", "|---|---|---|"] + rows + [
+            "",
+            "The cell alone after hours is about %s dBA at the nearest residence (%s m). Written by `python3 "
+            "site/site_cell_window.py --write` (its output `%s`); its basis and what is ours: [the site model's README]"
+            "(site/README.md#if-the-secretary-agreed-the-cell-builds-after-hours)." % (
+                g["r08_dba"], fmt(g["r08_m"]), CELL_WINDOW), ""]
 
 
 def row_end_sentence(r):

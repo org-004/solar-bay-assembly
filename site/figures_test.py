@@ -1,0 +1,56 @@
+#!/usr/bin/env python3
+"""figures_test.py (task 399): site/README.md's figure tables are what site_figures.py writes from the committed
+outputs in docs/site-figures/ (and the Benban table from docs/site-benban/benban_cases.json); every output was
+run at the same inputs; the section "The figures at this commit" carries no figure outside its marked blocks.
+Reads the committed outputs and runs no model (under 1 s); `site_figures.py --check` (tools/check.sh) ties the
+outputs to the tree."""
+
+import os
+import re
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+
+import site_figures  # noqa: E402
+
+failures = []
+
+
+def check(ok, what):
+    print("%s %s" % ("ok  " if ok else "FAIL", what))
+    if not ok:
+        failures.append(what)
+
+
+def main():
+    root = os.path.dirname(HERE)
+    readme = open(os.path.join(root, site_figures.README)).read()
+    got = site_figures.load(root)
+    bs = site_figures.blocks(got)
+    check(set(bs) == {n for n, _ in site_figures.BLOCKS}, "every block has its output: %s" % sorted(bs))
+    for name, text in bs.items():
+        check(readme.count(text) == 1, "site/README.md's block '%s' is its committed output's (else: site_figures.py --write)"
+              % name)
+    man = got["manifest"]["outputs"]
+    names = [n for n, _, _ in site_figures.SOURCES] + ["inputs"]
+    check(sorted(man) == sorted(names), "the manifest lists every output: %s" % sorted(man))
+    check(len({man[n]["fingerprint"] for n in man}) == 1, "every output was run at the same inputs (one fingerprint)")
+    head = "## The figures at this commit"
+    check(readme.count(head) == 1, "the section's heading, once")
+    sec = readme[readme.find(head):]
+    sec = sec[:sec.find("\n## ", 1)]
+    for name in bs:
+        b, e = site_figures.begin(name), site_figures.end(name)
+        while b in sec:
+            i, j = sec.find(b), sec.find(e)
+            sec = sec[:i] + sec[j + len(e):]
+    prose = re.sub(r"`[^`]*`", "", sec)
+    digits = re.findall(r"[^\n]*\d[^\n]*", prose)
+    check(not digits, "\"The figures at this commit\" has no figure outside its marked blocks: %s" % digits[:3])
+    print("figures_test: %s" % ("ok" if not failures else "%d failures" % len(failures)))
+    return 1 if failures else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

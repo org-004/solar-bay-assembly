@@ -1,0 +1,73 @@
+{
+ "cell": {
+  "8": {
+   "cycle_s": 145.972317,
+   "failures_per_bay": 0.1494,
+   "one_bay_s": 153.689947
+  },
+  "9": {
+   "cycle_s": 149.617205,
+   "failures_per_bay": 0.1657,
+   "one_bay_s": 160.237456
+  }
+ },
+ "placing": {
+  "8": {
+   "entry_s": 6.012,
+   "placed_s": 11.855
+  },
+  "9": {
+   "entry_s": 6.026,
+   "placed_s": 13.045
+  }
+ },
+ "reset_min": 4.08,
+ "rover": {
+  "accel_travel": 1.0,
+  "bay_length": {
+   "8": 9.472,
+   "9": 10.616
+  },
+  "length": 5.2,
+  "speed_travel": 2.0,
+  "turning_radius": 3.29,
+  "width": 1.29
+ },
+ "version": "v55",
+ "weather_lost": {
+  "looser": {
+   "best": [
+    "Jun",
+    0.09
+   ],
+   "worst": [
+    "Nov",
+    0.72
+   ],
+   "year": 0.4
+  },
+  "proposed": {
+   "best": [
+    "Jun",
+    0.79
+   ],
+   "worst": [
+    "Jan",
+    2.66
+   ],
+   "year": 1.61
+  },
+  "stricter": {
+   "best": [
+    "Jun",
+    2.01
+   ],
+   "worst": [
+    "Jan",
+    4.67
+   ],
+   "year": 3.3
+  }
+ },
+ "window_h": 11
+}
