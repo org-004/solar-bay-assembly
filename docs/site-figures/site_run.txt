@@ -1,16 +1,16 @@
 site: Bomen Solar Farm, Wagga Wagga NSW (reference), rebuilt with 620 W modules; 194480 modules of 620 W in 22880 bays, 120.6 MWdc
-inputs at solar-bay-assembly: cell v55 (cycle 149.62 / 145.97 s a bay of 9 / 8, in the cell 160.24 / 153.69 s); placing 13.045 / 11.855 s with the entry; rover 2.00 m/s, 1.00 m/s^2
+inputs at solar-bay-assembly: cell v55 (cycle 149.62 / 145.97 s a bay of 9 / 8, in the cell 160.24 / 153.69 s); placing 12.731 / 11.560 s with the entry; rover 2.00 m/s, 1.00 m/s^2
 case: fleet 10, field speed 2.0 m/s, uptime 0.79, 9.11 h a day, cell never moved (rule best), 0 moves of 4.17 h
 uptime: the cell's 0.789, derived -- stops 0.1657 / 0.1494 a bay of 9 / 8 (3.99 an hour at the bay of 9's cycle) each cleared in 4.08 min (cell_reset_min), and its hardware down 0.00603 h a working hour (site/cell_parts.csv, spares on site); each rover's 0.90 (rover_uptime, ours)
 
 modules placed a day by the working system's rovers (over the whole build): 1332
 beside it, set by others: 149 modules a day, each row's first bay (2288 bays, 10.1 % of the modules), set by the row-end crew (a telehandler and two people, ours: 10 min a bay, busy 32 % of the working time); the site's whole: 1481 modules a day
 MW a day: 0.826 MWdc
-days to build: the site 131.3, 100 MW 108.9, 1 GW 1089.0; working systems for 1 GW in 90 days: 13
+days to build: the site 131.3, 100 MW 108.9, 1 GW 1088.9; working systems for 1 GW in 90 days: 13
 the cell alone (never waiting, same hours): 1697 a day
 limit: the cell -- the cell builds 78.5 % of the working time; it waits for the cell's stops (resets and hardware) 20.8 % (349 modules a day), the fleet 0.7 % (9 modules a day), deliveries 0.0 % (0 modules a day), the cell's moves 0.0 % (0 modules a day)
 idle: the cell 21.5 %, the rovers 43.6 % (waiting at the cell for a bay)
-rovers' time: in the cell 8.3 %, driving 35.5 %, placing and leaving 4.1 %, waiting for traffic 3.60 %, for the bay ahead 0.00 %, faults 4.8 %
+rovers' time: in the cell 8.3 %, driving 35.5 %, placing and leaving 4.1 %, waiting for traffic 3.62 %, for the bay ahead 0.00 %, faults 4.8 %
 longest laden drive 1348 m
 to the cell a day: 37.0 pallets of 36 modules, 174 tubes, 1655 rails (3.6 shuttle loads of 48 bays)
 people a shift feeding the cell (ours): 3 -- shuttle driver busy 33 %, laydown telehandler busy 13 %, yard hand at the cell busy 37 %

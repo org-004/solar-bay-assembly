@@ -2,73 +2,73 @@
  "outputs": {
   "assumptions": {
    "command": "python3 site/site_sensitivity.py",
-   "commit": "362fd4b",
+   "commit": "6d14e23",
    "file": "assumptions.txt",
-   "fingerprint": "cec479a3640f1ab2",
-   "seconds": 622
+   "fingerprint": "42a48346dc57e57e",
+   "seconds": 450
   },
   "inputs": {
    "command": "site_inputs.read and site_weather (A2)",
-   "commit": "c0f23d2",
+   "commit": "6d14e23",
    "file": "inputs.json",
-   "fingerprint": "cec479a3640f1ab2",
+   "fingerprint": "42a48346dc57e57e",
    "seconds": 0
   },
   "levers": {
    "command": "python3 site/site_sensitivity.py --levers",
-   "commit": "c0f23d2",
+   "commit": "6d14e23",
    "file": "levers.txt",
-   "fingerprint": "cec479a3640f1ab2",
-   "seconds": 120
+   "fingerprint": "42a48346dc57e57e",
+   "seconds": 87
   },
   "move": {
    "command": "python3 site/site_sensitivity.py --move",
-   "commit": "c0f23d2",
+   "commit": "6d14e23",
    "file": "move.txt",
-   "fingerprint": "cec479a3640f1ab2",
-   "seconds": 45
+   "fingerprint": "42a48346dc57e57e",
+   "seconds": 30
   },
   "reset": {
    "command": "python3 site/site_sensitivity.py --reset",
-   "commit": "c0f23d2",
+   "commit": "6d14e23",
    "file": "reset.txt",
-   "fingerprint": "cec479a3640f1ab2",
-   "seconds": 115
+   "fingerprint": "42a48346dc57e57e",
+   "seconds": 75
   },
   "reset_2.0": {
    "command": "python3 site/site_run.py --reset 2.0",
-   "commit": "c0f23d2",
+   "commit": "6d14e23",
    "file": "reset_2.0.txt",
-   "fingerprint": "cec479a3640f1ab2",
-   "seconds": 54
+   "fingerprint": "42a48346dc57e57e",
+   "seconds": 11
   },
   "reset_5.0": {
    "command": "python3 site/site_run.py --reset 5.0",
-   "commit": "c0f23d2",
+   "commit": "6d14e23",
    "file": "reset_5.0.txt",
-   "fingerprint": "cec479a3640f1ab2",
-   "seconds": 20
+   "fingerprint": "42a48346dc57e57e",
+   "seconds": 11
   },
   "run": {
    "command": "python3 site/site_run.py",
-   "commit": "c0f23d2",
+   "commit": "6d14e23",
    "file": "site_run.txt",
-   "fingerprint": "cec479a3640f1ab2",
-   "seconds": 17
+   "fingerprint": "42a48346dc57e57e",
+   "seconds": 10
   },
   "sweep": {
    "command": "python3 site/site_run.py --sweep",
-   "commit": "c0f23d2",
+   "commit": "6d14e23",
    "file": "sweep.txt",
-   "fingerprint": "cec479a3640f1ab2",
-   "seconds": 649
+   "fingerprint": "42a48346dc57e57e",
+   "seconds": 531
   },
   "weather": {
    "command": "python3 site/site_sensitivity.py --weather",
-   "commit": "c0f23d2",
+   "commit": "6d14e23",
    "file": "weather.txt",
-   "fingerprint": "cec479a3640f1ab2",
-   "seconds": 149
+   "fingerprint": "42a48346dc57e57e",
+   "seconds": 82
   }
  }
 }
