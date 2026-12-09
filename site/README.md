@@ -43,6 +43,7 @@ cell's reset cases, "Stops and uptime"). `python3 site/site_check.py RECORD` che
 | `weather_test.py` | `//site:weather_test`: the hours a day are the weather table's (task 358). |
 | `weather/` | Task 356's weather study, committed by task 358: `weather.sh` (the one command: fetch, `load.py`, `weather.py`), its tables `tables.md` and `start_month.csv`, and `tip.py` (the wind limits' arithmetic). Below, "Weather". |
 | `improvement/` | How the rover cell's design improved by itself, each step with its inference dollars, from `versions.json`, the scorecards' history and `ledger/` (`improvement/improvement.py`, task 354). |
+| `improvement/new_part.md` | What a new module or tracker would cost to bring to a passing design: low / central / high in inference dollars and hours, an estimate from analogous changes classified in `improvement/analogues.csv` (`improvement/new_part.py`, task 384). |
 | `half_built.svg` | The picture of the reference case at this commit (`--picture`). |
 
 ## Inputs (read at the tree, never copied)
