@@ -58,8 +58,9 @@ def build(text):
         names = [n for n in r["layouts"].split() if n != P]
         if not names:
             continue                       # a P-only row: written again below
+        sized = r["category"] in ("skid", "pedestals")   # skid.py's, below
         if (O in names and not match(r, NOT_FROM_O)) or (
-                K in names and O not in names and match(r, FROM_K)):
+                K in names and O not in names and not sized and match(r, FROM_K)):
             names.append(P)
         r["layouts"] = " ".join(names)
         rows.append(r)

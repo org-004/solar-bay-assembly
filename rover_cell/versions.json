@@ -828,7 +828,7 @@
       "commit": "this",
       "title": "Line O: line N with its module pallets placed where the KR 210 swings less, on lighter docks, and the take's retreat in each pallet's own frame",
       "direction": "rover-cell",
-      "status": "chosen",
+      "status": "superseded",
       "changed": "Line N (v55, task 385) with task 382's pallet placement: pallet 0 at (-4.55, -2.05) yaw 90 beside platform a's -X side, pallet 1 at (-2.70, -3.85) yaw 180 beyond its -Y end; each port moved with its deck; the module arm's wait pose moved over the new pallet 0; the take's retreat given in the pallet's own frame (new approach frame \"pallet\", layout/layout_line.h, tested by //layout:pallet_frame_test); one fabricated steel dock a pallet (90.4 kg, derived) in place of two Uline H-2508 stands (113.4 kg each, published); the KR 210 timed at 0.86 throughout (physics on O's plans clipped the closed pair's set at 0.88: +0.122 at j3); skids re-run through skid.py on O's plans (module arm pedestal 645 -> 665 kg).",
       "why": "Mass in transit 7,908.0 -> 7,655.2 kg (-252.8) with every gate passing: mix 17.054 s a module on seed 1 (148.10 s at 9, 141.83 s at 8) and 17.191 on seed 2 (N 17.388); mixed runs 999888 / 888999 16.705 / 16.645 s a module, both exit 0; physics on bay 0 of both types with every arm, 0 clips (KR 210 worst 0.988 j3 at 9, 0.976 j6; 0.973 j6 at 8), physics_share 0.912; least clearance 0.053 m, work clearance 0.0187 m, torque 0.8596 of 0.86. The pallets on the bed (R3) were planned too: 17.924 on seed 1 but 18.033 on seed 2, over the gate, so not registered.",
       "recording": "docs/evolution/v56.gif",
@@ -851,6 +851,37 @@
           "sha256": "537b949d404dbe0abc3be81c44ccf2eee43605328f182d9579e8ada27d4d9362"
         },
         "scores": "rover_cell/scores/rover_cell_line_o_m8.json"
+      }
+    },
+    {
+      "id": "v57",
+      "date": "2026-12-09",
+      "commit": "this",
+      "title": "Line P: one KR 210 a module pallet, one module at a time, with line M's battery rivet arms on a float and run 292's rail",
+      "direction": "rover-cell",
+      "status": "chosen",
+      "changed": "Line K's module station (v52: two KUKA KR 210 R2700-2 on pedestals, one on each platform beside its own pallet, each taking one module at a time with a one-module gripper and holding it for its two tack rivets) with line M's rivet station (four KR 10 R1100-2 with twin battery rivet heads on an XY float and bowl presenters, no compressed air, the rivet move started early), run 292's rail (7.1 x 13.5 mm slots over a caged plate, rivet ABP-4U8-M9, 3.3 s a set), index_settle_s 1.15 and both KR 210s timed at 0.86 of their motors; mass rows from O's and K's, skids and pedestals sized on P's own plans.",
+      "why": "The owner (2026-12-09): one module arm to each pallet, one module at a time; O's two-module gripper can no longer be chosen. Every gate passes: mix 16.034 s a module on seed 1 (140.44 s at 9, 132.14 s at 8) and 16.092 on seed 2; mixed runs 999888 / 888999 15.649 / 15.786 s a module, both exit 0; physics on bay 0 of both types, 0 clips (KR 210 worst 0.959, j2); platforms 5,554.6 / 4,737.2 kg against 10,700 each (10,291.9 kg in all); every arm within its torque limit (KR 210 0.86 of 0.88).",
+      "recording": "docs/evolution/v57.gif",
+      "layout": {
+        "path": "rover_cell/layouts/rover_cell_line_p.json",
+        "sha256": "508f6b2b4f7ad01f4ef80d87d45dbe92f785957d4fa985473ad96e1585eb71d0"
+      },
+      "plan": {
+        "path": "rover_cell/plans/rover_cell_line_p.json",
+        "sha256": "b11b29c32d3e3f8b80ff6a6b17f4b1d1b60993a2035f63a0be4ffcde99b3f7b6"
+      },
+      "scores": "rover_cell/scores/rover_cell_line_p.json",
+      "m8": {
+        "layout": {
+          "path": "rover_cell/layouts/rover_cell_line_p_m8.json",
+          "sha256": "561ffc87d29bf33b2de7a40174f1238255d15693e5ed5f9ff3598b45567a95ed"
+        },
+        "plan": {
+          "path": "rover_cell/plans/rover_cell_line_p_m8.json",
+          "sha256": "64cfd6dadc687e69cf93b9604e183653960791d2bb85569c7cefd4178fbcd57d"
+        },
+        "scores": "rover_cell/scores/rover_cell_line_p_m8.json"
       }
     }
   ]

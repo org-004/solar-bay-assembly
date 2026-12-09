@@ -232,7 +232,14 @@ void ApplyCellMass(Scorecard* card, const std::vector<CellMassRow>& rows) {
                               [](const Measure& m) { return m.name == kMass; });
   const bool had = std::any_of(card->measures.begin(), card->measures.end(),
                                [](const Measure& m) { return Added(m.name); });
-  if (rows.empty() && !had) return;
+  if (rows.empty() && !had) {
+    // The robotics-only figure stays a figure beside its gate (2026-12-09).
+    if (measure != card->measures.end()) {
+      measure->rank = "beside";
+      measure->better = "gate";
+    }
+    return;
+  }
   // The robotics-only figure, from the card's own parts (layout/scorecard.h).
   double robotics = 0.0;
   for (const MassPart& p : card->mass_in_transit) robotics += p.mass_kg;
