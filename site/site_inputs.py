@@ -12,7 +12,8 @@ The model holds no copy of another program's figures. At the tree it is given it
                 median driven entry, and the share placed within every limit.
   the rover     interfaces/rover_envelope.json, by field name: speed_travel, accel_travel,
                 turning_radius, length, width; and each bay's length from its 'bays'.
-  the site      site/reference_site.json (this program's own data).
+  the site      site/reference_site.json (this program's own data), or another site file given
+                (read(tree, site=PATH), task 380: a second case such as site/sites/benban_16_2.json).
   hardware      site/cell_parts.csv (this program's own data): the cell's parts in series, each
                 with its count, MTBF (source or ours), repair time with the spares on site;
                 q = sum(count x MTTR / MTBF) is the hardware's downtime a working hour.
@@ -159,8 +160,40 @@ def value(d, *keys):
     return d["value"] if isinstance(d, dict) and "value" in d else d
 
 
-def site(tree):
-    return _load(tree, SITE)
+def site(tree, rel=SITE):
+    return _load(tree, rel)
+
+
+def site_rel(tree, path):
+    """A site file given on the command line, as the path the model reads it at (relative to the tree when
+    inside it). None: the reference."""
+    if path is None:
+        return SITE
+    full = os.path.abspath(path)
+    if not os.path.exists(full) and not os.path.isabs(path):
+        full = os.path.join(os.path.abspath(tree), path)
+    rel = os.path.relpath(full, os.path.abspath(tree))
+    return full if rel.startswith("..") else rel
+
+
+def use_window(data, name):
+    """Task 380: the site data with its working window NAME (operations.hours_a_day.windows, each with its
+    'hours' worked a day) as its hours: hours_a_day, window_h, work_starts_h and move_in_stop set from it, and
+    the case named. The data are copied, not changed."""
+    import copy
+    data = copy.deepcopy(data)
+    ops = data["operations"]
+    wins = ops["hours_a_day"].get("windows", {})
+    if name not in wins or "hours" not in wins[name]:
+        raise InputError("site file: no working window '%s' with its hours (windows: %s)" % (
+            name, ", ".join(sorted(wins))))
+    w = wins[name]
+    ops["hours_a_day"]["value"] = value(w, "hours")
+    ops["hours_a_day"]["window_h"] = max(s[1] - s[0] for s in w["days"] if s)
+    ops["work_starts_h"]["value"] = w["work_starts_h"]
+    ops["move_in_stop"]["value"] = w["move_in_stop"]
+    data["window"] = name
+    return data
 
 
 def commit_of(tree, files):
@@ -179,11 +212,18 @@ def commit_of(tree, files):
     return head + ("+changes" if changed else "")
 
 
-def read(tree):
-    """Everything the model reads, with where each came from."""
+def read(tree, site_file=None, window=None):
+    """Everything the model reads, with where each came from. site_file: another site than the reference
+    (task 380); window: one of its working windows (use_window), default the file's own hours."""
     vid, c = cell(tree)
+    rel = site_rel(tree, site_file)
+    data = site(tree, rel)
+    if window is None and rel != SITE:
+        window = data["operations"]["hours_a_day"].get("default_window")
+    if window is not None:
+        data = use_window(data, window)
     out = {"tree": os.path.abspath(tree), "version": vid, "cell": c, "placing": placing(tree),
-           "rover": rover(tree), "site": site(tree), "hardware": cell_hardware(tree),
-           "files": [VERSIONS] + [c[m]["scores"] for m in sorted(c)] + [SWEEP, ENVELOPE, SITE, PARTS]}
+           "rover": rover(tree), "site": data, "hardware": cell_hardware(tree),
+           "files": [VERSIONS] + [c[m]["scores"] for m in sorted(c)] + [SWEEP, ENVELOPE, rel, PARTS]}
     out["commit"] = commit_of(tree, out["files"])
     return out

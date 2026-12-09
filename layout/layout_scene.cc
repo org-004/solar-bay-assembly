@@ -5,6 +5,7 @@
 
 #include "layout/layout_line.h"
 #include "layout/layout_pair.h"
+#include "layout/pair_query_state.h"
 
 #include <algorithm>
 #include <cctype>
@@ -25,15 +26,14 @@
 namespace cell::layout {
 namespace {
 
-using Vec = Eigen::Vector3d;
+using pair_query::Aabb;
+using pair_query::AabbGap;
+using pair_query::kCullSlack;
+using pair_query::kRun;
+using pair_query::Pair;
+using pair_query::Vec;
 
 constexpr double kDeg = std::numbers::pi / 180.0;
-
-struct Aabb {
-  Vec c = Vec::Zero();
-  Vec h = Vec::Zero();
-  bool plane = false;
-};
 
 // Not inlined: LeastDistance and PairQuery run the very same code, so their
 // boxes and gaps agree to the bit.
@@ -53,12 +53,6 @@ struct Aabb {
   return box;
 }
 
-[[gnu::noinline]] double AabbGap(const Aabb& a, const Aabb& b) {
-  if (a.plane || b.plane) return 0.0;
-  const Vec gap = ((a.c - b.c).cwiseAbs() - a.h - b.h).cwiseMax(0.0);
-  return gap.norm();
-}
-
 std::vector<int> Range(int n) {
   std::vector<int> v;
   for (int i = 0; i < n; ++i) v.push_back(i);
@@ -70,6 +64,16 @@ void Insert(std::set<int>* s, const std::vector<int>& g) {
 }
 
 }  // namespace
+
+namespace pair_query {
+
+[[gnu::noinline]] double AabbGap(const Aabb& a, const Aabb& b) {
+  if (a.plane || b.plane) return 0.0;
+  const Vec gap = ((a.c - b.c).cwiseAbs() - a.h - b.h).cwiseMax(0.0);
+  return gap.norm();
+}
+
+}  // namespace pair_query
 
 std::string HeldAtWork(const std::string& kind) {
   if (kind == "rail_take" || kind == "rail_set") return "rail";
@@ -647,11 +651,6 @@ std::vector<Obstacle> LayoutScene::WayObstacles(WayKind way) const {
 
 namespace {
 
-struct Pair {
-  double gap;
-  int i, j;
-};
-
 // The relief of a pair: its obstacle's when the moving geom's group is in
 // the obstacle's working zone.
 double Relief(const MovingGeom& g, const Obstacle& o) {
@@ -788,11 +787,6 @@ std::vector<bool> LayoutScene::MovesWith(int arm) const {
 
 namespace {
 
-// The margin against rounding when an obstacle is passed over whole: far
-// below any distance that matters, far above the rounding of coordinates
-// of some metres.
-constexpr double kCullSlack = 1e-9;  // m
-
 // The largest separation, over the three axes, between box b and the box
 // [lo, hi]; no more than the separation of b from any box inside [lo, hi].
 double Separation(const Aabb& b, const Vec& lo, const Vec& hi) {
@@ -805,19 +799,6 @@ double Separation(const Aabb& b, const Vec& lo, const Vec& hi) {
 }
 
 }  // namespace
-
-// Obstacles are passed over in runs of this many (consecutive in the list,
-// so mostly of one item), by the box around the run, before one by one.
-constexpr int kRun = 8;
-
-struct PairQuery::State {
-  std::vector<Aabb> mb, ob;
-  std::vector<Pair> pairs, near;
-  // Per run of kRun obstacles: whether none moves with the arm and none is
-  // a plane, and the box around them.
-  std::vector<bool> run_fixed;
-  std::vector<Vec> run_lo, run_hi;
-};
 
 PairQuery::PairQuery(const LayoutScene& scene, int arm,
                      std::vector<MovingGeom> moving,
@@ -872,6 +853,7 @@ void PairQuery::Place(mjData* d, bool current) {
     if (all || obstacle_moves_[j]) s_->ob[j] = WorldAabb(m, *d, obstacles_[j].geom);
   }
   if (!all) return;
+  ++s_->placed_all;
   // The runs' boxes, fixed from here on.
   for (size_t r = 0; r < s_->run_fixed.size(); ++r) {
     Vec lo = Vec::Constant(std::numeric_limits<double>::infinity());
@@ -938,45 +920,6 @@ Nearest PairQuery::Least(mjData* d, double far) {
     }
   }
   return Measure(scene_.model(), d, moving_, obstacles_, pairs, near, far);
-}
-
-bool PairQuery::Closer(mjData* d, double far) {
-  const mjModel& m = scene_.model();
-  const size_t n = obstacles_.size();
-  // One pair: whether it alone makes LeastDistance's answer nearer than far.
-  auto shows = [&](int i, int j) {
-    const unsigned char kind = kind_[static_cast<size_t>(i) * n + j];
-    if (kind == 0) return false;
-    const double gap = AabbGap(s_->mb[i], s_->ob[j]);
-    const int g = moving_[i].geom;
-    const int h = obstacles_[j].geom;
-    if (kind == 2) {
-      if (gap > 0.0) return false;
-      const double dist = mj_geomDistance(&m, d, g, h, 0.0, nullptr);
-      return dist < 0.0 && dist < far;
-    }
-    const double relief = Relief(moving_[i], obstacles_[j]);
-    return gap + relief < far &&
-           mj_geomDistance(&m, d, g, h, far - relief, nullptr) + relief < far;
-  };
-  // The pair that showed it last time first: a move's next configuration is
-  // usually stopped by the same pair.
-  if (last_i_ >= 0 && shows(last_i_, last_j_)) return true;
-  Keep(far);
-  for (int pass = 1; pass <= 2; ++pass) {  // Measured pairs first.
-    for (size_t i = 0; i < moving_.size(); ++i) {
-      const unsigned char* kind = kind_.data() + i * n;
-      for (int j : keep_) {
-        if (kind[j] != pass) continue;
-        if (shows(static_cast<int>(i), j)) {
-          last_i_ = static_cast<int>(i);
-          last_j_ = j;
-          return true;
-        }
-      }
-    }
-  }
-  return false;
 }
 
 std::string LayoutScene::GeomName(int g) const {

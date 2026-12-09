@@ -86,3 +86,22 @@ def calendar_days(tree, need_h):
             raise ValueError("start_month.csv: %s banks %.0f h, under %.0f" % (m, b[-1], need_h))
         out[m] = n - 1 + (need_h - b[n - 1]) / (b[n] - b[n - 1])
     return out
+
+
+def site_windows(md_path):
+    """Task 380: table B3 of a second site's weather (site/weather/era5_site.sh writes <site>.weather.md):
+    {name: {label, week_h, open_h, lost_h: {heat, gust, rain, thunder}, lost_share, hours}}."""
+    with open(md_path) as f:
+        text = f.read()
+    out = {}
+    for r in text[text.index("## B3 "):].splitlines():
+        c = [x.strip().strip("*") for x in r.strip().strip("|").split("|")]
+        if not r.startswith("| ") or len(c) != 7 or c[0] == "Window" or c[0].startswith("---"):
+            continue
+        lost = [float(x) for x in c[4].split("/")]
+        out[c[0]] = {"label": c[1], "week_h": float(c[2]), "open_h": float(c[3]),
+                     "lost_h": dict(zip(("heat", "gust", "rain", "thunder"), lost)),
+                     "lost_share": float(c[5].rstrip(" %")) / 100.0, "hours": float(c[6])}
+    if not out:
+        raise ValueError("%s: table B3 has no window" % md_path)
+    return out

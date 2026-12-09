@@ -78,7 +78,9 @@ def bar_line(inp):
 
 
 def lines(inp, r):
-    """The lines site_run.py prints."""
+    """The lines site_run.py prints (none for a site file without a crew, task 380)."""
+    if "crew" not in inp["site"]:
+        return ["people: this site file carries no crew (the reference's crew and pay are Australian; task 380)"]
     c = crew(inp, r)
     out = []
     w = out.append
