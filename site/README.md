@@ -48,6 +48,8 @@ cell's reset cases, "Stops and uptime"; `--weather`: the weather's limit sets, t
 | `site_windows.py` | One site's working windows side by side, the same system in each (task 380: Benban day against night). |
 | `sites_test.py` | `//site:sites_test`: a second site file is whole (every value with its basis, its label) and its windows' hours are its weather table's (task 380). |
 | `weather/era5_site.sh`, `weather/era5_site.py` | A second site's weather from ERA5 alone, at the reference's limits, for each window of its site file (task 380). |
+| `site_cell_window.py`, `cell_noise.json` | The labelled case "If the Secretary agreed" (task 389, landed by 393): the cell alone after hours, its noise at the residences and the stock it builds for the rovers; `--write` rewrites that section's figures. |
+| `cell_window_test.py` | `//site:cell_window_test`: that section's figures are the committed output's (task 393). |
 | `half_built.svg` | The picture of the reference case at this commit (`--picture`). |
 
 ## Inputs (read at the tree, never copied)
@@ -815,6 +817,47 @@ heat falls), then "site closed 14:00-18:00 (working window)".
 ![Simulated: a desert site laid out like Benban plot 16-2 (Egypt), where national rules limit night work by a noise level and the nearest village is 12 km away. No public record shows anyone installing modules at night.](../docs/site-benban/benban_night.gif)
 
 The same at 1080p: [benban_night.mp4](../docs/site-benban/benban_night.mp4).
+
+## If the Secretary agreed: the cell builds after hours
+
+**A labelled case, not the reference.** The system's figure stays the reference above (Bomen, everything
+worked 07:00-18:00, the KPI). This case is what Bomen would give if the Secretary agreed to
+the cell working alone after hours, which has not happened and is not assumed anywhere else.
+
+Task 389 (study and sources: [`docs/site-cell-window/README.md`](../docs/site-cell-window/README.md); landed
+by task 393). The cell keeps building bays alone after 18:00 (and before 07:00 at 06-24) onto stands, a
+stock that the rovers set by day, in the placing window only; no rover drives, no truck comes after hours,
+and an attendant, a technician and a yard hand stay with the cell. The model's fields in
+`reference_site.json` (`operations`: `cell_window_h`, `cell_stand_share`, `stock_bays`, `stock_pick_s`)
+are off by default (window 11 h, no stock), so the reference and the KPI do not move; the cell's noise
+inputs are `cell_noise.json`.
+
+**Lawful at Bomen? Not as consented:** condition 10 of SSD 8835 allows work outside 07:00-18:00 on weekdays
+and 08:00-13:00 on Saturdays only if the Secretary agrees, case by case, with no exemption for quiet work, and
+no record shows the Secretary agreeing to evening or night module work on an NSW solar farm.
+
+```
+python3 site/site_cell_window.py            # noise, the cases, people, deliveries (about 90 s on 4 cores)
+python3 site/site_cell_window.py --write    # also rewrites the figures below and docs/site-cell-window/site_cell_window.txt
+```
+
+<!-- site_cell_window.py --write: begin (figures from docs/site-cell-window/site_cell_window.txt) -->
+
+| If the Secretary agreed: the cell's hours (rovers 07:00-18:00) | Stock of bays on stands | Modules a day, rover-set | Against the reference | What binds it |
+|---|---|---|---|---|
+| 07:00-22:00 | not limited: at most 204 bays, 12,907 m2 | **1,773** | +36.5 % | the cell's own hours (the fleet keeps up) |
+| 07:00-22:00 | limited to 80 bays (5,100 m2) | **1,764** | +35.8 % | the cell's own hours (the fleet keeps up) |
+| 06:00-24:00 | not limited: at most 716 bays, 45,142 m2 | **2,057** | +58.4 % | the cell's own hours (the fleet keeps up) |
+| 06:00-24:00 | limited to 130 bays (8,248 m2) | **2,020** | +55.5 % | the stock: the stands hold 130 bays, under what the cell would build |
+
+The fleet alone, with a cell that never makes a rover wait, could set 2,326 a day (+79.1 %): the ceiling of this lever. The cell alone after hours is about 25.1 dBA at the nearest residence (R08, 1,077 m), under the 35 dBA the Secretary would apply.
+
+<!-- site_cell_window.py --write: end -->
+
+What binds: at 07-22 the cell's extra hours, whatever the stock; at 06-24 the cell too, unless the stock is
+limited to one night's bays, when the stands do. The rovers never bind: they set every bay by day.
+Not counted: the stands (not designed; the rover cell's machine, C13), their ground, and evening and
+night pay rates (dollars, not hours).
 
 ## Assumptions of ours
 

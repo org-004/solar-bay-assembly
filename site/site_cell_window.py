@@ -11,16 +11,22 @@ Prints, from the tree:
   4. the after-hours crew and modules a paid person-hour beside the reference's;
   5. the deliveries the after-hours bays need and the pallet stock that stages them by day.
 
-  python3 site/site_cell_window.py [--tree DIR] [--quick]
+  python3 site/site_cell_window.py [--tree DIR] [--quick] [--write | --check]
 
 --quick stops each case after 3,000 bays (a check of the machinery, not the figures). Standard library;
 about 20 s a case on one core, the cases run in parallel (at most 4 processes).
+--write (task 393) also writes the output to docs/site-cell-window/site_cell_window.txt and, from it, the
+figures of site/README.md's labelled section "If the Secretary agreed" (between its markers); --check fails
+(exit 1) when either differs from what the tree gives now (tools/check.sh, step site-cell-window).
+//site:cell_window_test checks, without running the model, that the README's figures are the committed
+output's (readme_block).
 """
 
 import argparse
 import json
 import math
 import os
+import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -103,11 +109,101 @@ def main(argv):
     ap = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
     ap.add_argument("--tree", default=os.path.dirname(HERE))
     ap.add_argument("--quick", action="store_true")
+    mode = ap.add_mutually_exclusive_group()
+    mode.add_argument("--write", action="store_true")
+    mode.add_argument("--check", action="store_true")
     a = ap.parse_args(argv)
+    out = []
+    lines(a, out.append)
+    text = "\n".join(out) + "\n"
+    if not (a.write or a.check):
+        sys.stdout.write(text)
+        return 0
+    if a.quick:
+        sys.exit("site_cell_window.py: --write and --check need the full cases, not --quick")
+    txt_path, readme_path = paths(a.tree)
+    readme = open(readme_path).read()
+    new_readme = with_block(readme, readme_block(text))
+    old_txt = open(txt_path).read() if os.path.isfile(txt_path) else ""
+    if a.check:
+        bad = [p for p, old, new in ((txt_path, old_txt, text), (readme_path, readme, new_readme)) if old != new]
+        for p in bad:
+            print("site_cell_window.py: %s is stale: run python3 site/site_cell_window.py --write" % os.path.relpath(p, a.tree))
+        return 1 if bad else 0
+    open(txt_path, "w").write(text)
+    open(readme_path, "w").write(new_readme)
+    sys.stdout.write(text)
+    return 0
+
+
+BEGIN = "<!-- site_cell_window.py --write: begin (figures from docs/site-cell-window/site_cell_window.txt) -->"
+END = "<!-- site_cell_window.py --write: end -->"
+WINDOWS = {"cell 07-22": "07:00-22:00", "cell 06-24": "06:00-24:00"}
+BINDS = {"the cell": "the cell's own hours (the fleet keeps up)",
+         "the stock": "the stock: the stands hold %s bays, under what the cell would build",
+         "the fleet": "the fleet: the rovers' daylight hours set every bay the cell builds"}
+
+
+def paths(tree):
+    return (os.path.join(tree, "docs", "site-cell-window", "site_cell_window.txt"),
+            os.path.join(tree, "site", "README.md"))
+
+
+def thousands(x):
+    return "{:,}".format(int(x))
+
+
+def parse(text):
+    """The figures the README's labelled section shows, read back from the command's output."""
+    got = {"cases": []}
+    m = re.search(r"the fleet alone [^:]*: (\d+) a day \(([+-][\d.]+) %\)", text)
+    got["fleet"], got["fleet_pct"] = int(m.group(1)), m.group(2)
+    m = re.search(r"^\s+reference: the placing window 07-18\s+[\d.]+\s+\S+\s+(\d+)\s", text, re.M)
+    got["reference"] = int(m.group(1))
+    m = re.search(r"^\s+R08\s+(\d+) m: no cuts ([\d.]+)", text, re.M)
+    got["r08_m"], got["r08_dba"] = int(m.group(1)), m.group(2)
+    m = re.search(r"^\s+secretary\s+(\d+) dBA", text, re.M)
+    got["secretary_dba"] = int(m.group(1))
+    row = re.compile(r"^\s+(cell \d\d-\d\d)\s+([\d.]+)\s+(\S+)\s+(\d+)\s+([+-][\d.]+)%\s+(the \w+)\s+(\d+)\s+(\d+)\s+(\d+)", re.M)
+    for m in row.finditer(text):
+        if float(m.group(2)) <= 0:
+            continue                    # no stand meets the level: the reference again
+        got["cases"].append({"case": m.group(1), "stock": m.group(3), "a_day": int(m.group(4)), "pct": m.group(5),
+                             "binds": m.group(6), "stock_max": int(m.group(7)), "area_m2": int(m.group(9))})
+    return got
+
+
+def readme_block(text):
+    """The labelled section's figures (markdown), from the command's output text."""
+    g = parse(text)
+    out = [BEGIN, "",
+           "| If the Secretary agreed: the cell's hours (rovers 07:00-18:00) | Stock of bays on stands | Modules a day, "
+           "rover-set | Against the reference | What binds it |", "|---|---|---|---|---|"]
+    for c in g["cases"]:
+        stock = ("not limited: at most %d bays, %s m2" if c["stock"] == "any" else "limited to %s bays (%s m2)") % (
+            c["stock_max"] if c["stock"] == "any" else int(c["stock"]), thousands(c["area_m2"]))
+        binds = BINDS[c["binds"]] % c["stock"] if "%s" in BINDS[c["binds"]] else BINDS[c["binds"]]
+        out.append("| %s | %s | **%s** | %s %% | %s |" % (WINDOWS[c["case"]], stock, thousands(c["a_day"]), c["pct"], binds))
+    out += ["",
+            "The fleet alone, with a cell that never makes a rover wait, could set %s a day (%s %%): the ceiling of "
+            "this lever. The cell alone after hours is about %s dBA at the nearest residence (R08, %s m), under the "
+            "%d dBA the Secretary would apply." % (thousands(g["fleet"]), g["fleet_pct"], g["r08_dba"],
+                                                     thousands(g["r08_m"]), g["secretary_dba"]),
+            "", END]
+    return "\n".join(out)
+
+
+def with_block(readme, block):
+    i, j = readme.find(BEGIN), readme.find(END)
+    if i < 0 or j < i:
+        sys.exit("site_cell_window.py: site/README.md has no section markers (%s ... %s)" % (BEGIN, END))
+    return readme[:i] + block + readme[j + len(END):]
+
+
+def lines(a, w):
     inp = site_inputs.read(a.tree)
     noise = json.load(open(os.path.join(a.tree, "site", "cell_noise.json")))
     ops = inp["site"]["operations"]
-    w = print
 
     # 1. Sound power.
     w("1. The cell alone after hours (%s, site/cell_noise.json): sound power LwA, low / central / high" % inp["version"])
@@ -254,7 +350,6 @@ def main(argv):
               label, sh, "any" if st == UNLIMITED else st, r["site_modules_per_day"], r["tubes_per_day"], r["rails_per_day"],
               r["site_modules_per_day"] / pallet, pallet, r["site_modules_per_day"] / 620.0, nb, mods,
               mods / pallet, nb, nb * (mods / max(nb, 1) + 1)))
-    return 0
 
 
 if __name__ == "__main__":

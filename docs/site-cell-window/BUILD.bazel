@@ -1,0 +1,6 @@
+# Task 389's after-hours cell study: the command's committed output, which //site:cell_window_test reads
+# (site/README.md's labelled section "If the Secretary agreed" must show its figures; task 393).
+exports_files(
+    ["site_cell_window.txt"],
+    visibility = ["//site:__pkg__"],
+)

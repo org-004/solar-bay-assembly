@@ -1,8 +1,11 @@
 # May the cell build bays after hours at Bomen, and what is it worth? (task 389 study, 2026-12-09)
 
-Branch `org/389-find-whether-the-cell-may`. Report only: the reference on `main` is unchanged.
-The figures below come from `python3 site/site_cell_window.py` at this branch (about 2 min on 4 cores).
-Its output at the branch's merge of `main` cb4f71d (cell v55) is `site_cell_window.txt` here.
+Branch `org/389-find-whether-the-cell-may`; landed on `main` by task 393 as a labelled case
+("If the Secretary agreed", `site/README.md`), never the reference: the reference on `main` is unchanged.
+The figures below come from `python3 site/site_cell_window.py` (about 90 s on 4 cores). Its output is
+`site_cell_window.txt` here, written by `--write`; task 393 reran it on `main` after task 380 (cell v55,
+as at the branch's merge of cb4f71d) and it did not change by a character. `--check` (a `tools/check.sh`
+step) fails when it would.
 The study's inputs are `site/cell_noise.json` and `reference_site.json` (`cell_window_h`,
 `cell_stand_share`, `stock_bays`, `stock_pick_s`).
 
