@@ -438,6 +438,34 @@ def t_tight(r, stroke_half, label):
     return md((f"three tightest margins: {label}", "margin of its limit"), [(m[1], f"{100 * m[0]:+.0f} %") for m in lim[:3]])
 
 
+CROSS_SLOPE = 0.05                      # the field's design cross slope (254's range, program)
+
+
+def lean_mm(f, k_t):
+    return susp_note(f, k_t, STROKE_HALF, raw=True)
+
+
+def susp_note(f, k_t, stroke_half, raw=False):
+    """The spring's gas and its roll: gas at static load + half the stroke against the 0.75 l accumulator (as 365);
+    roll stiffness (strut and tyre in series, 4 corners) against gravity's overturning, and the lean on the
+    design cross slope before the level control re-centres each strut (der)."""
+    ms = (R.M_ROVER - 4 * R.MU_CORNER + S.bay(9).mass) / 4
+    k_s = ms * (2 * math.pi * f) ** 2
+    kt = k_t * 1e3
+    gas = gas_l(f) + S.A_PL * stroke_half * 1e3
+    k_roll = k_s * kt / (k_s + kt) * S.TRACK**2
+    b = S.bay(9)
+    mh = (R.M_ROVER - 4 * R.MU_CORNER) * S.H_ROVER_CG + b.mass * (S.H_AXIS + b.z_cg)
+    th = mh * G * CROSS_SLOPE / (k_roll - mh * G)
+    strut = th * kt / (k_s + kt) * S.TRACK / 2
+    if raw:
+        return strut
+    return (f"{f:g} Hz, tyre {k_t} kN/m: spring {k_s / 1e3:.1f} kN/m a corner; gas {gas:.3f} l at static load + half stroke "
+            f"({'inside' if gas <= ACC_L else 'over'} the 0.75 l HYDAC SBO210-0.75); roll stiffness {k_roll / 1e3:.1f} kN m/rad, "
+            f"{k_roll / (mh * G):.2f} x gravity's overturning; lean on a {CROSS_SLOPE * 100:.0f} % cross slope "
+            f"{math.degrees(th):.2f} deg, {strut * 1e3:.0f} mm of strut travel until levelled")
+
+
 def choose(verdicts):
     """R3: the passing (candidate, point) of least mass, rigid wheel preferred over enveloping (365's convention),
     then the largest least margin to lift-off."""
@@ -508,6 +536,18 @@ def tables(res):
                          f"{rb['mass']:.1f} kg")
         else:
             lines.append("no candidate holds 2.0 m/s with a rigid wheel (352's and 365's convention)")
+        lines += [susp_note(best["f"], best["ks"][0], best["stroke"]), susp_note(DESIGN[0], 300, STROKE_HALF)]
+        lean_ok = [x for x in verdicts if not x["bad"] and not x["env"]
+                   and x["r"]["travel"] + lean_mm(x["f"], min(x["ks"])) <= x["stroke"]]
+        if lean_ok:
+            lb = min(lean_ok, key=lambda x: (x["mass"], -x["r"]["wmin"]))
+            lt = lb["r"]["travel"] + lean_mm(lb["f"], min(lb["ks"]))
+            lines.append(f"sensitivity, the lean on a {CROSS_SLOPE * 100:.0f} % cross slope added to the travel (no level control "
+                         f"between): least mass that still holds with a rigid wheel: {lb['label']}, {pt_label(lb['f'], lb['z'])}, "
+                         f"{lb['mass']:.1f} kg; travel {lt * 1e3:.1f} of {lb['stroke'] * 1e3:.0f} mm, wheel min "
+                         f"{lb['r']['wmin'] / 1e3:.2f} kN, tube {lb['r']['sig'] / 1e6:.1f} MPa")
+        else:
+            lines.append("sensitivity: no rigid-wheel candidate holds with the cross slope's lean added to its travel")
         out.append(("r3", "\n".join("- " + x for x in lines)))
         out.append(("tight", t_tight(r, best["stroke"], blabel)))
         # R4: travel fields for a one-track pothole (100 mm, 0.6 m), against the stroke
