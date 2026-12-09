@@ -13,6 +13,7 @@ batteries, and the power rows re-sized. Then the skid and pedestal rows of 344's
   python3 -I docs/rover-cell-line-m/rows.py --check  # fails unless rows.csv is what it writes
 """
 import csv
+import importlib.util
 import io
 import os
 import subprocess
@@ -21,7 +22,11 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 ROWS = os.path.join(REPO, "rover_cell", "mass", "rows.csv")
-L, M = "rover_cell_line_l", "rover_cell_line_m"
+L, M, N = "rover_cell_line_l", "rover_cell_line_m", "rover_cell_line_n"
+_spec = importlib.util.spec_from_file_location(
+    "rows_n", os.path.join(HERE, "..", "rover-cell-line-n", "rows_n.py"))
+ROWS_N = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(ROWS_N)
 
 # L's rows M does not keep: (category, start of the item's text).
 DROP = [("arms", "KUKA KR 20 R1810-2: rivet arms"),
@@ -122,7 +127,7 @@ def build():
     fields = rd.fieldnames
     rows = []
     for r in rd:
-        names = [n for n in r["layouts"].split() if n != M]
+        names = [n for n in r["layouts"].split() if n not in (M, N)]
         if not names:
             continue                          # M's own rows: written again below
         if L in names and not drop(r):
@@ -142,7 +147,8 @@ def build():
     finally:
         with open(ROWS, "w", newline="") as f:
             f.write(text)
-    return out + skid
+    # Line N (task 385) is M's equipment: every M row counts N too (docs/rover-cell-line-n/rows_n.py).
+    return ROWS_N.build(out + skid)
 
 
 def main(argv):
