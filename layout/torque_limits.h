@@ -10,9 +10,13 @@
 // lower limit: run 369 measured +0.131 on line L's frame-2 take, frame 1's
 // module held 0.572 m off the flange's axis (physics 1.000 at j3, a clip,
 // against inverse dynamics 0.869; docs/rover-cell-line-l-physics/README.md),
-// against +0.118 on one module. So 0.86, and a pair arm planned over it is
-// refused by plan_layout and fails the gate. A KR 210 with one module keeps
-// 0.88.
+// against +0.118 on one module, and the step that set it held one module
+// off the axis: on the same arm the steps holding nothing read at most
+// +0.1052 (back to wait) and the closed pair at most +0.0861. So a pair arm's
+// segments holding one module off the axis (held "module", frame 1's alone,
+// or "module pair open", frame 2 taking) are held to 0.86, the rest to the
+// model's 0.88; a pair arm timed over these is refused by plan_layout and
+// fails the gate. A KR 210 with one module keeps 0.88 everywhere.
 
 #ifndef LAYOUT_TORQUE_LIMITS_H_
 #define LAYOUT_TORQUE_LIMITS_H_
@@ -36,8 +40,9 @@ namespace cell::layout {
 inline constexpr double kTorqueLimitKr210 = 0.88;
 inline constexpr double kTorqueLimitKr20 = 0.90;
 inline constexpr double kTorqueLimitKr10 = 0.93;
-// A KR 210 R2700-2 with a two-module gripper (task 385 from run 369's +0.1310,
-// rover_cell_line_l and _m8 bay 0, step 41, j3, servos lifted four times).
+// A KR 210 R2700-2 with a two-module gripper holding one module off the
+// flange's axis (task 385 from run 369's +0.1310, rover_cell_line_l and _m8
+// bay 0, step 41, j3, servos lifted four times).
 inline constexpr double kTorqueLimitKr210Pair = 0.86;
 double TorqueLimitOf(const std::string& key);
 
@@ -60,15 +65,24 @@ double LegToppLimitOf(const std::string& key);
 bool CarriesModulePair(const ArmUse& arm);
 // True when the arm's limits are the pair's (a KR 210 carrying a pair).
 bool HasPairTorqueLimit(const ArmUse& arm);
-// The arm's limits as equipped: its model's, or the pair's when lower.
+// True when a pair arm holding `held` (a Segment's held) holds one module off
+// the flange's axis: "module" (frame 1's alone) or "module pair open".
+bool HoldsOffAxis(const ArmUse& arm, const std::string& held);
+// The arm's limit as equipped over a segment holding `held`: the pair's when
+// it holds off the axis, else its model's.
+double TorqueLimitOf(const ArmUse& arm, const std::string& held);
+double LegToppLimitOf(const ArmUse& arm, const std::string& held);
+// The least of those over any segment: the pair's for a pair arm.
 double TorqueLimitOf(const ArmUse& arm);
 double LegToppLimitOf(const ArmUse& arm);
 
 // Why plan_layout refuses the arm's timing ("" when it does not): an arm with
-// the pair's limit must time its moves by torque (move_torque_limit), and
+// the pair's limit must time its moves by torque (move_torque_limit);
 // move_torque_limit, move_time_optimal and leg_time_optimal may not exceed
-// that limit. Other arms are not held here (their timing fields have planned
-// above their gate's figure since task 223; the gate reads what the plan does).
+// the pair's off-axis limit, or with off_axis_torque_limit the model's, that
+// field then at most the off-axis limit. Other arms are not held here (their
+// timing fields have planned above their gate's figure since task 223; the
+// gate reads what the plan does).
 std::string TimingOverLimit(const ArmUse& arm);
 
 }  // namespace cell::layout

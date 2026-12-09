@@ -3,7 +3,7 @@
   "form": "line",
   "about": "The line's lower bound (rover_cell/bound/line_bound.h, bound.md 'A line of fixed stations', run 291), written by line_terms.py from rover_cell_line_n and its plan.",
   "reference_cycle_s": {
-    "value": 150.161299,
+    "value": 149.617205,
     "basis": "plan: the last bay_out's end / 3 bays (cycle_s)"
   },
   "bay": {
@@ -52,7 +52,7 @@
       "basis": "plan: the least of the 15 transfer events (the rover's drive over line.pitch_m x pitches_a_stop plus index_settle_s)"
     },
     "bay_out_s": {
-      "value": 3.416666,
+      "value": 3.416667,
       "basis": "plan: bay 0's bay_out event"
     }
   },
@@ -277,7 +277,7 @@
         "basis": "layout: work[arm=module_arm, kind=module_set].points"
       },
       "leg_time_optimal": {
-        "value": 0.86,
+        "value": 0.88,
         "basis": "layout: arms[module_arm].leg_time_optimal (legs floored bang-bang when > 0)"
       },
       "takes": "module_take",

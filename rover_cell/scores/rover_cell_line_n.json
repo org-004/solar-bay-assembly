@@ -1,14 +1,14 @@
 {
   "layout": "rover_cell_line_n",
-  "layout_sha256": "f40b67310170ad838f5895d68ff5f90c7c70bcb44d7d6517d784a041c1f47a49",
-  "plan_sha256": "01e15581d3d828f0b59685f734754a7662cd918d24687c7307d8c36c17aca229",
+  "layout_sha256": "45b34aa1884c04620c0268c5d5c979a994f1f735262c02556781b31a4f865624",
+  "plan_sha256": "bac85072021b7fc95c3b731b0eecc03d1eacca2b8a717c43e834514673a14f4f",
   "rates_sha256": "92ab60e5a186cfa526dc292ba67cf3583391499d692475f143aaa1287ab63614",
-  "physics_sha256": "18eca9fdcfcb3f2c942ee46879f0c648893f544c8063f14a10bef9e65250fac8",
+  "physics_sha256": "75437337d80ece665e3ec8661d89bfd0ce2b096be3398d40e440658a4b927477",
   "measures": [
     {
       "name": "cycle_s",
       "rank": "P0",
-      "value": 150.161299,
+      "value": 149.617205,
       "unit": "s",
       "better": "lower",
       "known": "planned",
@@ -26,11 +26,11 @@
     {
       "name": "physics_share",
       "rank": "P0",
-      "value": 0.902167,
+      "value": 0.903077,
       "unit": "1",
       "better": "higher",
       "known": "measured",
-      "basis": "physics/rover_cell_line_n.json: steps 127 (module_arm 23 of 23, nut_arm_0 10 of 10, nut_arm_1 10 of 10, rail_arm_0 15 of 15, rail_arm_1 15 of 15, rivet_arm_0a 15 of 15, rivet_arm_0b 15 of 15, rivet_arm_1a 12 of 12, rivet_arm_1b 12 of 12) of modules 0, 2, 1, 4, 3, 6, 5, 8, 7 (9 of the record's 9 takes of one bay) and rails 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 (10 of the record's 10 rail sets) carried out in physics, 144.978784 s of one bay's 160.700522 s counted"
+      "basis": "physics/rover_cell_line_n.json: steps 127 (module_arm 23 of 23, nut_arm_0 10 of 10, nut_arm_1 10 of 10, rail_arm_0 15 of 15, rail_arm_1 15 of 15, rivet_arm_0a 15 of 15, rivet_arm_0b 15 of 15, rivet_arm_1a 12 of 12, rivet_arm_1b 12 of 12) of modules 0, 2, 1, 4, 3, 6, 5, 8, 7 (9 of the record's 9 takes of one bay) and rails 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 (10 of the record's 10 rail sets) carried out in physics, 144.706808 s of one bay's 160.237456 s counted"
     },
     {
       "name": "part_count",
@@ -153,14 +153,14 @@
   "figures": [
     {
       "name": "one_bay_s",
-      "value": 160.700522,
+      "value": 160.237456,
       "unit": "s",
       "known": "planned",
       "basis": "bay 0 of the committed plan alone, from the start of its tube_in to the end of its bay_out"
     },
     {
       "name": "interval_s",
-      "value": 144.802668,
+      "value": 144.138447,
       "unit": "s",
       "known": "planned",
       "basis": "from the end of bay 1's bay_out to the end of bay 2's"
@@ -168,28 +168,28 @@
   ],
   "mix": {
     "layout_m8": "rover_cell_line_n_m8",
-    "layout_m8_sha256": "1ab0801e65339d4b8a1af4ca07909c8bfaa8d0c41f3bb283fc463a0d18f00d37",
-    "plan_m8_sha256": "4392d786c23586a2016a6ab54ac1b3e5ab964d47e2df49d250d97ee03942c9d6",
-    "bound_sha256": "4e462cc49c867c1d2cb6369cb9896ec5d75f28ce70fb947e3834720488cad404",
-    "bound_m8_sha256": "514d7d203915bb6602d4a3b2e7e9bc3ab1c377daf77bf0bb1a91be1393b2dba0",
-    "cycle_s_m9": 150.161299,
-    "cycle_s_m8": 146.398513,
+    "layout_m8_sha256": "35aa506de4e8b9dabe0b8617d142f48230393aa4ff6127ba84fa49c79935d83e",
+    "plan_m8_sha256": "4df79212f65e4a988fe9f7706468a4590d9bba7f7d344e5cd95524c65ca2eae7",
+    "bound_sha256": "9ac1c4620995b65cae20d58099b7194459286d7b44e0d41534038d53ed7af35a",
+    "bound_m8_sha256": "8dbb26e069fd4932777e472224b12a09d49169df1ab1f9356872db2c90505864",
+    "cycle_s_m9": 149.617205,
+    "cycle_s_m8": 145.972317,
     "bound_s_m9": 87.488243,
     "bound_s_m8": 84.895977,
     "measures": [
       {
         "name": "s_per_module",
         "rank": "P0",
-        "value": 17.444695,
+        "value": 17.387619,
         "unit": "s",
         "better": "lower",
         "known": "planned",
-        "basis": "three bays of 8 modules and three of 9 back to back, all the seconds over all 51 modules: (cycle_s at 8 + cycle_s at 9) / 17; cycle_s at 9 (rover_cell_line_n) 150.16 s, at 8 (rover_cell_line_n_m8) 146.40 s"
+        "basis": "three bays of 8 modules and three of 9 back to back, all the seconds over all 51 modules: (cycle_s at 8 + cycle_s at 9) / 17; cycle_s at 9 (rover_cell_line_n) 149.62 s, at 8 (rover_cell_line_n_m8) 145.97 s"
       },
       {
         "name": "s_per_module_m9",
         "rank": "beside",
-        "value": 16.684589,
+        "value": 16.624134,
         "unit": "s",
         "better": "lower",
         "known": "planned",
@@ -198,7 +198,7 @@
       {
         "name": "s_per_module_m8",
         "rank": "beside",
-        "value": 18.299814,
+        "value": 18.24654,
         "unit": "s",
         "better": "lower",
         "known": "planned",
@@ -207,7 +207,7 @@
       {
         "name": "s_per_module_worse",
         "rank": "beside",
-        "value": 18.299814,
+        "value": 18.24654,
         "unit": "s",
         "better": "lower",
         "known": "planned",
@@ -225,7 +225,7 @@
     ],
     "process_m8": {
       "bay": 0,
-      "span_s": 132.782751,
+      "span_s": 132.471256,
       "pass_links": 0,
       "all_s": 231.0,
       "all_assumed_s": 231.0,
@@ -287,17 +287,17 @@
     },
     "torque_m8": {
       "name": "motor_torque_ratio",
-      "figure": 0.86,
-      "limit": 0.86,
+      "figure": 0.88,
+      "limit": 0.88,
       "unit": "1",
       "holds": "<=",
       "pass": true,
-      "basis": "worst |torque| over the motor's limit against the arm's limit, inverse dynamics along every segment of the plan's bays: module_arm j3, step 143 (bay 1, move wait -> module_take 8 approach), 0.8600 against its limit 0.86; every arm gated; limits physics-safe (task 220, measured again by tasks 228 and 227): 1.0 less physics' largest excess over inverse dynamics, servos unclipped, legs on a smooth reference, motors from KUKA's data (task 227), rover_cell_v12 and _m8 bay 0: KR 210 0.88 (+0.1184, module_arm_a j4), KR 20 0.90 (+0.0912, pin_arm_b j2), KR 10 0.93 (+0.0655, bolt_arm j1); a KR 210 with a two-module gripper 0.86 (task 385 from run 369: +0.1310, rover_cell_line_l and _m8 bay 0, step 41, module_arm j3, frame 1's module held 0.572 m off the flange's axis), its time-optimal legs too; time-optimal legs (task 268) against their own physics-safe limits, measured segment by segment on rover_cell_v15_legs_m8 bay 0, servos unclipped, each at most its model's: KR 210 0.88 (+0.0549, module_arm_a j4), KR 20 0.87 (+0.1257, pin_arm_c j2), KR 10 0.93 (none); time-optimal legs: rail_arm_0 j3 0.8535 <= 0.87 (step 4, bay 0, 60 legs), rail_arm_1 j3 0.8535 <= 0.87 (step 7, bay 0, 36 legs), rivet_arm_0a j2 0.8864 <= 0.93 (step 96, bay 0, 48 legs), rivet_arm_0b j2 0.8864 <= 0.93 (step 44, bay 0, 48 legs), rivet_arm_1a j2 0.8864 <= 0.93 (step 50, bay 0, 48 legs), rivet_arm_1b j2 0.8864 <= 0.93 (step 116, bay 0, 48 legs), module_arm j2 0.8537 <= 0.86 (step 143, bay 1, 77 legs)"
+      "basis": "worst |torque| over the motor's limit against the arm's limit, inverse dynamics along every segment of the plan's bays: module_arm j3, step 314 (bay 2, move wait -> module_take 19 approach), 0.8800 against its limit 0.88; every arm gated; limits physics-safe (task 220, measured again by tasks 228 and 227): 1.0 less physics' largest excess over inverse dynamics, servos unclipped, legs on a smooth reference, motors from KUKA's data (task 227), rover_cell_v12 and _m8 bay 0: KR 210 0.88 (+0.1184, module_arm_a j4), KR 20 0.90 (+0.0912, pin_arm_b j2), KR 10 0.93 (+0.0655, bolt_arm j1); a KR 210 with a two-module gripper holding one module off the flange's axis (held module or module pair open) 0.86, its time-optimal legs too (task 385 from run 369: +0.1310, rover_cell_line_l and _m8 bay 0, step 41, module_arm j3, frame 1's module held 0.572 m off the axis; holding nothing at most +0.1052, the closed pair +0.0861: the model's 0.88); time-optimal legs (task 268) against their own physics-safe limits, measured segment by segment on rover_cell_v15_legs_m8 bay 0, servos unclipped, each at most its model's: KR 210 0.88 (+0.0549, module_arm_a j4), KR 20 0.87 (+0.1257, pin_arm_c j2), KR 10 0.93 (none); time-optimal legs: rail_arm_0 j3 0.8535 <= 0.87 (step 4, bay 0, 60 legs), rail_arm_1 j3 0.8535 <= 0.87 (step 7, bay 0, 36 legs), rivet_arm_0a j2 0.8864 <= 0.93 (step 96, bay 0, 48 legs), rivet_arm_0b j2 0.8864 <= 0.93 (step 44, bay 0, 48 legs), rivet_arm_1a j2 0.8864 <= 0.93 (step 50, bay 0, 48 legs), rivet_arm_1b j2 0.8864 <= 0.93 (step 116, bay 0, 48 legs), module_arm j2 0.8792 <= 0.88 (step 75, bay 0, 75 legs)"
     }
   },
   "process": {
     "bay": 0,
-    "span_s": 131.905911,
+    "span_s": 131.568175,
     "pass_links": 0,
     "all_s": 256.0,
     "all_assumed_s": 256.0,
@@ -374,7 +374,7 @@
       "unit": "m",
       "holds": ">=",
       "pass": true,
-      "basis": "least distance outside working zones over the plan's schedule, from VerifyPlan; rivet_arm_0a_tool_rivet_tool_tools to holder_rover_saddle_7 (arm rivet_arm_0a), step 101 at 123.98 s"
+      "basis": "least distance outside working zones over the plan's schedule, from VerifyPlan; rivet_arm_0a_tool_rivet_tool_tools to holder_rover_saddle_7 (arm rivet_arm_0a), step 101 at 123.64 s"
     },
     {
       "name": "least_work_clearance_m",
@@ -383,7 +383,7 @@
       "unit": "m",
       "holds": ">=",
       "pass": true,
-      "basis": "least distance inside working zones (a tool and its part at a still workpiece) over the plan's schedule, from VerifyPlan; rivet_arm_1a_tool_rivet_tool_nose to bay_module_4_frame_long_a (arm rivet_arm_1a), step 76 at 91.61 s"
+      "basis": "least distance inside working zones (a tool and its part at a still workpiece) over the plan's schedule, from VerifyPlan; rivet_arm_1a_tool_rivet_tool_nose to bay_module_4_frame_long_a (arm rivet_arm_1a), step 76 at 91.43 s"
     },
     {
       "name": "transit_load_a_kg",
@@ -405,16 +405,16 @@
     },
     {
       "name": "motor_torque_ratio",
-      "figure": 0.86,
-      "limit": 0.86,
+      "figure": 0.88,
+      "limit": 0.88,
       "unit": "1",
       "holds": "<=",
       "pass": true,
-      "basis": "worst |torque| over the motor's limit against the arm's limit, inverse dynamics along every segment of the plan's bays: module_arm j3, step 390 (bay 2, move wait -> module_take 25 approach), 0.8600 against its limit 0.86; every arm gated; limits physics-safe (task 220, measured again by tasks 228 and 227): 1.0 less physics' largest excess over inverse dynamics, servos unclipped, legs on a smooth reference, motors from KUKA's data (task 227), rover_cell_v12 and _m8 bay 0: KR 210 0.88 (+0.1184, module_arm_a j4), KR 20 0.90 (+0.0912, pin_arm_b j2), KR 10 0.93 (+0.0655, bolt_arm j1); a KR 210 with a two-module gripper 0.86 (task 385 from run 369: +0.1310, rover_cell_line_l and _m8 bay 0, step 41, module_arm j3, frame 1's module held 0.572 m off the flange's axis), its time-optimal legs too; time-optimal legs (task 268) against their own physics-safe limits, measured segment by segment on rover_cell_v15_legs_m8 bay 0, servos unclipped, each at most its model's: KR 210 0.88 (+0.0549, module_arm_a j4), KR 20 0.87 (+0.1257, pin_arm_c j2), KR 10 0.93 (none); time-optimal legs: rail_arm_0 j3 0.8535 <= 0.87 (step 4, bay 0, 60 legs), rail_arm_1 j3 0.8535 <= 0.87 (step 7, bay 0, 45 legs), rivet_arm_0a j2 0.8864 <= 0.93 (step 99, bay 0, 60 legs), rivet_arm_0b j2 0.8864 <= 0.93 (step 44, bay 0, 60 legs), rivet_arm_1a j2 0.8864 <= 0.93 (step 50, bay 0, 48 legs), rivet_arm_1b j2 0.8864 <= 0.93 (step 127, bay 0, 48 legs), module_arm j2 0.8537 <= 0.86 (step 156, bay 1, 82 legs)"
+      "basis": "worst |torque| over the motor's limit against the arm's limit, inverse dynamics along every segment of the plan's bays: module_arm j3, step 340 (bay 2, move wait -> module_take 21 approach), 0.8800 against its limit 0.88; every arm gated; limits physics-safe (task 220, measured again by tasks 228 and 227): 1.0 less physics' largest excess over inverse dynamics, servos unclipped, legs on a smooth reference, motors from KUKA's data (task 227), rover_cell_v12 and _m8 bay 0: KR 210 0.88 (+0.1184, module_arm_a j4), KR 20 0.90 (+0.0912, pin_arm_b j2), KR 10 0.93 (+0.0655, bolt_arm j1); a KR 210 with a two-module gripper holding one module off the flange's axis (held module or module pair open) 0.86, its time-optimal legs too (task 385 from run 369: +0.1310, rover_cell_line_l and _m8 bay 0, step 41, module_arm j3, frame 1's module held 0.572 m off the axis; holding nothing at most +0.1052, the closed pair +0.0861: the model's 0.88); time-optimal legs (task 268) against their own physics-safe limits, measured segment by segment on rover_cell_v15_legs_m8 bay 0, servos unclipped, each at most its model's: KR 210 0.88 (+0.0549, module_arm_a j4), KR 20 0.87 (+0.1257, pin_arm_c j2), KR 10 0.93 (none); time-optimal legs: rail_arm_0 j3 0.8535 <= 0.87 (step 4, bay 0, 60 legs), rail_arm_1 j3 0.8535 <= 0.87 (step 7, bay 0, 45 legs), rivet_arm_0a j2 0.8864 <= 0.93 (step 99, bay 0, 60 legs), rivet_arm_0b j2 0.8864 <= 0.93 (step 44, bay 0, 60 legs), rivet_arm_1a j2 0.8864 <= 0.93 (step 50, bay 0, 48 legs), rivet_arm_1b j2 0.8864 <= 0.93 (step 127, bay 0, 48 legs), module_arm j2 0.8792 <= 0.88 (step 75, bay 0, 80 legs)"
     },
     {
       "name": "s_per_module",
-      "figure": 17.444695,
+      "figure": 17.387619,
       "limit": 18.0,
       "unit": "s",
       "holds": "<",
@@ -448,7 +448,7 @@
       "ratio": 0.8851,
       "limit": 0.9,
       "axis": "j2",
-      "step": 37,
+      "step": 65,
       "bay": 0,
       "segment": "retreat",
       "segments": 90,
@@ -466,8 +466,8 @@
       "ratio": 0.9112,
       "limit": 0.93,
       "axis": "j2",
-      "step": 172,
-      "bay": 1,
+      "step": 92,
+      "bay": 0,
       "segment": "retreat",
       "segments": 75
     },
@@ -478,8 +478,8 @@
       "ratio": 0.9112,
       "limit": 0.93,
       "axis": "j2",
-      "step": 95,
-      "bay": 0,
+      "step": 203,
+      "bay": 1,
       "segment": "retreat",
       "segments": 75
     },
@@ -559,19 +559,19 @@
       "arm": "module_arm",
       "model": "kr210_r2700_2",
       "gated": true,
-      "ratio": 0.86,
-      "limit": 0.86,
+      "ratio": 0.88,
+      "limit": 0.88,
       "axis": "j3",
-      "step": 390,
+      "step": 340,
       "bay": 2,
-      "segment": "move wait -> module_take 25 approach",
-      "segments": 113,
-      "leg_ratio": 0.8537,
-      "leg_limit": 0.86,
+      "segment": "move wait -> module_take 21 approach",
+      "segments": 115,
+      "leg_ratio": 0.8792,
+      "leg_limit": 0.88,
       "leg_axis": "j2",
-      "leg_step": 156,
-      "leg_bay": 1,
-      "leg_segments": 82
+      "leg_step": 75,
+      "leg_bay": 0,
+      "leg_segments": 80
     }
   ],
   "part_count": [

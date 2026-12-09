@@ -3,11 +3,13 @@
 // dynamics on line L's pair arm, so 0.86 in place of the single-module 0.88.
 //
 //   1. The limit is the arm's as equipped: a KR 210 with a pair gripper (lines
-//      L, M, N) 0.86 for moves and time-optimal legs; a KR 210 with one module
-//      (rover_cell_v13's module arms) keeps 0.88; KR 20 and KR 10 their own.
+//      L, M, N) 0.86 for moves and time-optimal legs holding one module off
+//      the flange's axis (held "module" or "module pair open"), else 0.88; a
+//      KR 210 with one module (rover_cell_v13's module arms) keeps 0.88
+//      holding anything; KR 20 and KR 10 their own.
 //   2. plan_layout's refusal (TimingOverLimit): M (v54), timed at 0.87, is
-//      refused; N, timed at 0.86, is not; v13's KR 210s timed at 0.90 against
-//      0.88 are not held by it.
+//      refused; N is not; v13's KR 210s timed at 0.90 against 0.88 are not
+//      held by it; with off_axis_torque_limit the rest may be timed to 0.88.
 //   3. The gate: a pair arm at 0.869 (M's figure) fails, at 0.859 passes, and
 //      its basis states the pair's limit; one without a pair does not.
 //   4. The chosen card's module arm (rover_cell_line_n and _m8) is held to 0.86
@@ -60,6 +62,16 @@ TEST(TorqueLimits, ThePairGripperLowersTheKr210s) {
     EXPECT_TRUE(HasPairTorqueLimit(*m)) << name;
     EXPECT_EQ(TorqueLimitOf(*m), kTorqueLimitKr210Pair) << name;
     EXPECT_EQ(LegToppLimitOf(*m), kTorqueLimitKr210Pair) << name;
+    for (const char* held : {"module", "module pair open"}) {
+      EXPECT_TRUE(HoldsOffAxis(*m, held)) << held;
+      EXPECT_EQ(TorqueLimitOf(*m, held), 0.86) << name << " " << held;
+      EXPECT_EQ(LegToppLimitOf(*m, held), 0.86) << name << " " << held;
+    }
+    for (const char* held : {"", "module pair"}) {
+      EXPECT_FALSE(HoldsOffAxis(*m, held)) << held;
+      EXPECT_EQ(TorqueLimitOf(*m, held), 0.88) << name << " " << held;
+      EXPECT_EQ(LegToppLimitOf(*m, held), 0.88) << name << " " << held;
+    }
     for (const ArmUse& a : l.arms) {
       if (a.name == "module_arm") continue;
       EXPECT_FALSE(HasPairTorqueLimit(a)) << name << " " << a.name;
@@ -77,13 +89,14 @@ TEST(TorqueLimits, ThePairGripperLowersTheKr210s) {
     EXPECT_FALSE(CarriesModulePair(*a)) << arm;
     EXPECT_EQ(TorqueLimitOf(*a), kTorqueLimitKr210) << arm;
     EXPECT_EQ(TorqueLimitOf(*a), 0.88) << arm;
+    EXPECT_EQ(TorqueLimitOf(*a, "module"), 0.88) << arm;
   }
 }
 
 TEST(TorqueLimits, ThePlannerRefusesAPairArmTimedOverIt) {
   const Layout m = Load("rover_cell_line_m");
   const std::string why = TimingOverLimit(*ArmOf(m, "module_arm"));
-  EXPECT_NE(why.find("move_torque_limit 0.8700 is over it"), std::string::npos) << why;
+  EXPECT_NE(why.find("move_torque_limit 0.8700 is over 0.86"), std::string::npos) << why;
   EXPECT_NE(why.find("0.86"), std::string::npos) << why;
   for (const char* name : {"rover_cell_line_n", "rover_cell_line_n_m8", "rover_cell_v13"}) {
     for (const ArmUse& a : Load(name).arms) {
@@ -99,6 +112,18 @@ TEST(TorqueLimits, ThePlannerRefusesAPairArmTimedOverIt) {
   b = a;
   b.move_time_optimal = 0.861;
   EXPECT_NE(TimingOverLimit(b).find("move_time_optimal"), std::string::npos);
+  // Off the axis at 0.86, the rest to the model's 0.88.
+  b = a;
+  b.off_axis_torque_limit = 0.86;
+  b.move_torque_limit = b.move_time_optimal = b.leg_time_optimal = 0.88;
+  EXPECT_EQ(TimingOverLimit(b), "");
+  b.off_axis_torque_limit = 0.87;
+  EXPECT_NE(TimingOverLimit(b).find("off_axis_torque_limit 0.8700 is over 0.86"), std::string::npos)
+      << TimingOverLimit(b);
+  b.off_axis_torque_limit = 0.86;
+  b.move_time_optimal = 0.89;
+  EXPECT_NE(TimingOverLimit(b).find("move_time_optimal 0.8900 is over 0.88"), std::string::npos)
+      << TimingOverLimit(b);
   b = a;
   b.move_torque_limit = 0.0;
   b.move_time_optimal = 0.0;
@@ -146,10 +171,12 @@ TEST(TorqueLimits, TheChosenCardsModuleArmIsWithinIt) {
     for (const nlohmann::json& t : card.at("torque")) {
       if (t.at("arm") != "module_arm") continue;
       seen = true;
-      EXPECT_EQ(t.at("limit").get<double>(), 0.86) << name;
-      EXPECT_LE(t.at("ratio").get<double>(), 0.86) << name;
-      EXPECT_EQ(t.at("leg_limit").get<double>(), 0.86) << name;
-      EXPECT_LE(t.at("leg_ratio").get<double>(), 0.86) << name;
+      // The figure's segment's limit: off the axis 0.86, else 0.88.
+      const double limit = t.at("limit").get<double>(), leg = t.at("leg_limit").get<double>();
+      EXPECT_TRUE(limit == 0.86 || limit == 0.88) << name << " " << limit;
+      EXPECT_TRUE(leg == 0.86 || leg == 0.88) << name << " " << leg;
+      EXPECT_LE(t.at("ratio").get<double>(), limit) << name;
+      EXPECT_LE(t.at("leg_ratio").get<double>(), leg) << name;
     }
     EXPECT_TRUE(seen) << name;
     bool gate = false;

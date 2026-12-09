@@ -1,7 +1,7 @@
 {
   "name": "rover_cell_line_n",
-  "title": "Line N (task 385): line M with its KR 210 and the two-module gripper timed within the pair's physics limit, 0.86",
-  "summary": "Line M (task 368, v54: line L with four KUKA KR 10 R1100-2 rivet arms carrying twin battery rivet heads on an XY float, the rivet move started early) with its module arm timed at 0.86 of its motors' torque, the KR 210's physics limit with the pair gripper (run 369), in place of M's 0.87. Made by docs/rover-cell-line-n/make_line_n.py.",
+  "title": "Line N (task 385): line M with its KR 210 and the two-module gripper timed within the pair's physics limits",
+  "summary": "Line M (task 368, v54: line L with four KUKA KR 10 R1100-2 rivet arms carrying twin battery rivet heads on an XY float, the rivet move started early) with its module arm timed at 0.86 of its motors' torque while it holds one module off the flange's axis and 0.88 otherwise, the KR 210's physics limits with the pair gripper (run 369, task 385), in place of M's 0.87 throughout. Made by docs/rover-cell-line-n/make_line_n.py.",
   "small_arms_stand": "below",
   "base": "rover_lane",
   "rover_lane": {
@@ -1092,9 +1092,10 @@
       "stow_tool": "",
       "tool_change_s": 0.0,
       "rack": "a",
-      "move_torque_limit": 0.86,
-      "move_time_optimal": 0.86,
-      "leg_time_optimal": 0.86
+      "move_torque_limit": 0.88,
+      "move_time_optimal": 0.88,
+      "leg_time_optimal": 0.88,
+      "off_axis_torque_limit": 0.86
     }
   ],
   "pallets": [

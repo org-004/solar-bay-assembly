@@ -12,6 +12,7 @@
 
 #include "layout/layout_leg_spline.h"
 #include "layout/layout_topp.h"
+#include "layout/torque_limits.h"
 
 namespace cell::layout {
 
@@ -403,6 +404,14 @@ const ArmUse* UseOf(const Layout& layout, const std::string& arm) {
   return nullptr;
 }
 
+// A pair arm's limit and time-optimal fraction while it holds one module off
+// the flange's axis (off_axis_torque_limit, task 385): the lower of each.
+void OffAxis(const ArmUse* use, const std::string& held, double* limit, double* optimal) {
+  if (use == nullptr || !(use->off_axis_torque_limit > 0.0) || !HoldsOffAxis(*use, held)) return;
+  *limit = std::min(*limit, use->off_axis_torque_limit);
+  if (*optimal > 0.0) *optimal = std::min(*optimal, use->off_axis_torque_limit);
+}
+
 }  // namespace
 
 ArmDynamics* MoveTorqueTimer::Of(const std::string& arm, double* limit, std::string* error) {
@@ -437,7 +446,8 @@ bool MoveTorqueTimer::Time(const std::string& arm, const std::vector<Config>& pa
     return why.empty();
   }
   if (!(MoveDuration(path, motion, f) > 0.0)) return true;  // Stands still, or the planner's fault.
-  const double optimal = UseOf(layout_, arm)->move_time_optimal;
+  double optimal = UseOf(layout_, arm)->move_time_optimal;
+  OffAxis(UseOf(layout_, arm), held, &limit, &optimal);
   if (optimal > 0.0 && path_speed != nullptr) {
     std::string not_optimal;
     if (ToppTime(*dynamics, path, tool, held, motion, f, optimal, path_speed, duration, &not_optimal)) {
@@ -477,6 +487,8 @@ bool MoveTorqueTimer::Leg(const std::string& arm, const std::vector<Config>& pat
     return retreat ? RetreatDuration(path, length_m, m, f) : LegDuration(path, length_m, m, f);
   };
   if (!(law(1.0) > 0.0)) return true;  // A leg of no length, or the planner's fault.
+  double optimal = UseOf(layout_, arm)->leg_time_optimal;
+  OffAxis(UseOf(layout_, arm), held, &limit, &optimal);
   Segment leg;
   leg.kind = retreat ? "retreat" : "approach";
   leg.tool = tool;
@@ -492,7 +504,6 @@ bool MoveTorqueTimer::Leg(const std::string& arm, const std::vector<Config>& pat
       &demand);
   if (!Found(k, demand, scale, error)) return false;
   *duration = law(*scale);
-  const double optimal = UseOf(layout_, arm)->leg_time_optimal;
   if (optimal > 0.0 && path_speed != nullptr) {
     std::vector<double> speeds;
     double topp = 0.0;

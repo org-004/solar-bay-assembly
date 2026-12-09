@@ -318,6 +318,14 @@ struct ArmUse {
   // The torque gate holds such legs to their own measured limits
   // (layout/scorecard_torque.h, LegToppLimitOf).
   double leg_time_optimal = 0.0;
+  // "off_axis_torque_limit" (optional, 0 when absent: none; in [0.5, 1]; only
+  // with move_torque_limit; task 385): for an arm with a two-module gripper,
+  // the fraction that times its moves and legs while it holds one module off
+  // the flange's axis (held "module", frame 1's alone, or "module pair open"),
+  // in place of move_torque_limit, move_time_optimal and leg_time_optimal when
+  // lower. The torque gate holds those segments to the pair's off-axis limit
+  // and the rest to the model's (layout/torque_limits.h).
+  double off_axis_torque_limit = 0.0;
   std::optional<LaneFloor> lane_floor;  // On base "rover_lane" only.
 };
 

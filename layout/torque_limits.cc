@@ -5,6 +5,8 @@
 #include <algorithm>
 #include <cstdio>
 
+#include "layout/layout_pair.h"
+
 namespace cell::layout {
 
 double TorqueLimitOf(const std::string& key) {
@@ -30,19 +32,30 @@ bool HasPairTorqueLimit(const ArmUse& arm) {
   return arm.model == "kr210_r2700_2" && CarriesModulePair(arm);
 }
 
-double TorqueLimitOf(const ArmUse& arm) {
-  const double model = TorqueLimitOf(arm.model);
-  return HasPairTorqueLimit(arm) ? std::min(model, kTorqueLimitKr210Pair) : model;
+bool HoldsOffAxis(const ArmUse& arm, const std::string& held) {
+  return CarriesModulePair(arm) && (held == "module" || held == kHeldPairOpen);
 }
 
-double LegToppLimitOf(const ArmUse& arm) {
-  const double model = LegToppLimitOf(arm.model);
-  return HasPairTorqueLimit(arm) ? std::min(model, kTorqueLimitKr210Pair) : model;
+double TorqueLimitOf(const ArmUse& arm, const std::string& held) {
+  const double model = TorqueLimitOf(arm.model);
+  return HasPairTorqueLimit(arm) && HoldsOffAxis(arm, held) ? std::min(model, kTorqueLimitKr210Pair)
+                                                            : model;
 }
+
+double LegToppLimitOf(const ArmUse& arm, const std::string& held) {
+  const double model = LegToppLimitOf(arm.model);
+  return HasPairTorqueLimit(arm) && HoldsOffAxis(arm, held) ? std::min(model, kTorqueLimitKr210Pair)
+                                                            : model;
+}
+
+double TorqueLimitOf(const ArmUse& arm) { return TorqueLimitOf(arm, "module"); }
+
+double LegToppLimitOf(const ArmUse& arm) { return LegToppLimitOf(arm, "module"); }
 
 std::string TimingOverLimit(const ArmUse& arm) {
   if (!HasPairTorqueLimit(arm)) return "";
-  const double limit = TorqueLimitOf(arm);
+  const double off_axis = TorqueLimitOf(arm);
+  const double limit = arm.off_axis_torque_limit > 0.0 ? TorqueLimitOf(arm, "") : off_axis;
   const std::string head = "arm " + arm.name + " (" + arm.model + " with a two-module gripper, " +
                            "physics-safe limit ";
   char buf[32];
@@ -52,15 +65,18 @@ std::string TimingOverLimit(const ArmUse& arm) {
   }
   const struct {
     const char* field;
-    double value;
-  } fields[] = {{"move_torque_limit", arm.move_torque_limit},
-                {"move_time_optimal", arm.move_time_optimal},
-                {"leg_time_optimal", arm.leg_time_optimal}};
+    double value, limit;
+  } fields[] = {{"move_torque_limit", arm.move_torque_limit, limit},
+                {"move_time_optimal", arm.move_time_optimal, limit},
+                {"leg_time_optimal", arm.leg_time_optimal, limit},
+                {"off_axis_torque_limit", arm.off_axis_torque_limit, off_axis}};
   for (const auto& f : fields) {
-    if (f.value > limit + 1e-9) {
-      char v[32];
+    if (f.value > f.limit + 1e-9) {
+      char v[32], l[32];
       std::snprintf(v, sizeof(v), "%.4f", f.value);
-      return head + buf + ", task 385): " + f.field + " " + v + " is over it";
+      std::snprintf(l, sizeof(l), "%.2f", f.limit);
+      return head + buf + " holding one module off the flange's axis, else its model's, task " +
+             "385): " + f.field + " " + v + " is over " + l;
     }
   }
   return "";

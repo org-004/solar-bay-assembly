@@ -57,9 +57,10 @@ inline constexpr char kTorqueLimitBasis[] =
     "module_arm_a j4), KR 20 0.90 (+0.0912, pin_arm_b j2), KR 10 0.93 (+0.0655, bolt_arm j1)";
 // Added to the basis when a gated arm carries a two-module gripper (task 385).
 inline constexpr char kTorqueLimitPairBasis[] =
-    "a KR 210 with a two-module gripper 0.86 (task 385 from run 369: +0.1310, rover_cell_line_l "
-    "and _m8 bay 0, step 41, module_arm j3, frame 1's module held 0.572 m off the flange's axis), "
-    "its time-optimal legs too";
+    "a KR 210 with a two-module gripper holding one module off the flange's axis (held module or "
+    "module pair open) 0.86, its time-optimal legs too (task 385 from run 369: +0.1310, "
+    "rover_cell_line_l and _m8 bay 0, step 41, module_arm j3, frame 1's module held 0.572 m off "
+    "the axis; holding nothing at most +0.1052, the closed pair +0.0861: the model's 0.88)";
 
 inline constexpr char kLegToppLimitBasis[] =
     "time-optimal legs (task 268) against their own physics-safe limits, measured segment by "
@@ -73,7 +74,7 @@ struct ArmTorque {
   bool gated = false;
   std::string why;            // Not gated: why.
   double ratio = 0.0;         // Worst |force| / limit, rounded to 4 decimals.
-  double limit = 1.0;         // The gate's limit for this arm (TorqueLimitOf(ArmUse)).
+  double limit = 1.0;         // The gate's limit at the figure's segment (TorqueLimitOf).
   bool pair_limit = false;    // The limit is the pair gripper's (not in the file).
   std::string axis;           // "j1" to "j6" or "track"; "" when no segment.
   int step = -1, bay = -1;    // Where the worst is; -1 when no segment.

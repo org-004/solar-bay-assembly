@@ -448,7 +448,8 @@ ArmUse ReadArm(const Json& j, const std::string& path) {
           "first_tool", "stops", "wait_joints_deg", "wait_track",
           "stow_joints_deg", "stow_track", "stow_tool", "tool_change_s"},
          {"track", "rack", "one_posture_per_module", "wrist_turn_deg", "speed_scale",
-          "move_torque_limit", "move_time_optimal", "move_servo_inertia", "leg_time_optimal"});
+          "move_torque_limit", "move_time_optimal", "move_servo_inertia", "leg_time_optimal",
+          "off_axis_torque_limit"});
   ArmUse a;
   a.name = String(FIELD(j, path, "name"));
   a.model = String(FIELD(j, path, "model"));
@@ -546,6 +547,15 @@ ArmUse ReadArm(const Json& j, const std::string& path) {
     }
     if (!(a.move_torque_limit > 0.0)) {
       throw LayoutError(Sub(path, "leg_time_optimal"), "needs move_torque_limit");
+    }
+  }
+  if (j.contains("off_axis_torque_limit")) {  // layout/layout_parts.h, task 385.
+    a.off_axis_torque_limit = Number(FIELD(j, path, "off_axis_torque_limit"));
+    if (!(a.off_axis_torque_limit >= 0.5 && a.off_axis_torque_limit <= 1.0)) {
+      throw LayoutError(Sub(path, "off_axis_torque_limit"), "must be in [0.5, 1]");
+    }
+    if (!(a.move_torque_limit > 0.0)) {
+      throw LayoutError(Sub(path, "off_axis_torque_limit"), "needs move_torque_limit");
     }
   }
   return a;
