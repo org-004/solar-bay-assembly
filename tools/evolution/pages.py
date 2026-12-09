@@ -760,7 +760,7 @@ def crew_lines(r):
             t["trade"][0].upper() + t["trade"][1:], t["id"].replace("_", " "), t["people"],
             "a move" if t["scales_with"] == "move" else "a shift", t["scales_with"],
             "the system's work" if t["part"] == "system" else "the site's (others')"))
-    L += ["", "| Modules a person-hour | Low crew | Reference | High crew |", "|---|---|---|---|"]
+    L += ["", "| Modules a paid person-hour (the weather's stops paid, task 371) | Low crew | Reference | High crew |", "|---|---|---|---|"]
     for part, what in (("system", "The system's own work (rover-set modules over the system's crew), simulated"),
                        ("site", "Everything the site gets from the system (all its modules over everyone above), "
                                 "simulated")):

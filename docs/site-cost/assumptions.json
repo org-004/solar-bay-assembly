@@ -156,7 +156,7 @@
    20,
    24
   ],
-  "hours_basis": "ours: the shift trades are paid the two 10 h shifts of the 20 h window whether the weather stops the work or not (the model works 17.71 h of them), up to 24 with hand-overs; the move crew is paid its own hours (site_crew.py)",
+  "hours_basis": "ours: the shift trades are paid the two 10 h shifts of the 20 h window whether the weather stops the work or not (the model works 17.71 h of them; the award, MA000020 cl. 24.7, pays the weather's 2.29 h within its 32 h in 4 weeks: site/reference_site.json crew 'paid', task 371), up to 24 with hand-overs; the move crew is paid its own hours (site_crew.py)",
   "loaded_factor": [
    1.5,
    2.0
