@@ -269,8 +269,10 @@ struct RunSettings {
   // Task 306: ControlSettings::split_settle, and the settle windows (when
   // settle_window and settle_window_z < 0) settle_share of a period of the
   // slowest sensed mode that moves the end (ShaperModes::SlowestSettle: across,
-  // along, the overhangs, yaw), both windows (0.5 to task 305, of across for
-  // the lateral one and of along or the overhangs for the height).
+  // along, the overhangs, yaw), both windows (before: 0.5, of across for the
+  // lateral one and of along or the overhangs for the height). With the yaw's
+  // shaper (kAxisModes): P3 at 300 kN/m 0.927 / 0.850 -> 0.762 / 0.665 s at zero
+  // errors, --mix 12.370 -> 12.326 s (docs/p3-settle).
   bool split_settle = true;
   double settle_share = 0.35;
   // Task 306: P3's and P5's check also waits until the sensed along position's
