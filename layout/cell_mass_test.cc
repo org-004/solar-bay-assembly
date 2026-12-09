@@ -80,7 +80,8 @@ TEST(CellMass, CommittedCardsAreTheirRows) {
   for (const char* name : {"rover_cell_line_i", "rover_cell_line_j", "rover_cell_line_k", "rover_cell_line_l",
                            "rover_cell_line_m", "rover_cell_line_n", "rover_cell_line_i_m8",
                            "rover_cell_line_j_m8", "rover_cell_line_k_m8", "rover_cell_line_l_m8",
-                           "rover_cell_line_m_m8", "rover_cell_line_n_m8"}) {
+                           "rover_cell_line_m_m8", "rover_cell_line_n_m8", "rover_cell_line_o",
+                           "rover_cell_line_o_m8"}) {
     const Scorecard card = Card(name);
     const std::vector<CellMassRow> rows = CellMassOf(Rows(), name);
     ASSERT_FALSE(rows.empty()) << name;

@@ -1,0 +1,1874 @@
+{
+  "layout": "rover_cell_line_o",
+  "layout_sha256": "06fe22f200fce5996cbbb23bcb9658f883f1f88fb1889ba20c7e170fbe12a1d1",
+  "plan_sha256": "2bb11adfb19448c6ed46f2fd92f40301aa506191fbb020c4d3c1ec806c7b6c24",
+  "rates_sha256": "92ab60e5a186cfa526dc292ba67cf3583391499d692475f143aaa1287ab63614",
+  "physics_sha256": "7679b2eca12144913bee1a98b8b0e1a574fa8d6f7be0a6550b87b28d1e5823d7",
+  "measures": [
+    {
+      "name": "cycle_s",
+      "rank": "P0",
+      "value": 148.097073,
+      "unit": "s",
+      "better": "lower",
+      "known": "planned",
+      "basis": "the committed plan's 3 bays back to back: (end of bay 2's bay_out - start of bay 0's tube_in) / 3; kinematic, on assumed speeds and process times"
+    },
+    {
+      "name": "failures_per_bay",
+      "rank": "P0",
+      "value": 0.1657,
+      "unit": "1",
+      "better": "lower",
+      "known": "modelled",
+      "basis": "count of operations by kind x rates of scores/rates.json; 100% of it on rates of basis ours"
+    },
+    {
+      "name": "physics_share",
+      "rank": "P0",
+      "value": 0.912378,
+      "unit": "1",
+      "better": "higher",
+      "known": "measured",
+      "basis": "physics/rover_cell_line_o.json: steps 127 (module_arm 23 of 23, nut_arm_0 10 of 10, nut_arm_1 10 of 10, rail_arm_0 15 of 15, rail_arm_1 15 of 15, rivet_arm_0a 15 of 15, rivet_arm_0b 15 of 15, rivet_arm_1a 12 of 12, rivet_arm_1b 12 of 12) of modules 0, 2, 1, 4, 3, 6, 5, 8, 7 (9 of the record's 9 takes of one bay) and rails 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 (10 of the record's 10 rail sets) carried out in physics, 146.885639 s of one bay's 160.992043 s counted"
+    },
+    {
+      "name": "part_count",
+      "rank": "P1",
+      "value": 37.0,
+      "unit": "1",
+      "better": "lower",
+      "known": "counted",
+      "basis": "pieces of equipment by the rule of layout/scorecard.md"
+    },
+    {
+      "name": "arms",
+      "rank": "P1",
+      "value": 9.0,
+      "unit": "1",
+      "better": "lower",
+      "known": "counted",
+      "basis": "arms of the layout"
+    },
+    {
+      "name": "driven_axes",
+      "rank": "P1",
+      "value": 66.0,
+      "unit": "1",
+      "better": "lower",
+      "known": "counted",
+      "basis": "arm joints, tracks, driven tools and grips by the rule of layout/scorecard.md"
+    },
+    {
+      "name": "placement_mm",
+      "rank": "P1",
+      "value": null,
+      "unit": "mm",
+      "better": "lower",
+      "known": "none",
+      "basis": "nothing is held or sensed in this cell; the stand-in cell's figure is another cell's"
+    },
+    {
+      "name": "mass_in_transit_kg",
+      "rank": "P0",
+      "value": 7655.2,
+      "unit": "kg",
+      "better": "lower",
+      "known": "counted",
+      "basis": "the whole cell in transit, everything counted (owner, 2026-12-08): the sum of its 108 rows of rover_cell/mass/rows.csv; published 2238.3, derived 4190.7, ours 1226.2 kg; no generator (the cell runs on site power)"
+    },
+    {
+      "name": "transit_load_a_kg",
+      "rank": "beside",
+      "value": 5247.3,
+      "unit": "kg",
+      "better": "lower",
+      "known": "counted",
+      "basis": "platform a's rows (its skid and all it carries)"
+    },
+    {
+      "name": "transit_load_b_kg",
+      "rank": "beside",
+      "value": 2407.9,
+      "unit": "kg",
+      "better": "lower",
+      "known": "counted",
+      "basis": "platform b's rows (its skid and all it carries)"
+    },
+    {
+      "name": "assumed_kg",
+      "rank": "P1",
+      "value": 5416.9,
+      "unit": "kg",
+      "better": "lower",
+      "known": "counted",
+      "basis": "kilograms whose basis is not published: derived 4190.7 + ours 1226.2"
+    },
+    {
+      "name": "assumed_kg_derived",
+      "rank": "beside",
+      "value": 4190.7,
+      "unit": "kg",
+      "better": "lower",
+      "known": "counted",
+      "basis": "basis derived: computed from published inputs by our rule (pedestals, skid members)"
+    },
+    {
+      "name": "assumed_kg_ours",
+      "rank": "beside",
+      "value": 1226.2,
+      "unit": "kg",
+      "better": "lower",
+      "known": "counted",
+      "basis": "basis ours: an estimate with its reasoning"
+    },
+    {
+      "name": "robotics_in_transit_kg",
+      "rank": "beside",
+      "value": 3748.6,
+      "unit": "kg",
+      "better": "lower",
+      "known": "counted",
+      "basis": "the figure counted before task 329: the checker's transport row less infed parts (arms, tools, items), no skid, controller, cabling or power"
+    },
+    {
+      "name": "input_tolerance",
+      "rank": "P2",
+      "value": null,
+      "unit": "mm",
+      "better": "higher",
+      "known": "none",
+      "basis": "nothing is sensed in this cell, so no error of the infed parts is measured or corrected"
+    },
+    {
+      "name": "plan_s",
+      "rank": "P2",
+      "value": null,
+      "unit": "s",
+      "better": "lower",
+      "known": "none",
+      "basis": "the committed plan does not hold the time plan_layout took"
+    }
+  ],
+  "figures": [
+    {
+      "name": "one_bay_s",
+      "value": 160.992043,
+      "unit": "s",
+      "known": "planned",
+      "basis": "bay 0 of the committed plan alone, from the start of its tube_in to the end of its bay_out"
+    },
+    {
+      "name": "interval_s",
+      "value": 140.898267,
+      "unit": "s",
+      "known": "planned",
+      "basis": "from the end of bay 1's bay_out to the end of bay 2's"
+    }
+  ],
+  "mix": {
+    "layout_m8": "rover_cell_line_o_m8",
+    "layout_m8_sha256": "82dbf7c5ea4bcfc921ab5d3720ebe943e96a2faa6a3765c4cf4804530f6aa817",
+    "plan_m8_sha256": "537b949d404dbe0abc3be81c44ccf2eee43605328f182d9579e8ada27d4d9362",
+    "bound_sha256": "d1b767a5888c92f7267790cf40d9307025fde6299166ad9727c97005ec04af5d",
+    "bound_m8_sha256": "ff42e8cd1bb04192c450092c1a954bcb7eaa0e8f986734fcb6760147902c5025",
+    "cycle_s_m9": 148.097073,
+    "cycle_s_m8": 141.826966,
+    "bound_s_m9": 87.034621,
+    "bound_s_m8": 84.469038,
+    "measures": [
+      {
+        "name": "s_per_module",
+        "rank": "P0",
+        "value": 17.054355,
+        "unit": "s",
+        "better": "lower",
+        "known": "planned",
+        "basis": "three bays of 8 modules and three of 9 back to back, all the seconds over all 51 modules: (cycle_s at 8 + cycle_s at 9) / 17; cycle_s at 9 (rover_cell_line_o) 148.10 s, at 8 (rover_cell_line_o_m8) 141.83 s"
+      },
+      {
+        "name": "s_per_module_m9",
+        "rank": "beside",
+        "value": 16.45523,
+        "unit": "s",
+        "better": "lower",
+        "known": "planned",
+        "basis": "cycle_s at 9 / 9, rover_cell_line_o"
+      },
+      {
+        "name": "s_per_module_m8",
+        "rank": "beside",
+        "value": 17.728371,
+        "unit": "s",
+        "better": "lower",
+        "known": "planned",
+        "basis": "cycle_s at 8 / 8, rover_cell_line_o_m8's committed plan"
+      },
+      {
+        "name": "s_per_module_worse",
+        "rank": "beside",
+        "value": 17.728371,
+        "unit": "s",
+        "better": "lower",
+        "known": "planned",
+        "basis": "the larger of the two types' seconds a module: 8 modules"
+      },
+      {
+        "name": "s_per_module_bound",
+        "rank": "beside",
+        "value": 10.088451,
+        "unit": "s",
+        "better": "lower",
+        "known": "counted",
+        "basis": "(bound at 8 + bound at 9) / 17, each cycle_bound's bound_s of rover_cell/bound/<layout>.json: 84.47 and 87.03 s"
+      }
+    ],
+    "process_m8": {
+      "bay": 0,
+      "span_s": 133.202133,
+      "pass_links": 0,
+      "all_s": 231.0,
+      "all_assumed_s": 231.0,
+      "all_backed_s": 0.0,
+      "critical_s": 53.0,
+      "critical_assumed_s": 53.0,
+      "critical_backed_s": 0.0,
+      "kinds": [
+        {
+          "kind": "rail_take",
+          "basis": "ours",
+          "class": "assumed",
+          "all_s": 18.0,
+          "critical_s": 0.0
+        },
+        {
+          "kind": "rail_set",
+          "basis": "ours",
+          "class": "assumed",
+          "all_s": 27.0,
+          "critical_s": 3.0
+        },
+        {
+          "kind": "strap_bolt",
+          "basis": "ours",
+          "class": "assumed",
+          "all_s": 54.0,
+          "critical_s": 6.0
+        },
+        {
+          "kind": "module_take",
+          "basis": "ours",
+          "class": "assumed",
+          "all_s": 16.0,
+          "critical_s": 12.0
+        },
+        {
+          "kind": "module_set",
+          "basis": "ours",
+          "class": "assumed",
+          "all_s": 15.0,
+          "critical_s": 12.0
+        },
+        {
+          "kind": "rivet",
+          "basis": "ours",
+          "class": "assumed",
+          "all_s": 96.0,
+          "critical_s": 15.0
+        },
+        {
+          "kind": "clamp",
+          "basis": "ours",
+          "class": "assumed",
+          "all_s": 5.0,
+          "critical_s": 5.0
+        }
+      ]
+    },
+    "torque_m8": {
+      "name": "motor_torque_ratio",
+      "figure": 0.8596,
+      "limit": 0.86,
+      "unit": "1",
+      "holds": "<=",
+      "pass": true,
+      "basis": "worst |torque| over the motor's limit against the arm's limit, inverse dynamics along every segment of the plan's bays: module_arm j2, step 41 (bay 0, retreat), 0.8596 against its limit 0.86; every arm gated; limits physics-safe (task 220, measured again by tasks 228 and 227): 1.0 less physics' largest excess over inverse dynamics, servos unclipped, legs on a smooth reference, motors from KUKA's data (task 227), rover_cell_v12 and _m8 bay 0: KR 210 0.88 (+0.1184, module_arm_a j4), KR 20 0.90 (+0.0912, pin_arm_b j2), KR 10 0.93 (+0.0655, bolt_arm j1); a KR 210 with a two-module gripper holding one module off the flange's axis (held module or module pair open) 0.86, its time-optimal legs too (task 385 from run 369: +0.1310, rover_cell_line_l and _m8 bay 0, step 41, module_arm j3, frame 1's module held 0.572 m off the axis; holding nothing at most +0.1052, the closed pair +0.0861: the model's 0.88); time-optimal legs (task 268) against their own physics-safe limits, measured segment by segment on rover_cell_v15_legs_m8 bay 0, servos unclipped, each at most its model's: KR 210 0.88 (+0.0549, module_arm_a j4), KR 20 0.87 (+0.1257, pin_arm_c j2), KR 10 0.93 (none); time-optimal legs: rail_arm_0 j3 0.8535 <= 0.87 (step 4, bay 0, 60 legs), rail_arm_1 j3 0.8535 <= 0.87 (step 7, bay 0, 36 legs), rivet_arm_0a j2 0.8864 <= 0.93 (step 96, bay 0, 48 legs), rivet_arm_0b j2 0.8864 <= 0.93 (step 44, bay 0, 48 legs), rivet_arm_1a j2 0.8864 <= 0.93 (step 50, bay 0, 48 legs), rivet_arm_1b j2 0.8864 <= 0.93 (step 116, bay 0, 48 legs), module_arm j2 0.8567 <= 0.86 (step 41, bay 0, 73 legs)"
+    }
+  },
+  "process": {
+    "bay": 0,
+    "span_s": 133.098757,
+    "pass_links": 0,
+    "all_s": 256.0,
+    "all_assumed_s": 256.0,
+    "all_backed_s": 0.0,
+    "critical_s": 53.0,
+    "critical_assumed_s": 53.0,
+    "critical_backed_s": 0.0,
+    "kinds": [
+      {
+        "kind": "rail_take",
+        "basis": "ours",
+        "class": "assumed",
+        "all_s": 20.0,
+        "critical_s": 0.0
+      },
+      {
+        "kind": "rail_set",
+        "basis": "ours",
+        "class": "assumed",
+        "all_s": 30.0,
+        "critical_s": 3.0
+      },
+      {
+        "kind": "strap_bolt",
+        "basis": "ours",
+        "class": "assumed",
+        "all_s": 60.0,
+        "critical_s": 6.0
+      },
+      {
+        "kind": "module_take",
+        "basis": "ours",
+        "class": "assumed",
+        "all_s": 18.0,
+        "critical_s": 12.0
+      },
+      {
+        "kind": "module_set",
+        "basis": "ours",
+        "class": "assumed",
+        "all_s": 15.0,
+        "critical_s": 12.0
+      },
+      {
+        "kind": "rivet",
+        "basis": "ours",
+        "class": "assumed",
+        "all_s": 108.0,
+        "critical_s": 15.0
+      },
+      {
+        "kind": "clamp",
+        "basis": "ours",
+        "class": "assumed",
+        "all_s": 5.0,
+        "critical_s": 5.0
+      }
+    ]
+  },
+  "gates": [
+    {
+      "name": "check_rows_failed",
+      "figure": 0.0,
+      "limit": 0.0,
+      "unit": "rows",
+      "holds": "<=",
+      "pass": true,
+      "basis": "rows of check_layout that do not pass, of 933"
+    },
+    {
+      "name": "least_clearance_m",
+      "figure": 0.053,
+      "limit": 0.05,
+      "unit": "m",
+      "holds": ">=",
+      "pass": true,
+      "basis": "least distance outside working zones over the plan's schedule, from VerifyPlan; rivet_arm_0a_tool_rivet_tool_tools to holder_rover_saddle_7 (arm rivet_arm_0a), step 237 at 268.65 s"
+    },
+    {
+      "name": "least_work_clearance_m",
+      "figure": 0.0187,
+      "limit": 0.015,
+      "unit": "m",
+      "holds": ">=",
+      "pass": true,
+      "basis": "least distance inside working zones (a tool and its part at a still workpiece) over the plan's schedule, from VerifyPlan; rivet_arm_1a_tool_rivet_tool_nose to bay_module_4_frame_long_a (arm rivet_arm_1a), step 76 at 91.74 s"
+    },
+    {
+      "name": "transit_load_a_kg",
+      "figure": 5247.3,
+      "limit": 13608.0,
+      "unit": "kg",
+      "holds": "<=",
+      "pass": true,
+      "basis": "platform a's rows of rover_cell/mass/rows.csv against the owner's limit for one platform, 30,000 lb"
+    },
+    {
+      "name": "transit_load_b_kg",
+      "figure": 2407.9,
+      "limit": 13608.0,
+      "unit": "kg",
+      "holds": "<=",
+      "pass": true,
+      "basis": "platform b's rows of rover_cell/mass/rows.csv against the owner's limit for one platform, 30,000 lb"
+    },
+    {
+      "name": "motor_torque_ratio",
+      "figure": 0.8596,
+      "limit": 0.86,
+      "unit": "1",
+      "holds": "<=",
+      "pass": true,
+      "basis": "worst |torque| over the motor's limit against the arm's limit, inverse dynamics along every segment of the plan's bays: module_arm j2, step 41 (bay 0, retreat), 0.8596 against its limit 0.86; every arm gated; limits physics-safe (task 220, measured again by tasks 228 and 227): 1.0 less physics' largest excess over inverse dynamics, servos unclipped, legs on a smooth reference, motors from KUKA's data (task 227), rover_cell_v12 and _m8 bay 0: KR 210 0.88 (+0.1184, module_arm_a j4), KR 20 0.90 (+0.0912, pin_arm_b j2), KR 10 0.93 (+0.0655, bolt_arm j1); a KR 210 with a two-module gripper holding one module off the flange's axis (held module or module pair open) 0.86, its time-optimal legs too (task 385 from run 369: +0.1310, rover_cell_line_l and _m8 bay 0, step 41, module_arm j3, frame 1's module held 0.572 m off the axis; holding nothing at most +0.1052, the closed pair +0.0861: the model's 0.88); time-optimal legs (task 268) against their own physics-safe limits, measured segment by segment on rover_cell_v15_legs_m8 bay 0, servos unclipped, each at most its model's: KR 210 0.88 (+0.0549, module_arm_a j4), KR 20 0.87 (+0.1257, pin_arm_c j2), KR 10 0.93 (none); time-optimal legs: rail_arm_0 j3 0.8535 <= 0.87 (step 4, bay 0, 60 legs), rail_arm_1 j3 0.8535 <= 0.87 (step 7, bay 0, 45 legs), rivet_arm_0a j2 0.8864 <= 0.93 (step 99, bay 0, 60 legs), rivet_arm_0b j2 0.8864 <= 0.93 (step 44, bay 0, 60 legs), rivet_arm_1a j2 0.8864 <= 0.93 (step 50, bay 0, 48 legs), rivet_arm_1b j2 0.8864 <= 0.93 (step 127, bay 0, 48 legs), module_arm j2 0.8567 <= 0.86 (step 41, bay 0, 79 legs)"
+    },
+    {
+      "name": "s_per_module",
+      "figure": 17.054355,
+      "limit": 18.0,
+      "unit": "s",
+      "holds": "<",
+      "pass": true,
+      "basis": "seconds a module over the mix (three bays of 8 and three of 9), the owner's gate (2026-12-08); over it a layout has no mass figure"
+    }
+  ],
+  "torque": [
+    {
+      "arm": "rail_arm_0",
+      "model": "kr20_r1810_2",
+      "gated": true,
+      "ratio": 0.8597,
+      "limit": 0.9,
+      "axis": "j1",
+      "step": 108,
+      "bay": 0,
+      "segment": "move rail_set 8 retreat -> wait",
+      "segments": 75,
+      "leg_ratio": 0.8535,
+      "leg_limit": 0.87,
+      "leg_axis": "j3",
+      "leg_step": 4,
+      "leg_bay": 0,
+      "leg_segments": 60
+    },
+    {
+      "arm": "rail_arm_1",
+      "model": "kr20_r1810_2",
+      "gated": true,
+      "ratio": 0.8851,
+      "limit": 0.9,
+      "axis": "j2",
+      "step": 365,
+      "bay": 2,
+      "segment": "retreat",
+      "segments": 90,
+      "leg_ratio": 0.8535,
+      "leg_limit": 0.87,
+      "leg_axis": "j3",
+      "leg_step": 7,
+      "leg_bay": 0,
+      "leg_segments": 45
+    },
+    {
+      "arm": "nut_arm_0",
+      "model": "kr10_r1100_2",
+      "gated": true,
+      "ratio": 0.9112,
+      "limit": 0.93,
+      "axis": "j2",
+      "step": 64,
+      "bay": 0,
+      "segment": "retreat",
+      "segments": 75
+    },
+    {
+      "arm": "nut_arm_1",
+      "model": "kr10_r1100_2",
+      "gated": true,
+      "ratio": 0.9112,
+      "limit": 0.93,
+      "axis": "j2",
+      "step": 144,
+      "bay": 1,
+      "segment": "retreat",
+      "segments": 75
+    },
+    {
+      "arm": "rivet_arm_0a",
+      "model": "kr10_r1100_2",
+      "gated": true,
+      "ratio": 0.8891,
+      "limit": 0.93,
+      "axis": "j1",
+      "step": 112,
+      "bay": 0,
+      "segment": "move rivet 6/0 retreat -> wait",
+      "segments": 75,
+      "leg_ratio": 0.8864,
+      "leg_limit": 0.93,
+      "leg_axis": "j2",
+      "leg_step": 99,
+      "leg_bay": 0,
+      "leg_segments": 60
+    },
+    {
+      "arm": "rivet_arm_0b",
+      "model": "kr10_r1100_2",
+      "gated": true,
+      "ratio": 0.89,
+      "limit": 0.93,
+      "axis": "j3",
+      "step": 124,
+      "bay": 0,
+      "segment": "move rivet 8/3 retreat -> rivet 8/1 approach",
+      "segments": 75,
+      "leg_ratio": 0.8864,
+      "leg_limit": 0.93,
+      "leg_axis": "j2",
+      "leg_step": 44,
+      "leg_bay": 0,
+      "leg_segments": 60
+    },
+    {
+      "arm": "rivet_arm_1a",
+      "model": "kr10_r1100_2",
+      "gated": true,
+      "ratio": 0.89,
+      "limit": 0.93,
+      "axis": "j3",
+      "step": 50,
+      "bay": 0,
+      "segment": "move rivet 1/2 retreat -> rivet 1/0 approach",
+      "segments": 60,
+      "leg_ratio": 0.8864,
+      "leg_limit": 0.93,
+      "leg_axis": "j2",
+      "leg_step": 50,
+      "leg_bay": 0,
+      "leg_segments": 48
+    },
+    {
+      "arm": "rivet_arm_1b",
+      "model": "kr10_r1100_2",
+      "gated": true,
+      "ratio": 0.89,
+      "limit": 0.93,
+      "axis": "j3",
+      "step": 51,
+      "bay": 0,
+      "segment": "move rivet 1/3 retreat -> rivet 1/1 approach",
+      "segments": 60,
+      "leg_ratio": 0.8864,
+      "leg_limit": 0.93,
+      "leg_axis": "j2",
+      "leg_step": 127,
+      "leg_bay": 0,
+      "leg_segments": 48
+    },
+    {
+      "arm": "module_arm",
+      "model": "kr210_r2700_2",
+      "gated": true,
+      "ratio": 0.8596,
+      "limit": 0.86,
+      "axis": "j2",
+      "step": 41,
+      "bay": 0,
+      "segment": "retreat",
+      "segments": 116,
+      "leg_ratio": 0.8567,
+      "leg_limit": 0.86,
+      "leg_axis": "j2",
+      "leg_step": 41,
+      "leg_bay": 0,
+      "leg_segments": 79
+    }
+  ],
+  "part_count": [
+    {
+      "kind": "arm",
+      "count": 9
+    },
+    {
+      "kind": "track",
+      "count": 0
+    },
+    {
+      "kind": "tool",
+      "count": 9
+    },
+    {
+      "kind": "tool_stand",
+      "count": 0
+    },
+    {
+      "kind": "holder_stand",
+      "count": 2
+    },
+    {
+      "kind": "holder_grip",
+      "count": 2
+    },
+    {
+      "kind": "holder_end_unit",
+      "count": 1
+    },
+    {
+      "kind": "item",
+      "count": 14
+    },
+    {
+      "kind": "pin_magazine",
+      "count": 0
+    }
+  ],
+  "driven_axes": [
+    {
+      "kind": "arm_joint",
+      "count": 54
+    },
+    {
+      "kind": "track",
+      "count": 0
+    },
+    {
+      "kind": "tool",
+      "count": 9
+    },
+    {
+      "kind": "holder_grip",
+      "count": 2
+    },
+    {
+      "kind": "holder_angle_pin",
+      "count": 1
+    }
+  ],
+  "mass_in_transit": [
+    {
+      "component": "arms",
+      "name": "rail_arm_0",
+      "mass_kg": 255.0
+    },
+    {
+      "component": "tools",
+      "name": "rail_arm_0 rail_gripper",
+      "mass_kg": 10.0
+    },
+    {
+      "component": "arms",
+      "name": "rail_arm_1",
+      "mass_kg": 255.0
+    },
+    {
+      "component": "tools",
+      "name": "rail_arm_1 rail_gripper",
+      "mass_kg": 10.0
+    },
+    {
+      "component": "arms",
+      "name": "nut_arm_0",
+      "mass_kg": 55.0
+    },
+    {
+      "component": "tools",
+      "name": "nut_arm_0 nutrunner",
+      "mass_kg": 3.0
+    },
+    {
+      "component": "arms",
+      "name": "nut_arm_1",
+      "mass_kg": 55.0
+    },
+    {
+      "component": "tools",
+      "name": "nut_arm_1 nutrunner",
+      "mass_kg": 3.0
+    },
+    {
+      "component": "arms",
+      "name": "rivet_arm_0a",
+      "mass_kg": 55.0
+    },
+    {
+      "component": "tools",
+      "name": "rivet_arm_0a rivet_tool",
+      "mass_kg": 8.3
+    },
+    {
+      "component": "arms",
+      "name": "rivet_arm_0b",
+      "mass_kg": 55.0
+    },
+    {
+      "component": "tools",
+      "name": "rivet_arm_0b rivet_tool",
+      "mass_kg": 8.3
+    },
+    {
+      "component": "arms",
+      "name": "rivet_arm_1a",
+      "mass_kg": 55.0
+    },
+    {
+      "component": "tools",
+      "name": "rivet_arm_1a rivet_tool",
+      "mass_kg": 8.3
+    },
+    {
+      "component": "arms",
+      "name": "rivet_arm_1b",
+      "mass_kg": 55.0
+    },
+    {
+      "component": "tools",
+      "name": "rivet_arm_1b rivet_tool",
+      "mass_kg": 8.3
+    },
+    {
+      "component": "arms",
+      "name": "module_arm",
+      "mass_kg": 1077.0
+    },
+    {
+      "component": "tools",
+      "name": "module_arm pair_gripper",
+      "mass_kg": 90.0
+    },
+    {
+      "component": "items inside",
+      "name": "pedestal_rail_0",
+      "mass_kg": 150.0
+    },
+    {
+      "component": "items inside",
+      "name": "pedestal_rail_1",
+      "mass_kg": 150.0
+    },
+    {
+      "component": "items inside",
+      "name": "pedestal_nut_0",
+      "mass_kg": 60.0
+    },
+    {
+      "component": "items inside",
+      "name": "pedestal_nut_1",
+      "mass_kg": 60.0
+    },
+    {
+      "component": "items inside",
+      "name": "pedestal_rivet_arm_0a",
+      "mass_kg": 60.0
+    },
+    {
+      "component": "items inside",
+      "name": "pedestal_rivet_arm_0b",
+      "mass_kg": 60.0
+    },
+    {
+      "component": "items inside",
+      "name": "pedestal_rivet_arm_1a",
+      "mass_kg": 60.0
+    },
+    {
+      "component": "items inside",
+      "name": "pedestal_rivet_arm_1b",
+      "mass_kg": 60.0
+    },
+    {
+      "component": "items inside",
+      "name": "pedestal_module_arm",
+      "mass_kg": 900.0
+    },
+    {
+      "component": "items inside",
+      "name": "pair_gripper_stowed",
+      "mass_kg": 0.0
+    },
+    {
+      "component": "items inside",
+      "name": "rivet_presenter_0a",
+      "mass_kg": 30.6
+    },
+    {
+      "component": "items inside",
+      "name": "rivet_presenter_0b",
+      "mass_kg": 30.6
+    },
+    {
+      "component": "items inside",
+      "name": "rivet_presenter_1a",
+      "mass_kg": 30.6
+    },
+    {
+      "component": "items inside",
+      "name": "rivet_presenter_1b",
+      "mass_kg": 30.6
+    }
+  ],
+  "mass_left_out": [
+    {
+      "component": "stocks inside",
+      "name": "rails",
+      "mass_kg": 300.0,
+      "why": "infed parts: pin magazines with their pins, which the owner's definition leaves out"
+    }
+  ],
+  "cell_mass": [
+    {
+      "platform": "a",
+      "category": "arms",
+      "item": "KUKA KR 20 R1810-2: rail arms (rail_arm_0/1)",
+      "qty": 2,
+      "unit_kg": 255.0,
+      "kg": 510.0,
+      "basis": "published"
+    },
+    {
+      "platform": "a",
+      "category": "controllers",
+      "item": "KR C5 controller, rail arms (rail_arm_0/1)",
+      "qty": 2,
+      "unit_kg": 22.0,
+      "kg": 44.0,
+      "basis": "published"
+    },
+    {
+      "platform": "a",
+      "category": "controllers",
+      "item": "smartPAD teach pendant, rail arms (rail_arm_0/1)",
+      "qty": 2,
+      "unit_kg": 1.1,
+      "kg": 2.2,
+      "basis": "published"
+    },
+    {
+      "platform": "a",
+      "category": "cabling",
+      "item": "arm-to-cabinet cables (motor, data), rail arms (rail_arm_0/1)",
+      "qty": 2,
+      "unit_kg": 15.0,
+      "kg": 30.0,
+      "basis": "ours"
+    },
+    {
+      "platform": "a",
+      "category": "sensors",
+      "item": "3D camera (Zivid 2+ M60 class), rail arms (rail_arm_0/1)",
+      "qty": 2,
+      "unit_kg": 1.0,
+      "kg": 2.0,
+      "basis": "published"
+    },
+    {
+      "platform": "a",
+      "category": "sensors",
+      "item": "camera mount and cable, rail arms (rail_arm_0/1)",
+      "qty": 2,
+      "unit_kg": 2.0,
+      "kg": 4.0,
+      "basis": "ours"
+    },
+    {
+      "platform": "a",
+      "category": "arms",
+      "item": "KUKA KR 210 R2700-2: module arm (module_arm_a)",
+      "qty": 1,
+      "unit_kg": 1077.0,
+      "kg": 1077.0,
+      "basis": "published"
+    },
+    {
+      "platform": "a",
+      "category": "controllers",
+      "item": "KR C5 in a dualcab, module arm (module_arm_a)",
+      "qty": 1,
+      "unit_kg": 92.0,
+      "kg": 92.0,
+      "basis": "derived"
+    },
+    {
+      "platform": "a",
+      "category": "controllers",
+      "item": "smartPAD teach pendant, module arm (module_arm_a)",
+      "qty": 1,
+      "unit_kg": 1.1,
+      "kg": 1.1,
+      "basis": "published"
+    },
+    {
+      "platform": "a",
+      "category": "cabling",
+      "item": "arm-to-cabinet cables (motor, data), module arm (module_arm_a)",
+      "qty": 1,
+      "unit_kg": 40.0,
+      "kg": 40.0,
+      "basis": "ours"
+    },
+    {
+      "platform": "a",
+      "category": "sensors",
+      "item": "3D camera (Zivid 2+ M60 class), module arm (module_arm_a)",
+      "qty": 1,
+      "unit_kg": 1.0,
+      "kg": 1.0,
+      "basis": "published"
+    },
+    {
+      "platform": "a",
+      "category": "sensors",
+      "item": "camera mount and cable, module arm (module_arm_a)",
+      "qty": 1,
+      "unit_kg": 2.0,
+      "kg": 2.0,
+      "basis": "ours"
+    },
+    {
+      "platform": "b",
+      "category": "arms",
+      "item": "KUKA KR 10 R1100-2: nut arms (nut_arm_0/1)",
+      "qty": 2,
+      "unit_kg": 55.0,
+      "kg": 110.0,
+      "basis": "published"
+    },
+    {
+      "platform": "b",
+      "category": "controllers",
+      "item": "KR C5 micro, nut arms (nut_arm_0/1)",
+      "qty": 2,
+      "unit_kg": 9.8,
+      "kg": 19.6,
+      "basis": "published"
+    },
+    {
+      "platform": "b",
+      "category": "controllers",
+      "item": "smartPAD teach pendant, nut arms (nut_arm_0/1)",
+      "qty": 2,
+      "unit_kg": 1.1,
+      "kg": 2.2,
+      "basis": "published"
+    },
+    {
+      "platform": "b",
+      "category": "cabling",
+      "item": "arm-to-cabinet cables (motor, data), nut arms (nut_arm_0/1)",
+      "qty": 2,
+      "unit_kg": 8.0,
+      "kg": 16.0,
+      "basis": "ours"
+    },
+    {
+      "platform": "b",
+      "category": "sensors",
+      "item": "3D camera (Zivid 2+ M60 class), nut arms (nut_arm_0/1)",
+      "qty": 2,
+      "unit_kg": 1.0,
+      "kg": 2.0,
+      "basis": "published"
+    },
+    {
+      "platform": "b",
+      "category": "sensors",
+      "item": "camera mount and cable, nut arms (nut_arm_0/1)",
+      "qty": 2,
+      "unit_kg": 2.0,
+      "kg": 4.0,
+      "basis": "ours"
+    },
+    {
+      "platform": "a",
+      "category": "tools",
+      "item": "rail gripper (rail_arm_0/1)",
+      "qty": 2,
+      "unit_kg": 10.0,
+      "kg": 20.0,
+      "basis": "ours"
+    },
+    {
+      "platform": "a",
+      "category": "power",
+      "item": "electric vacuum pump Schmalz ECBPi 12 24V-DC (10.03.01.00364), module gripper a",
+      "qty": 2,
+      "unit_kg": 0.775,
+      "kg": 1.55,
+      "basis": "published"
+    },
+    {
+      "platform": "b",
+      "category": "power",
+      "item": "electric vacuum pump Schmalz ECBPi 12 24V-DC (10.03.01.00364), module gripper b",
+      "qty": 2,
+      "unit_kg": 0.775,
+      "kg": 1.55,
+      "basis": "published"
+    },
+    {
+      "platform": "b",
+      "category": "tools",
+      "item": "nutrunner Atlas Copco QST42-20CT (nut_arm_0/1)",
+      "qty": 2,
+      "unit_kg": 3.4,
+      "kg": 6.8,
+      "basis": "published"
+    },
+    {
+      "platform": "b",
+      "category": "controllers",
+      "item": "nutrunner controller Atlas Copco Power Focus 6000",
+      "qty": 2,
+      "unit_kg": 11.9,
+      "kg": 23.8,
+      "basis": "published"
+    },
+    {
+      "platform": "a",
+      "category": "stands and magazines",
+      "item": "rail magazine frame, two lanes 0.95 x 0.30 x 0.96 m, 80/20 1530 aluminium",
+      "qty": 1,
+      "unit_kg": 63.7,
+      "kg": 63.7,
+      "basis": "derived"
+    },
+    {
+      "platform": "a",
+      "category": "stands and magazines",
+      "item": "rail magazine guides, stops, brackets and fasteners",
+      "qty": 1,
+      "unit_kg": 10.0,
+      "kg": 10.0,
+      "basis": "ours"
+    },
+    {
+      "platform": "a",
+      "category": "stands and magazines",
+      "item": "tube feed stand (+Y end): Sumner Hi Pro-Jack ST-871 vee head stands",
+      "qty": 2,
+      "unit_kg": 10.4,
+      "kg": 20.8,
+      "basis": "published"
+    },
+    {
+      "platform": "a",
+      "category": "cabling",
+      "item": "cable tray a metre (Legrand Cablofil CF54/100 wire mesh)",
+      "qty": 12,
+      "unit_kg": 0.81,
+      "kg": 9.72,
+      "basis": "derived"
+    },
+    {
+      "platform": "a",
+      "category": "cabling",
+      "item": "platform power, data and safety cabling (feeders to each cabinet and unit)",
+      "qty": 1,
+      "unit_kg": 60.0,
+      "kg": 60.0,
+      "basis": "ours"
+    },
+    {
+      "platform": "a",
+      "category": "sensors",
+      "item": "lidar (Ouster OS1 class) for calibration",
+      "qty": 2,
+      "unit_kg": 0.4,
+      "kg": 0.8,
+      "basis": "published"
+    },
+    {
+      "platform": "a",
+      "category": "sensors",
+      "item": "vision and cell computer, network switch",
+      "qty": 1,
+      "unit_kg": 15.0,
+      "kg": 15.0,
+      "basis": "ours"
+    },
+    {
+      "platform": "a",
+      "category": "sensors",
+      "item": "safety laser scanners, e-stops, light curtains",
+      "qty": 1,
+      "unit_kg": 20.0,
+      "kg": 20.0,
+      "basis": "ours"
+    },
+    {
+      "platform": "b",
+      "category": "cabling",
+      "item": "cable tray a metre (Legrand Cablofil CF54/100 wire mesh)",
+      "qty": 12,
+      "unit_kg": 0.81,
+      "kg": 9.72,
+      "basis": "derived"
+    },
+    {
+      "platform": "b",
+      "category": "cabling",
+      "item": "platform power, data and safety cabling (feeders to each cabinet and unit)",
+      "qty": 1,
+      "unit_kg": 60.0,
+      "kg": 60.0,
+      "basis": "ours"
+    },
+    {
+      "platform": "b",
+      "category": "sensors",
+      "item": "lidar (Ouster OS1 class) for calibration",
+      "qty": 2,
+      "unit_kg": 0.4,
+      "kg": 0.8,
+      "basis": "published"
+    },
+    {
+      "platform": "b",
+      "category": "sensors",
+      "item": "vision and cell computer, network switch",
+      "qty": 1,
+      "unit_kg": 15.0,
+      "kg": 15.0,
+      "basis": "ours"
+    },
+    {
+      "platform": "b",
+      "category": "sensors",
+      "item": "safety laser scanners, e-stops, light curtains",
+      "qty": 1,
+      "unit_kg": 20.0,
+      "kg": 20.0,
+      "basis": "ours"
+    },
+    {
+      "platform": "a",
+      "category": "controllers",
+      "item": "cell PLC and safety enclosure, Rittal AX 1060.000 600 x 600 x 210 mm",
+      "qty": 1,
+      "unit_kg": 22.0,
+      "kg": 22.0,
+      "basis": "published"
+    },
+    {
+      "platform": "a",
+      "category": "controllers",
+      "item": "cell PLC, safety controller, I/O, 24 V supply (contents)",
+      "qty": 1,
+      "unit_kg": 8.0,
+      "kg": 8.0,
+      "basis": "ours"
+    },
+    {
+      "platform": "a",
+      "category": "controllers",
+      "item": "smartPAD teach pendant, rivet arms (rivet_arm_0a/1a)",
+      "qty": 2,
+      "unit_kg": 1.1,
+      "kg": 2.2,
+      "basis": "published"
+    },
+    {
+      "platform": "a",
+      "category": "sensors",
+      "item": "3D camera (Zivid 2+ M60 class), rivet arms (rivet_arm_0a/1a)",
+      "qty": 2,
+      "unit_kg": 1.0,
+      "kg": 2.0,
+      "basis": "published"
+    },
+    {
+      "platform": "a",
+      "category": "sensors",
+      "item": "camera mount and cable, rivet arms (rivet_arm_0a/1a)",
+      "qty": 2,
+      "unit_kg": 2.0,
+      "kg": 4.0,
+      "basis": "ours"
+    },
+    {
+      "platform": "b",
+      "category": "controllers",
+      "item": "smartPAD teach pendant, rivet arms (rivet_arm_0b/1b)",
+      "qty": 2,
+      "unit_kg": 1.1,
+      "kg": 2.2,
+      "basis": "published"
+    },
+    {
+      "platform": "b",
+      "category": "sensors",
+      "item": "3D camera (Zivid 2+ M60 class), rivet arms (rivet_arm_0b/1b)",
+      "qty": 2,
+      "unit_kg": 1.0,
+      "kg": 2.0,
+      "basis": "published"
+    },
+    {
+      "platform": "b",
+      "category": "sensors",
+      "item": "camera mount and cable, rivet arms (rivet_arm_0b/1b)",
+      "qty": 2,
+      "unit_kg": 2.0,
+      "kg": 4.0,
+      "basis": "ours"
+    },
+    {
+      "platform": "b",
+      "category": "tools",
+      "item": "two-module vacuum gripper (module_arm; stowed on platform b)",
+      "qty": 1,
+      "unit_kg": 90.0,
+      "kg": 90.0,
+      "basis": "ours"
+    },
+    {
+      "platform": "a",
+      "category": "arms",
+      "item": "KUKA KR 10 R1100-2: rivet arms (rivet_arm_0a/1a)",
+      "qty": 2,
+      "unit_kg": 55.0,
+      "kg": 110.0,
+      "basis": "published"
+    },
+    {
+      "platform": "a",
+      "category": "controllers",
+      "item": "KR C5 micro, rivet arms (rivet_arm_0a/1a)",
+      "qty": 2,
+      "unit_kg": 9.8,
+      "kg": 19.6,
+      "basis": "published"
+    },
+    {
+      "platform": "a",
+      "category": "cabling",
+      "item": "arm-to-cabinet cables (motor, data), rivet arms (rivet_arm_0a/1a)",
+      "qty": 2,
+      "unit_kg": 8.0,
+      "kg": 16.0,
+      "basis": "ours"
+    },
+    {
+      "platform": "a",
+      "category": "tools",
+      "item": "Huck BV4500-118 battery rivet tool with 5 Ah battery, twin heads (rivet_arm_0a/1a)",
+      "qty": 4,
+      "unit_kg": 2.5,
+      "kg": 10.0,
+      "basis": "published"
+    },
+    {
+      "platform": "a",
+      "category": "tools",
+      "item": "nose assembly 99-3305, twin heads (rivet_arm_0a/1a)",
+      "qty": 4,
+      "unit_kg": 0.5,
+      "kg": 2.0,
+      "basis": "ours"
+    },
+    {
+      "platform": "a",
+      "category": "tools",
+      "item": "twin-tool mount (rivet_arm_0a/1a)",
+      "qty": 2,
+      "unit_kg": 1.5,
+      "kg": 3.0,
+      "basis": "ours"
+    },
+    {
+      "platform": "a",
+      "category": "tools",
+      "item": "XY float SCHUNK AGE-F-XY-063-1 in the twin mount (rivet_arm_0a/1a)",
+      "qty": 2,
+      "unit_kg": 0.78,
+      "kg": 1.56,
+      "basis": "published"
+    },
+    {
+      "platform": "a",
+      "category": "feeders",
+      "item": "rivet presenter bowl drive RNA SRC-B 200-2 (rivet_presenter_0a/1a)",
+      "qty": 2,
+      "unit_kg": 11.0,
+      "kg": 22.0,
+      "basis": "published"
+    },
+    {
+      "platform": "a",
+      "category": "feeders",
+      "item": "rivet presenter bowl 330 mm (rivet_arm_0a/1a)",
+      "qty": 2,
+      "unit_kg": 2.6,
+      "kg": 5.2,
+      "basis": "published"
+    },
+    {
+      "platform": "a",
+      "category": "feeders",
+      "item": "rivet presenter linear feeder and rail, controller, escapement and nest, bracket (rivet_arm_0a/1a)",
+      "qty": 2,
+      "unit_kg": 17.0,
+      "kg": 34.0,
+      "basis": "ours"
+    },
+    {
+      "platform": "a",
+      "category": "power",
+      "item": "spare 18 V 5 Ah battery, one a tool (rivet_arm_0a/1a)",
+      "qty": 4,
+      "unit_kg": 0.7,
+      "kg": 2.8,
+      "basis": "ours"
+    },
+    {
+      "platform": "a",
+      "category": "power",
+      "item": "battery charger, one a platform",
+      "qty": 1,
+      "unit_kg": 0.6,
+      "kg": 0.6,
+      "basis": "ours"
+    },
+    {
+      "platform": "a",
+      "category": "controllers",
+      "item": "rivet tool trigger interface to the robot controller (rivet_arm_0a/1a)",
+      "qty": 2,
+      "unit_kg": 0.5,
+      "kg": 1.0,
+      "basis": "ours"
+    },
+    {
+      "platform": "a",
+      "category": "power",
+      "item": "power distribution enclosure, Rittal AX 1060.000 600 x 600 x 210 mm sheet steel IP66",
+      "qty": 1,
+      "unit_kg": 22.0,
+      "kg": 22.0,
+      "basis": "published"
+    },
+    {
+      "platform": "a",
+      "category": "power",
+      "item": "power distribution fittings: main switch, breakers, RCDs, terminals, glands",
+      "qty": 1,
+      "unit_kg": 12.0,
+      "kg": 12.0,
+      "basis": "ours"
+    },
+    {
+      "platform": "b",
+      "category": "arms",
+      "item": "KUKA KR 10 R1100-2: rivet arms (rivet_arm_0b/1b)",
+      "qty": 2,
+      "unit_kg": 55.0,
+      "kg": 110.0,
+      "basis": "published"
+    },
+    {
+      "platform": "b",
+      "category": "controllers",
+      "item": "KR C5 micro, rivet arms (rivet_arm_0b/1b)",
+      "qty": 2,
+      "unit_kg": 9.8,
+      "kg": 19.6,
+      "basis": "published"
+    },
+    {
+      "platform": "b",
+      "category": "cabling",
+      "item": "arm-to-cabinet cables (motor, data), rivet arms (rivet_arm_0b/1b)",
+      "qty": 2,
+      "unit_kg": 8.0,
+      "kg": 16.0,
+      "basis": "ours"
+    },
+    {
+      "platform": "b",
+      "category": "tools",
+      "item": "Huck BV4500-118 battery rivet tool with 5 Ah battery, twin heads (rivet_arm_0b/1b)",
+      "qty": 4,
+      "unit_kg": 2.5,
+      "kg": 10.0,
+      "basis": "published"
+    },
+    {
+      "platform": "b",
+      "category": "tools",
+      "item": "nose assembly 99-3305, twin heads (rivet_arm_0b/1b)",
+      "qty": 4,
+      "unit_kg": 0.5,
+      "kg": 2.0,
+      "basis": "ours"
+    },
+    {
+      "platform": "b",
+      "category": "tools",
+      "item": "twin-tool mount (rivet_arm_0b/1b)",
+      "qty": 2,
+      "unit_kg": 1.5,
+      "kg": 3.0,
+      "basis": "ours"
+    },
+    {
+      "platform": "b",
+      "category": "tools",
+      "item": "XY float SCHUNK AGE-F-XY-063-1 in the twin mount (rivet_arm_0b/1b)",
+      "qty": 2,
+      "unit_kg": 0.78,
+      "kg": 1.56,
+      "basis": "published"
+    },
+    {
+      "platform": "b",
+      "category": "feeders",
+      "item": "rivet presenter bowl drive RNA SRC-B 200-2 (rivet_presenter_0b/1b)",
+      "qty": 2,
+      "unit_kg": 11.0,
+      "kg": 22.0,
+      "basis": "published"
+    },
+    {
+      "platform": "b",
+      "category": "feeders",
+      "item": "rivet presenter bowl 330 mm (rivet_arm_0b/1b)",
+      "qty": 2,
+      "unit_kg": 2.6,
+      "kg": 5.2,
+      "basis": "published"
+    },
+    {
+      "platform": "b",
+      "category": "feeders",
+      "item": "rivet presenter linear feeder and rail, controller, escapement and nest, bracket (rivet_arm_0b/1b)",
+      "qty": 2,
+      "unit_kg": 17.0,
+      "kg": 34.0,
+      "basis": "ours"
+    },
+    {
+      "platform": "b",
+      "category": "power",
+      "item": "spare 18 V 5 Ah battery, one a tool (rivet_arm_0b/1b)",
+      "qty": 4,
+      "unit_kg": 0.7,
+      "kg": 2.8,
+      "basis": "ours"
+    },
+    {
+      "platform": "b",
+      "category": "power",
+      "item": "battery charger, one a platform",
+      "qty": 1,
+      "unit_kg": 0.6,
+      "kg": 0.6,
+      "basis": "ours"
+    },
+    {
+      "platform": "b",
+      "category": "controllers",
+      "item": "rivet tool trigger interface to the robot controller (rivet_arm_0b/1b)",
+      "qty": 2,
+      "unit_kg": 0.5,
+      "kg": 1.0,
+      "basis": "ours"
+    },
+    {
+      "platform": "b",
+      "category": "power",
+      "item": "power distribution enclosure, Rittal AX 1060.000 600 x 600 x 210 mm sheet steel IP66",
+      "qty": 1,
+      "unit_kg": 22.0,
+      "kg": 22.0,
+      "basis": "published"
+    },
+    {
+      "platform": "b",
+      "category": "power",
+      "item": "power distribution fittings: main switch, breakers, RCDs, terminals, glands",
+      "qty": 1,
+      "unit_kg": 12.0,
+      "kg": 12.0,
+      "basis": "ours"
+    },
+    {
+      "platform": "a",
+      "category": "pedestals",
+      "item": "pedestal, rail arms (rail_arm_0/rail_arm_1), base at 1.10 m",
+      "qty": 2,
+      "unit_kg": 170.0,
+      "kg": 340.0,
+      "basis": "derived"
+    },
+    {
+      "platform": "a",
+      "category": "pedestals",
+      "item": "pedestal, rivet arms (rivet_arm_0a/rivet_arm_1a), base at 0.90 m",
+      "qty": 2,
+      "unit_kg": 60.0,
+      "kg": 120.0,
+      "basis": "derived"
+    },
+    {
+      "platform": "a",
+      "category": "skid",
+      "item": "steel skid a: runners W14x22, 2 x 6.058 m",
+      "qty": 1,
+      "unit_kg": 396.7,
+      "kg": 396.7,
+      "basis": "derived"
+    },
+    {
+      "platform": "a",
+      "category": "skid",
+      "item": "steel skid a: end headers W12x26, 2 x 2.438 m",
+      "qty": 1,
+      "unit_kg": 188.7,
+      "kg": 188.7,
+      "basis": "derived"
+    },
+    {
+      "platform": "a",
+      "category": "skid",
+      "item": "steel skid a: cross members under arms W14x22, 2 x 2.438 m",
+      "qty": 1,
+      "unit_kg": 159.6,
+      "kg": 159.6,
+      "basis": "derived"
+    },
+    {
+      "platform": "a",
+      "category": "skid",
+      "item": "steel skid a: cross members under arms W8x10, 4 x 2.438 m",
+      "qty": 1,
+      "unit_kg": 145.1,
+      "kg": 145.1,
+      "basis": "derived"
+    },
+    {
+      "platform": "a",
+      "category": "skid",
+      "item": "steel skid a: cross members under arms W6x9, 2 x 2.438 m",
+      "qty": 1,
+      "unit_kg": 65.3,
+      "kg": 65.3,
+      "basis": "derived"
+    },
+    {
+      "platform": "a",
+      "category": "skid",
+      "item": "steel skid a: grating supports W6x9, 1 x 2.438 m",
+      "qty": 1,
+      "unit_kg": 32.7,
+      "kg": 32.7,
+      "basis": "derived"
+    },
+    {
+      "platform": "a",
+      "category": "skid",
+      "item": "steel skid a: stiffeners, cap plates, welds (5 % of members)",
+      "qty": 1,
+      "unit_kg": 49.4,
+      "kg": 49.4,
+      "basis": "ours"
+    },
+    {
+      "platform": "a",
+      "category": "skid",
+      "item": "steel skid a: walkway grating aluminium 19-4 swaged 1-1/4 x 3/16 in, 13.1 m2",
+      "qty": 1,
+      "unit_kg": 204.9,
+      "kg": 204.9,
+      "basis": "derived"
+    },
+    {
+      "platform": "a",
+      "category": "skid",
+      "item": "steel skid a: winch/tow padeyes, both ends of each runner (89 kN winch line, x2)",
+      "qty": 4,
+      "unit_kg": 15.0,
+      "kg": 60.0,
+      "basis": "ours"
+    },
+    {
+      "platform": "a",
+      "category": "skid",
+      "item": "steel skid a: runner nose plates (sled ends, 30 deg)",
+      "qty": 4,
+      "unit_kg": 12.0,
+      "kg": 48.0,
+      "basis": "ours"
+    },
+    {
+      "platform": "a",
+      "category": "skid",
+      "item": "steel skid a: levelling screw jacks: M42 screw, welded nut block, 300 mm foot",
+      "qty": 6,
+      "unit_kg": 20.0,
+      "kg": 120.0,
+      "basis": "ours"
+    },
+    {
+      "platform": "a",
+      "category": "skid",
+      "item": "steel skid a: push-screw lugs for trimming (M36 screw against a stop)",
+      "qty": 4,
+      "unit_kg": 8.0,
+      "kg": 32.0,
+      "basis": "ours"
+    },
+    {
+      "platform": "a",
+      "category": "skid",
+      "item": "steel skid a: transport tie-down rings",
+      "qty": 8,
+      "unit_kg": 3.0,
+      "kg": 24.0,
+      "basis": "ours"
+    },
+    {
+      "platform": "a",
+      "category": "skid",
+      "item": "steel skid a: edge angle L3x3x1/4, both long sides",
+      "qty": 2,
+      "unit_kg": 44.16,
+      "kg": 88.32,
+      "basis": "derived"
+    },
+    {
+      "platform": "b",
+      "category": "pedestals",
+      "item": "pedestal, nut arms (nut_arm_0/nut_arm_1), base at 0.85 m",
+      "qty": 2,
+      "unit_kg": 60.0,
+      "kg": 120.0,
+      "basis": "derived"
+    },
+    {
+      "platform": "b",
+      "category": "pedestals",
+      "item": "pedestal, rivet arms (rivet_arm_0b/rivet_arm_1b), base at 0.90 m",
+      "qty": 2,
+      "unit_kg": 60.0,
+      "kg": 120.0,
+      "basis": "derived"
+    },
+    {
+      "platform": "b",
+      "category": "skid",
+      "item": "steel skid b: runners W14x22, 2 x 6.058 m",
+      "qty": 1,
+      "unit_kg": 396.7,
+      "kg": 396.7,
+      "basis": "derived"
+    },
+    {
+      "platform": "b",
+      "category": "skid",
+      "item": "steel skid b: end headers W12x26, 2 x 2.438 m",
+      "qty": 1,
+      "unit_kg": 188.7,
+      "kg": 188.7,
+      "basis": "derived"
+    },
+    {
+      "platform": "b",
+      "category": "skid",
+      "item": "steel skid b: cross members under arms W6x9, 8 x 2.438 m",
+      "qty": 1,
+      "unit_kg": 261.2,
+      "kg": 261.2,
+      "basis": "derived"
+    },
+    {
+      "platform": "b",
+      "category": "skid",
+      "item": "steel skid b: grating supports W6x9, 1 x 2.438 m",
+      "qty": 1,
+      "unit_kg": 32.7,
+      "kg": 32.7,
+      "basis": "derived"
+    },
+    {
+      "platform": "b",
+      "category": "skid",
+      "item": "steel skid b: stiffeners, cap plates, welds (5 % of members)",
+      "qty": 1,
+      "unit_kg": 44.0,
+      "kg": 44.0,
+      "basis": "ours"
+    },
+    {
+      "platform": "b",
+      "category": "skid",
+      "item": "steel skid b: walkway grating aluminium 19-4 swaged 1-1/4 x 3/16 in, 14.1 m2",
+      "qty": 1,
+      "unit_kg": 220.8,
+      "kg": 220.8,
+      "basis": "derived"
+    },
+    {
+      "platform": "b",
+      "category": "skid",
+      "item": "steel skid b: winch/tow padeyes, both ends of each runner (89 kN winch line, x2)",
+      "qty": 4,
+      "unit_kg": 15.0,
+      "kg": 60.0,
+      "basis": "ours"
+    },
+    {
+      "platform": "b",
+      "category": "skid",
+      "item": "steel skid b: runner nose plates (sled ends, 30 deg)",
+      "qty": 4,
+      "unit_kg": 12.0,
+      "kg": 48.0,
+      "basis": "ours"
+    },
+    {
+      "platform": "b",
+      "category": "skid",
+      "item": "steel skid b: levelling screw jacks: M42 screw, welded nut block, 300 mm foot",
+      "qty": 6,
+      "unit_kg": 20.0,
+      "kg": 120.0,
+      "basis": "ours"
+    },
+    {
+      "platform": "b",
+      "category": "skid",
+      "item": "steel skid b: push-screw lugs for trimming (M36 screw against a stop)",
+      "qty": 4,
+      "unit_kg": 8.0,
+      "kg": 32.0,
+      "basis": "ours"
+    },
+    {
+      "platform": "b",
+      "category": "skid",
+      "item": "steel skid b: transport tie-down rings",
+      "qty": 8,
+      "unit_kg": 3.0,
+      "kg": 24.0,
+      "basis": "ours"
+    },
+    {
+      "platform": "b",
+      "category": "skid",
+      "item": "steel skid b: edge angle L3x3x1/4, both long sides",
+      "qty": 2,
+      "unit_kg": 44.16,
+      "kg": 88.32,
+      "basis": "derived"
+    },
+    {
+      "platform": "a",
+      "category": "stands and magazines",
+      "item": "module pallet dock (pallet 0, beside platform a's -X side): fabricated steel dock, 2.45 x 1.15 m top at 0.752 m",
+      "qty": 1,
+      "unit_kg": 90.4,
+      "kg": 90.4,
+      "basis": "derived"
+    },
+    {
+      "platform": "a",
+      "category": "stands and magazines",
+      "item": "module pallet dock (pallet 1, beyond platform a's -Y end): fabricated steel dock, 2.45 x 1.15 m top at 0.752 m",
+      "qty": 1,
+      "unit_kg": 90.4,
+      "kg": 90.4,
+      "basis": "derived"
+    },
+    {
+      "platform": "a",
+      "category": "pedestals",
+      "item": "pedestal, module arm (module_arm), base at 1.20 m",
+      "qty": 1,
+      "unit_kg": 665.0,
+      "kg": 665.0,
+      "basis": "derived"
+    }
+  ],
+  "operations": [
+    {
+      "kind": "tube_in",
+      "count": 6,
+      "rate": 0.001,
+      "basis": "ours",
+      "expected": 0.006
+    },
+    {
+      "kind": "clamp",
+      "count": 6,
+      "rate": 0.0005,
+      "basis": "ours",
+      "expected": 0.003
+    },
+    {
+      "kind": "grip",
+      "count": 19,
+      "rate": 0.001,
+      "basis": "ours",
+      "expected": 0.019
+    },
+    {
+      "kind": "set_down",
+      "count": 19,
+      "rate": 0.001,
+      "basis": "ours",
+      "expected": 0.019
+    },
+    {
+      "kind": "bolt_run",
+      "count": 10,
+      "rate": 0.003,
+      "basis": "ours",
+      "expected": 0.03
+    },
+    {
+      "kind": "locate",
+      "count": 0,
+      "rate": 0.003,
+      "basis": "ours",
+      "expected": 0.0
+    },
+    {
+      "kind": "pin_set",
+      "count": 0,
+      "rate": 0.003,
+      "basis": "ours",
+      "expected": 0.0
+    },
+    {
+      "kind": "swage",
+      "count": 36,
+      "rate": 0.002,
+      "basis": "ours",
+      "expected": 0.072
+    },
+    {
+      "kind": "tool_change",
+      "count": 0,
+      "rate": 0.001,
+      "basis": "ours",
+      "expected": 0.0
+    },
+    {
+      "kind": "unclamp",
+      "count": 6,
+      "rate": 0.0005,
+      "basis": "ours",
+      "expected": 0.003
+    },
+    {
+      "kind": "bay_out",
+      "count": 1,
+      "rate": 0.001,
+      "basis": "ours",
+      "expected": 0.001
+    },
+    {
+      "kind": "arm_move",
+      "count": 127,
+      "rate": 0.0001,
+      "basis": "ours",
+      "expected": 0.0127
+    },
+    {
+      "kind": "hand_over",
+      "count": 0,
+      "rate": 0.005,
+      "basis": "ours",
+      "expected": 0.0
+    }
+  ]
+}

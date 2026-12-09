@@ -31,6 +31,7 @@ skid_steel,cell,steel skid,,kg,3.31,6.61,USD,steel_kg,as pedestal_steel,https://
 magazine_frame,cell,rail magazine frame,,kg,20,40,USD,ours,80/20 1530 profile and fittings,,2026-12-09,per kg
 magazine_fit,cell,rail magazine guides,,each,1000,3000,USD,ours,,,2026-12-09,
 uline,cell,Uline H-2508,,each,970,995,USD,list,"Uline H-2508 pallet stand USD 995, USD 970 at 3+ (search summary of uline.com)",https://www.uline.com/Product/Detail/H-2508/Stackers-and-Positioners/Pallet-Stand-5000-lb-Capacity,2026-12-09,
+dock_steel,cell,fabricated steel dock,,kg,3.31,6.61,USD,steel_kg,as pedestal_steel (fabricated structural steel per kg); task 387's module pallet docks,https://new.risingsunartscentre.org/news/cost-of-structural-steel-per-ton-2026.html ; https://www.eng-tips.com/threads/fabricated-structural-steel-cost-per-ton.518334,2026-12-09,per kg
 sumner,cell,Sumner,,each,250,500,USD,ours,,,2026-12-09,
 compressor,cell,air compressor,,each,9038,20600,GBP/EUR,list,"low: Atlas Copco UK page GA11 VSD+ GBP 9,038 + VAT; high: list price EUR 20,600 quoted in a dealer listing for a GA 11 VSD S (search summary)",https://www.atlascopco.com/en-uk/compressors/customer-offers/finance-options/vsds-with-finance-options,2026-12-09,
 receiver,cell,air receiver,,each,700,1500,USD,ours,,,2026-12-09,
