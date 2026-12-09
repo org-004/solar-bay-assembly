@@ -713,11 +713,10 @@ def site_lines(root):
              r["systems_1gw_90d"], "{:,}".format(int(round(r["cell_alone_per_day"])))), "",
          "%s: %s, %.1f MWdc, %s modules; %d rovers at %.1f m/s, uptime %.2f, %g h a day, %d moves of the "
          "cell. A simulation: the site model's record at %s played back, every rover where the model put it "
-         "and every counter the record's own (x%s in this GIF, 720 px). The figure still counts each row's "
-         "first bay (%.1f %% of the modules), which a rover cannot set yet." % (
+         "and every counter the record's own (x%s in this GIF, 720 px). %s" % (
              r["case"][0].upper() + r["case"][1:], r["site"].split(",")[0], r["site_mw"],
              "{:,}".format(r["modules"]), r["fleet"], r["speed"], r["uptime"], r["hours_a_day"], r["moves"],
-             link, "{:,}".format(g["speedup"]), 100.0 * r["row_end_share"]), "",
+             link, "{:,}".format(g["speedup"]), row_end_sentence(r)), "",
          "The same at 1080p: [%s](%s) (%.0f s). Closer: [a few rows over %g hours](%s) of day %d from %s, "
          "x%s. Remade from a fresh record by `%s`." % (
              m["path"].split("/")[-1], m["path"], m["seconds"], c["hours"], c["path"], c["day"], c["starts"],
@@ -730,7 +729,51 @@ def site_lines(root):
               "The same for the case of the site model's table where the cell is the limit, %s: **%s** "
               "modules a day, the site in %.1f days." % (
                   case, "{:,}".format(int(round(best["modules_per_day"]))), best["days"]), ""]
+    L += crew_lines(r)
     L += ["[The site model](site/README.md)", ""]
+    return L
+
+
+def row_end_sentence(r):
+    if "others_per_day" not in r:   # a record before task 339
+        return ("The figure still counts each row's first bay (%.1f %% of the modules), which a rover cannot set "
+                "yet." % (100.0 * r["row_end_share"]))
+    return ("The figure counts only the modules the rovers set: each row's first bay (%.1f %% of the modules), "
+            "which a rover cannot set, is set by a row-end crew, %s modules a day beside it." % (
+                100.0 * r["row_end_share"], "{:,}".format(int(round(r["others_per_day"])))))
+
+
+def crew_lines(r):
+    """The crew by trade and output per person (task 347), from site.json's 'crew' (site_film.py,
+    site/site_crew.py, the trades of site/reference_site.json)."""
+    c = r.get("crew")
+    if not c:
+        return []
+    cs = c["cases"]
+    ref = cs["reference"]
+    b = c["bar"]
+    L = ["The people the working system needs on the site, by trade, each number ours with its basis in "
+         "[`site/reference_site.json`](site/reference_site.json) (`crew`):", "",
+         "| Trade | People | Scales with | Counted in |", "|---|---|---|---|"]
+    for t in c["trades"]:
+        L.append("| %s (%s) | %d %s | %s | %s |" % (
+            t["trade"][0].upper() + t["trade"][1:], t["id"].replace("_", " "), t["people"],
+            "a move" if t["scales_with"] == "move" else "a shift", t["scales_with"],
+            "the system's work" if t["part"] == "system" else "the site's (others')"))
+    L += ["", "| Modules a person-hour | Low crew | Reference | High crew |", "|---|---|---|---|"]
+    for part, what in (("system", "The system's own work (rover-set modules over the system's crew), simulated"),
+                       ("site", "Everything the site gets from the system (all its modules over everyone above), "
+                                "simulated")):
+        L.append("| %s | %.1f | **%.1f** | %.1f |" % (what, cs["low"]["mph"][part], ref["mph"][part],
+                                                     cs["high"]["mph"][part]))
+    L += ["| People a shift, the system's / everyone | %d / %d | %d / %d | %d / %d |" % tuple(
+              x for k in ("low", "reference", "high") for x in (cs[k]["shift"]["system"], cs[k]["shift"]["site"])),
+          "", "The published bar, claimed by the makers or reported by the press (run 335's study of what a "
+          "builder buys on): by hand %g-%g modules a person-hour; robot-assisted "
+          "crews %g (Maximo) and %g (Luminous); Gritt claims %g-%g panels a person a day for an 8-person crew. "
+          "Piles, wiring, the joints' fastening and commissioning are left to others and counted in no figure "
+          "here." % (b["by_hand"][0], b["by_hand"][1], b["maximo"], b["luminous"], b["gritt_a_person_a_day"][0],
+                     b["gritt_a_person_a_day"][1]), ""]
     return L
 
 

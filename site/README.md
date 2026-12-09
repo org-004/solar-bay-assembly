@@ -34,6 +34,7 @@ inputs), `--fleet N`, `--speed V` (field speed, m/s), `--uptime U`, `--rule best
 | `site_film.py` | The films of a record: the whole build from above, and a few rows close by (below, "The films"). |
 | `site_clock.py` | Working seconds to the clock, and the hours of daylight the record's day lines carry. |
 | `site_sensitivity.py` | Each assumption halved and doubled; the other programs' inputs moved. |
+| `site_crew.py` | The crew by trade (`reference_site.json` `crew`), its person-hours from a run or a record, modules a person-hour (task 347). |
 | `site_test.py` | `//site:site_test`. |
 | `improvement/` | How the rover cell's design improved by itself, each step with its inference dollars, from `versions.json`, the scorecards' history and `ledger/` (`improvement/improvement.py`, task 354). |
 | `half_built.svg` | The picture of the reference case at this commit (`--picture`). |
@@ -157,6 +158,55 @@ driven by the move crew while the cell works. Against the old guess of 8 h the d
 levelling, reconnecting), which is ours. **The 3.42 h without cell power fit the 4 h daily stop
 with 0.58 h to spare; the high case's 6.62 h do not** (`site_sensitivity.py --move`).
 
+## The crew (task 347)
+
+`reference_site.json` `crew`: the people one working system needs on the site, by trade, each with
+its number, its low and high case, its basis and what it scales with (every number ours; the
+published figures behind them are its sources S13, run 335's study, and S14, the published resets
+of runs 357 and 364). `site_crew.py` does the arithmetic; `site_run.py` prints it beside the figure.
+
+| Trade | Who | Reference | Low | High | Scales with | Counted in |
+|---|---|---|---|---|---|---|
+| cell feeding | yard hand | 1 a shift | 1 | 2 | shift | the system's |
+| pallet and feed delivery on site | delivery | 2 a shift | 1 | 2 | shift | the system's |
+| cell supervision and recovery from faults | cell attendant | 1 a shift | 1 | 1 | shift | the system's |
+| cell supervision and recovery from faults | technician | 1 a shift | 0 | 1 | shift | the system's |
+| cell supervision and recovery from faults | shift lead | 1 a shift | 0 | 1 | shift | the system's |
+| rover fleet supervision | fleet supervisor | 1 a shift | 1 | 2 | fleet (one for each 10 rovers) | the system's |
+| row-end bays (set by people, not the rovers) | row end crew | 3 a shift | 2 | 4 | shift | others' |
+| moving the cell | move crew | 5 a move | 4 | 6 | move | the system's |
+
+- **People a shift** work every working hour of the build: person-hours = people a shift x the
+  record's working hours (its `working_s`: days x 20 h). The **move crew** works each move's hours
+  (`move_hours`, 4.17 h) and 1 person-hour of prep a move (the new pad staked out, the skids' posts
+  driven): person-hours = the record's `moves` x (people x `move_h` + prep). The cell's attendant runs
+  the move's powered steps on shift. The 4 h daily stop is not crewed but for the move crew.
+- **Modules a person-hour, the system's own work:** the modules the rovers set over the system's crew
+  (all but the row-end crew). **Everything the site gets from the system:** all the site's modules
+  (the rovers' and the row-end crew's) over everyone in the table. Both are simulated.
+- **The cases:** low takes each trade's fewest (the feeders' driver also loads, no technician or lead
+  of the system's own, two at the row end, four to move); high each trade's most (two yard hands, two
+  watching the fleet, four at the row end with a signaller, six to move). Each trade's `how` says why.
+- **Left out** (the project's objectives; library `field.md`): piles and their setting, electrical
+  work, the fastening of the tubes' joints after placing, commissioning. No wage or cost is modelled.
+- **The bar** (claimed, by the makers or the press, S13): by hand 11-15 modules a person-hour; Maximo
+  24, Luminous 37.5; Gritt claims 3,000-4,000 panels a day for 8 people (375-500 a person a day; its
+  hours are not published).
+
+At the reference case (`python3 site/site_run.py`, task 347):
+
+```
+people a shift (reference_site.json 'crew', every number ours): 10 -- the system's 7 (yard hand 1, delivery 2, cell attendant 1, technician 1, shift lead 1, fleet supervisor 1), others' 3 (row end crew 3); a move: move crew 5 (5 moves of 4.17 h)
+person-hours a day: the system's 142.2, the site's 202.2 (7 and 10 people a shift over 20 h a day; the move crew 109 person-hours over the build's 50.5 days)
+modules a person-hour (simulated): the system's own work 24.4 (3469 rover-set modules a day over 142.2 person-hours); everything the site gets from the system 19.1 (3852 modules a day, rover-set and the row-end crew's, over 202.2)
+crew cases low / reference / high (each trade's in reference_site.json): people a shift, the system's 4 / 7 / 9, the site's 6 / 10 / 13; modules a person-hour (simulated), the system's 42.4 / 24.4 / 19.0, the site's 31.6 / 19.1 / 14.7
+the published bar (claimed, run 335's study, S13): by hand 11-15 modules a person-hour; robot-assisted crews 24 (Maximo) and 37.5 (Luminous); Gritt claims 375-500 panels a person a day (3,000-4,000 for an 8-person crew; hours not published)
+```
+
+The system's own work at 24.4 modules a person-hour sits at Maximo's claimed 24, below Luminous's
+37.5; run 335's 59.5 a feeder-hour counted the 3 feeders only. The low crew (4 a shift) gives 42.4,
+the high (9) 19.0. Over everyone, 19.1 (14.7-31.6), above the 11-15 by hand.
+
 ## The record
 
 JSON lines (gzipped if the path ends `.gz`), one object a line, keys sorted. Times are working
@@ -198,8 +248,10 @@ counters), then the README's site section (`tools/evolution/pages.py write`; `pa
 holds it to `site.json`). About 2 min; ffmpeg and DejaVu Sans Mono; raw frames under `$V`
 (default `~/video`).
 
-The films in `docs/site/` were made at task 334's commit and show its figure (3,570, which still
-counted each row's first bay) until `tools/video/site_film.sh` is run again; they name their commit.
+The films in `docs/site/` were remade by `tools/video/site_film.sh` at task 347 (commit 55705b7:
+3,469 modules a day, the rovers' only; their counters count every module set, the row-end crew's
+included); they name their commit. `docs/site/site.json` carries the crew (`site_crew.py`) for the
+README's site section.
 
 Every frame is the record played back: each bay drawn when the record sets it (bright for that
 frame), each rover where its trip puts it (orange carrying a bay), the cell on its pad and along
@@ -217,13 +269,15 @@ frame's counters are the record's totals.
 rover changes the figure; the 200 m rule holds; head-on traffic in an aisle is caught; the
 rover-set modules and the crew's together are the site's, the crew sets each row's first bay
 (task 339, R1); a move's unpowered steps run through the stop, timed zones build the site no later
-than plain ones and their record passes `site_check.py` (R3). `site_check.py` on the reference
+than plain ones and their record passes `site_check.py` (R3); the crew's trades sum to the crew a shift, its person-hours are the record's working hours
+and moves times the crews, its feeders cover the model's busy shares, the low crew gives the most
+modules a person-hour (task 347). `site_check.py` on the reference
 record (task 339): ok. A back trip may pass under the row line of a bay its rover set (the crew's
 bays, from the aisle beside them).
 
 ## The figures at this commit
 
-`python3 site/site_run.py` after task 339 (cell v52, placing at 305's record, the envelope of 355:
+`python3 site/site_run.py` after task 347 (the figures of task 339 and the crew; cell v52, placing at 305's record, the envelope of 355:
 2.0 m/s in the field):
 
 ```
@@ -243,6 +297,11 @@ longest laden drive 763 m
 to the cell a day: 96.3 pallets of 36 modules, 453 tubes, 4305 rails (9.4 shuttle loads of 48 bays)
 people a shift feeding the cell (ours): 3 -- shuttle driver busy 40 %, laydown telehandler busy 16 %, yard hand at the cell busy 44 %
 left to people (library field.md): row-end bays 9.9 % of the modules (each row's first bay joins no placed neck; published end spans 6.90-8.06 m are not enterable), set by the row-end crew and not counted in the figure; dipped ground up to 0.4-1.0 % more (run 312's fleet bound), still counted
+people a shift (reference_site.json 'crew', every number ours): 10 -- the system's 7 (yard hand 1, delivery 2, cell attendant 1, technician 1, shift lead 1, fleet supervisor 1), others' 3 (row end crew 3); a move: move crew 5 (5 moves of 4.17 h)
+person-hours a day: the system's 142.2, the site's 202.2 (7 and 10 people a shift over 20 h a day; the move crew 109 person-hours over the build's 50.5 days)
+modules a person-hour (simulated): the system's own work 24.4 (3469 rover-set modules a day over 142.2 person-hours); everything the site gets from the system 19.1 (3852 modules a day, rover-set and the row-end crew's, over 202.2)
+crew cases low / reference / high (each trade's in reference_site.json): people a shift, the system's 4 / 7 / 9, the site's 6 / 10 / 13; modules a person-hour (simulated), the system's 42.4 / 24.4 / 19.0, the site's 31.6 / 19.1 / 14.7
+the published bar (claimed, run 335's study, S13): by hand 11-15 modules a person-hour; robot-assisted crews 24 (Maximo) and 37.5 (Luminous); Gritt claims 375-500 panels a person a day (3,000-4,000 for an 8-person crew; hours not published)
 move rules tried (working days): a station each 208 rows 50.5, a station each 208 rows, moves timed to the daily stop 50.5, a station each 104 rows, moves timed to the daily stop 51.2, never moved 51.4, a station each 104 rows 51.8, a station each 52 rows, moves timed to the daily stop 53.7, a station each 52 rows 54.3, a station each 26 rows, moves timed to the daily stop 58.6, a station each 26 rows 59.3, a station each 13 rows, moves timed to the daily stop 67.1, a station each 13 rows 69.3
 ```
 
