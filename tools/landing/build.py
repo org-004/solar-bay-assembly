@@ -373,11 +373,12 @@ def not_shown(F, r, cm, card9):
     return "\n".join("<li><strong>%s</strong> %s</li>" % i for i in items)
 
 
-def moving(src, alt, poster=None):
-    """A recording on the page: a video that plays by itself, silent and looping, or a picture."""
+def moving(src, alt, poster=None, whole=False):
+    """A recording on the page: a video that plays by itself, silent and looping, or a picture.
+    whole: the video is shown uncropped, at its own shape (its edges carry words)."""
     if src.endswith(".mp4"):
-        return '<video src="%s"%s autoplay muted loop playsinline preload="metadata" aria-label="%s"></video>' % (
-            esc(src), ' poster="%s"' % esc(poster) if poster else "", esc(alt))
+        return '<video%s src="%s"%s autoplay muted loop playsinline preload="metadata" aria-label="%s"></video>' % (
+            ' class="whole"' if whole else "", esc(src), ' poster="%s"' % esc(poster) if poster else "", esc(alt))
     return '<img src="%s" alt="%s" loading="lazy">' % (esc(src), esc(alt))
 
 
@@ -390,13 +391,13 @@ def films(tree):
         return json.load(f)["films"]
 
 
-def step(title, words, tag, src=None, alt="", crop="", poster=None):
+def step(title, words, tag, src=None, alt="", crop="", poster=None, whole=False):
     """One step of "How it works": its recording on a plate, its words beside it."""
     plate = ""
     if src:
         crop = "" if src.endswith(".mp4") else crop
         plate = '<figure class="plate%s">%s</figure>' % ((" " + crop) if crop else "",
-                                                         moving(src, alt, poster))
+                                                         moving(src, alt, poster, whole))
     return ('<li class="step">%s<div class="words"><h3>%s</h3><p>%s</p>%s</div></li>'
             % (plate, title, words, tag))
 
@@ -483,13 +484,13 @@ def build(tree, out, commit_given=None):
 
     def of_version(key):
         """The film `key` and the registered version it is a recording of, when the page may show
-        it: its plan is that version's, and the version is the chosen one or the chosen one is the
-        version it was recorded to stand in for (shown_for). Else None."""
+        it: its plan is that version's, and the version is the chosen one or the film is pinned
+        (recorded on the owner's word to be shown whichever version is chosen). Else None."""
         f = film.get(key)
         fv = [x for x in reg.versions if f and x["id"] == f.get("version")]
         if not fv or fv[0]["plan"]["sha256"] != f.get("plan_sha256"):
             return None
-        if f["version"] != v["id"] and f.get("shown_for") != v["id"]:
+        if f["version"] != v["id"] and not f.get("pinned"):
             return None
         return f, fv[0]
 
@@ -551,6 +552,14 @@ def build(tree, out, commit_given=None):
     for d in extras(tree):
         how.append(step(esc(d["title"]), '<span class="quoted" data-src="%s">%s</span>' % (
             esc(d["file"]), esc(d["caption"])), F.tag(d.get("kind", "Simulation")), copy(d["picture"]), d["title"]))
+    # The site's film in the page's palette carries the model's figures: it is shown while they
+    # are the page's (and the version the chosen one), else the film the tree's README shows.
+    sf = film.get("site")
+    if (sf and sf.get("version") == v["id"] and sf.get("modules_per_day") == round(r["modules_per_day"], 1)
+            and sf.get("days") == round(r["days"], 1)):
+        site_film = (copy(sf["video"]), copy(sf["poster"]))
+    else:
+        site_film = (copy(SITE_FILM), None)
     how.append(step(
         "The cell moves on",
         "The cell stands on a pad in a corridor of the site and the rovers drive the bays out to their "
@@ -561,8 +570,9 @@ def build(tree, out, commit_given=None):
             (": %s moves on the reference site" if r["moves"] else
              "; the reference site is built from a single station, with %s moves") %
             F.put("moves", r["moves"], "%d" % r["moves"], "site model")),
-        F.tag(), copy(SITE_FILM),
-        "The reference site filling with bays from above, the site model's record played back"))
+        F.tag(), site_film[0],
+        "The reference site filling with bays from above, the site model's record played back",
+        poster=site_film[1], whole=True))
 
     os.makedirs(os.path.join(out, "fonts"), exist_ok=True)
     for name in sorted(os.listdir(os.path.join(HERE, "fonts"))):

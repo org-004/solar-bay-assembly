@@ -1,5 +1,5 @@
 #!/bin/bash
-# landing_films.sh [cell] [module]     the landing page's videos of the cell
+# landing_films.sh [cell] [module] [site]     the landing page's videos of the cell and the site
 #
 # Records, from the committed plan of the version rover_cell/versions.json marks chosen, the
 # videos tools/landing/build.py shows in place of GIFs of 10 frames a second, and writes what
@@ -8,14 +8,21 @@
 #   cell     one bay from tube in to bay out, 8 schedule seconds a second   docs/landing/cell.mp4
 #   module   modules set and riveted, at the plan's own speed               docs/landing/module.mp4
 #
-# Each is 1,280 px wide, 30 frames a second, H.264 (tools/video/play_mp4.sh), with a poster
-# frame (.jpg) beside it. With no argument both are recorded.
+#   site     the reference site filling with bays, from a record of the site     docs/landing/site.mp4
+#            model at the commit checked out, in the page's palette, looping
+#            with no held last frame (site/site_film.py --palette blueprint)
+#
+# Each is 1,280 px wide, 30 frames a second, H.264 (tools/video/play_mp4.sh; the site's by
+# site_film.py), with a poster frame (.jpg) beside it. With no argument the cell's two are
+# recorded. The site's film carries the model's figures, so it is recorded again when they move:
+# tools/video/site_film.sh does that with the record it has just made (SITE_RECORD), and the page
+# shows the film only while its figures are the page's.
 #
 # VERSION=vNN records that registered version in place of the chosen one (the owner's word:
-# the design the project is moving to). Its entries then say shown_for: the chosen version
-# they stand in for. The page shows a film while its version is the chosen one or the chosen
-# one is its shown_for, and says which version it is of; once another version is chosen it
-# falls back to that version's GIF until this is run again.
+# the design the project is moving to). Its entries then say pinned: the page shows them
+# whichever version is chosen, and says which version each is of, until this is run again
+# without VERSION. A film that is not pinned is shown while its version is the chosen one; once
+# another is chosen the page falls back to that version's GIF until this is run again.
 #
 # The module film's window, camera and words are chosen by hand for each layout (the case
 # below): a layout without them is refused. The placement's film is the field placement's and
@@ -29,6 +36,7 @@ cd "$(dirname "$0")/../.."
 [ $# -eq 0 ] && set -- cell module
 commit=${COMMIT:-$(git rev-parse --short=7 HEAD)}
 CELL_SPEED=8
+SITE_SECONDS=24
 CELL_CAMERA="--lookat 0,0,1.0 --distance 12 --azimuth 215 --elevation -24"
 
 read -r version layout sha planned chosen < <(python3 -I -B - "${VERSION:-}" <<'PY'
@@ -46,7 +54,7 @@ print(v["id"], plan["layout"], v["plan"]["sha256"], plan["bay_planned_s"], chose
 PY
 )
 [ -n "$chosen" ] || exit 1
-shown_for=""; [ "$version" != "$chosen" ] && shown_for=$chosen
+pinned=""; [ "$version" != "$chosen" ] && pinned=yes
 
 MODULE_FROM=""
 case $layout in
@@ -69,27 +77,28 @@ record() {   # KEY SPEED FROM TO POSTER_AT SHOWS CAPTION camera...
   echo "landing_films: $key: $cmd"
   POSTER_AT=$poster $cmd
   python3 -I -B - "$key" "$version" "$layout" "$sha" "$commit" "$speed" "$from" "$to" "$shows" \
-    "POSTER_AT=$poster $cmd" "$shown_for" "$caption" <<'PY'
+    "POSTER_AT=$poster $cmd" "$pinned" "$caption" <<'PY'
 import json, os, sys
-key, version, layout, sha, commit, speed, t0, t1, shows, cmd, shown_for, caption = sys.argv[1:]
+key, version, layout, sha, commit, speed, t0, t1, shows, cmd, pinned, caption = sys.argv[1:]
 path = "docs/landing/films.json"
 doc = {"films": {}}
 if os.path.isfile(path):
     with open(path, encoding="utf-8") as f:
         doc = json.load(f)
 doc["about"] = ("The landing page's videos (tools/landing/build.py) and what each is a recording of. "
-                "tools/video/landing_films.sh writes the cell's two. The page shows one while its version "
-                "is the chosen one or the chosen one is its shown_for (a version recorded on the owner's "
-                "word in place of the chosen one), and the placement's while it is of the commit "
-                "field_placement/recording.json names; else the GIF the tree records.")
+                "tools/video/landing_films.sh writes the cell's two and the site's. The page shows one of the "
+                "cell's while its version is the chosen one, or whichever version is chosen while it is pinned "
+                "(a version recorded on the owner's word in place of the chosen one, VERSION=vNN); the "
+                "placement's while it is of the commit field_placement/recording.json names; the site's while "
+                "the figures it carries are the page's; else the GIF the tree records.")
 film = {
     "video": "docs/landing/%s.mp4" % key, "poster": "docs/landing/%s.jpg" % key,
     "version": version, "layout": layout, "plan_sha256": sha, "recorded_at": commit,
     "schedule_seconds_a_second": float(speed), "from_s": float(t0), "to_s": float(t1),
     "shows": shows + ", the committed plan played back (viewer_layout --play, not physics)", "command": cmd,
 }
-if shown_for:
-    film["shown_for"] = shown_for
+if pinned:
+    film["pinned"] = True
 if caption:
     film["caption"] = caption
 doc["films"][key] = film
@@ -110,6 +119,50 @@ for what in "$@"; do
         exit 1
       fi
       record module 1 $MODULE_FROM $MODULE_TO $MODULE_POSTER "$MODULE_SHOWS" "$MODULE_CAPTION" $MODULE_CAMERA ;;
-    *) echo "usage: $0 [cell] [module]" >&2; exit 2 ;;
+    site)
+      V=${V:-$HOME/video}; mkdir -p "$V"
+      rec=${SITE_RECORD:-}
+      if [ -z "$rec" ]; then
+        inputs="site interfaces/rover_envelope.json rover_cell/versions.json rover_cell/scores field_placement/records"
+        # shellcheck disable=SC2086
+        if [ -n "$(git status --porcelain --untracked-files=no -- $inputs)" ]; then
+          echo "landing_films: the site model or its inputs have uncommitted changes; commit them first" >&2
+          exit 1
+        fi
+        rec=$V/landing_site.jsonl.gz
+        python3 -B site/site_run.py --record "$rec" > "$V/landing_site.txt"
+        python3 -B site/site_check.py "$rec"
+      fi
+      python3 -B site/site_film.py "$rec" --palette blueprint --hold 0 --seconds $SITE_SECONDS \
+        --mp4 "$V/landing_site.mp4" --json "$V/landing_site.json" --raw "$V" \
+        --command "tools/video/landing_films.sh site"
+      ffmpeg -loglevel error -y -i "$V/landing_site.mp4" -vf "scale=1280:-2:flags=lanczos" -c:v libx264 \
+        -preset slow -crf 24 -pix_fmt yuv420p -movflags +faststart -an docs/landing/site.mp4
+      ffmpeg -loglevel error -y -ss $((SITE_SECONDS / 2)) -i docs/landing/site.mp4 -frames:v 1 -q:v 4 \
+        docs/landing/site.jpg
+      ffprobe -v error -show_entries format=duration,size:stream=width,height,nb_frames -of compact \
+        docs/landing/site.mp4
+      python3 -I -B - "$V/landing_site.json" "$SITE_SECONDS" <<'PY'
+import json, os, sys
+shown = json.load(open(sys.argv[1], encoding="utf-8"))
+path = "docs/landing/films.json"
+doc = {"films": {}}
+if os.path.isfile(path):
+    with open(path, encoding="utf-8") as f:
+        doc = json.load(f)
+doc["films"]["site"] = {
+    "video": "docs/landing/site.mp4", "poster": "docs/landing/site.jpg",
+    "recorded_at": shown["commit"], "version": shown["version"], "case": shown["case"],
+    "modules_per_day": shown["modules_per_day"], "days": shown["days"],
+    "palette": "blueprint", "seconds": float(sys.argv[2]), "frames_a_second": 30.0,
+    "shows": "the reference site filling with bays from above, the site model's record played back "
+             "(site/site_film.py), looping with no held last frame",
+    "command": "tools/video/landing_films.sh site",
+}
+with open(path, "w", encoding="utf-8", newline="\n") as f:
+    f.write(json.dumps(doc, indent=2, sort_keys=True) + "\n")
+PY
+      ;;
+    *) echo "usage: $0 [cell] [module] [site]" >&2; exit 2 ;;
   esac
 done

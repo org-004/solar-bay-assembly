@@ -33,10 +33,12 @@ python3 tools/landing/landing_test.py         # or bazel test //tools/landing:la
   checks and least margins; the chosen version's scorecard gates for the verification table.
 - `docs/landing/films.json`: the page's videos (30 frames a second, 1,280 px, with a poster
   frame) and what each is a recording of. The cell's two are shown while their version is the
-  chosen one, or while the chosen one is the version they were recorded to stand in for
-  (`shown_for`: an earlier version recorded on the owner's word, `VERSION=vNN`); the page then
+  chosen one, or whichever version is chosen while they are pinned
+  (`pinned`: an earlier version recorded on the owner's word, `VERSION=vNN`); the page then
   names the version the recording is of, with that version's cycle and arms, and says whose the
   page's figures are. The placement's is shown while it is of the commit `recording.json` names.
+  The site's, in the page's palette, is shown while the figures it carries are the page's
+  (`tools/video/site_film.sh` records it again with the README's film).
   Otherwise the page falls back to the GIF the tree records. `tools/video/landing_films.sh`
   records the cell's two after a new version is chosen, with the close-up's words; the
   placement's entry holds its commands.
