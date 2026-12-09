@@ -72,6 +72,7 @@
 #include "layout/layout_margins.h"
 #include "layout/layout_plan.h"
 #include "layout/layout_scene.h"
+#include "layout/torque_limits.h"
 
 namespace {
 
@@ -209,6 +210,19 @@ void PrintCritical(const std::vector<CriticalChain>& chains, bool pretty) {
                 c.bay == 0 ? "the first tube_in" : "the bay before's release ends",
                 Num(c.to_s).c_str(), static_cast<int>(c.links.size()));
   }
+}
+
+// True, with a line on stderr for each, when an arm's timing fields are over
+// its physics-safe torque limit (TimingOverLimit).
+bool RefusedTiming(const Layout& layout) {
+  bool refused = false;
+  for (const ArmUse& arm : layout.arms) {
+    const std::string why = TimingOverLimit(arm);
+    if (why.empty()) continue;
+    std::fprintf(stderr, "plan_layout: %s: %s\n", layout.name.c_str(), why.c_str());
+    refused = true;
+  }
+  return refused;
 }
 
 int PrintMargins(const Layout& layout, const ModelPaths& paths,
@@ -489,6 +503,9 @@ int main(int argc, char** argv) {
   }
   const std::string sha = Sha256OfFile(path);
   const ModelPaths paths = ModelPaths::FromEnvironment();
+  // An arm timed over its physics-safe limit is not planned (task 385:
+  // layout/torque_limits.h, the KR 210 with a two-module gripper).
+  if (!margins && RefusedTiming(*layout)) return 1;
   if (margins) return PrintMargins(*layout, paths, path, sha, name, pretty);
   // --why STEP: explain the moves that lead to the steps, planning nothing
   // else.
@@ -511,6 +528,7 @@ int main(int argc, char** argv) {
       return 2;
     }
     twin_sha = Sha256OfFile(twin_path);
+    if (RefusedTiming(*twin)) return 1;
   }
   if (!twin) options.bay_modules.clear();  // Every bay is the layout's: N bays.
   const PlanResult r = twin ? PlanMixed(*layout, *twin, paths, sha, twin_sha, options)

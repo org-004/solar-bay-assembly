@@ -43,46 +43,25 @@
 #include "layout/layout.h"
 #include "layout/layout_model.h"
 #include "layout/layout_plan.h"
+#include "layout/torque_limits.h"
 
 namespace cell::layout {
 
 inline constexpr char kTorqueGateName[] = "motor_torque_ratio";
 
-// The gate's limit of a catalogue model (task 220, measured again by tasks
-// 228 and 227): 1.0 less physics' largest excess over inverse dynamics on that
-// model's arms, rounded down to 0.01. Task 227 measured it on the motors from
-// KUKA's data (models/*.xml: armature and torque limits, task 227) on
-// rover_cell_v12 and rover_cell_v12_m8 (v40), bay 0, every arm and stage,
-// with every servo's force limit lifted four times so that none clips,
-// physics playing legs on the smooth reference (layout/layout_leg_spline.h;
-// docs/rover-cell-v41/README.md). Task 228's figures on the old motors were
-// KR 210 0.92, KR 20 0.89, KR 10 0.90. 1.0 for a model without a measurement
-// (none is gated today).
-inline constexpr double kTorqueLimitKr210 = 0.88;
-inline constexpr double kTorqueLimitKr20 = 0.90;
-inline constexpr double kTorqueLimitKr10 = 0.93;
-double TorqueLimitOf(const std::string& key);
 // The limits and their measure, as the gate's basis states them.
 inline constexpr char kTorqueLimitBasis[] =
     "limits physics-safe (task 220, measured again by tasks 228 and 227): 1.0 less physics' "
     "largest excess over inverse dynamics, servos unclipped, legs on a smooth reference, motors "
     "from KUKA's data (task 227), rover_cell_v12 and _m8 bay 0: KR 210 0.88 (+0.1184, "
     "module_arm_a j4), KR 20 0.90 (+0.0912, pin_arm_b j2), KR 10 0.93 (+0.0655, bolt_arm j1)";
+// Added to the basis when a gated arm carries a two-module gripper (task 385).
+inline constexpr char kTorqueLimitPairBasis[] =
+    "a KR 210 with a two-module gripper holding one module off the flange's axis (held module or "
+    "module pair open) 0.86, its time-optimal legs too (task 385 from run 369: +0.1310, "
+    "rover_cell_line_l and _m8 bay 0, step 41, module_arm j3, frame 1's module held 0.572 m off "
+    "the axis; holding nothing at most +0.1052, the closed pair +0.0861: the model's 0.88)";
 
-// The gate's limit of a catalogue model for a leg timed time-optimally
-// (Segment::path_speed on an approach or a retreat, arm field
-// leg_time_optimal, task 268): 1.0 less physics' largest excess over inverse
-// dynamics on such legs, measured as the limits above (servos lifted four
-// times, legs on the smooth reference) but segment by segment (a leg's own
-// peak against the larger of its and the segment before it's inverse
-// dynamics; docs/rover-cell-v43-legs/segments.py), on rover_cell_v15_legs_m8
-// bay 0 (seed 1): KR 210 +0.0549 (0.94), KR 20 +0.1257 (0.87), KR 10 none
-// over 5 legs (1.00); each held at most at its model's gate above, which is
-// not loosened: KR 210 0.88, KR 20 0.87, KR 10 0.93.
-inline constexpr double kLegToppLimitKr210 = 0.88;
-inline constexpr double kLegToppLimitKr20 = 0.87;
-inline constexpr double kLegToppLimitKr10 = 0.93;
-double LegToppLimitOf(const std::string& key);
 inline constexpr char kLegToppLimitBasis[] =
     "time-optimal legs (task 268) against their own physics-safe limits, measured segment by "
     "segment on rover_cell_v15_legs_m8 bay 0, servos unclipped, each at most its model's: "
@@ -95,7 +74,8 @@ struct ArmTorque {
   bool gated = false;
   std::string why;            // Not gated: why.
   double ratio = 0.0;         // Worst |force| / limit, rounded to 4 decimals.
-  double limit = 1.0;         // The gate's limit for this arm (TorqueLimitOf).
+  double limit = 1.0;         // The gate's limit at the figure's segment (TorqueLimitOf).
+  bool pair_limit = false;    // The limit is the pair gripper's (not in the file).
   std::string axis;           // "j1" to "j6" or "track"; "" when no segment.
   int step = -1, bay = -1;    // Where the worst is; -1 when no segment.
   std::string segment;        // "move wait -> tools", "approach", "work", ...

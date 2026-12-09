@@ -139,11 +139,11 @@ page itself (task 336). The wages were read from the BLS public API (below).
 ```
 ## The site model's figures at this tree (site/site_run.py's reference case, run here)
 
-cell v54 (rover_cell_line_m), fleet 10, 9.11 h worked a day, the cell's uptime 0.769, 0 moves of the cell
+cell v55 (rover_cell_line_n), fleet 10, 9.11 h worked a day, the cell's uptime 0.769, 0 moves of the cell
 rover-set: 1299 modules a day, 0.805 MW a day; the row-end crew's: 145 modules a day; the site's whole: 1444 modules a day, 0.895 MW a day; the site 120.6 MWdc in 134.7 days
 people a shift low / reference / high: the system's 4 / 7 / 9, the row-end crew 2 / 3 / 4; the move crew 4 / 5 / 6 a move
 
-## Priced list: rover_cell_line_m (108 rows of rover_cell/mass/rows.csv), 10 rovers and the spares kit, USD
+## Priced list: rover_cell_line_n (108 rows of rover_cell/mass/rows.csv), 10 rovers and the spares kit, USD
 
 | line | scope | qty | low | high | basis |
 |---|---|---|---|---|---|
@@ -301,14 +301,14 @@ AGAINST HAND (tracker labour 0.59-1.22): the system overlapping hand, the whole 
 | the crew by trade at its low / high case (site_crew.py), at the mid hours and factor | 0.870 | 1.426 | 0.556 |
 | life 3 y / 10 y | 1.421 | 1.054 | 0.367 |
 | hours paid 15.43 / 17.43 h x loaded factor 1.5 / 2.0, the reference crew | 1.067 | 1.369 | 0.302 |
-| days worked 50 % / 80 % | 1.457 | 1.212 | 0.246 |
+| days worked 50 % / 80 % | 1.458 | 1.212 | 0.246 |
 | capital at its low / high | 1.089 | 1.334 | 0.245 |
 | the site model's MW a day -10 % / +10 % (0.725 / 0.886) | 1.340 | 1.106 | 0.234 |
-| one person a shift less / more (USD 29.69 an hour, the system's mean) | 1.106 | 1.317 | 0.212 |
+| one person a shift less / more (USD 29.69 an hour, the system's mean) | 1.106 | 1.318 | 0.212 |
 | capital charged at 8 %/yr / none | 1.291 | 1.212 | 0.079 |
 | wear 5 % / 10 % of hardware a year | 1.180 | 1.243 | 0.063 |
 | transport a site low / high | 1.182 | 1.241 | 0.059 |
-| power low / high | 1.207 | 1.217 | 0.009 |
+| power low / high | 1.208 | 1.217 | 0.009 |
 
 MOST SENSITIVE: the crew by trade at its low / high case (site_crew.py), at the mid hours and factor (0.870 / 1.426); life 3 y / 10 y (1.421 / 1.054); hours paid 15.43 / 17.43 h x loaded factor 1.5 / 2.0, the reference crew (1.067 / 1.369)
 ```
