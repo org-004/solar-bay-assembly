@@ -1,6 +1,8 @@
 /* The landing page's style (tools/landing/build.py). No scripts; the fonts are served beside it.
-   Layout: a drawing set. Each section is a sheet on one grid; a figure is a plate with crop
-   marks; every number carries its provenance mark; the footer is the drawing's title block. */
+   Layout: a drawing set on blueprint paper. One theme, light: bluish-white paper under a
+   drafting grid, blueprint-navy ink, one sun amber. Each section is a sheet on one grid; a
+   figure is a plate with crop marks; every number carries its provenance mark; the footer is
+   the drawing's title block. */
 @font-face {
   font-family: "Archivo"; font-style: normal; font-weight: 100 900; font-stretch: 62% 125%;
   font-display: swap; src: url(fonts/archivo-latin.woff2) format("woff2");
@@ -14,30 +16,30 @@
   src: url(fonts/plexmono-500-latin.woff2) format("woff2");
 }
 :root {
-  /* aluminium white, module blue-black, steel greys, one sun amber */
-  --ground: #f3f5f6; --sheet: #ffffff; --ink: #0d1a26; --ink-2: #44535f; --ink-3: #7a8894;
-  --rule: #cfd7dd; --rule-2: #e3e8eb; --done: #1c3d63; --todo: #c3ced6; --sun: #e58a00;
+  /* blueprint paper, its grid, navy ink in three weights, blue rules, one sun amber */
+  --ground: #f1f6fb; --sheet: #fbfdff; --ink: #0c2a4d; --ink-2: #3a5577; --ink-3: #6b86a6;
+  --rule: #b7cde4; --rule-2: #d8e5f2; --done: #1d5fae; --todo: #c4d7ec; --sun: #e58a00;
+  --grid: rgba(29, 95, 174, .075); --grid-major: rgba(29, 95, 174, .15); --cell: 24px;
+  color-scheme: light;
   --sans: "Archivo", "Helvetica Neue", Arial, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --gutter: clamp(1rem, 4vw, 2.5rem); --col: 76rem;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --ground: #0a131b; --sheet: #101c26; --ink: #e9eef2; --ink-2: #a7b4bf; --ink-3: #71808c;
-    --rule: #263541; --rule-2: #18252f; --done: #8fbdea; --todo: #22313d; --sun: #ffab2e;
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --ground: #0a131b; --sheet: #101c26; --ink: #e9eef2; --ink-2: #a7b4bf; --ink-3: #71808c;
-  --rule: #263541; --rule-2: #18252f; --done: #8fbdea; --todo: #22313d; --sun: #ffab2e;
-  color-scheme: dark;
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 body {
-  margin: 0; background: var(--ground); color: var(--ink);
+  margin: 0; color: var(--ink);
+  /* the drafting grid: a fine cell, every fifth line stronger, centred on the page's column */
+  background-color: var(--ground);
+  background-image:
+    linear-gradient(var(--grid-major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-major) 1px, transparent 1px),
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: calc(5 * var(--cell)) calc(5 * var(--cell)), calc(5 * var(--cell)) calc(5 * var(--cell)),
+    var(--cell) var(--cell), var(--cell) var(--cell);
+  background-position: 50% 0;
   font: 400 1.0625rem/1.6 var(--sans); font-stretch: 100%;
   -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
 }

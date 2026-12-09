@@ -32,10 +32,14 @@ python3 tools/landing/landing_test.py         # or bazel test //tools/landing:la
 - `docs/rover-cell-rail-790/rail.py`: the module joint's dimensions for its section drawing, its
   checks and least margins; the chosen version's scorecard gates for the verification table.
 - `docs/landing/films.json`: the page's videos (30 frames a second, 1,280 px, with a poster
-  frame) and what each is a recording of. The cell's film is shown while its version and plan
-  are the chosen ones, and the placement's while it is of the commit `recording.json` names;
-  otherwise the page falls back to the GIF the tree records. `tools/video/landing_films.sh`
-  records the cell's two after a new version is chosen; the placement's entry holds its commands.
+  frame) and what each is a recording of. The cell's two are shown while their version is the
+  chosen one, or while the chosen one is the version they were recorded to stand in for
+  (`shown_for`: an earlier version recorded on the owner's word, `VERSION=vNN`); the page then
+  names the version the recording is of, with that version's cycle and arms, and says whose the
+  page's figures are. The placement's is shown while it is of the commit `recording.json` names.
+  Otherwise the page falls back to the GIF the tree records. `tools/video/landing_films.sh`
+  records the cell's two after a new version is chosen, with the close-up's words; the
+  placement's entry holds its commands.
 - `docs/rover-cell-line-k/module.gif` (shown only when there is no film of the joint) and
   `docs/site/site.gif`: the joint's close-up and the site's timelapse.
 - `site/reference_site.json`: the assumptions shown, with their value and basis. The page is a
