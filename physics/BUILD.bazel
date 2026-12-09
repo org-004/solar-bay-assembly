@@ -29,10 +29,17 @@ MODELS_COMMON = ["//models:common.xml"]
 # is read there (layout/layout.h, ChosenLayout), not in a layout file.
 # A portal rover reads its figures from run 105's portal envelope, superseded
 # by run 145 and kept for the portal cells (layout/layout_rover.h).
-LAYOUT_FILES = ["//rover_cell:layout_files"] + [
-    "//rover_cell:versions.json",
+#
+# The tests that never open the registry (traced with strace in task 435) take
+# LAYOUT_ONLY_FILES instead, so that an edit to rover_cell/versions.json alone
+# reruns none of them (layout/BUILD.bazel says the same). A test that starts to read
+# the registry fails on the missing file (ChosenLayout: "cannot open the file"): give
+# it LAYOUT_FILES.
+LAYOUT_ONLY_FILES = ["//rover_cell:layout_files"] + [
     "//interfaces:rover_envelope_105_portal.json",
 ]
+
+LAYOUT_FILES = LAYOUT_ONLY_FILES + ["//rover_cell:versions.json"]
 
 PLAN_FILES = ["//rover_cell:plan_files"]
 
@@ -321,7 +328,7 @@ cc_test(
     name = "physics_pair_test",
     size = "large",
     srcs = ["physics_pair_test.cc"],
-    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES,
+    data = LAYOUT_ONLY_FILES + LAYOUT_MODEL_FILES + PLAN_FILES,
     env = LAYOUT_ENV | {"PLAN_DIR": "rover_cell/plans"},
     tags = takes_mib(1400),
     deps = [
