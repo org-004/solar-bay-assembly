@@ -35,6 +35,7 @@ DROP = [("arms", "KUKA KR 20 R1810-2: rivet arms"),
         ("power", "compressed air filters"),
         ("power", "power distribution enclosure"),
         ("power", "power distribution fittings"),
+        ("tools", "XY float"),               # L's floats (task 381); M has its own in the twin mount
         ("skid", ""), ("pedestals", "")]
 
 KUKA10 = ("https://www.kuka.com/-/media/kuka-downloads/imported/6b77eecacfe542d3b736af377562ecaa/"
