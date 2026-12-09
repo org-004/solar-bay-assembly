@@ -484,13 +484,13 @@ def build(tree, out, commit_given=None):
 
     def of_version(key):
         """The film `key` and the registered version it is a recording of, when the page may show
-        it: its plan is that version's, and the version is the chosen one or the chosen one is the
-        version it was recorded to stand in for (shown_for). Else None."""
+        it: its plan is that version's, and the version is the chosen one or the film is pinned
+        (recorded on the owner's word to be shown whichever version is chosen). Else None."""
         f = film.get(key)
         fv = [x for x in reg.versions if f and x["id"] == f.get("version")]
         if not fv or fv[0]["plan"]["sha256"] != f.get("plan_sha256"):
             return None
-        if f["version"] != v["id"] and f.get("shown_for") != v["id"]:
+        if f["version"] != v["id"] and not f.get("pinned"):
             return None
         return f, fv[0]
 

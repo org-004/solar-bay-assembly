@@ -19,10 +19,10 @@
 # shows the film only while its figures are the page's.
 #
 # VERSION=vNN records that registered version in place of the chosen one (the owner's word:
-# the design the project is moving to). Its entries then say shown_for: the chosen version
-# they stand in for. The page shows a film while its version is the chosen one or the chosen
-# one is its shown_for, and says which version it is of; once another version is chosen it
-# falls back to that version's GIF until this is run again.
+# the design the project is moving to). Its entries then say pinned: the page shows them
+# whichever version is chosen, and says which version each is of, until this is run again
+# without VERSION. A film that is not pinned is shown while its version is the chosen one; once
+# another is chosen the page falls back to that version's GIF until this is run again.
 #
 # The module film's window, camera and words are chosen by hand for each layout (the case
 # below): a layout without them is refused. The placement's film is the field placement's and
@@ -54,7 +54,7 @@ print(v["id"], plan["layout"], v["plan"]["sha256"], plan["bay_planned_s"], chose
 PY
 )
 [ -n "$chosen" ] || exit 1
-shown_for=""; [ "$version" != "$chosen" ] && shown_for=$chosen
+pinned=""; [ "$version" != "$chosen" ] && pinned=yes
 
 MODULE_FROM=""
 case $layout in
@@ -77,27 +77,28 @@ record() {   # KEY SPEED FROM TO POSTER_AT SHOWS CAPTION camera...
   echo "landing_films: $key: $cmd"
   POSTER_AT=$poster $cmd
   python3 -I -B - "$key" "$version" "$layout" "$sha" "$commit" "$speed" "$from" "$to" "$shows" \
-    "POSTER_AT=$poster $cmd" "$shown_for" "$caption" <<'PY'
+    "POSTER_AT=$poster $cmd" "$pinned" "$caption" <<'PY'
 import json, os, sys
-key, version, layout, sha, commit, speed, t0, t1, shows, cmd, shown_for, caption = sys.argv[1:]
+key, version, layout, sha, commit, speed, t0, t1, shows, cmd, pinned, caption = sys.argv[1:]
 path = "docs/landing/films.json"
 doc = {"films": {}}
 if os.path.isfile(path):
     with open(path, encoding="utf-8") as f:
         doc = json.load(f)
 doc["about"] = ("The landing page's videos (tools/landing/build.py) and what each is a recording of. "
-                "tools/video/landing_films.sh writes the cell's two. The page shows one while its version "
-                "is the chosen one or the chosen one is its shown_for (a version recorded on the owner's "
-                "word in place of the chosen one), and the placement's while it is of the commit "
-                "field_placement/recording.json names; else the GIF the tree records.")
+                "tools/video/landing_films.sh writes the cell's two and the site's. The page shows one of the "
+                "cell's while its version is the chosen one, or whichever version is chosen while it is pinned "
+                "(a version recorded on the owner's word in place of the chosen one, VERSION=vNN); the "
+                "placement's while it is of the commit field_placement/recording.json names; the site's while "
+                "the figures it carries are the page's; else the GIF the tree records.")
 film = {
     "video": "docs/landing/%s.mp4" % key, "poster": "docs/landing/%s.jpg" % key,
     "version": version, "layout": layout, "plan_sha256": sha, "recorded_at": commit,
     "schedule_seconds_a_second": float(speed), "from_s": float(t0), "to_s": float(t1),
     "shows": shows + ", the committed plan played back (viewer_layout --play, not physics)", "command": cmd,
 }
-if shown_for:
-    film["shown_for"] = shown_for
+if pinned:
+    film["pinned"] = True
 if caption:
     film["caption"] = caption
 doc["films"][key] = film

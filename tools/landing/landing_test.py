@@ -173,7 +173,7 @@ def sources(got):
     want["process_assumed_s"] = card["process"]["all_assumed_s"]
 
     # A film recorded of another registered version than the chosen one (docs/landing/films.json,
-    # shown_for): the page names that version and gives its own cycle and arms beside the film.
+    # pinned): the page names that version and gives its own cycle and arms beside the film.
     if os.path.isfile(os.path.join(TREE, "docs/landing/films.json")):
         films = load("docs/landing/films.json")["films"]
         for key, name in (("cell", "cell_film"), ("module", "joint_film")):
