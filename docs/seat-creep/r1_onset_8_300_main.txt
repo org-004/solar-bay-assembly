@@ -1,0 +1,12 @@
+$ for K in 0 1 2 3 4 5 6 7 8 9; do P6_TRACE=/tmp/p6_d$K placement_sweep --bay 8 --tyre-k 300 --draw $K; docs/seat-creep/p6_table.sh /tmp/p6_d$K_8 summary; done   # main 1ec49f9
+# P6 is phase_s[5] of the draw (the trace starts after the approach move, 0 s here). Creep: v_seat > 0.1 s.
+draw 0: seat speed reached at P6+1.558 s: gap 0.199 mm, ring -0.18 mm; gap max after 0.207 mm; v_seat 0.017 s; P6 slide ends at P6+1.574 s
+draw 1: seat speed reached at P6+1.558 s: gap 0.300 mm, ring -0.09 mm; gap max after 0.455 mm; v_seat 0.307 s; P6 slide ends at P6+1.864 s
+draw 2: seat speed reached at P6+1.557 s: gap 0.290 mm, ring -0.12 mm; gap max after 0.501 mm; v_seat 0.327 s; P6 slide ends at P6+1.884 s
+draw 3: seat speed reached at P6+1.564 s: gap 0.204 mm, ring +0.06 mm; gap max after 0.204 mm; v_seat 0.011 s; P6 slide ends at P6+1.575 s
+draw 4: seat speed not reached: the camera ends the slide braking at 2.3 mm/s, gap 0.190 mm a step before; v_seat 0.000 s; P6 slide ends at P6+1.554 s
+draw 5: seat speed reached at P6+1.557 s: gap 0.165 mm, ring -0.24 mm; gap max after 0.165 mm; v_seat 0.002 s; P6 slide ends at P6+1.559 s
+draw 6: seat speed reached at P6+1.563 s: gap 0.212 mm, ring +0.04 mm; gap max after 0.212 mm; v_seat 0.021 s; P6 slide ends at P6+1.584 s
+draw 7: seat speed reached at P6+1.559 s: gap 0.274 mm, ring -0.04 mm; gap max after 0.482 mm; v_seat 0.310 s; P6 slide ends at P6+1.869 s
+draw 8: seat speed not reached: the camera ends the slide braking at 3.0 mm/s, gap 0.174 mm a step before; v_seat 0.000 s; P6 slide ends at P6+1.544 s
+draw 9: seat speed reached at P6+1.567 s: gap 0.181 mm, ring +0.15 mm; gap max after 0.181 mm; v_seat 0.003 s; P6 slide ends at P6+1.569 s

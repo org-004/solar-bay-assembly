@@ -1,0 +1,4 @@
+$ for K in 0 1 2; do P6_TRACE=/tmp/p6_d$K placement_sweep --bay 8 --tyre-k 300 --draw $K --seat-zone 0.4; docs/seat-creep/p6_table.sh /tmp/p6_d$K_8 summary; done   # main 1ec49f9 with the branch's seat zone
+draw 0: seat speed not reached: the camera ends the slide braking at 3.7 mm/s, gap 0.171 mm a step before; v_seat 0.000 s; P6 slide ends at P6+1.529 s
+draw 1: seat speed not reached: the camera ends the slide braking at 3.1 mm/s, gap 0.161 mm a step before; v_seat 0.000 s; P6 slide ends at P6+1.539 s
+draw 2: seat speed not reached: the camera ends the slide braking at 3.1 mm/s, gap 0.184 mm a step before; v_seat 0.000 s; P6 slide ends at P6+1.539 s

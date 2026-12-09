@@ -13,7 +13,9 @@ if [ "$2" = summary ]; then
     $2==7 && !on {on=1; ton=t; gon=$9; rg=1e3*($3+$9)-102.5-16.1*$4}
     on && $9>gmax {gmax=$9}
     {last=t; seat+=($2==7)*0.0005}
-    END{printf "seat speed reached at P6+%.3f s: gap %.3f mm, ring %+.2f mm; gap max after %.3f mm; v_seat %.3f s; P6 slide ends at P6+%.3f s\n", ton-t0, 1e3*gon, rg, 1e3*gmax, seat, last-t0}' $f
+    $2!=14 {lv=$4; lg=$9}
+    END{if (!on) {printf "seat speed not reached: the camera ends the slide braking at %.1f mm/s, gap %.3f mm a step before; v_seat 0.000 s; P6 slide ends at P6+%.3f s\n", 1e3*lv, 1e3*lg, last-t0; exit}
+        printf "seat speed reached at P6+%.3f s: gap %.3f mm, ring %+.2f mm; gap max after %.3f mm; v_seat %.3f s; P6 slide ends at P6+%.3f s\n", ton-t0, 1e3*gon, rg, 1e3*gmax, seat, last-t0}' $f
   exit 0
 fi
 n=$(wc -l < $f)
