@@ -71,16 +71,16 @@
     {
       "name": "mass_in_transit_kg",
       "rank": "P0",
-      "value": 14648.4,
+      "value": 13201.7,
       "unit": "kg",
       "better": "lower",
       "known": "counted",
-      "basis": "the whole cell in transit, everything counted (owner, 2026-12-08): the sum of its 99 rows of rover_cell/mass/rows.csv; published 5653.2, derived 5671.6, ours 3323.6 kg; no generator (the cell runs on site power)"
+      "basis": "the whole cell in transit, everything counted (owner, 2026-12-08): the sum of its 106 rows of rover_cell/mass/rows.csv; published 5947.3, derived 5938.8, ours 1315.6 kg; no generator (the cell runs on site power)"
     },
     {
       "name": "transit_load_a_kg",
       "rank": "beside",
-      "value": 7600.5,
+      "value": 6842.1,
       "unit": "kg",
       "better": "lower",
       "known": "counted",
@@ -89,7 +89,7 @@
     {
       "name": "transit_load_b_kg",
       "rank": "beside",
-      "value": 7047.9,
+      "value": 6359.6,
       "unit": "kg",
       "better": "lower",
       "known": "counted",
@@ -98,16 +98,16 @@
     {
       "name": "assumed_kg",
       "rank": "P1",
-      "value": 8995.2,
+      "value": 7254.4,
       "unit": "kg",
       "better": "lower",
       "known": "counted",
-      "basis": "kilograms whose basis is not published: derived 5671.6 + ours 3323.6"
+      "basis": "kilograms whose basis is not published: derived 5938.8 + ours 1315.6"
     },
     {
       "name": "assumed_kg_derived",
       "rank": "beside",
-      "value": 5671.6,
+      "value": 5938.8,
       "unit": "kg",
       "better": "lower",
       "known": "counted",
@@ -116,7 +116,7 @@
     {
       "name": "assumed_kg_ours",
       "rank": "beside",
-      "value": 3323.6,
+      "value": 1315.6,
       "unit": "kg",
       "better": "lower",
       "known": "counted",
@@ -387,7 +387,7 @@
     },
     {
       "name": "transit_load_a_kg",
-      "figure": 7600.5,
+      "figure": 6842.1,
       "limit": 13608.0,
       "unit": "kg",
       "holds": "<=",
@@ -396,7 +396,7 @@
     },
     {
       "name": "transit_load_b_kg",
-      "figure": 7047.9,
+      "figure": 6359.6,
       "limit": 13608.0,
       "unit": "kg",
       "holds": "<=",
@@ -845,10 +845,10 @@
     {
       "platform": "a",
       "category": "controllers",
-      "item": "KR C4 smallsize-2 cabinet, rail arms (rail_arm_0/1)",
+      "item": "KR C5 controller, rail arms (rail_arm_0/1)",
       "qty": 2,
-      "unit_kg": 60.0,
-      "kg": 120.0,
+      "unit_kg": 22.0,
+      "kg": 44.0,
       "basis": "published"
     },
     {
@@ -899,11 +899,11 @@
     {
       "platform": "a",
       "category": "controllers",
-      "item": "KR C4 cabinet, module arm (module_arm_a)",
+      "item": "KR C5 in a dualcab, module arm (module_arm_a)",
       "qty": 1,
-      "unit_kg": 150.0,
-      "kg": 150.0,
-      "basis": "published"
+      "unit_kg": 92.0,
+      "kg": 92.0,
+      "basis": "derived"
     },
     {
       "platform": "a",
@@ -953,11 +953,11 @@
     {
       "platform": "b",
       "category": "controllers",
-      "item": "KR C4 cabinet, module arm (module_arm_b)",
+      "item": "KR C5 in a dualcab, module arm (module_arm_b)",
       "qty": 1,
-      "unit_kg": 150.0,
-      "kg": 150.0,
-      "basis": "published"
+      "unit_kg": 92.0,
+      "kg": 92.0,
+      "basis": "derived"
     },
     {
       "platform": "b",
@@ -1007,10 +1007,10 @@
     {
       "platform": "b",
       "category": "controllers",
-      "item": "KR C4 compact cabinet, nut arms (nut_arm_0/1)",
+      "item": "KR C5 micro, nut arms (nut_arm_0/1)",
       "qty": 2,
-      "unit_kg": 33.0,
-      "kg": 66.0,
+      "unit_kg": 9.8,
+      "kg": 19.6,
       "basis": "published"
     },
     {
@@ -1079,20 +1079,20 @@
     {
       "platform": "a",
       "category": "power",
-      "item": "vacuum pump for module gripper a",
-      "qty": 1,
-      "unit_kg": 25.0,
-      "kg": 25.0,
-      "basis": "ours"
+      "item": "electric vacuum pump Schmalz ECBPi 12 24V-DC (10.03.01.00364), module gripper a",
+      "qty": 2,
+      "unit_kg": 0.775,
+      "kg": 1.55,
+      "basis": "published"
     },
     {
       "platform": "b",
       "category": "power",
-      "item": "vacuum pump for module gripper b",
-      "qty": 1,
-      "unit_kg": 25.0,
-      "kg": 25.0,
-      "basis": "ours"
+      "item": "electric vacuum pump Schmalz ECBPi 12 24V-DC (10.03.01.00364), module gripper b",
+      "qty": 2,
+      "unit_kg": 0.775,
+      "kg": 1.55,
+      "basis": "published"
     },
     {
       "platform": "b",
@@ -1115,73 +1115,109 @@
     {
       "platform": "a",
       "category": "stands and magazines",
-      "item": "rail magazine, two lanes (stocks.rails), empty",
+      "item": "rail magazine frame, two lanes 0.95 x 0.30 x 0.96 m, 80/20 1530 aluminium",
       "qty": 1,
-      "unit_kg": 120.0,
-      "kg": 120.0,
+      "unit_kg": 63.7,
+      "kg": 63.7,
+      "basis": "derived"
+    },
+    {
+      "platform": "a",
+      "category": "stands and magazines",
+      "item": "rail magazine guides, stops, brackets and fasteners",
+      "qty": 1,
+      "unit_kg": 10.0,
+      "kg": 10.0,
       "basis": "ours"
     },
     {
       "platform": "a",
       "category": "stands and magazines",
-      "item": "module pallet dock (pallet 0, beside platform a)",
-      "qty": 1,
-      "unit_kg": 250.0,
-      "kg": 250.0,
-      "basis": "ours"
+      "item": "module pallet dock (pallet 0, beside platform a): two Uline H-2508 pallet stands",
+      "qty": 2,
+      "unit_kg": 113.4,
+      "kg": 226.8,
+      "basis": "published"
     },
     {
       "platform": "b",
       "category": "stands and magazines",
-      "item": "module pallet dock (pallet 1, beside platform b)",
-      "qty": 1,
-      "unit_kg": 250.0,
-      "kg": 250.0,
-      "basis": "ours"
+      "item": "module pallet dock (pallet 1, beside platform b): two Uline H-2508 pallet stands",
+      "qty": 2,
+      "unit_kg": 113.4,
+      "kg": 226.8,
+      "basis": "published"
     },
     {
       "platform": "a",
       "category": "stands and magazines",
-      "item": "tube feed stand (+Y end), two trestles",
-      "qty": 1,
-      "unit_kg": 300.0,
-      "kg": 300.0,
-      "basis": "ours"
+      "item": "tube feed stand (+Y end): Sumner Hi Pro-Jack ST-871 vee head stands",
+      "qty": 2,
+      "unit_kg": 10.4,
+      "kg": 20.8,
+      "basis": "published"
     },
     {
       "platform": "b",
       "category": "power",
-      "item": "air compressor, rotary screw ~3 m3/min at 7 bar",
+      "item": "air compressor Atlas Copco GA 11 VSD+ FF (integrated refrigerant dryer), 400 V",
       "qty": 1,
-      "unit_kg": 450.0,
-      "kg": 450.0,
-      "basis": "ours"
+      "unit_kg": 271.0,
+      "kg": 271.0,
+      "basis": "published"
     },
     {
       "platform": "b",
       "category": "power",
-      "item": "air receiver 500 l, dryer, filters",
+      "item": "air receiver 200 l vertical 11 bar (ABAC V200 Vitroflex 4101000952)",
       "qty": 1,
-      "unit_kg": 200.0,
-      "kg": 200.0,
+      "unit_kg": 54.0,
+      "kg": 54.0,
+      "basis": "published"
+    },
+    {
+      "platform": "b",
+      "category": "power",
+      "item": "compressed air filters, regulator and drops to four supply units",
+      "qty": 1,
+      "unit_kg": 10.0,
+      "kg": 10.0,
       "basis": "ours"
     },
     {
       "platform": "a",
       "category": "power",
-      "item": "power distribution cabinet (main switch, breakers)",
+      "item": "power distribution enclosure, Rittal AX 1060.000 600 x 600 x 210 mm sheet steel IP66",
       "qty": 1,
-      "unit_kg": 150.0,
-      "kg": 150.0,
+      "unit_kg": 22.0,
+      "kg": 22.0,
+      "basis": "published"
+    },
+    {
+      "platform": "a",
+      "category": "power",
+      "item": "power distribution fittings: main switch, breakers, RCDs, terminals, glands",
+      "qty": 1,
+      "unit_kg": 12.0,
+      "kg": 12.0,
       "basis": "ours"
     },
     {
       "platform": "a",
       "category": "cabling",
-      "item": "cable trays and platform power/data cabling",
+      "item": "cable tray a metre (Legrand Cablofil CF54/100 wire mesh)",
+      "qty": 12,
+      "unit_kg": 0.81,
+      "kg": 9.72,
+      "basis": "derived"
+    },
+    {
+      "platform": "a",
+      "category": "cabling",
+      "item": "platform power, data and safety cabling (feeders to each cabinet and unit)",
       "qty": 1,
-      "unit_kg": 100.0,
-      "kg": 100.0,
+      "unit_kg": 60.0,
+      "kg": 60.0,
       "basis": "ours"
     },
     {
@@ -1214,19 +1250,37 @@
     {
       "platform": "b",
       "category": "power",
-      "item": "power distribution cabinet (main switch, breakers)",
+      "item": "power distribution enclosure, Rittal AX 1060.000 600 x 600 x 210 mm sheet steel IP66",
       "qty": 1,
-      "unit_kg": 150.0,
-      "kg": 150.0,
+      "unit_kg": 22.0,
+      "kg": 22.0,
+      "basis": "published"
+    },
+    {
+      "platform": "b",
+      "category": "power",
+      "item": "power distribution fittings: main switch, breakers, RCDs, terminals, glands",
+      "qty": 1,
+      "unit_kg": 12.0,
+      "kg": 12.0,
       "basis": "ours"
     },
     {
       "platform": "b",
       "category": "cabling",
-      "item": "cable trays and platform power/data cabling",
+      "item": "cable tray a metre (Legrand Cablofil CF54/100 wire mesh)",
+      "qty": 12,
+      "unit_kg": 0.81,
+      "kg": 9.72,
+      "basis": "derived"
+    },
+    {
+      "platform": "b",
+      "category": "cabling",
+      "item": "platform power, data and safety cabling (feeders to each cabinet and unit)",
       "qty": 1,
-      "unit_kg": 100.0,
-      "kg": 100.0,
+      "unit_kg": 60.0,
+      "kg": 60.0,
       "basis": "ours"
     },
     {
@@ -1259,10 +1313,19 @@
     {
       "platform": "a",
       "category": "controllers",
-      "item": "cell PLC and safety controller cabinet",
+      "item": "cell PLC and safety enclosure, Rittal AX 1060.000 600 x 600 x 210 mm",
       "qty": 1,
-      "unit_kg": 60.0,
-      "kg": 60.0,
+      "unit_kg": 22.0,
+      "kg": 22.0,
+      "basis": "published"
+    },
+    {
+      "platform": "a",
+      "category": "controllers",
+      "item": "cell PLC, safety controller, I/O, 24 V supply (contents)",
+      "qty": 1,
+      "unit_kg": 8.0,
+      "kg": 8.0,
       "basis": "ours"
     },
     {
@@ -1277,10 +1340,10 @@
     {
       "platform": "a",
       "category": "controllers",
-      "item": "KR C4 smallsize-2 cabinet, rivet arms (rivet_arm_0a/1a)",
+      "item": "KR C5 controller, rivet arms (rivet_arm_0a/1a)",
       "qty": 2,
-      "unit_kg": 60.0,
-      "kg": 120.0,
+      "unit_kg": 22.0,
+      "kg": 44.0,
       "basis": "published"
     },
     {
@@ -1331,10 +1394,10 @@
     {
       "platform": "b",
       "category": "controllers",
-      "item": "KR C4 smallsize-2 cabinet, rivet arms (rivet_arm_0b/1b)",
+      "item": "KR C5 controller, rivet arms (rivet_arm_0b/1b)",
       "qty": 2,
-      "unit_kg": 60.0,
-      "kg": 120.0,
+      "unit_kg": 22.0,
+      "kg": 44.0,
       "basis": "published"
     },
     {
