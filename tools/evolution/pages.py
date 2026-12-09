@@ -822,9 +822,9 @@ def transport_lines(root):
             "%.2f m and %s kg with everything the envelope lists, %s, on **%s**: %s." % (
                 r["fleet"], rv["length_m"], rv["width_m"], rv["height_m"], "{:,.1f}".format(rv["mass_kg"]),
                 today["how"], trucks(n_today), fleet_t(today)), "",
-            "![Proposed, not decided: the fleet with a rover 1.29 m wide, on %s](%s)" % (
+            "![Run 328's lever, in the envelope since task 355: the fleet with a rover 1.29 m wide, on %s](%s)" % (
                 trucks(prop["count"]), pics["fleet_proposed"]["path"]), "",
-            "*Proposed, not decided* (run 328's lever): %s, on **%s**: %s." % (
+            "*Run 328's lever, the envelope's width since task 355*: %s, on **%s**: %s." % (
                 prop["how"], trucks(prop["count"]), fleet_t(prop)), "",
             "What is the model's own geometry: the cell (stowed, the checker's transport model; working, the "
             "layout and its plan). Drawn from dimensions with their sources (`docs/transport/vehicles.json`): "

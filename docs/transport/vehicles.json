@@ -211,7 +211,7 @@
   "what": "Run 328's way that needs no change to today's rover (its best without a lifting frame or a new body), and its lever that needs one, labelled proposed.",
   "today": {
    "form": "F3",
-   "how": "single file, each rover drives itself up a 36 ft mobile yard ramp onto a 53 ft flatbed",
+   "how": "each rover drives itself up a 36 ft mobile yard ramp onto a 53 ft flatbed, as many abreast as the deck's width takes (the envelope's body: two at 1.29 m since task 355, single file at 1.40)",
    "body_width_m": null,
    "gap_along_m": {
     "value": 0.15,
@@ -219,6 +219,13 @@
     "basis": "ours",
     "source": "FLEET",
     "note": "run 328: chains go in 0.15 m gaps between rovers in file"
+   },
+   "gap_across_m": {
+    "value": 0.01,
+    "unit": "m",
+    "basis": "derived",
+    "source": "FLEET",
+    "note": "run 328: 10 mm between two rovers abreast inside 102 in (as proposed; task 355 set the envelope's body to 1.29 m)"
    }
   },
   "proposed": {

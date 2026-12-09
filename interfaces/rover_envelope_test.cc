@@ -2,7 +2,8 @@
 // every field of the spec and the fields runs 105, 145 and 194 added, with
 // their units, in order; a value for every field but the six left open,
 // which the reader refuses; figures that hold together; the two bays of the
-// mix asked for by module count (run 194). The portal it
+// mix asked for by module count (run 194); task 355's suspension and 1.29 m
+// body (run 352). The portal it
 // replaced (run 105) stays readable, status "superseded", with the figures
 // the portal cells read. The reader refuses to hand out a figure that is not
 // set.
@@ -87,6 +88,22 @@ const std::vector<std::pair<std::string, std::string>> kFields = {
     {"drive_added_power_peak", "W"},
     {"sensors_mass", "kg"},
     {"sensors_power", "W"},
+    // Added by task 355: the suspension for 2 m/s and the 1.29 m body's tyre
+    // (run 352; interfaces/README.md).
+    {"speed_travel_locked", "m/s"},
+    {"tyre_section_width_max", "m"},
+    {"suspension_frequency", "Hz"},
+    {"suspension_damping_ratio", "1"},
+    {"suspension_travel", "m"},
+    {"suspension_least_frequency", "Hz"},
+    {"suspension_least_damping_ratio", "1"},
+    {"suspension_least_travel", "m"},
+    {"suspension_added_mass", "kg"},
+    {"suspension_lock_time", "s"},
+    {"suspension_locked_stiffness_min", "N/m"},
+    {"suspension_locked_stiffness_max", "N/m"},
+    {"suspension_power_driving", "W"},
+    {"suspension_level_power_peak", "W"},
 };
 
 // The fields of run 105's portal, the first 21 of kFields.
@@ -323,9 +340,11 @@ TEST(RoverEnvelope, HandsOutTheDriveForTheGrade) {
   EXPECT_NEAR(e.value("drive_wheel_torque_peak"), e.value("drive_force_start") * 0.28 / 4.0, 1.0);
   EXPECT_GT(e.value("drive_force_hold"), 2500.0);  // run 140's drive does not hold 15 % laden
   EXPECT_LT(e.value("drive_traction_ratio_start"), 0.5);
-  EXPECT_NEAR(e.value("drive_power_peak"), e.value("drive_force_start") * e.value("speed_travel") / 0.85, 1.0);
-  EXPECT_NEAR(e.value("drive_added_power_peak"), e.value("drive_power_peak") - 2500.0 * e.value("speed_travel") / 0.85,
-              1.0);
+  // Sized at 1.0 m/s, speed_travel when task 327 set it; task 355's 2.0 m/s
+  // does not re-derive the drive's power.
+  constexpr double kSizedSpeed = 1.0;
+  EXPECT_NEAR(e.value("drive_power_peak"), e.value("drive_force_start") * kSizedSpeed / 0.85, 1.0);
+  EXPECT_NEAR(e.value("drive_added_power_peak"), e.value("drive_power_peak") - 2500.0 * kSizedSpeed / 0.85, 1.0);
   EXPECT_LT(e.value("drive_added_mass_min"), e.value("drive_added_mass_max"));
   EXPECT_DOUBLE_EQ(e.value("drive_added_mass_max"), e.value("drive_mass"));
   EXPECT_NEAR(e.value("drive_added_mass_min"), e.value("drive_mass") * (1.0 - 2500.0 / e.value("drive_force_start")),
@@ -363,6 +382,49 @@ TEST(RoverEnvelope, HandsOutThePlacementSensors) {
   EXPECT_THROW(e.sensor_value("grip_imu", "noise"), std::out_of_range);
   // The portal's record has none.
   EXPECT_TRUE(RoverEnvelope::Load(PortalPath()).sensors().empty());
+}
+
+// Task 355: run 352's suspension and body. Unlocked, the suspension gives
+// speed_travel 2.0 m/s on 50 mm steps (the design point 2.0 Hz, 0.3, 32 mm;
+// the least 2.5 Hz, 0.4, 25 mm); locked, the rover is unsprung on its tyres
+// (0.25 m/s at 300 kN/m) and each corner is the oil column (9.0 MN/m) in
+// series with the tyre (150-500 kN/m, run 128). The body is 1.29 m on the
+// 1.10 m track with tyres of section <= 0.180 m (Camso's 179 mm fits, BKT's
+// 193 mm does not), inside the body by at least 5 mm a side.
+TEST(RoverEnvelope, HandsOutTheSuspensionAndTheNarrowBody) {
+  const RoverEnvelope e = RoverEnvelope::Load(EnvelopePath());
+  EXPECT_DOUBLE_EQ(e.value("speed_travel"), 2.0);
+  EXPECT_DOUBLE_EQ(e.value("speed_travel_locked"), 0.25);
+  EXPECT_LT(e.value("speed_travel_locked"), e.value("speed_travel"));
+  EXPECT_DOUBLE_EQ(e.value("width"), 1.29);
+  EXPECT_DOUBLE_EQ(e.value("track"), 1.10);
+  EXPECT_DOUBLE_EQ(e.value("tyre_section_width_max"), 0.180);
+  const double outer_wall = e.value("track") / 2.0 + e.value("tyre_section_width_max") / 2.0;
+  EXPECT_GE(e.value("width") / 2.0 - outer_wall, 0.005 - 1e-9);
+  EXPECT_LT(0.179, e.value("tyre_section_width_max"));  // Camso 6.50-10 10PR fits
+  EXPECT_GT(0.193, e.value("tyre_section_width_max"));  // BKT Power Trax HD does not
+  EXPECT_DOUBLE_EQ(e.value("suspension_frequency"), 2.0);
+  EXPECT_DOUBLE_EQ(e.value("suspension_damping_ratio"), 0.3);
+  EXPECT_DOUBLE_EQ(e.value("suspension_travel"), 0.032);
+  EXPECT_DOUBLE_EQ(e.value("suspension_least_frequency"), 2.5);
+  EXPECT_DOUBLE_EQ(e.value("suspension_least_damping_ratio"), 0.4);
+  EXPECT_DOUBLE_EQ(e.value("suspension_least_travel"), 0.025);
+  // The design point is softer than the least, and uses more travel.
+  EXPECT_LT(e.value("suspension_frequency"), e.value("suspension_least_frequency"));
+  EXPECT_GT(e.value("suspension_travel"), e.value("suspension_least_travel"));
+  // The bill: 22.37 kg a corner x 4 + power pack 12.9 + oil 4.5 + valve block
+  // 1.67 + controller 0.5.
+  EXPECT_NEAR(e.value("suspension_added_mass"), 4 * 22.37 + 12.9 + 4.5 + 1.67 + 0.5, 0.05);
+  EXPECT_DOUBLE_EQ(e.value("suspension_lock_time"), 0.046);
+  const auto locked = [](double tyre) { return 1.0 / (1.0 / tyre + 1.0 / 9.0e6); };
+  EXPECT_NEAR(e.value("suspension_locked_stiffness_min"), locked(150.0e3), 1000.0);
+  EXPECT_NEAR(e.value("suspension_locked_stiffness_max"), locked(500.0e3), 1000.0);
+  EXPECT_LT(e.value("suspension_locked_stiffness_max"), 500.0e3);
+  EXPECT_DOUBLE_EQ(e.value("suspension_power_driving"), 80.0);
+  EXPECT_DOUBLE_EQ(e.value("suspension_level_power_peak"), 800.0);
+  // mass stays run 140's, the mass tip was derived at; added masses are
+  // their own fields.
+  EXPECT_DOUBLE_EQ(e.value("mass"), 1500.0);
 }
 
 TEST(RoverEnvelope, RefusesAMalformedSensor) {
