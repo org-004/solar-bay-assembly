@@ -223,6 +223,15 @@ td.num { white-space: nowrap; color: var(--ink); font: 400 .9rem/1.6 var(--mono)
 .ledger .val { text-align: right; white-space: nowrap; font: 400 1.05rem/1.5 var(--mono); }
 .ledger .basis { display: block; font: 400 .7rem/1.5 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--ink-3); }
 .brief .points { max-width: none; padding-top: 1rem; border-top: 1px solid var(--ink); font-size: .95rem; line-height: 1.55; }
+/* A table is a panel of solid paper with an outline, laid on the grid: its words need no halo. */
+.ledger, .brief .points, .gates, .titleblock dl { background: var(--sheet); text-shadow: none; }
+.ledger, .brief .points, .gates { border: 1px solid var(--ink); }
+.ledger li { padding-left: 1.1rem; padding-right: 1.1rem; }
+.ledger li:last-child { border-bottom: 0; }
+.brief .points { padding: 1rem 1.1rem 1.1rem; }
+.gates th:first-child, .gates td:first-child { padding-left: 1.1rem; }
+.gates td.num:last-child, .gates thead th:last-child { padding-right: 1.1rem; }
+.gates tbody tr:last-child > * { border-bottom: 0; }
 
 /* the title block */
 .titleblock { margin-top: clamp(4.5rem, 10vw, 8rem); padding-bottom: max(3rem, env(safe-area-inset-bottom, 0px)); }
@@ -244,6 +253,8 @@ td.num { white-space: nowrap; color: var(--ink); font: 400 .9rem/1.6 var(--mono)
   thead { display: none; }
   tr { border-bottom: 1px solid var(--rule); padding: .7rem 0; }
   th, td { border: 0; padding: .1rem 0; }
+  .gates tbody tr > th:first-child, .gates tbody tr > td.num, .gates tbody tr > td.num:last-child { padding: .1rem .9rem; }
+  .gates tbody tr:last-child { border-bottom: 0; }
 }
 @media (min-width: 40rem) {
   .card { grid-column: span 3; }
