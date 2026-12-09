@@ -543,7 +543,9 @@ uptime") and below (Benban) is written by `python3 site/site_figures.py --write`
 commit it ran at and a fingerprint of everything the model read. After a change to the model or its inputs (the
 cell's version, the reset, the window), `python3 site/site_figures.py --run` reruns every command at the tree and
 rewrites the tables (machine time, about forty minutes; `--run NAME` reruns one). `--check` (`tools/check.sh`) fails
-when an output was run at other inputs than the tree's or a table is not its output's; `//site:figures_test` fails
+when an output was run at other inputs than the tree's or a table is not its output's; the Benban cases
+(`docs/site-benban/benban_cases.json`, `--run benban`) carry their own commit and fingerprint, of the model's code,
+the Benban site file and its weather, and fail `--check` the same way; `//site:figures_test` fails
 when a table here is not what the committed outputs give. The text outside the marked blocks carries no figure of
 the model's. The history of the figure, not rerun, is in "History of the figure" below.
 

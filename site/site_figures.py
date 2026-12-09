@@ -15,7 +15,9 @@ the weather tables). --check fails when an output's fingerprint is not the tree'
 reset, the window ...: rerun --run, machine time only) or when a README block differs from what the
 committed outputs give. //site:figures_test checks the blocks against the committed outputs without
 running the model (under 1 s). The Benban table is read from docs/site-benban/benban_cases.json
-(site_windows.py --json, written by tools/video/site_film_second.sh).
+(site_windows.py --json, written by tools/video/site_film_second.sh and by --run benban); since task 404 it
+carries the commit and a fingerprint of what the cases read (site_fingerprint: the model's code, every window's
+inputs, the Benban site file and its weather), and --check fails when that is not the tree's.
 
 Task 403: the prose that repeats these figures is written the same way, each in its own marked block: the crew's
 modules a paid person-hour against the published bar ("The crew"), the Benban comparison with Bomen ("A second
@@ -36,6 +38,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join("docs", "site-figures")
 README = os.path.join("site", "README.md")
 BENBAN = os.path.join("docs", "site-benban", "benban_cases.json")
+# Task 404: the Benban cases are an output like the others: `--run benban` reruns them by this command, and
+# benban_cases.json carries the commit and a fingerprint of what they read (site_fingerprint), which --check compares.
+BENBAN_CMD = ["site/site_windows.py", "--json", "docs/site-benban/benban_cases.json"]
 
 # name: (output file, command after python3). Run one after another (site_run.py --sweep uses up to 6 processes).
 SOURCES = (
@@ -91,6 +96,31 @@ def fingerprint(tree):
     return h.hexdigest()[:16], site_inputs.commit_of(tree, inp["files"])
 
 
+def site_fingerprint(tree, site_file):
+    """Task 404: a hash of everything a second site's cases (site_windows.py) read at the tree: what site_inputs.read
+    returns for each of the site file's working windows (but where and at which commit), the model's code with
+    site_windows.py, the site file and its weather table (<site>.weather.md), byte for byte. The reference's
+    fingerprint does not cover the site file or its weather. Returns (fingerprint, commit)."""
+    site_inputs, _ = model(tree)
+    rel = site_inputs.site_rel(tree, site_file)
+    path = rel if os.path.isabs(rel) else os.path.join(tree, rel)
+    wpath = path[:-len(".json")] + ".weather.md"
+    h = hashlib.sha256()
+    files = []
+    for name in sorted(site_inputs.site(tree, rel)["operations"]["hours_a_day"]["windows"]):
+        inp = site_inputs.read(tree, site_file, name)
+        files = inp["files"]
+        inp = {k: v for k, v in inp.items() if k not in ("tree", "commit")}
+        h.update(name.encode() + b"\0" + json.dumps(inp, sort_keys=True, default=str).encode())
+    for f in MODEL_FILES + ("site/site_windows.py",):
+        with open(os.path.join(tree, f), "rb") as fh:
+            h.update(f.encode() + b"\0" + fh.read())
+    for f in (path, wpath):
+        with open(f, "rb") as fh:
+            h.update(os.path.basename(f).encode() + b"\0" + fh.read())
+    return h.hexdigest()[:16], site_inputs.commit_of(tree, files + [os.path.relpath(wpath, tree)])
+
+
 def inputs_snapshot(tree):
     """What the model read, for the README's inputs table and the weather table's month columns."""
     site_inputs, site_weather = model(tree)
@@ -139,6 +169,24 @@ def run(tree, names):
         man["outputs"]["inputs"] = {"file": "inputs.json", "command": "site_inputs.read and site_weather (A2)",
                                     "commit": commit, "fingerprint": fp, "seconds": 0}
     save(mpath, man)
+    if not names or "benban" in names:
+        print("site_figures.py: python3 %s ..." % " ".join(BENBAN_CMD), file=sys.stderr, flush=True)
+        p = subprocess.run([sys.executable, "-B"] + BENBAN_CMD, cwd=tree, capture_output=True, text=True)
+        if p.returncode != 0:
+            sys.exit("site_figures.py: python3 %s failed:\n%s" % (" ".join(BENBAN_CMD), p.stderr[-2000:]))
+
+
+def benban_stale(tree, cs):
+    """Task 404: why the committed Benban cases are not the tree's (None when they are)."""
+    if cs is None:
+        return None
+    if "fingerprint" not in cs:
+        return "%s carries no fingerprint (site_figures.py --run benban)" % BENBAN.replace(os.sep, "/")
+    fp, _ = site_fingerprint(tree, cs["site_file"])
+    if cs["fingerprint"] != fp:
+        return ("%s was run at other inputs than the tree's (ran at %s, fingerprint %s, the tree's %s; site_figures.py "
+                "--run benban)" % (BENBAN.replace(os.sep, "/"), cs.get("commit", "?"), cs["fingerprint"], fp))
+    return None
 
 
 def save(path, man):
@@ -580,9 +628,9 @@ def main(argv):
     a = ap.parse_args(argv)
     tree = os.path.abspath(a.tree)
     if a.run is not None:
-        bad = [n for n in a.run if n not in FILE and n != "inputs"]
+        bad = [n for n in a.run if n not in FILE and n not in ("inputs", "benban")]
         if bad:
-            sys.exit("site_figures.py: no output %s (%s, inputs)" % (bad, ", ".join(FILE)))
+            sys.exit("site_figures.py: no output %s (%s, inputs, benban)" % (bad, ", ".join(FILE)))
         run(tree, a.run)
     rpath = os.path.join(tree, README)
     readme = open(rpath).read()
@@ -603,6 +651,9 @@ def main(argv):
         if not o or o["fingerprint"] != fp:
             failed.append("docs/site-figures/%s was run at other inputs than the tree's (ran at %s; site_figures.py "
                           "--run %s)" % (FILE.get(name, "inputs.json"), o["commit"] if o else "never", name))
+    why = benban_stale(tree, load(tree)["benban"])
+    if why:
+        failed.append(why)
     for f in failed:
         print("site_figures.py: " + f)
     print("site_figures.py --check: %s" % ("ok" if not failed else "%d stale" % len(failed)))
