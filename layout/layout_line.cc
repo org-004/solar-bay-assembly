@@ -268,8 +268,9 @@ bool NameLineRunPoints(const std::vector<int>& counts, Layout* layout, Layout* t
       for (int n : PointsOf(l, w)) {
         int pallet = -1, slot = -1;
         PalletPlaceOf(l, n, &pallet, &slot);
-        if (pallet < 0 || (t->work.back() >= 0 && t->work.back() != pallet)) return false;
-        t->work.back() = pallet;
+        if (pallet < 0) return false;
+        // A pair's one row over every pallet (run 331, layout/layout_pair.h): -2.
+        t->work.back() = t->work.back() == -1 || t->work.back() == pallet ? pallet : -2;
       }
       // One entry a pallet, so that its points are the pallet's.
       if (t->work.back() >= 0 && used[static_cast<size_t>(t->work.back())]++) return false;
@@ -308,6 +309,12 @@ bool NameLineRunPoints(const std::vector<int>& counts, Layout* layout, Layout* t
     for (size_t i = 0; i < np; ++i) l->pallets[i].points = names[i];
     for (size_t k = 0; k < l->work.size(); ++k) {
       if (t->work[k] >= 0) l->work[k].points = text(names[static_cast<size_t>(t->work[k])]);
+      if (t->work[k] == -2) {
+        std::vector<int> all;
+        for (const std::vector<int>& v : names) all.insert(all.end(), v.begin(), v.end());
+        std::sort(all.begin(), all.end());
+        l->work[k].points = text(all);
+      }
     }
   }
   return true;

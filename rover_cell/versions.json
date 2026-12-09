@@ -704,7 +704,7 @@
       "commit": "this",
       "title": "Line K: line J with four KR 20 rivet arms in place of eight, each module held for its two tack rivets",
       "direction": "rover-cell",
-      "status": "chosen",
+      "status": "superseded",
       "changed": "Line J (task 319) with its eight rivet arms replaced by four KUKA KR 20 rivet arms, one under each module place on each platform, each setting the two rivets of its side of every module (3.0 s each) at the 790 mm span from below. The module arm holds its module only until the two tack rivets on its outer rail are set (line.rivets_held, by module place), then lets go; the two rivets on the rail the places share are set while it fetches the next module. Each arm leans back over its base (base turned 180 deg from J's) and reaches both of its holes in one IK branch; the placement also passes the pose rows at the 400 and 1,400 mm spans unmoved.",
       "why": "Planned at both types: 136.16 s at 9, 128.71 s at 8, mix 15.64 -> 15.58 s a module, every gate passed; 10,556 -> 7,824 kg in transit, 14 -> 10 arms, 8 -> 4 rivet supply units. The rivet phase (module set down to release) is 4.10 s a module (J 7.12 at 9). A stop is now bound by place 1's set, tack and finish rivets in chain. Physics bay 0: 0 infeasible, no clip, share 0.902 / 0.873. Mixed runs verify (15.22 / 15.30). A KR 10 R1100-2 placement reaches and clears but its 8 kg rivet head is over the arm's 5 kg rated payload.",
       "recording": "docs/evolution/v52.gif",
@@ -727,6 +727,37 @@
           "sha256": "65bc0bd08742535c1822b673ede8d6d7010ffbeb4573008c0441b4c95d515ec9"
         },
         "scores": "rover_cell/scores/rover_cell_line_k_m8.json"
+      }
+    },
+    {
+      "id": "v53",
+      "date": "2026-12-09",
+      "commit": "this",
+      "title": "Line L: one KR 210 on line K's pedestal sets both modules of a stop at once with a two-module gripper",
+      "direction": "rover-cell",
+      "status": "chosen",
+      "changed": "Line K (task 331) with its two KR 210 module arms replaced by one KUKA KR 210 R2700-2 on K's 1.2 m pedestal between the module places, with a two-module gripper (two vacuum frames 1.144 m apart on a spreading axis, 90 kg, ours). It takes a stop's two modules from two pallets beside platform a (frame 1, then frame 2 spread 40 mm) and sets them as one rigid load, holding both until the four tack rivets are set. K's four KR 20 rivet arms tack holes 2/3 at both places, so the two places finish on different rails. New in the planner and verifier (layout/layout_pair.h): a tool's pair and a pallet's frame; a stop's two module sets at one work pose; the pair arm takes the next stop's modules while the stop before is finished (TakesAhead); its postures anchored at its wait pose over pallet 0.",
+      "why": "The lightest layout passing every gate (329's rule): 13,201.7 -> 10,845.8 kg in transit (a 6,888.2, b 3,957.6 kg; one truck), 10 -> 9 arms. Planned at both types: 153.35 s at 9, 150.38 s at 8; mix 15.58 -> 17.87 s a module against the 18.0 gate; torque 0.87 of 0.88; 0 failing check rows; clearance 0.0529 m. The module arm binds (busy 24.3 s of a 28.7 s stop). Mixed runs verify (17.50 / 17.68 s a module). The gripper with two modules is 95.1 kg m2 against the KR 210's published 105. C6 (the arm bolted to the skid) and C3 fail C16 at the set.",
+      "recording": "docs/evolution/v53.gif",
+      "layout": {
+        "path": "rover_cell/layouts/rover_cell_line_l.json",
+        "sha256": "90f96bbcdcb886233952e5d85808e274b10b146e0a96f86dfa01076eb1d3d362"
+      },
+      "plan": {
+        "path": "rover_cell/plans/rover_cell_line_l.json",
+        "sha256": "2e9a87451fe76af58eaf54a72bbf6c32a53f5141bd8264a01cf5e77a0b8e56bd"
+      },
+      "scores": "rover_cell/scores/rover_cell_line_l.json",
+      "m8": {
+        "layout": {
+          "path": "rover_cell/layouts/rover_cell_line_l_m8.json",
+          "sha256": "d9d69ad42942fe2d7ef52478c6fcf27af02b238d0a3d03f62d9267017204d5be"
+        },
+        "plan": {
+          "path": "rover_cell/plans/rover_cell_line_l_m8.json",
+          "sha256": "f0f108d66dcb3036637bf9b16bb88d3916bd32666871730941e8380739930d20"
+        },
+        "scores": "rover_cell/scores/rover_cell_line_l_m8.json"
       }
     }
   ]

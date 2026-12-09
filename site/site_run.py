@@ -24,6 +24,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
+import site_crew  # noqa: E402
 import site_inputs  # noqa: E402
 import site_model  # noqa: E402
 
@@ -162,6 +163,7 @@ def figures(inp, r):
       "placed neck; published end spans 6.90-8.06 m are not enterable), set by the row-end crew and not counted in "
       "the figure; dipped ground up to 0.4-1.0 %% more (run 312's fleet bound), still counted" % (
           100 * r["row_end_share"]))
+    out.extend(site_crew.lines(inp, r))
     if r.get("tried"):
         w("move rules tried (working days): " + ", ".join(
             "%s %.1f" % (zone_name(n, st), s / (r["hours_a_day"] * 3600)) for n, st, s in r["tried"]))

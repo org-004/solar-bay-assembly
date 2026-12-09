@@ -77,8 +77,9 @@ TEST(CellMass, LineJIsRun325sFigure) {
 // Each committed card of a line counted whole states its rows' sums, and its
 // gates as ApplyCellMass makes them.
 TEST(CellMass, CommittedCardsAreTheirRows) {
-  for (const char* name : {"rover_cell_line_i", "rover_cell_line_j", "rover_cell_line_k",
-                           "rover_cell_line_i_m8", "rover_cell_line_j_m8", "rover_cell_line_k_m8"}) {
+  for (const char* name : {"rover_cell_line_i", "rover_cell_line_j", "rover_cell_line_k", "rover_cell_line_l",
+                           "rover_cell_line_i_m8", "rover_cell_line_j_m8", "rover_cell_line_k_m8",
+                           "rover_cell_line_l_m8"}) {
     const Scorecard card = Card(name);
     const std::vector<CellMassRow> rows = CellMassOf(Rows(), name);
     ASSERT_FALSE(rows.empty()) << name;

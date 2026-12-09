@@ -9,6 +9,7 @@
 #include "arm/arm_catalog.h"
 #include "bay/bay_model.h"
 #include "layout/layout_model.h"
+#include "layout/layout_pair.h"
 
 namespace cell::layout {
 namespace {
@@ -92,6 +93,15 @@ LayoutHandles FindHandles(const mjModel& model, const Layout& layout) {
     for (const char* part : {"module", "rail"}) {
       std::vector<int> held = geoms_under(body_id(p + "held_" + part));
       if (!held.empty()) a.held_geoms[part] = held;
+    }
+    // A pair gripper (run 331, layout/layout_pair.h): frame 1's module and
+    // frame 2's, closed or spread.
+    for (const char* part : {"module_pair", "module_pair_open"}) {
+      std::vector<int> two = geoms_under(body_id(p + "held_" + part));
+      if (two.empty()) continue;
+      const std::vector<int> one = geoms_under(body_id(p + "held_module"));
+      two.insert(two.begin(), one.begin(), one.end());
+      a.held_geoms[std::string(part) == "module_pair" ? kHeldPair : kHeldPairOpen] = two;
     }
     if (catalog != nullptr) {
       const int root = body_id(p + catalog->root_body);

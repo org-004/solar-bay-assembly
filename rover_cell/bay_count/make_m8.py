@@ -111,6 +111,8 @@ def retake_line_pallets(L, size=36):
     order of module sets: the k-th take of the plan is point k, from the
     pallet of the arm that sets the module."""
     takes = {w["arm"]: w for w in L["work"] if w["kind"] == "module_take"}
+    if all("frame" in p for p in L["pallets"]):
+        return retake_pair_pallets(L, takes, size)
     setter = {}
     for w in L["work"]:
         if w["kind"] == "module_set":
@@ -137,6 +139,35 @@ def retake_line_pallets(L, size=36):
     for p, a in zip(L["pallets"], arm_of_pallet):
         p["points"] = format_points(pts[a])
         takes[a]["points"] = format_points(pts[a])
+
+
+def retake_pair_pallets(L, takes, size):
+    """A two-module gripper's pallets (task 331): one take row over both
+    pallets; a stop's first module in the order is frame 1's, from the
+    pallet of frame 1, its second frame 2's. Points as retake_line_pallets."""
+    order = L["order"]["modules"]
+    frame = {}
+    for st in L["staging"]["stages"]:
+        ms = parse_points(st["modules"]) if st["modules"] else []
+        for i, m in enumerate([m for m in order if m in ms]):
+            frame[m] = i + 1
+    pts = {1: [], 2: []}
+    k = 0
+    while True:
+        need = {f: sum(1 for m in order if frame[m] == f) for f in pts}
+        if any(len(pts[f]) + need[f] > size for f in pts):
+            break
+        for m in order:
+            pts[frame[m]].append(k)
+            k += 1
+    for f in pts:
+        while len(pts[f]) < size:
+            pts[f].append(k)
+            k += 1
+    for p in L["pallets"]:
+        p["points"] = format_points(pts[p["frame"]])
+    (w,) = takes.values()
+    w["points"] = format_points(sorted(pts[1] + pts[2]))
 
 
 def replace_text(s, pairs):

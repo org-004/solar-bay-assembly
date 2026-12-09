@@ -204,7 +204,7 @@ TEST(LayoutMargins, ChosenLayoutsKukasStayWithinTheirMotors) {
       EXPECT_LT(b.worst.Worst(), 1.0) << arm.name << " bay " << b.bay;
     }
   }
-  EXPECT_EQ(modelled, 2);
+  EXPECT_GE(modelled, 1);  // K's line had two KR 210s; line L has one.
 }
 
 }  // namespace

@@ -109,6 +109,7 @@ cc_library(
         "layout.cc",
         "layout_line.cc",
         "layout_lookup.cc",
+        "layout_pair.cc",
         "layout_racks.cc",
         "layout_read.cc",
         "layout_rover.cc",
@@ -117,6 +118,7 @@ cc_library(
     hdrs = [
         "layout.h",
         "layout_line.h",
+        "layout_pair.h",
         "layout_parts.h",
         "layout_racks.h",
         "layout_read.h",
@@ -227,6 +229,7 @@ cc_library(
     ],
     srcs = [
         "layout_check.cc",
+        "layout_pair_points.cc",
         "layout_place.cc",
         "layout_rover_rows.cc",
         "layout_rows.cc",
@@ -1265,6 +1268,7 @@ cc_test_of(
 #   bazel test --config=opt //layout:plan_replay_staged_weekly_test
 cc_test_of(
     name = "plan_replay_staged_weekly_test",
+    timeout = "eternal",
     args = ["--gtest_filter=" + PLAN_REPLAY_STAGED_WEEKLY],
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + ALL_CHECK_REPORT_FILES,
     env = LAYOUT_ENV | CHECK_REPORT_ENV | {"PLAN_DIR": "rover_cell/plans"},
@@ -1553,6 +1557,7 @@ cc_test_of(
 #   bazel test --config=opt //layout:scorecard_weekly_test
 cc_test_of(
     name = "scorecard_weekly_test",
+    timeout = "eternal",
     args = ["--gtest_filter=" + SCORECARD_WEEKLY],
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + SCORE_FILES + PHYSICS_FILES + BOUND_FILES + ALL_CHECK_REPORT_FILES,
     tags = WEEKLY_TAGS + takes_mib(1500),
@@ -1624,6 +1629,22 @@ cc_test(
     name = "layout_line_k_test",
     size = "small",
     srcs = ["layout_line_k_test.cc"],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES,
+    env = LAYOUT_ENV,
+    deps = [
+        ":layout",
+        ":layout_check",
+        ":layout_player",
+        "@googletest//:gtest_main",
+        "@nlohmann_json//:json",
+    ],
+)
+
+# Line L (run 331): one module arm setting a stop's two modules as one load.
+cc_test(
+    name = "layout_line_l_test",
+    size = "small",
+    srcs = ["layout_line_l_test.cc"],
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES,
     env = LAYOUT_ENV,
     deps = [

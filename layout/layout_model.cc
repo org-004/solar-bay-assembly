@@ -71,6 +71,7 @@
 #include "bay/bay_model.h"
 #include "bay/flat_rack.h"
 #include "layout/layout_line.h"
+#include "layout/layout_pair.h"
 #include "layout/layout_rover.h"
 
 namespace cell::layout {
@@ -284,7 +285,7 @@ std::string ToolFor(const Layout& layout, const ArmUse& arm,
 
 std::string HoldingTool(const Layout& layout, const ArmUse& arm,
                         const std::string& part) {
-  return ToolFor(layout, arm, part == "module" ? "module_set" : "rail_set");
+  return ToolFor(layout, arm, part.rfind("module", 0) == 0 ? "module_set" : "rail_set");
 }
 
 bool Setup(const Layout& layout, const ArmUse& arm, const LayoutState& state,
@@ -316,10 +317,15 @@ bool Setup(const Layout& layout, const ArmUse& arm, const LayoutState& state,
     for (const char* part : {"module", "rail"}) {
       if (!HoldingTool(layout, arm, part).empty()) setup->held.push_back(part);
     }
+    if (PairToolOf(layout, arm.name) != nullptr) {
+      setup->held.insert(setup->held.end(), {kHeldPair, kHeldPairOpen});
+    }
   } else if (!state.stowed) {
     if (auto it = state.held.find(arm.name);
         it != state.held.end() && !it->second.empty()) {
-      if (it->second != "module" && it->second != "rail") {
+      if (it->second != "module" && it->second != "rail" &&
+          !((it->second == kHeldPair || it->second == kHeldPairOpen) &&
+            PairToolOf(layout, arm.name) != nullptr)) {
         return fail("cannot hold \"" + it->second + "\"");
       }
       if (HoldingTool(layout, arm, it->second).empty()) {
@@ -369,14 +375,27 @@ std::string ToolMountContents(const Layout& layout, const ArmUse& arm,
   }
   for (const std::string& part : setup.held) {
     const Tool& tool = *FindTool(arm, HoldingTool(layout, arm, part));
+    // A pair gripper (run 331): frame 1 at the tool's y -pitch/2 (the
+    // mount's +y, half a turn about x), frame 2 at +pitch/2 (+open).
+    const double half = tool.pair_pitch_m / 2.0;
+    const bool pair = part == kHeldPair || part == kHeldPairOpen;
+    const std::string name = pair ? (part == kHeldPair ? "module_pair" : "module_pair_open") : part;
     // The part's top face at the working point, its up along the tool's -z
     // (a half turn about the tool's x), its long side along the tool's x.
-    t += "<body name=\"held_" + part + "_mount\" pos=\"0 0 " + Num(tool.length) +
+    t += "<body name=\"held_" + name + "_mount\" pos=\"0 0 " + Num(tool.length) +
          "\" quat=\"0 1 0 0\">\n";
     std::string body;
-    if (part == "module") {
+    if (pair) {
+      const bool open = part == kHeldPairOpen;
+      if (std::find(setup.held.begin(), setup.held.end(), "module") == setup.held.end()) {
+        body = bay::ModuleBodyXml("held_module", {0.0, half, -bay::kModuleThickness / 2.0});
+      }
+      body += bay::ModuleBodyXml("held_" + name,
+                                 {0.0, -half - (open ? tool.pair_open_m : 0.0),
+                                  -bay::kModuleThickness / 2.0});
+    } else if (part == "module") {
       body = bay::ModuleBodyXml("held_module",
-                                {0.0, 0.0, -bay::kModuleThickness / 2.0});
+                                {0.0, half, -bay::kModuleThickness / 2.0});
     } else {
       // A held rail's strap hangs open (bay/bay_model.h, RailBodyXml):
       // closed, it cannot be lowered over the tube.

@@ -718,6 +718,23 @@ def probe(path):
             "bytes": os.path.getsize(path)}
 
 
+def crew_json(s):
+    """The crew by trade and its output per person for the record's summary (task 347; site_crew.py),
+    from site/reference_site.json at this checkout (site_film.sh runs on a clean commit)."""
+    import site_crew
+    import site_inputs
+    inp = {"site": site_inputs.site(os.path.dirname(HERE))}
+    if "crew" not in inp["site"]:
+        return None
+    cases = {k: site_crew.crew(inp, s, k) for k in site_crew.CASES}
+    ref = cases["reference"]
+    return {"trades": [{"trade": t, "id": i, "part": part, "scales_with": sw, "people": n}
+                       for t, i, part, sw, n, _ in ref["rows"]],
+            "cases": {k: {"shift": c["shift"], "per_day": {p: round(v, 1) for p, v in c["per_day"].items()},
+                          "mph": {p: round(v, 1) for p, v in c["mph"].items()}} for k, c in cases.items()},
+            "bar": inp["site"]["crew"]["bar"]}
+
+
 def main(argv):
     ap = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
     ap.add_argument("record")
@@ -789,6 +806,9 @@ def main(argv):
                "systems_1gw_90d": s["systems_1gw_90d"], "cell_alone_per_day": round(s["cell_alone_per_day"], 1),
                "row_end_share": round(s["row_end_share"], 6), "last_frame": got, "totals": want,
                "films": shown, "command": a.command}
+        if "rover_modules" in s:   # records since task 339: the figure counts the rovers' modules only
+            out["others_per_day"] = round(s["others_modules"] / s["days"], 1)
+            out["crew"] = crew_json(s)
         if a.best:
             with open(a.best, encoding="utf-8") as f:
                 b = json.load(f)
