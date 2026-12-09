@@ -249,9 +249,9 @@
   "wheel_radius_m": {
    "value": 0.29,
    "unit": "m",
-   "basis": "derived",
+   "basis": "ours",
    "source": "",
-   "note": "a 6.50-10 tyre: 10 in rim + 2 x 6.5 in x 0.9 section, about 23 in across; drawn only"
+   "note": "a 6.50-10 tyre read from its size code (10 in rim + 2 x 6.5 in x ~0.9 section, about 23 in across); drawn only"
   },
   "body_top_m": {
    "value": 0.7,
