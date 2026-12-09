@@ -379,6 +379,12 @@ struct Stock {
   // Optional "pick_offsets" (run 303): lanes; part k is picked at pick_pos
   // plus pick_offsets[k % size] (PickOf), so two arms may take at once.
   std::vector<Vec3> pick_offsets;
+  // Optional "pick_x": the part's long axis as it lies in the stock, level
+  // with the pick. The tool's x is along it at the take, either sign, as it
+  // is along the part where it is set: the jaws close on the part as it
+  // lies. Without it the take is at any spin, and a plan may show the part
+  // turned in the gripper between its take and its set.
+  std::optional<Vec3> pick_x;
 };
 
 // Where part k of stock s is picked: pick_pos, plus its lane's offset.
@@ -509,6 +515,11 @@ struct Line {
   // that its approach starts when the set's work ends (the scheduler's Need
   // lead; R21 then counts the step from its approach, layout_replay.cc).
   bool rivet_move_early = false;
+  // Optional "fasten_at_seat" (the owner, 2026-12-08; layout/layout_seat.h): a
+  // part's fastener (its strap bolt's arm, its rivets' arms) is at its work
+  // pose before the part is set down, and its work starts when the part is
+  // seated, the start of its set's work, not the end.
+  bool fasten_at_seat = false;
   std::string note;
   std::string basis;
 };

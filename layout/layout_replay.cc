@@ -349,8 +349,8 @@ class Verifier {
       }
       if (s.kind == "wait") {
         if (s.reason.empty()) Fault(where + " is a wait with no reason");
-        // R21: an arm waits at its wait pose, where its last retreat ended, at the tool-change pose,
-        // at its work pose between two work steps (run 029) or before a held step's retreat (303).
+        // R21: an arm waits at its wait pose, where its last retreat ended, at the tool-change pose, at its work pose
+        // between two work steps (run 029), before a held step's retreat (303) or a seat fastening's work (layout_seat.h).
         int before = static_cast<int>(g) - 1;
         while (before >= 0 && segs[before].kind == "wait") --before;
         const bool after_retreat = before >= 0 && segs[before].kind == "retreat" &&
@@ -361,8 +361,10 @@ class Verifier {
                                        by != nullptr && by->kind == "tool_change" &&
                                        !segs[before].path.empty() &&
                                        MaxDiff(segs[before].path.back(), s.path.front()) <= kSameConfig;
-        const bool held = by != nullptr && HeldAtWork(*run_.layouts[BayOf(segs[before].step)], by->kind);
-        if (!after_retreat && !after_tool_change && !WaitAtItsWork(segs, static_cast<int>(g), held) &&
+        const Layout* lb = by != nullptr ? run_.layouts[BayOf(segs[before].step)] : nullptr;
+        const bool held = lb != nullptr && HeldAtWork(*lb, by->kind);
+        const bool seat = lb != nullptr && SeatFastening(*lb, by->kind) && WaitBeforeItsWork(segs, static_cast<int>(g));
+        if (!after_retreat && !after_tool_change && !seat && !WaitAtItsWork(segs, static_cast<int>(g), held) &&
             !Off(i, s.tool, s.path.front(), WaitPose(i)).empty()) {
           Fault(where + " stands neither at the arm's wait pose, where a retreat just before "
                         "it ended, nor where a tool change just before it ended");
@@ -371,8 +373,7 @@ class Verifier {
           ++r_->waits;
           r_->wait_s += s.t1 - s.t0;
         }
-      } else if (s.kind != "move" && s.kind != "approach" && s.kind != "work" &&
-                 s.kind != "retreat") {
+      } else if (s.kind != "move" && s.kind != "approach" && s.kind != "work" && s.kind != "retreat") {
         Fault(where + " is of no known kind");
       }
       if (s.kind == "move") MoveBuilt(s, where);
@@ -380,8 +381,7 @@ class Verifier {
       if (s.kind == "approach" || s.kind == "retreat") Leg(i, s, where);
     }
     if (std::abs(segs.back().t1 - bay_end_) > tol) {
-      Fault(Fmt("arm %s ends at %.3f s, the bay at %.3f s", name.c_str(), segs.back().t1,
-                bay_end_));
+      Fault(Fmt("arm %s ends at %.3f s, the bay at %.3f s", name.c_str(), segs.back().t1, bay_end_));
     }
     // The arm at its wait pose during each bay's tube_in, clamp and bay_out,
     // with its first tool during tube_in and bay_out.
@@ -395,8 +395,7 @@ class Verifier {
         if (OffWaitInWay(run_, plan_, e, segs, s)) continue;
         const bool still = s.kind == "wait";
         const std::string off = Off(i, s.tool, s.path.front(), WaitPose(i));
-        const bool tool_ok =
-            !first || (s.tool == scene_.arm(i).use->first_tool && s.held.empty());
+        const bool tool_ok = !first || (s.tool == scene_.arm(i).use->first_tool && s.held.empty());
         if (!still || !off.empty() || !tool_ok) {
           Fault(Of(e.bay) +
                 Fmt("arm %s is not at its wait pose%s during %s (%.3f to %.3f s): its %s "
@@ -873,11 +872,11 @@ class Verifier {
   void Order(int b) {
     const double tol = o_.time_tolerance_s;
     auto in_plan = [&](int number) { return StepNumberInBay(number, b, n_); };
-    // The end of the work segment of each step.
-    std::map<int, double> work_end;
+    // The start and the end of the work segment of each step.
+    std::map<int, std::pair<double, double>> work;
     for (const ArmPlan& a : plan_.arms) {
       for (const Segment& s : a.segments) {
-        if (s.kind == "work") work_end[s.step] = s.t1;
+        if (s.kind == "work") work[s.step] = {s.t0, s.t1};
       }
     }
     std::map<std::pair<std::string, int>, int> number;  // (kind, index) to step.
@@ -891,32 +890,33 @@ class Verifier {
       auto it = times_.find(n);
       return it == times_.end() ? -1.0 : it->second.start;
     };
-    auto end_of_work = [&](const std::string& kind, int index) {
+    auto end_of_work = [&](const std::string& kind, int index, bool seat = false) {  // `seat`: its start instead.
       auto it = number.find({kind, index});
       if (it == number.end()) return -1.0;
-      auto w = work_end.find(it->second);
-      return w == work_end.end() ? -1.0 : w->second;
+      auto w = work.find(it->second);
+      return w == work.end() ? -1.0 : seat ? w->second.first : w->second.second;
     };
     std::map<int, int> last_hole;  // Module to the step before in its holes.
     std::map<int, int> last_pin;   // Module to its last pin so far.
     bool first_take = true;
     for (const BayStep& s : run_.reports[b]->steps) {
       const int n = in_plan(s.number);
-      const double start = start_of(n);
+      // fasten_at_seat (layout/layout_seat.h): a fastening is held by its work, from its part's seat on.
+      const bool seat = SeatFastening(L, s.kind) && work.count(n) > 0;
+      const double start = seat ? work[n].first : start_of(n);
       if (start < 0.0) continue;
-      const std::string label = StepName(&s, n);
+      const std::string label = StepName(&s, n) + (seat ? "'s work" : "");
       auto before = [&](double t, const std::string& what) {
         if (t >= 0.0 && start < t - tol) {
-          Fault(Fmt("arm %s starts %s at %.3f s, before %s at %.3f s", s.arm.c_str(),
-                    label.c_str(), start, what.c_str(), t));
+          Fault(Fmt("arm %s starts %s at %.3f s, before %s at %.3f s", s.arm.c_str(), label.c_str(), start, what.c_str(), t));
         }
       };
       if (s.kind == "strap_bolt") {
-        before(end_of_work("rail_set", s.index), Fmt("rail %d's set has ended", s.index));
+        before(end_of_work("rail_set", s.index, seat), Fmt(seat ? "rail %d is seated" : "rail %d's set has ended", s.index));
       }
       if (IsHoleKind(s.kind)) {  // A rivet (run 304) waits for its module's set alone.
         const int m = s.index / 4;
-        before(end_of_work("module_set", m), Fmt("module %d's set has ended", m));
+        before(end_of_work("module_set", m, seat), Fmt(seat ? "module %d is seated" : "module %d's set has ended", m));
         // swage_after_pins (layout/layout.h): a swage after the module's last
         // pin, not after the swage before it.
         const bool after_pins = L.swage_after_pins && s.kind == "swage";

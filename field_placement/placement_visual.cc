@@ -2,6 +2,7 @@
 #include "field_placement/placement_visual.h"
 
 #include <algorithm>
+#include <array>
 #include <cstdarg>
 #include <cstdio>
 #include <string>
@@ -9,6 +10,7 @@
 
 #include "field_placement/joint_model.h"
 #include "field_placement/rover_machine.h"
+#include "viewer/rover_look.h"
 
 namespace cell::field_placement {
 namespace {
@@ -18,9 +20,6 @@ constexpr char kShown[] = "contype=\"0\" conaffinity=\"0\" mass=\"0\"";
 constexpr double kShownTube = kTubeRadius + 0.0005;  // over the scene's own tube geoms
 constexpr double kRailHalf[3] = {0.55, 0.03, 0.025};
 constexpr double kModuleHalf[3] = {1.191, 0.567, 0.0175};
-constexpr double kWheelRadius = 0.29, kWheelHalfWidth = 0.085;
-constexpr double kMastFixedTop = 0.45;  // the fixed stage over the body's top
-constexpr double kMastStage = 0.80;     // the moving stage under the cradle
 
 std::string Fmt(const char* format, ...) {
   va_list args;
@@ -49,6 +48,35 @@ std::string AlongY(double y0, double y1, double radius, double z, const char* ma
 
 bool Within(double u, double lo, double hi) { return u >= lo - 1e-9 && u < hi - 1e-9; }
 
+std::string LookXml(const std::vector<rover_look::Shape>& shapes) {
+  std::string xml;
+  for (const rover_look::Shape& s : shapes) {
+    const char* axis = s.axis == 'x' ? " zaxis=\"1 0 0\"" : s.axis == 'y' ? " zaxis=\"0 1 0\"" : "";
+    if (s.kind == rover_look::Kind::kCylinder) {
+      xml += Fmt("<geom type=\"cylinder\" pos=\"%.5f %.5f %.5f\" size=\"%.5f %.5f\"%s material=\"%s\" %s/>\n",
+                 s.pos[0], s.pos[1], s.pos[2], s.size[0], s.size[1], axis, rover_look::NameOf(s.material),
+                 kShown);
+    } else {
+      xml += Fmt("<geom type=\"box\" pos=\"%.5f %.5f %.5f\" size=\"%.5f %.5f %.5f\"%s material=\"%s\" %s/>\n",
+                 s.pos[0], s.pos[1], s.pos[2], s.size[0], s.size[1], s.size[2], axis,
+                 rover_look::NameOf(s.material), kShown);
+    }
+  }
+  return xml;
+}
+
+// The look's materials, named as its shapes' geoms take them.
+std::string RoverMaterialsXml() {
+  std::string xml;
+  for (rover_look::Material m : rover_look::kMaterials) {
+    const std::array<float, 4> c = rover_look::ColourOf(m);
+    const bool shiny = m == rover_look::Material::kBody || m == rover_look::Material::kMast;
+    xml += Fmt("<material name=\"%s\" rgba=\"%.3f %.3f %.3f %.3f\"%s/>\n", rover_look::NameOf(m), c[0], c[1],
+               c[2], c[3], shiny ? " specular=\"0.3\"" : "");
+  }
+  return xml;
+}
+
 }  // namespace
 
 std::string VisualHeadXml() {
@@ -61,7 +89,7 @@ std::string VisualHeadXml() {
 }
 
 std::string VisualAssetXml() {
-  return "<texture name=\"sky\" type=\"skybox\" builtin=\"gradient\" rgb1=\"0.62 0.76 0.92\" "
+  return std::string("<texture name=\"sky\" type=\"skybox\" builtin=\"gradient\" rgb1=\"0.62 0.76 0.92\" "
          "rgb2=\"0.95 0.97 1\" width=\"256\" height=\"256\"/>\n"
          "<material name=\"ground\" rgba=\"0.72 0.67 0.54 1\" reflectance=\"0\"/>\n"
          "<material name=\"tube\" rgba=\"0.74 0.76 0.78 1\" specular=\"0.6\" shininess=\"0.6\"/>\n"
@@ -69,12 +97,8 @@ std::string VisualAssetXml() {
          "<material name=\"frame\" rgba=\"0.62 0.64 0.67 1\" specular=\"0.5\"/>\n"
          "<material name=\"backsheet\" rgba=\"0.93 0.93 0.92 1\"/>\n"
          "<material name=\"cells\" rgba=\"0.10 0.17 0.36 1\" specular=\"0.8\" shininess=\"0.8\"/>\n"
-         "<material name=\"pile\" rgba=\"0.55 0.57 0.6 1\" specular=\"0.3\"/>\n"
-         "<material name=\"rover\" rgba=\"0.95 0.68 0.12 1\" specular=\"0.3\"/>\n"
-         "<material name=\"tyre\" rgba=\"0.08 0.08 0.08 1\"/>\n"
-         "<material name=\"hub\" rgba=\"0.6 0.6 0.6 1\"/>\n"
-         "<material name=\"mast\" rgba=\"0.28 0.33 0.42 1\" specular=\"0.3\"/>\n"
-         "<material name=\"cradle\" rgba=\"0.15 0.15 0.17 1\"/>\n";
+         "<material name=\"pile\" rgba=\"0.55 0.57 0.6 1\" specular=\"0.3\"/>\n") +
+         RoverMaterialsXml();
 }
 
 std::string BayVisualXml(const BayFigures& bay, double tube_end, bool neck, double origin, double lo,
@@ -103,41 +127,32 @@ std::string BayVisualXml(const BayFigures& bay, double tube_end, bool neck, doub
   return xml;
 }
 
-std::string RoverWheelsXml() {
+rover_look::Dims RoverLookDims() {
   const RoverMachine& r = Rover();
-  std::string xml;
-  for (int a = -1; a <= 1; a += 2) {
-    for (int b = -1; b <= 1; b += 2) {
-      const double x = a * r.track / 2.0, y = b * r.wheelbase / 2.0;
-      xml += Fmt("<geom type=\"cylinder\" pos=\"%.4f %.4f %.4f\" size=\"%.4f %.4f\" zaxis=\"1 0 0\" "
-                 "material=\"tyre\" %s/>\n",
-                 x, y, kWheelRadius, kWheelRadius, kWheelHalfWidth, kShown);
-      xml += Fmt("<geom type=\"cylinder\" pos=\"%.4f %.4f %.4f\" size=\"0.13 %.4f\" zaxis=\"1 0 0\" "
-                 "material=\"hub\" %s/>\n",
-                 x + a * 0.005, y, kWheelRadius, kWheelHalfWidth, kShown);
-    }
-  }
-  return xml;
+  rover_look::Dims d;
+  d.width = r.width;
+  d.length = r.length;
+  d.body_bottom = r.ground_clearance;
+  d.body_top = r.height;
+  d.track = r.track;
+  d.wheelbase = r.wheelbase;
+  d.wheel_radius = rover_look::kWheelRadius;
+  d.wheel_half_width = rover_look::kWheelHalfWidth;
+  d.steer_lock = r.steering_lock;
+  d.mast_y = {-HoldHalfSpan(), HoldHalfSpan()};
+  return d;
 }
 
-std::string RoverBodyXml() {
-  const RoverMachine& r = Rover();
-  const double h = r.height - r.ground_clearance;
-  std::string xml = Box({0, 0, r.ground_clearance + h / 2.0}, {r.width / 2.0, r.length / 2.0, h / 2.0}, "rover");
-  for (int side = -1; side <= 1; side += 2)
-    xml += Box({0, side * HoldHalfSpan(), r.height + kMastFixedTop / 2.0}, {0.12, 0.10, kMastFixedTop / 2.0},
-               "mast");
-  return xml;
-}
+std::string RoverWheelsXml() { return LookXml(rover_look::Wheels(RoverLookDims())); }
+
+std::string RoverBodyXml() { return LookXml(rover_look::Chassis(RoverLookDims())); }
 
 std::string CradlesXml() {
   std::string xml;
-  const double under = -kTubeRadius - 0.03;
   for (int side = -1; side <= 1; side += 2) {
-    const double y = side * HoldHalfSpan();
-    xml += Box({0, y, under}, {0.13, 0.15, 0.03}, "cradle");
-    for (int s = -1; s <= 1; s += 2) xml += Box({s * 0.085, y, -0.03}, {0.015, 0.15, 0.06}, "cradle");
-    xml += Box({0, y, under - 0.03 - kMastStage / 2.0}, {0.09, 0.08, kMastStage / 2.0}, "mast");
+    std::vector<rover_look::Shape> cradle = rover_look::Cradle(kTubeRadius);
+    for (rover_look::Shape& s : cradle) s.pos[1] += side * HoldHalfSpan();
+    xml += LookXml(cradle);
   }
   return xml;
 }

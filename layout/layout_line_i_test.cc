@@ -100,6 +100,37 @@ TEST(LineI, RefusesHoldDownSecondsAndSwingWithoutHolding) {
   EXPECT_NE(error.find("held_after_swing"), std::string::npos) << error;
 }
 
+// A stock's pick_x: the take's x is along the rail as it lies in its lane,
+// as the set's is along the rail on the tube; without it the take is at any
+// spin (line I as committed); a pick_x along the pick axis is refused.
+TEST(LineI, PickXHoldsTheTakeAlongTheRail) {
+  nlohmann::json j = ReadJson(LayoutPath("rover_cell_line_i"));
+  const std::string dir = Dir("TEST_TMPDIR", "/tmp");
+  std::string error;
+  const std::optional<Layout> free_spin = LoadLayout(LayoutPath("rover_cell_line_i"), &error);
+  ASSERT_TRUE(free_spin) << error;
+  for (const WorkPoint& p : WorkPoints(*free_spin, "rail_take")) EXPECT_FALSE(p.has_x) << p.item;
+  j["name"] = "pick_x";
+  j["stocks"][0]["pick_x"] = {1.0, 0.0, 0.0};
+  std::ofstream(dir + "/pick_x.json") << j.dump();
+  const std::optional<Layout> l = LoadLayout(dir + "/pick_x.json", &error);
+  ASSERT_TRUE(l) << error;
+  const std::vector<WorkPoint> takes = WorkPoints(*l, "rail_take");
+  const std::vector<WorkPoint> sets = WorkPoints(*l, "rail_set");
+  ASSERT_EQ(takes.size(), sets.size());
+  for (size_t k = 0; k < takes.size(); ++k) {
+    EXPECT_TRUE(takes[k].has_x) << k;
+    EXPECT_NEAR(std::abs(takes[k].x.normalized().dot(sets[k].x.normalized())), 1.0, 1e-12) << k;
+    EXPECT_NEAR(takes[k].x.dot(takes[k].z), 0.0, 1e-12) << k;
+  }
+  j["name"] = "pick_x_along_axis";
+  j["stocks"][0]["pick_x"] = {0.0, 0.0, 1.0};
+  std::ofstream(dir + "/pick_x_along_axis.json") << j.dump();
+  error.clear();
+  EXPECT_FALSE(LoadLayout(dir + "/pick_x_along_axis.json", &error));
+  EXPECT_NE(error.find("pick_x"), std::string::npos) << error;
+}
+
 TEST(LineI, HeldRailSetWaitsForTheStopsFirstModuleSet) {
   std::string error;
   const std::optional<Layout> l = LoadLayout(LayoutPath("rover_cell_line_i"), &error);

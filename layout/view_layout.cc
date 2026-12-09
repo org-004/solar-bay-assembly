@@ -96,6 +96,7 @@
 #include "layout/layout_plan_stages.h"
 #include "layout/layout_scene.h"
 #include "layout/view_dress.h"
+#include "layout/view_rover.h"
 #include "layout/view_line_motion.h"
 #include "core/mj_handles.h"
 #include "physics/physics_run.h"
@@ -348,9 +349,12 @@ int Play(const cell::layout::Layout& layout, const std::string& name,
   if (run.quit_at >= 0.0) {
     hooks.quit = [&]() { return data->time - start >= run.quit_at; };
   }
-  if (dressing != nullptr) {
-    hooks.decorate = [&](mjvScene* scene) { Dress(*dressing, *model, *data, scene); };
-  }
+  // The rover in the look the field's scene draws too (task 432), then the dressing.
+  const RoverPicture rover_picture(*model);
+  hooks.decorate = [&](mjvScene* scene) {
+    rover_picture.Draw(*model, *data, scene);
+    if (dressing != nullptr) Dress(*dressing, *model, *data, scene);
+  };
   const std::string title = "layout " + name + " (plan)";
   return cell::RunViewer(model.get(), data.get(), hooks, title.c_str(), options);
 }
@@ -561,9 +565,11 @@ int main(int argc, char** argv) {
     const double start = data->time;
     hooks.quit = [&]() { return data->time - start >= run.quit_at; };
   }
-  if (dress != nullptr) {
-    hooks.decorate = [&](mjvScene* scene) { Dress(*dress, *model, *data, scene); };
-  }
+  const RoverPicture rover_picture(*model);
+  hooks.decorate = [&](mjvScene* scene) {
+    rover_picture.Draw(*model, *data, scene);
+    if (dress != nullptr) Dress(*dress, *model, *data, scene);
+  };
   const std::string title = "layout " + name;
   return cell::RunViewer(model.get(), data.get(), hooks, title.c_str(), options);
 }

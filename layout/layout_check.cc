@@ -2681,9 +2681,7 @@ std::vector<WorkPoint> WorkPoints(const Layout& layout,
     std::vector<const Stock*> stocks;
     if (kind == "rail_take") {
       const Stock* s = FindStock(layout, "rails");
-      for (int k = 0; s != nullptr && k < rails; ++k) {
-        stocks.push_back(s);
-      }
+      if (s != nullptr && rails > 0) stocks.assign(static_cast<size_t>(rails), s);
     } else {
       stocks = PinStocks(layout);
     }
@@ -2695,6 +2693,8 @@ std::vector<WorkPoint> WorkPoints(const Layout& layout,
       p.item = Fmt("%s %d", kind.c_str(), p.index);
       p.pos = V(PickOf(*s, static_cast<int>(k)));
       p.z = V(s->pick_axis).normalized();
+      p.has_x = s->pick_x.has_value();  // The jaws along the part as it lies.
+      if (p.has_x) p.x = V(*s->pick_x);
       if (kind == "rail_take") p.rail = p.index;
       out.push_back(p);
     }

@@ -198,6 +198,38 @@ cc_test(
 
 # Draws a layout in a window, in a state of the bay or at a work point.
 #   bazel run --config=opt //layout:viewer_layout -- below --state finished
+# Task 432: the cell's rover in the viewer drawn with the rover's look
+# (viewer/rover_look.h), the drawing the field's scene uses too; the model's
+# checked rover boxes are not changed (layout/view_rover.h).
+cc_library(
+    name = "view_rover",
+    srcs = ["view_rover.cc"],
+    hdrs = ["view_rover.h"],
+    deps = [
+        ":layout",
+        "//interfaces:rover_envelope",
+        "//viewer:rover_look",
+        "@mujoco",
+    ],
+)
+
+cc_test(
+    name = "view_rover_test",
+    size = "small",
+    srcs = ["view_rover_test.cc"],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + ["//interfaces:rover_envelope.json"],
+    env = LAYOUT_ENV | {"ENVELOPE_PATH": "$(rootpath //interfaces:rover_envelope.json)"},
+    deps = [
+        ":layout",
+        ":layout_model",
+        ":view_rover",
+        "//core:mj_handles",
+        "//viewer:rover_look",
+        "@googletest//:gtest_main",
+        "@mujoco",
+    ],
+)
+
 cc_binary(
     name = "viewer_layout",
     srcs = [
@@ -207,13 +239,14 @@ cc_binary(
         "view_line_motion.cc",
         "view_line_motion.h",
     ],
-    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES,
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + ["//interfaces:rover_envelope.json"],
     env = LAYOUT_ENV | {"PLAN_DIR": "rover_cell/plans"},
     deps = [
         ":layout",
         ":layout_check",
         ":layout_model",
         ":layout_plan",
+        ":view_rover",
         "//core:mj_handles",
         "//physics:physics_run",
         "//viewer:viewer_lib",
@@ -719,6 +752,7 @@ cc_library(
         "layout_motion.cc",
         "layout_player.cc",
         "layout_plan_stages.cc",
+        "layout_seat.cc",
         "layout_topp.cc",
         "layout_torque.cc",
         "layout_ways.cc",
@@ -730,6 +764,7 @@ cc_library(
         "layout_measure.h",
         "layout_player.h",
         "layout_plan_stages.h",
+        "layout_seat.h",
         "layout_topp.h",
         "layout_torque.h",
         "layout_ways.h",
@@ -1695,6 +1730,26 @@ cc_test(
     ],
 )
 
+# fasten_at_seat (layout/layout_seat.h): which steps fasten at the seat, the
+# wait before a work, the pair of a fastener and the part coming down onto it
+# and the marks of its obstacles in line K's scene.
+cc_test(
+    name = "layout_seat_test",
+    size = "small",
+    srcs = ["layout_seat_test.cc"],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES,
+    env = LAYOUT_ENV,
+    tags = takes_mib(900),
+    deps = [
+        ":layout",
+        ":layout_check",
+        ":layout_model",
+        ":layout_plan_data",
+        ":layout_player",
+        "@googletest//:gtest_main",
+    ],
+)
+
 # Line I (run 303): rails held through their bolts, two-lane rail magazine.
 cc_test(
     name = "layout_line_i_test",
@@ -1726,6 +1781,48 @@ cc_test(
         ":layout_check",
         ":layout_model",
         ":layout_plan",
+        "@googletest//:gtest_main",
+    ],
+)
+
+# fasten_at_seat in the verifier (layout/layout_seat.h): line K's plan with its
+# fasteners at the seat verifies, and read without the field it is found at
+# the wait before the work, the work before the set's end and the tool near
+# the held part. The checker's report is made here; the plan is verified twice.
+cc_test(
+    name = "verify_seat_test",
+    size = "medium",
+    srcs = ["verify_seat_test.cc"],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES,
+    env = LAYOUT_ENV | {"PLAN_DIR": "rover_cell/plans"},
+    tags = takes_mib(1300),
+    deps = [
+        ":layout",
+        ":layout_check",
+        ":layout_model",
+        ":layout_plan",
+        ":layout_player",
+        "@googletest//:gtest_main",
+    ],
+)
+
+# A stock's pick_x in a plan: the candidate of docs/rover-cell-rail-take/
+# verifies and its two rail arms mirror each other, every move straight; line
+# K's own plan (any spin at the take) is found when read with pick_x. The
+# checker's report is made twice here and each plan verified once.
+cc_test(
+    name = "verify_rail_take_test",
+    size = "medium",
+    srcs = ["verify_rail_take_test.cc"],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES,
+    env = LAYOUT_ENV | {"PLAN_DIR": "rover_cell/plans"},
+    tags = takes_mib(1300),
+    deps = [
+        ":layout",
+        ":layout_check",
+        ":layout_model",
+        ":layout_plan",
+        ":layout_player",
         "@googletest//:gtest_main",
     ],
 )

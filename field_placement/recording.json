@@ -1,13 +1,13 @@
 {
   "about": "The field placement's recording and the figures it shows (task 189): written by tools/video/placement_record.sh from a placement_sweep --baseline run at recorded_at; tools/evolution/pages.py writes the README's field-placement section from it.",
   "recording": "docs/img/bay_placement_3d.gif",
-  "recorded_at": "ace200f",
-  "task": "189",
-  "command": "tools/video/placement_record.sh 189",
+  "recorded_at": "7bfe127",
+  "task": "432",
+  "command": "tools/video/placement_record.sh 432",
   "bay": "9 modules at hold_3/hold_7",
   "tyre_kn_per_m": 300.0,
-  "seconds_without_entry": 6.967,
-  "entry_seconds": 5.6,
-  "seconds_with_entry": 12.567,
+  "seconds_without_entry": 5.764,
+  "entry_seconds": 6.026,
+  "seconds_with_entry": 11.79,
   "shows": "the entry (replayed) from the aisle, then the placement as simulated from the hand-over to 2 s after the release; real time, 10 frames a second; an inset on the joint"
 }

@@ -152,7 +152,8 @@ def build():
         with open(ROWS, "w", newline="") as f:
             f.write(text)
     # Line N (task 385) is M's equipment: every M row counts N too (docs/rover-cell-line-n/rows_n.py).
-    return ROWS_O.build(ROWS_N.build(out + skid))
+    # Line P (task 409) takes O's rows but its module station: docs/rover-cell-line-p/rows_p.py.
+    return ROWS_O.ROWS_P.build(ROWS_O.build(ROWS_N.build(out + skid)))
 
 
 def main(argv):

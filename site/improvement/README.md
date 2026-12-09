@@ -1,6 +1,6 @@
 # How the design improves by itself: the rover cell, each step with what it cost
 
-**Planned and simulated, not measured.** Every figure of the cell is a planner's or scorecard's figure from a simulation; every dollar is inference spend from org's ledger. Written by `python3 site/improvement/improvement.py` from the tree at commit [`aae9bd9`](https://github.com/org-004/solar-bay-assembly/commit/aae9bd9) (the newest change to the registry, the scorecards or the ledger) and the ledger export of commit [`ac2ec8d`](https://github.com/org-004/solar-bay-assembly/commit/ac2ec8d) (runs ended to 2026-12-09 09:59 UTC). No number is typed by hand; `python3 site/improvement/improvement.py --check` fails when this page or the figure differs from what the tree gives.
+**Planned and simulated, not measured.** Every figure of the cell is a planner's or scorecard's figure from a simulation; every dollar is inference spend from org's ledger. Written by `python3 site/improvement/improvement.py` from the tree at commit [`1f9d05b`](https://github.com/org-004/solar-bay-assembly/commit/1f9d05b) (the newest change to the registry, the scorecards or the ledger) and the ledger export of commit [`ac2ec8d`](https://github.com/org-004/solar-bay-assembly/commit/ac2ec8d) (runs ended to 2026-12-09 09:59 UTC). No number is typed by hand; `python3 site/improvement/improvement.py --check` fails when this page or the figure differs from what the tree gives.
 
 ![The rover cell's measure by step, and the dollars of each period](improvement.svg)
 
@@ -41,8 +41,7 @@ A **step** is a chosen version, or a later re-scoring of the chosen version's ca
 | 29 | 2026-12-09 10:37 | [v54 re-scored](https://github.com/org-004/solar-bay-assembly/commit/0e6c3b7) 0e6c3b7 | Skids: re-sized to what the floating rivet head and the KR 210's look-before-set really need; M 8,275.1 -> 7,908.0 kg in transit, L 10,845.8 -> 10,370.4 (task 381) | 17.39 s (mix) | **7,908.0 kg** whole cell; 3,748.6 kg robotics | 17.39 < 18.0 s: pass | +0.00 s; -367.1 kg | none | $0.00 | $0.00 | $0.00 | $0.00 | $0.00 | 0.5 h / 0.0 h | $872.34 |
 | 30 | 2026-12-09 12:46 | [v55](https://github.com/org-004/solar-bay-assembly/commit/2a39d81) 2a39d81 | Line N: line M with its KR 210 timed within the pair gripper's physics limits, and a physics record of both bay types | 17.39 s (mix) | **7,908.0 kg** whole cell; 3,748.6 kg robotics | 17.39 < 18.0 s: pass | -0.00 s; +0.0 kg | none | $0.00 | $0.00 | $0.00 | $0.00 | $0.00 | 2.1 h / 0.0 h | $872.34 |
 | 31 | 2026-12-09 19:44 | [v56](https://github.com/org-004/solar-bay-assembly/commit/186381a) 186381a | Line O: line N with its module pallets placed where the KR 210 swings less, on lighter docks, and the take's retreat in each pallet's own frame | 17.05 s (mix) | **7,655.2 kg** whole cell; 3,748.6 kg robotics | 17.05 < 18.0 s: pass | -0.33 s; -252.8 kg | none | $0.00 | $0.00 | $0.00 | $0.00 | $0.00 | 7.0 h / 0.0 h | $872.34 |
-| 32 | 2026-12-09 21:14 | [v57](https://github.com/org-004/solar-bay-assembly/commit/aae9bd9) aae9bd9 | Line P: one KR 210 a module pallet, one module at a time, with line M's battery rivet arms on a float and run 292's rail | 16.03 s (mix) | **10,291.9 kg** whole cell; 5,707.6 kg robotics | 16.03 < 18.0 s: pass | -1.02 s; +2,636.7 kg | none | $0.00 | $0.00 | $0.00 | $0.00 | $0.00 | 1.5 h / 0.0 h | $872.34 |
-|  | to 2026-12-09 09:59 | since the newest step | no new step yet |  |  |  |  |  | $0.00 | $0.00 | $0.00 | $0.00 | $0.00 | -11.2 h / 0.0 h | $872.34 |
+|  | to 2026-12-09 09:59 | since the newest step | no new step yet |  |  |  |  |  | $0.00 | $0.00 | $0.00 | $0.00 | $0.00 | -9.7 h / 0.0 h | $872.34 |
 
 ## Where the measure's definition changed
 
@@ -87,8 +86,7 @@ Each is drawn as a break in the figure: the figures on either side are not compa
 | v54 re-scored | $0.00 | none | none |
 | v55 | $0.00 | none | none |
 | v56 | $0.00 | none | none |
-| v57 | $0.00 | none | none |
-| after v57 | $0.00 | none | none |
+| after v56 | $0.00 | none | none |
 
 ## Totals
 
@@ -99,12 +97,12 @@ Each is drawn as a break in the figure: the figures on either side are not compa
 | of which manager turns | $122.87 |
 | Runs that led to no version | $455.21, **52.2 %** of all the rover cell's dollars |
 | Runs that led to a candidate never chosen | $10.69, 1.2 % |
-| From the first chosen version (v27, 2026-12-03 14:14) to the newest step (v57, 2026-12-09 21:14) | $801.02 |
-| From the first chosen version to the newest chosen version (v57, 2026-12-09 21:14) | $801.02 |
+| From the first chosen version (v27, 2026-12-03 14:14) to the newest step (v56, 2026-12-09 19:44) | $801.02 |
+| From the first chosen version to the newest chosen version (v56, 2026-12-09 19:44) | $801.02 |
 | Up to the first chosen version | $71.32 |
 | Largest single step in s a module | v47 (2026-12-08 01:52): -21.36 s, for $24.39 spent since the step before ($20.18 of it on the runs that led to it) |
 | Largest single step in kg in transit | v52 (2026-12-08 19:50): -2,732.0 kg, robotics only, for $31.97 spent since the step before ($11.45 of it on the runs that led to it) |
-| Steps that made a figure worse | v30 (+1.92 s), v31 (+1.74 s), v40 (+1.59 s), v48 (+10.0 kg), v49 (+0.06 s), v51 (+0.79 s; +4,864.0 kg), v53 (+2.29 s), v57 (+2,636.7 kg) |
+| Steps that made a figure worse | v30 (+1.92 s), v31 (+1.74 s), v40 (+1.59 s), v48 (+10.0 kg), v49 (+0.06 s), v51 (+0.79 s; +4,864.0 kg), v53 (+2.29 s) |
 | Steps that moved no figure | none |
 
 Every program in the export, for scale. Runs before programs predate the split into programs (some delivered to `org-004/solar-panel-pick-place`, the project's earlier repository); they are shown here as before programs and not attributed to the rover cell.

@@ -65,7 +65,9 @@ def build(text):
         r["layouts"] = " ".join(names)
         rows.append(r)
     out = write(rows, fields)
-    # skid.py sizes P's skids and pedestals on the rows above.
+    # skid.py sizes P's skids and pedestals on the rows above; the file is put back as it was.
+    with open(ROWS, newline="") as f:
+        was = f.read()
     with open(ROWS, "w", newline="") as f:
         f.write(out)
     try:
@@ -74,7 +76,7 @@ def build(text):
                               cwd=REPO).stdout
     finally:
         with open(ROWS, "w", newline="") as f:
-            f.write(text)
+            f.write(was)
     extra = [dict(r, layouts=P) for r in csv.DictReader(io.StringIO(skid), fieldnames=fields)]
     return write(rows + extra, fields)
 
