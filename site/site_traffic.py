@@ -99,6 +99,8 @@ def usages(site, way_pts, half, owner, cross_pad=3.0):
         if kind == "dwell":
             if last is not None:
                 out.append(Usage(last[0], last[2], last[2], ta, tb, half, owner))
+            elif moves:                 # standing at the start: the first way, where it starts
+                out.append(Usage(moves[0][3][0], moves[0][3][1], moves[0][3][1], ta, tb, half, owner))
             continue
         if hit is None:
             last = None
