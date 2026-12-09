@@ -885,7 +885,7 @@ the weather tables: [`sites/benban_16_2.weather.md`](sites/benban_16_2.weather.m
 
 <!-- site_figures.py --write: begin benban (from docs/site-figures/; do not edit) -->
 
-`python3 site/site_windows.py` at `6d14e23` (cell v55, fleet 10, reset 4.08 min), from `docs/site-benban/benban_cases.json`:
+`python3 site/site_windows.py` at `4b35913` (cell v55, fleet 10, reset 4.08 min), from `docs/site-benban/benban_cases.json`:
 
 | Case at Benban 16-2 | Window | Window h a day | Lost to the weather a day (heat / gust) | Hours worked a day | Modules a day | Days for the site |
 |---|---|---|---|---|---|---|
