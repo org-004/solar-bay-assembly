@@ -30,6 +30,8 @@ Options: `--tree TREE` (another checkout's inputs), `--fleet N`, `--speed V` (fi
 | `site_run.py` | The command: the figures, the sweep, the KPI's figure. |
 | `site_check.py` | Checks a record by itself: rovers apart, never across a row, every bay set once and in order. |
 | `site_picture.py` | The site from above when half its bays are set, from a record. |
+| `site_film.py` | The films of a record: the whole build from above, and a few rows close by (below, "The films"). |
+| `site_clock.py` | Working seconds to the clock, and the hours of daylight the record's day lines carry. |
 | `site_sensitivity.py` | Each assumption halved and doubled; the other programs' inputs moved. |
 | `site_test.py` | `//site:site_test`. |
 | `half_built.svg` | The picture of the reference case at this commit (`--picture`). |
@@ -107,14 +109,46 @@ the site stands still). Positions in metres, x east, y north, origin the south-w
 
 | `type` | Fields |
 |---|---|
-| `header` (first) | `format` "site-record 1", `rule`, `rows_per_zone`, `params` (every operation value), `version` (the cell), `inputs` (files read), `cell`, `placing`, `rover` (the values read), `time`, `geometry`: `width_m`, `height_m`, `pitch_m`, `row_length_m`, `module_m`, `row_bays`, `bay_offsets_m` (bay centres from a row's south end), `bay_length_m`, `blocks` (`columns`, `bands`, `rows_each`, `x0`, `y0`), `corridors_y`, `corridor_width_m`, `lane_offset_m`, `roads_x`, `road_width_m`, `cell_pad_m`, `laydown` |
+| `header` (first) | `format` "site-record 1", `rule`, `rows_per_zone`, `params` (every operation value, `work_starts_h` among them), `version` (the cell), `inputs` (files read), `commit` (the tree's, 7 characters; "+changes" when the model or an input differs from it; "unknown" outside git), `case` (the params that differ from the reference case; `{}` for it), `site` (`name`, `module_w`, `latitude_deg`, `start_date`), `clock`, `cell`, `placing`, `rover` (the values read), `time`, `geometry`: `width_m`, `height_m`, `pitch_m`, `row_length_m`, `module_m`, `row_bays`, `bay_offsets_m` (bay centres from a row's south end), `bay_length_m`, `blocks` (`columns`, `bands`, `rows_each`, `x0`, `y0`), `corridors_y`, `corridor_width_m`, `lane_offset_m`, `roads_x`, `road_width_m`, `cell_pad_m`, `laydown` |
 | `row` | `row` [column, band, index], `x` (its line), `y0`, `y1`, `station` the pad it is built from [x, corridor] |
 | `cell` | `t`, `x`, `y`, `state` "standing" or "moving" (then `path` and `until`) |
 | `rover` | `rover`, `trip` "cell" (through the cell), "out" (laden, ends with the entry and the placing), "back", "relocate", `laden`, `modules`, `points` [[t, x, y], ...]: linear between points; between two trips the rover stands where the first ended |
 | `bay` | `row`, `k` (bay in the row from its south end), `modules`, `x`, `y` (its centre), `built` (left the cell), `set` (released), `rover`, `station` |
 | `wait` | `who` ("cell" or "rover:N"), `t0`, `t1`, `cause`: cell "fleet", "deliveries", "move", "fault"; rover "queue at the cell", "traffic", "row order", "fault" |
 | `delivery` | `t0` (shuttle leaves the laydown), `t1` (kit in the yard), `bays`, `pallets`, `distance_m` |
+| `day` (before the summary) | `day` (working day from 0), `date`, `sunrise_h`, `sunset_h` (local solar time at `latitude_deg`; `site_clock.py`), one a day from `start_date` |
 | `summary` (last) | the figures |
+
+Working day *d* starts at `work_starts_h` (06:00, ours) of its day line's date; the site stands
+still for the 24 - *H* hours after it (02:00 to 06:00). The latitude (-35.06, Bomen) and the start
+date (2019-06-01, the published month) set only the daylight the films show.
+
+## The films (task 334)
+
+```
+tools/video/site_film.sh
+```
+
+makes a fresh record of the reference case at the commit checked out (refused while `site/` or an
+input has uncommitted changes) and one of the table's case where the cell is the limit (fleet 15 at
+2 m/s), checks the first with `site_check.py`, and writes, from the records alone
+(`site_film.py`): `docs/site/site.mp4` (the whole build from above, 1920x1080, 36 s),
+`docs/site/site.gif` (the same at 720 px, the README's), `docs/site/site_close.gif` (a few rows
+next to the cell over 2 h of working time, the window the record itself picks: the cell standing
+still, the bays set closest to it), `docs/site/site_best.gif` (the other case), the four frames
+`docs/site/site_frames.png` and `docs/site/site.json` (what they show and the last frame's
+counters), then the README's site section (`tools/evolution/pages.py write`; `pages.py check`
+holds it to `site.json`). About 2 min; ffmpeg and DejaVu Sans Mono; raw frames under `$V`
+(default `~/video`).
+
+Every frame is the record played back: each bay drawn when the record sets it (bright for that
+frame), each rover where its trip puts it (orange carrying a bay), the cell on its pad and along
+its moves, night where the day lines put it, and the counters (modules, MWdc, bays, day and hour,
+the cell's state) read from the record at that time. The run's figures (modules a day, days) are
+its summary's; the speed-up is the film's. From above the rovers and the cell are drawn larger than
+they are (a rover is under a pixel); rows closer than 3 pixels apart (the GIF) are drawn as solid
+strips their pitch wide. Close by everything is to scale. `//site:site_test` checks that the last
+frame's counters are the record's totals.
 
 ## Checks
 

@@ -20,6 +20,7 @@ Standard library only. Raises InputError naming the file and what is missing.
 import json
 import os
 import re
+import subprocess
 
 DIRECTION = "rover-cell"
 CELL_TYPES = {9: None, 8: "m8"}  # bay modules -> the version's key ("" = the version itself)
@@ -133,9 +134,27 @@ def site(tree):
     return _load(tree, SITE)
 
 
+def commit_of(tree, files):
+    """The tree's commit (7 characters), "+changes" when a file the model reads or its own code
+    differs from it; "unknown" outside a git checkout (as under Bazel)."""
+    def git(*args):
+        return subprocess.run(["git", "-C", tree] + list(args), capture_output=True, text=True, check=False)
+    try:
+        top = git("rev-parse", "--show-toplevel")
+    except OSError:   # no git
+        return "unknown"
+    if top.returncode != 0 or os.path.realpath(top.stdout.strip()) != os.path.realpath(tree):
+        return "unknown"
+    head = git("rev-parse", "--short=7", "HEAD").stdout.strip() or "unknown"
+    changed = git("status", "--porcelain", "--untracked-files=no", "--", *files, "site/*.py").stdout.strip()
+    return head + ("+changes" if changed else "")
+
+
 def read(tree):
     """Everything the model reads, with where each came from."""
     vid, c = cell(tree)
-    return {"tree": os.path.abspath(tree), "version": vid, "cell": c, "placing": placing(tree),
-            "rover": rover(tree), "site": site(tree),
-            "files": [VERSIONS] + [c[m]["scores"] for m in sorted(c)] + [SWEEP, ENVELOPE, SITE]}
+    out = {"tree": os.path.abspath(tree), "version": vid, "cell": c, "placing": placing(tree),
+           "rover": rover(tree), "site": site(tree),
+           "files": [VERSIONS] + [c[m]["scores"] for m in sorted(c)] + [SWEEP, ENVELOPE, SITE]}
+    out["commit"] = commit_of(tree, out["files"])
+    return out

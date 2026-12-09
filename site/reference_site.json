@@ -69,6 +69,18 @@
       "basis": "published",
       "source": "S3",
       "how": "June 2019 to late January 2020, by hand, piles and wiring included"
+    },
+    "latitude_deg": {
+      "value": -35.06,
+      "basis": "derived",
+      "source": "S1",
+      "how": "the farm's place at Bomen, north-east of Wagga Wagga, to about 0.05 degrees; only the hours of daylight in the recordings use it"
+    },
+    "start_date": {
+      "value": "2019-06-01",
+      "basis": "ours",
+      "source": "S3",
+      "how": "the first day of the published start month of Bomen's build (June 2019); only the hours of daylight in the recordings use it"
     }
   },
   "module": {
@@ -181,6 +193,11 @@
       "value": 20.0,
       "basis": "ours",
       "how": "two 10 h shifts; 4 h a day for shift changes, the fleet's charging and daily checks; every day of the week"
+    },
+    "work_starts_h": {
+      "value": 6.0,
+      "basis": "ours",
+      "how": "the clock hour a working day starts: two 10 h shifts from 06:00 to 02:00, the 4 h stop from 02:00 to 06:00; sets only the clock the recordings show"
     },
     "uptime": {
       "value": 0.85,
