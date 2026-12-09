@@ -32,20 +32,6 @@ bool ModelHasTorqueLimits(const std::string& key) {
          model->source == "kuka_kr10_r1100_2";
 }
 
-double TorqueLimitOf(const std::string& key) {
-  if (key == "kr210_r2700_2") return kTorqueLimitKr210;
-  if (key == "kr20_r1810_2") return kTorqueLimitKr20;
-  if (key == "kr10_r1100_2") return kTorqueLimitKr10;
-  return 1.0;
-}
-
-double LegToppLimitOf(const std::string& key) {
-  if (key == "kr210_r2700_2") return kLegToppLimitKr210;
-  if (key == "kr20_r1810_2") return kLegToppLimitKr20;
-  if (key == "kr10_r1100_2") return kLegToppLimitKr10;
-  return 0.0;
-}
-
 std::optional<std::vector<StepTorque>> ComputeStepTorque(const Layout& layout, const Plan& plan,
                                                          const ModelPaths& paths,
                                                          std::string* error,
@@ -132,7 +118,8 @@ std::optional<std::vector<ArmTorque>> ComputeArmTorque(const Layout& layout, con
       continue;
     }
     t.gated = true;
-    t.limit = TorqueLimitOf(arm.model);
+    t.limit = TorqueLimitOf(arm);
+    t.pair_limit = HasPairTorqueLimit(arm);
     std::string why;
     if (!scene) {
       scene = LayoutScene::Load(layout, paths, plan.figures.joint_margin_deg, &why);
@@ -161,7 +148,7 @@ std::optional<std::vector<ArmTorque>> ComputeArmTorque(const Layout& layout, con
         }
         if ((s.kind == "approach" || s.kind == "retreat") && !s.path_speed.empty()) {
           ++t.leg_segments;  // A time-optimal leg (task 268): against its own limit.
-          t.leg_limit = LegToppLimitOf(arm.model);
+          t.leg_limit = LegToppLimitOf(arm);
           if (t.leg_segments > 1 && d.Worst() <= t.leg_exact) continue;
           t.leg_exact = d.Worst();
           t.leg_axis = AxisName(d.WorstAxis());
@@ -196,13 +183,14 @@ Gate TorqueGate(const std::vector<ArmTorque>& arms) {
   g.holds = "<=";
   // The arm with the least margin to its limit, held unrounded.
   const ArmTorque* worst = nullptr;
-  bool pass = true, legs = false;
+  bool pass = true, legs = false, pair = false;
   std::string not_gated, leg_text;
   for (const ArmTorque& a : arms) {
     if (!a.gated) {
       not_gated += (not_gated.empty() ? "" : ", ") + a.arm + " (" + a.model + ")";
       continue;
     }
+    pair = pair || a.pair_limit;
     if (a.leg_segments > 0) {
       legs = true;
       const bool holds = std::max(a.leg_exact, a.leg_ratio) <= a.leg_limit;
@@ -232,6 +220,7 @@ Gate TorqueGate(const std::vector<ArmTorque>& arms) {
                                : "; not gated (no motor torque limits in their models): " +
                                      not_gated;
   g.basis += std::string("; ") + kTorqueLimitBasis;
+  if (pair) g.basis += std::string("; ") + kTorqueLimitPairBasis;
   if (legs) g.basis += std::string("; ") + kLegToppLimitBasis + "; time-optimal legs: " + leg_text;
   g.pass = pass;
   return g;

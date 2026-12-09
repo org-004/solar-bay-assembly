@@ -114,6 +114,7 @@ cc_library(
         "layout_read.cc",
         "layout_rover.cc",
         "layout_rover_read.cc",
+        "torque_limits.cc",
     ],
     hdrs = [
         "layout.h",
@@ -125,6 +126,7 @@ cc_library(
         "layout_rover.h",
         "layout_rover_parts.h",
         "layout_rover_read.h",
+        "torque_limits.h",
     ],
     deps = [
         "//arm:arm_catalog",
@@ -1635,6 +1637,22 @@ cc_test(
         ":layout",
         ":layout_check",
         ":layout_player",
+        "@googletest//:gtest_main",
+        "@nlohmann_json//:json",
+    ],
+)
+
+# The KR 210's limit with a two-module gripper (task 385, layout/torque_limits.h):
+# the arm's limit, plan_layout's refusal, the gate, the chosen card.
+cc_test(
+    name = "torque_limits_test",
+    size = "small",
+    srcs = ["torque_limits_test.cc"],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + SCORE_FILES,
+    env = LAYOUT_ENV | {"SCORES_DIR": "rover_cell/scores"},
+    deps = [
+        ":layout",
+        ":scorecard",
         "@googletest//:gtest_main",
         "@nlohmann_json//:json",
     ],
