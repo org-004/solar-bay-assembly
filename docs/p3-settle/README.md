@@ -15,3 +15,6 @@ SettledSplit, `kAxisModes`, `placement_run.h` RunSettings `split_settle`, `settl
 - Files: the ten standard sweeps on the landed tree, 100 draws, seed 1 (`mix100.txt` for 300 kN/m, both
   bays, also `field_placement/records/mix_sweep.txt`; `b*_k150`, `b*_k200`, `b*_k400`, `b*_k500`); the
   first line of each file is its command.
+- `on305/` (branch `org/306-p3` only): the change rebased onto task 305, `--mix` at zero errors (12.280 s,
+  main 12.329) and three screens; 8 modules at 500 kN/m draw 39 reaches Z6 3,006 / 3,000 N (305 alone: 2,996 N,
+  draw 25), so the rebased change does not hold every limit as it stands.
