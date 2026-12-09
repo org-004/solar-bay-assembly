@@ -797,7 +797,7 @@ def main(argv):
     ap.add_argument("--json")
     ap.add_argument("--seconds", type=float, default=36.0)
     ap.add_argument("--command", default="tools/video/site_film.sh", help="the command named in --json")
-    ap.add_argument("--best", help="--json of another case, shown beside this one in the README")
+    ap.add_argument("--best", help="--json of another case, whose figure the README gives below this one")
     ap.add_argument("--gif-seconds", type=float, default=24.0)
     ap.add_argument("--gif-fps", type=int, default=10)
     ap.add_argument("--close-hours", type=float, default=2.0)
@@ -866,7 +866,7 @@ def main(argv):
             with open(a.best, encoding="utf-8") as f:
                 b = json.load(f)
             out["best"] = {"case": b["case"], "modules_per_day": b["modules_per_day"], "days": b["days"],
-                           "commit": b["commit"], "gif": b["films"]["gif"]["path"]}
+                           "commit": b["commit"]}
         with open(a.json, "w", encoding="utf-8", newline="\n") as f:
             f.write(json.dumps(out, indent=2, sort_keys=True) + "\n")
     return 0

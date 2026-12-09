@@ -36,11 +36,11 @@ One working system is the cell, which stands on its two skids beside the rows an
 
 The reference case: Bomen Solar Farm, 120.6 MWdc, 194,480 modules; 10 rovers at 2.0 m/s, uptime 0.78, 8.66 h a day, 0 moves of the cell. A simulation: the site model's record at [`7113ba9`](https://github.com/org-004/solar-bay-assembly/commit/7113ba9) played back, every rover where the model put it and every counter the record's own (x559,820 in this GIF). The figure counts only the modules the rovers set: each row's first bay (10.1 % of the modules), which a rover cannot set, is set by a row-end crew, 136 modules a day beside it.
 
-Closer: [a few rows over 2 hours](docs/site/site_close.gif) of day 57 from 09:02, x92. Remade from a fresh record by `tools/video/site_film.sh`.
+![Simulation: the same run closer, a few rows next to the cell over 2 hours of day 57 from 09:02](docs/site/site_close.gif)
 
-![Simulation: the site model's run at 7113ba9, fleet 15, 1,225 modules a day](docs/site/site_best.gif)
+The same record closer and to scale, 134 m across: a few rows next to the cell over 2 hours of day 57 from 09:02, x92. Both remade from a fresh record by `tools/video/site_film.sh`.
 
-The same for the case of the site model's table where the cell is the limit, fleet 15: **1,225** modules a day, the site in 142.8 days.
+The case of the site model's table where the cell is the limit, fleet 15 (the site model's run at 7113ba9): **1,225** modules a day, the site in 142.8 days.
 
 The people the working system needs on the site, by trade, each number ours with its basis in [`site/reference_site.json`](site/reference_site.json) (`crew`):
 
