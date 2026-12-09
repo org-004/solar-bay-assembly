@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <numbers>
 #include <string>
 #include <vector>
 
@@ -208,6 +209,16 @@ void PalletPlaceOf(const Layout& l, int index, int* pallet, int* slot) {
   }
   *pallet = -1;
   *slot = -1;
+}
+
+Vec3 PalletLegDirection(const Layout& l, const std::string& kind, int index, const Vec3& dir) {
+  if (kind != "module_take") return {0.0, 0.0, 0.0};
+  int pallet = -1, slot = -1;
+  PalletPlaceOf(l, index, &pallet, &slot);
+  if (pallet < 0 || pallet >= static_cast<int>(l.pallets.size())) return {0.0, 0.0, 0.0};
+  const double yaw = l.pallets[static_cast<size_t>(pallet)].yaw_deg * std::numbers::pi / 180.0;
+  const double c = std::cos(yaw), s = std::sin(yaw);
+  return {c * dir[0] - s * dir[1], s * dir[0] + c * dir[1], dir[2]};
 }
 
 int LineOnPallets(const Layout& l, const ArmUse& arm, int on_pallets, int total) {

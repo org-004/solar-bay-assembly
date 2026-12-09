@@ -1729,6 +1729,17 @@ cc_test(
 )
 
 cc_test(
+    name = "pallet_frame_test",
+    size = "small",
+    srcs = ["pallet_frame_test.cc"],
+    deps = [
+        ":layout",
+        "@googletest//:gtest_main",
+        "@nlohmann_json//:json",
+    ],
+)
+
+cc_test(
     name = "layout_line_test",
     size = "small",
     srcs = ["layout_line_test.cc"],

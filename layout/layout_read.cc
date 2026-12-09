@@ -182,8 +182,8 @@ Vec3 UnitDirection(const Json& j, const std::string& path) {
 
 std::string Frame(const Json& j, const std::string& path) {
   const std::string f = String(j, path);
-  if (f != "tool" && f != "world") {
-    throw LayoutError(path, "is \"tool\" or \"world\", not \"" + f + "\"");
+  if (f != "tool" && f != "world" && f != "pallet") {
+    throw LayoutError(path, "is \"tool\", \"world\" or \"pallet\", not \"" + f + "\"");
   }
   return f;
 }

@@ -127,7 +127,8 @@
 // pose moved by retreat_m along retreat_dir; the tool moves straight to it
 // after the work. A direction is given in the tool's frame as it is at the
 // work pose ("tool": [0, 0, -1] is straight back along the tool's axis) or in
-// the layout's frame ("world": [0, 0, 1] is straight up).
+// the layout's frame ("world": [0, 0, 1] is straight up), or for a module
+// take in its pallet's frame ("pallet", layout/layout_line.h).
 
 #ifndef LAYOUT_LAYOUT_H_
 #define LAYOUT_LAYOUT_H_
