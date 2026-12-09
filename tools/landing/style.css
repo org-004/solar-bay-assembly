@@ -17,9 +17,15 @@
 }
 :root {
   /* blueprint paper, its grid, navy ink in three weights, blue rules, one sun amber */
-  --ground: #f1f6fb; --sheet: #fbfdff; --ink: #0c2a4d; --ink-2: #3a5577; --ink-3: #6b86a6;
+  --ground: #f1f6fb; --sheet: #fbfdff; --ink: #0c2a4d; --ink-2: #2c4668; --ink-3: #4d6a8c;
   --rule: #b7cde4; --rule-2: #d8e5f2; --done: #1d5fae; --todo: #c4d7ec; --sun: #e58a00;
-  --grid: rgba(29, 95, 174, .075); --grid-major: rgba(29, 95, 174, .15); --cell: 24px;
+  --grid: rgba(29, 95, 174, .07); --grid-major: rgba(29, 95, 174, .12); --cell: 24px;
+  /* a halo of paper round every letter: a grid line passes behind the words, not through them */
+  --halo: 1.5px 0px 0 var(--ground), 1.1px 1.1px 0 var(--ground), 0px 1.5px 0 var(--ground), -1.1px 1.1px 0 var(--ground),
+    -1.5px 0px 0 var(--ground), -1.1px -1.1px 0 var(--ground), -0px -1.5px 0 var(--ground), 1.1px -1.1px 0 var(--ground),
+    3px 0px 0 var(--ground), 2.6px 1.5px 0 var(--ground), 1.5px 2.6px 0 var(--ground), 0px 3px 0 var(--ground),
+    -1.5px 2.6px 0 var(--ground), -2.6px 1.5px 0 var(--ground), -3px 0px 0 var(--ground), -2.6px -1.5px 0 var(--ground),
+    -1.5px -2.6px 0 var(--ground), -0px -3px 0 var(--ground), 1.5px -2.6px 0 var(--ground), 2.6px -1.5px 0 var(--ground);
   color-scheme: light;
   --sans: "Archivo", "Helvetica Neue", Arial, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
@@ -42,6 +48,7 @@ body {
   background-position: 50% 0;
   font: 400 1.0625rem/1.6 var(--sans); font-stretch: 100%;
   -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+  text-shadow: var(--halo);
 }
 a { color: inherit; text-decoration: underline; text-decoration-color: var(--sun); text-decoration-thickness: 1px; text-underline-offset: .22em; }
 a:hover { text-decoration-thickness: 2px; }
