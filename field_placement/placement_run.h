@@ -186,7 +186,12 @@ struct RunSettings {
   bool shaped = true;
   bool stabilised = false;  // the inclinometer in every phase (run 108's R5)
   double entry_speed = 0.03, cruise_speed = 0.15, seat_speed = 0.002;  // P6 (ours; task 146: 30, 150, 2 mm/s)
-  double seat_zone = 0.0007;                                           // P6 (ours, run 108's)
+  // Task 363: the seat zone 0.4 mm (was run 108's 0.7). At 0.7 the command reached seat_speed with
+  // the rim 0.2-0.3 mm out while the end still rang +-0.3 mm about it at ~2.6 Hz after the brake;
+  // at 2 mm/s the ring's swing back held the gap over seat_gap + seat_band for half a period and
+  // more (the creep: P6 +0.27-0.31 s, 32-73 draws in 100 on the 8). At 0.4 the rim is within the
+  // band as the brake ends. docs/seat-creep/.
+  double seat_zone = 0.0004;                                           // P6 (ours, run 117's)
   double pre_seat_zone = 0.003, pre_seat_speed = 0.02;                 // P6 (ours, run 108's 3 mm)
   double junction_speed = 0.03;                                        // P6 (ours, task 146)
   bool pitch_to_y = false;  // P6 (run 117; task 146: off, on the rover it feeds the surge to the drive)
