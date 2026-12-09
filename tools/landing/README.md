@@ -33,7 +33,9 @@ python3 tools/landing/landing_test.py         # or bazel test //tools/landing:la
   checks and least margins; the chosen version's scorecard gates for the verification table.
 - `docs/rover-cell-line-k/module.gif` and `docs/site/site.gif`: the joint's close-up and the site's
   timelapse.
-- `site/reference_site.json`: the assumptions shown, with their basis and reason.
+- `site/reference_site.json`: the assumptions shown, with their value and basis. The page is a
+  summary: it shows the few that move the figure most with one line of why each (`SHOWN` in
+  `build.py`) and links to the file for the full reasons.
 
 A new chosen version, a new placement recording or a change of the site model reaches the page
 when it is rebuilt: the workflow does that on every push to `main`.

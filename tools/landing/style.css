@@ -46,7 +46,7 @@ a:hover { text-decoration-thickness: 2px; }
 a:focus-visible { outline: 2px solid var(--sun); outline-offset: 3px; }
 p { margin: 0; }
 code, .commit { font: 400 .86em var(--mono); }
-data { font-variant-numeric: tabular-nums; }
+data { font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* the stamp across the top, and the header */
 .banner {
@@ -191,7 +191,7 @@ main > section + section { margin-top: clamp(4.5rem, 10vw, 8rem); }
 .chart .pt { fill: var(--ground); stroke: var(--ink); stroke-width: 1.25; }
 .chart .pt.end { fill: var(--sun); }
 
-/* the assumptions */
+/* the tables */
 .scroll { overflow-x: auto; }
 table { border-collapse: collapse; width: 100%; font-size: .9rem; line-height: 1.5; }
 thead th { font: 500 .7rem/1.4 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); border-bottom: 1px solid var(--ink); }
@@ -203,10 +203,16 @@ td.num { white-space: nowrap; color: var(--ink); font: 400 .9rem/1.6 var(--mono)
 .gates { max-width: 52rem; }
 .gates td.num { text-align: right; padding-right: 0; padding-left: 1.5rem; }
 .gates thead th + th { text-align: right; padding-right: 0; }
-#assumed h3 { margin: clamp(2.5rem, 5vw, 3.5rem) 0 1rem; }
-.notes { display: grid; gap: .7rem; margin: 0; padding: 0; list-style: none; counter-reset: note; max-width: 46rem; color: var(--ink-2); font-size: .95rem; }
-.notes li { position: relative; padding-left: 2.25rem; counter-increment: note; }
-.notes li::before { content: counter(note, decimal-leading-zero); position: absolute; left: 0; top: 0; font: 400 .75rem/2.1 var(--mono); color: var(--ink-3); }
+/* a summary: a short ledger of what is assumed beside what is not yet shown */
+.brief { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3rem; }
+.brief h3 { margin-bottom: 1rem; }
+.ledger { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--ink); }
+.ledger li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 2rem; align-items: baseline; padding: .85rem 0; border-bottom: 1px solid var(--rule); }
+.ledger strong { display: block; font-weight: 500; }
+.ledger .what span { display: block; color: var(--ink-2); font-size: .9rem; line-height: 1.5; max-width: 30rem; }
+.ledger .val { text-align: right; white-space: nowrap; font: 400 1.05rem/1.5 var(--mono); }
+.ledger .basis { display: block; font: 400 .7rem/1.5 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--ink-3); }
+.brief .points { max-width: none; padding-top: 1rem; border-top: 1px solid var(--ink); font-size: .95rem; line-height: 1.55; }
 
 /* the title block */
 .titleblock { margin-top: clamp(4.5rem, 10vw, 8rem); padding-bottom: max(3rem, env(safe-area-inset-bottom, 0px)); }
@@ -244,6 +250,7 @@ td.num { white-space: nowrap; color: var(--ink); font: 400 .9rem/1.6 var(--mono)
   #improves { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 3.5rem; align-items: start; }
   #improves .sec { margin-bottom: 0; }
   #improves .chartbox { padding-top: 1.1rem; border-top: 1px solid var(--ink); }
+  .brief { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 3.5rem; }
   .titleblock dl { grid-template-columns: 3fr 3fr 4fr 2.4fr 2.6fr; }
   .titleblock dl > div { border-top: 0; border-left: 1px solid var(--ink); }
   .titleblock dl > div:first-child { border-left: 0; }
