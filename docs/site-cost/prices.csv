@@ -15,6 +15,16 @@ ecbpi,cell,Schmalz ECBPi,,each,800,1800,USD,ours,Schmalz price not found,,2026-1
 rivet_gun,cell,rivet gun GAV HF,,each,10000,25000,USD,ours,Gesipa GAV brochure 2023: price on request,https://irp.cdn-website.com/0587831a/files/uploaded/GAV_Broschuere_DE_2023.pdf,2026-12-09,
 gav_supply,cell,GAV HF supply unit,,each,40000,90000,USD,ours,"Gesipa GAV brochure 2023: 'Beratung, Preis und Lieferzeit auf Anfrage'; only a used 2002 GAV 7000 at EUR 3,500 is listed",https://irp.cdn-website.com/0587831a/files/uploaded/GAV_Broschuere_DE_2023.pdf,2026-12-09,
 hoses,cell,hose package,,each,1000,3000,USD,ours,feed and hydraulic hoses,,2026-12-09,
+bv4500,cell,Huck BV4500-118,,each,1500,3500,USD,ours,"Huck (Boellhoff) battery tool sheet gives no price; ours: a cordless 20 kN structural-rivet tool with battery, as such tools sell (task 368)",https://media.boellhoff.com/files/pdf13/huck-battery-tool-en.pdf,2026-12-09,line M twin heads
+huck_nose,cell,nose assembly 99-3305,,each,200,600,USD,ours,no price published; ours (task 368),,2026-12-09,
+twin_mount,cell,twin-tool mount,,each,1500,4000,USD,ours,a machined plate and clamps with the flange adapter; ours (task 368),,2026-12-09,
+xy_float,cell,XY float SCHUNK,,each,1500,3500,USD,ours,SCHUNK AGE-F-XY-063-1: price on request; ours (task 368),https://schunk.com/us/en/p/000000000000324940,2026-12-09,
+bowl_drive,cell,bowl drive RNA,,each,2500,6000,USD,ours,RNA publishes no price; ours (task 368),https://www.rnaautomation.com/wp-content/uploads/2016/04/Vibratory-Bowl-Feeders.pdf,2026-12-09,
+bowl,cell,rivet presenter bowl 330,,each,2000,6000,USD,ours,a bowl tooled for the ABP-4U8; ours (task 368),,2026-12-09,
+presenter_rest,cell,rivet presenter linear feeder,,each,3000,8000,USD,ours,"linear feeder, controller, escapement and nest, bracket; ours (task 368)",,2026-12-09,
+tool_battery,cell,spare 18 V 5 Ah battery,,each,100,250,USD,ours,an 18 V 5 Ah tool battery; ours (task 368),,2026-12-09,
+tool_charger,cell,battery charger,,each,60,200,USD,ours,an 18 V tool charger; ours (task 368),,2026-12-09,
+trigger_io,cell,rivet tool trigger interface,,each,200,800,USD,ours,a relay or I/O interface to the robot controller; ours (task 368),,2026-12-09,
 pedestal_steel,cell,pedestal,,kg,3.31,6.61,USD,steel_kg,"fabricated structural steel USD 3,000/short ton (top of USD 2,000-4,000 fabricated-and-delivered planning range; raw steel alone USD 2,477/ton, Gordian RSMeans Oct 2025) to USD 6,000/ton (eng-tips 2024, fabrication quoted locally)",https://new.risingsunartscentre.org/news/cost-of-structural-steel-per-ton-2026.html ; https://gordian.com/?p=11640 ; https://www.eng-tips.com/threads/fabricated-structural-steel-cost-per-ton.518334,2026-12-09,per kg of the row's mass
 grating,cell,grating,,kg,8,15,USD,ours,aluminium grating fabricated; no price looked up,,2026-12-09,per kg
 skid_steel,cell,steel skid,,kg,3.31,6.61,USD,steel_kg,as pedestal_steel,https://new.risingsunartscentre.org/news/cost-of-structural-steel-per-ton-2026.html ; https://www.eng-tips.com/threads/fabricated-structural-steel-cost-per-ton.518334,2026-12-09,per kg; jacks and padeyes at the same rate
@@ -61,13 +71,11 @@ sp_computer,spares_cell,=cell_pc,1,each,,,USD,,"a spare computer, imaged",,2026-
 sp_plc,spares_cell,,1,each,2000,6000,USD,ours,"PLC CPU, I/O cards, 24 V supply",,2026-12-09,
 sp_scanner,spares_cell,=rv_scanner,1,each,,,USD,,one safety laser scanner (SICK microScan3),,2026-12-09,
 sp_curtain,spares_cell,,1,each,1000,3000,USD,ours,one light curtain,,2026-12-09,
-sp_rivet_gun,spares_cell,=rivet_gun,1,each,,,USD,,one rivet gun,,2026-12-09,
-sp_gav_supply,spares_cell,=gav_supply,1,each,,,USD,,one rivet supply unit,,2026-12-09,
-sp_hoses,spares_cell,=hoses,1,each,,,USD,,the supply unit's hoses,,2026-12-09,
+sp_rivet_tool,spares_cell,=bv4500,1,each,,,USD,,one battery rivet tool (line M, task 368),,2026-12-09,
+sp_bowl_drive,spares_cell,=bowl_drive,1,each,,,USD,,one presenter bowl drive (line M, task 368),,2026-12-09,
 sp_spindle,spares_cell,=qst,1,each,,,USD,,one nutrunner spindle,,2026-12-09,
 sp_pf6000,spares_cell,=pf6000,1,each,,,USD,,one nutrunner controller,,2026-12-09,
 sp_pump,spares_cell,=ecbpi,1,each,,,USD,,one vacuum pump,,2026-12-09,
-sp_air,spares_cell,,1,each,500,1500,USD,ours,the compressor's filters and dryer parts,,2026-12-09,
 sp_rv_drive,spares_fleet,=rv_wheel_drive,1,each,,,USD,,one wheel drive,,2026-12-09,
 sp_rv_steer,spares_fleet,=rv_steer,1,each,,,USD,,one steering actuator,,2026-12-09,
 sp_rv_inverters,spares_fleet,=rv_inverters,2,each,,,USD,,two servo inverters,,2026-12-09,
