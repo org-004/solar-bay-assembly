@@ -11,11 +11,16 @@ rover_cell/plans/<name>.json (what the arm holds). The seam rule of run 228's of
 against the larger of its own and its predecessor's inverse dynamics) is offset.py's; this
 table is each step on its own.
 """
+import gzip
 import json
 import sys
 
 ARM = "module_arm"
 AXES = ["j1", "j2", "j3", "j4", "j5", "j6"]
+
+
+def opened(path):
+    return gzip.open(path, "rt") if path.endswith(".gz") else open(path)
 
 
 def steps_of(record):
@@ -29,10 +34,10 @@ def steps_of(record):
 
 
 def main(record_path, lifted_path, steps_path, plan_path):
-    rec = steps_of(json.load(open(record_path)))
-    lif = steps_of(json.load(open(lifted_path)))
+    rec = steps_of(json.load(opened(record_path)))
+    lif = steps_of(json.load(opened(lifted_path)))
     ident = {}
-    for line in open(steps_path):
+    for line in opened(steps_path):
         s = json.loads(line)
         if s["arm"] == ARM and s["bay"] == 0:
             ident[s["step"]] = s["ratio"]
