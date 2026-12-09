@@ -64,7 +64,7 @@ SHOWN = (
     ("operations", "hours_a_day", "Working hours a day", "h"),
     ("operations", "uptime", "Share of working time the cell and each rover are not stopped by a fault", ""),
     ("operations", "move_hours", "Hours to move the cell to its next station", "h"),
-    ("operations", "fleet", "Rovers in the working system", ""),
+    ("operations", "fleet", "Rovers in the reference system", ""),
     ("operations", "kit_bays", "Bays in one delivery of parts to the cell", ""),
     ("module", "rating_w", "Module rating", "W"),
 )
@@ -199,7 +199,7 @@ def headline(F, r, inp, mix, cm, site_mw):
     card(F.put("modules_per_day", round(r["modules_per_day"], 1), grouped(r["modules_per_day"], 0),
                "site model: reference case"),
          "modules placed a day",
-         "by one working system (the cell and %s rovers) over the whole build of the reference site, "
+         "by one reference system (the cell and %s rovers) over the whole build of the reference site, "
          "%s working hours a day, faults and the cell's moves included" % (
              F.put("fleet", r["fleet"], "%d" % r["fleet"], "site model: reference case"),
              F.put("hours_a_day", r["hours_a_day"], "%g" % r["hours_a_day"], "site model: reference case")))
@@ -210,7 +210,7 @@ def headline(F, r, inp, mix, cm, site_mw):
          "a site of %s MWdc: %s modules, built bay by bay" % (
              mw, F.put("site_modules", r["site_modules"], grouped(r["site_modules"], 0), "site model")))
     card(F.put("days_1gw", round(r["days_1gw"], 1), grouped(r["days_1gw"], 0), "site model"),
-         "days for a gigawatt", "by one working system; %s working systems for a gigawatt in %s days" % (
+         "days for a gigawatt", "by one reference system; %s reference systems for a gigawatt in %s days" % (
              F.put("systems_1gw_90d", r["systems_1gw_90d"], "%d" % r["systems_1gw_90d"], "site model"),
              F.put("days_target", 90, "90", "site model: systems_1gw_90d")))
     s = mix["s_per_module"]["value"]
