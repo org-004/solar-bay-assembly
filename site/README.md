@@ -33,8 +33,11 @@ inputs), `--fleet N`, `--speed V` (field speed, m/s), `--uptime U`, `--rule best
 | `site_picture.py` | The site from above when half its bays are set, from a record. |
 | `site_film.py` | The films of a record: the whole build from above, and a few rows close by (below, "The films"). |
 | `site_clock.py` | Working seconds to the clock, and the hours of daylight the record's day lines carry. |
-| `site_sensitivity.py` | Each assumption halved and doubled; the other programs' inputs moved. |
+| `site_sensitivity.py` | Each assumption halved and doubled; the other programs' inputs moved; the weather's limit sets and start months (`--weather`). |
+| `site_weather.py` | Reads the committed weather tables (`weather/tables.md`, `weather/start_month.csv`) for the model's users. |
 | `site_test.py` | `//site:site_test`. |
+| `weather_test.py` | `//site:weather_test`: the hours a day are the weather table's (task 358). |
+| `weather/` | Task 356's weather study, committed by task 358: `weather.sh` (the one command: fetch, `load.py`, `weather.py`), its tables `tables.md` and `start_month.csv`, and `tip.py` (the wind limits' arithmetic). Below, "Weather". |
 | `improvement/` | How the rover cell's design improved by itself, each step with its inference dollars, from `versions.json`, the scorecards' history and `ledger/` (`improvement/improvement.py`, task 354). |
 | `half_built.svg` | The picture of the reference case at this commit (`--picture`). |
 
@@ -114,7 +117,9 @@ each value with its basis and source: `reference_site.json`.
 - **Deliveries.** A shuttle brings kits of 48 bays' parts (12 pallets, 48 tubes, 456 rails) from
   the laydown to the cell's yard (two kits), loading 20 min, unloading 20 min, 4.2 m/s; it leaves as
   soon as the yard has room for a kit.
-- **Hours and uptime.** 20 working hours a day, every day. Uptime *u*: after each bay the cell stops
+- **Hours and uptime.** 17.71 working hours a day, every day: the window of 20 h (06:00-02:00, ours)
+  less the weather's year average of 2.29 h (below, "Weather"); the hours lost are spread evenly
+  over the days, and the rest of the day (6.29 h) is the stop. Uptime *u*: after each bay the cell stops
   with its `failures_per_bay`, after each trip a rover with 0.10, each stop long enough that the
   machine is down 1 - *u* of its time (draws from a fixed seed, splitmix64).
 - **Traffic.** A rover drives only on lanes, aisles and the short pieces across a corridor between a
@@ -407,5 +412,7 @@ worth 9.9 % of the modules (the crew's 357-372 modules a day) if the crew can be
 ## Not modelled
 
 Piles, the tubes' joints at a row's end, wiring (left to others); the cell's own pallet changes
-(the layout's dock); charging the fleet (inside the 4 h a day not worked); rain, wind and dust;
+(the layout's dock); charging the fleet (inside the 4 h a day not worked); the weather day by day
+and month by month (since task 358 its year average is counted, as hours not worked: "Weather"),
+and the wet ground that stops only the rovers (+0.76 h a day lost, the study's sensitivity);
 slopes (the site is flat); the shuttle's own traffic (on the perimeter track).

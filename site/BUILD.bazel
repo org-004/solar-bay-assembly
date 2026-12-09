@@ -46,3 +46,19 @@ py3_test(
     data = [":site_inputs"],
     main = "site_test.py",
 )
+
+# Task 358: the hours a day of reference_site.json are the committed weather table's (table A2's
+# year at the proposed limits, written by weather/weather.sh); the start-month table agrees with A3.
+py3_test(
+    name = "weather_test",
+    size = "small",
+    srcs = [
+        "reference_site.json",
+        "site_weather.py",
+    ],
+    data = [
+        "weather/start_month.csv",
+        "weather/tables.md",
+    ],
+    main = "weather_test.py",
+)

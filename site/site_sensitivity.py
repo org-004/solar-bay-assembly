@@ -2,7 +2,7 @@
 """site_sensitivity.py: what modules a day does when each assumption of ours is halved or
 doubled, and when each input from another program moves (site/README.md, "Assumptions").
 
-    python3 site/site_sensitivity.py [--tree TREE] [--levers | --move]
+    python3 site/site_sensitivity.py [--tree TREE] [--levers | --move | --weather]
 
 Every case is the reference (fleet, field speed and working uptime of site/reference_site.json
 and the envelope) with the best move rule chosen again for it. A halved or doubled value that
@@ -10,6 +10,10 @@ cannot be (an uptime over 1, more than 24 hours a day) is held at its bound, and
 --levers: the inputs of the other programs instead (the cell's cycle, the placing, the rover).
 --move: the figure at the derived move's low and high cases (reference_site.json move_steps), each
 step at its low or high time, the move rule chosen again (task 339, R5).
+--weather: the figure at the weather study's three limit sets (the working window less table A2's
+year loss at each, site/weather/tables.md), and the calendar days to build the site from the 1st
+of each month at the proposed limits (the reference case's working hours banked as the weather of
+that month on allows, site/weather/start_month.csv; task 358, R2 and R4).
 """
 
 import argparse
@@ -22,6 +26,7 @@ sys.path.insert(0, HERE)
 
 import site_inputs  # noqa: E402
 import site_run  # noqa: E402
+import site_weather  # noqa: E402
 
 OPS = ("hours_a_day", "uptime", "move_hours", "rover_stops_a_trip", "corner_lateral_accel", "gap_m",
        "kit_bays", "yard_kits", "shuttle_speed", "shuttle_load_s", "shuttle_unload_s", "yard_s_a_bay",
@@ -120,13 +125,36 @@ def move(inp, out=sys.stdout):
         out.flush()
 
 
+def weather(inp, tree, out=sys.stdout):
+    """The figure at each limit set, and the days to build the site by start month."""
+    h = inp["site"]["operations"]["hours_a_day"]
+    sets = site_weather.hours_a_day(tree, h["window_h"])
+    ref = None
+    for s in ("proposed", "stricter", "looser"):
+        r = site_run.run_case(inp, overrides={"hours_a_day": sets[s]})
+        if ref is None:
+            ref = r
+        print("weather %-8s %5.2f h a day (%.2f lost): %4.0f modules a day (%+.1f %%), site %.1f days" % (
+            s, sets[s], h["window_h"] - sets[s], r["modules_per_day"],
+            100 * (r["modules_per_day"] - ref["modules_per_day"]) / ref["modules_per_day"], r["days"]), file=out)
+        out.flush()
+    need = ref["days"] * ref["hours_a_day"]
+    days = site_weather.calendar_days(tree, need)
+    print("start month (proposed limits; %.0f working hours, %.1f days at the year's %.2f h): %s" % (
+        need, ref["days"], ref["hours_a_day"], ", ".join("%s %.1f" % (m, d) for m, d in days.items())), file=out)
+
+
 def main(argv):
     ap = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
     ap.add_argument("--tree", default=os.path.dirname(HERE))
     ap.add_argument("--levers", action="store_true")
     ap.add_argument("--move", action="store_true")
+    ap.add_argument("--weather", action="store_true")
     a = ap.parse_args(argv)
     inp = site_inputs.read(a.tree)
+    if a.weather:
+        weather(inp, a.tree)
+        return 0
     (levers if a.levers else move if a.move else assumptions)(inp)
     return 0
 

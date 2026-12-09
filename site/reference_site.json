@@ -49,6 +49,10 @@
     "S12": {
       "what": "pv magazine USA, 2023-04-27: Built Robotics RPD 35 places a pile in 73 s on average; Vermeer (Solar Builder): contractors average 150-200 piles a day a machine",
       "url": "https://www.pv-magazine.com/2023/04/27/robotic-pile-driver-faster-than-manual-versions-says-us-startup"
+    },
+    "S13": {
+      "what": "the weather study of task 356 (docs/site-weather/report.md, 3c8e839): ten years (2015-2024) of hourly records at Wagga Wagga AMO, NOAA ISD 94910099999 and ERA5 gusts and rain (Open-Meteo archive), rerun by site/weather/weather.sh into site/weather/tables.md",
+      "url": "https://registry.opendata.aws/noaa-isd/"
     }
   },
   "site": {
@@ -210,9 +214,11 @@
       "how": "the owner's reference fleet (programs/site/program.md)"
     },
     "hours_a_day": {
-      "value": 20.0,
-      "basis": "ours",
-      "how": "two 10 h shifts; 4 h a day for shift changes, the fleet's charging and daily checks; every day of the week"
+      "value": 17.71,
+      "basis": "derived",
+      "how": "a window of 20 h (06:00-02:00, ours: two 10 h shifts; 4 h a day for shift changes, the fleet's charging and daily checks; every day of the week) less the weather's 2.29 h a day over the year at the proposed limits (a gust over 12 m/s at 10 m, rain over 1 mm/h, a thunder hour and the next, dust, over 35 degC), from ten years of hourly records at Wagga Wagga AMO (2015-2024)",
+      "source": "S13: the weather study of task 356 (docs/site-weather/report.md), rerun by site/weather/weather.sh: site/weather/tables.md, table A2, row Year, column proposed (stricter 4.84 h, looser 0.53 h: site_sensitivity.py --weather)",
+      "window_h": 20.0
     },
     "work_starts_h": {
       "value": 6.0,

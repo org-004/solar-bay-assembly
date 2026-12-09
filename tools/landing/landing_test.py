@@ -141,7 +141,7 @@ def sources(got):
         r"; (\d+) modules of [\d.]+ W in (\d+) bays, ([\d.]+) MWdc", s, 3)
     want["hero_bays_set"] = int(want["site_bays"] * 0.5)   # the drawing is taken when half are set
     want["fleet"], want["hours_a_day"], want["moves"] = grab(
-        r"case: fleet (\d+), field speed [\d.]+ m/s, uptime [\d.]+, (\d+) h a day, .*?, (\d+) moves of", s, 3)
+        r"case: fleet (\d+), field speed [\d.]+ m/s, uptime [\d.]+, ([\d.]+) h a day, .*?, (\d+) moves of", s, 3)
     want["crew"] = grab(r"people a shift feeding the cell \(ours\): (\d+)", s)
     want["row_end_share"] = (grab(r"row-end bays ([\d.]+) %", s) / 100.0, 100.0)
     want["cycle_s"] = grab(r"cycle ([\d.]+) / [\d.]+ s a bay of 9", s)
