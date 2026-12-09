@@ -1,0 +1,77 @@
+{
+  "bays": 22880,
+  "best": {
+    "case": "fleet 15, 2.0 m/s: the cell limits",
+    "commit": "51cf919",
+    "days": 49.6,
+    "gif": "docs/site/site_best.gif",
+    "modules_per_day": 3924.6
+  },
+  "case": "the reference case",
+  "cell_alone_per_day": 4621.1,
+  "command": "tools/video/site_film.sh",
+  "commit": "51cf919",
+  "days": 54.5,
+  "days_1gw": 451.8,
+  "films": {
+    "close": {
+      "across_m": 134,
+      "bytes": 817009,
+      "day": 41,
+      "height": 432,
+      "hours": 2.0,
+      "path": "docs/site/site_close.gif",
+      "seconds": 80.0,
+      "speedup": 92,
+      "starts": "15:30",
+      "width": 720
+    },
+    "gif": {
+      "bytes": 1039273,
+      "height": 432,
+      "path": "docs/site/site.gif",
+      "seconds": 24.0,
+      "speedup": 218601,
+      "width": 720
+    },
+    "last_frame": {
+      "bays": "22,880 bays of 22,880",
+      "day": "Day 55  15:32  day",
+      "modules": "194,480",
+      "mw": "120.6 of 120.6 MWdc"
+    },
+    "mp4": {
+      "bytes": 5160476,
+      "height": 1080,
+      "path": "docs/site/site.mp4",
+      "seconds": 36.0,
+      "speedup": 138233,
+      "width": 1920
+    }
+  },
+  "fleet": 10,
+  "hours_a_day": 20.0,
+  "last_frame": {
+    "bays": "22,880 bays of 22,880",
+    "day": "Day 55",
+    "modules": "194,480",
+    "mw": "120.6 of 120.6 MWdc"
+  },
+  "modules": 194480,
+  "modules_per_day": 3570.0,
+  "moves": 11,
+  "mw_per_day": 2.213,
+  "row_end_share": 0.099465,
+  "site": "Bomen Solar Farm, Wagga Wagga NSW (reference), rebuilt with 620 W modules",
+  "site_mw": 120.6,
+  "speed": 1.0,
+  "systems_1gw_90d": 6,
+  "totals": {
+    "bays": "22,880 bays of 22,880",
+    "day": "Day 55",
+    "modules": "194,480",
+    "mw": "120.6 of 120.6 MWdc"
+  },
+  "uptime": 0.85,
+  "version": "v52"
+}
