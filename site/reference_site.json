@@ -460,7 +460,16 @@
     }
   },
   "crew": {
-    "about": "The people one working system needs on the site, by trade (task 347). Each trade: people a shift (each of the two 10 h shifts of operations hours_a_day), or a move for the move crew; its low and high case; whether it scales with the shift, the fleet (rovers_each rovers a person, rounded up) or the move; 'part' system for the system's own work and others for the people who set the bays the rovers cannot. Person-hours follow the record: shift trades work every working hour of the build (the record's working time), the move crew each move's hours (the record's moves x move_hours) and prep_person_hours a move. Out of the system's work and not counted: piles and their setting, electrical work, the fastening of the tubes' joints after placing, commissioning. No wage or cost. site/site_crew.py does the arithmetic; site/README.md, 'The crew', lists it.",
+    "about": "The people one working system needs on the site, by trade (task 347). Each trade: people a shift (each of the two 10 h shifts of operations hours_a_day), or a move for the move crew; its low and high case; whether it scales with the shift, the fleet (rovers_each rovers a person, rounded up) or the move; 'part' system for the system's own work and others for the people who set the bays the rovers cannot. Person-hours follow the record: shift trades are paid every hour of the shift window, the weather's stops included (paid, below; task 371): the record's working time times paid_h_a_day / hours_a_day; the move crew each move's hours (the record's moves x move_hours) and prep_person_hours a move. Out of the system's work and not counted: piles and their setting, electrical work, the fastening of the tubes' joints after placing, commissioning. No wage or cost. site/site_crew.py does the arithmetic; site/README.md, 'The crew', lists it.",
+    "paid": {
+      "basis": "published",
+      "clause": "MA000020 cl. 24.7",
+      "limit_h_per_period": 32,
+      "ordinary_h_per_period": 152,
+      "what": "the shift trades are paid for the whole 20 h window (hours_a_day window_h), the weather's stops included: 17.71 h worked and 2.29 h stopped a day; person-hours and modules a person-hour count the paid hours (task 371; before it, task 347 and 358 counted the 17.71 h worked only)",
+      "how": "Building and Construction General On-site Award 2020 (MA000020, the Fair Work Commission's award for on-site construction in Australia, Bomen NSW being the reference site), clause 24.7: an employee who cannot work because of inclement weather (24.2: rain, high wind, extreme heat, dust storm) is paid the ordinary hourly rate for ordinary hours, up to 32 hours in any 4-week period. A rostered employee works 152 ordinary hours in 4 weeks (38 a week); the stop takes 2.29 of each 20 h, 152 x 2.29 / 20 = 17.4 h a period on the year's mean (January's 4.1 h a day: 31.2 h), under the 32 h: the whole stop is paid. The limit is 32 / 152 x 20 = 4.21 h a day of stop; site_crew.py pays the stop up to it. Ours: every shift hour is an ordinary hour of a rostered employee (24.11 pays no stop in overtime), and nobody is sent home or transferred (24.13)",
+      "url": "https://awards.fairwork.gov.au/MA000020.html (clause 24, as amended to 1 July 2026; read 2026-12-09)"
+    },
     "cases": {
       "low": "the fewest people each trade could be (named in each trade's how)",
       "reference": "the crew of the reference case (people)",

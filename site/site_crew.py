@@ -3,8 +3,9 @@
 
 Reads the crew of site/reference_site.json ('crew') and a run's figures (site_model.run's result or
 the record's summary line: working_s, days, hours_a_day, moves, move_h, fleet, rover_modules,
-modules). Shift trades work every working hour of the build; the move crew works each move's hours
-and its prep. Standard library only; no wage or cost.
+modules). Shift trades are paid every hour of the shift window, the weather's stops included up to the
+award's limit (crew 'paid', task 371): the working hours of the build times paid_h_a_day / hours_a_day;
+the move crew works each move's hours and its prep. Standard library only; no wage or cost.
 """
 
 import math
@@ -24,11 +25,27 @@ def people(t, case="reference", fleet=10):
     return n
 
 
+def paid(inp, hours_a_day):
+    """Hours a shift position is paid a working day: the hours worked plus the weather's stop (the
+    window less the reference hours worked), the stop paid up to the award's limit (crew 'paid'):
+    {stop_h, stop_paid_h, limit_h_a_day, lost_h_per_period, paid_h_a_day}."""
+    h = inp["site"]["operations"]["hours_a_day"]
+    w = h["window_h"]
+    stop = max(0.0, w - h["value"])
+    a = inp["site"]["crew"]["paid"]
+    limit = w * a["limit_h_per_period"] / a["ordinary_h_per_period"]
+    stop_paid = min(stop, limit)
+    return {"window_h": w, "stop_h": stop, "stop_paid_h": stop_paid, "limit_h_a_day": limit,
+            "lost_h_per_period": a["ordinary_h_per_period"] * stop / w, "paid_h_a_day": hours_a_day + stop_paid}
+
+
 def crew(inp, r, case="reference"):
     """{rows: [(trade, id, part, scales_with, people, person-hours over the build)], shift: {system, others,
     site}, person_hours: {system, others, site} over the build, per_day: the same a day, mph: modules a
     person-hour {system: rover-set over the system's crew, site: all the site's modules over everyone}}."""
     work_h = r["working_s"] / 3600.0
+    pay = paid(inp, r["hours_a_day"])
+    paid_h = work_h * pay["paid_h_a_day"] / r["hours_a_day"]
     rows = []
     shift = {"system": 0, "others": 0}
     ph = {"system": 0.0, "others": 0.0}
@@ -37,7 +54,7 @@ def crew(inp, r, case="reference"):
         if t["scales_with"] == "move":
             h = r["moves"] * (n * r["move_h"] + (t.get("prep_person_hours", 0.0) if n else 0.0))
         else:
-            h = n * work_h
+            h = n * paid_h
             shift[t["part"]] += n
         ph[t["part"]] += h
         rows.append((t["trade"], t["id"], t["part"], t["scales_with"], n, h))
@@ -46,7 +63,7 @@ def crew(inp, r, case="reference"):
     per_day = {k: v / r["days"] for k, v in ph.items()}
     mph = {"system": r["rover_modules"] / ph["system"] if ph["system"] else 0.0,
            "site": r["modules"] / ph["site"] if ph["site"] else 0.0}
-    return {"case": case, "rows": rows, "shift": shift, "person_hours": ph, "per_day": per_day, "mph": mph}
+    return {"case": case, "pay": pay, "rows": rows, "shift": shift, "person_hours": ph, "per_day": per_day, "mph": mph}
 
 
 def bar_line(inp):
@@ -71,12 +88,18 @@ def lines(inp, r):
           ", ".join("%s %d" % (x[1].replace("_", " "), x[4]) for x in shift_rows if x[2] == "system"),
           c["shift"]["others"], ", ".join("%s %d" % (x[1].replace("_", " "), x[4]) for x in shift_rows if x[2] == "others"),
           ", ".join("%s %d (%d moves of %.2f h)" % (x[1].replace("_", " "), x[4], r["moves"], r["move_h"]) for x in move_rows)))
-    w("person-hours a day: the system's %.1f, the site's %.1f (%d and %d people a shift over %g h a day; the move "
-      "crew %.0f person-hours over the build's %.1f days)" % (
-          c["per_day"]["system"], c["per_day"]["site"], c["shift"]["system"], c["shift"]["site"], r["hours_a_day"],
+    p = c["pay"]
+    a = inp["site"]["crew"]["paid"]
+    w("paid hours a day (crew 'paid'): %.2f -- %g h worked and %.2f of the weather's %.2f h stop (%s: up to %g h in %g "
+      "ordinary hours, %.2f h a day of the %g h window; the stop takes %.1f h of them)" % (
+          p["paid_h_a_day"], r["hours_a_day"], p["stop_paid_h"], p["stop_h"], a["clause"], a["limit_h_per_period"],
+          a["ordinary_h_per_period"], p["limit_h_a_day"], p["window_h"], p["lost_h_per_period"]))
+    w("person-hours a day (paid): the system's %.1f, the site's %.1f (%d and %d people a shift over %.2f paid h a day; "
+      "the move crew %.0f person-hours over the build's %.1f days)" % (
+          c["per_day"]["system"], c["per_day"]["site"], c["shift"]["system"], c["shift"]["site"], p["paid_h_a_day"],
           sum(x[5] for x in move_rows), r["days"]))
     w("modules a person-hour (simulated): the system's own work %.1f (%.0f rover-set modules a day over %.1f "
-      "person-hours); everything the site gets from the system %.1f (%.0f modules a day, rover-set and the row-end "
+      "paid person-hours); everything the site gets from the system %.1f (%.0f modules a day, rover-set and the row-end "
       "crew's, over %.1f)" % (
           c["mph"]["system"], r["rover_modules"] / r["days"], c["per_day"]["system"], c["mph"]["site"],
           r["modules"] / r["days"], c["per_day"]["site"]))

@@ -18,8 +18,8 @@
   - a move's unpowered steps go on through the daily stop, and timing the zones to the stop builds
     the site no later than the plain rule; its record passes site_check (task 339, R3);
   - the crew (task 347): every trade the task names, each with people, low, high, basis and what it
-    scales with; the trades sum to the crew; its person-hours are the record's working hours times
-    the shift crews plus the record's moves times the move crew; the feeders cover the model's busy
+    scales with; the trades sum to the crew; its person-hours are the record's working hours, the
+    weather's stop added as paid (task 371), times the shift crews plus the record's moves times the move crew; the feeders cover the model's busy
     shares; the low case gives more modules a person-hour than the reference, the high fewer.
 
 Run by Bazel in the runfiles tree (the inputs at the current commit), or by hand from the
@@ -299,7 +299,10 @@ def crew_check(inp, res, rec):
               "%s: the trades sum to the crew a shift (%d)" % (case, shift_people))
         move = [t for t in trades if t["scales_with"] == "move"][0]
         n_move = site_crew.people(move, case)
-        want = shift_people * summary["working_s"] / 3600.0 + summary["moves"] * (
+        pay = site_crew.paid(inp, summary["hours_a_day"])
+        check(abs(pay["paid_h_a_day"] - summary["hours_a_day"] - min(pay["stop_h"], pay["limit_h_a_day"])) < 1e-9
+              and pay["stop_h"] > 0, "%s: the shift crews are paid the weather's stop (task 371)" % case)
+        want = shift_people * summary["working_s"] / 3600.0 * pay["paid_h_a_day"] / summary["hours_a_day"] + summary["moves"] * (
             n_move * summary["move_h"] + move["prep_person_hours"])
         check(abs(c["person_hours"]["site"] - want) < 1e-6 * want,
               "%s: person-hours %.3f are the record's hours x the crews %.3f" % (case, c["person_hours"]["site"], want))
