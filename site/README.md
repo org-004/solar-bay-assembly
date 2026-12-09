@@ -14,16 +14,19 @@ python3 site/site_run.py --record /tmp/site_record.jsonl.gz --picture /tmp/half_
 prints the figures of the reference case (below) and writes the run's record and the picture of
 the site half built, drawn from that record. About 60 s on 6 cores (the best move rule tries eleven
 candidates in parallel, five of them three passes each). Options: `--tree TREE` (another checkout's
-inputs), `--fleet N`, `--speed V` (field speed, m/s), `--uptime U`, `--rule best|never|max200|ROWS`,
+inputs), `--fleet N`, `--speed V` (field speed, m/s), `--reset MIN` (minutes to clear a stop of the cell),
+`--uptime U` (one uptime for the cell and each rover in place of the derived, the rule before task 361), `--rule best|never|max200|ROWS`,
 `--in-stop best|yes|no` (moves timed to the daily stop; `best` tries both). `--sweep` prints the same figures over fleets of
-5-20, field speeds 1-3 m/s, the three move rules and both uptimes (about 15 min);
+5-20, field speeds 1-3 m/s, the three move rules, the derived uptime and 1.0 (about 15 min);
 `--figure` prints the reference case as one JSON line (`kpi/site.py`, KPI `modules_per_day`).
 `python3 site/site_sensitivity.py` halves and doubles each assumption of ours (about 25 min;
-`--levers`: the other programs' inputs; `--move`: the move's low and high cases). `python3 site/site_check.py RECORD` checks a record.
+`--levers`: the other programs' inputs; `--move`: the move's low and high cases; `--reset`: the
+cell's reset cases, "Stops and uptime"). `python3 site/site_check.py RECORD` checks a record.
 
 | File | What |
 |---|---|
 | `reference_site.json` | The reference site and the operations: every value published, derived or ours, sources with URLs. |
+| `cell_parts.csv` | The cell's parts in series (task 361): count, MTBF with its basis (source or ours), repair time and the spares on site; the hardware's derived downtime. |
 | `site_inputs.py` | Reads the cell, the placing and the rover at a tree (below); holds no figure of theirs. |
 | `site_geometry.py` | Rows, aisles, corridors, roads; the routes rovers drive; the ways they are kept apart on. |
 | `site_traffic.py` | Timing a route (rest to rest, corners) and keeping rovers apart (prioritised planning). |
@@ -118,11 +121,16 @@ each value with its basis and source: `reference_site.json`.
 - **Deliveries.** A shuttle brings kits of 48 bays' parts (12 pallets, 48 tubes, 456 rails) from
   the laydown to the cell's yard (two kits), loading 20 min, unloading 20 min, 4.2 m/s; it leaves as
   soon as the yard has room for a kit.
-- **Hours and uptime.** 17.71 working hours a day, every day: the window of 20 h (06:00-02:00, ours)
+- **Hours.** 17.71 working hours a day, every day: the window of 20 h (06:00-02:00, ours)
   less the weather's year average of 2.29 h (below, "Weather"); the hours lost are spread evenly
-  over the days, and the rest of the day (6.29 h) is the stop. Uptime *u*: after each bay the cell stops
-  with its `failures_per_bay`, after each trip a rover with 0.10, each stop long enough that the
-  machine is down 1 - *u* of its time (draws from a fixed seed, splitmix64).
+  over the days, and the rest of the day (6.29 h) is the stop.
+- **Stops and uptime (task 361).** The cell's uptime is derived from its causes, not assumed:
+  after each bay it stops with its `failures_per_bay` (each a stop that needs a person, the
+  scorecard's rates) for `cell_reset_min`, the time a person takes to clear it, plus its hardware's
+  share (below, "Stops and uptime"). Each rover has its own `rover_uptime` (0.90, ours): after each
+  trip it stops with 0.10 (`rover_stops_a_trip`), long enough that it is down 1 - 0.90 of its time.
+  Draws from a fixed seed (splitmix64). `--uptime U` gives the cell and each rover one uptime instead,
+  each cell stop then as long as makes the cell's share come out at *U* (the rule before task 361).
 - **Traffic.** A rover drives only on lanes, aisles and the short pieces across a corridor between a
   lane and an aisle's mouth or the cell's door; never across a row. Every piece of a planned route
   holds its way (lane, aisle, road, junction, corridor crossing) for the time the rover's body is on

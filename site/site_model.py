@@ -86,12 +86,36 @@ def params(inp, fleet=None, speed=None, uptime=None, overrides=None):
         p["fleet"] = fleet
     if speed is not None:
         p["speed"] = speed
-    if uptime is not None:
+    p["cell_hardware_q"] = inp["hardware"]["q"]
+    p["uptime"] = None                          # the cell's uptime is derived (cell_uptime) unless given
+    if uptime is not None:                      # --uptime: one uptime for the cell and each rover, as before 361
         p["uptime"] = uptime
+        p["rover_uptime"] = uptime
     p["move_case"] = "hours"
     p.update(overrides or {})
     p["fleet"] = int(p["fleet"])
     return p
+
+
+def cell_down_s(p, c_m):
+    """Seconds the cell is down after a bay that fails (probability failures_per_bay): the reset time
+    (cell_reset_min, a person clears the stop) and the hardware's downtime carried on the same stops
+    (cell_hardware_q a working hour, from site/cell_parts.csv: q x cycle / failures a bay). With an
+    uptime given (p["uptime"]), the old rule: the stop that makes the cell's share come out at it."""
+    pf = min(1.0, c_m["failures_per_bay"])
+    if pf <= 0.0:
+        return 0.0
+    u = p.get("uptime")
+    if u is not None:
+        return c_m["cycle_s"] * (1 - u) / (u * pf) if u < 1.0 else 0.0
+    return p["cell_reset_min"] * 60.0 + p["cell_hardware_q"] * c_m["cycle_s"] / pf
+
+
+def cell_uptime(p, c_m):
+    """The cell's share of working time not stopped by a fault, for one bay type: cycle / (cycle +
+    expected downtime a bay) = 1 / (1 + q + pf x reset / cycle)."""
+    pf = min(1.0, c_m["failures_per_bay"])
+    return c_m["cycle_s"] / (c_m["cycle_s"] + pf * cell_down_s(p, c_m))
 
 
 def strip_sizes(site, rows_per_zone):
@@ -248,7 +272,7 @@ def run(inp, p, rows_per_zone, write=None, rule="", stop_after_bays=None, in_sto
     stop_s = (24.0 - p["hours_a_day"]) * 3600.0
     steps = run_steps(inp, p)
     row_end_s = p["row_end_set_s"]
-    u = p["uptime"]
+    ur = p["rover_uptime"]
     rng = Rng(int(p["seed"]))
     traffic = tr.Traffic(p["gap_m"])
     zs = zones(site, rows_per_zone, sizes)
@@ -301,6 +325,7 @@ def run(inp, p, rows_per_zone, write=None, rule="", stop_after_bays=None, in_sto
     S_prev, cyc_prev, E_prev, fault_until = None, 0.0, 0.0, 0.0
     t_end, n_bays, n_modules, n_moves, rails, longest = 0.0, 0, 0, 0, 0, 0.0
     rover_modules = 0
+    cyc_sum, down_sum = 0.0, 0.0                 # the cell's cycles and expected fault downtime (its uptime)
     first_bay_modules, crew_bays = 0, 0
     emit({"type": "cell", "t": 0.0, "x": station[0], "y": _r(site.corridor_y(station[1])), "state": "standing"})
 
@@ -455,14 +480,17 @@ def run(inp, p, rows_per_zone, write=None, rule="", stop_after_bays=None, in_sto
                   "points": [[_r(t), _r(x), _r(y)] for t, x, y in wp]})
             arrive = wp[-1][0]
             rv["avail"] = arrive
-            if u < 1.0 and rng.random() < p["rover_stops_a_trip"]:
-                down = (arrive - E) * (1 - u) / (u * p["rover_stops_a_trip"])
+            if ur < 1.0 and rng.random() < p["rover_stops_a_trip"]:
+                down = (arrive - E) * (1 - ur) / (ur * p["rover_stops_a_trip"])
                 wait("rover:%d" % rv["id"], arrive, arrive + down, "fault")
                 rwaits["faults"] += down
                 rv["avail"] = arrive + down
             pf = min(1.0, c_m["failures_per_bay"])
-            if u < 1.0 and rng.random() < pf:
-                fault_until = S + c_m["cycle_s"] + c_m["cycle_s"] * (1 - u) / (u * pf)
+            down = cell_down_s(p, c_m)
+            cyc_sum += c_m["cycle_s"]
+            down_sum += pf * down
+            if down > 0.0 and rng.random() < pf:
+                fault_until = S + c_m["cycle_s"] + down
             S_prev, cyc_prev, E_prev = S, c_m["cycle_s"], E
             released[row] = T_set
             t_end = max(t_end, T_set)
@@ -490,7 +518,10 @@ def run(inp, p, rows_per_zone, write=None, rule="", stop_after_bays=None, in_sto
     per_pallet = value(inp["site"]["module"], "per_pallet")
     yard = (p["yard_s_a_bay"] * n_bays + p["shuttle_unload_s"] * kits) / T
     res = {
-        "rule": rule, "rows_per_zone": rows_per_zone, "fleet": p["fleet"], "speed": v, "uptime": u,
+        "rule": rule, "rows_per_zone": rows_per_zone, "fleet": p["fleet"], "speed": v,
+        "uptime": cyc_sum / (cyc_sum + down_sum) if cyc_sum else 1.0, "rover_uptime": ur,
+        "uptime_given": p["uptime"] is not None, "cell_reset_min": p["cell_reset_min"],
+        "cell_hardware_q": p["cell_hardware_q"],
         "hours_a_day": p["hours_a_day"], "modules": n_modules, "site_modules": site.modules(), "bays": n_bays,
         "rover_modules": rover_modules, "others_modules": n_modules - rover_modules, "crew_bays": crew_bays,
         "working_s": T, "days": days, "modules_per_day": mpd, "mw_per_day": mpd * rating / 1e6,

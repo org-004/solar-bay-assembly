@@ -2,11 +2,14 @@
 """site_sensitivity.py: what modules a day does when each assumption of ours is halved or
 doubled, and when each input from another program moves (site/README.md, "Assumptions").
 
-    python3 site/site_sensitivity.py [--tree TREE] [--levers | --move | --weather]
+    python3 site/site_sensitivity.py [--tree TREE] [--levers | --move | --weather | --reset]
 
-Every case is the reference (fleet, field speed and working uptime of site/reference_site.json
+Every case is the reference (fleet, field speed, the cell's reset time and the rovers' uptime of site/reference_site.json
 and the envelope) with the best move rule chosen again for it. A halved or doubled value that
 cannot be (an uptime over 1, more than 24 hours a day) is held at its bound, and the line says so.
+The cell's hardware (cell_hardware_q, site/cell_parts.csv) is halved and doubled as a whole.
+--reset: the figure at the cell's reset cases (task 361): the reference 3.6 min, an attendant with
+few escalations 1.0 min, no attendant (a roaming technician) 10 min, with the cell's derived uptime.
 --levers: the inputs of the other programs instead (the cell's cycle, the placing, the rover).
 --move: the figure at the derived move's low and high cases (reference_site.json move_steps), each
 step at its low or high time, the move rule chosen again (task 339, R5).
@@ -28,11 +31,11 @@ import site_inputs  # noqa: E402
 import site_run  # noqa: E402
 import site_weather  # noqa: E402
 
-OPS = ("hours_a_day", "uptime", "move_hours", "rover_stops_a_trip", "corner_lateral_accel", "gap_m",
+OPS = ("hours_a_day", "cell_reset_min", "rover_uptime", "move_hours", "rover_stops_a_trip", "corner_lateral_accel", "gap_m",
        "kit_bays", "yard_kits", "shuttle_speed", "shuttle_load_s", "shuttle_unload_s", "yard_s_a_bay",
        "row_end_set_s")
 LAYOUT = ("corridor_width_m", "road_width_m", "row_bays", "blocks_east_west")
-BOUNDS = {"uptime": (0.0, 1.0), "hours_a_day": (0.0, 24.0), "kit_bays": (1, 1e9), "yard_kits": (1, 1e9),
+BOUNDS = {"rover_uptime": (0.0, 1.0), "hours_a_day": (0.0, 24.0), "kit_bays": (1, 1e9), "yard_kits": (1, 1e9),
           "blocks_east_west": (1, 44)}
 
 
@@ -72,6 +75,9 @@ def assumptions(inp, out=sys.stdout):
             got.append((x, note, r["modules_per_day"]))
         worst = max(abs(g[2] - ref) for g in got) / ref
         rows.append((worst, name, where[name].get("basis", ""), v, got))
+    q = inp["hardware"]["q"]
+    got = [(q * f, "", case(inp, ops={"cell_hardware_q": q * f})["modules_per_day"]) for f in (0.5, 2.0)]
+    rows.append((max(abs(g[2] - ref) for g in got) / ref, "cell_hardware_q", "derived", q, got))
     rows.sort(key=lambda r: (-r[0], r[1]))
     print("reference: %.0f modules a day" % ref, file=out)
     print("%-22s %-8s %-28s %-34s %-34s" % ("assumption", "basis", "value", "halved", "doubled"), file=out)
@@ -88,13 +94,14 @@ def _fmt(v):
 
 
 def levers(inp, out=sys.stdout):
-    """The inputs of the other programs, moved one at a time. (The cell's failures a bay set only
-    how often it stops; how long it is down is the uptime, ours.)"""
+    """The inputs of the other programs, moved one at a time. (The cell's failures a bay set how often
+    it stops; each stop lasts the reset time, ours: task 361.)"""
     ref = case(inp)["modules_per_day"]
     print("reference: %.0f modules a day" % ref, file=out)
     tries = [
         ("rover-cell: cycle a bay -10 %", lambda i: [c.update(cycle_s=c["cycle_s"] * 0.9) for c in i["cell"].values()]),
         ("rover-cell: cycle a bay -20 %", lambda i: [c.update(cycle_s=c["cycle_s"] * 0.8) for c in i["cell"].values()]),
+        ("rover-cell: failures a bay -20 %", lambda i: [c.update(failures_per_bay=c["failures_per_bay"] * 0.8) for c in i["cell"].values()]),
         ("rover-cell: a rover's time in the cell -20 %", lambda i: [c.update(one_bay_s=c["one_bay_s"] * 0.8) for c in i["cell"].values()]),
         ("field-placement: placing halved", lambda i: [c.update(placed_s=c["placed_s"] * 0.5, entry_s=c["entry_s"] * 0.5) for c in i["placing"].values()]),
         ("rover: field speed 2.0 m/s", lambda i: i["rover"].update(speed_travel=2.0)),
@@ -144,14 +151,34 @@ def weather(inp, tree, out=sys.stdout):
         need, ref["days"], ref["hours_a_day"], ", ".join("%s %.1f" % (m, d) for m, d in days.items())), file=out)
 
 
+RESETS = (("reference: an attendant, 20 % escalated", None), ("an attendant, few escalations", 1.0),
+          ("no attendant, a roaming technician", 10.0))
+
+
+def resets(inp, out=sys.stdout):
+    """The figure at the reset cases: who stands at the cell is the lever."""
+    ref = None
+    for name, m in RESETS:
+        r = site_run.run_case(inp, reset=m)
+        ref = ref or r["modules_per_day"]
+        print("reset %4.1f min (%s): the cell's uptime %.3f, %4.0f modules a day (%+.1f %%), site %.1f days" % (
+            r["cell_reset_min"], name, r["uptime"], r["modules_per_day"], 100 * (r["modules_per_day"] - ref) / ref,
+            r["days"]), file=out)
+        out.flush()
+
+
 def main(argv):
     ap = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
     ap.add_argument("--tree", default=os.path.dirname(HERE))
     ap.add_argument("--levers", action="store_true")
     ap.add_argument("--move", action="store_true")
     ap.add_argument("--weather", action="store_true")
+    ap.add_argument("--reset", action="store_true")
     a = ap.parse_args(argv)
     inp = site_inputs.read(a.tree)
+    if a.reset:
+        resets(inp)
+        return 0
     if a.weather:
         weather(inp, a.tree)
         return 0
