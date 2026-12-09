@@ -12,7 +12,9 @@ Every value carries its basis. What is read from where:
   - kinds: process_s of the layout's work rows plus the line's additions
     (layout/layout_line.h: the hold-down on rail_set and strap_bolt, the rivet sets and the
     heads' drop on module_set; with rivet_arms one rivet's work on module_set, the arms' own
-    rows otherwise left out), checked against the plan's least work segment of the kind;
+    rows otherwise left out; with fasten_at_seat, layout/layout_seat.h, that rivet's work
+    starts with the set's, so only what it lasts beyond the set is added), checked against
+    the plan's least work segment of the kind;
     legs from the layout's approaches;
   - arms: each arm's set kind and parts (its work rows), whether it takes its part (a
     rail_take or module_take row), leg_time_optimal; its motion as layout_terms.py has it
@@ -62,7 +64,14 @@ def main(argv):
              "strap_bolt": (hold, "+ line.hold_down_s %.3f" % hold)}
     pair = any("pair" in t for a in layout["arms"] for t in a.get("tools", []))  # Run 331.
     held = line.get("rivet_arms", False)  # Run 304: arms set the rivets; the module is held.
-    if held:
+    if held and line.get("fasten_at_seat", False):
+        rivet = min(w["process_s"] for w in layout["work"] if w["kind"] == "rivet")
+        over = max(0.0, rivet - min(w["process_s"] for w in layout["work"] if w["kind"] == "module_set"))
+        extra["module_set"] = (over, "+ %.3f, what one rivet's work %.3f lasts beyond the set's "
+                               "(line.rivet_arms with line.fasten_at_seat: the module arm holds "
+                               "the module until its rivets' work ends, each from the seat on)"
+                               % (over, rivet))
+    elif held:
         rivet = min(w["process_s"] for w in layout["work"] if w["kind"] == "rivet")
         extra["module_set"] = (rivet, "+ one rivet's work %.3f (line.rivet_arms: the module "
                                "arm holds the module until its rivets' work ends, each after "

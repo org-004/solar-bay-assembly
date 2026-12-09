@@ -19,6 +19,7 @@
 #include "layout/layout_line.h"
 #include "layout/layout_plan_stages.h"
 #include "layout/layout_rover.h"
+#include "layout/layout_seat.h"
 
 namespace cell::layout {
 
@@ -151,8 +152,35 @@ class Measurer {
         ++*queries;
       }
     }
+    std::vector<SeatArm> seats;  // Empty without fasten_at_seat.
+    for (int i = 0; FastensAtSeat(scene_.layout()) && i < n; ++i) seats.push_back(SeatOf(i, w.arms[i]));
     for (int i = 0; i < n; ++i) {
       for (int k = i + 1; k < n; ++k) {
+        const int seat = seats.empty() ? 0 : SeatPair(scene_.layout(), seats[i], seats[k]);
+        if (seat != 0) {
+          // fasten_at_seat (layout/layout_seat.h): a fastener at its work
+          // point and the part that comes down onto it, with the pairs the
+          // tool has with that part once it is set, each kind measured on
+          // its own; the rest of the two arms as ever. The queries are kept
+          // while neither arm's segment changes (between_ is cleared then).
+          std::vector<Obstacle> all = SeatObstacles(scene_, k, w.arms[k].tool, w.arms[k].held, seat == 1);
+          const std::vector<Obstacle> zone = SplitZone(&all);
+          Nearest nearest = between_.Least(i * n + k, scene_, d, arms_[i].moving, all);
+          ++*queries;
+          if (nearest.near) {
+            out.push_back(ClosestOf(nearest, w, i, k, true));
+            for (Obstacle& o : all) o.near = 0;
+            nearest = between_.Least(n * n + i * n + k, scene_, d, arms_[i].moving, all);
+            ++*queries;
+          }
+          out.push_back(ClosestOf(nearest, w, i, k, false));
+          if (!zone.empty()) {
+            out.push_back(ClosestOf(between_.Least(2 * n * n + i * n + k, scene_, d, arms_[i].moving, zone),
+                                    w, i, k, false, true));
+            ++*queries;
+          }
+          continue;
+        }
         const Nearest nearest =
             between_.Least(i * n + k, scene_, d, arms_[i].moving, arms_[k].as_obstacle);
         ++*queries;
@@ -185,19 +213,33 @@ class Measurer {
     return c;
   }
 
-  bool WaitAtWork(int i, int g) const {
+  // A wait at the work pose: between two works there or before a held step's
+  // retreat (WaitAtItsWork), or before the work (WaitBeforeItsWork).
+  bool WaitAtWork(int i, int g, bool before_work = false) const {
     const std::string name = scene_.arm(i).use->name;
     for (const ArmPlan& a : player_.plan().arms) {
-      if (a.name == name) return WaitAtItsWork(a.segments, g);
+      if (a.name != name) continue;
+      return before_work ? WaitBeforeItsWork(a.segments, g) : WaitAtItsWork(a.segments, g);
     }
     return false;
+  }
+
+  // Arm i for SeatPair (layout/layout_seat.h): a wait before its work counts
+  // as the work; the bays of a plan are told apart by their step numbers.
+  SeatArm SeatOf(int i, const ArmAt& a) const {
+    SeatArm s;
+    s.step = player_.Step(a.step);
+    s.kind = a.kind == "wait" && WaitAtWork(i, a.segment, true) ? "work" : a.kind;
+    s.held = a.held;
+    s.bay = s.step != nullptr ? a.step - s.step->number : 0;
+    return s;
   }
 
   // The pairs near by design of arm i as it stands in a (a wait at its work,
   // WaitAtWork, has the work's).
   DesignPairs PairsOf(int i, const ArmAt& a) {
     DesignPairs pairs;
-    const bool at_work = a.kind == "wait" && WaitAtWork(i, a.segment);
+    const bool at_work = a.kind == "wait" && (WaitAtWork(i, a.segment) || WaitAtWork(i, a.segment, true));
     if (a.kind != "approach" && a.kind != "retreat" && a.kind != "work" && !at_work) {
       return pairs;
     }
@@ -336,7 +378,7 @@ void ScheduleDistances(const std::vector<const LayoutScene*>& scene_of, const Ba
       std::map<std::string, Closest>& in = c.zone ? least_zone : least;
       auto it = in.find(key);
       if (it == in.end() || c.distance < it->second.distance) in[key] = c;
-      if (!c.other_arm.empty()) {
+      if (!c.other_arm.empty() && !c.zone) {
         const std::string pk = c.arm + "|" + c.other_arm;
         auto pt = arm_pairs.find(pk);
         if (pt == arm_pairs.end() || c.distance < pt->second.distance) arm_pairs[pk] = c;

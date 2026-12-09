@@ -509,6 +509,11 @@ struct Line {
   // that its approach starts when the set's work ends (the scheduler's Need
   // lead; R21 then counts the step from its approach, layout_replay.cc).
   bool rivet_move_early = false;
+  // Optional "fasten_at_seat" (the owner, 2026-12-08; layout/layout_seat.h): a
+  // part's fastener (its strap bolt's arm, its rivets' arms) is at its work
+  // pose before the part is set down, and its work starts when the part is
+  // seated, the start of its set's work, not the end.
+  bool fasten_at_seat = false;
   std::string note;
   std::string basis;
 };

@@ -719,6 +719,7 @@ cc_library(
         "layout_motion.cc",
         "layout_player.cc",
         "layout_plan_stages.cc",
+        "layout_seat.cc",
         "layout_topp.cc",
         "layout_torque.cc",
         "layout_ways.cc",
@@ -730,6 +731,7 @@ cc_library(
         "layout_measure.h",
         "layout_player.h",
         "layout_plan_stages.h",
+        "layout_seat.h",
         "layout_topp.h",
         "layout_torque.h",
         "layout_ways.h",
@@ -1695,6 +1697,26 @@ cc_test(
     ],
 )
 
+# fasten_at_seat (layout/layout_seat.h): which steps fasten at the seat, the
+# wait before a work, the pair of a fastener and the part coming down onto it
+# and the marks of its obstacles in line K's scene.
+cc_test(
+    name = "layout_seat_test",
+    size = "small",
+    srcs = ["layout_seat_test.cc"],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES,
+    env = LAYOUT_ENV,
+    tags = takes_mib(900),
+    deps = [
+        ":layout",
+        ":layout_check",
+        ":layout_model",
+        ":layout_plan_data",
+        ":layout_player",
+        "@googletest//:gtest_main",
+    ],
+)
+
 # Line I (run 303): rails held through their bolts, two-lane rail magazine.
 cc_test(
     name = "layout_line_i_test",
@@ -1726,6 +1748,27 @@ cc_test(
         ":layout_check",
         ":layout_model",
         ":layout_plan",
+        "@googletest//:gtest_main",
+    ],
+)
+
+# fasten_at_seat in the verifier (layout/layout_seat.h): line K's plan with its
+# fasteners at the seat verifies, and read without the field it is found at
+# the wait before the work, the work before the set's end and the tool near
+# the held part. The checker's report is made here; the plan is verified twice.
+cc_test(
+    name = "verify_seat_test",
+    size = "medium",
+    srcs = ["verify_seat_test.cc"],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES,
+    env = LAYOUT_ENV | {"PLAN_DIR": "rover_cell/plans"},
+    tags = takes_mib(1300),
+    deps = [
+        ":layout",
+        ":layout_check",
+        ":layout_model",
+        ":layout_plan",
+        ":layout_player",
         "@googletest//:gtest_main",
     ],
 )
