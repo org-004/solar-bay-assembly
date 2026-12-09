@@ -21,6 +21,9 @@
 // (bay(), bay_value(), cradle_y_near()/cradle_y_far()); a bay that is
 // malformed (no module count, a count twice, grips that are not two holds
 // plain end's first, a malformed field) is refused by Parse too.
+// Task 327 added the sensors the placement controller reads, each asked for
+// by name (sensors(), sensor(), sensor_value()); a sensor without a part,
+// count, place, phases or basis, or one there twice, is refused by Parse.
 // Units are SI and written beside each field; the reader does not convert.
 #ifndef INTERFACES_ROVER_ENVELOPE_H_
 #define INTERFACES_ROVER_ENVELOPE_H_
@@ -56,6 +59,20 @@ struct EnvelopeBay {
   bool design_case = false;
   std::string basis;     // who made it a design case, and when
   std::string findings;  // what the programs found on it
+  std::vector<EnvelopeField> fields;
+};
+
+// One sensor the rover carries for the placement controller (task 327): the
+// class of part, how many, where it sits, which placement phases read it and
+// its basis. Its figures (mass and power of one unit) are fields like the
+// document's, handed out by sensor_value().
+struct EnvelopeSensor {
+  std::string name;
+  std::string part;    // the class of part, a published unit named
+  int count = 0;       // units on the rover
+  std::string where;   // where it sits on the rover
+  std::string phases;  // which placement phases read it
+  std::string basis;
   std::vector<EnvelopeField> fields;
 };
 
@@ -112,12 +129,25 @@ class RoverEnvelope {
   double cradle_y_near(int modules) const;
   double cradle_y_far(int modules) const;
 
+  // The sensors the rover carries, in the order of the document (task 327;
+  // none in the portal's record).
+  const std::vector<EnvelopeSensor>& sensors() const { return sensors_; }
+
+  // The sensor named `name`. Throws std::out_of_range when there is none.
+  const EnvelopeSensor& sensor(const std::string& name) const;
+
+  // A figure of one unit of the sensor `name` ("mass", "power"), refused like
+  // value(): NotSet when the document does not hand out or the value is null,
+  // std::out_of_range for an unknown sensor or field.
+  double sensor_value(const std::string& name, const std::string& field) const;
+
  private:
   const EnvelopeField& field(const std::string& name) const;
 
   std::string status_;
   std::vector<EnvelopeField> fields_;
   std::vector<EnvelopeBay> bays_;
+  std::vector<EnvelopeSensor> sensors_;
 };
 
 }  // namespace cell::interfaces
