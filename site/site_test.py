@@ -20,7 +20,9 @@
   - the crew (task 347): every trade the task names, each with people, low, high, basis and what it
     scales with; the trades sum to the crew; its person-hours are the record's working hours, the
     weather's stop added as paid (task 371), times the shift crews plus the record's moves times the move crew; the feeders cover the model's busy
-    shares; the low case gives more modules a person-hour than the reference, the high fewer.
+    shares; the low case gives more modules a person-hour than the reference, the high fewer;
+  - task 408: the hours worked are the weather's less the mud days; the staggered breaks lengthen each stop by
+    the arithmetic of the site file; uncovered the cell stands through them; the first weeks add their days.
 
 Run by Bazel in the runfiles tree (the inputs at the current commit), or by hand from the
 repository's root: python3 site/site_test.py.
@@ -29,6 +31,7 @@ repository's root: python3 site/site_test.py.
 import copy
 import io
 import json
+import math
 import os
 import shutil
 import sys
@@ -64,6 +67,7 @@ def small(inp, cols=2, bands=3, rows=6, bays=(9, 8, 9, 8)):
     lay["blocks_north_south"]["value"] = bands
     lay["rows_per_block"]["value"] = rows
     lay["row_bays"]["value"] = list(bays)
+    i2["site"]["operations"]["ramp_days"]["value"] = 0   # task 408: a whole site's first weeks; none on a small one
     return i2
 
 
@@ -200,9 +204,9 @@ def main():
     # the rovers keep their own; a shorter reset raises the figure; --uptime still sets one uptime.
     p0 = site_model.params(s)
     c9 = s["cell"][9]
-    want = 1.0 / (1.0 + p0["cell_hardware_q"] + c9["failures_per_bay"] * p0["cell_reset_min"] * 60.0 / c9["cycle_s"])
+    want = 1.0 / (1.0 + p0["cell_hardware_q"] + c9["failures_per_bay"] * (p0["cell_reset_min"] + p0["break_reset_extra_min"]) * 60.0 / c9["cycle_s"])
     check(p0["uptime"] is None and abs(site_model.cell_uptime(p0, c9) - want) < 1e-9 and 0.0 < want < 1.0,
-          "the cell's uptime 1 / (1 + q + stops a second x reset): %.4f" % want)
+          "the cell's uptime 1 / (1 + q + stops a second x (reset + the breaks' minutes)): %.4f" % want)
     check(abs(p0["cell_hardware_q"] - site_inputs.cell_hardware(ROOT)["q"]) < 1e-12 and p0["cell_hardware_q"] > 0,
           "the hardware's downtime is the parts table's")
     check(p0["rover_uptime"] == site_inputs.value(inp["site"]["operations"], "rover_uptime"),
@@ -232,6 +236,7 @@ def main():
     films(inp, rec_a)
     crew_check(s, a, rec_a)
     stock_check(s)
+    losses_check(inp)
 
     print("site_test: %s" % ("ok" if not failures else "%d failures" % len(failures)))
     return 1 if failures else 0
@@ -254,6 +259,42 @@ def stock_check(s):
     check(0 < st["stock_max"] <= 20, "the stock stays within its limit: %d of 20" % st["stock_max"])
     none, _ = record(s, None, overrides=dict(short, cell_window_h=15, stock_bays=20, cell_stand_share=0.0))
     check(none["stock_max"] >= 0 and none["night_bays_max"] == 0, "no stand where it may work: no bay begun after hours")
+
+
+def losses_check(inp):
+    """Task 408: the mud days, the award's breaks and the first weeks, as the site file gives them."""
+    ops = inp["site"]["operations"]
+    p = site_model.params(inp)
+    mud = ops["mud_days"]["value"]
+    check(abs(p["hours_a_day"] - round(ops["hours_a_day"]["value"] * (1 - mud), 2)) < 1e-9 and p["hours_weather"] ==
+          ops["hours_a_day"]["value"], "the hours worked are the weather's less the mud days: %.2f" % p["hours_a_day"])
+    b, rp = ops["breaks"], ops["breaks"]["reset_parts"]
+    check(sum(b["minutes"]) == 50 and abs(rp["attendant_try_min"] + rp["escalated_share"] * rp["escalation_min"]
+                                          - ops["cell_reset_min"]["value"]) < 1e-9,
+          "the breaks are 50 min a person; the reset's parts give cell_reset_min")
+    want = 50.0 / 660.0 * ((0.75 - 0.26 * 0.75) + 0.26 * (900 + 100 + 25 + 25) / 100.0)
+    check(abs(p["break_reset_extra_min"] - want) < 1e-9, "covered breaks: each stop %.4f min longer (%.4f by hand)" % (
+        p["break_reset_extra_min"], want))
+    c9 = inp["cell"][9]
+    up_breaks = site_model.cell_uptime(p, c9)
+    up_none = site_model.cell_uptime(site_model.params(inp, overrides={"break_reset_extra_min": 0.0}), c9)
+    check(up_breaks < up_none, "covered breaks lower the cell's uptime: %.4f < %.4f" % (up_breaks, up_none))
+    u = site_model.params(inp, overrides={"break_cover": 0})
+    lam = c9["failures_per_bay"] / c9["cycle_s"] * 60.0
+    lost = sum(x - (1 - math.exp(-lam * x)) / lam for x in (30, 10, 5, 5)) / 660.0
+    check(u["break_reset_extra_min"] == 0.0 and abs(u["break_lost_share"] - lost) < 1e-12
+          and abs(u["hours_a_day"] - round(ops["hours_a_day"]["value"] * (1 - mud) * (1 - lost), 2)) < 1e-9
+          and 0.025 < lost < 0.04, "uncovered breaks: the cell stands %.2f %% of the hours" % (100 * lost))
+    check(abs(site_model.ramp_days_lost(p) - 21 * 0.37 / 2) < 1e-9, "the first weeks lose 21 x 0.37 / 2 days")
+    none = site_model.params(inp, overrides={"mud_days": 0.0, "break_reset_extra_min": 0.0, "ramp_days": 0})
+    check(none["hours_a_day"] == ops["hours_a_day"]["value"] and site_model.ramp_days_lost(none) == 0.0,
+          "without the three the model is as before task 408")
+    s = small(inp)
+    pr = site_model.params(s, overrides={"hours_a_day": 2.0, "ramp_days": 21})
+    res = site_model.run(s, pr, None)
+    check(abs(res["days"] - res["working_s"] / (pr["hours_a_day"] * 3600.0) - site_model.ramp_days_lost(pr)) < 1e-9
+          and abs(res["modules_per_day"] - res["rover_modules"] / res["days"]) < 1e-9,
+          "the build's days are its working days plus the first weeks' loss, the figure over all of them")
 
 
 def films(inp, text):
@@ -328,10 +369,12 @@ def crew_check(inp, res, rec):
               "%s: the trades sum to the crew a shift (%d)" % (case, shift_people))
         move = [t for t in trades if t["scales_with"] == "move"][0]
         n_move = site_crew.people(move, case)
-        pay = site_crew.paid(inp, summary["hours_a_day"])
-        check(abs(pay["paid_h_a_day"] - summary["hours_a_day"] - min(pay["stop_h"], pay["limit_h_a_day"]) - pay["holiday_h"]) < 1e-9
-              and pay["stop_h"] > 0, "%s: the shift crews are paid the weather's stop (task 371)" % case)
-        want = shift_people * summary["working_s"] / 3600.0 * pay["paid_h_a_day"] / summary["hours_a_day"] + summary["moves"] * (
+        pay = site_crew.paid(inp, summary["hours_a_day"], summary["hours_weather"])
+        check(abs(pay["paid_h_a_day"] - summary["hours_a_day"] - min(pay["stop_h"], pay["limit_h_a_day"]) - pay["holiday_h"]
+                  - pay["mud_h"]) < 1e-9 and pay["stop_h"] > 0 and abs(pay["mud_h"] - (summary["hours_weather"] -
+                                                                       summary["hours_a_day"])) < 1e-9,
+              "%s: the shift crews are paid the weather's stop (task 371) and the mud days (task 408)" % case)
+        want = shift_people * summary["days"] * pay["paid_h_a_day"] + summary["moves"] * (
             n_move * summary["move_h"] + move["prep_person_hours"])
         check(abs(c["person_hours"]["site"] - want) < 1e-6 * want,
               "%s: person-hours %.3f are the record's hours x the crews %.3f" % (case, c["person_hours"]["site"], want))

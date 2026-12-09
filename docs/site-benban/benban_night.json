@@ -3,7 +3,7 @@
   "case": "second case: night 18:00-14:00",
   "cell_alone_per_day": 3123.3,
   "command": "tools/video/site_film_second.sh site/sites/benban_16_2.json night docs/site-benban benban_night",
-  "commit": "4b35913",
+  "commit": "e121a69",
   "crew": {
     "bar": {
       "basis": "published (claimed by the makers or reported by the press), S13; modules a person-hour",
@@ -21,8 +21,8 @@
     "cases": {
       "high": {
         "mph": {
-          "site": 11.2,
-          "system": 14.6
+          "site": 10.2,
+          "system": 13.3
         },
         "per_day": {
           "others": 74.6,
@@ -37,8 +37,8 @@
       },
       "low": {
         "mph": {
-          "site": 24.3,
-          "system": 32.8
+          "site": 22.1,
+          "system": 29.9
         },
         "per_day": {
           "others": 37.3,
@@ -53,8 +53,8 @@
       },
       "reference": {
         "mph": {
-          "site": 14.6,
-          "system": 18.7
+          "site": 13.3,
+          "system": 17.1
         },
         "per_day": {
           "others": 56.0,
@@ -127,11 +127,11 @@
       }
     ]
   },
-  "days": 39.8,
-  "days_1gw": 592.7,
+  "days": 43.7,
+  "days_1gw": 650.6,
   "films": {
     "gif": {
-      "bytes": 851921,
+      "bytes": 855477,
       "height": 432,
       "path": "docs/site-benban/benban_night.gif",
       "seconds": 24.0,
@@ -145,7 +145,7 @@
       "mw": "67.1 of 67.1 MWdc"
     },
     "mp4": {
-      "bytes": 3701435,
+      "bytes": 3712420,
       "height": 1080,
       "path": "docs/site-benban/benban_night.mp4",
       "seconds": 36.0,
@@ -162,15 +162,15 @@
     "mw": "67.1 of 67.1 MWdc"
   },
   "modules": 108290,
-  "modules_per_day": 2447.7,
+  "modules_per_day": 2230.0,
   "moves": 0,
-  "mw_per_day": 1.518,
-  "others_per_day": 273.3,
+  "mw_per_day": 1.383,
+  "others_per_day": 249.0,
   "row_end_share": 0.100452,
   "site": "Benban plot 16-2 (Aswan PV), Benban solar park, Aswan, Egypt (a second case: night work lawful), rebuilt with 620 W modules",
   "site_mw": 67.1,
   "speed": 2.0,
-  "systems_1gw_90d": 7,
+  "systems_1gw_90d": 8,
   "totals": {
     "bays": "12,740 bays of 12,740",
     "day": "Day 40",

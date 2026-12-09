@@ -72,3 +72,19 @@ Without weather: 99.1 working days.
 | reference | 07:00-18:00 every day except the 11 NSW public holidays (Goulburn River's approvals, S20) | 77 | yes | 10.669 | 14.60 % | **9.11** |
 | consent | the consent as written: Mon-Fri 07:00-18:00, Sat 08:00-13:00, no Sundays or public holidays (Bomen SSD 8835 Sch 3 C10, S19) | 60 | yes | 8.319 | 14.32 % | **7.13** |
 | night | if night work were approved: 06:00-02:00 every day, 20 h (ours, tasks 333-371; no NSW solar precedent) | 140 | no | 20.000 | 11.46 % | **17.71** |
+
+## A5 post-rain days too wet to drive (task 408; ERA5 daily rain, the sum of its hours; proposed limits; 2015-2024)
+
+Days a year with at least 10 mm: 20.2; at least 20 mm: 5.8; rain a year 635 mm.
+
+| Window | rule | mud days a year in the window | their window hours already stopped by the weather | lost to mud, share of the window | lost to mud, share of the hours worked | hours worked a day after mud |
+|---|---|---|---|---|---|---|
+| reference | low: at least 20 mm, the next 1 day | 5.7 | 27.8 % | 1.16 % | **1.36 %** | 8.99 |
+| reference | mid: at least 10 mm, the next 1 day | 20.0 | 25.1 % | 4.23 % | **4.95 %** | 8.66 |
+| reference | high: at least 10 mm, the next 2 days | 35.9 | 20.3 % | 8.08 % | **9.46 %** | 8.25 |
+| consent | low: at least 20 mm, the next 1 day | 5.2 | 30.7 % | 1.17 % | **1.36 %** | 7.03 |
+| consent | mid: at least 10 mm, the next 1 day | 17.1 | 24.6 % | 4.06 % | **4.74 %** | 6.79 |
+| consent | high: at least 10 mm, the next 2 days | 29.9 | 20.6 % | 7.56 % | **8.82 %** | 6.50 |
+| night | low: at least 20 mm, the next 1 day | 5.8 | 19.4 % | 1.28 % | **1.45 %** | 17.45 |
+| night | mid: at least 10 mm, the next 1 day | 20.2 | 17.9 % | 4.54 % | **5.13 %** | 16.80 |
+| night | high: at least 10 mm, the next 2 days | 36.2 | 15.1 % | 8.42 % | **9.50 %** | 16.03 |

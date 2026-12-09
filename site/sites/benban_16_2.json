@@ -86,6 +86,10 @@
   "B5": {
    "what": "Tasks 376 and 378 (studies, reports only): no consent, permit or audit anywhere records modules installed at night; a quiet crew about 101 dBA Lw (96-105); Lp = Lw - 20 log r - 8; the village 12-15 km from plot 16-2 (SESA, ESIA)",
    "url": "site/README.md, 'A second case: Benban plot 16-2' (org-004/solar-bay-assembly)"
+  },
+  "S26": {
+   "what": "Kiewit, Yellowbud Solar (Ohio): pile driving rose from about 95 to 150 piles a crew-shift as the crews learned the site (study 406's reading); Thomas, Mathews and Ward 1986, 'Learning curve models of construction productivity', J. Constr. Eng. Manage. 112(2): learning on repetitive construction work",
+   "url": "https://doi.org/10.1061/(ASCE)0733-9364(1986)112:2(245)"
   }
  },
  "site": {
@@ -415,6 +419,35 @@
    "basis": "ours",
    "source": "S14, S16, S17, S22",
    "how": "minutes the cell stands after a bay that fails (the chosen version's failures_per_bay, each a stop that needs a person: rover_cell/scores/rates.json): an attendant within ~30 m of the cell tries first and clears a stop in 2 min (S16 Vorne: minor stops 'a minute or two'; S17 Chalmers 2025: micro-stops up to 2 min); 26 % of stops are escalated to the site's technician (task 372's share by failure mode, S22: 12.9-38.7 % across the modes' weights). Since task 400 the technician is based at the cell (study 395, the manager's decision C15, 2026-12-09; no added person: the crew's technician, whose daily checks, spares and rover repairs are already at the cell, where the rovers return every trip). A roaming technician's 10 min (7-12; S17 Chalmers 2025, Nyholm & Persson, 7-12 min; Alaka et al. 2025 7.9 min, both published stop times that include the response) splits as call and response 3.0 min (1.5-5.0, ours: a walk across the site at 1.27-1.46 m/s, Bohannon 1997), diagnosis 1.5, repair 4.0 and restart 1.5 (GAV 8000 manual pp. 54, 86-87). Based at the cell the response is 0.75 min (a 30 m walk and making the current job safe), so an escalation takes 7.75 min; the technician is away repairing a rover in the field 3.5 % of the working time (1.8-19.1 %, ours), and an escalation that finds them away waits 3.2 min more: 7.75 + 0.035 x 3.2 = 7.86, and the stop is billed the attendant's 2 min try plus that: 2 + 0.26 x 7.86 = 4.04 min (mid), landed 4.08 = 2 + 0.26 x 8.0, rounded to the conservative side because the response and the away share are ours (395's low / high 3.46 / 4.50). One operating rule: the cell's escalations come before a rover repair. Before task 400: a roaming technician, 2 + 0.26 x 10 = 4.6 min (task 375); before task 375: 0.8 x 2 + 0.2 x 10 = 3.6 (run 364). Staffed by one attendant and the technician at the cell every shift (crew 'cell attendant', 'technician'). 1.0 min (attendant, few escalations) and 10 min (no attendant, a roaming technician) are the README's cases. The cell's uptime is derived from it, the failures a bay, the cycle and the hardware (site/cell_parts.csv), not an input"
+  },
+  "mud_days": {
+   "value": 0.0,
+   "basis": "derived",
+   "low": 0.0,
+   "high": 0.0,
+   "rule": {
+    "low": "at least 20 mm of rain in a calendar day: the next day lost",
+    "reference": "at least 10 mm: the next day lost",
+    "high": "at least 10 mm: the next two days lost"
+   },
+   "how": "task 408: the share of the hours worked lost to ground too wet to drive after heavy rain, at the reference's rules (reference_site.json mud_days), from this site's own ten years of ERA5 daily rain (the sum of its hours): no day of 10 mm or more in 2015-2024 (about 1 mm a year), so none at any rule and in every window",
+   "source": "B2: site/sites/benban_16_2.weather.md, table B4 (written by site/weather/era5_site.sh), held to it by //site:sites_test"
+  },
+  "ramp_start_rate": {
+   "value": 0.63,
+   "basis": "ours",
+   "low": 0.8,
+   "high": 0.5,
+   "source": "S26",
+   "how": "as the reference (reference_site.json, task 408): a new site's first weeks are as slow here; task 408 (study 406): the first weeks of a new site are slower; the working system's rate rises linearly from ramp_start_rate of its full rate on the first working day to the full rate after ramp_days working days, and the build loses ramp_days x (1 - ramp_start_rate) / 2 working days: 21 x 0.37 / 2 = 3.9 days (low 0.8 over 7 days, 0.7; high 0.5 over 42 days, 10.5). Basis: Kiewit's piling crews at Yellowbud rose from about 95 to 150 piles a crew-shift (0.63 of the full rate, S26) and learning curves on repetitive construction work (Thomas et al. 1986, S26). No robotic installer publishes its ramp: the start rate and its length are ours. The figure stays the average over the whole build: the days lost are added to the build's days (site_model.run, ramp_days_lost), not shown in the recordings' clock"
+  },
+  "ramp_days": {
+   "value": 21,
+   "basis": "ours",
+   "low": 7,
+   "high": 42,
+   "source": "S26",
+   "how": "as the reference (reference_site.json, task 408): a new site's first weeks are as slow here; working days from ramp_start_rate to the full rate (operations ramp_start_rate)"
   },
   "rover_uptime": {
    "value": 0.9,

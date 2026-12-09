@@ -80,5 +80,12 @@ for path in files:
           and data["operations"]["move_in_stop"]["value"] == d["move_in_stop"],
           "%s: hours_a_day %.2f, window_h, work_starts_h and move_in_stop are the default window's (%s)" % (
               name, h["value"], h["default_window"]))
+    # task 408: the post-rain mud days are the site's own weather's (table B4), the default window's mid rule
+    md = site_weather.site_mud(path[:-len(".json")] + ".weather.md")
+    m = data["operations"].get("mud_days")
+    dw = md.get(h["default_window"], {})
+    check(m is not None and dw and abs(m["value"] - dw["mid"]) < 1e-9 and abs(m["low"] - dw["low"]) < 1e-9
+          and abs(m["high"] - dw["high"]) < 1e-9,
+          "%s: mud_days is table B4's %s rows (%s)" % (name, h["default_window"], dw))
 print("sites_test: %s" % ("FAILED: " + "; ".join(failed) if failed else "ok"))
 sys.exit(1 if failed else 0)

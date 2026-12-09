@@ -9,10 +9,12 @@ step) fails when it would.
 The study's inputs are `site/cell_noise.json` and `reference_site.json` (`cell_window_h`,
 `cell_stand_share`, `stock_bays`, `stock_pick_s`).
 
-**Since task 400** (the technician based at the cell, the cell's reset 4.08 min, was 4.6) `site_cell_window.txt`
-here is rerun: the reference 1,332, 07-22 1,815 (+36.2 %), 06-24 2,099 (+57.5 %), the fleet alone 2,330, and
-modules a paid person-hour 17.3 / 13.5 at the reference, 20.5 / 16.6 at 07-22, 21.6 / 17.9 at 06-24
-(`site/README.md`, "If the Secretary agreed", is written from it). The figures in this study's text and tables
+**Since task 408** (the model counts post-rain mud days, the award's breaks covered by staggering and the first
+weeks' slower start) `site_cell_window.txt` here is rerun: the reference 1,217, 07-22 1,634 (+34.2 %), 06-24
+1,861 (+52.9 %), the fleet alone 2,106, and modules a paid person-hour 15.8 / 12.3 at the reference, 18.4 / 14.9
+at 07-22, 19.1 / 15.9 at 06-24 (`site/README.md`, "If the Secretary agreed", is written from it). At task 400
+(the technician based at the cell, reset 4.08 min) they were, former figures: the reference 1,332, 07-22 1,815,
+06-24 2,099, the fleet alone 2,330. The figures in this study's text and tables
 below are task 389's, at the former roaming technician's 4.6-min reset (reference 1,299), and are not rewritten.
 
 **Verdict: show it only as a labelled case. Do not land it as the reference.** If the Secretary

@@ -1,5 +1,6 @@
 """//site:weather_test: the site model's hours a day are the weather table's (task 358, R1; task 375).
 
+  - site/reference_site.json's mud_days is table A5's reference rows (task 408);
   - site/reference_site.json's hours_a_day is table A4's reference row (the reference window's
     hours a calendar day, public holidays off, less the weather's share at the proposed limits),
     read from the committed site/weather/tables.md (written by site/weather/weather.sh from the
@@ -65,5 +66,13 @@ a3 = {r.split("|")[1].strip(): float(r.split("|")[2]) for r in text[text.index("
 days = site_weather.calendar_days(ROOT, 1090.0)
 for m in site_weather.MONTHS:
     check(abs(a3[m] - days[m]) < 1.5, "%s start: %.1f days by start_month.csv, %.1f by A3" % (m, days[m], a3[m]))
+# task 408: the post-rain mud days are table A5's reference rows (mid the value, low and high its range)
+md = site_weather.mud(ROOT)["reference"]
+m = ops["mud_days"]
+check(abs(m["value"] - md["mid"]) < 1e-9 and abs(m["low"] - md["low"]) < 1e-9 and abs(m["high"] - md["high"]) < 1e-9,
+      "mud_days %.4f (%.4f-%.4f) = A5's reference rows mid %.4f, low %.4f, high %.4f" % (
+          m["value"], m["low"], m["high"], md["mid"], md["low"], md["high"]))
+check(0 < md["low"] < md["mid"] < md["high"] < 0.2, "A5: low < mid < high")
+check(m["basis"] == "derived" and "table A5" in m["source"], "mud_days is derived and names table A5")
 print("weather_test: %s" % ("FAILED: " + "; ".join(failed) if failed else "ok"))
 sys.exit(1 if failed else 0)

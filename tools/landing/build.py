@@ -61,8 +61,11 @@ EXTRA_ROOTS = ("site", "rover_cell", "field_placement", "docs")
 
 # The assumptions of the reference site shown on the page, in order: (section, key, label, unit).
 SHOWN = (
-    ("operations", "hours_a_day", "Working hours a day", "h"),
+    ("operations", "hours_a_day", "Working hours a day after the weather, before mud days", "h"),
+    ("operations", "mud_days", "Share of those hours lost to ground too wet to drive after heavy rain", ""),
     ("operations", "cell_reset_min", "Minutes a person takes to clear a stop of the cell", "min"),
+    ("operations", "ramp_start_rate", "Share of the full rate on a new site's first day", ""),
+    ("operations", "ramp_days", "Working days to reach the full rate", ""),
     ("operations", "rover_uptime", "Share of working time each rover is not stopped by a fault", ""),
     ("operations", "move_hours", "Hours to move the cell to its next station", "h"),
     ("operations", "fleet", "Rovers in the reference system", ""),
