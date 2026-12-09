@@ -71,7 +71,8 @@ KR210 = arm(key="kr210", maker="KUKA", name="KR 210 R2700-2 (today)", mass=1077.
             limits="rated load inertia 105 kg m2 about the load's centre (KR 210 R2700 prime spec)",
             ctrl="KR C5 in a dualcab", ctrl_kg=92.0, cable=40.0, foot=0.754, plate=0.040,
             route="in the catalogue: kroshu URDF + $robcor.dat (physics.md)", adopt=True,
-            url=KUKA_KR210 + " ; " + KUKA_PRIME, cls="a")
+            url=KUKA_KR210 + " ; " + KUKA_PRIME + " ; KR C5: " + KR_C5, cls="a",
+            note="controller 92 kg = dualcab 70 + controller 22 (rows.csv, derived, an upper bound)")
 arm(key="kr120", maker="KUKA", name="KR 120 R2700-2 (KR QUANTEC-2, same frame)", mass=1068.9, payload=120.0,
     reach=2.701, v=(136, 130, 120, 292, 258, 284), limits="payload 120 kg < the pair; same castings as the KR 210",
     ctrl="KR C5 in a dualcab", ctrl_kg=92.0, cable=40.0, route="kroshu URDF (kr120_r2700_2)", adopt=False,
@@ -82,7 +83,7 @@ KR70 = arm(key="kr70", maker="KUKA", name="KR 70 R2100 (KR IONTEC)", mass=536.0,
            "URDF efforts A5 583, A6 339 N m", ctrl="KR C5", ctrl_kg=22.0, cable=25.0, foot=0.60, plate=0.030,
            shoulder=(0.175, 0.575), effort=(5528.9, 4629.9, 1783.3, 645.5, 583.0, 339.2),
            route="published: kroshu URDF kr70_r2100 with link masses, inertias and joint efforts (Apache-2.0)",
-           adopt=True, url="https://robodk.com/robot/KUKA/KR-70-R2100 (536 kg, third-party; run 326 the same); " + KROSHU + " kuka_iontec_support (links sum 529.8 kg; "
+           adopt=True, url="https://robodk.com/robot/KUKA/KR-70-R2100 (536 kg, third-party; run 326 the same); KR C5 22 kg: " + KR_C5 + " ; " + KROSHU + " kuka_iontec_support (links sum 529.8 kg; "
            "velocities 180/158/160/230/230/320 deg/s)", cls="c")
 arm(key="r2000_210f", maker="FANUC", name="R-2000iC/210F", mass=1090.0, payload=210.0, reach=2.655,
     v=(120, 105, 110, 140, 140, 220), j6=82.0, j45=147.0, limits="J4/J5 1,360 N m / 147 kg m2, J6 735 N m / 82 kg m2",
