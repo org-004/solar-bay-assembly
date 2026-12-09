@@ -58,6 +58,7 @@ class ImuTrack {
     Mat3 e = Identity();
     for (int i = 0; i < 3; ++i)
       for (int j = 0; j < 3; ++j) e[i][j] += s * k[i][j] + c * k2[i][j];
+    if (track_.empty()) track_.push_back({t - dt, att_, along, t - dt});  // the start, unturned
     att_ = att_ * e;  // the grip's frame now in its frame at the first step
     track_.push_back({t, att_, along, t - dt});
     while (!track_.empty() && track_.front().t < t - kImuKeep) track_.pop_front();
@@ -146,9 +147,9 @@ inline void MoveSnapshot(const Mat3& r, double along, double end_y, double far_y
                          Vec3* saddle) {
   const Mat3 back = Transpose(r);
   const Vec3 e{0, end_y, 0}, f{0, far_y, 0}, s{0, along, 0};
-  *neck = back * (e + *neck + s) - e;
+  *neck = back * (e + *neck) - e + s;
   *neck_rot = back * *neck_rot;
-  *saddle = back * (f + *saddle + s) - f;
+  *saddle = back * (f + *saddle) - f + s;
 }
 
 // Task 388: the surge damper's bias (placement_control.cc: the body's force
