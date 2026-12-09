@@ -21,7 +21,7 @@
    "placed_s": 13.045
   }
  },
- "reset_min": 4.6,
+ "reset_min": 4.08,
  "rover": {
   "accel_travel": 1.0,
   "bay_length": {
