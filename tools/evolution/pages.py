@@ -720,16 +720,17 @@ def site_lines(root):
              r["case"][0].upper() + r["case"][1:], r["site"].split(",")[0], r["site_mw"],
              "{:,}".format(r["modules"]), r["fleet"], r["speed"], r["uptime"], r["hours_a_day"], r["moves"],
              link, "{:,}".format(g["speedup"]), row_end_sentence(r)), "",
-         "Closer: [a few rows over %g hours](%s) of day %d from %s, x%s. Remade from a fresh record by `%s`." % (
-             c["hours"], c["path"], c["day"], c["starts"], "{:,}".format(c["speedup"]), r["command"]), ""]
+         "![Simulation: the same run closer, a few rows next to the cell over %g hours of day %d from %s](%s)" % (
+             c["hours"], c["day"], c["starts"], c["path"]), "",
+         "The same record closer and to scale, %d m across: a few rows next to the cell over %g hours of day %d "
+         "from %s, x%s. Both remade from a fresh record by `%s`." % (
+             c["across_m"], c["hours"], c["day"], c["starts"], "{:,}".format(c["speedup"]), r["command"]), ""]
     best = r.get("best")
     if best:
         case = best["case"].split(":")[0]
-        L += ["![Simulation: the site model's run at %s, %s, %s modules a day](%s)" % (
-                  best["commit"], case, "{:,}".format(int(round(best["modules_per_day"]))), best["gif"]), "",
-              "The same for the case of the site model's table where the cell is the limit, %s: **%s** "
-              "modules a day, the site in %.1f days." % (
-                  case, "{:,}".format(int(round(best["modules_per_day"]))), best["days"]), ""]
+        L += ["The case of the site model's table where the cell is the limit, %s (the site model's run at %s): "
+              "**%s** modules a day, the site in %.1f days." % (
+                  case, best["commit"], "{:,}".format(int(round(best["modules_per_day"]))), best["days"]), ""]
     L += crew_lines(r)
     L += second_site_lines(root)
     L += cell_window_lines(root)

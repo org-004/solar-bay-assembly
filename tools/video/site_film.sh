@@ -10,7 +10,7 @@
 # 3. python3 site/site_film.py: from the reference record, docs/site/site.gif (the whole build
 #    from above, 720 px, the README's), docs/site/site_close.gif (a few rows over 2 h),
 #    docs/site/site_frames.png (start, a quarter, half, the end) and docs/site/site.json; from the
-#    other, docs/site/site_best.gif and docs/site/site_best.json;
+#    other, its figure only (no film of it: the owner, 2026-12-09), carried in site.json;
 # 4. the sizes against their limit (GIFs 4,000,000 bytes); 5. tools/evolution/pages.py write
 #    (the README's site section). No 1080p film is made (the owner, 2026-12-09).
 #
@@ -33,17 +33,15 @@ python3 -B site/site_run.py --record "$best" --fleet 15 --speed 2.0 > "$V/site_b
 grep -E "^(case|modules placed a day)" "$V/site_best.txt"
 python3 -B site/site_check.py "$ref"
 mkdir -p docs/site
-python3 -B site/site_film.py "$best" --gif docs/site/site_best.gif --json "$V/site_best.json" --raw "$V"
+python3 -B site/site_film.py "$best" --json "$V/site_best.json" --raw "$V"
 python3 -B site/site_film.py "$ref" --gif docs/site/site.gif \
   --close docs/site/site_close.gif --stills docs/site/site_frames.png --json docs/site/site.json \
   --best "$V/site_best.json" --raw "$V"
 python3 -I - docs/site/site.json <<'PY'
-import json, os, sys
+import json, sys
 r = json.load(open(sys.argv[1]))
 f = r["films"]
 bad = [k for k, cap in (("gif", 4000000), ("close", 4000000)) if f[k]["bytes"] > cap]
-if os.path.getsize(r["best"]["gif"]) > 4000000:
-    bad.append(r["best"]["gif"])
 if bad:
     sys.exit("site_film: over its limits: %s" % ", ".join(bad))
 PY

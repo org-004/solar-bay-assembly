@@ -544,8 +544,8 @@ input has uncommitted changes) and one of the table's case where the cell is the
 2 m/s), checks the first with `site_check.py`, and writes, from the records alone
 (`site_film.py`): `docs/site/site.gif` (the whole build from above, 720 px, the README's),
 `docs/site/site_close.gif` (a few rows next to the cell over 2 h of working time, the window the
-record itself picks: the cell standing still, the bays set closest to it),
-`docs/site/site_best.gif` (the other case), the four frames
+record itself picks: the cell standing still, the bays set closest to it; the README shows it
+below the first), the four frames
 `site_frames.png` beside them (for review; not committed, since `.gitignore` keeps
 `*.png` out of `docs/site/`) and `docs/site/site.json` (what they show and the last frame's
 counters), then the README's site section (`tools/evolution/pages.py write`; `pages.py check`
@@ -553,7 +553,7 @@ holds it to `site.json`). About 2 min; ffmpeg and DejaVu Sans Mono; raw frames u
 (default `~/video`).
 
 The films in `docs/site/` were remade by `tools/video/site_film.sh` at task 400 (commit e93f8ba on its
-branch, the site model as landed; the reference case and fleet 15, the other film). What each shows is in
+branch, the site model as landed; the reference case, and fleet 15 for its figure, of which no film is kept). What each shows is in
 `docs/site/site.json`, written from its record, and in the root README's site section (`pages.py write`); their
 counters count every module set, the row-end crew's included; they name their commit. Their clock shows work from 07:00, the
 cell "stopped" at the end of each day's hours worked for "weather, mud days, holidays (averaged)", then "site closed 18:00-07:00 (working
