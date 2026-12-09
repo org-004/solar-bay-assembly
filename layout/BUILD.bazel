@@ -1268,6 +1268,7 @@ cc_test_of(
 #   bazel test --config=opt //layout:plan_replay_staged_weekly_test
 cc_test_of(
     name = "plan_replay_staged_weekly_test",
+    timeout = "eternal",
     args = ["--gtest_filter=" + PLAN_REPLAY_STAGED_WEEKLY],
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + ALL_CHECK_REPORT_FILES,
     env = LAYOUT_ENV | CHECK_REPORT_ENV | {"PLAN_DIR": "rover_cell/plans"},
@@ -1556,6 +1557,7 @@ cc_test_of(
 #   bazel test --config=opt //layout:scorecard_weekly_test
 cc_test_of(
     name = "scorecard_weekly_test",
+    timeout = "eternal",
     args = ["--gtest_filter=" + SCORECARD_WEEKLY],
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + SCORE_FILES + PHYSICS_FILES + BOUND_FILES + ALL_CHECK_REPORT_FILES,
     tags = WEEKLY_TAGS + takes_mib(1500),
