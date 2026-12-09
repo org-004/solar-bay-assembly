@@ -107,7 +107,7 @@ struct MoveJob {
   int budget = 0;
   std::int64_t queries = 0;
   std::vector<Config> path;
-  double planned_s = 0.0, speed_scale = 1.0;  // Segment::speed_scale.
+  double planned_s = 0.0, speed_scale = 1.0, rounding = 0.0;  // Segment's speed_scale and rounding.
   std::vector<double> path_speed;              // Segment::path_speed (move_time_optimal, task 240).
   double model_s = 0.0;
   std::string note;
@@ -757,7 +757,6 @@ void Planner::PlanOne(MoveJob& job, mjData* d, const std::vector<int>& budgets) 
     return c;
   };
   job.path = configs(*path);
-  job.queries = queries;
   // The layout's path_tries: the same search from more seeds (on up to
   // options_.threads threads, layout/layout_plan_tries.h), each path shortened
   // as the first, and the quickest timed path of all kept (the first of
@@ -780,15 +779,16 @@ void Planner::PlanOne(MoveJob& job, mjData* d, const std::vector<int>& budgets) 
       paths.push_back(configs(*t.path));
       found_by.push_back(t.found_by);
     }
-    const int best = QuickestPath(paths, m, f_);
+    const int best = QuickestRounded(&paths, m, f_, layout_.move_rounding, is_free, &job.rounding);
+    if (best >= 0) job.path = paths[best];
     if (best > 0) {
-      job.path = paths[best];
       job.budget = found_by[best];
       job.log.push_back(Fmt("path try %d of %d kept, the quickest", best + 1, f_.path_tries));
     }
-    job.queries = queries;
   }
-  job.planned_s = MoveDuration(job.path, m, f_);
+  if (f_.path_tries <= 1) job.rounding = RoundMove(&job.path, m, f_, layout_.move_rounding, is_free, nullptr);
+  job.queries = queries;
+  job.planned_s = MoveDuration(job.path, m, RoundedFigures(f_, job.rounding));
   if (job.planned_s < 0.0) {
     job.note = "the path cannot be timed";
     return;
@@ -847,7 +847,7 @@ void Planner::PlanMoves() {
     result_.queries += job.queries;
     std::string why;
     if (job.found && !timer_.Time(scene_->arm(job.arm).use->name, job.path, job.tool, job.held,
-                                 motions_[job.arm], f_, &job.speed_scale, &job.planned_s, &why, &job.path_speed)) {
+                                 motions_[job.arm], RoundedFigures(f_, job.rounding), &job.speed_scale, &job.planned_s, &why, &job.path_speed)) {
       Fault(Fmt("step %d: its move cannot be timed within its motors: %s", job.step, why.c_str()));
     }
     MoveRow row;
@@ -872,7 +872,7 @@ void Planner::PlanMoves() {
     Segment& s = b.segs[job.segment];
     std::tie(s.found, s.budget, s.queries) = std::make_tuple(job.found, job.budget, job.queries);
     s.planned_s = job.planned_s;
-    s.speed_scale = job.speed_scale;
+    std::tie(s.speed_scale, s.rounding) = std::tie(job.speed_scale, job.rounding);
     s.path_speed = job.path_speed;
     s.model_s = job.model_s;
     s.seed = job.seed;

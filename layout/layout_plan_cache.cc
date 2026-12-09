@@ -34,6 +34,7 @@ Config MoveTrajectoryCache::At(int arm, const Segment& segment, const ArmMotion&
   key_.clear();
   key_.push_back(static_cast<std::uint64_t>(arm));
   key_.push_back(Bits(segment.speed_scale));
+  key_.push_back(Bits(segment.rounding));
   key_.push_back(segment.path.size());
   for (const Config& c : segment.path) {
     for (double q : c) key_.push_back(Bits(q));

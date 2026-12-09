@@ -224,6 +224,17 @@ struct RetreatLegs {
 // another seed often goes round closer. Without it, one search.
 inline constexpr int kMaxPathTries = 16;
 
+// "move_rounding" (optional): the most, in radians of joint space, that a
+// move's corners may be rounded off its waypoints' polyline. Each move then
+// takes the widest rounding of move_rounding, half of it, a quarter ... whose
+// rounded path is free by the test its edges passed, when that is quicker
+// (layout/layout_rounding.h), and the plan names it (Segment::rounding).
+// Above the plan's max_deviation, at most kMaxMoveRounding. Why: the search
+// gives a move corners, and within max_deviation (0.002 rad) a sharp corner is
+// a stop; a module was carried to its place through two to four of them.
+// Without it every corner is rounded within max_deviation, unchecked.
+inline constexpr double kMaxMoveRounding = 0.5;
+
 inline constexpr double kMaxSampleS = 0.05;  // "sample_s" below.
 
 struct Layout {
@@ -270,6 +281,7 @@ struct Layout {
   std::optional<RetreatLegs> retreat_legs;  // Optional on a flat rack base.
   std::optional<RetreatLegs> approach_legs;  // Optional on a flat rack base (run 118).
   std::optional<int> path_tries;  // Optional on a flat rack base.
+  double move_rounding = 0.0;     // Optional; 0 when absent.
   // "stowed_apart" (optional, two-platform bases; run 131): the transport
   // rows "rack a stowed apart" and "rack b stowed apart" (layout/layout_stowed.h).
   bool stowed_apart = false;

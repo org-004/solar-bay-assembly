@@ -75,6 +75,7 @@ std::string SegmentText(const Segment& g) {
                   ",\"queries\":" + std::to_string(g.queries) +
                   ",\"planned_s\":" + F6(g.planned_s) +
                   (g.speed_scale != 1.0 ? ",\"speed_scale\":" + F6(g.speed_scale) : std::string()) +
+                  (g.rounding != 0.0 ? ",\"rounding\":" + F6(g.rounding) : std::string()) +
                   ",\"model_s\":" + F6(g.model_s) +
                   ",\"seed\":" + std::to_string(g.seed) +
                   ",\"built\":{\"rails\":" + Ints(g.built.rails) +
@@ -158,6 +159,12 @@ Segment SegmentFrom(const json& j) {
     g.speed_scale = Get<double>(j, "speed_scale");
     if (!(g.speed_scale > 0.0 && g.speed_scale <= 1.0)) {
       throw std::runtime_error("a segment's speed_scale is not in (0, 1]");
+    }
+  }
+  if (j.contains("rounding")) {  // A move's own (layout/layout_rounding.h); 0 when absent.
+    g.rounding = Get<double>(j, "rounding");
+    if (!(g.rounding > 0.0 && g.rounding <= kMaxMoveRounding)) {
+      throw std::runtime_error("a segment's rounding is not in (0, " + std::to_string(kMaxMoveRounding) + "]");
     }
   }
   g.model_s = Get<double>(j, "model_s");

@@ -760,6 +760,7 @@ cc_library(
         "layout_motion.cc",
         "layout_player.cc",
         "layout_plan_stages.cc",
+        "layout_rounding.cc",
         "layout_seat.cc",
         "layout_topp.cc",
         "layout_torque.cc",
@@ -772,6 +773,7 @@ cc_library(
         "layout_measure.h",
         "layout_player.h",
         "layout_plan_stages.h",
+        "layout_rounding.h",
         "layout_seat.h",
         "layout_topp.h",
         "layout_torque.h",
@@ -1822,6 +1824,45 @@ cc_test(
     name = "verify_rail_take_test",
     size = "medium",
     srcs = ["verify_rail_take_test.cc"],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES,
+    env = LAYOUT_ENV | {"PLAN_DIR": "rover_cell/plans"},
+    tags = takes_mib(1300),
+    deps = [
+        ":layout",
+        ":layout_check",
+        ":layout_model",
+        ":layout_plan",
+        ":layout_player",
+        "@googletest//:gtest_main",
+    ],
+)
+
+# A layout's move_rounding (layout/layout_rounding.h) in a world of one ball,
+# the layout's field and the plan file's.
+cc_test(
+    name = "layout_rounding_test",
+    size = "small",
+    srcs = ["layout_rounding_test.cc"],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES,
+    env = LAYOUT_ENV,
+    deps = [
+        ":layout",
+        ":layout_plan_data",
+        ":layout_player",
+        "//arm:rrt",
+        "@eigen",
+        "@googletest//:gtest_main",
+        "@nlohmann_json//:json",
+    ],
+)
+
+# The candidate of docs/rover-cell-move-rounding/ verified from its file, its
+# module arms' stops counted against the same cell's without the field. The
+# checker's report is made once here and the plan verified twice.
+cc_test(
+    name = "verify_move_rounding_test",
+    size = "medium",
+    srcs = ["verify_move_rounding_test.cc"],
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES,
     env = LAYOUT_ENV | {"PLAN_DIR": "rover_cell/plans"},
     tags = takes_mib(1300),

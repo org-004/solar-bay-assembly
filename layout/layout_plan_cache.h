@@ -4,7 +4,7 @@
 // move's trajectory again at each call: 19% of the planner's CPU (run 313).
 // MoveTrajectoryCache keeps each move's trajectory, keyed by everything
 // SegmentTrajectory (layout/layout_player.h) reads of the segment: the arm,
-// the path, speed_scale and path_speed, compared bit for bit. The arm's
+// the path, speed_scale, rounding and path_speed, compared bit for bit. The arm's
 // motion and the figures are the planner's, fixed before it schedules, so
 // a hit returns the very trajectory ConfigAt would solve and At gives the
 // same Config to the bit: no plan changes.
