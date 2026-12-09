@@ -34,11 +34,15 @@ import subprocess
 import sys
 import tempfile
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import drawing  # noqa: E402
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = "https://github.com/org-004/solar-bay-assembly"
 ORG = "https://github.com/org-004"
 DASHBOARD = "https://org-004.github.io/org/"
 PLACEMENT_RECORD = "field_placement/recording.json"
+SITE_FILM = "docs/site/site.gif"
 EXTRA_ROOTS = ("site", "rover_cell", "field_placement", "docs")
 
 # The assumptions of the reference site shown on the page, in order: (section, key, label, unit).
@@ -125,7 +129,6 @@ def site_run(tree, workdir):
     """The site model's reference case at TREE, its record and the picture of the site half built."""
     sys.path.insert(0, os.path.join(tree, "site"))
     import site_inputs
-    import site_picture
     import site_run as run
     inp = site_inputs.read(tree)
     record = os.path.join(workdir, "record.jsonl.gz")
@@ -133,16 +136,8 @@ def site_run(tree, workdir):
     if r["modules"] != r["site_modules"]:
         raise Error("the site model placed %d modules of the site's %d" % (r["modules"], r["site_modules"]))
     with gzip.open(record, "rt", encoding="utf-8") as f:
-        picture = site_picture.svg(f)
-    return inp, r, picture
-
-
-def scalable(svg):
-    """The model's SVG with a viewBox, so that it scales to the width of a phone."""
-    m = re.match(r'<svg ([^>]*)width="([\d.]+)" height="([\d.]+)"', svg)
-    if not m or "viewBox" in svg[:300]:
-        return svg
-    return svg.replace('<svg ', '<svg viewBox="0 0 %s %s" ' % (m.group(2), m.group(3)), 1)
+        picture, facts = drawing.plan(f)
+    return inp, r, picture, facts
 
 
 def registry(tree):
@@ -235,7 +230,7 @@ def chart(F, pages, reg):
             pts.append((v["id"], ms["s_per_module"]["value"]))
     if len(pts) < 2:
         return "", ""
-    W, H, ml, mr, mt, mb = 480, 260, 40, 12, 24, 40
+    W, H, ml, mr, mt, mb = 720, 330, 34, 8, 28, 46
     top = pages.nice_max(max(p[1] for p in pts) * 1.05)
     pw, ph = W - ml - mr, H - mt - mb
 
@@ -257,12 +252,11 @@ def chart(F, pages, reg):
     S.append('<polyline class="line" points="%s"/>' % " ".join(
         "%.1f,%.1f" % (X(i), Y(val)) for i, (_, val) in enumerate(pts)))
     for i, (vid, val) in enumerate(pts):
-        S.append('<circle class="pt" cx="%.1f" cy="%.1f" r="4"><title>%s: %.2f s</title></circle>' % (
-            X(i), Y(val), esc(vid), val))
+        S.append('<circle class="pt%s" cx="%.1f" cy="%.1f" r="3.5"><title>%s: %.2f s</title></circle>' % (
+            " end" if i == len(pts) - 1 else "", X(i), Y(val), esc(vid), val))
     for i in (0, len(pts) - 1):
         S.append('<text class="val" x="%.1f" y="%.1f" text-anchor="%s">%.2f s</text>' % (
-            X(i) + (6 if i == 0 else -6), Y(pts[i][1]) - 9, "start" if i == 0 else "end", pts[i][1]))
-    S.append('<text x="%d" y="%d" text-anchor="middle" class="axis">version</text>' % (ml + pw / 2, H - 4))
+            X(i) + (8 if i == 0 else -2), Y(pts[i][1]) - 12, "start" if i == 0 else "end", pts[i][1]))
     S.append("</svg>")
     first, last = pts[0], pts[-1]
     words = ("From %s to %s the cell's planned seconds a module went from %s to %s over %s versions. "
@@ -324,9 +318,14 @@ def not_shown(F, r, cm, card9):
     return "\n".join("<li>%s</li>" % i for i in items)
 
 
-def figure(src, alt, caption, tag):
-    return ('<figure><img src="%s" alt="%s" loading="lazy"><figcaption>%s %s</figcaption></figure>'
-            % (esc(src), esc(alt), caption, tag))
+def step(title, words, tag, src=None, alt="", crop=""):
+    """One step of "How it works": its recording on a plate, its words beside it."""
+    plate = ""
+    if src:
+        plate = '<figure class="plate%s"><img src="%s" alt="%s" loading="lazy"></figure>' % (
+            (" " + crop) if crop else "", esc(src), esc(alt))
+    return ('<li class="step">%s<div class="words"><h3>%s</h3><p>%s</p>%s</div></li>'
+            % (plate, title, words, tag))
 
 
 # ---------------------------------------------------------------- the page
@@ -336,7 +335,7 @@ def build(tree, out, commit_given=None):
     commit, day = commit_of(tree, commit_given)
     F = Figures(commit)
     with tempfile.TemporaryDirectory() as work:
-        inp, r, picture = site_run(tree, work)
+        inp, r, picture, facts = site_run(tree, work)
     pages, reg = registry(tree)
     v = [x for x in reg.versions if x["id"] == inp["version"]]
     if not v:
@@ -363,44 +362,49 @@ def build(tree, out, commit_given=None):
         media.append(name)
         return name
 
-    with open(os.path.join(out, "media", "site_half_built.svg"), "w", encoding="utf-8") as f:
-        f.write(scalable(picture))
-    media.append("media/site_half_built.svg")
-
     how = []
     cyc9 = cm["cycle_s"]["value"]
-    how.append(figure(
-        copy(v["recording"]), "The cell assembling a bay of nine modules, the committed plan played back",
-        "<strong>The cell.</strong> Two skids stand either side of a lane. A rover drives into the lane "
-        "with an empty torque tube; arms on the skids set its rails and modules and fasten them, and the "
-        "rover drives out with the finished bay. This is the committed plan of version %s played back: "
-        "a bay of nine modules every %s, %s arms." % (
+    how.append(step(
+        "The cell assembles a bay",
+        "Two skids stand either side of a lane. A rover drives into the lane with an empty torque tube; "
+        "arms on the skids set its rails and modules and fasten them, and the rover drives out with the "
+        "finished bay. The recording is the committed plan of version %s played back: a bay of nine "
+        "modules every %s, by %s arms." % (
             F.put("version", v["id"], v["id"], "site model: the cell's version"),
             F.put("cycle_s", round(cyc9, 2), grouped(cyc9, 2) + " s", "chosen version's scorecard"),
             F.put("arms", int(cm["arms"]["value"]), "%d" % cm["arms"]["value"], "chosen version's scorecard")),
-        F.tag("Simulation, planned motion")))
-    how.append(figure(
-        copy(place["recording"]), "The rover setting a finished bay on its piles, in a physics simulation",
-        "<strong>The rover.</strong> It carries the bay beneath its modules along the aisle between rows, "
-        "parks under its place and lowers the bay's tube onto the piles, joining it to the bay before. "
-        "Simulated in physics from the hand-over to the release: %s; with the drive in under the row, "
-        "replayed, %s a bay." % (
+        F.tag("Simulation, planned motion"), copy(v["recording"]),
+        "The cell assembling a bay of nine modules, the committed plan played back", "untitled"))
+    how.append(step(
+        "A rover sets it on its piles",
+        "The rover carries the bay beneath its modules along the aisle between rows, parks under its "
+        "place and lowers the bay's tube onto the piles, joining it to the bay before. Simulated in "
+        "physics from the hand-over to the release: %s; with the drive in under the row, replayed, %s a "
+        "bay." % (
             F.put("placement_s", place["seconds_without_entry"], grouped(place["seconds_without_entry"], 3) + " s",
                   "field_placement/recording.json"),
             F.put("placement_with_entry_s", place["seconds_with_entry"],
                   grouped(place["seconds_with_entry"], 3) + " s", "field_placement/recording.json")),
-        F.tag("Simulation, physics")))
+        F.tag("Simulation, physics"), copy(place["recording"]),
+        "The rover setting a finished bay on its piles, in a physics simulation"))
     for d in extras(tree):
-        how.append(figure(copy(d["picture"]), d["title"], "<strong>%s.</strong> <span class=\"quoted\" "
-                          "data-src=\"%s\">%s</span>" % (esc(d["title"]), esc(d["file"]), esc(d["caption"])),
-                          F.tag(d.get("kind", "Simulation"))))
-    how.append(
-        "<p><strong>The site.</strong> The cell stands on a pad in a corridor of the site and the rovers "
-        "drive the bays out to their rows, %s at a time. When the rows near it are built, the cell is "
-        "stowed and moved to its next station: %s moves on the reference site. Parts come to the cell "
-        "on a shuttle from the laydown. The picture at the top is this simulation, half way through.</p>" % (
+        how.append(step(esc(d["title"]), '<span class="quoted" data-src="%s">%s</span>' % (
+            esc(d["file"]), esc(d["caption"])), F.tag(d.get("kind", "Simulation")), copy(d["picture"]), d["title"]))
+    how.append(step(
+        "The cell moves on",
+        "The cell stands on a pad in a corridor of the site and the rovers drive the bays out to their "
+        "rows, %s at a time. When the rows near it are built, the cell is stowed and moved to its next "
+        "station: %s moves on the reference site. Parts come to the cell on a shuttle from the laydown. "
+        "The drawing at the top of this page is this simulation, half way through." % (
             F.put("fleet", r["fleet"], "%d" % r["fleet"], "site model: reference case"),
-            F.put("moves", r["moves"], "%d" % r["moves"], "site model")))
+            F.put("moves", r["moves"], "%d" % r["moves"], "site model")),
+        F.tag(), copy(SITE_FILM),
+        "The reference site filling with bays from above, the site model's record played back"))
+
+    os.makedirs(os.path.join(out, "fonts"), exist_ok=True)
+    for name in sorted(os.listdir(os.path.join(HERE, "fonts"))):
+        shutil.copyfile(os.path.join(HERE, "fonts", name), os.path.join(out, "fonts", name))
+        media.append("fonts/" + name)
 
     chart_svg, chart_words = chart(F, pages, reg)
     site_name = inp["site"]["site"]["name"].split(",")[0]
@@ -408,8 +412,12 @@ def build(tree, out, commit_given=None):
     fill = {
         "commit": '<code class="commit">%s</code>' % esc(commit),
         "built_on": (' on <time>%s</time>' % esc(day)) if day else "",
-        "hero": '<img src="media/site_half_built.svg" alt="The reference site seen from above, half built, '
-                'drawn from the simulation\'s record">',
+        "hero": picture,
+        "hero_bays_set": F.put("hero_bays_set", facts["bays_set"], grouped(facts["bays_set"], 0),
+                               "site model's record: bays set when the drawing is taken"),
+        "site_bays": F.put("site_bays", facts["bays"], grouped(facts["bays"], 0), "site model: the site's bays"),
+        "lead_modules": F.put("modules_per_day", round(r["modules_per_day"], 1),
+                              grouped(r["modules_per_day"], 0), "site model: reference case"),
         "hero_tag": F.tag(),
         "site_name": esc(site_name),
         "site_mw": F.put("site_mw", round(r["site_mw"], 1), grouped(r["site_mw"], 1), "site model: the reference site's size"),

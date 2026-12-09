@@ -14,8 +14,10 @@ python3 tools/landing/landing_test.py         # or bazel test //tools/landing:la
 | File | What |
 |---|---|
 | `build.py` | Writes `index.html`, `style.css`, `figures.json` (every figure with its source) and `media/` to DIR from the tree it runs in |
+| `drawing.py` | The site from above, drawn to scale from the site model's record in the page's own colours |
 | `page.html` | The template: words only, each gap filled by `build.py`; a digit in it fails the test |
-| `style.css` | Light and dark, from a phone of 360 px up; no scripts, fonts or anything from outside |
+| `style.css` | Light and dark, from a phone of 360 px up; no scripts, nothing from outside |
+| `fonts/` | Archivo and IBM Plex Mono (SIL Open Font License, texts beside them), served with the page |
 | `landing_test.py` | Builds the page beside `kpi/site.py` and `site/site_run.py` and holds each figure to its source |
 
 ## What it reads

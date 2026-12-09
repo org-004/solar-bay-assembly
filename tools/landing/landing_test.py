@@ -137,7 +137,9 @@ def sources(got):
     want["mw_per_day"] = grab(r"MW a day: ([\d.]+) MWdc", s)
     want["days_site"], want["days_1gw"], want["days_target"], want["systems_1gw_90d"] = grab(
         r"the site ([\d.]+), 100 MW [\d.]+, 1 GW ([\d.]+); working systems for 1 GW in (\d+) days: (\d+)", s, 4)
-    want["site_modules"], want["site_mw"] = grab(r"; (\d+) modules of [\d.]+ W in \d+ bays, ([\d.]+) MWdc", s, 2)
+    want["site_modules"], want["site_bays"], want["site_mw"] = grab(
+        r"; (\d+) modules of [\d.]+ W in (\d+) bays, ([\d.]+) MWdc", s, 3)
+    want["hero_bays_set"] = int(want["site_bays"] * 0.5)   # the drawing is taken when half are set
     want["fleet"], want["hours_a_day"], want["moves"] = grab(
         r"case: fleet (\d+), field speed [\d.]+ m/s, uptime [\d.]+, (\d+) h a day, .*?, (\d+) moves of", s, 3)
     want["crew"] = grab(r"people a shift feeding the cell \(ours\): (\d+)", s)
@@ -238,6 +240,8 @@ def main():
         if page.scripts:
             fail("the page runs %d scripts" % page.scripts)
         for tag, ref in page.refs:
+            if ref.startswith("#"):   # a place on this page
+                continue
             outside = re.match(r"[a-z]+:", ref)
             if tag in ("img", "link", "script", "source", "video") and outside:
                 fail("the page loads %s from outside" % ref)
