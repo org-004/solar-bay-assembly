@@ -28,33 +28,54 @@ How the design improves by itself, each chosen version with the inference dollar
 
 One working system is the cell, which stands on its two skids beside the rows and builds each bay (a torque tube with its rails and 8 or 9 modules), and 10 rovers that carry each bay out and set it on its piles, day and night, 20 hours a day.
 
-![Simulation: the site model's run at 51cf919 played back from above, 194,480 modules set in 54.5 days by one working system, 3,570 modules a day](docs/site/site.gif)
+![Simulation: the site model's run at 55705b7 played back from above, 194,480 modules set in 50.5 days by one working system, 3,469 modules a day](docs/site/site.gif)
 
 | Modules a day | MWdc a day | Days for this site | Days for 1 GW | Systems for 1 GW in 90 days | The cell alone, modules a day |
 |---|---|---|---|---|---|
-| **3,570** | 2.21 | 54.5 | 452 | 6 | 4,621 |
+| **3,469** | 2.15 | 50.5 | 419 | 5 | 4,162 |
 
-The reference case: Bomen Solar Farm, 120.6 MWdc, 194,480 modules; 10 rovers at 1.0 m/s, uptime 0.85, 20 h a day, 11 moves of the cell. A simulation: the site model's record at [`51cf919`](https://github.com/org-004/solar-bay-assembly/commit/51cf919) played back, every rover where the model put it and every counter the record's own (x218,601 in this GIF, 720 px). The figure still counts each row's first bay (9.9 % of the modules), which a rover cannot set yet.
+The reference case: Bomen Solar Farm, 120.6 MWdc, 194,480 modules; 10 rovers at 2.0 m/s, uptime 0.85, 20 h a day, 5 moves of the cell. A simulation: the site model's record at [`55705b7`](https://github.com/org-004/solar-bay-assembly/commit/55705b7) played back, every rover where the model put it and every counter the record's own (x202,578 in this GIF, 720 px). The figure counts only the modules the rovers set: each row's first bay (9.9 % of the modules), which a rover cannot set, is set by a row-end crew, 383 modules a day beside it.
 
-The same at 1080p: [site.mp4](docs/site/site.mp4) (36 s). Closer: [a few rows over 2 hours](docs/site/site_close.gif) of day 41 from 15:30, x92. Remade from a fresh record by `tools/video/site_film.sh`.
+The same at 1080p: [site.mp4](docs/site/site.mp4) (36 s). Closer: [a few rows over 2 hours](docs/site/site_close.gif) of day 39 from 21:00, x92. Remade from a fresh record by `tools/video/site_film.sh`.
 
-![Simulation: the site model's run at 51cf919, fleet 15, 2.0 m/s, 3,925 modules a day](docs/site/site_best.gif)
+![Simulation: the site model's run at 55705b7, fleet 15, 3,529 modules a day](docs/site/site_best.gif)
 
-The same for the case of the site model's table where the cell is the limit, fleet 15, 2.0 m/s: **3,925** modules a day, the site in 49.6 days.
+The same for the case of the site model's table where the cell is the limit, fleet 15: **3,529** modules a day, the site in 49.6 days.
+
+The people the working system needs on the site, by trade, each number ours with its basis in [`site/reference_site.json`](site/reference_site.json) (`crew`):
+
+| Trade | People | Scales with | Counted in |
+|---|---|---|---|
+| Cell feeding (yard hand) | 1 a shift | shift | the system's work |
+| Pallet and feed delivery on site (delivery) | 2 a shift | shift | the system's work |
+| Cell supervision and recovery from faults (cell attendant) | 1 a shift | shift | the system's work |
+| Cell supervision and recovery from faults (technician) | 1 a shift | shift | the system's work |
+| Cell supervision and recovery from faults (shift lead) | 1 a shift | shift | the system's work |
+| Rover fleet supervision (fleet supervisor) | 1 a shift | fleet | the system's work |
+| Row-end bays (set by people, not the rovers) (row end crew) | 3 a shift | shift | the site's (others') |
+| Moving the cell (move crew) | 5 a move | move | the system's work |
+
+| Modules a person-hour | Low crew | Reference | High crew |
+|---|---|---|---|
+| The system's own work (rover-set modules over the system's crew), simulated | 42.4 | **24.4** | 19.0 |
+| Everything the site gets from the system (all its modules over everyone above), simulated | 31.6 | **19.1** | 14.7 |
+| People a shift, the system's / everyone | 4 / 6 | 7 / 10 | 9 / 13 |
+
+The published bar, claimed by the makers or reported by the press (run 335's study of what a builder buys on): by hand 11-15 modules a person-hour; robot-assisted crews 24 (Maximo) and 37.5 (Luminous); Gritt claims 375-500 panels a person a day for an 8-person crew. Piles, wiring, the joints' fastening and commissioning are left to others and counted in no figure here.
 
 [The site model](site/README.md)
 
 ### The working system on the road: 1 truck for the cell, 2 trucks for the rovers
 
-**A working system arrives on 3 trucks, with no crane:** the cell's skids are winched on and off a tilt-bed, and the rovers drive themselves up a yard ramp. Drawn from the model at [`f48fd68`](https://github.com/org-004/solar-bay-assembly/commit/f48fd68), version v53 (`rover_cell_line_l`); the trucks are counted from the scored mass and the road limits, not chosen for the picture.
+**A working system arrives on 3 trucks, with no crane:** the cell's skids are winched on and off a tilt-bed, and the rovers drive themselves up a yard ramp. Drawn from the model at [`390bee0`](https://github.com/org-004/solar-bay-assembly/commit/390bee0), version v52 (`rover_cell_line_k`); the trucks are counted from the scored mass and the road limits, not chosen for the picture.
 
 ![The whole working system on the road: the cell on 1 truck and 10 rovers on 2 trucks, 3 trucks in all](docs/transport/system.png)
 
-The cell's 1 truck and the rovers' 2 trucks side by side: 10,845.8 kg of cell and 18,237.0 kg of rovers, every truck inside the legal gross, height and width; the tightest margin of all is the 53 ft flatbed's width 0.8 mm (2.5900 of 2.5908 m).
+The cell's 1 truck and the rovers' 2 trucks side by side: 13,201.7 kg of cell and 21,083.0 kg of rovers, every truck inside the legal gross, height and width; the tightest margin of all is the 53 ft flatbed's width 0.8 mm (2.5900 of 2.5908 m).
 
-![The chosen cell v53 stowed on 1 truck, a person beside it for scale](docs/transport/cell.png)
+![The chosen cell v52 stowed on 1 truck, a person beside it for scale](docs/transport/cell.png)
 
-The chosen cell as it travels, every arm at its stow pose: **10,845.8 kg** in transit (the scorecard) on 1 truck. Landoll 440B-53 with skids a and b: 10,845.8 kg on the deck, 61,158 lb gross of 80,000, 3.813 m high of 4.115, tightest margin width 0.153 m (2.438 of 2.591 m).
+The chosen cell as it travels, every arm at its stow pose: **13,201.7 kg** in transit (the scorecard) on 1 truck. Landoll 440B-53 with skids a and b: 13,201.7 kg on the deck, 66,352 lb gross of 80,000, 3.813 m high of 4.115, tightest margin width 0.153 m (2.438 of 2.591 m).
 
 ![The same cell set down and working, from the same camera](docs/transport/working.png)
 
@@ -62,7 +83,7 @@ The same cell set down and working, from the same camera: its committed plan at 
 
 ![The reference fleet of 10 rovers, masts down, on 2 trucks](docs/transport/fleet.png)
 
-The reference fleet of 10 rovers (the site model's), masts down: today's rover, 5.20 x 1.29 x 0.85 m and 1,823.7 kg with everything the envelope lists, each rover drives itself up a 36 ft mobile yard ramp onto a 53 ft flatbed, as many abreast as the deck's width takes (the envelope's body: two at 1.29 m since task 355, single file at 1.40), on **2 trucks**: 6 a truck (6, 4), tightest margin width 0.8 mm (2.5900 of 2.5908 m).
+The reference fleet of 10 rovers (the site model's), masts down: today's rover, 5.20 x 1.29 x 0.85 m and 2,108.3 kg with everything the envelope lists, each rover drives itself up a 36 ft mobile yard ramp onto a 53 ft flatbed, as many abreast as the deck's width takes (the envelope's body: two at 1.29 m since task 355, single file at 1.40), on **2 trucks**: 6 a truck (6, 4), tightest margin width 0.8 mm (2.5900 of 2.5908 m).
 
 ![Run 328's lever, in the envelope since task 355: the fleet with a rover 1.29 m wide, on 2 trucks](docs/transport/fleet_proposed.png)
 
@@ -72,22 +93,22 @@ What is the model's own geometry: the cell (stowed, the checker's transport mode
 
 ### The rover cell: two 20 ft platforms and a rover in the lane
 
-Seconds a module over the owner's mix: three bays back to back of 8 modules and three of 9, all the seconds over all 51 modules, (cycle time at 8 + cycle time at 9) / 17. One layout builds both: `rover_cell_line_l` and its 8-module twin `rover_cell_line_l_m8`.
+Seconds a module over the owner's mix: three bays back to back of 8 modules and three of 9, all the seconds over all 51 modules, (cycle time at 8 + cycle time at 9) / 17. One layout builds both: `rover_cell_line_k` and its 8-module twin `rover_cell_line_k_m8`.
 
 | Version | Seconds a module, mix | Bay of 8 modules | Bay of 9 modules | Worse type | Lower bound, mix |
 |---|---|---|---|---|---|
-| v53 | **17.87 s** (planned) | 18.80 s | 17.04 s | 8 modules, 18.80 s | 10.14 s |
+| v52 | **15.58 s** (planned) | 16.09 s | 15.13 s | 8 modules, 16.09 s | 9.64 s |
 
-Mass in transit, the whole cell (`rover_cell/mass/rows.csv`): **10845.8 kg**; platform a 6888.2 kg, platform b 3957.6 kg, each at most 13608.0 kg; 5977.6 kg of it not on a published figure (derived 4704.3 kg, ours 1273.3 kg); the robotics alone 5865.0 kg.
+Mass in transit, the whole cell (`rover_cell/mass/rows.csv`): **13201.7 kg**; platform a 6842.1 kg, platform b 6359.6 kg, each at most 13608.0 kg; 7254.4 kg of it not on a published figure (derived 5938.8 kg, ours 1315.6 kg); the robotics alone 7824.0 kg.
 
-![v53  2026-12-09  Line L: one KR 210 on line K's pedestal sets both modules of a stop at once with a two-module gripper; cycle 153.35 s per bay (planned), 9 arms](docs/evolution/v53.gif)
+![v52  2026-12-08  Line K: line J with four KR 20 rivet arms in place of eight, each module held for its two tack rivets; cycle 136.16 s per bay (planned), 10 arms](docs/evolution/v52.gif)
 
-The recording shows a bay of 9 modules (`rover_cell_line_l`).
+The recording shows a bay of 9 modules (`rover_cell_line_k`).
 
 | Version | Cycle time | One bay | Failures per bay | Physics share | Arms | Part count | Placement error | Mass in transit | Gates |
 |---|---|---|---|---|---|---|---|---|---|
-| v53, 9 modules | 153.35 s per bay (planned) | 163.54 s | 0.166 | 0 | 9 | 37 | none | 10845.8 kg (whole cell) | all 7 pass |
-| v53, 8 modules | 150.38 s per bay (planned) | 157.92 s | 0.149 | 0 | 9 | 37 | none | 10845.8 kg (whole cell) | all 6 pass |
+| v52, 9 modules | 136.16 s per bay (planned) | 146.95 s | 0.166 | 0.902 | 10 | 39 | none | 13201.7 kg (whole cell) | all 7 pass |
+| v52, 8 modules | 128.71 s per bay (planned) | 143.66 s | 0.15 | 0.873 | 10 | 39 | none | 13201.7 kg (whole cell) | all 6 pass |
 
 [The rover cell: two 20 ft platforms and a rover in the lane: progress and versions](rover_cell/progress.md)
 

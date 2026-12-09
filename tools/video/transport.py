@@ -75,10 +75,10 @@ def card_measure(card, name):
 
 def envelope(root=ROOT):
     """The rover from the envelope: dimensions, and its mass with every addition the envelope
-    lists at its heaviest (steering, drive, sensors, the suspension since task 355)."""
+    lists at its heaviest (steering, drive, sensors, the suspension since task 355, the battery since task 362)."""
     f = {x["name"]: x["value"] for x in load(ENVELOPE, root)["fields"]}
     mass = (f["mass"] + f["steering_added_mass_max"] + f["drive_added_mass_max"] + f["sensors_mass"]
-            + f["suspension_added_mass"])
+            + f["suspension_added_mass"] + f["battery_added_mass"])
     return {"length_m": f["length"], "width_m": f["width"], "height_m": f["height"],
             "clearance_m": f["ground_clearance"], "track_m": f["track"], "wheelbase_m": f["wheelbase"],
             "mast_y_m": f["mast_y_max"], "mass_kg": round(mass, 1)}

@@ -2,12 +2,14 @@
 """site_sensitivity.py: what modules a day does when each assumption of ours is halved or
 doubled, and when each input from another program moves (site/README.md, "Assumptions").
 
-    python3 site/site_sensitivity.py [--tree TREE] [--levers]
+    python3 site/site_sensitivity.py [--tree TREE] [--levers | --move]
 
 Every case is the reference (fleet, field speed and working uptime of site/reference_site.json
 and the envelope) with the best move rule chosen again for it. A halved or doubled value that
 cannot be (an uptime over 1, more than 24 hours a day) is held at its bound, and the line says so.
 --levers: the inputs of the other programs instead (the cell's cycle, the placing, the rover).
+--move: the figure at the derived move's low and high cases (reference_site.json move_steps), each
+step at its low or high time, the move rule chosen again (task 339, R5).
 """
 
 import argparse
@@ -22,7 +24,8 @@ import site_inputs  # noqa: E402
 import site_run  # noqa: E402
 
 OPS = ("hours_a_day", "uptime", "move_hours", "rover_stops_a_trip", "corner_lateral_accel", "gap_m",
-       "kit_bays", "yard_kits", "shuttle_speed", "shuttle_load_s", "shuttle_unload_s", "yard_s_a_bay")
+       "kit_bays", "yard_kits", "shuttle_speed", "shuttle_load_s", "shuttle_unload_s", "yard_s_a_bay",
+       "row_end_set_s")
 LAYOUT = ("corridor_width_m", "road_width_m", "row_bays", "blocks_east_west")
 BOUNDS = {"uptime": (0.0, 1.0), "hours_a_day": (0.0, 24.0), "kit_bays": (1, 1e9), "yard_kits": (1, 1e9),
           "blocks_east_west": (1, 44)}
@@ -100,13 +103,31 @@ def levers(inp, out=sys.stdout):
         out.flush()
 
 
+def move(inp, out=sys.stdout):
+    """The figure at the move's derived case and at its low and high cases."""
+    steps = inp["site"]["operations"]["move_steps"]["steps"]
+    stop_h = 24.0 - inp["site"]["operations"]["hours_a_day"]["value"]
+    ref = None
+    for c in ("hours", "low", "high"):
+        r = site_run.run_case(inp, overrides={"move_case": c})
+        ref = ref or r["modules_per_day"]
+        total = sum(st[c] for st in steps)
+        free = sum(st[c] for st in steps if not st["powered"])
+        print("move %-5s %.2f h (%.2f h without cell power, %+.2f h against the %.0f h stop): %4.0f modules a day "
+              "(%+.1f %%), %s" % ("ref" if c == "hours" else c, total, free, stop_h - free, stop_h, r["modules_per_day"],
+                                  100 * (r["modules_per_day"] - ref) / ref,
+                                  site_run.zone_name(r["rows_per_zone"], r["in_stop"])), file=out)
+        out.flush()
+
+
 def main(argv):
     ap = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
     ap.add_argument("--tree", default=os.path.dirname(HERE))
     ap.add_argument("--levers", action="store_true")
+    ap.add_argument("--move", action="store_true")
     a = ap.parse_args(argv)
     inp = site_inputs.read(a.tree)
-    (levers if a.levers else assumptions)(inp)
+    (levers if a.levers else move if a.move else assumptions)(inp)
     return 0
 
 

@@ -37,7 +37,7 @@ def segments(header, recs):
         for (ta, xa, ya), (tb, xb, yb) in zip(pts, pts[1:]):
             if tb < ta - EPS:
                 raise ValueError("rover %d: time runs back at %.3f" % (r["rover"], ta))
-            segs.append((ta, tb, xa, ya, xb, yb, r["laden"], r.get("modules"), r["trip"], pts[-1]))
+            segs.append((ta, tb, xa, ya, xb, yb, r["laden"], r.get("modules"), r["trip"], pts[-1], pts[0]))
     for segs in out.values():
         segs.sort()
     return out
@@ -118,11 +118,19 @@ def check(lines, rover_len=5.2, rover_w=1.4, limit=20):
     for c, x0 in enumerate(g["blocks"]["x0"]):
         for k in range(g["blocks"]["rows_each"] + 1):
             aisles.add(round(x0 + g["pitch_m"] * k, 3))
+    # A rover leaving a bay it set passes under that bay's row line: a back trip starting beside a bay
+    # that rover set, at its y (each row's first bay, set by the crew, from the aisle beside it).
+    set_at = {}
+    for b in recs:
+        if b.get("type") == "bay":
+            set_at.setdefault((b["rover"], round(b["y"], 3)), set()).add(round(b["x"], 3))
     for r, ss in segs.items():
         for s in ss:
+            own = set_at.get((r, round(s[10][2], 3)), ()) if s[8] == "back" else ()
             for (x, y) in ((s[2], s[3]), (s[4], s[5])):
                 if in_band(g, y) and round(x, 3) not in aisles and abs(x - s[9][1]) > 1e-3 \
-                        and not (s[8] == "back" and abs(x - s[2]) < 1e-3) and len(found) < limit:
+                        and not (s[8] == "back" and abs(x - s[2]) < 1e-3) \
+                        and round(x, 3) not in own and len(found) < limit:
                     found.append("rows: rover %d at (%.3f, %.3f) off the aisles (%s)" % (r, x, y, s[8]))
             if s[8] in ("out", "back", "relocate") and in_band(g, s[3]) and in_band(g, s[5]) \
                     and abs(s[3] - s[5]) > EPS and round(s[2], 3) not in aisles and len(found) < limit:

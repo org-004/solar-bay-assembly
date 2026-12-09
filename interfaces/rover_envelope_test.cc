@@ -3,7 +3,7 @@
 // their units, in order; a value for every field but the six left open,
 // which the reader refuses; figures that hold together; the two bays of the
 // mix asked for by module count (run 194); task 355's suspension and 1.29 m
-// body (run 352). The portal it
+// body (run 352); task 362's drive at 2.0 m/s and battery (run 360). The portal it
 // replaced (run 105) stays readable, status "superseded", with the figures
 // the portal cells read. The reader refuses to hand out a figure that is not
 // set.
@@ -86,6 +86,7 @@ const std::vector<std::pair<std::string, std::string>> kFields = {
     {"drive_added_mass_max", "kg"},
     {"drive_power_peak", "W"},
     {"drive_added_power_peak", "W"},
+    {"drive_power_continuous", "W"},
     {"sensors_mass", "kg"},
     {"sensors_power", "W"},
     // Added by task 355: the suspension for 2 m/s and the 1.29 m body's tyre
@@ -104,6 +105,20 @@ const std::vector<std::pair<std::string, std::string>> kFields = {
     {"suspension_locked_stiffness_max", "N/m"},
     {"suspension_power_driving", "W"},
     {"suspension_level_power_peak", "W"},
+    {"battery_added_mass", "kg"},
+    {"battery_cells_series", "1"},
+    {"battery_cells_parallel", "1"},
+    {"battery_energy_nominal", "J"},
+    {"battery_energy_usable", "J"},
+    {"battery_charge_power", "W"},
+    {"battery_charge_time", "s"},
+    {"battery_energy_cycle", "J"},
+    {"battery_energy_shift", "J"},
+    {"battery_shift_need", "J"},
+    {"battery_string_voltage_max", "V"},
+    {"battery_string_voltage_nominal", "V"},
+    {"battery_contact_current_max", "A"},
+    {"battery_contact_current_rated", "A"},
 };
 
 // The fields of run 105's portal, the first 21 of kFields.
@@ -319,13 +334,14 @@ TEST(RoverEnvelope, RefusesAMalformedBay) {
   EXPECT_THROW(RoverEnvelope::Parse(R"({"status": "set", "fields": [], "bays": {}})"), std::runtime_error);
 }
 
-// Task 327: the drive that holds and starts the laden rover (2,440 kg with
-// the 9-module bay) on the field's 15 % grade at accel_travel, and its
-// traction on four driven wheels, as the fields' bases derive them; run 140's
-// 2,500 N (the scene's kDriveForce) does not hold it.
+// Task 327's drive, re-derived by task 362 at run 360's converged laden mass
+// (2,828.6 kg with the 9-module bay): it holds and starts the rover on the
+// field's 15 % grade at accel_travel, with its traction on four driven wheels,
+// as the fields' bases derive them; run 140's 2,500 N (the scene's
+// kDriveForce) does not hold it. Its power is at speed_travel (2.0 m/s).
 TEST(RoverEnvelope, HandsOutTheDriveForTheGrade) {
   const RoverEnvelope e = RoverEnvelope::Load(EnvelopePath());
-  constexpr double kMass = 2440.0, kG = 9.81;
+  constexpr double kMass = 2828.6, kG = 9.81;
   const double theta = std::atan(0.15);
   const double weight = kMass * kG;
   EXPECT_NEAR(e.value("drive_force_hold"), weight * std::sin(theta), 1.0);
@@ -340,18 +356,62 @@ TEST(RoverEnvelope, HandsOutTheDriveForTheGrade) {
   EXPECT_NEAR(e.value("drive_wheel_torque_peak"), e.value("drive_force_start") * 0.28 / 4.0, 1.0);
   EXPECT_GT(e.value("drive_force_hold"), 2500.0);  // run 140's drive does not hold 15 % laden
   EXPECT_LT(e.value("drive_traction_ratio_start"), 0.5);
-  // Sized at 1.0 m/s, speed_travel when task 327 set it; task 355's 2.0 m/s
-  // does not re-derive the drive's power.
-  constexpr double kSizedSpeed = 1.0;
-  EXPECT_NEAR(e.value("drive_power_peak"), e.value("drive_force_start") * kSizedSpeed / 0.85, 1.0);
-  EXPECT_NEAR(e.value("drive_added_power_peak"), e.value("drive_power_peak") - 2500.0 * kSizedSpeed / 0.85, 1.0);
+  // Task 362 (run 360): sized at speed_travel, 2.0 m/s; task 327 sized it at 1.0.
+  const double v = e.value("speed_travel");
+  EXPECT_DOUBLE_EQ(v, 2.0);
+  // 2 W: the force is given to the newton.
+  EXPECT_NEAR(e.value("drive_power_peak"), e.value("drive_force_start") * v / 0.85, 2.0);
+  EXPECT_NEAR(e.value("drive_power_peak"), 21500.0, 50.0);
+  EXPECT_NEAR(e.value("drive_added_power_peak"), e.value("drive_power_peak") - 2500.0 * v / 0.85, 1.0);
+  const double climb = e.value("drive_force_hold") + e.value("drive_rolling_resistance") * e.value("drive_driven_wheel_load");
+  EXPECT_NEAR(e.value("drive_power_continuous"), climb * v / 0.85, 2.0);
+  EXPECT_NEAR(e.value("drive_power_continuous"), 14900.0, 50.0);
+  EXPECT_LT(e.value("drive_power_continuous"), e.value("drive_power_peak"));
   EXPECT_LT(e.value("drive_added_mass_min"), e.value("drive_added_mass_max"));
   EXPECT_DOUBLE_EQ(e.value("drive_added_mass_max"), e.value("drive_mass"));
+  EXPECT_DOUBLE_EQ(e.value("drive_mass"), 167.2);  // 4 x (gear 25.5 + PMS 120 12.3 + inverter 4.0)
   EXPECT_NEAR(e.value("drive_added_mass_min"), e.value("drive_mass") * (1.0 - 2500.0 / e.value("drive_force_start")),
               0.5);
-  // The mass it was sized with counts this drive and the sensors.
-  EXPECT_GE(kMass, 2200.3 + e.value("steering_added_mass_max") + 20.0 + e.value("drive_mass") +
-                       e.value("sensors_mass"));
+  // The laden mass it was sized at is the rover everything counted with this
+  // drive and the battery: mass 1,500 + mast tops, carriages and wheels 290
+  // (the scene) + the steering + reeving 20 + the sensors + the suspension +
+  // the drive + the battery, and the 9-module bay.
+  EXPECT_NEAR(kMass, e.value("mass") + 290.0 + e.value("steering_added_mass_max") + 20.0 + e.value("sensors_mass") +
+                         e.value("suspension_added_mass") + e.value("drive_mass") + e.value("battery_added_mass") +
+                         e.bay_value(9, "mass"),
+              0.1);
+}
+
+// Task 362 (run 360's option B): the battery charged at the cell on every
+// visit, its string at or below the floor contacts' 60 V DC listing, its
+// current within two 600 A contact sets, and the shift's summed shortfall
+// within its usable energy.
+TEST(RoverEnvelope, HandsOutTheBatteryChargedAtTheCell) {
+  const RoverEnvelope e = RoverEnvelope::Load(EnvelopePath());
+  constexpr double kWh = 3.6e6;
+  const double series = e.value("battery_cells_series"), parallel = e.value("battery_cells_parallel");
+  EXPECT_DOUBLE_EQ(series, 21.0);
+  EXPECT_DOUBLE_EQ(series * parallel, 14.0 * 24.0);  // run 360's 14 modules' cells
+  EXPECT_NEAR(e.value("battery_energy_nominal"), series * parallel * 20.0 * 2.3 * 3600.0, 3600.0);
+  EXPECT_NEAR(e.value("battery_energy_usable"), 0.85 * e.value("battery_energy_nominal"), 3600.0);
+  EXPECT_NEAR(e.value("battery_string_voltage_nominal"), series * 2.3, 0.05);
+  EXPECT_NEAR(e.value("battery_string_voltage_max"), series * 2.8, 0.05);
+  EXPECT_LE(e.value("battery_string_voltage_max"), 60.0);  // Enduro+ UL 583 listing
+  EXPECT_DOUBLE_EQ(e.value("battery_contact_current_rated"), 2 * 600.0);
+  EXPECT_NEAR(e.value("battery_contact_current_max"), e.value("battery_charge_power") / (series * 2.2), 1.0);
+  EXPECT_LE(e.value("battery_contact_current_max"), e.value("battery_contact_current_rated"));
+  // 3 C of the nominal energy, for the visit less 10 s.
+  EXPECT_NEAR(e.value("battery_charge_power"), 3.0 * e.value("battery_energy_nominal") / 3600.0, 2.0);
+  EXPECT_DOUBLE_EQ(e.value("battery_charge_time"), 147.4 - 10.0);
+  EXPECT_NEAR(e.value("battery_energy_cycle") / kWh, 2.142, 0.0005);
+  EXPECT_NEAR(e.value("battery_energy_shift") / kWh, 56.6, 0.05);
+  const double cycles = std::ceil(e.value("battery_energy_shift") / e.value("battery_energy_cycle"));
+  const double shortfall =
+      e.value("battery_energy_cycle") - e.value("battery_charge_power") * e.value("battery_charge_time");
+  EXPECT_NEAR(e.value("battery_shift_need"), cycles * shortfall + e.value("battery_energy_cycle"), 0.01 * kWh);
+  EXPECT_LT(e.value("battery_shift_need"), e.value("battery_energy_usable"));
+  // 14 modules' cells x 14 kg / 24 cells x 1.15 pack + 2 collectors x 6 kg.
+  EXPECT_NEAR(e.value("battery_added_mass"), series * parallel * 14.0 / 24.0 * 1.15 + 2 * 6.0, 0.05);
 }
 
 // Task 327: the sensors the landed placement controller reads, each with its

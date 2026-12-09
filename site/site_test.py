@@ -12,7 +12,15 @@
   - the record carries its commit, its case, the clock and a day line (sunrise, sunset) for
     every working day (task 334);
   - the film's last frame shows the record's totals: its counters of modules, MWdc and bays,
-    and its day, are the summary's (task 334, R6).
+    and its day, are the summary's (task 334, R6);
+  - the figure counts the modules the rovers set; the row-end crew sets each row's first bay, and
+    the two together are the site's modules (task 339, R1);
+  - a move's unpowered steps go on through the daily stop, and timing the zones to the stop builds
+    the site no later than the plain rule; its record passes site_check (task 339, R3);
+  - the crew (task 347): every trade the task names, each with people, low, high, basis and what it
+    scales with; the trades sum to the crew; its person-hours are the record's working hours times
+    the shift crews plus the record's moves times the move crew; the feeders cover the model's busy
+    shares; the low case gives more modules a person-hour than the reference, the high fewer.
 
 Run by Bazel in the runfiles tree (the inputs at the current commit), or by hand from the
 repository's root: python3 site/site_test.py.
@@ -31,6 +39,7 @@ sys.path.insert(0, os.path.join(ROOT, "site"))
 
 import site_check  # noqa: E402
 import site_clock  # noqa: E402
+import site_crew  # noqa: E402
 import site_film  # noqa: E402
 import site_geometry  # noqa: E402
 import site_inputs  # noqa: E402
@@ -88,6 +97,51 @@ def main():
     found = site_check.check(rec_a.splitlines())
     check(not found, "site_check on the small site: %s" % found[:3])
     check(a["moves"] == len(site_model.zones(site, 6)) - 1, "the cell moves between its stations")
+
+    # Task 339, R1: the figure counts the modules the rovers set; each row's first bay is set by the
+    # row-end crew, and the two together are the site's modules.
+    check(a["rover_modules"] + a["others_modules"] == a["site_modules"],
+          "rover-set %d + others' %d = the site's %d modules" % (a["rover_modules"], a["others_modules"], a["site_modules"]))
+    crew = [x for x in bays if x["by"] == "crew"]
+    check(len(crew) == len(site.rows()) and sum(x["modules"] for x in crew) == a["others_modules"],
+          "one crew-set bay a row: %d of %d rows" % (len(crew), len(site.rows())))
+    first = {}
+    for x in sorted(bays, key=lambda x: x["set"]):
+        first.setdefault(tuple(x["row"]), x)
+    check(all(x["by"] == "crew" for x in first.values()), "the crew sets each row's first bay")
+    check(abs(a["modules_per_day"] - a["rover_modules"] / a["days"]) < 1e-6 and
+          abs(a["modules_per_day"] + a["others_per_day"] - a["site_modules_per_day"]) < 1e-6,
+          "modules a day: the rovers' %.1f + others' %.1f = the site's %.1f" % (
+              a["modules_per_day"], a["others_per_day"], a["site_modules_per_day"]))
+    order = site_model.bay_order(site, site_model.zones(site, 6)[0][0], site_model.zones(site, 6)[0][1])
+    seen = set()
+    for row, n, k, j in order:
+        check(n == 0 or row in seen, "a row's first bay is built before its others")
+        seen.add(row)
+    check(len(order) == len(site_model.zones(site, 6)[0][1]) * len(site.row_bays), "every bay of a zone once")
+
+    # Task 339, R3: a move's unpowered steps go on through the daily stop; the rule that times the
+    # zones to the stop builds the site no later than the plain rule, and its record keeps the rules.
+    hr, H, S = 3600.0, 20 * 3600.0, 4 * 3600.0
+    st = [(0.25 * hr, True), (3.42 * hr, False), (0.5 * hr, True)]
+    for m0, plain, stop in ((10, 14.17, 14.17), (18, 22.17, 20.5), (19.9, 24.07, 24.07)):
+        e0 = site_model.move_end(m0 * hr, st, H, S, False) / hr
+        e1 = site_model.move_end(m0 * hr, st, H, S, True) / hr
+        check(abs(e0 - plain) < 1e-6 and abs(e1 - stop) < 1e-6,
+              "a move from %.2f h ends at %.2f h plain (want %.2f), %.2f h in the stop (want %.2f)" % (m0, e0, plain, e1, stop))
+    two = [(1.0 * hr, False), (1.0 * hr, False), (6.0 * hr, False)]
+    check(abs(site_model.move_end(19.5 * hr, two, H, S, True) / hr - 23.5) < 1e-6,
+          "unpowered steps share one stop (0.5 h of the day, 4 h of the stop, then 3.5 h)")
+    p_s = site_model.params(s)
+    sizes, timed = site_model.timed_sizes(s, p_s, 2)
+    plain = site_model.run(s, p_s, 2)
+    check(timed["working_s"] <= plain["working_s"] + 1e-6 and timed["in_stop"],
+          "moves timed to the stop: %.0f s against %.0f s plain" % (timed["working_s"], plain["working_s"]))
+    f = io.StringIO()
+    site_model.run(s, p_s, 2, write=site_model.Writer(f), rule="test", in_stop=True, sizes=sizes)
+    found = site_check.check(f.getvalue().splitlines())
+    check(not found and json.loads(f.getvalue().splitlines()[0])["move_in_stop"],
+          "site_check with moves in the stop: %s" % found[:3])
 
     # Crowded: twenty rovers at 3 m/s with the cell never moved, and five at 1 m/s.
     for kw, n in (({"fleet": 20, "speed": 3.0}, None), ({"fleet": 5, "speed": 1.0, "uptime": 1.0}, 12)):
@@ -147,6 +201,7 @@ def main():
     check(svg.startswith("<svg") and "Simulation, not a photograph" in svg, "the picture")
 
     films(inp, rec_a)
+    crew_check(s, a, rec_a)
 
     print("site_test: %s" % ("ok" if not failures else "%d failures" % len(failures)))
     return 1 if failures else 0
@@ -201,6 +256,53 @@ def films(inp, text):
               "the last frame shows %r: %s" % (want, drawn))
     got, totals = site_film.last_counters(rec, 1e-4)
     check(got == totals, "the last frame's counters %s are the record's totals %s" % (got, totals))
+
+
+def crew_check(inp, res, rec):
+    """Task 347: the crew by trade and its person-hours, against the record."""
+    import math
+    trades = site_crew.trades(inp)
+    named = {t["trade"] for t in trades}
+    for want in ("cell feeding", "cell supervision and recovery from faults", "rover fleet supervision",
+                 "pallet and feed delivery on site", "row-end bays (set by people, not the rovers)", "moving the cell"):
+        check(want in named, "the crew names the trade %r" % want)
+    for t in trades:
+        check(t["basis"] in ("ours", "published", "derived") and t["how"] and t["what"]
+              and t["scales_with"] in ("shift", "fleet", "move") and t["part"] in ("system", "others")
+              and t["low"] <= t["people"] <= t["high"], "trade %s: people, low <= people <= high, basis, scales" % t["id"])
+    summary = [json.loads(x) for x in rec.splitlines() if '"type":"summary"' in x][-1]
+    check(res["moves"] > 0, "the crew's test case moves the cell")
+    for case in site_crew.CASES:
+        c = site_crew.crew(inp, res, case)
+        shift_people = sum(r[4] for r in c["rows"] if r[3] != "move")
+        check(c["shift"]["system"] + c["shift"]["others"] == c["shift"]["site"] == shift_people,
+              "%s: the trades sum to the crew a shift (%d)" % (case, shift_people))
+        move = [t for t in trades if t["scales_with"] == "move"][0]
+        n_move = site_crew.people(move, case)
+        want = shift_people * summary["working_s"] / 3600.0 + summary["moves"] * (
+            n_move * summary["move_h"] + move["prep_person_hours"])
+        check(abs(c["person_hours"]["site"] - want) < 1e-6 * want,
+              "%s: person-hours %.3f are the record's hours x the crews %.3f" % (case, c["person_hours"]["site"], want))
+        check(abs(c["per_day"]["site"] * summary["days"] - want) < 1e-6 * want, "%s: person-hours a day" % case)
+        from_rec = site_crew.crew(inp, summary, case)
+        check(from_rec["mph"] == c["mph"], "%s: the same output per person from the record's summary" % case)
+        check(abs(c["mph"]["site"] * c["person_hours"]["site"] - summary["modules"]) < 1e-6 * summary["modules"]
+              and abs(c["mph"]["system"] * c["person_hours"]["system"] - summary["rover_modules"]) < 1e-6 *
+              summary["rover_modules"], "%s: modules a person-hour, the system's rover-set, the site's all" % case)
+    by = {t["id"]: t for t in trades}
+    check(by["yard_hand"]["people"] >= math.ceil(res["yard_share"] - 1e-9), "the yard hands cover the yard's share")
+    check(by["delivery"]["people"] >= math.ceil(res["shuttle_share"] - 1e-9) + math.ceil(res["loader_share"] - 1e-9)
+          and by["delivery"]["low"] >= math.ceil(res["shuttle_share"] + res["loader_share"] - 1e-9),
+          "the delivery crew covers the shuttle's and the loader's shares")
+    check(res["crew_share"] <= 1.0, "one row-end crew keeps up")
+    check(site_crew.people(by["fleet_supervisor"], fleet=20) == 2 * site_crew.people(by["fleet_supervisor"], fleet=10),
+          "the fleet's supervision scales with the fleet")
+    lo, ref, hi = (site_crew.crew(inp, res, k)["mph"] for k in site_crew.CASES)
+    check(lo["system"] > ref["system"] > hi["system"] and lo["site"] > ref["site"] > hi["site"],
+          "the low crew gives more modules a person-hour, the high fewer")
+    text = "\n".join(site_crew.lines(inp, res))
+    for want in ("people a shift", "person-hours a day", "modules a person-hour (simulated)", "(claimed"):
+        check(want in text, "site_run prints %r" % want)
 
 
 if __name__ == "__main__":
