@@ -494,6 +494,7 @@ int RunViewer(const mjModel* model, mjData* data, const ViewerHooks& hooks,
 
     mjv_updateScene(model, data, &viewer.options, nullptr, &viewer.camera,
                     mjCAT_ALL, &viewer.scene);
+    if (viewer.hooks->decorate) viewer.hooks->decorate(&viewer.scene);
     mjr_render(viewport, &viewer.scene, &viewer.context);
     const std::string status = StatusText(viewer, speed);
     if (!status.empty()) {

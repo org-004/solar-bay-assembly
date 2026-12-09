@@ -77,6 +77,7 @@ filegroup(
     name = "kpi_rover_cell_files",
     srcs = glob(["scores/rover_cell_*.json"]) + ["versions.json"],
     visibility = [
+        "//docs/transport:__pkg__",
         "//kpi:__pkg__",
         "//site:__pkg__",
     ],

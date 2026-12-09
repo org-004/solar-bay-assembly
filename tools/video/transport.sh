@@ -1,0 +1,21 @@
+#!/bin/bash
+# transport.sh: the working system on its trucks (task 338). Remakes the pictures under
+# docs/transport/ and their record docs/transport/transport.json from the tree: the chosen cell
+# stowed on its tilt-bed truck(s) and set down working, the reference fleet of rovers on flatbeds
+# (today's rover and run 328's proposed one), and the whole system in a row. Then run
+#   python3 tools/evolution/pages.py write
+# to write the README's section from the record. tools/video/transport.py says what it reads,
+# counts and draws. Needs Xvfb on REC_DISPLAY (default :7); starts one if none answers there.
+# About a minute after the build.
+set -e
+cd "$(dirname "$0")/../.."
+export REC_DISPLAY=${REC_DISPLAY:-:7}
+export V=${V:-$HOME/video}; mkdir -p "$V"
+started=""
+if [ ! -e "/tmp/.X11-unix/X${REC_DISPLAY#:}" ]; then
+  Xvfb "$REC_DISPLAY" -screen 0 1920x1200x24 +extension GLX > "$V/xvfb.log" 2>&1 &
+  started=$!
+  sleep 2
+fi
+trap '[ -n "$started" ] && kill $started 2>/dev/null || true' EXIT
+python3 -I -B tools/video/transport.py "$@"

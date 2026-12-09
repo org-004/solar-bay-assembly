@@ -1,0 +1,21 @@
+# The working system on its trucks (task 338): pictures and their record, written by
+# tools/video/transport.sh; the README's section is written from the record by
+# tools/evolution/pages.py.
+load("//tools:py3_test.bzl", "py3_test")
+
+# The record's figures equal to what the chosen version's scorecard, the rover envelope, the
+# reference fleet and the vehicle data give at the tree; every value of the data sourced; each
+# picture present and at most 600 kB.
+py3_test(
+    name = "transport_test",
+    size = "small",
+    srcs = ["//tools:video/transport.py"],
+    data = [
+        "transport.json",
+        "vehicles.json",
+        "//interfaces:rover_envelope.json",
+        "//rover_cell:kpi_rover_cell_files",
+        "//site:reference_site.json",
+    ] + glob(["*.png"]),
+    main = "transport_test.py",
+)

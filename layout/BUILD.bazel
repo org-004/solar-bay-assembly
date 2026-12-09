@@ -197,6 +197,8 @@ cc_test(
 cc_binary(
     name = "viewer_layout",
     srcs = [
+        "view_dress.cc",
+        "view_dress.h",
         "view_layout.cc",
         "view_line_motion.cc",
         "view_line_motion.h",
@@ -212,6 +214,7 @@ cc_binary(
         "//physics:physics_run",
         "//viewer:viewer_lib",
         "@mujoco",
+        "@nlohmann_json//:json",
     ],
 )
 
