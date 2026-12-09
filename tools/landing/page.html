@@ -6,12 +6,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="light">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; media-src 'self'; style-src 'self'; font-src 'self'">
 <title>autosolar: tools for robotic solar construction</title>
 <meta name="description" content="Tools for robotic solar construction: a module rail and fastener made to be set by machine, and a reference system of a robot cell and rovers that puts them to work, designed in simulation.">
-<link rel="stylesheet" href="style.css">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="{{style}}">
 </head>
 <body id="top">
 <div class="banner" role="note"><span class="stamp">Simulation</span> <span class="say">Everything on this page is a simulation.</span> <span class="rev">Built from <a href="{{commit_link}}">{{commit}}</a>{{built_on}}</span></div>
@@ -25,7 +28,7 @@
 <div class="pitch">
 <p class="eyebrow">Design for robotic assembly</p>
 <h1>Tools for robotic solar construction.</h1>
-<p class="lead">We design the parts a robot needs to build a solar plant, and prove them in simulation: a module rail and fastener made to be set by machine, and a reference system that puts them to work. In it, a robot cell assembles each tracker bay on site and rovers set it on its piles.</p>
+<p class="lead">We design the parts a robot needs to build a solar plant, and test them in simulation: a module rail and fastener made to be set by machine, and a reference system that puts them to work. In it, a robot cell assembles each tracker bay on site and rovers set it on its piles.</p>
 <p class="claim"><span class="n">{{lead_modules}}</span> <span class="of">modules a day by one reference system, on a site of {{site_mw}} MWdc.</span> {{hero_tag}}</p>
 </div>
 <figure class="sheet">{{hero}}<figcaption><span class="cap">{{site_name}}, rebuilt in simulation, with {{hero_bays_set}} of {{site_bays}} bays set. Drawn to scale from the simulation's own record.</span>
@@ -34,7 +37,7 @@
 
 <section id="joint">
 <div class="sec"><p class="eyebrow">The joint</p><h2>A joint made for a robot to set</h2>
-<p>Module clamps and bolts are made for two hands and a wrench. This joint is made for one tool, working from one side, with nothing to align by eye.</p></div>
+<p>Module clamps and bolts are made for two hands and an impact driver. This joint is made for one tool, working from one side, with nothing to align by eye.</p></div>
 <div class="pair">
 <figure class="plate wide">{{joint}}</figure>
 <div class="words">
@@ -49,7 +52,7 @@
 </div>
 <div class="pair flip">
 <figure class="plate">{{joint_film}}</figure>
-<div class="words"><h3>The joint at work</h3><p>In the reference cell, an arm sets a module on its two rails and holds it while two arms below set the first rivets, then lets go. The committed plan, played back at its own speed.</p>{{joint_film_tag}}</div>
+<div class="words"><h3>The joint at work</h3><p>{{joint_film_words}}</p>{{joint_film_tag}}</div>
 </div>
 </section>
 
@@ -83,7 +86,7 @@
 
 <!-- chart -->
 <section id="improves">
-<div class="sec"><p class="eyebrow">Improvement</p><h2>How it improves itself</h2>
+<div class="sec"><p class="eyebrow">Improvement</p><h2>How the cell has improved</h2>
 <p>Each version of the cell is a layout that is planned, checked and scored by the project's programs; a better one replaces it. {{chart_words}}</p></div>
 <figure class="chartbox">{{chart}}<figcaption>Planned seconds a module over equal numbers of bays of eight and nine modules, each version that was chosen in its day. {{chart_tag}}</figcaption></figure>
 </section>
@@ -91,26 +94,29 @@
 
 <section id="assumed">
 <div class="sec"><p class="eyebrow">Assumptions</p><h2>What is assumed, and what is not yet shown</h2>
-<p>The site simulation runs on assumptions of ours where nothing is published. These carry the figures above most:</p></div>
-<div class="scroll"><table>
-<thead><tr><th scope="col">Assumption</th><th scope="col">Value</th><th scope="col">Basis</th><th scope="col">Why</th></tr></thead>
-<tbody>
+<p>Where nothing is published, the site simulation runs on assumptions of ours. These move its figures most.</p></div>
+<div class="brief">
+<div>
+<h3>Assumed</h3>
+<ul class="ledger">
 {{assumed}}
-</tbody>
-</table></div>
-<p class="after"><a href="{{assumed_link}}">Every assumption of the site simulation, with its basis and source</a></p>
+</ul>
+<p class="after"><a href="{{assumed_link}}">Every assumption, with its basis and source</a></p>
+</div>
+<div>
 <h3>Not yet shown</h3>
-<ol class="notes">
+<ul class="points">
 {{not_shown}}
-</ol>
+</ul>
+</div>
+</div>
 </section>
 </main>
 
 <footer class="titleblock">
 <dl>
-<div><dt>Project</dt><dd>autosolar: tools for robotic solar construction</dd></div>
 <div><dt>Status</dt><dd>Simulation. No hardware has been built and no cost is reported.</dd></div>
-<div><dt>Method</dt><dd>Every figure is computed from the repository when the page is built; nothing is typed by hand.</dd></div>
+<div><dt>Method</dt><dd>Every figure is computed from the repository when the page is built.</dd></div>
 <div><dt>Source</dt><dd><a href="{{repo}}">The repository</a><br><a href="{{dashboard}}">The live dashboard</a></dd></div>
 <div><dt>Contact</dt><dd><a href="mailto:hello@autosolar.tech">hello@autosolar.tech</a></dd></div>
 </dl>

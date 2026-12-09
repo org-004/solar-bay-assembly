@@ -55,7 +55,7 @@ class Page(html.parser.HTMLParser):
         cls = a.get("class", "")
         if tag == "script":
             self.scripts += 1
-        for k in ("src", "href"):
+        for k in ("src", "href", "poster"):
             if a.get(k):
                 self.refs.append((tag, a[k]))
         if tag == "data":
@@ -142,15 +142,16 @@ def sources(got):
     want["hero_bays_set"] = int(want["site_bays"] * 0.5)   # the drawing is taken when half are set
     want["fleet"], want["hours_a_day"], want["moves"] = grab(
         r"case: fleet (\d+), field speed [\d.]+ m/s, uptime [\d.]+, ([\d.]+) h a day, .*?, (\d+) moves of", s, 3)
-    m = re.search(r"people a shift \(reference_site.json 'crew', every number ours\): (\d+) -- the system's \d+ "
-                  r"\(([^)]*)\), others' \d+ \(([^)]*)\); a move: move crew (\d+) ", s)
+    m = re.search(r"people a shift \(reference_site.json 'crew', every number ours\): (\d+) -- the system's (\d+) "
+                  r"\(([^)]*)\), others' (\d+) \(([^)]*)\); a move: move crew (\d+) ", s)
     if not m:
         raise SystemExit("FAIL: the site model's output lacks the crew line")
     want["crew"] = float(m.group(1))
-    for part in (m.group(2) + ", " + m.group(3)).split(", "):
+    want["crew_system"], want["crew_others"] = float(m.group(2)), float(m.group(4))
+    for part in (m.group(3) + ", " + m.group(5)).split(", "):
         name, n = part.rsplit(" ", 1)
         want["crew." + name.replace(" ", "_")] = float(n)
-    want["crew.move_crew"] = float(m.group(4))
+    want["crew.move_crew"] = float(m.group(6))
     want["mph_system"], want["mph_site"] = grab(
         r"modules a person-hour \(simulated\): the system's own work ([\d.]+) .*?; everything the site gets from "
         r"the system ([\d.]+) ", s, 2)
@@ -170,6 +171,19 @@ def sources(got):
     want["physics_share"] = (meas["physics_share"], 100.0)
     want["process_all_s"] = card["process"]["all_s"]
     want["process_assumed_s"] = card["process"]["all_assumed_s"]
+
+    # A film recorded of another registered version than the chosen one (docs/landing/films.json,
+    # shown_for): the page names that version and gives its own cycle and arms beside the film.
+    if os.path.isfile(os.path.join(TREE, "docs/landing/films.json")):
+        films = load("docs/landing/films.json")["films"]
+        for key, name in (("cell", "cell_film"), ("module", "joint_film")):
+            fv = [x for x in reg["versions"] if key in films and x["id"] == films[key].get("version")]
+            if not fv:
+                continue
+            want[name + "_version"] = fv[0]["id"]
+            if key == "cell":
+                fm = {m["name"]: m["value"] for m in load(fv[0]["scores"])["measures"]}
+                want["film_cycle_s"], want["film_arms"] = fm["cycle_s"], fm["arms"]
 
     for g in card["gates"]:
         scale = 1000.0 if g["unit"] == "m" else 1.0
@@ -193,7 +207,8 @@ def sources(got):
     for section in ("operations", "module"):
         for k, it in sitef[section].items():
             if isinstance(it, dict) and "value" in it:
-                want["assumed." + k] = it["value"]
+                # The shares the page shows as percentages are held to their source times a hundred.
+                want["assumed." + k] = (it["value"], 100.0) if k in ("mud_days", "ramp_start_rate") else it["value"]
 
     pts = []
     for x in sorted(reg["versions"], key=lambda x: x["id"]):
@@ -265,6 +280,15 @@ def check_figures(page, want, figures_json, commit):
               "mass_in_transit_kg", "crew", "row_end_share"):
         if k not in seen:
             fail("the page lacks the figure %s" % k)
+    # A video of a version that is not the chosen one must say which version it is of.
+    if os.path.isfile(os.path.join(TREE, "docs/landing/films.json")):
+        films = load("docs/landing/films.json")["films"]
+        shown = {os.path.basename(ref) for tag, ref in page.refs if tag == "video"}
+        for key, name in (("cell", "cell_film_version"), ("module", "joint_film_version")):
+            f = films.get(key)
+            if f and os.path.basename(f["video"]) in shown and f["version"] != want["version"] and name not in seen:
+                fail("the page shows %s, a recording of %s, beside version %s without naming it"
+                     % (f["video"], f["version"], want["version"]))
     fj = {x["key"]: x["text"] for x in figures_json["figures"]}
     if fj != seen:
         fail("figures.json and the page's figures differ")

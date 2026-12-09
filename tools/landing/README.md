@@ -13,10 +13,10 @@ python3 tools/landing/landing_test.py         # or bazel test //tools/landing:la
 
 | File | What |
 |---|---|
-| `build.py` | Writes `index.html`, `style.css`, `figures.json` (every figure with its source) and `media/` to DIR from the tree it runs in |
+| `build.py` | Writes `index.html`, `style.css` (also under the content-named file the page links), `figures.json` (every figure with its source) and `media/` to DIR from the tree it runs in |
 | `drawing.py` | The site from above, drawn to scale from the site model's record in the page's own colours |
 | `page.html` | The template: words only, each gap filled by `build.py`; a digit in it fails the test |
-| `style.css` | Light and dark, from a phone of 360 px up; no scripts, nothing from outside |
+| `style.css` | A light blueprint, one theme, from a phone of 360 px up; no scripts, nothing from outside; a recording is a silent looping `<video>` or a GIF |
 | `fonts/` | Archivo and IBM Plex Mono (SIL Open Font License, texts beside them), served with the page |
 | `landing_test.py` | Builds the page beside `kpi/site.py` and `site/site_run.py` and holds each figure to its source |
 
@@ -31,9 +31,20 @@ python3 tools/landing/landing_test.py         # or bazel test //tools/landing:la
 - `field_placement/recording.json`: the rover's placement recording and its seconds.
 - `docs/rover-cell-rail-790/rail.py`: the module joint's dimensions for its section drawing, its
   checks and least margins; the chosen version's scorecard gates for the verification table.
-- `docs/rover-cell-line-k/module.gif` and `docs/site/site.gif`: the joint's close-up and the site's
-  timelapse.
-- `site/reference_site.json`: the assumptions shown, with their basis and reason.
+- `docs/landing/films.json`: the page's videos (30 frames a second, 1,280 px, with a poster
+  frame) and what each is a recording of. The cell's two are shown while their version is the
+  chosen one, or while the chosen one is the version they were recorded to stand in for
+  (`shown_for`: an earlier version recorded on the owner's word, `VERSION=vNN`); the page then
+  names the version the recording is of, with that version's cycle and arms, and says whose the
+  page's figures are. The placement's is shown while it is of the commit `recording.json` names.
+  Otherwise the page falls back to the GIF the tree records. `tools/video/landing_films.sh`
+  records the cell's two after a new version is chosen, with the close-up's words; the
+  placement's entry holds its commands.
+- `docs/rover-cell-line-k/module.gif` (shown only when there is no film of the joint) and
+  `docs/site/site.gif`: the joint's close-up and the site's timelapse.
+- `site/reference_site.json`: the assumptions shown, with their value and basis. The page is a
+  summary: it shows the few that move the figure most with one line of why each (`SHOWN` in
+  `build.py`) and links to the file for the full reasons.
 
 A new chosen version, a new placement recording or a change of the site model reaches the page
 when it is rebuilt: the workflow does that on every push to `main`.

@@ -1,0 +1,115 @@
+#!/bin/bash
+# landing_films.sh [cell] [module]     the landing page's videos of the cell
+#
+# Records, from the committed plan of the version rover_cell/versions.json marks chosen, the
+# videos tools/landing/build.py shows in place of GIFs of 10 frames a second, and writes what
+# each is a recording of into docs/landing/films.json.
+#
+#   cell     one bay from tube in to bay out, 8 schedule seconds a second   docs/landing/cell.mp4
+#   module   modules set and riveted, at the plan's own speed               docs/landing/module.mp4
+#
+# Each is 1,280 px wide, 30 frames a second, H.264 (tools/video/play_mp4.sh), with a poster
+# frame (.jpg) beside it. With no argument both are recorded.
+#
+# VERSION=vNN records that registered version in place of the chosen one (the owner's word:
+# the design the project is moving to). Its entries then say shown_for: the chosen version
+# they stand in for. The page shows a film while its version is the chosen one or the chosen
+# one is its shown_for, and says which version it is of; once another version is chosen it
+# falls back to that version's GIF until this is run again.
+#
+# The module film's window, camera and words are chosen by hand for each layout (the case
+# below): a layout without them is refused. The placement's film is the field placement's and
+# is recorded at the commit of field_placement/recording.json: its entry in films.json holds
+# its commands.
+#
+# COMMIT names the commit when the tree is not a git checkout. V and REC_DISPLAY are
+# play_mp4.sh's (an Xvfb on :7).
+set -e
+cd "$(dirname "$0")/../.."
+[ $# -eq 0 ] && set -- cell module
+commit=${COMMIT:-$(git rev-parse --short=7 HEAD)}
+CELL_SPEED=8
+CELL_CAMERA="--lookat 0,0,1.0 --distance 12 --azimuth 215 --elevation -24"
+
+read -r version layout sha planned chosen < <(python3 -I -B - "${VERSION:-}" <<'PY'
+import json, sys
+reg = json.load(open("rover_cell/versions.json"))
+chosen = [x for x in reg["versions"] if x["status"] == "chosen"]
+if len(chosen) != 1:
+    raise SystemExit("landing_films: %d chosen versions" % len(chosen))
+v = [x for x in reg["versions"] if x["id"] == (sys.argv[1] or chosen[0]["id"])]
+if not v:
+    raise SystemExit("landing_films: no version %s in rover_cell/versions.json" % sys.argv[1])
+v = v[0]
+plan = json.load(open(v["plan"]["path"]))
+print(v["id"], plan["layout"], v["plan"]["sha256"], plan["bay_planned_s"], chosen[0]["id"])
+PY
+)
+[ -n "$chosen" ] || exit 1
+shown_for=""; [ "$version" != "$chosen" ] && shown_for=$chosen
+
+MODULE_FROM=""
+case $layout in
+  rover_cell_line_k)
+    MODULE_FROM=47.0; MODULE_TO=69.5; MODULE_POSTER=11.0
+    MODULE_CAMERA="--lookat 0.0,-0.9,1.5 --distance 5.6 --azimuth 140 --elevation 2"
+    MODULE_SHOWS="modules 2 and 1 of bay 0, each set by its own arm and riveted from below, tack then finish"
+    MODULE_CAPTION="Two arms each set a module on its rails and hold it while two smaller arms below set its first rivets, then let go." ;;
+  rover_cell_line_n)
+    MODULE_FROM=53.0; MODULE_TO=72.0; MODULE_POSTER=10.5
+    MODULE_CAMERA="--lookat 0.0,-1.6,1.5 --distance 4.6 --azimuth 215 --elevation 2"
+    MODULE_SHOWS="modules 2 and 1 of bay 0 set as a pair by one arm and riveted from below, tack then finish"
+    MODULE_CAPTION="One arm sets two modules at a time on their rails and holds them while four smaller arms below set the first rivets, then lets go." ;;
+esac
+mkdir -p docs/landing
+
+record() {   # KEY SPEED FROM TO POSTER_AT SHOWS CAPTION camera...
+  local key=$1 speed=$2 from=$3 to=$4 poster=$5 shows=$6 caption=$7; shift 7
+  local cmd="tools/video/play_mp4.sh $layout docs/landing/$key.mp4 1920x1200 $speed $from $to 1280 $*"
+  echo "landing_films: $key: $cmd"
+  POSTER_AT=$poster $cmd
+  python3 -I -B - "$key" "$version" "$layout" "$sha" "$commit" "$speed" "$from" "$to" "$shows" \
+    "POSTER_AT=$poster $cmd" "$shown_for" "$caption" <<'PY'
+import json, os, sys
+key, version, layout, sha, commit, speed, t0, t1, shows, cmd, shown_for, caption = sys.argv[1:]
+path = "docs/landing/films.json"
+doc = {"films": {}}
+if os.path.isfile(path):
+    with open(path, encoding="utf-8") as f:
+        doc = json.load(f)
+doc["about"] = ("The landing page's videos (tools/landing/build.py) and what each is a recording of. "
+                "tools/video/landing_films.sh writes the cell's two. The page shows one while its version "
+                "is the chosen one or the chosen one is its shown_for (a version recorded on the owner's "
+                "word in place of the chosen one), and the placement's while it is of the commit "
+                "field_placement/recording.json names; else the GIF the tree records.")
+film = {
+    "video": "docs/landing/%s.mp4" % key, "poster": "docs/landing/%s.jpg" % key,
+    "version": version, "layout": layout, "plan_sha256": sha, "recorded_at": commit,
+    "schedule_seconds_a_second": float(speed), "from_s": float(t0), "to_s": float(t1),
+    "shows": shows + ", the committed plan played back (viewer_layout --play, not physics)", "command": cmd,
+}
+if shown_for:
+    film["shown_for"] = shown_for
+if caption:
+    film["caption"] = caption
+doc["films"][key] = film
+with open(path, "w", encoding="utf-8", newline="\n") as f:
+    f.write(json.dumps(doc, indent=2, sort_keys=True) + "\n")
+PY
+}
+
+for what in "$@"; do
+  case $what in
+    cell)
+      poster=$(awk -v t="$planned" -v s="$CELL_SPEED" 'BEGIN { printf "%.1f", t / s / 2 }')
+      record cell $CELL_SPEED 0 "$planned" "$poster" "one bay of nine modules from tube in to bay out" "" \
+        $CELL_CAMERA ;;
+    module)
+      if [ -z "$MODULE_FROM" ]; then
+        echo "landing_films: no window, camera and words for the module film of $layout; choose them" >&2
+        exit 1
+      fi
+      record module 1 $MODULE_FROM $MODULE_TO $MODULE_POSTER "$MODULE_SHOWS" "$MODULE_CAPTION" $MODULE_CAMERA ;;
+    *) echo "usage: $0 [cell] [module]" >&2; exit 2 ;;
+  esac
+done

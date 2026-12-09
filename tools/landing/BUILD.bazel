@@ -21,6 +21,9 @@ py3_test(
         "//tools:evolution/pages.py",
     ],
     data = glob(["fonts/*"]) + [
+        "apple-touch-icon.png",
+        "favicon.png",
+        "favicon.svg",
         "page.html",
         "style.css",
         "//docs/rover-cell-line-k:module.gif",
@@ -28,6 +31,7 @@ py3_test(
         "//docs/site:site.gif",
         "//docs/evolution",
         "//docs/img:bay_placement_3d.gif",
+        "//docs/landing:films",
         "//field_placement:recording.json",
         "//site:site_inputs",
         "//site:site_model_files",
