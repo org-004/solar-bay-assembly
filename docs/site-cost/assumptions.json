@@ -152,11 +152,44 @@
     "mapping": "ours: site/README.md's move crew, two truck drivers, two riggers and a surveyor"
    }
   },
-  "hours_paid_per_worked_day": [
-   20,
-   24
-  ],
-  "hours_basis": "ours: the shift trades are paid the two 10 h shifts of the 20 h window whether the weather stops the work or not (the model works 17.71 h of them; the award, MA000020 cl. 24.7, pays the weather's 2.29 h within its 32 h in 4 weeks: site/reference_site.json crew 'paid', task 371), up to 24 with hand-overs; the move crew is paid its own hours (site_crew.py)",
+  "award": {
+   "basis": "published: Building and Construction General On-site Award 2020 (MA000020), as read by task 373 (2026-12-09): ordinary hours up to 8 a shift between 07:00 and 18:00 Monday to Friday; overtime Monday to Friday 150 % for the first 2 h, then 200 %; Saturday 150 % for the first 2 h, then 200 %; Sunday 200 %; a public holiday 250 % (not worked at the reference: its 11 days are off)",
+   "url": "https://awards.fairwork.gov.au/MA000020.html",
+   "ordinary_h_a_shift": 8,
+   "weekday": [
+    [
+     2,
+     1.5
+    ],
+    [
+     null,
+     2.0
+    ]
+   ],
+   "saturday": [
+    [
+     2,
+     1.5
+    ],
+    [
+     null,
+     2.0
+    ]
+   ],
+   "sunday": [
+    [
+     null,
+     2.0
+    ]
+   ],
+   "ordinary_h_a_week": 38,
+   "handover_h": [
+    0,
+    1
+   ],
+   "how": "task 375: each shift position is filled every day of the reference window (site/reference_site.json operations hours_a_day windows reference, 07:00-18:00 every day), one 11 h shift a day, and paid the window whether the weather stops the work or not (cl. 24.7, crew 'paid'). site_cost.py weights each day's hours by the award's rates and averages them over the week: the hours paid a worked day (ordinary-hour equivalents) are the low with no hand-over and the high with handover_h more each day, paid as overtime. Covering 7 days lawfully means rotating the crew: each position needs the window's hours a week over 38 ordinary hours a person on the payroll (the rotation changes the head count, not the hours paid). Ours: the hand-over hour; public holidays not worked are left out (paid under the NES, about 3 % of days)"
+  },
+  "hours_basis": "derived (task 375; tasks 366 and 371 paid the two 10 h shifts of the 20 h window, 20-24 h, unweighted): the hours paid a worked day are the award's (award) over the reference window, read at run time from site/reference_site.json; the move crew is paid its own hours (site_crew.py)",
   "loaded_factor": [
    1.5,
    2.0
@@ -181,7 +214,7 @@
   "price_basis": "published: EIA 2025 average retail price, industrial 8.62 and commercial 13.41 cents/kWh",
   "url": "https://www.eia.gov/energyexplained/electricity/prices-and-factors-affecting-prices.php",
   "date": "2026-12-09",
-  "hours_basis": "the site model's working hours a day (17.71 at task 358's weather), read at run time"
+  "hours_basis": "the site model's working hours a day (9.11 at the reference window, task 375), read at run time"
  },
  "wear": {
   "share_of_hardware_a_year": [

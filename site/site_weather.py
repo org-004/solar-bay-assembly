@@ -5,8 +5,12 @@ site/weather/start_month.csv from the fetched records; this module reads those c
 never the raw data:
   - limits(tree): table A2's hours lost a day over the year at each limit set ("stricter",
     "proposed", "looser"), and by month (lost(tree)[set][month]);
-  - hours_a_day(tree, window_h): the window less the year's loss at each set (the model's input
-    at "proposed": site/reference_site.json hours_a_day, held to it by //site:weather_test);
+  - windows(tree): table A4 (task 375), each working window of site/reference_site.json
+    (hours_a_day windows: reference, consent, night) with its hours a week, window hours a
+    calendar day, weather share lost and hours worked a day (the reference row is the model's
+    hours_a_day, held to it by //site:weather_test);
+  - hours_a_day(tree, window_h): the reference window's hours a calendar day less the year's loss
+    at each limit set (A2's Year over the window_h of a day, as a share);
   - calendar_days(tree, need_h): the calendar days from the 1st of each month to work need_h
     hours at the proposed limits (the mean of the 2015-2023 starts' hours banked, linear between
     days).
@@ -43,8 +47,25 @@ def limits(tree):
     return {s: v["Year"] for s, v in lost(tree).items()}
 
 
+def windows(tree):
+    """{name: {week_h, holidays_off, open_h, lost_share, hours}} from table A4 of tables.md."""
+    with open(os.path.join(_dir(tree), "tables.md")) as f:
+        text = f.read()
+    out = {}
+    for r in text[text.index("## A4 "):].splitlines():
+        c = [x.strip().strip("*") for x in r.strip().strip("|").split("|")]
+        if not r.startswith("| ") or len(c) != 7 or c[0] in ("Window",) or c[0].startswith("---"):
+            continue
+        out[c[0]] = {"label": c[1], "week_h": float(c[2]), "holidays_off": c[3] == "yes", "open_h": float(c[4]),
+                     "lost_share": float(c[5].rstrip(" %")) / 100.0, "hours": float(c[6])}
+    if "reference" not in out:
+        raise ValueError("tables.md: table A4 has no reference row")
+    return out
+
+
 def hours_a_day(tree, window_h):
-    return {s: round(window_h - v, 2) for s, v in limits(tree).items()}
+    open_h = windows(tree)["reference"]["open_h"]
+    return {s: round(open_h * (1.0 - v / window_h), 2) for s, v in limits(tree).items()}
 
 
 def calendar_days(tree, need_h):

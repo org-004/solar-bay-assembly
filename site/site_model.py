@@ -92,6 +92,7 @@ def params(inp, fleet=None, speed=None, uptime=None, overrides=None):
         p["uptime"] = uptime
         p["rover_uptime"] = uptime
     p["move_case"] = "hours"
+    p["window_h"] = ops["hours_a_day"]["window_h"]   # the clock's window (task 375): the site stands still after it
     p.update(overrides or {})
     p["fleet"] = int(p["fleet"])
     return p
@@ -259,7 +260,11 @@ def run_steps(inp, p):
 
 def run(inp, p, rows_per_zone, write=None, rule="", stop_after_bays=None, in_stop=False, lead=1, sizes=None):
     """Build the whole site; return the figures. rows_per_zone None: the cell never moves.
-    in_stop: the move steps that need no cell power go on through the daily stop (move_in_stop)."""
+    in_stop: the move steps that need no cell power go on through the daily stop; only where the window
+    allows work outside it (move_in_stop 1). At the reference (move_in_stop 0, task 375) no work of the
+    model, a move's steps included, falls outside the window."""
+    if in_stop and not p.get("move_in_stop", 0):
+        raise ValueError("a move's steps in the daily stop: the window allows no work outside it (move_in_stop 0)")
     site = Site(inp["site"], inp["rover"]["bay_length"])
     cell = inp["cell"]
     place = inp["placing"]
@@ -294,7 +299,8 @@ def run(inp, p, rows_per_zone, write=None, rule="", stop_after_bays=None, in_sto
                    "latitude_deg": value(inp["site"]["site"], "latitude_deg"),
                    "start_date": value(inp["site"]["site"], "start_date")},
           "clock": "working day d starts at work_starts_h (params) of the date of its day line; the site stands "
-                   "still for the 24 - hours_a_day h after it",
+                   "still for the 24 - hours_a_day h after it: the window_h - hours_a_day h of it the weather's and "
+                   "the public holidays' stop (averaged), then outside the window",
           "case": {k: p[k] for k in sorted(p) if p[k] != params(inp)[k]}})
     for st, rows in zs:
         for c, b, i in rows:

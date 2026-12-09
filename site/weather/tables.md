@@ -1,6 +1,6 @@
 # Weather at the reference site: the tables of task 356's study
 
-Written by `site/weather/weather.sh` from the fetched records (do not edit). The site model's hours a day are 20 less table A2's Year at the proposed limits (`site/reference_site.json` `hours_a_day`, held to it by `//site:weather_test`).
+Written by `site/weather/weather.sh` from the fetched records (do not edit). The working windows are read from `site/reference_site.json` (`operations.hours_a_day.windows`); tables A2 and A3 are at the reference window. The site model's hours a day are table A4's reference row (`hours_a_day`, held to it by `//site:weather_test`).
 
 ## A1 weather by month, all 24 h (station 94910 Wagga Wagga AMO + ERA5 cell -35.00, 147.50; 2015-2024 local time)
 
@@ -25,42 +25,50 @@ Shares are % of hours. mean = station 10-min mean at 10 m (synop, hourly); gust 
 Cross-checks (all hours): gust>10 ERA5 only 17.5 %, station mean x1.6 10.4 %; gust>12 ERA5 only 7.3 %, station mean x1.6 5.7 %; gust>15 ERA5 only 1.6 %, station mean x1.6 1.2 %
 Rain 2021-2024 where both: station (Meteostat) >0.2 7.0 % vs ERA5 7.3 %; >1 station 2.9 % vs ERA5 2.3 % (n 34772 h)
 
-## A2 working hours lost a day (of 20, 06:00-02:00 local)
+## A2 working hours lost a day (of 11, the reference window: 07:00-18:00 every day except the 11 NSW public holidays (Goulburn River's approvals, S20))
 
 | Month | gust>8 only | gust>10 only | gust>12 only | gust>15 only | gust>20 only | rain>0.2 only | rain>1 only | TS(+1 h)/dust only | >35 °C only | >40 °C only | **stricter** | **proposed** | **looser** |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Jan | 9.11 | 5.17 | 2.11 | 0.39 | 0.03 | 1.25 | 0.55 | 0.40 | 1.66 | 0.34 | **7.27** | **4.12** | **0.94** |
-| Feb | 9.24 | 5.22 | 2.10 | 0.46 | 0.02 | 0.65 | 0.27 | 0.23 | 0.58 | 0.08 | **6.09** | **2.88** | **0.65** |
-| Mar | 7.96 | 4.21 | 1.78 | 0.36 | 0.02 | 1.03 | 0.41 | 0.15 | 0.18 | 0.00 | **5.02** | **2.32** | **0.45** |
-| Apr | 5.18 | 2.26 | 0.83 | 0.25 | 0.02 | 1.26 | 0.37 | 0.09 | 0.00 | 0.00 | **3.25** | **1.21** | **0.30** |
-| May | 5.07 | 2.56 | 1.21 | 0.26 | 0.02 | 1.21 | 0.39 | 0.06 | 0.00 | 0.00 | **3.25** | **1.49** | **0.29** |
-| Jun | 4.08 | 1.84 | 0.73 | 0.13 | 0.00 | 1.69 | 0.42 | 0.02 | 0.00 | 0.00 | **2.96** | **1.05** | **0.13** |
-| Jul | 5.15 | 2.64 | 1.17 | 0.36 | 0.03 | 1.66 | 0.22 | 0.03 | 0.00 | 0.00 | **3.78** | **1.37** | **0.39** |
-| Aug | 5.39 | 2.94 | 1.47 | 0.50 | 0.02 | 1.68 | 0.35 | 0.02 | 0.00 | 0.00 | **3.89** | **1.69** | **0.50** |
-| Sep | 6.79 | 3.70 | 1.72 | 0.39 | 0.01 | 1.36 | 0.49 | 0.05 | 0.00 | 0.00 | **4.51** | **2.11** | **0.42** |
-| Oct | 7.88 | 4.49 | 2.16 | 0.55 | 0.05 | 1.42 | 0.43 | 0.14 | 0.00 | 0.00 | **5.36** | **2.53** | **0.61** |
-| Nov | 8.95 | 5.12 | 2.43 | 0.74 | 0.07 | 1.73 | 0.67 | 0.36 | 0.17 | 0.00 | **6.43** | **3.28** | **0.92** |
-| Dec | 8.84 | 5.30 | 2.53 | 0.56 | 0.02 | 0.82 | 0.31 | 0.23 | 0.76 | 0.08 | **6.35** | **3.44** | **0.76** |
-| Year | 6.96 | 3.78 | 1.69 | 0.41 | 0.02 | 1.32 | 0.41 | 0.15 | 0.28 | 0.04 | **4.84** | **2.29** | **0.53** |
+| Jan | 6.14 | 3.39 | 1.32 | 0.21 | 0.01 | 0.78 | 0.36 | 0.26 | 1.19 | 0.26 | **4.67** | **2.66** | **0.63** |
+| Feb | 6.06 | 3.33 | 1.31 | 0.27 | 0.02 | 0.36 | 0.14 | 0.15 | 0.45 | 0.06 | **3.82** | **1.84** | **0.40** |
+| Mar | 5.49 | 2.99 | 1.30 | 0.30 | 0.01 | 0.68 | 0.27 | 0.14 | 0.15 | 0.00 | **3.51** | **1.69** | **0.38** |
+| Apr | 3.86 | 1.79 | 0.67 | 0.17 | 0.01 | 0.74 | 0.23 | 0.06 | 0.00 | 0.00 | **2.33** | **0.90** | **0.21** |
+| May | 3.67 | 1.97 | 1.01 | 0.24 | 0.02 | 0.68 | 0.24 | 0.05 | 0.00 | 0.00 | **2.29** | **1.16** | **0.27** |
+| Jun | 2.94 | 1.37 | 0.59 | 0.09 | 0.00 | 0.99 | 0.26 | 0.00 | 0.00 | 0.00 | **2.01** | **0.79** | **0.09** |
+| Jul | 3.44 | 1.75 | 0.83 | 0.28 | 0.03 | 0.97 | 0.12 | 0.01 | 0.00 | 0.00 | **2.42** | **0.93** | **0.29** |
+| Aug | 4.01 | 2.21 | 1.15 | 0.42 | 0.01 | 0.98 | 0.21 | 0.02 | 0.00 | 0.00 | **2.67** | **1.25** | **0.42** |
+| Sep | 4.95 | 2.88 | 1.39 | 0.33 | 0.01 | 0.76 | 0.26 | 0.02 | 0.00 | 0.00 | **3.30** | **1.59** | **0.34** |
+| Oct | 5.62 | 3.26 | 1.56 | 0.40 | 0.04 | 0.81 | 0.22 | 0.07 | 0.00 | 0.00 | **3.72** | **1.74** | **0.43** |
+| Nov | 6.40 | 3.82 | 1.90 | 0.61 | 0.07 | 1.03 | 0.42 | 0.25 | 0.14 | 0.00 | **4.57** | **2.44** | **0.72** |
+| Dec | 6.17 | 3.76 | 1.73 | 0.45 | 0.02 | 0.42 | 0.14 | 0.11 | 0.56 | 0.07 | **4.27** | **2.27** | **0.58** |
+| Year | 4.89 | 2.71 | 1.23 | 0.32 | 0.02 | 0.77 | 0.24 | 0.10 | 0.20 | 0.03 | **3.30** | **1.61** | **0.40** |
 
-Sensitivity: proposed + rovers stopped while >= 10 mm fell in the past 24 h (wet ground): 3.05 h lost a day over the year.
-Sensitivity: proposed with ERA5 gusts only (no METAR gusts): 2.15 h a day before the thunder/dust increment.
+Sensitivity: proposed + rovers stopped while >= 10 mm fell in the past 24 h (wet ground): 1.99 h lost a day over the year.
+Sensitivity: proposed with ERA5 gusts only (no METAR gusts): 1.53 h a day before the thunder/dust increment.
 
 ## A3 start month (proposed limits; 1st of the month, 2015-2023 starts)
 
 | Start | calendar days to work 1,090 h (mean of years) | min | max |
 |---|---|---|---|
-| Jan | 66.7 | 61 | 75 |
-| Feb | 62.7 | 58 | 67 |
-| Mar | 60.3 | 58 | 62 |
-| Apr | 59.0 | 57 | 61 |
-| May | 58.8 | 56 | 63 |
-| Jun | 58.7 | 56 | 64 |
-| Jul | 59.9 | 57 | 62 |
-| Aug | 61.1 | 57 | 65 |
-| Sep | 62.7 | 58 | 67 |
-| Oct | 64.7 | 60 | 69 |
-| Nov | 66.7 | 62 | 76 |
-| Dec | 68.3 | 59 | 78 |
+| Jan | 126.4 | 118 | 135 |
+| Feb | 119.6 | 112 | 122 |
+| Mar | 118.1 | 115 | 122 |
+| Apr | 115.1 | 109 | 119 |
+| May | 111.2 | 105 | 118 |
+| Jun | 112.2 | 107 | 118 |
+| Jul | 115.0 | 107 | 121 |
+| Aug | 120.0 | 111 | 132 |
+| Sep | 126.2 | 115 | 143 |
+| Oct | 131.8 | 122 | 148 |
+| Nov | 129.7 | 119 | 144 |
+| Dec | 128.7 | 117 | 140 |
 
-Without weather: 54.5 days.
+Without weather: 99.1 working days.
+
+## A4 working windows (proposed limits; 2015-2024; public holidays the 11 of NSW)
+
+| Window | case | hours a week | public holidays off | window hours a calendar day | lost to the weather | hours worked a day |
+|---|---|---|---|---|---|---|
+| reference | 07:00-18:00 every day except the 11 NSW public holidays (Goulburn River's approvals, S20) | 77 | yes | 10.669 | 14.60 % | **9.11** |
+| consent | the consent as written: Mon-Fri 07:00-18:00, Sat 08:00-13:00, no Sundays or public holidays (Bomen SSD 8835 Sch 3 C10, S19) | 60 | yes | 8.319 | 14.32 % | **7.13** |
+| night | if night work were approved: 06:00-02:00 every day, 20 h (ours, tasks 333-371; no NSW solar precedent) | 140 | no | 20.000 | 11.46 % | **17.71** |

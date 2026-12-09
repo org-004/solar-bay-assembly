@@ -107,6 +107,7 @@ class Record:
         self.wait_t0 = [w["t0"] for w in self.cell_waits]
         p = self.header["params"]
         self.hours, self.starts = p["hours_a_day"], p["work_starts_h"]
+        self.window = max(self.hours, p.get("window_h", self.hours))   # the working window (task 375)
         self.module_w = self.header["site"]["module_w"]
         self.t_first = 0.0
         self.t_last = self.set_times[-1]
@@ -218,9 +219,14 @@ def labels(rec, c, video_s_per_clock_s):
     stopped = h_in_day >= rec.hours
     state = {"building": "building bays", "fault": "stopped by a fault", "move": "moving to its next pad",
              "fleet": "waiting for a rover", "deliveries": "waiting for parts"}
-    cell = "site stopped %s-%s" % (
-        site_clock.label(rec.hours * 3600.0, rec.starts)[1], site_clock.label(0.0, rec.starts)[1]) \
-        if stopped else state.get(rec.cell_state(t), rec.cell_state(t))
+    if not stopped:
+        cell = state.get(rec.cell_state(t), rec.cell_state(t))
+    elif h_in_day < rec.window:   # task 375: the weather's and the public holidays' stop, averaged, ends the window
+        cell = "stopped %s-%s: weather, holidays (averaged)" % (
+            site_clock.label(rec.hours * 3600.0, rec.starts)[1], site_clock.label(rec.window * 3600.0, rec.starts)[1])
+    else:
+        cell = "site closed %s-%s (working window)" % (
+            site_clock.label(rec.window * 3600.0, rec.starts)[1], site_clock.label(0.0, rec.starts)[1])
     if rec.cell_at(t)[2] and not stopped:
         cell = "moving to its next pad"
     speedup = 1.0 / video_s_per_clock_s
