@@ -1,0 +1,316 @@
+{
+ "about": "Trucks, trailers, skids, the person and the loads of the transport pictures (task 338): each value published (a maker's, a regulator's or a standard's figure, its source below), derived (computed from published values or from this tree by the stated rule) or ours (assumed, with the reason). tools/video/transport.py reads this file with the chosen version's scorecard, interfaces/rover_envelope.json and docs/site/site.json, counts the trucks and draws them; the record it writes is docs/transport/transport.json.",
+ "limits": {
+  "gross_kg": {
+   "value": 36287.3896,
+   "unit": "kg",
+   "basis": "published",
+   "source": "FHWA",
+   "note": "80,000 lb gross on the Interstate (23 CFR 658.17)"
+  },
+  "width_m": {
+   "value": 2.5908,
+   "unit": "m",
+   "basis": "published",
+   "source": "FHWA",
+   "note": "102 in on the National Network (23 CFR 658.15)"
+  },
+  "height_m": {
+   "value": 4.1148,
+   "unit": "m",
+   "basis": "published",
+   "source": "FHWA",
+   "note": "13 ft 6 in: no federal limit; most states, some 14 ft"
+  }
+ },
+ "tractor": {
+  "what": "A Class 8 day-cab tractor (6x4), drawn as boxes and wheels; only its tare enters a figure.",
+  "tare_kg": {
+   "value": 8000,
+   "unit": "kg",
+   "basis": "ours",
+   "source": "LIB",
+   "note": "run 321's figure, kept by 325 and 328"
+  },
+  "length_m": {
+   "value": 6.4,
+   "unit": "m",
+   "basis": "ours",
+   "source": "",
+   "note": "a day cab's bumper to the rear of its frame, drawn only"
+  },
+  "cab_height_m": {
+   "value": 3.0,
+   "unit": "m",
+   "basis": "ours",
+   "source": "",
+   "note": "drawn only"
+  },
+  "fifth_wheel_overlap_m": {
+   "value": 1.4,
+   "unit": "m",
+   "basis": "ours",
+   "source": "",
+   "note": "how far the trailer's nose runs over the tractor, drawn only"
+  },
+  "wheel_radius_m": {
+   "value": 0.527,
+   "unit": "m",
+   "basis": "ours",
+   "source": "",
+   "note": "an 11R22.5 tyre, about 41.5 in across; drawn only"
+  }
+ },
+ "tilt_bed": {
+  "what": "Landoll 440B-53 traveling-axle tilt-deck trailer: the cell's skids are winched on and off at its 6.5 deg load angle, no crane (runs 321, 325).",
+  "name": "Landoll 440B-53",
+  "length_m": {
+   "value": 16.1544,
+   "unit": "m",
+   "basis": "published",
+   "source": "LAND",
+   "note": "53 ft overall"
+  },
+  "lower_deck_m": {
+   "value": 13.1572,
+   "unit": "m",
+   "basis": "published",
+   "source": "LAND",
+   "note": "the lower (tilting) deck, 518 in, from a search extract of the line drawing (run 325)"
+  },
+  "deck_height_m": {
+   "value": 0.9398,
+   "unit": "m",
+   "basis": "published",
+   "source": "LAND",
+   "note": "the lower deck 37 in above the road, loaded"
+  },
+  "width_m": {
+   "value": 2.5908,
+   "unit": "m",
+   "basis": "published",
+   "source": "LAND",
+   "note": "102 in"
+  },
+  "tare_kg": {
+   "value": 8894.9464,
+   "unit": "kg",
+   "basis": "published",
+   "source": "LAND2",
+   "note": "19,610 lb, the heaviest of the line's 16,820-19,610 lb"
+  },
+  "upper_deck_height_m": {
+   "value": 1.45,
+   "unit": "m",
+   "basis": "ours",
+   "source": "",
+   "note": "the neck over the fifth wheel, drawn only"
+  },
+  "wheel_radius_m": {
+   "value": 0.39,
+   "unit": "m",
+   "basis": "ours",
+   "source": "",
+   "note": "low-profile 17.5 in tyres under a 37 in deck, drawn only"
+  }
+ },
+ "flatbed": {
+  "what": "53 ft flatbed trailer, which the rovers drive up onto over a 36 ft mobile yard ramp (run 328's F3).",
+  "name": "53 ft flatbed",
+  "length_m": {
+   "value": 16.1544,
+   "unit": "m",
+   "basis": "published",
+   "source": "CHR",
+   "note": "53 ft"
+  },
+  "deck_height_m": {
+   "value": 1.524,
+   "unit": "m",
+   "basis": "published",
+   "source": "CHR",
+   "note": "about 60 in"
+  },
+  "width_m": {
+   "value": 2.5908,
+   "unit": "m",
+   "basis": "published",
+   "source": "CHR",
+   "note": "102 in"
+  },
+  "payload_kg": {
+   "value": 20865.249,
+   "unit": "kg",
+   "basis": "published",
+   "source": "OTRF",
+   "note": "46,000 lb, the low end of the published 46,000-48,000 lb (run 328)"
+  },
+  "wheel_radius_m": {
+   "value": 0.527,
+   "unit": "m",
+   "basis": "ours",
+   "source": "",
+   "note": "11R22.5, drawn only"
+  }
+ },
+ "skid": {
+  "what": "Run 325's purpose-built skid, the 20 ft unit: two W14x26 runners, cross members, a grating deck at 0.37 m. Drawn from these figures where the layout has only its flat-rack outline; the cell's mass is the scorecard's, which counts run 344's skid.",
+  "length_m": {
+   "value": 6.058,
+   "unit": "m",
+   "basis": "derived",
+   "source": "SKID",
+   "note": "the 20 ft footprint (bay/flat_rack.h)"
+  },
+  "width_m": {
+   "value": 2.438,
+   "unit": "m",
+   "basis": "derived",
+   "source": "SKID",
+   "note": "the 20 ft footprint (bay/flat_rack.h)"
+  },
+  "deck_m": {
+   "value": 0.37,
+   "unit": "m",
+   "basis": "derived",
+   "source": "SKID",
+   "note": "the deck 0.37 m above the runners' underside"
+  },
+  "runner_depth_m": {
+   "value": 0.3531,
+   "unit": "m",
+   "basis": "published",
+   "source": "AISC",
+   "note": "W14x26: d 13.9 in"
+  },
+  "runner_flange_m": {
+   "value": 0.1278,
+   "unit": "m",
+   "basis": "published",
+   "source": "AISC",
+   "note": "W14x26: bf 5.03 in"
+  },
+  "runner_offset_m": {
+   "value": 0.86,
+   "unit": "m",
+   "basis": "derived",
+   "source": "SKID",
+   "note": "runner centres +-0.86 m from the skid's centre line (run 344's pad model)"
+  }
+ },
+ "person": {
+  "height_m": {
+   "value": 1.75,
+   "unit": "m",
+   "basis": "ours",
+   "source": "",
+   "note": "an adult of about average height, for scale"
+  }
+ },
+ "rovers": {
+  "what": "Run 328's way that needs no change to today's rover (its best without a lifting frame or a new body), and its lever that needs one, labelled proposed.",
+  "today": {
+   "form": "F3",
+   "how": "single file, each rover drives itself up a 36 ft mobile yard ramp onto a 53 ft flatbed",
+   "body_width_m": null,
+   "gap_along_m": {
+    "value": 0.15,
+    "unit": "m",
+    "basis": "ours",
+    "source": "FLEET",
+    "note": "run 328: chains go in 0.15 m gaps between rovers in file"
+   }
+  },
+  "proposed": {
+   "form": "F3, two abreast",
+   "how": "two abreast, driving up the same ramp, with a body 1.29 m wide (today 1.40)",
+   "body_width_m": {
+    "value": 1.29,
+    "unit": "m",
+    "basis": "derived",
+    "source": "FLEET",
+    "note": "run 328: two abreast inside 102 in, the 1.10 m track kept"
+   },
+   "gap_along_m": {
+    "value": 0.15,
+    "unit": "m",
+    "basis": "ours",
+    "source": "FLEET",
+    "note": "as today"
+   },
+   "gap_across_m": {
+    "value": 0.01,
+    "unit": "m",
+    "basis": "derived",
+    "source": "FLEET",
+    "note": "run 328: 10 mm between the two rovers inside 102 in"
+   }
+  },
+  "wheel_radius_m": {
+   "value": 0.29,
+   "unit": "m",
+   "basis": "ours",
+   "source": "",
+   "note": "a 6.50-10 tyre read from its size code (10 in rim + 2 x 6.5 in x ~0.9 section, about 23 in across); drawn only"
+  },
+  "body_top_m": {
+   "value": 0.7,
+   "unit": "m",
+   "basis": "derived",
+   "source": "ENV",
+   "note": "the envelope's height field: the body is 0.70 m tall, the cradles lowered (0.85 m) its highest point"
+  }
+ },
+ "sources": {
+  "FHWA": {
+   "url": "https://ops.fhwa.dot.gov/freight/sw/overview/",
+   "read": "2026-12-08",
+   "by": "run 328"
+  },
+  "LAND": {
+   "url": "https://landoll.com/wp-content/uploads/2025/10/Printable-440-455-TravelingAxle-Landoll-Trailers-1025.pdf",
+   "read": "2026-12-08",
+   "by": "runs 321, 325, 328"
+  },
+  "LAND2": {
+   "url": "https://zips.com/document-finder/attachment/3154/landoll-455b-ngl-traveling-axle-trailer.pdf",
+   "read": "2026-12-08",
+   "by": "run 328"
+  },
+  "CHR": {
+   "url": "https://www.chrobinson.com/en-us/resources/resource-center/guides/flatbed-equipment-guide/",
+   "read": "2026-12-08",
+   "by": "run 328"
+  },
+  "OTRF": {
+   "url": "https://otrucking.com/resources/guides/flatbed-trailer-dimensions/",
+   "read": "2026-12-08",
+   "by": "run 328"
+  },
+  "AISC": {
+   "url": "https://www.aisc.org/publications/steel-construction-manual-resources/",
+   "read": "2026-12-08",
+   "by": "run 325 (skid.py's W14 table)"
+  },
+  "SKID": {
+   "url": "docs/rover-cell-skids/README.md",
+   "read": "2026-12-09",
+   "by": "runs 325, 344"
+  },
+  "FLEET": {
+   "url": "https://github.com/org-004/solar-bay-assembly/blob/14cb9ff/docs/rover-fleet-transport/README.md",
+   "read": "2026-12-09",
+   "by": "run 328 (branch org/328-find-how-to-move-a-fleet-of)"
+  },
+  "ENV": {
+   "url": "interfaces/rover_envelope.json",
+   "read": "2026-12-09",
+   "by": "runs 140, 327"
+  },
+  "LIB": {
+   "url": "docs/rover-cell-skids/README.md",
+   "read": "2026-12-09",
+   "by": "run 321's tractor tare, carried by 325 and 344"
+  }
+ }
+}

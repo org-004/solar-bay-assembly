@@ -8,6 +8,8 @@
 # window at SIZE to a raw file at 10 frames a second of viewer time, and
 # stops after (TO - FROM) / SPEED seconds. tools/video/gif.sh turns the raw
 # file into a GIF 720 px wide with at most COLORS colours (for example 64).
+# GIF_FPS=30 records and keeps 30 frames a second in place of 10: smooth motion, at
+# about 2.3 times the bytes (a 19.2 s close-up: 3.55 MB against 1.53 MB).
 # The raw file is removed. Prints the GIF's duration and size, and its size
 # in bytes, for example
 #
@@ -25,14 +27,15 @@ fi
 V=${V:-$HOME/video}; mkdir -p "$V"
 name=$1; out=$(realpath -m "$2"); size=$3; speed=$4; from=$5; to=$6; colors=$7; shift 7
 raw=$V/play_$$.raw
+fps=${GIF_FPS:-10}
 cd "$(dirname "$0")/../.."
 export PATH=$HOME/.local/bin:$PATH
 quit=$(awk -v f="$from" -v t="$to" -v s="$speed" 'BEGIN { printf "%.4f", (t - f) / s }')
 DISPLAY=${REC_DISPLAY:-:7} timeout 3000 bazel run --config=opt --config=agent //layout:viewer_layout -- \
   "$name" --play --speed "$speed" --from-time "$from" --to-time "$to" --no-overlay \
-  --size $size --record $raw --fps 10 --quit-at "$quit" "$@" > "$V/play_$$.log" 2>&1 \
+  --size $size --record $raw --fps $fps --quit-at "$quit" "$@" > "$V/play_$$.log" 2>&1 \
   || { tail -5 "$V/play_$$.log"; rm -f $raw; exit 1; }
 mkdir -p "$(dirname "$out")"
-tools/video/gif.sh $raw $size 10 "$out" $colors
+tools/video/gif.sh $raw $size $fps "$out" $colors
 rm -f $raw
 stat -c "%s bytes" "$out"

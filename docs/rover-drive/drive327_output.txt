@@ -1,0 +1,10 @@
+sizing mass: scene 2200.3 + steering 91 + reeving 20 + drive 120 + sensors 3.642 = 2434.9 -> 2440 kg
+15 % grade: theta 8.531 deg; hold 3551 N + rolling 1894 N + accel 2440 N = start 7884 N (3.15 x 2,500 N)
+scene's DriveGradeForce (no carriages) 3013 N; with them 3202 N
+traction: weight on 4 driven wheels 23672 N; ratio hold 0.150, start 0.333
+wheel: 552 N m peak, 381 N m climbing, 34.1 rpm at 1.0 m/s
+power: peak 9276 W electrical (run 140's 2941 W; adds 6335 W); climbing steadily 6405 W
+Brixius firm   CI 1500 kPa: Bn  26.2, rolling 0.078, gross traction at 20% slip 0.674, start needs 0.331 (2.03x), steady climb needs 0.228
+Brixius medium CI  700 kPa: Bn  12.2, rolling 0.122, gross traction at 20% slip 0.522, start needs 0.375 (1.39x), steady climb needs 0.272
+Brixius soft   CI  300 kPa: Bn   5.2, rolling 0.231, gross traction at 20% slip 0.319, start needs 0.484 (0.66x), steady climb needs 0.381
+envelope's drive fields: match

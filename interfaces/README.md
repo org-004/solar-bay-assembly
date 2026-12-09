@@ -35,10 +35,10 @@ depends on no program's code: `interfaces/BUILD.bazel` lists no dep on either.
 
 | File | What |
 |---|---|
-| `interfaces/rover_envelope.json` | The rover's envelope: width, length, height, ground clearance, mass, payload, speeds, tube axis height range, rotation range, end height difference, axial travel, grip, alignment error; (run 105) inner clear width, track, the field's acceleration, the cell floor's speed and acceleration; (run 145) wheelbase, steering lock, turning radius, the cradles' side-shift range, the masts' positions along the bay, the pile-free span; (run 194) the steering rate and its units' mass and power, pitch, the roll drive's added mass and the masts' speed and acceleration (these three open), and `bays`: the 9- and 8-module bays the rover carries, each a design case, asked for by module count. Each field has a unit, a value and its basis; `status` is `"set"`. The form, since run 145 the rover beneath the modules (run 140's machine), is in `form`, the last change in `set`, the record it replaced in `replaces`. |
+| `interfaces/rover_envelope.json` | The rover's envelope: width, length, height, ground clearance, mass, payload, speeds, tube axis height range, rotation range, end height difference, axial travel, grip, alignment error; (run 105) inner clear width, track, the field's acceleration, the cell floor's speed and acceleration; (run 145) wheelbase, steering lock, turning radius, the cradles' side-shift range, the masts' positions along the bay, the pile-free span; (run 194) the steering rate and its units' mass and power, pitch, the roll drive's added mass and the masts' speed and acceleration (these three open), and `bays`: the 9- and 8-module bays the rover carries, each a design case, asked for by module count; (task 327) the drive for a 15 % grade laden (`drive_*`: force to hold and to start, rolling resistance, weight on the driven wheels, traction ratio, wheel torque, mass, added mass, peak and added power), the sensors' summed mass and power, and `sensors`: the grip IMU, the profilers and the snapshot camera the placement controller reads, each asked for by name. Each field has a unit, a value and its basis; `status` is `"set"`. The form, since run 145 the rover beneath the modules (run 140's machine), is in `form`, the last change in `set`, the record it replaced in `replaces`. |
 | `interfaces/rover_envelope_105_portal.json` | Run 105's straddle portal, form (b'), as run 105 set it, `status` `"superseded"` (run 145; `superseded` says by what and why). Kept, figures unchanged and readable, for the work landed on the portal: the portal cells (`rover_cell/layouts/rover_cell_v2*.json`, `rover_cell_v3.json`) read their figures here (`layout/layout_rover.h`, `RoverEnvelopePath`), and field placement's model of runs 104-127 is the portal's. Nothing new is built on it; it goes when no landed work reads it. |
-| `interfaces/rover_envelope.h` | Its reader, `cell::interfaces::RoverEnvelope`: hands out a figure only when the document's status is `"set"` (or `"superseded"`, a replaced record) and the value is a number, and throws `NotSet` otherwise. |
-| `interfaces/rover_envelope_test.cc` | The committed envelope is set, has every field with its unit, a value for each but the six left open, both bays of the mix at their holds (run 194), each of run 145's fields with run 140's figure, figures that hold together; the portal's record is superseded and still hands out its figures; and the reader refuses what is not set. |
+| `interfaces/rover_envelope.h` | Its reader, `cell::interfaces::RoverEnvelope`: hands out a figure only when the document's status is `"set"` (or `"superseded"`, a replaced record) and the value is a number, and throws `NotSet` otherwise; a bay's by `bay_value`, a sensor's by `sensor_value` (task 327). |
+| `interfaces/rover_envelope_test.cc` | The committed envelope is set, has every field with its unit, a value for each but the six left open, both bays of the mix at their holds (run 194), the drive's figures as its sizing derives them and the three sensors summed (task 327), each of run 145's fields with run 140's figure, figures that hold together; the portal's record is superseded and still hands out its figures; and the reader refuses what is not set. |
 
 What it will hold, as the programs come to agree on it: the parts as all programs see
 them (the tube, the module, the rails, their tolerances), the form of a row of the
@@ -51,6 +51,53 @@ interfaces between the rover and the cell. Each arrives by a task, as above.
 metres, kilograms, seconds, radians, newtons.
 
 ## Changes
+
+### 2026-12-09, task 327 (`327-put-the-rover-s-drive-for`): the drive for a 15 % grade laden and the placement sensors
+
+**What.** Thirteen fields added after `mast_accel`, and `sensors` (read by
+`RoverEnvelope::sensors()`, `sensor(name)`, `sensor_value(name, "mass" | "power")`). Sizing
+(`docs/rover-drive/drive327.py`, output beside it): the laden rover 2,440 kg = the scene's
+2,200.3 kg (1,500 + mast tops 60 + carriages 130 + wheels 100 + the 9-module bay 410.3) + steering
+91 + reeved masts 20 + this drive 120 + sensors 3.6, rounded up; 15 % = 8.53°.
+
+| Field | Value | Basis |
+|---|---|---|
+| `drive_force_hold` | 3,551 N | der: 2,440 x 9.81 x sin 8.53° (the scene's `DriveGradeForce` 3,013 N, 3,202 with the carriages) |
+| `drive_force_start` | 7,884 N | der: hold + rolling 1,894 + 2,440 kg x `accel_travel` 1.0 m/s² (3.15 x run 140's 2,500 N) |
+| `drive_rolling_resistance` | 0.08 | pub: Wong, car-size tyres on medium-hard soil; Brixius 0.078 at cone index 1.5 MPa |
+| `drive_driven_wheel_load` | 23,672 N | der: all four wheels driven, 2,440 x 9.81 x cos 8.53° |
+| `drive_traction_ratio_start` | 0.333 | der: 7,884 / 23,672 (hold 0.150); Brixius at 20 % slip gives 0.67 firm, 0.52 medium (needs 0.375), 0.32 soft (needs 0.48: fails) |
+| `drive_wheel_torque_peak` | 552 N m | der: 7,884 x 0.28 m / 4; 34 rpm at 1.0 m/s |
+| `drive_mass` | 120 kg | ours from makers' data: a planetary wheel drive with a motor at each wheel (Bonfiglioli 600WE class, stall to 900 N m; mass by Neugart NGV110's ~16 kg at 416 N m, scaled, + 8 kg motor) |
+| `drive_added_mass_min` / `_max` | 82 / 120 kg | ours: run 140 named no drive; a 2.5 kN one scaled by force, or none, inside its 1,500 kg |
+| `drive_power_peak` | 9,276 W | der: 7,884 N x 1.0 m/s / 0.85 (climbing steadily 6,405 W) |
+| `drive_added_power_peak` | 6,335 W | der: less run 140's 2,500 N x 1.0 m/s / 0.85 = 2,941 W |
+| `sensors_mass` / `sensors_power` | 3.642 kg / 71.29 W | pub: the sums over `sensors` (mounts not designed, not counted) |
+
+| Sensor | Part | Count | Where | Read in | Mass, power a unit |
+|---|---|---|---|---|---|
+| `grip_imu` | ADIS16495 class IMU | 1 | a cradle's jaw | the entry's sway damping (236) and the hand-over's ≤ 2 mm bound | 0.042 kg, 0.29 W |
+| `profilers` | Gocator 2350 at the joint (or LJ-X8400), Gocator 2380 at the far saddle | 2 | each end of the carried bay | P3-P8, 200 Hz | 1.3 kg, 13 W |
+| `snapshot_camera` | Zivid 2+ M60 | 1 | on the rover, facing the joint | P1, one 0.30 s snapshot | 1.0 kg, 45 W |
+
+No existing field changes name or value; `set` records this change (as each change's has).
+
+**Why.** Field placement's figure (12.370 s a bay over the mix) rests on hardware the envelope did
+not carry: a drive that holds and climbs the design case's 15 % grade laden (the scene holds it
+beyond its 2,500 N cap, task 254) and the sensors the controller reads (runs 210, 219, 236). The
+rover cell's measure is total mass in transit since 2026-12-08, so what they add to the rover now
+matters to it too.
+
+**Gains and losses.**
+
+| Program | Gains | Loses | Moves |
+|---|---|---|---|
+| Rover cell (Program 1) | The rover it builds on is stated whole: +85.6-123.6 kg (drive 82-120 + sensors 3.6) and +6.41 kW peak (drive 6.34 + sensors 0.07) over run 140's 1,500 kg, for its mass study. | The rover is heavier than the 1,500 kg its mass figure counts: up to 123.6 kg a rover, 1,236 kg over the reference fleet of 10, when the mass study takes it in. | Nothing reads the new fields: no layout, plan, score or check report changes. `mass` stays 1,500 kg. |
+| Field placement (Program 3) | Its drive and sensors are on the shared record with their bases; the grade's force is a stated requirement (7,884 N to start, traction 0.333), not a scene allowance. | Nothing landed: on soft ground (cone index 0.3 MPa) the published traction model says the rover cannot climb 15 % laden at all; the firm-ground figure is ours. | Nothing: no placement code reads the new fields. `placement_sweep --mix` 12.370 s before and after (task 327's report); the ten standard sweeps read the same scene inputs, so none moves. |
+
+The repair queued: none (nothing fails). Field placement may test whether a stronger drive is a time
+lever (task 327's R5 measured it on flat ground, not landed); the rover cell may count the drive and
+sensors in `mass` when its mass study re-reads the envelope.
 
 ### 2026-12-06, task 217 (`217-the-fast-masts-as-the`): the masts' speed and acceleration set
 

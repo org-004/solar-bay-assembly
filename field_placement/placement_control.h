@@ -283,6 +283,9 @@ struct ControlSettings {
   double lower_accel = kLowerAccel;
   double clearance = 0.001;
   double lead_in = 0.003;
+  // Task 305: the most the bay pitches up at engage over a dip (rad;
+  // engage_offset.h, from the clearance and the sensor's sigmas); 0 off.
+  double engage_offset_max = 0;
   // Run 119: the latch is fastened before release; P8 waits until the camera
   // sees its pin within latch_seen of its stop in kLatchFrames frames in a
   // row, or fails after kLatchWait.
@@ -501,6 +504,7 @@ class PlacementController {
   bool creep_slow_ = false;
   std::array<double, kAxes> creep_from_{};
   Vec3 insert_dir_;
+  double pitch_offset_ = 0;  // task 305: the bay's pitch up from the neck's axis at engage (rad)
   double pitch0_ = 0, roll0_ = 0;  // the portal's attitude at P6's start (not stabilised)
   bool comp_frozen_ = false;
   bool touched_ = false;  // run 117: P6 from the shoulder's first touch

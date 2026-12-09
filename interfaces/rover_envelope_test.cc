@@ -72,6 +72,21 @@ const std::vector<std::pair<std::string, std::string>> kFields = {
     {"roll_added_mass", "kg"},
     {"mast_speed", "m/s"},
     {"mast_accel", "m/s^2"},
+    // Added by task 327: the drive for a 15 % grade laden, and the sensors'
+    // sums (interfaces/README.md).
+    {"drive_force_hold", "N"},
+    {"drive_force_start", "N"},
+    {"drive_rolling_resistance", "N/N"},
+    {"drive_driven_wheel_load", "N"},
+    {"drive_traction_ratio_start", "N/N"},
+    {"drive_wheel_torque_peak", "N m"},
+    {"drive_mass", "kg"},
+    {"drive_added_mass_min", "kg"},
+    {"drive_added_mass_max", "kg"},
+    {"drive_power_peak", "W"},
+    {"drive_added_power_peak", "W"},
+    {"sensors_mass", "kg"},
+    {"sensors_power", "W"},
 };
 
 // The fields of run 105's portal, the first 21 of kFields.
@@ -285,6 +300,93 @@ TEST(RoverEnvelope, RefusesAMalformedBay) {
   EXPECT_THROW(RoverEnvelope::Parse(doc(R"({"modules": 8, "grips": [2, 6], "design_case": true, "basis": "b", "findings": "f", "fields": [{"name": "mass", "unit": "kg", "what": "m", "value": "heavy"}]})")),
                std::runtime_error);
   EXPECT_THROW(RoverEnvelope::Parse(R"({"status": "set", "fields": [], "bays": {}})"), std::runtime_error);
+}
+
+// Task 327: the drive that holds and starts the laden rover (2,440 kg with
+// the 9-module bay) on the field's 15 % grade at accel_travel, and its
+// traction on four driven wheels, as the fields' bases derive them; run 140's
+// 2,500 N (the scene's kDriveForce) does not hold it.
+TEST(RoverEnvelope, HandsOutTheDriveForTheGrade) {
+  const RoverEnvelope e = RoverEnvelope::Load(EnvelopePath());
+  constexpr double kMass = 2440.0, kG = 9.81;
+  const double theta = std::atan(0.15);
+  const double weight = kMass * kG;
+  EXPECT_NEAR(e.value("drive_force_hold"), weight * std::sin(theta), 1.0);
+  EXPECT_NEAR(e.value("drive_driven_wheel_load"), weight * std::cos(theta), 1.0);
+  EXPECT_NEAR(e.value("drive_force_start"),
+              e.value("drive_force_hold") +
+                  e.value("drive_rolling_resistance") * e.value("drive_driven_wheel_load") +
+                  kMass * e.value("accel_travel"),
+              1.0);
+  EXPECT_NEAR(e.value("drive_traction_ratio_start"),
+              e.value("drive_force_start") / e.value("drive_driven_wheel_load"), 0.001);
+  EXPECT_NEAR(e.value("drive_wheel_torque_peak"), e.value("drive_force_start") * 0.28 / 4.0, 1.0);
+  EXPECT_GT(e.value("drive_force_hold"), 2500.0);  // run 140's drive does not hold 15 % laden
+  EXPECT_LT(e.value("drive_traction_ratio_start"), 0.5);
+  EXPECT_NEAR(e.value("drive_power_peak"), e.value("drive_force_start") * e.value("speed_travel") / 0.85, 1.0);
+  EXPECT_NEAR(e.value("drive_added_power_peak"), e.value("drive_power_peak") - 2500.0 * e.value("speed_travel") / 0.85,
+              1.0);
+  EXPECT_LT(e.value("drive_added_mass_min"), e.value("drive_added_mass_max"));
+  EXPECT_DOUBLE_EQ(e.value("drive_added_mass_max"), e.value("drive_mass"));
+  EXPECT_NEAR(e.value("drive_added_mass_min"), e.value("drive_mass") * (1.0 - 2500.0 / e.value("drive_force_start")),
+              0.5);
+  // The mass it was sized with counts this drive and the sensors.
+  EXPECT_GE(kMass, 2200.3 + e.value("steering_added_mass_max") + 20.0 + e.value("drive_mass") +
+                       e.value("sensors_mass"));
+}
+
+// Task 327: the sensors the landed placement controller reads, each with its
+// part, count, place, phases and basis, a mass and a power a unit; their sums
+// are sensors_mass and sensors_power.
+TEST(RoverEnvelope, HandsOutThePlacementSensors) {
+  const RoverEnvelope e = RoverEnvelope::Load(EnvelopePath());
+  ASSERT_EQ(e.sensors().size(), 3u);
+  const std::vector<std::pair<std::string, int>> kSensors = {{"grip_imu", 1}, {"profilers", 2}, {"snapshot_camera", 1}};
+  double mass = 0, power = 0;
+  for (std::size_t i = 0; i < kSensors.size(); ++i) {
+    const EnvelopeSensor& s = e.sensors()[i];
+    EXPECT_EQ(s.name, kSensors[i].first);
+    EXPECT_EQ(s.count, kSensors[i].second) << s.name;
+    EXPECT_FALSE(s.part.empty() || s.where.empty() || s.phases.empty() || s.basis.empty()) << s.name;
+    mass += s.count * e.sensor_value(s.name, "mass");
+    power += s.count * e.sensor_value(s.name, "power");
+  }
+  EXPECT_NE(e.sensor("grip_imu").part.find("ADIS16495"), std::string::npos);
+  EXPECT_NE(e.sensor("profilers").part.find("Gocator 2350"), std::string::npos);
+  EXPECT_NE(e.sensor("snapshot_camera").part.find("Zivid 2+ M60"), std::string::npos);
+  EXPECT_NE(e.sensor("snapshot_camera").phases.find("P1"), std::string::npos);
+  EXPECT_DOUBLE_EQ(e.sensor_value("profilers", "power"), 13.0);
+  EXPECT_DOUBLE_EQ(e.sensor_value("snapshot_camera", "mass"), 1.0);
+  EXPECT_NEAR(mass, e.value("sensors_mass"), 1e-9);
+  EXPECT_NEAR(power, e.value("sensors_power"), 0.01);
+  EXPECT_THROW(e.sensor("lidar"), std::out_of_range);
+  EXPECT_THROW(e.sensor_value("grip_imu", "noise"), std::out_of_range);
+  // The portal's record has none.
+  EXPECT_TRUE(RoverEnvelope::Load(PortalPath()).sensors().empty());
+}
+
+TEST(RoverEnvelope, RefusesAMalformedSensor) {
+  const auto doc = [](const std::string& sensor) {
+    return R"({"status": "set", "fields": [], "sensors": [)" + sensor + "]}";
+  };
+  const std::string fields = R"("fields": [{"name": "mass", "unit": "kg", "what": "m", "value": null}])";
+  const std::string good = R"({"name": "imu", "part": "p", "count": 1, "where": "w", "phases": "P1", "basis": "b", )" + fields + "}";
+  EXPECT_NO_THROW(RoverEnvelope::Parse(doc(good)));
+  EXPECT_THROW(RoverEnvelope::Parse(doc(good)).sensor_value("imu", "mass"), NotSet);
+  EXPECT_THROW(RoverEnvelope::Parse(doc(good + ", " + good)), std::runtime_error);
+  EXPECT_THROW(RoverEnvelope::Parse(doc(R"({"name": "imu", "part": "p", "count": 0, "where": "w", "phases": "P1", "basis": "b", )" + fields + "}")),
+               std::runtime_error);
+  EXPECT_THROW(RoverEnvelope::Parse(doc(R"({"name": "imu", "part": "p", "count": 1, "phases": "P1", "basis": "b", )" + fields + "}")),
+               std::runtime_error);
+  EXPECT_THROW(RoverEnvelope::Parse(doc(R"({"name": "imu", "part": "p", "count": 1, "where": "w", "basis": "b", )" + fields + "}")),
+               std::runtime_error);
+  EXPECT_THROW(RoverEnvelope::Parse(doc(R"({"name": "imu", "count": 1, "where": "w", "phases": "P1", "basis": "b", )" + fields + "}")),
+               std::runtime_error);
+  EXPECT_THROW(RoverEnvelope::Parse(doc(R"({"name": "imu", "part": "p", "count": 1, "where": "w", "phases": "P1", "basis": "b"})")),
+               std::runtime_error);
+  EXPECT_THROW(RoverEnvelope::Parse(R"({"status": "set", "fields": [], "sensors": {}})"), std::runtime_error);
+  const std::string draft = R"({"status": "not set", "fields": [], "sensors": [{"name": "imu", "part": "p", "count": 1, "where": "w", "phases": "P1", "basis": "b", "fields": [{"name": "mass", "unit": "kg", "what": "m", "value": 0.04}]}]})";
+  EXPECT_THROW(RoverEnvelope::Parse(draft).sensor_value("imu", "mass"), NotSet);
 }
 
 // Run 105's portal, superseded by run 145, keeps its fields and figures

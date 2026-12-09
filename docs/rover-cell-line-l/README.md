@@ -57,9 +57,9 @@ are set. K's rivet station is kept as it is: four KR 20 rivet arms, tack then fi
 
 | | J (v51) | K (v52, 319) | 326's C6 (derived) | **L (this)** |
 |---|---|---|---|---|
-| Mass in transit, kg | 19,994.9 | 16,978.5 | 10,959 (KR 10 rivet arms) | **14,109.4** |
-| Platform a / b, kg | 10,417.2 / 9,577.7 | 8,919.0 / 8,059.5 | 7,215 / 3,744 | **9,133.0 / 4,976.4** |
-| kg published / derived / ours | 8,001.6 / 8,435.1 / 3,558.2 | 5,653.2 / 7,915.1 / 3,410.2 | – | 4,424.1 / 6,368.4 / 3,316.9 |
+| Mass in transit, kg | 19,994.9 | 13,201.7 (344, 345) | 10,959 (KR 10 rivet arms) | **10,845.8** |
+| Platform a / b, kg | 10,417.2 / 9,577.7 | 6,842.1 / 6,359.6 | 7,215 / 3,744 | **6,888.2 / 3,957.6** |
+| kg published / derived / ours | 8,001.6 / 8,435.1 / 3,558.2 | 5,947.3 / 5,938.8 / 1,315.6 | – | 4,868.2 / 4,704.3 / 1,273.3 |
 | s a module (mix) | 15.64 | 15.58 | 16.74 | **17.87** (9: 153.35 s, 8: 150.38 s) |
 | Arms by model | 10 KR 20, 2 KR 210, 2 KR 10 | 6 KR 20, 2 KR 210, 2 KR 10 | 4 KR 10 rivet + 1 KR 210 + … | **6 KR 20, 1 KR 210, 2 KR 10 (9)** |
 | Trucks (pair ≤ 19,392 kg, skid ≤ 9,696) | 2 | 1 | 1 | **1** |
@@ -78,16 +78,18 @@ are set. K's rivet station is kept as it is: four KR 20 rivet arms, tack then fi
 
   The pallets lie behind the arm and the bay in front of it, so the loop swings A1 about 480° a
   stop.
-- **Mass:**
-  - The rows are K's, less module_arm_b's set (KR 210 1,077 kg, pedestal 730, KR C4 150,
-    cabling 40, pendant, camera, gripper 36, vacuum pump 25), less its skid mount (net 861 kg:
-    W14x61 885.3 + 5 % 44.3 − grating 68.6, 325 R5), less gripper a (36).
-  - Plus the two-module gripper (90 kg, ours, stowed on b).
-  - Pallet 1's dock moves to side a.
-  - L − K = −2,869.1 kg.
+- **Mass** (rows on K's of runs 344 and 345):
+  - The rows are K's, less module_arm_b's set (KR 210 1,077 kg, KR C5 in a dualcab 92, cabling 40,
+    pendant, camera) and both 36 kg single grippers.
+  - Plus the two-module gripper (90 kg, ours); K's four 0.775 kg vacuum pumps stay, two a frame.
+  - Pallet 1's dock (two pallet stands) moves to side a.
+  - Skids and pedestals are 344's rule run on L (`docs/rover-cell-skids/skid.py --layout
+    rover_cell_line_l --rows`): skid b loses the KR 210's W14x26 cross members and its 780 kg
+    pedestal, its runners drop to W14x22; on skid a, 344's rule picks 2 W12x19 cross members where K has 4 (the arms' places differ).
+  - L − K = −2,355.9 kg.
 - **On 326's figures:** 326's C5 assumed KR 10 rivet arms; 319 landed KR 20s. On 326's own
-  terms, K's arms add 1,393 kg (C1 − C2), so C5 ≈ 13,052 kg and C6 ≈ 12,352. L's 14,109.4 kg
-  comes from 329's whole-cell rows; those count K itself 807.5 kg over 326's C1.
+  terms, K's arms add 1,393 kg (C1 − C2), so C5 ≈ 13,052 kg and C6 ≈ 12,352. L's 10,845.8 kg
+  comes from the whole-cell rows (329) with 344's skids and 345's services, which 326 predates.
 
 ## Tightest margins (L, both types)
 
@@ -97,7 +99,7 @@ are set. K's rivet station is kept as it is: four KR 20 rivet arms, tack then fi
 | motor torque, module_arm j3 | 0.87 | 0.88 (the planner's move limit is 0.87) |
 | least clearance | 0.0529 m (8), 0.0531 m (9) | 0.050 m |
 | work clearance (C16) | 0.0189 m | 0.015 m |
-| platform a, one truck | 9,133.0 kg | 9,696 kg a skid on one truck (325 R6); 13,608 kg gate |
+| platform a, one truck | 6,888.2 kg | 9,696 kg a skid on one truck (325 R6); 13,608 kg gate |
 | rated load inertia (R3) | 95.1 kg m² | 105 kg m² |
 | check rows | 0 of 933 (9) / 900 (8) | 0 |
 

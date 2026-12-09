@@ -74,6 +74,39 @@ EnvelopeBay Bay(const nlohmann::json& b) {
   return bay;
 }
 
+EnvelopeSensor Sensor(const nlohmann::json& s) {
+  if (!s.is_object()) throw std::runtime_error("rover envelope: a sensor is not an object");
+  EnvelopeSensor sensor;
+  sensor.name = Text(s, "name", "a sensor");
+  const std::string where = "sensor " + sensor.name;
+  sensor.part = Text(s, "part", where);
+  if (!s.contains("count") || !s["count"].is_number_integer() || s["count"].get<int>() < 1) {
+    throw std::runtime_error("rover envelope: " + where + " has no count");
+  }
+  sensor.count = s["count"].get<int>();
+  sensor.where = Text(s, "where", where);
+  sensor.phases = Text(s, "phases", where);
+  sensor.basis = Text(s, "basis", where);
+  if (!s.contains("fields")) throw std::runtime_error("rover envelope: " + where + " has no fields");
+  sensor.fields = Fields(s["fields"], where);
+  return sensor;
+}
+
+// A figure of `fields`, refused like RoverEnvelope::value(); `what` names it.
+double FieldValue(const std::vector<EnvelopeField>& fields, const std::string& name, const std::string& what,
+                  bool hands_out, const std::string& status) {
+  for (const EnvelopeField& f : fields) {
+    if (f.name != name) continue;
+    if (!hands_out) {
+      throw NotSet("rover envelope: " + what + " is not handed out while the envelope's status is \"" + status +
+                   "\"");
+    }
+    if (!f.value.has_value()) throw NotSet("rover envelope: " + what + " is not set (null)");
+    return *f.value;
+  }
+  throw std::out_of_range("rover envelope: no field " + what);
+}
+
 }  // namespace
 
 RoverEnvelope RoverEnvelope::Parse(const std::string& text) {
@@ -105,6 +138,17 @@ RoverEnvelope RoverEnvelope::Parse(const std::string& text) {
                                  " modules is there twice");
       }
       envelope.bays_.push_back(std::move(bay));
+    }
+  }
+  if (doc.contains("sensors")) {
+    if (!doc["sensors"].is_array()) throw std::runtime_error("rover envelope: sensors is not a list");
+    std::set<std::string> names;
+    for (const nlohmann::json& s : doc["sensors"]) {
+      EnvelopeSensor sensor = Sensor(s);
+      if (!names.insert(sensor.name).second) {
+        throw std::runtime_error("rover envelope: sensor " + sensor.name + " is there twice");
+      }
+      envelope.sensors_.push_back(std::move(sensor));
     }
   }
   return envelope;
@@ -172,6 +216,17 @@ double RoverEnvelope::bay_value(int modules, const std::string& name) const {
     return *f.value;
   }
   throw std::out_of_range("rover envelope: no field " + what);
+}
+
+const EnvelopeSensor& RoverEnvelope::sensor(const std::string& name) const {
+  for (const EnvelopeSensor& s : sensors_) {
+    if (s.name == name) return s;
+  }
+  throw std::out_of_range("rover envelope: no sensor " + name);
+}
+
+double RoverEnvelope::sensor_value(const std::string& name, const std::string& field) const {
+  return FieldValue(sensor(name).fields, field, "sensor " + name + "'s " + field, hands_out(), status_);
 }
 
 double RoverEnvelope::cradle_y_near(int modules) const {

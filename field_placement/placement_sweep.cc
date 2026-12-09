@@ -615,9 +615,13 @@ int Sweep(int n, unsigned seed, const fp::RunSettings& rs, int threads, bool eac
   {  // Task 181: the placed bay's neck rise at arrival as the scene gives it (its plain end's fixity drawn 0-0.95).
     std::vector<double> neck;
     for (const fp::Placement& p : out) neck.push_back(p.neck_tilt_deg);
-    std::printf("placed neck's rise at arrival (all draws): min %.2f median %.2f max %.2f deg\n",
+    std::vector<double> rise;  // task 305: less the supports' chord
+    for (const fp::Placement& p : out) rise.push_back(p.neck_rise_deg);
+    std::printf("placed neck's rise at arrival (all draws): min %.2f median %.2f max %.2f deg; less the chord "
+                "min %.3f median %.3f max %.3f\n",
                 *std::min_element(neck.begin(), neck.end()), Quantile(neck, 0.5),
-                *std::max_element(neck.begin(), neck.end()));
+                *std::max_element(neck.begin(), neck.end()), *std::min_element(rise.begin(), rise.end()),
+                Quantile(rise, 0.5), *std::max_element(rise.begin(), rise.end()));
   }
   {  // Task 146: each phase over the counted draws.
     std::printf("%-6s %-9s %-9s %-9s\n", "phase", "median_s", "p95_s", "max_s");
@@ -891,6 +895,7 @@ int main(int argc, char** argv) {
     else if (a == "--mast-accel" && more) rs.mast_accel = fp::RealArg(args[++i]);  // task 184: m/s^2
     else if (a == "--unshaped") rs.shaped = false;
     else if (a == "--lumped") rs.model.axial_chain = false;
+    else if (a == "--no-offset") rs.engage_offset = false;  // task 305: no pitch offset at engage
     else if (a == "--no-pitch-y") rs.pitch_to_y = false;
     else if (a == "--all-axes-shaped") rs.per_axis_shaping = false;
     else if (a == "--axis-modes" && more) {  // six digits 0..15, Y X Z yaw pitch roll

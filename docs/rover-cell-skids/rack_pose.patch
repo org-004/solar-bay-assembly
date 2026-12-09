@@ -1,0 +1,33 @@
+diff --git a/layout/layout_model.cc b/layout/layout_model.cc
+index 339a82e..dd36f6a 100644
+--- a/layout/layout_model.cc
++++ b/layout/layout_model.cc
+@@ -486,8 +486,27 @@ std::string TwoRacksXml(const Layout& layout) {
+     for (const flat_rack::Box& m :
+          flat_rack::twenty::Members(b, gap, shift[0], shift[1])) {
+       const bool deck = m.name.find("deck") != std::string::npos;
++      // Probe of task 325 (docs/rover-cell-skids/rack_pose.patch, never on main):
++      // SBA_B_POSE="dx dy dz yaw_deg tilt_across_deg tilt_along_deg" moves rack
++      // "b"'s members rigidly about its deck top's centre, as offsets.py moves its arms.
++      Eigen::Vector3d centre = m.centre;
++      std::string quat;
++      const char* pose = std::getenv("SBA_B_POSE");
++      if (b && pose != nullptr) {
++        double v[6] = {0, 0, 0, 0, 0, 0};
++        std::sscanf(pose, "%lf %lf %lf %lf %lf %lf", &v[0], &v[1], &v[2], &v[3], &v[4], &v[5]);
++        const double d = 3.14159265358979323846 / 180.0;
++        const Eigen::Matrix3d r =
++            (Eigen::AngleAxisd(v[3] * d, Eigen::Vector3d::UnitZ()) *
++             Eigen::AngleAxisd(v[4] * d, Eigen::Vector3d::UnitY()) *
++             Eigen::AngleAxisd(v[5] * d, Eigen::Vector3d::UnitX()))
++                .toRotationMatrix();
++        const Eigen::Vector3d pivot(gap / 2.0 + 2.438 / 2.0, 0.0, 0.37);
++        centre = pivot + r * (m.centre - pivot) + Eigen::Vector3d(v[0], v[1], v[2]);
++        quat = " quat=\"" + Quat(r) + "\"";
++      }
+       t += "      <geom name=\"" + m.name + "\" type=\"box\" pos=\"" +
+-           V3(m.centre) + "\" size=\"" + V3(m.half_size) + "\" rgba=\"" +
++           V3(centre) + "\"" + quat + " size=\"" + V3(m.half_size) + "\" rgba=\"" +
+            (deck ? "0.55 0.45 0.3 1" : "0.2 0.35 0.55 1") + "\"/>\n";
+     }
+   }

@@ -1,0 +1,5 @@
+# The site's timelapse, which the landing page (tools/landing/) shows, as data for its test.
+exports_files(
+    ["site.gif"],
+    visibility = ["//tools/landing:__pkg__"],
+)

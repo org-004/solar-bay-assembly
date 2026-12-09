@@ -8,9 +8,12 @@
 // World: Y along the row, X across, Z up. The placed bay's shoulder (its tube's
 // end, the neck's root) is at Y = 0; its neck stands to Y = 0.1.
 //   - Pile A, the placed bay's saddle, 0.5 m before the shoulder; the placed
-//     bay's plain end rests on the bay before it at Y = -10.616 (pitch and yaw
-//     hinges at that point, the pitch hinge with a spring whose stiffness the
-//     draw sets: free gives the neck's 2.24 deg, stiff about 1.2 deg, field.md).
+//     bay's plain end rests on the bay before it at Y = -10.616. Task 305 (the
+//     default): joined there to the previous bay's neck end, hinged on its own
+//     pile 0.5 m back with the rest of that bay as a spring (a row's support);
+//     or (row_support false) pitch and yaw hinges at the plain end, the pitch
+//     hinge with a spring whose stiffness the draw sets: free gives the neck's
+//     2.24 deg, stiff about 1.2 deg, field.md).
 //   - Pile B, the new bay's saddle, at Y = 10.116: one pile per bay, 0.5 m
 //     before each joint (the pile plan of runs 140/144: the 10.616 m between
 //     piles leaves the rover's 7.20 m pile-free span).
@@ -185,6 +188,15 @@ struct ModelSettings {
   // the placed bay's segment falls away behind pile A by that angle, so its
   // plain end stands (its length - 0.5 m) x tan(crest_deg) lower.
   double grade = 0, cross = 0, crest_deg = 0;
+  // Task 305: the placed bay's support. true: as a row holds it, its plain
+  // end joined to the previous bay's neck end, which rests on its own pile
+  // 0.5 m back (prev_x, prev_z; the rest of that bay a spring, see
+  // PlacementXml); false: run 146's hinge at the plain end, its fixity drawn
+  // (Draw::end_fixity), which clamps the bay 0.5 m off its real support.
+  // joint_k: the joint's rotational stiffness (N m/rad), 0 rigid (riveted;
+  // the least neck rise), 5.79e4 the clearance's (109, field.md).
+  bool row_support = true;
+  double joint_k = 0;
 };
 
 // Task 254: gravity (m/s^2) in the ground's frame (ModelSettings::grade,

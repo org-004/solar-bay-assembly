@@ -14,8 +14,10 @@ python3 tools/landing/landing_test.py         # or bazel test //tools/landing:la
 | File | What |
 |---|---|
 | `build.py` | Writes `index.html`, `style.css`, `figures.json` (every figure with its source) and `media/` to DIR from the tree it runs in |
+| `drawing.py` | The site from above, drawn to scale from the site model's record in the page's own colours |
 | `page.html` | The template: words only, each gap filled by `build.py`; a digit in it fails the test |
-| `style.css` | Light and dark, from a phone of 360 px up; no scripts, fonts or anything from outside |
+| `style.css` | Light and dark, from a phone of 360 px up; no scripts, nothing from outside |
+| `fonts/` | Archivo and IBM Plex Mono (SIL Open Font License, texts beside them), served with the page |
 | `landing_test.py` | Builds the page beside `kpi/site.py` and `site/site_run.py` and holds each figure to its source |
 
 ## What it reads
@@ -27,6 +29,10 @@ python3 tools/landing/landing_test.py         # or bazel test //tools/landing:la
   a module over the mix, mass in transit, process seconds, faults, physics share) and its
   recording; seconds a module of every version that was chosen, for the chart.
 - `field_placement/recording.json`: the rover's placement recording and its seconds.
+- `docs/rover-cell-rail-790/rail.py`: the module joint's dimensions for its section drawing, its
+  checks and least margins; the chosen version's scorecard gates for the verification table.
+- `docs/rover-cell-line-k/module.gif` and `docs/site/site.gif`: the joint's close-up and the site's
+  timelapse.
 - `site/reference_site.json`: the assumptions shown, with their basis and reason.
 
 A new chosen version, a new placement recording or a change of the site model reaches the page

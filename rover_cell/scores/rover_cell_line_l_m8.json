@@ -70,16 +70,16 @@
     {
       "name": "mass_in_transit_kg",
       "rank": "P0",
-      "value": 14109.4,
+      "value": 10845.8,
       "unit": "kg",
       "better": "lower",
       "known": "counted",
-      "basis": "the whole cell in transit, everything counted (owner, 2026-12-08): the sum of its 90 rows of rover_cell/mass/rows.csv; published 4424.1, derived 6368.4, ours 3316.9 kg; no generator (the cell runs on site power)"
+      "basis": "the whole cell in transit, everything counted (owner, 2026-12-08): the sum of its 98 rows of rover_cell/mass/rows.csv; published 4868.2, derived 4704.3, ours 1273.3 kg; no generator (the cell runs on site power)"
     },
     {
       "name": "transit_load_a_kg",
       "rank": "beside",
-      "value": 9133.0,
+      "value": 6888.2,
       "unit": "kg",
       "better": "lower",
       "known": "counted",
@@ -88,7 +88,7 @@
     {
       "name": "transit_load_b_kg",
       "rank": "beside",
-      "value": 4976.4,
+      "value": 3957.6,
       "unit": "kg",
       "better": "lower",
       "known": "counted",
@@ -97,16 +97,16 @@
     {
       "name": "assumed_kg",
       "rank": "P1",
-      "value": 9685.3,
+      "value": 5977.6,
       "unit": "kg",
       "better": "lower",
       "known": "counted",
-      "basis": "kilograms whose basis is not published: derived 6368.4 + ours 3316.9"
+      "basis": "kilograms whose basis is not published: derived 4704.3 + ours 1273.3"
     },
     {
       "name": "assumed_kg_derived",
       "rank": "beside",
-      "value": 6368.4,
+      "value": 4704.3,
       "unit": "kg",
       "better": "lower",
       "known": "counted",
@@ -115,7 +115,7 @@
     {
       "name": "assumed_kg_ours",
       "rank": "beside",
-      "value": 3316.9,
+      "value": 1273.3,
       "unit": "kg",
       "better": "lower",
       "known": "counted",
@@ -257,7 +257,7 @@
     },
     {
       "name": "transit_load_a_kg",
-      "figure": 9133.0,
+      "figure": 6888.2,
       "limit": 13608.0,
       "unit": "kg",
       "holds": "<=",
@@ -266,7 +266,7 @@
     },
     {
       "name": "transit_load_b_kg",
-      "figure": 4976.4,
+      "figure": 3957.6,
       "limit": 13608.0,
       "unit": "kg",
       "holds": "<=",
@@ -677,20 +677,11 @@
     },
     {
       "platform": "a",
-      "category": "pedestals",
-      "item": "pedestal, rail arms (rail_arm_0/1), base at 1.10 m",
-      "qty": 2,
-      "unit_kg": 225.0,
-      "kg": 450.0,
-      "basis": "derived"
-    },
-    {
-      "platform": "a",
       "category": "controllers",
-      "item": "KR C4 smallsize-2 cabinet, rail arms (rail_arm_0/1)",
+      "item": "KR C5 controller, rail arms (rail_arm_0/1)",
       "qty": 2,
-      "unit_kg": 60.0,
-      "kg": 120.0,
+      "unit_kg": 22.0,
+      "kg": 44.0,
       "basis": "published"
     },
     {
@@ -740,21 +731,12 @@
     },
     {
       "platform": "a",
-      "category": "pedestals",
-      "item": "pedestal, module arm (module_arm_a), base at 1.20 m",
-      "qty": 1,
-      "unit_kg": 730.0,
-      "kg": 730.0,
-      "basis": "derived"
-    },
-    {
-      "platform": "a",
       "category": "controllers",
-      "item": "KR C4 cabinet, module arm (module_arm_a)",
+      "item": "KR C5 in a dualcab, module arm (module_arm_a)",
       "qty": 1,
-      "unit_kg": 150.0,
-      "kg": 150.0,
-      "basis": "published"
+      "unit_kg": 92.0,
+      "kg": 92.0,
+      "basis": "derived"
     },
     {
       "platform": "a",
@@ -803,20 +785,11 @@
     },
     {
       "platform": "b",
-      "category": "pedestals",
-      "item": "pedestal, nut arms (nut_arm_0/1), base at 0.85 m",
-      "qty": 2,
-      "unit_kg": 75.0,
-      "kg": 150.0,
-      "basis": "derived"
-    },
-    {
-      "platform": "b",
       "category": "controllers",
-      "item": "KR C4 compact cabinet, nut arms (nut_arm_0/1)",
+      "item": "KR C5 micro, nut arms (nut_arm_0/1)",
       "qty": 2,
-      "unit_kg": 33.0,
-      "kg": 66.0,
+      "unit_kg": 9.8,
+      "kg": 19.6,
       "basis": "published"
     },
     {
@@ -867,11 +840,20 @@
     {
       "platform": "a",
       "category": "power",
-      "item": "vacuum pump for module gripper a",
-      "qty": 1,
-      "unit_kg": 25.0,
-      "kg": 25.0,
-      "basis": "ours"
+      "item": "electric vacuum pump Schmalz ECBPi 12 24V-DC (10.03.01.00364), module gripper a",
+      "qty": 2,
+      "unit_kg": 0.775,
+      "kg": 1.55,
+      "basis": "published"
+    },
+    {
+      "platform": "b",
+      "category": "power",
+      "item": "electric vacuum pump Schmalz ECBPi 12 24V-DC (10.03.01.00364), module gripper b",
+      "qty": 2,
+      "unit_kg": 0.775,
+      "kg": 1.55,
+      "basis": "published"
     },
     {
       "platform": "b",
@@ -894,64 +876,100 @@
     {
       "platform": "a",
       "category": "stands and magazines",
-      "item": "rail magazine, two lanes (stocks.rails), empty",
+      "item": "rail magazine frame, two lanes 0.95 x 0.30 x 0.96 m, 80/20 1530 aluminium",
       "qty": 1,
-      "unit_kg": 120.0,
-      "kg": 120.0,
+      "unit_kg": 63.7,
+      "kg": 63.7,
+      "basis": "derived"
+    },
+    {
+      "platform": "a",
+      "category": "stands and magazines",
+      "item": "rail magazine guides, stops, brackets and fasteners",
+      "qty": 1,
+      "unit_kg": 10.0,
+      "kg": 10.0,
       "basis": "ours"
     },
     {
       "platform": "a",
       "category": "stands and magazines",
-      "item": "module pallet dock (pallet 0, beside platform a)",
-      "qty": 1,
-      "unit_kg": 250.0,
-      "kg": 250.0,
-      "basis": "ours"
+      "item": "module pallet dock (pallet 0, beside platform a): two Uline H-2508 pallet stands",
+      "qty": 2,
+      "unit_kg": 113.4,
+      "kg": 226.8,
+      "basis": "published"
     },
     {
       "platform": "a",
       "category": "stands and magazines",
-      "item": "tube feed stand (+Y end), two trestles",
-      "qty": 1,
-      "unit_kg": 300.0,
-      "kg": 300.0,
-      "basis": "ours"
+      "item": "tube feed stand (+Y end): Sumner Hi Pro-Jack ST-871 vee head stands",
+      "qty": 2,
+      "unit_kg": 10.4,
+      "kg": 20.8,
+      "basis": "published"
     },
     {
       "platform": "b",
       "category": "power",
-      "item": "air compressor, rotary screw ~3 m3/min at 7 bar",
+      "item": "air compressor Atlas Copco GA 11 VSD+ FF (integrated refrigerant dryer), 400 V",
       "qty": 1,
-      "unit_kg": 450.0,
-      "kg": 450.0,
-      "basis": "ours"
+      "unit_kg": 271.0,
+      "kg": 271.0,
+      "basis": "published"
     },
     {
       "platform": "b",
       "category": "power",
-      "item": "air receiver 500 l, dryer, filters",
+      "item": "air receiver 200 l vertical 11 bar (ABAC V200 Vitroflex 4101000952)",
       "qty": 1,
-      "unit_kg": 200.0,
-      "kg": 200.0,
+      "unit_kg": 54.0,
+      "kg": 54.0,
+      "basis": "published"
+    },
+    {
+      "platform": "b",
+      "category": "power",
+      "item": "compressed air filters, regulator and drops to four supply units",
+      "qty": 1,
+      "unit_kg": 10.0,
+      "kg": 10.0,
       "basis": "ours"
     },
     {
       "platform": "a",
       "category": "power",
-      "item": "power distribution cabinet (main switch, breakers)",
+      "item": "power distribution enclosure, Rittal AX 1060.000 600 x 600 x 210 mm sheet steel IP66",
       "qty": 1,
-      "unit_kg": 150.0,
-      "kg": 150.0,
+      "unit_kg": 22.0,
+      "kg": 22.0,
+      "basis": "published"
+    },
+    {
+      "platform": "a",
+      "category": "power",
+      "item": "power distribution fittings: main switch, breakers, RCDs, terminals, glands",
+      "qty": 1,
+      "unit_kg": 12.0,
+      "kg": 12.0,
       "basis": "ours"
     },
     {
       "platform": "a",
       "category": "cabling",
-      "item": "cable trays and platform power/data cabling",
+      "item": "cable tray a metre (Legrand Cablofil CF54/100 wire mesh)",
+      "qty": 12,
+      "unit_kg": 0.81,
+      "kg": 9.72,
+      "basis": "derived"
+    },
+    {
+      "platform": "a",
+      "category": "cabling",
+      "item": "platform power, data and safety cabling (feeders to each cabinet and unit)",
       "qty": 1,
-      "unit_kg": 100.0,
-      "kg": 100.0,
+      "unit_kg": 60.0,
+      "kg": 60.0,
       "basis": "ours"
     },
     {
@@ -984,19 +1002,37 @@
     {
       "platform": "b",
       "category": "power",
-      "item": "power distribution cabinet (main switch, breakers)",
+      "item": "power distribution enclosure, Rittal AX 1060.000 600 x 600 x 210 mm sheet steel IP66",
       "qty": 1,
-      "unit_kg": 150.0,
-      "kg": 150.0,
+      "unit_kg": 22.0,
+      "kg": 22.0,
+      "basis": "published"
+    },
+    {
+      "platform": "b",
+      "category": "power",
+      "item": "power distribution fittings: main switch, breakers, RCDs, terminals, glands",
+      "qty": 1,
+      "unit_kg": 12.0,
+      "kg": 12.0,
       "basis": "ours"
     },
     {
       "platform": "b",
       "category": "cabling",
-      "item": "cable trays and platform power/data cabling",
+      "item": "cable tray a metre (Legrand Cablofil CF54/100 wire mesh)",
+      "qty": 12,
+      "unit_kg": 0.81,
+      "kg": 9.72,
+      "basis": "derived"
+    },
+    {
+      "platform": "b",
+      "category": "cabling",
+      "item": "platform power, data and safety cabling (feeders to each cabinet and unit)",
       "qty": 1,
-      "unit_kg": 100.0,
-      "kg": 100.0,
+      "unit_kg": 60.0,
+      "kg": 60.0,
       "basis": "ours"
     },
     {
@@ -1029,10 +1065,19 @@
     {
       "platform": "a",
       "category": "controllers",
-      "item": "cell PLC and safety controller cabinet",
+      "item": "cell PLC and safety enclosure, Rittal AX 1060.000 600 x 600 x 210 mm",
       "qty": 1,
-      "unit_kg": 60.0,
-      "kg": 60.0,
+      "unit_kg": 22.0,
+      "kg": 22.0,
+      "basis": "published"
+    },
+    {
+      "platform": "a",
+      "category": "controllers",
+      "item": "cell PLC, safety controller, I/O, 24 V supply (contents)",
+      "qty": 1,
+      "unit_kg": 8.0,
+      "kg": 8.0,
       "basis": "ours"
     },
     {
@@ -1046,20 +1091,11 @@
     },
     {
       "platform": "a",
-      "category": "pedestals",
-      "item": "pedestal, rivet arms (rivet_arm_0a/1a), base at 0.45 m",
-      "qty": 2,
-      "unit_kg": 125.0,
-      "kg": 250.0,
-      "basis": "derived"
-    },
-    {
-      "platform": "a",
       "category": "controllers",
-      "item": "KR C4 smallsize-2 cabinet, rivet arms (rivet_arm_0a/1a)",
+      "item": "KR C5 controller, rivet arms (rivet_arm_0a/1a)",
       "qty": 2,
-      "unit_kg": 60.0,
-      "kg": 120.0,
+      "unit_kg": 22.0,
+      "kg": 44.0,
       "basis": "published"
     },
     {
@@ -1109,20 +1145,11 @@
     },
     {
       "platform": "b",
-      "category": "pedestals",
-      "item": "pedestal, rivet arms (rivet_arm_0b/1b), base at 0.45 m",
-      "qty": 2,
-      "unit_kg": 125.0,
-      "kg": 250.0,
-      "basis": "derived"
-    },
-    {
-      "platform": "b",
       "category": "controllers",
-      "item": "KR C4 smallsize-2 cabinet, rivet arms (rivet_arm_0b/1b)",
+      "item": "KR C5 controller, rivet arms (rivet_arm_0b/1b)",
       "qty": 2,
-      "unit_kg": 60.0,
-      "kg": 120.0,
+      "unit_kg": 22.0,
+      "kg": 44.0,
       "basis": "published"
     },
     {
@@ -1216,30 +1243,57 @@
       "basis": "ours"
     },
     {
+      "platform": "b",
+      "category": "tools",
+      "item": "two-module vacuum gripper (module_arm; stowed on platform b)",
+      "qty": 1,
+      "unit_kg": 90.0,
+      "kg": 90.0,
+      "basis": "ours"
+    },
+    {
+      "platform": "a",
+      "category": "stands and magazines",
+      "item": "module pallet dock (pallet 1, beside platform a): two Uline H-2508 pallet stands",
+      "qty": 2,
+      "unit_kg": 113.4,
+      "kg": 226.8,
+      "basis": "published"
+    },
+    {
+      "platform": "a",
+      "category": "pedestals",
+      "item": "pedestal, rail arms (rail_arm_0/rail_arm_1), base at 1.10 m",
+      "qty": 2,
+      "unit_kg": 170.0,
+      "kg": 340.0,
+      "basis": "derived"
+    },
+    {
+      "platform": "a",
+      "category": "pedestals",
+      "item": "pedestal, rivet arms (rivet_arm_0a/rivet_arm_1a), base at 0.45 m",
+      "qty": 2,
+      "unit_kg": 130.0,
+      "kg": 260.0,
+      "basis": "derived"
+    },
+    {
+      "platform": "a",
+      "category": "pedestals",
+      "item": "pedestal, module arm (module_arm), base at 1.20 m",
+      "qty": 1,
+      "unit_kg": 780.0,
+      "kg": 780.0,
+      "basis": "derived"
+    },
+    {
       "platform": "a",
       "category": "skid",
       "item": "steel skid a: runners W14x26, 2 x 6.058 m",
       "qty": 1,
       "unit_kg": 468.8,
       "kg": 468.8,
-      "basis": "derived"
-    },
-    {
-      "platform": "a",
-      "category": "skid",
-      "item": "steel skid a: cross members under arms W12x19, 4 x 2.438 m",
-      "qty": 1,
-      "unit_kg": 275.7,
-      "kg": 275.7,
-      "basis": "derived"
-    },
-    {
-      "platform": "a",
-      "category": "skid",
-      "item": "steel skid a: cross members under arms W12x22, 3 x 2.438 m",
-      "qty": 1,
-      "unit_kg": 239.5,
-      "kg": 239.5,
       "basis": "derived"
     },
     {
@@ -1254,19 +1308,37 @@
     {
       "platform": "a",
       "category": "skid",
-      "item": "steel skid a: cross members under arms W14x30, 2 x 2.438 m",
+      "item": "steel skid a: cross members under arms W14x26, 2 x 2.438 m",
       "qty": 1,
-      "unit_kg": 217.7,
-      "kg": 217.7,
+      "unit_kg": 188.7,
+      "kg": 188.7,
       "basis": "derived"
     },
     {
       "platform": "a",
       "category": "skid",
-      "item": "steel skid a: cross members under arms W14x61, 4 x 2.438 m",
+      "item": "steel skid a: cross members under arms W12x19, 2 x 2.438 m",
       "qty": 1,
-      "unit_kg": 885.3,
-      "kg": 885.3,
+      "unit_kg": 137.9,
+      "kg": 137.9,
+      "basis": "derived"
+    },
+    {
+      "platform": "a",
+      "category": "skid",
+      "item": "steel skid a: cross members under arms W8x10, 4 x 2.438 m",
+      "qty": 1,
+      "unit_kg": 145.1,
+      "kg": 145.1,
+      "basis": "derived"
+    },
+    {
+      "platform": "a",
+      "category": "skid",
+      "item": "steel skid a: grating supports W6x9, 1 x 2.438 m",
+      "qty": 1,
+      "unit_kg": 32.7,
+      "kg": 32.7,
       "basis": "derived"
     },
     {
@@ -1274,23 +1346,23 @@
       "category": "skid",
       "item": "steel skid a: stiffeners, cap plates, welds (5 % of members)",
       "qty": 1,
-      "unit_kg": 113.8,
-      "kg": 113.8,
+      "unit_kg": 58.1,
+      "kg": 58.1,
       "basis": "ours"
     },
     {
       "platform": "a",
       "category": "skid",
-      "item": "steel skid a: walkway grating 19-W-4 1 x 3/16 in, 12.4 m2",
+      "item": "steel skid a: walkway grating aluminium 19-4 swaged 1-1/4 x 3/16 in, 12.7 m2",
       "qty": 1,
-      "unit_kg": 442.9,
-      "kg": 442.9,
+      "unit_kg": 199.2,
+      "kg": 199.2,
       "basis": "derived"
     },
     {
       "platform": "a",
       "category": "skid",
-      "item": "steel skid a: winch/tow padeyes, both ends of each runner",
+      "item": "steel skid a: winch/tow padeyes, both ends of each runner (89 kN winch line, x2)",
       "qty": 4,
       "unit_kg": 15.0,
       "kg": 60.0,
@@ -1337,17 +1409,35 @@
       "category": "skid",
       "item": "steel skid a: edge angle L3x3x1/4, both long sides",
       "qty": 2,
-      "unit_kg": 44.15,
-      "kg": 88.3,
+      "unit_kg": 44.16,
+      "kg": 88.32,
+      "basis": "derived"
+    },
+    {
+      "platform": "b",
+      "category": "pedestals",
+      "item": "pedestal, nut arms (nut_arm_0/nut_arm_1), base at 0.85 m",
+      "qty": 2,
+      "unit_kg": 60.0,
+      "kg": 120.0,
+      "basis": "derived"
+    },
+    {
+      "platform": "b",
+      "category": "pedestals",
+      "item": "pedestal, rivet arms (rivet_arm_0b/rivet_arm_1b), base at 0.45 m",
+      "qty": 2,
+      "unit_kg": 125.0,
+      "kg": 250.0,
       "basis": "derived"
     },
     {
       "platform": "b",
       "category": "skid",
-      "item": "steel skid b: runners W14x26, 2 x 6.058 m",
+      "item": "steel skid b: runners W14x22, 2 x 6.058 m",
       "qty": 1,
-      "unit_kg": 468.8,
-      "kg": 468.8,
+      "unit_kg": 396.7,
+      "kg": 396.7,
       "basis": "derived"
     },
     {
@@ -1362,7 +1452,52 @@
     {
       "platform": "b",
       "category": "skid",
-      "item": "steel skid b: winch/tow padeyes, both ends of each runner",
+      "item": "steel skid b: cross members under arms W12x19, 4 x 2.438 m",
+      "qty": 1,
+      "unit_kg": 275.7,
+      "kg": 275.7,
+      "basis": "derived"
+    },
+    {
+      "platform": "b",
+      "category": "skid",
+      "item": "steel skid b: cross members under arms W6x9, 4 x 2.438 m",
+      "qty": 1,
+      "unit_kg": 130.6,
+      "kg": 130.6,
+      "basis": "derived"
+    },
+    {
+      "platform": "b",
+      "category": "skid",
+      "item": "steel skid b: grating supports W6x9, 1 x 2.438 m",
+      "qty": 1,
+      "unit_kg": 32.7,
+      "kg": 32.7,
+      "basis": "derived"
+    },
+    {
+      "platform": "b",
+      "category": "skid",
+      "item": "steel skid b: stiffeners, cap plates, welds (5 % of members)",
+      "qty": 1,
+      "unit_kg": 51.2,
+      "kg": 51.2,
+      "basis": "ours"
+    },
+    {
+      "platform": "b",
+      "category": "skid",
+      "item": "steel skid b: walkway grating aluminium 19-4 swaged 1-1/4 x 3/16 in, 13.9 m2",
+      "qty": 1,
+      "unit_kg": 217.0,
+      "kg": 217.0,
+      "basis": "derived"
+    },
+    {
+      "platform": "b",
+      "category": "skid",
+      "item": "steel skid b: winch/tow padeyes, both ends of each runner (89 kN winch line, x2)",
       "qty": 4,
       "unit_kg": 15.0,
       "kg": 60.0,
@@ -1409,71 +1544,8 @@
       "category": "skid",
       "item": "steel skid b: edge angle L3x3x1/4, both long sides",
       "qty": 2,
-      "unit_kg": 44.15,
-      "kg": 88.3,
-      "basis": "derived"
-    },
-    {
-      "platform": "b",
-      "category": "skid",
-      "item": "steel skid b: cross members under arms W12x22, 1 x 2.438 m",
-      "qty": 1,
-      "unit_kg": 79.8,
-      "kg": 79.8,
-      "basis": "derived"
-    },
-    {
-      "platform": "b",
-      "category": "skid",
-      "item": "steel skid b: cross members under arms W14x22, 3 x 2.438 m",
-      "qty": 1,
-      "unit_kg": 239.5,
-      "kg": 239.5,
-      "basis": "derived"
-    },
-    {
-      "platform": "b",
-      "category": "skid",
-      "item": "steel skid b: cross members under arms W8x10, 4 x 2.438 m",
-      "qty": 1,
-      "unit_kg": 145.1,
-      "kg": 145.1,
-      "basis": "derived"
-    },
-    {
-      "platform": "b",
-      "category": "tools",
-      "item": "two-module vacuum gripper (module_arm; stowed on platform b)",
-      "qty": 1,
-      "unit_kg": 90.0,
-      "kg": 90.0,
-      "basis": "ours"
-    },
-    {
-      "platform": "a",
-      "category": "stands and magazines",
-      "item": "module pallet dock (pallet 1, beside platform a)",
-      "qty": 1,
-      "unit_kg": 250.0,
-      "kg": 250.0,
-      "basis": "ours"
-    },
-    {
-      "platform": "b",
-      "category": "skid",
-      "item": "steel skid b: stiffeners, cap plates, welds (5 % of members)",
-      "qty": 1,
-      "unit_kg": 56.1,
-      "kg": 56.1,
-      "basis": "ours"
-    },
-    {
-      "platform": "b",
-      "category": "skid",
-      "item": "steel skid b: walkway grating 19-W-4 1 x 3/16 in, 14.6 m2",
-      "qty": 1,
-      "unit_kg": 521.3,
-      "kg": 521.3,
+      "unit_kg": 44.16,
+      "kg": 88.32,
       "basis": "derived"
     }
   ],
