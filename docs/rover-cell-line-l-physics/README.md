@@ -95,7 +95,26 @@ python3 -I docs/rover-cell-r1/run228/offset.py LIFTED.json STEPS.jsonl --lifted 
 
 ## What it costs L (R4: screens, not registered)
 
-R4_TABLE
+What changes: module_arm's `move_torque_limit`, `move_time_optimal` and `leg_time_optimal`, both
+types re-planned three bays each (`plan_layout --threads 4`, about 3 min a type), scored from
+scratch directories, then bay 0 run in physics. Nothing is registered. L's plan is unchanged.
+
+| module_arm timing | s a module (mix) | 9 / 8: cycle_s | vs 18.0 | physics: KR 210 worst, clips (9 / 8) | physics_share 9 / 8 |
+|---|---|---|---|---|---|
+| L as committed, 0.87 (gate 0.88) | 17.866 | 153.35 / 150.38 | pass (0.134) | 1.0000 j3 step 41: 1 / 1 | 0.899 / 0.906 |
+| re-planned at 0.87 (control) | 17.866 | 153.35 / 150.38 | the same | (the committed plan) | |
+| **0.86, the implied limit itself** | **17.921** | 153.86 / 150.79 | **pass (0.079)** | 0.9890 j3 step 41: 0 / 0 | 0.902 / 0.909 |
+| 0.85 (L's rule: 0.01 under a 0.86 gate) | 18.002 | 154.58 / 151.45 | **fails (+0.002)** | 0.9781 j3 step 41: 0 / 0 | 0.902 / 0.909 |
+| `move_servo_inertia` on the KR 210, 0.96 | 17.632 | 153.17 / 146.56 | pass; the code's 0.88 torque gate fails (0.96) | 1.0000 j6 steps 42, 98, 119: 3 / 2 | 0.801 / 0.839 |
+
+- The control re-plan gives the committed figures to the hundredth: the deltas are the limit's.
+- **L's seconds hold only if the KR 210's limit drops to 0.86, and the planner then runs at the
+  gate itself.** L's own rule (planner 0.01 under the gate) gives 18.002 s, over the gate by
+  0.002 s.
+- At 0.86, 17.921 s leaves 0.079 s a module. Physics then reads 0.989 on step 41, 0.011 from a
+  clip.
+- Opting the KR 210 into `move_servo_inertia` at 0.96 is faster (17.63 s) but clips j6 in physics
+  on the pair's set steps: the servo term does not cover the pair's wrist load.
 
 ## The base wrench with the pair (R5)
 
