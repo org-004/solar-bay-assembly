@@ -164,6 +164,7 @@ main > section + section { margin-top: clamp(4.5rem, 10vw, 8rem); }
 .step .words p { color: var(--ink-2); max-width: 34rem; }
 .plate img, .plate video { display: block; width: 100%; height: auto; background: var(--sheet); }
 .plate video { aspect-ratio: 16 / 10; object-fit: cover; }
+.plate video.whole { aspect-ratio: 16 / 9; object-fit: contain; }
 .plate.untitled img { aspect-ratio: 720 / 440; object-fit: cover; object-position: 50% 100%; }
 
 /* the joint: its section drawing, and a pair of plate and words */
