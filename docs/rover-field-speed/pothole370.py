@@ -208,16 +208,18 @@ def all_jobs():
     return sorted(set(j), key=lambda a: (a[5] != R.D, a[7]))          # long runs first
 
 
-def run(jobs):
-    with Pool(min(WORKERS, os.cpu_count() or 1)) as p:
-        return dict(p.imap_unordered(job, jobs, chunksize=1))
-
-
-def compute(have=None):
+def compute(have=None, save=None):
+    """Runs what the cache lacks; saves the cache every 200 runs (save: a function of the results)."""
     res = dict(have or {})
     todo = [j for j in all_jobs() if j not in res]
     if todo:
-        res.update(run(todo))
+        with Pool(min(WORKERS, os.cpu_count() or 1)) as p:
+            for i, (a, r) in enumerate(p.imap_unordered(job, todo, chunksize=1), 1):
+                res[a] = r
+                if i % 200 == 0 or i == len(todo):
+                    print(f"pothole370: {i} / {len(todo)} runs", file=sys.stderr, flush=True)
+                    if save:
+                        save(res)
     return res
 
 
@@ -534,11 +536,13 @@ def main():
         import pickle
         with open(cache, "rb") as fh:
             res = pickle.load(fh)
-    res = compute(res)
-    if cache:
-        import pickle
-        with open(cache, "wb") as fh:
-            pickle.dump(res, fh)
+    def save(r):
+        if cache:
+            import pickle
+            with open(cache + ".tmp", "wb") as fh:
+                pickle.dump(r, fh)
+            os.replace(cache + ".tmp", cache)
+    res = compute(res, save)
     parts = tables(res)
     text = "\n\n".join(f"<!-- table:{k} -->\n{v}\n<!-- /table:{k} -->" for k, v in parts)
     print(text)
