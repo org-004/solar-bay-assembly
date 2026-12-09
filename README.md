@@ -91,29 +91,15 @@ The published bar, claimed by the makers or reported by the press (run 335's stu
 
 ### The working system on the road: 1 truck for the cell, 2 trucks for the rovers
 
-**A working system arrives on 3 trucks, with no crane:** the cell's skids are winched on and off a tilt-bed, and the rovers drive themselves up a yard ramp. Drawn from the model at ac37702+, version v56 (`rover_cell_line_o`); the trucks are counted from the scored mass and the road limits, not chosen for the picture.
-
-![The whole working system on the road: the cell on 1 truck and 10 rovers on 2 trucks, 3 trucks in all](docs/transport/system.png)
-
-The cell's 1 truck and the rovers' 2 trucks side by side: 7,655.2 kg of cell and 21,350.0 kg of rovers, every truck inside the legal gross, height and width; the tightest margin of all is the 53 ft flatbed's width 0.8 mm (2.5900 of 2.5908 m).
-
-![The chosen cell v56 stowed on 1 truck, a person beside it for scale](docs/transport/cell.png)
-
-The chosen cell as it travels, every arm at its stow pose: **7,655.2 kg** in transit (the scorecard) on 1 truck. Landoll 440B-53 with skids a and b: 7,655.2 kg on the deck, 54,124 lb gross of 80,000, 3.813 m high of 4.115, tightest margin width 0.153 m (2.438 of 2.591 m).
-
-![The same cell set down and working, from the same camera](docs/transport/working.png)
-
-The same cell set down and working, from the same camera: its committed plan at 130.0 s, a bay being built on the rover in the lane.
+**A working system arrives on 3 trucks, with no crane:** the cell's skids are winched on and off a tilt-bed, and the rovers drive themselves up a yard ramp. Counted from the model at ac37702+, version v56 (`rover_cell_line_o`), from the scored mass and the road limits.
 
 ![The reference fleet of 10 rovers, masts down, on 2 trucks](docs/transport/fleet.png)
 
 The reference fleet of 10 rovers (the site model's), masts down: today's rover, 5.20 x 1.29 x 0.85 m and 2,135.0 kg with everything the envelope lists, each rover drives itself up a 36 ft mobile yard ramp onto a 53 ft flatbed, as many abreast as the deck's width takes (the envelope's body: two at 1.29 m since task 355, single file at 1.40), on **2 trucks**: 6 a truck (6, 4), tightest margin width 0.8 mm (2.5900 of 2.5908 m).
 
-![Run 328's lever, in the envelope since task 355: the fleet with a rover 1.29 m wide, on 2 trucks](docs/transport/fleet_proposed.png)
+The cell as it travels, every arm at its stow pose: **7,655.2 kg** in transit (the scorecard) on 1 truck. Landoll 440B-53 with skids a and b: 7,655.2 kg on the deck, 54,124 lb gross of 80,000, 3.813 m high of 4.115, tightest margin width 0.153 m (2.438 of 2.591 m).
 
-*Run 328's lever, the envelope's width since task 355*: two abreast, driving up the same ramp, with a body 1.29 m wide (today 1.40), on **2 trucks**: 6 a truck (6, 4), tightest margin width 0.8 mm (2.5900 of 2.5908 m).
-
-What is the model's own geometry: the cell (stowed, the checker's transport model; working, the layout and its plan). Drawn from dimensions with their sources (`docs/transport/vehicles.json`): the tractors, trailers, run 325's skids under the cell, the rovers (from `interfaces/rover_envelope.json`) and the person. Remade with this section's record by `tools/video/transport.sh`.
+Every truck is inside the legal gross, height and width; the tightest margin of all is the 53 ft flatbed's width 0.8 mm (2.5900 of 2.5908 m). The pictures of the cell stowed and working and of the whole system are in `docs/transport/`, drawn from dimensions with their sources (`docs/transport/vehicles.json`) and remade with this section's record by `tools/video/transport.sh`.
 
 ## Run it
 
