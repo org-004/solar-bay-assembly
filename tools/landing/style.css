@@ -227,6 +227,11 @@ td.num { white-space: nowrap; color: var(--ink); font: 400 .9rem/1.6 var(--mono)
 
 @media (max-width: 40rem) {
   .banner .rev { margin-left: 0; }
+  /* the chart is drawn for a wide column: at a phone's width its words are set larger */
+  .chart { overflow: visible; }
+  .chart text { font-size: 21px; }
+  .chart .val { font-size: 25px; }
+  .chart .line, .chart .pt { stroke-width: 2; }
   .plan .barlabel { font-size: 54px; }
   table, thead, tbody, tr, th, td { display: block; }
   thead { display: none; }

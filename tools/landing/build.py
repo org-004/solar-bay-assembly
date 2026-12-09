@@ -26,6 +26,7 @@ import argparse
 import datetime
 import glob
 import gzip
+import hashlib
 import html
 import importlib.util
 import json
@@ -571,7 +572,10 @@ def build(tree, out, commit_given=None):
     chart_svg, chart_words = chart(F, pages, reg)
     site_name = inp["site"]["site"]["name"].split(",")[0]
     blob = "%s/blob/%s/site/reference_site.json" % (REPO, commit.split()[0])
+    with open(os.path.join(HERE, "style.css"), "rb") as f:
+        style = "style.%s.css" % hashlib.sha256(f.read()).hexdigest()[:8]
     fill = {
+        "style": style,
         "commit": '<code class="commit">%s</code>' % esc(commit),
         "built_on": (' on <time>%s</time>' % esc(day)) if day else "",
         "hero": picture,
@@ -617,6 +621,10 @@ def build(tree, out, commit_given=None):
     page = re.sub(r"\{\{(\w+)\}\}", sub, page)
     with open(os.path.join(out, "index.html"), "w", encoding="utf-8") as f:
         f.write(page)
+    # The stylesheet under the name the page links, which changes with its content (a browser
+    # never pairs a new page with a stylesheet it kept), and under its plain name for a page a
+    # browser kept from before.
+    shutil.copyfile(os.path.join(HERE, "style.css"), os.path.join(out, style))
     shutil.copyfile(os.path.join(HERE, "style.css"), os.path.join(out, "style.css"))
     for name in ICONS:
         shutil.copyfile(os.path.join(HERE, name), os.path.join(out, name))
@@ -625,7 +633,7 @@ def build(tree, out, commit_given=None):
         json.dump({"commit": commit, "built_from": "tools/landing/build.py",
                    "figures": sorted(F.items.values(), key=lambda x: x["key"])}, f, indent=1)
         f.write("\n")
-    return ["index.html", "style.css", "figures.json"] + media
+    return ["index.html", "style.css", style, "figures.json"] + media
 
 
 def main(argv):
