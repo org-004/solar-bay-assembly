@@ -885,21 +885,21 @@ the weather tables: [`sites/benban_16_2.weather.md`](sites/benban_16_2.weather.m
 
 <!-- site_figures.py --write: begin benban (from docs/site-figures/; do not edit) -->
 
-`python3 site/site_windows.py` at `b736751` (cell v55, fleet 10, reset 4.08 min), from `docs/site-benban/benban_cases.json`:
+`python3 site/site_windows.py` at `12f2cc5` (cell v56, fleet 10, reset 4.08 min), from `docs/site-benban/benban_cases.json`:
 
 | Case at Benban 16-2 | Window | Window h a day | Lost to the weather a day (heat / gust) | Hours worked a day | Modules a day | Days for the site |
 |---|---|---|---|---|---|---|
-| Daylight (the reference's hours) | 07:00-18:00 every day | 11 | 4.21 (4.05 / 0.16), 38.3 % | 6.79 | **991** | 98.3 |
-| **Night** | 18:00-14:00 every day | 20 | 3.23 (3.09 / 0.14), 16.2 % | 16.77 | **2,448** | 39.8 |
-| 06:00-02:00 | 06:00-02:00 every day | 20 | 5.20 (5.02 / 0.18), 26.0 % | 14.80 | **2,160** | 45.1 |
+| Daylight (the reference's hours) | 07:00-18:00 every day | 11 | 4.21 (4.05 / 0.16), 38.3 % | 6.79 | **1,005** | 96.9 |
+| **Night** | 18:00-14:00 every day | 20 | 3.23 (3.09 / 0.14), 16.2 % | 16.77 | **2,483** | 39.2 |
+| 06:00-02:00 | 06:00-02:00 every day | 20 | 5.20 (5.02 / 0.18), 26.0 % | 14.80 | **2,191** | 44.5 |
 
-Night against daylight at the same site: **+1,456 modules a day (+147 %)**, from +9.98 h worked a day.
+Night against daylight at the same site: **+1,477 modules a day (+147 %)**, from +9.98 h worked a day.
 
 <!-- site_figures.py --write: end benban -->
 
 <!-- site_figures.py --write: begin benban prose (from docs/site-figures/; do not edit) -->
 
-From `docs/site-benban/benban_cases.json` (above) and the reference's `python3 site/site_run.py` at `6c6dd5c`: the night window gains more than its hours (+147 % modules for 20 h open a day against 11): it leaves out 14:00-18:00, the hottest hours, and loses less to heat (3.09 h) than 06:00-02:00 does (5.02 h), and less than daylight's 11 h do (4.05 h). Daylight at Benban is worse than at Bomen (991 against 1,351 a day, 6.79 h worked against 9.11). Modules an hour worked are not the same at both sites (146 at Benban, 148 at Bomen).
+From `docs/site-benban/benban_cases.json` (above) and the reference's `python3 site/site_run.py` at `6c6dd5c`: the night window gains more than its hours (+147 % modules for 20 h open a day against 11): it leaves out 14:00-18:00, the hottest hours, and loses less to heat (3.09 h) than 06:00-02:00 does (5.02 h), and less than daylight's 11 h do (4.05 h). Daylight at Benban is worse than at Bomen (1,005 against 1,351 a day, 6.79 h worked against 9.11). Modules an hour worked are the same at both sites (148 at Benban, 148 at Bomen): the cell is the limit, and its rovers keep up on the longer, narrower site.
 
 <!-- site_figures.py --write: end benban prose -->
 
