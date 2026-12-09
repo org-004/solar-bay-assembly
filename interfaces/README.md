@@ -91,7 +91,7 @@ wheel at 150 kN/m. The AF302 is rated, and with 0.25 damping it keeps 2.0 m/s fo
 | Program | Gains | Loses | Moves |
 |---|---|---|---|
 | Rover cell (Program 1) | A tyre a maker rates for the laden rover. | +26.3 kg a rover (2,445.1 kg empty; the envelope's summed added masses 2,135.0 kg, `transport.json` re-made). | Nothing: no layout, plan or score reads a changed field; `mass` is unchanged. |
-| Field placement (Program 3) | 2.0 m/s holds on a rated tyre. | Travel margin 0.6 mm at the stiff check (1.8 at the design). | Nothing on `main`: the scene's tyre is its own (`kTyreStiffness` 300 kN/m); it should take **215 kN/m** (locked corner 210 kN/m), a later task. |
+| Field placement (Program 3) | 2.0 m/s holds on a rated tyre. | Travel margin 0.6 mm at the stiff check (1.8 at the design). | Nothing on `main`: the scene's tyre is its own (`kTyreStiffness` 300 kN/m); it should take **215 kN/m** (locked corner 210 kN/m), a later task. On it (`--tyre-k 215`): **13.631 s** (9: 13.751, 8: 13.511; 6.826 without the entry), both types placed; 13.641 s at 150. |
 | Site (Program 5) | The fleet of 10 at 2.0 m/s holds. | 24,451 kg empty for 10 (+263 kg). | Still 2 drive-on trucks (payload and footprint; tyre to tyre 22 mm between rovers in file). `site/` reads no changed field. |
 
 ### 2026-12-09, task 374 (`374-put-the-soft-tyre`): the soft-tyre suspension that keeps 2 m/s over potholes, the design soils and the published charge voltage
