@@ -171,7 +171,12 @@ def c6(L, n):
     sets[0]["note"] = ("Set a stop's two modules at once within the rivet noses' capture (3 s, the "
                        "cell's); the arm then holds both until the four tack rivets are set "
                        "(line.rivets_held), a wait in the plan; the stop's second module_set is the "
-                       "same visit (layout/layout_pair.h).")
+                       "same visit (layout/layout_pair.h). C16 for the pair (the manager, task "
+                       "331): the two modules held in the gripper are one rigid carried load, the "
+                       "10 mm between them the product's design gap, not a clearance; against "
+                       "everything else the pair keeps 50 mm in free air and 15 mm in its working "
+                       "zone, which at a set is the rails under the pair and the modules either "
+                       "side of it (LayoutScene::AtWorkPoint).")
     L["work"] = [w for w in L["work"] if w not in takes[1:] and w not in sets[1:]]
     for a in L["approaches"]:
         if a["kind"] == "module_take":
