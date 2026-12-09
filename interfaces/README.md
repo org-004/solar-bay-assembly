@@ -35,10 +35,10 @@ depends on no program's code: `interfaces/BUILD.bazel` lists no dep on either.
 
 | File | What |
 |---|---|
-| `interfaces/rover_envelope.json` | The rover's envelope: width, length, height, ground clearance, mass, payload, speeds, tube axis height range, rotation range, end height difference, axial travel, grip, alignment error; (run 105) inner clear width, track, the field's acceleration, the cell floor's speed and acceleration; (run 145) wheelbase, steering lock, turning radius, the cradles' side-shift range, the masts' positions along the bay, the pile-free span; (run 194) the steering rate and its units' mass and power, pitch, the roll drive's added mass and the masts' speed and acceleration (these three open), and `bays`: the 9- and 8-module bays the rover carries, each a design case, asked for by module count; (task 327) the drive for a 15 % grade laden (`drive_*`: force to hold and to start, rolling resistance, weight on the driven wheels, traction ratio, wheel torque, mass, added mass, peak and added power), the sensors' summed mass and power, and `sensors`: the grip IMU, the profilers and the snapshot camera the placement controller reads, each asked for by name; (task 355) run 352's suspension (`suspension_*`: design point, the least that passes, added mass, lock time, locked corner stiffness, power; its form in `suspension_about`), the locked field speed `speed_travel_locked` and the tyre's widest section `tyre_section_width_max`. Each field has a unit, a value and its basis; `status` is `"set"`. The form, since run 145 the rover beneath the modules (run 140's machine), is in `form`, the last change in `set`, the record it replaced in `replaces`. |
+| `interfaces/rover_envelope.json` | The rover's envelope: width, length, height, ground clearance, mass, payload, speeds, tube axis height range, rotation range, end height difference, axial travel, grip, alignment error; (run 105) inner clear width, track, the field's acceleration, the cell floor's speed and acceleration; (run 145) wheelbase, steering lock, turning radius, the cradles' side-shift range, the masts' positions along the bay, the pile-free span; (run 194) the steering rate and its units' mass and power, pitch, the roll drive's added mass and the masts' speed and acceleration (these three open), and `bays`: the 9- and 8-module bays the rover carries, each a design case, asked for by module count; (task 327) the drive for a 15 % grade laden (`drive_*`: force to hold and to start, rolling resistance, weight on the driven wheels, traction ratio, wheel torque, mass, added mass, peak and added power), the sensors' summed mass and power, and `sensors`: the grip IMU, the profilers and the snapshot camera the placement controller reads, each asked for by name; (task 355) run 352's suspension (`suspension_*`: design point, the least that passes, added mass, lock time, locked corner stiffness, power; its form in `suspension_about`), the locked field speed `speed_travel_locked` and the tyre's widest section `tyre_section_width_max`; (task 362) run 360's drive at 2.0 m/s (`drive_power_continuous`, the `drive_*` values re-derived) and the battery charged at the cell (`battery_*`: cells, energy, mass, charge power and time, energy a cycle and a shift, string voltage, contact current; its form in `battery_about`). Each field has a unit, a value and its basis; `status` is `"set"`. The form, since run 145 the rover beneath the modules (run 140's machine), is in `form`, the last change in `set`, the record it replaced in `replaces`. |
 | `interfaces/rover_envelope_105_portal.json` | Run 105's straddle portal, form (b'), as run 105 set it, `status` `"superseded"` (run 145; `superseded` says by what and why). Kept, figures unchanged and readable, for the work landed on the portal: the portal cells (`rover_cell/layouts/rover_cell_v2*.json`, `rover_cell_v3.json`) read their figures here (`layout/layout_rover.h`, `RoverEnvelopePath`), and field placement's model of runs 104-127 is the portal's. Nothing new is built on it; it goes when no landed work reads it. |
 | `interfaces/rover_envelope.h` | Its reader, `cell::interfaces::RoverEnvelope`: hands out a figure only when the document's status is `"set"` (or `"superseded"`, a replaced record) and the value is a number, and throws `NotSet` otherwise; a bay's by `bay_value`, a sensor's by `sensor_value` (task 327). |
-| `interfaces/rover_envelope_test.cc` | The committed envelope is set, has every field with its unit, a value for each but the six left open, both bays of the mix at their holds (run 194), the drive's figures as its sizing derives them and the three sensors summed (task 327), the suspension and the 1.29 m body as run 352 derives them (task 355), each of run 145's fields with run 140's figure, figures that hold together; the portal's record is superseded and still hands out its figures; and the reader refuses what is not set. |
+| `interfaces/rover_envelope_test.cc` | The committed envelope is set, has every field with its unit, a value for each but the six left open, both bays of the mix at their holds (run 194), the drive's figures as its sizing derives them and the three sensors summed (task 327), the suspension and the 1.29 m body as run 352 derives them (task 355), the drive at 2.0 m/s and the battery as run 360 derives them (task 362), each of run 145's fields with run 140's figure, figures that hold together; the portal's record is superseded and still hands out its figures; and the reader refuses what is not set. |
 
 What it will hold, as the programs come to agree on it: the parts as all programs see
 them (the tube, the module, the rails, their tolerances), the form of a row of the
@@ -51,6 +51,89 @@ interfaces between the rover and the cell. Each arrives by a task, as above.
 metres, kilograms, seconds, radians, newtons.
 
 ## Changes
+
+### 2026-12-09, task 362 (`362-put-the-2-m-s-drive-and-the`): the drive at 2 m/s and the battery charged at the cell
+
+**What.** Ten drive values change, and fifteen fields are added (`drive_power_continuous` after
+`drive_added_power_peak`, fourteen `battery_*` after `suspension_level_power_peak`), all from run 360
+(docs/rover-drive/drive360.md on branch `org/360-drive-power`, `7e5233b`); field placement decided to
+keep 2.0 m/s with this drive and run 360's option B, charging at the cell on every visit (C15). A new
+top-level text, `battery_about`, gives the battery's form; `set` says the same. `mass` stays 1,500 kg.
+The drive's new 167.2 kg is the whole drive: it replaces 327's 120 kg and the +25 kg "motors for 2 m/s"
+runs 328 and 352 added (ours); the battery's 237.4 kg replaces the 152 kg run 352 counted (328: 100).
+Each figure is printed and checked by `docs/rover-drive/envelope362.py` (`--check`; output in
+`envelope362_output.txt`), which runs 360's and 352's scripts from their commits.
+
+| Field | Before | After | Basis |
+|---|---|---|---|
+| `drive_power_peak` | 9,276 W (at 1.0 m/s) | **21,507 W** | der (360): start up 15 % laden at 1 m/s² to 2.0 m/s, 9,140 N x 2.0 / 0.85 |
+| `drive_power_continuous` | - | **14,851 W** | der (360): climb 15 % laden at 2.0 m/s, 6,312 N; 3.32 kW a wheel against the PMS 120's S1 5.8 kW (pub) |
+| `drive_added_power_peak` | 6,335 W | 15,624 W | der: less run 140's 2,500 N at 2.0 m/s (5,882 W; 327 took both at 1.0) |
+| `drive_mass`, `drive_added_mass_max` | 120 kg | **167.2 kg** | der/pub/ours (360): 4 x (gear 25.5 + Heinzmann PMS 120 12.3 + inverter 4.0) |
+| `drive_added_mass_min` | 82 kg | 121.5 kg | ours (327's rule): 167.2 x (1 - 2,500 / 9,140) |
+| `drive_force_hold`, `_start` | 3,551, 7,884 N | 4,116, 9,140 N | der (327's method at 360's laden 2,828.6 kg; 327: 2,440 kg) |
+| `drive_driven_wheel_load` | 23,672 N | 27,442 N | der: as above |
+| `drive_traction_ratio_start` | 0.333 | 0.333 | der: every term scales with mass; Brixius firm 0.652 (1.96x; was 2.0x), medium 1.25x (was 1.4x), soft cannot start (as before) |
+| `drive_wheel_torque_peak` | 552 N m | 640 N m | der (360): the wheel gear is sized at it |
+| `battery_added_mass` | - | **237.4 kg** | pub/ours (360): 336 Toshiba SCiB 20 Ah LTO cells (14 modules' worth, 14 kg / 24 cells) x 1.15 pack + 2 contact collectors x 6 kg |
+| `battery_cells_series` / `_parallel` | - | 21 / 16 | der (this task, R2): see the contacts' voltage below |
+| `battery_energy_nominal` / `_usable` | - | 15.456 / 13.138 kWh | pub (SCiB: 85 % usable) |
+| `battery_charge_power`, `_charge_time` | - | 46.4 kW, 137.4 s | der (360): 3 C, in the 147.4 s visit less 10 s (ours) |
+| `battery_energy_cycle`, `_shift` | - | 2.142, 56.6 kWh | der (360): at the 2 m/s reach on the design grade mix (ours), 10 h shift (ours) |
+| `battery_shift_need` | - | 12.194 kWh | der (360): 27 cycles' shortfall + a cycle, of 13.138 usable (margin 0.94 kWh) |
+| `battery_string_voltage_max` / `_nominal` | - | **58.8** / 48.3 V | der: 21 x 2.8 V (360's, ours) / 21 x 2.3 V (pub) |
+| `battery_contact_current_max` / `_rated` | - | 1,004 / 1,200 A | der (46.4 kW at 21 x 2.2 V, ours) / pub (Enduro+, 2 x 600 A) |
+
+Energies are in J in the file (SI, as `about` says); kWh here.
+
+**The contacts' voltage (R2).** Run 360's string, 24 cells (two 12-cell modules), charges at 67.2 V,
+over the Enduro+ contacts' UL 583 listing at 60 V DC. A 21-cell string of the same 336 cells (21 x 16)
+charges at 58.8 V (margin 1.2 V), keeps the energy, the 3 C charge, the shift balance (12.19 of 13.14 kWh)
+and the mass (237.4 kg), takes 920 A on average and 1,004 A at the lowest charge (2 x 600 A sets, margin
+196 A), and sits in the 48 V class of the drive's motors (44 V at the shift's lowest charge, where a
+40.4:1 gear instead of 44:1 keeps 2.0 m/s, motor 16.7 of 27.75 N m peak). It is chosen. A 12-cell string
+(one module) needs 1,756 A and is below the motors' class. 21 is not a multiple of the module's 12: the
+pack is built of cells (ours), at the module's mass a cell; the 2.8 V a cell is 360's (ours).
+
+**The heavier rover against what was sized lighter (R3).** Run 352's suspension script re-run at the
+rover's 2,418.3 kg (was 2,258.7) with 360's drive at the wheel (unsprung 67.8 kg a corner, was 60.0; the
+inverter on the body, ours); the spring is sized on the sprung load, so the frequencies hold:
+
+| Check | Before | After | Limit | Margin after |
+|---|---|---|---|---|
+| Suspension design point (2.0 Hz, 0.3): tube stress, 50 mm steps to 2.0 m/s | 152.6 MPa | 152.9 MPa | 174 MPa | +21.1 |
+| Least point (2.5 Hz, 0.4): tube stress | 172.4 MPa | 172.0 MPa | 174 MPa | +2.0 |
+| Travel, design / least | 31.5 / 24.9 mm | 31.3 / 24.5 mm | fields 32 / 25 mm | 0.7 / 0.5 mm |
+| Spring a corner, design / least | 95.9 / 149.8 kN/m | 101.0 / 157.8 kN/m | | |
+| Static pressure (40 mm plunger), gas volume at it | 47.4 bar, 0.109 l | 49.9 bar, 0.109 l | 210 bar (SBO210) | |
+| 352's least re-chosen over its grid | 2.5 Hz, 0.4, 25 mm | 2.5 Hz, 0.4, 25 mm | | |
+| 327's start on 15 %: force / traction | 7,884 N / 0.333 | 9,140 N / 0.333 | drive 9,140 N / firm 0.652 | 0 N / 1.96x |
+
+No part fails: the suspension's fields and its 109.1 kg stay as they are (a heavier body on the same
+frequency rides the steps as before); the drive is sized at the heavier mass by construction.
+
+**Why.** At 2.0 m/s, 327's 9,276 W holds 2.0 m/s laden only to 5 % (1.30 m/s up 15 %), and then 10 rovers
+no longer serve the 2 m/s reach of 1,192 m (11 needed, run 360); and the envelope carried no battery.
+Task 359 reads `drive_power_peak` as the entry's power limit, so it must be right first.
+
+**Gains and losses.**
+
+| Program | Gains | Loses | Moves |
+|---|---|---|---|
+| Rover cell (Program 1) | A rover that keeps 2.0 m/s on the field's grades without a battery swap or a shift-long pack. | **The cell must now provide**, at each rover stop: floor contacts under the rover (Enduro+ class, 2 x 600 A, ≤ 60 V), about 46 kW for 137.4 s of each 147.4 s visit, two ~50 kW chargers (two rovers overlap at the cell) and that power on site, which nothing counts yet (no layout, mass in transit or power figure). The rover is +284.6 kg on the envelope's sum (+47.2 drive, +237.4 battery); 2,418.3 kg everything counted (+107.6 on 352's 2,310.7). | Nothing: the cell's layouts carry their own rover figures and read no changed field; no layout, plan, score or check report changes. |
+| Field placement (Program 3) | The entry's power limit for task 359 is now the 2.0 m/s figure (21,507 W) with its basis; the fleet of 10 serves the 2 m/s reach on the design grades. | Nothing landed: no placement code reads a `drive_*` or `battery_*` field (the scene's drive is `kDriveForce` 2,500 N). | Nothing: `placement_sweep --mix` prints the same before and after (12.329 s a bay, 6.053 s without the entry); the ten standard sweeps read the same scene inputs, so none moves. |
+| Site (Program 5) | The 2.0 m/s the site model assumes is now backed by the drive on the design grades. | Nothing. | Nothing: `site/site_inputs.py` reads `speed_travel`, `accel_travel`, `turning_radius`, `length`, `width`, none changed; `site/site_run.py` prints the same before and after (3,819 modules a day, 2.368 MW a day). The 24,183 kg fleet of 10 (360) still goes on 2 drive-on trucks. |
+
+Generated records remade (R5): `tools/video/transport.py` now counts `battery_added_mass` with the
+other additions, so `docs/transport/transport.json` (`tools/video/transport.sh`) and README.md's
+transport section (`tools/evolution/pages.py write`): the rover there is 1,823.7 -> 2,108.3 kg (the
+envelope's sum; it leaves out the scene's masts, carriages and wheels and the reeving, 310 kg), 9 a truck
+by payload instead of 11, still **2 trucks** for 10 (6 a truck by width), the system 3. The pictures do
+not change. `docs/rover-drive/drive327.py` now reports the drive fields as differing (it sizes at 327's
+2,440 kg); `envelope362.py` is the check.
+
+The repair queued: none fails. Open: the 1.2 V voltage margin and the 2.8 V a cell rest on 360's charge
+voltage (ours) and want the cell maker's and the contact maker's check; the 21-cell pack is ours.
 
 ### 2026-12-09, task 355 (`355-put-the-rover-s-suspension`): the suspension for 2 m/s and the 1.29 m body
 
