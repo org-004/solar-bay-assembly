@@ -93,8 +93,7 @@ class Figures:
         return '<data value="%s" data-key="%s">%s</data>' % (esc(value), esc(key), esc(text))
 
     def tag(self, how="Simulation"):
-        return '<span class="sim">%s &middot; <code class="commit">%s</code></span>' % (
-            esc(how), esc(self.commit))
+        return '<span class="sim">%s</span>' % esc(how)
 
 
 # ---------------------------------------------------------------- the tree

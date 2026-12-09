@@ -63,6 +63,7 @@ data { font-variant-numeric: tabular-nums; }
 }
 .banner .rev { margin-left: auto; }
 .banner .commit { font-size: 1em; }
+.banner a { text-decoration-color: var(--ink-3); }
 .top, main, .titleblock {
   max-width: var(--col); margin-inline: auto;
   padding-left: max(var(--gutter), env(safe-area-inset-left, 0px));
@@ -89,7 +90,6 @@ h3 { font-size: 1.3rem; line-height: 1.25; letter-spacing: -.01em; font-stretch:
 
 /* provenance: how a figure is known, and the commit it was computed from */
 .sim { display: inline-block; font: 400 .7rem/1.5 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--ink-3); }
-.sim .commit { font-size: 1em; text-transform: none; }
 
 /* hero: the pitch beside the site, drawn to scale */
 .hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; padding-block: clamp(1.5rem, 5vw, 4rem) 0; }
