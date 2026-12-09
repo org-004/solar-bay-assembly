@@ -137,7 +137,9 @@ def sources(got):
     want["mw_per_day"] = grab(r"MW a day: ([\d.]+) MWdc", s)
     want["days_site"], want["days_1gw"], want["days_target"], want["systems_1gw_90d"] = grab(
         r"the site ([\d.]+), 100 MW [\d.]+, 1 GW ([\d.]+); working systems for 1 GW in (\d+) days: (\d+)", s, 4)
-    want["site_modules"], want["site_mw"] = grab(r"; (\d+) modules of [\d.]+ W in \d+ bays, ([\d.]+) MWdc", s, 2)
+    want["site_modules"], want["site_bays"], want["site_mw"] = grab(
+        r"; (\d+) modules of [\d.]+ W in (\d+) bays, ([\d.]+) MWdc", s, 3)
+    want["hero_bays_set"] = int(want["site_bays"] * 0.5)   # the drawing is taken when half are set
     want["fleet"], want["hours_a_day"], want["moves"] = grab(
         r"case: fleet (\d+), field speed [\d.]+ m/s, uptime [\d.]+, (\d+) h a day, .*?, (\d+) moves of", s, 3)
     want["crew"] = grab(r"people a shift feeding the cell \(ours\): (\d+)", s)
@@ -157,6 +159,20 @@ def sources(got):
     want["physics_share"] = (meas["physics_share"], 100.0)
     want["process_all_s"] = card["process"]["all_s"]
     want["process_assumed_s"] = card["process"]["all_assumed_s"]
+
+    for g in card["gates"]:
+        scale = 1000.0 if g["unit"] == "m" else 1.0
+        want["gate." + g["name"]] = (g["figure"], scale)
+        want["limit." + g["name"]] = (g["limit"], scale)
+
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("rail_design", os.path.join(TREE, "docs/rover-cell-rail-790/rail.py"))
+    rail = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(rail)
+    margins = [r[5] for r in rail.checks()]
+    want["joint_checks"] = len(margins)
+    want["joint_least_margin"] = min(margins)
+    want["joint_grip_left_mm"] = rail.GRIP["ABP-4U8-M6"][1] - rail.grip_rows()[2]
 
     rec = load("field_placement/recording.json")
     want["placement_s"] = rec["seconds_without_entry"]
@@ -238,6 +254,8 @@ def main():
         if page.scripts:
             fail("the page runs %d scripts" % page.scripts)
         for tag, ref in page.refs:
+            if ref.startswith("#"):   # a place on this page
+                continue
             outside = re.match(r"[a-z]+:", ref)
             if tag in ("img", "link", "script", "source", "video") and outside:
                 fail("the page loads %s from outside" % ref)

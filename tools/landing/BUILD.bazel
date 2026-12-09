@@ -11,13 +11,17 @@ py3_test(
     size = "medium",
     srcs = [
         "build.py",
+        "drawing.py",
         "//kpi:site.py",
         "//tools:evolution/bay_types.py",
         "//tools:evolution/pages.py",
     ],
-    data = [
+    data = glob(["fonts/*"]) + [
         "page.html",
         "style.css",
+        "//docs/rover-cell-line-k:module.gif",
+        "//docs/rover-cell-rail-790:rail.py",
+        "//docs/site:site.gif",
         "//docs/evolution",
         "//docs/img:bay_placement_3d.gif",
         "//field_placement:recording.json",
