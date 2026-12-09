@@ -1,0 +1,82 @@
+<!-- table:drive -->
+| drive (R1, run 360 at its converged mass) | value | basis |
+|---|---|---|
+| rover, everything counted / laden with the bay of 9 | 2,418.3 / 2,828.6 kg | der (360) |
+| continuous: climb 15 % laden at 2.0 m/s | 14,851 W; 6,312 N | der (360) |
+| peak: start up 15 % laden at 1 m/s^2, to 2.0 m/s | 21,507 W; 9,140 N | der (360) |
+| drive mass: 4 x (gear + PMS 120 + inverter) | 4 x (25.5 + 12.3 + 4.0) = 167.2 kg | der / pub / ours (360) |
+| added over run 140's 2,500 N drive (min, max) | 121.5, 167.2 kg | ours (327's rule) |
+| replaces | 327's drive 120 kg and 328/352's motors for 2 m/s +25 kg; 352's battery 152 kg (328: 100) | der (360) |
+<!-- /table:drive -->
+
+<!-- table:strings -->
+| string (Toshiba SCiB 20 Ah cells) | V nominal / at full charge | A at the contacts mean / max | shift need of usable kWh | kg (with collectors) |  | against the ratings |
+|---|---|---|---|---|---|---|
+| 24s14p (336 cells) | 55.2 / 67.2 | 805 / 878 (2 sets) | 12.19 of 13.14 | 237.4 | 360's | 67.2 V > 60 V listed |
+| 21s16p (336 cells) | 48.3 / 58.8 | 920 / 1,004 (2 sets) | 12.19 of 13.14 | 237.4 | **chosen** | within |
+| 12s28p (336 cells) | 27.6 / 33.6 | 1,610 / 1,756 (3 sets) | 12.19 of 13.14 | 243.4 | fails | 1,756 A > 1,200 A of 2 sets; 48 V motors' class: below it |
+<!-- /table:strings -->
+
+<!-- table:battery -->
+| battery and charging (R2) | value | basis |
+|---|---|---|
+| chemistry, cells | LTO, Toshiba SCiB 20 Ah, 336 cells = 14 module-equivalents of 2p12s | pub (360: SCIB_MOD) |
+| string | 21s16p: 48.3 V nominal, 58.8 V at 2.8 V a cell | der / ours (2.8 V: 360) |
+| energy nominal / usable (85 %) | 15.46 / 13.14 kWh | pub (SCIB) |
+| mass | 237.4 kg (cells as modules' 14 kg / 24 cells x 1.15 pack + 2 collectors x 6 kg) | pub / ours (360) |
+| charge a visit | 46.4 kW for 137.4 s of the 147.4 s visit (3 C) | der (360) |
+| energy a bay cycle / a 10 h shift | 2.142 / 56.6 kWh | der (360) |
+| shift need (shortfall summed + a cycle) / usable | 12.19 / 13.14 kWh | der (360) |
+| contact current mean / at the lowest charge (2.2 V a cell) | 920 / 1,004 A of 2 x 600 A | der / pub ENDURO |
+| 48 V motors at the shift's lowest charge (2.1 V a cell) | 44.1 V: gear 40.4:1 (360: 44.0) keeps 2.0 m/s; motor 11.5 / 16.7 N m cont. / peak (S1 18.5, peak 27.75) | der / pub PMS120 |
+<!-- /table:battery -->
+
+<!-- table:start -->
+| 327's start on 15 % (R3) | before: 327, 2,440 kg laden | after: 2,828.6 kg laden | limit | margin after |
+|---|---|---|---|---|
+| hold | 3,551 N | 4,116 N |  |  |
+| start at 1 m/s^2 | 7,884 N | 9,140 N | drive 9,140 N (360) | +0 N |
+| wheel torque, peak | 552 N m | 640 N m | gear sized at it (360) | 0 |
+| traction to start (of the weight on 4 driven wheels) | 0.333 | 0.333 | firm 0.652 | x1.96 |
+| medium soil (Brixius, its own rolling) | 0.375 of 0.522 | 0.388 of 0.485 |  | x1.25 |
+| soft soil | 0.484 of 0.319 | 0.515 of 0.288 |  | cannot start (327: out of scope) |
+<!-- /table:start -->
+
+<!-- table:suspension -->
+| point (frequency held: the spring is sized on the sprung load) | rover / unsprung kg a corner, before | after | tube MPa, 50 mm steps to 2.0 m/s | limit | margin after | travel mm | spring kN/m a corner | static bar (40 mm plunger) | gas l at it | grip kN (5.0 down) | lockbolt N (810) | field speed m/s |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| design: 2 Hz, zeta 0.3 | 2,258.7 / 60.0 | 2,418.3 / 67.8 | 152.6 -> **152.9** | 174 | +21.1 | 31.5 -> 31.3 | 95.9 -> 101.0 | 47.4 -> 49.9 | 0.109 -> 0.109 | 3.93 -> 3.94 | 327 -> 328 | 2 -> 2 |
+| least: 2.5 Hz, zeta 0.4 | 2,258.7 / 60.0 | 2,418.3 / 67.8 | 172.4 -> **172.0** | 174 | +2.0 | 24.9 -> 24.5 | 149.8 -> 157.8 | 47.4 -> 49.9 | 0.070 -> 0.070 | 4.33 -> 4.32 | 377 -> 375 | 2 -> 2 |
+<!-- /table:suspension -->
+
+<!-- table:choose -->
+- 352's choice re-run over its grid at 2,418.3 kg: least 2.5 Hz, zeta 0.4, travel 25 mm (352: 2.5 Hz, 0.4, 25 mm)
+<!-- /table:choose -->
+
+fields:
+  drive_force_hold = 4116
+  drive_force_start = 9140
+  drive_driven_wheel_load = 27442
+  drive_traction_ratio_start = 0.333
+  drive_wheel_torque_peak = 640
+  drive_mass = 167.2
+  drive_added_mass_min = 121.5
+  drive_added_mass_max = 167.2
+  drive_power_peak = 21507
+  drive_added_power_peak = 15624
+  drive_power_continuous = 14851
+  battery_added_mass = 237.4
+  battery_cells_series = 21
+  battery_cells_parallel = 16
+  battery_energy_nominal = 5.56416e+07
+  battery_energy_usable = 4.72968e+07
+  battery_charge_power = 46368
+  battery_charge_time = 137.4
+  battery_energy_cycle = 7.7112e+06
+  battery_energy_shift = 2.03864e+08
+  battery_shift_need = 4.38984e+07
+  battery_string_voltage_max = 58.8
+  battery_string_voltage_nominal = 48.3
+  battery_contact_current_max = 1004
+  battery_contact_current_rated = 1200
+EXIT 0
