@@ -46,15 +46,15 @@ The same for the case of the site model's table where the cell is the limit, fle
 
 ### The working system on the road: 1 truck for the cell, 2 trucks for the rovers
 
-**A working system arrives on 3 trucks, with no crane:** the cell's skids are winched on and off a tilt-bed, and the rovers drive themselves up a yard ramp. Drawn from the model at [`accf198`](https://github.com/org-004/solar-bay-assembly/commit/accf198), version v52 (`rover_cell_line_k`); the trucks are counted from the scored mass and the road limits, not chosen for the picture.
+**A working system arrives on 3 trucks, with no crane:** the cell's skids are winched on and off a tilt-bed, and the rovers drive themselves up a yard ramp. Drawn from the model at [`f48fd68`](https://github.com/org-004/solar-bay-assembly/commit/f48fd68), version v53 (`rover_cell_line_l`); the trucks are counted from the scored mass and the road limits, not chosen for the picture.
 
 ![The whole working system on the road: the cell on 1 truck and 10 rovers on 2 trucks, 3 trucks in all](docs/transport/system.png)
 
-The cell's 1 truck and the rovers' 2 trucks side by side: 13,201.7 kg of cell and 18,237.0 kg of rovers, every truck inside the legal gross, height and width; the tightest margin of all is the 53 ft flatbed's width 0.8 mm (2.5900 of 2.5908 m).
+The cell's 1 truck and the rovers' 2 trucks side by side: 10,845.8 kg of cell and 18,237.0 kg of rovers, every truck inside the legal gross, height and width; the tightest margin of all is the 53 ft flatbed's width 0.8 mm (2.5900 of 2.5908 m).
 
-![The chosen cell v52 stowed on 1 truck, a person beside it for scale](docs/transport/cell.png)
+![The chosen cell v53 stowed on 1 truck, a person beside it for scale](docs/transport/cell.png)
 
-The chosen cell as it travels, every arm at its stow pose: **13,201.7 kg** in transit (the scorecard) on 1 truck. Landoll 440B-53 with skids a and b: 13,201.7 kg on the deck, 66,352 lb gross of 80,000, 3.813 m high of 4.115, tightest margin width 0.153 m (2.438 of 2.591 m).
+The chosen cell as it travels, every arm at its stow pose: **10,845.8 kg** in transit (the scorecard) on 1 truck. Landoll 440B-53 with skids a and b: 10,845.8 kg on the deck, 61,158 lb gross of 80,000, 3.813 m high of 4.115, tightest margin width 0.153 m (2.438 of 2.591 m).
 
 ![The same cell set down and working, from the same camera](docs/transport/working.png)
 
@@ -72,22 +72,22 @@ What is the model's own geometry: the cell (stowed, the checker's transport mode
 
 ### The rover cell: two 20 ft platforms and a rover in the lane
 
-Seconds a module over the owner's mix: three bays back to back of 8 modules and three of 9, all the seconds over all 51 modules, (cycle time at 8 + cycle time at 9) / 17. One layout builds both: `rover_cell_line_k` and its 8-module twin `rover_cell_line_k_m8`.
+Seconds a module over the owner's mix: three bays back to back of 8 modules and three of 9, all the seconds over all 51 modules, (cycle time at 8 + cycle time at 9) / 17. One layout builds both: `rover_cell_line_l` and its 8-module twin `rover_cell_line_l_m8`.
 
 | Version | Seconds a module, mix | Bay of 8 modules | Bay of 9 modules | Worse type | Lower bound, mix |
 |---|---|---|---|---|---|
-| v52 | **15.58 s** (planned) | 16.09 s | 15.13 s | 8 modules, 16.09 s | 9.64 s |
+| v53 | **17.87 s** (planned) | 18.80 s | 17.04 s | 8 modules, 18.80 s | 10.14 s |
 
-Mass in transit, the whole cell (`rover_cell/mass/rows.csv`): **13201.7 kg**; platform a 6842.1 kg, platform b 6359.6 kg, each at most 13608.0 kg; 7254.4 kg of it not on a published figure (derived 5938.8 kg, ours 1315.6 kg); the robotics alone 7824.0 kg.
+Mass in transit, the whole cell (`rover_cell/mass/rows.csv`): **10845.8 kg**; platform a 6888.2 kg, platform b 3957.6 kg, each at most 13608.0 kg; 5977.6 kg of it not on a published figure (derived 4704.3 kg, ours 1273.3 kg); the robotics alone 5865.0 kg.
 
-![v52  2026-12-08  Line K: line J with four KR 20 rivet arms in place of eight, each module held for its two tack rivets; cycle 136.16 s per bay (planned), 10 arms](docs/evolution/v52.gif)
+![v53  2026-12-09  Line L: one KR 210 on line K's pedestal sets both modules of a stop at once with a two-module gripper; cycle 153.35 s per bay (planned), 9 arms](docs/evolution/v53.gif)
 
-The recording shows a bay of 9 modules (`rover_cell_line_k`).
+The recording shows a bay of 9 modules (`rover_cell_line_l`).
 
 | Version | Cycle time | One bay | Failures per bay | Physics share | Arms | Part count | Placement error | Mass in transit | Gates |
 |---|---|---|---|---|---|---|---|---|---|
-| v52, 9 modules | 136.16 s per bay (planned) | 146.95 s | 0.166 | 0.902 | 10 | 39 | none | 13201.7 kg (whole cell) | all 7 pass |
-| v52, 8 modules | 128.71 s per bay (planned) | 143.66 s | 0.15 | 0.873 | 10 | 39 | none | 13201.7 kg (whole cell) | all 6 pass |
+| v53, 9 modules | 153.35 s per bay (planned) | 163.54 s | 0.166 | 0 | 9 | 37 | none | 10845.8 kg (whole cell) | all 7 pass |
+| v53, 8 modules | 150.38 s per bay (planned) | 157.92 s | 0.149 | 0 | 9 | 37 | none | 10845.8 kg (whole cell) | all 6 pass |
 
 [The rover cell: two 20 ft platforms and a rover in the lane: progress and versions](rover_cell/progress.md)
 

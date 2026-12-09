@@ -1,18 +1,18 @@
 {
  "about": "Written by tools/video/transport.sh (tools/video/transport.py); README's transport section is written from it by tools/evolution/pages.py. Masses from the chosen version's scorecard, the rover from interfaces/rover_envelope.json, the fleet from site/reference_site.json, trucks from docs/transport/vehicles.json.",
  "command": "tools/video/transport.sh",
- "commit": "accf198",
- "version": "v52",
- "layout": "rover_cell_line_k",
+ "commit": "f48fd68",
+ "version": "v53",
+ "layout": "rover_cell_line_l",
  "cell": {
-  "mass_kg": 13201.7,
+  "mass_kg": 10845.8,
   "loads_kg": {
-   "a": 6842.1,
-   "b": 6359.6
+   "a": 6888.2,
+   "b": 3957.6
   },
   "stowed_top_m": {
    "a": 2.8736,
-   "b": 2.8736
+   "b": 2.1533
   },
   "trucks": [
    {
@@ -21,15 +21,15 @@
      "a",
      "b"
     ],
-    "load_kg": 13201.7,
-    "gross_kg": 30096.6,
+    "load_kg": 10845.8,
+    "gross_kg": 27740.7,
     "height_m": 3.8134,
     "legal": true,
     "margins": {
      "gross": {
-      "figure": 30096.6464,
+      "figure": 27740.7464,
       "limit": 36287.3896,
-      "margin": 6190.7432,
+      "margin": 8546.6432,
       "unit": "kg"
      },
      "height": {
@@ -245,7 +245,7 @@
  "pictures": {
   "cell": {
    "path": "docs/transport/cell.png",
-   "bytes": 103582,
+   "bytes": 101871,
    "width": 1200,
    "camera": {
     "lookat": [
@@ -262,7 +262,7 @@
   },
   "working": {
    "path": "docs/transport/working.png",
-   "bytes": 99328,
+   "bytes": 104639,
    "width": 1200,
    "camera": {
     "lookat": [
@@ -314,7 +314,7 @@
   },
   "system": {
    "path": "docs/transport/system.png",
-   "bytes": 128142,
+   "bytes": 123138,
    "width": 1200,
    "camera": {
     "lookat": [
