@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Pages, captions and registry entries from rover_cell/versions.json and rover_cell/scores/*.json.
 
-The README's results block opens with the site's section, written from docs/site/site.json
-(task 334; tools/video/site_film.sh makes it and the films from a record of the site model), then
-the working system on its trucks, written from docs/transport/transport.json (task 338;
-tools/video/transport.sh makes it and the pictures), and ends with the field placement's section, written from its own
-record, field_placement/recording.json (task 189; tools/video/placement_record.sh makes the
-record and its GIF from a placement_sweep --baseline run).
+The README's generated block (between the lines below) opens with "## Results": a table of each part's
+measure now, read from the same records as its section, then the sections in the order the work goes: the
+rover cell, from the registry; the field placement, from field_placement/recording.json (task 189;
+tools/video/placement_record.sh); the site, from docs/site/site.json (task 334; tools/video/site_film.sh),
+its labelled cases one line each, shown in full in site/README.md; the working system on its trucks, from
+docs/transport/transport.json (task 338; tools/video/transport.sh). It ends with "## Run it" on the chosen
+layout. The title, the opening paragraph and the tree are written by hand.
 
 Usage:
   pages.py write [--root DIR]     write <program>/progress.md, the cycle-time
@@ -616,25 +617,40 @@ def chart_svg(reg, d):
 
 # ---------------------------------------------------------------- README
 
-def mix_lines(reg, v):
-    """The README's lead for a version whose card states the mix: seconds a module over
-    three bays of 8 and three of 9, each type's, the worse and the bound."""
+def mix_of(reg, v):
+    """The mix's measures of a version's card by name ({} when the card states no mix)."""
     card = reg.card(v) or {}
     ms = {m["name"]: m.get("value") for m in (card.get("mix") or {}).get("measures", [])}
-    if ms.get("s_per_module") is None:
+    return ms if ms.get("s_per_module") is not None else {}
+
+
+def mix_lines(reg, v):
+    """The rover cell's lead for a version whose card states the mix: seconds a module over
+    three bays of 8 and three of 9, the worse type and the bound."""
+    ms = mix_of(reg, v)
+    if not ms:
         return []
     s = lambda name: "none" if ms.get(name) is None else "%.2f s" % ms[name]
     worse = "8" if (ms.get("s_per_module_m8") or 0) > (ms.get("s_per_module_m9") or 0) else "9"
     m8 = m8_of(v)
-    head = ["Version", "Seconds a module, mix", "Bay of 8 modules", "Bay of 9 modules", "Worse type",
-            "Lower bound, mix"]
-    row = [v["id"], "**%s** (planned)" % s("s_per_module"), s("s_per_module_m8"), s("s_per_module_m9"),
-           "%s modules, %s" % (worse, s("s_per_module_worse")), s("s_per_module_bound")]
-    return (["Seconds a module over the owner's mix: three bays back to back of 8 modules and three of "
-             "9, all the seconds over all 51 modules, (cycle time at 8 + cycle time at 9) / 17. One "
-             "layout builds both: `%s` and its 8-module twin `%s`." % (
-                 layout_of(v), layout_of(m8) if m8 else card["mix"].get("layout_m8", "")), ""]
-            + table(head, [row]) + [""])
+    return ["**%s** a module over the owner's mix (planned), %s: three bays of 8 modules and three of 9 "
+            "back to back, all the seconds over all 51 modules, (cycle time at 8 + cycle time at 9) / 17. "
+            "The worse type is %s modules, %s a module; the lower bound for the mix is %s. One layout "
+            "builds both: `%s` and its 8-module twin `%s`." % (
+                s("s_per_module"), v["id"], worse, s("s_per_module_worse"), s("s_per_module_bound"),
+                layout_of(v), layout_of(m8) if m8 else (reg.card(v) or {})["mix"].get("layout_m8", "")), ""]
+
+
+def same_or_each(values):
+    """One value when the bay types agree on it, else each, 9 modules first: '9' or '9 / 8'."""
+    return values[0] if len(set(values)) == 1 else " / ".join(values)
+
+
+def equipment_lines(reg, vs):
+    """The cell's equipment and placement error, once for both bay types (one cell)."""
+    f = lambda name, get: same_or_each([get(reg, v, name) for v in vs])
+    return ["The cell: %s arms, %s pieces of equipment, placement error %s." % (
+        f("arms", plain), f("part_count", plain), f("placement_mm", known_cell)), ""]
 
 
 def results_block(reg):
@@ -652,27 +668,31 @@ def results_block(reg):
         if best is None:
             L += ["No version yet.", "", link, ""]
             continue
-        card = reg.card(best)
         L += mix_lines(reg, best)
-        L += mass_lines(reg, best)
         L += ["![%s](%s)" % (alt_text(reg, best), best["recording"]), ""]
         m8 = m8_of(best)
         if m8:
             L += ["The recording shows a bay of 9 modules (`%s`)." % layout_of(best), ""]
         bay = of_bays(reg, [best])
+        ms = mix_of(reg, best)
+        types = [(best, "9 modules" if m8 else best["id"], "s_per_module_m9")] + (
+            [(m8, "8 modules", "s_per_module_m8")] if m8 else [])
         rows = []
-        for v, label in [(best, best["id"] + (", 9 modules" if m8 else ""))] + (
-                [(m8, best["id"] + ", 8 modules")] if m8 else []):
+        for v, label, per_module in types:
             c = reg.card(v)
-            rows.append([label, cycle_cell(reg, v) + ("" if cycle_known(reg, v) == "none"
-                         else " (%s)" % cycle_known(reg, v))] + ([one_bay(reg, v)] if bay else []) + [
-                         plain(reg, v, "failures_per_bay"), plain(reg, v, "physics_share"),
-                         plain(reg, v, "arms"), plain(reg, v, "part_count"),
-                         known_cell(reg, v, "placement_mm"), mass_cell(reg, v),
+            rows.append([label] + (["none" if ms.get(per_module) is None else "%.2f s" % ms[per_module]]
+                                   if ms else []) +
+                        [cycle_cell(reg, v) + ("" if cycle_known(reg, v) == "none"
+                                               else " (%s)" % cycle_known(reg, v))] +
+                        ([one_bay(reg, v)] if bay else []) +
+                        [plain(reg, v, "failures_per_bay"), plain(reg, v, "physics_share"),
                          gate_status(c) if c else "none"])
-        L += table(["Version", "Cycle time"] + (["One bay"] if bay else []) + ["Failures per bay", "Physics share", "Arms",
-                    "Part count", "Placement error",
-                    "Mass in transit", "Gates"], rows) + ["", link, ""]
+        L += table(["Bay, " + best["id"] if m8 else "Version"] + (["Seconds a module"] if ms else []) +
+                   ["Cycle time"] + (["One bay"] if bay else []) +
+                   ["Failures per bay", "Physics share", "Gates"], rows) + [""]
+        L += equipment_lines(reg, [v for v, _, _ in types])
+        L += mass_lines(reg, best) or ["Mass in transit: %s." % mass_cell(reg, best), ""]
+        L += [link, ""]
     return "\n".join(L)
 
 
@@ -732,8 +752,7 @@ def site_lines(root):
               "**%s** modules a day, the site in %.1f days." % (
                   case, best["commit"], "{:,}".format(int(round(best["modules_per_day"]))), best["days"]), ""]
     L += crew_lines(r)
-    L += second_site_lines(root)
-    L += cell_window_lines(root)
+    L += labelled_cases_lines(root)
     L += ["[The site model](site/README.md)", ""]
     return L
 
@@ -741,13 +760,14 @@ def site_lines(root):
 SECOND_SITE = ("docs/site-benban/benban_night.json", "docs/site-benban/benban_cases.json")
 
 
-def second_site_lines(root):
-    """Task 380: a second case at another site, below the reference and under its own heading, from the
-    labelled film's JSON and site_windows.py's cases (tools/video/site_film_second.sh writes both). Never the
-    system's figure. Nothing when the files are absent."""
+def second_site_case(root):
+    """Task 380: a second case at another site, from the labelled film's JSON and site_windows.py's cases
+    (tools/video/site_film_second.sh writes both): (the film's case, the daylight case), or None when the
+    files are absent. Never the system's figure; the README lists it under the labelled cases and the site
+    model's README shows it in full."""
     film_path, cases_path = (os.path.join(root, p) for p in SECOND_SITE)
     if not os.path.exists(film_path):
-        return []
+        return None
     r, cs = load_json(film_path), load_json(cases_path)
     f = r["films"].get("gif")
     if not f or not os.path.exists(os.path.join(root, f["path"])):
@@ -759,43 +779,21 @@ def second_site_lines(root):
              and abs(c["hours"] - r["hours_a_day"]) < 1e-9]
     if not night or "daylight" not in by:
         raise Error("%s: the film's case is not one of %s's, or no daylight case" % (SECOND_SITE[0], SECOND_SITE[1]))
-    n, d = night[0], by["daylight"]
-    label = n["label_site"]
-    commit = r["commit"]
-    link = commit if "+" in commit or commit == "unknown" else "[`%s`](%s%s)" % (commit, REPO_URL, commit)
-    fmt = lambda v: "{:,}".format(int(round(v)))
-    return ["#### A second case at another site, not the system's figure: Benban plot 16-2 (Egypt), worked at night", "",
-            "**%s**" % label, "",
-            "The figure above is the reference: Bomen, by daylight. This is the same working system (%d rovers, cell %s, "
-            "reset %g min) at a second site, rebuilt like Bomen at %.1f MWdc, where night work is lawful: day against "
-            "night at one site, never beside the reference as an equal." % (n["fleet"], n["version"], n["reset"], n["mw"]),
-            "",
-            "![%s](%s)" % (label.replace("[", "").replace("]", ""), r["films"]["gif"]["path"]), "",
-            "| At this site, the same system | Window | Hours worked a day (the weather's loss) | Modules a day |",
-            "|---|---|---|---|"] + [
-            "| %s | %s | %.2f (%.2f lost: heat %.2f, gust %.2f) | %s%s%s |" % (
-                c["name"], c["label"].split(" (")[0].split(": ", 1)[-1], c["hours"], sum(c["weather"]["lost_h"].values()),
-                c["weather"]["lost_h"]["heat"], c["weather"]["lost_h"]["gust"], "**" if c is n else "",
-                fmt(c["modules_per_day"]), "**" if c is n else "") for c in cs["cases"]] + [
-            "",
-            "The film plays the %s case back from the site model's record at %s (x%s in this GIF), its "
-            "clock the window's, with the hottest hours' averaged stop at the end of each working day. Remade by `%s`; "
-            "the cases by `%s`. Its basis, and what is ours: [the site model's README](site/README.md#a-second-case-benban-plot-16-2-egypt-where-night-work-is-lawful)." % (
-                n["name"], link, "{:,}".format(r["films"]["gif"]["speedup"]), r["command"], cs["command"]), ""]
+    return night[0], by["daylight"]
 
 
 CELL_WINDOW = "docs/site-cell-window/site_cell_window.txt"
 CELL_WINDOW_HOURS = {"cell 07-22": "07:00-22:00", "cell 06-24": "06:00-24:00"}
 
 
-def cell_window_lines(root):
+def cell_window_cases(root):
     """Task 399: the labelled after-hours case at the reference site ("If the Secretary agreed", task 389, landed by
-    393), from site_cell_window.py's committed output read by its own parser, as the Benban case is shown: under
-    its own heading, below the reference, never in a column with the reference's figure. Nothing when the output
-    is absent."""
+    393), from site_cell_window.py's committed output read by its own parser: its cases, or None when the output
+    is absent. Never the system's figure; the README lists it under the labelled cases and the site model's
+    README shows it in full."""
     path = os.path.join(root, CELL_WINDOW)
     if not os.path.exists(path):
-        return []
+        return None
     import importlib.util
     spec = importlib.util.spec_from_file_location("site_cell_window", os.path.join(root, "site", "site_cell_window.py"))
     scw = importlib.util.module_from_spec(spec)
@@ -806,28 +804,36 @@ def cell_window_lines(root):
         sys.path.pop(0)
     with open(path, encoding="utf-8") as f:
         g = scw.parse(f.read())
-    fmt = lambda v: "{:,}".format(int(v))
-    rows = []
-    for c in g["cases"]:
-        stock = ("not limited (at most %s bays)" % fmt(c["stock_max"]) if c["stock"] == "any"
-                 else "limited to %s bays" % fmt(c["stock"]))
-        rows.append("| %s | %s | %s |" % (CELL_WINDOW_HOURS.get(c["case"], c["case"]), stock, fmt(c["a_day"])))
-    if not rows:
+    if not g["cases"]:
         raise Error("%s: no after-hours case" % CELL_WINDOW)
-    return ["#### A labelled case at the reference site, not the system's figure: if the Secretary agreed, the cell "
-            "would build after hours", "",
-            "**Not the reference, and not lawful at Bomen as consented: condition 10 of its consent allows work outside "
-            "its hours only if the Secretary agrees, and no record shows that agreement for module work.** The figure "
-            "above stays the reference, everything worked 07:00-18:00. This case is the same working system at the "
-            "same site with the cell alone building bays after hours onto stands, which the rovers set by day; no "
-            "rover drives and no truck comes after hours.", "",
-            "| If the Secretary agreed: the cell's hours (the rovers 07:00-18:00) | Stock of bays on stands | Modules a "
-            "day, rover-set |", "|---|---|---|"] + rows + [
-            "",
-            "The cell alone after hours is about %s dBA at the nearest residence (%s m). Written by `python3 "
-            "site/site_cell_window.py --write` (its output `%s`); its basis and what is ours: [the site model's README]"
-            "(site/README.md#if-the-secretary-agreed-the-cell-builds-after-hours)." % (
-                g["r08_dba"], fmt(g["r08_m"]), CELL_WINDOW), ""]
+    return g["cases"]
+
+
+def labelled_cases_lines(root):
+    """The site's labelled cases, under their own heading below the reference and never in a column with
+    its figure: one line each, linked to the site model's README, which shows each in full."""
+    night = second_site_case(root)
+    after = cell_window_cases(root)
+    if night is None and after is None:
+        return []
+    fmt = lambda v: "{:,}".format(int(round(v)))
+    L = ["#### Labelled cases, not the system's figure", ""]
+    if night is not None:
+        n, d = night
+        L.append("- [A second site: Benban plot 16-2 (Egypt), worked at night](site/README.md#a-second-case-benban-"
+                 "plot-16-2-egypt-where-night-work-is-lawful). %s The same system (%d rovers, cell %s) at a site "
+                 "rebuilt like Bomen at %.1f MWdc: %s modules a day at night (%s), %s by daylight." % (
+                     n["label_site"], n["fleet"], n["version"], n["mw"], fmt(n["modules_per_day"]),
+                     n["label"].split(" (")[0].split(": ", 1)[-1], fmt(d["modules_per_day"])))
+    if after is not None:
+        a_day = [c["a_day"] for c in after]
+        L.append("- [If the Secretary agreed, the cell would build after hours](site/README.md#if-the-secretary-"
+                 "agreed-the-cell-builds-after-hours). Not lawful at Bomen as consented: condition 10 of its "
+                 "consent allows work outside its hours only if the Secretary agrees, and no record shows that "
+                 "agreement for module work. The cell alone building bays onto stands after hours, the rovers "
+                 "setting them by day: %s to %s modules a day, rover-set, over %d cases of hours and stock." % (
+                     fmt(min(a_day)), fmt(max(a_day)), len(a_day)))
+    return L + [""]
 
 
 def row_end_sentence(r):
@@ -840,23 +846,18 @@ def row_end_sentence(r):
 
 
 def crew_lines(r):
-    """The crew by trade and output per person (task 347), from site.json's 'crew' (site_film.py,
-    site/site_crew.py, the trades of site/reference_site.json)."""
+    """Output per person (task 347), from site.json's 'crew' (site_film.py, site/site_crew.py, the trades
+    of site/reference_site.json); the trades themselves are listed in the site model's README."""
     c = r.get("crew")
     if not c:
         return []
     cs = c["cases"]
     ref = cs["reference"]
     b = c["bar"]
-    L = ["The people the working system needs on the site, by trade, each number ours with its basis in "
-         "[`site/reference_site.json`](site/reference_site.json) (`crew`):", "",
-         "| Trade | People | Scales with | Counted in |", "|---|---|---|---|"]
-    for t in c["trades"]:
-        L.append("| %s (%s) | %d %s | %s | %s |" % (
-            t["trade"][0].upper() + t["trade"][1:], t["id"].replace("_", " "), t["people"],
-            "a move" if t["scales_with"] == "move" else "a shift", t["scales_with"],
-            "the system's work" if t["part"] == "system" else "the site's (others')"))
-    L += ["", "| Modules a paid person-hour (the weather's stops paid, task 371) | Low crew | Reference | High crew |", "|---|---|---|---|"]
+    L = ["The people the working system needs on the site: %d trades, each number ours with its basis in "
+         "[`site/reference_site.json`](site/reference_site.json) (`crew`), listed in [the site model's "
+         "README](site/README.md#the-crew-task-347)." % len(c["trades"]), "",
+         "| Modules a paid person-hour (the weather's stops paid, task 371) | Low crew | Reference | High crew |", "|---|---|---|---|"]
     for part, what in (("system", "The system's own work (rover-set modules over the system's crew), simulated"),
                        ("site", "Everything the site gets from the system (all its modules over everyone above), "
                                 "simulated")):
@@ -1004,7 +1005,70 @@ def placement_lines(root):
             "[Field placement](field_placement/README.md)", ""]
 
 
+def chosen_cell(reg):
+    """The rover cell's version the README leads with: the chosen one, else the newest candidate."""
+    for d in reg.directions:
+        best, _ = best_version(reg, d)
+        if best is None:
+            cands = [v for v in reg.of_direction(d) if v["status"] == "candidate"]
+            best = cands[-1] if cands else None
+        if best is not None:
+            return best
+    return None
+
+
+def summary_lines(reg, root):
+    """The README's opening table: where each part's measure is now, from the same records as its section."""
+    rows = []
+    v = chosen_cell(reg)
+    if v is not None:
+        ms = mix_of(reg, v)
+        if ms:
+            rows.append(["The rover cell", "Seconds a module over the owner's mix, planned (lower is better)",
+                         "**%.2f s**" % ms["s_per_module"], "%s, `%s`" % (v["id"], layout_of(v))])
+        else:
+            rows.append(["The rover cell", "Cycle time (lower is better)", "**%s**" % cycle_cell(reg, v),
+                         "%s, `%s`" % (v["id"], layout_of(v))])
+    p = load_json(os.path.join(root, PLACEMENT_RECORD))
+    rows.append(["Field placement", "Seconds to place a bay, with the entry; simulated (lower is better)",
+                 "**%.3f s**" % float(p["seconds_with_entry"]), "baseline at `%s`" % p["recorded_at"]])
+    r = load_json(os.path.join(root, SITE_RECORD))
+    rows.append(["The site", "Modules a day by one working system at %s; simulated (higher is better)" % (
+                     r["site"].split(",")[0]),
+                 "**%s**" % "{:,}".format(int(round(r["modules_per_day"]))), "site model at `%s`" % r["commit"]])
+    t = load_json(os.path.join(root, TRANSPORT_RECORD))
+    rows.append(["On the road", "Trucks that carry one working system, no crane",
+                 "**%d**" % t["system_trucks"], "%s at `%s`" % (t["version"], t["commit"])])
+    return ["## Results", ""] + table(["Part", "Measure", "Now", "Of"], rows) + [
+        "",
+        "How the design improves by itself, each chosen version with the inference dollars it took, dead ends "
+        "and changes of the measure included: [the figure and its table](site/improvement/README.md), planned "
+        "and simulated figures written by `python3 site/improvement/improvement.py` from the tree and org's "
+        "ledger export.", "",
+        "**Live dashboard:** [org-004.github.io/org](https://org-004.github.io/org/): the programs' KPIs, task "
+        "graphs, runs and spend, public and read only. **Landing page** for solar builders and funders: written "
+        "from this tree by `python3 tools/landing/build.py --out DIR` and published on every push to `main` "
+        "([`tools/landing/`](tools/landing/README.md)).", ""]
+
+
+def run_lines(reg):
+    """The README's commands, on the chosen layout."""
+    v = chosen_cell(reg)
+    name = layout_of(v) if v is not None else "rover_cell_v4"
+    cmds = [("bazel run //layout:check_layout -- %s" % name, "every check on a layout"),
+            ("bazel run //layout:plan_layout -- %s --summary" % name, "plan three bays back to back"),
+            ("bazel run //layout:score_layout -- %s" % name, "the scorecard"),
+            ("bazel run //layout:viewer_layout -- %s --play" % name, "watch the plan (needs a display)"),
+            ("bazel test //...", "build and test everything"),
+            ("tools/check.sh", "everything a change must pass before it lands")]
+    w = max(len(c) for c, _ in cmds) + 2
+    return (["## Run it", "", "On the chosen layout, `%s`:" % name, "", "```"] +
+            [c.ljust(w) + "# " + what for c, what in cmds] + ["```", ""])
+
+
 def readme_text(reg):
+    """The README between its BEGIN and END lines: the summary, then each part in the order the work
+    goes (the cell builds a bay, a rover places it, the site, the system on the road), then the commands."""
     path = os.path.join(reg.root, "README.md")
     text = read_text(path)
     lines = text.split("\n")
@@ -1013,7 +1077,8 @@ def readme_text(reg):
         e = lines.index(END, b + 1)
     except ValueError:
         raise Error("README.md lacks the lines\n%s\n%s" % (BEGIN, END))
-    new = (lines[:b + 1] + [""] + site_lines(reg.root) + transport_lines(reg.root) + results_block(reg).split("\n") + placement_lines(reg.root)
+    new = (lines[:b + 1] + [""] + summary_lines(reg, reg.root) + results_block(reg).split("\n")
+           + placement_lines(reg.root) + site_lines(reg.root) + transport_lines(reg.root) + run_lines(reg)
            + lines[e:])
     return "\n".join(new)
 
