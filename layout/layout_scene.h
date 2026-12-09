@@ -341,6 +341,8 @@ class LayoutScene {
   const std::vector<int>& BaseGeoms() const;
 
  private:
+  // AtWorkPoint for one module (AtWorkPoint adds a pair gripper's, run 331).
+  StepScene AtWorkPointOne(const WorkPoint& point, Leg leg) const;
   LayoutScene() = default;
   bool Init(const ModelPaths& paths, double joint_margin_deg,
             std::string* error);

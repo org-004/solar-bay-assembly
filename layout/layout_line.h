@@ -82,6 +82,7 @@
 
 #include "bay/bay_hardware.h"
 #include "layout/layout.h"
+#include "layout/layout_pair.h"  // Run 331: a module arm that sets a stop's two modules at once.
 
 namespace cell::layout {
 

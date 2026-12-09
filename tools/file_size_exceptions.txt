@@ -1,7 +1,7 @@
 # Files over the limit of //tools:file_size_test, each capped at its length: <lines> <path>.
 1141 arm/ik_test.cc
 1001 bay/bay_hardware.h
-2978 layout/layout_check.cc
+2977 layout/layout_check.cc
 1684 layout/layout_check_test.cc
 1505 layout/layout_model_test.cc
 1814 layout/layout_plan.cc

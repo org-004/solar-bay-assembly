@@ -105,6 +105,14 @@ int HeldRailSetAfter(const Layout& layout, const std::vector<BayStep>& steps, co
 // run 304; with line.rivets_held only those holes', run 319); else none.
 std::vector<int> HeldUntil(const Layout& layout, const std::vector<BayStep>& steps, const BayStep& step);
 
+// A pair line's takes ahead (run 331, layout/layout_pair.h): with
+// takes_early, a module_take of a pair arm at stage k > 0 may start with
+// stage k - 1 (its transfer's end, or the clamp's), while that stage's last
+// rivets run and through the transfer; the planner checks it against the bay
+// standing at stage k - 1 (a still WayWindow) and the verifier against the
+// bay where it is (WaysFaults).
+bool TakesAhead(const Layout& layout, const BayStep& step);
+
 // R1: whether `step` (one of a bay's `steps`) is the first rail_take of its
 // stage and the layout has first_rail_early.
 bool FirstRailEarly(const Layout& layout, const std::vector<BayStep>& steps,
@@ -141,6 +149,7 @@ struct WayWindow {
   double t0 = 0.0, t1 = 0.0;
   int from = -1;
   Built built;
+  bool still = false;  // The bay standing at stage `from` (TakesAhead); no horizon.
 };
 // The bay at instant t where a window says it is; kSceneFar when t is in
 // none.
@@ -149,6 +158,10 @@ Nearest AgainstWays(const LayoutScene& scene, mjData* d, const std::vector<Movin
 // The end of the window an instant `end` lies in, or `end`: a block that
 // ends during a way stands there until the way has ended.
 double WaysHorizon(const std::vector<WayWindow>& ways, double end);
+// TakesAhead: the bay standing at stage `stage` - 1 from its start `from`
+// until the transfer to `stage` starts (`moved` its end; < 0 while unknown:
+// for good), the parts of `stage`'s start on it (all the stage before sets).
+WayWindow AheadWay(const Layout& layout, int stage, double from, double moved, const Built& built);
 
 // R2: an arm's to_wait block on the planner's clock.
 struct ArmBack {

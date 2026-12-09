@@ -60,6 +60,7 @@ def main(argv):
     hold = line.get("hold_down_s", 0.0)  # Absent under rails_held (run 303).
     extra = {"rail_set": (hold, "+ line.hold_down_s %.3f" % hold),
              "strap_bolt": (hold, "+ line.hold_down_s %.3f" % hold)}
+    pair = any("pair" in t for a in layout["arms"] for t in a.get("tools", []))  # Run 331.
     held = line.get("rivet_arms", False)  # Run 304: arms set the rivets; the module is held.
     if held:
         rivet = min(w["process_s"] for w in layout["work"] if w["kind"] == "rivet")
@@ -92,6 +93,9 @@ def main(argv):
         base = min(w["process_s"] for w in rows)
         add, why = extra.get(k, (0.0, ""))
         process = round(base + add, 6)
+        if k == "module_set" and pair:  # Run 331: one visit sets a stop's two modules.
+            process = round((base + add) / 2.0, 6)
+            why += ", halved: a two-module gripper sets a stop's two modules in one visit (task 331)"
         planned = min(works.get(word[k], [math.inf]))
         if planned + 1e-6 < process:
             raise SystemExit("%s: the plan's least work %.6f is under %.6f" % (k, planned, process))

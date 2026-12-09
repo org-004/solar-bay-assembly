@@ -343,6 +343,7 @@
 #include <Eigen/Core>
 
 #include "layout/layout.h"
+#include "layout/layout_pair.h"
 #include "layout/layout_model.h"
 #include "layout/layout_scene.h"
 
@@ -534,7 +535,11 @@ struct WorkPoint {
   int hole = -1;             // The hole of the module, 0..3.
   int pallet = -1;           // module_take: the pallet place.
   int pallet_modules = -1;   // module_take: modules on its pallet, j's included.
+  bool x_signed = false;     // The tool's x is `x` with its sign (a pair gripper, run 331).
 };
+// A pair gripper's takes and sets (layout/layout_pair.h): its working point
+// between its frames, the tool's x signed. Called by WorkPoints.
+void PairPoints(const Layout& layout, const std::string& kind, std::vector<WorkPoint>* out);
 
 // The points of one kind of work, in index order. Empty for a kind that
 // needs a stock the layout does not have.

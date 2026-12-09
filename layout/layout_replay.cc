@@ -163,7 +163,7 @@ class Verifier {
   // The bay of step `number` of the plan, within the run.
   int BayOf(int number) const { return std::clamp(BayOfStep(number, n_), 0, run_.Bays() - 1); }
   const SolvedPoint* Point(const BayStep& s) const {
-    auto it = points_.find({run_.reports[BayOf(s.number)], s.kind, s.index});
+    auto it = points_.find({run_.reports[BayOf(s.number)], s.kind, PairSetPoint(*run_.layouts[BayOf(s.number)], s.kind, s.index)});
     return it == points_.end() ? nullptr : it->second;
   }
   std::string Arm(int i) const { return scene_.arm(i).use->name; }
@@ -748,7 +748,7 @@ class Verifier {
         if (step.kind == "tool_change") {
           want = scene_.arm(i).use->tool_change_s;
         } else if (const Work* w = FindWork(L_, step.kind, step.index)) {
-          want = w->process_s;
+          want = PairSecond(*run_.layouts[BayOf(s.step)], step.kind, step.index) ? 0.0 : w->process_s;
         }
         Timing(i, s, want,
                step.kind == "tool_change" ? "the arm's tool_change_s" : "the work's process_s");
@@ -765,7 +765,7 @@ class Verifier {
         *at = retreat;
       }
     }
-    if (p != nullptr) *held = p->held_retreat;
+    if (p != nullptr) *held = HeldAfter(p->held_retreat);
     StepTime t;
     t.number = step.number;
     t.start = segs[idx.front()].t0;

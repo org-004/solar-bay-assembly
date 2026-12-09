@@ -156,8 +156,7 @@ namespace {
 class Planner {
  public:
   // Plans bay `bay` of several (layout/layout_bays.h) with the checker's
-  // `report` when one is given, the bay lying on the joint clock as `clock`
-  // says.
+  // `report` when one is given, the bay lying on the joint clock as `clock` says.
   Planner(const Layout& layout, const ModelPaths& paths,
           const std::string& sha, const PlanOptions& options, int bay = 0,
           const CheckReport* report = nullptr, const BayClock& clock = {})
@@ -500,7 +499,7 @@ bool Planner::Assemble() {
     }
     // A working step: its poses at the bay's point, its bay as bay 0's.
     const int point = PointIndexAfter(st, taken);
-    const SolvedPoint* p = FindPoint(report_, st.kind, point);
+    const SolvedPoint* p = FindPoint(report_, st.kind, PairSetPoint(layout_, st.kind, point));
     const WorkPoint* wp = work_point(st.kind, st.index);
     const Work* work = FindWork(layout_, st.kind, point);
     if (p == nullptr || wp == nullptr || work == nullptr || !p->work_reached ||
@@ -591,8 +590,8 @@ bool Planner::Assemble() {
       push("approach", p->tool, p->held_approach, approach, ta);
       std::tie(block.segs.back().speed_scale, block.segs.back().path_speed) = std::tie(sa, pa);
     }
-    push("work", p->tool, p->held_approach, {work_c}, work->process_s);
-    if (HeldAtWork(layout_, st.kind)) {
+    push("work", p->tool, p->held_approach, {work_c}, PairSecond(layout_, st.kind, st.index) ? 0.0 : work->process_s);
+    if (HeldAtWorkStep(layout_, st.kind, st.index)) {
       block.release = bi + 1;
       blocks_.push_back(block);
       arm_blocks_[a].push_back(bi);
@@ -604,7 +603,7 @@ bool Planner::Assemble() {
     push("retreat", p->tool, p->held_retreat, retreat, tr);
     std::tie(block.segs.back().speed_scale, block.segs.back().path_speed) = std::tie(sr, pr);
     now[a].at = retreat.back();
-    now[a].held = p->held_retreat;
+    now[a].held = HeldAfter(p->held_retreat);
     now[a].label = p->item + " retreat";
     now[a].last_point = p;
     now[a].last_wp = wp;
@@ -650,8 +649,7 @@ void Planner::PlanOne(MoveJob& job, mjData* d, const std::vector<int>& budgets) 
   } report{job, begun};
   // The other arms (their waiting tools ride their carriages) stand at
   // their wait poses, whatever moves this data was used for before: a
-  // thread plans moves of several arms, and the plan must not depend on
-  // which.
+  // thread plans moves of several arms, and the plan must not depend on which.
   const LayoutScene& sc = *scenes_[job.stage];
   sc.AllAtWait(d);
   job.log.clear();
@@ -947,6 +945,8 @@ Planner::Conflict Planner::Check(int a, const Block& b, double s, mjData* d) {
     if (moved >= 0.0) ways.push_back({moved - layout_.staging->transfer_s, moved, k - 1, BuiltAtStageStart(scopes_[k], 0)});
   }
   if (AnyEarlyTake(layout_) && !clock_.early) ways.push_back({clock_.tube_start, clock_.tube_start + layout_.tube_in.time_s, -1, {}});
+  if (!b.parking && TakesAhead(layout_, report_.steps[b.step_index]) && TransferEnd(b.stage - 1) >= 0.0)  // Till its transfer.
+    ways.push_back(AheadWay(layout_, b.stage, TransferEnd(b.stage - 1), TransferEnd(b.stage), BuiltAtStageStart(scopes_[b.stage], 0)));
   horizon = std::max(horizon, WaysHorizon(ways, end));
   const ArmMotion& m = motions_[a];
   std::vector<double> times;
@@ -1230,8 +1230,7 @@ bool Planner::Schedule() {
       const Block& b = blocks_[bi];
       double r = st.free;
       std::string reason;
-      // R10: only a step that touches neither the tube nor the bay starts
-      // before the clamp has ended.
+      // R10: only a step that touches neither the tube nor the bay starts before the clamp has ended.
       if (r < clamp_end_ && (b.parking || TouchesTheBay(report_.steps[b.step_index].kind))) {
         r = clamp_end_;
         reason = "for the tube to come in and be clamped";
@@ -1263,18 +1262,19 @@ bool Planner::Schedule() {
           }
         }
       }
-      // Staged work: after the transfer to the block's stage, and a module
-      // set after the stage's magazine takes and their parks.
-      const double moved = b.stage > 0 ? TransferEnd(b.stage) : 0.0;
+      // Staged work: after the transfer to the block's stage (a pair's takes: to the stage before,
+      // TakesAhead, layout/layout_ways.h), and a module set after the stage's magazine takes and their parks.
+      const int ahead = !b.parking && TakesAhead(layout_, report_.steps[b.step_index]) ? 1 : 0;
+      const double moved = b.stage > 0 ? TransferEnd(b.stage - ahead) : 0.0;
       if (moved < 0.0) {
         can = false;
-        why = "for the tube's move to stage " + scopes_[b.stage].name;
+        why = "for the tube's move to stage " + scopes_[b.stage - ahead].name;
       }
       // R1: the stage's first rail take from the transfer's start.
-      const bool early = !b.parking && FirstRailEarly(layout_, report_.steps, report_.steps[b.step_index]);
+      const bool early = !ahead && !b.parking && FirstRailEarly(layout_, report_.steps, report_.steps[b.step_index]);
       if (b.stage > 0 && moved - (early ? layout_.staging->transfer_s : 0.0) > r) {
         r = moved - (early ? layout_.staging->transfer_s : 0.0);
-        reason = (early ? "for the tube to start its move to stage " : "for the tube to move to stage ") + scopes_[b.stage].name;
+        reason = (early ? "for the tube to start its move to stage " : "for the tube to move to stage ") + scopes_[b.stage - ahead].name;
       }
       for (const MoveJob& j : moves_) {
         const BayStep& set = report_.steps[b.step_index];

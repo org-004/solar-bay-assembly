@@ -4,6 +4,7 @@
 #include "layout/layout_scene.h"
 
 #include "layout/layout_line.h"
+#include "layout/layout_pair.h"
 
 #include <algorithm>
 #include <cctype>
@@ -306,7 +307,7 @@ std::vector<Obstacle> LayoutScene::Obstacles(
   return out;
 }
 
-StepScene LayoutScene::AtWorkPoint(const WorkPoint& p, Leg leg) const {
+StepScene LayoutScene::AtWorkPointOne(const WorkPoint& p, Leg leg) const {
   StepScene s;
   const LayoutHandles& H = handles_;
   const std::string& kind = p.kind;
@@ -503,6 +504,47 @@ StepScene LayoutScene::AtWorkPoint(const WorkPoint& p, Leg leg) const {
         Insert(&s.pairs.tool_near, module(p.index));
       }
     }
+  }
+  return s;
+}
+
+// A pair gripper (layout/layout_pair.h, run 331): frame 2's take holds
+// frame 1's module on its approach and both, spread, on its work and
+// retreat; a pair's set holds both, its partner not yet on the bay, against
+// the rails and neighbours of both.
+StepScene LayoutScene::AtWorkPoint(const WorkPoint& p, Leg leg) const {
+  StepScene s = AtWorkPointOne(p, leg);
+  if (!s.error.empty() || PairToolFor(layout_, p.kind, p.index) == nullptr) return s;
+  const LayoutHandles& H = handles_;
+  auto add = [](std::set<int>* to, int k, const std::vector<std::vector<int>>& g) {
+    if (k >= 0 && k < static_cast<int>(g.size())) to->insert(g[k].begin(), g[k].end());
+  };
+  if (p.kind == "module_take") {
+    if (PairFrameOfTake(layout_, p.index) == 2) s.held = leg == Leg::kApproach ? "module" : kHeldPairOpen;
+    return s;
+  }
+  const int other = p.kind == "module_set" ? PairPartner(layout_, p.index) : -1;
+  if (other < 0) return s;
+  const int lo = std::min(p.index, other), hi = std::max(p.index, other);
+  for (Built& b : s.built) {
+    std::vector<int>& v = b.modules;
+    v.erase(std::remove(v.begin(), v.end(), other), v.end());
+    if (leg == Leg::kRetreat) {
+      v.push_back(other);
+      std::sort(v.begin(), v.end());
+    }
+  }
+  if (leg == Leg::kRetreat) {
+    add(&s.pairs.tool_near, other, H.module_geoms);
+    return s;
+  }
+  s.held = kHeldPair;
+  for (int r = lo; r <= hi + 1; ++r) add(&s.pairs.held_skip, r, H.rail_geoms);
+  add(&s.pairs.held_near, lo - 1, H.module_geoms);
+  add(&s.pairs.held_near, hi + 1, H.module_geoms);
+  if (ZoneRelief(layout_.margins) > 0.0) {
+    for (int r = lo; r <= hi + 1; ++r) add(&s.pairs.zone, r, H.rail_geoms);
+    for (int m = lo - 1; m <= hi + 1; ++m) add(&s.pairs.zone, m, H.module_geoms);
   }
   return s;
 }
