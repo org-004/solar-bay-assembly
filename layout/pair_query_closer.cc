@@ -1,11 +1,13 @@
 // PairQuery::Closer (layout/layout_scene.h), moved out of
-// layout/layout_scene.cc in run 316 to pass over obstacles per moving geom:
-// each moving geom's box is tried against the box around each block of
-// kBlock runs and each run of kRun fixed obstacles, and a block or run that
-// cannot hold a pair nearer than `far` for that geom is passed over whole. Closer's answer is whether any pair shows
-// a distance below `far`, a pure function of each pair, so neither which
-// pairs are passed over by their boxes nor the order in which the others
-// are tried changes it (layout_scene_test compares it with LeastDistance).
+// layout/layout_scene.cc in run 316. After Keep has passed over the
+// obstacles far from the box around the whole moving set, each moving
+// geom's box is tried against the box around each block of kBlock kept runs
+// and each kept run of kRun fixed obstacles, and a block or run that cannot
+// hold a pair nearer than `far` for that geom is passed over whole. Closer's
+// answer is whether any pair shows a distance below `far`, a pure function
+// of each pair, so neither which pairs are passed over by their boxes nor
+// the order in which the others are tried changes it (layout_scene_test
+// compares it with LeastDistance).
 
 #include <algorithm>
 #include <cmath>
@@ -24,7 +26,8 @@ namespace {
 
 using pair_query::Aabb;
 using pair_query::AabbGap;
-using pair_query::CloserRun;
+using pair_query::CloserBlock;
+using pair_query::CloserKept;
 using pair_query::CloserTables;
 using pair_query::kBlock;
 using pair_query::kCullSlack;
@@ -39,76 +42,34 @@ double Relief(const MovingGeom& g, const Obstacle& o) {
 
 constexpr double kInf = std::numeric_limits<double>::infinity();
 
+// The least relief of the measured pairs (+inf without any) and whether
+// any pair is near by design: the bound that passes a run or block over.
 void Build(const std::vector<MovingGeom>& moving, const std::vector<Obstacle>& obstacles,
            const std::vector<unsigned char>& kind, CloserTables* t) {
   const size_t n = obstacles.size();
-  t->blocks.assign(moving.size(), {});
-  t->runs.clear();
-  t->j.clear();
+  t->least_relief = kInf;
+  t->near = false;
   for (size_t i = 0; i < moving.size(); ++i) {
-    for (size_t b = 0; b * kBlock * kRun < n; ++b) {
-      CloserRun block;
-      block.run = static_cast<int>(b);
-      block.begin = static_cast<int>(t->runs.size());
-      block.least_relief = kInf;
-      for (size_t r = b * kBlock; r < (b + 1) * kBlock && r * kRun < n; ++r) {
-        CloserRun run;
-        run.run = static_cast<int>(r);
-        run.begin = static_cast<int>(t->j.size());
-        run.least_relief = kInf;
-        for (size_t j = r * kRun; j < std::min(n, (r + 1) * kRun); ++j) {
-          const unsigned char k = kind[i * n + j];
-          if (k == 0) continue;
-          if (k == 1) {
-            run.least_relief = std::min(run.least_relief, Relief(moving[i], obstacles[j]));
-          } else {
-            run.near = true;
-          }
-          t->j.push_back(static_cast<int>(j));
-        }
-        run.end = static_cast<int>(t->j.size());
-        if (run.end == run.begin) continue;
-        block.least_relief = std::min(block.least_relief, run.least_relief);
-        block.near = block.near || run.near;
-        t->runs.push_back(run);
+    for (size_t j = 0; j < n; ++j) {
+      if (kind[i * n + j] == 1) {
+        t->least_relief = std::min(t->least_relief, Relief(moving[i], obstacles[j]));
+      } else if (kind[i * n + j] == 2) {
+        t->near = true;
       }
-      block.end = static_cast<int>(t->runs.size());
-      if (block.end > block.begin) t->blocks[i].push_back(block);
     }
   }
   t->built = true;
 }
 
-// The blocks' boxes from the runs' (PairQuery::Place): a block is fixed when
-// all its runs are.
-void BlockBoxes(const std::vector<bool>& run_fixed, const std::vector<Vec>& run_lo,
-                const std::vector<Vec>& run_hi, CloserTables* t) {
-  const size_t runs = run_fixed.size();
-  const size_t blocks = (runs + kBlock - 1) / kBlock;
-  t->block_fixed.assign(blocks, true);
-  t->block_lo.assign(blocks, Vec::Constant(kInf));
-  t->block_hi.assign(blocks, Vec::Constant(-kInf));
-  for (size_t r = 0; r < runs; ++r) {
-    const size_t b = r / kBlock;
-    if (!run_fixed[r]) t->block_fixed[b] = false;
-    t->block_lo[b] = t->block_lo[b].cwiseMin(run_lo[r]);
-    t->block_hi[b] = t->block_hi[b].cwiseMax(run_hi[r]);
-  }
-}
-
-// Whether every pair under a box `sep` apart (to rounding far below
-// kCullSlack) is too far to show: a measured pair shows only below
-// far - relief, a pair near by design only at a gap of 0.
-bool Beyond(const CloserRun& c, double far, const Vec& lo, const Vec& hi, const Vec& blo,
-            const Vec& bhi) {
-  double below = c.least_relief < kInf ? far - c.least_relief : -kInf;
-  if (c.near) below = std::max(below, 0.0);
+// The separation, over the three axes, of the box [lo, hi] from [blo, bhi]
+// (to rounding far below kCullSlack no more than any pair's box gap).
+double Sep(const Vec& lo, const Vec& hi, const Vec& blo, const Vec& bhi) {
   double sep = -kInf;
   for (int k = 0; k < 3; ++k) {
     sep = std::max(sep, lo[k] - bhi[k]);
     sep = std::max(sep, blo[k] - hi[k]);
   }
-  return sep >= below + kCullSlack;
+  return sep;
 }
 
 }  // namespace
@@ -137,29 +98,51 @@ bool PairQuery::Closer(mjData* d, double far) {
   if (last_i_ >= 0 && shows(last_i_, last_j_)) return true;
   CloserTables& t = s_->closer;
   if (!t.built) Build(moving_, obstacles_, kind_, &t);
-  if (t.boxes_of != s_->placed_all) {
-    BlockBoxes(s_->run_fixed, s_->run_lo, s_->run_hi, &t);
-    t.boxes_of = s_->placed_all;
+  // The obstacles that may be nearer than far to the moving set's box, by
+  // run (consecutive in keep_), and blocks of up to kBlock of those runs
+  // with the box around each where all its runs are fixed.
+  Keep(far);
+  t.kept.clear();
+  t.blocks.clear();
+  for (size_t e = 0; e < keep_.size();) {
+    const int r = keep_[e] / kRun;
+    size_t end = e;
+    while (end < keep_.size() && keep_[end] / kRun == r) ++end;
+    if (t.kept.size() % kBlock == 0) {
+      t.blocks.push_back({static_cast<int>(t.kept.size()), 0, true,
+                          Vec::Constant(kInf), Vec::Constant(-kInf)});
+    }
+    CloserBlock& b = t.blocks.back();
+    t.kept.push_back({r, static_cast<int>(e), static_cast<int>(end)});
+    b.end = static_cast<int>(t.kept.size());
+    b.fixed = b.fixed && s_->run_fixed[r];
+    b.lo = b.lo.cwiseMin(s_->run_lo[r]);
+    b.hi = b.hi.cwiseMax(s_->run_hi[r]);
+    e = end;
   }
+  // A measured pair shows only below far - relief, a pair near by design
+  // only at a gap of 0.
+  double below = t.least_relief < kInf ? far - t.least_relief : -kInf;
+  if (t.near) below = std::max(below, 0.0);
+  const double beyond = below + kCullSlack;
   const bool cull = far > 0.0 && std::isfinite(far);
   for (size_t i = 0; i < moving_.size(); ++i) {
     const Aabb& a = s_->mb[i];
     const bool cull_i = cull && !a.plane;
     const Vec lo = a.c - a.h;
     const Vec hi = a.c + a.h;
-    for (const CloserRun& block : t.blocks[i]) {
-      if (cull_i && t.block_fixed[block.run] &&
-          Beyond(block, far, lo, hi, t.block_lo[block.run], t.block_hi[block.run])) {
-        continue;
-      }
-      for (int r = block.begin; r < block.end; ++r) {
-        const CloserRun& run = t.runs[r];
+    const unsigned char* kind = kind_.data() + i * n;
+    for (const CloserBlock& b : t.blocks) {
+      if (cull_i && b.fixed && Sep(lo, hi, b.lo, b.hi) >= beyond) continue;
+      for (int k = b.begin; k < b.end; ++k) {
+        const CloserKept& run = t.kept[k];
         if (cull_i && s_->run_fixed[run.run] &&
-            Beyond(run, far, lo, hi, s_->run_lo[run.run], s_->run_hi[run.run])) {
+            Sep(lo, hi, s_->run_lo[run.run], s_->run_hi[run.run]) >= beyond) {
           continue;
         }
         for (int e = run.begin; e < run.end; ++e) {
-          const int j = t.j[e];
+          const int j = keep_[e];
+          if (kind[j] == 0) continue;
           if (shows(static_cast<int>(i), j)) {
             last_i_ = static_cast<int>(i);
             last_j_ = j;

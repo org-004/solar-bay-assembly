@@ -42,28 +42,29 @@ constexpr int kRun = 8;
 // Runs are passed over in blocks of this many, by the box around the block.
 constexpr int kBlock = 8;
 
-// Closer's pairs of one moving geom in one run of obstacles (or block of
-// runs): entries [begin, end) of CloserTables::j (or ::runs), the least
-// relief of its measured pairs (+inf without any) and whether it has pairs
-// near by design.
-struct CloserRun {
-  int run = 0;  // Or block.
+// A run of obstacles that Keep kept: entries [begin, end) of keep_.
+struct CloserKept {
+  int run = 0;
   int begin = 0, end = 0;
-  double least_relief = 0.0;
-  bool near = false;
 };
 
-// Per moving geom, its blocks, its runs (in order) and the obstacles of
-// each that it is measured or near by design against (kind 1 or 2), in
-// order. The blocks' boxes are made again after each whole Place.
+// Kept runs [begin, end) of CloserTables::kept, whether all are fixed, and
+// the box around them.
+struct CloserBlock {
+  int begin = 0, end = 0;
+  bool fixed = true;
+  Vec lo, hi;
+};
+
+// Closer's bound (the least relief of the measured pairs, +inf without
+// any, and whether any pair is near by design) and its kept runs and
+// blocks of one query.
 struct CloserTables {
   bool built = false;
-  std::vector<std::vector<CloserRun>> blocks;  // Per moving geom.
-  std::vector<CloserRun> runs;
-  std::vector<int> j;
-  long boxes_of = -1;  // The State::placed_all the block boxes are of.
-  std::vector<bool> block_fixed;
-  std::vector<Vec> block_lo, block_hi;
+  double least_relief = 0.0;
+  bool near = false;
+  std::vector<CloserKept> kept;
+  std::vector<CloserBlock> blocks;
 };
 
 }  // namespace cell::layout::pair_query
@@ -77,7 +78,6 @@ struct PairQuery::State {
   // a plane, and the box around them.
   std::vector<bool> run_fixed;
   std::vector<pair_query::Vec> run_lo, run_hi;
-  long placed_all = 0;  // Whole Places so far.
   pair_query::CloserTables closer;  // Made on the first Closer.
 };
 
