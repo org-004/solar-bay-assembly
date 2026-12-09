@@ -115,7 +115,9 @@ class Record:
 
     def placed(self, t):
         """(bays, modules) set by working time t."""
-        i = bisect.bisect_right(self.set_times, t)
+        # 1 us of slack: working time t comes back from the clock (site_clock's round trip), which can
+        # land an ulp short of a bay's set time (the last frame at 9.11 h days, task 375)
+        i = bisect.bisect_right(self.set_times, t + 1e-6)
         return i, (self.cum_modules[i - 1] if i else 0)
 
     def cell_at(self, t):
