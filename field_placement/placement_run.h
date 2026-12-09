@@ -100,8 +100,11 @@ ShaperModes RobustShaperModes(double lo_k, double hi_k, const BayFigures& bay = 
 // half-period window passed it, P4's mean sat in a trough and P6.1 met the
 // neck 3.3 mm off axis at 5,679 N (9-module, draw 18). A fit the rover does
 // not trust (SiteTrusted) gets the site's first-bay table (DesignShaperModes).
-// So the settings change only at the tables and the band's edges, never
-// inside a bracket: an index of 1.45 and one of 1.55 shape alike.
+// Task 396: a trusted place strictly between the tables (0 < index < 2, off
+// kOnTable) gets SensedShaperModes (site_shapers.h): the rover's model at
+// the sensed place, its zeta from the sensed roll, one ZV a mode; the
+// bracket's robust pair is kept only past the tables (place below 0 or
+// above 2 but within kPlaceBand).
 inline constexpr double kOnTable = 0.05;
 ShaperModes SiteShaperModes(const SiteSense& site, const BayFigures& bay = NineModuleBay());
 

@@ -85,6 +85,88 @@ void PlaceAndWeld(mjModel* m, mjData* d, int body, int at, int tool, int tip, in
   mj_forward(m, d);
 }
 
+// Switches weld `weld` (body1 `body`, body2 the world) to hold `body` where
+// it is now, anchored at its origin (eq_data as PlaceAndWeld writes it).
+void HoldWhereItIs(mjModel* m, mjData* d, int body, int weld) {
+  mj_kinematics(m, d);
+  const Frame f = BodyFrame(*d, body);
+  const Eigen::Quaterniond rel(Eigen::Matrix3d(f.r.transpose()));
+  mjtNum* e = m->eq_data + mjNEQDATA * weld;
+  for (int i = 0; i < 3; ++i) {
+    e[i] = f.p[i];
+    e[3 + i] = 0.0;
+  }
+  e[6] = rel.w();
+  e[7] = rel.x();
+  e[8] = rel.y();
+  e[9] = rel.z();
+  mj_forward(m, d);
+}
+
+Eigen::Matrix3d Turn(const std::array<double, 3>& v) {
+  const Eigen::Vector3d w(v[0], v[1], v[2]);
+  if (w.norm() == 0.0) return Eigen::Matrix3d::Identity();
+  return Eigen::AngleAxisd(w.norm(), w.normalized()).toRotationMatrix();
+}
+
+}  // namespace run_internal
+
+std::string PhysicsRun::Impl::Disturb() {
+  using run_internal::Turn;
+  mjModel* m = model.get();
+  mjData* d = data.get();
+  const auto zero = [](const std::array<double, 3>& v) { return v[0] == 0 && v[1] == 0 && v[2] == 0; };
+  if ((options.module_lean != 0.0 || !zero(options.pallet_tilt)) && !rail_mode) {
+    const Eigen::Matrix3d turn = Turn(options.pallet_tilt);
+    const Eigen::Matrix3d lean =
+        Eigen::AngleAxisd(options.module_lean, Eigen::Vector3d::UnitX()).toRotationMatrix();
+    const std::vector<std::pair<int, int>> held = {{module_body, pallet_weld},
+                                                   {pair.body, pair.hold_weld}};
+    for (const auto& [body, weld] : held) {
+      if (body < 0 || weld < 0) continue;
+      const int q = m->jnt_qposadr[m->body_jntadr[body]];
+      const Eigen::Quaterniond now(d->qpos[q + 3], d->qpos[q + 4], d->qpos[q + 5], d->qpos[q + 6]);
+      const Eigen::Quaterniond turned(Eigen::Matrix3d(turn * now.toRotationMatrix() * lean));
+      d->qpos[q + 3] = turned.w();
+      d->qpos[q + 4] = turned.x();
+      d->qpos[q + 5] = turned.y();
+      d->qpos[q + 6] = turned.z();
+      run_internal::HoldWhereItIs(m, d, body, weld);
+    }
+  }
+  if (!zero(options.arm_tilt)) {
+    // The working point at the release, the arm at the plan's angles there.
+    const ArmHandle& h = handles.arms[arm];
+    std::vector<double> keep(m->nq);
+    for (int i = 0; i < m->nq; ++i) keep[i] = d->qpos[i];
+    const Config c = ConfigOf(release_t);
+    for (int j = 0; j < 6; ++j) d->qpos[h.qpos[j]] = c[j];
+    if (h.track_qpos >= 0) d->qpos[h.track_qpos] = c[6];
+    mj_kinematics(m, d);
+    const Eigen::Vector3d w = Eigen::Map<const Eigen::Vector3d>(d->site_xpos + 3 * work_site);
+    for (int i = 0; i < m->nq; ++i) d->qpos[i] = keep[i];
+    mj_kinematics(m, d);
+    // The base: the body joint 1 turns in.
+    const int base = m->body_parentid[m->dof_bodyid[h.dof[0]]];
+    const int parent = m->body_parentid[base];
+    const Eigen::Matrix3d turn = Turn(options.arm_tilt);
+    const Frame b = BodyFrame(*d, base);
+    const Frame p = BodyFrame(*d, parent);
+    const Eigen::Vector3d at = w + turn * (b.p - w);
+    const Eigen::Quaterniond local(Eigen::Matrix3d(p.r.transpose() * turn * b.r));
+    const Eigen::Vector3d local_p = p.r.transpose() * (at - p.p);
+    for (int i = 0; i < 3; ++i) m->body_pos[3 * base + i] = local_p[i];
+    m->body_quat[4 * base] = local.w();
+    m->body_quat[4 * base + 1] = local.x();
+    m->body_quat[4 * base + 2] = local.y();
+    m->body_quat[4 * base + 3] = local.z();
+    mj_forward(m, d);
+  }
+  return "";
+}
+
+namespace run_internal {
+
 void Widen(PhysicsFigures* into, const PhysicsFigures& f) {
   into->joint_error_mrad = std::max(into->joint_error_mrad, f.joint_error_mrad);
   into->track_error_mm = std::max(into->track_error_mm, f.track_error_mm);
@@ -104,6 +186,11 @@ void Widen(PhysicsFigures* into, const PhysicsFigures& f) {
 
 }  // namespace run_internal
 
+
+std::mutex& LoadMutex() {
+  static std::mutex mutex;
+  return mutex;
+}
 
 void AppendSegmentTorque(const std::string& arm, const PhysicsFigures& f) {
   const char* path = std::getenv("SBA_SEGMENT_TORQUE");
@@ -441,7 +528,11 @@ std::unique_ptr<PhysicsRun> PhysicsRun::Create(const Layout& layout, const Plan&
   state.carried_take = r.rail_mode ? layout.pallets.at(0).modules - state.pallet_modules
                                    : take->index;
   state.pair_take = r.pair.both ? r.pair.take->index : -1;
-  r.model = LoadLayoutModel(r.stage_layout, state, paths, &why);
+  {
+    // MuJoCo's parser, one at a time (task 410 runs several in threads).
+    const std::lock_guard<std::mutex> lock(LoadMutex());
+    r.model = LoadLayoutModel(r.stage_layout, state, paths, &why);
+  }
   if (!r.model) return fail(why);
   mjModel* m = r.model.get();
   r.handles = FindHandles(*m, r.stage_layout);
@@ -550,6 +641,7 @@ std::unique_ptr<PhysicsRun> PhysicsRun::Create(const Layout& layout, const Plan&
   for (int j = 0; j < 6; ++j) r.data->qpos[h.qpos[j]] = c0[j];
   if (h.track_qpos >= 0) r.data->qpos[h.track_qpos] = c0[6];
   mj_forward(m, r.data.get());
+  if (const std::string bad = r.Disturb(); !bad.empty()) return fail(bad);
   if (r.rail_mode) {
     // The free rail where the arm's held rail is, and welded there; with
     // the take, at rest where it will be set until the grip.

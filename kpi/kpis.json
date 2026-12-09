@@ -46,6 +46,36 @@
       "timeout_s": 60
     },
     {
+      "program": "rover-cell",
+      "id": "faults_per_1000",
+      "name": "Faults per 1,000 modules built",
+      "unit": "faults",
+      "better": "lower",
+      "tier": "P0",
+      "description": "How often something goes wrong while the cell builds, per 1,000 solar modules, with parts, pallets, platforms, rover stops and cameras only roughly where planned, each spread from a published, derived or assumed source. A fault is only counted where the physics simulation shows it (a part not seated, a rivet not in its hole, a motor at its limit, too little clearance). Lower is better; zero is the aim.",
+      "series": [
+        {"id": "mix", "name": "chosen layout"}
+      ],
+      "command": ["python3", "kpi/rover_cell.py", "--kpi", "faults_per_1000"],
+      "paths": ["rover_cell/versions.json", "rover_cell/faults", "kpi/rover_cell.py"],
+      "timeout_s": 60
+    },
+    {
+      "program": "rover-cell",
+      "id": "assumed_spreads",
+      "name": "Assumed spreads behind the fault figure",
+      "unit": "rows",
+      "better": "lower",
+      "tier": "P1",
+      "description": "How many of the spreads the fault figure is counted under are our own estimates rather than a maker's published figure or one derived from published figures. The note names what the simulation still leaves out. Lower means the fault figure rests more on sources.",
+      "series": [
+        {"id": "mix", "name": "chosen layout"}
+      ],
+      "command": ["python3", "kpi/rover_cell.py", "--kpi", "assumed_spreads"],
+      "paths": ["rover_cell/versions.json", "rover_cell/faults", "kpi/rover_cell.py"],
+      "timeout_s": 60
+    },
+    {
       "program": "field-placement",
       "id": "placed_s",
       "name": "Seconds to place a bay in the field",

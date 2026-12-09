@@ -22,6 +22,7 @@ py3_test(
         "rover_cell.py",
     ],
     data = glob(["testdata/**"]) + [
+        "//rover_cell:fault_records",
         "//rover_cell:kpi_rover_cell_files",
     ],
     main = "rover_cell_test.py",

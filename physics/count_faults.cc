@@ -1,0 +1,159 @@
+// count_faults: the faults physics shows over a layout's bays of both types
+// with the world disturbed (task 410, physics/fault_count.h), and its record.
+//
+//   count_faults [<name>] [--seed S] [--modules N] [--zero] [--scale ROW=K]...
+//                [--slots AxB] [--threads N] [--reuse K] [--sensitivity] [--write] [--json]
+//                [--out PATH]
+//
+// <name>: a layout with a committed plan; without it, the chosen layout. Its
+// 8-module twin <name>_m8 is run in turn with it when it is in the tree.
+// --modules: at least this many modules (default 150), bay after bay.
+// --zero: every spread 0 (the world as planned): it then says whether bay 0
+// of each type gives the committed physics record's set-downs and rail poses.
+// --scale ROW=K: row ROW of rover_cell/faults/disturbances.csv at K times its
+// spread. --sensitivity: every drawn row at half and twice its spread, one at
+// a time (the rows that enter physics run their runs again). --reuse K: each
+// bay's runs in physics serve K bays of the other rows' draws (K times the
+// modules for the same machine time; sound as far as the rows that enter
+// physics move the count little: see the sensitivity). --threads: runs
+// at once (one model each; the record is the same with any number).
+// --write writes rover_cell/faults/<name>.json into the source tree
+// (BUILD_WORKSPACE_DIRECTORY), which kpi/rover_cell.py reads; --out PATH writes
+// the record there; --json prints it instead of the text. Exit 0 when the count
+// was made, 1 when it could not be, 2 on a wrong argument. The same arguments
+// give the same record, byte for byte.
+//
+//   bazel run --config=opt //physics:count_faults -- --threads 4 --sensitivity --write
+
+#include <cstdio>
+#include <cstdlib>
+#include <filesystem>
+#include <fstream>
+#include <string>
+#include <vector>
+
+#include "core/heavy_lock.h"
+#include "layout/layout_model.h"
+#include "physics/fault_count.h"
+
+namespace {
+
+int Usage() {
+  std::fprintf(stderr,
+               "usage: count_faults [<name>] [--seed S] [--modules N] [--zero] [--scale ROW=K]... "
+               "[--slots AxB] [--threads N] [--reuse K] [--sensitivity] [--write] [--json] [--out PATH]\n");
+  return 2;
+}
+
+bool Int(const std::string& s, int lo, int* out) {
+  char* end = nullptr;
+  const long v = std::strtol(s.c_str(), &end, 10);
+  if (s.empty() || *end != '\0' || v < lo) return false;
+  *out = static_cast<int>(v);
+  return true;
+}
+
+int Write(const std::filesystem::path& path, const std::string& text) {
+  std::error_code ec;
+  std::filesystem::create_directories(path.parent_path(), ec);
+  std::ofstream out(path, std::ios::binary);
+  out << text;
+  out.close();
+  if (!out) {
+    std::fprintf(stderr, "count_faults: cannot write %s\n", path.string().c_str());
+    return 1;
+  }
+  std::fprintf(stderr, "wrote %s\n", path.string().c_str());
+  return 0;
+}
+
+}  // namespace
+
+int main(int argc, char** argv) {
+  cell::WaitForHeavyLock("count_faults");
+  using namespace cell::layout;
+  const std::vector<std::string> args(argv + 1, argv + argc);
+  FaultCountOptions options;
+  bool write = false, json = false;
+  std::string out_path;
+  std::string command = "bazel run --config=opt //physics:count_faults --";
+  for (size_t i = 0; i < args.size(); ++i) {
+    const std::string& a = args[i];
+    const bool has = i + 1 < args.size();
+    if (a == "--write") {
+      write = true;
+      continue;
+    }
+    if (a == "--json") {
+      json = true;
+      continue;
+    }
+    if (a == "--out" && has) {
+      out_path = args[++i];
+      continue;
+    }
+    if (a == "--threads" && has) {
+      if (!Int(args[++i], 1, &options.threads)) return Usage();
+      continue;  // Not in the command: the record is the same.
+    }
+    if (a == "--zero") {
+      options.zero = true;
+    } else if (a == "--sensitivity") {
+      options.sensitivity = true;
+    } else if (a == "--seed" && has) {
+      if (!Int(args[++i], 0, &options.seed)) return Usage();
+      command += " --seed " + args[i];
+      continue;
+    } else if (a == "--reuse" && has) {
+      if (!Int(args[++i], 1, &options.reuse)) return Usage();
+      command += " --reuse " + args[i];
+      continue;
+    } else if (a == "--modules" && has) {
+      if (!Int(args[++i], 1, &options.modules)) return Usage();
+      command += " --modules " + args[i];
+      continue;
+    } else if (a == "--slots" && has) {
+      options.slots = args[++i];
+      command += " --slots " + args[i];
+      continue;
+    } else if (a == "--scale" && has) {
+      const std::string& kv = args[++i];
+      const size_t eq = kv.find('=');
+      if (eq == std::string::npos || eq == 0) return Usage();
+      char* end = nullptr;
+      const double k = std::strtod(kv.c_str() + eq + 1, &end);
+      if (end == nullptr || *end != '\0' || k < 0.0) return Usage();
+      options.scale[kv.substr(0, eq)] = k;
+      command += " --scale " + kv;
+      continue;
+    } else if ((!a.empty() && a[0] == '-') || !options.layout.empty()) {
+      return Usage();
+    } else {
+      options.layout = a;
+    }
+    command += " " + a;
+  }
+  options.command = command + (write ? " --write" : "");
+  const FaultCount count = CountFaults(options, ModelPaths::FromEnvironment());
+  if (!count.ok) {
+    std::fprintf(stderr, "count_faults: %s\n", count.error.c_str());
+    return 1;
+  }
+  std::string error;
+  const std::optional<FaultTables> tables = ReadFaultTables(options.tables_dir, &error);
+  if (!tables) {
+    std::fprintf(stderr, "count_faults: %s\n", error.c_str());
+    return 1;
+  }
+  const std::string record = FaultRecordJson(count, *tables);
+  std::fputs(json ? record.c_str() : FaultText(count, *tables).c_str(), stdout);
+  int status = 0;
+  if (!out_path.empty()) status |= Write(out_path, record);
+  if (write) {
+    const char* root = std::getenv("BUILD_WORKSPACE_DIRECTORY");
+    const std::filesystem::path dir =
+        std::filesystem::path(root != nullptr ? root : ".") / "rover_cell" / "faults";
+    status |= Write(dir / (count.layout + ".json"), record);
+  }
+  return status;
+}

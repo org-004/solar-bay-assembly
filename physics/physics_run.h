@@ -91,6 +91,7 @@
 
 #include <array>
 #include <memory>
+#include <mutex>
 #include <optional>
 #include <string>
 #include <vector>
@@ -122,7 +123,27 @@ struct PhysicsOptions {
   double hold_s = 1.0;       // Before the plan's clock starts.
   double settle_s = 2.0;     // After the set's retreat.
   double sample_s = 0.01;    // Clearance and frame error, in plan time.
+  // A disturbed world (physics/fault_count.h, task 410); zero, the default,
+  // is the world as planned and changes nothing. The carried module (and a
+  // pair's second) turned about its centre where it stands on its pallet,
+  // first by module_lean (rad) about its own long side (its x), then by
+  // pallet_tilt (a rotation vector in the world frame, rad), and held there
+  // until its grip. arm_tilt: the physics arm's base turned by this rotation
+  // vector (world frame, rad) about the tool's working point at the run's
+  // release, where the arm's look holds the work's place.
+  // A pair near by design (a set part on what it is set on) into each other
+  // by less than this is resting on it; at least the harness's 1 um. The
+  // fault count gives the contact's own softness (its solimp width, 0.5 mm):
+  // a part set a little tilted presses into its seat by microns.
+  double touch_m = 0.0;
+  double module_lean = 0.0;
+  std::array<double, 3> pallet_tilt{};
+  std::array<double, 3> arm_tilt{};
 };
+
+// Held while a physics model is loaded: runs on several threads load one at
+// a time (physics/fault_count.h).
+std::mutex& LoadMutex();
 
 // Central differences of the plan's angles, for speed and acceleration.
 inline constexpr double kDifference = 1e-3;  // s

@@ -62,8 +62,7 @@
 //       --entry 30 --junction 6 --settle-window 0.3 (with the joint model's lead-in ridge)
 //       task 178: [--surge-gain S] [--surge-hp S] [--surge-lp S] [--seat-gap MM]
 //       [--seat-band MM] [--gap-gain 1/S] [--seat-hold N] [--no-window-average] [--grouped]
-//       [--settle-window-z S]; task 146's controller: --surge-gain 0 --seat-gap 0
-//       --seat-hold 100 --no-window-average
+//       [--settle-window-z S]; task 146's controller: --surge-gain 0 --seat-gap 0 --seat-hold 100 --no-window-average
 //
 // Defaults: c = 1 mm, 3 mm lead-in, shaped moves, the inclinometer in P6 only
 // (--stabilised: in every phase, run 108's R5), P6's speeds and zones, P2's
@@ -73,9 +72,8 @@
 // controller: --no-pitch-y --pre-seat-zone 3 --seat-zone 0.7 --all-axes-shaped
 // --lower-modes 3 --approach-modes 3. Mode masks: 1 the bay, 2 the overhangs,
 // 4 the rover's roll and sway across, 8 its pitch and surge along, 16 the
-// bay's yaw on the masts, 32 the rover's bounce. The draws are SampleDraw(seed, 0..N-1);
-// the output does not depend on the thread count (each draw is its own
-// simulation). Exit 0, or 2 on a wrong argument.
+// bay's yaw on the masts, 32 the rover's bounce. The draws are SampleDraw(seed, 0..N-1); the output
+// does not depend on the thread count (each draw is its own simulation). Exit 0, or 2 on a wrong argument.
 #include <algorithm>
 #include <array>
 #include <atomic>
@@ -92,6 +90,7 @@
 #include "field_placement/joint_model.h"
 #include "field_placement/placement_run.h"
 #include "field_placement/rover_machine.h"
+#include "field_placement/site_shapers.h"
 #include "field_placement/sweep_args.h"
 
 namespace fp = cell::field_placement;
@@ -517,6 +516,7 @@ fp::SiteSense FirstBay(const fp::RunSettings& given, unsigned seed) {
   char choice[64];
   if (!fp::SiteTrusted(p.site)) std::snprintf(choice, sizeof choice, "fit not trusted: the robust table");
   else if (std::abs(fp::SitePlace(p.site) - table) <= fp::kOnTable) std::snprintf(choice, sizeof choice, "the %.0f kN/m table", fp::kTableTyres[table] / 1e3);
+  else if (i > 0 && i < 2) std::snprintf(choice, sizeof choice, "sensed: the model at %.0f kN/m, zeta %.3f", fp::SensedTyreK(p.site) / 1e3, fp::SensedTyreZeta(p.site));  // task 396
   else std::snprintf(choice, sizeof choice, "robust over the %.0f-%.0f kN/m tables", fp::kTableTyres[i < 1 ? 0 : 1] / 1e3, fp::kTableTyres[i < 1 ? 1 : 2] / 1e3);
   std::printf("site: the first bay (seed + 1000, draw 0, robust table) %.3f s%s; at its release the rover sensed roll %.3f Hz "
               "zeta %.2f, pitch %.3f Hz zeta %.2f (unladen): site index %.3f (place %.3f, %s); later bays shaped for across %.3f "

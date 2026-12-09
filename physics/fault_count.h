@@ -1,0 +1,198 @@
+// The fault count (task 410): a layout's bays of both types run in physics
+// with the world disturbed, and every fault physics shows, counted and named.
+//
+// The bays. A layout <name> and its 8-module twin <name>_m8 (when its file
+// and plan are in the tree; a name ending _m8 takes its stem as the other
+// type) are run in turn, bay after bay, until at least `modules` modules have
+// been run. Each bay is the plan's bay 0 (the later bays repeat its
+// modules), run as run_physics --bay 0 runs it (physics/physics_arm.h), in a
+// world drawn for that bay from the table (physics/fault_table.h):
+//   - every module take and set (PhysicsRun, a pair gripper's two modules in
+//     one run) with the module turned on its pallet by the take look's
+//     residual tilt (physics:module_tilt, physics:module_lean) and the module
+//     arm's base turned by the set look's (physics:arm_tilt, about the set's
+//     working point, where the look holds the work's place);
+//   - every rail take and set with the rail arm's base turned the same way;
+//   - every other step of every arm (the chains: rivets, strap bolts, ways
+//     back) once a type, as planned: no row of the table enters them, so
+//     every bay shares that run (R6: only the phases a disturbance touches).
+// The looks are 3D cameras (run 398: Zivid 2+ M60 on every arm) that see a
+// part's whole pose before the arm works it, so what they see is taken out:
+// the rover's stop, the platforms' place, settlement and tilt, the pallets'
+// place and tilt, where and how a module lies. Those rows are listed in the
+// table as corrected, with their spreads, and never drawn; what is left is
+// each look's residual rows. The residual in tilt enters physics (above);
+// the residual in place is added to the outcome the look serves: the
+// module's set-down (set_xy, set_yaw), the rail's pose (rail_xy), the
+// rivet's tip (rivet_xy) and the nutrunner's socket (nut_xy), with the
+// parts' own rows, which no look sees (hole_rows, hole_edge, outline,
+// tube_hole_along/across, rail_slot). The arms' change of posture to make a
+// correction is left out (fault_kinds.csv, correction_posture).
+//
+// The faults (rover_cell/faults/fault_kinds.csv), each at most once a step,
+// a joint, a hole, a rail or a module:
+//   grip_failed      a run's grip refused (arm/suction.h's rules);
+//   motor_clip       a step's peak force over a motor's limit at least 1;
+//   collision        a step's least clearance in physics below 0;
+//   clearance_c16    below clearance_m (a working zone's pairs with relief);
+//   joint_closed     a hole row more than the joint's capture along the tube
+//                    from its rail's slot (the rail's slots: the layout's
+//                    line.rail, "slots A x B", or --slots), one a joint
+//                    (a module's side), held at its worst hole;
+//   rivet_nose_miss  the rivet's tip (the look's residual plus the arm's
+//                    work-point error in physics, added at their worst)
+//                    outside rivet_tip of its passage, a hole whose joint is open;
+//   nut_socket_miss  the same for the strap's nut, nut_socket;
+//   rail_tab_unseated the rail's tab outside its hole's play (RailPlay);
+//   modules_touching two neighbours' gap below 0;
+//   module_gate      the set-down outside the gate (3 mm, 0.15 deg) of a
+//                    module whose every rivet still goes in.
+// A module whose take or set did not run (its run's grip failed) has no
+// later faults: the line has stopped.
+//
+// The same seed gives the same record, byte for byte, with any thread count.
+
+#ifndef PHYSICS_FAULT_COUNT_H_
+#define PHYSICS_FAULT_COUNT_H_
+
+#include <map>
+#include <memory>
+#include <optional>
+#include <string>
+#include <utility>
+#include <vector>
+
+#include "layout/layout.h"
+#include "layout/layout_model.h"
+#include "physics/fault_table.h"
+#include "physics/physics_arm.h"
+#include "physics/physics_record.h"
+#include "physics/physics_run.h"
+
+namespace cell::layout {
+
+struct FaultCountOptions {
+  std::string layout;      // The layout named, or the chosen one.
+  int seed = 1;
+  int modules = 150;       // At least this many modules, both types in turn.
+  std::map<std::string, double> scale;  // A row's spread times this.
+  bool zero = false;       // Every spread 0.
+  std::string slots;       // "7.0x9.0"; "" reads the layout's.
+  int threads = 1;
+  bool sensitivity = false;  // Every drawn row at half and twice its spread.
+  // Each bay's runs in physics serve this many bays of outcome draws (bays
+  // b, b + B, b + 2B, ... of B run): the cheap way to many modules, sound
+  // only as far as the rows entering physics move the count little.
+  int reuse = 1;
+  std::string tables_dir = "rover_cell/faults";
+  std::string command;     // For the record.
+};
+
+// One fault.
+struct Fault {
+  int bay = 0;
+  std::string type;        // The bay's layout.
+  std::string kind, outcome;  // outcome: recovered, line_stops, spoilt.
+  int step = 0;            // The plan's step number, 0 for none.
+  std::string operation, arm;
+  int module = -1, rail = -1, hole = -1;
+  double value = 0.0, limit = 0.0;
+  std::string unit;
+  // What made it: each term (a row's id, or "physics: ..." for what physics
+  // gave) and its value in the fault's unit (a physics row: its draw in its
+  // own unit), the largest first.
+  std::vector<std::pair<std::string, double>> terms;
+  std::string cause;       // The largest term.
+};
+
+// A run in physics of one bay: a take (and its set) or a rail's set.
+struct FaultRun {
+  int take = -1, rail = -1;
+  std::string arm;
+  bool ok = false;
+  std::string error;
+  PhysicsRecord record;
+  std::vector<std::pair<std::string, double>> physics_draws;  // Row id, draw.
+};
+
+// One bay type, loaded once: the layout, its plan, the checker's world and
+// the bay's runs, and the chains run once.
+struct BayType {
+  std::string name;
+  int modules = 0;
+  Layout layout;
+  Plan plan;
+  std::unique_ptr<PhysicsWorld> world;
+  std::string layout_sha256, plan_sha256;
+  std::vector<int> takes, rails;
+  std::vector<ArmChain> chains;
+  std::vector<ArmChainResult> chain_results;
+  std::map<int, double> work_error_mm;  // Step number: worst work-segment error.
+  std::vector<FaultRun> nominal;          // Bay 0 as planned (with zero).
+};
+
+struct KindCount {
+  std::string kind, outcome;
+  int faults = 0;
+};
+
+struct Sensitivity {
+  std::string row;
+  bool physics = false;                 // The row enters physics: rerun.
+  std::map<std::string, int> half, twice;  // By kind.
+};
+
+struct FaultCount {
+  bool ok = false;
+  std::string error;
+  std::string layout;
+  std::vector<std::pair<std::string, int>> types;  // Name, modules a bay.
+  std::vector<std::string> layout_sha256, plan_sha256;
+  std::string slots;
+  double joint_capture_mm = 0.0;
+  int seed = 0, bays = 0, modules = 0, reuse = 1;
+  bool zero = false;
+  std::map<std::string, double> scale;
+  std::vector<Fault> faults;
+  std::map<std::string, int> by_kind;
+  // Zero spreads: whether bay 0 of each type matches the committed record.
+  std::string agreement;
+  std::vector<Sensitivity> sensitivity;
+  std::string command, tables_sha256;
+};
+
+// Loads a bay type: its layout and plan from LAYOUT_DIR/PLAN_DIR (or the
+// tree's), its checker's world, its takes, rails and chains, and runs the
+// chains. Nothing, with *error, on a fault.
+std::unique_ptr<BayType> LoadBayType(const std::string& name, const ModelPaths& paths,
+                                     int threads, std::string* error);
+
+// The physics draws and options of a run of bay `bay`.
+PhysicsOptions RunOptions(const BayType& type, const Draws& draws, int bay, int take, int rail,
+                          std::vector<std::pair<std::string, double>>* used);
+
+// Runs every take and rail of the bays given (bay index, type index) in
+// physics on `threads` threads, in order.
+std::vector<std::vector<FaultRun>> RunBays(const std::vector<const BayType*>& types,
+                                         const std::vector<std::pair<int, int>>& bays,
+                                         const Draws& draws, const ModelPaths& paths,
+                                         int threads);
+
+// The faults of one bay from its runs.
+std::vector<Fault> BayFaults(const BayType& type, int bay, const std::vector<FaultRun>& runs,
+                             const Draws& draws, double joint_capture_mm);
+
+// The whole count.
+FaultCount CountFaults(const FaultCountOptions& options, const ModelPaths& paths);
+
+// The record (JSON, the same bytes for the same count) and the text.
+std::string FaultRecordJson(const FaultCount& count, const FaultTables& tables);
+std::string FaultText(const FaultCount& count, const FaultTables& tables);
+
+// The rail's slots of a layout file: line.rail.slots, else "slots A x B" in
+// line.rail.source, as "AxB"; "" when neither.
+std::string LayoutSlots(const std::string& layout_path);
+
+}  // namespace cell::layout
+
+#endif  // PHYSICS_FAULT_COUNT_H_

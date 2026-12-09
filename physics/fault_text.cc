@@ -1,0 +1,274 @@
+// The fault count's record and text. See physics/fault_count.h.
+
+#include <algorithm>
+#include <cmath>
+#include <cstdarg>
+#include <cstdio>
+#include <map>
+#include <regex>
+#include <set>
+#include <string>
+#include <utility>
+#include <vector>
+
+#include <nlohmann/json.hpp>
+
+#include "physics/fault_count.h"
+
+namespace cell::layout {
+namespace {
+
+double Round(double v) {
+  const double r = std::round(v * 1e4) / 1e4;
+  return r == 0.0 ? 0.0 : r;  // No -0.
+}
+
+std::string Fmt(const char* format, ...) {
+  char buffer[2048];
+  va_list args;
+  va_start(args, format);
+  std::vsnprintf(buffer, sizeof(buffer), format, args);
+  va_end(args);
+  return buffer;
+}
+
+// A cause without its instance: "physics: module 3 along" and "rail_xy (rail
+// 4)" are counted as one cause each over every module and rail.
+std::string CauseOf(const std::string& term) {
+  std::string s = std::regex_replace(term, std::regex(R"( \((rail \d+|x|y|about x|about y)\))"), "");
+  return std::regex_replace(s, std::regex(R"( \d+)"), "");
+}
+
+struct Totals {
+  int faults = 0, line_stops = 0, recovered = 0, spoilt = 0;
+};
+
+Totals TotalsOf(const FaultCount& c) {
+  Totals t;
+  for (const Fault& f : c.faults) {
+    ++t.faults;
+    if (f.outcome == "line_stops") ++t.line_stops;
+    if (f.outcome == "recovered") ++t.recovered;
+    if (f.outcome == "spoilt") ++t.spoilt;
+  }
+  return t;
+}
+
+std::vector<std::pair<std::string, int>> Ranked(const std::map<std::string, int>& m) {
+  std::vector<std::pair<std::string, int>> v(m.begin(), m.end());
+  std::stable_sort(v.begin(), v.end(), [](const auto& a, const auto& b) { return a.second > b.second; });
+  return v;
+}
+
+std::map<std::string, int> Causes(const FaultCount& c) {
+  std::map<std::string, int> out;
+  for (const Fault& f : c.faults) ++out[f.cause.empty() ? "(none)" : CauseOf(f.cause)];
+  return out;
+}
+
+struct MostSensitive {
+  std::string kind, row;
+  int half = 0, nominal = 0, twice = 0;
+};
+
+std::vector<MostSensitive> MostSensitiveOf(const FaultCount& c) {
+  std::set<std::string> kinds;
+  for (const auto& [k, n] : c.by_kind) kinds.insert(k);
+  for (const Sensitivity& s : c.sensitivity) {
+    for (const auto& [k, n] : s.half) kinds.insert(k);
+    for (const auto& [k, n] : s.twice) kinds.insert(k);
+  }
+  std::vector<MostSensitive> out;
+  for (const std::string& k : kinds) {
+    MostSensitive best;
+    best.kind = k;
+    const auto nominal = c.by_kind.find(k);
+    best.nominal = nominal == c.by_kind.end() ? 0 : nominal->second;
+    int spread = -1;
+    for (const Sensitivity& s : c.sensitivity) {
+      const auto h = s.half.find(k);
+      const auto t = s.twice.find(k);
+      const int half = h == s.half.end() ? 0 : h->second;
+      const int twice = t == s.twice.end() ? 0 : t->second;
+      if (twice - half > spread) {
+        spread = twice - half;
+        best.row = s.row;
+        best.half = half;
+        best.twice = twice;
+      }
+    }
+    if (!c.sensitivity.empty()) out.push_back(best);
+  }
+  return out;
+}
+
+std::string ZeroFigure(const FaultCount& c) {
+  return Fmt("fewer than 3 in %d modules", c.modules);
+}
+
+}  // namespace
+
+std::string FaultRecordJson(const FaultCount& c, const FaultTables& tables) {
+  using J = nlohmann::ordered_json;
+  const Totals t = TotalsOf(c);
+  J j;
+  j["what"] = "faults physics shows over the bays of a layout's two types with the world disturbed "
+              "(physics/fault_count.h; rover_cell/faults/)";
+  j["layout"] = c.layout;
+  J types = J::array();
+  for (size_t i = 0; i < c.types.size(); ++i) {
+    types.push_back({{"layout", c.types[i].first},
+                     {"modules_a_bay", c.types[i].second},
+                     {"layout_sha256", c.layout_sha256[i]},
+                     {"plan_sha256", c.plan_sha256[i]}});
+  }
+  j["types"] = types;
+  j["command"] = c.command;
+  j["seed"] = c.seed;
+  j["zero"] = c.zero;
+  J scale = J::object();
+  for (const auto& [id, k] : c.scale) scale[id] = Round(k);
+  j["scale"] = scale;
+  j["tables_sha256"] = c.tables_sha256;
+  j["slots"] = c.slots;
+  j["joint_capture_mm"] = Round(c.joint_capture_mm);
+  j["reuse"] = c.reuse;
+  j["bays"] = c.bays;
+  j["modules"] = c.modules;
+  j["faults_total"] = t.faults;
+  j["faults_per_1000"] = Round(1000.0 * t.faults / std::max(1, c.modules));
+  j["if_none"] = t.faults == 0 ? J(ZeroFigure(c)) : J(nullptr);
+  j["line_stops"] = t.line_stops;
+  j["line_stops_share"] = Round(t.faults == 0 ? 0.0 : static_cast<double>(t.line_stops) / t.faults);
+  j["recovered"] = t.recovered;
+  j["spoilt"] = t.spoilt;
+  J kinds = J::array();
+  for (const auto& [kind, n] : Ranked(c.by_kind)) {
+    const FaultKindRow* row = tables.Kind(kind);
+    kinds.push_back({{"kind", kind},
+                     {"outcome", row != nullptr ? row->outcome : ""},
+                     {"faults", n},
+                     {"per_1000", Round(1000.0 * n / std::max(1, c.modules))}});
+  }
+  j["by_kind"] = kinds;
+  J causes = J::array();
+  for (const auto& [cause, n] : Ranked(Causes(c))) causes.push_back({{"cause", cause}, {"faults", n}});
+  j["causes"] = causes;
+  J most = J::array();
+  for (const MostSensitive& m : MostSensitiveOf(c)) {
+    most.push_back({{"kind", m.kind}, {"row", m.row}, {"at_half", m.half}, {"at_1", m.nominal},
+                    {"at_twice", m.twice}});
+  }
+  j["most_sensitive"] = most;
+  J sens = J::array();
+  for (const Sensitivity& s : c.sensitivity) {
+    J half = J::object(), twice = J::object();
+    for (const auto& [k, n] : s.half) half[k] = n;
+    for (const auto& [k, n] : s.twice) twice[k] = n;
+    sens.push_back({{"row", s.row}, {"physics", s.physics}, {"at_half", half}, {"at_twice", twice}});
+  }
+  j["sensitivity"] = sens;
+  j["agreement"] = c.agreement;
+  J ours = J::array(), left_rows = J::array(), left_kinds = J::array();
+  for (const DisturbanceRow& r : tables.rows) {
+    if (r.EntersKind() == "left_out") {
+      left_rows.push_back(r.id);
+    } else if (r.basis == "ours") {
+      ours.push_back(r.id);
+    }
+  }
+  for (const FaultKindRow& k : tables.kinds) {
+    if (k.status == "left_out") left_kinds.push_back(k.kind);
+  }
+  j["assumed_spreads"] = {{"rows_ours", ours.size()},
+                          {"rows", tables.rows.size() - left_rows.size()},
+                          {"ours", ours},
+                          {"left_out_rows", left_rows},
+                          {"left_out_kinds", left_kinds}};
+  J faults = J::array();
+  for (const Fault& f : c.faults) {
+    J draw = J::object();
+    for (const auto& [id, v] : f.terms) draw[id] = Round(v);
+    faults.push_back({{"bay", f.bay},
+                      {"layout", f.type},
+                      {"kind", f.kind},
+                      {"outcome", f.outcome},
+                      {"step", f.step},
+                      {"operation", f.operation},
+                      {"arm", f.arm},
+                      {"module", f.module},
+                      {"rail", f.rail},
+                      {"hole", f.hole},
+                      {"value", Round(f.value)},
+                      {"limit", Round(f.limit)},
+                      {"unit", f.unit},
+                      {"cause", f.cause},
+                      {"draw", draw}});
+  }
+  j["faults"] = faults;
+  return j.dump(1) + "\n";
+}
+
+std::string FaultText(const FaultCount& c, const FaultTables& tables) {
+  const Totals t = TotalsOf(c);
+  std::string s;
+  s += Fmt("fault count of %s: %d bays (", c.layout.c_str(), c.bays);
+  for (size_t i = 0; i < c.types.size(); ++i) {
+    s += Fmt("%s%s, %d modules a bay", i ? "; " : "", c.types[i].first.c_str(), c.types[i].second);
+  }
+  if (c.reuse > 1) s += Fmt("; each bay's physics serving %d bays of draws", c.reuse);
+  s += Fmt("), seed %d%s; the rail's slots %s, the joint takes +/-%.2f mm\n", c.seed,
+           c.zero ? ", every spread 0" : "", c.slots.c_str(), c.joint_capture_mm);
+  s += Fmt("modules run %d, faults %d, faults per 1,000 modules %.1f%s\n", c.modules, t.faults,
+           1000.0 * t.faults / std::max(1, c.modules),
+           t.faults == 0 ? (" (" + ZeroFigure(c) + ")").c_str() : "");
+  s += Fmt("line stops %d (share %.3f), recovered %d, bay spoilt %d\n", t.line_stops,
+           t.faults ? static_cast<double>(t.line_stops) / t.faults : 0.0, t.recovered, t.spoilt);
+  if (!c.agreement.empty()) s += "as planned: " + c.agreement + "\n";
+  s += "\nby kind\n";
+  for (const auto& [kind, n] : Ranked(c.by_kind)) {
+    const FaultKindRow* row = tables.Kind(kind);
+    s += Fmt("  %-18s %5d  %8.1f per 1,000  %s\n", kind.c_str(), n, 1000.0 * n / std::max(1, c.modules),
+             row != nullptr ? row->outcome.c_str() : "");
+  }
+  s += "\ncauses (the largest term of each fault)\n";
+  for (const auto& [cause, n] : Ranked(Causes(c))) s += Fmt("  %5d  %s\n", n, cause.c_str());
+  if (!c.sensitivity.empty()) {
+    s += "\nmost sensitive to (one row at a time, half and twice its spread)\n";
+    for (const MostSensitive& m : MostSensitiveOf(c)) {
+      s += Fmt("  %-18s %-22s %4d / %4d / %4d\n", m.kind.c_str(), m.row.c_str(), m.half, m.nominal,
+               m.twice);
+    }
+    s += "\neach row: faults at half and at twice its spread (nominal " +
+         std::to_string(t.faults) + ")\n";
+    for (const Sensitivity& r : c.sensitivity) {
+      int half = 0, twice = 0;
+      for (const auto& [k, n] : r.half) half += n;
+      for (const auto& [k, n] : r.twice) twice += n;
+      s += Fmt("  %-22s %-8s %5d %5d\n", r.row.c_str(), r.physics ? "physics" : "outcome", half, twice);
+    }
+  }
+  s += "\nfaults\n";
+  for (const Fault& f : c.faults) {
+    s += Fmt("  bay %2d %-24s %-18s %-10s step %3d %-22s %-14s %9.4f / %.4f %s; cause %s\n", f.bay,
+             f.type.c_str(), f.kind.c_str(), f.outcome.c_str(), f.step, f.operation.c_str(),
+             f.arm.c_str(), f.value, f.limit, f.unit.c_str(), f.cause.c_str());
+  }
+  int ours = 0, drawn = 0;
+  std::string left;
+  for (const DisturbanceRow& r : tables.rows) {
+    if (r.EntersKind() == "left_out") {
+      left += " " + r.id;
+      continue;
+    }
+    ++drawn;
+    if (r.basis == "ours") ++ours;
+  }
+  for (const FaultKindRow& k : tables.kinds) {
+    if (k.status == "left_out") left += " " + k.kind;
+  }
+  s += Fmt("\nassumed spreads: %d of %d rows are ours; left out:%s\n", ours, drawn, left.c_str());
+  return s;
+}
+
+}  // namespace cell::layout
