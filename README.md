@@ -77,7 +77,7 @@ The figure above is the reference: Bomen, by daylight. This is the same working 
 | night | 18:00-14:00 every day | 16.77 (3.23 lost: heat 3.09, gust 0.14) | **2,448** |
 | 06-02 | 06:00-02:00 every day | 14.80 (5.20 lost: heat 5.02, gust 0.18) | 2,160 |
 
-The film plays the night case back from the site model's record at [`fccd6ca`](https://github.com/org-004/solar-bay-assembly/commit/fccd6ca) (x158,972 in this GIF; [1080p](docs/site-benban/benban_night.mp4), 36 s), its clock the window's, with the hottest hours' averaged stop at the end of each working day. Remade by `tools/video/site_film_second.sh site/sites/benban_16_2.json night docs/site-benban benban_night`; the cases by `python3 site/site_windows.py`. Its basis, and what is ours: [the site model's README](site/README.md#a-second-case-benban-plot-16-2-egypt-where-night-work-is-lawful).
+The film plays the night case back from the site model's record at [`4b35913`](https://github.com/org-004/solar-bay-assembly/commit/4b35913) (x158,963 in this GIF; [1080p](docs/site-benban/benban_night.mp4), 36 s), its clock the window's, with the hottest hours' averaged stop at the end of each working day. Remade by `tools/video/site_film_second.sh site/sites/benban_16_2.json night docs/site-benban benban_night`; the cases by `python3 site/site_windows.py`. Its basis, and what is ours: [the site model's README](site/README.md#a-second-case-benban-plot-16-2-egypt-where-night-work-is-lawful).
 
 #### A labelled case at the reference site, not the system's figure: if the Secretary agreed, the cell would build after hours
 
@@ -85,9 +85,9 @@ The film plays the night case back from the site model's record at [`fccd6ca`](h
 
 | If the Secretary agreed: the cell's hours (the rovers 07:00-18:00) | Stock of bays on stands | Modules a day, rover-set |
 |---|---|---|
-| 07:00-22:00 | not limited (at most 223 bays) | 1,815 |
-| 07:00-22:00 | limited to 80 bays | 1,803 |
-| 06:00-24:00 | not limited (at most 824 bays) | 2,099 |
+| 07:00-22:00 | not limited (at most 225 bays) | 1,814 |
+| 07:00-22:00 | limited to 80 bays | 1,804 |
+| 06:00-24:00 | not limited (at most 830 bays) | 2,098 |
 | 06:00-24:00 | limited to 130 bays | 2,052 |
 
 The cell alone after hours is about 25.1 dBA at the nearest residence (1,077 m). Written by `python3 site/site_cell_window.py --write` (its output `docs/site-cell-window/site_cell_window.txt`); its basis and what is ours: [the site model's README](site/README.md#if-the-secretary-agreed-the-cell-builds-after-hours).
