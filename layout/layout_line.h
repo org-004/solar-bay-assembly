@@ -65,6 +65,15 @@
 //                             module arm lets go (finish). A list of holes,
 //                             or a list of them a module place (module m at
 //                             place m % pitches_a_stop). Absent: all four.
+//   fasten_at_seat (optional, the owner 2026-12-08)
+//                             a strap bolt's arm and a rivet's arm are at
+//                             their work poses before the rail or the module
+//                             is set down, and their work starts when it is
+//                             seated (the start of its set's work), so that
+//                             the set and the fastening run together
+//                             (layout/layout_seat.h: the order, the wait at
+//                             the work pose, and the tool's pairs against
+//                             the part that comes down onto it).
 // With a line the bay has no locate, pin or swage and no pin magazines: a
 // module is fastened while it is set (PointCount 0), or with rivet_arms by
 // its "rivet" work.
@@ -106,6 +115,8 @@ inline bool ModulesHeld(const Layout& l) { return l.line && l.line->rivet_arms; 
 inline bool MovesEarly(const Layout& l, const std::string& kind) {
   return kind == "rivet" && l.line && l.line->rivet_move_early;
 }
+// A line's "fasten_at_seat" (layout/layout_seat.h).
+inline bool FastensAtSeat(const Layout& l) { return l.line && l.line->fasten_at_seat; }
 // Whether a step of `kind` ends at its work still holding its part (rails_held,
 // rivet_arms): its retreat waits for HeldUntil (layout/layout_ways.h).
 inline bool HeldAtWork(const Layout& l, const std::string& kind) {
