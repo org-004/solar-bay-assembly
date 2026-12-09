@@ -1,6 +1,6 @@
 # The close-up of a module set and riveted, which the landing page (tools/landing/) shows, as
 # data for its test.
 exports_files(
-    ["module.mp4"],
+    ["module.gif"],
     visibility = ["//tools/landing:__pkg__"],
 )

@@ -45,7 +45,7 @@ DASHBOARD = "https://org-004.github.io/org/"
 PLACEMENT_RECORD = "field_placement/recording.json"
 SITE_FILM = "docs/site/site.gif"
 RAIL_DESIGN = "docs/rover-cell-rail-790/rail.py"
-JOINT_FILM = "docs/rover-cell-line-k/module.mp4"
+JOINT_FILM = "docs/rover-cell-line-k/module.gif"
 RIVET = "ABP-4U8-M6"     # the rivet whose grip range the joint's stack is held to (the rail design)
 
 # The gates of a chosen version shown on the page: scorecard name -> (words, unit shown, scale, places)
@@ -334,9 +334,7 @@ def not_shown(F, r, cm, card9):
 
 
 def moving(src, alt):
-    """A recording on the page: a video plays muted and in a loop, as a GIF does; neither needs a script."""
-    if src.endswith(".mp4"):
-        return '<video src="%s" aria-label="%s" autoplay muted loop playsinline></video>' % (esc(src), esc(alt))
+    """A recording on the page."""
     return '<img src="%s" alt="%s" loading="lazy">' % (esc(src), esc(alt))
 
 

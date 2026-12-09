@@ -19,7 +19,7 @@ py3_test(
     data = glob(["fonts/*"]) + [
         "page.html",
         "style.css",
-        "//docs/rover-cell-line-k:module.mp4",
+        "//docs/rover-cell-line-k:module.gif",
         "//docs/rover-cell-rail-790:rail.py",
         "//docs/site:site.gif",
         "//docs/evolution",

@@ -146,14 +146,11 @@ played at real time (`viewer_layout --play`, not physics), from its take to the 
 rivets. With Xvfb on :7 (`library/pictures-and-recordings.md`):
 
 ```
-tools/video/play_gif.sh rover_cell_line_k docs/rover-cell-line-k/module.gif 960x600 1 46.0 65.2 64 \
-    --lookat 0.0,-0.86,1.6 --distance 4.0 --azimuth 215 --elevation 2
-# the same window and camera as a video (1,280 px, 30 frames a second), which the landing page shows
-tools/video/play_mp4.sh rover_cell_line_k docs/rover-cell-line-k/module.mp4 1920x1200 1 46.0 65.2 1280 \
+GIF_FPS=30 tools/video/play_gif.sh rover_cell_line_k docs/rover-cell-line-k/module.gif 1920x1200 1 46.0 65.2 64 \
     --lookat 0.0,-0.86,1.6 --distance 4.0 --azimuth 215 --elevation 2
 ```
 
-10 frames a second, 64 colours, 720 px wide: 1,529,191 bytes.
+30 frames a second, 64 colours, 720 px wide, recorded at 1920x1200: 3,554,163 bytes.
 
 ## Not done
 
