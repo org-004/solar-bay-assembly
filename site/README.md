@@ -845,12 +845,12 @@ python3 site/site_cell_window.py --write    # also rewrites the figures below an
 
 | If the Secretary agreed: the cell's hours (rovers 07:00-18:00) | Stock of bays on stands | Modules a day, rover-set | Against the reference | What binds it |
 |---|---|---|---|---|
-| 07:00-22:00 | not limited: at most 204 bays, 12,907 m2 | **1,773** | +36.5 % | the cell's own hours (the fleet keeps up) |
-| 07:00-22:00 | limited to 80 bays (5,100 m2) | **1,764** | +35.8 % | the cell's own hours (the fleet keeps up) |
-| 06:00-24:00 | not limited: at most 716 bays, 45,142 m2 | **2,057** | +58.4 % | the cell's own hours (the fleet keeps up) |
-| 06:00-24:00 | limited to 130 bays (8,248 m2) | **2,020** | +55.5 % | the stock: the stands hold 130 bays, under what the cell would build |
+| 07:00-22:00 | not limited: at most 216 bays, 13,662 m2 | **1,798** | +36.5 % | the cell's own hours (the fleet keeps up) |
+| 07:00-22:00 | limited to 80 bays (5,100 m2) | **1,787** | +35.7 % | the cell's own hours (the fleet keeps up) |
+| 06:00-24:00 | not limited: at most 769 bays, 48,479 m2 | **2,081** | +58.0 % | the cell's own hours (the fleet keeps up) |
+| 06:00-24:00 | limited to 130 bays (8,248 m2) | **2,039** | +54.8 % | the stock: the stands hold 130 bays, under what the cell would build |
 
-The fleet alone, with a cell that never makes a rover wait, could set 2,326 a day (+79.1 %): the ceiling of this lever. The cell alone after hours is about 25.1 dBA at the nearest residence (R08, 1,077 m), under the 35 dBA the Secretary would apply.
+The fleet alone, with a cell that never makes a rover wait, could set 2,325 a day (+76.5 %): the ceiling of this lever. The cell alone after hours is about 25.1 dBA at the nearest residence (R08, 1,077 m), under the 35 dBA the Secretary would apply.
 
 <!-- site_cell_window.py --write: end -->
 

@@ -1,4 +1,4 @@
-1. The cell alone after hours (v55, site/cell_noise.json): sound power LwA, low / central / high
+1. The cell alone after hours (v56, site/cell_noise.json): sound power LwA, low / central / high
    no cuts                       88.2 /  93.8 / 100.8 dB(A)
    bowl hoods                    84.8 /  91.0 /  96.7 dB(A)
    bowl hoods and an enclosure   79.8 /  86.0 /  91.7 dB(A)
@@ -28,30 +28,30 @@
      the reference stand meets it up to Lw 93.6 dB(A) (the nearest residence at 1077 m)
 
 3. Modules a day (rover-set) by cell window and stand share; the cell never moves, as at the reference. Stock 'any': not limited, to find what it needs; else limited to one stretch of the cell's own hours
-   the fleet alone (the cell never makes a rover wait; stock not limited): 2326 a day (+79.1 %)
+   the fleet alone (the cell never makes a rover wait; stock not limited): 2325 a day (+76.5 %)
    window                                  share  limit    a day   vs ref limits        stock  stands  area m2   kits
-   reference: the placing window 07-18      1.00      0     1299    +0.0% the cell          0       0        0       
-   cell 07-22                               1.00    any     1773   +36.5% the cell        204     205    12907      5
-   cell 07-22                               1.00     80     1764   +35.8% the cell         80      81     5100      5
-   cell 07-22                               0.00      0     1299    +0.0% the cell          0       0        0       
-   cell 06-24                               1.00    any     2057   +58.4% the cell        716     717    45142      6
-   cell 06-24                               1.00    130     2020   +55.5% the stock       130     131     8248      6
-   cell 06-24                               0.00      0     1299    +0.0% the cell          0       0        0       
+   reference: the placing window 07-18      1.00      0     1317    +0.0% the cell          0       0        0       
+   cell 07-22                               1.00    any     1798   +36.5% the cell        216     217    13662      5
+   cell 07-22                               1.00     80     1787   +35.7% the cell         80      81     5100      5
+   cell 07-22                               0.00      0     1317    +0.0% the cell          0       0        0       
+   cell 06-24                               1.00    any     2081   +58.0% the cell        769     770    48479      6
+   cell 06-24                               1.00    130     2039   +54.8% the stock       130     131     8248      6
+   cell 06-24                               0.00      0     1317    +0.0% the cell          0       0        0       
    (stock: the most bays on stands; stands: one more, in the cell; area: 63 m2 a stand with its share of a rovers' lane, ours; kits: the cell yard's loads of 48 bays, staged by day)
 
 4. People and paid hours (reference_site.json 'crew' by day; after hours: cell attendant 1, technician 1, yard hand 1)
    window                                  share    a day  ph system   ph after    ph site  mph sys mph site
-   reference: the placing window 07-18      1.00     1299       77.0        0.0      110.0     16.9     13.1
-   cell 07-22                               1.00     1773       88.6       11.6      121.6     20.0     16.2
-   cell 07-22                               1.00     1764       88.6       11.6      121.6     19.9     16.1
-   cell 07-22                               0.00     1299       77.0        0.0      110.0     16.9     13.1
-   cell 06-24                               1.00     2057       97.4       20.4      130.4     21.1     17.5
-   cell 06-24                               1.00     2020       97.4       20.4      130.4     20.7     17.2
-   cell 06-24                               0.00     1299       77.0        0.0      110.0     16.9     13.1
+   reference: the placing window 07-18      1.00     1317       77.0        0.0      110.0     17.1     13.3
+   cell 07-22                               1.00     1798       88.6       11.6      121.6     20.3     16.4
+   cell 07-22                               1.00     1787       88.6       11.6      121.6     20.2     16.3
+   cell 07-22                               0.00     1317       77.0        0.0      110.0     17.1     13.3
+   cell 06-24                               1.00     2081       97.4       20.4      130.4     21.4     17.7
+   cell 06-24                               1.00     2039       97.4       20.4      130.4     20.9     17.4
+   cell 06-24                               0.00     1317       77.0        0.0      110.0     17.1     13.3
    (person-hours a calendar day of the build; after hours paid every hour of the cell's window beyond 18:00 (and before 07:00), the weather's stops and public holidays as by day; evening and night rates are dollars, not hours, and are not counted)
 
 5. Deliveries by day only (trucks to standard hours) and the pallets staged for the night
-   cell 07-22                             share 1.00, stock any: 1971 modules, 232 tubes, 2203 rails a day (54.8 pallets of 36, 3.2 containers of 620); the most bays built in one stretch of the cell's own hours 74: 629 modules (17.5 pallets), 74 tubes and 703 rails staged at the cell by 18:00
-   cell 07-22                             share 1.00, stock 80: 1961 modules, 231 tubes, 2192 rails a day (54.5 pallets of 36, 3.2 containers of 620); the most bays built in one stretch of the cell's own hours 69: 586 modules (16.3 pallets), 69 tubes and 656 rails staged at the cell by 18:00
-   cell 06-24                             share 1.00, stock any: 2287 modules, 269 tubes, 2556 rails a day (63.5 pallets of 36, 3.7 containers of 620); the most bays built in one stretch of the cell's own hours 122: 1037 modules (28.8 pallets), 122 tubes and 1159 rails staged at the cell by 18:00
-   cell 06-24                             share 1.00, stock 130: 2246 modules, 264 tubes, 2510 rails a day (62.4 pallets of 36, 3.6 containers of 620); the most bays built in one stretch of the cell's own hours 121: 1028 modules (28.6 pallets), 121 tubes and 1150 rails staged at the cell by 18:00
+   cell 07-22                             share 1.00, stock any: 1999 modules, 235 tubes, 2234 rails a day (55.5 pallets of 36, 3.2 containers of 620); the most bays built in one stretch of the cell's own hours 74: 629 modules (17.5 pallets), 74 tubes and 703 rails staged at the cell by 18:00
+   cell 07-22                             share 1.00, stock 80: 1987 modules, 234 tubes, 2220 rails a day (55.2 pallets of 36, 3.2 containers of 620); the most bays built in one stretch of the cell's own hours 76: 646 modules (17.9 pallets), 76 tubes and 722 rails staged at the cell by 18:00
+   cell 06-24                             share 1.00, stock any: 2314 modules, 272 tubes, 2586 rails a day (64.3 pallets of 36, 3.7 containers of 620); the most bays built in one stretch of the cell's own hours 124: 1054 modules (29.3 pallets), 124 tubes and 1178 rails staged at the cell by 18:00
+   cell 06-24                             share 1.00, stock 130: 2267 modules, 267 tubes, 2533 rails a day (63.0 pallets of 36, 3.7 containers of 620); the most bays built in one stretch of the cell's own hours 121: 1028 modules (28.6 pallets), 121 tubes and 1150 rails staged at the cell by 18:00
