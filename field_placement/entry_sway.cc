@@ -24,10 +24,14 @@ SwayDamper::SwayDamper(const SwayDamperSettings& s, double reach, double dt, std
   for (double& b : bias_) b = s_.rate_bias * UniformReal(rng_, -1.0, 1.0);
 }
 
-double SwayDamper::Step(const std::array<double, 3>& rate, const std::array<double, 3>& force, double planned_rate) {
+double SwayDamper::Step(const std::array<double, 3>& rate, const std::array<double, 3>& force, double planned_rate,
+                        double planned_along) {
   std::array<double, 3> w, f;
   for (int i = 0; i < 3; ++i) w[i] = rate[i] + bias_[i] + rate_sigma_ * unit_(rng_);
   for (int i = 0; i < 3; ++i) f[i] = force[i] + force_sigma_ * unit_(rng_);
+  rate_ = w;
+  force_read_ = f;
+  if (s_.along_less_plan) f[1] -= planned_along;  // the bound's along part only (R5)
   if (!started_) {  // the filters start at the first reading
     started_ = true;
     slow_ = {w[2] - planned_rate, w[0], 0};

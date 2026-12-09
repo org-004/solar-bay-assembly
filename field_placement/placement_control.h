@@ -409,6 +409,9 @@ class PlacementController {
   const std::array<double, kPhases>& floor_seconds() const { return floor_; }
   // When P2's command ended and when the first fine move did (or -1).
   double coarse_command_end() const { return coarse_end_; }
+  double pitch_offset() const { return pitch_offset_; }  // task 388: P2's engage offset (rad)
+  // Task 388: the surge damper's bias (N) as `samples` of P1's would give it (p1_imu.h's SurgeBias).
+  void PresetSurgeBias(double bias, int samples) { acc_bias_ = bias, bias_n_ = samples; }
 
  private:
   struct AxisMove {

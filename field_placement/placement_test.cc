@@ -359,10 +359,12 @@ TEST(Placement, WithinItsLimitsOnEveryTyre) {
     EXPECT_EQ(sensed.across_hz, model.across_hz) << what;
     EXPECT_EQ(sensed.across_lo_hz, 0.0) << what;
     ExpectWithinLimits(p, what);
-    // Every phase P1 to P3, P6, P7 and P9 took time; P4 senses the settle
+    // Every phase P2, P3, P6, P7 and P9 took time; P4 senses the settle
     // window's frames (task 178), P5 is a check at zero errors and P8 the
-    // latch's, all instants here.
-    for (int k : {0, 1, 2, 5, 6, 8}) EXPECT_GT(p.phase_s[k], 0.0) << what << ": P" << k + 1;
+    // latch's, all instants here; task 388: P1's snapshot is taken in the
+    // entry's settle, over by the hand-over or not (P1 0 to 0.30 s).
+    for (int k : {1, 2, 5, 6, 8}) EXPECT_GT(p.phase_s[k], 0.0) << what << ": P" << k + 1;
+    EXPECT_LE(p.phase_s[0], 0.30 + 1e-9) << what;
     EXPECT_NEAR(p.phase_s[8], PlacementController::ReleaseSeconds(), 1e-9) << what;
     EXPECT_GT(p.seconds, 2.0) << what;
     EXPECT_LT(p.seconds, kBaselineBound[i]) << what;

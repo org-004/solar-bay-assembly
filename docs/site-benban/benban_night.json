@@ -3,7 +3,7 @@
   "case": "second case: night 18:00-14:00",
   "cell_alone_per_day": 3123.3,
   "command": "tools/video/site_film_second.sh site/sites/benban_16_2.json night docs/site-benban benban_night",
-  "commit": "fccd6ca",
+  "commit": "4b35913",
   "crew": {
     "bar": {
       "basis": "published (claimed by the makers or reported by the press), S13; modules a person-hour",
@@ -128,28 +128,28 @@
     ]
   },
   "days": 39.8,
-  "days_1gw": 592.8,
+  "days_1gw": 592.7,
   "films": {
     "gif": {
-      "bytes": 855131,
+      "bytes": 851921,
       "height": 432,
       "path": "docs/site-benban/benban_night.gif",
       "seconds": 24.0,
-      "speedup": 158972,
+      "speedup": 158963,
       "width": 720
     },
     "last_frame": {
       "bays": "12,740 bays of 12,740",
-      "day": "Day 40  07:25  day",
+      "day": "Day 40  07:22  day",
       "modules": "108,290",
       "mw": "67.1 of 67.1 MWdc"
     },
     "mp4": {
-      "bytes": 3682132,
+      "bytes": 3701435,
       "height": 1080,
       "path": "docs/site-benban/benban_night.mp4",
       "seconds": 36.0,
-      "speedup": 100527,
+      "speedup": 100521,
       "width": 1920
     }
   },
@@ -162,9 +162,9 @@
     "mw": "67.1 of 67.1 MWdc"
   },
   "modules": 108290,
-  "modules_per_day": 2447.5,
+  "modules_per_day": 2447.7,
   "moves": 0,
-  "mw_per_day": 1.517,
+  "mw_per_day": 1.518,
   "others_per_day": 273.3,
   "row_end_share": 0.100452,
   "site": "Benban plot 16-2 (Aswan PV), Benban solar park, Aswan, Egypt (a second case: night work lawful), rebuilt with 620 W modules",
