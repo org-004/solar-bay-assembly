@@ -1,0 +1,12 @@
+diff --git a/layout/plan_layout.cc b/layout/plan_layout.cc
+index 7b55138..b980dbc 100644
+--- a/layout/plan_layout.cc
++++ b/layout/plan_layout.cc
+@@ -220,6 +220,7 @@ bool RefusedTiming(const Layout& layout) {
+     const std::string why = TimingOverLimit(arm);
+     if (why.empty()) continue;
+     std::fprintf(stderr, "plan_layout: %s: %s\n", layout.name.c_str(), why.c_str());
++    if (std::getenv("SBA_PROBE_OVER_LIMIT") != nullptr) continue;  // Task 402's ceiling probe only.
+     refused = true;
+   }
+   return refused;
