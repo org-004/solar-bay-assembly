@@ -44,13 +44,13 @@ The same for the case of the site model's table where the cell is the limit, fle
 
 [The site model](site/README.md)
 
-### The working system on the road: 1 truck for the cell, 4 trucks for the rovers
+### The working system on the road: 1 truck for the cell, 2 trucks for the rovers
 
-**A working system arrives on 5 trucks, with no crane:** the cell's skids are winched on and off a tilt-bed, and the rovers drive themselves up a yard ramp. Drawn from the model at [`56c0e9a`](https://github.com/org-004/solar-bay-assembly/commit/56c0e9a), version v52 (`rover_cell_line_k`); the trucks are counted from the scored mass and the road limits, not chosen for the picture.
+**A working system arrives on 3 trucks, with no crane:** the cell's skids are winched on and off a tilt-bed, and the rovers drive themselves up a yard ramp. Drawn from the model at [`accf198`](https://github.com/org-004/solar-bay-assembly/commit/accf198), version v52 (`rover_cell_line_k`); the trucks are counted from the scored mass and the road limits, not chosen for the picture.
 
-![The whole working system on the road: the cell on 1 truck and 10 rovers on 4 trucks, 5 trucks in all](docs/transport/system.png)
+![The whole working system on the road: the cell on 1 truck and 10 rovers on 2 trucks, 3 trucks in all](docs/transport/system.png)
 
-The cell's 1 truck and the rovers' 4 trucks side by side: 13,201.7 kg of cell and 17,146.0 kg of rovers, every truck inside the legal gross, height and width; the tightest margin of all is the 53 ft flatbed's deck length 0.254 m (15.900 of 16.154 m).
+The cell's 1 truck and the rovers' 2 trucks side by side: 13,201.7 kg of cell and 18,237.0 kg of rovers, every truck inside the legal gross, height and width; the tightest margin of all is the 53 ft flatbed's width 0.8 mm (2.5900 of 2.5908 m).
 
 ![The chosen cell v52 stowed on 1 truck, a person beside it for scale](docs/transport/cell.png)
 
@@ -60,13 +60,13 @@ The chosen cell as it travels, every arm at its stow pose: **13,201.7 kg** in tr
 
 The same cell set down and working, from the same camera: its committed plan at 130.0 s, a bay being built on the rover in the lane.
 
-![The reference fleet of 10 rovers, masts down, on 4 trucks](docs/transport/fleet.png)
+![The reference fleet of 10 rovers, masts down, on 2 trucks](docs/transport/fleet.png)
 
-The reference fleet of 10 rovers (the site model's), masts down: today's rover, 5.20 x 1.40 x 0.85 m and 1,714.6 kg with everything the envelope lists, single file, each rover drives itself up a 36 ft mobile yard ramp onto a 53 ft flatbed, on **4 trucks**: 3 a truck (3, 3, 3, 1), tightest margin deck length 0.254 m (15.900 of 16.154 m).
+The reference fleet of 10 rovers (the site model's), masts down: today's rover, 5.20 x 1.29 x 0.85 m and 1,823.7 kg with everything the envelope lists, each rover drives itself up a 36 ft mobile yard ramp onto a 53 ft flatbed, as many abreast as the deck's width takes (the envelope's body: two at 1.29 m since task 355, single file at 1.40), on **2 trucks**: 6 a truck (6, 4), tightest margin width 0.8 mm (2.5900 of 2.5908 m).
 
-![Proposed, not decided: the fleet with a rover 1.29 m wide, on 2 trucks](docs/transport/fleet_proposed.png)
+![Run 328's lever, in the envelope since task 355: the fleet with a rover 1.29 m wide, on 2 trucks](docs/transport/fleet_proposed.png)
 
-*Proposed, not decided* (run 328's lever): two abreast, driving up the same ramp, with a body 1.29 m wide (today 1.40), on **2 trucks**: 6 a truck (6, 4), tightest margin width 0.8 mm (2.5900 of 2.5908 m).
+*Run 328's lever, the envelope's width since task 355*: two abreast, driving up the same ramp, with a body 1.29 m wide (today 1.40), on **2 trucks**: 6 a truck (6, 4), tightest margin width 0.8 mm (2.5900 of 2.5908 m).
 
 What is the model's own geometry: the cell (stowed, the checker's transport model; working, the layout and its plan). Drawn from dimensions with their sources (`docs/transport/vehicles.json`): the tractors, trailers, run 325's skids under the cell, the rovers (from `interfaces/rover_envelope.json`) and the person. Remade with this section's record by `tools/video/transport.sh`.
 
