@@ -1,5 +1,10 @@
 # Weather at the reference site (task 356 study, 2026-12-08)
 
+> Note (task 375, 2026-12-09): the 20 h working window this study used (06:00-02:00, every day) is
+> now only the case "if night work were approved"; no NSW solar build has been allowed night work.
+> The site model's reference window is 07:00-18:00 every day but public holidays (9.11 h worked a
+> day): `site/README.md`, "Working hours and weather", and `site/weather/tables.md` table A4.
+
 This is the report of the study run of task 356, committed as it was delivered. It was run at
 b814f0b and changed no file. Its scripts (Appendix B) are given in full and run with the Python
 standard library; the data commands fetch public records (NOAA ISD, ERA5 through the Open-Meteo
