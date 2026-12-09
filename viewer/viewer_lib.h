@@ -45,6 +45,10 @@ struct ViewerHooks {
   std::function<std::string()> status;
   // Asked after each frame; when it returns true the viewer closes as if Escape were pressed. If empty, only the window or Escape closes it.
   std::function<bool()> quit;
+  // Called each frame after the scene is updated from the model and before
+  // it is drawn: it may hide, move or add the scene's geoms (a picture's
+  // dressing, layout/view_dress.h). If empty, the scene is drawn as updated.
+  std::function<void(mjvScene*)> decorate;
 };
 
 // How the viewer starts and runs, for programs that want a set view or a

@@ -15,6 +15,12 @@ filegroup(
     ],
 )
 
+# Task 338: the reference fleet, which the transport pictures count trucks for.
+exports_files(
+    ["reference_site.json"],
+    visibility = ["//docs/transport:__pkg__"],
+)
+
 # The inputs the model reads at the current commit: the chosen rover-cell version's scores,
 # the field-placement sweep record and the rover envelope.
 filegroup(

@@ -60,6 +60,10 @@
 //                the module's span, rise into the rails, set and drop in each
 //                module's rivet set, drawn opaque yellow. Drawing only: the plan is
 //                not changed.
+//   --dress FILE draws the picture's dressing (layout/view_dress.h) over the
+//                state or the playback: trailers, a person, the platforms
+//                moved onto a deck. Drawing only: the model is not changed.
+//                tools/video/transport.sh makes the transport pictures.
 // Every other option is the plain viewer's (src/viewer.cc, viewer/viewer_lib.h):
 // the camera pose, --size, --record, --quit-at, --groups, ... --groups 3
 // shows the arms' collision geoms, --groups 4 the flange and work sites.
@@ -91,6 +95,7 @@
 #include "layout/layout_plan.h"
 #include "layout/layout_plan_stages.h"
 #include "layout/layout_scene.h"
+#include "layout/view_dress.h"
 #include "layout/view_line_motion.h"
 #include "core/mj_handles.h"
 #include "physics/physics_run.h"
@@ -161,7 +166,7 @@ struct PlayOptions {
 // Plays the committed plan of the layout in the viewer. Returns the exit code.
 int Play(const cell::layout::Layout& layout, const std::string& name,
          const PlayOptions& play, const cell::ViewerOptions& options,
-         const cell::ViewerRun& run) {
+         const cell::ViewerRun& run, const cell::layout::Dressing* dressing) {
   using namespace cell::layout;
   std::optional<Plan> plan = LoadCommittedPlan(name);
   if (!plan) return 1;
@@ -343,6 +348,9 @@ int Play(const cell::layout::Layout& layout, const std::string& name,
   if (run.quit_at >= 0.0) {
     hooks.quit = [&]() { return data->time - start >= run.quit_at; };
   }
+  if (dressing != nullptr) {
+    hooks.decorate = [&](mjvScene* scene) { Dress(*dressing, *model, *data, scene); };
+  }
   const std::string title = "layout " + name + " (plan)";
   return cell::RunViewer(model.get(), data.get(), hooks, title.c_str(), options);
 }
@@ -400,14 +408,14 @@ int main(int argc, char** argv) {
   auto usage = [&]() {
     std::fprintf(stderr,
                  "usage: %s <layout name> [--state bare|finished|stowed] "
-                 "[--rails N] [--modules M] [--at KIND:INDEX]\n"
+                 "[--rails N] [--modules M] [--at KIND:INDEX] [--dress FILE]\n"
                  "       %s <layout name> --play [--speed N] [--from-time T] "
                  "[--to-time T] [viewer options]\n"
                  "       %s <layout name> --physics [--take K] [viewer options]\n%s",
                  argv[0], argv[0], argv[0], cell::ViewerArgsUsage());
   };
   // Take this program's options and the layout's name out; pass the rest on.
-  std::string name, state_name = "finished", at;
+  std::string name, state_name = "finished", at, dress_path;
   int rails = -1, modules = -1;
   bool play = false, physics = false;
   int take = -1;
@@ -443,6 +451,8 @@ int main(int argc, char** argv) {
       if (!value(&v) || !ParseDouble(v, &play_options.from)) return usage(), 1;
     } else if (arg == "--to-time") {
       if (!value(&v) || !ParseDouble(v, &play_options.to)) return usage(), 1;
+    } else if (arg == "--dress") {
+      if (!value(&dress_path)) return usage(), 1;
     } else if (arg == "--at") {
       if (!value(&at)) return usage(), 1;
     } else if (arg.rfind("--", 0) == 0) {
@@ -482,8 +492,14 @@ int main(int argc, char** argv) {
     std::fprintf(stderr, "%s\n", error.c_str());
     return 1;
   }
+  Dressing dressing;
+  if (!dress_path.empty() && !ReadDressing(dress_path, &dressing, &error)) {
+    std::fprintf(stderr, "--dress: %s\n", error.c_str());
+    return 1;
+  }
+  const Dressing* dress = dress_path.empty() ? nullptr : &dressing;
   if (physics) return Physics(*layout, name, take, options, run);
-  if (play) return Play(*layout, name, play_options, options, run);
+  if (play) return Play(*layout, name, play_options, options, run, dress);
   const ModelPaths paths = ModelPaths::FromEnvironment();
 
   LayoutState state;
@@ -544,6 +560,9 @@ int main(int argc, char** argv) {
   if (run.quit_at >= 0.0) {
     const double start = data->time;
     hooks.quit = [&]() { return data->time - start >= run.quit_at; };
+  }
+  if (dress != nullptr) {
+    hooks.decorate = [&](mjvScene* scene) { Dress(*dress, *model, *data, scene); };
   }
   const std::string title = "layout " + name;
   return cell::RunViewer(model.get(), data.get(), hooks, title.c_str(), options);

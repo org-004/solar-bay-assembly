@@ -2,8 +2,9 @@
 """Pages, captions and registry entries from rover_cell/versions.json and rover_cell/scores/*.json.
 
 The README's results block opens with the site's section, written from docs/site/site.json
-(task 334; tools/video/site_film.sh makes it and the films from a record of the site model), and
-ends with the field placement's section, written from its own
+(task 334; tools/video/site_film.sh makes it and the films from a record of the site model), then
+the working system on its trucks, written from docs/transport/transport.json (task 338;
+tools/video/transport.sh makes it and the pictures), and ends with the field placement's section, written from its own
 record, field_placement/recording.json (task 189; tools/video/placement_record.sh makes the
 record and its GIF from a placement_sweep --baseline run).
 
@@ -733,6 +734,105 @@ def site_lines(root):
     return L
 
 
+TRANSPORT_RECORD = "docs/transport/transport.json"
+TRANSPORT_MAX_BYTES = 600_000
+LB = 0.45359237
+
+
+def transport_margin(t):
+    """A truck's tightest margin in words: 'width 0.153 m (2.438 of 2.591 m)'."""
+    m = t["margins"][t["tightest"]]
+    if m["unit"] == "kg":
+        return "%s %s lb (%s of %s lb gross)" % (t["tightest"], "{:,}".format(int(round(m["margin"] / LB))),
+                                                 "{:,}".format(int(round(m["figure"] / LB))),
+                                                 "{:,}".format(int(round(m["limit"] / LB))))
+    if m["margin"] < 0.01:
+        return "%s %.1f mm (%.4f of %.4f m)" % (t["tightest"], 1000 * m["margin"], m["figure"], m["limit"])
+    return "%s %.3f m (%.3f of %.3f m)" % (t["tightest"], m["margin"], m["figure"], m["limit"])
+
+
+def tightest_of_all(trucks):
+    """The truck with the least margin as a share of its limit: (its trailer, the margin in words)."""
+    t = min(trucks, key=lambda t: min(m["margin"] / m["limit"] for m in t["margins"].values()))
+    return t["trailer"], transport_margin(t)
+
+
+def transport_lines(root):
+    """The README's section of the working system on its trucks from docs/transport/transport.json
+    (task 338; tools/video/transport.sh writes the pictures and the record)."""
+    r = load_json(os.path.join(root, TRANSPORT_RECORD))
+    pics = r["pictures"]
+    for k in ("cell", "working", "fleet", "fleet_proposed", "system"):
+        p = pics.get(k)
+        if not p or not os.path.exists(os.path.join(root, p["path"])):
+            raise Error("%s: no picture %s, or its file is missing" % (TRANSPORT_RECORD, k))
+        if p["bytes"] > TRANSPORT_MAX_BYTES or os.path.getsize(os.path.join(root, p["path"])) != p["bytes"]:
+            raise Error("%s: %s is not the record's %d bytes at most %d" % (
+                TRANSPORT_RECORD, p["path"], p["bytes"], TRANSPORT_MAX_BYTES))
+    commit = r["commit"]
+    link = commit if "+" in commit else "[`%s`](%s%s)" % (commit, REPO_URL, commit)
+    cell, today, prop = r["cell"], r["rovers_today"], r["rovers_proposed"]
+    n_cell, n_today = cell["count"], today["count"]
+
+    def trucks(n):
+        return "%d truck%s" % (n, "" if n == 1 else "s")
+
+    def lb(kg):
+        return "{:,}".format(int(round(kg / LB)))
+
+    cell_t = "; ".join("%s with skid%s %s: %s kg on the deck, %s lb gross of %s, %.3f m high of %.3f, "
+                       "tightest margin %s%s" % (
+                           t["trailer"], "s" if len(t["skids"]) > 1 else "", " and ".join(t["skids"]),
+                           "{:,.1f}".format(t["load_kg"]), lb(t["gross_kg"]), lb(r["limits"]["gross_kg"]),
+                           t["height_m"], r["limits"]["height_m"], transport_margin(t),
+                           "" if t["legal"] else " (**over a limit**)") for t in cell["trucks"])
+
+    def fleet_t(f):
+        per = sorted({t["rovers"] for t in f["trucks"]}, reverse=True)
+        worst = min(f["trucks"], key=lambda t: min(m["margin"] / m["limit"] for m in t["margins"].values()))
+        return ("%s a truck (%s), tightest margin %s%s" % (
+            f["per_load"], ", ".join(str(t["rovers"]) for t in f["trucks"]), transport_margin(worst),
+            "" if all(t["legal"] for t in f["trucks"]) else " (**over a limit**)"))
+
+    rv = r["rover"]
+    return ["### The working system on the road: %s for the cell, %s for the rovers" % (
+                trucks(n_cell), trucks(n_today)), "",
+            "**A working system arrives on %d trucks, with no crane:** the cell's skids are winched on and off a "
+            "tilt-bed, and the rovers drive themselves up a yard ramp. Drawn from the model at %s, version %s "
+            "(`%s`); the trucks are counted from the scored mass and the road limits, not chosen for the "
+            "picture." % (r["system_trucks"], link, r["version"], r["layout"]), "",
+            "![The whole working system on the road: the cell on %s and %d rovers on %s, %d trucks in all](%s)" % (
+                trucks(n_cell), r["fleet"], trucks(n_today), r["system_trucks"], pics["system"]["path"]), "",
+            "The cell's %s and the rovers' %s side by side: %s kg of cell and %s kg of rovers, every truck "
+            "inside the legal gross, height and width%s; the tightest margin of all is the %s's %s." % (
+                trucks(n_cell), trucks(n_today), "{:,.1f}".format(cell["mass_kg"]),
+                "{:,.1f}".format(sum(t["load_kg"] for t in today["trucks"])),
+                "" if all(t["legal"] for t in cell["trucks"] + today["trucks"]) else " **except where marked**",
+                *tightest_of_all(cell["trucks"] + today["trucks"])), "",
+            "![The chosen cell %s stowed on %s, a person beside it for scale](%s)" % (
+                r["version"], trucks(n_cell), pics["cell"]["path"]), "",
+            "The chosen cell as it travels, every arm at its stow pose: **%s kg** in transit (the scorecard) "
+            "on %s. %s." % ("{:,.1f}".format(cell["mass_kg"]), trucks(n_cell), cell_t), "",
+            "![The same cell set down and working, from the same camera](%s)" % pics["working"]["path"], "",
+            "The same cell set down and working, from the same camera: its committed plan at %s s, a bay being built on "
+            "the rover in the lane." % pics["working"]["at_s"], "",
+            "![The reference fleet of %d rovers, masts down, on %s](%s)" % (
+                r["fleet"], trucks(n_today), pics["fleet"]["path"]), "",
+            "The reference fleet of %d rovers (the site model's), masts down: today's rover, %.2f x %.2f x "
+            "%.2f m and %s kg with everything the envelope lists, %s, on **%s**: %s." % (
+                r["fleet"], rv["length_m"], rv["width_m"], rv["height_m"], "{:,.1f}".format(rv["mass_kg"]),
+                today["how"], trucks(n_today), fleet_t(today)), "",
+            "![Proposed, not decided: the fleet with a rover 1.29 m wide, on %s](%s)" % (
+                trucks(prop["count"]), pics["fleet_proposed"]["path"]), "",
+            "*Proposed, not decided* (run 328's lever): %s, on **%s**: %s." % (
+                prop["how"], trucks(prop["count"]), fleet_t(prop)), "",
+            "What is the model's own geometry: the cell (stowed, the checker's transport model; working, the "
+            "layout and its plan). Drawn from dimensions with their sources (`docs/transport/vehicles.json`): "
+            "the tractors, trailers, run 325's skids under the cell, the rovers (from "
+            "`interfaces/rover_envelope.json`) and the person. Remade with this section's record by `%s`." % (
+                r["command"]), ""]
+
+
 PLACEMENT_RECORD = "field_placement/recording.json"
 PLACEMENT_KEYS = ("recording", "recorded_at", "task", "command", "bay", "tyre_kn_per_m",
                   "seconds_without_entry", "entry_seconds", "seconds_with_entry")
@@ -774,7 +874,7 @@ def readme_text(reg):
         e = lines.index(END, b + 1)
     except ValueError:
         raise Error("README.md lacks the lines\n%s\n%s" % (BEGIN, END))
-    new = (lines[:b + 1] + [""] + site_lines(reg.root) + results_block(reg).split("\n") + placement_lines(reg.root)
+    new = (lines[:b + 1] + [""] + site_lines(reg.root) + transport_lines(reg.root) + results_block(reg).split("\n") + placement_lines(reg.root)
            + lines[e:])
     return "\n".join(new)
 
