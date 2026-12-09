@@ -67,11 +67,11 @@ The published bar, claimed by the makers or reported by the press (run 335's stu
 
 ### The working system on the road: 1 truck for the cell, 2 trucks for the rovers
 
-**A working system arrives on 3 trucks, with no crane:** the cell's skids are winched on and off a tilt-bed, and the rovers drive themselves up a yard ramp. Drawn from the model at d4ffb1f+, version v53 (`rover_cell_line_l`); the trucks are counted from the scored mass and the road limits, not chosen for the picture.
+**A working system arrives on 3 trucks, with no crane:** the cell's skids are winched on and off a tilt-bed, and the rovers drive themselves up a yard ramp. Drawn from the model at [`9a02bc4`](https://github.com/org-004/solar-bay-assembly/commit/9a02bc4), version v53 (`rover_cell_line_l`); the trucks are counted from the scored mass and the road limits, not chosen for the picture.
 
 ![The whole working system on the road: the cell on 1 truck and 10 rovers on 2 trucks, 3 trucks in all](docs/transport/system.png)
 
-The cell's 1 truck and the rovers' 2 trucks side by side: 10,845.8 kg of cell and 21,087.0 kg of rovers, every truck inside the legal gross, height and width; the tightest margin of all is the 53 ft flatbed's width 0.8 mm (2.5900 of 2.5908 m).
+The cell's 1 truck and the rovers' 2 trucks side by side: 10,845.8 kg of cell and 21,350.0 kg of rovers, every truck inside the legal gross, height and width; the tightest margin of all is the 53 ft flatbed's width 0.8 mm (2.5900 of 2.5908 m).
 
 ![The chosen cell v53 stowed on 1 truck, a person beside it for scale](docs/transport/cell.png)
 
@@ -83,7 +83,7 @@ The same cell set down and working, from the same camera: its committed plan at 
 
 ![The reference fleet of 10 rovers, masts down, on 2 trucks](docs/transport/fleet.png)
 
-The reference fleet of 10 rovers (the site model's), masts down: today's rover, 5.20 x 1.29 x 0.85 m and 2,108.7 kg with everything the envelope lists, each rover drives itself up a 36 ft mobile yard ramp onto a 53 ft flatbed, as many abreast as the deck's width takes (the envelope's body: two at 1.29 m since task 355, single file at 1.40), on **2 trucks**: 6 a truck (6, 4), tightest margin width 0.8 mm (2.5900 of 2.5908 m).
+The reference fleet of 10 rovers (the site model's), masts down: today's rover, 5.20 x 1.29 x 0.85 m and 2,135.0 kg with everything the envelope lists, each rover drives itself up a 36 ft mobile yard ramp onto a 53 ft flatbed, as many abreast as the deck's width takes (the envelope's body: two at 1.29 m since task 355, single file at 1.40), on **2 trucks**: 6 a truck (6, 4), tightest margin width 0.8 mm (2.5900 of 2.5908 m).
 
 ![Run 328's lever, in the envelope since task 355: the fleet with a rover 1.29 m wide, on 2 trucks](docs/transport/fleet_proposed.png)
 

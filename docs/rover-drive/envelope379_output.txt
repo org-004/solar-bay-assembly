@@ -1,0 +1,109 @@
+<!-- table:tyre -->
+| the tyre at its design pressure (R3) | before (374) | after | basis |
+|---|---|---|---|
+| tyre | 6.50-10 at soil inflation (no maker's rating at it) | **Trelleborg 180/90-16 AF302, 2.2 bar** | pub (Trelleborg, via 377) |
+| vertical stiffness (design / check) | 150 kN/m | **215** / 235 kN/m | der (377: secant 146-215 at 2.2 bar) |
+| static deflection laden, of section height | 0.28 of 169 mm (47 mm) | 32.6 mm of 160.8 mm = **0.203** | der |
+| outside diameter, rolling radius | 592 mm, 0.28 m (ours) | 728 mm, **0.349 m** | pub / der (377) |
+| section width new, max in service, against the body's space | 179 mm (Camso), 5.5 mm a side inside 1.29 m | 175 mm (+7.5 mm a side inside 1.29 m); 192 mm (-1.0 mm a side); space 190 mm (-2 mm in service) | pub / der (352 R3) |
+| rated driving load against the downhill wheel on 15 % | none published at soil inflation | 765 kg against 732 kg (377's 725 at 2,829.0 kg, scaled): +4.5 % | pub / der |
+| peak tyre load on the design profile (215 / 235 kN/m) | - | 1,201 / 1,218 kg against 1,288 | der (pothole379) / pub by analogy |
+| wheel mass | 25 kg (ours) | 25 kg: tyre <= 12.0 + rim 10.0 + 3.0 | pub / ours |
+<!-- /table:tyre -->
+
+<!-- table:suspension -->
+| the strut (R2) | before (374) | after | basis |
+|---|---|---|---|
+| frequency, damping, rebound : compression | 1.25 Hz, 0.2, 1 : 3 | **1.25 Hz, 0.25, 1 : 3** | der (pothole379) |
+| half-stroke | 100 mm | **100 mm** (+0 mm; stroke 200 mm) | ours / der |
+| travel with the lean, worst of 215 / 235 kN/m, both bays | 97.1 of 100 mm (150 kN/m) | 98.2 / 99.4 of 100 mm | der (pothole379) |
+| least wheel load / tube (215 / 235) | 0.75 kN / 109 MPa (370) | 0.78 / 0.68 kN; 129.3 / 130.7 of 174 MPa | der (pothole379) |
+| least point of the search | 1.25 Hz, 0.3, 93 mm | 1.25 Hz, 0.3, 97.8 mm | der (pothole379 r2) |
+| gas at static load + half stroke | - | 0.405 of 0.75 l | der / pub (HYDAC SBO210-0.75) |
+| added mass | 109.5 kg | **109.5 kg** (+0.00 stroke) | ours (370's 12 kg / 50 mm) |
+| locked corner: oil column 9.0 MN/m in series with the tyre | 148 kN/m | **210.0-229.0 kN/m** (215-235) | der (352's oil column) |
+<!-- /table:suspension -->
+
+<!-- table:drive -->
+| the drive (R4) | before (362/374, r 0.28 m) | after (r 0.349 m, re-converged) | change |
+|---|---|---|---|
+| start up 15 % at 1 m/s^2 (drive_force_start) | 9,140.3 N (sized; needs 9,141.6) | 9,226.7 N | +86.4 N |
+| wheel torque peak | 639.8 N m | 805.0 N m | +165.2 |
+| wheel rpm at 2.0 m/s; gear ratio at 48 V | 68.21; 44.0:1 | 54.72; 54.8:1 |  |
+| gear ratio at the 21-cell string's low charge | 40.4:1 | 50.4:1 |  |
+| motor torque cont. / peak (S1 18.5, 1.5x 27.75) | 10.6 / 15.3 N m | 10.7 / 15.5 N m | fits |
+| power peak / continuous | 21,507 / 14,851 W | 21,710 / 14,991 W | +203 / +140 W |
+| wheel gear (Neugart scaled by torque) / drive mass | 25.50 / 167.2 kg | 32.08 / 193.5 kg | +26.3 kg |
+| battery: mass, energy a cycle | 237.4 kg, 2.142 kWh | 237.4 kg, 2.162 kWh |  |
+| unsprung a corner (wheel + gear + motor + slider) | 67.8 kg | 74.4 kg | +6.6 kg |
+<!-- /table:drive -->
+
+<!-- table:masses -->
+| rover (R4) | before (374) | after (379) | change |
+|---|---|---|---|
+| empty, everything counted | 2,418.7 kg | **2,445.1 kg** | +26.3 kg |
+| laden with the bay of 9 | 2,829.0 kg | **2,855.4 kg** | +26.3 kg |
+| fleet of 10, empty | 24,187 kg | 24,451 kg | +263 kg |
+| 53 ft trucks by payload and footprint (328's F3, body) | 6 a truck, 2 trucks | 6 a truck, 2 trucks |  |
+<!-- /table:masses -->
+
+<!-- table:body -->
+| the 728 mm wheel and the body (R6, R4) | 6.50-10 (590 mm) | AF302 (728 mm) | note |
+|---|---|---|---|
+| steered +-35 deg: tyre's reach across from the kingpin | 243 mm | 280 mm | outer edge 830 mm from the centre line (was 793); the corners are open to the wheel (140), steering_lock unchanged |
+| swept width at full lock | 1.585 m | 1.661 m |  |
+| turning radius (wheelbase / 2) / tan lock | 3.284 m | 3.284 m | geometric: unchanged |
+| wheel beyond each end of the 5.20 m body, straight | -5 mm | +64 mm | the body's length is unchanged; the rover is longer by its tyres |
+| wheel top laden at rest / at full compression | 0.543 / 0.643 m | 0.695 / 0.795 m | against the 0.70 m body top and the cradles' 0.85 m: arches rise above the body |
+| axle height laden | 0.248 m | 0.331 m | ground_clearance (0.20, the body) unchanged |
+| 53 ft deck in file, bodies 0.15 m apart | 3, 254 mm spare | 3, 126 mm spare | tyre to tyre 22 mm between rovers in file |
+| two abreast in 102 in at the tyres' max in service | 2 | 2 | 6.8 mm between rovers (10.8 with the body only) |
+<!-- /table:body -->
+
+fields:
+  tyre_vertical_stiffness = 215000
+  tyre_deflection_ratio = 0.203
+  tyre_outside_diameter = 0.728
+  tyre_rolling_radius = 0.349
+  tyre_inflation_pressure = 220000
+  tyre_rated_load_driving = 765
+  suspension_frequency = 1.25
+  suspension_damping_ratio = 0.25
+  suspension_rebound_ratio = 0.333
+  suspension_travel = 0.0994
+  suspension_stroke_half = 0.1
+  suspension_least_frequency = 1.25
+  suspension_least_damping_ratio = 0.3
+  suspension_least_travel = 0.0978
+  suspension_added_mass = 109.5
+  suspension_locked_stiffness_min = 210000
+  suspension_locked_stiffness_max = 229000
+  soil_cone_index_min = 500000
+  soil_cone_index_max = 1.5e+06
+  soil_cone_index_gentle_start = 700000
+  accel_start_soft_ground = 0.3
+  drive_force_hold = 4155
+  drive_force_start = 9227
+  drive_driven_wheel_load = 27701
+  drive_traction_ratio_start = 0.333
+  drive_wheel_torque_peak = 805
+  drive_mass = 193.5
+  drive_added_mass_min = 141.1
+  drive_added_mass_max = 193.5
+  drive_power_peak = 21710
+  drive_added_power_peak = 15828
+  drive_power_continuous = 14991
+  battery_added_mass = 237.4
+  battery_cells_series = 21
+  battery_cells_parallel = 16
+  battery_energy_nominal = 5.56416e+07
+  battery_energy_usable = 4.72968e+07
+  battery_charge_power = 46368
+  battery_charge_time = 137.4
+  battery_energy_cycle = 7.7832e+06
+  battery_energy_shift = 2.05758e+08
+  battery_shift_need = 4.59e+07
+  battery_string_voltage_max = 56.7
+  battery_string_voltage_nominal = 48.3
+  battery_contact_current_max = 1004
+  battery_contact_current_rated = 1200
