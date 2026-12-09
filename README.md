@@ -20,6 +20,8 @@ Two programs work here:
 
 ## Results
 
+How the design improves by itself, each chosen version with the inference dollars it took, dead ends and changes of the measure included: [the figure and its table](site/improvement/README.md), planned and simulated figures written by `python3 site/improvement/improvement.py` from the tree and org's ledger export.
+
 <!-- BEGIN results: written by tools/evolution/pages.py; do not edit -->
 
 ### The site: one working system builds a 120.6 MWdc solar farm
