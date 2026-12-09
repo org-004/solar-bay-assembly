@@ -46,7 +46,7 @@ The same for the case of the site model's table where the cell is the limit, fle
 
 ### The working system on the road: 1 truck for the cell, 2 trucks for the rovers
 
-**A working system arrives on 3 trucks, with no crane:** the cell's skids are winched on and off a tilt-bed, and the rovers drive themselves up a yard ramp. Drawn from the model at 1ec49f9+, version v52 (`rover_cell_line_k`); the trucks are counted from the scored mass and the road limits, not chosen for the picture.
+**A working system arrives on 3 trucks, with no crane:** the cell's skids are winched on and off a tilt-bed, and the rovers drive themselves up a yard ramp. Drawn from the model at [`390bee0`](https://github.com/org-004/solar-bay-assembly/commit/390bee0), version v52 (`rover_cell_line_k`); the trucks are counted from the scored mass and the road limits, not chosen for the picture.
 
 ![The whole working system on the road: the cell on 1 truck and 10 rovers on 2 trucks, 3 trucks in all](docs/transport/system.png)
 
