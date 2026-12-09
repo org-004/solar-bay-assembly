@@ -1,20 +1,20 @@
 {
   "cases": [
     {
-      "commit": "f63a829",
-      "days": 100.8,
+      "commit": "d33ff73",
+      "days": 96.7,
       "fleet": 10,
       "hours": 6.79,
       "label": "daylight: 07:00-18:00 every day (the reference's window)",
       "label_site": "Simulated: a desert site laid out like Benban plot 16-2 (Egypt), where national rules limit night work by a noise level and the nearest village is 12 km away. No public record shows anyone installing modules at night.",
-      "modules_per_day": 966.3,
+      "modules_per_day": 1007.5,
       "moves": 0,
       "mw": 67.1,
       "name": "daylight",
       "reset": 4.08,
       "site": "Benban plot 16-2 (Aswan PV), Benban solar park, Aswan, Egypt (a second case: night work lawful), rebuilt with 620 W modules",
-      "uptime": 0.7861,
-      "version": "v56",
+      "uptime": 0.7754,
+      "version": "v57",
       "weather": {
         "hours": 6.79,
         "label": "daylight: 07:00-18:00 every day (the reference's window)",
@@ -30,20 +30,20 @@
       }
     },
     {
-      "commit": "f63a829",
-      "days": 43.1,
+      "commit": "d33ff73",
+      "days": 41.5,
       "fleet": 10,
       "hours": 16.77,
       "label": "night: 18:00-14:00 every day (20 h; lawful here by noise level, B3; ours)",
       "label_site": "Simulated: a desert site laid out like Benban plot 16-2 (Egypt), where national rules limit night work by a noise level and the nearest village is 12 km away. No public record shows anyone installing modules at night.",
-      "modules_per_day": 2258.6,
+      "modules_per_day": 2349.6,
       "moves": 0,
       "mw": 67.1,
       "name": "night",
       "reset": 4.08,
       "site": "Benban plot 16-2 (Aswan PV), Benban solar park, Aswan, Egypt (a second case: night work lawful), rebuilt with 620 W modules",
-      "uptime": 0.7861,
-      "version": "v56",
+      "uptime": 0.7754,
+      "version": "v57",
       "weather": {
         "hours": 16.77,
         "label": "night: 18:00-14:00 every day (20 h; lawful here by noise level, B3; ours)",
@@ -59,20 +59,20 @@
       }
     },
     {
-      "commit": "f63a829",
-      "days": 48.4,
+      "commit": "d33ff73",
+      "days": 46.5,
       "fleet": 10,
       "hours": 14.8,
       "label": "06:00-02:00 every day (20 h; the reference's old night-work window, ours)",
       "label_site": "Simulated: a desert site laid out like Benban plot 16-2 (Egypt), where national rules limit night work by a noise level and the nearest village is 12 km away. No public record shows anyone installing modules at night.",
-      "modules_per_day": 2014.6,
+      "modules_per_day": 2096.7,
       "moves": 0,
       "mw": 67.1,
       "name": "06-02",
       "reset": 4.08,
       "site": "Benban plot 16-2 (Aswan PV), Benban solar park, Aswan, Egypt (a second case: night work lawful), rebuilt with 620 W modules",
-      "uptime": 0.7861,
-      "version": "v56",
+      "uptime": 0.7754,
+      "version": "v57",
       "weather": {
         "hours": 14.8,
         "label": "06:00-02:00 every day (20 h; the reference's old night-work window, ours)",
@@ -89,7 +89,7 @@
     }
   ],
   "command": "python3 site/site_windows.py",
-  "commit": "f63a829",
-  "fingerprint": "82f9f25870f2a1cb",
+  "commit": "d33ff73",
+  "fingerprint": "753f1d15f3787196",
   "site_file": "site/sites/benban_16_2.json"
 }
