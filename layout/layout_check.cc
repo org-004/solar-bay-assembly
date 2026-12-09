@@ -944,7 +944,7 @@ void Checker::SolvePosture(
     const std::vector<Target>& targets) {
   PointResult& r = job.result;
   ArmCtx& a = arms_[ai];
-  const Q6 anchor = a.last ? *a.last : a.s->wait;
+  const Q6 anchor = a.last && PairToolOf(L_, Use(ai).name) == nullptr ? *a.last : a.s->wait;  // A pair arm: its wait.
   std::vector<Q6> seeds = {anchor};
   seeds.insert(seeds.end(), a.seeds.begin(), a.seeds.end());
   const Approach* rule = FindApproach(L_, job.point.kind);

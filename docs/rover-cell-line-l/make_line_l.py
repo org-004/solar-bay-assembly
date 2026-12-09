@@ -54,7 +54,7 @@ OPEN_M = 0.04                      # frame 2's spread for its take (gap 50 mm to
 GRIPPER_KG = 90.0
 PALLET_X = 4.05
 PALLET_Y = (Y_PAIR + 1.22, Y_PAIR - 1.28)   # pallet 0 (frame 1), pallet 1 (frame 2); zones clear of the rails port
-WAIT = [0, -75, 150, 0, -75, 90]   # folded over -Y of its base, between pallet 1 and the set (screened)
+WAIT = [150, -65, 155, 62, -76, 246]  # over pallet 0, frame 1 take's wrist nearest the set's (screened: 0 failing rows; the pair arm's postures anchor here, README)
 STOW = [180, -140, 150, 0, 15, 0]
 # C3: each module arm off its pedestal on its own skid (|x|).
 C3_X = 2.30
@@ -214,11 +214,17 @@ def c3(L):
 
 # Platform a's two rivet supply units, out of the pallets' take paths (K: y 0.25, -0.20).
 FEED_Y_A = (2.05, 2.55)
+# The tack rivets by module place (line.rivets_held): both places tack holes 2/3, so that place
+# 0 tacks on its outer rail and place 1 on the rail the places share, and each place finishes on
+# the other: K's [[2, 3], [0, 1]] puts both places' finishes on the shared rail at once, where
+# the two places' rivet arms meet (link 5 to link 5) and one waits 4.25 s a stop (README).
+HELD = [[2, 3], [2, 3]]
 
 
 def make(n, name, src, kind="c6"):
     if kind == "c6":
         K.FEED_Y = dict(K.FEED_Y, a=FEED_Y_A)
+        K.HELD = HELD
     L = K.make(n, name, src)
     L["name"] = name
     L["line"]["index_settle_s"] = INDEX_SETTLE_S

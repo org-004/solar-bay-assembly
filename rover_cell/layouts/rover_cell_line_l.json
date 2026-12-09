@@ -721,7 +721,7 @@
     {
       "name": "rivet_arm_1a",
       "model": "kr20_r1810_2",
-      "does": "A fixed KUKA KR 20 R1810-2 on a pedestal on platform a under module place 1: sets the two rivets of each module there on its side (holes 0 and 2, x -0.395 m) from below with its robot-fed rivet head, hole 0 while the module arm holds the module (tack), hole 2 after it has let go (finish); folded beside the lane, clear of the rover's masts and the tube, while the tube indexes.",
+      "does": "A fixed KUKA KR 20 R1810-2 on a pedestal on platform a under module place 1: sets the two rivets of each module there on its side (holes 0 and 2, x -0.395 m) from below with its robot-fed rivet head, hole 2 while the module arm holds the module (tack), hole 0 after it has let go (finish); folded beside the lane, clear of the rover's masts and the tube, while the tube indexes.",
       "base_pos": [
         -1.4,
         -2.004,
@@ -811,7 +811,7 @@
     {
       "name": "rivet_arm_1b",
       "model": "kr20_r1810_2",
-      "does": "A fixed KUKA KR 20 R1810-2 on a pedestal on platform b under module place 1: sets the two rivets of each module there on its side (holes 1 and 3, x +0.395 m) from below with its robot-fed rivet head, hole 1 while the module arm holds the module (tack), hole 3 after it has let go (finish); folded beside the lane, clear of the rover's masts and the tube, while the tube indexes.",
+      "does": "A fixed KUKA KR 20 R1810-2 on a pedestal on platform b under module place 1: sets the two rivets of each module there on its side (holes 1 and 3, x +0.395 m) from below with its robot-fed rivet head, hole 3 while the module arm holds the module (tack), hole 1 after it has let go (finish); folded beside the lane, clear of the rover's masts and the tube, while the tube indexes.",
       "base_pos": [
         1.4,
         -2.004,
@@ -1020,12 +1020,12 @@
       "first_tool": "pair_gripper",
       "stops": {},
       "wait_joints_deg": [
-        0,
-        -75,
         150,
-        0,
-        -75,
-        90
+        -65,
+        155,
+        62,
+        -76,
+        246
       ],
       "wait_track": 0.0,
       "stow_joints_deg": [
@@ -1244,7 +1244,7 @@
       "tool": "rivet_tool",
       "points": "4,6,12,14,20,22,28,30",
       "process_s": 3.0,
-      "note": "Blind rivets set from below, start to start (282's GAV HF figure, 2.5-4.5 s, positioning excluded): hole 0 while the module arm holds the module, hole 2 after it lets go (line.rivets_held).",
+      "note": "Blind rivets set from below, start to start (282's GAV HF figure, 2.5-4.5 s, positioning excluded): hole 2 while the module arm holds the module, hole 0 after it lets go (line.rivets_held).",
       "basis": "ours"
     },
     {
@@ -1253,7 +1253,7 @@
       "tool": "rivet_tool",
       "points": "5,7,13,15,21,23,29,31",
       "process_s": 3.0,
-      "note": "Blind rivets set from below, start to start (282's GAV HF figure, 2.5-4.5 s, positioning excluded): hole 1 while the module arm holds the module, hole 3 after it lets go (line.rivets_held).",
+      "note": "Blind rivets set from below, start to start (282's GAV HF figure, 2.5-4.5 s, positioning excluded): hole 3 while the module arm holds the module, hole 1 after it lets go (line.rivets_held).",
       "basis": "ours"
     }
   ],
@@ -1964,8 +1964,8 @@
         3
       ],
       [
-        0,
-        1
+        2,
+        3
       ]
     ]
   },
