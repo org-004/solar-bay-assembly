@@ -766,7 +766,7 @@
       "commit": "this",
       "title": "Line M: line L with four KR 10 rivet arms, each with a twin battery rivet head on an XY float; no compressed air",
       "direction": "rover-cell",
-      "status": "chosen",
+      "status": "superseded",
       "changed": "Line L (task 368) with its four KR 20 rivet arms replaced by four KUKA KR 10 R1100-2 (run 332's placement: 1.08 m out, base 0.90 m), each carrying two Huck BV4500-118 battery tools on one mount with a SCHUNK AGE-F-XY-063-1 XY float built into it (8.28 kg at Lz 0.103 m, inside the KR 10's 9 kg payload curve; runs 350 and 349), loaded with loose rivets from a bowl presenter beside each arm while it waits. The four GAV HF supply units and hose packages, the compressor, receiver and air filters are gone. New in the planner and verifier: line.rivet_move_early, each rivet arm moves to its tack's approach while the module arm sets the pair and rises into the hole when the set's work ends.",
       "why": "The lightest layout passing every gate (329's rule): 10,845.8 -> 8,275.1 kg in transit (a 5,804.9, b 2,470.2 kg; one truck); 9 arms (6 KR 10, 2 KR 20, 1 KR 210). Planned 149.64 s at 9, 145.98 s at 8; mix 17.87 -> 17.39 s a module (the KR 10 rivet arms alone planned 18.01; the tack move during the set took 0.62 s back); torque 0.87 of 0.88; 0 failing check rows; clearance 0.053 m. The module arm binds (busy 23.8 s of a 27.2 s stop). Mixed runs verify (17.04 / 17.19 s a module). Worst rivet tool offset during an insertion 0.68 mm against the float's 4 mm; 64 placement corners pass. The KR 210 on a 1.0 m pedestal fails rover rows at the set.",
       "recording": "docs/evolution/v54.gif",
@@ -789,6 +789,37 @@
           "sha256": "77d814dc6dfb900d5483f29141a319d5659872217de173a2f3fa60eaf79b022c"
         },
         "scores": "rover_cell/scores/rover_cell_line_m_m8.json"
+      }
+    },
+    {
+      "id": "v55",
+      "date": "2026-12-09",
+      "commit": "this",
+      "title": "Line N: line M with its KR 210 timed within the pair gripper's physics limits, and a physics record of both bay types",
+      "direction": "rover-cell",
+      "status": "chosen",
+      "changed": "Line M (v54, task 368) with the module arm (KR 210 R2700-2, two-module gripper) timed at 0.86 of its motors' torque while it holds one module off the flange's axis and 0.88 otherwise (off_axis_torque_limit), in place of 0.87 throughout. New in the gate and the planner (layout/torque_limits.h): a KR 210 with a pair gripper is held to 0.86 on segments holding one module off its axis (run 369: +0.130 of physics over inverse dynamics there), 0.88 elsewhere; plan_layout refuses a pair arm timed over them. M and L now fail the torque gate (0.87 against 0.86).",
+      "why": "M's 17.39 s a module was not physics-feasible: run 369 clipped L's KR 210 at j3 on the same path at 0.87. N is: bay 0 of both types run in physics with every arm, 0 clips (KR 210 worst 0.989 j3 at 9, 0.995 j6 at 8; KR 10s 0.892; KR 20s 0.874), physics_share 0 -> 0.903 / 0.906. Planned 149.62 s at 9, 145.97 s at 8; mix 17.388 s a module (M 17.390; 0.86 throughout would be 17.445); torque 0.88 of 0.88 (0.86 off the axis); 7,908.0 kg in transit (task 381's skids); mixed runs verify (17.04 / 17.19 s a module). The twin head's A6 swap and the presenter pick fit in the moves and waits they are given (least slack 0.137 s and 2.30 s).",
+      "recording": "docs/evolution/v55.gif",
+      "layout": {
+        "path": "rover_cell/layouts/rover_cell_line_n.json",
+        "sha256": "45b34aa1884c04620c0268c5d5c979a994f1f735262c02556781b31a4f865624"
+      },
+      "plan": {
+        "path": "rover_cell/plans/rover_cell_line_n.json",
+        "sha256": "bac85072021b7fc95c3b731b0eecc03d1eacca2b8a717c43e834514673a14f4f"
+      },
+      "scores": "rover_cell/scores/rover_cell_line_n.json",
+      "m8": {
+        "layout": {
+          "path": "rover_cell/layouts/rover_cell_line_n_m8.json",
+          "sha256": "35aa506de4e8b9dabe0b8617d142f48230393aa4ff6127ba84fa49c79935d83e"
+        },
+        "plan": {
+          "path": "rover_cell/plans/rover_cell_line_n_m8.json",
+          "sha256": "4df79212f65e4a988fe9f7706468a4590d9bba7f7d344e5cd95524c65ca2eae7"
+        },
+        "scores": "rover_cell/scores/rover_cell_line_n_m8.json"
       }
     }
   ]

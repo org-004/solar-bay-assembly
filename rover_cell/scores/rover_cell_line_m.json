@@ -286,12 +286,12 @@
     },
     "torque_m8": {
       "name": "motor_torque_ratio",
-      "figure": 0.87,
-      "limit": 0.88,
+      "figure": 0.8692,
+      "limit": 0.86,
       "unit": "1",
       "holds": "<=",
-      "pass": true,
-      "basis": "worst |torque| over the motor's limit against the arm's limit, inverse dynamics along every segment of the plan's bays: module_arm j3, step 266 (bay 2, move wait -> module_take 16 approach), 0.8700 against its limit 0.88; every arm gated; limits physics-safe (task 220, measured again by tasks 228 and 227): 1.0 less physics' largest excess over inverse dynamics, servos unclipped, legs on a smooth reference, motors from KUKA's data (task 227), rover_cell_v12 and _m8 bay 0: KR 210 0.88 (+0.1184, module_arm_a j4), KR 20 0.90 (+0.0912, pin_arm_b j2), KR 10 0.93 (+0.0655, bolt_arm j1); time-optimal legs (task 268) against their own physics-safe limits, measured segment by segment on rover_cell_v15_legs_m8 bay 0, servos unclipped, each at most its model's: KR 210 0.88 (+0.0549, module_arm_a j4), KR 20 0.87 (+0.1257, pin_arm_c j2), KR 10 0.93 (none); time-optimal legs: rail_arm_0 j3 0.8535 <= 0.87 (step 4, bay 0, 60 legs), rail_arm_1 j3 0.8535 <= 0.87 (step 7, bay 0, 36 legs), rivet_arm_0a j2 0.8864 <= 0.93 (step 96, bay 0, 48 legs), rivet_arm_0b j2 0.8864 <= 0.93 (step 44, bay 0, 48 legs), rivet_arm_1a j2 0.8864 <= 0.93 (step 50, bay 0, 48 legs), rivet_arm_1b j2 0.8864 <= 0.93 (step 116, bay 0, 48 legs), module_arm j1 0.8698 <= 0.88 (step 192, bay 1, 74 legs)"
+      "pass": false,
+      "basis": "worst |torque| over the motor's limit against the arm's limit, inverse dynamics along every segment of the plan's bays: module_arm j1, step 144 (bay 1, move module_take 8 retreat -> module_set 0 approach), 0.8692 against its limit 0.86; every arm gated; limits physics-safe (task 220, measured again by tasks 228 and 227): 1.0 less physics' largest excess over inverse dynamics, servos unclipped, legs on a smooth reference, motors from KUKA's data (task 227), rover_cell_v12 and _m8 bay 0: KR 210 0.88 (+0.1184, module_arm_a j4), KR 20 0.90 (+0.0912, pin_arm_b j2), KR 10 0.93 (+0.0655, bolt_arm j1); a KR 210 with a two-module gripper holding one module off the flange's axis (held module or module pair open) 0.86, its time-optimal legs too (task 385 from run 369: +0.1310, rover_cell_line_l and _m8 bay 0, step 41, module_arm j3, frame 1's module held 0.572 m off the axis; holding nothing at most +0.1052, the closed pair +0.0861: the model's 0.88); time-optimal legs (task 268) against their own physics-safe limits, measured segment by segment on rover_cell_v15_legs_m8 bay 0, servos unclipped, each at most its model's: KR 210 0.88 (+0.0549, module_arm_a j4), KR 20 0.87 (+0.1257, pin_arm_c j2), KR 10 0.93 (none); time-optimal legs: rail_arm_0 j3 0.8535 <= 0.87 (step 4, bay 0, 60 legs), rail_arm_1 j3 0.8535 <= 0.87 (step 7, bay 0, 36 legs), rivet_arm_0a j2 0.8864 <= 0.93 (step 96, bay 0, 48 legs), rivet_arm_0b j2 0.8864 <= 0.93 (step 44, bay 0, 48 legs), rivet_arm_1a j2 0.8864 <= 0.93 (step 50, bay 0, 48 legs), rivet_arm_1b j2 0.8864 <= 0.93 (step 116, bay 0, 48 legs), module_arm j1 0.8698 > 0.86 (step 192, bay 1, 74 legs)"
     }
   },
   "process": {
@@ -404,12 +404,12 @@
     },
     {
       "name": "motor_torque_ratio",
-      "figure": 0.87,
-      "limit": 0.88,
+      "figure": 0.8692,
+      "limit": 0.86,
       "unit": "1",
       "holds": "<=",
-      "pass": true,
-      "basis": "worst |torque| over the motor's limit against the arm's limit, inverse dynamics along every segment of the plan's bays: module_arm j3, step 292 (bay 2, move wait -> module_take 18 approach), 0.8700 against its limit 0.88; every arm gated; limits physics-safe (task 220, measured again by tasks 228 and 227): 1.0 less physics' largest excess over inverse dynamics, servos unclipped, legs on a smooth reference, motors from KUKA's data (task 227), rover_cell_v12 and _m8 bay 0: KR 210 0.88 (+0.1184, module_arm_a j4), KR 20 0.90 (+0.0912, pin_arm_b j2), KR 10 0.93 (+0.0655, bolt_arm j1); time-optimal legs (task 268) against their own physics-safe limits, measured segment by segment on rover_cell_v15_legs_m8 bay 0, servos unclipped, each at most its model's: KR 210 0.88 (+0.0549, module_arm_a j4), KR 20 0.87 (+0.1257, pin_arm_c j2), KR 10 0.93 (none); time-optimal legs: rail_arm_0 j3 0.8535 <= 0.87 (step 4, bay 0, 60 legs), rail_arm_1 j3 0.8535 <= 0.87 (step 7, bay 0, 45 legs), rivet_arm_0a j2 0.8864 <= 0.93 (step 99, bay 0, 60 legs), rivet_arm_0b j2 0.8864 <= 0.93 (step 44, bay 0, 60 legs), rivet_arm_1a j2 0.8864 <= 0.93 (step 50, bay 0, 48 legs), rivet_arm_1b j2 0.8864 <= 0.93 (step 127, bay 0, 48 legs), module_arm j1 0.8698 <= 0.88 (step 177, bay 1, 80 legs)"
+      "pass": false,
+      "basis": "worst |torque| over the motor's limit against the arm's limit, inverse dynamics along every segment of the plan's bays: module_arm j1, step 157 (bay 1, move module_take 9 retreat -> module_set 0 approach), 0.8692 against its limit 0.86; every arm gated; limits physics-safe (task 220, measured again by tasks 228 and 227): 1.0 less physics' largest excess over inverse dynamics, servos unclipped, legs on a smooth reference, motors from KUKA's data (task 227), rover_cell_v12 and _m8 bay 0: KR 210 0.88 (+0.1184, module_arm_a j4), KR 20 0.90 (+0.0912, pin_arm_b j2), KR 10 0.93 (+0.0655, bolt_arm j1); a KR 210 with a two-module gripper holding one module off the flange's axis (held module or module pair open) 0.86, its time-optimal legs too (task 385 from run 369: +0.1310, rover_cell_line_l and _m8 bay 0, step 41, module_arm j3, frame 1's module held 0.572 m off the axis; holding nothing at most +0.1052, the closed pair +0.0861: the model's 0.88); time-optimal legs (task 268) against their own physics-safe limits, measured segment by segment on rover_cell_v15_legs_m8 bay 0, servos unclipped, each at most its model's: KR 210 0.88 (+0.0549, module_arm_a j4), KR 20 0.87 (+0.1257, pin_arm_c j2), KR 10 0.93 (none); time-optimal legs: rail_arm_0 j3 0.8535 <= 0.87 (step 4, bay 0, 60 legs), rail_arm_1 j3 0.8535 <= 0.87 (step 7, bay 0, 45 legs), rivet_arm_0a j2 0.8864 <= 0.93 (step 99, bay 0, 60 legs), rivet_arm_0b j2 0.8864 <= 0.93 (step 44, bay 0, 60 legs), rivet_arm_1a j2 0.8864 <= 0.93 (step 50, bay 0, 48 legs), rivet_arm_1b j2 0.8864 <= 0.93 (step 127, bay 0, 48 legs), module_arm j1 0.8698 > 0.86 (step 177, bay 1, 80 legs)"
     },
     {
       "name": "s_per_module",
@@ -558,15 +558,15 @@
       "arm": "module_arm",
       "model": "kr210_r2700_2",
       "gated": true,
-      "ratio": 0.87,
-      "limit": 0.88,
-      "axis": "j3",
-      "step": 292,
-      "bay": 2,
-      "segment": "move wait -> module_take 18 approach",
+      "ratio": 0.8692,
+      "limit": 0.86,
+      "axis": "j1",
+      "step": 157,
+      "bay": 1,
+      "segment": "move module_take 9 retreat -> module_set 0 approach",
       "segments": 115,
       "leg_ratio": 0.8698,
-      "leg_limit": 0.88,
+      "leg_limit": 0.86,
       "leg_axis": "j1",
       "leg_step": 177,
       "leg_bay": 1,
