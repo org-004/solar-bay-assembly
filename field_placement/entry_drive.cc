@@ -239,8 +239,10 @@ EntryReport DriveEntry(const mjModel* m, mjData* d, const EntryPlan& plan, const
   const double end = plan.seconds();
   // Task 311: the entry's trace (ENTRY_TRACE=path, off unless set) and a hand-over a fixed time
   // after the motion (ENTRY_SETTLE_FIXED=s, a probe; off unless set).
-  std::FILE* trace = std::getenv("ENTRY_TRACE") ? std::fopen((std::string(std::getenv("ENTRY_TRACE")) + std::to_string(bay.modules)).c_str(), "w") : nullptr;
-  const double fixed_settle = std::getenv("ENTRY_SETTLE_FIXED") ? std::atof(std::getenv("ENTRY_SETTLE_FIXED")) : -1;
+  const char* trace_path = std::getenv("ENTRY_TRACE");
+  std::FILE* trace = trace_path != nullptr ? std::fopen((std::string(trace_path) + std::to_string(bay.modules)).c_str(), "w") : nullptr;
+  const char* settle_fixed = std::getenv("ENTRY_SETTLE_FIXED");
+  const double fixed_settle = settle_fixed != nullptr ? std::atof(settle_fixed) : -1;
   auto trace_row = [&](long step, int stage) {
     if (trace == nullptr || step % 4 != 0) return;
     const std::array<double, 5> p = damper.SwayParts();
