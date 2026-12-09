@@ -1,7 +1,7 @@
 {
  "about": "A second case, never the reference (task 380): a desert site laid out like Benban plot 16-2 (\"Aswan PV\", Scatec, 67.0 MWdc as built), Benban solar park, Aswan, Egypt, rebuilt like the reference (site/reference_site.json) with today's 2,382 x 1,134 mm module in the owner's mix of bays. It is here because night work is lawful there (task 378): Egyptian law limits construction noise by a level only (B3) and the plot's ESIA sets no working hours (B1); the nearest village is 12-15 km away. It measures the night lever at one site: the same working system by daylight and through the night (operations.hours_a_day.windows). Every value carries its basis: published (a public source, in sources), derived (the arithmetic in 'how') or ours. The operations other than the working windows are the reference's values copied unchanged (the same working system and rules); the crew and its pay are the reference's (Australian award) and are not carried here. No public record shows anyone installing modules at night, here or anywhere (tasks 376, 378).",
  "label": "Simulated: a desert site laid out like Benban plot 16-2 (Egypt), where national rules limit night work by a noise level and the nearest village is 12 km away. No public record shows anyone installing modules at night.",
- "why_here": "Bomen, the reference, may not be worked at night (task 376: NSW allows night work mainly for public infrastructure, and its nearest home is 450 m away). Benban plot 16-2 is the one published site found (task 378) where a quiet robotic crew could lawfully build at night: Law 4/1994 Art. 42 and Annex 7 of its executive regulations (Decree 710/2012) limit night noise to 40 dBA at the strictest, and the worst-case quiet crew (about 101 dBA Lw, task 376) gives about 20 dBA at the village 12 km away, 19.8 dB under it.",
+ "why_here": "Bomen, the reference, may not be worked at night (task 376: NSW allows night work mainly for public infrastructure, and its nearest home is 450 m away). Benban plot 16-2 is the one published site found (task 378) where a quiet robotic crew could lawfully build at night: Law 4/1994 Art. 42 and Annex 7 of its executive regulations (Decree 710/2012) limit night noise to 40 dBA at the strictest, and the worst case task 378 found gives about 20 dBA at the village 12 km away, 19.8 dB under it (the quiet crew's own 101 dBA Lw, task 376, gives 11.4 dBA there).",
  "sources": {
   "S4": {
    "what": "JinkoSolar JKM610-635N-66HL4M-(V) datasheet: 2382 x 1134 x 35 mm, 610-635 Wp; 31 pcs a pallet, 620 a 40 ft HQ container",
@@ -149,7 +149,7 @@
    "value": 19.8,
    "basis": "derived",
    "source": "B3, B5",
-   "how": "the worst-case quiet crew, 101 dBA Lw plus its spread (task 376), at 12 km: Lp = Lw - 20 log r - 8, about 20 dBA, 19.8 dB under the strictest night limit found, 40 dBA (Annex 7, via the ESIA's EGAS copy)"
+   "how": "the strictest night limit found, 40 dBA (Annex 7, via the ESIA's EGAS copy), less task 378's worst case at the village, about 20.2 dBA at 12 km. By task 376's arithmetic (Lp = Lw - 20 log r - 8) the quiet crew's 101 dBA Lw (96-105) gives 11.4 dBA at 12 km (7.4-15.4) and 9.5 at 15 km, 25-33 dB under it; 19.8 dB is the smaller margin, kept"
   },
   "latitude_deg": {
    "value": 24.43,
@@ -278,7 +278,7 @@
    "source": "B2, B3, B4: site/sites/benban_16_2.weather.md, table B3 (written by site/weather/era5_site.sh), held to it by //site:sites_test",
    "window_h": 11,
    "default_window": "daylight",
-   "stop_label": "heat, wind (averaged)",
+   "stop_label": "heat/wind",
    "windows": {
     "daylight": {
      "label": "daylight: 07:00-18:00 every day (the reference's window)",

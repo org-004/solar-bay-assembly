@@ -44,6 +44,10 @@ cell's reset cases, "Stops and uptime"; `--weather`: the weather's limit sets, t
 | `weather/` | Task 356's weather study, committed by task 358: `weather.sh` (the one command: fetch, `load.py`, `weather.py`), its tables `tables.md` and `start_month.csv`, and `tip.py` (the wind limits' arithmetic). Below, "Working hours and weather". |
 | `improvement/` | How the rover cell's design improved by itself, each step with its inference dollars, from `versions.json`, the scorecards' history and `ledger/` (`improvement/improvement.py`, task 354). |
 | `improvement/new_part.md` | What a new module or tracker would cost to bring to a passing design: low / central / high in inference dollars and hours, an estimate from analogous changes classified in `improvement/analogues.csv` (`improvement/new_part.py`, task 384). |
+| `sites/benban_16_2.json` | A second site file (task 380), never the reference: Benban plot 16-2 (Egypt), where night work is lawful, rebuilt like Bomen; every value with its basis; its working windows. `sites/benban_16_2.weather.md`: its weather tables. Below, "A second case". |
+| `site_windows.py` | One site's working windows side by side, the same system in each (task 380: Benban day against night). |
+| `sites_test.py` | `//site:sites_test`: a second site file is whole (every value with its basis, its label) and its windows' hours are its weather table's (task 380). |
+| `weather/era5_site.sh`, `weather/era5_site.py` | A second site's weather from ERA5 alone, at the reference's limits, for each window of its site file (task 380). |
 | `half_built.svg` | The picture of the reference case at this commit (`--picture`). |
 
 ## Inputs (read at the tree, never copied)
@@ -711,6 +715,106 @@ field-placement: placing halved                  1299 (+0.0 %)
 rover: field speed 2.0 m/s                       1299 (+0.0 %)
 rover: field speed 2.0 m/s, 2.0 m/s^2            1299 (-0.0 %)
 ```
+
+## A second case: Benban plot 16-2 (Egypt), where night work is lawful
+
+**Simulated: a desert site laid out like Benban plot 16-2 (Egypt), where national rules limit night
+work by a noise level and the nearest village is 12 km away. No public record shows anyone
+installing modules at night.**
+
+Task 380. A second case at another site, **not the system's figure**: the reference stays Bomen by
+daylight (`reference_site.json`, the KPI, the figures above). Bomen may not be worked at night (task
+376). This case measures the night lever at one site: the same working system (cell v54, 10 rovers at
+2 m/s, the 4.6-min reset, the cell's uptime 0.769) by daylight and through the night, so that the
+hours are not mixed with a change of site.
+
+**No public record shows modules installed at night, here or anywhere.** No consent, permit,
+audit or construction report found by tasks 376 and 378 records it; what exists are claims (makers'
+and builders' statements, applicants' plans). The night cases below are a simulation of what the
+rules would allow, not of anything done.
+
+```
+python3 site/site_windows.py                                     # the three cases below (about 70 s)
+python3 site/site_run.py --site site/sites/benban_16_2.json --window night   # one case, all its figures
+python3 kpi/site.py --kpi modules_per_day --site site/sites/benban_16_2.json --window night .
+site/weather/era5_site.sh site/sites/benban_16_2.json            # its weather tables (about 10 s)
+tools/video/site_film_second.sh                                  # the labelled film of the night case (about 3 min)
+```
+
+**Why night work is lawful there (published; tasks 376, 378).** Egypt limits construction noise by its
+level at the receiver, not by the hour: Law 4/1994 Art. 42 and Annex 7 of its executive regulations
+as modified by Decree 710/2012 set day (07:00-22:00) and night (22:00-07:00) levels, the strictest
+night level found 40 dBA. The plot's ESIA ([B1](https://www.miga.org/sites/default/files/2022-01/EIA%20report%20Aswan.pdf),
+Environics for Scatec, April 2016) cites them and sets no working hours. The nearest village is 12-15 km
+away (the park's SESA and the ESIA; the ESIA names Benban village 17 km east). The noise margin: task
+376's arithmetic, Lp = Lw - 20 log r - 8, gives the quiet robotic crew (101 dBA Lw, 96-105) **11.4 dBA
+at 12 km** (7.4-15.4), and task 378's worst case about 20 dBA: **19.8 dB under 40 dBA**, the smaller
+margin. The 40 dBA comes from an EGAS copy of Annex 7 that the ESIA cites, not the Arabic primary text.
+
+**Labour rules (R7; checked, they do not bind the site's window).** Egypt's Labour Law No. 14 of 2025
+(in force 1 September 2025; [Andersen's English translation](https://eg.andersen.com/wp-content/uploads/2025/05/Translation-of-Labor-law-No.-14-of-2025.pdf))
+binds each worker: Art. 117 8 h a day or 48 h a week; Art. 118 a rest after at most 5 h; Art. 120 a paid
+weekly rest of 24 h after at most 6 days; Art. 121 night (sunset to sunrise) overtime at 70 % and at most
+12 h at the workplace a day. It neither forbids night work of adult men nor sets the hours a site may
+be worked: a 20 h window is three shifts of people, not longer days, and costs more people (a cost,
+out of this task). Public holidays are paid days off that a worker may be asked to work at extra pay, so
+the site is not closed on them: no day is taken out. **Heat:** no decree stopping outdoor work in summer heat binds a solar site. Ministerial Decision No.
+211 of 2003 sets heat-exposure limits as rest shares of each worker's time (25-75 % between 25 and
+32 degC of heat index, by the work's load), and Labour Law 14/2025 adds nothing on heat; the governors of
+Aswan (10:00-18:00) and Luxor (11:00-17:00) keep only field sanitation workers off the streets in summer
+([Zawia3, 30 July 2026](https://zawia3.com/en/solar-panel-workers/), which reports a solar worker's death
+in the heat and no binding hours for solar workers). Decision 211 binds each person's rest, not the site's
+window: people attending robots do light work, and relief staff (a cost, out of this task) would cover
+their rests. Not applied in the cases; the model's own heat limit (no work over 35 degC air) stops the
+system 3.1-5.0 h a day on the year's average. Not checked: Decision 211's own text and its index, and the
+Arabic primary texts. The Gulf states' midday bans (UAE 12:30-15:00, 15 June-15 September) are not Egypt's.
+
+**What is ours.** Published: 67.0 MWdc, 209,408 modules of 320 Wp in 6,544 strings of 32, 16 inverters,
+97 ha, the plot's corners (0.59 km east-west by 1.65 km north-south), single-axis horizontal trackers
+(+-45 deg, 3.5 m), the build's 11 months from late July 2016. Ours, as Bomen's were: the rebuild with
+today's 2,382 x 1,134 mm, 620 W module (108,290 modules, 67.1 MWdc) in rows of 85 (the owner's mix of
+9 and 8), the reference's ground cover ratio 0.392 (no pitch or drawing is published), 2 columns by 13
+bands of 49 rows with Bomen's corridors and roads (0.63 x 1.62 km, 103 ha: 7.6 % wider than the plot;
+fitting its width needs an aisle of 3.25 m, under the 3.33 m the rover enters), the start date (the
+recordings' daylight only), the windows, and every operation (copied unchanged from the reference). The
+weather is ERA5 alone (Open-Meteo archive, 24.43 N 32.73 E, 2015-2024, Africa/Cairo) at the reference's
+proposed limits: a gust over 12 m/s, rain over 1 mm/h, over 35 degC, thunder (ERA5's weather code
+95-99, none in ten years) in the hour or the one before. **Dust is not counted**: no station at the
+site (the reference counts it from its airport's reports); khamsin dust in spring may cost more than
+the gusts already counted. Every value and its basis: [`sites/benban_16_2.json`](sites/benban_16_2.json);
+the weather tables: [`sites/benban_16_2.weather.md`](sites/benban_16_2.weather.md).
+
+**The three cases** (`python3 site/site_windows.py` at this commit; cell v54, fleet 10, reset 4.6 min):
+
+| Case at Benban 16-2 | Window | Window h a day | Lost to the weather a day (heat / gust) | Hours worked a day | Modules a day | Days for the site |
+|---|---|---|---|---|---|---|
+| Daylight (the reference's hours) | 07:00-18:00 every day | 11 | 4.21 (4.05 / 0.16), 38.3 % | 6.79 | **966** | 100.8 |
+| **Night** | 18:00-14:00 every day | 20 | 3.23 (3.09 / 0.14), 16.2 % | 16.77 | **2,387** | 40.8 |
+| 06:00-02:00 | 06:00-02:00 every day | 20 | 5.20 (5.02 / 0.18), 26.0 % | 14.80 | **2,107** | 46.2 |
+
+Night against daylight at the same site: **+1,421 modules a day (+147 %)**, from +9.98 h worked a day.
+The night window gains more than its hours: it leaves out 14:00-18:00, the hottest hours, and loses less
+to heat (3.09 h) than 06:00-02:00 does (5.02 h) or than daylight's 11 h do (4.05 h). Daylight at Benban
+is worse than at Bomen (966 against 1,299 a day, 6.79 h against 9.11): from April to October the
+afternoon is over 35 degC (B2: 9.3 h of 11 lost a day in August). The worst month for the night window
+is August, 8.52 of 20 h lost. Modules an hour worked are the same at both sites (142 against 143: the
+cell is the limit, and its rovers keep up on the longer, narrower site, longest laden drive 1.14 km).
+Task 378, with Bomen's layout and the 3.6-min reset, found 2,450 (18-14) and 2,154 (06-02); at the
+4.6-min reset that is about 2,330 and 2,050. Its weather loss was 3.28 and 5.30 h (this task: 3.23 and
+5.20; 378 counted the gusts on their own, this task puts each hour to its first cause, heat first).
+
+**The film.** `tools/video/site_film_second.sh` makes a fresh record of the night case at the commit
+checked out and writes, from it alone, `docs/site-benban/benban_night.mp4` (1920x1080, 36 s),
+`benban_night.gif` (720 px), `benban_night_frames.png` (four frames) and `benban_night.json`, then
+`benban_cases.json` (`site_windows.py --json`) and the README's site section, where it appears
+below the reference under its own heading. Every frame carries the label above in a box beside the site
+(from the site file's `label`) and the case, "second case: night 18:00-14:00"; its clock runs from
+18:00, the cell "stopped 10:46-14:00: heat/wind" (the weather's loss averaged, put where the
+heat falls), then "site closed 14:00-18:00 (working window)".
+
+![Simulated: a desert site laid out like Benban plot 16-2 (Egypt), where national rules limit night work by a noise level and the nearest village is 12 km away. No public record shows anyone installing modules at night.](../docs/site-benban/benban_night.gif)
+
+The same at 1080p: [benban_night.mp4](../docs/site-benban/benban_night.mp4).
 
 ## Assumptions of ours
 
