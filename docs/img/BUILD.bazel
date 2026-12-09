@@ -1,0 +1,6 @@
+# Pictures the READMEs show. Task 341: the field placement's recording, which the landing page
+# (tools/landing/) shows, as data for its test.
+exports_files(
+    ["bay_placement_3d.gif"],
+    visibility = ["//tools/landing:__pkg__"],
+)

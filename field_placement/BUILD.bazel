@@ -149,6 +149,12 @@ cc_binary(
     deps = [":placement_sim"],
 )
 
+# Task 341: the placement's recording record, which the landing page shows.
+exports_files(
+    ["recording.json"],
+    visibility = ["//tools/landing:__pkg__"],
+)
+
 # Task 200: what kpi/field_placement.py reads of this package besides the
 # binary: its source (whether it has --mix) and the committed sweep record.
 filegroup(

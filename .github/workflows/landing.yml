@@ -1,0 +1,78 @@
+name: Landing page
+
+# The public landing page (tools/landing/README.md): built from main's tree on every push to
+# main, its figures checked against their sources, and deployed with the official Pages
+# actions. While GitHub Pages is off, or not set to "GitHub Actions", the site is still built
+# and checked and kept as the run's artifact; the deploy is skipped with a notice, and the run
+# is green. A CNAME is written only when the repository variable LANDING_DOMAIN is set.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deployment at a time; a newer push waits rather than cancelling one in progress.
+concurrency:
+  group: landing-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    # The platform the site model's figures are proved on (ci.yml).
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pages: read
+    outputs:
+      pages: ${{ steps.pages.outputs.enabled }}
+    steps:
+      - uses: actions/checkout@v7
+
+      # About 45 s: the site model builds the reference site at build time.
+      - name: Build the site
+        run: python3 -B tools/landing/build.py --out _site
+
+      # Builds it again beside the KPI and the site model's printed figures, about 50 s.
+      - name: The page's figures match their sources
+        run: python3 -B tools/landing/landing_test.py
+
+      - name: Custom domain (repository variable LANDING_DOMAIN)
+        if: ${{ vars.LANDING_DOMAIN != '' }}
+        env:
+          DOMAIN: ${{ vars.LANDING_DOMAIN }}
+        run: printf '%s\n' "$DOMAIN" > _site/CNAME
+
+      - name: Is GitHub Pages on, from GitHub Actions?
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          build_type=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type 2>/dev/null || echo none)
+          if [ "$build_type" = workflow ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=GitHub Pages not enabled::Pages is off or its source is not GitHub Actions (build type: $build_type). The site was built and checked and is kept as this run's artifact github-pages; it is not deployed."
+          fi
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    if: ${{ needs.build.outputs.pages == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

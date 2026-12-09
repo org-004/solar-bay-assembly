@@ -1,0 +1,28 @@
+# The public landing page (task 341, tools/landing/README.md): build.py writes it from the tree;
+# landing_test.py holds every figure on it to its source. Python with python3 and the standard
+# library, as under tools/ and kpi/.
+load("//tools:py3_test.bzl", "py3_test")
+
+# Runs build.py on the tree beside the KPI (kpi/site.py) and the site model's printed figures
+# (three processes at once, about 50 s) and compares each figure on the page with its source;
+# no digit typed into the page or its template, no outside resource, under 8 MB.
+py3_test(
+    name = "landing_test",
+    size = "medium",
+    srcs = [
+        "build.py",
+        "//kpi:site.py",
+        "//tools:evolution/bay_types.py",
+        "//tools:evolution/pages.py",
+    ],
+    data = [
+        "page.html",
+        "style.css",
+        "//docs/evolution",
+        "//docs/img:bay_placement_3d.gif",
+        "//field_placement:recording.json",
+        "//site:site_inputs",
+        "//site:site_model_files",
+    ],
+    main = "landing_test.py",
+)

@@ -2,6 +2,9 @@
 
 **Live dashboard:** [org-004.github.io/org](https://org-004.github.io/org/): the programs' KPIs, task
 graphs, runs and spend, public and read only.
+**Landing page** for solar builders and funders: written from this tree by
+`python3 tools/landing/build.py --out DIR` and published on every push to `main`
+([`tools/landing/`](tools/landing/README.md)).
 
 A planned, simulated robot cell that assembles solar-tracker bays: a torque tube with its rails
 and 8 to 10 solar modules. The cell stands on two 20 ft platforms. A rover in the lane between
