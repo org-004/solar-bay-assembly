@@ -239,6 +239,14 @@ def cell(reg, v, name):
     return with_unit(name, items(reg, v).get(name))
 
 
+def why_now(why):
+    """A version's recorded why, with run 329's rule marked as retired: since 2026-12-09 the mass
+    in transit is a gate on each platform, not a measure to lower (task 409)."""
+    return why.replace("The lightest layout passing every gate (329's rule)",
+                       "Then the lightest layout passing every gate (329's rule, retired on 2026-12-09: "
+                       "mass in transit is a gate since)")
+
+
 def mass_cell(reg, v):
     """mass_in_transit_kg, said whole (layout/cell_mass.h, task 329) or robotics only."""
     it = items(reg, v)
@@ -255,7 +263,7 @@ def mass_lines(reg, v):
         return []
     kg = lambda name: "none" if (it.get(name) or {}).get("value") is None else "%.1f kg" % it[name]["value"]
     return ["Mass in transit, the whole cell (`rover_cell/mass/rows.csv`): **%s**; platform a %s, "
-            "platform b %s, each at most 13608.0 kg; %s of it not on a published figure (derived %s, "
+            "platform b %s, each at most 10,700 kg (a gate, not a measure to lower); %s of it not on a published figure (derived %s, "
             "ours %s); the robotics alone %s." % (
                 kg("mass_in_transit_kg"), kg("transit_load_a_kg"), kg("transit_load_b_kg"),
                 kg("assumed_kg"), kg("assumed_kg_derived"), kg("assumed_kg_ours"),
@@ -515,7 +523,7 @@ def direction_page(reg, d):
               "![%s](../docs/evolution/%s)" % (alt_text(reg, v), recording_name(v)), "",
               ] + physics_block(reg, v) + [
               "%s, %s, commit %s" % (v["date"], v["status"], reg.commit_link(v)), "",
-              "**What changed.** " + v["changed"], "", "**Why.** " + v["why"], ""]
+              "**What changed.** " + v["changed"], "", "**Why.** " + why_now(v["why"]), ""]
         L += state_blocks(reg, v)
         if i > 0:
             L += ["**Against %s.**" % settled[i - 1]["id"], "",
