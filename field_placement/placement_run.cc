@@ -524,10 +524,11 @@ Placement RunPlacement(const Draw& draw, const RunSettings& settings) {
   }
 
   // Task 189: the state for a rendering, and the scene with what only the
-  // picture needs (the same bodies and joints, so the same qpos).
+  // picture needs (the same bodies and joints, so the same qpos: task 432,
+  // the run's own scene, with the entry's joints when it drives the entry).
   std::FILE* poses = settings.poses.empty() ? nullptr : std::fopen(settings.poses.c_str(), "w");
   if (poses != nullptr) {
-    ModelSettings shown = settings.model;
+    ModelSettings shown = scene;
     shown.visual = true;
     if (std::FILE* xml = std::fopen((settings.poses + ".xml").c_str(), "w")) {
       std::fputs(PlacementXml(draw, shown).c_str(), xml);

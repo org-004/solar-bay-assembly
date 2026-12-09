@@ -368,6 +368,7 @@ int Baseline(const fp::RunSettings& rs, const fp::Draw& draw) {
   // Task 215: the old replayed entry beside the driven one, for comparison.
   fp::RunSettings old = rs;
   old.drive_entry = false;
+  old.poses.clear();  // task 432: the driven run alone writes --poses
   fp::Placement replayed;
   std::thread other([&] { replayed = fp::RunPlacement(draw, old); });
   const fp::Placement p = fp::RunPlacement(draw, rs);
