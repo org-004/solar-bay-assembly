@@ -136,7 +136,7 @@ fail at 3 klux, the LJ-X8400 replaces the joint's 2350 (same 1.3 kg head plus a 
 ## R4: rows for 426
 
 `causes.csv` here is 415's file with S1 and S2 replaced by five rows in its columns: **S1** (P1 miss vs light),
-**S1n** (P1 noise vs light), **S2** (profilers' miss vs light), **S2n** (profilers' noise vs light), **S3** (glint).
+**S1n** (P1 noise vs light), **S2** (profilers' miss vs light), **S2n** (profilers' noise vs light), **SG** (glint; 415's S3 and S4 keep their ids).
 
 | Id | Distribution | Spread | Basis |
 |---|---|---|---|
@@ -144,7 +144,7 @@ fail at 3 klux, the LJ-X8400 replaces the joint's 2350 (same 1.3 kg head plus a 
 | S1n | normal, σ = 80 µm × (1 + 6 (E/E_shown)²) | ×1-×7 | **ours**: Basler's ToF growth law (421) applied to structured light |
 | S2 | step at the shown light; Gocator taken as the LJ-X8400's 10 klux until benched (ours) | bare: above 10 klux 3-11 h of a day | published (LJ-X8400), LMI qualitative, ours |
 | S2n | normal, σ = 0.05 mm / 0.05° × (1 + 6 (E/E_shown)²) | ×1-×7; 3 klux on LJ-X8400 ×1.54 | **ours** (as S1n) |
-| S3 | glint when the sun's along-row angle is within ±10° of the view's and the face is lit | 0.61 reflectance; 0 in a shroud | published (secondary), derived, ours |
+| SG | glint when the sun's along-row angle is within ±10° of the view's and the face is lit | 0.61 reflectance; 0 in a shroud | published (secondary), derived, ours |
 
 ## Assumptions and readings
 
