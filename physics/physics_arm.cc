@@ -7,6 +7,7 @@
 #include <array>
 #include <cmath>
 #include <map>
+#include <mutex>
 #include <memory>
 #include <numbers>
 #include <optional>
@@ -234,7 +235,11 @@ ArmChainResult RunArmChain(const Layout& layout, const Plan& plan, const Physics
   }
   const Layout stage_layout = LayoutOfStage(layout, chain.stage);
   std::string why;
-  ModelPtr model = LoadLayoutModel(stage_layout, state, paths, &why);
+  ModelPtr model;
+  {
+    const std::lock_guard<std::mutex> lock(LoadMutex());
+    model = LoadLayoutModel(stage_layout, state, paths, &why);
+  }
   if (!model) return fail(why);
   mjModel* m = model.get();
   const LayoutHandles handles = FindHandles(*m, stage_layout);

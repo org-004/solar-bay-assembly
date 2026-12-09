@@ -179,6 +179,9 @@ struct PhysicsRun::Impl {
     }
   }
 
+  // Turns the module on its pallet and the arm's base by the options'
+  // disturbance (physics/physics_run.h); "" or why not.
+  std::string Disturb();
   void Fail(const std::string& why) {
     if (!failed) result.error = why;
     failed = true;
@@ -238,7 +241,7 @@ struct PhysicsRun::Impl {
         if (c.arm != name && c.other_arm != name) continue;
         // A pair near by design touching within kTouchM is touching, not into each
         // other: a released rail settling on its tube meets the open jaws by < 0.5 um (291, 303).
-        if (c.by_design && c.distance > -kTouchM) continue;
+        if (c.by_design && c.distance > -std::max(kTouchM, options.touch_m)) continue;
         const double d = c.zone ? c.distance + relief : c.distance;
         if (d < best) {
           best = d;

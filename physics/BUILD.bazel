@@ -120,6 +120,60 @@ cc_binary(
     ],
 )
 
+# The fault count (task 410, physics/fault_count.h): a layout's bays of both
+# types in physics with the world disturbed by rover_cell/faults/'s table.
+#   bazel run --config=opt //physics:count_faults -- [<name>] [--seed S] [--modules N]
+#       [--zero] [--scale ROW=K]... [--slots AxB] [--threads N] [--sensitivity] [--write]
+cc_library(
+    name = "fault_count",
+    srcs = [
+        "fault_count.cc",
+        "fault_table.cc",
+        "fault_text.cc",
+    ],
+    hdrs = [
+        "fault_count.h",
+        "fault_table.h",
+    ],
+    deps = [
+        "//bay:bay_hardware",
+        "//core:portable_random",
+        "//layout:layout",
+        "//layout:layout_model",
+        ":physics_record",
+        ":physics_run",
+        "@nlohmann_json//:json",
+    ],
+)
+
+cc_binary(
+    name = "count_faults",
+    srcs = ["count_faults.cc"],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + PHYSICS_FILES + [
+        "//rover_cell:fault_tables",
+    ],
+    env = LAYOUT_ENV | {
+        "PLAN_DIR": "rover_cell/plans",
+        "PHYSICS_DIR": "rover_cell/physics",
+    },
+    deps = [
+        "//core:heavy_lock",
+        "//layout:layout_model",
+        ":fault_count",
+    ],
+)
+
+# The tables read and drawn as fault_table.h says (seconds, no physics).
+cc_test(
+    name = "fault_table_test",
+    srcs = ["fault_table_test.cc"],
+    data = ["//rover_cell:fault_tables"],
+    deps = [
+        ":fault_count",
+        "@googletest//:gtest_main",
+    ],
+)
+
 # The run again, against the committed record (R8 of run 019).
 #   bazel test --config=opt //physics:physics_run_test --test_output=all
 # A shard a test and eternal's timeout since run 154: one take of

@@ -94,13 +94,14 @@ def by_series(lines):
 
 def main():
     kpis = manifest()
-    check(set(kpis) == {"s_per_module", "assumed_s", "torque_ratio"},
+    check(set(kpis) == {"s_per_module", "assumed_s", "torque_ratio", "faults_per_1000", "assumed_spreads"},
           "rover-cell's KPIs: %s" % sorted(kpis))
     for k in kpis.values():
         # One number a KPI (the owner, 2026-12-07): no series a bay size, no bound beside it.
         check([s["id"] for s in k["series"]] == ["mix"], "%s: one series, %r" % (k["id"], k["series"]))
     for kid, tier, unit in (("s_per_module", "P0", "s"), ("assumed_s", "P1", "s"),
-                            ("torque_ratio", "P1", "%")):
+                            ("torque_ratio", "P1", "%"), ("faults_per_1000", "P0", "faults"),
+                            ("assumed_spreads", "P1", "rows")):
         k = kpis.get(kid, {})
         check(k.get("tier") == tier and k.get("unit") == unit and k.get("better") == "lower",
               "%s: %s, %s, lower" % (kid, tier, unit))
@@ -145,6 +146,22 @@ def main():
         gates = [[g for g in cards[t].get("gates", []) if g["name"] == "motor_torque_ratio"] for t in ("m9", "m8")]
         check(all(gates) and got.get("torque_ratio") == max(g[0]["figure"] for g in gates),
               "torque_ratio %r, the scores files' gates %r" % (got.get("torque_ratio"), gates))
+        # Task 410: the fault count's figure and its assumed spreads, as the committed record has them.
+        name = os.path.splitext(os.path.basename(v["layout"]["path"]))[0]
+        path = os.path.join(ROOT, "rover_cell", "faults", name + ".json")
+        check(os.path.isfile(path), "no committed fault count %s: add it to //rover_cell:fault_records "
+              "(bazel run //physics:count_faults -- --write)" % path)
+        if os.path.isfile(path):
+            with open(path, encoding="utf-8") as f:
+                record = json.load(f)
+            check(got.get("faults_per_1000") == record["faults_per_1000"] and record["modules"] >= 150,
+                  "faults_per_1000 %r, the record's %r over %r modules" % (
+                      got.get("faults_per_1000"), record["faults_per_1000"], record["modules"]))
+            check(got.get("assumed_spreads") == record["assumed_spreads"]["rows_ours"],
+                  "assumed_spreads %r, the record's %r" % (got.get("assumed_spreads"),
+                                                          record["assumed_spreads"]["rows_ours"]))
+            check(record["types"][0]["layout_sha256"] == v["layout"]["sha256"],
+                  "the fault count is of another %s: count it again" % name)
         again, _ = run(kpis, ROOT, None)
         check({k: x for (k, _), x in by_series(again).items()} == got,
               "the same tree gave other values: %r" % by_series(again))
