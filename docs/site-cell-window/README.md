@@ -8,7 +8,7 @@ The study's inputs are `site/cell_noise.json` and `reference_site.json` (`cell_w
 
 **Verdict: show it only as a labelled case. Do not land it as the reference.** If the Secretary
 agreed, the cell building bays alone 07:00-22:00 into a stock would give **1,773 modules a day**
-against the reference's 1,299 (+36.5 %). The cell would then build 06:00-24:00 for 2,057 a day
+against the reference's 1,299 (+36.5 %). Building 06:00-24:00 would give 2,057 a day
 (+58.4 %). Bomen's consent has no "inaudible" exemption. Its only route is "unless the Secretary
 agrees otherwise", case by case. No record shows the Secretary agreeing to evening or night
 module work on an NSW solar farm. Bomen's own department set the standard hours after the
