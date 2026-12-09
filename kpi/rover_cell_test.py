@@ -94,7 +94,7 @@ def by_series(lines):
 
 def main():
     kpis = manifest()
-    check(set(kpis) == {"s_per_module", "assumed_s", "torque_ratio"},
+    check(set(kpis) == {"s_per_module", "assumed_s", "torque_ratio", "faults_per_1000", "assumed_spreads"},
           "rover-cell's KPIs: %s" % sorted(kpis))
     for k in kpis.values():
         # One number a KPI (the owner, 2026-12-07): no series a bay size, no bound beside it.
