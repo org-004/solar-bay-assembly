@@ -699,7 +699,7 @@ def site_lines(root):
     alt = ("Simulation: the site model's run at %s played back from above, %s modules set in %.1f days by one "
            "working system, %s modules a day" % (commit, "{:,}".format(r["modules"]), r["days"],
                                                 "{:,}".format(int(round(r["modules_per_day"])))))
-    L = ["### The site: one working system builds a %.0f MW solar farm" % r["site_mw"], "",
+    L = ["### The site: one working system builds a %.1f MWdc solar farm" % r["site_mw"], "",
          "One working system is the cell, which stands on its two skids beside the rows and builds each "
          "bay (a torque tube with its rails and 8 or 9 modules), and %d rovers that carry each bay out "
          "and set it on its piles, day and night, %g hours a day." % (r["fleet"], r["hours_a_day"]), "",
@@ -723,12 +723,12 @@ def site_lines(root):
              "{:,}".format(c["speedup"]), r["command"]), ""]
     best = r.get("best")
     if best:
-        L[L.index("![%s](%s)" % (alt, g["path"])) + 1:L.index("![%s](%s)" % (alt, g["path"])) + 1] = [
-            "", "![Simulation: %s, %s modules a day](%s)" % (best["case"], "{:,}".format(
-                int(round(best["modules_per_day"]))), best["gif"]),
-            "", "Below it the same for %s of the site model's table, where the cell is the limit: **%s** modules "
-            "a day, the site in %.1f days." % (best["case"], "{:,}".format(int(round(best["modules_per_day"]))),
-                                               best["days"])]
+        case = best["case"].split(":")[0]
+        L += ["![Simulation: the site model's run at %s, %s, %s modules a day](%s)" % (
+                  best["commit"], case, "{:,}".format(int(round(best["modules_per_day"]))), best["gif"]), "",
+              "The same for the case of the site model's table where the cell is the limit, %s: **%s** "
+              "modules a day, the site in %.1f days." % (
+                  case, "{:,}".format(int(round(best["modules_per_day"]))), best["days"]), ""]
     L += ["[The site model](site/README.md)", ""]
     return L
 

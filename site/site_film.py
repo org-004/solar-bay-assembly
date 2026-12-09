@@ -150,11 +150,15 @@ class Record:
         return 1.0 - day
 
     def case(self):
+        """The case in words: the reference, or what differs from it and what limits it."""
         c = self.header["case"]
         if not c:
             return "the reference case"
+        s = self.summary
+        outside = sum(s["waits"][k] for k in ("fleet", "moves", "deliveries")) / s["working_s"]
         names = {"fleet": "fleet %d", "speed": "%.1f m/s", "uptime": "uptime %.2f"}
-        return "case: " + ", ".join(names.get(k, k + " %s") % c[k] for k in sorted(c))
+        return ", ".join(names.get(k, k + " %s") % c[k] for k in sorted(c)) + (
+            ": the cell limits" if outside < 0.02 else "")
 
 
 def along(path, f):
@@ -539,7 +543,7 @@ class Film:
     def panel(self, f, lab):
         rec, u = self.rec, self.u
         x = self.px
-        s1, s2, s3 = int(round(30 * u)), int(round(25 * u)), int(round(62 * u))
+        s1, s2, s3 = max(13, int(round(30 * u))), max(11, int(round(25 * u))), int(round(62 * u))
         line = int(s2 * 1.32)
         y = int(round(18 * u))
         h, s = rec.header, rec.summary
@@ -551,7 +555,9 @@ class Film:
         y += line
         f.text(x, y, "%s, %.1f MWdc" % (h["site"]["name"].split(",")[0], s["site_mw"]), s2)
         y += line
-        f.text(x, y, "%d rovers, %.1f m/s, %s" % (s["fleet"], s["speed"], rec.case()), s2, DIM)
+        f.text(x, y, "%d rovers at %.1f m/s, %g h a day" % (s["fleet"], s["speed"], s["hours_a_day"]), s2, DIM)
+        y += line
+        f.text(x, y, rec.case(), s2, DIM)
         y += line
         f.text(x, y, "the cell builds bays, rovers set them", s2, DIM)
         y += line + int(14 * u)
@@ -781,7 +787,7 @@ def main(argv):
                "modules_per_day": round(s["modules_per_day"], 1), "mw_per_day": round(s["mw_per_day"], 3),
                "days": round(s["days"], 1), "days_1gw": round(s["days_1gw"], 1),
                "systems_1gw_90d": s["systems_1gw_90d"], "cell_alone_per_day": round(s["cell_alone_per_day"], 1),
-               "row_end_share": round(s["row_end_share"], 4), "last_frame": got, "totals": want,
+               "row_end_share": round(s["row_end_share"], 6), "last_frame": got, "totals": want,
                "films": shown, "command": a.command}
         if a.best:
             with open(a.best, encoding="utf-8") as f:
