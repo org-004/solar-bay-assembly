@@ -1,6 +1,6 @@
 # How the design improves by itself: the rover cell, each step with what it cost
 
-**Planned and simulated, not measured.** Every figure of the cell is a planner's or scorecard's figure from a simulation; every dollar is inference spend from org's ledger. Written by `python3 site/improvement/improvement.py` from the tree at commit [`d4699bf`](https://github.com/org-004/solar-bay-assembly/commit/d4699bf) (the newest change to the registry, the scorecards or the ledger) and the ledger export of commit [`50ddff5`](https://github.com/org-004/solar-bay-assembly/commit/50ddff5) (runs ended to 2026-12-09 02:15 UTC). No number is typed by hand; `python3 site/improvement/improvement.py --check` fails when this page or the figure differs from what the tree gives.
+**Planned and simulated, not measured.** Every figure of the cell is a planner's or scorecard's figure from a simulation; every dollar is inference spend from org's ledger. Written by `python3 site/improvement/improvement.py` from the tree at commit [`ac2ec8d`](https://github.com/org-004/solar-bay-assembly/commit/ac2ec8d) (the newest change to the registry, the scorecards or the ledger) and the ledger export of commit [`ac2ec8d`](https://github.com/org-004/solar-bay-assembly/commit/ac2ec8d) (runs ended to 2026-12-09 09:59 UTC). No number is typed by hand; `python3 site/improvement/improvement.py --check` fails when this page or the figure differs from what the tree gives.
 
 ![The rover cell's measure by step, and the dollars of each period](improvement.svg)
 
@@ -34,10 +34,10 @@ A **step** is a chosen version, or a later re-scoring of the chosen version's ca
 | 22 | 2026-12-08 16:33 | [v51](https://github.com/org-004/solar-bay-assembly/commit/016337e) 016337e | Line J: line I with eight rivet arms in place of the rivet units, each module held until its rivets end | 15.64 s (mix) | 10,556.0 kg robotics only | all pass | +0.79 s; +4,864.0 kg | 304 $24.38 (done) | $24.38 | $0.00 | $5.79 | $6.79 | $36.96 | 8.2 h / 9.6 h | $751.00 |
 | 23 | 2026-12-08 19:50 | [v52](https://github.com/org-004/solar-bay-assembly/commit/3643f87) 3643f87 | Line K: line J with four KR 20 rivet arms in place of eight, each module held for its two tack rivets | 15.58 s (mix) | 7,824.0 kg robotics only | all pass | -0.06 s; -2,732.0 kg | 319 $11.45 (done) | $11.45 | $0.00 | $17.79 | $2.73 | $31.97 | 3.3 h / 5.0 h | $782.97 |
 | 24 | 2026-12-08 21:00 | [v52 re-scored](https://github.com/org-004/solar-bay-assembly/commit/f9056df) f9056df | Score lines I, J, K by the whole cell's mass in transit: K (v52, chosen) 16,978.5 kg, J 19,994.9, I 16,838.1 (task 329) | 15.58 s (mix) | **16,978.5 kg** whole cell; 7,824.0 kg robotics | 15.58 < 18.0 s: pass | +0.00 s; break (kg) | 329 $4.42 (done) | $4.42 | $0.00 | $0.00 | $0.97 | $5.39 | 1.2 h / 0.6 h | $788.36 |
-| 25 | 2026-12-09 01:18 | [v52 re-scored](https://github.com/org-004/solar-bay-assembly/commit/bfd4d51) bfd4d51 | rover-cell skids: the base stiffness the arms need and the lightest skid for line K; K in transit 16,978.5 -> 14,648.4 kg (task 344) | 15.58 s (mix) | **14,648.4 kg** whole cell; 7,824.0 kg robotics | 15.58 < 18.0 s: pass | +0.00 s; -2,330.1 kg | 344 $4.64 (done) | $4.64 | $0.00 | $8.96 | $5.84 | $19.44 | 4.3 h / 4.0 h | $807.81 |
-| 26 | 2026-12-09 01:38 | [v52 re-scored](https://github.com/org-004/solar-bay-assembly/commit/3f3c73e) 3f3c73e | Line K's services from makers' figures: K 14,648.4 -> 13,201.7 kg in transit, assumed 8,995.2 -> 7,254.4 kg (task 345) | 15.58 s (mix) | **13,201.7 kg** whole cell; 7,824.0 kg robotics | 15.58 < 18.0 s: pass | +0.00 s; -1,446.7 kg | 345 $5.25 (done) | $5.25 | $0.00 | $0.00 | $0.86 | $6.11 | 0.3 h / 0.7 h | $813.92 |
-| 27 | 2026-12-09 05:23 | [v53](https://github.com/org-004/solar-bay-assembly/commit/f3352c9) f3352c9 | Line L: one KR 210 on line K's pedestal sets both modules of a stop at once with a two-module gripper | 17.87 s (mix) | **10,845.8 kg** whole cell; 5,865.0 kg robotics | 17.87 < 18.0 s: pass | +2.29 s; -2,355.9 kg | none | $0.00 | $0.00 | $10.14 | $1.57 | $11.71 | 3.7 h / 0.5 h | $825.63 |
-|  | to 2026-12-09 02:15 | since the newest step | no new step yet |  |  |  |  |  | $0.00 | $0.00 | $0.00 | $0.00 | $0.00 | -3.1 h / 0.0 h | $825.63 |
+| 25 | 2026-12-09 01:18 | [v52 re-scored](https://github.com/org-004/solar-bay-assembly/commit/bfd4d51) bfd4d51 | rover-cell skids: the base stiffness the arms need and the lightest skid for line K; K in transit 16,978.5 -> 14,648.4 kg (task 344) | 15.58 s (mix) | **14,648.4 kg** whole cell; 7,824.0 kg robotics | 15.58 < 18.0 s: pass | +0.00 s; -2,330.1 kg | 344 $4.64 (done) | $4.64 | $0.00 | $8.96 | $3.96 | $17.56 | 4.3 h / 4.0 h | $805.92 |
+| 26 | 2026-12-09 01:38 | [v52 re-scored](https://github.com/org-004/solar-bay-assembly/commit/3f3c73e) 3f3c73e | Line K's services from makers' figures: K 14,648.4 -> 13,201.7 kg in transit, assumed 8,995.2 -> 7,254.4 kg (task 345) | 15.58 s (mix) | **13,201.7 kg** whole cell; 7,824.0 kg robotics | 15.58 < 18.0 s: pass | +0.00 s; -1,446.7 kg | 345 $5.25 (done) | $5.25 | $0.00 | $0.00 | $0.38 | $5.63 | 0.3 h / 0.7 h | $811.55 |
+| 27 | 2026-12-09 05:23 | [v53](https://github.com/org-004/solar-bay-assembly/commit/f3352c9) f3352c9 | Line L: one KR 210 on line K's pedestal sets both modules of a stop at once with a two-module gripper | 17.87 s (mix) | **10,845.8 kg** whole cell; 5,865.0 kg robotics | 17.87 < 18.0 s: pass | +2.29 s; -2,355.9 kg | 331 $29.94 (done) | $29.94 | $0.00 | $10.14 | $4.21 | $44.29 | 3.7 h / 7.3 h | $855.84 |
+|  | to 2026-12-09 09:59 | since the newest step | no new step yet |  |  |  |  |  | $0.00 | $0.00 | $11.33 | $5.17 | $16.50 | 4.6 h / 2.8 h | $872.34 |
 
 ## Where the measure's definition changed
 
@@ -78,19 +78,19 @@ Each is drawn as a break in the figure: the figures on either side are not compa
 | v52 re-scored | $8.96 | 332 $8.96 (done) | none |
 | v52 re-scored | $0.00 | none | none |
 | v53 | $10.14 | 349 $5.83 (done), 350 $4.31 (done) | none |
-| after v53 | $0.00 | none | none |
+| after v53 | $11.33 | 369 $11.33 (done) | none |
 
 ## Totals
 
 | What | Dollars |
 |---|---|
-| Rover-cell runs and manager turns, all periods | $825.63 |
-| of which runs | $708.20 (103 runs of the program) |
-| of which manager turns | $117.43 |
-| Runs that led to no version | $443.88, **53.8 %** of all the rover cell's dollars |
-| Runs that led to a candidate never chosen | $10.69, 1.3 % |
-| From the first chosen version (v27, 2026-12-03 14:14) to the newest step (v53, 2026-12-09 05:23) | $754.31 |
-| From the first chosen version to the newest chosen version (v53, 2026-12-09 05:23) | $754.31 |
+| Rover-cell runs and manager turns, all periods | $872.34 |
+| of which runs | $749.47 (105 runs of the program) |
+| of which manager turns | $122.87 |
+| Runs that led to no version | $455.21, **52.2 %** of all the rover cell's dollars |
+| Runs that led to a candidate never chosen | $10.69, 1.2 % |
+| From the first chosen version (v27, 2026-12-03 14:14) to the newest step (v53, 2026-12-09 05:23) | $784.52 |
+| From the first chosen version to the newest chosen version (v53, 2026-12-09 05:23) | $784.52 |
 | Up to the first chosen version | $71.32 |
 | Largest single step in s a module | v47 (2026-12-08 01:52): -21.36 s, for $24.39 spent since the step before ($20.18 of it on the runs that led to it) |
 | Largest single step in kg in transit | v52 (2026-12-08 19:50): -2,732.0 kg, robotics only, for $31.97 spent since the step before ($11.45 of it on the runs that led to it) |
@@ -102,11 +102,11 @@ Every program in the export, for scale. Runs before programs predate the split i
 | Program | Runs | $ runs | $ manager turns | Runs from / to |
 |---|---|---|---|---|
 | before programs (empty program) | 82 | $1,069.98 | $47.75 | 2026-11-23 to 2026-12-02 |
-| field-placement | 61 | $344.92 | $65.68 | 2026-12-03 to 2026-12-09 |
+| field-placement | 73 | $406.34 | $77.43 | 2026-12-03 to 2026-12-09 |
 | layout-gen | 20 | $152.33 | $22.47 | 2026-12-03 to 2026-12-04 |
-| platform | 59 | $161.48 | $95.84 | 2026-12-03 to 2026-12-09 |
-| rover-cell | 103 | $708.20 | $117.43 | 2026-12-03 to 2026-12-09 |
-| site | 5 | $27.61 | $4.18 | 2026-12-08 to 2026-12-09 |
+| platform | 61 | $163.83 | $99.08 | 2026-12-03 to 2026-12-09 |
+| rover-cell | 105 | $749.47 | $122.87 | 2026-12-03 to 2026-12-09 |
+| site | 20 | $89.87 | $18.00 | 2026-12-08 to 2026-12-09 |
 
 ## What a new bay type cost: the 8-module bay beside the 9
 
@@ -114,7 +114,7 @@ From the first run that changed a bay's module count to the first chosen card sc
 
 ## Field placement
 
-Not drawn: field placement keeps no dated record of versions. `field_placement/recording.json` holds one baseline and `field_placement/records/` the current sweeps; each earlier figure is only in a commit message. What would make it drawable: a registry like `rover_cell/versions.json` with, per chosen controller or machine, its id, commit, date and the measure (`placed_s` over the mix, `placed_ok`) as the sweep wrote it. Its spend so far: $344.92 over 61 runs and $65.68 of manager turns.
+Not drawn: field placement keeps no dated record of versions. `field_placement/recording.json` holds one baseline and `field_placement/records/` the current sweeps; each earlier figure is only in a commit message. What would make it drawable: a registry like `rover_cell/versions.json` with, per chosen controller or machine, its id, commit, date and the measure (`placed_s` over the mix, `placed_ok`) as the sweep wrote it. Its spend so far: $406.34 over 73 runs and $77.43 of manager turns.
 
 ## How it is read
 

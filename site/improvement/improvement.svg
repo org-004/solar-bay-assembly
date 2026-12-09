@@ -2,7 +2,7 @@
 <title>The rover cell's measure by chosen version, and the inference dollars of each step</title>
 <rect width="1240" height="902" fill="#ffffff"/>
 <text x="70" y="22" font-size="15" font-weight="bold" fill="#222">How the rover cell's design improved by itself: each step and the inference dollars it took</text>
-<text x="70" y="40" font-size="11" fill="#a33">Planned and simulated, not measured. Drawn by python3 site/improvement/improvement.py from the tree at d4699bf and the ledger export of 50ddff5 (runs to 2026-12-09 02:15 UTC).</text>
+<text x="70" y="40" font-size="11" fill="#a33">Planned and simulated, not measured. Drawn by python3 site/improvement/improvement.py from the tree at ac2ec8d and the ledger export of ac2ec8d (runs to 2026-12-09 09:59 UTC).</text>
 <text x="70" y="56" font-size="10" fill="#555">A step is a chosen version or a re-scoring of the chosen card. Dashed red lines are changes of the measure's definition, not steps.</text>
 <text x="70" y="82" font-size="12" font-weight="bold" fill="#222">Seconds a module (lower is better): P0 until the owner's change, then a gate</text>
 <line x1="70" y1="292.0" x2="1180" y2="292.0" stroke="#e3e6ea"/>
@@ -231,15 +231,18 @@
 <text x="1001.6" y="718.8" text-anchor="middle" font-size="8.5" fill="#222">$788</text>
 <rect x="1029.0" y="724.1" width="24.6" height="7.9" fill="#1f5fa8"/>
 <rect x="1029.0" y="708.9" width="24.6" height="15.2" fill="#e08a2c"/>
-<rect x="1029.0" y="698.9" width="24.6" height="9.9" fill="#b0b0b0"/>
-<text x="1041.2" y="694.9" text-anchor="middle" font-size="8.5" fill="#222">$808</text>
+<rect x="1029.0" y="702.2" width="24.6" height="6.7" fill="#b0b0b0"/>
+<text x="1041.2" y="698.2" text-anchor="middle" font-size="8.5" fill="#222">$806</text>
 <rect x="1068.6" y="723.1" width="24.6" height="8.9" fill="#1f5fa8"/>
-<rect x="1068.6" y="721.6" width="24.6" height="1.5" fill="#b0b0b0"/>
-<text x="1080.9" y="717.6" text-anchor="middle" font-size="8.5" fill="#222">$814</text>
-<rect x="1108.2" y="714.8" width="24.6" height="17.2" fill="#e08a2c"/>
-<rect x="1108.2" y="712.1" width="24.6" height="2.7" fill="#b0b0b0"/>
-<text x="1120.5" y="708.1" text-anchor="middle" font-size="8.5" fill="#222">$826</text>
-<text x="1160.2" y="728.0" text-anchor="middle" font-size="8.5" fill="#222">$826</text>
+<rect x="1068.6" y="722.4" width="24.6" height="0.6" fill="#b0b0b0"/>
+<text x="1080.9" y="718.4" text-anchor="middle" font-size="8.5" fill="#222">$812</text>
+<rect x="1108.2" y="681.1" width="24.6" height="50.9" fill="#1f5fa8"/>
+<rect x="1108.2" y="663.9" width="24.6" height="17.2" fill="#e08a2c"/>
+<rect x="1108.2" y="656.7" width="24.6" height="7.2" fill="#b0b0b0"/>
+<text x="1120.5" y="652.7" text-anchor="middle" font-size="8.5" fill="#222">$856</text>
+<rect x="1147.9" y="712.7" width="24.6" height="19.3" fill="#e08a2c"/>
+<rect x="1147.9" y="703.9" width="24.6" height="8.8" fill="#b0b0b0"/>
+<text x="1160.2" y="699.9" text-anchor="middle" font-size="8.5" fill="#222">$872</text>
 <text x="89.8" y="746" text-anchor="middle" font-size="9.5" fill="#222">v27</text>
 <text transform="translate(92.8 756) rotate(-60)" text-anchor="end" font-size="8.5" fill="#555">12-03 14:14</text>
 <text x="129.5" y="746" text-anchor="middle" font-size="9.5" fill="#222">v28</text>
