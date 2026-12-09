@@ -45,7 +45,7 @@ DASHBOARD = "https://org-004.github.io/org/"
 PLACEMENT_RECORD = "field_placement/recording.json"
 SITE_FILM = "docs/site/site.gif"
 RAIL_DESIGN = "docs/rover-cell-rail-790/rail.py"
-JOINT_FILM = "docs/rover-cell-line-k/module.gif"
+JOINT_FILM = "docs/rover-cell-line-k/module.mp4"
 RIVET = "ABP-4U8-M6"     # the rivet whose grip range the joint's stack is held to (the rail design)
 
 # The gates of a chosen version shown on the page: scorecard name -> (words, unit shown, scale, places)
@@ -333,12 +333,18 @@ def not_shown(F, r, cm, card9):
     return "\n".join("<li>%s</li>" % i for i in items)
 
 
+def moving(src, alt):
+    """A recording on the page: a video plays muted and in a loop, as a GIF does; neither needs a script."""
+    if src.endswith(".mp4"):
+        return '<video src="%s" aria-label="%s" autoplay muted loop playsinline></video>' % (esc(src), esc(alt))
+    return '<img src="%s" alt="%s" loading="lazy">' % (esc(src), esc(alt))
+
+
 def step(title, words, tag, src=None, alt="", crop=""):
     """One step of "How it works": its recording on a plate, its words beside it."""
     plate = ""
     if src:
-        plate = '<figure class="plate%s"><img src="%s" alt="%s" loading="lazy"></figure>' % (
-            (" " + crop) if crop else "", esc(src), esc(alt))
+        plate = '<figure class="plate%s">%s</figure>' % ((" " + crop) if crop else "", moving(src, alt))
     return ('<li class="step">%s<div class="words"><h3>%s</h3><p>%s</p>%s</div></li>'
             % (plate, title, words, tag))
 
@@ -481,8 +487,8 @@ def build(tree, out, commit_given=None):
         "joint": drawing.joint(rail),
         "joint_words": joint_words(F, rail),
         "joint_tag": F.tag("Design, calculated"),
-        "joint_film": '<img src="%s" alt="A module set on its two rails and riveted from below, the committed '
-                      'plan played back" loading="lazy">' % esc(copy(JOINT_FILM)),
+        "joint_film": moving(copy(JOINT_FILM), "A module set on its two rails and riveted from below, the "
+                             "committed plan played back"),
         "joint_film_tag": F.tag("Simulation, planned motion"),
         "gates": gates(F, card9),
         "gates_tag": F.tag("Simulation, checked"),
