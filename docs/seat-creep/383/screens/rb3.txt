@@ -1,0 +1,6 @@
+SG=0 SZ=0.3 RB=3 placement_sweep --bay 8 --tyre-k 500 --site-place 1.993 --draw K --seat-zone 0.1 --lower-accel 0.8   (K each draw below; as sz03la08, P6 ends only with the gap's rate under 3 mm/s (crawl))
+d28 P6 1.505 P7 1.070 Z6 2887 axial 751.3 within yes
+d39 P6 1.494 P7 1.067 Z6 2934 axial 726.5 within yes
+d40 P6 1.477 P7 1.071 Z6 2921 axial 1235 within yes
+d79 P6 1.512 P7 1.057 Z6 2890 axial 784.5 within yes
+d82 P6 1.487 P7 1.012 Z6 2687 axial 881.1 within yes

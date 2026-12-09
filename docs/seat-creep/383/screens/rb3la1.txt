@@ -1,0 +1,6 @@
+SG=0 SZ=0.3 RB=3 placement_sweep --bay 8 --tyre-k 500 --site-place 1.993 --draw K --seat-zone 0.1   (K each draw below; as rb3, P7 braking 1.0)
+d28 P6 1.505 P7 1.041 Z6 2982 axial 751.3 within yes
+d34 P6 1.477 P7 1.030 Z6 3014 axial 761 within no
+d39 P6 1.494 P7 1.043 Z6 3009 axial 714.2 within no
+d40 P6 1.477 P7 1.048 Z6 3002 axial 1235 within no
+d79 P6 1.512 P7 1.032 Z6 2971 axial 454.2 within yes

@@ -1,0 +1,11 @@
+SG=0 placement_sweep --bay 8 --tyre-k 500 --site-place 1.993 --draw K --surge-gain 0.06   (K each draw below; surge damper 0.06 s)
+d25 P6 1.370 P7 1.058 Z6 2907 axial 1686 within no
+d28 P6 1.354 P7 1.060 Z6 2943 axial 1166 within yes
+d29 P6 1.354 P7 1.039 Z6 2926 axial 965.6 within yes
+d34 P6 1.909 P7 1.025 Z6 2848 axial 851.2 within yes
+d39 P6 1.399 P7 1.048 Z6 3010 axial 745.9 within no
+d40 P6 1.379 P7 1.053 Z6 2969 axial 469.9 within yes
+d54 P6 1.359 P7 1.080 Z6 2949 axial 824.9 within yes
+d79 P6 1.384 P7 1.043 Z6 2957 axial 456.5 within yes
+d82 P6 1.379 P7 1.073 Z6 2687 axial 1173 within yes
+d96 P6 1.359 P7 1.052 Z6 2967 axial 830.6 within yes

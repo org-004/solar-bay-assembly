@@ -170,6 +170,7 @@
 #include "field_placement/mode_sense.h"
 #include "field_placement/placement_math.h"
 #include "field_placement/placement_model.h"
+#include "field_placement/seat_speed.h"
 
 namespace cell::field_placement {
 
@@ -508,6 +509,7 @@ class PlacementController {
   double pitch0_ = 0, roll0_ = 0;  // the portal's attitude at P6's start (not stabilised)
   bool comp_frozen_ = false;
   bool touched_ = false;  // run 117: P6 from the shoulder's first touch
+  GapRate gap_rate_, dbg_f2_{0.4}, dbg_f4_{0.4};  // task 383: the camera's rim gap's rate in P6 (seat_speed.h)
   double admit_v_[kAxes] = {};
   std::array<double, kAxes> force_lp_{};  // axis forces, low-passed (20 ms)
   double push_sign_ = -1;

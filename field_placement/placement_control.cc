@@ -27,9 +27,7 @@ constexpr double kAccel[kAxes] = {2.0, 2.0, 2.0, 2.0 / 5.308, 2.0 / 5.308, 2.0 /
 constexpr double kAdmittance[kAxes] = {0, 8000, 8000, 8000 * 10.47, 8000 * 10.47, 0};
 constexpr double kAdmitSpeed[kAxes] = {0, 0.3, 0.3, 0.3 / 5.3, 0.3 / 5.3, 0};
 constexpr double kStep = 0.0005;
-constexpr double kCreepSpeed = 0.02;
-constexpr double kCreepLength = 0.005;  // the slide stops this short (ours)
-constexpr double kCreepMax = 0.012, kPhaseTimeout = 10.0;
+constexpr double kPhaseTimeout = 10.0;
 constexpr double kTouchForce = 150;      // N, the shoulder's touch (ours, run 117)
 constexpr double kTouchZone = 0.0015;    // m, the touch counts within this of the shoulder (ours)
 // Task 146: P7's admittance on the drive, N s/m (a time constant of about
@@ -802,6 +800,12 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
         double cam_gap = 1.0;
         // Task 219: the gap over 20 ms of frames (two at 100 Hz).
         const bool cam = settings_.seat_gap > 0 && RimGap(FramesIn(0.020), &cam_gap);
+        static const double rb_ = std::getenv("RB") ? std::atof(std::getenv("RB")) / 1e3 : -1;  // task 383 probe (docs/seat-creep/383) mm/s
+        static const double rw_ = std::getenv("RW") ? std::atof(std::getenv("RW")) : 0.03;  // task 383 probe (docs/seat-creep/383) s
+        if (cam) gap_rate_.Add(t, cam_gap);
+        dbg_f2_.Add(t, axes.f[2]); dbg_f4_.Add(t, axes.f[4]);
+        double gap_v = 0;
+        const bool ring_ok = rb_ < 0 || !gap_rate_.Rate(rw_, &gap_v) || std::abs(gap_v) < rb_;
         int zone = -1;  // task 276
         const double zone_cap = InsertSpeedCap(&zone);
         double cap = touched_ ? std::min(settings_.seat_speed, zone_cap) : zone_cap;
@@ -813,7 +817,15 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
           const double lead = settings_.latency + settings_.frame_period / 2;
           const double ahead = std::max(0.0, cam_gap - ins_v_ * lead - settings_.seat_gap);
           cam_cap = std::sqrt(settings_.seat_speed * settings_.seat_speed + 2 * settings_.slide_decel * ahead);
-          cap = std::min(cap, cam_cap);
+          static const double g_ = std::getenv("SG") ? std::atof(std::getenv("SG")) : kSeatServoGain;  // task 383 probe (docs/seat-creep/383)
+          static const double o_ = std::getenv("SO") ? std::atof(std::getenv("SO")) / 1e3 : kSeatServoOnset;  // task 383 probe (docs/seat-creep/383)
+          // Task 383 (seat_speed.h): in the seat zone, the crawl from the camera's gap.
+          cap = std::min(SeatServoCap(cap, settings_.seat_speed, settings_.pre_seat_speed, ahead, true, touched_, g_, o_), cam_cap);
+          static const double sz_ = std::getenv("SZ") ? std::atof(std::getenv("SZ")) / 1e3 : -1;  // task 383 probe (docs/seat-creep/383)
+          if (sz_ >= 0) {
+            const double bd = settings_.slide_period > 0 ? (settings_.pre_seat_speed - settings_.seat_speed) / settings_.slide_period : settings_.slide_decel;
+            const double sc = SensedSeatCap(settings_.seat_speed, ahead, sz_, bd); if (sc < settings_.pre_seat_speed) cap = std::min(cap, sc);
+          }
         }
         const double scale = std::clamp((kInsertSet - force) / (0.7 * kInsertSet), -1.0, 1.0);
         // Task 146 (slide_period > 0): accelerating to the cruise takes one
@@ -822,6 +834,8 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
                                  ? std::max(0.05, (cruise_ - settings_.entry_speed) / settings_.slide_period)
                                  : settings_.slide_accel;
         const double v_ramp = ins_v_ + accel * kStep;
+        static const bool hold_env = std::getenv("HOLD") != nullptr;  // task 383 probe (docs/seat-creep/383)
+        if (hold_env && !ring_ok && cam_gap < settings_.seat_gap + settings_.seat_band) cap = 0;
         ins_v_ = std::min(v_ramp, cap * scale);
         ins_s_ += ins_v_ * kStep;
         const Mat3 base = Rz(creep_from_[3]) * Rx(creep_from_[4]) * Ry(creep_from_[5]);
@@ -835,7 +849,7 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
         feed[2] = ins_v_ * dir.z;
         const bool stalled = force >= 0.5 * kInsertSet && std::abs(axes.v[0]) < 0.003;
         unloaded_steps_ = stalled ? unloaded_steps_ + 1 : 0;
-        const bool seated_cam = settings_.seat_gap > 0 && cam_gap < settings_.seat_gap + settings_.seat_band;
+        const bool seated_cam = settings_.seat_gap > 0 && cam_gap < settings_.seat_gap + settings_.seat_band && ring_ok;
         if (seated_cam) unloaded_steps_ = 20;
         {  // task 276: what bounded this step's command
           int part = 0;
@@ -872,6 +886,11 @@ std::array<double, kAxes> PlacementController::Step(double t, const std::vector<
           // (2.0 kN axial in P7.1).
           hold_[0] += force_lp_[0] / ServoOf(0, settings_.bay).kp;
           seat_offset_y_ = 0;
+          if (std::getenv("DBGP7")) {
+            double r2 = 0, r4 = 0, gv = 0; gap_rate_.Rate(0.03, &gv);
+            dbg_f2_.Rate(0.3, &r2); dbg_f4_.Rate(0.3, &r4);
+            std::fprintf(stderr, "DBGP7 t %.4f modules %d gap_v %.2f f2range %.0f f4range %.0f\n", t, settings_.bay.modules, gv * 1e3, dbg_f2_.Range(0.3), dbg_f4_.Range(0.3));
+          }
           if (p6_trace_ != nullptr) std::fclose(p6_trace_);
           p6_trace_ = nullptr;
           Enter(7, t);

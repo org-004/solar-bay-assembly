@@ -1,0 +1,6 @@
+SG=0 RB=3 HOLD=1 placement_sweep --bay 8 --tyre-k 500 --site-place 1.993 --draw K --surge-gain 0.06 --lower-accel 0.8   (K each draw below; C2 with the rate gate)
+d25 P6 1.403 P7 1.080 Z6 2859 axial 1686 within no
+d28 P6 1.382 P7 1.079 Z6 2913 axial 1166 within yes
+d39 P6 1.399 P7 1.071 Z6 2937 axial 710.2 within yes
+d82 P6 1.399 P7 1.003 Z6 2687 axial 1475 within yes
+d96 P6 1.393 P7 1.068 Z6 2890 axial 769.7 within yes

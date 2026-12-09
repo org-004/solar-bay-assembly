@@ -1,0 +1,11 @@
+SG=0 SZ=0.3 placement_sweep --bay 8 --tyre-k 500 --site-place 1.993 --draw K --seat-zone 0.1 --surge-gain 0.06 --lower-accel 0.8   (K each draw below; C6 with command zone 0.1)
+d25 P6 2.355 P7 1.080 Z6 2821 axial 632.1 within yes
+d28 P6 2.404 P7 1.067 Z6 2876 axial 858.2 within yes
+d29 P6 2.319 P7 1.054 Z6 2869 axial 645.4 within yes
+d34 P6 2.344 P7 1.057 Z6 2907 axial 526.5 within yes
+d39 P6 2.009 P7 1.068 Z6 2850 axial 725.2 within yes
+d40 P6 2.374 P7 1.067 Z6 2878 axial 463.5 within yes
+d54 P6 2.504 P7 1.095 Z6 2792 axial 732.7 within yes
+d79 P6 2.384 P7 1.059 Z6 2896 axial 693.1 within yes
+d82 P6 2.429 P7 1.002 Z6 2687 axial 866.3 within yes
+d96 P6 2.414 P7 1.065 Z6 2839 axial 751.3 within yes

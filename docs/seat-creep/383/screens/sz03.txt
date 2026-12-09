@@ -1,0 +1,12 @@
+SG=0 SZ=0.3 placement_sweep --bay 8 --tyre-k 500 --site-place 1.993 --draw K --seat-zone 0.1   (K each draw below; seat zone on the camera's gap (0.3 mm), command zone 0.1 mm)
+d25 P6 1.470 P7 1.054 Z6 2999 axial 895.6 within yes
+d28 P6 1.459 P7 1.050 Z6 3021 axial 1055 within no
+d29 P6 1.439 P7 1.038 Z6 2993 axial 1327 within yes
+d34 P6 1.454 P7 1.033 Z6 3010 axial 721.5 within no
+d37 P6 1.459 P7 1.076 Z6 3008 axial 608.6 within no
+d39 P6 1.454 P7 1.048 Z6 3053 axial 748.5 within no
+d40 P6 1.444 P7 1.052 Z6 3016 axial 1235 within no
+d54 P6 1.454 P7 1.069 Z6 2992 axial 892.9 within yes
+d79 P6 1.464 P7 1.040 Z6 3015 axial 777.9 within no
+d82 P6 1.454 P7 0.990 Z6 2687 axial 1630 within no
+d96 P6 1.464 P7 1.041 Z6 2997 axial 780 within yes

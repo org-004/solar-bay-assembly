@@ -1,0 +1,24 @@
+SG=0 SZ=0.3 RB=3 HOLD=1 DBGP7=1 placement_sweep --bay 8 --tyre-k 500 --site-place 1.993 --draw K --seat-zone 0.1   (K each draw below; rate gate holding the command, P7 braking 1.0)
+d25 P6 1.505 P7 1.051 Z6 2941 axial 631.1 within yes
+d28 P6 1.505 P7 1.045 Z6 2985 axial 750 within yes
+d29 P6 1.467 P7 1.036 Z6 3013 axial 1327 within no
+d34 P6 1.477 P7 1.031 Z6 3013 axial 728 within no
+d37 P6 1.491 P7 1.073 Z6 2964 axial 636.5 within yes
+d39 P6 1.494 P7 1.043 Z6 3012 axial 759.2 within no
+d40 P6 1.477 P7 1.048 Z6 3004 axial 1235 within no
+d54 P6 1.489 P7 1.065 Z6 2999 axial 861.4 within yes
+d79 P6 1.512 P7 1.034 Z6 2975 axial 454.2 within yes
+d82 P6 1.487 P7 0.992 Z6 2687 axial 1479 within yes
+d96 P6 1.497 P7 1.037 Z6 2967 axial 776.1 within yes
+# the controller's state as P7 begins (DBGP7=1 probe): t, the camera gap's rate over 30 ms (mm/s), the masts' Z and pitch axis forces' range over the last 0.3 s (N)
+d25 DBGP7 t 4.6805 modules 8 gap_v -2.93 f2range 262 f4range 408
+d28 DBGP7 t 3.4555 modules 8 gap_v -2.89 f2range 259 f4range 451
+d29 DBGP7 t 3.4525 modules 8 gap_v -2.92 f2range 258 f4range 497
+d34 DBGP7 t 3.8680 modules 8 gap_v -2.97 f2range 281 f4range 452
+d37 DBGP7 t 3.7120 modules 8 gap_v -2.89 f2range 246 f4range 403
+d39 DBGP7 t 3.7100 modules 8 gap_v -2.79 f2range 244 f4range 401
+d40 DBGP7 t 3.6775 modules 8 gap_v -2.96 f2range 296 f4range 523
+d54 DBGP7 t 3.5550 modules 8 gap_v -2.87 f2range 240 f4range 483
+d79 DBGP7 t 3.6275 modules 8 gap_v -2.97 f2range 280 f4range 441
+d82 DBGP7 t 3.9230 modules 8 gap_v -2.96 f2range 282 f4range 441
+d96 DBGP7 t 3.4380 modules 8 gap_v -2.90 f2range 277 f4range 428

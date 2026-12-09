@@ -1,0 +1,5 @@
+SG=10 placement_sweep --bay 8 --tyre-k 500 --site-place 1.993 --draw K   (K each draw below; gap servo, gain 10/s)
+d28 P6 1.654 P7 1.051 Z6 2979 axial 897.2 within yes
+d39 P6 1.639 P7 1.053 Z6 2965 axial 853 within yes
+d79 P6 1.644 P7 1.030 Z6 2949 axial 869.7 within yes
+d82 P6 1.659 P7 0.979 Z6 2687 axial 1343 within yes
