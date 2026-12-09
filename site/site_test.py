@@ -336,6 +336,12 @@ def films(inp, text):
             film.frame(c, 1e-4, 1.0)
     finally:
         site_film.Canvas.text = real
+    # A palette (--palette) replaces colours the film has, each three bytes (NIGHT: three shares).
+    for name, colours in site_film.PALETTES.items():
+        for k, rgb in colours.items():
+            top = 1.0 if k == "NIGHT" else 255
+            check(hasattr(site_film, k) and len(rgb) == 3 and all(0 <= c <= top for c in rgb),
+                  "palette %s: %s is a colour of the film" % (name, k))
     modules = sum(json.loads(x)["modules"] for x in lines if '"type":"bay"' in x)
     mw = modules * head["site"]["module_w"] / 1e6
     day = int(summary["working_s"] // H) + 1

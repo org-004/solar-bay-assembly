@@ -37,6 +37,8 @@ python3 tools/landing/landing_test.py         # or bazel test //tools/landing:la
   (`shown_for`: an earlier version recorded on the owner's word, `VERSION=vNN`); the page then
   names the version the recording is of, with that version's cycle and arms, and says whose the
   page's figures are. The placement's is shown while it is of the commit `recording.json` names.
+  The site's, in the page's palette, is shown while the figures it carries are the page's
+  (`tools/video/site_film.sh` records it again with the README's film).
   Otherwise the page falls back to the GIF the tree records. `tools/video/landing_films.sh`
   records the cell's two after a new version is chosen, with the close-up's words; the
   placement's entry holds its commands.

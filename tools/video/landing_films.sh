@@ -1,5 +1,5 @@
 #!/bin/bash
-# landing_films.sh [cell] [module]     the landing page's videos of the cell
+# landing_films.sh [cell] [module] [site]     the landing page's videos of the cell and the site
 #
 # Records, from the committed plan of the version rover_cell/versions.json marks chosen, the
 # videos tools/landing/build.py shows in place of GIFs of 10 frames a second, and writes what
@@ -8,8 +8,15 @@
 #   cell     one bay from tube in to bay out, 8 schedule seconds a second   docs/landing/cell.mp4
 #   module   modules set and riveted, at the plan's own speed               docs/landing/module.mp4
 #
-# Each is 1,280 px wide, 30 frames a second, H.264 (tools/video/play_mp4.sh), with a poster
-# frame (.jpg) beside it. With no argument both are recorded.
+#   site     the reference site filling with bays, from a record of the site     docs/landing/site.mp4
+#            model at the commit checked out, in the page's palette, looping
+#            with no held last frame (site/site_film.py --palette blueprint)
+#
+# Each is 1,280 px wide, 30 frames a second, H.264 (tools/video/play_mp4.sh; the site's by
+# site_film.py), with a poster frame (.jpg) beside it. With no argument the cell's two are
+# recorded. The site's film carries the model's figures, so it is recorded again when they move:
+# tools/video/site_film.sh does that with the record it has just made (SITE_RECORD), and the page
+# shows the film only while its figures are the page's.
 #
 # VERSION=vNN records that registered version in place of the chosen one (the owner's word:
 # the design the project is moving to). Its entries then say shown_for: the chosen version
@@ -29,6 +36,7 @@ cd "$(dirname "$0")/../.."
 [ $# -eq 0 ] && set -- cell module
 commit=${COMMIT:-$(git rev-parse --short=7 HEAD)}
 CELL_SPEED=8
+SITE_SECONDS=24
 CELL_CAMERA="--lookat 0,0,1.0 --distance 12 --azimuth 215 --elevation -24"
 
 read -r version layout sha planned chosen < <(python3 -I -B - "${VERSION:-}" <<'PY'
@@ -110,6 +118,50 @@ for what in "$@"; do
         exit 1
       fi
       record module 1 $MODULE_FROM $MODULE_TO $MODULE_POSTER "$MODULE_SHOWS" "$MODULE_CAPTION" $MODULE_CAMERA ;;
-    *) echo "usage: $0 [cell] [module]" >&2; exit 2 ;;
+    site)
+      V=${V:-$HOME/video}; mkdir -p "$V"
+      rec=${SITE_RECORD:-}
+      if [ -z "$rec" ]; then
+        inputs="site interfaces/rover_envelope.json rover_cell/versions.json rover_cell/scores field_placement/records"
+        # shellcheck disable=SC2086
+        if [ -n "$(git status --porcelain --untracked-files=no -- $inputs)" ]; then
+          echo "landing_films: the site model or its inputs have uncommitted changes; commit them first" >&2
+          exit 1
+        fi
+        rec=$V/landing_site.jsonl.gz
+        python3 -B site/site_run.py --record "$rec" > "$V/landing_site.txt"
+        python3 -B site/site_check.py "$rec"
+      fi
+      python3 -B site/site_film.py "$rec" --palette blueprint --hold 0 --seconds $SITE_SECONDS \
+        --mp4 "$V/landing_site.mp4" --json "$V/landing_site.json" --raw "$V" \
+        --command "tools/video/landing_films.sh site"
+      ffmpeg -loglevel error -y -i "$V/landing_site.mp4" -vf "scale=1280:-2:flags=lanczos" -c:v libx264 \
+        -preset slow -crf 24 -pix_fmt yuv420p -movflags +faststart -an docs/landing/site.mp4
+      ffmpeg -loglevel error -y -ss $((SITE_SECONDS / 2)) -i docs/landing/site.mp4 -frames:v 1 -q:v 4 \
+        docs/landing/site.jpg
+      ffprobe -v error -show_entries format=duration,size:stream=width,height,nb_frames -of compact \
+        docs/landing/site.mp4
+      python3 -I -B - "$V/landing_site.json" "$SITE_SECONDS" <<'PY'
+import json, os, sys
+shown = json.load(open(sys.argv[1], encoding="utf-8"))
+path = "docs/landing/films.json"
+doc = {"films": {}}
+if os.path.isfile(path):
+    with open(path, encoding="utf-8") as f:
+        doc = json.load(f)
+doc["films"]["site"] = {
+    "video": "docs/landing/site.mp4", "poster": "docs/landing/site.jpg",
+    "recorded_at": shown["commit"], "version": shown["version"], "case": shown["case"],
+    "modules_per_day": shown["modules_per_day"], "days": shown["days"],
+    "palette": "blueprint", "seconds": float(sys.argv[2]), "frames_a_second": 30.0,
+    "shows": "the reference site filling with bays from above, the site model's record played back "
+             "(site/site_film.py), looping with no held last frame",
+    "command": "tools/video/landing_films.sh site",
+}
+with open(path, "w", encoding="utf-8", newline="\n") as f:
+    f.write(json.dumps(doc, indent=2, sort_keys=True) + "\n")
+PY
+      ;;
+    *) echo "usage: $0 [cell] [module] [site]" >&2; exit 2 ;;
   esac
 done
