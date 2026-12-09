@@ -166,6 +166,21 @@ std::optional<std::vector<PathLink>> CriticalPath(const Plan& plan, int bay, std
         take = &a;
       }
     }
+    // A rivet arm's move run during its module's set (line.rivet_move_early, task 368) starts
+    // where nothing ends: the walk then goes on from the set's work, which ends here too.
+    auto dead_end = [&](const Activity& c) {
+      for (const Activity& a : acts) {
+        if (!a.wait && std::abs(a.t1 - c.t0) < kEps) return false;
+        if (a.wait && std::abs(a.t1 - c.t0) < kEps && a.resource == c.resource && !PassOf(a.reason).empty()) return false;
+        if (a.resource == kRover && std::abs(a.t0 - c.t0) < kEps) return false;
+      }
+      return c.t0 > start + kEps;
+    };
+    if (take != nullptr && take->kind == "move" && dead_end(*take)) {
+      for (const Activity& a : acts) {
+        if (!a.wait && &a != take && a.kind == "work" && std::abs(a.t1 - t) < kEps) take = &a;
+      }
+    }
     if (take != nullptr) {
       path.push_back({take->resource, take->kind, take->step, take->t0, take->t1, false});
       res = take->resource;

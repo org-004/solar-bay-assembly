@@ -354,8 +354,11 @@ def arms_on(layout, rack):
         if a.get("rack") != rack:
             continue
         x, y, z = a["base_pos"]
+        cls = class_of(a["name"])
+        if cls["model"] != a["model"]:  # e.g. line M's KR 10 rivet arms (task 368): its own loads and reach
+            cls = dict(cls, model=a["model"])
         out.append({"name": a["name"], "model": a["model"], "x": abs(x) - CENTRE_X, "y": y,
-                    "z": round(z, 2), "cls": class_of(a["name"])})
+                    "z": round(z, 2), "cls": cls})
     return out
 
 
@@ -766,7 +769,7 @@ def _pedestal_groups(arms):
     groups = []
     for a in arms:
         for g in groups:
-            if g[0]["model"] == a["model"] and g[0]["z"] == a["z"] and g[0]["cls"] is a["cls"] and \
+            if g[0]["model"] == a["model"] and g[0]["z"] == a["z"] and g[0]["cls"]["key"] == a["cls"]["key"] and \
                     g[0]["mount"]["ped"]["kg"] == a["mount"]["ped"]["kg"]:
                 g[1].append(a["name"])
                 g[2] += 1

@@ -37,15 +37,15 @@ bay of the new type less that type's steady interval in the same run. Every run 
 planned and verified, 0 verify faults (each logs four "bay 1 put off 0.50 s" retries of the
 bay join, as G's own plans do).
 
-| | G (v48) | H (v49) | I (v50, run 303) | J (v51, run 304) | K (v52, run 319) | L (v53, run 331) |
-|---|---|---|---|---|---|---|
-| changeover 9 → 8 (9,9,9,8,8,8) | **+5.26 s** (132.75 − 127.49) | +5.58 s (133.49 − 127.91) | +6.25 s (120.82 − 114.57) | +7.10 s | +6.51 s | +4.00 s |
-| changeover 8 → 9 (8,8,8,9,9,9) | **+1.29 s** (139.37 − 138.08) | +1.11 s (139.67 − 138.56) | −7.88 s (118.64 − 126.52) | −8.55 s | −4.51 s | −8.33 s |
-| six bays 9,9,9,8,8,8, s a module (span / 51) | **15.52** (791.55 s) | 15.58 (794.56 s) | **14.38** (733.49 s) | **15.11** (770.54 s) | 15.22 (776.07 s) | 17.50 (892.74 s) |
-| six bays 8,8,8,9,9,9, s a module | 16.25 (828.66 s) | 16.30 (831.38 s) | **14.59** (743.87 s) | 15.34 (782.19 s) | 15.30 (780.31 s) | 17.68 (901.80 s) |
-| two-plan figure (scored) | 16.05 | 16.11 | **14.85** | 15.64 | 15.58 | 17.87 |
-| least clearance / arm to arm | 0.0530 / 0.0531 m | 0.0530 / 0.0531 m | 0.0530 / 0.0532 m | 0.0530 / 0.0530 m | 0.0528 / 0.0534 m | 0.0525 / 0.0534 m |
-| least joint margin | 8.65 deg | 8.65 deg | 8.65 deg | 5.00 deg | 8.65 deg | 10.00 deg |
+| | G (v48) | H (v49) | I (v50, run 303) | J (v51, run 304) | K (v52, run 319) | L (v53, run 331) | M (task 368) |
+|---|---|---|---|---|---|---|---|
+| changeover 9 → 8 (9,9,9,8,8,8) | **+5.26 s** (132.75 − 127.49) | +5.58 s (133.49 − 127.91) | +6.25 s (120.82 − 114.57) | +7.10 s | +6.51 s | +4.00 s | +4.49 s |
+| changeover 8 → 9 (8,8,8,9,9,9) | **+1.29 s** (139.37 − 138.08) | +1.11 s (139.67 − 138.56) | −7.88 s (118.64 − 126.52) | −8.55 s | −4.51 s | −8.33 s | −8.95 s |
+| six bays 9,9,9,8,8,8, s a module (span / 51) | **15.52** (791.55 s) | 15.58 (794.56 s) | **14.38** (733.49 s) | **15.11** (770.54 s) | 15.22 (776.07 s) | 17.50 (892.74 s) | **17.04** (869.04 s) |
+| six bays 8,8,8,9,9,9, s a module | 16.25 (828.66 s) | 16.30 (831.38 s) | **14.59** (743.87 s) | 15.34 (782.19 s) | 15.30 (780.31 s) | 17.68 (901.80 s) | **17.19** (876.78 s) |
+| two-plan figure (scored) | 16.05 | 16.11 | **14.85** | 15.64 | 15.58 | 17.87 | 17.39 |
+| least clearance / arm to arm | 0.0530 / 0.0531 m | 0.0530 / 0.0531 m | 0.0530 / 0.0532 m | 0.0530 / 0.0530 m | 0.0528 / 0.0534 m | 0.0525 / 0.0534 m | 0.0524 / 0.0534 m |
+| least joint margin | 8.65 deg | 8.65 deg | 8.65 deg | 5.00 deg | 8.65 deg | 10.00 deg | 10.00 deg |
 
 Bay intervals, G, 9,9,9,8,8,8: 126.36 129.30 130.00 132.75 131.13 123.84 s;
 8,8,8,9,9,9: 127.48 135.75 126.74 139.37 134.66 141.50 s. The steady intervals within one run
@@ -76,3 +76,7 @@ needed `NameLineRunPoints` to name a row that spans pallets (each take of a bay 
 module on the pallet of its gripper frame), and the verifier to judge each bay's pair by that
 bay's own layout (module 7 is alone at 8, the second of a pair at 9). Both exit 0 with 0 verify
 faults.
+
+Line M (task 368, 9 arms: line L with four KR 10 R1100-2 rivet arms and the tack move during the
+set, `line.rivet_move_early`) is planned the same way, about 14 minutes a run. Both exit 0 with 0
+verify faults.

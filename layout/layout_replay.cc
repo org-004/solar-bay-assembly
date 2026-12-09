@@ -773,7 +773,7 @@ class Verifier {
     times_[step.number] = t;
     // R21's order counts a step from its own segments, after a park before
     // it: an arm that parks at its wait pose touches nothing of the bay.
-    own_start_[step.number] = segs[idx[std::min(own, idx.size() - 1)]].t0;
+    own_start_[step.number] = segs[idx[std::min(own + (MovesEarly(L_, step.kind) ? 1 : 0), idx.size() - 1)]].t0;
   }
 
   void StepsAndPhases() {
