@@ -54,8 +54,15 @@ def within(lines):
 
 
 def fails_text(lines):
-    f = failures(lines)
-    return ", ".join("d%d %s (%s)" % x for x in f) if f else "-"
+    """Gate failures by draw, then draws within every gate but over a limit: the table names
+    only each limit's peak draw, so the count of such draws is given beside it."""
+    out = ["d%d %s (%s)" % x for x in failures(lines)]
+    w = within(lines)
+    over = (w[1] - w[0] - len(out)) if w else 0
+    if over > 0:
+        peaks = ["%s %s / %s d%s" % (n, p, lim, dr) for n, p, lim, u, dr in margins(lines, True) if float(p) > float(lim)]
+        out.append("%d over a limit (peak %s)" % (over, "; ".join(peaks)))
+    return ", ".join(out) if out else "-"
 
 
 def point(path):
@@ -89,7 +96,7 @@ def lim9_table():
         print("| %s | -%.2f | %s | %s |" % (c, dip, w, fails_text(lines)))
 
 
-def margins(sec):
+def margins(sec, every=False):
     """The limits table, tightest first, less the drive force (the drive's own cap, at it by design)."""
     out, on = [], False
     for l in sec:
@@ -100,7 +107,7 @@ def margins(sec):
             if l.startswith("within every"):
                 break
             m = re.match(r"(.+?)\s{2,}([0-9.]+)\s+([0-9.]+)\s+([0-9.]+)\s+(\d+)$", l)
-            if m and not m.group(1).startswith("drive force"):
+            if m and (every or not m.group(1).startswith("drive force")):
                 out.append((m.group(1).strip(), m.group(2), m.group(3), m.group(4), m.group(5)))
     return out
 
@@ -200,7 +207,7 @@ def r3_table(limits):
 def main():
     which = sys.argv[1] if len(sys.argv) > 1 else "all"
     # R3's dips run at 0.25 deg steps up to each bay's dip limit at that c (README).
-    limits = {("8", "1.0"): 0.65, ("8", "1.2"): 0.75, ("9", "1.0"): 0.75, ("9", "1.2"): 0.75}
+    limits = {("8", "1.0"): 0.65, ("8", "1.2"): 0.75, ("9", "1.0"): 0.70, ("9", "1.2"): 0.70}
     for name, fn in (("r1", r1_table), ("lim9", lim9_table), ("sweeps", sweeps_table), ("r3", lambda: r3_table(limits))):
         if which in ("all", name):
             print("## %s\n" % name)
