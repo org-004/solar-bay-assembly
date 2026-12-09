@@ -143,13 +143,13 @@ The recording shows a bay of 9 modules (`rover_cell_line_o`).
 
 ### Field placement: the rover places a finished bay
 
-![The rover places a finished bay: the baseline at ace200f, 6.967 s from the hand-over to the release, 12.567 s with the entry](docs/img/bay_placement_3d.gif)
+![The rover places a finished bay: the baseline at 7bfe127, 5.764 s from the hand-over to the release, 11.790 s with the entry](docs/img/bay_placement_3d.gif)
 
 | Seconds a bay, with the entry | Hand-over to release | Entry (parallel park) | Bay | Tyres |
 |---|---|---|---|---|
-| **12.567 s** | 6.967 s (simulated) | 5.600 s (replayed, derived) | 9 modules at hold_3/hold_7 | 300 kN/m |
+| **11.790 s** | 5.764 s (simulated) | 6.026 s (replayed, derived) | 9 modules at hold_3/hold_7 | 300 kN/m |
 
-The baseline placement (`placement_sweep --baseline`) at [`ace200f`](https://github.com/org-004/solar-bay-assembly/commit/ace200f), simulated in MuJoCo from the hand-over to the release and drawn from its bodies' poses; the entry before it is replayed, not simulated. Played at real time; the inset frames the joint. Recorded by task 189 with `tools/video/placement_record.sh 189`, which re-records the GIF and this record after a new baseline.
+The baseline placement (`placement_sweep --baseline`) at [`7bfe127`](https://github.com/org-004/solar-bay-assembly/commit/7bfe127), simulated in MuJoCo from the hand-over to the release and drawn from its bodies' poses; the entry before it is replayed, not simulated. Played at real time; the inset frames the joint. Recorded by task 432 with `tools/video/placement_record.sh 432`, which re-records the GIF and this record after a new baseline.
 
 [Field placement](field_placement/README.md)
 
