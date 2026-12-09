@@ -1,47 +1,52 @@
 # What one working system costs to buy, and what it and its crew add to a watt installed
 
 Task 336 made the first figure on a branch; task 366 put it on `main`, computed from the site model's own
-current figures, with the crew paid by trade. Task 375 reprices it at the daylight window (07:00-18:00
-every day, the site model's new reference) with the hours paid weighted by the award. Program 5 (site). **Internal only, not for outsiders: a
-rough figure, a range, and most of it rests on our own prices.** One working system is the chosen cell
-(v53, line L, on its two skids), the reference fleet of 10 rovers and a spares kit for both.
+current figures, with the crew paid by trade. Task 368 recomputed it on the new chosen cell, v54 (line M:
+KR 10 rivet arms with battery rivet tools, no compressed air; its new rows' prices are ours,
+`prices.csv`), and task 381 lightened its skids. Task 375 reprices it at the daylight window
+(07:00-18:00 every day, the site model's new reference) with the hours paid weighted by the award.
+Program 5 (site). **Internal only, not for outsiders: a rough figure, a range, and most of it rests on
+our own prices.** One working system is the chosen cell (v54, line M, on its two skids), the reference
+fleet of 10 rovers and a spares kit for both.
 
-- **Capital: USD 2.48 M to 5.75 M (mid 4.11 M).** The spares kit is USD 0.16-0.34 M of it.
-- **81 % of the mid rests on prices that are ours.** Published list, dealer and used-market prices
-  carry 19 %. The ten rovers are 52 % of the mid, and no part of a rover's price is known beyond its
+- **Capital: USD 2.26 M to 5.14 M (mid 3.70 M).** The spares kit is USD 0.11-0.23 M of it.
+- **80 % of the mid rests on prices that are ours.** Published list, dealer and used-market prices
+  carry 20 %. The ten rovers are 57 % of the mid, and no part of a rover's price is known beyond its
   sensors and scanners.
-- **At 5 years and 80 % of days worked, the system costs 0.61-1.97 cents a watt installed (mid 1.28)**,
-  over the 1,273 modules a day (0.789 MW) the rovers set. **The whole site, with the row-end crew's
-  people and its 142 modules a day added, costs 0.71-2.24 (mid 1.44).** By hand, mechanical tracker
+- **At 5 years and 80 % of days worked, the system costs 0.58-1.86 cents a watt installed (mid 1.21)**,
+  over the 1,298 modules a day (0.805 MW) the rovers set. **The whole site, with the row-end crew's
+  people and its 145 modules a day added, costs 0.68-2.14 (mid 1.38).** By hand, mechanical tracker
   labour costs 0.59-1.22 cents a watt, and setting modules alone 0.54-0.73 (run 335's sources).
-- **How it moved (task 375): the system's mid rose from 0.78 to 1.28 (+63 %), the whole site's from
-  0.90 to 1.44.** The daylight window halves the modules a day (2,595 to 1,273, -51 %: 9.11 h worked
-  a day for 17.71, and the 4.6-min reset), so every dollar a day is spread over half the watts. The
-  hours paid a worked day fell only from 20-24 h (two 10 h shifts, unweighted) to 15.43-17.43
-  (one 11 h shift a day, weighted 1.403 for overtime past 8 h, Saturdays and Sundays under the award,
-  MA000020; the crew rotated to cover 7 days): the people a day cost 26 % less, the watts 51 % fewer.
-  Capital and wear a watt double (0.18 to 0.36 and 0.06 to 0.12 at the mid), people rise half again
-  (0.50 to 0.76).
+- **How it moved (task 375): the system's mid rose from 0.75 to 1.21 (+61 %), the whole site's from
+  0.86 to 1.38 (+60 %)** (before: `main` 76d8afd, v54 at the 20 h window, as task 368 left it). The
+  daylight window halves the modules a day (2,651 to 1,298, -51 %: 9.11 h worked a day for 17.71, and
+  the 4.6-min reset), so every dollar a day is spread over half the watts. The hours paid a worked day
+  fell only from 20-24 h (two 10 h shifts, unweighted) to 15.43-17.43 (one 11 h shift a day, weighted
+  1.403 for overtime past 8 h, Saturdays and Sundays under the award, MA000020; the crew rotated to
+  cover 7 days): the people a day cost 26 % less, the watts are 51 % fewer. Capital and wear a watt
+  double (0.15 to 0.32 and 0.05 to 0.11 at the mid), people rise half again (0.49 to 0.74).
 - **At the reference the system's range overlaps the hand's; it is not below it, and neither is the
-  whole site's.** The system's mid (1.28) now lies above the hand's top (1.22).
-- **People are 59 % of the system's figure** (at the reference, low and high together): 7 a shift on
+  whole site's.** The system's mid (1.21) lies near the hand's top (1.22).
+- **People are 61 % of the system's figure** (at the reference, low and high together): 7 a shift on
   the system and 3 at the row end (task 347's crew).
-- **The three assumptions it is most sensitive to** (the system at 5 y, 80 %, mid 1.279): the crew's
-  low or high case by trade (0.931 / 1.498), the life (3 y 1.517, 10 y 1.101), and the hours paid and
-  the loaded factor (1.132 / 1.440). The site model's MW a day: ±10 % gives 1.416 / 1.168.
+- **The three assumptions it is most sensitive to** (the system at 5 y, 80 %, mid 1.21): the crew's
+  low or high case by trade (0.870 / 1.426), the life (3 y 1.422, 10 y 1.055), and the hours paid and
+  the loaded factor (1.067 / 1.370). The site model's MW a day: ±10 % gives 1.341 / 1.107.
 
 Before and after (5 y, 80 % of days, US cents a watt):
 
-| | task 336 (branch, 808596e) | task 366 (d4ffb1f; 371 unchanged) | task 375 (this) |
-|---|---|---|---|
-| cell, fleet | v52 line K, 10 rovers | v53 line L, 10 rovers, spares kit | v53 line L, 10 rovers, spares kit |
-| capital, USD | 2.38-5.62 M (mid 4.00) | 2.48-5.75 M (mid 4.11) | 2.48-5.75 M (mid 4.11) |
-| share on our prices (mid) | 79 % | 81 % | 81 % |
-| MW a day counted | 2.213 (every bay, 20 h, uptime 0.85, 1.0 m/s) | 1.609 rover-set (17.71 h, derived uptime 0.813, 2 m/s); site 1.789 | 0.789 rover-set (9.11 h of 07:00-18:00 every day, uptime 0.774 at a 4.6-min reset); site 0.878 |
-| people a shift | 5 (3 feeders and 2 others) | 7 the system's by trade, 3 the row-end crew's, 5 a move | the same, one 11 h shift a day, rotated over 7 days (2.03 people a position) |
-| the system | 0.29-0.61 (mid 0.45) | 0.36-1.23 (mid 0.78) | 0.61-1.97 (mid 1.28) |
-| the whole site | not counted | 0.43-1.43 (mid 0.90) | 0.71-2.24 (mid 1.44) |
-| against hand (0.59-1.22) | overlapping | overlapping | overlapping; the mid above the hand's top |
+| | task 336 (branch, 808596e) | task 366 (d4ffb1f; 371 unchanged) | tasks 368, 381 (`main` 76d8afd) | task 375 (this) |
+|---|---|---|---|---|
+| cell, fleet | v52 line K, 10 rovers | v53 line L, 10 rovers, spares kit | v54 line M, 10 rovers, spares kit | the same |
+| capital, USD | 2.38-5.62 M (mid 4.00) | 2.48-5.75 M (mid 4.11) | 2.26-5.14 M (mid 3.70) | the same |
+| share on our prices (mid) | 79 % | 81 % | 80 % | 80 % |
+| hours | 20 h window | 20 h window, 17.71 h worked | the same | 07:00-18:00 every day, 9.11 h worked |
+| MW a day counted | 2.213 (every bay, uptime 0.85, 1.0 m/s) | 1.609 rover-set (derived uptime 0.813, 2 m/s); site 1.789 | 1.643 rover-set (uptime 0.809); site 1.827 | 0.805 rover-set (uptime 0.769 at a 4.6-min reset); site 0.895 |
+| people a shift | 5 (3 feeders and 2 others) | 7 the system's by trade, 3 the row-end crew's, 5 a move | the same | the same, one 11 h shift a day, rotated over 7 days (2.03 people a position) |
+| hours paid a worked day | 20-24 | 20-24 | 20-24 | 15.43-17.43 (award-weighted) |
+| the system | 0.29-0.61 (mid 0.45) | 0.36-1.23 (mid 0.78) | 0.34-1.18 (mid 0.75) | 0.58-1.86 (mid 1.21) |
+| the whole site | not counted | 0.43-1.43 (mid 0.90) | 0.41-1.37 (mid 0.86) | 0.68-2.14 (mid 1.38) |
+| against hand (0.59-1.22) | overlapping | overlapping | overlapping | overlapping; the mid at the hand's top |
 
 These figures are costs, not a price to a builder. They include no margin, no warranty and no
 first-of-a-kind engineering of the rover or the cell. The business model is out of scope.
@@ -134,20 +139,19 @@ page itself (task 336). The wages were read from the BLS public API (below).
 ```
 ## The site model's figures at this tree (site/site_run.py's reference case, run here)
 
-cell v53 (rover_cell_line_l), fleet 10, 9.11 h worked a day, the cell's uptime 0.774, 0 moves of the cell
-rover-set: 1273 modules a day, 0.789 MW a day; the row-end crew's: 142 modules a day; the site's whole: 1416 modules a day, 0.878 MW a day; the site 120.6 MWdc in 137.4 days
+cell v54 (rover_cell_line_m), fleet 10, 9.11 h worked a day, the cell's uptime 0.769, 0 moves of the cell
+rover-set: 1298 modules a day, 0.805 MW a day; the row-end crew's: 145 modules a day; the site's whole: 1443 modules a day, 0.895 MW a day; the site 120.6 MWdc in 134.7 days
 people a shift low / reference / high: the system's 4 / 7 / 9, the row-end crew 2 / 3 / 4; the move crew 4 / 5 / 6 a move
 
-## Priced list: rover_cell_line_l (98 rows of rover_cell/mass/rows.csv), 10 rovers and the spares kit, USD
+## Priced list: rover_cell_line_m (108 rows of rover_cell/mass/rows.csv), 10 rovers and the spares kit, USD
 
 | line | scope | qty | low | high | basis |
 |---|---|---|---|---|---|
 | rv_mast | rover | 20 | 240,000 | 600,000 | ours |
-| integration | system | 1 | 105,264 | 460,567 | ours |
 | rv_profiler | rover | 20 | 217,140 | 320,000 | ours |
-| gav_supply | cell | 4 | 160,000 | 360,000 | ours |
 | controls_eng | system | 1 | 96,000 | 360,000 | ours |
-| kr20_set | cell | 6 | 111,000 | 270,000 | market |
+| integration | system | 1 | 82,755 | 346,875 | ours |
+| kr10_set | cell | 6 | 131,340 | 239,004 | market |
 | rv_wheel_drive | rover | 40 | 120,000 | 240,000 | ours |
 | rv_inverters | rover | 100 | 100,000 | 250,000 | ours |
 | rv_battery | rover | 300 kWh | 105,000 | 240,000 | ours |
@@ -160,10 +164,8 @@ people a shift low / reference / high: the system's 4 / 7 / 9, the row-end crew 
 | rv_scanner | rover | 20 | 85,780 | 107,820 | market |
 | rv_nav | rover | 10 | 50,000 | 120,000 | ours |
 | kr210_set | cell | 1 | 25,603 | 120,000 | market |
-| rivet_gun | cell | 4 | 40,000 | 100,000 | ours |
 | rv_wiring | rover | 10 | 40,000 | 100,000 | ours |
-| sp_gav_supply | spares_cell | 1 | 40,000 | 90,000 | ours |
-| kr10_set | cell | 2 | 43,780 | 79,668 | market |
+| kr20_set | cell | 2 | 37,000 | 90,000 | market |
 | lidar | cell | 4 | 24,000 | 81,990 | ours |
 | cell_safety | cell | 2 | 40,000 | 60,000 | ours |
 | two_module_gripper | cell | 1 | 25,000 | 60,000 | ours |
@@ -173,82 +175,87 @@ people a shift low / reference / high: the system's 4 / 7 / 9, the row-end crew 
 | rv_frame | rover | 6,000 kg | 19,860 | 39,660 | steel_kg |
 | rail_gripper | cell | 2 | 16,000 | 40,000 | ours |
 | pf6000 | cell | 2 | 16,000 | 30,000 | ours |
+| presenter_rest | cell | 4 | 12,000 | 32,000 | ours |
+| bv4500 | cell | 8 | 12,000 | 28,000 | ours |
 | qst | cell | 2 | 12,000 | 24,000 | ours |
-| sp_rivet_gun | spares_cell | 1 | 10,000 | 25,000 | ours |
 | sp_rv_battery | spares_fleet | 30 kWh | 10,500 | 24,000 | ours |
-| compressor | cell | 1 | 11,749 | 22,660 | list |
 | cell_pc | cell | 2 | 10,000 | 24,000 | ours |
-| skid_steel | cell | 2,975 kg | 9,847 | 19,664 | steel_kg |
+| bowl_drive | cell | 4 | 10,000 | 24,000 | ours |
+| bowl | cell | 4 | 8,000 | 24,000 | ours |
 | plc | cell | 1 | 8,000 | 20,000 | ours |
 | sp_rv_profiler | spares_fleet | 1 | 10,857 | 16,000 | ours |
 | sp_lidar | spares_cell | 1 | 6,000 | 20,497 | ours |
+| skid_steel | cell | 2,640 kg | 8,739 | 17,451 | steel_kg |
 | sp_camera | spares_cell | 1 | 11,276 | 12,529 | market |
 | sp_pf6000 | spares_cell | 1 | 8,000 | 15,000 | ours |
-| dist_fittings | cell | 2 | 6,000 | 16,000 | ours |
 | platform_cabling | cell | 2 | 6,000 | 16,000 | ours |
+| twin_mount | cell | 4 | 6,000 | 16,000 | ours |
+| dist_fittings | cell | 2 | 6,000 | 16,000 | ours |
 | rv_tyres | rover | 40 | 6,000 | 16,000 | ours |
-| arm_cables | cell | 146 kg | 5,840 | 14,600 | ours |
+| xy_float | cell | 4 | 6,000 | 14,000 | ours |
 | sp_spindle | spares_cell | 1 | 6,000 | 12,000 | ours |
-| pedestal_steel | cell | 1,750 kg | 5,792 | 11,568 | steel_kg |
 | sp_computer | spares_cell | 1 | 5,000 | 12,000 | ours |
 | sp_rv_nav | spares_fleet | 1 | 5,000 | 12,000 | ours |
-| hoses | cell | 4 | 4,000 | 12,000 | ours |
-| grating | cell | 482 kg | 3,853 | 7,224 | ours |
+| arm_cables | cell | 118 kg | 4,720 | 11,800 | ours |
+| pedestal_steel | cell | 1,345 kg | 4,452 | 8,890 | steel_kg |
+| grating | cell | 491 kg | 3,929 | 7,366 | ours |
 | sp_arm_boards | spares_cell | 1 | 3,000 | 8,000 | ours |
 | ecbpi | cell | 4 | 3,200 | 7,200 | ours |
 | cam_mount | cell | 9 | 2,700 | 7,200 | ours |
 | sp_scanner | spares_cell | 1 | 4,289 | 5,391 | market |
 | sp_rv_scanner | spares_fleet | 1 | 4,289 | 5,391 | market |
 | sp_rv_drive | spares_fleet | 1 | 3,000 | 6,000 | ours |
+| sp_bowl_drive | spares_cell | 1 | 2,500 | 6,000 | ours |
 | sp_rv_steer | spares_fleet | 1 | 2,095 | 6,000 | ours |
 | sp_plc | spares_cell | 1 | 2,000 | 6,000 | ours |
 | sp_rv_charger | spares_fleet | 1 | 2,000 | 6,000 | ours |
 | uline | cell | 4 | 3,880 | 3,980 | list |
 | sp_rv_inverters | spares_fleet | 2 | 2,000 | 5,000 | ours |
+| huck_nose | cell | 8 | 1,600 | 4,800 | ours |
+| sp_rivet_tool | spares_cell | 1 | 1,500 | 3,500 | ours |
 | magazine_fit | cell | 1 | 1,000 | 3,000 | ours |
-| air_fittings | cell | 1 | 1,000 | 3,000 | ours |
+| trigger_io | cell | 4 | 800 | 3,200 | ours |
 | sp_curtain | spares_cell | 1 | 1,000 | 3,000 | ours |
-| sp_hoses | spares_cell | 1 | 1,000 | 3,000 | ours |
 | rittal | cell | 3 | 1,200 | 2,700 | ours |
 | magazine_frame | cell | 64 kg | 1,274 | 2,548 | ours |
 | supply_cable | system | 1 | 1,000 | 2,500 | ours |
+| tool_battery | cell | 8 | 800 | 2,000 | ours |
 | sp_pump | spares_cell | 1 | 800 | 1,800 | ours |
-| receiver | cell | 1 | 700 | 1,500 | ours |
-| sp_air | spares_cell | 1 | 500 | 1,500 | ours |
 | sumner | cell | 2 | 500 | 1,000 | ours |
 | tray | cell | 24 | 360 | 960 | ours |
 | sp_rv_tyres | spares_fleet | 2 | 300 | 800 | ours |
+| tool_charger | cell | 2 | 120 | 400 | ours |
 | in_arm_set | cell | 18 | 0 | 0 | market |
 
 ## Totals, USD
 
 | part | low | high |
 |---|---|---|
-| the cell's items | 701,763 | 1,535,222 |
+| the cell's items | 551,701 | 1,156,250 |
 | 10 rovers | 1,357,871 | 2,897,200 |
-| integration, engineering, commissioning, supply cable | 262,264 | 973,067 |
-| spares kit, the cell (site/cell_parts.csv's spares) | 116,865 | 260,717 |
+| integration, engineering, commissioning, supply cable | 239,755 | 859,375 |
+| spares kit, the cell (site/cell_parts.csv's spares) | 69,365 | 150,717 |
 | spares kit, the fleet | 40,041 | 81,191 |
-| **one working system** | **2,478,804** | **5,747,397** |
+| **one working system** | **2,258,733** | **5,144,734** |
 
 | basis of the price | share of the low | of the high | of the mid |
 |---|---|---|---|
-| list | 1.7 % | 1.1 % | 1.3 % |
-| market | 20.2 % | 14.6 % | 16.3 % |
-| steel_kg | 1.4 % | 1.2 % | 1.3 % |
-| ours | 76.6 % | 83.0 % | 81.1 % |
+| list | 1.4 % | 0.8 % | 1.0 % |
+| market | 22.7 % | 15.9 % | 18.0 % |
+| steel_kg | 1.5 % | 1.3 % | 1.3 % |
+| ours | 74.4 % | 82.0 % | 79.7 % |
 
-TOTAL one working system: USD 2.48 M to 5.75 M (mid 4.11 M); on prices that are ours: 81 % of the mid (77 % of the low, 83 % of the high)
+TOTAL one working system: USD 2.26 M to 5.14 M (mid 3.70 M); on prices that are ours: 80 % of the mid (74 % of the low, 82 % of the high)
 
 Five lines that carry most of it (by mid):
 
-1. rv_mast (rover, ours): USD 240 k-600 k, 10.2 % of the mid
-2. integration (system, ours): USD 105 k-461 k, 6.9 % of the mid
-3. rv_profiler (rover, ours): USD 217 k-320 k, 6.5 % of the mid
-4. gav_supply (cell, ours): USD 160 k-360 k, 6.3 % of the mid
-5. controls_eng (system, ours): USD 96 k-360 k, 5.5 % of the mid
+1. rv_mast (rover, ours): USD 240 k-600 k, 11.3 % of the mid
+2. rv_profiler (rover, ours): USD 217 k-320 k, 7.3 % of the mid
+3. controls_eng (system, ours): USD 96 k-360 k, 6.2 % of the mid
+4. integration (system, ours): USD 83 k-347 k, 5.8 % of the mid
+5. kr10_set (cell, market): USD 131 k-239 k, 5.0 % of the mid
 
-The five together: 35.5 % of the mid.
+The five together: 35.6 % of the mid.
 
 ## People by trade (site/reference_site.json 'crew'; wages BLS OEWS May 2025 means, which occupation is ours)
 
@@ -269,58 +276,58 @@ USD a worked day at the reference crew, 16.43 h paid a worked day and a loaded f
 | **the system's** | | | | | **5,975** |
 | **the whole site's** | | | | | **8,492** |
 
-## Cost a watt installed, US cents (the system: 0.789 MW a day, rover-set; the whole site: 0.878, the row-end crew's modules and its people added; site 120.6 MWdc)
+## Cost a watt installed, US cents (the system: 0.805 MW a day, rover-set; the whole site: 0.895, the row-end crew's modules and its people added; site 120.6 MWdc)
 
-Per worked day: the system's people USD 2,594-9,335 (crew low-high), the row-end crew USD 1,351-4,069, power USD 35-110; wear 5-10 % of hardware a year (hardware USD 2.06 M-4.43 M); transport a site USD 26,170-97,600.
+Per worked day: the system's people USD 2,594-9,335 (crew low-high), the row-end crew USD 1,351-4,069, power USD 35-110; wear 5-10 % of hardware a year (hardware USD 1.91 M-4.05 M); transport a site USD 26,170-97,600.
 
 | life | days worked | capital | people | power | wear | transport | the system low-high | mid | the whole site low-high | mid |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 3 y | 50 % | 0.573-1.330 | 0.329-1.182 | 0.004-0.014 | 0.071-0.308 | 0.022-0.081 | **1.00-2.91** | 1.94 | **1.06-3.09** | 2.03 |
-| 3 y | 80 % | 0.358-0.831 | 0.329-1.182 | 0.004-0.014 | 0.045-0.192 | 0.022-0.081 | **0.76-2.30** | 1.52 | **0.84-2.54** | 1.66 |
-| 5 y | 50 % | 0.344-0.798 | 0.329-1.182 | 0.004-0.014 | 0.071-0.308 | 0.022-0.081 | **0.77-2.38** | 1.56 | **0.85-2.61** | 1.69 |
-| 5 y | 80 % | 0.215-0.499 | 0.329-1.182 | 0.004-0.014 | 0.045-0.192 | 0.022-0.081 | **0.61-1.97** | 1.28 | **0.71-2.24** | 1.44 |
-| 10 y | 50 % | 0.172-0.399 | 0.329-1.182 | 0.004-0.014 | 0.071-0.308 | 0.022-0.081 | **0.60-1.98** | 1.27 | **0.69-2.26** | 1.44 |
-| 10 y | 80 % | 0.108-0.249 | 0.329-1.182 | 0.004-0.014 | 0.045-0.192 | 0.022-0.081 | **0.51-1.72** | 1.10 | **0.61-2.02** | 1.28 |
+| 3 y | 50 % | 0.513-1.167 | 0.322-1.160 | 0.004-0.014 | 0.065-0.276 | 0.022-0.081 | **0.93-2.70** | 1.79 | **0.99-2.89** | 1.90 |
+| 3 y | 80 % | 0.320-0.730 | 0.322-1.160 | 0.004-0.014 | 0.041-0.172 | 0.022-0.081 | **0.71-2.16** | 1.42 | **0.79-2.40** | 1.57 |
+| 5 y | 50 % | 0.308-0.700 | 0.322-1.160 | 0.004-0.014 | 0.065-0.276 | 0.022-0.081 | **0.72-2.23** | 1.46 | **0.80-2.47** | 1.60 |
+| 5 y | 80 % | 0.192-0.438 | 0.322-1.160 | 0.004-0.014 | 0.041-0.172 | 0.022-0.081 | **0.58-1.86** | 1.21 | **0.68-2.14** | 1.38 |
+| 10 y | 50 % | 0.154-0.350 | 0.322-1.160 | 0.004-0.014 | 0.065-0.276 | 0.022-0.081 | **0.57-1.88** | 1.21 | **0.66-2.15** | 1.37 |
+| 10 y | 80 % | 0.096-0.219 | 0.322-1.160 | 0.004-0.014 | 0.041-0.172 | 0.022-0.081 | **0.49-1.65** | 1.05 | **0.59-1.94** | 1.24 |
 
 By hand (run 335's sources): mechanical tracker labour 0.59-1.22 cents a watt (118-244 h a MW at USD 50 an hour); setting modules only 0.54-0.73 (11-15 modules a person-hour, 620 W).
 
-REFERENCE 5 y, 80 % of days: the system 0.61-1.97 cents a watt (mid 1.28; people 59 % of it), the whole site 0.71-2.24 (mid 1.44); by hand 0.59-1.22
-AGAINST HAND (tracker labour 0.59-1.22): the system overlapping hand, the whole site overlapping hand; mids 1.28 and 1.44 against the hand's bottom 0.59: not below and not below. Against setting modules only (0.54-0.73): the system overlapping hand, the whole site overlapping hand
+REFERENCE 5 y, 80 % of days: the system 0.58-1.86 cents a watt (mid 1.21; people 61 % of it), the whole site 0.68-2.14 (mid 1.38); by hand 0.59-1.22
+AGAINST HAND (tracker labour 0.59-1.22): the system overlapping hand, the whole site overlapping hand; mids 1.21 and 1.38 against the hand's bottom 0.59: not below and not below. Against setting modules only (0.54-0.73): the system overlapping hand, the whole site overlapping hand
 
-## Sensitivity of the system's cost a watt at 5 y and 80 % of days, mid case 1.279 cents a watt
+## Sensitivity of the system's cost a watt at 5 y and 80 % of days, mid case 1.212 cents a watt
 
 | assumption swung (others at mid) | first | second | swing |
 |---|---|---|---|
-| the crew by trade at its low / high case (site_crew.py), at the mid hours and factor | 0.931 | 1.498 | 0.567 |
-| life 3 y / 10 y | 1.517 | 1.101 | 0.416 |
-| hours paid 15.43 / 17.43 h x loaded factor 1.5 / 2.0, the reference crew | 1.132 | 1.440 | 0.308 |
-| capital at its low / high | 1.137 | 1.421 | 0.284 |
-| days worked 50 % / 80 % | 1.557 | 1.279 | 0.277 |
-| the site model's MW a day -10 % / +10 % (0.711 / 0.868) | 1.416 | 1.168 | 0.248 |
-| one person a shift less / more (USD 29.69 an hour, the system's mean) | 1.171 | 1.387 | 0.216 |
-| capital charged at 8 %/yr / none | 1.369 | 1.279 | 0.090 |
-| wear 5 % / 10 % of hardware a year | 1.244 | 1.314 | 0.070 |
-| transport a site low / high | 1.250 | 1.309 | 0.059 |
-| power low / high | 1.275 | 1.284 | 0.009 |
+| the crew by trade at its low / high case (site_crew.py), at the mid hours and factor | 0.870 | 1.426 | 0.556 |
+| life 3 y / 10 y | 1.422 | 1.055 | 0.368 |
+| hours paid 15.43 / 17.43 h x loaded factor 1.5 / 2.0, the reference crew | 1.067 | 1.370 | 0.302 |
+| days worked 50 % / 80 % | 1.458 | 1.212 | 0.246 |
+| capital at its low / high | 1.089 | 1.335 | 0.246 |
+| the site model's MW a day -10 % / +10 % (0.724 / 0.885) | 1.341 | 1.107 | 0.235 |
+| one person a shift less / more (USD 29.69 an hour, the system's mean) | 1.106 | 1.318 | 0.212 |
+| capital charged at 8 %/yr / none | 1.292 | 1.212 | 0.079 |
+| wear 5 % / 10 % of hardware a year | 1.180 | 1.244 | 0.063 |
+| transport a site low / high | 1.183 | 1.242 | 0.059 |
+| power low / high | 1.208 | 1.217 | 0.009 |
 
-MOST SENSITIVE: the crew by trade at its low / high case (site_crew.py), at the mid hours and factor (0.931 / 1.498); life 3 y / 10 y (1.517 / 1.101); hours paid 15.43 / 17.43 h x loaded factor 1.5 / 2.0, the reference crew (1.132 / 1.440)
+MOST SENSITIVE: the crew by trade at its low / high case (site_crew.py), at the mid hours and factor (0.870 / 1.426); life 3 y / 10 y (1.422 / 1.055); hours paid 15.43 / 17.43 h x loaded factor 1.5 / 2.0, the reference crew (1.067 / 1.370)
 ```
 <!-- end -->
 
 ## What the figures say
 
 - **People carry most of the figure.** 7 people a shift on the system, each trade at its own wage and
-  paid 16.43 h a worked day at the mid, cost USD 5,975 a worked day. Spread over 0.789 MW a day, people
-  alone are 0.76 cents a watt at the mid.
-- **The daylight window doubles the machine's share.** Capital is 0.21-0.50 cents a watt at 5 y and
-  80 % (0.11-0.25 at the 20 h window): the same system sets half the watts a year.
-- **Below hand does not hold.** At the reference the system's range (0.61-1.97) and the hand's
-  (0.59-1.22) overlap, and the system's mid (1.28) lies above the hand's top. The low crew alone
-  (4 a shift, other inputs at mid) gives 0.931, inside the hand's range. Run 335 found this labour
+  paid 16.43 h a worked day at the mid, cost USD 5,975 a worked day. Spread over 0.805 MW a day, people
+  alone are 0.74 cents a watt at the mid.
+- **The daylight window doubles the machine's share.** Capital is 0.19-0.44 cents a watt at 5 y and
+  80 % (0.09-0.21 at the 20 h window): the same system sets half the watts a year.
+- **Below hand does not hold.** At the reference the system's range (0.58-1.86) and the hand's
+  (0.59-1.22) overlap, and the system's mid (1.21) lies at the hand's top. The low crew alone
+  (4 a shift, other inputs at mid) gives 0.870, inside the hand's range. Run 335 found this labour
   under 1 % of a plant's cost: the system's case is time kept and scarce people, not cents a watt.
-- **What would move it most:** fewer people on the system (the low crew of 4 a shift gives 0.931), more
+- **What would move it most:** fewer people on the system (the low crew of 4 a shift gives 0.870), more
   modules a day (an attendant clearing stops in 1 min, `site_sensitivity.py --reset`), and longer
-  lawful hours (the 20 h case "if night work were approved" sets 2,475 a day, site/README.md).
+  lawful hours (the case "if night work were approved", site/README.md).
 
 ## What it does not settle
 
