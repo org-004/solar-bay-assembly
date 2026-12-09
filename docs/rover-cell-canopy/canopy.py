@@ -613,7 +613,7 @@ def main():
             sys.exit(1)
         print("README.md holds canopy.py's tables")
         print("\n".join(v))
-        return 0
+        return 1 if "FAIL" in v[0] else 0   # C1, the recommended design, must pass all four
     print(text)
     return 0
 
