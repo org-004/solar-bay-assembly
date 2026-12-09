@@ -133,6 +133,7 @@ cc_library(
         "entry_sway.cc",
         "joint_capture.cc",
         "placement_run.cc",
+        "site_shapers.cc",
     ],
     hdrs = [
         "entry_drive.h",
@@ -141,6 +142,7 @@ cc_library(
         "joint_capture.h",
         "p1_imu.h",
         "placement_run.h",
+        "site_shapers.h",
     ],
     deps = [
         ":joint_model",
