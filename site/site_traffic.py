@@ -17,11 +17,13 @@ import math
 
 
 class Usage:
-    __slots__ = ("way", "s0", "s1", "t0", "t1", "half", "owner")
+    """sep: a clearance of its own (centre to centre) instead of the half lengths and the gap: a bay
+    held still across the end of an aisle is kept from crossings of the corridor by widths, not lengths."""
+    __slots__ = ("way", "s0", "s1", "t0", "t1", "half", "owner", "sep")
 
-    def __init__(self, way, s0, s1, t0, t1, half, owner):
+    def __init__(self, way, s0, s1, t0, t1, half, owner, sep=None):
         self.way, self.s0, self.s1, self.t0, self.t1 = way, s0, s1, t0, t1
-        self.half, self.owner = half, owner
+        self.half, self.owner, self.sep = half, owner, sep
 
     def s(self, t):
         if self.t1 <= self.t0:
@@ -162,6 +164,8 @@ class Traffic:
 
     def _pair(self, u, o):
         sep = u.half + o.half + self.gap
+        if u.sep is not None or o.sep is not None:
+            sep = max(x for x in (u.sep, o.sep) if x is not None)
         ta, tb = max(u.t0, o.t0), min(u.t1, o.t1)
         if ta > tb:
             return 0.0

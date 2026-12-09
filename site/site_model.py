@@ -62,25 +62,6 @@ def move_end(m0, steps, H, stop_s, in_stop):
     return t
 
 
-def move_window(m0, steps, H, stop_s, in_stop):
-    """(start, end) of a move ready at m0. In the stop rule the cell may wait idle so that its first
-    unpowered step meets the next stop, when that has it building again sooner."""
-    end = move_end(m0, steps, H, stop_s, in_stop)
-    if not in_stop:
-        return m0, end
-    prefix = 0.0
-    for dur, powered in steps:
-        if not powered:
-            break
-        prefix += dur
-    s2 = math.ceil((m0 + prefix) / H - 1e-12) * H - prefix
-    if s2 > m0:
-        end2 = move_end(s2, steps, H, stop_s, in_stop)
-        if end2 < end - 1e-6:
-            return s2, end2
-    return m0, end
-
-
 class Rng:
     """splitmix64: the same draws on every machine."""
 
@@ -261,7 +242,7 @@ def run(inp, p, rows_per_zone, write=None, rule="", stop_after_bays=None, in_sto
     v, a = p["speed"], p["accel"]
     v_corner = min(v, math.sqrt(p["corner_lateral_accel"] * inp["rover"]["turning_radius"]))
     rover_half = inp["rover"]["length"] / 2
-    MODULE_W = site.module_length
+    held_sep = site.module_length + p["gap_m"]
     laden_half = {m: max(L, inp["rover"]["length"]) / 2 for m, L in site.bay_length.items()}
     H = p["hours_a_day"] * 3600.0
     stop_s = (24.0 - p["hours_a_day"]) * 3600.0
@@ -332,7 +313,7 @@ def run(inp, p, rows_per_zone, write=None, rule="", stop_after_bays=None, in_sto
             ready = S_prev + cyc_prev if S_prev is not None else 0.0
             done = max(ready, E_prev, fault_until)
             zone_log.append(strip_of[zi - 1] + (len({(c, i) for c, _, i in zs[zi - 1][1]}), zone_t0, done))
-            m0, m1 = move_window(done, steps, H, stop_s, in_stop)
+            m0, m1 = done, move_end(done, steps, H, stop_s, in_stop)
             if fault_until > ready:
                 waits["faults"] += fault_until - ready
                 wait("cell", ready, fault_until, "fault")
@@ -414,17 +395,17 @@ def run(inp, p, rows_per_zone, write=None, rule="", stop_after_bays=None, in_sto
             crew = n_in_row == 0
             hold = row_end_s + place_m["entry_s"] if crew else place_m["entry_s"]
 
-            # Held beside the cell's door, the bay reaches over the door's crossing of the corridor
-            # (by less than a bay's width, site_check): the crossing waits for the crew.
-            doors = [x for x in (station[0] - CELL_HALF, station[0] + CELL_HALF)
-                     if crew and j == station[1] and abs(x - pts[-1][0]) < MODULE_W]
+            # Held at the corridor's end of its aisle, the bay reaches over where rovers cross the
+            # corridor at that aisle, or at a cell's door beside it (site_check): crossings closer than
+            # a bay's width and the gap wait for the crew; the next aisle's (a row pitch away) do not.
 
             def extra_out(wp, aisle_in=aisle_in, y_bay=y_bay, rel_prev=rel_prev, hold=hold, rvid=rv["id"],
-                          hm=laden_half[m], doors=doors, jc=j):
+                          hm=laden_half[m], crew=crew, jc=j, xa=pts[-1][0]):
                 A = wp[-1][0]
                 P = max(A, rel_prev)
                 us = [tr.Usage(aisle_in, y_bay, y_bay, A, P + hold, hm, rvid)]
-                us += [tr.Usage(("K", jc), x, x, A, P + hold, 0.0, rvid) for x in doors]
+                if crew:
+                    us.append(tr.Usage(("K", jc), xa, xa, A, P + hold, 0.0, rvid, sep=held_sep))
                 return [], us
             s_out, wp, _ = plan_route(pts, E, laden_half[m], rv["id"], extra_out)
             A = wp[-1][0]
