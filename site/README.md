@@ -451,7 +451,7 @@ counters), then the README's site section (`tools/evolution/pages.py write`; `pa
 holds it to `site.json`). About 2 min; ffmpeg and DejaVu Sans Mono; raw frames under `$V`
 (default `~/video`).
 
-The films in `docs/site/` were remade by `tools/video/site_film.sh` at task 375 (commit 8a7800a,
+The films in `docs/site/` were remade by `tools/video/site_film.sh` at task 375 (commit 9e7912a,
 the site model as landed: 1,299 modules a day, the rovers' only, cell v54, 9.11 h worked a day, the
 cell's uptime 0.769, 134.7 days; fleet 15, the other film, 1,307 a day; their counters count every module
 set, the row-end crew's included); they name their commit. Their clock shows work from 07:00, the
