@@ -31,7 +31,7 @@
       "video": "docs/landing/module.mp4"
     },
     "placement": {
-      "command": "at a checkout of ace200f: bazel run --config=opt //field_placement:placement_sweep -- --baseline --poses P (it printed total 6.967 and TOTAL 12.567); bazel run --config=opt //field_placement:placement_render -- P RAW --caption 'Baseline at ace200f (task 189): the 9-module bay at hold_3/hold_7, 300 kN/m tyres' --fps 30; then at this tree: POSTER_AT=9.0 tools/video/mp4.sh RAW 1440x900 30 docs/landing/placement.mp4 1280",
+      "command": "at a checkout of ace200f: bazel run --config=opt //field_placement:placement_sweep -- --baseline --poses P (it printed total 6.967 and TOTAL 12.567); bazel run --config=opt //field_placement:placement_render -- P RAW --caption 'A rover sets a bay of nine modules on its piles' --fps 30; then at this tree: POSTER_AT=9.0 tools/video/mp4.sh RAW 1440x900 30 docs/landing/placement.mp4 1280",
       "frames_a_second": 30.0,
       "poster": "docs/landing/placement.jpg",
       "recorded_at": "ace200f",
