@@ -223,44 +223,49 @@ bays, from the aisle beside them).
 
 ## The figures at this commit
 
-`python3 site/site_run.py` after task 339 (cell v52, placing at 305's record, the envelope of 327):
+`python3 site/site_run.py` after task 339 (cell v52, placing at 305's record, the envelope of 355:
+2.0 m/s in the field):
 
 ```
 site: Bomen Solar Farm, Wagga Wagga NSW (reference), rebuilt with 620 W modules; 194480 modules of 620 W in 22880 bays, 120.6 MWdc
-inputs at solar-bay-assembly: cell v52 (cycle 136.16 / 128.71 s a bay of 9 / 8, in the cell 146.95 / 143.66 s); placing 13.391 / 12.173 s with the entry; rover 1.00 m/s, 1.00 m/s^2
-case: fleet 10, field speed 1.0 m/s, uptime 0.85, 20 h a day, cell a station each 104 rows, moves timed to the daily stop (rule best), 11 moves of 4.17 h
+inputs at solar-bay-assembly: cell v52 (cycle 136.16 / 128.71 s a bay of 9 / 8, in the cell 146.95 / 143.66 s); placing 13.391 / 12.173 s with the entry; rover 2.00 m/s, 1.00 m/s^2
+case: fleet 10, field speed 2.0 m/s, uptime 0.85, 20 h a day, cell a station each 208 rows (rule best), 5 moves of 4.17 h
 
-modules placed a day by the working system's rovers (over the whole build): 3359
-beside it, set by others: 371 modules a day, each row's first bay (2288 bays, 9.9 % of the modules), set by the row-end crew (a telehandler and two people, ours: 10 min a bay, busy 37 % of the working time); the site's whole: 3730 modules a day
-MW a day: 2.082 MWdc
-days to build: the site 52.1, 100 MW 43.2, 1 GW 432.5; working systems for 1 GW in 90 days: 5
+modules placed a day by the working system's rovers (over the whole build): 3469
+beside it, set by others: 383 modules a day, each row's first bay (2288 bays, 9.9 % of the modules), set by the row-end crew (a telehandler and two people, ours: 10 min a bay, busy 38 % of the working time); the site's whole: 3852 modules a day
+MW a day: 2.151 MWdc
+days to build: the site 50.5, 100 MW 41.9, 1 GW 418.8; working systems for 1 GW in 90 days: 5
 the cell alone (never waiting, same hours): 4161 a day
-limit: the cell's moves -- the cell builds 80.7 % of the working time; it waits for the cell's faults (uptime) 14.2 % (555 modules a day), the cell's moves 3.5 % (123 modules a day), the fleet 1.6 % (53 modules a day), deliveries 0.0 % (0 modules a day)
-idle: the cell 19.3 %, the rovers 44.3 % (waiting at the cell for a bay)
-rovers' time: in the cell 8.9 %, driving 28.1 %, placing and leaving 4.8 %, waiting for traffic 6.95 %, for the bay ahead 0.00 %, faults 6.9 %
-longest laden drive 475 m
-to the cell a day: 93.3 pallets of 36 modules, 439 tubes, 4168 rails (9.1 shuttle loads of 48 bays)
-people a shift feeding the cell (ours): 3 -- shuttle driver busy 39 %, laydown telehandler busy 15 %, yard hand at the cell busy 43 %
+limit: the cell's moves -- the cell builds 83.3 % of the working time; it waits for the cell's faults (uptime) 14.5 % (590 modules a day), the cell's moves 2.1 % (73 modules a day), the fleet 0.0 % (1 modules a day), deliveries 0.0 % (0 modules a day)
+idle: the cell 16.7 %, the rovers 55.2 % (waiting at the cell for a bay)
+rovers' time: in the cell 9.1 %, driving 24.7 %, placing and leaving 4.9 %, waiting for traffic 0.68 %, for the bay ahead 0.00 %, faults 5.3 %
+longest laden drive 763 m
+to the cell a day: 96.3 pallets of 36 modules, 453 tubes, 4305 rails (9.4 shuttle loads of 48 bays)
+people a shift feeding the cell (ours): 3 -- shuttle driver busy 40 %, laydown telehandler busy 16 %, yard hand at the cell busy 44 %
 left to people (library field.md): row-end bays 9.9 % of the modules (each row's first bay joins no placed neck; published end spans 6.90-8.06 m are not enterable), set by the row-end crew and not counted in the figure; dipped ground up to 0.4-1.0 % more (run 312's fleet bound), still counted
-move rules tried (working days): a station each 104 rows, moves timed to the daily stop 52.1, a station each 104 rows 52.5, a station each 52 rows, moves timed to the daily stop 53.7, a station each 52 rows 54.3, a station each 208 rows, moves timed to the daily stop 57.9, a station each 208 rows 57.9, a station each 26 rows, moves timed to the daily stop 58.6, a station each 26 rows 59.3, a station each 13 rows, moves timed to the daily stop 67.1, a station each 13 rows 69.4, never moved 75.6
+move rules tried (working days): a station each 208 rows 50.5, a station each 208 rows, moves timed to the daily stop 50.5, a station each 104 rows, moves timed to the daily stop 51.2, never moved 51.4, a station each 104 rows 51.8, a station each 52 rows, moves timed to the daily stop 53.7, a station each 52 rows 54.3, a station each 26 rows, moves timed to the daily stop 58.6, a station each 26 rows 59.3, a station each 13 rows, moves timed to the daily stop 67.1, a station each 13 rows 69.3
 ```
 
 **Before and after task 339** (modules the rovers set a day; each step on top of the one before;
-the best rule chosen again each time):
+the best rule chosen again each time; `main` before is task 355's tree):
 
 | | Modules a day | Change |
 |---|---|---|
-| `main` before (task 333's model, every bay counted, moves of 8 h) | 3,570 | |
-| R1: each row's first bay set by the row-end crew and not counted (moves still 8 h) | 3,206 | -364 (-10.2 %) |
-| R2: the move derived step by step, 4.17 h | 3,335 | +129 (+4.0 %) |
-| R3: moves timed to the daily stop (the best rule picks it) | **3,359** | +24 (+0.7 %) |
-| Beside it: set by the row-end crew | 371 | the site's whole 3,730 |
+| `main` before (every bay counted, moves of 8 h; the cell never moved) | 3,819 | |
+| R1: each row's first bay set by the row-end crew and not counted (moves still 8 h) | 3,405 | -414 (-10.8 %) |
+| R2: the move derived step by step, 4.17 h (whole strips of 208 rows now beat never moving) | 3,469 | +63 (+1.9 %) |
+| R3: moves timed to the daily stop (the best rule tries it) | **3,469** | 0 |
+| Beside it: set by the row-end crew | 383 | the site's whole 3,852 |
 
-R1 alone at no crew time gives 3,215: the crew's 10 min a bay costs 9 modules a day when the
-row's first bay is built a row ahead, 220 (2,995) when it is not. R3 at the old 8 h moves gives
-+47 (+1.5 %); at 4.17 h the plain rule's moves already cost only 4.4 % of the working time.
-`site_sensitivity.py --move`: the move's low case (2.61 h) 3,411 (+1.6 %), its high case (8.12 h,
-6.62 h without power: 2.62 h more than the stop) 3,249 (-3.3 %).
+R1 alone at no crew time gives 3,440 (-9.9 %, the row-end share): the crew's 10 min a bay costs 34
+more when the row's first bay is built a row ahead, 155 (3,285) when it is not. R3 moves nothing
+here: at 4.17 h the best zoning is a whole strip of 208 rows, and a strip's end cannot be moved
+to meet the stop (its 5 moves fall in working time). It shortens the build where zones are cut
+inside a strip: 104 rows 51.8 -> 51.2 days, 52 rows 54.3 -> 53.7 (above, "move rules tried"),
+and at the old 8 h moves +9 a day (3,414). On task 333's tree (1.0 m/s) the same steps gave
+3,570 -> 3,206 -> 3,335 -> 3,359 (R3 +24, +0.7 %, at 104 rows).
+`site_sensitivity.py --move`: the move's low case (2.61 h) 3,496 (+0.8 %), its high case (8.12 h,
+6.62 h without power: 2.62 h more than the stop) 3,413 (-1.6 %), there with its moves timed to the stop.
 
 `half_built.svg` is the reference case's record at the moment half the bays are set.
 
@@ -334,38 +339,39 @@ the cell becomes the limit (the fleet, moves and deliveries cost it under 2 % of
 ```
 
 **The inputs of other programs** (`site_sensitivity.py --levers`; the cell's failures a bay set
-only how often it stops, so they are not a lever here):
+only how often it stops, so they are not a lever here; the field speed is the envelope's since
+task 355, so its lines repeat the reference):
 
 ```
-reference: 3359 modules a day
-rover-cell: cycle a bay -10 %                    3622 (+7.9 %)
-rover-cell: cycle a bay -20 %                    3985 (+18.7 %)
-rover-cell: a rover's time in the cell -20 %     3369 (+0.3 %)
-field-placement: placing halved                  3346 (-0.4 %)
-rover: field speed 2.0 m/s                       3469 (+3.3 %)
-rover: field speed 2.0 m/s, 2.0 m/s^2            3469 (+3.3 %)
+reference: 3469 modules a day
+rover-cell: cycle a bay -10 %                    3836 (+10.6 %)
+rover-cell: cycle a bay -20 %                    4252 (+22.6 %)
+rover-cell: a rover's time in the cell -20 %     3469 (+0.0 %)
+field-placement: placing halved                  3470 (+0.0 %)
+rover: field speed 2.0 m/s                       3469 (+0.0 %)
+rover: field speed 2.0 m/s, 2.0 m/s^2            3469 (+0.0 %)
 ```
 
 ## Assumptions of ours
 
 Every value below is ours (`reference_site.json`) but the move, derived from its steps (above).
-Modules the rovers set a day at the reference case (3,359) with the value halved and doubled, the
-best move rule chosen again each time (`site_sensitivity.py`, task 339); the five the figure is most
-sensitive to first.
+Modules the rovers set a day at the reference case (3,469) with the value halved and doubled, the
+best move rule chosen again each time (`site_sensitivity.py`, task 339, the envelope of 355); the
+five the figure is most sensitive to first.
 
 | Assumption | Value | Basis | Halved | Doubled |
 |---|---|---|---|---|
-| Hours worked a day | 20 h, every day | two 10 h shifts; 4 h for shift changes, charging the fleet, daily checks | 10 h: 1,684 (-49.9 %) | 24 h (bound): 4,002 (+19.2 %) |
-| Uptime (cell and each rover) | 0.85 | a first machine below the 90 % availability of a world-class line (S7); faults drawn after each bay at the cell's own failures a bay, after each trip at 0.10 a rover | 0.425: 1,703 (-49.3 %) | 1.0 (bound): 3,981 (+18.5 %) |
-| Kits the cell's yard holds | 2 | room for the next load while one is used | 1: 2,558 (-23.8 %): the cell waits for every load | 4: 3,359 (0.0 %) |
-| Bays a row | 10 (85 modules) | published NX rows hold 78-89 modules; 10 keeps the owner's mix in every row | 5: 2,883 (-14.2 %): a row's first bay is a fifth of the modules | 20: 3,572 (+6.4 %) |
-| A move of the cell | 4.17 h (derived) | the sum of `move_steps` ("The cell's move"); every step scaled | 2.09 h: 3,423 (+1.9 %) | 8.34 h: 3,246 (-3.4 %) |
-| Corridor width | 20 m | two lanes with headland for a laden turn, the cell's pad between | 10 m: 3,348 (-0.3 %) | 40 m: 3,267 (-2.7 %) |
-| Columns of blocks | 4 (x 11 bands) | a square field like Bomen's | 2: 3,362 (+0.1 %) | 8: 3,385 (+0.8 %) |
-| The row-end crew's time a bay | 600 s | a telehandler and two people lift the bay off the rover and seat it ("Who sets a bay") | 300 s: 3,372 (+0.4 %) | 1,200 s: 3,338 (-0.6 %) |
-| Gap kept between rovers | 1 m | beyond their half lengths | 0.5: 3,378 (+0.6 %) | 2: 3,353 (-0.2 %) |
-| Rover stops a trip | 0.10 | how often (not how long: the uptime) | 0.05: 3,359 (0.0 %) | 0.20: 3,353 (-0.2 %) |
-| Road width | 6 m | a 4 m track (S5) and the inverter stations' pads | 3: 3,360 (0.0 %) | 12: 3,357 (0.0 %) |
+| Hours worked a day | 20 h, every day | two 10 h shifts; 4 h for shift changes, charging the fleet, daily checks | 10 h: 1,738 (-49.9 %) | 24 h (bound): 4,162 (+20.0 %) |
+| Uptime (cell and each rover) | 0.85 | a first machine below the 90 % availability of a world-class line (S7); faults drawn after each bay at the cell's own failures a bay, after each trip at 0.10 a rover | 0.425: 1,747 (-49.6 %) | 1.0 (bound): 4,058 (+17.0 %) |
+| Kits the cell's yard holds | 2 | room for the next load while one is used | 1: 2,599 (-25.1 %): the cell waits for every load | 4: 3,469 (0.0 %) |
+| Bays a row | 10 (85 modules) | published NX rows hold 78-89 modules; 10 keeps the owner's mix in every row | 5: 3,048 (-12.1 %): a row's first bay is a fifth of the modules | 20: 3,690 (+6.4 %) |
+| A move of the cell | 4.17 h (derived) | the sum of `move_steps` ("The cell's move"); every step scaled | 2.09 h: 3,505 (+1.0 %) | 8.34 h: 3,412 (-1.6 %) |
+| Columns of blocks | 4 (x 11 bands) | a square field like Bomen's | 2: 3,419 (-1.4 %) | 8: 3,495 (+0.8 %) |
+| The row-end crew's time a bay | 600 s | a telehandler and two people lift the bay off the rover and seat it ("Who sets a bay") | 300 s: 3,470 (0.0 %) | 1,200 s: 3,463 (-0.2 %) |
+| Corridor width | 20 m | two lanes with headland for a laden turn, the cell's pad between | 10 m: 3,466 (-0.1 %) | 40 m: 3,466 (-0.1 %) |
+| Gap kept between rovers | 1 m | beyond their half lengths | 0.5: 3,469 (0.0 %) | 2: 3,468 (0.0 %) |
+| Rover stops a trip | 0.10 | how often (not how long: the uptime) | 0.05: 3,468 (0.0 %) | 0.20: 3,468 (0.0 %) |
+| Road width | 6 m | a 4 m track (S5) and the inverter stations' pads | 3: 3,469 (0.0 %) | 12: 3,469 (0.0 %) |
 | Lateral acceleration at a corner | 1.0 m/s² | about a tenth of the rover's tip limit | no change | no change |
 | A shuttle load | 48 bays | 12 pallets, 48 tubes, 456 rails, about 21 t on a 13.6 m flatbed | no change | no change |
 | Shuttle speed; loading; unloading | 4.2 m/s; 20 min; 20 min | a laden flatbed on site tracks; a telehandler | no change | no change |
