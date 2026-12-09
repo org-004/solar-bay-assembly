@@ -8,7 +8,10 @@ package(default_visibility = ["//visibility:private"])
 # The model and its data: what kpi/site.py runs at a tree.
 filegroup(
     name = "site_model_files",
-    srcs = glob(["*.py"], exclude = ["*_test.py"]) + ["reference_site.json"],
+    srcs = glob(["*.py"], exclude = ["*_test.py"]) + [
+        "cell_parts.csv",
+        "reference_site.json",
+    ],
     visibility = [
         "//kpi:__pkg__",
         "//tools/landing:__pkg__",

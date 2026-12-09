@@ -1,0 +1,15 @@
+part,qty,mtbf_h,mtbf_basis,mtbf_source,mttr_h,spare_on_site,why
+KUKA arms (KR 20 rail and rivet x6; KR 210 module x1; KR 10 nut x2),9,50000,source,"The Robot Report 2019: makers' MTBF claims 40,000-100,000 h (layout/scorecard.md, arm_move); the low half taken",8,"reducer and motor of each size",a reducer or motor swapped in a shift with the spare on site (ours); without a spare an arm waits about 2 weeks (run 357)
+"KUKA KR C5 controllers (cabinet, dualcab, micro)",9,100000,ours,,2,"drive and CPU boards",a board swapped and the arm remastered
+3D cameras (Zivid 2+ M60 class) on the arms,9,50000,ours,,1,one camera,swapped and recalibrated from the cell's lidar
+lidars for calibration (Ouster OS1 class),2,50000,ours,,1,one lidar,swapped
+"cell computer, network switch",1,50000,ours,,2,a spare computer imaged,swapped
+"cell PLC, safety controller, I/O, 24 V supply",1,100000,ours,,2,"PLC CPU, I/O cards, 24 V supply",a card swapped
+"safety laser scanners, e-stops, light curtains",1,20000,ours,,1,one scanner and one curtain,swapped
+rivet guns (Gesipa GAV HF),4,5000,ours,,1,one gun,a worn or jammed gun swapped (cleared jams are process stops in the scorecard)
+rivet supply units (Gesipa GAV HF),4,10000,ours,,2,"one unit, hoses",swapped
+nutrunners (Atlas Copco QST42),2,10000,ours,,1,one spindle,swapped
+nutrunner controllers (Atlas Copco Power Focus 6000),2,50000,ours,,2,one controller,swapped and its program loaded
+vacuum pumps (Schmalz ECBPi 12),4,20000,ours,,1,one pump,swapped
+air compressor (Atlas Copco GA 11 VSD+) with dryer and receiver,1,4000,ours,,4,"filters, dryer parts; no second compressor",repaired on site; a site compressor stands in
+site power to the cell (generator or temporary feed),1,1000,ours,,1,a fuel and breaker check each shift,restarted or switched over

@@ -187,6 +187,26 @@ def main():
         except site_inputs.InputError:
             pass
 
+    # Task 361: the cell's uptime is derived from its stops' reset time and its hardware, not given;
+    # the rovers keep their own; a shorter reset raises the figure; --uptime still sets one uptime.
+    p0 = site_model.params(s)
+    c9 = s["cell"][9]
+    want = 1.0 / (1.0 + p0["cell_hardware_q"] + c9["failures_per_bay"] * p0["cell_reset_min"] * 60.0 / c9["cycle_s"])
+    check(p0["uptime"] is None and abs(site_model.cell_uptime(p0, c9) - want) < 1e-9 and 0.0 < want < 1.0,
+          "the cell's uptime 1 / (1 + q + stops a second x reset): %.4f" % want)
+    check(abs(p0["cell_hardware_q"] - site_inputs.cell_hardware(ROOT)["q"]) < 1e-12 and p0["cell_hardware_q"] > 0,
+          "the hardware's downtime is the parts table's")
+    check(p0["rover_uptime"] == site_inputs.value(inp["site"]["operations"], "rover_uptime"),
+          "the rovers have their own uptime")
+    fast = site_model.run(s, site_model.params(s, overrides={"cell_reset_min": 1.0}), 6)
+    slow = site_model.run(s, site_model.params(s, overrides={"cell_reset_min": 10.0}), 6)
+    check(fast["modules_per_day"] > a["modules_per_day"] > slow["modules_per_day"] and fast["uptime"] > a["uptime"] > slow["uptime"],
+          "a shorter reset raises the figure: 1 / %g / 10 min: %.0f / %.0f / %.0f" % (
+              p0["cell_reset_min"], fast["modules_per_day"], a["modules_per_day"], slow["modules_per_day"]))
+    given = site_model.run(s, site_model.params(s, uptime=0.85), 6)
+    check(abs(given["uptime"] - 0.85) < 1e-9 and given["rover_uptime"] == 0.85 and given["uptime_given"],
+          "--uptime sets the cell's and each rover's uptime")
+
     # Head on in an aisle: a conflict, cleared by waiting until the other has left.
     t = site_traffic.Traffic(1.0)
     w = ("A", 0, 0, 1)
