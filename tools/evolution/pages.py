@@ -733,8 +733,57 @@ def site_lines(root):
               "modules a day, the site in %.1f days." % (
                   case, "{:,}".format(int(round(best["modules_per_day"]))), best["days"]), ""]
     L += crew_lines(r)
+    L += second_site_lines(root)
     L += ["[The site model](site/README.md)", ""]
     return L
+
+
+SECOND_SITE = ("docs/site-benban/benban_night.json", "docs/site-benban/benban_cases.json")
+
+
+def second_site_lines(root):
+    """Task 380: a second case at another site, below the reference and under its own heading, from the
+    labelled film's JSON and site_windows.py's cases (tools/video/site_film_second.sh writes both). Never the
+    system's figure. Nothing when the files are absent."""
+    film_path, cases_path = (os.path.join(root, p) for p in SECOND_SITE)
+    if not os.path.exists(film_path):
+        return []
+    r, cs = load_json(film_path), load_json(cases_path)
+    for k in ("gif", "mp4"):
+        f = r["films"].get(k)
+        if not f or not os.path.exists(os.path.join(root, f["path"])):
+            raise Error("%s: no film %s, or its file is missing" % (SECOND_SITE[0], k))
+    if r["last_frame"] != r["totals"]:
+        raise Error("%s: the last frame's counters are not the record's totals" % SECOND_SITE[0])
+    by = {c["name"]: c for c in cs["cases"]}
+    night = [c for c in cs["cases"] if abs(c["modules_per_day"] - r["modules_per_day"]) < 0.06
+             and abs(c["hours"] - r["hours_a_day"]) < 1e-9]
+    if not night or "daylight" not in by:
+        raise Error("%s: the film's case is not one of %s's, or no daylight case" % (SECOND_SITE[0], SECOND_SITE[1]))
+    n, d = night[0], by["daylight"]
+    label = n["label_site"]
+    commit = r["commit"]
+    link = commit if "+" in commit or commit == "unknown" else "[`%s`](%s%s)" % (commit, REPO_URL, commit)
+    fmt = lambda v: "{:,}".format(int(round(v)))
+    return ["#### A second case at another site, not the system's figure: Benban plot 16-2 (Egypt), worked at night", "",
+            "**%s**" % label, "",
+            "The figure above is the reference: Bomen, by daylight. This is the same working system (%d rovers, cell %s, "
+            "reset %g min) at a second site, rebuilt like Bomen at %.1f MWdc, where night work is lawful: day against "
+            "night at one site, never beside the reference as an equal." % (n["fleet"], n["version"], n["reset"], n["mw"]),
+            "",
+            "![%s](%s)" % (label.replace("[", "").replace("]", ""), r["films"]["gif"]["path"]), "",
+            "| At this site, the same system | Window | Hours worked a day (the weather's loss) | Modules a day |",
+            "|---|---|---|---|"] + [
+            "| %s | %s | %.2f (%.2f lost: heat %.2f, gust %.2f) | %s%s%s |" % (
+                c["name"], c["label"].split(" (")[0].split(": ", 1)[-1], c["hours"], sum(c["weather"]["lost_h"].values()),
+                c["weather"]["lost_h"]["heat"], c["weather"]["lost_h"]["gust"], "**" if c is n else "",
+                fmt(c["modules_per_day"]), "**" if c is n else "") for c in cs["cases"]] + [
+            "",
+            "The film plays the %s case back from the site model's record at %s (x%s in this GIF; [1080p](%s), %.0f s), its "
+            "clock the window's, with the hottest hours' averaged stop at the end of each working day. Remade by `%s`; "
+            "the cases by `%s`. Its basis, and what is ours: [the site model's README](site/README.md#a-second-case-benban-plot-16-2-egypt-where-night-work-is-lawful)." % (
+                n["name"], link, "{:,}".format(r["films"]["gif"]["speedup"]), r["films"]["mp4"]["path"],
+                r["films"]["mp4"]["seconds"], r["command"], cs["command"]), ""]
 
 
 def row_end_sentence(r):

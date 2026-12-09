@@ -65,3 +65,16 @@ py3_test(
     ],
     main = "weather_test.py",
 )
+
+# Task 380: a second site file (site/sites/benban_16_2.json, Benban plot 16-2, Egypt) is whole, every value
+# with its basis, and its windows' hours are its committed ERA5 table's (site/weather/era5_site.sh).
+py3_test(
+    name = "sites_test",
+    size = "small",
+    srcs = [
+        "site_inputs.py",
+        "site_weather.py",
+    ],
+    data = glob(["sites/*"]),
+    main = "sites_test.py",
+)

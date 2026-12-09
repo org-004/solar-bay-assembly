@@ -1,0 +1,186 @@
+{
+  "bays": 12740,
+  "case": "second case: night 18:00-14:00",
+  "cell_alone_per_day": 3123.3,
+  "command": "tools/video/site_film_second.sh site/sites/benban_16_2.json night docs/site-benban benban_night",
+  "commit": "0914485",
+  "crew": {
+    "bar": {
+      "basis": "published (claimed by the makers or reported by the press), S13; modules a person-hour",
+      "by_hand": [
+        11.0,
+        15.0
+      ],
+      "gritt_a_person_a_day": [
+        375.0,
+        500.0
+      ],
+      "luminous": 37.5,
+      "maximo": 24.0
+    },
+    "cases": {
+      "high": {
+        "mph": {
+          "site": 10.9,
+          "system": 14.2
+        },
+        "per_day": {
+          "others": 74.6,
+          "site": 242.6,
+          "system": 167.9
+        },
+        "shift": {
+          "others": 4,
+          "site": 13,
+          "system": 9
+        }
+      },
+      "low": {
+        "mph": {
+          "site": 23.7,
+          "system": 32.0
+        },
+        "per_day": {
+          "others": 37.3,
+          "site": 112.0,
+          "system": 74.6
+        },
+        "shift": {
+          "others": 2,
+          "site": 6,
+          "system": 4
+        }
+      },
+      "reference": {
+        "mph": {
+          "site": 14.2,
+          "system": 18.3
+        },
+        "per_day": {
+          "others": 56.0,
+          "site": 186.6,
+          "system": 130.6
+        },
+        "shift": {
+          "others": 3,
+          "site": 10,
+          "system": 7
+        }
+      }
+    },
+    "trades": [
+      {
+        "id": "yard_hand",
+        "part": "system",
+        "people": 1,
+        "scales_with": "shift",
+        "trade": "cell feeding"
+      },
+      {
+        "id": "delivery",
+        "part": "system",
+        "people": 2,
+        "scales_with": "shift",
+        "trade": "pallet and feed delivery on site"
+      },
+      {
+        "id": "cell_attendant",
+        "part": "system",
+        "people": 1,
+        "scales_with": "shift",
+        "trade": "cell supervision and recovery from faults"
+      },
+      {
+        "id": "technician",
+        "part": "system",
+        "people": 1,
+        "scales_with": "shift",
+        "trade": "cell supervision and recovery from faults"
+      },
+      {
+        "id": "shift_lead",
+        "part": "system",
+        "people": 1,
+        "scales_with": "shift",
+        "trade": "cell supervision and recovery from faults"
+      },
+      {
+        "id": "fleet_supervisor",
+        "part": "system",
+        "people": 1,
+        "scales_with": "fleet",
+        "trade": "rover fleet supervision"
+      },
+      {
+        "id": "row_end_crew",
+        "part": "others",
+        "people": 3,
+        "scales_with": "shift",
+        "trade": "row-end bays (set by people, not the rovers)"
+      },
+      {
+        "id": "move_crew",
+        "part": "system",
+        "people": 5,
+        "scales_with": "move",
+        "trade": "moving the cell"
+      }
+    ]
+  },
+  "days": 40.8,
+  "days_1gw": 607.7,
+  "films": {
+    "gif": {
+      "bytes": 866063,
+      "height": 432,
+      "path": "docs/site-benban/benban_night.gif",
+      "seconds": 24.0,
+      "speedup": 162997,
+      "width": 720
+    },
+    "last_frame": {
+      "bays": "12,740 bays of 12,740",
+      "day": "Day 41  07:27  day",
+      "modules": "108,290",
+      "mw": "67.1 of 67.1 MWdc"
+    },
+    "mp4": {
+      "bytes": 3719287,
+      "height": 1080,
+      "path": "docs/site-benban/benban_night.mp4",
+      "seconds": 36.0,
+      "speedup": 103072,
+      "width": 1920
+    }
+  },
+  "fleet": 10,
+  "hours_a_day": 16.77,
+  "last_frame": {
+    "bays": "12,740 bays of 12,740",
+    "day": "Day 41",
+    "modules": "108,290",
+    "mw": "67.1 of 67.1 MWdc"
+  },
+  "modules": 108290,
+  "modules_per_day": 2387.4,
+  "moves": 0,
+  "mw_per_day": 1.48,
+  "others_per_day": 266.6,
+  "row_end_share": 0.100452,
+  "site": "Benban plot 16-2 (Aswan PV), Benban solar park, Aswan, Egypt (a second case: night work lawful), rebuilt with 620 W modules",
+  "site_mw": 67.1,
+  "speed": 2.0,
+  "systems_1gw_90d": 7,
+  "totals": {
+    "bays": "12,740 bays of 12,740",
+    "day": "Day 41",
+    "modules": "108,290",
+    "mw": "67.1 of 67.1 MWdc"
+  },
+  "uptime": 0.769084367791921,
+  "version": "v55",
+  "window": [
+    "18:00",
+    "14:00"
+  ]
+}

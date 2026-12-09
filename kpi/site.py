@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 r"""site.py: the site program's KPI at a commit (kpi/README.md).
 
-    python3 kpi/site.py [--kpi modules_per_day] TREE
+    python3 kpi/site.py [--kpi modules_per_day] [--site FILE [--window NAME]] TREE
 
 modules_per_day (P0): modules placed a day by one working system (the cell and a fleet of 10
 rovers) building the whole reference site, averaged over the build, counting only the modules
@@ -13,6 +13,8 @@ to the daily stop). Simulated at TREE by TREE's own site model (`python3 site/si
 --figure --tree TREE`, standard library, about 40 s on 6 cores), which reads the chosen rover-cell
 version's scores, the field-placement sweep record and the rover envelope at TREE. Prints one
 line {"kpi", "series": "reference", "value", "note"}.
+--site FILE (task 380): the same at another site file of TREE (e.g. site/sites/benban_16_2.json), in its
+default window or --window NAME; the series is then "second case: <file>, <window>", never "reference".
 Nothing is printed when TREE has no site model (before task 333). Exit 0 also then; 1 when
 the model fails.
 """
@@ -27,25 +29,31 @@ KPIS = ("modules_per_day",)
 MODEL = os.path.join("site", "site_run.py")
 
 
-def lines(tree):
+def lines(tree, site=None, window=None):
     model = os.path.join(tree, MODEL)
     if not os.path.isfile(model):
         return []
-    out = subprocess.run([sys.executable, "-B", model, "--figure", "--tree", tree],
+    extra = (["--site", site] if site else []) + (["--window", window] if window else [])
+    out = subprocess.run([sys.executable, "-B", model, "--figure", "--tree", tree] + extra,
                          stdout=subprocess.PIPE, check=True, text=True).stdout
     got = json.loads(out.strip().splitlines()[-1])
     note = "%s, fleet %d, %.1f m/s, uptime %.2f, %g h a day, %.1f MW" % (
         got["version"], got["fleet"], got["speed"], got["uptime"], got["hours_a_day"], got["site_mw"])
+    if site:
+        return [("modules_per_day", "second case: %s, %s" % (os.path.basename(got["site"]), got["window"]),
+                 got["modules_per_day"], note)]
     return [("modules_per_day", "reference", got["modules_per_day"], note)]
 
 
 def main(argv):
     ap = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
     ap.add_argument("--kpi", choices=KPIS, default=None, help="print this KPI's lines alone")
+    ap.add_argument("--site", help="another site file of TREE (task 380): a second case, not the reference")
+    ap.add_argument("--window", help="one of that site file's working windows")
     ap.add_argument("tree")
     a = ap.parse_args(argv)
     try:
-        got = lines(os.path.abspath(a.tree))
+        got = lines(os.path.abspath(a.tree), a.site, a.window)
     except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as e:
         print("site.py: %s" % e, file=sys.stderr)
         return 1

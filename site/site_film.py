@@ -155,12 +155,13 @@ class Record:
     def case(self):
         """The case in words: the reference, or what differs from it and what limits it."""
         c = self.header["case"]
+        second = self.header["site"].get("case")   # task 380: a second site names its case itself
         if not c:
-            return "the reference case"
+            return second or "the reference case"
         s = self.summary
         outside = sum(s["waits"][k] for k in ("fleet", "moves", "deliveries")) / s["working_s"]
         names = {"fleet": "fleet %d", "speed": "%.1f m/s", "uptime": "uptime %.2f"}
-        return ", ".join(names.get(k, k + " %s") % c[k] for k in sorted(c)) + (
+        return (second + ", " if second else "") + ", ".join(names.get(k, k + " %s") % c[k] for k in sorted(c)) + (
             ": the cell limits" if outside < 0.02 else "")
 
 
@@ -224,8 +225,9 @@ def labels(rec, c, video_s_per_clock_s):
     if not stopped:
         cell = state.get(rec.cell_state(t), rec.cell_state(t))
     elif h_in_day < rec.window:   # task 375: the weather's and the public holidays' stop, averaged, ends the window
-        cell = "stopped %s-%s: weather, holidays (averaged)" % (
-            site_clock.label(rec.hours * 3600.0, rec.starts)[1], site_clock.label(rec.window * 3600.0, rec.starts)[1])
+        cell = "stopped %s-%s: %s" % (
+            site_clock.label(rec.hours * 3600.0, rec.starts)[1], site_clock.label(rec.window * 3600.0, rec.starts)[1],
+            rec.header["site"].get("stop", "weather, holidays (averaged)"))
     else:
         cell = "site closed %s-%s (working window)" % (
             site_clock.label(rec.window * 3600.0, rec.starts)[1], site_clock.label(0.0, rec.starts)[1])
@@ -508,6 +510,8 @@ class Film:
                 self.clip(px - r, py - r, px + r, py + r, LADEN if laden else EMPTY, f)
         if not self.close:
             self.cell(f, t)
+        if not self.close and rec.header["site"].get("label"):
+            self.site_label(f)
         lab = labels(rec, c, video_s_per_clock_s)
         lab["out"] = "%d of %d rovers out with a bay" % (out, len(rec.tracks))
         self.panel(f, lab)
@@ -546,6 +550,39 @@ class Film:
             for a in ((ex0 - 1, ey0 - 1, ex1 + 1, ey0), (ex0 - 1, ey1, ex1 + 1, ey1 + 1),
                       (ex0 - 1, ey0, ex0, ey1), (ex1, ey0, ex1 + 1, ey1)):
                 self.clip(*a, LADEN, f)
+
+    def site_label(self, f):
+        """Task 380: a second site's label, from the record's header (the site file's own words), in a dark box
+        on the map: beside the site when there is room, else across the map's foot."""
+        rec, v, u = self.rec, self.view, self.u
+        mx0, my0, mx1, my1 = self.map
+        pad = int(round(16 * u))
+        x0 = int(v.x(rec.header["geometry"]["width_m"] + 40.0))
+        if mx1 - pad - x0 < (mx1 - mx0) * 0.4:
+            x0 = mx0 + pad
+        x1 = mx1 - pad
+        size = max(11, int(round(26 * u)))
+        adv = int(math.ceil(size * 0.6021))
+        line = int(size * 1.35)
+        n = max(10, (x1 - x0 - 2 * pad) // adv)
+        words, rows, cur = rec.header["site"]["label"].split(), [], ""
+        for w in words:
+            if cur and len(cur) + 1 + len(w) > n:
+                rows.append(cur)
+                cur = w
+            else:
+                cur = (cur + " " + w).strip()
+        rows.append(cur)
+        head = "A SECOND CASE AT ANOTHER SITE"[:n]
+        h = 2 * pad + line * (len(rows) + 1) + int(8 * u)
+        y0 = my0 + pad if x0 > mx0 + pad else my1 - pad - h
+        f.rect(x0, y0, x1, y0 + h, PANEL)
+        y = y0 + pad
+        f.text(x0 + pad, y, head, size, AMBER, bold=True)
+        y += line + int(8 * u)
+        for r in rows:
+            f.text(x0 + pad, y, r, size, INK)
+            y += line
 
     # the panel
     def panel(self, f, lab):
@@ -609,6 +646,9 @@ class Film:
 
 def overview_box(rec):
     g = rec.header["geometry"]
+    if rec.header["site"].get("label") and g["height_m"] > 1.5 * g["width_m"]:
+        # task 380: a long, narrow second site stands at the map's left; its label goes beside it
+        return (-12.0, -12.0, g["height_m"] + 4.0, g["height_m"] + 4.0)
     return (-12.0, -12.0, g["width_m"] + 4.0, g["height_m"] + 4.0)
 
 
