@@ -368,7 +368,7 @@ std::vector<Fault> BayFaults(const BayType& type, int bay, const std::vector<Fau
                          std::vector<std::pair<std::string, double>>* terms) {
     if (module_gust.count(m) && planned_along.count(m)) {
       terms->emplace_back("physics: module " + std::to_string(m) + " along as planned", planned_along[m]);
-      terms->emplace_back("wind_gust", along - planned_along[m]);
+      terms->emplace_back("wind_gust (with the run's tilts in physics)", along - planned_along[m]);
     } else {
       terms->emplace_back(label, along);
     }
@@ -461,7 +461,16 @@ std::vector<Fault> BayFaults(const BayType& type, int bay, const std::vector<Fau
         f.terms.emplace_back("wind_gust", f.value - base);
         if (!by_peel && wet) f.terms.emplace_back("glass_wet", mu_dry - mu);
         slipped.insert(t.module);
+        const size_t before = out.size();
         Add(tables, f, &out);
+        // The cause: wet glass when dry glass would have held, else the wind
+        // when the load as planned would have held, else the load itself.
+        if (out.size() > before) {
+          const double limit = by_peel ? 1.0 : mu;
+          out.back().cause = !by_peel && wet && g.friction < mu_dry ? "glass_wet"
+                             : base < limit                          ? "wind_gust"
+                                                                     : "physics: the grip's load as planned";
+        }
       }
     }
   }
@@ -981,14 +990,14 @@ FaultCount CountFaults(const FaultCountOptions& options, const ModelPaths& paths
       Sensitivity s;
       s.row = row.id;
       s.physics = kind == "physics";
-      for (const double factor : {0.5, 2.0}) {
+      for (const double factor : {0.0, 0.5, 2.0}) {
         std::map<std::string, double> scale = options.scale;
         scale[row.id] = draws.Scale(row.id) * factor;
         const Draws d(*tables, options.seed, scale, false, options.fixed);
         const std::vector<Fault> f =
             s.physics ? all_faults(d, RunBays(types, bays, d, paths, options.threads))
                       : all_faults(d, runs);
-        (factor < 1.0 ? s.half : s.twice) = ByKind(f);
+        (factor == 0.0 ? s.zero : factor < 1.0 ? s.half : s.twice) = ByKind(f);
       }
       out.sensitivity.push_back(s);
       std::fprintf(stderr, "count_faults: sensitivity of %s done at %.0f s\n", row.id.c_str(), Since(t0));

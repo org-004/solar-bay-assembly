@@ -167,10 +167,11 @@ std::string FaultRecordJson(const FaultCount& c, const FaultTables& tables) {
   j["most_sensitive"] = most;
   J sens = J::array();
   for (const Sensitivity& s : c.sensitivity) {
-    J half = J::object(), twice = J::object();
+    J half = J::object(), twice = J::object(), zero = J::object();
+    for (const auto& [k, n] : s.zero) zero[k] = n;
     for (const auto& [k, n] : s.half) half[k] = n;
     for (const auto& [k, n] : s.twice) twice[k] = n;
-    sens.push_back({{"row", s.row}, {"physics", s.physics}, {"at_half", half}, {"at_twice", twice}});
+    sens.push_back({{"row", s.row}, {"physics", s.physics}, {"at_zero", zero}, {"at_half", half}, {"at_twice", twice}});
   }
   j["sensitivity"] = sens;
   j["agreement"] = c.agreement;
@@ -263,13 +264,15 @@ std::string FaultText(const FaultCount& c, const FaultTables& tables) {
       s += Fmt("  %-18s %-22s %4d / %4d / %4d\n", m.kind.c_str(), m.row.c_str(), m.half, m.nominal,
                m.twice);
     }
-    s += "\neach row: faults at half and at twice its spread (nominal " +
+    s += "\neach row: faults at 0, half and twice its spread (nominal " +
          std::to_string(t.faults) + ")\n";
     for (const Sensitivity& r : c.sensitivity) {
-      int half = 0, twice = 0;
+      int zero = 0, half = 0, twice = 0;
+      for (const auto& [k, n] : r.zero) zero += n;
       for (const auto& [k, n] : r.half) half += n;
       for (const auto& [k, n] : r.twice) twice += n;
-      s += Fmt("  %-22s %-8s %5d %5d\n", r.row.c_str(), r.physics ? "physics" : "outcome", half, twice);
+      s += Fmt("  %-22s %-8s %5d %5d %5d\n", r.row.c_str(), r.physics ? "physics" : "outcome", zero, half,
+               twice);
     }
   }
   s += "\nfaults\n";

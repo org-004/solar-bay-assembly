@@ -91,7 +91,7 @@ struct FaultCountOptions {
   bool zero = false;       // Every spread 0.
   std::string slots;       // "7.0x9.0"; "" reads the layout's.
   int threads = 1;
-  bool sensitivity = false;  // Every drawn row at half and twice its spread.
+  bool sensitivity = false;  // Every drawn row at 0, half and twice its spread.
   // Only these rows' sensitivity (none: every row's).
   std::vector<std::string> sensitivity_rows;
   // A row's draw fixed to this value, in its unit (task 419: a case, not a count).
@@ -156,6 +156,7 @@ struct Sensitivity {
   std::string row;
   bool physics = false;                 // The row enters physics: rerun.
   std::map<std::string, int> half, twice;  // By kind.
+  std::map<std::string, int> zero;         // The row at 0 (task 419): its share by removal.
 };
 
 // How near the count came to each fault's limit (task 442): for each check,
