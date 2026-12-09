@@ -20,13 +20,15 @@ SEEDS = (1, 2, 3)   # 1 and 2 for every probe; 3 where planned (a lever near the
 CLOSED_S = 0.05      # the task: a lever that wins less a module is closed
 GATE_S = 18.0
 PROBES = [  # (probe, label, gate note: None when the torque decides it, else why it cannot be taken as is)
-    ("light", "1. light pair gripper (58 kg, 392)", None),
+    ("light", "1. light pair gripper (58 kg, 392), N's 0.86 / 0.88", None),
+    ("light87", "1'. light pair gripper, closed pair and empty at 0.87", None),
     ("offaxis", "2. off-axis hold removed (ceiling: off-axis at 0.88)", "ceiling only: needs a take with no off-axis hold (both modules at once from side-by-side pallets: 387's pallets, out of scope)"),
     ("onetack", "3a. one tack a module (two a stop)", None),
     ("tack2", "3b. tacks 2.0 s (or let go 1.0 s into the tack)", "the 2.0 s tack is assumed (no maker publishes the tool's cycle, run 350): open only on a measured tack"),
-    ("light_tack2", "1 + 3b", "as 3b"),
+    ("light_tack2", "1 + 3b", "as 3b, and with lever 1 timed as N, which clips in physics on the bay of 8 (1 + 4's record): 1' (0.87) is the one to add to 3b"),
     ("wait", "4. module arm's wait pose lowered (j3 155 -> 140 deg)", None),
     ("light_wait", "1 + 4", None),
+    ("light87_wait", "1' + 4", None),
 ]
 
 
@@ -66,6 +68,22 @@ def torque(probe):
                         worst[g["off_axis"]] = (g["ratio"], "%s %s step %d%s s%d" % (
                             g["axis"], "m8" if m8 else "m9", g["step"], "", s))
     return worst
+
+
+def physics_clips(probe):
+    """Clips in the probe's physics records (physics/<name>.json), or None when it has none."""
+    found, clips = False, []
+    for m8 in (False, True):
+        f = os.path.join(HERE, "physics", name_of(probe, m8) + ".json")
+        if not os.path.exists(f):
+            continue
+        found = True
+        with open(f) as fh:
+            for st in record_steps(json.load(fh)):
+                for j, x in enumerate(st["torque_ratio"][:6]):
+                    if x >= 1.0:
+                        clips.append("%s step %d j%d" % ("m8" if m8 else "m9", st["number"], j + 1))
+    return sorted(set(clips)) if found else None
 
 
 def fmt_torque(w):
@@ -139,7 +157,10 @@ def main(argv):
     for probe, label, note, d in verdicts:
         tq, ok = fmt_torque(torque(probe))
         mean = sum(d) / len(d)
-        if not ok and note is None:
+        clips = physics_clips(probe)
+        if clips:
+            v = "closed as timed: clips in physics (%s)" % ", ".join(clips)
+        elif not ok and note is None:
             v = "closed: fails the torque gate"
         elif not ok and max(d) > -CLOSED_S:
             v = "closed: wins under %.2f s on a seed, and as planned it fails the 0.86 gate" % CLOSED_S
