@@ -82,7 +82,7 @@
       "unit": "modules",
       "better": "higher",
       "tier": "P0",
-      "description": "How many solar modules one working system (the assembly cell and a fleet of ten rovers) sets in place a day, averaged over building a whole real solar farm of about 120 megawatts, counting the cell's moves across the site, waits for parts and for rovers, breakdowns and 20 working hours a day. Higher is better. It is a simulation built from the cell's planned build times, the rover's simulated placing time and its field speed, not a measurement.",
+      "description": "How many solar modules one working system (the assembly cell and a fleet of ten rovers) sets in place a day with its own rovers, averaged over building a whole real solar farm of about 120 megawatts, counting the cell's moves across the site, waits for parts and for rovers, breakdowns and 20 working hours a day. The first panel group of each row, which people set, is left out. Higher is better. It is a simulation built from the cell's planned build times, the rover's simulated placing time and its field speed, not a measurement.",
       "series": [
         {"id": "reference", "name": "reference site, ten rovers"}
       ],

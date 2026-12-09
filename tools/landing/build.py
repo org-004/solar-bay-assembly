@@ -306,7 +306,7 @@ def not_shown(F, r, cm, card9):
         "The joint is calculated, not tested: the rivet's pull-out through the module frame's flange is "
         "the first test to make, and the rail and rivet are not yet approved by any tracker or module maker.",
         "%s of the modules sit in each row's first bay, which the rover in the model cannot set (there "
-        "is no placed bay for it to join); the modules a day still count them as placed." %
+        "is no placed bay for it to join): people set them, and the modules a day leave them out." %
         F.put("row_end_share", round(r["row_end_share"], 4), grouped(100 * r["row_end_share"], 1) + " %",
               "site model"),
     ]

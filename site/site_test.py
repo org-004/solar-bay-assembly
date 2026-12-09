@@ -12,7 +12,11 @@
   - the record carries its commit, its case, the clock and a day line (sunrise, sunset) for
     every working day (task 334);
   - the film's last frame shows the record's totals: its counters of modules, MWdc and bays,
-    and its day, are the summary's (task 334, R6).
+    and its day, are the summary's (task 334, R6);
+  - the figure counts the modules the rovers set; the row-end crew sets each row's first bay, and
+    the two together are the site's modules (task 339, R1);
+  - a move's unpowered steps go on through the daily stop, and timing the zones to the stop builds
+    the site no later than the plain rule; its record passes site_check (task 339, R3).
 
 Run by Bazel in the runfiles tree (the inputs at the current commit), or by hand from the
 repository's root: python3 site/site_test.py.
@@ -88,6 +92,51 @@ def main():
     found = site_check.check(rec_a.splitlines())
     check(not found, "site_check on the small site: %s" % found[:3])
     check(a["moves"] == len(site_model.zones(site, 6)) - 1, "the cell moves between its stations")
+
+    # Task 339, R1: the figure counts the modules the rovers set; each row's first bay is set by the
+    # row-end crew, and the two together are the site's modules.
+    check(a["rover_modules"] + a["others_modules"] == a["site_modules"],
+          "rover-set %d + others' %d = the site's %d modules" % (a["rover_modules"], a["others_modules"], a["site_modules"]))
+    crew = [x for x in bays if x["by"] == "crew"]
+    check(len(crew) == len(site.rows()) and sum(x["modules"] for x in crew) == a["others_modules"],
+          "one crew-set bay a row: %d of %d rows" % (len(crew), len(site.rows())))
+    first = {}
+    for x in sorted(bays, key=lambda x: x["set"]):
+        first.setdefault(tuple(x["row"]), x)
+    check(all(x["by"] == "crew" for x in first.values()), "the crew sets each row's first bay")
+    check(abs(a["modules_per_day"] - a["rover_modules"] / a["days"]) < 1e-6 and
+          abs(a["modules_per_day"] + a["others_per_day"] - a["site_modules_per_day"]) < 1e-6,
+          "modules a day: the rovers' %.1f + others' %.1f = the site's %.1f" % (
+              a["modules_per_day"], a["others_per_day"], a["site_modules_per_day"]))
+    order = site_model.bay_order(site, site_model.zones(site, 6)[0][0], site_model.zones(site, 6)[0][1])
+    seen = set()
+    for row, n, k, j in order:
+        check(n == 0 or row in seen, "a row's first bay is built before its others")
+        seen.add(row)
+    check(len(order) == len(site_model.zones(site, 6)[0][1]) * len(site.row_bays), "every bay of a zone once")
+
+    # Task 339, R3: a move's unpowered steps go on through the daily stop; the rule that times the
+    # zones to the stop builds the site no later than the plain rule, and its record keeps the rules.
+    hr, H, S = 3600.0, 20 * 3600.0, 4 * 3600.0
+    st = [(0.25 * hr, True), (3.42 * hr, False), (0.5 * hr, True)]
+    for m0, plain, stop in ((10, 14.17, 14.17), (18, 22.17, 20.5), (19.9, 24.07, 24.07)):
+        e0 = site_model.move_end(m0 * hr, st, H, S, False) / hr
+        e1 = site_model.move_end(m0 * hr, st, H, S, True) / hr
+        check(abs(e0 - plain) < 1e-6 and abs(e1 - stop) < 1e-6,
+              "a move from %.2f h ends at %.2f h plain (want %.2f), %.2f h in the stop (want %.2f)" % (m0, e0, plain, e1, stop))
+    two = [(1.0 * hr, False), (1.0 * hr, False), (6.0 * hr, False)]
+    check(abs(site_model.move_end(19.5 * hr, two, H, S, True) / hr - 23.5) < 1e-6,
+          "unpowered steps share one stop (0.5 h of the day, 4 h of the stop, then 3.5 h)")
+    p_s = site_model.params(s)
+    sizes, timed = site_model.timed_sizes(s, p_s, 2)
+    plain = site_model.run(s, p_s, 2)
+    check(timed["working_s"] <= plain["working_s"] + 1e-6 and timed["in_stop"],
+          "moves timed to the stop: %.0f s against %.0f s plain" % (timed["working_s"], plain["working_s"]))
+    f = io.StringIO()
+    site_model.run(s, p_s, 2, write=site_model.Writer(f), rule="test", in_stop=True, sizes=sizes)
+    found = site_check.check(f.getvalue().splitlines())
+    check(not found and json.loads(f.getvalue().splitlines()[0])["move_in_stop"],
+          "site_check with moves in the stop: %s" % found[:3])
 
     # Crowded: twenty rovers at 3 m/s with the cell never moved, and five at 1 m/s.
     for kw, n in (({"fleet": 20, "speed": 3.0}, None), ({"fleet": 5, "speed": 1.0, "uptime": 1.0}, 12)):

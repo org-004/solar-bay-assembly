@@ -29,6 +29,26 @@
     "S7": {
       "what": "World-class OEE: availability 90 % (Nakajima's TPM benchmark)",
       "url": "https://www.oee.com/world-class-oee/"
+    },
+    "S8": {
+      "what": "BRADEN TR20 recovery winch (PACCAR Winch), sales sheet: 20,000 lb rated, first-layer line speed 28 fpm (8.5 m/min) at its rated pull, 34-49 fpm on outer layers",
+      "url": "https://pacificmarine.net/library-of-documents/braden-winch-hydraulic/braden-winch-recovery-tr-series/braden-recovery-winch-TR20-PMIAD.pdf"
+    },
+    "S9": {
+      "what": "Landoll 440/455 traveling-axle trailers, standard and optional equipment (10/2025): winch 12,000 lb worm gear standard, 20,000 lb worm gear or 20,000 lb planetary 2-speed optional, 85 ft of cable; library cell-mass-and-transport.md: 6.5 degree load angle, lower deck 518 in",
+      "url": "https://landoll.com/wp-content/uploads/2025/10/Printable-440-455-TravelingAxle-Landoll-Trailers-1025.pdf"
+    },
+    "S10": {
+      "what": "49 CFR 393.130(c)(1): heavy equipment or machinery restrained with a minimum of four tiedowns (393.110 asks three for a 20 ft article)",
+      "url": "https://www.law.cornell.edu/cfr/text/49/393.130"
+    },
+    "S11": {
+      "what": "Leica Geosystems, AP20 AutoPole: a median 14 s a staked point with it, 28 s without (robotic total station)",
+      "url": "https://leica-geosystems.com/products/total-stations/ap20-autopole/the-ap20-equipped-surveyor"
+    },
+    "S12": {
+      "what": "pv magazine USA, 2023-04-27: Built Robotics RPD 35 places a pile in 73 s on average; Vermeer (Solar Builder): contractors average 150-200 piles a day a machine",
+      "url": "https://www.pv-magazine.com/2023/04/27/robotic-pile-driver-faster-than-manual-versions-says-us-startup"
     }
   },
   "site": {
@@ -210,9 +230,141 @@
       "basis": "ours"
     },
     "move_hours": {
-      "value": 8.0,
+      "value": 4.17,
+      "basis": "derived",
+      "how": "one move of the cell between stations, the sum of move_steps (run 325's method, library cell-mass-and-transport.md): 4.17 h, low 2.61, high 8.12; 3.42 h of it needs no cell power (task 339). No maker publishes a time for the whole; each step's time and basis is in move_steps"
+    },
+    "move_steps": {
+      "basis": "derived",
+      "how": "run 325's method step by step, in order; hours ref / low / high; 'powered' steps need the cell's power, the others are hand and trailer work. Before the move, off its critical path and not counted: the new pad's marks staked out (an RTK base about 10 min, eight marks) and two posts a skid driven (73 s a pile, S12), by the move crew while the cell works. Low and high: site_sensitivity.py --move",
+      "crew": "the move crew (ours): two truck drivers with two tilt-bed trailers, two riggers, a surveyor with a total station; lighting towers at night",
+      "steps": [
+        {
+          "step": "stow arms",
+          "what": "arms to their transport pose, tools parked, the cell de-energised and locked out",
+          "hours": 0.25,
+          "low": 0.15,
+          "high": 0.5,
+          "powered": true,
+          "basis": "ours",
+          "how": "the arms' own moves take seconds; the time is the checks and the lockout"
+        },
+        {
+          "step": "secure and disconnect",
+          "what": "transport locks on the arms, the magazines and racks emptied to the yard, site power, the cables between the skids and data disconnected and coiled",
+          "hours": 0.75,
+          "low": 0.5,
+          "high": 1.5,
+          "powered": false,
+          "basis": "ours",
+          "how": "two people; no figure published"
+        },
+        {
+          "step": "winch on",
+          "what": "each skid onto its own tilt-bed trailer, the two at once: back the trailer to the skid 10 min, tilt the deck 2 min, rig the winch line to the padeyes 5 min, pull about 13 m (the 6.1 m skid onto the 13.2 m deck and forward) at 8.5 m/min 1.5 min, level the deck and bring the axle forward 3 min",
+          "hours": 0.36,
+          "low": 0.21,
+          "high": 0.72,
+          "powered": false,
+          "basis": "derived",
+          "how": "pull: 13 m at the first-layer line speed of a 20,000 lb recovery winch, 28 fpm (S8; Landoll's options are 12,000-20,000 lb winches with 85 ft of cable, S9); the rest ours. Low 5+1+3+1.5+2 min, high 20+5+10+3+5 min"
+        },
+        {
+          "step": "chain down",
+          "what": "four chains and binders a skid, 3 min each, and a check",
+          "hours": 0.25,
+          "low": 0.15,
+          "high": 0.4,
+          "powered": false,
+          "basis": "derived",
+          "how": "four tiedowns (S10's minimum for heavy machinery, taken for a skid); 3 min a chain ours"
+        },
+        {
+          "step": "drive",
+          "what": "the longest move of the reference case, 658 m on the site's tracks at about 2 m/s (5.5 min), and backing the trailer onto the new pad's marks (10 min)",
+          "hours": 0.25,
+          "low": 0.15,
+          "high": 0.5,
+          "powered": false,
+          "basis": "derived",
+          "how": "distance from the model (the reference zones of 104 rows: moves 290-658 m); speed and backing ours"
+        },
+        {
+          "step": "winch off to the marks",
+          "what": "unchain (4 x 1.5 min), tilt, let the skid down the deck on the winch (13 m at 8.5 m/min), set its tail on the staked marks within about 100-150 mm (run 325), pull the trailer out",
+          "hours": 0.33,
+          "low": 0.2,
+          "high": 0.6,
+          "powered": false,
+          "basis": "derived",
+          "how": "line speed S8; the rest ours"
+        },
+        {
+          "step": "tape the lane",
+          "what": "the lane between the skids taped at both ends and across",
+          "hours": 0.15,
+          "low": 0.1,
+          "high": 0.3,
+          "powered": false,
+          "basis": "ours",
+          "how": "two people with a tape"
+        },
+        {
+          "step": "push screws to the posts",
+          "what": "each skid pushed against its two driven posts into 325's window (0 to +100 mm outward, +-50 mm along), the two skids at once",
+          "hours": 0.25,
+          "low": 0.15,
+          "high": 0.5,
+          "powered": false,
+          "basis": "ours",
+          "how": "travel at most about 150 mm a skid"
+        },
+        {
+          "step": "jacks then shims",
+          "what": "six jacks a skid raise it to height and level it to +-0.25 deg and +-20 mm (325's window), shims set and the jacks eased onto them, checked by total station: 12 points (six a skid) in three rounds at 28 s a point (17 min) and the jack work between",
+          "hours": 0.75,
+          "low": 0.5,
+          "high": 1.5,
+          "powered": false,
+          "basis": "derived",
+          "how": "survey time S11 (28 s a point without the AutoPole); rounds and jack work ours"
+        },
+        {
+          "step": "reconnect",
+          "what": "site power, the cables between the skids, data and the rivet supply",
+          "hours": 0.33,
+          "low": 0.2,
+          "high": 0.6,
+          "powered": false,
+          "basis": "ours",
+          "how": "the reverse of 'secure and disconnect' less the emptying"
+        },
+        {
+          "step": "power on",
+          "what": "energise, arms homed, controllers' self-tests, tool centre points checked",
+          "hours": 0.25,
+          "low": 0.15,
+          "high": 0.5,
+          "powered": true,
+          "basis": "ours",
+          "how": "needs the cell's power"
+        },
+        {
+          "step": "test bay",
+          "what": "one bay through the cell (a cycle of 136 s at today's version) and its check: rivets, module positions",
+          "hours": 0.25,
+          "low": 0.15,
+          "high": 0.5,
+          "powered": true,
+          "basis": "ours",
+          "how": "needs the cell's power"
+        }
+      ]
+    },
+    "move_in_stop": {
+      "value": "best",
       "basis": "ours",
-      "how": "one move of the cell between stations: stow, winch both skids onto tilt-bed trailers, drive, winch off to surveyed marks, push-screw alignment, jacks and shims, reconnect, a test bay (library cell-mass-and-transport.md, run 325's method); no time is published"
+      "how": "a move rule (task 339): the steps that need no cell power go on through the daily stop (4 h), worked by the move crew while the cell's operators are off and the site's power charges the fleet; the powered steps wait for the working day. The cell starts a move as soon as its zone is built, or waits idle so that its unpowered steps meet the stop, whichever has it building again sooner. The best rule tries every zoning with and without it"
     },
     "unladen_speed_factor": {
       "value": 1.0,
@@ -263,6 +415,11 @@
       "value": "the record's entry",
       "basis": "ours",
       "how": "a rover's unladen exit from under the placed bay to the other aisle takes the median driven entry of its bay type (field_placement/records/mix_sweep.txt), mirrored"
+    },
+    "row_end_set_s": {
+      "value": 600.0,
+      "basis": "ours",
+      "how": "each row's first bay is set by people, not the rovers (task 339; library rover.md, field.md): it joins no placed neck and published row-end spans of 6.90-8.06 m leave no pile-free 7.20 m for the rover's entry. The rover brings it to its stop in the aisle beside its place; a row-end crew (a telehandler with a spreader beam at the row's corridor end and two people) lifts the 410-450 kg bay off the cradles, seats it in its bearings and fastens them: 2 min to rig, 3 to lift and swing, 5 to seat, 10 min a bay; no published time. The rover then leaves unladen under the end span (its swept 6.80 m, without the laden 0.40 m drive home, fits 6.90 m)"
     },
     "seed": {
       "value": 333,
