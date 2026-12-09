@@ -1,0 +1,448 @@
+#!/usr/bin/env python3
+"""What one working system costs to buy, and what it and its whole crew add to a watt installed
+(task 336; ported to main with the crew by trade by task 366).
+
+Reads, does not copy:
+  the site model         site/site_run.py's reference case (its run's summary: the cell's version,
+                         the fleet, modules and MW a day of rover-set modules, the row-end crew's
+                         modules a day, the hours a day, the moves) and site/site_crew.py's crew by
+                         trade in its low, reference and high cases, run here at this tree
+  rover_cell/mass/rows.csv   the chosen version's layout's items (rover_cell/versions.json)
+  docs/site-cost/prices.csv  one price line an item or a group, low and high, with its basis
+  docs/site-cost/assumptions.json  every other input (wages by trade, hours paid, power, wear,
+                         transport, the hand bar), with its basis
+
+Run from anywhere:  python3 -I docs/site-cost/site_cost.py [--check]   (about a minute: the site model)
+--check fails if a row of the layout has no price, a trade of the crew has no wage, or README.md's
+copy of the output differs. tools/check.sh runs it. Standard library only.
+"""
+import csv
+import json
+import math
+import re
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+BASES = ("list", "market", "steel_kg", "ours")
+CASES = ("low", "reference", "high")
+
+
+def site_figures():
+    """The site model's reference case and its crew, run at this tree."""
+    sys.path.insert(0, str(ROOT / "site"))
+    import site_crew
+    import site_inputs
+    import site_run
+    inp = site_inputs.read(str(ROOT))
+    r = site_run.run_case(inp)
+    v = site_inputs.chosen_version(str(ROOT))
+    rating = site_inputs.value(inp["site"]["module"], "rating_w")
+    return dict(version=v["id"], layout=Path(v["layout"]["path"]).stem, r=r, rating=rating,
+                site_mw=r["modules"] * rating / 1e6,
+                crews={c: site_crew.crew(inp, r, c) for c in CASES})
+
+
+def load(layout):
+    a = json.loads((HERE / "assumptions.json").read_text())
+    prices = list(csv.DictReader(open(HERE / "prices.csv", newline="")))
+    rows = [r for r in csv.DictReader(open(ROOT / "rover_cell/mass/rows.csv", newline=""))
+            if layout in r["layouts"].split()]
+    return a, prices, rows
+
+
+def fx_pair(p, fx):
+    cur = p["currency"].split("/")
+    return float(p["low"]) * fx[cur[0]], float(p["high"]) * fx[cur[-1]]
+
+
+def price_cell(rows, prices, fx):
+    """One priced line a row of rows.csv."""
+    out, missing = [], []
+    cell = [p for p in prices if p["scope"] == "cell"]
+    for r in rows:
+        qty = float(r["qty"])
+        hit = None
+        for p in cell:
+            if re.search(p["match"], r["item"]):
+                lo, hi = fx_pair(p, fx)
+                hit = dict(key=p["key"], unit=p["unit"], low=lo, high=hi, basis=p["basis"])
+                break
+        if hit is None:
+            missing.append(r["item"])
+            continue
+        n = qty * float(r["unit_kg"]) if hit["unit"] == "kg" else qty
+        out.append(dict(key=hit["key"], item=r["item"], scope="cell", n=n, unit=hit["unit"],
+                        low=n * hit["low"], high=hit["high"] * n, basis=hit["basis"]))
+    return out, missing
+
+
+def price_rovers(prices, fx, fleet):
+    out = []
+    for p in prices:
+        if p["scope"] != "rover":
+            continue
+        lo, hi = fx_pair(p, fx)
+        n = float(p["qty"]) * fleet
+        out.append(dict(key=p["key"], item=p["source"].split(";")[0][:60], scope="rover", n=n,
+                        unit=p["unit"], low=n * lo, high=n * hi, basis=p["basis"]))
+    return out
+
+
+def price_system(prices, fx, cell_hw):
+    out = []
+    for p in prices:
+        if p["scope"] != "system":
+            continue
+        lo, hi = fx_pair(p, fx)
+        if p["unit"] == "share_cell_hw":
+            lo, hi = lo * cell_hw[0], hi * cell_hw[1]
+        out.append(dict(key=p["key"], item=p["source"].split(";")[0][:60], scope="system", n=1,
+                        unit="each", low=lo, high=hi, basis=p["basis"]))
+    return out
+
+
+def price_spares(prices, fx, fleet, kit_rovers):
+    """The spares kit: a line '=key' takes that line's price a unit (and its basis); else its own (ours)."""
+    keyed = {p["key"]: p for p in prices}
+    out = []
+    for p in prices:
+        if not p["scope"].startswith("spares_"):
+            continue
+        src = keyed[p["match"][1:]] if p["match"].startswith("=") else p
+        lo, hi = fx_pair(src, fx)
+        n = float(p["qty"])
+        if p["scope"] == "spares_fleet":
+            n *= math.ceil(fleet / float(kit_rovers))
+        out.append(dict(key=p["key"], item=p["source"], scope=p["scope"], n=n, unit=p["unit"],
+                        low=n * lo, high=n * hi, basis=src["basis"]))
+    return out
+
+
+def build(a, prices, rows, fleet):
+    fx = {k: v for k, v in a["fx_usd"].items() if k != "basis"}
+    cell, missing = price_cell(rows, prices, fx)
+    rov = price_rovers(prices, fx, fleet)
+    cell_hw = (sum(x["low"] for x in cell), sum(x["high"] for x in cell))
+    sysl = price_system(prices, fx, cell_hw)
+    spares = price_spares(prices, fx, fleet, a["spares"]["fleet_rovers_a_kit"])
+    return cell + rov + sysl + spares, missing
+
+
+def tot(lines, scope=None):
+    ls = [x for x in lines if scope is None or x["scope"] == scope]
+    return sum(x["low"] for x in ls), sum(x["high"] for x in ls)
+
+
+def by_key(lines):
+    agg = {}
+    for x in lines:
+        g = agg.setdefault(x["key"], dict(key=x["key"], scope=x["scope"], n=0, unit=x["unit"],
+                                          low=0, high=0, basis=x["basis"]))
+        g["n"] += x["n"]
+        g["low"] += x["low"]
+        g["high"] += x["high"]
+    return list(agg.values())
+
+
+# ---------------------------------------------------------------- people by trade
+
+def wage(a, tid):
+    w = a["people"]["wages"].get(tid)
+    if w is None:
+        raise SystemExit("site_cost: the crew's trade '%s' has no wage in assumptions.json people.wages" % tid)
+    occ = w["occupations"]
+    return sum(o["usd_per_hour"] * o["n"] for o in occ) / sum(o["n"] for o in occ)
+
+
+def people_a_day(a, fig, case, hours_paid, loaded):
+    """USD a worked day by trade: {id: (part, people, usd)}. Shift trades are paid hours_paid a worked
+    day each; the move crew its person-hours over the build (site_crew.py) spread over the build's days."""
+    r = fig["r"]
+    out = {}
+    for _, tid, part, scales, n, ph in fig["crews"][case]["rows"]:
+        h = ph / r["days"] if scales == "move" else n * hours_paid
+        out[tid] = (part, n, h * wage(a, tid) * loaded)
+    return out
+
+
+def operating(a, fig, case):
+    """case low / mid / high: people (the system's and the others'), power, wear, transport."""
+    i = {"low": 0, "high": 1}.get(case)
+    pick = (lambda x: x[i]) if i is not None else (lambda x: (x[0] + x[1]) / 2)
+    pp = a["people"]
+    crew_case = "reference" if case == "mid" else case
+    by = people_a_day(a, fig, crew_case, pick(pp["hours_paid_per_worked_day"]), pick(pp["loaded_factor"]))
+    sys_people = sum(v[2] for v in by.values() if v[0] == "system")
+    others = sum(v[2] for v in by.values() if v[0] == "others")
+    r = fig["r"]
+    fleet = r["fleet"]
+    pw = a["power"]
+    power = (pick(pw["cell_kw_avg"]) + fleet * pick(pw["rover_kw_avg"])) * r["hours_a_day"] * pick(pw["usd_per_kwh"])
+    t = a["transport"]
+    flats = math.ceil(fleet / t["rovers_a_load"]) + t["other_loads"]
+
+    def transport(j):
+        miles = t["miles_between_sites"][j]
+        return (t["heavy_loads"] * miles * t["heavy_usd_per_mile"][j] + flats * miles * t["flat_usd_per_mile"][j]
+                + (t["heavy_loads"] + flats) * t["per_load_fees"][j] + t["move_labour_usd"][j])
+    tr = transport(i) if i is not None else (transport(0) + transport(1)) / 2
+    return dict(people=sys_people, others=others, power=power, by=by,
+                wear_share=pick(a["wear"]["share_of_hardware_a_year"]), transport=tr)
+
+
+def per_watt(capital, hardware, op, mw_day, site_mw, life, util, interest=0.0, whole=False):
+    """Cents a watt: capital, people, power, wear, transport. whole: the others' people (the row-end
+    crew) added, over the site's MW a day (rover-set and the row-end crew's)."""
+    w_day = mw_day * 1e6
+    w_year = w_day * 365 * util
+    crf = 1 / life if interest == 0 else interest * (1 + interest) ** life / ((1 + interest) ** life - 1)
+    c = dict(capital=capital * crf / w_year,
+             people=(op["people"] + (op["others"] if whole else 0.0)) / w_day,
+             power=op["power"] / w_day,
+             wear=op["wear_share"] * hardware / w_year,
+             transport=op["transport"] / (site_mw * 1e6))
+    return {k: 100 * v for k, v in c.items()}
+
+
+def hand_cents(a):
+    h = a["hand"]
+    by_hours = [100 * x * h["usd_per_hour"] / 1e6 for x in h["hours_per_mw"]]
+    by_modules = [100 * h["usd_per_hour"] / (m * h["module_w"]) for m in reversed(h["modules_per_person_hour"])]
+    return by_hours, by_modules
+
+
+def verdict(lo, hi, hand):
+    if hi < hand[0]:
+        return "below hand"
+    if lo > hand[1]:
+        return "above hand"
+    return "overlapping hand"
+
+
+# ---------------------------------------------------------------- printing
+
+def money(x):
+    return f"{x / 1e6:,.2f} M" if x >= 1e6 else f"{x / 1e3:,.0f} k"
+
+
+class Case:
+    def __init__(self, a, prices, rows, fig):
+        self.lines, self.missing = build(a, prices, rows, fig["r"]["fleet"])
+        self.cap = tot(self.lines)
+        c, v = tot(self.lines, "cell"), tot(self.lines, "rover")
+        self.hw = (c[0] + v[0], c[1] + v[1])
+        self.ops = {k: operating(a, fig, k) for k in ("low", "mid", "high")}
+        self.mw = fig["r"]["mw_per_day"]
+        self.mw_site = fig["r"]["site_modules_per_day"] * fig["rating"] / 1e6
+        self.site_mw = fig["site_mw"]
+
+    def cents(self, case, life, util, whole=False, interest=0.0, mw=None, **swap):
+        """Cents a watt in a case (low, mid, high); swap replaces capital, hardware or an operating input."""
+        j = {"low": 0, "high": 1}.get(case)
+        cap = self.cap[j] if j is not None else sum(self.cap) / 2
+        hw = self.hw[j] if j is not None else sum(self.hw) / 2
+        op = dict(self.ops[case])
+        cap = swap.pop("capital", cap)
+        op.update(swap)
+        md = (self.mw_site if whole else self.mw) if mw is None else mw
+        return per_watt(cap, hw, op, md, self.site_mw, life, util, interest, whole)
+
+    def total(self, *args, **kw):
+        return sum(self.cents(*args, **kw).values())
+
+
+def report(a, prices, rows, fig):
+    out = []
+    p = out.append
+    r = fig["r"]
+    fleet = r["fleet"]
+    k = Case(a, prices, rows, fig)
+    if k.missing:
+        raise SystemExit("rows without a price: " + "; ".join(k.missing))
+    lines = k.lines
+    groups = sorted(by_key(lines), key=lambda g: -(g["low"] + g["high"]))
+    total = k.cap
+    mid = sum(total) / 2
+
+    p(f"## The site model's figures at this tree (site/site_run.py's reference case, run here)")
+    p("")
+    p(f"cell {fig['version']} ({fig['layout']}), fleet {fleet}, {r['hours_a_day']:.2f} h worked a day, "
+      f"the cell's uptime {r['uptime']:.3f}, {r['moves']} moves of the cell")
+    p(f"rover-set: {r['modules_per_day']:.0f} modules a day, {k.mw:.3f} MW a day; the row-end crew's: "
+      f"{r['others_per_day']:.0f} modules a day; the site's whole: {r['site_modules_per_day']:.0f} modules a day, "
+      f"{k.mw_site:.3f} MW a day; the site {fig['site_mw']:.1f} MWdc in {r['days']:.1f} days")
+    sh = {c: fig["crews"][c]["shift"] for c in CASES}
+    p("people a shift low / reference / high: the system's " + " / ".join(str(sh[c]["system"]) for c in CASES)
+      + ", the row-end crew " + " / ".join(str(sh[c]["others"]) for c in CASES)
+      + "; the move crew " + " / ".join(str(next(x[4] for x in fig["crews"][c]["rows"] if x[3] == "move")) for c in CASES)
+      + " a move")
+    p("")
+    p(f"## Priced list: {fig['layout']} ({len(rows)} rows of rover_cell/mass/rows.csv), {fleet} rovers and the spares kit, USD")
+    p("")
+    p("| line | scope | qty | low | high | basis |")
+    p("|---|---|---|---|---|---|")
+    for g in groups:
+        q = f"{g['n']:,.0f} kg" if g["unit"] == "kg" else (f"{g['n']:,.0f} kWh" if g["unit"] == "kWh" else f"{g['n']:g}")
+        p(f"| {g['key']} | {g['scope']} | {q} | {g['low']:,.0f} | {g['high']:,.0f} | {g['basis']} |")
+    p("")
+    p("## Totals, USD")
+    p("")
+    p("| part | low | high |")
+    p("|---|---|---|")
+    for s, name in (("cell", "the cell's items"), ("rover", f"{fleet} rovers"),
+                    ("system", "integration, engineering, commissioning, supply cable"),
+                    ("spares_cell", "spares kit, the cell (site/cell_parts.csv's spares)"),
+                    ("spares_fleet", "spares kit, the fleet")):
+        lo, hi = tot(lines, s)
+        p(f"| {name} | {lo:,.0f} | {hi:,.0f} |")
+    p(f"| **one working system** | **{total[0]:,.0f}** | **{total[1]:,.0f}** |")
+    p("")
+    shares = {}
+    for b in BASES:
+        ls = [x for x in lines if x["basis"] == b]
+        shares[b] = (sum(x["low"] for x in ls) / total[0], sum(x["high"] for x in ls) / total[1],
+                     sum(x["low"] + x["high"] for x in ls) / 2 / mid)
+    p("| basis of the price | share of the low | of the high | of the mid |")
+    p("|---|---|---|---|")
+    for b in BASES:
+        p(f"| {b} | {100 * shares[b][0]:.1f} % | {100 * shares[b][1]:.1f} % | {100 * shares[b][2]:.1f} % |")
+    p("")
+    p(f"TOTAL one working system: USD {money(total[0])} to {money(total[1])} (mid {money(mid)}); "
+      f"on prices that are ours: {100 * shares['ours'][2]:.0f} % of the mid ({100 * shares['ours'][0]:.0f} % of the low, {100 * shares['ours'][1]:.0f} % of the high)")
+    p("")
+    p("Five lines that carry most of it (by mid):")
+    p("")
+    for i, g in enumerate(groups[:5], 1):
+        m = (g["low"] + g["high"]) / 2
+        p(f"{i}. {g['key']} ({g['scope']}, {g['basis']}): USD {money(g['low'])}-{money(g['high'])}, {100 * m / mid:.1f} % of the mid")
+    top5 = sum(g["low"] + g["high"] for g in groups[:5]) / 2 / mid
+    p("")
+    p(f"The five together: {100 * top5:.1f} % of the mid.")
+    p("")
+
+    # people by trade
+    pp = a["people"]
+    hp, lf = pp["hours_paid_per_worked_day"], pp["loaded_factor"]
+    om = k.ops["mid"]
+    p(f"## People by trade (site/reference_site.json 'crew'; wages BLS OEWS May 2025 means, which occupation is ours)")
+    p("")
+    p(f"USD a worked day at the reference crew, {sum(hp) / 2:g} h paid a worked day and a loaded factor of {sum(lf) / 2:g} (the mids of {hp[0]}-{hp[1]} h and {lf[0]}-{lf[1]}).")
+    p("")
+    p("| trade | part | people low / ref / high | USD an hour | occupations (SOC) | USD a worked day |")
+    p("|---|---|---|---|---|---|")
+    for _, tid, part, scales, n, _ in fig["crews"]["reference"]["rows"]:
+        ns = " / ".join(str(next(x[4] for x in fig["crews"][c]["rows"] if x[1] == tid)) for c in CASES)
+        unit = " a move" if scales == "move" else " a shift"
+        occ = ", ".join(f"{o['n']} {o['soc']}" for o in pp["wages"][tid]["occupations"])
+        p(f"| {tid.replace('_', ' ')} | {'the system' if part == 'system' else 'row end'} | {ns}{unit} | "
+          f"{wage(a, tid):.2f} | {occ} | {om['by'][tid][2]:,.0f} |")
+    p(f"| **the system's** | | | | | **{om['people']:,.0f}** |")
+    p(f"| **the whole site's** | | | | | **{om['people'] + om['others']:,.0f}** |")
+    p("")
+
+    # cost a watt
+    hb, hm = hand_cents(a)
+    ol, oh = k.ops["low"], k.ops["high"]
+    p(f"## Cost a watt installed, US cents (the system: {k.mw:.3f} MW a day, rover-set; the whole site: {k.mw_site:.3f}, "
+      f"the row-end crew's modules and its people added; site {fig['site_mw']:.1f} MWdc)")
+    p("")
+    p(f"Per worked day: the system's people USD {ol['people']:,.0f}-{oh['people']:,.0f} (crew low-high), the row-end crew "
+      f"USD {ol['others']:,.0f}-{oh['others']:,.0f}, power USD {ol['power']:,.0f}-{oh['power']:,.0f}; "
+      f"wear {100 * ol['wear_share']:.0f}-{100 * oh['wear_share']:.0f} % of hardware a year (hardware USD {money(k.hw[0])}-{money(k.hw[1])}); "
+      f"transport a site USD {ol['transport']:,.0f}-{oh['transport']:,.0f}.")
+    p("")
+    p("| life | days worked | capital | people | power | wear | transport | the system low-high | mid | the whole site low-high | mid |")
+    p("|---|---|---|---|---|---|---|---|---|---|---|")
+    ref = None
+    for life in a["lives_years"]:
+        for u in a["utilisations"]:
+            lo, hi = k.cents("low", life, u), k.cents("high", life, u)
+            cell = lambda n: f"{lo[n]:.3f}-{hi[n]:.3f}"
+            m = k.total("mid", life, u)
+            wl, wh, wm = (k.total(c, life, u, whole=True) for c in ("low", "high", "mid"))
+            p(f"| {life} y | {100 * u:.0f} % | {cell('capital')} | {cell('people')} | {cell('power')} | {cell('wear')} | {cell('transport')} | "
+              f"**{sum(lo.values()):.2f}-{sum(hi.values()):.2f}** | {m:.2f} | **{wl:.2f}-{wh:.2f}** | {wm:.2f} |")
+            if life == 5 and u == 0.8:
+                ref = (sum(lo.values()), sum(hi.values()), m, wl, wh, wm, lo, hi)
+    p("")
+    p(f"By hand (run 335's sources): mechanical tracker labour {hb[0]:.2f}-{hb[1]:.2f} cents a watt "
+      f"({a['hand']['hours_per_mw'][0]}-{a['hand']['hours_per_mw'][1]} h a MW at USD {a['hand']['usd_per_hour']} an hour); "
+      f"setting modules only {hm[0]:.2f}-{hm[1]:.2f} ({a['hand']['modules_per_person_hour'][0]}-{a['hand']['modules_per_person_hour'][1]} modules a person-hour, {a['hand']['module_w']} W).")
+    p("")
+    people_share = (ref[6]["people"] + ref[7]["people"]) / (ref[0] + ref[1])
+    p(f"REFERENCE 5 y, 80 % of days: the system {ref[0]:.2f}-{ref[1]:.2f} cents a watt (mid {ref[2]:.2f}; people {100 * people_share:.0f} % of it), "
+      f"the whole site {ref[3]:.2f}-{ref[4]:.2f} (mid {ref[5]:.2f}); by hand {hb[0]:.2f}-{hb[1]:.2f}")
+    p(f"AGAINST HAND (tracker labour {hb[0]:.2f}-{hb[1]:.2f}): the system {verdict(ref[0], ref[1], hb)}, "
+      f"the whole site {verdict(ref[3], ref[4], hb)}; mids {ref[2]:.2f} and {ref[5]:.2f} against the hand's bottom {hb[0]:.2f}: "
+      f"{'below' if ref[2] < hb[0] else 'not below'} and {'below' if ref[5] < hb[0] else 'not below'}. "
+      f"Against setting modules only ({hm[0]:.2f}-{hm[1]:.2f}): the system {verdict(ref[0], ref[1], hm)}, the whole site {verdict(ref[3], ref[4], hm)}")
+    p("")
+
+    # sensitivity at 5 y, 80 %
+    base = k.total("mid", 5, 0.8)
+    mean_wage = om["people"] / (sh["reference"]["system"] * sum(hp) / 2 * sum(lf) / 2) if sh["reference"]["system"] else 0.0
+    one = sum(hp) / 2 * sum(lf) / 2 * mean_wage
+    sw = [
+        ("days worked 50 % / 80 %", k.total("mid", 5, 0.5), base),
+        ("life 3 y / 10 y", k.total("mid", 3, 0.8), k.total("mid", 10, 0.8)),
+        ("capital at its low / high", k.total("mid", 5, 0.8, capital=k.cap[0]), k.total("mid", 5, 0.8, capital=k.cap[1])),
+        ("the crew by trade at its low / high case (site_crew.py), at the mid hours and factor",
+         k.total("mid", 5, 0.8, people=operating_crew(a, fig, "low")), k.total("mid", 5, 0.8, people=operating_crew(a, fig, "high"))),
+        (f"hours paid {hp[0]} / {hp[1]} h x loaded factor {lf[0]} / {lf[1]}, the reference crew",
+         k.total("mid", 5, 0.8, people=om["people"] * hp[0] * lf[0] / (sum(hp) / 2 * sum(lf) / 2)),
+         k.total("mid", 5, 0.8, people=om["people"] * hp[1] * lf[1] / (sum(hp) / 2 * sum(lf) / 2))),
+        (f"one person a shift less / more (USD {mean_wage:.2f} an hour, the system's mean)",
+         k.total("mid", 5, 0.8, people=om["people"] - one), k.total("mid", 5, 0.8, people=om["people"] + one)),
+        (f"the site model's MW a day -10 % / +10 % ({0.9 * k.mw:.3f} / {1.1 * k.mw:.3f})",
+         k.total("mid", 5, 0.8, mw=0.9 * k.mw), k.total("mid", 5, 0.8, mw=1.1 * k.mw)),
+        ("wear 5 % / 10 % of hardware a year", k.total("mid", 5, 0.8, wear_share=ol["wear_share"]),
+         k.total("mid", 5, 0.8, wear_share=oh["wear_share"])),
+        ("transport a site low / high", k.total("mid", 5, 0.8, transport=ol["transport"]),
+         k.total("mid", 5, 0.8, transport=oh["transport"])),
+        ("power low / high", k.total("mid", 5, 0.8, power=ol["power"]), k.total("mid", 5, 0.8, power=oh["power"])),
+        (f"capital charged at {100 * a['capital_recovery']['interest_sensitivity']:.0f} %/yr / none",
+         k.total("mid", 5, 0.8, interest=a["capital_recovery"]["interest_sensitivity"]), base),
+    ]
+    sw.sort(key=lambda s: (-round(abs(s[1] - s[2]), 6), s[0]))
+    p(f"## Sensitivity of the system's cost a watt at 5 y and 80 % of days, mid case {base:.3f} cents a watt")
+    p("")
+    p("| assumption swung (others at mid) | first | second | swing |")
+    p("|---|---|---|---|")
+    for name, x, y in sw:
+        p(f"| {name} | {x:.3f} | {y:.3f} | {abs(x - y):.3f} |")
+    p("")
+    p("MOST SENSITIVE: " + "; ".join(f"{s[0]} ({s[1]:.3f} / {s[2]:.3f})" for s in sw[:3]))
+    p("")
+    return "\n".join(out)
+
+
+def operating_crew(a, fig, case):
+    """The system's people a worked day with the crew of a case, at the mid hours and factor."""
+    pp = a["people"]
+    by = people_a_day(a, fig, case, sum(pp["hours_paid_per_worked_day"]) / 2, sum(pp["loaded_factor"]) / 2)
+    return sum(v[2] for v in by.values() if v[0] == "system")
+
+
+def main(argv):
+    fig = site_figures()
+    a, prices, rows = load(fig["layout"])
+    for pr in prices:
+        if pr["basis"]:
+            assert pr["basis"] in BASES, pr["key"]
+    if not rows:
+        raise SystemExit("site_cost: no row of rover_cell/mass/rows.csv names the layout %s" % fig["layout"])
+    text = report(a, prices, rows, fig)
+    print(text)
+    if "--check" in argv:
+        readme = (HERE / "README.md").read_text()
+        m = re.search(r"<!-- site_cost output -->\n```\n(.*?)```\n<!-- end -->", readme, re.S)
+        if not m or m.group(1).rstrip("\n") != text.rstrip("\n"):
+            raise SystemExit("site_cost --check: README.md's copy of the output differs; run "
+                             "python3 -I docs/site-cost/site_cost.py and paste its output again")
+        print("site_cost --check: ok (every row priced, every trade paid; README matches)")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])
