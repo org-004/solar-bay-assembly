@@ -1,0 +1,6 @@
+      4322  figures.json
+     15895  index.html
+   1654440  media/bay_placement_3d.gif
+    237401  media/site_half_built.svg
+    486700  media/v52.gif
+      3583  style.css
