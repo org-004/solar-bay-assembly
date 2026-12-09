@@ -209,6 +209,32 @@ def sources(got):
     return want
 
 
+CREW_WORDS = r"robot[- ](?:assisted )?crews?|published crews?|maximo|luminous|gritt"
+CLAIM_WORDS = (r"level with|on a par|on par|par with|matches|matching|equal|as (?:many|fast|productive)|above|higher|greater|"
+               r"more\b[\w\s-]*?\bthan|beats?|better|exceeds?|ahead|outpaces?|outperforms?|tops?|best|rivals?|faster")
+
+
+def crew_claims(text, mph_system, bar):
+    """Task 371: sentences that put the system level with or above a published robot crew while its
+    modules a person-hour (the system's own work, simulated) are below that crew's claimed figure.
+    bar: {name: modules a person-hour}; a sentence naming no crew is held to the lowest robot crew's."""
+    bad = []
+    for sentence in re.split(r"(?<=[.;!?])\s+", re.sub(r"\s+", " ", text)):
+        if not (re.search(CREW_WORDS, sentence, re.I) and re.search(r"\b(?:%s)\b" % CLAIM_WORDS, sentence, re.I)):
+            continue
+        named = [v for k, v in bar.items() if re.search(r"\b%s\b" % k, sentence, re.I)]
+        if mph_system < (max(named) if named else min(bar.values())):
+            bad.append(sentence.strip())
+    return bad
+
+
+def robot_bar(site_out):
+    m = re.search(r"robot-assisted crews ([\d.]+) \((\w+)\) and ([\d.]+) \((\w+)\)", site_out)
+    if not m:
+        raise SystemExit("FAIL: the site model's output lacks the published robot crews")
+    return {m.group(2): float(m.group(1)), m.group(4): float(m.group(3))}
+
+
 def check_figures(page, want, figures_json, commit):
     seen = {}
     for f in page.figures:
@@ -277,6 +303,16 @@ def main():
         banner = re.search(r'<div class="banner"[^>]*>(.*?)</div>', text, re.S)
         if not banner or "Simulation" not in banner.group(1) or figures_json["commit"] not in banner.group(1):
             fail("the top of the page does not say it is a simulation with its commit")
+        bar = robot_bar(got["site"])
+        mph = sources(got)["mph_system"]
+        probe = "The system's %s modules a person-hour sit level with Maximo's claimed %g." % (mph, bar["Maximo"])
+        if mph < bar["Maximo"] and not crew_claims(probe, mph, bar):
+            fail("the crew-claim check misses a claim it must catch: %r" % probe)
+        print("crew: the system's %s modules a person-hour; published robot crews %s" % (
+            mph, ", ".join("%s %g" % kv for kv in sorted(bar.items()))))
+        for claim in crew_claims(" ".join(page.text), mph, bar):
+            fail("the page puts the system level with or above a published robot crew its figures are below: %r"
+                 % claim)
         for word in ("will ", "proven", "deployed"):
             if re.search(r"\b" + word, re.sub(r"<[^>]+>", " ", text), re.I):
                 fail("the page says %r of simulated results" % word.strip())
