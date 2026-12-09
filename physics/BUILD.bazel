@@ -74,7 +74,9 @@ cc_library(
         "physics_arm_text.cc",
         "physics_bay.cc",
         "physics_frames.cc",
+        "physics_pair.cc",
         "physics_run.cc",
+        "physics_run_impl.h",
         "physics_text.cc",
     ],
     hdrs = [
@@ -256,3 +258,27 @@ cc_test_of(
 
 # Run 225 R4: fails if a target a push builds here takes a weekly-only report.
 no_weekly_report_on_push(name = "weekly_report_test")
+
+# A pair gripper's two modules in physics (run 369, physics/physics_pair.cc):
+# line L's first stop of two, from frame 1's take to the pair's hold; the
+# checker of rover_cell_line_l runs once (about 20 s), the run about a minute.
+#   bazel test --config=agent //physics:physics_pair_test --test_output=all
+cc_test(
+    name = "physics_pair_test",
+    size = "large",
+    srcs = ["physics_pair_test.cc"],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES,
+    env = LAYOUT_ENV | {"PLAN_DIR": "rover_cell/plans"},
+    tags = takes_mib(1400),
+    deps = [
+        "//layout:layout",
+        "//layout:layout_check",
+        "//layout:layout_model",
+        "//layout:layout_player",
+        ":physics_record",
+        ":physics_run",
+        "@eigen",
+        "@googletest//:gtest_main",
+        "@mujoco",
+    ],
+)

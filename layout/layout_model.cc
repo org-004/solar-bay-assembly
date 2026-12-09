@@ -595,6 +595,18 @@ std::string BuildLayoutXml(const Layout& layout, const LayoutState& state,
   std::string carried;
   Eigen::Vector3d carried_pos = Eigen::Vector3d::Zero();
   Eigen::Quaterniond carried_quat = Eigen::Quaterniond::Identity();
+  // A pair gripper's frame 2 module (run 369): the same, by its own take.
+  int pair_pallet = -1, pair_slot = -1;
+  if (physics && state.pair_take >= 0) {
+    if (!line_points) return fail("pair_take needs a line's pallets");
+    PalletPlaceOf(layout, state.pair_take, &pair_pallet, &pair_slot);
+    if (pair_pallet < 0 || pair_pallet == carried_pallet) {
+      return fail("pair_take " + std::to_string(state.pair_take) + " is not on another pallet");
+    }
+  }
+  std::string pair_body;
+  Eigen::Vector3d pair_pos = Eigen::Vector3d::Zero();
+  Eigen::Quaterniond pair_quat = Eigen::Quaterniond::Identity();
 
   std::string t;
   t += "<mujoco model=\"layout " + layout.name + "\">\n";
@@ -667,10 +679,13 @@ std::string BuildLayoutXml(const Layout& layout, const LayoutState& state,
       t += "      <geom name=\"" + prefix + "_base\" class=\"layout_pallet\" pos=\"0 0 " +
            Num(p.base_height / 2.0) + "\" size=\"" + V3(deck) + "\"/>\n";
       const bool carries = physics && static_cast<int>(pi) == carried_pallet;
-      const int from = carries ? std::min(p.modules - left, carried_slot) : p.modules - left;
+      const bool pairs = physics && static_cast<int>(pi) == pair_pallet;
+      const int from = carries ? std::min(p.modules - left, carried_slot)
+                       : pairs ? std::min(p.modules - left, pair_slot)
+                               : p.modules - left;
       for (int j = from; j < p.modules; ++j) {
         const std::string name = prefix + "_module_" + std::to_string(j);
-        if (carries && j == carried_slot) {
+        if ((carries && j == carried_slot) || (pairs && j == pair_slot)) {
           // Free, at the place it would have on the pallet, in the world.
           const Eigen::Matrix3d pallet = Rpy({0.0, 0.0, p.yaw_deg});
           const Eigen::Vector3d at =
@@ -682,13 +697,16 @@ std::string BuildLayoutXml(const Layout& layout, const LayoutState& state,
           const Eigen::Matrix3d turn =
               upright ? Eigen::Matrix3d(Eigen::AngleAxisd(kPi / 2.0, Eigen::Vector3d::UnitX()))
                       : Eigen::Matrix3d::Identity();
-          carried_pos = Eigen::Vector3d(p.pos[0], p.pos[1], p.pos[2]) + pallet * at;
-          carried_quat = Eigen::Quaterniond(pallet * turn).normalized();
-          carried = bay::ModuleBodyXml(
-              "carried_module", {carried_pos.x(), carried_pos.y(), carried_pos.z()});
-          const size_t open = carried.find('>');
-          carried.insert(open + 1, "\n<freejoint name=\"carried_module_free\"/>");
-          carried.insert(open, " quat=\"" + Quat(carried_quat.toRotationMatrix()) + "\"");
+          const std::string free = carries ? "carried_module" : "pair_module";
+          Eigen::Vector3d& pos = carries ? carried_pos : pair_pos;
+          Eigen::Quaterniond& quat = carries ? carried_quat : pair_quat;
+          std::string& body = carries ? carried : pair_body;
+          pos = Eigen::Vector3d(p.pos[0], p.pos[1], p.pos[2]) + pallet * at;
+          quat = Eigen::Quaterniond(pallet * turn).normalized();
+          body = bay::ModuleBodyXml(free, {pos.x(), pos.y(), pos.z()});
+          const size_t open = body.find('>');
+          body.insert(open + 1, "\n<freejoint name=\"" + free + "_free\"/>");
+          body.insert(open, " quat=\"" + Quat(quat.toRotationMatrix()) + "\"");
           continue;
         }
         if (upright) {
@@ -782,7 +800,7 @@ std::string BuildLayoutXml(const Layout& layout, const LayoutState& state,
   }
 
   // The free module of a physics state.
-  if (physics) t += carried;
+  if (physics) t += carried + pair_body;
   // The carried rail: free, at its designed place, strap open as held.
   const Eigen::Vector3d rail_pos = BayPoint(layout, bay::RailPose(std::max(0, state.carried_rail)).translation());
   if (physics && state.carried_rail >= 0) {
@@ -824,6 +842,11 @@ std::string BuildLayoutXml(const Layout& layout, const LayoutState& state,
     t += "    <weld name=\"pallet_hold\" body1=\"carried_module\" " + weld + "/>\n";
     t += "    <weld name=\"suction\" body1=\"" + state.physics_arm +
          "_tool_mount\" body2=\"carried_module\" active=\"false\" " + weld + "/>\n";
+    if (!pair_body.empty()) {
+      t += "    <weld name=\"pair_hold\" body1=\"pair_module\" " + weld + "/>\n";
+      t += "    <weld name=\"pair_suction\" body1=\"" + state.physics_arm +
+           "_tool_mount\" body2=\"pair_module\" active=\"false\" " + weld + "/>\n";
+    }
     if (state.carried_rail >= 0) {
       t += "    <weld name=\"rail_grip\" body1=\"" + state.physics_arm +
            "_tool_mount\" body2=\"carried_rail\" active=\"false\" " + weld + "/>\n";
@@ -851,6 +874,12 @@ std::string BuildLayoutXml(const Layout& layout, const LayoutState& state,
     qpos.push_back(carried_quat.x());
     qpos.push_back(carried_quat.y());
     qpos.push_back(carried_quat.z());
+    if (!pair_body.empty()) {
+      for (const double v : {pair_pos.x(), pair_pos.y(), pair_pos.z(), pair_quat.w(), pair_quat.x(),
+                             pair_quat.y(), pair_quat.z()}) {
+        qpos.push_back(v);
+      }
+    }
     if (state.carried_rail >= 0) {
       for (const double v : {rail_pos.x(), rail_pos.y(), rail_pos.z(), 1.0, 0.0, 0.0, 0.0}) qpos.push_back(v);
     }

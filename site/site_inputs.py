@@ -13,6 +13,9 @@ The model holds no copy of another program's figures. At the tree it is given it
   the rover     interfaces/rover_envelope.json, by field name: speed_travel, accel_travel,
                 turning_radius, length, width; and each bay's length from its 'bays'.
   the site      site/reference_site.json (this program's own data).
+  hardware      site/cell_parts.csv (this program's own data): the cell's parts in series, each
+                with its count, MTBF (source or ours), repair time with the spares on site;
+                q = sum(count x MTTR / MTBF) is the hardware's downtime a working hour.
 
 Standard library only. Raises InputError naming the file and what is missing.
 """
@@ -28,6 +31,7 @@ SWEEP = os.path.join("field_placement", "records", "mix_sweep.txt")
 ENVELOPE = os.path.join("interfaces", "rover_envelope.json")
 VERSIONS = os.path.join("rover_cell", "versions.json")
 SITE = os.path.join("site", "reference_site.json")
+PARTS = os.path.join("site", "cell_parts.csv")
 
 
 class InputError(Exception):
@@ -124,6 +128,31 @@ def rover(tree):
     return out
 
 
+def cell_hardware(tree):
+    """{q, rate_h, parts}: the cell's hardware downtime a working hour (sum of count x MTTR / MTBF
+    over its parts in series), its failures a working hour, and the parts (site/cell_parts.csv)."""
+    import csv
+    path = os.path.join(tree, PARTS)
+    try:
+        with open(path, encoding="utf-8", newline="") as f:
+            rows = list(csv.DictReader(f))
+    except OSError as e:
+        raise InputError("%s: %s" % (PARTS, e))
+    q = rate = 0.0
+    for r in rows:
+        try:
+            n, mtbf, mttr = int(r["qty"]), float(r["mtbf_h"]), float(r["mttr_h"])
+        except (KeyError, TypeError, ValueError):
+            raise InputError("%s: row '%s' lacks qty, mtbf_h or mttr_h" % (PARTS, r.get("part")))
+        if r.get("mtbf_basis") not in ("source", "ours") or (r["mtbf_basis"] == "source" and not r.get("mtbf_source")):
+            raise InputError("%s: row '%s' has no basis (source with its source, or ours)" % (PARTS, r.get("part")))
+        q += n * mttr / mtbf
+        rate += n / mtbf
+    if not rows:
+        raise InputError("%s: no parts" % PARTS)
+    return {"q": q, "rate_h": rate, "parts": len(rows)}
+
+
 def value(d, *keys):
     for k in keys:
         d = d[k]
@@ -154,7 +183,7 @@ def read(tree):
     """Everything the model reads, with where each came from."""
     vid, c = cell(tree)
     out = {"tree": os.path.abspath(tree), "version": vid, "cell": c, "placing": placing(tree),
-           "rover": rover(tree), "site": site(tree),
-           "files": [VERSIONS] + [c[m]["scores"] for m in sorted(c)] + [SWEEP, ENVELOPE, SITE]}
+           "rover": rover(tree), "site": site(tree), "hardware": cell_hardware(tree),
+           "files": [VERSIONS] + [c[m]["scores"] for m in sorted(c)] + [SWEEP, ENVELOPE, SITE, PARTS]}
     out["commit"] = commit_of(tree, out["files"])
     return out

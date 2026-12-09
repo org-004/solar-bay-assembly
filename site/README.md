@@ -14,16 +14,19 @@ python3 site/site_run.py --record /tmp/site_record.jsonl.gz --picture /tmp/half_
 prints the figures of the reference case (below) and writes the run's record and the picture of
 the site half built, drawn from that record. About 60 s on 6 cores (the best move rule tries eleven
 candidates in parallel, five of them three passes each). Options: `--tree TREE` (another checkout's
-inputs), `--fleet N`, `--speed V` (field speed, m/s), `--uptime U`, `--rule best|never|max200|ROWS`,
+inputs), `--fleet N`, `--speed V` (field speed, m/s), `--reset MIN` (minutes to clear a stop of the cell),
+`--uptime U` (one uptime for the cell and each rover in place of the derived, the rule before task 361), `--rule best|never|max200|ROWS`,
 `--in-stop best|yes|no` (moves timed to the daily stop; `best` tries both). `--sweep` prints the same figures over fleets of
-5-20, field speeds 1-3 m/s, the three move rules and both uptimes (about 15 min);
+5-20, field speeds 1-3 m/s, the three move rules, the derived uptime and 1.0 (about 15 min);
 `--figure` prints the reference case as one JSON line (`kpi/site.py`, KPI `modules_per_day`).
 `python3 site/site_sensitivity.py` halves and doubles each assumption of ours (about 25 min;
-`--levers`: the other programs' inputs; `--move`: the move's low and high cases). `python3 site/site_check.py RECORD` checks a record.
+`--levers`: the other programs' inputs; `--move`: the move's low and high cases; `--reset`: the
+cell's reset cases, "Stops and uptime"). `python3 site/site_check.py RECORD` checks a record.
 
 | File | What |
 |---|---|
 | `reference_site.json` | The reference site and the operations: every value published, derived or ours, sources with URLs. |
+| `cell_parts.csv` | The cell's parts in series (task 361): count, MTBF with its basis (source or ours), repair time and the spares on site; the hardware's derived downtime. |
 | `site_inputs.py` | Reads the cell, the placing and the rover at a tree (below); holds no figure of theirs. |
 | `site_geometry.py` | Rows, aisles, corridors, roads; the routes rovers drive; the ways they are kept apart on. |
 | `site_traffic.py` | Timing a route (rest to rest, corners) and keeping rovers apart (prioritised planning). |
@@ -118,11 +121,16 @@ each value with its basis and source: `reference_site.json`.
 - **Deliveries.** A shuttle brings kits of 48 bays' parts (12 pallets, 48 tubes, 456 rails) from
   the laydown to the cell's yard (two kits), loading 20 min, unloading 20 min, 4.2 m/s; it leaves as
   soon as the yard has room for a kit.
-- **Hours and uptime.** 17.71 working hours a day, every day: the window of 20 h (06:00-02:00, ours)
+- **Hours.** 17.71 working hours a day, every day: the window of 20 h (06:00-02:00, ours)
   less the weather's year average of 2.29 h (below, "Weather"); the hours lost are spread evenly
-  over the days, and the rest of the day (6.29 h) is the stop. Uptime *u*: after each bay the cell stops
-  with its `failures_per_bay`, after each trip a rover with 0.10, each stop long enough that the
-  machine is down 1 - *u* of its time (draws from a fixed seed, splitmix64).
+  over the days, and the rest of the day (6.29 h) is the stop.
+- **Stops and uptime (task 361).** The cell's uptime is derived from its causes, not assumed:
+  after each bay it stops with its `failures_per_bay` (each a stop that needs a person, the
+  scorecard's rates) for `cell_reset_min`, the time a person takes to clear it, plus its hardware's
+  share (below, "Stops and uptime"). Each rover has its own `rover_uptime` (0.90, ours): after each
+  trip it stops with 0.10 (`rover_stops_a_trip`), long enough that it is down 1 - 0.90 of its time.
+  Draws from a fixed seed (splitmix64). `--uptime U` gives the cell and each rover one uptime instead,
+  each cell stop then as long as makes the cell's share come out at *U* (the rule before task 361).
 - **Traffic.** A rover drives only on lanes, aisles and the short pieces across a corridor between a
   lane and an aisle's mouth or the cell's door; never across a row. Every piece of a planned route
   holds its way (lane, aisle, road, junction, corridor crossing) for the time the rover's body is on
@@ -224,6 +232,57 @@ moves the build by -6 % to +10 % of the year average. The days are interpolated 
 (the study's A3, at 1,090 h, counts whole days: 0.3-0.8 days more; `//site:weather_test` holds the
 two to within a day).
 
+## Stops and uptime (task 361)
+
+Until task 361 the cell and each rover had one assumed uptime, 0.85 (ours, no basis): each stop was
+as long as made the share come out at 0.85, a 2.4-min stop at line K. Runs 357 and 364 found that
+hardware costs the cell under 1 %; what sets its uptime is its many small stops (the scorecard's
+`failures_per_bay`, each a stop that needs a person: `rover_cell/scores/rates.json`) times how long
+a person takes to clear each. The model now counts the cell's downtime from those causes:
+
+- **Process stops.** After a bay that fails (probability `failures_per_bay`, read from the chosen
+  version's scorecard as before: 0.1657 a bay of 9, 0.1494 a bay of 8 at v53, 3.89 stops an hour at
+  the bay of 9's 153.35 s) the cell stands for `cell_reset_min`, **3.6 min**: an attendant within
+  ~30 m of the cell clears a stop in 2 min (S16 Vorne: minor stops "a minute or two"; S17 Chalmers
+  2025: micro-stops up to 2 min), 20 % are escalated to a site technician at 10 min (share ours;
+  time S17: Chalmers 2025 7-12 min, Alaka et al. 2025 8-10 min a fault): 0.8 x 2 + 0.2 x 10 = 3.6
+  (run 364). Automatic retries are not counted: the scorecard's rates count only stops that need a
+  person, and no source publishes the share retries clear.
+- **Hardware.** `cell_parts.csv`: the cell's parts in series at line L (9 arms, their controllers
+  and cameras, the rivet guns and supply units, nutrunners, vacuum pumps, the compressor, the PLC
+  and safety, site power), each with its count, MTBF (the arms' from makers' published 40,000-100,000 h,
+  S18; the rest ours), repair time and the spares kept on site. q = sum(count x MTTR / MTBF) =
+  **0.00603 h down a working hour** (A 0.994; the arms 0.00144). The share is carried on the process
+  stops (each stop longer by q x cycle / failures a bay, about 5.6 s), so its expected downtime is
+  counted without drawing rare long repairs. Without a spare reducer or motor an arm waits about two
+  weeks (~6.7 % of hours, run 357): the spares are part of the reference.
+- **The cell's uptime, derived:** A = 1 / (1 + q + failures a bay x reset / cycle) = 0.807 (bay of 9),
+  0.819 (bay of 8), **0.813** over the site's bays; `site_run.py` prints it on its `uptime:` line. On
+  357's line K inputs (4.39 stops an hour, q 0.00645) the same formula gives 0.787; v53's slower cycle
+  makes fewer stops an hour, hence 0.813.
+- **Rovers:** `rover_uptime` 0.90 (ours, run 357: hardware q 0.00805, masts dominate; process stops
+  0.10 a trip, `rover_stops_a_trip`, with 15 min to reach and reset a rover), separate from the cell's.
+  Moving it moves the figure little: 0.85 2,586 (-0.4 %), 1.0 2,602 (+0.3 %).
+
+**The reset time is the lever** (`site_sensitivity.py --reset`, and `site_run.py --reset MIN`), at
+v53 and 17.71 h, the best move rule chosen again:
+
+| Who clears a stop | Reset | The cell's uptime | Modules the rovers set a day | Days for the site |
+|---|---|---|---|---|
+| An attendant at the cell, few escalations | 1.0 min | 0.936 | 2,954 (+13.9 %) | 59.2 |
+| An attendant at the cell, 2 min | 2.0 min | 0.885 | 2,808 (+8.2 %) | 62.3 |
+| **Reference: an attendant, 20 % escalated to a technician** | **3.6 min** | **0.813** | **2,595** | **67.4** |
+| A person resets it (357's middle case, ours) | 5.0 min | 0.759 | 2,429 (-6.4 %) | 72.0 |
+| No attendant: a roaming technician | 10 min | 0.614 | 1,972 (-24.0 %) | 88.7 |
+
+Each minute a stop takes costs about 125 modules a day (5 %) near the reference. What staffs it:
+**one attendant at the cell every shift** (the crew's `cell_attendant`, "The crew"), standing within
+~30 m so that a stop is cleared in about 2 min, with the shift's technician for the escalations.
+Without the attendant the figure falls by a quarter. Every cut the rover cell makes to its failures a
+bay now reaches the site figure by itself: failures a bay -20 % gives 2,682 (+3.4 %, the cell's uptime
+0.844), where before task 361 it moved nothing (the uptime was fixed). The cell's hardware is small
+beside the stops: q halved 2,601 (+0.2 %), doubled 2,583 (-0.4 %), none 2,608 (+0.5 %).
+
 ## The crew (task 347)
 
 `reference_site.json` `crew`: the people one working system needs on the site, by trade, each with
@@ -274,6 +333,9 @@ the published bar (claimed, run 335's study, S13): by hand 11-15 modules a perso
 The system's own work at 24.4 modules a person-hour sits at Maximo's claimed 24, below Luminous's
 37.5; run 335's 59.5 a feeder-hour counted the 3 feeders only. The low crew (4 a shift) gives 42.4,
 the high (9) 19.0. Over everyone, 19.1 (14.7-31.6), above the 11-15 by hand.
+
+What this crew and the system cost, by trade, and their cost a watt beside the cost by hand (internal
+only): [`docs/site-cost/README.md`](../docs/site-cost/README.md) (task 366), computed from this model's run.
 
 ## The record
 
@@ -339,39 +401,67 @@ rover-set modules and the crew's together are the site's, the crew sets each row
 (task 339, R1); a move's unpowered steps run through the stop, timed zones build the site no later
 than plain ones and their record passes `site_check.py` (R3); the crew's trades sum to the crew a shift, its person-hours are the record's working hours
 and moves times the crews, its feeders cover the model's busy shares, the low crew gives the most
-modules a person-hour (task 347). `site_check.py` on the reference
+modules a person-hour (task 347); the cell's uptime is 1 / (1 + q + stops a second x reset), q is
+the parts table's, the rovers keep their own uptime, a shorter reset raises the figure and
+`--uptime` still sets one uptime for the cell and each rover (task 361). `site_check.py` on the reference
 record (task 339): ok. A back trip may pass under the row line of a bay its rover set (the crew's
 bays, from the aisle beside them).
 
 ## The figures at this commit
 
-`python3 site/site_run.py` after task 358 (cell v53, placing at 305's record, the envelope of 355:
-2.0 m/s in the field; 17.71 h a day, the weather's year average):
+`python3 site/site_run.py` after task 361 (cell v53, placing at 305's record, the envelope of 355:
+2.0 m/s in the field; 17.71 h a day, the weather's year average; the cell's uptime derived from a
+3.6-min reset and its parts, the rovers' 0.90):
 
 ```
 site: Bomen Solar Farm, Wagga Wagga NSW (reference), rebuilt with 620 W modules; 194480 modules of 620 W in 22880 bays, 120.6 MWdc
 inputs at solar-bay-assembly: cell v53 (cycle 153.35 / 150.38 s a bay of 9 / 8, in the cell 163.54 / 157.92 s); placing 13.391 / 12.173 s with the entry; rover 2.00 m/s, 1.00 m/s^2
-case: fleet 10, field speed 2.0 m/s, uptime 0.85, 17.71 h a day, cell never moved (rule best), 0 moves of 4.17 h
+case: fleet 10, field speed 2.0 m/s, uptime 0.81, 17.71 h a day, cell never moved (rule best), 0 moves of 4.17 h
+uptime: the cell's 0.813, derived -- stops 0.1657 / 0.1494 a bay of 9 / 8 (3.89 an hour at the bay of 9's cycle) each cleared in 3.6 min (cell_reset_min), and its hardware down 0.00603 h a working hour (site/cell_parts.csv, spares on site); each rover's 0.90 (rover_uptime, ours)
 
-modules placed a day by the working system's rovers (over the whole build): 2693
-beside it, set by others: 301 modules a day, each row's first bay (2288 bays, 10.1 % of the modules), set by the row-end crew (a telehandler and two people, ours: 10 min a bay, busy 33 % of the working time); the site's whole: 2995 modules a day
-MW a day: 1.670 MWdc
-days to build: the site 64.9, 100 MW 53.9, 1 GW 538.6; working systems for 1 GW in 90 days: 6
+modules placed a day by the working system's rovers (over the whole build): 2595
+beside it, set by others: 290 modules a day, each row's first bay (2288 bays, 10.1 % of the modules), set by the row-end crew (a telehandler and two people, ours: 10 min a bay, busy 32 % of the working time); the site's whole: 2885 modules a day
+MW a day: 1.609 MWdc
+days to build: the site 67.4, 100 MW 55.9, 1 GW 559.0; working systems for 1 GW in 90 days: 7
 the cell alone (never waiting, same hours): 3210 a day
-limit: the cell -- the cell builds 83.9 % of the working time; it waits for the cell's faults (uptime) 14.7 % (463 modules a day), the fleet 1.4 % (39 modules a day), deliveries 0.0 % (0 modules a day), the cell's moves 0.0 % (0 modules a day)
-idle: the cell 16.1 %, the rovers 36.9 % (waiting at the cell for a bay)
-rovers' time: in the cell 8.9 %, driving 36.9 %, placing and leaving 4.3 %, waiting for traffic 4.83 %, for the bay ahead 0.00 %, faults 8.1 %
+limit: the cell -- the cell builds 80.9 % of the working time; it waits for the cell's stops (resets and hardware) 18.4 % (586 modules a day), the fleet 0.7 % (18 modules a day), deliveries 0.0 % (0 modules a day), the cell's moves 0.0 % (0 modules a day)
+idle: the cell 19.1 %, the rovers 42.6 % (waiting at the cell for a bay)
+rovers' time: in the cell 8.6 %, driving 35.6 %, placing and leaving 4.2 %, waiting for traffic 4.19 %, for the bay ahead 0.00 %, faults 4.9 %
 longest laden drive 1348 m
-to the cell a day: 74.8 pallets of 36 modules, 352 tubes, 3347 rails (7.3 shuttle loads of 48 bays)
-people a shift feeding the cell (ours): 3 -- shuttle driver busy 35 %, laydown telehandler busy 14 %, yard hand at the cell busy 39 %
+to the cell a day: 72.1 pallets of 36 modules, 339 tubes, 3225 rails (7.1 shuttle loads of 48 bays)
+people a shift feeding the cell (ours): 3 -- shuttle driver busy 33 %, laydown telehandler busy 13 %, yard hand at the cell busy 37 %
 left to people (library field.md): row-end bays 10.1 % of the modules (each row's first bay joins no placed neck; published end spans 6.90-8.06 m are not enterable), set by the row-end crew and not counted in the figure; dipped ground up to 0.4-1.0 % more (run 312's fleet bound), still counted
 people a shift (reference_site.json 'crew', every number ours): 10 -- the system's 7 (yard hand 1, delivery 2, cell attendant 1, technician 1, shift lead 1, fleet supervisor 1), others' 3 (row end crew 3); a move: move crew 5 (0 moves of 4.17 h)
-person-hours a day: the system's 124.0, the site's 177.1 (7 and 10 people a shift over 17.71 h a day; the move crew 0 person-hours over the build's 64.9 days)
-modules a person-hour (simulated): the system's own work 21.7 (2693 rover-set modules a day over 124.0 person-hours); everything the site gets from the system 16.9 (2995 modules a day, rover-set and the row-end crew's, over 177.1)
-crew cases low / reference / high (each trade's in reference_site.json): people a shift, the system's 4 / 7 / 9, the site's 6 / 10 / 13; modules a person-hour (simulated), the system's 38.0 / 21.7 / 16.9, the site's 28.2 / 16.9 / 13.0
+person-hours a day: the system's 124.0, the site's 177.1 (7 and 10 people a shift over 17.71 h a day; the move crew 0 person-hours over the build's 67.4 days)
+modules a person-hour (simulated): the system's own work 20.9 (2595 rover-set modules a day over 124.0 person-hours); everything the site gets from the system 16.3 (2885 modules a day, rover-set and the row-end crew's, over 177.1)
+crew cases low / reference / high (each trade's in reference_site.json): people a shift, the system's 4 / 7 / 9, the site's 6 / 10 / 13; modules a person-hour (simulated), the system's 36.6 / 20.9 / 16.3, the site's 27.2 / 16.3 / 12.5
 the published bar (claimed, run 335's study, S13): by hand 11-15 modules a person-hour; robot-assisted crews 24 (Maximo) and 37.5 (Luminous); Gritt claims 375-500 panels a person a day (3,000-4,000 for an 8-person crew; hours not published)
-move rules tried (working days): never moved 64.9, a station each 208 rows 65.2, a station each 208 rows, moves timed to the daily stop 65.2, a station each 104 rows, moves timed to the daily stop 66.0, a station each 104 rows 66.7, a station each 52 rows, moves timed to the daily stop 67.5, a station each 52 rows 69.5, a station each 26 rows, moves timed to the daily stop 73.8, a station each 26 rows 75.1, a station each 13 rows, moves timed to the daily stop 85.4, a station each 13 rows 86.5
+move rules tried (working days): never moved 67.4, a station each 208 rows 68.1, a station each 208 rows, moves timed to the daily stop 68.1, a station each 104 rows, moves timed to the daily stop 69.0, a station each 104 rows 69.6, a station each 52 rows, moves timed to the daily stop 71.5, a station each 52 rows 72.4, a station each 26 rows, moves timed to the daily stop 77.0, a station each 26 rows 78.1, a station each 13 rows, moves timed to the daily stop 88.2, a station each 13 rows 89.4
 ```
+
+**Before and after task 361** (the cell's stops counted from their causes; before is `main` a78ca7b,
+task 358, one uptime 0.85 for the cell and each rover; `site_run.py --uptime 0.85` at this commit
+still gives 2,693):
+
+| | Before (uptime 0.85, given) | After (reset 3.6 min) | Change |
+|---|---|---|---|
+| Modules the rovers set a day | 2,693 | **2,595** | -98 (-3.6 %) |
+| Set by the row-end crew beside it; the site's whole | 301; 2,995 | 290; 2,885 | -11; -110 |
+| Days to build the site | 64.9 | 67.4 | +2.5 |
+| The cell's uptime | 0.85 (ours) | 0.813 (derived) | -0.037 |
+| Each rover's uptime | 0.85 (ours) | 0.90 (ours, run 357) | +0.05 |
+| The cell alone (never waiting, same hours) | 3,210 | 3,210 | 0 |
+| The cell builds (share of the working time) | 83.9 % | 80.9 % | -3.0 pt |
+| It waits for its stops (faults) | 14.7 % (463 a day) | 18.4 % (586 a day) | +3.7 pt |
+| It waits for the fleet | 1.4 % (39 a day) | 0.7 % (18 a day) | -0.7 pt |
+| It waits for its moves | 0.0 % (never moved) | 0.0 % (never moved) | 0 |
+| It waits for deliveries | 0.0 % (0) | 0.0 % (0) | 0 |
+| The rovers' time in faults | 8.1 % | 4.9 % | -3.2 pt |
+| Modules a person-hour, the system's own work (simulated) | 21.7 | 20.9 | -0.8 |
+
+The cell's stops alone (rovers kept at 0.85) give 2,586 (-4.0 %); the rovers' own 0.90 gives back
+0.4 %. The fall is smaller than the -7.5 % expected at line K (uptime 0.787) because v53's slower
+cycle makes 3.89 stops an hour, not 4.39 ("Stops and uptime").
 
 **Before and after task 358** (the weather counted: 20 h a day to 17.71; cell v53; the best rule
 chosen again; before is `main` b8fe2a3, after task 331 chose v53 and task 347 added the crew):
@@ -421,7 +511,8 @@ At 17.71 h and v52 (task 358 before the merge; the stop 6.29 h): low 3,095 (+0.5
 `half_built.svg` is the reference case's record at the moment half the bays are set.
 
 **Over fleets, field speeds, move rules and uptimes** (`site_run.py --sweep`, task 339, at 20 h a day and cell v52, not rerun by task 358; "never"
-and "max200" at uptime 1.0 only for the reference fleet and speed; "max200" with plain moves).
+and "max200" at uptime 1.0 only for the reference fleet and speed; "max200" with plain moves; its
+0.85 is the one uptime given before task 361, the sweep now runs the derived uptime and 1.0).
 Columns: modules the rovers set a day, MW a
 day, days for the site and for 1 GW, working systems for 1 GW in 90 days, the cell's and the
 rovers' idle shares, the cell's waits for the fleet, its moves, its faults and deliveries (%
@@ -489,9 +580,10 @@ the cell becomes the limit (the fleet, moves and deliveries cost it under 2 % of
   rule never, uptime 0.85, 3.0 m/s: fleet 10
 ```
 
-**The inputs of other programs** (`site_sensitivity.py --levers`, task 358 at 17.71 h and cell v52, not rerun at v53; the cell's failures a bay set
-only how often it stops, so they are not a lever here; the field speed is the envelope's since
-task 355, so its lines repeat the reference):
+**The inputs of other programs** (`site_sensitivity.py --levers`, task 358 at 17.71 h and cell v52, not rerun at v53; the field speed is the envelope's since
+task 355, so its lines repeat the reference). Since task 361 the cell's failures a bay are a lever:
+at v53, failures a bay -20 % gives 2,682 (+3.4 %), the cycle -10 % 2,801 (+7.9 %) from 2,595 (the
+lever lines run by task 361, `--levers` now prints both):
 
 ```
 reference: 3081 modules a day
@@ -506,7 +598,8 @@ rover: field speed 2.0 m/s, 2.0 m/s^2            3081 (+0.0 %)
 ## Assumptions of ours
 
 Every value below is ours (`reference_site.json`) but the move, derived from its steps (above), and
-the hours, derived from the weather (above, "Weather"; the 20 h window they come from is ours).
+the hours, derived from the weather (above, "Weather"; the 20 h window they come from is ours), and
+the cell's uptime, derived from its stops (above, "Stops and uptime"; the three task 361 rows are at v53).
 Modules the rovers set a day at the reference case (3,081) with the value halved and doubled, the
 best move rule chosen again each time (`site_sensitivity.py`, task 358: 17.71 h, cell v52, the
 envelope of 355; not rerun at v53, where the reference is 2,693); the five the figure is most sensitive to first.
@@ -514,7 +607,9 @@ envelope of 355; not rerun at v53, where the reference is 2,693); the five the f
 | Assumption | Value | Basis | Halved | Doubled |
 |---|---|---|---|---|
 | Hours worked a day | 17.71 h, every day (derived) | the window of 20 h (06:00-02:00, ours: two 10 h shifts; 4 h for shift changes, charging the fleet, daily checks) less the weather's 2.29 h a day ("Weather"; its three limit sets there) | 8.86 h: 1,540 (-50.0 %) | 24 h (bound): 4,162 (+35.1 %) |
-| Uptime (cell and each rover) | 0.85 | a first machine below the 90 % availability of a world-class line (S7); faults drawn after each bay at the cell's own failures a bay, after each trip at 0.10 a rover | 0.425: 1,548 (-49.8 %) | 1.0 (bound): 3,593 (+16.6 %) |
+| Minutes to clear a stop of the cell (task 361; at v53, reference 2,595) | 3.6 min | an attendant at the cell clears a stop in 2 min (S16, S17), 20 % escalated to a technician at 10 min (share ours; time S17); the cell's uptime is derived from it (0.813, "Stops and uptime") | 1.8: 2,837 (+9.3 %) | 7.2: 2,204 (-15.0 %) |
+| Each rover's uptime (task 361; at v53) | 0.90 | run 357: hardware q 0.00805, 0.10 stops a trip, 15 min to reach and reset a rover (ours) | 0.45: 2,531 (-2.5 %) | 1.0 (bound): 2,602 (+0.3 %) |
+| The cell's hardware downtime (task 361; at v53) | 0.00603 h an hour (derived) | `cell_parts.csv`: each part's count x MTTR / MTBF, the arms' MTBF published (S18), the rest ours, spares on site | 0.00302: 2,601 (+0.2 %) | 0.01206: 2,583 (-0.4 %) |
 | Kits the cell's yard holds | 2 | room for the next load while one is used | 1: 2,305 (-25.2 %): the cell waits for every load | 4: 3,081 (0.0 %) |
 | Bays a row | 10 (85 modules) | published NX rows hold 78-89 modules; 10 keeps the owner's mix in every row | 5: 2,699 (-12.4 %): a row's first bay is a fifth of the modules | 20: 3,263 (+5.9 %) |
 | Columns of blocks | 4 (x 11 bands) | a square field like Bomen's | 2: 3,011 (-2.3 %) | 8: 3,095 (+0.5 %) |
@@ -522,7 +617,7 @@ envelope of 355; not rerun at v53, where the reference is 2,693); the five the f
 | The row-end crew's time a bay | 600 s | a telehandler and two people lift the bay off the rover and seat it ("Who sets a bay") | 300 s: 3,081 (0.0 %) | 1,200 s: 3,064 (-0.5 %) |
 | Corridor width | 20 m | two lanes with headland for a laden turn, the cell's pad between | 10 m: 3,070 (-0.4 %) | 40 m: 3,070 (-0.4 %) |
 | Gap kept between rovers | 1 m | beyond their half lengths | 0.5: 3,081 (0.0 %) | 2: 3,080 (0.0 %) |
-| Rover stops a trip | 0.10 | how often (not how long: the uptime) | 0.05: 3,081 (0.0 %) | 0.20: 3,081 (0.0 %) |
+| Rover stops a trip | 0.10 | how often (not how long: the rovers' uptime) | 0.05: 3,081 (0.0 %) | 0.20: 3,081 (0.0 %) |
 | Road width | 6 m | a 4 m track (S5) and the inverter stations' pads | 3: 3,081 (0.0 %) | 12: 3,081 (0.0 %) |
 | Lateral acceleration at a corner | 1.0 m/s² | about a tenth of the rover's tip limit | no change | no change |
 | A shuttle load | 48 bays | 12 pallets, 48 tubes, 456 rails, about 21 t on a 13.6 m flatbed | no change | no change |
@@ -532,9 +627,11 @@ envelope of 355; not rerun at v53, where the reference is 2,693); the five the f
 | Unladen speed | the laden field speed | the step on the tyres binds it, not the load | not varied | |
 
 The fleet (10, the owner's) and the field speed (the envelope's) are not ours: the sweep below
-varies them. The working figure rests most on the hours and the uptime: the hours are a window of
-ours less a measured weather loss at derived limits, the uptime is ours and not measured: a cell
-that has not yet run has no uptime to cite.
+varies them. The working figure rests most on the hours and the cell's reset time: the hours are a
+window of ours less a measured weather loss at derived limits; the reset is published for an
+attended cell (S16, S17) but its escalated share is ours, and a cell that has not yet run has no
+stops of its own to time. Before task 361 the uptime 0.85 (cell and each rover, ours: S7, a first
+machine below a world-class line's 90 %) stood here: halved 1,548 (-49.8 %), 1.0 3,593 (+16.6 %) at v52.
 
 ## Left to people (library `field.md`)
 

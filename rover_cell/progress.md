@@ -152,7 +152,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | mass_in_transit_kg | 10845.8 kg | 8275.1 kg | -2570.7 kg |
 | one_bay_s | 163.54 s | 160.32 s | -3.23 s |
 | part_count | 37 | 37 | 0 |
-| physics_share | 0 | 0 | 0 |
+| physics_share | 0.899 | 0 | -0.899 (measured → counted) |
 | placement_mm | none | none | not comparable: not known |
 | plan_s | none | none | not comparable: not known |
 | robotics_in_transit_kg | 5865.0 kg | 3748.6 kg | -2116.4 kg |
@@ -177,7 +177,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | not ranked | one_bay_s | 163.54 | s | - | planned | bay 0 of the committed plan alone, from the start of its tube_in to the end of its bay_out |
 | not ranked | interval_s | 147.89 | s | - | planned | from the end of bay 1's bay_out to the end of bay 2's |
 | P0 | failures_per_bay | 0.166 | - | lower | modelled | count of operations by kind x rates of scores/rates.json; 100% of it on rates of basis ours |
-| P0 | physics_share | 0 | - | higher | counted | no committed, repeatable run in physics of this layout's arms and parts |
+| P0 | physics_share | 0.899 | - | higher | measured | physics/rover_cell_line_l.json: steps 126 (module_arm 22 of 23, nut_arm_0 10 of 10, nut_arm_1 10 of 10, rail_arm_0 15 of 15, rail_arm_1 15 of 15, rivet_arm_0a 15 of 15, rivet_arm_0b 15 of 15, rivet_arm_1a 12 of 12, rivet_arm_1b 12 of 12) of modules 0, 2, 1, 4, 3, 6, 5, 8, 7 (9 of the record's 9 takes of one bay) and rails 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 (10 of the record's 10 rail sets) carried out in physics, 147.090674 s of one bay's 163.541178 s counted |
 | P1 | part_count | 37 | - | lower | counted | pieces of equipment by the rule of layout/scorecard.md |
 | P1 | arms | 9 | arms | lower | counted | arms of the layout |
 | P1 | driven_axes | 66 | - | lower | counted | arm joints, tracks, driven tools and grips by the rule of layout/scorecard.md |
@@ -227,7 +227,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | mass_in_transit_kg | 13201.7 kg | 10845.8 kg | -2355.9 kg |
 | one_bay_s | 146.95 s | 163.54 s | +16.59 s |
 | part_count | 39 | 37 | -2 |
-| physics_share | 0.902 | 0 | -0.902 (measured → counted) |
+| physics_share | 0.902 | 0.899 | -0.0022 |
 | placement_mm | none | none | not comparable: not known |
 | plan_s | none | none | not comparable: not known |
 | robotics_in_transit_kg | 7824.0 kg | 5865.0 kg | -1959.0 kg |

@@ -1,0 +1,255 @@
+{
+ "about": "Every input of site_cost.py that is not a price of an item and not a figure of the site model (site/site_run.py and site/site_crew.py give the cell, the fleet, MW a day, the hours a day, the row-end crew's modules and the crew by trade at run time). Each has a low and a high (or one value) and its basis: published (with URL and date), derived, or ours.",
+ "fx_usd": {
+  "USD": 1.0,
+  "EUR": 1.1,
+  "GBP": 1.3,
+  "basis": "ours: rounded rates for converting quoted prices; not looked up"
+ },
+ "fleet": {
+  "source": "the site model's reference case (site/reference_site.json operations, read at run time)"
+ },
+ "lives_years": [
+  3,
+  5,
+  10
+ ],
+ "utilisations": [
+  0.5,
+  0.8
+ ],
+ "utilisation_basis": "the task: share of the year's days worked; relocation days between sites fall in the days not worked (ours)",
+ "capital_recovery": {
+  "basis": "ours: straight line over the life, no salvage and no interest; an 8 %/yr capital charge is shown as a sensitivity",
+  "interest_sensitivity": 0.08
+ },
+ "people": {
+  "about": "Each trade of site/reference_site.json 'crew' (task 347) is paid at the mean of its occupations' published wages, weighted by the people of its reference crew; site_cost.py fails if a trade has no wage. The wages are published (BLS OEWS May 2025, national, all industries, hourly mean wage, series OEUN0000000000000<SOC>03, fetched 2026-12-09 from the BLS public API); which occupation stands for which trade is ours.",
+  "date": "2026-12-09",
+  "wages": {
+   "yard_hand": {
+    "occupations": [
+     {
+      "soc": "53-7051",
+      "title": "industrial truck and tractor operators",
+      "usd_per_hour": 23.25,
+      "n": 1,
+      "url": "https://api.bls.gov/publicAPI/v1/timeseries/data/OEUN000000000000053705103"
+     }
+    ],
+    "mapping": "ours: the yard hand drives the yard's telehandler"
+   },
+   "delivery": {
+    "occupations": [
+     {
+      "soc": "53-3032",
+      "title": "heavy and tractor-trailer truck drivers",
+      "usd_per_hour": 28.71,
+      "n": 1,
+      "url": "https://api.bls.gov/publicAPI/v1/timeseries/data/OEUN000000000000053303203"
+     },
+     {
+      "soc": "53-7051",
+      "title": "industrial truck and tractor operators",
+      "usd_per_hour": 23.25,
+      "n": 1,
+      "url": "https://api.bls.gov/publicAPI/v1/timeseries/data/OEUN000000000000053705103"
+     }
+    ],
+    "mapping": "ours: the shuttle driver and the laydown telehandler operator"
+   },
+   "cell_attendant": {
+    "occupations": [
+     {
+      "soc": "51-9161",
+      "title": "computer numerically controlled tool operators",
+      "usd_per_hour": 26.11,
+      "n": 1,
+      "url": "https://api.bls.gov/publicAPI/v1/timeseries/data/OEUN000000000000051916103"
+     }
+    ],
+    "mapping": "ours: an operator tending automated machines; BLS has no robot-cell attendant"
+   },
+   "technician": {
+    "occupations": [
+     {
+      "soc": "49-9041",
+      "title": "industrial machinery mechanics",
+      "usd_per_hour": 32.91,
+      "n": 1,
+      "url": "https://api.bls.gov/publicAPI/v1/timeseries/data/OEUN000000000000049904103"
+     }
+    ],
+    "mapping": "ours"
+   },
+   "shift_lead": {
+    "occupations": [
+     {
+      "soc": "51-1011",
+      "title": "first-line supervisors of production and operating workers",
+      "usd_per_hour": 36.83,
+      "n": 1,
+      "url": "https://api.bls.gov/publicAPI/v1/timeseries/data/OEUN000000000000051101103"
+     }
+    ],
+    "mapping": "ours"
+   },
+   "fleet_supervisor": {
+    "occupations": [
+     {
+      "soc": "17-3024",
+      "title": "electro-mechanical and mechatronics technologists and technicians",
+      "usd_per_hour": 36.74,
+      "n": 1,
+      "url": "https://api.bls.gov/publicAPI/v1/timeseries/data/OEUN000000000000017302403"
+     }
+    ],
+    "mapping": "ours: robotics technicians fall in this occupation"
+   },
+   "row_end_crew": {
+    "occupations": [
+     {
+      "soc": "47-2073",
+      "title": "operating engineers and other construction equipment operators",
+      "usd_per_hour": 31.87,
+      "n": 1,
+      "url": "https://api.bls.gov/publicAPI/v1/timeseries/data/OEUN000000000000047207303"
+     },
+     {
+      "soc": "47-2231",
+      "title": "solar photovoltaic installers",
+      "usd_per_hour": 27.84,
+      "n": 2,
+      "url": "https://api.bls.gov/publicAPI/v1/timeseries/data/OEUN000000000000047223103"
+     }
+    ],
+    "mapping": "ours: the telehandler's operator and two who seat and fasten the bay"
+   },
+   "move_crew": {
+    "occupations": [
+     {
+      "soc": "53-3032",
+      "title": "heavy and tractor-trailer truck drivers",
+      "usd_per_hour": 28.71,
+      "n": 2,
+      "url": "https://api.bls.gov/publicAPI/v1/timeseries/data/OEUN000000000000053303203"
+     },
+     {
+      "soc": "49-9096",
+      "title": "riggers",
+      "usd_per_hour": 32.12,
+      "n": 2,
+      "url": "https://api.bls.gov/publicAPI/v1/timeseries/data/OEUN000000000000049909603"
+     },
+     {
+      "soc": "17-3031",
+      "title": "surveying and mapping technicians",
+      "usd_per_hour": 27.89,
+      "n": 1,
+      "url": "https://api.bls.gov/publicAPI/v1/timeseries/data/OEUN000000000000017303103"
+     }
+    ],
+    "mapping": "ours: site/README.md's move crew, two truck drivers, two riggers and a surveyor"
+   }
+  },
+  "hours_paid_per_worked_day": [
+   20,
+   24
+  ],
+  "hours_basis": "ours: the shift trades are paid the two 10 h shifts of the 20 h window whether the weather stops the work or not (the model works 17.71 h of them), up to 24 with hand-overs; the move crew is paid its own hours (site_crew.py)",
+  "loaded_factor": [
+   1.5,
+   2.0
+  ],
+  "loaded_basis": "ours: burden, per diem and travel; run 335 used 2.0 for the hand crew"
+ },
+ "power": {
+  "cell_kw_avg": [
+   30,
+   60
+  ],
+  "cell_basis": "ours: ten arms, a 11 kW compressor, four rivet supply units, vacuum, computers; averaged over the working hours",
+  "rover_kw_avg": [
+   1.5,
+   3.0
+  ],
+  "rover_basis": "ours: drive peak 9.3 kW (interfaces/rover_envelope.json drive_power_peak) for 27 % of the time driving (site/README.md), masts 3.3 kW peak, sensors 71 W",
+  "usd_per_kwh": [
+   0.0862,
+   0.1341
+  ],
+  "price_basis": "published: EIA 2025 average retail price, industrial 8.62 and commercial 13.41 cents/kWh",
+  "url": "https://www.eia.gov/energyexplained/electricity/prices-and-factors-affecting-prices.php",
+  "date": "2026-12-09",
+  "hours_basis": "the site model's working hours a day (17.71 at task 358's weather), read at run time"
+ },
+ "wear": {
+  "share_of_hardware_a_year": [
+   0.05,
+   0.1
+  ],
+  "basis": "ours from guides: robotomated 5-15 % of purchase price a year, 6-axis arms 5-8 % or 7-12 % (search summary)",
+  "url": "https://robotomated.com/learn/cost/robot-maintenance-cost-annual",
+  "date": "2026-12-09"
+ },
+ "transport": {
+  "miles_between_sites": [
+   300,
+   1500
+  ],
+  "miles_basis": "ours",
+  "heavy_loads": 2,
+  "heavy_basis": "derived (library cell-mass-and-transport): one skid a truck; the pair is 1,328 lb over 80,000 lb on one",
+  "heavy_usd_per_mile": [
+   3.4,
+   5.0
+  ],
+  "heavy_basis_rate": "published: Freight Sidekick RGN/lowboy USD 3.40-4.25 over 500 miles, 4.25-5.00 under (search summary)",
+  "heavy_url": "https://freightsidekick.com/resources/cost-guides/specialized-heavy-haul-rates",
+  "rovers_a_load": 2,
+  "rovers_load_basis": "derived: a 5.2 x 1.4 m rover; two fit along a 48 ft (14.6 m) deck, not two abreast on 2.59 m",
+  "other_loads": 1,
+  "other_basis": "ours: stands, compressor, spares",
+  "flat_usd_per_mile": [
+   2.85,
+   3.4
+  ],
+  "flat_basis": "published: DAT step deck 2025 average as cited by a carrier guide (search summary)",
+  "flat_url": "https://freightsidekick.com/resources/cost-guides/step-deck-rates",
+  "per_load_fees": [
+   500,
+   1500
+  ],
+  "fees_basis": "ours: permits, loading, tarping",
+  "move_labour_usd": [
+   15000,
+   40000
+  ],
+  "move_labour_basis": "ours: crew to set the skids (library: winch-off, survey, jacks) and recommission",
+  "date": "2026-12-09"
+ },
+ "hand": {
+  "hours_per_mw": [
+   118,
+   244
+  ],
+  "hours_basis": "published via vendor: Eclipse-M time study for Nevados, mechanical tracker install by hand (run 335 [S3])",
+  "hours_url": "https://nevados.solar/?p=7894",
+  "modules_per_person_hour": [
+   11,
+   15
+  ],
+  "modules_basis": "published via press: 90-120 modules a person in an 8 h day (RenewEconomy) and about 12 an hour (Maximo via PV Tech), run 335 [S9][S11]",
+  "modules_url": "https://reneweconomy.com.au/chinese-robot-does-job-of-three-to-four-humans-installing-thousands-of-panels-at-australian-solar-project/",
+  "module_w": 620,
+  "module_w_basis": "site/reference_site.json (run 333)",
+  "usd_per_hour": 50,
+  "rate_basis": "run 335: BLS solar PV installer median USD 24.93 x 2 (the factor ours)",
+  "rate_url": "https://www.bls.gov/ooh/construction-and-extraction/solar-photovoltaic-installers.htm",
+  "source_doc": "docs/site-buyers/README.md on branch org/335-find-what-a-solar-builder (5981a13)"
+ },
+ "spares": {
+  "basis": "ours: the cell's kit is the 'spare_on_site' column of site/cell_parts.csv (task 361's parts table; its uptime assumes these spares on site), each priced at its own line of prices.csv where one exists, else ours; the fleet's kit (one wheel drive, one steering actuator, two inverters, two tyres, a battery pack, a scanner, a profiler, a navigation set and a charger for each 10 rovers) is ours. Bought once with the system, a capital line; wear (below) stays the yearly cost of parts used",
+  "fleet_rovers_a_kit": 10
+ }
+}
