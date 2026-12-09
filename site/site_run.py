@@ -129,7 +129,7 @@ def figures(inp, r):
           inp["cell"][8]["cycle_s"], inp["cell"][9]["one_bay_s"], inp["cell"][8]["one_bay_s"],
           inp["placing"][9]["placed_s"], inp["placing"][8]["placed_s"], inp["rover"]["speed_travel"],
           inp["rover"]["accel_travel"]))
-    w("case: fleet %d, field speed %.1f m/s, uptime %.2f, %.0f h a day, cell %s (rule %s), %d moves of %.2f h" % (
+    w("case: fleet %d, field speed %.1f m/s, uptime %.2f, %g h a day, cell %s (rule %s), %d moves of %.2f h" % (
         r["fleet"], r["speed"], r["uptime"], r["hours_a_day"], zone_name(r["rows_per_zone"], r["in_stop"]), r["rule"],
         r["moves"], r["move_h"]))
     w("")

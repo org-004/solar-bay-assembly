@@ -1,0 +1,67 @@
+"""site_weather.py: the weather tables at a tree (task 358), as the site model's users read them.
+
+site/weather/weather.sh writes site/weather/tables.md (task 356's study, tables A1-A3) and
+site/weather/start_month.csv from the fetched records; this module reads those committed files and
+never the raw data:
+  - limits(tree): table A2's hours lost a day over the year at each limit set ("stricter",
+    "proposed", "looser"), and by month (lost(tree)[set][month]);
+  - hours_a_day(tree, window_h): the window less the year's loss at each set (the model's input
+    at "proposed": site/reference_site.json hours_a_day, held to it by //site:weather_test);
+  - calendar_days(tree, need_h): the calendar days from the 1st of each month to work need_h
+    hours at the proposed limits (the mean of the 2015-2023 starts' hours banked, linear between
+    days).
+"""
+
+import os
+
+SETS = ("stricter", "proposed", "looser")
+MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+
+
+def _dir(tree):
+    return os.path.join(tree, "site", "weather")
+
+
+def lost(tree):
+    """{set: {month or 'Year': hours lost a day}} from table A2 of tables.md."""
+    with open(os.path.join(_dir(tree), "tables.md")) as f:
+        text = f.read()
+    a2 = text[text.index("## A2 "):text.index("## A3 ")]
+    rows = [r for r in a2.splitlines() if r.startswith("| ")]
+    head = [c.strip().strip("*") for c in rows[0].strip("|").split("|")]
+    out = {s: {} for s in SETS}
+    for r in rows[1:]:
+        cells = [c.strip().strip("*") for c in r.strip("|").split("|")]
+        for s in SETS:
+            out[s][cells[0]] = float(cells[head.index(s)])
+    if sorted(out["proposed"]) != sorted(MONTHS + ("Year",)):
+        raise ValueError("tables.md: table A2 has rows %s" % sorted(out["proposed"]))
+    return out
+
+
+def limits(tree):
+    return {s: v["Year"] for s, v in lost(tree).items()}
+
+
+def hours_a_day(tree, window_h):
+    return {s: round(window_h - v, 2) for s, v in limits(tree).items()}
+
+
+def calendar_days(tree, need_h):
+    """{month: calendar days from its 1st to work need_h hours at the proposed limits}."""
+    with open(os.path.join(_dir(tree), "start_month.csv")) as f:
+        lines = f.read().split()
+    cols = lines[0].split(",")
+    banked = {m: [0.0] for m in MONTHS}
+    for line in lines[1:]:
+        v = line.split(",")
+        for m in MONTHS:
+            banked[m].append(float(v[cols.index(m)]))
+    out = {}
+    for m in MONTHS:
+        b = banked[m]
+        n = next((i for i in range(1, len(b)) if b[i] >= need_h), None)
+        if n is None:
+            raise ValueError("start_month.csv: %s banks %.0f h, under %.0f" % (m, b[-1], need_h))
+        out[m] = n - 1 + (need_h - b[n - 1]) / (b[n] - b[n - 1])
+    return out

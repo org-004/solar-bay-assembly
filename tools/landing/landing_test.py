@@ -141,7 +141,7 @@ def sources(got):
         r"; (\d+) modules of [\d.]+ W in (\d+) bays, ([\d.]+) MWdc", s, 3)
     want["hero_bays_set"] = int(want["site_bays"] * 0.5)   # the drawing is taken when half are set
     want["fleet"], want["hours_a_day"], want["moves"] = grab(
-        r"case: fleet (\d+), field speed [\d.]+ m/s, uptime [\d.]+, (\d+) h a day, .*?, (\d+) moves of", s, 3)
+        r"case: fleet (\d+), field speed [\d.]+ m/s, uptime [\d.]+, ([\d.]+) h a day, .*?, (\d+) moves of", s, 3)
     m = re.search(r"people a shift \(reference_site.json 'crew', every number ours\): (\d+) -- the system's \d+ "
                   r"\(([^)]*)\), others' \d+ \(([^)]*)\); a move: move crew (\d+) ", s)
     if not m:

@@ -146,9 +146,12 @@ cc_test(
 # 0 and +/-0.8 degrees, clamped after both are located and after module 0 is
 # pinned (bay/shared_rail_physics_test.cc, bay/strap_clamp.h).
 #   bazel test --config=agent //bay:strap_clamp_physics_weekly_test
+# 338 s alone in a slot; past 900 s on CI beside three other tests (weekly
+# 48221246313), hence the eternal timeout.
 cc_test(
     name = "strap_clamp_physics_weekly_test",
     size = "large",
+    timeout = "eternal",
     srcs = [
         "locate_scene.h",
         "shared_rail_physics_test.cc",
@@ -198,6 +201,7 @@ cc_test(
 cc_test(
     name = "tube_turn_physics_weekly_test",
     size = "large",
+    timeout = "eternal",
     srcs = [
         "locate_scene.h",
         "shared_rail_physics_test.cc",

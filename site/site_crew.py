@@ -71,7 +71,7 @@ def lines(inp, r):
           ", ".join("%s %d" % (x[1].replace("_", " "), x[4]) for x in shift_rows if x[2] == "system"),
           c["shift"]["others"], ", ".join("%s %d" % (x[1].replace("_", " "), x[4]) for x in shift_rows if x[2] == "others"),
           ", ".join("%s %d (%d moves of %.2f h)" % (x[1].replace("_", " "), x[4], r["moves"], r["move_h"]) for x in move_rows)))
-    w("person-hours a day: the system's %.1f, the site's %.1f (%d and %d people a shift over %.0f h a day; the move "
+    w("person-hours a day: the system's %.1f, the site's %.1f (%d and %d people a shift over %g h a day; the move "
       "crew %.0f person-hours over the build's %.1f days)" % (
           c["per_day"]["system"], c["per_day"]["site"], c["shift"]["system"], c["shift"]["site"], r["hours_a_day"],
           sum(x[5] for x in move_rows), r["days"]))
