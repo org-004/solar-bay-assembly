@@ -198,6 +198,38 @@ cc_test(
 
 # Draws a layout in a window, in a state of the bay or at a work point.
 #   bazel run --config=opt //layout:viewer_layout -- below --state finished
+# Task 432: the cell's rover in the viewer drawn with the rover's look
+# (viewer/rover_look.h), the drawing the field's scene uses too; the model's
+# checked rover boxes are not changed (layout/view_rover.h).
+cc_library(
+    name = "view_rover",
+    srcs = ["view_rover.cc"],
+    hdrs = ["view_rover.h"],
+    deps = [
+        ":layout",
+        "//interfaces:rover_envelope",
+        "//viewer:rover_look",
+        "@mujoco",
+    ],
+)
+
+cc_test(
+    name = "view_rover_test",
+    size = "small",
+    srcs = ["view_rover_test.cc"],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + ["//interfaces:rover_envelope.json"],
+    env = LAYOUT_ENV | {"ENVELOPE_PATH": "$(rootpath //interfaces:rover_envelope.json)"},
+    deps = [
+        ":layout",
+        ":layout_model",
+        ":view_rover",
+        "//core:mj_handles",
+        "//viewer:rover_look",
+        "@googletest//:gtest_main",
+        "@mujoco",
+    ],
+)
+
 cc_binary(
     name = "viewer_layout",
     srcs = [
@@ -207,13 +239,14 @@ cc_binary(
         "view_line_motion.cc",
         "view_line_motion.h",
     ],
-    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES,
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES + ["//interfaces:rover_envelope.json"],
     env = LAYOUT_ENV | {"PLAN_DIR": "rover_cell/plans"},
     deps = [
         ":layout",
         ":layout_check",
         ":layout_model",
         ":layout_plan",
+        ":view_rover",
         "//core:mj_handles",
         "//physics:physics_run",
         "//viewer:viewer_lib",

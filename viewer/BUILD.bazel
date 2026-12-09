@@ -1,4 +1,5 @@
 load("@rules_cc//cc:cc_library.bzl", "cc_library")
+load("@rules_cc//cc:cc_test.bzl", "cc_test")
 
 # The window, mouse, keys and real-time loop shared by every viewer below and
 # by programs that drive a simulation in a window. Include as
@@ -14,5 +15,28 @@ cc_library(
         "//core:mj_handles",
         "@glfw",
         "@mujoco",
+    ],
+)
+
+# Task 432: the rover's look, the one drawing of the rover that the cell's
+# viewer (layout/view_rover.h) and the field's scene
+# (field_placement/placement_visual.cc) draw. Include as "viewer/rover_look.h".
+cc_library(
+    name = "rover_look",
+    visibility = [
+        "//field_placement:__pkg__",
+        "//layout:__pkg__",
+    ],
+    srcs = ["rover_look.cc"],
+    hdrs = ["rover_look.h"],
+)
+
+cc_test(
+    name = "rover_look_test",
+    size = "small",
+    srcs = ["rover_look_test.cc"],
+    deps = [
+        ":rover_look",
+        "@googletest//:gtest_main",
     ],
 )

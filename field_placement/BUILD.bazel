@@ -42,6 +42,22 @@ cc_test(
     ],
 )
 
+# Task 432: the scene's rover is the rover's look (viewer/rover_look.h).
+cc_test(
+    name = "placement_visual_test",
+    size = "small",
+    srcs = ["placement_visual_test.cc"],
+    data = ["//interfaces:rover_envelope.json"],
+    deps = [
+        ":joint_model",
+        ":placement_model",
+        ":rover_machine",
+        "//viewer:rover_look",
+        "@googletest//:gtest_main",
+        "@mujoco",
+    ],
+)
+
 cc_library(
     name = "joint_model",
     srcs = ["joint_model.cc"],
@@ -74,6 +90,7 @@ cc_library(
     deps = [
         ":joint_model",
         ":rover_machine",
+        "//viewer:rover_look",
     ],
 )
 
