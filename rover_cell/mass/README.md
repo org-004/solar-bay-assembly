@@ -35,6 +35,13 @@ add rows of its own. Then write its cards again (`bazel run //layout:score_layou
   f2ddc8d): the purpose-built skid of each platform as its items (`category` `skid`): members
   `derived` (AISC section weights, sized by 325's rules), fittings and welds `ours`.
   Skid a 3,204.7 kg, skid b 2,932.6 kg (325 prints 3,204.6: its items rounded to 0.1 kg here).
+- Run 344 (`docs/rover-cell-skids/skid.py` on main): K's own skid and pedestal rows (`layouts`
+  `rover_cell_line_k` only), sized to the base stiffness the arms need (R1 of
+  `docs/rover-cell-skids/README.md`: the tilt that changes during a stop, the pad in series,
+  against the tightest tolerance at reach) instead of 325's 0.1 mrad rule, with runners placed on
+  the kicker rollers where they serve the arms and an aluminium walkway grating. Skid a 1,936.1 kg
+  + pedestals 1,380, skid b 1,891.1 + 1,160, against J's skid and 321's pedestals (a 3,204.7 +
+  1,430, b 2,932.6 + 1,130): −2,330.1 kg. I and J keep 325's skid and 321's pedestals.
 - Line K (run 319): J's rivet-arm rows with K's four arms (two a platform, bases at 0.45 m, so
   321's 125 kg pedestal), four rivet guns, four GAV HF supply units and four hose packages. No
   new mass or source.
@@ -45,13 +52,13 @@ add rows of its own. Then write its cards again (`bazel run //layout:score_layou
 |---|---|---|---|---|
 | `rover_cell_line_i` (baseline only, never chosen) | 16,838.1 | 8,848.8 | 7,989.3 | 5,692 |
 | `rover_cell_line_j` | 19,994.9 | 10,417.2 | 9,577.7 | 10,556 |
-| `rover_cell_line_k` | 16,978.5 | 8,919.0 | 8,059.5 | 7,824 |
+| `rover_cell_line_k` | 14,648.4 (16,978.5 before run 344) | 7,600.5 | 7,047.9 | 7,824 |
 
 ## What the rows do not settle
 
-- The skid's cross members are sized under line J's arms (325); I and K carry the same skid.
-  325's `skid.py --layout` run on K's arms gives skid a 3,062.3 kg and b 2,904.5 kg, 170.4 kg
-  less than J's: not taken here (task 329 designs no skid), so K's figure is that much high.
+- I and J carry 325's skid (sized to 0.1 mrad under line J's arms) and 321's pedestals; run
+  344's skid would lighten them too (`skid.py --layout rover_cell_line_j`), not taken (task 344
+  scores K).
 - The air compressor (450 kg, ours) is sized for eight GAV HF units; K has four.
 - Rovers (1,500 kg each, ours) are not in the cell's figure: they leave with the bays
   (field placement reports the fleet). Road weight and trucks are in 321's and 325's READMEs.

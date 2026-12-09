@@ -71,16 +71,16 @@
     {
       "name": "mass_in_transit_kg",
       "rank": "P0",
-      "value": 16978.5,
+      "value": 14648.4,
       "unit": "kg",
       "better": "lower",
       "known": "counted",
-      "basis": "the whole cell in transit, everything counted (owner, 2026-12-08): the sum of its 100 rows of rover_cell/mass/rows.csv; published 5653.2, derived 7915.1, ours 3410.2 kg; no generator (the cell runs on site power)"
+      "basis": "the whole cell in transit, everything counted (owner, 2026-12-08): the sum of its 99 rows of rover_cell/mass/rows.csv; published 5653.2, derived 5671.6, ours 3323.6 kg; no generator (the cell runs on site power)"
     },
     {
       "name": "transit_load_a_kg",
       "rank": "beside",
-      "value": 8919.0,
+      "value": 7600.5,
       "unit": "kg",
       "better": "lower",
       "known": "counted",
@@ -89,7 +89,7 @@
     {
       "name": "transit_load_b_kg",
       "rank": "beside",
-      "value": 8059.5,
+      "value": 7047.9,
       "unit": "kg",
       "better": "lower",
       "known": "counted",
@@ -98,16 +98,16 @@
     {
       "name": "assumed_kg",
       "rank": "P1",
-      "value": 11325.3,
+      "value": 8995.2,
       "unit": "kg",
       "better": "lower",
       "known": "counted",
-      "basis": "kilograms whose basis is not published: derived 7915.1 + ours 3410.2"
+      "basis": "kilograms whose basis is not published: derived 5671.6 + ours 3323.6"
     },
     {
       "name": "assumed_kg_derived",
       "rank": "beside",
-      "value": 7915.1,
+      "value": 5671.6,
       "unit": "kg",
       "better": "lower",
       "known": "counted",
@@ -116,7 +116,7 @@
     {
       "name": "assumed_kg_ours",
       "rank": "beside",
-      "value": 3410.2,
+      "value": 3323.6,
       "unit": "kg",
       "better": "lower",
       "known": "counted",
@@ -258,7 +258,7 @@
     },
     {
       "name": "transit_load_a_kg",
-      "figure": 8919.0,
+      "figure": 7600.5,
       "limit": 13608.0,
       "unit": "kg",
       "holds": "<=",
@@ -267,7 +267,7 @@
     },
     {
       "name": "transit_load_b_kg",
-      "figure": 8059.5,
+      "figure": 7047.9,
       "limit": 13608.0,
       "unit": "kg",
       "holds": "<=",
@@ -706,15 +706,6 @@
     },
     {
       "platform": "a",
-      "category": "pedestals",
-      "item": "pedestal, rail arms (rail_arm_0/1), base at 1.10 m",
-      "qty": 2,
-      "unit_kg": 225.0,
-      "kg": 450.0,
-      "basis": "derived"
-    },
-    {
-      "platform": "a",
       "category": "controllers",
       "item": "KR C4 smallsize-2 cabinet, rail arms (rail_arm_0/1)",
       "qty": 2,
@@ -766,15 +757,6 @@
       "unit_kg": 1077.0,
       "kg": 1077.0,
       "basis": "published"
-    },
-    {
-      "platform": "a",
-      "category": "pedestals",
-      "item": "pedestal, module arm (module_arm_a), base at 1.20 m",
-      "qty": 1,
-      "unit_kg": 730.0,
-      "kg": 730.0,
-      "basis": "derived"
     },
     {
       "platform": "a",
@@ -832,15 +814,6 @@
     },
     {
       "platform": "b",
-      "category": "pedestals",
-      "item": "pedestal, module arm (module_arm_b), base at 1.20 m",
-      "qty": 1,
-      "unit_kg": 730.0,
-      "kg": 730.0,
-      "basis": "derived"
-    },
-    {
-      "platform": "b",
       "category": "controllers",
       "item": "KR C4 cabinet, module arm (module_arm_b)",
       "qty": 1,
@@ -892,15 +865,6 @@
       "unit_kg": 55.0,
       "kg": 110.0,
       "basis": "published"
-    },
-    {
-      "platform": "b",
-      "category": "pedestals",
-      "item": "pedestal, nut arms (nut_arm_0/1), base at 0.85 m",
-      "qty": 2,
-      "unit_kg": 75.0,
-      "kg": 150.0,
-      "basis": "derived"
     },
     {
       "platform": "b",
@@ -1174,15 +1138,6 @@
     },
     {
       "platform": "a",
-      "category": "pedestals",
-      "item": "pedestal, rivet arms (rivet_arm_0a/1a), base at 0.45 m",
-      "qty": 2,
-      "unit_kg": 125.0,
-      "kg": 250.0,
-      "basis": "derived"
-    },
-    {
-      "platform": "a",
       "category": "controllers",
       "item": "KR C4 smallsize-2 cabinet, rivet arms (rivet_arm_0a/1a)",
       "qty": 2,
@@ -1234,15 +1189,6 @@
       "unit_kg": 255.0,
       "kg": 510.0,
       "basis": "published"
-    },
-    {
-      "platform": "b",
-      "category": "pedestals",
-      "item": "pedestal, rivet arms (rivet_arm_0b/1b), base at 0.45 m",
-      "qty": 2,
-      "unit_kg": 125.0,
-      "kg": 250.0,
-      "basis": "derived"
     },
     {
       "platform": "b",
@@ -1345,29 +1291,38 @@
     },
     {
       "platform": "a",
+      "category": "pedestals",
+      "item": "pedestal, rail arms (rail_arm_0/rail_arm_1), base at 1.10 m",
+      "qty": 2,
+      "unit_kg": 170.0,
+      "kg": 340.0,
+      "basis": "derived"
+    },
+    {
+      "platform": "a",
+      "category": "pedestals",
+      "item": "pedestal, module arm (module_arm_a), base at 1.20 m",
+      "qty": 1,
+      "unit_kg": 780.0,
+      "kg": 780.0,
+      "basis": "derived"
+    },
+    {
+      "platform": "a",
+      "category": "pedestals",
+      "item": "pedestal, rivet arms (rivet_arm_0a/rivet_arm_1a), base at 0.45 m",
+      "qty": 2,
+      "unit_kg": 130.0,
+      "kg": 260.0,
+      "basis": "derived"
+    },
+    {
+      "platform": "a",
       "category": "skid",
       "item": "steel skid a: runners W14x26, 2 x 6.058 m",
       "qty": 1,
       "unit_kg": 468.8,
       "kg": 468.8,
-      "basis": "derived"
-    },
-    {
-      "platform": "a",
-      "category": "skid",
-      "item": "steel skid a: cross members under arms W12x19, 4 x 2.438 m",
-      "qty": 1,
-      "unit_kg": 275.7,
-      "kg": 275.7,
-      "basis": "derived"
-    },
-    {
-      "platform": "a",
-      "category": "skid",
-      "item": "steel skid a: cross members under arms W12x22, 3 x 2.438 m",
-      "qty": 1,
-      "unit_kg": 239.5,
-      "kg": 239.5,
       "basis": "derived"
     },
     {
@@ -1382,19 +1337,37 @@
     {
       "platform": "a",
       "category": "skid",
-      "item": "steel skid a: cross members under arms W14x30, 2 x 2.438 m",
+      "item": "steel skid a: cross members under arms W14x26, 2 x 2.438 m",
       "qty": 1,
-      "unit_kg": 217.7,
-      "kg": 217.7,
+      "unit_kg": 188.7,
+      "kg": 188.7,
       "basis": "derived"
     },
     {
       "platform": "a",
       "category": "skid",
-      "item": "steel skid a: cross members under arms W14x61, 4 x 2.438 m",
+      "item": "steel skid a: cross members under arms W12x19, 4 x 2.438 m",
       "qty": 1,
-      "unit_kg": 885.3,
-      "kg": 885.3,
+      "unit_kg": 275.7,
+      "kg": 275.7,
+      "basis": "derived"
+    },
+    {
+      "platform": "a",
+      "category": "skid",
+      "item": "steel skid a: cross members under arms W8x10, 4 x 2.438 m",
+      "qty": 1,
+      "unit_kg": 145.1,
+      "kg": 145.1,
+      "basis": "derived"
+    },
+    {
+      "platform": "a",
+      "category": "skid",
+      "item": "steel skid a: grating supports W6x9, 1 x 2.438 m",
+      "qty": 1,
+      "unit_kg": 32.7,
+      "kg": 32.7,
       "basis": "derived"
     },
     {
@@ -1402,23 +1375,23 @@
       "category": "skid",
       "item": "steel skid a: stiffeners, cap plates, welds (5 % of members)",
       "qty": 1,
-      "unit_kg": 113.8,
-      "kg": 113.8,
+      "unit_kg": 65.0,
+      "kg": 65.0,
       "basis": "ours"
     },
     {
       "platform": "a",
       "category": "skid",
-      "item": "steel skid a: walkway grating 19-W-4 1 x 3/16 in, 12.4 m2",
+      "item": "steel skid a: walkway grating aluminium 19-4 swaged 1-1/4 x 3/16 in, 12.7 m2",
       "qty": 1,
-      "unit_kg": 442.9,
-      "kg": 442.9,
+      "unit_kg": 199.2,
+      "kg": 199.2,
       "basis": "derived"
     },
     {
       "platform": "a",
       "category": "skid",
-      "item": "steel skid a: winch/tow padeyes, both ends of each runner",
+      "item": "steel skid a: winch/tow padeyes, both ends of each runner (89 kN winch line, x2)",
       "qty": 4,
       "unit_kg": 15.0,
       "kg": 60.0,
@@ -1465,8 +1438,35 @@
       "category": "skid",
       "item": "steel skid a: edge angle L3x3x1/4, both long sides",
       "qty": 2,
-      "unit_kg": 44.15,
-      "kg": 88.3,
+      "unit_kg": 44.16,
+      "kg": 88.32,
+      "basis": "derived"
+    },
+    {
+      "platform": "b",
+      "category": "pedestals",
+      "item": "pedestal, nut arms (nut_arm_0/nut_arm_1), base at 0.85 m",
+      "qty": 2,
+      "unit_kg": 60.0,
+      "kg": 120.0,
+      "basis": "derived"
+    },
+    {
+      "platform": "b",
+      "category": "pedestals",
+      "item": "pedestal, module arm (module_arm_b), base at 1.20 m",
+      "qty": 1,
+      "unit_kg": 780.0,
+      "kg": 780.0,
+      "basis": "derived"
+    },
+    {
+      "platform": "b",
+      "category": "pedestals",
+      "item": "pedestal, rivet arms (rivet_arm_0b/rivet_arm_1b), base at 0.45 m",
+      "qty": 2,
+      "unit_kg": 130.0,
+      "kg": 260.0,
       "basis": "derived"
     },
     {
@@ -1490,10 +1490,28 @@
     {
       "platform": "b",
       "category": "skid",
-      "item": "steel skid b: cross members under arms W14x61, 4 x 2.438 m",
+      "item": "steel skid b: cross members under arms W14x26, 2 x 2.438 m",
       "qty": 1,
-      "unit_kg": 885.3,
-      "kg": 885.3,
+      "unit_kg": 188.7,
+      "kg": 188.7,
+      "basis": "derived"
+    },
+    {
+      "platform": "b",
+      "category": "skid",
+      "item": "steel skid b: cross members under arms W12x19, 4 x 2.438 m",
+      "qty": 1,
+      "unit_kg": 275.7,
+      "kg": 275.7,
+      "basis": "derived"
+    },
+    {
+      "platform": "b",
+      "category": "skid",
+      "item": "steel skid b: cross members under arms W6x9, 4 x 2.438 m",
+      "qty": 1,
+      "unit_kg": 130.6,
+      "kg": 130.6,
       "basis": "derived"
     },
     {
@@ -1501,14 +1519,23 @@
       "category": "skid",
       "item": "steel skid b: stiffeners, cap plates, welds (5 % of members)",
       "qty": 1,
-      "unit_kg": 100.4,
-      "kg": 100.4,
+      "unit_kg": 62.6,
+      "kg": 62.6,
       "basis": "ours"
     },
     {
       "platform": "b",
       "category": "skid",
-      "item": "steel skid b: winch/tow padeyes, both ends of each runner",
+      "item": "steel skid b: walkway grating aluminium 19-4 swaged 1-1/4 x 3/16 in, 13.0 m2",
+      "qty": 1,
+      "unit_kg": 203.6,
+      "kg": 203.6,
+      "basis": "derived"
+    },
+    {
+      "platform": "b",
+      "category": "skid",
+      "item": "steel skid b: winch/tow padeyes, both ends of each runner (89 kN winch line, x2)",
       "qty": 4,
       "unit_kg": 15.0,
       "kg": 60.0,
@@ -1555,44 +1582,8 @@
       "category": "skid",
       "item": "steel skid b: edge angle L3x3x1/4, both long sides",
       "qty": 2,
-      "unit_kg": 44.15,
-      "kg": 88.3,
-      "basis": "derived"
-    },
-    {
-      "platform": "b",
-      "category": "skid",
-      "item": "steel skid b: cross members under arms W12x22, 1 x 2.438 m",
-      "qty": 1,
-      "unit_kg": 79.8,
-      "kg": 79.8,
-      "basis": "derived"
-    },
-    {
-      "platform": "b",
-      "category": "skid",
-      "item": "steel skid b: cross members under arms W14x22, 3 x 2.438 m",
-      "qty": 1,
-      "unit_kg": 239.5,
-      "kg": 239.5,
-      "basis": "derived"
-    },
-    {
-      "platform": "b",
-      "category": "skid",
-      "item": "steel skid b: cross members under arms W8x10, 4 x 2.438 m",
-      "qty": 1,
-      "unit_kg": 145.1,
-      "kg": 145.1,
-      "basis": "derived"
-    },
-    {
-      "platform": "b",
-      "category": "skid",
-      "item": "steel skid b: walkway grating 19-W-4 1 x 3/16 in, 12.7 m2",
-      "qty": 1,
-      "unit_kg": 452.7,
-      "kg": 452.7,
+      "unit_kg": 44.16,
+      "kg": 88.32,
       "basis": "derived"
     }
   ],

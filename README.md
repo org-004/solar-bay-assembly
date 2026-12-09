@@ -50,7 +50,7 @@ Seconds a module over the owner's mix: three bays back to back of 8 modules and 
 |---|---|---|---|---|---|
 | v52 | **15.58 s** (planned) | 16.09 s | 15.13 s | 8 modules, 16.09 s | 9.64 s |
 
-Mass in transit, the whole cell (`rover_cell/mass/rows.csv`): **16978.5 kg**; platform a 8919.0 kg, platform b 8059.5 kg, each at most 13608.0 kg; 11325.3 kg of it not on a published figure (derived 7915.1 kg, ours 3410.2 kg); the robotics alone 7824.0 kg.
+Mass in transit, the whole cell (`rover_cell/mass/rows.csv`): **14648.4 kg**; platform a 7600.5 kg, platform b 7047.9 kg, each at most 13608.0 kg; 8995.2 kg of it not on a published figure (derived 5671.6 kg, ours 3323.6 kg); the robotics alone 7824.0 kg.
 
 ![v52  2026-12-08  Line K: line J with four KR 20 rivet arms in place of eight, each module held for its two tack rivets; cycle 136.16 s per bay (planned), 10 arms](docs/evolution/v52.gif)
 
@@ -58,8 +58,8 @@ The recording shows a bay of 9 modules (`rover_cell_line_k`).
 
 | Version | Cycle time | One bay | Failures per bay | Physics share | Arms | Part count | Placement error | Mass in transit | Gates |
 |---|---|---|---|---|---|---|---|---|---|
-| v52, 9 modules | 136.16 s per bay (planned) | 146.95 s | 0.166 | 0.902 | 10 | 39 | none | 16978.5 kg (whole cell) | all 7 pass |
-| v52, 8 modules | 128.71 s per bay (planned) | 143.66 s | 0.15 | 0.873 | 10 | 39 | none | 16978.5 kg (whole cell) | all 6 pass |
+| v52, 9 modules | 136.16 s per bay (planned) | 146.95 s | 0.166 | 0.902 | 10 | 39 | none | 14648.4 kg (whole cell) | all 7 pass |
+| v52, 8 modules | 128.71 s per bay (planned) | 143.66 s | 0.15 | 0.873 | 10 | 39 | none | 14648.4 kg (whole cell) | all 6 pass |
 
 [The rover cell: two 20 ft platforms and a rover in the lane: progress and versions](rover_cell/progress.md)
 
