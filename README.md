@@ -44,15 +44,15 @@ The same for the case of the site model's table where the cell is the limit, fle
 
 ### The working system on the road: 1 truck for the cell, 4 trucks for the rovers
 
-**A working system arrives on 5 trucks, with no crane:** the cell's skids are winched on and off a tilt-bed, and the rovers drive themselves up a yard ramp. Drawn from the model at [`56c0e9a`](https://github.com/org-004/solar-bay-assembly/commit/56c0e9a), version v52 (`rover_cell_line_k`); the trucks are counted from the scored mass and the road limits, not chosen for the picture.
+**A working system arrives on 5 trucks, with no crane:** the cell's skids are winched on and off a tilt-bed, and the rovers drive themselves up a yard ramp. Drawn from the model at [`bd71e83`](https://github.com/org-004/solar-bay-assembly/commit/bd71e83), version v53 (`rover_cell_line_l`); the trucks are counted from the scored mass and the road limits, not chosen for the picture.
 
 ![The whole working system on the road: the cell on 1 truck and 10 rovers on 4 trucks, 5 trucks in all](docs/transport/system.png)
 
-The cell's 1 truck and the rovers' 4 trucks side by side: 13,201.7 kg of cell and 17,146.0 kg of rovers, every truck inside the legal gross, height and width; the tightest margin of all is the 53 ft flatbed's deck length 0.254 m (15.900 of 16.154 m).
+The cell's 1 truck and the rovers' 4 trucks side by side: 10,845.8 kg of cell and 17,146.0 kg of rovers, every truck inside the legal gross, height and width; the tightest margin of all is the 53 ft flatbed's deck length 0.254 m (15.900 of 16.154 m).
 
-![The chosen cell v52 stowed on 1 truck, a person beside it for scale](docs/transport/cell.png)
+![The chosen cell v53 stowed on 1 truck, a person beside it for scale](docs/transport/cell.png)
 
-The chosen cell as it travels, every arm at its stow pose: **13,201.7 kg** in transit (the scorecard) on 1 truck. Landoll 440B-53 with skids a and b: 13,201.7 kg on the deck, 66,352 lb gross of 80,000, 3.813 m high of 4.115, tightest margin width 0.153 m (2.438 of 2.591 m).
+The chosen cell as it travels, every arm at its stow pose: **10,845.8 kg** in transit (the scorecard) on 1 truck. Landoll 440B-53 with skids a and b: 10,845.8 kg on the deck, 61,158 lb gross of 80,000, 3.813 m high of 4.115, tightest margin width 0.153 m (2.438 of 2.591 m).
 
 ![The same cell set down and working, from the same camera](docs/transport/working.png)
 
