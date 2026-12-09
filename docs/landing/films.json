@@ -39,6 +39,20 @@
       "seconds_without_entry": 6.967,
       "shows": "what docs/img/bay_placement_3d.gif shows (field_placement/recording.json), every frame kept: the entry (replayed) from the aisle, then the placement as simulated from the hand-over to 2 s after the release; real time; an inset on the joint",
       "video": "docs/landing/placement.mp4"
+    },
+    "site": {
+      "case": "the reference case",
+      "command": "tools/video/landing_films.sh site",
+      "days": 141.8,
+      "frames_a_second": 30.0,
+      "modules_per_day": 1233.8,
+      "palette": "blueprint",
+      "poster": "docs/landing/site.jpg",
+      "recorded_at": "fb7f10b",
+      "seconds": 24.0,
+      "shows": "the reference site filling with bays from above, the site model's record played back (site/site_film.py), looping with no held last frame",
+      "version": "v56",
+      "video": "docs/landing/site.mp4"
     }
   }
 }
