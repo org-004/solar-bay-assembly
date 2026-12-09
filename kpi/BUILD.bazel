@@ -48,10 +48,12 @@ py3_test(
 )
 
 # Task 333: site.py on the current tree (the site model builds the reference site at each
-# move rule and keeps the best, about 30 s) and on an empty tree.
+# move rule and keeps the best, about 30 s) and on an empty tree. Task 393: 20 s alone, 71-74 s on
+# CI, up to 203 s beside the suite (task 375), past two thirds of medium's 300 s: timeout long (900 s).
 py3_test(
     name = "site_test",
     size = "medium",
+    timeout = "long",
     srcs = [
         "kpis.json",
         "site.py",

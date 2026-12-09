@@ -522,6 +522,36 @@
       "basis": "derived",
       "how": "1: a move's steps that need no cell power go on through the daily stop, worked by the move crew while the cell's operators are off (task 339's rule, the night-work case's); 0 (the reference, task 375): no work of the model falls outside the window, a move's steps included: under a daytime consent no work happens outside 07:00-18:00 (S19, S20) and the consent keeps heavy vehicles to the standard hours, so every step of a move takes working time. Before task 375: a move rule (task 339): the steps that need no cell power go on through the daily stop (4 h), worked by the move crew while the cell's operators are off and the site's power charges the fleet; the powered steps wait for the working day. The cell starts a move as soon as its zone is built, or waits idle so that its unpowered steps meet the stop, whichever has it building again sooner. The best rule tries every zoning with and without it"
     },
+    "cell_window_h": {
+      "value": 11,
+      "basis": "ours",
+      "how": "task 389: hours of the calendar day the cell may build bays into a stock, beside the placing window (hours_a_day window_h, 07:00-18:00). 11, the placing window, at the reference: the cell works only while the rovers place. The cases site/site_cell_window.py runs: 07:00-22:00 (15) and 06:00-24:00 (18), lawful at Bomen only with the Secretary's agreement under Sch 3 C10 (site/cell_noise.json; docs/site-cell-window/README.md). The hours beyond the window are lost to the weather and the public holidays in the window's own share (site_model.cell_extra_s)",
+      "cases": {
+        "07-22": [
+          7,
+          22
+        ],
+        "06-24": [
+          6,
+          24
+        ]
+      }
+    },
+    "cell_stand_share": {
+      "value": 1.0,
+      "basis": "derived",
+      "how": "task 389: the share of the cell's days at stands where it meets the out-of-hours level at every non-associated residence (site/cell_noise.json, site/site_cell_window.py); it idles after hours at the others. Used only with a stock (stock_bays > 0) and a cell window beyond the placing window"
+    },
+    "stock_bays": {
+      "value": 0,
+      "basis": "ours",
+      "how": "task 389: the most bays on stands in a stock beside the cell, built by the cell and lifted off by a rover by day. 0 at the reference: no stock, each bay is built on its rover as before. With a stock every bay is built onto a stand (a passive carrier taking the rover's place in the cell: not designed, rover cell's), the cell waits only for a free stand, and the rovers lift the bays in order"
+    },
+    "stock_pick_s": {
+      "value": 0,
+      "basis": "ours",
+      "how": "task 389: a rover's seconds to lift a bay off its stand; 0: as long as its time in the cell for that bay (the version's one_bay_s), so that no rover time is saved by the stock (conservative)"
+    },
     "unladen_speed_factor": {
       "value": 1.0,
       "basis": "ours",

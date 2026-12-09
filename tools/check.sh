@@ -13,7 +13,8 @@
 #    improves by itself matches the tree and the ledger (site/improvement/improvement.py
 #    --check, task 354; it reads git's history), and the estimate of a new module or tracker from
 #    analogous changes (site/improvement/new_part.py --check, task 384); the cost of one working system
-#    (docs/site-cost/site_cost.py --check, task 366); 6. after a change to the plan
+#    (docs/site-cost/site_cost.py --check, task 366); the after-hours case "If the Secretary agreed"
+#    (site/site_cell_window.py --check, task 393); 6. after a change to the plan
 #    verifier, //layout:plan_replay_weekly_test (task 343). Every step runs; the last
 #    line is "check.sh: ok" or names the steps that failed.
 #
@@ -61,6 +62,9 @@ python3 -B site/improvement/new_part.py --check || failed="$failed new-part"
 # The cost of one working system (docs/site-cost, task 366) runs the site model (about a minute) and
 # fails when a figure it reads has moved and its README's copy has not been pasted again.
 python3 -B -I docs/site-cost/site_cost.py --check > /dev/null || failed="$failed site-cost"
+# The labelled after-hours case (task 389, landed by 393) runs its cases (about 90 s) and fails when its
+# output or site/README.md's section "If the Secretary agreed" is stale: rerun site_cell_window.py --write.
+python3 -B site/site_cell_window.py --check || failed="$failed site-cell-window"
 if [ -n "$failed" ]; then
   echo "check.sh: failed:$failed"
   exit 1

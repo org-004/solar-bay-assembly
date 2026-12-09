@@ -1,0 +1,57 @@
+1. The cell alone after hours (v55, site/cell_noise.json): sound power LwA, low / central / high
+   no cuts                       88.2 /  93.8 / 100.8 dB(A)
+   bowl hoods                    84.8 /  91.0 /  96.7 dB(A)
+   bowl hoods and an enclosure   79.8 /  86.0 /  91.7 dB(A)
+     rivet_tools           86.9 dB(A) central (8 x 85.0, duty 0.193)
+     bowl_feeders          91.0 dB(A) central (4 x 88.0, duty 0.500)
+     small_arms            85.0 dB(A) central (8 x 76.0, duty 1.000)
+     module_arm            84.0 dB(A) central (1 x 84.0, duty 1.000)
+     nutrunners            75.8 dB(A) central (2 x 78.0, duty 0.300)
+     vacuum_and_cabinets   75.0 dB(A) central (1 x 75.0, duty 1.000)
+
+2. Levels at Bomen's residences from the reference stand (the cell never moves: x 647, y 608 m; Lp = Lw - 20 log r - 8)
+   R08                   1077 m: no cuts 25.1, bowl hoods 22.3, bowl hoods and an enclosure 17.3
+   R09                   1248 m: no cuts 23.9, bowl hoods 21.1, bowl hoods and an enclosure 16.1
+   VP2 (8 residences)    2147 m: no cuts 19.1, bowl hoods 16.3, bowl hoods and an enclosure 11.3
+   VP3 (2 residences)    2727 m: no cuts 17.1, bowl hoods 14.3, bowl hoods and an enclosure 9.3
+   VP4 (south-east)      2108 m: no cuts 19.3, bowl hoods 16.5, bowl hoods and an enclosure 11.5
+   VP5 (south-west)      2108 m: no cuts 19.3, bowl hoods 16.5, bowl hoods and an enclosure 11.5
+   VP6 (west)            2147 m: no cuts 19.1, bowl hoods 16.3, bowl hoods and an enclosure 11.3
+   share of the cell's days at stands meeting the level at every residence (never moved / a station each 104 rows / each 52 rows, if it moved), central / high Lw:
+   secretary   35 dBA, no cuts                      1.00-1.00 / 1.00-0.82 / 1.00-0.82
+   secretary   35 dBA, bowl hoods                   1.00-1.00 / 1.00-1.00 / 1.00-1.00
+   secretary   35 dBA, bowl hoods and an enclosure  1.00-1.00 / 1.00-1.00 / 1.00-1.00
+     the reference stand meets it up to Lw 103.6 dB(A) (the nearest residence at 1077 m)
+   inaudible   25 dBA, no cuts                      0.00-0.00 / 0.45-0.00 / 0.45-0.00
+   inaudible   25 dBA, bowl hoods                   1.00-0.00 / 0.82-0.27 / 0.82-0.27
+   inaudible   25 dBA, bowl hoods and an enclosure  1.00-1.00 / 1.00-0.64 / 1.00-0.64
+     the reference stand meets it up to Lw 93.6 dB(A) (the nearest residence at 1077 m)
+
+3. Modules a day (rover-set) by cell window and stand share; the cell never moves, as at the reference. Stock 'any': not limited, to find what it needs; else limited to one stretch of the cell's own hours
+   the fleet alone (the cell never makes a rover wait; stock not limited): 2326 a day (+79.1 %)
+   window                                  share  limit    a day   vs ref limits        stock  stands  area m2   kits
+   reference: the placing window 07-18      1.00      0     1299    +0.0% the cell          0       0        0       
+   cell 07-22                               1.00    any     1773   +36.5% the cell        204     205    12907      5
+   cell 07-22                               1.00     80     1764   +35.8% the cell         80      81     5100      5
+   cell 07-22                               0.00      0     1299    +0.0% the cell          0       0        0       
+   cell 06-24                               1.00    any     2057   +58.4% the cell        716     717    45142      6
+   cell 06-24                               1.00    130     2020   +55.5% the stock       130     131     8248      6
+   cell 06-24                               0.00      0     1299    +0.0% the cell          0       0        0       
+   (stock: the most bays on stands; stands: one more, in the cell; area: 63 m2 a stand with its share of a rovers' lane, ours; kits: the cell yard's loads of 48 bays, staged by day)
+
+4. People and paid hours (reference_site.json 'crew' by day; after hours: cell attendant 1, technician 1, yard hand 1)
+   window                                  share    a day  ph system   ph after    ph site  mph sys mph site
+   reference: the placing window 07-18      1.00     1299       77.0        0.0      110.0     16.9     13.1
+   cell 07-22                               1.00     1773       88.6       11.6      121.6     20.0     16.2
+   cell 07-22                               1.00     1764       88.6       11.6      121.6     19.9     16.1
+   cell 07-22                               0.00     1299       77.0        0.0      110.0     16.9     13.1
+   cell 06-24                               1.00     2057       97.4       20.4      130.4     21.1     17.5
+   cell 06-24                               1.00     2020       97.4       20.4      130.4     20.7     17.2
+   cell 06-24                               0.00     1299       77.0        0.0      110.0     16.9     13.1
+   (person-hours a calendar day of the build; after hours paid every hour of the cell's window beyond 18:00 (and before 07:00), the weather's stops and public holidays as by day; evening and night rates are dollars, not hours, and are not counted)
+
+5. Deliveries by day only (trucks to standard hours) and the pallets staged for the night
+   cell 07-22                             share 1.00, stock any: 1971 modules, 232 tubes, 2203 rails a day (54.8 pallets of 36, 3.2 containers of 620); the most bays built in one stretch of the cell's own hours 74: 629 modules (17.5 pallets), 74 tubes and 703 rails staged at the cell by 18:00
+   cell 07-22                             share 1.00, stock 80: 1961 modules, 231 tubes, 2192 rails a day (54.5 pallets of 36, 3.2 containers of 620); the most bays built in one stretch of the cell's own hours 69: 586 modules (16.3 pallets), 69 tubes and 656 rails staged at the cell by 18:00
+   cell 06-24                             share 1.00, stock any: 2287 modules, 269 tubes, 2556 rails a day (63.5 pallets of 36, 3.7 containers of 620); the most bays built in one stretch of the cell's own hours 122: 1037 modules (28.8 pallets), 122 tubes and 1159 rails staged at the cell by 18:00
+   cell 06-24                             share 1.00, stock 130: 2246 modules, 264 tubes, 2510 rails a day (62.4 pallets of 36, 3.6 containers of 620); the most bays built in one stretch of the cell's own hours 121: 1028 modules (28.6 pallets), 121 tubes and 1150 rails staged at the cell by 18:00

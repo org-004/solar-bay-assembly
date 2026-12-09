@@ -133,6 +133,22 @@ def cell_uptime(p, c_m):
     return c_m["cycle_s"] / (c_m["cycle_s"] + pf * cell_down_s(p, c_m))
 
 
+def cell_extra_s(p):
+    """Seconds a placing day of the cell's own hours outside the placing window (task 389): the cell window's
+    hours beyond the placing window's (cell_window_h - window_h), lost to the weather and the public holidays
+    in the placing window's share (hours_a_day / window_h), times the share of the cell's days at stands
+    where it may lawfully work them (cell_stand_share, site/cell_noise.json). 0 at the reference."""
+    extra = max(0.0, p.get("cell_window_h", p["window_h"]) - p["window_h"])
+    return extra * p["hours_a_day"] / p["window_h"] * p.get("cell_stand_share", 1.0) * 3600.0
+
+
+def stock_pick_s(p, c_m):
+    """A rover's seconds to lift a bay off its stand in the stock: stock_pick_s, or (0, the reference's
+    rule, ours) as long as its time in the cell for the bay (one_bay_s): no rover time is saved."""
+    v = p.get("stock_pick_s", 0.0)
+    return v if v > 0 else c_m["one_bay_s"]
+
+
 def strip_sizes(site, rows_per_zone):
     """Zone widths (rows) of each strip (a pair of bands either side of a corridor) in building order:
     whole widths west to east, the strips in a serpentine (odd strips east to west)."""
@@ -289,6 +305,27 @@ def run(inp, p, rows_per_zone, write=None, rule="", stop_after_bays=None, in_sto
     laden_half = {m: max(L, inp["rover"]["length"]) / 2 for m, L in site.bay_length.items()}
     H = p["hours_a_day"] * 3600.0
     stop_s = (24.0 - p["hours_a_day"]) * 3600.0
+    # Task 389: a cell window beyond the placing window and a stock of bays on stands. Off at the reference
+    # (stock_bays 0): every line below behaves as before. On: the cell builds every bay onto a stand in a
+    # stock beside it, on its own clock (each placing day of H followed by X of the cell's hours alone), and
+    # a rover lifts the bays off the stands in order, by day only (stock_pick).
+    stock_cap = int(p.get("stock_bays", 0))
+    X = cell_extra_s(p) if stock_cap > 0 else 0.0
+    Hc = H + X
+    if stock_cap > 0 and rows_per_zone is not None:
+        raise ValueError("a stock of bays (stock_bays > 0) is modelled for the cell that never moves only")
+
+    def to_place(c):
+        """The placing time a bay finished at the cell's time c may be lifted: a bay done in the cell's own
+        hours waits for the next placing day's start."""
+        d = int(c // Hc)
+        o = c - d * Hc
+        return d * H + o if o <= H else (d + 1) * H
+
+    def to_cell(t):
+        d = int(t // H)
+        return d * Hc + (t - d * H)
+    picks, built = [], []
     steps = run_steps(inp, p)
     row_end_s = p["row_end_set_s"]
     ur = p["rover_uptime"]
@@ -338,6 +375,8 @@ def run(inp, p, rows_per_zone, write=None, rule="", stop_after_bays=None, in_sto
     rovers = [{"id": r, "avail": 0.0, "pos": (station[0] - CELL_HALF, site.corridor_y(station[1]))}
               for r in range(p["fleet"])]
     waits = {"fleet": 0.0, "deliveries": 0.0, "moves": 0.0, "faults": 0.0}
+    if stock_cap > 0:
+        waits["stock"] = 0.0
     rwaits = {"queue": 0.0, "traffic": 0.0, "row order": 0.0, "faults": 0.0}
     busy = {"cell": 0.0, "driving": 0.0, "placing": 0.0, "in cell": 0.0}
     kit = int(p["kit_bays"])
@@ -386,13 +425,22 @@ def run(inp, p, rows_per_zone, write=None, rule="", stop_after_bays=None, in_sto
             m = site.row_bays[k]
             c_m = cell[m]
             ready = S_prev + cyc_prev if S_prev is not None else E_prev
+            if stock_cap > 0 and S_prev is None:
+                ready = 0.0
             t = ready
             if fault_until > t:
                 waits["faults"] += fault_until - t
                 wait("cell", t, fault_until, "fault")
                 t = fault_until
             rv = min(rovers, key=lambda r: (r["avail"], r["id"]))
-            if rv["avail"] > t:
+            if stock_cap > 0:                           # a free stand: the bay stock_cap back has been lifted
+                if len(picks) >= stock_cap:
+                    free = to_cell(picks[-stock_cap])
+                    if free > t:
+                        waits["stock"] += free - t
+                        wait("cell", t, free, "stock full")
+                        t = free
+            elif rv["avail"] > t:
                 waits["fleet"] += rv["avail"] - t
                 wait("cell", t, rv["avail"], "fleet")
                 t = rv["avail"]
@@ -419,14 +467,25 @@ def run(inp, p, rows_per_zone, write=None, rule="", stop_after_bays=None, in_sto
                 emit({"type": "delivery", "t0": _r(dep), "t1": _r(done_t), "bays": kit,
                       "pallets": round(kit * sum(site.row_bays) / len(site.row_bays) / value(inp["site"]["module"], "per_pallet"), 2),
                       "distance_m": _r(dist)})
-            if rv["avail"] < S:
-                rwaits["queue"] += S - rv["avail"]
-                wait("rover:%d" % rv["id"], rv["avail"], S, "queue at the cell")
-            E = S + c_m["one_bay_s"]
+            if stock_cap > 0:                           # the bay on its stand; a rover lifts it by day
+                done_c = S + c_m["one_bay_s"]
+                Pk = max(to_place(done_c), rv["avail"])
+                if rv["avail"] < Pk:
+                    rwaits["queue"] += Pk - rv["avail"]
+                    wait("rover:%d" % rv["id"], rv["avail"], Pk, "queue at the stock")
+                E = Pk + stock_pick_s(p, c_m)
+                built.append((S, done_c))
+                picks.append(E)
+            else:
+                Pk = S
+                if rv["avail"] < S:
+                    rwaits["queue"] += S - rv["avail"]
+                    wait("rover:%d" % rv["id"], rv["avail"], S, "queue at the cell")
+                E = S + c_m["one_bay_s"]
             busy["cell"] += c_m["cycle_s"]
-            busy["in cell"] += c_m["one_bay_s"]
+            busy["in cell"] += c_m["one_bay_s"] if stock_cap <= 0 else E - Pk
             xs, yc = station[0], site.corridor_y(station[1])
-            cell_pts = [[_r(S), _r(xs - CELL_HALF), _r(yc)], [_r(E), _r(xs + CELL_HALF), _r(yc)]]
+            cell_pts = [[_r(Pk), _r(xs - CELL_HALF), _r(yc)], [_r(E), _r(xs + CELL_HALF), _r(yc)]]
             traffic.prune(min(S, release_prev) - 1.0)
 
             # Laden: from the cell's exit to the stop beside the bay, then the entry and placing.
@@ -533,9 +592,10 @@ def run(inp, p, rows_per_zone, write=None, rule="", stop_after_bays=None, in_sto
     others_pd = (n_modules - rover_modules) / days
     build = busy["cell"]
     wsum = sum(waits.values())
+    Tc = to_cell(T) if stock_cap > 0 else T  # the cell's own time over the build (T without a stock)
     lost = {}
     for cause, w in waits.items():
-        lost[cause] = rover_modules / ((T - w) / H) - mpd if w > 0 else 0.0
+        lost[cause] = rover_modules / ((T - (w if Tc == T else w * T / Tc)) / H) - mpd if w > 0 else 0.0
     per_pallet = value(inp["site"]["module"], "per_pallet")
     yard = (p["yard_s_a_bay"] * n_bays + p["shuttle_unload_s"] * kits) / T
     res = {
@@ -552,7 +612,7 @@ def run(inp, p, rows_per_zone, write=None, rule="", stop_after_bays=None, in_sto
         "site_mw": site_mw, "days_100mw": days * 100.0 / site_mw, "days_1gw": days * 1000.0 / site_mw,
         "systems_1gw_90d": math.ceil(days * 1000.0 / site_mw / 90.0),
         "cell_alone_per_day": rover_modules / (build / H) if build else 0.0,
-        "cell_idle": 1.0 - build / T, "waits": waits, "wait_share": {c: w / T for c, w in waits.items()},
+        "cell_idle": 1.0 - build / Tc, "waits": waits, "wait_share": {c: w / Tc for c, w in waits.items()},
         "lost_per_day": lost, "tail_s": T - build - wsum,
         "rover_idle": rwaits["queue"] / (p["fleet"] * T), "rover_waits": {c: w / (p["fleet"] * T) for c, w in rwaits.items()},
         "rover_busy": {c: w / (p["fleet"] * T) for c, w in busy.items() if c != "cell"},
@@ -562,6 +622,20 @@ def run(inp, p, rows_per_zone, write=None, rule="", stop_after_bays=None, in_sto
         "kits": kits, "row_end_share": first_bay_modules / max(n_modules, 1),
         "traffic_delays": traffic.delays, "zone_log": zone_log, "zone_sizes": sizes,
     }
+    if stock_cap > 0:                        # the stock: bays on stands at most, and bays begun in the cell's own hours
+        ev = sorted([(c, 1) for _, c in built] + [(to_cell(e), -1) for e in picks], key=lambda e: (e[0], e[1]))
+        level = top = 0
+        for _, dlt in ev:
+            level += dlt
+            top = max(top, level)
+        nights = {}
+        for s0, _ in built:
+            d = int(s0 // Hc)
+            if s0 - d * Hc > H:
+                nights[d] = nights.get(d, 0) + 1
+        res.update({"stock_bays": stock_cap, "stock_max": top, "night_bays_max": max(nights.values()) if nights else 0,
+                    "cell_extra_h": X / 3600.0, "yard_kits": int(p["yard_kits"]), "cell_window_h": p.get("cell_window_h"),
+                    "cell_stand_share": p.get("cell_stand_share")})
     for line in site_clock.days(value(inp["site"]["site"], "latitude_deg"), value(inp["site"]["site"], "start_date"),
                                 int(math.ceil(days)) + 1):
         emit(line)
