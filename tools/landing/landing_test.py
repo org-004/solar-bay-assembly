@@ -142,15 +142,16 @@ def sources(got):
     want["hero_bays_set"] = int(want["site_bays"] * 0.5)   # the drawing is taken when half are set
     want["fleet"], want["hours_a_day"], want["moves"] = grab(
         r"case: fleet (\d+), field speed [\d.]+ m/s, uptime [\d.]+, ([\d.]+) h a day, .*?, (\d+) moves of", s, 3)
-    m = re.search(r"people a shift \(reference_site.json 'crew', every number ours\): (\d+) -- the system's \d+ "
-                  r"\(([^)]*)\), others' \d+ \(([^)]*)\); a move: move crew (\d+) ", s)
+    m = re.search(r"people a shift \(reference_site.json 'crew', every number ours\): (\d+) -- the system's (\d+) "
+                  r"\(([^)]*)\), others' (\d+) \(([^)]*)\); a move: move crew (\d+) ", s)
     if not m:
         raise SystemExit("FAIL: the site model's output lacks the crew line")
     want["crew"] = float(m.group(1))
-    for part in (m.group(2) + ", " + m.group(3)).split(", "):
+    want["crew_system"], want["crew_others"] = float(m.group(2)), float(m.group(4))
+    for part in (m.group(3) + ", " + m.group(5)).split(", "):
         name, n = part.rsplit(" ", 1)
         want["crew." + name.replace(" ", "_")] = float(n)
-    want["crew.move_crew"] = float(m.group(4))
+    want["crew.move_crew"] = float(m.group(6))
     want["mph_system"], want["mph_site"] = grab(
         r"modules a person-hour \(simulated\): the system's own work ([\d.]+) .*?; everything the site gets from "
         r"the system ([\d.]+) ", s, 2)

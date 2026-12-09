@@ -234,20 +234,18 @@ def headline(F, r, inp, mix, cm, site_mw):
     if "crew" in inp["site"]:   # task 347: the whole crew by trade and its output per person
         import site_crew
         c = site_crew.crew(inp, r)
-        shift = [x for x in c["rows"] if x[3] != "move"]
-        by_trade = ", ".join("%s %s" % (x[1].replace("_", " "), F.put("crew." + x[1], x[4], "%d" % x[4],
-                                                                         "site model: people a shift by trade"))
-                             for x in shift)
-        move = [x for x in c["rows"] if x[3] == "move"][0]
+        # A summary: who the people are in one sentence. The trades, the move crew and the site's
+        # own modules a person-hour are the site model's to list (site/README.md, "The crew").
         card(F.put("crew", c["shift"]["site"], "%d" % c["shift"]["site"], "site model: people a shift"),
              "people a shift on site",
-             "by trade, our assumption: %s; a move of the cell %s more. %s modules a person-hour for the "
-             "system's own work, %s for all it gives the site" % (
-                 by_trade, F.put("crew.move_crew", move[4], "%d" % move[4], "site model: people a move"),
+             "our assumption: %s run the system, at %s modules a person-hour, and %s set each row's first "
+             "bay by hand" % (
+                 F.put("crew_system", c["shift"]["system"], "%d" % c["shift"]["system"],
+                       "site model: people a shift, the system's"),
                  F.put("mph_system", round(c["mph"]["system"], 1), grouped(c["mph"]["system"], 1),
                        "site model: modules a person-hour, the system's"),
-                 F.put("mph_site", round(c["mph"]["site"], 1), grouped(c["mph"]["site"], 1),
-                       "site model: modules a person-hour, the site's")),
+                 F.put("crew_others", c["shift"]["others"], "%d" % c["shift"]["others"],
+                       "site model: people a shift, others'")),
              "Simulation, crew assumed")
     else:
         card(F.put("crew", people, "%d" % people, "site model: people a shift feeding the cell"),
