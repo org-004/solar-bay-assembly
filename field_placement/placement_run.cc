@@ -17,6 +17,7 @@
 #include "field_placement/joint_model.h"
 #include "field_placement/p1_imu.h"
 #include "field_placement/placement_math.h"
+#include "field_placement/site_shapers.h"
 #include "core/mj_handles.h"
 #include "core/portable_random.h"
 
@@ -228,8 +229,8 @@ ShaperModes SiteShaperModes(const SiteSense& site, const BayFigures& bay) {
   const double i = SiteIndex(site);
   const int table = static_cast<int>(std::lround(i));
   if (std::abs(SitePlace(site) - table) <= kOnTable) return ShaperModesFor(kTableTyres[table], bay);
-  const int lo = i < 1.0 ? 0 : 1;
-  return RobustShaperModes(kTableTyres[lo], kTableTyres[lo + 1], bay);
+  if (i > 0 && i < 2) return SensedShaperModes(site, bay);  // task 396: the sensed site, not the bracket
+  return RobustShaperModes(kTableTyres[i < 1 ? 0 : 1], kTableTyres[i < 1 ? 1 : 2], bay);
 }
 
 Draw SampleDraw(std::uint32_t seed, int index) {
@@ -935,7 +936,6 @@ HeldBay HeldBayStatics(const ModelSettings& settings) {
 }
 
 double BayBendingHz() { return BayModeHz(false, false, ModelSettings{}); }
-
 double BayModeHz(bool antisymmetric, bool world, const ModelSettings& settings) {
   ModelPtr model = Compile(PlacementXml(Draw{}, settings));
   if (!model) return 0;

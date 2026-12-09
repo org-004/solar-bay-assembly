@@ -50,6 +50,7 @@
 #include "field_placement/latch_model.h"
 #include "field_placement/placement_run.h"
 #include "field_placement/rover_machine.h"
+#include "field_placement/site_shapers.h"
 #include "interfaces/rover_envelope.h"
 
 namespace cell::field_placement {
@@ -170,10 +171,12 @@ TEST(Placement, ControllerNotToldTheStiffness) {
 // Task 224 (R4): the controller's choice on a sensed site between the
 // model's tables. 185 interpolated the tables at the sensed index, and at
 // 400 kN/m (index 1.548) its shapers left the across mode ringing (draw 18:
-// 5,679 N in P6.1). The fix: a place within kOnTable of 0, 1 or 2 gets that
-// table; one between gets both tables of its bracket, robustly, wherever in
-// it the index falls (1.45 and 1.55 alike, either side of the midpoint); a
-// fit outside the band (SiteTrusted) gets the first bay's design table.
+// 5,679 N in P6.1). 224: a place within kOnTable of 0, 1 or 2 gets that
+// table; one between got both tables of its bracket, robustly; a fit outside
+// the band (SiteTrusted) gets the first bay's design table. Task 396: one
+// between the tables gets the model's modes at the sensed place and the
+// sensed roll's zeta (site_shapers.h), one ZV a mode; one trusted but past
+// the tables (below 0, above 2) keeps the bracket's robust pair.
 SiteSense SensedAt(double pitch_hz) {
   SiteSense s;
   s.known = s.roll.found = s.pitch.found = true;
@@ -208,16 +211,15 @@ TEST(Placement, SensedChoiceBetweenTables) {
         {SensedPlace(1.04), ShaperModesFor(300e3, bay), "within kOnTable of 300"},
         {SensedPlace(1.973), ShaperModesFor(500e3, bay), "500 kN/m's sensed place (8-module)"},
         {SensedPlace(2.0), ShaperModesFor(500e3, bay), "on the 500 table"},
-        {SensedPlace(0.06), soft, "just off the 150 table"},
-        {SensedPlace(0.382), soft, "200 kN/m's sensed place"},
-        {SensedPlace(0.45), soft, "below 0.5"},
-        {SensedPlace(0.55), soft, "above 0.5"},
-        {SensedPlace(0.94), soft, "just below the 300 table"},
-        {SensedPlace(1.06), stiff, "just above the 300 table"},
-        {SensedPlace(1.45), stiff, "below 1.5"},
-        {SensedPlace(1.548), stiff, "400 kN/m's sensed place (185's draw 18)"},
-        {SensedPlace(1.55), stiff, "above 1.5"},
-        {SensedPlace(1.94), stiff, "just below the 500 table"},
+        {SensedPlace(0.06), SensedShaperModes(SensedPlace(0.06), bay), "just off the 150 table"},
+        {SensedPlace(0.382), SensedShaperModes(SensedPlace(0.382), bay), "200 kN/m's sensed place"},
+        {SensedPlace(0.451), SensedShaperModes(SensedPlace(0.451), bay), "215 kN/m's sensed place"},
+        {SensedPlace(0.94), SensedShaperModes(SensedPlace(0.94), bay), "just below the 300 table"},
+        {SensedPlace(1.06), SensedShaperModes(SensedPlace(1.06), bay), "just above the 300 table"},
+        {SensedPlace(1.548), SensedShaperModes(SensedPlace(1.548), bay), "400 kN/m's sensed place (185's draw 18)"},
+        {SensedPlace(1.94), SensedShaperModes(SensedPlace(1.94), bay), "just below the 500 table"},
+        {SensedPlace(-0.1), soft, "trusted, softer than 150"},
+        {SensedPlace(2.1), stiff, "trusted, stiffer than 500"},
         {SensedAt(1.505), DesignShaperModes(bay), "185's failed fit at 200 kN/m (place -1.12)"},
         {SensedAt(2.04), DesignShaperModes(bay), "185's outlier at 150 kN/m (place -0.50)"},
         {SensedAt(6.0), DesignShaperModes(bay), "a fit at the band's top"},
@@ -237,6 +239,45 @@ TEST(Placement, SensedChoiceBetweenTables) {
                      &ShaperModes::yaw_lo_hz, &ShaperModes::overhang_lo_hz, &ShaperModes::lo_zeta})
         EXPECT_EQ(a.*f, c.want.*f) << what;
       EXPECT_EQ(got.settle_window, 0.5 / c.want.SlowestAcross()) << what;
+    }
+  }
+}
+
+// Task 396: the sensed site's model (site_shapers.h). At the tables' sensed
+// pitch it is the table; between, one ZV a mode, its modes between the
+// bracket's tables' and rising with the sensed pitch; its zeta the sensed
+// roll's, mapped to 128's.
+TEST(Placement, SensedShapersFollowTheSite) {
+  for (int i = 0; i < 3; ++i) EXPECT_DOUBLE_EQ(SensedTyreK(SensedAt(kUnladenPitchHz[i])), kTableTyres[i]);
+  EXPECT_DOUBLE_EQ(SensedTyreK(SensedAt(1.0)), 150e3);
+  EXPECT_DOUBLE_EQ(SensedTyreK(SensedAt(5.0)), 500e3);
+  SiteSense z;
+  for (double sensed : {0.05, 0.105, 0.15}) {
+    z.roll.zeta = sensed;
+    EXPECT_NEAR(SensedTyreZeta(z), sensed == 0.05 ? 0.05 : sensed == 0.105 ? 0.10 : 0.14, 1e-12);
+  }
+  z.roll.zeta = 0.30;
+  EXPECT_NEAR(SensedTyreZeta(z), 0.14, 1e-12);
+  for (const BayFigures& bay : {NineModuleBay(), EightModuleBay()}) {
+    for (int i = 0; i < 3; ++i) {
+      const ShaperModes m = ModelShaperModes(kTableTyres[i], 0.1, bay), t = ShaperModesFor(kTableTyres[i], bay);
+      for (auto f : {&ShaperModes::across_hz, &ShaperModes::along_hz, &ShaperModes::bounce_hz, &ShaperModes::yaw_hz,
+                     &ShaperModes::overhang_hz, &ShaperModes::bay_hz, &ShaperModes::slide_hz})
+        EXPECT_NEAR(m.*f, t.*f, 1e-9) << bay.modules << "-module bay at table " << i;
+    }
+    double last = 0;
+    for (double place = 0.1; place < 1.95; place += 0.1) {
+      const ShaperModes m = SensedShaperModes(SensedPlace(place), bay);
+      const ShaperModes lo = ShaperModesFor(kTableTyres[place < 1 ? 0 : 1], bay),
+                        hi = ShaperModesFor(kTableTyres[place < 1 ? 1 : 2], bay);
+      EXPECT_EQ(m.across_lo_hz, 0.0);
+      EXPECT_EQ(m.along_lo_hz, 0.0);
+      EXPECT_GT(m.across_hz, last) << place;
+      EXPECT_GE(m.across_hz, lo.across_hz) << place;
+      EXPECT_LE(m.across_hz, hi.across_hz) << place;
+      EXPECT_GE(m.along_hz, lo.along_hz) << place;
+      EXPECT_LE(m.along_hz, hi.along_hz) << place;
+      last = m.across_hz;
     }
   }
 }

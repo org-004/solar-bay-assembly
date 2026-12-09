@@ -92,6 +92,7 @@
 #include "field_placement/joint_model.h"
 #include "field_placement/placement_run.h"
 #include "field_placement/rover_machine.h"
+#include "field_placement/site_shapers.h"
 #include "field_placement/sweep_args.h"
 
 namespace fp = cell::field_placement;
@@ -517,6 +518,7 @@ fp::SiteSense FirstBay(const fp::RunSettings& given, unsigned seed) {
   char choice[64];
   if (!fp::SiteTrusted(p.site)) std::snprintf(choice, sizeof choice, "fit not trusted: the robust table");
   else if (std::abs(fp::SitePlace(p.site) - table) <= fp::kOnTable) std::snprintf(choice, sizeof choice, "the %.0f kN/m table", fp::kTableTyres[table] / 1e3);
+  else if (i > 0 && i < 2) std::snprintf(choice, sizeof choice, "sensed: the model at %.0f kN/m, zeta %.3f", fp::SensedTyreK(p.site) / 1e3, fp::SensedTyreZeta(p.site));  // task 396
   else std::snprintf(choice, sizeof choice, "robust over the %.0f-%.0f kN/m tables", fp::kTableTyres[i < 1 ? 0 : 1] / 1e3, fp::kTableTyres[i < 1 ? 1 : 2] / 1e3);
   std::printf("site: the first bay (seed + 1000, draw 0, robust table) %.3f s%s; at its release the rover sensed roll %.3f Hz "
               "zeta %.2f, pitch %.3f Hz zeta %.2f (unladen): site index %.3f (place %.3f, %s); later bays shaped for across %.3f "
