@@ -501,9 +501,9 @@ counters), then the README's site section (`tools/evolution/pages.py write`; `pa
 holds it to `site.json`). About 2 min; ffmpeg and DejaVu Sans Mono; raw frames under `$V`
 (default `~/video`).
 
-The films in `docs/site/` were remade by `tools/video/site_film.sh` at task 375 (commit 9e7912a,
-the site model as landed: 1,299 modules a day, the rovers' only, cell v54, 9.11 h worked a day, the
-cell's uptime 0.769, 134.7 days; fleet 15, the other film, 1,307 a day; their counters count every module
+The films in `docs/site/` were remade by `tools/video/site_film.sh` at task 400 (commit e93f8ba on its
+branch, the site model as landed: the technician based at the cell, 1,332 modules a day, the rovers' only,
+cell v55, 9.11 h worked a day, the cell's uptime 0.789, 131.3 days; fleet 15, the other film, 1,342 a day; their counters count every module
 set, the row-end crew's included); they name their commit. Their clock shows work from 07:00, the
 cell "stopped 16:07-18:00: weather, holidays (averaged)", then "site closed 18:00-07:00 (working
 window)". `docs/site/site.json` carries the crew (`site_crew.py`) and the window for the README's
@@ -818,7 +818,7 @@ installing modules at night.**
 Task 380. A second case at another site, **not the system's figure**: the reference stays Bomen by
 daylight (`reference_site.json`, the KPI, the figures above). Bomen may not be worked at night (task
 376). This case measures the night lever at one site: the same working system (cell v55, 10 rovers at
-2 m/s, the 4.6-min reset, the cell's uptime 0.769) by daylight and through the night, so that the
+2 m/s, the 4.08-min reset with the technician based at the cell (task 400; 4.6 before it), the cell's uptime 0.789) by daylight and through the night, so that the
 hours are not mixed with a change of site.
 
 **No public record shows modules installed at night, here or anywhere.** No consent, permit,
@@ -881,26 +881,26 @@ the weather tables: [`sites/benban_16_2.weather.md`](sites/benban_16_2.weather.m
 
 <!-- site_figures.py --write: begin benban (from docs/site-figures/; do not edit) -->
 
-`python3 site/site_windows.py` at `0914485` (cell v55, fleet 10, reset 4.6 min), from `docs/site-benban/benban_cases.json`:
+`python3 site/site_windows.py` at `fccd6ca` (cell v55, fleet 10, reset 4.08 min), from `docs/site-benban/benban_cases.json`:
 
 | Case at Benban 16-2 | Window | Window h a day | Lost to the weather a day (heat / gust) | Hours worked a day | Modules a day | Days for the site |
 |---|---|---|---|---|---|---|
-| Daylight (the reference's hours) | 07:00-18:00 every day | 11 | 4.21 (4.05 / 0.16), 38.3 % | 6.79 | **967** | 100.8 |
-| **Night** | 18:00-14:00 every day | 20 | 3.23 (3.09 / 0.14), 16.2 % | 16.77 | **2,387** | 40.8 |
-| 06:00-02:00 | 06:00-02:00 every day | 20 | 5.20 (5.02 / 0.18), 26.0 % | 14.80 | **2,107** | 46.2 |
+| Daylight (the reference's hours) | 07:00-18:00 every day | 11 | 4.21 (4.05 / 0.16), 38.3 % | 6.79 | **991** | 98.3 |
+| **Night** | 18:00-14:00 every day | 20 | 3.23 (3.09 / 0.14), 16.2 % | 16.77 | **2,448** | 39.8 |
+| 06:00-02:00 | 06:00-02:00 every day | 20 | 5.20 (5.02 / 0.18), 26.0 % | 14.80 | **2,160** | 45.1 |
 
-Night against daylight at the same site: **+1,421 modules a day (+147 %)**, from +9.98 h worked a day.
+Night against daylight at the same site: **+1,456 modules a day (+147 %)**, from +9.98 h worked a day.
 
 <!-- site_figures.py --write: end benban -->
 
 The night window gains more than its hours: it leaves out 14:00-18:00, the hottest hours, and loses less
 to heat (3.09 h) than 06:00-02:00 does (5.02 h) or than daylight's 11 h do (4.05 h). Daylight at Benban
-is worse than at Bomen (967 against 1,299 a day, 6.79 h against 9.11): from April to October the
+is worse than at Bomen (991 against 1,332 a day, 6.79 h against 9.11): from April to October the
 afternoon is over 35 degC (B2: 9.3 h of 11 lost a day in August). The worst month for the night window
-is August, 8.52 of 20 h lost. Modules an hour worked are the same at both sites (142 against 143: the
+is August, 8.52 of 20 h lost. Modules an hour worked are the same at both sites (146 against 146: the
 cell is the limit, and its rovers keep up on the longer, narrower site, longest laden drive 1.14 km).
 Task 378, with Bomen's layout and the 3.6-min reset, found 2,450 (18-14) and 2,154 (06-02); at the
-4.6-min reset that is about 2,330 and 2,050. Its weather loss was 3.28 and 5.30 h (this task: 3.23 and
+4.08-min reset that is about 2,390 and 2,100 (the uptimes' ratio). Its weather loss was 3.28 and 5.30 h (this task: 3.23 and
 5.20; 378 counted the gusts on their own, this task puts each hour to its first cause, heat first).
 
 **The film.** `tools/video/site_film_second.sh` makes a fresh record of the night case at the commit
