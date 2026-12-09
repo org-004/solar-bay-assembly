@@ -1,7 +1,8 @@
 # What one working system costs to buy, and what it and its crew add to a watt installed
 
 Task 336 made the first figure on a branch; task 366 put it on `main`, computed from the site model's own
-current figures, with the crew paid by trade. Program 5 (site). **Internal only, not for outsiders: a
+current figures, with the crew paid by trade. Task 375 reprices it at the daylight window (07:00-18:00
+every day, the site model's new reference) with the hours paid weighted by the award. Program 5 (site). **Internal only, not for outsiders: a
 rough figure, a range, and most of it rests on our own prices.** One working system is the chosen cell
 (v53, line L, on its two skids), the reference fleet of 10 rovers and a spares kit for both.
 
@@ -9,30 +10,38 @@ rough figure, a range, and most of it rests on our own prices.** One working sys
 - **81 % of the mid rests on prices that are ours.** Published list, dealer and used-market prices
   carry 19 %. The ten rovers are 52 % of the mid, and no part of a rover's price is known beyond its
   sensors and scanners.
-- **At 5 years and 80 % of days worked, the system costs 0.36-1.23 cents a watt installed (mid 0.78)**,
-  over the 2,595 modules a day (1.609 MW) the rovers set. **The whole site, with the row-end crew's
-  people and its 290 modules a day added, costs 0.43-1.43 (mid 0.90).** By hand, mechanical tracker
+- **At 5 years and 80 % of days worked, the system costs 0.61-1.97 cents a watt installed (mid 1.28)**,
+  over the 1,273 modules a day (0.789 MW) the rovers set. **The whole site, with the row-end crew's
+  people and its 142 modules a day added, costs 0.71-2.24 (mid 1.44).** By hand, mechanical tracker
   labour costs 0.59-1.22 cents a watt, and setting modules alone 0.54-0.73 (run 335's sources).
+- **How it moved (task 375): the system's mid rose from 0.78 to 1.28 (+63 %), the whole site's from
+  0.90 to 1.44.** The daylight window halves the modules a day (2,595 to 1,273, -51 %: 9.11 h worked
+  a day for 17.71, and the 4.6-min reset), so every dollar a day is spread over half the watts. The
+  hours paid a worked day fell only from 20-24 h (two 10 h shifts, unweighted) to 15.43-17.43
+  (one 11 h shift a day, weighted 1.403 for overtime past 8 h, Saturdays and Sundays under the award,
+  MA000020; the crew rotated to cover 7 days): the people a day cost 26 % less, the watts 51 % fewer.
+  Capital and wear a watt double (0.18 to 0.36 and 0.06 to 0.12 at the mid), people rise half again
+  (0.50 to 0.76).
 - **At the reference the system's range overlaps the hand's; it is not below it, and neither is the
-  whole site's.** The mids (0.78 and 0.90) sit inside the hand range, above its bottom (0.59).
-- **People are 63 % of the system's figure** (at the reference, low and high together): 7 a shift on
-  the system and 3 at the row end (task 347's crew), against 5 a shift in task 336.
-- **The three assumptions it is most sensitive to** (the system at 5 y, 80 %, mid 0.784): the crew's
-  low or high case by trade (0.555 / 0.927), the hours paid and the loaded factor (0.674 / 0.906), and the
-  life (3 y 0.900, 10 y 0.696). The site model's MW a day is next: ±10 % gives 0.865 / 0.717.
+  whole site's.** The system's mid (1.28) now lies above the hand's top (1.22).
+- **People are 59 % of the system's figure** (at the reference, low and high together): 7 a shift on
+  the system and 3 at the row end (task 347's crew).
+- **The three assumptions it is most sensitive to** (the system at 5 y, 80 %, mid 1.279): the crew's
+  low or high case by trade (0.931 / 1.498), the life (3 y 1.517, 10 y 1.101), and the hours paid and
+  the loaded factor (1.132 / 1.440). The site model's MW a day: ±10 % gives 1.416 / 1.168.
 
 Before and after (5 y, 80 % of days, US cents a watt):
 
-| | task 336 (branch, 808596e) | task 366 (this) |
-|---|---|---|
-| cell, fleet | v52 line K, 10 rovers | v53 line L, 10 rovers, spares kit |
-| capital, USD | 2.38-5.62 M (mid 4.00) | 2.48-5.75 M (mid 4.11) |
-| share on our prices (mid) | 79 % | 81 % |
-| MW a day counted | 2.213 (every bay, 20 h, uptime 0.85, 1.0 m/s) | 1.609 rover-set (17.71 h, derived uptime 0.813, 2 m/s); site 1.789 |
-| people a shift | 5 (3 feeders and 2 others) | 7 the system's by trade, 3 the row-end crew's, 5 a move |
-| the system | 0.29-0.61 (mid 0.45) | 0.36-1.23 (mid 0.78) |
-| the whole site | not counted | 0.43-1.43 (mid 0.90) |
-| against hand (0.59-1.22) | overlapping | overlapping |
+| | task 336 (branch, 808596e) | task 366 (d4ffb1f; 371 unchanged) | task 375 (this) |
+|---|---|---|---|
+| cell, fleet | v52 line K, 10 rovers | v53 line L, 10 rovers, spares kit | v53 line L, 10 rovers, spares kit |
+| capital, USD | 2.38-5.62 M (mid 4.00) | 2.48-5.75 M (mid 4.11) | 2.48-5.75 M (mid 4.11) |
+| share on our prices (mid) | 79 % | 81 % | 81 % |
+| MW a day counted | 2.213 (every bay, 20 h, uptime 0.85, 1.0 m/s) | 1.609 rover-set (17.71 h, derived uptime 0.813, 2 m/s); site 1.789 | 0.789 rover-set (9.11 h of 07:00-18:00 every day, uptime 0.774 at a 4.6-min reset); site 0.878 |
+| people a shift | 5 (3 feeders and 2 others) | 7 the system's by trade, 3 the row-end crew's, 5 a move | the same, one 11 h shift a day, rotated over 7 days (2.03 people a position) |
+| the system | 0.29-0.61 (mid 0.45) | 0.36-1.23 (mid 0.78) | 0.61-1.97 (mid 1.28) |
+| the whole site | not counted | 0.43-1.43 (mid 0.90) | 0.71-2.24 (mid 1.44) |
+| against hand (0.59-1.22) | overlapping | overlapping | overlapping; the mid above the hand's top |
 
 These figures are costs, not a price to a builder. They include no margin, no warranty and no
 first-of-a-kind engineering of the rover or the cell. The business model is out of scope.
@@ -87,15 +96,21 @@ page itself (task 336). The wages were read from the BLS public API (below).
 - **People, by trade** (task 347's crew). Each trade is paid at the mean of its occupations' wages,
   weighted by its reference people: BLS OEWS May 2025, national, all industries, hourly mean
   (published; series `OEUN0000000000000<SOC>03`, read 2026-12-09). Which occupation stands for which
-  trade is ours. Shift trades are paid 20-24 h a worked day: the two 10 h shifts whether the weather
-  stops the work or not, plus hand-overs. Task 371 based the 20 h on the award (Building and
-  Construction General On-site Award 2020, MA000020 cl. 24.7: weather stops paid up to 32 h in each
-  4 weeks of 152 ordinary hours; the 2.29 h a day take 17.4) and made `site_crew.py`'s person-hours
-  count the same paid 20 h: **no cost a watt moved** (0.36-1.23, mid 0.78), since this page already
-  paid the shift trades 20-24 h and reads no person-hour figure. The move crew is paid its own person-hours over the
+  trade is ours. **Hours paid (task 375):** each shift position is filled 07:00-18:00 every day (the
+  site model's reference window, `site/reference_site.json` `hours_a_day` `windows`), one 11 h shift
+  a day, paid whether the weather stops the work or not (MA000020 cl. 24.7, as task 371 found). The
+  award (Building and Construction General On-site Award 2020, MA000020, `assumptions.json`
+  `people.award`) pays ordinary hours up to 8 a shift on weekdays, then 150 % for 2 h and 200 %; on
+  Saturday 150 % for 2 h then 200 %; on Sunday 200 %. `site_cost.py` weights each day of the window by
+  it and averages the week: **1.403** paid hours an hour worked, **15.43 h** paid a worked day
+  (ordinary-hour equivalents), and 17.43 h with a 1 h hand-over each day (ours). Covering 7 days
+  lawfully means rotating the crew: 77 h a week a position over 38 ordinary hours a person is 2.03
+  people on the payroll a position; the rotation changes the head count, not the hours paid. Before
+  task 375 the shift trades were paid 20-24 h a worked day unweighted, the two 10 h shifts of the 20 h
+  window; task 371 had found that The move crew is paid its own person-hours over the
   build (0 at the reference: the cell is never moved). Every pay is times a loaded factor of 1.5-2.0
-  (ours). The low case takes each trade's low people, 20 h and 1.5; the high takes the high, 24 h and 2.0;
-  the mid takes the reference crew at 22 h and 1.75. The row-end crew is counted only in the whole
+  (ours). The low case takes each trade's low people, 15.43 h and 1.5; the high takes the high, 17.43 h and
+  2.0; the mid takes the reference crew at 16.43 h and 1.75. The row-end crew is counted only in the whole
   site's figure. Task 336's `others_a_shift` (2 people) is gone: every person is in one trade.
 - **Spares kit** (capital, bought once): for the cell, the spares that `site/cell_parts.csv` puts on site
   (task 361's parts table, whose hardware downtime assumes them), each priced at its own line; for the
@@ -119,8 +134,8 @@ page itself (task 336). The wages were read from the BLS public API (below).
 ```
 ## The site model's figures at this tree (site/site_run.py's reference case, run here)
 
-cell v53 (rover_cell_line_l), fleet 10, 17.71 h worked a day, the cell's uptime 0.813, 0 moves of the cell
-rover-set: 2595 modules a day, 1.609 MW a day; the row-end crew's: 290 modules a day; the site's whole: 2885 modules a day, 1.789 MW a day; the site 120.6 MWdc in 67.4 days
+cell v53 (rover_cell_line_l), fleet 10, 9.11 h worked a day, the cell's uptime 0.774, 0 moves of the cell
+rover-set: 1273 modules a day, 0.789 MW a day; the row-end crew's: 142 modules a day; the site's whole: 1416 modules a day, 0.878 MW a day; the site 120.6 MWdc in 137.4 days
 people a shift low / reference / high: the system's 4 / 7 / 9, the row-end crew 2 / 3 / 4; the move crew 4 / 5 / 6 a move
 
 ## Priced list: rover_cell_line_l (98 rows of rover_cell/mass/rows.csv), 10 rovers and the spares kit, USD
@@ -237,72 +252,75 @@ The five together: 35.5 % of the mid.
 
 ## People by trade (site/reference_site.json 'crew'; wages BLS OEWS May 2025 means, which occupation is ours)
 
-USD a worked day at the reference crew, 22 h paid a worked day and a loaded factor of 1.75 (the mids of 20-24 h and 1.5-2.0).
+Hours paid (task 375, the award MA000020 over the reference window, 07:00-18:00 every day): a paid-hour weight of 1.403 on the hours worked, 15.43 h paid a worked day (ordinary-hour equivalents), 17.43 with a 1 h hand-over; the 7 days covered by rotating the crew, 2.03 people on the payroll a position at 38 ordinary hours a week.
+
+USD a worked day at the reference crew, 16.43 h paid a worked day and a loaded factor of 1.75 (the mids of 15.43-17.43 h and 1.5-2.0).
 
 | trade | part | people low / ref / high | USD an hour | occupations (SOC) | USD a worked day |
 |---|---|---|---|---|---|
-| yard hand | the system | 1 / 1 / 2 a shift | 23.25 | 1 53-7051 | 895 |
-| delivery | the system | 1 / 2 / 2 a shift | 25.98 | 1 53-3032, 1 53-7051 | 2,000 |
-| cell attendant | the system | 1 / 1 / 1 a shift | 26.11 | 1 51-9161 | 1,005 |
-| technician | the system | 0 / 1 / 1 a shift | 32.91 | 1 49-9041 | 1,267 |
-| shift lead | the system | 0 / 1 / 1 a shift | 36.83 | 1 51-1011 | 1,418 |
-| fleet supervisor | the system | 1 / 1 / 2 a shift | 36.74 | 1 17-3024 | 1,414 |
-| row end crew | row end | 2 / 3 / 4 a shift | 29.18 | 1 47-2073, 2 47-2231 | 3,371 |
+| yard hand | the system | 1 / 1 / 2 a shift | 23.25 | 1 53-7051 | 668 |
+| delivery | the system | 1 / 2 / 2 a shift | 25.98 | 1 53-3032, 1 53-7051 | 1,494 |
+| cell attendant | the system | 1 / 1 / 1 a shift | 26.11 | 1 51-9161 | 751 |
+| technician | the system | 0 / 1 / 1 a shift | 32.91 | 1 49-9041 | 946 |
+| shift lead | the system | 0 / 1 / 1 a shift | 36.83 | 1 51-1011 | 1,059 |
+| fleet supervisor | the system | 1 / 1 / 2 a shift | 36.74 | 1 17-3024 | 1,056 |
+| row end crew | row end | 2 / 3 / 4 a shift | 29.18 | 1 47-2073, 2 47-2231 | 2,517 |
 | move crew | the system | 4 / 5 / 6 a move | 29.91 | 2 53-3032, 2 49-9096, 1 17-3031 | 0 |
-| **the system's** | | | | | **8,000** |
-| **the whole site's** | | | | | **11,371** |
+| **the system's** | | | | | **5,975** |
+| **the whole site's** | | | | | **8,492** |
 
-## Cost a watt installed, US cents (the system: 1.609 MW a day, rover-set; the whole site: 1.789, the row-end crew's modules and its people added; site 120.6 MWdc)
+## Cost a watt installed, US cents (the system: 0.789 MW a day, rover-set; the whole site: 0.878, the row-end crew's modules and its people added; site 120.6 MWdc)
 
-Per worked day: the system's people USD 3,362-12,854 (crew low-high), the row-end crew USD 1,751-5,603, power USD 69-214; wear 5-10 % of hardware a year (hardware USD 2.06 M-4.43 M); transport a site USD 26,170-97,600.
+Per worked day: the system's people USD 2,594-9,335 (crew low-high), the row-end crew USD 1,351-4,069, power USD 35-110; wear 5-10 % of hardware a year (hardware USD 2.06 M-4.43 M); transport a site USD 26,170-97,600.
 
 | life | days worked | capital | people | power | wear | transport | the system low-high | mid | the whole site low-high | mid |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 3 y | 50 % | 0.281-0.652 | 0.209-0.799 | 0.004-0.013 | 0.035-0.151 | 0.022-0.081 | **0.55-1.70** | 1.11 | **0.60-1.85** | 1.19 |
-| 3 y | 80 % | 0.176-0.408 | 0.209-0.799 | 0.004-0.013 | 0.022-0.094 | 0.022-0.081 | **0.43-1.40** | 0.90 | **0.49-1.58** | 1.00 |
-| 5 y | 50 % | 0.169-0.391 | 0.209-0.799 | 0.004-0.013 | 0.035-0.151 | 0.022-0.081 | **0.44-1.44** | 0.92 | **0.49-1.61** | 1.02 |
-| 5 y | 80 % | 0.106-0.245 | 0.209-0.799 | 0.004-0.013 | 0.022-0.094 | 0.022-0.081 | **0.36-1.23** | 0.78 | **0.43-1.43** | 0.90 |
-| 10 y | 50 % | 0.084-0.196 | 0.209-0.799 | 0.004-0.013 | 0.035-0.151 | 0.022-0.081 | **0.35-1.24** | 0.78 | **0.42-1.44** | 0.89 |
-| 10 y | 80 % | 0.053-0.122 | 0.209-0.799 | 0.004-0.013 | 0.022-0.094 | 0.022-0.081 | **0.31-1.11** | 0.70 | **0.38-1.32** | 0.82 |
+| 3 y | 50 % | 0.573-1.330 | 0.329-1.182 | 0.004-0.014 | 0.071-0.308 | 0.022-0.081 | **1.00-2.91** | 1.94 | **1.06-3.09** | 2.03 |
+| 3 y | 80 % | 0.358-0.831 | 0.329-1.182 | 0.004-0.014 | 0.045-0.192 | 0.022-0.081 | **0.76-2.30** | 1.52 | **0.84-2.54** | 1.66 |
+| 5 y | 50 % | 0.344-0.798 | 0.329-1.182 | 0.004-0.014 | 0.071-0.308 | 0.022-0.081 | **0.77-2.38** | 1.56 | **0.85-2.61** | 1.69 |
+| 5 y | 80 % | 0.215-0.499 | 0.329-1.182 | 0.004-0.014 | 0.045-0.192 | 0.022-0.081 | **0.61-1.97** | 1.28 | **0.71-2.24** | 1.44 |
+| 10 y | 50 % | 0.172-0.399 | 0.329-1.182 | 0.004-0.014 | 0.071-0.308 | 0.022-0.081 | **0.60-1.98** | 1.27 | **0.69-2.26** | 1.44 |
+| 10 y | 80 % | 0.108-0.249 | 0.329-1.182 | 0.004-0.014 | 0.045-0.192 | 0.022-0.081 | **0.51-1.72** | 1.10 | **0.61-2.02** | 1.28 |
 
 By hand (run 335's sources): mechanical tracker labour 0.59-1.22 cents a watt (118-244 h a MW at USD 50 an hour); setting modules only 0.54-0.73 (11-15 modules a person-hour, 620 W).
 
-REFERENCE 5 y, 80 % of days: the system 0.36-1.23 cents a watt (mid 0.78; people 63 % of it), the whole site 0.43-1.43 (mid 0.90); by hand 0.59-1.22
-AGAINST HAND (tracker labour 0.59-1.22): the system overlapping hand, the whole site overlapping hand; mids 0.78 and 0.90 against the hand's bottom 0.59: not below and not below. Against setting modules only (0.54-0.73): the system overlapping hand, the whole site overlapping hand
+REFERENCE 5 y, 80 % of days: the system 0.61-1.97 cents a watt (mid 1.28; people 59 % of it), the whole site 0.71-2.24 (mid 1.44); by hand 0.59-1.22
+AGAINST HAND (tracker labour 0.59-1.22): the system overlapping hand, the whole site overlapping hand; mids 1.28 and 1.44 against the hand's bottom 0.59: not below and not below. Against setting modules only (0.54-0.73): the system overlapping hand, the whole site overlapping hand
 
-## Sensitivity of the system's cost a watt at 5 y and 80 % of days, mid case 0.784 cents a watt
+## Sensitivity of the system's cost a watt at 5 y and 80 % of days, mid case 1.279 cents a watt
 
 | assumption swung (others at mid) | first | second | swing |
 |---|---|---|---|
-| the crew by trade at its low / high case (site_crew.py), at the mid hours and factor | 0.555 | 0.927 | 0.373 |
-| hours paid 20 / 24 h x loaded factor 1.5 / 2.0, the reference crew | 0.674 | 0.906 | 0.232 |
-| life 3 y / 10 y | 0.900 | 0.696 | 0.204 |
-| the site model's MW a day -10 % / +10 % (1.448 / 1.770) | 0.865 | 0.717 | 0.148 |
-| one person a shift less / more (USD 29.69 an hour, the system's mean) | 0.713 | 0.855 | 0.142 |
-| capital at its low / high | 0.714 | 0.853 | 0.139 |
-| days worked 50 % / 80 % | 0.920 | 0.784 | 0.136 |
-| transport a site low / high | 0.754 | 0.813 | 0.059 |
-| capital charged at 8 %/yr / none | 0.828 | 0.784 | 0.044 |
-| wear 5 % / 10 % of hardware a year | 0.766 | 0.801 | 0.035 |
-| power low / high | 0.780 | 0.789 | 0.009 |
+| the crew by trade at its low / high case (site_crew.py), at the mid hours and factor | 0.931 | 1.498 | 0.567 |
+| life 3 y / 10 y | 1.517 | 1.101 | 0.416 |
+| hours paid 15.43 / 17.43 h x loaded factor 1.5 / 2.0, the reference crew | 1.132 | 1.440 | 0.308 |
+| capital at its low / high | 1.137 | 1.421 | 0.284 |
+| days worked 50 % / 80 % | 1.557 | 1.279 | 0.277 |
+| the site model's MW a day -10 % / +10 % (0.711 / 0.868) | 1.416 | 1.168 | 0.248 |
+| one person a shift less / more (USD 29.69 an hour, the system's mean) | 1.171 | 1.387 | 0.216 |
+| capital charged at 8 %/yr / none | 1.369 | 1.279 | 0.090 |
+| wear 5 % / 10 % of hardware a year | 1.244 | 1.314 | 0.070 |
+| transport a site low / high | 1.250 | 1.309 | 0.059 |
+| power low / high | 1.275 | 1.284 | 0.009 |
 
-MOST SENSITIVE: the crew by trade at its low / high case (site_crew.py), at the mid hours and factor (0.555 / 0.927); hours paid 20 / 24 h x loaded factor 1.5 / 2.0, the reference crew (0.674 / 0.906); life 3 y / 10 y (0.900 / 0.696)
+MOST SENSITIVE: the crew by trade at its low / high case (site_crew.py), at the mid hours and factor (0.931 / 1.498); life 3 y / 10 y (1.517 / 1.101); hours paid 15.43 / 17.43 h x loaded factor 1.5 / 2.0, the reference crew (1.132 / 1.440)
 ```
 <!-- end -->
 
 ## What the figures say
 
-- **People now carry most of the figure.** With 7 people a shift on the system instead of 5, and each
-  trade at its own wage, the system's people cost USD 8,000 a worked day at the mid against task 336's
-  USD 4,960. Spread over 1.609 MW a day instead of 2.213, people alone are 0.50 cents a watt at the mid.
-- **The machine's share fell.** Capital is 0.11-0.25 cents a watt at 5 y and 80 %; the crew's low and
-  high cases swing the figure more than the whole capital range does.
-- **Below hand does not hold.** At the reference the system's range (0.36-1.23) and the hand's
-  (0.59-1.22) overlap, and the system's mid (0.78) lies inside the hand's range. The low crew
-  alone (4 a shift, other inputs at mid) gives 0.555, just under the hand's bottom. Run 335 found this labour under 1 % of a plant's
-  cost: the system's case is time kept and scarce people, not cents a watt.
-- **What would move it most:** fewer people on the system (the low crew of 4 a shift gives 0.555), and
-  more modules a day (an attendant clearing stops in 2 min gives about +8 %, task 361).
+- **People carry most of the figure.** 7 people a shift on the system, each trade at its own wage and
+  paid 16.43 h a worked day at the mid, cost USD 5,975 a worked day. Spread over 0.789 MW a day, people
+  alone are 0.76 cents a watt at the mid.
+- **The daylight window doubles the machine's share.** Capital is 0.21-0.50 cents a watt at 5 y and
+  80 % (0.11-0.25 at the 20 h window): the same system sets half the watts a year.
+- **Below hand does not hold.** At the reference the system's range (0.61-1.97) and the hand's
+  (0.59-1.22) overlap, and the system's mid (1.28) lies above the hand's top. The low crew alone
+  (4 a shift, other inputs at mid) gives 0.931, inside the hand's range. Run 335 found this labour
+  under 1 % of a plant's cost: the system's case is time kept and scarce people, not cents a watt.
+- **What would move it most:** fewer people on the system (the low crew of 4 a shift gives 0.931), more
+  modules a day (an attendant clearing stops in 1 min, `site_sensitivity.py --reset`), and longer
+  lawful hours (the 20 h case "if night work were approved" sets 2,475 a day, site/README.md).
 
 ## What it does not settle
 
