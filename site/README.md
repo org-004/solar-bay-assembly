@@ -12,13 +12,14 @@ python3 site/site_run.py --record /tmp/site_record.jsonl.gz --picture /tmp/half_
 ```
 
 prints the figures of the reference case (below) and writes the run's record and the picture of
-the site half built, drawn from that record. About 45 s (the best move rule tries six zonings).
-Options: `--tree TREE` (another checkout's inputs), `--fleet N`, `--speed V` (field speed, m/s),
-`--uptime U`, `--rule best|never|max200|ROWS`. `--sweep` prints the same figures over fleets of
+the site half built, drawn from that record. About 60 s on 6 cores (the best move rule tries eleven
+candidates in parallel, five of them three passes each). Options: `--tree TREE` (another checkout's
+inputs), `--fleet N`, `--speed V` (field speed, m/s), `--uptime U`, `--rule best|never|max200|ROWS`,
+`--in-stop best|yes|no` (moves timed to the daily stop; `best` tries both). `--sweep` prints the same figures over fleets of
 5-20, field speeds 1-3 m/s, the three move rules and both uptimes (about 15 min);
 `--figure` prints the reference case as one JSON line (`kpi/site.py`, KPI `modules_per_day`).
 `python3 site/site_sensitivity.py` halves and doubles each assumption of ours (about 25 min;
-`--levers`: the other programs' inputs). `python3 site/site_check.py RECORD` checks a record.
+`--levers`: the other programs' inputs; `--move`: the move's low and high cases). `python3 site/site_check.py RECORD` checks a record.
 
 | File | What |
 |---|---|
@@ -83,12 +84,33 @@ each value with its basis and source: `reference_site.json`.
 - **Order.** Rows are built west to east inside a zone, the band south of the cell's corridor
   first; bays from the corridor's end outward, so each bay joins the placed neck behind it heading
   away from it (the 9 enters only that way, library `field.md`). A bay waits for the one before it.
+  A row's first bay is built one row ahead (after the row before's first bay, before its other
+  bays), so that the row-end crew sets it while the rovers set the row before (task 339, ours).
+- **Who sets a bay (task 339).** The rovers set every bay but each row's first: it joins no placed
+  neck, and published row-end spans (6.90-8.06 m, library `field.md`) leave no pile-free 7.20 m for
+  the rover's entry (library `rover.md`). Its rover drives it to its stop in the aisle beside its
+  place and stands there while the **row-end crew** (a telehandler with a spreader beam at the row's
+  corridor end and two people; ours) lifts it off the cradles and sets it, `row_end_set_s` 600 s
+  (ours, no published time); the rover then crosses under the end span unladen (its swept 6.80 m,
+  without the laden entry's 0.40 m drive home, fits the shortest 6.90 m; ours) and leaves as from any
+  bay. While it stands there, rovers crossing the corridor within a bay's width and the gap of that
+  aisle (at its mouth or a cell's door) wait. **The figure counts only the modules the rovers set**
+  (the manager, C15, 2026-12-08); the cell builds every bay and its time is counted; the crew's
+  modules a day are printed beside it.
 - **Where the cell stands and moves.** The site is cut into zones (a pair of bands either side of a
   corridor, and a width of rows); the cell stands at each zone's centre in that corridor; zones are
-  built in a serpentine. A move takes 8 h (ours) once the last bay has left; the rovers drive to the
-  new pad. Rules: **never** (the pad nearest the centre), **max200** (the widest zone keeping every
-  laden drive within 200 m: 26 rows), **best** (of never and zones of 208, 104, 52, 26 and 13
-  rows, the one that builds the site soonest, chosen again for each case).
+  built in a serpentine. A move starts once the last bay has left and takes the steps of
+  `move_steps` (below, "The cell's move"), 4.17 h; the rovers drive to the new pad. Rules: **never**
+  (the pad nearest the centre), **max200** (the widest zone keeping every laden drive within 200 m:
+  26 rows), **best** (of never and zones of 208, 104, 52, 26 and 13 rows, each plain and with its
+  moves timed to the daily stop, the one that builds the site soonest, chosen again for each case).
+- **Moves timed to the daily stop (task 339, R3).** The steps that need no cell power (3.42 h of
+  the 4.17) go on through the 4 h stop between working days, worked by the move crew while the
+  cell's operators are off and the site's power charges the fleet (ours); the powered steps (stow
+  the arms, power on, the test bay) take working time. The zones' cuts inside each strip are moved
+  by whole rows (`timed_sizes`, three passes, the best kept) so that the cell finishes a zone just
+  before the day's end less the stow, and its move runs in the stop. A strip's last zone cannot be
+  moved this way (its end is the strip's), so about half the moves keep their full time.
 - **Deliveries.** A shuttle brings kits of 48 bays' parts (12 pallets, 48 tubes, 456 rails) from
   the laydown to the cell's yard (two kits), loading 20 min, unloading 20 min, 4.2 m/s; it leaves as
   soon as the yard has room for a kit.
@@ -102,6 +124,39 @@ each value with its basis and source: `reference_site.json`.
   lengths and 1 m, or through each other, waits at its start (at the cell's door, or under the bay
   it just set). `site_check.py` checks the result independently from the record alone.
 
+## The cell's move (task 339, R2)
+
+Run 325's method (library `cell-mass-and-transport.md`, "Setting the platforms without a crane"),
+step by step: `reference_site.json` `move_steps` (each step's hours, low and high, whether it needs
+the cell's power, its basis); `move_hours` is their sum. No maker publishes a time for the whole.
+The move crew (ours): two truck drivers with two tilt-bed trailers, two riggers, a surveyor with a
+total station; lighting towers at night. Both skids move at once.
+
+| # | Step | h | low | high | Cell power | Basis |
+|---|---|---|---|---|---|---|
+| 1 | **stow arms**: arms to their transport pose, tools parked, the cell de-energised and locked out | 0.25 | 0.15 | 0.50 | yes | ours: the arms' own moves take seconds; the time is the checks and the lockout |
+| 2 | **secure and disconnect**: transport locks on the arms, the magazines and racks emptied to the yard, site power, the cables between the skids and data disconnected and coiled | 0.75 | 0.50 | 1.50 | no | ours: two people; no figure published |
+| 3 | **winch on**: each skid onto its own tilt-bed trailer, the two at once: back the trailer to the skid 10 min, tilt the deck 2 min, rig the winch line to the padeyes 5 min, pull about 13 m (the 6.1 m skid onto the 13.2 m deck and forward) at 8.5 m/min 1.5 min, level the deck and bring the axle forward 3 min | 0.36 | 0.21 | 0.72 | no | derived: pull: 13 m at the first-layer line speed of a 20,000 lb recovery winch, 28 fpm (S8; Landoll's options are 12,000-20,000 lb winches with 85 ft of cable, S9); the rest ours. Low 5+1+3+1.5+2 min, high 20+5+10+3+5 min |
+| 4 | **chain down**: four chains and binders a skid, 3 min each, and a check | 0.25 | 0.15 | 0.40 | no | derived: four tiedowns (S10's minimum for heavy machinery, taken for a skid); 3 min a chain ours |
+| 5 | **drive**: the longest move of the reference case, 658 m on the site's tracks at about 2 m/s (5.5 min), and backing the trailer onto the new pad's marks (10 min) | 0.25 | 0.15 | 0.50 | no | derived: distance from the model (the reference zones of 104 rows: moves 290-658 m); speed and backing ours |
+| 6 | **winch off to the marks**: unchain (4 x 1.5 min), tilt, let the skid down the deck on the winch (13 m at 8.5 m/min), set its tail on the staked marks within about 100-150 mm (run 325), pull the trailer out | 0.33 | 0.20 | 0.60 | no | derived: line speed S8; the rest ours |
+| 7 | **tape the lane**: the lane between the skids taped at both ends and across | 0.15 | 0.10 | 0.30 | no | ours: two people with a tape |
+| 8 | **push screws to the posts**: each skid pushed against its two driven posts into 325's window (0 to +100 mm outward, +-50 mm along), the two skids at once | 0.25 | 0.15 | 0.50 | no | ours: travel at most about 150 mm a skid |
+| 9 | **jacks then shims**: six jacks a skid raise it to height and level it to +-0.25 deg and +-20 mm (325's window), shims set and the jacks eased onto them, checked by total station: 12 points (six a skid) in three rounds at 28 s a point (17 min) and the jack work between | 0.75 | 0.50 | 1.50 | no | derived: survey time S11 (28 s a point without the AutoPole); rounds and jack work ours |
+| 10 | **reconnect**: site power, the cables between the skids, data and the rivet supply | 0.33 | 0.20 | 0.60 | no | ours: the reverse of 'secure and disconnect' less the emptying |
+| 11 | **power on**: energise, arms homed, controllers' self-tests, tool centre points checked | 0.25 | 0.15 | 0.50 | yes | ours: needs the cell's power |
+| 12 | **test bay**: one bay through the cell (a cycle of 136 s at today's version) and its check: rivets, module positions | 0.25 | 0.15 | 0.50 | yes | ours: needs the cell's power |
+| | **The move** | **4.17** | 2.61 | 8.12 | | the sum; without cell power 3.42 / 2.16 / 6.62 h |
+
+Published figures used: S8 (a 20,000 lb recovery winch's first-layer line speed, 28 fpm = 8.5 m/min),
+S9 (Landoll 440/455 winch options, 85 ft of cable; the 6.5° load angle and 13.2 m deck from the
+library), S10 (four tiedowns), S11 (28 s a staked point by total station), S12 (73 s a driven pile).
+Before the move and off its path, not counted: the new pad's marks staked out and two posts a skid
+driven by the move crew while the cell works. Against the old guess of 8 h the derived move is
+4.17 h (2.61-8.12); its pulls, lifts and survey are minutes, and the hours are hand work (securing,
+levelling, reconnecting), which is ours. **The 3.42 h without cell power fit the 4 h daily stop
+with 0.58 h to spare; the high case's 6.62 h do not** (`site_sensitivity.py --move`).
+
 ## The record
 
 JSON lines (gzipped if the path ends `.gz`), one object a line, keys sorted. Times are working
@@ -110,11 +165,11 @@ the site stands still). Positions in metres, x east, y north, origin the south-w
 
 | `type` | Fields |
 |---|---|
-| `header` (first) | `format` "site-record 1", `rule`, `rows_per_zone`, `params` (every operation value, `work_starts_h` among them), `version` (the cell), `inputs` (files read), `commit` (the tree's, 7 characters; "+changes" when the model or an input differs from it; "unknown" outside git), `case` (the params that differ from the reference case; `{}` for it), `site` (`name`, `module_w`, `latitude_deg`, `start_date`), `clock`, `cell`, `placing`, `rover` (the values read), `time`, `geometry`: `width_m`, `height_m`, `pitch_m`, `row_length_m`, `module_m`, `row_bays`, `bay_offsets_m` (bay centres from a row's south end), `bay_length_m`, `blocks` (`columns`, `bands`, `rows_each`, `x0`, `y0`), `corridors_y`, `corridor_width_m`, `lane_offset_m`, `roads_x`, `road_width_m`, `cell_pad_m`, `laydown` |
+| `header` (first) | `format` "site-record 1", `rule`, `rows_per_zone`, `move_in_stop`, `move_h` (hours a move), `zone_sizes` (each strip's zone widths in building order when the cuts are timed; null otherwise), `params` (every operation value, `work_starts_h` among them), `version` (the cell), `inputs` (files read), `commit` (the tree's, 7 characters; "+changes" when the model or an input differs from it; "unknown" outside git), `case` (the params that differ from the reference case; `{}` for it), `site` (`name`, `module_w`, `latitude_deg`, `start_date`), `clock`, `cell`, `placing`, `rover` (the values read), `time`, `geometry`: `width_m`, `height_m`, `pitch_m`, `row_length_m`, `module_m`, `row_bays`, `bay_offsets_m` (bay centres from a row's south end), `bay_length_m`, `blocks` (`columns`, `bands`, `rows_each`, `x0`, `y0`), `corridors_y`, `corridor_width_m`, `lane_offset_m`, `roads_x`, `road_width_m`, `cell_pad_m`, `laydown` |
 | `row` | `row` [column, band, index], `x` (its line), `y0`, `y1`, `station` the pad it is built from [x, corridor] |
 | `cell` | `t`, `x`, `y`, `state` "standing" or "moving" (then `path` and `until`) |
 | `rover` | `rover`, `trip` "cell" (through the cell), "out" (laden, ends with the entry and the placing), "back", "relocate", `laden`, `modules`, `points` [[t, x, y], ...]: linear between points; between two trips the rover stands where the first ended |
-| `bay` | `row`, `k` (bay in the row from its south end), `modules`, `x`, `y` (its centre), `built` (left the cell), `set` (released), `rover`, `station` |
+| `bay` | `row`, `k` (bay in the row from its south end), `modules`, `x`, `y` (its centre), `built` (left the cell), `set` (released), `rover` (that carried it), `station`, `by` ("rover", or "crew" for a row's first bay) |
 | `wait` | `who` ("cell" or "rover:N"), `t0`, `t1`, `cause`: cell "fleet", "deliveries", "move", "fault"; rover "queue at the cell", "traffic", "row order", "fault" |
 | `delivery` | `t0` (shuttle leaves the laydown), `t1` (kit in the yard), `bays`, `pallets`, `distance_m` |
 | `day` (before the summary) | `day` (working day from 0), `date`, `sunrise_h`, `sunset_h` (local solar time at `latitude_deg`; `site_clock.py`), one a day from `start_date` |
@@ -143,6 +198,9 @@ counters), then the README's site section (`tools/evolution/pages.py write`; `pa
 holds it to `site.json`). About 2 min; ffmpeg and DejaVu Sans Mono; raw frames under `$V`
 (default `~/video`).
 
+The films in `docs/site/` were made at task 334's commit and show its figure (3,570, which still
+counted each row's first bay) until `tools/video/site_film.sh` is run again; they name their commit.
+
 Every frame is the record played back: each bay drawn when the record sets it (bright for that
 frame), each rover where its trip puts it (orange carrying a bay), the cell on its pad and along
 its moves, night where the day lines put it, and the counters (modules, MWdc, bays, day and hour,
@@ -156,35 +214,53 @@ frame's counters are the record's totals.
 
 `//site:site_test`: the same inputs give the same record; the modules placed equal the site's;
 `site_check.py` finds nothing on a small site and on crowded cases; changing the tree's cell or
-rover changes the figure; the 200 m rule holds; head-on traffic in an aisle is caught.
-`site_check.py` on the reference record (task 333): ok.
+rover changes the figure; the 200 m rule holds; head-on traffic in an aisle is caught; the
+rover-set modules and the crew's together are the site's, the crew sets each row's first bay
+(task 339, R1); a move's unpowered steps run through the stop, timed zones build the site no later
+than plain ones and their record passes `site_check.py` (R3). `site_check.py` on the reference
+record (task 339): ok. A back trip may pass under the row line of a bay its rover set (the crew's
+bays, from the aisle beside them).
 
 ## The figures at this commit
 
-`python3 site/site_run.py` on `main` after task 333 (cell v52, placing at 296's record, the
-envelope of 217). Task 355 set the envelope's `speed_travel` to 2.0 m/s and `width` to 1.29 m: the
-reference case then gives 3,819 modules a day (2.368 MW, the site in 50.9 days, 1 GW in 422.3, 5
-working systems for 1 GW in 90 days; the fleet limits it, the cell never moves); the width alone
-moves nothing. The printout below is before it (`interfaces/README.md`, task 355):
+`python3 site/site_run.py` after task 339 (cell v52, placing at 305's record, the envelope of 327):
 
 ```
 site: Bomen Solar Farm, Wagga Wagga NSW (reference), rebuilt with 620 W modules; 194480 modules of 620 W in 22880 bays, 120.6 MWdc
 inputs at solar-bay-assembly: cell v52 (cycle 136.16 / 128.71 s a bay of 9 / 8, in the cell 146.95 / 143.66 s); placing 13.391 / 12.173 s with the entry; rover 1.00 m/s, 1.00 m/s^2
-case: fleet 10, field speed 1.0 m/s, uptime 0.85, 20 h a day, cell a station each 104 rows (rule best), 11 moves of 8 h
+case: fleet 10, field speed 1.0 m/s, uptime 0.85, 20 h a day, cell a station each 104 rows, moves timed to the daily stop (rule best), 11 moves of 4.17 h
 
-modules placed a day (over the whole build): 3570
-MW a day: 2.213 MWdc
-days to build: the site 54.5, 100 MW 45.2, 1 GW 451.8; working systems for 1 GW in 90 days: 6
-the cell alone (never waiting, same hours): 4621 a day
-limit: the cell's moves -- the cell builds 77.3 % of the working time; it waits for the cell's faults (uptime) 13.5 % (559 modules a day), the cell's moves 8.1 % (314 modules a day), the fleet 1.1 % (40 modules a day), deliveries 0.0 % (0 modules a day)
-idle: the cell 22.7 %, the rovers 51.1 % (waiting at the cell for a bay)
-rovers' time: in the cell 8.5 %, driving 26.8 %, placing and leaving 1.1 %, waiting for traffic 6.44 %, for the bay ahead 0.00 %, faults 5.9 %
-longest laden drive 441 m
-to the cell a day: 99.2 pallets of 36 modules, 420 tubes, 3990 rails (8.7 shuttle loads of 48 bays)
-people a shift feeding the cell (ours): 3 -- shuttle driver busy 37 %, laydown telehandler busy 15 %, yard hand at the cell busy 41 %
-left to people (library field.md): row-end bays 9.9 % of the modules (each row's first bay joins no placed neck; published end spans 6.90-8.06 m are not enterable), dipped ground up to 0.4-1.0 % more (run 312's fleet bound); the figure counts them as placed
-move rules tried (working days): a station each 104 rows 54.5, a station each 208 rows 58.2, a station each 52 rows 58.7, a station each 26 rows 68.3, never moved 74.7, a station each 13 rows 87.4
+modules placed a day by the working system's rovers (over the whole build): 3359
+beside it, set by others: 371 modules a day, each row's first bay (2288 bays, 9.9 % of the modules), set by the row-end crew (a telehandler and two people, ours: 10 min a bay, busy 37 % of the working time); the site's whole: 3730 modules a day
+MW a day: 2.082 MWdc
+days to build: the site 52.1, 100 MW 43.2, 1 GW 432.5; working systems for 1 GW in 90 days: 5
+the cell alone (never waiting, same hours): 4161 a day
+limit: the cell's moves -- the cell builds 80.7 % of the working time; it waits for the cell's faults (uptime) 14.2 % (555 modules a day), the cell's moves 3.5 % (123 modules a day), the fleet 1.6 % (53 modules a day), deliveries 0.0 % (0 modules a day)
+idle: the cell 19.3 %, the rovers 44.3 % (waiting at the cell for a bay)
+rovers' time: in the cell 8.9 %, driving 28.1 %, placing and leaving 4.8 %, waiting for traffic 6.95 %, for the bay ahead 0.00 %, faults 6.9 %
+longest laden drive 475 m
+to the cell a day: 93.3 pallets of 36 modules, 439 tubes, 4168 rails (9.1 shuttle loads of 48 bays)
+people a shift feeding the cell (ours): 3 -- shuttle driver busy 39 %, laydown telehandler busy 15 %, yard hand at the cell busy 43 %
+left to people (library field.md): row-end bays 9.9 % of the modules (each row's first bay joins no placed neck; published end spans 6.90-8.06 m are not enterable), set by the row-end crew and not counted in the figure; dipped ground up to 0.4-1.0 % more (run 312's fleet bound), still counted
+move rules tried (working days): a station each 104 rows, moves timed to the daily stop 52.1, a station each 104 rows 52.5, a station each 52 rows, moves timed to the daily stop 53.7, a station each 52 rows 54.3, a station each 208 rows, moves timed to the daily stop 57.9, a station each 208 rows 57.9, a station each 26 rows, moves timed to the daily stop 58.6, a station each 26 rows 59.3, a station each 13 rows, moves timed to the daily stop 67.1, a station each 13 rows 69.4, never moved 75.6
 ```
+
+**Before and after task 339** (modules the rovers set a day; each step on top of the one before;
+the best rule chosen again each time):
+
+| | Modules a day | Change |
+|---|---|---|
+| `main` before (task 333's model, every bay counted, moves of 8 h) | 3,570 | |
+| R1: each row's first bay set by the row-end crew and not counted (moves still 8 h) | 3,206 | -364 (-10.2 %) |
+| R2: the move derived step by step, 4.17 h | 3,335 | +129 (+4.0 %) |
+| R3: moves timed to the daily stop (the best rule picks it) | **3,359** | +24 (+0.7 %) |
+| Beside it: set by the row-end crew | 371 | the site's whole 3,730 |
+
+R1 alone at no crew time gives 3,215: the crew's 10 min a bay costs 9 modules a day when the
+row's first bay is built a row ahead, 220 (2,995) when it is not. R3 at the old 8 h moves gives
++47 (+1.5 %); at 4.17 h the plain rule's moves already cost only 4.4 % of the working time.
+`site_sensitivity.py --move`: the move's low case (2.61 h) 3,411 (+1.6 %), its high case (8.12 h,
+6.62 h without power: 2.62 h more than the stop) 3,249 (-3.3 %).
 
 `half_built.svg` is the reference case's record at the moment half the bays are set.
 
@@ -260,13 +336,13 @@ the cell becomes the limit (the fleet, moves and deliveries cost it under 2 % of
 only how often it stops, so they are not a lever here):
 
 ```
-reference: 3570 modules a day
-rover-cell: cycle a bay -10 %                    3854 (+7.9 %)
-rover-cell: cycle a bay -20 %                    4087 (+14.5 %)
-rover-cell: a rover's time in the cell -20 %     3574 (+0.1 %)
-field-placement: placing halved                  3562 (-0.2 %)
-rover: field speed 2.0 m/s                       3823 (+7.1 %)
-rover: field speed 2.0 m/s, 2.0 m/s^2            3826 (+7.2 %)
+reference: 3359 modules a day
+rover-cell: cycle a bay -10 %                    3622 (+7.9 %)
+rover-cell: cycle a bay -20 %                    3985 (+18.7 %)
+rover-cell: a rover's time in the cell -20 %     3369 (+0.3 %)
+field-placement: placing halved                  3346 (-0.4 %)
+rover: field speed 2.0 m/s                       3469 (+3.3 %)
+rover: field speed 2.0 m/s, 2.0 m/s^2            3469 (+3.3 %)
 ```
 
 ## Assumptions of ours
@@ -301,9 +377,23 @@ measured: a cell that has not yet run has no uptime to cite.
 ## Left to people (library `field.md`)
 
 Each row's first bay joins no placed neck, and published row-end spans (6.90-8.06 m) are not
-enterable: 9.9 % of the modules (one bay in ten). Dipped ground adds at most 0.4-1.0 % of bays
-(run 312's fleet bound). The figure counts them as placed by the system; a crew setting them
-from the rover's bay is not modelled.
+enterable: 9.9 % of the modules (one bay in ten). Since task 339 the row-end crew sets them
+(above, "Who sets a bay") and **the figure leaves them out**; `site_run.py` prints them beside it
+(modules a day set by others, and the crew's busy share). Dipped ground adds at most 0.4-1.0 % of
+bays (run 312's fleet bound); those are still counted.
+
+**A rover entering along the row (task 339, R6; not modelled).** The first bay has no placed bay
+behind it, so a rover could come at it along the row's line from the corridor instead of from the
+aisle. It carries the bay centred between the masts (holds 3 and 7 at 3.020 / 7.596 m from the
+bay's end): its body spans 2.708-7.908 m from the bay's end, its front 7.908 m. Driving in along
+the line, the body passes every point from the row's end to 7.908 m, so the row's end support
+(published end spans start at the row's end pile, 6.90-8.06 m to the next) must not stand on the
+line within 7.908 m + 0.075 m + 0.15 m (library `field.md`'s pile-face margins) = 8.13 m of the
+row's end: an on-line end pile blocks it at any end span. It works only if the end bay's corridor
+support is off the rover's path: a pair of posts at least 1.40 m (the body) + 2 x 0.075 m = 1.55 m
+apart under a cross beam above the body's 0.70 m, or the end pile driven after the bay is set on a
+temporary stand. Either is a change to the field's piles: a lever for field placement (Program 3),
+worth 9.9 % of the modules (the crew's 357-372 modules a day) if the crew can be dropped.
 
 ## Not modelled
 
