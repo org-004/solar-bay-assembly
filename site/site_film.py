@@ -227,7 +227,7 @@ def labels(rec, c, video_s_per_clock_s):
     elif h_in_day < rec.window:   # task 375: the weather's and the public holidays' stop, averaged, ends the window
         cell = "stopped %s-%s: %s" % (
             site_clock.label(rec.hours * 3600.0, rec.starts)[1], site_clock.label(rec.window * 3600.0, rec.starts)[1],
-            rec.header["site"].get("stop", "weather, holidays (averaged)"))
+            rec.header["site"].get("stop", "weather, mud days, holidays (averaged)"))
     else:
         cell = "site closed %s-%s (working window)" % (
             site_clock.label(rec.window * 3600.0, rec.starts)[1], site_clock.label(0.0, rec.starts)[1])
@@ -627,6 +627,9 @@ class Film:
         f.text(x, y, "this run: %s modules a day," % fmt_int(s["modules_per_day"]), s2, AMBER)
         y += line
         f.text(x, y, "the site in %.1f days" % s["days"], s2, AMBER)
+        if s.get("ramp_days_lost"):   # task 408: the first weeks' days are in the build's, not on the clock
+            y += line
+            f.text(x, y, "%.1f of them the first weeks' slower start" % s["ramp_days_lost"], s2, DIM)
         y += line + int(14 * u)
         f.text(x, y, lab["speed"], s2, DIM)
         y += line

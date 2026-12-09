@@ -556,7 +556,7 @@ The films in `docs/site/` were remade by `tools/video/site_film.sh` at task 400 
 branch, the site model as landed; the reference case and fleet 15, the other film). What each shows is in
 `docs/site/site.json`, written from its record, and in the root README's site section (`pages.py write`); their
 counters count every module set, the row-end crew's included; they name their commit. Their clock shows work from 07:00, the
-cell "stopped 16:07-18:00: weather, holidays (averaged)", then "site closed 18:00-07:00 (working
+cell "stopped" at the end of each day's hours worked for "weather, mud days, holidays (averaged)", then "site closed 18:00-07:00 (working
 window)". `docs/site/site.json` carries the crew (`site_crew.py`) and the window for the README's
 site section.
 
