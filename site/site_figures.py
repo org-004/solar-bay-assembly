@@ -329,7 +329,7 @@ def block_limits(got):
     out = [caption(got, "weather", "each limit set's hours, table A2's year at the reference window; the best move rule "
                                    "chosen again; the change against the proposed limits"), "",
            "| Limit set | Gust at 10 m | Rain | Thunder | Heat | Hours lost a day of the %g h window (worst month / best) "
-           "| Hours worked | Modules a day | Site, days |" % wh, "|---|---|---|---|---|---|---|---|---|"]
+           "| Hours a day after the weather (the model works them less the mud days) | Modules a day | Site, days |" % wh, "|---|---|---|---|---|---|---|---|---|"]
     for s in ("stricter", "proposed", "looser"):
         m, l = rows[s], w[s]
         cells = [s if s != "proposed" else "proposed (the reference)"] + list(LIMITS[s]) + [
@@ -351,7 +351,8 @@ WINDOWS = {"reference": ("07:00-18:00 every day, public holidays off (the refere
 def block_windows(got):
     out = [caption(got, "weather", "each working window of `reference_site.json` with its own hours from table A4, its "
                                    "clock and its move rule"), "",
-           "| Window | Basis | Hours a week | Hours a calendar day | Lost to the weather | Hours worked a day | Modules "
+           "| Window | Basis | Hours a week | Hours a calendar day | Lost to the weather | Hours a day after the weather "
+           "(the model works them less the reference's mud days) | Modules "
            "the rovers set a day | Site, days |", "|---|---|---|---|---|---|---|---|"]
     for m in re.finditer(r"^window (\w+)\s+([\d.]+) h a day \(([\d.]+) h a week, ([\d.]+) h a calendar day, ([\d.]+) % lost "
                          r"to the weather\): +(\d+) modules a day \(([+-][\d.]+) %\), site ([\d.]+) days -- (.*)$",
@@ -555,7 +556,8 @@ def block_benban_prose(got):
 # What each assumption is (site_sensitivity.py's names): its label, its value's unit and its basis. Every value and
 # every figure comes from the committed output; what is typed here is what the assumption is and why it is ours.
 ASSUMPTIONS = {
-    "hours_a_day": ("Hours worked a day", "%s h, every day (derived; public holidays averaged in)",
+    "hours_a_day": ("Hours a day after the weather", "%s h, every day (derived; public holidays averaged in; the model "
+                    "works them less the mud days)",
                     "the window 07:00-18:00 every day but the NSW public holidays (Goulburn River's approvals, S20) less "
                     "the weather's loss at the proposed limits (\"Working hours and weather\": its limit sets and the "
                     "other windows there)", " h"),
