@@ -165,6 +165,11 @@ struct PhysicsResult {
   int rail_tube_contacts = 0;            // Its contacts with the tube at the end.
   double rail_speed_mm_s = 0.0;          // Its speed at the end.
   double grip_offset_mm = 0.0;           // Tool tip to glass at the grip.
+  // A pair gripper's second module (run 369, physics/physics_pair.cc): its
+  // module, its module_take, its set-down and its frame's grip; -1 without.
+  int pair_module = -1, pair_take = -1;
+  SetDown pair_set_down;
+  double pair_grip_offset_mm = 0.0;
   PhysicsRecord record;                  // The record of these figures.
   double one_bay_s = 0.0;                // The plan's bay_planned_s: bay 0.
 };
@@ -236,7 +241,8 @@ std::vector<int> BayTakes(const CheckReport& report, std::string* error);
 std::vector<int> BayRails(const CheckReport& report, std::string* error);
 
 // Several takes of one bay, each run as RunPhysics runs it (from the plan's
-// state at the take's start, on its own), then the rail sets of `rails`
+// state at the take's start, on its own; a pair gripper's frame 2 take with
+// its pair's first, physics/physics_pair.cc), then the rail sets of `rails`
 // the same way, and their records joined as one (physics/physics_record.h,
 // JoinPhysicsRecords) whose command is `command`. physics/physics_bay.cc.
 struct PhysicsBayResult {
