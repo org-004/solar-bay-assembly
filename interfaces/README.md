@@ -35,10 +35,10 @@ depends on no program's code: `interfaces/BUILD.bazel` lists no dep on either.
 
 | File | What |
 |---|---|
-| `interfaces/rover_envelope.json` | The rover's envelope: width, length, height, ground clearance, mass, payload, speeds, tube axis height range, rotation range, end height difference, axial travel, grip, alignment error; (run 105) inner clear width, track, the field's acceleration, the cell floor's speed and acceleration; (run 145) wheelbase, steering lock, turning radius, the cradles' side-shift range, the masts' positions along the bay, the pile-free span; (run 194) the steering rate and its units' mass and power, pitch, the roll drive's added mass and the masts' speed and acceleration (these three open), and `bays`: the 9- and 8-module bays the rover carries, each a design case, asked for by module count; (task 327) the drive for a 15 % grade laden (`drive_*`: force to hold and to start, rolling resistance, weight on the driven wheels, traction ratio, wheel torque, mass, added mass, peak and added power), the sensors' summed mass and power, and `sensors`: the grip IMU, the profilers and the snapshot camera the placement controller reads, each asked for by name. Each field has a unit, a value and its basis; `status` is `"set"`. The form, since run 145 the rover beneath the modules (run 140's machine), is in `form`, the last change in `set`, the record it replaced in `replaces`. |
+| `interfaces/rover_envelope.json` | The rover's envelope: width, length, height, ground clearance, mass, payload, speeds, tube axis height range, rotation range, end height difference, axial travel, grip, alignment error; (run 105) inner clear width, track, the field's acceleration, the cell floor's speed and acceleration; (run 145) wheelbase, steering lock, turning radius, the cradles' side-shift range, the masts' positions along the bay, the pile-free span; (run 194) the steering rate and its units' mass and power, pitch, the roll drive's added mass and the masts' speed and acceleration (these three open), and `bays`: the 9- and 8-module bays the rover carries, each a design case, asked for by module count; (task 327) the drive for a 15 % grade laden (`drive_*`: force to hold and to start, rolling resistance, weight on the driven wheels, traction ratio, wheel torque, mass, added mass, peak and added power), the sensors' summed mass and power, and `sensors`: the grip IMU, the profilers and the snapshot camera the placement controller reads, each asked for by name; (task 355) run 352's suspension (`suspension_*`: design point, the least that passes, added mass, lock time, locked corner stiffness, power; its form in `suspension_about`), the locked field speed `speed_travel_locked` and the tyre's widest section `tyre_section_width_max`. Each field has a unit, a value and its basis; `status` is `"set"`. The form, since run 145 the rover beneath the modules (run 140's machine), is in `form`, the last change in `set`, the record it replaced in `replaces`. |
 | `interfaces/rover_envelope_105_portal.json` | Run 105's straddle portal, form (b'), as run 105 set it, `status` `"superseded"` (run 145; `superseded` says by what and why). Kept, figures unchanged and readable, for the work landed on the portal: the portal cells (`rover_cell/layouts/rover_cell_v2*.json`, `rover_cell_v3.json`) read their figures here (`layout/layout_rover.h`, `RoverEnvelopePath`), and field placement's model of runs 104-127 is the portal's. Nothing new is built on it; it goes when no landed work reads it. |
 | `interfaces/rover_envelope.h` | Its reader, `cell::interfaces::RoverEnvelope`: hands out a figure only when the document's status is `"set"` (or `"superseded"`, a replaced record) and the value is a number, and throws `NotSet` otherwise; a bay's by `bay_value`, a sensor's by `sensor_value` (task 327). |
-| `interfaces/rover_envelope_test.cc` | The committed envelope is set, has every field with its unit, a value for each but the six left open, both bays of the mix at their holds (run 194), the drive's figures as its sizing derives them and the three sensors summed (task 327), each of run 145's fields with run 140's figure, figures that hold together; the portal's record is superseded and still hands out its figures; and the reader refuses what is not set. |
+| `interfaces/rover_envelope_test.cc` | The committed envelope is set, has every field with its unit, a value for each but the six left open, both bays of the mix at their holds (run 194), the drive's figures as its sizing derives them and the three sensors summed (task 327), the suspension and the 1.29 m body as run 352 derives them (task 355), each of run 145's fields with run 140's figure, figures that hold together; the portal's record is superseded and still hands out its figures; and the reader refuses what is not set. |
 
 What it will hold, as the programs come to agree on it: the parts as all programs see
 them (the tube, the module, the rails, their tolerances), the form of a row of the
@@ -51,6 +51,58 @@ interfaces between the rover and the cell. Each arrives by a task, as above.
 metres, kilograms, seconds, radians, newtons.
 
 ## Changes
+
+### 2026-12-09, task 355 (`355-put-the-rover-s-suspension`): the suspension for 2 m/s and the 1.29 m body
+
+**What.** Two values change and fourteen fields are added after `sensors_power`, all from run 352
+(docs/rover-field-speed/ on branch `org/352-find-whether-the-laden`, `bae361f`); field
+placement decided to adopt the suspension and the body (C15). `mass` stays 1,500 kg; the
+suspension's mass is its own field, as the steering's and the drive's are. A new top-level text,
+`suspension_about`, gives the suspension's form with its parts; `form` and `set` say the same.
+
+| Field | Before | After | Basis |
+|---|---|---|---|
+| `speed_travel` | 1.0 m/s | **2.0 m/s** | der (352): laden, either bay, 50 mm steps (ours), 300 kN/m tyres (pub, 128), suspension unlocked at its design point; tube 153 of 174 MPa binds next. 099's 1.0 rested on a 100 kN/m tyre (ours) |
+| `width` | 1.40 m | **1.29 m** | der (352, R3): track 1.10 m kept; only a 55 mm strip a side outboard of the tyres goes; 2 drive-on trucks for 10 instead of 4 (328) |
+| `speed_travel_locked` | - | 0.25 m/s | der (352): unsprung, 50 mm steps, 300 kN/m; a wheel lifts next. 1.75 m/s at 150 kN/m, < 0.25 at 500 |
+| `tyre_section_width_max` | - | 0.180 m | der (352): 5 mm a side inside the 1.29 m body; Camso 6.50-10 10PR 179 mm (pub) fits, BKT 193 mm (pub) does not; kingpin bearing ≤ 190 mm across (ours) |
+| `suspension_frequency`, `_damping_ratio`, `_travel` | - | 2.0 Hz, 0.3, 0.032 m | der (352): the design point; every 1.0-2.5 Hz with 0.15-0.4 passes |
+| `suspension_least_frequency`, `_least_damping_ratio`, `_least_travel` | - | 2.5 Hz, 0.4, 0.025 m | der (352): the least that passes, tube 172 of 174 MPa |
+| `suspension_added_mass` | - | 109.1 kg | pub + ours (352's bill): HYDAC SBO210-0.75, HydraForce SV08-20, ARGO-HYTOS blocks, HANSA-FLEX 0.8 kW pack (pub); plunger, guide, oil, hoses (ours) |
+| `suspension_lock_time` | - | 0.046 s | pub (HydraForce SV08-20 class, N.C. poppet); shut before the clock starts: 0 s in `placed_s` |
+| `suspension_locked_stiffness_min` / `_max` | - | 148 / 474 kN/m | der (352): oil column 9.0 MN/m in series with tyre 150 / 500 kN/m (290 at 300) |
+| `suspension_power_driving` | - | 80 W | ours (352): lock-valve coils held open while driving; fail-safe locked |
+| `suspension_level_power_peak` | - | 800 W | pub (352): the level-control pack, about 5 s a bay (ours) |
+
+Text only: `drive_power_peak`'s "what" now says it is at 1.0 m/s, the speed task 327 sized it at;
+at 2.0 m/s the same start would take 7,884 x 2.0 / 0.85 = 18,552 W, not re-derived here (open).
+`rover_envelope_test.cc` checks that relation at the sizing speed (a constant), and the new and
+changed fields in `HandsOutTheSuspensionAndTheNarrowBody`.
+
+**Why.** Run 352 found 099's 1.0 m/s does not hold on the published tyres (0.25 m/s unsprung) and
+that the passive suspension gives 2.0 m/s, the speed the owner's reference fleet of 10 needs; and
+that a 1.29 m body holds what the 1.40 m one held, moving 10 rovers drive-on on 2 trucks, not 4.
+
+**Gains and losses.**
+
+| Program | Gains | Loses | Moves |
+|---|---|---|---|
+| Rover cell (Program 1) | The rover is narrower: the lane's least width, width + 2 x (0.10 + 0.0125 + 0.015), falls from 1.655 to 1.545 m (-0.110 m; the chosen v52's heading-checked lane, 1.816 m at its low end, could fall the same). Not taken here. | +109.1 kg a rover (+1,091 kg over the fleet of 10), +80 W while driving, +0.8 kW for seconds a bay at the level control. | Nothing: the cell's layouts carry their own rover figures (`rover/figures/width_m` 1.40, from the envelope of 145) and read no changed field; no layout, plan, score or check report changes. |
+| Field placement (Program 3) | 2.0 m/s between places in the field, on the record with its basis; the entry's speed and the scene's body are now named as placement questions. | Nothing landed. The entry is driven locked; its speed stays 1.0 m/s, now a named constant (`kEntryDriveSpeed`), and the scene's body stays 1.40 m wide (`kSceneBodyWidth`), both in `field_placement/rover_machine.cc`: read live, the 1.29 m body's lower roll and yaw inertia gives 12.373 s over the mix (bay of 8 12.074 -> 12.162 s). | Nothing: `placement_sweep --mix` prints the same output before and after (12.329 s a bay, 6.053 s without the entry; least C16 74.0 mm, piles, bay of 8). The ten standard sweeps read the same scene inputs, so none moves; least C16 58.8 mm before and after (main's record). |
+| Site (Program 5) | Reference case (fleet 10, uptime 0.85): **3,570 -> 3,819 modules a day** (+7.0 %), 2.213 -> 2.368 MW a day, the site 54.5 -> 50.9 days, 1 GW 451.8 -> 422.3 days, working systems for 1 GW in 90 days 6 -> 5; the cell never moves (11 moves -> 0). | Rovers drive 26.8 -> 41.7 % of their time (longest laden drive 441 -> 1,348 m) and the fleet limits it (was the cell's moves). The width alone moves nothing (3,570). | `site/site_run.py` reads both fields; `//site:site_test` and `//kpi:site_test` pass. `site/README.md`'s inputs row and a note updated; its printout and `half_built.svg` stay at 1.0 m/s for the site program to remake. |
+
+Generated records remade because `width` moved them (R5): `docs/transport/transport.json`,
+`fleet.png`, `system.png` (`tools/video/transport.sh`) and README.md's transport section
+(`tools/evolution/pages.py write`): the fleet of 10 goes on **2 trucks, not 4**, the system on 3,
+not 5; the rover there is 1,823.7 kg, since `tools/video/transport.py` now counts
+`suspension_added_mass` with the other additions; the tightest margin is the flatbed's width,
+0.8 mm (2.5900 of 2.5908 m). Its "today" way in `docs/transport/vehicles.json` takes rovers as
+many abreast as the deck holds, 10 mm apart, as run 328's proposed way did.
+
+The repair queued: none fails. Open for others: field placement may move the entry's speed
+(`placement_sweep --mix` with the entry at 2.0 m/s gives 11.872 s, at 0.25 m/s 23.112 s; one draw,
+task 355's report) and the scene's body width; the drive's power at 2.0 m/s; the cell may narrow
+its lane; `docs/rover-drive/drive327.py`, which reads `speed_travel`, now sizes its power at 2.0 m/s.
 
 ### 2026-12-09, task 327 (`327-put-the-rover-s-drive-for`): the drive for a 15 % grade laden and the placement sensors
 
