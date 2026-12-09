@@ -44,8 +44,37 @@ def site_figures():
                 crews={c: site_crew.crew(inp, r, c) for c in CASES})
 
 
+def award_hours(a):
+    """Task 375: (weight, hours paid a worked day low / high, people a position) from the award's rates
+    (assumptions.json people.award) over the reference window's days (site/reference_site.json): each
+    day's hours at 1.0 up to the ordinary hours of a shift on a weekday, then the day's overtime steps;
+    averaged over the week. The high adds the hand-over hours a day, paid as overtime."""
+    aw = a["people"]["award"]
+    ref = json.loads((ROOT / "site/reference_site.json").read_text())["operations"]["hours_a_day"]["windows"]["reference"]
+
+    def day_paid(i, h):
+        if i < 5:
+            o = min(h, aw["ordinary_h_a_shift"])
+            steps, paid, h = aw["weekday"], o, h - o
+        else:
+            steps, paid = aw["saturday" if i == 5 else "sunday"], 0.0
+        for n, rate in steps:
+            x = h if n is None else min(h, n)
+            paid += x * rate
+            h -= x
+        return paid
+
+    spans = [s[1] - s[0] if s else 0 for s in ref["days"]]
+    worked = sum(spans)
+    paid = [sum(day_paid(i, h + (extra if h else 0)) for i, h in enumerate(spans)) / 7.0 for extra in aw["handover_h"]]
+    return sum(day_paid(i, h) for i, h in enumerate(spans)) / worked, paid, worked / aw["ordinary_h_a_week"]
+
+
 def load(layout):
     a = json.loads((HERE / "assumptions.json").read_text())
+    weight, paid, rota = award_hours(a)
+    a["people"]["award_weight"], a["people"]["rota_people"] = weight, rota
+    a["people"]["hours_paid_per_worked_day"] = [round(x, 2) for x in paid]
     prices = list(csv.DictReader(open(HERE / "prices.csv", newline="")))
     rows = [r for r in csv.DictReader(open(ROOT / "rover_cell/mass/rows.csv", newline=""))
             if layout in r["layouts"].split()]
@@ -327,6 +356,11 @@ def report(a, prices, rows, fig):
     hp, lf = pp["hours_paid_per_worked_day"], pp["loaded_factor"]
     om = k.ops["mid"]
     p(f"## People by trade (site/reference_site.json 'crew'; wages BLS OEWS May 2025 means, which occupation is ours)")
+    p("")
+    p(f"Hours paid (task 375, the award MA000020 over the reference window, 07:00-18:00 every day): a paid-hour weight of "
+      f"{pp['award_weight']:.3f} on the hours worked, {hp[0]:g} h paid a worked day (ordinary-hour equivalents), {hp[1]:g} with a "
+      f"{pp['award']['handover_h'][1]:g} h hand-over; the 7 days covered by rotating the crew, {pp['rota_people']:.2f} people on the "
+      f"payroll a position at {pp['award']['ordinary_h_a_week']} ordinary hours a week.")
     p("")
     p(f"USD a worked day at the reference crew, {sum(hp) / 2:g} h paid a worked day and a loaded factor of {sum(lf) / 2:g} (the mids of {hp[0]}-{hp[1]} h and {lf[0]}-{lf[1]}).")
     p("")

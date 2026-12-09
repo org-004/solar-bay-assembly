@@ -107,6 +107,7 @@ class Record:
         self.wait_t0 = [w["t0"] for w in self.cell_waits]
         p = self.header["params"]
         self.hours, self.starts = p["hours_a_day"], p["work_starts_h"]
+        self.window = max(self.hours, p.get("window_h", self.hours))   # the working window (task 375)
         self.module_w = self.header["site"]["module_w"]
         self.t_first = 0.0
         self.t_last = self.set_times[-1]
@@ -114,7 +115,9 @@ class Record:
 
     def placed(self, t):
         """(bays, modules) set by working time t."""
-        i = bisect.bisect_right(self.set_times, t)
+        # 1 us of slack: working time t comes back from the clock (site_clock's round trip), which can
+        # land an ulp short of a bay's set time (the last frame at 9.11 h days, task 375)
+        i = bisect.bisect_right(self.set_times, t + 1e-6)
         return i, (self.cum_modules[i - 1] if i else 0)
 
     def cell_at(self, t):
@@ -218,9 +221,14 @@ def labels(rec, c, video_s_per_clock_s):
     stopped = h_in_day >= rec.hours
     state = {"building": "building bays", "fault": "stopped by a fault", "move": "moving to its next pad",
              "fleet": "waiting for a rover", "deliveries": "waiting for parts"}
-    cell = "site stopped %s-%s" % (
-        site_clock.label(rec.hours * 3600.0, rec.starts)[1], site_clock.label(0.0, rec.starts)[1]) \
-        if stopped else state.get(rec.cell_state(t), rec.cell_state(t))
+    if not stopped:
+        cell = state.get(rec.cell_state(t), rec.cell_state(t))
+    elif h_in_day < rec.window:   # task 375: the weather's and the public holidays' stop, averaged, ends the window
+        cell = "stopped %s-%s: weather, holidays (averaged)" % (
+            site_clock.label(rec.hours * 3600.0, rec.starts)[1], site_clock.label(rec.window * 3600.0, rec.starts)[1])
+    else:
+        cell = "site closed %s-%s (working window)" % (
+            site_clock.label(rec.window * 3600.0, rec.starts)[1], site_clock.label(0.0, rec.starts)[1])
     if rec.cell_at(t)[2] and not stopped:
         cell = "moving to its next pad"
     speedup = 1.0 / video_s_per_clock_s
@@ -805,7 +813,8 @@ def main(argv):
                "days": round(s["days"], 1), "days_1gw": round(s["days_1gw"], 1),
                "systems_1gw_90d": s["systems_1gw_90d"], "cell_alone_per_day": round(s["cell_alone_per_day"], 1),
                "row_end_share": round(s["row_end_share"], 6), "last_frame": got, "totals": want,
-               "films": shown, "command": a.command}
+               "films": shown, "command": a.command,
+               "window": [site_clock.label(0.0, rec.starts)[1], site_clock.label(rec.window * 3600.0, rec.starts)[1]]}
         if "rover_modules" in s:   # records since task 339: the figure counts the rovers' modules only
             out["others_per_day"] = round(s["others_modules"] / s["days"], 1)
             out["crew"] = crew_json(s)

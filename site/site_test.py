@@ -45,6 +45,7 @@ import site_geometry  # noqa: E402
 import site_inputs  # noqa: E402
 import site_model  # noqa: E402
 import site_picture  # noqa: E402
+import site_run  # noqa: E402
 import site_traffic  # noqa: E402
 
 failures = []
@@ -132,7 +133,15 @@ def main():
     two = [(1.0 * hr, False), (1.0 * hr, False), (6.0 * hr, False)]
     check(abs(site_model.move_end(19.5 * hr, two, H, S, True) / hr - 23.5) < 1e-6,
           "unpowered steps share one stop (0.5 h of the day, 4 h of the stop, then 3.5 h)")
-    p_s = site_model.params(s)
+    p_ref = site_model.params(s)
+    try:
+        site_model.run(s, p_ref, 2, in_stop=True)
+        refused = False
+    except ValueError:
+        refused = True
+    check(refused and not p_ref["move_in_stop"] and not site_run.rows_for("best", s, p_ref)[1],
+          "the reference window allows no move step outside it (move_in_stop 0, task 375)")
+    p_s = site_model.params(s, overrides={"move_in_stop": 1})   # the night-work case's rule
     sizes, timed = site_model.timed_sizes(s, p_s, 2)
     plain = site_model.run(s, p_s, 2)
     check(timed["working_s"] <= plain["working_s"] + 1e-6 and timed["in_stop"],
@@ -300,7 +309,7 @@ def crew_check(inp, res, rec):
         move = [t for t in trades if t["scales_with"] == "move"][0]
         n_move = site_crew.people(move, case)
         pay = site_crew.paid(inp, summary["hours_a_day"])
-        check(abs(pay["paid_h_a_day"] - summary["hours_a_day"] - min(pay["stop_h"], pay["limit_h_a_day"])) < 1e-9
+        check(abs(pay["paid_h_a_day"] - summary["hours_a_day"] - min(pay["stop_h"], pay["limit_h_a_day"]) - pay["holiday_h"]) < 1e-9
               and pay["stop_h"] > 0, "%s: the shift crews are paid the weather's stop (task 371)" % case)
         want = shift_people * summary["working_s"] / 3600.0 * pay["paid_h_a_day"] / summary["hours_a_day"] + summary["moves"] * (
             n_move * summary["move_h"] + move["prep_person_hours"])
