@@ -1,0 +1,12 @@
+# Task 403: the cost study's summary bullets and "What the figures say" in README.md are what site_cost.py
+# writes from the README's own copy of its output (site_cost.py --write). Runs no model (under 1 s);
+# site_cost.py --check in tools/check.sh ties that copy to a run at the tree.
+load("//tools:py3_test.bzl", "py3_test")
+
+py3_test(
+    name = "summary_test",
+    size = "small",
+    srcs = ["site_cost.py"],
+    data = ["README.md"],
+    main = "summary_test.py",
+)

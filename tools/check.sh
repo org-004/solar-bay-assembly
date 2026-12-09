@@ -61,13 +61,14 @@ python3 -B tools/evolution/pages.py check || failed="$failed pages"
 python3 -B site/improvement/improvement.py --check || failed="$failed improvement"
 python3 -B site/improvement/new_part.py --check || failed="$failed new-part"
 # The cost of one working system (docs/site-cost, task 366) runs the site model (about a minute) and
-# fails when a figure it reads has moved and its README's copy has not been pasted again.
+# fails when a figure it reads has moved and its README's output or summary bullets (task 403) are stale:
+# site_cost.py --write.
 python3 -B -I docs/site-cost/site_cost.py --check > /dev/null || failed="$failed site-cost"
 # The labelled after-hours case (task 389, landed by 393) runs its cases (about 90 s) and fails when its
 # output or site/README.md's section "If the Secretary agreed" is stale: rerun site_cell_window.py --write.
 python3 -B site/site_cell_window.py --check || failed="$failed site-cell-window"
-# The figure tables of site/README.md (task 399) fail when an output in docs/site-figures/ was run at other
-# inputs than the tree's (a fingerprint, a few seconds) or a table is not its output's: site_figures.py --run.
+# The figure tables of site/README.md (task 399; the crew, Benban and assumptions prose since task 403) fail
+# when an output in docs/site-figures/ was run at other inputs than the tree's (a fingerprint, a few seconds) or a table is not its output's: site_figures.py --run.
 python3 -B site/site_figures.py --check || failed="$failed site-figures"
 if [ -n "$failed" ]; then
   echo "check.sh: failed:$failed"
