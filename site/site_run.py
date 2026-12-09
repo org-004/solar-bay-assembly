@@ -2,7 +2,7 @@
 """site_run.py: modules placed a day by one working system on the reference site.
 
     python3 site/site_run.py [--tree TREE] [--record PATH] [--picture PATH]
-                             [--fleet N] [--speed V] [--uptime U] [--rule best|never|max200|ROWS]
+                             [--fleet N] [--speed V] [--uptime U] [--reset MIN] [--rule best|never|max200|ROWS]
     python3 site/site_run.py --sweep [--tree TREE]
     python3 site/site_run.py --figure [--tree TREE]
 
@@ -11,6 +11,10 @@ reference site (site/reference_site.json), builds the whole site (site_model.py)
 the figures of Program 5 (site/README.md, "The figures"). --record writes the run's record
 (JSON lines; PATH ending .gz is gzipped), --picture an SVG of the site half built drawn from
 that record. --sweep prints the same figures over fleets, field speeds, move rules and uptimes.
+The cell's uptime is derived (task 361): its stops (the scorecard's failures a bay) each last
+cell_reset_min, and its hardware's downtime comes from site/cell_parts.csv; the rovers have their own
+rover_uptime. --reset MIN sets the cell's reset time; --uptime U sets one uptime for the cell and
+each rover instead (the rule before 361, so that past commands still run).
 --figure prints the reference case's modules a day and its case as one JSON line (the KPI).
 """
 
@@ -74,7 +78,10 @@ def rows_for(rule, inp, p, in_stop=None):
     return n, False, None, []
 
 
-def run_case(inp, fleet=None, speed=None, uptime=None, rule="best", record=None, overrides=None, in_stop=None):
+def run_case(inp, fleet=None, speed=None, uptime=None, rule="best", record=None, overrides=None, in_stop=None,
+             reset=None):
+    if reset is not None:
+        overrides = dict(overrides or {}, cell_reset_min=reset)
     p = site_model.params(inp, fleet, speed, uptime, overrides)
     n, st, sizes, tried = rows_for(rule, inp, p, in_stop)
     if tried and not record:
@@ -94,7 +101,7 @@ def zone_name(n, in_stop=False):
 
 
 OUTSIDE = ("fleet", "moves", "deliveries")
-NAMES = {"fleet": "the fleet", "moves": "the cell's moves", "faults": "the cell's faults (uptime)",
+NAMES = {"fleet": "the fleet", "moves": "the cell's moves", "faults": "the cell's stops (resets and hardware)",
          "deliveries": "deliveries"}
 
 
@@ -132,6 +139,7 @@ def figures(inp, r):
     w("case: fleet %d, field speed %.1f m/s, uptime %.2f, %g h a day, cell %s (rule %s), %d moves of %.2f h" % (
         r["fleet"], r["speed"], r["uptime"], r["hours_a_day"], zone_name(r["rows_per_zone"], r["in_stop"]), r["rule"],
         r["moves"], r["move_h"]))
+    w(uptime_line(inp, r))
     w("")
     w("modules placed a day by the working system's rovers (over the whole build): %.0f" % r["modules_per_day"])
     w("beside it, set by others: %.0f modules a day, each row's first bay (%d bays, %.1f %% of the modules), set by "
@@ -170,9 +178,21 @@ def figures(inp, r):
     return "\n".join(out)
 
 
+def uptime_line(inp, r):
+    """The cell's uptime, derived (or given), and the rovers'."""
+    if r["uptime_given"]:
+        return "uptime: given %.3f for the cell and each rover (--uptime), not derived" % r["uptime"]
+    c9 = inp["cell"][9]
+    stops_h = 3600.0 * c9["failures_per_bay"] / c9["cycle_s"]
+    return ("uptime: the cell's %.3f, derived -- stops %.4f / %.4f a bay of 9 / 8 (%.2f an hour at the bay of 9's "
+            "cycle) each cleared in %g min (cell_reset_min), and its hardware down %.5f h a working hour "
+            "(site/cell_parts.csv, spares on site); each rover's %.2f (rover_uptime, ours)" % (
+                r["uptime"], c9["failures_per_bay"], inp["cell"][8]["failures_per_bay"], stops_h,
+                r["cell_reset_min"], r["cell_hardware_q"], r["rover_uptime"]))
+
+
 def sweep(inp, out=sys.stdout):
-    ref = site_model.params(inp)
-    u_work = ref["uptime"]
+    u_work = None                                    # the derived cell uptime
     v_env = inp["rover"]["speed_travel"]
     head = "rule    uptime fleet speed  mod/day  MW/day  days  1GW-days sys90 cell-idle rover-idle fleet%% moves%% faults%% deliv%% longest-m limit"
     print(head.replace("%%", "%"), file=out)
@@ -185,20 +205,20 @@ def sweep(inp, out=sys.stdout):
                         continue
                     r = run_case(inp, fleet, speed, uptime, rule)
                     lim = limit(r)
-                    print("%-7s %5.2f %5d %5.1f %8.0f %7.3f %6.1f %8.1f %5d %8.1f %9.1f %6.1f %6.1f %7.1f %6.1f %9.0f %s" % (
-                        rule, uptime, fleet, speed, r["modules_per_day"], r["mw_per_day"], r["days"],
+                    print("%-7s %5.3f %5d %5.1f %8.0f %7.3f %6.1f %8.1f %5d %8.1f %9.1f %6.1f %6.1f %7.1f %6.1f %9.0f %s" % (
+                        rule, r["uptime"], fleet, speed, r["modules_per_day"], r["mw_per_day"], r["days"],
                         r["days_1gw"], r["systems_1gw_90d"], 100 * r["cell_idle"], 100 * r["rover_idle"],
                         100 * r["wait_share"]["fleet"], 100 * r["wait_share"]["moves"],
                         100 * r["wait_share"]["faults"], 100 * r["wait_share"]["deliveries"],
                         r["longest_drive_m"], lim), file=out)
                     out.flush()
                     if lim == "the cell":
-                        key = (rule, uptime, speed)
+                        key = (rule, r["uptime"], speed)
                         cell_limit[key] = min(cell_limit.get(key, 99), fleet)
     print("", file=out)
     print("the cell becomes the limit (the fleet, moves and deliveries cost it under 2 % of the time) from:", file=out)
     for (rule, uptime, speed), fleet in sorted(cell_limit.items()):
-        print("  rule %s, uptime %.2f, %.1f m/s: fleet %d" % (rule, uptime, speed, fleet), file=out)
+        print("  rule %s, uptime %.3f, %.1f m/s: fleet %d" % (rule, uptime, speed, fleet), file=out)
 
 
 def main(argv):
@@ -208,7 +228,8 @@ def main(argv):
     ap.add_argument("--picture")
     ap.add_argument("--fleet", type=int)
     ap.add_argument("--speed", type=float)
-    ap.add_argument("--uptime", type=float)
+    ap.add_argument("--uptime", type=float, help="one uptime for the cell and each rover (overrides the derived)")
+    ap.add_argument("--reset", type=float, help="minutes to clear a stop of the cell (default cell_reset_min)")
     ap.add_argument("--rule", default="best")
     ap.add_argument("--in-stop", choices=("best", "yes", "no"), default="best",
                     help="moves' unpowered steps through the daily stop (best: tried both, with --rule best)")
@@ -224,14 +245,15 @@ def main(argv):
         sweep(inp)
         return 0
     st = {"best": None, "yes": True, "no": False}[a.in_stop]
-    r = run_case(inp, a.fleet, a.speed, a.uptime, a.rule, a.record, in_stop=st)
+    r = run_case(inp, a.fleet, a.speed, a.uptime, a.rule, a.record, in_stop=st, reset=a.reset)
     if r["modules"] != r["site_modules"]:
         print("site_run.py: placed %d modules of the site's %d" % (r["modules"], r["site_modules"]), file=sys.stderr)
         return 1
     if a.figure:
         print(json.dumps({"modules_per_day": round(r["modules_per_day"], 1), "fleet": r["fleet"],
                           "others_per_day": round(r["others_per_day"], 1), "in_stop": r["in_stop"],
-                          "speed": r["speed"], "uptime": r["uptime"], "hours_a_day": r["hours_a_day"],
+                          "speed": r["speed"], "uptime": round(r["uptime"], 4),
+                          "rover_uptime": r["rover_uptime"], "cell_reset_min": r["cell_reset_min"], "hours_a_day": r["hours_a_day"],
                           "rows_per_zone": r["rows_per_zone"], "version": inp["version"],
                           "site_mw": round(r["site_mw"], 1)}, sort_keys=True))
         return 0
