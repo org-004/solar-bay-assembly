@@ -18,7 +18,6 @@ about 20 s a case on one core, the cases run in parallel (at most 4 processes).
 """
 
 import argparse
-import copy
 import json
 import math
 import os
@@ -249,10 +248,10 @@ def main(argv):
             continue
         nb = r.get("night_bays_max", 0)
         mods = nb * sum(site.row_bays) / len(site.row_bays)
-        w("   %-38s share %.2f: %.0f modules, %.0f tubes, %.0f rails a day (%.1f pallets of %g, %.1f containers of 620); "
+        w("   %-38s share %.2f, stock %s: %.0f modules, %.0f tubes, %.0f rails a day (%.1f pallets of %g, %.1f containers of 620); "
           "the most bays built in one stretch of the cell's own hours %d: %.0f modules (%.1f pallets), %d tubes and "
           "%.0f rails staged at the cell by 18:00" % (
-              label, sh, r["site_modules_per_day"], r["tubes_per_day"], r["rails_per_day"],
+              label, sh, "any" if st == UNLIMITED else st, r["site_modules_per_day"], r["tubes_per_day"], r["rails_per_day"],
               r["site_modules_per_day"] / pallet, pallet, r["site_modules_per_day"] / 620.0, nb, mods,
               mods / pallet, nb, nb * (mods / max(nb, 1) + 1)))
     return 0

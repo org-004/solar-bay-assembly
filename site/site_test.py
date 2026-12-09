@@ -231,9 +231,29 @@ def main():
 
     films(inp, rec_a)
     crew_check(s, a, rec_a)
+    stock_check(s)
 
     print("site_test: %s" % ("ok" if not failures else "%d failures" % len(failures)))
     return 1 if failures else 0
+
+
+def stock_check(s):
+    """Task 389: a cell window without a stock changes nothing; with a stock and the cell's own hours the
+    site is built sooner, every module still placed once, the stock never over its limit, and the rovers
+    lift no bay outside the placing window (the record's bay 'set' times are placing time)."""
+    base, rec0 = record(s, None)
+    w, rec1 = record(s, None, overrides={"cell_window_h": 15})
+    strip = lambda rec: [x for x in rec.splitlines() if '"type":"header"' not in x]  # noqa: E731
+    check(strip(rec0) == strip(rec1), "a cell window without a stock (stock_bays 0) leaves the record unchanged")
+    short = {"hours_a_day": 2.0}                  # working days of 2 h: the small site takes several
+    base, _ = record(s, None, overrides=short)
+    st, _ = record(s, None, overrides=dict(short, cell_window_h=15, stock_bays=20))
+    check(st["modules"] == base["modules"] and st["working_s"] < base["working_s"],
+          "with a stock and 4 h of the cell's own hours the small site is built sooner (%.0f < %.0f s)" % (
+              st["working_s"], base["working_s"]))
+    check(0 < st["stock_max"] <= 20, "the stock stays within its limit: %d of 20" % st["stock_max"])
+    none, _ = record(s, None, overrides=dict(short, cell_window_h=15, stock_bays=20, cell_stand_share=0.0))
+    check(none["stock_max"] >= 0 and none["night_bays_max"] == 0, "no stand where it may work: no bay begun after hours")
 
 
 def films(inp, text):
