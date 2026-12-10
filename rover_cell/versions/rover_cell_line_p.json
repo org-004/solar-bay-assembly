@@ -1,0 +1,40 @@
+{
+  "id": "v58",
+  "date": "2026-12-10",
+  "commit": "this",
+  "title": "Line P: one KR 210 a module pallet, one module at a time, with line M's battery rivet arms on a float and run 292's rail",
+  "direction": "rover-cell",
+  "status": "chosen",
+  "changed": "Line K's module station (v52: two KUKA KR 210 R2700-2 on pedestals, one on each platform beside its own pallet, each taking one module at a time with a one-module gripper and holding it for its two tack rivets) with line M's rivet station (four KR 10 R1100-2 with twin battery rivet heads on an XY float and bowl presenters, no compressed air, the rivet move started early), run 292's rail (7.1 x 13.5 mm slots over a caged plate, rivet ABP-4U8-M9, 3.3 s a set), index_settle_s 1.15 and both KR 210s timed at 0.86 of their motors; mass rows from O's and K's, skids and pedestals sized on P's own plans.",
+  "why": "The owner (2026-12-09): one module arm to each pallet, one module at a time; O's two-module gripper can no longer be chosen. Every gate passes: mix 16.034 s a module on seed 1 (140.44 s at 9, 132.14 s at 8) and 16.092 on seed 2; mixed runs 999888 / 888999 15.649 / 15.786 s a module, both exit 0; physics on bay 0 of both types, 0 clips (KR 210 worst 0.959, j2); platforms 5,554.6 / 4,737.2 kg against 10,700 each (10,291.9 kg in all); every arm within its torque limit (KR 210 0.86 of 0.88). Fault count (task 410's): 0 in 153 modules with run 292's slots (line O 65.4 per 1,000 with the 7.0 x 9.0 slots).",
+  "recording": "docs/evolution/v58.gif",
+  "layout": {
+    "path": "rover_cell/layouts/rover_cell_line_p.json",
+    "sha256": "508f6b2b4f7ad01f4ef80d87d45dbe92f785957d4fa985473ad96e1585eb71d0"
+  },
+  "plan": {
+    "path": "rover_cell/plans/rover_cell_line_p.json",
+    "sha256": "b11b29c32d3e3f8b80ff6a6b17f4b1d1b60993a2035f63a0be4ffcde99b3f7b6"
+  },
+  "scores": "rover_cell/scores/rover_cell_line_p.json",
+  "m8": {
+    "layout": {
+      "path": "rover_cell/layouts/rover_cell_line_p_m8.json",
+      "sha256": "1247a2c28d338ae9615fba56885a7cd154a9c3ad3f2d068284d0466e584c22c3"
+    },
+    "plan": {
+      "path": "rover_cell/plans/rover_cell_line_p_m8.json",
+      "sha256": "17a21c18fc947581655ac2250ffe7410326b250b96603245998265c72d7b939f"
+    },
+    "scores": "rover_cell/scores/rover_cell_line_p_m8.json"
+  },
+  "rehashed": [
+    {
+      "date": "2026-12-10",
+      "commit": "this",
+      "why": "Task 464 (C13, interfaces/rover_envelope.json): the 8-module bay is gripped at hold_3/hold_7 from its plain end (hold_2/hold_6 from its neck, which leads into the row in the field), so the twin rover_cell_line_p_m8 is make_m8.py's output with the 9-module bay's grips and was planned again (its old plan, re-gripped, passed the rivet arms' tools 23.5 mm from the hold_3 cradle): cycle 132.14 -> 132.74 s at 8, mix 16.034 -> 16.069 s a module; the 9-module layout, plan and every station unchanged.",
+      "m8_layout_sha256_was": "561ffc87d29bf33b2de7a40174f1238255d15693e5ed5f9ff3598b45567a95ed",
+      "m8_plan_sha256_was": "64cfd6dadc687e69cf93b9604e183653960791d2bb85569c7cefd4178fbcd57d"
+    }
+  ]
+}

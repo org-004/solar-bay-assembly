@@ -1,21 +1,22 @@
 #!/usr/bin/env python3
-"""Task 197 R1: registering a rover-cell version as chosen needs both types of bay.
+"""Registering a candidate and promoting it (task 452; task 197 R1: a chosen version needs both bay types).
 
-On a scratch copy of the registry, the chosen layout and its 8-module twin
-(their layouts, plans and scores), tools/evolution/pages.py:
-  1. `add --status chosen` of a copy of the chosen layout without its _m8 files
-     is refused, naming the missing type;
-  2. `add-m8` of the chosen version is refused when the twin's scorecard fails a
-     gate, and when the twin has a station moved (not one cell);
-  3. `add-m8` of the chosen version with the committed files passes and writes
-     the "m8" entry the committed registry holds; when a committed card fails
-     its motor_torque_ratio gate (since task 220: the chosen version's pin and
-     bolt arms are gated and above the limit), it is refused for that gate,
-     and accepted with that gate marked passing in the scratch copy;
-  4. `add --status candidate` of the copy is not refused for the missing type.
+On scratch copies of the registry's files (rover_cell/versions/, the chosen layout and its 8-module twin with
+their plans, scores and physics records, and summaries of the seed-2 plans and mixed runs written here):
+  1. tools/evolution/registry.py add writes rover_cell/versions/NAME.json, a candidate with no number, and
+     changes no other file; a second add of the same layout is refused; write numbers the new versions after
+     the last one, keeps every given number (v26-v59's carried in their files), and refuses a source that
+     would change a number rover_cell/versions.json gives;
+  2. tools/evolution/promote.py refuses a candidate, naming the gate: without its _m8 files ("bay types":
+     "no 8-module type"); with the twin's card failing a gate ("fails a gate") or a station of the twin moved
+     ("not one cell"); with a physics record that clips; with a mixed run that did not exit 0; with seed 2's
+     mix at 18.0 s a module; and one not numbered yet ("landed");
+  3. promote.py flip of the chosen layout made a candidate again, with another version chosen, passes every
+     gate and changes two files only: the candidate's (status "chosen" and the "m8" entry the committed
+     registry holds) and the other's (status "superseded"). When a committed card fails its motor torque gate
+     the promotion is refused for that gate, and is checked with that gate marked passing.
 Exit 0 when all hold.
 """
-import copy
 import json
 import os
 import shutil
@@ -23,7 +24,8 @@ import subprocess
 import sys
 import tempfile
 
-PAGES = "tools/evolution/pages.py"
+REGISTRY = "tools/evolution/registry.py"
+PROMOTE = "tools/evolution/promote.py"
 fails = []
 
 
@@ -39,113 +41,180 @@ def load(path):
 
 
 def dump(path, obj):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
-        f.write(json.dumps(obj, indent=2) + "\n")
+        f.write(json.dumps(obj, indent=2, ensure_ascii=False) + "\n")
 
 
-def pages(root, *args):
-    p = subprocess.run([sys.executable, "-I", "-B", PAGES, *args, "--root", root],
+def run(tool, root, *args):
+    p = subprocess.run([sys.executable, "-I", "-B", tool, *args, "--root", root],
                        stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
     return p.returncode, p.stdout + p.stderr
 
 
-def scratch(versions, name):
+def summary(path, layout, exit_code=0, cycle_s=None):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("layout: %s\nbays: 3\n" % layout + ("cycle_s: %.2f\n" % cycle_s if cycle_s else "")
+                + "complete: true\nexit: %d\n" % exit_code)
+
+
+def scratch(name, other):
+    """A tree where NAME (with its twin and records) is a numbered candidate and OTHER is chosen."""
     root = tempfile.mkdtemp(prefix="register_test_")
-    for d in ("layouts", "plans", "scores"):
-        os.makedirs(os.path.join(root, "rover_cell", d))
     shutil.copytree("rover_cell/bay_count", os.path.join(root, "rover_cell", "bay_count"))
+    shutil.copytree("rover_cell/physics_check", os.path.join(root, "rover_cell", "physics_check"))
+    shutil.copytree("rover_cell/versions", os.path.join(root, "rover_cell", "versions"))
     for n in (name, name + "_m8"):
-        for d in ("layouts", "plans", "scores"):
+        for d in ("layouts", "plans", "scores", "physics"):
+            os.makedirs(os.path.join(root, "rover_cell", d), exist_ok=True)
             shutil.copy(os.path.join("rover_cell", d, n + ".json"), os.path.join(root, "rover_cell", d))
-    dump(os.path.join(root, "rover_cell", "versions.json"), versions)
+    src = os.path.join(root, "rover_cell", "versions")
+    for n, status in ((name, "candidate"), (other, "chosen")):
+        e = load(os.path.join(src, n + ".json"))
+        e["status"] = status
+        e.pop("m8", None)
+        dump(os.path.join(src, n + ".json"), e)
+    for f in os.listdir(src):
+        e = load(os.path.join(src, f))
+        if f.endswith(".json") and f != "directions.json" and f[:-5] not in (name, other) and e["status"] == "chosen":
+            e["status"] = "superseded"
+            dump(os.path.join(src, f), e)
+    reg = load("rover_cell/versions.json")
+    by = {e["layout"]["path"]: load(os.path.join(src, os.path.basename(e["layout"]["path"])))
+          for e in reg["versions"]}
+    reg["versions"] = [dict(v, status=by[v["layout"]["path"]]["status"]) for v in reg["versions"]]
+    for v in reg["versions"]:
+        v.pop("m8", None)
+    dump(os.path.join(root, "rover_cell", "versions.json"), reg)
+    cyc = [load(os.path.join(root, "rover_cell", "scores", n + ".json"))["mix"]["cycle_s_m%d" % k]
+           for n, k in ((name, 9), (name, 8))]
+    for n, c in ((name, cyc[0]), (name + "_m8", cyc[1])):
+        summary(os.path.join(root, "docs", "study", "seed2_%s.txt" % n), n, cycle_s=c)
+    for order in ("999888", "888999"):
+        summary(os.path.join(root, "docs", "rover-cell-line-mixed", "%s_%s.txt" % (name, order)), name)
     return root
 
 
 def main():
     versions = load("rover_cell/versions.json")
-    chosen = [v for v in versions["versions"] if v["direction"] == "rover-cell" and v["status"] == "chosen"][-1]
+    rc = [v for v in versions["versions"] if v["direction"] == "rover-cell"]
+    chosen = [v for v in rc if v["status"] == "chosen"][-1]
     name = os.path.splitext(os.path.basename(chosen["layout"]["path"]))[0]
+    other = os.path.splitext(os.path.basename([v for v in rc if v is not chosen and v.get("m8")][-1]
+                                              ["layout"]["path"]))[0]
     committed_m8 = chosen.get("m8")
     check(committed_m8 is not None, "the chosen version %s has no m8" % chosen["id"])
-    bare = copy.deepcopy(versions)
-    for v in bare["versions"]:
-        v.pop("m8", None)
 
-    # 1. A copy of the chosen layout without its _m8 files, as chosen: refused.
-    root = scratch(bare, name)
+    # 1. add: a candidate's own file, no number; write numbers it next and keeps every given number.
+    root = scratch(name, other)
     copy_name = name + "_copy"
-    lay = load(os.path.join(root, "rover_cell", "layouts", name + ".json"))
-    lay["name"] = copy_name
-    dump(os.path.join(root, "rover_cell", "layouts", copy_name + ".json"), lay)
-    with open(os.path.join(root, "rover_cell", "plans", name + ".json"), "rb") as f:
-        plan = f.read()
-    with open(os.path.join(root, "rover_cell", "plans", copy_name + ".json"), "wb") as f:
-        f.write(plan + b"\n")   # Not the registered plan's bytes.
-    shutil.copy(os.path.join(root, "rover_cell", "scores", name + ".json"),
-                os.path.join(root, "rover_cell", "scores", copy_name + ".json"))
-    args = ("add", "--layout", copy_name, "--title", "t", "--changed", "c", "--why", "w",
-            "--recording", "docs/evolution/x.gif")
-    code, out = pages(root, *args, "--status", "chosen")
-    print("1. chosen copy without _m8: exit %d: %s" % (code, out.strip()[:300]))
-    check(code == 2 and "no 8-module type" in out and copy_name + "_m8" in out,
-          "a chosen copy without its _m8 files was not refused: %d %s" % (code, out))
-    check(load(os.path.join(root, "rover_cell", "versions.json")) == bare, "the refused add changed the registry")
-    # 4. The same as a candidate: not refused for the type.
-    code, out = pages(root, *args, "--status", "candidate")
-    check(code == 0, "a candidate without _m8 was refused: %s" % out)
+    for d in ("layouts", "plans", "scores"):
+        src = os.path.join(root, "rover_cell", d, name + ".json")
+        data = open(src, "rb").read() + (b"\n" if d != "scores" else b"")   # not the registered bytes
+        open(os.path.join(root, "rover_cell", d, copy_name + ".json"), "wb").write(data)
+    before = {f: open(os.path.join(root, "rover_cell", "versions", f), "rb").read()
+              for f in os.listdir(os.path.join(root, "rover_cell", "versions"))}
+    args = ("add", "--layout", copy_name, "--title", "t", "--changed", "c", "--why", "w", "--competed-with", name)
+    code, out = run(REGISTRY, root, *args)
+    check(code == 0, "registry.py add refused a candidate: %s" % out)
+    got = load(os.path.join(root, "rover_cell", "versions", copy_name + ".json"))
+    check(got.get("status") == "candidate" and "id" not in got and "recording" not in got,
+          "add wrote %r" % {k: got.get(k) for k in ("status", "id", "recording")})
+    after = {f: open(os.path.join(root, "rover_cell", "versions", f), "rb").read()
+             for f in os.listdir(os.path.join(root, "rover_cell", "versions"))}
+    check(set(after) - set(before) == {copy_name + ".json"} and all(after[f] == before[f] for f in before),
+          "add changed a file other than its own")
+    code, out = run(REGISTRY, root, *args)
+    check(code == 2 and "registered" in out, "a second add was not refused: %d %s" % (code, out))
+    with open(os.path.join(root, "rover_cell", "versions", copy_name + ".gif"), "wb") as f:
+        f.write(b"GIF89a")   # Its uncaptioned recording (add.sh); only its being there is read here.
+    reg = load(os.path.join(root, "rover_cell", "versions.json"))
+    top = max(int(v["id"][1:]) for v in reg["versions"])
+    code, out = run(REGISTRY, root, "list")
+    line = [x for x in out.splitlines() if copy_name in x]
+    print("1. list: %s" % (line[0] if line else out.strip()[:200]))
+    check(code == 0 and line and line[0].startswith("v%02d\tcandidate" % (top + 1)),
+          "the new candidate is not numbered v%02d: %s" % (top + 1, out[-300:]))
+    reg2 = json.loads(json.dumps(reg))
+    reg2["versions"][-1]["layout"]["path"] = "rover_cell/layouts/elsewhere.json"   # a number given to another
+    dump(os.path.join(root, "rover_cell", "versions.json"), reg2)
+    code, out = run(REGISTRY, root, "list")
+    check(code == 2 and "never changes" in out, "a changed number was not refused: %d %s" % (code, out))
     shutil.rmtree(root)
 
-    # 2. The twin fails a gate; the twin has a station moved.
-    for what in ("gate", "moved"):
-        root = scratch(bare, name)
-        if what == "gate":
-            p = os.path.join(root, "rover_cell", "scores", name + "_m8.json")
+    # 2. Refusals, each naming its gate.
+    cases = ("no twin", "twin gate", "twin moved", "clip", "mixed exit", "seed 2 mix", "not numbered")
+    for what in cases:
+        root = scratch(name, other)
+        r = os.path.join(root, "rover_cell")
+        gate, want = "bay types", None
+        if what == "no twin":
+            for d in ("layouts", "plans", "scores"):
+                os.remove(os.path.join(r, d, name + "_m8.json"))
+            want = "no 8-module type"
+        elif what == "twin gate":
+            p = os.path.join(r, "scores", name + "_m8.json")
             card = load(p)
             card["gates"][1]["pass"] = False
             dump(p, card)
             want = "fails a gate"
-        else:
-            p = os.path.join(root, "rover_cell", "layouts", name + "_m8.json")
+        elif what == "twin moved":
+            p = os.path.join(r, "layouts", name + "_m8.json")
             l8 = load(p)
             l8["arms"][0]["base_pos"][1] += 0.1
             dump(p, l8)
             want = "not one cell"
-        code, out = pages(root, "add-m8", chosen["id"])
-        print("2. twin with %s: exit %d: %s" % (what, code, out.strip()[:300]))
-        check(code == 2 and want in out, "add-m8 with the twin's %s was not refused: %d %s" % (what, code, out))
+        elif what == "clip":
+            p = os.path.join(r, "physics", name + ".json")
+            rec = load(p)
+            rec["arm_steps"][0]["torque_ratio"][1] = 1.0
+            dump(p, rec)
+            gate, want = "physics", "a clip"
+        elif what == "mixed exit":
+            summary(os.path.join(root, "docs", "rover-cell-line-mixed", name + "_888999.txt"), name, exit_code=1)
+            gate, want = "mixed runs", "exit 1"
+        elif what == "seed 2 mix":
+            summary(os.path.join(root, "docs", "study", "seed2_%s.txt" % name), name, cycle_s=18.0 * 17 - 100.0)
+            summary(os.path.join(root, "docs", "study", "seed2_%s_m8.txt" % name), name + "_m8", cycle_s=100.0)
+            gate, want = "seed 2", "not under 18.0"
+        else:
+            p = os.path.join(r, "versions.json")
+            reg = load(p)
+            reg["versions"] = [v for v in reg["versions"] if not v["layout"]["path"].endswith("/%s.json" % name)]
+            dump(p, reg)
+            gate, want = "landed", "no number"
+        code, out = run(PROMOTE, root, "flip", name)
+        print("2. %s: exit %d: %s" % (what, code, out.strip().splitlines()[-1][:200]))
+        check(code == 1 and "fails %s" % gate in out.splitlines()[-1] and want in out,
+              "promote with %s was not refused for %s (%s): %d %s" % (what, gate, want, code, out))
+        check(load(os.path.join(r, "versions", name + ".json"))["status"] == "candidate",
+              "a refused promotion changed the candidate (%s)" % what)
         shutil.rmtree(root)
 
-    # 3. The committed files: accepted, the committed entry; refused for the
-    # torque gate when a committed card fails it (task 220), then accepted
-    # with that gate marked passing.
-    root = scratch(bare, name)
-    torque_fails = []
+    # 3. The committed files: every gate passes; the flip changes two files.
+    root = scratch(name, other)
     for n in (name, name + "_m8"):
         p = os.path.join(root, "rover_cell", "scores", n + ".json")
         card = load(p)
-        for g in card["gates"]:
-            if g["name"] == "motor_torque_ratio" and not g["pass"]:
-                torque_fails.append(n)
-    if torque_fails:
-        code, out = pages(root, "add-m8", chosen["id"])
-        print("3. committed files, %s failing the torque gate: exit %d: %s" % (
-            ", ".join(torque_fails), code, out.strip()[:200]))
-        check(code == 2 and "fails a gate: motor_torque_ratio" in out,
-              "add-m8 with a failing torque gate was not refused: %d %s" % (code, out))
-        for n in torque_fails:
-            p = os.path.join(root, "rover_cell", "scores", n + ".json")
-            card = load(p)
+        if any(g["name"] == "motor_torque_ratio" and not g["pass"] for g in card["gates"]):
+            code, out = run(PROMOTE, root, "gates", name)
+            check(code == 1 and "motor_torque_ratio" in out, "a failing torque gate was not refused: %s" % out)
             for g in card["gates"]:
-                if g["name"] == "motor_torque_ratio":
-                    g["pass"] = True
+                g["pass"] = True if g["name"] == "motor_torque_ratio" else g["pass"]
             card.get("mix", {}).get("torque_m8", {})["pass"] = True
             dump(p, card)
-    code, out = pages(root, "add-m8", chosen["id"])
-    print("3. committed files: exit %d: %s" % (code, out.strip()[:200]))
-    check(code == 0, "add-m8 refused the committed files: %s" % out)
-    got = [v for v in load(os.path.join(root, "rover_cell", "versions.json"))["versions"]
-           if v["id"] == chosen["id"]][0]
-    check(got.get("m8") == committed_m8, "add-m8 wrote %r, the registry holds %r" % (got.get("m8"), committed_m8))
+    src = os.path.join(root, "rover_cell", "versions")
+    before = {f: open(os.path.join(src, f), "rb").read() for f in os.listdir(src)}
+    code, out = run(PROMOTE, root, "flip", name)
+    print("3. %s, %s chosen: exit %d: %s" % (name, other, code, " ".join(out.split())[:300]))
+    check(code == 0, "promote refused the committed files: %s" % out)
+    after = {f: open(os.path.join(src, f), "rb").read() for f in os.listdir(src)}
+    moved = sorted(f for f in after if after[f] != before.get(f))
+    check(moved == sorted([name + ".json", other + ".json"]), "the flip changed %s" % moved)
+    got, old = load(os.path.join(src, name + ".json")), load(os.path.join(src, other + ".json"))
+    check(got["status"] == "chosen" and old["status"] == "superseded", "statuses %s / %s" % (got["status"], old["status"]))
+    check(got.get("m8") == committed_m8, "the flip wrote m8 %r, the registry holds %r" % (got.get("m8"), committed_m8))
     shutil.rmtree(root)
 
     print("%d fault(s)" % len(fails))

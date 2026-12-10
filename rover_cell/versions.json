@@ -1,5 +1,5 @@
 {
-  "about": "The versions of the cell, oldest first. Written by tools/evolution/add.sh; read by //layout:scorecard_test, //layout:versions_test and tools/evolution/pages.py. docs/scorecard.md explains every field.",
+  "about": "The versions of the cell, oldest first. Derived on main by the publish job (tools/evolution/registry.py write, tools/publish/README.md) from rover_cell/versions/, one file a version, which tools/evolution/add.sh writes (a candidate) and tools/evolution/promote.sh changes (chosen); read by //layout:scorecard_test, //layout:versions_test and tools/evolution/pages.py. docs/scorecard.md explains every field.",
   "directions": [
     {
       "id": "rover-cell",
@@ -896,14 +896,35 @@
       "m8": {
         "layout": {
           "path": "rover_cell/layouts/rover_cell_line_p_m8.json",
-          "sha256": "1247a2c28d338ae9615fba56885a7cd154a9c3ad3f2d068284d0466e584c22c3"
+          "sha256": "561ffc87d29bf33b2de7a40174f1238255d15693e5ed5f9ff3598b45567a95ed"
         },
         "plan": {
           "path": "rover_cell/plans/rover_cell_line_p_m8.json",
-          "sha256": "17a21c18fc947581655ac2250ffe7410326b250b96603245998265c72d7b939f"
+          "sha256": "64cfd6dadc687e69cf93b9604e183653960791d2bb85569c7cefd4178fbcd57d"
         },
         "scores": "rover_cell/scores/rover_cell_line_p_m8.json"
       }
+    },
+    {
+      "id": "v59",
+      "date": "2026-12-10",
+      "commit": "this",
+      "title": "Line P with its moves rounded at their corners",
+      "direction": "rover-cell",
+      "status": "candidate",
+      "changed": "Line P (v58) with one field added, move_rounding 0.3 rad (layout/layout_rounding.h): each move rounds its corners as far as its rounded path is tested free; nothing of the cell added or moved. Made by docs/rover-cell-move-rounding/make_round.py from rover_cell_line_p, twin by make_m8.py (docs/rover-cell-line-p-round/).",
+      "why": "The owner (2026-12-09): the rounding should not stay limited to the films. Planned and verified over three bays at both types: mix 15.246 s a module on seed 1 and 15.240 on seed 2 (v58 16.034 / 16.092), mixed runs 14.820 / 15.013; stops inside moves 17 at 9 where v58 has 204 (module arms 11 / 150, rail 0 / 18, nut 3 / 24, rivet 3 / 12); every gate passes. Physics on bay 0 of both types follows the blends (physics_rounding_test): 0 clips, every arm's worst force the same as v58's (KR 210 0.959, its empty move to the pallet), the carries' worst 0.935 against 0.946. Fault count 0 in 153 as v58, its margins the same within 0.05 mm (least clearance 52.97 against 53.02 mm; seeds differ by 0.1 mm). QUALIFIES to be chosen by task 442's rule (gates, faults no higher, set-down, joint room and clearance within their spread), with one load the count does not judge: the carries swing faster, the held module's peak acceleration 22.1 against 18.2 m/s2 and the cups' peel moment 423 against 310 N m, so the vacuum force the cups need not to slip rises 5 % dry and 8 % wet (2,940 against 2,730 N at mu 0.25); grip_slip is left out of the count.",
+      "recording": "docs/evolution/v59.gif",
+      "competed_with": "v58",
+      "layout": {
+        "path": "rover_cell/layouts/rover_cell_line_p_round.json",
+        "sha256": "faf65c19ee1326fec5c938af18879669a233d7d63b665780c5aa8b4eaf1a5543"
+      },
+      "plan": {
+        "path": "rover_cell/plans/rover_cell_line_p_round.json",
+        "sha256": "b60d38a181f8e6675e5840a66676368915c548843d76d0c312c3507a1f655132"
+      },
+      "scores": "rover_cell/scores/rover_cell_line_p_round.json"
     }
   ]
 }

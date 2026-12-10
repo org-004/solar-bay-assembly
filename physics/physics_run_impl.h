@@ -8,6 +8,7 @@
 #define PHYSICS_PHYSICS_RUN_IMPL_H_
 
 #include <algorithm>
+#include <deque>
 #include <map>
 #include <memory>
 #include <numbers>
@@ -356,8 +357,33 @@ struct PhysicsRun::Impl {
   // state now, constraint forces (the welded modules) included.
   void AppendBaseWrench(double t);
   bool wrench_base_printed = false;
+  // With SBA_HELD_LOADS set to a file, the held module's motion and the
+  // grip's loads (task 442, physics/physics_held.cc): every tick while a
+  // module hangs in the suction weld, a line at every sample. Reads the
+  // state only: the run is the same with or without the file.
+  void HeldLoads(bool sample);
+  struct HeldPeak {
+    double shear = 0.0, pull = -1e300, press = 1e300, peel = 0.0, twist = 0.0, accel = 0.0;
+  } held_peak;
   // The figures, the set-downs and the record of a pair's two modules.
   PhysicsResult FinishPair();
+  // Wind and the grip (task 419, physics/physics_wind.cc): the wind's force
+  // on the run's modules, put in xfrc_applied before each step; the load on
+  // each held module's cups after it ([0] the run's module, frame 1's; [1] a
+  // pair's second).
+  struct GripLoad {
+    int body = -1, weld = -1;
+    long window = 1;
+    std::deque<Eigen::Matrix<double, 6, 1>> recent;
+    Eigen::Matrix<double, 6, 1> sum = Eigen::Matrix<double, 6, 1>::Zero();
+    PhysicsTake::Grip figures;
+  };
+  std::vector<GripLoad> grips;
+  void ApplyWind();
+  void MeasureGrips(double t);
+  PhysicsTake::Grip GripOf(int which) const {
+    return which < static_cast<int>(grips.size()) ? grips[which].figures : PhysicsTake::Grip{};
+  }
 };
 
 }  // namespace cell::layout

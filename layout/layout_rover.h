@@ -31,7 +31,13 @@
 // body width_m x length_m x height_m from the ground; at each grip a mast
 // from the body's top to a cradle under the tube (a saddle grip_length_m
 // long and two cheeks beside the tube, as the holder stands of the
-// two-rack layouts). Its figures give the holder the layout is checked
+// two-rack layouts); and, for a line's rover (Rover::wheels; the cells
+// before the lines keep the body alone), four wheels at the corners (task
+// 436), each a box
+// tyre_width_m across and tyre_diameter_m along and high, wheelbase_m /
+// 2 along and wheel_track_m / 2 across from the body's centre: read from
+// the envelope (BodyWheelFigures), they stand beyond the body's ends and
+// above its top. Its figures give the holder the layout is checked
 // with (LayoutFromRover): the grips, angle pin, resists_nm and
 // holds_within_deg are the rover's; clamp_s is align_s (the rover settles
 // and locks the roll at its place); release_s is 0 (the rover keeps the
@@ -165,6 +171,17 @@ const std::vector<std::pair<std::string, std::string>>& PortalEnvelopeFigures();
 // the rover beneath the modules in run 145 and kept for the portal cells)
 // from the working directory (a program's runfiles, a test's).
 std::string RoverEnvelopePath();
+
+// The body form's wheels (task 436): figures read from the rover's envelope,
+// never written in the layout, each {figure, envelope field}. RoverBoxes
+// draws a box at each corner from them: tyre_width_m across, tyre_diameter_m
+// along and high, centred wheelbase_m / 2 along from the body's centre and
+// wheel_track_m / 2 across, standing on the floor.
+const std::vector<std::pair<std::string, std::string>>& BodyWheelFigures();
+
+// The body form's envelope file: $ENVELOPE_PATH, else
+// interfaces/rover_envelope.json from the working directory.
+std::string BodyEnvelopePath();
 
 // Whether the rover is the portal.
 bool IsPortal(const Rover& rover);

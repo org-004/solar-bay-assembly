@@ -108,11 +108,17 @@ class Gen:
     """name; files: whole files written; blocks: files of which it writes marked blocks; stale: a snippet (None:
     always run; cheap); job(stale_out): commands for the job; proof(stale_out): commands that prove it runs;
     check: the command that says its outputs are the tree's; entries: [(JSON file, key path)] of the entries it
-    writes in a JSON file whose other entries are the branches' (task 462)."""
+    writes in a JSON file whose other entries are the branches' (task 462); more(): files it writes or removes
+    whose names the tree decides (task 452: the versions' recordings)."""
 
-    def __init__(self, name, files, blocks, stale, job, proof, check, entries=()):
+    def __init__(self, name, files, blocks, stale, job, proof, check, entries=(), more=None):
         self.name, self.files, self.blocks, self.stale = name, files, blocks, stale
         self.job, self.proof, self.check, self.entries = job, proof, check, list(entries)
+        self.more = more
+
+    def outputs(self):
+        """Every whole file: files, then more()'s."""
+        return self.files + (self.more() if self.more else [])
 
 
 def _figures_job(out, force):
@@ -140,8 +146,23 @@ FILMS = ["docs/site/" + f for f in ("site.gif", "site_close.gif", "site.json", "
     "docs/landing/site.mp4", "docs/landing/site.jpg"] + ["docs/site-benban/" + f for f in (
         "benban_night.gif", "benban_night_frames.png", "benban_night.json")]
 
+def _recordings():
+    """Task 452: docs/evolution/vNN.gif (written by registry.py write) and rover_cell/versions/NAME.gif, the
+    uncaptioned recordings it captions and removes (those HEAD tracks, so a removal is staged)."""
+    ev = os.path.join(ROOT, "docs", "evolution")
+    out = sorted("docs/evolution/" + f for f in os.listdir(ev) if re.fullmatch(r"v\d+\.gif", f)) if os.path.isdir(ev) else []
+    tracked = git("ls-files", "--", "rover_cell/versions/*.gif", check=False).stdout.decode().split()
+    return out + sorted(tracked)
+
+
 GENERATORS = (
-    # First: tools/video/site_film.sh refuses a tree whose site/ has changes, and pages reads docs/site/site.json.
+    # Task 452, first: every other generator reads rover_cell/versions.json, written here from rover_cell/versions/
+    # (one file a version), numbering the versions that landed since and captioning their recordings.
+    Gen("versions", ["rover_cell/versions.json"], [], None,
+        lambda out, force: [["tools/evolution/registry.py", "write"]],
+        lambda out, force: [["tools/evolution/registry.py", "write"]],
+        ["tools/evolution/registry.py", "check"], more=_recordings),
+    # Then: tools/video/site_film.sh refuses a tree whose site/ has changes, and pages reads docs/site/site.json.
     Gen("site-films", FILMS, [], STALE_FILMS,
         lambda out, force: [["tools/publish/films.py", "run"] + (["site", "benban"] if force else out.split())],
         lambda out, force: [["tools/publish/films.py", "proof"] + (["site", "benban"] if force else out.split())],
@@ -246,7 +267,7 @@ def changed_outputs():
     base = git("merge-base", MAIN, "HEAD").stdout.decode().strip()
     out = []
     for g in GENERATORS:
-        for path in g.files:
+        for path in g.outputs():
             now, b, m = read(path), show(base, path), show(MAIN, path)
             if now is None or (b is None and m is None):
                 continue      # removed, or the branch's own new file
@@ -364,7 +385,8 @@ def check(prove_all):
 def run(force):
     """Reruns each stale generator in this checkout, then every generator's check."""
     changed = []
-    before = {p: read(p) for g in GENERATORS for p in g.files + g.blocks + [e[0] for e in g.entries]}
+    before = {p: read(p) for g in GENERATORS for p in g.outputs() + g.blocks + [e[0] for e in g.entries]}
+    written = {g.name: set(g.outputs()) for g in GENERATORS}   # more()'s files before the run (some it removes)
     for g in GENERATORS:
         out = ""
         if g.stale and not force:
@@ -385,8 +407,8 @@ def run(force):
         if p.returncode != 0:
             sys.exit("publish: after the run, python3 %s still fails:\n%s%s" % (" ".join(g.check), p.stdout, p.stderr))
         moved = False
-        for path in g.files:
-            moved = moved or read(path) != before[path]
+        for path in written[g.name] | set(g.outputs()):
+            moved = moved or read(path) != before.get(path)
         for path in g.blocks:
             old, new = before[path], read(path)
             moved = moved or blocks_of((old or b"").decode(), g.name) != blocks_of((new or b"").decode(), g.name)
@@ -411,7 +433,7 @@ def main(argv):
     if a.command == "restore":
         return restore()
     for g in GENERATORS:
-        for path in g.files:
+        for path in g.outputs():
             print("%s\t%s" % (g.name, path))
         for path in g.blocks:
             print("%s\t%s (blocks)" % (g.name, path))

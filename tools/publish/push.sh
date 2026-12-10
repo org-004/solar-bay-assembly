@@ -15,7 +15,7 @@ at=$(git rev-parse --short=7 HEAD)
 paths=$(python3 -B tools/publish/publish.py list | cut -f2 | sed 's/ (blocks)$//; s/ (entry [^)]*)$//' | sort -u)
 # shellcheck disable=SC2086
 git add -- $paths
-stray=$(git status --porcelain --untracked-files=all | grep -v '^[MA]  ' || true)
+stray=$(git status --porcelain --untracked-files=all | grep -v '^[MAD]  ' || true)
 if [ -n "$stray" ]; then
   echo "push.sh: a generator wrote files outside the inventory (tools/publish/publish.py GENERATORS):" >&2
   echo "$stray" >&2

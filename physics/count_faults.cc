@@ -1,7 +1,8 @@
 // count_faults: the faults physics shows over a layout's bays of both types
 // with the world disturbed (task 410, physics/fault_count.h), and its record.
 //
-//   count_faults [<name>] [--seed S] [--modules N] [--zero] [--scale ROW=K]...
+//   count_faults [<name>] [--seed S] [--modules N] [--zero] [--scale ROW=K]... [--fix ROW=V]...
+//                [--sensitivity-rows A,B]
 //                [--slots AxB] [--threads N] [--reuse K] [--sensitivity] [--write] [--json]
 //                [--out PATH]
 //
@@ -11,7 +12,9 @@
 // --zero: every spread 0 (the world as planned): it then says whether bay 0
 // of each type gives the committed physics record's set-downs and rail poses.
 // --scale ROW=K: row ROW of rover_cell/faults/disturbances.csv at K times its
-// spread. --sensitivity: every drawn row at half and twice its spread, one at
+// spread. --fix ROW=V: row ROW drawn as V (its unit) everywhere (task 419: a
+// case, never the committed count). --sensitivity-rows A,B: the sensitivity
+// of these rows only. --sensitivity: every drawn row at half and twice its spread, one at
 // a time (the rows that enter physics run their runs again). --reuse K: each
 // bay's runs in physics serve K bays of the other rows' draws (K times the
 // modules for the same machine time; sound as far as the rows that enter
@@ -29,6 +32,7 @@
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -41,6 +45,7 @@ namespace {
 int Usage() {
   std::fprintf(stderr,
                "usage: count_faults [<name>] [--seed S] [--modules N] [--zero] [--scale ROW=K]... "
+               "[--fix ROW=V]... [--sensitivity-rows A,B] "
                "[--slots AxB] [--threads N] [--reuse K] [--sensitivity] [--write] [--json] [--out PATH]\n");
   return 2;
 }
@@ -125,6 +130,25 @@ int main(int argc, char** argv) {
       if (end == nullptr || *end != '\0' || k < 0.0) return Usage();
       options.scale[kv.substr(0, eq)] = k;
       command += " --scale " + kv;
+      continue;
+    } else if (a == "--fix" && has) {
+      const std::string& kv = args[++i];
+      const size_t eq = kv.find('=');
+      if (eq == std::string::npos || eq == 0) return Usage();
+      char* end = nullptr;
+      const double v = std::strtod(kv.c_str() + eq + 1, &end);
+      if (end == nullptr || *end != '\0') return Usage();
+      options.fixed[kv.substr(0, eq)] = v;
+      command += " --fix " + kv;
+      continue;
+    } else if (a == "--sensitivity-rows" && has) {
+      std::stringstream list(args[++i]);
+      std::string id;
+      while (std::getline(list, id, ',')) {
+        if (!id.empty()) options.sensitivity_rows.push_back(id);
+      }
+      options.sensitivity = true;
+      command += " --sensitivity-rows " + args[i];
       continue;
     } else if ((!a.empty() && a[0] == '-') || !options.layout.empty()) {
       return Usage();

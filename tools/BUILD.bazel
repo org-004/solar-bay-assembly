@@ -36,10 +36,12 @@ py3_test(
     main = "memory_budget_test.py",
 )
 
-# The registry's tools, for //rover_cell:bay_count_register_test (task 197).
+# The registry's tools, for //rover_cell:bay_count_register_test (tasks 197, 452).
 exports_files([
     "evolution/bay_types.py",
     "evolution/pages.py",
+    "evolution/promote.py",
+    "evolution/registry.py",
 ])
 
 # Task 338: the transport pictures' counting, for //docs/transport:transport_test.

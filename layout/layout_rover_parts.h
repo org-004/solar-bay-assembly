@@ -62,6 +62,11 @@ struct Rover {
   // (field "rovers", layout/layout_rover.h), with the basis of that choice.
   int rovers = 1;
   std::string rovers_basis;
+  // Whether its checked shape has the envelope's four wheels (task 436): the
+  // body form of a line (a layout with "line", layout/layout_line.h). The
+  // cells before the lines keep the body alone, as they were registered on
+  // run 140's 0.58 m wheel, inside the body.
+  bool wheels = false;
   std::string feeder;          // In words: where it takes a tube.
   std::string drop_off;        // In words: where it leaves a bay.
   std::string basis;

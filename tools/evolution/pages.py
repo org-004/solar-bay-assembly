@@ -17,19 +17,12 @@ Usage:
                                   ones that differ, exit 1; else "pages: up to date"
   pages.py caption ID [--root DIR]
                                   the lines burned into the recording of version ID
-  pages.py add --layout NAME --title T --changed C --why W --status chosen|candidate
-        [--commit HASH|this] [--competed-with vNN] [--direction ID]
-        --recording PATH [--recording-source PATH --recorded-at HASH --shows TEXT]
-                                  append a version for rover_cell/layouts/NAME.json, its plan
-                                  and its scorecard to rover_cell/versions.json; a chosen
-                                  rover-cell version also gets its 8-module type NAME_m8
-                                  ("m8"), and is refused without it, when a gate of
-                                  either fails or the two are not one cell (bay_types.py)
-  pages.py add-m8 ID [--root DIR]
-                                  give the chosen rover-cell version ID its 8-module type
-                                  by the same check (task 197: v34, chosen before the rule)
+  (registering a version is tools/evolution/add.sh with registry.py add; making it chosen is
+   tools/evolution/promote.sh; rover_cell/versions.json is written from rover_cell/versions/ by
+   registry.py write, on main: task 452)
   pages.py rehash ID --why W [--commit HASH|this]
-                                  record the sha256 that the layout and plan files
+                                  record, in its file rover_cell/versions/<layout>.json,
+                                  the sha256 that the layout and plan files
                                   version ID records have now, keeping the old ones and the reason
                                   in its "rehashed" list; for a change that leaves the
                                   version what it was (the chosen flag leaving the
@@ -50,8 +43,6 @@ import subprocess
 import sys
 from xml.sax.saxutils import escape as xml_escape
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import bay_types  # noqa: E402  (tools/evolution/bay_types.py; -I leaves the script's directory out)
 
 BEGIN = "<!-- BEGIN results: written by tools/evolution/pages.py; do not edit -->"
 END = "<!-- END results -->"
@@ -1153,91 +1144,13 @@ def git_date(root, commit):
         raise Error("cannot read the date of commit %s" % commit)
 
 
-def do_add(args, root):
-    path = os.path.join(root, "rover_cell", "versions.json")
-    data = load_json(path)
-    versions = data["versions"]
-    lpath, ppath, spath = ("rover_cell/layouts/%s.json" % args.layout, "rover_cell/plans/%s.json" % args.layout,
-                           "rover_cell/scores/%s.json" % args.layout)
-    for rel in (lpath, ppath, spath):
-        if not os.path.exists(os.path.join(root, rel)):
-            raise Error("%s does not exist (a scorecard needs the layout, its plan and its scores)" % rel)
-    lsha, psha = sha256_of(os.path.join(root, lpath)), sha256_of(os.path.join(root, ppath))
-    for v in versions:
-        for key, sha in (("layout", lsha), ("plan", psha)):
-            if v.get(key) and v[key].get("sha256") == sha:
-                raise Error("the %s file is already registered with the same sha256 in %s" % (key, v["id"]))
-    direction = args.direction
-    if not direction:
-        layout = load_json(os.path.join(root, lpath))
-        by_base = {"flat_rack": "one-40ft-flat-rack", "two_flat_racks": "two-20ft-flat-racks",
-                   "rover_lane": "rover-cell"}
-        if layout.get("base") not in by_base:
-            raise Error("cannot tell the direction of %s (base %r): pass --direction" % (lpath, layout.get("base")))
-        direction = by_base[layout["base"]]
-    if direction not in [d["id"] for d in data["directions"]]:
-        raise Error("unknown direction %s" % direction)
-    if args.competed_with and args.competed_with not in [v["id"] for v in versions]:
-        raise Error("unknown version %s" % args.competed_with)
-    nid = "v%02d" % (max([int(v["id"][1:]) for v in versions] + [0]) + 1)
-    entry = {"id": nid, "date": git_date(root, args.commit), "commit": args.commit, "title": args.title,
-             "direction": direction, "status": args.status, "changed": args.changed, "why": args.why,
-             "recording": args.recording}
-    if args.recording_source:
-        entry["recording_source"] = {"path": args.recording_source, "added_at": args.recorded_at,
-                                     "shows": args.shows}
-    if args.competed_with:
-        entry["competed_with"] = args.competed_with
-    entry["layout"] = {"path": lpath, "sha256": lsha}
-    entry["plan"] = {"path": ppath, "sha256": psha}
-    entry["scores"] = spath
-    if args.status == "chosen" and direction == "rover-cell":
-        try:
-            entry["m8"] = bay_types.check(root, args.layout)
-        except ValueError as e:
-            raise Error("refused: %s" % e)
-    if args.status == "chosen":
-        for v in versions:
-            if v["direction"] == direction and v["status"] == "chosen":
-                v["status"] = "superseded"
-    versions.append(entry)
-    with open(path, "w", encoding="utf-8", newline="\n") as f:
-        f.write(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
-    print("added %s (%s) to rover_cell/versions.json" % (nid, direction))
-
-
-def do_add_m8(args, root):
-    path = os.path.join(root, "rover_cell", "versions.json")
-    data = load_json(path)
-    v = next((v for v in data["versions"] if v["id"] == args.id), None)
-    if v is None:
-        raise Error("no version %s" % args.id)
-    if v.get("direction") != "rover-cell" or v.get("status") != "chosen":
-        raise Error("%s is not the chosen rover-cell version" % args.id)
-    if v.get("m8"):
-        raise Error("%s already carries its 8-module type" % args.id)
-    try:
-        m8 = bay_types.check(root, layout_of(v))
-    except ValueError as e:
-        raise Error("refused: %s" % e)
-    out = {}
-    for key, val in v.items():
-        out[key] = val
-        if key == "scores":
-            out["m8"] = m8
-    v.clear()
-    v.update(out)
-    with open(path, "w", encoding="utf-8", newline="\n") as f:
-        f.write(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
-    print("gave %s its 8-module type %s in rover_cell/versions.json" % (args.id, m8["layout"]["path"]))
-
-
 def do_rehash(args, root):
-    path = os.path.join(root, "rover_cell", "versions.json")
-    data = load_json(path)
-    v = next((v for v in data["versions"] if v["id"] == args.id), None)
+    v = next((v for v in load_json(os.path.join(root, "rover_cell", "versions.json"))["versions"]
+              if v["id"] == args.id), None)
     if v is None:
         raise Error("no version %s" % args.id)
+    path = os.path.join(root, "rover_cell", "versions", layout_of(v) + ".json")  # Its source (task 452).
+    v = load_json(path)
     keys = [key for key in ("layout", "plan") if v.get(key)]
     if not keys:
         raise Error("%s records no layout or plan file" % args.id)
@@ -1254,47 +1167,27 @@ def do_rehash(args, root):
         raise Error("the files of %s have the sha256 it records; nothing to rehash" % args.id)
     v.setdefault("rehashed", []).append(entry)
     with open(path, "w", encoding="utf-8", newline="\n") as f:
-        f.write(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
-    print("rehashed %s in rover_cell/versions.json" % args.id)
+        f.write(json.dumps(v, indent=2, ensure_ascii=False) + "\n")
+    print("rehashed %s in %s (rover_cell/versions.json follows on main)" % (args.id, os.path.relpath(path, root)))
 
 
 # ---------------------------------------------------------------- main
 
 def main(argv):
     p = argparse.ArgumentParser(description="pages from the version registry", add_help=True)
-    p.add_argument("command", nargs="?", help="write, check, caption, add, add-m8 or rehash")
+    p.add_argument("command", nargs="?", help="write, check, caption or rehash")
     p.add_argument("id", nargs="?", help="version id (caption, rehash)")
     p.add_argument("--check", action="store_true")
     p.add_argument("--root", default=repo_root())
-    p.add_argument("--layout")
-    p.add_argument("--title")
-    p.add_argument("--changed")
     p.add_argument("--why")
-    p.add_argument("--status", choices=["chosen", "candidate"])
     p.add_argument("--commit", default="this")
-    p.add_argument("--competed-with", dest="competed_with")
-    p.add_argument("--direction")
-    p.add_argument("--recording")
-    p.add_argument("--recording-source", dest="recording_source")
-    p.add_argument("--recorded-at", dest="recorded_at")
-    p.add_argument("--shows")
     args = p.parse_args(argv)
     cmd = "check" if args.check and not args.command else args.command
     root = os.path.abspath(args.root)
     try:
-        if cmd == "add":
-            for k in ("layout", "title", "changed", "why", "status", "recording"):
-                if getattr(args, k) is None:
-                    raise Error("add needs --%s" % k)
-            if args.recording_source and not (args.recorded_at and args.shows):
-                raise Error("--recording-source needs --recorded-at and --shows")
-            do_add(args, root)
-            return 0
-        if cmd == "add-m8":
-            if not args.id:
-                raise Error("add-m8 needs a version id")
-            do_add_m8(args, root)
-            return 0
+        if cmd in ("add", "add-m8"):
+            raise Error("%s moved (task 452): tools/evolution/add.sh registers a candidate "
+                        "(registry.py add); tools/evolution/promote.sh makes a landed one chosen" % cmd)
         if cmd == "rehash":
             if not args.id or not args.why:
                 raise Error("rehash needs a version id and --why")
