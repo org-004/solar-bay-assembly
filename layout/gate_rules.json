@@ -13,8 +13,8 @@
     },
     "s_per_module": {
       "holds": "<",
-      "limit": 18.0,
-      "rule": "the owner's gate (2026-12-08)"
+      "limit": 17.5,
+      "rule": "the owner's gate (2026-12-08; 17.5 s on a throwaway branch, task 453 AC3)"
     },
     "transit_load_a_kg": {
       "holds": "<=",

@@ -26,7 +26,7 @@ TEST(GateRules, AreTheOwners) {
                        {"mass_in_transit_kg", "<=", 10700.0},
                        {"transit_load_a_kg", "<=", 10700.0},
                        {"transit_load_b_kg", "<=", 10700.0},
-                       {"s_per_module", "<", 18.0}};
+                       {"s_per_module", "<", 17.5}};
   for (const Want& w : want) {
     const GateRule* r = GateRuleOf(w.name);
     ASSERT_NE(r, nullptr) << w.name;
@@ -50,8 +50,8 @@ TEST(GateRules, TransitGateIsTheCheckersFigure) {
 
 TEST(GateRules, HoldsEachSense) {
   const GateRule* s = GateRuleOf("s_per_module");
-  EXPECT_TRUE(Holds(*s, 17.99));
-  EXPECT_FALSE(Holds(*s, 18.0));
+  EXPECT_TRUE(Holds(*s, 17.49));
+  EXPECT_FALSE(Holds(*s, 17.5));
   const GateRule* kg = GateRuleOf("transit_load_a_kg");
   EXPECT_TRUE(Holds(*kg, 10700.0));
   EXPECT_FALSE(Holds(*kg, 10700.1));
