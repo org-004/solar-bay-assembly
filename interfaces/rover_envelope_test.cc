@@ -204,7 +204,7 @@ TEST(RoverEnvelope, HandsOutTheNewFormsFields) {
   EXPECT_DOUBLE_EQ(e.value("cradle_side_shift_max"), 0.245);
   EXPECT_DOUBLE_EQ(e.value("mast_y_min"), -2.288);
   EXPECT_DOUBLE_EQ(e.value("mast_y_max"), 2.288);
-  EXPECT_DOUBLE_EQ(e.value("pile_free_span"), 7.20);
+  EXPECT_DOUBLE_EQ(e.value("pile_free_span"), 7.453);  // the Hauler: longer by its tyres
   EXPECT_DOUBLE_EQ(e.value("grip_force"), 4400.0);
   // No portal: the portal's inner clear width is refused, not guessed.
   EXPECT_THROW(e.value("inner_clear_width"), NotSet);
@@ -377,7 +377,7 @@ TEST(RoverEnvelope, RefusesAMalformedBay) {
 // kDriveForce) does not hold it. Its power is at speed_travel (2.0 m/s).
 TEST(RoverEnvelope, HandsOutTheDriveForTheGrade) {
   const RoverEnvelope e = RoverEnvelope::Load(EnvelopePath());
-  constexpr double kMass = 2855.4, kG = 9.81;
+  constexpr double kMass = 2981.3, kG = 9.81;  // the Hauler (docs/rover-hauler); 2,855.4 at the AF302
   const double theta = std::atan(0.15);
   const double weight = kMass * kG;
   EXPECT_NEAR(e.value("drive_force_hold"), weight * std::sin(theta), 1.0);
@@ -397,15 +397,15 @@ TEST(RoverEnvelope, HandsOutTheDriveForTheGrade) {
   EXPECT_DOUBLE_EQ(v, 2.0);
   // 2 W: the force is given to the newton.
   EXPECT_NEAR(e.value("drive_power_peak"), e.value("drive_force_start") * v / 0.85, 2.0);
-  EXPECT_NEAR(e.value("drive_power_peak"), 21710.0, 50.0);
+  EXPECT_NEAR(e.value("drive_power_peak"), 22667.0, 50.0);
   EXPECT_NEAR(e.value("drive_added_power_peak"), e.value("drive_power_peak") - 2500.0 * v / 0.85, 1.0);
   const double climb = e.value("drive_force_hold") + e.value("drive_rolling_resistance") * e.value("drive_driven_wheel_load");
   EXPECT_NEAR(e.value("drive_power_continuous"), climb * v / 0.85, 2.0);
-  EXPECT_NEAR(e.value("drive_power_continuous"), 14990.0, 50.0);
+  EXPECT_NEAR(e.value("drive_power_continuous"), 15652.0, 50.0);
   EXPECT_LT(e.value("drive_power_continuous"), e.value("drive_power_peak"));
   EXPECT_LT(e.value("drive_added_mass_min"), e.value("drive_added_mass_max"));
   EXPECT_DOUBLE_EQ(e.value("drive_added_mass_max"), e.value("drive_mass"));
-  EXPECT_DOUBLE_EQ(e.value("drive_mass"), 193.5);  // 4 x (gear 32.1 + PMS 120 12.3 + inverter 4.0)
+  EXPECT_DOUBLE_EQ(e.value("drive_mass"), 221.2);  // 4 x (gear 39.0 + PMS 120 12.3 + inverter 4.0)
   EXPECT_NEAR(e.value("drive_added_mass_min"), e.value("drive_mass") * (1.0 - 2500.0 / e.value("drive_force_start")),
               0.5);
   // The laden mass it was sized at is the rover everything counted with this
@@ -413,7 +413,10 @@ TEST(RoverEnvelope, HandsOutTheDriveForTheGrade) {
   // (the scene) + the steering + reeving 20 + the sensors + the suspension +
   // the drive + the battery, and the 9-module bay. Task 379 re-converged
   // the drive with task 374's 0.4 kg of valving in the suspension.
-  EXPECT_NEAR(kMass, e.value("mass") + 290.0 + e.value("steering_added_mass_max") + 20.0 + e.value("sensors_mass") +
+  // The Hauler: the wheels are 181.0 kg of the 371 (100 of 290 before), and run
+  // 360's supply counts 15 modules of 24 cells where task 362's string has 357
+  // cells: 2.0 kg more than battery_added_mass in the mass the drive was sized at.
+  EXPECT_NEAR(kMass, e.value("mass") + 371.0 + 2.0 + e.value("steering_added_mass_max") + 20.0 + e.value("sensors_mass") +
                          e.value("suspension_added_mass") + e.value("drive_mass") + e.value("battery_added_mass") +
                          e.bay_value(9, "mass"),
               0.1);
@@ -428,7 +431,7 @@ TEST(RoverEnvelope, HandsOutTheBatteryChargedAtTheCell) {
   constexpr double kWh = 3.6e6;
   const double series = e.value("battery_cells_series"), parallel = e.value("battery_cells_parallel");
   EXPECT_DOUBLE_EQ(series, 21.0);
-  EXPECT_DOUBLE_EQ(series * parallel, 14.0 * 24.0);  // run 360's 14 modules' cells
+  EXPECT_DOUBLE_EQ(series * parallel, 21.0 * 17.0);  // the Hauler: a 17th string (16 x 21 = run 360's 14 modules before)
   EXPECT_NEAR(e.value("battery_energy_nominal"), series * parallel * 20.0 * 2.3 * 3600.0, 3600.0);
   EXPECT_NEAR(e.value("battery_energy_usable"), 0.85 * e.value("battery_energy_nominal"), 3600.0);
   EXPECT_NEAR(e.value("battery_string_voltage_nominal"), series * 2.3, 0.05);
@@ -442,12 +445,15 @@ TEST(RoverEnvelope, HandsOutTheBatteryChargedAtTheCell) {
   EXPECT_NEAR(e.value("battery_charge_power"), 3.0 * e.value("battery_energy_nominal") / 3600.0, 2.0);
   EXPECT_DOUBLE_EQ(e.value("battery_charge_time"), 147.4 - 10.0);
   // At the rover re-converged for the AF302 (task 379; 2.142 and 56.6 before).
-  EXPECT_NEAR(e.value("battery_energy_cycle") / kWh, 2.162, 0.0005);
-  EXPECT_NEAR(e.value("battery_energy_shift") / kWh, 57.155, 0.05);
+  EXPECT_NEAR(e.value("battery_energy_cycle") / kWh, 2.256, 0.0005);
+  EXPECT_NEAR(e.value("battery_energy_shift") / kWh, 59.631, 0.05);
   const double cycles = std::ceil(e.value("battery_energy_shift") / e.value("battery_energy_cycle"));
   const double shortfall =
       e.value("battery_energy_cycle") - e.value("battery_charge_power") * e.value("battery_charge_time");
-  EXPECT_NEAR(e.value("battery_shift_need"), cycles * shortfall + e.value("battery_energy_cycle"), 0.01 * kWh);
+  // Each of the cycles + 1 terms carries battery_energy_cycle's rounding to 0.001 kWh (0.01 kWh until the
+  // Hauler, whose 28 terms round 0.013 kWh apart: the tolerance is now the rounding's own bound).
+  EXPECT_NEAR(e.value("battery_shift_need"), cycles * shortfall + e.value("battery_energy_cycle"),
+              (cycles + 1.0) * 0.0005 * kWh);
   EXPECT_LT(e.value("battery_shift_need"), e.value("battery_energy_usable"));
   // 14 modules' cells x 14 kg / 24 cells x 1.15 pack + 2 collectors x 6 kg.
   EXPECT_NEAR(e.value("battery_added_mass"), series * parallel * 14.0 / 24.0 * 1.15 + 2 * 6.0, 0.05);
@@ -497,21 +503,19 @@ TEST(RoverEnvelope, HandsOutTheSuspensionAndTheNarrowBody) {
   EXPECT_DOUBLE_EQ(e.value("speed_travel"), 2.0);
   EXPECT_DOUBLE_EQ(e.value("speed_travel_locked"), 0.25);
   EXPECT_LT(e.value("speed_travel_locked"), e.value("speed_travel"));
-  EXPECT_DOUBLE_EQ(e.value("width"), 1.29);
+  EXPECT_DOUBLE_EQ(e.value("width"), 1.40);  // the Hauler: over the tyres; the body stays 1.29 m
   EXPECT_DOUBLE_EQ(e.value("track"), 1.10);
-  EXPECT_DOUBLE_EQ(e.value("tyre_section_width_max"), 0.180);
-  const double outer_wall = e.value("track") / 2.0 + e.value("tyre_section_width_max") / 2.0;
-  EXPECT_GE(e.value("width") / 2.0 - outer_wall, 0.005 - 1e-9);
-  EXPECT_LT(0.179, e.value("tyre_section_width_max"));  // Camso 6.50-10 10PR fits
-  EXPECT_GT(0.193, e.value("tyre_section_width_max"));  // BKT Power Trax HD does not
+  EXPECT_DOUBLE_EQ(e.value("tyre_section_width_max"), 0.300);
+  // The Hauler's tyres stand outboard of the body: the width is the track plus one tyre.
+  EXPECT_NEAR(e.value("width"), e.value("track") + e.value("tyre_section_width_max"), 1e-9);
   EXPECT_DOUBLE_EQ(e.value("suspension_frequency"), 1.25);
   EXPECT_DOUBLE_EQ(e.value("suspension_damping_ratio"), 0.25);  // task 379
   EXPECT_NEAR(e.value("suspension_rebound_ratio"), 1.0 / 3.0, 0.001);
-  EXPECT_DOUBLE_EQ(e.value("suspension_travel"), 0.0994);
-  EXPECT_DOUBLE_EQ(e.value("suspension_stroke_half"), 0.100);
-  EXPECT_DOUBLE_EQ(e.value("suspension_least_frequency"), 1.25);
+  EXPECT_DOUBLE_EQ(e.value("suspension_travel"), 0.1031);
+  EXPECT_DOUBLE_EQ(e.value("suspension_stroke_half"), 0.105);  // the Hauler: + 5 mm
+  EXPECT_DOUBLE_EQ(e.value("suspension_least_frequency"), 1.4);
   EXPECT_DOUBLE_EQ(e.value("suspension_least_damping_ratio"), 0.3);
-  EXPECT_DOUBLE_EQ(e.value("suspension_least_travel"), 0.0978);
+  EXPECT_DOUBLE_EQ(e.value("suspension_least_travel"), 0.0933);
   // The design point is no stiffer than the least, damps less and uses more
   // travel; both stay inside the 200 mm stroke's 100 mm half.
   EXPECT_LE(e.value("suspension_frequency"), e.value("suspension_least_frequency"));
@@ -521,25 +525,25 @@ TEST(RoverEnvelope, HandsOutTheSuspensionAndTheNarrowBody) {
   EXPECT_LE(e.value("suspension_least_travel"), e.value("suspension_stroke_half"));
   // The bill: 22.37 kg a corner x 4 + power pack 12.9 + oil 4.5 + valve block
   // 1.67 + controller 0.5 (run 352), + 4 x 0.1 kg rebound valving (run 370).
-  EXPECT_NEAR(e.value("suspension_added_mass"), 4 * 22.37 + 12.9 + 4.5 + 1.67 + 0.5 + 0.4, 0.05);
+  EXPECT_NEAR(e.value("suspension_added_mass"), 4 * 22.37 + 12.9 + 4.5 + 1.67 + 0.5 + 0.4 + 1.2, 0.05);  // + 1.2: the stroke
   EXPECT_DOUBLE_EQ(e.value("suspension_lock_time"), 0.046);
   // One working tyre on all ground (task 379): the Trelleborg 180/90-16
   // AF302 at 2.2 bar, 215 kN/m (235 the stiff check), drive-rated 765 kg
   // against the downhill wheel's 732 kg static on 15 %; its static
   // deflection laden is 0.203 of its 160.8 mm section height.
-  EXPECT_DOUBLE_EQ(e.value("tyre_vertical_stiffness"), 215.0e3);
-  EXPECT_DOUBLE_EQ(e.value("tyre_outside_diameter"), 0.728);
-  EXPECT_DOUBLE_EQ(e.value("tyre_rolling_radius"), 0.349);
-  EXPECT_DOUBLE_EQ(e.value("tyre_inflation_pressure"), 2.2e5);
-  EXPECT_DOUBLE_EQ(e.value("tyre_rated_load_driving"), 765.0);
-  EXPECT_GT(e.value("tyre_rated_load_driving"), 732.0);
-  const double section_height = (e.value("tyre_outside_diameter") - 16 * 0.0254) / 2.0;
+  EXPECT_DOUBLE_EQ(e.value("tyre_vertical_stiffness"), 325.0e3);
+  EXPECT_DOUBLE_EQ(e.value("tyre_outside_diameter"), 0.853);
+  EXPECT_DOUBLE_EQ(e.value("tyre_rolling_radius"), 0.4062);
+  EXPECT_DOUBLE_EQ(e.value("tyre_inflation_pressure"), 2.07e5);  // 30 psi
+  EXPECT_DOUBLE_EQ(e.value("tyre_rated_load_driving"), 1615.0);
+  EXPECT_GT(e.value("tyre_rated_load_driving"), 764.0);
+  const double section_height = (e.value("tyre_outside_diameter") - 16.5 * 0.0254) / 2.0;
   EXPECT_NEAR(e.value("tyre_deflection_ratio"),
-              2855.4 * 9.81 / 4.0 / e.value("tyre_vertical_stiffness") / section_height, 0.001);
+              2981.3 * 9.81 / 4.0 / e.value("tyre_vertical_stiffness") / section_height, 0.001);
   EXPECT_LT(e.value("tyre_rolling_radius"), e.value("tyre_outside_diameter") / 2.0);
   const auto locked = [](double tyre) { return 1.0 / (1.0 / tyre + 1.0 / 9.0e6); };
-  EXPECT_NEAR(e.value("suspension_locked_stiffness_min"), locked(e.value("tyre_vertical_stiffness")), 1000.0);
-  EXPECT_NEAR(e.value("suspension_locked_stiffness_max"), locked(235.0e3), 1000.0);
+  EXPECT_NEAR(e.value("suspension_locked_stiffness_min"), locked(285.0e3), 1000.0);  // the soft bound
+  EXPECT_NEAR(e.value("suspension_locked_stiffness_max"), locked(350.0e3), 1000.0);
   EXPECT_LT(e.value("suspension_locked_stiffness_min"), e.value("tyre_vertical_stiffness"));
   // The design soils (run 367): 0.5-1.5 MPa, a gentle start below 0.7 MPa,
   // no work below 0.5 MPa.
@@ -569,7 +573,7 @@ TEST(RoverEnvelope, HandsOutTheTieDowns) {
   const double chain_wll_n = 6600.0 * 0.45359237 * 9.80665;
   EXPECT_GE(e.value("tie_down_working_load_limit"), chain_wll_n);
   // On the body's side face, folded inside its width.
-  EXPECT_DOUBLE_EQ(e.value("tie_down_x"), e.value("width") / 2.0);
+  EXPECT_DOUBLE_EQ(e.value("tie_down_x"), 1.29 / 2.0);  // the body's side; width is over the tyres since the Hauler
   EXPECT_DOUBLE_EQ(e.value("tie_down_protrusion"), 0.0);
   // Along: inside the masts and clear of the tyre's inner edge by the
   // eye's pocket (0.135 m long) and more.
@@ -582,7 +586,7 @@ TEST(RoverEnvelope, HandsOutTheTieDowns) {
   // Four RUD LRBS 8,000 daN rings (0.77 kg) and their 200 x 150 x 10 mm doublers.
   EXPECT_NEAR(e.value("tie_down_added_mass"), 4 * (0.77 + 0.20 * 0.15 * 0.010 * 7850.0), 0.05);
   // Run 328's mast tops 60, carriages 130, wheels 100 and reeving 20.
-  EXPECT_DOUBLE_EQ(e.value("frame_added_mass"), 60.0 + 130.0 + 100.0 + 20.0);
+  EXPECT_DOUBLE_EQ(e.value("frame_added_mass"), 60.0 + 130.0 + 181.0 + 20.0);  // the Hauler's wheels, 4 x 45.2
   const double counted = e.value("mass") + e.value("steering_added_mass_max") + e.value("drive_added_mass_max") +
                          e.value("sensors_mass") + e.value("suspension_added_mass") +
                          e.value("battery_added_mass") + e.value("frame_added_mass") +

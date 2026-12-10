@@ -52,6 +52,49 @@ metres, kilograms, seconds, radians, newtons.
 
 ## Changes
 
+### 2026-12-10, the owner's chat (branch `hauler-rover`): the Hauler's running gear, stock 12-16.5 skid-steer tyres
+
+**What.** The rover stands on the **12-16.5 NHS skid-steer tyre** (Titan's 12-ply: 853 mm tall, 300 mm wide,
+24.9 kg, pub) on its 9.75 x 16.5 eight-hole steel wheel (17.3 kg, pub), at **30 psi**, the lowest pressure of
+Firestone's load and inflation Table S (1,615 kg at up to 10 km/h, pub). 42 fields move, each with its old
+value in its basis; `docs/rover-hauler/hauler.py --check` prints and checks them, `docs/rover-hauler/README.md`
+holds the tables:
+
+- `tyre_*`: outside diameter 0.728 -> **0.853 m**, rolling radius 0.349 -> **0.4062 m**, section width max
+  0.180 -> **0.300 m**, pressure 2.2 bar -> **2.07 bar**, rated load 765 -> **1,615 kg**, vertical stiffness
+  215 -> **325 kN/m** (der: 285-350; no maker publishes it), deflection ratio 0.203 -> 0.104.
+- `suspension_*`: the valving kept (1.25 Hz, 0.25, 1:3); **half-stroke 0.100 -> 0.105 m** (+1.2 kg), travel
+  0.0994 -> 0.1031 m; the least point 1.4 Hz, 0.3, 0.0933 m; locked 276-337 kN/m.
+- `drive_*`, `battery_*`: re-converged at the rolling radius: wheel torque 805 -> **978 N m** on the same motor
+  (gear 63.8:1), drive 193.5 -> 221.2 kg, battery 21s16p -> **21s17p**, 237.4 -> 251.5 kg.
+- `frame_added_mass` 310 -> **391.0 kg** (its wheels 4 x 45.2 kg for 4 x 25), `mass_counted` 2,457.5 ->
+  **2,581.5 kg** (gate 2,600: margin 18.5 kg).
+- Size: `width` 1.29 -> **1.40 m** (over the tyres; the body stays 1.29 m and the lashing eyes on its sides),
+  `length` 5.20 -> **5.453 m** (tyre to tyre, no bumper), and everything above the axles 62.5 mm higher:
+  `ground_clearance` 0.20 -> **0.2625 m**, `height` 0.85 -> 0.9125 m, `tube_axis_height_min/max` 0.912 / 2.262 ->
+  **0.9745 / 2.3245 m** (the masts' 1.35 m stroke kept), `pile_free_span` 7.20 -> 7.453 m (ours: by the tyres'
+  reach, not re-swept).
+
+**Why.** The owner, 2026-12-10: a rover that looks and is more rugged, on "real off-the-shelf wheels and
+tires", "simple and good for construction sites"; no bumper; the telescoping masts and the clamp from below
+kept. The mud study (task 470) puts a tyre of this size at about a quarter more modules a day on the reference
+site; that figure is the site program's to measure.
+
+**Tube placement in the field.** Reads `length`, `width`, `height`, `ground_clearance` (the body's box and
+inertia, the entry's clearance) and `tube_axis_height_min/max` (the cradles' range). The mix sweep
+(`placement_sweep --mix --sweep 100 --seed 1`) re-run on this envelope is in `docs/rover-hauler/README.md`,
+"Placement". The placement model takes the rover's `mass` (1,500 kg, run 140's, unchanged) and its own tyre
+tables (150 / 300 / 500 kN/m): the Hauler's 285-350 kN/m lies beside the 300 table. At pile tops of 1.1 m the
+cradle would have to go to 0.906 m (run 140), 6.5 mm below the new lowest; the design's pile tops are 1.21-1.47 m.
+
+**Rover cell.** Its layouts hold the tube at 1.85 m, inside the new range, so the bay is built where it was.
+The lane's rule (run 166) gives 1.845 m for 1.40 x 5.453 m against 1.841 m for 1.40 x 5.20 m. Layouts that take
+their rover figures from this file see the taller body and the wider, taller wheels: their checks are the
+cell's to re-run (not done on this branch).
+
+**Site.** The mud figure, the trailers (a rover 124 kg heavier, 1.40 m wide, 5.453 m long) and the films are
+the site's and the viewer's (not done on this branch).
+
 ### 2026-12-10, task 464 (`464-make-neck-leading-the`): the 8-module bay gripped at hold_3/hold_7 from its plain end (hold_2/hold_6 from its neck)
 
 **What.** The `bays` entry of 8 modules: `grips` [2, 6] -> **[3, 7]** (counted from the plain end, as
