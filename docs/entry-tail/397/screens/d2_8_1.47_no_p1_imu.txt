@@ -1,0 +1,57 @@
+placement_sweep --bay 8 --pile-top 1.47 --crest -0.25 --draw 2 --no-p1-imu
+site (task 254): pile top 1.47 m, grade +0.0 % (+: the placed bay uphill), cross +0.0 % (the aisle up), crest -0.25 deg, tyres 300 kN/m
+site: the first bay (seed + 1000, draw 0, robust table) 6.741 s; at its release the rover sensed roll 2.120 Hz zeta 0.10, pitch 3.340 Hz zeta 0.10 (unladen): site index 1.007 (place 1.007, the 300 kN/m table); later bays shaped for across 1.562 along 2.823 yaw 1.733 overhangs 3.351 Hz zeta 0.100 (the model's at 300 kN/m: 1.562 2.823 1.733 3.351, 0.10)
+tyres 300 kN/m per wheel, zeta 0.10; pile top 1.47 m; masts 0.40 m/s, 2.00 m/s^2, P7 braking 1.00 m/s^2
+sensor: frames 200 Hz, latency 10 ms (est.), sigma neck 0.050 mm, 0.050 deg, saddle 0.50 mm, pin 0.050 mm; P1 a snapshot, held still 0.30 s, sigma 0.080 mm, 0.050 deg
+bay: 8 modules gripped at hold_2/hold_6, 9.472 m, 365.3 kg; CoG 4.736 m from the plain end, +0.572 m from the masts' midpoint; masts -2.860 / +1.716 m from the CoG (spacing 4.576); overhangs 1.876 m (plain end) / 3.020 m (neck end); statics: hold_2 0.375 of the bay 1344 N, hold_6 0.625 2240 N
+  in the scene (settled 4 s at the hand-over): 365.3 kg, CoG 4.736 m from the plain end (+0.572 m from the masts' midpoint), 0.102 m over the axis; static cradle Z hold_2 1344 N (0.375), hold_6 2240 N (0.625)
+R3 baseline on the rover (zero errors, c 1 mm, 3 mm lead-in, shaped, latch): counts yes, 5.596 s arrival to release (fastened by the latch, simulated)
+  face gap 0.016 mm (gate 0.43), hole spread 90 deg from contact 0.315 mm, joint tilt 0.279 deg, roll 0.014 deg (gate 0.40)
+  far point to seat 1.4 mm, saddle carries 0.53 of the bay, neck tilt at arrival 0.28 deg
+  residual after P2: bay 0.022 mm, rover roll 0.081 mm, rover pitch 0.296 mm at the joint; penetration 0.006 mm (limit c/4) in P6.1
+  net axial joint force max 1631 N (limit 1500) in P7.2; in P6 (the seat) 434 N in P6.1
+  P6 away from the seat (> 3 mm): 434 N at 95.3 mm; tip clearance before P6 2.00 mm, the end 1.36 mm off the axis
+  the box rings' catch in P6 (normal within 45 deg of the axis): 0 N at 0.0 mm
+  peak force X2 1469 X6 1608 Z2 1611 Z6 2654 Y 2499 N, roll 147 N m; in P0.0 P0.0 P0.0 P0.0 P0.0 P7.2
+  side-shift X2 0.021 X6 0.085 m (limit 0.245); cradle height Z2 1.444-1.862 Z6 1.491-1.861 m (range 0.850-2.200); drive 0.350 m (axial travel 0.40); roll 1.87 deg (limit 14.5); swivel 0.80 deg (limit 2)
+  latch: at its stop in the hole at 3.954 s (truth), engaged at release yes, held 2.0 s after yes; check P8 0.000 s
+  latch: largest axial force in P6 92 N with the face 48.2 mm from the shoulder; at release offset 0.373 mm of window 1.250 mm, tip 2.24 mm past the neck's surface (least after); pin load P7-P8 0 N, release and after 0 N
+phase  this_s     floor_s   task146_s    what
+P1     0.300      0.300     0.060        sense
+P2     1.308      1.308     1.075        align (coarse)
+P3     0.847      0.000     0.996        settle
+P4     0.030      0.035     0.060        verify
+P5     0.000      0.000     0.000        fine
+P6     1.549      0.607     2.380        engage: drive in and seat
+P7     1.081      0.332     2.323        lower onto the saddles and unload
+P8     0.000      0.000     0.000        fasten (the latch's check)
+P9     0.480      0.480     0.563        release: clamp open, masts drop clear
+total  5.596      3.062     7.457        hand-over to release
+entry  6.037      6.037                  run 162's path at 90 deg/s, lowering overlapped, driven in the scene
+TOTAL  11.634     9.100                  seconds per bay placed: stopped in the aisle to release
+entry driven in the scene: 6.037 s (plan 5.410 s; 162's 5.60 s counted its settle to 1 mm), path 4.246 m, steer to 35.0 deg at 90 deg/s
+  drive force (along the row) 2499 N of 2500; traction along the heading 2499 N, cornering 1165 N
+  motion 5.410 s, then settle 0.627 s to the hand-over (sensed bound within its limits: 2.00 mm, swivel -0.001 deg); truth (report only): 0.74 mm the window after the hand-over, commands held; 0.74 mm (far point across) after the motion
+  sensed at the end of the motion (mm): across + yaw 8.73, vertical + pitch 0.81, along 2.32, yaw 4.75
+  at the end of the motion against the hand-over pose: wheels +0.0 mm across, +0.2 mm along, heading -0.000 deg; carriage -0.9 mm
+  C16 while driving (>= 50 mm): piles 85.8 mm (tube to saddle B, t 5.61 s), placed bay 252.2 mm (tube to neck, t 5.34 s)
+replayed, for comparison (the entry not driven: 5.60 s and 1 mm of sway imposed at the hand-over): hand-over to release 5.748 s, TOTAL 11.348 s; driven - replayed +0.285 s
+(floor_s: run 123's form, each phase's moves at the actuators' full limits, unshaped and unsettled; see placement_run.cc)
+limit (tightest first)                       peak      limit  % used draw
+net axial joint force (N)                    1631       1500   108.7 0
+drive force (N)                              2499       2500   100.0 0
+cradle Z6 force (N)                          2654       3000    88.5 0
+drive travel (m)                           0.3503        0.4    87.6 0
+cradle Z2 height over its top (m)           1.862        2.2    84.6 0
+cradle Z6 height over its top (m)           1.861        2.2    84.6 0
+cradle lowest, bottom / height (%)          58.88        100    58.9 0
+C16 entry to piles, 50 mm / least (%)       58.25        100    58.2 0
+cradle Z2 force (N)                          1611       3000    53.7 0
+cradle X6 force (N)                          1608       3000    53.6 0
+cradle X2 force (N)                          1469       3000    49.0 0
+swivel (deg)                               0.8022          2    40.1 0
+side-shift X6 (m)                          0.0851      0.245    34.7 0
+C16 entry to placed bay, 50 mm / least (%)      19.83        100    19.8 0
+roll (deg)                                  1.866       14.5    12.9 0
+roll bearing torque (N m)                   147.3       1500     9.8 0
+side-shift X2 (m)                          0.0215      0.245     8.8 0

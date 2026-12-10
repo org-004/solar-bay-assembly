@@ -1,0 +1,85 @@
+placement_sweep --bay 9 --pile-top 1.47 --crest -0.5 --sweep 20 --seed 1 --threads 4 --each
+site (task 254): pile top 1.47 m, grade +0.0 % (+: the placed bay uphill), cross +0.0 % (the aisle up), crest -0.50 deg, tyres 300 kN/m
+site: the first bay (seed + 1000, draw 0, robust table) 8.921 s; at its release the rover sensed roll 2.110 Hz zeta 0.10, pitch 3.380 Hz zeta 0.10 (unladen): site index 1.062 (place 1.062, sensed: the model at 310 kN/m, zeta 0.095); later bays shaped for across 1.547 along 2.946 yaw 1.540 overhangs 2.738 Hz zeta 0.095 (the model's at 300 kN/m: 1.524 2.918 1.549 2.731, 0.10)
+bay: 9 modules gripped at hold_3/hold_7, 10.616 m, 410.3 kg; CoG 5.308 m from the plain end, +0.000 m from the masts' midpoint; masts -2.288 / +2.288 m from the CoG (spacing 4.576); overhangs 3.020 m (plain end) / 3.020 m (neck end); statics: hold_3 0.500 of the bay 2013 N, hold_7 0.500 2013 N
+draw 0: counts 6.469 s gate '' bay 0.223 rover 0.317 mm, axial 987 N P72 at 0.6 mm, Z 2397 2459 N; P1-P7 0.000 1.235 0.920 0.030 1.055 1.545 1.204; p6parts 0.0000 0.4885 0.0000 0.1585 0.0400 0.2020 0.0000 0.0000 0.0030 0.0000 0.6505 0.0000 0.0015 0.0000 0.0005; lead 564 N at 96.7 mm, catch 0 N at 0.0 mm, tip clear 0.93 mm 1.60 mm off; seat 564 N; P1 at P4 z -1.502 mm pitch 0.0188 mrad x 0.909 mm tip 1.641 mm; settle 0.604
+draw 1: counts 6.364 s gate '' bay 0.274 rover 0.207 mm, axial 636 N P72 at 0.6 mm, Z 2426 2591 N; P1-P7 0.000 1.108 0.922 0.030 1.080 1.565 1.179; p6parts 0.0000 0.4845 0.0000 0.1585 0.0400 0.2020 0.0000 0.0000 0.0030 0.0000 0.6740 0.0000 0.0020 0.0000 0.0005; lead 520 N at 96.5 mm, catch 0 N at 0.0 mm, tip clear 1.72 mm 1.02 mm off; seat 520 N; P1 at P4 z -1.198 mm pitch -0.8011 mrad x 1.371 mm tip 2.319 mm; settle 1.455
+draw 2: counts 6.577 s gate '' bay 0.153 rover 0.074 mm, axial 951 N P61 at 0.2 mm, Z 2419 2413 N; P1-P7 0.000 1.326 0.919 0.030 1.055 1.540 1.227; p6parts 0.0000 0.4875 0.0000 0.1580 0.0400 0.2025 0.0000 0.0000 0.0030 0.0000 0.6395 0.0000 0.0020 0.0015 0.0055; lead 539 N at 96.8 mm, catch 0 N at 0.0 mm, tip clear 0.71 mm 1.96 mm off; seat 951 N; P1 at P4 z -2.018 mm pitch 0.6852 mrad x -1.184 mm tip 1.647 mm; settle 0.603
+draw 3: counts 5.121 s gate '' bay 0.112 rover 0.094 mm, axial 832 N P72 at 0.6 mm, Z 2458 2609 N; P1-P7 0.000 0.723 0.922 0.030 0.001 1.564 1.401; p6parts 0.0000 0.4855 0.0000 0.1405 0.0400 0.2020 0.0000 0.0160 0.0000 0.0000 0.6780 0.0000 0.0015 0.0000 0.0005; lead 725 N at 96.6 mm, catch 0 N at 0.0 mm, tip clear 1.68 mm 3.99 mm off; seat 725 N; P1 at P4 z -0.082 mm pitch 0.2001 mrad x 0.342 mm tip 2.017 mm; settle 0.602
+draw 4: counts 7.774 s gate '' bay 0.293 rover 0.043 mm, axial 1116 N P72 at 0.5 mm, Z 2492 2421 N; P1-P7 0.000 0.958 1.267 0.030 2.120 1.540 1.379; p6parts 0.0000 0.4750 0.0000 0.1610 0.0400 0.2020 0.0000 0.0000 0.0025 0.0000 0.6565 0.0000 0.0020 0.0000 0.0005; lead 500 N at 96.6 mm, catch 0 N at 0.0 mm, tip clear 0.79 mm 4.89 mm off; seat 500 N; P1 at P4 z -1.431 mm pitch 1.3331 mrad x -1.715 mm tip 1.528 mm; settle 0.603
+draw 5: counts 5.254 s gate '' bay 0.093 rover 0.073 mm, axial 813 N P72 at 0.6 mm, Z 2394 2382 N; P1-P7 0.000 1.037 0.923 0.030 0.001 1.539 1.244; p6parts 0.0000 0.4665 0.0000 0.1505 0.0400 0.2025 0.0000 0.0000 0.0000 0.0000 0.6775 0.0000 0.0015 0.0000 0.0005; lead 596 N at 96.6 mm, catch 0 N at 0.0 mm, tip clear 1.55 mm 2.39 mm off; seat 596 N; P1 at P4 z -0.649 mm pitch 0.1505 mrad x -0.701 mm tip 2.118 mm; settle 0.602
+draw 6: counts 6.245 s gate '' bay 0.260 rover 0.212 mm, axial 917 N P72 at 0.5 mm, Z 2483 2438 N; P1-P7 0.000 0.894 0.921 0.030 1.085 1.535 1.300; p6parts 0.0000 0.4715 0.0000 0.1660 0.0400 0.2020 0.0000 0.0000 0.0030 0.0000 0.6495 0.0000 0.0020 0.0000 0.0005; lead 447 N at 96.4 mm, catch 0 N at 0.0 mm, tip clear 1.09 mm 1.82 mm off; seat 447 N; P1 at P4 z -0.364 mm pitch 1.3231 mrad x -1.650 mm tip 1.576 mm; settle 0.603
+draw 7: counts 5.664 s gate '' bay 0.174 rover 0.049 mm, axial 783 N P72 at 0.6 mm, Z 2435 2652 N; P1-P7 0.000 1.184 0.921 0.030 0.000 1.544 1.504; p6parts 0.0000 0.4655 0.0000 0.1535 0.0400 0.2020 0.0000 0.0025 0.0000 0.0000 0.6780 0.0000 0.0020 0.0000 0.0005; lead 697 N at 97.1 mm, catch 0 N at 0.0 mm, tip clear 1.48 mm 1.40 mm off; seat 697 N; P1 at P4 z -1.242 mm pitch -0.7586 mrad x -1.375 mm tip 2.181 mm; settle 0.602
+draw 8: counts 4.891 s gate '' bay 0.109 rover 0.123 mm, axial 917 N P72 at 0.6 mm, Z 2549 2405 N; P1-P7 0.000 0.789 0.921 0.030 0.001 1.504 1.166; p6parts 0.0000 0.4655 0.0000 0.1375 0.0370 0.2025 0.0000 0.0000 0.0000 0.0000 0.6590 0.0000 0.0020 0.0000 0.0005; lead 598 N at 96.2 mm, catch 0 N at 0.0 mm, tip clear 1.28 mm 0.61 mm off; seat 598 N; P1 at P4 z -0.174 mm pitch 1.3366 mrad x -0.513 mm tip 1.661 mm; settle 0.603
+draw 9: counts 6.473 s gate '' bay 0.192 rover 0.060 mm, axial 722 N P72 at 0.6 mm, Z 2396 2579 N; P1-P7 0.000 1.069 0.922 0.030 1.045 1.560 1.368; p6parts 0.0000 0.4760 0.0000 0.1640 0.0400 0.2025 0.0000 0.0000 0.0030 0.0000 0.6720 0.0000 0.0015 0.0000 0.0005; lead 450 N at 96.5 mm, catch 0 N at 0.0 mm, tip clear 1.70 mm 2.71 mm off; seat 450 N; P1 at P4 z -0.459 mm pitch 0.7720 mrad x -1.507 mm tip 2.231 mm; settle 0.607
+draw 10: counts 6.233 s gate '' bay 0.252 rover 0.258 mm, axial 860 N P72 at 0.5 mm, Z 2418 2414 N; P1-P7 0.000 0.936 0.919 0.030 1.075 1.550 1.243; p6parts 0.0000 0.4750 0.0000 0.1640 0.0400 0.2025 0.0000 0.0000 0.0030 0.0000 0.6630 0.0000 0.0015 0.0000 0.0005; lead 463 N at 96.6 mm, catch 0 N at 0.0 mm, tip clear 1.44 mm 2.12 mm off; seat 463 N; P1 at P4 z -0.219 mm pitch 1.0705 mrad x -1.595 mm tip 1.858 mm; settle 0.601
+draw 11: counts 6.580 s gate '' bay 0.235 rover 0.058 mm, axial 989 N P71 at 0.0 mm, Z 2401 2631 N; P1-P7 0.000 1.294 0.921 0.030 1.040 1.550 1.265; p6parts 0.0000 0.4890 0.0000 0.1580 0.0400 0.2020 0.0000 0.0000 0.0030 0.0000 0.6555 0.0000 0.0015 0.0000 0.0005; lead 531 N at 96.7 mm, catch 0 N at 0.0 mm, tip clear 1.34 mm 1.13 mm off; seat 531 N; P1 at P4 z -1.812 mm pitch -0.1827 mrad x 0.159 mm tip 2.072 mm; settle 0.602
+draw 12: counts 6.053 s gate '' bay 0.251 rover 0.505 mm, axial 740 N P71 at 0.0 mm, Z 2520 2641 N; P1-P7 0.000 0.719 0.921 0.030 1.085 1.555 1.263; p6parts 0.0000 0.4825 0.0000 0.1590 0.0400 0.2020 0.0000 0.0000 0.0030 0.0000 0.6660 0.0000 0.0015 0.0000 0.0005; lead 543 N at 96.5 mm, catch 0 N at 0.0 mm, tip clear 1.90 mm 2.19 mm off; seat 543 N; P1 at P4 z 0.032 mm pitch -1.2635 mrad x -1.676 mm tip 2.265 mm; settle 0.615
+draw 13: counts 5.432 s gate '' bay 0.135 rover 0.065 mm, axial 771 N P72 at 0.6 mm, Z 2405 2490 N; P1-P7 0.000 1.179 0.921 0.030 0.000 1.539 1.282; p6parts 0.0000 0.4700 0.0000 0.1465 0.0400 0.2020 0.0000 0.0000 0.0000 0.0000 0.6780 0.0000 0.0020 0.0000 0.0005; lead 650 N at 96.6 mm, catch 0 N at 0.0 mm, tip clear 1.32 mm 0.86 mm off; seat 650 N; P1 at P4 z -0.822 mm pitch -1.9325 mrad x 0.947 mm tip 2.049 mm; settle 0.599
+draw 14: counts 6.708 s gate '' bay 0.193 rover 0.459 mm, axial 912 N P71 at 0.0 mm, Z 2442 2680 N; P1-P7 0.000 1.111 0.920 0.030 1.115 1.545 1.508; p6parts 0.0000 0.4830 0.0000 0.1605 0.0400 0.2025 0.0000 0.0000 0.0030 0.0000 0.6535 0.0000 0.0015 0.0000 0.0005; lead 534 N at 96.5 mm, catch 0 N at 0.0 mm, tip clear 1.58 mm 3.47 mm off; seat 534 N; P1 at P4 z -0.849 mm pitch 1.4360 mrad x -1.762 mm tip 2.255 mm; settle 0.603
+draw 15: counts 6.516 s gate '' bay 0.155 rover 0.148 mm, axial 1034 N P72 at 0.6 mm, Z 2416 2387 N; P1-P7 0.000 1.231 0.919 0.030 1.065 1.560 1.231; p6parts 0.0000 0.4910 0.0000 0.1565 0.0400 0.2020 0.0000 0.0000 0.0030 0.0000 0.6650 0.0000 0.0015 0.0000 0.0005; lead 553 N at 96.8 mm, catch 0 N at 0.0 mm, tip clear 0.62 mm 0.52 mm off; seat 553 N; P1 at P4 z -1.362 mm pitch 0.3115 mrad x 0.927 mm tip 1.294 mm; settle 0.603
+draw 16: counts 5.983 s gate '' bay 0.139 rover 0.251 mm, axial 859 N P72 at 0.5 mm, Z 2382 2419 N; P1-P7 0.000 0.838 0.922 0.030 1.030 1.555 1.128; p6parts 0.0000 0.4715 0.0000 0.1660 0.0400 0.2020 0.0000 0.0000 0.0030 0.0000 0.6700 0.0000 0.0015 0.0000 0.0005; lead 449 N at 96.5 mm, catch 0 N at 0.0 mm, tip clear 1.80 mm 5.29 mm off; seat 449 N; P1 at P4 z -0.331 mm pitch 0.3373 mrad x -1.695 mm tip 2.176 mm; settle 0.602
+draw 17: counts 5.152 s gate '' bay 0.118 rover 0.065 mm, axial 815 N P72 at 0.6 mm, Z 2464 2549 N; P1-P7 0.000 0.781 0.919 0.030 0.001 1.554 1.387; p6parts 0.0000 0.4670 0.0000 0.1465 0.0400 0.2020 0.0000 0.0180 0.0000 0.0000 0.6780 0.0000 0.0020 0.0000 0.0005; lead 599 N at 96.3 mm, catch 0 N at 0.0 mm, tip clear 1.75 mm 0.35 mm off; seat 599 N; P1 at P4 z -0.137 mm pitch 0.2070 mrad x 0.215 mm tip 2.055 mm; settle 0.602
+draw 18: counts 6.048 s gate '' bay 0.126 rover 0.266 mm, axial 808 N P72 at 0.6 mm, Z 2473 2448 N; P1-P7 0.000 0.749 0.921 0.030 1.040 1.550 1.278; p6parts 0.0000 0.4770 0.0000 0.1620 0.0400 0.2020 0.0000 0.0000 0.0025 0.0000 0.6640 0.0000 0.0015 0.0000 0.0005; lead 477 N at 96.6 mm, catch 0 N at 0.0 mm, tip clear 1.51 mm 4.14 mm off; seat 477 N; P1 at P4 z 0.097 mm pitch -0.5331 mrad x 0.978 mm tip 1.867 mm; settle 0.602
+draw 19: counts 6.185 s gate '' bay 0.277 rover 0.402 mm, axial 885 N P72 at 0.6 mm, Z 2417 2526 N; P1-P7 0.000 0.971 0.919 0.030 1.065 1.560 1.160; p6parts 0.0000 0.4835 0.0000 0.1590 0.0400 0.2020 0.0000 0.0000 0.0030 0.0000 0.6695 0.0000 0.0020 0.0000 0.0005; lead 520 N at 96.5 mm, catch 0 N at 0.0 mm, tip clear 1.22 mm 1.65 mm off; seat 520 N; P1 at P4 z -0.363 mm pitch -0.4013 mrad x -1.556 mm tip 1.659 mm; settle 0.602
+sweep: seed 1, draws 20, c 1.0 mm, lead-in 3.0 mm, shaped moves, stabilised in P6 only (run 104)
+tyres 300 kN/m, bay 9 modules; masts 0.40 m/s, 2.00 m/s^2, P7 braking 1.00 m/s^2
+sensor: frames 200 Hz, latency 10 ms (est.), sigma neck 0.050 mm, 0.050 deg, saddle 0.50 mm, pin 0.050 mm; P1 a snapshot, held still 0.30 s, sigma 0.080 mm, 0.050 deg
+counted 20 of 20: success 100.0 %
+seconds per bay placed (arrival to release; the latch fastens, simulated): median 6.233 p95 7.774 max 7.774
+seconds per bay placed with the entry (driven in the scene, stopped in the aisle to release): median 12.245 p95 13.788 max 13.788
+entry driven (all draws): seconds median 6.013 p95 6.025 max 6.865; settle median 0.603 max 1.455 s; sway the motion left median 0.31 max 6.12 mm, at the hand-over max 1.02 mm (truth); sensed bound max 2.00 mm (0 not within its limits)
+entry: drive force max 2628 N, traction along the heading max 2499 N (of 2500); C16 (>= 50 mm) least to the piles 68.3 mm (tube to saddle B, draw 3), to the placed bay 74.2 mm (tube to neck, draw 12)
+settle P3 of counted: median 0.921 p95 1.267 s
+sensed after release, min / median / max over 20 draws: roll unladen 2.090 / 2.110 / 2.120 Hz zeta 0.100 / 0.100 / 0.110; pitch unladen 1.945 / 3.345 / 3.410 Hz zeta 0.080 / 0.100 / 0.170
+  the next bay's modes from them: across 1.350 / 1.524 / 1.931 Hz (model 1.524), along 2.668 / 2.918 / 3.443 Hz (model 2.918)
+placed neck's rise at arrival (all draws): min 0.39 median 0.56 max 0.84 deg; less the chord min 1.061 median 1.112 max 1.210
+phase  median_s  p95_s     max_s    
+P1     0.000     0.000     0.000    
+P2     1.037     1.326     1.326    
+P3     0.921     1.267     1.267    
+P4     0.030     0.030     0.030    
+P5     1.055     2.120     2.120    
+P6     1.550     1.565     1.565    
+P7     1.265     1.508     1.508    
+P8     0.000     0.000     0.000    
+P9     0.480     0.480     0.480    
+residual vibration at the joint, 0.5 s after P2's command (all draws): bay median 0.192 p95 0.293 mm; rover roll median 0.148 p95 0.505 mm; rover pitch median 0.119 p95 0.455 mm
+joint (counted): tilt median 0.589 max 0.594 deg; hole spread 90 deg from contact median 0.633 max 0.668 mm; penetration max (all) 0.022 mm (limit c/4 0.250) in P7.1 (draw 2)
+net axial joint force, arrival to release (all draws): median 860 p99 1116 max 1116 N (limit 1500) in P7 step 2 (draw 4); run 104's single-contact figure in P6 max 725 N
+net axial joint force in P6 (the seat, all draws): median 543 p99 951 max 951 N in P6.1 (draw 2)
+net axial joint force in P6 with the face > 3 mm from the shoulder (tip, lead-in, neck): max 725 N at 96.6 mm (draw 3)
+the box rings' catch in P6 (a contact's normal within 45 deg of the axis, face > 3 mm out): max 0 N along the axis at 0.0 mm (draw 0)
+tip clearance before P6 (the face's rim to the neck's tip along its axis): least 0.62 mm with the end 0.52 mm off the axis (draw 15)
+axis  stroke_p99    stroke_max    force_p99     force_max  at (phase.step, draw)
+X3    0.1249        0.1249        1963          1963       P0.0 draw 4
+X7    0.1329        0.1329        1944          1944       P0.0 draw 16
+Z3    1.9082        1.9082        2549          2549       P2.0 draw 8
+Z7    1.9080        1.9080        2680          2680       P7.1 draw 14
+Y     0.3510        0.3510        2499          2499       P0.0 draw 15
+roll  0.0817        0.0817        131           131        P7.2 draw 7
+(stroke in m: X side-shift, Z the cradle's highest top over the ground, Y the drive's travel; roll in rad; force in N, roll in N m; X3/Z3 the cradle at hold_3)
+limit (tightest first)                       peak      limit  % used draw
+drive force (N)                              2499       2500   100.0 15
+cradle Z7 force (N)                          2680       3000    89.3 14
+drive travel (m)                            0.351        0.4    87.8 2
+cradle Z3 height over its top (m)           1.908        2.2    86.7 15
+cradle Z7 height over its top (m)           1.908        2.2    86.7 15
+cradle Z3 force (N)                          2549       3000    85.0 8
+net axial joint force (N)                    1116       1500    74.4 4
+C16 entry to piles, 50 mm / least (%)       73.25        100    73.2 3
+C16 entry to placed bay, 50 mm / least (%)      67.37        100    67.4 12
+cradle X3 force (N)                          1963       3000    65.4 4
+cradle X7 force (N)                          1944       3000    64.8 16
+cradle lowest, bottom / height (%)          60.05        100    60.1 15
+side-shift X7 (m)                          0.1329      0.245    54.3 16
+swivel (deg)                                1.035          2    51.7 15
+side-shift X3 (m)                          0.1249      0.245    51.0 15
+roll (deg)                                  4.682       14.5    32.3 14
+roll bearing torque (N m)                   130.7       1500     8.7 7
+within every gate and every limit: 20 of 20
+latch: engaged at release (truth) 20 of 20 (100.0 %); released 20, held 2.0 s after release 20; stubbed on the neck's end 0
+latch: check P8 of counted median 0.000 max 0.000 s; largest axial force in P6 median 91 max 92 N (draw 2, face 48.2 mm from the shoulder)
+latch: window less offset at release median 0.848 least 0.264 mm (draw 8: offset 0.695 of 0.959); tip past the neck's surface least 2.46 mm (draw 6; chamfer 2.00 mm)
+latch: snap to release least 1.688 s (draw 8; the camera needs 0.020 s)
+latch: pin load P7-P8 max 291 N (draw 8); release to 2.0 s after max 0 N (draw 0), on the chamfer in 0 draws; allowable 11500 N in bearing, cam-out on the chamfer 189 N
