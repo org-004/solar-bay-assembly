@@ -62,12 +62,12 @@ int SceneFlag(const std::vector<std::string>& args, std::size_t* i, ModelSetting
     model->row_support = v == "row";
   } else if (a == "--joint-k") {  // task 305: the row's joint, N m/rad; 0 rigid
     model->joint_k = RealArg(v);
-  } else if (a == "--grips") {  // task 418: lead (the 8's grips counted from its leading end) or plain (the envelope's)
-    if (v != "lead" && v != "plain") {
-      std::fprintf(stderr, "placement_sweep: --grips lead or plain\n");
+  } else if (a == "--grips") {  // task 464: the envelope's grips, or mirrored (the 8 at hold_2/hold_6 from its plain end)
+    if (v != "envelope" && v != "mirrored") {
+      std::fprintf(stderr, "placement_sweep: --grips envelope or mirrored\n");
       return -1;
     }
-    model->bay.grips_from_lead = v == "lead";
+    if (model->bay.grips_mirrored != (v == "mirrored")) model->bay = Mirrored(model->bay);
   } else if (a == "--joint" || a == "--onto" || a == "--drive-side" || a == "--heading" || a == "--row-end") {
     // Task 418 (placement_model.h): the joint's convention, the placed end, the drive's side, the heading, the row's end.
     const bool ok = a == "--joint"        ? v == "neck" || v == "plain"
@@ -79,7 +79,10 @@ int SceneFlag(const std::vector<std::string>& args, std::size_t* i, ModelSetting
       std::fprintf(stderr, "placement_sweep: %s %s? (--help)\n", a.c_str(), v.c_str());
       return -1;
     }
-    if (a == "--joint") model->bay.neck_leads = v == "neck";
+    if (a == "--joint") {  // task 464: each convention with its own grips (bay_figures.h); a later --grips overrides
+      model->bay.neck_leads = v == "neck";
+      if (model->bay.grips_mirrored == model->bay.neck_leads) model->bay = Mirrored(model->bay);
+    }
     if (a == "--onto") model->on_drive = v == "drive";
     if (a == "--drive-side") model->drive_side = v == "north" ? 1 : -1;
     if (a == "--heading") model->heading = v == "toward" ? 1 : v == "away" ? -1 : 0;
@@ -107,11 +110,13 @@ const char* SweepUsage() {
          "    --joint-k NM/RAD     the row's joint (0 rigid, the default; 5.79e4 the clearance's)\n"
          "    --tyre-k KN/M        tyres' vertical stiffness per wheel (300; design 150-500), --tyre-zeta Z\n"
          "  the row built out from its drive (task 418, run 416):\n"
-         "    --joint plain|neck   the new bay's plain end over the placed neck (the default) or its neck into the placed plain end\n"
-         "    --grips plain|lead   the bay's grips counted from its plain end (the envelope's) or from its leading end\n"
+         "    --joint neck|plain   the new bay's neck into the placed plain end (the default since task 464) or its plain end\n"
+         "                         over the placed neck (the default until 464, with the 8 at hold_2/hold_6, its grips then)\n"
+         "    --grips envelope|mirrored  after --joint: the envelope's grips (neck's default) or counted from the other end (plain's)\n"
          "    --onto bay|drive     onto a placed bay's end (the default) or, the first bay, onto the drive's adapter\n"
          "    --drive-side north|south  the drive's motor toward the entry's aisle (north) or away (south)\n"
-         "    --heading auto|toward|away  the entry toward the placed end or away (auto: away when the near overhang is the longer)\n"
+         "    --heading toward|away|auto  the entry toward the placed end (the default) or away (auto: away when the near\n"
+         "                         overhang is the longer)\n"
          "    --row-end yes|no     the row's last bay (no next pile beyond its own); --tta-roll DEG the adapter's roll pinned\n"
          "    --tta-k N/M          the drive post's bending along the row (1.737e6, a W6x12; 0 rigid)\n"
          "  a sweep: --sweep N [--seed S] [--first K] [--threads T] [--each]; --mix --sweep N sweeps both types\n"

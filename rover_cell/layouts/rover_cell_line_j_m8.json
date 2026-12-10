@@ -1,7 +1,7 @@
 {
   "name": "rover_cell_line_j_m8",
-  "title": "rover_cell_line_j with a bay of 8 modules: the same cell, its rover gripping at hold_2/hold_6 (task 196; made by rover_cell/bay_count/make_m8.py)",
-  "summary": "rover_cell_line_j unchanged but for the bay's count: bay_modules 8, so 9 rails, 32 pins and a 9.472 m tube; the stage that held module 8 and rail 9 drops them; the pin arms' points lose holes 32-35; the rail and module stops lose their last; the order of module sets is v7's rule (run 142) over what is left; the rover grips stretches 2 and 6 (masts 4.576 m apart as before, runs 176/181). Stations, arms, tools, stocks, margins, process times, speeds and legs are rover_cell_line_j's (rover_cell/bay_count/m8_test.py holds them equal). The 8-module half of the program's mix (the owner, 2026-12-04).",
+  "title": "rover_cell_line_j with a bay of 8 modules: the same cell, its rover gripping at hold_3/hold_7 (tasks 196, 464; made by rover_cell/bay_count/make_m8.py)",
+  "summary": "rover_cell_line_j unchanged but for the bay's count: bay_modules 8, so 9 rails, 32 pins and a 9.472 m tube; the stage that held module 8 and rail 9 drops them; the pin arms' points lose holes 32-35; the rail and module stops lose their last; the order of module sets is v7's rule (run 142) over what is left; the rover grips stretches 3 and 7 as at 9 modules (hold_2/hold_6 counted from the neck, which leads into the row: task 464, interfaces/rover_envelope.json). Stations, arms, tools, stocks, margins, process times, speeds and legs are rover_cell_line_j's (rover_cell/bay_count/m8_test.py holds them equal). The 8-module half of the program's mix (the owner, 2026-12-04).",
   "small_arms_stand": "below",
   "base": "rover_lane",
   "bay_modules": 8,
@@ -26,7 +26,7 @@
     "plain_end_y": 0.696
   },
   "rover": {
-    "does": "The owner's rover beneath the modules (interfaces/rover_envelope.json, run 145; run 140's machine): a body 5.20 x 1.40 x 0.70 m in the lane under the tube, two four-stage masts at hold_2/hold_6 whose cradles grip the tube from below at stretches 2 and 6; nothing of it beside or over the bay. It takes a bare tube at the feeder beyond the +Y end, holds it at 1.85 m (range 0.912-2.262 m) with its locating holes up while the bay is built on it, its roll locked at stretch 2, drives it from stage to stage, and carries the finished bay out beyond the -Y end and on to the field (the owner, 2026-12-02). The layout draws it in the body form (no \"form\": the reader takes \"portal\" or none, and the body form is this rover's shape: a body under the tube and a mast at each grip).",
+    "does": "The owner's rover beneath the modules (interfaces/rover_envelope.json, run 145; run 140's machine): a body 5.20 x 1.40 x 0.70 m in the lane under the tube, two four-stage masts at hold_3/hold_7 whose cradles grip the tube from below at stretches 3 and 7; nothing of it beside or over the bay. It takes a bare tube at the feeder beyond the +Y end, holds it at 1.85 m (range 0.912-2.262 m) with its locating holes up while the bay is built on it, its roll locked at stretch 3, drives it from stage to stage, and carries the finished bay out beyond the -Y end and on to the field (the owner, 2026-12-02). The layout draws it in the body form (no \"form\": the reader takes \"portal\" or none, and the body form is this rover's shape: a body under the tube and a mast at each grip).",
     "figures": {
       "width_m": {
         "value": 1.4,
@@ -140,11 +140,11 @@
       }
     },
     "grips": [
-      2,
-      6
+      3,
+      7
     ],
     "grip_length_m": 0.3,
-    "angle_pin_hold": 2,
+    "angle_pin_hold": 3,
     "tube_in_path": [
       [
         0.0,
@@ -2545,14 +2545,14 @@
     }
   ],
   "staging": {
-    "why": "A line: one stage a stop of the index (line.pitches_a_stop pitches), the stations fixed; the rover holds stretches 2 and 6 throughout. Bay of 8 modules (task 196): the stages keep their offsets; the last stage holds what is left of its rails and modules, and the tube's neck end lies 1.144 m nearer -Y.",
+    "why": "A line: one stage a stop of the index (line.pitches_a_stop pitches), the stations fixed; the rover holds stretches 3 and 7 throughout. Bay of 8 modules (task 196): the stages keep their offsets; the last stage holds what is left of its rails and modules, and the tube's neck end lies 1.144 m nearer -Y.",
     "stages": [
       {
         "name": "1",
         "tube_offset_m": -0.0,
         "rails": "0-1",
         "modules": "",
-        "held_by": "The rover alone, on its cradles at stretches 2 and 6, its roll lock at stretch 2.",
+        "held_by": "The rover alone, on its cradles at stretches 3 and 7, its roll lock at stretch 3.",
         "note": "Stop 1: the plain end at y = 0.696; rails 0-1 at the rail places, modules none at the module places."
       },
       {
@@ -2560,7 +2560,7 @@
         "tube_offset_m": -2.288,
         "rails": "2-3",
         "modules": "0",
-        "held_by": "The rover alone, on its cradles at stretches 2 and 6, its roll lock at stretch 2.",
+        "held_by": "The rover alone, on its cradles at stretches 3 and 7, its roll lock at stretch 3.",
         "note": "Stop 2: the plain end at y = -1.592; rails 2-3 at the rail places, modules 0 at the module places."
       },
       {
@@ -2568,7 +2568,7 @@
         "tube_offset_m": -4.576,
         "rails": "4-5",
         "modules": "1-2",
-        "held_by": "The rover alone, on its cradles at stretches 2 and 6, its roll lock at stretch 2.",
+        "held_by": "The rover alone, on its cradles at stretches 3 and 7, its roll lock at stretch 3.",
         "note": "Stop 3: the plain end at y = -3.880; rails 4-5 at the rail places, modules 1-2 at the module places."
       },
       {
@@ -2576,7 +2576,7 @@
         "tube_offset_m": -6.864,
         "rails": "6-7",
         "modules": "3-4",
-        "held_by": "The rover alone, on its cradles at stretches 2 and 6, its roll lock at stretch 2.",
+        "held_by": "The rover alone, on its cradles at stretches 3 and 7, its roll lock at stretch 3.",
         "note": "Stop 4: the plain end at y = -6.168; rails 6-7 at the rail places, modules 3-4 at the module places."
       },
       {
@@ -2584,7 +2584,7 @@
         "tube_offset_m": -9.152,
         "rails": "8",
         "modules": "5-6",
-        "held_by": "The rover alone, on its cradles at stretches 2 and 6, its roll lock at stretch 2.",
+        "held_by": "The rover alone, on its cradles at stretches 3 and 7, its roll lock at stretch 3.",
         "note": "Stop 5: the plain end at y = -8.456; rails 8-9 at the rail places, modules 5-6 at the module places. Bay of 8 modules: rails 8, modules 5-6; the neck end 1.144 m nearer -Y."
       },
       {
@@ -2592,7 +2592,7 @@
         "tube_offset_m": -11.44,
         "rails": "",
         "modules": "7",
-        "held_by": "The rover alone, on its cradles at stretches 2 and 6, its roll lock at stretch 2.",
+        "held_by": "The rover alone, on its cradles at stretches 3 and 7, its roll lock at stretch 3.",
         "note": "Stop 6: the plain end at y = -10.744; rails none at the rail places, modules 7-8 at the module places. Bay of 8 modules: rails , modules 7; the neck end 1.144 m nearer -Y."
       }
     ],

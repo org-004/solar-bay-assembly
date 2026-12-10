@@ -1,9 +1,10 @@
 // The bay the rover places (task 181): the 9-module bay gripped at
 // hold_3/hold_7, centred between the masts (the owner's decision of
-// 2026-12-02, the default), or the 8-module bay gripped at hold_2/hold_6
-// (runs 174 and 176), whose centre of gravity sits 0.572 m off the masts'
-// midpoint toward hold_6 with overhangs of 1.876 m (plain end) and 3.020 m
-// (neck end). Both on the 124 x 3.0 tube.
+// 2026-12-02), or the 8-module bay gripped where the envelope says
+// (interfaces/rover_envelope.json "bays"; since task 464 hold_3/hold_7
+// counted from its plain end, hold_2/hold_6 from its neck), whose centre of
+// gravity sits 0.572 m off the masts' midpoint toward hold_3 with overhangs
+// of 3.020 m (plain end) and 1.876 m (neck end). Both on the 124 x 3.0 tube.
 //
 // The figures are bay/bay_hardware.h's (library parts.md), copied here
 // because that package is not visible to this one: tube 8.968 kg/m from the
@@ -17,16 +18,18 @@
 //
 // Frames: the scene's bay frame has its origin at the masts' midpoint (the
 // carriage), +Y away from the joint. The near end (the one inserted) is at
-// -SpanCentre(), the far end at +(length - SpanCentre()). Task 418: the near
-// end is the plain end (the default: the plain end over the placed bay's
-// neck) or the neck (neck_leads, Nextracker's convention: the neck into the
-// placed bay's plain end or the drive's adapter; not the default, see
-// field_placement/README.md). The holds
-// count from the plain end either way (the cell's bay), so a neck-leading
-// 8-module bay gripped at hold_2/hold_6 has its long overhang (3.020 m) and
-// its CoG toward the joint. The masts stand at -/+ HoldHalfSpan() (the
-// envelope's half-spacing, rover_machine.h), and the bay's own holds must be
-// that far apart (Check()).
+// -SpanCentre(), the far end at +(length - SpanCentre()). The near end is the
+// neck (neck_leads, the default since task 464: Nextracker's convention, the
+// row built out from its drive, the neck into the placed bay's plain end or
+// the drive's adapter) or the plain end (--joint plain: the scene's default
+// until task 464, the plain end over the placed bay's neck). The holds count
+// from the plain end either way (the cell's bay). Neck first, the 8-module
+// bay at the envelope's grips leads with its short overhang (1.876 m) and
+// trails its CoG. The plain-end convention keeps its bay of before task 464
+// by gripping the 8 mirrored (Mirrored(): hold_2/hold_6 from its plain end,
+// the envelope's until task 464), so that its short overhang leads as well.
+// The masts stand at -/+ HoldHalfSpan() (the envelope's half-spacing,
+// rover_machine.h), and the bay's own holds must be that far apart (Check()).
 #ifndef FIELD_PLACEMENT_BAY_FIGURES_H_
 #define FIELD_PLACEMENT_BAY_FIGURES_H_
 
@@ -50,12 +53,11 @@ struct BayFigures {
   int modules = 9;
   int near_hold = 3, far_hold = 7;  // the holds the cradles grip (plain end's first)
   double length = 0;                // m, plain end to the neck's tip
-  bool neck_leads = false;          // task 418: the neck is the near end (see Frames)
-  // Task 418: the grips counted from the near (leading) end instead of the
-  // plain end: the 8-module bay neck first at hold_2/hold_6 from its neck
-  // (hold_7/hold_3 from its plain end), its short overhang leading as today.
-  // Not the envelope's (its "bays" count from the plain end): a C13 change.
-  bool grips_from_lead = false;
+  bool neck_leads = true;           // the neck is the near end (task 418; the default since 464)
+  // Task 464: the bay gripped at the envelope's holds counted from its other
+  // end (Mirrored()): the 8 at hold_2/hold_6 from its plain end, the
+  // envelope's until task 464, which --joint plain keeps. Not the cell's bay.
+  bool grips_mirrored = false;
   double mass = 0;                  // kg
   double ei = 4.18e5;               // N m^2, 124 x 3.0 (run 099)
   double cg_height = 0.103;         // m over the axis (run 100)
@@ -69,8 +71,8 @@ struct BayFigures {
   double MassPerMetre() const { return mass / length; }
   // The CoG from the masts' midpoint, + toward the far end (to the
   // micrometre, so that the 9-module bay's is exactly 0 and its scene
-  // computes as before task 181); task 418: + toward the neck end when the
-  // plain end leads, toward the plain end when the neck leads.
+  // computes as before task 181): + toward the neck end when the plain end
+  // leads, toward the plain end when the neck leads (task 418).
   double CgOffset() const {
     double toward_neck = 0;
     if (envelope_cg_offset) {
@@ -79,7 +81,7 @@ struct BayFigures {
       const double mid = (HoldY(near_hold) + HoldY(far_hold)) / 2.0;
       toward_neck = std::round((length / 2.0 - mid) * 1e6) / 1e6;
     }
-    return neck_leads != grips_from_lead ? 0.0 - toward_neck : toward_neck;
+    return neck_leads ? 0.0 - toward_neck : toward_neck;
   }
   // The masts' midpoint from the near end.
   double SpanCentre() const { return length / 2.0 - CgOffset(); }
@@ -121,16 +123,26 @@ inline BayFigures MakeBay(int modules, int near_hold, int far_hold) {
   b.mass = std::round((kTubeKgPerMetre * tube + kNeckKg + (modules + 1) * kRailKg + modules * kModuleKg) * 10) / 10;
   return b;
 }
-// Task 418: the bay with its near end and its grips' count as `as`'s.
-inline BayFigures Leading(BayFigures b, const BayFigures& as) {
-  b.neck_leads = as.neck_leads;
-  b.grips_from_lead = as.grips_from_lead;
+// Task 464: the bay gripped at the same holds counted from its other end
+// (hold k becomes hold modules + 1 - k: the 8's hold_3/hold_7 become
+// hold_2/hold_6), its CoG offset mirrored; the 9-module bay is unchanged.
+inline BayFigures Mirrored(BayFigures b) {
+  const int near = b.modules + 1 - b.far_hold, far = b.modules + 1 - b.near_hold;
+  b.near_hold = near;
+  b.far_hold = far;
+  if (b.envelope_cg_offset) b.envelope_cg_offset = 0.0 - *b.envelope_cg_offset;
+  b.grips_mirrored = !b.grips_mirrored;
   return b;
 }
+// Task 418: the bay with its near end and its grips as `as`'s.
+inline BayFigures Leading(BayFigures b, const BayFigures& as) {
+  b.neck_leads = as.neck_leads;
+  return b.grips_mirrored == as.grips_mirrored ? b : Mirrored(b);
+}
 // The bay on main (410.3 kg over 10.616 m, centred) and run 174/176's. The
-// 8-module bay's grips and cradles are the envelope's (run 194, "bays": hold_2
-// /hold_6, cradles -2.860 / +1.716 m from its centre, so its CoG 0.572 m off
-// the masts' midpoint), to the micrometre as before.
+// 8-module bay's grips and cradles are the envelope's (run 194, "bays"; task
+// 464: hold_3/hold_7, cradles -1.716 / +2.860 m from its centre, so its CoG
+// 0.572 m off the masts' midpoint toward the plain end), to the micrometre.
 inline BayFigures NineModuleBay() { return MakeBay(9, 3, 7); }
 inline BayFigures EightModuleBay() {
   const BayGrip& g = EnvelopeBayGrip(8);

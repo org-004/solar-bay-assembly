@@ -453,9 +453,21 @@ TEST(EightModuleBay, FiguresAndSceneMatchRun176) {
   // same to the micrometre as the holds give them.
   EXPECT_EQ(b.near_hold, EnvelopeBayGrip(8).near_hold);
   EXPECT_EQ(b.far_hold, EnvelopeBayGrip(8).far_hold);
-  EXPECT_NEAR(EnvelopeBayGrip(8).cradle_near, -2.860, 1e-9);
-  EXPECT_NEAR(EnvelopeBayGrip(8).cradle_far, 1.716, 1e-9);
-  EXPECT_EQ(b.CgOffset(), MakeBay(8, 2, 6).CgOffset());
+  // Task 464: hold_3/hold_7 from the plain end, the neck leading.
+  EXPECT_NEAR(EnvelopeBayGrip(8).cradle_near, -1.716, 1e-9);
+  EXPECT_NEAR(EnvelopeBayGrip(8).cradle_far, 2.860, 1e-9);
+  EXPECT_EQ(b.near_hold, 3);
+  EXPECT_EQ(b.far_hold, 7);
+  EXPECT_TRUE(b.neck_leads);
+  EXPECT_EQ(b.CgOffset(), MakeBay(8, 3, 7).CgOffset());
+  // --joint plain's bay (the scene's before task 464): hold_2/hold_6 from the
+  // plain end, the plain end leading, the same figures to the bit.
+  BayFigures plain = Mirrored(b);
+  plain.neck_leads = false;
+  EXPECT_EQ(plain.near_hold, 2);
+  EXPECT_EQ(plain.far_hold, 6);
+  EXPECT_EQ(plain.CgOffset(), b.CgOffset());
+  EXPECT_NO_THROW(plain.Check());
   EXPECT_NO_THROW(b.Check());
   BayFigures moved = b;
   moved.envelope_cg_offset = 0.600;
@@ -469,8 +481,8 @@ TEST(EightModuleBay, FiguresAndSceneMatchRun176) {
   const HeldBay held = HeldBayStatics(ms);
   EXPECT_NEAR(held.mass_kg, 365.3, 0.01 * 365.3);
   EXPECT_NEAR(held.cg_m, 0.572, 0.005);
-  EXPECT_NEAR(held.cradle_z[1], 2240.0, 0.01 * 2240.0);  // hold_6, the mast nearer the CoG
-  EXPECT_NEAR(held.cradle_z[0], 1344.0, 0.01 * 1344.0);  // hold_2
+  EXPECT_NEAR(held.cradle_z[1], 2240.0, 0.01 * 2240.0);  // the far mast (hold_3 neck first), nearer the CoG
+  EXPECT_NEAR(held.cradle_z[0], 1344.0, 0.01 * 1344.0);  // the near mast (hold_7)
   const ShaperModes shapers = ShaperModesFor(ms.tyre_stiffness, b);
   EXPECT_NEAR(shapers.across_hz, RoverModeHz("tyre_roll", ms), 0.02);
   EXPECT_NEAR(shapers.along_hz, RoverModeHz("tyre_y", ms), 0.02);

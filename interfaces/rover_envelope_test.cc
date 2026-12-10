@@ -269,8 +269,9 @@ TEST(RoverEnvelope, HandsOutTheEntrysFigures) {
 // Run 194: both bays of the mix are design cases (the owner, 2026-12-04),
 // asked for by module count: the 9-module bay at hold_3/hold_7, centred
 // (its cradles are mast_y_min/mast_y_max, unchanged), and the 8-module bay at
-// hold_2/hold_6, cradles -2.860 / +1.716 m from its centre, CoG 4.736 m from
-// the plain end. For each, hold k at 1.144 k - 0.412 m from the plain end
+// hold_3/hold_7 from its plain end (hold_2/hold_6 from its neck, task 464;
+// hold_2/hold_6 from the plain end before it), cradles -1.716 / +2.860 m from
+// its centre, CoG 4.736 m from the plain end. For each, hold k at 1.144 k - 0.412 m from the plain end
 // (bay/bay_hardware.h) less the CoG is where the envelope puts its cradle,
 // so the masts' one spacing (4.576 m) grips both.
 TEST(RoverEnvelope, HoldsBothBaysOfTheMix) {
@@ -294,13 +295,14 @@ TEST(RoverEnvelope, HoldsBothBaysOfTheMix) {
   EXPECT_DOUBLE_EQ(e.bay_value(9, "pile_top_max"), 1.47);
 
   const EnvelopeBay& eight = e.bay(8);
-  EXPECT_EQ(eight.near_hold, 2);
-  EXPECT_EQ(eight.far_hold, 6);
+  EXPECT_EQ(eight.near_hold, 3);
+  EXPECT_EQ(eight.far_hold, 7);
   EXPECT_DOUBLE_EQ(e.bay_value(8, "length"), 9.472);
   EXPECT_DOUBLE_EQ(e.bay_value(8, "mass"), 365.3);
   EXPECT_DOUBLE_EQ(e.bay_value(8, "cog_from_plain_end"), 4.736);
-  EXPECT_NEAR(e.cradle_y_near(8), -2.860, 1e-9);
-  EXPECT_NEAR(e.cradle_y_far(8), 1.716, 1e-9);
+  EXPECT_NEAR(e.cradle_y_near(8), -1.716, 1e-9);
+  EXPECT_NEAR(e.cradle_y_far(8), 2.860, 1e-9);
+  EXPECT_DOUBLE_EQ(e.bay_value(8, "masts_midpoint_y"), 0.572);
   EXPECT_DOUBLE_EQ(e.bay_value(8, "pile_top_min"), 1.21);
   EXPECT_DOUBLE_EQ(e.bay_value(8, "pile_top_max"), 1.66);
 
@@ -321,7 +323,8 @@ TEST(RoverEnvelope, HoldsBothBaysOfTheMix) {
     // Every field of a bay has a value; none is left open.
     for (const EnvelopeField& f : b.fields) EXPECT_TRUE(f.value.has_value()) << m << " " << f.name;
   }
-  // The 8-module bay lifts the pile-top cap (1.47 -> 1.66 m, run 174).
+  // The 8-module bay lifts the pile-top cap (1.47 -> 1.66 m, run 174; task 464
+  // re-derived it neck first at hold_3/hold_7).
   EXPECT_GT(e.bay_value(8, "pile_top_max"), e.bay_value(9, "pile_top_max"));
 }
 

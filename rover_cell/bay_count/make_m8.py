@@ -24,11 +24,13 @@ count changes:
     stage of two modules (rover_cell_v8 stage 3 at 8: pin_arm_a has 14 steps on
     module 6 and the swages of holes 28-29, pin_arm_b 10 on module 7: 6, then 7).
     With equal shares, the 9-module file's order of what is left.
-  - the rover's grips: hold k -> hold k-1, so the 8-module bay is gripped at
-    hold_2/hold_6 with the masts 4.576 m apart as before (runs 174, 176, 181:
-    field_placement/bay_figures.h), the roll lock at the near cradle.
+  - the rover's grips stay the 9-module bay's, hold_3/hold_7 counted from the
+    plain end (task 464, interfaces/rover_envelope.json): hold_2/hold_6
+    counted from the neck, which leads into the row in the field. Before task
+    464 they moved one hold toward the plain end (hold_2/hold_6, runs 174,
+    176, 181), which the field cannot place neck first (task 418).
   - the text that names those (name, title, summary, staging notes, the
-    rover's and order's notes).
+    order's notes).
 The tube's plain end stays where it was at every stage, so the stops of the
 rails and modules that remain, the stage offsets and the rover's paths hold.
 
@@ -170,12 +172,6 @@ def retake_pair_pallets(L, takes, size):
     w["points"] = format_points(sorted(pts[1] + pts[2]))
 
 
-def replace_text(s, pairs):
-    for a, b in pairs:
-        s = s.replace(a, b)
-    return s
-
-
 def make_m8(src):
     L = copy.deepcopy(src)
     name = L["name"]
@@ -192,14 +188,14 @@ def make_m8(src):
             out["bay_modules"] = N8
     L = out
     L["name"] = name + "_m8"
-    L["title"] = ("%s with a bay of 8 modules: the same cell, its rover gripping at hold_2/hold_6 "
-                  "(task 196; made by rover_cell/bay_count/make_m8.py)" % name)
+    L["title"] = ("%s with a bay of 8 modules: the same cell, its rover gripping at hold_3/hold_7 "
+                  "(tasks 196, 464; made by rover_cell/bay_count/make_m8.py)" % name)
     L["summary"] = (
         "%s unchanged but for the bay's count: bay_modules 8, so 9 rails, 32 pins and a 9.472 m "
         "tube; the stage that held module 8 and rail 9 drops them; the pin arms' points lose holes "
         "32-35; the rail and module stops lose their last; the order of module sets is v7's rule "
-        "(run 142) over what is left; the rover grips stretches 2 and 6 (masts 4.576 m apart as "
-        "before, runs 176/181). Stations, arms, tools, stocks, margins, process times, speeds and "
+        "(run 142) over what is left; the rover grips stretches 3 and 7 as at 9 modules (hold_2/hold_6 "
+        "counted from the neck, which leads into the row: task 464, interfaces/rover_envelope.json). Stations, arms, tools, stocks, margins, process times, speeds and "
         "legs are %s's (rover_cell/bay_count/m8_test.py holds them equal). The 8-module half of "
         "the program's mix (the owner, 2026-12-04)." % (name, name))
 
@@ -265,21 +261,12 @@ def make_m8(src):
     if "line" in L:
         retake_line_pallets(L)
 
-    # The rover's grips.
-    r = L["rover"]
-    r["grips"] = [k - 1 for k in r["grips"]]
-    r["angle_pin_hold"] = r["angle_pin_hold"] - 1
-    g9 = src["rover"]["grips"]
-    pairs = [("stretches %d and %d" % tuple(g9), "stretches %d and %d" % tuple(r["grips"])),
-             ("hold_%d/hold_%d" % tuple(g9), "hold_%d/hold_%d" % tuple(r["grips"])),
-             ("stretch %d" % src["rover"]["angle_pin_hold"], "stretch %d" % r["angle_pin_hold"])]
-    r["does"] = replace_text(r["does"], pairs)
+    # The rover's grips: the 9-module bay's (task 464), so its text stands.
     sg = L["staging"]
-    sg["why"] = replace_text(sg["why"], pairs) + (
+    sg["why"] = sg["why"] + (
         " Bay of 8 modules (task 196): the stages keep their offsets; the last stage holds what is "
         "left of its rails and modules, and the tube's neck end lies 1.144 m nearer -Y.")
     for st in sg["stages"]:
-        st["held_by"] = replace_text(st["held_by"], pairs)
         if st in changed:
             st["note"] = st.get("note", "") + (" Bay of 8 modules: rails %s, modules %s; the neck end "
                                                "1.144 m nearer -Y." % (st["rails"], st["modules"]))

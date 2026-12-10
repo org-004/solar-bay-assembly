@@ -220,7 +220,7 @@ struct ModelSettings {
   // tta_roll_deg: the adapter's roll pinned (deg; NaN: drawn, row_drive.h).
   bool on_drive = false;
   int drive_side = 1;
-  int heading = 0;
+  int heading = 1;  // task 464: toward by default
   bool row_end = false;
   double tta_roll_deg = std::numeric_limits<double>::quiet_NaN();
   // The drive's support along the row (N/m; row_drive.h): its post's

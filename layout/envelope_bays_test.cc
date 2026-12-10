@@ -1,7 +1,8 @@
 // The rover cell's layouts against the envelope's bays (run 194, R3): every
 // layout on the rover beneath the modules (not the portal's) grips the holds
-// the envelope gives its bay of `bay_modules` (hold_3/hold_7 at 9, hold_2/
-// hold_6 at 8, task 196's rover_cell_v8_m8 and run 192's rover_cell_v8_ta_m8),
+// the envelope gives its bay of `bay_modules` (hold_3/hold_7 at 9 and, since
+// task 464, at 8: hold_2/hold_6 from the neck; hold_2/hold_6 from the plain
+// end before it, task 196's rover_cell_v8_m8 and run 192's rover_cell_v8_ta_m8),
 // and bay::Holds puts those holds where the envelope's cradles are, from the
 // bay's centre, so the cell's rover body stands between the same cradles as
 // field placement's.

@@ -21,24 +21,29 @@ namespace cell::field_placement {
 namespace {
 
 TEST(RowDrive, NeckLeadingFigures) {
+  // Task 464: the default bay leads with its neck, the 8 at the envelope's
+  // hold_3/hold_7 from its plain end (hold_2/hold_6 from its neck).
   BayFigures eight = EightModuleBay();
-  eight.neck_leads = true;
-  EXPECT_NEAR(eight.CgOffset(), -0.572, 1e-6);  // toward the joint
-  EXPECT_NEAR(eight.NearOverhang(), 3.020, 1e-6);
-  EXPECT_NEAR(eight.FarOverhang(), 1.876, 1e-6);
-  eight.grips_from_lead = true;  // hold_2/hold_6 from its neck: today's 8 mirrored
-  EXPECT_NEAR(eight.CgOffset(), 0.572, 1e-6);
+  EXPECT_TRUE(eight.neck_leads);
+  EXPECT_NEAR(eight.CgOffset(), 0.572, 1e-6);  // away from the joint
   EXPECT_NEAR(eight.NearOverhang(), 1.876, 1e-6);
+  EXPECT_NEAR(eight.FarOverhang(), 3.020, 1e-6);
+  const BayFigures mirrored = Mirrored(eight);  // hold_2/hold_6 from its plain end, neck first: task 418's blocked 8
+  EXPECT_NEAR(mirrored.CgOffset(), -0.572, 1e-6);  // toward the joint
+  EXPECT_NEAR(mirrored.NearOverhang(), 3.020, 1e-6);
+  EXPECT_EQ(Mirrored(mirrored).near_hold, 3);
   BayFigures nine = NineModuleBay();
-  nine.neck_leads = true;
+  EXPECT_TRUE(nine.neck_leads);
   EXPECT_EQ(nine.CgOffset(), 0.0);
+  EXPECT_EQ(Mirrored(nine).near_hold, 3);
   ModelSettings ms;
-  EXPECT_EQ(EntryHeading(ms), 1);  // today's: toward
-  ms.bay = Leading(EightModuleBay(), eight);
-  ms.bay.grips_from_lead = false;
-  EXPECT_EQ(EntryHeading(ms), -1);  // the long overhang leads: away
-  ms.heading = 1;
+  EXPECT_EQ(ms.heading, 1);  // the default: toward
   EXPECT_EQ(EntryHeading(ms), 1);
+  ms.heading = 0;  // auto
+  ms.bay = eight;
+  EXPECT_EQ(EntryHeading(ms), 1);
+  ms.bay = Leading(EightModuleBay(), mirrored);
+  EXPECT_EQ(EntryHeading(ms), -1);  // the long overhang leads: away
 }
 
 TEST(RowDrive, EntryMirrored) {
@@ -56,7 +61,7 @@ TEST(RowDrive, EntryMirrored) {
 
 TEST(RowDrive, PlacementsAtZeroErrors) {
   RunSettings neck;
-  neck.model.bay.neck_leads = true;  // the 9-module bay, neck first
+  ASSERT_TRUE(neck.model.bay.neck_leads);  // the 9-module bay, neck first: the default since task 464
   {  // the site's first bay (its release senses the modes the others are shaped for), as placement_sweep does
     RunSettings first = neck;
     first.drive_entry = false;

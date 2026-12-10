@@ -50,7 +50,7 @@ VERSIONS = os.environ.get("VERSIONS_JSON", "rover_cell/versions.json")
 # Paths (dotted, list indices as [i]) where the two files may differ.
 TEXT = [r"name", r"title", r"summary", r"order\.note", r"rover\.does", r"staging\.why",
         r"staging\.stages\[\d+\]\.(note|held_by)"]
-COUNT = [r"bay_modules", r"order\.modules(\[\d+\])?", r"rover\.grips(\[\d+\])?", r"rover\.angle_pin_hold",
+COUNT = [r"bay_modules", r"order\.modules(\[\d+\])?",
          r"staging\.stages\[\d+\]\.(rails|modules)", r"work\[\d+\]\.points",
          r"arms\[\d+\]\.stops\.[a-z_]+(\[\d+\])?"]
 ALLOWED = re.compile("^(" + "|".join(TEXT + COUNT) + ")$")
@@ -132,8 +132,8 @@ def faults(l9, l8):
         if flat != o8 or sorted(o8) != sorted(m for m in o9 if m != 8):
             out.append("the order is not the 9-module order's modules, stage by stage")
     r9, r8 = l9["rover"], l8["rover"]
-    if r8["grips"] != [k - 1 for k in r9["grips"]] or r8["angle_pin_hold"] != r9["angle_pin_hold"] - 1:
-        out.append("the rover's grips are not one hold nearer the plain end")
+    if r8["grips"] != r9["grips"] or r8["angle_pin_hold"] != r9["angle_pin_hold"]:
+        out.append("the rover's grips are not the 9-module bay's (task 464)")
     return out
 
 
