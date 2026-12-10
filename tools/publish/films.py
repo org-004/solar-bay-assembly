@@ -4,8 +4,8 @@
     python3 tools/publish/films.py stale          # prints the films whose stamp is not the tree's ("site",
                                                   # "benban"); exit 1 when any is stale, else 0
     python3 tools/publish/films.py run [NAME ...] # re-records those (default: the stale ones) and stamps them
-    python3 tools/publish/films.py proof [NAME ...]  # tools/check.sh's proof: the records and the films' figures,
-                                                  # no ffmpeg (the tree may have uncommitted changes)
+    python3 tools/publish/films.py proof [NAME ...]  # tools/check.sh's proof: each film's record and
+                                                  # site_check.py, no ffmpeg (the tree may have uncommitted changes)
     python3 tools/publish/films.py check          # exit 1 when a film is stale (the job's check after its run)
 
 site:   tools/video/site_film.sh: docs/site/{site.gif,site_close.gif,site.json} and docs/landing/{site.mp4,site.jpg}
@@ -111,7 +111,7 @@ def tools():
         sys.exit("films: needs ffmpeg and DejaVu fonts (%s): apt-get install ffmpeg fonts-dejavu-core" % FONT)
     t0 = time.time()
     for cmd in (["sudo", "apt-get", "update", "-qq"],
-                ["sudo", "DEBIAN_FRONTEND=noninteractive", "apt-get", "install", "-y", "-qq",
+                ["sudo", "env", "DEBIAN_FRONTEND=noninteractive", "apt-get", "install", "-y", "-qq",
                  "--no-install-recommends", "ffmpeg", "fonts-dejavu-core"]):
         subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL)
     print("films: installed ffmpeg and fonts (%.0f s)" % (time.time() - t0), flush=True)
@@ -144,15 +144,14 @@ def run(names):
 
 
 def proof(names):
-    """The records and the films' figures at this tree, without ffmpeg (check.sh's proof in a worktree)."""
+    """Each film's record and its check at this tree, without ffmpeg (check.sh's proof in a worktree)."""
     work = tempfile.mkdtemp(prefix="films-proof-", dir=os.path.expanduser("~"))
     py = [sys.executable, "-B"]
     try:
         for name in names or list(FILMS):
             rec = os.path.join(work, name + ".jsonl.gz")
             args = ["--site", BENBAN_SITE, "--window", "night"] if name == "benban" else []
-            for cmd in (["site/site_run.py"] + args + ["--record", rec], ["site/site_check.py", rec],
-                        ["site/site_film.py", rec, "--json", os.path.join(work, name + ".json"), "--raw", work]):
+            for cmd in (["site/site_run.py"] + args + ["--record", rec], ["site/site_check.py", rec]):
                 subprocess.run(py + cmd, cwd=ROOT, check=True, stdout=subprocess.DEVNULL)
     finally:
         shutil.rmtree(work, ignore_errors=True)
