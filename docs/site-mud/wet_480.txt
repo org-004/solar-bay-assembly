@@ -1,0 +1,49 @@
+
+A. The model's mud rule over real builds' months (R1 overlay)
+=============================================================
+main: share of the hours worked over 0.293 at Bomen's cell, 2015-2024: 38.30 % (main's mud_days 38.30 %)
+Bomen (Beon), modules: first row to mechanical completion 2019-08-23..2020-01-31: at Bomen's cell 2.0 % of hours worked over 0.293 (mean theta 0.183)
+Avonlie (Beon), first rows to last module 2022-06-15..2023-03-31: at Bomen's cell 61.0 % of hours worked over 0.293 (mean theta 0.296); at its own cell (-34.93, 146.55) 47.6 % of 07-18 hours over 0.293 (mean 0.263)
+Wyalong, construction start to mid-2023 2022-06-09..2023-06-30: at Bomen's cell 64.3 % of hours worked over 0.293 (mean theta 0.302); at its own cell (-33.93, 147.24) 46.8 % of 07-18 hours over 0.293 (mean 0.269)
+Sunraysia (Decmil), 2019 build to mechanical completion 2019-01-15..2019-12-15: at Bomen's cell 16.5 % of hours worked over 0.293 (mean theta 0.225); at its own cell (-34.7, 143.55) 1.4 % of 07-18 hours over 0.293 (mean 0.194)
+
+the model's reference build from a start date: calendar days to work its 1167 h (mean-year scale: 0.998 h worked per weather.py hour with mud, 0.999 without)
+  Bomen, 2019-08-23: 153 days with the mud rule, 150 without it (mud stretches the build x1.02)
+  Avonlie, 2022-06-15: 317 days with the mud rule, 119 without it (mud stretches the build x2.66)
+  Wyalong, 2022-06-09: 323 days with the mud rule, 122 without it (mud stretches the build x2.65)
+
+conventional (Beon, ~250 workers at peak): Bomen 310000 modules in 161 days (1925 a day, 2019 dry), Avonlie 455868 in 289 days (1577 a day, 2022-23 wet)
+  time per module, wet build / dry build: conventional x1.22; the model's system x2.07 (x0.79 from the weather alone, without the mud rule)
+  ours: charged wholly to wet ground, the conventional wet build lost at most 18 % of its dry pace; the mud rule took 61 % of the hours worked over Avonlie's months at Bomen's cell (2 % over Bomen's)
+
+B. Practices as mud thresholds, run in the model (site_run.py --hours H)
+========================================================================
+main (site_run.py, no flag): 843 a day, 207.6 days
+  wait (main): VCI50 75.7 psi on soil corridor lanes (469)
+    MC 23.7 % -> theta 0.293 -> 38.30 % of the hours worked lost: 843 a day, 207.6 days
+  mats (or lime) on the corridor lanes in use: the aisle binds, VCI20 65.8 psi (470, ours log-linear)
+    MC 24.7 % -> theta 0.303 -> 33.59 % of the hours worked lost; site_run.py --hours 9.805: 906 a day, 193.1 days
+  mats on lanes and aisles, conservative: every pass a first pass, VCI1 33.4 psi (469)
+    MC 29.9 % -> theta 0.363 -> 10.34 % of the hours worked lost; site_run.py --hours 13.239: 1215 a day, 144.0 days
+  mats on lanes and aisles, full spread (ours): an axle 12.75 kN on a 2.88 m2 mat -> 4.55 kPa, needs su >= 1.45 kPa (pi x su): below a clay's strength at its liquid limit (about 1.7 kPa, ours), so only standing water stops it; at theta over 0.400 / 0.420 (ERA5-Land saturation 0.439):
+    theta 0.400: 1.97 % lost; site_run.py --hours 14.474: 1324 a day, 132.1 days
+    theta 0.420: 0.32 % lost; site_run.py --hours 14.717: 1346 a day, 130.0 days
+  no mud at all (bound): site_run.py --hours 14.765: 1350 a day, 129.6 days
+
+C. Lanes the rovers use each working day (main's record)
+========================================================
+204 record days of 5.62 h; corridor metres driven a record day (lanes and the links from a lane to a row end): median 1113, p90 1504, max 2813; over the build 61423 m (the E-W lanes alone are 31056 m)
+aisle metres driven a record day: median 1200, p90 1290, max 1381
+a calendar day worked on mats is 1.62 record days: lane metres over two record days, median 1450, p90 1984, max 3006
+lane metres new each record day (to be matted ahead): median 315, p90 623
+
+D. Costs against the win (ours; prices in the report, A$ excl. GST)
+===================================================================
+1. Mats on the corridor lanes in use, moved with the work (906 a day, +63; build 193.1 days, 14.5 fewer):
+   lanes in use over a calendar day (max) 3006 m x 2.4 m -> 2756 mats with 10 % spare: bought A$987k, or hired A$6.08-11.40 M over 193 days
+   moving them (lift and lay at 12 mats a person-hour): 70.9 person-hours a calendar day with the work (median new lane; 140.3 at p90; 27.4 if moved only on the 39 % of days with a mud hour) = 13694 (5283-27084) over the build; the build saves 1595 paid person-hours and 14.5 days of the system (US$41k of its capital at 80 % of days over 5 years)
+   modules a paid site person-hour (rover-set): 7.66 -> 5.01 (6.60 moved only on mud days)
+   ours, break-even: the mats would have to be free and moved for under 8.3 person-hours a day to save labour at all (27.4-140.3 needed)
+2. Lime on every corridor lane (permanent; same rule as 1): 12.4 ha x A$3.75-6.5/m2 (2009) = A$0.47-0.81 M, before lime on farmland is agreed with the landholder
+3. Mats in the aisles too (1215 a day, +372, conservative VCI1): each row's aisle 99.54 m -> 83 mats, laid and lifted for each row built in the hours won (5.0 rows a worked day): 69 person-hours a day on top of 1's, against the site's 110
+   modules a paid site person-hour: 7.66 -> 4.87

@@ -1,0 +1,170 @@
+{
+ "builds": [
+  {
+   "build": "Bomen (Beon), modules: first row to mechanical completion",
+   "start": "2019-08-23",
+   "end": "2020-01-31",
+   "bomen_cell_share": 0.0203,
+   "bomen_cell_mean_theta": 0.183
+  },
+  {
+   "build": "Avonlie (Beon), first rows to last module",
+   "start": "2022-06-15",
+   "end": "2023-03-31",
+   "bomen_cell_share": 0.6096,
+   "bomen_cell_mean_theta": 0.296,
+   "own_cell": [
+    -34.93,
+    146.55
+   ],
+   "own_cell_share_0718": 0.4762,
+   "own_cell_mean_theta": 0.263
+  },
+  {
+   "build": "Wyalong, construction start to mid-2023",
+   "start": "2022-06-09",
+   "end": "2023-06-30",
+   "bomen_cell_share": 0.6427,
+   "bomen_cell_mean_theta": 0.302,
+   "own_cell": [
+    -33.93,
+    147.24
+   ],
+   "own_cell_share_0718": 0.4677,
+   "own_cell_mean_theta": 0.269
+  },
+  {
+   "build": "Sunraysia (Decmil), 2019 build to mechanical completion",
+   "start": "2019-01-15",
+   "end": "2019-12-15",
+   "bomen_cell_share": 0.1647,
+   "bomen_cell_mean_theta": 0.225,
+   "own_cell": [
+    -34.7,
+    143.55
+   ],
+   "own_cell_share_0718": 0.0138,
+   "own_cell_mean_theta": 0.194
+  }
+ ],
+ "model_builds": {
+  "Bomen, 2019-08-23": {
+   "with_mud": 153,
+   "without_mud": 150
+  },
+  "Avonlie, 2022-06-15": {
+   "with_mud": 317,
+   "without_mud": 119
+  },
+  "Wyalong, 2022-06-09": {
+   "with_mud": 323,
+   "without_mud": 122
+  }
+ },
+ "conventional": {
+  "Bomen": {
+   "modules": 310000,
+   "days": 161,
+   "per_day": 1925
+  },
+  "Avonlie": {
+   "modules": 455868,
+   "days": 289,
+   "per_day": 1577
+  },
+  "time_per_module_ratio": 1.221,
+  "model_ratio": 2.072,
+  "model_ratio_no_mud": 0.793
+ },
+ "practices": [
+  {
+   "case": "wait (main): VCI50 75.7 psi on soil corridor lanes (469)",
+   "vci_psi": 75.7,
+   "mc": 23.73,
+   "threshold": 0.293,
+   "share": 0.383,
+   "H": 9.11,
+   "kpi": 843,
+   "days": 207.6
+  },
+  {
+   "case": "mats (or lime) on the corridor lanes in use: the aisle binds, VCI20 65.8 psi (470, ours log-linear)",
+   "vci_psi": 65.8,
+   "mc": 24.7,
+   "threshold": 0.303,
+   "share": 0.3359,
+   "H": 9.805,
+   "kpi": 906,
+   "days": 193.1
+  },
+  {
+   "case": "mats on lanes and aisles, conservative: every pass a first pass, VCI1 33.4 psi (469)",
+   "vci_psi": 33.4,
+   "mc": 29.93,
+   "threshold": 0.363,
+   "share": 0.1034,
+   "H": 13.239,
+   "kpi": 1215,
+   "days": 144.0
+  },
+  {
+   "case": "mats full spread, theta 0.4",
+   "threshold": 0.4,
+   "share": 0.0197,
+   "H": 14.474,
+   "kpi": 1324,
+   "days": 132.1
+  },
+  {
+   "case": "mats full spread, theta 0.42",
+   "threshold": 0.42,
+   "share": 0.0032,
+   "H": 14.717,
+   "kpi": 1346,
+   "days": 130.0
+  },
+  {
+   "case": "no mud at all (bound)",
+   "threshold": null,
+   "share": 0.0,
+   "H": 14.765,
+   "kpi": 1350,
+   "days": 129.6
+  }
+ ],
+ "lanes": {
+  "record_days": 204,
+  "lane_m_day_median": 1113.0,
+  "lane_m_day_p90": 1504,
+  "lane_m_day_max": 2813,
+  "lane_m_2days_p90": 1984,
+  "lane_m_2days_max": 3006,
+  "lane_m_build": 61423,
+  "aisle_m_day_median": 1200.0,
+  "aisle_m_day_p90": 1290,
+  "new_lane_m_day_median": 315,
+  "new_lane_m_day_p90": 623,
+  "rows": 2288
+ },
+ "costs": {
+  "lane_mats": 2756,
+  "lane_mats_buy_aud": 986648.0,
+  "lane_move_ph_day": 70.9,
+  "lane_move_ph_day_range": [
+   27.4,
+   140.3
+  ],
+  "mph_lane_mud_days_only": 6.6,
+  "days_saved_lane": 14.5,
+  "ph_saved_lane": 1595,
+  "mph_main": 7.66,
+  "mph_lane": 5.01,
+  "lime_aud": [
+   465846,
+   807466
+  ],
+  "aisle_mats_row": 83,
+  "aisle_ph_day": 69,
+  "mph_aisles": 4.87
+ }
+}

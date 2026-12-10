@@ -16,3 +16,20 @@ laboratory moisture of 0-0.3 m samples (8 days) is below the chain's own 23.7 % 
 the chain's moisture step does not hold, though the strength logs it was meant to predict agree with it.
 Each edge of 0.280-0.302 rests on two observations: without the two wet days inside the band (S1, S7) the top moves to
 0.369; without the two dry days (S6, S9) the bottom is unconstrained (the script prints both).
+
+## Task 480: what wet ground costs conventional builds, and what of their practice the system could use
+
+    git worktree add MAIN 17f69900                       # main when task 480 ran (unchanged by it)
+    site/weather/weather.sh DIR                          # hours.json + sm.json, ~2 min
+    python3 -I docs/site-mud/wet_480.py MAIN DIR > docs/site-mud/wet_480.txt    # ~2.5 min, writes wet_480.json
+
+`slga_bomen.txt` is task 466's SLGA drill, copied unchanged from `org/470-find-what-would-win-back` (the chain reads it).
+
+- **R1:** by the model's own rule, Beon's Bomen module build (23/08/2019-31/01/2020) had 2.0 % mud hours; Beon's
+  Avonlie build (Narrandera, 06/2022-03/2023, about 250 workers at peak, as Bomen) had 61.0 % at Bomen's cell (47.6 % of
+  07-18 hours at its own). Avonlie took x1.22 Bomen's time per module; the model's system from the same start dates
+  takes x2.07 (x2.66 its own mud stretch). Conventional crews lose far less.
+- **R3:** mats (or lime) on the corridor lanes in use: the aisle's 20 passes bind (0.303), 906 a day, but moving the mats
+  takes 27-140 person-hours a day against 8.3 saved. Mats in the aisles too: 1,215 a day (VCI1, conservative) to 1,346
+  (full spread), at about 140 added person-hours a day (2.7 modules an added person-hour). Lime on all 12.4 ha of
+  corridor lane: A$0.47-0.81 M (2009 prices) for the same +63.
