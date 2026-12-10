@@ -19,18 +19,18 @@ Rule of the task (R3): land only if the central reset falls by 0.10 min or more.
 
 Identified: 2.50 of the 14.7 points (372 central). The rivet's two modes, 8.7 points, have no code.
 
-## Reset and figure (main 41bf7437, v60 as the site reads it; escalation 8.0 min, break-cover extra unchanged)
+## Reset and figure (main 8e6661d4, v61; at v60, 41bf7437, central 832.7 -> 834.4; escalation 8.0 min, break-cover extra unchanged)
 
 Low / high scale the escalating modes' weights x0.5 / x1.5 (372's 12.9-38.7 % escalated).
 
 | Case | Reset now | Reset, early call | Fall | Figure now | Figure, early call |
 |---|---|---|---|---|---|
-| Low | 3.032 | 3.007 | 0.025 | 876.6 | 878.5 |
-| Central | 4.080 | 4.030 | 0.050 | 832.7 | 834.4 |
-| High | 5.096 | 5.021 | 0.075 | 792.7 | 795.5 |
-| Central, cup leak also called | 4.080 | 3.996 | 0.084 | 832.7 | 836.2 |
-| Central, mandrel in jaws had a code | 4.080 | 3.900 | 0.180 | 832.7 | 840.2 |
-| Central, all six (395's "all") | 4.080 | 3.786 | 0.294 | 832.7 | 844.5 |
+| Low | 3.032 | 3.007 | 0.025 | 874.7 | 875.6 |
+| Central | 4.080 | 4.030 | 0.050 | 831.1 | 833.3 |
+| High | 5.096 | 5.021 | 0.075 | 791.4 | 794.2 |
+| Central, cup leak also called | 4.080 | 3.996 | 0.084 | 831.1 | 834.5 |
+| Central, mandrel in jaws had a code | 4.080 | 3.900 | 0.180 | 831.1 | 838.5 |
+| Central, all six (395's "all") | 4.080 | 3.786 | 0.294 | 831.1 | 843.2 |
 
 Central falls 0.050 min < 0.10: nothing landed; the lever is closed unless the rivet tool gains a code
 that tells a mandrel jammed in the jaws from one held up in the evacuation path (that alone is 0.13 min).
