@@ -138,6 +138,7 @@ cc_library(
     name = "fault_count",
     srcs = [
         "fault_count.cc",
+        "fault_planned.cc",
         "fault_table.cc",
         "fault_text.cc",
         "fault_wind.cc",

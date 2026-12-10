@@ -269,6 +269,12 @@ std::vector<Fault> BayFaults(const BayType& type, int bay, const std::vector<Fau
                              FaultMargins* margins = nullptr, JointFigures* joints = nullptr,
                              JointClosure* largest = nullptr, JointClosure* across = nullptr);
 
+// Zero spreads (physics/fault_planned.cc): whether bay 0's runs as planned
+// give the committed record's set-downs and rail poses, to its precision; and
+// each module's set-down along the tube, with the worst, as one line.
+std::string Agreement(const BayType& type, const std::vector<FaultRun>& runs);
+std::string SetDownAlong(const BayType& type, const std::vector<FaultRun>& runs);
+
 // The whole count.
 FaultCount CountFaults(const FaultCountOptions& options, const ModelPaths& paths);
 
