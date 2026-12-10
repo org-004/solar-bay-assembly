@@ -4,7 +4,7 @@
 //   count_faults [<name>] [--seed S] [--modules N] [--zero] [--scale ROW=K]... [--fix ROW=V]...
 //                [--sensitivity-rows A,B] [--capture ID=V]... [--rail-hold level|follow] [--tab MM]
 //                [--slots AxB] [--threads N] [--reuse K] [--sensitivity] [--write] [--json]
-//                [--out PATH]
+//                [--out PATH] [--look-miss R,R...] [--look-target N]
 //
 // <name>: a layout with a committed plan; without it, the chosen layout. Its
 // 8-module twin <name>_m8 is run in turn with it when it is in the tree.
@@ -14,6 +14,11 @@
 // centre, the station before task 428). --tab MM: the rail's tab that wide
 // across the tube (12, the default; 10 is task 424's variant). A record with
 // either not at its default is never the KPI's.
+// --look-miss R,R: the miss rates a try (0 to 1) the count is also given
+// at, every look kind at each, beside the record's table rates (task 431;
+// default 0,0.001,0.01,0.05): no physics again. --look-target N: the sensing
+// faults per 1,000 modules each look kind's target rate is found for
+// (default 1). See physics/fault_count.h, "The looks".
 // --modules: at least this many modules (default 150), bay after bay.
 // --zero: every spread 0 (the world as planned): it then says whether bay 0
 // of each type gives the committed physics record's set-downs and rail poses.
@@ -52,7 +57,8 @@ int Usage() {
   std::fprintf(stderr,
                "usage: count_faults [<name>] [--seed S] [--modules N] [--zero] [--scale ROW=K]... "
                "[--fix ROW=V]... [--sensitivity-rows A,B] [--capture ID=V]... [--rail-hold level|follow] [--tab MM] "
-               "[--slots AxB] [--threads N] [--reuse K] [--sensitivity] [--write] [--json] [--out PATH]\n");
+               "[--slots AxB] [--threads N] [--reuse K] [--sensitivity] [--look-miss R,R] [--look-target N] "
+               "[--write] [--json] [--out PATH]\n");
   return 2;
 }
 
@@ -166,6 +172,24 @@ int main(int argc, char** argv) {
       options.tab_mm = std::strtod(args[++i].c_str(), &end);
       if (end == nullptr || *end != '\0' || !(options.tab_mm > 0.0 && options.tab_mm < 13.9)) return Usage();
       command += " --tab " + args[i];
+      continue;
+    } else if (a == "--look-miss" && has) {
+      std::stringstream list(args[++i]);
+      std::string r;
+      options.look_miss.clear();
+      while (std::getline(list, r, ',')) {
+        char* end = nullptr;
+        const double v = std::strtod(r.c_str(), &end);
+        if (r.empty() || *end != '\0' || !(v >= 0.0 && v <= 1.0)) return Usage();
+        options.look_miss.push_back(v);
+      }
+      command += " --look-miss " + args[i];
+      continue;
+    } else if (a == "--look-target" && has) {
+      char* end = nullptr;
+      options.look_target_per_1000 = std::strtod(args[++i].c_str(), &end);
+      if (end == nullptr || *end != '\0' || !(options.look_target_per_1000 > 0.0)) return Usage();
+      command += " --look-target " + args[i];
       continue;
     } else if (a == "--sensitivity-rows" && has) {
       std::stringstream list(args[++i]);
