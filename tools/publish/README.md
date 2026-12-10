@@ -72,6 +72,7 @@ newest commit that touched the registry or any card, so a commit that changes no
 |---|---|---|
 | `rover_cell/scores/<layout>.json` (one a scored layout, 60 at `ac4b4ed`) | `bazel run //layout:score_layout -- <layout> --write` (`--all --write`, `--all --refresh`: every card) | A version's card is a new file of its branch (R7), registered with it (`tools/evolution/add.sh`). Needs a Bazel build of the C++ scorer (about an hour on a runner without the cache) and the plan; `//layout:scorecard_test` holds every card to its plan in the suite, so a scorer change refreshes the cards in the same branch. |
 | `docs/transport/{transport.json,*.png}` | `tools/video/transport.sh` (about 9 min) | Needs Bazel (`//layout:check_layout`, `//layout:viewer_layout`), Xvfb with GLX and MuJoCo's renderer; `//docs/transport:transport_test` ties it to the chosen version in the suite. |
+| `docs/closeups/{closeups.json,rail.gif,module.gif}` (task 494: the README's close-ups of the chosen version) | `tools/video/closeups.sh [VERSION]` (about 9 min), run by `tools/evolution/promote.sh` | Needs Bazel (`//layout:viewer_layout`), Xvfb with GLX and ffmpeg; `//docs/closeups:closeups_test` ties it to the chosen version and its plan. The pages generator only reads the record (declared in `PAGES_READS`) and shows the close-ups while it names the chosen version. |
 | `rover_cell/versions/<layout>.gif` (until the job captions it), `docs/landing/{cell,module}.mp4`, `field_placement/recording.json` and its GIF | `tools/evolution/add.sh`, `tools/video/landing_films.sh`, `tools/video/placement_record.sh` | A version's or a run's own recording (R7); MuJoCo and Xvfb. |
 | `rover_cell/plans/*`, `rover_cell/bound/*.json`, physics and fault records, `field_placement/records/*` | the planner, `layout_terms.py`/`line_terms.py`, `run_physics`, `placement_sweep` | A run's records: new files of the branch that ran them (R7), minutes to hours of MuJoCo or planning each. |
 | `site/weather/tables.md`, `site/weather/day_hours.csv`, `site/sites/*.weather.md`, `site/sites/*.day_hours.csv` | the weather studies' fetch scripts | Read from outside data (ISD, ERA5), not from the tree. |
@@ -84,5 +85,7 @@ changes none of those inputs rewrites no film byte. `docs/site/site_frames.png` 
 Since task 452 the job also writes the registry: a branch adds `rover_cell/versions/<layout>.json` and its
 uncaptioned recording (`tools/evolution/add.sh`, a candidate, no number), the job numbers it in landing order, captions
 `docs/evolution/vNN.gif` and writes `rover_cell/versions.json`; `tools/evolution/promote.sh` flips a landed candidate
-to chosen. Since the job writes the pages, `tools/evolution/add.sh`, `site_film.sh`, `site_film_second.sh` and
+to chosen. **A promotion needs Bazel, Xvfb with GLX and ffmpeg on the machine that runs it** (an engineer's container or the
+manager's render container): `promote.sh` remakes the transport record and, since task 494, the README's close-ups
+(`tools/video/closeups.sh`, about 9 min more), which the job cannot make. Since the job writes the pages, `tools/evolution/add.sh`, `site_film.sh`, `site_film_second.sh` and
 `placement_record.sh` no longer run `pages.py write`: the README's sections follow on `main` after landing.

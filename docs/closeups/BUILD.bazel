@@ -1,0 +1,24 @@
+# The README's close-ups of the chosen version (task 494): a rail and a module being fastened, recorded with their
+# record by tools/video/closeups.sh (run by tools/evolution/promote.sh); the README's lines are written from the
+# record by tools/evolution/pages.py.
+load("//tools:py3_test.bzl", "py3_test")
+
+# The record of the chosen version and its plan, each GIF at least 720 px, 20 frames a second and under
+# 4,000,000 bytes; pages.py shows them only while the record names the chosen version and its plan.
+py3_test(
+    name = "closeups_test",
+    size = "small",
+    srcs = [
+        "//tools:evolution/gates.py",
+        "//tools:evolution/pages.py",
+        "//tools:video/closeups.py",
+    ],
+    data = [
+        "closeups.json",
+        "module.gif",
+        "rail.gif",
+        "//rover_cell:kpi_rover_cell_files",
+        "//rover_cell:version_files",
+    ],
+    main = "closeups_test.py",
+)
