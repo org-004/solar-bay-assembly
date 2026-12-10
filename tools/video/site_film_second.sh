@@ -23,7 +23,8 @@ name=${4:-benban_night}
 V=${V:-$HOME/video}; mkdir -p "$V"
 inputs="site interfaces/rover_envelope.json rover_cell/versions.json rover_cell/scores field_placement/records $site"
 # shellcheck disable=SC2086
-if [ -n "$(git status --porcelain --untracked-files=no -- $inputs)" ]; then
+# Not in the publish job (FILMS_IN_PUBLISH=1): see site_film.sh.
+if [ -z "${FILMS_IN_PUBLISH:-}" ] && [ -n "$(git status --porcelain --untracked-files=no -- $inputs)" ]; then
   echo "site_film_second: the site model, its inputs or the site file have uncommitted changes; commit them first" >&2
   exit 1
 fi

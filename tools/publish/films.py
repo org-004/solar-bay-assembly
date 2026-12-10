@@ -143,7 +143,8 @@ def run(names):
     try:
         for name in names:
             t0 = time.time()
-            env = dict(os.environ, V=os.path.join(work, name), CASES="0")
+            # FILMS_IN_PUBLISH: the job's earlier generators leave derived inputs (rover_cell/versions.json) uncommitted
+            env = dict(os.environ, V=os.path.join(work, name), CASES="0", FILMS_IN_PUBLISH="1")
             p = subprocess.run(FILMS[name][3], cwd=ROOT, env=env, stdout=subprocess.PIPE, text=True)
             sys.stderr.write(p.stdout[-3000:])
             if p.returncode != 0:

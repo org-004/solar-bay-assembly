@@ -130,7 +130,7 @@ for what in "$@"; do
       if [ -z "$rec" ]; then
         inputs="site interfaces/rover_envelope.json rover_cell/versions.json rover_cell/scores field_placement/records"
         # shellcheck disable=SC2086
-        if [ -n "$(git status --porcelain --untracked-files=no -- $inputs)" ]; then
+        if [ -z "${FILMS_IN_PUBLISH:-}" ] && [ -n "$(git status --porcelain --untracked-files=no -- $inputs)" ]; then
           echo "landing_films: the site model or its inputs have uncommitted changes; commit them first" >&2
           exit 1
         fi
