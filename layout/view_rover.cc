@@ -25,6 +25,7 @@ void Rotate(const mjtNum* r, const double* v, mjtNum* out) {
 
 RoverPicture::RoverPicture(const mjModel& model) {
   std::map<int, Mast> masts;
+  int wheel = -1;
   for (int g = 0; g < model.ngeom; ++g) {
     const char* raw = mj_id2name(&model, mjOBJ_GEOM, g);
     if (raw == nullptr) continue;
@@ -39,6 +40,8 @@ RoverPicture::RoverPicture(const mjModel& model) {
     } else if (StartsWith(name, "rover_cheek_") && name.size() > 4 &&
                name.compare(name.size() - 4, 4, "_pos") == 0) {
       masts[std::atoi(name.c_str() + 12)].cheek = g;
+    } else if (StartsWith(name, "rover_wheel_")) {
+      wheel = g;
     } else if (!StartsWith(name, "rover_mast_") && !StartsWith(name, "rover_cheek_")) {
       continue;
     }
@@ -62,8 +65,11 @@ RoverPicture::RoverPicture(const mjModel& model) {
   dims_.track = env.value("track");
   dims_.wheelbase = env.value("wheelbase");
   dims_.steer_lock = env.value("steering_lock");
-  dims_.wheel_radius = rover_look::kWheelRadius;
-  dims_.wheel_half_width = rover_look::kWheelHalfWidth;
+  // The wheel the checker checks (rover_wheel_*: the envelope's tyre, task
+  // 436), else, for a cell before the lines, the look's.
+  dims_.wheel_radius = wheel >= 0 ? model.geom_size[3 * wheel + 2] : rover_look::kWheelRadius;
+  dims_.wheel_half_width =
+      wheel >= 0 ? model.geom_size[3 * wheel] : rover_look::kWheelHalfWidth;
   // The saddles and the body are in one body (the holder): their Y apart.
   for (const Mast& m : masts_) {
     dims_.mast_y.push_back(model.geom_pos[3 * m.saddle + 1] - model.geom_pos[3 * body_ + 1]);
