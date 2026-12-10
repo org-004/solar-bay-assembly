@@ -35,17 +35,23 @@ ROOT = HERE.parents[1]
 BASES = ("list", "market", "steel_kg", "ours")
 CASES = ("low", "reference", "high")
 # Task 440: what a run reads beyond site_figures.fingerprint's (site_inputs.read, the model's code, the weather).
+# rover_cell/mass/rows.csv enters as the rows a run keeps (layout_rows, without the column that selects them), so
+# that rows edited for another layout run nothing.
 INPUT_FILES = ("docs/site-cost/site_cost.py", "docs/site-cost/assumptions.json", "docs/site-cost/prices.csv",
-               "rover_cell/mass/rows.csv", "site/reference_site.json")
+               "site/reference_site.json")
 STAMP = HERE / "fingerprint.json"
 
 
 def inputs_fingerprint():
-    """(fingerprint, commit) of everything a run reads at this tree; the chosen version's entry as data (its layout)."""
+    """(fingerprint, commit) of everything a run reads at this tree; as data, the chosen version's entry (its layout)
+    and the layout's rows of rover_cell/mass/rows.csv."""
     sys.path.insert(0, str(ROOT / "site"))
     import site_figures as sf
     import site_inputs
-    return sf.fingerprint(str(ROOT), INPUT_FILES, site_inputs.chosen_version(str(ROOT)))
+    v = site_inputs.chosen_version(str(ROOT))
+    rows = [{k: x for k, x in r.items() if k != "layouts"} for r in layout_rows(Path(v["layout"]["path"]).stem)]
+    fp, commit = sf.fingerprint(str(ROOT), INPUT_FILES, {"version": v, "rows": rows})
+    return fp, commit
 
 
 def quick_check():
@@ -111,9 +117,13 @@ def load(layout):
     a["people"]["award_weight"], a["people"]["rota_people"] = weight, rota
     a["people"]["hours_paid_per_worked_day"] = [round(x, 2) for x in paid]
     prices = list(csv.DictReader(open(HERE / "prices.csv", newline="")))
-    rows = [r for r in csv.DictReader(open(ROOT / "rover_cell/mass/rows.csv", newline=""))
-            if layout in r["layouts"].split()]
-    return a, prices, rows
+    return a, prices, layout_rows(layout)
+
+
+def layout_rows(layout):
+    """The rows of rover_cell/mass/rows.csv that name the layout."""
+    with open(ROOT / "rover_cell/mass/rows.csv", newline="") as f:
+        return [r for r in csv.DictReader(f) if layout in r["layouts"].split()]
 
 
 def fx_pair(p, fx):
