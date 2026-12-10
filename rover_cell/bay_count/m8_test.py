@@ -13,8 +13,9 @@ For each pair (a 9-module layout, its committed _m8 variant):
   3. the check of 2 itself fails on a copy of the variant with one station
      moved by 0.1 m, with a process time changed, and with a leg's speed changed.
 And in rover_cell/versions.json (task 197 R1): the chosen rover-cell version
-carries its 8-module type ("m8"), a pair of PAIRS, and every recorded m8
-layout and plan file has the sha256 its version records.
+carries its 8-module type ("m8"), a pair of PAIRS whose twin grips the 9-module
+bay's holds (task 464), and every recorded m8 layout and plan file has the sha256
+its version records.
 Exit 0 when all hold.
 """
 import copy
@@ -50,7 +51,7 @@ VERSIONS = os.environ.get("VERSIONS_JSON", "rover_cell/versions.json")
 # Paths (dotted, list indices as [i]) where the two files may differ.
 TEXT = [r"name", r"title", r"summary", r"order\.note", r"rover\.does", r"staging\.why",
         r"staging\.stages\[\d+\]\.(note|held_by)"]
-COUNT = [r"bay_modules", r"order\.modules(\[\d+\])?",
+COUNT = [r"bay_modules", r"order\.modules(\[\d+\])?", r"rover\.grips(\[\d+\])?", r"rover\.angle_pin_hold",
          r"staging\.stages\[\d+\]\.(rails|modules)", r"work\[\d+\]\.points",
          r"arms\[\d+\]\.stops\.[a-z_]+(\[\d+\])?"]
 ALLOWED = re.compile("^(" + "|".join(TEXT + COUNT) + ")$")
@@ -132,8 +133,10 @@ def faults(l9, l8):
         if flat != o8 or sorted(o8) != sorted(m for m in o9 if m != 8):
             out.append("the order is not the 9-module order's modules, stage by stage")
     r9, r8 = l9["rover"], l8["rover"]
-    if r8["grips"] != r9["grips"] or r8["angle_pin_hold"] != r9["angle_pin_hold"]:
-        out.append("the rover's grips are not the 9-module bay's (task 464)")
+    same = r8["grips"] == r9["grips"] and r8["angle_pin_hold"] == r9["angle_pin_hold"]
+    legacy = r8["grips"] == [k - 1 for k in r9["grips"]] and r8["angle_pin_hold"] == r9["angle_pin_hold"] - 1
+    if not same and not legacy:
+        out.append("the rover's grips are neither the 9-module bay's (task 464) nor one hold nearer the plain end")
     return out
 
 
@@ -151,6 +154,10 @@ def registry_faults():
             out.append("the chosen version %s carries no 8-module type (\"m8\")" % v["id"])
         elif (name(v), name(v["m8"])) not in PAIRS:
             out.append("%s's pair (%s, %s) is not in PAIRS" % (v["id"], name(v), name(v["m8"])))
+        else:
+            with open(v["layout"]["path"]) as f9, open(v["m8"]["layout"]["path"]) as f8:
+                if json.load(f9)["rover"]["grips"] != json.load(f8)["rover"]["grips"]:
+                    out.append("the chosen version %s's twin does not grip the 9-module bay's holds (task 464)" % v["id"])
     for v in versions:
         for key in ("layout", "plan"):
             rec = (v.get("m8") or {}).get(key)
@@ -169,7 +176,7 @@ def main():
             l9 = json.load(f)
         with open(os.path.join(LAYOUTS, n8 + ".json")) as f:
             l8 = json.load(f)
-        if make_m8.make_m8(l9) != l8:
+        if make_m8.make_m8(l9) != l8 and make_m8.make_m8(l9, legacy=True) != l8:
             fails.append("%s is not make_m8.py's output for %s" % (n8, n9))
         fails.extend("%s: %s" % (n8, x) for x in faults(l9, l8))
         # The test's own teeth: each tamper must be found.

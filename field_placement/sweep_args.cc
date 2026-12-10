@@ -89,6 +89,12 @@ int SceneFlag(const std::vector<std::string>& args, std::size_t* i, ModelSetting
     if (a == "--row-end") model->row_end = v == "yes";
   } else if (a == "--tta-roll") {  // task 418: the drive adapter's roll pinned, deg
     model->tta_roll_deg = RealArg(v);
+  } else if (a == "--mouth") {  // task 464 (R5): onto the drive, stop from the sensed mouth or the nominal (418's)
+    if (v != "sensed" && v != "nominal") {
+      std::fprintf(stderr, "placement_sweep: --mouth sensed or nominal\n");
+      return -1;
+    }
+    model->sense_mouth = v == "sensed";
   } else if (a == "--tta-k") {  // task 418: the drive post's bending along the row, N/m (0 rigid)
     model->tta_along_k = RealArg(v);
   } else {
@@ -119,6 +125,8 @@ const char* SweepUsage() {
          "                         overhang is the longer)\n"
          "    --row-end yes|no     the row's last bay (no next pile beyond its own); --tta-roll DEG the adapter's roll pinned\n"
          "    --tta-k N/M          the drive post's bending along the row (1.737e6, a W6x12; 0 rigid)\n"
+         "    --mouth sensed|nominal  onto the drive, the stop from the mouth sensed from the aisle (the default since\n"
+         "                         task 464) or from its nominal place (task 418's)\n"
          "  a sweep: --sweep N [--seed S] [--first K] [--threads T] [--each]; --mix --sweep N sweeps both types\n"
          "  the controller's, the sensors' and the latch's options: the header of placement_sweep.cc\n"
          "  e.g. placement_sweep --bay 9 --pile-top 1.21 --grade -15 --cross 5 --sweep 100\n";

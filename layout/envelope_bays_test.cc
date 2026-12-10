@@ -49,7 +49,7 @@ TEST(EnvelopeBays, HoldsAreWhereTheEnvelopesCradlesAre) {
 TEST(EnvelopeBays, EveryRoverBeneathLayoutGripsItsBaysHolds) {
   const interfaces::RoverEnvelope e = Envelope();
   std::set<int> counts;
-  int layouts = 0;
+  int layouts = 0, kept = 0;
   for (const auto& entry : std::filesystem::directory_iterator(Dir())) {
     if (entry.path().extension() != ".json") continue;
     std::ifstream in(entry.path());
@@ -60,6 +60,13 @@ TEST(EnvelopeBays, EveryRoverBeneathLayoutGripsItsBaysHolds) {
     ASSERT_TRUE(e.has_bay(m)) << name << ": no bay of " << m << " modules in the envelope";
     const std::vector<int> grips = j["rover"]["grips"].get<std::vector<int>>();
     ASSERT_EQ(grips.size(), 2u) << name;
+    // Task 464: the twins of 8 registered before it keep the envelope's grips
+    // of then, hold_2/hold_6 (rover_cell/bay_count/README.md); the chosen
+    // cell's are held below.
+    if (m == 8 && grips == std::vector<int>{2, 6}) {
+      ++kept;
+      continue;
+    }
     EXPECT_EQ(grips[0], e.bay(m).near_hold) << name;
     EXPECT_EQ(grips[1], e.bay(m).far_hold) << name;
     counts.insert(m);
@@ -68,6 +75,30 @@ TEST(EnvelopeBays, EveryRoverBeneathLayoutGripsItsBaysHolds) {
   // The chosen cell's 9- and 8-module layouts are among them (v8, v8_m8, v8_ta, v8_ta_m8).
   EXPECT_GE(layouts, 4);
   EXPECT_EQ(counts, (std::set<int>{8, 9}));
+  EXPECT_GE(layouts - kept, 2);
+}
+
+// Task 464: the chosen rover-cell version (rover_cell/versions.json) grips
+// both its bays where the envelope says: the 8 at hold_3/hold_7.
+TEST(EnvelopeBays, TheChosenCellGripsTheEnvelopesHolds) {
+  const interfaces::RoverEnvelope e = Envelope();
+  const char* path = std::getenv("VERSIONS_PATH");
+  std::ifstream in(path != nullptr ? path : "rover_cell/versions.json");
+  const nlohmann::json v = nlohmann::json::parse(in);
+  const nlohmann::json* chosen = nullptr;
+  for (const nlohmann::json& x : v["versions"]) {
+    if (x.value("direction", "") == "rover-cell" && x.value("status", "") == "chosen") chosen = &x;
+  }
+  ASSERT_NE(chosen, nullptr);
+  ASSERT_TRUE(chosen->contains("m8"));
+  for (const nlohmann::json* rec : {&(*chosen)["layout"], &(*chosen)["m8"]["layout"]}) {
+    const std::string file = (*rec)["path"].get<std::string>();
+    std::ifstream lin(Dir() + "/" + std::filesystem::path(file).filename().string());
+    const nlohmann::json j = nlohmann::json::parse(lin);
+    const int m = j.value("bay_modules", 9);
+    const std::vector<int> grips = j["rover"]["grips"].get<std::vector<int>>();
+    EXPECT_EQ(grips, (std::vector<int>{e.bay(m).near_hold, e.bay(m).far_hold})) << file;
+  }
 }
 
 }  // namespace

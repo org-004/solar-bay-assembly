@@ -642,9 +642,10 @@ cc_test(
     name = "envelope_bays_test",
     size = "small",
     srcs = ["envelope_bays_test.cc"],
-    data = LAYOUT_ONLY_FILES + ["//interfaces:rover_envelope.json"],
+    data = LAYOUT_FILES + ["//interfaces:rover_envelope.json"],
     env = {
         "LAYOUT_DIR": "rover_cell/layouts",
+        "VERSIONS_PATH": "rover_cell/versions.json",
         "ENVELOPE_PATH": "$(rootpath //interfaces:rover_envelope.json)",
     },
     deps = [

@@ -34,7 +34,7 @@ count changes:
 The tube's plain end stays where it was at every stage, so the stops of the
 rails and modules that remain, the stage offsets and the rover's paths hold.
 
-  python3 -I rover_cell/bay_count/make_m8.py rover_cell_v8      (from the root)
+  python3 -I rover_cell/bay_count/make_m8.py rover_cell_v8 [--legacy]     (from the root)
 """
 import copy
 import json
@@ -172,7 +172,16 @@ def retake_pair_pallets(L, takes, size):
     w["points"] = format_points(sorted(pts[1] + pts[2]))
 
 
-def make_m8(src):
+def replace_text(s, pairs):
+    for a, b in pairs:
+        s = s.replace(a, b)
+    return s
+
+
+def make_m8(src, legacy=False):
+    """The 8-module twin of src. legacy: as before task 464, the grips one hold
+    nearer the plain end (hold_2/hold_6), the twins of the versions registered
+    before it (rover_cell/bay_count/README.md)."""
     L = copy.deepcopy(src)
     name = L["name"]
     if L.get("bay_modules", N9) != N9:
@@ -188,16 +197,20 @@ def make_m8(src):
             out["bay_modules"] = N8
     L = out
     L["name"] = name + "_m8"
-    L["title"] = ("%s with a bay of 8 modules: the same cell, its rover gripping at hold_3/hold_7 "
-                  "(tasks 196, 464; made by rover_cell/bay_count/make_m8.py)" % name)
+    L["title"] = (("%s with a bay of 8 modules: the same cell, its rover gripping at hold_2/hold_6 "
+                   "(task 196; made by rover_cell/bay_count/make_m8.py)" % name) if legacy else
+                  ("%s with a bay of 8 modules: the same cell, its rover gripping at hold_3/hold_7 "
+                   "(tasks 196, 464; made by rover_cell/bay_count/make_m8.py)" % name))
     L["summary"] = (
         "%s unchanged but for the bay's count: bay_modules 8, so 9 rails, 32 pins and a 9.472 m "
         "tube; the stage that held module 8 and rail 9 drops them; the pin arms' points lose holes "
         "32-35; the rail and module stops lose their last; the order of module sets is v7's rule "
-        "(run 142) over what is left; the rover grips stretches 3 and 7 as at 9 modules (hold_2/hold_6 "
-        "counted from the neck, which leads into the row: task 464, interfaces/rover_envelope.json). Stations, arms, tools, stocks, margins, process times, speeds and "
+        "(run 142) over what is left; %s. Stations, arms, tools, stocks, margins, process times, speeds and "
         "legs are %s's (rover_cell/bay_count/m8_test.py holds them equal). The 8-module half of "
-        "the program's mix (the owner, 2026-12-04)." % (name, name))
+        "the program's mix (the owner, 2026-12-04)." % (
+            name, "the rover grips stretches 2 and 6 (masts 4.576 m apart as before, runs 176/181)" if legacy else
+            "the rover grips stretches 3 and 7 as at 9 modules (hold_2/hold_6 counted from the neck, which leads "
+            "into the row: task 464, interfaces/rover_envelope.json)", name))
 
     # Stages.
     changed = []
@@ -261,12 +274,24 @@ def make_m8(src):
     if "line" in L:
         retake_line_pallets(L)
 
-    # The rover's grips: the 9-module bay's (task 464), so its text stands.
+    # The rover's grips: the 9-module bay's (task 464), so its text stands;
+    # legacy, one hold nearer the plain end.
+    pairs = []
+    if legacy:
+        r = L["rover"]
+        r["grips"] = [k - 1 for k in r["grips"]]
+        r["angle_pin_hold"] = r["angle_pin_hold"] - 1
+        g9 = src["rover"]["grips"]
+        pairs = [("stretches %d and %d" % tuple(g9), "stretches %d and %d" % tuple(r["grips"])),
+                 ("hold_%d/hold_%d" % tuple(g9), "hold_%d/hold_%d" % tuple(r["grips"])),
+                 ("stretch %d" % src["rover"]["angle_pin_hold"], "stretch %d" % r["angle_pin_hold"])]
+        r["does"] = replace_text(r["does"], pairs)
     sg = L["staging"]
-    sg["why"] = sg["why"] + (
+    sg["why"] = replace_text(sg["why"], pairs) + (
         " Bay of 8 modules (task 196): the stages keep their offsets; the last stage holds what is "
         "left of its rails and modules, and the tube's neck end lies 1.144 m nearer -Y.")
     for st in sg["stages"]:
+        st["held_by"] = replace_text(st["held_by"], pairs)
         if st in changed:
             st["note"] = st.get("note", "") + (" Bay of 8 modules: rails %s, modules %s; the neck end "
                                                "1.144 m nearer -Y." % (st["rails"], st["modules"]))
@@ -274,12 +299,13 @@ def make_m8(src):
 
 
 def main(argv):
-    if len(argv) != 2:
-        sys.stderr.write("usage: make_m8.py <9-module layout name>\n")
+    legacy = "--legacy" in argv[2:]
+    if len(argv) != 2 + legacy:
+        sys.stderr.write("usage: make_m8.py <9-module layout name> [--legacy]\n")
         return 2
     d = os.path.join("rover_cell", "layouts")
     with open(os.path.join(d, argv[1] + ".json")) as f:
-        L = make_m8(json.load(f))
+        L = make_m8(json.load(f), legacy)
     path = os.path.join(d, L["name"] + ".json")
     with open(path, "w") as f:
         json.dump(L, f, indent=2, ensure_ascii=False)
