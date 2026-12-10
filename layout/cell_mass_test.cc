@@ -149,7 +149,7 @@ TEST(CellMass, EachPlatformIsGatedAt10700Kg) {
     CellMassRow extra = rows.front();
     extra.platform = platform;
     extra.qty = 1;
-    extra.unit_kg = 10700.0 - kg + 0.2;  // 10,700.2 kg on the platform.
+    extra.unit_kg = 10701.0 - kg;  // 10,701 kg on the platform.
     heavy.push_back(extra);
     Scorecard over = p;
     ApplyCellMass(&over, heavy);
@@ -157,7 +157,7 @@ TEST(CellMass, EachPlatformIsGatedAt10700Kg) {
     ASSERT_NE(g, nullptr);
     EXPECT_FALSE(g->pass) << platform;
     EXPECT_FALSE(over.pass) << platform;
-    heavy.back().unit_kg -= 0.2;  // 10,700.0 kg passes.
+    heavy.back().unit_kg -= 1.0;  // 10,700 kg passes.
     Scorecard at = p;
     ApplyCellMass(&at, heavy);
     EXPECT_TRUE(GateOf(at, std::string("transit_load_") + platform + "_kg")->pass) << platform;

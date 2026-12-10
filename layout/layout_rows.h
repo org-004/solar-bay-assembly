@@ -61,7 +61,7 @@
 //              margin across, along and at the top, the detail giving each
 //              with its geom; "rack a above the deck" and "rack b above the
 //              deck", the lowest geom against the deck; "rack a mass" and "rack b mass": what stands on
-//              it against 13,608 kg, stocks inside left out as infed parts; "nothing spans the gap": no stowed geom
+//              it against 10,700 kg (flat_rack::kTransitMassLimitKg), stocks inside left out as infed parts; "nothing spans the gap": no stowed geom
 //              of the cell lies in the band between the racks, the figure
 //              the least distance of any from it. The rows on the deck keep
 //              to the thing's own rack.

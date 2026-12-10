@@ -12,10 +12,17 @@ scorecard (each platform's mass in transit), interfaces/rover_envelope.json (the
 mass), site/reference_site.json (the reference fleet) and the checker's transport rows of the chosen
 layout (the stowed height; `check_layout <layout> --checks transport`, run by the full remake).
 
-What it counts: skids go on Landoll tilt-beds one after another while the lower deck's length, the
-legal gross, height and width all hold; rovers go on flatbeds as many as the deck's length, width
-and payload take. Each truck's margins are its limit less its figure; the tightest is the least as
-a share of its limit.
+What it counts: since task 422 each platform goes on its own truck (the owner, 2026-12-09), a tandem
+low-deck (LCG) rollback (run 413, `docs/transport/two-trucks/` on branch
+org/413-find-the-truck-that-carries, c47189e), and is checked for its mass on the deck against the
+10,700 kg gate (bay/flat_rack.h), its drive tandem's load against 34,000 lb (23 CFR 658.17) by
+run 413's statics with the platform's own centre of mass along the skid (from the mass rows,
+rover_cell/mass/rows.csv, each row placed by the layout where it names an arm or an item; see
+`along`), its stowed top on the 47.25 in deck against 13 ft 6 in and its width against 102 in. A
+platform over any of them is not legal, and docs/transport/transport_test.py fails for the chosen
+version. The winch pull to load it is reported beside (not a road limit). Rovers go on flatbeds as
+many as the deck's length, width and payload take. Each truck's margins are its limit less its
+figure; the tightest is the least as a share of its limit.
 
 What it draws (layout/view_dress.h, through //layout:viewer_layout --dress): the cell is the
 layout's own stowed model (`--state stowed`: everything that travels, the arms at their stow
@@ -36,8 +43,9 @@ OUT_DIR = "docs/transport"
 COMMAND = "tools/video/transport.sh"
 ENVELOPE = "interfaces/rover_envelope.json"
 SITE = "site/reference_site.json"
-SKID_GAP_M = 0.10      # ours: between two skids on one deck, for the chains
-SKID_NOSE_M = 0.30     # ours: from the deck's front end to the first skid
+MASS_ROWS = "rover_cell/mass/rows.csv"
+LB = 0.45359237        # kg a lb
+IN = 0.0254            # m an inch
 TRUCK_PITCH_M = 4.2    # ours, drawing only: trucks parked side by side, centre to centre
 PICTURE_W, PICTURE_H = 1440, 720   # rendered; written at WIDTH px
 WIDTH = 1200
@@ -104,36 +112,152 @@ def margins(figures):
     return out, t
 
 
-def cell_trucks(data, loads, stowed_top):
-    """Skids on tilt-beds in order a, b: a skid joins the last truck while every limit holds."""
-    lim, tb, tr, sk = data["limits"], data["tilt_bed"], data["tractor"], data["skid"]
-    tare = val(tr["tare_kg"]) + val(tb["tare_kg"])
+def layout_places(root, layout):
+    """Where each arm, item and stock of the layout stands along the platforms (y, m: the layout's frame,
+    +Y along the racks, both centred on y = 0) and what each arm weighs with its pedestal (for the skid's
+    cross members under the arms)."""
+    lay = load("rover_cell/layouts/%s.json" % layout, root)
+    places = {}
+    for a in lay.get("arms", []):
+        places[a["name"]] = a["base_pos"][1]
+    for it in lay.get("items", []):
+        boxes = it.get("boxes") or []
+        if boxes:
+            places[it["name"]] = sum(b["pos"][1] for b in boxes) / len(boxes)
+    return lay, places
 
-    def figures(skids):
-        used = sum(val(sk["length_m"]) for _ in skids) + SKID_GAP_M * (len(skids) - 1)
-        load_kg = sum(loads[s] for s in skids)
-        top = val(tb["deck_height_m"]) + max(stowed_top[s] for s in skids)
-        return {"gross": (tare + load_kg, val(lim["gross_kg"]), "kg"),
-                "height": (top, val(lim["height_m"]), "m"),
-                "width": (val(sk["width_m"]), val(lim["width_m"]), "m"),
-                "deck length": (used, val(tb["lower_deck_m"]), "m")}
 
-    def fits(skids):
-        return all(f <= l for f, l, _ in figures(skids).values())
+def named(item):
+    """The names a row's item gives in parentheses: 'rail arms (rail_arm_0/1)' -> rail_arm_0, rail_arm_1;
+    '(rivet_arm_0a/1a)' -> rivet_arm_0a, rivet_arm_1a; '(rail_arm_0/rail_arm_1)' as written."""
+    import re
+    out = []
+    for group in re.findall(r"\(([^()]*)\)", item):
+        for g in group.replace(",", " ").split():
+            parts = g.split("/")
+            if not re.match(r"^[a-z]+(_[a-z]+)*_[0-9a-z]+$", parts[0]):
+                continue
+            stem = parts[0].rsplit("_", 1)[0]
+            out.append(parts[0])
+            out += [q if "_" in q else stem + "_" + q for q in parts[1:]]
+    return out
 
-    groups = []
-    for s in sorted(loads):
-        if groups and fits(groups[-1] + [s]):
-            groups[-1].append(s)
+
+def mass_rows(root, layout):
+    """The rows of rover_cell/mass/rows.csv that the layout's scorecard counts (an 8-module twin <name>_m8
+    takes <name>'s rows, as layout/cell_mass.h says)."""
+    import csv
+    base = layout[:-3] if layout.endswith("_m8") else layout
+    with open(os.path.join(root, MASS_ROWS), encoding="utf-8", newline="") as f:
+        return [r for r in csv.DictReader(f) if base in r["layouts"].split()]
+
+
+def along(root, layout, half_length):
+    """Each platform's centre of mass along the skid (task 422, R3): every mass row placed at a y with its
+    basis. A row naming arms, items or presenters in parentheses stands at their mean y in the layout
+    (basis "layout"); a pedestal row likewise by its arms; the skid's cross members under the arms at the
+    platform's arms' mean y weighted by arm mass (ours: the rows do not say which pair is under which
+    arm); the skid's other members and fittings, both ends alike, at its middle (derived: symmetric);
+    a row naming the +Y or -Y end 0.3 m inside it (ours); anything else at the middle (ours: no place in
+    the layout, as run 413 assumed for the whole platform)."""
+    lay, places = layout_places(root, layout)
+    arm_kg = {}
+    for r in mass_rows(root, layout):
+        if r["category"] == "arms":
+            for n in named(r["item"]):
+                arm_kg[n] = float(r["unit_kg"])
+    out = {}
+    for r in mass_rows(root, layout):
+        kg = int(r["qty"]) * float(r["unit_kg"])
+        item = r["item"]
+        names = [n for n in named(item) if n in places]
+        if names:
+            y, basis = sum(places[n] for n in names) / len(names), "layout: mean y of " + "/".join(names)
+        elif r["category"] == "skid" and "under arms" in item:
+            arms = [a for a in lay["arms"] if a.get("rack") == r["platform"]]
+            w = sum(arm_kg.get(a["name"], 1.0) for a in arms)
+            y = sum(arm_kg.get(a["name"], 1.0) * a["base_pos"][1] for a in arms) / w
+            basis = "ours: at the platform's arms, weighted by arm mass"
+        elif r["category"] == "skid":
+            y, basis = 0.0, "derived: a member or fitting symmetric about the skid's middle"
+        elif "+Y end" in item or "-Y end" in item:
+            y = (half_length - 0.3) * (1 if "+Y end" in item else -1)
+            basis = "ours: 0.3 m inside the end the row names"
         else:
-            groups.append([s])
-    trucks = []
-    for g in groups:
-        m, t = margins(figures(g))
-        trucks.append({"trailer": tb["name"], "skids": g, "load_kg": round(sum(loads[s] for s in g), 1),
-                       "gross_kg": round(m["gross"]["figure"], 1), "height_m": m["height"]["figure"],
-                       "legal": fits(g), "margins": m, "tightest": t})
-    return trucks
+            y, basis = 0.0, "ours: mid-skid, no place in the layout"
+        p = out.setdefault(r["platform"], {"kg": 0.0, "moment": 0.0, "placed_kg": 0.0, "rows": []})
+        p["kg"] += kg
+        p["moment"] += kg * y
+        if not basis.startswith("ours"):
+            p["placed_kg"] += kg
+        p["rows"].append([item, round(kg, 3), round(y, 3), basis])
+    res = {}
+    for k, p in sorted(out.items()):
+        res[k] = {"kg": round(p["kg"], 1), "com_m": round(p["moment"] / p["kg"], 4),
+                  "placed_kg": round(p["placed_kg"], 1), "assumed_kg": round(p["kg"] - p["placed_kg"], 1),
+                  "rows": p["rows"]}
+    return res
+
+
+def rollback_loads(rb, load_kg, behind_m):
+    """Run 413's statics (two_trucks.py, RB26): the truck a beam on its steer axle and drive tandem, every
+    mass at its place, x inches behind the front axle; the platform's centre of mass `behind_m` behind its
+    skid's middle. Returns (steer lb, drive tandem lb, gross lb)."""
+    fs = val(rb["chassis_front_share"])
+    c0 = val(rb["cab_back_in"])
+    wb = c0 + val(rb["ca_in"])
+    deck_front = c0 + val(rb["headboard_gap_in"])
+    deck_len = val(rb["deck_ft"]) * 12.0
+    tare = [(val(rb["chassis_lb"]), (1 - fs) * wb), (val(rb["body_lb"]), deck_front + deck_len / 2.0),
+            (val(rb["fluids_lb"]), val(rb["fluids_x_in"]))]
+    skid_in = SKID_LENGTH_M / IN
+    p_lb = load_kg / LB
+    x_p = deck_front + val(rb["skid_nose_in"]) + skid_in / 2.0 + behind_m / IN
+    w = sum(m for m, _ in tare) + p_lb
+    tandem = (sum(m * x for m, x in tare) + p_lb * x_p) / wb
+    return w - tandem, tandem, w
+
+
+SKID_LENGTH_M = 6.058  # the 20 ft footprint (bay/flat_rack.h), as vehicles.json's skid
+
+
+def winch_pull_lb(rb, load_kg, mu):
+    """The pull to drag a platform up the tilted deck on its runners: W (sin a + mu cos a)."""
+    a = math.radians(val(rb["load_angle_deg"]))
+    return load_kg / LB * (math.sin(a) + mu * math.cos(a))
+
+
+def platform_truck(data, s, load_kg, com_m, stowed_top):
+    """Platform s alone on its rollback: each limit, its figure and margin, and whether all hold. The skid
+    may go on either end first (its padeyes are at both ends): the drive tandem is taken with the centre
+    of mass on the rear side of the skid's middle by |com_m|, the worse way round."""
+    lim, rb, sk = data["limits"], data["rollback"], data["skid"]
+    behind = abs(com_m)
+    steer, tandem, gross = rollback_loads(rb, load_kg, behind)
+    _, tandem_fwd, _ = rollback_loads(rb, load_kg, -behind)
+    deck_h = val(rb["deck_height_in"]) * IN
+    top = deck_h + stowed_top
+    figs = {"mass": (load_kg, val(lim["transit_gate_kg"]), "kg"),
+            "drive tandem": (tandem, val(lim["drive_tandem_lb"]), "lb"),
+            "height": (top, val(lim["height_m"]), "m"),
+            "width": (val(sk["width_m"]), val(lim["width_m"]), "m")}
+    m, t = margins(figs)
+    legal = all(x["margin"] >= 0 for x in m.values())
+    winch = val(rb["winch_lb"])
+    pull = winch_pull_lb(rb, load_kg, val(rb["mu_static"]))
+    return {"trailer": rb["name"], "skids": [s], "load_kg": round(load_kg, 1), "com_m": com_m,
+            "com_behind_m": round(behind, 4), "gross_kg": round(gross * LB, 1), "height_m": m["height"]["figure"],
+            "steer_lb": round(steer, 1), "tandem_lb": round(tandem, 1), "tandem_lb_heavy_end_forward": round(tandem_fwd, 1),
+            "deck_height_m": round(deck_h, 5), "legal": legal, "margins": m, "tightest": t,
+            "winch": {"pull_lb": round(pull, 1), "winch_lb": winch, "margin_lb": round(winch - pull, 1),
+                      "mu": val(rb["mu_static"]), "angle_deg": val(rb["load_angle_deg"]),
+                      "pull_poly_lb": round(winch_pull_lb(rb, load_kg, val(rb["mu_poly"])), 1),
+                      "winch_option_lb": val(rb["winch_option_lb"])}}
+
+
+def cell_trucks(data, loads, stowed_top, com):
+    """One platform a truck, a then b (the owner, 2026-12-09; task 422)."""
+    return [platform_truck(data, s, loads[s], com[s], stowed_top[s]) for s in sorted(loads)]
 
 
 def rover_trucks(data, rover, fleet, way):
@@ -174,12 +298,13 @@ def figures(root, stowed_top):
     loads = {"a": card_measure(card, "transit_load_a_kg"), "b": card_measure(card, "transit_load_b_kg")}
     rover = envelope(root)
     fleet = fleet_size(root)
-    cell = cell_trucks(data, loads, stowed_top)
+    centres = along(root, layout, val(data["skid"]["length_m"]) / 2.0)
+    cell = cell_trucks(data, loads, stowed_top, {k: centres[k]["com_m"] for k in loads})
     today = rover_trucks(data, rover, fleet, "today")
     proposed = rover_trucks(data, rover, fleet, "proposed")
     return {"version": vid, "layout": layout,
             "cell": {"mass_kg": card_measure(card, "mass_in_transit_kg"), "loads_kg": loads,
-                     "stowed_top_m": stowed_top, "trucks": cell, "count": len(cell)},
+                     "stowed_top_m": stowed_top, "centre_of_mass": centres, "trucks": cell, "count": len(cell)},
             "rover": rover, "fleet": fleet, "rovers_today": today, "rovers_proposed": proposed,
             "system_trucks": len(cell) + today["count"],
             "system_trucks_proposed": len(cell) + proposed["count"]}
@@ -223,18 +348,29 @@ def tractor(data, xc, y_nose):
     return g
 
 
-def tilt_bed(data, xc, y_nose):
-    tb = data["tilt_bed"]
-    L, low, dh = val(tb["length_m"]), val(tb["lower_deck_m"]), val(tb["deck_height_m"])
-    W, uh, r = val(tb["width_m"]), val(tb["upper_deck_height_m"]), val(tb["wheel_radius_m"])
-    neck = L - low
-    g = [box((xc, y_nose - neck / 2, uh - 0.2), (W / 2, neck / 2, 0.2), DECK, "trailer neck"),
-         box((xc, y_nose - neck - low / 2, dh - 0.06), (W / 2, low / 2, 0.06), DECK, "trailer lower deck"),
-         box((xc, y_nose - neck - low / 2, dh - 0.25), (0.45, low / 2, 0.13), CHASSIS, "trailer main beams")]
-    for y in (y_nose - L + 2.2, y_nose - L + 3.3):
+def rollback(data, xc):
+    """The tandem LCG rollback from its dimensions: the deck's front (headboard) at y = 0, its deck behind
+    (-y), the cab ahead (+y); the front axle cab_back_in ahead of the cab's back, the drive tandem's
+    centre ca_in behind it, its axles 52 in apart (run 413)."""
+    rb = data["rollback"]
+    dh, W = val(rb["deck_height_in"]) * IN, val(rb["width_in"]) * IN
+    deck_len = val(rb["deck_ft"]) * 12.0 * IN
+    gap, c0, ca = val(rb["headboard_gap_in"]) * IN, val(rb["cab_back_in"]) * IN, val(rb["ca_in"]) * IN
+    H, r = val(rb["cab_height_m"]), val(rb["wheel_radius_m"])
+    front = gap + c0
+    tandem = gap + c0 - (c0 + ca)
+    nose = front + 1.0
+    g = [box((xc, (nose - deck_len) / 2, 0.85), (0.5, (nose + deck_len) / 2, 0.15), CHASSIS, "truck frame"),
+         box((xc, -deck_len / 2, dh - 0.08), (W / 2, deck_len / 2, 0.08), DECK, "rollback deck"),
+         box((xc, -deck_len / 2, dh - 0.25), (0.5, deck_len / 2, 0.09), CHASSIS, "rollback subframe"),
+         box((xc, -0.05, dh + 0.6), (W / 2, 0.05, 0.6), CHASSIS, "headboard"),
+         box((xc, gap + 1.0, (H + 1.0) / 2), (1.22, 1.0, (H - 1.0) / 2), CAB, "truck cab"),
+         box((xc, gap + 2.0 + (nose - gap - 2.0) / 2, 1.4), (1.2, (nose - gap - 2.0) / 2, 0.4), CAB, "truck hood"),
+         box((xc, nose + 0.05, 0.75), (1.22, 0.08, 0.22), CHASSIS, "bumper")]
+    for y in (front, tandem - 0.66, tandem + 0.66):
         for s in (-1, 1):
-            g.append(wheel(xc + s * 0.98, y, r, 0.5))
-    return g + tractor(data, xc, y_nose)
+            g.append(wheel(xc + s * 0.95, y, r, 0.55))
+    return g
 
 
 def flatbed(data, xc, y_nose):
@@ -308,25 +444,23 @@ def rack_centre_x(root, layout):
 
 
 def cell_on_trucks(root, data, fig, x0=0.0):
-    """Dressing parts for the cell's trucks: geoms, the platform moves, and the first truck's
-    centre and length."""
+    """Dressing parts for the cell's trucks: geoms and the platform moves, one platform a rollback, its
+    skid's front end at the headboard and the layout's +Y end toward the cab."""
     layout = fig["layout"]
     rx = rack_centre_x(root, layout)
-    tb, sk = data["tilt_bed"], data["skid"]
-    L, low, dh = val(tb["length_m"]), val(tb["lower_deck_m"]), val(tb["deck_height_m"])
+    rb, sk = data["rollback"], data["skid"]
+    dh = val(rb["deck_height_in"]) * IN
     geoms, moves = [], []
     for i, t in enumerate(fig["cell"]["trucks"]):
         xc = x0 + i * TRUCK_PITCH_M
-        geoms += tilt_bed(data, xc, 0.0)
-        y = -(L - low) - SKID_NOSE_M
+        geoms += rollback(data, xc)
         for s in t["skids"]:
-            yc = y - val(sk["length_m"]) / 2
+            yc = -val(rb["skid_nose_in"]) * IN - val(sk["length_m"]) / 2
             geoms += skid(data, xc, yc, dh)
             # The layout's platform s: centre (-rx, 0) for a, (+rx, 0) for b (no b_shift on a lane).
             ox = xc + (rx if s == "a" else -rx)
             moves.append({"x_min": -50.0 if s == "a" else 0.0, "x_max": 0.0 if s == "a" else 50.0,
                           "offset": [round(ox, 4), round(yc, 4), round(dh, 4)]})
-            y -= val(sk["length_m"]) + SKID_GAP_M
     return geoms, moves
 
 
@@ -350,7 +484,7 @@ def rovers_on_trucks(data, fig, way, x0):
 
 
 PICTURES = {
-    "cell": "the chosen cell stowed on its truck(s)",
+    "cell": "the chosen cell stowed on its trucks, one platform a tandem LCG rollback",
     "working": "the same cell set down and working, from the same camera",
     "fleet": "the reference fleet on its trucks, today's rover",
     "fleet_proposed": "the fleet on its trucks with the rover 328 proposes (proposed)",
@@ -362,15 +496,14 @@ def dressings(root, data, fig):
     """Each picture: its dressing, the viewer's state arguments and its camera."""
     out = {}
     hide = ["two_flat_racks_frame"]
-    L = val(data["tilt_bed"]["length_m"])
     n_cell = fig["cell"]["count"]
-    # 1. The cell on its truck(s): a person beside the first skid, right side.
+    # 1. The cell on its trucks: a person beside the first skid, right side.
     g, moves = cell_on_trucks(root, data, fig)
-    g += person(data, 2.1, -6.6)
+    g += person(data, -2.1, -3.0)
     span = (n_cell - 1) * TRUCK_PITCH_M
     out["cell"] = {"dress": {"hide_bodies": hide, "moves": moves, "geoms": g},
                    "state": ["--state", "stowed"],
-                   "camera": {"lookat": [span / 2, -6.0, 1.9], "distance": 17.0 + 2 * span,
+                   "camera": {"lookat": [span / 2, -2.5, 2.0], "distance": 15.0 + 2 * span,
                               "azimuth": 205.0, "elevation": -8.0}}
     # 2. Working, from the same camera about the cell's own centre: the plan at an instant.
     rx = rack_centre_x(root, fig["layout"])
@@ -409,8 +542,8 @@ def dressings(root, data, fig):
 
 DRAWN = {
     "cell": "the cell (arms, pedestals, stocks, items) is the layout's own stowed model as the checker's "
-            "transport rows build it, moved onto the deck; the skids (run 325's), the trailer, the tractor and "
-            "the person are drawn from dimensions",
+            "transport rows build it, each platform moved onto its own rollback's deck; the skids (run 325's), "
+            "the rollbacks and the person are drawn from dimensions",
     "working": "the layout and its committed plan at that instant (arms, platforms, rover, bay), as the "
                "viewer plays it; the person is drawn",
     "fleet": "everything is drawn from dimensions: the rovers from the envelope (body, wheels, masts down), "
