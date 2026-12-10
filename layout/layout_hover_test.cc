@@ -64,9 +64,9 @@ struct World {
   double down_free = 0.0;
   double move0 = 0.0, move1 = 0.0;
   double pose0 = 0.0, pose1 = 0.0;
-  int asked = 0;
+  mutable int asked = 0;  // Calls, counted by a const call (HoverAtApproach takes it by const reference).
 
-  Conflict operator()(const Block& b, double s) {
+  Conflict operator()(const Block& b, double s) const {
     ++asked;
     Conflict out;
     auto hit = [&](double t) {
