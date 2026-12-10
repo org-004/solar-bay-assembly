@@ -1,17 +1,17 @@
 {
   "benban": {
-    "commit": "3b8dff2+changes",
-    "fingerprint": "7f3c4a818c38d9c2",
-    "record": "a445928a6e799d63"
+    "commit": "983b206",
+    "fingerprint": "5def4f5faad84167",
+    "record": "f6e8f5e847c0a4b1"
   },
   "site": {
-    "commit": "3b8dff2+changes",
-    "fingerprint": "b0bfb166ab6fd7e3",
-    "record": "788c76d2b4251788"
+    "commit": "983b206",
+    "fingerprint": "a4de4e17b2405225",
+    "record": "f0e00a01e11046b3"
   },
   "us": {
-    "commit": "3b8dff2+changes",
-    "fingerprint": "711942c74e14d9fa",
-    "record": "8f5ba649c9dcfa93"
+    "commit": "983b206",
+    "fingerprint": "cd6451c919b7aa02",
+    "record": "efc20afa408425ce"
   }
 }

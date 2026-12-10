@@ -1,7 +1,7 @@
 {
   "cases": [
     {
-      "commit": "3b8dff2+changes",
+      "commit": "983b206",
       "days": {
         "high": 253.1,
         "low": 231.3,
@@ -55,7 +55,7 @@
       }
     },
     {
-      "commit": "3b8dff2+changes",
+      "commit": "983b206",
       "days": {
         "high": 269.3,
         "low": 243.6,
@@ -110,7 +110,7 @@
     }
   ],
   "command": "python3 site/site_case.py",
-  "commit": "3b8dff2+changes",
-  "fingerprint": "4894636e8510626c",
+  "commit": "983b206",
+  "fingerprint": "6fd3e8498a56bf9e",
   "site_file": "site/sites/fifth_standard.json"
 }
