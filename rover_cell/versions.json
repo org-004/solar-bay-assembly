@@ -949,14 +949,23 @@
       "m8": {
         "layout": {
           "path": "rover_cell/layouts/rover_cell_line_q_m8.json",
-          "sha256": "80dbb46f30f26e8c777e88754001f73823aec07779a9ccf992fa154f12408ee5"
+          "sha256": "da9cdf580829dd44943e45c3f51a5dc9f9f636b01c03b5b5f9bc7c7c084c75bc"
         },
         "plan": {
           "path": "rover_cell/plans/rover_cell_line_q_m8.json",
-          "sha256": "4eb4a846a836f8972e3f887b87e349fb9f059591d816e750ce118ff56844cc99"
+          "sha256": "95b6d4d755535f7236e8d906c382406b0d7944a6f7a89c52a85ed59a336cf900"
         },
         "scores": "rover_cell/scores/rover_cell_line_q_m8.json"
-      }
+      },
+      "rehashed": [
+        {
+          "date": "2026-12-10",
+          "commit": "this",
+          "why": "Task 464 (C13, interfaces/rover_envelope.json): the 8-module bay is gripped at hold_3/hold_7 from its plain end (hold_2/hold_6 from its neck, which leads into the row in the field), so the twin rover_cell_line_q_m8 is make_m8.py's output with the 9-module bay's grips and was planned again (a re-gripped plan is not re-stamped: line P's passed the rivet arms' tools 23.5 mm from the hold_3 cradle): cycle 135.30 -> 135.90 s at 8, mix 16.337 -> 16.372 s a module; the 9-module layout, plan and every station unchanged.",
+          "m8_layout_sha256_was": "80dbb46f30f26e8c777e88754001f73823aec07779a9ccf992fa154f12408ee5",
+          "m8_plan_sha256_was": "4eb4a846a836f8972e3f887b87e349fb9f059591d816e750ce118ff56844cc99"
+        }
+      ]
     }
   ]
 }
