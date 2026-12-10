@@ -39,9 +39,18 @@ build --per_file_copt=^field_placement/.*\.cc$@-ffp-contract=off
 build -c opt
 build --per_file_copt=^external/mujoco.*@-Wno-error=maybe-uninitialized
 
+# MuJoCo at -O3 (task 460). A placement sweep is 97.5% MuJoCo's stepping, and
+# the toolchain's -O2 left 14% of it on the table: at -O3 a sweep costs 0.85x
+# the CPU-seconds in a slot, with the sweep's lines, the chosen layout's plan,
+# check report and fault count byte for byte the same under GCC 14.2 (slots)
+# and GCC 13.3 (CI). Scoped to MuJoCo: -O3 on this repository's own code moves
+# plans and check reports in their last digit.
+build --per_file_copt=^external/mujoco.*@-O3
+
 # The same as a config, so that commands written with --config=opt still work.
 build:opt -c opt
 build:opt --per_file_copt=^external/mujoco.*@-Wno-error=maybe-uninitialized
+build:opt --per_file_copt=^external/mujoco.*@-O3
 
 # For an agent working beside others, each in its own worktree:
 #   bazel test --config=opt --config=agent //:cell_test
