@@ -85,6 +85,7 @@ Stock ReadStock(const nlohmann::json& j, const std::string& path);
 Way ReadWay(const nlohmann::json& j, const std::string& path);
 Work ReadWork(const nlohmann::json& j, const std::string& path);
 Item ReadItem(const nlohmann::json& j, const std::string& path);
+Canopy ReadCanopy(const nlohmann::json& j, const std::string& path);
 
 // Reads a "points" string: "all", or numbers and ranges such as
 // "0-11,14,20-23", both ends included, each number in 0 .. count - 1.

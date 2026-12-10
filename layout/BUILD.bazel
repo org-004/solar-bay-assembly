@@ -169,9 +169,11 @@ cc_library(
 # Every layout loads; the chosen one's model agrees with its file and
 # nothing in it overlaps.
 #   bazel test --config=opt //layout:layout_model_test --test_output=all
+# Medium since task 430: EveryModelCompiles loads every layout (54 s of 60 under a
+# loaded check.sh with line Q's two files added).
 cc_test(
     name = "layout_model_test",
-    size = "small",
+    size = "medium",
     srcs = ["layout_model_test.cc"],
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES,
     env = LAYOUT_ENV,
@@ -690,6 +692,58 @@ cc_test(
         ":layout",
         ":layout_check",
         ":layout_model",
+        "@googletest//:gtest_main",
+    ],
+)
+
+# The shade canopy against a plan (task 430, layout/layout_canopy.h): the least
+# distance from every arm to it and the highest arm point under its roof.
+#   bazel run //layout:canopy_margins -- rover_cell_line_q
+cc_library(
+    name = "layout_canopy",
+    srcs = ["layout_canopy.cc"],
+    hdrs = ["layout_canopy.h"],
+    deps = [
+        ":layout",
+        ":layout_model",
+        ":layout_player",
+        "@mujoco",
+    ],
+)
+
+cc_binary(
+    name = "canopy_margins",
+    srcs = ["canopy_margins.cc"],
+    data = LAYOUT_ONLY_FILES + LAYOUT_MODEL_FILES + PLAN_FILES,
+    env = LAYOUT_ENV | CHECK_REPORT_ENV | {"PLAN_DIR": "rover_cell/plans"},
+    deps = [
+        ":layout",
+        ":layout_canopy",
+        ":layout_check",
+        ":layout_player",
+        ":layout_plan_data",
+        ":layout_report",
+    ],
+)
+
+# Line Q's plans keep every arm under the canopy and 50 mm from it; a lowered
+# roof fails (task 430).
+#   bazel test --config=agent //layout:canopy_test --test_output=all
+cc_test(
+    name = "canopy_test",
+    size = "large",
+    srcs = ["canopy_test.cc"],
+    data = LAYOUT_ONLY_FILES + LAYOUT_MODEL_FILES + PLAN_FILES,
+    env = LAYOUT_ENV | CHECK_REPORT_ENV | {"PLAN_DIR": "rover_cell/plans"},
+    tags = takes_mib(1200),
+    deps = [
+        ":layout",
+        ":layout_canopy",
+        ":layout_check",
+        ":layout_model",
+        ":layout_player",
+        ":layout_plan_data",
+        ":layout_report",
         "@googletest//:gtest_main",
     ],
 )

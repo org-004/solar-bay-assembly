@@ -226,6 +226,9 @@ struct LayoutHandles {
   std::vector<std::vector<int>> pallet_place_geoms;
   std::map<std::string, std::vector<int>> stock_geoms;
   std::map<std::string, std::vector<int>> item_geoms;
+  // [part name]: the canopy's geoms (layout/layout_parts.h, Canopy), deployed
+  // or, in a stowed model, stowed.
+  std::map<std::string, std::vector<int>> canopy_geoms;
   // A mocap body with one see-through cylinder for each free space of
   // bay/sources.md, none of which collides: the checker moves the body
   // to a fastening point, its z along the way the tool travels, and measures

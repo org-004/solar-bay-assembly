@@ -173,6 +173,14 @@ LayoutHandles FindHandles(const mjModel& model, const Layout& layout) {
     std::vector<int> g = geoms_of_body(body_id("item_" + item.name));
     if (!g.empty()) h.item_geoms[item.name] = g;
   }
+  if (layout.canopy) {
+    for (const CanopyPart& part : layout.canopy->parts) {
+      std::vector<int> g = geoms_of_body(body_id("canopy_" + part.name));
+      if (!g.empty()) h.canopy_geoms[part.name] = g;
+    }
+    std::vector<int> g = geoms_of_body(body_id("canopy_ceiling"));
+    if (!g.empty()) h.canopy_geoms["ceiling"] = g;
+  }
   const int probe = body_id("probe");
   if (probe >= 0) {
     h.probe_mocap = m->body_mocapid[probe];

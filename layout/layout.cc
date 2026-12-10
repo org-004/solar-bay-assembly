@@ -56,7 +56,7 @@ Layout ReadOnPlatforms(const Json& j) {
            {"order", "staging", "retreat_legs", "approach_legs", "path_tries", "move_rounding",
             "swage_after_pins", "borrowed_last", "sample_s", "stowed_apart",
             "modules_while_bolting", "bay_modules", "first_rail_early", "ways_when_clear",
-            "line"});
+            "line", "canopy"});
   }
   l.bay_modules = BayModulesOf(j);
   ReadLine(j, &l);  // Before the work: a line has no hole points (layout/layout_line.h).
@@ -211,6 +211,7 @@ Layout ReadOnPlatforms(const Json& j) {
     if (!(sample > 0.0 && sample <= kMaxSampleS)) throw LayoutError("sample_s", "is not in (0, 0.05] s");
     l.sample_s = sample;
   }
+  if (j.contains("canopy")) l.canopy = ReadCanopy(j.at("canopy"), "canopy");  // layout/layout_parts.h
   if (j.contains("stowed_apart")) {  // layout/layout.h
     l.stowed_apart = Bool(j.at("stowed_apart"), "stowed_apart");
   }
