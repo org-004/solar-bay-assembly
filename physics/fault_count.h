@@ -173,6 +173,17 @@ using FaultMargins = std::map<std::string, FaultMargin>;
 void NoteMargin(FaultMargins* margins, const std::string& check, double value, double limit, double room,
                 const std::string& unit, const std::string& where);
 
+// The joints' figures over a count (task 419): the worst joint's error along
+// the tube against its capture, where it was, and the largest term a bowed
+// tube gave any joint.
+struct JointFigures {
+  double worst_mm = 0.0;
+  int bay = -1, module = -1;
+  std::string type;
+  double bow_largest_mm = 0.0;
+  int joints = 0;
+};
+
 struct FaultCount {
   bool ok = false;
   std::string error;
@@ -195,6 +206,7 @@ struct FaultCount {
     bool wet = false;
   };
   std::vector<GripRow> grips;
+  JointFigures joints;
   std::map<std::string, int> by_kind;
   // Zero spreads: whether bay 0 of each type matches the committed record.
   std::string agreement;
@@ -221,10 +233,11 @@ std::vector<std::vector<FaultRun>> RunBays(const std::vector<const BayType*>& ty
                                          int threads);
 
 // The faults of one bay from its runs.
-// With `margins`, each check's room is noted there too (NoteMargin).
+// With `margins`, each check's room is noted there too (NoteMargin); with
+// `joints`, its joints' figures widened into it.
 std::vector<Fault> BayFaults(const BayType& type, int bay, const std::vector<FaultRun>& runs,
                              const Draws& draws, double joint_capture_mm,
-                             FaultMargins* margins = nullptr);
+                             FaultMargins* margins = nullptr, JointFigures* joints = nullptr);
 
 // The whole count.
 FaultCount CountFaults(const FaultCountOptions& options, const ModelPaths& paths);

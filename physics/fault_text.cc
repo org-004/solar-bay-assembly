@@ -175,6 +175,13 @@ std::string FaultRecordJson(const FaultCount& c, const FaultTables& tables) {
   }
   j["sensitivity"] = sens;
   j["agreement"] = c.agreement;
+  if (c.joints.joints > 0) {
+    j["joints"] = {{"joints", c.joints.joints},
+                   {"worst_mm", Round(c.joints.worst_mm)},
+                   {"worst_at", {{"bay", c.joints.bay}, {"layout", c.joints.type}, {"module", c.joints.module}}},
+                   {"capture_mm", Round(c.joint_capture_mm)},
+                   {"tube_bow_largest_mm", Round(c.joints.bow_largest_mm)}};
+  }
   if (!c.grips.empty()) {
     // Each take's grip, the most friction needed first.
     std::vector<FaultCount::GripRow> g = c.grips;

@@ -342,7 +342,8 @@ double MaxRatio(const std::optional<std::array<double, 7>>& r) {
 }  // namespace
 
 std::vector<Fault> BayFaults(const BayType& type, int bay, const std::vector<FaultRun>& runs,
-                             const Draws& draws, double joint_capture_mm, FaultMargins* margins) {
+                             const Draws& draws, double joint_capture_mm, FaultMargins* margins,
+                             JointFigures* joints) {
   const FaultTables& tables = draws.tables();
   const CheckReport& report = type.world->report;
   std::vector<Fault> out;
@@ -617,6 +618,19 @@ std::vector<Fault> BayFaults(const BayType& type, int bay, const std::vector<Fau
       NoteMargin(margins, "joint", worst, joint_capture_mm, joint_capture_mm - std::abs(worst), "mm",
                  type.name + " bay " + std::to_string(bay) + " module " + std::to_string(m) + " side " +
                      std::to_string(side));
+      if (joints != nullptr) {
+        ++joints->joints;
+        if (std::abs(worst) > std::abs(joints->worst_mm)) {
+          joints->worst_mm = worst;
+          joints->bay = bay;
+          joints->module = m;
+          joints->type = type.name;
+        }
+        for (const double xh : {-0.5 * span_mm, 0.5 * span_mm}) {
+          const double b = std::abs(xh * (slope(0.5 * (rail_at(m) + rail_at(m + 1))) - slope(rail_at(rail))));
+          joints->bow_largest_mm = std::max(joints->bow_largest_mm, b);
+        }
+      }
       if (std::abs(worst) > joint_capture_mm) {
         stopped = true;
         Fault f;
@@ -936,19 +950,19 @@ FaultCount CountFaults(const FaultCountOptions& options, const ModelPaths& paths
   out.bays *= reuse;
   out.modules *= reuse;
   auto all_faults = [&](const Draws& d, const std::vector<std::vector<FaultRun>>& r,
-                        FaultMargins* margins = nullptr) {
+                        FaultMargins* margins = nullptr, JointFigures* joints = nullptr) {
     std::vector<Fault> f;
     for (int j = 0; j < reuse; ++j) {
       for (size_t b = 0; b < bays.size(); ++b) {
         const int bay = bays[b].first + j * static_cast<int>(bays.size());
         const std::vector<Fault> one =
-            BayFaults(*types[bays[b].second], bay, r[b], d, out.joint_capture_mm, margins);
+            BayFaults(*types[bays[b].second], bay, r[b], d, out.joint_capture_mm, margins, joints);
         f.insert(f.end(), one.begin(), one.end());
       }
     }
     return f;
   };
-  out.faults = all_faults(draws, runs, &out.margins);
+  out.faults = all_faults(draws, runs, &out.margins, &out.joints);
   for (const Fault& f : out.faults) {
     if (f.kind == "run_failed") {
       out.error = "bay " + std::to_string(f.bay) + " (" + f.type + "), " + f.operation + ": " + f.cause;
