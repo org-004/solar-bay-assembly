@@ -11,6 +11,8 @@
 
 #include <nlohmann/json.hpp>
 
+#include "layout/gate_rules.h"
+
 namespace cell::layout {
 
 namespace {
@@ -24,27 +26,35 @@ Count MakeCount(const std::string& kind, int count) {
   return c;
 }
 
+// A gate whose limit is a rule (layout/gate_rules.json, task 453) is written
+// without its limit, sense and verdict: they are made where the card is read.
 OJson GateJson(const Gate& g) {
+  const bool ruled = GateRuleOf(g.name) != nullptr;
   OJson e = OJson::object();
   e["name"] = g.name;
   e["figure"] = g.figure;
-  e["limit"] = g.limit;
+  if (!ruled) e["limit"] = g.limit;
   e["unit"] = g.unit;
-  e["holds"] = g.holds;
-  e["pass"] = g.pass;
+  if (!ruled) {
+    e["holds"] = g.holds;
+    e["pass"] = g.pass;
+  }
   e["basis"] = g.basis;
   return e;
 }
 
+// A card written before task 453 holds every gate's limit and verdict: they
+// are read, and a ruled gate's are then made from its rule as for any card.
 Gate GateOf(const nlohmann::json& e) {
   Gate g;
   g.name = e.at("name").get<std::string>();
   g.figure = e.at("figure").get<double>();
-  g.limit = e.at("limit").get<double>();
+  if (e.contains("limit")) g.limit = e.at("limit").get<double>();
   g.unit = e.at("unit").get<std::string>();
-  g.holds = e.at("holds").get<std::string>();
-  g.pass = e.at("pass").get<bool>();
+  if (e.contains("holds")) g.holds = e.at("holds").get<std::string>();
+  if (e.contains("pass")) g.pass = e.at("pass").get<bool>();
   g.basis = e.at("basis").get<std::string>();
+  if (!ApplyGateRule(&g) && !e.contains("limit")) g.pass = false;  // no limit and no rule: it fails
   return g;
 }
 

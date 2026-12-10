@@ -622,6 +622,12 @@ std::vector<int> RackGeoms(const Layout& layout, const mjModel& m,
     auto it = h.item_geoms.find(item.name);
     if (item.rack == rack && it != h.item_geoms.end()) add(it->second);
   }
+  if (layout.canopy) {
+    for (const CanopyPart& p : layout.canopy->parts) {
+      auto it = h.canopy_geoms.find(p.name);
+      if (p.rack == rack && it != h.canopy_geoms.end()) add(it->second);
+    }
+  }
   return out;
 }
 
@@ -696,16 +702,16 @@ void TwoRackEnvelopeRows(const Layout& layout, const Scene& s,
 // What a rack's things weigh in transit, by component; the row's detail.
 void TwoRackMassRows(const Layout& layout, std::vector<CheckRow>* rows) {
   for (const char* rack : {"a", "b"}) {
-    double sum[5] = {};
-    static const char* parts[5] = {"arms", "tracks", "tools", "holder",
-                                   "items inside"};
+    double sum[6] = {};
+    static const char* parts[6] = {"arms", "tracks", "tools", "holder",
+                                   "items inside", "canopy"};
     double total = 0.0;
     for (const MassPart& part : TransportMassParts(layout)) {
       if (part.rack != rack) continue;
       // Counted as layout/scorecard.md counts the mass in transit: stocks
       // inside hold infed parts and are left out.
       if (part.component == "stocks inside") continue;
-      for (int i = 0; i < 5; ++i) {
+      for (int i = 0; i < 6; ++i) {
         if (part.component == parts[i]) sum[i] += part.mass_kg;
       }
       total += part.mass_kg;
@@ -714,9 +720,11 @@ void TwoRackMassRows(const Layout& layout, std::vector<CheckRow>* rows) {
                         total, "kg", flat_rack::kTransitMassLimitKg,
                         total <= flat_rack::kTransitMassLimitKg,
                         Fmt("arms %.0f, tracks %.0f, tools %.1f, holder %.0f, "
-                            "items inside %.0f; stocks inside left out as infed "
+                            "items inside %.0f%s; stocks inside left out as infed "
                             "parts, as layout/scorecard.md counts",
-                            sum[0], sum[1], sum[2], sum[3], sum[4])));
+                            sum[0], sum[1], sum[2], sum[3], sum[4],
+                            layout.canopy ? Fmt(", canopy stowed %.0f", sum[5]).c_str()
+                                          : "")));
   }
 }
 
@@ -850,6 +858,9 @@ std::vector<CheckRow> FlatRackTransportRows(const Layout& working,
   for (const Item& it : layout.items) {
     if (it.travels_inside) on_deck("item " + it.name, it.boxes, it.rack);
   }
+  if (layout.canopy) {
+    for (const CanopyPart& p : layout.canopy->parts) on_deck("canopy " + p.name, p.stowed, p.rack);
+  }
 
   // Mass.
   TwoRackMassRows(layout, &rows);
@@ -873,6 +884,11 @@ std::vector<MassPart> TransportMassParts(const Layout& layout) {
   }
   for (const Stock& st : layout.stocks) {
     if (!st.outside) parts.push_back({"stocks inside", st.name, st.mass_kg, st.rack});
+  }
+  if (layout.canopy) {  // Task 430: it travels stowed on its platform.
+    for (const CanopyPart& p : layout.canopy->parts) {
+      parts.push_back({"canopy", "canopy " + p.name, p.mass_kg, p.rack});
+    }
   }
   return parts;
 }

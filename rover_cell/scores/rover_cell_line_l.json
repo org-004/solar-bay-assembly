@@ -361,10 +361,7 @@
     {
       "name": "check_rows_failed",
       "figure": 0.0,
-      "limit": 0.0,
       "unit": "rows",
-      "holds": "<=",
-      "pass": true,
       "basis": "rows of check_layout that do not pass, of 933"
     },
     {
@@ -388,20 +385,14 @@
     {
       "name": "transit_load_a_kg",
       "figure": 6564.2,
-      "limit": 10700.0,
       "unit": "kg",
-      "holds": "<=",
-      "pass": true,
-      "basis": "platform a's rows of rover_cell/mass/rows.csv against the owner's gate for one platform on its own 20 ft truck (2026-12-09; run 413: a tandem low-deck rollback's drive tandem)"
+      "basis": "platform a's rows of rover_cell/mass/rows.csv"
     },
     {
       "name": "transit_load_b_kg",
       "figure": 3806.2,
-      "limit": 10700.0,
       "unit": "kg",
-      "holds": "<=",
-      "pass": true,
-      "basis": "platform b's rows of rover_cell/mass/rows.csv against the owner's gate for one platform on its own 20 ft truck (2026-12-09; run 413: a tandem low-deck rollback's drive tandem)"
+      "basis": "platform b's rows of rover_cell/mass/rows.csv"
     },
     {
       "name": "motor_torque_ratio",
@@ -415,11 +406,8 @@
     {
       "name": "s_per_module",
       "figure": 17.866488,
-      "limit": 18.0,
       "unit": "s",
-      "holds": "<",
-      "pass": true,
-      "basis": "seconds a module over the mix (three bays of 8 and three of 9), the owner's gate (2026-12-08)"
+      "basis": "seconds a module over the mix (three bays of 8 and three of 9)"
     }
   ],
   "torque": [

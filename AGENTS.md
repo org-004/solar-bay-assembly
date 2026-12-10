@@ -38,6 +38,12 @@ to work. Tell a subagent you brief to read it first.
   `Publish: <what> at <sha>`. A branch changes sources and adds its own new files (a version's
   card, GIF or records). `tools/check.sh` fails a branch that changes a derived file and prints
   the command that puts `origin/main`'s back: `python3 tools/publish/publish.py restore`.
+  Each generator reruns only when what it declares it reads moved (task 453): a generator that
+  starts reading a new file fails `check.sh` until `GENERATORS` (`tools/publish/publish.py`)
+  declares it (`python3 tools/publish/publish.py audit` checks every one).
+- **A gate's limit is a rule, not a card's** (task 453): the limits of `check_rows_failed`, the
+  transit mass gates and `s_per_module` are `layout/gate_rules.json` with
+  `//layout:gate_rules_test`; a change of one rewrites no card under `rover_cell/scores/`.
 - Read a failing test's output in the terminal, not under Bazel's output directories.
 
 ## Where things go

@@ -3,7 +3,7 @@
   "layout_sha256": "508f6b2b4f7ad01f4ef80d87d45dbe92f785957d4fa985473ad96e1585eb71d0",
   "plan_sha256": "b11b29c32d3e3f8b80ff6a6b17f4b1d1b60993a2035f63a0be4ffcde99b3f7b6",
   "rates_sha256": "92ab60e5a186cfa526dc292ba67cf3583391499d692475f143aaa1287ab63614",
-  "physics_sha256": "e70f086fe5513ee98327f11c85609a8c518e74a587491161ec00f8878d048a29",
+  "physics_sha256": "e478ad023fec7f1ad45b32a698bd969b6bf03e70bb9a8e2fe04721632f1af5c7",
   "measures": [
     {
       "name": "cycle_s",
@@ -361,10 +361,7 @@
     {
       "name": "check_rows_failed",
       "figure": 0.0,
-      "limit": 0.0,
       "unit": "rows",
-      "holds": "<=",
-      "pass": true,
       "basis": "rows of check_layout that do not pass, of 951"
     },
     {
@@ -388,20 +385,14 @@
     {
       "name": "transit_load_a_kg",
       "figure": 5554.6,
-      "limit": 10700.0,
       "unit": "kg",
-      "holds": "<=",
-      "pass": true,
-      "basis": "platform a's rows of rover_cell/mass/rows.csv against the owner's gate for one platform on its own 20 ft truck (2026-12-09; run 413: a tandem low-deck rollback's drive tandem)"
+      "basis": "platform a's rows of rover_cell/mass/rows.csv"
     },
     {
       "name": "transit_load_b_kg",
       "figure": 4737.2,
-      "limit": 10700.0,
       "unit": "kg",
-      "holds": "<=",
-      "pass": true,
-      "basis": "platform b's rows of rover_cell/mass/rows.csv against the owner's gate for one platform on its own 20 ft truck (2026-12-09; run 413: a tandem low-deck rollback's drive tandem)"
+      "basis": "platform b's rows of rover_cell/mass/rows.csv"
     },
     {
       "name": "motor_torque_ratio",
@@ -415,11 +406,8 @@
     {
       "name": "s_per_module",
       "figure": 16.034264,
-      "limit": 18.0,
       "unit": "s",
-      "holds": "<",
-      "pass": true,
-      "basis": "seconds a module over the mix (three bays of 8 and three of 9), the owner's gate (2026-12-08)"
+      "basis": "seconds a module over the mix (three bays of 8 and three of 9)"
     }
   ],
   "torque": [

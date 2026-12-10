@@ -15,15 +15,11 @@
    "plan_sha256": "64cfd6dadc687e69cf93b9604e183653960791d2bb85569c7cefd4178fbcd57d"
   }
  ],
- "command": "bazel run --config=opt //physics:count_faults -- --slots 7.1x13.5 --sensitivity-rows tube_hole_round --write",
+ "command": "bazel run --config=opt //physics:count_faults -- rover_cell_line_p --slots 7.1x13.5 --modules 153 --sensitivity-rows module_hole_rows,module_outline,module_hole_edge,tube_hole_along,tube_hole_across,rail_slot,kr210_repeatability,kr210_approach,kr210_trueness,kr210_fit,kr210_compliance,kr210_crosstalk,kr210_look_yaw,rail_repeatability,rail_hand_eye,rail_arm_error,rail_trueness,rail_fit,rail_in_gripper,rail_compliance,rail_thermal,rail_crosstalk,rivet_repeatability,rivet_hand_eye,rivet_arm_error,rivet_trueness,rivet_fit,rivet_in_nose,rivet_slot_edges,rivet_float_return,rivet_compliance,rivet_thermal,rivet_crosstalk,nut_repeatability,nut_hand_eye,nut_arm_error,nut_trueness,nut_fit,nut_thermal,glass_wet,cup_friction_wet,tube_bow --write",
  "seed": 1,
  "zero": false,
  "scale": {},
- "hole_scatter_faults": {},
- "tables_sha256": "c9a4847b7bfbc37158c1f4d6538f19056a0044648cd2c8f49c9a68b111bdb14d693f53afd3509d94c10e94e1ad8b6f0fea2955657a2ad5799ac7f1aba327367fcd4be750f402bfaf5f6074872f1acd079d5be1b257b6048004fc6f99be14ae6d",
- "rail_hold": "level",
- "tab_mm": 12.0,
- "rail_hold_keep_mm": 0.34,
+ "tables_sha256": "4df3c71ad1ff51bfc5cca79d7dd0718217872536df74788352f24a065d1a27771a35b4dc837c975406908a5a4e7de2182e6b3df8905149e7efeb771abca83cec6819ec54849a3c9e5e24e359245b154db99579b5e493dac86c0d2ad11f9e1d0c",
  "slots": "7.1x13.5",
  "joint_capture_mm": 3.65,
  "reuse": 1,
@@ -53,23 +49,75 @@
  "most_sensitive": [
   {
    "kind": "grip_slip",
-   "row": "tube_hole_round",
-   "at_half": 49,
+   "row": "glass_wet",
+   "at_half": 7,
    "at_1": 49,
-   "at_twice": 49
+   "at_twice": 71
   },
   {
-   "kind": "rail_roll",
-   "row": "tube_hole_round",
+   "kind": "rail_tab_unseated",
+   "row": "tube_hole_across",
    "at_half": 0,
    "at_1": 0,
-   "at_twice": 15
+   "at_twice": 21
   }
  ],
  "sensitivity": [
   {
-   "row": "tube_hole_round",
-   "physics": true,
+   "row": "module_hole_rows",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49
+   },
+   "at_half": {
+    "grip_slip": 49
+   },
+   "at_twice": {
+    "grip_slip": 49
+   }
+  },
+  {
+   "row": "module_outline",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49
+   },
+   "at_half": {
+    "grip_slip": 49
+   },
+   "at_twice": {
+    "grip_slip": 49
+   }
+  },
+  {
+   "row": "module_hole_edge",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49
+   },
+   "at_half": {
+    "grip_slip": 49
+   },
+   "at_twice": {
+    "grip_slip": 49
+   }
+  },
+  {
+   "row": "tube_hole_along",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49
+   },
+   "at_half": {
+    "grip_slip": 49
+   },
+   "at_twice": {
+    "grip_slip": 49
+   }
+  },
+  {
+   "row": "tube_hole_across",
+   "physics": false,
    "at_zero": {
     "grip_slip": 49
    },
@@ -78,14 +126,493 @@
    },
    "at_twice": {
     "grip_slip": 49,
-    "rail_roll": 15
+    "rail_tab_unseated": 21
+   }
+  },
+  {
+   "row": "rail_slot",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49
+   },
+   "at_half": {
+    "grip_slip": 49
+   },
+   "at_twice": {
+    "grip_slip": 49
+   }
+  },
+  {
+   "row": "kr210_repeatability",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49
+   },
+   "at_half": {
+    "grip_slip": 49
+   },
+   "at_twice": {
+    "grip_slip": 49
+   }
+  },
+  {
+   "row": "kr210_approach",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49
+   },
+   "at_half": {
+    "grip_slip": 49
+   },
+   "at_twice": {
+    "grip_slip": 49
+   }
+  },
+  {
+   "row": "kr210_trueness",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49
+   },
+   "at_half": {
+    "grip_slip": 49
+   },
+   "at_twice": {
+    "grip_slip": 49
+   }
+  },
+  {
+   "row": "kr210_fit",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49
+   },
+   "at_half": {
+    "grip_slip": 49
+   },
+   "at_twice": {
+    "grip_slip": 49
+   }
+  },
+  {
+   "row": "kr210_compliance",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49
+   },
+   "at_half": {
+    "grip_slip": 49
+   },
+   "at_twice": {
+    "grip_slip": 49
+   }
+  },
+  {
+   "row": "kr210_crosstalk",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49
+   },
+   "at_half": {
+    "grip_slip": 49
+   },
+   "at_twice": {
+    "grip_slip": 49
+   }
+  },
+  {
+   "row": "kr210_look_yaw",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49
+   },
+   "at_half": {
+    "grip_slip": 49
+   },
+   "at_twice": {
+    "grip_slip": 49
+   }
+  },
+  {
+   "row": "rail_repeatability",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49
+   },
+   "at_half": {
+    "grip_slip": 49
+   },
+   "at_twice": {
+    "grip_slip": 49
+   }
+  },
+  {
+   "row": "rail_hand_eye",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49
+   },
+   "at_half": {
+    "grip_slip": 49
+   },
+   "at_twice": {
+    "grip_slip": 49
+   }
+  },
+  {
+   "row": "rail_arm_error",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49
+   },
+   "at_half": {
+    "grip_slip": 49
+   },
+   "at_twice": {
+    "grip_slip": 49
+   }
+  },
+  {
+   "row": "rail_trueness",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49
+   },
+   "at_half": {
+    "grip_slip": 49
+   },
+   "at_twice": {
+    "grip_slip": 49
+   }
+  },
+  {
+   "row": "rail_fit",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49
+   },
+   "at_half": {
+    "grip_slip": 49
+   },
+   "at_twice": {
+    "grip_slip": 49
+   }
+  },
+  {
+   "row": "rail_in_gripper",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49
+   },
+   "at_half": {
+    "grip_slip": 49
+   },
+   "at_twice": {
+    "grip_slip": 49
+   }
+  },
+  {
+   "row": "rail_compliance",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49
+   },
+   "at_half": {
+    "grip_slip": 49
+   },
+   "at_twice": {
+    "grip_slip": 49
+   }
+  },
+  {
+   "row": "rail_thermal",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49
+   },
+   "at_half": {
+    "grip_slip": 49
+   },
+   "at_twice": {
+    "grip_slip": 49
+   }
+  },
+  {
+   "row": "rail_crosstalk",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49
+   },
+   "at_half": {
+    "grip_slip": 49
+   },
+   "at_twice": {
+    "grip_slip": 49
+   }
+  },
+  {
+   "row": "rivet_repeatability",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49
+   },
+   "at_half": {
+    "grip_slip": 49
+   },
+   "at_twice": {
+    "grip_slip": 49
+   }
+  },
+  {
+   "row": "rivet_hand_eye",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49
+   },
+   "at_half": {
+    "grip_slip": 49
+   },
+   "at_twice": {
+    "grip_slip": 49
+   }
+  },
+  {
+   "row": "rivet_arm_error",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49
+   },
+   "at_half": {
+    "grip_slip": 49
+   },
+   "at_twice": {
+    "grip_slip": 49
+   }
+  },
+  {
+   "row": "rivet_trueness",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49
+   },
+   "at_half": {
+    "grip_slip": 49
+   },
+   "at_twice": {
+    "grip_slip": 49
+   }
+  },
+  {
+   "row": "rivet_fit",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49
+   },
+   "at_half": {
+    "grip_slip": 49
+   },
+   "at_twice": {
+    "grip_slip": 49
+   }
+  },
+  {
+   "row": "rivet_in_nose",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49
+   },
+   "at_half": {
+    "grip_slip": 49
+   },
+   "at_twice": {
+    "grip_slip": 49
+   }
+  },
+  {
+   "row": "rivet_slot_edges",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49
+   },
+   "at_half": {
+    "grip_slip": 49
+   },
+   "at_twice": {
+    "grip_slip": 49
+   }
+  },
+  {
+   "row": "rivet_float_return",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49
+   },
+   "at_half": {
+    "grip_slip": 49
+   },
+   "at_twice": {
+    "grip_slip": 49
+   }
+  },
+  {
+   "row": "rivet_compliance",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49
+   },
+   "at_half": {
+    "grip_slip": 49
+   },
+   "at_twice": {
+    "grip_slip": 49
+   }
+  },
+  {
+   "row": "rivet_thermal",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49
+   },
+   "at_half": {
+    "grip_slip": 49
+   },
+   "at_twice": {
+    "grip_slip": 49
+   }
+  },
+  {
+   "row": "rivet_crosstalk",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49
+   },
+   "at_half": {
+    "grip_slip": 49
+   },
+   "at_twice": {
+    "grip_slip": 49
+   }
+  },
+  {
+   "row": "nut_repeatability",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49
+   },
+   "at_half": {
+    "grip_slip": 49
+   },
+   "at_twice": {
+    "grip_slip": 49
+   }
+  },
+  {
+   "row": "nut_hand_eye",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49
+   },
+   "at_half": {
+    "grip_slip": 49
+   },
+   "at_twice": {
+    "grip_slip": 49
+   }
+  },
+  {
+   "row": "nut_arm_error",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49
+   },
+   "at_half": {
+    "grip_slip": 49
+   },
+   "at_twice": {
+    "grip_slip": 49
+   }
+  },
+  {
+   "row": "nut_trueness",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49
+   },
+   "at_half": {
+    "grip_slip": 49
+   },
+   "at_twice": {
+    "grip_slip": 49
+   }
+  },
+  {
+   "row": "nut_fit",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49
+   },
+   "at_half": {
+    "grip_slip": 49
+   },
+   "at_twice": {
+    "grip_slip": 49
+   }
+  },
+  {
+   "row": "nut_thermal",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49
+   },
+   "at_half": {
+    "grip_slip": 49
+   },
+   "at_twice": {
+    "grip_slip": 49
+   }
+  },
+  {
+   "row": "glass_wet",
+   "physics": false,
+   "at_zero": {},
+   "at_half": {
+    "grip_slip": 7
+   },
+   "at_twice": {
+    "grip_slip": 71
+   }
+  },
+  {
+   "row": "cup_friction_wet",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 45
+   },
+   "at_half": {
+    "grip_slip": 49
+   },
+   "at_twice": {
+    "grip_slip": 50
+   }
+  },
+  {
+   "row": "tube_bow",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49
+   },
+   "at_half": {
+    "grip_slip": 49
+   },
+   "at_twice": {
+    "grip_slip": 49
    }
   }
  ],
  "agreement": "",
  "joints": {
   "joints": 208,
-  "worst_mm": 2.0139,
+  "worst_mm": 2.0143,
   "worst_at": {
    "bay": 15,
    "layout": "rover_cell_line_p_m8",
@@ -1484,9 +2011,201 @@
    ]
   ]
  },
+ "largest_joint_closure": {
+  "bay": 15,
+  "type": "rover_cell_line_p_m8",
+  "module": 6,
+  "rail": 6,
+  "hole": 25,
+  "mm": 2.0143,
+  "capture_mm": 3.65,
+  "fraction": 0.5519,
+  "terms": [
+   {
+    "term": "wind_gust (with the run's tilts in physics)",
+    "mm": 0.8166
+   },
+   {
+    "term": "module_hole_rows",
+    "mm": 0.7937
+   },
+   {
+    "term": "tube_bow",
+    "mm": 0.2599
+   },
+   {
+    "term": "rail_crosstalk (rail 6)",
+    "mm": 0.1131
+   },
+   {
+    "term": "rail_hand_eye (rail 6)",
+    "mm": -0.0904
+   },
+   {
+    "term": "physics and set_yaw: module yaw x hole",
+    "mm": -0.0453
+   },
+   {
+    "term": "kr210_approach",
+    "mm": 0.0432
+   },
+   {
+    "term": "rail_slot (rail 6)",
+    "mm": 0.0361
+   },
+   {
+    "term": "rail_arm_error (rail 6)",
+    "mm": 0.0327
+   },
+   {
+    "term": "rail_trueness (rail 6)",
+    "mm": 0.0321
+   },
+   {
+    "term": "module_hole_edge",
+    "mm": -0.0243
+   },
+   {
+    "term": "kr210_compliance",
+    "mm": 0.0192
+   },
+   {
+    "term": "physics: module 6 along as planned",
+    "mm": -0.0177
+   },
+   {
+    "term": "kr210_fit",
+    "mm": 0.0173
+   },
+   {
+    "term": "physics: rail 6 along",
+    "mm": 0.0145
+   },
+   {
+    "term": "kr210_crosstalk",
+    "mm": 0.0133
+   },
+   {
+    "term": "rail_repeatability (rail 6)",
+    "mm": 0.01
+   },
+   {
+    "term": "rail_thermal (rail 6)",
+    "mm": -0.0063
+   },
+   {
+    "term": "physics: rail yaw x hole",
+    "mm": -0.0062
+   },
+   {
+    "term": "rail_in_gripper (rail 6)",
+    "mm": 0.0039
+   },
+   {
+    "term": "kr210_trueness",
+    "mm": 0.0033
+   },
+   {
+    "term": "rail_fit (rail 6)",
+    "mm": -0.0023
+   },
+   {
+    "term": "rail_compliance (rail 6)",
+    "mm": -0.0017
+   },
+   {
+    "term": "kr210_repeatability",
+    "mm": -0.0004
+   }
+  ]
+ },
+ "largest_joint_closure_across": {
+  "bay": 1,
+  "type": "rover_cell_line_p_m8",
+  "module": 1,
+  "rail": 1,
+  "hole": 4,
+  "mm": -0.5451,
+  "capture_mm": 1.95,
+  "fraction": 0.2795,
+  "terms": [
+   {
+    "term": "physics: module 1 across",
+    "mm": -0.1765
+   },
+   {
+    "term": "physics and set_yaw: module yaw x hole row",
+    "mm": -0.115
+   },
+   {
+    "term": "rail_arm_error (rail 1)",
+    "mm": -0.1124
+   },
+   {
+    "term": "rail_crosstalk (rail 1)",
+    "mm": -0.0589
+   },
+   {
+    "term": "kr210_compliance",
+    "mm": 0.0581
+   },
+   {
+    "term": "rail_trueness (rail 1)",
+    "mm": -0.0544
+   },
+   {
+    "term": "kr210_repeatability",
+    "mm": -0.0318
+   },
+   {
+    "term": "rail_hand_eye (rail 1)",
+    "mm": -0.0294
+   },
+   {
+    "term": "rail_in_gripper (rail 1)",
+    "mm": -0.0215
+   },
+   {
+    "term": "rail_repeatability (rail 1)",
+    "mm": -0.0209
+   },
+   {
+    "term": "kr210_approach",
+    "mm": -0.0188
+   },
+   {
+    "term": "kr210_fit",
+    "mm": 0.0102
+   },
+   {
+    "term": "physics: rail 1 across",
+    "mm": 0.0102
+   },
+   {
+    "term": "rail_fit (rail 1)",
+    "mm": 0.0083
+   },
+   {
+    "term": "kr210_crosstalk",
+    "mm": 0.0074
+   },
+   {
+    "term": "kr210_trueness",
+    "mm": 0.0021
+   },
+   {
+    "term": "rail_thermal (rail 1)",
+    "mm": -0.0013
+   },
+   {
+    "term": "rail_compliance (rail 1)",
+    "mm": -0.0004
+   }
+  ]
+ },
  "assumed_spreads": {
-  "rows_ours": 24,
-  "rows": 57,
+  "rows_ours": 25,
+  "rows": 56,
   "ours": [
    "module_lean",
    "pallet_tilt",
@@ -1500,7 +2219,8 @@
    "module_lie",
    "module_outline",
    "module_hole_edge",
-   "tube_roll_held",
+   "tube_hole_along",
+   "tube_hole_across",
    "rail_slot",
    "kr210_approach",
    "kr210_look_yaw",
@@ -1542,9 +2262,9 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.2859,
+    "physics: the grip's load as planned": 0.2856,
     "glass_wet": 0.2368,
-    "wind_gust": 0.0058
+    "wind_gust": 0.006
    }
   },
   {
@@ -1563,9 +2283,9 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.2938,
+    "physics: the grip's load as planned": 0.2935,
     "glass_wet": 0.2368,
-    "wind_gust": -0.0026
+    "wind_gust": -0.0023
    }
   },
   {
@@ -1584,7 +2304,7 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.3637,
+    "physics: the grip's load as planned": 0.3636,
     "glass_wet": 0.2368,
     "wind_gust": -0.009
    }
@@ -1605,7 +2325,7 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.3465,
+    "physics: the grip's load as planned": 0.3464,
     "glass_wet": 0.2368,
     "wind_gust": -0.0024
    }
@@ -1626,9 +2346,9 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.36,
+    "physics: the grip's load as planned": 0.3597,
     "glass_wet": 0.2368,
-    "wind_gust": 0.0046
+    "wind_gust": 0.0049
    }
   },
   {
@@ -1647,9 +2367,9 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.3681,
+    "physics: the grip's load as planned": 0.3677,
     "glass_wet": 0.2368,
-    "wind_gust": 0.0009
+    "wind_gust": 0.0013
    }
   },
   {
@@ -1668,9 +2388,9 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.2712,
+    "physics: the grip's load as planned": 0.271,
     "glass_wet": 0.2368,
-    "wind_gust": -0.0013
+    "wind_gust": -0.0011
    }
   },
   {
@@ -1689,9 +2409,9 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.3495,
+    "physics: the grip's load as planned": 0.3493,
     "glass_wet": 0.2368,
-    "wind_gust": 0.0028
+    "wind_gust": 0.003
    }
   },
   {
@@ -1710,9 +2430,9 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.2859,
+    "physics: the grip's load as planned": 0.2856,
     "glass_wet": 0.2811,
-    "wind_gust": -0.0063
+    "wind_gust": -0.0061
    }
   },
   {
@@ -1731,9 +2451,9 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.2938,
+    "physics: the grip's load as planned": 0.2935,
     "glass_wet": 0.2811,
-    "wind_gust": -0.0003
+    "wind_gust": 0.0001
    }
   },
   {
@@ -1752,9 +2472,9 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.3637,
+    "physics: the grip's load as planned": 0.3636,
     "glass_wet": 0.2811,
-    "wind_gust": 0.0063
+    "wind_gust": 0.0064
    }
   },
   {
@@ -1774,8 +2494,8 @@
    "cause": "glass_wet",
    "draw": {
     "glass_wet": 0.2811,
-    "physics: the grip's load as planned": 0.2469,
-    "wind_gust": 0.0
+    "physics: the grip's load as planned": 0.2467,
+    "wind_gust": 0.0002
    }
   },
   {
@@ -1794,9 +2514,9 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.3465,
+    "physics: the grip's load as planned": 0.3464,
     "glass_wet": 0.2811,
-    "wind_gust": 0.0012
+    "wind_gust": 0.0013
    }
   },
   {
@@ -1815,9 +2535,9 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.3791,
+    "physics: the grip's load as planned": 0.3786,
     "glass_wet": 0.2811,
-    "wind_gust": 0.0001
+    "wind_gust": 0.0006
    }
   },
   {
@@ -1838,7 +2558,7 @@
    "draw": {
     "physics: the grip's load as planned": 0.372,
     "glass_wet": 0.2811,
-    "wind_gust": 0.0013
+    "wind_gust": 0.0012
    }
   },
   {
@@ -1857,9 +2577,9 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.2859,
     "glass_wet": 0.2858,
-    "wind_gust": -0.0004
+    "physics: the grip's load as planned": 0.2856,
+    "wind_gust": -0.0002
    }
   },
   {
@@ -1878,9 +2598,9 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.2938,
+    "physics: the grip's load as planned": 0.2935,
     "glass_wet": 0.2858,
-    "wind_gust": 0.0078
+    "wind_gust": 0.0081
    }
   },
   {
@@ -1899,7 +2619,7 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.3637,
+    "physics: the grip's load as planned": 0.3636,
     "glass_wet": 0.2858,
     "wind_gust": -0.0012
    }
@@ -1921,8 +2641,8 @@
    "cause": "glass_wet",
    "draw": {
     "glass_wet": 0.2858,
-    "physics: the grip's load as planned": 0.2469,
-    "wind_gust": 0.0022
+    "physics: the grip's load as planned": 0.2467,
+    "wind_gust": 0.0024
    }
   },
   {
@@ -1941,9 +2661,9 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.3465,
+    "physics: the grip's load as planned": 0.3464,
     "glass_wet": 0.2858,
-    "wind_gust": -0.0042
+    "wind_gust": -0.0041
    }
   },
   {
@@ -1962,9 +2682,9 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.3791,
+    "physics: the grip's load as planned": 0.3786,
     "glass_wet": 0.2858,
-    "wind_gust": 0.0033
+    "wind_gust": 0.0038
    }
   },
   {
@@ -1985,7 +2705,7 @@
    "draw": {
     "physics: the grip's load as planned": 0.372,
     "glass_wet": 0.2858,
-    "wind_gust": 0.0072
+    "wind_gust": 0.0071
    }
   },
   {
@@ -2005,8 +2725,8 @@
    "cause": "glass_wet",
    "draw": {
     "glass_wet": 0.2991,
-    "physics: the grip's load as planned": 0.2859,
-    "wind_gust": 0.0029
+    "physics: the grip's load as planned": 0.2856,
+    "wind_gust": 0.0031
    }
   },
   {
@@ -2026,8 +2746,8 @@
    "cause": "glass_wet",
    "draw": {
     "glass_wet": 0.2991,
-    "physics: the grip's load as planned": 0.2938,
-    "wind_gust": 0.0148
+    "physics: the grip's load as planned": 0.2935,
+    "wind_gust": 0.0151
    }
   },
   {
@@ -2046,9 +2766,9 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.3637,
+    "physics: the grip's load as planned": 0.3636,
     "glass_wet": 0.2991,
-    "wind_gust": 0.0014
+    "wind_gust": 0.0015
    }
   },
   {
@@ -2068,8 +2788,8 @@
    "cause": "glass_wet",
    "draw": {
     "glass_wet": 0.2991,
-    "physics: the grip's load as planned": 0.2469,
-    "wind_gust": 0.0
+    "physics: the grip's load as planned": 0.2467,
+    "wind_gust": 0.0002
    }
   },
   {
@@ -2088,9 +2808,9 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.3465,
+    "physics: the grip's load as planned": 0.3464,
     "glass_wet": 0.2991,
-    "wind_gust": 0.0031
+    "wind_gust": 0.0032
    }
   },
   {
@@ -2109,9 +2829,9 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.36,
+    "physics: the grip's load as planned": 0.3597,
     "glass_wet": 0.2991,
-    "wind_gust": -0.003
+    "wind_gust": -0.0027
    }
   },
   {
@@ -2130,9 +2850,9 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.3681,
+    "physics: the grip's load as planned": 0.3677,
     "glass_wet": 0.2991,
-    "wind_gust": 0.0178
+    "wind_gust": 0.0182
    }
   },
   {
@@ -2152,8 +2872,8 @@
    "cause": "glass_wet",
    "draw": {
     "glass_wet": 0.2991,
-    "physics: the grip's load as planned": 0.2712,
-    "wind_gust": 0.0086
+    "physics: the grip's load as planned": 0.271,
+    "wind_gust": 0.0088
    }
   },
   {
@@ -2172,9 +2892,9 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.3495,
+    "physics: the grip's load as planned": 0.3493,
     "glass_wet": 0.2991,
-    "wind_gust": 0.0
+    "wind_gust": 0.0002
    }
   },
   {
@@ -2193,9 +2913,9 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.2859,
+    "physics: the grip's load as planned": 0.2856,
     "glass_wet": 0.2767,
-    "wind_gust": -0.0012
+    "wind_gust": -0.0009
    }
   },
   {
@@ -2214,9 +2934,9 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.2938,
+    "physics: the grip's load as planned": 0.2935,
     "glass_wet": 0.2767,
-    "wind_gust": 0.0035
+    "wind_gust": 0.0038
    }
   },
   {
@@ -2235,7 +2955,7 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.3637,
+    "physics: the grip's load as planned": 0.3636,
     "glass_wet": 0.2767,
     "wind_gust": -0.0047
    }
@@ -2257,8 +2977,8 @@
    "cause": "glass_wet",
    "draw": {
     "glass_wet": 0.2767,
-    "physics: the grip's load as planned": 0.2469,
-    "wind_gust": 0.0137
+    "physics: the grip's load as planned": 0.2467,
+    "wind_gust": 0.0139
    }
   },
   {
@@ -2277,9 +2997,9 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.3465,
+    "physics: the grip's load as planned": 0.3464,
     "glass_wet": 0.2767,
-    "wind_gust": 0.0017
+    "wind_gust": 0.0018
    }
   },
   {
@@ -2298,9 +3018,9 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.36,
+    "physics: the grip's load as planned": 0.3597,
     "glass_wet": 0.2767,
-    "wind_gust": -0.0018
+    "wind_gust": -0.0015
    }
   },
   {
@@ -2319,9 +3039,9 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.3681,
+    "physics: the grip's load as planned": 0.3677,
     "glass_wet": 0.2767,
-    "wind_gust": -0.0023
+    "wind_gust": -0.0019
    }
   },
   {
@@ -2341,8 +3061,8 @@
    "cause": "glass_wet",
    "draw": {
     "glass_wet": 0.2767,
-    "physics: the grip's load as planned": 0.2712,
-    "wind_gust": 0.0045
+    "physics: the grip's load as planned": 0.271,
+    "wind_gust": 0.0047
    }
   },
   {
@@ -2361,9 +3081,9 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.3495,
+    "physics: the grip's load as planned": 0.3493,
     "glass_wet": 0.2767,
-    "wind_gust": 0.0012
+    "wind_gust": 0.0014
    }
   },
   {
@@ -2382,9 +3102,9 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.2859,
+    "physics: the grip's load as planned": 0.2856,
     "glass_wet": 0.2798,
-    "wind_gust": 0.0
+    "wind_gust": 0.0002
    }
   },
   {
@@ -2403,9 +3123,9 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.2938,
+    "physics: the grip's load as planned": 0.2935,
     "glass_wet": 0.2798,
-    "wind_gust": -0.0009
+    "wind_gust": -0.0005
    }
   },
   {
@@ -2424,9 +3144,9 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.3637,
+    "physics: the grip's load as planned": 0.3636,
     "glass_wet": 0.2798,
-    "wind_gust": 0.0002
+    "wind_gust": 0.0003
    }
   },
   {
@@ -2446,8 +3166,8 @@
    "cause": "glass_wet",
    "draw": {
     "glass_wet": 0.2798,
-    "physics: the grip's load as planned": 0.2469,
-    "wind_gust": 0.0007
+    "physics: the grip's load as planned": 0.2467,
+    "wind_gust": 0.0009
    }
   },
   {
@@ -2466,7 +3186,7 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.3465,
+    "physics: the grip's load as planned": 0.3464,
     "glass_wet": 0.2798,
     "wind_gust": 0.0065
    }
@@ -2487,9 +3207,9 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.36,
+    "physics: the grip's load as planned": 0.3597,
     "glass_wet": 0.2798,
-    "wind_gust": -0.0002
+    "wind_gust": 0.0001
    }
   },
   {
@@ -2508,9 +3228,9 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.3681,
+    "physics: the grip's load as planned": 0.3677,
     "glass_wet": 0.2798,
-    "wind_gust": 0.001
+    "wind_gust": 0.0014
    }
   },
   {
@@ -2530,8 +3250,8 @@
    "cause": "glass_wet",
    "draw": {
     "glass_wet": 0.2798,
-    "physics: the grip's load as planned": 0.2712,
-    "wind_gust": 0.0022
+    "physics: the grip's load as planned": 0.271,
+    "wind_gust": 0.0024
    }
   },
   {
@@ -2550,9 +3270,9 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.3495,
+    "physics: the grip's load as planned": 0.3493,
     "glass_wet": 0.2798,
-    "wind_gust": -0.0038
+    "wind_gust": -0.0035
    }
   }
  ]

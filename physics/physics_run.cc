@@ -120,7 +120,14 @@ std::string PhysicsRun::Impl::Disturb() {
   mjModel* m = model.get();
   mjData* d = data.get();
   const auto zero = [](const std::array<double, 3>& v) { return v[0] == 0 && v[1] == 0 && v[2] == 0; };
-  if ((options.module_lean != 0.0 || !zero(options.pallet_tilt)) && !rail_mode) {
+  // Every module on its pallet is held where it is, by a weld anchored at
+  // its own origin (task 438). The model's pallet_hold has MuJoCo's default
+  // anchor, the world's origin, metres away: through the weld's softness in
+  // turning, a 32.4 kg module standing on its edge pivoted about that point
+  // and sank 0.4-0.8 mm before the grip, which took it as it lay and set it
+  // that far off along the tube.
+  const bool turned = options.module_lean != 0.0 || !zero(options.pallet_tilt);
+  if (!rail_mode) {
     const Eigen::Matrix3d turn = Turn(options.pallet_tilt);
     const Eigen::Matrix3d lean =
         Eigen::AngleAxisd(options.module_lean, Eigen::Vector3d::UnitX()).toRotationMatrix();
@@ -128,13 +135,15 @@ std::string PhysicsRun::Impl::Disturb() {
                                                    {pair.body, pair.hold_weld}};
     for (const auto& [body, weld] : held) {
       if (body < 0 || weld < 0) continue;
-      const int q = m->jnt_qposadr[m->body_jntadr[body]];
-      const Eigen::Quaterniond now(d->qpos[q + 3], d->qpos[q + 4], d->qpos[q + 5], d->qpos[q + 6]);
-      const Eigen::Quaterniond turned(Eigen::Matrix3d(turn * now.toRotationMatrix() * lean));
-      d->qpos[q + 3] = turned.w();
-      d->qpos[q + 4] = turned.x();
-      d->qpos[q + 5] = turned.y();
-      d->qpos[q + 6] = turned.z();
+      if (turned) {
+        const int q = m->jnt_qposadr[m->body_jntadr[body]];
+        const Eigen::Quaterniond now(d->qpos[q + 3], d->qpos[q + 4], d->qpos[q + 5], d->qpos[q + 6]);
+        const Eigen::Quaterniond to(Eigen::Matrix3d(turn * now.toRotationMatrix() * lean));
+        d->qpos[q + 3] = to.w();
+        d->qpos[q + 4] = to.x();
+        d->qpos[q + 5] = to.y();
+        d->qpos[q + 6] = to.z();
+      }
       run_internal::HoldWhereItIs(m, d, body, weld);
     }
   }

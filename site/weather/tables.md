@@ -46,24 +46,24 @@ Rain 2021-2024 where both: station (Meteostat) >0.2 7.0 % vs ERA5 7.3 %; >1 stat
 Sensitivity: proposed + rovers stopped while >= 10 mm fell in the past 24 h (wet ground): 1.99 h lost a day over the year.
 Sensitivity: proposed with ERA5 gusts only (no METAR gusts): 1.53 h a day before the thunder/dust increment.
 
-## A3 start month (proposed limits; 1st of the month, 2015-2023 starts)
+## A3 start month (proposed limits and mud at A5's mid threshold, task 467; 1st of the month, 2015-2023 starts)
 
-| Start | calendar days to work 1,090 h (mean of years) | min | max |
-|---|---|---|---|
-| Jan | 126.4 | 118 | 135 |
-| Feb | 119.6 | 112 | 122 |
-| Mar | 118.1 | 115 | 122 |
-| Apr | 115.1 | 109 | 119 |
-| May | 111.2 | 105 | 118 |
-| Jun | 112.2 | 107 | 118 |
-| Jul | 115.0 | 107 | 121 |
-| Aug | 120.0 | 111 | 132 |
-| Sep | 126.2 | 115 | 143 |
-| Oct | 131.8 | 122 | 148 |
-| Nov | 129.7 | 119 | 144 |
-| Dec | 128.7 | 117 | 140 |
+| Start | calendar days to work 1,090 h (the years' mean banked hours, start_month.csv) | mean of years | min | max | years |
+|---|---|---|---|---|---|
+| Jan | 160.4 | 214.4 | 129 | 364 | 9 |
+| Feb | 217.6 | 230.9 | 122 | 345 | 9 |
+| Mar | 233.4 | 242.1 | 138 | 352 | 9 |
+| Apr | 244.6 | 243.9 | 142 | 351 | 9 |
+| May | 242.6 | 241.6 | 140 | 338 | 9 |
+| Jun | 236.4 | 231.8 | 144 | 307 | 9 |
+| Jul | 220.2 | 214.2 | 135 | 277 | 9 |
+| Aug | 197.6 | 191.7 | 140 | 246 | 9 |
+| Sep | 173.2 | 172.1 | 144 | 215 | 9 |
+| Oct | 162.2 | 164.0 | 149 | 191 | 9 |
+| Nov | 153.2 | 154.8 | 140 | 177 | 9 |
+| Dec | 147.3 | 173.3 | 125 | 370 | 9 |
 
-Without weather: 99.1 working days.
+Without weather or mud: 99.1 working days.
 
 ## A4 working windows (proposed limits; 2015-2024; public holidays the 11 of NSW)
 
@@ -73,18 +73,18 @@ Without weather: 99.1 working days.
 | consent | the consent as written: Mon-Fri 07:00-18:00, Sat 08:00-13:00, no Sundays or public holidays (Bomen SSD 8835 Sch 3 C10, S19) | 60 | yes | 8.319 | 14.32 % | **7.13** |
 | night | if night work were approved: 06:00-02:00 every day, 20 h (ours, tasks 333-371; no NSW solar precedent) | 140 | no | 20.000 | 11.46 % | **17.71** |
 
-## A5 post-rain days too wet to drive (task 408; ERA5 daily rain, the sum of its hours; proposed limits; 2015-2024)
+## A5 hours too wet to drive (task 467; ERA5-Land hourly 0-7 cm soil moisture above the threshold; proposed limits; 2015-2024)
 
-Days a year with at least 10 mm: 20.2; at least 20 mm: 5.8; rain a year 635 mm.
+Reference window's hours: soil moisture mean 0.257 m3/m3, above 0.313 29.7 %, above 0.293 38.2 %, above 0.271 46.8 % (thresholds: task 469, the laden rover's VCI50 through 466's chain; low and high loss the chain's +/-0.026).
 
-| Window | rule | mud days a year in the window | their window hours already stopped by the weather | lost to mud, share of the window | lost to mud, share of the hours worked | hours worked a day after mud |
+| Window | threshold | days a year with a mud hour in the window | wet window hours already stopped by the weather | lost to mud, share of the window | lost to mud, share of the hours worked | hours worked a day after mud |
 |---|---|---|---|---|---|---|
-| reference | low: at least 20 mm, the next 1 day | 5.7 | 27.8 % | 1.16 % | **1.36 %** | 8.99 |
-| reference | mid: at least 10 mm, the next 1 day | 20.0 | 25.1 % | 4.23 % | **4.95 %** | 8.66 |
-| reference | high: at least 10 mm, the next 2 days | 35.9 | 20.3 % | 8.08 % | **9.46 %** | 8.25 |
-| consent | low: at least 20 mm, the next 1 day | 5.2 | 30.7 % | 1.17 % | **1.36 %** | 7.03 |
-| consent | mid: at least 10 mm, the next 1 day | 17.1 | 24.6 % | 4.06 % | **4.74 %** | 6.79 |
-| consent | high: at least 10 mm, the next 2 days | 29.9 | 20.6 % | 7.56 % | **8.82 %** | 6.50 |
-| night | low: at least 20 mm, the next 1 day | 5.8 | 19.4 % | 1.28 % | **1.45 %** | 17.45 |
-| night | mid: at least 10 mm, the next 1 day | 20.2 | 17.9 % | 4.54 % | **5.13 %** | 16.80 |
-| night | high: at least 10 mm, the next 2 days | 36.2 | 15.1 % | 8.42 % | **9.50 %** | 16.03 |
+| reference | low: soil moisture over 0.313 m3/m3 | 111.3 | 16.3 % | 24.82 % | **29.06 %** | 6.46 |
+| reference | mid: soil moisture over 0.293 m3/m3 | 140.8 | 14.5 % | 32.71 % | **38.30 %** | 5.62 |
+| reference | high: soil moisture over 0.271 m3/m3 | 168.6 | 13.6 % | 40.43 % | **47.35 %** | 4.80 |
+| consent | low: soil moisture over 0.313 m3/m3 | 94.0 | 16.3 % | 24.61 % | **28.73 %** | 5.08 |
+| consent | mid: soil moisture over 0.293 m3/m3 | 118.8 | 14.5 % | 32.55 % | **37.99 %** | 4.42 |
+| consent | high: soil moisture over 0.271 m3/m3 | 142.8 | 13.4 % | 40.31 % | **47.05 %** | 3.78 |
+| night | low: soil moisture over 0.313 m3/m3 | 121.6 | 13.0 % | 25.27 % | **28.54 %** | 12.66 |
+| night | mid: soil moisture over 0.293 m3/m3 | 150.1 | 11.6 % | 33.09 % | **37.37 %** | 11.09 |
+| night | high: soil moisture over 0.271 m3/m3 | 178.9 | 10.7 % | 41.04 % | **46.35 %** | 9.50 |

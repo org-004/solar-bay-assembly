@@ -169,9 +169,11 @@ cc_library(
 # Every layout loads; the chosen one's model agrees with its file and
 # nothing in it overlaps.
 #   bazel test --config=opt //layout:layout_model_test --test_output=all
+# Medium since task 430: EveryModelCompiles loads every layout (54 s of 60 under a
+# loaded check.sh with line Q's two files added).
 cc_test(
     name = "layout_model_test",
-    size = "small",
+    size = "medium",
     srcs = ["layout_model_test.cc"],
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES,
     env = LAYOUT_ENV,
@@ -694,6 +696,58 @@ cc_test(
     ],
 )
 
+# The shade canopy against a plan (task 430, layout/layout_canopy.h): the least
+# distance from every arm to it and the highest arm point under its roof.
+#   bazel run //layout:canopy_margins -- rover_cell_line_q
+cc_library(
+    name = "layout_canopy",
+    srcs = ["layout_canopy.cc"],
+    hdrs = ["layout_canopy.h"],
+    deps = [
+        ":layout",
+        ":layout_model",
+        ":layout_player",
+        "@mujoco",
+    ],
+)
+
+cc_binary(
+    name = "canopy_margins",
+    srcs = ["canopy_margins.cc"],
+    data = LAYOUT_ONLY_FILES + LAYOUT_MODEL_FILES + PLAN_FILES,
+    env = LAYOUT_ENV | CHECK_REPORT_ENV | {"PLAN_DIR": "rover_cell/plans"},
+    deps = [
+        ":layout",
+        ":layout_canopy",
+        ":layout_check",
+        ":layout_player",
+        ":layout_plan_data",
+        ":layout_report",
+    ],
+)
+
+# Line Q's plans keep every arm under the canopy and 50 mm from it; a lowered
+# roof fails (task 430).
+#   bazel test --config=agent //layout:canopy_test --test_output=all
+cc_test(
+    name = "canopy_test",
+    size = "large",
+    srcs = ["canopy_test.cc"],
+    data = LAYOUT_ONLY_FILES + LAYOUT_MODEL_FILES + PLAN_FILES,
+    env = LAYOUT_ENV | CHECK_REPORT_ENV | {"PLAN_DIR": "rover_cell/plans"},
+    tags = takes_mib(1200),
+    deps = [
+        ":layout",
+        ":layout_canopy",
+        ":layout_check",
+        ":layout_model",
+        ":layout_player",
+        ":layout_plan_data",
+        ":layout_report",
+        "@googletest//:gtest_main",
+    ],
+)
+
 # A checker's report as a file and the SHA-256 of a layout's file
 # (layout/layout_report_file.h, layout/layout_sha256.h). Apart from :layout_plan
 # since run 207: check_layout, and with it every check_report_* action, depends on
@@ -820,6 +874,7 @@ cc_library(
         "layout_replay.cc",
     ],
     hdrs = [
+        "layout_give_way.h",
         "layout_plan.h",
         "layout_plan_tries.h",
     ],
@@ -947,6 +1002,28 @@ cc_test(
     ],
 )
 
+# A give-way cycle in the scheduler (layout/layout_give_way.h, task 475):
+# StuckGiveWay on a hand-built schedule, and line Q's bay of 8 planned two bays
+# at seed 2, where the cycle blocked the schedule before (task 430), planned
+# complete and verified. Large: one two-bay plan of line Q (about 3 min on two
+# cores, 4.1 GB at its peak in a slot).
+#   bazel test --config=opt //layout:give_way_cycle_test
+cc_test(
+    name = "give_way_cycle_test",
+    tags = TAKES_2_CPUS + takes_mib(4300),
+    size = "large",
+    srcs = ["give_way_cycle_test.cc"],
+    data = LAYOUT_ONLY_FILES + LAYOUT_MODEL_FILES,
+    env = LAYOUT_ENV,
+    deps = [
+        ":layout",
+        ":layout_model",
+        ":layout_plan",
+        ":layout_report",
+        "@googletest//:gtest_main",
+    ],
+)
+
 # An arm's move_torque_limit: each KR 210 move at its own speed scale under
 # its motors (run 187); v6's moves and the committed plans of v9, v9_two and
 # v10, no planning.
@@ -1000,6 +1077,7 @@ cc_test(
         "//rover_cell:bay_count/make_m8.py",
         "//rover_cell:bay_count/m8_test.py",
         "//tools:evolution/bay_types.py",
+        "//tools:evolution/gates.py",
     ],
     env = LAYOUT_ENV | {
         "PLAN_DIR": "rover_cell/plans",
@@ -1474,6 +1552,32 @@ cc_test(
     ],
 )
 
+# Task 453: the rules of the gates whose limit is the owner's (layout/gate_rules.json), compiled into the
+# scorecard as a raw string: a card holds the figure, the verdict is made where it is read.
+exports_files(
+    ["gate_rules.json"],
+    visibility = ["//visibility:public"],
+)
+
+genrule(
+    name = "gate_rules_inc",
+    srcs = ["gate_rules.json"],
+    outs = ["gate_rules.inc"],
+    cmd = "(echo 'R\"json('; cat $<; echo ')json\"') > $@",
+)
+
+# Task 453: a gate's rule is layout/gate_rules.json and this test; a card holds the figure only.
+cc_test(
+    name = "gate_rules_test",
+    size = "small",
+    srcs = ["gate_rules_test.cc"],
+    deps = [
+        ":scorecard",
+        "//bay:flat_rack",
+        "@googletest//:gtest_main",
+    ],
+)
+
 # The scorecard of a layout: its measures, how each is known, and its gates
 # (layout/scorecard.h, layout/scorecard.md).
 cc_library(
@@ -1483,6 +1587,8 @@ cc_library(
     ],
     srcs = [
         "cell_mass.cc",
+        "gate_rules.cc",
+        "gate_rules.inc",
         "scorecard.cc",
         "scorecard_file.cc",
         "scorecard_mix.cc",
@@ -1491,6 +1597,7 @@ cc_library(
     ],
     hdrs = [
         "cell_mass.h",
+        "gate_rules.h",
         "scorecard.h",
         "scorecard_process.h",
         "scorecard_torque.h",

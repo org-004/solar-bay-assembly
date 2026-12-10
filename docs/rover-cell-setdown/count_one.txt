@@ -1,0 +1,137 @@
+fault count of rover_cell_line_p: 18 bays (rover_cell_line_p, 9 modules a bay; rover_cell_line_p_m8, 8 modules a bay), seed 1; the rail's slots 7.1x13.5, the joint takes +/-3.65 mm
+modules run 153, faults 49, faults per 1,000 modules 320.3
+line stops 49 (share 1.000), recovered 0, bay spoilt 0
+the joint along the tube nearest to closing: +2.0143 mm of +/-3.65 (0.552 of the capture), bay 15 rover_cell_line_p_m8 module 6 rail 6 hole 25; terms (mm): wind_gust (with the run's tilts in physics) +0.8166; module_hole_rows +0.7937; tube_bow +0.2599; rail_crosstalk (rail 6) +0.1131; rail_hand_eye (rail 6) -0.0904; physics and set_yaw: module yaw x hole -0.0453; kr210_approach +0.0432; rail_slot (rail 6) +0.0361; rail_arm_error (rail 6) +0.0327; rail_trueness (rail 6) +0.0321; module_hole_edge -0.0243; kr210_compliance +0.0192; physics: module 6 along as planned -0.0177; kr210_fit +0.0173; physics: rail 6 along +0.0145; kr210_crosstalk +0.0133; rail_repeatability (rail 6) +0.0100; rail_thermal (rail 6) -0.0063; physics: rail yaw x hole -0.0062; rail_in_gripper (rail 6) +0.0039; kr210_trueness +0.0033; rail_fit (rail 6) -0.0023; rail_compliance (rail 6) -0.0017; kr210_repeatability -0.0004;
+the joint across the tube nearest to closing: -0.5451 mm of +/-1.95 (0.280 of the capture), bay 1 rover_cell_line_p_m8 module 1 rail 1 hole 4; terms (mm): physics: module 1 across -0.1765; physics and set_yaw: module yaw x hole row -0.1150; rail_arm_error (rail 1) -0.1124; rail_crosstalk (rail 1) -0.0589; kr210_compliance +0.0581; rail_trueness (rail 1) -0.0544; kr210_repeatability -0.0318; rail_hand_eye (rail 1) -0.0294; rail_in_gripper (rail 1) -0.0215; rail_repeatability (rail 1) -0.0209; kr210_approach -0.0188; kr210_fit +0.0102; physics: rail 1 across +0.0102; rail_fit (rail 1) +0.0083; kr210_crosstalk +0.0074; kr210_trueness +0.0021; rail_thermal (rail 1) -0.0013; rail_compliance (rail 1) -0.0004;
+
+by kind
+  grip_slip             49     320.3 per 1,000  line_stops
+
+margins (each check's least room over the count; below 0 a fault)
+  clearance                     53.0180 against  50.0000 mm                   room    3.0180   2232 checks  rover_cell_line_p_m8 bay 1 step 101 (take module 5), module_arm_a
+  gate offset                    0.9036 against   3.0000 mm                   room    2.0964    104 checks  rover_cell_line_p_m8 bay 15 module 6
+  gate yaw                       0.0196 against   0.1500 deg                  room    0.1304    104 checks  rover_cell_line_p bay 12 module 1
+  joint                          2.0143 against   3.6500 mm                   room    1.6357    208 checks  rover_cell_line_p_m8 bay 15 module 6 side 0
+  modules' gap                   7.6218 against   0.0000 mm                   room    7.6218     89 checks  rover_cell_line_p_m8 bay 13 modules 4/5
+  motor module_arm_a             0.9647 against   1.0000 of the motor's limit room    0.0353    216 checks  rover_cell_line_p bay 16 step 76 (set module 3)
+  motor module_arm_b             0.9591 against   1.0000 of the motor's limit room    0.0409    243 checks  rover_cell_line_p bay 0 step 20 (take module 0)
+  motor nut_arm_0                0.9042 against   1.0000 of the motor's limit room    0.0958    180 checks  rover_cell_line_p bay 0 step 16 (bolt rail 2)
+  motor nut_arm_1                0.9042 against   1.0000 of the motor's limit room    0.0958    162 checks  rover_cell_line_p bay 0 step 39 (bolt rail 5)
+  motor rail_arm_0               0.8628 against   1.0000 of the motor's limit room    0.1372    270 checks  rover_cell_line_p bay 0 step 4 (set rail 0)
+  motor rail_arm_1               0.8632 against   1.0000 of the motor's limit room    0.1368    243 checks  rover_cell_line_p bay 0 step 18 (set rail 3)
+  motor rivet_arm_0a             0.8915 against   1.0000 of the motor's limit room    0.1085    243 checks  rover_cell_line_p bay 0 step 24 (rivet 0/0)
+  motor rivet_arm_0b             0.8920 against   1.0000 of the motor's limit room    0.1080    243 checks  rover_cell_line_p bay 0 step 45 (rivet 2/1)
+  motor rivet_arm_1a             0.8915 against   1.0000 of the motor's limit room    0.1085    216 checks  rover_cell_line_p_m8 bay 1 step 113 (back to wait)
+  motor rivet_arm_1b             0.8921 against   1.0000 of the motor's limit room    0.1079    216 checks  rover_cell_line_p_m8 bay 1 step 106 (rivet 5/3)
+  nut socket                     0.3457 against   1.0000 mm                   room    0.6543    171 checks  rover_cell_line_p bay 0 nut 0
+  rail round                     0.2387 against   0.8576 deg                  room    0.6189    171 checks  rover_cell_line_p bay 8 rail 6
+  rail tab across                0.7680 against   0.9280 mm                   room    0.1600    171 checks  rover_cell_line_p_m8 bay 3 rail 0
+  rail tab along                -1.2937 against   2.6060 mm                   room    1.3123    171 checks  rover_cell_line_p bay 14 rail 2
+  rail yaw                       0.0014 against   0.8251 deg                  room    0.8237    171 checks  rover_cell_line_p bay 0 rail 5
+  rivet tip                      0.6552 against   1.4000 mm                   room    0.7448    416 checks  rover_cell_line_p_m8 bay 9 hole 22
+  set-down across, physics      -0.2313 against   3.0000 mm                   room    2.7687    104 checks  rover_cell_line_p_m8 bay 1 module 5
+  set-down along, physics        0.8664 against   3.6500 mm                   room    2.7836    104 checks  rover_cell_line_p bay 4 module 0
+
+causes (the largest term of each fault)
+     49  glass_wet
+
+most sensitive to (one row at a time, half and twice its spread)
+  grip_slip          glass_wet                 7 /   49 /   71
+  rail_tab_unseated  tube_hole_across          0 /    0 /   21
+
+each row: faults at 0, half and twice its spread (nominal 49)
+  module_hole_rows       outcome     49    49    49
+  module_outline         outcome     49    49    49
+  module_hole_edge       outcome     49    49    49
+  tube_hole_along        outcome     49    49    49
+  tube_hole_across       outcome     49    49    70
+  rail_slot              outcome     49    49    49
+  kr210_repeatability    outcome     49    49    49
+  kr210_approach         outcome     49    49    49
+  kr210_trueness         outcome     49    49    49
+  kr210_fit              outcome     49    49    49
+  kr210_compliance       outcome     49    49    49
+  kr210_crosstalk        outcome     49    49    49
+  kr210_look_yaw         outcome     49    49    49
+  rail_repeatability     outcome     49    49    49
+  rail_hand_eye          outcome     49    49    49
+  rail_arm_error         outcome     49    49    49
+  rail_trueness          outcome     49    49    49
+  rail_fit               outcome     49    49    49
+  rail_in_gripper        outcome     49    49    49
+  rail_compliance        outcome     49    49    49
+  rail_thermal           outcome     49    49    49
+  rail_crosstalk         outcome     49    49    49
+  rivet_repeatability    outcome     49    49    49
+  rivet_hand_eye         outcome     49    49    49
+  rivet_arm_error        outcome     49    49    49
+  rivet_trueness         outcome     49    49    49
+  rivet_fit              outcome     49    49    49
+  rivet_in_nose          outcome     49    49    49
+  rivet_slot_edges       outcome     49    49    49
+  rivet_float_return     outcome     49    49    49
+  rivet_compliance       outcome     49    49    49
+  rivet_thermal          outcome     49    49    49
+  rivet_crosstalk        outcome     49    49    49
+  nut_repeatability      outcome     49    49    49
+  nut_hand_eye           outcome     49    49    49
+  nut_arm_error          outcome     49    49    49
+  nut_trueness           outcome     49    49    49
+  nut_fit                outcome     49    49    49
+  nut_thermal            outcome     49    49    49
+  glass_wet              outcome      0     7    71
+  cup_friction_wet       outcome     45    49    50
+  tube_bow               outcome     49    49    49
+
+faults
+  bay  2 rover_cell_line_p        grip_slip          line_stops step  21 set module 0           module_arm_b      0.2916 / 0.2632 friction the cups need, against the glass's; cause glass_wet
+  bay  2 rover_cell_line_p        grip_slip          line_stops step  41 set module 2           module_arm_b      0.2912 / 0.2632 friction the cups need, against the glass's; cause glass_wet
+  bay  2 rover_cell_line_p        grip_slip          line_stops step  47 set module 1           module_arm_a      0.3547 / 0.2632 friction the cups need, against the glass's; cause glass_wet
+  bay  2 rover_cell_line_p        grip_slip          line_stops step  76 set module 3           module_arm_a      0.3441 / 0.2632 friction the cups need, against the glass's; cause glass_wet
+  bay  2 rover_cell_line_p        grip_slip          line_stops step  99 set module 6           module_arm_b      0.3646 / 0.2632 friction the cups need, against the glass's; cause glass_wet
+  bay  2 rover_cell_line_p        grip_slip          line_stops step 105 set module 5           module_arm_a      0.3690 / 0.2632 friction the cups need, against the glass's; cause glass_wet
+  bay  2 rover_cell_line_p        grip_slip          line_stops step 122 set module 8           module_arm_b      0.2699 / 0.2632 friction the cups need, against the glass's; cause glass_wet
+  bay  2 rover_cell_line_p        grip_slip          line_stops step 128 set module 7           module_arm_a      0.3523 / 0.2632 friction the cups need, against the glass's; cause glass_wet
+  bay  3 rover_cell_line_p_m8     grip_slip          line_stops step  21 set module 0           module_arm_b      0.2795 / 0.2189 friction the cups need, against the glass's; cause glass_wet
+  bay  3 rover_cell_line_p_m8     grip_slip          line_stops step  41 set module 2           module_arm_b      0.2936 / 0.2189 friction the cups need, against the glass's; cause glass_wet
+  bay  3 rover_cell_line_p_m8     grip_slip          line_stops step  47 set module 1           module_arm_a      0.3700 / 0.2189 friction the cups need, against the glass's; cause glass_wet
+  bay  3 rover_cell_line_p_m8     grip_slip          line_stops step  70 set module 4           module_arm_b      0.2469 / 0.2189 friction the cups need, against the glass's; cause glass_wet
+  bay  3 rover_cell_line_p_m8     grip_slip          line_stops step  76 set module 3           module_arm_a      0.3477 / 0.2189 friction the cups need, against the glass's; cause glass_wet
+  bay  3 rover_cell_line_p_m8     grip_slip          line_stops step 102 set module 5           module_arm_a      0.3792 / 0.2189 friction the cups need, against the glass's; cause glass_wet
+  bay  3 rover_cell_line_p_m8     grip_slip          line_stops step 117 set module 7           module_arm_a      0.3732 / 0.2189 friction the cups need, against the glass's; cause glass_wet
+  bay  5 rover_cell_line_p_m8     grip_slip          line_stops step  21 set module 0           module_arm_b      0.2854 / 0.2142 friction the cups need, against the glass's; cause glass_wet
+  bay  5 rover_cell_line_p_m8     grip_slip          line_stops step  41 set module 2           module_arm_b      0.3016 / 0.2142 friction the cups need, against the glass's; cause glass_wet
+  bay  5 rover_cell_line_p_m8     grip_slip          line_stops step  47 set module 1           module_arm_a      0.3625 / 0.2142 friction the cups need, against the glass's; cause glass_wet
+  bay  5 rover_cell_line_p_m8     grip_slip          line_stops step  70 set module 4           module_arm_b      0.2491 / 0.2142 friction the cups need, against the glass's; cause glass_wet
+  bay  5 rover_cell_line_p_m8     grip_slip          line_stops step  76 set module 3           module_arm_a      0.3423 / 0.2142 friction the cups need, against the glass's; cause glass_wet
+  bay  5 rover_cell_line_p_m8     grip_slip          line_stops step 102 set module 5           module_arm_a      0.3824 / 0.2142 friction the cups need, against the glass's; cause glass_wet
+  bay  5 rover_cell_line_p_m8     grip_slip          line_stops step 117 set module 7           module_arm_a      0.3791 / 0.2142 friction the cups need, against the glass's; cause glass_wet
+  bay  8 rover_cell_line_p        grip_slip          line_stops step  21 set module 0           module_arm_b      0.2888 / 0.2009 friction the cups need, against the glass's; cause glass_wet
+  bay  8 rover_cell_line_p        grip_slip          line_stops step  41 set module 2           module_arm_b      0.3086 / 0.2009 friction the cups need, against the glass's; cause glass_wet
+  bay  8 rover_cell_line_p        grip_slip          line_stops step  47 set module 1           module_arm_a      0.3651 / 0.2009 friction the cups need, against the glass's; cause glass_wet
+  bay  8 rover_cell_line_p        grip_slip          line_stops step  70 set module 4           module_arm_b      0.2469 / 0.2009 friction the cups need, against the glass's; cause glass_wet
+  bay  8 rover_cell_line_p        grip_slip          line_stops step  76 set module 3           module_arm_a      0.3496 / 0.2009 friction the cups need, against the glass's; cause glass_wet
+  bay  8 rover_cell_line_p        grip_slip          line_stops step  99 set module 6           module_arm_b      0.3570 / 0.2009 friction the cups need, against the glass's; cause glass_wet
+  bay  8 rover_cell_line_p        grip_slip          line_stops step 105 set module 5           module_arm_a      0.3858 / 0.2009 friction the cups need, against the glass's; cause glass_wet
+  bay  8 rover_cell_line_p        grip_slip          line_stops step 122 set module 8           module_arm_b      0.2798 / 0.2009 friction the cups need, against the glass's; cause glass_wet
+  bay  8 rover_cell_line_p        grip_slip          line_stops step 128 set module 7           module_arm_a      0.3495 / 0.2009 friction the cups need, against the glass's; cause glass_wet
+  bay 10 rover_cell_line_p        grip_slip          line_stops step  21 set module 0           module_arm_b      0.2847 / 0.2233 friction the cups need, against the glass's; cause glass_wet
+  bay 10 rover_cell_line_p        grip_slip          line_stops step  41 set module 2           module_arm_b      0.2974 / 0.2233 friction the cups need, against the glass's; cause glass_wet
+  bay 10 rover_cell_line_p        grip_slip          line_stops step  47 set module 1           module_arm_a      0.3589 / 0.2233 friction the cups need, against the glass's; cause glass_wet
+  bay 10 rover_cell_line_p        grip_slip          line_stops step  70 set module 4           module_arm_b      0.2606 / 0.2233 friction the cups need, against the glass's; cause glass_wet
+  bay 10 rover_cell_line_p        grip_slip          line_stops step  76 set module 3           module_arm_a      0.3482 / 0.2233 friction the cups need, against the glass's; cause glass_wet
+  bay 10 rover_cell_line_p        grip_slip          line_stops step  99 set module 6           module_arm_b      0.3582 / 0.2233 friction the cups need, against the glass's; cause glass_wet
+  bay 10 rover_cell_line_p        grip_slip          line_stops step 105 set module 5           module_arm_a      0.3657 / 0.2233 friction the cups need, against the glass's; cause glass_wet
+  bay 10 rover_cell_line_p        grip_slip          line_stops step 122 set module 8           module_arm_b      0.2757 / 0.2233 friction the cups need, against the glass's; cause glass_wet
+  bay 10 rover_cell_line_p        grip_slip          line_stops step 128 set module 7           module_arm_a      0.3507 / 0.2233 friction the cups need, against the glass's; cause glass_wet
+  bay 14 rover_cell_line_p        grip_slip          line_stops step  21 set module 0           module_arm_b      0.2858 / 0.2202 friction the cups need, against the glass's; cause glass_wet
+  bay 14 rover_cell_line_p        grip_slip          line_stops step  41 set module 2           module_arm_b      0.2930 / 0.2202 friction the cups need, against the glass's; cause glass_wet
+  bay 14 rover_cell_line_p        grip_slip          line_stops step  47 set module 1           module_arm_a      0.3639 / 0.2202 friction the cups need, against the glass's; cause glass_wet
+  bay 14 rover_cell_line_p        grip_slip          line_stops step  70 set module 4           module_arm_b      0.2476 / 0.2202 friction the cups need, against the glass's; cause glass_wet
+  bay 14 rover_cell_line_p        grip_slip          line_stops step  76 set module 3           module_arm_a      0.3530 / 0.2202 friction the cups need, against the glass's; cause glass_wet
+  bay 14 rover_cell_line_p        grip_slip          line_stops step  99 set module 6           module_arm_b      0.3598 / 0.2202 friction the cups need, against the glass's; cause glass_wet
+  bay 14 rover_cell_line_p        grip_slip          line_stops step 105 set module 5           module_arm_a      0.3691 / 0.2202 friction the cups need, against the glass's; cause glass_wet
+  bay 14 rover_cell_line_p        grip_slip          line_stops step 122 set module 8           module_arm_b      0.2734 / 0.2202 friction the cups need, against the glass's; cause glass_wet
+  bay 14 rover_cell_line_p        grip_slip          line_stops step 128 set module 7           module_arm_a      0.3457 / 0.2202 friction the cups need, against the glass's; cause glass_wet
+
+assumed spreads: 25 of 56 rows are ours; left out: temperature dust_packaging base_changing_tilt tab_contact strap_clamp rivet_set correction_posture

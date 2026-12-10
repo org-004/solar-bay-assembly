@@ -203,7 +203,7 @@ def losses_line(r):
     else:
         brk = "uncovered (a case): the cell stands through them after its first stop, %.2f %% of the hours" % (
             100 * r["break_lost_share"])
-    return ("losses (task 408): mud days after heavy rain %.2f %% of the hours worked (%.2f -> %g h a day with the "
+    return ("losses (task 408): mud (soil moisture over the rover's threshold, task 467) %.2f %% of the hours worked (%.2f -> %g h a day with the "
             "breaks); the award's breaks %s; the first weeks' slower start %.1f days of the build's %.1f" % (
                 100 * r["mud_days"], r["hours_weather"], r["hours_a_day"], brk, r["ramp_days_lost"], r["days"]))
 

@@ -13,6 +13,7 @@
 #include <vector>
 
 #include "bay/flat_rack.h"
+#include "layout/gate_rules.h"
 #include "layout/scorecard.h"
 
 namespace cell::layout {
@@ -135,13 +136,9 @@ Gate LoadGate(const std::string& name, double kg, const std::string& platform) {
   Gate g;
   g.name = name;
   g.figure = Round1(kg);
-  g.limit = kTransitGateKg;
   g.unit = "kg";
-  g.holds = "<=";
-  g.pass = g.figure <= g.limit;
-  g.basis = "platform " + platform +
-            "'s rows of rover_cell/mass/rows.csv against the owner's gate for one platform on its "
-            "own 20 ft truck (2026-12-09; run 413: a tandem low-deck rollback's drive tandem)";
+  g.basis = "platform " + platform + "'s rows of rover_cell/mass/rows.csv";
+  ApplyGateRule(&g);  // layout/gate_rules.json (task 453)
   return g;
 }
 
@@ -276,12 +273,9 @@ void ApplyCellMass(Scorecard* card, const std::vector<CellMassRow>& rows) {
     Gate g;
     g.name = kMass;
     g.figure = robotics;
-    g.limit = flat_rack::kTransitMassLimitKg;
     g.unit = "kg";
-    g.holds = "<=";
-    g.pass = g.figure <= g.limit;
-    g.basis = "the owner's gate for one platform on its own truck, 10,700 kg (2026-12-09; run 413: "
-        "a tandem low-deck rollback's drive tandem)";
+    g.basis = kRoboticsInTransit;
+    ApplyGateRule(&g);  // layout/gate_rules.json (task 453)
     card->gates.insert(card->gates.begin() + static_cast<long>(at_gate), g);
   } else {
     std::map<std::string, double> platform, basis;
@@ -340,12 +334,9 @@ void ApplyCellMass(Scorecard* card, const std::vector<CellMassRow>& rows) {
       Gate g;
       g.name = kSecondsGate;
       g.figure = *seconds;
-      g.limit = kSecondsAModuleGate;
       g.unit = "s";
-      g.holds = "<";
-      g.pass = *seconds < kSecondsAModuleGate;
-      g.basis = "seconds a module over the mix (three bays of 8 and three of 9), the owner's gate "
-                "(2026-12-08)";
+      g.basis = "seconds a module over the mix (three bays of 8 and three of 9)";
+      ApplyGateRule(&g);  // layout/gate_rules.json (task 453)
       card->gates.push_back(g);
     }
   }

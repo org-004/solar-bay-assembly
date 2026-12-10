@@ -53,7 +53,8 @@
 //                    tab: physics/rail_hold.h), or turned round the tube
 //                    against its hole by more than that play;
 //   pins_across      (task 428) a module's pins off their rail's slots across
-//                    the tube by more than joint_across, the module fitted
+//                    the tube by more than bay::kModuleJointAcrossTube (task
+//                    438's 1.95 mm), the module fitted
 //                    across to its two rails' tops as its set look sees them;
 //   rail_roll        (task 428) a module's two rails turned round the tube
 //                    more than rail_relative_roll apart (task 427's rule);
@@ -172,6 +173,16 @@ struct BayType {
   RailHoldRule hold;                      // The rail station's (task 428).
 };
 
+// The joint along the tube nearest to closing over the count (task 438): a
+// hole row's distance from its rail's slot, its capture and its terms in mm.
+struct JointClosure {
+  int bay = -1;
+  std::string type;
+  int module = -1, rail = -1, hole = -1;
+  double value = 0.0, limit = 0.0;
+  std::vector<std::pair<std::string, double>> terms;
+};
+
 struct KindCount {
   std::string kind, outcome;
   int faults = 0;
@@ -233,9 +244,15 @@ struct FaultCount {
   };
   std::vector<GripRow> grips;
   JointFigures joints;
+  JointClosure closure;  // The largest closure of the count's draws.
+  // The same across the tube, against bay::kModuleJointAcrossTube (R4).
+  JointClosure closure_across;
   std::map<std::string, int> by_kind;
   // Zero spreads: whether bay 0 of each type matches the committed record.
   std::string agreement;
+  // Zero spreads: each type's bay 0 set-down along the tube by module, as
+  // planned (task 438), one line a type.
+  std::vector<std::string> set_down_along;
   std::vector<Sensitivity> sensitivity;
   std::string command, tables_sha256;
   FaultMargins margins;  // Of the count itself (not of the sensitivity's reruns).
@@ -273,10 +290,19 @@ std::vector<std::vector<FaultRun>> RunBays(const std::vector<const BayType*>& ty
 
 // The faults of one bay from its runs.
 // With `margins`, each check's room is noted there too (NoteMargin); with
-// `joints`, its joints' figures widened into it.
+// `joints`, its joints' figures widened into it; with `largest`, its joint
+// nearest to closing along the tube replaces *largest when nearer, and with
+// `across` the same across the tube (task 438).
 std::vector<Fault> BayFaults(const BayType& type, int bay, const std::vector<FaultRun>& runs,
                              const Draws& draws, double joint_capture_mm,
-                             FaultMargins* margins = nullptr, JointFigures* joints = nullptr);
+                             FaultMargins* margins = nullptr, JointFigures* joints = nullptr,
+                             JointClosure* largest = nullptr, JointClosure* across = nullptr);
+
+// Zero spreads (physics/fault_planned.cc): whether bay 0's runs as planned
+// give the committed record's set-downs and rail poses, to its precision; and
+// each module's set-down along the tube, with the worst, as one line.
+std::string Agreement(const BayType& type, const std::vector<FaultRun>& runs);
+std::string SetDownAlong(const BayType& type, const std::vector<FaultRun>& runs);
 
 // The whole count.
 FaultCount CountFaults(const FaultCountOptions& options, const ModelPaths& paths);
@@ -312,8 +338,9 @@ RailOutcome RailFaults(const BayType& type, int bay, const Draws& draws,
 
 // Each module against its two rails (task 428): pins_across, the module
 // fitted across to its rails as its set look sees them, each side's pins at
-// most joint_across from its rail's top; rail_roll, its two rails' turns
-// round the tube apart by more than rail_relative_roll (427's rule).
+// most bay::kModuleJointAcrossTube (1.95 mm) from its rail's top; rail_roll,
+// its two rails' turns round the tube apart by more than rail_relative_roll
+// (427's rule).
 void ModuleRailFaults(const BayType& type, int bay, const Draws& draws, const RailOutcome& rails,
                       const std::map<int, SetDown>& set_down,
                       const std::map<int, std::string>& module_arm, const std::set<int>& skip,

@@ -81,7 +81,8 @@ TEST(CellMass, CommittedCardsAreTheirRows) {
                            "rover_cell_line_m", "rover_cell_line_n", "rover_cell_line_i_m8",
                            "rover_cell_line_j_m8", "rover_cell_line_k_m8", "rover_cell_line_l_m8",
                            "rover_cell_line_m_m8", "rover_cell_line_n_m8", "rover_cell_line_o",
-                           "rover_cell_line_o_m8", "rover_cell_line_p", "rover_cell_line_p_m8"}) {
+                           "rover_cell_line_o_m8", "rover_cell_line_p", "rover_cell_line_p_m8",
+                           "rover_cell_line_q", "rover_cell_line_q_m8"}) {
     const Scorecard card = Card(name);
     const std::vector<CellMassRow> rows = CellMassOf(Rows(), name);
     ASSERT_FALSE(rows.empty()) << name;
@@ -161,6 +162,29 @@ TEST(CellMass, EachPlatformIsGatedAt10700Kg) {
     Scorecard at = p;
     ApplyCellMass(&at, heavy);
     EXPECT_TRUE(GateOf(at, std::string("transit_load_") + platform + "_kg")->pass) << platform;
+  }
+}
+
+// Line Q (task 430) is line P with task 423's canopy C1 on each platform: its
+// rows are P's and the canopy's, 1,550.3 kg a platform, each row with a basis,
+// and both platforms stay under the gate.
+TEST(CellMass, LineQIsLinePWithItsCanopy) {
+  const std::vector<CellMassRow> p = CellMassOf(Rows(), "rover_cell_line_p");
+  const std::vector<CellMassRow> q = CellMassOf(Rows(), "rover_cell_line_q");
+  ASSERT_FALSE(p.empty());
+  for (const char* platform : {"a", "b"}) {
+    double canopy = 0.0;
+    int rows = 0;
+    for (const CellMassRow& r : q) {
+      if (r.platform != platform || r.category != "canopy") continue;
+      canopy += r.qty * r.unit_kg;
+      ++rows;
+      EXPECT_FALSE(r.basis.empty());
+    }
+    EXPECT_EQ(rows, 8) << platform;
+    EXPECT_NEAR(canopy, 1550.3, 0.06) << platform;  // 423's rows, each rounded to 0.1 kg.
+    EXPECT_NEAR(Sum(q, platform), Sum(p, platform) + canopy, 0.06) << platform;
+    EXPECT_LE(Sum(q, platform), 10700.0) << platform;
   }
 }
 

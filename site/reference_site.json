@@ -105,6 +105,30 @@
     "S26": {
       "what": "Kiewit, Yellowbud Solar (Ohio): pile driving rose from about 95 to 150 piles a crew-shift as the crews learned the site (study 406's reading); Thomas, Mathews and Ward 1986, 'Learning curve models of construction productivity', J. Constr. Eng. Manage. 112(2): learning on repetitive construction work",
       "url": "https://doi.org/10.1061/(ASCE)0733-9364(1986)112:2(245)"
+    },
+    "S27": {
+      "what": "ERA5-Land hourly soil moisture, layer 1 (0-7 cm), m3/m3 (Munoz-Sabater et al. 2021, Earth Syst. Sci. Data 13, 4349-4383), read from the Open-Meteo archive (models=era5_land) at -35.06, 147.42, 2015-2024",
+      "url": "https://doi.org/10.5194/essd-13-4349-2021"
+    },
+    "S28": {
+      "what": "US Army Waterways Experiment Station, Technical Memorandum 3-240, 18th Supplement (NRMM): the wheeled vehicles' mobility index and the 50-pass vehicle cone index; task 469 read it for the laden rover (MI 111, VCI50 75.7 psi)",
+      "url": "https://commons.wikimedia.org/ (WES TM 3-240 18th Supplement, the scan read by task 469)"
+    },
+    "S29": {
+      "what": "CRREL Special Report 04-1, Table 5.2.1: remoulded cone index against moisture content by USCS class, CL RCI = exp(15.506 - 3.530 ln MC) psi, CH 13.686/2.705 (tasks 465 and 466)",
+      "url": "https://erdc-library.erdc.dren.mil/ (CRREL SR04-1)"
+    },
+    "S30": {
+      "what": "Soil and Landscape Grid of Australia (TERN, CSIRO): bulk density, drained upper limit (field capacity) and lower limit at 0-5 and 5-15 cm, 9 points over Bomen, read by task 466 (field capacity 27.3 % by weight)",
+      "url": "https://esoil.io/TERNLandscapes/Public/Pages/SLGA/"
+    },
+    "S31": {
+      "what": "OzNet soil moisture network (University of Melbourne / Monash), stations K14 and K12 on clay in the Kyeamba catchment near Wagga Wagga: the chain checked against ground readings by task 466 (largest difference 0.026)",
+      "url": "https://www.oznet.org.au/"
+    },
+    "S32": {
+      "what": "Inland Geotechnical, boreholes BH01-04 at 116 Bavin Road, Bomen, drilled 15/07/2024: topsoil 'CL, soft, organic, w about pl' (NSW Planning Portal AI-2004118; task 469's check)",
+      "url": "https://www.planningportal.nsw.gov.au/major-projects (AI-2004118)"
     }
   },
   "site": {
@@ -392,17 +416,22 @@
       "how": "minutes the cell stands after a bay that fails (the chosen version's failures_per_bay, each a stop that needs a person: rover_cell/scores/rates.json): an attendant within ~30 m of the cell tries first and clears a stop in 2 min (S16 Vorne: minor stops 'a minute or two'; S17 Chalmers 2025: micro-stops up to 2 min); 26 % of stops are escalated to the site's technician (task 372's share by failure mode, S22: 12.9-38.7 % across the modes' weights). Since task 400 the technician is based at the cell (study 395, the manager's decision C15, 2026-12-09; no added person: the crew's technician, whose daily checks, spares and rover repairs are already at the cell, where the rovers return every trip). A roaming technician's 10 min (7-12; S17 Chalmers 2025, Nyholm & Persson, 7-12 min; Alaka et al. 2025 7.9 min, both published stop times that include the response) splits as call and response 3.0 min (1.5-5.0, ours: a walk across the site at 1.27-1.46 m/s, Bohannon 1997), diagnosis 1.5, repair 4.0 and restart 1.5 (GAV 8000 manual pp. 54, 86-87). Based at the cell the response is 0.75 min (a 30 m walk and making the current job safe), so an escalation takes 7.75 min; the technician is away repairing a rover in the field 3.5 % of the working time (1.8-19.1 %, ours), and an escalation that finds them away waits 3.2 min more: 7.75 + 0.035 x 3.2 = 7.86, and the stop is billed the attendant's 2 min try plus that: 2 + 0.26 x 7.86 = 4.04 min (mid), landed 4.08 = 2 + 0.26 x 8.0, rounded to the conservative side because the response and the away share are ours (395's low / high 3.46 / 4.50). One operating rule: the cell's escalations come before a rover repair. Before task 400: a roaming technician, 2 + 0.26 x 10 = 4.6 min (task 375); before task 375: 0.8 x 2 + 0.2 x 10 = 3.6 (run 364). Staffed by one attendant and the technician at the cell every shift (crew 'cell attendant', 'technician'). 1.0 min (attendant, few escalations) and 10 min (no attendant, a roaming technician) are the README's cases. The cell's uptime is derived from it, the failures a bay, the cycle and the hardware (site/cell_parts.csv), not an input"
     },
     "mud_days": {
-      "value": 0.0495,
+      "value": 0.383,
       "basis": "derived",
-      "low": 0.0136,
-      "high": 0.0946,
+      "low": 0.2906,
+      "high": 0.4735,
       "rule": {
-        "low": "at least 20 mm of rain in a calendar day: the next day lost",
-        "reference": "at least 10 mm: the next day lost",
-        "high": "at least 10 mm: the next two days lost"
+        "low": "soil moisture 0-7 cm over 0.313 m3/m3",
+        "reference": "soil moisture 0-7 cm over 0.293 m3/m3",
+        "high": "soil moisture 0-7 cm over 0.271 m3/m3"
       },
-      "how": "task 408 (study 406, the manager's decision C15, 2026-12-09): the share of the hours worked lost to ground too wet to drive after heavy rain. The rovers and the shuttles drive on the site's unsealed aisles and corridors; after a day of at least 10 mm the next day's window is lost (the reference rule, ours from S23 and S24). Derived from the same record the weather's hours use (S15): ERA5 hourly rain at Wagga Wagga summed over the local calendar day (2015-2024: 20.2 days a year of at least 10 mm, 5.8 of at least 20 mm, 635 mm a year; probably wetter than the station); the window's hours of those days that the weather's limits already stop are not counted again (25 % of them). 4.23 % of the reference window's hours, 4.95 % of the hours worked: hours_a_day x (1 - mud_days) are worked, 9.11 -> 8.66 h. Low 1.36 % (at least 20 mm, the next day), high 9.46 % (at least 10 mm, the next two days). The model applies the reference window's share to every window (table A5 gives each: consent 4.74 %, night 5.13 %). Averaged into the hours as the weather is: the model has no calendar. The rover's own ground limit (cone index 0.5 MPa, library rover, run 367) is not used. Mud days are paid (ours: the crew is rostered and on site). Drainage or gravelled aisles are not modelled",
-      "source": "S15, S23, S24: site/weather/tables.md, table A5 (written by site/weather/weather.sh, held to it by //site:weather_test)"
+      "threshold_m3_m3": {
+        "low": 0.313,
+        "reference": 0.293,
+        "high": 0.271
+      },
+      "how": "task 467 (on tasks 465, 466 and 469; 408's rain rule removed): the share of the hours worked lost to ground too wet for the laden rover to drive. An hour of the window is lost to mud when ERA5-Land's hourly 0-7 cm soil moisture at the site's cell (S27, through the same Open-Meteo archive as the weather, S15) is above 0.293 m3/m3, unless the weather's limits already stop it (14.5 % of the wet hours; no hour counted twice), over 2015-2024. The threshold is task 469's: the laden rover's 50-pass vehicle cone index by the NRMM method, VCI50 75.7 psi = 0.52 MPa (S28; mass, tyres and power from interfaces/rover_envelope.json), turned into a moisture limit of 23.7 % by weight with the remoulded cone index of a CL (lean clay) soil (S29), then into a volumetric water content at the 9 SLGA points over Bomen (bulk density, field capacity and wilting point, S30) mapped onto ERA5-Land's medium texture (task 466); low and high are that chain's error, +/-0.026 against OzNet stations K14 and K12 on clay (S31): 0.313 (low loss) and 0.271 (high loss). Checked against the one observed day on record: Bomen's boreholes of 15/07/2024 (S32) log the topsoil 'CL, soft'; ERA5-Land read 0.302-0.304 that day, called mud at 0.293. 38.30 % of the hours worked (32.71 % of the reference window's hours; 140.8 days a year with a mud hour): hours_a_day x (1 - mud_days) are worked, 9.11 -> 5.62 h. Low 29.06 %, high 47.35 %. The hinges the studies name: the topsoil read as CL, not CH (CH's relation gives a loss near 0); 466's field capacity by weight (SLGA 27.3 %) against the strength-limit moisture (23.7 %), so the ground is mud at moisture below field capacity; and the rover's cone-index floor (VCI50, 50 passes; the one-pass VCI1 would give about 10.5 %). The model applies the reference window's share to every window (table A5 gives each: consent 37.99 %, night 37.37 %). Averaged into the hours as the weather is: the model has no calendar; the start-month table (A3, start_month.csv) banks no mud hour. Mud hours are paid (ours: the crew is rostered and on site). Drainage or gravelled aisles are not modelled",
+      "source": "S15, S27, S28, S29, S30, S31, S32: site/weather/tables.md, table A5 (written by site/weather/weather.sh, held to it by //site:weather_test); tasks 465, 466 and 469 (branches org/465-find-how-many-days-after, org/466-find-how-much-water-the, org/469-find-the-ground-strength, docs/site-mud/)"
     },
     "break_cover": {
       "value": 1,

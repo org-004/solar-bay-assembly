@@ -3,7 +3,7 @@
   "layout_sha256": "27febabfbab9979f7eefcc086bb45594cbbdfe62b516db347b46c24907e4bcec",
   "plan_sha256": "2fd86a007455da56f761cdc5c912d58b0420671d7ba15314117ef89640356dca",
   "rates_sha256": "92ab60e5a186cfa526dc292ba67cf3583391499d692475f143aaa1287ab63614",
-  "physics_sha256": "a13ab86000eb3dd04fb22839e6562abd7a3963900c99d1e05df8dfe36cc20354",
+  "physics_sha256": "97e447e869f8edfdf0974133455bc708147acf047172acd89ea37b31c8d58de3",
   "measures": [
     {
       "name": "cycle_s",
@@ -199,10 +199,7 @@
     {
       "name": "check_rows_failed",
       "figure": 0.0,
-      "limit": 0.0,
       "unit": "rows",
-      "holds": "<=",
-      "pass": true,
       "basis": "rows of check_layout that do not pass, of 983"
     },
     {
@@ -226,11 +223,8 @@
     {
       "name": "mass_in_transit_kg",
       "figure": 6015.0,
-      "limit": 10700.0,
       "unit": "kg",
-      "holds": "<=",
-      "pass": true,
-      "basis": "the owner's gate for one platform on its own truck, 10,700 kg (2026-12-09; run 413: a tandem low-deck rollback's drive tandem)"
+      "basis": "the robotics in transit: the transport row's parts less infed parts (owner's definition)"
     },
     {
       "name": "motor_torque_ratio",

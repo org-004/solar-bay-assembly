@@ -1,0 +1,15 @@
+# Task 472's US case (site/site_case.py --json, written by site/site_figures.py --run us): the US section of
+# site/README.md is written from it (site/site_figures.py; //site:figures_test).
+exports_files(
+    ["fifth_standard_cases.json"],
+    visibility = ["//site:__pkg__"],
+)
+
+# Task 478: the US case's start years and their figure (site/site_start_years.py --site, written by
+# site/site_figures.py --run us-start; on main by the publish job), from which site/README.md's "us start years"
+# block is written; //site:figures_test reads them when they are there.
+filegroup(
+    name = "start_years",
+    srcs = glob(["fifth_standard_start_years.*"], allow_empty = True),
+    visibility = ["//site:__pkg__"],
+)

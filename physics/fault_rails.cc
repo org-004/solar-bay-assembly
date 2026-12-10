@@ -7,6 +7,7 @@
 #include <string>
 
 #include "bay/bay_hardware.h"
+#include "bay/rivet.h"
 #include "physics/fault_count.h"
 
 namespace cell::layout {
@@ -142,7 +143,7 @@ void ModuleRailFaults(const BayType& type, int bay, const Draws& draws, const Ra
                       std::vector<Fault>* out, FaultMargins* margins) {
   const FaultTables& tables = draws.tables();
   const CheckReport& report = type.world->report;
-  const double pins = CaptureOr(tables, "joint_across", 2.20);
+  const double pins = bay::kModuleJointAcrossTube * 1e3;  // 1.95 (task 438).
   const double roll = CaptureOr(tables, "rail_relative_roll", 0.5);
   for (const auto& [m, sd] : set_down) {
     if (skip.count(m) || !rails.top_mm.count(m) || !rails.top_mm.count(m + 1)) continue;
@@ -151,13 +152,17 @@ void ModuleRailFaults(const BayType& type, int bay, const Draws& draws, const Ra
     const std::map<std::string, std::string> inst = {
         {"operation", "set" + std::to_string(m)}, {"arm_bay", arm}, {"module", "m" + std::to_string(m)}};
     const Terms look_x = draws.Terms("outcome:set_xy", bay, inst, 0);
+    const Terms look_yaw = draws.Terms("outcome:set_yaw", bay, inst, 0);
     // Fitted across to its two rails' tops as the set's look sees them: each
-    // side's pins are off their rail by the module's own error and half the
-    // two tops' difference.
+    // side's pins are off their rail by the module's own error (its place,
+    // and its yaw at the hole row's distance along: task 438's closure across)
+    // and half the two tops' difference.
     const double x = sd.across_mm + Sum(look_x);
+    const double yaw = (sd.yaw_deg + Sum(look_yaw)) * kDeg;
     for (int side = 0; side < 2; ++side) {
       const int k = m + side, other = m + 1 - side;
-      const double e = x + 0.5 * (rails.top_mm.at(other) - rails.top_mm.at(k));
+      const double yh = bay::HolePlace(side * 2).y() * 1e3;
+      const double e = x - yh * yaw + 0.5 * (rails.top_mm.at(other) - rails.top_mm.at(k));
       NoteMargin(margins, "pins across", e, pins, pins - std::abs(e), "mm", where + " side " + std::to_string(side));
       if (std::abs(e) <= pins) continue;
       Fault f;
@@ -176,6 +181,7 @@ void ModuleRailFaults(const BayType& type, int bay, const Draws& draws, const Ra
       f.unit = "mm across the tube, the module's pins to their rail's slots";
       f.terms.emplace_back("physics: module " + std::to_string(m) + " across", sd.across_mm);
       for (const auto& t : look_x) f.terms.push_back(t);
+      f.terms.emplace_back("physics and set_yaw: module yaw x hole row", -yh * yaw);
       Append(&f.terms, rails.top_terms.at(other), 0.5);
       Append(&f.terms, rails.top_terms.at(k), -0.5);
       Add(tables, f, out);
