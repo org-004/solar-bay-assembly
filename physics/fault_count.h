@@ -131,6 +131,16 @@ struct BayType {
   std::vector<FaultRun> nominal;          // Bay 0 as planned (with zero).
 };
 
+// The joint along the tube nearest to closing over the count (task 438): a
+// hole row's distance from its rail's slot, its capture and its terms in mm.
+struct JointClosure {
+  int bay = -1;
+  std::string type;
+  int module = -1, rail = -1, hole = -1;
+  double value = 0.0, limit = 0.0;
+  std::vector<std::pair<std::string, double>> terms;
+};
+
 struct KindCount {
   std::string kind, outcome;
   int faults = 0;
@@ -154,9 +164,13 @@ struct FaultCount {
   bool zero = false;
   std::map<std::string, double> scale;
   std::vector<Fault> faults;
+  JointClosure closure;  // The largest closure of the count's draws.
   std::map<std::string, int> by_kind;
   // Zero spreads: whether bay 0 of each type matches the committed record.
   std::string agreement;
+  // Zero spreads: each type's bay 0 set-down along the tube by module, as
+  // planned (task 438), one line a type.
+  std::vector<std::string> set_down_along;
   std::vector<Sensitivity> sensitivity;
   std::string command, tables_sha256;
 };
@@ -178,9 +192,11 @@ std::vector<std::vector<FaultRun>> RunBays(const std::vector<const BayType*>& ty
                                          const Draws& draws, const ModelPaths& paths,
                                          int threads);
 
-// The faults of one bay from its runs.
+// The faults of one bay from its runs; with `largest`, its joint nearest to
+// closing replaces *largest when nearer.
 std::vector<Fault> BayFaults(const BayType& type, int bay, const std::vector<FaultRun>& runs,
-                             const Draws& draws, double joint_capture_mm);
+                             const Draws& draws, double joint_capture_mm,
+                             JointClosure* largest = nullptr);
 
 // The whole count.
 FaultCount CountFaults(const FaultCountOptions& options, const ModelPaths& paths);

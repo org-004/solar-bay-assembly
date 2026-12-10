@@ -9,8 +9,11 @@ For the newest version of rover_cell/versions.json with status "chosen" and its 
      re-planned version without a new physics run fails here;
   2. hold the arms' steps (arm_steps, records since task 204), each with its torque_ratio;
   3. show no clip: every torque_ratio of every step (arm steps, module takes, rail sets) below
-     1.0, the servo's limit (library physics.md: "A module step at ratio 1.0 fails").
-It also checks that 1 and 3 catch a changed plan and a clip, on copies of the record.
+     1.0, the servo's limit (library physics.md: "A module step at ratio 1.0 fails");
+  4. (task 438) set every module within SET_DOWN_ALONG_BOUND_MM of its place along the tube, as
+     planned (physics/set_down_test.cc runs one take of each arm again against the same bound).
+It also checks that 1, 3 and 4 catch a changed plan, a clip and a module off, on copies of the
+record.
 Physics is not run here (about 3 min a bay type). Exit 0 when all hold.
 """
 import copy
@@ -22,6 +25,9 @@ import sys
 VERSIONS = os.environ.get("VERSIONS_JSON", "rover_cell/versions.json")
 PHYSICS = os.environ.get("PHYSICS_DIR", "rover_cell/physics")
 CLIP = 1.0
+# The as-planned set-down along the tube, mm (task 438; physics/set_down_test.cc's
+# kSetDownAlongBoundMm is the same). Before task 438 it was 0.56-0.75 mm on line P.
+SET_DOWN_ALONG_BOUND_MM = 0.15
 
 
 def sha256(path):
@@ -56,7 +62,19 @@ def faults(record, layout_path, plan_path):
     for label, joint, r in ratios(record):
         if r >= CLIP:
             out.append("a clip: %s %s at %.4f" % (label, joint, r))
+    if not record.get("takes"):
+        out.append("it holds no module takes")
+    for t in record.get("takes", []):
+        along = t["set_down"]["along_mm"]
+        if abs(along) > SET_DOWN_ALONG_BOUND_MM:
+            out.append("module %s set %.4f mm along the tube, over the bound %.2f mm" %
+                       (t["module"], along, SET_DOWN_ALONG_BOUND_MM))
     return out
+
+
+def worst_along(record):
+    """The largest set-down along the tube of the record's takes, mm."""
+    return max(abs(t["set_down"]["along_mm"]) for t in record["takes"])
 
 
 def main():
@@ -89,8 +107,9 @@ def main():
         failed = failed or bool(found)
         if not found:
             worst = max(ratios(record), key=lambda t: t[2])
-            print("%s (%s): record of the current plan, no clip; worst %.4f %s %s" %
-                  (v["id"], name, worst[2], worst[0], worst[1]))
+            print("%s (%s): record of the current plan, no clip; worst %.4f %s %s; "
+                  "set-down along the tube at most %.4f mm" %
+                  (v["id"], name, worst[2], worst[0], worst[1], worst_along(record)))
         # The check itself: a changed plan and a clip are each caught.
         other = copy.deepcopy(record)
         other["plan_sha256"] = "0" * 64
@@ -102,6 +121,12 @@ def main():
             clipped["arm_steps"][0]["torque_ratio"][2] = 1.0
             if not any("a clip" in x for x in faults(clipped, layout_path, plan_path)):
                 print("the check misses a clip")
+                failed = True
+        off = copy.deepcopy(record)
+        if off.get("takes"):
+            off["takes"][-1]["set_down"]["along_mm"] = -(SET_DOWN_ALONG_BOUND_MM + 0.0001)
+            if not any("along the tube" in x for x in faults(off, layout_path, plan_path)):
+                print("the check misses a module off along the tube")
                 failed = True
     return 1 if failed else 0
 

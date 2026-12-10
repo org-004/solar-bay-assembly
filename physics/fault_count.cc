@@ -287,8 +287,31 @@ double MaxRatio(const std::optional<std::array<double, 7>>& r) {
 
 }  // namespace
 
+namespace {
+
+using Terms = std::vector<std::pair<std::string, double>>;
+
+// The terms of a joint's closure along the tube, hole row to rail slot: the
+// module's set-down in physics, its look's residual, its yaw at the hole, its
+// hole row and edge, and the rail's place (less) with its yaw at the hole.
+Terms JointTerms(int module, double along_mm, const Terms& look_y, double module_yaw_mm,
+                 const Terms& rows, int side, const Terms& edge, const Terms& rail,
+                 double rail_yaw_mm) {
+  Terms t;
+  t.emplace_back("physics: module " + std::to_string(module) + " along", along_mm);
+  for (const auto& x : look_y) t.push_back(x);
+  t.emplace_back("physics and set_yaw: module yaw x hole", module_yaw_mm);
+  for (const auto& x : rows) t.emplace_back(x.first, (side == 0 ? -0.5 : 0.5) * x.second);
+  for (const auto& x : edge) t.push_back(x);
+  for (const auto& x : rail) t.emplace_back(x.first, -x.second);
+  t.emplace_back("physics: rail yaw x hole", rail_yaw_mm);
+  return t;
+}
+
+}  // namespace
+
 std::vector<Fault> BayFaults(const BayType& type, int bay, const std::vector<FaultRun>& runs,
-                             const Draws& draws, double joint_capture_mm) {
+                             const Draws& draws, double joint_capture_mm, JointClosure* largest) {
   const FaultTables& tables = draws.tables();
   const CheckReport& report = type.world->report;
   std::vector<Fault> out;
@@ -458,6 +481,17 @@ std::vector<Fault> BayFaults(const BayType& type, int bay, const std::vector<Fau
           worst_x = xh;
         }
       }
+      if (largest != nullptr && std::abs(worst) > std::abs(largest->value)) {
+        largest->bay = bay;
+        largest->type = type.name;
+        largest->module = m;
+        largest->rail = rail;
+        largest->hole = worst_hole;
+        largest->value = worst;
+        largest->limit = joint_capture_mm;
+        largest->terms = JointTerms(m, sd.along_mm, look_y, worst_x * final_yaw[m], rows, side, edge,
+                                    rail_terms[rail], -worst_x * rail_yaw[rail]);
+      }
       if (std::abs(worst) > joint_capture_mm) {
         stopped = true;
         Fault f;
@@ -474,13 +508,8 @@ std::vector<Fault> BayFaults(const BayType& type, int bay, const std::vector<Fau
         f.value = worst;
         f.limit = joint_capture_mm;
         f.unit = "mm along the tube, hole row to rail slot";
-        f.terms.emplace_back("physics: module " + std::to_string(m) + " along", sd.along_mm);
-        for (const auto& t : look_y) f.terms.push_back(t);
-        f.terms.emplace_back("physics and set_yaw: module yaw x hole", worst_x * final_yaw[m]);
-        for (const auto& t : rows) f.terms.emplace_back(t.first, (side == 0 ? -0.5 : 0.5) * t.second);
-        for (const auto& t : edge) f.terms.push_back(t);
-        for (const auto& t : rail_terms[rail]) f.terms.emplace_back(t.first, -t.second);
-        f.terms.emplace_back("physics: rail yaw x hole", -worst_x * rail_yaw[rail]);
+        f.terms = JointTerms(m, sd.along_mm, look_y, worst_x * final_yaw[m], rows, side, edge,
+                             rail_terms[rail], -worst_x * rail_yaw[rail]);
         Add(tables, f, &out);
         continue;
       }
@@ -655,6 +684,25 @@ std::string Agreement(const BayType& type, const std::vector<FaultRun>& runs) {
          (differ.empty() ? "" : " (differ:" + differ + ")");
 }
 
+// Bay 0's set-down along the tube of each module as planned, and the worst.
+std::string SetDownAlong(const BayType& type, const std::vector<FaultRun>& runs) {
+  std::map<int, double> along;
+  for (const FaultRun& r : runs) {
+    for (const PhysicsTake& t : r.record.takes) along[t.module] = t.set_down.along_mm;
+  }
+  std::string s = type.name + ":";
+  double worst = 0.0;
+  for (const auto& [m, y] : along) {
+    char one[48];
+    std::snprintf(one, sizeof(one), " %d %+.4f", m, y);
+    s += one;
+    worst = std::max(worst, std::abs(y));
+  }
+  char end[48];
+  std::snprintf(end, sizeof(end), "; worst %.4f mm", worst);
+  return s + end;
+}
+
 }  // namespace
 
 namespace {
@@ -746,19 +794,20 @@ FaultCount CountFaults(const FaultCountOptions& options, const ModelPaths& paths
   out.reuse = reuse;
   out.bays *= reuse;
   out.modules *= reuse;
-  auto all_faults = [&](const Draws& d, const std::vector<std::vector<FaultRun>>& r) {
+  auto all_faults = [&](const Draws& d, const std::vector<std::vector<FaultRun>>& r,
+                        JointClosure* largest = nullptr) {
     std::vector<Fault> f;
     for (int j = 0; j < reuse; ++j) {
       for (size_t b = 0; b < bays.size(); ++b) {
         const int bay = bays[b].first + j * static_cast<int>(bays.size());
         const std::vector<Fault> one =
-            BayFaults(*types[bays[b].second], bay, r[b], d, out.joint_capture_mm);
+            BayFaults(*types[bays[b].second], bay, r[b], d, out.joint_capture_mm, largest);
         f.insert(f.end(), one.begin(), one.end());
       }
     }
     return f;
   };
-  out.faults = all_faults(draws, runs);
+  out.faults = all_faults(draws, runs, &out.closure);
   for (const Fault& f : out.faults) {
     if (f.kind == "run_failed") {
       out.error = "bay " + std::to_string(f.bay) + " (" + f.type + "), " + f.operation + ": " + f.cause;
@@ -769,6 +818,7 @@ FaultCount CountFaults(const FaultCountOptions& options, const ModelPaths& paths
   if (options.zero) {
     for (size_t t = 0; t < types.size(); ++t) {
       out.agreement += (out.agreement.empty() ? "" : "; ") + Agreement(*types[t], runs[t]);
+      out.set_down_along.push_back(SetDownAlong(*types[t], runs[t]));
     }
   }
   if (options.sensitivity && !options.zero) {

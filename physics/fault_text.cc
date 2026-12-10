@@ -32,6 +32,18 @@ std::string Fmt(const char* format, ...) {
   return buffer;
 }
 
+// A closure's terms, the largest first, those under 0.00005 mm left out.
+std::vector<std::pair<std::string, double>> ClosureTerms(const JointClosure& k) {
+  std::vector<std::pair<std::string, double>> t;
+  for (const auto& x : k.terms) {
+    if (std::abs(x.second) >= 5e-5) t.push_back(x);
+  }
+  std::stable_sort(t.begin(), t.end(), [](const auto& a, const auto& b) {
+    return std::abs(a.second) > std::abs(b.second);
+  });
+  return t;
+}
+
 // A cause without its instance: "physics: module 3 along" and "rail_xy (rail
 // 4)" are counted as one cause each over every module and rail.
 std::string CauseOf(const std::string& term) {
@@ -169,6 +181,16 @@ std::string FaultRecordJson(const FaultCount& c, const FaultTables& tables) {
   }
   j["sensitivity"] = sens;
   j["agreement"] = c.agreement;
+  if (c.closure.bay >= 0) {
+    J terms = J::array();
+    for (const auto& [id, v] : ClosureTerms(c.closure)) terms.push_back({{"term", id}, {"mm", Round(v)}});
+    j["largest_joint_closure"] = {{"bay", c.closure.bay},       {"type", c.closure.type},
+                                  {"module", c.closure.module}, {"rail", c.closure.rail},
+                                  {"hole", c.closure.hole},     {"mm", Round(c.closure.value)},
+                                  {"capture_mm", Round(c.closure.limit)},
+                                  {"fraction", Round(std::abs(c.closure.value) / c.closure.limit)},
+                                  {"terms", terms}};
+  }
   J ours = J::array(), left_rows = J::array(), left_kinds = J::array();
   for (const DisturbanceRow& r : tables.rows) {
     if (r.EntersKind() == "left_out") {
@@ -225,6 +247,17 @@ std::string FaultText(const FaultCount& c, const FaultTables& tables) {
   s += Fmt("line stops %d (share %.3f), recovered %d, bay spoilt %d\n", t.line_stops,
            t.faults ? static_cast<double>(t.line_stops) / t.faults : 0.0, t.recovered, t.spoilt);
   if (!c.agreement.empty()) s += "as planned: " + c.agreement + "\n";
+  if (c.closure.bay >= 0) {
+    const JointClosure& k = c.closure;
+    s += Fmt("the joint along the tube nearest to closing: %+.4f mm of +/-%.2f (%.3f of the capture), "
+             "bay %d %s module %d rail %d hole %d; terms (mm):", k.value, k.limit, std::abs(k.value) / k.limit,
+             k.bay, k.type.c_str(), k.module, k.rail, k.hole);
+    for (const auto& [id, v] : ClosureTerms(k)) s += Fmt(" %s %+.4f;", id.c_str(), v);
+    s += "\n";
+  }
+  for (const std::string& line : c.set_down_along) {
+    s += "as planned, set-down along the tube by module (mm): " + line + "\n";
+  }
   s += "\nby kind\n";
   for (const auto& [kind, n] : Ranked(c.by_kind)) {
     const FaultKindRow* row = tables.Kind(kind);
