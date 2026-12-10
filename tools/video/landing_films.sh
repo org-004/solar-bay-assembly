@@ -128,7 +128,9 @@ for what in "$@"; do
       V=${V:-$HOME/video}; mkdir -p "$V"
       rec=${SITE_RECORD:-}
       if [ -z "$rec" ]; then
-        inputs="site interfaces/rover_envelope.json rover_cell/versions.json rover_cell/scores field_placement/records"
+        # rover_cell/versions: the registry's sources; the publish job writes the derived versions.json from them in
+        # the same run, before the films, so that file is not held clean here (task 475: the first promotion).
+        inputs="site interfaces/rover_envelope.json rover_cell/versions rover_cell/scores field_placement/records"
         # shellcheck disable=SC2086
         if [ -n "$(git status --porcelain --untracked-files=no -- $inputs)" ]; then
           echo "landing_films: the site model or its inputs have uncommitted changes; commit them first" >&2
