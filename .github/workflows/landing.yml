@@ -1,13 +1,18 @@
 name: Landing page
 
-# The public landing page (tools/landing/README.md): built from main's tree on every push to
-# main, its figures checked against their sources, and deployed with the official Pages
-# actions. While GitHub Pages is off, or not set to "GitHub Actions", the site is still built
+# The public landing page (tools/landing/README.md): built from main's published tree after each
+# push to main (task 450: publish.yml calls this once its commit of the derived files is pushed,
+# with that commit as ref), its figures checked against their sources, and deployed with the
+# official Pages actions; by hand, from the commit dispatched. Deployed only from main. While GitHub Pages is off, or not set to "GitHub Actions", the site is still built
 # and checked and kept as the run's artifact; the deploy is skipped with a notice, and the run
 # is green. A CNAME is written only when the repository variable LANDING_DOMAIN is set.
 on:
-  push:
-    branches: [main]
+  workflow_call:
+    inputs:
+      ref:
+        description: The commit to build (publish.yml's published head)
+        type: string
+        required: false
   workflow_dispatch:
 
 permissions:
@@ -30,6 +35,8 @@ jobs:
       pages: ${{ steps.pages.outputs.enabled }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref || github.sha }}
 
       # About 45 s: the site model builds the reference site at build time.
       - name: Build the site
@@ -64,7 +71,7 @@ jobs:
 
   deploy:
     needs: build
-    if: ${{ needs.build.outputs.pages == 'true' }}
+    if: ${{ needs.build.outputs.pages == 'true' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:

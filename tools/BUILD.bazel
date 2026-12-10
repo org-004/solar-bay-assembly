@@ -59,3 +59,13 @@ py3_test(
     ],
     main = "heavy_lock_test.py",
 )
+
+# Task 450: tools/publish/README.md's inventory names every file and block the publish job's generators
+# (tools/publish/publish.py GENERATORS) write; the marked blocks are found and spliced as they should be.
+py3_test(
+    name = "publish_test",
+    size = "small",
+    srcs = ["publish/publish.py"],
+    data = ["publish/README.md"],
+    main = "publish/publish_test.py",
+)

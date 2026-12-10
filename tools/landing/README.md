@@ -67,7 +67,8 @@ file; nothing in `tools/landing/` changes. Keep the whole site under 8 MB (the t
 
 ## Publishing
 
-`.github/workflows/landing.yml` builds the site on every push to `main`, runs the test and
+`.github/workflows/landing.yml` builds the site after every push to `main`, from the tree the publish job
+(`publish.yml`, task 450) has just published, runs the test and
 deploys with the official Pages actions when the repository's Pages source is "GitHub Actions";
 otherwise it skips the deploy with a notice and stays green. A `CNAME` is written only when the
 repository variable `LANDING_DOMAIN` is set.
