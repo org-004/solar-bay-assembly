@@ -279,7 +279,12 @@ GENERATORS = (
         keys=[["git", "log", "--first-parent", "--diff-merges=first-parent", "--reverse", "--diff-filter=A",
                "--format=%H", "--", "rover_cell/versions"]],
         history=["rover_cell/versions"],
-        helpers=[("tools/publish/films.py", "imported to install ffmpeg on a runner that lacks it (tools())")],
+        helpers=[("tools/publish/films.py", "imported to install ffmpeg on a runner that lacks it (tools())"),
+                 # Task 430: read only when a new candidate is numbered, and its version file (an input) names them.
+                 ("rover_cell/layouts/*.json", "a new version's layout, its sha256 checked against its version file"),
+                 ("rover_cell/plans/*.json", "a new version's plan, its sha256 checked against its version file"),
+                 ("site/", "on the import path pages.py caption sets for a new version's recording"),
+                 ("site/site_figures.py", "imported by pages.py caption's site helpers for a new recording")],
         probe="rover_cell/versions/directions.json"),
     # Then: tools/video/site_film.sh refuses a tree whose site/ has changes, and pages reads docs/site/site.json.
     Gen("site-films", FILMS, [], STALE_FILMS,
