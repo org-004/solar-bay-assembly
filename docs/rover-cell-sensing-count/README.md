@@ -74,35 +74,57 @@ with `--write`). Seconds a module over the mix: the scored 16.372 (142.424 s a b
 | 0 | 51 | 333.3 | 51 | 0 | 0 | 0.0 | 0.000 | 16.372 |
 | 0.1 % | 52 | 339.9 | 51 | 1 | 1 | 6.5 | 0.007 | 16.378 |
 | **1 % (planning value, the record)** | **65** | **424.8** | 51 | 14 | 14 | 91.5 | 0.092 | **16.463** |
-| 5 % | 106 | 692.8 | 51 | 55 | 55 | 359.5 | 0.366 | 16.738 |
+| 5 % | 109 | 712.4 | 51 | 58 | 58 | 379.1 | 0.386 | 16.757 |
 
-Sensing faults by look kind (looks made / retried / missed on every try / coarse look off /
-camera-caused):
+Sensing faults by look kind and cause: every one is a look retried and saved (`look_retried`,
+cause `look_miss_<kind>`); no look missed on all three tries, no coarse look off its room and no
+fault whose largest term is a camera row, at any rate.
 
-| Look | Looks | 0.1 % | 1 % | 5 % |
+| Look | Looks made | Retried at 0.1 % | at 1 % | at 5 % |
 |---|---|---|---|---|
-| rail (L1) | 171 | 1 / 0 / 0 / 0 | 1 / 0 / 0 / 0 | 11 / 0 / 0 / 0 |
-| module (L2) | 153 | 0 | 0 | 1 / 0 / 0 / 0 |
-| rivet (L3) | 408 | 0 | 8 / 0 / 0 / 0 | 20 / 0 / 0 / 0 |
-| nut (L4) | 171 | 0 | 1 / 0 / 0 / 0 | 10 / 0 / 0 / 0 |
-| pallet (L5) | 132 | 0 | 4 / 0 / 0 / 0 | 12 / 0 / 0 / 0 |
-| rover stop (L6) | 108 | 0 | 0 | 1 / 0 / 0 / 0 |
+| rail (L1) | 171 | 1 | 1 | 11 |
+| module (L2) | 153 | 0 | 0 | 1 |
+| rivet (L3) | 408 | 0 | 8 | 20 |
+| nut (L4) | 171 | 0 | 1 | 10 |
+| pallet (L5) | 153 | 0 | 4 | 15 |
+| rover stop (L6) | 108 | 0 | 0 | 1 |
 
 - **Camera error does not bind.** No fault at any rate has a camera row as its largest term,
-  and no coarse look leaves its room (pallet look 0.515 mm of 10; rover stop 0.426 of 25). The
+  and no coarse look leaves its room (pallet look 0.636 mm of 10; rover stop 0.471 of 25). The
   re-based rows move the tightest margin, the rail tab across, from 0.060 to 0.058 mm of room
   (0.870 of 0.928 mm, bay 1 of 8, rail 1; hole scatter is its largest term, as in 428).
 - **Every sensing fault is a recovered retry; no look is missed on all three tries** at any
-  rate over 153 modules (1,143 looks). With misses independent, a look is lost at rate³:
+  rate over 153 modules (1,164 looks). With misses independent, a look is lost at rate³:
   1.25e-4 a look at 5 %.
 - **The other faults do not move**: 51 `grip_slip` on wet glass at every rate (the KPI was
   51 in 153 = 333.3). Without misses the count is the record before this task.
 - **Gates at the planning value:** 16.463 s a module (< 18.0); the platforms carry no new
   kilograms (7,104.9 / 6,287.5 kg against 10,700); C16: the least clearance in physics is
   52.240 mm against 50 (2,232 checks): looks and retries add no motion in physics.
-- Looks made a module: 7.47 (rivet looks are not made on a module that slipped: 51 modules).
+- Looks made a module: 7.61 of the 8.94 planned: a module that slipped (51) makes no rivet look.
 
-TARGETS
+### What a bench test must show (R4)
+
+The rate a try at which a kind's sensing faults reach 1 per 1,000 modules, the kind alone and
+every other kind at 0, from the same count with `--reuse 100` (15,300 modules, 1,800 bays;
+16 sensing faults each). Its physics rows are reused, so only its sensing columns are quoted.
+
+| Look | Looks a module | Rate a try for 1 per 1,000 |
+|---|---|---|
+| rail (L1, PRO S) | 1.12 | 0.066 % |
+| module (L2, PRO S) | 1.00 | 0.086 % |
+| rivet (L3, 2D) | 3.46 | 0.036 % |
+| nut (L4, 2D) | 1.12 | 0.089 % |
+| pallet (L5, stereo) | 1.00 | 0.082 % |
+| rover stop (L6, stereo) | 0.71 | 0.173 % |
+| **every kind at one rate** | 8.40 | **0.012 %** |
+
+So every recovered retry counts, a sensing figure of 1 per 1,000 needs every look to miss
+about 1 try in 8,500 (0.012 %), a bench test of tens of thousands of tries a kind to show it.
+Line stops alone are far less sensitive: with two retries the same 15,300 modules show
+`look_missed` at 0, 0, 0 and 15 (0.98 per 1,000) at 0, 0.1, 1 and 5 % a try. At the planning
+value, 1 %, the sensing faults are 83.8 per 1,000 on 15,300 modules (91.5 on the record's 153),
+all recovered, +0.085 s a module.
 
 ## Assumptions
 
