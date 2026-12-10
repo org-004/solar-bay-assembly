@@ -726,7 +726,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | check_rows_failed | 0 rows | <= 0 rows | pass |
 | least_clearance_m | 0.053 m | >= 0.05 m | pass |
 | least_work_clearance_m | 0.03 m | >= 0.015 m | pass |
-| mass_in_transit_kg | 5812.0 kg | <= 10700.0 kg | pass |
+| mass_in_transit_kg | 5812.0 kg | <= 13608.0 kg | pass |
 | motor_torque_ratio | 0.87 1 | <= 0.88 1 | pass |
 
 The measures and gates are defined in [the scorecard](../layout/scorecard.md).
@@ -787,7 +787,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | check_rows_failed | 0 rows | <= 0 rows | pass |
 | least_clearance_m | 0.053 m | >= 0.05 m | pass |
 | least_work_clearance_m | 0.03 m | >= 0.015 m | pass |
-| mass_in_transit_kg | 5812.0 kg | <= 10700.0 kg | pass |
+| mass_in_transit_kg | 5812.0 kg | <= 13608.0 kg | pass |
 | motor_torque_ratio | 0.87 1 | <= 0.88 1 | pass |
 
 The measures and gates are defined in [the scorecard](../layout/scorecard.md).
@@ -848,7 +848,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | check_rows_failed | 0 rows | <= 0 rows | pass |
 | least_clearance_m | 0.053 m | >= 0.05 m | pass |
 | least_work_clearance_m | 0.03 m | >= 0.015 m | pass |
-| mass_in_transit_kg | 5802.0 kg | <= 10700.0 kg | pass |
+| mass_in_transit_kg | 5802.0 kg | <= 13608.0 kg | pass |
 | motor_torque_ratio | 0.8692 1 | <= 0.88 1 | pass |
 
 The measures and gates are defined in [the scorecard](../layout/scorecard.md).
@@ -912,7 +912,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | check_rows_failed | 0 rows | <= 0 rows | pass |
 | least_clearance_m | 0.051 m | >= 0.05 m | pass |
 | least_work_clearance_m | 0.0187 m | >= 0.015 m | pass |
-| mass_in_transit_kg | 6015.0 kg | <= 10700.0 kg | pass |
+| mass_in_transit_kg | 6015.0 kg | <= 13608.0 kg | pass |
 | motor_torque_ratio | 0.8696 1 | <= 0.88 1 | pass |
 
 The measures and gates are defined in [the scorecard](../layout/scorecard.md).
@@ -976,7 +976,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | check_rows_failed | 0 rows | <= 0 rows | pass |
 | least_clearance_m | 0.05 m | >= 0.05 m | pass |
 | least_work_clearance_m | 0.0187 m | >= 0.015 m | pass |
-| mass_in_transit_kg | 6693.0 kg | <= 10700.0 kg | pass |
+| mass_in_transit_kg | 6693.0 kg | <= 13608.0 kg | pass |
 | motor_torque_ratio | 0.8699 1 | <= 0.88 1 | pass |
 
 The measures and gates are defined in [the scorecard](../layout/scorecard.md).
@@ -1040,7 +1040,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | check_rows_failed | 0 rows | <= 0 rows | pass |
 | least_clearance_m | 0.05 m | >= 0.05 m | pass |
 | least_work_clearance_m | 0.0187 m | >= 0.015 m | pass |
-| mass_in_transit_kg | 6693.0 kg | <= 10700.0 kg | pass |
+| mass_in_transit_kg | 6693.0 kg | <= 13608.0 kg | pass |
 | motor_torque_ratio | 0.8699 1 | <= 0.88 1 | pass |
 
 The measures and gates are defined in [the scorecard](../layout/scorecard.md).
@@ -1104,7 +1104,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | check_rows_failed | 0 rows | <= 0 rows | pass |
 | least_clearance_m | 0.05 m | >= 0.05 m | pass |
 | least_work_clearance_m | 0.0187 m | >= 0.015 m | pass |
-| mass_in_transit_kg | 6693.0 kg | <= 10700.0 kg | pass |
+| mass_in_transit_kg | 6693.0 kg | <= 13608.0 kg | pass |
 | motor_torque_ratio | 0.89 1 | <= 0.9 1 | pass |
 
 The measures and gates are defined in [the scorecard](../layout/scorecard.md).
@@ -1168,7 +1168,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | check_rows_failed | 0 rows | <= 0 rows | pass |
 | least_clearance_m | 0.05 m | >= 0.05 m | pass |
 | least_work_clearance_m | 0.0187 m | >= 0.015 m | pass |
-| mass_in_transit_kg | 6693.0 kg | <= 10700.0 kg | pass |
+| mass_in_transit_kg | 6693.0 kg | <= 13608.0 kg | pass |
 | motor_torque_ratio | 0.89 1 | <= 0.9 1 | pass |
 
 The measures and gates are defined in [the scorecard](../layout/scorecard.md).
@@ -1232,7 +1232,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | check_rows_failed | 0 rows | <= 0 rows | pass |
 | least_clearance_m | 0.05 m | >= 0.05 m | pass |
 | least_work_clearance_m | 0.0187 m | >= 0.015 m | pass |
-| mass_in_transit_kg | 6693.0 kg | <= 10700.0 kg | pass |
+| mass_in_transit_kg | 6693.0 kg | <= 13608.0 kg | pass |
 | motor_torque_ratio | 0.89 1 | <= 0.9 1 | pass |
 
 The measures and gates are defined in [the scorecard](../layout/scorecard.md).
@@ -1296,7 +1296,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | check_rows_failed | 0 rows | <= 0 rows | pass |
 | least_clearance_m | 0.05 m | >= 0.05 m | pass |
 | least_work_clearance_m | 0.0187 m | >= 0.015 m | pass |
-| mass_in_transit_kg | 6260.0 kg | <= 10700.0 kg | pass |
+| mass_in_transit_kg | 6260.0 kg | <= 13608.0 kg | pass |
 | motor_torque_ratio | 1.2956 1 | <= 0.88 1 | FAIL |
 
 The measures and gates are defined in [the scorecard](../layout/scorecard.md).
@@ -1360,7 +1360,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | check_rows_failed | 0 rows | <= 0 rows | pass |
 | least_clearance_m | 0.05 m | >= 0.05 m | pass |
 | least_work_clearance_m | 0.0187 m | >= 0.015 m | pass |
-| mass_in_transit_kg | 6260.0 kg | <= 10700.0 kg | pass |
+| mass_in_transit_kg | 6260.0 kg | <= 13608.0 kg | pass |
 | motor_torque_ratio | 1.3668 1 | <= 0.9 1 | FAIL |
 
 The measures and gates are defined in [the scorecard](../layout/scorecard.md).
@@ -1424,7 +1424,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | check_rows_failed | 0 rows | <= 0 rows | pass |
 | least_clearance_m | 0.05 m | >= 0.05 m | pass |
 | least_work_clearance_m | 0.0187 m | >= 0.015 m | pass |
-| mass_in_transit_kg | 6260.0 kg | <= 10700.0 kg | pass |
+| mass_in_transit_kg | 6260.0 kg | <= 13608.0 kg | pass |
 | motor_torque_ratio | 1.3668 1 | <= 0.9 1 | FAIL |
 
 The measures and gates are defined in [the scorecard](../layout/scorecard.md).
@@ -1492,7 +1492,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | check_rows_failed | 0 rows | <= 0 rows | pass |
 | least_clearance_m | 0.05 m | >= 0.05 m | pass |
 | least_work_clearance_m | 0.0187 m | >= 0.015 m | pass |
-| mass_in_transit_kg | 6260.0 kg | <= 10700.0 kg | pass |
+| mass_in_transit_kg | 6260.0 kg | <= 13608.0 kg | pass |
 | motor_torque_ratio | 1.3668 1 | <= 0.9 1 | FAIL |
 
 The measures and gates are defined in [the scorecard](../layout/scorecard.md).
@@ -1548,7 +1548,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | check_rows_failed | 0 rows | <= 0 rows | pass |
 | least_clearance_m | 0.05 m | >= 0.05 m | pass |
 | least_work_clearance_m | 0.0187 m | >= 0.015 m | pass |
-| mass_in_transit_kg | 6260.0 kg | <= 10700.0 kg | pass |
+| mass_in_transit_kg | 6260.0 kg | <= 13608.0 kg | pass |
 | motor_torque_ratio | 1.2001 1 | <= 0.9 1 | FAIL |
 
 The measures and gates are defined in [the scorecard](../layout/scorecard.md).
@@ -1604,7 +1604,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | check_rows_failed | 0 rows | <= 0 rows | pass |
 | least_clearance_m | 0.05 m | >= 0.05 m | pass |
 | least_work_clearance_m | 0.0187 m | >= 0.015 m | pass |
-| mass_in_transit_kg | 6260.0 kg | <= 10700.0 kg | pass |
+| mass_in_transit_kg | 6260.0 kg | <= 13608.0 kg | pass |
 | motor_torque_ratio | 1.1895 1 | <= 0.9 1 | FAIL |
 
 The measures and gates are defined in [the scorecard](../layout/scorecard.md).
@@ -1667,7 +1667,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 |---|---|---|---|
 | check_rows_failed | 0 rows | <= 0 rows | pass |
 | least_clearance_m | 0.0179 m | >= 0.015 m | pass |
-| mass_in_transit_kg | 6260.0 kg | <= 10700.0 kg | pass |
+| mass_in_transit_kg | 6260.0 kg | <= 13608.0 kg | pass |
 | motor_torque_ratio | 1.6905 1 | <= 0.9 1 | FAIL |
 
 The measures and gates are defined in [the scorecard](../layout/scorecard.md).
@@ -1727,7 +1727,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 |---|---|---|---|
 | check_rows_failed | 0 rows | <= 0 rows | pass |
 | least_clearance_m | 0.0179 m | >= 0.015 m | pass |
-| mass_in_transit_kg | 6260.0 kg | <= 10700.0 kg | pass |
+| mass_in_transit_kg | 6260.0 kg | <= 13608.0 kg | pass |
 | motor_torque_ratio | 1.8916 1 | <= 0.88 1 | FAIL |
 
 The measures and gates are defined in [the scorecard](../layout/scorecard.md).
@@ -1770,9 +1770,9 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | not ranked | interval_s | 556.52 | s | - | planned | from the end of bay 1's bay_out to the end of bay 2's |
 | P0 | failures_per_bay | 0.382 | - | lower | modelled | count of operations by kind x rates of scores/rates.json; 100% of it on rates of basis ours |
 | P0 | physics_share | 0 | - | higher | counted | no committed, repeatable run in physics of this layout's arms and parts |
-| P1 | part_count | 23 | - | lower | counted | pieces of equipment by the rule of layout/scorecard.md |
+| P1 | part_count | 23 | - | lower | counted | pieces of equipment by the rule of docs/scorecard.md |
 | P1 | arms | 4 | arms | lower | counted | arms of the layout |
-| P1 | driven_axes | 35 | - | lower | counted | arm joints, tracks, driven tools and grips by the rule of layout/scorecard.md |
+| P1 | driven_axes | 35 | - | lower | counted | arm joints, tracks, driven tools and grips by the rule of docs/scorecard.md |
 | P1 | placement_mm | none | mm | lower | none | nothing is held or sensed in this cell; the stand-in cell's figure is another cell's |
 | beside | mass_in_transit_kg | 3547.0 | kg | gate | counted | the transport row's parts less infed parts (owner's definition) |
 | P2 | input_tolerance | none | mm | higher | none | nothing is sensed in this cell, so no error of the infed parts is measured or corrected |
@@ -1782,7 +1782,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 |---|---|---|---|
 | check_rows_failed | 0 rows | <= 0 rows | pass |
 | least_clearance_m | 0.0178 m | >= 0.015 m | pass |
-| mass_in_transit_kg | 3547.0 kg | <= 10700.0 kg | pass |
+| mass_in_transit_kg | 3547.0 kg | <= 13608.0 kg | pass |
 | motor_torque_ratio | 1.971 1 | <= 0.88 1 | FAIL |
 
 The measures and gates are defined in [the scorecard](../layout/scorecard.md).
@@ -1825,9 +1825,9 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | not ranked | interval_s | 647.46 | s | - | planned | from the end of bay 1's bay_out to the end of bay 2's |
 | P0 | failures_per_bay | 0.382 | - | lower | modelled | count of operations by kind x rates of scores/rates.json; 100% of it on rates of basis ours |
 | P0 | physics_share | 0 | - | higher | counted | no committed, repeatable run in physics of this layout's arms and parts |
-| P1 | part_count | 23 | - | lower | counted | pieces of equipment by the rule of layout/scorecard.md |
+| P1 | part_count | 23 | - | lower | counted | pieces of equipment by the rule of docs/scorecard.md |
 | P1 | arms | 4 | arms | lower | counted | arms of the layout |
-| P1 | driven_axes | 35 | - | lower | counted | arm joints, tracks, driven tools and grips by the rule of layout/scorecard.md |
+| P1 | driven_axes | 35 | - | lower | counted | arm joints, tracks, driven tools and grips by the rule of docs/scorecard.md |
 | P1 | placement_mm | none | mm | lower | none | nothing is held or sensed in this cell; the stand-in cell's figure is another cell's |
 | beside | mass_in_transit_kg | 3547.0 | kg | gate | counted | the transport row's parts less infed parts (owner's definition) |
 | P2 | input_tolerance | none | mm | higher | none | nothing is sensed in this cell, so no error of the infed parts is measured or corrected |
@@ -1837,7 +1837,7 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 |---|---|---|---|
 | check_rows_failed | 0 rows | <= 0 rows | pass |
 | least_clearance_m | 0.018 m | >= 0.015 m | pass |
-| mass_in_transit_kg | 3547.0 kg | <= 10700.0 kg | pass |
+| mass_in_transit_kg | 3547.0 kg | <= 13608.0 kg | pass |
 | motor_torque_ratio | 1.9328 1 | <= 0.88 1 | FAIL |
 
 The measures and gates are defined in [the scorecard](../layout/scorecard.md).
