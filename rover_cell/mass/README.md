@@ -2,7 +2,7 @@
 
 `rows.csv` holds every item a layout carries in transit, one row an item, with its mass, its
 basis and its source. The scorecard (`layout/cell_mass.h`) sums a layout's rows into
-`mass_in_transit_kg` (the program's P0 measure since 2026-12-08), the platforms' loads
+`mass_in_transit_kg` (the program's P0 measure on 2026-12-08, a gate of 10,700 kg a platform since 2026-12-09), the platforms' loads
 `transit_load_a_kg` and `transit_load_b_kg` (each gated at 13,608 kg), and `assumed_kg`, the
 kilograms whose basis is not `published` (`assumed_kg_derived` and `assumed_kg_ours` beside it).
 Definitions and gates: `layout/scorecard.md`, "The whole cell's mass in transit".

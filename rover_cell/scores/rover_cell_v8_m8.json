@@ -69,10 +69,10 @@
     },
     {
       "name": "mass_in_transit_kg",
-      "rank": "P2",
+      "rank": "beside",
       "value": 6260.0,
       "unit": "kg",
-      "better": "lower",
+      "better": "gate",
       "known": "counted",
       "basis": "the transport row's parts less infed parts (owner's definition)"
     },

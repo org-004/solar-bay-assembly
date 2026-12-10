@@ -1,7 +1,7 @@
-weather proposed  9.11 h a day (1.56 lost to the weather): 1234 modules a day (+0.0 %), site 141.8 days
-weather stricter  7.47 h a day (3.20 lost to the weather): 1017 modules a day (-17.6 %), site 172.1 days
-weather looser   10.28 h a day (0.39 lost to the weather): 1387 modules a day (+12.4 %), site 126.1 days
-window reference  9.11 h a day (77 h a week, 10.669 h a calendar day, 14.60 % lost to the weather): 1234 modules a day (+0.0 %), site 141.8 days -- 07:00-18:00 every day except the 11 NSW public holidays (Goulburn River's approvals, S20)
-window consent    7.13 h a day (60 h a week, 8.319 h a calendar day, 14.32 % lost to the weather):  972 modules a day (-21.2 %), site 180.0 days -- the consent as written: Mon-Fri 07:00-18:00, Sat 08:00-13:00, no Sundays or public holidays (Bomen SSD 8835 Sch 3 C10, S19)
-window night     17.71 h a day (140 h a week, 20.000 h a calendar day, 11.46 % lost to the weather): 2349 modules a day (+90.4 %), site 74.5 days -- if night work were approved: 06:00-02:00 every day, 20 h (ours, tasks 333-371; no NSW solar precedent)
-start month (proposed limits; 1228 working hours, 141.8 days at the year's 8.66 h): Jan 140.2, Feb 134.0, Mar 130.8, Apr 128.5, May 124.8, Jun 127.4, Jul 130.4, Aug 136.0, Sep 142.7, Oct 145.6, Nov 144.5, Dec 143.8
+weather proposed  9.11 h a day (1.56 lost to the weather): 1285 modules a day (+0.0 %), site 136.1 days
+weather stricter  7.47 h a day (3.20 lost to the weather): 1059 modules a day (-17.6 %), site 165.1 days
+weather looser   10.28 h a day (0.39 lost to the weather): 1445 modules a day (+12.4 %), site 121.1 days
+window reference  9.11 h a day (77 h a week, 10.669 h a calendar day, 14.60 % lost to the weather): 1285 modules a day (+0.0 %), site 136.1 days -- 07:00-18:00 every day except the 11 NSW public holidays (Goulburn River's approvals, S20)
+window consent    7.13 h a day (60 h a week, 8.319 h a calendar day, 14.32 % lost to the weather): 1013 modules a day (-21.2 %), site 172.7 days -- the consent as written: Mon-Fri 07:00-18:00, Sat 08:00-13:00, no Sundays or public holidays (Bomen SSD 8835 Sch 3 C10, S19)
+window night     17.71 h a day (140 h a week, 20.000 h a calendar day, 11.46 % lost to the weather): 2445 modules a day (+90.2 %), site 71.5 days -- if night work were approved: 06:00-02:00 every day, 20 h (ours, tasks 333-371; no NSW solar precedent)
+start month (proposed limits; 1178 working hours, 136.1 days at the year's 8.66 h): Jan 135.5, Feb 128.4, Mar 125.8, Apr 123.1, May 120.2, Jun 121.1, Jul 124.2, Aug 130.0, Sep 136.5, Oct 140.3, Nov 138.6, Dec 138.7

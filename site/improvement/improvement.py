@@ -636,7 +636,7 @@ def svg(steps, periods, breaks, src):
     vals = [v for _, s in mass for v in (s["fig"]["mass_whole"], s["fig"]["mass_robotics"]) if v is not None]
     mmax = nice(max(vals)) if vals else 1
     Y2 = scale(top2, h2, 0, mmax)
-    S += axis(top2, h2, 0, mmax, 4, "kg", "Mass in transit (lower is better): P0 from the owner's change", lambda v: "{:,.0f}".format(v))
+    S += axis(top2, h2, 0, mmax, 4, "kg", "Mass in transit: P0 from the owner's change of 2026-12-08; a gate since 2026-12-09 (10,700 kg a platform)", lambda v: "{:,.0f}".format(v))
     for key, colour, name in (("mass_robotics", "#7a8ea6", "robotics only (the count before task 329)"),
                               ("mass_whole", "#1f5fa8", "whole cell (task 329 on)")):
         pts = [(k, s["fig"][key]) for k, s in mass if s["fig"][key] is not None]

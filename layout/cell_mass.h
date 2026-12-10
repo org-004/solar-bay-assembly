@@ -1,10 +1,12 @@
 // The whole cell's mass in transit on a scorecard (task 329; layout/scorecard.md,
 // "The whole cell's mass in transit").
 //
-// The owner's P0 measure since 2026-12-08 is the total mass in transit of a
-// layout, everything counted (skids, arms, pedestals, tools, feeders,
-// controllers, cabling, sensors, power), each mass with its basis, under a
-// gate of < 18.0 s a module over the mix. The masses are data, not code:
+// Since 2026-12-09 (the owner, directives/objectives.md) the mass in transit
+// is a gate, not a measure to lower: each platform with all it carries at
+// most 10,700 kg, each on its own 20 ft truck (run 413: a tandem low-deck
+// rollback, its drive tandem binds; task 409). Everything is counted (skids,
+// arms, pedestals, tools, feeders, controllers, cabling, sensors, power),
+// each mass with its basis. The masses are data, not code:
 // rover_cell/mass/rows.csv (CELL_MASS overrides the path), one row an item:
 //
 //   layouts    the layouts the row belongs to, space-separated names; an
@@ -16,15 +18,15 @@
 //   source, url, sizing   where the figure comes from and how it was sized
 //
 // A layout with rows is scored on them (ApplyCellMass): mass_in_transit_kg is
-// their total (rank P0); beside it transit_load_a_kg and transit_load_b_kg,
-// the platforms' totals; assumed_kg (P1) the kilograms whose basis is not
-// published, split beside it into assumed_kg_derived and assumed_kg_ours;
-// robotics_in_transit_kg the figure counted before (the checker's transport
-// row less infed parts). The gates transit_load_a_kg and transit_load_b_kg,
-// each <= 13,608 kg (the owner's limit for one platform), take the place of
-// the mass_in_transit_kg gate; a card with the mix also has the gate
-// s_per_module < 18.0 s, and over it the card has no mass figure (not ranked).
-// A layout without rows keeps the robotics-only figure and gate.
+// their total, a figure beside the gates (rank "beside", better "gate");
+// beside it transit_load_a_kg and transit_load_b_kg, the platforms' totals;
+// assumed_kg (P1) the kilograms whose basis is not published, split beside it
+// into assumed_kg_derived and assumed_kg_ours; robotics_in_transit_kg the
+// figure counted before (the checker's transport row less infed parts). The
+// gates transit_load_a_kg and transit_load_b_kg, each <= kTransitGateKg, take
+// the place of the mass_in_transit_kg gate; a card with the mix also has the
+// gate s_per_module < 18.0 s. A layout without rows keeps the robotics-only
+// figure and gate (13,608 kg, flat_rack::kTransitMassLimitKg).
 
 #ifndef LAYOUT_CELL_MASS_H_
 #define LAYOUT_CELL_MASS_H_
@@ -38,8 +40,16 @@
 namespace cell::layout {
 
 // The owner's gate on seconds a module over the mix (directives/objectives.md,
-// Program 1, 2026-12-08): a layout at or over it is not ranked by mass.
+// Program 1, 2026-12-08).
 inline constexpr double kSecondsAModuleGate = 18.0;
+
+// The owner's gate on each platform in transit with all it carries
+// (directives/objectives.md, Program 1, 2026-12-09): one platform a 20 ft
+// tandem low-deck rollback, whose drive tandem's federal 34,000 lb binds at
+// 10,808 kg on a 26 ft deck (run 413, branch org/413-find-the-truck-that-
+// carries, docs/transport/two-trucks/); the owner set 10,700. The checker's
+// transport row keeps flat_rack::kTransitMassLimitKg until task 422.
+inline constexpr double kTransitGateKg = 10700.0;
 
 // One row of rover_cell/mass/rows.csv.
 struct CellMassRow {

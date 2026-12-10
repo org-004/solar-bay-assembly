@@ -1,6 +1,6 @@
 # Skids for the rover cell: the stiffness the arms need, the lightest skid, setting it without a crane (tasks 325, 344, 381, 386)
 
-Two studies of the rover cell's P0 measure, **total mass in transit**. Run 325 (f2ddc8d, line J)
+Two studies of the rover cell's **total mass in transit** (then its P0 measure; a gate of 10,700 kg a platform since 2026-12-09, task 409). Run 325 (f2ddc8d, line J)
 designed the purpose-built skid, sized its cross members to a rule of ours (0.1 mrad of base tilt
 under KUKA's emergency-stop moment, on top of 321's 0.1 mrad pedestal) and found how line J
 tolerates platform b off its place (its sections are kept below). Run 344 (line K, the chosen v52;
