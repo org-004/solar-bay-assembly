@@ -88,6 +88,7 @@
 
 #include "field_placement/joint_capture.h"
 #include "field_placement/joint_model.h"
+#include "field_placement/placement_limits.h"
 #include "field_placement/placement_run.h"
 #include "field_placement/rover_machine.h"
 #include "field_placement/site_shapers.h"
@@ -269,53 +270,11 @@ int SeatScan(fp::RunSettings rs, const fp::Draw& draw) {
   return 0;
 }
 
-// Task 146: each limit of the model (task 200: a row of LimitRows, so that a
-// draw can be judged within every limit), its peak got from a placement.
-struct LimitRow {
-  std::string what;
-  double limit;
-  std::function<double(const fp::Placement&)> get;
-};
-
-double EntryUse(double least_mm) { return least_mm >= 1e8 ? 0.0 : least_mm <= 0 ? 1e9 : 100.0 * 50.0 / least_mm; }
-
-std::vector<LimitRow> LimitRows() {
-  const fp::RoverMachine& r = fp::Rover();
-  const double deg = 57.29577951308232;
-  using P = const fp::Placement&;
-  return {
-      {"net axial joint force (N)", fp::kInsertForce, [](P p) { return p.peak_axial_n; }},
-      {"cradle " + Ax('X', false) + " force (N)", 3000.0, [](P p) { return p.peak_force[0]; }},
-      {"cradle " + Ax('X', true) + " force (N)", 3000.0, [](P p) { return p.peak_force[1]; }},
-      {"cradle " + Ax('Z', false) + " force (N)", 3000.0, [](P p) { return p.peak_force[2]; }},
-      {"cradle " + Ax('Z', true) + " force (N)", 3000.0, [](P p) { return p.peak_force[3]; }},
-      {"drive force (N)", fp::kDriveForce, [](P p) { return p.peak_force[4]; }},
-      {"roll bearing torque (N m)", 1500.0, [](P p) { return p.peak_force[5]; }},
-      {"side-shift " + Ax('X', false) + " (m)", r.side_shift, [](P p) { return p.stroke[0]; }},
-      {"side-shift " + Ax('X', true) + " (m)", r.side_shift, [](P p) { return p.stroke[1]; }},
-      {"cradle " + Ax('Z', false) + " height over its top (m)", r.axis_max - fp::kTubeRadius,
-       [](P p) { return p.stroke[2]; }},
-      {"cradle " + Ax('Z', true) + " height over its top (m)", r.axis_max - fp::kTubeRadius,
-       [](P p) { return p.stroke[3]; }},
-      // The bottom of the masts' range as a use of it: limit / height (100 % at the bottom).
-      {"cradle lowest, bottom / height (%)", 100.0,
-       [&r](P p) { return 100.0 * (r.axis_min - fp::kTubeRadius) / std::min(p.cradle_low[0], p.cradle_low[1]); }},
-      {"drive travel (m)", r.axial_travel, [](P p) { return std::abs(p.stroke[4]); }},
-      {"roll (deg)", r.roll_max * deg, [deg](P p) { return p.stroke[5] * deg; }},
-      {"swivel (deg)", fp::kSwivelMax * deg, [deg](P p) { return p.swivel * deg; }},
-      // Task 215: C16 while the entry drives, as a use of it: 50 mm / least (100 % at 50 mm).
-      {"C16 entry to piles, 50 mm / least (%)", 100.0, [](P p) { return EntryUse(p.entry.pile_mm); }},
-      {"C16 entry to placed bay or drive, 50 mm / least (%)", 100.0, [](P p) { return EntryUse(p.entry.placed_mm); }},
-  };
-}
-
-// Task 200: a placement that counts (every gate) with every peak within its limit.
-bool WithinLimits(const fp::Placement& p) {
-  if (!p.counts) return false;
-  for (const LimitRow& row : LimitRows())
-    if (row.get(p) > row.limit) return false;
-  return true;
-}
+// Task 146: each limit of the model (task 200; task 414: placement_limits.h,
+// shared with fault_count), for the bay of this invocation.
+using fp::LimitRow;
+std::vector<LimitRow> LimitRows() { return fp::LimitRows(g_bay); }
+bool WithinLimits(const fp::Placement& p) { return fp::WithinLimits(p, g_bay); }
 
 // Task 146: each limit and the peak against it (largest over the placements
 // given), as a percentage, the tightest first.

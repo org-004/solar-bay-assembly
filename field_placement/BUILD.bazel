@@ -184,7 +184,80 @@ cc_binary(
     ],
     data = ["//interfaces:rover_envelope.json"],
     visibility = ["//kpi:__pkg__"],
-    deps = [":placement_sim"],
+    deps = [
+        ":placement_limits",
+        ":placement_sim",
+    ],
+)
+
+# Task 414: the limits a placement is judged against (placement_sweep's
+# margins, fault_count's faults).
+cc_library(
+    name = "placement_limits",
+    srcs = ["placement_limits.cc"],
+    hdrs = ["placement_limits.h"],
+    deps = [
+        ":placement_control",
+        ":placement_model",
+        ":placement_sim",
+        ":rover_machine",
+    ],
+)
+
+# Task 414: the count of faults in placing a bay as a site leaves it: the
+# spreads' table (faults/spreads.csv), its draws, the records, and the count
+# (field_placement/fault_count.cc). The count of record is a manual run:
+#   bazel run --config=opt //field_placement:fault_count -- --bays 1000 \
+#       --record $PWD/field_placement/records/fault_count.txt
+cc_library(
+    name = "fault_record",
+    srcs = [
+        "fault_record.cc",
+        "fault_spreads.cc",
+    ],
+    hdrs = [
+        "fault_record.h",
+        "fault_spreads.h",
+    ],
+    deps = [
+        ":placement_limits",
+        ":placement_model",
+        ":placement_sim",
+        ":rover_machine",
+        "//core:portable_random",
+    ],
+)
+
+cc_binary(
+    name = "fault_count",
+    srcs = ["fault_count.cc"],
+    data = [
+        "faults/spreads.csv",
+        "//interfaces:rover_envelope.json",
+    ],
+    deps = [
+        ":fault_record",
+        ":placement_limits",
+        ":placement_sim",
+    ],
+)
+
+# Task 414: the table reads, its draws are the scene's at zero spread, and
+# the committed count's record holds its own totals (no placement is run).
+cc_test(
+    name = "fault_count_test",
+    size = "small",
+    srcs = ["fault_count_test.cc"],
+    data = [
+        "faults/spreads.csv",
+        "records/fault_count.txt",
+        "//interfaces:rover_envelope.json",
+    ],
+    deps = [
+        ":fault_record",
+        ":placement_limits",
+        "@googletest//:gtest_main",
+    ],
 )
 
 # Task 341: the placement's recording record, which the landing page shows.
@@ -199,6 +272,7 @@ filegroup(
     name = "kpi_field_placement_files",
     srcs = [
         "placement_sweep.cc",
+        "records/fault_count.txt",
         "records/mix_sweep.txt",
     ],
     visibility = [

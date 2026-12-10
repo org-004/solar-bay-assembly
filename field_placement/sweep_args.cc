@@ -44,6 +44,9 @@ int SceneFlag(const std::vector<std::string>& args, std::size_t* i, ModelSetting
       return -1;
     }
     model->bay = Leading(modules == 8 ? EightModuleBay() : NineModuleBay(), model->bay);
+  } else if (a == "--ground-ci") {  // task 414: the tyres given (--tyre-k first) on ground of this cone index, MPa
+    model->tyre_stiffness = OnGround(model->tyre_stiffness, RealArg(v));
+    model->tyre_zeta = TyreZetaFor(model->tyre_stiffness);
   } else if (a == "--tyre-zeta") {
     model->tyre_zeta = RealArg(v);
   } else if (a == "--pile-top") {
@@ -115,6 +118,7 @@ const char* SweepUsage() {
          "    --support row|plain  the placed bay on the row (previous bay's pile 0.5 m back) or hinged at its plain end\n"
          "    --joint-k NM/RAD     the row's joint (0 rigid, the default; 5.79e4 the clearance's)\n"
          "    --tyre-k KN/M        tyres' vertical stiffness per wheel (300; design 150-500), --tyre-zeta Z\n"
+         "    --ground-ci MPA      the tyres (--tyre-k first) on ground of this cone index, in series (task 414)\n"
          "  the row built out from its drive (task 418, run 416):\n"
          "    --joint neck|plain   the new bay's neck into the placed plain end (the default since task 464) or its plain end\n"
          "                         over the placed neck (the default until 464, with the 8 at hold_2/hold_6, its grips then)\n"
