@@ -318,9 +318,9 @@ TEST(Scorecard, TheChosenLayoutsCard) {
   EXPECT_FALSE(card->pass);
   const std::optional<double> mass = value("mass_in_transit_kg");
   ASSERT_TRUE(mass.has_value());
-  // Within the gate's limit, the owner's for one container (30,000 lb), and
-  // v29's figure as score_layout computes it.
-  EXPECT_LE(*mass, 13608.0);
+  // Within the gate's limit, the owner's for one platform (10,700 kg, run
+  // 413), and v29's figure as score_layout computes it.
+  EXPECT_LE(*mass, 10700.0);
   EXPECT_NEAR(*mass, 6260.0, 0.05);
   double sum = 0.0;
   for (const MassPart& p : card->mass_in_transit) {
