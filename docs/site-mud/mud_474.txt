@@ -1,0 +1,24 @@
+
+A. Passes on the model's corridors (main's record)
+==================================================
+12 corridors, 45760 rover trips; the cell stands at one station all site long
+corridor lanes (E-W): 25169 m-points driven; passes median 320, p10 70, p90 860, max 22700; over 50 passes at 92.0 % of them
+roads (N-S, outside the aisles): 4480 m-points driven; passes median 2040, p10 540, p90 4620, max 7700; over 50 passes at 100.0 % of them
+at each aisle's mouth, the busier lane of its corridor: n 8300, median 380, p10 80, p25 180, min 10; over 50 passes at 92.4 % of mouths
+corridor length: 12 x 1288 m = 15.5 km, two 4 m lanes each (12.4 ha of lane)
+
+B. Bomen as built (BOM-CIVIL-DWG-001 rev G, Work As Executed, SSD-8835-PA-4)
+============================================================================
+scale: easement (A) 30.48 m = 10.67 pt -> 2.857 m a point
+trackers drawn: 3993 (88 m: 3106, 59 m: 887); RtS (S1): about 4,500
+row pitch: median 4.89 m (RtS: rows 5-6 m apart, GCR 39.2 %)
+access track drawn: 28.1 km of line, a double line: about 14.1 km of track (EIS 3.2.10: all-weather, 4 m wide, up to 16 km; 3.3.9: about 20,000 m3 of gravel with the hard stands)
+gaps between successive trackers on a tracker line (where the model draws a 20 m corridor at every row end): 3309
+    0-  2 m:   339 (10.2 %), an access track crosses   0.0 %
+    2-  5 m:  1536 (46.4 %), an access track crosses   0.0 %
+    5- 10 m:  1330 (40.2 %), an access track crosses  31.7 %
+   10- 15 m:     0 ( 0.0 %), an access track crosses   0.0 %
+   15- 25 m:     0 ( 0.0 %), an access track crosses   0.0 %
+   25- 50 m:    67 ( 2.0 %), an access track crosses  67.2 %
+   50-400 m:    37 ( 1.1 %), an access track crosses  27.0 %
+all gaps: an access track crosses 477 of 3309 (14.4 %); the rest are soil between tracker ends
