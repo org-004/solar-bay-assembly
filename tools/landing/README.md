@@ -49,9 +49,12 @@ python3 tools/landing/landing_test.py         # or bazel test //tools/landing:la
 
 ## Three pictures that are not computed
 
-The joint's section opens with three schematics, side by side, each one loop of twelve seconds
-in three steps and moved by `style.css` alone (still, at its second step, for a reader who asks
-for less motion):
+The joint's section opens with three schematics, two on the page at a time: the project's on the
+left and, on the right, one of the two others, chosen by a pair of tabs above it (State of the
+art, shown first, or Traditional; the tabs are radio buttons and their labels, styled by
+`style.css`, no script; the owner, 2026-12-10). Each is one loop of twelve seconds in three steps
+and moved by `style.css` alone (still, at its second step, for a reader who asks for less
+motion):
 
 - **The rivet that needs no clip** (`drawing.rivet_guide()`; the owner, 2026-12-10): the
   project's concept of a blind rivet with a tapered nose that the module lands on and ribs that
