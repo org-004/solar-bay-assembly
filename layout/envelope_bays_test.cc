@@ -78,17 +78,25 @@ TEST(EnvelopeBays, EveryRoverBeneathLayoutGripsItsBaysHolds) {
   EXPECT_GE(layouts - kept, 2);
 }
 
-// Task 464: the chosen rover-cell version (rover_cell/versions.json) grips
-// both its bays where the envelope says: the 8 at hold_3/hold_7.
+// Task 464: the chosen rover-cell version grips both its bays where the
+// envelope says: the 8 at hold_3/hold_7. Read from the registry's sources
+// (rover_cell/versions/NAME.json, task 452): a promotion reaches the derived
+// rover_cell/versions.json on main only after it lands.
 TEST(EnvelopeBays, TheChosenCellGripsTheEnvelopesHolds) {
   const interfaces::RoverEnvelope e = Envelope();
-  const char* path = std::getenv("VERSIONS_PATH");
-  std::ifstream in(path != nullptr ? path : "rover_cell/versions.json");
-  const nlohmann::json v = nlohmann::json::parse(in);
-  const nlohmann::json* chosen = nullptr;
-  for (const nlohmann::json& x : v["versions"]) {
-    if (x.value("direction", "") == "rover-cell" && x.value("status", "") == "chosen") chosen = &x;
+  const char* dir = std::getenv("VERSIONS_DIR");
+  std::vector<nlohmann::json> sources;
+  for (const auto& entry : std::filesystem::directory_iterator(dir != nullptr ? dir : "rover_cell/versions")) {
+    if (entry.path().extension() != ".json" || entry.path().filename() == "directions.json") continue;
+    std::ifstream in(entry.path());
+    sources.push_back(nlohmann::json::parse(in));
   }
+  const nlohmann::json* chosen = nullptr;
+  int n_chosen = 0;
+  for (const nlohmann::json& x : sources) {
+    if (x.value("direction", "") == "rover-cell" && x.value("status", "") == "chosen") chosen = &x, ++n_chosen;
+  }
+  EXPECT_EQ(n_chosen, 1);
   ASSERT_NE(chosen, nullptr);
   ASSERT_TRUE(chosen->contains("m8"));
   for (const nlohmann::json* rec : {&(*chosen)["layout"], &(*chosen)["m8"]["layout"]}) {

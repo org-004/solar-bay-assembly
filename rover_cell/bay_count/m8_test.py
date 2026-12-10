@@ -145,32 +145,46 @@ def faults(l9, l8):
     return out
 
 
+def entries():
+    """The registry's versions, each as its source file holds it where one exists (task 452: a promotion
+    or a rehash reaches versions.json on main after landing); a source versions.json has not numbered yet
+    is named by its file."""
+    with open(VERSIONS) as f:
+        versions = json.load(f)["versions"]
+    if not os.path.isdir(SOURCES):
+        return versions
+    by_layout = {}
+    for f in sorted(os.listdir(SOURCES)):
+        if f.endswith(".json") and f != "directions.json":
+            with open(os.path.join(SOURCES, f)) as fh:
+                e = json.load(fh)
+            if e.get("layout"):
+                by_layout[e["layout"]["path"]] = dict(e, id=os.path.splitext(f)[0])
+    out = []
+    for v in versions:
+        path = (v.get("layout") or {}).get("path")
+        out.append(dict(by_layout.pop(path), id=v["id"]) if path in by_layout else v)
+    return out + list(by_layout.values())
+
+
+def chosen_version():
+    chosen = [v for v in entries() if v.get("direction") == "rover-cell" and v.get("status") == "chosen"]
+    return chosen[-1] if chosen else None
+
+
 def registry_faults():
     """Task 197 R1 on the registry: the chosen rover-cell version carries both types."""
     import hashlib
-    with open(VERSIONS) as f:
-        versions = json.load(f)["versions"]
-    name = lambda e: os.path.splitext(os.path.basename(e["layout"]["path"]))[0]
     out = []
-    chosen = [v for v in versions if v.get("direction") == "rover-cell" and v.get("status") == "chosen"]
-    if chosen:
-        v = chosen[-1]
+    v = chosen_version()
+    if v is not None:
         if not isinstance(v.get("m8"), dict):
             out.append("the chosen version %s carries no 8-module type (\"m8\")" % v["id"])
         else:
             with open(v["layout"]["path"]) as f9, open(v["m8"]["layout"]["path"]) as f8:
                 if json.load(f9)["rover"]["grips"] != json.load(f8)["rover"]["grips"]:
                     out.append("the chosen version %s's twin does not grip the 9-module bay's holds (task 464)" % v["id"])
-    if os.path.isdir(SOURCES):
-        by_layout = {}
-        for f in sorted(os.listdir(SOURCES)):
-            if f.endswith(".json") and f != "directions.json":
-                with open(os.path.join(SOURCES, f)) as fh:
-                    e = json.load(fh)
-                if e.get("layout"):
-                    by_layout[e["layout"]["path"]] = e
-        versions = [dict(by_layout.get((v.get("layout") or {}).get("path"), v), id=v["id"]) for v in versions]
-    for v in versions:
+    for v in entries():
         for key in ("layout", "plan"):
             rec = (v.get("m8") or {}).get(key)
             if rec is None:
@@ -184,12 +198,9 @@ def registry_faults():
 def chosen_pair():
     """Task 452: the chosen rover-cell version's pair, held as PAIRS' are without being listed there, so a
     promotion (tools/evolution/promote.sh) needs no edit here."""
-    with open(VERSIONS) as f:
-        versions = json.load(f)["versions"]
-    chosen = [v for v in versions if v.get("direction") == "rover-cell" and v.get("status") == "chosen"
-              and isinstance(v.get("m8"), dict)]
+    v = chosen_version()
     name = lambda e: os.path.splitext(os.path.basename(e["layout"]["path"]))[0]
-    return [(name(chosen[-1]), name(chosen[-1]["m8"]))] if chosen else []
+    return [(name(v), name(v["m8"]))] if v is not None and isinstance(v.get("m8"), dict) else []
 
 
 def main():
