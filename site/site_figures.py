@@ -5,7 +5,8 @@ outputs in docs/site-figures/ (each the stdout of one command at a named commit)
   python3 site/site_figures.py --run [NAME ...]   # rerun the commands at the tree (all: about 60-75 min), then --write
                                                   # (task 472: NAME us reruns the US case, site_case.py, about 4 min;
                                                   # task 478: NAME start the start years, site_start_years.py, 20 s;
-                                                  # us-start the US case's, about 40 s)
+                                                  # us-start the US case's, about 40 s;
+                                                  # task 482: land the reference's land, site_land.py, under 1 s)
   python3 site/site_figures.py --write            # rewrite the README's marked blocks from the committed outputs
   python3 site/site_figures.py --check            # exit 1 when a block or an output is stale (tools/check.sh)
 
@@ -64,6 +65,12 @@ US_START = os.path.join("docs", "site-us", "fifth_standard_start_years.json")
 US_START_SVG = os.path.join("docs", "site-us", "fifth_standard_start_years.svg")
 US_START_CMD = ["site/site_start_years.py", "--site", "site/sites/fifth_standard.json", "--json",
                 US_START.replace(os.sep, "/"), "--svg", US_START_SVG.replace(os.sep, "/")]
+
+
+# Task 482: the reference's land against Bomen as built (site_land.py, under 1 s), written on main by the publish job.
+LAND = os.path.join(OUT, "land.json")
+LAND_CMD = ["site/site_land.py", "--json", LAND.replace(os.sep, "/")]
+LAND_CODE = ("site/site_land.py", "docs/site-layout/bomen_as_built.json")
 
 
 def start_code(tree, site_file):
@@ -247,7 +254,7 @@ def run(tree, names):
         p = subprocess.run([sys.executable, "-B"] + US_CMD, cwd=tree, capture_output=True, text=True)
         if p.returncode != 0:
             sys.exit("site_figures.py: python3 %s failed:\n%s" % (" ".join(US_CMD), p.stderr[-2000:]))
-    for name, cmd in (("start", START_CMD), ("us-start", US_START_CMD)):
+    for name, cmd in (("start", START_CMD), ("us-start", US_START_CMD), ("land", LAND_CMD)):
         if not names or name in names:
             os.makedirs(os.path.join(tree, os.path.dirname(cmd[-1])), exist_ok=True)
             print("site_figures.py: python3 %s ..." % " ".join(cmd), file=sys.stderr, flush=True)
@@ -299,6 +306,18 @@ def start_stale(tree, d, missing=False, us=False):
     return None
 
 
+def land_stale(tree, d, missing=False):
+    """Task 482: why the committed land figures are not the tree's (None when they are). missing: whether their
+    absence is a reason (the publish job's: it writes them on main) or not (--check on the branch that adds them)."""
+    if d is None:
+        return "%s is missing (site_figures.py --run land)" % LAND.replace(os.sep, "/") if missing else None
+    fp, _ = fingerprint(tree, LAND_CODE)
+    if d.get("fingerprint") != fp:
+        return ("%s was run at other inputs than the tree's (ran at %s, fingerprint %s, the tree's %s; site_figures.py "
+                "--run land)" % (LAND.replace(os.sep, "/"), d.get("commit", "?"), d.get("fingerprint"), fp))
+    return None
+
+
 def save(path, man):
     with open(path, "w", newline="\n") as f:
         json.dump(man, f, indent=1, sort_keys=True)
@@ -321,6 +340,8 @@ def load(tree):
     got["start"] = json.load(open(sp)) if os.path.exists(sp) else None
     sp = os.path.join(tree, US_START)
     got["us start"] = json.load(open(sp)) if os.path.exists(sp) else None
+    sp = os.path.join(tree, LAND)
+    got["land"] = json.load(open(sp)) if os.path.exists(sp) else None
     return got
 
 
@@ -479,6 +500,45 @@ def block_windows(got):
         if name == "reference":
             cells = ["**%s**" % c for c in cells]
         out.append("| " + " | ".join(cells) + " |")
+    return out
+
+
+def block_land(got):
+    """Task 482: the reference's land against Bomen as built, from docs/site-figures/land.json (site_land.py)."""
+    d = got["land"]
+    r, u, b = d["reference"], d["every_corridor_at_the_cell"], d["bomen"]
+    ha = lambda m2: "%.1f ha" % (m2 / 1e4)
+    ws = r["widths_m"]
+    runs = []
+    for w in ws:
+        if runs and runs[-1][0] == w:
+            runs[-1][1] += 1
+        else:
+            runs.append([w, 1])
+    wtext = " / ".join("%g%s" % (w, " x%d" % n if n > 1 else "") for w, n in runs)
+    out = ["`%s` at `%s` (fingerprint `%s`): the land of the reference's layout as `site_geometry.py` lays it out, "
+           "against Bomen Solar Farm as built, **derived from Bomen's Work As Executed drawing** (%s; measured by task "
+           "479's `docs/site-layout/land_479.py` into `docs/site-layout/bomen_as_built.json`). Land counted the same "
+           "way at both: a row's land its length x the pitch, corridor land the row-end gaps x the pitch, road land "
+           "the spacing between tracker lines beyond a pitch." % (d["command"], d["commit"], d["fingerprint"],
+                                                                     b["drawing"]), "",
+           "| | The reference (corridors %s m, south to north) | Every corridor %g m (the reference before task 482) "
+           "| Bomen as built |" % (wtext, max(u["widths_m"])), "|---|---|---|---|",
+           "| Fence | %s | %s | %s |" % (ha(r["fence_m2"]), ha(u["fence_m2"]), ha(b["fence_m2"])),
+           "| Row land | %s | %s | %s |" % (ha(r["rows_m2"]), ha(u["rows_m2"]), ha(b["rows_m2"])),
+           "| Row-end corridors | %s | %s | %s |" % (ha(r["corridors_m2"]), ha(u["corridors_m2"]), ha(b["corridors_m2"])),
+           "| North-south roads | %s | %s | %s |" % (ha(r["roads_m2"]), ha(u["roads_m2"]), ha(b["roads_m2"])),
+           "| Corridors and roads | **%s, %.1f %% of the row land** | %s, %.1f %% | %s, %.1f %% |" % (
+               ha(r["corridors_m2"] + r["roads_m2"]), 100 * r["share"], ha(u["corridors_m2"] + u["roads_m2"]),
+               100 * u["share"], ha(b["corridors_m2"] + b["roads_m2"]), 100 * b["share"]),
+           "| Extra land against Bomen as built | **%s** (%.1f %% of the fence; %.1f MWdc at a fixed fence) | %s (%.1f %%; "
+           "%.1f MWdc) | |" % (ha(r["extra_m2"]), 100 * r["extra_of_fence"], r["mwdc_lost"], ha(u["extra_m2"]),
+                                100 * u["extra_of_fence"], u["mwdc_lost"]), "",
+           "The extra land is the corridor and road land beyond Bomen's %.1f %% of the row land: what the layout adds "
+           "at a fixed capacity (at a fixed fence, the MWdc rows on it would hold). With all %s of Bomen's 4 m access "
+           "track counted as corridor or road (%.1f %%, an upper bound) the reference's extra is %s." % (
+               100 * b["share"], ha(b["track_inside_fence_m2"]), 100 * b["share_with_track"],
+               ha(r["extra_with_track_m2"]))]
     return out
 
 
@@ -824,6 +884,10 @@ ASSUMPTIONS = {
     "blocks_east_west": ("Columns of blocks", "%s (the site's blocks kept)", "a square field like Bomen's", ""),
     "corridor_width_m": ("Corridor width", "%s m", "two lanes with headland for a laden turn, the cell's pad between",
                          " m"),
+    "corridor_widths_m": ("Corridor widths, south to north", "%s m", "each as wide as what it serves needs (task 479): "
+                          "the cell's corridor its pad and door, the others a laden turn into one band beside a second "
+                          "one-way lane, the outer two no route (\"The reference site\"); halved and doubled all "
+                          "together", " m"),
     "gap_m": ("Gap kept between rovers", "%s m", "beyond their half lengths", " m"),
     "cell_hardware_q": ("The cell's hardware downtime", "%s h an hour (derived)", "`cell_parts.csv`: each part's count "
                         "x MTTR / MTBF, the arms' MTBF published (S18), the rest ours, spares on site", ""),
@@ -885,7 +949,7 @@ BLOCKS = (("inputs", block_inputs), ("weather limits", block_limits), ("weather 
           ("start month", block_start), ("losses", block_losses), ("reset", block_reset), ("run", block_run), ("move", block_move),
           ("sweep", block_sweep), ("levers", block_levers), ("benban", block_benban), ("crew", block_crew),
           ("benban prose", block_benban_prose), ("assumptions", block_assumptions), ("us", block_us),
-          ("us prose", block_us_prose))
+          ("us prose", block_us_prose), ("land", block_land))
 
 
 def blocks(got):
@@ -898,6 +962,8 @@ def blocks(got):
         if name in ("start years", "start years prose") and got.get("start") is None:
             continue
         if name == "us start years" and got.get("us start") is None:
+            continue
+        if name == "land" and got.get("land") is None:     # task 482: written on main by the publish job
             continue
         out[name] = "\n".join([begin(name), ""] + f(got) + ["", end(name)])
     return out
@@ -927,9 +993,9 @@ def main(argv):
     a = ap.parse_args(argv)
     tree = os.path.abspath(a.tree)
     if a.run is not None:
-        bad = [n for n in a.run if n not in FILE and n not in ("inputs", "benban", "us", "start", "us-start")]
+        bad = [n for n in a.run if n not in FILE and n not in ("inputs", "benban", "us", "start", "us-start", "land")]
         if bad:
-            sys.exit("site_figures.py: no output %s (%s, inputs, benban, us, start, us-start)" % (bad, ", ".join(FILE)))
+            sys.exit("site_figures.py: no output %s (%s, inputs, benban, us, start, us-start, land)" % (bad, ", ".join(FILE)))
         run(tree, a.run)
     rpath = os.path.join(tree, README)
     readme = open(rpath).read()
@@ -960,6 +1026,9 @@ def main(argv):
     if why:
         failed.append(why)
     why = start_stale(tree, load(tree)["us start"], us=True)
+    if why:
+        failed.append(why)
+    why = land_stale(tree, load(tree)["land"])
     if why:
         failed.append(why)
     for f in failed:

@@ -1,0 +1,88 @@
+
+A. The model's layout (site file -> site/site_geometry.py), the fence perimeter_m outside the tracks
+====================================================================================================
+layout                 corridor fence ha rows ha corr ha roads ha perim ha corr+rd % MWdc/ha
+reference                    20m    178.0   138.4    31.1      3.3      5.3     19.3%   0.677
+corridor_08                   8m    159.1   138.4    12.4      3.3      5.0      9.9%   0.758
+corridor_12                  12m    165.4   138.4    18.6      3.3      5.1     13.2%   0.729
+corridor_14                  14m    168.6   138.4    21.7      3.3      5.2     14.8%   0.715
+corridor_16                  16m    171.7   138.4    24.8      3.3      5.2     16.4%   0.702
+layout_one_lane       20/12.5/0m    163.9   138.4    17.1      3.3      5.1     12.5%   0.736
+layout_two_lanes      20/15.5/0m    167.5   138.4    20.6      3.3      5.1     14.3%   0.720
+reference: 2288 rows of 99.540 m at pitch 6.077 m, 120.6 MWdc; tracks 1294.0 x 1334.9 m; 12 corridors of 20 m x 1294 m (15.5 km; 10 between two bands, 2 between a band and the perimeter), 5 roads of 6 m; fence to module 30 m north and south (perimeter 10 m + an outer corridor), 16 m east and west
+
+B. Bomen as built (BOM-CIVIL-DWG-001 rev G, Work As Executed, SSD-8835-PA-4)
+============================================================================
+source: https://majorprojects.planningportal.nsw.gov.au/prweb/PRRestService/mp/01/getContent?AttachRef=SSD-8835-PA-4%2120200417T013739.583+GMT
+scale (474): easement (A) 30.48 m = 10.67 pt -> 2.857 m a point
+trackers drawn: 3993, 324.4 km of tracker; row pitch: median 4.89 m
+security fence (blue, legend SECURITY FENCE): 2 closed loops, 94.8 + 116.3 = 211.1 ha; 3993 of 3993 trackers inside it
+access track (474: a double line): 14.1 km, 14.1 km of it inside the fence; 4 m wide (EIS 3.2.10): 5.6 ha inside the fence, gravel
+gaps between successive trackers on a line: 3309 (474: 3309), median 3.8 m
+    0-  2 m:   339,  0.25 ha (gap x pitch)
+    2-  5 m:  1537,  2.29 ha (gap x pitch)
+    5- 10 m:  1329,  4.28 ha (gap x pitch)
+   10- 25 m:     0,  0.00 ha (gap x pitch)
+   25- 50 m:    67,  1.15 ha (gap x pitch)
+   50-400 m:    37,  3.27 ha (gap x pitch)
+north-south roads (neighbouring lines 1.5 pitch-40 m apart): 2.4 km, 2.54 ha beyond one pitch; widths beyond a pitch (m: km) 3: 1.7, 29: 0.5
+Bomen                  fence ha rows ha corr ha roads ha rest ha corr+rd % MWdc/ha
+as built                  211.1   158.6     6.8      2.5    43.1      4.4%   0.568
+  rest: perimeter (10 m defendable space), track outside gaps and roads, PCUs, gaps >= 25 m (4.4 ha: easements, the dam), the heritage and planting zones; MWdc 120 (S2, sparkrenewables.com)
+
+C. Extra land: the model against Bomen as built, at Bomen's ratio of corridor and road land to row land
+=======================================================================================================
+corridor and road land to row land: Bomen 5.9 % (corridors 4.3, roads 1.6); the model 24.8 % (row land a MWdc: Bomen 1.322 ha at ~386 W modules, the model 1.148 at 620 W: compared by row land, not by MWdc, so the module's watts do not enter; the model's 0.871 MWdc a ha of row land)
+layout                 corr+rd ha % rows extra ha % fence MWdc lost interior MWdc lost per MWdc
+reference                    34.3  24.8%     26.2   14.7%      21.5     21.0      17.3     24.9
+corridor_08                  15.7  11.3%      7.5    4.7%       6.2      5.5       4.5      6.3
+corridor_12                  21.9  15.8%     13.8    8.3%      11.3     10.7       8.8     12.5
+corridor_14                  25.0  18.1%     16.9   10.0%      13.9     13.2      10.9     15.6
+corridor_16                  28.1  20.3%     20.0   11.6%      16.4     15.8      13.0     18.7
+layout_one_lane              20.4  14.8%     12.3    7.5%      10.1     12.3      10.1     11.0
+layout_two_lanes             23.9  17.3%     15.8    9.4%      13.0     15.8      13.0     14.5
+extra ha: corridor and road land beyond Bomen's ratio to the layout's row land = the land added at a fixed capacity; % fence: of the layout's fence; MWdc lost: at a fixed fence, the rows that land would hold at Bomen's ratio; interior: the two outer corridors left out (Bomen's equivalent sits in its perimeter); per MWdc: the extra counted per MWdc instead (Bomen 120 MWdc)
+bracket: with all of Bomen's 5.6 ha of 4 m track added to its corridors and roads (an upper bound: some of it lies in the gaps already) its ratio is 9.4 %; extra ha then reference 21.3, corridor_08 2.6, corridor_12 8.9, corridor_14 12.0, corridor_16 15.1, layout_one_lane 7.4, layout_two_lanes 10.9
+fenced ha a MWdc: model 1.477 (0.677 MWdc/ha), Bomen 1.759 (0.568 MWdc/ha; its fence holds voids the model has none of: easements, a dam, heritage and planting zones, and ~386 W modules)
+
+D. The laden turn into an aisle: the corridor it needs (rover as designed)
+==========================================================================
+turning radius 3.29 m (counter-phase four-wheel steer, lock 35 deg, wheelbase 4.6; the turn's centre level with the rover's centre); bay of 9 10.616 x 2.382 m centred (the bay of 8 reaches the same 5.308 m one way, less the other); pitch 6.077 m, aisle 3.695 m
+bay corners about the turn's centre: 6.95 m outer, 5.71 m inner; clearance kept on every side 0.193 m = 0.10 m + half the bay x sin 1 deg (run 166's design error, driving); placed rows' modules are obstacles at the bay's height
+one forward turn at a constant radius from a lane d m off the row ends it turns towards; two one-way lanes 2.77 m apart centre to centre (laden passing laden, each within its error); corridor widths in m:
+  radius  d least  swept  one band: two lanes  both bands: two lanes
+                    away   one lane               one lane          
+    3.29     8.33   3.93      12.26     15.03        16.65     19.48
+    4.00     8.96   3.70      12.66     15.43        17.93
+    5.00     9.87   3.43      13.27     16.03        19.74
+    6.00    10.77   3.21      13.81     16.57        21.55
+without the clearance (bay touching the modules): d 7.93 m, one band one lane 11.59 m
+at the reference's 20 m the lanes sit 3 m in from the row ends (site_geometry lane_off): a laden turn into the near band from its lane needs 8.33 m, so it swings out across the corridor first (the 'headland' of the site file's how); turning from the far lane (17 m off) clears
+floor for any manoeuvre (reversing, several points): the bay at 60 deg fits nowhere in a corridor under 9.0 m with rows both sides (necessary, not sufficient); Bomen's gaps between tracker ends (0-10 m, 96.8 %) take no turning laden rover; a gap the rover only drives straight across (aisle to aligned aisle) needs no width
+the model's corridors (cell at corridor 5, never moved): 0: none; 1: bands 0; 2: bands 1; 3: bands 2; 4: bands 3; 5: bands 4+5; 6: bands 6; 7: bands 7; 8: bands 8; 9: bands 9; 10: bands 10; 11: none
+  9 corridors turn rovers into one band only, 1 (the cell's) into both, 2 (the outer two) into none: no route of the model uses them
+the cell's door: a laden rover crossing from the corridor's centre to its lane spans 5.308 m either side; a laden rover on the other lane clears it at 6.88 m off the centre (5.308 + 1.191 + 2 x 0.193): lanes 3 m in from the edges (site_geometry) need 19.8 m; the reference's 20 m leaves 0.12 m; site_check finds overlaps at the door, and only there, at 16, 14 and 12 m (docs/site-layout/runs/)
+
+E. The narrowest layouts as designed (each corridor by what it serves): site files and their land
+=================================================================================================
+the cell's corridor kept at the reference's 20 m (its pad and door, above); a corridor turning rovers into one band at the least width of D rounded up to 0.5 m; the outer two at 0 (fence 10 m from the row ends, S5)
+  layout_two_lanes: widths 0/15.5/15.5/15.5/15.5/20/15.5/15.5/15.5/15.5/15.5/0 m; docs/site-layout/sites/layout_two_lanes.json matches; its land in A and C
+  layout_one_lane: widths 0/12.5/12.5/12.5/12.5/20/12.5/12.5/12.5/12.5/12.5/0 m; docs/site-layout/sites/layout_one_lane.json matches; its land in A and C
+
+F. What the extra land costs a builder in NSW (internal; AUD, undiscounted, 30-year lease)
+==========================================================================================
+sources: https://cleanenergycouncil.org.au/getmedia/2f9d50cb-60d1-4bec-86f0-65d77ce998ec/Billions-in-the-Bush-November-2024-Final-compressed.pdf (p. "$750-1250 per hectare"); https://www.lawd.com.au/opportunity-to-purchase-interest-in-darlington-point-solar-farm-rental/
+  $750/ha/yr: CEC & Farmers for Climate Action, Billions in the Bush (2024), solar host payment, low
+  $1,080/ha/yr: Darlington Point Solar Farm (Riverina), 539 ha leased at $582,209 a year (LAWD, 2022)
+  $1,250/ha/yr: CEC & Farmers for Climate Action, Billions in the Bush (2024), high
+layout                 extra ha          $750        $1,080        $1,250   (AUD c/W over 30 y)
+reference                  26.2    589k 0.49c    848k 0.70c    982k 0.81c
+corridor_08                 7.5    170k 0.14c    245k 0.20c    283k 0.23c
+corridor_12                13.8    310k 0.26c    446k 0.37c    516k 0.43c
+corridor_14                16.9    379k 0.31c    546k 0.45c    632k 0.52c
+corridor_16                20.0    449k 0.37c    647k 0.54c    749k 0.62c
+layout_one_lane            12.3    276k 0.23c    398k 0.33c    460k 0.38c
+layout_two_lanes           15.8    355k 0.29c    511k 0.42c    591k 0.49c
+each cell: the extra land's rent over 30 years in thousand AUD, then AUD cents a watt of the layout's MWdc; at a fixed fence the cost is the MWdc lost (C) instead
+paired bands, two one-way lanes (ours, arithmetic; not run): 5 corridors turning into both bands at 19.5 m, one into one band at 15.5 m, the cell's at 20 m, 5 gaps of 3.8 m (Bomen's median): 132 m of corridor north to south against 175 m in its layout above: 5.5 ha less
+paired bands, one lane (ours, arithmetic; not run): 5 corridors turning into both bands at 17 m, one into one band at 12.5 m, the cell's at 20 m, 5 gaps of 3.8 m (Bomen's median): 119 m of corridor north to south against 145 m in its layout above: 3.3 ha less

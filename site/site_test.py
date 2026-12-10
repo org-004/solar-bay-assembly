@@ -165,7 +165,7 @@ def main():
         check(not found and r["modules"] == r["site_modules"], "site_check %s: %s" % (kw, found[:3]))
 
     # The 200 m rule on the reference site.
-    ref = site_geometry.Site(inp["site"], inp["rover"]["bay_length"])
+    ref = site_model.site_for(inp, moving=True)     # task 482: the corridors a moving cell stands in widened
     n200 = site_model.max200_rows(ref)
     longest, _ = site_model.drives(ref, site_model.zones(ref, n200))
     check(longest <= 200.0, "the 200 m rule's longest drive %.1f m" % longest)
@@ -240,6 +240,7 @@ def main():
     stock_check(s)
     losses_check(inp)
     start_banks_check(inp)
+    layout_check(inp)
 
     print("site_test: %s" % ("ok" if not failures else "%d failures" % len(failures)))
     return 1 if failures else 0
@@ -262,6 +263,25 @@ def stock_check(s):
     check(0 < st["stock_max"] <= 20, "the stock stays within its limit: %d of 20" % st["stock_max"])
     none, _ = record(s, None, overrides=dict(short, cell_window_h=15, stock_bays=20, cell_stand_share=0.0))
     check(none["stock_max"] >= 0 and none["night_bays_max"] == 0, "no stand where it may work: no bay begun after hours")
+
+
+def layout_check(inp):
+    """Task 482: the reference's corridors (task 479's widths): the cell never moved stands in the widest, which its
+    door needs (19.8 m, task 479), every band is served from a corridor with lanes, the outer two serve none; the
+    geometry states the widths; a moving cell's corridors are widened to the cell's; other band counts keep the roles."""
+    ref = site_geometry.Site(inp["site"], inp["rover"]["bay_length"])
+    j = site_model.never_station(ref)[1]
+    check(ref.cws[j] == max(ref.cws) >= 19.8, "the cell stands in the widest corridor, %s m of %s" % (ref.cws[j], ref.cws))
+    served = {ref.corridor_of(b, ref.width / 2, j) for b in range(ref.bands)}
+    check(all(ref.lane_offs[k] is not None for k in served) and not served & {0, ref.bands},
+          "every band served from a corridor with lanes, the outer two from none: %s" % sorted(served))
+    g = ref.describe()
+    check(g.get("corridor_widths_m") == ref.cws and len(g["lane_offsets_m"]) == ref.bands + 1,
+          "the record states each corridor's width and its lanes' offset")
+    mv = site_model.site_for(inp, moving=True)
+    check(all(mv.cws[k] == max(ref.cws) for k in range(1, ref.bands + 1, 2)), "a moving cell's corridors at the cell's")
+    w = site_geometry.role_widths(ref.cws, 4)
+    check(w == [ref.cws[0], max(ref.cws), ref.cws[1], ref.cws[-1]], "a site of three bands keeps the roles: %s" % w)
 
 
 def losses_check(inp):
