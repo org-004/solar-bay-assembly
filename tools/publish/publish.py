@@ -248,6 +248,19 @@ def _recordings():
     return out + sorted(tracked)
 
 
+# The pages read the cards the registry names (each version's and its twin's), not every card: a study card
+# re-scored reruns nothing.
+PAGES_READS = r"""
+import json
+reg = json.load(open("rover_cell/versions.json", encoding="utf-8"))
+cards = {v["scores"] for v in reg["versions"] if v.get("scores")}
+cards |= {v["m8"]["scores"] for v in reg["versions"] if (v.get("m8") or {}).get("scores")}
+print(json.dumps(sorted(cards) + [
+    "tools/evolution/pages.py", "tools/evolution/gates.py", "layout/gate_rules.json", "rover_cell/versions.json",
+    "field_placement/recording.json", "docs/site/site.json", "docs/transport/transport.json",
+    "docs/site-cell-window/site_cell_window.txt", "docs/site-benban/benban_cases.json",
+    "docs/site-benban/benban_night.json"]))
+"""
 IMPROVEMENT_HISTORY = ["rover_cell/versions.json", "versions/versions.json", "rover_cell/scores", "rover_cell/layouts",
                        "scores", "layouts",     # the cards and layouts before the move of 12-04
                        "*_m8.json", "rover_cell/bay_count", "bay_count", "tools/evolution/bay_types.py",
@@ -300,11 +313,7 @@ GENERATORS = (
         lambda out, force: [["tools/evolution/pages.py", "write"]],
         lambda out, force: [["tools/evolution/pages.py", "write"]],
         ["tools/evolution/pages.py", "check"],
-        reads=["tools/evolution/pages.py", "tools/evolution/gates.py", "layout/gate_rules.json",
-               "rover_cell/versions.json", "rover_cell/scores/*.json",
-               "field_placement/recording.json", "docs/site/site.json", "docs/transport/transport.json",
-               "docs/site-cell-window/site_cell_window.txt", "docs/site-benban/benban_cases.json",
-               "docs/site-benban/benban_night.json"],
+        reads=PAGES_READS,
         helpers=[("site/site_cell_window.py", "imported for parse(), its output's reader"),
                  ("site/site_*.py", "imported by site_cell_window.py; parse() calls none of them")],
         probe="docs/transport/transport.json"),

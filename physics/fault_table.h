@@ -6,6 +6,11 @@
 // enters and its basis and source. A spread is a +/- bound: `uniform` draws
 // evenly within it, `normal` takes it as three standard deviations (the
 // statistical bound of like confidence of run 398), `none` draws nothing.
+// Two more (task 419): `weibull K C` draws from 0 to the spread, from a
+// Weibull of shape K and scale C (in the row's unit) cut at the spread (the
+// site's gust over the hours it works: it stops above the spread); `bernoulli`
+// draws 1 with the spread as its probability, else 0 (wet glass). A scale
+// multiplies a weibull draw and a bernoulli's probability.
 // `enters` says where a draw goes:
 //   physics:<what>   into the run in physics (PhysicsOptions' disturbance:
 //                    module_lean, module_tilt, arm_tilt);
@@ -37,6 +42,7 @@ struct DisturbanceRow {
   std::string id, what, per, unit, distribution;
   double spread = 0.0;
   std::string enters, basis, source;
+  double shape = 0.0, scale = 0.0;  // A weibull's K and C.
   // The part of `enters` before and after its colon.
   std::string EntersKind() const;
   std::string Target() const;
@@ -73,17 +79,24 @@ std::optional<std::vector<std::vector<std::string>>> ParseCsv(const std::string&
 std::optional<FaultTables> ReadFaultTables(const std::string& dir, std::string* error);
 
 // The unit draw of a row's instance: uniform in [-1, 1) or normal with
-// standard deviation 1/3; 0 for `none`.
+// standard deviation 1/3; 0 for `none`; a weibull's in [0, 1] (its draw over
+// its spread); a bernoulli's uniform in [0, 1).
 double UnitDraw(int seed, int bay, const DisturbanceRow& row, const std::string& instance,
                 int axis);
 
 // The draws of one count: a row's draw is its unit draw times its spread
-// times its scale (1 unless set; 0 for every row with `zero`).
+// times its scale (1 unless set; 0 for every row with `zero`). A row fixed
+// (task 419, `fixed`) draws its value for every instance and axis 0, whatever
+// its scale.
 class Draws {
  public:
-  Draws(const FaultTables& tables, int seed, std::map<std::string, double> scale, bool zero);
+  Draws(const FaultTables& tables, int seed, std::map<std::string, double> scale, bool zero,
+        std::map<std::string, double> fixed = {});
   // The draw of row `id` for an instance, in the row's unit.
   double Of(const std::string& id, int bay, const std::string& instance, int axis = 0) const;
+  // A row's plain uniform draw in [-1, 1) for an instance and axis, whatever
+  // its distribution and scale (a direction that goes with a row's draw).
+  double Uniform(const std::string& id, int bay, const std::string& instance, int axis) const;
   // Every row entering `enters` (as "outcome:set_xy"), drawn for the
   // instance its `per` picks among `instances` (keys "operation", "arm_bay",
   // "module", "module_side", "rail", "pallet", "platform", "bay"): each
@@ -99,6 +112,7 @@ class Draws {
   int seed_;
   std::map<std::string, double> scale_;
   bool zero_;
+  std::map<std::string, double> fixed_;
 };
 
 }  // namespace cell::layout

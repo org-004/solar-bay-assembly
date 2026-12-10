@@ -161,6 +161,17 @@ struct PhysicsTake {
   int take = -1;                // Its module_take index.
   std::vector<PhysicsStep> steps;  // In the plan's order.
   SetDown set_down;
+  // The suction grip while the module was held (task 419, PhysicsOptions::
+  // cups), not written to the record: the most friction the cups needed (the
+  // shear and twist over the cups' force less their pull; 1e9 when the pull
+  // takes all of it) and the most pull on one cup over its force, each
+  // averaged over grip_window_s, with the step where each was largest.
+  struct Grip {
+    bool measured = false;
+    double friction = 0.0, peel = 0.0;
+    int friction_step = 0, peel_step = 0;
+    double pull_n = 0.0, shear_n = 0.0;  // At the friction's largest.
+  } grip;
 };
 
 // A rail's pose on the tube after release and settling, against its

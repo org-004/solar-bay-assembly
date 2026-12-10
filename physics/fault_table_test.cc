@@ -68,7 +68,7 @@ TEST(FaultTable, DrawsAreTheSameEveryTimeAndWithinTheirSpread) {
   EXPECT_NE(draws.Of("rail_fit", 0, "rail1"), Draws(t, 8, {}, false).Of("rail_fit", 0, "rail1"));
   // A corrected or left-out row is never drawn.
   EXPECT_EQ(draws.Of("rover_stop_along", 0, "bay"), 0.0);
-  EXPECT_EQ(draws.Of("wind", 0, "bay"), 0.0);
+  EXPECT_EQ(draws.Of("dust_packaging", 0, "bay"), 0.0);
 }
 
 TEST(FaultTable, ZeroAndScaleTouchOnlyWhatTheySay) {
@@ -85,6 +85,45 @@ TEST(FaultTable, ZeroAndScaleTouchOnlyWhatTheySay) {
   for (size_t i = 0; i < a.size(); ++i) {
     EXPECT_EQ(b[i].second, a[i].first == "rail_fit" ? 2.0 * a[i].second : a[i].second) << a[i].first;
   }
+}
+
+// Task 419: the site's gust under its limit, wet glass a share of bays, and a
+// row fixed for a case.
+TEST(FaultTable, GustWetGlassAndFixedRows) {
+  const FaultTables t = Tables();
+  for (const char* id : {"wind_gust", "wind_direction", "glass_wet", "cup_friction_wet", "tube_bow"}) {
+    ASSERT_NE(t.Row(id), nullptr) << id;
+  }
+  for (const char* id : {"cup_force", "cups_long", "cups_short", "cup_friction_dry", "cup_friction_wet",
+                         "wind_height_factor", "wind_cn_broadside", "tube_bow_length"}) {
+    EXPECT_NE(t.Capture(id), nullptr) << id;
+  }
+  EXPECT_EQ(t.Row("wind_gust")->distribution, "weibull");
+  const Draws draws(t, 3, {}, false);
+  const Draws twice(t, 3, {{"wind_gust", 2.0}, {"glass_wet", 2.0}}, false);
+  int over10 = 0, wet = 0, wet_twice = 0;
+  const int n = 2000;
+  for (int bay = 0; bay < n; ++bay) {
+    const double g = draws.Of("wind_gust", bay, "take0");
+    EXPECT_GE(g, 0.0);
+    EXPECT_LE(g, 12.0);
+    EXPECT_EQ(twice.Of("wind_gust", bay, "take0"), 2.0 * g);
+    if (g > 10.0) ++over10;
+    const double w = draws.Of("glass_wet", bay, "bay");
+    EXPECT_TRUE(w == 0.0 || w == 1.0);
+    wet += w > 0.5 ? 1 : 0;
+    wet_twice += twice.Of("glass_wet", bay, "bay") > 0.5 ? 1 : 0;
+  }
+  // The site's hours under 12 m/s: (7.9 % - ... ) about 10 % of them over 10 m/s.
+  EXPECT_NEAR(over10 / static_cast<double>(n), 0.104, 0.025);
+  EXPECT_NEAR(wet / static_cast<double>(n), 0.15, 0.025);
+  EXPECT_NEAR(wet_twice / static_cast<double>(n), 0.30, 0.03);
+  const Draws fixed(t, 3, {}, false, {{"wind_gust", 15.0}, {"tube_bow", 22.1}});
+  EXPECT_EQ(fixed.Of("wind_gust", 5, "take2"), 15.0);
+  EXPECT_EQ(fixed.Of("tube_bow", 5, "tube"), 22.1);
+  // A direction drawn beside a fixed row is still drawn.
+  EXPECT_EQ(fixed.Uniform("tube_bow", 5, "tube", 1), draws.Uniform("tube_bow", 5, "tube", 1));
+  EXPECT_LE(std::abs(draws.Uniform("tube_bow", 5, "tube", 1)), 1.0);
 }
 
 TEST(FaultTable, CsvQuotes) {

@@ -260,9 +260,10 @@ def mass_lines(reg, v):
         return []
     kg = lambda name: "none" if (it.get(name) or {}).get("value") is None else "%.1f kg" % it[name]["value"]
     return ["Mass in transit, the whole cell (`rover_cell/mass/rows.csv`): **%s**; platform a %s, "
-            "platform b %s, each at most 10,700 kg (a gate, not a measure to lower); %s of it not on a published figure (derived %s, "
+            "platform b %s, each at most %s kg (a gate, not a measure to lower); %s of it not on a published figure (derived %s, "
             "ours %s); the robotics alone %s." % (
                 kg("mass_in_transit_kg"), kg("transit_load_a_kg"), kg("transit_load_b_kg"),
+                "{:,.0f}".format(RULES_NOW["transit_load_a_kg"]["limit"]),
                 kg("assumed_kg"), kg("assumed_kg_derived"), kg("assumed_kg_ours"),
                 kg("robotics_in_transit_kg")), ""]
 
