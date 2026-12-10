@@ -1,5 +1,5 @@
 {
-  "about": "The versions of the cell, oldest first. Written by tools/evolution/add.sh; read by //layout:scorecard_test, //layout:versions_test and tools/evolution/pages.py. docs/scorecard.md explains every field.",
+  "about": "The versions of the cell, oldest first. Derived on main by the publish job (tools/evolution/registry.py write, tools/publish/README.md) from rover_cell/versions/, one file a version, which tools/evolution/add.sh writes (a candidate) and tools/evolution/promote.sh changes (chosen); read by //layout:scorecard_test, //layout:versions_test and tools/evolution/pages.py. docs/scorecard.md explains every field.",
   "directions": [
     {
       "id": "rover-cell",
@@ -925,6 +925,27 @@
         "sha256": "b60d38a181f8e6675e5840a66676368915c548843d76d0c312c3507a1f655132"
       },
       "scores": "rover_cell/scores/rover_cell_line_p_round.json"
+    },
+    {
+      "id": "v60",
+      "date": "2026-12-10",
+      "commit": "60ff7341",
+      "title": "Line K with its rails taken as they lie (AC2 throwaway B)",
+      "direction": "rover-cell",
+      "status": "candidate",
+      "changed": "Throwaway registration for task 452's AC2.",
+      "why": "Shows two branches registering at once.",
+      "recording": "docs/evolution/v60.gif",
+      "competed_with": "v58",
+      "layout": {
+        "path": "rover_cell/layouts/rover_cell_line_k_seat_rails.json",
+        "sha256": "b06952022065f4868b7aa798701e57b25bb8860faada0d9a4acfe5e80d968995"
+      },
+      "plan": {
+        "path": "rover_cell/plans/rover_cell_line_k_seat_rails.json",
+        "sha256": "358e8ebbbefdb8363fa5ba77a1b8b5b700b83ab417b6a824ceaf9d4d101b09ee"
+      },
+      "scores": "rover_cell/scores/rover_cell_line_k_seat_rails.json"
     }
   ]
 }
