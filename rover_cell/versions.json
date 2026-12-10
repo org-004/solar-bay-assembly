@@ -929,7 +929,7 @@
     {
       "id": "v60",
       "date": "2026-12-10",
-      "commit": "60ff7341",
+      "commit": "this",
       "title": "Line K with its rails taken as they lie (AC2 throwaway B)",
       "direction": "rover-cell",
       "status": "candidate",
@@ -946,6 +946,26 @@
         "sha256": "358e8ebbbefdb8363fa5ba77a1b8b5b700b83ab417b6a824ceaf9d4d101b09ee"
       },
       "scores": "rover_cell/scores/rover_cell_line_k_seat_rails.json"
+    },
+    {
+      "id": "v61",
+      "date": "2026-12-10",
+      "commit": "977f764b",
+      "title": "Line K with its fasteners at the seat (AC2 throwaway A)",
+      "direction": "rover-cell",
+      "status": "candidate",
+      "changed": "Throwaway registration for task 452's AC2.",
+      "why": "Shows two branches registering at once.",
+      "recording": "docs/evolution/v61.gif",
+      "layout": {
+        "path": "rover_cell/layouts/rover_cell_line_k_seat.json",
+        "sha256": "2555ed9af076df340cecaab8158a5cfda23745d6b222b768c5385c0544127db4"
+      },
+      "plan": {
+        "path": "rover_cell/plans/rover_cell_line_k_seat.json",
+        "sha256": "e8cefaf68969be61517db8ca4d30c3ea12135218c8ce8b4b8d382265828a2572"
+      },
+      "scores": "rover_cell/scores/rover_cell_line_k_seat.json"
     }
   ]
 }
