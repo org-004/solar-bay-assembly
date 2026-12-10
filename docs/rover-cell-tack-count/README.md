@@ -66,7 +66,7 @@ past 1.0 kN):
 
 The first tack-stage fault appears at a gust of 8 m/s for outer and one tack, 9 m/s for the
 diagonal (each module's own direction; 443's 9.5 m/s was the worst direction). A retained clamp
-does not bring the lifts to 0 at any value to 443's bound of 7.12 kN (lifted at no gust beyond the drawn one: outer 2 at
+does not bring the lifts to 0 at any value to 443's bound of 7.12 kN (at the drawn gusts: outer 2 lifted at
 every clamp, one tack 2, the diagonal 2 at 0 and 1 from 100 N; at 12 m/s outer 30 and 28 at 1 kN): a clamp holds the tack in its plane by friction, while the lift is
 the module twisting about its tacks under the gust's uplift. The count reads a set rivet's load as
 the larger of its clamp and its pull, so a clamp above the 1.0 kN pull-out reads as an overloaded
