@@ -2,80 +2,80 @@
  "outputs": {
   "assumptions": {
    "command": "python3 site/site_sensitivity.py",
-   "commit": "715d103",
+   "commit": "f55741c",
    "file": "assumptions.txt",
    "fingerprint": "14c110206ca2413d",
-   "seconds": 3263
+   "seconds": 486
   },
   "inputs": {
    "command": "site_inputs.read and site_weather (A2)",
-   "commit": "715d103",
+   "commit": "f55741c",
    "file": "inputs.json",
    "fingerprint": "14c110206ca2413d",
    "seconds": 0
   },
   "levers": {
    "command": "python3 site/site_sensitivity.py --levers",
-   "commit": "715d103",
+   "commit": "f55741c",
    "file": "levers.txt",
    "fingerprint": "14c110206ca2413d",
-   "seconds": 776
+   "seconds": 99
   },
   "losses": {
    "command": "python3 site/site_sensitivity.py --losses",
-   "commit": "715d103",
+   "commit": "f55741c",
    "file": "losses.txt",
    "fingerprint": "14c110206ca2413d",
-   "seconds": 758
+   "seconds": 119
   },
   "move": {
    "command": "python3 site/site_sensitivity.py --move",
-   "commit": "715d103",
+   "commit": "f55741c",
    "file": "move.txt",
    "fingerprint": "14c110206ca2413d",
-   "seconds": 258
+   "seconds": 36
   },
   "reset": {
    "command": "python3 site/site_sensitivity.py --reset",
-   "commit": "715d103",
+   "commit": "f55741c",
    "file": "reset.txt",
    "fingerprint": "14c110206ca2413d",
-   "seconds": 765
+   "seconds": 85
   },
   "reset_2.0": {
    "command": "python3 site/site_run.py --reset 2.0",
-   "commit": "715d103",
+   "commit": "f55741c",
    "file": "reset_2.0.txt",
    "fingerprint": "14c110206ca2413d",
-   "seconds": 185
+   "seconds": 13
   },
   "reset_5.0": {
    "command": "python3 site/site_run.py --reset 5.0",
-   "commit": "715d103",
+   "commit": "f55741c",
    "file": "reset_5.0.txt",
    "fingerprint": "14c110206ca2413d",
-   "seconds": 101
+   "seconds": 12
   },
   "run": {
    "command": "python3 site/site_run.py",
-   "commit": "715d103",
+   "commit": "f55741c",
    "file": "site_run.txt",
    "fingerprint": "14c110206ca2413d",
-   "seconds": 115
+   "seconds": 12
   },
   "sweep": {
    "command": "python3 site/site_run.py --sweep",
-   "commit": "715d103",
+   "commit": "f55741c",
    "file": "sweep.txt",
    "fingerprint": "14c110206ca2413d",
-   "seconds": 3923
+   "seconds": 676
   },
   "weather": {
    "command": "python3 site/site_sensitivity.py --weather",
-   "commit": "715d103",
+   "commit": "f55741c",
    "file": "weather.txt",
    "fingerprint": "14c110206ca2413d",
-   "seconds": 777
+   "seconds": 101
   }
  }
 }
