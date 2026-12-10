@@ -8,6 +8,7 @@
 #include <cstdlib>
 #include <fstream>
 #include <map>
+#include <mutex>
 #include <numbers>
 #include <set>
 #include <string>
@@ -62,6 +63,24 @@ Span SegmentOf(const Plan& plan, int step, const std::string& kind) {
     }
   }
   return s;
+}
+
+// The stage is the same for the same input (one thread, fixed steps): a
+// sensitivity's rerun of a row that does not enter it reuses it.
+TackStageResult RunTackStageOnce(const TackStageInput& in) {
+  static std::mutex mutex;
+  static std::map<std::string, TackStageResult> done;
+  const std::string key = TackInputToJson(in);
+  {
+    std::lock_guard<std::mutex> lock(mutex);
+    const auto it = done.find(key);
+    if (it != done.end()) return it->second;
+  }
+  TackStageResult r = RunTackStage(in);
+  std::lock_guard<std::mutex> lock(mutex);
+  if (done.size() > 20000) done.clear();
+  done.emplace(key, r);
+  return r;
 }
 
 }  // namespace
@@ -239,7 +258,7 @@ void TackFaults(const BayType& type, int bay, const std::vector<FaultRun>& runs,
       std::ofstream(dump, std::ios::app) << bay << '\t' << type.name << '\t' << m << '\t' << TackInputToJson(in)
                                          << '\n';
     }
-    const TackStageResult res = RunTackStage(in);
+    const TackStageResult res = RunTackStageOnce(in);
     if (!res.ok) {
       Fault f;
       f.bay = bay;
@@ -257,7 +276,7 @@ void TackFaults(const BayType& type, int bay, const std::vector<FaultRun>& runs,
       if (!calm) {
         TackStageInput still = in;
         still.wind.wind_mps = 0.0;
-        calm = RunTackStage(still);
+        calm = RunTackStageOnce(still);
       }
       return *calm;
     };
