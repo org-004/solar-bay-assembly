@@ -47,6 +47,8 @@ filegroup(
         ":site_model_files",
         "sites/benban_16_2.json",
         "sites/benban_16_2.weather.md",
+        "sites/fifth_standard.json",
+        "sites/fifth_standard.weather.md",
         "weather/start_month.csv",
         "weather/tables.md",
     ],
