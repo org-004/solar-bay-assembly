@@ -117,6 +117,7 @@ struct TackStageInput {
   // as task 419 averages the cups' loads: the flange and the clip, rigid in
   // this model, spread a break's kick of a millisecond).
   double pull_window_s = 0.02;
+  bool trace = false;
 };
 
 struct TackHoleFigures {
@@ -150,6 +151,12 @@ struct TackStageResult {
 };
 
 TackStageResult RunTackStage(const TackStageInput& in);
+
+// The input as one line of JSON and back (task 454's replay,
+// physics/tack_stage_replay.cc: SBA_TACK_DUMP on count_faults writes them).
+// With `trace`, RunTackStage prints each millisecond to stderr.
+std::string TackInputToJson(const TackStageInput& in);
+bool TackInputFromJson(const std::string& line, TackStageInput* in, std::string* error);
 
 }  // namespace cell::layout
 

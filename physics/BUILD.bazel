@@ -121,7 +121,16 @@ cc_library(
         "//core:mj_handles",
         "@eigen",
         "@mujoco",
+        "@nlohmann_json//:json",
     ],
+)
+
+# Runs dumped tacked stages again (SBA_TACK_DUMP on count_faults), with a
+# retained clamp or a gust of its own: physics/tack_stage_replay.cc.
+cc_binary(
+    name = "tack_stage_replay",
+    srcs = ["tack_stage_replay.cc"],
+    deps = [":physics_tack"],
 )
 
 cc_test(

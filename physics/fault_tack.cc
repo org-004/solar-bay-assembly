@@ -5,6 +5,8 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
+#include <fstream>
 #include <map>
 #include <numbers>
 #include <set>
@@ -232,6 +234,10 @@ void TackFaults(const BayType& type, int bay, const std::vector<FaultRun>& runs,
         const bool shared = side == 0 ? r.hole / 2 == 1 : r.hole / 2 == 0;
         if (shared && r.set > in.release && r.set < in.end) kick(n, r.hole, r.set, side, -1);
       }
+    }
+    if (const char* dump = std::getenv("SBA_TACK_DUMP")) {  // For tack_stage_replay.
+      std::ofstream(dump, std::ios::app) << bay << '\t' << type.name << '\t' << m << '\t' << TackInputToJson(in)
+                                         << '\n';
     }
     const TackStageResult res = RunTackStage(in);
     if (!res.ok) {

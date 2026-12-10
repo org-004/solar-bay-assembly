@@ -16,6 +16,7 @@
 #include <mujoco/mujoco.h>
 
 #include "core/mj_handles.h"
+#include <nlohmann/json.hpp>
 
 namespace cell::layout {
 namespace {
@@ -207,7 +208,11 @@ TackStageResult RunTackStage(const TackStageInput& in) {
     m->geom_pos[3 * rivet[h] + 2] = 0.002;
     m->geom_pos[3 * bulb[h] + 0] = w.x() - rail.x();
     m->geom_pos[3 * bulb[h] + 1] = w.y() - rail.y();
-    m->geom_pos[3 * bulb[h] + 2] = clip_top.z() - rail.z() + kBulbHalfZ;
+    // On the clip as it would sit seated, or lifted: never into a clip that a
+    // load (a break's kick on the other rail) has pressed a few microns into
+    // its rail, which would leave the rivet with a clamp it does not have.
+    const double gap = std::max(0.0, clip_top.z() - kClipThick - rail.z());
+    m->geom_pos[3 * bulb[h] + 2] = kClipThick + gap + kBulbHalfZ;
     anchor[h] = w.head<2>();
     set[h] = true;
   };
@@ -348,6 +353,13 @@ TackStageResult RunTackStage(const TackStageInput& in) {
       out.rail_lift_mm = std::max(out.rail_lift_mm, d->qpos[rail_qpos[s]] * 1e3);
     }
     if (k % per_sample != 0) continue;
+    if (in.trace) {
+      std::fprintf(stderr, "t %.4f rail %.5f %.5f", t, d->qpos[rail_qpos[0]] * 1e3, d->qpos[rail_qpos[1]] * 1e3);
+      for (int h = 0; h < 4; ++h) {
+        std::fprintf(stderr, " | clip%d %.4f", h, (d->geom_xpos[3 * clip[h] + 2] - kClipThick / 2.0) * 1e3);
+      }
+      std::fprintf(stderr, "\n");
+    }
     // The figures.
     std::array<double, 4> normal{}, pull{}, bearing{};
     double nb_force = 0.0;
@@ -372,6 +384,10 @@ TackStageResult RunTackStage(const TackStageInput& in) {
       }
     }
     out.neighbour_n = std::max(out.neighbour_n, nb_force);
+    if (in.trace) {
+      std::fprintf(stderr, "  normal %.1f %.1f %.1f %.1f pull %.1f %.1f %.1f %.1f nb %.1f\n", normal[0], normal[1],
+                   normal[2], normal[3], pull[0], pull[1], pull[2], pull[3], nb_force);
+    }
     // The support's bilinear share at each corner (task 443 R3): what a
     // twist-soft module asks of each.
     double fz = 0.0, sx = 0.0, sy = 0.0;
@@ -441,6 +457,90 @@ TackStageResult RunTackStage(const TackStageInput& in) {
   }
   out.ok = true;
   return out;
+}
+
+std::string TackInputToJson(const TackStageInput& in) {
+  nlohmann::json j;
+  j["holes"] = in.holes;
+  j["rail_y"] = in.rail_y;
+  j["module"] = {in.module_mass, in.module_length, in.module_width, in.module_gap};
+  j["rail"] = {in.rail_mass, in.rail_length};
+  j["tack"] = in.tack;
+  j["release"] = in.release;
+  j["end"] = in.end;
+  for (const auto& f : in.finishes) {
+    j["finishes"].push_back({f.hole, f.look, f.entry, f.set, f.side_n, f.side_dir, f.up_n});
+  }
+  for (const auto& b : in.breaks) j["breaks"].push_back({b.side, b.hole, b.t, b.impulse_ns, b.duration_s});
+  for (const auto& n : in.neighbours) {
+    j["neighbours"].push_back({n.side, n.down_t0, n.down_t1, n.approach_m, n.along_mm, n.across_mm, n.yaw_deg});
+  }
+  j["set_down"] = {in.along_mm, in.across_mm, in.yaw_deg};
+  j["mu"] = in.mu;
+  j["values"] = {in.mu_tip, in.clamp_n, in.room_along_mm, in.room_across_mm, in.rivet_radius_mm,
+                 in.strap_preload_n, in.strap_stiffness_n_per_mm, in.twist_n_per_mm, in.timestep,
+                 in.sample_s, in.pull_window_s};
+  j["wind"] = {in.wind.wind_mps, in.wind.wind_azimuth, in.wind.wind_flat_sign, in.wind.wind_cn,
+               in.wind.wind_cn_down, in.wind.wind_cn_up, in.wind.wind_cp_chord, in.wind.air_density};
+  return j.dump();
+}
+
+bool TackInputFromJson(const std::string& line, TackStageInput* in, std::string* error) {
+  try {
+    const nlohmann::json j = nlohmann::json::parse(line);
+    TackStageInput t;
+    t.holes = j.at("holes").get<std::array<std::array<double, 2>, 4>>();
+    t.rail_y = j.at("rail_y");
+    const auto& m = j.at("module");
+    t.module_mass = m[0];
+    t.module_length = m[1];
+    t.module_width = m[2];
+    t.module_gap = m[3];
+    t.rail_mass = j.at("rail")[0];
+    t.rail_length = j.at("rail")[1];
+    t.tack = j.at("tack").get<std::array<bool, 4>>();
+    t.release = j.at("release");
+    t.end = j.at("end");
+    if (j.contains("finishes")) {
+      for (const auto& f : j.at("finishes")) t.finishes.push_back({f[0], f[1], f[2], f[3], f[4], f[5], f[6]});
+    }
+    if (j.contains("breaks")) {
+      for (const auto& b : j.at("breaks")) t.breaks.push_back({b[0], b[1], b[2], b[3], b[4]});
+    }
+    if (j.contains("neighbours")) {
+      for (const auto& n : j.at("neighbours")) t.neighbours.push_back({n[0], n[1], n[2], n[3], n[4], n[5], n[6]});
+    }
+    t.along_mm = j.at("set_down")[0];
+    t.across_mm = j.at("set_down")[1];
+    t.yaw_deg = j.at("set_down")[2];
+    t.mu = j.at("mu").get<std::array<double, 2>>();
+    const auto& v = j.at("values");
+    t.mu_tip = v[0];
+    t.clamp_n = v[1];
+    t.room_along_mm = v[2];
+    t.room_across_mm = v[3];
+    t.rivet_radius_mm = v[4];
+    t.strap_preload_n = v[5];
+    t.strap_stiffness_n_per_mm = v[6];
+    t.twist_n_per_mm = v[7];
+    t.timestep = v[8];
+    t.sample_s = v[9];
+    t.pull_window_s = v[10];
+    const auto& w = j.at("wind");
+    t.wind.wind_mps = w[0];
+    t.wind.wind_azimuth = w[1];
+    t.wind.wind_flat_sign = w[2];
+    t.wind.wind_cn = w[3];
+    t.wind.wind_cn_down = w[4];
+    t.wind.wind_cn_up = w[5];
+    t.wind.wind_cp_chord = w[6];
+    t.wind.air_density = w[7];
+    *in = t;
+    return true;
+  } catch (const std::exception& e) {
+    *error = e.what();
+    return false;
+  }
 }
 
 }  // namespace cell::layout
