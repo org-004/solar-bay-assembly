@@ -134,10 +134,6 @@ void ReadWheelFigures(const std::string& fp, Rover* r) {
   } catch (const std::exception& e) {
     throw LayoutError(fp, "the rover's envelope (" + file + "): " + e.what());
   }
-  const double half_wheels = (RoverValue(*r, "wheel_track_m") + RoverValue(*r, "tyre_width_m")) / 2.0;
-  if (half_wheels > RoverValue(*r, "width_m") / 2.0 + 1e-9) {
-    throw LayoutError(fp + ".width_m", "narrower than the envelope's wheels (track + tyre width)");
-  }
 }
 
 Rover ReadRover(const Json& j, const std::string& path, int bay_modules) {
