@@ -901,7 +901,7 @@ def transport_margin(t, key=None):
         return "%s %s lb (%s of %s lb gross)" % (t["tightest"], "{:,}".format(int(round(m["margin"] / LB))),
                                                  "{:,}".format(int(round(m["figure"] / LB))),
                                                  "{:,}".format(int(round(m["limit"] / LB))))
-    if m["margin"] < 0.01:
+    if m["margin"] < 0.1:
         return "%s %.1f mm (%.4f of %.4f m)" % (key, 1000 * m["margin"], m["figure"], m["limit"])
     return "%s %.3f m (%.3f of %.3f m)" % (key, m["margin"], m["figure"], m["limit"])
 
@@ -937,7 +937,7 @@ def transport_lines(root):
         return "{:,}".format(int(round(kg / LB)))
 
     def platform_t(t):
-        return ("platform %s on its own %s: %s kg on the deck of the %s kg gate, centre of mass %+.2f m along the "
+        return ("Platform %s on its own %s: %s kg on the deck of the %s kg gate, centre of mass %+.2f m along the "
                 "skid (taken %.2f m behind its middle, the worse way round), drive tandem %s lb of %s, stowed top "
                 "%.4f m of %.4f on the %.0f mm deck, width %.3f of %.3f m; **tightest margin %s**%s" % (
                     t["skids"][0], t["trailer"], "{:,.1f}".format(t["load_kg"]),
@@ -948,8 +948,8 @@ def transport_lines(root):
                     "" if t["legal"] else " (**over a limit**)"))
 
     cell_t = "; ".join(platform_t(t) for t in cell["trucks"])
-    winch_t = "; ".join("%s %s lb" % (t["skids"][0], "{:,}".format(int(round(t["winch"]["pull_lb"]))))
-                        for t in cell["trucks"])
+    winch_t = " and ".join("%s lb (%s)" % ("{:,}".format(int(round(t["winch"]["pull_lb"]))), t["skids"][0])
+                           for t in cell["trucks"])
     w0 = cell["trucks"][0]["winch"]
 
     def fleet_t(f):

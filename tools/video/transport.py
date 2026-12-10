@@ -503,8 +503,8 @@ def dressings(root, data, fig):
     span = (n_cell - 1) * TRUCK_PITCH_M
     out["cell"] = {"dress": {"hide_bodies": hide, "moves": moves, "geoms": g},
                    "state": ["--state", "stowed"],
-                   "camera": {"lookat": [span / 2, -2.5, 2.0], "distance": 15.0 + 2 * span,
-                              "azimuth": 205.0, "elevation": -8.0}}
+                   "camera": {"lookat": [span / 2, -2.0, 1.6], "distance": 14.0 + 1.5 * span,
+                              "azimuth": 300.0, "elevation": -18.0}}
     # 2. Working, from the same camera about the cell's own centre: the plan at an instant.
     rx = rack_centre_x(root, fig["layout"])
     c = out["cell"]["camera"]

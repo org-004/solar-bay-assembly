@@ -17,7 +17,7 @@ working system builds on a whole site.
 | The rover cell | Seconds a module over the owner's mix, planned (lower is better) | **16.03 s** | v58, `rover_cell_line_p` |
 | Field placement | Seconds to place a bay, with the entry; simulated (lower is better) | **11.790 s** | baseline at `7bfe127` |
 | The site | Modules a day by one working system at Bomen Solar Farm; simulated (higher is better) | **1,217** | site model at `7113ba9` |
-| On the road | Trucks that carry one working system, no crane | **3** | v58 at `85e7b51` |
+| On the road | Trucks that carry one working system, no crane | **4** | v58 at `b65a789+` |
 
 How the design improves by itself, each chosen version with the inference dollars it took, dead ends and changes of the measure included: [the figure and its table](site/improvement/README.md), planned and simulated figures written by `python3 site/improvement/improvement.py` from the tree and org's ledger export.
 
@@ -89,17 +89,17 @@ The published bar, claimed by the makers or reported by the press (run 335's stu
 
 [The site model](site/README.md)
 
-### The working system on the road: 1 truck for the cell, 2 trucks for the rovers
+### The working system on the road: 2 trucks for the cell, 2 trucks for the rovers
 
-**A working system arrives on 3 trucks, with no crane:** the cell's skids are winched on and off a tilt-bed, and the rovers drive themselves up a yard ramp. Counted from the model at [`85e7b51`](https://github.com/org-004/solar-bay-assembly/commit/85e7b51), version v58 (`rover_cell_line_p`), from the scored mass and the road limits.
+**A working system arrives on 4 trucks, with no crane:** each of the cell's skids is winched on and off its own tilt-bed rollback, and the rovers drive themselves up a yard ramp. Counted from the model at b65a789+, version v58 (`rover_cell_line_p`), from the scored mass and the road limits.
 
 ![The reference fleet of 10 rovers, masts down, on 2 trucks](docs/transport/fleet.png)
 
 The reference fleet of 10 rovers (the site model's), masts down: today's rover, 5.20 x 1.29 x 0.85 m and 2,135.0 kg with everything the envelope lists, each rover drives itself up a 36 ft mobile yard ramp onto a 53 ft flatbed, as many abreast as the deck's width takes (the envelope's body: two at 1.29 m since task 355, single file at 1.40), on **2 trucks**: 6 a truck (6, 4), tightest margin width 0.8 mm (2.5900 of 2.5908 m).
 
-The cell as it travels, every arm at its stow pose: **10,291.9 kg** in transit (the scorecard) on 1 truck. Landoll 440B-53 with skids a and b: 10,291.8 kg on the deck, 59,936 lb gross of 80,000, 3.813 m high of 4.115, tightest margin width 0.153 m (2.438 of 2.591 m).
+The cell as it travels, every arm at its stow pose: **10,291.9 kg** in transit (the scorecard) on **2 trucks, one platform a tandem low-deck (LCG) rollback** (run 413; the owner, 2026-12-09). Platform a on its own Miller 30 Series LCG rollback, 26 ft: 5,554.6 kg on the deck of the 10,700 kg gate, centre of mass -0.62 m along the skid (taken 0.62 m behind its middle, the worse way round), drive tandem 25,735 lb of 34,000, stowed top 4.0738 m of 4.1148 on the 1200 mm deck, width 2.438 of 2.591 m; **tightest margin height 41.0 mm (4.0738 of 4.1148 m)**; Platform b on its own Miller 30 Series LCG rollback, 26 ft: 4,737.2 kg on the deck of the 10,700 kg gate, centre of mass -0.45 m along the skid (taken 0.45 m behind its middle, the worse way round), drive tandem 23,832 lb of 34,000, stowed top 4.0738 m of 4.1148 on the 1200 mm deck, width 2.438 of 2.591 m; **tightest margin height 41.0 mm (4.0738 of 4.1148 m)**. Winching each up the 11 deg deck on its steel runners (static friction 0.8) pulls 11,953 lb (a) and 10,194 lb (b) against a 20,000 lb winch (4,741 / 4,043 lb with polyethylene shoes; 30,000 lb planetary option).
 
-Every truck is inside the legal gross, height and width; the tightest margin of all is the 53 ft flatbed's width 0.8 mm (2.5900 of 2.5908 m). The pictures of the cell stowed and working and of the whole system are in `docs/transport/`, drawn from dimensions with their sources (`docs/transport/vehicles.json`) and remade with this section's record by `tools/video/transport.sh`.
+Every truck is inside its limits (the platform's mass gate and drive tandem, or the legal gross; height and width); the tightest margin of all is the 53 ft flatbed's width 0.8 mm (2.5900 of 2.5908 m). The pictures of the cell stowed and working and of the whole system are in `docs/transport/`, drawn from dimensions with their sources (`docs/transport/vehicles.json`) and remade with this section's record by `tools/video/transport.sh`.
 
 ## Run it
 
