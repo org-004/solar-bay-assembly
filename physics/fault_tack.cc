@@ -158,6 +158,7 @@ void TackFaults(const BayType& type, int bay, const std::vector<FaultRun>& runs,
     in.strap_preload_n = CaptureOr(tables, "strap_preload", 11.0) * 1e3;
     in.strap_stiffness_n_per_mm = CaptureOr(tables, "strap_stiffness", 80.0) * 1e3;
     in.twist_n_per_mm = CaptureOr(tables, "module_twist", 5.5) + draws.Of("module_twist", bay, mm);
+    in.pull_window_s = CaptureOr(tables, "tack_pull_window", in.pull_window_s);
     std::vector<std::pair<std::string, double>> used;
     const PhysicsOptions o = RunOptions(type, draws, bay, take_of[m], -1, &used);
     in.wind = PhysicsOptions{};

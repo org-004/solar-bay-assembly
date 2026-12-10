@@ -242,6 +242,11 @@ TackStageResult RunTackStage(const TackStageInput& in) {
     return s;
   }();
   const int per_sample = std::max(1, static_cast<int>(std::lround(in.sample_s / in.timestep)));
+  const int window = std::max(1, static_cast<int>(std::lround(in.pull_window_s / in.sample_s)));
+  std::array<std::vector<double>, 4> pull_window;
+  std::array<double, 4> pull_sum{};
+  std::array<std::vector<double>, 4> share_window;
+  std::array<double, 4> share_sum{};
   const long steps = static_cast<long>(std::ceil((in.end - in.release) / in.timestep));
   for (long k = 0; k <= steps; ++k) {
     const double t = in.release + k * in.timestep;
@@ -379,12 +384,33 @@ TackStageResult RunTackStage(const TackStageInput& in) {
     for (int h = 0; h < 4; ++h) {
       TackHoleFigures& hf = out.holes[h];
       if (set[h]) {
-        const double load = std::max(in.clamp_n, pull[h]);
+        // The pull averaged over pull_window_s: a pull-out tears the flange
+        // quasi-statically, and the flange and clip, rigid here, spread a
+        // break's millisecond kick (as 419's cups' bellows spread a grip's).
+        auto& w = pull_window[h];
+        w.push_back(pull[h]);
+        pull_sum[h] += pull[h];
+        if (static_cast<int>(w.size()) > window) {
+          pull_sum[h] -= w.front();
+          w.erase(w.begin());
+        }
+        const double load = std::max(in.clamp_n, pull_sum[h] / window);
         if (load > hf.pull_n) {
           hf.pull_n = load;
           hf.pull_t = t;
         }
         hf.bearing_n = std::max(hf.bearing_n, bearing[h]);
+      }
+    }
+    // Each corner's share, averaged over the same window: the module twists
+    // slowly, not at a kick's millisecond.
+    for (int h = 0; h < 4; ++h) {
+      const double now = fz / 4.0 + sx * in.holes[h][0] / a2 + sy * in.holes[h][1] / b2;
+      share_window[h].push_back(now);
+      share_sum[h] += now;
+      if (static_cast<int>(share_window[h].size()) > window) {
+        share_sum[h] -= share_window[h].front();
+        share_window[h].erase(share_window[h].begin());
       }
     }
     for (const auto& f : in.finishes) {
@@ -394,7 +420,7 @@ TackStageResult RunTackStage(const TackStageInput& in) {
       const int side = h / 2;
       const double clip_bottom = d->geom_xpos[3 * clip[h] + 2] - kClipThick / 2.0;
       const double rigid = std::max(0.0, clip_bottom - d->xpos[3 * rail_body[side] + 2]) * 1e3;
-      const double share = fz / 4.0 + sx * in.holes[h][0] / a2 + sy * in.holes[h][1] / b2;
+      const double share = share_sum[h] / std::max<size_t>(1, share_window[h].size());
       const double twist = in.twist_n_per_mm > 0.0 ? std::max(0.0, -share) / in.twist_n_per_mm : 0.0;
       if (rigid + twist > hf.lift_mm) {
         hf.lift_mm = rigid + twist;

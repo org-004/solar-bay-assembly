@@ -41,10 +41,12 @@
 // The figures, sampled every millisecond: each finish hole's lift (its clip
 // off its rail, rigid, plus the twist the module's corners would take where
 // the rigid body's support asks a pull of an untacked corner: the bilinear
-// reactions over the module's twist stiffness, task 443 R3) while its rivet
+// reactions over the module's twist stiffness, task 443 R3; the support
+// averaged over pull_window_s) while its rivet
 // is in its hole; its movement in the rails' plane from the rivet's look (the
 // start of its approach) to its tip's entry, and from the entry to the
-// break; each set rivet's pull and its bearing force; the module's slip.
+// break; each set rivet's pull (averaged over pull_window_s) and its bearing
+// force; the module's slip.
 //
 // The same input gives the same result, byte for byte: one thread, fixed steps.
 
@@ -111,6 +113,10 @@ struct TackStageInput {
   PhysicsOptions wind;           // wind_* only.
   double timestep = 1e-4;
   double sample_s = 0.001;
+  // A set rivet's pull is held against its pull-out averaged over this (ours,
+  // as task 419 averages the cups' loads: the flange and the clip, rigid in
+  // this model, spread a break's kick of a millisecond).
+  double pull_window_s = 0.02;
 };
 
 struct TackHoleFigures {

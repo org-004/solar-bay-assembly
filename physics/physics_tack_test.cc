@@ -95,7 +95,10 @@ TEST(TackStage, ABreakLiftsItsRailOnlyPastThePreload) {
   for (auto& b : in.breaks) b.duration_s = 0.002;  // 5 kN peak, under 11 kN.
   EXPECT_LT(RunTackStage(in).rail_lift_mm, 1e-3);
   for (auto& b : in.breaks) b.duration_s = 0.0005;  // 20 kN.
-  EXPECT_GT(RunTackStage(in).rail_lift_mm, 1e-3);
+  const TackStageResult r = RunTackStage(in);
+  EXPECT_GT(r.rail_lift_mm, 1e-3);
+  // Its kick of a millisecond does not pull a set rivet out (averaged over 20 ms).
+  for (const auto& h : r.holes) EXPECT_LT(h.pull_n, 1000.0) << h.hole;
 }
 
 }  // namespace

@@ -56,6 +56,10 @@
 // A module whose take or set did not run (its run's grip failed) has no
 // later faults: the line has stopped.
 //
+// Task 454 adds the tacked stage: each module from its arm's release to its
+// last rivet in a model of its own (physics/physics_tack.h; TackFaults below),
+// with three kinds: tack_corner_lift, tack_hole_moved and tack_pulled.
+//
 // Task 419 adds the wind (a gust on every take's run, on the held modules
 // and the released ones: physics/physics_run.h, wind_*), the suction grip's
 // limit (above) and a bowed tube (an outcome: the turn of the tube between a
