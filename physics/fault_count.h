@@ -49,7 +49,15 @@
 //                    work-point error in physics, added at their worst)
 //                    outside rivet_tip of its passage, a hole whose joint is open;
 //   nut_socket_miss  the same for the strap's nut, nut_socket;
-//   rail_tab_unseated the rail's tab outside its hole's play (RailPlay);
+//   rail_tab_unseated the rail's tab outside its hole's play (the rule's
+//                    tab: physics/rail_hold.h), or turned round the tube
+//                    against its hole by more than that play;
+//   pins_across      (task 428) a module's pins off their rail's slots across
+//                    the tube by more than bay::kModuleJointAcrossTube (task
+//                    438's 1.95 mm), the module fitted
+//                    across to its two rails' tops as its set look sees them;
+//   rail_roll        (task 428) a module's two rails turned round the tube
+//                    more than rail_relative_roll apart (task 427's rule);
 //   modules_touching two neighbours' gap below 0;
 //   module_gate      the set-down outside the gate (3 mm, 0.15 deg) of a
 //                    module whose every rivet still goes in.
@@ -62,6 +70,17 @@
 // module's centre and its rails at each joint, BayFaults), each a row of
 // the table with its captures.
 //
+// Task 428 adds the tube's holes: tube_hole_round and tube_hole_along (EN
+// 1090-2 class 2 as the proxy task 424 found; class 1 with --scale ...=2) and
+// tube_roll_held enter each rail's set in physics through the rail station's
+// hold (physics/rail_hold.h): level (the default) holds the rail level and at
+// its place inside its tab's play and turns it only by what its hole lies
+// beyond; follow sets its tab at the hole's centre. On a rails_held line the
+// rail is held by its strap where the gripper lets it go
+// (PhysicsOptions::strap_holds_rail), so physics shows it where it is
+// released; its top across and its turn are what the modules' pins_across
+// and rail_roll read.
+//
 // The same seed gives the same record, byte for byte, with any thread count.
 
 #ifndef PHYSICS_FAULT_COUNT_H_
@@ -70,6 +89,7 @@
 #include <map>
 #include <memory>
 #include <optional>
+#include <set>
 #include <string>
 #include <utility>
 #include <vector>
@@ -80,6 +100,7 @@
 #include "physics/physics_arm.h"
 #include "physics/physics_record.h"
 #include "physics/physics_run.h"
+#include "physics/rail_hold.h"
 
 namespace cell::layout {
 
@@ -102,6 +123,10 @@ struct FaultCountOptions {
   int reuse = 1;
   std::string tables_dir = "rover_cell/faults";
   std::string command;     // For the record.
+  // The rail station's hold against its tube's hole (task 428,
+  // physics/rail_hold.h): level (the default) or follow, and the tab's width.
+  RailHoldPolicy rail_hold = RailHoldPolicy::kLevel;
+  double tab_mm = 12.0;
 };
 
 // One fault.
@@ -145,6 +170,7 @@ struct BayType {
   std::vector<ArmChainResult> chain_results;
   std::map<int, double> work_error_mm;  // Step number: worst work-segment error.
   std::vector<FaultRun> nominal;          // Bay 0 as planned: every spread 0.
+  RailHoldRule hold;                      // The rail station's (task 428).
 };
 
 // The joint along the tube nearest to closing over the count (task 438): a
@@ -204,6 +230,7 @@ struct FaultCount {
   double joint_capture_mm = 0.0;
   int seed = 0, bays = 0, modules = 0, reuse = 1;
   bool zero = false;
+  RailHoldRule hold;  // The rail station's hold and the tab (task 428).
   std::map<std::string, double> scale;
   std::map<std::string, double> fixed;
   std::vector<Fault> faults;
@@ -253,11 +280,13 @@ PhysicsOptions RunOptions(const BayType& type, const Draws& draws, int bay, int 
                           std::vector<std::pair<std::string, double>>* used);
 
 // Runs every take and rail of the bays given (bay index, type index) in
-// physics on `threads` threads, in order.
+// physics on `threads` threads, in order. With `takes_of` (runs of the same
+// bays), its takes' runs are kept and only the rails run (task 428).
 std::vector<std::vector<FaultRun>> RunBays(const std::vector<const BayType*>& types,
                                          const std::vector<std::pair<int, int>>& bays,
                                          const Draws& draws, const ModelPaths& paths,
-                                         int threads);
+                                         int threads,
+                                         const std::vector<std::vector<FaultRun>>* takes_of = nullptr);
 
 // The faults of one bay from its runs.
 // With `margins`, each check's room is noted there too (NoteMargin); with
@@ -281,6 +310,49 @@ FaultCount CountFaults(const FaultCountOptions& options, const ModelPaths& paths
 // The record (JSON, the same bytes for the same count) and the text.
 std::string FaultRecordJson(const FaultCount& count, const FaultTables& tables);
 std::string FaultText(const FaultCount& count, const FaultTables& tables);
+
+// The rails of a bay against their tube's holes (task 428,
+// physics/fault_rails.cc). A rail's hole: the draws of the rows entering
+// physics:tube_hole_round (its arc off the tube's top line, mm, + towards
+// the rail's +x: the hole's own error and the tube's roll in its holder) and
+// physics:tube_hole_along, each with its terms.
+struct RailHole {
+  double round_mm = 0.0, along_mm = 0.0;
+  std::vector<std::pair<std::string, double>> round, along;
+};
+RailHole HoleOf(const Draws& draws, int bay, int rail);
+
+// What the rails left for the modules: each rail's slot along the tube, its
+// yaw, its top across the tube (where the module's pins are) and its turn
+// round the tube, each with its terms in its own unit.
+struct RailOutcome {
+  std::map<int, double> y_mm, yaw_rad, top_mm, round_deg;
+  std::map<int, std::vector<std::pair<std::string, double>>> y_terms, top_terms, round_terms;
+};
+
+// The rails' faults (rail_tab_unseated: the tab outside its hole's play, by
+// the station's rule's tab) and their outcome.
+RailOutcome RailFaults(const BayType& type, int bay, const Draws& draws,
+                       const std::map<int, RailSetPose>& poses, const std::map<int, std::string>& arms,
+                       std::vector<Fault>* out, FaultMargins* margins);
+
+// Each module against its two rails (task 428): pins_across, the module
+// fitted across to its rails as its set look sees them, each side's pins at
+// most bay::kModuleJointAcrossTube (1.95 mm) from its rail's top; rail_roll,
+// its two rails' turns round the tube apart by more than rail_relative_roll
+// (427's rule).
+void ModuleRailFaults(const BayType& type, int bay, const Draws& draws, const RailOutcome& rails,
+                      const std::map<int, SetDown>& set_down,
+                      const std::map<int, std::string>& module_arm, const std::set<int>& skip,
+                      std::vector<Fault>* out, FaultMargins* margins);
+
+// Shared by the count's files.
+namespace fault_internal {
+const BayStep* StepOf(const CheckReport& report, const std::string& kind, int index);
+double Sum(const std::vector<std::pair<std::string, double>>& terms);
+// A fault of a kind the table counts, its terms sorted, the largest first.
+void Add(const FaultTables& tables, Fault f, std::vector<Fault>* out);
+}  // namespace fault_internal
 
 // The rail's slots of a layout file: line.rail.slots, else "slots A x B" in
 // line.rail.source, as "AxB"; "" when neither.
