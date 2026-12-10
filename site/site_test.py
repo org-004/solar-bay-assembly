@@ -22,7 +22,9 @@
     weather's stop added as paid (task 371), times the shift crews plus the record's moves times the move crew; the feeders cover the model's busy
     shares; the low case gives more modules a person-hour than the reference, the high fewer;
   - task 408: the hours worked are the weather's less the mud days; the staggered breaks lengthen each stop by
-    the arithmetic of the site file; uncovered the cell stands through them; the first weeks add their days.
+    the arithmetic of the site file; uncovered the cell stands through them; the first weeks add their days;
+  - task 481: the start-month banks (weather/day_hours.csv and the US case's day file) average the model's own
+    hours a calendar day, the award's breaks counted as the model counts them, within 1 %.
 
 Run by Bazel in the runfiles tree (the inputs at the current commit), or by hand from the
 repository's root: python3 site/site_test.py.
@@ -237,6 +239,7 @@ def main():
     crew_check(s, a, rec_a)
     stock_check(s)
     losses_check(inp)
+    start_banks_check(inp)
 
     print("site_test: %s" % ("ok" if not failures else "%d failures" % len(failures)))
     return 1 if failures else 0
@@ -295,6 +298,27 @@ def losses_check(inp):
     check(abs(res["days"] - res["working_s"] / (pr["hours_a_day"] * 3600.0) - site_model.ramp_days_lost(pr)) < 1e-9
           and abs(res["modules_per_day"] - res["rover_modules"] / res["days"]) < 1e-9,
           "the build's days are its working days plus the first weeks' loss, the figure over all of them")
+
+
+def start_banks_check(inp):
+    """Task 481: each day file the start-month views bank (site_start_years.py, and start_month.csv from the same
+    hours) holds over the model's years the hours a calendar day the model works, breaks counted as it counts them
+    (covered: no hour lost, break_lost_share 0; were they taken out of the model's hours, so must they be from the
+    day files'), within 1 %; the US case at its default window and the mud's mid rule, as site_start_years.py."""
+    import site_case
+    import site_start_years
+    us_file = os.path.join("site", "sites", "fifth_standard.json")
+    window = site_inputs.site(ROOT, us_file)["operations"]["hours_a_day"]["default_window"]
+    us = site_inputs.read(ROOT, us_file, window)
+    share = site_case.mud_table(os.path.join(ROOT, us_file[:-len(".json")] + ".weather.md"))[window]["mid"][0]
+    cases = (("the reference", site_model.params(inp), site_start_years.DAY_HOURS),
+             ("the US case", site_model.params(us, overrides={"mud_days": share}),
+              site_start_years.site_day_hours(ROOT, us_file)))
+    for name, p, day_file in cases:
+        avg = site_start_years.year_average(site_start_years.day_hours(os.path.join(ROOT, day_file)))
+        check(p["break_lost_share"] == 0.0 and abs(avg / p["hours_a_day"] - 1.0) < 0.01,
+              "%s: %s averages %.3f h a calendar day, the model's %.2f h (breaks covered, none of its hours lost)" % (
+                  name, day_file, avg, p["hours_a_day"]))
 
 
 def films(inp, text):
