@@ -1064,7 +1064,7 @@ basis: [`sites/fifth_standard.json`](sites/fifth_standard.json); the weather and
 
 <!-- site_figures.py --write: begin us (from docs/site-figures/; do not edit) -->
 
-`python3 site/site_case.py` at `da88980+changes` (cell v58, fleet 10, reset 4.08 min; 324,870 modules, 201.4 MWdc), from `docs/site-us/fifth_standard_cases.json`:
+`python3 site/site_case.py` at `c3fd36a` (cell v58, fleet 10, reset 4.08 min; 324,870 modules, 201.4 MWdc), from `docs/site-us/fifth_standard_cases.json`:
 
 | Case at Fifth Standard | Window h a day | Lost to the weather a day (heat / gust / rain) | Hours after the weather | Mud, share of the hours worked (low-high) | Hours worked a day | Modules a day (at the mud's edges) | Days for the site |
 |---|---|---|---|---|---|---|---|

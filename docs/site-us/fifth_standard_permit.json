@@ -1,0 +1,179 @@
+{
+  "bays": 38220,
+  "case": "second case: permit by daylight Mon-Fri 06:00-21:00, Sat-Sun 07:00-17:00 while the sun is up, federal holidays off",
+  "cell_alone_per_day": 1659.8,
+  "command": "tools/video/site_film_second.sh site/sites/fifth_standard.json permit docs/site-us fifth_standard_permit",
+  "commit": "c3fd36a",
+  "crew": {
+    "bar": {
+      "basis": "published (claimed by the makers or reported by the press), S13; modules a person-hour",
+      "by_hand": [
+        11.0,
+        15.0
+      ],
+      "gritt_a_person_a_day": [
+        375.0,
+        500.0
+      ],
+      "luminous": 37.5,
+      "maximo": 24.0
+    },
+    "cases": {
+      "high": {
+        "mph": {
+          "site": 9.2,
+          "system": 11.9
+        },
+        "per_day": {
+          "others": 45.4,
+          "site": 149.0,
+          "system": 103.6
+        },
+        "shift": {
+          "others": 4,
+          "site": 13,
+          "system": 9
+        }
+      },
+      "low": {
+        "mph": {
+          "site": 19.8,
+          "system": 26.5
+        },
+        "per_day": {
+          "others": 22.7,
+          "site": 69.1,
+          "system": 46.4
+        },
+        "shift": {
+          "others": 2,
+          "site": 6,
+          "system": 4
+        }
+      },
+      "reference": {
+        "mph": {
+          "site": 11.9,
+          "system": 15.3
+        },
+        "per_day": {
+          "others": 34.1,
+          "site": 114.7,
+          "system": 80.6
+        },
+        "shift": {
+          "others": 3,
+          "site": 10,
+          "system": 7
+        }
+      }
+    },
+    "trades": [
+      {
+        "id": "yard_hand",
+        "part": "system",
+        "people": 1,
+        "scales_with": "shift",
+        "trade": "cell feeding"
+      },
+      {
+        "id": "delivery",
+        "part": "system",
+        "people": 2,
+        "scales_with": "shift",
+        "trade": "pallet and feed delivery on site"
+      },
+      {
+        "id": "cell_attendant",
+        "part": "system",
+        "people": 1,
+        "scales_with": "shift",
+        "trade": "cell supervision and recovery from faults"
+      },
+      {
+        "id": "technician",
+        "part": "system",
+        "people": 1,
+        "scales_with": "shift",
+        "trade": "cell supervision and recovery from faults"
+      },
+      {
+        "id": "shift_lead",
+        "part": "system",
+        "people": 1,
+        "scales_with": "shift",
+        "trade": "cell supervision and recovery from faults"
+      },
+      {
+        "id": "fleet_supervisor",
+        "part": "system",
+        "people": 1,
+        "scales_with": "fleet",
+        "trade": "rover fleet supervision"
+      },
+      {
+        "id": "row_end_crew",
+        "part": "others",
+        "people": 3,
+        "scales_with": "shift",
+        "trade": "row-end bays (set by people, not the rovers)"
+      },
+      {
+        "id": "move_crew",
+        "part": "system",
+        "people": 5,
+        "scales_with": "move",
+        "trade": "moving the cell"
+      }
+    ]
+  },
+  "days": 237.8,
+  "days_1gw": 1180.6,
+  "films": {
+    "gif": {
+      "bytes": 649569,
+      "height": 432,
+      "path": "docs/site-us/fifth_standard_permit.gif",
+      "seconds": 24.0,
+      "speedup": 937576,
+      "width": 720
+    },
+    "last_frame": {
+      "bays": "38,220 bays of 38,220",
+      "day": "Day 234  13:25  day",
+      "modules": "324,870",
+      "mw": "201.4 of 201.4 MWdc"
+    }
+  },
+  "fleet": 10,
+  "hours_a_day": 8.21,
+  "last_frame": {
+    "bays": "38,220 bays of 38,220",
+    "day": "Day 234",
+    "modules": "324,870",
+    "mw": "201.4 of 201.4 MWdc"
+  },
+  "modules": 324870,
+  "modules_per_day": 1230.2,
+  "modules_per_day_whole": 1230,
+  "moves": 13,
+  "mw_per_day": 0.763,
+  "others_per_day": 136.0,
+  "row_end_share": 0.099548,
+  "site": "Fifth Standard Solar, Fresno County, California, USA (a second case: a built US tracker farm by daylight), rebuilt with 620 W modules",
+  "site_mw": 201.4,
+  "speed": 2.0,
+  "systems_1gw_90d": 14,
+  "totals": {
+    "bays": "38,220 bays of 38,220",
+    "day": "Day 234",
+    "modules": "324,870",
+    "mw": "201.4 of 201.4 MWdc"
+  },
+  "uptime": 0.7754086056751777,
+  "version": "v58",
+  "window": [
+    "06:00",
+    "21:00"
+  ]
+}
