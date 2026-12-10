@@ -21,6 +21,7 @@
 #include <nlohmann/json.hpp>
 
 #include "bay/bay_hardware.h"
+#include "bay/rivet.h"
 #include "layout/layout_pair.h"
 #include "layout/layout_sha256.h"
 
@@ -311,7 +312,8 @@ Terms JointTerms(int module, double along_mm, const Terms& look_y, double module
 }  // namespace
 
 std::vector<Fault> BayFaults(const BayType& type, int bay, const std::vector<FaultRun>& runs,
-                             const Draws& draws, double joint_capture_mm, JointClosure* largest) {
+                             const Draws& draws, double joint_capture_mm, JointClosure* largest,
+                             JointClosure* across) {
   const FaultTables& tables = draws.tables();
   const CheckReport& report = type.world->report;
   std::vector<Fault> out;
@@ -382,7 +384,8 @@ std::vector<Fault> BayFaults(const BayType& type, int bay, const std::vector<Fau
 
   // The rails: the tab in its hole, and where each rail's slot is.
   const RailGate play = RailPlay();
-  std::map<int, double> rail_y, rail_yaw;  // mm, rad.
+  std::map<int, double> rail_y, rail_yaw, rail_x;  // mm, rad, mm.
+  std::map<int, std::vector<std::pair<std::string, double>>> rail_x_terms;
   std::map<int, std::vector<std::pair<std::string, double>>> rail_terms;
   for (const auto& [k, pose] : rail_pose) {
     const std::string arm = rail_arm[k];
@@ -398,6 +401,9 @@ std::vector<Fault> BayFaults(const BayType& type, int bay, const std::vector<Fau
     const double tab_y = pose.along_mm + Sum(look_y) - Sum(hole_y);
     rail_y[k] = pose.along_mm + Sum(look_y) + Sum(slot);
     rail_yaw[k] = pose.yaw_deg * kDeg;
+    rail_x[k] = pose.across_mm + Sum(look_x);
+    rail_x_terms[k].emplace_back("physics: rail " + std::to_string(k) + " across", pose.across_mm);
+    for (const auto& t : look_x) rail_x_terms[k].emplace_back(t.first + " (rail " + std::to_string(k) + ")", t.second);
     auto& rt = rail_terms[k];
     rt.emplace_back("physics: rail " + std::to_string(k) + " along", pose.along_mm);
     for (const auto& t : look_y) rt.emplace_back(t.first + " (rail " + std::to_string(k) + ")", t.second);
@@ -480,6 +486,24 @@ std::vector<Fault> BayFaults(const BayType& type, int bay, const std::vector<Fau
           worst_hole = 4 * m + i;
           worst_x = xh;
         }
+      }
+      // Across the tube (task 438, R4; no fault kind): the hole row's place
+      // across, turned by the module's yaw at its distance along, against
+      // its rail's slot, which lies on the rail's centre line.
+      const double yh = bay::HolePlace(side * 2).y() * 1e3;
+      const double ex = x - yh * final_yaw[m] - rail_x[rail];
+      if (across != nullptr && rail_x.count(rail) && std::abs(ex) > std::abs(across->value)) {
+        across->bay = bay;
+        across->type = type.name;
+        across->module = m;
+        across->rail = rail;
+        across->hole = 4 * m + side * 2;
+        across->value = ex;
+        across->limit = bay::kModuleJointAcrossTube * 1e3;
+        across->terms = {{"physics: module " + std::to_string(m) + " across", sd.across_mm}};
+        for (const auto& t : look_x) across->terms.push_back(t);
+        across->terms.emplace_back("physics and set_yaw: module yaw x hole row", -yh * final_yaw[m]);
+        for (const auto& t : rail_x_terms[rail]) across->terms.emplace_back(t.first, -t.second);
       }
       if (largest != nullptr && std::abs(worst) > std::abs(largest->value)) {
         largest->bay = bay;
@@ -795,19 +819,19 @@ FaultCount CountFaults(const FaultCountOptions& options, const ModelPaths& paths
   out.bays *= reuse;
   out.modules *= reuse;
   auto all_faults = [&](const Draws& d, const std::vector<std::vector<FaultRun>>& r,
-                        JointClosure* largest = nullptr) {
+                        JointClosure* largest = nullptr, JointClosure* across = nullptr) {
     std::vector<Fault> f;
     for (int j = 0; j < reuse; ++j) {
       for (size_t b = 0; b < bays.size(); ++b) {
         const int bay = bays[b].first + j * static_cast<int>(bays.size());
         const std::vector<Fault> one =
-            BayFaults(*types[bays[b].second], bay, r[b], d, out.joint_capture_mm, largest);
+            BayFaults(*types[bays[b].second], bay, r[b], d, out.joint_capture_mm, largest, across);
         f.insert(f.end(), one.begin(), one.end());
       }
     }
     return f;
   };
-  out.faults = all_faults(draws, runs, &out.closure);
+  out.faults = all_faults(draws, runs, &out.closure, &out.closure_across);
   for (const Fault& f : out.faults) {
     if (f.kind == "run_failed") {
       out.error = "bay " + std::to_string(f.bay) + " (" + f.type + "), " + f.operation + ": " + f.cause;

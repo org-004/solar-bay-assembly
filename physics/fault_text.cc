@@ -181,15 +181,17 @@ std::string FaultRecordJson(const FaultCount& c, const FaultTables& tables) {
   }
   j["sensitivity"] = sens;
   j["agreement"] = c.agreement;
-  if (c.closure.bay >= 0) {
+  for (const auto& [key, k] : {std::pair<const char*, const JointClosure*>{"largest_joint_closure", &c.closure},
+                                {"largest_joint_closure_across", &c.closure_across}}) {
+    if (k->bay < 0) continue;
     J terms = J::array();
-    for (const auto& [id, v] : ClosureTerms(c.closure)) terms.push_back({{"term", id}, {"mm", Round(v)}});
-    j["largest_joint_closure"] = {{"bay", c.closure.bay},       {"type", c.closure.type},
-                                  {"module", c.closure.module}, {"rail", c.closure.rail},
-                                  {"hole", c.closure.hole},     {"mm", Round(c.closure.value)},
-                                  {"capture_mm", Round(c.closure.limit)},
-                                  {"fraction", Round(std::abs(c.closure.value) / c.closure.limit)},
-                                  {"terms", terms}};
+    for (const auto& [id, v] : ClosureTerms(*k)) terms.push_back({{"term", id}, {"mm", Round(v)}});
+    j[key] = {{"bay", k->bay},       {"type", k->type},
+              {"module", k->module}, {"rail", k->rail},
+              {"hole", k->hole},     {"mm", Round(k->value)},
+              {"capture_mm", Round(k->limit)},
+              {"fraction", Round(std::abs(k->value) / k->limit)},
+              {"terms", terms}};
   }
   J ours = J::array(), left_rows = J::array(), left_kinds = J::array();
   for (const DisturbanceRow& r : tables.rows) {
@@ -247,12 +249,13 @@ std::string FaultText(const FaultCount& c, const FaultTables& tables) {
   s += Fmt("line stops %d (share %.3f), recovered %d, bay spoilt %d\n", t.line_stops,
            t.faults ? static_cast<double>(t.line_stops) / t.faults : 0.0, t.recovered, t.spoilt);
   if (!c.agreement.empty()) s += "as planned: " + c.agreement + "\n";
-  if (c.closure.bay >= 0) {
-    const JointClosure& k = c.closure;
-    s += Fmt("the joint along the tube nearest to closing: %+.4f mm of +/-%.2f (%.3f of the capture), "
-             "bay %d %s module %d rail %d hole %d; terms (mm):", k.value, k.limit, std::abs(k.value) / k.limit,
-             k.bay, k.type.c_str(), k.module, k.rail, k.hole);
-    for (const auto& [id, v] : ClosureTerms(k)) s += Fmt(" %s %+.4f;", id.c_str(), v);
+  for (const auto& [way, k] : {std::pair<const char*, const JointClosure*>{"along", &c.closure},
+                                {"across", &c.closure_across}}) {
+    if (k->bay < 0) continue;
+    s += Fmt("the joint %s the tube nearest to closing: %+.4f mm of +/-%.2f (%.3f of the capture), "
+             "bay %d %s module %d rail %d hole %d; terms (mm):", way, k->value, k->limit,
+             std::abs(k->value) / k->limit, k->bay, k->type.c_str(), k->module, k->rail, k->hole);
+    for (const auto& [id, v] : ClosureTerms(*k)) s += Fmt(" %s %+.4f;", id.c_str(), v);
     s += "\n";
   }
   for (const std::string& line : c.set_down_along) {

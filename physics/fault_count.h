@@ -165,6 +165,8 @@ struct FaultCount {
   std::map<std::string, double> scale;
   std::vector<Fault> faults;
   JointClosure closure;  // The largest closure of the count's draws.
+  // The same across the tube, against bay::kModuleJointAcrossTube (R4).
+  JointClosure closure_across;
   std::map<std::string, int> by_kind;
   // Zero spreads: whether bay 0 of each type matches the committed record.
   std::string agreement;
@@ -193,10 +195,12 @@ std::vector<std::vector<FaultRun>> RunBays(const std::vector<const BayType*>& ty
                                          int threads);
 
 // The faults of one bay from its runs; with `largest`, its joint nearest to
-// closing replaces *largest when nearer.
+// closing along the tube replaces *largest when nearer, and with `across`
+// the same across the tube.
 std::vector<Fault> BayFaults(const BayType& type, int bay, const std::vector<FaultRun>& runs,
                              const Draws& draws, double joint_capture_mm,
-                             JointClosure* largest = nullptr);
+                             JointClosure* largest = nullptr,
+                             JointClosure* across = nullptr);
 
 // The whole count.
 FaultCount CountFaults(const FaultCountOptions& options, const ModelPaths& paths);
