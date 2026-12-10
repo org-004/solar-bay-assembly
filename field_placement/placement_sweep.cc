@@ -305,7 +305,7 @@ std::vector<LimitRow> LimitRows() {
       {"swivel (deg)", fp::kSwivelMax * deg, [deg](P p) { return p.swivel * deg; }},
       // Task 215: C16 while the entry drives, as a use of it: 50 mm / least (100 % at 50 mm).
       {"C16 entry to piles, 50 mm / least (%)", 100.0, [](P p) { return EntryUse(p.entry.pile_mm); }},
-      {"C16 entry to placed bay, 50 mm / least (%)", 100.0, [](P p) { return EntryUse(p.entry.placed_mm); }},
+      {"C16 entry to placed bay or drive, 50 mm / least (%)", 100.0, [](P p) { return EntryUse(p.entry.placed_mm); }},
   };
 }
 
@@ -323,13 +323,14 @@ void PrintMargins(const std::vector<fp::Placement>& out) {
   struct Margin {
     std::string what;
     double value, limit;
-    int draw;
+    int draw, over = 0;  // task 418: the draws over it
   };
   std::vector<Margin> rows;
   for (const LimitRow& row : LimitRows()) {
     Margin m{row.what, -1e9, row.limit, 0};
     for (size_t i = 0; i < out.size(); ++i) {
       const double v = row.get(out[i]);
+      m.over += v > row.limit ? 1 : 0;
       if (v > m.value) {
         m.value = v;
         m.draw = static_cast<int>(i);
@@ -337,12 +338,12 @@ void PrintMargins(const std::vector<fp::Placement>& out) {
     }
     rows.push_back(m);
   }
-  std::sort(rows.begin(), rows.end(),
-            [](const Margin& a, const Margin& b) { return a.value / a.limit > b.value / b.limit; });
+  std::sort(rows.begin(), rows.end(), [](const Margin& a, const Margin& b) { return a.value / a.limit > b.value / b.limit; });
   std::printf("%-38s %10s %10s %7s %s\n", "limit (tightest first)", "peak", "limit", "% used", "draw");
   for (const Margin& m : rows)
     std::printf("%-38s %10.4g %10.4g %7.1f %d\n", m.what.c_str(), m.value, m.limit, 100.0 * m.value / m.limit,
                 m.draw);
+  for (const Margin& m : rows) if (m.over > 0) std::printf("over its limit in %d of %zu draws: %s\n", m.over, out.size(), m.what.c_str());
 }
 
 // Task 181: the bay held, its figures (bay_figures.h) and as the scene has
@@ -699,7 +700,7 @@ int Sweep(int n, unsigned seed, const fp::RunSettings& rs, int threads, bool eac
 // carries and the shapers' table that bay selects (shapers_of 8 or 9: that
 // bay's table instead, for the gap of R2); every other setting as given.
 fp::RunSettings ForBay(fp::RunSettings rs, int modules, int shapers_of) {
-  rs.model.bay = modules == 8 ? fp::EightModuleBay() : fp::NineModuleBay();
+  rs.model.bay = fp::Leading(modules == 8 ? fp::EightModuleBay() : fp::NineModuleBay(), rs.model.bay);
   rs.shapers_of = shapers_of;
   return rs;
 }
@@ -840,7 +841,6 @@ int Mix(const fp::RunSettings& rs, const fp::Draw& draw, int shapers_of, int n, 
               types[worse], p[worse].PlacedSeconds(), 2 * (r + e) / 17);
   return 0;
 }
-
 }  // namespace
 
 int main(int argc, char** argv) {

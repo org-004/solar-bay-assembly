@@ -16,6 +16,7 @@
 #include "field_placement/placement_model.h"
 #include "field_placement/entry_sway.h"
 #include "field_placement/rover_machine.h"
+#include "field_placement/row_drive.h"
 
 namespace cell::field_placement {
 namespace {
@@ -34,6 +35,9 @@ constexpr double kSaddleHalf = 0.125;
 constexpr double kSaddleTop = 0.038;
 constexpr double kModuleUnder = 0.124, kModuleTop = 0.154;
 constexpr double kBayHalfWidth = 1.191;
+// Task 418: a mast's section with its cradle (0.20 m square, ours), which
+// stands through the placed modules' plane while the bay it holds is raised.
+constexpr double kMastHalf = 0.10;
 
 using P2 = std::array<double, 2>;
 using Quad = std::array<P2, 4>;
@@ -88,7 +92,91 @@ double QuadDistance(const Quad& p, const Quad& q) {
 
 struct Ids {
   int end_face, far_point, shoulder, neck_tip, saddle_a, saddle_b, rover;
+  // Task 418 (-1 where the scene has none): the placed end's leading point,
+  // the next bay's pile, the drive's centre, its motor and its other mouth.
+  int target = -1, pile_c = -1, drive = -1, motor = -1, other = -1;
 };
+
+// Task 418: C16 of a carried strip (from `from` along the unit `axis` over
+// `length`, `half` either side, its underside `under` over the axis) to an
+// obstacle's plan `q` whose top stands at `top`: in plan when apart, else
+// the least height of the underside over the obstacle (pieces of 50 mm).
+double Over(Vec3 from, Vec3 axis, double length, double half, double under, const Quad& q, double top) {
+  const double ph = std::hypot(axis.x, axis.y), ux = axis.x / ph, uy = axis.y / ph;
+  const double plan = QuadDistance(Rect(from.x, from.y, ux, uy, 0, length, half), q);
+  if (plan >= kC16) return plan;
+  // Within C16 in plan: the larger of the plan's and the height over the pieces within C16 of it.
+  constexpr double kPiece = 0.05;
+  double least = 1e9;
+  for (double s = 0; s < length; s += kPiece) {
+    const Vec3 a = from + s * axis, b = from + std::min(length, s + kPiece) * axis;
+    if (QuadDistance(Rect(a.x, a.y, ux, uy, 0, kPiece, half), q) < kC16) least = std::min(least, std::min(a.z, b.z) + under - top);
+  }
+  return least < 1e8 ? std::max(plan, least) : plan;
+}
+
+Vec3 SiteY(const mjData* d, int s) { return {d->site_xmat[9 * s + 1], d->site_xmat[9 * s + 4], d->site_xmat[9 * s + 7]}; }
+
+// Task 418: the masts' sections (at the masts' midpoint +-HoldHalfSpan()
+// along the rover's heading) to a plan, the least of the two.
+double MastsTo(const mjData* d, const Ids& id, const Quad& q) {
+  const double* rm = d->xmat + 9 * id.rover;
+  const double hn = std::hypot(rm[1], rm[4]), hx = rm[1] / hn, hy = rm[4] / hn;
+  const double cx = d->xpos[3 * id.rover], cy = d->xpos[3 * id.rover + 1], l = HoldHalfSpan();
+  double least = 1e9;
+  for (const double s : {-l, l}) least = std::min(least, QuadDistance(Rect(cx + s * hx, cy + s * hy, hx, hy, kMastHalf, kMastHalf, kMastHalf), q));
+  return least;
+}
+
+// Task 418: C16 to the placed end when the new bay's neck leads (the placed
+// bay's plain end, its tube's last metre and its modules) or to the drive
+// (its adapter, body and motor, and the first bay already on its other
+// side), from the carried bay (its leading point `end`, `axis` toward its
+// far point, its tube `reach` long) and the rover's body and masts.
+void PlacedEnd(const mjData* d, const Ids& id, const BayFigures& bay, Vec3 end, Vec3 axis, double reach, EntryReport* r) {
+  auto placed = [&](double c, const char* what) {
+    if (c < r->placed_mm) r->placed_mm = c, r->placed_what = what, r->placed_t = d->time;
+  };
+  const Vec3 tg = Site(d, id.target), q = SiteY(d, id.target);  // q: along the placed end, toward the joint
+  const double qh = std::hypot(q.x, q.y), qx = q.x / qh, qy = q.y / qh;
+  auto carried = [&](const Quad& o, double top, const char* tube, const char* modules) {
+    placed(1e3 * Over(end, axis, reach, kTubeRadius, -kTubeRadius, o, top), tube);
+    placed(1e3 * Over(end, axis, reach, kBayHalfWidth, kModuleUnder, o, top), modules);
+  };
+  if (id.drive < 0) {  // a placed bay's plain end: its tube's last metre and its modules
+    placed(1e3 * Over(end, axis, 1.0, kTubeRadius, -kTubeRadius, Rect(tg.x, tg.y, qx, qy, 1.0, 0, kTubeRadius), tg.z + kTubeRadius),
+           "tube to placed tube");
+    const Quad theirs = Rect(tg.x, tg.y, qx, qy, bay.length, 0, kBayHalfWidth);
+    carried(theirs, tg.z + kModuleTop, "tube to placed modules", "modules to placed modules");
+    placed(1e3 * MastsTo(d, id, theirs), "mast to placed modules");
+    return;
+  }
+  // The drive: its adapter's sleeve, its body, its motor (row_drive.h).
+  placed(1e3 * Over(end, axis, reach, kTubeRadius, -kTubeRadius,
+                    Rect(tg.x, tg.y, qx, qy, kTtaMouth - kDriveHalfAlong, 0, kTtaRadius), tg.z + kTtaRadius),
+         "tube to the drive's adapter");
+  const Vec3 dc = Site(d, id.drive), mc = Site(d, id.motor), om = Site(d, id.other);
+  const Quad body = Rect(dc.x, dc.y, qx, qy, kDriveHalfAlong, kDriveHalfAlong, kDriveHalfAcross);
+  const Quad motor = Rect(mc.x, mc.y, qx, qy, kMotorHalfAlong, kMotorHalfAlong, (kMotorFar - kMotorNear) / 2);
+  const double motor_half_h = (kMotorAbove + kMotorBelow) / 2;
+  carried(body, dc.z + kDriveHalfHeight, "tube to the drive's body", "modules to the drive's body");
+  carried(motor, mc.z + motor_half_h, "tube to the drive's motor", "modules to the drive's motor");
+  {  // The rover's body (its plan swept at lock, under its height) to the drive's body and motor.
+    const double* rm = d->xmat + 9 * id.rover;
+    const double hn = std::hypot(rm[1], rm[4]);
+    const Quad rover = Rect(d->xpos[3 * id.rover], d->xpos[3 * id.rover + 1], rm[1] / hn, rm[4] / hn,
+                            Rover().length / 2, Rover().length / 2, kSweptWidth / 2);
+    const double top = d->xpos[3 * id.rover + 2] + Rover().height;
+    placed(1e3 * std::max(QuadDistance(rover, body), dc.z - kDriveHalfHeight - top), "body to the drive's body");
+    placed(1e3 * std::max(QuadDistance(rover, motor), mc.z - motor_half_h - top), "body to the drive's motor");
+  }
+  // The first bay on the drive's other side: its tube from the other mouth, its modules from kOtherModulesFrom on.
+  carried(Rect(om.x, om.y, qx, qy, bay.length, 0, kTubeRadius), om.z + kTubeRadius, "tube to the other side's tube",
+          "modules to the other side's tube");
+  const Quad theirs = Rect(om.x - kOtherModulesFrom * qx, om.y - kOtherModulesFrom * qy, qx, qy, bay.length, 0, kBayHalfWidth);
+  carried(theirs, om.z + kModuleTop, "tube to the other side's modules", "modules to the other side's modules");
+  placed(1e3 * MastsTo(d, id, theirs), "mast to the other side's modules");
+}
 
 // Task 254: `lean` the plumb piles' offset in plan per metre down (gravity's
 // plan part over its normal part; zero on flat ground).
@@ -113,6 +201,11 @@ void Clearances(const mjData* d, const Ids& id, const BayFigures& bay, P2 lean, 
     const double da = sa.z - z, db = sb.z - z;
     pile(1e3 * QuadDistance(body, Square(sa.x + da * lean[0], sa.y + da * lean[1], kPileHalf)), "body to pile A");
     pile(1e3 * QuadDistance(body, Square(sb.x + db * lean[0], sb.y + db * lean[1], kPileHalf)), "body to pile B");
+    if (id.pile_c >= 0) {  // task 418: the next bay's pile, but at a row's end
+      const Vec3 sc = Site(d, id.pile_c);
+      const double dc = sc.z - z;
+      pile(1e3 * QuadDistance(body, Square(sc.x + dc * lean[0], sc.y + dc * lean[1], kPileHalf)), "body to pile C");
+    }
   }
   // The carried tube: its plain end and its axis toward the far point.
   const Vec3 end = Site(d, id.end_face), far = Site(d, id.far_point);
@@ -126,6 +219,10 @@ void Clearances(const mjData* d, const Ids& id, const BayFigures& bay, P2 lean, 
     const Vec3 over = end + (u / ph) * axis;
     const double vertical = over.z - kTubeRadius - (sb.z + kSaddleTop);
     pile(1e3 * std::max(plan, vertical), "tube to saddle B");
+  }
+  if (bay.neck_leads || id.drive >= 0) {  // task 418: the neck leads, or the drive (row_drive.h)
+    PlacedEnd(d, id, bay, end, axis, reach, r);
+    return;
   }
   // The placed bay: its neck (shoulder to tip) and its tube's last metre.
   const Vec3 sh = Site(d, id.shoulder), tip = Site(d, id.neck_tip);
@@ -147,6 +244,9 @@ void Clearances(const mjData* d, const Ids& id, const BayFigures& bay, P2 lean, 
     const Quad theirs = Rect(sh.x, sh.y, placed_axis.x / qh, placed_axis.y / qh, bay.length, 0, kBayHalfWidth);
     const double vertical = (end.z + kModuleUnder) - (sh.z + kModuleTop);
     placed(1e3 * std::max(QuadDistance(mine, theirs), vertical), "modules to placed modules");
+    // Task 418: the carried tube over the placed modules and the masts through their plane (an entry heading away).
+    placed(1e3 * Over(end, axis, reach, kTubeRadius, -kTubeRadius, theirs, sh.z + kModuleTop), "tube to placed modules");
+    placed(1e3 * MastsTo(d, id, theirs), "mast to placed modules");
   }
 }
 
@@ -210,9 +310,10 @@ EntryReport DriveEntry(const mjModel* m, mjData* d, const EntryPlan& plan, const
   const int q_w = m->jnt_qposadr[Id(m, mjOBJ_JOINT, "entry_yaw")], q_z = m->jnt_qposadr[Id(m, mjOBJ_JOINT, "car_z")];
   const int v_y = m->jnt_dofadr[Id(m, mjOBJ_JOINT, "car_y")];
   const int v_x = m->jnt_dofadr[Id(m, mjOBJ_JOINT, "entry_x")];
-  const Ids id{Id(m, mjOBJ_SITE, "end_face"), Id(m, mjOBJ_SITE, "far_point"), Id(m, mjOBJ_SITE, "shoulder"),
+  const Ids id{Id(m, mjOBJ_SITE, "lead"), Id(m, mjOBJ_SITE, "far_point"), Id(m, mjOBJ_SITE, "shoulder"),
                Id(m, mjOBJ_SITE, "neck_tip"),  Id(m, mjOBJ_SITE, "saddle_a"),  Id(m, mjOBJ_SITE, "saddle_b"),
-               Id(m, mjOBJ_BODY, "rover")};
+               Id(m, mjOBJ_BODY, "rover"), mj_name2id(m, mjOBJ_SITE, "target"), mj_name2id(m, mjOBJ_SITE, "pile_c"),
+               mj_name2id(m, mjOBJ_SITE, "drive_centre"), mj_name2id(m, mjOBJ_SITE, "drive_motor"), mj_name2id(m, mjOBJ_SITE, "other_mouth")};
   // Each servo's kv / kp: its command leads by the speed times it.
   auto lead = [&](int a) { return -m->actuator_biasprm[a * mjNBIAS + 2] / m->actuator_gainprm[a * mjNGAIN]; };
   const double lead_y = lead(0), lead_z = lead(2), lead_x = lead(6), lead_w = lead(7);

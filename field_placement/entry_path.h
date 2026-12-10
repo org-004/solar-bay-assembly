@@ -80,9 +80,12 @@ struct EntryPose {
 // and the rover's heading is the path's plus the heading error (it crabs by
 // that much). So the plan gives its poses in the hand-over pose's frame,
 // turned by `heading` (rad) from the row: the positions turned back by it.
+// Task 418: `direction` -1 mirrors the path along the row (the rover comes
+// in heading away from the placed end, from -Y; placement_model.h's
+// EntryHeading), +1 is 162's (toward it, from +Y).
 class EntryPlan {
  public:
-  explicit EntryPlan(const EntryFigures& figures, double heading = 0);
+  explicit EntryPlan(const EntryFigures& figures, double heading = 0, int direction = 1);
   const EntryFigures& figures() const { return f_; }
   double length() const { return s_.back(); }   // m along the path
   double drive_seconds() const { return t_drive_; }  // unshaped drive
@@ -93,7 +96,8 @@ class EntryPlan {
   // The pose at `s` metres along the path (0 the start, length() the end).
   EntryPose PoseAt(double s) const;
   // The distance along the path where the scene's y is `y` (y falls along
-  // the path, monotonically: the heading stays within 90 deg).
+  // the path, monotonically: the heading stays within 90 deg; task 418: it
+  // rises when the path is mirrored).
   double PathAtY(double y) const;
   // The commanded distance along the path at time t (ZV-shaped) and its speed.
   double PathAt(double t) const;
@@ -109,6 +113,7 @@ class EntryPlan {
   std::vector<double> ts_, vs_;                  // time and speed at the samples
   double t_drive_ = 0, t_end_ = 0, t_lower_ = 0, lower_s_ = 0, zv_delay_ = 0, zv_a1_ = 1;
   double heading_ = 0;
+  double dir_ = 1;  // task 418: -1 mirrored along the row
 };
 
 }  // namespace cell::field_placement

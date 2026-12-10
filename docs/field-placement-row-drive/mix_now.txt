@@ -1,0 +1,42 @@
+# Run on the landed tree from the sba root; the lines kept are the mix figure, each bay's total and C16, and any limit over.
+$ bazel run --config=opt //field_placement:placement_sweep -- --mix
+exit 0
+  C16 while driving (>= 50 mm): piles 81.7 mm (tube to saddle B, t 5.55 s), placed bay 170.6 mm (tube to neck, t 5.33 s)
+  C16 while driving (>= 50 mm): piles 74.8 mm (tube to saddle B, t 5.61 s), placed bay 170.8 mm (tube to neck, t 5.34 s)
+measure bay 9 counts 1 within 1 release_s 5.7640 placed_s 11.7905 entry_s 6.0265
+measure bay 8 counts 1 within 1 release_s 5.1945 placed_s 11.2060 entry_s 6.0115
+mix: mean 11.498 s a bay placed (5.479 without the entry), worse bay 9 11.790 s, 1.3527 s a module ((s8 + s9) / 17)
+measure mix release_s 5.4792 placed_s 11.4982 worse_bay 9 worse_s 11.7905 per_module_s 1.3527
+
+$ bazel run --config=opt //field_placement:placement_sweep -- --mix --joint neck
+exit 1
+  C16 while driving (>= 50 mm): piles 81.7 mm (tube to saddle B, t 5.55 s), placed bay 170.6 mm (modules to placed modules, t 5.34 s)
+  C16 while driving (>= 50 mm): piles 93.4 mm (tube to saddle B, t 4.68 s), placed bay -1000.0 mm (mast to placed modules, t 0.00 s)
+over its limit in 1 of 1 draws: C16 entry to placed bay or drive, 50 mm / least (%)
+measure bay 9 counts 1 within 1 release_s 5.7750 placed_s 11.8015 entry_s 6.0265
+measure bay 8 counts 1 within 0 release_s 5.3895 placed_s 11.3990 entry_s 6.0095
+
+$ bazel run --config=opt //field_placement:placement_sweep -- --mix --joint neck --grips lead
+exit 0
+  C16 while driving (>= 50 mm): piles 81.7 mm (tube to saddle B, t 5.55 s), placed bay 170.6 mm (modules to placed modules, t 5.34 s)
+  C16 while driving (>= 50 mm): piles 74.8 mm (tube to saddle B, t 5.61 s), placed bay 170.8 mm (modules to placed modules, t 5.34 s)
+measure bay 9 counts 1 within 1 release_s 5.7750 placed_s 11.8015 entry_s 6.0265
+measure bay 8 counts 1 within 1 release_s 5.4525 placed_s 11.4640 entry_s 6.0115
+mix: mean 11.633 s a bay placed (5.614 without the entry), worse bay 9 11.801 s, 1.3686 s a module ((s8 + s9) / 17)
+measure mix release_s 5.6137 placed_s 11.6327 worse_bay 9 worse_s 11.8015 per_module_s 1.3686
+
+$ bazel run --config=opt //field_placement:placement_sweep -- --mix --joint neck --grips lead --onto drive
+exit 0
+  C16 while driving (>= 50 mm): piles 81.7 mm (tube to saddle B, t 5.55 s), placed bay 169.8 mm (tube to the drive's adapter, t 5.33 s)
+  C16 while driving (>= 50 mm): piles 74.8 mm (tube to saddle B, t 5.61 s), placed bay 170.4 mm (tube to the drive's adapter, t 5.34 s)
+measure bay 9 counts 1 within 1 release_s 4.9095 placed_s 10.9360 entry_s 6.0265
+measure bay 8 counts 1 within 1 release_s 4.8945 placed_s 10.9060 entry_s 6.0115
+mix: mean 10.921 s a bay placed (4.902 without the entry), worse bay 9 10.936 s, 1.2848 s a module ((s8 + s9) / 17)
+measure mix release_s 4.9020 placed_s 10.9210 worse_bay 9 worse_s 10.9360 per_module_s 1.2848
+
+$ bazel run --config=opt //field_placement:placement_sweep -- --joint neck --bay 8 --heading toward --baseline
+exit 0
+TOTAL  11.548     8.877                  seconds per bay placed: stopped in the aisle to release
+  C16 while driving (>= 50 mm): piles -1000.0 mm (body to pile B, t 3.46 s), placed bay 169.7 mm (modules to placed modules, t 5.34 s)
+over its limit in 1 of 1 draws: C16 entry to piles, 50 mm / least (%)
+

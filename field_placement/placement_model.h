@@ -70,6 +70,7 @@
 #ifndef FIELD_PLACEMENT_PLACEMENT_MODEL_H_
 #define FIELD_PLACEMENT_PLACEMENT_MODEL_H_
 
+#include <limits>
 #include <string>
 
 #include "field_placement/bay_figures.h"
@@ -136,6 +137,15 @@ struct Draw {
   double pin_x = 0, pin_y = 0;
 };
 
+// Task 418 (row_drive.h): the drive post's bending along the row, N/m: a
+// W6x12 H-pile (Nextracker's patents name W6x9 / W6x12 as the conventional
+// tracker pile; I = 22.1 in^4 about its strong axis, the stiffer of the two,
+// ours) as a cantilever from the ground to the pile top (1.47 m), 3EI/L^3.
+// A rigid post (0) seats the 9-module bay at 2.8 kN (the rover's surge on a
+// rigid stop; a placed bay's end gives along by its tube's length).
+inline constexpr double kDrivePostAlongK = 1.737e6;
+inline constexpr double kDriveMass = 120.0;  // kg: NX's 99 kg drive assembly and the adapter (ours)
+
 struct ModelSettings {
   // Task 181: the bay placed (and the placed bay before it, the same kind):
   // the 9-module bay at hold_3/hold_7 or the 8-module bay at hold_2/hold_6.
@@ -197,7 +207,34 @@ struct ModelSettings {
   // the least neck rise), 5.79e4 the clearance's (109, field.md).
   bool row_support = true;
   double joint_k = 0;
+  // Task 418 (run 416's row built out from its drive, R2): what the new bay
+  // goes onto, the rover's heading in its entry and the row's end. The
+  // joint's convention is the bay's (BayFigures::neck_leads). on_drive: the
+  // first bay beside the drive, onto its torque tube adapter (row_drive.h)
+  // in place of a placed bay; drive_side +1 north, -1 south (the drive's
+  // motor toward the aisle the rover enters from, or away from it). heading:
+  // +1 toward the placed end (162's entry, the scene's before task 418), -1
+  // away from it (the entry mirrored along the row), 0 the rule EntryHeading
+  // gives. row_end: the last bay of a row, nothing beyond its own pile (else
+  // the next bay's pile stands one spacing beyond pile B, a C16 obstacle).
+  // tta_roll_deg: the adapter's roll pinned (deg; NaN: drawn, row_drive.h).
+  bool on_drive = false;
+  int drive_side = 1;
+  int heading = 0;
+  bool row_end = false;
+  double tta_roll_deg = std::numeric_limits<double>::quiet_NaN();
+  // The drive's support along the row (N/m; row_drive.h): its post's
+  // bending, 0 rigid.
+  double tta_along_k = kDrivePostAlongK;
 };
+
+// Task 418: the rover's heading in its entry, +1 toward the placed end or -1
+// away (ModelSettings::heading, or its rule when 0): toward unless the bay's
+// near overhang is the longer, whose rover then stands too near its own pile
+// B to come in from beyond it (run 416, R2: the 8-module bay neck first,
+// gripped at hold_2/hold_6, hold_7/hold_3 counted from its neck: -0.710 m
+// toward, +0.839 m away).
+int EntryHeading(const ModelSettings& settings);
 
 // Task 254: gravity (m/s^2) in the ground's frame (ModelSettings::grade,
 // cross); {0, 0, -9.81} on flat ground.
