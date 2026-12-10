@@ -2,9 +2,8 @@
 # transport.sh: the working system on its trucks (task 338). Remakes the pictures under
 # docs/transport/ and their record docs/transport/transport.json from the tree: the chosen cell
 # stowed on its tilt-bed truck(s) and set down working, the reference fleet of rovers on flatbeds
-# (today's rover and run 328's proposed one), and the whole system in a row. Then run
-#   python3 tools/evolution/pages.py write
-# to write the README's section from the record. tools/video/transport.py says what it reads,
+# (today's rover and run 328's proposed one), and the whole system in a row. The README's section
+# is written from the record by the publish job after the branch lands (task 450). tools/video/transport.py says what it reads,
 # counts and draws. Needs Xvfb on REC_DISPLAY (default :7); starts one if none answers there.
 # About a minute after the build.
 set -e

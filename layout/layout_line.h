@@ -74,6 +74,13 @@
 //                             (layout/layout_seat.h: the order, the wait at
 //                             the work pose, and the tool's pairs against
 //                             the part that comes down onto it).
+//   wait_at_approach (optional, the owner 2026-12-09)
+//                             an arm that carries a rail or a module to its
+//                             set may wait at the set's approach pose until
+//                             its way down is clear, where before it could
+//                             wait only before the carry
+//                             (layout/layout_hover.h: the scheduler's choice
+//                             and the verifier's rule).
 // With a line the bay has no locate, pin or swage and no pin magazines: a
 // module is fastened while it is set (PointCount 0), or with rivet_arms by
 // its "rivet" work.
@@ -117,6 +124,8 @@ inline bool MovesEarly(const Layout& l, const std::string& kind) {
 }
 // A line's "fasten_at_seat" (layout/layout_seat.h).
 inline bool FastensAtSeat(const Layout& l) { return l.line && l.line->fasten_at_seat; }
+// A line's "wait_at_approach" (layout/layout_hover.h).
+inline bool WaitsAtApproach(const Layout& l) { return l.line && l.line->wait_at_approach; }
 // Whether a step of `kind` ends at its work still holding its part (rails_held,
 // rivet_arms): its retreat waits for HeldUntil (layout/layout_ways.h).
 inline bool HeldAtWork(const Layout& l, const std::string& kind) {

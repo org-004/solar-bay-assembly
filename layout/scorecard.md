@@ -586,12 +586,11 @@ plan is therefore a new layout file and a new version, added with
 `tools/evolution/add.sh NAME "TITLE" "CHANGED" "WHY" [--status chosen|candidate] [--commit HASH|this] [--competed-with vNN]`
 
 which writes `rover_cell/scores/<name>.json`, records the bay of the plan, appends the version to the
-registry, burns the caption into the recording and writes the pages.
+registry and burns the caption into the recording.
 
 The pages of the directions (`docs/directions/`), their charts and the README's results are
-written from the registry and the scorecards by `python3 tools/evolution/pages.py write`.
-`python3 tools/evolution/pages.py check` fails when a committed page differs from what the
-program writes. `//layout:scorecard_test` fails when a committed `rover_cell/scores/<name>.json` is not what
+written from the registry and the scorecards by `python3 tools/evolution/pages.py write`, run by
+the publish job after each push to `main` (task 450, `tools/publish/README.md`), not on a branch. `//layout:scorecard_test` fails when a committed `rover_cell/scores/<name>.json` is not what
 `score_layout` computes now.
 
 The directions:
