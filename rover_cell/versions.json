@@ -1,5 +1,5 @@
 {
-  "about": "The versions of the cell, oldest first. Written by tools/evolution/add.sh; read by //layout:scorecard_test, //layout:versions_test and tools/evolution/pages.py. docs/scorecard.md explains every field.",
+  "about": "The versions of the cell, oldest first. Derived on main by the publish job (tools/evolution/registry.py write, tools/publish/README.md) from rover_cell/versions/, one file a version, which tools/evolution/add.sh writes (a candidate) and tools/evolution/promote.sh changes (chosen); read by //layout:scorecard_test, //layout:versions_test and tools/evolution/pages.py. docs/scorecard.md explains every field.",
   "directions": [
     {
       "id": "rover-cell",
@@ -880,7 +880,7 @@
       "commit": "this",
       "title": "Line P: one KR 210 a module pallet, one module at a time, with line M's battery rivet arms on a float and run 292's rail",
       "direction": "rover-cell",
-      "status": "chosen",
+      "status": "superseded",
       "changed": "Line K's module station (v52: two KUKA KR 210 R2700-2 on pedestals, one on each platform beside its own pallet, each taking one module at a time with a one-module gripper and holding it for its two tack rivets) with line M's rivet station (four KR 10 R1100-2 with twin battery rivet heads on an XY float and bowl presenters, no compressed air, the rivet move started early), run 292's rail (7.1 x 13.5 mm slots over a caged plate, rivet ABP-4U8-M9, 3.3 s a set), index_settle_s 1.15 and both KR 210s timed at 0.86 of their motors; mass rows from O's and K's, skids and pedestals sized on P's own plans.",
       "why": "The owner (2026-12-09): one module arm to each pallet, one module at a time; O's two-module gripper can no longer be chosen. Every gate passes: mix 16.034 s a module on seed 1 (140.44 s at 9, 132.14 s at 8) and 16.092 on seed 2; mixed runs 999888 / 888999 15.649 / 15.786 s a module, both exit 0; physics on bay 0 of both types, 0 clips (KR 210 worst 0.959, j2); platforms 5,554.6 / 4,737.2 kg against 10,700 each (10,291.9 kg in all); every arm within its torque limit (KR 210 0.86 of 0.88). Fault count (task 410's): 0 in 153 modules with run 292's slots (line O 65.4 per 1,000 with the 7.0 x 9.0 slots).",
       "recording": "docs/evolution/v58.gif",
@@ -911,7 +911,7 @@
       "commit": "this",
       "title": "Line P with its moves rounded at their corners",
       "direction": "rover-cell",
-      "status": "candidate",
+      "status": "chosen",
       "changed": "Line P (v58) with one field added, move_rounding 0.3 rad (layout/layout_rounding.h): each move rounds its corners as far as its rounded path is tested free; nothing of the cell added or moved. Made by docs/rover-cell-move-rounding/make_round.py from rover_cell_line_p, twin by make_m8.py (docs/rover-cell-line-p-round/).",
       "why": "The owner (2026-12-09): the rounding should not stay limited to the films. Planned and verified over three bays at both types: mix 15.246 s a module on seed 1 and 15.240 on seed 2 (v58 16.034 / 16.092), mixed runs 14.820 / 15.013; stops inside moves 17 at 9 where v58 has 204 (module arms 11 / 150, rail 0 / 18, nut 3 / 24, rivet 3 / 12); every gate passes. Physics on bay 0 of both types follows the blends (physics_rounding_test): 0 clips, every arm's worst force the same as v58's (KR 210 0.959, its empty move to the pallet), the carries' worst 0.935 against 0.946. Fault count 0 in 153 as v58, its margins the same within 0.05 mm (least clearance 52.97 against 53.02 mm; seeds differ by 0.1 mm). QUALIFIES to be chosen by task 442's rule (gates, faults no higher, set-down, joint room and clearance within their spread), with one load the count does not judge: the carries swing faster, the held module's peak acceleration 22.1 against 18.2 m/s2 and the cups' peel moment 423 against 310 N m, so the vacuum force the cups need not to slip rises 5 % dry and 8 % wet (2,940 against 2,730 N at mu 0.25); grip_slip is left out of the count.",
       "recording": "docs/evolution/v59.gif",
@@ -924,7 +924,18 @@
         "path": "rover_cell/plans/rover_cell_line_p_round.json",
         "sha256": "b60d38a181f8e6675e5840a66676368915c548843d76d0c312c3507a1f655132"
       },
-      "scores": "rover_cell/scores/rover_cell_line_p_round.json"
+      "scores": "rover_cell/scores/rover_cell_line_p_round.json",
+      "m8": {
+        "layout": {
+          "path": "rover_cell/layouts/rover_cell_line_p_round_m8.json",
+          "sha256": "48a2447baa96a3bc25c81ed85163136f628f938ff4a65b1100fe3aded700172d"
+        },
+        "plan": {
+          "path": "rover_cell/plans/rover_cell_line_p_round_m8.json",
+          "sha256": "9cfce4fa8a7f23a430cc9cf40fe5bc1078d290441d11b523ff992f5a0b82255d"
+        },
+        "scores": "rover_cell/scores/rover_cell_line_p_round_m8.json"
+      }
     }
   ]
 }
