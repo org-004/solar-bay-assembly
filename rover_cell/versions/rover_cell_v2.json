@@ -1,0 +1,20 @@
+{
+  "id": "v27",
+  "date": "2026-12-03",
+  "commit": "this",
+  "title": "The rover cell on the shared rover's straddle portal: rover_cell_v1 moved onto the envelope's form (b'), three bays planned",
+  "direction": "rover-cell",
+  "status": "superseded",
+  "changed": "rover_cell_v1 moved onto interfaces/rover_envelope.json's portal (run 105, form b', its figures read from interfaces): the lane 1.5 to 3.8 m, the pin arms (1.11 m from the axis) and the bolt arm on the lane's floor inside the portal (new field lane_floor: each travels on its platform, moved there by its transit shift), the pin lane, nests and feeder inside too, the module arm 2.35 m from the axis; the pallet and the rail rack beyond platform b's -Y and +Y ends (a pallet 0.40 m further out would stand on the platform) and the module take's retreat toward +Y; the arms wait folded under the C-arms and inside the legs while the portal moves; sample_s 0.01. Three bays planned without early steps (an early pin-magazine take met the portal driving back), 381 of 381 moves, verified at 0.01 s: one bay 646.92 s, cycle_s 647.58 s, interval 647.46 s, least clearance 0.0180 m.",
+  "why": "rover_cell_v1 describes a rover under the tube that run 105 replaced with the shared straddle portal; every later lever of the program has to be worked on the cell that will be built. This is the cell on the portal, as little changed as the portal needs, and the program's baseline on it; its bound with stages and moves is 291.24 s (rover_cell/bound/rover_cell_v2.json).",
+  "recording": "docs/evolution/v27.gif",
+  "layout": {
+    "path": "rover_cell/layouts/rover_cell_v2.json",
+    "sha256": "8207f4fa70381ea5e1145fef729c95f7e9f6fcbb5d180c1608f01a30ba0aa4e4"
+  },
+  "plan": {
+    "path": "rover_cell/plans/rover_cell_v2.json",
+    "sha256": "81324c3c72c4e3086b5796780273626009646aa57afe8a1bb0254d3f4e30854e"
+  },
+  "scores": "rover_cell/scores/rover_cell_v2.json"
+}

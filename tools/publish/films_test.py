@@ -92,7 +92,8 @@ gen = [g for g in publish.GENERATORS if g.name == "site-films"]
 check(gen and sorted(gen[0].files) == sorted({f for v in films.FILMS.values() for f in v[1]} | {films.STAMP}),
       "publish.py's site-films files are films.py's outputs and its stamp")
 check(gen and gen[0].entries == films.ENTRIES, "publish.py's site-films entries are films.py's")
-check(publish.GENERATORS[0].name == "site-films", "site-films runs first")
+check([g.name for g in publish.GENERATORS][:2] == ["versions", "site-films"],
+      "site-films runs first after versions (task 452: the registry, which every generator reads)")
 
 if failures:
     print("\n".join("FAIL: " + f for f in failures))

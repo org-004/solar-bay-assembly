@@ -13,7 +13,8 @@ For each pair (a 9-module layout, its committed _m8 variant):
   3. the check of 2 itself fails on a copy of the variant with one station
      moved by 0.1 m, with a process time changed, and with a leg's speed changed.
 And in rover_cell/versions.json (task 197 R1): the chosen rover-cell version
-carries its 8-module type ("m8"), a pair of PAIRS, and every recorded m8
+carries its 8-module type ("m8"), held as the pairs of PAIRS are (listed there or not,
+task 452), and every recorded m8
 layout and plan file has the sha256 its version records.
 Exit 0 when all hold.
 """
@@ -150,8 +151,6 @@ def registry_faults():
         v = chosen[-1]
         if not isinstance(v.get("m8"), dict):
             out.append("the chosen version %s carries no 8-module type (\"m8\")" % v["id"])
-        elif (name(v), name(v["m8"])) not in PAIRS:
-            out.append("%s's pair (%s, %s) is not in PAIRS" % (v["id"], name(v), name(v["m8"])))
     for v in versions:
         for key in ("layout", "plan"):
             rec = (v.get("m8") or {}).get(key)
@@ -163,9 +162,21 @@ def registry_faults():
     return out
 
 
+def chosen_pair():
+    """Task 452: the chosen rover-cell version's pair, held as PAIRS' are without being listed there, so a
+    promotion (tools/evolution/promote.sh) needs no edit here."""
+    with open(VERSIONS) as f:
+        versions = json.load(f)["versions"]
+    chosen = [v for v in versions if v.get("direction") == "rover-cell" and v.get("status") == "chosen"
+              and isinstance(v.get("m8"), dict)]
+    name = lambda e: os.path.splitext(os.path.basename(e["layout"]["path"]))[0]
+    return [(name(chosen[-1]), name(chosen[-1]["m8"]))] if chosen else []
+
+
 def main():
     fails = registry_faults()
-    for n9, n8 in PAIRS:
+    pairs = PAIRS + [p for p in chosen_pair() if p not in PAIRS]
+    for n9, n8 in pairs:
         with open(os.path.join(LAYOUTS, n9 + ".json")) as f:
             l9 = json.load(f)
         with open(os.path.join(LAYOUTS, n8 + ".json")) as f:
@@ -196,7 +207,7 @@ def main():
                 fails.append("%s: the check misses %s" % (n8, what))
     for x in fails:
         print("FAIL", x)
-    print("%d pair(s), %d fault(s)" % (len(PAIRS), len(fails)))
+    print("%d pair(s), %d fault(s)" % (len(pairs), len(fails)))
     return 1 if fails else 0
 
 

@@ -1,0 +1,31 @@
+{
+  "id": "v40",
+  "date": "2026-12-05",
+  "commit": "this",
+  "title": "Correction of v39: the pin and bolt arms timed within their torque",
+  "direction": "rover-cell",
+  "status": "superseded",
+  "changed": "rover_cell_v11 (v39) with move_torque_limit 0.86 on the KR 20 pin arms (pin_arm_a, pin_arm_b) and 0.85 on the KR 10 bolt arm (docs/rover-cell-r1/make_small_torque.py): each of their moves and legs at the largest speed scale at which inverse dynamics ask at most that fraction of every motor, one hundredth under task 220's gate (0.87, 0.86); the KR 210s keep 0.90. Its 8-module twin rover_cell_v12_m8 (make_m8.py). Nothing else changed.",
+  "why": "A correction, not an improvement (task 223): v39 timed the small arms from datasheet joint speeds only and asked up to 1.4499 of pin_arm_b's j2 by inverse dynamics (task 220's gate fails it); physics found 118 of 173 steps of bay 0 infeasible. Timed within their torque, cycle_s 451.72 -> 468.32 s at 9 modules and 406.10 -> 416.55 s at 8 (seed 1; seed 2 461.85 / 413.54), the mix 50.46 -> 52.05 s a module (50.58 with the small arms' armature, ours, at zero). Every gate passes at both types, torque 0.9000 (module_arm_a) and 0.8597 / 0.87 (pin_arm_a). Physics bay 0: 9 of 173 steps infeasible (was 118), physics_share 0.5462 -> 0.8044 (m8 0.5392 -> 0.8086); the bolt arm's strap-bolt steps still touch j2's limit for single ticks (docs/rover-cell-r1/run223/).",
+  "recording": "docs/evolution/v40.gif",
+  "layout": {
+    "path": "rover_cell/layouts/rover_cell_v12.json",
+    "sha256": "fd53027c5198f2464adc11242f8950440d09a2d34ccabfa4f11445f981af9494"
+  },
+  "plan": {
+    "path": "rover_cell/plans/rover_cell_v12.json",
+    "sha256": "df78d24124a772f5bff649316f648f3ee97532b39d6ba09ad148275f3cc94659"
+  },
+  "scores": "rover_cell/scores/rover_cell_v12.json",
+  "m8": {
+    "layout": {
+      "path": "rover_cell/layouts/rover_cell_v12_m8.json",
+      "sha256": "f26fe51bc9d99c80d260e471f18fa7a38d1d5b238f25de880e97ec070e218078"
+    },
+    "plan": {
+      "path": "rover_cell/plans/rover_cell_v12_m8.json",
+      "sha256": "277ee6ba14e6ef087d43767c90ccfe8edf6c6c4b2f923266c0df5bd79f6354ca"
+    },
+    "scores": "rover_cell/scores/rover_cell_v12_m8.json"
+  }
+}

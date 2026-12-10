@@ -1,0 +1,31 @@
+{
+  "id": "v43",
+  "date": "2026-12-07",
+  "commit": "this",
+  "title": "v42 with a module's set after its rails' sets",
+  "direction": "rover-cell",
+  "status": "superseded",
+  "changed": "rover_cell_v14 (v42) with order.module_set_after \"rail_sets\" (task 262): module_arm_a sets a module once its two rails are set, not once their strap bolts are driven; every strap bolt still ends before its stage's transfer and the release. Nothing else changed. Twin rover_cell_v15_m8 by make_m8.py. Not carried: legs timed by TOPP (task 262 R3, not built: legs have no path-speed timing).",
+  "why": "Run 257's largest lever left, given its physics basis by tasks 260 and 261 (bay/sources.md, Holding the tube: modules set module after module on unclamped rails locate within the pins' play). Planned at both types on two seeds: 379.47 s at 9, 347.14 s at 8, mix 43.86 -> 42.74 s a module (-1.12); seed 2 382.01 / 350.31, 43.84 -> 43.08 (-0.76). Physics on bay 0: 0 of 177 steps infeasible at 9, 0 of 160 at 8 (v42 0 / 0); physics_share 0.7915 / 0.8339. Every gate passes at both types (torque pin_arm_b j2 0.8900 against 0.90; clearance 0.0500 m, work clearance 0.0187 m). Changeover 9->8 -4.36 s, 8->9 -1.88 s. Evidence: docs/rover-cell-v43/ (task 262).",
+  "recording": "docs/evolution/v43.gif",
+  "layout": {
+    "path": "rover_cell/layouts/rover_cell_v15.json",
+    "sha256": "8dffbdfd13ca91d3a9ab050f40caef84e5149d74057a9ec5b50015d86d14c395"
+  },
+  "plan": {
+    "path": "rover_cell/plans/rover_cell_v15.json",
+    "sha256": "adf261a4bd88a26e5dea091bcc4fd35e52ca32ce083bbea9b42219fc0eff4a81"
+  },
+  "scores": "rover_cell/scores/rover_cell_v15.json",
+  "m8": {
+    "layout": {
+      "path": "rover_cell/layouts/rover_cell_v15_m8.json",
+      "sha256": "6e19011650d4bddeb1b8c0a815102cddbf82c469381055ac236e946cc85b456a"
+    },
+    "plan": {
+      "path": "rover_cell/plans/rover_cell_v15_m8.json",
+      "sha256": "dde7f381c075ad5b39a0e4dc54a1864c0a5b499b710a676f07104afa8a61579a"
+    },
+    "scores": "rover_cell/scores/rover_cell_v15_m8.json"
+  }
+}

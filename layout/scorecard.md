@@ -305,8 +305,7 @@ card's `torque` block holds each arm's worst ratio with its joint, step, bay and
   limit are those of the arm with the least margin. One limit for all three would hold the
   KR 210s to the KR 10's excess, which physics does not show on them.
 - **Both types.** The 9-module card's mix block carries `torque_m8`, the twin's gate from its
-  own card. `tools/evolution/bay_types.py` (`add.sh`, `pages.py add --status chosen`,
-  `add-m8`) refuses a chosen version when either card fails a gate or has no
+  own card. `tools/evolution/bay_types.py` (`promote.sh`, task 452) refuses a chosen version when either card fails a gate or has no
   `motor_torque_ratio` gate. `//layout:torque_gate_test` makes a plan fail (module_arm_a's
   moves at speed scale 1) and shows it refused, and one move of a pin arm and of the bolt arm,
   alone, pass as planned and fail at speed scale 2.5.
@@ -538,16 +537,22 @@ would need the cell to do the following in physics first.
 
 ## Versions and pages
 
-`rover_cell/versions.json` is the registry of versions, oldest first. It holds `about`, the
-`directions` (each with `id`, `title`, `description`, `limits`) and the `versions`. A
-version has:
+`rover_cell/versions.json` is the registry of versions, oldest first, as every tool and test reads it. It holds
+`about`, the `directions` (each with `id`, `title`, `description`, `limits`) and the `versions`. Since task 452
+it is written on `main` by the publish job (`tools/evolution/registry.py write`) from `rover_cell/versions/`:
+one file a version, `<layout>.json`, and `directions.json` (`about`, `directions`). A branch never edits
+`versions.json` (`tools/check.sh` step `derived` fails it). A version has:
 
-- `id`, `date`, `commit`, `title`, `direction`;
+- `id`, `date`, `commit`, `title`, `direction`. A new version's file has no `id`: it is numbered on `main`
+  in landing order (main's first-parent history), once, and keeps it (v26-v59 carry theirs in their files); its
+  `commit` `this` becomes the hash of the commit that landed it;
 - `status`: `chosen`, `superseded` or `candidate`;
 - `changed` and `why`, in plain sentences;
-- `recording`, the file under `docs/evolution/`, and `recording_source`, which holds the
+- `recording`, the file under `docs/evolution/` (`vNN.gif`, captioned with its number by the publish job from
+  the branch's uncaptioned `rover_cell/versions/<layout>.gif`), and `recording_source`, which holds the
   path of the source of the recording and the commit it was recorded at (`added_at`);
-- `competed_with` for a candidate: the version it was weighed against;
+- `competed_with` for a candidate: the version it was weighed against (in its file a `vNN` or a layout name,
+  written as that layout's number);
 - `rehashed`, only where a version's files changed without changing the version: one entry
   per change with `date`, `commit`, `why` and the `layout_sha256_was` (and
   `plan_sha256_was`, where it records a plan) it replaced, written by `pages.py rehash`;
@@ -558,13 +563,12 @@ version has:
   the 8-module twin's `layout` and `plan` (each with `path` and `sha256`) and `scores`. The
   version's own `layout`, `plan` and `scores` are its bay of 9 modules.
 
-A chosen `rover-cell` version carries both types. `pages.py add --status chosen` (and so
-`add.sh`, which checks before it records anything) refuses a rover-cell layout `<name>` when
+A chosen `rover-cell` version carries both types. `tools/evolution/promote.sh` (gate `bay types`)
+refuses a rover-cell layout `<name>` when
 `<name>_m8`'s layout, plan or scores file is missing, when either is not of its count (9, 8),
 when either scorecard is not of its files as they are or fails a gate, when the two are not one
 cell (`rover_cell/bay_count/m8_test.py`, task 196), or when `<name>`'s card does not state the
-mix with that twin (`tools/evolution/bay_types.py`). `pages.py add-m8 vNN` gives a chosen
-version registered before the rule its twin by the same check (v34, task 197).
+mix with that twin (`tools/evolution/bay_types.py`), and its flip gives the version its `m8`.
 `//rover_cell:bay_count_m8_test` fails when the chosen rover-cell version has no `m8` or a
 recorded `m8` file's sha256 changes.
 
@@ -575,18 +579,28 @@ physics record), so choosing a `rover-cell` version moves no physics test. The c
 the one place it is kept, read by `ChosenLayout` for `check_layout --list`,
 `plan_replay_test`, `layout_check_test`, `layout_model_test` and `versions_test`, and by
 `pages.py` for the pages. A layout file has no `chosen` field (the loader refuses one), so
-choosing a later layout changes no registered file: `add.sh` with `--status chosen`
-supersedes the direction's chosen version.
+choosing a later layout changes no layout file. Choosing is a step of its own (task 452), after the
+candidate has landed and been read, by the manager or a small task:
+`tools/evolution/promote.sh <layout>` checks every gate of a chosen version from the committed records
+(`bay types` above; `platforms` each at most 10,700 kg; `seed 2`: `docs/<study>/seed2_<layout>{,_m8}.txt`,
+`plan_layout --seed 2 --summary`, exit 0, mix under 18.0 s a module; `mixed runs`:
+`docs/rover-cell-line-mixed/<layout>_{999888,888999}.txt` exit 0; `physics`: both types' clip-free records of
+the current plans), refuses naming each failing gate, and otherwise commits the flip alone: the candidate's
+file `chosen` (with its `m8`) and the direction's chosen version's file `superseded`. The publish job then
+writes `versions.json` and the pages; the tests follow `versions.json`'s chosen version.
 
 A registered version does not change. `//layout:versions_test` fails when the sha256 of a
 recorded layout or plan changes, when a direction has more than one chosen version, and
 when the chosen layout is not a layout that loads. A change to the chosen layout or its
 plan is therefore a new layout file and a new version, added with
 
-`tools/evolution/add.sh NAME "TITLE" "CHANGED" "WHY" [--status chosen|candidate] [--commit HASH|this] [--competed-with vNN]`
+`tools/evolution/add.sh NAME "TITLE" "CHANGED" "WHY" [--commit HASH|this] [--competed-with vNN|LAYOUT]`
 
-which writes `rover_cell/scores/<name>.json`, records the bay of the plan, appends the version to the
-registry and burns the caption into the recording.
+which writes `rover_cell/scores/<name>.json`, records the bay of the plan as `rover_cell/versions/<name>.gif`
+and writes `rover_cell/versions/<name>.json`, a candidate with no number: new files only, none that another
+branch's registration edits, so two branches registering at once merge without a conflict. Name the version
+by its layout on the branch (prose, commit messages); its `vNN` appears on `main`
+(`python3 tools/evolution/registry.py list` prints the numbers it would get).
 
 The pages of the directions (`docs/directions/`), their charts and the README's results are
 written from the registry and the scorecards by `python3 tools/evolution/pages.py write`, run by
@@ -608,6 +622,7 @@ the bytes of the three registered ones, `flat_rack_1_pin_arm` (v07, which record
 plan), `flat_rack_2_pin_arms` (v08) and `flat_rack_3_pin_arms` (v09). The two plans were made again (planning repeats itself, so
 they came out the same but for `layout_sha256`), the two scorecards written again (the same
 but for the two hashes), and their new hashes recorded with
-`python3 tools/evolution/pages.py rehash vNN --why "..."`, which keeps the old ones and
+`python3 tools/evolution/pages.py rehash vNN --why "..."` (since task 452 it writes the version's file under
+`rover_cell/versions/`), which keeps the old ones and
 the reason under `rehashed`. `rehash` is for a change that leaves the version what it was.
 A change of the cell is a new layout file and a new version.

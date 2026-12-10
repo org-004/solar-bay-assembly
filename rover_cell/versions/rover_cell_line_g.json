@@ -1,0 +1,31 @@
+{
+  "id": "v48",
+  "date": "2026-12-08",
+  "commit": "this",
+  "title": "Line G: line F's stations with the 850 mm rail and a shorter stop",
+  "direction": "rover-cell",
+  "status": "superseded",
+  "changed": "Line F's stations (task 290) with run 287's rail: 850 mm across the tube, 5.12 kg with its strap, rivets at the 790 mm span (clips fitted to the rails off the line, a set of four heads 3.0 s), a 0.95 m magazine and run 289's 10 kg compact gripper on the KR 20s. The stop is shortened by two overlaps: each arm's first take of a stop (module from its pallet, rail from the magazine) starts with the index (line.takes_early), and the module arms swap places (module_arm_b on platform b sets place 0 turning through +Y, module_arm_a place 1 turning through -Y), so neither swings its module over the other's place; place 0's set goes first. Twin rover_cell_line_g_m8 by make_m8.py.",
+  "why": "Planned at both types: 136.52 s at 9, 136.37 s at 8, mix 18.08 -> 16.05 s a module, every gate passed (least clearance 0.053 m, work 0.030 m, torque 0.8700 of 0.88). Binding: module_arm_a's return, take, swing and set at place 1, waiting 3-5 s a stop for module_arm_b at the adjacent place. No physics record yet. See docs/rover-cell-line-g/.",
+  "recording": "docs/evolution/v48.gif",
+  "layout": {
+    "path": "rover_cell/layouts/rover_cell_line_g.json",
+    "sha256": "c65e8f975e1b854d31b10b1953bbbe1d3cac026d12f231a8cdbc53bc641ea9d8"
+  },
+  "plan": {
+    "path": "rover_cell/plans/rover_cell_line_g.json",
+    "sha256": "b5718146dce55380b7313c0d4350d8920668b760b53efd0f561c6fc62828f8dc"
+  },
+  "scores": "rover_cell/scores/rover_cell_line_g.json",
+  "m8": {
+    "layout": {
+      "path": "rover_cell/layouts/rover_cell_line_g_m8.json",
+      "sha256": "b0f744e967c9877d42c9b28e178eb9e5dae9e181cd8ee2d000b3a934433a9f31"
+    },
+    "plan": {
+      "path": "rover_cell/plans/rover_cell_line_g_m8.json",
+      "sha256": "e58a105802b8ee86516d6b2df6deff70bdf7d875cee7d33ed4a85fa48f5e86ab"
+    },
+    "scores": "rover_cell/scores/rover_cell_line_g_m8.json"
+  }
+}

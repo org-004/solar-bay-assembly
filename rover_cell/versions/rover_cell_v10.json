@@ -1,0 +1,21 @@
+{
+  "id": "v38",
+  "date": "2026-12-05",
+  "commit": "this",
+  "title": "rover_cell_v8 with each KR 210 move as fast as its torque allows",
+  "direction": "rover-cell",
+  "status": "candidate",
+  "changed": "rover_cell_v8 (two rovers, run 193's legs) with move_torque_limit 0.90 on module_arm and module_arm_a in place of speed_scale 0.80/0.75: each move, approach and retreat is timed at its own largest speed scale (k/100, 0.30-1) whose inverse dynamics ask at most 0.90 of every motor",
+  "why": "The two KR 210s ran every move at the scale of their worst one; most moves ask far less torque, so each is timed at its own (run 187); 468.79 s mean against v8's 480.64, not below v35's take-ahead",
+  "recording": "docs/evolution/v38.gif",
+  "competed_with": "v35",
+  "layout": {
+    "path": "rover_cell/layouts/rover_cell_v10.json",
+    "sha256": "6b38259ba454e690ee5936b16a915920bf9bb7ac87e7f88694b24dd6e2e7e223"
+  },
+  "plan": {
+    "path": "rover_cell/plans/rover_cell_v10.json",
+    "sha256": "7f033f49caf79d75c34cfa39b2a4d5bc9d28724b9187092b66cac2f5209bca0e"
+  },
+  "scores": "rover_cell/scores/rover_cell_v10.json"
+}
