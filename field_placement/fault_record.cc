@@ -383,7 +383,7 @@ std::map<std::array<int, 3>, std::string> BayLines(const std::string& record) {
   std::map<std::array<int, 3>, std::string> out;
   std::istringstream in(record);
   for (std::string line; std::getline(in, line);) {
-    if (line.rfind("bay ", 0) != 0 || line.find(':') != std::string::npos) continue;
+    if (line.rfind("bay ", 0) != 0) continue;  // "bay 9: ..." (the totals) fails the numbers below
     std::istringstream w(line.substr(4));
     int s, p, t;
     if (w >> s >> p >> t) out[{s, p, t}] = line;

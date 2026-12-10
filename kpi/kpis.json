@@ -97,7 +97,7 @@
       "unit": "faults",
       "better": "lower",
       "tier": "P0",
-      "description": "How often placing a finished bay on its piles goes wrong, per 1,000 bays, over both bay sizes. Each bay is simulated with physics on a site drawn from published, derived or assumed spreads all at once: pile positions, heights, lean and twist at a maker's tolerances, slopes and dips in the ground, tyre and soil stiffness, where the rover stops, how the placed bay lies and sensor noise, in the share of a real row's bays onto the drive, in the row and at its ends. A fault is a bay not placed within every gate and limit (end not inserted, not seated, a force or clearance limit passed). Lower is better; zero is the aim. Read from the committed count; the count itself is not run.",
+      "description": "How often placing a finished bay on its piles goes wrong, per 1,000 bays of both sizes. Each bay is simulated with physics on a site drawn from published, derived or assumed spreads at once: pile places, heights and lean at a maker's tolerances, slopes and dips in the ground, tyre and soil stiffness, the rover's stop, how the placed bay lies and sensor noise, in a real row's share of bays onto the drive, within the row and at its ends. A fault is a bay not placed within every gate and limit. Lower is better; zero is the aim. Read from the committed count.",
       "series": [
         {"id": "mix", "name": "chosen controller"}
       ],
