@@ -234,4 +234,55 @@ std::vector<Fault> PalletFaults(const std::vector<const BayType*>& types,
   return faults;
 }
 
+bool PalletSweep(const FaultCountOptions& options, const FaultTables& tables,
+                 const std::vector<const BayType*>& types, const std::vector<std::pair<int, int>>& bays, int reuse,
+                 FaultCount* out, std::string* error) {
+    std::vector<std::string> holds = options.pallet_holds;
+    std::vector<double> gusts = options.pallet_gusts;
+    if (!holds.empty() || !gusts.empty()) {
+      if (holds.empty()) holds.push_back(out->pallet_hold);
+      if (gusts.empty()) gusts.push_back(-1.0);
+      for (const std::string& h : holds) {
+        StackHold sh;
+        if (!ParsePalletHold(h, &sh, error)) return false;
+        for (const double g : gusts) {
+          std::map<std::string, double> fixed = options.fixed;
+          if (g >= 0.0) fixed["wind_gust"] = g;
+          const Draws d(tables, options.seed, options.scale, options.zero, fixed);
+          FaultCount part;
+          const std::vector<Fault> f = PalletFaults(types, bays, reuse, d, sh, options.threads, &part, error);
+          if (!error->empty()) return false;
+          FaultCount::SweepRow row;
+          row.hold = h;
+          row.gust = g;
+          row.takes = static_cast<int>(part.pallet.size());
+          const int lefts[] = {37, 28, 19, 10, 5, 3, 1};
+          for (const Fault& x : f) (x.kind == "pallet_fallen" ? row.fallen : row.moved) += 1;
+          for (const auto& r : part.pallet) {
+            row.take_turn_deg = std::max(row.take_turn_deg, r.take_turn_deg);
+            for (int k = 0; k < 6; ++k) {
+              if (r.left < lefts[k] && r.left >= lefts[k + 1]) row.by_left[k] += r.faults;
+            }
+          }
+          out->sweep.push_back(row);
+          std::fprintf(stderr, "count_faults: pallets with %s at %.1f m/s (below 0: drawn) done\n", h.c_str(), g);
+        }
+      }
+    }
+  return true;
+}
+
+std::vector<Fault> CountPallets(const FaultCountOptions& options, const Draws& draws,
+                                const std::vector<const BayType*>& types,
+                                const std::vector<std::pair<int, int>>& bays, FaultCount* out, std::string* error) {
+  StackHold hold;
+  out->pallet_hold = options.pallet_hold.empty() ? "none" : options.pallet_hold;
+  out->pallet_only = options.pallet_only;
+  if (!ParsePalletHold(options.pallet_hold, &hold, error)) return {};
+  std::vector<Fault> f =
+      PalletFaults(types, bays, std::max(1, options.reuse), draws, hold, options.threads, out, error);
+  std::fprintf(stderr, "count_faults: %d pallets emptied in physics\n", out->pallet_lives);
+  return f;
+}
+
 }  // namespace cell::layout

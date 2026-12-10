@@ -292,6 +292,18 @@ std::vector<Fault> PalletFaults(const std::vector<const BayType*>& types,
                                 const std::vector<std::pair<int, int>>& bays, int reuse, const Draws& draws,
                                 const StackHold& hold, int threads, FaultCount* out, std::string* error);
 
+// The count's pallets with options.pallet_hold (PalletFaults); out's
+// pallet_hold and pallet_only set.
+std::vector<Fault> CountPallets(const FaultCountOptions& options, const Draws& draws,
+                                const std::vector<const BayType*>& types,
+                                const std::vector<std::pair<int, int>>& bays, FaultCount* out, std::string* error);
+
+// With options.pallet_holds or pallet_gusts: the pallets again for each hold
+// and gust, a row of out->sweep each (physics/fault_pallet.cc).
+bool PalletSweep(const FaultCountOptions& options, const FaultTables& tables,
+                 const std::vector<const BayType*>& types, const std::vector<std::pair<int, int>>& bays, int reuse,
+                 FaultCount* out, std::string* error);
+
 void WindAndCups(const Draws& draws, int bay, const std::string& op, PhysicsOptions* o,
                  std::vector<std::pair<std::string, double>>* used);
 
