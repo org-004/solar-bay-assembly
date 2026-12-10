@@ -7,7 +7,7 @@ Runs tools/landing/build.py on this tree and, beside it, the figures' own comman
 (kpi/site.py --kpi modules_per_day, series "reference") and the site model's printed figures
 (site/site_run.py). Fails when a figure on the page (each <data> element) differs from its
 source at the precision shown, when a figure has no source check here, when a digit stands on
-the page outside a figure (typed by hand), when the template holds a digit, when the page loads
+the page outside a figure (typed by hand) or a linked citation, when the template holds a digit, when the page loads
 anything from outside or runs a script, or when the site weighs 8 MB or more. About 50 s.
 """
 
@@ -43,11 +43,11 @@ class Page(html.parser.HTMLParser):
 
     def __init__(self):
         super().__init__(convert_charrefs=True)
-        self.figures, self.text, self.refs, self.scripts = [], [], [], 0
+        self.figures, self.text, self.refs, self.scripts, self.cites = [], [], [], 0, []
         self.stack, self.cur, self.cards, self.card_tags, self.in_card = [], None, 0, 0, None
 
     def skipping(self):
-        return any(t in self.SKIP or c in ("commit", "quoted") for t, c in self.stack)
+        return any(t in self.SKIP or c in ("commit", "quoted", "cite") for t, c in self.stack)
 
     def handle_startendtag(self, tag, attrs):
         self.handle_starttag(tag, attrs, push=False)
@@ -60,6 +60,8 @@ class Page(html.parser.HTMLParser):
         for k in ("src", "href", "poster"):
             if a.get(k):
                 self.refs.append((tag, a[k]))
+        if cls == "cite":   # a cited document's number: not a figure, and read at its source
+            self.cites.append((tag, a.get("href", "")))
         if tag == "data":
             self.cur = {"key": a.get("data-key"), "value": a.get("value"), "text": ""}
         if tag == "div" and cls == "card":
@@ -325,6 +327,9 @@ def main():
             fail("digits on the page outside a figure: %s" % ", ".join(sorted(set(loose))[:10]))
         if page.scripts:
             fail("the page runs %d scripts" % page.scripts)
+        for tag, ref in page.cites:
+            if tag != "a" or not ref.startswith("https://"):
+                fail("a citation on the page is not a link to the document it cites: <%s href=%r>" % (tag, ref))
         for tag, ref in page.refs:
             if ref.startswith("#"):   # a place on this page
                 continue

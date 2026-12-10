@@ -14,9 +14,9 @@ python3 tools/landing/landing_test.py         # or bazel test //tools/landing:la
 | File | What |
 |---|---|
 | `build.py` | Writes `index.html`, `style.css` (also under the content-named file the page links), `figures.json` (every figure with its source) and `media/` to DIR from the tree it runs in |
-| `drawing.py` | The site from above, drawn to scale from the site model's record in the page's own colours |
+| `drawing.py` | The site from above, drawn to scale from the site model's record in the page's own colours; the joint's section from the rail's design; two schematics in three steps (below) |
 | `page.html` | The template: words only, each gap filled by `build.py`; a digit in it fails the test |
-| `style.css` | A light blueprint, one theme, from a phone of 360 px up; no scripts, nothing from outside; a recording is a silent looping `<video>` or a GIF |
+| `style.css` | A light blueprint, one theme, from a phone of 360 px up; no scripts, nothing from outside; a recording is a silent looping `<video>` or a GIF; the two schematics move by its keyframes |
 | `fonts/` | Archivo and IBM Plex Mono (SIL Open Font License, texts beside them), served with the page |
 | `landing_test.py` | Builds the page beside `kpi/site.py` and `site/site_run.py` and holds each figure to its source |
 
@@ -47,6 +47,23 @@ python3 tools/landing/landing_test.py         # or bazel test //tools/landing:la
 - `site/reference_site.json`: the assumptions shown, with their value and basis. The page is a
   summary: it shows the few that move the figure most with one line of why each (`SHOWN` in
   `build.py`) and links to the file for the full reasons.
+
+## Two pictures that are not computed
+
+The joint's section ends with two schematics, side by side, each one loop of twelve seconds in
+three steps and moved by `style.css` alone (still, at its second step, for a reader who asks
+for less motion):
+
+- **The rivet that needs no clip** (`drawing.rivet_guide()`; the owner, 2026-12-10): the
+  project's concept of a blind rivet with a tapered nose that the module lands on and ribs that
+  ground the frame. Nothing in it is calculated; the page marks it "Concept, not calculated"
+  and says what is still to be shown. When a design is calculated, the drawing takes its
+  dimensions from that design, as `joint()` does from the rail's.
+- **A clip and a rivet** (`drawing.rivet_clip()`): the retaining clip of another maker's
+  published patent application, for contrast. `CLIP_PATENT` in `build.py` holds its number,
+  where it is read and its publication date; the page cites it (class `cite`: the one number
+  that is not a figure, and the test requires it to be a link), and says the drawing is ours,
+  not to scale, and that the project is not affiliated with the maker.
 
 A new chosen version, a new placement recording or a change of the site model reaches the page
 when it is rebuilt: the workflow does that on every push to `main`.

@@ -20,6 +20,12 @@ What it reads at TREE:
   docs/landing/films.json       the videos shown in place of those recordings' GIFs while each
                                 is still a recording of the same version, plan or commit
   */landing.json                further pictures a later task adds (tools/landing/README.md)
+
+Two pictures in the joint's section are not computed from the tree: the rivet that needs no
+clip (drawing.rivet_guide(): the project's concept, marked as not yet calculated) and, beside it
+for contrast, the clip and rivet of another maker's published patent application
+(drawing.rivet_clip(), CLIP_PATENT: cited, and said to be neither ours nor simulated). Both are
+schematics moved by the stylesheet alone.
 """
 
 import argparse
@@ -54,6 +60,10 @@ JOINT_FILM = "docs/rover-cell-line-k/module.gif"
 ICONS = ("favicon.svg", "favicon.png", "apple-touch-icon.png")   # the browser tab's sun, beside this file
 FILMS = "docs/landing/films.json"  # the page's videos and what each shows (tools/video/landing_films.sh)
 RIVET = "ABP-4U8-M6"     # the rivet whose grip range the joint's stack is held to (the rail design)
+# Another maker's clip, shown as an illustration beside the project's own concept (drawing.rivet_clip):
+# the published application it is drawn after (number, where it is read, publication date). Not
+# ours, not simulated: the page says so beside it and cites this.
+CLIP_PATENT = ("US 2026/0085708 A1", "https://patents.google.com/patent/US20260085708A1/en", "2026-03-26")
 
 # The gates of a chosen version shown on the page: scorecard name -> (words, unit shown, scale, places)
 GATES = (
@@ -427,6 +437,15 @@ def joint_words(F, rail):
                 F.put("joint_grip_left_mm", round(left, 2), "%.2f mm" % left, "the rail design: grip")))
 
 
+def clip_cite():
+    """The published application the retaining clip is drawn after: its number, linked to where
+    it is read, and the day it was published. A citation, not a figure (class "cite")."""
+    number, link, day = CLIP_PATENT
+    d = datetime.date.fromisoformat(day)
+    return '<a class="cite" href="%s">%s</a>, published <time datetime="%s">%d %s</time>' % (
+        esc(link), esc(number), esc(day), d.day, d.strftime("%B %Y"))
+
+
 def gates(F, card, tree):
     """The chosen version's gates: each figure beside its limit (a ruled gate's from layout/gate_rules.json)."""
     got = {g["name"]: g for g in gate_rules.gates(card, gate_rules.rules(tree))}
@@ -604,6 +623,11 @@ def build(tree, out, commit_given=None):
                              "committed plan played back", joint_film[1]),
         "joint_film_words": joint_film_words,
         "joint_film_tag": F.tag("Simulation, planned motion"),
+        "rivet_guide": drawing.rivet_guide(),
+        "rivet_guide_tag": F.tag("Concept, not calculated"),
+        "rivet_clip": drawing.rivet_clip(),
+        "clip_cite": clip_cite(),
+        "rivet_clip_tag": F.tag("Illustration of a published application"),
         "gates": gates(F, card9, tree),
         "gates_tag": F.tag("Simulation, checked"),
         "site_name": esc(site_name),

@@ -1,4 +1,5 @@
-/* The landing page's style (tools/landing/build.py). No scripts; the fonts are served beside it.
+/* The landing page's style (tools/landing/build.py). No scripts (two schematics move by keyframes
+   here); the fonts are served beside it.
    Layout: a drawing set on blueprint paper. One theme, light: bluish-white paper under a
    drafting grid, blueprint-navy ink, one sun amber. Each section is a sheet on one grid; a
    figure is a plate with crop marks; every number carries its provenance mark; the footer is
@@ -192,6 +193,91 @@ main > section + section { margin-top: clamp(4.5rem, 10vw, 8rem); }
 .section text { font: 400 2.5px var(--mono); fill: var(--ink-2); }
 .section .quiet { fill: var(--ink-3); letter-spacing: .1em; text-transform: uppercase; font-size: 2.1px; }
 
+/* the rivet that needs no clip beside the published clip and rivet: two schematics
+   (drawing.rivet_guide, rivet_clip), each a plate with its points below it */
+.versus { display: grid; gap: 1.75rem; margin-top: clamp(3rem, 7vw, 5rem); }
+.versus .words { display: grid; gap: .8rem; max-width: 44rem; }
+.versus .words p { color: var(--ink-2); }
+.duo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
+.duo figcaption { display: grid; gap: .8rem; justify-items: start; margin-top: 1rem; }
+h4 { margin: 0; font-size: 1.05rem; line-height: 1.3; font-weight: 500; font-stretch: 108%; color: var(--ink); }
+.marks { display: grid; gap: .35rem; margin: 0; padding: 0; list-style: none; }
+.marks li { position: relative; padding-left: 1.2rem; }
+.marks li::before { content: ""; position: absolute; left: 0; top: calc(.75em - 1px); width: .6rem; height: 2px; background: var(--sun); }
+.cite { white-space: nowrap; }
+/* The schematics move by these keyframes alone: one loop of twelve seconds, three steps, the
+   two drawings in step. Written still, each shows its second step (the module landed on the
+   rivet; the rivet held by the clip), which is what a reader who asks for less motion sees. */
+.rivetfilm { min-width: 0; }
+.rivetfilm polygon { stroke: var(--ink); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.rivetfilm .rf-stem, .rivetfilm .rf-jaw { fill: var(--sheet); }
+.rivetfilm .rf-jaw { stroke: var(--ink-3); }
+.rf-tab-l, .rf-tab-r, .rf-top, .rf-bulb, .rg-top, .rg-bulb, .rg-swell { transform-box: fill-box; transform-origin: 50% 50%; }
+.rf-top, .rg-top { transform-origin: 50% 100%; }
+.rf-tab-l { transform-origin: 0% 100%; transform: rotate(-30deg); }
+.rf-tab-r { transform-origin: 100% 100%; transform: rotate(30deg); }
+.rf-clip { transform: translateY(-.9px); }
+.rg-rib-l { transform: translateX(1.5px); }
+.rg-rib-r { transform: translateX(-1.5px); }
+.rf-bulb, .rf-pusher, .rf-tool, .rg-bulb, .rg-late, .rf-c1, .rf-c3 { opacity: 0; }
+.rf-s1, .rf-s3 { opacity: .35; }
+@media (prefers-reduced-motion: no-preference) {
+  .rivetfilm [class*="rf-"], .rivetfilm [class*="rg-"] { animation-duration: 12s; animation-timing-function: linear; animation-iteration-count: infinite; }
+  .rf-all { animation-name: rf-fade; }
+  .rf-s1 { animation-name: rf-s1; } .rf-s2 { animation-name: rf-s2; } .rf-s3 { animation-name: rf-s3; }
+  .rf-c1 { animation-name: rf-c1; } .rf-c2 { animation-name: rf-c2; } .rf-c3 { animation-name: rf-c3; }
+  .rf-rivet { animation-name: rf-rise; } .rf-pusher { animation-name: rf-push; } .rf-tool { animation-name: rf-tool; }
+  .rf-tab-l { animation-name: rf-tab-l; } .rf-tab-r { animation-name: rf-tab-r; }
+  .rf-clip { animation-name: rf-bite; } .rf-frame { animation-name: rf-shim; }
+  .rf-stem-up { animation-name: rf-pull; } .rf-stem-low { animation-name: rf-snap; }
+  .rf-top { animation-name: rf-crush; } .rf-bulb { animation-name: rf-bulb; }
+  .rg-rise { animation-name: rg-rise; } .rg-frame { animation-name: rg-land; } .rg-seated { animation-name: rg-seated; }
+  .rg-stem-up { animation-name: rg-pull; } .rg-stem-low { animation-name: rg-snap; } .rg-tool { animation-name: rg-leave; }
+  .rg-top { animation-name: rg-crush; } .rg-bulb { animation-name: rg-bulb; } .rg-swell { animation-name: rg-swell; }
+  .rg-rib-l { animation-name: rg-rib-l; } .rg-rib-r { animation-name: rg-rib-r; }
+  .rg-early { animation-name: rg-early; } .rg-late { animation-name: rg-late; }
+}
+/* both: the loop's fade, the step that is lit and its line of words */
+@keyframes rf-fade { 0% { opacity: 0; } 3%, 96% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes rf-s1 { 0%, 5% { opacity: .35; } 6%, 26% { opacity: 1; } 27%, 100% { opacity: .35; } }
+@keyframes rf-s2 { 0%, 26% { opacity: .35; } 27%, 56% { opacity: 1; } 57%, 100% { opacity: .35; } }
+@keyframes rf-s3 { 0%, 56% { opacity: .35; } 57%, 96% { opacity: 1; } 100% { opacity: .35; } }
+@keyframes rf-c1 { 0%, 5% { opacity: 0; } 6%, 26% { opacity: 1; } 27%, 100% { opacity: 0; } }
+@keyframes rf-c2 { 0%, 26% { opacity: 0; } 27%, 56% { opacity: 1; } 57%, 100% { opacity: 0; } }
+@keyframes rf-c3 { 0%, 56% { opacity: 0; } 57%, 96% { opacity: 1; } 100% { opacity: 0; } }
+/* the clip and rivet. Insert: the rivet comes up on a pusher and lifts the tabs as its end passes
+   them. Retain: the pusher leaves, the frame slides both ways in the rail's slot. Set: the tool
+   comes, pulls the stem (the end shortens, the bulb spreads, the tabs fold, the clip is drawn
+   down onto its grounding tabs), and leaves with the broken stem. */
+@keyframes rf-rise { 0%, 6% { transform: translateY(24px); } 24%, 100% { transform: translateY(0); } }
+@keyframes rf-tab-l { 0%, 17.2% { transform: rotate(0deg); } 20%, 69% { transform: rotate(-30deg); } 76%, 100% { transform: rotate(0deg); } }
+@keyframes rf-tab-r { 0%, 17.2% { transform: rotate(0deg); } 20%, 69% { transform: rotate(30deg); } 76%, 100% { transform: rotate(0deg); } }
+@keyframes rf-push { 0%, 28% { transform: translateY(0); opacity: 1; } 36%, 100% { transform: translateY(26px); opacity: 0; } }
+@keyframes rf-shim { 0%, 38% { transform: translateX(0); } 42% { transform: translateX(-1.8px); } 49% { transform: translateX(1.8px); } 54%, 100% { transform: translateX(0); } }
+@keyframes rf-tool { 0%, 56% { transform: translateY(28px); opacity: 0; } 59% { opacity: 1; } 64%, 78% { transform: translateY(0); opacity: 1; } 86% { opacity: 1; } 88%, 100% { transform: translateY(28px); opacity: 0; } }
+@keyframes rf-pull { 0%, 66% { transform: translateY(0); } 76%, 100% { transform: translateY(4.4px); } }
+@keyframes rf-snap { 0%, 66% { transform: translateY(0); opacity: 1; } 76%, 78% { transform: translateY(4.4px); } 86% { opacity: 1; } 88%, 100% { transform: translateY(32.4px); opacity: 0; } }
+@keyframes rf-crush { 0%, 66% { transform: scaleY(1); } 76%, 100% { transform: scaleY(.6); } }
+@keyframes rf-bulb { 0%, 65.9% { transform: scaleX(.43); opacity: 0; } 66% { transform: scaleX(.43); opacity: 1; } 76%, 100% { transform: scaleX(1); opacity: 1; } }
+@keyframes rf-bite { 0%, 67% { transform: translateY(-.9px); } 73%, 100% { transform: translateY(0); } }
+/* the rivet alone. Insert: the rivet comes up through the rail on its tool. Locate: the frame
+   comes down to one side, meets the nose and follows the taper onto the hole. Set: the stem is
+   pulled (the end shortens, the bulb spreads on the flange, the body swells and its ribs cut
+   into the hole's edge), and the tool leaves with the broken stem. */
+@keyframes rg-rise { 0%, 6% { transform: translateY(22px); } 22%, 100% { transform: translateY(0); } }
+@keyframes rg-land { 0%, 30% { transform: translate(2px, -15.5px); } 35% { transform: translate(2px, -12.05px); } 43% { transform: translate(.3px, -8px); } 52%, 100% { transform: translate(0, 0); } }
+@keyframes rg-seated { 0%, 52% { opacity: 0; } 55%, 100% { opacity: 1; } }
+@keyframes rg-pull { 0%, 62% { transform: translateY(0); } 73%, 100% { transform: translateY(3.2px); } }
+@keyframes rg-snap { 0%, 62% { transform: translateY(0); opacity: 1; } 73%, 76% { transform: translateY(3.2px); } 86% { opacity: 1; } 88%, 100% { transform: translateY(31.2px); opacity: 0; } }
+@keyframes rg-leave { 0%, 76% { transform: translateY(0); opacity: 1; } 86% { opacity: 1; } 88%, 100% { transform: translateY(28px); opacity: 0; } }
+@keyframes rg-crush { 0%, 62% { transform: scaleY(1); } 73%, 100% { transform: scaleY(.467); } }
+@keyframes rg-bulb { 0%, 61.9% { transform: scaleX(.42); opacity: 0; } 62% { transform: scaleX(.42); opacity: 1; } 73%, 100% { transform: scaleX(1); opacity: 1; } }
+@keyframes rg-swell { 0%, 62% { transform: scaleX(1); } 68%, 100% { transform: scaleX(1.09); } }
+@keyframes rg-rib-l { 0%, 64% { transform: translateX(1.5px); } 71%, 100% { transform: translateX(0); } }
+@keyframes rg-rib-r { 0%, 64% { transform: translateX(-1.5px); } 71%, 100% { transform: translateX(0); } }
+@keyframes rg-early { 0%, 62% { opacity: 1; } 65%, 100% { opacity: 0; } }
+@keyframes rg-late { 0%, 73% { opacity: 0; } 76%, 100% { opacity: 1; } }
+
 /* the chart */
 .chartbox { display: grid; gap: .8rem; }
 .chart { display: block; width: 100%; height: auto; }
@@ -250,6 +336,11 @@ td.num { white-space: nowrap; color: var(--ink); font: 400 .9rem/1.6 var(--mono)
   .chart .val { font-size: 25px; }
   .chart .line, .chart .pt { stroke-width: 2; }
   .plan .barlabel { font-size: 54px; }
+  /* the schematics are drawn for half a wide column: on a phone their labels are set larger and
+     the line of words under the steps is left to the points below the plate */
+  .rivetfilm text { font-size: 3.4px; }
+  .rivetfilm .quiet { font-size: 3px; }
+  .rivetfilm .rf-c1, .rivetfilm .rf-c2, .rivetfilm .rf-c3 { display: none; }
   table, thead, tbody, tr, th, td { display: block; }
   thead { display: none; }
   tr { border-bottom: 1px solid var(--rule); padding: .7rem 0; }
@@ -274,6 +365,7 @@ td.num { white-space: nowrap; color: var(--ink); font: 400 .9rem/1.6 var(--mono)
   .pair { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 3.5rem; align-items: center; }
   .pair.flip { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
   .pair.flip .plate { order: 2; }
+  .duo { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3.5rem; }
   #improves { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 3.5rem; align-items: start; }
   #improves .sec { margin-bottom: 0; }
   #improves .chartbox { padding-top: 1.1rem; border-top: 1px solid var(--ink); }

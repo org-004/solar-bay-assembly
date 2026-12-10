@@ -1,4 +1,6 @@
-"""drawing.py: the landing page's drawings, made from the site model's record alone.
+"""drawing.py: the landing page's drawings: the site from the site model's record, the joint
+from the rail's design, and two schematics: the project's concept of a rivet that needs no
+clip, and the clip and rivet another maker has published.
 
 plan(lines, share) draws the reference site from above at the moment `share` of its bays are
 set: one user unit is one metre, every row at its place and width, the set bays filled, the
@@ -151,6 +153,161 @@ def joint(rail):
         o.append('<text x="66" y="%s">%s</text>' % (_n2(ty + .9), text))
     o.append('<text class="quiet" x="7" y="-13.2">module frame</text>')
     o.append('<text class="quiet" x="-8" y="6.4">rail</text>')
+    o.append("</svg>")
+    return "\n".join(o)
+
+
+def _rect(cls, x0, y0, x1, y1, fill=""):
+    fill = ' fill="url(#%s)"' % fill if fill else ""
+    return '<rect class="%s"%s x="%s" y="%s" width="%s" height="%s"/>' % (
+        cls, fill, _n2(x0), _n2(y0), _n2(x1 - x0), _n2(y1 - y0))
+
+
+def _steps_open(key, title, desc, steps):
+    """The head of a three-step schematic (rivet_guide, rivet_clip): its paper's hatches, the
+    names of its steps, each lit in its turn by the stylesheet, and a line of what happens in
+    each. One user unit is about a millimetre, but nothing is to scale."""
+    o = ['<svg class="section rivetfilm" viewBox="-46 -31 112 62" role="img" '
+         'aria-labelledby="%s-title %s-desc">' % (key, key),
+         '<title id="%s-title">%s</title>' % (key, title),
+         '<desc id="%s-desc">%s</desc>' % (key, desc),
+         '<defs><pattern id="%s-steel" width=".8" height=".8" patternUnits="userSpaceOnUse" '
+         'patternTransform="rotate(45)"><rect class="ground" width=".8" height=".8"/>'
+         '<path class="hatch" d="M0 0V.8"/></pattern>'
+         '<pattern id="%s-alu" width=".5" height=".5" patternUnits="userSpaceOnUse" '
+         'patternTransform="rotate(-45)"><rect class="ground" width=".5" height=".5"/>'
+         '<path class="hatch" d="M0 0V.5"/></pattern></defs>' % (key, key)]
+    for k, ((name, words), x) in enumerate(zip(steps, (-44, -18, 8)), 1):
+        o.append('<text class="quiet rf-s%d" x="%d" y="-26">%02d %s</text>' % (k, x, k, name))
+        o.append('<text class="rf-c%d" x="-44" y="-21.5">%s</text>' % (k, words))
+    return o
+
+
+def _labels(labels):
+    """Labels down the right of a schematic, each led to its part: ((x, y), row, text, class)."""
+    o = []
+    for (x, y), ty, text, cls in labels:
+        o.append('<g%s><path class="lead" d="M%s %sL30 %sH32.5"/><text x="34" y="%s">%s</text></g>' % (
+            ' class="%s"' % cls if cls else "", _n2(x), _n2(y), _n2(ty), _n2(ty + .9), text))
+    return o
+
+
+BODY, FLANGE, STEM = 3.2, 7.2, 0.9   # half widths in both schematics: a rivet's body, flange and stem
+
+
+def _tool(cls):
+    """A setting tool from below: its nose on the rivet's flange, two jaws on the stem."""
+    return '<g class="%s">%s%s%s%s</g>' % (
+        cls, _rect("rf-jaw", -4.6, 5, -1.5, 10), _rect("rf-jaw", 1.5, 5, 4.6, 10),
+        _rect("rf-jaw", -9, 10, -1.5, 40), _rect("rf-jaw", 1.5, 10, 9, 40))
+
+
+def rivet_guide():
+    """The project's concept of a joint with no clip, in three steps: a blind rivet with a tapered
+    nose waits in the rail on its tool, the module lands on the nose and is led onto the rail's
+    hole, and the rivet is set on the bare flange, ribs on its body cutting into the hole's edge
+    to ground the frame. A schematic of an idea: nothing in it is calculated, and build.py marks
+    it so. The picture as written is the module landed on the rivet; the motion is the
+    stylesheet's (`.rivetfilm`, the `rg-` keyframes), so the page still runs no script."""
+    o = _steps_open(
+        "guide", "A blind rivet that needs no clip: insert, locate, set",
+        "A section through a rail and a module frame's flange. A blind rivet with a tapered nose is "
+        "pushed up through the rail by its tool and waits there. The module comes down a little to one "
+        "side; its hole meets the nose and the taper leads it onto the rail's hole. The tool then pulls "
+        "the rivet's stem: a wide bulb forms on the bare flange, ribs on the rivet's body cut into the "
+        "edge of the hole, and the stem breaks off.",
+        (("Insert", "The rivet stands in the rail on its tool, nose up."),
+         ("Locate", "The module lands on the tapered nose and is led onto the hole."),
+         ("Set", "The stem is pulled: a wide bulb on the bare flange, the ribs bite.")))
+    o.append('<g class="rf-all">')
+    o.append('<path class="axis" d="M0 -18.5V12"/>')
+    o.append(_rect("steel", -50, 0, -3.5, 3, "guide-steel"))
+    o.append(_rect("steel", 3.5, 0, 30, 3, "guide-steel"))
+    # the module's frame: its flange, which comes down to one side and is led onto the hole
+    o.append('<g class="rg-frame">')
+    o.append(_rect("alu", -50, -2.4, -3.5, 0, "guide-alu"))
+    o.append(_rect("alu", 3.5, -2.4, 18, 0, "guide-alu"))
+    o.append('<text class="quiet rg-seated" x="-43" y="-4.4">module frame</text>')
+    o.append('</g>')
+    # the rivet and its tool, which come up through the rail together
+    o.append('<g class="rg-rise">')
+    for cls, x in (("rg-rib-l", -BODY), ("rg-rib-r", BODY)):      # the ribs, inside the body until it is set
+        o.append('<polygon class="clip %s" points="%s,-2.3 %s,-.1 %s,-1.2"/>' % (
+            cls, _n2(x), _n2(x), _n2(x + (1.5 if x > 0 else -1.5))))
+    o.append(_rect("rivet rg-top", -BODY, -8, BODY, -2))
+    o.append('<ellipse class="rivet rg-bulb" cx="0" cy="-4.3" rx="7.6" ry="1.9"/>')
+    o.append(_rect("rivet rg-swell", -BODY, -2.4, BODY, 3))
+    o.append(_rect("rivet", -FLANGE, 3, FLANGE, 5))
+    o.append('<g class="rg-stem-up"><polygon class="rivet" points="%s,-8 %s,-8 1.1,-13 -1.1,-13"/>%s</g>' % (
+        _n2(-BODY), _n2(BODY), _rect("rf-stem", -STEM, -8, STEM, 0)))
+    o.append(_rect("rf-stem rg-stem-low", -STEM, 0, STEM, 16))
+    o.append(_tool("rg-tool"))
+    o.append('</g>')
+    o.append('</g>')
+    o.append('<path class="cut" d="M-44.5 -1.5v6M26.5 -1.5v6"/>')
+    o.append('<text class="quiet" x="-43" y="7.6">rail</text>')
+    o += _labels((((1.6, -11.5), -13.0, "tapered nose", "rg-early"), ((6.4, -5), -13.0, "wide bulb", "rg-late"),
+                  ((BODY + 1.1, -1.2), -4.0, "grounding ribs", ""), ((FLANGE, 4), 9.0, "blind rivet", "")))
+    o.append("</svg>")
+    return "\n".join(o)
+
+
+def rivet_clip():
+    """A clip that holds a blind rivet before it is set, in three steps: insert, retain, set.
+    The clip is another maker's (build.py's CLIP_PATENT names the published application); the
+    drawing is ours, after that application's sectional figures, and is a schematic: no
+    dimension in it is the application's or this project's. Parts are hatched and labelled as
+    in joint(). The picture as written is the retained rivet; the motion is the stylesheet's
+    (`.rivetfilm`, the `rf-` keyframes), so the page still runs no script and a reader who asks
+    for less motion sees the retained rivet, still."""
+    o = _steps_open(
+        "clip", "A clip that holds a blind rivet before it is set: insert, retain, set",
+        "A section through a rail, a module frame's flange and a clip on the flange. A blind rivet is "
+        "pushed up through all three and lifts two spring tabs on the clip. The tabs hold the rivet "
+        "while the frame slides to line up. A tool then pulls the rivet's stem: a bulb forms on the "
+        "clip, the tabs fold flat, tabs under the clip bite into the frame, and the stem breaks off.",
+        (("Insert", "Pushed through rail, frame and clip. The tabs lift."),
+         ("Retain", "The tabs hold it. The frame can still slide to line up."),
+         ("Set", "The stem is pulled: a bulb on the clip, its tabs bite the frame.")))
+    o.append('<g class="rf-all">')
+    o.append('<path class="axis" d="M0 -18.5V12"/>')
+    # the rail: a plate running on both ways, its slot longer than the rivet's body is wide
+    o.append(_rect("steel", -50, 0, -5.2, 3, "clip-steel"))
+    o.append(_rect("steel", 5.2, 0, 30, 3, "clip-steel"))
+    # the module's frame: its flange on the rail, which slides on it
+    o.append('<g class="rf-frame">')
+    o.append(_rect("alu", -50, -2.4, -4.2, 0, "clip-alu"))
+    o.append(_rect("alu", 4.2, -2.4, 18, 0, "clip-alu"))
+    o.append('<text class="quiet" x="-43" y="-4.4">module frame</text>')
+    # the clip on the flange: its base with a grounding tab under each side, and a spring tab each
+    # side of its hole; the tabs are drawn before the rivet, which hides their tips once they lie flat
+    o.append('<g class="rf-clip">')
+    o.append(_rect("clip", -14, -4, -3.5, -2.4))
+    o.append(_rect("clip", 3.5, -4, 14, -2.4))
+    for x in (-11, 11):
+        o.append('<polygon class="clip" points="%s,-2.4 %s,-2.4 %s,-1.3"/>' % (_n2(x - 1), _n2(x + 1), _n2(x)))
+    o.append(_rect("clip rf-tab-l", -9.5, -4.9, -2.2, -4))
+    o.append(_rect("clip rf-tab-r", 2.2, -4.9, 9.5, -4))
+    o.append('</g>')
+    # the rivet: the end that bulbs, the bulb, the body in the stack, the flange under the rail,
+    # and the stem in two lengths, the lower one broken off and taken away by the tool
+    o.append('<g class="rf-rivet">')
+    o.append(_rect("rivet rf-top", -BODY, -14, BODY, -3))
+    o.append('<ellipse class="rivet rf-bulb" cx="0" cy="-6.9" rx="7.6" ry="2.2"/>')
+    o.append(_rect("rivet", -BODY, -3.2, BODY, 3))
+    o.append(_rect("rivet", -FLANGE, 3, FLANGE, 5))
+    o.append('<g class="rf-stem-up">%s%s</g>' % (_rect("rf-stem", -1.9, -13.3, 1.9, -12.2),
+                                                 _rect("rf-stem", -STEM, -12.2, STEM, 0)))
+    o.append(_rect("rf-stem rf-stem-low", -STEM, 0, STEM, 16))
+    o.append('<g class="rf-pusher">%s%s</g>' % (_rect("rf-jaw", -6.5, 5, -1.5, 8), _rect("rf-jaw", 1.5, 5, 6.5, 8)))
+    o.append('</g>')
+    o.append('</g>')
+    o.append(_tool("rf-tool"))
+    o.append('</g>')
+    o.append('<path class="cut" d="M-44.5 -1.5v6M26.5 -1.5v6"/>')
+    o.append('<text class="quiet" x="-43" y="7.6">rail</text>')
+    o += _labels((((9, -5.6), -13.0, "retention tab", ""), ((14, -3.6), -6.5, "clip", ""),
+                  ((11.6, -2.2), 0.0, "grounding tab", ""), ((FLANGE, 4), 9.0, "blind rivet", "")))
     o.append("</svg>")
     return "\n".join(o)
 
