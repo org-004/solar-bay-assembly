@@ -10,7 +10,7 @@ name: Publish
 # other workflow (no CI run, and no publish run of its own).
 on:
   push:
-    branches: [main]
+    branches: [org/450-publish-test]
   # By hand: gh workflow run Publish [-f force=true] (force: rerun every generator, stale or not).
   workflow_dispatch:
     inputs:
@@ -48,7 +48,7 @@ jobs:
 
       - name: Run the generators that are stale
         env:
-          FORCE: ${{ inputs.force && '--force' || '' }}
+          FORCE: --force
         run: python3 -B tools/publish/publish.py run $FORCE | tee "$RUNNER_TEMP/publish.log"
 
       - name: Commit and push the derived files that changed
