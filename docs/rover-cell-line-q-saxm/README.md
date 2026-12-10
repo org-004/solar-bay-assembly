@@ -51,7 +51,9 @@ before 464 the mix was 16.380 at seed 1 and 16.223 at seed 2, and the count the 
 ## The count (`rover_cell/faults/rover_cell_line_q_saxm.json`)
 
 `count_faults rover_cell_line_q_saxm --slots 7.1x13.5 --write`, seed 1, 18 bays, 153 modules (35
-takes on wet glass, the table's draws), ~27 min at 4 threads. Faults by cause: none. Tightest
+takes on wet glass, the table's draws; task 428's tube hole scatter and level rail hold included),
+~27 min at 4 threads. Faults by cause: none (hole kinds: 0 pins_across, 0 rail_roll, 0 joint_closed,
+0 rail_tab_unseated). The tightest hole margin: a rail's tab across 0.8686 of 0.9282 mm. Tightest
 margins: module_arm_a's motor 0.9662 of its limit (set module 3), module_arm_b 0.9591 (take module
 0), physics clearance 52.24 mm against 50 (bay 1 of 8, set module 5). Dry safety 0.5 / 0.1769 =
 2.83 (Schmalz's 1.5); wet at Schmalz's lowest 0.20: 1.13.
