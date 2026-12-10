@@ -15,11 +15,15 @@
    "plan_sha256": "64cfd6dadc687e69cf93b9604e183653960791d2bb85569c7cefd4178fbcd57d"
   }
  ],
- "command": "bazel run --config=opt //physics:count_faults -- --slots 7.1x13.5 --sensitivity-rows wind_gust,glass_wet,cup_friction_wet,tube_bow --write",
+ "command": "bazel run --config=opt //physics:count_faults -- --slots 7.1x13.5 --sensitivity-rows tube_hole_round --write",
  "seed": 1,
  "zero": false,
  "scale": {},
- "tables_sha256": "4df3c71ad1ff51bfc5cca79d7dd0718217872536df74788352f24a065d1a27771a35b4dc837c975406908a5a4e7de2182e6b3df8905149e7efeb771abca83cec6819ec54849a3c9e5e24e359245b154db99579b5e493dac86c0d2ad11f9e1d0c",
+ "hole_scatter_faults": {},
+ "tables_sha256": "c9a4847b7bfbc37158c1f4d6538f19056a0044648cd2c8f49c9a68b111bdb14d693f53afd3509d94c10e94e1ad8b6f0fea2955657a2ad5799ac7f1aba327367fcd4be750f402bfaf5f6074872f1acd079d5be1b257b6048004fc6f99be14ae6d",
+ "rail_hold": "level",
+ "tab_mm": 12.0,
+ "rail_hold_keep_mm": 0.34,
  "slots": "7.1x13.5",
  "joint_capture_mm": 3.65,
  "reuse": 1,
@@ -48,44 +52,23 @@
  ],
  "most_sensitive": [
   {
-   "kind": "collision",
-   "row": "wind_gust",
-   "at_half": 0,
-   "at_1": 0,
-   "at_twice": 8
-  },
-  {
    "kind": "grip_slip",
-   "row": "glass_wet",
-   "at_half": 7,
+   "row": "tube_hole_round",
+   "at_half": 49,
    "at_1": 49,
-   "at_twice": 71
+   "at_twice": 49
   },
   {
-   "kind": "joint_closed",
-   "row": "wind_gust",
+   "kind": "rail_roll",
+   "row": "tube_hole_round",
    "at_half": 0,
    "at_1": 0,
-   "at_twice": 42
-  },
-  {
-   "kind": "modules_touching",
-   "row": "wind_gust",
-   "at_half": 0,
-   "at_1": 0,
-   "at_twice": 21
-  },
-  {
-   "kind": "motor_clip",
-   "row": "wind_gust",
-   "at_half": 0,
-   "at_1": 0,
-   "at_twice": 10
+   "at_twice": 15
   }
  ],
  "sensitivity": [
   {
-   "row": "wind_gust",
+   "row": "tube_hole_round",
    "physics": true,
    "at_zero": {
     "grip_slip": 49
@@ -94,55 +77,15 @@
     "grip_slip": 49
    },
    "at_twice": {
-    "collision": 8,
-    "grip_slip": 50,
-    "joint_closed": 42,
-    "modules_touching": 21,
-    "motor_clip": 10
-   }
-  },
-  {
-   "row": "glass_wet",
-   "physics": false,
-   "at_zero": {},
-   "at_half": {
-    "grip_slip": 7
-   },
-   "at_twice": {
-    "grip_slip": 71
-   }
-  },
-  {
-   "row": "cup_friction_wet",
-   "physics": false,
-   "at_zero": {
-    "grip_slip": 45
-   },
-   "at_half": {
-    "grip_slip": 49
-   },
-   "at_twice": {
-    "grip_slip": 50
-   }
-  },
-  {
-   "row": "tube_bow",
-   "physics": false,
-   "at_zero": {
-    "grip_slip": 49
-   },
-   "at_half": {
-    "grip_slip": 49
-   },
-   "at_twice": {
-    "grip_slip": 49
+    "grip_slip": 49,
+    "rail_roll": 15
    }
   }
  ],
  "agreement": "",
  "joints": {
   "joints": 208,
-  "worst_mm": 2.0143,
+  "worst_mm": 2.0139,
   "worst_at": {
    "bay": 15,
    "layout": "rover_cell_line_p_m8",
@@ -1542,8 +1485,8 @@
   ]
  },
  "assumed_spreads": {
-  "rows_ours": 25,
-  "rows": 56,
+  "rows_ours": 24,
+  "rows": 57,
   "ours": [
    "module_lean",
    "pallet_tilt",
@@ -1557,8 +1500,7 @@
    "module_lie",
    "module_outline",
    "module_hole_edge",
-   "tube_hole_along",
-   "tube_hole_across",
+   "tube_roll_held",
    "rail_slot",
    "kr210_approach",
    "kr210_look_yaw",
