@@ -71,6 +71,10 @@ python3 -I docs/site-cost/site_cost.py --write  # also pastes the output below a
 python3 -I docs/site-cost/site_cost.py --check  # fails if a row is unpriced, a trade unpaid, or this README's output or summary differs
 ```
 
+Since task 440 `--write` also stamps `fingerprint.json` here (a hash of everything a run reads: the site model's
+inputs and code, the prices, assumptions, the cell's rows and the chosen version's entry, and of the output pasted
+below), and `--check` skips the model (under a second) while the stamp is the tree's; `--check --full` always runs it.
+
 `tools/check.sh` runs `--check`: a change to the site model, its crew, the cell's rows or the prices that
 moves a figure fails until `--write` is run again (task 403: it writes the output and the bullets; nothing is
 pasted by hand). `//docs/site-cost:summary_test` checks the bullets against the output below without a run.

@@ -40,7 +40,7 @@ MODELS_COMMON = ["//models:common.xml"]
 # by run 145 and kept for the portal cells (layout/layout_rover.h).
 #
 # The tests that never open the registry (each a test that names its layouts; traced
-# with strace in task 435) take LAYOUT_ONLY_FILES instead, so that an edit to
+# with strace in task 435; view_rover, layout_seat, verify_seat and verify_rail_take in 440) take LAYOUT_ONLY_FILES instead, so that an edit to
 # rover_cell/versions.json alone, a new version or its prose, reruns none of them
 # (//layout:scorecard_test, about 17 minutes, among them). A test that starts to read
 # the registry fails on the missing file (ChosenLayout: "cannot open the file"): give
@@ -225,7 +225,7 @@ cc_test(
     name = "view_rover_test",
     size = "small",
     srcs = ["view_rover_test.cc"],
-    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + ["//interfaces:rover_envelope.json"],
+    data = LAYOUT_ONLY_FILES + LAYOUT_MODEL_FILES + ["//interfaces:rover_envelope.json"],
     env = LAYOUT_ENV | {"ENVELOPE_PATH": "$(rootpath //interfaces:rover_envelope.json)"},
     deps = [
         ":layout",
@@ -1749,7 +1749,7 @@ cc_test(
     name = "layout_seat_test",
     size = "small",
     srcs = ["layout_seat_test.cc"],
-    data = LAYOUT_FILES + LAYOUT_MODEL_FILES,
+    data = LAYOUT_ONLY_FILES + LAYOUT_MODEL_FILES,
     env = LAYOUT_ENV,
     tags = takes_mib(900),
     deps = [
@@ -1845,7 +1845,7 @@ cc_test(
     name = "verify_seat_test",
     size = "medium",
     srcs = ["verify_seat_test.cc"],
-    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES,
+    data = LAYOUT_ONLY_FILES + LAYOUT_MODEL_FILES + PLAN_FILES,
     env = LAYOUT_ENV | {"PLAN_DIR": "rover_cell/plans"},
     tags = takes_mib(1300),
     deps = [
@@ -1866,7 +1866,7 @@ cc_test(
     name = "verify_rail_take_test",
     size = "medium",
     srcs = ["verify_rail_take_test.cc"],
-    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES,
+    data = LAYOUT_ONLY_FILES + LAYOUT_MODEL_FILES + PLAN_FILES,
     env = LAYOUT_ENV | {"PLAN_DIR": "rover_cell/plans"},
     tags = takes_mib(1300),
     deps = [
