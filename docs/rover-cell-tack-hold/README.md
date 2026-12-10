@@ -38,21 +38,21 @@ tube), y along the tube; holes 2, 3 on the module's outer rail (y = 0), 0, 1 on 
 
 | Figure | Value | Basis | Source |
 |---|---|---|---|
-| Push before the pull (seat nose and rivet head) | 50-150 N | ours | No maker publishes a seating push for a robot-held tool. The body (≤ 6.60) slides freely in its 6.63-6.91 hole (Howmet ABP-4U8 brochure 2023, as read in 287, `library/mechanisms-and-fastening.md`), so seating needs little force; a robot program presses lightly to be sure of contact. |
-| Float's permitted axial force (not binding) | 3,000 N | published | SCHUNK AGE-F-XY-063-1 data (349, `library/mechanisms-and-fastening.md` "XY float") |
-| Where the seating push goes | into the rail via the rivet head and the captive 24 x 20 plate (292); into the module only if the tip misses its hole | derived | stack order rail / clip leg / flange / clip leg, `docs/rover-cell-rail-790/` R3 (287) |
-| Side force on the flange while the 45° tip is captured | ≤ 25 N | published | SCHUNK AGE-F-XY-063-1 return force 12-25 N, ±4 mm (349); tip 45°, capture ±1.4 mm (381) |
+| Push before the pull (seat nose and rivet head) | 50-150 N | ours | No maker publishes a seating push for a robot-held tool. The body (≤ 0.260 in = 6.60) slides freely in its 0.261-0.272 in hole ([Howmet Auto-Bulb brochure 2023](https://www.howmet.com/wp-content/uploads/sites/3/2023/05/Auto-Bulb_Brochure.pdf), p. 4, ABP-4U8 table), so seating needs little force; a robot program presses lightly to be sure of contact. |
+| Float's permitted axial force (not binding) | 3,000 N | published | [SCHUNK AGE-F-XY-063-1](https://schunk.com/us/en/p/000000000000324940) data as read in 349 (`library/mechanisms-and-fastening.md`, "XY float"); the product page loaded here shows ±4 mm and return force 12/25 N, not Fd |
+| Where the seating push goes | into the rail via the rivet head and the captive 24 x 20 plate (292); into the module only if the tip misses its hole | ours | our own joint design (the owner: the rail and its fasteners are ours): stack rail / clip leg / flange / clip leg, `docs/rover-cell-rail-790/` R3 (287) |
+| Side force on the flange while the 45° tip is captured | ≤ 25 N | published | [SCHUNK AGE-F-XY-063-1](https://schunk.com/us/en/p/000000000000324940): "Compensation XY: ± 4 mm", "Max. return force with integrated spring: 25 N" (technical data); tip 45° and capture ±1.4 mm derived in 381 from the drawing in [Howmet Auto-Bulb brochure 2023](https://www.howmet.com/wp-content/uploads/sites/3/2023/05/Auto-Bulb_Brochure.pdf), p. 4 |
 | Upward force on the flange while captured | ≤ 46 N | derived | 25 N x (cos 45 + μ sin 45)/(sin 45 − μ cos 45) with μ 0.30 (R2), `tack.py` R1 |
 | Peak during the set (mandrel break) | ≤ 16 kN; tool cap 20 kN | published | ABP-4U8: none published (287). Nearest stainless/steel bulbing ¼ in: GESIPA G-Bulb 6.4, "mandrel breakload of max. 16 kN", mandrel Ø4.25 ([gesipa.com, art. 1433928, technical data](https://www.gesipa.com/products/g-bulb-blind-rivets/1433928-g-bulb-blind-rivets-steelsteel-dome-head-64-x-13/)). Huck BV4500-118 "Pulling Force: Adjustable up to 20 kN", stroke 30 mm, 2.5 kg ([Böllhoff/Huck data sheet, p. 1](https://media.boellhoff.com/files/pdf13/huck-battery-tool-en.pdf)) |
 | Does the pull pass into the module? | **No**: the nose (anvil) bears on the head with the reaction to the mandrel's pull; the stack is squeezed between head and bulb; the net force on rail and module is the arm's push only | published | US 7,313,851 B2, detailed description of FIG. 1-2: "an equal and opposite reaction force that is imposed upon the anvil housing", measured by a load washer between the tool and the anvil ([patent](https://patents.google.com/patent/US7313851B2/en)); Huck Magna-Lok installation sequence ([brochure 2023, p. 3](https://www.howmet.com/wp-content/uploads/sites/3/2023/05/Magna-Lok_Brochure.pdf)) |
-| Impulse at mandrel break | ≤ 5.0 N s up into the joint being set (the tool recoils down) | ours | Upper bound: strain energy of the Ø4.25 mandrel over 40 mm (ours: bulb to jaws) at 16 kN with E 193 GPa, doubled for the tool frame (ours), is 3.74 J; all of it into the 3.28 kg tool and float gives J = √(2mU) = 5.0 N s. Real tools dissipate part of it in the drive. |
-| Peak of that impulse | 5.0-19.8 kN over a 2-0.5 ms release (ours) | ours | The release time is not published; against the rail strap's 11.0 kN preload (265, `library/parts.md`) the margin is 0.56-2.22. It acts on the rail at the rivet being set, whose corner that rivet is clamping at that moment, so it is not a lift of an untacked corner. The physics task should apply it to the rail as an impulse. |
+| Impulse at mandrel break | ≤ 5.0 N s up into the joint being set (the tool recoils down) | ours | Upper bound: strain energy of the Ø4.25 mandrel (GESIPA, link above) over 40 mm (ours: bulb to jaws) at 16 kN with E 193 GPa (ours: austenitic stainless, low end), doubled for the tool frame (ours: frame as compliant as the mandrel), is 3.74 J; all of it into the tool (2.5 kg, Böllhoff p. 1) and float (0.78 kg, 349) gives J = √(2mU) = 5.0 N s. Real tools dissipate part of it in the drive. |
+| Peak of that impulse | 5.0-19.8 kN over a 2-0.5 ms release (ours) | ours | The release time is not published; against the rail strap's 11.0 kN preload (ours: 265's M8 at 17.6 N m with K 0.20, `library/parts.md`) the margin is 0.56-2.22. It acts on the rail at the rivet being set, whose corner that rivet is clamping at that moment, so it is not a lift of an untacked corner. The physics task should apply it to the rail as an impulse. |
 
 ## R2 What a set rivet leaves in the joint
 
 | Figure | Value | Basis | Source |
 |---|---|---|---|
-| Retained clamp of a set ABP-4U8 (or G-Bulb 6.4) across the 7.2 mm stack | **not published**; 0 (design) up to 7.12 kN (cannot exceed the sleeve's tension) | ours | Howmet's ABP-4U8 brochure gives tension ≥ 1,600 lbf and no clamp (287). GESIPA 1433928 speaks of "clamping load" with no figure (link above). [DIBt ETA-13/0255](https://www.dibt.de/pdf_storage/2022/ETA-13!0255(8.06.02-495!16)e.pdf) (Bulb-Tite, G-Bulb) assesses tension and shear only, Annexes 3-36. Huck's Magna-Lok claims "high retained clamp" with no figure (brochure p. 3). Four searches for a measured blind-rivet preload found none. |
+| Retained clamp of a set ABP-4U8 (or G-Bulb 6.4) across the 7.2 mm stack | **not published**; 0 (design) up to 7.12 kN (cannot exceed the sleeve's tension) | ours | [Howmet Auto-Bulb brochure 2023](https://www.howmet.com/wp-content/uploads/sites/3/2023/05/Auto-Bulb_Brochure.pdf) p. 2 promises "permanent clamp" with no figure; p. 5 gives tensile ≥ 1,600 lbf (7.12 kN) for 8 (¼ in). GESIPA 1433928 speaks of "clamping load" with no figure (link above). [DIBt ETA-13/0255](https://www.dibt.de/pdf_storage/2022/ETA-13!0255(8.06.02-495!16)e.pdf) (Bulb-Tite, G-Bulb) assesses tension and shear only, Annexes 3-36. Huck's Magna-Lok claims "high retained clamp" with no figure (brochure p. 3). Four searches for a measured blind-rivet preload found none. |
 | μ anodised Al on stainless (flange in its clip) | 0.22-0.30 | published | SIS Handbook Aluminium ed. 3 (2003), friction table: anodised 0.30, hard anodised 0.22 against steel, [as reproduced here](https://aluminumsurface.blogspot.com/2011/02/coefficient-of-friction-between.html) (secondary; the steel is not named) |
 | μ stainless on galvanised steel (clip's lower leg on the rail) | 0.20-0.30 | published | EN 1090-2:2008 Table 18 class D 0.20 ([Hempel, Table 1](https://www.hempel.com/knowledge-center/technical-articles/coating-of-faying-surfaces); Kulak there: hot-dip galvanising "not satisfactory for slip-resistant joints"); hot-dip galvanised 0.30, AASHTO LRFD 8th ed. C6.13.2.8 ([STRUCTURE](https://www.structuremag.org/article/structural-connections-for-hot-dip-galvanizing/)); stainless as-rolled (1D) 0.20-0.32, [SIROCO D6.2](https://www.uni-due.de/imperia/md/content/iml/siroco-d_6.2.pdf) Table 1 and Table 4 |
 | μ physics uses today | 0.61 | published | aluminium on mild steel, clean and dry ([Engineering ToolBox](https://www.engineeringtoolbox.com/friction-coefficients-d_778.html), table); not our pair |
@@ -66,14 +66,14 @@ Slip load of the module, pure translation (`tack.py` R2). Friction is the same a
 | 1 | 1 kN | 464 / 695 N | 194 N |
 | 2 | 1 kN | 864 / 1,295 N | 194 N |
 
-Room before the rivet body (≤ 6.60, published) bears, each side of centre:
+Room before the rivet body (≤ 6.60, [Howmet Auto-Bulb brochure 2023](https://www.howmet.com/wp-content/uploads/sites/3/2023/05/Auto-Bulb_Brochure.pdf) p. 4) bears, each side of centre:
 
 | Hole | Along the tube | Across | Source |
 |---|---|---|---|
-| Rail slot 7.1 x 13.5 | 3.45 | 0.25 | 292, `library/parts.md` |
-| Frame slot 10 x 7 | 0.20 | 1.70 | published, `library/parts.md` (CS/Jinko manuals) |
-| Clip lower leg 7.0 x 10 | 0.20 | 1.70 | 287 R3 |
-| Clip upper leg 7.0 x 9.0 | 0.20 | 1.20 | 287 R3 |
+| Rail slot 7.1 x 13.5 | 3.45 | 0.25 | ours (our rail, 292, `library/parts.md`) |
+| Frame slot 10 x 7 | 0.20 | 1.70 | published: CS/Jinko manuals' tracker slots, `library/parts.md` [S22][S23] |
+| Clip lower leg 7.0 x 10 | 0.20 | 1.70 | ours (our clip, 287 R3) |
+| Clip upper leg 7.0 x 9.0 | 0.20 | 1.20 | ours (our clip, 287 R3) |
 | **Slip before bearing** | **±3.65** (up to 7.1 one way, a tack set off centre) | **±1.45** | derived: rail slot + the tighter flange-side slot |
 
 ## R3 Margins for three tack patterns (`tack.py`)
