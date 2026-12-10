@@ -51,6 +51,8 @@ body {
   -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
   text-shadow: var(--halo);
 }
+/* selected words drop the halo: paper round each letter would cut into the highlight */
+::selection { text-shadow: none; }
 a { color: inherit; text-decoration: underline; text-decoration-color: var(--sun); text-decoration-thickness: 1px; text-underline-offset: .22em; }
 a:hover { text-decoration-thickness: 2px; }
 a:focus-visible { outline: 2px solid var(--sun); outline-offset: 3px; }
@@ -195,23 +197,29 @@ main > section + section { margin-top: clamp(4.5rem, 10vw, 8rem); }
 
 /* the rivet that needs no clip beside the published clip and rivet: two schematics
    (drawing.rivet_guide, rivet_clip), each a plate with its points below it */
-.versus { display: grid; gap: 1.75rem; margin-top: clamp(3rem, 7vw, 5rem); }
+.versus { display: grid; gap: 1.75rem; }
+.versus + .pair { margin-top: clamp(3rem, 7vw, 5rem); }
 .versus .words { display: grid; gap: .8rem; max-width: 44rem; }
 .versus .words p { color: var(--ink-2); }
-.duo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
-.duo figcaption { display: grid; gap: .8rem; justify-items: start; margin-top: 1rem; }
+.trio { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
+.trio figcaption { display: grid; gap: .8rem; justify-items: start; margin-top: 1rem; }
 h4 { margin: 0; font-size: 1.05rem; line-height: 1.3; font-weight: 500; font-stretch: 108%; color: var(--ink); }
 .marks { display: grid; gap: .35rem; margin: 0; padding: 0; list-style: none; }
 .marks li { position: relative; padding-left: 1.2rem; }
 .marks li::before { content: ""; position: absolute; left: 0; top: calc(.75em - 1px); width: .6rem; height: 2px; background: var(--sun); }
 .cite { white-space: nowrap; }
 /* The schematics move by these keyframes alone: one loop of twelve seconds, three steps, the
-   two drawings in step. Written still, each shows its second step (the module landed on the
-   rivet; the rivet held by the clip), which is what a reader who asks for less motion sees. */
+   three drawings in step. Written still, each shows its second step (the module landed on the
+   rivet; the rivet held by the clip; the collar on the pin), which is what a reader who asks
+   for less motion sees. The boxed price at each one's foot does not move. */
 .rivetfilm { min-width: 0; }
 .rivetfilm polygon { stroke: var(--ink); stroke-width: 1px; vector-effect: non-scaling-stroke; }
 .rivetfilm .rf-stem, .rivetfilm .rf-jaw { fill: var(--sheet); }
 .rivetfilm .rf-jaw { stroke: var(--ink-3); }
+.rivetfilm .lb-groove { stroke: var(--sheet); }
+.rivetfilm .price rect { fill: var(--sheet); }
+.rivetfilm .price text:not(.quiet) { font-size: 3.2px; font-weight: 500; fill: var(--ink); }
+.lb-barrel { transform-box: fill-box; transform-origin: 50% 50%; }
 .rf-tab-l, .rf-tab-r, .rf-top, .rf-bulb, .rg-top, .rg-bulb, .rg-swell { transform-box: fill-box; transform-origin: 50% 50%; }
 .rf-top, .rg-top { transform-origin: 50% 100%; }
 .rf-tab-l { transform-origin: 0% 100%; transform: rotate(-30deg); }
@@ -219,10 +227,10 @@ h4 { margin: 0; font-size: 1.05rem; line-height: 1.3; font-weight: 500; font-str
 .rf-clip { transform: translateY(-.9px); }
 .rg-rib-l { transform: translateX(1.5px); }
 .rg-rib-r { transform: translateX(-1.5px); }
-.rf-bulb, .rf-pusher, .rf-tool, .rg-bulb, .rg-late, .rf-c1, .rf-c3 { opacity: 0; }
+.rf-bulb, .rf-pusher, .rf-tool, .rg-bulb, .rg-late, .lb-tool, .rf-c1, .rf-c3 { opacity: 0; }
 .rf-s1, .rf-s3 { opacity: .35; }
 @media (prefers-reduced-motion: no-preference) {
-  .rivetfilm [class*="rf-"], .rivetfilm [class*="rg-"] { animation-duration: 12s; animation-timing-function: linear; animation-iteration-count: infinite; }
+  .rivetfilm [class*="rf-"], .rivetfilm [class*="rg-"], .rivetfilm [class*="lb-"] { animation-duration: 12s; animation-timing-function: linear; animation-iteration-count: infinite; }
   .rf-all { animation-name: rf-fade; }
   .rf-s1 { animation-name: rf-s1; } .rf-s2 { animation-name: rf-s2; } .rf-s3 { animation-name: rf-s3; }
   .rf-c1 { animation-name: rf-c1; } .rf-c2 { animation-name: rf-c2; } .rf-c3 { animation-name: rf-c3; }
@@ -236,6 +244,8 @@ h4 { margin: 0; font-size: 1.05rem; line-height: 1.3; font-weight: 500; font-str
   .rg-top { animation-name: rg-crush; } .rg-bulb { animation-name: rg-bulb; } .rg-swell { animation-name: rg-swell; }
   .rg-rib-l { animation-name: rg-rib-l; } .rg-rib-r { animation-name: rg-rib-r; }
   .rg-early { animation-name: rg-early; } .rg-late { animation-name: rg-late; }
+  .lb-pin { animation-name: lb-pin; } .lb-collar { animation-name: lb-collar; } .lb-mark { animation-name: lb-mark; }
+  .lb-barrel { animation-name: lb-swage; } .lb-tail { animation-name: lb-snap; } .lb-tool { animation-name: lb-tool; }
 }
 /* both: the loop's fade, the step that is lit and its line of words */
 @keyframes rf-fade { 0% { opacity: 0; } 3%, 96% { opacity: 1; } 100% { opacity: 0; } }
@@ -277,6 +287,15 @@ h4 { margin: 0; font-size: 1.05rem; line-height: 1.3; font-weight: 500; font-str
 @keyframes rg-rib-r { 0%, 64% { transform: translateX(-1.5px); } 71%, 100% { transform: translateX(0); } }
 @keyframes rg-early { 0%, 62% { opacity: 1; } 65%, 100% { opacity: 0; } }
 @keyframes rg-late { 0%, 73% { opacity: 0; } 76%, 100% { opacity: 1; } }
+/* the lockbolt. Insert: the pin comes down through the flange and the rail. Collar: the collar
+   comes up onto the pin's tail. Swage: the tool comes up over the collar and squeezes its barrel
+   onto the pin, the tail breaks, and the tool leaves with it. */
+@keyframes lb-pin { 0%, 6% { transform: translateY(-15px); opacity: 0; } 9% { opacity: 1; } 22%, 100% { transform: translateY(0); opacity: 1; } }
+@keyframes lb-collar { 0%, 29% { transform: translateY(17px); opacity: 0; } 32% { opacity: 1; } 47%, 100% { transform: translateY(0); opacity: 1; } }
+@keyframes lb-mark { 0%, 47% { opacity: 0; } 50%, 100% { opacity: 1; } }
+@keyframes lb-tool { 0%, 56% { transform: translateY(28px); opacity: 0; } 59% { opacity: 1; } 64%, 66% { transform: translateY(5px); opacity: 1; } 74%, 78% { transform: translateY(0); } 86% { opacity: 1; } 88%, 100% { transform: translateY(28px); opacity: 0; } }
+@keyframes lb-swage { 0%, 66% { transform: scaleX(1); } 74%, 100% { transform: scaleX(.84); } }
+@keyframes lb-snap { 0%, 75% { transform: translateY(0); opacity: 1; } 77%, 78% { transform: translateY(2.5px); } 86% { opacity: 1; } 88%, 100% { transform: translateY(30.5px); opacity: 0; } }
 
 /* the chart */
 .chartbox { display: grid; gap: .8rem; }
@@ -341,6 +360,7 @@ td.num { white-space: nowrap; color: var(--ink); font: 400 .9rem/1.6 var(--mono)
   .rivetfilm text { font-size: 3.4px; }
   .rivetfilm .quiet { font-size: 3px; }
   .rivetfilm .rf-c1, .rivetfilm .rf-c2, .rivetfilm .rf-c3 { display: none; }
+  .rivetfilm .price text:not(.quiet) { font-size: 4px; }
   table, thead, tbody, tr, th, td { display: block; }
   thead { display: none; }
   tr { border-bottom: 1px solid var(--rule); padding: .7rem 0; }
@@ -365,7 +385,7 @@ td.num { white-space: nowrap; color: var(--ink); font: 400 .9rem/1.6 var(--mono)
   .pair { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 3.5rem; align-items: center; }
   .pair.flip { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
   .pair.flip .plate { order: 2; }
-  .duo { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3.5rem; }
+  .trio { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3.5rem; }
   #improves { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 3.5rem; align-items: start; }
   #improves .sec { margin-bottom: 0; }
   #improves .chartbox { padding-top: 1.1rem; border-top: 1px solid var(--ink); }
@@ -374,4 +394,13 @@ td.num { white-space: nowrap; color: var(--ink); font: 400 .9rem/1.6 var(--mono)
   .titleblock dl > div { border-top: 0; border-left: 1px solid var(--ink); }
   .titleblock dl > div:first-child { border-left: 0; }
   .titleblock dl > div:last-child:nth-child(odd) { grid-column: auto; }
+}
+/* three schematics abreast on a wide screen: each plate is narrow, so its labels are set larger
+   and the line of words under the steps is left to the points below it, as on a phone */
+@media (min-width: 80rem) {
+  .trio { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.25rem; }
+  .trio .rivetfilm text { font-size: 3.6px; }
+  .trio .rivetfilm .quiet { font-size: 2.9px; }
+  .trio .rivetfilm .rf-c1, .trio .rivetfilm .rf-c2, .trio .rivetfilm .rf-c3 { display: none; }
+  .trio .rivetfilm .price text:not(.quiet) { font-size: 4px; }
 }
