@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-10",
+  "commit": "this",
+  "title": "Line Q: line P under task 423's skirted shade canopy C1, every arm planned under its 3.40 m ceiling",
+  "direction": "rover-cell",
+  "status": "candidate",
+  "changed": "Task 423's canopy C1 on line P's platforms as the layout's canopy: half a roof (underside 3.45 m), a side and a +Y skirt and two masts a platform, 1,550.2 kg a platform, stowed in a 2.85 m band; the roof, skirts, masts and a cell-wide ceiling at 3.45 m are obstacles to every arm at C16's 50 mm in the checker, planner, verifier and physics; masts moved off module_arm_a's swing",
+  "why": "Direct sun on the depth cameras is the largest site cause on record (411); under C1 no rail or module look sees direct sun at sun >= 15 deg (worst look 15.5 klux), and the arms must stay under the roof to have it. Every gate of task 430 holds on seed 1: mix 16.337 s a module, platforms 7,104.9 / 6,287.5 kg, C16, physics clip-free on both types; seed 2's bay of 8 blocks in the scheduler (see docs/rover-cell-line-q/README.md)",
+  "competed_with": "rover_cell_line_p",
+  "layout": {
+    "path": "rover_cell/layouts/rover_cell_line_q.json",
+    "sha256": "6c1f4fdaca8b09093c109b1cb3ba999cb20e78d9b8399388a36a21ffcf57b24e"
+  },
+  "plan": {
+    "path": "rover_cell/plans/rover_cell_line_q.json",
+    "sha256": "b2449c9723e22fba42ebee44155e9cb68628f681495782132d3344e663c31fbd"
+  },
+  "scores": "rover_cell/scores/rover_cell_line_q.json"
+}

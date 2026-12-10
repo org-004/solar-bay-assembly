@@ -1,6 +1,6 @@
 # A shade canopy over the rail and module stations (task 423)
 
-**Since task 430:** C1 is in the chosen line, line Q (v60, `docs/rover-cell-line-q/`), as the
+**Since task 430:** C1 is in line Q (a candidate version, `docs/rover-cell-line-q/`), as the
 layout's `canopy`. There it is an obstacle to every arm, the arms are planned under a 3.45 m ceiling
 less C16, and the masts are moved off module_arm_a's swing. This page is 423's design on line K,
 kept as it was.

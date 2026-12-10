@@ -3,8 +3,9 @@
 Task 423 designed a skirted shade canopy for the stations (C1, `docs/rover-cell-canopy/`). It
 works only if the arms stay under a 3.40 m ceiling, and line K's committed plan swung a module arm
 to 4.725 m. Line Q is line P (task 409, v58) with C1 on its platforms as the layout's `canopy`
-(`layout/layout_parts.h`, `Canopy`). The arms are planned under the canopy, and Q is the chosen
-version (v60).
+(`layout/layout_parts.h`, `Canopy`). The arms are planned under the canopy, and Q
+lands as a candidate version (`rover_cell/versions/rover_cell_line_q.json`, numbered on main). It
+is not promoted: see "Seed 2" below.
 
     python3 -I docs/rover-cell-line-q/make_line_q.py          # rover_cell/layouts/rover_cell_line_q.json
     python3 -I rover_cell/bay_count/make_m8.py rover_cell_line_q
@@ -37,7 +38,7 @@ version (v60).
 
 ## Figures (P → Q, the committed plans, seed 1)
 
-| | P (v58) | Q (v60) |
+| | P (v58) | Q |
 |---|---|---|
 | bay of 9, cycle_s | 140.444 s | 142.424 s |
 | bay of 8, cycle_s | 132.139 s | 135.300 s |
@@ -56,6 +57,22 @@ version (v60).
 
 The ceiling costs 0.303 s a module over the mix (1.9 %). Most of it is in the bay of 8 (+3.16 s a
 bay against +1.98 s at 9). Seconds and kilograms are spent inside the gates, as the intent allows.
+
+Q's transport run (`tools/video/transport.sh rover_cell_line_q`, both LCG rollbacks legal, drive
+tandem 28,512 / 26,609 lb) is kept as `transport_rover_cell_line_q.json`; `docs/transport/` stays
+the chosen version's until Q is promoted.
+
+## Seed 2 (task 452's promotion gate)
+
+`promote.py gates` also asks for `plan_layout --seed 2 --summary` of both types. The bay of 9 plans
+(`seed2_rover_cell_line_q.txt`: exit 0, complete). The bay of 8 does not
+(`seed2_rover_cell_line_q_m8.txt`: exit 1): in bay 1 the scheduler deadlocks. nut_arm_0's step 83
+(back to wait) gives way to module_arm_b's step 96 (set module 6), whose held module passes
+0.0530 m from nut_arm_0's link 2, and step 96 waits behind the tube's move to stage 5, which waits
+for every arm at its wait pose. P_m8 plans at seed 2 (cycle 132.91 s), so the lower paths under the
+ceiling expose it; it is a give-way cycle in the scheduler (`layout/layout_plan.cc`), not a fault of
+the canopy's clearances. Until it is fixed, or Q's layout is changed and re-planned, Q cannot be
+promoted, and line P stays the chosen version.
 
 ## Light (R5, `docs/rover-cell-canopy/canopy.py`)
 
