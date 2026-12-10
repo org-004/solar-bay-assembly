@@ -43,6 +43,10 @@ import subprocess
 import sys
 from xml.sax.saxutils import escape as xml_escape
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+                                "tools", "evolution"))
+import gates as gate_rules  # noqa: E402  (task 453)
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 OUT_MD = "site/improvement/README.md"
@@ -140,7 +144,7 @@ def named(card, name):
     return None
 
 
-def figures_of(card, layout):
+def figures_of(card, layout, rules=None):
     """Seconds a module (mix, or one bay type), mass in transit (whole cell or robotics) and gates."""
     f = {"s_mix": named(card, "s_per_module"), "cycle_s": named(card, "cycle_s"),
          "bay_modules": (layout or {}).get("bay_modules", 9), "whole": "cell_mass" in card}
@@ -148,7 +152,9 @@ def figures_of(card, layout):
     mass = named(card, "mass_in_transit_kg")
     f["mass_whole"] = mass if f["whole"] else None
     f["mass_robotics"] = named(card, "robotics_in_transit_kg") if f["whole"] else mass
-    gates = card.get("gates") or []
+    # Task 453: a ruled gate's limit and verdict from layout/gate_rules.json at the card's commit (a card written
+    # before it holds them, and is read as it was written when that commit has no rules).
+    gates = gate_rules.gates(card, rules or {})
     f["gates_pass"] = all(g.get("pass") for g in gates) if gates else None
     f["gate_s"] = next((g for g in gates if g.get("name") == "s_per_module"), None)
     return f
@@ -177,7 +183,7 @@ def card_at(commit, version_id, entry=None):
     if card is None:
         return None
     layout = json_at(commit, v["layout"]["path"]) if v.get("layout") else None
-    return figures_of(card, layout)
+    return figures_of(card, layout, gate_rules.rules_of(at(commit, gate_rules.RULES)))
 
 
 # ---------------------------------------------------------------- the ledger

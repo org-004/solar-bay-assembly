@@ -7,9 +7,13 @@
     python3 tools/publish/publish.py check [--all]   # tools/check.sh's step "derived" on a branch
     python3 tools/publish/publish.py restore         # put origin/main's derived files and blocks back
     python3 tools/publish/publish.py list            # every path (and block) the job owns
+    python3 tools/publish/publish.py audit [NAME ...] # task 453: run each generator under the audit hook, hold
+                                                     # what it read to what it declares, edit its probe
 
 GENERATORS is the inventory in code; tools/publish/README.md is the same inventory with what each reads and
-its times (publish_test holds the two to each other). A generator's outputs are whole files or marked blocks
+its times (publish_test holds the two to each other). Task 453: each generator reruns only when the
+fingerprint of what it declares it reads moved (tools/publish/inputs.py; the site models by their own stamps,
+the rest by tools/publish/stamps.json), and the audit catches a read it does not declare. A generator's outputs are whole files or marked blocks
 of a file whose other lines are written by hand (README.md's results, site/README.md's figure blocks, the cost
 study's output and summary blocks).
 
@@ -247,7 +251,7 @@ def _recordings():
 IMPROVEMENT_HISTORY = ["rover_cell/versions.json", "versions/versions.json", "rover_cell/scores", "rover_cell/layouts",
                        "scores", "layouts",     # the cards and layouts before the move of 12-04
                        "*_m8.json", "rover_cell/bay_count", "bay_count", "tools/evolution/bay_types.py",
-                       "layout/scorecard_mix.cc", "layout/scorecard_mix.h"]
+                       "layout/scorecard_mix.cc", "layout/scorecard_mix.h", "layout/gate_rules.json"]
 LEDGER = ["site/ledger/runs.csv", "site/ledger/turns.csv"]
 
 GENERATORS = (
@@ -296,7 +300,8 @@ GENERATORS = (
         lambda out, force: [["tools/evolution/pages.py", "write"]],
         lambda out, force: [["tools/evolution/pages.py", "write"]],
         ["tools/evolution/pages.py", "check"],
-        reads=["tools/evolution/pages.py", "rover_cell/versions.json", "rover_cell/scores/*.json",
+        reads=["tools/evolution/pages.py", "tools/evolution/gates.py", "layout/gate_rules.json",
+               "rover_cell/versions.json", "rover_cell/scores/*.json",
                "field_placement/recording.json", "docs/site/site.json", "docs/transport/transport.json",
                "docs/site-cell-window/site_cell_window.txt", "docs/site-benban/benban_cases.json",
                "docs/site-benban/benban_night.json"],
@@ -307,14 +312,15 @@ GENERATORS = (
         lambda out, force: [["site/improvement/improvement.py"]],
         lambda out, force: [["site/improvement/improvement.py"]],
         ["site/improvement/improvement.py", "--check"],
-        reads=["site/improvement/improvement.py", "rover_cell/versions.json"] + LEDGER,
+        reads=["site/improvement/improvement.py", "tools/evolution/gates.py", "rover_cell/versions.json"] + LEDGER,
         keys=[["site/improvement/improvement.py", "--inputs"]], history=IMPROVEMENT_HISTORY,
         probe="site/ledger/turns.csv"),
     Gen("new-part", ["site/improvement/new_part.md"], [], None,
         lambda out, force: [["site/improvement/new_part.py"]],
         lambda out, force: [["site/improvement/new_part.py"]],
         ["site/improvement/new_part.py", "--check"],
-        reads=["site/improvement/new_part.py", "site/improvement/improvement.py", "site/improvement/analogues.csv"]
+        reads=["site/improvement/new_part.py", "site/improvement/improvement.py", "tools/evolution/gates.py",
+               "site/improvement/analogues.csv"]
         + LEDGER,
         keys=[["site/improvement/new_part.py", "--inputs"]], history=IMPROVEMENT_HISTORY,
         probe="site/improvement/analogues.csv"),

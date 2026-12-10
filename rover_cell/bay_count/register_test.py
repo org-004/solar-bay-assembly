@@ -65,6 +65,8 @@ def scratch(name, other):
     shutil.copytree("rover_cell/bay_count", os.path.join(root, "rover_cell", "bay_count"))
     shutil.copytree("rover_cell/physics_check", os.path.join(root, "rover_cell", "physics_check"))
     shutil.copytree("rover_cell/versions", os.path.join(root, "rover_cell", "versions"))
+    os.makedirs(os.path.join(root, "layout"))
+    shutil.copy("layout/gate_rules.json", os.path.join(root, "layout"))   # the gates' rules (task 453)
     for n in (name, name + "_m8"):
         for d in ("layouts", "plans", "scores", "physics"):
             os.makedirs(os.path.join(root, "rover_cell", d), exist_ok=True)

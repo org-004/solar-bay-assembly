@@ -34,6 +34,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import bay_types  # noqa: E402
+import gates as gate_rules  # noqa: E402
 import registry  # noqa: E402
 
 MIX_LIMIT_S = 18.0
@@ -86,7 +87,7 @@ def gates(root, name):
         out.append(("landed", None))
     if entry.get("direction") != "rover-cell":
         card = registry.load(os.path.join(root, entry["scores"]))
-        bad = [g["name"] for g in card.get("gates", []) if not g.get("pass")]
+        bad = gate_rules.failing(card, gate_rules.rules(root))
         out.append(("scorecard", "fails a gate: %s" % ", ".join(bad) if bad or not card.get("gates") else None))
         return out
     names = (name, bay_types.twin(name))

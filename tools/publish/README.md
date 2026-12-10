@@ -6,8 +6,9 @@ rest of the tree, and that every branch would otherwise rewrite, is written afte
 and adds its own new files (a version's scorecard, GIF and records; a run's record).
 
 - **The job** (`publish.yml`, one run at a time, never cancelled midway): `tools/publish/publish.py run` reruns,
-  at `main`'s head, each generator below whose outputs are not the tree's (the site models by their
-  fingerprints, the pages always: under a second each); then every generator's `--check` must pass;
+  at `main`'s head, each generator below whose outputs are not the tree's: whose fingerprint of what it reads
+  moved since it last ran (task 453: the site models by their own stamps, the other four by theirs in
+  `tools/publish/stamps.json`); then every generator's `--check` must pass;
   `tools/publish/push.sh` commits only the derived files that changed, as `Publish: <generators> at <short sha>`,
   and pushes it. When `main` moved meanwhile it rebases that commit onto the new head (it touches only derived
   files, so it applies) and pushes again: never forced, 5 tries. Then `landing.yml` builds and deploys the
@@ -20,7 +21,8 @@ and adds its own new files (a version's scorecard, GIF and records; a run's reco
   have is the branch's own) and prints the paths and the one command that puts `origin/main`'s back, keeping
   every other edit: `python3 tools/publish/publish.py restore`. It then proves, in a temporary worktree of HEAD
   with the uncommitted changes (under the git directory), that each generator whose inputs the branch changed
-  still runs (column "proof"). It never fails a branch on a stale derived file. `--all` proves every generator.
+  still runs (column "proof"), and that it read no file it does not declare (the audit below). It never fails
+  a branch on a stale derived file. `--all` proves and audits every generator, each probe included.
 - `python3 tools/publish/publish.py list` prints every path the job owns; `GENERATORS` in `publish.py` is this
   table in code, and `//tools:publish_test` holds the two to each other.
 
@@ -33,14 +35,36 @@ also ffmpeg and DejaVu fonts, which `films.py` installs with `apt-get` on a runn
 
 | generator | files it writes | command | what it reads | CI runner | proof (check.sh) |
 |---|---|---|---|---|---|
-| versions | `rover_cell/versions.json`, `docs/evolution/vNN.gif` (each new version's captioned recording; it removes `rover_cell/versions/<layout>.gif`, the uncaptioned one the branch added) | `python3 tools/evolution/registry.py write`, always (task 452). First: every other generator reads `rover_cell/versions.json` | `rover_cell/versions/*.json` (one a version, `directions.json`), the previous `rover_cell/versions.json` (the numbers given), main's first-parent history (landing order of the new files), `pages.py caption`, `tools/evolution/caption.sh` (ffmpeg, DejaVu) | under 1 s; a caption a few seconds | the same |
+| versions | `rover_cell/versions.json`, `docs/evolution/vNN.gif` (each new version's captioned recording; it removes `rover_cell/versions/<layout>.gif`, the uncaptioned one the branch added) | `python3 tools/evolution/registry.py write` (task 452), when its stamp is not the tree's (task 453). First: every other generator reads `rover_cell/versions.json` | `rover_cell/versions/*.json` (one a version, `directions.json`), the previous `rover_cell/versions.json` (the numbers given), main's first-parent history (landing order of the new files), `pages.py caption`, `tools/evolution/caption.sh` (ffmpeg, DejaVu) | under 1 s; a caption a few seconds | the same |
 | site-films | `docs/site/{site.gif,site_close.gif,site.json,films_fingerprint.json}`, `docs/landing/{site.mp4,site.jpg}`, `docs/landing/films.json` (entry `films.site`; its other entries are the branches'), `docs/site-benban/{benban_night.gif,benban_night_frames.png,benban_night.json}` | `python3 tools/publish/films.py run site benban` for the films whose stamp in `docs/site/films_fingerprint.json` is not the tree's: `tools/video/site_film.sh` (site) and `CASES=0 tools/video/site_film_second.sh` (benban). Next after versions, because `site_film.sh` refuses a tree whose `site/` has changes and pages reads `site.json` | site: the site model as for site-figures (`site_figures.fingerprint`) with `site/site_film.py`, `tools/video/site_film.sh`, `tools/video/landing_films.sh`; benban: the Benban cases' inputs (`site_figures.site_fingerprint`: every window of `site/sites/benban_16_2.json`, its weather, the model's code) with `site/site_film.py`, `tools/video/site_film_second.sh`; a stamp also holds the hash of the film's record (`site.json`, `benban_night.json`) | when stale: about 3 min (162 s for both in an 8-core container; the runner's, with ffmpeg's install, in task 462's report); when fresh: under a second | `films.py proof`: each record, `site_check.py` and the film's figures without ffmpeg (about 70 s) |
 | site-cost | `docs/site-cost/README.md` (blocks: `site_cost output`, `summary`, `award`, `what the figures say`, `rover total`), `docs/site-cost/fingerprint.json` | `python3 -I docs/site-cost/site_cost.py --write`, when its stamp does not match the tree (`quick_check`) | the site model (`site/site_*.py`, `site_inputs.read`: `rover_cell/versions.json`, the chosen version's cards, `field_placement/records/mix_sweep.txt`, `interfaces/rover_envelope.json`, `site/reference_site.json`, `site/cell_parts.csv`, weather tables), `rover_cell/mass/rows.csv` (the chosen layout's rows), `docs/site-cost/{site_cost.py,prices.csv,assumptions.json}` | 12 s | the same `--write` (12-15 s) |
 | site-cell-window | `docs/site-cell-window/site_cell_window.txt`, `docs/site-cell-window/fingerprint.json`, `site/README.md` (block `site_cell_window.py --write`) | `python3 site/site_cell_window.py --write`, when its stamp does not match | the site model as above, `site/cell_noise.json`, `site/site_cell_window.py` | 51 s | `--quick` (every case to 3,000 bays, 5-6 s) |
 | site-figures | `docs/site-figures/{site_run,reset,reset_2.0,reset_5.0,move,weather,levers,sweep,assumptions,losses}.txt`, `docs/site-figures/inputs.json`, `docs/site-figures/manifest.json`, `docs/site-benban/benban_cases.json`, `site/README.md` (blocks `site_figures.py --write`: inputs, weather limits, weather windows, start month, losses, reset, crew, run, move, sweep, levers, benban, benban prose, assumptions) | `python3 site/site_figures.py --run [NAME ...]` for the outputs whose fingerprint is not the tree's (all of them after a new chosen version or a site model change), else `--write` when a block is stale | the site model as above (`site_figures.fingerprint`); Benban: `site/sites/benban_16_2.json` and its weather | 1,685 s (28 min) for every output; per output in `docs/site-figures/manifest.json` (`seconds`): assumptions 486, sweep 676, losses 119, weather 101, levers 99, reset 85, move 36, the rest 12-13; Benban the remainder | `--run run inputs` and one Benban window (`site_run.py --site`), then `--write` (about 20 s) |
-| pages | `README.md` (block `BEGIN results`), `rover_cell/progress.md`, `rover_cell/cycle.svg` | `python3 tools/evolution/pages.py write`, always | `rover_cell/versions.json`, `rover_cell/scores/*.json`, `field_placement/recording.json`, `docs/site/site.json`, `docs/transport/transport.json`, `docs/site-cell-window/site_cell_window.txt`, `docs/site-benban/{benban_cases,benban_night}.json`, the site model's code | under 1 s | the same (0.1 s) |
-| improvement | `site/improvement/README.md`, `site/improvement/improvement.svg` | `python3 site/improvement/improvement.py`, always | `rover_cell/versions.json` and `rover_cell/scores/` through git's history, `site/ledger/{runs,turns}.csv` | 1 s | the same (1 s) |
-| new-part | `site/improvement/new_part.md` | `python3 site/improvement/new_part.py`, always | `site/improvement/analogues.csv`, the ledger and the cards through git (as improvement) | under 1 s | the same (0.1 s) |
+| pages | `README.md` (block `BEGIN results`), `rover_cell/progress.md`, `rover_cell/cycle.svg` | `python3 tools/evolution/pages.py write`, when its stamp is not the tree's | `rover_cell/versions.json`, `rover_cell/scores/*.json`, `field_placement/recording.json`, `docs/site/site.json`, `docs/transport/transport.json`, `docs/site-cell-window/site_cell_window.txt`, `docs/site-benban/{benban_cases,benban_night}.json`, the site model's code | under 1 s | the same (0.1 s) |
+| improvement | `site/improvement/README.md`, `site/improvement/improvement.svg` | `python3 site/improvement/improvement.py`, when its stamp is not the tree's | `rover_cell/versions.json`, and through git's history only the records it shows: each step's and candidate's registering commit, the chosen cards' re-scorings, the bay-type episode (`improvement.py --inputs` prints their fingerprint), `site/ledger/{runs,turns}.csv`, `layout/gate_rules.json` at each card's commit | 1 s | the same (1 s) |
+| new-part | `site/improvement/new_part.md` | `python3 site/improvement/new_part.py`, when its stamp is not the tree's | `site/improvement/analogues.csv`, the ledger and the cards through git (as improvement) | under 1 s | the same (0.1 s) |
+
+## What each generator reads, and the audit (task 453)
+
+Each generator of `GENERATORS` declares what it reads (`tools/publish/inputs.py`): the files of the tree
+(`reads`: patterns, or for a site model the files its own fingerprint covers), what it reads through git's history
+(`keys`: commands whose output joins the fingerprint, and `history`: the paths its git commands may name), the
+files it reads that are not inputs with the reason (`helpers`), and one input to edit (`probe`). The job reruns
+a generator only when that fingerprint moved: the site models keep it in their stamps (tasks 440, 462), versions,
+pages, improvement and new-part in `tools/publish/stamps.json` (one entry each: the fingerprint, a hash of the
+outputs it wrote, the commit it ran at; the job's, never a branch's). A push that changes none of a generator's
+inputs costs it the fingerprint's computing (about a second each).
+
+`python3 tools/publish/publish.py audit [NAME ...]` (and `check` for each generator it proves) runs the
+generator's proof in a worktree with `tools/publish/audit/sitecustomize.py` on `PYTHONPATH`, a Python audit hook
+recording every file its processes open or list and every command they start. It fails on a file of the tree
+read that is not a declared input, output or helper, and on a git command naming a path outside `history`;
+then it appends a line end to `probe` and fails unless the fingerprint moved and the generator is stale (the
+job would rerun it). About 2.5 min for all eight on 4 cores (site-films' proof 83 s). A generator that starts
+reading a new file fails the check until it declares it.
+
+The improvement page (task 453, R2) names the newest commit among the steps and candidates it shows, not the
+newest commit that touched the registry or any card, so a commit that changes none of them leaves it as it was.
 
 ## Derived files a branch keeps (R7 and the dead ends)
 

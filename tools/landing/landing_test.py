@@ -20,6 +20,8 @@ import sys
 import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "evolution"))
+import gates as gate_rules  # noqa: E402  (task 453: a gate's limit and verdict from layout/gate_rules.json)
 TREE = os.path.dirname(os.path.dirname(HERE))
 MAX_BYTES = 8 * 1000 * 1000
 FAILS = []
@@ -185,7 +187,7 @@ def sources(got):
                 fm = {m["name"]: m["value"] for m in load(fv[0]["scores"])["measures"]}
                 want["film_cycle_s"], want["film_arms"] = fm["cycle_s"], fm["arms"]
 
-    for g in card["gates"]:
+    for g in gate_rules.gates(card, gate_rules.rules(TREE)):
         scale = 1000.0 if g["unit"] == "m" else 1.0
         want["gate." + g["name"]] = (g["figure"], scale)
         want["limit." + g["name"]] = (g["limit"], scale)

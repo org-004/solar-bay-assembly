@@ -62,7 +62,8 @@ filegroup(
         "//physics:__pkg__",
     ],
     # mass/rows.csv: the whole cell's mass in transit (layout/cell_mass.h, task 329).
-    srcs = glob(["scores/*.json"], allow_empty = True) + ["mass/rows.csv"],
+    # layout/gate_rules.json: the limits of the gates a card holds the figure of (task 453).
+    srcs = glob(["scores/*.json"], allow_empty = True) + ["mass/rows.csv", "//layout:gate_rules.json"],
 )
 
 filegroup(
@@ -147,7 +148,9 @@ py3_test(
         "bay_count/m8_test.py",
         "bay_count/make_m8.py",
         "physics_check/chosen_physics_test.py",
+        "//layout:gate_rules.json",
         "//tools:evolution/bay_types.py",
+        "//tools:evolution/gates.py",
         "//tools:evolution/promote.py",
         "//tools:evolution/registry.py",
         "versions.json",

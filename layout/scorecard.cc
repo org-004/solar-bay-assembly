@@ -25,6 +25,7 @@
 
 #include "bay/flat_rack.h"
 #include "layout/cell_mass.h"
+#include "layout/gate_rules.h"
 #include "layout/layout.h"
 #include "layout/layout_bays.h"
 #include "layout/layout_check.h"
@@ -569,19 +570,15 @@ std::optional<Scorecard> ComputeScorecardWithReport(
   Gate load;
   load.name = "mass_in_transit_kg";
   load.figure = mass;
-  load.limit = flat_rack::kTransitMassLimitKg;
   load.unit = "kg";
-  load.holds = "<=";
-  load.pass = load.figure <= load.limit;
-  load.basis = "the owner's gate for one platform on its own truck, 10,700 kg (2026-12-09; run 413: "
-               "a tandem low-deck rollback's drive tandem)";
+  load.basis = kRoboticsInTransit;
+  ApplyGateRule(&load);  // layout/gate_rules.json (task 453)
   const std::optional<std::vector<ArmTorque>> torque = ComputeArmTorque(layout, plan, paths, error);
   if (!torque) return std::nullopt;
   card.torque = *torque;
   card.gates = {rows, clearance, load, TorqueGate(card.torque)};
   if (zones) card.gates.insert(card.gates.begin() + 2, work);
-  card.pass = true;
-  for (const Gate& g : card.gates) card.pass = card.pass && g.pass;
+  ApplyGateRules(&card);
   return card;
 }
 
@@ -611,7 +608,8 @@ std::string ScorecardText(const Scorecard& card) {
   table = {{"gate", "figure", "limit", "unit", "pass", "basis"}};
   for (const Gate& g : card.gates) {
     table.push_back({g.name, Num(g.figure), g.holds + " " + Num(g.limit), g.unit,
-                     g.pass ? "pass" : "FAIL", g.basis});
+                     g.pass ? "pass" : "FAIL",
+                     GateRuleOf(g.name) ? g.basis + "; " + GateRuleOf(g.name)->rule : g.basis});
   }
   out += Aligned(table);
   if (!card.torque.empty()) out += "\n" + TorqueText(card.torque);
