@@ -1,14 +1,14 @@
 {
  "about": "Written by tools/video/transport.sh (tools/video/transport.py); README's transport section is written from it by tools/evolution/pages.py. Masses from the chosen version's scorecard, the rover from interfaces/rover_envelope.json, the fleet from site/reference_site.json, trucks from docs/transport/vehicles.json.",
  "command": "tools/video/transport.sh",
- "commit": "260133c+",
- "version": "v60",
- "layout": "rover_cell_line_q",
+ "commit": "bbdac53+",
+ "version": "v61",
+ "layout": "rover_cell_line_q_saxm",
  "cell": {
-  "mass_kg": 13392.5,
+  "mass_kg": 13393.6,
   "loads_kg": {
-   "a": 7104.9,
-   "b": 6287.5
+   "a": 7105.5,
+   "b": 6288.1
   },
   "stowed_top_m": {
    "a": 2.8736,
@@ -16,10 +16,10 @@
   },
   "centre_of_mass": {
    "a": {
-    "kg": 7104.9,
+    "kg": 7105.5,
     "com_m": -0.4827,
     "placed_kg": 4568.3,
-    "assumed_kg": 2536.7,
+    "assumed_kg": 2537.2,
     "rows": [
      [
       "KUKA KR 20 R1810-2: rail arms (rail_arm_0/1)",
@@ -108,6 +108,12 @@
      [
       "electric vacuum pump Schmalz ECBPi 12 24V-DC (10.03.01.00364), module gripper a",
       1.55,
+      0.0,
+      "ours: mid-skid, no place in the layout"
+     ],
+     [
+      "suction cups Schmalz SAXM 100 ED-85 G1/4-IG (10.01.19.00009), module gripper a",
+      0.541,
       0.0,
       "ours: mid-skid, no place in the layout"
      ],
@@ -438,10 +444,10 @@
     ]
    },
    "b": {
-    "kg": 6287.5,
-    "com_m": -0.3362,
+    "kg": 6288.1,
+    "com_m": -0.3361,
     "placed_kg": 3866.1,
-    "assumed_kg": 2421.5,
+    "assumed_kg": 2422.0,
     "rows": [
      [
       "KUKA KR 210 R2700-2: module arm (module_arm_b)",
@@ -524,6 +530,12 @@
      [
       "electric vacuum pump Schmalz ECBPi 12 24V-DC (10.03.01.00364), module gripper b",
       1.55,
+      0.0,
+      "ours: mid-skid, no place in the layout"
+     ],
+     [
+      "suction cups Schmalz SAXM 100 ED-85 G1/4-IG (10.01.19.00009), module gripper b",
+      0.541,
       0.0,
       "ours: mid-skid, no place in the layout"
      ],
@@ -830,27 +842,27 @@
     "skids": [
      "a"
     ],
-    "load_kg": 7104.9,
+    "load_kg": 7105.5,
     "com_m": -0.4827,
     "com_behind_m": 0.4827,
-    "gross_kg": 19338.3,
+    "gross_kg": 19338.9,
     "height_m": 4.0738,
-    "steer_lb": 14121.6,
-    "tandem_lb": 28512.0,
-    "tandem_lb_heavy_end_forward": 26222.2,
+    "steer_lb": 14121.8,
+    "tandem_lb": 28513.2,
+    "tandem_lb_heavy_end_forward": 26223.2,
     "deck_height_m": 1.20015,
     "legal": true,
     "margins": {
      "mass": {
-      "figure": 7104.9,
+      "figure": 7105.5,
       "limit": 10700.0,
-      "margin": 3595.1,
+      "margin": 3594.5,
       "unit": "kg"
      },
      "drive tandem": {
-      "figure": 28512.0068,
+      "figure": 28513.1782,
       "limit": 34000,
-      "margin": 5487.9932,
+      "margin": 5486.8218,
       "unit": "lb"
      },
      "height": {
@@ -868,12 +880,12 @@
     },
     "tightest": "height",
     "winch": {
-     "pull_lb": 15289.4,
+     "pull_lb": 15290.7,
      "winch_lb": 20000,
-     "margin_lb": 4710.6,
+     "margin_lb": 4709.3,
      "mu": 0.8,
      "angle_deg": 11.0,
-     "pull_poly_lb": 6063.9,
+     "pull_poly_lb": 6064.4,
      "winch_option_lb": 30000
     }
    },
@@ -882,27 +894,27 @@
     "skids": [
      "b"
     ],
-    "load_kg": 6287.5,
-    "com_m": -0.3362,
-    "com_behind_m": 0.3362,
-    "gross_kg": 18520.9,
+    "load_kg": 6288.1,
+    "com_m": -0.3361,
+    "com_behind_m": 0.3361,
+    "gross_kg": 18521.5,
     "height_m": 4.0738,
-    "steer_lb": 14223.0,
-    "tandem_lb": 26608.6,
-    "tandem_lb_heavy_end_forward": 25197.3,
+    "steer_lb": 14223.3,
+    "tandem_lb": 26609.5,
+    "tandem_lb_heavy_end_forward": 25198.5,
     "deck_height_m": 1.20015,
     "legal": true,
     "margins": {
      "mass": {
-      "figure": 6287.5,
+      "figure": 6288.1,
       "limit": 10700.0,
-      "margin": 4412.5,
+      "margin": 4411.9,
       "unit": "kg"
      },
      "drive tandem": {
-      "figure": 26608.606,
+      "figure": 26609.5382,
       "limit": 34000,
-      "margin": 7391.394,
+      "margin": 7390.4618,
       "unit": "lb"
      },
      "height": {
@@ -920,12 +932,12 @@
     },
     "tightest": "height",
     "winch": {
-     "pull_lb": 13530.4,
+     "pull_lb": 13531.7,
      "winch_lb": 20000,
-     "margin_lb": 6469.6,
+     "margin_lb": 6468.3,
      "mu": 0.8,
      "angle_deg": 11.0,
-     "pull_poly_lb": 5366.3,
+     "pull_poly_lb": 5366.8,
      "winch_option_lb": 30000
     }
    }
@@ -1663,7 +1675,7 @@
  "pictures": {
   "cell": {
    "path": "docs/transport/cell.png",
-   "bytes": 153293,
+   "bytes": 153285,
    "width": 1200,
    "camera": {
     "lookat": [
@@ -1680,7 +1692,7 @@
   },
   "working": {
    "path": "docs/transport/working.png",
-   "bytes": 159536,
+   "bytes": 159335,
    "width": 1200,
    "camera": {
     "lookat": [
@@ -1715,7 +1727,7 @@
   },
   "system": {
    "path": "docs/transport/system.png",
-   "bytes": 191710,
+   "bytes": 191711,
    "width": 1200,
    "camera": {
     "lookat": [
