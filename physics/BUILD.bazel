@@ -27,7 +27,7 @@ MODELS_COMMON = ["//models:common.xml"]
 # (layout/layout_model.h). docs/layout.md explains the layouts.
 # The registry of versions travels with the layouts: which layout is chosen
 # is read there (layout/layout.h, ChosenLayout), not in a layout file.
-# A portal rover reads its figures from run 105's portal envelope, superseded
+# A body rover reads its wheels from the envelope (task 436); a portal rover reads its figures from run 105's portal envelope, superseded
 # by run 145 and kept for the portal cells (layout/layout_rover.h).
 #
 # The tests that never open the registry (traced with strace in task 435) take
@@ -36,6 +36,7 @@ MODELS_COMMON = ["//models:common.xml"]
 # the registry fails on the missing file (ChosenLayout: "cannot open the file"): give
 # it LAYOUT_FILES.
 LAYOUT_ONLY_FILES = ["//rover_cell:layout_files"] + [
+    "//interfaces:rover_envelope.json",
     "//interfaces:rover_envelope_105_portal.json",
 ]
 

@@ -112,13 +112,38 @@ void ReadEnvelopeFigures(const std::string& fp, Rover* r) {
   }
 }
 
-Rover ReadRover(const Json& j, const std::string& path, int bay_modules) {
+// The body form's wheels from its envelope (layout/layout_rover.h,
+// BodyWheelFigures; task 436).
+void ReadWheelFigures(const std::string& fp, Rover* r) {
+  const std::string file = BodyEnvelopePath();
+  try {
+    const interfaces::RoverEnvelope env = interfaces::RoverEnvelope::Load(file);
+    for (const auto& [figure, field] : BodyWheelFigures()) {
+      RoverFigure fig;
+      fig.value = env.value(field);
+      if (!(fig.value > 0.0)) {
+        throw LayoutError(fp + "." + figure, "the envelope's " + field + " is not above zero");
+      }
+      // The envelope's own basis for each field is in the file.
+      fig.basis = "derived";
+      fig.source = file + ", field " + field;
+      r->figures[figure] = fig;
+    }
+  } catch (const LayoutError&) {
+    throw;
+  } catch (const std::exception& e) {
+    throw LayoutError(fp, "the rover's envelope (" + file + "): " + e.what());
+  }
+}
+
+Rover ReadRover(const Json& j, const std::string& path, int bay_modules, bool line) {
   Fields(j, path,
          {"does", "figures", "grips", "grip_length_m", "angle_pin_hold",
           "tube_in_path", "bay_out_path", "feeder", "drop_off", "basis",
           "source"},
          {"form", "rovers"});
   Rover r;
+  r.wheels = line && !j.contains("form");
   if (j.contains("form")) {
     r.form = String(j.at("form"), Sub(path, "form"));
     if (r.form != "portal") {
@@ -133,6 +158,12 @@ Rover ReadRover(const Json& j, const std::string& path, int bay_modules) {
   const std::vector<std::string>& names =
       IsPortal(r) ? PortalOwnFigureNames() : RoverFigureNames();
   for (const auto& [key, value] : figures.items()) {
+    const auto& wheels = BodyWheelFigures();
+    if (!j.contains("form") && std::any_of(wheels.begin(), wheels.end(),
+                                    [&](const auto& f) { return f.first == key; })) {
+      throw LayoutError(fp + "." + key, "read from the rover's envelope (" + BodyEnvelopePath() +
+                                            "), not written in the layout");
+    }
     if (std::find(names.begin(), names.end(), key) == names.end()) {
       const auto& env = PortalEnvelopeFigures();
       const bool from_env =
@@ -171,7 +202,11 @@ Rover ReadRover(const Json& j, const std::string& path, int bay_modules) {
     }
     r.figures[name] = fig;
   }
-  if (IsPortal(r)) ReadEnvelopeFigures(fp, &r);
+  if (IsPortal(r)) {
+    ReadEnvelopeFigures(fp, &r);
+  } else if (r.wheels) {
+    ReadWheelFigures(fp, &r);
+  }
   const std::string gp = Sub(path, "grips");
   const Json& grips = j.at("grips");
   Array(grips, gp);
@@ -305,7 +340,7 @@ Layout ReadRoverLaneLayout(const Json& top, Layout (*read)(const Json&)) {
     if (!top.contains(k)) throw LayoutError(k, "missing field");
   }
   const LaneState lane = ReadLane(top.at("rover_lane"), "rover_lane");
-  const Rover rover = ReadRover(top.at("rover"), "rover", BayModulesOf(top));
+  const Rover rover = ReadRover(top.at("rover"), "rover", BayModulesOf(top), top.contains("line"));
   const TubePlace tube = ReadTube(top.at("tube"), "tube");
 
   Json t = top;

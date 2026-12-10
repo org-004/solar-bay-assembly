@@ -77,6 +77,12 @@ TEST(ViewRover, TheChosenCellsRoverIsTheLooks) {
   const rover_look::Dims& d = picture.dims();
   EXPECT_NEAR(d.width, 2.0 * m.geom_size[3 * body], 1e-12);
   EXPECT_NEAR(d.length, 2.0 * m.geom_size[3 * body + 1], 1e-12);
+  // The drawn wheel is the checked one (task 436): the envelope's 0.728 m tyre.
+  const int wheel = Named(m, "holder_rover_wheel_ylo_neg");
+  ASSERT_GE(wheel, 0);
+  EXPECT_NEAR(d.wheel_radius, m.geom_size[3 * wheel + 2], 1e-12);
+  EXPECT_NEAR(d.wheel_half_width, m.geom_size[3 * wheel], 1e-12);
+  EXPECT_NEAR(2.0 * d.wheel_radius, 0.728, 1e-9);
   ASSERT_EQ(d.mast_y.size(), 2u);
   const std::vector<rover_look::Shape> expected = rover_look::Rover(d, 0.062);
 
