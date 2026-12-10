@@ -1,0 +1,850 @@
+{
+  "about": "The reference site of Program 5 (task 333): one real single-axis tracker site of about 100 MW, Bomen Solar Farm (NSW, Australia), rebuilt with today's 2,382 x 1,134 mm module in the owner's mix of bays. Every value carries its basis: published (a public source, URL in sources), derived (computed from other values, the arithmetic in 'how'), or ours (assumed here; listed with its basis and sensitivity in site/README.md). The site model (site/site_model.py) reads this file; the cell, the placement and the rover are read from their own programs' files at the tree, never from here.",
+  "why_typical": "Bomen is a utility single-axis tracker plant of the most common build: 100 MWac / 120 MWdc on about 250 ha of flat farmland, one module in portrait on Nextracker NX Horizon trackers (the reference tracker of library parts.md, about a quarter of the trackers sold in 2024), ground cover ratio 39.2 % inside the 25-45 % band trackers publish, central inverter stations in blocks, internal all-weather tracks. Sites of 50-200 MWac are the bulk of utility solar built in the US and Australia; one of 100 MWac sits in the middle of that range and its plans are public.",
+  "sources": {
+    "S1": {
+      "what": "Bomen Solar Farm, Response to Submissions (SSD-8835), NGH for Renew Estate, 2019: 120 MWdc, about 400,000 modules, about 4,500 trackers, up to 44 power conversion stations, internal all-weather access tracks, Nextracker NX Horizon, indicative layout GCR 39.2 %",
+      "url": "https://majorprojects.planningportal.nsw.gov.au/prweb/PRRestService/mp/01/getContent?AttachRef=SSD-8835%2120190226T085757.802+GMT"
+    },
+    "S2": {
+      "what": "Spark Renewables, Bomen Solar Farm: 120 MW DC / 100 MW AC, about 250 ha",
+      "url": "https://sparkrenewables.com/bomen-solar-farm/"
+    },
+    "S3": {
+      "what": "pv magazine, 2020-08-11: Bomen online; 310,576 bifacial Jinko modules, Nextracker trackers; construction June 2019, mechanical completion late January 2020",
+      "url": "https://www.pv-magazine.com/2020/08/11/ppa-linked-120-mw-solar-park-goes-online-in-australia"
+    },
+    "S4": {
+      "what": "JinkoSolar JKM610-635N-66HL4M-(V) datasheet: 2382 x 1134 x 35 mm, 610-635 Wp; 31 pcs a pallet, 620 a 40 ft HQ container",
+      "url": "https://www.jinkosolar.com/uploads/JKM610-635N-66HL4M-(V)-F2-EN.pdf"
+    },
+    "S5": {
+      "what": "Finley NSW solar farm DA drawings (Nextracker NX Horizon 1P): rows of 78 modules (3 strings of 26), 4 m wide internal roads, 10 m clearance fence to module, pitch 7 m at GCR 31.1 %",
+      "url": "https://apps.planningportal.nsw.gov.au/prweb/PRRestService/DocMgmt/v1/PublicDocuments/DATA-WORKATTACH-FILE%20PEC-DPE-EP-WORK%20PPSWES-34!20200724T004017.682%20GMT"
+    },
+    "S6": {
+      "what": "Library field.md (run 140, 171): NX GCR 25-45 % = row pitch 5.29-9.53 m for a 2.382 m module; aisle = pitch - 2.382; published NX spans 8 modules",
+      "url": "library/field.md (org-004/org)"
+    },
+    "S7": {
+      "what": "World-class OEE: availability 90 % (Nakajima's TPM benchmark)",
+      "url": "https://www.oee.com/world-class-oee/"
+    },
+    "S8": {
+      "what": "BRADEN TR20 recovery winch (PACCAR Winch), sales sheet: 20,000 lb rated, first-layer line speed 28 fpm (8.5 m/min) at its rated pull, 34-49 fpm on outer layers",
+      "url": "https://pacificmarine.net/library-of-documents/braden-winch-hydraulic/braden-winch-recovery-tr-series/braden-recovery-winch-TR20-PMIAD.pdf"
+    },
+    "S9": {
+      "what": "Landoll 440/455 traveling-axle trailers, standard and optional equipment (10/2025): winch 12,000 lb worm gear standard, 20,000 lb worm gear or 20,000 lb planetary 2-speed optional, 85 ft of cable; library cell-mass-and-transport.md: 6.5 degree load angle, lower deck 518 in",
+      "url": "https://landoll.com/wp-content/uploads/2025/10/Printable-440-455-TravelingAxle-Landoll-Trailers-1025.pdf"
+    },
+    "S10": {
+      "what": "49 CFR 393.130(c)(1): heavy equipment or machinery restrained with a minimum of four tiedowns (393.110 asks three for a 20 ft article)",
+      "url": "https://www.law.cornell.edu/cfr/text/49/393.130"
+    },
+    "S11": {
+      "what": "Leica Geosystems, AP20 AutoPole: a median 14 s a staked point with it, 28 s without (robotic total station)",
+      "url": "https://leica-geosystems.com/products/total-stations/ap20-autopole/the-ap20-equipped-surveyor"
+    },
+    "S12": {
+      "what": "pv magazine USA, 2023-04-27: Built Robotics RPD 35 places a pile in 73 s on average; Vermeer (Solar Builder): contractors average 150-200 piles a day a machine",
+      "url": "https://www.pv-magazine.com/2023/04/27/robotic-pile-driver-faster-than-manual-versions-says-us-startup"
+    },
+    "S13": {
+      "what": "Run 335's study of what a solar builder buys on (docs/site-buyers/README.md): published crews and output per person. By hand 90-120 modules a person in an 8 h day (RenewEconomy, Leapting's framing), i.e. 11-15 a person-hour; a typical module-setting crew of 6 (pv magazine Australia) or 8 (Gritt's CEO, 800 panels a day); GameChange's team of 4 installers and 1 staging; AES Maximo up to 24 modules a shift-hour a person; Luminous 75 modules an hour with a crew of 2 in a trial (37.5 a person-hour); Gritt claims 3,000-4,000 panels a day for an 8-person crew",
+      "url": "docs/site-buyers/README.md (org-004/solar-bay-assembly, run 335)"
+    },
+    "S14": {
+      "what": "Library site.md, runs 357 and 364 (uptime): a stop at a cell is cleared in 1-2 min by an attendant standing at it (Vorne; Chalmers 2025), in 7-12 min by a roaming technician (Chalmers 2025); the cell stops about 4.4 times an hour (Line K, 0.166 a bay)",
+      "url": "library/site.md (org-004/org)"
+    },
+    "S15": {
+      "what": "the weather study of task 356 (docs/site-weather/report.md, 3c8e839): ten years (2015-2024) of hourly records at Wagga Wagga AMO, NOAA ISD 94910099999 and ERA5 gusts and rain (Open-Meteo archive), rerun by site/weather/weather.sh into site/weather/tables.md",
+      "url": "https://registry.opendata.aws/noaa-isd/"
+    },
+    "S16": {
+      "what": "Vorne, OEE: the Six Big Losses: minor stops (jams, misfeeds, blocked sensors) are typically cleared by the operator in a minute or two",
+      "url": "https://www.oee.com/oee-six-big-losses/"
+    },
+    "S17": {
+      "what": "Nyholm & Persson, Chalmers 2025 (master's thesis, micro-stops up to 2 min; sensor faults about 7 min, mechanical about 12 min to clear by a technician); Alaka et al. 2025 (a robotic weld cell, 70-72 % availability measured, about 8-10 min a fault); Tend.ai survey of over 400 factories (The Robot Report, 2019-06-03): 75 % of non-robot fixes take 12 min or less",
+      "url": "library/site.md (org-004/org), run 364's sources"
+    },
+    "S18": {
+      "what": "The Robot Report, 2019: industrial robot makers claim MTBF of 40,000 to 100,000 hours (as cited in layout/scorecard.md, arm_move); the cell's other parts' MTBFs are ours (site/cell_parts.csv)",
+      "url": "layout/scorecard.md (org-004/solar-bay-assembly)"
+    },
+    "S19": {
+      "what": "Bomen Solar Farm development consent SSD 8835 (NSW Independent Planning Commission / DPIE, 2019), Schedule 3, condition 10, construction hours: Monday to Friday 07:00-18:00, Saturday 08:00-13:00, no work on Sundays or public holidays, unless the Secretary agrees otherwise; built 2019-20 with Saturdays to 15:30 and no night work (task 373's study, which read it)",
+      "url": "https://www.planningportal.nsw.gov.au/major-projects/projects/bomen-solar-farm"
+    },
+    "S20": {
+      "what": "Goulburn River Solar Farm, SSD-33964533, conditions C17 and C19 (construction hours) and the DPHI letters PA-36 and PA-156 (2025-27) agreeing to 07:00-18:00 every day except public holidays, to 2027-03 and revocable: the best NSW solar precedent for longer hours; no NSW solar build has been allowed night work (task 373's study, which read them)",
+      "url": "https://www.planningportal.nsw.gov.au/major-projects/projects/goulburn-river-solar-farm"
+    },
+    "S21": {
+      "what": "Interim Construction Noise Guideline (DECC NSW, 2009): recommended standard hours Monday to Friday 07:00-18:00, Saturday 08:00-13:00; work outside them needs strong justification and keeps to the background level plus 5 dB (35 dBA in rural areas); mainly public infrastructure (task 373)",
+      "url": "https://www.epa.nsw.gov.au/your-environment/noise/industrial-noise/interim-construction-noise-guideline"
+    },
+    "S22": {
+      "what": "Task 372's study (report only, d4ffb1f): the share of the cell's stops that need a technician, by failure mode from the makers' manuals (GAV 8000: jaws and nosepiece off only with the air off, pp. 59, 91; feed jams cleared by hand, MAN p. 93): 26 % central, 12.9-38.7 % across the modes' weights (the weights ours; the hinge is the rivet's 'mandrel stuck in jaws' mode)",
+      "url": "site/README.md, 'Stops and uptime' (org-004/solar-bay-assembly)"
+    },
+    "S23": {
+      "what": "ARENA, AGL Nyngan Solar Plant, knowledge sharing report KS5 (construction): rain stopped work and caused 'delays until the saturated ground was able to dry out' (study 406's reading)",
+      "url": "https://arena.gov.au/knowledge-bank/ (ARENA's knowledge bank, AGL Nyngan and Broken Hill solar plants, report KS5)"
+    },
+    "S24": {
+      "what": "Teagasc (Ireland), soil trafficability: machinery kept off land 1-2 days after heavy rain, clay soils 2-5 days (study 406's reading)",
+      "url": "https://www.teagasc.ie/environment/soil/ (Teagasc soil and trafficability guidance)"
+    },
+    "S25": {
+      "what": "Building and Construction General On-site Award 2020 (MA000020): cl. 18.1 a 30 min meal break, unpaid, taken between 12:00 and 13:00 unless agreed otherwise (staggered breaks by agreement); cl. 18.3(a) a 10 min paid rest break between 09:00 and 11:00; cl. 16.11(b) washing time, 5 min before the meal break and 5 min before the end of the day",
+      "url": "https://awards.fairwork.gov.au/MA000020.html (clauses 16.11, 18; read by study 406, 2026-12-09)"
+    },
+    "S26": {
+      "what": "Kiewit, Yellowbud Solar (Ohio): pile driving rose from about 95 to 150 piles a crew-shift as the crews learned the site (study 406's reading); Thomas, Mathews and Ward 1986, 'Learning curve models of construction productivity', J. Constr. Eng. Manage. 112(2): learning on repetitive construction work",
+      "url": "https://doi.org/10.1061/(ASCE)0733-9364(1986)112:2(245)"
+    },
+    "S27": {
+      "what": "ERA5-Land hourly soil moisture, layer 1 (0-7 cm), m3/m3 (Munoz-Sabater et al. 2021, Earth Syst. Sci. Data 13, 4349-4383), read from the Open-Meteo archive (models=era5_land) at -35.06, 147.42, 2015-2024",
+      "url": "https://doi.org/10.5194/essd-13-4349-2021"
+    },
+    "S28": {
+      "what": "US Army Waterways Experiment Station, Technical Memorandum 3-240, 18th Supplement (NRMM): the wheeled vehicles' mobility index and the 50-pass vehicle cone index; task 469 read it for the laden rover (MI 111, VCI50 75.7 psi)",
+      "url": "https://commons.wikimedia.org/ (WES TM 3-240 18th Supplement, the scan read by task 469)"
+    },
+    "S29": {
+      "what": "CRREL Special Report 04-1, Table 5.2.1: remoulded cone index against moisture content by USCS class, CL RCI = exp(15.506 - 3.530 ln MC) psi, CH 13.686/2.705 (tasks 465 and 466)",
+      "url": "https://erdc-library.erdc.dren.mil/ (CRREL SR04-1)"
+    },
+    "S30": {
+      "what": "Soil and Landscape Grid of Australia (TERN, CSIRO): bulk density, drained upper limit (field capacity) and lower limit at 0-5 and 5-15 cm, 9 points over Bomen, read by task 466 (field capacity 27.3 % by weight)",
+      "url": "https://esoil.io/TERNLandscapes/Public/Pages/SLGA/"
+    },
+    "S31": {
+      "what": "OzNet soil moisture network (University of Melbourne / Monash), stations K14 and K12 on clay in the Kyeamba catchment near Wagga Wagga: the chain checked against ground readings by task 466 (largest difference 0.026)",
+      "url": "https://www.oznet.org.au/"
+    },
+    "S32": {
+      "what": "Inland Geotechnical, boreholes BH01-04 at 116 Bavin Road, Bomen, drilled 15/07/2024: topsoil 'CL, soft, organic, w about pl' (NSW Planning Portal AI-2004118; task 469's check)",
+      "url": "https://www.planningportal.nsw.gov.au/major-projects (AI-2004118)"
+    }
+  },
+  "site": {
+    "name": "Bomen Solar Farm, Wagga Wagga NSW (reference), rebuilt with 620 W modules",
+    "dc_mw_published": {
+      "value": 120.0,
+      "basis": "published",
+      "source": "S1, S2"
+    },
+    "ac_mw_published": {
+      "value": 100.0,
+      "basis": "published",
+      "source": "S2"
+    },
+    "land_ha_published": {
+      "value": 250.0,
+      "basis": "published",
+      "source": "S2"
+    },
+    "modules_as_built_published": {
+      "value": 310576,
+      "basis": "published",
+      "source": "S3",
+      "how": "Bomen's own modules (about 386 W each); the reference rebuilds the same DC size with today's module"
+    },
+    "trackers_published": {
+      "value": 4500,
+      "basis": "published",
+      "source": "S1"
+    },
+    "inverter_stations_published": {
+      "value": 44,
+      "basis": "published",
+      "source": "S1"
+    },
+    "build_months_published": {
+      "value": 7.5,
+      "basis": "published",
+      "source": "S3",
+      "how": "June 2019 to late January 2020, by hand, piles and wiring included"
+    },
+    "latitude_deg": {
+      "value": -35.06,
+      "basis": "derived",
+      "source": "S1",
+      "how": "the farm's place at Bomen, north-east of Wagga Wagga, to about 0.05 degrees; only the hours of daylight in the recordings use it"
+    },
+    "start_date": {
+      "value": "2019-06-01",
+      "basis": "ours",
+      "source": "S3",
+      "how": "the first day of the published start month of Bomen's build (June 2019); only the hours of daylight in the recordings use it"
+    }
+  },
+  "module": {
+    "length_m": {
+      "value": 2.382,
+      "basis": "published",
+      "source": "S4"
+    },
+    "width_m": {
+      "value": 1.134,
+      "basis": "published",
+      "source": "S4"
+    },
+    "rating_w": {
+      "value": 620.0,
+      "basis": "ours",
+      "source": "S4",
+      "how": "a mid bin of the published 610-635 Wp for a 2,382 x 1,134 module"
+    },
+    "per_pallet": {
+      "value": 36,
+      "basis": "published",
+      "source": "library parts.md [S18]; the cell's pallet holds 36 (rover_cell layouts). S4's maker packs 31: noted, not used"
+    }
+  },
+  "layout": {
+    "row_bays": {
+      "value": [
+        9,
+        8,
+        9,
+        8,
+        9,
+        8,
+        9,
+        8,
+        9,
+        8
+      ],
+      "basis": "ours",
+      "how": "85 modules a row, 10 bays alternating 9 and 8: the owner's mix (equal numbers of bays of 9 and 8) in every row; published NX rows hold 78 (S5) to about 89 (S1: 400,000 / 4,500) modules"
+    },
+    "joint_overlap_m": {
+      "value": 0.1,
+      "basis": "published",
+      "source": "library parts.md (swaged neck 100 long)",
+      "how": "each bay's neck sits 0.100 m inside the next bay's plain end"
+    },
+    "gcr": {
+      "value": 0.392,
+      "basis": "published",
+      "source": "S1"
+    },
+    "row_pitch_m": {
+      "value": 6.077,
+      "basis": "derived",
+      "how": "module length / GCR = 2.382 / 0.392; inside the 5.29-9.53 m of S6; aisle 3.695 m (>= 3.33 m the rover's entry needs)"
+    },
+    "rows_per_block": {
+      "value": 52,
+      "basis": "derived",
+      "how": "120 MWdc / 620 W / 85 modules = 2,277 rows over the 44 inverter stations of S1, rounded up to 52 a block (44 x 52 = 2,288 rows, 194,480 modules, 120.6 MWdc)"
+    },
+    "blocks_east_west": {
+      "value": 4,
+      "basis": "ours",
+      "how": "44 blocks as 4 columns x 11 bands: about 1.29 x 1.23 km, square like Bomen's main field"
+    },
+    "blocks_north_south": {
+      "value": 11,
+      "basis": "ours"
+    },
+    "rows_run": {
+      "value": "north-south",
+      "basis": "published",
+      "source": "S5 (single-axis trackers rotate east-west)"
+    },
+    "corridor_width_m": {
+      "value": 14.0,
+      "basis": "ours",
+      "how": "task 479 variant of the reference (20 m): every corridor 14 m, all else as the reference; between the two (task 479). The model places two one-way lanes 3 m in from each edge and does not model the turn's swept path (task 479, R2)."
+    },
+    "road_width_m": {
+      "value": 6.0,
+      "basis": "ours",
+      "how": "the north-south tracks between block columns, beside the inverter stations: 4 m (S5) plus 2 m for the stations' pads; two lanes"
+    },
+    "perimeter_m": {
+      "value": 10.0,
+      "basis": "published",
+      "source": "S5 (10 m fence to module)"
+    },
+    "laydown": {
+      "value": [
+        -10.0,
+        -10.0
+      ],
+      "basis": "ours",
+      "how": "the laydown yard outside the south-west corner of the array, by the site entrance"
+    }
+  },
+  "operations": {
+    "about": "How the working system is run on the site: every value ours unless marked; each is listed with its basis and what the figure does when it is halved or doubled in site/README.md.",
+    "fleet": {
+      "value": 10,
+      "basis": "ours",
+      "how": "the owner's reference fleet (programs/site/program.md)"
+    },
+    "hours_a_day": {
+      "value": 9.11,
+      "basis": "derived",
+      "how": "the reference window, 07:00-18:00 every day of the week except the 11 NSW public holidays (11 h a day, 77 h a week; decided by the manager, C15, 2026-12-09), less the weather's loss at the proposed limits (a gust over 12 m/s at 10 m, rain over 1 mm/h, a thunder hour and the next, dust, over 35 \u00b0C) from ten years of hourly records at Wagga Wagga AMO (2015-2024), entered as the average hours worked a calendar day: the window's hours a calendar day (public holidays off) x (1 - the weather's share of them). Public holidays are averaged into the hours: the model has no calendar. Basis of the window: Goulburn River Solar Farm's approvals (S20: 07-18 every day except public holidays, the best NSW solar precedent); Bomen's own consent allows Mon-Fri 07-18 and Sat 08-13 unless the Secretary agrees otherwise (S19), and the ICNG keeps work outside the standard hours to strong justification (S21); no NSW solar build has been allowed night work. Two cases beside it (windows; site_sensitivity.py --weather): the consent as written and 'if night work were approved' (the 20 h window of tasks 333-371, 06:00-02:00)",
+      "source": "S15, S19, S20, S21: the weather study of task 356 rerun by site/weather/weather.sh at the windows below (task 375): site/weather/tables.md, table A4, row reference (table A2 gives the reference window's loss by month and limit set)",
+      "window_h": 11,
+      "windows": {
+        "reference": {
+          "label": "07:00-18:00 every day except the 11 NSW public holidays (Goulburn River's approvals, S20)",
+          "days": [
+            [
+              7,
+              18
+            ],
+            [
+              7,
+              18
+            ],
+            [
+              7,
+              18
+            ],
+            [
+              7,
+              18
+            ],
+            [
+              7,
+              18
+            ],
+            [
+              7,
+              18
+            ],
+            [
+              7,
+              18
+            ]
+          ],
+          "holidays_off": true,
+          "work_starts_h": 7,
+          "move_in_stop": 0
+        },
+        "consent": {
+          "label": "the consent as written: Mon-Fri 07:00-18:00, Sat 08:00-13:00, no Sundays or public holidays (Bomen SSD 8835 Sch 3 C10, S19)",
+          "days": [
+            [
+              7,
+              18
+            ],
+            [
+              7,
+              18
+            ],
+            [
+              7,
+              18
+            ],
+            [
+              7,
+              18
+            ],
+            [
+              7,
+              18
+            ],
+            [
+              8,
+              13
+            ],
+            null
+          ],
+          "holidays_off": true,
+          "work_starts_h": 7,
+          "move_in_stop": 0
+        },
+        "night": {
+          "label": "if night work were approved: 06:00-02:00 every day, 20 h (ours, tasks 333-371; no NSW solar precedent)",
+          "days": [
+            [
+              6,
+              26
+            ],
+            [
+              6,
+              26
+            ],
+            [
+              6,
+              26
+            ],
+            [
+              6,
+              26
+            ],
+            [
+              6,
+              26
+            ],
+            [
+              6,
+              26
+            ],
+            [
+              6,
+              26
+            ]
+          ],
+          "holidays_off": false,
+          "work_starts_h": 6,
+          "move_in_stop": 1
+        }
+      },
+      "public_holidays_a_year": 11
+    },
+    "work_starts_h": {
+      "value": 7,
+      "basis": "derived",
+      "how": "the clock hour a working day starts: 07:00, the reference window's start (hours_a_day windows reference); the site stands still from the window's end, 18:00, to 07:00, and the weather's averaged stop is shown at the end of each day's window; sets only the clock the recordings show"
+    },
+    "cell_reset_min": {
+      "value": 4.08,
+      "basis": "ours",
+      "source": "S14, S16, S17, S22",
+      "how": "minutes the cell stands after a bay that fails (the chosen version's failures_per_bay, each a stop that needs a person: rover_cell/scores/rates.json): an attendant within ~30 m of the cell tries first and clears a stop in 2 min (S16 Vorne: minor stops 'a minute or two'; S17 Chalmers 2025: micro-stops up to 2 min); 26 % of stops are escalated to the site's technician (task 372's share by failure mode, S22: 12.9-38.7 % across the modes' weights). Since task 400 the technician is based at the cell (study 395, the manager's decision C15, 2026-12-09; no added person: the crew's technician, whose daily checks, spares and rover repairs are already at the cell, where the rovers return every trip). A roaming technician's 10 min (7-12; S17 Chalmers 2025, Nyholm & Persson, 7-12 min; Alaka et al. 2025 7.9 min, both published stop times that include the response) splits as call and response 3.0 min (1.5-5.0, ours: a walk across the site at 1.27-1.46 m/s, Bohannon 1997), diagnosis 1.5, repair 4.0 and restart 1.5 (GAV 8000 manual pp. 54, 86-87). Based at the cell the response is 0.75 min (a 30 m walk and making the current job safe), so an escalation takes 7.75 min; the technician is away repairing a rover in the field 3.5 % of the working time (1.8-19.1 %, ours), and an escalation that finds them away waits 3.2 min more: 7.75 + 0.035 x 3.2 = 7.86, and the stop is billed the attendant's 2 min try plus that: 2 + 0.26 x 7.86 = 4.04 min (mid), landed 4.08 = 2 + 0.26 x 8.0, rounded to the conservative side because the response and the away share are ours (395's low / high 3.46 / 4.50). One operating rule: the cell's escalations come before a rover repair. Before task 400: a roaming technician, 2 + 0.26 x 10 = 4.6 min (task 375); before task 375: 0.8 x 2 + 0.2 x 10 = 3.6 (run 364). Staffed by one attendant and the technician at the cell every shift (crew 'cell attendant', 'technician'). 1.0 min (attendant, few escalations) and 10 min (no attendant, a roaming technician) are the README's cases. The cell's uptime is derived from it, the failures a bay, the cycle and the hardware (site/cell_parts.csv), not an input"
+    },
+    "mud_days": {
+      "value": 0.383,
+      "basis": "derived",
+      "low": 0.2906,
+      "high": 0.4735,
+      "rule": {
+        "low": "soil moisture 0-7 cm over 0.313 m3/m3",
+        "reference": "soil moisture 0-7 cm over 0.293 m3/m3",
+        "high": "soil moisture 0-7 cm over 0.271 m3/m3"
+      },
+      "threshold_m3_m3": {
+        "low": 0.313,
+        "reference": 0.293,
+        "high": 0.271
+      },
+      "how": "task 467 (on tasks 465, 466 and 469; 408's rain rule removed): the share of the hours worked lost to ground too wet for the laden rover to drive. An hour of the window is lost to mud when ERA5-Land's hourly 0-7 cm soil moisture at the site's cell (S27, through the same Open-Meteo archive as the weather, S15) is above 0.293 m3/m3, unless the weather's limits already stop it (14.5 % of the wet hours; no hour counted twice), over 2015-2024. The threshold is task 469's: the laden rover's 50-pass vehicle cone index by the NRMM method, VCI50 75.7 psi = 0.52 MPa (S28; mass, tyres and power from interfaces/rover_envelope.json), turned into a moisture limit of 23.7 % by weight with the remoulded cone index of a CL (lean clay) soil (S29), then into a volumetric water content at the 9 SLGA points over Bomen (bulk density, field capacity and wilting point, S30) mapped onto ERA5-Land's medium texture (task 466); low and high are that chain's error, +/-0.026 against OzNet stations K14 and K12 on clay (S31): 0.313 (low loss) and 0.271 (high loss). Checked against the one observed day on record: Bomen's boreholes of 15/07/2024 (S32) log the topsoil 'CL, soft'; ERA5-Land read 0.302-0.304 that day, called mud at 0.293. 38.30 % of the hours worked (32.71 % of the reference window's hours; 140.8 days a year with a mud hour): hours_a_day x (1 - mud_days) are worked, 9.11 -> 5.62 h. Low 29.06 %, high 47.35 %. The hinges the studies name: the topsoil read as CL, not CH (CH's relation gives a loss near 0); 466's field capacity by weight (SLGA 27.3 %) against the strength-limit moisture (23.7 %), so the ground is mud at moisture below field capacity; and the rover's cone-index floor (VCI50, 50 passes; the one-pass VCI1 would give about 10.5 %). The model applies the reference window's share to every window (table A5 gives each: consent 37.99 %, night 37.37 %). Averaged into the hours as the weather is: the model has no calendar; the start-month table (A3, start_month.csv) banks no mud hour. Mud hours are paid (ours: the crew is rostered and on site). Drainage or gravelled aisles are not modelled",
+      "source": "S15, S27, S28, S29, S30, S31, S32: site/weather/tables.md, table A5 (written by site/weather/weather.sh, held to it by //site:weather_test); tasks 465, 466 and 469 (branches org/465-find-how-many-days-after, org/466-find-how-much-water-the, org/469-find-the-ground-strength, docs/site-mud/)"
+    },
+    "break_cover": {
+      "value": 1,
+      "basis": "ours",
+      "how": "task 408: who covers the cell while its people take the award's breaks (operations breaks). 1, the reference: staggered breaks, the technician based at the cell covers the attendant's and the attendant the technician's (MA000020 cl. 18.1 allows staggered meal breaks by agreement, S25; no added person). 0: the uncovered case, both away together, nobody clears a stop; shown beside the reference (site_sensitivity.py --losses), never the reference"
+    },
+    "breaks": {
+      "basis": "published",
+      "source": "S25",
+      "minutes": [
+        30,
+        10,
+        5,
+        5
+      ],
+      "what": "each person's breaks a day in the window (MA000020, S25): a 30 min meal break (cl. 18.1, 12:00-13:00), a 10 min paid rest break (cl. 18.3(a), 09:00-11:00), and two 5 min washing times (cl. 16.11(b)): 50 min of the 660 min window",
+      "reset_parts": {
+        "attendant_try_min": 2.0,
+        "escalated_share": 0.26,
+        "escalation_min": 8.0,
+        "technician_response_min": 0.75,
+        "how": "cell_reset_min's parts (task 400): the attendant's 2 min try, 26 % escalated, an escalation 8.0 min with the technician's 0.75 min response; 2 + 0.26 x 8.0 = 4.08"
+      },
+      "how": "task 408. Covered (break_cover 1): for 50 of the window's 660 min (7.6 %) one of the two is away. With the attendant away the technician makes the try (0.75 min to reach it, 2 min try, an escalation then 8.0 - 0.75 = 7.25 min): 4.64 min a stop instead of 4.08 (+0.56). With the technician away an escalation waits for the break's end, on average sum(b^2) / (2 sum(b)) = 10.5 min over breaks of 30, 10, 5 and 5 min: + 0.26 x 10.5 = +2.73 min a stop. Each stop of the cell lasts 50 / 660 x (0.56 + 2.73) = 0.25 min longer on average (site_model.break_reset_extra_min). Not counted: a stranded rover waiting for the technician's break to end (the fleet is not what limits the cell), and the technician away on a rover while the attendant is on a break. Uncovered (break_cover 0): nobody at the cell for each break, it builds until its first stop (its stops an hour from the chosen version's failures a bay and cycle, about 4 an hour) and stands to the break's end: lost b - (1 - exp(-lambda b)) / lambda a break, about 21 of the 660 min (3.2 %) of the hours worked"
+    },
+    "ramp_start_rate": {
+      "value": 0.63,
+      "basis": "ours",
+      "low": 0.8,
+      "high": 0.5,
+      "source": "S26",
+      "how": "task 408 (study 406): the first weeks of a new site are slower; the working system's rate rises linearly from ramp_start_rate of its full rate on the first working day to the full rate after ramp_days working days, and the build loses ramp_days x (1 - ramp_start_rate) / 2 working days: 21 x 0.37 / 2 = 3.9 days (low 0.8 over 7 days, 0.7; high 0.5 over 42 days, 10.5). Basis: Kiewit's piling crews at Yellowbud rose from about 95 to 150 piles a crew-shift (0.63 of the full rate, S26) and learning curves on repetitive construction work (Thomas et al. 1986, S26). No robotic installer publishes its ramp: the start rate and its length are ours. The figure stays the average over the whole build: the days lost are added to the build's days (site_model.run, ramp_days_lost), not shown in the recordings' clock"
+    },
+    "ramp_days": {
+      "value": 21,
+      "basis": "ours",
+      "low": 7,
+      "high": 42,
+      "source": "S26",
+      "how": "working days from ramp_start_rate to the full rate (operations ramp_start_rate)"
+    },
+    "piling_crews": {
+      "value": 2,
+      "basis": "ours",
+      "source": "S12, S26",
+      "how": "task 408: the piles are driven ahead of the working system by two piling crews and the model never waits for a pile. The site needs about 192 piles a day at the former figure of 1,332 modules a day (study 406; about 0.144 piles a module), about 175 at the figure now; a crew drives 95 (a new site) to 150 piles a shift (Kiewit, Yellowbud, S26; 150-200 a machine a day, S12), so two crews at 150 hold it (300 a day). With one crew at 150 a shift the piles would bind: the figure about 22 % lower (study 406, at 1,332 modules a day). Not in the model: a statement of what the figure assumes"
+    },
+    "rover_uptime": {
+      "value": 0.9,
+      "basis": "ours",
+      "source": "S14",
+      "how": "the share of working hours each rover is not stopped by a fault, separate from the cell's: run 357, hardware q 0.00805 (masts dominate) and process stops 0.10 a trip (about 0.45 an hour at 2 m/s) with 15 min to reach and reset a rover (ours), A about 0.90; faults after a trip with rover_stops_a_trip"
+    },
+    "rover_stops_a_trip": {
+      "value": 0.1,
+      "basis": "ours"
+    },
+    "move_hours": {
+      "value": 4.17,
+      "basis": "derived",
+      "how": "one move of the cell between stations, the sum of move_steps (run 325's method, library cell-mass-and-transport.md): 4.17 h, low 2.61, high 8.12; 3.42 h of it needs no cell power (task 339). No maker publishes a time for the whole; each step's time and basis is in move_steps"
+    },
+    "move_steps": {
+      "basis": "derived",
+      "how": "run 325's method step by step, in order; hours ref / low / high; 'powered' steps need the cell's power, the others are hand and trailer work. Before the move, off its critical path and not counted: the new pad's marks staked out (an RTK base about 10 min, eight marks) and two posts a skid driven (73 s a pile, S12), by the move crew while the cell works. Low and high: site_sensitivity.py --move",
+      "crew": "the move crew (ours): two truck drivers with two tilt-bed trailers, two riggers, a surveyor with a total station; lighting towers only in the night-work case",
+      "steps": [
+        {
+          "step": "stow arms",
+          "what": "arms to their transport pose, tools parked, the cell de-energised and locked out",
+          "hours": 0.25,
+          "low": 0.15,
+          "high": 0.5,
+          "powered": true,
+          "basis": "ours",
+          "how": "the arms' own moves take seconds; the time is the checks and the lockout"
+        },
+        {
+          "step": "secure and disconnect",
+          "what": "transport locks on the arms, the magazines and racks emptied to the yard, site power, the cables between the skids and data disconnected and coiled",
+          "hours": 0.75,
+          "low": 0.5,
+          "high": 1.5,
+          "powered": false,
+          "basis": "ours",
+          "how": "two people; no figure published"
+        },
+        {
+          "step": "winch on",
+          "what": "each skid onto its own tilt-bed trailer, the two at once: back the trailer to the skid 10 min, tilt the deck 2 min, rig the winch line to the padeyes 5 min, pull about 13 m (the 6.1 m skid onto the 13.2 m deck and forward) at 8.5 m/min 1.5 min, level the deck and bring the axle forward 3 min",
+          "hours": 0.36,
+          "low": 0.21,
+          "high": 0.72,
+          "powered": false,
+          "basis": "derived",
+          "how": "pull: 13 m at the first-layer line speed of a 20,000 lb recovery winch, 28 fpm (S8; Landoll's options are 12,000-20,000 lb winches with 85 ft of cable, S9); the rest ours. Low 5+1+3+1.5+2 min, high 20+5+10+3+5 min"
+        },
+        {
+          "step": "chain down",
+          "what": "four chains and binders a skid, 3 min each, and a check",
+          "hours": 0.25,
+          "low": 0.15,
+          "high": 0.4,
+          "powered": false,
+          "basis": "derived",
+          "how": "four tiedowns (S10's minimum for heavy machinery, taken for a skid); 3 min a chain ours"
+        },
+        {
+          "step": "drive",
+          "what": "the longest move of the reference case, 658 m on the site's tracks at about 2 m/s (5.5 min), and backing the trailer onto the new pad's marks (10 min)",
+          "hours": 0.25,
+          "low": 0.15,
+          "high": 0.5,
+          "powered": false,
+          "basis": "derived",
+          "how": "distance from the model (the reference zones of 104 rows: moves 290-658 m); speed and backing ours"
+        },
+        {
+          "step": "winch off to the marks",
+          "what": "unchain (4 x 1.5 min), tilt, let the skid down the deck on the winch (13 m at 8.5 m/min), set its tail on the staked marks within about 100-150 mm (run 325), pull the trailer out",
+          "hours": 0.33,
+          "low": 0.2,
+          "high": 0.6,
+          "powered": false,
+          "basis": "derived",
+          "how": "line speed S8; the rest ours"
+        },
+        {
+          "step": "tape the lane",
+          "what": "the lane between the skids taped at both ends and across",
+          "hours": 0.15,
+          "low": 0.1,
+          "high": 0.3,
+          "powered": false,
+          "basis": "ours",
+          "how": "two people with a tape"
+        },
+        {
+          "step": "push screws to the posts",
+          "what": "each skid pushed against its two driven posts into 325's window (0 to +100 mm outward, +-50 mm along), the two skids at once",
+          "hours": 0.25,
+          "low": 0.15,
+          "high": 0.5,
+          "powered": false,
+          "basis": "ours",
+          "how": "travel at most about 150 mm a skid"
+        },
+        {
+          "step": "jacks then shims",
+          "what": "six jacks a skid raise it to height and level it to +-0.25 deg and +-20 mm (325's window), shims set and the jacks eased onto them, checked by total station: 12 points (six a skid) in three rounds at 28 s a point (17 min) and the jack work between",
+          "hours": 0.75,
+          "low": 0.5,
+          "high": 1.5,
+          "powered": false,
+          "basis": "derived",
+          "how": "survey time S11 (28 s a point without the AutoPole); rounds and jack work ours"
+        },
+        {
+          "step": "reconnect",
+          "what": "site power, the cables between the skids, data and the rivet supply",
+          "hours": 0.33,
+          "low": 0.2,
+          "high": 0.6,
+          "powered": false,
+          "basis": "ours",
+          "how": "the reverse of 'secure and disconnect' less the emptying"
+        },
+        {
+          "step": "power on",
+          "what": "energise, arms homed, controllers' self-tests, tool centre points checked",
+          "hours": 0.25,
+          "low": 0.15,
+          "high": 0.5,
+          "powered": true,
+          "basis": "ours",
+          "how": "needs the cell's power"
+        },
+        {
+          "step": "test bay",
+          "what": "one bay through the cell (a cycle of 136 s at today's version) and its check: rivets, module positions",
+          "hours": 0.25,
+          "low": 0.15,
+          "high": 0.5,
+          "powered": true,
+          "basis": "ours",
+          "how": "needs the cell's power"
+        }
+      ]
+    },
+    "move_in_stop": {
+      "value": 0,
+      "basis": "derived",
+      "how": "1: a move's steps that need no cell power go on through the daily stop, worked by the move crew while the cell's operators are off (task 339's rule, the night-work case's); 0 (the reference, task 375): no work of the model falls outside the window, a move's steps included: under a daytime consent no work happens outside 07:00-18:00 (S19, S20) and the consent keeps heavy vehicles to the standard hours, so every step of a move takes working time. Before task 375: a move rule (task 339): the steps that need no cell power go on through the daily stop (4 h), worked by the move crew while the cell's operators are off and the site's power charges the fleet; the powered steps wait for the working day. The cell starts a move as soon as its zone is built, or waits idle so that its unpowered steps meet the stop, whichever has it building again sooner. The best rule tries every zoning with and without it"
+    },
+    "cell_window_h": {
+      "value": 11,
+      "basis": "ours",
+      "how": "task 389: hours of the calendar day the cell may build bays into a stock, beside the placing window (hours_a_day window_h, 07:00-18:00). 11, the placing window, at the reference: the cell works only while the rovers place. The cases site/site_cell_window.py runs: 07:00-22:00 (15) and 06:00-24:00 (18), lawful at Bomen only with the Secretary's agreement under Sch 3 C10 (site/cell_noise.json; docs/site-cell-window/README.md). The hours beyond the window are lost to the weather and the public holidays in the window's own share (site_model.cell_extra_s)",
+      "cases": {
+        "07-22": [
+          7,
+          22
+        ],
+        "06-24": [
+          6,
+          24
+        ]
+      }
+    },
+    "cell_stand_share": {
+      "value": 1.0,
+      "basis": "derived",
+      "how": "task 389: the share of the cell's days at stands where it meets the out-of-hours level at every non-associated residence (site/cell_noise.json, site/site_cell_window.py); it idles after hours at the others. Used only with a stock (stock_bays > 0) and a cell window beyond the placing window"
+    },
+    "stock_bays": {
+      "value": 0,
+      "basis": "ours",
+      "how": "task 389: the most bays on stands in a stock beside the cell, built by the cell and lifted off by a rover by day. 0 at the reference: no stock, each bay is built on its rover as before. With a stock every bay is built onto a stand (a passive carrier taking the rover's place in the cell: not designed, rover cell's), the cell waits only for a free stand, and the rovers lift the bays in order"
+    },
+    "stock_pick_s": {
+      "value": 0,
+      "basis": "ours",
+      "how": "task 389: a rover's seconds to lift a bay off its stand; 0: as long as its time in the cell for that bay (the version's one_bay_s), so that no rover time is saved by the stock (conservative)"
+    },
+    "unladen_speed_factor": {
+      "value": 1.0,
+      "basis": "ours",
+      "how": "unladen rovers drive at the laden field speed: the step that binds it (library rover-speed.md) is the tyres', not the load's"
+    },
+    "corner_lateral_accel": {
+      "value": 1.0,
+      "basis": "ours",
+      "how": "m/s^2 at a 90 degree corner on the turning radius; a corner slows a rover to sqrt(a R)"
+    },
+    "gap_m": {
+      "value": 1.0,
+      "basis": "ours",
+      "how": "the least clear distance kept between two rovers on one lane or aisle, beyond their lengths"
+    },
+    "kit_bays": {
+      "value": 48,
+      "basis": "ours",
+      "how": "one shuttle load: the modules, tubes and rails of 48 bays (12 pallets, 48 tubes, 456 rails, about 21 t on a 13.6 m flatbed)"
+    },
+    "yard_kits": {
+      "value": 2,
+      "basis": "ours",
+      "how": "the cell's yard holds two loads"
+    },
+    "shuttle_speed": {
+      "value": 4.2,
+      "basis": "ours",
+      "how": "m/s (15 km/h) on the site's tracks, laden flatbed"
+    },
+    "shuttle_load_s": {
+      "value": 1200.0,
+      "basis": "ours",
+      "how": "telehandler loading a kit at the laydown"
+    },
+    "shuttle_unload_s": {
+      "value": 1200.0,
+      "basis": "ours",
+      "how": "telehandler unloading a kit into the cell's yard"
+    },
+    "yard_s_a_bay": {
+      "value": 45.0,
+      "basis": "ours",
+      "how": "a yard hand's seconds a bay at the cell: a quarter of a pallet change, a tube onto the tube rack, rails into the magazine"
+    },
+    "exit_s": {
+      "value": "the record's entry",
+      "basis": "ours",
+      "how": "a rover's unladen exit from under the placed bay to the other aisle takes the median driven entry of its bay type (field_placement/records/mix_sweep.txt), mirrored"
+    },
+    "row_end_set_s": {
+      "value": 600.0,
+      "basis": "ours",
+      "how": "each row's first bay is set by people, not the rovers (task 339; library rover.md, field.md): it joins no placed neck and published row-end spans of 6.90-8.06 m leave no pile-free 7.20 m for the rover's entry. The rover brings it to its stop in the aisle beside its place; a row-end crew (a telehandler with a spreader beam at the row's corridor end and two people) lifts the 410-450 kg bay off the cradles, seats it in its bearings and fastens them: 2 min to rig, 3 to lift and swing, 5 to seat, 10 min a bay; no published time. The rover then leaves unladen under the end span (its swept 6.80 m, without the laden 0.40 m drive home, fits 6.90 m)"
+    },
+    "seed": {
+      "value": 333,
+      "basis": "ours",
+      "how": "the faults are drawn from it (splitmix64): the same inputs give the same record"
+    }
+  },
+  "crew": {
+    "about": "The people one working system needs on the site, by trade (task 347). Each trade: people a shift (the one 11 h shift a day of the reference window, 07:00-18:00 every day, operations hours_a_day; each position covered all 7 days by rotating the crew, about 2 people on the payroll a position at 38 ordinary hours a week, task 375), or a move for the move crew; its low and high case; whether it scales with the shift, the fleet (rovers_each rovers a person, rounded up) or the move; 'part' system for the system's own work and others for the people who set the bays the rovers cannot. Person-hours follow the record: shift trades are paid every hour of the shift window, the weather's stops and the public holidays averaged into the window included (paid, below; tasks 371, 375): the record's working time times paid_h_a_day / hours_a_day; the move crew each move's hours (the record's moves x move_hours) and prep_person_hours a move. Out of the system's work and not counted: piles and their setting, electrical work, the fastening of the tubes' joints after placing, commissioning. No wage or cost. site/site_crew.py does the arithmetic; site/README.md, 'The crew', lists it.",
+    "paid": {
+      "basis": "published",
+      "clause": "MA000020 cl. 24.7",
+      "limit_h_per_period": 32,
+      "ordinary_h_per_period": 152,
+      "what": "the shift trades are paid for the whole 11 h window (hours_a_day window_h, 07:00-18:00), the weather's stops and the public holidays averaged in included: 9.11 h worked, 1.56 h stopped by the weather and 0.33 h of public holidays a day; person-hours and modules a person-hour count the paid hours (task 375; tasks 371-374 paid the 20 h window of 17.71 h worked and 2.29 h stopped; tasks 347 and 358 counted the hours worked only)",
+      "how": "Building and Construction General On-site Award 2020 (MA000020, the Fair Work Commission's award for on-site construction in Australia, Bomen NSW being the reference site), clause 24.7: an employee who cannot work because of inclement weather (24.2: rain, high wind, extreme heat, dust storm) is paid the ordinary hourly rate for ordinary hours, up to 32 hours in any 4-week period. A rostered employee works 152 ordinary hours in 4 weeks (38 a week); at the reference window the weather stops 14.6 % of the window's hours (site/weather/tables.md A4), 152 x 1.56 / 11 = 21.5 h a period on the year's mean, under the 32 h: the whole stop is paid on the mean. January's stop (2.66 of 11 h, table A2) takes 36.8 h a period, over the 32 h: about 5 h of January's stop in 4 weeks would go unpaid, which the year's mean does not show (paid hours overstated by under 1 % over the year). The limit is 32 / 152 x 11 = 2.32 h a day of stop; site_crew.py pays the stop up to it. The 11 NSW public holidays are off and paid (the National Employment Standards), averaged in as 11 x 11 / 365.25 = 0.33 h a day. Ours: every shift hour is an ordinary hour of a rostered employee (24.11 pays no stop in overtime), and nobody is sent home or transferred (24.13); the award's weights on the hours (overtime, weekends) are dollars, not hours, and are counted in docs/site-cost (task 375)",
+      "url": "https://awards.fairwork.gov.au/MA000020.html (clause 24, as amended to 1 July 2026; read 2026-12-09)"
+    },
+    "cases": {
+      "low": "the fewest people each trade could be (named in each trade's how)",
+      "reference": "the crew of the reference case (people)",
+      "high": "the most a buyer would plausibly staff (named in each trade's how)"
+    },
+    "bar": {
+      "basis": "published (claimed by the makers or reported by the press), S13; modules a person-hour",
+      "by_hand": [
+        11.0,
+        15.0
+      ],
+      "maximo": 24.0,
+      "luminous": 37.5,
+      "gritt_a_person_a_day": [
+        375.0,
+        500.0
+      ]
+    },
+    "trades": [
+      {
+        "id": "yard_hand",
+        "trade": "cell feeding",
+        "part": "system",
+        "scales_with": "shift",
+        "people": 1,
+        "low": 1,
+        "high": 2,
+        "basis": "ours",
+        "what": "the yard hand at the cell: pallets into the module dock, a tube onto the tube rack and rails into the magazine for each bay, each kit unloaded into the cell's yard with the yard's telehandler",
+        "how": "the model's yard share (45 s a bay and 20 min a kit, operations yard_s_a_bay and shuttle_unload_s) is 44 % of the working time at the reference case: one person (the test holds the count at or above the share, rounded up). High: two, a second hand for the cell's own pallet changes, which the model leaves to the layout's dock. GameChange's published team staged for four installers with one person (S13)"
+      },
+      {
+        "id": "delivery",
+        "trade": "pallet and feed delivery on site",
+        "part": "system",
+        "scales_with": "shift",
+        "people": 2,
+        "low": 1,
+        "high": 2,
+        "basis": "ours",
+        "what": "the shuttle driver (a laden flatbed between the laydown and the cell, 48 bays a load) and the laydown telehandler operator (loads each shuttle and unloads the trucks that bring modules, tubes and rails to the site gate)",
+        "how": "the model's shares at the reference case: shuttle 40 %, laydown loading 16 % (shuttle_load_s), about 15 % more for receiving about six 40 ft containers of modules a day (S4: 620 a container) at about 30 min each (ours): one person each. Low: one, the driver also loads the flatbed (40 + 16 + 15 = 71 %)"
+      },
+      {
+        "id": "cell_attendant",
+        "trade": "cell supervision and recovery from faults",
+        "part": "system",
+        "scales_with": "shift",
+        "people": 1,
+        "low": 1,
+        "high": 1,
+        "basis": "ours",
+        "what": "the cell's attendant: stands at the cell, clears its stops (rivets, bolts, grips, set-downs), runs the powered steps of a move and the test bay",
+        "how": "the published 1-2 min reset needs a person at the cell; a roaming technician takes 7-12 min (S14). The cell stops about 4.4 times an hour (S14): one person each shift, in every case"
+      },
+      {
+        "id": "technician",
+        "trade": "cell supervision and recovery from faults",
+        "part": "system",
+        "scales_with": "shift",
+        "people": 1,
+        "low": 0,
+        "high": 1,
+        "basis": "ours",
+        "what": "a maintenance technician based at the cell (task 400): the stops the attendant cannot clear (a tool, a gripper), the daily checks, the spares and the rovers' drives and batteries when they return to the cell; walks out to a rover stranded in the field, the cell's escalations first",
+        "how": "published resets escalate to a roaming technician at 7-12 min (S14); based at the cell the response falls from 3.0 to 0.75 min and the escalated stop from 10 to about 8 min (study 395; operations cell_reset_min). Low: none on the system, one shared with other systems or on call"
+      },
+      {
+        "id": "shift_lead",
+        "trade": "cell supervision and recovery from faults",
+        "part": "system",
+        "scales_with": "shift",
+        "people": 1,
+        "low": 0,
+        "high": 1,
+        "basis": "ours",
+        "what": "the shift's lead: the work plan (which rows, the next move, the deliveries), safety on the site, the record",
+        "how": "a crew of seven to ten on a working site needs one person in charge; published crews of 6-8 (S13) do not say whether they count a foreman. Low: the attendant leads"
+      },
+      {
+        "id": "fleet_supervisor",
+        "trade": "rover fleet supervision",
+        "part": "system",
+        "scales_with": "fleet",
+        "people": 1,
+        "low": 1,
+        "high": 2,
+        "rovers_each": 10,
+        "basis": "ours",
+        "what": "watches the rovers from the fleet's screen, walks or drives to a rover that has stopped in the field (0.10 a trip, operations rover_stops_a_trip) and keeps people out of the aisles in use",
+        "how": "about 1.7 rover stops an hour at the reference case (0.10 a trip at the model's 157 trips a day over 9.11 h: about 16 a day; task 400, was written 2.3), anywhere on a field 1.3 km across: one person a shift for each 10 rovers (rounded up). High: two, one at the screen, one in the field"
+      },
+      {
+        "id": "row_end_crew",
+        "trade": "row-end bays (set by people, not the rovers)",
+        "part": "others",
+        "scales_with": "shift",
+        "people": 3,
+        "low": 2,
+        "high": 4,
+        "basis": "ours",
+        "what": "each row's first bay, which the rover cannot set (task 339): a telehandler with a spreader beam at the row's corridor end, its operator and two people who seat the bay in its bearings and fasten them",
+        "how": "operations row_end_set_s (a telehandler and two people, 10 min a bay; busy 38 % of the working time at the reference case). Low: two, one of the pair drives the telehandler. High: four, with a signaller for the suspended load"
+      },
+      {
+        "id": "move_crew",
+        "trade": "moving the cell",
+        "part": "system",
+        "scales_with": "move",
+        "people": 5,
+        "low": 4,
+        "high": 6,
+        "prep_person_hours": 1.0,
+        "basis": "ours",
+        "what": "the move crew of operations move_steps: two truck drivers with two tilt-bed trailers, two riggers and a surveyor with a total station, for the whole of each move (move_hours); before it, the new pad's marks staked out and two posts a skid driven (prep_person_hours a move)",
+        "how": "the crew of move_steps (task 339); the cell's attendant runs its powered steps on shift. Prep: an RTK base and eight marks (about 10 min and 28 s a point, S11) and four posts (73 s a pile, S12), about 1 person-hour with setting up (ours). Low: four, one rigger also surveys. High: six, with a lead for the lift and the road"
+      }
+    ]
+  }
+}
