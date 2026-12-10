@@ -54,7 +54,7 @@ metres, kilograms, seconds, radians, newtons.
 
 ### 2026-12-10, task 434 (`434-carry-the-rover-fleet-on`): four lashing eyes, the frame's masses and the rover everything counted
 
-**What.** The rover gains the tie-down points run 429 (`docs/rover-fleet-loading/README.md` on branch
+**What.** The rover gains the tie-down points run 429 (docs/rover-fleet-loading/README.md on branch
 `org/429-find-how-a-fleet-of-rovers`, 043a6ef, R1) found it needs to be chained down by people on a trailer, and the
 envelope now holds the rover's mass everything counted. Nine fields are added; `mass` stays 1,500 kg.
 
