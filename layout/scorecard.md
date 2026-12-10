@@ -475,8 +475,11 @@ layout, its plan or the tables change.
 - **Wind, the grip and the tube (task 419).** `wind_gust` (the site's gusts under its 12 m/s
   limit) pushes every take's modules in physics, held and released (`physics/physics_run.h`,
   `wind_*`); the suction grip is a limit, not only a weld: every tick a module is held in free
-  air, the weld's force on it is shared over the cups of `captures.csv` (16 Schmalz SAB 100 a
-  frame at -0.6 bar) and `grip_slip` is counted when the friction it needs reaches the glass's
+  air, the weld's force on it (averaged over `grip_window`, judged every 4th tick) is held by the
+  cups, the gripper's own when its tool has `cups` (task 484: line Q with SAXM cups, 16 Schmalz
+  SAXM 100 at 412 N) or else those of `captures.csv` (16 Schmalz SAB 100 a frame at -0.6 bar), as
+  a rigid plate on Coulomb cups with twist (task 471, `physics/grip_limit.h`), and `grip_slip` is
+  counted when the friction it needs reaches the glass's
   (0.5 dry; 0.2-0.3 in a bay drawn wet, `glass_wet`) or a cup is pulled off; `tube_bow` (ASTM
   A500) turns the tube between a module's centre and its rails at each joint. `--fix ROW=V`
   draws a row as V for a case (such a record is never the KPI's); `--sensitivity-rows A,B`
