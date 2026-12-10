@@ -46,11 +46,12 @@ one() {  # case flags first n step
 }
 export -f one; export BIN RUN OUT
 # In the order listed (the MUST cases first), both steps of a chunk queued together.
-# 'control' as a fifth argument: the control's cases at 0.0495 ms instead (a 1 % change of the step).
+# 'control' as a fifth argument: the control's cases at 0.025 ms (20 substeps a 0.5 ms control period; the scene writes
+# the step with %.6f, so a step such as 0.0495 ms is written 0.000050, the default).
 if [ "${5:-}" = control ]; then
-  jobs() { printf '%s\n' 'k500_b8|--bay 8 --tyre-k 500|100|25' 'dip_b9_p1.47_c-1.3|--bay 9 --pile-top 1.47 --crest -1.3|20|20' \
-    'dip_b8_p1.21_c-1|--bay 8 --pile-top 1.21 --crest -1|20|20' 'dip_b8_p1.47_c-1|--bay 8 --pile-top 1.47 --crest -1|20|20'; }
-  STEPS_RUN="0.0495"
+  jobs() { printf '%s\n' 'dip_b9_p1.47_c-1.3|--bay 9 --pile-top 1.47 --crest -1.3|20|10' 'dip_b8_p1.21_c-1|--bay 8 --pile-top 1.21 --crest -1|20|10' \
+    'dip_b8_p1.47_c-1|--bay 8 --pile-top 1.47 --crest -1|20|10' 'k500_b8|--bay 8 --tyre-k 500|100|25'; }
+  STEPS_RUN="0.025"
 else
   STEPS_RUN="0.05 0.1"
 fi

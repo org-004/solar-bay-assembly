@@ -307,7 +307,7 @@ def main(argv):
 
 
 def control(data):
-    """Any other step beside 0.05 ms (e.g. 0.0495): how far the same draws move for a 1 % step change."""
+    """Any other step beside 0.05 ms (0.025 ms, the control): how far the same draws move at a finer step."""
     for c in sorted(data):
         for s in sorted(data[c]):
             if s in STEPS or not data[c]["0.05"]:
