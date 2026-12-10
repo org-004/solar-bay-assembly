@@ -1,8 +1,22 @@
 #!/bin/sh
 # What an engineer runs before landing:
 #
-#   tools/check.sh [--all] [-- BAZEL_TEST_OPTIONS...]     e.g. tools/check.sh -- --config=agent
-#   tools/check.sh --failed [-- BAZEL_TEST_OPTIONS...]    only the steps the last call failed
+#   tools/check.sh [--slow] [--all] [-- BAZEL_TEST_OPTIONS...]     e.g. tools/check.sh -- --config=agent
+#   tools/check.sh --failed [--slow] [-- BAZEL_TEST_OPTIONS...]    only the steps the last call failed
+#
+# Two tiers (task 451). By default only the fast tier: every test of size small
+# or medium (--test_size_filters=small,medium), the steps without Bazel and
+# clang-tidy; minutes after a typical change. --slow adds the slow tier, as
+# check.sh ran before 451: the tests of size large or enormous (they replay,
+# score or simulate committed plans, minutes each; list them with
+#   bazel query 'attr(size, "large|enormous", tests(//...))')
+# and, after a change to the plan verifier, //layout:plan_replay_weekly_test.
+# A test's tier is its size in its BUILD file: a test that takes over a minute
+# in a slot is "large". main is checked fully after landing: CI's push run
+# (.github/workflows/ci.yml) runs every test, the slow tier included, and when
+# it goes red names the failed tests and the commits since the last green run
+# (tools/ci_red.py); the manager mends a red main. Run --slow when your change
+# is about a slow test, or can move a plan, a score or a physics record.
 #
 # --all: clang-tidy over every unit, not only those the change reaches, and every generator of a derived file
 # proved to run (tools/publish/publish.py check --all), whatever the change read.
@@ -22,11 +36,12 @@
 # about 45 s when they all changed). It never fails a branch on a stale
 # derived file. If either failed, a line
 # "check.sh: failed: <steps> (before Bazel; ...)" says so before Bazel starts.
-# Then 4. bazel test //... with the options given (Bazel's cache skips what the
-# change does not touch); 5. clang-tidy over the units the change against
-# origin/main reaches (tools/tidy.py, with the same --config options); 6. after
-# a change to the plan verifier, //layout:plan_replay_weekly_test (task 343).
-# Every step runs; the last line is "check.sh: ok" or "check.sh: failed: <steps>".
+# Then 4. bazel test //... with the options given, the fast tier only unless
+# --slow (Bazel's cache skips what the change does not touch); 5. clang-tidy
+# over the units the change against origin/main reaches (tools/tidy.py, with
+# the same --config options); 6. with --slow, after a change to the plan
+# verifier, //layout:plan_replay_weekly_test (task 343).
+# Every step runs and prints its time; the last line is "check.sh: ok" or "check.sh: failed: <steps>".
 # A new step that needs no Bazel build goes with the first group.
 #
 # --failed: reruns only the steps that failed in the last call in this checkout
@@ -47,15 +62,17 @@ cd "$(dirname "$0")/.." || exit 2
 scope="--base origin/main"
 all=""
 mode=full
+slow=""
 while :; do
   case "$1" in
     --all) scope="--all"; all=" --all"; shift ;;
+    --slow) slow=" --slow"; shift ;;
     --failed) mode=failed; shift ;;
     *) break ;;
   esac
 done
 [ "$1" = "--" ] && shift
-rerun="tools/check.sh --failed$all${*:+ -- $*}"
+rerun="tools/check.sh --failed$slow$all${*:+ -- $*}"
 state="$(git rev-parse --git-dir 2>/dev/null || echo .)/check.sh-failed"
 only=""
 if [ "$mode" = failed ]; then
@@ -88,7 +105,9 @@ step() {
   s=$1
   shift
   wants "$s" || return 0
+  t0=$(date +%s)
   "$@" || failed="$failed $s"
+  echo "check.sh: step $s took $(($(date +%s) - t0)) s"
 }
 # The change touches the plan verifier or the measures it reads (layout_replay, layout_measure).
 verifier_changed() {
@@ -115,16 +134,24 @@ if [ "$bazel_steps" = yes ]; then
   fi
 fi
 
-# The steps that build with Bazel.
+# The steps that build with Bazel. The fast tier is the tests of size small or
+# medium; a --test_size_filters given after -- wins.
+tier="--test_size_filters=small,medium"
+if [ -n "$slow" ]; then
+  tier=""
+  echo "check.sh: --slow: every test, the large ones included, and the weekly replay after a verifier change"
+else
+  echo "check.sh: the fast tier (tests of size small or medium); tools/check.sh --slow adds the large tests, CI on main runs them after landing"
+fi
 # shellcheck disable=SC2086
-step bazel-test bazel test $memory "$@" //...
+step bazel-test bazel test $memory $tier "$@" //...
 # shellcheck disable=SC2086
 step tidy python3 -B tools/tidy.py $scope $configs
-# A change to the plan verifier or the measures it reads (layout_replay,
+# With --slow, a change to the plan verifier or the measures it reads (layout_replay,
 # layout_measure) also runs the weekly replay test: a push leaves it out, and
 # run 303 broke R21 there unseen until CI's weekly run (task 343). Its first
 # build makes every weekly check report (about 37 minutes in a fresh slot).
-if wants plan-replay-weekly && { [ "$mode" = failed ] || verifier_changed; }; then
+if [ -n "$slow" ] && wants plan-replay-weekly && { [ "$mode" = failed ] || verifier_changed; }; then
   echo "check.sh: the change touches the plan verifier; running //layout:plan_replay_weekly_test"
   # shellcheck disable=SC2086
   step plan-replay-weekly bazel test $memory "$@" //layout:plan_replay_weekly_test

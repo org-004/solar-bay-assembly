@@ -63,6 +63,14 @@ py3_test(
     main = "heavy_lock_test.py",
 )
 
+# Task 451: CI's report of a red run names the failed tests from Bazel's output (tools/ci_red.py).
+py3_test(
+    name = "ci_red_test",
+    size = "small",
+    srcs = ["ci_red.py"],
+    main = "ci_red_test.py",
+)
+
 # Task 450: tools/publish/README.md's inventory names every file and block the publish job's generators
 # (tools/publish/publish.py GENERATORS) write; the marked blocks are found and spliced as they should be.
 py3_test(
