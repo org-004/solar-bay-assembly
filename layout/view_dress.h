@@ -15,13 +15,23 @@
 //                                               first that matches); planes
 //                                               never move
 //    "geoms": [{"type": "box", "size": [hx, hy, hz], "pos": [x, y, z],
-//               "axis": "z", "rgba": [r, g, b, a]}]}
+//               "axis": "z", "rgba": [r, g, b, a]}],
+//    "rovers": [{"pos": [x, y, z],              a rover drawn with the rover's
+//                "width": w, "length": l,       look (viewer/rover_look.h, task
+//                "body_bottom": b,              432) at these dimensions, its
+//                "body_top": t, "track": tr,    centre on the ground (or deck)
+//                "wheelbase": wb,               at pos, +Y along it; each
+//                "steer_lock": rad,             cradle's tube axis tube_axis
+//                "mast_y": [y0, y1],            over pos (task 434)
+//                "tube_axis": h,
+//                "tube_radius": r}]}
 //
 // An added geom's type is box, cylinder, capsule, sphere or ellipsoid; its
 // size is MuJoCo's (half sizes; a cylinder or capsule radius and half
 // length); "axis" (x, y or z, default z) is the world axis its own z lies
 // along. tools/video/transport.py writes the dressings of the transport
-// pictures (trailers, tractors, skids, rovers, a person) from data.
+// pictures (trailers, trucks, skids, rovers, a person) from data; a rover's
+// wheel is the look's (rover_look::kWheelRadius), as the cell's viewer draws.
 
 #ifndef LAYOUT_VIEW_DRESS_H_
 #define LAYOUT_VIEW_DRESS_H_
@@ -31,6 +41,8 @@
 #include <vector>
 
 #include <mujoco/mujoco.h>
+
+#include "viewer/rover_look.h"
 
 namespace cell::layout {
 
@@ -47,11 +59,18 @@ struct DressGeom {
   std::array<float, 4> rgba = {0.5f, 0.5f, 0.5f, 1.0f};
 };
 
+struct DressRover {
+  std::array<double, 3> pos = {0.0, 0.0, 0.0};
+  rover_look::Dims dims;
+  double tube_axis = 0.0, tube_radius = 0.0;
+};
+
 struct Dressing {
   std::vector<std::string> hide_bodies;
   bool hide_model = false;
   std::vector<DressMove> moves;
   std::vector<DressGeom> geoms;
+  std::vector<DressRover> rovers;
 };
 
 // Reads a dressing file. Returns false with *error set on a file that cannot
