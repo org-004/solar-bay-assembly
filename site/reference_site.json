@@ -258,10 +258,11 @@
       "basis": "published",
       "source": "S5 (single-axis trackers rotate east-west)"
     },
-    "corridor_width_m": {
-      "value": 20.0,
-      "basis": "ours",
-      "how": "the east-west track between bands of rows: two one-way lanes 14 m apart, each 3 m in from the row ends (a 4 m track of S5 each, with headland for a laden rover to turn into an aisle: turning radius 3.29 m + half the 10.616 m bay = 8.6 m), and between them the cell's 7.2 m pad where it stands, wide enough that a laden rover standing across the corridor at the cell's door clears a laden rover passing on either lane"
+    "corridor_widths_m": {
+      "value": [0.0, 15.5, 15.5, 15.5, 15.5, 20.0, 15.5, 15.5, 15.5, 15.5, 15.5, 0.0],
+      "basis": "derived",
+      "source": "task 479 (docs/site-layout/: land_479.py, D and E; README.md R2); the reference's since task 482",
+      "how": "the east-west tracks, south to north: corridor 0 below the southern band, corridor 11 above the northern one, each other between two bands; each as wide as what it serves needs. The cell's corridor (5, where it stands, never moved): 20 m, its door: a laden rover crossing from the door to its lane spans 5.31 m (half the 10.616 m bay), the other lane's laden rover must pass 6.88 m off the corridor's centre (5.31 + half the 2.382 m bay + twice the 0.193 m driving error), so with each lane 3 m in from the row ends the corridor needs 19.8 m (20 m leaves 0.12 m; site_check finds rovers overlapping at the door at 16 m and narrower). Corridors 1-4 and 6-10 turn laden rovers into one band each: 15.5 m, the one-band two-lane turn rounded up to 0.5 m: one forward turn at the rover's least radius (3.29 m) with the bay of 9 starts 8.33 m from the row ends it turns towards and sweeps 3.93 m beyond them, the bay kept 0.193 m off the placed modules (run 166's driving error), and the second one-way lane 2.77 m from the first (laden passing laden): 15.03 m. Corridors 0 and 11 carry no route (no band is served from them): 0 m, the fence's 10 m perimeter beyond the row ends. (Before task 482 every corridor was 20 m, sized as 'turning radius 3.29 m + half the 10.616 m bay = 8.6 m' of headland from a lane 3 m in: wrong, task 479 found; no manoeuvre turns the bay in under 9.0 m.) Land: site/site_land.py"
     },
     "road_width_m": {
       "value": 6.0,

@@ -1,0 +1,15 @@
+{
+ "about": "Bomen Solar Farm as built, measured on its Work As Executed drawing by task 479's docs/site-layout/land_479.py (B); written by that script's --bomen. Areas in m2. Read by site/site_land.py (task 482). Land is counted as for the model: a row's land its length x the pitch; corridor land the gaps between successive trackers on a line x the pitch; road land the spacing between neighbouring tracker lines beyond one pitch.",
+ "drawing": "Beon BOM-CIVIL-DWG-001 rev G, Work As Executed (SSD-8835-PA-4, 2020-04-17)",
+ "source": "https://majorprojects.planningportal.nsw.gov.au/prweb/PRRestService/mp/01/getContent?AttachRef=SSD-8835-PA-4%2120200417T013739.583+GMT",
+ "command": "python3 -I docs/site-layout/land_479.py MAIN WORKDIR --bomen PATH",
+ "trackers": 3993,
+ "pitch_m": 4.89,
+ "fence_m2": 2111095.7,
+ "rows_m2": 1586155.3,
+ "corridors_m2": 68134.6,
+ "roads_m2": 25390.7,
+ "track_inside_fence_m2": 56213.5,
+ "mwdc": 120.0,
+ "mwdc_source": "S2 (sparkrenewables.com)"
+}
