@@ -545,6 +545,14 @@ def block_start_years(got, key="start"):
         out.append("| %s | **%d** | %d (%d) | %d (%d) | %s |" % (m["month"], m["median"], m["shortest"][0],
                                                               m["shortest"][1], m["longest"][0], m["longest"][1],
                                                               fdate(m["finish"])))
+    if d.get("bank_days") is not None:          # task 481 (a start years run before it has none)
+        out += ["", "The banks count the award's breaks as the model does (worked hours of the window; covered, they "
+                "lengthen the cell's stops, so their cost is in the modules a day): over %d-%d `%s` averages %.3f h a "
+                "calendar day against the model's %.2f h, and banked at that average the %s hours take %.1f days, the "
+                "model's %.1f (%+.1f %%)." % (
+                    d["bank_years"][0], d["bank_years"][1], os.path.relpath(d["day_file"], "site").replace(os.sep, "/"),
+                    d["bank_h_a_day"], d["hours_a_day"], th(d["need_h"]), d["bank_days"], d["days"],
+                    100 * (d["bank_days"] - d["days"]) / d["days"])]
     return out
 
 

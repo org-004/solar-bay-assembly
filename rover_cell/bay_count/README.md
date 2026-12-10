@@ -10,14 +10,23 @@ first by a command, and a test holds the two to one cell.
   `bay_modules` and only what follows from the count: the stage that held module 8 and rail 9
   drops them, the pin arms' locate, pin and swage points lose holes 32-35, the per-rail and
   per-module stops lose their last, the order of module sets is v7's rule (run 142) over what is
-  left, and the rover grips stretches 2 and 6 (hold k becomes k-1: the masts stay 4.576 m apart,
-  runs 174/176/181). The stage offsets stay, so the tube's plain end and every remaining rail and
-  module are where they were.
+  left, and the rover grips the 9-module bay's stretches 3 and 7 (task 464: hold_2/hold_6 counted
+  from the neck, which leads into the row in the field; `interfaces/rover_envelope.json`). The stage
+  offsets stay, so the tube's plain end, the rover and every remaining rail and module are where
+  they are for the 9-module bay. `--legacy` makes the twin as before task 464 (hold k becomes k-1,
+  stretches 2 and 6, runs 174/176/181).
 - v7's rule reads "first a module of the pin arm that has two of the stage's modules, then the
   other pin arm's, then the first arm's second". A stage of two modules has no such arm, so the
   command reads the rule by its reason: first the pin arm with more of the stage's locate, pin
   and swage steps. That gives v7's order in every stage at 9 modules. At 8 it sets module 6
   (pin_arm_a, 14 steps with the swages of holes 28-29) before module 7 (pin_arm_b, 10 steps).
+- Task 464: only the chosen version's twin (`rover_cell_line_q_m8`, v60) is made anew, re-planned and
+  re-scored; the twins of the other versions registered (v58's `rover_cell_line_p_m8` among them) keep hold_2/hold_6 with their plans,
+  physics records and cards as registered (`make_m8.py --legacy` makes them byte for byte), and
+  `layout/envelope_bays_test.cc` and `m8_test.py` hold the chosen version's twin to the envelope's
+  grips. Gripped at hold_3/hold_7 the old plan of line P's twin passed the rivet arms' tools 23.5 mm
+  from the cradle at hold_3 (C16 50 mm, the physics record's replay), so a twin re-gripped is
+  re-planned, not re-stamped (`docs/field-placement-neck-default/README.md`).
 - `//rover_cell:bay_count_m8_test` (`m8_test.py`) fails when a pair differs in anything else
   (stations, arms, tools, stocks, positions, margins, process times, speeds, legs, the rover's
   figures and paths), or when the variant is not the command's output.

@@ -1,6 +1,6 @@
 {
  "command": "python3 -I docs/site-cost/site_cost.py --write",
- "commit": "7c1d1c5+changes",
- "fingerprint": "2b3c5a68c05628b8",
- "output": "4b2994d2ea000a03"
+ "commit": "4124853+changes",
+ "fingerprint": "7499f07d44d36d66",
+ "output": "17328f73a093e61f"
 }

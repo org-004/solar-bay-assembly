@@ -168,23 +168,23 @@
   ],
   "mix": {
     "layout_m8": "rover_cell_line_q_m8",
-    "layout_m8_sha256": "80dbb46f30f26e8c777e88754001f73823aec07779a9ccf992fa154f12408ee5",
-    "plan_m8_sha256": "4eb4a846a836f8972e3f887b87e349fb9f059591d816e750ce118ff56844cc99",
+    "layout_m8_sha256": "da9cdf580829dd44943e45c3f51a5dc9f9f636b01c03b5b5f9bc7c7c084c75bc",
+    "plan_m8_sha256": "95b6d4d755535f7236e8d906c382406b0d7944a6f7a89c52a85ed59a336cf900",
     "bound_sha256": "626041efb39053d05fb54b04e02a3d38b93fb7008731ead2ea989757f8c61ffb",
-    "bound_m8_sha256": "c341b2e8d98591bfe81100f63b412d7079d0c133ee130e43482f29af785f8668",
+    "bound_m8_sha256": "917409899d1651af65c8755b8c39a244897f21dc306fa455a20d3f8eede05740",
     "cycle_s_m9": 142.423702,
-    "cycle_s_m8": 135.299657,
+    "cycle_s_m8": 135.897235,
     "bound_s_m9": 80.326091,
     "bound_s_m8": 80.326091,
     "measures": [
       {
         "name": "s_per_module",
         "rank": "P0",
-        "value": 16.336668,
+        "value": 16.37182,
         "unit": "s",
         "better": "lower",
         "known": "planned",
-        "basis": "three bays of 8 modules and three of 9 back to back, all the seconds over all 51 modules: (cycle_s at 8 + cycle_s at 9) / 17; cycle_s at 9 (rover_cell_line_q) 142.42 s, at 8 (rover_cell_line_q_m8) 135.30 s"
+        "basis": "three bays of 8 modules and three of 9 back to back, all the seconds over all 51 modules: (cycle_s at 8 + cycle_s at 9) / 17; cycle_s at 9 (rover_cell_line_q) 142.42 s, at 8 (rover_cell_line_q_m8) 135.90 s"
       },
       {
         "name": "s_per_module_m9",
@@ -198,7 +198,7 @@
       {
         "name": "s_per_module_m8",
         "rank": "beside",
-        "value": 16.912457,
+        "value": 16.987154,
         "unit": "s",
         "better": "lower",
         "known": "planned",
@@ -207,7 +207,7 @@
       {
         "name": "s_per_module_worse",
         "rank": "beside",
-        "value": 16.912457,
+        "value": 16.987154,
         "unit": "s",
         "better": "lower",
         "known": "planned",
@@ -225,13 +225,13 @@
     ],
     "process_m8": {
       "bay": 0,
-      "span_s": 128.517485,
+      "span_s": 128.928236,
       "pass_links": 4,
       "all_s": 249.6,
       "all_assumed_s": 249.6,
       "all_backed_s": 0.0,
-      "critical_s": 69.618696,
-      "critical_assumed_s": 69.618696,
+      "critical_s": 69.7,
+      "critical_assumed_s": 69.7,
       "critical_backed_s": 0.0,
       "kinds": [
         {
@@ -274,7 +274,7 @@
           "basis": "ours",
           "class": "assumed",
           "all_s": 105.6,
-          "critical_s": 29.618696
+          "critical_s": 29.7
         },
         {
           "kind": "clamp",
@@ -405,7 +405,7 @@
     },
     {
       "name": "s_per_module",
-      "figure": 16.336668,
+      "figure": 16.37182,
       "unit": "s",
       "basis": "seconds a module over the mix (three bays of 8 and three of 9)"
     }

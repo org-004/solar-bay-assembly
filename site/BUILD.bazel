@@ -62,7 +62,13 @@ py3_test(
     name = "site_test",
     size = "small",
     srcs = [":site_model_files"],
-    data = [":site_inputs"],
+    data = [
+        ":site_inputs",
+        "sites/fifth_standard.day_hours.csv",
+        "sites/fifth_standard.json",
+        "sites/fifth_standard.weather.md",
+        "weather/day_hours.csv",
+    ],
     main = "site_test.py",
 )
 
