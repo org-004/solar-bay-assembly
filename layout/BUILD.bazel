@@ -1815,11 +1815,13 @@ cc_test(
 # wait_at_approach in the verifier (layout/layout_hover.h): the candidate of
 # docs/rover-cell-wait-at-approach/ verified from its file, its second module's
 # waits counted against the same cell's without the field and the held module's
-# distance from the other module arm measured while it waits above its place.
-# The checker's report is made once here and the plan verified twice.
+# distance from the other module arm measured while it waits above its place;
+# the verifier's own samples of the standing arm, a clearance above them
+# refused inside the wait, and the wait moved onto the work pose refused.
+# The checker's report is made once here and the plan verified five times.
 cc_test(
     name = "verify_hover_test",
-    size = "medium",
+    size = "large",
     srcs = ["verify_hover_test.cc"],
     data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES,
     env = LAYOUT_ENV | {"PLAN_DIR": "rover_cell/plans"},

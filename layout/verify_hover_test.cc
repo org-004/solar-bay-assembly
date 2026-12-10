@@ -5,7 +5,9 @@
 // waits above the place instead, the module it holds never nearer than the
 // clearance to the other arm's module and gripper; the second module is
 // seated no later than without the field; and the plan does not verify
-// against the layout without the field.
+// against the layout without the field. The verifier measures the arm
+// standing above against every other arm, refuses it when a clearance above
+// what it keeps is asked, and refuses the wait moved onto the work pose.
 
 #include <algorithm>
 #include <cstdio>
@@ -60,6 +62,12 @@ std::string Faults(const VerifyReport& r) {
   return s;
 }
 
+// The checker's report of the layout, made once for both tests.
+const CheckReport& ReportOf(const Layout& layout, const ModelPaths& paths) {
+  static const CheckReport report = CheckLayout(layout, paths);
+  return report;
+}
+
 const ArmPlan& ArmOf(const Plan& plan, const std::string& name) {
   static const ArmPlan none;
   for (const ArmPlan& a : plan.arms) {
@@ -103,7 +111,7 @@ TEST(VerifyHover, ThePlanVerifiesAndTheSecondModuleWaitsAboveItsPlace) {
   ASSERT_TRUE(WaitsAtApproach(*layout));
   const Plan plan = PlanOf(kName);
   const ModelPaths paths = ModelPaths::FromEnvironment();
-  const CheckReport report = CheckLayout(*layout, paths);
+  const CheckReport& report = ReportOf(*layout, paths);
   const VerifyReport v =
       VerifyPlanWithReport(*layout, paths, plan, Sha256OfFile(LayoutPath(kName)), report, {});
   EXPECT_TRUE(v.ok) << Faults(v);
@@ -199,6 +207,115 @@ TEST(VerifyHover, ThePlanVerifiesAndTheSecondModuleWaitsAboveItsPlace) {
     named += f.find("stands neither at the arm's wait pose") != std::string::npos ? 1 : 0;
   }
   EXPECT_GE(named, 1) << Faults(refused);
+}
+
+// The verifier's own measure of the arm standing above its place, and its
+// refusals: a clearance higher than what the standing arm keeps is broken
+// inside the wait, and the same wait moved past the approach leg, onto the
+// work pose, stands where no arm may wait.
+TEST(VerifyHover, TheStandingArmIsMeasuredAndAWaitElsewhereIsRefused) {
+  std::string error;
+  const std::optional<Layout> layout = LoadLayout(LayoutPath(kName), &error);
+  ASSERT_TRUE(layout) << error;
+  const Plan plan = PlanOf(kName);
+  const ModelPaths paths = ModelPaths::FromEnvironment();
+  const CheckReport& report = ReportOf(*layout, paths);
+  const std::string sha = Sha256OfFile(LayoutPath(kName));
+  std::unique_ptr<LayoutScene> scene =
+      LayoutScene::Load(*layout, paths, layout->margins.joint_margin_deg, &error);
+  ASSERT_NE(scene, nullptr) << error;
+
+  // module_arm_a's first wait above a place.
+  int arm = -1;
+  size_t g = 0;
+  for (size_t i = 0; i < plan.arms.size() && arm < 0; ++i) {
+    if (plan.arms[i].name != "module_arm_a") continue;
+    for (size_t k = 0; k < plan.arms[i].segments.size(); ++k) {
+      if (WaitBeforeItsApproach(plan.arms[i].segments, static_cast<int>(k))) {
+        arm = static_cast<int>(i);
+        g = k;
+        break;
+      }
+    }
+  }
+  ASSERT_GE(arm, 0);
+  const Segment wait = plan.arms[static_cast<size_t>(arm)].segments[g];
+
+  // Every sample of the wait: the standing arm, its gripper and its module
+  // against every other arm and what it holds, and against the cell.
+  VerifyOptions o;
+  o.edges = false;
+  o.from_s = wait.t0;
+  o.to_s = wait.t1;
+  double least = kSceneFar;
+  int samples = 0;
+  std::vector<std::string> others;
+  o.on_sample = [&](double, const std::vector<Closest>& measured) {
+    ++samples;
+    for (const Closest& c : measured) {
+      const bool mine = c.arm == "module_arm_a" || c.other_arm == "module_arm_a";
+      if (!mine || c.by_design) continue;
+      EXPECT_FALSE(c.zone) << c.a << " " << c.b;  // No working zone at the approach pose.
+      least = std::min(least, c.distance);
+      const std::string other = c.arm == "module_arm_a" ? c.other_arm : c.arm;
+      if (!other.empty() && std::find(others.begin(), others.end(), other) == others.end()) {
+        others.push_back(other);
+      }
+    }
+  };
+  const VerifyReport v = VerifyPlanWithReport(*layout, paths, plan, sha, report, o);
+  EXPECT_TRUE(v.ok) << Faults(v);
+  EXPECT_GE(samples, 2);
+  EXPECT_EQ(static_cast<int>(others.size()), scene->ArmCount() - 1);
+  EXPECT_GE(least, layout->margins.clearance_m);
+  std::printf("module_arm_a above its place from %.2f to %.2f s: %d samples, least %.4f m "
+              "against %zu other arms and the cell\n",
+              wait.t0, wait.t1, samples, least, others.size());
+
+  // The same samples held to a clearance 2 mm above that least: the wait
+  // itself is refused (the plan's margins then differ from the checker's,
+  // which is refused too).
+  Plan tight = plan;
+  tight.figures.clearance_m = least + 0.002;
+  o.on_sample = nullptr;
+  const VerifyReport closer = VerifyPlanWithReport(*layout, paths, tight, sha, report, o);
+  EXPECT_FALSE(closer.ok);
+  int inside = 0;
+  for (const std::string& f : closer.faults) {
+    double t = -1.0;
+    if (std::sscanf(f.c_str(), "at %lf s", &t) != 1) continue;
+    inside += f.find("module_arm_a") != std::string::npos && t >= wait.t0 - 1e-6 &&
+                      t <= wait.t1 + 1e-6
+                  ? 1
+                  : 0;
+  }
+  EXPECT_GE(inside, 1) << Faults(closer);
+
+  // The wait moved past the approach leg: the arm descends at once and
+  // stands at the work pose, holding its module, before its work.
+  Plan moved = plan;
+  std::vector<Segment>& s = moved.arms[static_cast<size_t>(arm)].segments;
+  Segment leg = s[g + 1];
+  ASSERT_EQ(leg.kind, "approach");
+  const double d = wait.t1 - wait.t0;
+  leg.t0 -= d;
+  leg.t1 -= d;
+  Segment w = wait;
+  w.t0 = leg.t1;
+  w.t1 = leg.t1 + d;
+  w.path = {leg.path.back()};
+  s[g] = leg;
+  s[g + 1] = w;
+  ASSERT_FALSE(WaitBeforeItsApproach(s, static_cast<int>(g + 1)));
+  VerifyOptions all;
+  all.edges = false;
+  const VerifyReport elsewhere = VerifyPlanWithReport(*layout, paths, moved, sha, report, all);
+  EXPECT_FALSE(elsewhere.ok);
+  int named = 0;
+  for (const std::string& f : elsewhere.faults) {
+    named += f.find("stands neither at the arm's wait pose") != std::string::npos ? 1 : 0;
+  }
+  EXPECT_GE(named, 1) << Faults(elsewhere);
 }
 
 }  // namespace
