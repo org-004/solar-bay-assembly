@@ -1,5 +1,5 @@
 site: Bomen Solar Farm, Wagga Wagga NSW (reference), rebuilt with 620 W modules; 194480 modules of 620 W in 22880 bays, 120.6 MWdc
-inputs at solar-bay-assembly: cell v57 (cycle 140.44 / 132.14 s a bay of 9 / 8, in the cell 151.77 / 147.79 s); placing 12.731 / 11.560 s with the entry; rover 2.00 m/s, 1.00 m/s^2
+inputs at wt2: cell v58 (cycle 140.44 / 132.14 s a bay of 9 / 8, in the cell 151.77 / 147.79 s); placing 12.731 / 11.560 s with the entry; rover 2.00 m/s, 1.00 m/s^2
 case: fleet 10, field speed 2.0 m/s, uptime 0.73, 8.66 h a day, cell never moved (rule best), 0 moves of 4.17 h
 uptime: the cell's 0.729, derived -- stops 0.1661 / 0.1497 a bay of 9 / 8 (4.26 an hour at the bay of 9's cycle) each cleared in 5 min (cell_reset_min), and its hardware down 0.00603 h a working hour (site/cell_parts.csv, spares on site); each rover's 0.90 (rover_uptime, ours)
 losses (task 408): mud days after heavy rain 4.95 % of the hours worked (9.11 -> 8.66 h a day with the breaks); the award's breaks staggered, the attendant and the technician covering each other: each stop 0.25 min longer; the first weeks' slower start 3.9 days of the build's 142.3
