@@ -41,8 +41,9 @@ struct Fault {
 std::vector<Fault> FaultsOf(const Outcome& o, const std::vector<LimitRow>& rows);
 // Every gate and every limit held (placement_limits.h's WithinLimits).
 bool Within(const Outcome& o, const std::vector<LimitRow>& rows);
-// R3b: the joint's contacts: not inserted, or the net axial force within
-// 500 N of its limit or past it.
+// R3b: the joint's contacts: a bay not inserted or past the net axial
+// force's limit, or a bay within every limit whose tightest (the drive's
+// force left out) is the net axial force, within 500 N of its limit.
 bool AtJoint(const Outcome& o, const std::vector<LimitRow>& rows);
 
 struct RecordInput {
@@ -69,7 +70,8 @@ std::string BandRecord(const RecordInput& in, const std::string& base);
 
 // The bay lines of a count's record (for the band): key (site, p, type).
 std::map<std::array<int, 3>, std::string> BayLines(const std::string& record);
-// The bays of a count's record at the joint's contacts.
+// The bays of a count's record at the joint's contacts (AtJoint, from the
+// record's bay lines).
 std::vector<std::array<int, 3>> JointBays(const std::string& record);
 
 }  // namespace cell::field_placement

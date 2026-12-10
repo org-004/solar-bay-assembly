@@ -195,8 +195,11 @@ bool Within(const Outcome& o, const std::vector<LimitRow>& rows) {
 }
 
 bool AtJoint(const Outcome& o, const std::vector<LimitRow>& rows) {
-  if (!o.counts && GateKind(o.gate) == "not inserted") return true;
-  return o.value[0] > rows[0].limit - 500.0;
+  if (!Within(o, rows)) return (!o.counts && GateKind(o.gate) == "not inserted") || o.value[0] > rows[0].limit;
+  int tight = 0;  // the drive's force left out (driven at its limit by design)
+  for (int k = 1; k < kLimitCount; ++k)
+    if (rows[k].id != "drive" && o.value[k] / rows[k].limit > o.value[tight] / rows[tight].limit) tight = k;
+  return tight == 0 && o.value[0] > rows[0].limit - 500.0;
 }
 
 std::string CountRecord(const RecordInput& in) {
@@ -399,7 +402,9 @@ std::vector<std::array<int, 3>> JointBays(const std::string& record) {
     int s, p, t;
     double placed, axial, use;
     w >> bay >> s >> p >> t >> name >> verdict >> placed >> axial >> tight >> use >> gate >> kinds;
-    if (axial > 1000.0 || (gate != "-" && GateKind(Spaced(gate)) == "not inserted")) out.push_back(key);
+    const bool joint_fault = kinds.find("force_limit:axial") != std::string::npos ||
+                             kinds.find("not_inserted") != std::string::npos;
+    if (verdict == "fault" ? joint_fault : tight == "axial" && axial > 1000.0) out.push_back(key);
   }
   return out;
 }

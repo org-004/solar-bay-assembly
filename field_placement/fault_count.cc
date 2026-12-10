@@ -30,7 +30,8 @@
 // placement appended; a rerun reads them back and the record is the same),
 // --zero (every row at its centre), --scale ID=F (a row's spread times F;
 // all=F every row), --fix ID=V (a row held at V in its unit), --case NAME
-// (only bays whose case starts so: drive, interior, row_end), --dt MS (the
+// (only bays whose case starts so: drive, interior, row_end), --type 9|8
+// (only that bay type), --dt MS (the
 // physics' step; 461: count at 0.05), --band RECORD (R3b: re-count at --dt
 // the bays of the count RECORD at the joint's contacts, fault_record.h's
 // AtJoint, and compare). The record does not depend on --threads or --cache.
@@ -61,7 +62,7 @@ namespace fp = cell::field_placement;
 namespace {
 
 struct Args {
-  int bays = 0, threads = 4;
+  int bays = 0, threads = 4, only_type = 0;
   unsigned seed = 1;
   std::string table = "field_placement/faults/spreads.csv", record, cache, only_case, band;
   fp::SpreadScale scale;
@@ -71,7 +72,8 @@ struct Args {
 
 int Usage() {
   std::fputs("fault_count --bays N [--seed S] [--threads K] [--table CSV] [--record FILE] [--cache FILE]\n"
-             "            [--zero] [--scale ID=F|all=F] [--fix ID=V] [--case drive|interior|row_end] [--dt MS]\n"
+             "            [--zero] [--scale ID=F|all=F] [--fix ID=V] [--case drive|interior|row_end] [--type 9|8]\n"
+             "            [--dt MS]\n"
              "            [--band RECORD]\n",
              stderr);
   return 2;
@@ -141,7 +143,8 @@ int Run(const Args& a) {
       const fp::BayCase c = fp::CaseOf(rows, p);
       if (!a.only_case.empty() && c.name.rfind(a.only_case, 0) != 0) continue;
       for (int t : {9, 8})
-        if (a.band.empty() || only.count({s, p, t})) bays.push_back({s, p, t});
+        if ((a.only_type == 0 || t == a.only_type) && (a.band.empty() || only.count({s, p, t})))
+          bays.push_back({s, p, t});
     }
     if (bays.empty()) continue;
     jobs.push_back({s, -1, 0});
@@ -286,6 +289,7 @@ int main(int argc, char** argv) {
     }
     else if (s == "--fix" && more && KeyValue(v[i + 1], &key, &x)) { ++i; a.scale.fixed[key] = x; }
     else if (s == "--case" && more) a.only_case = v[++i];
+    else if (s == "--type" && more) a.only_type = std::atoi(v[++i].c_str());
     else if (s == "--dt" && more) a.dt_ms = std::atof(v[++i].c_str());
     else if (s == "--band" && more) { a.band = v[++i]; echo = false; cmd += " --band <the count's record>"; }
     else return Usage();
