@@ -9,7 +9,7 @@ rivet_nose_miss,"A rivet's tip outside the capture of the passage it is lifted i
 nut_socket_miss,"The nutrunner's socket outside the capture of the strap's nut",physics: the nut arm's work point against the plan (its chain); plus the nut look's residual,line_stops,counted,
 rail_tab_unseated,"A rail set with its tab outside its hole's play: the tab on the tube, not in the hole",physics: the rail's pose after release and settling; plus the rail look's residual and the hole's place,spoilt,counted,
 modules_touching,"Two neighbour modules closer than 0 mm",physics: the modules' set-downs; plus their outlines,spoilt,counted,
-grip_slip,"A held module slipping in its cups",,line_stops,left_out,"the cups' published holding force and a weld limited to it: read the suction weld's force (efc_force) every tick against it"
+grip_slip,"A held module slipping in its cups: the friction its load needs (shear and twist over the cups' force less their pull) at least the glass's, or one cup pulled off (task 419)",physics: the suction weld's force on the module every tick (its constraint rows through the Jacobian) over captures.csv's cups; wind_gust in the run; glass_wet and cup_friction_wet on the friction,line_stops,counted,
 tab_contact,"The tab's own contact with its hole as the rail is lowered (a chamfer catching a near miss)",,recovered,left_out,"the tab and the hole as geoms in the rail set's contacts (bay/ tests model the seated rail only)"
 strap_clamp,"The strap's clamp and the bolt's torque turning a rail",,spoilt,left_out,"run 265's xfrc clamp in the arm's run (bay/ tests only)"
 rivet_set,"The rivet's pull and its set (a rivet that does not form)",,line_stops,left_out,"the rivet's process force and a published set quality; no process force is in physics"
