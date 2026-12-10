@@ -86,6 +86,7 @@
 #ifndef PHYSICS_FAULT_COUNT_H_
 #define PHYSICS_FAULT_COUNT_H_
 
+#include <functional>
 #include <map>
 #include <memory>
 #include <optional>
@@ -93,6 +94,8 @@
 #include <string>
 #include <utility>
 #include <vector>
+
+#include <nlohmann/json.hpp>
 
 #include "layout/layout.h"
 #include "layout/layout_model.h"
@@ -127,6 +130,11 @@ struct FaultCountOptions {
   // physics/rail_hold.h): level (the default) or follow, and the tab's width.
   RailHoldPolicy rail_hold = RailHoldPolicy::kLevel;
   double tab_mm = 12.0;
+  // The looks' miss rates the count is also given at (task 431), every look
+  // kind at each rate, beside the record's (the table's); and the sensing
+  // faults per 1,000 modules each kind's target rate is found for (R4).
+  std::vector<double> look_miss = {0.0, 0.001, 0.01, 0.05};
+  double look_target_per_1000 = 1.0;
 };
 
 // One fault.
@@ -220,6 +228,27 @@ struct JointFigures {
   int joints = 0;
 };
 
+struct LookTally {
+  int looks = 0, retried = 0, missed = 0, coarse_off = 0, camera = 0, retries = 0;
+};
+
+// A count's looks at one rate (task 431, physics/fault_looks.cc).
+struct LookSweep {
+  double rate = -1.0;  // Every kind's try at this rate; below 0: the table's.
+  int faults = 0, line_stops = 0, recovered = 0, spoilt = 0;
+  std::map<std::string, int> by_kind;
+  std::map<std::string, LookTally> looks;  // By look kind.
+  double retry_s = 0.0;
+};
+
+// A look kind's rate at which its sensing faults reach the target (R4).
+struct LookTarget {
+  std::string kind;          // A look kind, or "all" (every kind at one rate).
+  int looks = 0;             // Looks made over the count, at rate 0.
+  double rate = -1.0;        // Below 0: not reached over the count's looks.
+  int sensing_faults = 0;    // The kind's sensing faults at that rate.
+};
+
 struct FaultCount {
   bool ok = false;
   std::string error;
@@ -256,6 +285,16 @@ struct FaultCount {
   std::vector<Sensitivity> sensitivity;
   std::string command, tables_sha256;
   FaultMargins margins;  // Of the count itself (not of the sensitivity's reruns).
+  // The looks (task 431): at the table's rates (the record's), and at each
+  // rate of look_miss; each type's scored cycle_s (0 when unscored) for the
+  // seconds a module over the mix; each look kind's target rate (R4).
+  LookSweep looks;
+  std::vector<LookSweep> look_sweep;
+  std::vector<double> cycle_s;  // By type, as scored.
+  std::vector<LookTarget> look_targets;
+  double look_target_per_1000 = 1.0;
+  int look_retries = 0;
+  double look_retry_s = 0.0;
 };
 
 // Loads a bay type: its layout and plan from LAYOUT_DIR/PLAN_DIR (or the
@@ -353,6 +392,78 @@ double Sum(const std::vector<std::pair<std::string, double>>& terms);
 // A fault of a kind the table counts, its terms sorted, the largest first.
 void Add(const FaultTables& tables, Fault f, std::vector<Fault>* out);
 }  // namespace fault_internal
+
+// The looks (task 431, physics/fault_looks.cc). Every look the cell makes
+// is rows of the table: its camera's error at the canopy's light (the rail,
+// module, rivet and nut looks' trueness and fit rows, entering rail_xy,
+// set_xy, rivet_xy and nut_xy; the pallet's and the rover stop's coarse
+// looks, pallet_look and rover_stop_look, held against their room as
+// coarse_look_off) and its miss, look_miss_<kind>: a Bernoulli a try, its
+// spread the rate (the planning value; unmeasured). A look is made before
+// the step it serves, in the plan's order:
+//   rail        each rail_set      serves the modules on that rail
+//   module      each module_set    its module
+//   rivet       each rivet         its hole's module
+//   nut         each strap_bolt    the modules on that rail
+//   pallet      each module_take   its module
+//   rover_stop  each stop (clamp, transfer): the modules worked at that stage
+// A try misses when its draw is under the rate. A missed try is tried again
+// up to look_retries times, look_retry_s each (seconds on the line's
+// critical path); saved by a retry, the look is look_retried (recovered),
+// else look_missed (line_stops) and the cell stops the modules it serves:
+// their faults from that step on are not counted, nor their later looks. A
+// module the line stopped at before (grip_slip, joint_closed, ...) makes no
+// later look. The draws do not depend on the rate, so a look missed at one
+// rate is missed at every higher one.
+struct LookKind {
+  std::string kind, step_kind, miss_row;
+  std::vector<std::string> camera_rows;
+};
+const std::vector<LookKind>& LookKinds();
+
+struct BayLooks {
+  std::vector<Fault> faults;          // look_retried, look_missed, coarse_look_off.
+  std::map<int, int> stopped;         // Module: the step the cell stopped it at.
+  std::map<int, int> stopped_rails;   // Rail: the same.
+  std::map<std::string, LookTally> tally;  // By look kind.
+  double retry_s = 0.0;
+  // Each look made: its kind and its first try's draw in [0, 1).
+  std::vector<std::pair<std::string, double>> first_try;
+};
+
+// The looks of a bay of a type (its checker report's steps, `modules` a
+// bay) after the bay's other faults. `rates`: a look kind's rate in place
+// of the table's (its row's spread times its scale).
+BayLooks LooksOfBay(const FaultTables& tables, const CheckReport& report, const std::string& type,
+                    int modules, int bay, const Draws& draws, const std::vector<Fault>& faults,
+                    const std::map<std::string, double>& rates, FaultMargins* margins = nullptr);
+
+// The bay's faults with its looks: a stopped module's (and rail's) faults
+// from the step it was stopped at dropped, the looks' added.
+std::vector<Fault> WithLooks(const std::vector<Fault>& faults, const BayLooks& looks);
+
+// The look kind a fault's cause belongs to (its miss row or one of its
+// camera's rows), or "".
+std::string LookOfCause(const std::string& cause);
+
+// A count's faults and looks summed as one LookSweep row.
+LookSweep SumLooks(double rate, const std::vector<Fault>& faults,
+                               const std::vector<BayLooks>& looks);
+
+// The count's looks at each rate of options.look_miss and each kind's
+// target rate (R4), from `evaluate`: the count's faults with every bay's
+// looks at the rates given (none: the table's).
+using LookEvaluate =
+    std::function<std::vector<Fault>(const std::map<std::string, double>* rates, std::vector<BayLooks>* looks)>;
+void SweepLooks(const FaultCountOptions& options, const LookEvaluate& evaluate, FaultCount* out);
+
+// A type's cycle_s as its scores file has it (SCORES_DIR, else
+// rover_cell/scores, <name>.json), 0 when there is none.
+double ScoredCycleS(const std::string& name);
+
+// The looks' section of the text, and of the record.
+std::string LooksText(const FaultCount& count);
+nlohmann::ordered_json LooksJson(const FaultCount& count);
 
 // The rail's slots of a layout file: line.rail.slots, else "slots A x B" in
 // line.rail.source, as "AxB"; "" when neither.

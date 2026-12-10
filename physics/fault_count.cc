@@ -873,22 +873,39 @@ FaultCount CountFaults(const FaultCountOptions& options, const ModelPaths& paths
   out.reuse = reuse;
   out.bays *= reuse;
   out.modules *= reuse;
+  // Each bay's faults, then its looks (task 431) at `rates` (none: the table's).
   auto all_faults = [&](const Draws& d, const std::vector<std::vector<FaultRun>>& r,
                         FaultMargins* margins = nullptr, JointFigures* joints = nullptr,
-                        JointClosure* largest = nullptr, JointClosure* across = nullptr) {
+                        JointClosure* largest = nullptr, JointClosure* across = nullptr,
+                        const std::map<std::string, double>* rates = nullptr,
+                        std::vector<BayLooks>* looks = nullptr) {
     std::vector<Fault> f;
     for (int j = 0; j < reuse; ++j) {
       for (size_t b = 0; b < bays.size(); ++b) {
         const int bay = bays[b].first + j * static_cast<int>(bays.size());
-        const std::vector<Fault> one =
-            BayFaults(*types[bays[b].second], bay, r[b], d, out.joint_capture_mm, margins, joints, largest,
-                      across);
+        const BayType& type = *types[bays[b].second];
+        const std::vector<Fault> base =
+            BayFaults(type, bay, r[b], d, out.joint_capture_mm, margins, joints, largest, across);
+        BayLooks seen = LooksOfBay(*tables, type.world->report, type.name, type.modules, bay, d, base,
+                                   rates != nullptr ? *rates : std::map<std::string, double>{}, margins);
+        const std::vector<Fault> one = WithLooks(base, seen);
         f.insert(f.end(), one.begin(), one.end());
+        if (looks != nullptr) looks->push_back(std::move(seen));
       }
     }
     return f;
   };
-  out.faults = all_faults(draws, runs, &out.margins, &out.joints, &out.closure, &out.closure_across);
+  std::vector<BayLooks> looks;
+  out.faults = all_faults(draws, runs, &out.margins, &out.joints, &out.closure, &out.closure_across, nullptr, &looks);
+  out.looks = SumLooks(-1.0, out.faults, looks);
+  out.look_retries = static_cast<int>(std::lround(CaptureOr(*tables, "look_retries", 2.0)));
+  out.look_retry_s = CaptureOr(*tables, "look_retry_s", 1.0);
+  for (const auto& [n, m] : out.types) out.cycle_s.push_back(ScoredCycleS(n));
+  if (!options.zero) {
+    SweepLooks(options, [&](const std::map<std::string, double>* rates, std::vector<BayLooks>* seen) {
+      return all_faults(draws, runs, nullptr, nullptr, nullptr, nullptr, rates, seen);
+    }, &out);
+  }
   for (const Fault& f : out.faults) {
     if (f.kind == "run_failed") {
       out.error = "bay " + std::to_string(f.bay) + " (" + f.type + "), " + f.operation + ": " + f.cause;
