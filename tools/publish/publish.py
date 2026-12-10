@@ -289,8 +289,9 @@ def restore():
             with open(full, "wb") as f:
                 f.write(show(ref, path))
         elif isinstance(key, tuple):
+            text = with_entry(read(path), key, entry_of(show(ref, path), key))
             with open(full, "w", encoding="utf-8", newline="\n") as f:
-                f.write(with_entry(read(path), key, entry_of(show(ref, path), key)))
+                f.write(text)
         else:
             text = splice(open(full, encoding="utf-8").read(), key, blocks_of(show(ref, path).decode())[key])
             with open(full, "w", encoding="utf-8", newline="\n") as f:
