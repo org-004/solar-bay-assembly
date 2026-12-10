@@ -208,6 +208,8 @@ std::string LayoutDefaults(const std::string& prefix) {
   t += cls("layout_pallet", "<geom type=\"box\" rgba=\"0.62 0.45 0.25 1\"/>");
   t += cls("layout_stock", "<geom type=\"box\" rgba=\"0.55 0.22 0.15 1\"/>");
   t += cls("layout_item", "<geom type=\"box\" rgba=\"0.55 0.55 0.60 0.4\"/>");
+  t += cls("layout_canopy", "<geom type=\"box\" rgba=\"0.25 0.45 0.35 0.2\"/>");
+  t += cls("layout_ceiling", "<geom type=\"box\" group=\"3\" rgba=\"0.8 0.3 0.3 0.05\"/>");
   for (int i = 0; i < kToolColours; ++i) {
     t += cls("layout_tool_" + std::to_string(i),
              std::string("<geom type=\"box\" group=\"0\" rgba=\"") + kToolRgb[i] +
@@ -738,6 +740,20 @@ std::string BuildLayoutXml(const Layout& layout, const LayoutState& state,
     if (inside_only && !item.travels_inside) continue;
     t += "    <body name=\"item_" + item.name + "\">\n";
     t += BoxGeoms(item.boxes, "item_" + item.name + "_", "layout_item", item.mass_kg);
+    t += "    </body>\n";
+  }
+  // The canopy (task 430): deployed where the cell works, stowed in transit.
+  for (const CanopyPart& part : layout.canopy ? layout.canopy->parts : std::vector<CanopyPart>{}) {
+    t += "    <body name=\"canopy_" + part.name + "\">\n";
+    t += BoxGeoms(inside_only ? part.stowed : part.deployed, "canopy_" + part.name + "_",
+                  "layout_canopy", part.mass_kg);
+    t += "    </body>\n";
+  }
+  if (layout.canopy && !inside_only) {
+    const double h = kCanopyCeilingHalfM, z = layout.canopy->ceiling_m;
+    t += "    <body name=\"canopy_ceiling\">\n";
+    t += BoxGeoms({{"plane", {2 * h, 2 * h, 0.01}, {0.0, 0.0, z + 0.005}}}, "canopy_ceiling_",
+                  "layout_ceiling", 0.0);
     t += "    </body>\n";
   }
 

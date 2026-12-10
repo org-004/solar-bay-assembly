@@ -274,6 +274,7 @@ struct Layout {
   std::string rail_order;  // "all_rails_then_all_bolts" or "each_rail_then_its_bolt".
   WorkOrder order;                    // Only with base "flat_rack"; optional.
   std::vector<Item> items;
+  std::optional<Canopy> canopy;  // Optional (task 430): layout/layout_parts.h, Canopy.
   std::vector<Port> ports;            // Only with base "flat_rack".
   std::vector<Approach> approaches;   // Only with base "flat_rack"; one a kind.
   std::optional<Staging> staging;  // Optional (flat rack); without it one stage, the bay at "tube".

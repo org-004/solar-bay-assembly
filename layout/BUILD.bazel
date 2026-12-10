@@ -691,6 +691,58 @@ cc_test(
     ],
 )
 
+# The shade canopy against a plan (task 430, layout/layout_canopy.h): the least
+# distance from every arm to it and the highest arm point under its roof.
+#   bazel run //layout:canopy_margins -- rover_cell_line_q
+cc_library(
+    name = "layout_canopy",
+    srcs = ["layout_canopy.cc"],
+    hdrs = ["layout_canopy.h"],
+    deps = [
+        ":layout",
+        ":layout_model",
+        ":layout_player",
+        "@mujoco",
+    ],
+)
+
+cc_binary(
+    name = "canopy_margins",
+    srcs = ["canopy_margins.cc"],
+    data = LAYOUT_ONLY_FILES + LAYOUT_MODEL_FILES + PLAN_FILES,
+    env = LAYOUT_ENV | CHECK_REPORT_ENV | {"PLAN_DIR": "rover_cell/plans"},
+    deps = [
+        ":layout",
+        ":layout_canopy",
+        ":layout_check",
+        ":layout_player",
+        ":layout_plan_data",
+        ":layout_report",
+    ],
+)
+
+# Line Q's plans keep every arm under the canopy and 50 mm from it; a lowered
+# roof fails (task 430).
+#   bazel test --config=agent //layout:canopy_test --test_output=all
+cc_test(
+    name = "canopy_test",
+    size = "large",
+    srcs = ["canopy_test.cc"],
+    data = LAYOUT_ONLY_FILES + LAYOUT_MODEL_FILES + PLAN_FILES,
+    env = LAYOUT_ENV | CHECK_REPORT_ENV | {"PLAN_DIR": "rover_cell/plans"},
+    tags = takes_mib(1200),
+    deps = [
+        ":layout",
+        ":layout_canopy",
+        ":layout_check",
+        ":layout_model",
+        ":layout_player",
+        ":layout_plan_data",
+        ":layout_report",
+        "@googletest//:gtest_main",
+    ],
+)
+
 # A checker's report as a file and the SHA-256 of a layout's file
 # (layout/layout_report_file.h, layout/layout_sha256.h). Apart from :layout_plan
 # since run 207: check_layout, and with it every check_report_* action, depends on
