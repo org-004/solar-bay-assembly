@@ -18,7 +18,7 @@ import re
 import sys
 from collections import defaultdict
 
-NAME = re.compile(r"^(?P<case>.+)_dt(?P<step>0\.05|0\.1)_f(?P<first>\d+)\.txt$")
+NAME = re.compile(r"^(?P<case>.+)_dt(?P<step>[0-9.]+)_f(?P<first>\d+)\.txt$")
 STEPS = ("0.05", "0.1")
 
 
@@ -50,7 +50,7 @@ def load(args):
             files += [os.path.join(a, n) for n in sorted(os.listdir(a))]
         else:
             files.append(a)
-    data = defaultdict(lambda: {s: {} for s in STEPS})  # case -> step -> draw -> record
+    data = defaultdict(lambda: defaultdict(dict))  # case -> step -> draw -> record
     cpu = defaultdict(float)  # (case, step) -> CPU-s
     nfiles = defaultdict(int)
     for path in files:
@@ -99,12 +99,18 @@ QUANTITIES = [
 ]
 
 
+# The drive's servo is capped at its limit in the scene (placement_model.cc, forcerange kDriveForce;
+# entry_drive.cc kDriveForce - 1): it sits at the cap by design and can never pass it, so the screen
+# leaves it out (it would re-run every draw).
+CAPPED = ("drive force (N)",)
+
+
 def generic_rows(d):
     """Every other limit row (by its name) for the screen: forces, strokes, drive, roll, swivel."""
     out = {}
     for k, (v, l) in d["limits"].items():
-        if k.startswith("C16"):
-            continue  # judged in mm through least_c16
+        if k.startswith("C16") or k in CAPPED:
+            continue  # C16 judged in mm through least_c16; CAPPED cannot pass its limit
         out[k] = (v, l)
     return out
 
@@ -151,7 +157,7 @@ def main(argv):
         factors = [float(argv[i + 1])]
         argv = argv[:i] + argv[i + 2:]
     data, cpu = load(argv or ["."])
-    cases = sorted(data)
+    cases = sorted(c for c in data if data[c]["0.05"] and data[c]["0.1"])
     print("R1: verdicts per case (within = every gate and every limit; seed 1)")
     print(f"{'case':24} {'draws':>5} {'within 0.05':>11} {'within 0.1':>10} {'differ':>6} {'CPU-s 0.05':>10} {'CPU-s 0.1':>9} {'ratio':>6}")
     tot = defaultdict(float)
@@ -244,18 +250,23 @@ def main(argv):
         rerun = same = fa = fs = fb = n = 0
         cost_screen = cost_a = 0.0
         missed = []
+        trig = defaultdict(int)
         for c in [c for c in cases if sel(c)]:
             a, b = data[c]["0.05"], data[c]["0.1"]
             for k in sorted(set(a) & set(b)):
                 da, db = a[k], b[k]
                 n += 1
                 near = db["within"] != "1"
+                if near:
+                    trig["a fault at 0.1 ms"] += 1
                 for key, (v, l) in generic_rows(db).items():
                     if key in row_band and v > l - f * row_band[key][0]:
                         near = True
+                        trig[key] += 1
                 lb = least_c16(db)
                 if lb is not None and lb < 50.0 + f * c16_band:
                     near = True
+                    trig["C16 least (mm)"] += 1
                 cost_screen += cpu_draw[(c, "0.1")]
                 cost_a += cpu_draw[(c, "0.05")]
                 verdict = db["within"]
@@ -273,11 +284,36 @@ def main(argv):
         print(f"R3 screen ({label}) at {f:g} x band: draws {n}, faults at 0.05 ms {fa}, at 0.1 ms alone {fb}, screened {fs}; "
               f"re-run {rerun} ({100.0 * rerun / n:.1f} %); CPU screened / 0.05 ms {cost_screen / cost_a:.3f}; "
               f"verdicts the screen gets wrong: {len(missed)} {' '.join(missed)}")
+        print("    re-run because (a draw may have several): " + ", ".join(f"{k} {v}" for k, v in sorted(trig.items(), key=lambda x: -x[1])))
     for f in factors:
         screen(f, lambda c: not c.startswith("first"), "R1's populations")
     for f in factors:
         screen(f, lambda c: c.startswith("first"), "R4, the first bay")
+    control(data)
     return 0
+
+
+def control(data):
+    """Any other step beside 0.05 ms (e.g. 0.0495): how far the same draws move for a 1 % step change."""
+    for c in sorted(data):
+        for s in sorted(data[c]):
+            if s in STEPS or not data[c]["0.05"]:
+                continue
+            a, b = data[c]["0.05"], data[c][s]
+            keys = sorted(set(a) & set(b))
+            differ = [k for k in keys if a[k]["within"] != b[k]["within"]]
+            print(f"\ncontrol {c}: {s} ms against 0.05 ms, {len(keys)} draws; within {sum(a[k]['within'] == '1' for k in keys)}"
+                  f" / {sum(b[k]['within'] == '1' for k in keys)}; verdicts differ {len(differ)} " + " ".join(f"d{k}" for k in differ))
+            for name, get, sense, unit in QUANTITIES:
+                ds = []
+                for k in keys:
+                    if a[k]["counts"] == "1" and b[k]["counts"] == "1" and get(a[k]) and get(b[k]):
+                        ds.append((get(b[k])[0] - get(a[k])[0], k, get(a[k])[0], get(b[k])[0]))
+                if ds:
+                    absd = [abs(x[0]) for x in ds]
+                    top = max(ds, key=lambda x: abs(x[0]))
+                    print(f"  {name:42} {len(ds):4d} mean {sum(x[0] for x in ds) / len(ds):+9.4g} p99 |d| {quantile(absd, 0.99):9.4g}"
+                          f" max |d| {max(absd):9.4g} {unit:3} d{top[1]} ({top[2]:.6g} -> {top[3]:.6g})")
 
 
 if __name__ == "__main__":
