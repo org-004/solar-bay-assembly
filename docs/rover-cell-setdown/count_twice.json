@@ -15,7 +15,7 @@
    "plan_sha256": "64cfd6dadc687e69cf93b9604e183653960791d2bb85569c7cefd4178fbcd57d"
   }
  ],
- "command": "bazel run --config=opt //physics:count_faults -- rover_cell_line_p --slots 7.1x13.5 --modules 153 --scale module_lean=2 --scale pallet_tilt=2 --scale platform_tilt=2 --scale platform_place=2 --scale platform_settlement=2 --scale rover_stop_along=2 --scale rover_stop_across=2 --scale rover_heading=2 --scale pallet_place=2 --scale module_lie=2 --scale look_tilt_take=2 --scale look_tilt_set=2 --scale module_hole_rows=2 --scale module_outline=2 --scale module_hole_edge=2 --scale tube_hole_along=2 --scale tube_hole_across=2 --scale rail_slot=2 --scale kr210_repeatability=2 --scale kr210_approach=2 --scale kr210_trueness=2 --scale kr210_fit=2 --scale kr210_compliance=2 --scale kr210_crosstalk=2 --scale kr210_look_yaw=2 --scale rail_repeatability=2 --scale rail_hand_eye=2 --scale rail_arm_error=2 --scale rail_trueness=2 --scale rail_fit=2 --scale rail_in_gripper=2 --scale rail_compliance=2 --scale rail_thermal=2 --scale rail_crosstalk=2 --scale rivet_repeatability=2 --scale rivet_hand_eye=2 --scale rivet_arm_error=2 --scale rivet_trueness=2 --scale rivet_fit=2 --scale rivet_in_nose=2 --scale rivet_slot_edges=2 --scale rivet_float_return=2 --scale rivet_compliance=2 --scale rivet_thermal=2 --scale rivet_crosstalk=2 --scale nut_repeatability=2 --scale nut_hand_eye=2 --scale nut_arm_error=2 --scale nut_trueness=2 --scale nut_fit=2 --scale nut_thermal=2 --scale wind=2 --scale temperature=2 --scale dust_packaging=2 --scale base_changing_tilt=2",
+ "command": "bazel run --config=opt //physics:count_faults -- rover_cell_line_p --slots 7.1x13.5 --modules 153 --scale module_lean=2 --scale pallet_tilt=2 --scale platform_tilt=2 --scale platform_place=2 --scale platform_settlement=2 --scale rover_stop_along=2 --scale rover_stop_across=2 --scale rover_heading=2 --scale pallet_place=2 --scale module_lie=2 --scale look_tilt_take=2 --scale look_tilt_set=2 --scale module_hole_rows=2 --scale module_outline=2 --scale module_hole_edge=2 --scale tube_hole_along=2 --scale tube_hole_across=2 --scale rail_slot=2 --scale kr210_repeatability=2 --scale kr210_approach=2 --scale kr210_trueness=2 --scale kr210_fit=2 --scale kr210_compliance=2 --scale kr210_crosstalk=2 --scale kr210_look_yaw=2 --scale rail_repeatability=2 --scale rail_hand_eye=2 --scale rail_arm_error=2 --scale rail_trueness=2 --scale rail_fit=2 --scale rail_in_gripper=2 --scale rail_compliance=2 --scale rail_thermal=2 --scale rail_crosstalk=2 --scale rivet_repeatability=2 --scale rivet_hand_eye=2 --scale rivet_arm_error=2 --scale rivet_trueness=2 --scale rivet_fit=2 --scale rivet_in_nose=2 --scale rivet_slot_edges=2 --scale rivet_float_return=2 --scale rivet_compliance=2 --scale rivet_thermal=2 --scale rivet_crosstalk=2 --scale nut_repeatability=2 --scale nut_hand_eye=2 --scale nut_arm_error=2 --scale nut_trueness=2 --scale nut_fit=2 --scale nut_thermal=2 --scale tube_bow=2 --scale temperature=2 --scale dust_packaging=2 --scale base_changing_tilt=2",
  "seed": 1,
  "zero": false,
  "scale": {
@@ -71,24 +71,30 @@
   "rover_stop_across": 2.0,
   "rover_stop_along": 2.0,
   "temperature": 2.0,
+  "tube_bow": 2.0,
   "tube_hole_across": 2.0,
-  "tube_hole_along": 2.0,
-  "wind": 2.0
+  "tube_hole_along": 2.0
  },
- "tables_sha256": "de87def4773d62e84fb91d636da7ae235e92334710f893b9d13257ee27636a136efc1a4dca3dda723d180bdd0bcb6cc93c9fcaa030b6d675f266365afe2ec633dd89f879564e0c2b516ef214ef3b521098a03ba032d7e89ef9431edc3b142d5e",
+ "tables_sha256": "4df3c71ad1ff51bfc5cca79d7dd0718217872536df74788352f24a065d1a27771a35b4dc837c975406908a5a4e7de2182e6b3df8905149e7efeb771abca83cec6819ec54849a3c9e5e24e359245b154db99579b5e493dac86c0d2ad11f9e1d0c",
  "slots": "7.1x13.5",
  "joint_capture_mm": 3.65,
  "reuse": 1,
  "bays": 18,
  "modules": 153,
- "faults_total": 27,
- "faults_per_1000": 176.4706,
+ "faults_total": 76,
+ "faults_per_1000": 496.732,
  "if_none": null,
- "line_stops": 1,
- "line_stops_share": 0.037,
+ "line_stops": 50,
+ "line_stops_share": 0.6579,
  "recovered": 0,
  "spoilt": 26,
  "by_kind": [
+  {
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "faults": 49,
+   "per_1000": 320.2614
+  },
   {
    "kind": "rail_tab_unseated",
    "outcome": "spoilt",
@@ -104,34 +110,1443 @@
  ],
  "causes": [
   {
+   "cause": "glass_wet",
+   "faults": 49
+  },
+  {
    "cause": "tube_hole_across",
    "faults": 26
   },
   {
-   "cause": "module_hole_rows",
+   "cause": "wind_gust (with the run's tilts in physics)",
    "faults": 1
   }
  ],
  "most_sensitive": [],
  "sensitivity": [],
  "agreement": "",
+ "joints": {
+  "joints": 208,
+  "worst_mm": 4.0019,
+  "worst_at": {
+   "bay": 15,
+   "layout": "rover_cell_line_p_m8",
+   "module": 6
+  },
+  "capture_mm": 3.65,
+  "tube_bow_largest_mm": 0.5654
+ },
+ "grips": {
+  "columns": [
+   "bay",
+   "layout",
+   "module",
+   "friction_needed",
+   "peel",
+   "gust_10m_mps",
+   "wet"
+  ],
+  "takes": [
+   [
+    1,
+    "rover_cell_line_p_m8",
+    5,
+    0.3916,
+    0.543,
+    8.928,
+    false
+   ],
+   [
+    8,
+    "rover_cell_line_p",
+    5,
+    0.3858,
+    0.6088,
+    10.7183,
+    true
+   ],
+   [
+    9,
+    "rover_cell_line_p_m8",
+    5,
+    0.3842,
+    0.5263,
+    5.1908,
+    false
+   ],
+   [
+    17,
+    "rover_cell_line_p_m8",
+    5,
+    0.3834,
+    0.5241,
+    5.5891,
+    false
+   ],
+   [
+    5,
+    "rover_cell_line_p_m8",
+    5,
+    0.3822,
+    0.5189,
+    9.0234,
+    true
+   ],
+   [
+    3,
+    "rover_cell_line_p_m8",
+    5,
+    0.3793,
+    0.5106,
+    5.468,
+    true
+   ],
+   [
+    11,
+    "rover_cell_line_p_m8",
+    5,
+    0.3792,
+    0.5121,
+    4.8648,
+    false
+   ],
+   [
+    5,
+    "rover_cell_line_p_m8",
+    7,
+    0.3791,
+    0.5073,
+    8.166,
+    true
+   ],
+   [
+    15,
+    "rover_cell_line_p_m8",
+    5,
+    0.3778,
+    0.5104,
+    1.1444,
+    false
+   ],
+   [
+    6,
+    "rover_cell_line_p",
+    5,
+    0.3763,
+    0.5391,
+    8.2878,
+    false
+   ],
+   [
+    16,
+    "rover_cell_line_p",
+    5,
+    0.3735,
+    0.5595,
+    7.1818,
+    false
+   ],
+   [
+    0,
+    "rover_cell_line_p",
+    5,
+    0.3734,
+    0.5567,
+    8.9092,
+    false
+   ],
+   [
+    3,
+    "rover_cell_line_p_m8",
+    7,
+    0.3733,
+    0.4839,
+    3.5167,
+    true
+   ],
+   [
+    17,
+    "rover_cell_line_p_m8",
+    7,
+    0.3725,
+    0.4928,
+    7.5226,
+    false
+   ],
+   [
+    9,
+    "rover_cell_line_p_m8",
+    7,
+    0.3711,
+    0.4885,
+    3.7497,
+    false
+   ],
+   [
+    11,
+    "rover_cell_line_p_m8",
+    7,
+    0.3703,
+    0.4898,
+    3.4437,
+    false
+   ],
+   [
+    3,
+    "rover_cell_line_p_m8",
+    1,
+    0.37,
+    0.6332,
+    8.4055,
+    true
+   ],
+   [
+    1,
+    "rover_cell_line_p_m8",
+    7,
+    0.3698,
+    0.4889,
+    4.0753,
+    false
+   ],
+   [
+    14,
+    "rover_cell_line_p",
+    5,
+    0.369,
+    0.5405,
+    5.2694,
+    true
+   ],
+   [
+    2,
+    "rover_cell_line_p",
+    5,
+    0.3689,
+    0.5427,
+    3.0563,
+    true
+   ],
+   [
+    13,
+    "rover_cell_line_p_m8",
+    7,
+    0.3687,
+    0.4915,
+    4.9826,
+    false
+   ],
+   [
+    11,
+    "rover_cell_line_p_m8",
+    1,
+    0.3682,
+    0.6207,
+    5.6107,
+    false
+   ],
+   [
+    7,
+    "rover_cell_line_p_m8",
+    5,
+    0.368,
+    0.4809,
+    8.6916,
+    false
+   ],
+   [
+    7,
+    "rover_cell_line_p_m8",
+    7,
+    0.368,
+    0.4955,
+    5.8773,
+    false
+   ],
+   [
+    12,
+    "rover_cell_line_p",
+    6,
+    0.3671,
+    0.4118,
+    9.0268,
+    false
+   ],
+   [
+    9,
+    "rover_cell_line_p_m8",
+    1,
+    0.3667,
+    0.5973,
+    8.8468,
+    false
+   ],
+   [
+    4,
+    "rover_cell_line_p",
+    5,
+    0.3667,
+    0.5371,
+    1.8862,
+    false
+   ],
+   [
+    0,
+    "rover_cell_line_p",
+    1,
+    0.3662,
+    0.61,
+    5.3883,
+    false
+   ],
+   [
+    10,
+    "rover_cell_line_p",
+    5,
+    0.3658,
+    0.5443,
+    4.1701,
+    true
+   ],
+   [
+    13,
+    "rover_cell_line_p_m8",
+    5,
+    0.3657,
+    0.5605,
+    9.9444,
+    false
+   ],
+   [
+    16,
+    "rover_cell_line_p",
+    1,
+    0.3654,
+    0.6055,
+    5.4622,
+    false
+   ],
+   [
+    8,
+    "rover_cell_line_p",
+    1,
+    0.3652,
+    0.6021,
+    3.1287,
+    true
+   ],
+   [
+    13,
+    "rover_cell_line_p_m8",
+    1,
+    0.3652,
+    0.6036,
+    3.9515,
+    false
+   ],
+   [
+    2,
+    "rover_cell_line_p",
+    6,
+    0.3645,
+    0.4104,
+    7.2241,
+    true
+   ],
+   [
+    7,
+    "rover_cell_line_p_m8",
+    1,
+    0.3641,
+    0.5989,
+    1.9049,
+    false
+   ],
+   [
+    14,
+    "rover_cell_line_p",
+    1,
+    0.3639,
+    0.5937,
+    5.8731,
+    true
+   ],
+   [
+    1,
+    "rover_cell_line_p_m8",
+    1,
+    0.3639,
+    0.5985,
+    1.87,
+    false
+   ],
+   [
+    16,
+    "rover_cell_line_p",
+    7,
+    0.3629,
+    0.4975,
+    11.838,
+    false
+   ],
+   [
+    5,
+    "rover_cell_line_p_m8",
+    1,
+    0.3624,
+    0.5953,
+    3.4704,
+    true
+   ],
+   [
+    17,
+    "rover_cell_line_p_m8",
+    1,
+    0.3622,
+    0.5926,
+    6.7241,
+    false
+   ],
+   [
+    16,
+    "rover_cell_line_p",
+    3,
+    0.3618,
+    0.6319,
+    11.6266,
+    false
+   ],
+   [
+    12,
+    "rover_cell_line_p",
+    1,
+    0.3617,
+    0.5961,
+    4.872,
+    false
+   ],
+   [
+    15,
+    "rover_cell_line_p_m8",
+    1,
+    0.3611,
+    0.5997,
+    4.7065,
+    false
+   ],
+   [
+    16,
+    "rover_cell_line_p",
+    6,
+    0.3603,
+    0.409,
+    2.7051,
+    false
+   ],
+   [
+    9,
+    "rover_cell_line_p_m8",
+    3,
+    0.3602,
+    0.5719,
+    10.9436,
+    false
+   ],
+   [
+    0,
+    "rover_cell_line_p",
+    6,
+    0.3599,
+    0.4082,
+    0.8689,
+    false
+   ],
+   [
+    14,
+    "rover_cell_line_p",
+    6,
+    0.3598,
+    0.4085,
+    0.8201,
+    true
+   ],
+   [
+    4,
+    "rover_cell_line_p",
+    6,
+    0.3597,
+    0.419,
+    6.1647,
+    false
+   ],
+   [
+    15,
+    "rover_cell_line_p_m8",
+    7,
+    0.3591,
+    0.4784,
+    9.889,
+    false
+   ],
+   [
+    10,
+    "rover_cell_line_p",
+    1,
+    0.3589,
+    0.5616,
+    8.0617,
+    true
+   ],
+   [
+    10,
+    "rover_cell_line_p",
+    6,
+    0.3583,
+    0.4226,
+    6.4198,
+    true
+   ],
+   [
+    6,
+    "rover_cell_line_p",
+    1,
+    0.3579,
+    0.6254,
+    8.2641,
+    false
+   ],
+   [
+    8,
+    "rover_cell_line_p",
+    6,
+    0.3572,
+    0.4048,
+    4.7416,
+    true
+   ],
+   [
+    15,
+    "rover_cell_line_p_m8",
+    3,
+    0.3557,
+    0.6136,
+    8.9286,
+    false
+   ],
+   [
+    2,
+    "rover_cell_line_p",
+    1,
+    0.3548,
+    0.6115,
+    8.8345,
+    true
+   ],
+   [
+    4,
+    "rover_cell_line_p",
+    7,
+    0.3538,
+    0.6258,
+    7.4065,
+    false
+   ],
+   [
+    4,
+    "rover_cell_line_p",
+    1,
+    0.3535,
+    0.6002,
+    11.9331,
+    false
+   ],
+   [
+    14,
+    "rover_cell_line_p",
+    3,
+    0.353,
+    0.6138,
+    7.5022,
+    true
+   ],
+   [
+    2,
+    "rover_cell_line_p",
+    7,
+    0.3525,
+    0.5918,
+    5.5523,
+    true
+   ],
+   [
+    4,
+    "rover_cell_line_p",
+    3,
+    0.3524,
+    0.6845,
+    9.4354,
+    false
+   ],
+   [
+    10,
+    "rover_cell_line_p",
+    7,
+    0.3507,
+    0.5785,
+    4.7287,
+    true
+   ],
+   [
+    6,
+    "rover_cell_line_p",
+    7,
+    0.3506,
+    0.5962,
+    3.7696,
+    false
+   ],
+   [
+    6,
+    "rover_cell_line_p",
+    6,
+    0.3504,
+    0.4275,
+    8.0794,
+    false
+   ],
+   [
+    12,
+    "rover_cell_line_p",
+    5,
+    0.3497,
+    0.5232,
+    10.9387,
+    false
+   ],
+   [
+    8,
+    "rover_cell_line_p",
+    7,
+    0.3495,
+    0.5839,
+    1.7381,
+    true
+   ],
+   [
+    8,
+    "rover_cell_line_p",
+    3,
+    0.3491,
+    0.5772,
+    6.8863,
+    true
+   ],
+   [
+    10,
+    "rover_cell_line_p",
+    3,
+    0.3482,
+    0.617,
+    4.0314,
+    true
+   ],
+   [
+    11,
+    "rover_cell_line_p_m8",
+    3,
+    0.3479,
+    0.6242,
+    7.9752,
+    false
+   ],
+   [
+    3,
+    "rover_cell_line_p_m8",
+    3,
+    0.3478,
+    0.6226,
+    4.7414,
+    true
+   ],
+   [
+    12,
+    "rover_cell_line_p",
+    3,
+    0.3478,
+    0.5686,
+    6.6572,
+    false
+   ],
+   [
+    13,
+    "rover_cell_line_p_m8",
+    3,
+    0.347,
+    0.6144,
+    2.6105,
+    false
+   ],
+   [
+    0,
+    "rover_cell_line_p",
+    3,
+    0.346,
+    0.6208,
+    2.8732,
+    false
+   ],
+   [
+    0,
+    "rover_cell_line_p",
+    7,
+    0.3457,
+    0.5841,
+    6.2454,
+    false
+   ],
+   [
+    14,
+    "rover_cell_line_p",
+    7,
+    0.3456,
+    0.5829,
+    8.3461,
+    true
+   ],
+   [
+    7,
+    "rover_cell_line_p_m8",
+    3,
+    0.3455,
+    0.6118,
+    3.2354,
+    false
+   ],
+   [
+    6,
+    "rover_cell_line_p",
+    3,
+    0.3454,
+    0.6174,
+    3.4315,
+    false
+   ],
+   [
+    17,
+    "rover_cell_line_p_m8",
+    3,
+    0.3452,
+    0.6236,
+    5.5489,
+    false
+   ],
+   [
+    1,
+    "rover_cell_line_p_m8",
+    3,
+    0.3445,
+    0.6146,
+    5.1161,
+    false
+   ],
+   [
+    2,
+    "rover_cell_line_p",
+    3,
+    0.3439,
+    0.5462,
+    7.1501,
+    true
+   ],
+   [
+    12,
+    "rover_cell_line_p",
+    7,
+    0.3428,
+    0.5023,
+    7.5121,
+    false
+   ],
+   [
+    5,
+    "rover_cell_line_p_m8",
+    3,
+    0.3423,
+    0.6098,
+    7.4496,
+    true
+   ],
+   [
+    8,
+    "rover_cell_line_p",
+    2,
+    0.3085,
+    0.4535,
+    11.1611,
+    true
+   ],
+   [
+    0,
+    "rover_cell_line_p",
+    2,
+    0.3048,
+    0.448,
+    10.3453,
+    false
+   ],
+   [
+    4,
+    "rover_cell_line_p",
+    2,
+    0.3025,
+    0.4539,
+    8.7793,
+    false
+   ],
+   [
+    5,
+    "rover_cell_line_p_m8",
+    2,
+    0.3015,
+    0.4867,
+    9.1813,
+    true
+   ],
+   [
+    13,
+    "rover_cell_line_p_m8",
+    2,
+    0.3003,
+    0.4553,
+    7.5876,
+    false
+   ],
+   [
+    10,
+    "rover_cell_line_p",
+    2,
+    0.2973,
+    0.4596,
+    6.4189,
+    true
+   ],
+   [
+    17,
+    "rover_cell_line_p_m8",
+    2,
+    0.297,
+    0.4532,
+    5.7736,
+    false
+   ],
+   [
+    6,
+    "rover_cell_line_p",
+    2,
+    0.2968,
+    0.4523,
+    4.9316,
+    false
+   ],
+   [
+    12,
+    "rover_cell_line_p",
+    2,
+    0.2964,
+    0.4712,
+    5.7763,
+    false
+   ],
+   [
+    15,
+    "rover_cell_line_p_m8",
+    2,
+    0.296,
+    0.4617,
+    5.8074,
+    false
+   ],
+   [
+    7,
+    "rover_cell_line_p_m8",
+    2,
+    0.2959,
+    0.4879,
+    6.8512,
+    false
+   ],
+   [
+    16,
+    "rover_cell_line_p",
+    2,
+    0.2947,
+    0.4713,
+    4.5875,
+    false
+   ],
+   [
+    3,
+    "rover_cell_line_p_m8",
+    2,
+    0.2935,
+    0.4571,
+    1.797,
+    true
+   ],
+   [
+    9,
+    "rover_cell_line_p_m8",
+    2,
+    0.2934,
+    0.5427,
+    10.424,
+    false
+   ],
+   [
+    14,
+    "rover_cell_line_p",
+    2,
+    0.2929,
+    0.4564,
+    2.4426,
+    true
+   ],
+   [
+    1,
+    "rover_cell_line_p_m8",
+    2,
+    0.2926,
+    0.4486,
+    3.2582,
+    false
+   ],
+   [
+    16,
+    "rover_cell_line_p",
+    0,
+    0.292,
+    0.3185,
+    7.7095,
+    false
+   ],
+   [
+    2,
+    "rover_cell_line_p",
+    0,
+    0.2916,
+    0.3863,
+    8.3661,
+    true
+   ],
+   [
+    2,
+    "rover_cell_line_p",
+    2,
+    0.2912,
+    0.4388,
+    4.3587,
+    true
+   ],
+   [
+    8,
+    "rover_cell_line_p",
+    0,
+    0.2887,
+    0.3328,
+    5.9629,
+    true
+   ],
+   [
+    4,
+    "rover_cell_line_p",
+    0,
+    0.2886,
+    0.3129,
+    5.7355,
+    false
+   ],
+   [
+    0,
+    "rover_cell_line_p",
+    0,
+    0.2881,
+    0.3315,
+    5.0677,
+    false
+   ],
+   [
+    9,
+    "rover_cell_line_p_m8",
+    0,
+    0.2877,
+    0.3316,
+    5.4849,
+    false
+   ],
+   [
+    11,
+    "rover_cell_line_p_m8",
+    0,
+    0.2862,
+    0.3302,
+    3.829,
+    false
+   ],
+   [
+    11,
+    "rover_cell_line_p_m8",
+    2,
+    0.2858,
+    0.4499,
+    9.1435,
+    false
+   ],
+   [
+    14,
+    "rover_cell_line_p",
+    0,
+    0.2858,
+    0.3394,
+    8.6945,
+    true
+   ],
+   [
+    5,
+    "rover_cell_line_p_m8",
+    0,
+    0.2854,
+    0.3325,
+    1.3908,
+    true
+   ],
+   [
+    17,
+    "rover_cell_line_p_m8",
+    0,
+    0.285,
+    0.332,
+    2.453,
+    false
+   ],
+   [
+    10,
+    "rover_cell_line_p",
+    0,
+    0.2845,
+    0.3488,
+    5.8214,
+    true
+   ],
+   [
+    6,
+    "rover_cell_line_p",
+    0,
+    0.2827,
+    0.3463,
+    8.2394,
+    false
+   ],
+   [
+    1,
+    "rover_cell_line_p_m8",
+    0,
+    0.2821,
+    0.3761,
+    6.4549,
+    false
+   ],
+   [
+    13,
+    "rover_cell_line_p_m8",
+    0,
+    0.2817,
+    0.3314,
+    6.4058,
+    false
+   ],
+   [
+    7,
+    "rover_cell_line_p_m8",
+    0,
+    0.2812,
+    0.3408,
+    6.8082,
+    false
+   ],
+   [
+    8,
+    "rover_cell_line_p",
+    8,
+    0.2799,
+    0.4147,
+    9.1302,
+    true
+   ],
+   [
+    3,
+    "rover_cell_line_p_m8",
+    0,
+    0.2792,
+    0.3308,
+    7.2175,
+    true
+   ],
+   [
+    15,
+    "rover_cell_line_p_m8",
+    0,
+    0.278,
+    0.3635,
+    9.4159,
+    false
+   ],
+   [
+    10,
+    "rover_cell_line_p",
+    8,
+    0.2758,
+    0.3459,
+    7.6378,
+    true
+   ],
+   [
+    12,
+    "rover_cell_line_p",
+    8,
+    0.2752,
+    0.4486,
+    7.7414,
+    false
+   ],
+   [
+    12,
+    "rover_cell_line_p",
+    0,
+    0.2749,
+    0.347,
+    11.0706,
+    false
+   ],
+   [
+    14,
+    "rover_cell_line_p",
+    8,
+    0.2734,
+    0.3659,
+    7.6759,
+    true
+   ],
+   [
+    4,
+    "rover_cell_line_p",
+    8,
+    0.2727,
+    0.36,
+    9.0523,
+    false
+   ],
+   [
+    6,
+    "rover_cell_line_p",
+    8,
+    0.2712,
+    0.416,
+    3.2529,
+    false
+   ],
+   [
+    16,
+    "rover_cell_line_p",
+    8,
+    0.2703,
+    0.4074,
+    2.0704,
+    false
+   ],
+   [
+    2,
+    "rover_cell_line_p",
+    8,
+    0.2699,
+    0.4077,
+    3.3147,
+    true
+   ],
+   [
+    0,
+    "rover_cell_line_p",
+    8,
+    0.2656,
+    0.4151,
+    7.6257,
+    false
+   ],
+   [
+    4,
+    "rover_cell_line_p",
+    4,
+    0.2609,
+    0.3259,
+    11.545,
+    false
+   ],
+   [
+    10,
+    "rover_cell_line_p",
+    4,
+    0.2607,
+    0.3489,
+    11.4679,
+    true
+   ],
+   [
+    12,
+    "rover_cell_line_p",
+    4,
+    0.2569,
+    0.398,
+    11.149,
+    false
+   ],
+   [
+    11,
+    "rover_cell_line_p_m8",
+    4,
+    0.2539,
+    0.3035,
+    8.9552,
+    false
+   ],
+   [
+    15,
+    "rover_cell_line_p_m8",
+    4,
+    0.252,
+    0.265,
+    9.681,
+    false
+   ],
+   [
+    16,
+    "rover_cell_line_p",
+    4,
+    0.2498,
+    0.2798,
+    5.927,
+    false
+   ],
+   [
+    5,
+    "rover_cell_line_p_m8",
+    4,
+    0.2491,
+    0.2817,
+    6.2168,
+    true
+   ],
+   [
+    14,
+    "rover_cell_line_p",
+    4,
+    0.2477,
+    0.2695,
+    3.021,
+    true
+   ],
+   [
+    17,
+    "rover_cell_line_p_m8",
+    4,
+    0.2476,
+    0.2721,
+    7.7344,
+    false
+   ],
+   [
+    9,
+    "rover_cell_line_p_m8",
+    4,
+    0.2471,
+    0.2707,
+    1.4834,
+    false
+   ],
+   [
+    3,
+    "rover_cell_line_p_m8",
+    4,
+    0.247,
+    0.2683,
+    1.1123,
+    true
+   ],
+   [
+    8,
+    "rover_cell_line_p",
+    4,
+    0.2469,
+    0.2691,
+    1.2947,
+    true
+   ],
+   [
+    7,
+    "rover_cell_line_p_m8",
+    4,
+    0.2468,
+    0.2634,
+    3.3742,
+    false
+   ],
+   [
+    6,
+    "rover_cell_line_p",
+    4,
+    0.2464,
+    0.2672,
+    3.2817,
+    false
+   ],
+   [
+    13,
+    "rover_cell_line_p_m8",
+    4,
+    0.2457,
+    0.2658,
+    2.8611,
+    false
+   ],
+   [
+    0,
+    "rover_cell_line_p",
+    4,
+    0.2452,
+    0.2518,
+    4.3668,
+    false
+   ],
+   [
+    2,
+    "rover_cell_line_p",
+    4,
+    0.2447,
+    0.2767,
+    4.7228,
+    true
+   ],
+   [
+    1,
+    "rover_cell_line_p_m8",
+    4,
+    0.2435,
+    0.231,
+    8.1432,
+    false
+   ],
+   [
+    7,
+    "rover_cell_line_p_m8",
+    6,
+    0.202,
+    0.3273,
+    11.2462,
+    false
+   ],
+   [
+    13,
+    "rover_cell_line_p_m8",
+    6,
+    0.1942,
+    0.2461,
+    5.3273,
+    false
+   ],
+   [
+    9,
+    "rover_cell_line_p_m8",
+    6,
+    0.194,
+    0.2373,
+    5.7283,
+    false
+   ],
+   [
+    1,
+    "rover_cell_line_p_m8",
+    6,
+    0.1928,
+    0.2339,
+    5.0351,
+    false
+   ],
+   [
+    11,
+    "rover_cell_line_p_m8",
+    6,
+    0.1918,
+    0.2237,
+    1.9948,
+    false
+   ],
+   [
+    3,
+    "rover_cell_line_p_m8",
+    6,
+    0.1917,
+    0.2234,
+    2.2537,
+    true
+   ],
+   [
+    15,
+    "rover_cell_line_p_m8",
+    6,
+    0.1913,
+    0.2638,
+    8.6798,
+    false
+   ],
+   [
+    5,
+    "rover_cell_line_p_m8",
+    6,
+    0.1909,
+    0.2862,
+    4.0289,
+    true
+   ],
+   [
+    17,
+    "rover_cell_line_p_m8",
+    6,
+    0.1892,
+    0.24,
+    6.4296,
+    false
+   ]
+  ]
+ },
  "largest_joint_closure": {
   "bay": 15,
   "type": "rover_cell_line_p_m8",
   "module": 6,
   "rail": 6,
-  "hole": 24,
-  "mm": 3.6815,
+  "hole": 25,
+  "mm": 4.0019,
   "capture_mm": 3.65,
-  "fraction": 1.0086,
+  "fraction": 1.0964,
   "terms": [
+   {
+    "term": "wind_gust (with the run's tilts in physics)",
+    "mm": 1.6022
+   },
    {
     "term": "module_hole_rows",
     "mm": 1.5875
    },
    {
-    "term": "physics: module 6 along",
-    "mm": 1.5765
+    "term": "tube_bow",
+    "mm": 0.5198
    },
    {
     "term": "rail_crosstalk (rail 6)",
@@ -143,7 +1558,7 @@
    },
    {
     "term": "physics and set_yaw: module yaw x hole",
-    "mm": 0.0933
+    "mm": -0.0947
    },
    {
     "term": "kr210_approach",
@@ -182,6 +1597,10 @@
     "mm": 0.02
    },
    {
+    "term": "physics: module 6 along as planned",
+    "mm": -0.0177
+   },
+   {
     "term": "physics: rail 6 along",
     "mm": 0.017
    },
@@ -191,7 +1610,7 @@
    },
    {
     "term": "physics: rail yaw x hole",
-    "mm": 0.0097
+    "mm": -0.0097
    },
    {
     "term": "rail_in_gripper (rail 6)",
@@ -221,9 +1640,9 @@
   "module": 1,
   "rail": 1,
   "hole": 4,
-  "mm": -1.0546,
+  "mm": -1.0537,
   "capture_mm": 1.95,
-  "fraction": 0.5408,
+  "fraction": 0.5403,
   "terms": [
    {
     "term": "physics: module 1 across",
@@ -235,7 +1654,7 @@
    },
    {
     "term": "physics and set_yaw: module yaw x hole row",
-    "mm": -0.2081
+    "mm": -0.2071
    },
    {
     "term": "rail_crosstalk (rail 1)",
@@ -300,8 +1719,8 @@
   ]
  },
  "assumed_spreads": {
-  "rows_ours": 23,
-  "rows": 51,
+  "rows_ours": 25,
+  "rows": 56,
   "ours": [
    "module_lean",
    "pallet_tilt",
@@ -325,16 +1744,16 @@
    "rivet_arm_error",
    "rivet_in_nose",
    "rivet_slot_edges",
-   "nut_arm_error"
+   "nut_arm_error",
+   "wind_direction",
+   "glass_wet"
   ],
   "left_out_rows": [
-   "wind",
    "temperature",
    "dust_packaging",
    "base_changing_tilt"
   ],
   "left_out_kinds": [
-   "grip_slip",
    "tab_contact",
    "strap_clamp",
    "rivet_set",
@@ -517,6 +1936,321 @@
    }
   },
   {
+   "bay": 2,
+   "layout": "rover_cell_line_p",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 21,
+   "operation": "set module 0",
+   "arm": "module_arm_b",
+   "module": 0,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.2916,
+   "limit": 0.2632,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.2856,
+    "glass_wet": 0.2368,
+    "wind_gust": 0.006
+   }
+  },
+  {
+   "bay": 2,
+   "layout": "rover_cell_line_p",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 41,
+   "operation": "set module 2",
+   "arm": "module_arm_b",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.2912,
+   "limit": 0.2632,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.2935,
+    "glass_wet": 0.2368,
+    "wind_gust": -0.0024
+   }
+  },
+  {
+   "bay": 2,
+   "layout": "rover_cell_line_p",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 47,
+   "operation": "set module 1",
+   "arm": "module_arm_a",
+   "module": 1,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.3548,
+   "limit": 0.2632,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.3636,
+    "glass_wet": 0.2368,
+    "wind_gust": -0.0089
+   }
+  },
+  {
+   "bay": 2,
+   "layout": "rover_cell_line_p",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 76,
+   "operation": "set module 3",
+   "arm": "module_arm_a",
+   "module": 3,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.3439,
+   "limit": 0.2632,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.3464,
+    "glass_wet": 0.2368,
+    "wind_gust": -0.0025
+   }
+  },
+  {
+   "bay": 2,
+   "layout": "rover_cell_line_p",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 99,
+   "operation": "set module 6",
+   "arm": "module_arm_b",
+   "module": 6,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.3645,
+   "limit": 0.2632,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.3597,
+    "glass_wet": 0.2368,
+    "wind_gust": 0.0048
+   }
+  },
+  {
+   "bay": 2,
+   "layout": "rover_cell_line_p",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 105,
+   "operation": "set module 5",
+   "arm": "module_arm_a",
+   "module": 5,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.3689,
+   "limit": 0.2632,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.3677,
+    "glass_wet": 0.2368,
+    "wind_gust": 0.0013
+   }
+  },
+  {
+   "bay": 2,
+   "layout": "rover_cell_line_p",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 122,
+   "operation": "set module 8",
+   "arm": "module_arm_b",
+   "module": 8,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.2699,
+   "limit": 0.2632,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.271,
+    "glass_wet": 0.2368,
+    "wind_gust": -0.0011
+   }
+  },
+  {
+   "bay": 2,
+   "layout": "rover_cell_line_p",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 128,
+   "operation": "set module 7",
+   "arm": "module_arm_a",
+   "module": 7,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.3525,
+   "limit": 0.2632,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.3493,
+    "glass_wet": 0.2368,
+    "wind_gust": 0.0032
+   }
+  },
+  {
+   "bay": 3,
+   "layout": "rover_cell_line_p_m8",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 21,
+   "operation": "set module 0",
+   "arm": "module_arm_b",
+   "module": 0,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.2792,
+   "limit": 0.2189,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.2856,
+    "glass_wet": 0.2811,
+    "wind_gust": -0.0064
+   }
+  },
+  {
+   "bay": 3,
+   "layout": "rover_cell_line_p_m8",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 41,
+   "operation": "set module 2",
+   "arm": "module_arm_b",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.2935,
+   "limit": 0.2189,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.2935,
+    "glass_wet": 0.2811,
+    "wind_gust": 0.0
+   }
+  },
+  {
+   "bay": 3,
+   "layout": "rover_cell_line_p_m8",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 47,
+   "operation": "set module 1",
+   "arm": "module_arm_a",
+   "module": 1,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.37,
+   "limit": 0.2189,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.3636,
+    "glass_wet": 0.2811,
+    "wind_gust": 0.0064
+   }
+  },
+  {
+   "bay": 3,
+   "layout": "rover_cell_line_p_m8",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 70,
+   "operation": "set module 4",
+   "arm": "module_arm_b",
+   "module": 4,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.247,
+   "limit": 0.2189,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "glass_wet": 0.2811,
+    "physics: the grip's load as planned": 0.2467,
+    "wind_gust": 0.0003
+   }
+  },
+  {
+   "bay": 3,
+   "layout": "rover_cell_line_p_m8",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 76,
+   "operation": "set module 3",
+   "arm": "module_arm_a",
+   "module": 3,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.3478,
+   "limit": 0.2189,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.3464,
+    "glass_wet": 0.2811,
+    "wind_gust": 0.0014
+   }
+  },
+  {
+   "bay": 3,
+   "layout": "rover_cell_line_p_m8",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 102,
+   "operation": "set module 5",
+   "arm": "module_arm_a",
+   "module": 5,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.3793,
+   "limit": 0.2189,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.3786,
+    "glass_wet": 0.2811,
+    "wind_gust": 0.0007
+   }
+  },
+  {
+   "bay": 3,
+   "layout": "rover_cell_line_p_m8",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 117,
+   "operation": "set module 7",
+   "arm": "module_arm_a",
+   "module": 7,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.3733,
+   "limit": 0.2189,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.372,
+    "glass_wet": 0.2811,
+    "wind_gust": 0.0012
+   }
+  },
+  {
    "bay": 3,
    "layout": "rover_cell_line_p_m8",
    "kind": "rail_tab_unseated",
@@ -664,6 +2398,153 @@
   {
    "bay": 5,
    "layout": "rover_cell_line_p_m8",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 21,
+   "operation": "set module 0",
+   "arm": "module_arm_b",
+   "module": 0,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.2854,
+   "limit": 0.2142,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "glass_wet": 0.2858,
+    "physics: the grip's load as planned": 0.2856,
+    "wind_gust": -0.0002
+   }
+  },
+  {
+   "bay": 5,
+   "layout": "rover_cell_line_p_m8",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 41,
+   "operation": "set module 2",
+   "arm": "module_arm_b",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.3015,
+   "limit": 0.2142,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.2935,
+    "glass_wet": 0.2858,
+    "wind_gust": 0.008
+   }
+  },
+  {
+   "bay": 5,
+   "layout": "rover_cell_line_p_m8",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 47,
+   "operation": "set module 1",
+   "arm": "module_arm_a",
+   "module": 1,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.3624,
+   "limit": 0.2142,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.3636,
+    "glass_wet": 0.2858,
+    "wind_gust": -0.0012
+   }
+  },
+  {
+   "bay": 5,
+   "layout": "rover_cell_line_p_m8",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 70,
+   "operation": "set module 4",
+   "arm": "module_arm_b",
+   "module": 4,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.2491,
+   "limit": 0.2142,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "glass_wet": 0.2858,
+    "physics: the grip's load as planned": 0.2467,
+    "wind_gust": 0.0024
+   }
+  },
+  {
+   "bay": 5,
+   "layout": "rover_cell_line_p_m8",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 76,
+   "operation": "set module 3",
+   "arm": "module_arm_a",
+   "module": 3,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.3423,
+   "limit": 0.2142,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.3464,
+    "glass_wet": 0.2858,
+    "wind_gust": -0.0042
+   }
+  },
+  {
+   "bay": 5,
+   "layout": "rover_cell_line_p_m8",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 102,
+   "operation": "set module 5",
+   "arm": "module_arm_a",
+   "module": 5,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.3822,
+   "limit": 0.2142,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.3786,
+    "glass_wet": 0.2858,
+    "wind_gust": 0.0036
+   }
+  },
+  {
+   "bay": 5,
+   "layout": "rover_cell_line_p_m8",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 117,
+   "operation": "set module 7",
+   "arm": "module_arm_a",
+   "module": 7,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.3791,
+   "limit": 0.2142,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.372,
+    "glass_wet": 0.2858,
+    "wind_gust": 0.007
+   }
+  },
+  {
+   "bay": 5,
+   "layout": "rover_cell_line_p_m8",
    "kind": "rail_tab_unseated",
    "outcome": "spoilt",
    "step": 18,
@@ -717,6 +2598,195 @@
     "rail_thermal": 0.0046,
     "rail_trueness": 0.0038,
     "rail_in_gripper": 0.0011
+   }
+  },
+  {
+   "bay": 8,
+   "layout": "rover_cell_line_p",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 21,
+   "operation": "set module 0",
+   "arm": "module_arm_b",
+   "module": 0,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.2887,
+   "limit": 0.2009,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "glass_wet": 0.2991,
+    "physics: the grip's load as planned": 0.2856,
+    "wind_gust": 0.0031
+   }
+  },
+  {
+   "bay": 8,
+   "layout": "rover_cell_line_p",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 41,
+   "operation": "set module 2",
+   "arm": "module_arm_b",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.3085,
+   "limit": 0.2009,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "glass_wet": 0.2991,
+    "physics: the grip's load as planned": 0.2935,
+    "wind_gust": 0.015
+   }
+  },
+  {
+   "bay": 8,
+   "layout": "rover_cell_line_p",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 47,
+   "operation": "set module 1",
+   "arm": "module_arm_a",
+   "module": 1,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.3652,
+   "limit": 0.2009,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.3636,
+    "glass_wet": 0.2991,
+    "wind_gust": 0.0016
+   }
+  },
+  {
+   "bay": 8,
+   "layout": "rover_cell_line_p",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 70,
+   "operation": "set module 4",
+   "arm": "module_arm_b",
+   "module": 4,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.2469,
+   "limit": 0.2009,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "glass_wet": 0.2991,
+    "physics: the grip's load as planned": 0.2467,
+    "wind_gust": 0.0002
+   }
+  },
+  {
+   "bay": 8,
+   "layout": "rover_cell_line_p",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 76,
+   "operation": "set module 3",
+   "arm": "module_arm_a",
+   "module": 3,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.3491,
+   "limit": 0.2009,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.3464,
+    "glass_wet": 0.2991,
+    "wind_gust": 0.0027
+   }
+  },
+  {
+   "bay": 8,
+   "layout": "rover_cell_line_p",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 99,
+   "operation": "set module 6",
+   "arm": "module_arm_b",
+   "module": 6,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.3572,
+   "limit": 0.2009,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.3597,
+    "glass_wet": 0.2991,
+    "wind_gust": -0.0025
+   }
+  },
+  {
+   "bay": 8,
+   "layout": "rover_cell_line_p",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 105,
+   "operation": "set module 5",
+   "arm": "module_arm_a",
+   "module": 5,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.3858,
+   "limit": 0.2009,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.3677,
+    "glass_wet": 0.2991,
+    "wind_gust": 0.0181
+   }
+  },
+  {
+   "bay": 8,
+   "layout": "rover_cell_line_p",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 122,
+   "operation": "set module 8",
+   "arm": "module_arm_b",
+   "module": 8,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.2799,
+   "limit": 0.2009,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "glass_wet": 0.2991,
+    "physics: the grip's load as planned": 0.271,
+    "wind_gust": 0.0088
+   }
+  },
+  {
+   "bay": 8,
+   "layout": "rover_cell_line_p",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 128,
+   "operation": "set module 7",
+   "arm": "module_arm_a",
+   "module": 7,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.3495,
+   "limit": 0.2009,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.3493,
+    "glass_wet": 0.2991,
+    "wind_gust": 0.0002
    }
   },
   {
@@ -833,6 +2903,195 @@
     "rail_fit": 0.015,
     "physics: rail across": -0.0132,
     "rail_compliance": 0.0044
+   }
+  },
+  {
+   "bay": 10,
+   "layout": "rover_cell_line_p",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 21,
+   "operation": "set module 0",
+   "arm": "module_arm_b",
+   "module": 0,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.2845,
+   "limit": 0.2233,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.2856,
+    "glass_wet": 0.2767,
+    "wind_gust": -0.0011
+   }
+  },
+  {
+   "bay": 10,
+   "layout": "rover_cell_line_p",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 41,
+   "operation": "set module 2",
+   "arm": "module_arm_b",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.2973,
+   "limit": 0.2233,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.2935,
+    "glass_wet": 0.2767,
+    "wind_gust": 0.0038
+   }
+  },
+  {
+   "bay": 10,
+   "layout": "rover_cell_line_p",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 47,
+   "operation": "set module 1",
+   "arm": "module_arm_a",
+   "module": 1,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.3589,
+   "limit": 0.2233,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.3636,
+    "glass_wet": 0.2767,
+    "wind_gust": -0.0047
+   }
+  },
+  {
+   "bay": 10,
+   "layout": "rover_cell_line_p",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 70,
+   "operation": "set module 4",
+   "arm": "module_arm_b",
+   "module": 4,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.2607,
+   "limit": 0.2233,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "glass_wet": 0.2767,
+    "physics: the grip's load as planned": 0.2467,
+    "wind_gust": 0.014
+   }
+  },
+  {
+   "bay": 10,
+   "layout": "rover_cell_line_p",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 76,
+   "operation": "set module 3",
+   "arm": "module_arm_a",
+   "module": 3,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.3482,
+   "limit": 0.2233,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.3464,
+    "glass_wet": 0.2767,
+    "wind_gust": 0.0018
+   }
+  },
+  {
+   "bay": 10,
+   "layout": "rover_cell_line_p",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 99,
+   "operation": "set module 6",
+   "arm": "module_arm_b",
+   "module": 6,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.3583,
+   "limit": 0.2233,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.3597,
+    "glass_wet": 0.2767,
+    "wind_gust": -0.0013
+   }
+  },
+  {
+   "bay": 10,
+   "layout": "rover_cell_line_p",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 105,
+   "operation": "set module 5",
+   "arm": "module_arm_a",
+   "module": 5,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.3658,
+   "limit": 0.2233,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.3677,
+    "glass_wet": 0.2767,
+    "wind_gust": -0.0019
+   }
+  },
+  {
+   "bay": 10,
+   "layout": "rover_cell_line_p",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 122,
+   "operation": "set module 8",
+   "arm": "module_arm_b",
+   "module": 8,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.2758,
+   "limit": 0.2233,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "glass_wet": 0.2767,
+    "physics: the grip's load as planned": 0.271,
+    "wind_gust": 0.0048
+   }
+  },
+  {
+   "bay": 10,
+   "layout": "rover_cell_line_p",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 128,
+   "operation": "set module 7",
+   "arm": "module_arm_a",
+   "module": 7,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.3507,
+   "limit": 0.2233,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.3493,
+    "glass_wet": 0.2767,
+    "wind_gust": 0.0014
    }
   },
   {
@@ -1010,6 +3269,195 @@
    }
   },
   {
+   "bay": 14,
+   "layout": "rover_cell_line_p",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 21,
+   "operation": "set module 0",
+   "arm": "module_arm_b",
+   "module": 0,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.2858,
+   "limit": 0.2202,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.2856,
+    "glass_wet": 0.2798,
+    "wind_gust": 0.0001
+   }
+  },
+  {
+   "bay": 14,
+   "layout": "rover_cell_line_p",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 41,
+   "operation": "set module 2",
+   "arm": "module_arm_b",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.2929,
+   "limit": 0.2202,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.2935,
+    "glass_wet": 0.2798,
+    "wind_gust": -0.0006
+   }
+  },
+  {
+   "bay": 14,
+   "layout": "rover_cell_line_p",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 47,
+   "operation": "set module 1",
+   "arm": "module_arm_a",
+   "module": 1,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.3639,
+   "limit": 0.2202,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.3636,
+    "glass_wet": 0.2798,
+    "wind_gust": 0.0003
+   }
+  },
+  {
+   "bay": 14,
+   "layout": "rover_cell_line_p",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 70,
+   "operation": "set module 4",
+   "arm": "module_arm_b",
+   "module": 4,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.2477,
+   "limit": 0.2202,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "glass_wet": 0.2798,
+    "physics: the grip's load as planned": 0.2467,
+    "wind_gust": 0.001
+   }
+  },
+  {
+   "bay": 14,
+   "layout": "rover_cell_line_p",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 76,
+   "operation": "set module 3",
+   "arm": "module_arm_a",
+   "module": 3,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.353,
+   "limit": 0.2202,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.3464,
+    "glass_wet": 0.2798,
+    "wind_gust": 0.0066
+   }
+  },
+  {
+   "bay": 14,
+   "layout": "rover_cell_line_p",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 99,
+   "operation": "set module 6",
+   "arm": "module_arm_b",
+   "module": 6,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.3598,
+   "limit": 0.2202,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.3597,
+    "glass_wet": 0.2798,
+    "wind_gust": 0.0001
+   }
+  },
+  {
+   "bay": 14,
+   "layout": "rover_cell_line_p",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 105,
+   "operation": "set module 5",
+   "arm": "module_arm_a",
+   "module": 5,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.369,
+   "limit": 0.2202,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.3677,
+    "glass_wet": 0.2798,
+    "wind_gust": 0.0014
+   }
+  },
+  {
+   "bay": 14,
+   "layout": "rover_cell_line_p",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 122,
+   "operation": "set module 8",
+   "arm": "module_arm_b",
+   "module": 8,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.2734,
+   "limit": 0.2202,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "glass_wet": 0.2798,
+    "physics: the grip's load as planned": 0.271,
+    "wind_gust": 0.0024
+   }
+  },
+  {
+   "bay": 14,
+   "layout": "rover_cell_line_p",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 128,
+   "operation": "set module 7",
+   "arm": "module_arm_a",
+   "module": 7,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.3456,
+   "limit": 0.2202,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.3493,
+    "glass_wet": 0.2798,
+    "wind_gust": -0.0036
+   }
+  },
+  {
    "bay": 15,
    "layout": "rover_cell_line_p_m8",
    "kind": "rail_tab_unseated",
@@ -1043,22 +3491,23 @@
    "layout": "rover_cell_line_p_m8",
    "kind": "joint_closed",
    "outcome": "line_stops",
-   "step": 99,
-   "operation": "rivet 6/0",
-   "arm": "rivet_arm_0a",
+   "step": 100,
+   "operation": "rivet 6/1",
+   "arm": "rivet_arm_0b",
    "module": 6,
    "rail": 6,
-   "hole": 24,
-   "value": 3.6815,
+   "hole": 25,
+   "value": 4.0019,
    "limit": 3.65,
    "unit": "mm along the tube, hole row to rail slot",
-   "cause": "module_hole_rows",
+   "cause": "wind_gust (with the run's tilts in physics)",
    "draw": {
+    "wind_gust (with the run's tilts in physics)": 1.6022,
     "module_hole_rows": 1.5875,
-    "physics: module 6 along": 1.5765,
+    "tube_bow": 0.5198,
     "rail_crosstalk (rail 6)": 0.2263,
     "rail_hand_eye (rail 6)": -0.1807,
-    "physics and set_yaw: module yaw x hole": 0.0933,
+    "physics and set_yaw: module yaw x hole": -0.0947,
     "kr210_approach": 0.0864,
     "rail_slot (rail 6)": 0.0722,
     "rail_arm_error (rail 6)": 0.0653,
@@ -1068,9 +3517,10 @@
     "kr210_fit": 0.0345,
     "kr210_crosstalk": 0.0265,
     "rail_repeatability (rail 6)": 0.02,
+    "physics: module 6 along as planned": -0.0177,
     "physics: rail 6 along": 0.017,
     "rail_thermal (rail 6)": -0.0125,
-    "physics: rail yaw x hole": 0.0097,
+    "physics: rail yaw x hole": -0.0097,
     "rail_in_gripper (rail 6)": 0.0077,
     "kr210_trueness": 0.0066,
     "rail_fit (rail 6)": -0.0047,

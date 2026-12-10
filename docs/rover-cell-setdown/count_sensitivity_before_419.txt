@@ -1,0 +1,59 @@
+fault count of rover_cell_line_p: 18 bays (rover_cell_line_p, 9 modules a bay; rover_cell_line_p_m8, 8 modules a bay), seed 1; the rail's slots 7.1x13.5, the joint takes +/-3.65 mm
+modules run 153, faults 0, faults per 1,000 modules 0.0 (fewer than 3 in 153 modules)
+line stops 0 (share 0.000), recovered 0, bay spoilt 0
+the joint along the tube nearest to closing: +1.8525 mm of +/-3.65 (0.508 of the capture), bay 15 rover_cell_line_p_m8 module 6 rail 6 hole 24; terms (mm): physics: module 6 along +0.7947; module_hole_rows +0.7937; rail_crosstalk (rail 6) +0.1131; rail_hand_eye (rail 6) -0.0904; physics and set_yaw: module yaw x hole +0.0446; kr210_approach +0.0432; rail_slot (rail 6) +0.0361; rail_arm_error (rail 6) +0.0327; rail_trueness (rail 6) +0.0321; module_hole_edge -0.0243; kr210_compliance +0.0192; kr210_fit +0.0173; physics: rail 6 along +0.0145; kr210_crosstalk +0.0133; rail_repeatability (rail 6) +0.0100; rail_thermal (rail 6) -0.0063; physics: rail yaw x hole +0.0062; rail_in_gripper (rail 6) +0.0039; kr210_trueness +0.0033; rail_fit (rail 6) -0.0023; rail_compliance (rail 6) -0.0017; kr210_repeatability -0.0004;
+the joint across the tube nearest to closing: -0.5451 mm of +/-1.95 (0.280 of the capture), bay 1 rover_cell_line_p_m8 module 1 rail 1 hole 4; terms (mm): physics: module 1 across -0.1765; physics and set_yaw: module yaw x hole row -0.1150; rail_arm_error (rail 1) -0.1124; rail_crosstalk (rail 1) -0.0589; kr210_compliance +0.0581; rail_trueness (rail 1) -0.0544; kr210_repeatability -0.0318; rail_hand_eye (rail 1) -0.0294; rail_in_gripper (rail 1) -0.0215; rail_repeatability (rail 1) -0.0209; kr210_approach -0.0188; kr210_fit +0.0102; physics: rail 1 across +0.0102; rail_fit (rail 1) +0.0083; kr210_crosstalk +0.0074; kr210_trueness +0.0021; rail_thermal (rail 1) -0.0013; rail_compliance (rail 1) -0.0004;
+
+by kind
+
+causes (the largest term of each fault)
+
+most sensitive to (one row at a time, half and twice its spread)
+  rail_tab_unseated  tube_hole_across          0 /    0 /   21
+
+each row: faults at half and at twice its spread (nominal 0)
+  look_tilt_take         physics      0     0
+  look_tilt_set          physics      0     0
+  module_hole_rows       outcome      0     0
+  module_outline         outcome      0     0
+  module_hole_edge       outcome      0     0
+  tube_hole_along        outcome      0     0
+  tube_hole_across       outcome      0    21
+  rail_slot              outcome      0     0
+  kr210_repeatability    outcome      0     0
+  kr210_approach         outcome      0     0
+  kr210_trueness         outcome      0     0
+  kr210_fit              outcome      0     0
+  kr210_compliance       outcome      0     0
+  kr210_crosstalk        outcome      0     0
+  kr210_look_yaw         outcome      0     0
+  rail_repeatability     outcome      0     0
+  rail_hand_eye          outcome      0     0
+  rail_arm_error         outcome      0     0
+  rail_trueness          outcome      0     0
+  rail_fit               outcome      0     0
+  rail_in_gripper        outcome      0     0
+  rail_compliance        outcome      0     0
+  rail_thermal           outcome      0     0
+  rail_crosstalk         outcome      0     0
+  rivet_repeatability    outcome      0     0
+  rivet_hand_eye         outcome      0     0
+  rivet_arm_error        outcome      0     0
+  rivet_trueness         outcome      0     0
+  rivet_fit              outcome      0     0
+  rivet_in_nose          outcome      0     0
+  rivet_slot_edges       outcome      0     0
+  rivet_float_return     outcome      0     0
+  rivet_compliance       outcome      0     0
+  rivet_thermal          outcome      0     0
+  rivet_crosstalk        outcome      0     0
+  nut_repeatability      outcome      0     0
+  nut_hand_eye           outcome      0     0
+  nut_arm_error          outcome      0     0
+  nut_trueness           outcome      0     0
+  nut_fit                outcome      0     0
+  nut_thermal            outcome      0     0
+
+faults
+
+assumed spreads: 23 of 51 rows are ours; left out: wind temperature dust_packaging base_changing_tilt grip_slip tab_contact strap_clamp rivet_set correction_posture

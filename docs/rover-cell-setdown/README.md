@@ -106,40 +106,54 @@ of both types' records to the same bound.
 
 ## The count on line P after the fix
 
-All three runs below are on line P (v58), the chosen line, with seed 1 and the slots set by
-`--slots 7.1x13.5`.
+All the runs below are on line P (v58), the chosen line, with seed 1 and the slots set by
+`--slots 7.1x13.5`. Task 419 (wind, wet suction, a bowed tube) landed while this ran. The
+first three rows are on the tables before it; the last two are on the merged tables, with this
+fix.
 
-| run | modules | faults per 1,000 | joint along: largest closure / ±3.65 | joint across: largest / ±1.95 |
+| run | modules | faults per 1,000 | joint along: largest / ±3.65 | joint across: largest / ±1.95 |
 |---|---|---|---|---|
-| `--zero`, as planned (`count_zero.txt`) | 17 | 0 | 0.0814 mm, 0.022 | 0.0516 mm, 0.026 |
-| 1x, `--sensitivity --write` (`rover_cell/faults/rover_cell_line_p.json`) | 153 | 0 | 1.8525 mm, 0.508 | 0.5451 mm, 0.280 |
-| 2x, every row `--scale ROW=2` (`count_twice.json`) | 153 | 176.5 | 3.6815 mm, 1.009 | 1.0546 mm, 0.541 |
+| `--zero`, as planned (`count_zero.txt`, merged tree) | 17 | 0 | 0.0814 mm, 0.022 | 0.0516 mm, 0.026 |
+| before 419, 1x, `--sensitivity` over every row (`count_sensitivity_before_419.txt`) | 153 | 0 | 1.8525 mm, 0.508 | 0.5451 mm, 0.280 |
+| before 419, 2x, every row `--scale ROW=2` (`count_twice_before_419.json`) | 153 | 176.5 | 3.6815 mm, 1.009 | 1.0546 mm, 0.541 |
+| merged, 1x, `--sensitivity-rows` over the 42 outcome rows, `--write` (`count_one.txt`, `rover_cell/faults/rover_cell_line_p.json`) | 153 | 320.3 | 2.0143 mm, 0.552 | 0.5451 mm, 0.280 |
+| merged, 2x every row but `wind_gust`, `wind_direction`, `glass_wet` and `cup_friction_wet`, which stay at 1x (`count_twice.json`) | 153 | 496.7 | 4.0019 mm, 1.096 | 1.0537 mm, 0.540 |
 
-The terms of the largest closure along the tube, in mm. At 1x and at 2x it is the same joint:
+On the merged tables:
+
+- The 49 faults at 1x are all `grip_slip` from `glass_wet`, the same 49 that task 419 counted
+  without this fix.
+- The sensitivity over the outcome rows gives `glass_wet` 7, 49 and 71 faults at 0, 1x and 2x
+  of its spread, and `tube_hole_across` 0, 0 and 21 `rail_tab_unseated`.
+- The rows that enter physics were not run again at half and twice their spread: six reruns of
+  about 35 minutes each did not fit the run.
+- Doubling the wind as well blows modules off the tool, 14 m away, which says nothing about
+  the joint; that count is not kept.
+
+The terms of the largest closure along the tube, in mm. In every count it is the same joint:
 the 8-module bay's module 6 on rail 6, in bay 15.
 
-| term | 1x | 2x |
-|---|---|---|
-| hole rows (`module_hole_rows` +0.7937, `module_hole_edge` −0.0243) | +0.7694 | +1.5390 |
-| set-down in physics under the drawn look tilts (`look_tilt_take`, `look_tilt_set`); as planned −0.0177 | +0.7947 | +1.5765 |
-| module's look residual (the `kr210_*` rows) | +0.0959 | +0.1916 |
-| rail's place, less (physics, the `rail_*` look rows, `rail_slot`) | +0.1417 | +0.2714 |
-| yaw at the hole (the module's and the rail's) | +0.0508 | +0.1030 |
-| tube holes along (`tube_hole_along`): it bounds only the rail's tab in its hole and does not enter the joint | 0 | 0 |
-| sum | 1.8525 | 3.6815 |
+| term | before 419, 1x | before 419, 2x | merged, 1x | merged, 2x |
+|---|---|---|---|---|
+| hole rows (`module_hole_rows`, `module_hole_edge`) | +0.7694 | +1.5390 | +0.7694 | +1.5390 |
+| set-down in physics under the drawn look tilts (and the wind, merged), less the as-planned part | +0.8124 | +1.5942 | +0.8166 | +1.6022 |
+| set-down as planned (this task's figure) | −0.0177 | −0.0177 | −0.0177 | −0.0177 |
+| module's look residual (the `kr210_*` rows) | +0.0959 | +0.1916 | +0.0959 | +0.1916 |
+| rail's place, less (physics, the `rail_*` look rows, `rail_slot`) | +0.1417 | +0.2714 | +0.1417 | +0.2714 |
+| yaw at the hole (the module's and the rail's) | +0.0508 | +0.1030 | −0.0515 | −0.1044 |
+| `tube_bow` (419) | — | — | +0.2599 | +0.5198 |
+| tube holes along (`tube_hole_along`): it bounds only the rail's tab in its hole and does not enter the joint | 0 | 0 | 0 | 0 |
+| sum | 1.8525 | 3.6815 | 2.0143 | 4.0019 |
 
 What the counts show:
 
-- At 1x the sensitivity count finds no row that makes a fault at half its spread. Only
-  `tube_hole_across` makes faults at twice: 21 `rail_tab_unseated`.
-- At 2x every row at once gives 26 `rail_tab_unseated`, all from `tube_hole_across`, and the one
-  `joint_closed` above.
-- The as-planned error is gone, but the set-down term is still the joint's largest. In the
-  disturbed runs, physics sets the module 0.79 mm off along the tube at 1x and 1.58 mm at 2x,
-  linear in the look tilts' spread, and the as-planned part of that is 0.02 mm.
+- The as-planned error is gone, but the set-down term is still the joint's largest after the
+  hole rows. In the disturbed runs, physics sets the module about 0.8 mm off along the tube at
+  1x and 1.6 mm at 2x, linear in the looks' tilt spread (`look_tilt_take`, `look_tilt_set`). The
+  as-planned part of that is 0.02 mm.
 - Across the tube the capture is derived from the slots: (7.1 − 6.6) / 2 for the rail's slot
-  plus (10 − 6.6) / 2 for the module's 10 x 7 slot, 1.95 mm in all (`bay/rivet.h`). The rail's
-  slot is taken to lie on the rail's centre line, and the module's yaw is applied at its hole
-  row, ±548 mm along the tube.
-- The rail's turn round the tube is left out: parts.md has a hole off by c moving the rail's
-  pins 2c across. So is `tube_hole_across`, which has no spread in the joint.
+  plus (10 − 6.6) / 2 for the module's 10 x 7 slot, 1.95 mm in all (`bay/rivet.h`).
+- The across figure rests on three assumptions. The rail's slot is taken to lie on the rail's
+  centre line. The module's yaw is applied at its hole row, ±548 mm along the tube. The rail's
+  turn round the tube is left out: parts.md has a hole off by c moving the rail's pins 2c
+  across.
