@@ -10,6 +10,7 @@
 #   d_roof   a roof over the pallets: wet share 0.0340 (--scale glass_wet=0.2801)
 #   d_knife  an air knife before each take: no wet glass (--fix glass_wet=0)
 #   round_b  b on line P with 442's rounded moves (rover_cell_line_p_round)
+#   q_base q_b  base and b on line Q (P under task 430's canopy; chosen as v60 by task 475 during this study)
 # 40-75 min a count at --threads 4.
 set -eu
 opt=$1
@@ -28,6 +29,8 @@ case $opt in
   a) set -- --capture grip_support=2 ;;
   b) set -- --capture cup_force=412 --capture cup_pitch_short=0.112 ;;
   round_b) layout=rover_cell_line_p_round; set -- --capture cup_force=412 --capture cup_pitch_short=0.112 ;;
+  q_base) layout=rover_cell_line_q ;;
+  q_b) layout=rover_cell_line_q; set -- --capture cup_force=412 --capture cup_pitch_short=0.112 ;;
   d_roof) set -- --scale glass_wet=0.2801 ;;
   d_knife) set -- --fix glass_wet=0 ;;
   c70|c65)

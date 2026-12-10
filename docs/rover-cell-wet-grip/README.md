@@ -8,7 +8,9 @@ landed on `main`; the winner is landed on the chosen line by a later task.
 (same 110-111 mm footprint, 412 N against 190 N at the same -0.6 bar) take wet-glass slips on P
 from 30 in 153 modules (196 per 1,000; 75 per 1,000 expected at the sourced wet share) to **0 in
 153, and 0 expected at any wet share**: the most friction any take needs falls from 0.388 to
-0.150, under wet glass's lowest 0.20. With 442's rounded moves it is 0.175, still 0 faults. No
+0.150, under wet glass's lowest 0.20. With 442's rounded moves it is 0.175, and on line Q (P under
+task 430's canopy, chosen as v60 by task 475 while this study ran) 0.177: still 0 faults (Q with
+P's cups: 32 in 153, 88 per 1,000 expected). No
 second, no kilogram and no new body outside the gripper's modelled boxes. It rests on one figure a
 bench must confirm: the cups' friction on wet module glass at least 0.2 (Schmalz's figure for
 standard cups; R4 below).
@@ -107,17 +109,17 @@ sourced shares (`expected.py`).
 0.112 m. Nothing else; (d)'s roof is not needed for the count but halves the hours a
 wet-friction doubt applies (12.14 → 3.40 %).
 
-| | P (v58) | P rounded (442, v59) |
-|---|---|---|
-| count, share 12.14 %, slips / 153 | **0** | **0** |
-| wet (every take wet): P(slip), per 1,000 | 0, 0 | 0, 0 |
-| dry: P(slip), per 1,000 | 0, 0 | 0, 0 |
-| most friction needed (wet floor 0.20, dry 0.5) | 0.150 | 0.175 |
-| other faults | 0 | 0 |
-| s a module, mix (< 18.0) | 16.034 | 15.246 |
-| platforms a / b (≤ 10,700 each) | 5,554.6 / 4,737.2 kg | the same |
-| least clearance in physics (C16 50 mm) | 53.02 mm | 52.97 mm |
-| KR 210 worst in physics | 0.965 | 0.959 |
+| | P (v58) | P rounded (442, v59) | Q (v60, chosen by 475) |
+|---|---|---|---|
+| count, share 12.14 %, slips / 153 | **0** | **0** | **0** (P's cups: 32) |
+| wet (every take wet): P(slip), per 1,000 | 0, 0 | 0, 0 | 0, 0 (P's cups: 0.725, 725) |
+| dry: P(slip), per 1,000 | 0, 0 | 0, 0 | 0, 0 |
+| most friction needed (wet floor 0.20, dry 0.5) | 0.150 | 0.175 | 0.177 (P's cups: 0.403) |
+| other faults | 0 | 0 | 0 |
+| s a module, mix (< 18.0) | 16.034 | 15.246 | 16.337 |
+| platforms a / b (≤ 10,700 each) | 5,554.6 / 4,737.2 kg | the same | 7,104.9 / 6,287.5 kg |
+| least clearance in physics (C16 50 mm) | 53.02 mm | 52.97 mm | 52.24 mm |
+| KR 210 worst in physics | 0.965 | 0.959 | 0.966 |
 
 C16: the cups sit inside the 1.2 x 0.6 m gripper plate the layout models; no part is added
 outside it, and the count's clearances are those of the base count. Wet and dry figures are from
@@ -132,22 +134,22 @@ measured on the glass (< 1 mm); (4) the bell cups seal on a module leaning 1° i
 
 ## R5: dry margin of the winner
 
-Dry glass 0.5 over the most friction needed: **3.33 on P, 2.86 rounded**, against Schmalz's 1.5
-for smooth dense parts (P's SAB 100 cups: 1.29). Wet at Schmalz's lowest 0.2: 1.33 / 1.14; at
-0.25: 1.67 / 1.43.
+Dry glass 0.5 over the most friction needed: **3.33 on P, 2.86 rounded, 2.83 on Q**, against
+Schmalz's 1.5 for smooth dense parts (P's SAB 100 cups: 1.29; Q's 1.24). Wet at Schmalz's lowest
+0.2: 1.33 / 1.14 / 1.13; at 0.25: 1.67 / 1.43 / 1.41.
 
 ## Reproduce
 
 ```
 docs/rover-cell-wet-grip/wet_share.sh                       # R1: fetch ERA5, --check
-docs/rover-cell-wet-grip/count_option.sh base   OUT_DIR     # R3: also a, b, c70, c65, d_roof, d_knife, round_b
+docs/rover-cell-wet-grip/count_option.sh base   OUT_DIR     # R3: also a, b, c70, c65, d_roof, d_knife, round_b, q_base, q_b
 python3 -I docs/rover-cell-wet-grip/expected.py OUT_DIR/*.json
 python3 -I docs/rover-cell-wet-grip/grip_models.py GRIP_TRACE HELD_CSV   # R2
 bazel test //physics:grip_limit_test
 ```
 
 `count_option.sh` prints the count's text (faults by kind and cause) and writes its record.
-`counts/` holds this study's texts (`P_<option>.txt`, `Pround_b.txt`), records (`.json.gz`), and
+`counts/` holds this study's texts (`P_<option>.txt`, `Pround_b.txt`, `Q_base.txt`, `Q_b.txt`), records (`.json.gz`), and
 the outputs of `expected.py` and `grip_models.py`. Counts
 took 38-75 min each, two at a time (2.5 GB each). c70 / c65 plan their layouts first (3.7 min a
 type; `make_slow.py`, `rover_cell/bay_count/make_m8.py`); the plans are not committed.
