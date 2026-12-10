@@ -12,11 +12,11 @@ whose take ended in place (`physics/physics_tack.{h,cc}`, `physics/fault_tack.cc
 `make_tack.py` writes them from line P (v58), changing only `rivets_held` (the planner sets those
 first, the module arm lets go after them):
 
-| pattern | layout | tacks (holes 0-1 rail m, 2-3 rail m+1; 0, 2 at -x) |
+| pattern | layout | `rivets_held` per place (holes 0-1 on rail m, 2-3 on rail m+1; 0, 2 at -x) |
 |---|---|---|
-| outer rail (today's) | `rover_cell_line_p` | holes 0 and 1, the outer rail (v58) |
-| diagonal | `rover_cell_line_p_diag` | holes 0 and 3 |
-| one tack | `one/layout_rover_cell_line_p_one` | hole 3 (9-module type), hole 1 (8-module type) |
+| outer rail (today's) | `rover_cell_line_p` | [2, 3] at place 0, [0, 1] at place 1: both on the outer rail (v58, and Q, v60) |
+| diagonal | `rover_cell_line_p_diag` | [0, 3] at both places: one on each rail, at opposite ends |
+| one tack | `one/layout_rover_cell_line_p_one` | [3] at place 0, [1] at place 1, on the outer rail |
 
 The one-tack layouts and plans are kept in `one/` (not registered); copy them to
 `rover_cell/{layouts,plans}/rover_cell_line_p_one{,_m8}.json` to count them again.
