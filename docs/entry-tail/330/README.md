@@ -19,3 +19,5 @@ the default; --no-entry-tail gives main before it (its --mix prints main's 12.32
 
 The first line of each file is its command (bazel run --config=opt
 //field_placement:placement_sweep -- ARGS).
+
+A line added on a throwaway branch to time a docs-only publish run (task 453, AC2).
