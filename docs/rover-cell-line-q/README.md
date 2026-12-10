@@ -52,6 +52,7 @@ is not promoted: see "Seed 2" below.
 | least clearance / work clearance | 0.0530 / 0.0187 m | 0.0531 / 0.0187 m |
 | torque gate, tightest | nut_arm_0 0.9112 / 0.93 | nut_arm_0 0.9112 / 0.93 |
 | physics bay 0, clips; KR 210 / KR 20 / KR 10 worst | 0; 0.959 / 0.863 / 0.904 | 0; 0.959 / 0.874 / 0.904 |
+| faults in 153 modules (`count_faults --slots 7.1x13.5`, task 419's table) | 49, all grip slips on wet glass | 51, all grip slips on wet glass |
 | physics_share 9 / 8 | 0.881 / 0.855 | 0.878 / 0.856 |
 | stowed top on the LCG deck | 4.0738 m (41 mm under 13 ft 6 in) | 4.0738 m: the arms' 2.8736 m, the canopy's band 2.850 m |
 
