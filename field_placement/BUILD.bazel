@@ -239,3 +239,14 @@ cc_binary(
         "@mujoco",
     ],
 )
+
+# Task 441 (docs/field-placement-joint-shroud/): the frames of a --poses run
+# and the planned entry, for the shrouds' clearances. Read only.
+cc_binary(
+    name = "shroud_frames",
+    srcs = ["shroud_frames.cc"],
+    deps = [
+        ":placement_sim",
+        "@mujoco",
+    ],
+)
