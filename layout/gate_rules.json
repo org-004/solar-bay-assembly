@@ -1,0 +1,30 @@
+{
+  "about": "The rules of the scorecard's gates whose limit is the owner's or the program's, not the layout's own (task 453). A card holds each gate's figure and what it is of; the limit, the sense and the verdict are made from this file where the card is read (layout/gate_rules.h in C++, tools/evolution/gates.py in Python). A change of a rule is this file and layout/gate_rules_test.cc; no card is rewritten. The clearance gates take the layout's margins and the motor torque gate its arms' measured limits: those limits stay in the card.",
+  "gates": {
+    "check_rows_failed": {
+      "holds": "<=",
+      "limit": 0.0,
+      "rule": "every row of check_layout passes"
+    },
+    "mass_in_transit_kg": {
+      "holds": "<=",
+      "limit": 10700.0,
+      "rule": "the owner's gate for one platform on its own truck (2026-12-09; run 413: a tandem low-deck rollback's drive tandem)"
+    },
+    "s_per_module": {
+      "holds": "<",
+      "limit": 18.0,
+      "rule": "the owner's gate (2026-12-08)"
+    },
+    "transit_load_a_kg": {
+      "holds": "<=",
+      "limit": 10700.0,
+      "rule": "the owner's gate for one platform on its own 20 ft truck (2026-12-09; run 413: a tandem low-deck rollback's drive tandem)"
+    },
+    "transit_load_b_kg": {
+      "holds": "<=",
+      "limit": 10700.0,
+      "rule": "the owner's gate for one platform on its own 20 ft truck (2026-12-09; run 413: a tandem low-deck rollback's drive tandem)"
+    }
+  }
+}

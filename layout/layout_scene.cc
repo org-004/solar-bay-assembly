@@ -281,6 +281,7 @@ std::vector<Obstacle> LayoutScene::Obstacles(
   }
   for (const auto& s : H.stock_geoms) add(s.second);
   for (const auto& s : H.item_geoms) add(s.second);
+  for (const auto& c : H.canopy_geoms) add(c.second);  // Task 430: the arms' ceiling.
   for (int i = 0; i < ArmCount(); ++i) {
     const SceneArm& a = arms_[i];
     const bool me = i == active;
@@ -635,6 +636,7 @@ std::vector<Obstacle> LayoutScene::WayObstacles(WayKind way) const {
     auto it = H.item_geoms.find(item.name);
     if (it != H.item_geoms.end()) add(it->second);
   }
+  for (const auto& c : H.canopy_geoms) add(c.second);
   for (const SceneArm& a : arms_) {
     const std::string& first = a.use->first_tool;
     add(a.h->beam_geoms);

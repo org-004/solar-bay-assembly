@@ -44,6 +44,7 @@ lidar,cell,lidar \(Ouster,,each,6000,18634,USD/EUR,ours,"high: RobotShop EU OS1-
 cell_pc,cell,vision and cell computer,,each,5000,12000,USD,ours,,,2026-12-09,
 cell_safety,cell,safety laser scanners,,each,20000,30000,USD,ours,"4 SICK microScan3 at USD 4,289-5,391 each (DigiKey, search summary) plus e-stops and curtains (ours)",https://www.digikey.at/en/product-highlight/s/sick/microscan-safety-laser-scanner,2026-12-09,
 plc,cell,cell PLC,,each,8000,20000,USD,ours,safety PLC with I/O,,2026-12-09,
+canopy_c1,cell,shade canopy C1,,kg,3.23,6.45,USD,ours,"task 421's estimate for skirted canopies over a 10-arm cell, USD 10,000-20,000 (ours; task 423 found few prices), spread over line Q's 3,100.5 kg of canopy rows (two platforms of task 423's C1): USD 3.23-6.45 a kg",,2026-12-10,"task 430: each of the 16 canopy rows priced by its kg; masts, spine, arms, fabric, rams together"
 supply_cable,system,,1,each,1000,2500,USD,ours,site supply cable 50 m 5G16 (not in rows.csv; library cell-mass-and-transport),,2026-12-09,
 integration,system,,1,share_cell_hw,0.15,0.30,USD,ours,"mechanical and electrical build of the cell, a share of its hardware; A3/Automate: the robot is often about a third of a turnkey cell's installed cost",https://www.automate.org/robotics/industry-insights/calculating-your-roi-for-robotic-automation-cost-vs-cash-flow,2026-12-09,
 controls_eng,system,,1,each,96000,360000,USD,ours,"controls engineering for a repeat system (programs, PLC, safety validation, rover fleet software set-up) at USD 120-180 an hour (ours)",,2026-12-09,

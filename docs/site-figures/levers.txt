@@ -1,8 +1,8 @@
-reference: 1285 modules a day
-rover-cell: cycle a bay -10 %                    1383 (+7.6 %)
-rover-cell: cycle a bay -20 %                    1499 (+16.6 %)
-rover-cell: failures a bay -20 %                 1336 (+3.9 %)
-rover-cell: a rover's time in the cell -20 %     1288 (+0.2 %)
-field-placement: placing halved                  1286 (+0.1 %)
-rover: field speed 2.0 m/s                       1285 (+0.0 %)
-rover: field speed 2.0 m/s, 2.0 m/s^2            1286 (+0.0 %)
+reference: 843 modules a day
+rover-cell: cycle a bay -10 %                     907 (+7.7 %)
+rover-cell: cycle a bay -20 %                     984 (+16.8 %)
+rover-cell: failures a bay -20 %                  876 (+3.9 %)
+rover-cell: a rover's time in the cell -20 %      844 (+0.2 %)
+field-placement: placing halved                   843 (+0.1 %)
+rover: field speed 2.0 m/s                        843 (+0.0 %)
+rover: field speed 2.0 m/s, 2.0 m/s^2             843 (+0.0 %)

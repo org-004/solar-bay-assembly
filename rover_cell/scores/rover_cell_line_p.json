@@ -3,7 +3,7 @@
   "layout_sha256": "508f6b2b4f7ad01f4ef80d87d45dbe92f785957d4fa985473ad96e1585eb71d0",
   "plan_sha256": "b11b29c32d3e3f8b80ff6a6b17f4b1d1b60993a2035f63a0be4ffcde99b3f7b6",
   "rates_sha256": "92ab60e5a186cfa526dc292ba67cf3583391499d692475f143aaa1287ab63614",
-  "physics_sha256": "e70f086fe5513ee98327f11c85609a8c518e74a587491161ec00f8878d048a29",
+  "physics_sha256": "e478ad023fec7f1ad45b32a698bd969b6bf03e70bb9a8e2fe04721632f1af5c7",
   "measures": [
     {
       "name": "cycle_s",
@@ -168,23 +168,23 @@
   ],
   "mix": {
     "layout_m8": "rover_cell_line_p_m8",
-    "layout_m8_sha256": "1247a2c28d338ae9615fba56885a7cd154a9c3ad3f2d068284d0466e584c22c3",
-    "plan_m8_sha256": "17a21c18fc947581655ac2250ffe7410326b250b96603245998265c72d7b939f",
+    "layout_m8_sha256": "561ffc87d29bf33b2de7a40174f1238255d15693e5ed5f9ff3598b45567a95ed",
+    "plan_m8_sha256": "64cfd6dadc687e69cf93b9604e183653960791d2bb85569c7cefd4178fbcd57d",
     "bound_sha256": "8d7a2446c694ca031ba2381856c1b57cc068a57ac8fac931cc8c99ac4482eeea",
-    "bound_m8_sha256": "3c18933a1d41f294d43370c4a48db3592011373e4df0c0b6d360344d75053e7e",
+    "bound_m8_sha256": "3e65eb400b986bfb9acc02504bb815a5bce2a4002349d6727b5a84fa8a668872",
     "cycle_s_m9": 140.443904,
-    "cycle_s_m8": 132.736167,
+    "cycle_s_m8": 132.138589,
     "bound_s_m9": 80.32609,
     "bound_s_m8": 80.32609,
     "measures": [
       {
         "name": "s_per_module",
         "rank": "P0",
-        "value": 16.069416,
+        "value": 16.034264,
         "unit": "s",
         "better": "lower",
         "known": "planned",
-        "basis": "three bays of 8 modules and three of 9 back to back, all the seconds over all 51 modules: (cycle_s at 8 + cycle_s at 9) / 17; cycle_s at 9 (rover_cell_line_p) 140.44 s, at 8 (rover_cell_line_p_m8) 132.74 s"
+        "basis": "three bays of 8 modules and three of 9 back to back, all the seconds over all 51 modules: (cycle_s at 8 + cycle_s at 9) / 17; cycle_s at 9 (rover_cell_line_p) 140.44 s, at 8 (rover_cell_line_p_m8) 132.14 s"
       },
       {
         "name": "s_per_module_m9",
@@ -198,7 +198,7 @@
       {
         "name": "s_per_module_m8",
         "rank": "beside",
-        "value": 16.592021,
+        "value": 16.517324,
         "unit": "s",
         "better": "lower",
         "known": "planned",
@@ -207,7 +207,7 @@
       {
         "name": "s_per_module_worse",
         "rank": "beside",
-        "value": 16.592021,
+        "value": 16.517324,
         "unit": "s",
         "better": "lower",
         "known": "planned",
@@ -225,7 +225,7 @@
     ],
     "process_m8": {
       "bay": 0,
-      "span_s": 126.729238,
+      "span_s": 126.008006,
       "pass_links": 4,
       "all_s": 249.6,
       "all_assumed_s": 249.6,
@@ -361,10 +361,7 @@
     {
       "name": "check_rows_failed",
       "figure": 0.0,
-      "limit": 0.0,
       "unit": "rows",
-      "holds": "<=",
-      "pass": true,
       "basis": "rows of check_layout that do not pass, of 951"
     },
     {
@@ -388,20 +385,14 @@
     {
       "name": "transit_load_a_kg",
       "figure": 5554.6,
-      "limit": 10700.0,
       "unit": "kg",
-      "holds": "<=",
-      "pass": true,
-      "basis": "platform a's rows of rover_cell/mass/rows.csv against the owner's gate for one platform on its own 20 ft truck (2026-12-09; run 413: a tandem low-deck rollback's drive tandem)"
+      "basis": "platform a's rows of rover_cell/mass/rows.csv"
     },
     {
       "name": "transit_load_b_kg",
       "figure": 4737.2,
-      "limit": 10700.0,
       "unit": "kg",
-      "holds": "<=",
-      "pass": true,
-      "basis": "platform b's rows of rover_cell/mass/rows.csv against the owner's gate for one platform on its own 20 ft truck (2026-12-09; run 413: a tandem low-deck rollback's drive tandem)"
+      "basis": "platform b's rows of rover_cell/mass/rows.csv"
     },
     {
       "name": "motor_torque_ratio",
@@ -414,12 +405,9 @@
     },
     {
       "name": "s_per_module",
-      "figure": 16.069416,
-      "limit": 18.0,
+      "figure": 16.034264,
       "unit": "s",
-      "holds": "<",
-      "pass": true,
-      "basis": "seconds a module over the mix (three bays of 8 and three of 9), the owner's gate (2026-12-08)"
+      "basis": "seconds a module over the mix (three bays of 8 and three of 9)"
     }
   ],
   "torque": [

@@ -74,6 +74,11 @@ Line P (task 409, 10 arms: line K's module station, one KR 210 a pallet taking o
 time, with M's four KR 10 battery rivet arms and run 292's 3.3 s rivet set) is planned with three
 threads, about 9 minutes a run. Both exit 0 with 0 verify faults.
 
+Line Q (task 430: line P under task 423's shade canopy C1, the arms kept 50 mm below its roof and
+its 3.45 m ceiling) is planned the same way, about 8 minutes a run: `999888` 135.14 s a bay
+(15.899 s a module), `888999` 135.37 s (15.926; P 15.649 / 15.786). Both exit 0 with 0 verify
+faults.
+
 Line L (run 331, 9 arms: one KR 210 setting a stop's two modules at once with a two-module
 gripper) is planned the same way, about 17 minutes a run. Its one take row over both pallets
 needed `NameLineRunPoints` to name a row that spans pallets (each take of a bay then finds its

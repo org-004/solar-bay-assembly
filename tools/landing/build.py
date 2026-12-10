@@ -42,6 +42,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import drawing  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "evolution"))
+import gates as gate_rules  # noqa: E402  (task 453: a gate's limit and verdict from layout/gate_rules.json)
 REPO = "https://github.com/org-004/solar-bay-assembly"
 ORG = "https://github.com/org-004"
 DASHBOARD = "https://org-004.github.io/org/"
@@ -73,7 +75,7 @@ SHOWN = (
     ("operations", "hours_a_day", "Working hours a day, before mud", "h",
      "Daytime only, every day of the week, less public holidays and ten years of local weather."),
     ("operations", "mud_days", "Share of those hours lost to mud", "%",
-     "After a day of heavy rain the unsealed site is too wet to drive on the next day."),
+     "An hour is lost when the recorded soil moisture is above what the laden rover needs to drive."),
     ("operations", "cell_reset_min", "Minutes to clear a stop of the cell", "min",
      "An attendant at the cell tries first; the harder stops go to a technician based there."),
     ("operations", "yard_kits", "Deliveries of parts the cell's yard holds", "",
@@ -425,9 +427,9 @@ def joint_words(F, rail):
                 F.put("joint_grip_left_mm", round(left, 2), "%.2f mm" % left, "the rail design: grip")))
 
 
-def gates(F, card):
-    """The chosen version's gates: each figure beside its limit."""
-    got = {g["name"]: g for g in card.get("gates", [])}
+def gates(F, card, tree):
+    """The chosen version's gates: each figure beside its limit (a ruled gate's from layout/gate_rules.json)."""
+    got = {g["name"]: g for g in gate_rules.gates(card, gate_rules.rules(tree))}
     rows = []
     for name, words, unit, scale, places in GATES:
         g = got.get(name)
@@ -602,7 +604,7 @@ def build(tree, out, commit_given=None):
                              "committed plan played back", joint_film[1]),
         "joint_film_words": joint_film_words,
         "joint_film_tag": F.tag("Simulation, planned motion"),
-        "gates": gates(F, card9),
+        "gates": gates(F, card9, tree),
         "gates_tag": F.tag("Simulation, checked"),
         "site_name": esc(site_name),
         "site_mw": F.put("site_mw", round(r["site_mw"], 1), grouped(r["site_mw"], 1), "site model: the reference site's size"),

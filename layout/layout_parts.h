@@ -432,6 +432,37 @@ struct Item {
   std::optional<LaneFloor> lane_floor;  // On base "rover_lane" only.
 };
 
+// A shade canopy over the stations (task 430; optional "canopy", read by
+// layout/layout_canopy.h): parts, each on one platform with its mass and two
+// shapes. Deployed, the boxes stand where the cell works and are obstacles to
+// every arm, its tools and its held part at margins.clearance_m (C16's 50 mm),
+// in the checker, the planner, the verifier and physics: a roof box is the
+// arms' ceiling, a mast a post. Stowed, the boxes are what travels on the
+// part's platform: the transport rows' envelope, stowed top and mass count
+// them.
+struct CanopyPart {
+  std::string name;  // Unique in the canopy.
+  std::string rack;  // "a" or "b".
+  double mass_kg = 0.0;
+  std::vector<Box> deployed;  // In the layout's frame.
+  std::vector<Box> stowed;    // In the layout's frame.
+  std::string basis;
+  std::string source;
+};
+
+struct Canopy {
+  std::string design;  // In words: which design, resized how.
+  std::string basis;
+  // The arms' ceiling over the whole cell, m above the ground (task 423: a
+  // monitored Cartesian workspace limit, KUKA SafeOperation class): deployed,
+  // a thin box from this height up over x and y +-kCanopyCeilingHalfM, an
+  // obstacle to every arm at clearance_m like the roof, so that no arm rises
+  // past the roof's level beyond its edges either. Not stowed: it is no part.
+  double ceiling_m = 0.0;
+  std::vector<CanopyPart> parts;
+};
+inline constexpr double kCanopyCeilingHalfM = 10.0;
+
 // A port: where a separate unit stands against the cell.
 struct Port {
   std::string name;            // Unique in the layout.

@@ -298,6 +298,13 @@ Layout MovedRackB(const Layout& layout, double dx, double dy) {
     if (it.rack != "b" || it.lane_floor) continue;
     for (Box& b : it.boxes) move(&b.pos);
   }
+  if (l.canopy) {
+    for (CanopyPart& p : l.canopy->parts) {
+      if (p.rack != "b") continue;
+      for (Box& b : p.deployed) move(&b.pos);
+      for (Box& b : p.stowed) move(&b.pos);
+    }
+  }
   return l;
 }
 

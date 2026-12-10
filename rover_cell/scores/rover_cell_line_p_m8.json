@@ -1,14 +1,14 @@
 {
   "layout": "rover_cell_line_p_m8",
-  "layout_sha256": "1247a2c28d338ae9615fba56885a7cd154a9c3ad3f2d068284d0466e584c22c3",
-  "plan_sha256": "17a21c18fc947581655ac2250ffe7410326b250b96603245998265c72d7b939f",
+  "layout_sha256": "561ffc87d29bf33b2de7a40174f1238255d15693e5ed5f9ff3598b45567a95ed",
+  "plan_sha256": "64cfd6dadc687e69cf93b9604e183653960791d2bb85569c7cefd4178fbcd57d",
   "rates_sha256": "92ab60e5a186cfa526dc292ba67cf3583391499d692475f143aaa1287ab63614",
-  "physics_sha256": "58df2dd661746077b892685156f97ccd76144b79775bf336dbfdafe8b713bca2",
+  "physics_sha256": "2a7580a8203b7e434acb14ebc6829c0c90f05ad727185e6a3b5badd8baaf516e",
   "measures": [
     {
       "name": "cycle_s",
       "rank": "P0",
-      "value": 132.736167,
+      "value": 132.138589,
       "unit": "s",
       "better": "lower",
       "known": "planned",
@@ -26,11 +26,11 @@
     {
       "name": "physics_share",
       "rank": "P0",
-      "value": 0.857033,
+      "value": 0.855447,
       "unit": "1",
       "better": "higher",
       "known": "measured",
-      "basis": "physics/rover_cell_line_p_m8.json: steps 117 (module_arm_a 12 of 12, module_arm_b 12 of 12, nut_arm_0 10 of 10, nut_arm_1 8 of 8, rail_arm_0 15 of 15, rail_arm_1 12 of 12, rivet_arm_0a 12 of 12, rivet_arm_0b 12 of 12, rivet_arm_1a 12 of 12, rivet_arm_1b 12 of 12) of modules 0, 2, 1, 4, 3, 6, 5, 7 (8 of the record's 8 takes of one bay) and rails 0, 1, 2, 3, 4, 5, 6, 7, 8 (9 of the record's 9 rail sets) carried out in physics, 127.280059 s of one bay's 148.512367 s counted"
+      "basis": "physics/rover_cell_line_p_m8.json: steps 117 (module_arm_a 12 of 12, module_arm_b 12 of 12, nut_arm_0 10 of 10, nut_arm_1 8 of 8, rail_arm_0 15 of 15, rail_arm_1 12 of 12, rivet_arm_0a 12 of 12, rivet_arm_0b 12 of 12, rivet_arm_1a 12 of 12, rivet_arm_1b 12 of 12) of modules 0, 2, 1, 4, 3, 6, 5, 7 (8 of the record's 8 takes of one bay) and rails 0, 1, 2, 3, 4, 5, 6, 7, 8 (9 of the record's 9 rail sets) carried out in physics, 126.427525 s of one bay's 147.791135 s counted"
     },
     {
       "name": "part_count",
@@ -153,14 +153,14 @@
   "figures": [
     {
       "name": "one_bay_s",
-      "value": 148.512367,
+      "value": 147.791135,
       "unit": "s",
       "known": "planned",
       "basis": "bay 0 of the committed plan alone, from the start of its tube_in to the end of its bay_out"
     },
     {
       "name": "interval_s",
-      "value": 124.470603,
+      "value": 124.059853,
       "unit": "s",
       "known": "planned",
       "basis": "from the end of bay 1's bay_out to the end of bay 2's"
@@ -168,7 +168,7 @@
   ],
   "process": {
     "bay": 0,
-    "span_s": 126.729238,
+    "span_s": 126.008006,
     "pass_links": 4,
     "all_s": 249.6,
     "all_assumed_s": 249.6,
@@ -232,10 +232,7 @@
     {
       "name": "check_rows_failed",
       "figure": 0.0,
-      "limit": 0.0,
       "unit": "rows",
-      "holds": "<=",
-      "pass": true,
       "basis": "rows of check_layout that do not pass, of 918"
     },
     {
@@ -245,7 +242,7 @@
       "unit": "m",
       "holds": ">=",
       "pass": true,
-      "basis": "least distance outside working zones over the plan's schedule, from VerifyPlan; module_arm_a_held_module_frame_long_b to pallet_module_2_frame_short_a (arm module_arm_a), step 76 at 79.22 s"
+      "basis": "least distance outside working zones over the plan's schedule, from VerifyPlan; module_arm_a_tool_module_gripper_plate to pallet_module_2_laminate (arm module_arm_a), step 101 at 99.13 s"
     },
     {
       "name": "least_work_clearance_m",
@@ -254,25 +251,19 @@
       "unit": "m",
       "holds": ">=",
       "pass": true,
-      "basis": "least distance inside working zones (a tool and its part at a still workpiece) over the plan's schedule, from VerifyPlan; rivet_arm_1a_tool_rivet_tool_nose to bay_module_4_frame_long_a (arm rivet_arm_1a), step 79 at 92.78 s"
+      "basis": "least distance inside working zones (a tool and its part at a still workpiece) over the plan's schedule, from VerifyPlan; rivet_arm_1a_tool_rivet_tool_nose to bay_module_4_frame_long_a (arm rivet_arm_1a), step 79 at 92.53 s"
     },
     {
       "name": "transit_load_a_kg",
       "figure": 5554.6,
-      "limit": 10700.0,
       "unit": "kg",
-      "holds": "<=",
-      "pass": true,
-      "basis": "platform a's rows of rover_cell/mass/rows.csv against the owner's gate for one platform on its own 20 ft truck (2026-12-09; run 413: a tandem low-deck rollback's drive tandem)"
+      "basis": "platform a's rows of rover_cell/mass/rows.csv"
     },
     {
       "name": "transit_load_b_kg",
       "figure": 4737.2,
-      "limit": 10700.0,
       "unit": "kg",
-      "holds": "<=",
-      "pass": true,
-      "basis": "platform b's rows of rover_cell/mass/rows.csv against the owner's gate for one platform on its own 20 ft truck (2026-12-09; run 413: a tandem low-deck rollback's drive tandem)"
+      "basis": "platform b's rows of rover_cell/mass/rows.csv"
     },
     {
       "name": "motor_torque_ratio",
@@ -424,9 +415,9 @@
       "ratio": 0.89,
       "limit": 0.93,
       "axis": "j3",
-      "step": 50,
+      "step": 79,
       "bay": 0,
-      "segment": "move rivet 1/0 retreat -> rivet 1/2 approach",
+      "segment": "move rivet 3/0 retreat -> rivet 3/2 approach",
       "segments": 60,
       "leg_ratio": 0.8864,
       "leg_limit": 0.93,
@@ -442,9 +433,9 @@
       "ratio": 0.89,
       "limit": 0.93,
       "axis": "j3",
-      "step": 106,
+      "step": 80,
       "bay": 0,
-      "segment": "move rivet 5/1 retreat -> rivet 5/3 approach",
+      "segment": "move rivet 3/1 retreat -> rivet 3/3 approach",
       "segments": 60,
       "leg_ratio": 0.8864,
       "leg_limit": 0.93,

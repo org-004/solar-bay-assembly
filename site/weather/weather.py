@@ -137,14 +137,43 @@ def wet(r):
 wetl = lost(TIERS['proposed'], extra=wet) * WIN_H
 P(f"\nSensitivity: proposed + rovers stopped while >= 10 mm fell in the past 24 h (wet ground): {wetl:.2f} h lost a day over the year.")
 P(f"Sensitivity: proposed with ERA5 gusts only (no METAR gusts): {sum(1 for r in W if (r['gust_e'] or 0) > 12 or (r['rain'] or 0) > 1 or (r['temp'] or 0) > 35) / len(W) * WIN_H:.2f} h a day before the thunder/dust increment.")
+# A5 (task 467; 408's rain rule removed): an hour of a window is lost to mud when ERA5-Land's 0-7 cm soil moisture at
+# the site's cell (sm.json beside hours.json, fetched by weather.sh) is above the threshold at that hour, unless the
+# proposed limits already stop it (no hour counted twice). Thresholds in m3/m3 (volumetric water content), task 469's:
+# the rover's laden NRMM vehicle cone index VCI50 75.7 psi (WES TM 3-240 18th Supp.) -> CL remoulded moisture limit
+# 23.7 % by weight (CRREL SR04-1 T5.2.1) -> theta at the 9 SLGA points of Bomen (task 466) on ERA5-Land's scale;
+# low-loss and high-loss are the chain's +/-0.026 against OzNet K14/K12 (task 466).
+MUD_RULES = {'low': 0.313, 'mid': 0.293, 'high': 0.271}   # m3/m3, ERA5-Land soil_moisture_0_to_7cm
+_sm = json.load(open(os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), 'sm.json')))['hourly']
+SM = {t[:13]: v for t, v in zip(_sm['time'], _sm['soil_moisture_0_to_7cm']) if v is not None}
+for r in rows: r['sm'] = SM.get(r['t'].strftime('%Y-%m-%dT%H'))
+_miss = sum(1 for r in rows if r['sm'] is None)
+if _miss: raise SystemExit('weather.py: sm.json lacks %d of the %d hours' % (_miss, len(rows)))
 # R5 start month: calendar days to bank the reference build's working hours
 NEED = 54.5 * 20
 avail = defaultdict(float)
 for r in rows: avail[r['wd']] += 0       # every calendar day, a day off included
-for r in W:
-    avail[r['wd']] += 0 if (base_stop(r, TIERS['proposed']) or (r['cov'] and ts_stop(r, TIERS['proposed']))) else 1
+for r in W:   # task 467: an hour lost to mud (A5's mid threshold) banks nothing either
+    st = base_stop(r, TIERS['proposed']) or (r['cov'] and ts_stop(r, TIERS['proposed']))
+    avail[r['wd']] += 0 if (st or r['sm'] > MUD_RULES['mid']) else 1
 days = sorted(avail)
-P('\n## R5 start month (proposed limits; 1st of the month, 2015-2023 starts)\n\n| Start | calendar days to work 1,090 h (mean of years) | min | max |\n|---|---|---|---|')
+# Task 467: with mud the years differ far more (a wet winter holds a start for months), so the mean of the years' days
+# is not the day the years' mean banked hours reach the need; the first column is the latter (start_month.csv, what
+# the site model reads), the second the former. A start that has not banked the need by the record's end is left out.
+DAYS = 395   # with mud a start may take over a year to bank its hours; 2023-12-01 + 395 days is the record's end
+cum = {}
+for m in range(12):
+    tot = [0.0] * DAYS
+    for y in range(2015, 2024):
+        d = datetime(y, m + 1, 1).date(); acc = 0.0
+        for n in range(DAYS):
+            acc += avail.get(d, 0.0); tot[n] += acc; d += timedelta(days=1)
+    cum[m] = [v / 9 for v in tot]
+def curve_days(c, need):
+    b = [0.0] + c; n = next(i for i in range(1, len(b)) if b[i] >= need)
+    return n - 1 + (need - b[n - 1]) / (b[n] - b[n - 1])
+P('\n## R5 start month (proposed limits and mud at A5\'s mid threshold, task 467; 1st of the month, 2015-2023 starts)\n\n'
+  '| Start | calendar days to work 1,090 h (the years\' mean banked hours, start_month.csv) | mean of years | min | max | years |\n|---|---|---|---|---|---|')
 r5 = {}
 for m in range(12):
     ds = []
@@ -153,9 +182,9 @@ for m in range(12):
         while acc < NEED and d in avail:
             acc += avail[d]; n += 1; d += timedelta(days=1)
         if acc >= NEED: ds.append(n)
-    r5[m] = sum(ds) / len(ds)
-    P(f'| {MON[m]} | {r5[m]:.1f} | {min(ds)} | {max(ds)} |')
-P(f'\nWithout weather: {NEED / WIN_H:.1f} working days.')
+    r5[m] = curve_days(cum[m], NEED)
+    P(f'| {MON[m]} | {r5[m]:.1f} | {sum(ds) / len(ds):.1f} | {min(ds)} | {max(ds)} | {len(ds)} |')
+P(f'\nWithout weather or mud: {NEED / WIN_H:.1f} working days.')
 # A4 (task 375): each window of reference_site.json, at the proposed limits, over 2015-2024
 P('\n## R6 working windows (proposed limits; 2015-2024; public holidays the 11 of NSW)\n')
 P('| Window | case | hours a week | public holidays off | window hours a calendar day | lost to the weather | hours worked a day |')
@@ -171,33 +200,30 @@ for name, w in WINDOWS.items():
     week = sum(s[1] - s[0] for s in w['days'] if s)
     win[name] = dict(open_h=open_h, share=share, hours=round(open_h * (1 - share), 2))
     P(f"| {name} | {w['label']} | {week:g} | {'yes' if w['holidays_off'] else 'no'} | {open_h:.3f} | {100 * share:.2f} % | **{win[name]['hours']:.2f}** |")
-# A5 (task 408): post-rain days the ground is too wet to drive (study 406). The day's rain is the sum of the same
-# ERA5 hourly rain over the local calendar day; a rule (mm, n) loses the window's hours of the n calendar days after
-# a day of at least mm, less the hours of them the proposed limits already stop (no hour counted twice).
-MUD_RULES = {'low': (20.0, 1), 'mid': (10.0, 1), 'high': (10.0, 2)}
-day_rain = defaultdict(float)
-for r in rows: day_rain[r['lt'].date()] += r['rain'] or 0.0
-def mud_day(d, mm, n): return any(day_rain.get(d - timedelta(days=k), 0.0) >= mm for k in range(1, n + 1))
 def stopped(r, T=TIERS['proposed']): return base_stop(r, T) or (r['cov'] and ts_stop(r, T))
-years = len({d.year for d in day_rain})
-P('\n## R7 post-rain days too wet to drive (task 408; ERA5 daily rain, the sum of its hours; proposed limits; 2015-2024)\n')
-P(f"Days a year with at least 10 mm: {sum(v >= 10 for v in day_rain.values()) / years:.1f}; at least 20 mm: "
-  f"{sum(v >= 20 for v in day_rain.values()) / years:.1f}; rain a year {sum(day_rain.values()) / years:.0f} mm.\n")
-P('| Window | rule | mud days a year in the window | their window hours already stopped by the weather | lost to mud, share of the window | lost to mud, share of the hours worked | hours worked a day after mud |')
+def mud_hour(r, thr): return r['sm'] > thr and not stopped(r)
+years = len({r['lt'].year for r in rows})
+sw = [r['sm'] for r in W]
+P('\n## R7 hours too wet to drive (task 467; ERA5-Land hourly 0-7 cm soil moisture above the threshold; proposed limits; 2015-2024)\n')
+P(f"Reference window's hours: soil moisture mean {sum(sw) / len(sw):.3f} m3/m3, above 0.313 {pc(sum(v > 0.313 for v in sw) / len(sw))} %, "
+  f"above 0.293 {pc(sum(v > 0.293 for v in sw) / len(sw))} %, above 0.271 {pc(sum(v > 0.271 for v in sw) / len(sw))} % "
+  "(thresholds: task 469, the laden rover's VCI50 through 466's chain; low and high loss the chain's +/-0.026).\n")
+P('| Window | threshold | days a year with a mud hour in the window | wet window hours already stopped by the weather | lost to mud, share of the window | lost to mud, share of the hours worked | hours worked a day after mud |')
 P('|---|---|---|---|---|---|---|')
 mud = {}
 for name, w in WINDOWS.items():
     ww = [r for r in rows if in_window(w, r['lt'])[0]]
     mud[name] = {}
-    for rule, (mm, n) in MUD_RULES.items():
-        md = [r for r in ww if mud_day(in_window(w, r['lt'])[1], mm, n)]
+    for rule, thr in MUD_RULES.items():
+        wet = [r for r in ww if r['sm'] > thr]
+        md = [r for r in wet if not stopped(r)]
         nd = len({in_window(w, r['lt'])[1] for r in md}) / years
-        already = sum(1 for r in md if stopped(r)) / max(1, len(md))
-        lost_w = sum(1 for r in md if not stopped(r)) / len(ww)
+        already = sum(1 for r in wet if stopped(r)) / max(1, len(wet))
+        lost_w = len(md) / len(ww)
         sh = lost_w / (1 - win[name]['share'])
-        mud[name][rule] = dict(days_a_year=round(nd, 1), already=round(already, 4), window_share=round(lost_w, 4),
+        mud[name][rule] = dict(threshold=thr, days_a_year=round(nd, 1), already=round(already, 4), window_share=round(lost_w, 4),
                                share=round(sh, 4), hours=round(win[name]['hours'] * (1 - round(sh, 4)), 2))
-        P(f"| {name} | {rule}: at least {mm:g} mm, the next {n} day{'s' if n > 1 else ''} | {nd:.1f} | {100 * already:.1f} % | "
+        P(f"| {name} | {rule}: soil moisture over {thr:.3f} m3/m3 | {nd:.1f} | {100 * already:.1f} % | "
           f"{100 * lost_w:.2f} % | **{100 * round(sh, 4):.2f} %** | {mud[name][rule]['hours']:.2f} |")
 json.dump({'tiers_year_h': res['yr'], 'tiers_month_h': {MON[m]: res[m] for m in range(12)}, 'r5': {MON[m]: r5[m] for m in range(12)}, 'wet_sens': wetl, 'windows': win, 'mud': mud}, open(os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), 'weather_summary.json'), 'w'), indent=1)
 print('\n'.join(out))
@@ -209,15 +235,10 @@ if len(sys.argv) > 2:   # task 358: the committed tables, and the hours banked b
                 'tables A2 and A3 are at the reference window. The site model\'s hours a day are table A4\'s '
                 'reference row (`hours_a_day`, held to it by `//site:weather_test`).\n\n')
         f.write('\n'.join(out).replace('## R1 ', '## A1 ').replace('## R3 ', '## A2 ').replace('## R5 ', '## A3 ').replace('## R6 ', '## A4 ').replace('## R7 ', '## A5 ') + '\n')
-    DAYS = 240
-    cum = {}
-    for m in range(12):
-        tot = [0.0] * DAYS
-        for y in range(2015, 2024):
-            d = datetime(y, m + 1, 1).date(); acc = 0.0
-            for n in range(DAYS):
-                acc += avail[d]; tot[n] += acc; d += timedelta(days=1)
-        cum[m] = [v / 9 for v in tot]
+    # Task 478: each calendar day's hours worked (the reference window at the proposed limits, less A5's mid-threshold
+    # mud), the bank of each start year on its own; site/site_start_years.py reads it for the years' days by start month.
+    with open(os.path.join(sys.argv[2], 'day_hours.csv'), 'w') as f:
+        f.write('day,hours\n' + ''.join('%s,%g\n' % (d.isoformat(), avail[d]) for d in days))
     with open(os.path.join(sys.argv[2], 'start_month.csv'), 'w') as f:
         f.write('day,' + ','.join(MON) + '\n')
         for n in range(DAYS):

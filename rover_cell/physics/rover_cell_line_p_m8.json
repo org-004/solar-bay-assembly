@@ -1,7 +1,7 @@
 {
   "layout": "rover_cell_line_p_m8",
-  "layout_sha256": "1247a2c28d338ae9615fba56885a7cd154a9c3ad3f2d068284d0466e584c22c3",
-  "plan_sha256": "17a21c18fc947581655ac2250ffe7410326b250b96603245998265c72d7b939f",
+  "layout_sha256": "561ffc87d29bf33b2de7a40174f1238255d15693e5ed5f9ff3598b45567a95ed",
+  "plan_sha256": "64cfd6dadc687e69cf93b9604e183653960791d2bb85569c7cefd4178fbcd57d",
   "command": "bazel run --config=opt //physics:run_physics -- rover_cell_line_p_m8 --bay 0 --write",
   "clearance_m": 0.05,
   "gate_offset_mm": 3.0,
@@ -18,11 +18,11 @@
           "start_s": 21.660711,
           "end_s": 25.559983,
           "planned_s": 3.899272,
-          "max_joint_error_mrad": 0.2379,
-          "max_frame_error_mm": 0.7962,
-          "max_frame_error_deg": 0.0245,
-          "least_clearance_m": 0.064746,
-          "least_clearance_pair": "module_arm_b_held_module_flange_short_b to pallet1_module_2_frame_long_b (in a working zone, with its relief)",
+          "max_joint_error_mrad": 0.2378,
+          "max_frame_error_mm": 0.1906,
+          "max_frame_error_deg": 0.0162,
+          "least_clearance_m": 0.065017,
+          "least_clearance_pair": "module_arm_b_held_module_frame_short_b to pallet1_module_2_frame_long_b (in a working zone, with its relief)",
           "least_clearance_t": 24.720711,
           "plan_least_clearance_m": 0.065022,
           "torque_ratio": [
@@ -49,11 +49,11 @@
           "start_s": 25.559983,
           "end_s": 37.201806,
           "planned_s": 11.641823,
-          "max_joint_error_mrad": 0.4569,
-          "max_frame_error_mm": 1.1158,
-          "max_frame_error_deg": 0.0354,
-          "least_clearance_m": 0.060408,
-          "least_clearance_pair": "module_arm_b_held_module_flange_short_b to bay_rail_1_top",
+          "max_joint_error_mrad": 0.4564,
+          "max_frame_error_mm": 0.5566,
+          "max_frame_error_deg": 0.0334,
+          "least_clearance_m": 0.060561,
+          "least_clearance_pair": "module_arm_b_held_module_frame_short_b to bay_rail_1_top",
           "least_clearance_t": 28.860711,
           "plan_least_clearance_m": 0.060452,
           "torque_ratio": [
@@ -62,7 +62,7 @@
             0.8326,
             0.3684,
             0.7088,
-            0.6253,
+            0.625,
             0.0
           ],
           "spans": [
@@ -79,10 +79,10 @@
         }
       ],
       "set_down": {
-        "offset_mm": 0.5665,
-        "across_mm": 0.1037,
-        "along_mm": -0.5569,
-        "yaw_deg": 0.001,
+        "offset_mm": 0.0358,
+        "across_mm": 0.0354,
+        "along_mm": -0.0052,
+        "yaw_deg": 0.0012,
         "height_mm": -0.0001
       }
     },
@@ -98,9 +98,9 @@
           "end_s": 48.981978,
           "planned_s": 3.89784,
           "max_joint_error_mrad": 0.2364,
-          "max_frame_error_mm": 0.8756,
-          "max_frame_error_deg": 0.0248,
-          "least_clearance_m": 0.064779,
+          "max_frame_error_mm": 0.2563,
+          "max_frame_error_deg": 0.0164,
+          "least_clearance_m": 0.065051,
           "least_clearance_pair": "module_arm_b_held_module_frame_short_b to pallet1_module_3_frame_long_b (in a working zone, with its relief)",
           "least_clearance_t": 48.134138,
           "plan_least_clearance_m": 0.06509,
@@ -128,20 +128,20 @@
           "start_s": 48.981978,
           "end_s": 60.133466,
           "planned_s": 11.151488,
-          "max_joint_error_mrad": 0.3599,
-          "max_frame_error_mm": 1.1811,
-          "max_frame_error_deg": 0.032,
-          "least_clearance_m": 0.053049,
+          "max_joint_error_mrad": 0.3595,
+          "max_frame_error_mm": 0.5535,
+          "max_frame_error_deg": 0.0314,
+          "least_clearance_m": 0.053261,
           "least_clearance_pair": "module_arm_b_held_module_flange_long_a to bay_rail_3_top",
           "least_clearance_t": 51.944138,
           "plan_least_clearance_m": 0.053438,
           "torque_ratio": [
             0.9449,
-            0.8012,
+            0.7943,
             0.8489,
             0.459,
             0.9247,
-            0.586,
+            0.5856,
             0.0
           ],
           "spans": [
@@ -158,10 +158,10 @@
         }
       ],
       "set_down": {
-        "offset_mm": 0.6396,
-        "across_mm": 0.1077,
-        "along_mm": -0.6305,
-        "yaw_deg": 0.0012,
+        "offset_mm": 0.0798,
+        "across_mm": 0.0391,
+        "along_mm": -0.0696,
+        "yaw_deg": 0.0013,
         "height_mm": -0.0001
       }
     },
@@ -176,11 +176,11 @@
           "start_s": 42.534383,
           "end_s": 46.433655,
           "planned_s": 3.899272,
-          "max_joint_error_mrad": 0.2379,
-          "max_frame_error_mm": 0.9179,
-          "max_frame_error_deg": 0.0248,
-          "least_clearance_m": 0.064746,
-          "least_clearance_pair": "module_arm_a_held_module_frame_short_b to pallet_module_2_frame_long_b (in a working zone, with its relief)",
+          "max_joint_error_mrad": 0.2378,
+          "max_frame_error_mm": 0.1906,
+          "max_frame_error_deg": 0.0162,
+          "least_clearance_m": 0.065017,
+          "least_clearance_pair": "module_arm_a_held_module_frame_long_b to pallet_module_2_frame_long_b (in a working zone, with its relief)",
           "least_clearance_t": 45.594383,
           "plan_least_clearance_m": 0.065022,
           "torque_ratio": [
@@ -189,7 +189,7 @@
             0.6686,
             0.003,
             0.6672,
-            0.0001,
+            0.0,
             0.0
           ],
           "spans": [
@@ -207,20 +207,20 @@
           "start_s": 51.481978,
           "end_s": 63.39663,
           "planned_s": 11.914652,
-          "max_joint_error_mrad": 0.5968,
-          "max_frame_error_mm": 1.3368,
-          "max_frame_error_deg": 0.0525,
-          "least_clearance_m": 0.053375,
-          "least_clearance_pair": "module_arm_a_held_module_frame_long_b to pallet_module_1_laminate",
-          "least_clearance_t": 53.284383,
+          "max_joint_error_mrad": 0.5967,
+          "max_frame_error_mm": 0.6699,
+          "max_frame_error_deg": 0.0528,
+          "least_clearance_m": 0.053285,
+          "least_clearance_pair": "module_arm_a_held_module_flange_long_b to pallet_module_1_laminate",
+          "least_clearance_t": 53.294383,
           "plan_least_clearance_m": 0.053148,
           "torque_ratio": [
             0.9419,
-            0.88,
+            0.8799,
             0.8317,
-            0.9331,
-            0.7164,
-            0.7256,
+            0.933,
+            0.7142,
+            0.726,
             0.0
           ],
           "spans": [
@@ -237,10 +237,10 @@
         }
       ],
       "set_down": {
-        "offset_mm": 0.6744,
-        "across_mm": 0.045,
-        "along_mm": 0.6729,
-        "yaw_deg": 0.0056,
+        "offset_mm": 0.025,
+        "across_mm": -0.0249,
+        "along_mm": 0.0027,
+        "yaw_deg": 0.0001,
         "height_mm": -0.0001
       }
     },
@@ -252,15 +252,15 @@
           "number": 69,
           "what": "take module 4",
           "arm": "module_arm_b",
-          "start_s": 70.731815,
-          "end_s": 74.642963,
+          "start_s": 70.480375,
+          "end_s": 74.391523,
           "planned_s": 3.911148,
-          "max_joint_error_mrad": 0.2339,
-          "max_frame_error_mm": 0.8568,
-          "max_frame_error_deg": 0.0248,
-          "least_clearance_m": 0.064782,
+          "max_joint_error_mrad": 0.2338,
+          "max_frame_error_mm": 0.2345,
+          "max_frame_error_deg": 0.0164,
+          "least_clearance_m": 0.065056,
           "least_clearance_pair": "module_arm_b_held_module_flange_short_b to pallet1_module_4_frame_long_b (in a working zone, with its relief)",
-          "least_clearance_t": 73.771815,
+          "least_clearance_t": 73.520375,
           "plan_least_clearance_m": 0.065076,
           "torque_ratio": [
             0.0241,
@@ -273,8 +273,8 @@
           ],
           "spans": [
             [
-              70.731815,
-              74.642963
+              70.480375,
+              74.391523
             ]
           ],
           "counted": true
@@ -283,43 +283,43 @@
           "number": 70,
           "what": "set module 4",
           "arm": "module_arm_b",
-          "start_s": 74.642963,
-          "end_s": 86.354175,
+          "start_s": 74.391523,
+          "end_s": 86.102735,
           "planned_s": 11.711212,
-          "max_joint_error_mrad": 0.3677,
-          "max_frame_error_mm": 1.1234,
-          "max_frame_error_deg": 0.0344,
-          "least_clearance_m": 0.055267,
+          "max_joint_error_mrad": 0.3679,
+          "max_frame_error_mm": 0.5008,
+          "max_frame_error_deg": 0.0334,
+          "least_clearance_m": 0.055517,
           "least_clearance_pair": "nut_arm_0_arm_link_2_collision to module_arm_b_held_module_frame_long_a",
-          "least_clearance_t": 77.631815,
+          "least_clearance_t": 77.380375,
           "plan_least_clearance_m": 0.055422,
           "torque_ratio": [
             0.943,
-            0.7997,
+            0.7943,
             0.8325,
             0.3674,
             0.7088,
-            0.3948,
+            0.3946,
             0.0
           ],
           "spans": [
             [
-              74.642963,
-              82.375726
+              74.391523,
+              82.124286
             ],
             [
-              86.101163,
-              86.354175
+              85.849722,
+              86.102735
             ]
           ],
           "counted": true
         }
       ],
       "set_down": {
-        "offset_mm": 0.6227,
-        "across_mm": 0.105,
-        "along_mm": -0.6138,
-        "yaw_deg": 0.0011,
+        "offset_mm": 0.0576,
+        "across_mm": 0.0361,
+        "along_mm": -0.0448,
+        "yaw_deg": 0.0012,
         "height_mm": -0.0001
       }
     },
@@ -331,15 +331,15 @@
           "number": 75,
           "what": "take module 3",
           "arm": "module_arm_a",
-          "start_s": 70.731815,
-          "end_s": 74.629655,
+          "start_s": 70.480375,
+          "end_s": 74.378215,
           "planned_s": 3.89784,
           "max_joint_error_mrad": 0.2364,
-          "max_frame_error_mm": 0.9968,
-          "max_frame_error_deg": 0.0251,
-          "least_clearance_m": 0.064779,
-          "least_clearance_pair": "module_arm_a_held_module_frame_short_b to pallet_module_3_frame_long_b (in a working zone, with its relief)",
-          "least_clearance_t": 73.781815,
+          "max_frame_error_mm": 0.2563,
+          "max_frame_error_deg": 0.0164,
+          "least_clearance_m": 0.065051,
+          "least_clearance_pair": "module_arm_a_held_module_flange_short_b to pallet_module_3_frame_long_b (in a working zone, with its relief)",
+          "least_clearance_t": 73.530375,
           "plan_least_clearance_m": 0.06509,
           "torque_ratio": [
             0.0098,
@@ -347,13 +347,13 @@
             0.6721,
             0.003,
             0.6539,
-            0.0001,
+            0.0,
             0.0
           ],
           "spans": [
             [
-              70.731815,
-              74.629655
+              70.480375,
+              74.378215
             ]
           ],
           "counted": true
@@ -362,43 +362,43 @@
           "number": 76,
           "what": "set module 3",
           "arm": "module_arm_a",
-          "start_s": 77.392963,
-          "end_s": 89.645998,
-          "planned_s": 12.253035,
-          "max_joint_error_mrad": 0.7325,
-          "max_frame_error_mm": 1.298,
-          "max_frame_error_deg": 0.052,
-          "least_clearance_m": 0.053499,
+          "start_s": 77.141523,
+          "end_s": 89.394557,
+          "planned_s": 12.253034,
+          "max_joint_error_mrad": 0.7324,
+          "max_frame_error_mm": 0.7589,
+          "max_frame_error_deg": 0.05,
+          "least_clearance_m": 0.053346,
           "least_clearance_pair": "module_arm_a_held_module_frame_long_b to pallet_module_2_frame_short_a",
-          "least_clearance_t": 79.221815,
+          "least_clearance_t": 78.970375,
           "plan_least_clearance_m": 0.053082,
           "torque_ratio": [
             0.9436,
-            0.8882,
+            0.8881,
             0.8317,
-            0.5844,
-            0.7167,
+            0.5845,
+            0.7145,
             0.9238,
             0.0
           ],
           "spans": [
             [
-              74.629655,
-              85.668118
+              74.378215,
+              85.416678
             ],
             [
-              89.393543,
-              89.645998
+              89.142103,
+              89.394557
             ]
           ],
           "counted": true
         }
       ],
       "set_down": {
-        "offset_mm": 0.747,
-        "across_mm": 0.0411,
-        "along_mm": 0.7459,
-        "yaw_deg": 0.0056,
+        "offset_mm": 0.0731,
+        "across_mm": -0.0286,
+        "along_mm": 0.0673,
+        "yaw_deg": 0.0001,
         "height_mm": -0.0001
       }
     },
@@ -410,15 +410,15 @@
           "number": 95,
           "what": "take module 6",
           "arm": "module_arm_b",
-          "start_s": 96.481182,
-          "end_s": 100.381358,
+          "start_s": 96.229742,
+          "end_s": 100.129918,
           "planned_s": 3.900176,
           "max_joint_error_mrad": 0.2337,
-          "max_frame_error_mm": 0.8408,
-          "max_frame_error_deg": 0.0249,
-          "least_clearance_m": 0.064774,
-          "least_clearance_pair": "module_arm_b_held_module_frame_long_b to pallet1_module_5_frame_short_b (in a working zone, with its relief)",
-          "least_clearance_t": 99.511182,
+          "max_frame_error_mm": 0.2117,
+          "max_frame_error_deg": 0.0164,
+          "least_clearance_m": 0.06505,
+          "least_clearance_pair": "module_arm_b_held_module_flange_short_b to pallet1_module_5_frame_long_b (in a working zone, with its relief)",
+          "least_clearance_t": 99.259742,
           "plan_least_clearance_m": 0.065064,
           "torque_ratio": [
             0.0087,
@@ -431,8 +431,8 @@
           ],
           "spans": [
             [
-              96.481182,
-              100.381358
+              96.229742,
+              100.129918
             ]
           ],
           "counted": true
@@ -441,43 +441,43 @@
           "number": 96,
           "what": "set module 6",
           "arm": "module_arm_b",
-          "start_s": 100.381358,
-          "end_s": 112.792844,
+          "start_s": 100.129918,
+          "end_s": 112.541404,
           "planned_s": 12.411486,
-          "max_joint_error_mrad": 0.2426,
-          "max_frame_error_mm": 1.0657,
-          "max_frame_error_deg": 0.0273,
-          "least_clearance_m": 0.056282,
+          "max_joint_error_mrad": 0.2427,
+          "max_frame_error_mm": 0.4595,
+          "max_frame_error_deg": 0.0222,
+          "least_clearance_m": 0.056276,
           "least_clearance_pair": "module_arm_b_held_module_flange_long_b to pallet1_module_4_frame_long_b",
-          "least_clearance_t": 102.241182,
+          "least_clearance_t": 101.989742,
           "plan_least_clearance_m": 0.056294,
           "torque_ratio": [
             0.8914,
-            0.7996,
+            0.7943,
             0.8326,
-            0.2354,
+            0.1379,
             0.7088,
-            0.338,
+            0.3379,
             0.0
           ],
           "spans": [
             [
-              100.381358,
-              108.814395
+              100.129918,
+              108.562955
             ],
             [
-              112.539832,
-              112.792844
+              112.288391,
+              112.541404
             ]
           ],
           "counted": true
         }
       ],
       "set_down": {
-        "offset_mm": 0.6037,
-        "across_mm": 0.1044,
-        "along_mm": -0.5946,
-        "yaw_deg": 0.0011,
+        "offset_mm": 0.0396,
+        "across_mm": 0.0354,
+        "along_mm": -0.0177,
+        "yaw_deg": 0.0012,
         "height_mm": -0.0001
       }
     },
@@ -489,15 +489,15 @@
           "number": 101,
           "what": "take module 5",
           "arm": "module_arm_a",
-          "start_s": 96.481182,
-          "end_s": 103.671931,
+          "start_s": 96.229742,
+          "end_s": 103.420491,
           "planned_s": 7.190749,
           "max_joint_error_mrad": 0.2339,
-          "max_frame_error_mm": 0.9511,
-          "max_frame_error_deg": 0.0252,
+          "max_frame_error_mm": 0.2053,
+          "max_frame_error_deg": 0.0162,
           "least_clearance_m": 0.053018,
           "least_clearance_pair": "module_arm_a_tool_module_gripper_plate to pallet_module_2_laminate",
-          "least_clearance_t": 99.381182,
+          "least_clearance_t": 99.129742,
           "plan_least_clearance_m": 0.053021,
           "torque_ratio": [
             0.9325,
@@ -510,8 +510,8 @@
           ],
           "spans": [
             [
-              96.481182,
-              103.671931
+              96.229742,
+              103.420491
             ]
           ],
           "counted": true
@@ -520,43 +520,43 @@
           "number": 102,
           "what": "set module 5",
           "arm": "module_arm_a",
-          "start_s": 104.171931,
-          "end_s": 116.104894,
+          "start_s": 103.920491,
+          "end_s": 115.853454,
           "planned_s": 11.932963,
-          "max_joint_error_mrad": 0.6482,
-          "max_frame_error_mm": 1.1661,
-          "max_frame_error_deg": 0.0534,
+          "max_joint_error_mrad": 0.6481,
+          "max_frame_error_mm": 0.7077,
+          "max_frame_error_deg": 0.051,
           "least_clearance_m": 0.07,
           "least_clearance_pair": "module_arm_a_arm_base_collision to item_pedestal_module_a_post",
-          "least_clearance_t": 103.681182,
+          "least_clearance_t": 103.429742,
           "plan_least_clearance_m": 0.07,
           "torque_ratio": [
             0.9425,
-            0.7993,
+            0.7962,
             0.8317,
-            0.6631,
-            0.8977,
-            0.7968,
+            0.6632,
+            0.8976,
+            0.7967,
             0.0
           ],
           "spans": [
             [
-              103.671931,
-              112.127015
+              103.420491,
+              111.875575
             ],
             [
-              115.852439,
-              116.104894
+              115.600999,
+              115.853454
             ]
           ],
           "counted": true
         }
       ],
       "set_down": {
-        "offset_mm": 0.7027,
-        "across_mm": 0.0377,
-        "along_mm": 0.7017,
-        "yaw_deg": 0.0071,
+        "offset_mm": 0.035,
+        "across_mm": -0.0318,
+        "along_mm": 0.0146,
+        "yaw_deg": 0.0016,
         "height_mm": -0.0001
       }
     },
@@ -568,15 +568,15 @@
           "number": 116,
           "what": "take module 7",
           "arm": "module_arm_a",
-          "start_s": 123.440079,
-          "end_s": 127.340254,
+          "start_s": 122.718847,
+          "end_s": 126.619022,
           "planned_s": 3.900175,
           "max_joint_error_mrad": 0.2337,
-          "max_frame_error_mm": 0.9626,
-          "max_frame_error_deg": 0.0252,
-          "least_clearance_m": 0.064774,
-          "least_clearance_pair": "module_arm_a_held_module_frame_long_b to pallet_module_5_frame_long_b (in a working zone, with its relief)",
-          "least_clearance_t": 126.470079,
+          "max_frame_error_mm": 0.2117,
+          "max_frame_error_deg": 0.0164,
+          "least_clearance_m": 0.06505,
+          "least_clearance_pair": "module_arm_a_held_module_frame_short_b to pallet_module_5_frame_long_b (in a working zone, with its relief)",
+          "least_clearance_t": 125.748847,
           "plan_least_clearance_m": 0.065064,
           "torque_ratio": [
             0.02,
@@ -589,8 +589,8 @@
           ],
           "spans": [
             [
-              123.440079,
-              127.340254
+              122.718847,
+              126.619022
             ]
           ],
           "counted": true
@@ -599,43 +599,43 @@
           "number": 117,
           "what": "set module 7",
           "arm": "module_arm_a",
-          "start_s": 127.340254,
-          "end_s": 139.760516,
+          "start_s": 126.619022,
+          "end_s": 139.039284,
           "planned_s": 12.420262,
-          "max_joint_error_mrad": 0.7267,
-          "max_frame_error_mm": 1.3681,
-          "max_frame_error_deg": 0.0646,
-          "least_clearance_m": 0.057415,
-          "least_clearance_pair": "module_arm_a_held_module_frame_long_b to bay_module_6_frame_long_b",
-          "least_clearance_t": 131.870079,
+          "max_joint_error_mrad": 0.727,
+          "max_frame_error_mm": 0.7466,
+          "max_frame_error_deg": 0.0637,
+          "least_clearance_m": 0.057236,
+          "least_clearance_pair": "module_arm_a_held_module_flange_long_b to bay_module_6_frame_long_b",
+          "least_clearance_t": 131.148847,
           "plan_least_clearance_m": 0.057391,
           "torque_ratio": [
             0.9417,
-            0.8282,
+            0.8281,
             0.8317,
-            0.61,
-            0.7164,
-            0.8972,
+            0.6101,
+            0.7142,
+            0.8971,
             0.0
           ],
           "spans": [
             [
-              127.340254,
-              135.782636
+              126.619022,
+              135.061404
             ],
             [
-              139.508061,
-              139.760516
+              138.786829,
+              139.039284
             ]
           ],
           "counted": true
         }
       ],
       "set_down": {
-        "offset_mm": 0.712,
-        "across_mm": 0.0444,
-        "along_mm": 0.7106,
-        "yaw_deg": 0.0056,
+        "offset_mm": 0.0291,
+        "across_mm": -0.0248,
+        "along_mm": 0.0153,
+        "yaw_deg": 0.0001,
         "height_mm": -0.0001
       }
     }
@@ -924,8 +924,8 @@
         "what": "set rail 5",
         "arm": "rail_arm_1",
         "start_s": 48.981978,
-        "end_s": 61.766738,
-        "planned_s": 12.78476,
+        "end_s": 61.766114,
+        "planned_s": 12.784136,
         "max_joint_error_mrad": 0.6411,
         "max_frame_error_mm": 0.5376,
         "max_frame_error_deg": 0.0602,
@@ -948,8 +948,8 @@
             53.923636
           ],
           [
-            61.512588,
-            61.766738
+            61.511964,
+            61.766114
           ]
         ],
         "counted": true
@@ -966,7 +966,7 @@
       "pose": {
         "across_mm": -0.0102,
         "along_mm": 0.0028,
-        "round_deg": -0.0076,
+        "round_deg": 0.009,
         "yaw_deg": 0.0,
         "height_mm": -0.0005
       }
@@ -977,15 +977,15 @@
         "number": 64,
         "what": "set rail 6",
         "arm": "rail_arm_0",
-        "start_s": 77.648927,
-        "end_s": 90.76709,
-        "planned_s": 13.118163,
+        "start_s": 77.397487,
+        "end_s": 90.656204,
+        "planned_s": 13.258717,
         "max_joint_error_mrad": 0.9799,
         "max_frame_error_mm": 0.8236,
         "max_frame_error_deg": 0.09,
         "least_clearance_m": 0.07,
         "least_clearance_pair": "rail_arm_0_arm_base_collision to item_pedestal_rail_0_post",
-        "least_clearance_t": 75.151815,
+        "least_clearance_t": 74.900375,
         "plan_least_clearance_m": 0.07,
         "torque_ratio": [
           0.034,
@@ -998,12 +998,12 @@
         ],
         "spans": [
           [
-            75.148927,
-            82.80579
+            74.897487,
+            82.55435
           ],
           [
-            90.512942,
-            90.76709
+            90.402056,
+            90.656204
           ]
         ],
         "counted": true
@@ -1018,9 +1018,9 @@
         0.0
       ],
       "pose": {
-        "across_mm": -0.0002,
+        "across_mm": -0.0001,
         "along_mm": 0.0,
-        "round_deg": 0.129,
+        "round_deg": 0.1227,
         "yaw_deg": 0.0,
         "height_mm": -0.0003
       }
@@ -1031,15 +1031,15 @@
         "number": 67,
         "what": "set rail 7",
         "arm": "rail_arm_1",
-        "start_s": 74.642963,
-        "end_s": 87.573361,
+        "start_s": 74.391523,
+        "end_s": 87.321921,
         "planned_s": 12.930398,
         "max_joint_error_mrad": 0.6411,
         "max_frame_error_mm": 0.5369,
         "max_frame_error_deg": 0.0601,
         "least_clearance_m": 0.07,
         "least_clearance_pair": "rail_arm_1_arm_base_collision to item_pedestal_rail_1_post",
-        "least_clearance_t": 74.291815,
+        "least_clearance_t": 74.040375,
         "plan_least_clearance_m": -7e-06,
         "torque_ratio": [
           0.8632,
@@ -1052,12 +1052,12 @@
         ],
         "spans": [
           [
-            74.289829,
-            79.584622
+            74.038389,
+            79.333182
           ],
           [
-            87.319211,
-            87.573361
+            87.067771,
+            87.321921
           ]
         ],
         "counted": true
@@ -1085,15 +1085,15 @@
         "number": 93,
         "what": "set rail 8",
         "arm": "rail_arm_0",
-        "start_s": 103.898295,
-        "end_s": 116.937305,
+        "start_s": 103.646855,
+        "end_s": 116.685865,
         "planned_s": 13.03901,
         "max_joint_error_mrad": 0.9799,
         "max_frame_error_mm": 0.8236,
         "max_frame_error_deg": 0.09,
         "least_clearance_m": 0.07,
         "least_clearance_pair": "rail_arm_0_arm_base_collision to item_pedestal_rail_0_post",
-        "least_clearance_t": 100.901182,
+        "least_clearance_t": 100.649742,
         "plan_least_clearance_m": 0.07,
         "torque_ratio": [
           0.034,
@@ -1106,12 +1106,12 @@
         ],
         "spans": [
           [
-            100.898295,
-            109.055158
+            100.646855,
+            108.803718
           ],
           [
-            116.683156,
-            116.937305
+            116.431716,
+            116.685865
           ]
         ],
         "counted": true
@@ -1982,32 +1982,32 @@
       "what": "bolt rail 5",
       "arm": "nut_arm_1",
       "start_s": 53.923636,
-      "end_s": 61.843055,
-      "planned_s": 7.919419,
-      "max_joint_error_mrad": 0.0517,
-      "max_frame_error_mm": 0.0348,
-      "max_frame_error_deg": 0.0025,
-      "least_clearance_m": 0.053761,
+      "end_s": 61.842432,
+      "planned_s": 7.918796,
+      "max_joint_error_mrad": 0.0516,
+      "max_frame_error_mm": 0.0376,
+      "max_frame_error_deg": 0.0029,
+      "least_clearance_m": 0.054883,
       "least_clearance_pair": "nut_arm_1_tool_nutrunner_body to bay_rail_5_web_b_pos",
       "least_clearance_t": 54.523636,
-      "plan_least_clearance_m": 0.053759,
+      "plan_least_clearance_m": 0.054881,
       "torque_ratio": [
-        0.1687,
+        0.2025,
         0.9042,
-        0.7521,
-        0.0259,
-        0.2766,
-        0.0363,
+        0.7524,
+        0.0261,
+        0.2764,
+        0.0432,
         0.0
       ],
       "spans": [
         [
           53.923636,
-          55.512588
+          55.511964
         ],
         [
-          61.512588,
-          61.843055
+          61.511964,
+          61.842432
         ]
       ],
       "counted": true
@@ -2027,12 +2027,12 @@
       "least_clearance_t": 56.585894,
       "plan_least_clearance_m": 0.061,
       "torque_ratio": [
-        0.0287,
+        0.0288,
         0.8889,
         0.5697,
-        0.0253,
+        0.0254,
         0.1264,
-        0.0002,
+        0.0003,
         0.0
       ],
       "spans": [
@@ -2062,7 +2062,7 @@
       "least_clearance_t": 56.58136,
       "plan_least_clearance_m": 0.061007,
       "torque_ratio": [
-        0.021,
+        0.0249,
         0.8892,
         0.5701,
         0.025,
@@ -2087,32 +2087,32 @@
       "what": "rivet 2/0",
       "arm": "rivet_arm_0a",
       "start_s": 60.279512,
-      "end_s": 65.468798,
-      "planned_s": 5.189286,
-      "max_joint_error_mrad": 0.0856,
-      "max_frame_error_mm": 0.0755,
-      "max_frame_error_deg": 0.005,
-      "least_clearance_m": 0.053737,
+      "end_s": 65.46418,
+      "planned_s": 5.184668,
+      "max_joint_error_mrad": 0.0851,
+      "max_frame_error_mm": 0.0749,
+      "max_frame_error_deg": 0.0049,
+      "least_clearance_m": 0.053736,
       "least_clearance_pair": "rivet_arm_0a_tool_rivet_tool_nose to bay_module_1_frame_long_b (in a working zone, with its relief)",
-      "least_clearance_t": 61.775894,
+      "least_clearance_t": 61.765894,
       "plan_least_clearance_m": 0.053743,
       "torque_ratio": [
-        0.8904,
+        0.8915,
         0.85,
-        0.857,
-        0.2946,
-        0.2969,
-        0.0681,
+        0.8902,
+        0.2973,
+        0.3289,
+        0.0106,
         0.0
       ],
       "spans": [
         [
           60.279512,
-          61.76974
+          61.765122
         ],
         [
-          65.06974,
-          65.468798
+          65.065122,
+          65.46418
         ]
       ],
       "counted": true
@@ -2122,32 +2122,32 @@
       "what": "rivet 2/1",
       "arm": "rivet_arm_0b",
       "start_s": 60.279491,
-      "end_s": 65.783466,
-      "planned_s": 5.503975,
-      "max_joint_error_mrad": 0.0858,
-      "max_frame_error_mm": 0.0755,
-      "max_frame_error_deg": 0.0078,
-      "least_clearance_m": 0.05317,
-      "least_clearance_pair": "rivet_arm_0b_tool_rivet_tool_mount_float to holder_rover_mast_3",
-      "least_clearance_t": 60.91136,
-      "plan_least_clearance_m": 0.05317,
+      "end_s": 65.466043,
+      "planned_s": 5.186552,
+      "max_joint_error_mrad": 0.0851,
+      "max_frame_error_mm": 0.0748,
+      "max_frame_error_deg": 0.0062,
+      "least_clearance_m": 0.053737,
+      "least_clearance_pair": "rivet_arm_0b_tool_rivet_tool_nose to bay_module_1_frame_long_b (in a working zone, with its relief)",
+      "least_clearance_t": 61.77136,
+      "plan_least_clearance_m": 0.053743,
       "torque_ratio": [
-        0.892,
+        0.8915,
         0.8501,
-        0.8003,
-        0.4073,
-        0.2373,
-        0.152,
+        0.8902,
+        0.3217,
+        0.3289,
+        0.0657,
         0.0
       ],
       "spans": [
         [
           60.279491,
-          62.084408
+          61.766985
         ],
         [
-          65.384408,
-          65.783466
+          65.066985,
+          65.466043
         ]
       ],
       "counted": true
@@ -2227,32 +2227,32 @@
       "what": "rivet 1/2",
       "arm": "rivet_arm_1a",
       "start_s": 65.293222,
-      "end_s": 70.47789,
-      "planned_s": 5.184668,
-      "max_joint_error_mrad": 0.0851,
+      "end_s": 70.480375,
+      "planned_s": 5.187153,
+      "max_joint_error_mrad": 0.0856,
       "max_frame_error_mm": 0.0748,
-      "max_frame_error_deg": 0.0049,
-      "least_clearance_m": 0.053735,
-      "least_clearance_pair": "rivet_arm_1a_tool_rivet_tool_nose to bay_module_2_frame_long_a (in a working zone, with its relief)",
-      "least_clearance_t": 66.779652,
-      "plan_least_clearance_m": 0.053742,
+      "max_frame_error_deg": 0.0048,
+      "least_clearance_m": 0.053133,
+      "least_clearance_pair": "rivet_arm_1a_tool_rivet_tool_tools to holder_rover_saddle_2",
+      "least_clearance_t": 65.709652,
+      "plan_least_clearance_m": 0.053133,
       "torque_ratio": [
-        0.8915,
+        0.8904,
         0.85,
-        0.8902,
-        0.3247,
-        0.3289,
-        0.0106,
+        0.8623,
+        0.3213,
+        0.3019,
+        0.1147,
         0.0
       ],
       "spans": [
         [
           65.293222,
-          66.778831
+          66.781316
         ],
         [
-          70.078831,
-          70.47789
+          70.081316,
+          70.480375
         ]
       ],
       "counted": true
@@ -2261,33 +2261,33 @@
       "number": 51,
       "what": "rivet 1/3",
       "arm": "rivet_arm_1b",
-      "start_s": 65.543222,
-      "end_s": 70.731815,
-      "planned_s": 5.188593,
-      "max_joint_error_mrad": 0.0852,
-      "max_frame_error_mm": 0.075,
-      "max_frame_error_deg": 0.0025,
-      "least_clearance_m": 0.053756,
-      "least_clearance_pair": "rivet_arm_1b_tool_rivet_tool_nose to bay_module_2_frame_long_a (in a working zone, with its relief)",
-      "least_clearance_t": 67.039648,
-      "plan_least_clearance_m": 0.053761,
+      "start_s": 64.793222,
+      "end_s": 70.290856,
+      "planned_s": 5.497634,
+      "max_joint_error_mrad": 0.0879,
+      "max_frame_error_mm": 0.0777,
+      "max_frame_error_deg": 0.0035,
+      "least_clearance_m": 0.053113,
+      "least_clearance_pair": "rivet_arm_1b_tool_rivet_tool_tools to holder_rover_saddle_2",
+      "least_clearance_t": 65.169648,
+      "plan_least_clearance_m": 0.053111,
       "torque_ratio": [
-        0.8915,
+        0.892,
         0.85,
-        0.8902,
-        0.3023,
-        0.3289,
-        0.0908,
+        0.7867,
+        0.4022,
+        0.2269,
+        0.1054,
         0.0
       ],
       "spans": [
         [
-          65.543222,
-          67.032785
+          64.793222,
+          66.591825
         ],
         [
-          70.332785,
-          70.731815
+          69.891825,
+          70.290856
         ]
       ],
       "counted": true
@@ -2327,15 +2327,15 @@
       "number": 53,
       "what": "back to wait",
       "arm": "rail_arm_1",
-      "start_s": 61.766738,
-      "end_s": 63.305226,
+      "start_s": 61.766114,
+      "end_s": 63.304602,
       "planned_s": 1.538488,
       "max_joint_error_mrad": 0.0955,
       "max_frame_error_mm": 0.0971,
       "max_frame_error_deg": 0.0079,
       "least_clearance_m": 0.07,
       "least_clearance_pair": "rail_arm_1_arm_base_collision to item_pedestal_rail_1_post",
-      "least_clearance_t": 61.776738,
+      "least_clearance_t": 61.776114,
       "plan_least_clearance_m": 0.07,
       "torque_ratio": [
         0.8604,
@@ -2348,8 +2348,8 @@
       ],
       "spans": [
         [
-          61.766738,
-          63.305226
+          61.766114,
+          63.304602
         ]
       ],
       "counted": true
@@ -2389,20 +2389,20 @@
       "number": 55,
       "what": "back to wait",
       "arm": "nut_arm_1",
-      "start_s": 61.843055,
-      "end_s": 63.308985,
-      "planned_s": 1.46593,
-      "max_joint_error_mrad": 0.0517,
+      "start_s": 61.842432,
+      "end_s": 63.308361,
+      "planned_s": 1.465929,
+      "max_joint_error_mrad": 0.0516,
       "max_frame_error_mm": 0.029,
       "max_frame_error_deg": 0.0023,
-      "least_clearance_m": 0.054112,
+      "least_clearance_m": 0.054109,
       "least_clearance_pair": "nut_arm_1_tool_nutrunner_body to bay_rail_5_web_a_pos",
       "least_clearance_t": 62.413636,
-      "plan_least_clearance_m": 0.054112,
+      "plan_least_clearance_m": 0.054109,
       "torque_ratio": [
         0.018,
         0.8907,
-        0.6931,
+        0.6689,
         0.0525,
         0.2679,
         0.0435,
@@ -2410,8 +2410,8 @@
       ],
       "spans": [
         [
-          61.843055,
-          63.308985
+          61.842432,
+          63.308361
         ]
       ],
       "counted": true
@@ -2482,29 +2482,29 @@
       "number": 58,
       "what": "back to wait",
       "arm": "rivet_arm_0a",
-      "start_s": 65.468798,
-      "end_s": 66.663339,
-      "planned_s": 1.194541,
-      "max_joint_error_mrad": 0.083,
-      "max_frame_error_mm": 0.0757,
-      "max_frame_error_deg": 0.0046,
-      "least_clearance_m": 0.054836,
-      "least_clearance_pair": "rivet_arm_0a_tool_rivet_tool_tools to holder_rover_mast_3",
-      "least_clearance_t": 65.885894,
-      "plan_least_clearance_m": 0.054834,
+      "start_s": 65.46418,
+      "end_s": 66.530836,
+      "planned_s": 1.066656,
+      "max_joint_error_mrad": 0.0854,
+      "max_frame_error_mm": 0.0801,
+      "max_frame_error_deg": 0.0049,
+      "least_clearance_m": 0.067023,
+      "least_clearance_pair": "rivet_arm_0a_tool_rivet_tool_nose to bay_rail_2_web_b_neg",
+      "least_clearance_t": 65.505894,
+      "plan_least_clearance_m": 0.067022,
       "torque_ratio": [
-        0.8902,
-        0.7954,
+        0.8901,
+        0.775,
         0.8891,
-        0.3151,
-        0.3383,
-        0.0107,
+        0.3022,
+        0.3564,
+        0.0105,
         0.0
       ],
       "spans": [
         [
-          65.468798,
-          66.663339
+          65.46418,
+          66.530836
         ]
       ],
       "counted": true
@@ -2513,50 +2513,19 @@
       "number": 59,
       "what": "back to wait",
       "arm": "rivet_arm_0b",
-      "start_s": 65.783466,
-      "end_s": 66.853435,
-      "planned_s": 1.069969,
-      "max_joint_error_mrad": 0.1303,
-      "max_frame_error_mm": 0.0799,
-      "max_frame_error_deg": 0.0131,
-      "least_clearance_m": 0.060644,
-      "least_clearance_pair": "rivet_arm_0b_tool_rivet_tool_mount_float to holder_rover_mast_3",
-      "least_clearance_t": 66.16136,
-      "plan_least_clearance_m": 0.060638,
-      "torque_ratio": [
-        0.8901,
-        0.7438,
-        0.8643,
-        0.5323,
-        0.3935,
-        0.4522,
-        0.0
-      ],
-      "spans": [
-        [
-          65.783466,
-          66.853435
-        ]
-      ],
-      "counted": true
-    },
-    {
-      "number": 60,
-      "what": "back to wait",
-      "arm": "rivet_arm_1a",
-      "start_s": 70.47789,
-      "end_s": 71.544505,
+      "start_s": 65.466043,
+      "end_s": 66.532658,
       "planned_s": 1.066615,
       "max_joint_error_mrad": 0.0854,
       "max_frame_error_mm": 0.0802,
       "max_frame_error_deg": 0.0049,
-      "least_clearance_m": 0.067023,
-      "least_clearance_pair": "rivet_arm_1a_tool_rivet_tool_nose to bay_rail_2_web_a_neg",
-      "least_clearance_t": 70.519652,
-      "plan_least_clearance_m": 0.067022,
+      "least_clearance_m": 0.067018,
+      "least_clearance_pair": "rivet_arm_0b_tool_rivet_tool_nose to bay_rail_2_web_b_pos",
+      "least_clearance_t": 65.51136,
+      "plan_least_clearance_m": 0.067018,
       "torque_ratio": [
         0.89,
-        0.7663,
+        0.7554,
         0.8891,
         0.2963,
         0.3559,
@@ -2565,8 +2534,39 @@
       ],
       "spans": [
         [
-          70.47789,
-          71.544505
+          65.466043,
+          66.532658
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 60,
+      "what": "back to wait",
+      "arm": "rivet_arm_1a",
+      "start_s": 70.480375,
+      "end_s": 71.697401,
+      "planned_s": 1.217026,
+      "max_joint_error_mrad": 0.0845,
+      "max_frame_error_mm": 0.0775,
+      "max_frame_error_deg": 0.0048,
+      "least_clearance_m": 0.067242,
+      "least_clearance_pair": "rivet_arm_1a_arm_base_collision to item_pedestal_rivet_arm_1a_post",
+      "least_clearance_t": 70.489652,
+      "plan_least_clearance_m": 0.067242,
+      "torque_ratio": [
+        0.8901,
+        0.8464,
+        0.8891,
+        0.2986,
+        0.3425,
+        0.0204,
+        0.0
+      ],
+      "spans": [
+        [
+          70.480375,
+          71.697401
         ]
       ],
       "counted": true
@@ -2575,29 +2575,29 @@
       "number": 61,
       "what": "back to wait",
       "arm": "rivet_arm_1b",
-      "start_s": 70.731815,
-      "end_s": 71.802405,
-      "planned_s": 1.07059,
-      "max_joint_error_mrad": 0.0855,
-      "max_frame_error_mm": 0.0802,
-      "max_frame_error_deg": 0.0026,
-      "least_clearance_m": 0.067242,
-      "least_clearance_pair": "rivet_arm_1b_arm_base_collision to item_pedestal_rivet_arm_1b_post",
-      "least_clearance_t": 70.739648,
-      "plan_least_clearance_m": 0.067242,
+      "start_s": 70.290856,
+      "end_s": 71.871897,
+      "planned_s": 1.581041,
+      "max_joint_error_mrad": 0.0893,
+      "max_frame_error_mm": 0.0786,
+      "max_frame_error_deg": 0.0035,
+      "least_clearance_m": 0.0663,
+      "least_clearance_pair": "rivet_arm_1b_tool_rivet_tool_nose to bay_rail_2_web_a_pos",
+      "least_clearance_t": 70.359648,
+      "plan_least_clearance_m": 0.0663,
       "torque_ratio": [
-        0.8901,
-        0.7534,
-        0.8891,
-        0.3076,
-        0.3569,
-        0.0901,
+        0.8915,
+        0.7695,
+        0.8031,
+        0.4639,
+        0.2356,
+        0.137,
         0.0
       ],
       "spans": [
         [
-          70.731815,
-          71.802405
+          70.290856,
+          71.871897
         ]
       ],
       "counted": true
@@ -2606,15 +2606,15 @@
       "number": 63,
       "what": "take rail 6",
       "arm": "rail_arm_0",
-      "start_s": 70.731815,
-      "end_s": 75.148927,
+      "start_s": 70.480375,
+      "end_s": 74.897487,
       "planned_s": 4.417112,
       "max_joint_error_mrad": 0.17,
       "max_frame_error_mm": 0.2407,
       "max_frame_error_deg": 0.0117,
       "least_clearance_m": 0.07,
       "least_clearance_pair": "rail_arm_0_arm_base_collision to item_pedestal_rail_0_post",
-      "least_clearance_t": 70.741815,
+      "least_clearance_t": 70.490375,
       "plan_least_clearance_m": 0.07,
       "torque_ratio": [
         0.6781,
@@ -2627,8 +2627,8 @@
       ],
       "spans": [
         [
-          70.731815,
-          75.148927
+          70.480375,
+          74.897487
         ]
       ],
       "counted": true
@@ -2637,33 +2637,33 @@
       "number": 65,
       "what": "bolt rail 6",
       "arm": "nut_arm_0",
-      "start_s": 82.80579,
-      "end_s": 90.843409,
-      "planned_s": 8.037619,
-      "max_joint_error_mrad": 0.0507,
-      "max_frame_error_mm": 0.0241,
-      "max_frame_error_deg": 0.0027,
-      "least_clearance_m": 0.054094,
+      "start_s": 82.55435,
+      "end_s": 90.732523,
+      "planned_s": 8.178173,
+      "max_joint_error_mrad": 0.0534,
+      "max_frame_error_mm": 0.0296,
+      "max_frame_error_deg": 0.0009,
+      "least_clearance_m": 0.057643,
       "least_clearance_pair": "nut_arm_0_tool_nutrunner_body to bay_rail_6_web_b_pos",
-      "least_clearance_t": 83.49579,
-      "plan_least_clearance_m": 0.054094,
+      "least_clearance_t": 83.16435,
+      "plan_least_clearance_m": 0.057642,
       "torque_ratio": [
-        0.0066,
+        0.1049,
         0.9042,
-        0.7528,
-        0.0239,
-        0.2753,
-        0.0989,
+        0.7526,
+        0.0371,
+        0.2787,
+        0.021,
         0.0
       ],
       "spans": [
         [
-          82.80579,
-          84.512942
+          82.55435,
+          84.402056
         ],
         [
-          90.512942,
-          90.843409
+          90.402056,
+          90.732523
         ]
       ],
       "counted": true
@@ -2672,15 +2672,15 @@
       "number": 66,
       "what": "take rail 7",
       "arm": "rail_arm_1",
-      "start_s": 70.731815,
-      "end_s": 74.289829,
+      "start_s": 70.480375,
+      "end_s": 74.038389,
       "planned_s": 3.558014,
       "max_joint_error_mrad": 0.1415,
       "max_frame_error_mm": 0.1886,
       "max_frame_error_deg": 0.0093,
       "least_clearance_m": 0.07,
       "least_clearance_pair": "rail_arm_1_arm_base_collision to item_pedestal_rail_1_post",
-      "least_clearance_t": 70.741815,
+      "least_clearance_t": 70.490375,
       "plan_least_clearance_m": 0.07,
       "torque_ratio": [
         0.1402,
@@ -2693,8 +2693,8 @@
       ],
       "spans": [
         [
-          70.731815,
-          74.289829
+          70.480375,
+          74.038389
         ]
       ],
       "counted": true
@@ -2703,15 +2703,15 @@
       "number": 68,
       "what": "bolt rail 7",
       "arm": "nut_arm_1",
-      "start_s": 79.584622,
-      "end_s": 87.649679,
+      "start_s": 79.333182,
+      "end_s": 87.398239,
       "planned_s": 8.065057,
       "max_joint_error_mrad": 0.0521,
       "max_frame_error_mm": 0.0291,
       "max_frame_error_deg": 0.0019,
       "least_clearance_m": 0.053957,
       "least_clearance_pair": "nut_arm_1_tool_nutrunner_body to bay_rail_7_web_b_pos",
-      "least_clearance_t": 80.164622,
+      "least_clearance_t": 79.913182,
       "plan_least_clearance_m": 0.053955,
       "torque_ratio": [
         0.1989,
@@ -2724,12 +2724,12 @@
       ],
       "spans": [
         [
-          79.584622,
-          81.319211
+          79.333182,
+          81.067771
         ],
         [
-          87.319211,
-          87.649679
+          87.067771,
+          87.398239
         ]
       ],
       "counted": true
@@ -2738,15 +2738,15 @@
       "number": 71,
       "what": "rivet 4/2",
       "arm": "rivet_arm_0a",
-      "start_s": 81.696603,
-      "end_s": 86.500221,
+      "start_s": 81.445163,
+      "end_s": 86.248781,
       "planned_s": 4.803618,
       "max_joint_error_mrad": 0.0528,
       "max_frame_error_mm": 0.0373,
       "max_frame_error_deg": 0.0025,
       "least_clearance_m": 0.060982,
       "least_clearance_pair": "rivet_arm_0a_tool_rivet_tool_tools to bay_rail_5_foot_a_neg (in a working zone, with its relief)",
-      "least_clearance_t": 82.806603,
+      "least_clearance_t": 82.555163,
       "plan_least_clearance_m": 0.061,
       "torque_ratio": [
         0.0288,
@@ -2759,12 +2759,12 @@
       ],
       "spans": [
         [
-          81.696603,
-          82.801163
+          81.445163,
+          82.549722
         ],
         [
-          86.101163,
-          86.500221
+          85.849722,
+          86.248781
         ]
       ],
       "counted": true
@@ -2773,15 +2773,15 @@
       "number": 72,
       "what": "rivet 4/3",
       "arm": "rivet_arm_0b",
-      "start_s": 81.682068,
-      "end_s": 86.5002,
+      "start_s": 81.430628,
+      "end_s": 86.24876,
       "planned_s": 4.818132,
       "max_joint_error_mrad": 0.152,
       "max_frame_error_mm": 0.0407,
       "max_frame_error_deg": 0.009,
       "least_clearance_m": 0.060987,
       "least_clearance_pair": "rivet_arm_0b_tool_rivet_tool_tools to bay_rail_5_web_a_pos (in a working zone, with its relief)",
-      "least_clearance_t": 82.802068,
+      "least_clearance_t": 82.550628,
       "plan_least_clearance_m": 0.061007,
       "torque_ratio": [
         0.0247,
@@ -2794,12 +2794,12 @@
       ],
       "spans": [
         [
-          81.682068,
-          82.801154
+          81.430628,
+          82.549714
         ],
         [
-          86.101154,
-          86.5002
+          85.849714,
+          86.24876
         ]
       ],
       "counted": true
@@ -2808,15 +2808,15 @@
       "number": 73,
       "what": "rivet 4/0",
       "arm": "rivet_arm_0a",
-      "start_s": 86.500221,
-      "end_s": 91.684889,
+      "start_s": 86.248781,
+      "end_s": 91.433449,
       "planned_s": 5.184668,
       "max_joint_error_mrad": 0.0851,
       "max_frame_error_mm": 0.0749,
       "max_frame_error_deg": 0.0049,
       "least_clearance_m": 0.053736,
       "least_clearance_pair": "rivet_arm_0a_tool_rivet_tool_nose to bay_module_3_frame_long_b (in a working zone, with its relief)",
-      "least_clearance_t": 87.986603,
+      "least_clearance_t": 87.735163,
       "plan_least_clearance_m": 0.053743,
       "torque_ratio": [
         0.8915,
@@ -2829,12 +2829,12 @@
       ],
       "spans": [
         [
-          86.500221,
-          87.985831
+          86.248781,
+          87.734391
         ],
         [
-          91.285831,
-          91.684889
+          91.034391,
+          91.433449
         ]
       ],
       "counted": true
@@ -2843,15 +2843,15 @@
       "number": 74,
       "what": "rivet 4/1",
       "arm": "rivet_arm_0b",
-      "start_s": 86.5002,
-      "end_s": 91.686752,
+      "start_s": 86.24876,
+      "end_s": 91.435312,
       "planned_s": 5.186552,
       "max_joint_error_mrad": 0.0851,
       "max_frame_error_mm": 0.0748,
       "max_frame_error_deg": 0.0062,
       "least_clearance_m": 0.053737,
       "least_clearance_pair": "rivet_arm_0b_tool_rivet_tool_nose to bay_module_3_frame_long_b (in a working zone, with its relief)",
-      "least_clearance_t": 87.992068,
+      "least_clearance_t": 87.740628,
       "plan_least_clearance_m": 0.053743,
       "torque_ratio": [
         0.8915,
@@ -2864,12 +2864,12 @@
       ],
       "spans": [
         [
-          86.5002,
-          87.987694
+          86.24876,
+          87.736254
         ],
         [
-          91.287694,
-          91.686752
+          91.036254,
+          91.435312
         ]
       ],
       "counted": true
@@ -2878,15 +2878,15 @@
       "number": 77,
       "what": "rivet 3/0",
       "arm": "rivet_arm_1a",
-      "start_s": 84.989019,
-      "end_s": 89.79259,
+      "start_s": 84.737579,
+      "end_s": 89.54115,
       "planned_s": 4.803571,
       "max_joint_error_mrad": 0.0528,
       "max_frame_error_mm": 0.0373,
       "max_frame_error_deg": 0.0025,
       "least_clearance_m": 0.053747,
       "least_clearance_pair": "rivet_arm_1a_tool_rivet_tool_nose to bay_module_2_frame_long_b (in a working zone, with its relief)",
-      "least_clearance_t": 86.099019,
+      "least_clearance_t": 85.847579,
       "plan_least_clearance_m": 0.053752,
       "torque_ratio": [
         0.0017,
@@ -2899,12 +2899,12 @@
       ],
       "spans": [
         [
-          84.989019,
-          86.093543
+          84.737579,
+          85.842103
         ],
         [
-          89.393543,
-          89.79259
+          89.142103,
+          89.54115
         ]
       ],
       "counted": true
@@ -2913,15 +2913,15 @@
       "number": 78,
       "what": "rivet 3/1",
       "arm": "rivet_arm_1b",
-      "start_s": 84.989016,
-      "end_s": 89.79259,
+      "start_s": 84.737576,
+      "end_s": 89.54115,
       "planned_s": 4.803574,
       "max_joint_error_mrad": 0.0528,
       "max_frame_error_mm": 0.0373,
       "max_frame_error_deg": 0.0025,
       "least_clearance_m": 0.053747,
       "least_clearance_pair": "rivet_arm_1b_tool_rivet_tool_nose to bay_module_2_frame_long_b (in a working zone, with its relief)",
-      "least_clearance_t": 86.099016,
+      "least_clearance_t": 85.847576,
       "plan_least_clearance_m": 0.053752,
       "torque_ratio": [
         0.0047,
@@ -2934,12 +2934,12 @@
       ],
       "spans": [
         [
-          84.989016,
-          86.093543
+          84.737576,
+          85.842103
         ],
         [
-          89.393543,
-          89.79259
+          89.142103,
+          89.54115
         ]
       ],
       "counted": true
@@ -2948,15 +2948,15 @@
       "number": 79,
       "what": "rivet 3/2",
       "arm": "rivet_arm_1a",
-      "start_s": 91.29259,
-      "end_s": 96.477258,
+      "start_s": 91.04115,
+      "end_s": 96.225818,
       "planned_s": 5.184668,
       "max_joint_error_mrad": 0.0851,
       "max_frame_error_mm": 0.0748,
       "max_frame_error_deg": 0.0049,
       "least_clearance_m": 0.053735,
       "least_clearance_pair": "rivet_arm_1a_tool_rivet_tool_nose to bay_module_4_frame_long_a (in a working zone, with its relief)",
-      "least_clearance_t": 92.779019,
+      "least_clearance_t": 92.527579,
       "plan_least_clearance_m": 0.053742,
       "torque_ratio": [
         0.8915,
@@ -2969,12 +2969,12 @@
       ],
       "spans": [
         [
-          91.29259,
-          92.778199
+          91.04115,
+          92.526759
         ],
         [
-          96.078199,
-          96.477258
+          95.826759,
+          96.225818
         ]
       ],
       "counted": true
@@ -2983,15 +2983,15 @@
       "number": 80,
       "what": "rivet 3/3",
       "arm": "rivet_arm_1b",
-      "start_s": 91.29259,
-      "end_s": 96.481182,
+      "start_s": 91.04115,
+      "end_s": 96.229742,
       "planned_s": 5.188592,
       "max_joint_error_mrad": 0.0852,
       "max_frame_error_mm": 0.075,
       "max_frame_error_deg": 0.0025,
       "least_clearance_m": 0.053756,
       "least_clearance_pair": "rivet_arm_1b_tool_rivet_tool_nose to bay_module_4_frame_long_a (in a working zone, with its relief)",
-      "least_clearance_t": 92.789016,
+      "least_clearance_t": 92.537576,
       "plan_least_clearance_m": 0.053761,
       "torque_ratio": [
         0.8915,
@@ -3004,12 +3004,12 @@
       ],
       "spans": [
         [
-          91.29259,
-          92.782152
+          91.04115,
+          92.530712
         ],
         [
-          96.082152,
-          96.481182
+          95.830712,
+          96.229742
         ]
       ],
       "counted": true
@@ -3018,15 +3018,15 @@
       "number": 81,
       "what": "back to wait",
       "arm": "rail_arm_0",
-      "start_s": 90.76709,
-      "end_s": 93.084699,
+      "start_s": 90.656204,
+      "end_s": 92.973813,
       "planned_s": 2.317609,
       "max_joint_error_mrad": 0.1124,
       "max_frame_error_mm": 0.0944,
       "max_frame_error_deg": 0.01,
       "least_clearance_m": 0.058753,
       "least_clearance_pair": "rail_arm_0_tool_rail_gripper_jaws to rail_arm_1_arm_link_3_collision",
-      "least_clearance_t": 92.06709,
+      "least_clearance_t": 91.956204,
       "plan_least_clearance_m": 0.058753,
       "torque_ratio": [
         0.86,
@@ -3039,8 +3039,8 @@
       ],
       "spans": [
         [
-          90.76709,
-          93.084699
+          90.656204,
+          92.973813
         ]
       ],
       "counted": true
@@ -3049,15 +3049,15 @@
       "number": 82,
       "what": "back to wait",
       "arm": "rail_arm_1",
-      "start_s": 87.573361,
-      "end_s": 89.111849,
+      "start_s": 87.321921,
+      "end_s": 88.860409,
       "planned_s": 1.538488,
       "max_joint_error_mrad": 0.0955,
       "max_frame_error_mm": 0.0971,
       "max_frame_error_deg": 0.0079,
       "least_clearance_m": 0.07,
       "least_clearance_pair": "rail_arm_1_arm_base_collision to item_pedestal_rail_1_post",
-      "least_clearance_t": 87.583361,
+      "least_clearance_t": 87.331921,
       "plan_least_clearance_m": 0.07,
       "torque_ratio": [
         0.8604,
@@ -3070,8 +3070,8 @@
       ],
       "spans": [
         [
-          87.573361,
-          89.111849
+          87.321921,
+          88.860409
         ]
       ],
       "counted": true
@@ -3080,20 +3080,20 @@
       "number": 83,
       "what": "back to wait",
       "arm": "nut_arm_0",
-      "start_s": 90.843409,
-      "end_s": 92.192463,
-      "planned_s": 1.349054,
+      "start_s": 90.732523,
+      "end_s": 92.081576,
+      "planned_s": 1.349053,
       "max_joint_error_mrad": 0.056,
-      "max_frame_error_mm": 0.0456,
+      "max_frame_error_mm": 0.045,
       "max_frame_error_deg": 0.0053,
-      "least_clearance_m": 0.057088,
+      "least_clearance_m": 0.057083,
       "least_clearance_pair": "nut_arm_0_tool_nutrunner_body to bay_rail_6_web_a_pos",
-      "least_clearance_t": 91.21579,
-      "plan_least_clearance_m": 0.057089,
+      "least_clearance_t": 91.10435,
+      "plan_least_clearance_m": 0.057083,
       "torque_ratio": [
         0.5051,
         0.8922,
-        0.8428,
+        0.8427,
         0.0646,
         0.259,
         0.1118,
@@ -3101,8 +3101,8 @@
       ],
       "spans": [
         [
-          90.843409,
-          92.192463
+          90.732523,
+          92.081576
         ]
       ],
       "counted": true
@@ -3111,15 +3111,15 @@
       "number": 84,
       "what": "back to wait",
       "arm": "nut_arm_1",
-      "start_s": 87.649679,
-      "end_s": 88.924727,
-      "planned_s": 1.275048,
+      "start_s": 87.398239,
+      "end_s": 88.673286,
+      "planned_s": 1.275047,
       "max_joint_error_mrad": 0.0517,
       "max_frame_error_mm": 0.0337,
       "max_frame_error_deg": 0.0017,
       "least_clearance_m": 0.057593,
       "least_clearance_pair": "nut_arm_1_tool_nutrunner_body to bay_rail_7_foot_a_pos",
-      "least_clearance_t": 88.054622,
+      "least_clearance_t": 87.803182,
       "plan_least_clearance_m": 0.057593,
       "torque_ratio": [
         0.2509,
@@ -3132,8 +3132,8 @@
       ],
       "spans": [
         [
-          87.649679,
-          88.924727
+          87.398239,
+          88.673286
         ]
       ],
       "counted": true
@@ -3142,15 +3142,15 @@
       "number": 85,
       "what": "back to wait",
       "arm": "module_arm_a",
-      "start_s": 89.645998,
-      "end_s": 94.164822,
+      "start_s": 89.394557,
+      "end_s": 93.913381,
       "planned_s": 4.518824,
       "max_joint_error_mrad": 0.0447,
       "max_frame_error_mm": 0.1043,
       "max_frame_error_deg": 0.0047,
       "least_clearance_m": 0.059082,
       "least_clearance_pair": "module_arm_a_tool_module_gripper_plate to bay_module_1_laminate",
-      "least_clearance_t": 91.105998,
+      "least_clearance_t": 90.854557,
       "plan_least_clearance_m": 0.059076,
       "torque_ratio": [
         0.9305,
@@ -3163,8 +3163,8 @@
       ],
       "spans": [
         [
-          89.645998,
-          94.164822
+          89.394557,
+          93.913381
         ]
       ],
       "counted": true
@@ -3173,15 +3173,15 @@
       "number": 86,
       "what": "back to wait",
       "arm": "module_arm_b",
-      "start_s": 90.604175,
-      "end_s": 94.519379,
+      "start_s": 90.352735,
+      "end_s": 94.267939,
       "planned_s": 3.915204,
       "max_joint_error_mrad": 0.0372,
       "max_frame_error_mm": 0.0963,
       "max_frame_error_deg": 0.0032,
       "least_clearance_m": 0.057696,
       "least_clearance_pair": "module_arm_b_tool_module_gripper_plate to pallet1_module_3_laminate",
-      "least_clearance_t": 93.034175,
+      "least_clearance_t": 92.782735,
       "plan_least_clearance_m": 0.057687,
       "torque_ratio": [
         0.93,
@@ -3194,8 +3194,8 @@
       ],
       "spans": [
         [
-          90.604175,
-          94.519379
+          90.352735,
+          94.267939
         ]
       ],
       "counted": true
@@ -3204,15 +3204,15 @@
       "number": 87,
       "what": "back to wait",
       "arm": "rivet_arm_0a",
-      "start_s": 91.684889,
-      "end_s": 92.751545,
+      "start_s": 91.433449,
+      "end_s": 92.500105,
       "planned_s": 1.066656,
       "max_joint_error_mrad": 0.0854,
       "max_frame_error_mm": 0.0801,
       "max_frame_error_deg": 0.0049,
       "least_clearance_m": 0.066023,
       "least_clearance_pair": "rivet_arm_0a_tool_rivet_tool_tools to rivet_arm_1a_tool_rivet_tool_tools",
-      "least_clearance_t": 91.866603,
+      "least_clearance_t": 91.615163,
       "plan_least_clearance_m": 0.066082,
       "torque_ratio": [
         0.8901,
@@ -3225,8 +3225,8 @@
       ],
       "spans": [
         [
-          91.684889,
-          92.751545
+          91.433449,
+          92.500105
         ]
       ],
       "counted": true
@@ -3235,15 +3235,15 @@
       "number": 88,
       "what": "back to wait",
       "arm": "rivet_arm_0b",
-      "start_s": 91.686752,
-      "end_s": 92.753366,
+      "start_s": 91.435312,
+      "end_s": 92.501926,
       "planned_s": 1.066614,
       "max_joint_error_mrad": 0.0854,
       "max_frame_error_mm": 0.0802,
       "max_frame_error_deg": 0.0049,
       "least_clearance_m": 0.066533,
       "least_clearance_pair": "rivet_arm_0b_tool_rivet_tool_tools to rivet_arm_1b_tool_rivet_tool_tools",
-      "least_clearance_t": 91.872068,
+      "least_clearance_t": 91.620628,
       "plan_least_clearance_m": 0.066591,
       "torque_ratio": [
         0.89,
@@ -3256,8 +3256,8 @@
       ],
       "spans": [
         [
-          91.686752,
-          92.753366
+          91.435312,
+          92.501926
         ]
       ],
       "counted": true
@@ -3266,15 +3266,15 @@
       "number": 89,
       "what": "back to wait",
       "arm": "rivet_arm_1a",
-      "start_s": 96.477258,
-      "end_s": 97.543873,
-      "planned_s": 1.066615,
+      "start_s": 96.225818,
+      "end_s": 97.292432,
+      "planned_s": 1.066614,
       "max_joint_error_mrad": 0.0854,
       "max_frame_error_mm": 0.0802,
       "max_frame_error_deg": 0.0049,
       "least_clearance_m": 0.067131,
       "least_clearance_pair": "rivet_arm_1a_tool_rivet_tool_nose to bay_rail_4_web_a_neg",
-      "least_clearance_t": 96.479019,
+      "least_clearance_t": 96.227579,
       "plan_least_clearance_m": 0.067123,
       "torque_ratio": [
         0.89,
@@ -3287,8 +3287,8 @@
       ],
       "spans": [
         [
-          96.477258,
-          97.543873
+          96.225818,
+          97.292432
         ]
       ],
       "counted": true
@@ -3297,15 +3297,15 @@
       "number": 90,
       "what": "back to wait",
       "arm": "rivet_arm_1b",
-      "start_s": 96.481182,
-      "end_s": 97.551773,
+      "start_s": 96.229742,
+      "end_s": 97.300333,
       "planned_s": 1.070591,
       "max_joint_error_mrad": 0.0855,
       "max_frame_error_mm": 0.0802,
       "max_frame_error_deg": 0.0026,
       "least_clearance_m": 0.067242,
       "least_clearance_pair": "rivet_arm_1b_arm_base_collision to item_pedestal_rivet_arm_1b_post",
-      "least_clearance_t": 96.489016,
+      "least_clearance_t": 96.237576,
       "plan_least_clearance_m": 0.067242,
       "torque_ratio": [
         0.8901,
@@ -3318,8 +3318,8 @@
       ],
       "spans": [
         [
-          96.481182,
-          97.551773
+          96.229742,
+          97.300333
         ]
       ],
       "counted": true
@@ -3328,15 +3328,15 @@
       "number": 92,
       "what": "take rail 8",
       "arm": "rail_arm_0",
-      "start_s": 96.481182,
-      "end_s": 100.898295,
+      "start_s": 96.229742,
+      "end_s": 100.646855,
       "planned_s": 4.417113,
       "max_joint_error_mrad": 0.17,
       "max_frame_error_mm": 0.2407,
       "max_frame_error_deg": 0.0117,
       "least_clearance_m": 0.07,
       "least_clearance_pair": "rail_arm_0_arm_base_collision to item_pedestal_rail_0_post",
-      "least_clearance_t": 96.491182,
+      "least_clearance_t": 96.239742,
       "plan_least_clearance_m": 0.07,
       "torque_ratio": [
         0.6781,
@@ -3349,8 +3349,8 @@
       ],
       "spans": [
         [
-          96.481182,
-          100.898295
+          96.229742,
+          100.646855
         ]
       ],
       "counted": true
@@ -3359,15 +3359,15 @@
       "number": 94,
       "what": "bolt rail 8",
       "arm": "nut_arm_0",
-      "start_s": 109.055158,
-      "end_s": 117.013623,
+      "start_s": 108.803718,
+      "end_s": 116.762183,
       "planned_s": 7.958465,
       "max_joint_error_mrad": 0.0503,
       "max_frame_error_mm": 0.0305,
       "max_frame_error_deg": 0.0027,
       "least_clearance_m": 0.056613,
       "least_clearance_pair": "nut_arm_0_tool_nutrunner_body to bay_rail_8_web_a_pos",
-      "least_clearance_t": 109.705158,
+      "least_clearance_t": 109.453718,
       "plan_least_clearance_m": 0.056612,
       "torque_ratio": [
         0.0828,
@@ -3380,12 +3380,12 @@
       ],
       "spans": [
         [
-          109.055158,
-          110.683156
+          108.803718,
+          110.431716
         ],
         [
-          116.683156,
-          117.013623
+          116.431716,
+          116.762183
         ]
       ],
       "counted": true
@@ -3394,33 +3394,33 @@
       "number": 97,
       "what": "rivet 6/2",
       "arm": "rivet_arm_0a",
-      "start_s": 108.135272,
-      "end_s": 112.93889,
+      "start_s": 107.883832,
+      "end_s": 112.68745,
       "planned_s": 4.803618,
       "max_joint_error_mrad": 0.0528,
       "max_frame_error_mm": 0.0373,
       "max_frame_error_deg": 0.0025,
       "least_clearance_m": 0.060982,
       "least_clearance_pair": "rivet_arm_0a_tool_rivet_tool_tools to bay_rail_7_foot_a_neg (in a working zone, with its relief)",
-      "least_clearance_t": 109.245272,
+      "least_clearance_t": 108.993832,
       "plan_least_clearance_m": 0.061,
       "torque_ratio": [
-        0.0285,
+        0.0288,
         0.8889,
         0.5697,
-        0.0251,
+        0.0254,
         0.1264,
-        0.0001,
+        0.0003,
         0.0
       ],
       "spans": [
         [
-          108.135272,
-          109.239832
+          107.883832,
+          108.988391
         ],
         [
-          112.539832,
-          112.93889
+          112.288391,
+          112.68745
         ]
       ],
       "counted": true
@@ -3429,18 +3429,18 @@
       "number": 98,
       "what": "rivet 6/3",
       "arm": "rivet_arm_0b",
-      "start_s": 108.120737,
-      "end_s": 112.938869,
-      "planned_s": 4.818132,
+      "start_s": 107.869297,
+      "end_s": 112.687428,
+      "planned_s": 4.818131,
       "max_joint_error_mrad": 0.152,
       "max_frame_error_mm": 0.0407,
       "max_frame_error_deg": 0.009,
       "least_clearance_m": 0.060987,
       "least_clearance_pair": "rivet_arm_0b_tool_rivet_tool_tools to bay_rail_7_web_a_pos (in a working zone, with its relief)",
-      "least_clearance_t": 109.240737,
+      "least_clearance_t": 108.989297,
       "plan_least_clearance_m": 0.061007,
       "torque_ratio": [
-        0.0242,
+        0.0249,
         0.8892,
         0.5701,
         0.025,
@@ -3450,12 +3450,12 @@
       ],
       "spans": [
         [
-          108.120737,
-          109.239823
+          107.869297,
+          108.988383
         ],
         [
-          112.539823,
-          112.938869
+          112.288383,
+          112.687428
         ]
       ],
       "counted": true
@@ -3464,33 +3464,33 @@
       "number": 99,
       "what": "rivet 6/0",
       "arm": "rivet_arm_0a",
-      "start_s": 112.93889,
-      "end_s": 118.138676,
-      "planned_s": 5.199786,
-      "max_joint_error_mrad": 0.0909,
-      "max_frame_error_mm": 0.0755,
-      "max_frame_error_deg": 0.0058,
-      "least_clearance_m": 0.053737,
+      "start_s": 112.68745,
+      "end_s": 117.872118,
+      "planned_s": 5.184668,
+      "max_joint_error_mrad": 0.0851,
+      "max_frame_error_mm": 0.0749,
+      "max_frame_error_deg": 0.0049,
+      "least_clearance_m": 0.053736,
       "least_clearance_pair": "rivet_arm_0a_tool_rivet_tool_nose to bay_module_5_frame_long_b (in a working zone, with its relief)",
-      "least_clearance_t": 114.445272,
+      "least_clearance_t": 114.173832,
       "plan_least_clearance_m": 0.053743,
       "torque_ratio": [
-        0.8903,
+        0.8915,
         0.85,
-        0.88,
-        0.3142,
-        0.3201,
-        0.2317,
+        0.8902,
+        0.2973,
+        0.3289,
+        0.0106,
         0.0
       ],
       "spans": [
         [
-          112.93889,
-          114.439618
+          112.68745,
+          114.17306
         ],
         [
-          117.739618,
-          118.138676
+          117.47306,
+          117.872118
         ]
       ],
       "counted": true
@@ -3499,33 +3499,33 @@
       "number": 100,
       "what": "rivet 6/1",
       "arm": "rivet_arm_0b",
-      "start_s": 112.938869,
-      "end_s": 118.439041,
-      "planned_s": 5.500172,
-      "max_joint_error_mrad": 0.0855,
-      "max_frame_error_mm": 0.075,
-      "max_frame_error_deg": 0.0067,
-      "least_clearance_m": 0.053437,
-      "least_clearance_pair": "rivet_arm_0b_tool_rivet_tool_tools to holder_rover_saddle_7",
-      "least_clearance_t": 113.300737,
-      "plan_least_clearance_m": 0.053438,
+      "start_s": 112.687428,
+      "end_s": 117.873981,
+      "planned_s": 5.186553,
+      "max_joint_error_mrad": 0.0851,
+      "max_frame_error_mm": 0.0748,
+      "max_frame_error_deg": 0.0062,
+      "least_clearance_m": 0.053737,
+      "least_clearance_pair": "rivet_arm_0b_tool_rivet_tool_nose to bay_module_5_frame_long_b (in a working zone, with its relief)",
+      "least_clearance_t": 114.179297,
+      "plan_least_clearance_m": 0.053743,
       "torque_ratio": [
-        0.8919,
-        0.85,
-        0.7591,
-        0.3238,
-        0.2295,
-        0.076,
+        0.8915,
+        0.8501,
+        0.8902,
+        0.3217,
+        0.3289,
+        0.0657,
         0.0
       ],
       "spans": [
         [
-          112.938869,
-          114.739983
+          112.687428,
+          114.174923
         ],
         [
-          118.039983,
-          118.439041
+          117.474923,
+          117.873981
         ]
       ],
       "counted": true
@@ -3534,15 +3534,15 @@
       "number": 103,
       "what": "rivet 5/0",
       "arm": "rivet_arm_1a",
-      "start_s": 111.447916,
-      "end_s": 116.251486,
+      "start_s": 111.196476,
+      "end_s": 116.000046,
       "planned_s": 4.80357,
       "max_joint_error_mrad": 0.0528,
       "max_frame_error_mm": 0.0373,
       "max_frame_error_deg": 0.0025,
       "least_clearance_m": 0.053747,
       "least_clearance_pair": "rivet_arm_1a_tool_rivet_tool_nose to bay_module_4_frame_long_b (in a working zone, with its relief)",
-      "least_clearance_t": 112.557916,
+      "least_clearance_t": 112.306476,
       "plan_least_clearance_m": 0.053752,
       "torque_ratio": [
         0.0017,
@@ -3555,12 +3555,12 @@
       ],
       "spans": [
         [
-          111.447916,
-          112.552439
+          111.196476,
+          112.300999
         ],
         [
-          115.852439,
-          116.251486
+          115.600999,
+          116.000046
         ]
       ],
       "counted": true
@@ -3569,15 +3569,15 @@
       "number": 104,
       "what": "rivet 5/1",
       "arm": "rivet_arm_1b",
-      "start_s": 111.447912,
-      "end_s": 116.251486,
+      "start_s": 111.196472,
+      "end_s": 116.000046,
       "planned_s": 4.803574,
       "max_joint_error_mrad": 0.0528,
       "max_frame_error_mm": 0.0373,
       "max_frame_error_deg": 0.0025,
       "least_clearance_m": 0.053747,
       "least_clearance_pair": "rivet_arm_1b_tool_rivet_tool_nose to bay_module_4_frame_long_b (in a working zone, with its relief)",
-      "least_clearance_t": 112.557912,
+      "least_clearance_t": 112.306472,
       "plan_least_clearance_m": 0.053752,
       "torque_ratio": [
         0.0047,
@@ -3590,12 +3590,12 @@
       ],
       "spans": [
         [
-          111.447912,
-          112.552439
+          111.196472,
+          112.300999
         ],
         [
-          115.852439,
-          116.251486
+          115.600999,
+          116.000046
         ]
       ],
       "counted": true
@@ -3604,33 +3604,33 @@
       "number": 105,
       "what": "rivet 5/2",
       "arm": "rivet_arm_1a",
-      "start_s": 117.751486,
-      "end_s": 122.936154,
-      "planned_s": 5.184668,
-      "max_joint_error_mrad": 0.0851,
-      "max_frame_error_mm": 0.0748,
+      "start_s": 117.500046,
+      "end_s": 122.718847,
+      "planned_s": 5.218801,
+      "max_joint_error_mrad": 0.0891,
+      "max_frame_error_mm": 0.0758,
       "max_frame_error_deg": 0.0049,
-      "least_clearance_m": 0.053735,
-      "least_clearance_pair": "rivet_arm_1a_tool_rivet_tool_nose to bay_module_6_frame_long_a (in a working zone, with its relief)",
-      "least_clearance_t": 119.237916,
-      "plan_least_clearance_m": 0.053742,
+      "least_clearance_m": 0.053312,
+      "least_clearance_pair": "rivet_arm_1a_tool_rivet_tool_tools to holder_rover_saddle_6",
+      "least_clearance_t": 117.876476,
+      "plan_least_clearance_m": 0.053307,
       "torque_ratio": [
-        0.8915,
+        0.8912,
         0.85,
-        0.8902,
-        0.3247,
-        0.3289,
-        0.0106,
+        0.7967,
+        0.5654,
+        0.2642,
+        0.2216,
         0.0
       ],
       "spans": [
         [
-          117.751486,
-          119.237096
+          117.500046,
+          119.019788
         ],
         [
-          122.537096,
-          122.936154
+          122.319788,
+          122.718847
         ]
       ],
       "counted": true
@@ -3639,33 +3639,33 @@
       "number": 106,
       "what": "rivet 5/3",
       "arm": "rivet_arm_1b",
-      "start_s": 118.251486,
-      "end_s": 123.440079,
-      "planned_s": 5.188593,
-      "max_joint_error_mrad": 0.0852,
-      "max_frame_error_mm": 0.075,
-      "max_frame_error_deg": 0.0025,
+      "start_s": 116.750046,
+      "end_s": 122.689374,
+      "planned_s": 5.939328,
+      "max_joint_error_mrad": 0.0843,
+      "max_frame_error_mm": 0.0753,
+      "max_frame_error_deg": 0.0037,
       "least_clearance_m": 0.053756,
       "least_clearance_pair": "rivet_arm_1b_tool_rivet_tool_nose to bay_module_6_frame_long_a (in a working zone, with its relief)",
-      "least_clearance_t": 119.747912,
+      "least_clearance_t": 118.996472,
       "plan_least_clearance_m": 0.053761,
       "torque_ratio": [
-        0.8915,
+        0.8921,
         0.85,
-        0.8902,
-        0.3023,
-        0.3289,
-        0.0908,
+        0.7104,
+        0.3475,
+        0.2029,
+        0.1396,
         0.0
       ],
       "spans": [
         [
-          118.251486,
-          119.741049
+          116.750046,
+          118.990344
         ],
         [
-          123.041049,
-          123.440079
+          122.290344,
+          122.689374
         ]
       ],
       "counted": true
@@ -3674,15 +3674,15 @@
       "number": 107,
       "what": "back to wait",
       "arm": "rail_arm_0",
-      "start_s": 116.937305,
-      "end_s": 119.110918,
+      "start_s": 116.685865,
+      "end_s": 118.859478,
       "planned_s": 2.173613,
       "max_joint_error_mrad": 0.0931,
       "max_frame_error_mm": 0.1094,
       "max_frame_error_deg": 0.0082,
       "least_clearance_m": 0.055033,
       "least_clearance_pair": "rail_arm_0_tool_rail_gripper_jaws to rail_arm_1_arm_link_3_collision",
-      "least_clearance_t": 117.767305,
+      "least_clearance_t": 117.515865,
       "plan_least_clearance_m": 0.055037,
       "torque_ratio": [
         0.8603,
@@ -3695,8 +3695,8 @@
       ],
       "spans": [
         [
-          116.937305,
-          119.110918
+          116.685865,
+          118.859478
         ]
       ],
       "counted": true
@@ -3705,15 +3705,15 @@
       "number": 108,
       "what": "back to wait",
       "arm": "nut_arm_0",
-      "start_s": 117.013623,
-      "end_s": 118.312178,
+      "start_s": 116.762183,
+      "end_s": 118.060738,
       "planned_s": 1.298555,
       "max_joint_error_mrad": 0.0517,
       "max_frame_error_mm": 0.0288,
       "max_frame_error_deg": 0.0028,
       "least_clearance_m": 0.058043,
       "least_clearance_pair": "nut_arm_0_arm_link_4_collision to module_arm_b_tool_module_gripper_plate",
-      "least_clearance_t": 117.975158,
+      "least_clearance_t": 117.723718,
       "plan_least_clearance_m": 0.058032,
       "torque_ratio": [
         0.1825,
@@ -3726,8 +3726,8 @@
       ],
       "spans": [
         [
-          117.013623,
-          118.312178
+          116.762183,
+          118.060738
         ]
       ],
       "counted": true
@@ -3736,15 +3736,15 @@
       "number": 109,
       "what": "back to wait",
       "arm": "module_arm_a",
-      "start_s": 116.104894,
-      "end_s": 120.590429,
+      "start_s": 115.853454,
+      "end_s": 120.338989,
       "planned_s": 4.485535,
       "max_joint_error_mrad": 0.0397,
       "max_frame_error_mm": 0.0889,
       "max_frame_error_deg": 0.0044,
       "least_clearance_m": 0.056517,
       "least_clearance_pair": "module_arm_a_tool_module_gripper_plate to bay_module_3_frame_short_a",
-      "least_clearance_t": 117.614894,
+      "least_clearance_t": 117.363454,
       "plan_least_clearance_m": 0.056511,
       "torque_ratio": [
         0.9323,
@@ -3757,8 +3757,8 @@
       ],
       "spans": [
         [
-          116.104894,
-          120.590429
+          115.853454,
+          120.338989
         ]
       ],
       "counted": true
@@ -3767,15 +3767,15 @@
       "number": 110,
       "what": "back to wait",
       "arm": "module_arm_b",
-      "start_s": 116.542844,
-      "end_s": 120.326643,
+      "start_s": 116.291404,
+      "end_s": 120.075203,
       "planned_s": 3.783799,
       "max_joint_error_mrad": 0.0376,
       "max_frame_error_mm": 0.0985,
       "max_frame_error_deg": 0.0043,
       "least_clearance_m": 0.057997,
       "least_clearance_pair": "nut_arm_0_arm_link_4_collision to module_arm_b_tool_module_gripper_plate",
-      "least_clearance_t": 117.972844,
+      "least_clearance_t": 117.721404,
       "plan_least_clearance_m": 0.057983,
       "torque_ratio": [
         0.932,
@@ -3788,8 +3788,8 @@
       ],
       "spans": [
         [
-          116.542844,
-          120.326643
+          116.291404,
+          120.075203
         ]
       ],
       "counted": true
@@ -3798,29 +3798,29 @@
       "number": 111,
       "what": "back to wait",
       "arm": "rivet_arm_0a",
-      "start_s": 118.138676,
-      "end_s": 119.502311,
-      "planned_s": 1.363635,
-      "max_joint_error_mrad": 0.0861,
-      "max_frame_error_mm": 0.0798,
-      "max_frame_error_deg": 0.0054,
-      "least_clearance_m": 0.059731,
-      "least_clearance_pair": "rivet_arm_0a_tool_rivet_tool_tools to holder_rover_mast_7",
-      "least_clearance_t": 118.585272,
-      "plan_least_clearance_m": 0.059728,
+      "start_s": 117.872118,
+      "end_s": 118.938774,
+      "planned_s": 1.066656,
+      "max_joint_error_mrad": 0.0854,
+      "max_frame_error_mm": 0.0801,
+      "max_frame_error_deg": 0.0049,
+      "least_clearance_m": 0.067023,
+      "least_clearance_pair": "rivet_arm_0a_tool_rivet_tool_nose to bay_rail_6_web_b_neg",
+      "least_clearance_t": 117.913832,
+      "plan_least_clearance_m": 0.067022,
       "torque_ratio": [
-        0.892,
-        0.7964,
-        0.843,
-        0.3142,
-        0.3031,
-        0.0291,
+        0.8901,
+        0.775,
+        0.8891,
+        0.3022,
+        0.3564,
+        0.0105,
         0.0
       ],
       "spans": [
         [
-          118.138676,
-          119.502311
+          117.872118,
+          118.938774
         ]
       ],
       "counted": true
@@ -3829,50 +3829,19 @@
       "number": 112,
       "what": "back to wait",
       "arm": "rivet_arm_0b",
-      "start_s": 118.439041,
-      "end_s": 119.512582,
-      "planned_s": 1.073541,
-      "max_joint_error_mrad": 0.1256,
-      "max_frame_error_mm": 0.0811,
-      "max_frame_error_deg": 0.0051,
-      "least_clearance_m": 0.05452,
-      "least_clearance_pair": "rivet_arm_0b_tool_rivet_tool_tools to holder_rover_mast_7",
-      "least_clearance_t": 118.810737,
-      "plan_least_clearance_m": 0.05452,
-      "torque_ratio": [
-        0.8903,
-        0.7784,
-        0.8602,
-        0.2934,
-        0.3314,
-        0.3504,
-        0.0
-      ],
-      "spans": [
-        [
-          118.439041,
-          119.512582
-        ]
-      ],
-      "counted": true
-    },
-    {
-      "number": 113,
-      "what": "back to wait",
-      "arm": "rivet_arm_1a",
-      "start_s": 122.936154,
-      "end_s": 124.002769,
-      "planned_s": 1.066615,
+      "start_s": 117.873981,
+      "end_s": 118.940595,
+      "planned_s": 1.066614,
       "max_joint_error_mrad": 0.0854,
       "max_frame_error_mm": 0.0802,
       "max_frame_error_deg": 0.0049,
-      "least_clearance_m": 0.067023,
-      "least_clearance_pair": "rivet_arm_1a_tool_rivet_tool_nose to bay_rail_6_web_a_neg",
-      "least_clearance_t": 122.977916,
-      "plan_least_clearance_m": 0.067022,
+      "least_clearance_m": 0.067018,
+      "least_clearance_pair": "rivet_arm_0b_tool_rivet_tool_nose to bay_rail_6_web_b_pos",
+      "least_clearance_t": 117.919297,
+      "plan_least_clearance_m": 0.067018,
       "torque_ratio": [
         0.89,
-        0.7664,
+        0.7556,
         0.8891,
         0.2963,
         0.3559,
@@ -3881,8 +3850,39 @@
       ],
       "spans": [
         [
-          122.936154,
-          124.002769
+          117.873981,
+          118.940595
+        ]
+      ],
+      "counted": true
+    },
+    {
+      "number": 113,
+      "what": "back to wait",
+      "arm": "rivet_arm_1a",
+      "start_s": 122.718847,
+      "end_s": 124.072696,
+      "planned_s": 1.353849,
+      "max_joint_error_mrad": 0.0855,
+      "max_frame_error_mm": 0.0806,
+      "max_frame_error_deg": 0.0051,
+      "least_clearance_m": 0.067242,
+      "least_clearance_pair": "rivet_arm_1a_arm_base_collision to item_pedestal_rivet_arm_1a_post",
+      "least_clearance_t": 122.726476,
+      "plan_least_clearance_m": 0.067242,
+      "torque_ratio": [
+        0.8915,
+        0.7912,
+        0.8888,
+        0.3066,
+        0.3547,
+        0.0225,
+        0.0
+      ],
+      "spans": [
+        [
+          122.718847,
+          124.072696
         ]
       ],
       "counted": true
@@ -3891,29 +3891,29 @@
       "number": 114,
       "what": "back to wait",
       "arm": "rivet_arm_1b",
-      "start_s": 123.440079,
-      "end_s": 124.51067,
-      "planned_s": 1.070591,
-      "max_joint_error_mrad": 0.0855,
-      "max_frame_error_mm": 0.0802,
-      "max_frame_error_deg": 0.0026,
-      "least_clearance_m": 0.067242,
-      "least_clearance_pair": "rivet_arm_1b_arm_base_collision to item_pedestal_rivet_arm_1b_post",
-      "least_clearance_t": 123.447912,
-      "plan_least_clearance_m": 0.067242,
+      "start_s": 122.689374,
+      "end_s": 124.068393,
+      "planned_s": 1.379019,
+      "max_joint_error_mrad": 0.0976,
+      "max_frame_error_mm": 0.0855,
+      "max_frame_error_deg": 0.0064,
+      "least_clearance_m": 0.066931,
+      "least_clearance_pair": "rivet_arm_1b_tool_rivet_tool_nose to bay_rail_6_web_a_pos",
+      "least_clearance_t": 122.716472,
+      "plan_least_clearance_m": 0.066928,
       "torque_ratio": [
-        0.8901,
-        0.7534,
-        0.8891,
-        0.3076,
-        0.3569,
-        0.0901,
+        0.8909,
+        0.8125,
+        0.8224,
+        0.4428,
+        0.3455,
+        0.2191,
         0.0
       ],
       "spans": [
         [
-          123.440079,
-          124.51067
+          122.689374,
+          124.068393
         ]
       ],
       "counted": true
@@ -3922,15 +3922,15 @@
       "number": 118,
       "what": "rivet 7/0",
       "arm": "rivet_arm_1a",
-      "start_s": 135.103538,
-      "end_s": 139.907108,
+      "start_s": 134.382306,
+      "end_s": 139.185876,
       "planned_s": 4.80357,
       "max_joint_error_mrad": 0.0528,
       "max_frame_error_mm": 0.0373,
       "max_frame_error_deg": 0.0025,
       "least_clearance_m": 0.053747,
       "least_clearance_pair": "rivet_arm_1a_tool_rivet_tool_nose to bay_module_6_flange_long_b (in a working zone, with its relief)",
-      "least_clearance_t": 136.213538,
+      "least_clearance_t": 135.492306,
       "plan_least_clearance_m": 0.053752,
       "torque_ratio": [
         0.0355,
@@ -3943,12 +3943,12 @@
       ],
       "spans": [
         [
-          135.103538,
-          136.208061
+          134.382306,
+          135.486829
         ],
         [
-          139.508061,
-          139.907108
+          138.786829,
+          139.185876
         ]
       ],
       "counted": true
@@ -3957,15 +3957,15 @@
       "number": 119,
       "what": "rivet 7/1",
       "arm": "rivet_arm_1b",
-      "start_s": 135.103534,
-      "end_s": 139.907108,
+      "start_s": 134.382302,
+      "end_s": 139.185876,
       "planned_s": 4.803574,
       "max_joint_error_mrad": 0.0528,
       "max_frame_error_mm": 0.0373,
       "max_frame_error_deg": 0.0025,
       "least_clearance_m": 0.053747,
       "least_clearance_pair": "rivet_arm_1b_tool_rivet_tool_nose to bay_module_6_flange_long_b (in a working zone, with its relief)",
-      "least_clearance_t": 136.213534,
+      "least_clearance_t": 135.492302,
       "plan_least_clearance_m": 0.053752,
       "torque_ratio": [
         0.0318,
@@ -3978,12 +3978,12 @@
       ],
       "spans": [
         [
-          135.103534,
-          136.208061
+          134.382302,
+          135.486829
         ],
         [
-          139.508061,
-          139.907108
+          138.786829,
+          139.185876
         ]
       ],
       "counted": true
@@ -3992,15 +3992,15 @@
       "number": 120,
       "what": "rivet 7/2",
       "arm": "rivet_arm_1a",
-      "start_s": 139.907108,
-      "end_s": 145.091776,
+      "start_s": 139.185876,
+      "end_s": 144.370544,
       "planned_s": 5.184668,
       "max_joint_error_mrad": 0.0851,
       "max_frame_error_mm": 0.0748,
       "max_frame_error_deg": 0.0049,
       "least_clearance_m": 0.06098,
       "least_clearance_pair": "rivet_arm_1a_tool_rivet_tool_tools to bay_rail_8_foot_a_neg (in a working zone, with its relief)",
-      "least_clearance_t": 141.393538,
+      "least_clearance_t": 140.672306,
       "plan_least_clearance_m": 0.061,
       "torque_ratio": [
         0.8915,
@@ -4013,12 +4013,12 @@
       ],
       "spans": [
         [
-          139.907108,
-          141.392717
+          139.185876,
+          140.671485
         ],
         [
-          144.692717,
-          145.091776
+          143.971485,
+          144.370544
         ]
       ],
       "counted": true
@@ -4027,15 +4027,15 @@
       "number": 121,
       "what": "rivet 7/3",
       "arm": "rivet_arm_1b",
-      "start_s": 139.907108,
-      "end_s": 145.095701,
+      "start_s": 139.185876,
+      "end_s": 144.374469,
       "planned_s": 5.188593,
       "max_joint_error_mrad": 0.0852,
       "max_frame_error_mm": 0.075,
       "max_frame_error_deg": 0.0025,
       "least_clearance_m": 0.060976,
       "least_clearance_pair": "rivet_arm_1b_tool_rivet_tool_tools to bay_rail_8_foot_a_pos (in a working zone, with its relief)",
-      "least_clearance_t": 141.403534,
+      "least_clearance_t": 140.682302,
       "plan_least_clearance_m": 0.060992,
       "torque_ratio": [
         0.8915,
@@ -4048,12 +4048,12 @@
       ],
       "spans": [
         [
-          139.907108,
-          141.39667
+          139.185876,
+          140.675438
         ],
         [
-          144.69667,
-          145.095701
+          143.975438,
+          144.374469
         ]
       ],
       "counted": true
@@ -4062,15 +4062,15 @@
       "number": 124,
       "what": "back to wait",
       "arm": "module_arm_a",
-      "start_s": 139.760516,
-      "end_s": 143.668466,
+      "start_s": 139.039284,
+      "end_s": 142.947234,
       "planned_s": 3.90795,
       "max_joint_error_mrad": 0.0845,
       "max_frame_error_mm": 0.0868,
       "max_frame_error_deg": 0.0078,
       "least_clearance_m": 0.056001,
       "least_clearance_pair": "module_arm_a_tool_module_gripper_plate to pallet_module_4_laminate",
-      "least_clearance_t": 142.440516,
+      "least_clearance_t": 141.719284,
       "plan_least_clearance_m": 0.055997,
       "torque_ratio": [
         0.9339,
@@ -4083,8 +4083,8 @@
       ],
       "spans": [
         [
-          139.760516,
-          143.668466
+          139.039284,
+          142.947234
         ]
       ],
       "counted": true
@@ -4093,15 +4093,15 @@
       "number": 125,
       "what": "back to wait",
       "arm": "rivet_arm_1a",
-      "start_s": 145.091776,
-      "end_s": 146.158391,
+      "start_s": 144.370544,
+      "end_s": 145.437159,
       "planned_s": 1.066615,
       "max_joint_error_mrad": 0.0854,
       "max_frame_error_mm": 0.0802,
       "max_frame_error_deg": 0.0049,
       "least_clearance_m": 0.066381,
       "least_clearance_pair": "rivet_arm_1a_tool_rivet_tool_nose to bay_rail_8_web_b_neg",
-      "least_clearance_t": 145.133538,
+      "least_clearance_t": 144.412306,
       "plan_least_clearance_m": 0.066383,
       "torque_ratio": [
         0.89,
@@ -4114,8 +4114,8 @@
       ],
       "spans": [
         [
-          145.091776,
-          146.158391
+          144.370544,
+          145.437159
         ]
       ],
       "counted": true
@@ -4124,15 +4124,15 @@
       "number": 126,
       "what": "back to wait",
       "arm": "rivet_arm_1b",
-      "start_s": 145.095701,
-      "end_s": 146.166291,
+      "start_s": 144.374469,
+      "end_s": 145.445059,
       "planned_s": 1.07059,
       "max_joint_error_mrad": 0.0855,
       "max_frame_error_mm": 0.0802,
       "max_frame_error_deg": 0.0026,
       "least_clearance_m": 0.06627,
       "least_clearance_pair": "rivet_arm_1b_tool_rivet_tool_nose to bay_rail_8_web_b_pos",
-      "least_clearance_t": 145.133534,
+      "least_clearance_t": 144.412302,
       "plan_least_clearance_m": 0.066271,
       "torque_ratio": [
         0.8901,
@@ -4145,12 +4145,12 @@
       ],
       "spans": [
         [
-          145.095701,
-          146.166291
+          144.374469,
+          145.445059
         ]
       ],
       "counted": true
     }
   ],
-  "counted_s": 127.280059
+  "counted_s": 126.427525
 }

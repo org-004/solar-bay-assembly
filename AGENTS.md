@@ -16,10 +16,15 @@ to work. Tell a subagent you brief to read it first.
   `tools/bazel` build, test or run is going, and a build or test waits for them (`core/heavy_lock.h`;
   `query`, `info` and the like do not wait). `SBA_HEAVY_PARALLEL=1` skips it where two at once are
   known to fit.
-- The large tests (`bazel query 'attr(size, large, tests(//...))'`) replay and score the
-  committed plans and take minutes each. Run them when your change can move a plan, a score
-  or a physics record.
-- Before landing: `tools/check.sh` (`-- --config=agent` beside others). It runs the tests,
+- Two tiers of tests (task 451). `tools/check.sh` runs the fast tier: every test of size `small`
+  or `medium`. `tools/check.sh --slow` adds the slow tier: the tests of size `large` or
+  `enormous` (`bazel query 'attr(size, "large|enormous", tests(//...))'`), which replay, score
+  or simulate committed plans and take minutes each, and the weekly replay after a verifier
+  change. Run `--slow` when your change is about a slow test or can move a plan, a score or a
+  physics record. `main` is checked fully after landing: CI's push run runs every test and,
+  when red, names the failed tests and the commits since the last green run. A new test that
+  takes over a minute in a slot is `size = "large"`.
+- Before landing: `tools/check.sh` (`-- --config=agent` beside others). It runs the fast tier,
   clang-tidy over what you changed, the README links and the generated pages, and ends with
   `check.sh: ok`. The steps that need no Bazel build run first: a stale record or page prints
   `check.sh: failed: <steps> (before Bazel; ...)` within about two minutes, while the tests
@@ -33,6 +38,12 @@ to work. Tell a subagent you brief to read it first.
   `Publish: <what> at <sha>`. A branch changes sources and adds its own new files (a version's
   card, GIF or records). `tools/check.sh` fails a branch that changes a derived file and prints
   the command that puts `origin/main`'s back: `python3 tools/publish/publish.py restore`.
+  Each generator reruns only when what it declares it reads moved (task 453): a generator that
+  starts reading a new file fails `check.sh` until `GENERATORS` (`tools/publish/publish.py`)
+  declares it (`python3 tools/publish/publish.py audit` checks every one).
+- **A gate's limit is a rule, not a card's** (task 453): the limits of `check_rows_failed`, the
+  transit mass gates and `s_per_module` are `layout/gate_rules.json` with
+  `//layout:gate_rules_test`; a change of one rewrites no card under `rover_cell/scores/`.
 - Read a failing test's output in the terminal, not under Bazel's output directories.
 
 ## Where things go

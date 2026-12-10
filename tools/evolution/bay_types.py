@@ -27,6 +27,10 @@ import hashlib
 import importlib.util
 import json
 import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gates as gate_rules  # noqa: E402  (task 453)
 
 TORQUE_GATE = "motor_torque_ratio"  # layout/scorecard_torque.h (task 199).
 
@@ -81,7 +85,7 @@ def check(root, name):
                 or card.get("plan_sha256") != _sha(os.path.join(root, f["plans"]))):
             faults.append("%s is not the scorecard of %s and its plan as they are: bazel run "
                           "//layout:score_layout -- %s --write" % (f["scores"], n, n))
-        bad = [g["name"] for g in card.get("gates", []) if not g.get("pass")]
+        bad = gate_rules.failing(card, gate_rules.rules(root))
         if bad or not card.get("gates"):
             faults.append("%s fails a gate: %s" % (n, ", ".join(bad) or "no gates"))
         if TORQUE_GATE not in [g.get("name") for g in card.get("gates", [])]:
