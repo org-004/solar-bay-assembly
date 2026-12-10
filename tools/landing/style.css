@@ -51,8 +51,9 @@ body {
   -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
   text-shadow: var(--halo);
 }
-/* selected words drop the halo: paper round each letter would cut into the highlight */
-::selection { text-shadow: none; }
+/* selected words drop the halo, which would cut into the highlight. The highlight's own colours
+   are set here too: a browser that is given a selection rule with no background shows none. */
+::selection { background: var(--todo); color: var(--ink); text-shadow: none; }
 a { color: inherit; text-decoration: underline; text-decoration-color: var(--sun); text-decoration-thickness: 1px; text-underline-offset: .22em; }
 a:hover { text-decoration-thickness: 2px; }
 a:focus-visible { outline: 2px solid var(--sun); outline-offset: 3px; }
