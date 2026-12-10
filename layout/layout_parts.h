@@ -520,6 +520,10 @@ struct Line {
   // pose before the part is set down, and its work starts when the part is
   // seated, the start of its set's work, not the end.
   bool fasten_at_seat = false;
+  // Optional "wait_at_approach" (the owner, 2026-12-09; layout/layout_hover.h):
+  // an arm that carries a rail or a module to its set may wait at the set's
+  // approach pose for its way down to clear, not only before the carry.
+  bool wait_at_approach = false;
   std::string note;
   std::string basis;
 };
