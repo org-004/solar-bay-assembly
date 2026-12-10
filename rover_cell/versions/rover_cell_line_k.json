@@ -1,0 +1,31 @@
+{
+  "id": "v52",
+  "date": "2026-12-08",
+  "commit": "this",
+  "title": "Line K: line J with four KR 20 rivet arms in place of eight, each module held for its two tack rivets",
+  "direction": "rover-cell",
+  "status": "superseded",
+  "changed": "Line J (task 319) with its eight rivet arms replaced by four KUKA KR 20 rivet arms, one under each module place on each platform, each setting the two rivets of its side of every module (3.0 s each) at the 790 mm span from below. The module arm holds its module only until the two tack rivets on its outer rail are set (line.rivets_held, by module place), then lets go; the two rivets on the rail the places share are set while it fetches the next module. Each arm leans back over its base (base turned 180 deg from J's) and reaches both of its holes in one IK branch; the placement also passes the pose rows at the 400 and 1,400 mm spans unmoved.",
+  "why": "Planned at both types: 136.16 s at 9, 128.71 s at 8, mix 15.64 -> 15.58 s a module, every gate passed; 10,556 -> 7,824 kg in transit, 14 -> 10 arms, 8 -> 4 rivet supply units. The rivet phase (module set down to release) is 4.10 s a module (J 7.12 at 9). A stop is now bound by place 1's set, tack and finish rivets in chain. Physics bay 0: 0 infeasible, no clip, share 0.902 / 0.873. Mixed runs verify (15.22 / 15.30). A KR 10 R1100-2 placement reaches and clears but its 8 kg rivet head is over the arm's 5 kg rated payload.",
+  "recording": "docs/evolution/v52.gif",
+  "layout": {
+    "path": "rover_cell/layouts/rover_cell_line_k.json",
+    "sha256": "3fef3394351266e72c53ff7ee01edb6aaa27ae9c4fb3b6367bbe9e144d285e3b"
+  },
+  "plan": {
+    "path": "rover_cell/plans/rover_cell_line_k.json",
+    "sha256": "c70833d4104753441e052fd874975c9a7adef05c4c59188512916faf6e9b8755"
+  },
+  "scores": "rover_cell/scores/rover_cell_line_k.json",
+  "m8": {
+    "layout": {
+      "path": "rover_cell/layouts/rover_cell_line_k_m8.json",
+      "sha256": "94f10ab91010a61a8c54bccee4bf77fb6f2c1613a32c88db865baeb945f003f8"
+    },
+    "plan": {
+      "path": "rover_cell/plans/rover_cell_line_k_m8.json",
+      "sha256": "65bc0bd08742535c1822b673ede8d6d7010ffbeb4573008c0441b4c95d515ec9"
+    },
+    "scores": "rover_cell/scores/rover_cell_line_k_m8.json"
+  }
+}

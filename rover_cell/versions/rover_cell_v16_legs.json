@@ -1,0 +1,31 @@
+{
+  "id": "v45",
+  "date": "2026-12-07",
+  "commit": "this",
+  "title": "v44 with pin_arm_c's magazine at platform b's +Y end",
+  "direction": "rover-cell",
+  "status": "superseded",
+  "changed": "rover_cell_v15_legs (v44) with pin_arm_c's pin magazine nest (stock pins_2, pin_lane_b's nest_0) moved from y -2.3 to y +2.3 at platform b's +Y end, its pick point 0.051 m above the nest, and pin_arm_c's pins_take stop from -2.0 to +2.0 (tasks 267, 278). Nothing else changed. Twin rover_cell_v16_legs_m8 by make_m8.py.",
+  "why": "At -2.3 pin_arm_c's take met module_arm's rails 0 and 1 and bolt_arm's bolts of them, and stage 1's first module set waited ~28 s for the take and its park (task 267). Planned at both types on two seeds: 371.25 s at 9, 332.26 s at 8, mix 42.08 -> 41.38 s a module (-0.70); seed 2 42.19 -> 41.42 (-0.77); physics bay 0 0 of 177 / 0 of 160 infeasible; see docs/rover-cell-v44-pin-c-magazine/.",
+  "recording": "docs/evolution/v45.gif",
+  "layout": {
+    "path": "rover_cell/layouts/rover_cell_v16_legs.json",
+    "sha256": "87094ddc754fc5c67f598afce38b14a8ff85d1e3e90d737d717ba006f8376bdd"
+  },
+  "plan": {
+    "path": "rover_cell/plans/rover_cell_v16_legs.json",
+    "sha256": "08ca9cdd8894b658731f37a4d8a0c4ee28bcb09e515d00a5008f7a47757deca9"
+  },
+  "scores": "rover_cell/scores/rover_cell_v16_legs.json",
+  "m8": {
+    "layout": {
+      "path": "rover_cell/layouts/rover_cell_v16_legs_m8.json",
+      "sha256": "7111dab82150df7892af7027a48087de54b13b2252df88793b07dc4596f36b06"
+    },
+    "plan": {
+      "path": "rover_cell/plans/rover_cell_v16_legs_m8.json",
+      "sha256": "711ad467cdf9e2e05d4381ac84e77f29caa0916891bfd57b20c79af07107a997"
+    },
+    "scores": "rover_cell/scores/rover_cell_v16_legs_m8.json"
+  }
+}

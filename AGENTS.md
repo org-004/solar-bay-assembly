@@ -55,8 +55,12 @@ widen it only when the new dependency is the right one.
 - **A figure comes from a run** at that commit, never from another agent's summary.
 - **The same result on every machine.** Random draws come from `core/portable_random.h`.
   A test bounds counts, never wall-clock time.
-- **A new chosen layout is a new file.** Add it with `tools/evolution/add.sh`. A registered
-  version never changes.
+- **A new layout is a new file, registered as a candidate** with `tools/evolution/add.sh`
+  (task 452): it adds `rover_cell/versions/<layout>.json` and its recording, nothing another branch
+  edits. A branch cannot know a version's number: name it by its layout; `vNN` is given on `main`
+  by the publish job, in landing order. Making it chosen is `tools/evolution/promote.sh <layout>`,
+  run by the manager or a small task after the candidate has landed and been read: it checks every
+  gate of a chosen version and commits the status flip alone. A registered version never changes.
 - **Structure over prose.** A constraint becomes a test or a check first. Failing that, it
   becomes structure: a package, visibility or an API. A line in this file is the last
   resort. Do not write documents that restate the code.

@@ -12,7 +12,7 @@
 //   3. R2 of 199: a plan made to fail (every move of module_arm_a played at
 //      speed scale 1, above the scales its move_torque_limit of 0.90 gave)
 //      fails the gate on module_arm_a, and tools/evolution/bay_types.py, which
-//      add.sh and pages.py add run before registering a version as chosen,
+//      tools/evolution/promote.sh runs before making a version chosen (task 452),
 //      refuses the version; it refuses a card without the gate too. Since
 //      task 220 rover_cell_v11 (v39) fails the gate on its pin arms, and
 //      bay_types refuses it; task 223's rover_cell_v12 (v40) passes it.

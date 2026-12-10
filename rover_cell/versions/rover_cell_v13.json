@@ -1,0 +1,31 @@
+{
+  "id": "v41",
+  "date": "2026-12-06",
+  "commit": "this",
+  "title": "The motors from KUKA's data, and runs 216, 218 and 221's levers on the corrected v40",
+  "direction": "rover-cell",
+  "status": "superseded",
+  "changed": "rover_cell_v12 (v40) on the motors from KUKA's own data (models/*.xml, task 227: reflected inertia and gear torque from KR C4 controller backups, tasks 229 and 231; servo gains scaled with each joint's inertia), every arm timed one hundredth under its re-measured gate limit (move_torque_limit KR 210 0.87, KR 20 0.89, KR 10 0.92), with run 221's module side (rails 4 and 7 a stage early, stage 3 sets 6, 7, 8, the rail rack beyond platform b's -Y end, module_arm_a's pallet beside platform a), run 216's third KR 20 pin arm pin_arm_c on platform b's deck, and path_tries 16 (run 218); docs/rover-cell-v41/make_candidates.py ms+c+pt16 --as rover_cell_v13.",
+  "why": "First a correction: v40 was timed on our own armature and the URDF's efforts; on KUKA's data (KR 210 armature 1.3-3.7x the inertia at the zero pose, the small arms' 2-3x lower armature, four limits lowered) v40 re-timed (v40c) plans at 455.38 / 418.51 s (seed 2 453.13 / 414.86), mix 52.05 -> 51.41 s a module (seed 2 51.49 -> 51.06). Then the levers on it, screened on bay 0 and planned in full at both types: 414.51 s at 9, 377.11 s at 8, mix 46.57 (seed 2 414.75 / 377.86, 46.62): -4.84 / -4.43 s a module against v40c. Every gate passes at both types on the new motors (torque 0.8900 against 0.90, pin_arm_b j2).",
+  "recording": "docs/evolution/v41.gif",
+  "layout": {
+    "path": "rover_cell/layouts/rover_cell_v13.json",
+    "sha256": "22444995af90a5a65fb174c1017f6bae2dffcc2148106f4f0d372576d7d50b6b"
+  },
+  "plan": {
+    "path": "rover_cell/plans/rover_cell_v13.json",
+    "sha256": "c108ae54835dff74609c383bca7f6e82f1fd9a7f7f26b4b1417be281c05946b0"
+  },
+  "scores": "rover_cell/scores/rover_cell_v13.json",
+  "m8": {
+    "layout": {
+      "path": "rover_cell/layouts/rover_cell_v13_m8.json",
+      "sha256": "eec3ce3dd19f484ed2626f3a173385b74c3a97b42298af95192eec0409a18b73"
+    },
+    "plan": {
+      "path": "rover_cell/plans/rover_cell_v13_m8.json",
+      "sha256": "8578956a477f3d7614b29f16f8ccda6cc5349f846c831cfb29d05897cd88630f"
+    },
+    "scores": "rover_cell/scores/rover_cell_v13_m8.json"
+  }
+}

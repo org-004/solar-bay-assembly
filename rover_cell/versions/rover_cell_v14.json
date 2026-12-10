@@ -1,0 +1,31 @@
+{
+  "id": "v42",
+  "date": "2026-12-07",
+  "commit": "this",
+  "title": "v41 with its moves timed time-optimally and its ways started once the arms are clear",
+  "direction": "rover-cell",
+  "status": "superseded",
+  "changed": "rover_cell_v13 (v41) with task 240's move_time_optimal on every arm (TOPP-RA along each move's own path, smoothed over 0.1 s, the track held to its acceleration; KR 210 0.87, KR 20 0.86, KR 10 0.89 of every motor; legs keep move_torque_limit), task 222's ways_when_clear (a transfer and the bay_out start once every arm going back to wait is clear of the bay and the rover), and pin_arm_a's magazine pick point 0.051 m above its nest (was 0.050). Twin rover_cell_v14_m8 by make_m8.py. Not carried: first_rail_early (0.00 s on v41, run 234), moves_against_motion (task 230, not on main).",
+  "why": "The two levers priced on v41 that gain at least 0.3 s a module on both seeds, planned together at both types: 390.81 s at 9, 354.86 s at 8, mix 46.57 -> 43.86 s a module (-2.70); seed 2 390.09 / 355.12, 46.62 -> 43.84 (-2.79). Better than either alone (240: 44.71 / 44.72; 222: 45.38 / 45.34). The 1 mm stand-off at the nest clears v41's one infeasible step in physics (step 20, 0.049984 -> 0.050983 m) at no cost in the plan: physics_share 0.8082 / 0.8400, 0 infeasible steps at both types. Every gate passes at both types (torque pin_arm_b j2 0.8900 against 0.90). Changeover 9->8 -2.40 s, 8->9 -1.63 s. Evidence: docs/rover-cell-v42/ (task 248).",
+  "recording": "docs/evolution/v42.gif",
+  "layout": {
+    "path": "rover_cell/layouts/rover_cell_v14.json",
+    "sha256": "5eb99ec9a71ee7c3e483677956960f37511d493afce5060bb59aea394f960598"
+  },
+  "plan": {
+    "path": "rover_cell/plans/rover_cell_v14.json",
+    "sha256": "70bc01d2b967d66878bbf190cbada1e4f88fe0c1d4c30c83af76a05004f643e3"
+  },
+  "scores": "rover_cell/scores/rover_cell_v14.json",
+  "m8": {
+    "layout": {
+      "path": "rover_cell/layouts/rover_cell_v14_m8.json",
+      "sha256": "bdca490ba53133e4db7a3d3f5101dfc278f12113032b2f59934fc134c31e8be7"
+    },
+    "plan": {
+      "path": "rover_cell/plans/rover_cell_v14_m8.json",
+      "sha256": "b432d6208e1744d2562612f42290a4e1e9f1814effe9b814423e8f8c7bda7d37"
+    },
+    "scores": "rover_cell/scores/rover_cell_v14_m8.json"
+  }
+}
