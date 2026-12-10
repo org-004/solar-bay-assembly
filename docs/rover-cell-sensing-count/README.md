@@ -65,16 +65,16 @@ kind's miss row, and its modules' later faults must not be counted.
 
 ## Figures
 
-Line Q (v60), seed 1, 153 modules, the rail station level, tab 12 (the KPI's count, written
-with `--write`). Seconds a module over the mix: the scored 16.372 (142.424 s a bay of 9,
-135.897 s a bay of 8, over 17 modules) plus the retries' seconds.
+Line Q (v60), seed 1, 153 modules, the rail station level, tab 12, on task 484's grip model
+and wet share (the KPI's count, written with `--write`). Seconds a module over the mix: the
+scored 16.372 (142.424 s a bay of 9, 135.897 s a bay of 8, over 17 modules) plus the retries'.
 
 | Miss rate a try | All faults | per 1,000 | Line stops | Recovered | Sensing faults | per 1,000 | Retries' s a module | s a module (gate < 18.0) |
 |---|---|---|---|---|---|---|---|---|
-| 0 | 51 | 333.3 | 51 | 0 | 0 | 0.0 | 0.000 | 16.372 |
-| 0.1 % | 52 | 339.9 | 51 | 1 | 1 | 6.5 | 0.007 | 16.378 |
-| **1 % (planning value, the record)** | **65** | **424.8** | 51 | 14 | 14 | 91.5 | 0.092 | **16.463** |
-| 5 % | 109 | 712.4 | 51 | 58 | 58 | 379.1 | 0.386 | 16.757 |
+| 0 | 32 | 209.2 | 32 | 0 | 0 | 0.0 | 0.000 | 16.372 |
+| 0.1 % | 33 | 215.7 | 32 | 1 | 1 | 6.5 | 0.007 | 16.378 |
+| **1 % (planning value, the record)** | **46** | **300.7** | 32 | 14 | 14 | 91.5 | 0.092 | **16.463** |
+| 5 % | 90 | 588.2 | 32 | 58 | 58 | 379.1 | 0.386 | 16.757 |
 
 Sensing faults by look kind and cause: every one is a look retried and saved (`look_retried`,
 cause `look_miss_<kind>`); no look missed on all three tries, no coarse look off its room and no
@@ -84,7 +84,7 @@ fault whose largest term is a camera row, at any rate.
 |---|---|---|---|---|
 | rail (L1) | 171 | 1 | 1 | 11 |
 | module (L2) | 153 | 0 | 0 | 1 |
-| rivet (L3) | 408 | 0 | 8 | 20 |
+| rivet (L3) | 484 | 0 | 8 | 20 |
 | nut (L4) | 171 | 0 | 1 | 10 |
 | pallet (L5) | 153 | 0 | 4 | 15 |
 | rover stop (L6) | 108 | 0 | 0 | 1 |
@@ -94,14 +94,20 @@ fault whose largest term is a camera row, at any rate.
   re-based rows move the tightest margin, the rail tab across, from 0.060 to 0.058 mm of room
   (0.870 of 0.928 mm, bay 1 of 8, rail 1; hole scatter is its largest term, as in 428).
 - **Every sensing fault is a recovered retry; no look is missed on all three tries** at any
-  rate over 153 modules (1,164 looks). With misses independent, a look is lost at rate³:
+  rate over 153 modules (1,240 looks). With misses independent, a look is lost at rate³:
   1.25e-4 a look at 5 %.
-- **The other faults do not move**: 51 `grip_slip` on wet glass at every rate (the KPI was
-  51 in 153 = 333.3). Without misses the count is the record before this task.
+- **The other faults do not move**: 32 `grip_slip` on wet glass at every rate. Without misses
+  the count is main's before this task on this tree (32 in 153 = 209.2; the record committed
+  before, 51 in 153 = 333.3, was counted on 419's grip model and was not recounted by 484).
 - **Gates at the planning value:** 16.463 s a module (< 18.0); the platforms carry no new
   kilograms (7,104.9 / 6,287.5 kg against 10,700); C16: the least clearance in physics is
   52.240 mm against 50 (2,232 checks): looks and retries add no motion in physics.
-- Looks made a module: 7.61 of the 8.94 planned: a module that slipped (51) makes no rivet look.
+- Looks made a module: 8.10 of the 8.94 planned: a module that slipped (32) makes no rivet look.
+
+**Line Q with SAXM cups** (`rover_cell_line_q_saxm`, task 484's candidate, which slips 0 in
+153): the same count gives 0 / 1 / 15 / 60 faults at 0 / 0.1 / 1 / 5 % a try (0 / 6.5 / 98.0 /
+392.2 per 1,000), every one a recovered retry, and 16.415 + 0.098 = 16.513 s a module at 1 %.
+On that line the looks' misses are the whole count.
 
 ### What a bench test must show (R4)
 
@@ -113,18 +119,18 @@ every other kind at 0, from the same count with `--reuse 100` (15,300 modules, 1
 |---|---|---|
 | rail (L1, PRO S) | 1.12 | 0.066 % |
 | module (L2, PRO S) | 1.00 | 0.086 % |
-| rivet (L3, 2D) | 3.46 | 0.036 % |
+| rivet (L3, 2D) | 3.64 | 0.035 % |
 | nut (L4, 2D) | 1.12 | 0.089 % |
 | pallet (L5, stereo) | 1.00 | 0.082 % |
 | rover stop (L6, stereo) | 0.71 | 0.173 % |
-| **every kind at one rate** | 8.40 | **0.012 %** |
+| **every kind at one rate** | 8.58 | **0.011 %** |
 
 So every recovered retry counts, a sensing figure of 1 per 1,000 needs every look to miss
-about 1 try in 8,500 (0.012 %), a bench test of tens of thousands of tries a kind to show it.
+about 1 try in 8,800 (0.011 %), a bench test of tens of thousands of tries a kind to show it.
 Line stops alone are far less sensitive: with two retries the same 15,300 modules show
 `look_missed` at 0, 0, 0 and 15 (0.98 per 1,000) at 0, 0.1, 1 and 5 % a try. At the planning
-value, 1 %, the sensing faults are 83.8 per 1,000 on 15,300 modules (91.5 on the record's 153),
-all recovered, +0.085 s a module.
+value, 1 %, the sensing faults are 85.4 per 1,000 on 15,300 modules (91.5 on the record's 153),
+all recovered, +0.087 s a module; at 5 %, 428.7 per 1,000 and +0.452 s (16.824 s a module).
 
 ## Assumptions
 
