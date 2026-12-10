@@ -126,8 +126,9 @@ cc_test(
 # task 261: two modules on a shared rail (bay/shared_rail_physics_test.cc).
 cc_test(
     name = "locate_physics_test",
-    size = "medium",
-    # 177 s alone, over 300 s under a full check.sh beside other slots (task 264).
+    # 177 s alone, over 300 s under a full check.sh beside other slots (task 264);
+    # 174 s alone in a slot (task 451): the slow tier, tools/check.sh --slow.
+    size = "large",
     timeout = "long",
     srcs = [
         "locate_physics_test.cc",

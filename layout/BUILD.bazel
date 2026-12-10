@@ -1924,7 +1924,9 @@ cc_test(
 # checker's report is made twice here and each plan verified once.
 cc_test(
     name = "verify_rail_take_test",
-    size = "medium",
+    # 69 s alone in a slot, over 300 s beside the other layout tests (task 451):
+    # the slow tier, tools/check.sh --slow.
+    size = "large",
     srcs = ["verify_rail_take_test.cc"],
     data = LAYOUT_ONLY_FILES + LAYOUT_MODEL_FILES + PLAN_FILES,
     env = LAYOUT_ENV | {"PLAN_DIR": "rover_cell/plans"},
