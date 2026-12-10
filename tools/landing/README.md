@@ -67,7 +67,7 @@ for less motion):
   maker's part, as the traditional way.
 
 Each carries a boxed price: one joint's parts in US dollars, the high end of an estimate
-(`JOINT_PRICE` in `build.py`). None is a quote, and the page says so. They rest on resellers'
+(`JOINT_PRICE` in `build.py`). None is a quote; the page calls them our high estimates. They rest on resellers'
 list prices for boxes of zinc-plated steel parts, read on 2026-12-10, and on our own estimates:
 
 | Box | What it adds up | Found | Estimated |
