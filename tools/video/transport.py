@@ -1,28 +1,33 @@
 #!/usr/bin/env python3
-"""The working system on its trucks (task 338): the chosen cell stowed on its tilt-bed trailer(s),
-the reference fleet of rovers on flatbeds, and the whole system in a row, counted and drawn.
+"""The working system on its trucks (task 338): the chosen cell stowed on its rollbacks, the reference
+fleet of rovers on its rigs, and the whole system in a row, counted and drawn.
 
     tools/video/transport.sh                # remake the pictures and the record (one command)
     python3 -I tools/video/transport.py --figures   # print the counts from the tree (needs the
                                                     # record's stowed height), change nothing
+    python3 -I tools/video/transport.py --check     # exit 1 when any truck at the tree is over a limit
 
-What it reads: docs/transport/vehicles.json (trucks, trailers, skid, person, limits, each value
-published, derived or ours with its source), the chosen version of rover_cell/versions.json and its
-scorecard (each platform's mass in transit), interfaces/rover_envelope.json (the rover's size and
-mass), site/reference_site.json (the reference fleet) and the checker's transport rows of the chosen
-layout (the stowed height; `check_layout <layout> --checks transport`, run by the full remake).
+What it reads: docs/transport/vehicles.json (trucks, trailers, skid, person, limits, loading rules, each
+value published, derived or ours with its source), the chosen version of rover_cell/versions.json and its
+scorecard (each platform's mass in transit), interfaces/rover_envelope.json (the rover's size, its mass
+everything counted and its lashing eyes), site/reference_site.json (the reference fleet) and the
+checker's transport rows of the chosen layout (the stowed height; `check_layout <layout> --checks
+transport`, run by the full remake).
 
 What it counts: since task 422 each platform goes on its own truck (the owner, 2026-12-09), a tandem
-low-deck (LCG) rollback (run 413, `docs/transport/two-trucks/` on branch
-org/413-find-the-truck-that-carries, c47189e), and is checked for its mass on the deck against the
-10,700 kg gate (bay/flat_rack.h), its drive tandem's load against 34,000 lb (23 CFR 658.17) by
-run 413's statics with the platform's own centre of mass along the skid (from the mass rows,
-rover_cell/mass/rows.csv, each row placed by the layout where it names an arm or an item; see
-`along`), its stowed top on the 47.25 in deck against 13 ft 6 in and its width against 102 in. A
-platform over any of them is not legal, and docs/transport/transport_test.py fails for the chosen
-version. The winch pull to load it is reported beside (not a road limit). Rovers go on flatbeds as
-many as the deck's length, width and payload take. Each truck's margins are its limit less its
-figure; the tightest is the least as a share of its limit.
+low-deck (LCG) rollback (run 413, `docs/transport/two-trucks/`), and is checked for its mass on the deck
+against the 10,700 kg gate (bay/flat_rack.h), its drive tandem's load against 34,000 lb (23 CFR 658.17)
+by run 413's statics with the platform's own centre of mass along the skid (from the mass rows,
+rover_cell/mass/rows.csv, each row placed by the layout where it names an arm or an item; see `along`),
+its stowed top on the 47.25 in deck against 13 ft 6 in and its width against 102 in. The winch pull to
+load it is reported beside (not a road limit). Since task 434 the rovers go as run 429's way W2 (adopted,
+C15): two in single file on a Horizon 40 ft full-tilt gooseneck behind a Ford F-450 DRW pickup, each rig
+checked for C16's 50 mm along (between rovers, after both rovers' stop errors) and to the deck's ends and
+sides, a person's reach from the ground to every lashing eye, the eyes' rating, the pickup's payload,
+GCWR and gooseneck rating, the trailer's GVWR and axles, the rover's climb onto the tilted deck, and
+height (`rover_rig`). A truck over any limit is not legal: `--check` and docs/transport/transport_test.py
+fail. Each truck's margins are its limit less its figure (or its figure less a least limit); the
+tightest is the least as a share of its limit.
 
 What it draws (layout/view_dress.h, through //layout:viewer_layout --dress): the cell is the
 layout's own stowed model (`--state stowed`: everything that travels, the arms at their stow
@@ -46,6 +51,7 @@ SITE = "site/reference_site.json"
 MASS_ROWS = "rover_cell/mass/rows.csv"
 LB = 0.45359237        # kg a lb
 IN = 0.0254            # m an inch
+FT = 0.3048            # m a foot
 TRUCK_PITCH_M = 4.2    # ours, drawing only: trucks parked side by side, centre to centre
 PICTURE_W, PICTURE_H = 1440, 720   # rendered; written at WIDTH px
 WIDTH = 1200
@@ -82,14 +88,19 @@ def card_measure(card, name):
 
 
 def envelope(root=ROOT):
-    """The rover from the envelope: dimensions, and its mass with every addition the envelope
-    lists at its heaviest (steering, drive, sensors, the suspension since task 355, the battery since task 362)."""
+    """The rover from the envelope: dimensions, its lashing eyes (task 434) and its mass everything counted
+    (`mass_counted`, which the envelope's test holds equal to mass and every addition: steering, drive,
+    sensors, suspension, battery, the frame's masts, carriages and wheels, the eyes)."""
     f = {x["name"]: x["value"] for x in load(ENVELOPE, root)["fields"]}
-    mass = (f["mass"] + f["steering_added_mass_max"] + f["drive_added_mass_max"] + f["sensors_mass"]
-            + f["suspension_added_mass"] + f["battery_added_mass"])
     return {"length_m": f["length"], "width_m": f["width"], "height_m": f["height"],
             "clearance_m": f["ground_clearance"], "track_m": f["track"], "wheelbase_m": f["wheelbase"],
-            "mast_y_m": f["mast_y_max"], "mass_kg": round(mass, 1)}
+            "tyre_od_m": f["tyre_outside_diameter"], "steer_lock_rad": f["steering_lock"],
+            "mast_y_m": f["mast_y_max"], "tube_axis_min_m": f["tube_axis_height_min"],
+            "mass_kg": round(f["mass_counted"], 1), "drive_force_start_n": f["drive_force_start"],
+            "rolling_resistance": f["drive_rolling_resistance"],
+            "tie_downs": {"count": int(f["tie_down_count"]), "x_m": f["tie_down_x"], "y_m": f["tie_down_y"],
+                          "z_m": f["tie_down_z"], "protrusion_m": f["tie_down_protrusion"],
+                          "wll_n": f["tie_down_working_load_limit"], "added_mass_kg": f["tie_down_added_mass"]}}
 
 
 def fleet_size(root=ROOT):
@@ -260,35 +271,140 @@ def cell_trucks(data, loads, stowed_top, com):
     return [platform_truck(data, s, loads[s], com[s], stowed_top[s]) for s in sorted(loads)]
 
 
-def rover_trucks(data, rover, fleet, way):
-    """Rovers on 53 ft flatbeds as `way` (today or proposed) packs them."""
-    lim, fb = data["limits"], data["flatbed"]
-    w = data["rovers"][way]
-    width = val(w["body_width_m"]) if w.get("body_width_m") else rover["width_m"]
-    gap = val(w["gap_along_m"])
-    across = val(w["gap_across_m"]) if w.get("gap_across_m") else 0.0
-    in_file = int((val(fb["length_m"]) + gap) // (rover["length_m"] + gap))
-    abreast = max(1, int((val(lim["width_m"]) + across) // (width + across) + 1e-9))
-    by_mass = int(val(fb["payload_kg"]) // rover["mass_kg"])
-    per_load = min(in_file * abreast, by_mass)
-    tare = val(lim["gross_kg"]) - val(fb["payload_kg"])   # tractor and trailer: the payload's complement
-    trucks, left = [], fleet
+G = 9.81
+LBF = 4.4482216    # N a lbf
+
+
+def limit_margins(figures):
+    """Each figure against its limit: an upper limit ("max") leaves limit less figure, a lower one ("min")
+    figure less limit; the tightest is the least margin as a share of its limit."""
+    out = {}
+    for k, (fig, lim, unit, kind) in figures.items():
+        m = lim - fig if kind == "max" else fig - lim
+        out[k] = {"figure": round(fig, 4), "limit": round(lim, 4), "margin": round(m, 4), "unit": unit, "kind": kind}
+    t = min(out, key=lambda k: out[k]["margin"] / abs(out[k]["limit"]))
+    return out, t
+
+
+def climb_deg(rover, grip):
+    """The steepest deck the rover drives up unladen (run 429): by its drive's start force against its weight
+    and rolling resistance, and by grip; the lesser."""
+    w = rover["mass_kg"] * G
+    crr = rover["rolling_resistance"]
+    by_force = 0.0
+    for i in range(4500):
+        a = math.radians(i * 0.01)
+        if w * (math.sin(a) + crr * math.cos(a)) <= rover["drive_force_start_n"]:
+            by_force = i * 0.01
+    by_grip = math.degrees(math.atan(grip - crr))
+    return min(by_force, by_grip), by_force, by_grip
+
+
+def most_in_file(deck_len, over, planned, stop):
+    """How many rovers in single file a deck takes with its free length shared evenly by the n + 1 spaces, each
+    end at least `planned` and each gap between two rovers at least `planned` + `stop` (both rovers' errors)."""
+    n = 0
+    while True:
+        k = n + 1
+        s = (deck_len - k * over) / (k + 1)
+        if s < planned - 1e-9 or (k > 1 and s < planned + stop - 1e-9):
+            return n
+        n = k
+
+
+RIG_BASIS = {
+    "gap along": "C16 50 mm (the owner's); the stop error +-0.10 m (run 166) taken for both rovers",
+    "deck end": "C16 50 mm; one rover's stop error +-0.10 m (run 166)",
+    "deck side": "C16 50 mm; one rover's stop error +-0.10 m (run 166); the deck 102 in (pub, Horizon)",
+    "tie-down reach in": "ours: run 429's reach rule, 0.70 m in from where a person stands; the eye on the body's side "
+                         "(the envelope's tie_down_x), the deck 102 in (pub)",
+    "tie-down reach up": "ours: run 429's reach rule, 1.60 m up; the deck 38 in (pub, Horizon), the eye 0.35 m up "
+                         "(envelope tie_down_z, ours)",
+    "tie-downs": "pub: 49 CFR 393.110(b), at least 3; 4 adopted from 393.130(c)",
+    "eye rating": "pub: 3/8 in grade 70 chain 6,600 lb WLL (49 CFR 393.108) against the eye's 8,000 daN (RUD LRBS)",
+    "pickup payload": "pub: Ford's 4,473 lb payload and 15 % pin; the crew 300 lb ours; the tare pub (Big Tex) + "
+                      "500 lb ours",
+    "trailer GVWR": "pub: Horizon's 25,900 lb; the tare pub (Big Tex's heaviest 25GN) + 500 lb tilt gear, ours",
+    "trailer axles": "pub: Horizon's 2 x 12,000 lb; 85 % of the loaded trailer on them (Ford's 15 % pin)",
+    "gooseneck towing": "pub: Ford's 32,900 lb gooseneck rating",
+    "GCWR": "pub: Ford's 43,500 lb",
+    "climb": "ours: the tilted deck at most 15 deg (no maker publishes it); the climb derived from the envelope's "
+             "drive_force_start and rolling resistance at the rover's mass (by grip, deck 0.5 ours, 22.8 deg)",
+    "height": "pub: 13 ft 6 in (FHWA); the deck 38 in (pub)",
+}
+
+
+def rover_rig(data, rover, k):
+    """One rig of run 429's way W2 with k rovers in single file: each limit, its figure and margin, and
+    whether all hold. The deck's free length is shared evenly by the k + 1 spaces (ends and gaps); each rover
+    stops within stop_error of its mark, so two rovers may close by twice it and a rover and a deck end or
+    side by once; C16 must be left after that. A person on the ground reaches every lashing eye (the
+    envelope's tie_down_*), no higher and no farther in than run 429's rule. The pickup's payload carries the
+    crew and the pin's share of the loaded trailer; the trailer's GVWR, axles, the pickup's gooseneck rating
+    and GCWR are its makers'. The rover must climb the tilted deck under its own power."""
+    pu, gn, ld, lim = data["pickup"], data["gooseneck"], data["loading"], data["limits"]
+    deck_len = val(gn["deck_ft"]) * FT
+    deck_w = val(gn["width_in"]) * IN
+    deck_h = val(gn["deck_height_in"]) * IN
+    over_len = rover["wheelbase_m"] + rover["tyre_od_m"]                      # over the wheels
+    over_w = max(rover["width_m"], rover["track_m"] + val(ld["tyre_width_in_service_m"]))
+    stop, c16 = val(ld["stop_error_m"]), val(ld["c16_m"])
+    space = (deck_len - k * over_len) / (k + 1)
+    side = (deck_w - over_w) / 2.0
+    td = rover["tie_downs"]
+    eye_in = deck_w / 2.0 - td["x_m"]
+    eye_up = deck_h + td["z_m"]
+    trailer_lb = val(gn["tare_lb"]) + val(gn["tilt_gear_lb"]) + k * rover["mass_kg"] / LB
+    pin_lb = val(pu["pin_share"]) * trailer_lb
+    truck_lb = val(pu["gvwr_lb"]) - val(pu["payload_lb"]) + val(pu["crew_lb"]) + pin_lb
+    climb, by_force, by_grip = climb_deg(rover, val(ld["deck_grip"]))
+    figs = {}
+    if k > 1:
+        figs["gap along"] = (space - 2 * stop, c16, "m", "min")
+    figs["deck end"] = (space - stop, c16, "m", "min")
+    figs["deck side"] = (side - stop, c16, "m", "min")
+    figs["tie-down reach in"] = (eye_in, val(ld["reach_in_m"]), "m", "max")
+    figs["tie-down reach up"] = (eye_up, val(ld["reach_up_m"]), "m", "max")
+    figs["tie-downs"] = (td["count"], val(ld["tiedowns_min"]), "", "min")
+    figs["eye rating"] = (val(ld["chain_wll_lb"]), td["wll_n"] / LBF, "lb", "max")
+    figs["pickup payload"] = (val(pu["crew_lb"]) + pin_lb, val(pu["payload_lb"]), "lb", "max")
+    figs["trailer GVWR"] = (trailer_lb, val(gn["gvwr_lb"]), "lb", "max")
+    figs["trailer axles"] = ((1 - val(pu["pin_share"])) * trailer_lb, val(gn["axles_lb"]), "lb", "max")
+    figs["gooseneck towing"] = (trailer_lb, val(pu["gooseneck_max_lb"]), "lb", "max")
+    figs["GCWR"] = (truck_lb + trailer_lb, val(pu["gcwr_lb"]), "lb", "max")
+    figs["climb"] = (val(gn["tilt_max_deg"]), climb, "deg", "max")
+    figs["height"] = (deck_h + rover["height_m"], val(lim["height_m"]), "m", "max")
+    m, t = limit_margins(figs)
+    for key in m:
+        m[key]["basis"] = RIG_BASIS[key]
+    return {"trailer": gn["name"], "truck": pu["name"], "rovers": k, "load_kg": round(k * rover["mass_kg"], 1),
+            "trailer_lb": round(trailer_lb, 1), "pin_lb": round(pin_lb, 1), "space_m": round(space, 4),
+            "side_m": round(side, 4), "over_length_m": round(over_len, 4), "over_width_m": round(over_w, 4),
+            "eye_in_m": round(eye_in, 4), "eye_up_m": round(eye_up, 4),
+            "climb_deg": {"limit": round(climb, 2), "by_force": round(by_force, 2), "by_grip": round(by_grip, 2)},
+            "height_m": m["height"]["figure"], "legal": all(x["margin"] >= 0 for x in m.values()),
+            "margins": m, "tightest": t}
+
+
+def rover_rigs(data, rover, fleet):
+    """The fleet on run 429's way W2 (task 434): rovers_a_rig in single file on each full-tilt gooseneck behind
+    a pickup, as many rigs as the fleet needs. A rig over any limit is not legal, and transport.py --check and
+    docs/transport/transport_test.py fail."""
+    ld, gn = data["loading"], data["gooseneck"]
+    per = int(val(ld["rovers_a_rig"]))
+    rigs, left = [], fleet
     while left > 0:
-        n = min(per_load, left)
-        left -= n
-        files = math.ceil(n / abreast)
-        figs = {"gross": (tare + n * rover["mass_kg"], val(lim["gross_kg"]), "kg"),
-                "height": (val(fb["deck_height_m"]) + rover["height_m"], val(lim["height_m"]), "m"),
-                "width": (abreast * width + (abreast - 1) * across, val(lim["width_m"]), "m"),
-                "deck length": (files * rover["length_m"] + (files - 1) * gap, val(fb["length_m"]), "m")}
-        m, t = margins(figs)
-        trucks.append({"trailer": fb["name"], "rovers": n, "abreast": abreast,
-                       "load_kg": round(n * rover["mass_kg"], 1), "gross_kg": round(m["gross"]["figure"], 1),
-                       "height_m": m["height"]["figure"], "legal": all(x["margin"] >= 0 for x in m.values()),
-                       "margins": m, "tightest": t})
-    return {"form": w["form"], "how": w["how"], "body_width_m": width, "in_file": in_file,
-            "abreast": abreast, "by_mass": by_mass, "per_load": per_load, "trucks": trucks,
-            "count": len(trucks)}
+        k = min(per, left)
+        left -= k
+        rigs.append(rover_rig(data, rover, k))
+    over_len = rover["wheelbase_m"] + rover["tyre_od_m"]
+    most = most_in_file(val(gn["deck_ft"]) * FT, over_len, val(ld["planned_gap_m"]), val(ld["stop_error_m"]))
+    minutes, people = val(ld["minutes_a_rig"]), int(val(ld["people_a_rig"]))
+    return {"way": ld["way"], "how": ld["how"], "per_load": per, "most_the_deck_takes": most,
+            "trucks": rigs, "count": len(rigs), "vehicles_a_rig": 2,
+            "loading": {"minutes_a_rig": minutes, "people_a_rig": people,
+                        "person_hours": round(len(rigs) * minutes * people / 60.0, 2),
+                        "elapsed_h_one_crew": round(len(rigs) * minutes / 60.0, 2)}}
 
 
 def figures(root, stowed_top):
@@ -300,14 +416,23 @@ def figures(root, stowed_top):
     fleet = fleet_size(root)
     centres = along(root, layout, val(data["skid"]["length_m"]) / 2.0)
     cell = cell_trucks(data, loads, stowed_top, {k: centres[k]["com_m"] for k in loads})
-    today = rover_trucks(data, rover, fleet, "today")
-    proposed = rover_trucks(data, rover, fleet, "proposed")
+    rigs = rover_rigs(data, rover, fleet)
     return {"version": vid, "layout": layout,
             "cell": {"mass_kg": card_measure(card, "mass_in_transit_kg"), "loads_kg": loads,
                      "stowed_top_m": stowed_top, "centre_of_mass": centres, "trucks": cell, "count": len(cell)},
-            "rover": rover, "fleet": fleet, "rovers_today": today, "rovers_proposed": proposed,
-            "system_trucks": len(cell) + today["count"],
-            "system_trucks_proposed": len(cell) + proposed["count"]}
+            "rover": rover, "fleet": fleet, "rovers": rigs,
+            "system_trucks": len(cell) + rigs["count"]}
+
+
+def failures(fig):
+    """Every truck of the record over a limit, in words; empty when all travel legally."""
+    out = []
+    for t in fig["cell"]["trucks"] + fig["rovers"]["trucks"]:
+        if not t["legal"]:
+            over = ["%s %s %s (limit %s)" % (k, m["figure"], m["unit"], m["limit"])
+                    for k, m in t["margins"].items() if m["margin"] < 0]
+            out.append("%s, %s: %s" % (t["trailer"], t.get("skids") or "%d rovers" % t["rovers"], "; ".join(over)))
+    return out
 
 
 # ---------------------------------------------------------------- drawing
@@ -329,23 +454,6 @@ STEEL = [0.45, 0.47, 0.5, 1]
 GRATING = [0.62, 0.64, 0.66, 1]
 ROVER = [0.95, 0.75, 0.15, 1]
 MAST = [0.3, 0.32, 0.36, 1]
-
-
-def tractor(data, xc, y_nose):
-    t = data["tractor"]
-    L, H, r = val(t["length_m"]), val(t["cab_height_m"]), val(t["wheel_radius_m"])
-    y0 = y_nose - val(t["fifth_wheel_overlap_m"])   # the tractor's rear
-    y1 = y0 + L                                     # its front bumper
-    g = [box((xc, (y0 + y1) / 2, 0.85), (0.5, L / 2, 0.15), CHASSIS, "tractor frame"),
-         box((xc, y1 - 1.0, 1.35), (1.2, 1.0, 0.45), CAB, "tractor hood"),
-         box((xc, y1 - 2.9, (H + 1.0) / 2), (1.24, 0.95, (H - 1.0) / 2), CAB, "tractor cab"),
-         box((xc, y1 - 2.0, 0.35 + 1.0), (0.4, 0.05, 0.5), CHASSIS, "exhaust stack"),
-         box((xc, y0 + 1.0, 1.12), (0.6, 0.6, 0.05), CHASSIS, "fifth wheel"),
-         box((xc, y1 + 0.05, 0.75), (1.22, 0.08, 0.22), CHASSIS, "bumper")]
-    for y in (y1 - 1.3, y0 + 1.6, y0 + 0.3):
-        for s in (-1, 1):
-            g.append(wheel(xc + s * 0.95, y, r, 0.55))
-    return g
 
 
 def rollback(data, xc):
@@ -373,17 +481,6 @@ def rollback(data, xc):
     return g
 
 
-def flatbed(data, xc, y_nose):
-    fb = data["flatbed"]
-    L, dh, W, r = val(fb["length_m"]), val(fb["deck_height_m"]), val(fb["width_m"]), val(fb["wheel_radius_m"])
-    g = [box((xc, y_nose - L / 2, dh - 0.06), (W / 2, L / 2, 0.06), DECK, "flatbed deck"),
-         box((xc, y_nose - L / 2, dh - 0.3), (0.45, L / 2, 0.18), CHASSIS, "flatbed main beams")]
-    for y in (y_nose - L + 1.2, y_nose - L + 2.5):
-        for s in (-1, 1):
-            g.append(wheel(xc + s * 0.95, y, r, 0.55))
-    return g + tractor(data, xc, y_nose)
-
-
 def skid(data, xc, yc, z0):
     """Run 325's skid from its dimensions, its underside at z0."""
     s = data["skid"]
@@ -401,21 +498,61 @@ def skid(data, xc, yc, z0):
     return g
 
 
-def rover_geoms(data, rover, xc, yc, z0, width):
-    """Today's or a proposed rover from the envelope's dimensions, masts down, its centre at (xc, yc)."""
-    rv = data["rovers"]
-    L, cl, top = rover["length_m"], rover["clearance_m"], val(rv["body_top_m"])
-    r, tr, wb, my, h = val(rv["wheel_radius_m"]), rover["track_m"], rover["wheelbase_m"], rover["mast_y_m"], rover["height_m"]
-    g = [box((xc, yc, z0 + (cl + top) / 2), (width / 2, L / 2, (top - cl) / 2), ROVER, "rover body")]
-    for y in (-my, my):
-        g.append(box((xc, yc + y, z0 + (top + h - 0.05) / 2), (0.12, 0.12, (h - 0.05 - top) / 2 + 0.02), MAST,
-                     "mast, lowered"))
-        g.append(box((xc, yc + y, z0 + h - 0.025), (0.2, 0.15, 0.025), MAST, "cradle"))
-    for y in (-wb / 2, wb / 2):
+def pickup_rig(data, xc):
+    """A rover rig from its dimensions: the gooseneck's deck front at y = 0 and its deck behind (-y), its
+    neck ahead over the pickup's box, the pickup's rear axle under the hitch."""
+    pu, gn = data["pickup"], data["gooseneck"]
+    L, dh, W = val(gn["deck_ft"]) * FT, val(gn["deck_height_in"]) * IN, val(gn["width_in"]) * IN
+    neck, r = val(gn["neck_m"]), val(gn["wheel_radius_m"])
+    hitch = val(pu["hitch_ahead_m"])
+    g = [box((xc, -L / 2, dh - 0.06), (W / 2, L / 2, 0.06), DECK, "gooseneck tilt deck"),
+         box((xc, -L / 2, dh - 0.24), (0.45, L / 2, 0.12), CHASSIS, "gooseneck main beams"),
+         box((xc, neck / 2, dh + 0.55), (0.55, neck / 2, 0.12), CHASSIS, "gooseneck neck"),
+         box((xc, 0.05, dh + 0.3), (W / 2, 0.05, 0.3), CHASSIS, "gooseneck front"),
+         box((xc, hitch, dh + 0.25), (0.12, 0.12, 0.3), CHASSIS, "gooseneck coupler")]
+    for y in (-L + 1.6, -L + 2.6):
         for s in (-1, 1):
-            g.append(wheel(xc + s * tr / 2, yc + y, r, 0.165))
-            g[-1]["pos"][2] = round(z0 + r, 4)
+            g.append(wheel(xc + s * 0.95, y, r, 0.5))
+    PL, wb, H, PW, pr = (val(pu["length_m"]), val(pu["wheelbase_m"]), val(pu["cab_height_m"]), val(pu["width_m"]),
+                         val(pu["wheel_radius_m"]))
+    rear_axle = hitch
+    front_axle = rear_axle + wb
+    y0 = rear_axle - (PL - wb) / 2.0 - 0.15    # its rear bumper
+    y1 = y0 + PL                               # its front bumper
+    g += [box((xc, (y0 + y1) / 2, 0.62), (0.45, PL / 2, 0.12), CHASSIS, "pickup frame"),
+          box((xc, (y0 + rear_axle + 1.3) / 2, 0.98), (PW / 2, (rear_axle + 1.3 - y0) / 2, 0.25), CAB, "pickup box"),
+          box((xc, front_axle - 0.75, (H + 0.75) / 2), (0.99, 1.05, (H - 0.75) / 2), CAB, "pickup cab"),
+          box((xc, (front_axle + 0.3 + y1) / 2, 1.1), (0.99, (y1 - front_axle - 0.3) / 2, 0.3), CAB, "pickup hood"),
+          box((xc, y1, 0.6), (1.0, 0.06, 0.18), CHASSIS, "bumper")]
+    for y, s_list in ((front_axle, (-0.85, 0.85)), (rear_axle, (-0.95, -0.65, 0.65, 0.95))):
+        for s in s_list:
+            g.append(wheel(xc + s, y, pr, 0.28))
     return g
+
+
+def rover_dress(data, rover, x, y, z):
+    """A rover with the rover's look (viewer/rover_look.h, task 432), drawn by the viewer from the
+    envelope's dimensions: its centre on the deck at (x, y, z), masts down."""
+    ld = data["loading"]
+    return {"pos": [round(x, 4), round(y, 4), round(z, 4)], "width": rover["width_m"], "length": rover["length_m"],
+            "body_bottom": rover["clearance_m"], "body_top": val(ld["rover_body_top_m"]), "track": rover["track_m"],
+            "wheelbase": rover["wheelbase_m"], "steer_lock": rover["steer_lock_rad"],
+            "mast_y": [-rover["mast_y_m"], rover["mast_y_m"]], "tube_axis": rover["tube_axis_min_m"],
+            "tube_radius": val(ld["tube_radius_m"]), "what": "rover, masts down"}
+
+
+def rovers_on_rigs(data, fig, x0):
+    """The rigs side by side from x0, each with its rovers in file, as the record spaces them."""
+    dh = val(data["gooseneck"]["deck_height_in"]) * IN
+    over = fig["rover"]["wheelbase_m"] + fig["rover"]["tyre_od_m"]
+    geoms, rovers = [], []
+    for i, t in enumerate(fig["rovers"]["trucks"]):
+        xc = x0 + i * TRUCK_PITCH_M
+        geoms += pickup_rig(data, xc)
+        for k in range(t["rovers"]):
+            yc = -(t["space_m"] + over / 2.0) - k * (over + t["space_m"])
+            rovers.append(rover_dress(data, fig["rover"], xc, yc, dh))
+    return geoms, rovers
 
 
 def person(data, x, y):
@@ -464,31 +601,11 @@ def cell_on_trucks(root, data, fig, x0=0.0):
     return geoms, moves
 
 
-def rovers_on_trucks(data, fig, way, x0):
-    rv = fig["rovers_%s" % way]
-    fb = data["flatbed"]
-    dh = val(fb["deck_height_m"])
-    gap = val(data["rovers"][way]["gap_along_m"])
-    across = val(data["rovers"][way]["gap_across_m"]) if data["rovers"][way].get("gap_across_m") else 0.0
-    w = rv["body_width_m"]
-    geoms = []
-    for i, t in enumerate(rv["trucks"]):
-        xc = x0 + i * TRUCK_PITCH_M
-        geoms += flatbed(data, xc, 0.0)
-        for k in range(t["rovers"]):
-            f, a = divmod(k, t["abreast"])
-            x = xc + (a - (t["abreast"] - 1) / 2) * (w + across)
-            yc = -0.15 - fig["rover"]["length_m"] / 2 - f * (fig["rover"]["length_m"] + gap)
-            geoms += rover_geoms(data, fig["rover"], x, yc, dh, w)
-    return geoms
-
-
 PICTURES = {
     "cell": "the chosen cell stowed on its trucks, one platform a tandem LCG rollback",
     "working": "the same cell set down and working, from the same camera",
-    "fleet": "the reference fleet on its trucks, today's rover",
-    "fleet_proposed": "the fleet on its trucks with the rover 328 proposes (proposed)",
-    "system": "the whole working system on the road",
+    "fleet": "the reference fleet on its rigs: two rovers in file on each full-tilt gooseneck behind a pickup (W2)",
+    "system": "the whole working system on the road: the platforms' 2 rollbacks and the rovers' rigs, a person for scale",
 }
 
 
@@ -512,27 +629,25 @@ def dressings(root, data, fig):
                       "state": ["--play", "--from-time", str(data.get("working_time_s", 130.0))],
                       "camera": {"lookat": [0.0, -1.3, c["lookat"][2]], "distance": c["distance"],
                                  "azimuth": c["azimuth"], "elevation": c["elevation"]}}
-    # 3. The fleet today and proposed: flatbeds side by side, the model hidden.
-    for way, key in (("today", "fleet"), ("proposed", "fleet_proposed")):
-        n = fig["rovers_%s" % way]["count"]
-        g = rovers_on_trucks(data, fig, way, 0.0)
-        g += person(data, (n - 1) * TRUCK_PITCH_M + 2.2, -4.0)
-        span = (n - 1) * TRUCK_PITCH_M
-        out[key] = {"dress": {"hide_model": True, "geoms": g}, "state": ["--state", "stowed"],
-                    "camera": {"lookat": [span / 2, -6.5, 1.4], "distance": 20.0 + 0.8 * span,
-                               "azimuth": 225.0, "elevation": -16.0}}
-    # 4. The whole system: the cell's trucks, then the rovers', side by side.
-    # The rovers' trucks first, the cell's nearest the camera.
-    n_r = fig["rovers_today"]["count"]
-    g, moves = cell_on_trucks(root, data, fig, n_r * TRUCK_PITCH_M)
-    g += rovers_on_trucks(data, fig, "today", 0.0)
-    n = n_cell + n_r
+    # 3. The fleet on its rigs (W2, task 434): side by side, the model hidden.
+    n = fig["rovers"]["count"]
+    g, rv = rovers_on_rigs(data, fig, 0.0)
+    g += person(data, (n - 1) * TRUCK_PITCH_M + 2.2, -4.0)
     span = (n - 1) * TRUCK_PITCH_M
-    g += person(data, span + 2.1, -6.6)
-    out["system"] = {"dress": {"hide_bodies": hide, "moves": moves, "geoms": g},
+    out["fleet"] = {"dress": {"hide_model": True, "geoms": g, "rovers": rv}, "state": ["--state", "stowed"],
+                    "camera": {"lookat": [span / 2, -4.5, 1.2], "distance": 18.0 + 0.9 * span,
+                               "azimuth": 225.0, "elevation": -16.0}}
+    # 4. The whole system: the rovers' rigs, then the cell's rollbacks nearest the camera, a person beside.
+    g, moves = cell_on_trucks(root, data, fig, n * TRUCK_PITCH_M)
+    g2, rv = rovers_on_rigs(data, fig, 0.0)
+    g += g2
+    n_all = n_cell + n
+    span = (n_all - 1) * TRUCK_PITCH_M
+    g += person(data, span + 2.1, -5.0)
+    out["system"] = {"dress": {"hide_bodies": hide, "moves": moves, "geoms": g, "rovers": rv},
                      "state": ["--state", "stowed"],
-                     "camera": {"lookat": [span / 2, -6.5, 1.6], "distance": 16.0 + 0.85 * span,
-                                "azimuth": 225.0, "elevation": -14.0}}
+                     "camera": {"lookat": [span / 2, -4.5, 1.4], "distance": 16.0 + 0.55 * span,
+                                "azimuth": 240.0, "elevation": -20.0}}
     for k, p in out.items():
         cam = data.get("cameras", {}).get(k)
         if cam:
@@ -546,10 +661,10 @@ DRAWN = {
             "the rollbacks and the person are drawn from dimensions",
     "working": "the layout and its committed plan at that instant (arms, platforms, rover, bay), as the "
                "viewer plays it; the person is drawn",
-    "fleet": "everything is drawn from dimensions: the rovers from the envelope (body, wheels, masts down), "
-             "the trailers, tractors and the person from the data file",
-    "fleet_proposed": "as the fleet picture, the rover's body 1.29 m wide (proposed by run 328)",
-    "system": "the cell as in its own picture (the layout's stowed model), the rest drawn from dimensions",
+    "fleet": "the rovers with the rover's look (viewer/rover_look.h, task 432) at the envelope's dimensions, masts "
+             "down, as the record spaces them on the deck; the goosenecks, pickups and the person from the data file",
+    "system": "the cell as in its own picture (the layout's stowed model), the rovers as in the fleet's, the rest "
+              "drawn from dimensions",
 }
 
 
@@ -612,6 +727,21 @@ def main(argv):
         rec = load(RECORD)
         print(json.dumps(figures(ROOT, rec["cell"]["stowed_top_m"]), indent=1))
         return 0
+    if "--check" in argv:   # every truck legal at the tree (the record's stowed height): exit 1 if not
+        fig = figures(ROOT, load(RECORD)["cell"]["stowed_top_m"])
+        bad = failures(fig)
+        rv = fig["rovers"]
+        r0 = rv["trucks"][0]
+        print("rovers: %d on %d rigs of %d (%s), the deck takes %d; tightest %s; cell: %d rollbacks; system %d vehicles"
+              % (fig["fleet"], rv["count"], rv["per_load"], rv["way"], rv["most_the_deck_takes"], r0["tightest"],
+                 fig["cell"]["count"], fig["system_trucks"]))
+        for k in sorted(r0["margins"], key=lambda k: r0["margins"][k]["margin"] / abs(r0["margins"][k]["limit"]))[:4]:
+            m = r0["margins"][k]
+            print("  %s: %s of %s %s, margin %s" % (k, m["figure"], m["limit"], m["unit"], m["margin"]))
+        for b in bad:
+            print("NOT LEGAL: " + b)
+        print("transport --check: %s" % ("FAILED" if bad else "ok"))
+        return 1 if bad else 0
     if "--sheet" in argv:   # contact sheets: tools/video/transport.py --sheet NAME az,el,dist ...
         return sheet(argv[argv.index("--sheet") + 1:])
     vid, layout, _ = chosen()
@@ -635,9 +765,12 @@ def main(argv):
         print("%s: %d bytes" % (rec["pictures"][name]["path"], rec["pictures"][name]["bytes"]))
     with open(os.path.join(ROOT, RECORD), "w") as f:
         f.write(json.dumps(rec, indent=1) + "\n")
-    print("%s: the cell on %d truck(s), the fleet of %d on %d, the system on %d" % (
-        RECORD, fig["cell"]["count"], fig["fleet"], fig["rovers_today"]["count"], fig["system_trucks"]))
-    return 0
+    print("%s: the cell on %d truck(s), the fleet of %d on %d rigs, the system on %d" % (
+        RECORD, fig["cell"]["count"], fig["fleet"], fig["rovers"]["count"], fig["system_trucks"]))
+    bad = failures(fig)
+    for b in bad:
+        print("NOT LEGAL: " + b)
+    return 1 if bad else 0
 
 
 def sheet(args):
