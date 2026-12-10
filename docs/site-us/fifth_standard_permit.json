@@ -3,7 +3,7 @@
   "case": "second case: permit by daylight Mon-Fri 06:00-21:00, Sat-Sun 07:00-17:00 while the sun is up, federal holidays off",
   "cell_alone_per_day": 1659.8,
   "command": "tools/video/site_film_second.sh site/sites/fifth_standard.json permit docs/site-us fifth_standard_permit",
-  "commit": "c3fd36a",
+  "commit": "a40386b",
   "crew": {
     "bar": {
       "basis": "published (claimed by the makers or reported by the press), S13; modules a person-hour",
@@ -131,7 +131,7 @@
   "days_1gw": 1180.6,
   "films": {
     "gif": {
-      "bytes": 649569,
+      "bytes": 649516,
       "height": 432,
       "path": "docs/site-us/fifth_standard_permit.gif",
       "seconds": 24.0,
