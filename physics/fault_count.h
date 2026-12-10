@@ -277,7 +277,8 @@ double CaptureOr(const FaultTables& tables, const std::string& id, double fallba
 // A hold of the pallets' stacks from its words (physics/fault_pallet.cc):
 // "none", or a comma list of backstop:DEG (the deck leaned back DEG against
 // a plate behind the stack), tilt:DEG (leaned back, no plate), plate:M (the
-// plate's height) and screen:K (the pressure from behind and the ends times K).
+// plate's height), screen:K (the pressure from behind and the ends times K)
+// and turn:DEG (the pallet turned about z: the wind's direction to the stack).
 bool ParsePalletHold(const std::string& spec, StackHold* hold, std::string* error);
 
 // The count's pallets (task 487, physics/fault_pallet.cc): every pallet

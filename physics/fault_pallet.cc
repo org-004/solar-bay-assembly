@@ -72,10 +72,12 @@ bool ParsePalletHold(const std::string& spec, StackHold* hold, std::string* erro
       hold->back_tilt_deg = v;
     } else if (key == "plate") {
       hold->backstop_m = v;
+    } else if (key == "turn") {
+      hold->turn_deg = v;
     } else if (key == "screen") {
       hold->screen = v;
     } else {
-      *error = "pallet hold " + item + ": want backstop:DEG, tilt:DEG, plate:M or screen:K";
+      *error = "pallet hold " + item + ": want backstop:DEG, tilt:DEG, plate:M, screen:K or turn:DEG";
       return false;
     }
   }
@@ -156,7 +158,7 @@ std::vector<Fault> PalletFaults(const std::vector<const BayType*>& types,
         const std::string op = "take" + std::to_string(u.take);
         t.gust_10m = draws.Of("wind_gust", u.bay, op, 0);
         const double world = draws.Of("wind_direction", u.bay, op, 0) * kDeg;
-        t.azimuth = world - pl.yaw_deg * kDeg;
+        t.azimuth = world - (pl.yaw_deg + hold.turn_deg) * kDeg;
         l.takes.push_back(t);
       }
       lives.push_back(std::move(l));

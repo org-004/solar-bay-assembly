@@ -57,6 +57,9 @@ struct StackHold {
   // The pressure on faces a screen shelters, times this: winds from behind
   // the stack (on its back face) and from either end.
   double screen = 1.0;
+  // The pallet turned about z by this from the layout's yaw (the count's
+  // mapping of the wind's direction only: the take is the same).
+  double turn_deg = 0.0;
 };
 
 struct StackTake {
