@@ -163,6 +163,11 @@ def blocks_of(text, gen=None):
     return out
 
 
+def splice(text, key, body):
+    """text with the body of its block opened by key replaced, every other line as it was."""
+    return BLOCK_RE.sub(lambda m: m.group(1) + (body if m.group(1).strip() == key else m.group(2)) + m.group(3), text)
+
+
 def owned_blocks(path):
     """The generators writing blocks of path."""
     return [g.name for g in GENERATORS if path in g.blocks]
@@ -232,10 +237,7 @@ def restore():
             with open(full, "wb") as f:
                 f.write(show(ref, path))
         else:
-            body = blocks_of(show(ref, path).decode())[key]
-            text = open(full, encoding="utf-8").read()
-            text = BLOCK_RE.sub(lambda m: m.group(1) + (body if m.group(1).strip() == key else m.group(2)) + m.group(3),
-                                text)
+            text = splice(open(full, encoding="utf-8").read(), key, blocks_of(show(ref, path).decode())[key])
             with open(full, "w", encoding="utf-8", newline="\n") as f:
                 f.write(text)
         print("publish: restored %s from %s" % (label(path, key), ref))

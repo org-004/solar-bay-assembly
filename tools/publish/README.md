@@ -1,0 +1,55 @@
+# Derived files and the publish job (task 450)
+
+**Derived files are the publish job's.** A file (or a marked block of a file) that a generator writes from the
+rest of the tree, and that every branch would otherwise rewrite, is written after a change lands, by
+`.github/workflows/publish.yml` on each push to `main`, never on an engineer's branch. A branch changes sources
+and adds its own new files (a version's scorecard, GIF and records; a run's record).
+
+- **The job** (`publish.yml`, one run at a time, never cancelled midway): `tools/publish/publish.py run` reruns,
+  at `main`'s head, each generator below whose outputs are not the tree's (the site models by their
+  fingerprints, the pages always: under a second each); then every generator's `--check` must pass;
+  `tools/publish/push.sh` commits only the derived files that changed, as `Publish: <generators> at <short sha>`,
+  and pushes it. When `main` moved meanwhile it rebases that commit onto the new head (it touches only derived
+  files, so it applies) and pushes again: never forced, 5 tries. Then `landing.yml` builds and deploys the
+  public page from the published commit. A failure is red on the run of the commit that started it and pushes
+  nothing. The records name the commit they were run at (the stamps' and the manifest's `commit`, the
+  improvement page's `tree`, the commit message's sha). `gh workflow run Publish -f force=true` reruns every
+  generator, stale or not.
+- **The check** (`tools/check.sh`, step `derived`: `publish.py check`): fails a branch that changes a derived
+  file or block (one that is neither the merge base's nor `origin/main`'s; a file or block `origin/main` does not
+  have is the branch's own) and prints the paths and the one command that puts `origin/main`'s back, keeping
+  every other edit: `python3 tools/publish/publish.py restore`. It then proves, in a temporary worktree of HEAD
+  with the uncommitted changes (under the git directory), that each generator whose inputs the branch changed
+  still runs (column "proof"). It never fails a branch on a stale derived file. `--all` proves every generator.
+- `python3 tools/publish/publish.py list` prints every path the job owns; `GENERATORS` in `publish.py` is this
+  table in code, and `//tools:publish_test` holds the two to each other.
+
+## The job's generators, in the order it runs them
+
+Times: on this repository's CI runner (`ubuntu-24.04-arm`, 4 cores), from the forced test run
+(R6, run `48464911325`); "proof" is what `tools/check.sh` runs when the inputs changed, timed in a 4-core slot.
+None of them needs Bazel, a display or MuJoCo: Python 3's standard library and git's full history.
+
+| generator | files it writes | command | what it reads | CI runner | proof (check.sh) |
+|---|---|---|---|---|---|
+| site-cost | `docs/site-cost/README.md` (blocks: `site_cost output`, `summary`, `award`, `what the figures say`, `rover total`), `docs/site-cost/fingerprint.json` | `python3 -I docs/site-cost/site_cost.py --write`, when its stamp does not match the tree (`quick_check`) | the site model (`site/site_*.py`, `site_inputs.read`: `rover_cell/versions.json`, the chosen version's cards, `field_placement/records/mix_sweep.txt`, `interfaces/rover_envelope.json`, `site/reference_site.json`, `site/cell_parts.csv`, weather tables), `rover_cell/mass/rows.csv` (the chosen layout's rows), `docs/site-cost/{site_cost.py,prices.csv,assumptions.json}` | CI_SITE_COST | the same `--write` (12-15 s) |
+| site-cell-window | `docs/site-cell-window/site_cell_window.txt`, `docs/site-cell-window/fingerprint.json`, `site/README.md` (block `site_cell_window.py --write`) | `python3 site/site_cell_window.py --write`, when its stamp does not match | the site model as above, `site/cell_noise.json`, `site/site_cell_window.py` | CI_CELL_WINDOW | `--quick` (every case to 3,000 bays, 5-6 s) |
+| site-figures | `docs/site-figures/{site_run,reset,reset_2.0,reset_5.0,move,weather,levers,sweep,assumptions,losses}.txt`, `docs/site-figures/inputs.json`, `docs/site-figures/manifest.json`, `docs/site-benban/benban_cases.json`, `site/README.md` (blocks `site_figures.py --write`: inputs, weather limits, weather windows, start month, losses, reset, crew, run, move, sweep, levers, benban, benban prose, assumptions) | `python3 site/site_figures.py --run [NAME ...]` for the outputs whose fingerprint is not the tree's (all of them after a new chosen version or a site model change), else `--write` when a block is stale | the site model as above (`site_figures.fingerprint`); Benban: `site/sites/benban_16_2.json` and its weather | CI_SITE_FIGURES | `--run run inputs` and one Benban window (`site_run.py --site`), then `--write` (about 20 s) |
+| pages | `README.md` (block `BEGIN results`), `rover_cell/progress.md`, `rover_cell/cycle.svg` | `python3 tools/evolution/pages.py write`, always | `rover_cell/versions.json`, `rover_cell/scores/*.json`, `field_placement/recording.json`, `docs/site/site.json`, `docs/transport/transport.json`, `docs/site-cell-window/site_cell_window.txt`, `docs/site-benban/{benban_cases,benban_night}.json`, the site model's code | CI_PAGES | the same (0.1 s) |
+| improvement | `site/improvement/README.md`, `site/improvement/improvement.svg` | `python3 site/improvement/improvement.py`, always | `rover_cell/versions.json` and `rover_cell/scores/` through git's history, `site/ledger/{runs,turns}.csv` | CI_IMPROVEMENT | the same (1 s) |
+| new-part | `site/improvement/new_part.md` | `python3 site/improvement/new_part.py`, always | `site/improvement/analogues.csv`, the ledger and the cards through git (as improvement) | CI_NEW_PART | the same (0.1 s) |
+
+## Derived files a branch keeps (R7 and the dead ends)
+
+| files | generator | why the branch keeps them |
+|---|---|---|
+| `rover_cell/scores/<layout>.json` (one a scored layout, 60 at `ac4b4ed`) | `bazel run //layout:score_layout -- <layout> --write` (`--all --write`, `--all --refresh`: every card) | A version's card is a new file of its branch (R7), registered with it (`tools/evolution/add.sh`). Needs a Bazel build of the C++ scorer (about an hour on a runner without the cache) and the plan; `//layout:scorecard_test` holds every card to its plan in the suite, so a scorer change refreshes the cards in the same branch. |
+| `docs/transport/{transport.json,*.png}` | `tools/video/transport.sh` (about 9 min) | Needs Bazel (`//layout:check_layout`, `//layout:viewer_layout`), Xvfb with GLX and MuJoCo's renderer; `//docs/transport:transport_test` ties it to the chosen version in the suite. |
+| `docs/site/{site.gif,site_close.gif,site_frames.png,site.json}`, `docs/landing/site.mp4` | `tools/video/site_film.sh` (about 4 min) | Films: ffmpeg's GIF and MP4 bytes are not the same on every machine, so the job would rewrite them on every push; the landing page's other films need MuJoCo and a display. |
+| `docs/site-benban/{benban_night.gif,benban_night_frames.png,benban_night.json}` | `tools/video/site_film_second.sh` (about 3 min) | A film, as above. (`benban_cases.json` beside them is the job's, through `site_figures.py --run benban`.) |
+| `docs/evolution/vNN.gif`, `docs/landing/{cell,module}.mp4`, `field_placement/recording.json` and its GIF | `tools/evolution/add.sh`, `tools/video/landing_films.sh`, `tools/video/placement_record.sh` | A version's or a run's own recording (R7); MuJoCo and Xvfb. |
+| `rover_cell/plans/*`, `rover_cell/bound/*.json`, physics and fault records, `field_placement/records/*` | the planner, `layout_terms.py`/`line_terms.py`, `run_physics`, `placement_sweep` | A run's records: new files of the branch that ran them (R7), minutes to hours of MuJoCo or planning each. |
+| `site/weather/tables.md`, `site/sites/*.weather.md` | the weather studies' fetch scripts | Read from outside data (ISD, ERA5), not from the tree. |
+
+Since the job writes the pages, `tools/evolution/add.sh`, `site_film.sh`, `site_film_second.sh` and
+`placement_record.sh` no longer run `pages.py write`: the README's sections follow on `main` after landing.
