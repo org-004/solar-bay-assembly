@@ -21,9 +21,7 @@
 set -e
 cd "$(dirname "$0")/../.."
 V=${V:-$HOME/video}; mkdir -p "$V"
-# rover_cell/versions: the registry's sources; the publish job writes the derived versions.json from them in
-# the same run, before the films, so that file is not held clean here (task 475: the first promotion).
-inputs="site interfaces/rover_envelope.json rover_cell/versions rover_cell/scores field_placement/records"
+inputs="site interfaces/rover_envelope.json rover_cell/versions.json rover_cell/scores field_placement/records"
 # shellcheck disable=SC2086
 # The publish job (tools/publish/films.py run, FILMS_IN_PUBLISH=1) records after its earlier generators rewrote
 # derived inputs such as rover_cell/versions.json, which it commits with the films; the record says "+changes".

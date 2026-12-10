@@ -21,9 +21,7 @@ window=${2:-night}
 out=${3:-docs/site-benban}
 name=${4:-benban_night}
 V=${V:-$HOME/video}; mkdir -p "$V"
-# rover_cell/versions: the registry's sources; the publish job writes the derived versions.json from them in
-# the same run, before the films, so that file is not held clean here (task 475: the first promotion).
-inputs="site interfaces/rover_envelope.json rover_cell/versions rover_cell/scores field_placement/records $site"
+inputs="site interfaces/rover_envelope.json rover_cell/versions.json rover_cell/scores field_placement/records $site"
 # shellcheck disable=SC2086
 # Not in the publish job (FILMS_IN_PUBLISH=1): see site_film.sh.
 if [ -z "${FILMS_IN_PUBLISH:-}" ] && [ -n "$(git status --porcelain --untracked-files=no -- $inputs)" ]; then
