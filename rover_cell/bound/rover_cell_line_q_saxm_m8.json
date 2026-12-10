@@ -3,7 +3,7 @@
   "form": "line",
   "about": "The line's lower bound (rover_cell/bound/line_bound.h, bound.md 'A line of fixed stations', run 291), written by line_terms.py from rover_cell_line_q_saxm_m8 and its plan.",
   "reference_cycle_s": {
-    "value": 135.337051,
+    "value": 135.934629,
     "basis": "plan: the last bay_out's end / 3 bays (cycle_s)"
   },
   "bay": {

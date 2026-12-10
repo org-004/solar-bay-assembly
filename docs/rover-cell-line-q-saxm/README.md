@@ -26,10 +26,10 @@ Tests: `//physics:fault_table_test` (`TheGrippersOwnCupsComeBeforeTheCaptures`),
 
 | | Q (v60) | Q with SAXM cups |
 |---|---|---|
-| cycle_s, bay of 9 / 8 | 142.42 / 135.30 | 143.13 / 135.34 |
-| s a module over the mix (< 18.0) | 16.337 | 16.380 |
-| seed 2: bay of 9 / 8, mix | 141.88 / 134.54, 16.260 | 141.88 / 133.91, 16.223 |
-| mixed runs 999888 / 888999, s a bay | 135.14 / 135.37 | 135.47 / 135.39 |
+| cycle_s, bay of 9 / 8 | 142.42 / 135.90 | 143.13 / 135.93 |
+| s a module over the mix (< 18.0) | 16.372 | 16.415 |
+| seed 2: bay of 9 / 8, mix | 141.88 / 134.54, 16.260 (twin before task 464) | 141.88 / 134.38, 16.251 |
+| mixed runs 999888 / 888999, s a bay | 135.14 / 135.37 (twin before task 464) | 135.77 / 135.69 |
 | platforms a / b (<= 10,700 kg) | 7,104.9 / 6,287.5 | 7,105.5 / 6,288.1 |
 | least clearance, plan (C16 50 mm) | 53.1 mm | 53.1 mm (seed 2 53.0) |
 | motor torque ratio (worst, limit) | 0.9112 / 0.93 | 0.9112 / 0.93 |
@@ -43,8 +43,10 @@ Q under 471's model and share with its SAB 100 cups: 32 in 153, 209.2 per 1,000
 The seconds: the replan of Q on this tree is byte for byte its committed plan; this layout's plan
 differs by +0.70 s on the bay of 9, all in two moves of module_arm_b (set module 6 +1.01 s, set
 module 8 +0.89 s) while it holds a module, where the module and plate enclose the cups' box. It is
-the planner's path search taking another draw on changed geometry, not a cost of the cups: at
-seed 2 the same layout is 0.037 s a module faster than Q (16.223 against 16.260).
+the planner's path search taking another draw on changed geometry, not a cost of the cups: the bay
+of 8 is +0.03 s, and at seed 2 the bay of 9 plans to the same 141.88 s as Q's. The twin is made by
+task 464's `make_m8.py` (the 9's grips, hold_3/hold_7), as Q's twin is now; with the twin made
+before 464 the mix was 16.380 at seed 1 and 16.223 at seed 2, and the count the same 0.
 
 ## The count (`rover_cell/faults/rover_cell_line_q_saxm.json`)
 
