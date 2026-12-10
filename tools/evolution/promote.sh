@@ -61,6 +61,7 @@ if [ "$closeups" = yes ] && [ "$direction" = rover-cell ]; then
     echo "promote: refused: the close-ups of $name could not be recorded (tools/video/closeups.sh; the flip is undone)" >&2
     exit 1
   fi
+  git add -- docs/closeups/closeups.json docs/closeups/rail.gif docs/closeups/module.gif
   files="$files docs/closeups/closeups.json docs/closeups/rail.gif docs/closeups/module.gif"
 fi
 if [ "$commit" = yes ]; then
