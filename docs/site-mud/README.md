@@ -12,5 +12,7 @@ rules for calling them wet or dry are in the script's header and table; the repo
 
 Result (`ground_477.txt`): 9 independent geotechnical logs of the top 0.3 m within 44 km of Bomen (2014-2024), 4 wet and
 5 dry, all agree with main's 0.293; they bracket the threshold at 0.280-0.302 (766-899 modules a day; main 843). The
-laboratory moisture of 0-0.3 m samples (7 days) is below the chain's own 23.7 % limit even where ERA5-Land reads 0.35:
+laboratory moisture of 0-0.3 m samples (8 days) is below the chain's own 23.7 % limit even where ERA5-Land reads 0.35:
 the chain's moisture step does not hold, though the strength logs it was meant to predict agree with it.
+Each edge of 0.280-0.302 rests on two observations: without the two wet days inside the band (S1, S7) the top moves to
+0.369; without the two dry days (S6, S9) the bottom is unconstrained (the script prints both).

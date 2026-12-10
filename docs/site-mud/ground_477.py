@@ -68,6 +68,8 @@ OBS = [
   'DM McMahon / ALS: 15 samples "n/1" (depth not stated; ours: the first, surface sample), moisture % wet weight 2.9-6.0', dry([4.3, 4.7, 4.8, 4.5, 4.4, 4.6, 3.6, 2.9, 2.9, 3.5, 4.2, 6.0, 4.4, 5.3])),
  ('M7', 'moisture', 'E16', '2020-09-08', 'Wagga, 1 Simmons St (TP1, TP2 under road base)', -35.106, 147.365, pp('PPSSTH-33!20201001T234134.617'),
   'Envirolab: 2 samples at 0.3-0.4 m (below the top 0.3 m), moisture % wet weight [21, 9.7]', dry([21, 9.7])),
+ ('M8', 'moisture', 'E18', '2024-09-11', 'Junee, 192 Waterworks Rd (10 locations)', -34.870, 147.580, pp('PP-2024-1693!20241112T001453.309'),
+  'DM McMahon / SGS: samples at 0.0-0.3 m, moisture % w/w 1.6-11.2', dry([3.1, 1.7, 7.5, 5.1, 9.6, 2.5, 3.3, 4.6, 2.4, 6.7, 10.6, 5.8, 5.4, 7.5, 3.6, 3.7, 5.3, 3.6, 4.7, 3.7, 11.2, 1.6])),
  ('N1', 'news', 'E17', '2021-11-16', 'Wagga district (NSW Farmers Wagga chairman)', -35.060, 147.420,
   'https://www.dailyadvertiser.com.au/story/7513011/farmers-fear-more-rain-could-cause-havoc-ahead-of-harvest/',
   'Daily Advertiser 17/11/2021: "the ground in some areas has not been stable enough to carry heavy harvesting machinery"', 'wet'),
@@ -135,7 +137,22 @@ def fit(sel, lab):
     print(f'  wettest day observed dry {max(wd) if wd else float("nan"):.3f}; '
           f'driest day observed wet {min(ww) if ww else float("nan"):.3f}')
     return ok[0], ok[-1], best
+def loo(sel):
+    # each observation inside 0.26-0.32 left out in turn: how far the strength range moves
+    keep = [r for r in rows if r['kind'] in sel]
+    grid = [round(0.20 + i * 0.001, 3) for i in range(201)]
+    inb = [r for r in keep if 0.26 <= r['theta'] <= 0.32]
+    cases = [[r] for r in inb] + [[r for r in inb if r['obs'] == 'wet'], [r for r in inb if r['obs'] == 'dry']]
+    for out in cases:
+        r0 = dict(id='+'.join(r['id'] for r in out), obs='/'.join(sorted({r['obs'] for r in out})),
+                  theta=max(r['theta'] for r in out))
+        s = [r for r in keep if all(r is not o for o in out)]
+        err = {t: sum(('wet' if r['theta'] > t else 'dry') != r['obs'] for r in s) for t in grid}
+        b = min(err.values()); ok = [t for t in grid if err[t] == b]
+        print(f'  without {r0["id"]} ({r0["obs"]}): {ok[0]:.3f}-{ok[-1]:.3f} ({b} disagreements)')
 S = fit({'strength'}, 'Strength (geotechnical logs of the top 0.3 m: what the rover meets)')
+print('Strength, each observation inside 0.26-0.32 left out in turn:')
+loo({'strength'})
 fit({'strength', 'news'}, 'Strength and news')
 fit({'moisture'}, 'Moisture (laboratory moisture of 0-0.3 m against the chain\'s 23.7 % by dry weight)')
 fit({'strength', 'news', 'moisture'}, 'All')

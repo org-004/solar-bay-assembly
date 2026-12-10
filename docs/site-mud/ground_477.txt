@@ -21,6 +21,7 @@ agree = Y when the threshold's call (wet when the day's mean theta is above it) 
 | M5 | moisture | 2019-10-08 | Coolamon, Wade St (10 surface samples) | 33 | -34.80, 147.20 | 0.166 (0.143-0.183) | dry | dry Y | dry Y | dry Y | dry Y |
 | M6 | moisture | 2019-03-22 | Lake Albert, Brunskill/Mitchell/Silverwood/Birch Rds | 13 | -35.20, 147.40 | 0.184 (0.156-0.199) | dry | dry Y | dry Y | dry Y | dry Y |
 | M7 | moisture | 2020-09-08 | Wagga, 1 Simmons St (TP1, TP2 under road base) | 7 | -35.10, 147.40 | 0.265 (0.259-0.268) | dry | dry Y | dry Y | dry Y | dry Y |
+| M8 | moisture | 2024-09-11 | Junee, 192 Waterworks Rd (10 locations) | 26 | -34.90, 147.60 | 0.217 (0.213-0.220) | dry | dry Y | dry Y | dry Y | dry Y |
 | N1 | news | 2021-11-16 | Wagga district (NSW Farmers Wagga chairman) | 0 | -35.10, 147.40 | 0.368 (0.358-0.377) | wet | wet Y | wet Y | wet Y | wet Y |
 
 What each observed (source URL):
@@ -56,6 +57,8 @@ What each observed (source URL):
       https://apps.planningportal.nsw.gov.au/prweb/PRRestService/DocMgmt/v1/PublicDocuments/DATA-WORKATTACH-FILE%20PEC-DPE-EP-WORK%20PP-2020-2747!20201127T233747.224%20GMT
   M7 2020-09-08: Envirolab: 2 samples at 0.3-0.4 m (below the top 0.3 m), moisture % wet weight [21, 9.7]; dry weight median 18.6 %, 1 of 2 over 23.7 %
       https://apps.planningportal.nsw.gov.au/prweb/PRRestService/DocMgmt/v1/PublicDocuments/DATA-WORKATTACH-FILE%20PEC-DPE-EP-WORK%20PPSSTH-33!20201001T234134.617%20GMT
+  M8 2024-09-11: DM McMahon / SGS: samples at 0.0-0.3 m, moisture % w/w 1.6-11.2; dry weight median 4.8 %, 0 of 22 over 23.7 %
+      https://apps.planningportal.nsw.gov.au/prweb/PRRestService/DocMgmt/v1/PublicDocuments/DATA-WORKATTACH-FILE%20PEC-DPE-EP-WORK%20PP-2024-1693!20241112T001453.309%20GMT
   N1 2021-11-16: Daily Advertiser 17/11/2021: "the ground in some areas has not been stable enough to carry heavy harvesting machinery"
       https://www.dailyadvertiser.com.au/story/7513011/farmers-fear-more-rain-could-cause-havoc-ahead-of-harvest/
 
@@ -69,6 +72,13 @@ Strength (geotechnical logs of the top 0.3 m: what the rover meets): 9 observati
   0.313 low-loss  : agrees with 7 of 9
   fewest disagreements 0: thresholds 0.280-0.302 of the 0.200-0.400 grid
   wettest day observed dry 0.279; driest day observed wet 0.302
+Strength, each observation inside 0.26-0.32 left out in turn:
+  without S1 (wet): 0.280-0.302 (0 disagreements)
+  without S6 (dry): 0.280-0.302 (0 disagreements)
+  without S7 (wet): 0.280-0.302 (0 disagreements)
+  without S9 (dry): 0.277-0.302 (0 disagreements)
+  without S1+S7 (wet): 0.280-0.369 (0 disagreements)
+  without S6+S9 (dry): 0.200-0.302 (0 disagreements)
 
 Strength and news: 10 observations, 10 independent (weather episodes), 5 wet / 5 dry; inside 0.27-0.32: 4
   0.271 high-loss : agrees with 8 of 10
@@ -78,19 +88,19 @@ Strength and news: 10 observations, 10 independent (weather episodes), 5 wet / 5
   fewest disagreements 0: thresholds 0.280-0.302 of the 0.200-0.400 grid
   wettest day observed dry 0.279; driest day observed wet 0.302
 
-Moisture (laboratory moisture of 0-0.3 m against the chain's 23.7 % by dry weight): 7 observations, 7 independent (weather episodes), 0 wet / 7 dry; inside 0.27-0.32: 2
-  0.271 high-loss : agrees with 3 of 7
-  0.293 main      : agrees with 3 of 7
-  0.303 (474)     : agrees with 4 of 7
-  0.313 low-loss  : agrees with 5 of 7
+Moisture (laboratory moisture of 0-0.3 m against the chain's 23.7 % by dry weight): 8 observations, 8 independent (weather episodes), 0 wet / 8 dry; inside 0.27-0.32: 2
+  0.271 high-loss : agrees with 4 of 8
+  0.293 main      : agrees with 4 of 8
+  0.303 (474)     : agrees with 5 of 8
+  0.313 low-loss  : agrees with 6 of 8
   fewest disagreements 0: thresholds 0.351-0.400 of the 0.200-0.400 grid
   wettest day observed dry 0.350; driest day observed wet nan
 
-All: 17 observations, 17 independent (weather episodes), 5 wet / 12 dry; inside 0.27-0.32: 6
-  0.271 high-loss : agrees with 11 of 17
-  0.293 main      : agrees with 13 of 17
-  0.303 (474)     : agrees with 12 of 17
-  0.313 low-loss  : agrees with 13 of 17
+All: 18 observations, 18 independent (weather episodes), 5 wet / 13 dry; inside 0.27-0.32: 6
+  0.271 high-loss : agrees with 12 of 18
+  0.293 main      : agrees with 14 of 18
+  0.303 (474)     : agrees with 13 of 18
+  0.313 low-loss  : agrees with 14 of 18
   fewest disagreements 2: thresholds 0.351-0.368 of the 0.200-0.400 grid
   wettest day observed dry 0.350; driest day observed wet 0.302
 
