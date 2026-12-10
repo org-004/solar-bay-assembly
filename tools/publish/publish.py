@@ -30,6 +30,9 @@ import subprocess
 import sys
 import time
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import inputs  # noqa: E402  (task 453: what each generator reads, its fingerprint, the audit)
+
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 MAIN = "origin/main"
 RESTORE = "python3 tools/publish/publish.py restore"
@@ -105,20 +108,106 @@ sys.exit(films.main(["stale"]))
 
 
 class Gen:
-    """name; files: whole files written; blocks: files of which it writes marked blocks; stale: a snippet (None:
-    always run; cheap); job(stale_out): commands for the job; proof(stale_out): commands that prove it runs;
-    check: the command that says its outputs are the tree's; entries: [(JSON file, key path)] of the entries it
-    writes in a JSON file whose other entries are the branches' (task 462); more(): files it writes or removes
-    whose names the tree decides (task 452: the versions' recordings)."""
+    """name; files: whole files written; blocks: files of which it writes marked blocks; stale: a snippet run in
+    the tree, or None: the generator's stamp in tools/publish/stamps.json (task 453); job(stale_out): commands for
+    the job; proof(stale_out): commands that prove it runs; check: the command that says its outputs are the
+    tree's; entries: [(JSON file, key path)] of the entries it writes in a JSON file whose other entries are the
+    branches' (task 462); more(): files it writes or removes whose names the tree decides (task 452: the
+    versions' recordings). Task 453, what it reads (tools/publish/inputs.py): reads, keys, history, helpers,
+    probe; fp: a snippet printing the site model's own fingerprint (None: inputs.fingerprint)."""
 
-    def __init__(self, name, files, blocks, stale, job, proof, check, entries=(), more=None):
+    def __init__(self, name, files, blocks, stale, job, proof, check, entries=(), more=None, reads=(), keys=(),
+                 history=(), helpers=(), probe=None, fp=None):
         self.name, self.files, self.blocks, self.stale = name, files, blocks, stale
         self.job, self.proof, self.check, self.entries = job, proof, check, list(entries)
         self.more = more
+        self.reads, self.keys, self.history, self.helpers, self.probe = reads, list(keys), list(history), \
+            list(helpers), probe
+        self.fp_snippet = fp
+        self.probe_result = None
+        if stale is None:
+            self.entries.append((inputs.STAMPS, ("stamps", name)))
 
-    def outputs(self):
+    def outputs(self, tree=None):
         """Every whole file: files, then more()'s."""
         return self.files + (self.more() if self.more else [])
+
+    def why_stale(self, tree):
+        """Why the job must rerun it at tree (its printout for the job), or None."""
+        if self.stale is None:
+            return inputs.stamp_stale(self, tree, blocks_of)
+        p = py(tree, ["-c", self.stale], capture_output=True, text=True)
+        return None if p.returncode == 0 else (p.stdout.strip() or "stale")
+
+    def fp(self, tree):
+        if self.fp_snippet is None:
+            return inputs.fingerprint(self, tree)
+        p = py(tree, ["-c", self.fp_snippet], capture_output=True, text=True)
+        if p.returncode != 0:
+            sys.exit("publish: %s's fingerprint failed: %s" % (self.name, p.stderr[-800:]))
+        return p.stdout.strip()
+
+
+# Task 453: the files each site model's fingerprint covers (what its own stamp is compared at), for the audit.
+SITE_READS = r"""
+import json, os, sys
+sys.path[:0] = ["site", "tools/publish", "docs/site-cost"]
+import site_inputs, site_figures as sf
+which = sys.argv[1] if len(sys.argv) > 1 else WHICH
+ref = list(site_inputs.read(".")["files"]) + list(sf.MODEL_FILES)
+def benban():
+    import films
+    site = films.BENBAN_SITE
+    out = list(sf.MODEL_FILES) + ["site/site_windows.py", site, site[:-len(".json")] + ".weather.md"]
+    for name in site_inputs.site(".", site)["operations"]["hours_a_day"]["windows"]:
+        out += site_inputs.read(".", os.path.abspath(site), name)["files"]
+    return out
+if which == "site-figures":
+    out = ref + benban()
+elif which == "site-cell-window":
+    import site_cell_window as w
+    out = ref + list(w.INPUT_FILES)
+elif which == "site-cost":
+    import site_cost
+    out = ref + [str(f) for f in site_cost.INPUT_FILES] + ["rover_cell/mass/rows.csv"]
+else:
+    import films
+    out = ref + list(films.FILMS["site"][2]) + benban() + list(films.FILMS["benban"][2])
+print(json.dumps(sorted(set(os.path.relpath(os.path.abspath(f)) for f in out))))
+"""
+# Their fingerprints, as their stamps hold them.
+SITE_FP = r"""
+import os, sys
+sys.path[:0] = ["site", "tools/publish", "docs/site-cost"]
+import site_figures as sf
+which = WHICH
+if which == "site-figures":
+    import films
+    print(sf.fingerprint(".")[0], sf.site_fingerprint(".", os.path.abspath(films.BENBAN_SITE))[0])
+elif which == "site-cell-window":
+    import site_cell_window as w
+    print(sf.fingerprint(".", w.INPUT_FILES)[0])
+elif which == "site-cost":
+    import io, contextlib, site_cost
+    with contextlib.redirect_stdout(io.StringIO()):
+        fp = site_cost.inputs_fingerprint()[0]
+    print(fp)
+else:
+    import films
+    print(films.fingerprint(".", "site")[0], films.fingerprint(".", "benban")[0])
+"""
+
+
+def site(snippet, which):
+    return snippet.replace("WHICH", repr(which))
+
+
+# Read by the site models' processes and not inputs: the helpers whose functions do not shape an output.
+SITE_HELPERS = [("tools/publish/films.py", "imported for its stamp's helpers (fingerprint, BENBAN_SITE); films' "
+                 "own code is FILMS' third column"),
+                ("site/site_figures.py", "imported for the stamps' helpers (fingerprint, stamp_stale); for site-figures "
+                 "itself, the commands of its outputs (SOURCES) are in its fingerprint and its README blocks are "
+                 "compared whatever the stamp says (stale_blocks)")]
 
 
 def _figures_job(out, force):
@@ -155,44 +244,80 @@ def _recordings():
     return out + sorted(tracked)
 
 
+IMPROVEMENT_HISTORY = ["rover_cell/versions.json", "versions/versions.json", "rover_cell/scores", "rover_cell/layouts",
+                       "scores", "layouts",     # the cards and layouts before the move of 12-04
+                       "*_m8.json", "rover_cell/bay_count", "bay_count", "tools/evolution/bay_types.py",
+                       "layout/scorecard_mix.cc", "layout/scorecard_mix.h"]
+LEDGER = ["site/ledger/runs.csv", "site/ledger/turns.csv"]
+
 GENERATORS = (
     # Task 452, first: every other generator reads rover_cell/versions.json, written here from rover_cell/versions/
     # (one file a version), numbering the versions that landed since and captioning their recordings.
     Gen("versions", ["rover_cell/versions.json"], [], None,
         lambda out, force: [["tools/evolution/registry.py", "write"]],
         lambda out, force: [["tools/evolution/registry.py", "write"]],
-        ["tools/evolution/registry.py", "check"], more=_recordings),
+        ["tools/evolution/registry.py", "check"], more=_recordings,
+        reads=["rover_cell/versions/*", "rover_cell/versions.json", "tools/evolution/registry.py",
+               "tools/evolution/pages.py", "tools/evolution/caption.sh"],
+        keys=[["git", "log", "--first-parent", "--diff-merges=first-parent", "--reverse", "--diff-filter=A",
+               "--format=%H", "--", "rover_cell/versions"]],
+        history=["rover_cell/versions"],
+        helpers=[("tools/publish/films.py", "imported to install ffmpeg on a runner that lacks it (tools())")],
+        probe="rover_cell/versions/directions.json"),
     # Then: tools/video/site_film.sh refuses a tree whose site/ has changes, and pages reads docs/site/site.json.
     Gen("site-films", FILMS, [], STALE_FILMS,
         lambda out, force: [["tools/publish/films.py", "run"] + (["site", "benban"] if force else out.split())],
         lambda out, force: [["tools/publish/films.py", "proof"] + (["site", "benban"] if force else out.split())],
-        ["tools/publish/films.py", "check"], entries=[("docs/landing/films.json", ("films", "site"))]),
+        ["tools/publish/films.py", "check"], entries=[("docs/landing/films.json", ("films", "site"))],
+        reads=site(SITE_READS, "site-films"), helpers=SITE_HELPERS + [("site/site_check.py", "the proof's check of a "
+                                                                        "record; the job does not run it")],
+        probe="site/weather/tables.md", fp=site(SITE_FP, "site-films")),
     Gen("site-cost", ["docs/site-cost/fingerprint.json"], ["docs/site-cost/README.md"], STALE_SITE_COST,
         lambda out, force: [["-I", "docs/site-cost/site_cost.py", "--write"]],
         lambda out, force: [["-I", "docs/site-cost/site_cost.py", "--write"]],
-        ["-I", "docs/site-cost/site_cost.py", "--check"]),
+        ["-I", "docs/site-cost/site_cost.py", "--check"],
+        reads=site(SITE_READS, "site-cost"), helpers=SITE_HELPERS, probe="docs/site-cost/prices.csv",
+        fp=site(SITE_FP, "site-cost")),
     Gen("site-cell-window", ["docs/site-cell-window/site_cell_window.txt", "docs/site-cell-window/fingerprint.json"],
         ["site/README.md"], STALE_CELL_WINDOW,
         lambda out, force: [["site/site_cell_window.py", "--write"]],
         lambda out, force: [["site/site_cell_window.py", "--quick"]],     # every case to 3,000 bays, about 5 s
-        ["site/site_cell_window.py", "--check"]),
+        ["site/site_cell_window.py", "--check"],
+        reads=site(SITE_READS, "site-cell-window"), helpers=SITE_HELPERS, probe="site/cell_noise.json",
+        fp=site(SITE_FP, "site-cell-window")),
     Gen("site-figures", ["docs/site-figures/" + f for f in (
             "site_run.txt", "reset.txt", "reset_2.0.txt", "reset_5.0.txt", "move.txt", "weather.txt", "levers.txt",
             "sweep.txt", "assumptions.txt", "losses.txt", "inputs.json", "manifest.json")]
         + ["docs/site-benban/benban_cases.json"],
-        ["site/README.md"], STALE_SITE_FIGURES, _figures_job, _figures_proof, ["site/site_figures.py", "--check"]),
+        ["site/README.md"], STALE_SITE_FIGURES, _figures_job, _figures_proof, ["site/site_figures.py", "--check"],
+        reads=site(SITE_READS, "site-figures"), helpers=SITE_HELPERS, probe="site/weather/start_month.csv",
+        fp=site(SITE_FP, "site-figures")),
     Gen("pages", ["rover_cell/progress.md", "rover_cell/cycle.svg"], ["README.md"], None,
         lambda out, force: [["tools/evolution/pages.py", "write"]],
         lambda out, force: [["tools/evolution/pages.py", "write"]],
-        ["tools/evolution/pages.py", "check"]),
+        ["tools/evolution/pages.py", "check"],
+        reads=["tools/evolution/pages.py", "rover_cell/versions.json", "rover_cell/scores/*.json",
+               "field_placement/recording.json", "docs/site/site.json", "docs/transport/transport.json",
+               "docs/site-cell-window/site_cell_window.txt", "docs/site-benban/benban_cases.json",
+               "docs/site-benban/benban_night.json"],
+        helpers=[("site/site_cell_window.py", "imported for parse(), its output's reader"),
+                 ("site/site_*.py", "imported by site_cell_window.py; parse() calls none of them")],
+        probe="docs/transport/transport.json"),
     Gen("improvement", ["site/improvement/README.md", "site/improvement/improvement.svg"], [], None,
         lambda out, force: [["site/improvement/improvement.py"]],
         lambda out, force: [["site/improvement/improvement.py"]],
-        ["site/improvement/improvement.py", "--check"]),
+        ["site/improvement/improvement.py", "--check"],
+        reads=["site/improvement/improvement.py", "rover_cell/versions.json"] + LEDGER,
+        keys=[["site/improvement/improvement.py", "--inputs"]], history=IMPROVEMENT_HISTORY,
+        probe="site/ledger/turns.csv"),
     Gen("new-part", ["site/improvement/new_part.md"], [], None,
         lambda out, force: [["site/improvement/new_part.py"]],
         lambda out, force: [["site/improvement/new_part.py"]],
-        ["site/improvement/new_part.py", "--check"]),
+        ["site/improvement/new_part.py", "--check"],
+        reads=["site/improvement/new_part.py", "site/improvement/improvement.py", "site/improvement/analogues.csv"]
+        + LEDGER,
+        keys=[["site/improvement/new_part.py", "--inputs"]], history=IMPROVEMENT_HISTORY,
+        probe="site/improvement/analogues.csv"),
 )
 
 
@@ -357,26 +482,62 @@ def check(prove_all):
             print("publish:   " + label(path, key))
         print("publish: restore them from %s (your other edits stay): %s" % (MAIN, RESTORE))
     tmp = worktree()
+    gitdir = os.path.join(ROOT, git("rev-parse", "--git-common-dir").stdout.decode().strip())
     try:
         for g in GENERATORS:
-            out = ""
-            if g.stale and not prove_all:
-                p = py(tmp, ["-c", g.stale], capture_output=True, text=True)
-                if p.returncode == 0:
-                    continue
-                out = p.stdout.strip()
+            why = g.why_stale(tmp)
+            if why is None and not prove_all:
+                continue
+            out = why if (why and g.stale) else ""
             t0 = time.time()
-            for cmd in g.proof(out, prove_all):
-                p = py(tmp, cmd, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
-                if p.returncode != 0:
-                    failed = True
-                    print("publish: %s no longer runs at this tree: python3 %s exited %d:\n%s"
-                          % (g.name, " ".join(cmd), p.returncode, p.stderr[-1500:]))
-                    break
-            else:
-                print("publish: %s runs at this tree (%.1f s%s)" % (g.name, time.time() - t0, ": " + out if out else ""))
+            # Task 453: the proof runs under the audit's hook; a read the generator does not declare fails.
+            problems = inputs.audit(g, tmp, gitdir, owned(g), g.proof(out, prove_all), g.why_stale, probe=prove_all,
+                                     after=stamper(g))
+            if problems:
+                failed = True
+                for p in problems:
+                    print("publish: %s %s" % (g.name, p))
+                continue
+            print("publish: %s runs at this tree, every file it read declared (%.1f s%s)"
+                  % (g.name, time.time() - t0, ": " + (out or why) if (out or why) else ""))
+            if g.probe_result:
+                print("publish: %s: %s" % (g.name, g.probe_result))
     finally:
         git("worktree", "remove", "--force", tmp, check=False)
+    return 1 if failed else 0
+
+
+def stamper(g):
+    """For a generator stamped in tools/publish/stamps.json: what the job does after running it."""
+    return (lambda tree: inputs.write_stamp(g, tree, "audit", blocks_of)) if g.stale is None else None
+
+
+def owned(g):
+    """Every file g writes (whole, in blocks, or entries of)."""
+    return g.outputs() + g.blocks + [e[0] for e in g.entries]
+
+
+def audit_all(names):
+    """publish.py audit: every generator (or those named) run under the hook, then its probe edited (task 453)."""
+    failed = False
+    tmp = worktree()
+    gitdir = os.path.join(ROOT, git("rev-parse", "--git-common-dir").stdout.decode().strip())
+    try:
+        for g in GENERATORS:
+            if names and g.name not in names:
+                continue
+            t0 = time.time()
+            n = len(inputs.declared(g, tmp))
+            problems = inputs.audit(g, tmp, gitdir, owned(g), g.proof("", True), g.why_stale, after=stamper(g))
+            for p in problems:
+                print("publish: audit: %s %s" % (g.name, p))
+            failed = failed or bool(problems)
+            if not problems:
+                print("publish: audit: %s: every file it read is one of its %d inputs, outputs or helpers; %s (%.0f s)"
+                      % (g.name, n, g.probe_result, time.time() - t0), flush=True)
+    finally:
+        git("worktree", "remove", "--force", tmp, check=False)
+    print("publish: audit: %s" % ("FAILED" if failed else "ok"))
     return 1 if failed else 0
 
 
@@ -387,20 +548,25 @@ def run(force):
     changed = []
     before = {p: read(p) for g in GENERATORS for p in g.outputs() + g.blocks + [e[0] for e in g.entries]}
     written = {g.name: set(g.outputs()) for g in GENERATORS}   # more()'s files before the run (some it removes)
+    at = git("rev-parse", "--short=7", "HEAD").stdout.decode().strip()
     for g in GENERATORS:
         out = ""
-        if g.stale and not force:
-            p = py(ROOT, ["-c", g.stale], capture_output=True, text=True)
-            if p.returncode == 0:
-                print("publish: %s: up to date" % g.name, flush=True)
-                continue
-            out = p.stdout.strip()
         t0 = time.time()
+        if not force:
+            why = g.why_stale(ROOT)
+            if why is None:
+                print("publish: %s: up to date (%.1f s)" % (g.name, time.time() - t0), flush=True)
+                continue
+            out = why if g.stale else ""
+            if not g.stale:
+                print("publish: %s: stale: %s" % (g.name, why), flush=True)
         for cmd in g.job(out, force):
             print("publish: %s: python3 %s%s" % (g.name, " ".join(cmd), " (%s)" % out if out else ""), flush=True)
             p = py(ROOT, cmd, stdout=subprocess.DEVNULL)
             if p.returncode != 0:
                 sys.exit("publish: %s: python3 %s exited %d" % (g.name, " ".join(cmd), p.returncode))
+        if g.stale is None:
+            inputs.write_stamp(g, ROOT, at, blocks_of)
         print("publish: %s: %.0f s" % (g.name, time.time() - t0), flush=True)
     for g in GENERATORS:
         p = py(ROOT, g.check, capture_output=True, text=True)
@@ -422,7 +588,8 @@ def run(force):
 
 def main(argv):
     ap = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
-    ap.add_argument("command", choices=("run", "check", "restore", "list"))
+    ap.add_argument("command", choices=("run", "check", "restore", "list", "audit"))
+    ap.add_argument("names", nargs="*", help="audit: the generators to audit (default: all)")
     ap.add_argument("--force", action="store_true", help="run: rerun every generator, stale or not")
     ap.add_argument("--all", action="store_true", help="check: prove every generator runs")
     a = ap.parse_args(argv)
@@ -432,6 +599,8 @@ def main(argv):
         return check(a.all)
     if a.command == "restore":
         return restore()
+    if a.command == "audit":
+        return audit_all(a.names)
     for g in GENERATORS:
         for path in g.outputs():
             print("%s\t%s" % (g.name, path))
