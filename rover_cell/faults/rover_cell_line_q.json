@@ -1450,6 +1450,198 @@
    ]
   ]
  },
+ "largest_joint_closure": {
+  "bay": 15,
+  "type": "rover_cell_line_q_m8",
+  "module": 6,
+  "rail": 6,
+  "hole": 25,
+  "mm": 2.0143,
+  "capture_mm": 3.65,
+  "fraction": 0.5519,
+  "terms": [
+   {
+    "term": "wind_gust (with the run's tilts in physics)",
+    "mm": 0.8165
+   },
+   {
+    "term": "module_hole_rows",
+    "mm": 0.7937
+   },
+   {
+    "term": "tube_bow",
+    "mm": 0.2599
+   },
+   {
+    "term": "rail_crosstalk (rail 6)",
+    "mm": 0.1131
+   },
+   {
+    "term": "rail_hand_eye (rail 6)",
+    "mm": -0.0904
+   },
+   {
+    "term": "physics and set_yaw: module yaw x hole",
+    "mm": -0.0453
+   },
+   {
+    "term": "kr210_approach",
+    "mm": 0.0432
+   },
+   {
+    "term": "rail_slot (rail 6)",
+    "mm": 0.0361
+   },
+   {
+    "term": "rail_arm_error (rail 6)",
+    "mm": 0.0327
+   },
+   {
+    "term": "rail_trueness (rail 6)",
+    "mm": 0.0321
+   },
+   {
+    "term": "module_hole_edge",
+    "mm": -0.0243
+   },
+   {
+    "term": "kr210_compliance",
+    "mm": 0.0192
+   },
+   {
+    "term": "physics: module 6 along as planned",
+    "mm": -0.0176
+   },
+   {
+    "term": "kr210_fit",
+    "mm": 0.0173
+   },
+   {
+    "term": "physics: rail 6 along",
+    "mm": 0.0145
+   },
+   {
+    "term": "kr210_crosstalk",
+    "mm": 0.0133
+   },
+   {
+    "term": "rail_repeatability (rail 6)",
+    "mm": 0.01
+   },
+   {
+    "term": "rail_thermal (rail 6)",
+    "mm": -0.0063
+   },
+   {
+    "term": "physics: rail yaw x hole",
+    "mm": -0.0062
+   },
+   {
+    "term": "rail_in_gripper (rail 6)",
+    "mm": 0.0039
+   },
+   {
+    "term": "kr210_trueness",
+    "mm": 0.0033
+   },
+   {
+    "term": "rail_fit (rail 6)",
+    "mm": -0.0023
+   },
+   {
+    "term": "rail_compliance (rail 6)",
+    "mm": -0.0017
+   },
+   {
+    "term": "kr210_repeatability",
+    "mm": -0.0004
+   }
+  ]
+ },
+ "largest_joint_closure_across": {
+  "bay": 1,
+  "type": "rover_cell_line_q_m8",
+  "module": 1,
+  "rail": 1,
+  "hole": 4,
+  "mm": -0.545,
+  "capture_mm": 1.95,
+  "fraction": 0.2795,
+  "terms": [
+   {
+    "term": "physics: module 1 across",
+    "mm": -0.1764
+   },
+   {
+    "term": "physics and set_yaw: module yaw x hole row",
+    "mm": -0.115
+   },
+   {
+    "term": "rail_arm_error (rail 1)",
+    "mm": -0.1124
+   },
+   {
+    "term": "rail_crosstalk (rail 1)",
+    "mm": -0.0589
+   },
+   {
+    "term": "kr210_compliance",
+    "mm": 0.0581
+   },
+   {
+    "term": "rail_trueness (rail 1)",
+    "mm": -0.0544
+   },
+   {
+    "term": "kr210_repeatability",
+    "mm": -0.0318
+   },
+   {
+    "term": "rail_hand_eye (rail 1)",
+    "mm": -0.0294
+   },
+   {
+    "term": "rail_in_gripper (rail 1)",
+    "mm": -0.0215
+   },
+   {
+    "term": "rail_repeatability (rail 1)",
+    "mm": -0.0209
+   },
+   {
+    "term": "kr210_approach",
+    "mm": -0.0188
+   },
+   {
+    "term": "kr210_fit",
+    "mm": 0.0102
+   },
+   {
+    "term": "physics: rail 1 across",
+    "mm": 0.0102
+   },
+   {
+    "term": "rail_fit (rail 1)",
+    "mm": 0.0083
+   },
+   {
+    "term": "kr210_crosstalk",
+    "mm": 0.0074
+   },
+   {
+    "term": "kr210_trueness",
+    "mm": 0.0021
+   },
+   {
+    "term": "rail_thermal (rail 1)",
+    "mm": -0.0013
+   },
+   {
+    "term": "rail_compliance (rail 1)",
+    "mm": -0.0004
+   }
+  ]
+ },
  "assumed_spreads": {
   "rows_ours": 25,
   "rows": 56,
@@ -1509,9 +1701,9 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.2877,
+    "physics: the grip's load as planned": 0.2874,
     "glass_wet": 0.2368,
-    "wind_gust": 0.0058
+    "wind_gust": 0.006
    }
   },
   {
@@ -1530,9 +1722,9 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.422,
+    "physics: the grip's load as planned": 0.4222,
     "glass_wet": 0.2368,
-    "wind_gust": -0.0051
+    "wind_gust": -0.0053
    }
   },
   {
@@ -1551,9 +1743,9 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.3317,
+    "physics: the grip's load as planned": 0.3314,
     "glass_wet": 0.2368,
-    "wind_gust": -0.0025
+    "wind_gust": -0.0022
    }
   },
   {
@@ -1572,9 +1764,9 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.3961,
+    "physics: the grip's load as planned": 0.3962,
     "glass_wet": 0.2368,
-    "wind_gust": 0.0084
+    "wind_gust": 0.0083
    }
   },
   {
@@ -1593,9 +1785,9 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.3369,
+    "physics: the grip's load as planned": 0.3365,
     "glass_wet": 0.2368,
-    "wind_gust": 0.0049
+    "wind_gust": 0.0053
    }
   },
   {
@@ -1614,9 +1806,9 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.3282,
+    "physics: the grip's load as planned": 0.3278,
     "glass_wet": 0.2368,
-    "wind_gust": 0.0008
+    "wind_gust": 0.0011
    }
   },
   {
@@ -1637,7 +1829,7 @@
    "draw": {
     "physics: the grip's load as planned": 0.3362,
     "glass_wet": 0.2368,
-    "wind_gust": -0.0014
+    "wind_gust": -0.0015
    }
   },
   {
@@ -1656,9 +1848,9 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.3596,
+    "physics: the grip's load as planned": 0.3594,
     "glass_wet": 0.2368,
-    "wind_gust": 0.004
+    "wind_gust": 0.0042
    }
   },
   {
@@ -1677,9 +1869,9 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.2877,
+    "physics: the grip's load as planned": 0.2874,
     "glass_wet": 0.2811,
-    "wind_gust": -0.0064
+    "wind_gust": -0.0062
    }
   },
   {
@@ -1699,8 +1891,8 @@
    "cause": "glass_wet",
    "draw": {
     "glass_wet": 0.2811,
-    "physics: the grip's load as planned": 0.2459,
-    "wind_gust": 0.0
+    "physics: the grip's load as planned": 0.2457,
+    "wind_gust": 0.0001
    }
   },
   {
@@ -1719,9 +1911,9 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.422,
+    "physics: the grip's load as planned": 0.4222,
     "glass_wet": 0.2811,
-    "wind_gust": 0.0116
+    "wind_gust": 0.0114
    }
   },
   {
@@ -1740,9 +1932,9 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.3317,
+    "physics: the grip's load as planned": 0.3314,
     "glass_wet": 0.2811,
-    "wind_gust": -0.0002
+    "wind_gust": 0.0
    }
   },
   {
@@ -1761,9 +1953,9 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.3961,
+    "physics: the grip's load as planned": 0.3962,
     "glass_wet": 0.2811,
-    "wind_gust": -0.0015
+    "wind_gust": -0.0016
    }
   },
   {
@@ -1783,8 +1975,8 @@
    "cause": "glass_wet",
    "draw": {
     "glass_wet": 0.2811,
-    "physics: the grip's load as planned": 0.2555,
-    "wind_gust": -0.0006
+    "physics: the grip's load as planned": 0.2553,
+    "wind_gust": -0.0004
    }
   },
   {
@@ -1803,9 +1995,9 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.4086,
+    "physics: the grip's load as planned": 0.4089,
     "glass_wet": 0.2811,
-    "wind_gust": -0.0008
+    "wind_gust": -0.0011
    }
   },
   {
@@ -1824,9 +2016,9 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.3975,
+    "physics: the grip's load as planned": 0.3979,
     "glass_wet": 0.2811,
-    "wind_gust": 0.0005
+    "wind_gust": 0.0001
    }
   },
   {
@@ -1845,9 +2037,9 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.2877,
+    "physics: the grip's load as planned": 0.2874,
     "glass_wet": 0.2858,
-    "wind_gust": -0.0004
+    "wind_gust": -0.0002
    }
   },
   {
@@ -1867,8 +2059,8 @@
    "cause": "glass_wet",
    "draw": {
     "glass_wet": 0.2858,
-    "physics: the grip's load as planned": 0.2459,
-    "wind_gust": 0.0062
+    "physics: the grip's load as planned": 0.2457,
+    "wind_gust": 0.0064
    }
   },
   {
@@ -1887,9 +2079,9 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.422,
+    "physics: the grip's load as planned": 0.4222,
     "glass_wet": 0.2858,
-    "wind_gust": -0.0018
+    "wind_gust": -0.002
    }
   },
   {
@@ -1908,9 +2100,9 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.3317,
+    "physics: the grip's load as planned": 0.3314,
     "glass_wet": 0.2858,
-    "wind_gust": 0.0044
+    "wind_gust": 0.0046
    }
   },
   {
@@ -1929,9 +2121,9 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.3961,
+    "physics: the grip's load as planned": 0.3962,
     "glass_wet": 0.2858,
-    "wind_gust": 0.0033
+    "wind_gust": 0.0032
    }
   },
   {
@@ -1951,8 +2143,8 @@
    "cause": "glass_wet",
    "draw": {
     "glass_wet": 0.2858,
-    "physics: the grip's load as planned": 0.2555,
-    "wind_gust": -0.0014
+    "physics: the grip's load as planned": 0.2553,
+    "wind_gust": -0.0012
    }
   },
   {
@@ -1971,9 +2163,9 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.4086,
+    "physics: the grip's load as planned": 0.4089,
     "glass_wet": 0.2858,
-    "wind_gust": -0.0004
+    "wind_gust": -0.0007
    }
   },
   {
@@ -1992,9 +2184,9 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.3975,
+    "physics: the grip's load as planned": 0.3979,
     "glass_wet": 0.2858,
-    "wind_gust": -0.0029
+    "wind_gust": -0.0033
    }
   },
   {
@@ -2014,8 +2206,8 @@
    "cause": "glass_wet",
    "draw": {
     "glass_wet": 0.2991,
-    "physics: the grip's load as planned": 0.2877,
-    "wind_gust": 0.0029
+    "physics: the grip's load as planned": 0.2874,
+    "wind_gust": 0.0031
    }
   },
   {
@@ -2035,8 +2227,8 @@
    "cause": "glass_wet",
    "draw": {
     "glass_wet": 0.2991,
-    "physics: the grip's load as planned": 0.2459,
-    "wind_gust": 0.0129
+    "physics: the grip's load as planned": 0.2457,
+    "wind_gust": 0.0131
    }
   },
   {
@@ -2055,9 +2247,9 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.422,
+    "physics: the grip's load as planned": 0.4222,
     "glass_wet": 0.2991,
-    "wind_gust": 0.0014
+    "wind_gust": 0.0012
    }
   },
   {
@@ -2076,9 +2268,9 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.3317,
+    "physics: the grip's load as planned": 0.3314,
     "glass_wet": 0.2991,
-    "wind_gust": -0.0001
+    "wind_gust": 0.0001
    }
   },
   {
@@ -2097,9 +2289,9 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.3961,
+    "physics: the grip's load as planned": 0.3962,
     "glass_wet": 0.2991,
-    "wind_gust": -0.0026
+    "wind_gust": -0.0027
    }
   },
   {
@@ -2118,9 +2310,9 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.3369,
+    "physics: the grip's load as planned": 0.3365,
     "glass_wet": 0.2991,
-    "wind_gust": -0.003
+    "wind_gust": -0.0026
    }
   },
   {
@@ -2139,9 +2331,9 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.3282,
+    "physics: the grip's load as planned": 0.3278,
     "glass_wet": 0.2991,
-    "wind_gust": 0.0154
+    "wind_gust": 0.0158
    }
   },
   {
@@ -2162,7 +2354,7 @@
    "draw": {
     "physics: the grip's load as planned": 0.3362,
     "glass_wet": 0.2991,
-    "wind_gust": 0.0107
+    "wind_gust": 0.0106
    }
   },
   {
@@ -2181,9 +2373,9 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.3596,
+    "physics: the grip's load as planned": 0.3594,
     "glass_wet": 0.2991,
-    "wind_gust": -0.0002
+    "wind_gust": 0.0
    }
   },
   {
@@ -2202,9 +2394,9 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.2877,
+    "physics: the grip's load as planned": 0.2874,
     "glass_wet": 0.2767,
-    "wind_gust": -0.0012
+    "wind_gust": -0.001
    }
   },
   {
@@ -2224,8 +2416,8 @@
    "cause": "glass_wet",
    "draw": {
     "glass_wet": 0.2767,
-    "physics: the grip's load as planned": 0.2459,
-    "wind_gust": 0.0026
+    "physics: the grip's load as planned": 0.2457,
+    "wind_gust": 0.0027
    }
   },
   {
@@ -2244,9 +2436,9 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.422,
+    "physics: the grip's load as planned": 0.4222,
     "glass_wet": 0.2767,
-    "wind_gust": 0.0068
+    "wind_gust": 0.0066
    }
   },
   {
@@ -2265,9 +2457,9 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.3317,
+    "physics: the grip's load as planned": 0.3314,
     "glass_wet": 0.2767,
-    "wind_gust": 0.0152
+    "wind_gust": 0.0155
    }
   },
   {
@@ -2286,9 +2478,9 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.3961,
+    "physics: the grip's load as planned": 0.3962,
     "glass_wet": 0.2767,
-    "wind_gust": 0.0017
+    "wind_gust": 0.0016
    }
   },
   {
@@ -2307,9 +2499,9 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.3369,
+    "physics: the grip's load as planned": 0.3365,
     "glass_wet": 0.2767,
-    "wind_gust": -0.0005
+    "wind_gust": -0.0002
    }
   },
   {
@@ -2328,9 +2520,9 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.3282,
+    "physics: the grip's load as planned": 0.3278,
     "glass_wet": 0.2767,
-    "wind_gust": -0.0022
+    "wind_gust": -0.0018
    }
   },
   {
@@ -2351,7 +2543,7 @@
    "draw": {
     "physics: the grip's load as planned": 0.3362,
     "glass_wet": 0.2767,
-    "wind_gust": -0.0058
+    "wind_gust": -0.0059
    }
   },
   {
@@ -2370,9 +2562,9 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.3596,
+    "physics: the grip's load as planned": 0.3594,
     "glass_wet": 0.2767,
-    "wind_gust": 0.0009
+    "wind_gust": 0.0011
    }
   },
   {
@@ -2391,9 +2583,9 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.2877,
+    "physics: the grip's load as planned": 0.2874,
     "glass_wet": 0.2798,
-    "wind_gust": 0.0
+    "wind_gust": 0.0002
    }
   },
   {
@@ -2413,8 +2605,8 @@
    "cause": "glass_wet",
    "draw": {
     "glass_wet": 0.2798,
-    "physics: the grip's load as planned": 0.2459,
-    "wind_gust": -0.0004
+    "physics: the grip's load as planned": 0.2457,
+    "wind_gust": -0.0003
    }
   },
   {
@@ -2433,9 +2625,9 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.422,
+    "physics: the grip's load as planned": 0.4222,
     "glass_wet": 0.2798,
-    "wind_gust": -0.0047
+    "wind_gust": -0.0049
    }
   },
   {
@@ -2454,9 +2646,9 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.3317,
+    "physics: the grip's load as planned": 0.3314,
     "glass_wet": 0.2798,
-    "wind_gust": 0.0011
+    "wind_gust": 0.0014
    }
   },
   {
@@ -2475,9 +2667,9 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.3961,
+    "physics: the grip's load as planned": 0.3962,
     "glass_wet": 0.2798,
-    "wind_gust": 0.0054
+    "wind_gust": 0.0052
    }
   },
   {
@@ -2496,9 +2688,9 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.3369,
+    "physics: the grip's load as planned": 0.3365,
     "glass_wet": 0.2798,
-    "wind_gust": -0.0002
+    "wind_gust": 0.0001
    }
   },
   {
@@ -2517,9 +2709,9 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.3282,
+    "physics: the grip's load as planned": 0.3278,
     "glass_wet": 0.2798,
-    "wind_gust": 0.002
+    "wind_gust": 0.0024
    }
   },
   {
@@ -2540,7 +2732,7 @@
    "draw": {
     "physics: the grip's load as planned": 0.3362,
     "glass_wet": 0.2798,
-    "wind_gust": -0.0064
+    "wind_gust": -0.0065
    }
   },
   {
@@ -2559,9 +2751,9 @@
    "unit": "friction the cups need, against the glass's",
    "cause": "glass_wet",
    "draw": {
-    "physics: the grip's load as planned": 0.3596,
+    "physics: the grip's load as planned": 0.3594,
     "glass_wet": 0.2798,
-    "wind_gust": -0.0057
+    "wind_gust": -0.0055
    }
   }
  ]

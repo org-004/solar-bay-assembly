@@ -3,7 +3,7 @@
   "layout_sha256": "6c1f4fdaca8b09093c109b1cb3ba999cb20e78d9b8399388a36a21ffcf57b24e",
   "plan_sha256": "b2449c9723e22fba42ebee44155e9cb68628f681495782132d3344e663c31fbd",
   "rates_sha256": "92ab60e5a186cfa526dc292ba67cf3583391499d692475f143aaa1287ab63614",
-  "physics_sha256": "c147de81f7b677ab1e91b3fe25b7ccf134d44df886e43ec0f850f323dd531f81",
+  "physics_sha256": "8cb4e0524d6ff28138e13d7adc8d25fb20426c35d121bb7dd7d0b8d26c3c05c4",
   "measures": [
     {
       "name": "cycle_s",
