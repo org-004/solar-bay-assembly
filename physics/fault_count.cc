@@ -804,6 +804,12 @@ double Since(const std::chrono::steady_clock::time_point& t0) {
 
 }  // namespace
 
+static std::string Fmt1(double v) {
+  char b[32];
+  std::snprintf(b, sizeof(b), "%.1f m/s", v);
+  return b;
+}
+
 FaultCount CountFaults(const FaultCountOptions& options, const ModelPaths& paths) {
   const auto t0 = std::chrono::steady_clock::now();
   FaultCount out;
@@ -882,6 +888,74 @@ FaultCount CountFaults(const FaultCountOptions& options, const ModelPaths& paths
   out.bays = static_cast<int>(bays.size());
   out.modules = modules;
   const Draws draws(*tables, options.seed, options.scale, options.zero, options.fixed);
+  StackHold hold;
+  out.pallet_hold = options.pallet_hold.empty() ? "none" : options.pallet_hold;
+  out.pallet_only = options.pallet_only;
+  if (!ParsePalletHold(options.pallet_hold, &hold, &error)) {
+    out.error = error;
+    return out;
+  }
+  auto pallet_faults = [&]() {
+    std::vector<Fault> f;
+    if (options.pallet || options.pallet_only) {
+      f = PalletFaults(types, bays, std::max(1, options.reuse), draws, hold, options.threads, &out, &error);
+      std::fprintf(stderr, "count_faults: %d pallets emptied in physics at %.0f s\n", out.pallet_lives, Since(t0));
+    }
+    return f;
+  };
+  if (options.pallet_only) {
+    const int reuse = std::max(1, options.reuse);
+    out.reuse = reuse;
+    out.bays *= reuse;
+    out.modules *= reuse;
+    out.faults = pallet_faults();
+    if (!error.empty()) {
+      out.error = error;
+      return out;
+    }
+    out.by_kind = ByKind(out.faults);
+    std::vector<std::string> holds = options.pallet_holds;
+    std::vector<double> gusts = options.pallet_gusts;
+    if (!holds.empty() || !gusts.empty()) {
+      if (holds.empty()) holds.push_back(out.pallet_hold);
+      if (gusts.empty()) gusts.push_back(-1.0);
+      for (const std::string& h : holds) {
+        StackHold sh;
+        if (!ParsePalletHold(h, &sh, &error)) {
+          out.error = error;
+          return out;
+        }
+        for (const double g : gusts) {
+          std::map<std::string, double> fixed = options.fixed;
+          if (g >= 0.0) fixed["wind_gust"] = g;
+          const Draws d(*tables, options.seed, options.scale, options.zero, fixed);
+          FaultCount part;
+          const std::vector<Fault> f = PalletFaults(types, bays, reuse, d, sh, options.threads, &part, &error);
+          if (!error.empty()) {
+            out.error = error;
+            return out;
+          }
+          FaultCount::SweepRow row;
+          row.hold = h;
+          row.gust = g;
+          row.takes = static_cast<int>(part.pallet.size());
+          const int lefts[] = {37, 28, 19, 10, 5, 3, 1};
+          for (const Fault& x : f) (x.kind == "pallet_fallen" ? row.fallen : row.moved) += 1;
+          for (const auto& r : part.pallet) {
+            row.take_turn_deg = std::max(row.take_turn_deg, r.take_turn_deg);
+            for (int k = 0; k < 6; ++k) {
+              if (r.left < lefts[k] && r.left >= lefts[k + 1]) row.by_left[k] += r.faults;
+            }
+          }
+          out.sweep.push_back(row);
+          std::fprintf(stderr, "count_faults: pallets with %s at %s done at %.0f s\n", h.c_str(),
+                       g < 0.0 ? "drawn gusts" : Fmt1(g).c_str(), Since(t0));
+        }
+      }
+    }
+    out.ok = true;
+    return out;
+  }
   const std::vector<std::vector<FaultRun>> runs = RunBays(types, bays, draws, paths, options.threads);
   std::fprintf(stderr, "count_faults: %d bays' takes and rails run at %.0f s\n", out.bays, Since(t0));
   // Bay 0 of each type as planned: the grip's load without wind, for the
@@ -924,6 +998,14 @@ FaultCount CountFaults(const FaultCountOptions& options, const ModelPaths& paths
       out.error = "bay " + std::to_string(f.bay) + " (" + f.type + "), " + f.operation + ": " + f.cause;
       return out;
     }
+  }
+  {
+    const std::vector<Fault> f = pallet_faults();
+    if (!error.empty()) {
+      out.error = error;
+      return out;
+    }
+    out.faults.insert(out.faults.end(), f.begin(), f.end());
   }
   out.by_kind = ByKind(out.faults);
   for (size_t b = 0; b < bays.size(); ++b) {

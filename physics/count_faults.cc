@@ -46,7 +46,8 @@ int Usage() {
   std::fprintf(stderr,
                "usage: count_faults [<name>] [--seed S] [--modules N] [--zero] [--scale ROW=K]... "
                "[--fix ROW=V]... [--sensitivity-rows A,B] "
-               "[--slots AxB] [--threads N] [--reuse K] [--sensitivity] [--write] [--json] [--out PATH]\n");
+               "[--slots AxB] [--threads N] [--reuse K] [--sensitivity] [--write] [--json] [--out PATH] "
+               "[--no-pallet] [--pallet-only] [--pallet-hold HOLD] [--pallet-sweep 'HOLD;..@G,..']\n");
   return 2;
 }
 
@@ -91,6 +92,39 @@ int main(int argc, char** argv) {
     }
     if (a == "--json") {
       json = true;
+      continue;
+    }
+    if (a == "--no-pallet") {
+      options.pallet = false;
+      command += " --no-pallet";
+      continue;
+    }
+    if (a == "--pallet-only") {
+      options.pallet_only = true;
+      command += " --pallet-only";
+      continue;
+    }
+    if (a == "--pallet-sweep" && has) {
+      // HOLD;HOLD;...@G,G,... (G below 0: drawn), with --pallet-only.
+      const std::string v = args[++i];
+      const size_t at = v.find('@');
+      std::stringstream hl(v.substr(0, at));
+      std::string h;
+      while (std::getline(hl, h, ';')) {
+        if (!h.empty()) options.pallet_holds.push_back(h);
+      }
+      if (at != std::string::npos) {
+        std::stringstream gl(v.substr(at + 1));
+        while (std::getline(gl, h, ',')) {
+          if (!h.empty()) options.pallet_gusts.push_back(std::strtod(h.c_str(), nullptr));
+        }
+      }
+      command += " --pallet-sweep '" + v + "'";
+      continue;
+    }
+    if (a == "--pallet-hold" && has) {
+      options.pallet_hold = args[++i];
+      command += " --pallet-hold " + args[i];
       continue;
     }
     if (a == "--out" && has) {
