@@ -1,0 +1,164 @@
+{
+ "vci": {
+  "laden, 9-module bay": {
+   "mass": 2867.8,
+   "MI": 111.235,
+   "VCI50": 75.701,
+   "VCI50_fit": 75.254,
+   "VCI1": 33.386
+  },
+  "laden, 8-module bay": {
+   "mass": 2822.8,
+   "MI": 109.322,
+   "VCI50": 74.832,
+   "VCI50_fit": 74.418,
+   "VCI1": 32.998
+  },
+  "empty": {
+   "mass": 2457.5,
+   "MI": 89.503,
+   "VCI50": 65.835,
+   "VCI50_fit": 65.722,
+   "VCI1": 28.96
+  }
+ },
+ "vci50_laden9_band": [
+  71.3,
+  80.46
+ ],
+ "floors": [
+  {
+   "case": "466: 0.5 MPa (367's in-situ floor read as RCI)",
+   "rci_psi": 72.52,
+   "mpa": 0.5,
+   "mc": 24.02,
+   "mid": {
+    "threshold": 0.296,
+    "share": 0.3708,
+    "H": 6.031
+   },
+   "low": {
+    "threshold": 0.316,
+    "share": 0.2797,
+    "H": 6.904
+   },
+   "high": {
+    "threshold": 0.275,
+    "share": 0.4617,
+    "H": 5.159
+   }
+  },
+  {
+   "case": "469 mid: VCI50 laden 9",
+   "rci_psi": 75.7,
+   "mpa": 0.5219,
+   "mc": 23.73,
+   "mid": {
+    "threshold": 0.293,
+    "share": 0.3854,
+    "H": 5.89
+   },
+   "low": {
+    "threshold": 0.313,
+    "share": 0.2941,
+    "H": 6.766
+   },
+   "high": {
+    "threshold": 0.271,
+    "share": 0.4763,
+    "H": 5.019
+   }
+  },
+  {
+   "case": "469: VCI50 laden 9, ranged inputs low",
+   "rci_psi": 71.3,
+   "mpa": 0.4916,
+   "mc": 24.14,
+   "mid": {
+    "threshold": 0.297,
+    "share": 0.3642,
+    "H": 6.093
+   },
+   "low": {
+    "threshold": 0.317,
+    "share": 0.2735,
+    "H": 6.963
+   },
+   "high": {
+    "threshold": 0.276,
+    "share": 0.4556,
+    "H": 5.217
+   }
+  },
+  {
+   "case": "469: VCI50 laden 9, ranged inputs high",
+   "rci_psi": 80.46,
+   "mpa": 0.5547,
+   "mc": 23.33,
+   "mid": {
+    "threshold": 0.288,
+    "share": 0.4069,
+    "H": 5.685
+   },
+   "low": {
+    "threshold": 0.308,
+    "share": 0.3153,
+    "H": 6.562
+   },
+   "high": {
+    "threshold": 0.265,
+    "share": 0.4965,
+    "H": 4.826
+   }
+  },
+  {
+   "case": "469: VCI50 empty",
+   "rci_psi": 65.83,
+   "mpa": 0.4539,
+   "mc": 24.69,
+   "mid": {
+    "threshold": 0.303,
+    "share": 0.3361,
+    "H": 6.363
+   },
+   "low": {
+    "threshold": 0.323,
+    "share": 0.2477,
+    "H": 7.211
+   },
+   "high": {
+    "threshold": 0.283,
+    "share": 0.429,
+    "H": 5.473
+   }
+  },
+  {
+   "case": "469: VCI1 laden 9 (one pass)",
+   "rci_psi": 33.39,
+   "mpa": 0.2302,
+   "mc": 29.93,
+   "mid": {
+    "threshold": 0.363,
+    "share": 0.1054,
+    "H": 8.574
+   },
+   "low": {
+    "threshold": 0.381,
+    "share": 0.0559,
+    "H": 9.049
+   },
+   "high": {
+    "threshold": 0.341,
+    "share": 0.1807,
+    "H": 7.853
+   }
+  }
+ ],
+ "bomen_15jul2024": {
+  "theta_min": 0.302,
+  "theta_mean": 0.3025,
+  "theta_max": 0.304,
+  "chain_mc_mean": 24.6,
+  "chain_rci_psi": 66.7
+ }
+}

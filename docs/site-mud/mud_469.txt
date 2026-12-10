@@ -1,0 +1,46 @@
+A. The rover's vehicle cone index (NRMM, WES TM 3-240 18th Supp. revised wheeled MI formula)
+  inputs (interfaces/rover_envelope.json): mass_counted 2457.5 kg; bays 410.3 / 365.3 kg (9 / 8 modules); tyre width 0.18 m (7.09 in), OD 0.728 m (28.66 in); ground_clearance 0.2 m (7.87 in); drive_power_peak 21710.0 W (29.1 hp), continuous 14991.0 W; 4 tyres, 2 axles, all driven, no chains
+  laden, 9-module bay   2867.8 kg =   6322 lb | CPF 15.56 WF 1.154 (X 3.16 kips/axle) TF 0.1709 GF 1.00 WLF 1.581 CF 0.787 EF 1.05 (9.2 hp/ton) TrF 1.00
+                       MI  111.2 -> VCI50  75.7 psi = 0.522 MPa (curve fit  75.3); VCI1  33.4 psi = 0.230 MPa
+  laden, 8-module bay   2822.8 kg =   6223 lb | CPF 15.32 WF 1.153 (X 3.11 kips/axle) TF 0.1709 GF 1.00 WLF 1.556 CF 0.787 EF 1.05 (9.4 hp/ton) TrF 1.00
+                       MI  109.3 -> VCI50  74.8 psi = 0.516 MPa (curve fit  74.4); VCI1  33.0 psi = 0.228 MPa
+  empty                 2457.5 kg =   5418 lb | CPF 13.34 WF 1.139 (X 2.71 kips/axle) TF 0.1709 GF 1.00 WLF 1.354 CF 0.787 EF 1.00 (10.7 hp/ton) TrF 1.00
+                       MI   89.5 -> VCI50  65.8 psi = 0.454 MPa (curve fit  65.7); VCI1  29.0 psi = 0.200 MPa
+  laden 9 over the ranged inputs (width 175/180/192 mm, power peak/continuous, transmission 1.00/1.05, clearance 0.20/0.15 m): VCI50 71.3-80.5 psi (MI 101.5-121.7); VCI1 31.4-34.9
+  367's floor, 0.5 MPa = 72.5 psi: a penetration resistance (in-situ cone index), USDA FS NTDP 2125-1815 (2022) citing Droogers et al. 1996 and Rab et al. 2005 (farm and forest-harvesting machines; no vehicle named); not an RCI, not a VCI.
+
+B. Threshold, mud share of hours worked and H (site mean of 9 SLGA points; low/high = chain -/+0.026 in loss terms)
+  466: 0.5 MPa (367's in-situ floor read as RCI) RCI  72.5 psi (0.500 MPa) -> MC 24.0 % | threshold mid 0.2960 loss 37.08 % H 6.031 | low loss 27.97 % (thr 0.3160, H 6.904) | high loss 46.17 % (thr 0.2750, H 5.159)
+  469 mid: VCI50 laden 9                        RCI  75.7 psi (0.522 MPa) -> MC 23.7 % | threshold mid 0.2930 loss 38.54 % H 5.890 | low loss 29.41 % (thr 0.3130, H 6.766) | high loss 47.63 % (thr 0.2710, H 5.019)
+  469: VCI50 laden 9, ranged inputs low         RCI  71.3 psi (0.492 MPa) -> MC 24.1 % | threshold mid 0.2970 loss 36.42 % H 6.093 | low loss 27.35 % (thr 0.3170, H 6.963) | high loss 45.56 % (thr 0.2760, H 5.217)
+  469: VCI50 laden 9, ranged inputs high        RCI  80.5 psi (0.555 MPa) -> MC 23.3 % | threshold mid 0.2880 loss 40.69 % H 5.685 | low loss 31.53 % (thr 0.3080, H 6.562) | high loss 49.65 % (thr 0.2650, H 4.826)
+  469: VCI50 empty                              RCI  65.8 psi (0.454 MPa) -> MC 24.7 % | threshold mid 0.3030 loss 33.61 % H 6.363 | low loss 24.77 % (thr 0.3230, H 7.211) | high loss 42.90 % (thr 0.2830, H 5.473)
+  469: VCI1 laden 9 (one pass)                  RCI  33.4 psi (0.230 MPa) -> MC 29.9 % | threshold mid 0.3630 loss 10.54 % H 8.574 | low loss  5.59 % (thr 0.3810, H 9.049) | high loss 18.07 % (thr 0.3410, H 7.853)
+
+C. Bomen boreholes BH01-04, 15/07/2024 (Inland Geotechnical; topsoil logged CL "soft, w ~ pl"):
+  ERA5-Land 0-7 cm theta over 07:00-18:00 AEST: min 0.302 mean 0.303 max 0.304 (hours 0.304, 0.303, 0.303, 0.303, 0.302, 0.302, 0.302, 0.302, 0.302, 0.302, 0.303)
+  408 rule (theta > 0.383)       threshold 0.3830:  0 of 11 working hours mud -> day called firm
+  465 (0.3518)                   threshold 0.3518:  0 of 11 working hours mud -> day called firm
+  466 (0.296)                    threshold 0.2960: 11 of 11 working hours mud -> day called MUD
+  469 mid                        threshold 0.2930: 11 of 11 working hours mud -> day called MUD
+  469 low-loss (chain +0.026)    threshold 0.3130:  0 of 11 working hours mud -> day called firm
+  469 high-loss (chain -0.026)   threshold 0.2710: 11 of 11 working hours mud -> day called MUD
+  the chain read backwards that day: MC at the 9 points 19.4-29.4 % (mean 24.6) -> CL RCI 35-154 psi (mean MC: 67 psi = 0.46 MPa) against VCI50 76 psi, VCI1 33 psi
+  observed: "soft" (AS 1726-2017: su 12-25 kPa) x cone factor 10-20 (ours) = cone resistance 0.12-0.50 MPa = 17-73 psi
+  2024-07-13 UTC day theta 0.309-0.319
+  2024-07-14 UTC day theta 0.303-0.309
+  2024-07-15 UTC day theta 0.302-0.375
+  2024-07-16 UTC day theta 0.366-0.402
+
+D. Modules a day, site_run.py --hours H at /root/work/469-find-the-ground-strength-r1/main
+  4.95 % (main, no --hours)                               H      -: 1285 modules a day
+  466: 0.5 MPa (367's in-situ floor read as RCI) mid      H  6.031: 859 modules a day
+  466: 0.5 MPa (367's in-situ floor read as RCI) low      H  6.904: 981 modules a day
+  466: 0.5 MPa (367's in-situ floor read as RCI) high     H  5.159: 736 modules a day
+  469 mid: VCI50 laden 9 mid                              H  5.890: 840 modules a day
+  469 mid: VCI50 laden 9 low                              H  6.766: 962 modules a day
+  469 mid: VCI50 laden 9 high                             H  5.019: 717 modules a day
+  469: VCI50 laden 9, ranged inputs low mid               H  6.093: 868 modules a day
+  469: VCI50 laden 9, ranged inputs high mid              H  5.685: 810 modules a day
+  469: VCI50 empty mid                                    H  6.363: 906 modules a day
+  469: VCI1 laden 9 (one pass) mid                        H  8.574: 1212 modules a day

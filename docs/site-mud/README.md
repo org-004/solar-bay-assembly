@@ -21,3 +21,15 @@ The report is in the run directory of task 465.
 OzNet seasonal .xls: URLs in https://www.oznet.org.au/mdbdata/jsonData.json (needs python3-xlrd).
 Result: site-mean threshold 0.296 (0.275-0.316) on ERA5-Land 0-7 cm, 37.1 % (46.2-28.0) of hours worked; report in
 the run directory of task 466.
+
+## Task 469: the ground strength the rover needs (NRMM VCI) and a check against Bomen's boreholes
+
+    python3 -I docs/site-mud/mud_469.py interfaces/rover_envelope.json site/weather/weather.py DIR/hours.json DIR/sm.json \
+        --site MAIN_TREE > docs/site-mud/mud_469.txt     # ~3 min with --site (11 site runs at MAIN_TREE)
+
+VCI from WES TM 3-240 18th Supp. (revised wheeled MI formula, Table A1), the rover's inputs read from `interfaces/`.
+Laden (9-module bay, 2,867.8 kg): MI 111.2, VCI50 75.7 psi = 0.522 MPa (71.3-80.5 over ranged inputs), VCI1 33.4 psi;
+empty VCI50 65.8. At VCI50 laden: ERA5-Land threshold 0.293 (0.313-0.271), loss 38.5 % (29.4-47.6) of hours worked,
+840 modules a day (962-717) at main 5fc5034 (466 at 0.5 MPa: 0.296, 37.1 %, 859). Observed check: boreholes of
+15/07/2024 log Bomen's topsoil "soft"; ERA5 0.302-0.304 that day, called mud by 0.293 and 0.296, firm by 0.3518 and
+0.383. Output `mud_469.txt`, `mud_469.json`; report in the run directory of task 469.
