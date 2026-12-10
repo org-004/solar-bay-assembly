@@ -1352,16 +1352,15 @@ bool Planner::Schedule() {
       const BayStep& st = report_.steps[b.step_index];
       if (!conflict.any) {
         std::string wait_reason;
-        if (s > c.ready) {
-          // Name the conflict that made it wait last.
-          Conflict last = Check(c.arm, b, s - kShiftS, d.get());
-          wait_reason = Fmt("for %s to pass: %s at %.2f s",
-                            last.tube ? "the tube" : scene_->arm(last.other).use->name.c_str(),
-                            scene_->PairText(last.nearest).c_str(), last.t);
-        }
+        auto why = [&](const Conflict& k) { return Fmt("for %s to pass: %s at %.2f s", k.tube ? "the tube" : scene_->arm(k.other).use->name.c_str(), scene_->PairText(k.nearest).c_str(), k.t); };
+        if (s > c.ready) wait_reason = why(Check(c.arm, b, s - kShiftS, d.get()));  // The conflict that made it wait last.
+        Block h = b;  // wait_at_approach (layout/layout_hover.h): the move sooner and the wait at the approach pose, if the work then starts earlier.
+        if (s > c.ready && HoversAt(layout_, st.kind)) s = HoverAtApproach(b, c.ready, s, kShiftS, [&](const Block& x, double at) { return Check(c.arm, x, at, d.get()); }, why, &h, &wait_reason);
         undo_[c.block] = {rows_[c.arm].segments.size(), state_[c.arm]};
         placed_order_.push_back(c.block);
-        Place(c.arm, b, s, c.ready, c.reason, wait_reason);
+        Place(c.arm, h, s, c.ready, c.reason, wait_reason);
+        h.segs = b.segs;  // The block keeps its own segments for another schedule.
+        b = h;
         state_[c.arm].next++;
         placed = true;
         break;

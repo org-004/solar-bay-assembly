@@ -22,7 +22,7 @@ void ReadLine(const Json& top, Layout* l) {
          {"pitch_m", "pitches_a_stop", "index_settle_s", "rivets_a_module", "back_to_back", "note",
           "basis"},
          {"rail", "takes_early", "hold_down_s", "hold_down_lift_m", "rails_held", "held_after_swing",
-          "rivet_arms", "rivets_held", "rivet_move_early", "fasten_at_seat", "rivet_heads", "rivet_set_s", "heads_clear_s", "head_span_m", "heads_park_x_m",
+          "rivet_arms", "rivets_held", "rivet_move_early", "fasten_at_seat", "wait_at_approach", "rivet_heads", "rivet_set_s", "heads_clear_s", "head_span_m", "heads_park_x_m",
           "head_size", "heads_drop_m"});
   Line line;
   if (j.contains("rivet_arms")) line.rivet_arms = Bool(j.at("rivet_arms"), Sub(p, "rivet_arms"));
@@ -95,6 +95,7 @@ void ReadLine(const Json& top, Layout* l) {
   }
   if (j.contains("takes_early")) line.takes_early = Bool(j.at("takes_early"), Sub(p, "takes_early"));
   if (j.contains("fasten_at_seat")) line.fasten_at_seat = Bool(j.at("fasten_at_seat"), Sub(p, "fasten_at_seat"));
+  if (j.contains("wait_at_approach")) line.wait_at_approach = Bool(j.at("wait_at_approach"), Sub(p, "wait_at_approach"));
   if (j.contains("rail")) {
     const Json& r = j.at("rail");
     const std::string rp = Sub(p, "rail");
