@@ -9,6 +9,31 @@ as planned, set-down along the tube by module (mm): rover_cell_line_p_m8: 0 -0.0
 
 by kind
 
+margins (each check's least room over the count; below 0 a fault)
+  clearance                     53.0180 against  50.0000 mm                   room    3.0180    248 checks  rover_cell_line_p_m8 bay 1 step 101 (take module 5), module_arm_a
+  gate offset                    0.0798 against   3.0000 mm                   room    2.9202     17 checks  rover_cell_line_p bay 0 module 2
+  gate yaw                       0.0016 against   0.1500 deg                  room    0.1484     17 checks  rover_cell_line_p bay 0 module 5
+  joint                         -0.0814 against   3.6500 mm                   room    3.5686     34 checks  rover_cell_line_p bay 0 module 2 side 1
+  modules' gap                   9.8609 against   0.0000 mm                   room    9.8609     15 checks  rover_cell_line_p bay 0 modules 3/4
+  motor module_arm_a             0.9591 against   1.0000 of the motor's limit room    0.0409     24 checks  rover_cell_line_p bay 0 step 46 (take module 1)
+  motor module_arm_b             0.9591 against   1.0000 of the motor's limit room    0.0409     27 checks  rover_cell_line_p bay 0 step 20 (take module 0)
+  motor nut_arm_0                0.9042 against   1.0000 of the motor's limit room    0.0958     20 checks  rover_cell_line_p bay 0 step 16 (bolt rail 2)
+  motor nut_arm_1                0.9042 against   1.0000 of the motor's limit room    0.0958     18 checks  rover_cell_line_p bay 0 step 39 (bolt rail 5)
+  motor rail_arm_0               0.8628 against   1.0000 of the motor's limit room    0.1372     30 checks  rover_cell_line_p bay 0 step 4 (set rail 0)
+  motor rail_arm_1               0.8632 against   1.0000 of the motor's limit room    0.1368     27 checks  rover_cell_line_p bay 0 step 7 (set rail 1)
+  motor rivet_arm_0a             0.8915 against   1.0000 of the motor's limit room    0.1085     27 checks  rover_cell_line_p bay 0 step 24 (rivet 0/0)
+  motor rivet_arm_0b             0.8920 against   1.0000 of the motor's limit room    0.1080     27 checks  rover_cell_line_p bay 0 step 45 (rivet 2/1)
+  motor rivet_arm_1a             0.8915 against   1.0000 of the motor's limit room    0.1085     24 checks  rover_cell_line_p_m8 bay 1 step 113 (back to wait)
+  motor rivet_arm_1b             0.8921 against   1.0000 of the motor's limit room    0.1079     24 checks  rover_cell_line_p_m8 bay 1 step 106 (rivet 5/3)
+  nut socket                     0.0177 against   1.0000 mm                   room    0.9823     19 checks  rover_cell_line_p bay 0 nut 2
+  rail round                    -0.1645 against   0.8576 deg                  room    0.6931     19 checks  rover_cell_line_p_m8 bay 1 rail 1
+  rail tab across               -0.0104 against   0.9280 mm                   room    0.9176     19 checks  rover_cell_line_p_m8 bay 1 rail 1
+  rail tab along                 0.0028 against   2.6060 mm                   room    2.6032     19 checks  rover_cell_line_p bay 0 rail 1
+  rail yaw                      -0.0000 against   0.8251 deg                  room    0.8251     19 checks  rover_cell_line_p bay 0 rail 0
+  rivet tip                      0.0202 against   1.4000 mm                   room    1.3798     68 checks  rover_cell_line_p bay 0 hole 25
+  set-down across, physics       0.0391 against   3.0000 mm                   room    2.9609     17 checks  rover_cell_line_p bay 0 module 2
+  set-down along, physics       -0.0696 against   3.6500 mm                   room    3.5804     17 checks  rover_cell_line_p bay 0 module 2
+
 causes (the largest term of each fault)
 
 faults
