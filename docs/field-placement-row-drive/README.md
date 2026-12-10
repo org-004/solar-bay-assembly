@@ -13,14 +13,12 @@ are on `main`.
 416 checked each entry against the piles only. The scene also checks C16 from the rover's masts and the
 carried bay to the bay already placed. Two of its "possible" entries are blocked:
 
-1. **An entry heading away from a placed bay is blocked by that bay's modules.** The rover starts the
-   parallel-park S 1.075 m across the row line, and the S needs about 4 m along the row. The near mast
-   therefore starts about 0.86 m behind the joint, inside the placed modules' 1.191 m half-width. That
-   mast holds the raised bay from below, so it stands through the plane of the placed modules: C16
-   is -1,000 mm (overlap) at t = 0, in 100 of 100 draws, for 9 and 8, interior and last bay. With a
-   35 deg lock, no S clears 1.34 m across within the 3.2 m that would keep the mast past the placed
-   modules. Heading away works only where no placed modules stand behind the joint, which means onto the
-   drive (its 1.813 m module gap).
+1. **An entry heading away from a placed bay is blocked by that bay's modules.** Heading away, the
+   rover starts its S beside the placed bay, 1.075 m across the row line. That is inside the placed
+   modules' 1.191 m half-width, and the near mast holds the raised bay from below, so it stands through
+   the plane of the placed modules. C16 is -1,000 mm (overlap) at t = 0 in 100 of 100 draws, for 9 and 8,
+   interior and last bay. Onto the drive, with its 1.813 m module gap, the start is clear, and the
+   faults come later in the entry.
 2. **The neck-leading 8-module bay at the envelope's grips cannot enter a row.** The envelope grips it at
    hold_2/hold_6 counted from its plain end. With the neck leading, that puts its 3.020 m overhang toward
    the joint. Heading toward, its own pile B stands in the body's path (`body to pile B`, overlap, as 416's
@@ -44,7 +42,7 @@ command line. The columns are:
 | interior, 9 toward (`int9t`) | `--joint neck --bay 9 --heading toward` | **100/100** | none | 67.1 / 57.6 (modules to placed modules) | 12.727 |
 | interior, 9 away (`int9a`) | `--joint neck --bay 9 --heading away` | 0/100 | C16 mast to placed modules 100; Z3 > 3 kN 5; Z7 4 | 65.7 / **-1000** | 12.903 |
 | interior, 8 away (`int8a`) | `--joint neck --bay 8 --heading away` | 0/100 | C16 mast to placed modules 100; Z2 > 3 kN 12 | 67.7 / **-1000** | 12.141 |
-| interior, 8 toward (zero draw) | `--joint neck --bay 8 --heading toward` (`--mix`) | 0/1 | C16 body to pile B | **-1000** / 169.7 | (11.549) |
+| interior, 8 toward (zero draw) | `--joint neck --bay 8 --heading toward` (`--mix`) | 0/1 | C16 body to pile B | **-1000** / 169.7 | (11.548) |
 | last bay, 9 toward (`end9t`) | `--joint neck --row-end yes --bay 9 --heading toward` | **100/100** | none | 67.1 / 57.6 | 12.727 |
 | last bay, 9 away (`end9a`) | `... --row-end yes --bay 9 --heading away` | 0/100 | as interior | 65.7 / -1000 | 12.903 |
 | last bay, 8 away (`end8a`) | `... --row-end yes --bay 8 --heading away` | 0/100 | as interior | 67.7 / -1000 | 12.141 |
@@ -62,18 +60,17 @@ With the C13 change named below (`--grips lead`; not the envelope's):
 
 **The ten standard sweeps on the convention** (neck first, heading toward):
 
-| tyres kN/m | 9 neck first | 9 today's (388/396) | 8 neck first, envelope grips |
+| tyres kN/m | 9 neck first, heading toward | C16 least to the placed bay, mm | 8 neck first, envelope grips |
 |---|---|---|---|
-| 150 (`int9t150`) | **70/100**: axial > 1.5 kN 25, inserted 8; 14.338 s | 100/100, 14.469 s | blocked (C16, as above) |
-| 200 (`int9t200`) | 100/100, 13.438 s | 100/100, 13.461 s | blocked |
-| 300 (`int9t`) | 100/100, 12.727 s | 100/100, 12.731 s | 0/100 (`int8a`) |
-| 400 (`int9t400`) | 100/100, 12.207 s | 100/100, 12.192 s | blocked |
-| 500 (`int9t500`) | 100/100, 11.571 s | 100/100, 11.565 s | blocked |
+| 150 (`int9t150`) | **70/100**: net axial joint force over 25, inserted 8; 14.338 s | 52.4 (d88) | blocked (C16, as above) |
+| 200 (`int9t200`) | 100/100, 13.438 s | 55.7 (d47) | blocked |
+| 300 (`int9t`) | 100/100, 12.727 s | 57.6 (d88) | 0/100 (`int8a`) |
+| 400 (`int9t400`) | 100/100, 12.207 s | 57.8 (d88) | blocked |
+| 500 (`int9t500`) | 100/100, 11.571 s | 57.5 (d88) | blocked |
 
-The 8's four other sweeps were not run: its entry is blocked by geometry at every tyre. On soft tyres
-the 9 neck first seats harder than today's (P6.1 and P7, axial median 1,165 N at 150 kN/m against 1,372 N
-max for today's). The joint stands 0.1 m nearer pile A when the placed end is a plain end, so the placed
-end is stiffer under the seat.
+The 8's four other sweeps were not run, because its entry is blocked by geometry before the tyres act.
+On 150 kN/m tyres the 9 neck first fails 30 draws: it seats too hard (over the 1.5 kN net axial force)
+or stops short of the face gate. Today's convention keeps its own records, unchanged by this task.
 
 **Today's convention on the same tree:**
 - `--mix` prints 11.498 s, main's own figure.
@@ -103,28 +100,35 @@ faults heading toward are of three kinds:
   1.47 m cantilever (1.737 MN/m, the default, ours) gives 77/100. At 1e7 N/m it is 84/100 for the 9 and
   91/100 for the 8 with `--grips lead` (`drn9tk1e7`, `drn8ltk1e7`). The real post's stiffness is not
   known here.
-- **Drive travel** (0.41 of 0.40 m) and **C16 to the adapter** (28 mm, draw 88). The mouth's +-50 mm
-  along is outside the arrival gap's budget (`kArrivalGap` 0.170 m, the stop's +-0.10 m). A placed bay's
-  end does not move with its pile's error.
+- **Drive travel** (0.41 of 0.40 m) and **C16 to the adapter** (28 mm, draw 88). Both come from the
+  mouth's +-50 mm along the row, which uses up the arrival gap (`kArrivalGap` 0.170 m) when it falls
+  toward the rover.
 
-Heading away onto the drive also fails C16 on the other side's first bay (42-47 draws), as the rover's
-stop pitch tips the near end down over it.
+Heading away onto the drive also fails C16 in 42-47 draws: the carried tube passes over the other
+side's first bay (least -92.6 mm, draw 56).
 
 **R8, the adapter's roll** (`--joint neck --onto drive --bay 9 --baseline --tta-roll DEG`, `tta_roll_*.txt`):
 the joint seats and the rivet holes stay in roll at 0.5, 2, 5, 10, 14, 16 and 20 deg (relative roll at
-most 0.065 deg). The cradle's roll passes its 14.5 deg range between 14 and 16 deg, so it fails there,
-against PVH's 0.5 deg.
+most 0.065 deg). Insertion fails between 14 and 16 deg, where the adapter's roll passes the rover's
+14.5 deg roll range. PVH holds the drive to 0.5 deg, so roll is not a fault this scene finds.
 
 ## The share of a reference row's bays
 
-The site model's row has 10 bays, 9/8 alternating, so 5 of each with the drive mid-row (5 a side).
+416's reference row has 10 bays, 5 a side of a mid-row drive. On each side, going out from the drive,
+they are 8, 9, 8, 9, 8: an 8 beside the drive, two interior 9s, an interior 8, and an 8 as the last bay.
+The 9s enter heading toward the placed bay. The share expected per row is the sum of each bay's
+within-limits rate at 300 kN/m:
 
-| | interior and last bays | first bays onto the drive | bays a row within limits at 300 kN/m |
-|---|---|---|---|
-| Today's default (unchanged by this task; the row built from one end) | 9 of 10 | none: a mid-row drive cannot be built from one end (416) | 9 of 10, the row's first bay by a crew |
-| Neck first, envelope grips, 9s beside the drive | 9s 100/100; the 8s blocked | 9 toward 77/100 | about 4.5 of 10 (3 interior 9s + 2 x 0.77 drive 9s); the 5 8s need people |
-| Neck first, envelope grips, 8s beside the drive (416) | 9s 100/100; 3 interior 8s blocked | 8 away 39/100 | about 5.8 of 10 |
-| Neck first, the 8 gripped from its neck (C13 change) | both 100/100 | 9 77/100, 8 87/100 | about 9.6 of 10; a fault on the drive's first bays (13-23 %) needs a retry or a person |
+| convention | the 2 drive 8s | the 4 interior 9s | the 4 other 8s | bays a row | left to people |
+|---|---|---|---|---|---|
+| today's default (one-end build, unchanged by this task) | (no drive: built from one end) | | | 9 of 10 (416) | the row's first bay |
+| neck first, envelope grips (416's convention as asked) | 2 x 0.39 | 4 x 1.00 | 0 (C16 blocked) | **about 4.8 of 10 (48 %)** | the 4 outer 8s, and 61 % of the drive 8s |
+| neck first, the 8 gripped from its neck (C13 change) | 2 x 0.87 | 4 x 1.00 | 4 x 1.00 | **about 9.7 of 10 (97 %)** | 13 % of the drive 8s: retry or a person |
+
+The last bay's 8 is counted at the interior rate. The last-bay records repeat the interior ones draw
+for draw (pile C never binds), and `--row-end yes` was run for the 9 and for the 8 heading away.
+The 9s heading toward the placed bay means that, building out from the drive, the rover enters every
+bay driving back toward the drive. The site model's aisle travel would have to count that.
 
 ## What a C13 change would need (not made here)
 
@@ -141,7 +145,7 @@ The site model's row has 10 bays, 9/8 alternating, so 5 of each with the drive m
 - The adapter's sleeve has the tube's radius.
 - The post's along-row stiffness is a W6x12 (a section Nextracker's patents name as the conventional
   tracker pile), strong axis, from the ground to the 1.47 m pile top.
-- The drive's moving mass is 120 kg (NX's 99 kg drive assembly and the adapter).
+- The drive's moving mass is 120 kg: 416's 99 kg drive assembly, plus the adapter.
 - A mast's section is 0.20 m square.
 - The latch's plunger is banded on the placed plain end, and on the adapter at the drive.
 - The TTA's errors reuse the draw's pile A errors, scaled: along +-50, across +-15, height +-10 mm, roll
