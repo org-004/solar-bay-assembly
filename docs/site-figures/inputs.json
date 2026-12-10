@@ -1,9 +1,9 @@
 {
  "cell": {
   "8": {
-   "cycle_s": 135.299657,
+   "cycle_s": 135.897235,
    "failures_per_bay": 0.1497,
-   "one_bay_s": 150.912964
+   "one_bay_s": 151.323715
   },
   "9": {
    "cycle_s": 142.423702,
@@ -14,11 +14,11 @@
  "placing": {
   "8": {
    "entry_s": 6.012,
-   "placed_s": 11.56
+   "placed_s": 11.597
   },
   "9": {
    "entry_s": 6.026,
-   "placed_s": 12.731
+   "placed_s": 12.727
   }
  },
  "reset_min": 4.08,

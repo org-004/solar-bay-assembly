@@ -14,9 +14,9 @@ working system builds on a whole site.
 
 | Part | Measure | Now | Of |
 |---|---|---|---|
-| The rover cell | Seconds a module over the owner's mix, planned (lower is better) | **16.34 s** | v60, `rover_cell_line_q` |
-| Field placement | Seconds to place a bay, with the entry; simulated (lower is better) | **11.790 s** | baseline at `7bfe127` |
-| The site | Modules a day by one working system at Bomen Solar Farm; simulated (higher is better) | **832** | site model at `4124853+changes` |
+| The rover cell | Seconds a module over the owner's mix, planned (lower is better) | **16.37 s** | v60, `rover_cell_line_q` |
+| Field placement | Seconds to place a bay, with the entry; simulated (lower is better) | **11.801 s** | baseline at `7ca7c2d` |
+| The site | Modules a day by one working system at Bomen Solar Farm; simulated (higher is better) | **831** | site model at `3b8dff2+changes` |
 | On the road | Trucks that carry one working system, no crane | **7** | v60 at `260133c+` |
 
 How the design improves by itself, each chosen version with the inference dollars it took, dead ends and changes of the measure included: [the figure and its table](site/improvement/README.md), planned and simulated figures written by `python3 site/improvement/improvement.py` from the tree and org's ledger export.
@@ -25,7 +25,7 @@ How the design improves by itself, each chosen version with the inference dollar
 
 ### The rover cell: two 20 ft platforms and a rover in the lane
 
-**16.34 s** a module over the owner's mix (planned), v60: three bays of 8 modules and three of 9 back to back, all the seconds over all 51 modules, (cycle time at 8 + cycle time at 9) / 17. The worse type is 8 modules, 16.91 s a module; the lower bound for the mix is 9.45 s. One layout builds both: `rover_cell_line_q` and its 8-module twin `rover_cell_line_q_m8`.
+**16.37 s** a module over the owner's mix (planned), v60: three bays of 8 modules and three of 9 back to back, all the seconds over all 51 modules, (cycle time at 8 + cycle time at 9) / 17. The worse type is 8 modules, 16.99 s a module; the lower bound for the mix is 9.45 s. One layout builds both: `rover_cell_line_q` and its 8-module twin `rover_cell_line_q_m8`.
 
 ![v60  2026-12-10  Line Q: line P under task 423's skirted shade canopy C1, every arm planned under its 3.40 m ceiling; cycle 142.42 s per bay (planned), 10 arms](docs/evolution/v60.gif)
 
@@ -34,7 +34,7 @@ The recording shows a bay of 9 modules (`rover_cell_line_q`).
 | Bay, v60 | Seconds a module | Cycle time | One bay | Failures per bay | Physics share | Gates |
 |---|---|---|---|---|---|---|
 | 9 modules | 15.82 s | 142.42 s per bay (planned) | 155.20 s | 0.166 | 0.878 | all 7 pass |
-| 8 modules | 16.91 s | 135.30 s per bay (planned) | 150.91 s | 0.15 | 0.856 | all 6 pass |
+| 8 modules | 16.99 s | 135.90 s per bay (planned) | 151.32 s | 0.15 | 0.857 | all 6 pass |
 
 The cell: 10 arms, 39 pieces of equipment, placement error none.
 
@@ -44,13 +44,13 @@ Mass in transit, the whole cell (`rover_cell/mass/rows.csv`): **13392.5 kg**; pl
 
 ### Field placement: the rover places a finished bay
 
-![The rover places a finished bay: the baseline at 7bfe127, 5.764 s from the hand-over to the release, 11.790 s with the entry](docs/img/bay_placement_3d.gif)
+![The rover places a finished bay: the baseline at 7ca7c2d, 5.775 s from the hand-over to the release, 11.801 s with the entry](docs/img/bay_placement_3d.gif)
 
 | Seconds a bay, with the entry | Hand-over to release | Entry (parallel park) | Bay | Tyres |
 |---|---|---|---|---|
-| **11.790 s** | 5.764 s (simulated) | 6.026 s (replayed, derived) | 9 modules at hold_3/hold_7 | 300 kN/m |
+| **11.801 s** | 5.775 s (simulated) | 6.026 s (replayed, derived) | 9 modules at hold_3/hold_7 | 300 kN/m |
 
-The baseline placement (`placement_sweep --baseline`) at [`7bfe127`](https://github.com/org-004/solar-bay-assembly/commit/7bfe127), simulated in MuJoCo from the hand-over to the release and drawn from its bodies' poses; the entry before it is replayed, not simulated. Played at real time; the inset frames the joint. Recorded by task 432 with `tools/video/placement_record.sh 432`, which re-records the GIF and this record after a new baseline.
+The baseline placement (`placement_sweep --baseline`) at [`7ca7c2d`](https://github.com/org-004/solar-bay-assembly/commit/7ca7c2d), simulated in MuJoCo from the hand-over to the release and drawn from its bodies' poses; the entry before it is replayed, not simulated. Played at real time; the inset frames the joint. Recorded by task 464 with `tools/video/placement_record.sh 464`, which re-records the GIF and this record after a new baseline.
 
 [Field placement](field_placement/README.md)
 
@@ -58,19 +58,19 @@ The baseline placement (`placement_sweep --baseline`) at [`7bfe127`](https://git
 
 One working system is the cell, which stands on its two skids beside the rows and builds each bay (a torque tube with its rails and 8 or 9 modules), and 10 rovers that carry each bay out and set it on its piles between 07:00 and 18:00 every day: 5.62 hours worked a day on average, the weather's stops, the hours the ground is too wet to drive (by the soil moisture on record) and the public holidays taken out.
 
-![Simulation: the site model's run at 4124853+changes played back from above, 194,480 modules set in 210.3 days by one working system, 832 modules a day](docs/site/site.gif)
+![Simulation: the site model's run at 3b8dff2+changes played back from above, 194,480 modules set in 210.5 days by one working system, 831 modules a day](docs/site/site.gif)
 
 | Modules a day | MWdc a day | Days for this site | Days for 1 GW | Systems for 1 GW in 90 days | The cell alone, modules a day |
 |---|---|---|---|---|---|
-| **832** | 0.52 | 210.3 | 1744 | 20 | 1,114 |
+| **831** | 0.52 | 210.5 | 1746 | 20 | 1,112 |
 
-The reference case: Bomen Solar Farm, 120.6 MWdc, 194,480 modules; 10 rovers at 2.0 m/s, uptime 0.77, 5.62 h a day, 0 moves of the cell. A simulation: the site model's record at 4124853+changes played back, every rover where the model put it and every counter the record's own (x828,264 in this GIF). The figure counts only the modules the rovers set: each row's first bay (10.1 % of the modules), which a rover cannot set, is set by a row-end crew, 93 modules a day beside it.
+The reference case: Bomen Solar Farm, 120.6 MWdc, 194,480 modules; 10 rovers at 2.0 m/s, uptime 0.77, 5.62 h a day, 0 moves of the cell. A simulation: the site model's record at 3b8dff2+changes played back, every rover where the model put it and every counter the record's own (x828,457 in this GIF). The figure counts only the modules the rovers set: each row's first bay (10.1 % of the modules), which a rover cannot set, is set by a row-end crew, 93 modules a day beside it.
 
-![Simulation: the same run closer, a few rows next to the cell over 2 hours of day 84 from 07:02](docs/site/site_close.gif)
+![Simulation: the same run closer, a few rows next to the cell over 2 hours of day 84 from 07:32](docs/site/site_close.gif)
 
-The same record closer and to scale, 134 m across: a few rows next to the cell over 2 hours of day 84 from 07:02, x92. Both remade from a fresh record by `tools/video/site_film.sh`.
+The same record closer and to scale, 134 m across: a few rows next to the cell over 2 hours of day 84 from 07:32, x92. Both remade from a fresh record by `tools/video/site_film.sh`.
 
-The case of the site model's table where the cell is the limit, fleet 15 (the site model's run at 4124853+changes): **841** modules a day, the site in 207.9 days.
+The case of the site model's table where the cell is the limit, fleet 15 (the site model's run at 3b8dff2+changes): **840** modules a day, the site in 208.3 days.
 
 The people the working system needs on the site: 8 trades, each number ours with its basis in [`site/reference_site.json`](site/reference_site.json) (`crew`), listed in [the site model's README](site/README.md#the-crew-task-347).
 
@@ -84,9 +84,9 @@ The published bar, claimed by the makers or reported by the press (run 335's stu
 
 #### Labelled cases, not the system's figure
 
-- [A second site: Benban plot 16-2 (Egypt), worked at night](site/README.md#a-second-case-benban-plot-16-2-egypt-where-night-work-is-lawful). Simulated: a desert site laid out like Benban plot 16-2 (Egypt), where national rules limit night work by a noise level and the nearest village is 12 km away. No public record shows anyone installing modules at night. The same system (10 rovers, cell v60) at a site rebuilt like Bomen at 67.1 MWdc: 2,321 modules a day at night (18:00-14:00 every day), 995 by daylight.
-- [A US case: Fifth Standard Solar (California), by daylight](site/README.md#a-us-case-fifth-standard-solar-california-by-daylight-within-its-permit). Simulated: a site laid out like Fifth Standard Solar (Fresno County, California, USA; built by others), worked by daylight within its permit's construction hours. No public record shows anyone installing modules at night. The same system (10 rovers, cell v60) at a site rebuilt like Bomen at 201.4 MWdc: 1,213 modules a day (1,158-1,267 at the mud's edges) within its permit's hours by daylight, mud 13.2 % of the hours worked.
-- [If the Secretary agreed, the cell would build after hours](site/README.md#if-the-secretary-agreed-the-cell-builds-after-hours). Not lawful at Bomen as consented: condition 10 of its consent allows work outside its hours only if the Secretary agrees, and no record shows that agreement for module work. The cell alone building bays onto stands after hours, the rovers setting them by day: 1,118 to 1,292 modules a day, rover-set, over 4 cases of hours and stock.
+- [A second site: Benban plot 16-2 (Egypt), worked at night](site/README.md#a-second-case-benban-plot-16-2-egypt-where-night-work-is-lawful). Simulated: a desert site laid out like Benban plot 16-2 (Egypt), where national rules limit night work by a noise level and the nearest village is 12 km away. No public record shows anyone installing modules at night. The same system (10 rovers, cell v60) at a site rebuilt like Bomen at 67.1 MWdc: 2,317 modules a day at night (18:00-14:00 every day), 993 by daylight.
+- [A US case: Fifth Standard Solar (California), by daylight](site/README.md#a-us-case-fifth-standard-solar-california-by-daylight-within-its-permit). Simulated: a site laid out like Fifth Standard Solar (Fresno County, California, USA; built by others), worked by daylight within its permit's construction hours. No public record shows anyone installing modules at night. The same system (10 rovers, cell v60) at a site rebuilt like Bomen at 201.4 MWdc: 1,211 modules a day (1,156-1,265 at the mud's edges) within its permit's hours by daylight, mud 13.2 % of the hours worked.
+- [If the Secretary agreed, the cell would build after hours](site/README.md#if-the-secretary-agreed-the-cell-builds-after-hours). Not lawful at Bomen as consented: condition 10 of its consent allows work outside its hours only if the Secretary agrees, and no record shows that agreement for module work. The cell alone building bays onto stands after hours, the rovers setting them by day: 1,114 to 1,288 modules a day, rover-set, over 4 cases of hours and stock.
 
 [The site model](site/README.md)
 

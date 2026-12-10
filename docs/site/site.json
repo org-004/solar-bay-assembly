@@ -2,15 +2,15 @@
   "bays": 22880,
   "best": {
     "case": "fleet 15: the cell limits",
-    "commit": "4124853+changes",
-    "days": 207.9,
-    "modules_per_day": 841.2,
-    "modules_per_day_whole": 841
+    "commit": "3b8dff2+changes",
+    "days": 208.3,
+    "modules_per_day": 839.9,
+    "modules_per_day_whole": 840
   },
   "case": "the reference case",
-  "cell_alone_per_day": 1113.9,
+  "cell_alone_per_day": 1111.5,
   "command": "tools/video/site_film.sh",
-  "commit": "4124853+changes",
+  "commit": "3b8dff2+changes",
   "crew": {
     "bar": {
       "basis": "published (claimed by the makers or reported by the press), S13; modules a person-hour",
@@ -134,32 +134,32 @@
       }
     ]
   },
-  "days": 210.3,
-  "days_1gw": 1744.5,
+  "days": 210.5,
+  "days_1gw": 1746.2,
   "films": {
     "close": {
       "across_m": 134,
-      "bytes": 468074,
+      "bytes": 466866,
       "day": 84,
       "height": 432,
       "hours": 2.0,
       "path": "docs/site/site_close.gif",
       "seconds": 80.0,
       "speedup": 92,
-      "starts": "07:02",
+      "starts": "07:32",
       "width": 720
     },
     "gif": {
-      "bytes": 549739,
+      "bytes": 541258,
       "height": 432,
       "path": "docs/site/site.gif",
       "seconds": 24.0,
-      "speedup": 828264,
+      "speedup": 828457,
       "width": 720
     },
     "last_frame": {
       "bays": "22,880 bays of 22,880",
-      "day": "Day 207  09:35  day",
+      "day": "Day 207  10:44  day",
       "modules": "194,480",
       "mw": "120.6 of 120.6 MWdc"
     }
@@ -173,11 +173,11 @@
     "mw": "120.6 of 120.6 MWdc"
   },
   "modules": 194480,
-  "modules_per_day": 831.6,
-  "modules_per_day_whole": 832,
+  "modules_per_day": 830.8,
+  "modules_per_day_whole": 831,
   "moves": 0,
-  "mw_per_day": 0.516,
-  "others_per_day": 93.0,
+  "mw_per_day": 0.515,
+  "others_per_day": 92.9,
   "row_end_share": 0.100535,
   "site": "Bomen Solar Farm, Wagga Wagga NSW (reference), rebuilt with 620 W modules",
   "site_mw": 120.6,
@@ -189,7 +189,7 @@
     "modules": "194,480",
     "mw": "120.6 of 120.6 MWdc"
   },
-  "uptime": 0.768419927114309,
+  "uptime": 0.7687945398202171,
   "version": "v60",
   "window": [
     "07:00",

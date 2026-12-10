@@ -28,10 +28,10 @@ The chosen version is v60, "Line Q: line P under task 423's skirted shade canopy
 | beside | robotics_in_transit_kg | 8808.0 | kg | gate | counted | the figure counted before task 329: the checker's transport row less infed parts (arms, tools, items), no skid, controller, cabling or power |
 | P2 | input_tolerance | none | mm | higher | none | nothing is sensed in this cell, so no error of the infed parts is measured or corrected |
 | P2 | plan_s | none | s | lower | none | the committed plan does not hold the time plan_layout took |
-| P0 | s_per_module | 16.34 | s per module | lower | planned | three bays of 8 modules and three of 9 back to back, all the seconds over all 51 modules: (cycle_s at 8 + cycle_s at 9) / 17; cycle_s at 9 (rover_cell_line_q) 142.42 s, at 8 (rover_cell_line_q_m8) 135.30 s |
+| P0 | s_per_module | 16.37 | s per module | lower | planned | three bays of 8 modules and three of 9 back to back, all the seconds over all 51 modules: (cycle_s at 8 + cycle_s at 9) / 17; cycle_s at 9 (rover_cell_line_q) 142.42 s, at 8 (rover_cell_line_q_m8) 135.90 s |
 | mix | s_per_module_m9 | 15.82 | s per module | lower | planned | cycle_s at 9 / 9, rover_cell_line_q |
-| mix | s_per_module_m8 | 16.91 | s per module | lower | planned | cycle_s at 8 / 8, rover_cell_line_q_m8's committed plan |
-| mix | s_per_module_worse | 16.91 | s per module | lower | planned | the larger of the two types' seconds a module: 8 modules |
+| mix | s_per_module_m8 | 16.99 | s per module | lower | planned | cycle_s at 8 / 8, rover_cell_line_q_m8's committed plan |
+| mix | s_per_module_worse | 16.99 | s per module | lower | planned | the larger of the two types' seconds a module: 8 modules |
 | mix | s_per_module_bound | 9.45 | s per module | lower | counted | (bound at 8 + bound at 9) / 17, each cycle_bound's bound_s of rover_cell/bound/<layout>.json: 80.33 and 80.33 s |
 
 | Gate | Figure | Limit | Result |
@@ -42,7 +42,7 @@ The chosen version is v60, "Line Q: line P under task 423's skirted shade canopy
 | transit_load_a_kg | 7104.9 kg | <= 10700.0 kg | pass |
 | transit_load_b_kg | 6287.5 kg | <= 10700.0 kg | pass |
 | motor_torque_ratio | 0.9112 1 | <= 0.93 1 | pass |
-| s_per_module | 16.3367 s | < 18 s | pass |
+| s_per_module | 16.3718 s | < 18 s | pass |
 
 The measures and gates are defined in [the scorecard](../layout/scorecard.md).
 
@@ -122,10 +122,10 @@ A filled circle is a cycle time that is planned, a square one that is measured, 
 | beside | robotics_in_transit_kg | 8808.0 | kg | gate | counted | the figure counted before task 329: the checker's transport row less infed parts (arms, tools, items), no skid, controller, cabling or power |
 | P2 | input_tolerance | none | mm | higher | none | nothing is sensed in this cell, so no error of the infed parts is measured or corrected |
 | P2 | plan_s | none | s | lower | none | the committed plan does not hold the time plan_layout took |
-| P0 | s_per_module | 16.34 | s per module | lower | planned | three bays of 8 modules and three of 9 back to back, all the seconds over all 51 modules: (cycle_s at 8 + cycle_s at 9) / 17; cycle_s at 9 (rover_cell_line_q) 142.42 s, at 8 (rover_cell_line_q_m8) 135.30 s |
+| P0 | s_per_module | 16.37 | s per module | lower | planned | three bays of 8 modules and three of 9 back to back, all the seconds over all 51 modules: (cycle_s at 8 + cycle_s at 9) / 17; cycle_s at 9 (rover_cell_line_q) 142.42 s, at 8 (rover_cell_line_q_m8) 135.90 s |
 | mix | s_per_module_m9 | 15.82 | s per module | lower | planned | cycle_s at 9 / 9, rover_cell_line_q |
-| mix | s_per_module_m8 | 16.91 | s per module | lower | planned | cycle_s at 8 / 8, rover_cell_line_q_m8's committed plan |
-| mix | s_per_module_worse | 16.91 | s per module | lower | planned | the larger of the two types' seconds a module: 8 modules |
+| mix | s_per_module_m8 | 16.99 | s per module | lower | planned | cycle_s at 8 / 8, rover_cell_line_q_m8's committed plan |
+| mix | s_per_module_worse | 16.99 | s per module | lower | planned | the larger of the two types' seconds a module: 8 modules |
 | mix | s_per_module_bound | 9.45 | s per module | lower | counted | (bound at 8 + bound at 9) / 17, each cycle_bound's bound_s of rover_cell/bound/<layout>.json: 80.33 and 80.33 s |
 
 | Gate | Figure | Limit | Result |
@@ -136,7 +136,7 @@ A filled circle is a cycle time that is planned, a square one that is measured, 
 | transit_load_a_kg | 7104.9 kg | <= 10700.0 kg | pass |
 | transit_load_b_kg | 6287.5 kg | <= 10700.0 kg | pass |
 | motor_torque_ratio | 0.9112 1 | <= 0.93 1 | pass |
-| s_per_module | 16.3367 s | < 18 s | pass |
+| s_per_module | 16.3718 s | < 18 s | pass |
 
 The measures and gates are defined in [the scorecard](../layout/scorecard.md).
 
