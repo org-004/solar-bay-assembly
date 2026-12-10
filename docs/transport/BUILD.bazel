@@ -15,6 +15,9 @@ py3_test(
         "vehicles.json",
         "//interfaces:rover_envelope.json",
         "//rover_cell:kpi_rover_cell_files",
+        # Task 422: each platform's centre of mass along its skid, from its mass rows placed by the layout.
+        "//rover_cell:layout_files",
+        "//rover_cell:mass/rows.csv",
         "//site:reference_site.json",
     ] + glob(["*.png"]),
     main = "transport_test.py",

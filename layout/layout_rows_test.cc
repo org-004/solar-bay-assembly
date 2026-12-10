@@ -454,8 +454,8 @@ TEST(TransportRows, PerPlatformRowsInPlaceOfTheFortyFootOnes) {
                            "stowed bottom", "mass"}) {
     EXPECT_EQ(Find(rows, item), nullptr) << item;
   }
-  EXPECT_DOUBLE_EQ(Find(rows, "rack a mass")->limit, 13608.0);
-  EXPECT_DOUBLE_EQ(Find(rows, "rack b mass")->limit, 13608.0);
+  EXPECT_DOUBLE_EQ(Find(rows, "rack a mass")->limit, 10700.0);
+  EXPECT_DOUBLE_EQ(Find(rows, "rack b mass")->limit, 10700.0);
 }
 
 TEST(TransportRows, MassIsSplitByPlatform) {

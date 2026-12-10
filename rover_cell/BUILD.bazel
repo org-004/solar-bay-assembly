@@ -32,11 +32,14 @@ exports_files([
     "versions.json",
     "bay_count/make_m8.py",
     "bay_count/m8_test.py",
+    # The transport check places each mass row along its skid (task 422).
+    "mass/rows.csv",
 ] + glob(["layouts/*.json"]))
 
 filegroup(
     name = "layout_files",
     visibility = [
+        "//docs/transport:__pkg__",
         "//layout:__pkg__",
         "//physics:__pkg__",
     ],

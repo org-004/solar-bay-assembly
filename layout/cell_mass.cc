@@ -280,7 +280,8 @@ void ApplyCellMass(Scorecard* card, const std::vector<CellMassRow>& rows) {
     g.unit = "kg";
     g.holds = "<=";
     g.pass = g.figure <= g.limit;
-    g.basis = "the owner's limit for one container, 30,000 lb";
+    g.basis = "the owner's gate for one platform on its own truck, 10,700 kg (2026-12-09; run 413: "
+        "a tandem low-deck rollback's drive tandem)";
     card->gates.insert(card->gates.begin() + static_cast<long>(at_gate), g);
   } else {
     std::map<std::string, double> platform, basis;

@@ -27,8 +27,9 @@ TEST(TwentyFootRacks, FiguresAreTheSourcesAndTheDerivedOnes) {
   EXPECT_NEAR(tw::kDeckHeight, 0.370, kTol);
   EXPECT_NEAR(tw::kHeight, 2.896, kTol);
   EXPECT_NEAR(tw::kTareMass, 2900.0, kTol);
-  EXPECT_NEAR(fr::kTransitMassLimitKg, 13608.0, kTol);
-  EXPECT_NEAR(fr::kTransitMassLimitKg, 30000.0 * 0.45359237, 1.0);
+  // The owner's gate since 2026-12-09 (run 413: a tandem LCG rollback's drive
+  // tandem binds at 10,808 kg; the owner set 10,700).
+  EXPECT_NEAR(fr::kTransitMassLimitKg, 10700.0, kTol);
   EXPECT_NEAR(tw::PairHalfWidth(0.025), 2.4505, kTol);
 }
 

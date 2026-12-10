@@ -879,7 +879,10 @@ def main(argv):
                "site": rec.header["site"]["name"], "site_mw": round(s["site_mw"], 1),
                "modules": s["modules"], "bays": s["bays"], "fleet": s["fleet"], "speed": s["speed"],
                "uptime": s["uptime"], "hours_a_day": s["hours_a_day"], "moves": s["moves"],
-               "modules_per_day": round(s["modules_per_day"], 1), "mw_per_day": round(s["mw_per_day"], 3),
+               "modules_per_day": round(s["modules_per_day"], 1),
+               # task 462: the whole number the film burns and site_run.py prints (1285.46 is 1,285, not the
+               # 1,286 of rounding the 1285.5 above again); pages.py shows it
+               "modules_per_day_whole": int(round(s["modules_per_day"])), "mw_per_day": round(s["mw_per_day"], 3),
                "days": round(s["days"], 1), "days_1gw": round(s["days_1gw"], 1),
                "systems_1gw_90d": s["systems_1gw_90d"], "cell_alone_per_day": round(s["cell_alone_per_day"], 1),
                "row_end_share": round(s["row_end_share"], 6), "last_frame": got, "totals": want,
@@ -892,6 +895,7 @@ def main(argv):
             with open(a.best, encoding="utf-8") as f:
                 b = json.load(f)
             out["best"] = {"case": b["case"], "modules_per_day": b["modules_per_day"], "days": b["days"],
+                           "modules_per_day_whole": b.get("modules_per_day_whole"),
                            "commit": b["commit"]}
         with open(a.json, "w", encoding="utf-8", newline="\n") as f:
             f.write(json.dumps(out, indent=2, sort_keys=True) + "\n")

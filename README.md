@@ -16,8 +16,8 @@ working system builds on a whole site.
 |---|---|---|---|
 | The rover cell | Seconds a module over the owner's mix, planned (lower is better) | **16.03 s** | v58, `rover_cell_line_p` |
 | Field placement | Seconds to place a bay, with the entry; simulated (lower is better) | **11.790 s** | baseline at `7bfe127` |
-| The site | Modules a day by one working system at Bomen Solar Farm; simulated (higher is better) | **1,217** | site model at `7113ba9` |
-| On the road | Trucks that carry one working system, no crane | **3** | v58 at `85e7b51` |
+| The site | Modules a day by one working system at Bomen Solar Farm; simulated (higher is better) | **1,285** | site model at `4d31c56` |
+| On the road | Trucks that carry one working system, no crane | **4** | v58 at `b65a789+` |
 
 How the design improves by itself, each chosen version with the inference dollars it took, dead ends and changes of the measure included: [the figure and its table](site/improvement/README.md), planned and simulated figures written by `python3 site/improvement/improvement.py` from the tree and org's ledger export.
 
@@ -58,26 +58,26 @@ The baseline placement (`placement_sweep --baseline`) at [`7bfe127`](https://git
 
 One working system is the cell, which stands on its two skids beside the rows and builds each bay (a torque tube with its rails and 8 or 9 modules), and 10 rovers that carry each bay out and set it on its piles between 07:00 and 18:00 every day: 8.66 hours worked a day on average, the weather's stops, the mud days after heavy rain and the public holidays taken out.
 
-![Simulation: the site model's run at 7113ba9 played back from above, 194,480 modules set in 143.7 days by one working system, 1,217 modules a day](docs/site/site.gif)
+![Simulation: the site model's run at 4d31c56 played back from above, 194,480 modules set in 136.1 days by one working system, 1,285 modules a day](docs/site/site.gif)
 
 | Modules a day | MWdc a day | Days for this site | Days for 1 GW | Systems for 1 GW in 90 days | The cell alone, modules a day |
 |---|---|---|---|---|---|
-| **1,217** | 0.76 | 143.7 | 1192 | 14 | 1,613 |
+| **1,285** | 0.80 | 136.1 | 1129 | 13 | 1,749 |
 
-The reference case: Bomen Solar Farm, 120.6 MWdc, 194,480 modules; 10 rovers at 2.0 m/s, uptime 0.78, 8.66 h a day, 0 moves of the cell. A simulation: the site model's record at [`7113ba9`](https://github.com/org-004/solar-bay-assembly/commit/7113ba9) played back, every rover where the model put it and every counter the record's own (x559,820 in this GIF). The figure counts only the modules the rovers set: each row's first bay (10.1 % of the modules), which a rover cannot set, is set by a row-end crew, 136 modules a day beside it.
+The reference case: Bomen Solar Farm, 120.6 MWdc, 194,480 modules; 10 rovers at 2.0 m/s, uptime 0.77, 8.66 h a day, 0 moves of the cell. A simulation: the site model's record at [`4d31c56`](https://github.com/org-004/solar-bay-assembly/commit/4d31c56) played back, every rover where the model put it and every counter the record's own (x530,741 in this GIF). The figure counts only the modules the rovers set: each row's first bay (10.1 % of the modules), which a rover cannot set, is set by a row-end crew, 144 modules a day beside it.
 
-![Simulation: the same run closer, a few rows next to the cell over 2 hours of day 57 from 09:02](docs/site/site_close.gif)
+![Simulation: the same run closer, a few rows next to the cell over 2 hours of day 54 from 08:01](docs/site/site_close.gif)
 
-The same record closer and to scale, 134 m across: a few rows next to the cell over 2 hours of day 57 from 09:02, x92. Both remade from a fresh record by `tools/video/site_film.sh`.
+The same record closer and to scale, 134 m across: a few rows next to the cell over 2 hours of day 54 from 08:01, x92. Both remade from a fresh record by `tools/video/site_film.sh`.
 
-The case of the site model's table where the cell is the limit, fleet 15 (the site model's run at 7113ba9): **1,225** modules a day, the site in 142.8 days.
+The case of the site model's table where the cell is the limit, fleet 15 (the site model's run at 4d31c56): **1,301** modules a day, the site in 134.4 days.
 
 The people the working system needs on the site: 8 trades, each number ours with its basis in [`site/reference_site.json`](site/reference_site.json) (`crew`), listed in [the site model's README](site/README.md#the-crew-task-347).
 
 | Modules a paid person-hour (the weather's stops paid, task 371) | Low crew | Reference | High crew |
 |---|---|---|---|
-| The system's own work (rover-set modules over the system's crew), simulated | 27.7 | **15.8** | 12.3 |
-| Everything the site gets from the system (all its modules over everyone above), simulated | 20.5 | **12.3** | 9.5 |
+| The system's own work (rover-set modules over the system's crew), simulated | 29.2 | **16.7** | 13.0 |
+| Everything the site gets from the system (all its modules over everyone above), simulated | 21.7 | **13.0** | 10.0 |
 | People a shift, the system's / everyone | 4 / 6 | 7 / 10 | 9 / 13 |
 
 The published bar, claimed by the makers or reported by the press (run 335's study of what a builder buys on): by hand 11-15 modules a person-hour; robot-assisted crews 24 (Maximo) and 37.5 (Luminous); Gritt claims 375-500 panels a person a day for an 8-person crew. Piles, wiring, the joints' fastening and commissioning are left to others and counted in no figure here.
@@ -89,17 +89,17 @@ The published bar, claimed by the makers or reported by the press (run 335's stu
 
 [The site model](site/README.md)
 
-### The working system on the road: 1 truck for the cell, 2 trucks for the rovers
+### The working system on the road: 2 trucks for the cell, 2 trucks for the rovers
 
-**A working system arrives on 3 trucks, with no crane:** the cell's skids are winched on and off a tilt-bed, and the rovers drive themselves up a yard ramp. Counted from the model at [`85e7b51`](https://github.com/org-004/solar-bay-assembly/commit/85e7b51), version v58 (`rover_cell_line_p`), from the scored mass and the road limits.
+**A working system arrives on 4 trucks, with no crane:** each of the cell's skids is winched on and off its own tilt-bed rollback, and the rovers drive themselves up a yard ramp. Counted from the model at b65a789+, version v58 (`rover_cell_line_p`), from the scored mass and the road limits.
 
 ![The reference fleet of 10 rovers, masts down, on 2 trucks](docs/transport/fleet.png)
 
 The reference fleet of 10 rovers (the site model's), masts down: today's rover, 5.20 x 1.29 x 0.85 m and 2,135.0 kg with everything the envelope lists, each rover drives itself up a 36 ft mobile yard ramp onto a 53 ft flatbed, as many abreast as the deck's width takes (the envelope's body: two at 1.29 m since task 355, single file at 1.40), on **2 trucks**: 6 a truck (6, 4), tightest margin width 0.8 mm (2.5900 of 2.5908 m).
 
-The cell as it travels, every arm at its stow pose: **10,291.9 kg** in transit (the scorecard) on 1 truck. Landoll 440B-53 with skids a and b: 10,291.8 kg on the deck, 59,936 lb gross of 80,000, 3.813 m high of 4.115, tightest margin width 0.153 m (2.438 of 2.591 m).
+The cell as it travels, every arm at its stow pose: **10,291.9 kg** in transit (the scorecard) on **2 trucks, one platform a tandem low-deck (LCG) rollback** (run 413; the owner, 2026-12-09). Platform a on its own Miller 30 Series LCG rollback, 26 ft: 5,554.6 kg on the deck of the 10,700 kg gate, centre of mass -0.62 m along the skid (taken 0.62 m behind its middle, the worse way round), drive tandem 25,735 lb of 34,000, stowed top 4.0738 m of 4.1148 on the 1200 mm deck, width 2.438 of 2.591 m; **tightest margin height 41.0 mm (4.0738 of 4.1148 m)**; Platform b on its own Miller 30 Series LCG rollback, 26 ft: 4,737.2 kg on the deck of the 10,700 kg gate, centre of mass -0.45 m along the skid (taken 0.45 m behind its middle, the worse way round), drive tandem 23,832 lb of 34,000, stowed top 4.0738 m of 4.1148 on the 1200 mm deck, width 2.438 of 2.591 m; **tightest margin height 41.0 mm (4.0738 of 4.1148 m)**. Winching each up the 11 deg deck on its steel runners (static friction 0.8) pulls 11,953 lb (a) and 10,194 lb (b) against a 20,000 lb winch (4,741 / 4,043 lb with polyethylene shoes; 30,000 lb planetary option).
 
-Every truck is inside the legal gross, height and width; the tightest margin of all is the 53 ft flatbed's width 0.8 mm (2.5900 of 2.5908 m). The pictures of the cell stowed and working and of the whole system are in `docs/transport/`, drawn from dimensions with their sources (`docs/transport/vehicles.json`) and remade with this section's record by `tools/video/transport.sh`.
+Every truck is inside its limits (the platform's mass gate and drive tandem, or the legal gross; height and width); the tightest margin of all is the 53 ft flatbed's width 0.8 mm (2.5900 of 2.5908 m). The pictures of the cell stowed and working and of the whole system are in `docs/transport/`, drawn from dimensions with their sources (`docs/transport/vehicles.json`) and remade with this section's record by `tools/video/transport.sh`.
 
 ## Run it
 

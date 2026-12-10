@@ -13,7 +13,7 @@
 # site file's label (its 'label': "Simulated: ...") beside the site, the window's clock and its averaged stop
 # (the file's stop_label); 4. the sizes against site_film.sh's limits. It is a second case at another site,
 # never the reference figure. About 3 min. V: the directory for the record and raw frames (default
-# $HOME/video). Needs ffmpeg and DejaVu fonts.
+# $HOME/video). CASES=0 skips site_windows.py (the publish job's way, task 462). Needs ffmpeg and DejaVu fonts.
 set -e
 cd "$(dirname "$0")/../.."
 site=${1:-site/sites/benban_16_2.json}
@@ -34,7 +34,8 @@ python3 -B site/site_check.py "$rec"
 mkdir -p "$out"
 python3 -B site/site_film.py "$rec" --gif "$out/$name.gif" --stills "$out/${name}_frames.png" \
   --json "$out/$name.json" --raw "$V" --command "tools/video/site_film_second.sh $site $window $out $name"
-python3 -B site/site_windows.py --site "$site" --json "$out/${name%_*}_cases.json"
+# CASES=0 (the publish job, tools/publish/films.py): the cases are site_figures.py --run benban's, not the film's.
+[ "${CASES:-1}" = 0 ] || python3 -B site/site_windows.py --site "$site" --json "$out/${name%_*}_cases.json"
 python3 -I - "$out/$name.json" <<'PY'
 import json, sys
 r = json.load(open(sys.argv[1]))

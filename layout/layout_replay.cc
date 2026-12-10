@@ -350,7 +350,7 @@ class Verifier {
       if (s.kind == "wait") {
         if (s.reason.empty()) Fault(where + " is a wait with no reason");
         // R21: an arm waits at its wait pose, where its last retreat ended, at the tool-change pose, at its work pose
-        // between two work steps (run 029), before a held step's retreat (303) or a seat fastening's work (layout_seat.h).
+        // between two work steps (run 029), before a held step's retreat (303), a seat fastening's work (layout_seat.h), or at a set's approach pose (layout_hover.h).
         int before = static_cast<int>(g) - 1;
         while (before >= 0 && segs[before].kind == "wait") --before;
         const bool after_retreat = before >= 0 && segs[before].kind == "retreat" &&
@@ -363,7 +363,7 @@ class Verifier {
                                        MaxDiff(segs[before].path.back(), s.path.front()) <= kSameConfig;
         const Layout* lb = by != nullptr ? run_.layouts[BayOf(segs[before].step)] : nullptr;
         const bool held = lb != nullptr && HeldAtWork(*lb, by->kind);
-        const bool seat = lb != nullptr && SeatFastening(*lb, by->kind) && WaitBeforeItsWork(segs, static_cast<int>(g));
+        const bool seat = lb != nullptr && ((SeatFastening(*lb, by->kind) && WaitBeforeItsWork(segs, static_cast<int>(g))) || (HoversAt(*lb, by->kind) && WaitBeforeItsApproach(segs, static_cast<int>(g))));
         if (!after_retreat && !after_tool_change && !seat && !WaitAtItsWork(segs, static_cast<int>(g), held) &&
             !Off(i, s.tool, s.path.front(), WaitPose(i)).empty()) {
           Fault(where + " stands neither at the arm's wait pose, where a retreat just before "

@@ -272,7 +272,7 @@ TEST(LayoutCheck, TransportFails) {
   // A mass over the budget: platform b's things weigh the owner's limit
   // more.
   Layout heavy = reference;
-  heavy.arms[0].track->mass_kg += 13608.0;
+  heavy.arms[0].track->mass_kg += 10700.0;
   const CheckReport mass = RunChecks(heavy, {"transport"});
   const CheckRow* m = FindRow(mass, "transport", "rack b mass");
   ASSERT_NE(m, nullptr);
@@ -947,15 +947,15 @@ std::string ChosenName() {
   return name.value_or("");
 }
 
-// Each platform's transport mass row is held to the owner's 13,608 kg
-// (30,000 lb) of robotics in transit, not to the road's gross mass less tare.
+// Each platform's transport mass row is held to the owner's 10,700 kg (run
+// 413; 13,608 before), not to the road's gross mass less tare.
 TEST(LayoutCheck, TransportMassIsTheOwnersLimit) {
   const Layout layout = FlatRackNamed(ChosenName());
   const CheckReport report = RunChecks(layout, {"transport"});
   for (const char* item : {"rack a mass", "rack b mass"}) {
     const CheckRow* m = FindRow(report, "transport", item);
     ASSERT_NE(m, nullptr) << item;
-    EXPECT_DOUBLE_EQ(m->limit, 13608.0);
+    EXPECT_DOUBLE_EQ(m->limit, 10700.0);
     std::printf("%s: %.4f kg\n", item, m->figure);
     // Since task 270 (v46): the tracks' maker's carriages (TMF-3 380 kg, TMF-1 78 kg).
     EXPECT_NEAR(m->figure, std::string(item) == "rack a mass" ? 3095.0 : 2920.0, 0.05)
