@@ -371,6 +371,8 @@ TEST(PhysicsRun, TheChosenLayoutsRailIsReleasedAsTheStationHoldsIt) {
     EXPECT_NEAR(r.rail_pose.along_mm, hold.along_mm, 0.05);
     EXPECT_GE(r.rail_tube_contacts, 1);
     EXPECT_LT(r.rail_speed_mm_s, 1.0);
+    // Turned with its rail, the arm's tool keeps its clearance: no collision.
+    for (const PhysicsFigures& f : r.steps) EXPECT_GE(f.clearance_m, 0.0) << f.clearance_pair;
   }
 }
 

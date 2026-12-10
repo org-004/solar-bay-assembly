@@ -198,6 +198,11 @@ void PhysicsRun::Impl::TurnHeldRail() {
   const Eigen::Matrix3d rail_r_release = at_release.r * tool.r.transpose() * rail.r;
   const Eigen::Vector3d p1 = designed.p + turn * (rail_p_release - designed.p) + axis * options.rail_along_m;
   const Eigen::Matrix3d r1 = turn * rail_r_release;
+  rail_turned = true;
+  turn_from.p = designed.p;
+  turn_from.r = Eigen::Matrix3d::Identity();
+  turn_to.p = designed.p + axis * options.rail_along_m;
+  turn_to.r = turn;
   const Eigen::Vector3d p_now = tool.p + tool.r * (at_release.r.transpose() * (p1 - at_release.p));
   const Eigen::Quaterniond q_now(Eigen::Matrix3d(tool.r * at_release.r.transpose() * r1));
   const int q = m->jnt_qposadr[m->body_jntadr[rail_body]];

@@ -49,7 +49,14 @@
 //                    work-point error in physics, added at their worst)
 //                    outside rivet_tip of its passage, a hole whose joint is open;
 //   nut_socket_miss  the same for the strap's nut, nut_socket;
-//   rail_tab_unseated the rail's tab outside its hole's play (RailPlay);
+//   rail_tab_unseated the rail's tab outside its hole's play (the rule's
+//                    tab: physics/rail_hold.h), or turned round the tube
+//                    against its hole by more than that play;
+//   pins_across      (task 428) a module's pins off their rail's slots across
+//                    the tube by more than joint_across, the module fitted
+//                    across to its two rails' tops as its set look sees them;
+//   rail_roll        (task 428) a module's two rails turned round the tube
+//                    more than rail_relative_roll apart (task 427's rule);
 //   modules_touching two neighbours' gap below 0;
 //   module_gate      the set-down outside the gate (3 mm, 0.15 deg) of a
 //                    module whose every rivet still goes in.
@@ -61,6 +68,17 @@
 // limit (above) and a bowed tube (an outcome: the turn of the tube between a
 // module's centre and its rails at each joint, BayFaults), each a row of
 // the table with its captures.
+//
+// Task 428 adds the tube's holes: tube_hole_round and tube_hole_along (EN
+// 1090-2 class 2 as the proxy task 424 found; class 1 with --scale ...=2) and
+// tube_roll_held enter each rail's set in physics through the rail station's
+// hold (physics/rail_hold.h): level (the default) holds the rail level and at
+// its place inside its tab's play and turns it only by what its hole lies
+// beyond; follow sets its tab at the hole's centre. On a rails_held line the
+// rail is held by its strap where the gripper lets it go
+// (PhysicsOptions::strap_holds_rail), so physics shows it where it is
+// released; its top across and its turn are what the modules' pins_across
+// and rail_roll read.
 //
 // The same seed gives the same record, byte for byte, with any thread count.
 
@@ -245,11 +263,13 @@ PhysicsOptions RunOptions(const BayType& type, const Draws& draws, int bay, int 
                           std::vector<std::pair<std::string, double>>* used);
 
 // Runs every take and rail of the bays given (bay index, type index) in
-// physics on `threads` threads, in order.
+// physics on `threads` threads, in order. With `takes_of` (runs of the same
+// bays), its takes' runs are kept and only the rails run (task 428).
 std::vector<std::vector<FaultRun>> RunBays(const std::vector<const BayType*>& types,
                                          const std::vector<std::pair<int, int>>& bays,
                                          const Draws& draws, const ModelPaths& paths,
-                                         int threads);
+                                         int threads,
+                                         const std::vector<std::vector<FaultRun>>* takes_of = nullptr);
 
 // The faults of one bay from its runs.
 // With `margins`, each check's room is noted there too (NoteMargin); with

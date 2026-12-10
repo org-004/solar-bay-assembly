@@ -190,6 +190,8 @@ struct PhysicsRun::Impl {
   // about the tube's axis and shifted along it by them (the station's hold
   // against its hole, physics/rail_hold.h); the arm keeps the plan's angles.
   void TurnHeldRail();
+  bool rail_turned = false;   // By TurnHeldRail: the turn, as a move of
+  Frame turn_from, turn_to;   // turn_from to turn_to (MoveGeoms).
   void Fail(const std::string& why) {
     if (!failed) result.error = why;
     failed = true;
@@ -301,9 +303,16 @@ struct PhysicsRun::Impl {
     auto adjust = [&](mjData* d) {
       if (held) {
         MoveGeoms(d, H.arms[arm].held_geoms.at(part), BodyFrame(*d, scene_held_body), module);
+        // A rail the station turned against its hole (task 428), held while
+        // the plan has it on the tube already (rails_held): the bay's rail
+        // goes where the held one is, as it does once let go.
+        if (set && rail_turned) MoveGeoms(d, scene_set_geoms, BodyFrame(*d, scene_set_body), module_in_scene);
       } else if (set) {
         MoveGeoms(d, scene_set_geoms, BodyFrame(*d, scene_set_body), module_in_scene);
       }
+      // The tool turned with its rail from the grip, as the wrist would turn
+      // it (the arm's change of posture is left out: TurnHeldRail).
+      if (rail_turned && t >= grip_t) MoveGeoms(d, H.arms[arm].tool_geoms.at(tool), turn_from, turn_to);
       PairAdjust(w, d);
     };
     std::string pair;

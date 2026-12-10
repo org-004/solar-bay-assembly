@@ -228,7 +228,7 @@ PhysicsOptions RunOptions(const BayType& type, const Draws& draws, int bay, int 
 std::vector<std::vector<FaultRun>> RunBays(const std::vector<const BayType*>& types,
                                          const std::vector<std::pair<int, int>>& bays,
                                          const Draws& draws, const ModelPaths& paths,
-                                         int threads) {
+                                         int threads, const std::vector<std::vector<FaultRun>>* takes_of) {
   struct Job {
     size_t bay_slot;
     int take, rail;
@@ -237,7 +237,12 @@ std::vector<std::vector<FaultRun>> RunBays(const std::vector<const BayType*>& ty
   std::vector<std::vector<FaultRun>> out(bays.size());
   for (size_t b = 0; b < bays.size(); ++b) {
     const BayType& type = *types[bays[b].second];
-    for (const int k : type.takes) {
+    if (takes_of != nullptr) {  // The takes' runs kept; only the rails run.
+      for (const FaultRun& r : (*takes_of)[b]) {
+        if (r.take >= 0) out[b].push_back(r);
+      }
+    }
+    for (const int k : takes_of != nullptr ? std::vector<int>{} : type.takes) {
       if (PairToolFor(type.layout, "module_take", k) != nullptr &&
           PairFrameOfTake(type.layout, k) == 2) {
         continue;  // Run with its pair's first (physics/physics_pair.cc).
@@ -938,12 +943,14 @@ FaultCount CountFaults(const FaultCountOptions& options, const ModelPaths& paths
       Sensitivity s;
       s.row = row.id;
       s.physics = kind == "physics";
+      // A tube hole's rows enter only the rails' runs (task 428): the takes' are kept.
+      const bool rails_only = row.Target().rfind("tube_hole_", 0) == 0;
       for (const double factor : {0.0, 0.5, 2.0}) {
         std::map<std::string, double> scale = options.scale;
         scale[row.id] = draws.Scale(row.id) * factor;
         const Draws d(*tables, options.seed, scale, false, options.fixed);
         const std::vector<Fault> f =
-            s.physics ? all_faults(d, RunBays(types, bays, d, paths, options.threads))
+            s.physics ? all_faults(d, RunBays(types, bays, d, paths, options.threads, rails_only ? &runs : nullptr))
                       : all_faults(d, runs);
         (factor == 0.0 ? s.zero : factor < 1.0 ? s.half : s.twice) = ByKind(f);
       }
