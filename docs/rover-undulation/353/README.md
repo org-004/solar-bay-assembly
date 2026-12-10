@@ -11,8 +11,8 @@ and the joint, and the design case's success rate at it.
 but the 8 @ 500 kN/m sweep is **98/100**: draws 39 and 96 put 3,001 N on the Z6 cradle (limit
 3,000 N; 2,997 N at 1.0 mm). Task 388 then landed on main (P1 from the entry's settle, `--mix`
 11.498 s). On that tree `--mix` goes 11.4982 → **11.5010 s** (+0.003) and 8 @ 500 is **100/100**
-(Z6 2,995 N, d37; 2,996 at 1.0) at c = 1.2 mm. Only the sweeps listed in "R2 on main after 388"
-finished before the run's time cap, so R4's test (all ten sweeps within every limit) is not
+(Z6 2,995 N, d37; 2,996 at 1.0) at c = 1.2 mm. Six of the ten sweeps at 1.2 mm on that
+tree finished before the run's time cap (600/600 within every limit), so R4's test (all ten sweeps within every limit) is not
 complete on that tree, and the default stays at 1 mm. Only this evidence lands. The 9's dip
 limit is **0.70°** at both c: its draw 4 jams on the neck from 0.75° whatever the clearance.
 Design case at c = 1.0 / 1.2 mm: 9 160/160 / 160/160; 8 158/160 / 200/200 (the 8's deepest dip
@@ -139,7 +139,12 @@ its own cap. C16 needs at least 50 mm.
 The same sweeps on the binary rebased onto main after task 388 (324373f; 432's b794946 changes
 only the drawing and leaves `--mix` byte-identical). Each c = 1.2 mm sweep ran alone with
 `--threads 4`. The c = 1.0 columns are 388's own after-* files (`docs/p1-imu/sweeps/`) on the same
-`field_placement/` code; `--mix` reproduces 388's 11.4982 s. A row marked "(not run)" did not
+`field_placement/` code; `--mix` reproduces 388's 11.4982 s.
+
+Main moved under `field_placement/` once more before landing: task 396 shapes a site between the
+tables. On the landed tree `--mix` prints the same 11.4982 s at c = 1.0 and 11.5010 s at 1.2 mm
+(`mix_main_c1.0.txt`, `mix_main_c1.2.txt`). The sweeps were not re-run on that tree.
+A row marked "(not run)" did not
 finish before the run's time cap.
 
 | sweep | c (mm) | within | median s | joint tilt med/max deg | net axial max N | latch engaged | latch window least mm | C16 piles / placed mm | three tightest (% used, draw) | failures |
