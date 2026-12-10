@@ -282,6 +282,7 @@ bool PhysicsRun::Impl::StepOnce() {
   PoseOthers(t);
   DriveTrack(t, in_steps);
   follower->Update(*model, data.get());
+  ApplyWind();
   mj_step(model.get(), data.get());
   ++tick;
   for (int i = 0; i < model->nv; ++i) {
@@ -290,6 +291,7 @@ bool PhysicsRun::Impl::StepOnce() {
       return false;
     }
   }
+  MeasureGrips(PlanAt(tick));
   if (!in_steps && tick <= hold_ticks) return true;
   // What the step did: errors every tick, the checker's figures every
   // sample.
@@ -754,6 +756,7 @@ PhysicsResult PhysicsRun::Finish() {
   one.set_down.along_mm = round(out.set_down.along_mm, 1e-4);
   one.set_down.yaw_deg = round(out.set_down.yaw_deg, 1e-4);
   one.set_down.height_mm = round(out.set_down.height_mm, 1e-4);
+  one.grip = r.GripOf(0);
   for (const PhysicsFigures& f : out.steps) one.steps.push_back(r.RecordStep(f));
   for (PhysicsStep& s : one.steps) s.counted = StepCounts(rec, one, s);
   rec.counted_s = CountedSeconds(rec);

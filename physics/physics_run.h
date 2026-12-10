@@ -141,6 +141,34 @@ struct PhysicsOptions {
   double module_lean = 0.0;
   std::array<double, 3> pallet_tilt{};
   std::array<double, 3> arm_tilt{};
+  // Wind and the suction grip (task 419, physics/physics_wind.cc); zero, the
+  // default, changes nothing. A steady gust of wind_mps at the module's
+  // height, blowing horizontally towards wind_azimuth (rad, from the world's
+  // +x towards +y), pushes every module the run holds, from its grip, and the
+  // run's modules once released, to the run's end, with a force normal to the
+  // glass of q A (wind_cn sin(a) + c (1 - |sin a|)), where a is the wind's
+  // angle to the glass, c is wind_cn_down (> 0) or -wind_cn_up by the sign of
+  // wind_flat_sign, and q the gust's dynamic pressure; it acts at
+  // wind_cp_chord of the module's chord along the wind from its centre,
+  // towards the windward edge, scaled by (1 - |sin a|) (EN 1991-1-4's d/4 on a
+  // flat plate, none broadside), as xfrc_applied.
+  double wind_mps = 0.0;
+  double wind_azimuth = 0.0;
+  double wind_flat_sign = 1.0;
+  double wind_cn = 1.2;
+  double wind_cn_down = 0.65;
+  double wind_cn_up = 0.85;
+  double wind_cp_chord = 0.25;
+  double air_density = 1.20;  // kg/m3
+  // The grip's cups on each held module's glass (x along its long side, y
+  // along its short side, about the weld's anchor, m); none: no grip figures.
+  // Every tick a module is held, the weld's wrench on it is taken to the
+  // anchor and shared over the cups (a plane's pull: the pull and the peel
+  // moments), and the friction the shear and the twist need over the cups'
+  // force less their pull is kept (PhysicsTake::grip).
+  std::vector<std::array<double, 2>> cups;
+  double cup_force_n = 0.0;  // Each cup's holding force at the vacuum.
+  double grip_window_s = 0.02;  // The loads are averaged over this (the cups' bellows).
 };
 
 // Held while a physics model is loaded: runs on several threads load one at

@@ -141,6 +141,11 @@ std::string FaultRecordJson(const FaultCount& c, const FaultTables& tables) {
   J scale = J::object();
   for (const auto& [id, k] : c.scale) scale[id] = Round(k);
   j["scale"] = scale;
+  if (!c.fixed.empty()) {
+    J fixed = J::object();
+    for (const auto& [id, v] : c.fixed) fixed[id] = Round(v);
+    j["fixed"] = fixed;
+  }
   j["tables_sha256"] = c.tables_sha256;
   j["slots"] = c.slots;
   j["joint_capture_mm"] = Round(c.joint_capture_mm);
@@ -174,13 +179,33 @@ std::string FaultRecordJson(const FaultCount& c, const FaultTables& tables) {
   j["most_sensitive"] = most;
   J sens = J::array();
   for (const Sensitivity& s : c.sensitivity) {
-    J half = J::object(), twice = J::object();
+    J half = J::object(), twice = J::object(), zero = J::object();
+    for (const auto& [k, n] : s.zero) zero[k] = n;
     for (const auto& [k, n] : s.half) half[k] = n;
     for (const auto& [k, n] : s.twice) twice[k] = n;
-    sens.push_back({{"row", s.row}, {"physics", s.physics}, {"at_half", half}, {"at_twice", twice}});
+    sens.push_back({{"row", s.row}, {"physics", s.physics}, {"at_zero", zero}, {"at_half", half}, {"at_twice", twice}});
   }
   j["sensitivity"] = sens;
   j["agreement"] = c.agreement;
+  if (c.joints.joints > 0) {
+    j["joints"] = {{"joints", c.joints.joints},
+                   {"worst_mm", Round(c.joints.worst_mm)},
+                   {"worst_at", {{"bay", c.joints.bay}, {"layout", c.joints.type}, {"module", c.joints.module}}},
+                   {"capture_mm", Round(c.joint_capture_mm)},
+                   {"tube_bow_largest_mm", Round(c.joints.bow_largest_mm)}};
+  }
+  if (!c.grips.empty()) {
+    // Each take's grip, the most friction needed first.
+    std::vector<FaultCount::GripRow> g = c.grips;
+    std::stable_sort(g.begin(), g.end(), [](const auto& a, const auto& b) { return a.friction > b.friction; });
+    J rows = J::array();
+    for (const auto& r : g) {
+      rows.push_back(J::array({r.bay, r.type, r.module, Round(r.friction), Round(r.peel), Round(r.gust), r.wet}));
+    }
+    j["grips"] = {{"columns", J::array({"bay", "layout", "module", "friction_needed", "peel", "gust_10m_mps",
+                                        "wet"})},
+                  {"takes", rows}};
+  }
   for (const auto& [key, k] : {std::pair<const char*, const JointClosure*>{"largest_joint_closure", &c.closure},
                                 {"largest_joint_closure_across", &c.closure_across}}) {
     if (k->bay < 0) continue;
@@ -282,13 +307,15 @@ std::string FaultText(const FaultCount& c, const FaultTables& tables) {
       s += Fmt("  %-18s %-22s %4d / %4d / %4d\n", m.kind.c_str(), m.row.c_str(), m.half, m.nominal,
                m.twice);
     }
-    s += "\neach row: faults at half and at twice its spread (nominal " +
+    s += "\neach row: faults at 0, half and twice its spread (nominal " +
          std::to_string(t.faults) + ")\n";
     for (const Sensitivity& r : c.sensitivity) {
-      int half = 0, twice = 0;
+      int zero = 0, half = 0, twice = 0;
+      for (const auto& [k, n] : r.zero) zero += n;
       for (const auto& [k, n] : r.half) half += n;
       for (const auto& [k, n] : r.twice) twice += n;
-      s += Fmt("  %-22s %-8s %5d %5d\n", r.row.c_str(), r.physics ? "physics" : "outcome", half, twice);
+      s += Fmt("  %-22s %-8s %5d %5d %5d\n", r.row.c_str(), r.physics ? "physics" : "outcome", zero, half,
+               twice);
     }
   }
   s += "\nfaults\n";

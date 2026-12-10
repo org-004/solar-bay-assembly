@@ -463,6 +463,15 @@ layout, its plan or the tables change.
   95 % bound of a count of zero). The line-stopping share is printed beside it, each fault
   with the draw that made it, the causes ranked, and with `--sensitivity` each drawn row at
   half and twice its spread.
+- **Wind, the grip and the tube (task 419).** `wind_gust` (the site's gusts under its 12 m/s
+  limit) pushes every take's modules in physics, held and released (`physics/physics_run.h`,
+  `wind_*`); the suction grip is a limit, not only a weld: every tick a module is held in free
+  air, the weld's force on it is shared over the cups of `captures.csv` (16 Schmalz SAB 100 a
+  frame at -0.6 bar) and `grip_slip` is counted when the friction it needs reaches the glass's
+  (0.5 dry; 0.2-0.3 in a bay drawn wet, `glass_wet`) or a cup is pulled off; `tube_bow` (ASTM
+  A500) turns the tube between a module's centre and its rails at each joint. `--fix ROW=V`
+  draws a row as V for a case (such a record is never the KPI's); `--sensitivity-rows A,B`
+  limits the sensitivity to those rows. The record's `grips` lists every take's friction needed.
 - **P1, `assumed_spreads`.** The drawn rows whose basis is ours, and what is left out.
 
 ## The rates
