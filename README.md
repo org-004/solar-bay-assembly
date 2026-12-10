@@ -84,7 +84,7 @@ The published bar, claimed by the makers or reported by the press (run 335's stu
 
 #### Labelled cases, not the system's figure
 
-- [A second site: Benban plot 16-2 (Egypt), worked at night](site/README.md#a-second-case-benban-plot-16-2-egypt-where-night-work-is-lawful). Simulated: a desert site laid out like Benban plot 16-2 (Egypt), where national rules limit night work by a noise level and the nearest village is 12 km away. No public record shows anyone installing modules at night. The same system (10 rovers, cell v57) at a site rebuilt like Bomen at 67.1 MWdc: 2,350 modules a day at night (18:00-14:00 every day), 1,008 by daylight.
+- [A second site: Benban plot 16-2 (Egypt), worked at night](site/README.md#a-second-case-benban-plot-16-2-egypt-where-night-work-is-lawful). Simulated: a desert site laid out like Benban plot 16-2 (Egypt), where national rules limit night work by a noise level and the nearest village is 12 km away. No public record shows anyone installing modules at night. The same system (10 rovers, cell v58) at a site rebuilt like Bomen at 67.1 MWdc: 2,350 modules a day at night (18:00-14:00 every day), 1,008 by daylight.
 - [If the Secretary agreed, the cell would build after hours](site/README.md#if-the-secretary-agreed-the-cell-builds-after-hours). Not lawful at Bomen as consented: condition 10 of its consent allows work outside its hours only if the Secretary agrees, and no record shows that agreement for module work. The cell alone building bays onto stands after hours, the rovers setting them by day: 1,719 to 1,976 modules a day, rover-set, over 4 cases of hours and stock.
 
 [The site model](site/README.md)

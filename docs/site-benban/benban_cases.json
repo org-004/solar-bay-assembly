@@ -1,7 +1,7 @@
 {
   "cases": [
     {
-      "commit": "62941d6",
+      "commit": "0ea3e79",
       "days": 96.7,
       "fleet": 10,
       "hours": 6.79,
@@ -14,7 +14,7 @@
       "reset": 4.08,
       "site": "Benban plot 16-2 (Aswan PV), Benban solar park, Aswan, Egypt (a second case: night work lawful), rebuilt with 620 W modules",
       "uptime": 0.7754,
-      "version": "v57",
+      "version": "v58",
       "weather": {
         "hours": 6.79,
         "label": "daylight: 07:00-18:00 every day (the reference's window)",
@@ -30,7 +30,7 @@
       }
     },
     {
-      "commit": "62941d6",
+      "commit": "0ea3e79",
       "days": 41.5,
       "fleet": 10,
       "hours": 16.77,
@@ -43,7 +43,7 @@
       "reset": 4.08,
       "site": "Benban plot 16-2 (Aswan PV), Benban solar park, Aswan, Egypt (a second case: night work lawful), rebuilt with 620 W modules",
       "uptime": 0.7754,
-      "version": "v57",
+      "version": "v58",
       "weather": {
         "hours": 16.77,
         "label": "night: 18:00-14:00 every day (20 h; lawful here by noise level, B3; ours)",
@@ -59,7 +59,7 @@
       }
     },
     {
-      "commit": "62941d6",
+      "commit": "0ea3e79",
       "days": 46.5,
       "fleet": 10,
       "hours": 14.8,
@@ -72,7 +72,7 @@
       "reset": 4.08,
       "site": "Benban plot 16-2 (Aswan PV), Benban solar park, Aswan, Egypt (a second case: night work lawful), rebuilt with 620 W modules",
       "uptime": 0.7754,
-      "version": "v57",
+      "version": "v58",
       "weather": {
         "hours": 14.8,
         "label": "06:00-02:00 every day (20 h; the reference's old night-work window, ours)",
@@ -89,7 +89,7 @@
     }
   ],
   "command": "python3 site/site_windows.py",
-  "commit": "62941d6",
-  "fingerprint": "753f1d15f3787196",
+  "commit": "0ea3e79",
+  "fingerprint": "bfe690cd0188d76f",
   "site_file": "site/sites/benban_16_2.json"
 }
