@@ -44,6 +44,7 @@
 #include "layout/layout_line.h"  // LineOnPallets, used with ModulesBeside by the planner.
 #include "layout/layout_player.h"
 #include "layout/layout_scene.h"
+#include "layout/layout_hover.h"  // wait_at_approach, likewise.
 #include "layout/layout_seat.h"  // fasten_at_seat, for the planner and the verifier (both at their size caps).
 
 namespace cell::layout {
