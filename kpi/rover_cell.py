@@ -168,7 +168,7 @@ def fault_record(tree, version):
     types = record.get("types") or [{}]
     if record.get("layout") != name or (sha and types[0].get("layout_sha256") != sha):
         return None
-    if record.get("zero") or record.get("scale"):
+    if record.get("zero") or record.get("scale") or record.get("fixed"):
         return None
     return record
 

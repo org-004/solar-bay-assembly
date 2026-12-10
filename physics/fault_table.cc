@@ -2,9 +2,11 @@
 
 #include "physics/fault_table.h"
 
+#include <cmath>
 #include <cstdint>
 #include <fstream>
 #include <random>
+#include <regex>
 #include <set>
 #include <sstream>
 
@@ -195,7 +197,23 @@ std::optional<FaultTables> ReadFaultTables(const std::string& dir, std::string* 
       *error = at + "unknown per '" + r.per + "'";
       return std::nullopt;
     }
-    if (r.distribution != "uniform" && r.distribution != "normal" && r.distribution != "none") {
+    std::smatch weibull;
+    if (std::regex_match(r.distribution, weibull,
+                         std::regex(R"(weibull ([0-9.]+) ([0-9.]+))"))) {
+      r.distribution = "weibull";
+      r.shape = std::stod(weibull[1].str());
+      r.scale = std::stod(weibull[2].str());
+      if (!(r.shape > 0.0) || !(r.scale > 0.0)) {
+        *error = at + "a weibull needs a positive shape and scale";
+        return std::nullopt;
+      }
+    }
+    if (r.distribution == "bernoulli" && r.spread > 1.0) {
+      *error = at + "a bernoulli's spread is a probability, at most 1";
+      return std::nullopt;
+    }
+    if (r.distribution != "uniform" && r.distribution != "normal" && r.distribution != "none" &&
+        r.distribution != "weibull" && r.distribution != "bernoulli") {
       *error = at + "unknown distribution '" + r.distribution + "'";
       return std::nullopt;
     }
@@ -255,12 +273,28 @@ double UnitDraw(int seed, int bay, const DisturbanceRow& row, const std::string&
   std::seed_seq seq{static_cast<std::uint32_t>(h), static_cast<std::uint32_t>(h >> 32)};
   std::mt19937 rng(seq);
   if (row.distribution == "uniform") return UniformReal(rng, -1.0, 1.0);
+  if (row.distribution == "bernoulli") return UniformReal(rng, 0.0, 1.0);
+  if (row.distribution == "weibull") {
+    // The inverse of the Weibull's distribution cut at the spread.
+    if (!(row.spread > 0.0)) return 0.0;
+    const double u = UniformReal(rng, 0.0, 1.0);
+    const double top = 1.0 - std::exp(-std::pow(row.spread / row.scale, row.shape));
+    return row.scale * std::pow(-std::log(1.0 - u * top), 1.0 / row.shape) / row.spread;
+  }
   NormalDraw normal(0.0, 1.0 / 3.0);
   return normal(rng);
 }
 
-Draws::Draws(const FaultTables& tables, int seed, std::map<std::string, double> scale, bool zero)
-    : tables_(tables), seed_(seed), scale_(std::move(scale)), zero_(zero) {}
+Draws::Draws(const FaultTables& tables, int seed, std::map<std::string, double> scale, bool zero,
+             std::map<std::string, double> fixed)
+    : tables_(tables), seed_(seed), scale_(std::move(scale)), zero_(zero), fixed_(std::move(fixed)) {}
+
+double Draws::Uniform(const std::string& id, int bay, const std::string& instance, int axis) const {
+  DisturbanceRow row;
+  row.id = id;
+  row.distribution = "uniform";
+  return UnitDraw(seed_, bay, row, instance, axis);
+}
 
 double Draws::Scale(const std::string& id) const {
   if (zero_) return 0.0;
@@ -273,9 +307,13 @@ double Draws::Of(const std::string& id, int bay, const std::string& instance, in
   if (row == nullptr || row->EntersKind() == "corrected" || row->EntersKind() == "left_out") {
     return 0.0;
   }
+  const auto fixed = fixed_.find(id);
+  if (fixed != fixed_.end()) return axis == 0 ? fixed->second : 0.0;
   const double scale = Scale(id);
   if (scale == 0.0 || row->spread == 0.0) return 0.0;
-  return UnitDraw(seed_, bay, *row, instance, axis) * row->spread * scale;
+  const double unit = UnitDraw(seed_, bay, *row, instance, axis);
+  if (row->distribution == "bernoulli") return unit < row->spread * scale ? 1.0 : 0.0;
+  return unit * row->spread * scale;
 }
 
 std::vector<std::pair<std::string, double>> Draws::Terms(

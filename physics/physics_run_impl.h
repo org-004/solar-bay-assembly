@@ -8,6 +8,7 @@
 #define PHYSICS_PHYSICS_RUN_IMPL_H_
 
 #include <algorithm>
+#include <deque>
 #include <map>
 #include <memory>
 #include <numbers>
@@ -366,6 +367,23 @@ struct PhysicsRun::Impl {
   } held_peak;
   // The figures, the set-downs and the record of a pair's two modules.
   PhysicsResult FinishPair();
+  // Wind and the grip (task 419, physics/physics_wind.cc): the wind's force
+  // on the run's modules, put in xfrc_applied before each step; the load on
+  // each held module's cups after it ([0] the run's module, frame 1's; [1] a
+  // pair's second).
+  struct GripLoad {
+    int body = -1, weld = -1;
+    long window = 1;
+    std::deque<Eigen::Matrix<double, 6, 1>> recent;
+    Eigen::Matrix<double, 6, 1> sum = Eigen::Matrix<double, 6, 1>::Zero();
+    PhysicsTake::Grip figures;
+  };
+  std::vector<GripLoad> grips;
+  void ApplyWind();
+  void MeasureGrips(double t);
+  PhysicsTake::Grip GripOf(int which) const {
+    return which < static_cast<int>(grips.size()) ? grips[which].figures : PhysicsTake::Grip{};
+  }
 };
 
 }  // namespace cell::layout

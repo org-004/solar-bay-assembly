@@ -32,6 +32,12 @@
 // The faults (rover_cell/faults/fault_kinds.csv), each at most once a step,
 // a joint, a hole, a rail or a module:
 //   grip_failed      a run's grip refused (arm/suction.h's rules);
+//   grip_slip        a held module's cups slipping (task 419): the friction
+//                    its load needs (the weld's force on it in physics,
+//                    wind included) over the cups' force less their pull, at
+//                    least the glass's (dry, or wet in a bay drawn wet), or
+//                    one cup's pull over its holding force; the module's
+//                    later faults are not counted;
 //   motor_clip       a step's peak force over a motor's limit at least 1;
 //   collision        a step's least clearance in physics below 0;
 //   clearance_c16    below clearance_m (a working zone's pairs with relief);
@@ -49,6 +55,12 @@
 //                    module whose every rivet still goes in.
 // A module whose take or set did not run (its run's grip failed) has no
 // later faults: the line has stopped.
+//
+// Task 419 adds the wind (a gust on every take's run, on the held modules
+// and the released ones: physics/physics_run.h, wind_*), the suction grip's
+// limit (above) and a bowed tube (an outcome: the turn of the tube between a
+// module's centre and its rails at each joint, BayFaults), each a row of
+// the table with its captures.
 //
 // The same seed gives the same record, byte for byte, with any thread count.
 
@@ -79,7 +91,11 @@ struct FaultCountOptions {
   bool zero = false;       // Every spread 0.
   std::string slots;       // "7.0x9.0"; "" reads the layout's.
   int threads = 1;
-  bool sensitivity = false;  // Every drawn row at half and twice its spread.
+  bool sensitivity = false;  // Every drawn row at 0, half and twice its spread.
+  // Only these rows' sensitivity (none: every row's).
+  std::vector<std::string> sensitivity_rows;
+  // A row's draw fixed to this value, in its unit (task 419: a case, not a count).
+  std::map<std::string, double> fixed;
   // Each bay's runs in physics serve this many bays of outcome draws (bays
   // b, b + B, b + 2B, ... of B run): the cheap way to many modules, sound
   // only as far as the rows entering physics move the count little.
@@ -128,7 +144,7 @@ struct BayType {
   std::vector<ArmChain> chains;
   std::vector<ArmChainResult> chain_results;
   std::map<int, double> work_error_mm;  // Step number: worst work-segment error.
-  std::vector<FaultRun> nominal;          // Bay 0 as planned (with zero).
+  std::vector<FaultRun> nominal;          // Bay 0 as planned: every spread 0.
 };
 
 struct KindCount {
@@ -140,6 +156,7 @@ struct Sensitivity {
   std::string row;
   bool physics = false;                 // The row enters physics: rerun.
   std::map<std::string, int> half, twice;  // By kind.
+  std::map<std::string, int> zero;         // The row at 0 (task 419): its share by removal.
 };
 
 // How near the count came to each fault's limit (task 442): for each check,
@@ -156,6 +173,17 @@ using FaultMargins = std::map<std::string, FaultMargin>;
 void NoteMargin(FaultMargins* margins, const std::string& check, double value, double limit, double room,
                 const std::string& unit, const std::string& where);
 
+// The joints' figures over a count (task 419): the worst joint's error along
+// the tube against its capture, where it was, and the largest term a bowed
+// tube gave any joint.
+struct JointFigures {
+  double worst_mm = 0.0;
+  int bay = -1, module = -1;
+  std::string type;
+  double bow_largest_mm = 0.0;
+  int joints = 0;
+};
+
 struct FaultCount {
   bool ok = false;
   std::string error;
@@ -167,7 +195,18 @@ struct FaultCount {
   int seed = 0, bays = 0, modules = 0, reuse = 1;
   bool zero = false;
   std::map<std::string, double> scale;
+  std::map<std::string, double> fixed;
   std::vector<Fault> faults;
+  // Every take's grip (task 419): the most friction its cups needed, the
+  // most pull on one cup over its force, and the run's gust at 10 m.
+  struct GripRow {
+    int bay = 0, module = -1;
+    std::string type;
+    double friction = 0.0, peel = 0.0, gust = 0.0;
+    bool wet = false;
+  };
+  std::vector<GripRow> grips;
+  JointFigures joints;
   std::map<std::string, int> by_kind;
   // Zero spreads: whether bay 0 of each type matches the committed record.
   std::string agreement;
@@ -182,6 +221,17 @@ struct FaultCount {
 std::unique_ptr<BayType> LoadBayType(const std::string& name, const ModelPaths& paths,
                                      int threads, std::string* error);
 
+// The captures' value of `id`, or `fallback`.
+double CaptureOr(const FaultTables& tables, const std::string& id, double fallback);
+
+// The wind on a take's run and the grip's cups (task 419,
+// physics/fault_wind.cc): the gust at 10 m of wind_gust taken to the
+// module's height, its direction (wind_direction, and its second draw for
+// whether a flat module is pushed down or lifted), the coefficients and the
+// cups of captures.csv; the gust drawn is added to *used.
+void WindAndCups(const Draws& draws, int bay, const std::string& op, PhysicsOptions* o,
+                 std::vector<std::pair<std::string, double>>* used);
+
 // The physics draws and options of a run of bay `bay`.
 PhysicsOptions RunOptions(const BayType& type, const Draws& draws, int bay, int take, int rail,
                           std::vector<std::pair<std::string, double>>* used);
@@ -194,10 +244,11 @@ std::vector<std::vector<FaultRun>> RunBays(const std::vector<const BayType*>& ty
                                          int threads);
 
 // The faults of one bay from its runs.
-// With `margins`, each check's room is noted there too (NoteMargin).
+// With `margins`, each check's room is noted there too (NoteMargin); with
+// `joints`, its joints' figures widened into it.
 std::vector<Fault> BayFaults(const BayType& type, int bay, const std::vector<FaultRun>& runs,
                              const Draws& draws, double joint_capture_mm,
-                             FaultMargins* margins = nullptr);
+                             FaultMargins* margins = nullptr, JointFigures* joints = nullptr);
 
 // The whole count.
 FaultCount CountFaults(const FaultCountOptions& options, const ModelPaths& paths);

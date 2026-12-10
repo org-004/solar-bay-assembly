@@ -345,10 +345,12 @@ PhysicsResult PhysicsRun::Impl::FinishPair() {
   a.module = out.module;
   a.take = out.take;
   a.set_down = rounded(out.set_down);
+  a.grip = GripOf(0);
   a.steps = {RecordStep(steps[out.take_step]), RecordStep(steps[out.set_step])};
   b.module = pair.module;
   b.take = pair.take->index;
   b.set_down = rounded(out.pair_set_down);
+  b.grip = GripOf(1);
   b.steps = {RecordStep(steps[pair.take->number]), RecordStep(steps[pair.set->number])};
   rec.takes = {a, b};
   for (PhysicsTake& take : rec.takes) {
