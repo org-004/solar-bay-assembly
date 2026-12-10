@@ -97,7 +97,7 @@ def lines(inp, r):
           ", ".join("%s %d (%d moves of %.2f h)" % (x[1].replace("_", " "), x[4], r["moves"], r["move_h"]) for x in move_rows)))
     p = c["pay"]
     a = inp["site"]["crew"]["paid"]
-    w("paid hours a day (crew 'paid'): %.2f -- %g h worked, %.2f h of mud days (paid, not worked), %.2f of the "
+    w("paid hours a day (crew 'paid'): %.2f -- %g h worked, %.2f h of mud (paid, not worked), %.2f of the "
       "weather's %.2f h stop (%s: up to %g h in %g "
       "ordinary hours, %.2f h a day of the %g h window; the stop takes %.1f h of them) and %.2f h of public holidays "
       "averaged in (paid, not worked)" % (
