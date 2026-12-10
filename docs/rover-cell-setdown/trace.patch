@@ -1,0 +1,99 @@
+--- a/physics/physics_run_impl.h
++++ b/physics/physics_run_impl.h
+@@ -8,6 +8,8 @@
+ #define PHYSICS_PHYSICS_RUN_IMPL_H_
+ 
+ #include <algorithm>
++#include <cstdio>
++#include <cstdlib>
+ #include <map>
+ #include <memory>
+ #include <numbers>
+@@ -275,6 +277,45 @@
+     f->frame_error_mm = mm;
+     f->frame_error_deg = deg;
+     f->frame_is_module = held || pair_held;
++    if (const char* tr = std::getenv("SBA_SETDOWN_TRACE"); tr != nullptr && tr[0] != '\0') {
++      Frame designed = BodyFrame(*measure, scene_set_body);
++      const Eigen::Matrix3d R = designed.r.transpose();
++      designed.p += stage_offset;
++      const Frame pt = SiteFrame(*measure, scene_work_site), xt = SiteFrame(*data, work_site);
++      const Eigen::Vector3d te = R * (xt.p - pt.p) * 1e3;
++      const Frame mb = BodyFrame(*data, carried_body);
++      const Eigen::Vector3d me = R * (mb.p - designed.p) * 1e3;
++      // Module in tip, physics against plan (plan: the scene's held module in its tip).
++      const Frame ph = BodyFrame(*measure, scene_held_body);
++      const Eigen::Vector3d hp = R * (pt.r * (pt.r.transpose() * (ph.p - pt.p))) * 1e3;
++      const Eigen::Vector3d hx = R * (mb.p - xt.p) * 1e3;
++      const Segment& sg = plan->arms[arm].segments[w.arms[arm].segment];
++      const Eigen::VectorXd je = follower->TrackingError(*data) * 1e3;
++      int contacts = 0;
++      for (int c = 0; c < data->ncon; ++c) {
++        if (model->geom_bodyid[data->contact[c].geom1] == carried_body ||
++            model->geom_bodyid[data->contact[c].geom2] == carried_body) ++contacts;
++      }
++      FILE* o = std::fopen(tr, "a");
++      static bool once = false;
++      if (!once && sg.kind == "work" && sg.step == result.take_step) {
++        once = true;
++        for (const WorkPoint& wp : WorkPoints(*layout, "module_take")) {
++          if (wp.index != result.take) continue;
++          const Eigen::Vector3d cy = pt.r.col(1);
++          std::fprintf(o, "WP %d pos %.6f %.6f %.6f z %.4f %.4f %.4f pallet %d\n", wp.index, wp.pos.x(), wp.pos.y(), wp.pos.z(), wp.z.x(), wp.z.y(), wp.z.z(), wp.pallet);
++          std::fprintf(o, "PT pos %.6f %.6f %.6f ty %.4f %.4f %.4f XT %.6f %.6f %.6f MB %.6f %.6f %.6f\n", pt.p.x(), pt.p.y(), pt.p.z(), cy.x(), cy.y(), cy.z(), xt.p.x(), xt.p.y(), xt.p.z(), mb.p.x(), mb.p.y(), mb.p.z());
++        }
++      }
++      const Eigen::Vector3d ht = xt.r.transpose() * (mb.p - xt.p) * 1e3;
++      const Eigen::Vector3d hq = pt.r.transpose() * (ph.p - pt.p) * 1e3;
++      const Eigen::Vector3d tz = R * xt.r.col(2);
++      std::fprintf(o, "T%d M%d %.3f %d %s g%d r%d tip %+.4f %+.4f %+.4f mod %+.4f %+.4f %+.4f held_y %+.4f %+.4f intip %+.4f %+.4f %+.4f plan %+.4f %+.4f %+.4f tz %+.3f %+.3f %+.3f je %+.3f %+.3f %+.3f %+.3f %+.3f %+.3f c%d\n",
++                   result.take, result.module, t, sg.step, sg.kind.c_str(), gripped ? 1 : 0, released ? 1 : 0, te.x(), te.y(), te.z(),
++                   me.x(), me.y(), me.z(), hx.y() - hp.y(), hx.x() - hp.x(), ht.x(), ht.y(), ht.z(), hq.x(), hq.y(), hq.z(),
++                   tz.x(), tz.y(), tz.z(), je[0], je[1], je[2], je[3], je[4], je[5], contacts);
++      std::fclose(o);
++    }
+     // The physics world: the arm at its measured joints and track, the
+     // module where the physics has it.
+     const ArmHandle& h = handles.arms[arm];
+--- a/physics/physics_run.cc
++++ b/physics/physics_run.cc
+@@ -140,7 +140,7 @@
+         d->qpos[q + 5] = to.y();
+         d->qpos[q + 6] = to.z();
+       }
+-      run_internal::HoldWhereItIs(m, d, body, weld);
++      if (turned || std::getenv("SBA_OLD_ANCHOR") == nullptr) run_internal::HoldWhereItIs(m, d, body, weld);
+     }
+   }
+   if (!zero(options.arm_tilt)) {
+@@ -284,6 +284,13 @@
+   follower->Update(*model, data.get());
+   mj_step(model.get(), data.get());
+   ++tick;
++  if (const char* tr = std::getenv("SBA_SETDOWN_TRACE"); tr != nullptr && tr[0] != '\0' && tick == 1000 && !rail_mode) {
++    FILE* o = std::fopen(tr, "a");
++    const int q = model->jnt_qposadr[model->body_jntadr[module_body]];
++    std::fprintf(o, "HOLD T%d M%d %ld t %.4f qpos %.6f %.6f %.6f quat %.6f %.6f %.6f %.6f eq %d efc %d\n", result.take, result.module, tick, t, data->qpos[q], data->qpos[q + 1], data->qpos[q + 2],
++                 data->qpos[q + 3], data->qpos[q + 4], data->qpos[q + 5], data->qpos[q + 6], data->eq_active[pallet_weld], data->nefc);
++    std::fclose(o);
++  }
+   for (int i = 0; i < model->nv; ++i) {
+     if (!std::isfinite(data->qacc[i])) {
+       Fail(Fmt("the physics diverged at plan time %.3f s", t));
+@@ -662,6 +669,16 @@
+                    r.rail_weld);
+     }
+   }
++  if (const char* tr = std::getenv("SBA_SETDOWN_TRACE"); tr != nullptr && tr[0] != '\0') {
++    FILE* o = std::fopen(tr, "a");
++    const int q = m->jnt_qposadr[m->body_jntadr[r.module_body]];
++    std::fprintf(o, "CREATE body_pos %.6f %.6f %.6f qpos0 %.6f %.6f %.6f qpos %.6f %.6f %.6f xpos %.6f %.6f %.6f key %.6f %.6f %.6f\n",
++                 m->body_pos[3 * r.module_body], m->body_pos[3 * r.module_body + 1], m->body_pos[3 * r.module_body + 2],
++                 m->qpos0[q], m->qpos0[q + 1], m->qpos0[q + 2], r.data->qpos[q], r.data->qpos[q + 1], r.data->qpos[q + 2],
++                 r.data->xpos[3 * r.module_body], r.data->xpos[3 * r.module_body + 1], r.data->xpos[3 * r.module_body + 2],
++                 m->key_qpos[q], m->key_qpos[q + 1], m->key_qpos[q + 2]);
++    std::fclose(o);
++  }
+   r.follower = std::make_unique<ArmFollower>(*r.follower_arm);
+   r.follower->Hold(*r.data);
+   r.hold_ticks = std::lround(options.hold_s / options.timestep);

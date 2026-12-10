@@ -9,7 +9,9 @@
 // The model. LoadLayoutModel in the physics state (layout/layout_model.h,
 // Physics): the module arm keeps models/arm.xml's six position servos, its
 // track gets a servo, and the module it is about to take is a free body of
-// 32.4 kg, held on its pallet by a weld until the grip. The bay is built as
+// 32.4 kg, held on its pallet by a weld until the grip, the weld anchored at
+// the module's own origin (task 438: at the model's default, the world's
+// origin, the module sank 0.4-0.8 mm about it before the grip). The bay is built as
 // the plan has it when the take starts (rails, and the modules set before,
 // as far as the builder's contiguous count draws them; they only show).
 // Only the carried module touches anything: its geoms against the two rails

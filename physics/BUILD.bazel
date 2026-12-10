@@ -138,6 +138,7 @@ cc_library(
     name = "fault_count",
     srcs = [
         "fault_count.cc",
+        "fault_planned.cc",
         "fault_table.cc",
         "fault_text.cc",
         "fault_wind.cc",
@@ -346,6 +347,28 @@ cc_test_of(
 
 # Run 225 R4: fails if a target a push builds here takes a weekly-only report.
 no_weekly_report_on_push(name = "weekly_report_test")
+
+# The set-down along the tube as planned (task 438): one take of each module
+# arm of the chosen version, within the bound; the checker of a line runs once
+# (about 20 s), each take about 15 s.
+#   bazel test --config=agent //physics:set_down_test --test_output=all
+cc_test(
+    name = "set_down_test",
+    size = "large",
+    srcs = ["set_down_test.cc"],
+    data = LAYOUT_FILES + LAYOUT_MODEL_FILES + PLAN_FILES,
+    env = LAYOUT_ENV | {"PLAN_DIR": "rover_cell/plans"},
+    tags = takes_mib(1400),
+    deps = [
+        "//layout:layout",
+        "//layout:layout_check",
+        "//layout:layout_model",
+        "//layout:layout_player",
+        ":physics_record",
+        ":physics_run",
+        "@googletest//:gtest_main",
+    ],
+)
 
 # A pair gripper's two modules in physics (run 369, physics/physics_pair.cc):
 # line L's first stop of two, from frame 1's take to the pair's hold; the

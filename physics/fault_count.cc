@@ -21,6 +21,7 @@
 #include <nlohmann/json.hpp>
 
 #include "bay/bay_hardware.h"
+#include "bay/rivet.h"
 #include "layout/layout_pair.h"
 #include "layout/layout_sha256.h"
 
@@ -307,7 +308,7 @@ double MaxRatio(const std::optional<std::array<double, 7>>& r) {
 
 std::vector<Fault> BayFaults(const BayType& type, int bay, const std::vector<FaultRun>& runs,
                              const Draws& draws, double joint_capture_mm, FaultMargins* margins,
-                             JointFigures* joints) {
+                             JointFigures* joints, JointClosure* largest, JointClosure* across) {
   const FaultTables& tables = draws.tables();
   const CheckReport& report = type.world->report;
   std::vector<Fault> out;
@@ -450,7 +451,8 @@ std::vector<Fault> BayFaults(const BayType& type, int bay, const std::vector<Fau
 
   // The rails: the tab in its hole, and where each rail's slot is.
   const RailGate play = RailPlay();
-  std::map<int, double> rail_y, rail_yaw;  // mm, rad.
+  std::map<int, double> rail_y, rail_yaw, rail_x;  // mm, rad, mm.
+  std::map<int, std::vector<std::pair<std::string, double>>> rail_x_terms;
   std::map<int, std::vector<std::pair<std::string, double>>> rail_terms;
   for (const auto& [k, pose] : rail_pose) {
     const std::string arm = rail_arm[k];
@@ -466,6 +468,9 @@ std::vector<Fault> BayFaults(const BayType& type, int bay, const std::vector<Fau
     const double tab_y = pose.along_mm + Sum(look_y) - Sum(hole_y);
     rail_y[k] = pose.along_mm + Sum(look_y) + Sum(slot);
     rail_yaw[k] = pose.yaw_deg * kDeg;
+    rail_x[k] = pose.across_mm + Sum(look_x);
+    rail_x_terms[k].emplace_back("physics: rail " + std::to_string(k) + " across", pose.across_mm);
+    for (const auto& t : look_x) rail_x_terms[k].emplace_back(t.first + " (rail " + std::to_string(k) + ")", t.second);
     auto& rt = rail_terms[k];
     rt.emplace_back("physics: rail " + std::to_string(k) + " along", pose.along_mm);
     for (const auto& t : look_y) rt.emplace_back(t.first + " (rail " + std::to_string(k) + ")", t.second);
@@ -579,6 +584,19 @@ std::vector<Fault> BayFaults(const BayType& type, int bay, const std::vector<Fau
           worst_x = xh;
         }
       }
+      // The joint's terms at its worst hole, in mm (a fault's, and the closure's).
+      auto joint_terms = [&]() {
+        std::vector<std::pair<std::string, double>> t;
+        along_terms(m, sd.along_mm, "physics: module " + std::to_string(m) + " along", &t);
+        for (const auto& x : look_y) t.push_back(x);
+        t.emplace_back("physics and set_yaw: module yaw x hole", worst_x * final_yaw[m]);
+        for (const auto& x : rows) t.emplace_back(x.first, (side == 0 ? -0.5 : 0.5) * x.second);
+        for (const auto& x : edge) t.push_back(x);
+        for (const auto& x : rail_terms[rail]) t.emplace_back(x.first, -x.second);
+        t.emplace_back("physics: rail yaw x hole", -worst_x * rail_yaw[rail]);
+        t.emplace_back("tube_bow", worst_x * (slope(0.5 * (rail_at(m) + rail_at(m + 1))) - slope(rail_at(rail))));
+        return t;
+      };
       NoteMargin(margins, "joint", worst, joint_capture_mm, joint_capture_mm - std::abs(worst), "mm",
                  type.name + " bay " + std::to_string(bay) + " module " + std::to_string(m) + " side " +
                      std::to_string(side));
@@ -594,6 +612,34 @@ std::vector<Fault> BayFaults(const BayType& type, int bay, const std::vector<Fau
           const double b = std::abs(xh * (slope(0.5 * (rail_at(m) + rail_at(m + 1))) - slope(rail_at(rail))));
           joints->bow_largest_mm = std::max(joints->bow_largest_mm, b);
         }
+      }
+      // Across the tube (task 438, R4; no fault kind): the hole row's place
+      // across, turned by the module's yaw at its distance along, against
+      // its rail's slot, which lies on the rail's centre line.
+      const double yh = bay::HolePlace(side * 2).y() * 1e3;
+      const double ex = x - yh * final_yaw[m] - rail_x[rail];
+      if (across != nullptr && rail_x.count(rail) && std::abs(ex) > std::abs(across->value)) {
+        across->bay = bay;
+        across->type = type.name;
+        across->module = m;
+        across->rail = rail;
+        across->hole = 4 * m + side * 2;
+        across->value = ex;
+        across->limit = bay::kModuleJointAcrossTube * 1e3;
+        across->terms = {{"physics: module " + std::to_string(m) + " across", sd.across_mm}};
+        for (const auto& t : look_x) across->terms.push_back(t);
+        across->terms.emplace_back("physics and set_yaw: module yaw x hole row", -yh * final_yaw[m]);
+        for (const auto& t : rail_x_terms[rail]) across->terms.emplace_back(t.first, -t.second);
+      }
+      if (largest != nullptr && std::abs(worst) > std::abs(largest->value)) {
+        largest->bay = bay;
+        largest->type = type.name;
+        largest->module = m;
+        largest->rail = rail;
+        largest->hole = worst_hole;
+        largest->value = worst;
+        largest->limit = joint_capture_mm;
+        largest->terms = joint_terms();
       }
       if (std::abs(worst) > joint_capture_mm) {
         stopped = true;
@@ -611,14 +657,7 @@ std::vector<Fault> BayFaults(const BayType& type, int bay, const std::vector<Fau
         f.value = worst;
         f.limit = joint_capture_mm;
         f.unit = "mm along the tube, hole row to rail slot";
-        along_terms(m, sd.along_mm, "physics: module " + std::to_string(m) + " along", &f.terms);
-        for (const auto& t : look_y) f.terms.push_back(t);
-        f.terms.emplace_back("physics and set_yaw: module yaw x hole", worst_x * final_yaw[m]);
-        for (const auto& t : rows) f.terms.emplace_back(t.first, (side == 0 ? -0.5 : 0.5) * t.second);
-        for (const auto& t : edge) f.terms.push_back(t);
-        for (const auto& t : rail_terms[rail]) f.terms.emplace_back(t.first, -t.second);
-        f.terms.emplace_back("physics: rail yaw x hole", -worst_x * rail_yaw[rail]);
-        f.terms.emplace_back("tube_bow", worst_x * (slope(0.5 * (rail_at(m) + rail_at(m + 1))) - slope(rail_at(rail))));
+        f.terms = joint_terms();
         Add(tables, f, &out);
         continue;
       }
@@ -754,55 +793,6 @@ std::map<std::string, int> ByKind(const std::vector<Fault>& faults) {
   return out;
 }
 
-// Equal to the record's precision (it keeps 1e-4).
-bool Same(double a, double b) { return std::abs(a - b) < 5e-5; }
-
-// Whether bay 0's runs as planned give the committed record's set-downs and
-// rail poses, to its precision.
-std::string Agreement(const BayType& type, const std::vector<FaultRun>& runs) {
-  const std::string path = Env("PHYSICS_DIR", "rover_cell/physics") + "/" + type.name + ".json";
-  std::ifstream in(path);
-  if (!in) return type.name + ": no committed physics record";
-  std::stringstream text;
-  text << in.rdbuf();
-  std::string error;
-  const std::optional<PhysicsRecord> committed = PhysicsRecordFromJson(text.str(), &error);
-  if (!committed) return type.name + ": " + error;
-  int same = 0, all = 0;
-  std::string differ;
-  for (const PhysicsTake& c : committed->takes) {
-    ++all;
-    for (const FaultRun& r : runs) {
-      for (const PhysicsTake& t : r.record.takes) {
-        if (t.module != c.module) continue;
-        if (Same(t.set_down.offset_mm, c.set_down.offset_mm) && Same(t.set_down.yaw_deg, c.set_down.yaw_deg) &&
-            Same(t.set_down.along_mm, c.set_down.along_mm) && Same(t.set_down.across_mm, c.set_down.across_mm)) {
-          ++same;
-        } else {
-          differ += " module " + std::to_string(c.module);
-        }
-      }
-    }
-  }
-  for (const PhysicsRailSet& c : committed->rails) {
-    ++all;
-    for (const FaultRun& r : runs) {
-      for (const PhysicsRailSet& t : r.record.rails) {
-        if (t.rail != c.rail) continue;
-        if (Same(t.pose.across_mm, c.pose.across_mm) && Same(t.pose.along_mm, c.pose.along_mm) &&
-            Same(t.pose.round_deg, c.pose.round_deg) && Same(t.pose.yaw_deg, c.pose.yaw_deg)) {
-          ++same;
-        } else {
-          differ += " rail " + std::to_string(c.rail);
-        }
-      }
-    }
-  }
-  return type.name + ": " + std::to_string(same) + " of " + std::to_string(all) +
-         " set-downs and rail poses equal to the committed record" +
-         (differ.empty() ? "" : " (differ:" + differ + ")");
-}
-
 }  // namespace
 
 namespace {
@@ -914,19 +904,21 @@ FaultCount CountFaults(const FaultCountOptions& options, const ModelPaths& paths
   out.bays *= reuse;
   out.modules *= reuse;
   auto all_faults = [&](const Draws& d, const std::vector<std::vector<FaultRun>>& r,
-                        FaultMargins* margins = nullptr, JointFigures* joints = nullptr) {
+                        FaultMargins* margins = nullptr, JointFigures* joints = nullptr,
+                        JointClosure* largest = nullptr, JointClosure* across = nullptr) {
     std::vector<Fault> f;
     for (int j = 0; j < reuse; ++j) {
       for (size_t b = 0; b < bays.size(); ++b) {
         const int bay = bays[b].first + j * static_cast<int>(bays.size());
         const std::vector<Fault> one =
-            BayFaults(*types[bays[b].second], bay, r[b], d, out.joint_capture_mm, margins, joints);
+            BayFaults(*types[bays[b].second], bay, r[b], d, out.joint_capture_mm, margins, joints, largest,
+                      across);
         f.insert(f.end(), one.begin(), one.end());
       }
     }
     return f;
   };
-  out.faults = all_faults(draws, runs, &out.margins, &out.joints);
+  out.faults = all_faults(draws, runs, &out.margins, &out.joints, &out.closure, &out.closure_across);
   for (const Fault& f : out.faults) {
     if (f.kind == "run_failed") {
       out.error = "bay " + std::to_string(f.bay) + " (" + f.type + "), " + f.operation + ": " + f.cause;
@@ -951,6 +943,7 @@ FaultCount CountFaults(const FaultCountOptions& options, const ModelPaths& paths
   if (options.zero) {
     for (size_t t = 0; t < types.size(); ++t) {
       out.agreement += (out.agreement.empty() ? "" : "; ") + Agreement(*types[t], runs[t]);
+      out.set_down_along.push_back(SetDownAlong(*types[t], runs[t]));
     }
   }
   if (options.sensitivity && !options.zero) {
