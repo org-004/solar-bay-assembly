@@ -57,7 +57,7 @@ cell's reset cases, "Stops and uptime"; `--losses`: the mud days, the breaks and
 
 <!-- site_figures.py --write: begin inputs (from docs/site-figures/; do not edit) -->
 
-| What | From | At `5364a7e` (v58) |
+| What | From | At `90443ce` (v58) |
 |---|---|---|
 | The cell's cycle a bay (seconds between bays back to back) | `rover_cell/versions.json`: the newest `chosen` of direction `rover-cell`; its `scores` (bay of 9) and its `m8` twin's: measure `cycle_s` | 140.44 s (9), 132.14 s (8) |
 | A rover's time in the cell (tube in to bay out) | the same scores files: figure `one_bay_s` | 151.77 s (9), 147.79 s (8) |
@@ -240,7 +240,7 @@ are derived (no automated builder publishes one; the study's "Limits"):
 
 <!-- site_figures.py --write: begin weather limits (from docs/site-figures/; do not edit) -->
 
-`python3 site/site_sensitivity.py --weather` at `5364a7e` (each limit set's hours, table A2's year at the reference window; the best move rule chosen again; the change against the proposed limits; cell v58, fleet 10 at 2.0 m/s, 5.62 h worked a day, the cell's reset 4.08 min, its uptime 0.765):
+`python3 site/site_sensitivity.py --weather` at `90443ce` (each limit set's hours, table A2's year at the reference window; the best move rule chosen again; the change against the proposed limits; cell v58, fleet 10 at 2.0 m/s, 5.62 h worked a day, the cell's reset 4.08 min, its uptime 0.765):
 
 | Limit set | Gust at 10 m | Rain | Thunder | Heat | Hours lost a day of the 11 h window (worst month / best) | Hours a day after the weather (the model works them less the mud days) | Modules a day | Site, days |
 |---|---|---|---|---|---|---|---|---|
@@ -261,7 +261,7 @@ each with its own hours from table A4, its clock and its move rule:
 
 <!-- site_figures.py --write: begin weather windows (from docs/site-figures/; do not edit) -->
 
-`python3 site/site_sensitivity.py --weather` at `5364a7e` (each working window of `reference_site.json` with its own hours from table A4, its clock and its move rule; cell v58, fleet 10 at 2.0 m/s, 5.62 h worked a day, the cell's reset 4.08 min, its uptime 0.765):
+`python3 site/site_sensitivity.py --weather` at `90443ce` (each working window of `reference_site.json` with its own hours from table A4, its clock and its move rule; cell v58, fleet 10 at 2.0 m/s, 5.62 h worked a day, the cell's reset 4.08 min, its uptime 0.765):
 
 | Window | Basis | Hours a week | Hours a calendar day | Lost to the weather | Hours a day after the weather (the model works them less the reference's mud days) | Modules the rovers set a day | Site, days |
 |---|---|---|---|---|---|---|---|
@@ -280,7 +280,7 @@ year: January loses the most of the window, June the least (table A2, in the lim
 
 <!-- site_figures.py --write: begin start month (from docs/site-figures/; do not edit) -->
 
-`python3 site/site_sensitivity.py --weather` at `5364a7e` (days to build the site from the 1st of each month at the proposed limits, banking the reference case's 1,167 working hours (207.6 days at 5.62 h) as each start's weather and public holidays allow, from `weather/start_month.csv`; cell v58, fleet 10 at 2.0 m/s, 5.62 h worked a day, the cell's reset 4.08 min, its uptime 0.765):
+`python3 site/site_sensitivity.py --weather` at `90443ce` (days to build the site from the 1st of each month at the proposed limits, banking the reference case's 1,167 working hours (207.6 days at 5.62 h) as each start's weather and public holidays allow, from `weather/start_month.csv`; cell v58, fleet 10 at 2.0 m/s, 5.62 h worked a day, the cell's reset 4.08 min, its uptime 0.765):
 
 | Start (1st of) | Days to build the site | Against the year average (207.6) |
 |---|---|---|
@@ -345,7 +345,7 @@ site loses and the model did not count; the manager decided to count them (C15, 
 
 <!-- site_figures.py --write: begin losses (from docs/site-figures/; do not edit) -->
 
-`python3 site/site_sensitivity.py --losses` at `5364a7e`, the reference case otherwise (cell v58, fleet 10 at 2.0 m/s), the best move rule chosen again; each loss moved alone:
+`python3 site/site_sensitivity.py --losses` at `90443ce`, the reference case otherwise (cell v58, fleet 10 at 2.0 m/s), the best move rule chosen again; each loss moved alone:
 
 | Loss | Case | Mud days, share of the hours worked | Hours worked a day | A stop's minutes added by the breaks | The breaks' share of the hours | Days lost to the first weeks | Modules the rovers set a day | Against the reference | Days for the site |
 |---|---|---|---|---|---|---|---|---|---|
@@ -418,7 +418,7 @@ a person takes to clear each. The model now counts the cell's downtime from thos
 
 <!-- site_figures.py --write: begin reset (from docs/site-figures/; do not edit) -->
 
-`python3 site/site_sensitivity.py --reset` (4.08, 4.6, 3.46, 4.5, 3.6, 1, 10) and `python3 site/site_run.py --reset 2.0` / `5.0` at `5364a7e`, the reference case otherwise (cell v58, fleet 10 at 2.0 m/s, 5.62 h), the best move rule chosen again:
+`python3 site/site_sensitivity.py --reset` (4.08, 4.6, 3.46, 4.5, 3.6, 1, 10) and `python3 site/site_run.py --reset 2.0` / `5.0` at `90443ce`, the reference case otherwise (cell v58, fleet 10 at 2.0 m/s, 5.62 h), the best move rule chosen again:
 
 | Who clears a stop | Reset | The cell's uptime | Modules the rovers set a day | Days for the site |
 |---|---|---|---|---|
@@ -506,7 +506,7 @@ The lines `site_run.py` prints for the crew are in "The figures at this commit" 
 
 <!-- site_figures.py --write: begin crew (from docs/site-figures/; do not edit) -->
 
-**At this commit** (`python3 site/site_run.py` at `5364a7e`: paid over the 11 h window, cell v58, the cell's reset 4.08 min, 843 a day): the system's own work gives **10.9** modules a paid person-hour, **below** the robot-assisted crews' claimed 24 (Maximo) and 37.5 (Luminous), below the 11-15 by hand; the low crew (4 a shift) gives 19.2, the high (9) 8.5. Over everyone, **8.5** (6.6-14.2), below the 11-15 by hand.
+**At this commit** (`python3 site/site_run.py` at `90443ce`: paid over the 11 h window, cell v58, the cell's reset 4.08 min, 843 a day): the system's own work gives **10.9** modules a paid person-hour, **below** the robot-assisted crews' claimed 24 (Maximo) and 37.5 (Luminous), below the 11-15 by hand; the low crew (4 a shift) gives 19.2, the high (9) 8.5. Over everyone, **8.5** (6.6-14.2), below the 11-15 by hand.
 
 <!-- site_figures.py --write: end crew -->
 
@@ -610,7 +610,7 @@ the model's. The history of the figure, not rerun, is in "History of the figure"
 
 <!-- site_figures.py --write: begin run (from docs/site-figures/; do not edit) -->
 
-`python3 site/site_run.py` at `5364a7e` (the reference case: the window, the weather's year average, the derived uptime, no work outside the window; cell v58, fleet 10 at 2.0 m/s, 5.62 h worked a day, the cell's reset 4.08 min, its uptime 0.765):
+`python3 site/site_run.py` at `90443ce` (the reference case: the window, the weather's year average, the derived uptime, no work outside the window; cell v58, fleet 10 at 2.0 m/s, 5.62 h worked a day, the cell's reset 4.08 min, its uptime 0.765):
 
 ```
 site: Bomen Solar Farm, Wagga Wagga NSW (reference), rebuilt with 620 W modules; 194480 modules of 620 W in 22880 bays, 120.6 MWdc
@@ -648,7 +648,7 @@ move rules tried (working days): never moved 203.7, a station each 208 rows 204.
 
 <!-- site_figures.py --write: begin move (from docs/site-figures/; do not edit) -->
 
-`python3 site/site_sensitivity.py --move` at `5364a7e` (the derived move and its low and high cases, each step at its low or high time, the move rule chosen again; cell v58, fleet 10 at 2.0 m/s, 5.62 h worked a day, the cell's reset 4.08 min, its uptime 0.765):
+`python3 site/site_sensitivity.py --move` at `90443ce` (the derived move and its low and high cases, each step at its low or high time, the move rule chosen again; cell v58, fleet 10 at 2.0 m/s, 5.62 h worked a day, the cell's reset 4.08 min, its uptime 0.765):
 
 ```
 move ref   4.17 h (3.42 h without cell power, all in working time: no work outside the window, move_in_stop 0):  843 modules a day (+0.0 %), never moved
@@ -662,7 +662,7 @@ move high  8.12 h (6.62 h without cell power, all in working time: no work outsi
 
 <!-- site_figures.py --write: begin sweep (from docs/site-figures/; do not edit) -->
 
-`python3 site/site_run.py --sweep` at `5364a7e` (every case the reference's but the rule, the uptime, the fleet and the field speed; "never" and "max200" at uptime 1.0 only for the reference fleet and speed, "max200" with plain moves; cell v58, fleet 10 at 2.0 m/s, 5.62 h worked a day, the cell's reset 4.08 min, its uptime 0.765):
+`python3 site/site_run.py --sweep` at `90443ce` (every case the reference's but the rule, the uptime, the fleet and the field speed; "never" and "max200" at uptime 1.0 only for the reference fleet and speed, "max200" with plain moves; cell v58, fleet 10 at 2.0 m/s, 5.62 h worked a day, the cell's reset 4.08 min, its uptime 0.765):
 
 The uptime column is the cell's: 0.765 is the derived (a 4.08-min reset, the rovers at their own 0.90), 1.000 sets the cell and each rover to 1.0. Columns: modules the rovers set a day, MW a day, days for the site and for 1 GW, working systems for 1 GW in 90 days, the cell's and the rovers' idle shares, the cell's waits for the fleet, its moves, its faults and deliveries (% of the working time), the longest laden drive, and what limits the day:
 
@@ -735,7 +735,7 @@ the cell becomes the limit (the fleet, moves and deliveries cost it under 2 % of
 
 <!-- site_figures.py --write: begin levers (from docs/site-figures/; do not edit) -->
 
-`python3 site/site_sensitivity.py --levers` at `5364a7e` (the inputs of the other programs, moved one at a time, the best move rule chosen again; cell v58, fleet 10 at 2.0 m/s, 5.62 h worked a day, the cell's reset 4.08 min, its uptime 0.765):
+`python3 site/site_sensitivity.py --levers` at `90443ce` (the inputs of the other programs, moved one at a time, the best move rule chosen again; cell v58, fleet 10 at 2.0 m/s, 5.62 h worked a day, the cell's reset 4.08 min, its uptime 0.765):
 
 ```
 reference: 843 modules a day
@@ -976,7 +976,7 @@ the weather tables: [`sites/benban_16_2.weather.md`](sites/benban_16_2.weather.m
 
 <!-- site_figures.py --write: begin benban (from docs/site-figures/; do not edit) -->
 
-`python3 site/site_windows.py` at `5364a7e` (cell v58, fleet 10, reset 4.08 min), from `docs/site-benban/benban_cases.json`:
+`python3 site/site_windows.py` at `90443ce` (cell v58, fleet 10, reset 4.08 min), from `docs/site-benban/benban_cases.json`:
 
 | Case at Benban 16-2 | Window | Window h a day | Lost to the weather a day (heat / gust) | Hours worked a day | Modules a day | Days for the site |
 |---|---|---|---|---|---|---|
@@ -990,7 +990,7 @@ Night against daylight at the same site: **+1,342 modules a day (+133 %)**, from
 
 <!-- site_figures.py --write: begin benban prose (from docs/site-figures/; do not edit) -->
 
-From `docs/site-benban/benban_cases.json` (above) and the reference's `python3 site/site_run.py` at `5364a7e`: the night window gains more than its hours (+133 % modules for 20 h open a day against 11): it leaves out 14:00-18:00, the hottest hours, and loses less to heat (3.09 h) than 06:00-02:00 does (5.02 h), and less than daylight's 11 h do (4.05 h). Daylight at Benban is better than at Bomen (1,008 against 843 a day, 6.79 h worked against 5.62). Modules an hour worked are not the same at both sites (148 at Benban, 150 at Bomen).
+From `docs/site-benban/benban_cases.json` (above) and the reference's `python3 site/site_run.py` at `90443ce`: the night window gains more than its hours (+133 % modules for 20 h open a day against 11): it leaves out 14:00-18:00, the hottest hours, and loses less to heat (3.09 h) than 06:00-02:00 does (5.02 h), and less than daylight's 11 h do (4.05 h). Daylight at Benban is better than at Bomen (1,008 against 843 a day, 6.79 h worked against 5.62). Modules an hour worked are not the same at both sites (148 at Benban, 150 at Bomen).
 
 <!-- site_figures.py --write: end benban prose -->
 
@@ -1062,7 +1062,7 @@ doubles it: every wait keeps its share of the working time.
 
 <!-- site_figures.py --write: begin assumptions (from docs/site-figures/; do not edit) -->
 
-`python3 site/site_sensitivity.py` at `5364a7e` (each assumption of ours halved and doubled, the rest the reference's, the best move rule chosen again; a value held at its bound says so; rows by the larger move; cell v58, fleet 10 at 2.0 m/s, 5.62 h worked a day, the cell's reset 4.08 min, its uptime 0.765):
+`python3 site/site_sensitivity.py` at `90443ce` (each assumption of ours halved and doubled, the rest the reference's, the best move rule chosen again; a value held at its bound says so; rows by the larger move; cell v58, fleet 10 at 2.0 m/s, 5.62 h worked a day, the cell's reset 4.08 min, its uptime 0.765):
 
 Modules the rovers set a day against the reference's **843**:
 
