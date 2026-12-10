@@ -78,6 +78,10 @@ try:
     check(stale() == ["benban"], "a change to Benban's site file makes Benban's film stale only: %s" % stale())
     shutil.copy2(os.path.join(ROOT, films.BENBAN_SITE), os.path.join(tree, films.BENBAN_SITE))
 
+    edit(tree, films.US_SITE, lambda t: json.dumps(dict(json.loads(t), films_test=1), indent=2))
+    check(stale() == ["us"], "a change to the US site file makes the US film stale only (task 472): %s" % stale())
+    shutil.copy2(os.path.join(ROOT, films.US_SITE), os.path.join(tree, films.US_SITE))
+
     edit(tree, "tools/video/site_film.sh", lambda t: t + "\n# films_test\n")
     check(stale() == ["site"], "a change to site_film.sh makes the site film stale: %s" % stale())
     shutil.copy2(os.path.join(ROOT, "tools/video/site_film.sh"), os.path.join(tree, "tools/video/site_film.sh"))

@@ -1,0 +1,771 @@
+{
+  "about": "A second case, never the reference (task 472): a US site laid out like Fifth Standard Solar (RWE, Fresno County, California; 150 MWac on single-axis trackers, in operation since 2023, built by others), rebuilt like the reference (site/reference_site.json) with today's 2,382 x 1,134 mm module in the owner's mix of bays. It is here so that a US builder can read the working system's figure at a built US tracker farm: its permitted construction hours worked by daylight only, US federal holidays off, its own weather (ERA5) and its own mud (ERA5-Land soil moisture over the threshold of its own mapped topsoil, NRCS SSURGO), by the reference's methods. Every value carries its basis: published (a public source, in sources), derived (the arithmetic in 'how') or ours. The operations other than the working windows and the mud are the reference's values copied unchanged (the same working system and rules); the crew and its pay are the reference's (Australian award) and are not carried here. No public record shows anyone installing modules at night, here or anywhere (task 376): this case works by daylight.",
+  "label": "Simulated: a site laid out like Fifth Standard Solar (Fresno County, California, USA; built by others), worked by daylight within its permit's construction hours. No public record shows anyone installing modules at night.",
+  "why_here": "The program's first audience is US builders (the owner, 2026-12-08); neither Bomen (NSW) nor Benban (Egypt) shows a US site's hours, weather or ground. Fifth Standard is a built (2023) utility-scale single-axis tracker farm of 150 MWac in California's Central Valley, where much US utility solar is built, and its public record gives its size and module count (U1), its place and tracking (U2), its permitted construction hours (U3, Fresno County EIR No. 7257, MM NOI-4) and its mapped soils (U4, U6). Candidates weighed: task 472's report.",
+  "sources": {
+    "S4": {
+      "what": "JinkoSolar JKM610-635N-66HL4M-(V) datasheet: 2382 x 1134 x 35 mm, 610-635 Wp; 31 pcs a pallet, 620 a 40 ft HQ container",
+      "url": "https://www.jinkosolar.com/uploads/JKM610-635N-66HL4M-(V)-F2-EN.pdf"
+    },
+    "S5": {
+      "what": "Finley NSW solar farm DA drawings (Nextracker NX Horizon 1P): rows of 78 modules (3 strings of 26), 4 m wide internal roads, 10 m clearance fence to module, pitch 7 m at GCR 31.1 %",
+      "url": "https://apps.planningportal.nsw.gov.au/prweb/PRRestService/DocMgmt/v1/PublicDocuments/DATA-WORKATTACH-FILE%20PEC-DPE-EP-WORK%20PPSWES-34!20200724T004017.682%20GMT"
+    },
+    "S6": {
+      "what": "Library field.md (run 140, 171): NX GCR 25-45 % = row pitch 5.29-9.53 m for a 2.382 m module; aisle = pitch - 2.382; published NX spans 8 modules",
+      "url": "library/field.md (org-004/org)"
+    },
+    "S7": {
+      "what": "World-class OEE: availability 90 % (Nakajima's TPM benchmark)",
+      "url": "https://www.oee.com/world-class-oee/"
+    },
+    "S8": {
+      "what": "BRADEN TR20 recovery winch (PACCAR Winch), sales sheet: 20,000 lb rated, first-layer line speed 28 fpm (8.5 m/min) at its rated pull, 34-49 fpm on outer layers",
+      "url": "https://pacificmarine.net/library-of-documents/braden-winch-hydraulic/braden-winch-recovery-tr-series/braden-recovery-winch-TR20-PMIAD.pdf"
+    },
+    "S9": {
+      "what": "Landoll 440/455 traveling-axle trailers, standard and optional equipment (10/2025): winch 12,000 lb worm gear standard, 20,000 lb worm gear or 20,000 lb planetary 2-speed optional, 85 ft of cable; library cell-mass-and-transport.md: 6.5 degree load angle, lower deck 518 in",
+      "url": "https://landoll.com/wp-content/uploads/2025/10/Printable-440-455-TravelingAxle-Landoll-Trailers-1025.pdf"
+    },
+    "S10": {
+      "what": "49 CFR 393.130(c)(1): heavy equipment or machinery restrained with a minimum of four tiedowns (393.110 asks three for a 20 ft article)",
+      "url": "https://www.law.cornell.edu/cfr/text/49/393.130"
+    },
+    "S11": {
+      "what": "Leica Geosystems, AP20 AutoPole: a median 14 s a staked point with it, 28 s without (robotic total station)",
+      "url": "https://leica-geosystems.com/products/total-stations/ap20-autopole/the-ap20-equipped-surveyor"
+    },
+    "S12": {
+      "what": "pv magazine USA, 2023-04-27: Built Robotics RPD 35 places a pile in 73 s on average; Vermeer (Solar Builder): contractors average 150-200 piles a day a machine",
+      "url": "https://www.pv-magazine.com/2023/04/27/robotic-pile-driver-faster-than-manual-versions-says-us-startup"
+    },
+    "S13": {
+      "what": "Run 335's study of what a solar builder buys on (docs/site-buyers/README.md): published crews and output per person. By hand 90-120 modules a person in an 8 h day (RenewEconomy, Leapting's framing), i.e. 11-15 a person-hour; a typical module-setting crew of 6 (pv magazine Australia) or 8 (Gritt's CEO, 800 panels a day); GameChange's team of 4 installers and 1 staging; AES Maximo up to 24 modules a shift-hour a person; Luminous 75 modules an hour with a crew of 2 in a trial (37.5 a person-hour); Gritt claims 3,000-4,000 panels a day for an 8-person crew",
+      "url": "docs/site-buyers/README.md (org-004/solar-bay-assembly, run 335)"
+    },
+    "S14": {
+      "what": "Library site.md, runs 357 and 364 (uptime): a stop at a cell is cleared in 1-2 min by an attendant standing at it (Vorne; Chalmers 2025), in 7-12 min by a roaming technician (Chalmers 2025); the cell stops about 4.4 times an hour (Line K, 0.166 a bay)",
+      "url": "library/site.md (org-004/org)"
+    },
+    "S15": {
+      "what": "the weather study of task 356 (docs/site-weather/report.md, 3c8e839): ten years (2015-2024) of hourly records at Wagga Wagga AMO, NOAA ISD 94910099999 and ERA5 gusts and rain (Open-Meteo archive), rerun by site/weather/weather.sh into site/weather/tables.md",
+      "url": "https://registry.opendata.aws/noaa-isd/"
+    },
+    "S16": {
+      "what": "Vorne, OEE: the Six Big Losses: minor stops (jams, misfeeds, blocked sensors) are typically cleared by the operator in a minute or two",
+      "url": "https://www.oee.com/oee-six-big-losses/"
+    },
+    "S17": {
+      "what": "Nyholm & Persson, Chalmers 2025 (master's thesis, micro-stops up to 2 min; sensor faults about 7 min, mechanical about 12 min to clear by a technician); Alaka et al. 2025 (a robotic weld cell, 70-72 % availability measured, about 8-10 min a fault); Tend.ai survey of over 400 factories (The Robot Report, 2019-06-03): 75 % of non-robot fixes take 12 min or less",
+      "url": "library/site.md (org-004/org), run 364's sources"
+    },
+    "S18": {
+      "what": "The Robot Report, 2019: industrial robot makers claim MTBF of 40,000 to 100,000 hours (as cited in layout/scorecard.md, arm_move); the cell's other parts' MTBFs are ours (site/cell_parts.csv)",
+      "url": "layout/scorecard.md (org-004/solar-bay-assembly)"
+    },
+    "S22": {
+      "what": "Task 372's study (report only, d4ffb1f): the share of the cell's stops that need a technician, by failure mode from the makers' manuals (GAV 8000: jaws and nosepiece off only with the air off, pp. 59, 91; feed jams cleared by hand, MAN p. 93): 26 % central, 12.9-38.7 % across the modes' weights (the weights ours; the hinge is the rivet's 'mandrel stuck in jaws' mode)",
+      "url": "site/README.md, 'Stops and uptime' (org-004/solar-bay-assembly)"
+    },
+    "S26": {
+      "what": "Kiewit, Yellowbud Solar (Ohio): pile driving rose from about 95 to 150 piles a crew-shift as the crews learned the site (study 406's reading); Thomas, Mathews and Ward 1986, 'Learning curve models of construction productivity', J. Constr. Eng. Manage. 112(2): learning on repetitive construction work",
+      "url": "https://doi.org/10.1061/(ASCE)0733-9364(1986)112:2(245)"
+    },
+    "S27": {
+      "what": "ERA5-Land hourly soil moisture, layer 1 (0-7 cm), m3/m3 (Munoz-Sabater et al. 2021, Earth Syst. Sci. Data 13, 4349-4383), read from the Open-Meteo archive (models=era5_land) at the site (Bomen: -35.06, 147.42), 2015-2024",
+      "url": "https://doi.org/10.5194/essd-13-4349-2021"
+    },
+    "S28": {
+      "what": "US Army Waterways Experiment Station, Technical Memorandum 3-240, 18th Supplement (NRMM): the wheeled vehicles' mobility index and the 50-pass vehicle cone index; task 469 read it for the laden rover (MI 111, VCI50 75.7 psi)",
+      "url": "https://commons.wikimedia.org/ (WES TM 3-240 18th Supplement, the scan read by task 469)"
+    },
+    "S29": {
+      "what": "CRREL Special Report 04-1, Table 5.2.1: remoulded cone index against moisture content by USCS class, CL RCI = exp(15.506 - 3.530 ln MC) psi, CH 13.686/2.705 (tasks 465 and 466)",
+      "url": "https://erdc-library.erdc.dren.mil/ (CRREL SR04-1)"
+    },
+    "U1": {
+      "what": "RWE Clean Energy press release, 2023-06-14 ('RWE connects its first utility-scale battery storage project to the California grid'): Fifth Standard, Fresno County, about 45 miles south-west of Fresno: a 150 MWac solar PV facility on solar trackers, 369,334 photovoltaic panels, about 1,600 acres, with a 137 MW / 548 MWh battery",
+      "url": "https://americas.rwe.com/-/media/RWE/RWE-USA/documents/2023-06-14-rwe-connects-its-first-utility-scale-battery-storage-project-to-the-california-grid.pdf"
+    },
+    "U2": {
+      "what": "USGS / LBNL United States Large-Scale Solar Photovoltaic Database (USPVDB) v4.0, 2026-04-14: case 404664, EIA plant 64197 'Fifth Standard Solar PV, LLC (Hybrid)', 36.1582 N, -120.1160, single-axis, c-Si, 150 MWac, array area 3,456,223 m2 in six polygons (imagery 2025-05-06) spanning 2.36 km east-west by 2.23 km north-south; its p_cap_dc (150) repeats the AC figure",
+      "url": "https://energy.usgs.gov/uspvdb/"
+    },
+    "U3": {
+      "what": "Fresno County, Mitigation Monitoring and Reporting Program of EIR No. 7257 (Fifth Standard Solar Project Complex, CUP 3562-3564), MM NOI-4 'Construction and Decommissioning Hours': all noise-producing construction-related activities limited to 06:00-21:00 Monday through Friday and 07:00-17:00 on Saturdays and Sundays (the Fresno County Noise Ordinance's exemption hours)",
+      "url": "https://www.fresnocountyca.gov/files/sharedassets/county/v/1/vision-files/files/50207-fifth-standard-solar-mmrp-eir-7257.pdf"
+    },
+    "U4": {
+      "what": "Fresno County, Draft EIR No. 7257, Fifth Standard Solar Project Complex (RWE Solar Development): up to 170 MWac (Fifth Standard 150 MW and Stonecrop 20 MW) and up to 100 MW of storage on about 1,600 acres near Jayne Avenue and South Trinity Avenue, connecting at Gates Substation; single-axis trackers oriented north-south; soils Westhaven loam (93.8 %) and Excelsior sandy loam; a design-level geotechnical report to follow (none published)",
+      "url": "https://www.fresnocountyca.gov/files/sharedassets/county/v/1/vision-files/files/41320-fifth_standard_solar_project_complex_deir.pdf"
+    },
+    "U5": {
+      "what": "5 U.S.C. 6103(a): the US federal holidays: New Year's Day (1 Jan), Martin Luther King Jr.'s birthday (3rd Monday of January), Washington's birthday (3rd Monday of February), Memorial Day (last Monday of May), Juneteenth (19 June, since 2021), Independence Day (4 July), Labor Day (1st Monday of September), Columbus Day (2nd Monday of October), Veterans Day (11 November), Thanksgiving (4th Thursday of November), Christmas (25 December)",
+      "url": "https://www.law.cornell.edu/uscode/text/5/6103"
+    },
+    "U6": {
+      "what": "USDA NRCS SSURGO by Soil Data Access (no key) at 36.1582 N, -120.1160: map unit 467055 (symbol 474) 'Westhaven loam, 0 to 2 percent slopes'; major component Westhaven 85 %, horizon Ap 0-18 cm: USCS CL, texture loam, sand 35 %, clay 20 %, bulk density at 1/3 bar 1.50 g/cm3, water at 1/3 bar 28.8 % and at 15 bar 13.7 % by weight (read again by site/weather/era5_site.py --ssurgo)",
+      "url": "https://SDMDataAccess.sc.egov.usda.gov/"
+    },
+    "U7": {
+      "what": "ERA5 hourly (ECMWF reanalysis) at 36.158 N, -120.116, 2015-2024, from the Open-Meteo archive API (no key): temperature_2m, precipitation, wind_gusts_10m, weather_code; and ERA5-Land hourly soil_moisture_0_to_7cm (S27) at the same point",
+      "url": "https://archive-api.open-meteo.com/v1/archive"
+    },
+    "U8": {
+      "what": "EIA-860 plant 64197 'Fifth Standard Solar PV, LLC (Hybrid)', Fresno County, operator RWE Americas: first unit in operation 2023-09-01, 287 MW nameplate with the battery (as interconnection.fyi lists EIA's data)",
+      "url": "https://www.interconnection.fyi/eia/plant/64197"
+    }
+  },
+  "site": {
+    "name": "Fifth Standard Solar, Fresno County, California, USA (a second case: a built US tracker farm by daylight), rebuilt with 620 W modules",
+    "ac_mw_published": {
+      "value": 150.0,
+      "basis": "published",
+      "source": "U1, U2"
+    },
+    "modules_as_built_published": {
+      "value": 369334,
+      "basis": "published",
+      "source": "U1"
+    },
+    "module_w_as_built": {
+      "value": 540.0,
+      "basis": "ours",
+      "source": "U1, U2",
+      "how": "no module rating or DC capacity of the plant is published (U2's p_cap_dc repeats the AC figure): a mid bin of the 530-550 Wp crystalline (U2: c-Si) modules of the size most US trackers carried in 2022-23, ours"
+    },
+    "dc_mw": {
+      "value": 199.44,
+      "basis": "derived",
+      "source": "U1",
+      "how": "369,334 modules (U1) x 540 W (module_w_as_built, ours) = 199.44 MWdc, a DC/AC ratio of 1.33 on the published 150 MWac"
+    },
+    "land_acres_published": {
+      "value": 1600.0,
+      "basis": "published",
+      "source": "U1, U4",
+      "how": "the complex, Stonecrop (20 MW) included (U4)"
+    },
+    "array_ha_published": {
+      "value": 345.6,
+      "basis": "published",
+      "source": "U2",
+      "how": "USPVDB's digitised array polygons, 3,456,223 m2 in six parts spanning 2.36 x 2.23 km"
+    },
+    "trackers": {
+      "value": "single-axis, rows north-south",
+      "basis": "published",
+      "source": "U1, U2, U4"
+    },
+    "in_operation_published": {
+      "value": "2023-09-01",
+      "basis": "published",
+      "source": "U8"
+    },
+    "latitude_deg": {
+      "value": 36.158,
+      "basis": "published",
+      "source": "U2",
+      "how": "USPVDB's point for the plant; the recordings' sunrise and sunset and the weather"
+    },
+    "start_date": {
+      "value": "2022-06-01",
+      "basis": "ours",
+      "source": "U8",
+      "how": "the build's start is not published: about 15 months before the first unit ran (U8), ours; only the hours of daylight in the recordings use it"
+    }
+  },
+  "module": {
+    "length_m": {
+      "value": 2.382,
+      "basis": "published",
+      "source": "S4"
+    },
+    "width_m": {
+      "value": 1.134,
+      "basis": "published",
+      "source": "S4"
+    },
+    "rating_w": {
+      "value": 620.0,
+      "basis": "ours",
+      "source": "S4",
+      "how": "a mid bin of the published 610-635 Wp for a 2,382 x 1,134 module"
+    },
+    "per_pallet": {
+      "value": 36,
+      "basis": "published",
+      "source": "library parts.md [S18]; the cell's pallet holds 36 (rover_cell layouts). S4's maker packs 31: noted, not used"
+    }
+  },
+  "layout": {
+    "row_bays": {
+      "value": [
+        9,
+        8,
+        9,
+        8,
+        9,
+        8,
+        9,
+        8,
+        9,
+        8
+      ],
+      "basis": "ours",
+      "how": "85 modules a row, 10 bays alternating 9 and 8: the owner's mix (equal numbers of bays of 9 and 8) in every row; published NX rows hold 78 (S5) to about 89 (S1: 400,000 / 4,500) modules"
+    },
+    "joint_overlap_m": {
+      "value": 0.1,
+      "basis": "published",
+      "source": "library parts.md (swaged neck 100 long)",
+      "how": "each bay's neck sits 0.100 m inside the next bay's plain end"
+    },
+    "gcr": {
+      "value": 0.392,
+      "basis": "ours",
+      "how": "no pitch or drawing of the plant is published (U4 gives none): the reference's ground cover ratio (Bomen's, S6's band 25-45 %), so the rows, aisles and the rover's entry are the reference's (aisle 3.695 m; the rover needs 3.33 m, at most GCR 0.417)"
+    },
+    "row_pitch_m": {
+      "value": 6.077,
+      "basis": "derived",
+      "how": "module length / GCR = 2.382 / 0.392, as the reference"
+    },
+    "rows_per_block": {
+      "value": 49,
+      "basis": "derived",
+      "how": "199.44 MWdc (site dc_mw) / 620 W / 85 modules = 3784.4 rows over 78 blocks (6 x 13), rounded up to 49 a block: 3822 rows, 324870 modules, 201.42 MWdc"
+    },
+    "blocks_east_west": {
+      "value": 6,
+      "basis": "ours",
+      "how": "the arrays span 2.36 km east-west and 2.23 km north-south in six parts (U2): one rectangle of 6 columns of 49 rows (1817 m with five 6 m roads, 1837 m with the perimeter) by 13 bands of 85-module rows, inside that span; the parts, the fence lines and the land left between them are not drawn"
+    },
+    "blocks_north_south": {
+      "value": 13,
+      "basis": "ours",
+      "how": "13 bands of 85-module rows with 14 corridors of 20 m, about 1.55 km north-south, inside the arrays' 2.23 km (U2)"
+    },
+    "rows_run": {
+      "value": "north-south",
+      "basis": "published",
+      "source": "U4 (single-axis trackers oriented north-south), S5"
+    },
+    "corridor_width_m": {
+      "value": 20.0,
+      "basis": "ours",
+      "how": "the east-west track between bands of rows: two one-way lanes 14 m apart, each 3 m in from the row ends (a 4 m track of S5 each, with headland for a laden rover to turn into an aisle: turning radius 3.29 m + half the 10.616 m bay = 8.6 m), and between them the cell's 7.2 m pad where it stands, wide enough that a laden rover standing across the corridor at the cell's door clears a laden rover passing on either lane"
+    },
+    "road_width_m": {
+      "value": 6.0,
+      "basis": "ours",
+      "how": "the north-south tracks between block columns, beside the inverter stations: 4 m (S5) plus 2 m for the stations' pads; two lanes"
+    },
+    "perimeter_m": {
+      "value": 10.0,
+      "basis": "published",
+      "source": "S5 (10 m fence to module)"
+    },
+    "laydown": {
+      "value": [
+        -10.0,
+        -10.0
+      ],
+      "basis": "ours",
+      "how": "the laydown yard outside the south-west corner of the array, by the site entrance"
+    }
+  },
+  "operations": {
+    "about": "How the working system is run on this site: the reference's operations (site/reference_site.json) copied unchanged and their bases with them (the same cell, fleet, uptimes, deliveries and rules), except the working windows and their hours a day (hours_a_day, work_starts_h, move_in_stop) and the mud (mud_days), which are this site's.",
+    "fleet": {
+      "value": 10,
+      "basis": "ours",
+      "how": "the owner's reference fleet (programs/site/program.md)"
+    },
+    "hours_a_day": {
+      "value": 9.46,
+      "basis": "derived",
+      "how": "the permit window (U3: 06:00-21:00 Monday-Friday, 07:00-17:00 Saturday and Sunday) counted only while the sun is up (an hour whose middle has the sun above the horizon; ours: no US consent found allows night work, task 376), US federal holidays off (U5; the permit allows them, ours as the reference takes its public holidays off), less the weather's loss at the reference's proposed limits (a gust over 12 m/s at 10 m, rain over 1 mm/h, over 35 degC, thunder in the hour or the one before) from ten years of hourly ERA5 at the plant (2015-2024, local time America/Los_Angeles); dust is not counted (no station). Holidays and the season's daylight are averaged into the hours: the model has no calendar",
+      "source": "U3, U5, U7: site/sites/fifth_standard.weather.md, its table of the working windows (written by site/weather/era5_site.sh), held to it by //site:sites_test",
+      "window_h": 15,
+      "default_window": "permit",
+      "stop_label": "weather/dark",
+      "holidays": {
+        "value": {
+          "name": "US federal holidays",
+          "fixed": [
+            [
+              1,
+              1
+            ],
+            [
+              6,
+              19,
+              2021
+            ],
+            [
+              7,
+              4
+            ],
+            [
+              11,
+              11
+            ],
+            [
+              12,
+              25
+            ]
+          ],
+          "nth_weekday": [
+            [
+              1,
+              0,
+              3
+            ],
+            [
+              2,
+              0,
+              3
+            ],
+            [
+              5,
+              0,
+              -1
+            ],
+            [
+              9,
+              0,
+              1
+            ],
+            [
+              10,
+              0,
+              2
+            ],
+            [
+              11,
+              3,
+              4
+            ]
+          ]
+        },
+        "basis": "published",
+        "source": "U5",
+        "how": "the dates themselves, no substitute weekday: fixed [month, day(, first year)] and nth weekday [month, weekday (Monday 0), n (-1 the last)]"
+      },
+      "windows": {
+        "permit": {
+          "label": "permit by daylight: Mon-Fri 06:00-21:00, Sat-Sun 07:00-17:00 while the sun is up, federal holidays off (U3, U5)",
+          "days": [
+            [
+              6,
+              21
+            ],
+            [
+              6,
+              21
+            ],
+            [
+              6,
+              21
+            ],
+            [
+              6,
+              21
+            ],
+            [
+              6,
+              21
+            ],
+            [
+              7,
+              17
+            ],
+            [
+              7,
+              17
+            ]
+          ],
+          "holidays_off": true,
+          "sun_up": true,
+          "work_starts_h": 6,
+          "move_in_stop": 0,
+          "hours": {
+            "value": 9.46,
+            "basis": "derived",
+            "how": "table B3's permit row: the permit's hours while the sun is up, holidays off, less the weather's"
+          }
+        },
+        "reference-hours": {
+          "label": "the reference's hours: 07:00-18:00 every day, federal holidays off (a comparison; Sat-Sun 17-18 is outside the permit)",
+          "days": [
+            [
+              7,
+              18
+            ],
+            [
+              7,
+              18
+            ],
+            [
+              7,
+              18
+            ],
+            [
+              7,
+              18
+            ],
+            [
+              7,
+              18
+            ],
+            [
+              7,
+              18
+            ],
+            [
+              7,
+              18
+            ]
+          ],
+          "holidays_off": true,
+          "work_starts_h": 7,
+          "move_in_stop": 0,
+          "hours": {
+            "value": 9.07,
+            "basis": "derived",
+            "how": "table B3's reference-hours row: 11 h a day, holidays off, less the weather's"
+          }
+        }
+      }
+    },
+    "work_starts_h": {
+      "value": 6,
+      "basis": "ours",
+      "how": "the permit window's start (hours_a_day windows permit; in winter the sun rises after 07:00); the other window sets its own (--window); sets only the clock the recordings show"
+    },
+    "cell_reset_min": {
+      "value": 4.08,
+      "basis": "ours",
+      "source": "S14, S16, S17, S22",
+      "how": "minutes the cell stands after a bay that fails (the chosen version's failures_per_bay, each a stop that needs a person: rover_cell/scores/rates.json): an attendant within ~30 m of the cell tries first and clears a stop in 2 min (S16 Vorne: minor stops 'a minute or two'; S17 Chalmers 2025: micro-stops up to 2 min); 26 % of stops are escalated to the site's technician (task 372's share by failure mode, S22: 12.9-38.7 % across the modes' weights). Since task 400 the technician is based at the cell (study 395, the manager's decision C15, 2026-12-09; no added person: the crew's technician, whose daily checks, spares and rover repairs are already at the cell, where the rovers return every trip). A roaming technician's 10 min (7-12; S17 Chalmers 2025, Nyholm & Persson, 7-12 min; Alaka et al. 2025 7.9 min, both published stop times that include the response) splits as call and response 3.0 min (1.5-5.0, ours: a walk across the site at 1.27-1.46 m/s, Bohannon 1997), diagnosis 1.5, repair 4.0 and restart 1.5 (GAV 8000 manual pp. 54, 86-87). Based at the cell the response is 0.75 min (a 30 m walk and making the current job safe), so an escalation takes 7.75 min; the technician is away repairing a rover in the field 3.5 % of the working time (1.8-19.1 %, ours), and an escalation that finds them away waits 3.2 min more: 7.75 + 0.035 x 3.2 = 7.86, and the stop is billed the attendant's 2 min try plus that: 2 + 0.26 x 7.86 = 4.04 min (mid), landed 4.08 = 2 + 0.26 x 8.0, rounded to the conservative side because the response and the away share are ours (395's low / high 3.46 / 4.50). One operating rule: the cell's escalations come before a rover repair. Before task 400: a roaming technician, 2 + 0.26 x 10 = 4.6 min (task 375); before task 375: 0.8 x 2 + 0.2 x 10 = 3.6 (run 364). Staffed by one attendant and the technician at the cell every shift (crew 'cell attendant', 'technician'). 1.0 min (attendant, few escalations) and 10 min (no attendant, a roaming technician) are the README's cases. The cell's uptime is derived from it, the failures a bay, the cycle and the hardware (site/cell_parts.csv), not an input"
+    },
+    "mud_days": {
+      "value": 0.1322,
+      "basis": "derived",
+      "low": 0.0925,
+      "high": 0.1722,
+      "rule": {
+        "low": "soil moisture 0-7 cm over 0.307 m3/m3",
+        "reference": "soil moisture 0-7 cm over 0.281 m3/m3",
+        "high": "soil moisture 0-7 cm over 0.255 m3/m3"
+      },
+      "threshold_m3_m3": {
+        "low": 0.307,
+        "reference": 0.281,
+        "high": 0.255
+      },
+      "how": "task 472, the reference's method (task 467 on 469; reference_site.json mud_days): the share of the hours worked lost to ground too wet for the laden rover to drive. An hour of the window is lost to mud when ERA5-Land's hourly 0-7 cm soil moisture at the plant (U7, S27) is above 0.281 m3/m3, unless the weather's limits already stop it (no hour counted twice), over 2015-2024. The threshold is task 469's chain at this site's own topsoil (soil): the laden rover's VCI50 75.7 psi (S28) meets the remoulded cone index of the top horizon's USCS class, CL as at Bomen (S29), at 23.7 % by weight; x the horizon's bulk density 1.50 (U6) = 0.356 m3/m3, between its wilting point 0.205 and field capacity 0.432; onto ERA5-Land's medium texture by relative wetness: 0.281. Low and high are the chain's error, +/-0.026 (task 466): 0.307 (low loss) and 0.255 (high loss). 13.22 % of the hours worked in the permit window (49.6 days a year with a mud hour): hours_a_day x (1 - mud_days) are worked, 9.46 -> 8.21 h. Low 9.25 %, high 17.22 %. The reference-hours window loses 14.56 % (10.21-18.92); the model applies the default window's share, and site_case.py the share of each window. No dated soil log of the site is published (U4: a geotechnical report to follow), so no observed day checks it, as Bomen's boreholes did. ERA5-Land does not model irrigation: the farmland before the build is drier than it was. Mud hours are not worked; drainage or gravelled aisles are not modelled",
+      "source": "U6, U7, S27, S28, S29: site/sites/fifth_standard.weather.md, its table of the mud hours (written by site/weather/era5_site.sh), held to it by //site:sites_test"
+    },
+    "ramp_start_rate": {
+      "value": 0.63,
+      "basis": "ours",
+      "low": 0.8,
+      "high": 0.5,
+      "source": "S26",
+      "how": "as the reference (reference_site.json, task 408): a new site's first weeks are as slow here; task 408 (study 406): the first weeks of a new site are slower; the working system's rate rises linearly from ramp_start_rate of its full rate on the first working day to the full rate after ramp_days working days, and the build loses ramp_days x (1 - ramp_start_rate) / 2 working days: 21 x 0.37 / 2 = 3.9 days (low 0.8 over 7 days, 0.7; high 0.5 over 42 days, 10.5). Basis: Kiewit's piling crews at Yellowbud rose from about 95 to 150 piles a crew-shift (0.63 of the full rate, S26) and learning curves on repetitive construction work (Thomas et al. 1986, S26). No robotic installer publishes its ramp: the start rate and its length are ours. The figure stays the average over the whole build: the days lost are added to the build's days (site_model.run, ramp_days_lost), not shown in the recordings' clock"
+    },
+    "ramp_days": {
+      "value": 21,
+      "basis": "ours",
+      "low": 7,
+      "high": 42,
+      "source": "S26",
+      "how": "as the reference (reference_site.json, task 408): a new site's first weeks are as slow here; working days from ramp_start_rate to the full rate (operations ramp_start_rate)"
+    },
+    "rover_uptime": {
+      "value": 0.9,
+      "basis": "ours",
+      "source": "S14",
+      "how": "the share of working hours each rover is not stopped by a fault, separate from the cell's: run 357, hardware q 0.00805 (masts dominate) and process stops 0.10 a trip (about 0.45 an hour at 2 m/s) with 15 min to reach and reset a rover (ours), A about 0.90; faults after a trip with rover_stops_a_trip"
+    },
+    "rover_stops_a_trip": {
+      "value": 0.1,
+      "basis": "ours"
+    },
+    "move_hours": {
+      "value": 4.17,
+      "basis": "derived",
+      "how": "one move of the cell between stations, the sum of move_steps (run 325's method, library cell-mass-and-transport.md): 4.17 h, low 2.61, high 8.12; 3.42 h of it needs no cell power (task 339). No maker publishes a time for the whole; each step's time and basis is in move_steps"
+    },
+    "move_steps": {
+      "basis": "derived",
+      "how": "run 325's method step by step, in order; hours ref / low / high; 'powered' steps need the cell's power, the others are hand and trailer work. Before the move, off its critical path and not counted: the new pad's marks staked out (an RTK base about 10 min, eight marks) and two posts a skid driven (73 s a pile, S12), by the move crew while the cell works. Low and high: site_sensitivity.py --move",
+      "crew": "the move crew (ours): two truck drivers with two tilt-bed trailers, two riggers, a surveyor with a total station; lighting towers only in the night-work case",
+      "steps": [
+        {
+          "step": "stow arms",
+          "what": "arms to their transport pose, tools parked, the cell de-energised and locked out",
+          "hours": 0.25,
+          "low": 0.15,
+          "high": 0.5,
+          "powered": true,
+          "basis": "ours",
+          "how": "the arms' own moves take seconds; the time is the checks and the lockout"
+        },
+        {
+          "step": "secure and disconnect",
+          "what": "transport locks on the arms, the magazines and racks emptied to the yard, site power, the cables between the skids and data disconnected and coiled",
+          "hours": 0.75,
+          "low": 0.5,
+          "high": 1.5,
+          "powered": false,
+          "basis": "ours",
+          "how": "two people; no figure published"
+        },
+        {
+          "step": "winch on",
+          "what": "each skid onto its own tilt-bed trailer, the two at once: back the trailer to the skid 10 min, tilt the deck 2 min, rig the winch line to the padeyes 5 min, pull about 13 m (the 6.1 m skid onto the 13.2 m deck and forward) at 8.5 m/min 1.5 min, level the deck and bring the axle forward 3 min",
+          "hours": 0.36,
+          "low": 0.21,
+          "high": 0.72,
+          "powered": false,
+          "basis": "derived",
+          "how": "pull: 13 m at the first-layer line speed of a 20,000 lb recovery winch, 28 fpm (S8; Landoll's options are 12,000-20,000 lb winches with 85 ft of cable, S9); the rest ours. Low 5+1+3+1.5+2 min, high 20+5+10+3+5 min"
+        },
+        {
+          "step": "chain down",
+          "what": "four chains and binders a skid, 3 min each, and a check",
+          "hours": 0.25,
+          "low": 0.15,
+          "high": 0.4,
+          "powered": false,
+          "basis": "derived",
+          "how": "four tiedowns (S10's minimum for heavy machinery, taken for a skid); 3 min a chain ours"
+        },
+        {
+          "step": "drive",
+          "what": "the longest move of the reference case, 658 m on the site's tracks at about 2 m/s (5.5 min), and backing the trailer onto the new pad's marks (10 min)",
+          "hours": 0.25,
+          "low": 0.15,
+          "high": 0.5,
+          "powered": false,
+          "basis": "derived",
+          "how": "distance from the model (the reference zones of 104 rows: moves 290-658 m); speed and backing ours"
+        },
+        {
+          "step": "winch off to the marks",
+          "what": "unchain (4 x 1.5 min), tilt, let the skid down the deck on the winch (13 m at 8.5 m/min), set its tail on the staked marks within about 100-150 mm (run 325), pull the trailer out",
+          "hours": 0.33,
+          "low": 0.2,
+          "high": 0.6,
+          "powered": false,
+          "basis": "derived",
+          "how": "line speed S8; the rest ours"
+        },
+        {
+          "step": "tape the lane",
+          "what": "the lane between the skids taped at both ends and across",
+          "hours": 0.15,
+          "low": 0.1,
+          "high": 0.3,
+          "powered": false,
+          "basis": "ours",
+          "how": "two people with a tape"
+        },
+        {
+          "step": "push screws to the posts",
+          "what": "each skid pushed against its two driven posts into 325's window (0 to +100 mm outward, +-50 mm along), the two skids at once",
+          "hours": 0.25,
+          "low": 0.15,
+          "high": 0.5,
+          "powered": false,
+          "basis": "ours",
+          "how": "travel at most about 150 mm a skid"
+        },
+        {
+          "step": "jacks then shims",
+          "what": "six jacks a skid raise it to height and level it to +-0.25 deg and +-20 mm (325's window), shims set and the jacks eased onto them, checked by total station: 12 points (six a skid) in three rounds at 28 s a point (17 min) and the jack work between",
+          "hours": 0.75,
+          "low": 0.5,
+          "high": 1.5,
+          "powered": false,
+          "basis": "derived",
+          "how": "survey time S11 (28 s a point without the AutoPole); rounds and jack work ours"
+        },
+        {
+          "step": "reconnect",
+          "what": "site power, the cables between the skids, data and the rivet supply",
+          "hours": 0.33,
+          "low": 0.2,
+          "high": 0.6,
+          "powered": false,
+          "basis": "ours",
+          "how": "the reverse of 'secure and disconnect' less the emptying"
+        },
+        {
+          "step": "power on",
+          "what": "energise, arms homed, controllers' self-tests, tool centre points checked",
+          "hours": 0.25,
+          "low": 0.15,
+          "high": 0.5,
+          "powered": true,
+          "basis": "ours",
+          "how": "needs the cell's power"
+        },
+        {
+          "step": "test bay",
+          "what": "one bay through the cell (a cycle of 136 s at today's version) and its check: rivets, module positions",
+          "hours": 0.25,
+          "low": 0.15,
+          "high": 0.5,
+          "powered": true,
+          "basis": "ours",
+          "how": "needs the cell's power"
+        }
+      ]
+    },
+    "move_in_stop": {
+      "value": 0,
+      "basis": "derived",
+      "how": "both windows': no work of the model outside them"
+    },
+    "unladen_speed_factor": {
+      "value": 1.0,
+      "basis": "ours",
+      "how": "unladen rovers drive at the laden field speed: the step that binds it (library rover-speed.md) is the tyres', not the load's"
+    },
+    "corner_lateral_accel": {
+      "value": 1.0,
+      "basis": "ours",
+      "how": "m/s^2 at a 90 degree corner on the turning radius; a corner slows a rover to sqrt(a R)"
+    },
+    "gap_m": {
+      "value": 1.0,
+      "basis": "ours",
+      "how": "the least clear distance kept between two rovers on one lane or aisle, beyond their lengths"
+    },
+    "kit_bays": {
+      "value": 48,
+      "basis": "ours",
+      "how": "one shuttle load: the modules, tubes and rails of 48 bays (12 pallets, 48 tubes, 456 rails, about 21 t on a 13.6 m flatbed)"
+    },
+    "yard_kits": {
+      "value": 2,
+      "basis": "ours",
+      "how": "the cell's yard holds two loads"
+    },
+    "shuttle_speed": {
+      "value": 4.2,
+      "basis": "ours",
+      "how": "m/s (15 km/h) on the site's tracks, laden flatbed"
+    },
+    "shuttle_load_s": {
+      "value": 1200.0,
+      "basis": "ours",
+      "how": "telehandler loading a kit at the laydown"
+    },
+    "shuttle_unload_s": {
+      "value": 1200.0,
+      "basis": "ours",
+      "how": "telehandler unloading a kit into the cell's yard"
+    },
+    "yard_s_a_bay": {
+      "value": 45.0,
+      "basis": "ours",
+      "how": "a yard hand's seconds a bay at the cell: a quarter of a pallet change, a tube onto the tube rack, rails into the magazine"
+    },
+    "exit_s": {
+      "value": "the record's entry",
+      "basis": "ours",
+      "how": "a rover's unladen exit from under the placed bay to the other aisle takes the median driven entry of its bay type (field_placement/records/mix_sweep.txt), mirrored"
+    },
+    "row_end_set_s": {
+      "value": 600.0,
+      "basis": "ours",
+      "how": "each row's first bay is set by people, not the rovers (task 339; library rover.md, field.md): it joins no placed neck and published row-end spans of 6.90-8.06 m leave no pile-free 7.20 m for the rover's entry. The rover brings it to its stop in the aisle beside its place; a row-end crew (a telehandler with a spreader beam at the row's corridor end and two people) lifts the 410-450 kg bay off the cradles, seats it in its bearings and fastens them: 2 min to rig, 3 to lift and swing, 5 to seat, 10 min a bay; no published time. The rover then leaves unladen under the end span (its swept 6.80 m, without the laden 0.40 m drive home, fits 6.90 m)"
+    },
+    "seed": {
+      "value": 333,
+      "basis": "ours",
+      "how": "the faults are drawn from it (splitmix64): the same inputs give the same record"
+    }
+  },
+  "soil": {
+    "map_unit": {
+      "value": "467055 (474): Westhaven loam, 0 to 2 percent slopes",
+      "basis": "published",
+      "source": "U6"
+    },
+    "component": {
+      "value": "Westhaven, 85 % of the map unit (major)",
+      "basis": "published",
+      "source": "U6"
+    },
+    "horizon": {
+      "value": "Ap 0-18 cm",
+      "basis": "published",
+      "source": "U6",
+      "how": "the top horizon: ERA5-Land layer 1 is 0-7 cm"
+    },
+    "uscs": {
+      "value": "CL",
+      "basis": "published",
+      "source": "U6",
+      "how": "the Unified class of the top horizon (a lean clay by USCS, a loam by texture), the class of Bomen's topsoil: CRREL's CL relation (S29) applies"
+    },
+    "bulk_density_g_cm3": {
+      "value": 1.5,
+      "basis": "published",
+      "source": "U6",
+      "how": "dbthirdbar_r"
+    },
+    "field_capacity_pct": {
+      "value": 28.8,
+      "basis": "published",
+      "source": "U6",
+      "how": "wthirdbar_r: water held at 1/3 bar, % by weight"
+    },
+    "wilting_point_pct": {
+      "value": 13.7,
+      "basis": "published",
+      "source": "U6",
+      "how": "wfifteenbar_r: water held at 15 bar, % by weight"
+    },
+    "era5_land_texture": {
+      "value": "medium",
+      "basis": "derived",
+      "source": "U7, S27",
+      "how": "ERA5-Land's wettest hour at the cell in 2015-2024 reads 0.439 m3/m3, the saturation of its medium texture class (H-TESSEL: wilting 0.151, capacity 0.347, saturation 0.439; Bomen's cell is medium too, tasks 466, 469); era5_site.py fails if a reading passes the class's saturation"
+    },
+    "point_deg": {
+      "value": [
+        36.1582,
+        -120.116
+      ],
+      "basis": "published",
+      "source": "U2"
+    }
+  },
+  "weather": {
+    "latitude_deg": {
+      "value": 36.158,
+      "basis": "published",
+      "source": "U2"
+    },
+    "longitude_deg": {
+      "value": -120.116,
+      "basis": "published",
+      "source": "U2",
+      "how": "USPVDB's point for the plant"
+    },
+    "years": [
+      2015,
+      2024
+    ],
+    "timezone": "America/Los_Angeles",
+    "source": "U7",
+    "how": "ERA5 hourly from the Open-Meteo archive at the plant (its grid cell); ERA5-Land's soil moisture at the same point for the mud; the limits are the reference's proposed ones (tasks 356, 358, 376); written by site/weather/era5_site.sh"
+  }
+}
