@@ -98,27 +98,29 @@ holds and the default lands. The 9s onto the drive (83 and 50 of 100) are not in
 ## The cell
 
 The cell builds the 8-module bay gripped where it builds the 9 (`rover_cell/bay_count/make_m8.py`: the twin keeps the
-9's stretches 3 and 7). The chosen version's twin, `rover_cell_line_p_m8` (v58), was made anew and planned again:
-re-gripped, its old plan passed the rivet arms' tools **23.5 mm** from the cradle at hold_3 (`run_physics` replay;
-C16 50 mm), so a re-stamp would not do.
+9's stretches 3 and 7). The chosen version's twin is made anew and planned again, not re-stamped: line P's twin
+(v58, chosen when this task began) re-gripped on its old plan passed the rivet arms' tools **23.5 mm** from the cradle
+at hold_3 (`run_physics` replay; C16 50 mm). Line Q (v60) was chosen on main during this task (475), so the twin
+carried through is `rover_cell_line_q_m8`; line P's, re-planned here first (cycle 132.139 -> 132.736 s, mix 16.034 ->
+16.069 s a module), was put back as registered, superseded like the others.
 
-| `rover_cell_line_p_m8` | before (hold_2/hold_6) | after (hold_3/hold_7) |
+| `rover_cell_line_q_m8` | before (hold_2/hold_6) | after (hold_3/hold_7) |
 |---|---:|---:|
-| cycle_s, 3 bays, seed 1 | 132.139 s | **132.736 s** |
-| one bay planned (`bay_planned_s`) | 147.791 s | 148.512 s |
-| seconds a module at 8 | 16.517 | 16.592 |
-| seconds a module over the mix (with `rover_cell_line_p` 140.44 s) | 16.034 | **16.069** (gate 18) |
-| physics share (bay 0) | 0.855 | 0.857 |
-| fault count, both types (`rover_cell/faults/rover_cell_line_p.json`) | 49 over 153 modules (320.3 per 1,000, all grip slips) | **49** (320.3 per 1,000; the same faults) |
+| cycle_s, 3 bays, seed 1 | 135.300 s | **135.897 s** |
+| one bay planned (`bay_planned_s`) | 150.913 s | 151.324 s |
+| seconds a module at 8 | 16.912 | 16.987 |
+| seconds a module over the mix (with `rover_cell_line_q` 142.42 s) | 16.337 | **16.372** (gate 18) |
+| least clearance in the plan's verify | | 53.0 mm (C16 50 mm) |
+| fault count, both types (`rover_cell/faults/rover_cell_line_q.json`) | 51 over 153 modules (333.3 per 1,000) | **51** (333.3 per 1,000; unchanged) |
 
-Its bound, card, physics record and fault count are rewritten, and v58's source
-(`rover_cell/versions/rover_cell_line_p.json`) records the twin's new sha256s with the old ones and the reason under
+Its bound, card, physics record and fault count are rewritten, and v60's source
+(`rover_cell/versions/rover_cell_line_q.json`) records the twin's new sha256s with the old ones and the reason under
 `rehashed` (task 452's rule: the version, its cell and its 9-module files, is unchanged; `rover_cell/versions.json`
-follows on main). The twins of the versions registered before (v34-v56; v59's `rover_cell_line_p_round_m8`, a
-candidate; the candidates' twins) keep hold_2/hold_6 with their plans, records and cards as registered
-(`make_m8.py --legacy` makes them byte for byte); `layout/envelope_bays_test.cc` and
-`rover_cell/bay_count/m8_test.py` hold the chosen version's twin to the envelope, so a version promoted later needs a
-twin at hold_3/hold_7. The per-push reference `rover_cell_v17_legs_m8` (v46) is one of those kept.
+follows on main). The twins of the other versions registered (v34-v58, v59's `rover_cell_line_p_round_m8`, the
+candidates' twins) keep hold_2/hold_6 with their plans, records and cards as registered (`make_m8.py --legacy` makes
+them byte for byte); `layout/envelope_bays_test.cc` and `rover_cell/bay_count/m8_test.py` hold the chosen version's
+twin to the envelope, so a version promoted later needs a twin at hold_3/hold_7. The per-push reference
+`rover_cell_v17_legs_m8` (v46) is one of those kept.
 
 ## Not done (the task's SHOULDs, dropped in its order)
 
