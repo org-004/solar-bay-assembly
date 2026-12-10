@@ -25,7 +25,9 @@ V=${V:-$HOME/video}; mkdir -p "$V"
 # the same run, before the films, so that file is not held clean here (task 475: the first promotion).
 inputs="site interfaces/rover_envelope.json rover_cell/versions rover_cell/scores field_placement/records"
 # shellcheck disable=SC2086
-if [ -n "$(git status --porcelain --untracked-files=no -- $inputs)" ]; then
+# The publish job (tools/publish/films.py run, FILMS_IN_PUBLISH=1) records after its earlier generators rewrote
+# derived inputs such as rover_cell/versions.json, which it commits with the films; the record says "+changes".
+if [ -z "${FILMS_IN_PUBLISH:-}" ] && [ -n "$(git status --porcelain --untracked-files=no -- $inputs)" ]; then
   echo "site_film: the site model or its inputs have uncommitted changes; commit them first" >&2
   exit 1
 fi
