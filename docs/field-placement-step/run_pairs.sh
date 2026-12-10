@@ -36,7 +36,7 @@ J
 }
 one() {  # case flags first n step
   local c=$1 f=$2 first=$3 n=$4 step=$5 dt=""
-  [ "$step" = "0.1" ] && dt="--dt 0.1"
+  [ "$step" != "0.05" ] && dt="--dt $step"
   local o="$OUT/${c}_dt${step}_f${first}.txt"
   [ -s "$o" ] && grep -q '^CPU|' "$o" && return 0
   local cmd="placement_sweep $f --sweep $n --first $first --seed 1 --threads 1 --each $dt"
@@ -46,9 +46,18 @@ one() {  # case flags first n step
 }
 export -f one; export BIN RUN OUT
 # In the order listed (the MUST cases first), both steps of a chunk queued together.
+# 'control' as a fifth argument: the control's cases at 0.0495 ms instead (a 1 % change of the step).
+if [ "${5:-}" = control ]; then
+  jobs() { printf '%s\n' 'k500_b8|--bay 8 --tyre-k 500|100|25' 'dip_b9_p1.47_c-1.3|--bay 9 --pile-top 1.47 --crest -1.3|20|20' \
+    'dip_b8_p1.21_c-1|--bay 8 --pile-top 1.21 --crest -1|20|20' 'dip_b8_p1.47_c-1|--bay 8 --pile-top 1.47 --crest -1|20|20'; }
+  STEPS_RUN="0.0495"
+else
+  STEPS_RUN="0.05 0.1"
+fi
+export STEPS_RUN
 jobs | while IFS='|' read -r c f n chunk; do
   for ((first = 0; first < n; first += chunk)); do
-    for step in 0.05 0.1; do printf '%s\t%s\t%s\t%s\t%s\n' "$c" "$f" "$first" "$chunk" "$step"; done
+    for step in $STEPS_RUN; do printf '%s\t%s\t%s\t%s\t%s\n' "$c" "$f" "$first" "$chunk" "$step"; done
   done
 done |
   tr '\t' '\037' | xargs -d '\n' -P "$JOBS" -I{} bash -c 'IFS=$'"'"'\037'"'"' read -r c f first n step <<< "{}"; one "$c" "$f" "$first" "$n" "$step"'

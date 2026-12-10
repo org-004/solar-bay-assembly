@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Task 461: the same draws at 0.05 ms and at 0.1 ms, compared (standard library only).
 
-usage: python3 -I compare_steps.py DIR_OR_FILES... [--margin-factor F]
+usage: python3 -I compare_steps.py DIR_OR_FILES... [--margin-factor F] [--band-without CASE:K ...]
 
 Reads placement_sweep's outputs named <case>_dt<step>_f<first>.txt (run_pairs.sh), each with one
 'D461|...' line a draw (the local patch, local_patch.diff) and a final 'CPU|user=..' line, and prints:
@@ -156,6 +156,11 @@ def main(argv):
         i = argv.index("--margin-factor")
         factors = [float(argv[i + 1])]
         argv = argv[:i] + argv[i + 2:]
+    without = set()
+    while "--band-without" in argv:  # CASE:K, a draw left out of the screen's bands (the screen's bands built without it)
+        i = argv.index("--band-without")
+        without.add(argv[i + 1])
+        argv = argv[:i] + argv[i + 2:]
     data, cpu = load(argv or ["."])
     cases = sorted(c for c in data if data[c]["0.05"] and data[c]["0.1"])
     print("R1: verdicts per case (within = every gate and every limit; seed 1)")
@@ -221,6 +226,8 @@ def main(argv):
     # Every other limit row, for the screen.
     row_band = {}
     for c, k, da, db in pairs:
+        if f"{c}:{k}" in without:
+            continue
         ra, rb = generic_rows(da), generic_rows(db)
         for key in ra:
             if key in rb:
@@ -229,14 +236,17 @@ def main(argv):
                     row_band[key] = (dd, f"{c} d{k}")
     c16 = []
     for c, k, da, db in pairs:
+        if f"{c}:{k}" in without:
+            continue
         la, lb = least_c16(da), least_c16(db)
         if la is not None and lb is not None:
             c16.append(abs(lb - la))
     c16_band = max(c16) if c16 else 0.0
     print("every limit row (band = largest |d| over the same draws; margin = limit - largest value at 0.1 ms):")
     for key, (dd, at) in sorted(row_band.items()):
-        lmt = next(iter(pairs))[3]["limits"][key][1]
-        top = max(p[3]["limits"][key][0] for p in pairs)
+        have = [p for p in pairs if key in p[3]["limits"]]
+        lmt = have[0][3]["limits"][key][1]
+        top = max(p[3]["limits"][key][0] for p in have)
         print(f"  {key:44} band {dd:10.4g} at {at:30} limit {lmt:8.4g}  largest at 0.1 ms {top:10.4g}")
     print()
 
@@ -285,6 +295,9 @@ def main(argv):
               f"re-run {rerun} ({100.0 * rerun / n:.1f} %); CPU screened / 0.05 ms {cost_screen / cost_a:.3f}; "
               f"verdicts the screen gets wrong: {len(missed)} {' '.join(missed)}")
         print("    re-run because (a draw may have several): " + ", ".join(f"{k} {v}" for k, v in sorted(trig.items(), key=lambda x: -x[1])))
+    if without:
+        print("the screen's bands are built without " + " ".join(sorted(without)) + ": "
+              + ", ".join(f"{k} {v[0]:.4g}" for k, v in sorted(row_band.items()) if "force" in k or "torque" in k))
     for f in factors:
         screen(f, lambda c: not c.startswith("first"), "R1's populations")
     for f in factors:
