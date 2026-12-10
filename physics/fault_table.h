@@ -16,6 +16,9 @@
 //                    module_lean, module_tilt, arm_tilt);
 //   outcome:<what>   added to a physics outcome before it is held against its
 //                    capture (a look's residual, a part's own error);
+//   tack:<what>      into the tacked stage in physics (task 454,
+//                    physics/physics_tack.h; a value about its capture's, or
+//                    with distribution none a parameter set by --fix);
 //   corrected:<by>   taken out by a look or the calibration: listed with its
 //                    spread, never drawn (what is left is the look's rows);
 //   left_out         not modelled.

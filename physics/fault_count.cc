@@ -153,6 +153,7 @@ std::unique_ptr<BayType> LoadBayType(const std::string& name, const ModelPaths& 
   if (!t->takes.empty()) t->rails = BayRails(t->world->report, error);
   if (error->empty()) t->chains = BayChains(t->layout, t->plan, t->world->report, error);
   if (t->takes.empty() || !error->empty()) return nullptr;
+  t->tack_plans = TackPlans(t->layout, t->plan, t->world->report);
   t->chain_results.resize(t->chains.size());
   ForEach(t->chains.size(), threads, [&](size_t i) {
     t->chain_results[i] =
@@ -308,7 +309,8 @@ double MaxRatio(const std::optional<std::array<double, 7>>& r) {
 
 std::vector<Fault> BayFaults(const BayType& type, int bay, const std::vector<FaultRun>& runs,
                              const Draws& draws, double joint_capture_mm, FaultMargins* margins,
-                             JointFigures* joints, JointClosure* largest, JointClosure* across) {
+                             JointFigures* joints, JointClosure* largest, JointClosure* across,
+                             std::vector<TackFigure>* tack) {
   const FaultTables& tables = draws.tables();
   const CheckReport& report = type.world->report;
   std::vector<Fault> out;
@@ -540,6 +542,8 @@ std::vector<Fault> BayFaults(const BayType& type, int bay, const std::vector<Fau
   const CaptureRow* tip = tables.Capture("rivet_tip");
   const CaptureRow* socket = tables.Capture("nut_socket");
   std::map<int, double> final_y, final_yaw, width;
+  std::map<int, TackHoleOutcome> tack_holes;  // Task 454: what each finish hole drew.
+  std::set<int> tack_skip = slipped;
   for (const auto& [m, sd] : set_down) {
     if (slipped.count(m)) continue;
     const std::string arm = module_arm[m];
@@ -578,6 +582,7 @@ std::vector<Fault> BayFaults(const BayType& type, int bay, const std::vector<Fau
         const double xh = (i % 2 == 0 ? -0.5 : 0.5) * span_mm;
         const double bow = xh * (slope(0.5 * (rail_at(m) + rail_at(m + 1))) - slope(rail_at(rail)));
         const double e = y + xh * final_yaw[m] + row + Sum(edge) - rail_y[rail] - xh * rail_yaw[rail] + bow;
+        tack_holes[4 * m + i].along_mm = e;
         if (worst_hole < 0 || std::abs(e) > std::abs(worst)) {
           worst = e;
           worst_hole = 4 * m + i;
@@ -673,6 +678,7 @@ std::vector<Fault> BayFaults(const BayType& type, int bay, const std::vector<Fau
         const auto it = type.work_error_mm.find(s->number);
         const double tracking = it == type.work_error_mm.end() ? 0.0 : it->second;
         const double miss = std::hypot(Sum(rx), Sum(ry)) + tracking;
+        tack_holes[hole] = {tack_holes[hole].along_mm, Sum(rx), Sum(ry), tracking, true};
         NoteMargin(margins, "rivet tip", miss, tip->value, tip->value - miss, "mm",
                    type.name + " bay " + std::to_string(bay) + " hole " + std::to_string(hole));
         if (miss <= tip->value) continue;
@@ -696,6 +702,7 @@ std::vector<Fault> BayFaults(const BayType& type, int bay, const std::vector<Fau
         Add(tables, f, &out);
       }
     }
+    if (stopped) tack_skip.insert(m);
     // The gate, for a module whose rivets go in.
     const double offset = std::hypot(x, y);
     NoteMargin(margins, "gate offset", offset, bay::kGateOffset * 1e3, bay::kGateOffset * 1e3 - offset, "mm",
@@ -729,6 +736,7 @@ std::vector<Fault> BayFaults(const BayType& type, int bay, const std::vector<Fau
       Add(tables, f, &out);
     }
   }
+  TackFaults(type, bay, runs, draws, set_down, tack_skip, tack_holes, joint_capture_mm, margins, &out, tack);
   // Neighbours' gaps.
   const double half_length_mm = bay::kModuleLength / 2.0 * 1e3;
   for (const auto& [m, y] : final_y) {
@@ -905,20 +913,21 @@ FaultCount CountFaults(const FaultCountOptions& options, const ModelPaths& paths
   out.modules *= reuse;
   auto all_faults = [&](const Draws& d, const std::vector<std::vector<FaultRun>>& r,
                         FaultMargins* margins = nullptr, JointFigures* joints = nullptr,
-                        JointClosure* largest = nullptr, JointClosure* across = nullptr) {
+                        JointClosure* largest = nullptr, JointClosure* across = nullptr,
+                        std::vector<TackFigure>* tack = nullptr) {
     std::vector<Fault> f;
     for (int j = 0; j < reuse; ++j) {
       for (size_t b = 0; b < bays.size(); ++b) {
         const int bay = bays[b].first + j * static_cast<int>(bays.size());
         const std::vector<Fault> one =
             BayFaults(*types[bays[b].second], bay, r[b], d, out.joint_capture_mm, margins, joints, largest,
-                      across);
+                      across, tack);
         f.insert(f.end(), one.begin(), one.end());
       }
     }
     return f;
   };
-  out.faults = all_faults(draws, runs, &out.margins, &out.joints, &out.closure, &out.closure_across);
+  out.faults = all_faults(draws, runs, &out.margins, &out.joints, &out.closure, &out.closure_across, &out.tack);
   for (const Fault& f : out.faults) {
     if (f.kind == "run_failed") {
       out.error = "bay " + std::to_string(f.bay) + " (" + f.type + "), " + f.operation + ": " + f.cause;
@@ -949,7 +958,7 @@ FaultCount CountFaults(const FaultCountOptions& options, const ModelPaths& paths
   if (options.sensitivity && !options.zero) {
     for (const DisturbanceRow& row : tables->rows) {
       const std::string kind = row.EntersKind();
-      if ((kind != "physics" && kind != "outcome") || row.spread == 0.0) continue;
+      if ((kind != "physics" && kind != "outcome" && kind != "tack") || row.spread == 0.0) continue;
       if (draws.Scale(row.id) == 0.0 || options.fixed.count(row.id)) continue;
       // A direction has no size to halve.
       if (row.id == "wind_direction") continue;

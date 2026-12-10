@@ -114,6 +114,84 @@ std::vector<MostSensitive> MostSensitiveOf(const FaultCount& c) {
   return out;
 }
 
+// The tacked stage (task 454): each module's figures, the worst first; the
+// record keeps a module a row.
+const char* const kTackColumns[] = {"bay", "layout", "module", "tacks", "gust_mps", "mu", "clamp_n",
+                                    "lift_mm", "lift_rigid_mm", "lift_twist_mm", "pull_n", "bearing_n",
+                                    "moved_mm", "after_mm", "slip_mm", "rail_lift_mm", "neighbour_n",
+                                    "side_n", "up_n", "impulse_ns"};
+struct TackRow {
+  std::string tacks;
+  double lift = 0, rigid = 0, twist = 0, pull = 0, bearing = 0, moved = 0, after = 0, side = 0, up = 0, kick = 0;
+};
+TackRow TackRowOf(const TackFigure& f) {
+  TackRow r;
+  for (const TackHoleFigures& h : f.stage.holes) {
+    if (h.tack) r.tacks += std::to_string(h.hole);
+    if (h.lift_mm > r.lift) {
+      r.lift = h.lift_mm;
+      r.rigid = h.lift_rigid_mm;
+      r.twist = h.lift_twist_mm;
+    }
+    r.pull = std::max(r.pull, h.pull_n);
+    r.bearing = std::max(r.bearing, h.bearing_n);
+    r.moved = std::max(r.moved, std::hypot(h.entry_dx_mm, h.entry_dy_mm));
+    r.after = std::max(r.after, h.after_mm);
+    r.side = std::max(r.side, h.side_n);
+    r.up = std::max(r.up, h.up_n);
+    r.kick = std::max(r.kick, h.impulse_ns);
+  }
+  return r;
+}
+
+nlohmann::ordered_json TackJson(const FaultCount& c) {
+  using J = nlohmann::ordered_json;
+  J rows = J::array();
+  for (const TackFigure& f : c.tack) {
+    const TackRow r = TackRowOf(f);
+    rows.push_back(J::array({f.bay, f.type, f.module, r.tacks, Round(f.gust), Round(f.mu), Round(f.clamp_n),
+                             Round(r.lift), Round(r.rigid), Round(r.twist), Round(r.pull), Round(r.bearing),
+                             Round(r.moved), Round(r.after), Round(f.stage.slip_mm), Round(f.stage.rail_lift_mm),
+                             Round(f.stage.neighbour_n), Round(r.side), Round(r.up), Round(r.kick)}));
+  }
+  J columns = J::array();
+  for (const char* col : kTackColumns) columns.push_back(col);
+  return {{"what", "each module's tacked stage in physics, from its arm's release to its last rivet "
+                   "(physics/physics_tack.h): gust at the module, the clips' friction, the clamp; the most "
+                   "lift of a finish hole while its rivet is in it (rigid and by twist), pull and bearing on "
+                   "a set rivet, the hole's move from the look to the entry and after, the module's slip, a "
+                   "rail's lift, a neighbour's push, and the capture and break loads"},
+          {"columns", columns},
+          {"modules", rows}};
+}
+
+std::string TackText(const FaultCount& c) {
+  if (c.tack.empty()) return "";
+  std::string s;
+  TackRow worst;
+  for (const TackFigure& f : c.tack) {
+    const TackRow r = TackRowOf(f);
+    worst.lift = std::max(worst.lift, r.lift);
+    worst.pull = std::max(worst.pull, r.pull);
+    worst.moved = std::max(worst.moved, r.moved);
+    worst.after = std::max(worst.after, r.after);
+    worst.bearing = std::max(worst.bearing, r.bearing);
+  }
+  s += Fmt("tacked stage: %zu modules run from release to their last rivet; most lift of a finish hole %.4f mm, "
+           "pull on a set rivet %.1f N, bearing %.1f N, a hole's move to its tip %.4f mm, after it %.4f mm\n",
+           c.tack.size(), worst.lift, worst.pull, worst.bearing, worst.moved, worst.after);
+  if (!c.zero) return s;
+  s += "tacked stage by module (as planned): bay layout module tacks | lift mm (rigid + twist) | pull N | "
+       "bearing N | moved mm | after mm | slip mm | rail lift mm | neighbour N | capture side/up N | kick N s\n";
+  for (const TackFigure& f : c.tack) {
+    const TackRow r = TackRowOf(f);
+    s += Fmt("  %d %s %d %s | %.4f (%.4f + %.4f) | %.1f | %.1f | %.4f | %.4f | %.4f | %.4f | %.1f | %.1f/%.1f | %.2f\n",
+             f.bay, f.type.c_str(), f.module, r.tacks.c_str(), r.lift, r.rigid, r.twist, r.pull, r.bearing, r.moved,
+             r.after, f.stage.slip_mm, f.stage.rail_lift_mm, f.stage.neighbour_n, r.side, r.up, r.kick);
+  }
+  return s;
+}
+
 std::string ZeroFigure(const FaultCount& c) {
   return Fmt("fewer than 3 in %d modules", c.modules);
 }
@@ -206,6 +284,7 @@ std::string FaultRecordJson(const FaultCount& c, const FaultTables& tables) {
                                         "wet"})},
                   {"takes", rows}};
   }
+  if (!c.tack.empty()) j["tack"] = TackJson(c);
   for (const auto& [key, k] : {std::pair<const char*, const JointClosure*>{"largest_joint_closure", &c.closure},
                                 {"largest_joint_closure_across", &c.closure_across}}) {
     if (k->bay < 0) continue;
@@ -286,6 +365,7 @@ std::string FaultText(const FaultCount& c, const FaultTables& tables) {
   for (const std::string& line : c.set_down_along) {
     s += "as planned, set-down along the tube by module (mm): " + line + "\n";
   }
+  s += TackText(c);
   s += "\nby kind\n";
   for (const auto& [kind, n] : Ranked(c.by_kind)) {
     const FaultKindRow* row = tables.Kind(kind);

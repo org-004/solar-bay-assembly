@@ -16,3 +16,17 @@ wind_cn_flat_down,0.65,-,published,"A flat plate near the ground, pushed down: E
 wind_cn_flat_up,0.85,-,derived,"A flat plate near the ground, lifted: -0.50 to -0.85 (task 437 row W1a: EN, ASCE and a quasi-steady check); the upper end."
 wind_cp_chord,0.25,chord,published,"Centre of pressure of a flat plate a quarter chord from its centre towards the windward edge (EN 1991-1-4 7.3(6), d/4; ESDU b/4: task 437 row W1d), none broadside."
 tube_bow_length,10.616,m,published,"The section tube_bow's spread is given for (parts.md: 10.616 m, a bay of 9); A500's rule scales with length: 19.7 mm for a bay of 8."
+mu_al_ss,0.26,-,published,"The middle of 0.22-0.30 (row mu_al_ss, its spread about this)"
+mu_ss_galv,0.25,-,published,The middle of 0.20-0.30 (row mu_ss_galv)
+tack_capture_side,12.5,N,published,The middle of the float's 0-25 N return force (row tack_capture_side)
+tack_break_impulse,2.5,N s,ours,The middle of 0-5.0 N s (row tack_break_impulse)
+tack_break_time,1.25,ms,ours,The middle of 0.5-2.0 ms (row tack_break_time)
+module_twist,5.5,N/mm,derived,The middle of task 427's 1.1-9.9 N/mm (row module_twist)
+tack_room_along,3.65,mm,derived,Task 443 R2: a set rivet's body (<= 6.60) slips this far each way along the tube before it bears: the rail's 13.5 slot (+/-3.45) and the flange's 7.0 (+/-0.20)
+tack_room_across,1.45,mm,derived,"Task 443 R2: across, the rail's 7.1 slot (+/-0.25) and the clip's 9.0 (+/-1.20)"
+rivet_body,6.60,mm,published,"ABP-4U8 body diameter at most 0.260 in (Howmet Auto-Bulb brochure 2023 p. 4, https://www.howmet.com/wp-content/uploads/sites/3/2023/05/Auto-Bulb_Brochure.pdf)"
+strap_preload,11.0,kN,ours,Task 443 R1: the rail strap's M8 at 17.6 N m with K 0.20 (265; parts.md): what a break's kick must pass to lift a rail
+strap_stiffness,80,kN/mm,ours,"One 40 x 2.5 mm steel strap round the tube's lower half (parts.md), E A / L over ~0.25 m: the rail's stiffness once its kick has passed the preload"
+tack_pull_out,1000,N,published,"Pull-out of a blind rivet from the 1.7 mm aluminium flange: 1.00-1.34 kN characteristic (DIBt ETA-13/0255, Bulb-Tite 6.3, SolarGrip 6.4; library mechanisms-and-fastening, 282), the low end"
+tack_lift_gap,0.67,mm,derived,"The gap at a finish hole the rivet still sets across: ABP-4U8-M9's grip (8.8-10.8) over the stack with the plate at its upper tolerance (task 427, library parts.md: 'M9's 0.67 spare')"
+rivet_float,4.0,mm,published,SCHUNK AGE-F-XY-063-1: compensation XY +/-4 mm (https://schunk.com/us/en/p/000000000000324940): how far a captured tip follows its hole

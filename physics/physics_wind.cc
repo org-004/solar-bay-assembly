@@ -20,6 +20,34 @@
 
 namespace cell::layout {
 
+// The wind's force on a module (see PhysicsOptions) and its moment about `com`.
+void ModuleWind(const PhysicsOptions& options, const Eigen::Vector3d& p, const Eigen::Matrix3d& r,
+                const Eigen::Vector3d& com, Eigen::Vector3d* force, Eigen::Vector3d* torque) {
+  const double area = bay::kModuleLength * bay::kModuleWidth;
+  const double q = 0.5 * options.air_density * options.wind_mps * options.wind_mps;
+  const Eigen::Vector3d wind(std::cos(options.wind_azimuth), std::sin(options.wind_azimuth), 0.0);
+  const Eigen::Vector3d n = r.col(2);
+  const double s = std::clamp(n.dot(wind), -1.0, 1.0);  // sin of the wind's angle to the glass
+  const double flat = options.wind_flat_sign >= 0.0 ? options.wind_cn_down : -options.wind_cn_up;
+  // Positive along the wind's normal component; on a flat module "down" is
+  // against the glass's normal when the glass faces up.
+  const double cn = options.wind_cn * s + flat * (1.0 - std::abs(s)) * (n.z() >= 0.0 ? -1.0 : 1.0);
+  *force = q * area * cn * n;
+  // The centre of pressure: towards the windward edge, along the wind in
+  // the glass's plane, by wind_cp_chord of the module's chord that way.
+  Eigen::Vector3d along = wind - s * n;
+  Eigen::Vector3d at = p;
+  if (along.norm() > 1e-9) {
+    along.normalize();
+    const Eigen::Vector3d local = r.transpose() * along;
+    const double cx = std::abs(local.x()) > 1e-9 ? bay::kModuleLength / std::abs(local.x()) : 1e9;
+    const double cy = std::abs(local.y()) > 1e-9 ? bay::kModuleWidth / std::abs(local.y()) : 1e9;
+    const double chord = std::min(cx, cy);
+    at = p - options.wind_cp_chord * chord * (1.0 - std::abs(s)) * along;
+  }
+  *torque = (at - com).cross(*force);
+}
+
 void PhysicsRun::Impl::ApplyWind() {
   if (options.wind_mps <= 0.0 || rail_mode) return;
   mjModel* m = model.get();
@@ -34,32 +62,11 @@ void PhysicsRun::Impl::ApplyWind() {
       (released || (pair.grip_weld >= 0 && d->eq_active[pair.grip_weld] != 0))) {
     bodies.push_back(pair.body);
   }
-  const double area = bay::kModuleLength * bay::kModuleWidth;
-  const double q = 0.5 * options.air_density * options.wind_mps * options.wind_mps;
-  const Eigen::Vector3d wind(std::cos(options.wind_azimuth), std::sin(options.wind_azimuth), 0.0);
   for (const int body : bodies) {
     const Frame f = BodyFrame(*d, body);
-    const Eigen::Vector3d n = f.r.col(2);
-    const double s = std::clamp(n.dot(wind), -1.0, 1.0);  // sin of the wind's angle to the glass
-    const double flat = options.wind_flat_sign >= 0.0 ? options.wind_cn_down : -options.wind_cn_up;
-    // Positive along the wind's normal component; on a flat module "down" is
-    // against the glass's normal when the glass faces up.
-    const double cn = options.wind_cn * s + flat * (1.0 - std::abs(s)) * (n.z() >= 0.0 ? -1.0 : 1.0);
-    const Eigen::Vector3d force = q * area * cn * n;
-    // The centre of pressure: towards the windward edge, along the wind in
-    // the glass's plane, by wind_cp_chord of the module's chord that way.
-    Eigen::Vector3d along = wind - s * n;
-    Eigen::Vector3d at = f.p;
-    if (along.norm() > 1e-9) {
-      along.normalize();
-      const Eigen::Vector3d local = f.r.transpose() * along;
-      const double cx = std::abs(local.x()) > 1e-9 ? bay::kModuleLength / std::abs(local.x()) : 1e9;
-      const double cy = std::abs(local.y()) > 1e-9 ? bay::kModuleWidth / std::abs(local.y()) : 1e9;
-      const double chord = std::min(cx, cy);
-      at = f.p - options.wind_cp_chord * chord * (1.0 - std::abs(s)) * along;
-    }
     const Eigen::Vector3d com = Eigen::Map<const Eigen::Vector3d>(d->xipos + 3 * body);
-    const Eigen::Vector3d torque = (at - com).cross(force);
+    Eigen::Vector3d force, torque;
+    ModuleWind(options, f.p, f.r, com, &force, &torque);
     for (int i = 0; i < 3; ++i) {
       d->xfrc_applied[6 * body + i] = force[i];
       d->xfrc_applied[6 * body + 3 + i] = torque[i];
