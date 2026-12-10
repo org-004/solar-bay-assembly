@@ -177,9 +177,10 @@ def main():
             summary(os.path.join(root, "docs", "rover-cell-line-mixed", name + "_888999.txt"), name, exit_code=1)
             gate, want = "mixed runs", "exit 1"
         elif what == "seed 2 mix":
-            summary(os.path.join(root, "docs", "study", "seed2_%s.txt" % name), name, cycle_s=18.0 * 17 - 100.0)
+            limit = json.load(open("layout/gate_rules.json"))["gates"]["s_per_module"]["limit"]   # task 453
+            summary(os.path.join(root, "docs", "study", "seed2_%s.txt" % name), name, cycle_s=limit * 17 - 100.0)
             summary(os.path.join(root, "docs", "study", "seed2_%s_m8.txt" % name), name + "_m8", cycle_s=100.0)
-            gate, want = "seed 2", "not under 18.0"
+            gate, want = "seed 2", "not under %.1f" % limit
         else:
             p = os.path.join(r, "versions.json")
             reg = load(p)
