@@ -22,7 +22,8 @@ Every C16 row whose figure changed (`check_layout`, limit 0.050 m; all pass):
 
 Rows: 951 (9) and 918 (8), 0 fail, before and after. The rover-error variants' least figures
 are unchanged (heading -1.00 deg: 0.0500 m at a strap-bolt approach, not a wheel); under heading
-1.00 deg with 100 mm across the nearest wheel is 0.0752 m (8 modules).
+1.00 deg with 100 mm across, the variant's largest drop is now ways stage 4: rover at rest,
+0.1948 -> 0.0752 m (8 modules; before, rover back to 0.0523, still that variant's least).
 
 - Scorecards (`score_layout --write`): byte-identical; least clearance 0.0530, work clearance
   0.0187, torque 0.9112 of 0.93; 16.034 s a module over the mix; platforms 5,554.6 / 4,737.2 kg.
