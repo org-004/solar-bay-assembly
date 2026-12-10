@@ -301,10 +301,13 @@ The quickest start is May, 120.2 days; the slowest Oct, 140.3: the start month m
 
 <!-- site_figures.py --write: end start month -->
 
-A build now spans four to five months, so each start meets more of
-the year's weather than at the 20 h window. The days are interpolated between whole days (the
-study's A3, at 1,090 h, is the mean of each start year's whole days; `//site:weather_test` holds the
-two to within 1.5 days: at 11 h a day the two means part by up to 1.1 days, task 375).
+Since task 467 the bank holds no hour lost to mud either (an hour over A5's mid threshold), and a build spans
+most of a year, so each start meets most of the year's weather and mud: a start in the dry months runs into the
+next winter's wet ground, a start in late spring finishes before it. The days are interpolated between whole days
+of the years' mean banked hours (`weather/start_month.csv`). The study's A3 gives both that column and the mean of
+each start year's whole days: with mud the years part widely (a wet winter holds a start for months; table A3's
+min and max), so the mean of the years' days is up to 54 days longer than the day the mean bank reaches the hours
+(January, December); `//site:weather_test` holds start_month.csv to A3's first column within 1.5 days.
 
 ## Mud days, the award's breaks and the first weeks (task 408)
 
@@ -312,12 +315,19 @@ Study 406 (report only) checked the site-level constraints against outside sourc
 site loses and the model did not count; the manager decided to count them (C15, 2026-12-09). Each is an input of
 `reference_site.json` (`operations`) with its basis, sources and low and high:
 
-- **Mud days** (`mud_days`, derived): the ground is too wet to drive the day after a day of at least 10 mm of rain
-  (ours, from ARENA's Nyngan report and Teagasc's trafficability guidance, S23, S24). Derived by `weather/weather.sh`
-  from the same Wagga Wagga record the hours use (ERA5's hourly rain summed over each local day; table A5 of
-  `weather/tables.md`), not counting again the hours of those days the weather's limits already stop. Low: at least
-  20 mm, the next day; high: at least 10 mm, the next two days. The model works `hours_a_day x (1 - mud_days)`, and
-  the crew is paid on mud days. Benban's own weather (`sites/benban_16_2.weather.md`, table B4) gives it none.
+- **Mud hours** (`mud_days`, derived; task 467 on tasks 465, 466 and 469, replacing 408's rule of the day after a
+  day of at least 10 mm of rain): an hour of the window is lost when ERA5-Land's hourly 0-7 cm soil moisture at the
+  site's cell is above 0.293 m3/m3, unless the weather's limits already stop it. Derived by `weather/weather.sh`
+  from the same Open-Meteo archive as the hours (table A5 of `weather/tables.md`, 2015-2024). The threshold is the
+  laden rover's 50-pass vehicle cone index by the NRMM method (75.7 psi, WES TM 3-240), turned into a moisture limit
+  of 23.7 % by weight by the remoulded cone index of a lean clay (CL, CRREL SR04-1) and into ERA5-Land's scale at
+  Bomen's mapped soil (SLGA); low and high loss are that chain's error against OzNet's clay stations, 0.313 and
+  0.271 (sources S27-S32 of `reference_site.json`). The hinges: the topsoil read as CL (a CH clay's relation
+  gives a loss near 0), field capacity by weight (27.3 %) above the strength-limit moisture (23.7 %), and the
+  rover's floor at 50 passes (one pass would give about 10 %). The one observed day, Bomen's boreholes of
+  15/07/2024 logging the topsoil "soft", is called mud at this threshold. The model works
+  `hours_a_day x (1 - mud_days)`, and the crew is paid in mud hours. Benban's own weather
+  (`sites/benban_16_2.weather.md`, table B4) gives it none (desert; its table keeps 408's rain rule).
 - **The award's breaks** (`breaks`, `break_cover`; MA000020 cl. 18.1, 18.3(a), 16.11(b), S25): a 30 min meal break,
   a 10 min rest break and two 5 min washing times a person a day. At the reference they are staggered: the
   technician based at the cell covers the attendant's breaks and the attendant the technician's, with no added
@@ -746,6 +756,18 @@ Against the reference's 1,285: the cell's cycle -10 % gives 1,383 (+7.6 %), its 
 
 Figures of earlier commits, each at the tree its task names; they are the record of how the figure moved and are
 not rewritten by `site_figures.py`.
+
+**Before and after task 467** (mud from ERA5-Land's 0-7 cm soil moisture over task 469's threshold, 0.293 m3/m3,
+in place of 408's rule of the day after a day of at least 10 mm of rain; before is `main` 1047ec5, after is the landed
+tree; both cell v58, fleet 10 at 2 m/s, 07:00-18:00 every day; `kpi/site.py` and `site_sensitivity.py --losses` at each tree):
+
+| | Before: 408's rain rule | After: soil moisture over the threshold | Change |
+|---|---|---|---|
+| Modules the rovers set a day (`kpi/site.py`) | 1,285 | **842.7** | -442 (-34.4 %) |
+| Mud, share of the hours worked (low-high) | 4.95 % (1.36-9.46) | 38.30 % (29.06-47.35) | +33.4 points |
+| Hours worked a day | 8.66 | 5.62 | -35.1 % |
+| Modules a day at mud low / high | 1,333 / 1,226 | 966 / 722 | |
+| Site, days | 136.1 | 207.6 | +71.5 |
 
 **Before and after task 408** (the model counts post-rain mud days, the award's breaks staggered and covered,
 and the first weeks' slower start, study 406; before is `main` 324373f, after is the landed tree; both cell v55,

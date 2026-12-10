@@ -36,6 +36,10 @@ jobs:
   # it is given 150.
   check:
     runs-on: ubuntu-24.04-arm
+    # actions: read lets tools/ci_red.py find the last green run.
+    permissions:
+      contents: read
+      actions: read
     timeout-minutes: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 150 || 90 }}
     steps:
       - uses: actions/checkout@v7
@@ -65,11 +69,13 @@ jobs:
             setup-bazel-1-linux-arm64-disk-CI-arm64-
 
       # Optimized: the tests that run whole cycles take many times longer
-      # unoptimized.
+      # unoptimized. Every test, the slow tier included (task 451):
+      # tools/check.sh runs only the tests of size small and medium before a
+      # change lands, and this run is where the large ones are checked on main.
       - name: Build and test
         env:
           RERUN: ${{ inputs.rerun_tests && '--nocache_test_results' || '' }}
-        run: bazel test --config=opt $RERUN //...
+        run: bazel test --config=opt $RERUN //... 2>&1 | tee "$RUNNER_TEMP/bazel-test.log"
 
       # Kept even when a test fails: Bazel does not cache a failed result,
       # and what did pass need not run again on the fix.
@@ -85,6 +91,16 @@ jobs:
 
       # No check that derived files are fresh (task 450): the publish job (publish.yml) writes them
       # after each push to main.
+
+      # A red run names its failed tests and, on main, the last green run and
+      # the commits since it (a waiting push is replaced by a newer one, so a
+      # run may cover several), in the log, the job's summary and an
+      # annotation: the manager mends a red main (task 451).
+      - name: Why red
+        if: ${{ failure() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B tools/ci_red.py "$RUNNER_TEMP/bazel-test.log"
 
   # clang-tidy on a runner of its own, beside the tests rather than after
   # them: the tests keep all four cores busy (run 213), and a pass over a

@@ -73,7 +73,7 @@ SHOWN = (
     ("operations", "hours_a_day", "Working hours a day, before mud", "h",
      "Daytime only, every day of the week, less public holidays and ten years of local weather."),
     ("operations", "mud_days", "Share of those hours lost to mud", "%",
-     "After a day of heavy rain the unsealed site is too wet to drive on the next day."),
+     "An hour is lost when the recorded soil moisture is above what the laden rover needs to drive."),
     ("operations", "cell_reset_min", "Minutes to clear a stop of the cell", "min",
      "An attendant at the cell tries first; the harder stops go to a technician based there."),
     ("operations", "yard_kits", "Deliveries of parts the cell's yard holds", "",
