@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-10",
+  "commit": "this",
+  "title": "Line K with its fasteners at the seat (AC2 throwaway A)",
+  "direction": "rover-cell",
+  "status": "candidate",
+  "changed": "Throwaway registration for task 452's AC2.",
+  "why": "Shows two branches registering at once.",
+  "layout": {
+    "path": "rover_cell/layouts/rover_cell_line_k_seat.json",
+    "sha256": "2555ed9af076df340cecaab8158a5cfda23745d6b222b768c5385c0544127db4"
+  },
+  "plan": {
+    "path": "rover_cell/plans/rover_cell_line_k_seat.json",
+    "sha256": "e8cefaf68969be61517db8ca4d30c3ea12135218c8ce8b4b8d382265828a2572"
+  },
+  "scores": "rover_cell/scores/rover_cell_line_k_seat.json"
+}
