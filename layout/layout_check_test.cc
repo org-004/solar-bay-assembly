@@ -947,9 +947,8 @@ std::string ChosenName() {
   return name.value_or("");
 }
 
-// Each platform's transport mass row is held to the owner's 10,700 kg a
-// platform in transit (2026-12-09, run 413; 13,608 kg before), not to the
-// road's gross mass less tare.
+// Each platform's transport mass row is held to the owner's 10,700 kg (run
+// 413; 13,608 before), not to the road's gross mass less tare.
 TEST(LayoutCheck, TransportMassIsTheOwnersLimit) {
   const Layout layout = FlatRackNamed(ChosenName());
   const CheckReport report = RunChecks(layout, {"transport"});
