@@ -303,6 +303,7 @@ bool PhysicsRun::Impl::StepOnce() {
     Measure(now, &f);
     AppendBaseWrench(now);
   }
+  HeldLoads((tick - hold_ticks) % sample_every == 0);
   if (tick > hold_ticks + run_ticks) {
     Widen(&result.settle, f);
   } else {

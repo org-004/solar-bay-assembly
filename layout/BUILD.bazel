@@ -257,6 +257,7 @@ cc_binary(
         ":view_rover",
         "//core:mj_handles",
         "//physics:physics_run",
+        "//viewer:rover_look",
         "//viewer:viewer_lib",
         "@mujoco",
         "@nlohmann_json//:json",

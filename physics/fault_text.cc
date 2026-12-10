@@ -231,6 +231,13 @@ std::string FaultText(const FaultCount& c, const FaultTables& tables) {
     s += Fmt("  %-18s %5d  %8.1f per 1,000  %s\n", kind.c_str(), n, 1000.0 * n / std::max(1, c.modules),
              row != nullptr ? row->outcome.c_str() : "");
   }
+  if (!c.margins.empty()) {
+    s += "\nmargins (each check's least room over the count; below 0 a fault)\n";
+    for (const auto& [check, m] : c.margins) {
+      s += Fmt("  %-26s %10.4f against %8.4f %-20s room %9.4f  %5d checks  %s\n", check.c_str(), m.value, m.limit,
+               m.unit.c_str(), m.room, m.checks, m.where.c_str());
+    }
+  }
   s += "\ncauses (the largest term of each fault)\n";
   for (const auto& [cause, n] : Ranked(Causes(c))) s += Fmt("  %5d  %s\n", n, cause.c_str());
   if (!c.sensitivity.empty()) {
