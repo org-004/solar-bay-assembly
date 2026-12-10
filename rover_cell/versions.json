@@ -1,5 +1,5 @@
 {
-  "about": "The versions of the cell, oldest first. Written by tools/evolution/add.sh; read by //layout:scorecard_test, //layout:versions_test and tools/evolution/pages.py. docs/scorecard.md explains every field.",
+  "about": "The versions of the cell, oldest first. Derived on main by the publish job (tools/evolution/registry.py write, tools/publish/README.md) from rover_cell/versions/, one file a version, which tools/evolution/add.sh writes (a candidate) and tools/evolution/promote.sh changes (chosen); read by //layout:scorecard_test, //layout:versions_test and tools/evolution/pages.py. docs/scorecard.md explains every field.",
   "directions": [
     {
       "id": "rover-cell",

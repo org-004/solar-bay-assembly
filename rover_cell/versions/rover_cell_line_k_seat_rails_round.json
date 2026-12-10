@@ -1,0 +1,21 @@
+{
+  "id": "v57",
+  "date": "2026-12-09",
+  "commit": "this",
+  "title": "Line K with its fasteners at the seat, its rails taken as they lie and its moves rounded at their corners",
+  "direction": "rover-cell",
+  "status": "candidate",
+  "changed": "Line K (v52) with three changes, no part of the cell added or moved: line.fasten_at_seat (layout/layout_seat.h), each rivet arm and nut arm at its hole as the part seats; the rails stock pick_x and each rail arm waiting over its own lane, so both take their rails along the rail and move as mirror images (docs/rover-cell-rail-take/); and move_rounding 0.3 rad (layout/layout_rounding.h, docs/rover-cell-move-rounding/), each move rounding its corners as far as the rounded path is free by the test its edges passed, where a sharp corner was a stop.",
+  "why": "The owner watching the close-ups (2026-12-09): the rail arms took rails facing different ways by different paths, and the module arms halted on the way to the place. Planned and verified over three bays at both types: 114.14 s at 9 and 105.34 s at 8, mix 12.91 s a module (line K 13.74 with its fasteners at the seat); stops inside moves 12 where the same cell without the rounding has 177, holding a module 5 for 73; least clearance 0.0530 m, work clearance 0.0189 m, torque 0.87 of 0.88, masses as line K. A candidate: no physics and no mixed runs, and line K is superseded; registered so that the landing page films it, the levers to be carried to the line of task 409.",
+  "recording": "docs/evolution/v57.gif",
+  "competed_with": "v56",
+  "layout": {
+    "path": "rover_cell/layouts/rover_cell_line_k_seat_rails_round.json",
+    "sha256": "95c65747e812fa6ad7bb972b69eb8b36039d6edbe6c155c41280b79cd8be0597"
+  },
+  "plan": {
+    "path": "rover_cell/plans/rover_cell_line_k_seat_rails_round.json",
+    "sha256": "20b13bbf990009256a9349e363f5546637c4b2d056255d0f45731d37981b99c5"
+  },
+  "scores": "rover_cell/scores/rover_cell_line_k_seat_rails_round.json"
+}

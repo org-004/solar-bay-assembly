@@ -1,0 +1,21 @@
+{
+  "id": "v32",
+  "date": "2026-12-04",
+  "commit": "this",
+  "title": "The rover cell, version 6 with a second rover following the first in",
+  "direction": "rover-cell",
+  "status": "candidate",
+  "changed": "rover_cell_v6 with a second rover (rover.rovers, new, run 173): the next tube, gripped at the feeder while the bay is built, follows the finished bay in on the drive-through lane, the rover that carries the bay out keeps it, and none drives back; the exchange from the bay out's start to the next clamp's end falls from 29.07 to 8.42 s (run 163's case (b)); cycle_s 569.64 -> 551.42 s",
+  "why": "A candidate, not chosen: a second rover is a second machine of the owner's envelope (C13), and whether the cell gets one is the owner's choice; the time model and the verifier now carry it, so the figure is planned and verified rather than a bound. Seeds 1 and 2 plan 551.42 and 551.73 s.",
+  "recording": "docs/evolution/v32.gif",
+  "competed_with": "v31",
+  "layout": {
+    "path": "rover_cell/layouts/rover_cell_v6_two.json",
+    "sha256": "ab4b8fbfe9b78ed7fc0808a43273260ef1521dc78e0abffcc326c84356b4d489"
+  },
+  "plan": {
+    "path": "rover_cell/plans/rover_cell_v6_two.json",
+    "sha256": "a391e82e448fff93dd3f2af488c93688b159a3a7d4fcb45c47304b2835ee3e1e"
+  },
+  "scores": "rover_cell/scores/rover_cell_v6_two.json"
+}

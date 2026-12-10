@@ -1,0 +1,31 @@
+{
+  "id": "v49",
+  "date": "2026-12-08",
+  "commit": "this",
+  "title": "Line H: line G with its small arms timed as physics runs them",
+  "direction": "rover-cell",
+  "status": "superseded",
+  "changed": "Line G (task 293) with its two KR 20 rail arms and two KR 10 nut arms opted in to move_servo_inertia: their moves and legs are timed, and their torque gate read, with the h (kv + damping) qdd the physics run's servos ask besides inverse dynamics. On fixed bases those arms clipped at their motors in physics (run 291) though the gate passed them. The KR 210 module arms and the stations are G's. Twin rover_cell_line_h_m8 by make_m8.py.",
+  "why": "Planned at both types: 137.03 s at 9, 136.85 s at 8, mix 16.05 -> 16.11 s a module, every gate passed. In physics (bay 0 at 9 and 8) no KR 20 or KR 10 step clips: worst 0.8773 (KR 20) and 0.9042 (KR 10), inverse dynamics within 0.035 of physics; physics_share 0.950 / 0.949. See docs/rover-cell-line-h/.",
+  "recording": "docs/evolution/v49.gif",
+  "layout": {
+    "path": "rover_cell/layouts/rover_cell_line_h.json",
+    "sha256": "79a19b72368618c7a980c3f1d31896df0999eb09572319c0ae027d93d768c3f1"
+  },
+  "plan": {
+    "path": "rover_cell/plans/rover_cell_line_h.json",
+    "sha256": "8e70c41a4eab7744d7258e904521016ce6b1442d2171eb2ef8d90485df32b529"
+  },
+  "scores": "rover_cell/scores/rover_cell_line_h.json",
+  "m8": {
+    "layout": {
+      "path": "rover_cell/layouts/rover_cell_line_h_m8.json",
+      "sha256": "f84f8dc3ef895f39d6da7d0064a7f8f7c2b336b8bf6e28a32ddb86d6553e8d2f"
+    },
+    "plan": {
+      "path": "rover_cell/plans/rover_cell_line_h_m8.json",
+      "sha256": "5866ee50965365fec7a72a575a3dcb8d13a7241442c013fe7aed1feb1c63071f"
+    },
+    "scores": "rover_cell/scores/rover_cell_line_h_m8.json"
+  }
+}

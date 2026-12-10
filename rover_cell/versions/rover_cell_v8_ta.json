@@ -1,0 +1,31 @@
+{
+  "id": "v35",
+  "date": "2026-12-05",
+  "commit": "this",
+  "title": "The rover cell, version 8 with each module taken ahead of its rails' bolts",
+  "direction": "rover-cell",
+  "status": "superseded",
+  "changed": "v8 (v34) with order.modules_start take_ahead: module_arm_a takes each module without waiting for a bolt, holds it where the take's retreat left it above the pallet (about 100 s a bay in five waits) and sets it once the strap bolts of its two rails are driven. cycle_s 480.63 -> 456.17 s at 9 modules, 446.32 -> 419.77 s at 8 (seed 1); 54.53 -> 51.53 s a module over the mix. Run 188's swage split does not help on v8's order (495.12 alone, 470.66 with take ahead).",
+  "why": "Run 188 found that only the set needs the rails' bolts, not the take: the module arm waited for the bolt arm before every take. The planner, verifier and critical path now hold the take_ahead rule; it is worth 24.46 s a bay at 9 modules and 26.55 s at 8 on the chosen two-rover form.",
+  "recording": "docs/evolution/v35.gif",
+  "layout": {
+    "path": "rover_cell/layouts/rover_cell_v8_ta.json",
+    "sha256": "06e5151ce35636dc545ff2173cf74ef1fe78f723dddc520ba3c73f6705758d9d"
+  },
+  "plan": {
+    "path": "rover_cell/plans/rover_cell_v8_ta.json",
+    "sha256": "3e1d15fee60dd174c8a331bf3e0cf22f5f76140cf0d590fc0af8f2aec3f2203f"
+  },
+  "scores": "rover_cell/scores/rover_cell_v8_ta.json",
+  "m8": {
+    "layout": {
+      "path": "rover_cell/layouts/rover_cell_v8_ta_m8.json",
+      "sha256": "54c65cb6f11ead18a0a8a1a4775a2df582f0539a6b5547c9122a493433f6446d"
+    },
+    "plan": {
+      "path": "rover_cell/plans/rover_cell_v8_ta_m8.json",
+      "sha256": "e789625f1f4ea0216e29049164ed938cbab312d67e6722bca35150a6f53c66e2"
+    },
+    "scores": "rover_cell/scores/rover_cell_v8_ta_m8.json"
+  }
+}

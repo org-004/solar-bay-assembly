@@ -1,0 +1,31 @@
+{
+  "id": "v54",
+  "date": "2026-12-09",
+  "commit": "this",
+  "title": "Line M: line L with four KR 10 rivet arms, each with a twin battery rivet head on an XY float; no compressed air",
+  "direction": "rover-cell",
+  "status": "superseded",
+  "changed": "Line L (task 368) with its four KR 20 rivet arms replaced by four KUKA KR 10 R1100-2 (run 332's placement: 1.08 m out, base 0.90 m), each carrying two Huck BV4500-118 battery tools on one mount with a SCHUNK AGE-F-XY-063-1 XY float built into it (8.28 kg at Lz 0.103 m, inside the KR 10's 9 kg payload curve; runs 350 and 349), loaded with loose rivets from a bowl presenter beside each arm while it waits. The four GAV HF supply units and hose packages, the compressor, receiver and air filters are gone. New in the planner and verifier: line.rivet_move_early, each rivet arm moves to its tack's approach while the module arm sets the pair and rises into the hole when the set's work ends.",
+  "why": "The lightest layout passing every gate (329's rule): 10,845.8 -> 8,275.1 kg in transit (a 5,804.9, b 2,470.2 kg; one truck); 9 arms (6 KR 10, 2 KR 20, 1 KR 210). Planned 149.64 s at 9, 145.98 s at 8; mix 17.87 -> 17.39 s a module (the KR 10 rivet arms alone planned 18.01; the tack move during the set took 0.62 s back); torque 0.87 of 0.88; 0 failing check rows; clearance 0.053 m. The module arm binds (busy 23.8 s of a 27.2 s stop). Mixed runs verify (17.04 / 17.19 s a module). Worst rivet tool offset during an insertion 0.68 mm against the float's 4 mm; 64 placement corners pass. The KR 210 on a 1.0 m pedestal fails rover rows at the set.",
+  "recording": "docs/evolution/v54.gif",
+  "layout": {
+    "path": "rover_cell/layouts/rover_cell_line_m.json",
+    "sha256": "2066e0b322bfe9566a996cb7d7b83d29022bc83fb22cfe9b963569e288799352"
+  },
+  "plan": {
+    "path": "rover_cell/plans/rover_cell_line_m.json",
+    "sha256": "2804acccab0320fb59c6f2c7ce70e993e187fac4400837a329e7c5a88b1547cf"
+  },
+  "scores": "rover_cell/scores/rover_cell_line_m.json",
+  "m8": {
+    "layout": {
+      "path": "rover_cell/layouts/rover_cell_line_m_m8.json",
+      "sha256": "90fac1ef3a6a64a295390b21cb8cc3a8fae9cc3ea683b2894bdacc29c3bac6bc"
+    },
+    "plan": {
+      "path": "rover_cell/plans/rover_cell_line_m_m8.json",
+      "sha256": "77d814dc6dfb900d5483f29141a319d5659872217de173a2f3fa60eaf79b022c"
+    },
+    "scores": "rover_cell/scores/rover_cell_line_m_m8.json"
+  }
+}

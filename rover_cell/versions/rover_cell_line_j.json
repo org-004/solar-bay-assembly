@@ -1,0 +1,31 @@
+{
+  "id": "v51",
+  "date": "2026-12-08",
+  "commit": "this",
+  "title": "Line J: line I with eight rivet arms in place of the rivet units, each module held until its rivets end",
+  "direction": "rover-cell",
+  "status": "superseded",
+  "changed": "Line I (task 304) without its four 2-head rivet units: eight KUKA KR 20 rivet arms, four under each module place, each setting one rivet of every module (3.0 s) at the 790 mm span from below while the module arm holds the module at its set pose (line.rivet_arms; the module set's release waits for its four rivets' work). Each arm waits in its work's IK branch, one short move from its hole. The planner frees its torque models before verifying (14 arms).",
+  "why": "Planned at both types: 136.17 s at 9, 129.71 s at 8, mix 14.85 -> 15.64 s a module (+0.79, within the 1.0 s the owner allowed), every gate passed. The rivet phase (module set down to release) is 7.12 s a module at 9 against the units' 3.265 s: each arm's move, approach and 3.0 s rivet, and at place 1 the front pair waits for the back pair. Physics bay 0: 0 infeasible, no clip, share 0.918 / 0.907. Mixed runs verify.",
+  "recording": "docs/evolution/v51.gif",
+  "layout": {
+    "path": "rover_cell/layouts/rover_cell_line_j.json",
+    "sha256": "50c09384ff5fd14eada7858a4937483bd6e991fb3661357bac9908c254523add"
+  },
+  "plan": {
+    "path": "rover_cell/plans/rover_cell_line_j.json",
+    "sha256": "67f12dc8b80da83da7cba2b31282a93eb555c4423ba0cb42f1be1beb4a5f8efa"
+  },
+  "scores": "rover_cell/scores/rover_cell_line_j.json",
+  "m8": {
+    "layout": {
+      "path": "rover_cell/layouts/rover_cell_line_j_m8.json",
+      "sha256": "d050e1532dc58d6bbdfe9c5227c1a79eb92445628fa2e06797d199fddf2c7a48"
+    },
+    "plan": {
+      "path": "rover_cell/plans/rover_cell_line_j_m8.json",
+      "sha256": "f86be4fb158beccc202e86b264cfe68348442701c685156c98934085c475ee37"
+    },
+    "scores": "rover_cell/scores/rover_cell_line_j_m8.json"
+  }
+}
