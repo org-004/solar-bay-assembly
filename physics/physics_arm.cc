@@ -249,6 +249,7 @@ ArmChainResult RunArmChain(const Layout& layout, const Plan& plan, const Physics
     m->geom_contype[g] = 0;
     m->geom_conaffinity[g] = 0;
   }
+  RefreshBodyContacts(m);
   const std::string prefix = chain.name + "_";
   const std::optional<Arm> follower_arm =
       FindArm(*m, ArmNames{prefix, prefix + "tool_mount", prefix + "work_" + tool});

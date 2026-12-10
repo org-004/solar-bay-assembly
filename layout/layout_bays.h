@@ -43,6 +43,7 @@
 #include "layout/layout_check.h"
 #include "layout/layout_model.h"
 #include "layout/layout_player.h"
+#include "layout/layout_rover.h"
 #include "layout/layout_scene.h"
 
 namespace cell::layout {
@@ -103,6 +104,12 @@ double BayOutPathFraction(const Layout& layout, double u);
 // fraction `u` of a tube_in (from the drop-off, the end of bay_out.path at
 // the last stage, to the feeder, then with the tube). Zero elsewhere.
 Eigen::Vector3d RoverOffsetInTubeIn(const Layout& layout, double u);
+// The same three with the rover's moves made once (RoverMovesOfLayout) by a
+// caller that asks at every tick (PlanPlayer, task 473): the same values.
+RoverMoves RoverMovesOfLayout(const Layout& layout);
+double TubeInPathFraction(const Layout& layout, const RoverMoves& moves, double u);
+double BayOutPathFraction(const Layout& layout, const RoverMoves& moves, double u);
+Eigen::Vector3d RoverOffsetInTubeIn(const Layout& layout, const RoverMoves& moves, double u);
 
 // When bay b+1's tube_in starts after bay b's bay_out: at its end with one
 // rover, at its start when a second rover follows the first in

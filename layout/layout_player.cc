@@ -288,6 +288,10 @@ struct PlanPlayer::Cache {
   std::vector<int> pallets;  // Each bay's set of pallets.
   int takes = 0;
   double duration = 0.0;
+  // On "rover_lane": the rover's moves and its offset at the start of a
+  // tube_in, made once rather than at every At (task 473).
+  std::optional<RoverMoves> rover_moves;
+  Eigen::Vector3d rover_at_start = Eigen::Vector3d::Zero();
 };
 
 namespace {
@@ -359,6 +363,10 @@ PlanPlayer::PlanPlayer(const LayoutScene& scene, const BayRun& run, const Plan& 
     cache->duration = std::max(cache->duration, e.t1);
   }
   cache->takes = PointCount(scene.layout(), "module_take");
+  if (OnRoverLane(scene.layout()) && scene.layout().rover) {
+    cache->rover_moves = RoverMovesOfLayout(scene.layout());
+    cache->rover_at_start = RoverOffsetInTubeIn(scene.layout(), *cache->rover_moves, 0.0);
+  }
   cache_ = cache;
 }
 
@@ -429,16 +437,21 @@ WorldAt PlanPlayer::At(double t, int forced) const {
   // On "rover_lane" the rover moves with the tube and the bay; before the
   // first tube_in it is where it drives back from (run 107).
   const bool rover = OnRoverLane(L);
-  if (rover) w.rover_offset = RoverOffsetInTubeIn(L, 0.0);
+  // The rover's moves of the cache: the values RoverOffsetInTubeIn(L, u) and
+  // the path fractions give, without making them again at every instant.
+  const RoverMoves* moves = c.rover_moves ? &*c.rover_moves : nullptr;
+  if (rover) w.rover_offset = moves != nullptr ? c.rover_at_start : RoverOffsetInTubeIn(L, 0.0);
   if (in != nullptr && t >= in->t0 && t < in->t1) {
     const double u = WayFraction(in->t0, in->t1 - in->t0, t);
-    w.way_offset = WayOffsetAt(L.tube_in.path, TubeInPathFraction(L, u));
-    if (rover) w.rover_offset = RoverOffsetInTubeIn(L, u);
+    w.way_offset = WayOffsetAt(L.tube_in.path, moves != nullptr ? TubeInPathFraction(L, *moves, u)
+                                                                : TubeInPathFraction(L, u));
+    if (rover) w.rover_offset = moves != nullptr ? RoverOffsetInTubeIn(L, *moves, u) : RoverOffsetInTubeIn(L, u);
   } else if (out != nullptr && t >= out->t0) {
     // The last bay stays where its way ends once it is out.
     w.event = "bay_out";
-    w.way_offset = WayOffsetAt(L.bay_out.path,
-                               BayOutPathFraction(L, WayFraction(out->t0, out->t1 - out->t0, t)));
+    const double u = WayFraction(out->t0, out->t1 - out->t0, t);
+    w.way_offset = WayOffsetAt(L.bay_out.path, moves != nullptr ? BayOutPathFraction(L, *moves, u)
+                                                                : BayOutPathFraction(L, u));
     if (rover) w.rover_offset = w.stage_offset + w.way_offset;
   } else if (rover && w.tube) {
     w.rover_offset = w.stage_offset;

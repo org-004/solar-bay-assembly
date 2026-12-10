@@ -58,7 +58,9 @@ std::string StageName(const std::vector<Stage>& stages, int s) {
 }  // namespace
 
 int StageCount(const Layout& layout) {
-  return layout.staging ? static_cast<int>(StagesOf(layout).size()) : 1;
+  // StagesOf without its copy (task 473): one stage when none are listed.
+  if (!layout.staging) return 1;
+  return layout.staging->stages.empty() ? 1 : static_cast<int>(layout.staging->stages.size());
 }
 
 int StageIndexOf(const Layout& layout, const BayStep& step) {
@@ -92,9 +94,10 @@ bool FirstTakeAfterAllBolts(const Layout& layout) {
 }
 
 Eigen::Vector3d StageOffset(const Layout& layout, int s) {
-  if (!layout.staging) return Eigen::Vector3d::Zero();
-  const std::vector<Stage> stages = StagesOf(layout);
-  if (stages.empty()) return Eigen::Vector3d::Zero();
+  // The listed stages, not StagesOf's copy (task 473); none listed: StagesOf's
+  // one stage at offset 0, whose offset from itself is 0.
+  if (!layout.staging || layout.staging->stages.empty()) return Eigen::Vector3d::Zero();
+  const std::vector<Stage>& stages = layout.staging->stages;
   s = std::clamp(s, 0, static_cast<int>(stages.size()) - 1);
   return {0.0, stages[s].tube_offset_m - stages[0].tube_offset_m, 0.0};
 }
