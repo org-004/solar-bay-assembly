@@ -1,0 +1,38 @@
+fault count of rover_cell_line_q: 18 bays (rover_cell_line_q, 9 modules a bay; rover_cell_line_q_m8, 8 modules a bay), seed 1; the rail's slots 7.1x13.5, the joint takes +/-3.65 mm
+modules run 153, faults 0, faults per 1,000 modules 0.0 (fewer than 3 in 153 modules)
+line stops 0 (share 0.000), recovered 0, bay spoilt 0
+the joint along the tube nearest to closing: +2.0143 mm of +/-3.65 (0.552 of the capture), bay 15 rover_cell_line_q_m8 module 6 rail 6 hole 25; terms (mm): wind_gust (with the run's tilts in physics) +0.8165; module_hole_rows +0.7937; tube_bow +0.2599; rail_crosstalk (rail 6) +0.1131; rail_hand_eye (rail 6) -0.0904; physics and set_yaw: module yaw x hole -0.0453; kr210_approach +0.0432; rail_slot (rail 6) +0.0361; rail_arm_error (rail 6) +0.0327; rail_trueness (rail 6) +0.0321; module_hole_edge -0.0243; kr210_compliance +0.0192; physics: module 6 along as planned -0.0176; kr210_fit +0.0173; physics: rail 6 along +0.0145; kr210_crosstalk +0.0133; rail_repeatability (rail 6) +0.0100; rail_thermal (rail 6) -0.0063; physics: rail yaw x hole -0.0062; rail_in_gripper (rail 6) +0.0039; kr210_trueness +0.0033; rail_fit (rail 6) -0.0023; rail_compliance (rail 6) -0.0017; kr210_repeatability -0.0004;
+the joint across the tube nearest to closing: -0.5450 mm of +/-1.95 (0.279 of the capture), bay 1 rover_cell_line_q_m8 module 1 rail 1 hole 4; terms (mm): physics: module 1 across -0.1764; physics and set_yaw: module yaw x hole row -0.1150; rail_arm_error (rail 1) -0.1124; rail_crosstalk (rail 1) -0.0589; kr210_compliance +0.0581; rail_trueness (rail 1) -0.0544; kr210_repeatability -0.0318; rail_hand_eye (rail 1) -0.0294; rail_in_gripper (rail 1) -0.0215; rail_repeatability (rail 1) -0.0209; kr210_approach -0.0188; kr210_fit +0.0102; physics: rail 1 across +0.0102; rail_fit (rail 1) +0.0083; kr210_crosstalk +0.0074; kr210_trueness +0.0021; rail_thermal (rail 1) -0.0013; rail_compliance (rail 1) -0.0004;
+
+by kind
+
+margins (each check's least room over the count; below 0 a fault)
+  clearance                     52.2400 against  50.0000 mm                   room    2.2400   2232 checks  rover_cell_line_q_m8 bay 1 step 102 (set module 5), module_arm_a
+  gate offset                    0.9865 against   3.0000 mm                   room    2.0135    153 checks  rover_cell_line_q bay 8 module 3
+  gate yaw                       0.0199 against   0.1500 deg                  room    0.1301    153 checks  rover_cell_line_q bay 2 module 0
+  joint                          2.0143 against   3.6500 mm                   room    1.6357    306 checks  rover_cell_line_q_m8 bay 15 module 6 side 0
+  modules' gap                   7.6218 against   0.0000 mm                   room    7.6218    135 checks  rover_cell_line_q_m8 bay 13 modules 4/5
+  motor module_arm_a             0.9661 against   1.0000 of the motor's limit room    0.0339    216 checks  rover_cell_line_q bay 16 step 76 (set module 3)
+  motor module_arm_b             0.9591 against   1.0000 of the motor's limit room    0.0409    243 checks  rover_cell_line_q bay 0 step 20 (take module 0)
+  motor nut_arm_0                0.9042 against   1.0000 of the motor's limit room    0.0958    180 checks  rover_cell_line_q bay 0 step 16 (bolt rail 2)
+  motor nut_arm_1                0.9042 against   1.0000 of the motor's limit room    0.0958    162 checks  rover_cell_line_q_m8 bay 1 step 39 (bolt rail 5)
+  motor rail_arm_0               0.8741 against   1.0000 of the motor's limit room    0.1259    270 checks  rover_cell_line_q bay 0 step 4 (set rail 0)
+  motor rail_arm_1               0.8632 against   1.0000 of the motor's limit room    0.1368    243 checks  rover_cell_line_q bay 0 step 18 (set rail 3)
+  motor rivet_arm_0a             0.8915 against   1.0000 of the motor's limit room    0.1085    243 checks  rover_cell_line_q bay 0 step 125 (rivet 8/0)
+  motor rivet_arm_0b             0.8920 against   1.0000 of the motor's limit room    0.1080    243 checks  rover_cell_line_q bay 0 step 45 (rivet 2/1)
+  motor rivet_arm_1a             0.8915 against   1.0000 of the motor's limit room    0.1085    216 checks  rover_cell_line_q_m8 bay 1 step 113 (back to wait)
+  motor rivet_arm_1b             0.8921 against   1.0000 of the motor's limit room    0.1079    216 checks  rover_cell_line_q_m8 bay 1 step 106 (rivet 5/3)
+  nut socket                     0.3457 against   1.0000 mm                   room    0.6543    171 checks  rover_cell_line_q bay 0 nut 0
+  rail round                     0.2417 against   0.8576 deg                  room    0.6159    171 checks  rover_cell_line_q bay 4 rail 0
+  rail tab across                0.7680 against   0.9280 mm                   room    0.1600    171 checks  rover_cell_line_q_m8 bay 3 rail 0
+  rail tab along                -1.2937 against   2.6060 mm                   room    1.3123    171 checks  rover_cell_line_q bay 14 rail 2
+  rail yaw                       0.0014 against   0.8251 deg                  room    0.8237    171 checks  rover_cell_line_q bay 0 rail 5
+  rivet tip                      0.6552 against   1.4000 mm                   room    0.7448    612 checks  rover_cell_line_q_m8 bay 9 hole 22
+  set-down across, physics      -0.2313 against   3.0000 mm                   room    2.7687    153 checks  rover_cell_line_q_m8 bay 1 module 5
+  set-down along, physics        0.8665 against   3.6500 mm                   room    2.7835    153 checks  rover_cell_line_q bay 4 module 0
+
+causes (the largest term of each fault)
+
+faults
+
+assumed spreads: 24 of 56 rows are ours; left out: temperature dust_packaging base_changing_tilt tab_contact strap_clamp rivet_set correction_posture

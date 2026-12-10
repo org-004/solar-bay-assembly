@@ -152,9 +152,7 @@ def commit_of(tree, given):
                            capture_output=True, text=True).stdout.strip()
         day = subprocess.run(["git", "-C", tree, "log", "-1", "--format=%cs"], check=True,
                              capture_output=True, text=True).stdout.strip()
-        dirty = subprocess.run(["git", "-C", tree, "status", "--porcelain", "--untracked-files=no"],
-                               check=True, capture_output=True, text=True).stdout.strip()
-        return (h + " with local changes" if dirty else h), day
+        return h, day
     except (OSError, subprocess.CalledProcessError):
         sha = os.environ.get("GITHUB_SHA", "")
         if sha:
@@ -511,13 +509,13 @@ def build(tree, out, commit_given=None):
     joint = of_version("module")
     if joint:
         joint_film = (copy(joint[0]["video"]), copy(joint[0]["poster"]))
-        joint_film_words = "%s The committed plan of version %s, played back at its own speed." % (
+        joint_film_words = "%s The committed plan of version %s, played back at realtime." % (
             esc(joint[0]["caption"]), named("joint_film_version", joint[1]))
     else:
         joint_film = (copy(JOINT_FILM), None)
         joint_film_words = ("An arm sets a module on its two rails and holds it while two arms below set the "
                             "first rivets, then lets go. The committed plan of an earlier version of the cell, "
-                            "played back at its own speed.")
+                            "played back at realtime.")
     how = []
     cyc9 = cell_cm["cycle_s"]["value"]
     how.append(step(

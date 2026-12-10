@@ -2,7 +2,7 @@
 // with the world disturbed (task 410, physics/fault_count.h), and its record.
 //
 //   count_faults [<name>] [--seed S] [--modules N] [--zero] [--scale ROW=K]... [--fix ROW=V]...
-//                [--sensitivity-rows A,B] [--rail-hold level|follow] [--tab MM]
+//                [--sensitivity-rows A,B] [--capture ID=V]... [--rail-hold level|follow] [--tab MM]
 //                [--slots AxB] [--threads N] [--reuse K] [--sensitivity] [--write] [--json]
 //                [--out PATH]
 //
@@ -51,7 +51,7 @@ namespace {
 int Usage() {
   std::fprintf(stderr,
                "usage: count_faults [<name>] [--seed S] [--modules N] [--zero] [--scale ROW=K]... "
-               "[--fix ROW=V]... [--sensitivity-rows A,B] [--rail-hold level|follow] [--tab MM] "
+               "[--fix ROW=V]... [--sensitivity-rows A,B] [--capture ID=V]... [--rail-hold level|follow] [--tab MM] "
                "[--slots AxB] [--threads N] [--reuse K] [--sensitivity] [--write] [--json] [--out PATH]\n");
   return 2;
 }
@@ -146,6 +146,16 @@ int main(int argc, char** argv) {
       if (end == nullptr || *end != '\0') return Usage();
       options.fixed[kv.substr(0, eq)] = v;
       command += " --fix " + kv;
+      continue;
+    } else if (a == "--capture" && has) {
+      const std::string& kv = args[++i];
+      const size_t eq = kv.find('=');
+      if (eq == std::string::npos || eq == 0) return Usage();
+      char* end = nullptr;
+      const double v = std::strtod(kv.c_str() + eq + 1, &end);
+      if (end == nullptr || *end != '\0') return Usage();
+      options.captures[kv.substr(0, eq)] = v;
+      command += " --capture " + kv;
       continue;
     } else if (a == "--rail-hold" && has) {
       if (!ParseRailHold(args[++i], &options.rail_hold)) return Usage();

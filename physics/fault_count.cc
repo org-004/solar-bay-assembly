@@ -214,7 +214,7 @@ PhysicsOptions RunOptions(const BayType& type, const Draws& draws, int bay, int 
   }
   o.arm_tilt = {terms("physics:arm_tilt", 0, " (about x)"),
                 terms("physics:arm_tilt", 1, " (about y)"), 0.0};
-  if (take >= 0) WindAndCups(draws, bay, op, &o, used);
+  if (take >= 0) WindAndCups(draws, bay, op, GripperCups(type.layout, arm), &o, used);
   if (take < 0) {  // The station's hold against the rail's hole (task 428).
     o.strap_holds_rail = RailsHeld(type.layout);
     const RailHole hole = HoleOf(draws, bay, rail);
@@ -787,10 +787,19 @@ FaultCount CountFaults(const FaultCountOptions& options, const ModelPaths& paths
   out.fixed = options.fixed;
   out.command = options.command;
   std::string error;
-  const std::optional<FaultTables> tables = ReadFaultTables(options.tables_dir, &error);
+  std::optional<FaultTables> tables = ReadFaultTables(options.tables_dir, &error);
   if (!tables) {
     out.error = error;
     return out;
+  }
+  for (const auto& [id, v] : options.captures) {
+    auto it = std::find_if(tables->captures.begin(), tables->captures.end(),
+                           [&](const CaptureRow& c) { return c.id == id; });
+    if (it == tables->captures.end()) {
+      out.error = "--capture " + id + ": not a capture of " + options.tables_dir + "/captures.csv";
+      return out;
+    }
+    it->value = v;
   }
   out.tables_sha256 = tables->sha256;
   std::map<std::string, double> named = options.scale;
@@ -844,6 +853,15 @@ FaultCount CountFaults(const FaultCountOptions& options, const ModelPaths& paths
     }
     loaded.back()->hold = out.hold;
     types.push_back(loaded.back().get());
+    if (LayoutHasCups(loaded.back()->layout)) {
+      for (const char* id : {"cup_force", "cups_long", "cups_short", "cup_pitch_long", "cup_pitch_short"}) {
+        if (options.captures.count(id) != 0) {
+          out.error = std::string("--capture ") + id + ": " + n +
+                      "'s gripper carries its own cups (the layout's tool \"cups\", task 484); change the layout";
+          return out;
+        }
+      }
+    }
     std::fprintf(stderr, "count_faults: %s loaded, checked and its chains run at %.0f s\n", n.c_str(),
                  Since(t0));
     out.types.emplace_back(n, loaded.back()->modules);

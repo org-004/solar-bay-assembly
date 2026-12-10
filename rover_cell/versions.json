@@ -932,7 +932,7 @@
       "commit": "7c1d1c54",
       "title": "Line Q: line P under task 423's skirted shade canopy C1, every arm planned under its 3.40 m ceiling",
       "direction": "rover-cell",
-      "status": "chosen",
+      "status": "superseded",
       "changed": "Task 423's canopy C1 on line P's platforms as the layout's canopy: half a roof (underside 3.45 m), a side and a +Y skirt and two masts a platform, 1,550.2 kg a platform, stowed in a 2.85 m band; the roof, skirts, masts and a cell-wide ceiling at 3.45 m are obstacles to every arm at C16's 50 mm in the checker, planner, verifier and physics; masts moved off module_arm_a's swing",
       "why": "Direct sun on the depth cameras is the largest site cause on record (411); under C1 no rail or module look sees direct sun at sun >= 15 deg (worst look 15.5 klux), and the arms must stay under the roof to have it. Every gate of task 430 holds on seed 1: mix 16.337 s a module, platforms 7,104.9 / 6,287.5 kg, C16, physics clip-free on both types; seed 2's bay of 8 blocks in the scheduler (see docs/rover-cell-line-q/README.md)",
       "recording": "docs/evolution/v60.gif",
@@ -966,6 +966,38 @@
           "m8_plan_sha256_was": "4eb4a846a836f8972e3f887b87e349fb9f059591d816e750ce118ff56844cc99"
         }
       ]
+    },
+    {
+      "id": "v61",
+      "date": "2026-12-10",
+      "commit": "475ca574",
+      "title": "Line Q with SAXM cups: line Q with each module gripper on 16 Schmalz SAXM 100 bell cups",
+      "direction": "rover-cell",
+      "status": "chosen",
+      "changed": "Each module arm's gripper holds the module on 16 Schmalz SAXM 100 ED-85 bell cups (10.01.19.00009, 412 N at -0.6 bar, 4 x 4 at 0.297 x 0.112 m) in place of Q's 16 SAB 100 bellows cups (190 N), as the gripper's own data (its tool's cups, which the fault count reads); the cups' box 1.003 x 0.448 m inside the 1.2 x 0.6 m plate; a SAXM row of 16 at Schmalz's 33.8 g a platform. Nothing else of Q changes.",
+      "why": "Every fault counted on Q is a suction grip slipping on wet glass: 32 in 153 modules (209 per 1,000) under task 471's grip model with Q's SAB 100 cups. With SAXM 100 cups the fault count on this tree finds 0 in 153 (fewer than 3 in 153): the most friction any take needs is 0.177 against wet glass's lowest 0.20 and dry glass's 0.5 (safety 2.83). Gates hold: mix 16.415 s a module at seed 1, 16.251 at seed 2 (Q 16.372 / 16.260: the planner's draw, not the cups), platforms 7,105.5 / 6,288.1 kg (+0.5 each), clearance 53.1 mm, torque 0.9112 of 0.93.",
+      "recording": "docs/evolution/v61.gif",
+      "competed_with": "v60",
+      "layout": {
+        "path": "rover_cell/layouts/rover_cell_line_q_saxm.json",
+        "sha256": "56dfb5da9f53dff5f427bed99a3412a1964937ee8ba322b4097e9fc2aac0a83f"
+      },
+      "plan": {
+        "path": "rover_cell/plans/rover_cell_line_q_saxm.json",
+        "sha256": "48029e91395beb83e04eb46a2715e0925fab88ddacd3966d67dad9299fc7ab26"
+      },
+      "scores": "rover_cell/scores/rover_cell_line_q_saxm.json",
+      "m8": {
+        "layout": {
+          "path": "rover_cell/layouts/rover_cell_line_q_saxm_m8.json",
+          "sha256": "841dbaff846eb5b984f3889b67307602d46eb788c9a343bf30f388acc002321a"
+        },
+        "plan": {
+          "path": "rover_cell/plans/rover_cell_line_q_saxm_m8.json",
+          "sha256": "96cbff66fef4d835653283ad367a98ad67120ace969554d6bc89f6145b60edad"
+        },
+        "scores": "rover_cell/scores/rover_cell_line_q_saxm_m8.json"
+      }
     }
   ]
 }

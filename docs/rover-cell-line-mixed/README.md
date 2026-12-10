@@ -79,6 +79,11 @@ its 3.45 m ceiling) is planned the same way, about 8 minutes a run: `999888` 135
 (15.899 s a module), `888999` 135.37 s (15.926; P 15.649 / 15.786). Both exit 0 with 0 verify
 faults.
 
+Line Q with SAXM cups (task 484: line Q with each module gripper on 16 Schmalz SAXM 100 bell cups,
+the cups' box 1.003 x 0.448 m; its twin by task 464's `make_m8.py`) is planned the same way:
+`999888` 135.77 s a bay (15.973 s a module), `888999` 135.69 s (15.964; Q 15.899 / 15.926 with its
+twin before task 464). Both exit 0 with 0 verify faults.
+
 Line L (run 331, 9 arms: one KR 210 setting a stop's two modules at once with a two-module
 gripper) is planned the same way, about 17 minutes a run. Its one take row over both pallets
 needed `NameLineRunPoints` to name a row that spans pallets (each take of a bay then finds its
