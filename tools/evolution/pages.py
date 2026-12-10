@@ -887,16 +887,23 @@ TRANSPORT_MAX_BYTES = 600_000
 LB = 0.45359237
 
 
-def transport_margin(t):
-    """A truck's tightest margin in words: 'width 0.153 m (2.438 of 2.591 m)'."""
-    m = t["margins"][t["tightest"]]
+def transport_margin(t, key=None):
+    """A truck's tightest margin (or its margin `key`) in words: 'width 0.153 m (2.438 of 2.591 m)'."""
+    key = key or t["tightest"]
+    m = t["margins"][key]
+    if m["unit"] == "lb":
+        return "%s %s lb (%s of %s lb)" % (key, "{:,}".format(int(round(m["margin"]))),
+                                          "{:,}".format(int(round(m["figure"]))), "{:,}".format(int(round(m["limit"]))))
+    if m["unit"] == "kg" and key == "mass":
+        return "mass %s kg (%s of %s kg)" % ("{:,.1f}".format(m["margin"]), "{:,.1f}".format(m["figure"]),
+                                            "{:,.0f}".format(m["limit"]))
     if m["unit"] == "kg":
         return "%s %s lb (%s of %s lb gross)" % (t["tightest"], "{:,}".format(int(round(m["margin"] / LB))),
                                                  "{:,}".format(int(round(m["figure"] / LB))),
                                                  "{:,}".format(int(round(m["limit"] / LB))))
-    if m["margin"] < 0.01:
-        return "%s %.1f mm (%.4f of %.4f m)" % (t["tightest"], 1000 * m["margin"], m["figure"], m["limit"])
-    return "%s %.3f m (%.3f of %.3f m)" % (t["tightest"], m["margin"], m["figure"], m["limit"])
+    if m["margin"] < 0.1:
+        return "%s %.1f mm (%.4f of %.4f m)" % (key, 1000 * m["margin"], m["figure"], m["limit"])
+    return "%s %.3f m (%.3f of %.3f m)" % (key, m["margin"], m["figure"], m["limit"])
 
 
 def tightest_of_all(trucks):
@@ -929,12 +936,21 @@ def transport_lines(root):
     def lb(kg):
         return "{:,}".format(int(round(kg / LB)))
 
-    cell_t = "; ".join("%s with skid%s %s: %s kg on the deck, %s lb gross of %s, %.3f m high of %.3f, "
-                       "tightest margin %s%s" % (
-                           t["trailer"], "s" if len(t["skids"]) > 1 else "", " and ".join(t["skids"]),
-                           "{:,.1f}".format(t["load_kg"]), lb(t["gross_kg"]), lb(r["limits"]["gross_kg"]),
-                           t["height_m"], r["limits"]["height_m"], transport_margin(t),
-                           "" if t["legal"] else " (**over a limit**)") for t in cell["trucks"])
+    def platform_t(t):
+        return ("Platform %s on its own %s: %s kg on the deck of the %s kg gate, centre of mass %+.2f m along the "
+                "skid (taken %.2f m behind its middle, the worse way round), drive tandem %s lb of %s, stowed top "
+                "%.4f m of %.4f on the %.0f mm deck, width %.3f of %.3f m; **tightest margin %s**%s" % (
+                    t["skids"][0], t["trailer"], "{:,.1f}".format(t["load_kg"]),
+                    "{:,.0f}".format(t["margins"]["mass"]["limit"]), t["com_m"], t["com_behind_m"],
+                    "{:,}".format(int(round(t["tandem_lb"]))), "{:,}".format(int(t["margins"]["drive tandem"]["limit"])),
+                    t["height_m"], r["limits"]["height_m"], 1000 * t["deck_height_m"],
+                    t["margins"]["width"]["figure"], t["margins"]["width"]["limit"], transport_margin(t),
+                    "" if t["legal"] else " (**over a limit**)"))
+
+    cell_t = "; ".join(platform_t(t) for t in cell["trucks"])
+    winch_t = " and ".join("%s lb (%s)" % ("{:,}".format(int(round(t["winch"]["pull_lb"]))), t["skids"][0])
+                           for t in cell["trucks"])
+    w0 = cell["trucks"][0]["winch"]
 
     def fleet_t(f):
         per = sorted({t["rovers"] for t in f["trucks"]}, reverse=True)
@@ -946,8 +962,8 @@ def transport_lines(root):
     rv = r["rover"]
     return ["### The working system on the road: %s for the cell, %s for the rovers" % (
                 trucks(n_cell), trucks(n_today)), "",
-            "**A working system arrives on %d trucks, with no crane:** the cell's skids are winched on and off a "
-            "tilt-bed, and the rovers drive themselves up a yard ramp. Counted from the model at %s, version %s "
+            "**A working system arrives on %d trucks, with no crane:** each of the cell's skids is winched on "
+            "and off its own tilt-bed rollback, and the rovers drive themselves up a yard ramp. Counted from the model at %s, version %s "
             "(`%s`), from the scored mass and the road limits." % (r["system_trucks"], link, r["version"], r["layout"]),
             "",
             "![The reference fleet of %d rovers, masts down, on %s](%s)" % (
@@ -956,9 +972,16 @@ def transport_lines(root):
             "%.2f m and %s kg with everything the envelope lists, %s, on **%s**: %s." % (
                 r["fleet"], rv["length_m"], rv["width_m"], rv["height_m"], "{:,.1f}".format(rv["mass_kg"]),
                 today["how"], trucks(n_today), fleet_t(today)), "",
-            "The cell as it travels, every arm at its stow pose: **%s kg** in transit (the scorecard) on %s. %s." % (
-                "{:,.1f}".format(cell["mass_kg"]), trucks(n_cell), cell_t), "",
-            "Every truck is inside the legal gross, height and width%s; the tightest margin of all is the %s's %s. "
+            "The cell as it travels, every arm at its stow pose: **%s kg** in transit (the scorecard) on **%s, one "
+            "platform a tandem low-deck (LCG) rollback** (run 413; the owner, 2026-12-09). %s. Winching each up the "
+            "%.0f deg deck on its steel runners (static friction %.1f) pulls %s against a %s lb winch (%s lb with "
+            "polyethylene shoes; %s lb planetary option)." % (
+                "{:,.1f}".format(cell["mass_kg"]), trucks(n_cell), cell_t, w0["angle_deg"], w0["mu"], winch_t,
+                "{:,}".format(int(w0["winch_lb"])), " / ".join("{:,}".format(int(round(t["winch"]["pull_poly_lb"])))
+                                                         for t in cell["trucks"]),
+                "{:,}".format(int(w0["winch_option_lb"]))), "",
+            "Every truck is inside its limits (the platform's mass gate and drive tandem, or the legal gross; "
+            "height and width)%s; the tightest margin of all is the %s's %s. "
             "The pictures of the cell stowed and working and of the whole system are in `docs/transport/`, drawn "
             "from dimensions with their sources (`docs/transport/vehicles.json`) and remade with this section's "
             "record by `%s`." % (

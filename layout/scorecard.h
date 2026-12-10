@@ -50,9 +50,10 @@
 //
 // The gates: every row of check_layout passes (figure: rows failed, limit
 // 0); the least clearance over the schedule, from VerifyPlan, is at least
-// the layout's margins.clearance_m; mass_in_transit_kg is at most 13,608 kg
-// (30,000 lb, the owner's limit for one container) for a layout without mass
-// rows, each platform's at most 10,700 kg for one with them (cell_mass.h); the worst demand of
+// the layout's margins.clearance_m; mass_in_transit_kg is at most 10,700 kg
+// (the owner's gate for one platform on its own truck, run 413) for a layout
+// without mass rows, each platform's at most 10,700 kg for one with them
+// (cell_mass.h); the worst demand of
 // torque over a motor's limit, by inverse dynamics over every arm, joint and
 // segment of the committed plan, is at most 1.0 (motor_torque_ratio, task
 // 199, layout/scorecard_torque.h: the card names the arm, joint, step and
@@ -155,7 +156,7 @@
 
 namespace cell::layout {
 
-// The owner's limit for what one base carries, 30,000 lb, is
+// The owner's gate for what one platform carries, 10,700 kg (run 413), is
 // flat_rack::kTransitMassLimitKg: the checker's transport mass row takes it too.
 
 struct Measure {

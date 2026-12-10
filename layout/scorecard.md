@@ -270,7 +270,7 @@ A layout passes when all four hold (five with `margins.work_clearance_m`).
 | `check_rows_failed` | rows of `check_layout` that do not pass | at most 0 |
 | `least_clearance_m` | the least distance over the plan's schedule, from `VerifyPlan`; with `work_clearance_m`, of the pairs outside working zones, its pair, step and instant in the basis | at least the layout's `margins.clearance_m` |
 | `least_work_clearance_m` | only with `work_clearance_m` (C16, run 149): the least distance of the pairs inside working zones (a tool and its held part at a still workpiece and the parts directly beside it, on the approach leg, at work and on the retreat leg; `layout/layout_parts.h`, `Margins`), its pair, step and instant in the basis | at least the layout's `margins.work_clearance_m` |
-| `mass_in_transit_kg` | the measure of the same name, for a layout without rows in `rover_cell/mass/rows.csv` | at most 13,608 kg (30,000 lb, the owner's limit for one container) |
+| `mass_in_transit_kg` | the measure of the same name, for a layout without rows in `rover_cell/mass/rows.csv` | at most 10,700 kg, the same gate as each platform's below (`flat_rack::kTransitMassLimitKg`, `bay/flat_rack.h`; 13,608 kg, 30,000 lb, until task 422) |
 | `transit_load_a_kg`, `transit_load_b_kg` | instead of `mass_in_transit_kg` for a layout counted whole (task 329): each platform's rows, its skid and all it carries | each at most 10,700 kg (the owner, 2026-12-09: each platform on its own 20 ft tandem low-deck rollback, whose drive tandem binds, run 413; `kTransitGateKg`, `layout/cell_mass.h`). Either platform over it fails the card, as a torque gate does |
 | `s_per_module` | a layout counted whole with the mix: seconds a module over three bays of 8 and three of 9 | less than 18.0 s (the owner, 2026-12-08) |
 | `motor_torque_ratio` | task 199: the worst demand of torque over a motor's limit, by inverse dynamics over every gated arm (every arm since task 220), joint (1 to 6 and the track) and segment of the committed plan's bays; the basis names the arm with the least margin to its limit, its joint, step, bay and segment, any arm not gated, and the limits' measure | at most the arm's model's limit (task 220; since task 227 on KUKA's motors): KR 210 0.88, KR 20 0.90, KR 10 0.93 |
@@ -406,8 +406,10 @@ A layout without rows keeps the robotics-only figure and gate below.
 ## What counts toward the mass in transit (robotics only)
 
 The owner's definition: the mass in transit is "the robotics assembly in transit (not
-including infed parts or the flat bed container itself)". The limit is 30,000 lb, which is
-13,608 kg, per container.
+including infed parts or the flat bed container itself)". The limit is 10,700 kg a platform
+since 2026-12-09 (run 413: each platform on its own tandem low-deck rollback, whose drive
+tandem binds; task 422 moved the checker and this gate to it). It was 30,000 lb (13,608 kg)
+per container before.
 
 The measure is the parts of `check_layout`'s transport mass row (`TransportMassParts`),
 less the infed parts. The table names every component of that row, then the things that are
@@ -431,8 +433,8 @@ already outside it.
 `flat_rack_3_pin_arms` is 3,429.3 kg against its limit of 17,900 kg. That includes 3 kg of
 pin magazines (three stocks of 1 kg each) which the scorecard leaves out, so the scorecard
 says 3,426.3 kg. The two limits differ because they answer different questions: 17,900 kg
-is what the flat rack leaves for the cell, and 13,608 kg is the owner's limit of the
-container.
+is what the flat rack leaves for the cell, and 10,700 kg is the owner's gate for a platform
+on its truck (13,608 kg, the container's, when this was written).
 
 ## Faults per 1,000 modules (task 410)
 
