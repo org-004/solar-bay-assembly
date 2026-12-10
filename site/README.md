@@ -548,8 +548,8 @@ record itself picks: the cell standing still, the bays set closest to it; the RE
 below the first), the four frames
 `site_frames.png` beside them (for review; not committed, since `.gitignore` keeps
 `*.png` out of `docs/site/`) and `docs/site/site.json` (what they show and the last frame's
-counters), then the README's site section (`tools/evolution/pages.py write`; `pages.py check`
-holds it to `site.json`). About 2 min; ffmpeg and DejaVu Sans Mono; raw frames under `$V`
+counters); the README's site section follows from `site.json` on `main` (the publish job's
+`tools/evolution/pages.py write`, task 450). About 2 min; ffmpeg and DejaVu Sans Mono; raw frames under `$V`
 (default `~/video`).
 
 The films in `docs/site/` were remade by `tools/video/site_film.sh` at task 400 (commit e93f8ba on its
