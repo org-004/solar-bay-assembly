@@ -1,7 +1,7 @@
 // tack_stage_replay: runs again the tacked stages a count dumped (task 454).
 //
 //   SBA_TACK_DUMP=/tmp/stages.txt count_faults ...      (one line a module run)
-//   tack_stage_replay /tmp/stages.txt [--clamp N] [--wind-scale K] [--only BAY:MODULE]
+//   tack_stage_replay /tmp/stages.txt [--clamp N] [--wind-scale K] [--gust V] [--only BAY:MODULE]
 //                     [--trace] [--gate MM] [--pull-out N]
 //
 // Each line: bay, layout, module and the stage's input (physics/physics_tack.h,
@@ -9,7 +9,9 @@
 // hole while its rivet is in it and most pull on a set rivet, and how many
 // modules pass the gate (0.67 mm) or the pull-out (1,000 N): the stage alone,
 // without the count's other checks (the tip's capture, the joint), for a
-// retained clamp's or a gust's sweep (R5). --trace prints each millisecond.
+// retained clamp's or a gust's sweep (R5). --gust V: every module's gust at
+// 10 m V (times wind_height_factor 0.781), in its own drawn direction.
+// --trace prints each millisecond.
 
 #include <cstdio>
 #include <cstdlib>
@@ -26,7 +28,7 @@ int main(int argc, char** argv) {
                          "[--gate MM] [--pull-out N]\n");
     return 2;
   }
-  double clamp = -1.0, wind_scale = 1.0, gate = 0.67, pull_out = 1000.0;
+  double clamp = -1.0, wind_scale = 1.0, gate = 0.67, pull_out = 1000.0, gust = -1.0;
   std::string only;
   bool trace = false;
   for (int i = 2; i < argc; ++i) {
@@ -34,6 +36,7 @@ int main(int argc, char** argv) {
     if (a == "--clamp" && i + 1 < argc) clamp = std::atof(argv[++i]);
     else if (a == "--wind-scale" && i + 1 < argc) wind_scale = std::atof(argv[++i]);
     else if (a == "--only" && i + 1 < argc) only = argv[++i];
+    else if (a == "--gust" && i + 1 < argc) gust = std::atof(argv[++i]);
     else if (a == "--gate" && i + 1 < argc) gate = std::atof(argv[++i]);
     else if (a == "--pull-out" && i + 1 < argc) pull_out = std::atof(argv[++i]);
     else if (a == "--trace") trace = true;
@@ -58,6 +61,7 @@ int main(int argc, char** argv) {
     }
     if (clamp >= 0.0) in.clamp_n = clamp;
     in.wind.wind_mps *= wind_scale;
+    if (gust >= 0.0) in.wind.wind_mps = gust * 0.781;
     in.trace = trace;
     const TackStageResult r = RunTackStage(in);
     if (!r.ok) {
