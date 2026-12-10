@@ -41,6 +41,10 @@ CheckReport TwoModules() {
              Step(15, "rivet", 2),     Step(16, "rivet", 3),       Step(17, "module_take", 1),
              Step(18, "module_set", 1), Step(19, "rivet", 4),      Step(20, "rivet", 5),
              Step(21, "rivet", 6),     Step(22, "rivet", 7)};
+  // A take's index is its place on the pallet; its words name its module.
+  r.steps[8].what = "take module 0";
+  r.steps[14].what = "take module 1";
+  r.steps[14].index = 0;
   return r;
 }
 
@@ -108,6 +112,7 @@ TEST(FaultLooks, ALookMissedPastItsRetriesIsANamedLineStoppingFault) {
   EXPECT_EQ(looks.stopped.at(0), 13);
   EXPECT_EQ(looks.tally.at("rivet").missed, 2);
   EXPECT_EQ(looks.tally.at("rivet").looks, 2);
+  EXPECT_EQ(looks.tally.at("pallet").looks, 2);
   EXPECT_DOUBLE_EQ(looks.retry_s, 2 * retries * t.Capture("look_retry_s")->value);
   // The module's later faults are not counted; its earlier ones are.
   const std::vector<Fault> with = WithLooks(base, looks);
@@ -115,6 +120,21 @@ TEST(FaultLooks, ALookMissedPastItsRetriesIsANamedLineStoppingFault) {
   EXPECT_EQ(with[0].kind, "module_gate");
   EXPECT_EQ(with[1].kind, "look_missed");
   EXPECT_EQ(with[2].kind, "look_missed");
+}
+
+TEST(FaultLooks, ATakesLookServesTheModuleItsWordsName) {
+  const FaultTables t = Tables();
+  const Draws draws(t, 1, {}, false);
+  // Module 1 slipped at its set (step 18): its take's look (step 17) is made, its rivets' are not.
+  const std::vector<Fault> slip = {Base(1, 18, "grip_slip", "line_stops")};
+  const BayLooks looks = LooksOfBay(t, TwoModules(), "two", 2, 0, draws, slip, Rates(1.0, "pallet"));
+  ASSERT_EQ(looks.faults.size(), 2u);
+  EXPECT_EQ(looks.faults[0].module, 0);
+  EXPECT_EQ(looks.faults[1].module, 1);
+  EXPECT_EQ(looks.faults[1].step, 17);
+  const BayLooks none = LooksOfBay(t, TwoModules(), "two", 2, 0, draws, slip, Rates(0.0));
+  EXPECT_EQ(none.tally.at("rivet").looks, 4);
+  EXPECT_EQ(none.tally.at("pallet").looks, 2);
 }
 
 TEST(FaultLooks, AMissedRoverStopStopsTheModulesOfItsStage) {

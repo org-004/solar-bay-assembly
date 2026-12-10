@@ -42,7 +42,13 @@ std::set<int> Serves(const BayStep& s, int modules) {
   auto add = [&](int m) {
     if (m >= 0 && m < modules) out.insert(m);
   };
-  if (s.kind == "module_take" || s.kind == "module_set") add(s.index);
+  // A take's index is its place on the pallet; its module is in its words
+  // ("take module 4", layout/layout_check.cc).
+  if (s.kind == "module_take") {
+    const std::string take = "take module ";
+    add(s.what.rfind(take, 0) == 0 ? std::atoi(s.what.c_str() + take.size()) : s.index);
+  }
+  if (s.kind == "module_set") add(s.index);
   if (s.kind == "rivet") add(s.index / 4);
   if (s.kind == "rail_set" || s.kind == "strap_bolt") {
     add(s.index - 1);
@@ -111,8 +117,8 @@ BayLooks LooksOfBay(const FaultTables& tables, const CheckReport& report, const 
         if (steps[j]->kind == "rail_set" || steps[j]->kind == "strap_bolt") rails.insert(steps[j]->index);
       }
     } else {
-      inst = kind->kind + std::to_string(s.index);
       serves = Serves(s, modules);
+      inst = kind->kind + std::to_string(kind->kind == "pallet" && serves.size() == 1 ? *serves.begin() : s.index);
       if (kind->kind == "rail" || kind->kind == "nut") rails.insert(s.index);
     }
     // A look serving only modules the line has stopped at is not made.
@@ -388,7 +394,7 @@ std::string LooksText(const FaultCount& c) {
     s += "\n";
     std::map<std::string, int> causes;
     for (const auto& [k, n] : w->by_kind) causes[k] = n;
-    s += "    by kind:";
+    s += "    faults by kind:";
     for (const auto& [k, n] : causes) s += Fmt(" %s %d;", k.c_str(), n);
     s += "\n";
   }

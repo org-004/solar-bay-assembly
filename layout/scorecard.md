@@ -492,6 +492,17 @@ layout, its plan or the tables change.
   `pins_across` (a module fitted across to its two rails' tops, within task 438's 1.95 mm) and `rail_roll` (its two
   rails more than 0.5 deg apart round the tube, task 427's rule). `--tab 10` is 424's narrower
   tab. A record with `rail_hold` other than level or `tab_mm` other than 12 is never the KPI's.
+- **Sensing (task 431).** Every look is rows of the table at the C1 canopy's 15.5 klux (task
+  421's cameras: Mech-Eye PRO S for the rail and module looks, a 2D 5 MP camera for the rivet
+  and nut looks from below, ZED X Mini stereo for the pallet and rover-stop looks): its
+  camera's trueness and fit (the rail, module, rivet and nut looks' rows), `pallet_look` and
+  `rover_stop_look` against their room (`coarse_look_off`), and `look_miss_<kind>`, a try's
+  miss rate (unmeasured; 1 % the planning value). A missed try is retried `look_retries`
+  times, `look_retry_s` each; saved, it is `look_retried` (recovered), else `look_missed`
+  (line_stops) and the modules the look serves stop (`physics/fault_count.h`, "The looks").
+  The text gives the count again at `--look-miss` (default 0, 0.1, 1 and 5 % a try; no physics
+  again), the seconds the retries add a module over the mix as scored, and each kind's rate at
+  which its sensing faults reach `--look-target` per 1,000 modules (default 1).
 - **P1, `assumed_spreads`.** The drawn rows whose basis is ours, and what is left out.
 
 ## The rates
