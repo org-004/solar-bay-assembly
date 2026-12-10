@@ -1,6 +1,7 @@
 # Moves that do not halt at their corners
 
-A candidate, not a registered version: `rover_cell_line_k_seat_rails_round` and its twin of 8, the
+A candidate (registered as v57, not chosen, so that the landing page's films are of it):
+`rover_cell_line_k_seat_rails_round` and its twin of 8, the
 cell of `docs/rover-cell-rail-take/` with one field added, `move_rounding`. Nothing of the cell
 changes, only how its moves are timed through their corners. Planned and verified over three bays
 back to back; not run in physics.
@@ -98,7 +99,9 @@ same plan is refused against the layout without the field.
   Those are the plan's legs and its `settle_s`, unchanged here: two rests a module, one of them
   0.3 s long.
 - Not done: the run in physics (a controller following the rounded path with a module held),
-  the mixed runs, registering it as a version.
+  the mixed runs. It is registered as a candidate only (v57): the landing page's cell and module
+  films are recorded from it (`VERSION=v57 tools/video/landing_films.sh`), and the page's
+  figures stay the chosen version's.
 
 ## Close-ups
 

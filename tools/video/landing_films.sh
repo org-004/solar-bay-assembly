@@ -63,6 +63,11 @@ case $layout in
     MODULE_CAMERA="--lookat 0.0,-0.9,1.5 --distance 5.6 --azimuth 140 --elevation 2"
     MODULE_SHOWS="modules 2 and 1 of bay 0, each set by its own arm and riveted from below, tack then finish"
     MODULE_CAPTION="Two arms each set a module on its rails and hold it while two smaller arms below set its first rivets, then let go." ;;
+  rover_cell_line_k_seat_rails_round)
+    MODULE_FROM=33.0; MODULE_TO=54.5; MODULE_POSTER=8.6
+    MODULE_CAMERA="--lookat 0.0,-0.9,1.5 --distance 5.6 --azimuth 140 --elevation 2"
+    MODULE_SHOWS="modules 2 and 1 of bay 0, each carried by its own arm through rounded corners and riveted from below as it seats, tack then finish"
+    MODULE_CAPTION="Two arms each carry a module to its rails in one smooth move. Two smaller arms below are at its holes as it seats and set its first rivets, then the arm lets go." ;;
   rover_cell_line_n)
     MODULE_FROM=53.0; MODULE_TO=72.0; MODULE_POSTER=10.5
     MODULE_CAMERA="--lookat 0.0,-1.6,1.5 --distance 4.6 --azimuth 215 --elevation 2"

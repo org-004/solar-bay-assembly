@@ -81,6 +81,7 @@ The measures and gates are defined in [the scorecard](../layout/scorecard.md).
 | v54 | 2026-12-09 | Line M: line L with four KR 10 rivet arms, each with a twin battery rivet head on an XY float; no compressed air | 149.64 s per bay | 160.32 s | 9 | 37 | 7908.0 kg (whole cell) | planned |
 | v55 | 2026-12-09 | Line N: line M with its KR 210 timed within the pair gripper's physics limits, and a physics record of both bay types | 149.62 s per bay | 160.24 s | 9 | 37 | 7908.0 kg (whole cell) | planned |
 | v56 | 2026-12-09 | Line O: line N with its module pallets placed where the KR 210 swings less, on lighter docks, and the take's retreat in each pallet's own frame | 148.10 s per bay | 160.99 s | 9 | 37 | 7655.2 kg (whole cell) | planned |
+| v57 | 2026-12-09 | Line K with its fasteners at the seat, its rails taken as they lie and its moves rounded at their corners (candidate) | 114.14 s per bay | 121.20 s | 10 | 39 | 13201.7 kg (whole cell) | planned |
 
 The cycle time of a version with a plan is the average bay of three bays planned back to back, (end of bay 2's bay out − start of bay 0's tube in) / 3; "One bay" is its bay 0 alone, from tube in to bay out. A version without a plan has the time of one bay, marked so ([the scorecard](../layout/scorecard.md)).
 
@@ -160,6 +161,13 @@ Each figure as the two versions' own sources report it; the conditions of a run 
 | robotics_in_transit_kg | 3748.6 kg | 3748.6 kg | 0.0 kg |
 | transit_load_a_kg | 5500.2 kg | 5247.3 kg | -252.9 kg |
 | transit_load_b_kg | 2407.9 kg | 2407.9 kg | 0.0 kg |
+
+**Candidates it was chosen over.**
+
+| Version | Cycle time | One bay | Arms | Part count | Mass in transit | Failures per bay | Cycle time is | Recording | Layout | Commit | Status |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| v56 (this version) | 148.10 s per bay | 160.99 s | 9 | 37 | 7655.2 kg (whole cell) | 0.166 | planned | [v56.gif](../docs/evolution/v56.gif) | [rover_cell_line_o.json](../rover_cell/layouts/rover_cell_line_o.json) | the commit that added v56: `git log --format=%h -S '"id": "v56"' -- rover_cell/versions.json \| tail -1` | chosen |
+| v57 | 114.14 s per bay | 121.20 s | 10 | 39 | 13201.7 kg (whole cell) | 0.166 | planned | [v57.gif](../docs/evolution/v57.gif) | [rover_cell_line_k_seat_rails_round.json](../rover_cell/layouts/rover_cell_line_k_seat_rails_round.json) | the commit that added v57: `git log --format=%h -S '"id": "v57"' -- rover_cell/versions.json \| tail -1` | candidate |
 
 **Files.** [layout](../rover_cell/layouts/rover_cell_line_o.json), [plan](../rover_cell/plans/rover_cell_line_o.json), [scorecard](../rover_cell/scores/rover_cell_line_o.json)
 
