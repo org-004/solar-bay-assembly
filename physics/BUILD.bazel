@@ -140,6 +140,7 @@ cc_library(
         "fault_count.cc",
         "fault_table.cc",
         "fault_text.cc",
+        "fault_wind.cc",
     ],
     hdrs = [
         "fault_count.h",

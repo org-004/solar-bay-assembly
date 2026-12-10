@@ -221,6 +221,17 @@ struct FaultCount {
 std::unique_ptr<BayType> LoadBayType(const std::string& name, const ModelPaths& paths,
                                      int threads, std::string* error);
 
+// The captures' value of `id`, or `fallback`.
+double CaptureOr(const FaultTables& tables, const std::string& id, double fallback);
+
+// The wind on a take's run and the grip's cups (task 419,
+// physics/fault_wind.cc): the gust at 10 m of wind_gust taken to the
+// module's height, its direction (wind_direction, and its second draw for
+// whether a flat module is pushed down or lifted), the coefficients and the
+// cups of captures.csv; the gust drawn is added to *used.
+void WindAndCups(const Draws& draws, int bay, const std::string& op, PhysicsOptions* o,
+                 std::vector<std::pair<std::string, double>>* used);
+
 // The physics draws and options of a run of bay `bay`.
 PhysicsOptions RunOptions(const BayType& type, const Draws& draws, int bay, int take, int rail,
                           std::vector<std::pair<std::string, double>>* used);
