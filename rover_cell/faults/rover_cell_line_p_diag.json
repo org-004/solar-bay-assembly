@@ -1,0 +1,5931 @@
+{
+ "what": "faults physics shows over the bays of a layout's two types with the world disturbed (physics/fault_count.h; rover_cell/faults/)",
+ "layout": "rover_cell_line_p_diag",
+ "types": [
+  {
+   "layout": "rover_cell_line_p_diag",
+   "modules_a_bay": 9,
+   "layout_sha256": "caf3e0a9b1c1dd8fc90a6b0587b3c3ba111070b39f2d388c6f92f87acb7cd811",
+   "plan_sha256": "2779ac1b7d75b7c7a79e9cc12c60c25f4f7cd4cca0637460b0bb9dc22271d87c"
+  },
+  {
+   "layout": "rover_cell_line_p_diag_m8",
+   "modules_a_bay": 8,
+   "layout_sha256": "318da03e3a4acc9704125e9453be75aaf4b8a886ae6018a2025954c8ee5c5c8e",
+   "plan_sha256": "1b831688be8de5d2118667fd32744cf4fd6df7aa047e1ffffd6bd32b1f7c9fae"
+  }
+ ],
+ "command": "bazel run --config=opt //physics:count_faults -- rover_cell_line_p_diag --slots 7.1x13.5 --modules 153 --sensitivity-rows module_hole_rows,module_outline,module_hole_edge,tube_hole_along,tube_hole_across,rail_slot,kr210_repeatability,kr210_approach,kr210_trueness,kr210_fit,kr210_compliance,kr210_crosstalk,kr210_look_yaw,rail_repeatability,rail_hand_eye,rail_arm_error,rail_trueness,rail_fit,rail_in_gripper,rail_compliance,rail_thermal,rail_crosstalk,rivet_repeatability,rivet_hand_eye,rivet_arm_error,rivet_trueness,rivet_fit,rivet_in_nose,rivet_slot_edges,rivet_float_return,rivet_compliance,rivet_thermal,rivet_crosstalk,nut_repeatability,nut_hand_eye,nut_arm_error,nut_trueness,nut_fit,nut_thermal,glass_wet,cup_friction_wet,tube_bow,mu_al_ss,mu_ss_galv,tack_capture_side,tack_break_impulse,tack_break_time,module_twist,wind_gust --write",
+ "seed": 1,
+ "zero": false,
+ "scale": {},
+ "tables_sha256": "c82135f442e0e09b01a07d9f89cbc5b87f07562124efc1ac7b215698d091052e0940834fa7e74980b0ed7c09414dbcd6100e75e4e4b51233f21c2063e390288c2fd28d93bf866dffac4e5577d948cbb075d3305d6f5982da2b8c4083774c1359",
+ "slots": "7.1x13.5",
+ "joint_capture_mm": 3.65,
+ "reuse": 1,
+ "bays": 18,
+ "modules": 153,
+ "faults_total": 51,
+ "faults_per_1000": 333.3333,
+ "if_none": null,
+ "line_stops": 51,
+ "line_stops_share": 1.0,
+ "recovered": 0,
+ "spoilt": 0,
+ "by_kind": [
+  {
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "faults": 49,
+   "per_1000": 320.2614
+  },
+  {
+   "kind": "tack_corner_lift",
+   "outcome": "line_stops",
+   "faults": 2,
+   "per_1000": 13.0719
+  }
+ ],
+ "causes": [
+  {
+   "cause": "glass_wet",
+   "faults": 49
+  },
+  {
+   "cause": "wind_gust (in the tacked stage)",
+   "faults": 2
+  }
+ ],
+ "most_sensitive": [
+  {
+   "kind": "collision",
+   "row": "wind_gust",
+   "at_half": 0,
+   "at_1": 0,
+   "at_twice": 8
+  },
+  {
+   "kind": "grip_slip",
+   "row": "glass_wet",
+   "at_half": 7,
+   "at_1": 49,
+   "at_twice": 71
+  },
+  {
+   "kind": "joint_closed",
+   "row": "wind_gust",
+   "at_half": 0,
+   "at_1": 0,
+   "at_twice": 42
+  },
+  {
+   "kind": "modules_touching",
+   "row": "wind_gust",
+   "at_half": 0,
+   "at_1": 0,
+   "at_twice": 21
+  },
+  {
+   "kind": "motor_clip",
+   "row": "wind_gust",
+   "at_half": 0,
+   "at_1": 0,
+   "at_twice": 10
+  },
+  {
+   "kind": "rail_tab_unseated",
+   "row": "tube_hole_across",
+   "at_half": 0,
+   "at_1": 0,
+   "at_twice": 21
+  },
+  {
+   "kind": "tack_corner_lift",
+   "row": "wind_gust",
+   "at_half": 0,
+   "at_1": 2,
+   "at_twice": 9
+  },
+  {
+   "kind": "tack_pulled",
+   "row": "wind_gust",
+   "at_half": 0,
+   "at_1": 0,
+   "at_twice": 5
+  }
+ ],
+ "sensitivity": [
+  {
+   "row": "module_hole_rows",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_half": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_twice": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   }
+  },
+  {
+   "row": "module_outline",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_half": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_twice": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   }
+  },
+  {
+   "row": "module_hole_edge",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_half": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_twice": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   }
+  },
+  {
+   "row": "tube_hole_along",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_half": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_twice": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   }
+  },
+  {
+   "row": "tube_hole_across",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_half": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_twice": {
+    "grip_slip": 49,
+    "rail_tab_unseated": 21,
+    "tack_corner_lift": 2
+   }
+  },
+  {
+   "row": "rail_slot",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_half": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_twice": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   }
+  },
+  {
+   "row": "kr210_repeatability",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_half": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_twice": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   }
+  },
+  {
+   "row": "kr210_approach",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_half": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_twice": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   }
+  },
+  {
+   "row": "kr210_trueness",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_half": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_twice": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   }
+  },
+  {
+   "row": "kr210_fit",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_half": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_twice": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   }
+  },
+  {
+   "row": "kr210_compliance",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_half": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_twice": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   }
+  },
+  {
+   "row": "kr210_crosstalk",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_half": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_twice": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   }
+  },
+  {
+   "row": "kr210_look_yaw",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_half": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_twice": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   }
+  },
+  {
+   "row": "rail_repeatability",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_half": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_twice": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   }
+  },
+  {
+   "row": "rail_hand_eye",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_half": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_twice": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   }
+  },
+  {
+   "row": "rail_arm_error",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_half": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_twice": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   }
+  },
+  {
+   "row": "rail_trueness",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_half": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_twice": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   }
+  },
+  {
+   "row": "rail_fit",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_half": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_twice": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   }
+  },
+  {
+   "row": "rail_in_gripper",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_half": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_twice": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   }
+  },
+  {
+   "row": "rail_compliance",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_half": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_twice": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   }
+  },
+  {
+   "row": "rail_thermal",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_half": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_twice": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   }
+  },
+  {
+   "row": "rail_crosstalk",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_half": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_twice": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   }
+  },
+  {
+   "row": "rivet_repeatability",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_half": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_twice": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   }
+  },
+  {
+   "row": "rivet_hand_eye",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_half": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_twice": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   }
+  },
+  {
+   "row": "rivet_arm_error",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_half": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_twice": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   }
+  },
+  {
+   "row": "rivet_trueness",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49,
+    "tack_corner_lift": 1
+   },
+   "at_half": {
+    "grip_slip": 49,
+    "tack_corner_lift": 1
+   },
+   "at_twice": {
+    "grip_slip": 49,
+    "tack_corner_lift": 1
+   }
+  },
+  {
+   "row": "rivet_fit",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_half": {
+    "grip_slip": 49,
+    "tack_corner_lift": 1
+   },
+   "at_twice": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   }
+  },
+  {
+   "row": "rivet_in_nose",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_half": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_twice": {
+    "grip_slip": 49,
+    "tack_corner_lift": 1
+   }
+  },
+  {
+   "row": "rivet_slot_edges",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49,
+    "tack_corner_lift": 1
+   },
+   "at_half": {
+    "grip_slip": 49,
+    "tack_corner_lift": 1
+   },
+   "at_twice": {
+    "grip_slip": 49,
+    "tack_corner_lift": 1
+   }
+  },
+  {
+   "row": "rivet_float_return",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_half": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_twice": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   }
+  },
+  {
+   "row": "rivet_compliance",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49,
+    "tack_corner_lift": 1
+   },
+   "at_half": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_twice": {
+    "grip_slip": 49,
+    "tack_corner_lift": 1
+   }
+  },
+  {
+   "row": "rivet_thermal",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49,
+    "tack_corner_lift": 1
+   },
+   "at_half": {
+    "grip_slip": 49,
+    "tack_corner_lift": 1
+   },
+   "at_twice": {
+    "grip_slip": 49,
+    "tack_corner_lift": 1
+   }
+  },
+  {
+   "row": "rivet_crosstalk",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49,
+    "tack_corner_lift": 1
+   },
+   "at_half": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_twice": {
+    "grip_slip": 49,
+    "tack_corner_lift": 1
+   }
+  },
+  {
+   "row": "nut_repeatability",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_half": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_twice": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   }
+  },
+  {
+   "row": "nut_hand_eye",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_half": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_twice": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   }
+  },
+  {
+   "row": "nut_arm_error",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_half": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_twice": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   }
+  },
+  {
+   "row": "nut_trueness",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_half": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_twice": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   }
+  },
+  {
+   "row": "nut_fit",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_half": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_twice": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   }
+  },
+  {
+   "row": "nut_thermal",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_half": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_twice": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   }
+  },
+  {
+   "row": "wind_gust",
+   "physics": true,
+   "at_zero": {
+    "grip_slip": 49
+   },
+   "at_half": {
+    "grip_slip": 49
+   },
+   "at_twice": {
+    "collision": 8,
+    "grip_slip": 50,
+    "joint_closed": 42,
+    "modules_touching": 21,
+    "motor_clip": 10,
+    "tack_corner_lift": 9,
+    "tack_pulled": 5
+   }
+  },
+  {
+   "row": "glass_wet",
+   "physics": false,
+   "at_zero": {
+    "tack_corner_lift": 3
+   },
+   "at_half": {
+    "grip_slip": 7,
+    "tack_corner_lift": 3
+   },
+   "at_twice": {
+    "grip_slip": 71,
+    "tack_corner_lift": 2
+   }
+  },
+  {
+   "row": "cup_friction_wet",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 45,
+    "tack_corner_lift": 2
+   },
+   "at_half": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_twice": {
+    "grip_slip": 50,
+    "tack_corner_lift": 2
+   }
+  },
+  {
+   "row": "tube_bow",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_half": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_twice": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   }
+  },
+  {
+   "row": "mu_al_ss",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49,
+    "tack_corner_lift": 1
+   },
+   "at_half": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_twice": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   }
+  },
+  {
+   "row": "mu_ss_galv",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49,
+    "tack_corner_lift": 1
+   },
+   "at_half": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_twice": {
+    "grip_slip": 49,
+    "tack_corner_lift": 1
+   }
+  },
+  {
+   "row": "tack_capture_side",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49,
+    "tack_corner_lift": 1
+   },
+   "at_half": {
+    "grip_slip": 49,
+    "tack_corner_lift": 1
+   },
+   "at_twice": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   }
+  },
+  {
+   "row": "tack_break_impulse",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_half": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_twice": {
+    "grip_slip": 49,
+    "tack_corner_lift": 3
+   }
+  },
+  {
+   "row": "tack_break_time",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_half": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_twice": {
+    "grip_slip": 49,
+    "tack_corner_lift": 10
+   }
+  },
+  {
+   "row": "module_twist",
+   "physics": false,
+   "at_zero": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_half": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   },
+   "at_twice": {
+    "grip_slip": 49,
+    "tack_corner_lift": 2
+   }
+  }
+ ],
+ "agreement": "",
+ "joints": {
+  "joints": 208,
+  "worst_mm": 1.9972,
+  "worst_at": {
+   "bay": 15,
+   "layout": "rover_cell_line_p_diag_m8",
+   "module": 6
+  },
+  "capture_mm": 3.65,
+  "tube_bow_largest_mm": 0.2827
+ },
+ "grips": {
+  "columns": [
+   "bay",
+   "layout",
+   "module",
+   "friction_needed",
+   "peel",
+   "gust_10m_mps",
+   "wet"
+  ],
+  "takes": [
+   [
+    1,
+    "rover_cell_line_p_diag_m8",
+    5,
+    0.3921,
+    0.5444,
+    8.928,
+    false
+   ],
+   [
+    8,
+    "rover_cell_line_p_diag",
+    5,
+    0.3858,
+    0.6091,
+    10.7183,
+    true
+   ],
+   [
+    9,
+    "rover_cell_line_p_diag_m8",
+    5,
+    0.3837,
+    0.5248,
+    5.1908,
+    false
+   ],
+   [
+    17,
+    "rover_cell_line_p_diag_m8",
+    5,
+    0.3836,
+    0.5248,
+    5.5891,
+    false
+   ],
+   [
+    5,
+    "rover_cell_line_p_diag_m8",
+    5,
+    0.3824,
+    0.5195,
+    9.0234,
+    true
+   ],
+   [
+    11,
+    "rover_cell_line_p_diag_m8",
+    5,
+    0.3793,
+    0.5125,
+    4.8648,
+    false
+   ],
+   [
+    3,
+    "rover_cell_line_p_diag_m8",
+    5,
+    0.3792,
+    0.5104,
+    5.468,
+    true
+   ],
+   [
+    5,
+    "rover_cell_line_p_diag_m8",
+    7,
+    0.3791,
+    0.5073,
+    8.166,
+    true
+   ],
+   [
+    15,
+    "rover_cell_line_p_diag_m8",
+    5,
+    0.3783,
+    0.5118,
+    1.1444,
+    false
+   ],
+   [
+    6,
+    "rover_cell_line_p_diag",
+    5,
+    0.3761,
+    0.5396,
+    8.2878,
+    false
+   ],
+   [
+    16,
+    "rover_cell_line_p_diag",
+    5,
+    0.3737,
+    0.5601,
+    7.1818,
+    false
+   ],
+   [
+    0,
+    "rover_cell_line_p_diag",
+    5,
+    0.3733,
+    0.5572,
+    8.9092,
+    false
+   ],
+   [
+    3,
+    "rover_cell_line_p_diag_m8",
+    7,
+    0.3732,
+    0.4842,
+    3.5167,
+    true
+   ],
+   [
+    17,
+    "rover_cell_line_p_diag_m8",
+    7,
+    0.3726,
+    0.4917,
+    7.5226,
+    false
+   ],
+   [
+    9,
+    "rover_cell_line_p_diag_m8",
+    7,
+    0.3711,
+    0.4882,
+    3.7497,
+    false
+   ],
+   [
+    11,
+    "rover_cell_line_p_diag_m8",
+    7,
+    0.3703,
+    0.489,
+    3.4437,
+    false
+   ],
+   [
+    3,
+    "rover_cell_line_p_diag_m8",
+    1,
+    0.37,
+    0.6342,
+    8.4055,
+    true
+   ],
+   [
+    1,
+    "rover_cell_line_p_diag_m8",
+    7,
+    0.3698,
+    0.4895,
+    4.0753,
+    false
+   ],
+   [
+    14,
+    "rover_cell_line_p_diag",
+    5,
+    0.3691,
+    0.5407,
+    5.2694,
+    true
+   ],
+   [
+    2,
+    "rover_cell_line_p_diag",
+    5,
+    0.369,
+    0.5428,
+    3.0563,
+    true
+   ],
+   [
+    13,
+    "rover_cell_line_p_diag_m8",
+    7,
+    0.3687,
+    0.4914,
+    4.9826,
+    false
+   ],
+   [
+    7,
+    "rover_cell_line_p_diag_m8",
+    5,
+    0.3683,
+    0.4816,
+    8.6916,
+    false
+   ],
+   [
+    11,
+    "rover_cell_line_p_diag_m8",
+    1,
+    0.3681,
+    0.6214,
+    5.6107,
+    false
+   ],
+   [
+    7,
+    "rover_cell_line_p_diag_m8",
+    7,
+    0.3681,
+    0.4953,
+    5.8773,
+    false
+   ],
+   [
+    12,
+    "rover_cell_line_p_diag",
+    6,
+    0.3672,
+    0.4114,
+    9.0268,
+    false
+   ],
+   [
+    4,
+    "rover_cell_line_p_diag",
+    5,
+    0.367,
+    0.5378,
+    1.8862,
+    false
+   ],
+   [
+    9,
+    "rover_cell_line_p_diag_m8",
+    1,
+    0.3668,
+    0.5974,
+    8.8468,
+    false
+   ],
+   [
+    0,
+    "rover_cell_line_p_diag",
+    1,
+    0.3662,
+    0.6106,
+    5.3883,
+    false
+   ],
+   [
+    13,
+    "rover_cell_line_p_diag_m8",
+    5,
+    0.366,
+    0.5613,
+    9.9444,
+    false
+   ],
+   [
+    10,
+    "rover_cell_line_p_diag",
+    5,
+    0.3657,
+    0.5442,
+    4.1701,
+    true
+   ],
+   [
+    16,
+    "rover_cell_line_p_diag",
+    1,
+    0.3654,
+    0.6057,
+    5.4622,
+    false
+   ],
+   [
+    13,
+    "rover_cell_line_p_diag_m8",
+    1,
+    0.3652,
+    0.6037,
+    3.9515,
+    false
+   ],
+   [
+    8,
+    "rover_cell_line_p_diag",
+    1,
+    0.3651,
+    0.6024,
+    3.1287,
+    true
+   ],
+   [
+    2,
+    "rover_cell_line_p_diag",
+    6,
+    0.3646,
+    0.4101,
+    7.2241,
+    true
+   ],
+   [
+    7,
+    "rover_cell_line_p_diag_m8",
+    1,
+    0.3641,
+    0.5986,
+    1.9049,
+    false
+   ],
+   [
+    1,
+    "rover_cell_line_p_diag_m8",
+    1,
+    0.3639,
+    0.5974,
+    1.87,
+    false
+   ],
+   [
+    14,
+    "rover_cell_line_p_diag",
+    1,
+    0.3639,
+    0.5935,
+    5.8731,
+    true
+   ],
+   [
+    16,
+    "rover_cell_line_p_diag",
+    7,
+    0.3629,
+    0.4973,
+    11.838,
+    false
+   ],
+   [
+    5,
+    "rover_cell_line_p_diag_m8",
+    1,
+    0.3625,
+    0.5955,
+    3.4704,
+    true
+   ],
+   [
+    17,
+    "rover_cell_line_p_diag_m8",
+    1,
+    0.3622,
+    0.5927,
+    6.7241,
+    false
+   ],
+   [
+    16,
+    "rover_cell_line_p_diag",
+    3,
+    0.3617,
+    0.6323,
+    11.6266,
+    false
+   ],
+   [
+    12,
+    "rover_cell_line_p_diag",
+    1,
+    0.3617,
+    0.5967,
+    4.872,
+    false
+   ],
+   [
+    15,
+    "rover_cell_line_p_diag_m8",
+    1,
+    0.3611,
+    0.6,
+    4.7065,
+    false
+   ],
+   [
+    16,
+    "rover_cell_line_p_diag",
+    6,
+    0.3602,
+    0.4093,
+    2.7051,
+    false
+   ],
+   [
+    9,
+    "rover_cell_line_p_diag_m8",
+    3,
+    0.3602,
+    0.5721,
+    10.9436,
+    false
+   ],
+   [
+    0,
+    "rover_cell_line_p_diag",
+    6,
+    0.3598,
+    0.4083,
+    0.8689,
+    false
+   ],
+   [
+    14,
+    "rover_cell_line_p_diag",
+    6,
+    0.3598,
+    0.4085,
+    0.8201,
+    true
+   ],
+   [
+    4,
+    "rover_cell_line_p_diag",
+    6,
+    0.3595,
+    0.4194,
+    6.1647,
+    false
+   ],
+   [
+    15,
+    "rover_cell_line_p_diag_m8",
+    7,
+    0.359,
+    0.4793,
+    9.889,
+    false
+   ],
+   [
+    10,
+    "rover_cell_line_p_diag",
+    1,
+    0.3589,
+    0.5618,
+    8.0617,
+    true
+   ],
+   [
+    10,
+    "rover_cell_line_p_diag",
+    6,
+    0.3582,
+    0.4231,
+    6.4198,
+    true
+   ],
+   [
+    6,
+    "rover_cell_line_p_diag",
+    1,
+    0.358,
+    0.6258,
+    8.2641,
+    false
+   ],
+   [
+    8,
+    "rover_cell_line_p_diag",
+    6,
+    0.357,
+    0.4054,
+    4.7416,
+    true
+   ],
+   [
+    15,
+    "rover_cell_line_p_diag_m8",
+    3,
+    0.3557,
+    0.6127,
+    8.9286,
+    false
+   ],
+   [
+    2,
+    "rover_cell_line_p_diag",
+    1,
+    0.3547,
+    0.6116,
+    8.8345,
+    true
+   ],
+   [
+    4,
+    "rover_cell_line_p_diag",
+    7,
+    0.3538,
+    0.6258,
+    7.4065,
+    false
+   ],
+   [
+    4,
+    "rover_cell_line_p_diag",
+    1,
+    0.3536,
+    0.6,
+    11.9331,
+    false
+   ],
+   [
+    14,
+    "rover_cell_line_p_diag",
+    3,
+    0.353,
+    0.6137,
+    7.5022,
+    true
+   ],
+   [
+    4,
+    "rover_cell_line_p_diag",
+    3,
+    0.3524,
+    0.6853,
+    9.4354,
+    false
+   ],
+   [
+    2,
+    "rover_cell_line_p_diag",
+    7,
+    0.3523,
+    0.5907,
+    5.5523,
+    true
+   ],
+   [
+    6,
+    "rover_cell_line_p_diag",
+    6,
+    0.3507,
+    0.4266,
+    8.0794,
+    false
+   ],
+   [
+    10,
+    "rover_cell_line_p_diag",
+    7,
+    0.3507,
+    0.5785,
+    4.7287,
+    true
+   ],
+   [
+    6,
+    "rover_cell_line_p_diag",
+    7,
+    0.3506,
+    0.5958,
+    3.7696,
+    false
+   ],
+   [
+    12,
+    "rover_cell_line_p_diag",
+    5,
+    0.3499,
+    0.5236,
+    10.9387,
+    false
+   ],
+   [
+    8,
+    "rover_cell_line_p_diag",
+    3,
+    0.3496,
+    0.579,
+    6.8863,
+    true
+   ],
+   [
+    8,
+    "rover_cell_line_p_diag",
+    7,
+    0.3495,
+    0.5842,
+    1.7381,
+    true
+   ],
+   [
+    10,
+    "rover_cell_line_p_diag",
+    3,
+    0.3482,
+    0.6179,
+    4.0314,
+    true
+   ],
+   [
+    11,
+    "rover_cell_line_p_diag_m8",
+    3,
+    0.3478,
+    0.6233,
+    7.9752,
+    false
+   ],
+   [
+    3,
+    "rover_cell_line_p_diag_m8",
+    3,
+    0.3477,
+    0.6222,
+    4.7414,
+    true
+   ],
+   [
+    12,
+    "rover_cell_line_p_diag",
+    3,
+    0.3477,
+    0.569,
+    6.6572,
+    false
+   ],
+   [
+    13,
+    "rover_cell_line_p_diag_m8",
+    3,
+    0.3471,
+    0.6148,
+    2.6105,
+    false
+   ],
+   [
+    0,
+    "rover_cell_line_p_diag",
+    3,
+    0.3461,
+    0.621,
+    2.8732,
+    false
+   ],
+   [
+    0,
+    "rover_cell_line_p_diag",
+    7,
+    0.3458,
+    0.5846,
+    6.2454,
+    false
+   ],
+   [
+    14,
+    "rover_cell_line_p_diag",
+    7,
+    0.3457,
+    0.5827,
+    8.3461,
+    true
+   ],
+   [
+    6,
+    "rover_cell_line_p_diag",
+    3,
+    0.3454,
+    0.6171,
+    3.4315,
+    false
+   ],
+   [
+    17,
+    "rover_cell_line_p_diag_m8",
+    3,
+    0.3452,
+    0.623,
+    5.5489,
+    false
+   ],
+   [
+    7,
+    "rover_cell_line_p_diag_m8",
+    3,
+    0.3452,
+    0.6108,
+    3.2354,
+    false
+   ],
+   [
+    1,
+    "rover_cell_line_p_diag_m8",
+    3,
+    0.3445,
+    0.6147,
+    5.1161,
+    false
+   ],
+   [
+    2,
+    "rover_cell_line_p_diag",
+    3,
+    0.3441,
+    0.5462,
+    7.1501,
+    true
+   ],
+   [
+    12,
+    "rover_cell_line_p_diag",
+    7,
+    0.3427,
+    0.502,
+    7.5121,
+    false
+   ],
+   [
+    5,
+    "rover_cell_line_p_diag_m8",
+    3,
+    0.3423,
+    0.6098,
+    7.4496,
+    true
+   ],
+   [
+    8,
+    "rover_cell_line_p_diag",
+    2,
+    0.3086,
+    0.4539,
+    11.1611,
+    true
+   ],
+   [
+    0,
+    "rover_cell_line_p_diag",
+    2,
+    0.3048,
+    0.448,
+    10.3453,
+    false
+   ],
+   [
+    4,
+    "rover_cell_line_p_diag",
+    2,
+    0.3022,
+    0.4549,
+    8.7793,
+    false
+   ],
+   [
+    5,
+    "rover_cell_line_p_diag_m8",
+    2,
+    0.3016,
+    0.4863,
+    9.1813,
+    true
+   ],
+   [
+    13,
+    "rover_cell_line_p_diag_m8",
+    2,
+    0.3002,
+    0.4555,
+    7.5876,
+    false
+   ],
+   [
+    10,
+    "rover_cell_line_p_diag",
+    2,
+    0.2974,
+    0.4593,
+    6.4189,
+    true
+   ],
+   [
+    17,
+    "rover_cell_line_p_diag_m8",
+    2,
+    0.2972,
+    0.4523,
+    5.7736,
+    false
+   ],
+   [
+    6,
+    "rover_cell_line_p_diag",
+    2,
+    0.2966,
+    0.4532,
+    4.9316,
+    false
+   ],
+   [
+    12,
+    "rover_cell_line_p_diag",
+    2,
+    0.2965,
+    0.4706,
+    5.7763,
+    false
+   ],
+   [
+    15,
+    "rover_cell_line_p_diag_m8",
+    2,
+    0.2959,
+    0.4622,
+    5.8074,
+    false
+   ],
+   [
+    7,
+    "rover_cell_line_p_diag_m8",
+    2,
+    0.2956,
+    0.4892,
+    6.8512,
+    false
+   ],
+   [
+    16,
+    "rover_cell_line_p_diag",
+    2,
+    0.2948,
+    0.4708,
+    4.5875,
+    false
+   ],
+   [
+    3,
+    "rover_cell_line_p_diag_m8",
+    2,
+    0.2936,
+    0.4568,
+    1.797,
+    true
+   ],
+   [
+    9,
+    "rover_cell_line_p_diag_m8",
+    2,
+    0.2932,
+    0.5436,
+    10.424,
+    false
+   ],
+   [
+    14,
+    "rover_cell_line_p_diag",
+    2,
+    0.293,
+    0.4564,
+    2.4426,
+    true
+   ],
+   [
+    1,
+    "rover_cell_line_p_diag_m8",
+    2,
+    0.2925,
+    0.449,
+    3.2582,
+    false
+   ],
+   [
+    16,
+    "rover_cell_line_p_diag",
+    0,
+    0.292,
+    0.3185,
+    7.7095,
+    false
+   ],
+   [
+    2,
+    "rover_cell_line_p_diag",
+    0,
+    0.2916,
+    0.3865,
+    8.3661,
+    true
+   ],
+   [
+    2,
+    "rover_cell_line_p_diag",
+    2,
+    0.2912,
+    0.4385,
+    4.3587,
+    true
+   ],
+   [
+    4,
+    "rover_cell_line_p_diag",
+    0,
+    0.289,
+    0.3114,
+    5.7355,
+    false
+   ],
+   [
+    8,
+    "rover_cell_line_p_diag",
+    0,
+    0.2888,
+    0.3331,
+    5.9629,
+    true
+   ],
+   [
+    0,
+    "rover_cell_line_p_diag",
+    0,
+    0.2882,
+    0.3317,
+    5.0677,
+    false
+   ],
+   [
+    9,
+    "rover_cell_line_p_diag_m8",
+    0,
+    0.2878,
+    0.3321,
+    5.4849,
+    false
+   ],
+   [
+    11,
+    "rover_cell_line_p_diag_m8",
+    0,
+    0.2864,
+    0.3313,
+    3.829,
+    false
+   ],
+   [
+    11,
+    "rover_cell_line_p_diag_m8",
+    2,
+    0.286,
+    0.4494,
+    9.1435,
+    false
+   ],
+   [
+    14,
+    "rover_cell_line_p_diag",
+    0,
+    0.2858,
+    0.3391,
+    8.6945,
+    true
+   ],
+   [
+    5,
+    "rover_cell_line_p_diag_m8",
+    0,
+    0.2854,
+    0.3324,
+    1.3908,
+    true
+   ],
+   [
+    17,
+    "rover_cell_line_p_diag_m8",
+    0,
+    0.2852,
+    0.3332,
+    2.453,
+    false
+   ],
+   [
+    10,
+    "rover_cell_line_p_diag",
+    0,
+    0.2847,
+    0.3496,
+    5.8214,
+    true
+   ],
+   [
+    6,
+    "rover_cell_line_p_diag",
+    0,
+    0.2827,
+    0.3462,
+    8.2394,
+    false
+   ],
+   [
+    1,
+    "rover_cell_line_p_diag_m8",
+    0,
+    0.2818,
+    0.3484,
+    6.4549,
+    false
+   ],
+   [
+    13,
+    "rover_cell_line_p_diag_m8",
+    0,
+    0.2817,
+    0.3312,
+    6.4058,
+    false
+   ],
+   [
+    7,
+    "rover_cell_line_p_diag_m8",
+    0,
+    0.2811,
+    0.3309,
+    6.8082,
+    false
+   ],
+   [
+    8,
+    "rover_cell_line_p_diag",
+    8,
+    0.2798,
+    0.415,
+    9.1302,
+    true
+   ],
+   [
+    3,
+    "rover_cell_line_p_diag_m8",
+    0,
+    0.2795,
+    0.3324,
+    7.2175,
+    true
+   ],
+   [
+    15,
+    "rover_cell_line_p_diag_m8",
+    0,
+    0.278,
+    0.3634,
+    9.4159,
+    false
+   ],
+   [
+    10,
+    "rover_cell_line_p_diag",
+    8,
+    0.2757,
+    0.3464,
+    7.6378,
+    true
+   ],
+   [
+    12,
+    "rover_cell_line_p_diag",
+    8,
+    0.2752,
+    0.4487,
+    7.7414,
+    false
+   ],
+   [
+    12,
+    "rover_cell_line_p_diag",
+    0,
+    0.275,
+    0.3465,
+    11.0706,
+    false
+   ],
+   [
+    14,
+    "rover_cell_line_p_diag",
+    8,
+    0.2734,
+    0.3662,
+    7.6759,
+    true
+   ],
+   [
+    4,
+    "rover_cell_line_p_diag",
+    8,
+    0.2726,
+    0.3603,
+    9.0523,
+    false
+   ],
+   [
+    6,
+    "rover_cell_line_p_diag",
+    8,
+    0.2711,
+    0.4164,
+    3.2529,
+    false
+   ],
+   [
+    16,
+    "rover_cell_line_p_diag",
+    8,
+    0.2704,
+    0.406,
+    2.0704,
+    false
+   ],
+   [
+    2,
+    "rover_cell_line_p_diag",
+    8,
+    0.2699,
+    0.4075,
+    3.3147,
+    true
+   ],
+   [
+    0,
+    "rover_cell_line_p_diag",
+    8,
+    0.2655,
+    0.4156,
+    7.6257,
+    false
+   ],
+   [
+    4,
+    "rover_cell_line_p_diag",
+    4,
+    0.2608,
+    0.3256,
+    11.545,
+    false
+   ],
+   [
+    10,
+    "rover_cell_line_p_diag",
+    4,
+    0.2606,
+    0.3487,
+    11.4679,
+    true
+   ],
+   [
+    12,
+    "rover_cell_line_p_diag",
+    4,
+    0.2568,
+    0.3979,
+    11.149,
+    false
+   ],
+   [
+    11,
+    "rover_cell_line_p_diag_m8",
+    4,
+    0.2538,
+    0.3009,
+    8.9552,
+    false
+   ],
+   [
+    15,
+    "rover_cell_line_p_diag_m8",
+    4,
+    0.2521,
+    0.2651,
+    9.681,
+    false
+   ],
+   [
+    16,
+    "rover_cell_line_p_diag",
+    4,
+    0.2499,
+    0.28,
+    5.927,
+    false
+   ],
+   [
+    5,
+    "rover_cell_line_p_diag_m8",
+    4,
+    0.2491,
+    0.2818,
+    6.2168,
+    true
+   ],
+   [
+    17,
+    "rover_cell_line_p_diag_m8",
+    4,
+    0.2476,
+    0.2721,
+    7.7344,
+    false
+   ],
+   [
+    14,
+    "rover_cell_line_p_diag",
+    4,
+    0.2476,
+    0.2692,
+    3.021,
+    true
+   ],
+   [
+    9,
+    "rover_cell_line_p_diag_m8",
+    4,
+    0.247,
+    0.2706,
+    1.4834,
+    false
+   ],
+   [
+    7,
+    "rover_cell_line_p_diag_m8",
+    4,
+    0.247,
+    0.2637,
+    3.3742,
+    false
+   ],
+   [
+    8,
+    "rover_cell_line_p_diag",
+    4,
+    0.2469,
+    0.2691,
+    1.2947,
+    true
+   ],
+   [
+    3,
+    "rover_cell_line_p_diag_m8",
+    4,
+    0.2469,
+    0.2682,
+    1.1123,
+    true
+   ],
+   [
+    6,
+    "rover_cell_line_p_diag",
+    4,
+    0.2465,
+    0.2673,
+    3.2817,
+    false
+   ],
+   [
+    13,
+    "rover_cell_line_p_diag_m8",
+    4,
+    0.2458,
+    0.2659,
+    2.8611,
+    false
+   ],
+   [
+    0,
+    "rover_cell_line_p_diag",
+    4,
+    0.2452,
+    0.2517,
+    4.3668,
+    false
+   ],
+   [
+    2,
+    "rover_cell_line_p_diag",
+    4,
+    0.2447,
+    0.2765,
+    4.7228,
+    true
+   ],
+   [
+    1,
+    "rover_cell_line_p_diag_m8",
+    4,
+    0.2435,
+    0.231,
+    8.1432,
+    false
+   ],
+   [
+    7,
+    "rover_cell_line_p_diag_m8",
+    6,
+    0.2019,
+    0.3281,
+    11.2462,
+    false
+   ],
+   [
+    13,
+    "rover_cell_line_p_diag_m8",
+    6,
+    0.1942,
+    0.2459,
+    5.3273,
+    false
+   ],
+   [
+    9,
+    "rover_cell_line_p_diag_m8",
+    6,
+    0.194,
+    0.2361,
+    5.7283,
+    false
+   ],
+   [
+    1,
+    "rover_cell_line_p_diag_m8",
+    6,
+    0.1929,
+    0.234,
+    5.0351,
+    false
+   ],
+   [
+    11,
+    "rover_cell_line_p_diag_m8",
+    6,
+    0.1918,
+    0.224,
+    1.9948,
+    false
+   ],
+   [
+    3,
+    "rover_cell_line_p_diag_m8",
+    6,
+    0.1917,
+    0.2234,
+    2.2537,
+    true
+   ],
+   [
+    15,
+    "rover_cell_line_p_diag_m8",
+    6,
+    0.1913,
+    0.2655,
+    8.6798,
+    false
+   ],
+   [
+    5,
+    "rover_cell_line_p_diag_m8",
+    6,
+    0.1909,
+    0.2589,
+    4.0289,
+    true
+   ],
+   [
+    17,
+    "rover_cell_line_p_diag_m8",
+    6,
+    0.1891,
+    0.2403,
+    6.4296,
+    false
+   ]
+  ]
+ },
+ "tack": {
+  "what": "each module's tacked stage in physics, from its arm's release to its last rivet (physics/physics_tack.h): gust at the module, the clips' friction, the clamp; the most lift of a finish hole while its rivet is in it (rigid and by twist), pull and bearing on a set rivet, the hole's move from the look to the entry and after, the module's slip, a rail's lift, a neighbour's push, and the capture and break loads",
+  "columns": [
+   "bay",
+   "layout",
+   "module",
+   "tacks",
+   "gust_mps",
+   "mu",
+   "clamp_n",
+   "lift_mm",
+   "lift_rigid_mm",
+   "lift_twist_mm",
+   "pull_n",
+   "bearing_n",
+   "moved_mm",
+   "after_mm",
+   "slip_mm",
+   "rail_lift_mm",
+   "neighbour_n",
+   "side_n",
+   "up_n",
+   "impulse_ns"
+  ],
+  "modules": [
+   [
+    0,
+    "rover_cell_line_p_diag",
+    0,
+    "03",
+    3.9579,
+    0.2254,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0077,
+    0.0068,
+    0.0,
+    0.0,
+    17.326,
+    31.6065,
+    3.0674
+   ],
+   [
+    0,
+    "rover_cell_line_p_diag",
+    1,
+    "03",
+    4.2082,
+    0.203,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0077,
+    0.0061,
+    0.0,
+    0.0,
+    21.2212,
+    39.1607,
+    4.2404
+   ],
+   [
+    0,
+    "rover_cell_line_p_diag",
+    2,
+    "03",
+    8.0797,
+    0.2577,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0006,
+    0.0072,
+    0.0032,
+    0.0,
+    0.0,
+    20.7349,
+    37.2902,
+    3.2046
+   ],
+   [
+    0,
+    "rover_cell_line_p_diag",
+    3,
+    "03",
+    2.244,
+    0.2021,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0115,
+    0.0062,
+    0.0081,
+    0.0,
+    23.2297,
+    39.341,
+    4.6344
+   ],
+   [
+    0,
+    "rover_cell_line_p_diag",
+    4,
+    "03",
+    3.4104,
+    0.2223,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0016,
+    0.0007,
+    0.0,
+    0.0,
+    3.0241,
+    4.7869,
+    1.9083
+   ],
+   [
+    0,
+    "rover_cell_line_p_diag",
+    5,
+    "03",
+    6.9581,
+    0.2371,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.01,
+    0.0087,
+    0.0,
+    0.0,
+    24.6765,
+    42.346,
+    3.1843
+   ],
+   [
+    0,
+    "rover_cell_line_p_diag",
+    6,
+    "03",
+    0.6786,
+    0.2383,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    336.5556,
+    0.0,
+    0.0,
+    0.0083,
+    0.0033,
+    0.0046,
+    0.0,
+    20.0844,
+    32.6495,
+    3.579
+   ],
+   [
+    0,
+    "rover_cell_line_p_diag",
+    7,
+    "03",
+    4.8777,
+    0.2503,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0089,
+    0.0058,
+    0.0,
+    0.0,
+    22.93,
+    42.3878,
+    4.6155
+   ],
+   [
+    0,
+    "rover_cell_line_p_diag",
+    8,
+    "03",
+    5.9556,
+    0.2688,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0071,
+    0.007,
+    0.0,
+    0.0,
+    19.2741,
+    35.5782,
+    2.4137
+   ],
+   [
+    1,
+    "rover_cell_line_p_diag_m8",
+    0,
+    "03",
+    5.0413,
+    0.2267,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0047,
+    0.0036,
+    0.0,
+    0.0,
+    14.2908,
+    22.6697,
+    2.6124
+   ],
+   [
+    1,
+    "rover_cell_line_p_diag_m8",
+    1,
+    "03",
+    1.4605,
+    0.2296,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0005,
+    0.0089,
+    0.0072,
+    0.0,
+    0.0,
+    16.2389,
+    27.0378,
+    4.4044
+   ],
+   [
+    1,
+    "rover_cell_line_p_diag_m8",
+    2,
+    "03",
+    2.5446,
+    0.2246,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0095,
+    0.0082,
+    0.0,
+    0.0,
+    19.4108,
+    30.6565,
+    3.1
+   ],
+   [
+    1,
+    "rover_cell_line_p_diag_m8",
+    3,
+    "03",
+    3.9957,
+    0.2592,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0095,
+    0.0065,
+    0.0,
+    0.0,
+    19.1703,
+    32.5852,
+    3.8248
+   ],
+   [
+    1,
+    "rover_cell_line_p_diag_m8",
+    4,
+    "03",
+    6.3598,
+    0.2283,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0074,
+    0.0061,
+    0.0076,
+    0.0,
+    19.7798,
+    32.2274,
+    4.8582
+   ],
+   [
+    1,
+    "rover_cell_line_p_diag_m8",
+    5,
+    "03",
+    6.9728,
+    0.2022,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0001,
+    0.0075,
+    0.0049,
+    0.0,
+    0.0,
+    15.1996,
+    26.7856,
+    4.8898
+   ],
+   [
+    1,
+    "rover_cell_line_p_diag_m8",
+    6,
+    "03",
+    3.9324,
+    0.2064,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0001,
+    0.0064,
+    0.0062,
+    0.0,
+    0.0,
+    20.6835,
+    37.8193,
+    2.3863
+   ],
+   [
+    1,
+    "rover_cell_line_p_diag_m8",
+    7,
+    "03",
+    3.1828,
+    0.2218,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0057,
+    0.0055,
+    0.0,
+    0.0,
+    20.1315,
+    32.0951,
+    4.6376
+   ],
+   [
+    2,
+    "rover_cell_line_p_diag",
+    4,
+    "03",
+    3.6885,
+    0.2505,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0076,
+    0.005,
+    0.0,
+    0.0,
+    19.1353,
+    32.3584,
+    4.3446
+   ],
+   [
+    3,
+    "rover_cell_line_p_diag_m8",
+    6,
+    "03",
+    1.7602,
+    0.2169,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0044,
+    0.0032,
+    0.0,
+    0.0,
+    8.5685,
+    13.5635,
+    3.7409
+   ],
+   [
+    4,
+    "rover_cell_line_p_diag",
+    0,
+    "03",
+    4.4794,
+    0.2444,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    133.0428,
+    0.0,
+    0.0,
+    0.0079,
+    0.0049,
+    0.0023,
+    0.0,
+    21.0949,
+    35.4324,
+    4.0003
+   ],
+   [
+    4,
+    "rover_cell_line_p_diag",
+    1,
+    "03",
+    9.3197,
+    0.2096,
+    0.0,
+    4.9837,
+    0.0,
+    4.9836,
+    131.442,
+    50.9787,
+    0.0,
+    1.7701,
+    0.8578,
+    0.0,
+    0.0,
+    22.5315,
+    38.0067,
+    3.9576
+   ],
+   [
+    4,
+    "rover_cell_line_p_diag",
+    2,
+    "03",
+    6.8567,
+    0.2654,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0068,
+    0.0031,
+    0.0,
+    0.0,
+    13.2907,
+    23.6016,
+    4.8255
+   ],
+   [
+    4,
+    "rover_cell_line_p_diag",
+    3,
+    "03",
+    7.369,
+    0.257,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0097,
+    0.0033,
+    0.0,
+    0.0,
+    18.4612,
+    32.1577,
+    4.1656
+   ],
+   [
+    4,
+    "rover_cell_line_p_diag",
+    4,
+    "03",
+    9.0166,
+    0.2249,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    9.6928,
+    0.0,
+    0.0,
+    0.0116,
+    0.003,
+    0.0024,
+    0.0,
+    10.5086,
+    19.0269,
+    4.4973
+   ],
+   [
+    4,
+    "rover_cell_line_p_diag",
+    5,
+    "03",
+    1.4731,
+    0.2252,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0071,
+    0.0035,
+    0.0,
+    0.0,
+    17.5078,
+    29.2102,
+    4.1728
+   ],
+   [
+    4,
+    "rover_cell_line_p_diag",
+    6,
+    "03",
+    4.8147,
+    0.2479,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0079,
+    0.0021,
+    0.0,
+    0.0,
+    16.5329,
+    27.959,
+    4.3626
+   ],
+   [
+    4,
+    "rover_cell_line_p_diag",
+    7,
+    "03",
+    5.7845,
+    0.2323,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0019,
+    0.0018,
+    0.0,
+    0.0,
+    6.203,
+    11.1939,
+    1.8016
+   ],
+   [
+    4,
+    "rover_cell_line_p_diag",
+    8,
+    "03",
+    7.0699,
+    0.2119,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0087,
+    0.0033,
+    0.0,
+    0.0,
+    19.5878,
+    31.2653,
+    2.4243
+   ],
+   [
+    5,
+    "rover_cell_line_p_diag_m8",
+    6,
+    "03",
+    3.1466,
+    0.2357,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0002,
+    0.0041,
+    0.0028,
+    0.0,
+    0.0,
+    11.796,
+    21.2138,
+    1.3424
+   ],
+   [
+    6,
+    "rover_cell_line_p_diag",
+    0,
+    "03",
+    6.435,
+    0.2252,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0118,
+    0.0063,
+    0.0,
+    0.0,
+    22.9186,
+    36.2415,
+    3.5253
+   ],
+   [
+    6,
+    "rover_cell_line_p_diag",
+    1,
+    "03",
+    6.4543,
+    0.2306,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0006,
+    0.0004,
+    0.0,
+    0.0,
+    1.3582,
+    2.1722,
+    4.7017
+   ],
+   [
+    6,
+    "rover_cell_line_p_diag",
+    2,
+    "03",
+    3.8516,
+    0.2253,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0001,
+    0.0014,
+    0.0015,
+    0.0,
+    0.0,
+    3.2679,
+    5.2028,
+    4.9833
+   ],
+   [
+    6,
+    "rover_cell_line_p_diag",
+    3,
+    "03",
+    2.68,
+    0.2027,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.003,
+    0.0021,
+    0.0,
+    0.0,
+    7.7006,
+    13.9321,
+    3.6824
+   ],
+   [
+    6,
+    "rover_cell_line_p_diag",
+    4,
+    "03",
+    2.563,
+    0.2489,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0061,
+    0.0058,
+    0.0,
+    0.0,
+    12.3584,
+    20.5509,
+    3.751
+   ],
+   [
+    6,
+    "rover_cell_line_p_diag",
+    5,
+    "03",
+    6.4728,
+    0.2019,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0036,
+    0.0022,
+    0.0,
+    0.0,
+    10.3805,
+    16.4101,
+    3.349
+   ],
+   [
+    6,
+    "rover_cell_line_p_diag",
+    6,
+    "03",
+    6.31,
+    0.2047,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0072,
+    0.0055,
+    0.0,
+    0.0,
+    16.7228,
+    28.2012,
+    3.8712
+   ],
+   [
+    6,
+    "rover_cell_line_p_diag",
+    7,
+    "03",
+    2.9441,
+    0.2057,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0118,
+    0.0077,
+    0.0,
+    0.0,
+    24.4118,
+    40.6082,
+    2.2183
+   ],
+   [
+    6,
+    "rover_cell_line_p_diag",
+    8,
+    "03",
+    2.5405,
+    0.2264,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0117,
+    0.0021,
+    0.0,
+    0.0,
+    22.6363,
+    40.7911,
+    4.5172
+   ],
+   [
+    7,
+    "rover_cell_line_p_diag_m8",
+    0,
+    "03",
+    5.3172,
+    0.2235,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.013,
+    0.0085,
+    0.0,
+    0.0,
+    24.6461,
+    39.5649,
+    4.6756
+   ],
+   [
+    7,
+    "rover_cell_line_p_diag_m8",
+    1,
+    "03",
+    1.4877,
+    0.2257,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0061,
+    0.0043,
+    0.0023,
+    0.0,
+    13.2641,
+    22.6719,
+    4.3466
+   ],
+   [
+    7,
+    "rover_cell_line_p_diag_m8",
+    2,
+    "03",
+    5.3508,
+    0.2304,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0075,
+    0.0065,
+    0.0,
+    0.0,
+    21.8106,
+    39.8418,
+    3.3901
+   ],
+   [
+    7,
+    "rover_cell_line_p_diag_m8",
+    3,
+    "03",
+    2.5269,
+    0.2245,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0058,
+    0.0039,
+    0.0,
+    0.0,
+    16.6422,
+    26.5262,
+    4.4553
+   ],
+   [
+    7,
+    "rover_cell_line_p_diag_m8",
+    4,
+    "03",
+    2.6352,
+    0.228,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.012,
+    0.0115,
+    0.0005,
+    0.0,
+    23.0474,
+    36.6627,
+    4.9056
+   ],
+   [
+    7,
+    "rover_cell_line_p_diag_m8",
+    5,
+    "03",
+    6.7881,
+    0.2237,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0002,
+    0.0022,
+    0.002,
+    0.0,
+    0.0,
+    6.2495,
+    9.8502,
+    1.2895
+   ],
+   [
+    7,
+    "rover_cell_line_p_diag_m8",
+    6,
+    "03",
+    8.7833,
+    0.21,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0047,
+    0.0022,
+    0.0,
+    0.0,
+    10.1642,
+    18.7574,
+    4.2834
+   ],
+   [
+    7,
+    "rover_cell_line_p_diag_m8",
+    7,
+    "03",
+    4.5901,
+    0.2673,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0024,
+    0.0012,
+    0.0,
+    0.0,
+    4.5097,
+    8.3166,
+    4.7653
+   ],
+   [
+    9,
+    "rover_cell_line_p_diag_m8",
+    0,
+    "03",
+    4.2837,
+    0.2297,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0077,
+    0.0035,
+    0.0,
+    0.0,
+    24.9229,
+    39.7884,
+    4.658
+   ],
+   [
+    9,
+    "rover_cell_line_p_diag_m8",
+    1,
+    "03",
+    6.9093,
+    0.2554,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0078,
+    0.0057,
+    0.0,
+    0.0,
+    20.0298,
+    35.2074,
+    4.0946
+   ],
+   [
+    9,
+    "rover_cell_line_p_diag_m8",
+    2,
+    "03",
+    8.1412,
+    0.2251,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0045,
+    0.0034,
+    0.0,
+    0.0,
+    14.0522,
+    23.3434,
+    2.7668
+   ],
+   [
+    9,
+    "rover_cell_line_p_diag_m8",
+    3,
+    "03",
+    8.547,
+    0.2421,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0026,
+    0.0023,
+    0.0,
+    0.0,
+    23.0572,
+    40.2531,
+    3.2222
+   ],
+   [
+    9,
+    "rover_cell_line_p_diag_m8",
+    4,
+    "03",
+    1.1585,
+    0.2604,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0051,
+    0.0049,
+    0.0,
+    0.0,
+    20.871,
+    35.5677,
+    2.8722
+   ],
+   [
+    9,
+    "rover_cell_line_p_diag_m8",
+    5,
+    "03",
+    4.054,
+    0.21,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0052,
+    0.0046,
+    0.0,
+    0.0,
+    17.2244,
+    31.6234,
+    0.4915
+   ],
+   [
+    9,
+    "rover_cell_line_p_diag_m8",
+    6,
+    "03",
+    4.4738,
+    0.2483,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0007,
+    0.0005,
+    0.0,
+    0.0,
+    1.3658,
+    2.4938,
+    3.7129
+   ],
+   [
+    9,
+    "rover_cell_line_p_diag_m8",
+    7,
+    "03",
+    2.9285,
+    0.2027,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0066,
+    0.004,
+    0.0,
+    0.0,
+    13.4166,
+    22.9123,
+    4.9049
+   ],
+   [
+    11,
+    "rover_cell_line_p_diag_m8",
+    0,
+    "03",
+    2.9905,
+    0.229,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.01,
+    0.0055,
+    0.0,
+    0.0,
+    19.6949,
+    31.6556,
+    2.5191
+   ],
+   [
+    11,
+    "rover_cell_line_p_diag_m8",
+    1,
+    "03",
+    4.3819,
+    0.2291,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.004,
+    0.0018,
+    0.0,
+    0.0,
+    7.7611,
+    14.3168,
+    4.0186
+   ],
+   [
+    11,
+    "rover_cell_line_p_diag_m8",
+    2,
+    "03",
+    7.1411,
+    0.2218,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0117,
+    0.0081,
+    0.0,
+    0.0,
+    19.806,
+    34.5908,
+    1.9711
+   ],
+   [
+    11,
+    "rover_cell_line_p_diag_m8",
+    3,
+    "03",
+    6.2286,
+    0.2127,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0127,
+    0.0055,
+    0.0,
+    0.0,
+    24.6799,
+    44.1383,
+    4.0171
+   ],
+   [
+    11,
+    "rover_cell_line_p_diag_m8",
+    4,
+    "03",
+    6.994,
+    0.2398,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0023,
+    0.0002,
+    0.0,
+    0.0,
+    7.0787,
+    12.0729,
+    4.5623
+   ],
+   [
+    11,
+    "rover_cell_line_p_diag_m8",
+    5,
+    "03",
+    3.7994,
+    0.2691,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0004,
+    0.0089,
+    0.0049,
+    0.0,
+    0.0,
+    21.7197,
+    39.3325,
+    4.7563
+   ],
+   [
+    11,
+    "rover_cell_line_p_diag_m8",
+    6,
+    "03",
+    1.5579,
+    0.2138,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0001,
+    0.0077,
+    0.0027,
+    0.0,
+    0.0,
+    14.984,
+    25.7395,
+    4.8661
+   ],
+   [
+    11,
+    "rover_cell_line_p_diag_m8",
+    7,
+    "03",
+    2.6895,
+    0.2522,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0089,
+    0.0046,
+    0.0,
+    0.0,
+    17.9033,
+    30.0787,
+    1.9388
+   ],
+   [
+    12,
+    "rover_cell_line_p_diag",
+    0,
+    "03",
+    8.6461,
+    0.2064,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0045,
+    0.0033,
+    0.0015,
+    0.0,
+    10.7804,
+    19.4837,
+    4.7618
+   ],
+   [
+    12,
+    "rover_cell_line_p_diag",
+    1,
+    "03",
+    3.805,
+    0.2091,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0103,
+    0.0037,
+    0.0011,
+    0.0,
+    24.6328,
+    38.7654,
+    3.9918
+   ],
+   [
+    12,
+    "rover_cell_line_p_diag",
+    2,
+    "03",
+    4.5113,
+    0.2252,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0002,
+    0.0053,
+    0.0022,
+    0.0,
+    0.0,
+    12.4238,
+    22.6688,
+    2.4854
+   ],
+   [
+    12,
+    "rover_cell_line_p_diag",
+    3,
+    "03",
+    5.1993,
+    0.2351,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0106,
+    0.0065,
+    0.0,
+    0.0,
+    21.0018,
+    38.6482,
+    3.9992
+   ],
+   [
+    12,
+    "rover_cell_line_p_diag",
+    4,
+    "03",
+    8.7073,
+    0.2025,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0081,
+    0.0054,
+    0.0,
+    0.0,
+    16.3738,
+    25.7064,
+    1.7417
+   ],
+   [
+    12,
+    "rover_cell_line_p_diag",
+    5,
+    "03",
+    8.5431,
+    0.2376,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0015,
+    0.0012,
+    0.0,
+    0.0,
+    3.9415,
+    6.7503,
+    4.5396
+   ],
+   [
+    12,
+    "rover_cell_line_p_diag",
+    6,
+    "03",
+    7.05,
+    0.2029,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0002,
+    0.019,
+    0.011,
+    0.0092,
+    0.0,
+    22.0811,
+    36.1078,
+    1.6872
+   ],
+   [
+    12,
+    "rover_cell_line_p_diag",
+    7,
+    "03",
+    5.8669,
+    0.2361,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0025,
+    0.0019,
+    0.0,
+    0.0,
+    7.8602,
+    12.8709,
+    3.4136
+   ],
+   [
+    12,
+    "rover_cell_line_p_diag",
+    8,
+    "03",
+    6.046,
+    0.2468,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    13.034,
+    0.0,
+    0.0,
+    0.0055,
+    0.0031,
+    0.0013,
+    0.0,
+    19.399,
+    35.758,
+    1.4997
+   ],
+   [
+    13,
+    "rover_cell_line_p_diag_m8",
+    0,
+    "03",
+    5.003,
+    0.2011,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0089,
+    0.0041,
+    0.0,
+    0.0,
+    17.9215,
+    31.3922,
+    4.2132
+   ],
+   [
+    13,
+    "rover_cell_line_p_diag_m8",
+    1,
+    "03",
+    3.0861,
+    0.2068,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0099,
+    0.0076,
+    0.0,
+    0.0,
+    23.8024,
+    39.4219,
+    3.6608
+   ],
+   [
+    13,
+    "rover_cell_line_p_diag_m8",
+    2,
+    "03",
+    5.926,
+    0.2079,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0051,
+    0.0051,
+    0.0,
+    0.0,
+    16.3039,
+    29.1314,
+    2.2731
+   ],
+   [
+    13,
+    "rover_cell_line_p_diag_m8",
+    3,
+    "03",
+    2.0388,
+    0.2336,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0028,
+    0.0024,
+    0.0,
+    0.0,
+    8.1693,
+    15.0687,
+    4.9519
+   ],
+   [
+    13,
+    "rover_cell_line_p_diag_m8",
+    4,
+    "03",
+    2.2346,
+    0.2319,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.002,
+    0.002,
+    0.0,
+    0.0,
+    12.0531,
+    21.0513,
+    3.426
+   ],
+   [
+    13,
+    "rover_cell_line_p_diag_m8",
+    5,
+    "03",
+    7.7665,
+    0.2357,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0001,
+    0.0131,
+    0.0071,
+    0.0,
+    0.0,
+    23.6127,
+    40.8302,
+    3.9326
+   ],
+   [
+    13,
+    "rover_cell_line_p_diag_m8",
+    6,
+    "03",
+    4.1606,
+    0.201,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0001,
+    0.0056,
+    0.0046,
+    0.0,
+    0.0,
+    14.0913,
+    25.7342,
+    4.7177
+   ],
+   [
+    13,
+    "rover_cell_line_p_diag_m8",
+    7,
+    "03",
+    3.8914,
+    0.2222,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0034,
+    0.0019,
+    0.0026,
+    0.0,
+    6.342,
+    11.628,
+    4.8625
+   ],
+   [
+    15,
+    "rover_cell_line_p_diag_m8",
+    0,
+    "03",
+    7.3538,
+    0.2179,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0114,
+    0.0072,
+    0.0,
+    0.0,
+    22.4146,
+    38.7415,
+    2.6911
+   ],
+   [
+    15,
+    "rover_cell_line_p_diag_m8",
+    1,
+    "03",
+    3.6758,
+    0.2521,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0115,
+    0.0057,
+    0.0,
+    0.0,
+    23.2165,
+    39.4408,
+    2.6751
+   ],
+   [
+    15,
+    "rover_cell_line_p_diag_m8",
+    2,
+    "03",
+    4.5356,
+    0.2207,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0093,
+    0.0052,
+    0.0,
+    0.0,
+    18.5217,
+    32.2309,
+    4.8851
+   ],
+   [
+    15,
+    "rover_cell_line_p_diag_m8",
+    3,
+    "03",
+    6.9732,
+    0.2261,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0091,
+    0.0039,
+    0.0021,
+    0.0,
+    17.7041,
+    29.8245,
+    4.2963
+   ],
+   [
+    15,
+    "rover_cell_line_p_diag_m8",
+    4,
+    "03",
+    7.5608,
+    0.2032,
+    0.0,
+    1.1792,
+    0.0001,
+    1.1792,
+    39.1991,
+    179.9103,
+    0.0,
+    1.6067,
+    0.6036,
+    0.0,
+    0.0,
+    23.0639,
+    40.6719,
+    3.0308
+   ],
+   [
+    15,
+    "rover_cell_line_p_diag_m8",
+    5,
+    "03",
+    0.8938,
+    0.2306,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0004,
+    0.0096,
+    0.0059,
+    0.0,
+    0.0,
+    23.0066,
+    36.8264,
+    2.9687
+   ],
+   [
+    15,
+    "rover_cell_line_p_diag_m8",
+    6,
+    "03",
+    6.7789,
+    0.2599,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    28.7399,
+    0.0,
+    0.0001,
+    0.0062,
+    0.0019,
+    0.0021,
+    0.0,
+    17.771,
+    31.9175,
+    4.8715
+   ],
+   [
+    15,
+    "rover_cell_line_p_diag_m8",
+    7,
+    "03",
+    7.7233,
+    0.2316,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.004,
+    0.0036,
+    0.0,
+    0.0,
+    8.5875,
+    14.2661,
+    1.6386
+   ],
+   [
+    16,
+    "rover_cell_line_p_diag",
+    0,
+    "03",
+    6.0211,
+    0.2211,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0136,
+    0.0073,
+    0.0,
+    0.0,
+    20.3107,
+    32.221,
+    2.8334
+   ],
+   [
+    16,
+    "rover_cell_line_p_diag",
+    1,
+    "03",
+    4.266,
+    0.2337,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0019,
+    0.0014,
+    0.0,
+    0.0,
+    4.953,
+    7.9822,
+    1.3287
+   ],
+   [
+    16,
+    "rover_cell_line_p_diag",
+    2,
+    "03",
+    3.5828,
+    0.2334,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0002,
+    0.0077,
+    0.0059,
+    0.0,
+    0.0,
+    18.4502,
+    34.0071,
+    4.2188
+   ],
+   [
+    16,
+    "rover_cell_line_p_diag",
+    3,
+    "03",
+    9.0803,
+    0.2144,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0044,
+    0.0039,
+    0.0,
+    0.0,
+    15.3751,
+    28.0383,
+    4.4103
+   ],
+   [
+    16,
+    "rover_cell_line_p_diag",
+    4,
+    "03",
+    4.629,
+    0.2471,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0064,
+    0.0029,
+    0.0,
+    0.0,
+    15.9054,
+    29.1632,
+    3.8562
+   ],
+   [
+    16,
+    "rover_cell_line_p_diag",
+    5,
+    "03",
+    5.609,
+    0.2462,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0033,
+    0.0023,
+    0.0,
+    0.0,
+    14.2988,
+    23.6377,
+    4.3955
+   ],
+   [
+    16,
+    "rover_cell_line_p_diag",
+    6,
+    "03",
+    2.1127,
+    0.2338,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0001,
+    0.0094,
+    0.0032,
+    0.0,
+    0.0,
+    20.1433,
+    33.147,
+    2.8003
+   ],
+   [
+    16,
+    "rover_cell_line_p_diag",
+    7,
+    "03",
+    9.2455,
+    0.2286,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0074,
+    0.0039,
+    0.0,
+    0.0,
+    15.8125,
+    25.1865,
+    3.2494
+   ],
+   [
+    16,
+    "rover_cell_line_p_diag",
+    8,
+    "03",
+    1.617,
+    0.2084,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0034,
+    0.0033,
+    0.0,
+    0.0,
+    13.4544,
+    24.46,
+    2.2337
+   ],
+   [
+    17,
+    "rover_cell_line_p_diag_m8",
+    0,
+    "03",
+    1.9158,
+    0.2553,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0105,
+    0.0064,
+    0.0,
+    0.0,
+    20.9824,
+    35.9775,
+    1.7402
+   ],
+   [
+    17,
+    "rover_cell_line_p_diag_m8",
+    1,
+    "03",
+    5.2515,
+    0.2212,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0001,
+    0.0039,
+    0.0039,
+    0.0,
+    0.0,
+    13.7543,
+    21.9535,
+    3.126
+   ],
+   [
+    17,
+    "rover_cell_line_p_diag_m8",
+    2,
+    "03",
+    4.5092,
+    0.2207,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0116,
+    0.0086,
+    0.0,
+    0.0,
+    22.1739,
+    35.3723,
+    1.3206
+   ],
+   [
+    17,
+    "rover_cell_line_p_diag_m8",
+    3,
+    "03",
+    4.3337,
+    0.2207,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0065,
+    0.0051,
+    0.0,
+    0.0,
+    12.2383,
+    21.7827,
+    4.4845
+   ],
+   [
+    17,
+    "rover_cell_line_p_diag_m8",
+    4,
+    "03",
+    6.0406,
+    0.2051,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.006,
+    0.0044,
+    0.0,
+    0.0,
+    18.2048,
+    29.4489,
+    0.9876
+   ],
+   [
+    17,
+    "rover_cell_line_p_diag_m8",
+    5,
+    "03",
+    4.3651,
+    0.2174,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0007,
+    0.0073,
+    0.0067,
+    0.0,
+    0.0,
+    24.7459,
+    39.6644,
+    4.113
+   ],
+   [
+    17,
+    "rover_cell_line_p_diag_m8",
+    6,
+    "03",
+    5.0215,
+    0.2009,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0023,
+    0.0008,
+    0.0,
+    0.0,
+    6.6344,
+    10.5667,
+    0.9362
+   ],
+   [
+    17,
+    "rover_cell_line_p_diag_m8",
+    7,
+    "03",
+    5.8751,
+    0.2273,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0046,
+    0.0032,
+    0.0,
+    0.0,
+    16.114,
+    25.7474,
+    1.8748
+   ]
+  ]
+ },
+ "largest_joint_closure": {
+  "bay": 15,
+  "type": "rover_cell_line_p_diag_m8",
+  "module": 6,
+  "rail": 6,
+  "hole": 25,
+  "mm": 1.9972,
+  "capture_mm": 3.65,
+  "fraction": 0.5472,
+  "terms": [
+   {
+    "term": "wind_gust (with the run's tilts in physics)",
+    "mm": 0.7996
+   },
+   {
+    "term": "module_hole_rows",
+    "mm": 0.7937
+   },
+   {
+    "term": "tube_bow",
+    "mm": 0.2599
+   },
+   {
+    "term": "rail_crosstalk (rail 6)",
+    "mm": 0.1131
+   },
+   {
+    "term": "rail_hand_eye (rail 6)",
+    "mm": -0.0904
+   },
+   {
+    "term": "physics and set_yaw: module yaw x hole",
+    "mm": -0.0467
+   },
+   {
+    "term": "kr210_approach",
+    "mm": 0.0432
+   },
+   {
+    "term": "rail_slot (rail 6)",
+    "mm": 0.0361
+   },
+   {
+    "term": "rail_arm_error (rail 6)",
+    "mm": 0.0327
+   },
+   {
+    "term": "rail_trueness (rail 6)",
+    "mm": 0.0321
+   },
+   {
+    "term": "module_hole_edge",
+    "mm": -0.0243
+   },
+   {
+    "term": "kr210_compliance",
+    "mm": 0.0192
+   },
+   {
+    "term": "kr210_fit",
+    "mm": 0.0173
+   },
+   {
+    "term": "physics: module 6 along as planned",
+    "mm": -0.0164
+   },
+   {
+    "term": "physics: rail 6 along",
+    "mm": 0.0145
+   },
+   {
+    "term": "kr210_crosstalk",
+    "mm": 0.0133
+   },
+   {
+    "term": "rail_repeatability (rail 6)",
+    "mm": 0.01
+   },
+   {
+    "term": "rail_thermal (rail 6)",
+    "mm": -0.0063
+   },
+   {
+    "term": "physics: rail yaw x hole",
+    "mm": -0.0062
+   },
+   {
+    "term": "rail_in_gripper (rail 6)",
+    "mm": 0.0039
+   },
+   {
+    "term": "kr210_trueness",
+    "mm": 0.0033
+   },
+   {
+    "term": "rail_fit (rail 6)",
+    "mm": -0.0023
+   },
+   {
+    "term": "rail_compliance (rail 6)",
+    "mm": -0.0017
+   },
+   {
+    "term": "kr210_repeatability",
+    "mm": -0.0004
+   }
+  ]
+ },
+ "largest_joint_closure_across": {
+  "bay": 1,
+  "type": "rover_cell_line_p_diag_m8",
+  "module": 1,
+  "rail": 1,
+  "hole": 4,
+  "mm": -0.5451,
+  "capture_mm": 1.95,
+  "fraction": 0.2795,
+  "terms": [
+   {
+    "term": "physics: module 1 across",
+    "mm": -0.1765
+   },
+   {
+    "term": "physics and set_yaw: module yaw x hole row",
+    "mm": -0.115
+   },
+   {
+    "term": "rail_arm_error (rail 1)",
+    "mm": -0.1124
+   },
+   {
+    "term": "rail_crosstalk (rail 1)",
+    "mm": -0.0589
+   },
+   {
+    "term": "kr210_compliance",
+    "mm": 0.0581
+   },
+   {
+    "term": "rail_trueness (rail 1)",
+    "mm": -0.0544
+   },
+   {
+    "term": "kr210_repeatability",
+    "mm": -0.0318
+   },
+   {
+    "term": "rail_hand_eye (rail 1)",
+    "mm": -0.0294
+   },
+   {
+    "term": "rail_in_gripper (rail 1)",
+    "mm": -0.0215
+   },
+   {
+    "term": "rail_repeatability (rail 1)",
+    "mm": -0.0209
+   },
+   {
+    "term": "kr210_approach",
+    "mm": -0.0188
+   },
+   {
+    "term": "kr210_fit",
+    "mm": 0.0102
+   },
+   {
+    "term": "physics: rail 1 across",
+    "mm": 0.0102
+   },
+   {
+    "term": "rail_fit (rail 1)",
+    "mm": 0.0083
+   },
+   {
+    "term": "kr210_crosstalk",
+    "mm": 0.0074
+   },
+   {
+    "term": "kr210_trueness",
+    "mm": 0.0021
+   },
+   {
+    "term": "rail_thermal (rail 1)",
+    "mm": -0.0013
+   },
+   {
+    "term": "rail_compliance (rail 1)",
+    "mm": -0.0004
+   }
+  ]
+ },
+ "assumed_spreads": {
+  "rows_ours": 28,
+  "rows": 64,
+  "ours": [
+   "module_lean",
+   "pallet_tilt",
+   "platform_tilt",
+   "platform_place",
+   "platform_settlement",
+   "rover_stop_along",
+   "rover_stop_across",
+   "rover_heading",
+   "pallet_place",
+   "module_lie",
+   "module_outline",
+   "module_hole_edge",
+   "tube_hole_along",
+   "tube_hole_across",
+   "rail_slot",
+   "kr210_approach",
+   "kr210_look_yaw",
+   "rail_arm_error",
+   "rail_in_gripper",
+   "rivet_arm_error",
+   "rivet_in_nose",
+   "rivet_slot_edges",
+   "nut_arm_error",
+   "wind_direction",
+   "glass_wet",
+   "tack_break_impulse",
+   "tack_break_time",
+   "tack_clamp"
+  ],
+  "left_out_rows": [
+   "temperature",
+   "dust_packaging",
+   "base_changing_tilt",
+   "tack_push_seat",
+   "tack_set_peak"
+  ],
+  "left_out_kinds": [
+   "tab_contact",
+   "strap_clamp",
+   "rivet_set",
+   "correction_posture"
+  ]
+ },
+ "faults": [
+  {
+   "bay": 2,
+   "layout": "rover_cell_line_p_diag",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 21,
+   "operation": "set module 0",
+   "arm": "module_arm_b",
+   "module": 0,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.2916,
+   "limit": 0.2632,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.2856,
+    "glass_wet": 0.2368,
+    "wind_gust": 0.006
+   }
+  },
+  {
+   "bay": 2,
+   "layout": "rover_cell_line_p_diag",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 41,
+   "operation": "set module 2",
+   "arm": "module_arm_b",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.2912,
+   "limit": 0.2632,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.2935,
+    "glass_wet": 0.2368,
+    "wind_gust": -0.0023
+   }
+  },
+  {
+   "bay": 2,
+   "layout": "rover_cell_line_p_diag",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 47,
+   "operation": "set module 1",
+   "arm": "module_arm_a",
+   "module": 1,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.3547,
+   "limit": 0.2632,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.3636,
+    "glass_wet": 0.2368,
+    "wind_gust": -0.009
+   }
+  },
+  {
+   "bay": 2,
+   "layout": "rover_cell_line_p_diag",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 76,
+   "operation": "set module 3",
+   "arm": "module_arm_a",
+   "module": 3,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.3441,
+   "limit": 0.2632,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.3464,
+    "glass_wet": 0.2368,
+    "wind_gust": -0.0024
+   }
+  },
+  {
+   "bay": 2,
+   "layout": "rover_cell_line_p_diag",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 99,
+   "operation": "set module 6",
+   "arm": "module_arm_b",
+   "module": 6,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.3646,
+   "limit": 0.2632,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.3597,
+    "glass_wet": 0.2368,
+    "wind_gust": 0.0049
+   }
+  },
+  {
+   "bay": 2,
+   "layout": "rover_cell_line_p_diag",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 105,
+   "operation": "set module 5",
+   "arm": "module_arm_a",
+   "module": 5,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.369,
+   "limit": 0.2632,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.3677,
+    "glass_wet": 0.2368,
+    "wind_gust": 0.0013
+   }
+  },
+  {
+   "bay": 2,
+   "layout": "rover_cell_line_p_diag",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 122,
+   "operation": "set module 8",
+   "arm": "module_arm_b",
+   "module": 8,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.2699,
+   "limit": 0.2632,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.271,
+    "glass_wet": 0.2368,
+    "wind_gust": -0.0011
+   }
+  },
+  {
+   "bay": 2,
+   "layout": "rover_cell_line_p_diag",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 128,
+   "operation": "set module 7",
+   "arm": "module_arm_a",
+   "module": 7,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.3523,
+   "limit": 0.2632,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.3493,
+    "glass_wet": 0.2368,
+    "wind_gust": 0.003
+   }
+  },
+  {
+   "bay": 3,
+   "layout": "rover_cell_line_p_diag_m8",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 21,
+   "operation": "set module 0",
+   "arm": "module_arm_b",
+   "module": 0,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.2795,
+   "limit": 0.2189,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.2856,
+    "glass_wet": 0.2811,
+    "wind_gust": -0.0061
+   }
+  },
+  {
+   "bay": 3,
+   "layout": "rover_cell_line_p_diag_m8",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 41,
+   "operation": "set module 2",
+   "arm": "module_arm_b",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.2936,
+   "limit": 0.2189,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.2935,
+    "glass_wet": 0.2811,
+    "wind_gust": 0.0001
+   }
+  },
+  {
+   "bay": 3,
+   "layout": "rover_cell_line_p_diag_m8",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 47,
+   "operation": "set module 1",
+   "arm": "module_arm_a",
+   "module": 1,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.37,
+   "limit": 0.2189,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.3636,
+    "glass_wet": 0.2811,
+    "wind_gust": 0.0064
+   }
+  },
+  {
+   "bay": 3,
+   "layout": "rover_cell_line_p_diag_m8",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 70,
+   "operation": "set module 4",
+   "arm": "module_arm_b",
+   "module": 4,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.2469,
+   "limit": 0.2189,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "glass_wet": 0.2811,
+    "physics: the grip's load as planned": 0.2467,
+    "wind_gust": 0.0002
+   }
+  },
+  {
+   "bay": 3,
+   "layout": "rover_cell_line_p_diag_m8",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 76,
+   "operation": "set module 3",
+   "arm": "module_arm_a",
+   "module": 3,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.3477,
+   "limit": 0.2189,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.3464,
+    "glass_wet": 0.2811,
+    "wind_gust": 0.0013
+   }
+  },
+  {
+   "bay": 3,
+   "layout": "rover_cell_line_p_diag_m8",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 102,
+   "operation": "set module 5",
+   "arm": "module_arm_a",
+   "module": 5,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.3792,
+   "limit": 0.2189,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.3786,
+    "glass_wet": 0.2811,
+    "wind_gust": 0.0006
+   }
+  },
+  {
+   "bay": 3,
+   "layout": "rover_cell_line_p_diag_m8",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 117,
+   "operation": "set module 7",
+   "arm": "module_arm_a",
+   "module": 7,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.3732,
+   "limit": 0.2189,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.372,
+    "glass_wet": 0.2811,
+    "wind_gust": 0.0012
+   }
+  },
+  {
+   "bay": 4,
+   "layout": "rover_cell_line_p_diag",
+   "kind": "tack_corner_lift",
+   "outcome": "line_stops",
+   "step": 50,
+   "operation": "rivet 1/1",
+   "arm": "rivet_arm_1b",
+   "module": 1,
+   "rail": 1,
+   "hole": 5,
+   "value": 4.9837,
+   "limit": 0.67,
+   "unit": "mm, the finish hole's clip off its rail while its rivet is in it",
+   "cause": "wind_gust (in the tacked stage)",
+   "draw": {
+    "wind_gust (in the tacked stage)": 4.9837
+   }
+  },
+  {
+   "bay": 5,
+   "layout": "rover_cell_line_p_diag_m8",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 21,
+   "operation": "set module 0",
+   "arm": "module_arm_b",
+   "module": 0,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.2854,
+   "limit": 0.2142,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "glass_wet": 0.2858,
+    "physics: the grip's load as planned": 0.2856,
+    "wind_gust": -0.0002
+   }
+  },
+  {
+   "bay": 5,
+   "layout": "rover_cell_line_p_diag_m8",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 41,
+   "operation": "set module 2",
+   "arm": "module_arm_b",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.3016,
+   "limit": 0.2142,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.2935,
+    "glass_wet": 0.2858,
+    "wind_gust": 0.0081
+   }
+  },
+  {
+   "bay": 5,
+   "layout": "rover_cell_line_p_diag_m8",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 47,
+   "operation": "set module 1",
+   "arm": "module_arm_a",
+   "module": 1,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.3625,
+   "limit": 0.2142,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.3636,
+    "glass_wet": 0.2858,
+    "wind_gust": -0.0012
+   }
+  },
+  {
+   "bay": 5,
+   "layout": "rover_cell_line_p_diag_m8",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 70,
+   "operation": "set module 4",
+   "arm": "module_arm_b",
+   "module": 4,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.2491,
+   "limit": 0.2142,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "glass_wet": 0.2858,
+    "physics: the grip's load as planned": 0.2467,
+    "wind_gust": 0.0024
+   }
+  },
+  {
+   "bay": 5,
+   "layout": "rover_cell_line_p_diag_m8",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 76,
+   "operation": "set module 3",
+   "arm": "module_arm_a",
+   "module": 3,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.3423,
+   "limit": 0.2142,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.3464,
+    "glass_wet": 0.2858,
+    "wind_gust": -0.0041
+   }
+  },
+  {
+   "bay": 5,
+   "layout": "rover_cell_line_p_diag_m8",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 102,
+   "operation": "set module 5",
+   "arm": "module_arm_a",
+   "module": 5,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.3824,
+   "limit": 0.2142,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.3786,
+    "glass_wet": 0.2858,
+    "wind_gust": 0.0038
+   }
+  },
+  {
+   "bay": 5,
+   "layout": "rover_cell_line_p_diag_m8",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 117,
+   "operation": "set module 7",
+   "arm": "module_arm_a",
+   "module": 7,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.3791,
+   "limit": 0.2142,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.372,
+    "glass_wet": 0.2858,
+    "wind_gust": 0.0071
+   }
+  },
+  {
+   "bay": 8,
+   "layout": "rover_cell_line_p_diag",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 21,
+   "operation": "set module 0",
+   "arm": "module_arm_b",
+   "module": 0,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.2888,
+   "limit": 0.2009,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "glass_wet": 0.2991,
+    "physics: the grip's load as planned": 0.2856,
+    "wind_gust": 0.0031
+   }
+  },
+  {
+   "bay": 8,
+   "layout": "rover_cell_line_p_diag",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 41,
+   "operation": "set module 2",
+   "arm": "module_arm_b",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.3086,
+   "limit": 0.2009,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "glass_wet": 0.2991,
+    "physics: the grip's load as planned": 0.2935,
+    "wind_gust": 0.0151
+   }
+  },
+  {
+   "bay": 8,
+   "layout": "rover_cell_line_p_diag",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 47,
+   "operation": "set module 1",
+   "arm": "module_arm_a",
+   "module": 1,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.3651,
+   "limit": 0.2009,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.3636,
+    "glass_wet": 0.2991,
+    "wind_gust": 0.0015
+   }
+  },
+  {
+   "bay": 8,
+   "layout": "rover_cell_line_p_diag",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 70,
+   "operation": "set module 4",
+   "arm": "module_arm_b",
+   "module": 4,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.2469,
+   "limit": 0.2009,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "glass_wet": 0.2991,
+    "physics: the grip's load as planned": 0.2467,
+    "wind_gust": 0.0002
+   }
+  },
+  {
+   "bay": 8,
+   "layout": "rover_cell_line_p_diag",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 76,
+   "operation": "set module 3",
+   "arm": "module_arm_a",
+   "module": 3,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.3496,
+   "limit": 0.2009,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.3464,
+    "glass_wet": 0.2991,
+    "wind_gust": 0.0032
+   }
+  },
+  {
+   "bay": 8,
+   "layout": "rover_cell_line_p_diag",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 99,
+   "operation": "set module 6",
+   "arm": "module_arm_b",
+   "module": 6,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.357,
+   "limit": 0.2009,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.3597,
+    "glass_wet": 0.2991,
+    "wind_gust": -0.0027
+   }
+  },
+  {
+   "bay": 8,
+   "layout": "rover_cell_line_p_diag",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 105,
+   "operation": "set module 5",
+   "arm": "module_arm_a",
+   "module": 5,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.3858,
+   "limit": 0.2009,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.3677,
+    "glass_wet": 0.2991,
+    "wind_gust": 0.0182
+   }
+  },
+  {
+   "bay": 8,
+   "layout": "rover_cell_line_p_diag",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 122,
+   "operation": "set module 8",
+   "arm": "module_arm_b",
+   "module": 8,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.2798,
+   "limit": 0.2009,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "glass_wet": 0.2991,
+    "physics: the grip's load as planned": 0.271,
+    "wind_gust": 0.0088
+   }
+  },
+  {
+   "bay": 8,
+   "layout": "rover_cell_line_p_diag",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 128,
+   "operation": "set module 7",
+   "arm": "module_arm_a",
+   "module": 7,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.3495,
+   "limit": 0.2009,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.3493,
+    "glass_wet": 0.2991,
+    "wind_gust": 0.0002
+   }
+  },
+  {
+   "bay": 10,
+   "layout": "rover_cell_line_p_diag",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 21,
+   "operation": "set module 0",
+   "arm": "module_arm_b",
+   "module": 0,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.2847,
+   "limit": 0.2233,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.2856,
+    "glass_wet": 0.2767,
+    "wind_gust": -0.0009
+   }
+  },
+  {
+   "bay": 10,
+   "layout": "rover_cell_line_p_diag",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 41,
+   "operation": "set module 2",
+   "arm": "module_arm_b",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.2974,
+   "limit": 0.2233,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.2935,
+    "glass_wet": 0.2767,
+    "wind_gust": 0.0038
+   }
+  },
+  {
+   "bay": 10,
+   "layout": "rover_cell_line_p_diag",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 47,
+   "operation": "set module 1",
+   "arm": "module_arm_a",
+   "module": 1,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.3589,
+   "limit": 0.2233,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.3636,
+    "glass_wet": 0.2767,
+    "wind_gust": -0.0047
+   }
+  },
+  {
+   "bay": 10,
+   "layout": "rover_cell_line_p_diag",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 70,
+   "operation": "set module 4",
+   "arm": "module_arm_b",
+   "module": 4,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.2606,
+   "limit": 0.2233,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "glass_wet": 0.2767,
+    "physics: the grip's load as planned": 0.2467,
+    "wind_gust": 0.0139
+   }
+  },
+  {
+   "bay": 10,
+   "layout": "rover_cell_line_p_diag",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 76,
+   "operation": "set module 3",
+   "arm": "module_arm_a",
+   "module": 3,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.3482,
+   "limit": 0.2233,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.3464,
+    "glass_wet": 0.2767,
+    "wind_gust": 0.0018
+   }
+  },
+  {
+   "bay": 10,
+   "layout": "rover_cell_line_p_diag",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 99,
+   "operation": "set module 6",
+   "arm": "module_arm_b",
+   "module": 6,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.3582,
+   "limit": 0.2233,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.3597,
+    "glass_wet": 0.2767,
+    "wind_gust": -0.0015
+   }
+  },
+  {
+   "bay": 10,
+   "layout": "rover_cell_line_p_diag",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 105,
+   "operation": "set module 5",
+   "arm": "module_arm_a",
+   "module": 5,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.3657,
+   "limit": 0.2233,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.3677,
+    "glass_wet": 0.2767,
+    "wind_gust": -0.0019
+   }
+  },
+  {
+   "bay": 10,
+   "layout": "rover_cell_line_p_diag",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 122,
+   "operation": "set module 8",
+   "arm": "module_arm_b",
+   "module": 8,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.2757,
+   "limit": 0.2233,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "glass_wet": 0.2767,
+    "physics: the grip's load as planned": 0.271,
+    "wind_gust": 0.0047
+   }
+  },
+  {
+   "bay": 10,
+   "layout": "rover_cell_line_p_diag",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 128,
+   "operation": "set module 7",
+   "arm": "module_arm_a",
+   "module": 7,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.3507,
+   "limit": 0.2233,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.3493,
+    "glass_wet": 0.2767,
+    "wind_gust": 0.0014
+   }
+  },
+  {
+   "bay": 14,
+   "layout": "rover_cell_line_p_diag",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 21,
+   "operation": "set module 0",
+   "arm": "module_arm_b",
+   "module": 0,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.2858,
+   "limit": 0.2202,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.2856,
+    "glass_wet": 0.2798,
+    "wind_gust": 0.0002
+   }
+  },
+  {
+   "bay": 14,
+   "layout": "rover_cell_line_p_diag",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 41,
+   "operation": "set module 2",
+   "arm": "module_arm_b",
+   "module": 2,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.293,
+   "limit": 0.2202,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.2935,
+    "glass_wet": 0.2798,
+    "wind_gust": -0.0005
+   }
+  },
+  {
+   "bay": 14,
+   "layout": "rover_cell_line_p_diag",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 47,
+   "operation": "set module 1",
+   "arm": "module_arm_a",
+   "module": 1,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.3639,
+   "limit": 0.2202,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.3636,
+    "glass_wet": 0.2798,
+    "wind_gust": 0.0003
+   }
+  },
+  {
+   "bay": 14,
+   "layout": "rover_cell_line_p_diag",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 70,
+   "operation": "set module 4",
+   "arm": "module_arm_b",
+   "module": 4,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.2476,
+   "limit": 0.2202,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "glass_wet": 0.2798,
+    "physics: the grip's load as planned": 0.2467,
+    "wind_gust": 0.0009
+   }
+  },
+  {
+   "bay": 14,
+   "layout": "rover_cell_line_p_diag",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 76,
+   "operation": "set module 3",
+   "arm": "module_arm_a",
+   "module": 3,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.353,
+   "limit": 0.2202,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.3464,
+    "glass_wet": 0.2798,
+    "wind_gust": 0.0065
+   }
+  },
+  {
+   "bay": 14,
+   "layout": "rover_cell_line_p_diag",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 99,
+   "operation": "set module 6",
+   "arm": "module_arm_b",
+   "module": 6,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.3598,
+   "limit": 0.2202,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.3597,
+    "glass_wet": 0.2798,
+    "wind_gust": 0.0001
+   }
+  },
+  {
+   "bay": 14,
+   "layout": "rover_cell_line_p_diag",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 105,
+   "operation": "set module 5",
+   "arm": "module_arm_a",
+   "module": 5,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.3691,
+   "limit": 0.2202,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.3677,
+    "glass_wet": 0.2798,
+    "wind_gust": 0.0014
+   }
+  },
+  {
+   "bay": 14,
+   "layout": "rover_cell_line_p_diag",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 122,
+   "operation": "set module 8",
+   "arm": "module_arm_b",
+   "module": 8,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.2734,
+   "limit": 0.2202,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "glass_wet": 0.2798,
+    "physics: the grip's load as planned": 0.271,
+    "wind_gust": 0.0024
+   }
+  },
+  {
+   "bay": 14,
+   "layout": "rover_cell_line_p_diag",
+   "kind": "grip_slip",
+   "outcome": "line_stops",
+   "step": 128,
+   "operation": "set module 7",
+   "arm": "module_arm_a",
+   "module": 7,
+   "rail": -1,
+   "hole": -1,
+   "value": 0.3457,
+   "limit": 0.2202,
+   "unit": "friction the cups need, against the glass's",
+   "cause": "glass_wet",
+   "draw": {
+    "physics: the grip's load as planned": 0.3493,
+    "glass_wet": 0.2798,
+    "wind_gust": -0.0035
+   }
+  },
+  {
+   "bay": 15,
+   "layout": "rover_cell_line_p_diag_m8",
+   "kind": "tack_corner_lift",
+   "outcome": "line_stops",
+   "step": 74,
+   "operation": "rivet 4/2",
+   "arm": "rivet_arm_0a",
+   "module": 4,
+   "rail": 5,
+   "hole": 18,
+   "value": 1.1792,
+   "limit": 0.67,
+   "unit": "mm, the finish hole's clip off its rail while its rivet is in it",
+   "cause": "wind_gust (in the tacked stage)",
+   "draw": {
+    "wind_gust (in the tacked stage)": 1.1792
+   }
+  }
+ ]
+}
