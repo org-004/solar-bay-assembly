@@ -10,11 +10,11 @@ each rail level and at its nominal place inside its tab's play while its strap i
 
 ## How to run it
 
-Each figure below is one count of the chosen line P (v58) at seed 1, 153 modules (nine bays of
-9 and nine of 8), about 25 minutes at `--threads 4` (`layout/scorecard.md`, "Faults per 1,000
-modules"):
+Each figure below is one count of line Q (v60, chosen since task 475) at seed 1, 153 modules
+(nine bays of 9 and nine of 8), 17-28 minutes at `--threads 4` (`layout/scorecard.md`, "Faults
+per 1,000 modules"):
 
-    bazel run --config=opt //physics:count_faults -- --slots 7.1x13.5 --threads 4 [variant]
+    bazel run --config=opt //physics:count_faults -- rover_cell_line_q --slots 7.1x13.5 --threads 4 [variant]
 
 | Variant flags | Holes | Rail station |
 |---|---|---|
@@ -53,48 +53,58 @@ a rail released turned otherwise than the rule holds it fails (AC3).
   0.5° rule on line P's bay of 8 as planned. `run_physics` and its records are unchanged.
 - **The faults** (`rover_cell/faults/fault_kinds.csv`, `captures.csv`): `pins_across` (the
   module fitted across to its two rails' tops as its set look sees them; each side's pins
-  within ±2.20 of their rail's slots), `rail_roll` (a module's two rails' turns round the tube
+  within task 438's ±1.95 of their rail's slots, `bay/rivet.h`), `rail_roll` (a module's two rails' turns round the tube
   more than 0.5° apart: 427's rule, CS manual v3.3 §6.4, one capture row), and
   `rail_tab_unseated` read against the hole (its play by the tab's width). Along, the existing
   `joint_closed` now has the hole's shift in its terms.
 
-## Results (line P, seed 1, 153 modules; R3)
+## Results (R3)
 
-<!-- results -->
-| Holes | Station | Tab | Modules | Faults | per 1,000 | hole-scatter faults (pins across / along / roll / tab) | per 1,000 | other faults |
-|---|---|---|---|---|---|---|---|---|
-| class 2 (±1) | follow | 12 mm | 153 | 74 | 483.7 | 0 / 0 / 25 / 0 | 163.4 | grip_slip 49 |
-| class 2 (±1) | level | 12 mm | 153 | 49 | 320.3 | 0 / 0 / 0 / 0 | 0.0 | grip_slip 49 |
-| class 1 (±2) | follow | 12 mm | 153 | 109 | 712.4 | 1 / 0 / 59 / 0 | 392.2 | grip_slip 49 |
-| class 1 (±2) | level | 12 mm | 153 | 64 | 418.3 | 0 / 0 / 15 / 0 | 98.0 | grip_slip 49 |
-| class 2 (±1) | level | 10 mm | 153 | 49 | 320.3 | 0 / 0 / 0 / 0 | 0.0 | grip_slip 49 |
-| class 1 (±2) | level | 10 mm | 153 | 49 | 320.3 | 0 / 0 / 0 / 0 | 0.0 | grip_slip 49 |
-<!-- results:end -->
+Line Q, seed 1, 153 modules each:
 
-All faults not of a hole kind are 419's `grip_slip` on wet glass (49, unchanged: 6 of 18 bays
-drawn wet); a module that slipped is not checked further, so the hole kinds are checked on the
-other 104 modules. No count shows a collision, a clearance under C16 or a motor at its limit:
-the least clearance in physics is 53.018 mm against 50 in every count (module_arm_a taking
-module 5 of the bay of 8), unchanged.
+| Holes | Rail station | Tab | Faults in 153 modules | per 1,000 | Hole-scatter faults: pins across / along / roll / tab | per 1,000 | Other faults |
+|---|---|---|---|---|---|---|---|
+| class 2 (±1) | follow | 12 mm | 74 | 483.7 | 0 / 0 / 23 / 0 | 150.3 | grip_slip 51 |
+| class 2 (±1) | level | 12 mm | 51 | 333.3 | 0 / 0 / 0 / 0 | 0.0 | grip_slip 51 |
+| class 1 (±2) | follow | 12 mm | 113 | 738.6 | 5 / 0 / 57 / 0 | 405.2 | grip_slip 51 |
+| class 1 (±2) | level | 12 mm | 65 | 424.8 | 0 / 0 / 14 / 0 | 91.5 | grip_slip 51 |
+| class 1 (±2) | level | 10 mm | 51 | 333.3 | 0 / 0 / 0 / 0 | 0.0 | grip_slip 51 |
 
-- **Before (follow)**: class 2 holes give 25 `rail_roll` faults (163.4 a 1,000 modules; 240 a
-  1,000 of the modules checked, as 427's 250.6), class 1 59 and one `pins_across`.
+All faults not of a hole kind are 419's `grip_slip` on wet glass (51 on Q, as task 430 counted
+it); a module that slipped is not checked further, so the hole kinds are checked on the other
+102 modules. No count shows a collision, a clearance under C16 or a motor at its limit: the least
+clearance in physics is 52.240 mm against 50 (module_arm_a setting module 5 of the bay of 8),
+52.214 with class 1 holes followed (rail_arm_0 setting rail 6).
+
+- **Before (follow)**: class 2 holes give 23 `rail_roll` faults (150.3 a 1,000 modules; 225 a
+  1,000 of the modules checked, as 427's 250.6), class 1 57 and 5 `pins_across`.
 - **After (level)**: class 2 holes give none (fewer than 3 in 153; 427 has 0.02 a 1,000 with no
-  look error kept, and keeping 0.34 mm costs roll room, so a few a 1,000 are not ruled out); the
+  look error kept, and keeping 0.34 mm costs roll room, so a few a 1,000 are not ruled out). The
   tightest margins are the tab across, 0.060 mm of 0.928 (bay 1 of 8, rail 1), and the rails'
-  relative roll, 0.182° of 0.5°. Class 1 holes still give 15 `rail_roll` (98.0 a 1,000).
+  relative roll, 0.182° of 0.5°. Class 1 holes still give 14 `rail_roll` (91.5 a 1,000).
 - **The 10 mm tab** (R4) takes class 1 holes to 0: its ±1.928 across leaves the station room to
-  hold every rail level (largest relative roll 0.066° with class 1 holes, 0.014° with class 2;
-  tab across 1.671 of 1.928).
+  hold every rail level (largest relative roll 0.066°; tab across 1.671 of 1.928).
 
-Gates (no layout, plan or mass changed): 16.034 s a module over the mix (< 18.0), platforms
-5,554.6 / 4,737.2 kg (≤ 10,700 each), as v58 registered them.
+Line P (v58), counted the same way before task 438's fix to the pallet's hold and with the
+across capture at 2.20 mm (this task's first counts; the branch's history holds the code):
+
+| Holes | Rail station | Tab | Faults in 153 modules | per 1,000 | Hole-scatter faults: pins across / along / roll / tab | per 1,000 | Other faults |
+|---|---|---|---|---|---|---|---|
+| class 2 (±1) | follow | 12 mm | 74 | 483.7 | 0 / 0 / 25 / 0 | 163.4 | grip_slip 49 |
+| class 2 (±1) | level | 12 mm | 49 | 320.3 | 0 / 0 / 0 / 0 | 0.0 | grip_slip 49 |
+| class 1 (±2) | follow | 12 mm | 109 | 712.4 | 1 / 0 / 59 / 0 | 392.2 | grip_slip 49 |
+| class 1 (±2) | level | 12 mm | 64 | 418.3 | 0 / 0 / 15 / 0 | 98.0 | grip_slip 49 |
+| class 2 (±1) | level | 10 mm | 49 | 320.3 | 0 / 0 / 0 / 0 | 0.0 | grip_slip 49 |
+| class 1 (±2) | level | 10 mm | 49 | 320.3 | 0 / 0 / 0 / 0 | 0.0 | grip_slip 49 |
+
+Gates (no layout, plan or mass changed): line Q 16.337 s a module over the mix (< 18.0),
+platforms 7,104.9 / 6,287.5 kg (≤ 10,700 each), as v60 registered them.
 
 ## R4: the 10 mm tab (rail tab 10 x 2 x 6)
 
 - **Faults**: above. With class 2 holes the 12 mm tab already gives none; with class 1 holes the
   10 mm tab removes the 15 roll faults the 12 mm tab leaves.
-- **The rail's hold before the strap**: on line P each rail arm holds its rail until its strap's
+- **The rail's hold before the strap**: on lines P and Q each rail arm holds its rail until its strap's
   bolt is run (`rails_held`), so the tab does not hold the rail before the strap. Were a rail let
   go before its strap (as on the module-arm lines of 260-263), the tab is its only stop: the
   10 mm tab lets it turn 1.79° round the tube (0.86° with 12 mm) and slide 3.90 mm along (2.61),

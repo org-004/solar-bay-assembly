@@ -489,7 +489,7 @@ layout, its plan or the tables change.
   inside its tab's play less `rail_hold_keep` and turns it round the tube only by what its hole
   lies beyond; `--rail-hold follow` sets the tab at the hole's centre (the station before 428).
   On a `rails_held` line the rail is held by its strap where the gripper lets it go. New kinds:
-  `pins_across` (a module fitted across to its two rails' tops, +/-2.20) and `rail_roll` (its two
+  `pins_across` (a module fitted across to its two rails' tops, within task 438's 1.95 mm) and `rail_roll` (its two
   rails more than 0.5 deg apart round the tube, task 427's rule). `--tab 10` is 424's narrower
   tab. A record with `rail_hold` other than level or `tab_mm` other than 12 is never the KPI's.
 - **P1, `assumed_spreads`.** The drawn rows whose basis is ours, and what is left out.

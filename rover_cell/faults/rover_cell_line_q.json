@@ -19,7 +19,11 @@
  "seed": 1,
  "zero": false,
  "scale": {},
- "tables_sha256": "4df3c71ad1ff51bfc5cca79d7dd0718217872536df74788352f24a065d1a27771a35b4dc837c975406908a5a4e7de2182e6b3df8905149e7efeb771abca83cec6819ec54849a3c9e5e24e359245b154db99579b5e493dac86c0d2ad11f9e1d0c",
+ "hole_scatter_faults": {},
+ "tables_sha256": "c9a4847b7bfbc37158c1f4d6538f19056a0044648cd2c8f49c9a68b111bdb14d603035d0531419962bcf3cb938e03d3568e51afdd15e86ecc5457f244a492ab6b16871b615f8b4ae0444a44deb141c5dce772984ecf6bf771a5d8ee46facf4d8",
+ "rail_hold": "level",
+ "tab_mm": 12.0,
+ "rail_hold_keep_mm": 0.34,
  "slots": "7.1x13.5",
  "joint_capture_mm": 3.65,
  "reuse": 1,
@@ -51,7 +55,7 @@
  "agreement": "",
  "joints": {
   "joints": 204,
-  "worst_mm": 2.0143,
+  "worst_mm": 2.0139,
   "worst_at": {
    "bay": 15,
    "layout": "rover_cell_line_q_m8",
@@ -1456,9 +1460,9 @@
   "module": 6,
   "rail": 6,
   "hole": 25,
-  "mm": 2.0143,
+  "mm": 2.0139,
   "capture_mm": 3.65,
-  "fraction": 0.5519,
+  "fraction": 0.5517,
   "terms": [
    {
     "term": "wind_gust (with the run's tilts in physics)",
@@ -1518,7 +1522,7 @@
    },
    {
     "term": "physics: rail 6 along",
-    "mm": 0.0145
+    "mm": 0.0141
    },
    {
     "term": "kr210_crosstalk",
@@ -1559,92 +1563,100 @@
   ]
  },
  "largest_joint_closure_across": {
-  "bay": 1,
+  "bay": 17,
   "type": "rover_cell_line_q_m8",
-  "module": 1,
-  "rail": 1,
-  "hole": 4,
-  "mm": -0.545,
+  "module": 0,
+  "rail": 0,
+  "hole": 0,
+  "mm": 0.7323,
   "capture_mm": 1.95,
-  "fraction": 0.2795,
+  "fraction": 0.3755,
   "terms": [
    {
-    "term": "physics: module 1 across",
-    "mm": -0.1764
+    "term": "physics: module 0 across",
+    "mm": 0.214
+   },
+   {
+    "term": "tube_hole_round (rail 0)",
+    "mm": 0.1618
    },
    {
     "term": "physics and set_yaw: module yaw x hole row",
-    "mm": -0.115
+    "mm": 0.1253
    },
    {
-    "term": "rail_arm_error (rail 1)",
-    "mm": -0.1124
-   },
-   {
-    "term": "rail_crosstalk (rail 1)",
-    "mm": -0.0589
-   },
-   {
-    "term": "kr210_compliance",
-    "mm": 0.0581
-   },
-   {
-    "term": "rail_trueness (rail 1)",
-    "mm": -0.0544
-   },
-   {
-    "term": "kr210_repeatability",
-    "mm": -0.0318
-   },
-   {
-    "term": "rail_hand_eye (rail 1)",
-    "mm": -0.0294
-   },
-   {
-    "term": "rail_in_gripper (rail 1)",
-    "mm": -0.0215
-   },
-   {
-    "term": "rail_repeatability (rail 1)",
-    "mm": -0.0209
+    "term": "rail_hand_eye (rail 0)",
+    "mm": 0.0435
    },
    {
     "term": "kr210_approach",
-    "mm": -0.0188
+    "mm": -0.0429
    },
    {
     "term": "kr210_fit",
-    "mm": 0.0102
+    "mm": 0.0372
    },
    {
-    "term": "physics: rail 1 across",
-    "mm": 0.0102
-   },
-   {
-    "term": "rail_fit (rail 1)",
-    "mm": 0.0083
-   },
-   {
-    "term": "kr210_crosstalk",
-    "mm": 0.0074
+    "term": "tube_roll_held (rail 0)",
+    "mm": 0.0371
    },
    {
     "term": "kr210_trueness",
-    "mm": 0.0021
+    "mm": 0.0354
    },
    {
-    "term": "rail_thermal (rail 1)",
-    "mm": -0.0013
+    "term": "kr210_repeatability",
+    "mm": 0.0337
    },
    {
-    "term": "rail_compliance (rail 1)",
-    "mm": -0.0004
+    "term": "rail_crosstalk (rail 0)",
+    "mm": 0.03
+   },
+   {
+    "term": "rail_fit (rail 0)",
+    "mm": -0.0294
+   },
+   {
+    "term": "kr210_compliance",
+    "mm": 0.0281
+   },
+   {
+    "term": "rail_thermal (rail 0)",
+    "mm": 0.0253
+   },
+   {
+    "term": "rail_repeatability (rail 0)",
+    "mm": 0.0149
+   },
+   {
+    "term": "rail_trueness (rail 0)",
+    "mm": 0.0129
+   },
+   {
+    "term": "rail_in_gripper (rail 0)",
+    "mm": 0.0118
+   },
+   {
+    "term": "kr210_crosstalk",
+    "mm": -0.0099
+   },
+   {
+    "term": "rail_arm_error (rail 0)",
+    "mm": 0.0078
+   },
+   {
+    "term": "rail_compliance (rail 0)",
+    "mm": -0.0043
+   },
+   {
+    "term": "physics: rail 0 across at its top",
+    "mm": 0.0001
    }
   ]
  },
  "assumed_spreads": {
-  "rows_ours": 25,
-  "rows": 56,
+  "rows_ours": 24,
+  "rows": 57,
   "ours": [
    "module_lean",
    "pallet_tilt",
@@ -1658,8 +1670,7 @@
    "module_lie",
    "module_outline",
    "module_hole_edge",
-   "tube_hole_along",
-   "tube_hole_across",
+   "tube_roll_held",
    "rail_slot",
    "kr210_approach",
    "kr210_look_yaw",
