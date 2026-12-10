@@ -116,8 +116,10 @@ TEST(FaultTable, GustWetGlassAndFixedRows) {
   }
   // The site's hours under 12 m/s: (7.9 % - ... ) about 10 % of them over 10 m/s.
   EXPECT_NEAR(over10 / static_cast<double>(n), 0.104, 0.025);
-  EXPECT_NEAR(wet / static_cast<double>(n), 0.15, 0.025);
-  EXPECT_NEAR(wet_twice / static_cast<double>(n), 0.30, 0.03);
+  // glass_wet's share (task 471: 0.1214 from ERA5) and twice it.
+  EXPECT_NEAR(wet / static_cast<double>(n), t.Row("glass_wet")->spread, 0.025);
+  EXPECT_NEAR(t.Row("glass_wet")->spread, 0.1214, 1e-9);
+  EXPECT_NEAR(wet_twice / static_cast<double>(n), 2.0 * t.Row("glass_wet")->spread, 0.03);
   const Draws fixed(t, 3, {}, false, {{"wind_gust", 15.0}, {"tube_bow", 22.1}});
   EXPECT_EQ(fixed.Of("wind_gust", 5, "take2"), 15.0);
   EXPECT_EQ(fixed.Of("tube_bow", 5, "tube"), 22.1);
